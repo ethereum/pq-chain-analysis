@@ -163,6 +163,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: verifyMessage (PolygonDataCommittee.sol:125-182) only ECDSA.recovers against the 1-of-2 member list; owner-only setupCommittee (73-116) replaces it; prom validium points here and batched 2026-11-11"
   claims: "15385fa86e06850b8a06d01b97c905029b884055afd2a8b71ea88c0c71ea42b0"
+- who: "skylenet:T-01a2652c-6324-72ea-b9e4-7e890d062a49, Z.ai GLM"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every node check re-runs ok at block 26438999: verifyMessage recovers each signature with ECDSA against the committee list only, and setupCommittee (owner-only, live owner) replaces the set"
+  claims: "15385fa86e06850b8a06d01b97c905029b884055afd2a8b71ea88c0c71ea42b0"
 related: []
 ---
 

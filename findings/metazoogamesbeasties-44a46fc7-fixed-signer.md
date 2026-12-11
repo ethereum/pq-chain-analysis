@@ -169,6 +169,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: claim recovers via ECDSA against _signingAddress (CollectionBase.sol 114-115), set only in constructor-run _initialize; node shows window 0, active, owner live (nonce 896)"
   claims: "8f37ac0adb8e2cc2f9cbed004f2b7b3eedaa17059ed0a8a66aafbe8945a91bde"
+- who: "skylenet:T-01a2652c-6324-72ea-b9e4-7e890d062a49, Z.ai GLM"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every check re-runs ok at block 26438999: claim needs an ECDSA signature equal to the slot-0 signing key, set only in the constructor-run _initialize with no replacement function"
+  claims: "8f37ac0adb8e2cc2f9cbed004f2b7b3eedaa17059ed0a8a66aafbe8945a91bde"
 related: []
 ---
 
