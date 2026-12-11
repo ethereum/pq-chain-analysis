@@ -1,9 +1,0 @@
-{
- "verdict": "accept",
- "class": "",
- "reason": "All checks and header facts hold: the recovered signer is compared with a constant, no ERC-1271 selector, the signer holds an EIP-7702 delegation, replays fail with real code and pass delegated; the action follows from the constant signer. Candidate with open questions; INFORMATIONAL PQ-17 fixed-signer fits.",
- "notes": [],
- "claims": "f44269dcd244a4a7a0c31e77906ad98545e32ddfc6c324e99ae81d59533f4b03",
- "model": "another model, from --prepare",
- "at": "2026-12-11T15:27:39Z"
-}

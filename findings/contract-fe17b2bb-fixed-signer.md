@@ -103,7 +103,31 @@ sources:
   date: 2026-11-19
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: r-fe17b2bb, the row's refuter
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: refuted
+  note: 'disagree: action: the field is empty; it should say ''Deploy a new contract with a new signer before the
+    signing key''s account gets real code; the key cannot be replaced.'' (the card was edited after this answer)'
+- who: reader-83, the reader who settled the row (also its author)
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 're-rated: Unverified Uniswap v4 order contract: signed orders are accepted only from one ECDSA signer,
+    0x4c078f5c..., written into the code as a constant with no setter and no ERC-1271 path; if that signer''s account
+    takes real code its orders fail, while its current EIP-7702 delegation keeps working (replays show both). INFORMATIONAL
+    PQ-17 fixed-signer notice, a candidate on bytecode with open questions (the unguarded execute path, PoolManager
+    claims, whose funds). Correction after the refuter''s objection: the action was empty; it now says to deploy
+    a new contract with a new signer before the signer''s account takes real code, since this one''s signer cannot
+    be replaced, backed by the constant-compare checks.'
+- who: "reader-83"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks and header facts hold: the recovered signer is compared with a constant, no ERC-1271 selector, the signer holds an EIP-7702 delegation, replays fail with real code and pass delegated; the action follows from the constant signer. Candidate with open questions; INFORMATIONAL PQ-17 fixed-signer fits."
+  claims: "f44269dcd244a4a7a0c31e77906ad98545e32ddfc6c324e99ae81d59533f4b03"
 related: []
 ---
 
