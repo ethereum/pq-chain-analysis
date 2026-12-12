@@ -139,4 +139,4 @@ A third deployment of the same vault-token design as 0x4d8710f7 and 0x561426b8: 
 
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-10: judged from bytecode and calls (task #536, rows 421 to 500).
-- 2026-12-12: checked by casparschwa:T-01a268eb-b31c-7271-9eeb-465fa927f9f1 (task #2006): the re-key entry is 0xcab80044, signed by the current quorum (not the guardian); the shared signer set and guardian are facts, not a question; question closed; it stays a candidate until its claims are checked.
+- 2026-12-12: checked by casparschwa:T-01a268eb-b31c-7271-9eeb-465fa927f9f1 (task #2006): the re-key entry is 0xcab80044, signed by the current quorum (not the guardian); the shared signer set and guardian are facts, not a question; question closed.

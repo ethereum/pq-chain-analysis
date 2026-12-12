@@ -4,7 +4,7 @@ format: 2
 title: Vault token's co-signer stops working if two signers' accounts take code
 status: candidate
 severity: INFORMATIONAL
-justification: The signer set is stored and below quorum nothing moves, but the guardian can re-key it before any migration.
+justification: Moves need two of three stored signers; the set re-keys itself only with its own quorum, so it must rotate first.
 category: migration-notice
 pattern: PQ-17
 study:
@@ -30,7 +30,7 @@ activity:
   txs_90d:
   last:
 impact: liveness
-action: Re-key the signer list before any signer's account takes code; deposits and limits are unaffected.
+action: Re-key the signer list with 0xcab80044, signed by the current quorum, before any signer's account takes code.
 evidence_level: bytecode
 checks:
 - id: ecrecover
@@ -91,6 +91,19 @@ checks:
   ref: https://github.com/ethereum/EIPs/blob/8194528a2ee9a4893a398a5871c470ab0ac3b09a/EIPS/eip-8151.md
   says: ecrecover returns nothing for an account with real code; an EIP-7702 delegation still recovers
   for: [what]
+- id: rekey-entry
+  bytecode: '0xbd399daed129fb4aa4c39953822af8af856821e0'
+  has: '63cab80044'
+  says: the dispatcher carries 0xcab80044, the entry that replaces the signer list and threshold and advances the epoch
+  for: [justification, action, notes]
+- id: guardian-limits-only
+  call: '0xbd399daed129fb4aa4c39953822af8af856821e0'
+  fn: setLimits(address,uint256,uint256)()
+  args: ['0x000000000000000000000000000000000000beef', 1, 1]
+  from: '0x000000000000000000000000000000000000dead'
+  reverts_with: '0xef6d0f02'
+  says: the guardian's functions set limits and refuse other callers; none of them writes the signer list
+  for: [justification, notes]
 sources:
 - who: "skylenet:T-01a25f62-501b-7426-8751-299c03618695 (Claude)"
   date: 2026-12-10
@@ -106,28 +119,24 @@ An unverified vault token credits deposits and moves them only on operations app
 
 ## Evidence
 
-- The [code](https://etherscan.io/address/0xbd399daed129fb4aa4c39953822af8af856821e0#code) carries `signerList()`, `threshold()`, `deposit`, `approve`, `move`, `invoke`, `sweep`, per-address limits and an ecrecover callsite.
+- The [code](https://etherscan.io/address/0xbd399daed129fb4aa4c39953822af8af856821e0#code) carries `signerList()`, `threshold()`, `deposit`, `sweep`, unnamed selectors for its signed moves and re-key (0x07a1d61d, 0xcab80044) and an ecrecover callsite.
 - `signerList()` reads three plain-key addresses and `threshold()` reads 2 at block 26,590,000 ([the account](https://etherscan.io/address/0xbd399daed129fb4aa4c39953822af8af856821e0)).
 
 ## Reviewer notes
 
 ### Mechanism
 
-A fourth deployment of the same vault-token design as 0x4d8710f7, 0x561426b8 and 0x4dd1cfb0 (its own code-family copy in the sweep, byte-identical size to the second): deposits (deposit, approve) credit deposited/assets per depositor, and moves (move, invoke, sweep) carry an order id and need signatures from `threshold()` of the stored `signerList()` addresses, recovered with the ecrecover precompile (the sweep's eq_storage), with per-address daily limits and an epoch guard. The same three plain-key signers and the same guardian serve all four deployments. Under EIP-8151, signer accounts with real code stop recovering; below quorum (2 of 3) nothing moves until re-keyed.
+A fourth deployment of the same vault-token design as 0x4d8710f7, 0x561426b8 and 0x4dd1cfb0: deposits credit deposited/assets per depositor, and moves (0x07a1d61d and the other order entries) carry an order id and need signatures from threshold() of the stored signerList() addresses, recovered with ecrecover by a shared quorum check, with per-address daily limits and an epoch guard. The only runtime writer of the signer list is 0xcab80044: it takes a new list, a threshold, a deadline and signatures, runs the same quorum check over a digest of the chain, the contract, the new list and the threshold, then stores the list (non-zero, distinct, threshold between 1 and its length) and advances the epoch. The guardian 0xc4e5bb48, fixed in the code, only proposes and sets limits. The same three plain-key signers serve all four deployments. Under EIP-8151, once two signers' accounts take real code, nothing moves and the list can no longer change.
 
 ### Checks
 
-- eth_getCode at block 26,590,000: 17,629 bytes; no EIP-7702 designator; not a proxy; Sourcify and Blockscout hold no verified source
-- deposited() and extensions() read 0; paused() false
-- value at block 26,590,000: 0.00 ETH + 0 priced tokens = $0
+- eth_getCode at block 26,590,000: 17,629 bytes; no EIP-7702 designator; not a proxy; Sourcify and Blockscout hold no verified source.
+- deposited() and extensions() read 0; paused() false; value $0.
 - The move entry point 0x07a1d61d consumes the signatures: a real move replayed a block earlier runs, and the same call with a changed signature reverts ECDSAInvalidSignature().
+- The re-key entry and its quorum check come from the bytecode; the guardian's limit setter refuses other callers on the node.
 
 ### History
 
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-10: judged from bytecode and calls (task #536, rows 421 to 500).
-
-### Questions
-
-- Which function re-keys the signer list, if any (the move entry point 0x07a1d61d is known to consume the signatures), and why the deployments share one signer set and guardian.
-- 2026-12-11: read by parithosh:01a257b2-46d3 (task #1614): the consuming entry point is 0x07a1d61d; the re-key function is still not found, so it stays a candidate.
+- 2026-12-12: checked by casparschwa:T-01a268eb-b31c-7271-9eeb-465fa927f9f1 (task #2006): the re-key entry is 0xcab80044, signed by the current quorum (not the guardian); the shared signer set is a fact, not a question; question closed.
