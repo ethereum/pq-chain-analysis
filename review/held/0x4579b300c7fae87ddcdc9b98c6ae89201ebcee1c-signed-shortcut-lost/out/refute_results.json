@@ -1,0 +1,86 @@
+[
+ {
+  "id": "permit-selector",
+  "says": "the runtime code dispatches the EIP-2612 permit selector",
+  "status": "ok",
+  "found": "0xd505accf present"
+ },
+ {
+  "id": "approve-selector",
+  "says": "the runtime code dispatches a direct approve",
+  "status": "ok",
+  "found": "0x095ea7b3 present"
+ },
+ {
+  "id": "direct-ok",
+  "says": "a direct approve call from the holder's own address succeeds and returns true without any signature",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000001"
+ },
+ {
+  "id": "no-1271",
+  "says": "the ERC-1271 isValidSignature selector is nowhere in the runtime code",
+  "status": "ok",
+  "found": "absent in 7,807 bytes"
+ },
+ {
+  "id": "no-1271-legacy",
+  "says": "the legacy isValidSignature selector is nowhere in the runtime code",
+  "status": "ok",
+  "found": "absent in 7,807 bytes"
+ },
+ {
+  "id": "gas-forward",
+  "says": "the ecrecover precompile is called with the GAS opcode (all gas forwarded), not a fixed amount",
+  "status": "ok",
+  "found": "present in 7,807 bytes"
+ },
+ {
+  "id": "eth-zero",
+  "says": "this address holds no ETH at the block",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "code",
+  "says": "this address runs its own 7,807 bytes of code, not a delegation or a proxy",
+  "status": "ok",
+  "found": "contract, 7,807 bytes"
+ },
+ {
+  "id": "signer-code",
+  "says": "the key the card's live permit check signs with is an EOA, so the accepted permit is a live path for a code-less signer",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "nonce-zero",
+  "says": "the signer's permit nonce is 0 at the block, so the accepted signature is its first and not a replay",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "sig-ok",
+  "says": "a permit signed for owner 0xae66977c425716e838035e0901db5eda1dfd963a over this contract's own domain separator is accepted at the block",
+  "status": "ok",
+  "found": "0x"
+ },
+ {
+  "id": "sig-bad",
+  "says": "a permit whose signature recovers another address reverts with ERC2612InvalidSigner, so the recovered address is compared with the owner",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted', 'data': '0x4b800e460000000000000000000000005c1f08edcd7684e7301a70911fb1805c1b896e910000000000000000000000)"
+ },
+ {
+  "id": "name",
+  "says": "the token's on-chain name is Test",
+  "status": "ok",
+  "found": "Test"
+ },
+ {
+  "id": "symbol",
+  "says": "the token's on-chain symbol is TEST",
+  "status": "ok",
+  "found": "TEST"
+ }
+]

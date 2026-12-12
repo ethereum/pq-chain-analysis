@@ -1,0 +1,12 @@
+{
+ "verdict": "accept",
+ "class": "",
+ "reason": "Bytecode: permit builds the EIP-2612 digest, STATICCALL to 0x01, recovered == owner else ERC2612InvalidSigner; a fresh signature succeeds and sets the allowance; approve works; no 1271",
+ "notes": [
+  "Bytecode only; candidate.",
+  "Supply is 0 at the block, so nothing is at stake today."
+ ],
+ "claims": "6053610b693538e4cdb6a04e1adbd3ed7017783da0bcb033d163d4e4aede87be",
+ "model": "another model, from --prepare",
+ "at": "2026-12-12T12:15:44Z"
+}
