@@ -124,16 +124,12 @@ _SOURCES: dict[str, dict[str, str]] = {}  # address -> its source, as fetched on
 
 
 class SourceOutage(RuntimeError):
-    """Neither Sourcify nor Blockscout gave an answer: a check that needs the source could not run (the gate tries it
-    again), as a `ref` check whose site is down."""
+    """The source sites did not settle the read: a source check could not run (the gate tries it again)."""
 
 
 def sources_of(address: str, cache: Path | None) -> dict[str, str]:
-    """Verified source files of ADDRESS, path -> text: Sourcify, else Blockscout. {} when it is not verified: Sourcify
-    has no match (404) and Blockscout says so (a body without `is_verified`, or 404). Any other answer (a rate limit, 5xx, a
-    network error, an empty body) is not an answer: tried again, then SourceOutage. Fetched once per address and run.
-    Routescan is never consulted here: its source does not back a card's `code` fact (new_finding.verification), so a
-    `source` check must not pass on it where the card says bytecode."""
+    """Verified files from Sourcify, Blockscout or Routescan, fetched once per address and run.
+    The scaffold shares the fetch. Here an unsettled read retries, then raises rather than refuting a source check."""
     if not re.fullmatch(r"0x[0-9a-fA-F]{40}", str(address)):  # it becomes a file name and part of a URL
         return {}
     key = address.lower()
@@ -145,41 +141,16 @@ def sources_of(address: str, cache: Path | None) -> dict[str, str]:
     why = ""
     for pause in (0, *SOURCE_PAUSES):
         time.sleep(pause)
-        out, why = fetch_sources(address)
+        out, why = nf.fetch_sources(address)
         if out is not None:
             break
     else:
-        raise SourceOutage(f"no answer from Sourcify or Blockscout after {1 + len(SOURCE_PAUSES)} tries: {why}")
+        raise SourceOutage(f"source unsettled after {1 + len(SOURCE_PAUSES)} tries: {why}")
     _SOURCES[key] = out
     if hit and out:
         hit.parent.mkdir(parents=True, exist_ok=True)
         hit.write_text(json.dumps(out))
     return out
-
-
-def fetch_sources(address: str) -> tuple[dict[str, str] | None, str]:
-    """(source files, "") from one try at both sites; ({}, "") when both say it is not verified; (None, why) when
-    either gave no answer and neither gave the source."""
-    failed = []
-    try:
-        status, body = nf.http_get(f"https://sourcify.dev/server/v2/contract/1/{address}?fields=sources")
-        if status == 200 and body and body.get("sources"):
-            return {k: v.get("content", "") for k, v in body["sources"].items()}, ""
-        if status != 404:
-            failed.append(f"Sourcify HTTP {status}" + (", no sources" if status == 200 else ""))
-    except Exception as e:  # noqa: BLE001 - a network error: the site gave no answer
-        failed.append(f"Sourcify {type(e).__name__}: {str(e)[:60]}")
-    try:
-        status, body = nf.http_get(f"https://eth.blockscout.com/api/v2/smart-contracts/{address}")
-        if status == 200 and body and body.get("is_verified") and body.get("source_code"):
-            out = {body.get("file_path") or f"{body.get('name') or 'contract'}.sol": body["source_code"]}
-            out.update({s["file_path"]: s["source_code"] for s in body.get("additional_sources") or []})
-            return out, ""
-        if not (status == 404 or (status == 200 and body and not body.get("is_verified"))):  # it omits is_verified
-            failed.append(f"Blockscout HTTP {status}" + (", no source" if status == 200 else ""))
-    except Exception as e:  # noqa: BLE001
-        failed.append(f"Blockscout {type(e).__name__}: {str(e)[:60]}")
-    return (None, "; ".join(failed)) if failed else ({}, "")
 
 
 def tx_outcome(tx: dict, receipt: dict, c: dict) -> tuple[str, str]:
@@ -269,7 +240,7 @@ def run_check(c: dict, block: int, ctx: dict) -> tuple[str, str]:
     if kind == "source":
         files = sources_of(target, ctx.get("sources"))
         if not files:
-            return FAIL, "no verified source on Sourcify or Blockscout"
+            return FAIL, "no verified source on Sourcify, Blockscout or Routescan"
         names = [k for k in files if k == c["file"] or k.endswith("/" + c["file"]) or Path(k).name == c["file"]]
         if len(names) != 1:
             return FAIL, f"{len(names)} files match {c['file']!r} among {len(files)}"
@@ -496,25 +467,26 @@ def check_facts(head: dict, ctx: dict) -> list[tuple[str, str, str]]:
     # refute a `verified` one: some code only Blockscout has the source of (new_finding.SECOND_ONLY)
     second = "could not run: Blockscout gave no answer and only Routescan says the code is not verified, which cannot refute a `verified` card"
     claimed = c.get("code") == "verified"
+    # A checked custom-slot implementation takes precedence over the tool's proxy or shell reading (#661, #2071).
+    stated = str(c.get("proxy_of") or "").lower()
+    at = stated if stated and stated != (f["proxy_of"] or "").lower() and any(
+        "proxy_of" in (k.get("for") or []) for k in head.get("checks") or []) else ""
     if names and outage:  # a site did not answer: not a FAIL on the facts, a read the gate tries again
         out += [(f"contract.{w}", FAIL, f"could not run: {outage}") for w in ("name", "code")]
-    elif names and claimed and not f["verified"] and str(
+    elif names and not at and claimed and not f["verified"] and str(
             f["proxy_of"] or f.get("delegation") or c.get("address") or "").lower() in nf.SECOND_ONLY:  # the code that runs
         out += [(f"contract.{w}", FAIL, second) for w in ("name", "code")]
     elif names:
         same("name", c.get("name"), f["name"])
-        # the code that runs: at a proxy_of the tool does not read (a custom slot, #661) but the card backs with a check,
-        # the implementation's, as review.submit writes it; else the tool's (its proxy slots, delegation or own code)
-        stated = str(c.get("proxy_of") or "").lower()
-        at = stated if stated and stated != (f["proxy_of"] or "").lower() and any(
-            "proxy_of" in (k.get("for") or []) for k in head.get("checks") or []) else ""
         try:
             verified = nf.verification(at)[0] if at else bool(f["verified"])
             if claimed and not verified and at in nf.SECOND_ONLY:
                 out.append(("contract.code", FAIL, f"{second} (at {at})"))
             else:
-                out.append(("contract.code", OK if claimed == verified else FAIL,
-                            f"file {c.get('code')}, {'verified' if verified else 'not verified'} on Sourcify or Blockscout{f' at {at}' if at else ''}"))
+                # A linked decompilation remains evidence even when a site also publishes verified source (#2055).
+                compatible = c.get("code") == "decompiled" or claimed == verified
+                out.append(("contract.code", OK if compatible else FAIL,
+                            f"file {c.get('code')}, {'verified' if verified else 'not verified'} on Sourcify, Blockscout or Routescan{f' at {at}' if at else ''}"))
         except nf.VerificationOutage as e:
             out.append(("contract.code", FAIL, f"could not run: {e}"))
     usd = (head.get("value") or {}).get("usd")
@@ -671,6 +643,7 @@ def selftest() -> int:
         nf.rpc = old
     wrong += selftest_sources()
     wrong += selftest_verification()
+    wrong += selftest_routescan()
     print("\n".join(wrong) if wrong else "verify selftest passed")
     return 1 if wrong else 0
 
@@ -691,6 +664,8 @@ def selftest_sources() -> list[str]:
             return (200, {"sources": {"src/W.sol": {"content": "a\nrequire(ok);\nb"}}}) if "sourcify" in url else (503, None)
         if down in url:  # both sites down
             return (502, None) if "sourcify" in url else (503, None)
+        if "routescan" in url:
+            return 200, {"status": "1", "result": [{"ContractName": "", "SourceCode": ""}]}
         return (404, None) if "sourcify" in url else (200, {"creation_status": "success", "deployed_bytecode": "0x00"})
 
     def rows(address: str, n: int = 1) -> list[tuple[str, str]]:
@@ -714,7 +689,7 @@ def selftest_sources() -> list[str]:
         if len(got) != 1 or got[0][0] != FAIL or not got[0][1].startswith("could not run"):
             wrong.append(f"selftest: a source fetch that keeps failing: {got}, expected one FAIL that could not run")
         got = rows(plain)
-        if got != [(FAIL, "no verified source on Sourcify or Blockscout")]:
+        if got != [(FAIL, "no verified source on Sourcify, Blockscout or Routescan")]:
             wrong.append(f"selftest: a contract that is not verified: {got}, expected FAIL, no verified source")
     finally:
         nf.http_get, time.sleep = old, old_sleep
@@ -722,14 +697,7 @@ def selftest_sources() -> list[str]:
 
 
 def selftest_verification() -> list[str]:
-    """The name and code facts with Sourcify, Blockscout and Routescan stubbed (#1861, #2036): both sites timing out
-    once and then answering reads the code as verified, both answering that it is not verified fails a card that
-    claims it, and sites that keep failing make the facts a read that could not run, not a FAIL on them. When
-    Blockscout's API errs, its older Etherscan-compatible API showing the source reads the code as verified (the
-    2026-12-12 case: a `verified` proxy that only Blockscout has the source of). When both Blockscout APIs err,
-    Routescan's answer that it is not verified settles a `bytecode` card but cannot refute a `verified` one (the card
-    could be verified on Blockscout alone), its answer that it is verified does not count, and all three sites failing
-    leaves the facts could-not-run."""
+    """Name and code facts through outages, negative answers and Routescan-only verification (#1861, #2036, #2055)."""
     flaky, plain, down = "0x" + "b1" * 20, "0x" + "b2" * 20, "0x" + "b3" * 20
     rno, ryes, rdown, v1yes = "0x" + "b4" * 20, "0x" + "b5" * 20, "0x" + "b6" * 20, "0x" + "b7" * 20
     asked: list[str] = []
@@ -755,22 +723,27 @@ def selftest_verification() -> list[str]:
             return (404, {"match": None}) if site == "sourcify" else (
                 200, {"status": "1", "message": "OK", "result": [{"ContractName": "", "SourceCode": "",
                                                                   "ABI": "Contract source code not verified"}]})
-        if ryes in url:  # Blockscout 500s and Routescan has the source: that answer never counts
+        if ryes in url:  # Blockscout 500s and Routescan has the source: a positive answer
             if site == "blockscout":
                 return (500, None)
             return (404, {"match": None}) if site == "sourcify" else (
                 200, {"status": "1", "message": "OK", "result": [{"ContractName": "Coin", "SourceCode": "contract Coin {}"}]})
         if rdown in url:  # Blockscout 500s and Routescan down too: nothing settles it
             return (404, {"match": None}) if site == "sourcify" else (500, None)
+        if site == "routescan":
+            return 200, {"status": "1", "result": [{"ContractName": "", "SourceCode": ""}]}
         return (404, {"match": None}) if site == "sourcify" else (200, {"creation_status": "success"})
 
     def read_facts(address, block, names=True, valuer=None):
         ok, name = nf.verification(address) if names else (False, "")
         return {"code_bytes": 100, "proxy_of": None, "upgradeable": "no", "admin": "", "verified": ok, "name": name}, []
 
-    def facts(address: str, code: str = "verified") -> list[tuple[str, str, str]]:
+    def facts(address: str, code: str = "verified", implementation: str = "") -> list[tuple[str, str, str]]:
         head = {"block": 1, "contract": {"address": address, "name": "RubiToken", "upgradeable": "no", "admin": "",
                                          "code": code}, "checks": []}
+        if implementation:
+            head["contract"]["proxy_of"] = implementation
+            head["checks"] = [{"id": "custom-slot", "for": ["proxy_of", "name"]}]
         try:
             return [r for r in check_facts(head, {"names": True}) if r[0] in ("contract.name", "contract.code")]
         except Exception as e:  # noqa: BLE001 - a selftest reports, it does not crash
@@ -798,16 +771,135 @@ def selftest_verification() -> list[str]:
         if [s for _, s, _ in got] != [OK, OK]:
             wrong.append(f"selftest: Blockscout's v2 API 500s and its v1 API shows the source: {got}, expected name and code ok")
         got = facts(ryes)
-        if len(got) != 2 or any(s != FAIL or not x.startswith("could not run") for _, s, x in got):
-            wrong.append(f"selftest: Blockscout 500 and Routescan verified: {got}, expected name and code that could not run")
+        if [(w, s) for w, s, _ in got] != [("contract.name", FAIL), ("contract.code", OK)]:
+            wrong.append(f"selftest: Routescan Coin: {got}, expected a name mismatch and verified code")
+        got = facts(ryes, "bytecode")
+        if [(w, s) for w, s, _ in got] != [("contract.name", FAIL), ("contract.code", FAIL)]:
+            wrong.append(f"selftest: Routescan source must reject a bytecode card: {got}")
+        for address in (ryes, plain):
+            got = [r for r in facts(address, "decompiled") if r[0] == "contract.code"]
+            if len(got) != 1 or got[0][1] != OK:
+                wrong.append(f"selftest: a linked decompilation is compatible with either verification answer: {got}")
         got = facts(rdown)
         if len(got) != 2 or any(s != FAIL or not x.startswith("could not run") for _, s, x in got):
             wrong.append(f"selftest: all three sites failing: {got}, expected name and code that could not run")
         got = facts(down)
         if len(got) != 2 or any(s != FAIL or not x.startswith("could not run") for _, s, x in got):
             wrong.append(f"selftest: Sourcify and Blockscout keep failing: {got}, expected name and code that could not run")
+        for shell, implementation, expected, unsettled in (
+            (rno, ryes, OK, False),  # An unverified shell must not hide the checked implementation's source.
+            (ryes, rno, FAIL, True),  # Only the custom implementation's SECOND_ONLY state controls a retry.
+            (ryes, plain, FAIL, False),  # A verified shell cannot rescue an explicitly unverified implementation.
+        ):
+            got = [r for r in facts(shell, implementation=implementation) if r[0] == "contract.code"]
+            if len(got) != 1 or got[0][1] != expected or got[0][2].startswith("could not run") != unsettled:
+                wrong.append(f"selftest: custom implementation {implementation} through {shell}: {got}")
     finally:
         nf.http_get, nf.read_facts, time.sleep = old
+    return wrong
+
+
+def selftest_routescan() -> list[str]:
+    """Routescan-only plain and multi-file sources work in both readers; incomplete responses never mean negative."""
+    address = "0x" + "c1" * 20
+    files = {"src/Coin.sol": "// Coin\ncontract Coin {}\n", "lib/L.sol": "library L {}\n"}
+    standard = json.dumps({"language": "Solidity", "sources": {k: {"content": v} for k, v in files.items()}})
+    cases = [
+        ("contract Coin {}\n", {"Coin.sol": "contract Coin {}\n"}),
+        (standard, files),
+        ("{" + standard + "}", files),
+        (json.dumps({k: {"content": v} for k, v in files.items()}), files),
+    ]
+    old, old_sleep = nf.http_get, time.sleep
+    wrong = []
+    time.sleep = lambda _: None
+    try:
+        for blockscout in ((200, {"creation_status": "success"}), (500, None)):
+            for source, expected in cases:
+                def get(url):
+                    if "sourcify" in url:
+                        return 404, None
+                    if "blockscout" in url:
+                        return blockscout
+                    return 200, {"status": "1", "result": [{"ContractName": "Coin", "SourceCode": source}]}
+                nf.http_get = get
+                _SOURCES.clear()
+                if nf.verification(address) != (True, "Coin"):
+                    wrong.append("selftest: Routescan-only source must verify Coin")
+                if nf.sources_of(address) != expected or sources_of(address, None) != expected:
+                    wrong.append("selftest: both source readers must preserve Routescan paths and text")
+                path = next(iter(expected))
+                line = expected[path].splitlines()[0]
+                result = run_check({"source": address, "file": path, "line": 1, "has": line}, 1, {})
+                if result[0] != OK:
+                    wrong.append(f"selftest: Routescan source line check failed: {result}")
+        # FACTS-VERIFIED-CODE: the implementation, else the delegate, else the account's code.
+        implementation = "0x" + "c2" * 20
+        old_rpc = nf.rpc
+        try:
+            for kind in ("proxy", "delegation", "own"):
+                for verified_address in (address, implementation):
+                    def rpc(method, params):
+                        if method == "eth_getCode":
+                            return "0xef0100" + implementation[2:] if kind == "delegation" and params[0] == address else "0x00"
+                        if method == "eth_getStorageAt":
+                            return "0x" + ("00" * 12 + implementation[2:] if kind == "proxy" and
+                                           params[1] == "0x" + nf.SLOT_1967_IMPL else "00" * 32)
+                        if method == "eth_call":
+                            return "0x"
+                        raise AssertionError(method)
+                    def get(url):
+                        if "routescan" not in url:
+                            return 404, None
+                        positive = verified_address in url
+                        return 200, {"status": "1", "result": [{"ContractName": "Coin" if positive else "",
+                                                                  "SourceCode": "contract Coin {}" if positive else ""}]}
+                    nf.rpc, nf.http_get = rpc, get
+                    facts, _ = nf.read_facts(address, 1)
+                    expected = verified_address == (address if kind == "own" else implementation)
+                    if facts["verified"] != expected:
+                        wrong.append(f"selftest: {kind} must use its running code's verification, got {facts['verified']}")
+        finally:
+            nf.rpc = old_rpc
+        # A source check claims that source exists: a partial negative must remain a retry, like a verified card.
+        def partial_negative(url):
+            if "sourcify" in url:
+                return 404, None
+            if "blockscout" in url:
+                return 500, None
+            return 200, {"status": "1", "result": [{"ContractName": "", "SourceCode": ""}]}
+        nf.http_get = partial_negative
+        _SOURCES.clear()
+        if nf.sources_of(address) != {}:
+            wrong.append("selftest: unavailable optional source must not supply an upgrade-hook input")
+        try:
+            sources_of(address, None)
+            wrong.append("selftest: Routescan negative must not refute source while Blockscout is down")
+        except SourceOutage:
+            pass
+        for response in (
+            (429, None), (503, None), (200, {"status": "0", "result": "rate limit"}),
+            (200, {"status": "1", "result": []}), (200, {"status": "1", "result": ["bad"]}),
+            *[(200, {"status": "1", "result": [item]}) for item in (
+                {}, {"ContractName": "Coin", "SourceCode": ""},
+                {"ContractName": "Coin", "SourceCode": "{{broken}"},
+                {"ContractName": "Coin", "SourceCode": '{"sources":{"C.sol":{"urls":["ipfs:x"]}}}'},
+            )],
+        ):
+            nf.http_get = lambda url: response if "routescan" in url else (404, None)
+            _SOURCES.clear()
+            if nf.sources_of(address) != {}:
+                wrong.append(f"selftest: incomplete source must not supply an upgrade-hook input: {response}")
+            for read, error in ((nf.verification, nf.VerificationOutage),
+                                (lambda a: sources_of(a, None), SourceOutage)):
+                try:
+                    read(address)
+                    wrong.append(f"selftest: incomplete Routescan answer must raise: {response}")
+                except error:
+                    pass
+    finally:
+        nf.http_get, time.sleep = old, old_sleep
+        _SOURCES.clear()
     return wrong
 
 
@@ -817,7 +909,7 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("files", nargs="+", type=Path)
     ap.add_argument("--value", action="store_true", help="also recompute what the address holds (about 150 reads)")
-    ap.add_argument("--no-names", action="store_true", help="skip Sourcify and Blockscout: name and verified are not re-read")
+    ap.add_argument("--no-names", action="store_true", help="skip source sites: name and verified are not re-read")
     ap.add_argument("--no-facts", action="store_true", help="run the checks only")
     ap.add_argument("--no-node", action="store_true", help="no node: run only the source and ref checks")
     ap.add_argument("--replays", type=Path, help="override the study's published record of the fork engine's results")
