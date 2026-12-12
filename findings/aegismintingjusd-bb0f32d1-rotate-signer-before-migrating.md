@@ -192,6 +192,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: mint, requestRedeem and depositIncome call order.verify against aegisConfig.trustedSigner (lines 280, 319, 474; OrderLib 66-69), no ERC-1271; config owner Safe (3 of 5) can call setTrustedSigner, others revert"
   claims: "3f040324850fb95a59b9093e14b44b9c4ed0e6c649172c12601f8eada0500a69"
+- who: "parithosh:01a25f3a-cd7a, Zhipu (GLM)"
+  date: 2026-12-12
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: OrderLib.verify recovers with ECDSA and reverts unless the signer equals aegisConfig.trustedSigner() (OrderLib.sol:66,69) at all three call sites (mint:280, requestRedeem:319, depositIncome:474); the trusted signer is codeless at the block; setTrustedSigner succeeds from the config owner, a 3-of-5 Safe, and reverts OwnableUnauthorizedAccount (0x118cdaa7) from anyone else, so the key can be rotated before the signer account takes code"
+  claims: "3f040324850fb95a59b9093e14b44b9c4ed0e6c649172c12601f8eada0500a69"
 related: []
 ---
 

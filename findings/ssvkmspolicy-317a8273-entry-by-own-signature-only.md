@@ -123,6 +123,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim is backed: registerKey requires the signature to recover to the key itself (241-248) through a plain ecrecover (807-816), importKey copies owners from the previous policy contract that previous() names (253-259), the source says the keys are SSV operator committee keys (line 8), and owner/agent/signer messages already have an ERC-1271 branch (735-739), so PQ-21 fits."
   claims: "968181aed415323d7339bf203d68836b6a038ce293f5a661f322921be6d6d626"
+- who: "parithosh:01a25f3a-cd7a, Zhipu (GLM)"
+  date: 2026-12-12
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: registerKey sets ownerOf[key] only when recover(registrationDigest(key, owner, nonce), keySignature) equals the key itself (SSVKMSPolicy.sol:241-248) via plain ecrecover with no ERC-1271 fallback (807-816); importKey copies owners from previous() = 0x9f81\u2026 without a signature and a key is registered here with an owner at the block; after registration _useSignature asks accounts with code through ERC-1271 (735-739), so only the entry path needs the key's own pre-quantum signature"
+  claims: "968181aed415323d7339bf203d68836b6a038ce293f5a661f322921be6d6d626"
 related: []
 ---
 
