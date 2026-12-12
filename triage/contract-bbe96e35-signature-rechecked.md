@@ -154,6 +154,23 @@ checks:
   is: true
   says: the escrow reads as wired to its marketplace at the block
   for: [what, notes]
+- id: token-held
+  call: '0xe1ee4f0b0f9bea64883cc496df2da568c7f88e5c'
+  fn: balanceOf(address)(uint256)
+  args: ['0xbbe96e353fa7c678c38b3f8586fa4a3de0b32c0b']
+  is: 0
+  says: the escrow holds none of the token its code pays and collects in (0xe1ee4f0b)
+  for: [notes]
+- id: token-in-code
+  bytecode: '0x3ddd2e1f5f3e96b651bb16ec0b55c7ec440e4af1'
+  has: e1ee4f0b0f9bea64883cc496df2da568c7f88e5c
+  says: that token address is the one the implementation's transfers name
+  for: [notes]
+- id: claim-library
+  bytecode: '0x3ddd2e1f5f3e96b651bb16ec0b55c7ec440e4af1'
+  has: 5a95da2d3e06a29c4d7c2d08f9b1211e61a212c1
+  says: the implementation delegates its claim bookkeeping (0x4c3b35a0) to library 0x5a95da2d
+  for: [notes]
 sources:
 - who: parithosh:01a25a43-beea
   date: 2026-12-09
@@ -184,12 +201,11 @@ One tryRecover (0x59ec), called at pc 3679 in c23ef28b after require(buyer == CA
 
 ### History
 
+- 2026-12-12: #2128: read the library: the claim only records; escrow holds 0 token at the block; the payout function and its recipient stay unread, question sharpened.
 - 2026-12-10: answered for #1122 by skylenet: the Repair wait is DELAY = 43,200 s (12 hours), not seven days; on a fork at block 26,590,000 the key announced a set, applying it before the wait reverted ("Repair: still waiting"), and after 43,201 s a stranger applied it and the proxy's implementation slot changed. A live key with a 12-hour wait is a simple update: LOW (table: protocol-change categories).
 - 2026-12-10: read again for #1040 by skylenet: the Repair admin 0x42166ee1 has one key, 0x594aa03b; ended() is false.
 - 2026-12-10: read for #1040 by skylenet: the receipt is the seller's. The implementation recovers ECDSA in one place, the claim (0x0e5f), which then reads slot 3 [buyer][recovered][id]; settle (0xc7b8f490) and 0x38969482 pass CALLER into the voucher check 0x4d91, and 0x38969482 records under [buyer][CALLER] (0x2d29, 0x2da0), so the recovered signer must be the seller who settled. PQ-15 stands. The proxy admin is a Repair contract (announce, wait, make); who drives it is the one question left, and it decides the rating.
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26590000.
-- 2026-12-09: judgment written from decompiled code, disassembly and Blockscout reads for issue #562.
 ### Questions
 
-- What does a failed claim cost the buyer? The claim records, through library 0x5a95da2d (0x4c3b35a0), a claim on a backer's deposit that the backer may answer; the function that later pays it, and to whom, is not read. It decides `impact` (funds-loss if the buyer loses a payout it relied on) and `value.whose`.
-- 2026-12-12: checked by casparschwa:T-01a268eb-b31c-7271-9eeb-465fa927f9f1 (task #2006): the wide log check of the wiring replaced by wired(); the question stays open.
+- A buyer's claim (library 0x5a95da2d, function 0x4c3b35a0) records a claim on a backer's deposit and emits one event; the library region of that function holds no transfer. Another library function (0x3beb2aca, the escrow's 0xa4546053) checks a record, marks it answered, lowers the open-claim count and, when the deposit's epoch matches, moves balances between accounts or sends token; who gains and loses, and whether the buyer relies on it, is not read. It decides `impact` and `value.whose`. The escrow held 0 of its token at the block, so no balance is at stake there.

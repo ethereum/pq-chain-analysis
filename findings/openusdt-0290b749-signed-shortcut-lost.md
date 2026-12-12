@@ -14,8 +14,8 @@ block: 26438999
 contract:
   address: '0x0290b74980c051eb46b84b1236645444e77da0e9'
   name: OpenUSDT
-  code: bytecode
-  code_url: https://etherscan.io/address/0x0290b74980c051eb46b84b1236645444e77da0e9#code
+  code: verified
+  code_url: https://etherscan.io/address/0x475d2cc0b2a1c8d8d4a44130db1e7db751895f02#code
   proxy_of: '0x475d2cc0b2a1c8d8d4a44130db1e7db751895f02'
   copies: 8
   family: e423cdec7136825bd981ea9721328a35
@@ -190,7 +190,29 @@ sources:
   date: 2026-11-19
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: r-0290b749, the row's refuter
+  date: 2026-12-12
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection
+- who: reader-67, the reader who settled the row
+  date: 2026-12-12
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 're-rated: OpenUSDT (a proxy; its implementation is unverified at Sourcify/Blockscout, bytecode evidence)
+    has an EIP-2612 permit that recovers with ecrecover and reverts ERC2612InvalidSigner unless the result is the
+    owner named in the call, with no ERC-1271 selector, beside a direct approve. A holder loses only the signed
+    way, and only by moving its own account to real code: re-rated LOW to INFORMATIONAL (migration notice, PQ-19),
+    a candidate on bytecode. Live at the block (a fresh signature sets the allowance), though supply is 0 so nothing
+    is at stake today. Refuter agreed; no corrections. Checked with verify_card.py (accept).'
+- who: "reader-67"
+  date: 2026-12-12
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: permit accepts a fresh signature and refuses another holder with ERC2612InvalidSigner; no ERC-1271 selector or pause in the 11,465-byte implementation; approve works; supply 0"
+  claims: "1041868062e3b4d80c2316715cb4f2e9eabcd5f17458c533d076c04ab8b2fd92"
 related: []
 ---
 

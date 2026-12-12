@@ -211,6 +211,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: permit recovers with ECDSA and requires signer == owner (draft-ERC20PermitUpgradeable.sol:71-72), no 1271 selector; approve (ERC20Upgradeable.sol:141-145) remains"
   claims: "84830dba0e9c70eb533085d5c24d64df6ddf79de927b7b343d413ade390f8dbb"
+- who: "skylenet:T-01a2652c-6324-72ea-b9e4-7e890d062a49, Z.ai GLM"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every check re-runs ok at block 26438999: the same ECDSA-only permit beside a direct approve; supply is 0 here and at blocks 20,000,000 and 26,000,000, while the one minter can still mint"
+  claims: "84830dba0e9c70eb533085d5c24d64df6ddf79de927b7b343d413ade390f8dbb"
 related: []
 ---
 

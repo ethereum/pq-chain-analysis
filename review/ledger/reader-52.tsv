@@ -482,3 +482,76 @@ at	key	who	step	outcome	detail
 2026-12-12T17:30:17Z	rotate-signer-before-migrating|0x8d2f40a6170295a6d1333db73a52ec8ee04eae12	reader-52	file	re-rated	findings/contract-8d2f40a6-rotate-signer-before-migrating.md
 2026-12-12T17:30:17Z	rotate-signer-before-migrating|0x9788de3108a6d8a407cedd43c6043fc7c4f9e7b1	reader-52	file	re-rated	findings/contract-9788de31-rotate-signer-before-migrating.md
 2026-12-12T17:30:17Z	rotate-signer-before-migrating|0xa9601d4992e8df7cec75b2ac62101aebadb7efb7	reader-52	file	re-rated	findings/core-a9601d49-rotate-signer-before-migrating.md
+2026-12-12T17:57:15Z	7702-own-key-only|0x0068089d93f9de3e473f592a0a3539d2d1cb1bf8	reader-52	take		
+2026-12-12T17:57:15Z	7702-own-key-only|0x14755e36e7188e946c5e65a17447336ecad5b065	reader-52	take		
+2026-12-12T18:00:52Z	rotate-signer-before-migrating|0x194ba014ff695c4a2caeb3231d0b0fd589f0ab3b	a-194ba014	author	not-affected	not-affected
+2026-12-12T18:02:26Z	7702-own-key-only|0x0068089d93f9de3e473f592a0a3539d2d1cb1bf8	a-0068089d	author	finding	candidate INFORMATIONAL PQ-20 as contract-0068089d-7702-own-key-only
+2026-12-12T18:03:02Z	7702-own-key-only|0x14755e36e7188e946c5e65a17447336ecad5b065	a-14755e36	author	finding	candidate INFORMATIONAL PQ-20 as contract-14755e36-7702-own-key-only
+2026-12-12T18:03:56Z	signed-shortcut-lost|0x3c7581f8a54bb011c9dfe2abbd8a26f65923a3d8	a-3c7581f8	author	finding	candidate INFORMATIONAL PQ-19 as ensstrategy-3c7581f8-signed-shortcut-lost
+2026-12-12T18:04:48Z	rotate-signer-before-migrating|0x7a641fcf7c97c7b23e06a64a06d41e0c9a1f125a	a-7a641fcf	author	finding	candidate INFORMATIONAL PQ-17 as contract-7a641fcf-rotate-signer-before-migrating
+2026-12-12T18:05:14Z	rotate-signer-before-migrating|0x136a17836cbb7eb9af624aaebac237a9e649e3b7	a-136a1783	author	not-affected	not-affected
+2026-12-12T18:07:57Z	7702-own-key-only|0x306bfeded9790b45133c4cbe06acb918a5f5468b	reader-52	take		
+2026-12-12T18:07:57Z	7702-own-key-only|0x50477a2047db63d6181ed8538aaa461e9dc958ed	reader-52	take		
+2026-12-12T18:07:57Z	7702-own-key-only|0x6608fab3fee18cd56d14e90dc72f3c0fc9284bfb	reader-52	take		
+2026-12-12T18:07:57Z	7702-own-key-only|0x9cabf48196f6d966e02d0173445b0a7a5f59a67f	reader-52	take		
+2026-12-12T18:07:57Z	rotate-signer-before-migrating|0x046370c64ae1ee02a684f7ad9dcc8fd943d596c5	reader-52	take		
+2026-12-12T18:07:57Z	rotate-signer-before-migrating|0x04d520dce491b42ca73dce20798e27c0a2424e95	reader-52	take		
+2026-12-12T18:09:41Z	rotate-signer-before-migrating|0x194ba014ff695c4a2caeb3231d0b0fd589f0ab3b	r-194ba014	refuter	agree	
+2026-12-12T18:10:03Z	7702-own-key-only|0x14755e36e7188e946c5e65a17447336ecad5b065	r-14755e36	refuter	agree	
+2026-12-12T18:10:19Z	signed-shortcut-lost|0x3c7581f8a54bb011c9dfe2abbd8a26f65923a3d8	r-3c7581f8	refuter	agree	
+2026-12-12T18:11:00Z	rotate-signer-before-migrating|0x7a641fcf7c97c7b23e06a64a06d41e0c9a1f125a	r-7a641fcf	refuter	agree	
+2026-12-12T18:11:04Z	7702-own-key-only|0x0068089d93f9de3e473f592a0a3539d2d1cb1bf8	r-0068089d	refuter	agree	
+2026-12-12T18:13:38Z	7702-own-key-only|0x14755e36e7188e946c5e65a17447336ecad5b065	reader-52	reader	re-rated	Re-rated LOW to INFORMATIONAL (PQ-20), candidate (bytecode only): the account is an EIP-7702 delegation to 0x30593c42, whose ERC-1271 check accepts a signature only when it recovers to the account itself; only real code at the account would break it. Mint and sweep run for a fixed batcher without a signature. Holds 0 ETH; whose open. Refuter agreed; no corrections.
+2026-12-12T18:13:41Z	rotate-signer-before-migrating|0x136a17836cbb7eb9af624aaebac237a9e649e3b7	r-136a1783	refuter	agree	
+2026-12-12T18:13:45Z	signed-shortcut-lost|0x3c7581f8a54bb011c9dfe2abbd8a26f65923a3d8	reader-52	reader	re-rated	Re-rated LOW to INFORMATIONAL (PQ-19), candidate (bytecode only): the ENSStrategy token's permit uses ecrecover only and requires the named owner, with no ERC-1271 path; approve needs no signature, so a holder whose account takes real code loses only permit. Refuter agreed; no corrections.
+2026-12-12T18:13:51Z	rotate-signer-before-migrating|0x7a641fcf7c97c7b23e06a64a06d41e0c9a1f125a	reader-52	reader	re-rated	Re-rated LOW to INFORMATIONAL (PQ-17), candidate (bytecode only): the lucky-draw contract grants tickets only on an ECDSA signature from the signer in slot 2 (no code); the live owner replaces it with setSigner. whose and recent use open. Refuter agreed; no corrections.
+2026-12-12T18:13:58Z	7702-own-key-only|0x0068089d93f9de3e473f592a0a3539d2d1cb1bf8	reader-52	reader	re-rated	Re-rated LOW to INFORMATIONAL (PQ-20), candidate (bytecode only): the account is an EIP-7702 delegation to batch logic 0x36d098ba whose execute runs a batch only when the signature recovers to the account itself, with no ERC-1271 path; it breaks only if the account takes real code. Refuter agreed; no corrections.
+2026-12-12T18:14:06Z	rotate-signer-before-migrating|0x194ba014ff695c4a2caeb3231d0b0fd589f0ab3b	r-194ba014-2	refuter	agree	
+2026-12-12T18:14:31Z	7702-own-key-only|0x6608fab3fee18cd56d14e90dc72f3c0fc9284bfb	a-6608fab3	author	finding	candidate INFORMATIONAL PQ-20 as contract-6608fab3-7702-own-key-only
+2026-12-12T18:14:55Z	rotate-signer-before-migrating|0x194ba014ff695c4a2caeb3231d0b0fd589f0ab3b	reader-52	reader	removed	A clone of the verified contract at 0x581daafd: every owner, deposit-signer and quote-signer signature goes through OpenZeppelin 5.1 SignatureChecker, which asks a signer with code through ERC-1271 and runs ecrecover (with all gas) only for a signer without code, so a signer that moves to code is still checked. Both signers are one address with an EIP-7702 delegation and the owner is a contract. Both refuters agreed. The old note named functions that do not replace either signer.
+2026-12-12T18:15:02Z	7702-own-key-only|0x9cabf48196f6d966e02d0173445b0a7a5f59a67f	a-9cabf481	author	not-affected	not-affected
+2026-12-12T18:16:14Z	7702-own-key-only|0x306bfeded9790b45133c4cbe06acb918a5f5468b	a-306bfede	author	finding	candidate INFORMATIONAL PQ-20 as contract-306bfede-7702-own-key-only
+2026-12-12T18:17:49Z	7702-own-key-only|0x9cabf48196f6d966e02d0173445b0a7a5f59a67f	r-9cabf481	refuter	agree	
+2026-12-12T18:18:14Z	rotate-signer-before-migrating|0x04d520dce491b42ca73dce20798e27c0a2424e95	a-04d520dc	author	finding	candidate INFORMATIONAL PQ-17 as contract-04d520dc-rotate-signer-before-migrating
+2026-12-12T18:18:15Z	rotate-signer-before-migrating|0x046370c64ae1ee02a684f7ad9dcc8fd943d596c5	a-046370c6	author	finding	candidate INFORMATIONAL PQ-17 as contract-046370c6-rotate-signer-before-migrating
+2026-12-12T18:18:30Z	7702-own-key-only|0x50477a2047db63d6181ed8538aaa461e9dc958ed	a-50477a20	author	not-affected	not-affected
+2026-12-12T18:18:33Z	7702-own-key-only|0x6608fab3fee18cd56d14e90dc72f3c0fc9284bfb	r-6608fab3	refuter	agree	
+2026-12-12T18:19:48Z	7702-own-key-only|0x306bfeded9790b45133c4cbe06acb918a5f5468b	r-306bfede	refuter	agree	
+2026-12-12T18:20:08Z	rotate-signer-before-migrating|0x136a17836cbb7eb9af624aaebac237a9e649e3b7	r-136a1783-2	refuter	agree	
+2026-12-12T18:21:08Z	rotate-signer-before-migrating|0x136a17836cbb7eb9af624aaebac237a9e649e3b7	reader-52	reader	removed	Not affected: the contract's only ecrecover is inside the EntryPoint v0.7 validateUserOp, which accepts only the hard-coded v0.6 EntryPoint as caller; that EntryPoint never calls the v0.7 selector, so the owner check can never run (nonce 0). Both refuters agreed. The old row's 3 other copies were not named in the dossier.
+2026-12-12T18:21:31Z	7702-own-key-only|0x6608fab3fee18cd56d14e90dc72f3c0fc9284bfb	reader-52	reader	re-rated	Re-rated LOW to INFORMATIONAL (PQ-20), candidate (bytecode only): the account is an EIP-7702 delegation to 0x8caef748, whose isValidSignature accepts only a signature recovering to the account itself and whose batch functions run only for self-calls; it breaks only if the account takes this logic as real code (holds about $1). Refuter agreed; no corrections.
+2026-12-12T18:21:34Z	7702-own-key-only|0x306bfeded9790b45133c4cbe06acb918a5f5468b	reader-52	reader	re-rated	Re-rated LOW to INFORMATIONAL (PQ-20), candidate (bytecode only): the account is an EIP-7702 delegation to 0x42c861ea, whose ERC-1271 check accepts only a signature recovering to the account itself and whose state-changing functions run only for self-calls; it breaks only if the account takes this logic as real code (0.00084 ETH). Refuter agreed; no corrections.
+2026-12-12T18:22:27Z	rotate-signer-before-migrating|0x0751bc866a6828872d5d3feb45539261def02c73	reader-52	take		
+2026-12-12T18:22:27Z	rotate-signer-before-migrating|0x1b6bd237f79afcccd9d121e16c1125ea83f58d1f	reader-52	take		
+2026-12-12T18:22:27Z	rotate-signer-before-migrating|0x1f545252303ce403588162b41478fb6642cb05bc	reader-52	take		
+2026-12-12T18:22:27Z	rotate-signer-before-migrating|0x260c8d146d5f0f8a9af73b47c69e69340f5a45a8	reader-52	take		
+2026-12-12T18:22:27Z	rotate-signer-before-migrating|0x2a96da7794a69afd0170a2e9006360f09f5997f0	reader-52	take		
+2026-12-12T18:22:27Z	rotate-signer-before-migrating|0x2c64edc3cbc5e75693eb9e7ba3844d88a0447688	reader-52	take		
+2026-12-12T18:23:22Z	7702-own-key-only|0x9cabf48196f6d966e02d0173445b0a7a5f59a67f	r-9cabf481-2	refuter	agree	
+2026-12-12T18:23:36Z	7702-own-key-only|0x50477a2047db63d6181ed8538aaa461e9dc958ed	r-50477a20	refuter	agree	
+2026-12-12T18:23:52Z	rotate-signer-before-migrating|0x046370c64ae1ee02a684f7ad9dcc8fd943d596c5	r-046370c6	refuter	agree	
+2026-12-12T18:24:16Z	rotate-signer-before-migrating|0x04d520dce491b42ca73dce20798e27c0a2424e95	r-04d520dc	refuter	agree	
+2026-12-12T18:24:31Z	7702-own-key-only|0x9cabf48196f6d966e02d0173445b0a7a5f59a67f	reader-52	reader	removed	Unverified EIP-7702 delegate logic deployed as a plain contract (nonce 1, 0 ETH, no storage): its signature check accepts only a signature recovering to the address the code runs at, which no key controls here, and its transfer needs the caller to be that address. Both refuters agreed. The account in use is 0xc14db08a71928e14aff08de1d662680ebce60d95, which delegates to this logic; a row is added for it.
+2026-12-12T18:24:31Z	7702-own-key-only|0xc14db08a71928e14aff08de1d662680ebce60d95	reader-52	add		Added in review: EIP-7702 account (nonce 808) delegating to removed logic 0x9cabf481, whose checks accept only the account's own signature.
+2026-12-12T18:25:21Z	rotate-signer-before-migrating|0x046370c64ae1ee02a684f7ad9dcc8fd943d596c5	reader-52	reader	re-rated	Re-rated LOW to INFORMATIONAL (PQ-17), candidate (bytecode only): the RedPacket contract pays claims only on an ECDSA signature from the claim signer in slot 4 (no code, no ERC-1271 path); the owner, a plain account, replaces it with setClaimSigner. Its only packet (1 USDT) has expired and anyone can refund it to the creator without a signature. Refuter agreed; no corrections.
+2026-12-12T18:25:23Z	rotate-signer-before-migrating|0x04d520dce491b42ca73dce20798e27c0a2424e95	reader-52	reader	re-rated	Re-rated LOW to INFORMATIONAL (PQ-17), candidate (bytecode only): the USDT lock wrapper allows an early withdrawal only with an ECDSA signature from a signer in the slot-4 mapping (no ERC-1271 path); a signer, such as the owner, adds a new signer with a direct addSigner call. Withdrawals after a lock ends need no signature. Refuter agreed; no corrections.
+2026-12-12T18:27:41Z	7702-own-key-only|0x50477a2047db63d6181ed8538aaa461e9dc958ed	r-50477a20-2	refuter	agree	
+2026-12-12T18:29:55Z	rotate-signer-before-migrating|0x1b6bd237f79afcccd9d121e16c1125ea83f58d1f	a-1b6bd237	author	finding	candidate INFORMATIONAL PQ-16 as erc20escrow-1b6bd237-own-signature-only-exit
+2026-12-12T18:29:58Z	rotate-signer-before-migrating|0x1f545252303ce403588162b41478fb6642cb05bc	a-1f545252	author	finding	candidate INFORMATIONAL PQ-17 as contract-1f545252-rotate-signer-before-migrating
+2026-12-12T18:30:23Z	rotate-signer-before-migrating|0x260c8d146d5f0f8a9af73b47c69e69340f5a45a8	a-260c8d14	author	finding	candidate INFORMATIONAL PQ-19 as contract-260c8d14-signed-shortcut-lost
+2026-12-12T18:31:24Z	rotate-signer-before-migrating|0x2c64edc3cbc5e75693eb9e7ba3844d88a0447688	a-2c64edc3	author	finding	candidate INFORMATIONAL PQ-17 as contract-2c64edc3-rotate-signer-before-migrating
+2026-12-12T18:32:01Z	rotate-signer-before-migrating|0x2a96da7794a69afd0170a2e9006360f09f5997f0	a-2a96da77	author	finding	candidate INFORMATIONAL PQ-17 as contract-2a96da77-rotate-signer-before-migrating
+2026-12-12T18:32:24Z	rotate-signer-before-migrating|0x0751bc866a6828872d5d3feb45539261def02c73	a-0751bc86	author	finding	candidate INFORMATIONAL PQ-17 as contract-0751bc86-rotate-signer-before-migrating
+2026-12-12T18:34:26Z	7702-own-key-only|0x50477a2047db63d6181ed8538aaa461e9dc958ed	reader-52	reader	removed	Trust Wallet Biz delegate logic deployed as real code by a contract creation, so no key exists for it: its only signature check accepts only a signature recovering to this address, execute and executeBatch accept only self-calls, and the 4337 flag is 0 and only ever written as 0. Both refuters agreed. Accounts that delegate to this logic keep recovering at their own addresses; none was found here (a later Biz build, 0x55e756ee, has no row and was not judged).
+2026-12-12T18:36:13Z	7702-own-key-only|0x0068089d93f9de3e473f592a0a3539d2d1cb1bf8	reader-52	file	re-rated	findings/contract-0068089d-7702-own-key-only.md
+2026-12-12T18:36:13Z	7702-own-key-only|0x14755e36e7188e946c5e65a17447336ecad5b065	reader-52	file	re-rated	findings/contract-14755e36-7702-own-key-only.md
+2026-12-12T18:36:13Z	7702-own-key-only|0x306bfeded9790b45133c4cbe06acb918a5f5468b	reader-52	file	re-rated	findings/contract-306bfede-7702-own-key-only.md
+2026-12-12T18:36:13Z	7702-own-key-only|0x50477a2047db63d6181ed8538aaa461e9dc958ed	reader-52	file	removed	findings/50477a20-7702-own-key-only.md
+2026-12-12T18:36:13Z	7702-own-key-only|0x6608fab3fee18cd56d14e90dc72f3c0fc9284bfb	reader-52	file	re-rated	findings/contract-6608fab3-7702-own-key-only.md
+2026-12-12T18:36:13Z	7702-own-key-only|0x9cabf48196f6d966e02d0173445b0a7a5f59a67f	reader-52	file	removed	findings/9cabf481-7702-own-key-only.md
+2026-12-12T18:36:13Z	rotate-signer-before-migrating|0x046370c64ae1ee02a684f7ad9dcc8fd943d596c5	reader-52	file	re-rated	findings/contract-046370c6-rotate-signer-before-migrating.md
+2026-12-12T18:36:13Z	rotate-signer-before-migrating|0x04d520dce491b42ca73dce20798e27c0a2424e95	reader-52	file	re-rated	findings/contract-04d520dc-rotate-signer-before-migrating.md
+2026-12-12T18:36:13Z	rotate-signer-before-migrating|0x136a17836cbb7eb9af624aaebac237a9e649e3b7	reader-52	file	removed	findings/136a1783-rotate-signer-before-migrating.md
+2026-12-12T18:36:13Z	rotate-signer-before-migrating|0x194ba014ff695c4a2caeb3231d0b0fd589f0ab3b	reader-52	file	removed	findings/pactbridge-cctp-near-194ba014-rotate-signer-before-migrating.md
+2026-12-12T18:36:13Z	rotate-signer-before-migrating|0x7a641fcf7c97c7b23e06a64a06d41e0c9a1f125a	reader-52	file	re-rated	findings/contract-7a641fcf-rotate-signer-before-migrating.md
+2026-12-12T18:36:13Z	signed-shortcut-lost|0x3c7581f8a54bb011c9dfe2abbd8a26f65923a3d8	reader-52	file	re-rated	findings/ensstrategy-3c7581f8-signed-shortcut-lost.md

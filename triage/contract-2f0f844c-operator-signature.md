@@ -195,6 +195,36 @@ checks:
   - what
   - evidence-3
   - notes
+- id: held-usdt
+  call: '0xdac17f958d2ee523a2206206994597c13d831ec7'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0x2f0f844c566df08b3042ba99e8b69449b11d2cbe'
+  is: 0
+  says: The pool holds no USDT at the block
+  for:
+  - what
+  - notes
+- id: held-dai
+  call: '0x6b175474e89094c44da98b954eedeac495271d0f'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0x2f0f844c566df08b3042ba99e8b69449b11d2cbe'
+  is: 0
+  says: The pool holds no DAI at the block
+  for:
+  - what
+  - notes
+- id: held-weth
+  call: '0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0x2f0f844c566df08b3042ba99e8b69449b11d2cbe'
+  is: 0
+  says: The pool holds no WETH at the block
+  for:
+  - what
+  - notes
 sources:
 - who: parithosh:01a25a43-beea
   date: 2026-12-09
@@ -212,7 +242,7 @@ related: []
 
 ## What happens
 
-This USDC pool pays a claim out of its own balance once two ECDSA signatures match keys a separate rotating-key contract holds; a second signed call sets an account's fee. Forged keys would drive both. It holds no USDC at this block; other tokens and any other way out were not read.
+This USDC pool pays a claim out of its own balance once two ECDSA signatures match keys a separate rotating-key contract holds; a second signed call sets an account's fee. Forged keys would drive both. It holds no USDC, USDT, DAI or WETH at this block, so it is dormant.
 
 ## Evidence
 
@@ -240,7 +270,8 @@ Main 0x2f0f844c delegatecalls a hardcoded immutable module 0xb4ea1188. Payout 0x
 - 2026-12-11: `absent` made boolean; module no-1271 checks added; clean at the block (task #1649).
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-09: judgment written from decompiled code, disassembly and Blockscout reads for issue #562.
+- 2026-12-12: #2128: pool holds no USDT, DAI or WETH either; dormant. The payout stops before the amount/cap logic, so the cap stays unread.
 
 ### Questions
 
-- How much a payout may release on a claim: it pays the recorded claimant, within a cap stored in the claim and the signed amounts, gated only by the DOOR keys' signatures and the door's per-account entry. Whether forged DOOR signatures let a claimant draw more than the operator would approve, or only what the claim already allows, is for the team to say; severity, impact and action stay empty until then.
+- Dormant at the block. Still open: the payout 0xd7b6e8b2 ends before any amount or cap logic, so no check can say whether forged DOOR signatures release more than a claim's cap or only what it records, nor whose money. Blocked on verified source or the team; severity, impact, action stay empty.

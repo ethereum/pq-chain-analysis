@@ -111,6 +111,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: permit-ok/permit-bad show permit needs the owner's own ECDSA signature, no-1271 shows no isValidSignature, approve-ok shows approve remains; paused() false, path live"
   claims: "18162d0263e6e31deeb933901c504a376d5fd0f0da2d8824901ddb962251c939"
+- who: "skylenet:T-01a2652c-6324-72ea-b9e4-7e890d062a49, Z.ai GLM"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every check re-runs ok at block 26438999: permit accepts only the holder's ECDSA signature (ERC2612InvalidSigner otherwise), approve works directly, and the token is not paused"
+  claims: "18162d0263e6e31deeb933901c504a376d5fd0f0da2d8824901ddb962251c939"
 related: []
 ---
 
