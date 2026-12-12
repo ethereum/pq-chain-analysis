@@ -523,6 +523,13 @@ def locked(key: str, d: dict, folder) -> tuple[dict | None, str]:
     a = r["address"].lower()
     if d.get("implementation") or facts.get("proxy_of") or facts.get("delegation"):
         return None, "the address runs another address's code: not a locked implementation"
+    run, listed = run_by(a), runners(a)
+    # An empty lookup is not a completed search. Without a runner, the scan must
+    # explicitly cover this address and find no proxy, clone or delegated account.
+    if not listed and not alone(run):
+        return None, "no completed search finding no runner: a reader"
+    if listed and not any(f"{r['issue']}|{p}" in R.rows() for p, _ in listed):
+        return None, "the scan lists runners but none has a row for this issue: add a clone or proxy row first"
     files = files_of(folder, a)
     if not files:
         return None, "no verified source for the code at this address"
@@ -570,7 +577,6 @@ def locked(key: str, d: dict, folder) -> tuple[dict | None, str]:
             return None, "an owner is set at this address, or owner() does not answer: a reader"
         checks.append({"id": "no-owner", "call": a, "fn": "owner()(address)", "is": ZERO, "says": "no owner is set at this address"})
         gone.append("no owner is set")
-    run, listed = run_by(a), runners(a)
     confirmed = []  # (account, check): what runs this code at the block, each read at the block
     for p, via in listed[:25]:
         if via == "delegatecall":
@@ -580,9 +586,9 @@ def locked(key: str, d: dict, folder) -> tuple[dict | None, str]:
             confirmed.append((p, {"storage": p, "slot": via, "is": "0x" + "0" * 24 + a[2:], "says": f"the proxy {p} runs this code with its own state"}))
     if listed and not confirmed:
         return None, "the scan lists accounts that run this code, and none does at the block: a reader"
-    if not listed and (run is None or not alone(run)):
-        return None, "nothing is listed as running this address, but its code family runs elsewhere (or the scan did not list it): a reader"
     copy = max(confirmed[:5], key=lambda x: usd_of(x[0]))[0] if confirmed else None
+    if copy and f"{r['issue']}|{copy}" not in R.rows():
+        return None, "the richest confirmed runner has no row for this issue: add its row before removing the implementation"
     if copy:
         checks.append({"id": "copy", **dict(confirmed)[copy]})
     name = plain(facts.get("name")) or "This contract"

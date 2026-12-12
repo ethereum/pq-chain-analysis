@@ -286,6 +286,52 @@ def removal_by_recipe():
         Fi.WORK = old
 
 
+def locked_requires_clone_coverage():
+    """A locked implementation is removed only after a negative search or a confirmed runner's own issue row."""
+    from unittest.mock import patch
+    from . import recipes as RC
+    key = row("selftest-locked-coverage")
+    d, folder = ROWS[key], S.out_dir(key)
+    source = folder / "source" / ADDRESS / "Scratch.sol"
+    source.parent.mkdir(parents=True)
+    source.write_text("contract Scratch {\n"
+                      f"    bytes32 constant INITIALIZABLE_STORAGE = {RC.V5_SLOT};\n"
+                      "    function initialize() external {}\n}\n")
+    clone, richer = "0x" + "ab" * 20, "0x" + "cd" * 20
+    issue = d["row"]["issue"]
+    searched = dict(proxies_here=0, run_by_proxy=0, run_by_delegate=0, run_by_7702=0)
+
+    def rpc(method, args):
+        assert args[-1] == RC.PIN, "a clone check is not pinned"
+        if method == "eth_getStorageAt":
+            return hex(2**64 - 1)
+        if method == "eth_getBalance":
+            return "0x0"
+        assert method == "eth_getCode", method
+        return "0x00" if args[0] == ADDRESS else "0x363d3d373d3d3d363d73" + ADDRESS[2:] + "5af43d82803e903d91602b57fd5bf3"
+
+    with patch.object(RC.nf, "rpc", side_effect=rpc), patch.object(RC, "usd_of", side_effect=lambda a: 2 if a == richer else 1), \
+         patch.object(RC, "run_by") as scan, patch.object(RC, "runners") as runners, patch.object(R, "rows", return_value={}) as queue:
+        runners.return_value = []
+        for result in (None, {**searched, "run_by_delegate": 1}):
+            scan.return_value = result
+            assert RC.locked(key, d, folder)[0] is None, "missing or positive search treated as no clone"
+        scan.return_value = searched
+        assert RC.locked(key, d, folder)[0] is not None, "a completed negative search stopped qualifying"
+        runners.return_value = [(clone, "delegatecall")]
+        assert RC.locked(key, d, folder)[0] is None, "implementation removed before its clone has a row"
+        queue.return_value = {f"other-issue|{clone}": {}}
+        assert RC.locked(key, d, folder)[0] is None, "a clone's unrelated issue hides this issue"
+        queue.return_value = {f"{issue}|{clone}": {}}
+        draft = RC.locked(key, d, folder)[0]
+        assert draft and draft["copy_in_use"] == clone, "a confirmed clone with its own row should qualify"
+        runners.return_value = [(clone, "delegatecall"), (richer, "delegatecall")]
+        assert RC.locked(key, d, folder)[0] is None, "a different clone's row covers the richest runner"
+        runners.return_value = [(clone, "delegatecall")]
+        with patch.object(RC.nf, "rpc", side_effect=lambda m, a: "0x00" if m == "eth_getCode" else rpc(m, a)):
+            assert RC.locked(key, d, folder)[0] is None, "a stale runner row qualifies without code at the block"
+
+
 def set_aside_unreviewed():
     """The unreviewed recipe sets aside only an idle row whose code both source sites say has no verified source (an
     outage is not read as no source) and that no card, triage entry or list of copies names, in any file or case, by its
@@ -419,7 +465,7 @@ def main():
     failed = []
     for test in (settled_before_second_refuter, reopened_keeps_refutation, submit_keeps_related, submit_reads_verification_live,
                  clean_leaves_no_pointer, submit_needs_the_row_held, covered_by_a_filed_card, file_keeps_a_card_it_never_filed,
-                 file_keeps_a_card_it_just_wrote, removal_by_recipe, set_aside_unreviewed, trusted_needs_a_card_recipe, copy_question,
+                 file_keeps_a_card_it_just_wrote, removal_by_recipe, locked_requires_clone_coverage, set_aside_unreviewed, trusted_needs_a_card_recipe, copy_question,
                  redone_recipe_needs_a_new_stamp):
         try:
             test()
