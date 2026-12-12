@@ -135,7 +135,35 @@ sources:
   date: 2026-11-19
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: r-69d1d726, the row's refuter
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: refuted
+  note: 'disagree: impact: the maker''s only ETH exit is withdraw''s 2,300-gas transfer and every other path needs
+    its signature, so impact should be funds-locked, not liveness; justification: ''deposits still leave by a direct
+    withdrawal'' overstates it for ETH; the card should say ETH leaves only by a 2,300-gas transfer, so withdraw
+    before migrating; what-3: the owner 0x7e73...8d7a has nonce 0 and never sent a transaction, so it did not set
+    the tracker; say the tracker is the owner''s address, which has no code, so t (the card was edited after this
+    answer)'
+- who: reader-52, the reader who settled the row (also its author)
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 'moved: TokenExchange (EtherDelta-style) fills only orders their maker signed with ECDSA; it has no on-chain
+    order function and no ERC-1271 path, so placing an order needs the maker''s own signature: PQ-21 (moved from
+    PQ-19), INFORMATIONAL. Reader corrections after the refuter: impact funds-locked, since a maker''s only ETH
+    exit is withdraw''s 2,300-gas transfer and the justification and action now say so; the tracker sentence now
+    states the state (the tracker is the owner''s codeless address, so trades revert until the owner resets it)
+    without saying who set it. The refuter''s claim that the owner never sent a transaction came from a wrong node
+    answer (nonce 0 at the block); a fresh read gives 26.'
+- who: "reader-52"
+  date: 2026-12-12
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every check passes; the card's claims, pattern and INFORMATIONAL rating fit the rules, and the signed path's state at the block is stated."
+  claims: "44fa8682a501a08c3d4570cd3864c37c1840affd5e438cd57da4fc92d099c217"
 related: []
 ---
 
@@ -166,4 +194,4 @@ trade (lines 213-230) hashes the order with getOrderHash and reverts unless ecre
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
-- 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-12: reviewed again and rewritten from checks that were re-run.

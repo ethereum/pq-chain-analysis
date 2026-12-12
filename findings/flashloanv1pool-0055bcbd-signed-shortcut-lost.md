@@ -99,7 +99,27 @@ sources:
   verdict: reported
   rating: LOW
   pattern: PQ-19
-reviews: []
+reviews:
+- who: r-0055bcbd, the row's refuter
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection
+- who: reader-52, the reader who settled the row
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 're-rated: Deer FlashLoan V1 pool share token: permit recovers the owner with ecrecover, with no ERC-1271
+    path; approve by a direct call stays open. Dormant (only the 1,000 locked shares exist, at the zero address)
+    but anyone can deposit through mint. A migration notice (PQ-19, INFORMATIONAL, was LOW); no team named, since
+    no check shows one. Refuter agreed; no corrections.'
+- who: "reader-52"
+  date: 2026-12-12
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every check passes; the card's claims, pattern and INFORMATIONAL rating fit the rules, and the signed path's state at the block is stated."
+  claims: "d2b5ce033382b5d05f8dcdbe4a7c725f41200fcc121d8bb4dfb9eb7d72179d88"
 related: []
 ---
 
@@ -128,4 +148,4 @@ permit (FlashLoanV1ERC20, lines 81-93) builds the EIP-712 digest, recovers it wi
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
-- 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-12: reviewed again and rewritten from checks that were re-run.

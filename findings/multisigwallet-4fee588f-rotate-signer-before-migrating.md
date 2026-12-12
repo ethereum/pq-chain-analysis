@@ -172,7 +172,27 @@ sources:
   verdict: reported
   rating: LOW
   pattern: PQ-17
-reviews: []
+reviews:
+- who: r-4fee588f, the row's refuter
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection
+- who: reader-52, the reader who settled the row
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 're-rated: Argent-style 2-of-3 multisig: execute recovers each signature with ecrecover and counts it if
+    the signer is an owner, with no ERC-1271 path; the other owners can replace an owner with removeOwner and addOwner
+    through execute (3 owners, threshold 2). execute is the only way out, so impact is funds-locked if two owners
+    migrate unprepared. A migration notice (PQ-17, INFORMATIONAL, was LOW). Refuter agreed; no corrections.'
+- who: "reader-52"
+  date: 2026-12-12
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every check passes; the card's claims, pattern and INFORMATIONAL rating fit the rules, and the signed path's state at the block is stated."
+  claims: "1ac1e944c4bc083cfc8731d5657d85bfbd60db7d9af3bf125fd4f2e45778f828"
 related: []
 ---
 
@@ -203,4 +223,4 @@ execute (lines 61-87) hashes the call with the wallet nonce, recovers each 65-by
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
-- 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-12: reviewed again and rewritten from checks that were re-run.
