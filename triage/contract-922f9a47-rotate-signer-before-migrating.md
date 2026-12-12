@@ -1,10 +1,10 @@
 ---
 id: contract-922f9a47-rotate-signer-before-migrating
 format: 2
-title: Hand-written account's ECDSA path stops if its stored key moves to code
+title: Hand-written account's co-signer check stops if its key moves to code
 status: candidate
 severity: INFORMATIONAL
-justification: The account checks an ECDSA signature against a stored key; a migrated key stops recovering.
+justification: A co-signer key that moves to code stops recovering and has no ERC-1271 fallback; the admin can replace it first.
 category: migration-notice
 pattern: PQ-17
 study:
@@ -21,7 +21,7 @@ contract:
   copies: 1
   family:
   upgradeable:
-  admin:
+  admin: "0x000000000035d750d1f69a9849e8a976f25c01ef"
 value:
   usd: 0
   whose: users
@@ -30,7 +30,7 @@ activity:
   txs_90d:
   last:
 impact: liveness
-action:
+action: Replace the co-signer key through the admin contract before that key's account moves to code.
 evidence_level: bytecode
 checks:
 - id: ecrecover
@@ -38,11 +38,42 @@ checks:
   has: 60015afa
   says: the code calls the ecrecover precompile once, in a recovery helper
   for: [what, evidence-1]
-- id: p256
+- id: eip712-domain
   bytecode: "0x922f9a474fa2737f9b2e5e86d8c2f3df1ccd7651"
-  has: c3c69bb8fe3d512ecc4cf759cc79239f7b179b0f
-  says: the code embeds the FreshCryptoLib P-256 verifier constant, so a P-256 (passkey) path coexists with the ECDSA one
-  for: [what, notes]
+  has: 8b73c3c69bb8fe3d512ecc4cf759cc79239f7b179b0ffacaa9a75d522b39400f
+  says: the code embeds the EIP-712 domain type hash, the digest its relayed entry has the main key sign; it is not a P-256 constant
+  for: [notes]
+- id: quot-entry
+  bytecode: "0x922f9a474fa2737f9b2e5e86d8c2f3df1ccd7651"
+  has: 6351554f548b146105e257
+  says: a call with selector 0x51554f54 branches to the block that builds the EIP-712 digest
+  for: [notes]
+- id: quot-check
+  bytecode: "0x922f9a474fa2737f9b2e5e86d8c2f3df1ccd7651"
+  has: 9061091a56
+  says: that digest goes to the same two-step checker (ecrecover, then ERC-1271 when the key has code) as the main key's signature
+  for: [notes]
+- id: cosign-digest
+  bytecode: "0x922f9a474fa2737f9b2e5e86d8c2f3df1ccd7651"
+  has: 601960f81b5f523060601b60025246
+  says: an optional co-signature on an action hashes 0x19 0x00, the account's address and the chain id (EIP-191 version 0)
+  for: [notes]
+- id: admin-gate
+  bytecode: "0x922f9a474fa2737f9b2e5e86d8c2f3df1ccd7651"
+  has: 7f000000000000000000000000000000000035d750d1f69a9849e8a976f25c01ef331461076b57
+  says: the code compares the caller with a hard-coded address and sends that caller to its settings block
+  for: [admin, evidence-2]
+- id: admin-code
+  code: "0x000000000035d750d1f69a9849e8a976f25c01ef"
+  is: contract
+  says: the hard-coded admin is a contract
+  for: [admin]
+- id: admin-impl
+  storage: "0x000000000035d750d1f69a9849e8a976f25c01ef"
+  slot: "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc"
+  is: "0x000000000000000000000000e8d3160d0254c9c7cb39780d8dae17aed4f49814"
+  says: the admin contract is an EIP-1967 proxy of 0xe8d3160d…
+  for: [notes]
 - id: erc1271
   bytecode: "0x922f9a474fa2737f9b2e5e86d8c2f3df1ccd7651"
   has: 1626ba7e
@@ -52,13 +83,139 @@ checks:
   storage: "0x922f9a474fa2737f9b2e5e86d8c2f3df1ccd7651"
   slot: "0x01"
   is: "0x000000000000000000000000a0017f68386d8d8d598022b6bfb5b26147391ab1"
-  says: slot 1 holds a plain key at the block
+  says: slot 1 holds the main key at the block, with its flag bits clear
+  for: [what, notes]
+- id: slot2
+  storage: "0x922f9a474fa2737f9b2e5e86d8c2f3df1ccd7651"
+  slot: "0x02"
+  is: "0x0"
+  says: slot 2, the only caller the ERC-1271 check answers, is empty at the block
+  for: [evidence-2]
+- id: slot3
+  storage: "0x922f9a474fa2737f9b2e5e86d8c2f3df1ccd7651"
+  slot: "0x03"
+  is: "0x0000000000000000000000008c1fd9d392b9ac879795fa4f4a16a615075597dd"
+  says: slot 3 holds the co-signer key at the block
   for: [what, evidence-1]
+- id: cosigner-code
+  code: "0x8c1fd9d392b9ac879795fa4f4a16a615075597dd"
+  is: empty
+  says: the co-signer key's account has no code today, so it still signs
+  for: [justification]
 - id: key-code
   code: "0xa0017f68386d8d8d598022b6bfb5b26147391ab1"
   is: empty
-  says: the stored key's account has no code today, so it still signs
-  for: [justification]
+  says: the main key's account has no code today
+  for: [notes]
+- id: two-sigs
+  call: "0x922f9a474fa2737f9b2e5e86d8c2f3df1ccd7651"
+  data: "0x1626ba7e111111111111111111111111111111111111111111111111111111111111111100000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000082e7c93726a865578504442b1a6827f676e0ed74bdff2be3960d1e253bbcfc44626aa772b878bc912bdbb33a0014ec507c4b3896ea85aa914b74dee9b7ac3e56da1c144d2c0dfa2d656b9f6736754f15f806b19484bf79e1137610484e3255f5c727642d4e9ee513301ff0f7ab76dadd6bb85dfdda9972dda8c9c92d6b3c890e7ac61c000000000000000000000000000000000000000000000000000000000000"
+  from: "0x1234567890123456789012345678901234567890"
+  is: "0x1626ba7e00000000000000000000000000000000000000000000000000000000"
+  override:
+    '0x922f9a474fa2737f9b2e5e86d8c2f3df1ccd7651':
+      stateDiff:
+        '0x0000000000000000000000000000000000000000000000000000000000000001': '0x0000000000000000000000002b5ad5c4795c026514f8317c7a215e218dccd6cf'
+        '0x0000000000000000000000000000000000000000000000000000000000000002': '0x0000000000000000000000001234567890123456789012345678901234567890'
+        '0x0000000000000000000000000000000000000000000000000000000000000003': '0x0000000000000000000000007e5f4552091a69125d5dfcb7b8c2659029395bdf'
+  says: with slot 1, 2 and 3 set to keys we hold and the call from slot 2, a slot-3 signature then a slot-1 signature over the hash pass
+  for: [what, evidence-1, notes]
+- id: order
+  call: "0x922f9a474fa2737f9b2e5e86d8c2f3df1ccd7651"
+  data: "0x1626ba7e111111111111111111111111111111111111111111111111111111111111111100000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000082144d2c0dfa2d656b9f6736754f15f806b19484bf79e1137610484e3255f5c727642d4e9ee513301ff0f7ab76dadd6bb85dfdda9972dda8c9c92d6b3c890e7ac61ce7c93726a865578504442b1a6827f676e0ed74bdff2be3960d1e253bbcfc44626aa772b878bc912bdbb33a0014ec507c4b3896ea85aa914b74dee9b7ac3e56da1c000000000000000000000000000000000000000000000000000000000000"
+  from: "0x1234567890123456789012345678901234567890"
+  is: "0xffffffff00000000000000000000000000000000000000000000000000000000"
+  override:
+    '0x922f9a474fa2737f9b2e5e86d8c2f3df1ccd7651':
+      stateDiff:
+        '0x0000000000000000000000000000000000000000000000000000000000000001': '0x0000000000000000000000002b5ad5c4795c026514f8317c7a215e218dccd6cf'
+        '0x0000000000000000000000000000000000000000000000000000000000000002': '0x0000000000000000000000001234567890123456789012345678901234567890'
+        '0x0000000000000000000000000000000000000000000000000000000000000003': '0x0000000000000000000000007e5f4552091a69125d5dfcb7b8c2659029395bdf'
+  says: the same two signatures in the other order fail, so the first 65 bytes are checked against slot 3 and the rest against slot 1
+  for: [what, evidence-1, notes]
+- id: main-1271
+  call: "0x922f9a474fa2737f9b2e5e86d8c2f3df1ccd7651"
+  data: "0x1626ba7e111111111111111111111111111111111111111111111111111111111111111100000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000082e7c93726a865578504442b1a6827f676e0ed74bdff2be3960d1e253bbcfc44626aa772b878bc912bdbb33a0014ec507c4b3896ea85aa914b74dee9b7ac3e56da1ce7c93726a865578504442b1a6827f676e0ed74bdff2be3960d1e253bbcfc44626aa772b878bc912bdbb33a0014ec507c4b3896ea85aa914b74dee9b7ac3e56da1c000000000000000000000000000000000000000000000000000000000000"
+  from: "0x1234567890123456789012345678901234567890"
+  is: "0x1626ba7e00000000000000000000000000000000000000000000000000000000"
+  override:
+    '0x922f9a474fa2737f9b2e5e86d8c2f3df1ccd7651':
+      stateDiff:
+        '0x0000000000000000000000000000000000000000000000000000000000000001': '0x00000000000000000000000000000000000000000000000000000000000c0de1'
+        '0x0000000000000000000000000000000000000000000000000000000000000002': '0x0000000000000000000000001234567890123456789012345678901234567890'
+        '0x0000000000000000000000000000000000000000000000000000000000000003': '0x0000000000000000000000007e5f4552091a69125d5dfcb7b8c2659029395bdf'
+    '0x00000000000000000000000000000000000c0de1':
+      code: '0x631626ba7e60e01b5f5260205ff3'
+  says: when the slot-1 key has code that answers ERC-1271, a wrong second signature still passes through that fallback
+  for: [what, evidence-1, notes]
+- id: main-no-code
+  call: "0x922f9a474fa2737f9b2e5e86d8c2f3df1ccd7651"
+  data: "0x1626ba7e111111111111111111111111111111111111111111111111111111111111111100000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000082e7c93726a865578504442b1a6827f676e0ed74bdff2be3960d1e253bbcfc44626aa772b878bc912bdbb33a0014ec507c4b3896ea85aa914b74dee9b7ac3e56da1ce7c93726a865578504442b1a6827f676e0ed74bdff2be3960d1e253bbcfc44626aa772b878bc912bdbb33a0014ec507c4b3896ea85aa914b74dee9b7ac3e56da1c000000000000000000000000000000000000000000000000000000000000"
+  from: "0x1234567890123456789012345678901234567890"
+  is: "0xffffffff00000000000000000000000000000000000000000000000000000000"
+  override:
+    '0x922f9a474fa2737f9b2e5e86d8c2f3df1ccd7651':
+      stateDiff:
+        '0x0000000000000000000000000000000000000000000000000000000000000001': '0x00000000000000000000000000000000000000000000000000000000000c0de1'
+        '0x0000000000000000000000000000000000000000000000000000000000000002': '0x0000000000000000000000001234567890123456789012345678901234567890'
+        '0x0000000000000000000000000000000000000000000000000000000000000003': '0x0000000000000000000000007e5f4552091a69125d5dfcb7b8c2659029395bdf'
+  says: the same call fails when that slot-1 address has no code, so the pass above came from its ERC-1271 answer
+  for: [notes]
+- id: cosigner-no-1271
+  call: "0x922f9a474fa2737f9b2e5e86d8c2f3df1ccd7651"
+  data: "0x1626ba7e111111111111111111111111111111111111111111111111111111111111111100000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000082144d2c0dfa2d656b9f6736754f15f806b19484bf79e1137610484e3255f5c727642d4e9ee513301ff0f7ab76dadd6bb85dfdda9972dda8c9c92d6b3c890e7ac61c144d2c0dfa2d656b9f6736754f15f806b19484bf79e1137610484e3255f5c727642d4e9ee513301ff0f7ab76dadd6bb85dfdda9972dda8c9c92d6b3c890e7ac61c000000000000000000000000000000000000000000000000000000000000"
+  from: "0x1234567890123456789012345678901234567890"
+  is: "0xffffffff00000000000000000000000000000000000000000000000000000000"
+  override:
+    '0x922f9a474fa2737f9b2e5e86d8c2f3df1ccd7651':
+      stateDiff:
+        '0x0000000000000000000000000000000000000000000000000000000000000001': '0x0000000000000000000000002b5ad5c4795c026514f8317c7a215e218dccd6cf'
+        '0x0000000000000000000000000000000000000000000000000000000000000002': '0x0000000000000000000000001234567890123456789012345678901234567890'
+        '0x0000000000000000000000000000000000000000000000000000000000000003': '0x00000000000000000000000000000000000000000000000000000000000c0de1'
+    '0x00000000000000000000000000000000000c0de1':
+      code: '0x631626ba7e60e01b5f5260205ff3'
+  says: when the slot-3 key has code that answers ERC-1271, the check still fails, so the co-signer has no fallback
+  for: [what, evidence-1, justification]
+- id: slot2-gate
+  call: "0x922f9a474fa2737f9b2e5e86d8c2f3df1ccd7651"
+  data: "0x1626ba7e111111111111111111111111111111111111111111111111111111111111111100000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000082e7c93726a865578504442b1a6827f676e0ed74bdff2be3960d1e253bbcfc44626aa772b878bc912bdbb33a0014ec507c4b3896ea85aa914b74dee9b7ac3e56da1c144d2c0dfa2d656b9f6736754f15f806b19484bf79e1137610484e3255f5c727642d4e9ee513301ff0f7ab76dadd6bb85dfdda9972dda8c9c92d6b3c890e7ac61c000000000000000000000000000000000000000000000000000000000000"
+  from: "0x1234567890123456789012345678901234567890"
+  is: "0xffffffff00000000000000000000000000000000000000000000000000000000"
+  override:
+    '0x922f9a474fa2737f9b2e5e86d8c2f3df1ccd7651':
+      stateDiff:
+        '0x0000000000000000000000000000000000000000000000000000000000000001': '0x0000000000000000000000002b5ad5c4795c026514f8317c7a215e218dccd6cf'
+        '0x0000000000000000000000000000000000000000000000000000000000000003': '0x0000000000000000000000007e5f4552091a69125d5dfcb7b8c2659029395bdf'
+  says: with slot 2 left as it is at the block (empty), the valid pair of signatures is refused
+  for: [evidence-2, notes]
+- id: set-cosigner
+  call: "0x922f9a474fa2737f9b2e5e86d8c2f3df1ccd7651"
+  data: "0x06000000000000000000000000abababababababababababababababababababab"
+  from: "0x000000000035d750d1f69a9849e8a976f25c01ef"
+  is: "0x"
+  says: the hard-coded admin contract can write a new co-signer (operation 6)
+  for: [evidence-2, action, admin]
+- id: set-caller
+  call: "0x922f9a474fa2737f9b2e5e86d8c2f3df1ccd7651"
+  data: "0x05000000000000000000000000abababababababababababababababababababab"
+  from: "0x000000000035d750d1f69a9849e8a976f25c01ef"
+  is: "0x"
+  says: the hard-coded admin contract can set the caller in slot 2 (operation 5)
+  for: [evidence-2, notes]
+- id: set-cosigner-other
+  call: "0x922f9a474fa2737f9b2e5e86d8c2f3df1ccd7651"
+  data: "0x06000000000000000000000000abababababababababababababababababababab"
+  from: "0x1234567890123456789012345678901234567890"
+  reverts: true
+  says: the same write from any other caller reverts
+  for: [admin]
+- id: set-cosigner-main
+  call: "0x922f9a474fa2737f9b2e5e86d8c2f3df1ccd7651"
+  data: "0x06000000000000000000000000a0017f68386d8d8d598022b6bfb5b26147391ab1"
+  from: "0x000000000035d750d1f69a9849e8a976f25c01ef"
+  reverts: true
+  says: the admin cannot make the main key the co-signer
+  for: [notes]
 - id: sweep
   ref: https://github.com/ethereum/pq-chain-analysis/blob/c195e945cb142b34eb671c9b87dadddad77c5ff3/review/sweeps/post-snapshot-rows.tsv#L15
   says: the post-snapshot bytecode sweep found this account comparing an ecrecover result with a stored address
@@ -66,7 +223,7 @@ checks:
 - id: eip
   ref: https://github.com/ethereum/EIPs/blob/8194528a2ee9a4893a398a5871c470ab0ac3b09a/EIPS/eip-8151.md
   says: ecrecover returns nothing for an account with real code; an EIP-7702 delegation still recovers
-  for: [what]
+  for: [what, justification]
 sources:
 - who: "skylenet:T-01a25f62-501b-7426-8751-299c03618695 (Claude)"
   date: 2026-12-10
@@ -78,43 +235,52 @@ related: []
 
 ## What happens
 
-This hand-written account answers ERC-1271 with signatures checked against keys it stores: a P-256 verifier and an
-ECDSA path compared with a stored key. If the ECDSA key's account takes real code, that path stops recovering; the
-P-256 path does not use the precompile.
+This hand-written account answers ERC-1271 only for one stored caller, and needs two signatures: an ECDSA one from a
+stored co-signer key, then one from its main key, which may also answer through ERC-1271. If the co-signer's account
+takes real code, its signature stops recovering.
 
 ## Evidence
 
-- The [code](https://etherscan.io/address/0x922f9a474fa2737f9b2e5e86d8c2f3df1ccd7651#code) calls the ecrecover
-  precompile once, answers ERC-1271, and embeds the FreshCryptoLib P-256 verifier constant.
-- Slot 1 holds the plain key 0xa0017f68… at block 26,590,000. ([the account](https://etherscan.io/address/0x922f9a474fa2737f9b2e5e86d8c2f3df1ccd7651))
+- The [code](https://etherscan.io/address/0x922f9a474fa2737f9b2e5e86d8c2f3df1ccd7651#code) checks the first 65 bytes
+  with ecrecover against the co-signer 0x8c1fd9d3… in slot 3, with no ERC-1271 fallback; the main key in slot 1 has one.
+- The caller slot is empty at block 26,590,000; a hard-coded admin contract can set it and replace the co-signer.
+  ([the account](https://etherscan.io/address/0x922f9a474fa2737f9b2e5e86d8c2f3df1ccd7651))
 
 ## Reviewer notes
 
 ### Mechanism
 
-The runtime is hand-written (no solc metadata at its head): a dispatch for ERC-1271's isValidSignature and a second
-entry point that compares the caller with slot 2 (empty at the block). The code embeds FreshCryptoLib's P-256
-constants (0xc3c69bb8… as pxc and the 0x7fffffff… field masks), so one path verifies P-256 (passkey) signatures
-without the precompile; the single ecrecover site serves the secp256k1 path, whose result the sweep's rule saw
-compared with a stored address (its eq_storage read). Slot 1 holds a plain key. Under EIP-8151 a migrated ECDSA key
-stops recovering on the secp256k1 path; the P-256 path is untouched by the precompile change.
+Hand-written runtime. A caller equal to the hard-coded contract 0x000000000035d750… reaches a settings block: 33-byte
+calls whose first byte picks an operation; 5 writes slot 2 (the ERC-1271 caller), 6 writes slot 3 (the co-signer, never
+the main key), 2 and 3 change slot 1's flag and counter bits. isValidSignature answers 0x1626ba7e only when the caller is
+slot 2, slot 1's bit 224 is clear and slots 1 and 3 are set: the first 65 bytes must recover to slot 3 (ecrecover only),
+the rest must match slot 1 through the two-step checker (ecrecover when 65 bytes, else or on mismatch ERC-1271 on slot
+1 when it has code). Actions run when the caller is the slot-1 key, or by anyone under selector 0x51554f54 with an
+EIP-712 signature (name, version "1", chain id, this address) checked by the same two-step checker against slot 1. A
+flag bit in an action asks for a slot-3 co-signature over an EIP-191 version-0 digest and marks the stored record.
 
 ### Checks
 
-- eth_getCode at block 26,590,000: 3,439 bytes
-- EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone
-- not a proxy: a DELEGATECALL opcode or an upgrade selector is present; upgradeable left empty
-- owner() and admin() at block 26,590,000: no answer
-- Sourcify/Blockscout for 0x922f9a474fa2737f9b2e5e86d8c2f3df1ccd7651: not verified
-- value at block 26,590,000: 0.00 ETH + 0 priced tokens = $0
-- storage slot 1 = 0xa0017f68386d8d8d598022b6bfb5b26147391ab1 (a plain key, no code); slots 0 and 2 zero
+- Simulated isValidSignature with storage overrides and keys we hold: slot-3 then slot-1 order passes, the reverse
+  fails; a slot-1 address with ERC-1271 code passes a wrong second signature; a slot-3 address with the same code fails.
+- The block's empty slot 2 refuses a valid pair. Operations 5 and 6 succeed from the hard-coded admin; 6 from anyone
+  else reverts, and 6 with the main key reverts.
+- The earlier P-256 reading was wrong: 0xc3c69bb8… is part of the EIP-712 domain type hash; no P-256 path exists.
+- Which stored key the 0x51554f54 entry checks was read by following the stack from pc 0x12a to pc 0x6b5 (slot 1).
+- Both keys have no code at the block. Not verified on Sourcify or Etherscan. Value $0 (scaffold).
 
 ### History
 
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-10: judged from bytecode (task #536, rows 401 to 500).
 - 2026-12-11: second reading from source and bytecode (task #1637).
+- 2026-12-12: stored keys settled by simulated calls (slot 3 ECDSA only, slot 1 with ERC-1271 fallback); P-256 claim
+  withdrawn; card refocused on the co-signer (task #1637).
 
 ### Questions
 
-- The 65-byte check (pc 0x91a-0x9b6) tries ecrecover first and falls back to ERC-1271 when the signer has code (pc 0x935-0x9a5): which stored key it compares with (slot 1, slot 2 or another), and what the entry for selector 0x51554f54 authorises? The hand-written code was not resolved that far.
+- The main key (slot 1) is checked with ecrecover first and ERC-1271 second, and can also act by calling directly:
+  whether that part is a migration notice or not affected waits on the lead's ruling on issue #1030 for
+  ECDSA-first-then-ERC-1271 checkers (rows 0x2ae778af and 0xfa12aea9).
+- What a co-signed record unlocks later (its bit 204) is not resolved, nor who controls the admin contract (an
+  EIP-1967 proxy of 0xe8d3160d…).
