@@ -251,7 +251,13 @@ sources:
   date: 2026-12-11
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:01a257fe, Claude"
+  date: 2026-12-12
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: permit-accepted/refused, desk-deposit 0.03 vs desk-reserve 0.025, bound-at/over and admin checks back every sentence; path state stated (DINE supply 0, not closed)"
+  claims: "645a12aa2e7fbaf238438f0ebd633702017c356ebe8c80a6b630bf2a58bb1d7a"
 related: [contract-8ef0488a-ecdsa-only-token-permit]
 ---
 
