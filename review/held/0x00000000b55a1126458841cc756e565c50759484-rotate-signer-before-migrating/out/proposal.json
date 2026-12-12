@@ -1,0 +1,361 @@
+{
+ "verdict": "not-affected",
+ "disproof": {
+  "text": "Not affected at this address. It is the implementation that three 44-byte proxy contracts delegate to: 0xb070fca3c1dcd6cdb3fa18481056ef44e058ddb1, 0x63f86b4d62556d771a3ee89b51c5a9aa18b5181f and 0xe8f0635591190fb626f9d13c49b60626561ed145. It was never set up on its own, and it cannot be: its constructor disables the initializers, so the initializable slot holds the highest version, initialize reverts InvalidInitialization, and no owner can ever be set. Every function that writes the cosigner, the mintable flag, the supply cap or the mint stages needs that owner, and an outsider's setCosigner and setMintable revert Unauthorized. The stored cosigner, the mintable flag, the supply cap, the stages, the supply and the token name are all empty at the block. The cosign check therefore never runs here: it needs a stored cosigner, a call to the cosign check itself reverts CosignerNotSet, and mint reverts NotMintable before any signature is read. The signed path is closed for good at this address, which holds no ETH. The code is in use only through the three proxies: each has its own owner, is mintable and has minted tokens (1, 38 and 2,000), and none has a cosigner set at the block, so the signed path is dormant in them until an owner sets one. The three are the copies in use, and each needs its own row. The cosign check would also ask a signer whose account has real code through ERC-1271 after the recovery fails, so the code is not ECDSA-only; no signer is ever set here in any case.",
+  "checks": [
+   "impl-code",
+   "impl-init-slot",
+   "impl-erc721a-slot",
+   "impl-init-reverts",
+   "impl-name",
+   "impl-owner",
+   "impl-owner-slot",
+   "impl-cosigner",
+   "impl-mintable",
+   "impl-max-supply",
+   "impl-stages",
+   "impl-total-supply",
+   "impl-mint-refused",
+   "impl-cosign-refused",
+   "impl-set-cosigner",
+   "impl-set-mintable",
+   "impl-eth",
+   "src-ctor-lock",
+   "src-initializer",
+   "src-init-owner",
+   "src-canmint",
+   "src-supply",
+   "src-cosign-branch",
+   "src-set-cosigner",
+   "src-set-mintable",
+   "src-recover",
+   "src-cosigner-zero",
+   "src-erc1271",
+   "src-onlyowner",
+   "clone1-code",
+   "clone1-target",
+   "clone1-owner",
+   "clone1-cosigner",
+   "clone1-mintable",
+   "clone1-supply",
+   "clone2-code",
+   "clone2-target",
+   "clone2-owner",
+   "clone2-cosigner",
+   "clone2-mintable",
+   "clone2-supply",
+   "clone3-code",
+   "clone3-target",
+   "clone3-owner",
+   "clone3-cosigner",
+   "clone3-mintable",
+   "clone3-supply",
+   "src-setup",
+   "src-set-stages",
+   "src-set-max-supply"
+  ]
+ },
+ "questions": [],
+ "results": [
+  {
+   "id": "impl-code",
+   "says": "this address holds 20,034 bytes of contract code",
+   "status": "ok",
+   "found": "contract, 20,034 bytes"
+  },
+  {
+   "id": "impl-init-slot",
+   "says": "the initializable slot holds the highest version with nothing initializing: the initializers are disabled for good",
+   "status": "ok",
+   "found": "0x000000000000000000000000000000000000000000000001fffffffffffffffe"
+  },
+  {
+   "id": "impl-erc721a-slot",
+   "says": "the ERC721A initializer's own slot is empty: it never ran here either",
+   "status": "ok",
+   "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+  },
+  {
+   "id": "impl-init-reverts",
+   "says": "a call to initialize is refused with InvalidInitialization",
+   "status": "ok",
+   "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted', 'data': '0xf92ee8a9'})"
+  },
+  {
+   "id": "impl-name",
+   "says": "the token name is empty: no collection was ever set up here",
+   "status": "ok",
+   "found": ""
+  },
+  {
+   "id": "impl-owner",
+   "says": "no owner is stored at this address",
+   "status": "ok",
+   "found": "0x0000000000000000000000000000000000000000"
+  },
+  {
+   "id": "impl-owner-slot",
+   "says": "the owner slot itself is empty, so nobody holds the owner role",
+   "status": "ok",
+   "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+  },
+  {
+   "id": "impl-cosigner",
+   "says": "no cosigner is set at this address",
+   "status": "ok",
+   "found": "0x0000000000000000000000000000000000000000"
+  },
+  {
+   "id": "impl-mintable",
+   "says": "the contract is not mintable",
+   "status": "ok",
+   "found": "False"
+  },
+  {
+   "id": "impl-max-supply",
+   "says": "the maximum supply is zero",
+   "status": "ok",
+   "found": "0"
+  },
+  {
+   "id": "impl-stages",
+   "says": "there are no mint stages",
+   "status": "ok",
+   "found": "0"
+  },
+  {
+   "id": "impl-total-supply",
+   "says": "no token exists at this address",
+   "status": "ok",
+   "found": "0"
+  },
+  {
+   "id": "impl-mint-refused",
+   "says": "a mint from an outsider is refused with NotMintable before any signature is read",
+   "status": "ok",
+   "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted', 'data': '0x12a59152'})"
+  },
+  {
+   "id": "impl-cosign-refused",
+   "says": "the cosign check itself reverts CosignerNotSet, so no recovery is made here",
+   "status": "ok",
+   "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted', 'data': '0xa77a9f66'})"
+  },
+  {
+   "id": "impl-set-cosigner",
+   "says": "an outsider cannot set a cosigner: the setter needs the owner, and there is none",
+   "status": "ok",
+   "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted', 'data': '0x82b42900'})"
+  },
+  {
+   "id": "impl-set-mintable",
+   "says": "an outsider cannot make the contract mintable",
+   "status": "ok",
+   "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted', 'data': '0x82b42900'})"
+  },
+  {
+   "id": "impl-eth",
+   "says": "this address holds no ETH",
+   "status": "ok",
+   "found": "0"
+  },
+  {
+   "id": "src-ctor-lock",
+   "says": "the constructor disables the initializers, so the highest version in the slot is permanent",
+   "status": "ok",
+   "found": "contracts/nft/erc721m/ERC721MInitializableV1_0_0.sol lines 43-43: _disableInitializers();"
+  },
+  {
+   "id": "src-initializer",
+   "says": "initialize is the only function guarded as an initializer",
+   "status": "ok",
+   "found": "contracts/nft/erc721m/ERC721MInitializableV1_0_0.sol lines 50-53: function initialize(string calldata name, string calldata symbol, address initialOwner) external initializer initializer"
+  },
+  {
+   "id": "src-init-owner",
+   "says": "the initializer is the only place the owner is written",
+   "status": "ok",
+   "found": "contracts/nft/erc721m/ERC721MInitializableV1_0_0.sol lines 61-61: _initializeOwner(initialOwner);"
+  },
+  {
+   "id": "src-canmint",
+   "says": "a mint stops at the mintable flag before any signature is read",
+   "status": "ok",
+   "found": "contracts/nft/erc721m/ERC721MInitializableV1_0_0.sol lines 101-101: if (!_mintable) revert NotMintable();"
+  },
+  {
+   "id": "src-supply",
+   "says": "a mint also stops when the supply cap is zero",
+   "status": "ok",
+   "found": "contracts/nft/erc721m/ERC721MInitializableV1_0_0.sol lines 108-108: if (totalSupply() + qty > _maxMintableSupply) revert NoSupplyLeft();"
+  },
+  {
+   "id": "src-cosign-branch",
+   "says": "the cosign check runs only when a cosigner is stored",
+   "status": "ok",
+   "found": "contracts/nft/erc721m/ERC721MInitializableV1_0_0.sol lines 421-421: if (getCosigner() != address(0)) {"
+  },
+  {
+   "id": "src-set-cosigner",
+   "says": "the cosigner is written only by an owner-only setter",
+   "status": "ok",
+   "found": "contracts/nft/erc721m/ERC721MInitializableV1_0_0.sol lines 288-288: function setCosigner(address cosigner) external override onlyOwner {"
+  },
+  {
+   "id": "src-set-mintable",
+   "says": "the mintable flag is written only by an owner-only setter",
+   "status": "ok",
+   "found": "contracts/nft/erc721m/ERC721MInitializableV1_0_0.sol lines 306-306: function setMintable(bool mintable) external onlyOwner {"
+  },
+  {
+   "id": "src-recover",
+   "says": "the cosign check compares the signature with the stored cosigner",
+   "status": "ok",
+   "found": "contracts/common/Cosignable.sol lines 110-110: SignatureCheckerLib.isValidSignatureNow("
+  },
+  {
+   "id": "src-cosigner-zero",
+   "says": "with no cosigner stored, the digest and the check revert CosignerNotSet",
+   "status": "ok",
+   "found": "contracts/common/Cosignable.sol lines 82-82: if ($.cosigner == address(0)) revert CosignerNotSet();"
+  },
+  {
+   "id": "src-erc1271",
+   "says": "a signer whose account has real code is also asked through ERC-1271 after the recovery fails, so the check is not ECDSA-only",
+   "status": "ok",
+   "found": "lib/solady/src/utils/SignatureCheckerLib.sol lines 88-88: let f := shl(224, 0x1626ba7e)"
+  },
+  {
+   "id": "src-onlyowner",
+   "says": "every owner-only setter compares the caller with the stored owner",
+   "status": "ok",
+   "found": "lib/solady/src/auth/Ownable.sol lines 155-155: if iszero(eq(caller(), sload(_OWNER_SLOT))) {"
+  },
+  {
+   "id": "clone1-code",
+   "says": "the first proxy holds 44 bytes of code",
+   "status": "ok",
+   "found": "contract, 44 bytes"
+  },
+  {
+   "id": "clone1-target",
+   "says": "the first proxy pushes this address as its delegate target",
+   "status": "ok",
+   "found": "present in 44 bytes"
+  },
+  {
+   "id": "clone1-owner",
+   "says": "the first proxy has its own owner",
+   "status": "ok",
+   "found": "0xd259703008ed80b08a6590dd89ae329b7aef9fa0"
+  },
+  {
+   "id": "clone1-cosigner",
+   "says": "no cosigner is set in the first proxy",
+   "status": "ok",
+   "found": "0x0000000000000000000000000000000000000000"
+  },
+  {
+   "id": "clone1-mintable",
+   "says": "the first proxy is mintable",
+   "status": "ok",
+   "found": "True"
+  },
+  {
+   "id": "clone1-supply",
+   "says": "one token exists in the first proxy, so its copy of the code has minted",
+   "status": "ok",
+   "found": "1"
+  },
+  {
+   "id": "clone2-code",
+   "says": "the second proxy holds 44 bytes of code",
+   "status": "ok",
+   "found": "contract, 44 bytes"
+  },
+  {
+   "id": "clone2-target",
+   "says": "the second proxy pushes this address as its delegate target",
+   "status": "ok",
+   "found": "present in 44 bytes"
+  },
+  {
+   "id": "clone2-owner",
+   "says": "the second proxy has its own owner",
+   "status": "ok",
+   "found": "0xdb0c21275616eec5d8246c7af23b0197ebb3d8d3"
+  },
+  {
+   "id": "clone2-cosigner",
+   "says": "no cosigner is set in the second proxy",
+   "status": "ok",
+   "found": "0x0000000000000000000000000000000000000000"
+  },
+  {
+   "id": "clone2-mintable",
+   "says": "the second proxy is mintable",
+   "status": "ok",
+   "found": "True"
+  },
+  {
+   "id": "clone2-supply",
+   "says": "38 tokens exist in the second proxy, so its copy of the code has minted",
+   "status": "ok",
+   "found": "38"
+  },
+  {
+   "id": "clone3-code",
+   "says": "the third proxy holds 44 bytes of code",
+   "status": "ok",
+   "found": "contract, 44 bytes"
+  },
+  {
+   "id": "clone3-target",
+   "says": "the third proxy pushes this address as its delegate target",
+   "status": "ok",
+   "found": "present in 44 bytes"
+  },
+  {
+   "id": "clone3-owner",
+   "says": "the third proxy has its own owner",
+   "status": "ok",
+   "found": "0x24575925a38a60efb08189c83796e243c27147e2"
+  },
+  {
+   "id": "clone3-cosigner",
+   "says": "no cosigner is set in the third proxy",
+   "status": "ok",
+   "found": "0x0000000000000000000000000000000000000000"
+  },
+  {
+   "id": "clone3-mintable",
+   "says": "the third proxy is mintable",
+   "status": "ok",
+   "found": "True"
+  },
+  {
+   "id": "clone3-supply",
+   "says": "2,000 tokens exist in the third proxy, so its copy of the code has minted",
+   "status": "ok",
+   "found": "2000"
+  },
+  {
+   "id": "src-setup",
+   "says": "setup, which writes the mintable flag, the supply cap and the stages, is owner-only",
+   "status": "ok",
+   "found": "contracts/nft/erc721m/ERC721MInitializableV1_0_0.sol lines 246-254: function setup( uint256 maxMintableSupply, uint256 globalWalletLimit, address mintCurrency, address fundReceiver, MintSt"
+  },
+  {
+   "id": "src-set-stages",
+   "says": "the mint stages are written only by an owner-only setter",
+   "status": "ok",
+   "found": "contracts/nft/erc721m/ERC721MInitializableV1_0_0.sol lines 300-300: function setStages(MintStageInfo[] calldata newStages) external onlyOwner {"
+  },
+  {
+   "id": "src-set-max-supply",
+   "says": "the supply cap is written only by an owner-only setter",
+   "status": "ok",
+   "found": "contracts/nft/erc721m/ERC721MInitializableV1_0_0.sol lines 321-321: function setMaxMintableSupply(uint256 maxMintableSupply) external virtual onlyOwner {"
+  }
+ ]
+}

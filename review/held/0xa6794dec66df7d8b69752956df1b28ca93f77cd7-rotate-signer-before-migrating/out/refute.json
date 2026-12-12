@@ -1,0 +1,81 @@
+{
+ "parts": [
+  {
+   "part": "disproof",
+   "holds": true,
+   "why": "Every read at block 26,438,999 says what the disproof says: communityMintCount and theosMintCount are 4,444 each, above the 4,400 caps the presale passes and equal to the 4,444 caps the owner's mint passes, so all three mint call sites revert at the cap check (mintToAddress re-run and reverting for both factions; mintPresale re-run with the flags flipped, the signer slot set to a key I hold and a valid signature, still reverting 'Community has been fully minted'). The four supply variables are written only in the constructor and the two counters are only incremented; no owner setter writes either, and the sale flag is on so the presale mint reverts before the signature too.",
+   "checks": ["count-community", "count-theos", "cap-community", "cap-theos", "staff-community", "staff-theos", "guard-community", "guard-theos", "presale-caps", "owner-mint-caps", "constructor-caps", "increment-community", "increment-theos", "owner-mint-community", "owner-mint-theos", "sale-flag", "presale-blocked", "signer-verify", "no-1271", "no-1271-legacy"]
+  }
+ ],
+ "attempts": {
+  "recoveries-seen": {
+   "result": "tried-holds",
+   "note": "The dossier's use record has 2,405 recoveries by this contract in blocks 13,185,815-13,189,008, all of the constructor's signer 0xd974c841ff9ad100a992555f4587ca61c838e6aa, and tx 0x55eae9b9... (selector 0x5abc5632, 0.176 ETH, status 1) is one of them. They are historical: the removal does not deny the signed path existed, it says the counters at the pinned block now exceed every cap, which the counter and cap checks show; the path cannot mint now.",
+   "checks": ["past-presale-tx", "count-community", "count-theos", "cap-community", "cap-theos"]
+  },
+  "unnamed-call": {
+   "result": "does-not-apply",
+   "note": "The dossier's scan.codes for this code has n_ec 1, n_ec_swept 0, ec_like_unknown 0, target_unknown 0, delegatecalls 0 and complete true: the one recovery is the presale's own ECDSA.recover at line 148, and no unnamed target or delegate-call hides another."
+  },
+  "other-contract": {
+   "result": "does-not-apply",
+   "note": "dependents is empty, and the recovery is made by this contract's own code (SavageDroids.sol line 148); no other contract checks a signature on its behalf, and the signer is read from this contract's own slot 0x16."
+  },
+  "proxies": {
+   "result": "tried-holds",
+   "note": "scan.implementation_of is empty and facts.proxy_of is null; the code read shows 24,165 bytes of contract code at this address, not a 23-byte delegation, and the row's copies is 1, so no proxy or clone runs this code with other state.",
+   "checks": ["code-at"]
+  },
+  "disproof-read": {
+   "result": "tried-holds",
+   "note": "Re-ran the reads that decide the disproof at block 26,438,999: counters 4,444 each, presale caps 4,400, staff supplies 44, owner caps 4,444, both mintToAddress calls revert at the cap, getSaleState is true and mintPresale reverts at the main-sale flag before any signature. Nothing differs from what the disproof says, and every read is at the pinned block.",
+   "checks": ["count-community", "count-theos", "cap-community", "cap-theos", "staff-community", "staff-theos", "owner-mint-community", "owner-mint-theos", "sale-flag", "presale-blocked", "owner", "owner-nonce", "signer-slot"]
+  },
+  "reopened": {
+   "result": "tried-holds",
+   "note": "The only owner setters write the signer, the per-transaction max, the base URI, the sale flags, the module map or the ETH balance; none writes the four supply variables, which only the constructor sets, or the two counters, which only rise. Flipping the flags reopens the presale flag but not the cap: with slot 19 set to presale-on/sale-off and slot 22 set to a key I hold, a validly signed mintPresale with 0.088 ETH still reverted 'Community has been fully minted' (manual eth_call with a state override).",
+   "checks": ["constructor-caps", "increment-community", "increment-theos", "set-signer", "set-maxmint", "set-base-uri", "withdraw", "flip-presale", "flip-sale", "toggle-module", "module-mint", "burn-token", "owner-mint-community", "owner-mint-theos"]
+  }
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {"id": "code-at", "code": "0xa6794dec66df7d8b69752956df1b28ca93f77cd7", "is": "contract", "bytes": 24165, "says": "the address runs its own contract code, not a proxy or a delegation"},
+  {"id": "cap-community", "call": "0xa6794dec66df7d8b69752956df1b28ca93f77cd7", "fn": "COMMUNITY_MINT_SUPPLY()(uint256)", "is": 4400, "says": "the cap the presale passes for the community faction is 4,400"},
+  {"id": "cap-theos", "call": "0xa6794dec66df7d8b69752956df1b28ca93f77cd7", "fn": "THEOS_MINT_SUPPLY()(uint256)", "is": 4400, "says": "the cap the presale passes for the theos faction is 4,400"},
+  {"id": "count-community", "call": "0xa6794dec66df7d8b69752956df1b28ca93f77cd7", "fn": "communityMintCount()(uint256)", "is": 4444, "says": "4,444 community tokens have been minted"},
+  {"id": "count-theos", "call": "0xa6794dec66df7d8b69752956df1b28ca93f77cd7", "fn": "theosMintCount()(uint256)", "is": 4444, "says": "4,444 theos tokens have been minted"},
+  {"id": "staff-community", "call": "0xa6794dec66df7d8b69752956df1b28ca93f77cd7", "fn": "COMMUNITY_STAFF_SUPPLY()(uint256)", "is": 44, "says": "the community staff supply is 44, so the owner's cap is 4,444"},
+  {"id": "staff-theos", "call": "0xa6794dec66df7d8b69752956df1b28ca93f77cd7", "fn": "THEOS_STAFF_SUPPLY()(uint256)", "is": 44, "says": "the theos staff supply is 44, so the owner's cap is 4,444"},
+  {"id": "guard-community", "source": "0xa6794dec66df7d8b69752956df1b28ca93f77cd7", "file": "contracts/SavageDroids.sol", "line": 291, "has": "require(communityMintCount < communityTotalSupply, \"Community has been fully minted\");", "says": "the mint routine refuses a faction whose counter has reached the cap it is given"},
+  {"id": "guard-theos", "source": "0xa6794dec66df7d8b69752956df1b28ca93f77cd7", "file": "contracts/SavageDroids.sol", "line": 297, "has": "require(theosMintCount < theosTotalSupply, \"Theos has been fully minted\");", "says": "the same check guards the theos faction"},
+  {"id": "presale-caps", "source": "0xa6794dec66df7d8b69752956df1b28ca93f77cd7", "file": "contracts/SavageDroids.sol", "lines": [153, 159], "has": "_handleFactionMint( tokenCount, factionId, msg.sender, COMMUNITY_MINT_SUPPLY, THEOS_MINT_SUPPLY );", "says": "the presale mint passes the two 4,400 caps to the mint routine"},
+  {"id": "owner-mint-caps", "source": "0xa6794dec66df7d8b69752956df1b28ca93f77cd7", "file": "contracts/SavageDroids.sol", "lines": [193, 199], "has": "COMMUNITY_MINT_SUPPLY + COMMUNITY_STAFF_SUPPLY, THEOS_MINT_SUPPLY + THEOS_STAFF_SUPPLY", "says": "the owner's mint passes each cap plus its staff supply, 4,444"},
+  {"id": "constructor-caps", "source": "0xa6794dec66df7d8b69752956df1b28ca93f77cd7", "file": "contracts/SavageDroids.sol", "lines": [71, 74], "has": "COMMUNITY_MINT_SUPPLY = communityMintSupply; THEOS_MINT_SUPPLY = theosMintSupply; COMMUNITY_STAFF_SUPPLY = communityStaffSupply; THEOS_STAFF_SUPPLY = theosStaffSupply;", "says": "the four supply variables are written once, in the constructor"},
+  {"id": "increment-community", "source": "0xa6794dec66df7d8b69752956df1b28ca93f77cd7", "file": "contracts/SavageDroids.sol", "line": 293, "has": "communityMintCount += tokenCount;", "says": "the community counter is only added to"},
+  {"id": "increment-theos", "source": "0xa6794dec66df7d8b69752956df1b28ca93f77cd7", "file": "contracts/SavageDroids.sol", "line": 299, "has": "theosMintCount += tokenCount;", "says": "the theos counter is only added to"},
+  {"id": "owner-mint-community", "call": "0xa6794dec66df7d8b69752956df1b28ca93f77cd7", "fn": "mintToAddress(address,uint256,uint256)()", "args": ["0x0000000000000000000000000000000000000001", 1, 0], "from": "0xc5e38233cc0d7cff9340e6139367aba498ec9b18", "reverts_with": "Community has been fully minted", "says": "the owner's mint of one community token reverts at the 4,444 cap"},
+  {"id": "owner-mint-theos", "call": "0xa6794dec66df7d8b69752956df1b28ca93f77cd7", "fn": "mintToAddress(address,uint256,uint256)()", "args": ["0x0000000000000000000000000000000000000001", 1, 1], "from": "0xc5e38233cc0d7cff9340e6139367aba498ec9b18", "reverts_with": "Theos has been fully minted", "says": "the owner's mint of one theos token reverts at the 4,444 cap"},
+  {"id": "sale-flag", "call": "0xa6794dec66df7d8b69752956df1b28ca93f77cd7", "fn": "getSaleState()(bool)", "is": true, "says": "the main-sale flag is on at the block"},
+  {"id": "presale-flag", "call": "0xa6794dec66df7d8b69752956df1b28ca93f77cd7", "fn": "getPreSaleState()(bool)", "is": true, "says": "the presale flag is also on, so the main-sale flag is what blocks it first"},
+  {"id": "presale-blocked", "call": "0xa6794dec66df7d8b69752956df1b28ca93f77cd7", "fn": "mintPresale(uint256,uint256,uint256,bytes)()", "args": [1, 1, 0, "0x"], "reverts_with": "Cannot mint while main sale is active", "says": "the presale mint reverts at the block before it checks any signature"},
+  {"id": "owner", "call": "0xa6794dec66df7d8b69752956df1b28ca93f77cd7", "fn": "owner()(address)", "is": "0xC5e38233Cc0D7CFf9340e6139367aBA498EC9b18", "says": "the owner is 0xC5e38233Cc0D7CFf9340e6139367aBA498EC9b18"},
+  {"id": "owner-nonce", "nonce": "0xc5e38233cc0d7cff9340e6139367aba498ec9b18", "min": 1, "says": "the owner account has sent transactions, so the owner is live"},
+  {"id": "signer-slot", "storage": "0xa6794dec66df7d8b69752956df1b28ca93f77cd7", "slot": "0x16", "is": "0x000000000000000000000000d974c841ff9ad100a992555f4587ca61c838e6aa", "says": "the stored signer is still the key the constructor set"},
+  {"id": "signer-code", "code": "0xd974c841ff9ad100a992555f4587ca61c838e6aa", "is": "empty", "says": "the signer account has no code at the block"},
+  {"id": "signer-verify", "source": "0xa6794dec66df7d8b69752956df1b28ca93f77cd7", "file": "contracts/SavageDroids.sol", "line": 148, "has": "require(ECDSA.recover(message, sig) == signVerifier, \"Permission to call this function failed\");", "says": "the only recovery compares against the stored signer, in the presale mint"},
+  {"id": "constructor-signer", "source": "0xa6794dec66df7d8b69752956df1b28ca93f77cd7", "file": "contracts/SavageDroids.sol", "line": 79, "has": "signVerifier = 0xd974C841FF9ad100a992555F4587CA61c838E6Aa;", "says": "the constructor sets that signer"},
+  {"id": "no-1271", "bytecode": "0xa6794dec66df7d8b69752956df1b28ca93f77cd7", "has": "1626ba7e", "absent": true, "says": "the runtime code holds no ERC-1271 isValidSignature selector"},
+  {"id": "no-1271-legacy", "bytecode": "0xa6794dec66df7d8b69752956df1b28ca93f77cd7", "has": "20c13b0b", "absent": true, "says": "the runtime code holds no legacy isValidSignature selector"},
+  {"id": "set-signer", "source": "0xa6794dec66df7d8b69752956df1b28ca93f77cd7", "file": "contracts/SavageDroids.sol", "lines": [115, 118], "has": "function setSignVerifier(address verifier) external onlyOwner { signVerifier = verifier; }", "says": "the owner can replace the stored signer and nothing else"},
+  {"id": "set-maxmint", "source": "0xa6794dec66df7d8b69752956df1b28ca93f77cd7", "file": "contracts/SavageDroids.sol", "lines": [121, 124], "has": "function setMaxMintPerTransaction(uint256 maxMint) external onlyOwner { maxMintPerTransaction = maxMint; }", "says": "the per-transaction max setter writes only maxMintPerTransaction"},
+  {"id": "set-base-uri", "source": "0xa6794dec66df7d8b69752956df1b28ca93f77cd7", "file": "contracts/SavageDroids.sol", "lines": [109, 112], "has": "function setBaseURI(string memory uri) external onlyOwner { _uri = uri; }", "says": "the base URI setter writes only _uri"},
+  {"id": "withdraw", "source": "0xa6794dec66df7d8b69752956df1b28ca93f77cd7", "file": "contracts/SavageDroids.sol", "lines": [214, 218], "has": "function withdraw() external onlyOwner { uint balance = address(this).balance; payable(msg.sender).transfer(balance); }", "says": "withdraw moves only the ETH balance"},
+  {"id": "flip-presale", "source": "0xa6794dec66df7d8b69752956df1b28ca93f77cd7", "file": "contracts/SavageDroids.sol", "lines": [203, 206], "has": "function flipPresaleState() external onlyOwner { _isPresaleActive = !_isPresaleActive; }", "says": "the presale toggle writes only the presale flag"},
+  {"id": "flip-sale", "source": "0xa6794dec66df7d8b69752956df1b28ca93f77cd7", "file": "contracts/SavageDroids.sol", "lines": [209, 212], "has": "function flipSaleState() external onlyOwner { _isSaleActive = !_isSaleActive; }", "says": "the main-sale toggle writes only the main-sale flag"},
+  {"id": "toggle-module", "source": "0xa6794dec66df7d8b69752956df1b28ca93f77cd7", "file": "contracts/SavageDroids.sol", "lines": [222, 225], "has": "function toggleModuleContract(address module, bool state) external onlyOwner { moduleContracts[module] = state; }", "says": "the module toggle writes only the module map"},
+  {"id": "module-mint", "source": "0xa6794dec66df7d8b69752956df1b28ca93f77cd7", "file": "contracts/SavageDroids.sol", "lines": [227, 233], "has": "function mintToken(address recipient, uint256 tokenId, uint256 factionId) external { require(moduleContracts[msg.sender]); factionForToken[tokenId] = factionId; _safeMint(recipient, tokenId); }", "says": "the module mint takes no signature and does not touch the counters"},
+  {"id": "burn-token", "source": "0xa6794dec66df7d8b69752956df1b28ca93f77cd7", "file": "contracts/SavageDroids.sol", "lines": [235, 240], "has": "function burnToken(uint256 tokenId) external { require(moduleContracts[msg.sender]); _burn(tokenId); }", "says": "the module burn does not touch the counters either"},
+  {"id": "past-presale-tx", "tx": "0x55eae9b9de41b5b30c3b955e42a21d87242d8b0d9452b827d327e510a93130ae", "to": "0xa6794dec66df7d8b69752956df1b28ca93f77cd7", "ok": true, "says": "a real presale mint of this contract succeeded in the past"}
+ ]
+}
