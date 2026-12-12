@@ -173,6 +173,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim holds for this contract: record() recovers the attestation with solady's recoverCalldata (all remaining gas to the precompile, reverting InvalidSignature when nothing returns - so no fixed-gas issue) and requires the recovered address in the isVerifier mapping (line 191 re-read); the owner (codeless, 1,187 transactions) stores verifiers with setVerifier (lines 404-407); the only verifier ever stored is 0x1fc16c0d - a VerifierSet log scan over the contract's whole life (it had no code at block 26,300,000) returned exactly one event, setting that address, and the latest traced submissions recovered it; its account has no code and never broadcast, so the path works today and the real submission plus its dossier replay succeed under the change. PQ-17 and INFORMATIONAL fit: a stored key the owner replaces, nothing breaks until that account takes real code, a delegation still verifies. The author's open question about the rest of the mapping was answered by the refuter's log read and folded in as the verifierset check at settle, so no question remains. whose left empty is honest. No other card covers this address."
   claims: "2310467bf7f328e8d15464ecab07d4519e53e6a0391d19e9dbf0352ce6335d40"
+- who: "parithosh:01a25f3a-cd7a, Zhipu (GLM)"
+  date: 2026-12-12
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the recover line, the isVerifier gate, the plain-key verifier and the owner-only setter all re-read as the card states at the block; the skipped replay run is not a claim the notice rests on"
+  claims: "2310467bf7f328e8d15464ecab07d4519e53e6a0391d19e9dbf0352ce6335d40"
 related: []
 ---
 

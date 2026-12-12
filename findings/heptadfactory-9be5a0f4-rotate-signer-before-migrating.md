@@ -216,6 +216,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim holds for this contract: the launch path checks the creator through SignatureChecker (ERC-1271 for accounts with code, line 504) and the price quote with plain ECDSA.recover compared against the stored signer (line 505, re-read), so only the quote signer's account is exposed to the change; setSigner is owner-only (lines 278-282) and both keys are live at the block (signer=relayer 0x01f99cec with nonce 40, owner 0x77dfacff with nonce 9, both codeless); the factory is unpaused, three tokens have launched (allTokensLength 3) with a completed launch transaction in the window, and the escrow is empty while deposit, cancel and reclaim compare msg.sender and escrow state without any signature, so deposits stay refundable and the impact is liveness only. PQ-17 and INFORMATIONAL fit: a stored key one function replaces, nothing breaks until that account takes real code, and an EIP-7702 delegation keeps working. OpenZeppelin's recover forwards all remaining gas, so no fixed gas amount is on the path (not PQ-14). project=heptad is backed by the source lines naming the platform. whose left empty is consistent with an empty escrow and liveness-only impact. No other card covers this address or issue."
   claims: "18baa9323a1f33af5135cdc12c576cd7d0ddece0546fc2560aa734fa1c83ef41"
+- who: "parithosh:01a25f3a-cd7a, Zhipu (GLM)"
+  date: 2026-12-12
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the quote-ecdsa line, the owner-only setSigner, the live signer and owner and the three completed launches all re-read as the card states at the block"
+  claims: "18baa9323a1f33af5135cdc12c576cd7d0ddece0546fc2560aa734fa1c83ef41"
 related: []
 ---
 
