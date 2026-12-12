@@ -67,15 +67,6 @@ checks:
   says: sellers settle with a signed voucher
   for:
   - what
-- id: wired
-  logs: '0xc05fe83f14b319931e36135ec0e79b64c2c1ba96'
-  topic: '0xcb1e6893a94f1584f97cfe7bc5f6468faace93d3346fd4cc35f1243252ac1ffe'
-  from: 26576000
-  to: 26590000
-  count: 1
-  says: the escrow was wired to its marketplace once
-  for:
-  - what
 - id: admin-code
   code: '0x4841eb2b445e1ee2da4d88756f3a08f24f33376f'
   is: contract
@@ -157,6 +148,12 @@ checks:
   is: 0
   says: the key has never sent a transaction, so it is presumed live
   for: [justification, notes]
+- id: wired
+  call: '0xc05fe83f14b319931e36135ec0e79b64c2c1ba96'
+  fn: wired()(bool)
+  is: true
+  says: the escrow reads as wired to its marketplace at the block
+  for: [what, notes]
 sources:
 - who: parithosh:01a25a43-beea
   date: 2026-12-09
@@ -182,12 +179,7 @@ One tryRecover (0x59ec), called at pc 3679 in c23ef28b after require(buyer == CA
 
 ### Checks
 
-- eth_getCode at block 26,590,000: 794 bytes
-- EIP-1967 implementation slot at block 26,590,000: 0xc999be490f5993a39e443865686951aab172c45a
-- EIP-1967 admin slot at block 26,590,000: 0x4841eb2b445e1ee2da4d88756f3a08f24f33376f
-- Sourcify/Blockscout for 0xc05fe83f14b319931e36135ec0e79b64c2c1ba96: not verified
-- Sourcify/Blockscout for 0xc999be490f5993a39e443865686951aab172c45a: not verified
-- value at block 26,590,000: 0.00 ETH + 0 priced tokens = $0
+- Header facts at block 26,590,000: a 794-byte proxy of 0xc999be49, admin 0x4841eb2b; neither address verified; value $0.
 - Code compared byte by byte with its twin: differences only at immutable addresses and the metadata.
 
 ### History
@@ -200,3 +192,4 @@ One tryRecover (0x59ec), called at pc 3679 in c23ef28b after require(buyer == CA
 ### Questions
 
 - What does a failed claim cost the buyer? The claim records, through library 0x5a95da2d (0x4c3b35a0), a claim on a backer's deposit that the backer may answer; the function that later pays it, and to whom, is not read. It decides `impact` (funds-loss if the buyer loses a payout it relied on) and `value.whose`.
+- 2026-12-12: checked by casparschwa:T-01a268eb-b31c-7271-9eeb-465fa927f9f1 (task #2006): the wide log check of the wiring replaced by wired(); the question stays open.
