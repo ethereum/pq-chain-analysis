@@ -184,7 +184,29 @@ sources:
   date: 2026-11-19
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: r-bdd3e80c, the row's refuter
+  date: 2026-12-12
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection
+- who: reader-67, the reader who settled the row
+  date: 2026-12-12
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 'moved: 0xbdd3e80c (unverified, bytecode evidence) is an EIP-1967 operation account: executeSignedOperation
+    takes an ECDSA signature over the operation, and executeOperation runs the same operation for the owner or an
+    allowed signer with no signature, so the signed path is a shortcut beside a direct one and the old root issue
+    is wrong: signed-shortcut-lost, PQ-19, INFORMATIONAL (was LOW), a candidate. Live at the block: the owner is
+    an EOA and an allowed signer, a fresh signed operation is accepted, and one ran at block 26,114,002. The family
+    replay is another address''s and is not cited. Refuter agreed; no corrections. Checked with verify_card.py (accept).'
+- who: "reader-67"
+  date: 2026-12-12
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: executeOperation runs the same operation for the owner or an allowed signer with no signature, so the signed executeSignedOperation is a shortcut beside it (PQ-19); live at the block; no 1271"
+  claims: "8d12c2243a9f7e39a192a00b3f29da14fb2a12256ce9b9f14b839a120ae144da"
 related: []
 ---
 

@@ -163,7 +163,30 @@ sources:
   date: 2026-11-19
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: r-2c6f0179, the row's refuter
+  date: 2026-12-12
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection
+- who: reader-67, the reader who settled the row
+  date: 2026-12-12
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 'kept: 0x2c6f0179 is the EIP-7702 delegate itself (17,382 bytes): nine asset-moving arms need a signature
+    from one key fixed in the code (0x135e…6bfb, a PUSH20 constant compared by the only ecrecover site), and no
+    call changes it, while a self-call skips the check so each account can still act by calling itself. Kept as
+    INFORMATIONAL, PQ-17 (migration notice), a candidate on bytecode evidence. Live at the block: the key has no
+    code, a call with a future deadline and no signature reverts BAD_SIG, and the same call from the address itself
+    succeeds. Who holds the key is not established, so the action names the key. Refuter agreed; no corrections.
+    Checked with verify_card.py (accept).'
+- who: "reader-67"
+  date: 2026-12-12
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The address is the 7702 delegate (17,382 bytes); the operator key 0x135e is a PUSH20 constant compared by the only ecrecover site, no SSTORE or setter, and a self-call skips the check so an account can still act"
+  claims: "8b0995226053c196f9b925fd9e5f6c7e0461ad572d4c06222fdca6ac753619f6"
 related: []
 ---
 
