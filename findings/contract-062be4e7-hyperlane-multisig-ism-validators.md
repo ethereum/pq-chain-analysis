@@ -13,7 +13,7 @@ block: 26590000
 contract:
   address: "0x062be4e7780b83add1ec832610a16253e8472fc1"
   name:
-  project: hyperlane
+  project:
   label:
   code: verified
   code_url: https://etherscan.io/address/0xd4dacca08737d2a910b4ad401f805f83d0c170f3#code
@@ -62,7 +62,7 @@ checks:
 - id: team
   ref: "https://github.com/hyperlane-xyz/hyperlane-monorepo/blob/d396e2c553e4bed623646abbf30b964e0a8e1609/solidity/contracts/isms/multisig/StaticMultisigIsm.sol"
   says: the ISM implementation and its factory are Hyperlane's, published in the hyperlane-monorepo at this commit
-  for: [project]
+  for: [notes]
 - id: recover
   source: "0xd4dacca08737d2a910b4ad401f805f83d0c170f3"
   file: contracts/isms/multisig/AbstractMultisigIsm.sol
@@ -95,6 +95,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: every fact and check re-read at the block holds; code now names the backed proxy_of 0xd4dacca0, verified on Sourcify or Blockscout (#1114)"
   claims: "3f826547d94ebb23678218a5399f605d2a4f0d55d505f8b000eacb098783dc7c"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-12
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every card check that ran passes; contract.project is now empty with the reason in History, and only the source fetch for the clone could not run (Blockscout HTTP 500)."
+  claims: "f043c6804cb574b9f6a85dd44b20baaab532628a2d548a4b5f1aba59396b5e1d"
 related: []
 ---
 
@@ -122,3 +128,4 @@ The runtime is a Hyperlane MetaProxy clone of StaticMerkleRootMultisigIsm 0xd4da
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-10: code names the implementation the backed proxy_of runs, #1114.
+- 2026-12-12: team name emptied for #2024. The code and its factory are Hyperlane's, but this clone was made through the permissionless factory by account 0x659279bd, which no Hyperlane record names, and nothing shows which app routes through it.
