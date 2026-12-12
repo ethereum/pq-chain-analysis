@@ -1,10 +1,10 @@
 ---
 id: contract-627f647d-rotate-signer-before-migrating
 format: 2
-title: Key-rotation registry needs both registered keys to sign a rotation
+title: Unverified key registry with an ecrecover rotation path, no registrations seen
 status: candidate
 severity: INFORMATIONAL
-justification: A rotation needs a signature from each of an account's two registered keys; if either key takes code, it cannot rotate.
+justification: No Registered event since deployment; an ecrecover signer with real code is refused.
 category: migration-notice
 pattern: PQ-17
 study:
@@ -55,12 +55,12 @@ checks:
 - id: two-keys
   bytecode: '0x627f647d2571c439dc99540cac6e8781acf74466'
   has: '83549091506106fc906001600160a01b03168287'
-  says: a proposed rotation checks one signature against the first registered key of the account (configs, slot 0)
+  says: a proposed rotation checks one signature against the first key of the account (configs, slot 0)
   for: [what, evidence-1]
 - id: second-key
   bytecode: '0x627f647d2571c439dc99540cac6e8781acf74466'
   has: '6001830154610715906001600160a01b03168286'
-  says: and a second against its second registered key
+  says: and a second against its second key
   for: [what, evidence-1]
 - id: register-shape
   selector: '0x627f647d2571c439dc99540cac6e8781acf74466'
@@ -71,6 +71,350 @@ checks:
   selector: '0x627f647d2571c439dc99540cac6e8781acf74466'
   fn: execute(address)
   says: and a pending rotation is carried out by execute after the delay
+  for: [notes]
+- id: get-pending-shape
+  selector: "0x627f647d2571c439dc99540cac6e8781acf74466"
+  fn: getPending(address)
+  says: a pending rotation can be read with getPending
+  for: [evidence-1]
+- id: configs-shape
+  selector: "0x627f647d2571c439dc99540cac6e8781acf74466"
+  fn: configs(address)
+  says: an account's keys are read with configs
+  for: [evidence-1]
+- id: cancel-shape
+  selector: "0x627f647d2571c439dc99540cac6e8781acf74466"
+  fn: cancel()
+  says: an account can drop a pending rotation with cancel
+  for: [evidence-1]
+- id: before-deployment
+  code: "0x627f647d2571c439dc99540cac6e8781acf74466"
+  at: 26513516
+  is: empty
+  says: no code at the address one block before the first log window
+  for: [evidence-3, notes]
+- id: at-deployment
+  code: "0x627f647d2571c439dc99540cac6e8781acf74466"
+  at: 26513517
+  is: contract
+  says: the registry's code is present at 26,513,517, the first block of the log windows
+  for: [evidence-3, notes]
+- id: no-registrations-01
+  logs: "0x627f647d2571c439dc99540cac6e8781acf74466"
+  topic: "0xa47563c41dab010f91a8ef9dc7ac2bcdfa0ef2af697e575048e71e6eec60dda3"
+  from: 26513517
+  to: 26515516
+  count: 0
+  says: the registry emitted no Registered event (topic 0xa47563c4…60dda3) in blocks 26,513,517 to 26,515,516
+  for: [what, evidence-3, notes]
+- id: no-registrations-02
+  logs: "0x627f647d2571c439dc99540cac6e8781acf74466"
+  topic: "0xa47563c41dab010f91a8ef9dc7ac2bcdfa0ef2af697e575048e71e6eec60dda3"
+  from: 26515517
+  to: 26517516
+  count: 0
+  says: the registry emitted no Registered event (topic 0xa47563c4…60dda3) in blocks 26,515,517 to 26,517,516
+  for: [what, evidence-3, notes]
+- id: no-registrations-03
+  logs: "0x627f647d2571c439dc99540cac6e8781acf74466"
+  topic: "0xa47563c41dab010f91a8ef9dc7ac2bcdfa0ef2af697e575048e71e6eec60dda3"
+  from: 26517517
+  to: 26519516
+  count: 0
+  says: the registry emitted no Registered event (topic 0xa47563c4…60dda3) in blocks 26,517,517 to 26,519,516
+  for: [what, evidence-3, notes]
+- id: no-registrations-04
+  logs: "0x627f647d2571c439dc99540cac6e8781acf74466"
+  topic: "0xa47563c41dab010f91a8ef9dc7ac2bcdfa0ef2af697e575048e71e6eec60dda3"
+  from: 26519517
+  to: 26521516
+  count: 0
+  says: the registry emitted no Registered event (topic 0xa47563c4…60dda3) in blocks 26,519,517 to 26,521,516
+  for: [what, evidence-3, notes]
+- id: no-registrations-05
+  logs: "0x627f647d2571c439dc99540cac6e8781acf74466"
+  topic: "0xa47563c41dab010f91a8ef9dc7ac2bcdfa0ef2af697e575048e71e6eec60dda3"
+  from: 26521517
+  to: 26523516
+  count: 0
+  says: the registry emitted no Registered event (topic 0xa47563c4…60dda3) in blocks 26,521,517 to 26,523,516
+  for: [what, evidence-3, notes]
+- id: no-registrations-06
+  logs: "0x627f647d2571c439dc99540cac6e8781acf74466"
+  topic: "0xa47563c41dab010f91a8ef9dc7ac2bcdfa0ef2af697e575048e71e6eec60dda3"
+  from: 26523517
+  to: 26525516
+  count: 0
+  says: the registry emitted no Registered event (topic 0xa47563c4…60dda3) in blocks 26,523,517 to 26,525,516
+  for: [what, evidence-3, notes]
+- id: no-registrations-07
+  logs: "0x627f647d2571c439dc99540cac6e8781acf74466"
+  topic: "0xa47563c41dab010f91a8ef9dc7ac2bcdfa0ef2af697e575048e71e6eec60dda3"
+  from: 26525517
+  to: 26527516
+  count: 0
+  says: the registry emitted no Registered event (topic 0xa47563c4…60dda3) in blocks 26,525,517 to 26,527,516
+  for: [what, evidence-3, notes]
+- id: no-registrations-08
+  logs: "0x627f647d2571c439dc99540cac6e8781acf74466"
+  topic: "0xa47563c41dab010f91a8ef9dc7ac2bcdfa0ef2af697e575048e71e6eec60dda3"
+  from: 26527517
+  to: 26529516
+  count: 0
+  says: the registry emitted no Registered event (topic 0xa47563c4…60dda3) in blocks 26,527,517 to 26,529,516
+  for: [what, evidence-3, notes]
+- id: no-registrations-09
+  logs: "0x627f647d2571c439dc99540cac6e8781acf74466"
+  topic: "0xa47563c41dab010f91a8ef9dc7ac2bcdfa0ef2af697e575048e71e6eec60dda3"
+  from: 26529517
+  to: 26531516
+  count: 0
+  says: the registry emitted no Registered event (topic 0xa47563c4…60dda3) in blocks 26,529,517 to 26,531,516
+  for: [what, evidence-3, notes]
+- id: no-registrations-10
+  logs: "0x627f647d2571c439dc99540cac6e8781acf74466"
+  topic: "0xa47563c41dab010f91a8ef9dc7ac2bcdfa0ef2af697e575048e71e6eec60dda3"
+  from: 26531517
+  to: 26533516
+  count: 0
+  says: the registry emitted no Registered event (topic 0xa47563c4…60dda3) in blocks 26,531,517 to 26,533,516
+  for: [what, evidence-3, notes]
+- id: no-registrations-11
+  logs: "0x627f647d2571c439dc99540cac6e8781acf74466"
+  topic: "0xa47563c41dab010f91a8ef9dc7ac2bcdfa0ef2af697e575048e71e6eec60dda3"
+  from: 26533517
+  to: 26535516
+  count: 0
+  says: the registry emitted no Registered event (topic 0xa47563c4…60dda3) in blocks 26,533,517 to 26,535,516
+  for: [what, evidence-3, notes]
+- id: no-registrations-12
+  logs: "0x627f647d2571c439dc99540cac6e8781acf74466"
+  topic: "0xa47563c41dab010f91a8ef9dc7ac2bcdfa0ef2af697e575048e71e6eec60dda3"
+  from: 26535517
+  to: 26537516
+  count: 0
+  says: the registry emitted no Registered event (topic 0xa47563c4…60dda3) in blocks 26,535,517 to 26,537,516
+  for: [what, evidence-3, notes]
+- id: no-registrations-13
+  logs: "0x627f647d2571c439dc99540cac6e8781acf74466"
+  topic: "0xa47563c41dab010f91a8ef9dc7ac2bcdfa0ef2af697e575048e71e6eec60dda3"
+  from: 26537517
+  to: 26539516
+  count: 0
+  says: the registry emitted no Registered event (topic 0xa47563c4…60dda3) in blocks 26,537,517 to 26,539,516
+  for: [what, evidence-3, notes]
+- id: no-registrations-14
+  logs: "0x627f647d2571c439dc99540cac6e8781acf74466"
+  topic: "0xa47563c41dab010f91a8ef9dc7ac2bcdfa0ef2af697e575048e71e6eec60dda3"
+  from: 26539517
+  to: 26541516
+  count: 0
+  says: the registry emitted no Registered event (topic 0xa47563c4…60dda3) in blocks 26,539,517 to 26,541,516
+  for: [what, evidence-3, notes]
+- id: no-registrations-15
+  logs: "0x627f647d2571c439dc99540cac6e8781acf74466"
+  topic: "0xa47563c41dab010f91a8ef9dc7ac2bcdfa0ef2af697e575048e71e6eec60dda3"
+  from: 26541517
+  to: 26543516
+  count: 0
+  says: the registry emitted no Registered event (topic 0xa47563c4…60dda3) in blocks 26,541,517 to 26,543,516
+  for: [what, evidence-3, notes]
+- id: no-registrations-16
+  logs: "0x627f647d2571c439dc99540cac6e8781acf74466"
+  topic: "0xa47563c41dab010f91a8ef9dc7ac2bcdfa0ef2af697e575048e71e6eec60dda3"
+  from: 26543517
+  to: 26545516
+  count: 0
+  says: the registry emitted no Registered event (topic 0xa47563c4…60dda3) in blocks 26,543,517 to 26,545,516
+  for: [what, evidence-3, notes]
+- id: no-registrations-17
+  logs: "0x627f647d2571c439dc99540cac6e8781acf74466"
+  topic: "0xa47563c41dab010f91a8ef9dc7ac2bcdfa0ef2af697e575048e71e6eec60dda3"
+  from: 26545517
+  to: 26547516
+  count: 0
+  says: the registry emitted no Registered event (topic 0xa47563c4…60dda3) in blocks 26,545,517 to 26,547,516
+  for: [what, evidence-3, notes]
+- id: no-registrations-18
+  logs: "0x627f647d2571c439dc99540cac6e8781acf74466"
+  topic: "0xa47563c41dab010f91a8ef9dc7ac2bcdfa0ef2af697e575048e71e6eec60dda3"
+  from: 26547517
+  to: 26549516
+  count: 0
+  says: the registry emitted no Registered event (topic 0xa47563c4…60dda3) in blocks 26,547,517 to 26,549,516
+  for: [what, evidence-3, notes]
+- id: no-registrations-19
+  logs: "0x627f647d2571c439dc99540cac6e8781acf74466"
+  topic: "0xa47563c41dab010f91a8ef9dc7ac2bcdfa0ef2af697e575048e71e6eec60dda3"
+  from: 26549517
+  to: 26551516
+  count: 0
+  says: the registry emitted no Registered event (topic 0xa47563c4…60dda3) in blocks 26,549,517 to 26,551,516
+  for: [what, evidence-3, notes]
+- id: no-registrations-20
+  logs: "0x627f647d2571c439dc99540cac6e8781acf74466"
+  topic: "0xa47563c41dab010f91a8ef9dc7ac2bcdfa0ef2af697e575048e71e6eec60dda3"
+  from: 26551517
+  to: 26553516
+  count: 0
+  says: the registry emitted no Registered event (topic 0xa47563c4…60dda3) in blocks 26,551,517 to 26,553,516
+  for: [what, evidence-3, notes]
+- id: no-registrations-21
+  logs: "0x627f647d2571c439dc99540cac6e8781acf74466"
+  topic: "0xa47563c41dab010f91a8ef9dc7ac2bcdfa0ef2af697e575048e71e6eec60dda3"
+  from: 26553517
+  to: 26555516
+  count: 0
+  says: the registry emitted no Registered event (topic 0xa47563c4…60dda3) in blocks 26,553,517 to 26,555,516
+  for: [what, evidence-3, notes]
+- id: no-registrations-22
+  logs: "0x627f647d2571c439dc99540cac6e8781acf74466"
+  topic: "0xa47563c41dab010f91a8ef9dc7ac2bcdfa0ef2af697e575048e71e6eec60dda3"
+  from: 26555517
+  to: 26557516
+  count: 0
+  says: the registry emitted no Registered event (topic 0xa47563c4…60dda3) in blocks 26,555,517 to 26,557,516
+  for: [what, evidence-3, notes]
+- id: no-registrations-23
+  logs: "0x627f647d2571c439dc99540cac6e8781acf74466"
+  topic: "0xa47563c41dab010f91a8ef9dc7ac2bcdfa0ef2af697e575048e71e6eec60dda3"
+  from: 26557517
+  to: 26559516
+  count: 0
+  says: the registry emitted no Registered event (topic 0xa47563c4…60dda3) in blocks 26,557,517 to 26,559,516
+  for: [what, evidence-3, notes]
+- id: no-registrations-24
+  logs: "0x627f647d2571c439dc99540cac6e8781acf74466"
+  topic: "0xa47563c41dab010f91a8ef9dc7ac2bcdfa0ef2af697e575048e71e6eec60dda3"
+  from: 26559517
+  to: 26561516
+  count: 0
+  says: the registry emitted no Registered event (topic 0xa47563c4…60dda3) in blocks 26,559,517 to 26,561,516
+  for: [what, evidence-3, notes]
+- id: no-registrations-25
+  logs: "0x627f647d2571c439dc99540cac6e8781acf74466"
+  topic: "0xa47563c41dab010f91a8ef9dc7ac2bcdfa0ef2af697e575048e71e6eec60dda3"
+  from: 26561517
+  to: 26563516
+  count: 0
+  says: the registry emitted no Registered event (topic 0xa47563c4…60dda3) in blocks 26,561,517 to 26,563,516
+  for: [what, evidence-3, notes]
+- id: no-registrations-26
+  logs: "0x627f647d2571c439dc99540cac6e8781acf74466"
+  topic: "0xa47563c41dab010f91a8ef9dc7ac2bcdfa0ef2af697e575048e71e6eec60dda3"
+  from: 26563517
+  to: 26565516
+  count: 0
+  says: the registry emitted no Registered event (topic 0xa47563c4…60dda3) in blocks 26,563,517 to 26,565,516
+  for: [what, evidence-3, notes]
+- id: no-registrations-27
+  logs: "0x627f647d2571c439dc99540cac6e8781acf74466"
+  topic: "0xa47563c41dab010f91a8ef9dc7ac2bcdfa0ef2af697e575048e71e6eec60dda3"
+  from: 26565517
+  to: 26567516
+  count: 0
+  says: the registry emitted no Registered event (topic 0xa47563c4…60dda3) in blocks 26,565,517 to 26,567,516
+  for: [what, evidence-3, notes]
+- id: no-registrations-28
+  logs: "0x627f647d2571c439dc99540cac6e8781acf74466"
+  topic: "0xa47563c41dab010f91a8ef9dc7ac2bcdfa0ef2af697e575048e71e6eec60dda3"
+  from: 26567517
+  to: 26569516
+  count: 0
+  says: the registry emitted no Registered event (topic 0xa47563c4…60dda3) in blocks 26,567,517 to 26,569,516
+  for: [what, evidence-3, notes]
+- id: no-registrations-29
+  logs: "0x627f647d2571c439dc99540cac6e8781acf74466"
+  topic: "0xa47563c41dab010f91a8ef9dc7ac2bcdfa0ef2af697e575048e71e6eec60dda3"
+  from: 26569517
+  to: 26571516
+  count: 0
+  says: the registry emitted no Registered event (topic 0xa47563c4…60dda3) in blocks 26,569,517 to 26,571,516
+  for: [what, evidence-3, notes]
+- id: no-registrations-30
+  logs: "0x627f647d2571c439dc99540cac6e8781acf74466"
+  topic: "0xa47563c41dab010f91a8ef9dc7ac2bcdfa0ef2af697e575048e71e6eec60dda3"
+  from: 26571517
+  to: 26573516
+  count: 0
+  says: the registry emitted no Registered event (topic 0xa47563c4…60dda3) in blocks 26,571,517 to 26,573,516
+  for: [what, evidence-3, notes]
+- id: no-registrations-31
+  logs: "0x627f647d2571c439dc99540cac6e8781acf74466"
+  topic: "0xa47563c41dab010f91a8ef9dc7ac2bcdfa0ef2af697e575048e71e6eec60dda3"
+  from: 26573517
+  to: 26575516
+  count: 0
+  says: the registry emitted no Registered event (topic 0xa47563c4…60dda3) in blocks 26,573,517 to 26,575,516
+  for: [what, evidence-3, notes]
+- id: no-registrations-32
+  logs: "0x627f647d2571c439dc99540cac6e8781acf74466"
+  topic: "0xa47563c41dab010f91a8ef9dc7ac2bcdfa0ef2af697e575048e71e6eec60dda3"
+  from: 26575517
+  to: 26577516
+  count: 0
+  says: the registry emitted no Registered event (topic 0xa47563c4…60dda3) in blocks 26,575,517 to 26,577,516
+  for: [what, evidence-3, notes]
+- id: no-registrations-33
+  logs: "0x627f647d2571c439dc99540cac6e8781acf74466"
+  topic: "0xa47563c41dab010f91a8ef9dc7ac2bcdfa0ef2af697e575048e71e6eec60dda3"
+  from: 26577517
+  to: 26579516
+  count: 0
+  says: the registry emitted no Registered event (topic 0xa47563c4…60dda3) in blocks 26,577,517 to 26,579,516
+  for: [what, evidence-3, notes]
+- id: no-registrations-34
+  logs: "0x627f647d2571c439dc99540cac6e8781acf74466"
+  topic: "0xa47563c41dab010f91a8ef9dc7ac2bcdfa0ef2af697e575048e71e6eec60dda3"
+  from: 26579517
+  to: 26581516
+  count: 0
+  says: the registry emitted no Registered event (topic 0xa47563c4…60dda3) in blocks 26,579,517 to 26,581,516
+  for: [what, evidence-3, notes]
+- id: no-registrations-35
+  logs: "0x627f647d2571c439dc99540cac6e8781acf74466"
+  topic: "0xa47563c41dab010f91a8ef9dc7ac2bcdfa0ef2af697e575048e71e6eec60dda3"
+  from: 26581517
+  to: 26583516
+  count: 0
+  says: the registry emitted no Registered event (topic 0xa47563c4…60dda3) in blocks 26,581,517 to 26,583,516
+  for: [what, evidence-3, notes]
+- id: no-registrations-36
+  logs: "0x627f647d2571c439dc99540cac6e8781acf74466"
+  topic: "0xa47563c41dab010f91a8ef9dc7ac2bcdfa0ef2af697e575048e71e6eec60dda3"
+  from: 26583517
+  to: 26585516
+  count: 0
+  says: the registry emitted no Registered event (topic 0xa47563c4…60dda3) in blocks 26,583,517 to 26,585,516
+  for: [what, evidence-3, notes]
+- id: no-registrations-37
+  logs: "0x627f647d2571c439dc99540cac6e8781acf74466"
+  topic: "0xa47563c41dab010f91a8ef9dc7ac2bcdfa0ef2af697e575048e71e6eec60dda3"
+  from: 26585517
+  to: 26587516
+  count: 0
+  says: the registry emitted no Registered event (topic 0xa47563c4…60dda3) in blocks 26,585,517 to 26,587,516
+  for: [what, evidence-3, notes]
+- id: no-registrations-38
+  logs: "0x627f647d2571c439dc99540cac6e8781acf74466"
+  topic: "0xa47563c41dab010f91a8ef9dc7ac2bcdfa0ef2af697e575048e71e6eec60dda3"
+  from: 26587517
+  to: 26589516
+  count: 0
+  says: the registry emitted no Registered event (topic 0xa47563c4…60dda3) in blocks 26,587,517 to 26,589,516
+  for: [what, evidence-3, notes]
+- id: no-registrations-39
+  logs: "0x627f647d2571c439dc99540cac6e8781acf74466"
+  topic: "0xa47563c41dab010f91a8ef9dc7ac2bcdfa0ef2af697e575048e71e6eec60dda3"
+  from: 26589517
+  to: 26590000
+  count: 0
+  says: the registry emitted no Registered event (topic 0xa47563c4…60dda3) in blocks 26,589,517 to 26,590,000
+  for: [what, evidence-3, notes]
+- id: registered-topic
+  bytecode: "0x627f647d2571c439dc99540cac6e8781acf74466"
+  has: "a47563c41dab010f91a8ef9dc7ac2bcdfa0ef2af697e575048e71e6eec60dda3"
+  says: the code holds the topic of the event Registered(address,address,address)
   for: [notes]
 sources:
 - who: "skylenet:T-01a25f62-501b-7426-8751-299c03618695 (Claude)"
@@ -83,30 +427,38 @@ related: []
 
 ## What happens
 
-An unverified registry lets a smart account register two plain keys and later rotate to a new key: a rotation needs a signature from each registered key, recovered with ecrecover, and runs after a day. If either key's account takes real code, that account can no longer rotate.
+An unverified registry carries register, execute, getPending, configs and cancel functions and an ecrecover call. It emitted no Registered event since its deployment; whether that means nobody registered is open.
 
 ## Evidence
 
-- The [code](https://etherscan.io/address/0x627f647d2571c439dc99540cac6e8781acf74466#code) carries `register(address,address)`, `execute(address)`, `getPending(address)`, `configs(address)`, `cancel()` and one ecrecover callsite.
+- The [code](https://etherscan.io/address/0x627f647d2571c439dc99540cac6e8781acf74466#code) carries `register(address,address)`, `execute(address)`, `getPending(address)`, `configs(address)`, `cancel()` and an ecrecover call.
 - `DELAY()` reads 86,400 seconds at block 26,590,000 ([the account](https://etherscan.io/address/0x627f647d2571c439dc99540cac6e8781acf74466)).
+- No `Registered` event (topic 0xa47563c4…60dda3) from the registry in blocks 26,513,517 to 26,590,000, from its deployment ([the registry's events](https://etherscan.io/address/0x627f647d2571c439dc99540cac6e8781acf74466#events)).
 
 ## Reviewer notes
 
 ### Mechanism
 
-register(a, b) is called by the account itself, which must have code; a and b must be distinct, non-zero and without code, and the registry asks the account back (0x6b1ab6de, then 0x9fde78ae for each key) before it accepts them. configs(account) then holds a, b and a nonce. The proposal entry 0x6510eb21 takes the account, a new key, a deadline and two signatures, among other arguments: it rebuilds an EIP-712 digest that includes the account's nonce, recovers both signatures with ecrecover and requires a and b (InvalidSignature 0x8baa579f otherwise), then stores the change as pending for DELAY. execute(account) applies it after the delay by calling the account (0x3f707e6b); cancel() lets the account drop it. A registered key whose account takes real code no longer recovers, so that account cannot rotate through this registry; register refuses keys with code from the start.
+The code carries the functions and the ecrecover call named in Evidence (selector and bytecode checks); what they do is read from the unverified bytecode, which no check here replays. The absence of a Registered event rests only on the logs checks below.
 
 ### Checks
 
 - eth_getCode at block 26,590,000: 7,032 bytes; no EIP-7702 designator; not a proxy; Sourcify and Blockscout hold no verified source; value $0.
-- The signature checks and the register guards come from the bytecode, run on a local interpreter.
+- The registry's code is empty at block 26,513,516 and present at 26,513,517. From there, 39 windows of at most 2,000 blocks to 26,590,000 (76,483 blocks) read no `Registered` event (topic 0xa47563c41dab010f91a8ef9dc7ac2bcdfa0ef2af697e575048e71e6eec60dda3); the code holds that topic. No check shows that register() emits it.
 
 ### History
 
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26590000.
+- 2026-12-12: #2128: no Registered event in 26,513,517 to 26,590,000 (39 windows, bounded by code checks at 26,513,516 and 26,513,517); no Registered event since deployment.
+- 2026-12-12: #2128: reviewer reject (unproven) fixed: selector checks for getPending, configs, cancel; dropped the callsite count; added deployment-block checks; trimmed notes to what checks read.
+- 2026-12-12: #2128: second reviewer reject (unproven) fixed: Mechanism and Checks cut to what checks read (no unchecked selector values, no register key guards, no 'plain' keys).
+- 2026-12-12: #2128: third reviewer reject (unproven): claim restated to what the logs and topic checks read; a topic-less logs check is not a registry kind (build.py needs topic), so the topic windows are kept.
 - 2026-12-10: judged from bytecode and calls (task #536, rows 421 to 500).
+
+- 2026-12-12: #2128: fourth reviewer round: What happens and Mechanism now say only what the selector, bytecode, code and logs checks read; the behaviour of register, execute and cancel is an open question.
+
+- 2026-12-12: #2128: fifth reviewer round rejected 'dormant' (no check shows register() emits the event): the entry stays in triage as a candidate with that one question; the wording no longer says dormant.
 
 ### Questions
 
-- Whether any account has registered by the block: the registry was deployed at block 26,513,517, and only a search of its Registered events over the 76,483 blocks up to the pinned block settles it.
-- 2026-12-12: checked by casparschwa:T-01a268eb-b31c-7271-9eeb-465fa927f9f1 (task #2006): decoded as a two-key rotation registry, not an owner-set wallet; the wrong addOwner selector dropped; the question narrowed to whether any account registered; it stays a candidate.
+- What do register, execute and cancel do (a rotation needing a signature from each of two registered keys, recovered with ecrecover, is a reading of the bytecode, not a check)? Does register() emit Registered? No registry check reads that, so the card does not say whether any account has registered.

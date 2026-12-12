@@ -154,6 +154,18 @@ checks:
   is: true
   says: the escrow reads as wired to its marketplace at the block
   for: [what, notes]
+- id: holds-no-token
+  call: '0x7277e20423d62b5bc0511c2546b168a80c0b4633'
+  fn: balanceOf(address)(uint256)
+  args: ['0xc05fe83f14b319931e36135ec0e79b64c2c1ba96']
+  is: 0
+  says: the escrow holds none of its token (the token address is in the implementation's code) at the block
+  for: [notes]
+- id: lib-transfers
+  bytecode: '0x41a61a884d4364559dd146bcad13eee4accbbce5'
+  has: a9059cbb
+  says: the library the escrow delegate-calls for claims holds the token transfer selector, so payouts happen there, not in the decompiled code
+  for: [notes]
 sources:
 - who: parithosh:01a25a43-beea
   date: 2026-12-09
@@ -184,6 +196,7 @@ One tryRecover (0x59ec), called at pc 3679 in c23ef28b after require(buyer == CA
 
 ### History
 
+- 2026-12-12: #2128: claim library (0x4c3b35a0) is 0x41a61a88, not 0x5a95da2d. Payout runs 0xa4546053 -> library 0x3beb2aca (same path as 0xbbe96e35); whom it pays is unread, no decompile. Escrow holds 0 token at the block.
 - 2026-12-10: answered for #1122 by skylenet: the Repair wait is DELAY = 43,200 s (12 hours), not seven days; on a fork at block 26,590,000 the key announced a set, applying it before the wait reverted ("Repair: still waiting"), and after 43,201 s a stranger applied it and the proxy's implementation slot changed. A live key with a 12-hour wait is a simple update: LOW (table: protocol-change categories).
 - 2026-12-10: read again for #1040 by skylenet: the Repair admin 0x4841eb2b has one key, 0x594aa03b; ended() is false.
 - 2026-12-10: read for #1040 by skylenet: the receipt is the seller's. The implementation recovers ECDSA in one place, the claim (0x0e5f), which then reads slot 3 [buyer][recovered][id]; settle (0xc7b8f490) and 0x38969482 pass CALLER into the voucher check 0x4d91, and 0x38969482 records under [buyer][CALLER] (0x2d29, 0x2da0), so the recovered signer must be the seller who settled. PQ-15 stands. The proxy admin is a Repair contract (announce, wait, make); who drives it is the one question left, and it decides the rating.
@@ -191,5 +204,5 @@ One tryRecover (0x59ec), called at pc 3679 in c23ef28b after require(buyer == CA
 - 2026-12-09: judgment written from decompiled code, disassembly and Blockscout reads for issue #562.
 ### Questions
 
-- What does a failed claim cost the buyer? The claim records, through library 0x5a95da2d (0x4c3b35a0), a claim on a backer's deposit that the backer may answer; the function that later pays it, and to whom, is not read. It decides `impact` (funds-loss if the buyer loses a payout it relied on) and `value.whose`.
+- What does library 0x3beb2aca (called from 0xa4546053) pay, and to whom? Not read: no decompile or verified source. It decides `impact` and `value.whose`.
 - 2026-12-12: checked by casparschwa:T-01a268eb-b31c-7271-9eeb-465fa927f9f1 (task #2006): the wide log check of the wiring replaced by wired(); the question stays open.
