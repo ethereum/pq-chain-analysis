@@ -138,6 +138,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: permit-cmp bytecode requires recovered==owner, a dummy permit reverts 'BallswapV1: INVALID_SIGNATURE', approve from the signer returns true; no 1626ba7e/20c13b0b in code"
   claims: "389b3b7c6df146496e28cab37ab70db778b8fda335ef1204ced54cad0aad6dbe"
+- who: "parithosh:01a25f3a-cd7a, GLM"
+  date: 2026-12-12
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: permit requires recovered==owner (bytecode pattern and a dummy permit reverting BallswapV1: INVALID_SIGNATURE) and approve works unsigned; the 2022 router permit tx and its Approval log re-read ok"
+  claims: "389b3b7c6df146496e28cab37ab70db778b8fda335ef1204ced54cad0aad6dbe"
 related: []
 ---
 
