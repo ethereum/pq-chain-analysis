@@ -30,6 +30,7 @@ jobs:
       - run: uv run tools/golden.py --check --fetch
       - run: uv run tools/copies.py --selftest
       - run: uv run tools/copies.py --check-lists
+      - run: uv run tools/site_data.py --selftest
       - run: uv run python -m review.rows check
       - run: uv run --with pyyaml --with eth-abi --with pycryptodome python -m review.guards --selftest
       - run: uv run --with pyyaml --with eth-abi --with pycryptodome python -m review.selftest

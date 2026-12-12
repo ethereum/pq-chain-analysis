@@ -497,7 +497,7 @@ function cardHtml(c, a, open, copy) {
     ['Found by', esc(c.study_title || c.study || '—')],
     ['Finding', `<span class="mono">${esc(c.id)}</span>`],
   ].filter(Boolean);
-  return `<details class="fcard"${open ? ' open' : ''}><summary><span class="sev ${c.severity}">${c.severity}</span><span class="ft">${esc(c.title)}` +
+  return `<details class="fcard"${open ? ' open' : ''}><summary><span class="sev ${c.severity}">${c.severity}</span><span class="ft">${esc(c.title || 'not established')}` +
     `<small>${esc(c.category_name || '')}${c.level === 'candidate' ? ' · not yet confirmed' : ''}</small></span></summary><div class="fb">` +
     (c.justification ? `<p>${md(c.justification)}</p>` : '') +
     (c.what_happens ? `<h4>What happens</h4><p>${md(c.what_happens)}</p>` : '') +
