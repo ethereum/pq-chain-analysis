@@ -72,7 +72,7 @@ checks:
   from: "0x8eacebc4dd5416807f5491bee4354f3e0fdf9ab4"
   is: []
   says: the owner can replace the operator
-  for: [notes]
+  for: [notes, action]
 - id: setop-other
   call: "0x0b0b77f15370efa3a8138f19fde20067015d8456"
   fn: setOperator(address)()
@@ -95,6 +95,32 @@ checks:
   ref: https://github.com/ethereum/EIPs/blob/8194528a2ee9a4893a398a5871c470ab0ac3b09a/EIPS/eip-8151.md
   says: ecrecover returns nothing for an account with real code; an EIP-7702 delegation still recovers
   for: [what]
+- id: claim-shape
+  selector: '0x0b0b77f15370efa3a8138f19fde20067015d8456'
+  fn: claim(bytes32,address,address,uint256,uint256,bytes)
+  says: claim is the entry that takes the operator's signature
+  for: [what, evidence-1]
+- id: claim-compare
+  bytecode: '0x0b0b77f15370efa3a8138f19fde20067015d8456'
+  has: '6005546001600160a01b0383811691161415'
+  says: claim compares the recovered signer with slot 5, the value operator() returns, and reverts InvalidSignature (0x8baa579f) otherwise
+  for: [what, evidence-1]
+- id: claim-badsig
+  call: '0x0b0b77f15370efa3a8138f19fde20067015d8456'
+  fn: claim(bytes32,address,address,uint256,uint256,bytes)()
+  args: ['0x00000000000000000000000000000000000000000000000000000000000000ab', '0x000000000000000000000000000000000000beef', '0x0000000000000000000000000000000000000000', 1, 9999999999, '0x111111111111111111111111111111111111111111111111111111111111111122222222222222222222222222222222222222222222222222222222222222221b']
+  from: '0x000000000000000000000000000000000000dead'
+  reverts_with: '0x8baa579f'
+  says: a claim whose signature does not recover to the operator is refused with InvalidSignature
+  for: [what, notes]
+- id: payout-operator-only
+  call: '0x0b0b77f15370efa3a8138f19fde20067015d8456'
+  fn: payout(bytes32,address,address,uint256)()
+  args: ['0x00000000000000000000000000000000000000000000000000000000000000ab', '0x000000000000000000000000000000000000beef', '0x0000000000000000000000000000000000000000', 1]
+  from: '0x000000000000000000000000000000000000dead'
+  reverts_with: '0x7c214f04'
+  says: payout takes no signature but refuses any caller but the operator
+  for: [notes]
 sources:
 - who: "skylenet:T-01a25f62-501b-7426-8751-299c03618695 (Claude)"
   date: 2026-12-10
@@ -110,28 +136,23 @@ An unverified payout vault pays claims against CLAIM_TYPEHASH signatures, one-us
 
 ## Evidence
 
-- The [code](https://etherscan.io/address/0x0b0b77f15370efa3a8138f19fde20067015d8456#code) carries `payout(bytes32,address,address,uint256)`, `CLAIM_TYPEHASH()`, `claimUsed(bytes32)`, `limits(address)`, `coldWallet()`, `setOperator(address)` and one ecrecover callsite.
+- The [code](https://etherscan.io/address/0x0b0b77f15370efa3a8138f19fde20067015d8456#code) carries `claim`, which recovers a CLAIM_TYPEHASH signature and requires the stored operator, beside `payout` and `setOperator(address)`.
 - `operator()` reads 0xe58d5429…6ed8, a plain key, at block 26,590,000 ([the account](https://etherscan.io/address/0x0b0b77f15370efa3a8138f19fde20067015d8456)).
 
 ## Reviewer notes
 
 ### Mechanism
 
-The dispatch decodes to an Ownable2Step + Pausable payout vault (the same shape as 0x657e8cb8, deployed live): payout executes a claim signed under the EIP-712 domain and consumed once (claimUsed, ClaimAlreadyUsed), bounded by per-address daily limits (setLimit, spentToday), sweeping to a cold wallet. The stored `operator` backs the signature path the sweep's eq_storage flagged (the recovered-compared-with-stored shape). setOperator is owner-gated; both roles are plain keys at the block. Under EIP-8151 the operator's account taking real code stops payouts until re-keyed.
+claim (0xe82f1f83) takes a claim id, a recipient, a token, an amount, a deadline and a signature: it rebuilds the CLAIM_TYPEHASH digest under the EIP-712 domain, recovers it with ecrecover and requires the operator stored in slot 5 (InvalidSignature 0x8baa579f otherwise), marks the claim used, applies the per-address daily limit and pays. payout (0x40104763) does the same payment for a call from the operator itself, with no signature. setOperator is owner-only; ownership moves in two steps. Under EIP-8151 an operator whose account takes real code stops signed claims, while the operator can still pay through payout and the owner can set a new operator; both roles are plain keys at the block.
 
 ### Checks
 
-- eth_getCode at block 26,590,000: 6,365 bytes; no EIP-7702 designator; not a proxy; Sourcify and Blockscout hold no verified source
-- limits and spentToday read their defaults; paused() false
-- value at block 26,590,000: 0.00 ETH + 0 priced tokens = $0
-- Only the owner re-keys the operator (setOperator from the owner runs, from anyone else reverts OwnableUnauthorizedAccount), and the vault is not paused. No payout has run, so the consuming entry point is not yet shown by a transaction.
+- eth_getCode at block 26,590,000: 6,365 bytes; no EIP-7702 designator; not a proxy; Sourcify and Blockscout hold no verified source.
+- limits and spentToday read their defaults; paused() false; value $0.
+- Only the owner re-keys the operator (setOperator from the owner runs, from anyone else reverts OwnableUnauthorizedAccount). claim with a signature that does not recover to the operator reverts InvalidSignature, and payout refuses any caller but the operator.
 
 ### History
 
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-10: judged from bytecode and calls (task #536, rows 421 to 500).
-
-### Questions
-
-- Which selector is the payout entry point and that it compares the recovered address with operator(): no payout has run, as the five calls to the vault up to block 26,509,704 carry no selector (plain transfers in).
-- 2026-12-11: read by parithosh:01a257b2-46d3 (task #1614): question narrowed; it stays a candidate.
+- 2026-12-12: checked by casparschwa:T-01a268eb-b31c-7271-9eeb-465fa927f9f1 (task #2006): the signed entry is claim, compared with operator(); payout is the operator's own direct path; question closed.

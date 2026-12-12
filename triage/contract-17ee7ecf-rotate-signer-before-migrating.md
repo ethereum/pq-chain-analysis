@@ -4,7 +4,7 @@ format: 2
 title: Session-key modules verify against keys whose accounts must stay plain
 status: candidate
 severity: INFORMATIONAL
-justification: Five live sessions verify against their stored session keys, and each module can re-key by reinstalling the session.
+justification: Five live sessions verify against keys fixed at install; a new key needs a new module, which the account installs.
 category: migration-notice
 pattern: PQ-17
 study:
@@ -30,7 +30,7 @@ activity:
   txs_90d:
   last:
 impact: liveness
-action: Reinstall each session with a key whose account stays a plain key before any session key's account migrates.
+action: Before a session key's account migrates, have the account install a new session module with another key and end the old session.
 evidence_level: bytecode
 checks:
 - id: ecrecover
@@ -62,6 +62,68 @@ checks:
   ref: https://github.com/ethereum/EIPs/blob/8194528a2ee9a4893a398a5871c470ab0ac3b09a/EIPS/eip-8151.md
   says: ecrecover returns nothing for an account with real code; an EIP-7702 delegation still recovers
   for: [what]
+- id: installer-1
+  storage: '0x17ee7ecf95172b882aca90d4a0c9ab95e0fa8e97'
+  slot: '0x02'
+  is: '0x000000000000000000000000a3ca08efa5a37b0994b8b00d2dbc640d26c95df0'
+  says: clone 0x17ee7ecf was installed by the account 0xa3ca08ef, its stored manager
+  for: [notes]
+- id: installer-2
+  storage: '0x1beb3a72295282bb5c7b56d2d66d252402417e62'
+  slot: '0x02'
+  is: '0x000000000000000000000000e6c4e7cff24e85dc3889cf426b3f82b53bdeb865'
+  says: clone 0x1beb3a72 was installed by the account 0xe6c4e7cf, its stored manager
+  for: [notes]
+- id: installer-3
+  storage: '0xcb06d095df54c6506bd21a4dd78bbb113772a0d4'
+  slot: '0x02'
+  is: '0x000000000000000000000000c99ec009da6691587af5890995f9cff542a5ecd9'
+  says: clone 0xcb06d095 was installed by the account 0xc99ec009, its stored manager
+  for: [notes]
+- id: installer-4
+  storage: '0xce1121eb4b75069b4efb95ae209ff1cc6f2f977a'
+  slot: '0x02'
+  is: '0x0000000000000000000000009e23354b077222555b11202376d48d18d327f012'
+  says: clone 0xce1121eb was installed by the account 0x9e23354b, its stored manager
+  for: [notes]
+- id: installer-5
+  storage: '0xd259de9544babedfab60adfb8e5f3ae974a4310b'
+  slot: '0x02'
+  is: '0x000000000000000000000000d0a82949da2ab34c9d7e6d95a9945570aeff3966'
+  says: clone 0xd259de95 was installed by the account 0xd0a82949, its stored manager
+  for: [notes]
+- id: installer-1-code
+  code: '0xa3ca08efa5a37b0994b8b00d2dbc640d26c95df0'
+  is: contract
+  says: that account has code, an EIP-1167 clone of 0x6b32ff88
+  for: [notes]
+- id: installer-2-code
+  code: '0xe6c4e7cff24e85dc3889cf426b3f82b53bdeb865'
+  is: contract
+  says: that account has code, an EIP-1167 clone of 0x6b32ff88
+  for: [notes]
+- id: installer-3-code
+  code: '0xc99ec009da6691587af5890995f9cff542a5ecd9'
+  is: contract
+  says: that account has code, an EIP-1167 clone of 0x6b32ff88
+  for: [notes]
+- id: installer-4-code
+  code: '0x9e23354b077222555b11202376d48d18d327f012'
+  is: contract
+  says: that account has code, an EIP-1167 clone of 0x6b32ff88
+  for: [notes]
+- id: installer-5-code
+  code: '0xd0a82949da2ab34c9d7e6d95a9945570aeff3966'
+  is: contract
+  says: that account has code, an EIP-1167 clone of 0x6b32ff88
+  for: [notes]
+- id: key-fixed
+  call: '0x17ee7ecf95172b882aca90d4a0c9ab95e0fa8e97'
+  data: '0x439fab910000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000000'
+  from: '0x000000000000000000000000000000000000dead'
+  reverts_with: '0xf92ee8a9'
+  says: initialize, the only writer of the session key, reverts InvalidInitialization once the clone is set up
+  for: [justification, notes, action]
 sources:
 - who: "skylenet:T-01a25f62-501b-7426-8751-299c03618695 (Claude)"
   date: 2026-12-10
@@ -73,7 +135,7 @@ related: []
 
 ## What happens
 
-A family of five session-key module instances (EIP-1167 clones of an ERC-4337/ERC-7579 session module) each stores one live session: a subject key, a start time and no expiry, with user operations and signature checks recovered against it. The session keys are plain keys at the block.
+Five session-key module instances (EIP-1167 clones of an ERC-4337/ERC-7579 session module) each hold one live session: a subject key and a validity window, against which user operations and signature checks are recovered. The session keys are plain keys at the block.
 
 ## Evidence
 
@@ -84,19 +146,17 @@ A family of five session-key module instances (EIP-1167 clones of an ERC-4337/ER
 
 ### Mechanism
 
-The family is five EIP-1167 clones of one 4,633-byte session module (ERC-7579 module types, onInstall/onUninstall): each clone holds one session (subject, validFrom, validUntil) in its own storage, and its validateUserOp and isValidSignatureWithSender recover the caller's signature and require the signer to equal the stored subject within the window (the sweep's eq_storage). The five subjects (0x7b43417c…, 0x4a5f77dd…, 0x4a1c87d9…, 0xee4984f1…, 0x2ed87a88…) are all plain keys at the block. Under EIP-8151 a session key's account with real code fails the recovery; the smart account that installed the module can re-install it with a new key.
+Each of the five 45-byte EIP-1167 clones delegatecalls the 4,633-byte session module 0x3c35c20c. Its onInstall, run once by the installing account, calls initialize: it stores the caller as the session's manager (slot 2), the subject key and the window (validFrom, validUntil). initialize can run only once, so the subject key never changes on a clone. Later calls from the manager only move the window: onInstall again or 0x541b799d set both bounds, and onUninstall or 0xed412690 set validUntil, which ends the session. validateUserOp and isValidSignatureWithSender recover a signature and require the subject within the window, so the session signs the manager account's user operations and its ERC-1271 checks. Under EIP-8151 a subject whose account takes real code stops recovering; the account then has to install a new clone with another key.
 
 ### Checks
 
-- eth_getCode at block 26,590,000: 45 bytes on each clone (EIP-1167 to 0x3c35c20c…0b93), 4,633 bytes on the implementation; Sourcify and Blockscout hold no verified source
-- All five subjects read plain-key accounts (0 code) at the block
-- value at block 26,590,000: 0.00 ETH + 0 priced tokens = $0 on each
+- eth_getCode at block 26,590,000: 45 bytes on each clone (EIP-1167 to 0x3c35c20c…0b93), 4,633 bytes on the module; Sourcify and Blockscout hold no verified source.
+- Each clone's manager (slot 2) is an account with code, an EIP-1167 clone of 0x6b32ff88: 0xa3ca08ef, 0xe6c4e7cf, 0xc99ec009, 0x9e23354b and 0xd0a82949, one per clone.
+- All five subjects are plain-key accounts at the block; value $0 on each.
+- The selector map and the write paths come from the module's bytecode.
 
 ### History
 
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-10: judged from bytecode and calls (task #536, rows 421 to 500).
-
-### Questions
-
-- Which smart accounts installed these five sessions, and what the sessions authorize.
+- 2026-12-12: checked by casparschwa:T-01a268eb-b31c-7271-9eeb-465fa927f9f1 (task #2006): the installing account of each clone read and the re-key path corrected (the subject is set once, at install); question closed.

@@ -1,10 +1,10 @@
 ---
 id: contract-e11bcc9f-rotate-signer-before-migrating
 format: 2
-title: Flash-loan executor's policy signature path is closed while uninitialized
+title: Flash-loan executor's signed intents are closed while no policy signer is set
 status: candidate
 severity: INFORMATIONAL
-justification: The policy signer and guardian are unset at the block, so no signature is checked and nothing breaks by migration.
+justification: The policy signer is unset at the block, so no signed intent runs; the owner sets or replaces it, so it can rotate.
 category: migration-notice
 pattern: PQ-17
 study:
@@ -30,7 +30,7 @@ activity:
   txs_90d:
   last:
 impact: liveness
-action:
+action: If a policy signer is set, have the owner replace it before that key's account migrates.
 evidence_level: bytecode
 checks:
 - id: ecrecover
@@ -47,8 +47,8 @@ checks:
   call: "0xe11bcc9fd55b3957d4a45280ff5d379929a9e9da"
   fn: policySigner()(address)
   is: "0x0000000000000000000000000000000000000000"
-  says: the policy signer is unset at the block, as is the guardian
-  for: [what, evidence-2, justification]
+  says: the policy signer is unset at the block
+  for: [what, evidence-2, justification, action]
 - id: wiring
   call: "0xe11bcc9fd55b3957d4a45280ff5d379929a9e9da"
   fn: pool()(address)
@@ -63,6 +63,11 @@ checks:
   ref: https://github.com/ethereum/EIPs/blob/8194528a2ee9a4893a398a5871c470ab0ac3b09a/EIPS/eip-8151.md
   says: ecrecover returns nothing for an account with real code; an EIP-7702 delegation still recovers
   for: [what]
+- id: intent-needs-signer
+  bytecode: '0xe11bcc9fd55b3957d4a45280ff5d379929a9e9da'
+  has: '60026009556005546001600160a01b0316158061'
+  says: the intent entry 0x7f7489ad first reads the policy signer and refuses while it is unset
+  for: [what, notes]
 sources:
 - who: "skylenet:T-01a25f62-501b-7426-8751-299c03618695 (Claude)"
   date: 2026-12-10
@@ -74,30 +79,27 @@ related: []
 
 ## What happens
 
-An unverified flash-loan and swap executor wired to Aave v3 (flashLoan, executeOperation, swapExactIn with route limits and intent nonces) stores a policySigner for its signed policy path and keeper and guardian controls.
+An unverified Aave v3 flash-loan executor (executeOperation, route limits, intent nonces) checks signed intents against a stored policy signer, beside keeper and guardian controls. The policy signer is unset at the block, so the signed path is closed.
 
 ## Evidence
 
-- The [code](https://etherscan.io/address/0xe11bcc9fd55b3957d4a45280ff5d379929a9e9da#code) carries `flashLoan`, `executeOperation`, `swapExactIn`, `policySigner()`, `usedIntents(bytes32)`, `configVersion()`, `routeLimits(bytes32)` and one ecrecover callsite.
-- `policySigner()` and `guardian()` read the zero address while `pool()` reads the Aave v3 pool at block 26,590,000 ([the account](https://etherscan.io/address/0xe11bcc9fd55b3957d4a45280ff5d379929a9e9da)).
+- The [code](https://etherscan.io/address/0xe11bcc9fd55b3957d4a45280ff5d379929a9e9da#code) carries `executeOperation`, `policySigner()`, `usedIntents(bytes32)`, `configVersion()`, `routeLimits(bytes32)`, keeper and guardian controls and one ecrecover callsite.
+- `policySigner()` reads the zero address while `pool()` reads the Aave v3 pool at block 26,590,000 ([the account](https://etherscan.io/address/0xe11bcc9fd55b3957d4a45280ff5d379929a9e9da)).
 
 ## Reviewer notes
 
 ### Mechanism
 
-The dispatch decodes to an Ownable2Step + Pausable executor: Aave v3 flash loans (flashLoan, executeOperation with Unexpected guards), swaps with per-route limits and a config version, WETH deposits and withdrawals, keeper and profit-recipient controls, rescue paths, and a policySigner whose signature gates a policy path the sweep's eq_storage flagged (the recovered-compared-with-stored shape; the exact consumer is not decoded). At the block the pool wiring is set but the signing roles are not. Under EIP-8151 the policy signer's account taking real code would stop that path until re-keyed.
+The owner (slot 0) or a keeper (slot 2 map) calls the intent entry 0x7f7489ad. It requires a policy signer (slot 5), the current config version, an unused intent hash and a 65-byte signature; it recovers an eth_sign digest with ecrecover and compares it with the policy signer. The owner-only setter 0xb116bd3e writes the policy signer, the guardian and the config version together; the other keeper entry, 0xb3af07c8, takes no signature and is refused to keepers while a policy signer is set. Aave v3's pool calls executeOperation. At the block the policy signer is unset, so the signed path cannot run; once set, a signer whose account takes real code stops it until the owner sets another.
 
 ### Checks
 
-- eth_getCode at block 26,590,000: 11,240 bytes; no EIP-7702 designator; not a proxy; Sourcify and Blockscout hold no verified source
-- weth() reads the canonical WETH; the owner (0xe4754d82…) is set at the block
-- value at block 26,590,000: 0.00 ETH + 0 priced tokens = $0
+- eth_getCode at block 26,590,000: 11,240 bytes; no EIP-7702 designator; not a proxy; Sourcify and Blockscout hold no verified source.
+- weth() reads the canonical WETH; the owner (0xe4754d82…) is set at the block; value $0.
+- The intent path, the setter's writes and its owner guard (0x30cd7471 for any other caller) come from the bytecode, run on a local interpreter.
 
 ### History
 
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-10: judged from bytecode and calls (task #536, rows 421 to 500).
-
-### Questions
-
-- Which path consumes the policy signer's signature, and who will hold that key.
+- 2026-12-12: checked by casparschwa:T-01a268eb-b31c-7271-9eeb-465fa927f9f1 (task #2006): the consumer is the keeper intent entry 0x7f7489ad and the owner's setter 0xb116bd3e sets the signer; the unverified flashLoan and swapExactIn names dropped; question closed, as who will hold the key is not a check.

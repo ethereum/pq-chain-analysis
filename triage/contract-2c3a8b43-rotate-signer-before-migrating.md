@@ -70,6 +70,22 @@ checks:
   ref: https://github.com/ethereum/EIPs/blob/8194528a2ee9a4893a398a5871c470ab0ac3b09a/EIPS/eip-8151.md
   says: ecrecover returns nothing for an account with real code; an EIP-7702 delegation still recovers
   for: [what]
+- id: verifier-p256
+  bytecode: '0x65ac9527e5fa09bc9117ca6d35cba766f73891a4'
+  has: '7f5ac635d8aa3a93e7b3ebbd55769886bc651d06b0cc53b0f63bce3c3e27d2604b'
+  says: the verifier's code carries the P-256 curve constant b, beside base64url tables, so it verifies WebAuthn P-256 signatures
+  for: [notes]
+- id: verifier-rip7212
+  bytecode: '0x65ac9527e5fa09bc9117ca6d35cba766f73891a4'
+  has: '6101005afa'
+  says: and it calls the P-256 verification precompile at 0x100
+  for: [notes]
+- id: generation-fixed
+  call: '0x2c3a8b4318914be0330cf3a2671f867e28ecf210'
+  fn: GENERATION()(uint256)
+  is: 1
+  says: the generation is a constant of the code, 1
+  for: [notes]
 sources:
 - who: "skylenet:T-01a25f62-501b-7426-8751-299c03618695 (Claude)"
   date: 2026-12-10
@@ -108,5 +124,5 @@ The contract is the posting side of a message bridge: payloads fill bounded slot
 
 ### Questions
 
-- The addresses of the three registered signers and whether the verifier ties the post selector 0x1eabfd7c to their signatures (its calldata carries no 65-byte signature, so the signatures reach the verifier another way).
-- 2026-12-11: read by parithosh:01a257b2-46d3 (task #1614): question narrowed; it stays a candidate.
+- Whether posts rest on P-256 keys rather than on secp256k1 signers: the verifier 0x65ac9527 checks WebAuthn P-256 signatures (curve constant, the 0x100 precompile), and the posting contract also carries a P-256 routine beside its one ecrecover site. If the registered keys are P-256, the card belongs to a P-256 pattern, not PQ-17. Which function the ecrecover site serves, and the three registered keys, are read from storage and the post path; neither was decoded.
+- 2026-12-12: checked by casparschwa:T-01a268eb-b31c-7271-9eeb-465fa927f9f1 (task #2006): the verifier found to check WebAuthn P-256 signatures and the generation fixed in code; the question narrowed to the key type of the registered set; it stays a candidate.

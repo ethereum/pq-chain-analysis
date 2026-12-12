@@ -62,6 +62,13 @@ checks:
   ref: https://github.com/ethereum/EIPs/blob/8194528a2ee9a4893a398a5871c470ab0ac3b09a/EIPS/eip-8151.md
   says: ecrecover returns nothing for an account with real code; an EIP-7702 delegation still recovers
   for: [what]
+- id: key-slot
+  call: '0x9e6fc33145d1dd611184573811f25c0c8e060bd2'
+  data: '0xb6f9de95'
+  from: '0x000000000000000000000000000000000000dead'
+  reverts_with: '0x08c379a00000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000158'
+  says: the fallback refuses a caller that is neither the owner nor a listed operator, with the reason X
+  for: [notes]
 sources:
 - who: "skylenet:T-01a25f62-501b-7426-8751-299c03618695 (Claude)"
   date: 2026-12-10
@@ -84,13 +91,13 @@ An unverified personal trading executor (swap, take, pull, withdraw over WETH an
 
 ### Mechanism
 
-The contract is a single-owner trading executor holding WETH and token balances (ethBal, tokenBal, liquidityOf) with an operation list and feature switches; the owner manages it by setOwner. The ecrecover site sits in the fixed-gas layout the sweep scans (60015afa), and eq_storage ties the recovered value to a stored comparison — most plausibly the owner. Under EIP-8151 the owner's account taking real code stops the signed path until setOwner re-keys.
+The executor's fallback serves owner and operator calls: setOwner and addOp/removeOp (opList) manage who may call, setKey stores a 32-byte key (slot 4) with which the entry 0xb6f9de95 decodes its targets (a target is the calldata XOR the key; NO_KEY while unset). Inside that entry a signed-order path rebuilds a digest over the contract, the chain, the caller and the order, prefixes it as an eth_sign message, recovers it with ecrecover, refuses a reused digest (slot 2 map, USED), an expired block (OLD) and a caller other than the order's wallet (W1), and compares the signer with a stored address. Which stored address that is was not decoded: the comparison reads a slot taken from the stack. Under EIP-8151 that signer's account taking real code stops the signed path.
 
 ### Checks
 
-- eth_getCode at block 26,590,000: 20,638 bytes; no EIP-7702 designator; not a proxy; Sourcify and Blockscout hold no verified source
-- weth() reads the canonical WETH; feature3() reads 1
-- value at block 26,590,000: 0.00 ETH + 0 priced tokens = $0
+- eth_getCode at block 26,590,000: 20,638 bytes; no EIP-7702 designator; not a proxy; Sourcify and Blockscout hold no verified source.
+- weth() reads the canonical WETH; feature3() reads 1; value $0.
+- The entry's caller check is run on the node; the signed-order path comes from the bytecode.
 
 ### History
 
@@ -99,4 +106,5 @@ The contract is a single-owner trading executor holding WETH and token balances 
 
 ### Questions
 
-- Which function consumes the signature and which storage value it must match, and who holds the owner key.
+- Which stored address the signed-order path compares the recovered signer with (the owner in slot 0 or another value), and whether that path can run at the block (the key in slot 4 and the operator list): a run of the entry with a signed order settles both.
+- 2026-12-12: checked by casparschwa:T-01a268eb-b31c-7271-9eeb-465fa927f9f1 (task #2006): the signed path located inside the owner/operator entry 0xb6f9de95 (eth_sign digest, USED, OLD, W1); the compared slot is not decoded; it stays a candidate.
