@@ -81,6 +81,7 @@ KINDS = [  # a refusal's line -> its kind, the first that matches (kind): what t
     ("conflict", r"conflicts with main"), ("moved", r"pull request moved"), ("main-moved", r"main moved|no merge of it"),
     ("build", r"tools/build\.py on main"), ("queue-files", r"the queue's files"), ("merge-refused", r"GitHub refused the merge"),
     ("own-discovery", r"someone other than"), ("team-unchecked", r"names a team"),
+    ("missing-whose", r"empty `value\.whose`"),
 ]
 TEAM_CHECKS = ("source", "ref", "call")  # a check that can show a team's name: its verified line, its own pages, the chain
 
@@ -303,6 +304,13 @@ def blockers(author: str, draft: bool, labels: set[str], files: list[dict], new:
         why.append("a card that enters findings/ (checked with a node), or whose claims change, records no check of its claims as they "
                    "are now: run `uv run tools/verify_card.py --card FILE --stamp WHO` on each (SWARM.md, \"Acceptance rules\"): "
                    + ", ".join(f"`{p}`" for p in unchecked[:10]))
+    unowned = sorted(p for p, t in cards.items() if level(t) in ("confirmed", "reproduced")
+                     and (p in entering or not same_claims(before[p], t))
+                     and not str((split(t)[0].get("value") or {}).get("whose") or "").strip())
+    if unowned:
+        why.append("a confirmed or reproduced card that enters findings/ or changes its claims has empty `value.whose`: "
+                   "fill `whose`, backed by a check whose `for` names `whose`, or keep the card a candidate with the question: "
+                   + ", ".join(f"`{p}`" for p in unowned[:10]))
     # a team name this pull request sets or changes, on a card or a triage entry: what it was on main (the same file, or
     # the triage entry a card enters from), against what it is now (LEAD.md, "Team names")
     prior = {p: before[p] if p in before else old.get(f"triage/{Path(p).stem}.md", "") if p in entering else "" for p in new}
@@ -714,6 +722,10 @@ def selftest() -> int:
     rerated = card.replace("severity: HIGH", "severity: MEDIUM")
     booked = card.replace("\nrelated: []\n", "\nrelated: [some-other-card]\n")
     assert rerated != card and booked != card, "selftest is out of date: the example card's severity and related lines"
+    missing_whose = example.replace("  whose: users\n", "  whose:\n")
+    assert missing_whose != example, "selftest is out of date: the example card's whose line"
+    unowned = stamped(missing_whose, "someone", ok_, "test")
+    unowned_changed = stamped(missing_whose.replace("severity: HIGH", "severity: MEDIUM"), "someone", ok_, "test")
     ok = {"someone"}
     f = lambda status, path, prev=None: {"status": status, "filename": path, "previous_filename": prev}
     lane = [f("modified", "review/state/reader-10.tsv"), f("modified", "review/ledger/reader-10.tsv")]
@@ -756,6 +768,28 @@ def selftest() -> int:
          {f"findings/c{i}.md": card for i in range(MAX_CARDS + 1)}, {}, "at most"),
     ]
     wrong = []
+    for status in ("confirmed", "reproduced"):
+        for empty in ("  whose:\n", "", '  whose: ""\n', '  whose: "  "\n'):
+            text = stamped(missing_whose.replace("status: confirmed", f"status: {status}").replace("  whose:\n", empty),
+                           "someone", ok_, "test")
+            cases.append((f"an entering {status} card with empty whose ({empty!r})", [f("added", "findings/a.md")],
+                          {"findings/a.md": text}, {}, "empty `value.whose`"))
+    cases += [
+        ("changed claims with empty whose", [f("modified", "findings/a.md")],
+         {"findings/a.md": unowned_changed}, {"findings/a.md": unowned}, "empty `value.whose`"),
+        ("a candidate confirmed with empty whose", [f("modified", "findings/a.md")],
+         {"findings/a.md": unowned}, {"findings/a.md": missing_whose.replace("status: confirmed", "status: candidate")}, "empty `value.whose`"),
+        ("a triage card entering with empty whose", [f("renamed", "findings/a.md", "triage/a.md")],
+         {"findings/a.md": unowned}, {"triage/a.md": missing_whose}, "empty `value.whose`"),
+        ("a candidate entering with empty whose", [f("added", "findings/a.md")],
+         {"findings/a.md": stamped(missing_whose.replace("status: confirmed", "status: candidate"), "someone", ok_, "test")}, {}, None),
+        ("a triage entry with empty whose", [f("added", "triage/a.md")], {"triage/a.md": missing_whose}, {}, None),
+        ("bookkeeping with empty whose", [f("modified", "findings/a.md")],
+         {"findings/a.md": unowned.replace("related: []", "related: [some-other-card]")}, {"findings/a.md": unowned}, None),
+        ("renaming with empty whose", [f("renamed", "findings/b.md", "findings/a.md")],
+         {"findings/b.md": unowned}, {"findings/a.md": unowned}, None),
+        ("an untouched card with empty whose", [f("added", "code/a.sol")], {}, {"findings/a.md": unowned}, None),
+    ]
     for name, files, new, old, expect in cases:
         why = blockers("someone" if "not in the list" not in name else "stranger", False, set(), files, new, old, ok, {row},
                        {"reader-10"} if "without a lane" not in name else set(), finder=lambda p: "its-finder")
