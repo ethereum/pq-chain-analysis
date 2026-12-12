@@ -118,7 +118,26 @@ sources:
   date: 2026-11-19
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: r-bd97ca9c, the row's refuter
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection
+- who: reader-52, the reader who settled the row
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 're-rated: Unverified EtherDelta-style exchange: trade fills an order the maker stored with order() or signed
+    with ECDSA; withdraw forwards all gas, so nothing is locked. A migration notice (PQ-19, INFORMATIONAL, was LOW);
+    a candidate on bytecode evidence, whose funds not established. Refuter agreed; no corrections.'
+- who: "reader-52"
+  date: 2026-12-12
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every card check that ran passes; only the source fetch for this unverified address could not run (Blockscout HTTP 500, Sourcify 404)."
+  claims: "bec7d7e72b856313580147a88d3df5f63e3c9cdd15c92a3f58845c588ff67a80"
 related: []
 ---
 
@@ -153,4 +172,4 @@ Unverified code, read from its bytecode. trade (selector 0x0a19b14a, body at 0xc
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
-- 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-12: reviewed again and rewritten from checks that were re-run.

@@ -217,3 +217,84 @@ at	key	who	step	outcome	detail
 2026-12-10T11:06:02Z	signed-shortcut-lost|0x80d0c412a2d8e5c73f1fdea88926ebb97bfef525	reader-52	file	re-rated	findings/beavercrafterclubnfts-80d0c412-signed-shortcut-lost.md
 2026-12-10T11:06:02Z	signed-shortcut-lost|0x9d98ce031f558224ddd6e1786f0da64b183747b7	reader-52	file	re-rated	findings/contract-9d98ce03-signed-shortcut-lost.md
 2026-12-10T11:06:02Z	signed-shortcut-lost|0xec30feac79898ac5ffe055bd128bbba9584080ec	reader-52	file	removed	
+2026-12-12T13:19:44Z	7702-own-key-only|0x9cabf48196f6d966e02d0173445b0a7a5f59a67f	reader-52	release		
+2026-12-12T13:19:44Z	own-signature-only-exit|0xccad95719d3e26caf3b87dc73ea4a140a67c9510	reader-52	release		
+2026-12-12T13:19:44Z	rotate-signer-before-migrating|0x1e816991aac691bff6e558c1e818f756b0a84afb	reader-52	release		
+2026-12-12T13:19:44Z	rotate-signer-before-migrating|0xccad95719d3e26caf3b87dc73ea4a140a67c9510	reader-52	release		
+2026-12-12T13:19:44Z	signed-shortcut-lost|0x3a786a99b1f0262afa84a077899b97b8d4e70f94	reader-52	release		
+2026-12-12T13:19:44Z	signed-shortcut-lost|0x839b00c12b3892764c7ca1f73896325b34de9204	reader-52	release		
+2026-12-12T13:19:45Z	7702-own-key-only|0x14755e36e7188e946c5e65a17447336ecad5b065	reader-52	release		
+2026-12-12T13:19:45Z	7702-own-key-only|0x306bfeded9790b45133c4cbe06acb918a5f5468b	reader-52	release		
+2026-12-12T13:19:45Z	7702-own-key-only|0x6608fab3fee18cd56d14e90dc72f3c0fc9284bfb	reader-52	release		
+2026-12-12T13:19:45Z	rotate-signer-before-migrating|0x00000000d0a78b24430ff3360bbff22ed26a4eb3	reader-52	release		
+2026-12-12T13:19:45Z	rotate-signer-before-migrating|0x1801a5c5e72d174c3989399047975f962cf61c01	reader-52	release		
+2026-12-12T13:19:45Z	rotate-signer-before-migrating|0x314b600280591d72d6070c5a5793b587fd7f5bfc	reader-52	release		
+2026-12-12T13:19:45Z	rotate-signer-before-migrating|0x4d8143db00b8ac4ca2f6febe80b27137507efc57	reader-52	release		
+2026-12-12T13:19:45Z	rotate-signer-before-migrating|0x5bcb2211f5f7071404206851e00cd308ce6a1799	reader-52	release		
+2026-12-12T13:19:45Z	rotate-signer-before-migrating|0x5f1314cf2c13517d79a828c6aab4b173de47462d	reader-52	release		
+2026-12-12T13:19:45Z	rotate-signer-before-migrating|0xbb478e8f7a9d015f55d550fb59be2e63fec2f6aa	reader-52	release		
+2026-12-12T13:19:45Z	signed-shortcut-lost|0x08e820fb5ba163a4174ed401b6b7f1fe29987242	reader-52	release		
+2026-12-12T13:19:45Z	signed-shortcut-lost|0x0cd09044befde117ba81933aa74a61ae4cb11ad4	reader-52	release		
+2026-12-12T13:19:45Z	signed-shortcut-lost|0x39304cd935cc4461d950e6410a0156e7fdd49cb7	reader-52	release		
+2026-12-12T13:19:45Z	signed-shortcut-lost|0x6f0d9b6cf55bf62864a108c38efdfbc174c42099	reader-52	release		
+2026-12-12T13:19:46Z	7702-own-key-only|0x0068089d93f9de3e473f592a0a3539d2d1cb1bf8	reader-52	release		
+2026-12-12T13:19:46Z	7702-own-key-only|0x50477a2047db63d6181ed8538aaa461e9dc958ed	reader-52	release		
+2026-12-12T13:19:46Z	rotate-signer-before-migrating|0x046370c64ae1ee02a684f7ad9dcc8fd943d596c5	reader-52	release		
+2026-12-12T13:19:46Z	rotate-signer-before-migrating|0x04d520dce491b42ca73dce20798e27c0a2424e95	reader-52	release		
+2026-12-12T13:19:46Z	rotate-signer-before-migrating|0x0751bc866a6828872d5d3feb45539261def02c73	reader-52	release		
+2026-12-12T13:19:46Z	rotate-signer-before-migrating|0x1036846e5d4e2b161472b9a2b77cd56d336e47cc	reader-52	release		
+2026-12-12T13:19:46Z	rotate-signer-before-migrating|0x1485e9852ac841b52ed44d573036429504f4f602	reader-52	release		
+2026-12-12T13:19:46Z	rotate-signer-before-migrating|0x1b6bd237f79afcccd9d121e16c1125ea83f58d1f	reader-52	release		
+2026-12-12T13:19:46Z	rotate-signer-before-migrating|0x260c8d146d5f0f8a9af73b47c69e69340f5a45a8	reader-52	release		
+2026-12-12T13:19:46Z	rotate-signer-before-migrating|0xeb35808ae34bf7d2e2ba8ffb5b87aae6ce3de0bd	reader-52	release		
+2026-12-12T13:19:46Z	signed-shortcut-lost|0x280636fe6a93d9de7b58617aeceab9742f5c9b7c	reader-52	release		
+2026-12-12T13:19:46Z	signed-shortcut-lost|0x29537666a98dc57d0395d77b36502eb8ee5eb2a1	reader-52	release		
+2026-12-12T13:19:46Z	signed-shortcut-lost|0x3a16d9e5a8722fb359a2091d09dcc006b57897b0	reader-52	release		
+2026-12-12T13:19:46Z	signed-shortcut-lost|0x40b63883989198db4ac8edfb19a43f4c5499cf56	reader-52	release		
+2026-12-12T13:19:47Z	rotate-signer-before-migrating|0x2a96da7794a69afd0170a2e9006360f09f5997f0	reader-52	release		
+2026-12-12T13:19:47Z	rotate-signer-before-migrating|0x2c64edc3cbc5e75693eb9e7ba3844d88a0447688	reader-52	release		
+2026-12-12T13:19:47Z	rotate-signer-before-migrating|0x2f9611ebd38c36bc3e06911b96b97a5174cc7fc7	reader-52	release		
+2026-12-12T13:19:47Z	rotate-signer-before-migrating|0x37f754953f7f22f9baf5c23a72d62db0afd397d0	reader-52	release		
+2026-12-12T13:19:47Z	rotate-signer-before-migrating|0x3913cae67ec27b1ff260c7a6c64d00f53627f5dc	reader-52	release		
+2026-12-12T13:19:47Z	rotate-signer-before-migrating|0x3ca2b22e25800e00ef47d1bf96ad5d433e8f7061	reader-52	release		
+2026-12-12T13:19:47Z	rotate-signer-before-migrating|0x5e8d35faaf36f09c98d2e0eacd01292b87476384	reader-52	release		
+2026-12-12T13:19:47Z	rotate-signer-before-migrating|0x7c68b962e029bc5365d9781fed954bdcd406f8ea	reader-52	release		
+2026-12-12T13:19:47Z	rotate-signer-before-migrating|0x859329813d8e500f4f6be0fc934e53ac16670fa0	reader-52	release		
+2026-12-12T13:19:47Z	rotate-signer-before-migrating|0x87efd071681fd33710d459cb4da2dfd236619801	reader-52	release		
+2026-12-12T13:19:47Z	rotate-signer-before-migrating|0x8b43a01d58490f94f4fe897d1bead7ee1430da9c	reader-52	release		
+2026-12-12T13:19:47Z	rotate-signer-before-migrating|0x8d2f40a6170295a6d1333db73a52ec8ee04eae12	reader-52	release		
+2026-12-12T13:19:47Z	rotate-signer-before-migrating|0x90f6a08cdd536cffbd09e5cb4a093e8f62ba0e7c	reader-52	release		
+2026-12-12T13:19:47Z	rotate-signer-before-migrating|0x9788de3108a6d8a407cedd43c6043fc7c4f9e7b1	reader-52	release		
+2026-12-12T13:19:48Z	rotate-signer-before-migrating|0x194ba014ff695c4a2caeb3231d0b0fd589f0ab3b	reader-52	release		
+2026-12-12T13:19:48Z	rotate-signer-before-migrating|0x7a641fcf7c97c7b23e06a64a06d41e0c9a1f125a	reader-52	release		
+2026-12-12T13:19:48Z	rotate-signer-before-migrating|0xa9601d4992e8df7cec75b2ac62101aebadb7efb7	reader-52	release		
+2026-12-12T13:19:48Z	rotate-signer-before-migrating|0xaba4e1702179c068ada0a05a597fad3183381937	reader-52	release		
+2026-12-12T13:19:48Z	rotate-signer-before-migrating|0xac3722e4b8e876371e5985d3235da84d7648004a	reader-52	release		
+2026-12-12T13:19:48Z	rotate-signer-before-migrating|0xcc6144f365b28df2aa8a35930fc942eb7e1ad23e	reader-52	release		
+2026-12-12T13:19:48Z	rotate-signer-before-migrating|0xdbc6c4e5107cc4878aa25afe922cd214bb67bdfa	reader-52	release		
+2026-12-12T13:19:48Z	rotate-signer-before-migrating|0xdefdc3ebadb2d80602fe7ca5f3c90fa16e63af1b	reader-52	release		
+2026-12-12T13:19:48Z	rotate-signer-before-migrating|0xfa858ea4d6b9192c056a593765f22f6b9b36246f	reader-52	release		
+2026-12-12T13:19:48Z	rotate-signer-before-migrating|0xfad8ab162263fe39cf3ad62632085774a3d1e28b	reader-52	release		
+2026-12-12T13:19:48Z	signed-shortcut-lost|0x062bcc515f8d40e04aa053ae81fd2d290d669150	reader-52	release		
+2026-12-12T13:19:48Z	signed-shortcut-lost|0x06b2585ca4ccb1bfa6d66529092f8f029fa24c3c	reader-52	release		
+2026-12-12T13:19:48Z	signed-shortcut-lost|0x0ba413ff871c7685706a2d593f9e5f5a08c46972	reader-52	release		
+2026-12-12T13:19:48Z	signed-shortcut-lost|0x3c7581f8a54bb011c9dfe2abbd8a26f65923a3d8	reader-52	release		
+2026-12-12T13:19:49Z	7702-own-key-only|0x2d43ef8907bbe0009e85c5661d7c48b10f83799d	reader-52	release		
+2026-12-12T13:19:49Z	rotate-signer-before-migrating|0x00000000058b15c4250af3e8a10a6cf2a0e0f1c4	reader-52	release		
+2026-12-12T13:19:49Z	rotate-signer-before-migrating|0x044a4c29dcad5fe3da932155f949fc0564f8fcae	reader-52	release		
+2026-12-12T13:19:49Z	rotate-signer-before-migrating|0x1f545252303ce403588162b41478fb6642cb05bc	reader-52	release		
+2026-12-12T13:19:49Z	rotate-signer-before-migrating|0x27644c7d0065a49de09903ac419a85312dc8da48	reader-52	release		
+2026-12-12T13:19:49Z	rotate-signer-before-migrating|0x34dff72c31b077d11d6c6ee8885fe7e7b22c2d49	reader-52	release		
+2026-12-12T13:19:49Z	rotate-signer-before-migrating|0x90166efbb369715ba7fbaf2d23589ed0c9bf3d74	reader-52	release		
+2026-12-12T13:19:49Z	rotate-signer-before-migrating|0x92c9c7c2c0d612e68ba39c5e886854ee3c9e00fd	reader-52	release		
+2026-12-12T13:19:49Z	rotate-signer-before-migrating|0xa7a35b2519f8dd49677d0a36ec5b2216c4b299c7	reader-52	release		
+2026-12-12T13:19:49Z	signed-shortcut-lost|0x61d63b034b6b5d4f4c83a153cb9050fd5fabfdf3	reader-52	release		
+2026-12-12T13:19:49Z	signed-shortcut-lost|0x785447535fbdcbacfbda31a2417462820e015b44	reader-52	release		
+2026-12-12T13:26:12Z	rotate-signer-before-migrating|0x04c38d6520617cc609e72baf7c26b2b3e8e141c5	reader-52	file	re-rated	findings/shapeninjas-04c38d65-rotate-signer-before-migrating.md
+2026-12-12T13:26:12Z	rotate-signer-before-migrating|0x0a35bbdb6123691b843abbb105e1528e0e729dec	reader-52	file	re-rated	findings/manebase-0a35bbdb-rotate-signer-before-migrating.md
+2026-12-12T13:26:12Z	rotate-signer-before-migrating|0x4fee588f5f23474cdaf78e17d2feaa2e3234ed78	reader-52	file	re-rated	findings/multisigwallet-4fee588f-rotate-signer-before-migrating.md
+2026-12-12T13:26:12Z	signed-shortcut-lost|0x0055bcbd1eec6ba8a796874894aa61486e5be6c1	reader-52	file	re-rated	findings/flashloanv1pool-0055bcbd-signed-shortcut-lost.md
+2026-12-12T13:26:12Z	signed-shortcut-lost|0x69d1d726cdf6a8eb91b217abd38e6fdd5423adea	reader-52	file	moved	findings/tokenexchange-69d1d726-entry-by-own-signature-only.md
+2026-12-12T13:26:12Z	signed-shortcut-lost|0xbd97ca9c41dc217414ed5433572601278749dee5	reader-52	file	re-rated	findings/contract-bd97ca9c-signed-shortcut-lost.md
+2026-12-12T13:26:12Z	signed-shortcut-lost|0xcc55893d98a35714a7147a17b3629f0d7b9f7abb	reader-52	file	re-rated	findings/contract-cc55893d-signed-shortcut-lost.md
+2026-12-12T13:26:12Z	signed-shortcut-lost|0xea54125a29a0d55d3c10fe6677a136e2ce664e8c	reader-52	file	re-rated	findings/contract-ea54125a-signed-shortcut-lost.md

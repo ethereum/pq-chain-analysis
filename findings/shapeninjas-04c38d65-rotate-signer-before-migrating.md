@@ -134,7 +134,27 @@ sources:
   verdict: reported
   rating: LOW
   pattern: PQ-17
-reviews: []
+reviews:
+- who: r-04c38d65, the row's refuter
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection
+- who: reader-52, the reader who settled the row
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 're-rated: ShapeNinjas NFT: presale mints need a pass that ECDSA recovers to one stored signer, with no
+    ERC-1271 path; the owner (a live EOA) replaces it with setPresaleSignerAddress. Presale is off at the block
+    but can be turned back on, so the card states it as dormant; the public mint needs no signature. A migration
+    notice (PQ-17, INFORMATIONAL, was LOW). Refuter agreed; no corrections.'
+- who: "reader-52"
+  date: 2026-12-12
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every check passes; the card's claims, pattern and INFORMATIONAL rating fit the rules, and the signed path's state at the block is stated."
+  claims: "1a5b69f34e9caad278bd17ba865939e3059281354ae628906c5735eb53e41ad1"
 related: []
 ---
 
@@ -164,4 +184,4 @@ presaleMint (SHAPENINJAS.sol 390-437) requires isPresaleActive, then verifySigne
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
-- 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-12: reviewed again and rewritten from checks that were re-run.

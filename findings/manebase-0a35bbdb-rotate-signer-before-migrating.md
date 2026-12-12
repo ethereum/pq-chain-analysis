@@ -185,7 +185,28 @@ sources:
   verdict: reported
   rating: LOW
   pattern: PQ-17
-reviews: []
+reviews:
+- who: r-0a35bbdb, the row's refuter
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection
+- who: reader-52, the reader who settled the row
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 're-rated: CyberApe 2077 (ManeBase): presale mints need the factory''s stored signer to sign with ECDSA,
+    with no ERC-1271 path; the factory owner (a live EOA) replaces it with setSignaturePublic. The presale ended
+    in 2022 but the sale owner can reopen it with setPresaleTimes, so the card states it as dormant; the public
+    sale needs no signature. A migration notice (PQ-17, INFORMATIONAL, was LOW). Refuter agreed; no corrections.
+    Linked to the factory''s card.'
+- who: "reader-52"
+  date: 2026-12-12
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every check passes; the card's claims, pattern and INFORMATIONAL rating fit the rules, and the signed path's state at the block is stated."
+  claims: "15fc4f26b2bc979b888194a44c8dec2cd715fd7030014db3b009f87dd60c4a1e"
 related: []
 ---
 
@@ -217,4 +238,4 @@ mint (manebase.sol, line 230) picks a period from stored times. In the presale w
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
-- 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-12: reviewed again and rewritten from checks that were re-run.

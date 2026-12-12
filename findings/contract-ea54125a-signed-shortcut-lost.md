@@ -107,7 +107,27 @@ sources:
   date: 2026-11-19
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: r-ea54125a, the row's refuter
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection
+- who: reader-52, the reader who settled the row
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 're-rated: Unverified token that names itself Tether USD (not Tether''s USDT address): permit recovers the
+    holder with ecrecover, forwarding all gas, with no ERC-1271 path; approve by a direct call stays open. A migration
+    notice (PQ-19, INFORMATIONAL, was LOW); a candidate on bytecode evidence, no team named. Refuter agreed; no
+    corrections.'
+- who: "reader-52"
+  date: 2026-12-12
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every card check that ran passes; only the source fetch for this unverified address could not run (Blockscout HTTP 500, Sourcify 404)."
+  claims: "e7140df313075e91ef070318c319b06ceb6a380df1a6e2e1b930c084f64e970c"
 related: []
 ---
 
@@ -137,4 +157,4 @@ Unverified code, read from the bytecode. permit (0xd505accf) hashes the EIP-712 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
-- 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-12: reviewed again and rewritten from checks that were re-run.

@@ -135,7 +135,27 @@ sources:
   date: 2026-11-19
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: r-cc55893d, the row's refuter
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection
+- who: reader-52, the reader who settled the row
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 're-rated: Unverified Aurus Token (Au), Paxos-style code with a signed transfer through a whitelisted delegate;
+    no whitelister or delegate is set at the block, but the owner (a live EOA) can set one, so the card states it
+    as dormant. No ERC-1271 path; plain transfer stays open. A migration notice (PQ-19, INFORMATIONAL, was LOW);
+    a candidate on bytecode evidence. Refuter agreed; no corrections.'
+- who: "reader-52"
+  date: 2026-12-12
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every card check that ran passes; only the source fetch for this unverified address could not run (Blockscout HTTP 500, Sourcify 404)."
+  claims: "61d1183995a2423d40ea5c2c5e5ef618ce6be4a82c11e25b2b7ce3f76bd496a4"
 related: []
 ---
 
@@ -165,4 +185,4 @@ Unverified code of the Paxos token template. betaDelegatedTransfer (0x21ab11f7) 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
-- 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-12: reviewed again and rewritten from checks that were re-run.
