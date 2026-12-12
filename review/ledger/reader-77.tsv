@@ -707,3 +707,57 @@ at	key	who	step	outcome	detail
 2026-12-11T09:25:41Z	rotate-signer-before-migrating|0xb57c84aaba0319e5fe481efc9518be541bf8bf29	reader-77	reader	moved	PQ-17 to PQ-19 INFORMATIONAL candidate: relayed calls lost to an access key with real code, confirmAndForward stays; name Proxy added with a source check at filing, no claim changed; refuter agreed
 2026-12-11T09:25:53Z	rotate-signer-before-migrating|0xb57c84aaba0319e5fe481efc9518be541bf8bf29	reader-77	file	moved	findings/proxy-b57c84aa-signed-shortcut-lost.md
 2026-12-11T09:25:53Z	signed-shortcut-lost|0x5a53093a30bfbdb2c7870e7a291c8f626c128e4b	reader-77	file	re-rated	findings/uniswapv2pair-5a53093a-signed-shortcut-lost.md
+2026-12-11T13:59:49Z	rotate-signer-before-migrating|0xb600c54dc2dec8487c70fec6e6db0acfa7f8d590	a-b600c54d	author	question	question
+2026-12-11T14:00:35Z	7702-own-key-only|0x24ed229be880c824a6f0865a621530ece0b796d5	a-24ed229b	author	finding	confirmed INFORMATIONAL PQ-20 as maigasmartaccount-24ed229b-7702-own-key-only
+2026-12-11T14:02:25Z	sender-gas-limits|0xafbfd4e71045a12ee032848d9f965efc16a7d2af	a-afbfd4e7	author	finding	candidate LOW PQ-18 as m4arena-afbfd4e7-sender-gas-limits
+2026-12-11T14:02:52Z	rotate-signer-before-migrating|0xb600c54dc2dec8487c70fec6e6db0acfa7f8d590	reader-77	reader	covered	by signed-shortcut-lost|0xb600c54dc2dec8487c70fec6e6db0acfa7f8d590. The only stored signer is the MINTER_ROLE member in mintWithSignature (lines 172, 259); the minter keeps mintTo, so this is PQ-19, already carried by tokenerc20-b600c54d-signed-shortcut-lost
+2026-12-11T14:04:08Z	7702-own-key-only|0x24ed229be880c824a6f0865a621530ece0b796d5	r-24ed229b	refuter	agree	
+2026-12-11T14:04:42Z	sender-gas-limits|0xafbfd4e71045a12ee032848d9f965efc16a7d2af	r-afbfd4e7	refuter	agree	
+2026-12-11T14:04:47Z	7702-own-key-only|0x701b2e775a82dbf50bd80a22a0d32eb13fb81825	a-701b2e77	author	not-affected	not-affected
+2026-12-11T14:05:07Z	7702-own-key-only|0x24ed229be880c824a6f0865a621530ece0b796d5	reader-77	reader	re-rated	LOW to INFORMATIONAL (funds-locked): MaigaSmartAccount 7702 logic accepts only the account's own signature, no ERC-1271; taking it as real code locks the account; refuter agrees
+2026-12-11T14:05:08Z	sender-gas-limits|0xafbfd4e71045a12ee032848d9f965efc16a7d2af	reader-77	reader	kept	M4Arena dispute 0x1adf656d out of gas at its own limit under EIP-8151 (2,491 spare < 6,200); recovery gets all gas; candidate until a more-gas replay; refuter agrees
+2026-12-11T14:06:28Z	7702-own-key-only|0x701b2e775a82dbf50bd80a22a0d32eb13fb81825	r-701b2e77	refuter	agree	
+2026-12-11T14:07:26Z	7702-own-key-only|0xcf60b4657d1537066c90035cf138c75c578f7313	a-cf60b465	author	finding	confirmed INFORMATIONAL PQ-19 as goony-cf60b465-signed-shortcut-lost
+2026-12-11T14:08:26Z	7702-own-key-only|0xbe4c44c4336ee9f1e688c1a77577e1dea6f6f9a8	a-be4c44c4	author	finding	candidate INFORMATIONAL PQ-20 as contract-be4c44c4-7702-own-key-only
+2026-12-11T14:10:42Z	7702-own-key-only|0x701b2e775a82dbf50bd80a22a0d32eb13fb81825	r-701b2e77-2	refuter	agree	
+2026-12-11T14:10:46Z	7702-own-key-only|0xcf60b4657d1537066c90035cf138c75c578f7313	r-cf60b465	refuter	agree	
+2026-12-11T14:11:53Z	7702-own-key-only|0xbe4c44c4336ee9f1e688c1a77577e1dea6f6f9a8	r-be4c44c4	refuter	agree	
+2026-12-11T14:12:18Z	7702-own-key-only|0x701b2e775a82dbf50bd80a22a0d32eb13fb81825	reader-77	reader	removed	BoozeBears: only signed path mintWhitelist is capped at a fixed 3,333 and supply is 3,333; no burn, no setter, gift also reverts; two refuters agree
+2026-12-11T14:12:19Z	7702-own-key-only|0xcf60b4657d1537066c90035cf138c75c578f7313	reader-77	reader	moved	PQ-20 to PQ-19 INFORMATIONAL: Goony presale/express mints check the buyer's own signature against msg.sender; public mint at the same price needs none; dormant, live owner can reopen; refuter agrees
+2026-12-11T14:12:20Z	7702-own-key-only|0xbe4c44c4336ee9f1e688c1a77577e1dea6f6f9a8	reader-77	reader	re-rated	LOW to INFORMATIONAL (funds-locked) candidate on bytecode: 7702 delegate code pays out only on the account's own signed intent, no ERC-1271; refuter agrees
+2026-12-11T14:14:33Z	entry-by-own-signature-only|0x6c9d6a9c8f585ee641b29386717e696aab0edfad	a-6c9d6a9c	author	finding	confirmed INFORMATIONAL PQ-21 as lnegaslessmarketplace-6c9d6a9c-entry-by-own-signature-only
+2026-12-11T14:14:42Z	rotate-signer-before-migrating|0x00893a26a3b95920bd6a84130c9d69231f2241ae	a-00893a26	author	finding	confirmed INFORMATIONAL PQ-17 as router-00893a26-rotate-signer-before-migrating
+2026-12-11T14:15:56Z	entry-by-own-signature-only|0x0a90e94250f15b256ceba7a6633068f0bad6f193	a-0a90e942	author	finding	candidate INFORMATIONAL PQ-19 as contract-0a90e942-signed-shortcut-lost
+2026-12-11T14:17:40Z	entry-by-own-signature-only|0x6c9d6a9c8f585ee641b29386717e696aab0edfad	r-6c9d6a9c	refuter	agree	
+2026-12-11T14:18:21Z	rotate-signer-before-migrating|0x00893a26a3b95920bd6a84130c9d69231f2241ae	r-00893a26	refuter	agree	
+2026-12-11T14:19:40Z	entry-by-own-signature-only|0x0a90e94250f15b256ceba7a6633068f0bad6f193	r-0a90e942	refuter	disagree	what-2: 'an EIP-7702 delegation keeps working' is contradicted by the study's replay of the card's own evidence tx (delegated signer: revert); USDC's permit asks ERC-1271 of any owner with code. The card should say only that the relayer's own check still accepts a delegated account, and that a token permit (USDC's) may still refuse one.
+2026-12-11T14:19:59Z	entry-by-own-signature-only|0x6c9d6a9c8f585ee641b29386717e696aab0edfad	reader-77	reader	re-rated	LOW to INFORMATIONAL: LN gasless marketplace fulfillListing needs the seller's own ECDSA signature, no ERC-1271; cancel is direct; nothing locked; refuter agrees
+2026-12-11T14:20:00Z	rotate-signer-before-migrating|0x00893a26a3b95920bd6a84130c9d69231f2241ae	reader-77	reader	re-rated	LOW to INFORMATIONAL: Infrared Router swaps need the stored backend signer; owner 2-of-3 Safe can setSigner; project from Router.sol line 27; refuter agrees
+2026-12-11T14:20:29Z	entry-by-own-signature-only|0x0a90e94250f15b256ceba7a6633068f0bad6f193	reader-77	author	finding	candidate INFORMATIONAL PQ-19 as contract-0a90e942-signed-shortcut-lost
+2026-12-11T14:21:20Z	entry-by-own-signature-only|0x0a90e94250f15b256ceba7a6633068f0bad6f193	r-0a90e942	refuter	agree	
+2026-12-11T14:22:40Z	rotate-signer-before-migrating|0x06f6512a2f08df9f566b0843ee27326a688883b7	a-06f6512a	author	not-affected	not-affected
+2026-12-11T14:24:50Z	rotate-signer-before-migrating|0x08130635368aa28b217a4dfb68e1bf8dc525621c	a-08130635	author	finding	confirmed INFORMATIONAL PQ-17 as afroxtoken-08130635-signer-upgrade-only
+2026-12-11T14:25:23Z	entry-by-own-signature-only|0x0a90e94250f15b256ceba7a6633068f0bad6f193	reader-77	author	finding	candidate INFORMATIONAL PQ-19 as contract-0a90e942-signed-shortcut-lost
+2026-12-11T14:25:24Z	entry-by-own-signature-only|0x0a90e94250f15b256ceba7a6633068f0bad6f193	reader-77	reader	moved	PQ-21 to PQ-19 INFORMATIONAL candidate on bytecode: ERC-20 transfer relayer, ECDSA only; direct token transfer remains; what-2 corrected (a token permit may refuse a delegation) with the refuter's checks; refuter re-checked and agrees
+2026-12-11T14:26:27Z	rotate-signer-before-migrating|0x1e4f16c92026b96d5bb42045993657d8b39253e9	reader-77	add		Bridge proxy (implementation slot 8) running 0x06f6512a, its only proxy in XATU; initialized, validator contract 0xa6a7cae8
+2026-12-11T14:27:52Z	rotate-signer-before-migrating|0x06f6512a2f08df9f566b0843ee27326a688883b7	r-06f6512a	refuter	agree	
+2026-12-11T14:28:27Z	rotate-signer-before-migrating|0x112744cd64ff7efadb004807292bb685aea15ca5	a-112744cd	author	finding	confirmed INFORMATIONAL PQ-17 as tsuna-112744cd-rotate-signer-before-migrating
+2026-12-11T14:28:32Z	rotate-signer-before-migrating|0x08130635368aa28b217a4dfb68e1bf8dc525621c	r-08130635	refuter	agree	
+2026-12-11T14:28:55Z	rotate-signer-before-migrating|0x08130635368aa28b217a4dfb68e1bf8dc525621c	reader-77	reader	re-rated	LOW to INFORMATIONAL (issue signer-upgrade-only): AfroX relayed calls need _trustedSigner, set only by initialize, replaceable only by a proxy upgrade; dormant (no hub deposit, anyone can depositFor); refuter agrees
+2026-12-11T14:30:12Z	rotate-signer-before-migrating|0x112744cd64ff7efadb004807292bb685aea15ca5	r-112744cd	refuter	agree	
+2026-12-11T14:30:55Z	rotate-signer-before-migrating|0x06f6512a2f08df9f566b0843ee27326a688883b7	r-06f6512a-2	refuter	agree	
+2026-12-11T14:31:53Z	rotate-signer-before-migrating|0x11f78501e6b0cbc5de4c7e6bbabaacdb973eb4cd	a-11f78501	author	not-affected	not-affected
+2026-12-11T14:32:10Z	rotate-signer-before-migrating|0x112744cd64ff7efadb004807292bb685aea15ca5	reader-77	reader	re-rated	LOW to INFORMATIONAL: Tsuna mintV2/mintV1 check one stored signer; closed at phase 0, live owner can setPhase and updateSigner; refuter agrees
+2026-12-11T14:32:11Z	rotate-signer-before-migrating|0x06f6512a2f08df9f566b0843ee27326a688883b7	reader-77	reader	removed	Bridge implementation never initialized (no validator contract, owner, token), executeSignatures reverts first; its only proxy 0x1e4f16c9 has its own row; two refuters agree
+2026-12-11T16:18:47Z	7702-own-key-only|0x24ed229be880c824a6f0865a621530ece0b796d5	reader-77	file	re-rated	findings/maigasmartaccount-24ed229b-7702-own-key-only.md
+2026-12-11T16:18:47Z	7702-own-key-only|0x701b2e775a82dbf50bd80a22a0d32eb13fb81825	reader-77	file	removed	findings/boozebears-701b2e77-7702-own-key-only.md
+2026-12-11T16:18:47Z	7702-own-key-only|0xbe4c44c4336ee9f1e688c1a77577e1dea6f6f9a8	reader-77	file	re-rated	findings/contract-be4c44c4-7702-own-key-only.md
+2026-12-11T16:18:47Z	7702-own-key-only|0xcf60b4657d1537066c90035cf138c75c578f7313	reader-77	file	moved	findings/goony-cf60b465-signed-shortcut-lost.md
+2026-12-11T16:18:47Z	entry-by-own-signature-only|0x0a90e94250f15b256ceba7a6633068f0bad6f193	reader-77	file	moved	findings/contract-0a90e942-signed-shortcut-lost.md
+2026-12-11T16:18:47Z	entry-by-own-signature-only|0x6c9d6a9c8f585ee641b29386717e696aab0edfad	reader-77	file	re-rated	findings/lnegaslessmarketplace-6c9d6a9c-entry-by-own-signature-only.md
+2026-12-11T16:18:47Z	rotate-signer-before-migrating|0x00893a26a3b95920bd6a84130c9d69231f2241ae	reader-77	file	re-rated	findings/router-00893a26-rotate-signer-before-migrating.md
+2026-12-11T16:18:47Z	rotate-signer-before-migrating|0x06f6512a2f08df9f566b0843ee27326a688883b7	reader-77	file	removed	triage/eip-8151-rotate-signer-before-migrating.md
+2026-12-11T16:18:47Z	rotate-signer-before-migrating|0x08130635368aa28b217a4dfb68e1bf8dc525621c	reader-77	file	re-rated	findings/afroxtoken-08130635-signer-upgrade-only.md
+2026-12-11T16:18:47Z	rotate-signer-before-migrating|0x112744cd64ff7efadb004807292bb685aea15ca5	reader-77	file	re-rated	findings/tsuna-112744cd-rotate-signer-before-migrating.md
+2026-12-11T16:18:47Z	rotate-signer-before-migrating|0xb600c54dc2dec8487c70fec6e6db0acfa7f8d590	reader-77	file	covered	findings/tokenerc20-b600c54d-rotate-signer-before-migrating.md
+2026-12-11T16:18:47Z	sender-gas-limits|0xafbfd4e71045a12ee032848d9f965efc16a7d2af	reader-77	file	kept	findings/m4arena-afbfd4e7-sender-gas-limits.md
