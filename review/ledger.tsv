@@ -28516,4 +28516,3 @@ at	key	who	step	outcome	detail
 2026-12-10T13:34:07Z	wallets-fixed-signers|0xb8f4cf76a6e027e636b01f6377532546415cbefe	lead	add		copy of walletsimple-78b3b8ae-wallets-fixed-signers
 2026-12-10T13:34:07Z	wallets-fixed-signers|0xe337c2e77b13e7def2fcc9e2bd5a1e105d212da3	lead	add		copy of walletsimple-78b3b8ae-wallets-fixed-signers
 2026-12-10T13:34:07Z	wallets-fixed-signers|0xed1917abe3494496566dbc317948ec53d8fde45d	lead	add		copy of walletsimple-78b3b8ae-wallets-fixed-signers
-2026-12-12T11:33:52Z	signed-shortcut-lost|0x5e1294d99037d8c1b80ffbf9c022a44437f7c80f	skylenet:T-01a269ff-c6ac-7206-94b7-de7f7b2b2c5c	add		Study copies_at_block lists this runner. At block 26438999 its runtime is an EIP-1167 clone of 0x1091583e689a00a1f541fd0f24ba93085fe6b89b with immutable arguments; name() is Equipad Genesis, symbol() is GEN, and totalSupply() is nonzero. Added for reader-84 to review the account in use before removing the implementation (#2097).
