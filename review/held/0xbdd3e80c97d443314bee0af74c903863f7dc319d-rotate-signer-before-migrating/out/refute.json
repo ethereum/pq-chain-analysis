@@ -1,0 +1,426 @@
+{
+ "cold_read": {
+  "what_is_wrong": "A signer whose account takes real code loses the signed relayed path (executeSignedOperation) on this account; the direct executeOperation by the owner or an allowed signer stays.",
+  "how_bad": "INFORMATIONAL: a migration notice; nothing is locked, only the relayed signed path stops for a signer that moves to real code.",
+  "whose_money": "The account holds $0 in ETH and priced tokens; the value is this address's own, not the family's $0.65.",
+  "what_can_the_team_do": "Tell signers to run operations with executeOperation once their account takes real code; the relayed signature path stops."
+ },
+ "parts": [
+  {
+   "part": "what-1",
+   "holds": true,
+   "why": "The implementation's executeSignedOperation takes an Operation with a transactions array and runs it; executeOperation takes the same Operation and runs it when msg.sender is the owner or getSignerAllowed(msg.sender) (impl, ecdsa, allowlist, direct-owner, direct-signer, signed-owner).",
+   "checks": [
+    "impl",
+    "ecdsa",
+    "allowlist",
+    "direct-owner",
+    "direct-signer",
+    "signed-owner"
+   ]
+  },
+  {
+   "part": "what-2",
+   "holds": true,
+   "why": "executeSignedOperation recovers the signature with ecrecover; a recovery that returns nothing reverts with 0x58b6e82b (zero-sig), and no ERC-1271 selector exists (no-1271); executeOperation checks msg.sender, not a signature, so it stays (direct-owner, direct-signer).",
+   "checks": [
+    "ecdsa",
+    "zero-sig",
+    "no-1271",
+    "direct-owner",
+    "direct-signer",
+    "eip"
+   ]
+  },
+  {
+   "part": "what-3",
+   "holds": true,
+   "why": "At the pinned block the proxy's implementation slot is 0x0f63, owner() is 0x49fa (an EOA with nonce 432 and getSignerAllowed true), and the reentrancy slot is 1; a fresh operation with an allowed signer returns 0x (signed-allowlisted), and operation 0x0011e9cd... ran at block 26,114,002 (ran).",
+   "checks": [
+    "impl",
+    "owner",
+    "owner-eoa",
+    "owner-live",
+    "allowed",
+    "reentrancy",
+    "ran",
+    "signed-owner",
+    "signed-allowlisted"
+   ]
+  },
+  {
+   "part": "evidence-1",
+   "holds": true,
+   "why": "The runtime has the ecrecover call and the allowlist mapping constant; the owner's signature is accepted even with the owner's allowlist slot cleared (owner-branch), a non-allowed signer is refused (signed-stranger), and a non-owner signer whose slot is set is accepted (signed-allowlisted).",
+   "checks": [
+    "ecdsa",
+    "allowlist",
+    "owner-branch",
+    "signed-stranger",
+    "signed-allowlisted"
+   ]
+  },
+  {
+   "part": "evidence-2",
+   "holds": true,
+   "why": "owner() is 0x49fa, its code is empty and its nonce is 432, getSignerAllowed(0x49fa) is true, and executeOperation from 0x49fa returns 0x (direct-owner).",
+   "checks": [
+    "owner",
+    "owner-eoa",
+    "allowed",
+    "direct-owner"
+   ]
+  },
+  {
+   "part": "evidence-3",
+   "holds": true,
+   "why": "The proxy emitted event 0x0e71fde5 with the operation id 0x0011e9cd... at block 26,114,002 (ran); executeSignedOperation with the same operation and signature returns 0x at block 26,114,001 (signed-owner), and the signature recovers 0x49fa under the contract's hashTypedDataV4Operation digest.",
+   "checks": [
+    "ran",
+    "signed-owner"
+   ]
+  },
+  {
+   "part": "title",
+   "holds": true,
+   "why": "The signed path (executeSignedOperation) is the relayed one; a signer with real code loses it, while executeOperation stays open to the owner or an allowed signer.",
+   "checks": [
+    "ecdsa",
+    "direct-owner",
+    "direct-signer"
+   ]
+  },
+  {
+   "part": "justification",
+   "holds": true,
+   "why": "The direct executeOperation from the owner or an allowed signer returns 0x (direct-owner, direct-signer), and the signed path's recovery returns nothing for a signer with code (zero-sig); nothing is locked.",
+   "checks": [
+    "direct-owner",
+    "direct-signer",
+    "zero-sig",
+    "ecdsa"
+   ]
+  },
+  {
+   "part": "severity",
+   "holds": true,
+   "why": "PQ-19 is a migration notice; the signer keeps the direct call, so nothing is locked and the rating is INFORMATIONAL.",
+   "checks": [
+    "ecdsa",
+    "direct-owner",
+    "direct-signer",
+    "no-1271"
+   ]
+  },
+  {
+   "part": "pattern",
+   "holds": true,
+   "why": "The recovered signer (owner or allowlist) is the same set as executeOperation's msg.sender check; the same Operation is executed by both, so the direct twin makes this PQ-19, not PQ-17.",
+   "checks": [
+    "ecdsa",
+    "direct-owner",
+    "direct-signer",
+    "no-1271"
+   ]
+  },
+  {
+   "part": "action",
+   "holds": true,
+   "why": "executeOperation exists and is open to the owner and an allowed signer (direct-owner, direct-signer); telling signers to use it is the fix.",
+   "checks": [
+    "direct-owner",
+    "direct-signer",
+    "ecdsa"
+   ]
+  }
+ ],
+ "attempts": {
+  "erc1271": {
+   "result": "tried-holds",
+   "note": "the runtime has no ERC-1271 selector; the only recovery is the ECDSA one in executeSignedOperation; a signer with code is not asked another way.",
+   "checks": [
+    "no-1271",
+    "ecdsa"
+   ]
+  },
+  "unused-implementation": {
+   "result": "does-not-apply",
+   "note": "the address is the ERC-1967 proxy itself (145 bytes) in use, not an implementation; it holds the state and the owner and got 2 transactions in 90 days."
+  },
+  "key-state": {
+   "result": "tried-holds",
+   "note": "the owner is 0x49fa, an EOA with nonce 432 and allowed; the allowlist entry is set; the key is not unset or a contract.",
+   "checks": [
+    "owner",
+    "owner-eoa",
+    "owner-live",
+    "allowed"
+   ]
+  },
+  "setter": {
+   "result": "does-not-apply",
+   "note": "the card names no setter; its action names executeOperation, which exists and is open to the owner and an allowed signer (direct-owner, direct-signer).",
+   "checks": [
+    "direct-owner",
+    "direct-signer"
+   ]
+  },
+  "path-closed": {
+   "result": "tried-holds",
+   "note": "the signed path is open: the implementation is 0x0f63, the owner is an EOA and allowed, the reentrancy guard is 1, and a fresh allowed signer is accepted (signed-allowlisted).",
+   "checks": [
+    "impl",
+    "owner",
+    "owner-eoa",
+    "owner-live",
+    "allowed",
+    "reentrancy",
+    "signed-owner",
+    "signed-allowlisted"
+   ]
+  },
+  "direct-path": {
+   "result": "tried-holds",
+   "note": "executeOperation runs the same operation from the owner or an allowed signer with no signature; a stranger is refused.",
+   "checks": [
+    "direct-owner",
+    "direct-signer",
+    "direct-stranger"
+   ]
+  },
+  "rechecked-later": {
+   "result": "does-not-apply",
+   "note": "the signature is recovered and the operation executed in the same call (executeSignedOperation); no other party holds it and no later check reads it.",
+   "checks": [
+    "signed-owner",
+    "ran"
+   ]
+  },
+  "taken-back": {
+   "result": "does-not-apply",
+   "note": "the card is a migration notice, not a rated PQ-15 finding; there is no other party holding the signature."
+  },
+  "wrong-code": {
+   "result": "tried-holds",
+   "note": "the card describes implementation 0x0f63, which the proxy delegates to at the block; the ecrecover and allowlist constants are in that runtime.",
+   "checks": [
+    "impl",
+    "ecdsa",
+    "allowlist"
+   ]
+  },
+  "value-whose": {
+   "result": "tried-holds",
+   "note": "the card's $0 is this address's own ETH and priced-token balance; the family's $0.65 across 3 addresses is not counted.",
+   "checks": [
+    "eth-balance"
+   ]
+  },
+  "children": {
+   "result": "tried-holds",
+   "note": "the code that matters is implementation 0x0f63 that the proxy delegates to, not a child; the proxy's own 145 bytes do not recover.",
+   "checks": [
+    "impl",
+    "ecdsa"
+   ]
+  },
+  "gas": {
+   "result": "does-not-apply",
+   "note": "the card is a migration notice, not a fixed-gas finding; the ecrecover call forwards all gas (PUSH1 1; GAS; STATICCALL).",
+   "checks": [
+    "ecdsa"
+   ]
+  },
+  "breaks-by-itself": {
+   "result": "tried-holds",
+   "note": "nothing fails with nobody migrating: the card's own tx 0x1fa15da5... succeeded with a 5,000,000 gas limit and one recovery; the dossier's only replay (0x8b3be04f..., signer 0x0783...) is another address's, so it is not cited.",
+   "checks": [
+    "tx-ran",
+    "ecdsa"
+   ]
+  }
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {
+   "id": "impl",
+   "storage": "0xbdd3e80c97d443314bee0af74c903863f7dc319d",
+   "slot": "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc",
+   "is": "0x0000000000000000000000000f63f87797ce39c5f846a20eb80bd7dcaf809b7e",
+   "says": "the proxy delegates to implementation 0x0f63 at the block"
+  },
+  {
+   "id": "ecdsa",
+   "bytecode": "0x0f63f87797ce39c5f846a20eb80bd7dcaf809b7e",
+   "has": "82805260015afa",
+   "says": "the implementation calls ecrecover with all gas (PUSH1 1; GAS; STATICCALL)"
+  },
+  {
+   "id": "allowlist",
+   "bytecode": "0x0f63f87797ce39c5f846a20eb80bd7dcaf809b7e",
+   "has": "19919263b6ce2b6db0bedaf662bc7dd3a82815473e208cb409fe9db6c2e59f00",
+   "says": "the implementation carries the allowlist mapping slot constant"
+  },
+  {
+   "id": "no-1271",
+   "bytecode": "0x0f63f87797ce39c5f846a20eb80bd7dcaf809b7e",
+   "has": "1626ba7e",
+   "absent": true,
+   "says": "the ERC-1271 selector is absent from the runtime"
+  },
+  {
+   "id": "owner",
+   "call": "0xbdd3e80c97d443314bee0af74c903863f7dc319d",
+   "fn": "owner()(address)",
+   "is": "0x49fae1adbbd4aa92c41204449fd0bdf8e48c262f",
+   "says": "owner() is 0x49fa at the block"
+  },
+  {
+   "id": "owner-eoa",
+   "code": "0x49fae1adbbd4aa92c41204449fd0bdf8e48c262f",
+   "is": "empty",
+   "says": "the owner holds no code"
+  },
+  {
+   "id": "owner-live",
+   "nonce": "0x49fae1adbbd4aa92c41204449fd0bdf8e48c262f",
+   "min": 1,
+   "says": "the owner has sent transactions (nonce 432)"
+  },
+  {
+   "id": "allowed",
+   "call": "0xbdd3e80c97d443314bee0af74c903863f7dc319d",
+   "fn": "getSignerAllowed(address)(bool)",
+   "args": [
+    "0x49fae1adbbd4aa92c41204449fd0bdf8e48c262f"
+   ],
+   "is": true,
+   "says": "the owner is in the allowlist at the block"
+  },
+  {
+   "id": "reentrancy",
+   "storage": "0xbdd3e80c97d443314bee0af74c903863f7dc319d",
+   "slot": "0x9b779b17422d0df92223018b32b4d1fa46e071723d6817e2486d003becc55f00",
+   "is": "0x0000000000000000000000000000000000000000000000000000000000000001",
+   "says": "the reentrancy guard is not entered (1) at the block"
+  },
+  {
+   "id": "signed-owner",
+   "call": "0xbdd3e80c97d443314bee0af74c903863f7dc319d",
+   "data": "0xbfd5b3100000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000001e00011e9cdf4f9e917f26b839def9b5b616c5b2bd3dcb3afa00240208cbe540312000000000000000000000000bdd3e80c97d443314bee0af74c903863f7dc319d0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000008000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000020000000000000000000000000449f75813d1a0ef925dd0b8dc93749f8ae96384d0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000000449d7378be1883a4223f73add2ae2cd2427cbe98975d16020bb16dd3d71990b55b1c19460400000000000000000000000000000000000000000000000000000000000001c90000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000410f354620c6ff241fc7cfdeb8beb97d215e6807755431529545a31fa137fe87667d92f72b61dfb89868306dc48c525262eb23ad2c892bcbddbcd2d107bead50831b00000000000000000000000000000000000000000000000000000000000000",
+   "at": 26114001,
+   "is": "0x",
+   "says": "executeSignedOperation accepts the owner's signature for operation 0x0011e9cd... at block 26,114,001"
+  },
+  {
+   "id": "owner-branch",
+   "call": "0xbdd3e80c97d443314bee0af74c903863f7dc319d",
+   "data": "0xbfd5b3100000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000001e00011e9cdf4f9e917f26b839def9b5b616c5b2bd3dcb3afa00240208cbe540312000000000000000000000000bdd3e80c97d443314bee0af74c903863f7dc319d0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000008000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000020000000000000000000000000449f75813d1a0ef925dd0b8dc93749f8ae96384d0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000000449d7378be1883a4223f73add2ae2cd2427cbe98975d16020bb16dd3d71990b55b1c19460400000000000000000000000000000000000000000000000000000000000001c90000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000410f354620c6ff241fc7cfdeb8beb97d215e6807755431529545a31fa137fe87667d92f72b61dfb89868306dc48c525262eb23ad2c892bcbddbcd2d107bead50831b00000000000000000000000000000000000000000000000000000000000000",
+   "at": 26114001,
+   "override": {
+    "0xbdd3e80c97d443314bee0af74c903863f7dc319d": {
+     "stateDiff": {
+      "0xe7092f6bee09764066824112964350478d5273d59325fed81f5b81537e4b845e": "0x0000000000000000000000000000000000000000000000000000000000000000"
+     }
+    }
+   },
+   "is": "0x",
+   "says": "the owner's signature counts even with the owner's allowlist slot cleared"
+  },
+  {
+   "id": "signed-stranger",
+   "call": "0xbdd3e80c97d443314bee0af74c903863f7dc319d",
+   "data": "0xbfd5b3100000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000001800000000000000000000000000000000000000000000000000000000000bc5ebc000000000000000000000000bdd3e80c97d443314bee0af74c903863f7dc319d0000000000000000000000000000000000000000000000000000000077359400000000000000000000000000000000000000000000000000000000000000008000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000dead0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000041133795cf8f67ca67c7707f1fc3384da8503bf8de54e7dee53b215889b143f5db5e09bada272613c1f822a5b7ee821038ffe66120cd4f817cc1bfed19c91350921c00000000000000000000000000000000000000000000000000000000000000",
+   "reverts_with": "0x815e1d64",
+   "says": "a valid signature from a non-allowed signer is refused"
+  },
+  {
+   "id": "signed-allowlisted",
+   "call": "0xbdd3e80c97d443314bee0af74c903863f7dc319d",
+   "data": "0xbfd5b3100000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000001800000000000000000000000000000000000000000000000000000000000bc5ebc000000000000000000000000bdd3e80c97d443314bee0af74c903863f7dc319d0000000000000000000000000000000000000000000000000000000077359400000000000000000000000000000000000000000000000000000000000000008000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000dead0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000041133795cf8f67ca67c7707f1fc3384da8503bf8de54e7dee53b215889b143f5db5e09bada272613c1f822a5b7ee821038ffe66120cd4f817cc1bfed19c91350921c00000000000000000000000000000000000000000000000000000000000000",
+   "override": {
+    "0xbdd3e80c97d443314bee0af74c903863f7dc319d": {
+     "stateDiff": {
+      "0x07b32f61b74f1916ea5a8b10f638817db1d7260885f77e3bfa78e478d42bbb41": "0x0000000000000000000000000000000000000000000000000000000000000001"
+     }
+    }
+   },
+   "is": "0x",
+   "says": "the same signature is accepted when the recovered signer's allowlist slot is set"
+  },
+  {
+   "id": "zero-sig",
+   "call": "0xbdd3e80c97d443314bee0af74c903863f7dc319d",
+   "data": "0xbfd5b3100000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000001800000000000000000000000000000000000000000000000000000000000bc5ed0000000000000000000000000bdd3e80c97d443314bee0af74c903863f7dc319d0000000000000000000000000000000000000000000000000000000077359400000000000000000000000000000000000000000000000000000000000000008000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000dead0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000041000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+   "reverts_with": "0x58b6e82b",
+   "says": "a signature whose recovery returns nothing is refused"
+  },
+  {
+   "id": "direct-owner",
+   "call": "0xbdd3e80c97d443314bee0af74c903863f7dc319d",
+   "data": "0xa196439000000000000000000000000000000000000000000000000000000000000000200011e9cdf4f9e917f26b839def9b5b616c5b2bd3dcb3afa00240208cbe540312000000000000000000000000bdd3e80c97d443314bee0af74c903863f7dc319d0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000008000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000020000000000000000000000000449f75813d1a0ef925dd0b8dc93749f8ae96384d0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000000449d7378be1883a4223f73add2ae2cd2427cbe98975d16020bb16dd3d71990b55b1c19460400000000000000000000000000000000000000000000000000000000000001c900000000000000000000000000000000000000000000000000000000",
+   "from": "0x49fae1adbbd4aa92c41204449fd0bdf8e48c262f",
+   "at": 26114001,
+   "is": "0x",
+   "says": "executeOperation runs the same operation from the owner with no signature"
+  },
+  {
+   "id": "direct-stranger",
+   "call": "0xbdd3e80c97d443314bee0af74c903863f7dc319d",
+   "data": "0xa196439000000000000000000000000000000000000000000000000000000000000000200011e9cdf4f9e917f26b839def9b5b616c5b2bd3dcb3afa00240208cbe540312000000000000000000000000bdd3e80c97d443314bee0af74c903863f7dc319d0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000008000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000020000000000000000000000000449f75813d1a0ef925dd0b8dc93749f8ae96384d0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000000449d7378be1883a4223f73add2ae2cd2427cbe98975d16020bb16dd3d71990b55b1c19460400000000000000000000000000000000000000000000000000000000000001c900000000000000000000000000000000000000000000000000000000",
+   "from": "0x000000000000000000000000000000000000dEaD",
+   "at": 26114001,
+   "reverts_with": "0x4c14f64c",
+   "says": "executeOperation refuses an outside caller"
+  },
+  {
+   "id": "direct-signer",
+   "call": "0xbdd3e80c97d443314bee0af74c903863f7dc319d",
+   "data": "0xa196439000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000bc5ead000000000000000000000000bdd3e80c97d443314bee0af74c903863f7dc319d0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000008000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000dead000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000000",
+   "from": "0x000000000000000000000000000000000000dEaD",
+   "at": 26114001,
+   "override": {
+    "0xbdd3e80c97d443314bee0af74c903863f7dc319d": {
+     "stateDiff": {
+      "0x37b4860c17f663e5c1b711912decbc759de3349a798ffac5f7c0c6c14be1c226": "0x0000000000000000000000000000000000000000000000000000000000000001"
+     }
+    }
+   },
+   "is": "0x",
+   "says": "executeOperation runs the same operation from an allowed signer with no signature"
+  },
+  {
+   "id": "ran",
+   "logs": "0xbdd3e80c97d443314bee0af74c903863f7dc319d",
+   "topic": "0x0e71fde518036742a4c067068719d7f9e26519ea3aef1213ae9098439bbb38de",
+   "from": 26113990,
+   "to": 26114002,
+   "min": 1,
+   "has": "0011e9cdf4f9e917f26b839def9b5b616c5b2bd3dcb3afa00240208cbe540312",
+   "says": "the account emitted the operation event with id 0x0011e9cd... at block 26,114,002"
+  },
+  {
+   "id": "tx-ran",
+   "tx": "0x1fa15da5c174332e2657f1d5d06f7629729a7523c30e47b4dc507199ae26eeb4",
+   "to": "0x0b93082d9b3c7c97facd250082899bacf3af3885",
+   "ok": true,
+   "says": "the transaction that carried the operation succeeded"
+  },
+  {
+   "id": "eth-balance",
+   "call": "0xcA11bde05977b3631167028862bE2a173976CA11",
+   "fn": "getEthBalance(address)(uint256)",
+   "args": [
+    "0xbdd3e80c97d443314bee0af74c903863f7dc319d"
+   ],
+   "is": 0,
+   "says": "the address holds 0 ETH at the block"
+  },
+  {
+   "id": "eip",
+   "ref": "https://github.com/ethereum/EIPs/blob/8194528a2ee9a4893a398a5871c470ab0ac3b09a/EIPS/eip-8151.md",
+   "says": "EIP-8151: ecrecover returns nothing when the recovered account has real code"
+  }
+ ]
+}

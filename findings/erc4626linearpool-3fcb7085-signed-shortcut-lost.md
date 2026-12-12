@@ -110,6 +110,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: permit approves only after _isValidSignature's ecrecover equals owner (EOASignaturesValidator.sol:88-91, ERC20Permit.sol:51-53), no ERC-1271; approve (ERC20.sol:148-150) stays"
   claims: "72930475d8c22f958279d3f11528aaa1f9252b6088325b13f6cd608e47fc1c18"
+- who: "parithosh:01a25f3a-cd7a, GLM"
+  date: 2026-12-12
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: permit approves only after ecrecover equals the owner (EOASignaturesValidator.sol:88-91 via ERC20Permit.sol:51-53) with no ERC-1271 branch, and approve sets the caller's allowance unsigned (ERC20.sol:148-150)"
+  claims: "72930475d8c22f958279d3f11528aaa1f9252b6088325b13f6cd608e47fc1c18"
 related: []
 ---
 

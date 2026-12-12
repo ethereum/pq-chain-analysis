@@ -1,0 +1,12 @@
+{
+ "verdict": "accept",
+ "class": "",
+ "reason": "executeOperation runs the same operation for the owner or an allowed signer with no signature, so the signed executeSignedOperation is a shortcut beside it (PQ-19); live at the block; no 1271",
+ "notes": [
+  "Bytecode only; candidate.",
+  "The family replay is another address's and is not cited."
+ ],
+ "claims": "8d12c2243a9f7e39a192a00b3f29da14fb2a12256ce9b9f14b839a120ae144da",
+ "model": "another model, from --prepare",
+ "at": "2026-12-12T13:09:12Z"
+}

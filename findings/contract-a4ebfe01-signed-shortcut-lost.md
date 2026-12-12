@@ -125,6 +125,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: permit requires recovered == owner (cmp; permit-ok/permit-bad calls) with no ERC-1271 selector, and approve calls _approve with CALLER (approve check); name/symbol read AllArk/ARK"
   claims: "8b68c50705314196d7565ee4ed4cfe92c75aaeff907ec52ce8ccbf8fb8d92246"
+- who: "parithosh:01a25f3a-cd7a, GLM"
+  date: 2026-12-12
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: a permit signed by the owner's key succeeds while the same signature for another owner reverts AllArk: INVALID_SIGNATURE (permit-ok, permit-bad, cmp); approve takes the caller with no signature; no ERC-1271 selector"
+  claims: "8b68c50705314196d7565ee4ed4cfe92c75aaeff907ec52ce8ccbf8fb8d92246"
 related: []
 ---
 

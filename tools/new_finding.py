@@ -134,6 +134,17 @@ def opcode_scan(code: bytes) -> tuple[set, bool]:
     return push4, delegatecall
 
 
+# ERC-1271's isValidSignature(bytes32,bytes) selector as runtime code holds it: the bytes themselves, or as OpenZeppelin
+# 5.6's SignatureChecker compiles it, 0x0b135d3f pushed and shifted left 225 bits (PUSH4 0b135d3f, PUSH1 0xe1, SHL),
+# which is 0x1626ba7e << 224
+ERC1271, ERC1271_SHIFTED = "1626ba7e", "630b135d3f60e11b"
+
+
+def has_erc1271(code_hex: str) -> bool:
+    """Whether runtime code (hex, no 0x) holds the ERC-1271 selector, in either form."""
+    return ERC1271 in code_hex or ERC1271_SHIFTED in code_hex
+
+
 def addr_from_slot(word: bytes) -> str | None:
     a = word[-20:]
     return "0x" + a.hex() if any(a) else None
@@ -153,14 +164,61 @@ VERIFICATION_PAUSES = (5, 15)  # seconds before the second and third try when a 
 
 
 class VerificationOutage(RuntimeError):
-    """Sourcify or Blockscout gave no answer and neither said the code is verified: whether it is could not be read."""
+    """No site settled whether the code is verified: Sourcify or Blockscout gave no answer (and Routescan, the second
+    answer for `not verified` when Blockscout gives none, did not settle it either) and none said it is verified."""
+
+
+ROUTESCAN = "https://api.routescan.io/v2/network/mainnet/evm/1/etherscan/api"
+BLOCKSCOUT_V1 = "https://eth.blockscout.com/api"
+# addresses whose last `not verified` rests on Routescan alone (both Blockscout APIs gave no answer): it settles a
+# `bytecode` fact, but cannot refute a `verified` one, since some code only Blockscout has the source of (its own
+# verification or its bytecode matches; 0xb57c84aa on 2026-12-12)
+SECOND_ONLY: set[str] = set()
+
+
+def blockscout_v1(address: str) -> tuple[bool | None, str]:
+    """Blockscout's older Etherscan-compatible API (`getsourcecode`), asked when its v2 API gives no answer: (True,
+    name) when it shows the source, (False, "") when it answers with none, (None, "") when it gives no answer. It is
+    Blockscout's own answer, so it counts as Blockscout's both ways."""
+    try:
+        status, body = http_get(f"{BLOCKSCOUT_V1}?module=contract&action=getsourcecode&address={address}")
+    except Exception:  # noqa: BLE001 - a network error: no answer
+        return None, ""
+    if status == 200 and isinstance(body, dict) and str(body.get("status")) == "1" \
+            and isinstance(body.get("result"), list) and body["result"]:
+        item = body["result"][0] or {}
+        return (True, item.get("ContractName") or "") if item.get("SourceCode") else (False, "")
+    return None, ""
+
+
+def routescan_verified(address: str) -> tuple[bool | None, str, str]:
+    """One ask at Routescan's Etherscan-compatible API (`getsourcecode`, no key): (True, name, why) when it shows the
+    code verified, (False, "", "") when it answers that it is not (an empty contract name and source), and
+    (None, "", why) when it gave no answer. A second answer for `not verified` only: see verification()."""
+    try:
+        status, body = http_get(f"{ROUTESCAN}?module=contract&action=getsourcecode&address={address}")
+    except Exception as e:  # noqa: BLE001 - a network error: the site gave no answer
+        return None, "", f"Routescan {type(e).__name__}: {str(e)[:60]}"
+    if status == 200 and isinstance(body, dict) and str(body.get("status")) == "1" \
+            and isinstance(body.get("result"), list) and body["result"]:
+        item = body["result"][0] or {}
+        name, source = item.get("ContractName") or "", item.get("SourceCode") or ""
+        if name or source:
+            return True, name, f"Routescan shows the code verified ({name or 'source without a name'})"
+        return False, "", ""
+    return None, "", f"Routescan HTTP {status}" + (", not a getsourcecode answer" if status == 200 else "")
 
 
 def verification(address: str) -> tuple[bool, str]:
-    """(verified, name) for one address. (False, "") only when both sites answer that it is not verified: Sourcify 404,
-    and Blockscout 404 or a body without `is_verified`. Any other answer (a network error, a timeout, 5xx, 429) is not
-    an answer: tried again, then VerificationOutage."""
+    """(verified, name) for one address. `verified` means Sourcify or Blockscout says the code is verified: a card's
+    `code` fact never depends on which site happened to be up, so no other site counts as verified. (False, "") when
+    every site asked answered that it is not: Sourcify no match, and Blockscout 404 or a body without `is_verified` —
+    or, when Blockscout gave no clear answer (an HTTP error, a timeout, a rate limit), Routescan's Etherscan-compatible
+    API answering that it is not (an empty contract name and source) while Sourcify still says no match. Routescan
+    showing the code verified is not accepted: Blockscout did not answer, and a `verified` fact from it alone would
+    flip when Blockscout comes back. Any other answer is not an answer: tried again, then VerificationOutage."""
     why = ""
+    SECOND_ONLY.discard(address.lower())
     for pause in (0, *VERIFICATION_PAUSES):
         time.sleep(pause)
         failed = []
@@ -182,12 +240,28 @@ def verification(address: str) -> tuple[bool, str]:
             failed.append(f"Blockscout {type(e).__name__}: {str(e)[:60]}")
         if not failed:
             return False, ""
+        if len(failed) == 1 and failed[0].startswith("Blockscout"):
+            # Blockscout's v2 API gave no clear answer and Sourcify said no match: Blockscout's v1 API is asked first,
+            # since it is Blockscout's own answer (it shows a source the v2 API errs on). If it gives none either,
+            # Routescan is the second answer for `not verified`, so that an outage cannot hold a card on unverified
+            # code. Asked only when Blockscout is the one site that failed this try; Routescan's `verified` answer
+            # never counts, and its `not verified` is marked in SECOND_ONLY (see there).
+            v1, v1_name = blockscout_v1(address)
+            if v1 is not None:
+                return v1, v1_name
+            routescan, _, routescan_why = routescan_verified(address)
+            if routescan is False:
+                SECOND_ONLY.add(address.lower())
+                return False, ""
+            failed.append(routescan_why)  # Routescan shows it verified, or gave no answer either: still not settled
         why = "; ".join(failed)
     raise VerificationOutage(f"no answer from Sourcify or Blockscout for {address} after {1 + len(VERIFICATION_PAUSES)} tries: {why}")
 
 
 def sources_of(address: str, cache: Path | None = None) -> dict[str, str]:
-    """Verified source files of ADDRESS, path -> text: Sourcify, else Blockscout. {} when it is not verified."""
+    """Verified source files of ADDRESS, path -> text: Sourcify, else Blockscout. {} when it is not verified. Routescan
+    is never consulted here: its source does not back a card's `code` fact (verification()), and when Blockscout errs
+    the address's verification is unsettled anyway, so no card is scaffolded from its source."""
     if not re.fullmatch(r"0x[0-9a-fA-F]{40}", str(address)):  # it becomes a file name and part of a URL
         return {}
     hit = cache / f"{address}.json" if cache else None
@@ -429,7 +503,8 @@ def read_facts(address: str, block_no: int, names: bool = True, valuer: Value | 
     """What this tool reads about ADDRESS at BLOCK_NO: the log of the reads, and `questions` for a person to settle.
     Empty or None = not established.
 
-    code_bytes, code_hash, delegation (the target of an EIP-7702 account), proxy_of, proxy_kind, upgradeable
+    code_bytes, code_hash, delegation (the target of an EIP-7702 account; its proxy_of only when the delegate is a proxy
+    that runs the account's EIP-1967 slot), proxy_of, proxy_kind, upgradeable
     ("yes", "no" or ""), admin, verified (None when `names` is off), name, value_usd, eth, tokens_held (None without a
     `valuer`). Rules for `upgradeable`, all conservative:
       a proxy with the EIP-1967 admin slot set (ZeppelinOS's for its proxies)        yes, admin = that address
@@ -452,12 +527,26 @@ def read_facts(address: str, block_no: int, names: bool = True, valuer: Value | 
     if len(code) == 23 and code.startswith(b"\xef\x01\x00"):
         f["delegation"] = "0x" + code[3:].hex()
     log.append(f"eth_getCode at block {block_no:,}: {len(code):,} bytes" + (f" (an EIP-7702 delegation to {f['delegation']})" if f["delegation"] else ""))
+    # An EIP-7702 account keeps what earlier delegates wrote to its storage, so its proxy slots name the code that runs
+    # only when the delegate is itself a proxy that runs the EIP-1967 slot: it pushes the slot, has a DELEGATECALL and
+    # no upgrade function of its own (an upgradeable implementation also pushes the slot, to write it). Else the code
+    # that runs is the delegate's.
+    proxy_delegate = False
+    if f["delegation"]:
+        dcode = bytes.fromhex(rpc("eth_getCode", [f["delegation"], at])[2:])
+        push4, delegatecall = opcode_scan(dcode)
+        proxy_delegate = ("7f" + SLOT_1967_IMPL) in dcode.hex() and delegatecall and not push4 & UPGRADE_SELECTORS
+        log.append(f"the delegate {f['delegation']} " + ("is a proxy that runs the account's EIP-1967 slot" if proxy_delegate else
+                   "is not a proxy that runs the EIP-1967 slot: the code that runs is the delegate's, and the account's proxy slots are not read"))
 
     impl, admin_slot = storage(address, SLOT_1967_IMPL, at), storage(address, SLOT_1967_ADMIN, at)
     beacon_slot, uups = storage(address, SLOT_1967_BEACON, at), storage(address, SLOT_1822, at)
     clone = CLONE.fullmatch(code.hex())
     beacon = None
-    if any(impl):
+    if f["delegation"] and not (proxy_delegate and any(impl)):
+        if proxy_delegate:
+            log.append(f"EIP-1967 implementation slot at block {block_no:,}: empty")
+    elif any(impl):
         f["proxy_of"], f["proxy_kind"] = addr_from_slot(impl), "eip1967"
         log.append(f"EIP-1967 implementation slot at block {block_no:,}: {f['proxy_of']}")
     elif any(beacon_slot):
@@ -534,8 +623,10 @@ def read_facts(address: str, block_no: int, names: bool = True, valuer: Value | 
         if logic:
             iok, iname = verification(logic)
             log.append(f"Sourcify/Blockscout for {logic}: {'verified, name ' + iname if iok else 'not verified'}")
-        # verified means the code that runs: behind a proxy, clone or EIP-7702 delegation, the implementation's (a
-        # verified proxy shell running unverified logic is bytecode); a delegated account takes no name from its delegate
+        # verified means the code that runs: behind a proxy or clone, the implementation's (a verified proxy shell
+        # running unverified logic is bytecode); behind an EIP-7702 delegation, the delegate's, or the implementation's
+        # when the delegate is a proxy that runs the account's EIP-1967 slot (never a slot an earlier delegate left); a
+        # delegated account takes no name from its delegate, only from the implementation such a proxy runs
         f["verified"] = iok if logic else ok
         f["name"] = iname if iok and f["proxy_of"] else (name if ok and not f["proxy_of"] else "")
     if valuer is not None:
@@ -604,6 +695,14 @@ SELFTEST = [
 SELFTEST_NAMED = [  # read with Sourcify/Blockscout
     ("SehemModularPrivateDeals, a UUPS proxy whose upgrade hook always reverts", "0x4b20f19d2c3f24d2dfe12ed5354a445822ccb693",
      {"proxy_of": "0x64723cd66fddd06a836dbab11f31e4e3e4321f1d", "upgradeable": "no", "questions": []}),
+    # an EIP-7702 account keeps the storage of an earlier delegate: its EIP-1967 slot names CoinbaseSmartWallet
+    # 0x000100ab..., but the delegate that runs (unverified) never reads it (#1650)
+    ("an EIP-7702 account whose delegate ignores a stale EIP-1967 slot", "0x003717b41801f3444ef79bc9c704e28200c5f9d0",
+     {"delegation": "0x37f0f29696cf81b41ed5a35ea7a278f6c8409a90", "proxy_kind": None, "proxy_of": None, "upgradeable": "",
+      "verified": False, "name": ""}),
+    ("an EIP-7702 account delegated to Coinbase's EIP7702Proxy, which runs its EIP-1967 slot", "0x96732e45457c78e34d02fcea65c99420dbc45219",
+     {"delegation": "0x7702cb554e6bfb442cb743a7df23154544a7176c", "proxy_kind": "eip1967",
+      "proxy_of": "0x000100abaad02f1cfc8bbe32bd5a564817339e72", "verified": True, "name": "CoinbaseSmartWallet"}),
 ]
 _UUPS = """abstract contract UUPSUpgradeable {
     function upgradeToAndCall(address newImplementation, bytes memory data) public payable virtual onlyProxy {
@@ -726,7 +825,7 @@ contract:
   project:
   label:
   code: {"verified" if f["verified"] else "bytecode"}
-  code_url: https://etherscan.io/address/{f["delegation"] if f["delegation"] and f["verified"] else address}#code
+  code_url: https://etherscan.io/address/{(f["proxy_of"] or f["delegation"]) if f["delegation"] and f["verified"] else address}#code
   proxy_of: {q(proxy_of)}
   copies: 1
   family:

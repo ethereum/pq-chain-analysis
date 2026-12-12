@@ -107,6 +107,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: permit (AstrofiPair.sol:183-195) requires ecrecover to equal the owner with no ERC-1271 path, and approve (165-166) sets the caller's allowance directly"
   claims: "ab02725637e8b6582f546617fd9eb0b352250f95af8719c4bc4c13bf9bf1ed8a"
+- who: "parithosh:01a25f3a-cd7a, GLM"
+  date: 2026-12-12
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: permit requires ecrecover to equal the owner with no ERC-1271 path (AstrofiPair.sol:192-194) and approve works unsigned (165-166); supply 0 and pair initialized re-read ok"
+  claims: "ab02725637e8b6582f546617fd9eb0b352250f95af8719c4bc4c13bf9bf1ed8a"
 related: []
 ---
 

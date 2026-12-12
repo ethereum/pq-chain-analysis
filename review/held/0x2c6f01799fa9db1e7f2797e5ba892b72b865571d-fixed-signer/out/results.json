@@ -1,0 +1,110 @@
+[
+ {
+  "id": "code",
+  "says": "the address holds the full 17,382-byte code itself, not a delegation indicator",
+  "status": "ok",
+  "found": "contract, 17,382 bytes"
+ },
+ {
+  "id": "deleg-1",
+  "says": "this account's code is an EIP-7702 delegation to the code at this address",
+  "status": "ok",
+  "found": "delegation, 23 bytes, delegated to 0x2c6f01799fa9db1e7f2797e5ba892b72b865571d"
+ },
+ {
+  "id": "deleg-2",
+  "says": "a second account's code is an EIP-7702 delegation to this address",
+  "status": "ok",
+  "found": "delegation, 23 bytes, delegated to 0x2c6f01799fa9db1e7f2797e5ba892b72b865571d"
+ },
+ {
+  "id": "op-getter",
+  "says": "the contract reports 0x135e\u20266bfb as the key its signed calls must recover",
+  "status": "ok",
+  "found": "0x000000000000000000000000135e7a48d77953da1f973602e0af24108de56bfb"
+ },
+ {
+  "id": "op-cmp",
+  "says": "the recovered signer is compared with the constant 0x135e\u20266bfb written into the code",
+  "status": "ok",
+  "found": "present in 17,382 bytes"
+ },
+ {
+  "id": "self-guard",
+  "says": "the check is skipped when the caller is the address the code runs at",
+  "status": "ok",
+  "found": "present in 17,382 bytes"
+ },
+ {
+  "id": "ecr-gas",
+  "says": "the signer is recovered by the ecrecover precompile with all remaining gas, not a fixed amount",
+  "status": "ok",
+  "found": "present in 17,382 bytes"
+ },
+ {
+  "id": "gated-token",
+  "says": "a function runs the check and then transfers tokens from the account's own address",
+  "status": "ok",
+  "found": "present in 17,382 bytes"
+ },
+ {
+  "id": "gated-nft",
+  "says": "a function runs the check and then transfers an NFT from the account's own address",
+  "status": "ok",
+  "found": "present in 17,382 bytes"
+ },
+ {
+  "id": "gated-eth",
+  "says": "a function runs the check and then sends the account's own ETH",
+  "status": "ok",
+  "found": "present in 17,382 bytes"
+ },
+ {
+  "id": "bad-sig",
+  "says": "a call from another address with no valid key signature reverts BAD_SIG at the block",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted: BAD_SIG', 'data': '0x08c379a000000000000000000000000000000000000000000000000000000000000000200000000000000)"
+ },
+ {
+  "id": "self-call",
+  "says": "the same call from the address itself skips the signature and succeeds",
+  "status": "ok",
+  "found": "0x"
+ },
+ {
+  "id": "op-code",
+  "says": "the key's account holds no code, so a recovery returns it today",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "op-nonce",
+  "says": "the key's account has never sent a transaction",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "eth-bal",
+  "says": "the address holds no ETH at the block",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "no-1271",
+  "says": "the code holds no ERC-1271 selector, so a key with code is never asked through it",
+  "status": "ok",
+  "found": "0x1626ba7e absent"
+ },
+ {
+  "id": "pay-tx",
+  "says": "a payment call to this address succeeded in block 26,071,537",
+  "status": "ok",
+  "found": "block 26,071,537, to 0x2c6f01799fa9db1e7f2797e5ba892b72b865571d, succeeded"
+ },
+ {
+  "id": "eip-ref",
+  "says": "ecrecover returns nothing for an account with real code; an EIP-7702 delegation still recovers",
+  "status": "skip",
+  "found": "a written record, not re-run"
+ }
+]
