@@ -125,14 +125,6 @@ checks:
   - evidence-2
   - justification
   - what
-- id: no-1271
-  selector: '0x34713d215b51325188fe1e4d4128be6e8aaa87ce'
-  fn: isValidSignature(bytes32,bytes)
-  absent: true
-  says: the runtime code has no ERC-1271 entry point
-  for:
-  - evidence-1
-  - what
 - id: own-validator
   selector: '0x34713d215b51325188fe1e4d4128be6e8aaa87ce'
   fn: isValidateSignature(bytes32,bytes)
@@ -312,6 +304,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: permit recovers with ECDSA against the named holder (ERC20Permit 44-67), a fresh permit succeeds at the block, approve stays open, no 1271 dispatch; the admin Safe can toggle withdrawals but not permit"
   claims: "23e2285b84a3e2ed4247655d9c5ee63175a83f18da1897e9cf80db8367f2483a"
+- who: "skylenet:01a2621c-7cd6, DeepSeek"
+  date: 2026-12-12
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: permit (ERC20Permit.sol 44-67) recovers with ECDSA and reverts unless the result is the holder; approve sets the caller's allowance unsigned; the permit path never asks the holder's account. The global no-1271 claim is gone: the code carries OZ 5.6's SignatureChecker elsewhere"
+  claims: "ca324cb939b01245481e984d15a61096d6d32bd8d3033595f71bda89a663ebdd"
 related: []
 ---
 
@@ -321,7 +319,7 @@ This vault takes USBD and issues AIDaUSBD shares. A holder approves a spender by
 
 ## Evidence
 
-- [permit](https://etherscan.io/address/0x34713d215b51325188fe1e4d4128be6e8aaa87ce#code) recovers the signer with ECDSA and requires it to equal the holder; the code never asks the holder's account.
+- [permit](https://etherscan.io/address/0x34713d215b51325188fe1e4d4128be6e8aaa87ce#code) recovers the signer with ECDSA and requires it to equal the holder (ERC20Permit.sol:44-67); the permit path never asks the holder's account.
 - [approve](https://etherscan.io/address/0x34713d215b51325188fe1e4d4128be6e8aaa87ce#code) sets the caller's own allowance without a signature.
 - [The vault](https://etherscan.io/address/0x34713d215b51325188fe1e4d4128be6e8aaa87ce#code) has issued no shares and its withdrawals are switched off; the admin's toggleWithdraw can switch them back on.
 
