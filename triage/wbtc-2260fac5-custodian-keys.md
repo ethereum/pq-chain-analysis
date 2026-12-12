@@ -181,7 +181,7 @@ related: []
 
 ## What happens
 
-WBTC mints when a merchant asks and the custodian confirms the request; the custodian is one address, a BitGo wallet that needs two of its three signers. A quantum attacker who forges two of those keys mints unbacked WBTC and dilutes every holder. The WBTC DAO's 5-of-9 multisig sets the custodian.
+WBTC mints when a merchant asks and the custodian confirms the request; the custodian is one address, a WalletSimple that needs two of its three signers. A quantum attacker who forges two of those keys mints unbacked WBTC and dilutes every holder. The WBTC DAO's 5-of-9 multisig sets the custodian.
 
 ## Evidence
 
@@ -195,7 +195,7 @@ WBTC mints when a merchant asks and the custodian confirms the request; the cust
 
 WBTC at 0x2260fac5 is a plain ERC20 (WBTC.sol) whose `mint` (lines 371-377) requires `msg.sender == owner` and `mintingFinished` false; its owner is the Controller at 0xca06411b. `Controller.mint` (Controller.sol 767-770) is `onlyFactory` and calls the token's mint; its factory is 0xe5a5f138. The Factory's `confirmMintRequest` (Factory.sol 363-370) is `onlyCustodian` and mints the merchant's request. The custodian is defined by the Members contract at 0x3e864057: one `custodian` address (line 272), and `isCustodian` is `addr == custodian` (lines 312-313), set by the members' owner with `setCustodian` (line 284).
 
-At the block the custodian is 0xb0f42d18, a BitGo WalletSimple with three signers that needs two signatures for every spend (WalletSimple.sol line 9) and recovers the second with `ecrecover` (line 265). Its signers are 0x8775ed5a, 0x42ff8ce0 and 0x7ae2ccba; the last has sent transactions, so its key is on chain, and every mint puts two signatures on chain. The members' owner is 0x4dbbbfb0, a Gnosis multisig that needs 5 of its 9 owners (the WBTC DAO), so a new custodian is a five-owner setting.
+At the block the custodian is 0xb0f42d18, a WalletSimple with three signers that needs two signatures for every spend (WalletSimple.sol line 9) and recovers the second with `ecrecover` (line 265). Its signers are 0x8775ed5a, 0x42ff8ce0 and 0x7ae2ccba; the last has sent transactions, so its key is on chain, and every mint puts two signatures on chain. The members' owner is 0x4dbbbfb0, a Gnosis multisig that needs 5 of its 9 owners (the WBTC DAO), so a new custodian is a five-owner setting.
 
 The Controller's own owner is 0x972eed35, a 6-of-10 multisig, and the token has no proxy; the custodian is the live mint gate.
 
