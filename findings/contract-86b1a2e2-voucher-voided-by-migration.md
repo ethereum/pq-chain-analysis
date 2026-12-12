@@ -2,7 +2,7 @@
 id: contract-86b1a2e2-voucher-voided-by-migration
 format: 2
 title: Rent channel vouchers stop paying a payee after the payer takes code
-status: candidate
+status: confirmed
 severity: LOW
 justification: A payee holding a voucher loses it if the payer's account takes real code; the admin's key can upgrade first.
 category: voided-by-migration
@@ -296,6 +296,77 @@ checks:
   is: '0xe8f8071cee02ca9b8d74b8e75a425c5b7f8fba1e'
   says: its totals book is 0xe8f8071c
   for: [notes]
+- id: key-nonce
+  nonce: '0x594aa03b18762051377f78cdb173b3fc3f95caac'
+  is: 0
+  says: the admin contract's key has sent no transaction
+  for: [notes]
+- id: minter-setup-ended
+  call: '0x77ecf412a27c1f0eebc4b83dd16848fdf675dbc7'
+  fn: setupEnded()(bool)
+  is: true
+  says: the minter's setup has ended, so its wiring is fixed
+  for: [notes]
+- id: pay-book
+  call: '0x77ecf412a27c1f0eebc4b83dd16848fdf675dbc7'
+  fn: payBook()(address)
+  is: '0xbf330faab9904e3edc6af3e6df68abe0b1d5437b'
+  says: the minter's pay book is 0xbf330faa
+  for: [what, notes]
+- id: credit-pay-book-only
+  call: '0x77ecf412a27c1f0eebc4b83dd16848fdf675dbc7'
+  data: '0xd2e6b28000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000'
+  from: '0x000000000000000000000000000000000000dead'
+  reverts_with: 'ValueStore: not pay book'
+  says: the hour credit 0xd2e6b280, which mints DINE, refuses any caller but the pay book
+  for: [what, notes]
+- id: fight-pay-book-only
+  call: '0x77ecf412a27c1f0eebc4b83dd16848fdf675dbc7'
+  data: '0x73a77dee000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000'
+  from: '0x000000000000000000000000000000000000dead'
+  reverts_with: 'ValueStore: not pay book'
+  says: so does the minter's other minting entry, 0x73a77dee
+  for: [notes]
+- id: credit-from-pay-book
+  call: '0x77ecf412a27c1f0eebc4b83dd16848fdf675dbc7'
+  data: '0xd2e6b28000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001234000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000'
+  from: '0xbf330faab9904e3edc6af3e6df68abe0b1d5437b'
+  is: '0x'
+  says: called by the pay book, the hour credit for hour 0 succeeds at the block
+  for: [notes]
+- id: pay-book-impl
+  storage: '0xbf330faab9904e3edc6af3e6df68abe0b1d5437b'
+  slot: '0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc'
+  is: '0x000000000000000000000000f3b8574085eaf941becaad0a1687fc196210155e'
+  says: the pay book is a proxy of the code 0xf3b85740
+  for: [notes]
+- id: post-open
+  call: '0xbf330faab9904e3edc6af3e6df68abe0b1d5437b'
+  data: '0xdc86328900000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000'
+  from: '0x000000000000000000000000000000000000dead'
+  reverts_with: 'PayBook: deposit below 0.005 ETH'
+  says: the pay book's post 0xdc863289 lets any caller past its setup guard and stops only at the 0.005 ETH deposit
+  for: [notes]
+- id: first-credit
+  tx: '0x751d936466a57d7bf551f8dbe81b09358cc8de933ce60d5d39267cd59b3a0b4e'
+  to: '0xfb2e27e435c4b97561457c4b0b74bbea0682499d'
+  ok: true
+  says: the first hours were credited in a transaction to 0xfb2e27e4 in block 26,595,439, after the block
+  for: [notes]
+- id: credits-later
+  call: '0x77ecf412a27c1f0eebc4b83dd16848fdf675dbc7'
+  fn: creditCount()(uint256)
+  at: 26607702
+  is: 18
+  says: by block 26,607,702 the minter had recorded 18 credits
+  for: [notes]
+- id: minter-impl-later
+  storage: '0x77ecf412a27c1f0eebc4b83dd16848fdf675dbc7'
+  slot: '0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc'
+  at: 26607702
+  is: '0x0000000000000000000000004f456314107c809d8fa50360846f5fa10ef14b59'
+  says: on the same code 0x4f456314 as at the block
+  for: [notes]
 sources:
 - who: "skylenet:T-01a26175-b6fd-7519-8dd3-1d0c1687ffc0"
   date: 2026-12-10
@@ -314,12 +385,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: ecrecover-only settle/close (recover, no-1271), payee-only close and no refund or earlier expiry before expiry (stubbed calls) settle it; it says DINE has no supply and liveness is open"
   claims: "6a67ecbca040ac7769f4a8e85032ee5319f81e5bf002b822e4b26cd0eac5fcfa"
+- who: "casparschwa:T-01a268eb-b31c-7271-9eeb-465fa927f9f1, Claude (Anthropic)"
+  date: 2026-12-12
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: ecrecover-only settle/close (recover, no-1271), payee-only close and no refund before expiry (stubbed calls); minting only via the pay book (guards) with no credit at the block"
+  claims: "9b513535d7fd600b969ee8225315f0b54086c20c59e2e9ae13fb09ba8cc7d084"
 related: [contract-67586010-voucher-voided-by-migration]
 ---
 
 ## What happens
 
-Rent's channels pay a payee against a voucher the payer signs; settle and close check it with ecrecover only. The payer cannot reclaim the deposit before expiry, so if its account takes real code first, the payee is not paid. DINE has no supply; whether the path is live is open.
+Rent's channels pay a payee on the payer's signed voucher; settle and close check it with ecrecover only. The payer cannot reclaim the deposit before expiry, so if its account takes real code first, the payee goes unpaid. No DINE exists at the block; only the pay book can credit hours that mint it.
 
 ## Evidence
 
@@ -336,13 +413,10 @@ The proxy 0x86b1a2e2 delegatecalls 0x082c2006. A payer funds a channel to a paye
 
 - Header facts at block 26,590,000; row 429 of the post-snapshot proxy rows (#524).
 - Channel paths: calls at the block with a funded channel stubbed in.
-- State: the channels' token is DINE 0xe1ee4f0b, with no supply at the block; only its minter contract 0x77ecf412 can mint, through mint(address,uint256,uint256). The token's setup has ended (its setup contract 0x93b48d32 is locked and has no owner) and setMinter reverts for every other caller, so the minter cannot be replaced; the token and the minter are proxies of the admin 0x42166ee1, whose key can upgrade them. The minter refuses hours not credited and has recorded no credit; its totals book is 0xe8f8071c, and the hour-credit entry is the open question.
+- State: the channels hold DINE 0xe1ee4f0b, with no supply at the block. Only the minter 0x77ecf412 can mint, and setMinter refuses every caller (setup contract 0x93b48d32 locked, no owner). The minter's setup has ended and its pay book is 0xbf330faa. Its two minting entries, hour credit 0xd2e6b280 and fight costs 0x73a77dee, refuse every other caller (the totals book 0xe8f8071c too); from the pay book the credit succeeds. The pay book's post takes any caller to its 0.005 ETH deposit check. No hour was credited by the block: open but dormant.
+- Later blocks (at, and one transaction): the first hours were credited in block 26,595,439, and by block 26,607,702 the minter had recorded 18 credits on the same code.
 - Not covered: fund signatures, bills and receipts; this card is about vouchers.
 - Rating: PQ-15; the payer cannot take the deposit back before expiry, and the live upgrade path makes it LOW; the key is presumed live.
-
-### Questions
-
-Who can make the minter 0x77ecf412 credit an hour, through its totals book 0xe8f8071c, and whether that path is open at the block. The token's mint is open only to the minter and the minter cannot be replaced; whether an hour can be credited today is what decides whether DINE can exist without an upgrade.
 
 ### History
 
@@ -350,3 +424,4 @@ Who can make the minter 0x77ecf412 credit an hour, through its totals book 0xe8f
 - 2026-12-11: checked by parithosh:01a257b2-5531 (task #1527): re-rated MEDIUM to LOW (step 2, a live key can upgrade); mechanism's proxy and admin corrected; dormant state added.
 - 2026-12-11: checked by parithosh:01a25a43-beea (task #1856): refund only after expiry and close by the payee settled with stubbed calls, so PQ-15 and LOW stand; after the reader's rejection the expiry stubs moved before the block time, the dormant claim withdrawn and the minter's guards made a question; back to candidate.
 - 2026-12-11: checked by parithosh:01a25b36-9d47 (task #1926): setMinter checked to refuse every caller but the setup role; the question narrowed to the hour-credit path.
+- 2026-12-12: checked by casparschwa:T-01a268eb-b31c-7271-9eeb-465fa927f9f1 (task #1926): only the pay book credits hours, none by the block; LOW stands; question closed.

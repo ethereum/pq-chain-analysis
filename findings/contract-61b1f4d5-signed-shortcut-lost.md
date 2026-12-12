@@ -235,7 +235,33 @@ sources:
   date: 2026-11-19
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: r-61b1f4d5, the row's refuter
+  date: 2026-12-12
+  by: ai-assisted
+  verdict: refuted
+  note: 'disagree: evidence-3: ''transfers moved it in the 2,000 blocks to the block'' is false — the token''s last
+    Transfer is at block 26,417,686, 21,313 blocks (about three days) before the block, and a Transfer-log read
+    over 26,436,999-26,438,999 returns none; the bullet should say the last transfers were at block 26,417,686.
+    (the card was edited after this answer)'
+- who: reader-70, the reader who settled the row (also its author)
+  date: 2026-12-12
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 'kept: wZCU: a PQ-19 migration notice, kept as a candidate (unverified code: Sourcify has no match, Blockscout
+    and Routescan no, so the card rests on bytecode and calls at the block). permit recovers the signer with ecrecover,
+    forwards all gas and accepts only the owner named in the call: a valid signature sets the allowance and one
+    for another account reverts ERC2612InvalidSigner; there is no ERC-1271 path. Direct approve works for a contract
+    caller, so a holder whose account takes real code loses only the gasless path. The refuter agreed with the substance
+    and objected that evidence-3 said transfers moved it in the 2,000 blocks to the block; I corrected it and the
+    moved check to say the last Transfer is at block 26,417,686, three days before the block. INFORMATIONAL, PQ-19.'
+- who: "reader-70"
+  date: 2026-12-12
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim holds on the unverified code and the calls at the block: permit recovers the signer, forwards all gas and accepts only the owner named in the call (a valid signature sets the allowance, another account's reverts ERC2612InvalidSigner), no ERC-1271 selector exists, direct approve sets the caller's own allowance and a real approve call went through, and the last Transfer is at block 26,417,686 as the corrected evidence says. A holder whose account takes real code loses only the gasless permit, which is the PQ-19 notice; the code is unverified so the card is a candidate resting on bytecode checks and calls."
+  claims: "ae4a44e39affa2f7d05db804d00d9ef55e2736f08070d86d6b045fca357f0a6e"
 related: []
 ---
 

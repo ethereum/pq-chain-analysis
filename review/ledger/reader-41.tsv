@@ -588,3 +588,28 @@ at	key	who	step	outcome	detail
 2026-12-12T10:52:20Z	rotate-signer-before-migrating|0x14d9196ea4167c49cf4daaa2abb893e3c92cad38	reader-41	file	removed	findings/escrow-14d9196e-rotate-signer-before-migrating.md
 2026-12-12T10:52:20Z	rotate-signer-before-migrating|0x1d32686d241a54a40030c3833071fdbfbc1b04a3	reader-41	file	kept	findings/linkdropmastercopy-1d32686d-rotate-signer-before-migrating.md
 2026-12-12T10:52:20Z	signed-shortcut-lost|0x0423561443894edb98a89b0a3d61997b7bd2bf22	reader-41	file	kept	findings/wrappedvault-04235614-signed-shortcut-lost.md
+2026-12-12T11:09:39Z	rotate-signer-before-migrating|0x74650fa50e986ae63aa160331b5d9bdf5135dd9f	reader-41	take		
+2026-12-12T11:09:39Z	rotate-signer-before-migrating|0x952b2bf9626ee9bdae11731be833d4f048595958	reader-41	take		
+2026-12-12T11:09:39Z	rotate-signer-before-migrating|0xa4bae3cefa30f6a263402d388261c611663b2683	reader-41	take		
+2026-12-12T11:29:15Z	rotate-signer-before-migrating|0x74650fa50e986ae63aa160331b5d9bdf5135dd9f	a-74650fa5	author	finding	candidate INFORMATIONAL PQ-17 as contract-74650fa5-rotate-signer-before-migrating
+2026-12-12T11:30:25Z	rotate-signer-before-migrating|0x60f42a6e294ea1c9811a1cfd86e09529cdd347ba	reader-41	take		
+2026-12-12T11:30:25Z	rotate-signer-before-migrating|0x79ba0d5cd7f2ea63d1741856c01836345bcbce3f	reader-41	take		
+2026-12-12T11:34:59Z	rotate-signer-before-migrating|0x74650fa50e986ae63aa160331b5d9bdf5135dd9f	r-74650fa5	refuter	agree	
+2026-12-12T11:35:25Z	rotate-signer-before-migrating|0x74650fa50e986ae63aa160331b5d9bdf5135dd9f	reader-41	reader	kept	Refuter agreed from bytecode: candidate INFORMATIONAL PQ-17; deposits live on one operator key, the owner can setAuthAddr.
+2026-12-12T11:38:49Z	rotate-signer-before-migrating|0xfa12aea9e91dcc94ba19586d511d9d3f55602f19	reader-41	take		
+2026-12-12T11:48:49Z	rotate-signer-before-migrating|0x79ba0d5cd7f2ea63d1741856c01836345bcbce3f	a-79ba0d5c	author	finding	candidate INFORMATIONAL PQ-17 as contract-79ba0d5c-rotate-signer-before-migrating
+2026-12-12T11:48:49Z	signed-shortcut-lost|0x01bcf8b3c8b7889c5a753c3d7a43e394399290c4	reader-41	author	finding	confirmed INFORMATIONAL PQ-19 as lptokenvault-01bcf8b3-signed-shortcut-lost
+2026-12-12T11:49:19Z	signed-shortcut-lost|0x01bcf8b3c8b7889c5a753c3d7a43e394399290c4	reader-41	reader	kept	Refuter agreed: INFORMATIONAL PQ-19. Card check found one unbacked clause in the notes (the copies count); dropped it.
+2026-12-12T11:55:32Z	rotate-signer-before-migrating|0x60f42a6e294ea1c9811a1cfd86e09529cdd347ba	a-60f42a6e	author	finding	confirmed INFORMATIONAL PQ-17 as contract-60f42a6e-rotate-signer-before-migrating
+2026-12-12T11:57:30Z	rotate-signer-before-migrating|0x79ba0d5cd7f2ea63d1741856c01836345bcbce3f	r-79ba0d5c	refuter	agree	
+2026-12-12T11:58:25Z	rotate-signer-before-migrating|0x79ba0d5cd7f2ea63d1741856c01836345bcbce3f	reader-41	reader	kept	Refuter agreed from bytecode: candidate INFORMATIONAL PQ-17; claim path live on one key, the root account can setBitversePublicKey.
+2026-12-12T12:07:35Z	rotate-signer-before-migrating|0x60f42a6e294ea1c9811a1cfd86e09529cdd347ba	r-60f42a6e	refuter	agree	
+2026-12-12T12:08:15Z	rotate-signer-before-migrating|0x60f42a6e294ea1c9811a1cfd86e09529cdd347ba	reader-41	reader	kept	Refuter agreed: INFORMATIONAL PQ-17; quote-signed orders live on one signer, the owner Safe can add a signer before removing the old one.
+2026-12-12T12:16:07Z	rotate-signer-before-migrating|0xa4bae3cefa30f6a263402d388261c611663b2683	a-a4bae3ce	author	finding	confirmed INFORMATIONAL PQ-17 as depositrouterv1-a4bae3ce-rotate-signer-before-migrating
+2026-12-12T12:18:01Z	rotate-signer-before-migrating|0x60f42a6e294ea1c9811a1cfd86e09529cdd347ba	reader-41	file	kept	findings/contract-60f42a6e-rotate-signer-before-migrating.md
+2026-12-12T12:18:01Z	rotate-signer-before-migrating|0x74650fa50e986ae63aa160331b5d9bdf5135dd9f	reader-41	file	kept	findings/contract-74650fa5-rotate-signer-before-migrating.md
+2026-12-12T12:18:01Z	rotate-signer-before-migrating|0x79ba0d5cd7f2ea63d1741856c01836345bcbce3f	reader-41	file	kept	findings/contract-79ba0d5c-rotate-signer-before-migrating.md
+2026-12-12T12:18:01Z	signed-shortcut-lost|0x01bcf8b3c8b7889c5a753c3d7a43e394399290c4	reader-41	file	kept	findings/lptokenvault-01bcf8b3-signed-shortcut-lost.md
+2026-12-12T12:20:31Z	rotate-signer-before-migrating|0xa4bae3cefa30f6a263402d388261c611663b2683	r-a4bae3ce	refuter	agree	
+2026-12-12T12:21:04Z	rotate-signer-before-migrating|0xa4bae3cefa30f6a263402d388261c611663b2683	reader-41	reader	kept	Refuter agreed: INFORMATIONAL PQ-17, liveness; quoted deposits live on one price-signer key, the admin can grant the role to a new key.
+2026-12-12T12:25:10Z	rotate-signer-before-migrating|0xa4bae3cefa30f6a263402d388261c611663b2683	reader-41	file	kept	findings/depositrouterv1-a4bae3ce-rotate-signer-before-migrating.md
