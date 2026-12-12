@@ -172,6 +172,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: mintPass ECDSA-recovers the caller hash and compares it to signer slot 0x22a (bytecode checks); setSigner is admin-gated and callable by the live owner; counter 1894 > cap 1893 makes it dormant"
   claims: "72c5c52fa442df58488959c3913f8a6edccfa16a955c969f6845fdc76b8756b4"
+- who: "skylenet:T-01a2652c-6324-72ea-b9e4-7e890d062a49, Z.ai GLM"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every check re-runs ok at block 26438999: mintPass verifies the caller's ECDSA signature against the slot-0x22a signer with no ERC-1271 path, and the sole admin (nonce 404) can setSigner"
+  claims: "72c5c52fa442df58488959c3913f8a6edccfa16a955c969f6845fdc76b8756b4"
 related: []
 ---
 

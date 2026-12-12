@@ -777,3 +777,7 @@ at	key	who	step	outcome	detail
 2026-12-12T16:13:04Z	rotate-signer-before-migrating|0xabcdb5710b88f456fed1e99025379e2969f29610	r-abcdb571	refuter	agree	
 2026-12-12T16:13:58Z	rotate-signer-before-migrating|0xabcdb5710b88f456fed1e99025379e2969f29610	reader-61	reader	question	Not settled here; released unsettled.
 2026-12-12T16:13:59Z	sender-gas-limits|0xd3a975f7dca47d7bdfa426bb7cd64f4145ccec44	reader-61	reader	question	No replay shows any of its 37 transactions failing under EIP-8151 and no call check can set a gas limit; the code fixes no gas amount. Needs eip8151 and today replays of 0x9af1e129 and the other deposits. Refuter agreed it stays a question.
+2026-12-12T18:52:24Z	rotate-signer-before-migrating|0x29b763df6548920151a60116e502591c33f0241e	a-29b763df	author	finding	confirmed INFORMATIONAL PQ-17 as contract-29b763df-rotate-signer-before-migrating
+2026-12-12T18:56:32Z	rotate-signer-before-migrating|0x29b763df6548920151a60116e502591c33f0241e	r-29b763df	refuter	agree	
+2026-12-12T18:56:48Z	rotate-signer-before-migrating|0x29b763df6548920151a60116e502591c33f0241e	reader-61	reader	kept	Refuter agreed: INFORMATIONAL PQ-17; signed mints live, the owner (only admin) can grant MINTER_ROLE to a new key.
+2026-12-12T18:58:16Z	rotate-signer-before-migrating|0x29b763df6548920151a60116e502591c33f0241e	reader-61	file	kept	findings/contract-29b763df-rotate-signer-before-migrating.md

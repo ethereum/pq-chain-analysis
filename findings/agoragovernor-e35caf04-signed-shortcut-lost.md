@@ -215,6 +215,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: castVoteBySig recovers the voter with plain ecrecover (GovernorUpgradeableV2.sol 464) beside castVote by msg.sender (424-427); proposal types unset, supply 0, admin/timelock can reopen"
   claims: "5e0a52d78d55915535e74f54ba380069c75df453cfe2d72e1f8388497372bb13"
+- who: "skylenet:T-01a2652c-6324-72ea-b9e4-7e890d062a49, Z.ai GLM"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every check re-runs ok at block 26438999: castVoteBySig recovers the voter with plain ecrecover beside a direct castVote, and the governor is dormant as the card states"
+  claims: "5e0a52d78d55915535e74f54ba380069c75df453cfe2d72e1f8388497372bb13"
 related: []
 ---
 

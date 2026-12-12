@@ -210,6 +210,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim is backed: each signature is recovered with plain ecrecover (645) and counts only for a role holder, every operation goes through the check before the token action, the default admin is a 3-of-5 Safe that administers the signer roles and can grant and revoke them, and a signed burn succeeded with signers holding the roles."
   claims: "f78f1c540870d676003c5f4a01568e82cb4f08b8071a115d9b36132c41218f7c"
+- who: "parithosh:01a25f3a-cd7a, Zhipu (GLM)"
+  date: 2026-12-12
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: verifySignatures recovers each 65-byte signature with plain ecrecover (IDRPController.sol:645) and requires hasRole of the recovered address for every required role (607, 615-618) before mint/burn/freeze/pause (457-469); the signer roles' admin is the default admin role, held by a 3-of-5 Safe (getRoleAdmin = 0, defaultAdmin = Safe, threshold 3 of 5 owners) that can grant and revoke a new key; the cited signed burn succeeded and the recovered signers hold the officer, manager and director roles; the manager's EIP-7702 delegation still recovers, as the EIP exempts delegation indicators"
+  claims: "f78f1c540870d676003c5f4a01568e82cb4f08b8071a115d9b36132c41218f7c"
 related: []
 ---
 

@@ -1,0 +1,57 @@
+{
+ "cold_read": {
+  "what_is_wrong": "The token's permit accepts only an ECDSA signature whose recovered address equals the holder, so a holder whose account takes real code can no longer use permit; approve still works.",
+  "how_bad": "A notice (INFORMATIONAL): nothing breaks unless a holder moves its own account to real code, and even then approve does the same thing.",
+  "whose_money": "Each holder's own token allowance; the address itself holds $0.",
+  "what_can_the_team_do": "Tell holders that an account with real code must call approve itself."
+ },
+ "parts": [
+  {"part": "what-1", "holds": true, "why": "Runtime code (read by me) is a plain OpenZeppelin v5 ERC20Permit+Ownable: selectors name, symbol, decimals, totalSupply, balanceOf, transfer, transferFrom, approve, allowance, permit, nonces, DOMAIN_SEPARATOR, eip712Domain, owner, transferOwnership, renounceOwnership. name() is Ethereum, symbol() ETH; permit at 0x03d8 recovers via STATICCALL to precompile 0x01 at 0x0baf", "checks": ["r-sel-permit", "r-sel-approve", "r-name", "r-symbol", "r-recover-call"]},
+  {"part": "what-2", "holds": true, "why": "permit compares the recovered address with the owner argument (0x04b8-0x04d0) and reverts ERC2612InvalidSigner otherwise; the precompile output word is zeroed first (0x0b72) and a zero result reverts ECDSAInvalidSignature (0x0bd6, 0x0c35), so an empty ecrecover under EIP-8151 makes permit revert; there is no ERC-1271 or code-size branch; approve (0x0302) passes CALLER to the same internal step 0x0550 with no signature", "checks": ["r-permit-cmp", "r-zero-reverts", "r-zero-error", "r-no-1271", "r-approve-caller", "r-permit-approve"]},
+  {"part": "evidence-1", "holds": true, "why": "Same bytes as what-2: recover, compare with owner, revert; no 1271 selector anywhere in the 4,067 bytes", "checks": ["r-recover-call", "r-permit-cmp", "r-no-1271"]},
+  {"part": "evidence-2", "holds": true, "why": "approve's body at 0x0301 is PUSH0 CALLER ... PUSH2 0x0550 JUMP; permit's tail at 0x04fc jumps to the same 0x0550, which calls _approve (0x0893) with emit=true", "checks": ["r-approve-caller", "r-permit-approve"]},
+  {"part": "title", "holds": true, "why": "Describes the lost signed path for holders with real code; no amounts or codes", "checks": ["r-permit-cmp", "r-no-1271"]},
+  {"part": "justification", "holds": true, "why": "Only a holder that moves to real code is affected, and approve gives the same allowance", "checks": ["r-permit-cmp", "r-approve-caller"]},
+  {"part": "severity", "holds": true, "why": "Nothing fails with nobody migrating (the recovery forwards all gas, no fixed gas amount); a lost signing method with a direct alternative is a migration notice: INFORMATIONAL", "checks": ["r-recover-call", "r-approve-caller"]},
+  {"part": "pattern", "holds": true, "why": "PQ-19, a signed shortcut lost while the direct call stays; not PQ-15, since a permit is not rechecked later on chain after a party acted on it, and the holder can already make any unsubmitted permit worthless without migrating by moving its tokens", "checks": ["r-permit-approve", "r-approve-caller"]},
+  {"part": "action", "holds": true, "why": "The code cannot be changed (no proxy, no delegatecall; onlyOwner guards only transferOwnership and renounceOwnership), so telling holders to call approve is the only thing the team can do", "checks": ["r-approve-caller", "r-sel-approve"]},
+  {"part": "whose", "holds": true, "why": "The address holds no ETH ($0); what the signed path moves is each holder's own allowance over its own tokens, i.e. users'", "checks": ["r-eth-zero"]},
+  {"part": "facts", "holds": true, "why": "4,067-byte non-proxy contract with no DELEGATECALL (upgradeable no); owner 0xe757...59ee; $0 held; 4 transactions in 90 days per the dossier's use read", "checks": ["r-code", "r-eth-zero"]}
+ ],
+ "attempts": {
+  "erc1271": {"result": "tried-holds", "note": "No isValidSignature selector and no EXTCODESIZE in the disassembly; the only external call is the STATICCALL to precompile 0x01", "checks": ["r-no-1271"]},
+  "unused-implementation": {"result": "tried-holds", "note": "The address is a standalone token used at its own address: it has its own totalSupply of 1e44 base units and a set owner at the block, 4 calls in 90 days; dossier scan.implementation_of is empty (no proxy in the study's table points here) and the code has no initializer", "checks": ["r-supply", "r-owner"]},
+  "key-state": {"result": "tried-holds", "note": "The key is each holder's own; the code compares the recovered address with the owner argument of permit (DUP10 at 0x04b8), not with any stored key", "checks": ["r-permit-cmp"]},
+  "setter": {"result": "does-not-apply", "note": "The card names no setter; its action is a notice to holders. Owner powers are only transferOwnership/renounceOwnership (onlyOwner 0x0763 used at 0x034e and 0x0517 only)"},
+  "path-closed": {"result": "tried-holds", "note": "Signed path is LIVE: permit's guards are the signer-chosen deadline (checked first at 0x03d8), the per-owner nonce in slot 7 (incremented each use) and the signer equality; no pause, flag, window or cap is read and no function can add one, so nothing closes it", "checks": ["r-deadline-first", "r-nonce"]},
+  "direct-path": {"result": "tried-holds", "note": "approve(address,uint256) sets the same allowance for msg.sender through the same internal step, with no signature", "checks": ["r-approve-caller", "r-permit-approve"]},
+  "rechecked-later": {"result": "tried-holds", "note": "permit takes effect when submitted; no signature is stored and checked later after a party acted on it, and the holder can already void what a spender holds (moving its tokens, or the deadline) without migrating", "checks": ["r-permit-approve"]},
+  "taken-back": {"result": "does-not-apply", "note": "The card is a notice (PQ-19), not a rated PQ-15 finding"},
+  "wrong-code": {"result": "tried-holds", "note": "I read the runtime code at this address at block 26438999 (4,067 bytes) and disassembled it myself; the card's bytes and offsets match it. The family's verified copies are named FROZEN but the card uses this address's own on-chain name()", "checks": ["r-code", "r-name"]},
+  "value-whose": {"result": "tried-holds", "note": "ETH balance of the address is 0 and the card shows $0 for this address only, not the family's", "checks": ["r-eth-zero"]},
+  "children": {"result": "does-not-apply", "note": "The disassembly has no CREATE, CALL or DELEGATECALL; the only external call is the ecrecover STATICCALL"},
+  "gas": {"result": "does-not-apply", "note": "Not a gas finding; the recovery forwards all remaining gas (GAS STATICCALL)"},
+  "breaks-by-itself": {"result": "tried-holds", "note": "The recovery STATICCALL forwards all remaining gas, so the 6,100-gas price is met by the sender's gas limit; nothing breaks for an EOA holder or an EIP-7702 delegated one with nobody migrating; dossier lists no replays for this family", "checks": ["r-recover-call"]}
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {"id": "r-code", "code": "0x9d12b4c892a2c0f80bdde5f4147fa90ae3384737", "is": "contract", "bytes": 4067, "says": "the address holds the 4,067-byte runtime code I disassembled"},
+  {"id": "r-name", "call": "0x9d12b4c892a2c0f80bdde5f4147fa90ae3384737", "fn": "name()(string)", "args": [], "is": "Ethereum", "says": "the token names itself Ethereum"},
+  {"id": "r-symbol", "call": "0x9d12b4c892a2c0f80bdde5f4147fa90ae3384737", "fn": "symbol()(string)", "args": [], "is": "ETH", "says": "its symbol is ETH"},
+  {"id": "r-supply", "call": "0x9d12b4c892a2c0f80bdde5f4147fa90ae3384737", "fn": "totalSupply()(uint256)", "args": [], "is": "100000000000000000000000000000000000000000000", "says": "the token was set up and has supply at its own address"},
+  {"id": "r-owner", "call": "0x9d12b4c892a2c0f80bdde5f4147fa90ae3384737", "fn": "owner()(address)", "args": [], "is": "0xe757fb168a653ec85109de57313b408f991259ee", "says": "an owner is set at this address"},
+  {"id": "r-eth-zero", "call": "0xcA11bde05977b3631167028862bE2a173976CA11", "fn": "getEthBalance(address)(uint256)", "args": ["0x9d12b4c892a2c0f80bdde5f4147fa90ae3384737"], "is": "0", "says": "the address holds no ETH"},
+  {"id": "r-sel-permit", "selector": "0x9d12b4c892a2c0f80bdde5f4147fa90ae3384737", "fn": "permit(address,address,uint256,uint256,uint8,bytes32,bytes32)", "says": "permit is dispatched"},
+  {"id": "r-sel-approve", "selector": "0x9d12b4c892a2c0f80bdde5f4147fa90ae3384737", "fn": "approve(address,uint256)", "says": "approve is dispatched"},
+  {"id": "r-recover-call", "bytecode": "0x9d12b4c892a2c0f80bdde5f4147fa90ae3384737", "has": "60019060a0016020604051602081039080840390855afa", "says": "the recovery is a STATICCALL to precompile 0x01 forwarding all remaining gas"},
+  {"id": "r-zero-reverts", "bytecode": "0x9d12b4c892a2c0f80bdde5f4147fa90ae3384737", "has": "5b604080515f808252602082018084528a9052", "says": "the output word is zeroed before the recovery, so an empty result reads as the zero address"},
+  {"id": "r-zero-error", "bytecode": "0x9d12b4c892a2c0f80bdde5f4147fa90ae3384737", "has": "6001600160a01b038116610be957505f92506001", "says": "a zero recovered address yields error InvalidSignature, which reverts ECDSAInvalidSignature (0xf645eedf)"},
+  {"id": "r-permit-cmp", "bytecode": "0x9d12b4c892a2c0f80bdde5f4147fa90ae3384737", "has": "146104fc576040516325c0072360e11b8152", "says": "permit reverts ERC2612InvalidSigner unless the recovered address equals the owner argument"},
+  {"id": "r-no-1271", "bytecode": "0x9d12b4c892a2c0f80bdde5f4147fa90ae3384737", "has": "1626ba7e", "absent": true, "says": "no ERC-1271 selector in the code"},
+  {"id": "r-permit-approve", "bytecode": "0x9d12b4c892a2c0f80bdde5f4147fa90ae3384737", "has": "5b6105078a8a8a61055056", "says": "after the signer check permit jumps to the internal approve step 0x0550"},
+  {"id": "r-approve-caller", "bytecode": "0x9d12b4c892a2c0f80bdde5f4147fa90ae3384737", "has": "5f3361030d81858561055056", "says": "approve calls the same step 0x0550 with CALLER as owner"},
+  {"id": "r-deadline-first", "bytecode": "0x9d12b4c892a2c0f80bdde5f4147fa90ae3384737", "has": "5b834211156104015760405163313c898160e11b", "says": "permit's first guard is the signed deadline; no pause flag is read before it"},
+  {"id": "r-nonce", "bytecode": "0x9d12b4c892a2c0f80bdde5f4147fa90ae3384737", "has": "600760205260409020805460018101909155", "says": "permit uses and increments the owner's nonce in slot 7"}
+ ]
+}
