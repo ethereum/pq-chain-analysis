@@ -841,3 +841,71 @@ at	key	who	step	outcome	detail
 2026-12-12T18:38:57Z	rotate-signer-before-migrating|0x4094c8d36e40795ca25bfe9451f158d30614666a	reader-77	file	moved	findings/withdrawgate-4094c8d3-signed-shortcut-lost.md
 2026-12-12T18:38:57Z	rotate-signer-before-migrating|0x68df6bc1df2bdfa09bb49528718106e547efe39a	reader-77	file	re-rated	findings/falloutcrystal-68df6bc1-rotate-signer-before-migrating.md
 2026-12-12T18:38:57Z	rotate-signer-before-migrating|0x6991b7da25bb883960ad344fa6689f5525fa2d82	reader-77	file	re-rated	findings/kangaroopunchclub-6991b7da-rotate-signer-before-migrating.md
+2026-12-12T21:22:15Z	signed-shortcut-lost|0x45ed25a237b6ab95ce69af7555cf8d7a2ffee67c	reader-77	take		
+2026-12-12T21:22:15Z	signed-shortcut-lost|0x86e2a16a5abc67467ce502e3dab511c909c185a8	reader-77	take		
+2026-12-12T21:22:15Z	signed-shortcut-lost|0x9e3c6575f674bdee85731d23259971aa6dda7b9b	reader-77	take		
+2026-12-12T21:22:15Z	signed-shortcut-lost|0xb8686ba67e17b986f4b57a089789ce8a9ac7ecb0	reader-77	take		
+2026-12-12T21:22:15Z	signed-shortcut-lost|0xf5d05b88f857cbb359a39c1720eaf263bf08459a	reader-77	take		
+2026-12-12T21:22:15Z	signed-shortcut-lost|0xff61d4a50652481238957b1677f1391eeadaaffe	reader-77	take		
+2026-12-12T21:27:45Z	rotate-signer-before-migrating|0xa71361cb0dd30ae39dc904714e57bc42d7b8d29e	reader-77	take		
+2026-12-12T21:27:45Z	signed-shortcut-lost|0x3e4a08b6da666d7c239221e4429340975ec09c48	reader-77	take		
+2026-12-12T21:27:45Z	signed-shortcut-lost|0x6abbf52276856dab63c5dee566965aa1a5fae664	reader-77	take		
+2026-12-12T21:27:45Z	signed-shortcut-lost|0xddde38696fbe5d11497d72d8801f651642d62353	reader-77	take		
+2026-12-12T21:27:45Z	signed-shortcut-lost|0xe41161b8692a2f8aeda6b85d5b92ec6f5724ced7	reader-77	take		
+2026-12-12T21:27:45Z	signed-shortcut-lost|0xfffa3b72558561c4dfb0300dab85f48d0d5f8bed	reader-77	take		
+2026-12-12T21:30:10Z	signed-shortcut-lost|0x9e3c6575f674bdee85731d23259971aa6dda7b9b	a-9e3c6575	author	finding	confirmed INFORMATIONAL PQ-19 as brewskicoin-9e3c6575-signed-shortcut-lost
+2026-12-12T21:30:15Z	signed-shortcut-lost|0x86e2a16a5abc67467ce502e3dab511c909c185a8	a-86e2a16a	author	finding	confirmed INFORMATIONAL PQ-19 as pendleerc4626optredeemsyupg-86e2a16a-signed-shortcut-lost
+2026-12-12T21:30:29Z	signed-shortcut-lost|0xf5d05b88f857cbb359a39c1720eaf263bf08459a	a-f5d05b88	author	finding	confirmed INFORMATIONAL PQ-19 as poolshares-f5d05b88-signed-shortcut-lost
+2026-12-12T21:31:34Z	signed-shortcut-lost|0xff61d4a50652481238957b1677f1391eeadaaffe	a-ff61d4a5	author	finding	confirmed INFORMATIONAL PQ-19 as florencefinancemedicitoken-ff61d4a5-signed-shortcut-lost
+2026-12-12T21:31:51Z	signed-shortcut-lost|0x45ed25a237b6ab95ce69af7555cf8d7a2ffee67c	a-45ed25a2	author	finding	confirmed INFORMATIONAL PQ-19 as dondidelegator-45ed25a2-signed-shortcut-lost
+2026-12-12T21:33:18Z	signed-shortcut-lost|0x86e2a16a5abc67467ce502e3dab511c909c185a8	r-86e2a16a	refuter	agree	
+2026-12-12T21:33:23Z	signed-shortcut-lost|0x9e3c6575f674bdee85731d23259971aa6dda7b9b	r-9e3c6575	refuter	agree	
+2026-12-12T21:33:48Z	signed-shortcut-lost|0xf5d05b88f857cbb359a39c1720eaf263bf08459a	r-f5d05b88	refuter	agree	
+2026-12-12T21:34:05Z	signed-shortcut-lost|0x86e2a16a5abc67467ce502e3dab511c909c185a8	reader-77	reader	re-rated	Re-rated LOW to INFORMATIONAL (PQ-19): the SY USUALX proxy (Pendle, verified) accepts permit only on an ECDSA signature recovering to the holder, with no ERC-1271 path; approve sets the same allowance directly, and the pause covers only transfers. In use (about 93.8k SY outstanding). Refuter agreed; no corrections.
+2026-12-12T21:34:15Z	signed-shortcut-lost|0x9e3c6575f674bdee85731d23259971aa6dda7b9b	reader-77	reader	re-rated	Re-rated LOW to INFORMATIONAL (PQ-19): the BREWSKI proxy (verified implementation 0x16d2...74bf) accepts permit only on an ECDSA signature recovering to the holder, with no ERC-1271 path; approve works directly and is not paused. Refuter agreed; no corrections.
+2026-12-12T21:34:58Z	signed-shortcut-lost|0xf5d05b88f857cbb359a39c1720eaf263bf08459a	reader-77	reader	re-rated	Re-rated LOW to INFORMATIONAL (PQ-19): the Craftt PoolShares proxy (verified) checks permit only with ECDSA.recover against the holder, with no ERC-1271 path; approve works directly. 15,000,000 base units issued. Relayed calls are checked in the ERC-2771 forwarder, judged elsewhere. Refuter agreed; no corrections.
+2026-12-12T21:35:15Z	signed-shortcut-lost|0xb8686ba67e17b986f4b57a089789ce8a9ac7ecb0	a-b8686ba6	author	finding	candidate INFORMATIONAL PQ-19 as contract-b8686ba6-signed-shortcut-lost
+2026-12-12T21:35:26Z	signed-shortcut-lost|0xff61d4a50652481238957b1677f1391eeadaaffe	r-ff61d4a5	refuter	agree	
+2026-12-12T21:36:16Z	signed-shortcut-lost|0x45ed25a237b6ab95ce69af7555cf8d7a2ffee67c	r-45ed25a2	refuter	agree	
+2026-12-12T21:36:42Z	signed-shortcut-lost|0x6abbf52276856dab63c5dee566965aa1a5fae664	a-6abbf522	author	finding	confirmed INFORMATIONAL PQ-19 as ugoldtoken-6abbf522-signed-shortcut-lost
+2026-12-12T21:36:44Z	signed-shortcut-lost|0x3e4a08b6da666d7c239221e4429340975ec09c48	a-3e4a08b6	author	finding	confirmed INFORMATIONAL PQ-19 as token-3e4a08b6-signed-shortcut-lost
+2026-12-12T21:36:53Z	signed-shortcut-lost|0xe41161b8692a2f8aeda6b85d5b92ec6f5724ced7	a-e41161b8	author	finding	confirmed INFORMATIONAL PQ-19 as bdp-e41161b8-signed-shortcut-lost
+2026-12-12T21:36:58Z	signed-shortcut-lost|0xfffa3b72558561c4dfb0300dab85f48d0d5f8bed	a-fffa3b72	author	finding	confirmed INFORMATIONAL PQ-19 as brandcoin-fffa3b72-signed-shortcut-lost
+2026-12-12T21:37:17Z	rotate-signer-before-migrating|0xa71361cb0dd30ae39dc904714e57bc42d7b8d29e	a-a71361cb	author	finding	confirmed INFORMATIONAL PQ-17 as hmutable-a71361cb-rotate-signer-before-migrating
+2026-12-12T21:37:40Z	signed-shortcut-lost|0xddde38696fbe5d11497d72d8801f651642d62353	a-ddde3869	author	finding	confirmed INFORMATIONAL PQ-19 as ptokencape-ddde3869-signed-shortcut-lost
+2026-12-12T21:38:58Z	signed-shortcut-lost|0xff61d4a50652481238957b1677f1391eeadaaffe	reader-77	reader	re-rated	Re-rated LOW to INFORMATIONAL (PQ-19): the Florence Finance Medici token proxy accepts permit only on an ECDSA signature equal to the owner, with no ERC-1271 path; approve works directly. Today the token's own address holds the whole capped supply, so no holder is affected, but a live Safe-owned ProxyAdmin can upgrade it. Refuter agreed; no corrections.
+2026-12-12T21:39:04Z	signed-shortcut-lost|0x45ed25a237b6ab95ce69af7555cf8d7a2ffee67c	reader-77	reader	re-rated	Re-rated LOW to INFORMATIONAL (PQ-19): the Dondi token proxy's delegateBySig checks the signer with ecrecover only; direct delegate stays open, so only the signed shortcut is lost. Upgradeable only by gov, a Timelock run by DONDI Governor Alpha. Refuter agreed; no corrections.
+2026-12-12T21:39:30Z	rotate-signer-before-migrating|0x1e4f16c92026b96d5bb42045993657d8b39253e9	reader-77	take		
+2026-12-12T21:39:30Z	rotate-signer-before-migrating|0x8cc6517e45db7a0803fef220d9b577326a12033f	reader-77	take		
+2026-12-12T21:39:30Z	rotate-signer-before-migrating|0xfab0c2274ce0a9a8a290b4e0586030aadf0ff55c	reader-77	take		
+2026-12-12T21:39:30Z	sender-gas-limits|0x8c316d06288a2f5b5389a9e28aad8ea9b366422b	reader-77	take		
+2026-12-12T21:39:30Z	sender-gas-limits|0xfbe3a43a0bcf6b895dfd03848a8f819c83d1bc30	reader-77	take		
+2026-12-12T21:39:30Z	signed-shortcut-lost|0xa1116930326d21fb917d5a27f1e9943a9595fb47	reader-77	take		
+2026-12-12T21:39:30Z	signed-shortcut-lost|0xcb70362cc4d70c5cfa5cbf5d549713b582734310	reader-77	take		
+2026-12-12T21:40:59Z	signed-shortcut-lost|0xe41161b8692a2f8aeda6b85d5b92ec6f5724ced7	r-e41161b8	refuter	agree	
+2026-12-12T21:41:04Z	signed-shortcut-lost|0x6abbf52276856dab63c5dee566965aa1a5fae664	r-6abbf522	refuter	agree	
+2026-12-12T21:41:27Z	signed-shortcut-lost|0xfffa3b72558561c4dfb0300dab85f48d0d5f8bed	r-fffa3b72	refuter	agree	
+2026-12-12T21:41:44Z	signed-shortcut-lost|0xddde38696fbe5d11497d72d8801f651642d62353	r-ddde3869	refuter	agree	
+2026-12-12T21:42:36Z	signed-shortcut-lost|0xe41161b8692a2f8aeda6b85d5b92ec6f5724ced7	reader-77	reader	re-rated	Re-rated LOW to INFORMATIONAL (PQ-19): Baby Duck Pond (verified) accepts relayed meta-transactions only on a plain ecrecover match with the named user, with no ERC-1271 path; holders still transfer and approve directly. 2,664 tokens; the owner is a minting contract. Refuter agreed; no corrections.
+2026-12-12T21:42:41Z	signed-shortcut-lost|0x6abbf52276856dab63c5dee566965aa1a5fae664	reader-77	reader	re-rated	Re-rated LOW to INFORMATIONAL (PQ-19): the UGOLD token proxy accepts permit only on an ECDSA signature from the owner, with no ERC-1271 path; approve works directly and the token is not paused. The policy executor 0xb40bda01 the proxy forwards decisions to was not judged here. Refuter agreed; no corrections.
+2026-12-12T21:42:44Z	signed-shortcut-lost|0x3e4a08b6da666d7c239221e4429340975ec09c48	r-3e4a08b6	refuter	agree	
+2026-12-12T21:42:49Z	signed-shortcut-lost|0xfffa3b72558561c4dfb0300dab85f48d0d5f8bed	reader-77	reader	re-rated	Re-rated LOW to INFORMATIONAL (PQ-19): the BrandCoin proxy (token 'sh', verified OpenZeppelin implementation 0x5fea2136) accepts permit and delegateBySig only on ECDSA signatures; approve and delegate work directly. No supply at the block, but initialized and not paused. Refuter agreed; no corrections.
+2026-12-12T21:42:53Z	signed-shortcut-lost|0x3e4a08b6da666d7c239221e4429340975ec09c48	r-3e4a08b6	refuter	agree	
+2026-12-12T21:42:53Z	signed-shortcut-lost|0xb8686ba67e17b986f4b57a089789ce8a9ac7ecb0	r-b8686ba6	refuter	agree	
+2026-12-12T21:42:56Z	rotate-signer-before-migrating|0xa71361cb0dd30ae39dc904714e57bc42d7b8d29e	r-a71361cb	refuter	agree	
+2026-12-12T21:43:22Z	signed-shortcut-lost|0xddde38696fbe5d11497d72d8801f651642d62353	reader-77	reader	re-rated	Re-rated LOW to INFORMATIONAL (PQ-19): the ParaSpace pcAPE proxy (verified) accepts permit only when ecrecover returns the owner (PToken.sol line 277), with no ERC-1271 path; approve gives the same allowance directly. About 86,198 pcAPE outstanding; its cAPE belongs to users but is unpriced. Refuter agreed; no corrections.
+2026-12-12T21:43:28Z	signed-shortcut-lost|0xb8686ba67e17b986f4b57a089789ce8a9ac7ecb0	reader-77	reader	re-rated	Re-rated LOW to INFORMATIONAL (PQ-19), candidate (bytecode only): the Leveraged Avant+ DeFi Yield beacon-proxy token runs permit and delegateBySig in its own code with ECDSA only and no ERC-1271 path; approve and delegate work directly. totalSupply 11,131. Refuter agreed; no corrections.
+2026-12-12T21:43:40Z	signed-shortcut-lost|0x3e4a08b6da666d7c239221e4429340975ec09c48	reader-77	reader	re-rated	Re-rated LOW to INFORMATIONAL (PQ-19): the Headline DAO token (verified ERC721Votes) accepts delegateBySig only when ecrecover returns the delegator, with no ERC-1271 path; direct delegate works. 359 tokens. Refuter agreed; no corrections.
+2026-12-12T21:43:43Z	rotate-signer-before-migrating|0xa71361cb0dd30ae39dc904714e57bc42d7b8d29e	reader-77	reader	re-rated	Re-rated LOW to INFORMATIONAL (PQ-17): Hmutable's isValidSignature (Hmutable.sol 229-235) accepts only an owner-armed hash signed with ECDSA by the stored owner; the owner (no code, nonce 24) can transfer ownership by a direct call and can un-arm hashes, so nobody relies on a held signature. A second issue on this address, judged on its own row. Refuter agreed; no corrections.
+2026-12-12T21:44:16Z	rotate-signer-before-migrating|0xa71361cb0dd30ae39dc904714e57bc42d7b8d29e	reader-77	file	re-rated	findings/hmutable-a71361cb-rotate-signer-before-migrating.md
+2026-12-12T21:44:16Z	signed-shortcut-lost|0x3e4a08b6da666d7c239221e4429340975ec09c48	reader-77	file	re-rated	findings/token-3e4a08b6-signed-shortcut-lost.md
+2026-12-12T21:44:16Z	signed-shortcut-lost|0x45ed25a237b6ab95ce69af7555cf8d7a2ffee67c	reader-77	file	re-rated	findings/dondidelegator-45ed25a2-signed-shortcut-lost.md
+2026-12-12T21:44:16Z	signed-shortcut-lost|0x6abbf52276856dab63c5dee566965aa1a5fae664	reader-77	file	re-rated	findings/ugoldtoken-6abbf522-signed-shortcut-lost.md
+2026-12-12T21:44:16Z	signed-shortcut-lost|0x86e2a16a5abc67467ce502e3dab511c909c185a8	reader-77	file	re-rated	findings/pendleerc4626optredeemsyupg-86e2a16a-signed-shortcut-lost.md
+2026-12-12T21:44:16Z	signed-shortcut-lost|0x9e3c6575f674bdee85731d23259971aa6dda7b9b	reader-77	file	re-rated	findings/brewskicoin-9e3c6575-signed-shortcut-lost.md
+2026-12-12T21:44:16Z	signed-shortcut-lost|0xb8686ba67e17b986f4b57a089789ce8a9ac7ecb0	reader-77	file	re-rated	findings/contract-b8686ba6-signed-shortcut-lost.md
+2026-12-12T21:44:16Z	signed-shortcut-lost|0xddde38696fbe5d11497d72d8801f651642d62353	reader-77	file	re-rated	findings/ptokencape-ddde3869-signed-shortcut-lost.md
+2026-12-12T21:44:16Z	signed-shortcut-lost|0xe41161b8692a2f8aeda6b85d5b92ec6f5724ced7	reader-77	file	re-rated	findings/bdp-e41161b8-signed-shortcut-lost.md
+2026-12-12T21:44:16Z	signed-shortcut-lost|0xf5d05b88f857cbb359a39c1720eaf263bf08459a	reader-77	file	re-rated	findings/poolshares-f5d05b88-signed-shortcut-lost.md
+2026-12-12T21:44:16Z	signed-shortcut-lost|0xff61d4a50652481238957b1677f1391eeadaaffe	reader-77	file	re-rated	findings/florencefinancemedicitoken-ff61d4a5-signed-shortcut-lost.md
+2026-12-12T21:44:16Z	signed-shortcut-lost|0xfffa3b72558561c4dfb0300dab85f48d0d5f8bed	reader-77	file	re-rated	findings/brandcoin-fffa3b72-signed-shortcut-lost.md
