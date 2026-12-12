@@ -1,8 +1,8 @@
 ---
 id: contract-f35df448-permit-sponsored-deposit
 format: 2
-title: Rent's Desk paymaster pays gas for buyers on ECDSA-only permits
-status: confirmed
+title: A Desk paymaster pays gas for buyers on ECDSA-only permits
+status: candidate
 severity: MEDIUM
 justification: Forged buyer permits get gas paid from the Desk's EntryPoint deposit; the fix is an upgrade by the admin key.
 category: quantum-exposure
@@ -44,6 +44,24 @@ checks:
   has: '3682823736810182815281900390827f0000000000000000000000008ef0488a8494f2e368f7ad723913d2fce3810a576001600160a01b03165af1'
   says: the Desk's logic copies its calldata and CALLs that module, an address fixed in the code
   for: [what, evidence-1, action]
+- id: module-impl
+  storage: '0x8ef0488a8494f2e368f7ad723913d2fce3810a57'
+  slot: '0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc'
+  is: '0x0000000000000000000000003ee692457b2e45d685ea473c249feeb0ade90454'
+  says: the rental module's EIP-1967 slot names its logic 0x3ee69245
+  for: [what]
+- id: module-no-1271
+  bytecode: '0x3ee692457b2e45d685ea473c249feeb0ade90454'
+  has: '1626ba7e'
+  absent: true
+  says: the module's logic has no ERC-1271 selector, so the permit is checked with ecrecover only
+  for: [what]
+- id: module-no-1271-shift
+  bytecode: '0x3ee692457b2e45d685ea473c249feeb0ade90454'
+  has: '630b135d3f60e11b'
+  absent: true
+  says: nor is that selector built by a shift
+  for: [what]
 - id: desk-ep
   call: '0xf35df448e5aa9c1a1d0916588b49cb50796590e4'
   fn: entryPoint()(address)
@@ -233,19 +251,13 @@ sources:
   date: 2026-12-11
   by: ai-assisted
   verdict: reported
-reviews:
-- who: "casparschwa:T-01a268eb-b31c-7271-9eeb-465fa927f9f1, Claude (Anthropic)"
-  date: 2026-12-12
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: override runs: valid permit sponsored, wrong one refused (module reason); count bound runs show 0.005 ETH above the reserve; module and Desk upgradeable by 0x42166ee1's key"
-  claims: "67344a84ba438c8bcda34b0654a34abb3746d94027059368a6ab613acae72827"
+reviews: []
 related: [contract-8ef0488a-ecdsa-only-token-permit]
 ---
 
 ## What happens
 
-This Desk is an EntryPoint v0.8 paymaster for Rent's channels. It hands validation to a rental module that takes a buyer's ERC-2612 permit, checked only with ecrecover, in place of an approval. A forged permit gets gas paid from the Desk's deposit, above a fixed reserve. Dormant: DINE has no supply.
+This Desk is an EntryPoint v0.8 paymaster. It hands validation to a rental module that takes a buyer's ERC-2612 permit, checked only with ecrecover, in place of an approval. A forged permit gets gas paid from the Desk's deposit, above a fixed reserve.
 
 ## Evidence
 
@@ -256,20 +268,23 @@ This Desk is an EntryPoint v0.8 paymaster for Rent's channels. It hands validati
 
 ### Mechanism
 
-The proxy 0xf35df448 delegatecalls 0x61abf46d (EIP-1967 slot). Its validatePaymasterUserOp copies its calldata and CALLs the rental module 0x8ef0488a, an address fixed in the logic. The module rebuilds the buyer's Permit digest, recovers it with ecrecover and counts the permit's value as allowance; it never submits the permit. The Desk then lowers its counted deposit (slot 0x11) by the operation's maximum cost and refuses a rental if less than 0.025 ETH is left, so rentals draw at most the count less that reserve; its hourly and per-account caps only lower this. The count is re-read from EntryPoint v0.8 by countDeposit(), open to anyone.
+The proxy 0xf35df448 delegatecalls 0x61abf46d (EIP-1967 slot). Its validatePaymasterUserOp copies its calldata and CALLs the rental module 0x8ef0488a, an address fixed in the logic. The module recovers the buyer's Permit with ecrecover and counts its value as allowance. The Desk then lowers its counted deposit (slot 0x11) by the operation's maximum cost and refuses a rental if less than 0.025 ETH is left, so rentals draw at most the count less that reserve.
 
 Who can change the permit check: the Desk and the module are both proxies of the admin 0x42166ee1, whose key 0x594aa03b announces an upgrade, carried out after 12 hours; the right has not ended. That key is also the Desk's owner().
 
 ### Checks
 
-- Header facts at block 26,590,000. The Desk holds no ETH; no ERC-20, ERC-721 or ERC-1155 transfer to it is logged from its first block (26,581,881) to the block. DINE balance 0. Both addresses here are the proxies in use, so the card stays on 0xf35df448.
-- Its money is the EntryPoint v0.8 deposit: 0.03 ETH (30000000000000000 wei, 18 decimals), unstaked, funded through fund() by 0xcf1959eb, which the funders' book 0x4de3f306 records as funder of entry 0; takeBack of the whole is refused by the reserve. Whose money it is is not established; the rating does not depend on it.
+- Header facts at block 26,590,000; DINE 0. Both addresses are the proxies in use; the card stays on 0xf35df448.
+- Its money is the EntryPoint v0.8 deposit: 0.03 ETH (30000000000000000 wei, 18 decimals), unstaked, funded by 0xcf1959eb, entry 0 of the funders' book 0x4de3f306; takeBack of the whole is refused by the reserve.
 - Runs at the block with a state override (buyer given DINE, host wallet given the Dine wallet's EIP-7702 code), from EntryPoint v0.8: a valid permit is sponsored; with the count set to 0.026 ETH, a 0.001 ETH maximum cost still passes and one wei less of count is refused ("ETH kept for fights"), so rentals stop at the reserve; a wrong one is refused with the module's reason; with the count lowered to 0.025 ETH it is refused.
-- Path state: dormant at the block, as DINE's totalSupply is 0 and the module checks the buyer's DINE balance. Not closed: DINE's minter mints for the hours its pay book credits, which needs no upgrade (#1926), and DINE had supply by block 26,607,702 (checked with at, a later block).
-- The Desk's owner-only functions seen (unlockStake 0xbb9fe6bf, 0xbed9d861) touch only the stake, which is 0.
+- Path state: DINE's totalSupply is 0 at the block, and the sponsoring runs give the buyer DINE by override. Not closed: DINE's minter mints for the hours its pay book credits, which needs no upgrade (#1926), and DINE had supply by block 26,607,702 (checked with at, a later block).
 - Rating, steps 1-3: forged permits spend the Desk's EntryPoint deposit above the reserve, 0.005 ETH at the block; the fix is an upgrade by the admin's key (MEDIUM).
+
+### Questions
+
+- Whose money the deposit is (`whose`): its only funder 0xcf1959eb owns the setup contract of the other deployment, 0x14f63914, but this deployment's setup 0x93b48d32 has no owner at the block (an owner() read at block 26,581,932, when 0xcf1959eb registered its parts, returned nothing), so no check ties the funder to this operator.
 
 ### History
 
 - 2026-12-11: scaffolded by tools/new_finding.py at block 26590000 (task #1902), from the lead in task #1856: the money holder behind the rental module's permit check gets its own entry.
-- 2026-12-12: checked by casparschwa:T-01a268eb-b31c-7271-9eeb-465fa927f9f1 (task #1972): the reserve bound run (0.005 ETH above it at the block), the module's upgrade path and DINE's later supply added; MEDIUM stands; questions closed.
+- 2026-12-12: checked by casparschwa:T-01a268eb-b31c-7271-9eeb-465fa927f9f1 (task #1972): the reserve bound run (0.005 ETH above it at the block), the module's upgrade path and DINE's later supply added; MEDIUM stands; whose left open; it stays a candidate.
