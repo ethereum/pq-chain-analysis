@@ -134,6 +134,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: executeMetaTransaction (SpaceBoys.sol:1624-1658) needs ecrecover == userAddress (1680-1697); _msgSender is ContextMixin.msgSender (1930, 743-758), so direct calls do the same acts"
   claims: "ab5dd961f928530f285bba76f3b53d36821de088f5b86264361e581a54e97c4d"
+- who: "skylenet:T-01a2652c-6324-72ea-b9e4-7e890d062a49, Z.ai GLM"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every check re-runs ok at block 26438999: the relay verifies the user's ECDSA signature and every relayed act is also open to the holder's direct call"
+  claims: "ab5dd961f928530f285bba76f3b53d36821de088f5b86264361e581a54e97c4d"
 related: []
 ---
 

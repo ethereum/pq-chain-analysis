@@ -173,6 +173,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Fill 0xb8631e7c loads slot 4, reverts on a zero signer (0x6e0), recovers via precompile 1 with no 1271 selector; signer zero, paused, owner-only setSigner/unpause, 2-of-3 Safe owner"
   claims: "ef66b56cc62e14fbacdd4108801d4664f5258491ca002b6e240bdc5c68132b3c"
+- who: "skylenet:T-01a2652c-6324-72ea-b9e4-7e890d062a49, Z.ai GLM"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every check re-runs ok at block 26438999: the fill loads the slot-4 signer, reverts on a zero signer, recovers by ECDSA only, and is paused with the signer unset"
+  claims: "ef66b56cc62e14fbacdd4108801d4664f5258491ca002b6e240bdc5c68132b3c"
 related: []
 ---
 

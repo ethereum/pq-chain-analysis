@@ -199,6 +199,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: isWhiteListed/isOG compare only ECDSA-recovered signer with operator-settable keys (RequestSigning.sol 50-74); sold-out private sale reopenable via setPrivateSaleCap/Blocks by live EOA operator"
   claims: "158a52f4570e57b9e0148764e8922bae3d82ddb4b079e88f268f3533a5296f73"
+- who: "skylenet:T-01a2652c-6324-72ea-b9e4-7e890d062a49, Z.ai GLM"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every check re-runs ok at block 26438999: both mints recover ECDSA against operator-settable keys, and the sold-out private sale reopens by cap and window setters"
+  claims: "158a52f4570e57b9e0148764e8922bae3d82ddb4b079e88f268f3533a5296f73"
 related: []
 ---
 

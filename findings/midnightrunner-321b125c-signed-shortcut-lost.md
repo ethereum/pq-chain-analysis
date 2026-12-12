@@ -140,6 +140,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: meta-transaction verify() requires ecrecover == user, then calls itself with the user appended; approve and transferFrom accept the holder directly; the lock closes only minting"
   claims: "ba2a924ad5753bbde888d0e549608cced980b7f07aab7d40dd8efcbbcc63a99e"
+- who: "parithosh:01a25f3a-cd7a, Zhipu (GLM)"
+  date: 2026-12-12
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: verify() requires the recovered ECDSA signer to equal the named user (NativeMetaTransaction.sol:97-99) and the relayed self-call appends the user's address for _msgSender (61-63; GeneticChain721.sol:334-338); approve and transferFrom authorize _msgSender, so the holder's direct calls keep working (ERC721SequentialB.sol:153, 192); 568 passes exist, minting is locked and the owner is a live account (nonce 236)"
+  claims: "ba2a924ad5753bbde888d0e549608cced980b7f07aab7d40dd8efcbbcc63a99e"
 related: []
 ---
 

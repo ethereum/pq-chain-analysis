@@ -149,6 +149,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim is backed by bytecode checks and simulated calls: delegateBySig and delegate selectors are present, a signature recovering no address is refused and a recovered signer has its nonce checked, a direct delegate call succeeds, the recovery forwards all gas, and no ERC-1271 selector is present; name and symbol read FortToken and FORT. It stays a candidate on unverified code."
   claims: "827f333b9d4245249270aba16a13b8d3731ab2bab939fd102577dbb61f2ac5db"
+- who: "parithosh:01a25f3a-cd7a, Zhipu (GLM)"
+  date: 2026-12-12
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: delegateBySig recovers with an all-gas STATICCALL to address 1 and neither isValidSignature selector (0x1626ba7e, 0x20c13b0b) is in the 6,375-byte code, so a signer with code is never asked; a zero recovery reverts FORT::delegateBySig: invalid signature and a nonce mismatch invalid nonce, so the recovered address is the delegator; a direct delegate from an arbitrary address succeeds with no signature; totalSupply 21M shows the token is in use"
+  claims: "827f333b9d4245249270aba16a13b8d3731ab2bab939fd102577dbb61f2ac5db"
 related: []
 ---
 

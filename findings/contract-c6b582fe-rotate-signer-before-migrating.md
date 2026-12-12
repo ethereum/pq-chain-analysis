@@ -153,6 +153,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: calls at the block show the order succeeds and reverts with another key in slot 8; the codeless owner can call setQuoteSigner and others revert 0x118cdaa7"
   claims: "dbd33799cc489d7e680aca565c7c391a87af7eacb76267cc47be990d502dbde5"
+- who: "parithosh:01a25f3a-cd7a, Zhipu (GLM)"
+  date: 2026-12-12
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the real order's calldata succeeds from the operator at the block before it and reverts 0xbd8ba84d with slot 8 swapped for another key, so the ecrecover result is compared with the stored quote signer; a non-operator reverts 0x7c214f04; setQuoteSigner is owner-only (0x118cdaa7 from another caller) and the owner is codeless; the eip8151_signer_code replay is a run the published record lacks (taken as stated), with the mechanism proven by the slot-swap differential"
+  claims: "dbd33799cc489d7e680aca565c7c391a87af7eacb76267cc47be990d502dbde5"
 related: []
 ---
 

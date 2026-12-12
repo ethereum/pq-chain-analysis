@@ -169,6 +169,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: permit (wYBSV2.sol:5175) and _transferWithAuthorization (5454) need ecrecover (5004) to equal the holder, no 1271; approve (5686), transfer (4187), redeem (4879) stay direct; paused() false"
   claims: "44a1ea991b64f2ab5f5436b853ada5b86501b718e2f633c44be941a157357abb"
+- who: "skylenet:T-01a2652c-6324-72ea-b9e4-7e890d062a49, Z.ai GLM"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every check re-runs ok at block 26438999: permit and the signed transfer recover with plain ecrecover and no ERC-1271, while direct approve, transfer and redeem stay open and the token is not paused"
+  claims: "44a1ea991b64f2ab5f5436b853ada5b86501b718e2f633c44be941a157357abb"
 related: []
 ---
 
