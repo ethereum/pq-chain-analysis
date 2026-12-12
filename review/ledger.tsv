@@ -28516,3 +28516,4 @@ at	key	who	step	outcome	detail
 2026-12-10T13:34:07Z	wallets-fixed-signers|0xb8f4cf76a6e027e636b01f6377532546415cbefe	lead	add		copy of walletsimple-78b3b8ae-wallets-fixed-signers
 2026-12-10T13:34:07Z	wallets-fixed-signers|0xe337c2e77b13e7def2fcc9e2bd5a1e105d212da3	lead	add		copy of walletsimple-78b3b8ae-wallets-fixed-signers
 2026-12-10T13:34:07Z	wallets-fixed-signers|0xed1917abe3494496566dbc317948ec53d8fde45d	lead	add		copy of walletsimple-78b3b8ae-wallets-fixed-signers
+2026-12-12T15:33:23Z	rotate-signer-before-migrating|0x6569a1a4b2fd6befe6f7fe5b5df93f64811eca86	lead	add		Added in review: the transparent proxy in use of token-sale implementation 0x86f1d263 (whose removal is #2132); the proxy's KYC signer 0x2c7baf3d gates buys. Lead from #1637.
