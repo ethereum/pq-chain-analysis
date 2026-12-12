@@ -1,0 +1,12 @@
+{
+ "verdict": "accept",
+ "class": "",
+ "reason": "post-throwaway/post-wrong-sig/post-wrong-key show stored P-256 key words alone decide a post (PQ-9); eth-balance reads 0 ETH; slot-count, posts-recent and posts-last show open but idle",
+ "notes": [
+  "U",
+  "n"
+ ],
+ "claims": "bdb3f59e1f66f93673f5d2e86c373558dace2f10c45fe40334581ca88b25489a",
+ "model": "another model, from --prepare",
+ "at": "2026-12-12T17:29:54Z"
+}
