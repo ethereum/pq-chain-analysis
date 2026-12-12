@@ -2,7 +2,7 @@
 id: contract-68e50ec6-rotate-signer-before-migrating
 format: 2
 title: Paymaster's live signer stops verifying if its account takes code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Nothing breaks unless the signer's account takes real code, and the owner re-keys it through a scheduled delay.
 category: migration-notice
@@ -108,7 +108,13 @@ sources:
   date: 2026-12-10
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a268eb-b31c-7271-9eeb-465fa927f9f1, Claude (Anthropic)"
+  date: 2026-12-12
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the real sponsored operation replayed validates, and with one signature byte changed its failure bit is set (replay-good, replay-badsig); the signer is a plain key; only the owner proposes a new one"
+  claims: "b5f9d5aa2b5902c0e9f0fa09fd4a19c75dfe84a2d266a77d2ca0d7fb880eae4a"
 related: []
 ---
 

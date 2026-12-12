@@ -2,7 +2,7 @@
 id: contract-026f7513-relayed-payout
 format: 2
 title: Payout store accepts an account's ECDSA signature for relayed payouts
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: A forged account key relays its pay to a wallet the forger names; the Repair key can upgrade the store, so MEDIUM.
 category: quantum-exposure
@@ -198,7 +198,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a268eb-b31c-7271-9eeb-465fa927f9f1, Claude (Anthropic)"
+  date: 2026-12-12
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the relayed call recovers the account's signature by ECDSA first (store-erc1271); the setup forward refuses endSetup and lock() is closed, so the path reopens only with a Repair set"
+  claims: "018ecafcf1ec34603b2c71ffb2066a656e6111192b08287264a68887fd845bbc"
 related: []
 ---
 

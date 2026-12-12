@@ -2,7 +2,7 @@
 id: contract-4dd1cfb0-rotate-signer-before-migrating
 format: 2
 title: Vault token's co-signer stops working if two signers' accounts take code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Moves need two of three stored signers; the set re-keys itself only with its own quorum, so it must rotate first.
 category: migration-notice
@@ -109,7 +109,13 @@ sources:
   date: 2026-12-10
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a268eb-b31c-7271-9eeb-465fa927f9f1, Claude (Anthropic)"
+  date: 2026-12-12
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: a real move runs and a changed signature reverts (move-ok, move-badsig); the re-key entry 0xcab80044 is in the dispatcher; the guardian's setter refuses others; three plain-key signers, threshold 2"
+  claims: "4d51db9317042ebe50a4ca178b8f684d0638fe060c6c17c9a4f2990c65889dfd"
 related: []
 ---
 
