@@ -9413,3 +9413,4 @@ at	key	who	step	outcome	detail
 2026-12-12T19:41:26Z	signed-shortcut-lost|0x4cad1cfc1341eb064da0a7288f2afce1782b0b94	reader-60	file	re-rated	findings/mtx-4cad1cfc-signed-shortcut-lost.md
 2026-12-12T19:41:26Z	signed-shortcut-lost|0xb5be0b9538fdb3c65ff4e1af06f10e1e0b7fc778	reader-60	file	re-rated	findings/erc20token-b5be0b95-signed-shortcut-lost.md
 2026-12-12T19:41:26Z	signed-shortcut-lost|0xc146507f9fbaa1cd66588f13074ff55d35f99ff8	reader-60	file	removed	
+2026-12-12T19:49:24Z	signed-shortcut-lost|0x694169bac2ae80260a4d3878668f49ddff1f7867	reader-60	file	re-rated	findings/polsv2-694169ba-signed-shortcut-lost.md
