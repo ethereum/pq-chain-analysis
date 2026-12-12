@@ -372,3 +372,56 @@ at	key	who	step	outcome	detail
 2026-12-12T14:43:36Z	rotate-signer-before-migrating|0x1801a5c5e72d174c3989399047975f962cf61c01	reader-52	file	re-rated	findings/eternalstorageproxy-1801a5c5-rotate-signer-before-migrating.md
 2026-12-12T14:43:36Z	rotate-signer-before-migrating|0x314b600280591d72d6070c5a5793b587fd7f5bfc	reader-52	file	removed	findings/liquiditybondlockerv3-314b6002-rotate-signer-before-migrating.md
 2026-12-12T14:43:36Z	signed-shortcut-lost|0x6f0d9b6cf55bf62864a108c38efdfbc174c42099	reader-52	file	removed	findings/drifttoken-6f0d9b6c-signed-shortcut-lost.md
+2026-12-12T14:44:04Z	rotate-signer-before-migrating|0x3913cae67ec27b1ff260c7a6c64d00f53627f5dc	reader-52	take		
+2026-12-12T14:44:04Z	rotate-signer-before-migrating|0x859329813d8e500f4f6be0fc934e53ac16670fa0	reader-52	take		
+2026-12-12T14:44:04Z	rotate-signer-before-migrating|0x90f6a08cdd536cffbd09e5cb4a093e8f62ba0e7c	reader-52	take		
+2026-12-12T14:44:04Z	rotate-signer-before-migrating|0xaba4e1702179c068ada0a05a597fad3183381937	reader-52	take		
+2026-12-12T14:44:04Z	rotate-signer-before-migrating|0xac3722e4b8e876371e5985d3235da84d7648004a	reader-52	take		
+2026-12-12T14:47:25Z	rotate-signer-before-migrating|0xaba4e1702179c068ada0a05a597fad3183381937	a-aba4e170	author	finding	confirmed INFORMATIONAL PQ-17 as batcher-aba4e170-rotate-signer-before-migrating
+2026-12-12T14:48:15Z	rotate-signer-before-migrating|0xac3722e4b8e876371e5985d3235da84d7648004a	a-ac3722e4	author	finding	confirmed INFORMATIONAL PQ-17 as morpholiquidationvault-ac3722e4-rotate-signer-before-migrating
+2026-12-12T14:48:18Z	rotate-signer-before-migrating|0x3913cae67ec27b1ff260c7a6c64d00f53627f5dc	a-3913cae6	author	finding	confirmed INFORMATIONAL PQ-17 as druzhba-3913cae6-rotate-signer-before-migrating
+2026-12-12T14:48:54Z	rotate-signer-before-migrating|0x859329813d8e500f4f6be0fc934e53ac16670fa0	a-85932981	author	finding	confirmed INFORMATIONAL PQ-17 as bridge-85932981-rotate-signer-before-migrating
+2026-12-12T14:51:29Z	rotate-signer-before-migrating|0x90f6a08cdd536cffbd09e5cb4a093e8f62ba0e7c	a-90f6a08c	author	finding	confirmed INFORMATIONAL PQ-17 as winnablespacks-90f6a08c-rotate-signer-before-migrating
+2026-12-12T14:54:30Z	rotate-signer-before-migrating|0xaba4e1702179c068ada0a05a597fad3183381937	r-aba4e170	refuter	agree	
+2026-12-12T14:55:07Z	rotate-signer-before-migrating|0xaba4e1702179c068ada0a05a597fad3183381937	reader-52	reader	re-rated	Re-rated LOW to INFORMATIONAL (PQ-17): the Batcher checks deposit signatures against one stored authority key with ECDSA only; live governance can replace it with setAuthority. The check is off at the block (setDepositSignatureCheck), which the card states. Holds 1 USDC of pending user deposits. Refuter agreed; no corrections.
+2026-12-12T14:55:10Z	rotate-signer-before-migrating|0x90f6a08cdd536cffbd09e5cb4a093e8f62ba0e7c	r-90f6a08c	refuter	agree	
+2026-12-12T14:55:11Z	rotate-signer-before-migrating|0xac3722e4b8e876371e5985d3235da84d7648004a	r-ac3722e4	refuter	agree	
+2026-12-12T14:55:19Z	rotate-signer-before-migrating|0x3913cae67ec27b1ff260c7a6c64d00f53627f5dc	r-3913cae6	refuter	agree	
+2026-12-12T14:55:36Z	rotate-signer-before-migrating|0x90f6a08cdd536cffbd09e5cb4a093e8f62ba0e7c	reader-52	reader	re-rated	Re-rated LOW to INFORMATIONAL (PQ-17): WinnablesPacks pays withdrawals and prizes only on an ECDSA signature from a role-1 key (no code); two live role-0 admins can swap it with setRole and sweep assets without a signature, so nothing is locked. whose mixed. Refuter agreed; no corrections.
+2026-12-12T14:55:37Z	rotate-signer-before-migrating|0xac3722e4b8e876371e5985d3235da84d7648004a	reader-52	reader	re-rated	Re-rated LOW to INFORMATIONAL (PQ-17): MorphoLiquidationVault runs a batch only on an ECDSA signature from a MORPHO_LIQUIDATOR_AGENT key; the role's admin, a live 2-of-3 Safe, can grant it to a new key. Holds 1.17 USDC; whose left open. Refuter agreed; no corrections.
+2026-12-12T14:56:01Z	rotate-signer-before-migrating|0x3913cae67ec27b1ff260c7a6c64d00f53627f5dc	reader-52	reader	re-rated	Re-rated LOW to INFORMATIONAL (PQ-17): Druzhba escrow opens deals only with an ECDSA signature from a SIGNER_ROLE key (no code); the live default admin can grant and revoke the role. Token balances equal the operator's uncollected fees. Refuter agreed; no corrections.
+2026-12-12T14:56:34Z	rotate-signer-before-migrating|0x859329813d8e500f4f6be0fc934e53ac16670fa0	r-85932981	refuter	disagree	sensitive: reported privately
+2026-12-12T14:56:39Z	7702-own-key-only|0x2d43ef8907bbe0009e85c5661d7c48b10f83799d	reader-52	take		
+2026-12-12T14:56:39Z	rotate-signer-before-migrating|0x00000000058b15c4250af3e8a10a6cf2a0e0f1c4	reader-52	take		
+2026-12-12T14:56:39Z	rotate-signer-before-migrating|0xdbc6c4e5107cc4878aa25afe922cd214bb67bdfa	reader-52	take		
+2026-12-12T14:56:39Z	rotate-signer-before-migrating|0xfa858ea4d6b9192c056a593765f22f6b9b36246f	reader-52	take		
+2026-12-12T14:56:39Z	signed-shortcut-lost|0x61d63b034b6b5d4f4c83a153cb9050fd5fabfdf3	reader-52	take		
+2026-12-12T14:57:53Z	rotate-signer-before-migrating|0x859329813d8e500f4f6be0fc934e53ac16670fa0	reader-52	reader	question	Held for the owners: the author's review raised a question that the reader reported as SWARM.md says; no card is filed for this row.
+2026-12-12T15:01:11Z	rotate-signer-before-migrating|0x00000000058b15c4250af3e8a10a6cf2a0e0f1c4	a-058b15c4	author	not-affected	not-affected
+2026-12-12T15:01:40Z	signed-shortcut-lost|0x61d63b034b6b5d4f4c83a153cb9050fd5fabfdf3	a-61d63b03	author	not-affected	not-affected
+2026-12-12T15:02:03Z	rotate-signer-before-migrating|0xdbc6c4e5107cc4878aa25afe922cd214bb67bdfa	a-dbc6c4e5	author	finding	confirmed INFORMATIONAL PQ-17 as solver-dbc6c4e5-rotate-signer-before-migrating
+2026-12-12T15:02:11Z	rotate-signer-before-migrating|0xfa858ea4d6b9192c056a593765f22f6b9b36246f	a-fa858ea4	author	finding	candidate INFORMATIONAL PQ-17 as node-fa858ea4-rotate-signer-before-migrating
+2026-12-12T15:04:13Z	7702-own-key-only|0x2d43ef8907bbe0009e85c5661d7c48b10f83799d	a-2d43ef89	author	not-affected	not-affected
+2026-12-12T15:06:48Z	signed-shortcut-lost|0x61d63b034b6b5d4f4c83a153cb9050fd5fabfdf3	r-61d63b03	refuter	agree	
+2026-12-12T15:07:06Z	rotate-signer-before-migrating|0xdbc6c4e5107cc4878aa25afe922cd214bb67bdfa	r-dbc6c4e5	refuter	agree	
+2026-12-12T15:07:14Z	rotate-signer-before-migrating|0xfa858ea4d6b9192c056a593765f22f6b9b36246f	r-fa858ea4	refuter	agree	
+2026-12-12T15:07:16Z	7702-own-key-only|0x2d43ef8907bbe0009e85c5661d7c48b10f83799d	r-2d43ef89	refuter	agree	
+2026-12-12T15:07:20Z	rotate-signer-before-migrating|0x00000000058b15c4250af3e8a10a6cf2a0e0f1c4	r-058b15c4	refuter	agree	
+2026-12-12T15:07:42Z	rotate-signer-before-migrating|0xdbc6c4e5107cc4878aa25afe922cd214bb67bdfa	reader-52	reader	re-rated	Re-rated LOW to INFORMATIONAL (PQ-17): the Bungee Solver acts only on an ECDSA signature from the key in slot 2 (no ERC-1271); the live owner replaces it with setSolverSigner. About $1 of the operator's funds. Refuter agreed; no corrections. Its project slug (bungee) differs from the sibling Solver card 0xae68b711 (socket); left for the owners.
+2026-12-12T15:07:43Z	rotate-signer-before-migrating|0xfa858ea4d6b9192c056a593765f22f6b9b36246f	reader-52	reader	re-rated	Re-rated LOW to INFORMATIONAL (PQ-17), candidate: claimRefCode pays referral rewards only on an ECDSA signature from the stored signer (slot 14, no code); the live default admin replaces it with setSigner. whose stays open (1.5 USDC). Refuter agreed; no corrections.
+2026-12-12T15:09:51Z	7702-own-key-only|0x2d43ef8907bbe0009e85c5661d7c48b10f83799d	r-2d43ef89-2	refuter	agree	
+2026-12-12T15:10:22Z	rotate-signer-before-migrating|0x00000000058b15c4250af3e8a10a6cf2a0e0f1c4	r-058b15c4-2	refuter	agree	
+2026-12-12T15:10:25Z	signed-shortcut-lost|0x61d63b034b6b5d4f4c83a153cb9050fd5fabfdf3	r-61d63b03-2	refuter	agree	
+2026-12-12T15:10:50Z	7702-own-key-only|0x2d43ef8907bbe0009e85c5661d7c48b10f83799d	reader-52	reader	removed	EIP7702Wallet delegate logic deployed as a plain contract: its one signed function accepts only a signature recovering to the contract's own address, which has no key, so it never passes; no owner, setter, proxy or ERC-1271 path, 0 ETH. Both refuters agreed.
+2026-12-12T15:10:51Z	rotate-signer-before-migrating|0x00000000058b15c4250af3e8a10a6cf2a0e0f1c4	reader-52	reader	removed	Keep template: quorum 1 set by the constructor, so initialize always reverts; no signer key exists and none can be minted; nonce 0. In any Keep a signer whose recovery fails is checked through ERC-1271. Both refuters agreed. Clones were not looked up; any in use would be rows of their own.
+2026-12-12T15:10:52Z	signed-shortcut-lost|0x61d63b034b6b5d4f4c83a153cb9050fd5fabfdf3	reader-52	reader	removed	Liqee qETH implementation: its own copy has no supply, cash or ETH, and its controller does not list it, so a mint here is refused and permit approves nothing. Both refuters agreed. The market in use is proxy 0x9c02b8409a2cd04dfda7b824235625f9c7dfb0e2 (EIP-1967 slot points here); a row is added for it.
+2026-12-12T15:10:53Z	signed-shortcut-lost|0x9c02b8409a2cd04dfda7b824235625f9c7dfb0e2	reader-52	add		Liqee qETH market proxy in use running the code of removed implementation 0x61d63b03; its permit is the card's subject.
+2026-12-12T15:11:10Z	7702-own-key-only|0x2d43ef8907bbe0009e85c5661d7c48b10f83799d	reader-52	file	removed	findings/eip7702wallet-2d43ef89-7702-own-key-only.md
+2026-12-12T15:11:10Z	rotate-signer-before-migrating|0x00000000058b15c4250af3e8a10a6cf2a0e0f1c4	reader-52	file	removed	findings/keep-00000000-rotate-signer-before-migrating.md
+2026-12-12T15:11:10Z	rotate-signer-before-migrating|0x3913cae67ec27b1ff260c7a6c64d00f53627f5dc	reader-52	file	re-rated	findings/druzhba-3913cae6-rotate-signer-before-migrating.md
+2026-12-12T15:11:10Z	rotate-signer-before-migrating|0x90f6a08cdd536cffbd09e5cb4a093e8f62ba0e7c	reader-52	file	re-rated	findings/winnablespacks-90f6a08c-rotate-signer-before-migrating.md
+2026-12-12T15:11:10Z	rotate-signer-before-migrating|0xaba4e1702179c068ada0a05a597fad3183381937	reader-52	file	re-rated	findings/batcher-aba4e170-rotate-signer-before-migrating.md
+2026-12-12T15:11:10Z	rotate-signer-before-migrating|0xac3722e4b8e876371e5985d3235da84d7648004a	reader-52	file	re-rated	findings/morpholiquidationvault-ac3722e4-rotate-signer-before-migrating.md
+2026-12-12T15:11:10Z	rotate-signer-before-migrating|0xdbc6c4e5107cc4878aa25afe922cd214bb67bdfa	reader-52	file	re-rated	findings/solver-dbc6c4e5-rotate-signer-before-migrating.md
+2026-12-12T15:11:10Z	rotate-signer-before-migrating|0xfa858ea4d6b9192c056a593765f22f6b9b36246f	reader-52	file	re-rated	findings/node-fa858ea4-rotate-signer-before-migrating.md
+2026-12-12T15:11:10Z	signed-shortcut-lost|0x61d63b034b6b5d4f4c83a153cb9050fd5fabfdf3	reader-52	file	removed	findings/ieth-61d63b03-signed-shortcut-lost.md
