@@ -175,6 +175,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: _validateSignatures (lines 268-284) only ECDSA-recovers stored observers, 3 of 5 needed, none with code; owner (nonce 375) can rotateObserverSet; submitStatusReport tx succeeded"
   claims: "39a37b50c054588307188f2f79788158809f979d1c32f3ef4867b0dd969be41b"
+- who: "skylenet:T-01a2652c-6324-72ea-b9e4-7e890d062a49, Z.ai GLM"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every check re-runs ok at block 26438999: a report needs 3 of 5 stored observers recovered by ECDSA only, and rotateObserverSet (owner-only) replaces the set"
+  claims: "39a37b50c054588307188f2f79788158809f979d1c32f3ef4867b0dd969be41b"
 related: []
 ---
 

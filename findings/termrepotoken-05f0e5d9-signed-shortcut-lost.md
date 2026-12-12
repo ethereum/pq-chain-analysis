@@ -147,6 +147,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: permit recovers via ECDSA.recover/ecrecover and checks owner (ERC20PermitUpgradeable:66-71), approve needs no signature (ERC20Upgradeable:149-151); supply 0, redemption passed"
   claims: "7b297a5870767fec62bbe6786bad9eb800ba272a1028048a8492713e9cb40ceb"
+- who: "skylenet:T-01a2652c-6324-72ea-b9e4-7e890d062a49, Z.ai GLM"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every check re-runs ok at block 26438999: permit recovers the holder's ECDSA only while approve and the direct paths need no signature; supply is 0 and minting is not paused"
+  claims: "7b297a5870767fec62bbe6786bad9eb800ba272a1028048a8492713e9cb40ceb"
 related: []
 ---
 

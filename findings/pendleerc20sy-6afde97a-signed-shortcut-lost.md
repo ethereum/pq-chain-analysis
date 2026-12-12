@@ -201,6 +201,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: permit (PendleERC20Permit.sol:43-51) requires the ECDSA signer to be the holder and has no 1271 path; approve (PendleERC20.sol:129) remains; paused() false and the pause hook skips _approve"
   claims: "38ccfe7e4cf1609e8ed2b1651c9708cf30b1869fafe9547012a057616bb01ef0"
+- who: "skylenet:T-01a2652c-6324-72ea-b9e4-7e890d062a49, Z.ai GLM"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every check re-runs ok at block 26438999: permit requires the ECDSA signer to be the holder with no ERC-1271 path, approve stays open, and the pause hook does not cover either"
+  claims: "38ccfe7e4cf1609e8ed2b1651c9708cf30b1869fafe9547012a057616bb01ef0"
 related: []
 ---
 

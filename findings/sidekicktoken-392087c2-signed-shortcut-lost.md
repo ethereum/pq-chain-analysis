@@ -189,6 +189,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: permit recovers via ECDSA only, with no ERC-1271 selector (ERC20PermitUpgradeable.sol:66-68), the probe at the block reaches the signer check, and direct approve succeeds"
   claims: "e81f94f7482606eed29bdcff3445c2df802bda26e4e0a37c557286b101cbbce8"
+- who: "skylenet:T-01a2652c-6324-72ea-b9e4-7e890d062a49, Z.ai GLM"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every check re-runs ok at block 26438999: the permit probe reaches the ECDSA signer check through the proxy, approve succeeds directly, and the default admin holds the whole supply (whose operator)"
+  claims: "e81f94f7482606eed29bdcff3445c2df802bda26e4e0a37c557286b101cbbce8"
 related: []
 ---
 

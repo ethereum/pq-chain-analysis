@@ -128,6 +128,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: signedClaimWord (CypherDudes.sol:159-171) sets secretWord only if ecrecover equals ownerOf(tokenId); no other write but mint's empty word (122), and totalSupply=maxSupply=2048"
   claims: "7bf220b8bd60173a5cf32c9ecdf5fa66ab168e268b3231af5faa5fff6b82d1e2"
+- who: "skylenet:T-01a2652c-6324-72ea-b9e4-7e890d062a49, Z.ai GLM"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every check re-runs ok at block 26438999: signedClaimWord writes the word only when ecrecover equals ownerOf(tokenId), and mint writes only an empty word (all 2,048 minted)"
+  claims: "7bf220b8bd60173a5cf32c9ecdf5fa66ab168e268b3231af5faa5fff6b82d1e2"
 related: []
 ---
 
