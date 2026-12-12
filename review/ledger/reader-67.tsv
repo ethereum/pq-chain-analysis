@@ -402,3 +402,7 @@ at	key	who	step	outcome	detail
 2026-12-12T15:13:54Z	rotate-signer-before-migrating|0xbaf948657daf4315098644c9b7c880146174ff4e	reader-67	file	re-rated	findings/claimissuer-baf94865-rotate-signer-before-migrating.md
 2026-12-12T15:13:54Z	rotate-signer-before-migrating|0xbdd3e80c97d443314bee0af74c903863f7dc319d	reader-67	file	moved	findings/contract-bdd3e80c-signed-shortcut-lost.md
 2026-12-12T15:13:54Z	signed-shortcut-lost|0x4579b300c7fae87ddcdc9b98c6ae89201ebcee1c	reader-67	file	re-rated	findings/test-4579b300-signed-shortcut-lost.md
+2026-12-12T15:46:58Z	sender-gas-limits|0x0f11d0d1671519683bd48abf3dbe779e300941cd	a-0f11d0d1	author	finding	candidate LOW PQ-18 as decentralandmarketplaceethereum-0f11d0d1-sender-gas-limits
+2026-12-12T15:57:48Z	entry-by-own-signature-only|0xb81b4377bef32837551ca5ef1e61cd5678567cc7	reader-67	reader	covered	by contract-b81b4377-7702-own-key-only. The same account and the same fault: its own ECDSA signature is the only way it enters or acts, and the card already filed for this address (PQ-20, 7702-own-key-only) says that signature stops when the account takes this code as real code; a second card under PQ-21 would say the same thing about the same key.
+2026-12-12T16:03:18Z	entry-by-own-signature-only|0xb81b4377bef32837551ca5ef1e61cd5678567cc7	reader-67	file	covered	findings/b81b4377-entry-by-own-signature-only.md
+2026-12-12T16:03:18Z	signed-shortcut-lost|0x0290b74980c051eb46b84b1236645444e77da0e9	reader-67	file	re-rated	findings/openusdt-0290b749-signed-shortcut-lost.md
