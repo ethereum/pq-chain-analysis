@@ -195,7 +195,30 @@ sources:
   date: 2026-11-19
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: r-d730df52, the row's refuter
+  date: 2026-12-12
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection (the card was edited after this answer)
+- who: reader-75, the reader who settled the row
+  date: 2026-12-12
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 'kept: Unverified bridge (bytecode evidence): it accepts a batch payout only when 3 of its 4 stored relayers
+    sign with ECDSA; it is unpaused at block 26438999, and its admin, a contract with submitTransaction and executeTransaction,
+    adds and removes relayers and sets the quorum. A relayer whose account takes real code stops counting until
+    replaced: PQ-17 INFORMATIONAL notice, kept a candidate (bytecode, and the paying safe''s own guards are an open
+    question). Corrections after the card check: dropped the bullet citing a payout transaction, since no check
+    tied it to executeTransfer, and unbacked activity figures in the notes. Refuter agreed. Card check still to
+    run: Blockscout gave HTTP 500 for the implementation on every try.'
+- who: "reader-75"
+  date: 2026-12-12
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Bytecode checks show ecrecover via STATICCALL to 0x1, a stored relayer set, a slot-5 quorum and admin-only addRelayer/removeRelayer; node reads give unpaused, quorum 3, 4 relayers"
+  claims: "a051ebc0f9bd4d2e33b9ea50ab840e9a336784bf81bcbdd61d31d4d9f3edb83c"
 related: []
 ---
 
