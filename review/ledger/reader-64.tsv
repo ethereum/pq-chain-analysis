@@ -598,3 +598,38 @@ at	key	who	step	outcome	detail
 2026-12-10T22:55:11Z	signed-shortcut-lost|0x900db999074d9277c5da2a43f252d74366230da0	reader-64	file	re-rated	findings/giv-900db999-signed-shortcut-lost.md
 2026-12-10T22:55:11Z	signed-shortcut-lost|0xa797a0b99b887eba09552334d4d58d7246220c30	reader-64	file	re-rated	findings/contract-a797a0b9-signed-shortcut-lost.md
 2026-12-10T22:55:11Z	signed-shortcut-lost|0xba0331168aa584b9efaeb1e65f882aea189b9e0c	reader-64	file	re-rated	findings/contract-ba033116-signed-shortcut-lost.md
+2026-12-10T23:01:32Z	rotate-signer-before-migrating|0x1d95f6064f2aa53d6b1c0eab826aeecc303e8c75	reader-64	take		
+2026-12-10T23:01:32Z	rotate-signer-before-migrating|0x7906f58c4c41a73395bc8c68c0ceea1f8e76160a	reader-64	take		
+2026-12-10T23:01:32Z	rotate-signer-before-migrating|0xaffb7705552705eda9e31b53c83faa69c0b0ffe2	reader-64	take		
+2026-12-10T23:01:32Z	rotate-signer-before-migrating|0xf4cd7e65348deb24e30dedee639c4936ae38b763	reader-64	take		
+2026-12-10T23:01:32Z	sender-gas-limits|0x6d57b2e05f26c26b549231c866bdd39779e4a488	reader-64	take		
+2026-12-10T23:01:32Z	signed-shortcut-lost|0x392087c20bcbe40fc430c03afca448d7586f3b2d	reader-64	take		
+2026-12-10T23:01:32Z	signed-shortcut-lost|0x6d57b2e05f26c26b549231c866bdd39779e4a488	reader-64	take		
+2026-12-10T23:01:32Z	signed-shortcut-lost|0x7751e2f4b8ae93ef6b79d86419d42fe3295a4559	reader-64	take		
+2026-12-10T23:01:32Z	signed-shortcut-lost|0xbbf59c789ef78c3ae97f372333bffebb8b7b7b90	reader-64	take		
+2026-12-10T23:01:32Z	signed-shortcut-lost|0xdc1c0534109e2db74fe800c84096547541607859	reader-64	take		
+2026-12-10T23:01:32Z	signed-shortcut-lost|0xe35caf04cd55192c04c93f3b1779a13f503e5942	reader-64	take		
+2026-12-10T23:01:32Z	signed-shortcut-lost|0xfe18ae03741a5b84e39c295ac9c856ed7991c38e	reader-64	take		
+2026-12-10T23:13:31Z	signed-shortcut-lost|0x7751e2f4b8ae93ef6b79d86419d42fe3295a4559	a-7751e2f4	author	finding	confirmed INFORMATIONAL PQ-19 as wybsv2-7751e2f4-signed-shortcut-lost
+2026-12-10T23:16:43Z	signed-shortcut-lost|0x7751e2f4b8ae93ef6b79d86419d42fe3295a4559	r-7751e2f4	refuter	agree	
+2026-12-10T23:17:12Z	signed-shortcut-lost|0x7751e2f4b8ae93ef6b79d86419d42fe3295a4559	reader-64	reader	re-rated	Wrapped USDL proxy (Paxos, verified): permit and the EIP-3009 transfers (transferWithAuthorization, receiveWithAuthorization, cancelAuthorization) accept only ECDSA, no ERC-1271; direct approve, transfer and redeem stay open; live (not paused). Holds about 88,554 USDG for its holders (unpriced, so value 0). PQ-19, INFORMATIONAL, confirmed. Refuter agrees.
+2026-12-10T23:25:01Z	signed-shortcut-lost|0xe35caf04cd55192c04c93f3b1779a13f503e5942	a-e35caf04	author	finding	candidate INFORMATIONAL PQ-19 as agoragovernor-e35caf04-signed-shortcut-lost
+2026-12-10T23:29:02Z	signed-shortcut-lost|0xe35caf04cd55192c04c93f3b1779a13f503e5942	r-e35caf04	refuter	disagree	what-3/evidence-2: incomplete dormancy; every proposal type 0-255 is unset, the voting token's past total supply is 0 and no proposal is open, so no vote, signed or direct, can be cast at the block. The card should say the governor is idle until the admin sets a proposal type (and voting power exists)
+2026-12-10T23:30:42Z	signed-shortcut-lost|0xe35caf04cd55192c04c93f3b1779a13f503e5942	a-e35caf04	author	finding	candidate INFORMATIONAL PQ-19 as agoragovernor-e35caf04-signed-shortcut-lost
+2026-12-10T23:31:58Z	signed-shortcut-lost|0xe35caf04cd55192c04c93f3b1779a13f503e5942	reader-64	reader	re-rated	AgoraGovernor proxy: castVoteBySig checks votes with plain ECDSA, no ERC-1271; voters can still call castVote directly. Dormant: proposal types 0, 1 and 255 are unset (all 256 per the notes), so no proposal can be created until the governor admin (no code, presumed live) or the timelock sets one, and the voting token's past total supply is 0. PQ-19, INFORMATIONAL (re-rated from LOW), candidate (whether an older proposal is still Active is open). Correction: the refuter objected that the card did not state the dormancy; the reader agreed and the author added it with checks.
+2026-12-10T23:35:25Z	signed-shortcut-lost|0x392087c20bcbe40fc430c03afca448d7586f3b2d	a-392087c2	author	finding	confirmed INFORMATIONAL PQ-19 as sidekicktoken-392087c2-signed-shortcut-lost
+2026-12-10T23:41:03Z	signed-shortcut-lost|0x392087c20bcbe40fc430c03afca448d7586f3b2d	r-392087c2	refuter	disagree	whose: the whole supply (1e27) is held by the token's defaultAdmin EOA 0x96080a8f; no user holds any at the block, so value.whose should be operator, not users
+2026-12-10T23:42:19Z	signed-shortcut-lost|0x392087c20bcbe40fc430c03afca448d7586f3b2d	a-392087c2	author	finding	confirmed INFORMATIONAL PQ-19 as sidekicktoken-392087c2-signed-shortcut-lost
+2026-12-10T23:46:03Z	signed-shortcut-lost|0x392087c20bcbe40fc430c03afca448d7586f3b2d	reader-64	reader	re-rated	Sidekick (K) token proxy (OpenZeppelin 5.0 ERC20PermitUpgradeable): permit uses ECDSA.recover only, no ERC-1271; direct approve works; live (no pause, only deadline and nonce guard permit). The default admin EOA 0x96080a8f… holds the whole 1e27 supply, so whose is operator. PQ-19, INFORMATIONAL (re-rated from LOW), confirmed. Correction: the refuter objected that whose was users; the reader agreed and the author changed it to operator with checks.
+2026-12-11T12:30:22Z	signed-shortcut-lost|0x392087c20bcbe40fc430c03afca448d7586f3b2d	reader-64	file	re-rated	findings/sidekicktoken-392087c2-signed-shortcut-lost.md
+2026-12-11T12:30:22Z	signed-shortcut-lost|0x7751e2f4b8ae93ef6b79d86419d42fe3295a4559	reader-64	file	re-rated	findings/wybsv2-7751e2f4-signed-shortcut-lost.md
+2026-12-11T12:30:22Z	signed-shortcut-lost|0xe35caf04cd55192c04c93f3b1779a13f503e5942	reader-64	file	re-rated	findings/agoragovernor-e35caf04-signed-shortcut-lost.md
+2026-12-11T12:30:46Z	rotate-signer-before-migrating|0x1d95f6064f2aa53d6b1c0eab826aeecc303e8c75	reader-64	release		
+2026-12-11T12:30:46Z	rotate-signer-before-migrating|0x7906f58c4c41a73395bc8c68c0ceea1f8e76160a	reader-64	release		
+2026-12-11T12:30:46Z	rotate-signer-before-migrating|0xf4cd7e65348deb24e30dedee639c4936ae38b763	reader-64	release		
+2026-12-11T12:30:46Z	signed-shortcut-lost|0xbbf59c789ef78c3ae97f372333bffebb8b7b7b90	reader-64	release		
+2026-12-11T12:30:46Z	signed-shortcut-lost|0xdc1c0534109e2db74fe800c84096547541607859	reader-64	release		
+2026-12-11T12:30:46Z	signed-shortcut-lost|0xfe18ae03741a5b84e39c295ac9c856ed7991c38e	reader-64	release		
+2026-12-11T12:30:47Z	rotate-signer-before-migrating|0xaffb7705552705eda9e31b53c83faa69c0b0ffe2	reader-64	release		
+2026-12-11T12:30:47Z	sender-gas-limits|0x6d57b2e05f26c26b549231c866bdd39779e4a488	reader-64	release		
+2026-12-11T12:30:47Z	signed-shortcut-lost|0x6d57b2e05f26c26b549231c866bdd39779e4a488	reader-64	release		

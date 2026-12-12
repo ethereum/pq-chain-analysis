@@ -1,0 +1,49 @@
+{
+ "cold_read": {
+  "what_is_wrong": "This XERC20-style wrapper of XAUt (name Tether Gold, symbol XAUt) checks permit signatures with ECDSA only; a holder whose account gets real code can no longer use permit, but can still call approve.",
+  "how_bad": "INFORMATIONAL: only a signed convenience is lost, only if the holder migrates its own account to code.",
+  "whose_money": "Holders' tokens; today the supply is zero and the lockbox holds no XAUt, so nobody's money is at stake now.",
+  "what_can_the_team_do": "Tell holders that permit stops working once their account takes real code and that a direct approve keeps working."
+ },
+ "parts": [
+  {"part": "what-1", "holds": true, "why": "name() = Tether Gold, symbol() = XAUt, lockbox() = 0x2b8e…b842 whose XERC20() points back and ERC20() is XAUt 0x6874…2f38; totalSupply() = 0 and XAUt.balanceOf(lockbox) = 0 at the block", "checks": ["r-supply", "r-lockbox-erc20"]},
+  {"part": "what-2", "holds": true, "why": "permit selector d505accf is in the code; a valid signature by another key reverts 'ERC20Permit: invalid signature' (the recovered address is compared with the owner); approve from the holder returns true", "checks": ["r-wrong-signer", "r-approve"]},
+  {"part": "what-3", "holds": true, "why": "the only recovery is a STATICCALL to precompile 1 forwarding all gas (60015afa); the recovered address must equal the owner and there is no ERC-1271 selector, so a code account's permit fails under EIP-8151 while a 7702 delegation still recovers", "checks": ["r-ecrecover-call", "r-no-1271", "r-wrong-signer"]},
+  {"part": "evidence-1", "holds": true, "why": "the wrong-signer call reverts with the permit's signature error and 1626ba7e is absent from the 8,032 bytes", "checks": ["r-wrong-signer", "r-no-1271"]},
+  {"part": "evidence-2", "holds": true, "why": "approve(0x1111…,1) from 0x1111… returns true", "checks": ["r-approve"]},
+  {"part": "evidence-3", "holds": true, "why": "totalSupply() is 0 at block 26,438,999, so no balance exists", "checks": ["r-supply"]},
+  {"part": "title", "holds": true, "why": "the address is a wrapper whose lockbox wraps XAUt, and the lost path is permit for holders whose accounts take code", "checks": ["r-lockbox-erc20"]},
+  {"part": "justification", "holds": true, "why": "only the signed path depends on the recovery; approve needs no signature", "checks": ["r-approve", "r-wrong-signer"]},
+  {"part": "severity", "holds": true, "why": "nothing breaks with nobody migrating (recovery forwards all gas, no fixed gas); the loss needs the holder to move to code, which is a migration notice: INFORMATIONAL", "checks": ["r-ecrecover-call"]},
+  {"part": "pattern", "holds": true, "why": "PQ-19: a permit-style signed shortcut whose direct call (approve) still works; no other party holds a signature that is checked later", "checks": ["r-approve"]},
+  {"part": "action", "holds": true, "why": "approve stays open to the holder, so telling holders is the right action; the token has no ERC-1271 path to offer instead", "checks": ["r-approve", "r-no-1271"]},
+  {"part": "whose", "holds": true, "why": "the address holds no ETH and the token has zero supply; what it would carry is holders' tokens", "checks": ["r-eth", "r-supply"]}
+ ],
+ "attempts": {
+  "erc1271": {"result": "tried-holds", "note": "no isValidSignature selector (1626ba7e) in the code; a valid signature of another key is refused, so there is no second path", "checks": ["r-no-1271", "r-wrong-signer"]},
+  "unused-implementation": {"result": "tried-holds", "note": "not a proxy target (scan.implementation_of empty); the address has its own state: name, eip712Domain naming itself, and a lockbox that points back to it", "checks": ["r-lockbox-xerc20"]},
+  "key-state": {"result": "does-not-apply", "note": "the key is each holder's own account key; the card names no single key"},
+  "setter": {"result": "does-not-apply", "note": "the card names no setter; the action is advice to holders and approve is the direct path, which works"},
+  "path-closed": {"result": "tried-holds", "note": "permit needs no balance: a call with a valid signature of the wrong key gets to the signature comparison and reverts there, not on a pause or a supply guard; the lockbox (IS_NATIVE false) wraps XAUt, so supply can arise from any XAUt holder depositing", "checks": ["r-wrong-signer", "r-lockbox-erc20"]},
+  "direct-path": {"result": "tried-holds", "note": "approve called by the holder returns true without a signature", "checks": ["r-approve"]},
+  "rechecked-later": {"result": "does-not-apply", "note": "a permit is consumed when submitted; no signature is kept and re-checked later on chain"},
+  "taken-back": {"result": "does-not-apply", "note": "not a rated PQ-15 finding"},
+  "wrong-code": {"result": "tried-holds", "note": "all checks read this address's own code (8,032 bytes) and state; the reverts come from its own permit", "checks": ["r-ecrecover-call", "r-wrong-signer"]},
+  "value-whose": {"result": "tried-holds", "note": "card shows $0 for this address only; ETH balance 0 and supply 0", "checks": ["r-eth", "r-supply"]},
+  "children": {"result": "does-not-apply", "note": "permit recovers the signature in this contract's own code; it deploys nothing"},
+  "gas": {"result": "does-not-apply", "note": "not a gas finding"},
+  "breaks-by-itself": {"result": "tried-holds", "note": "the single recovery is PUSH1 1, GAS, STATICCALL: it forwards all remaining gas, so the higher recovery price breaks nothing; only accounts with code lose permit", "checks": ["r-ecrecover-call"]}
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {"id": "r-supply", "call": "0xb7637d6b27778cc6113595c47b315a00127808dd", "fn": "totalSupply()(uint256)", "is": 0, "says": "the wrapper has no supply at the block"},
+  {"id": "r-lockbox-erc20", "call": "0x2b8e03c7b7fbf7f743cc3d4f4b0bcd693babb842", "fn": "ERC20()(address)", "is": "0x68749665ff8d2d112fa859aa293f07a622782f38", "says": "the lockbox wraps the XAUt token"},
+  {"id": "r-lockbox-xerc20", "call": "0x2b8e03c7b7fbf7f743cc3d4f4b0bcd693babb842", "fn": "XERC20()(address)", "is": "0xb7637d6b27778cc6113595c47b315a00127808dd", "says": "the lockbox points at this address"},
+  {"id": "r-wrong-signer", "call": "0xb7637d6b27778cc6113595c47b315a00127808dd", "fn": "permit(address,address,uint256,uint256,uint8,bytes32,bytes32)()", "args": ["0x1111111111111111111111111111111111111111", "0x1111111111111111111111111111111111111111", 1, 99999999999, 27, "0x4cb0a4b6652f970fc2521634ef9170c1eca627d63ae0f549d5a03e685381c5f1", "0x075bfb27496443c2a77af4b6330223d5f0548da86ed213203b354ff96d598061"], "reverts_with": "ERC20Permit: invalid signature", "says": "a valid signature of another key is refused at the owner comparison"},
+  {"id": "r-approve", "call": "0xb7637d6b27778cc6113595c47b315a00127808dd", "fn": "approve(address,uint256)(bool)", "args": ["0x1111111111111111111111111111111111111111", 1], "from": "0x1111111111111111111111111111111111111111", "is": true, "says": "a holder sets an allowance directly"},
+  {"id": "r-no-1271", "bytecode": "0xb7637d6b27778cc6113595c47b315a00127808dd", "has": "1626ba7e", "absent": true, "says": "no ERC-1271 selector in the code"},
+  {"id": "r-ecrecover-call", "bytecode": "0xb7637d6b27778cc6113595c47b315a00127808dd", "has": "60015afa", "says": "the recovery is a STATICCALL to precompile 1 forwarding all gas"},
+  {"id": "r-eth", "call": "0xcA11bde05977b3631167028862bE2a173976CA11", "fn": "getEthBalance(address)(uint256)", "args": ["0xb7637d6b27778cc6113595c47b315a00127808dd"], "is": 0, "says": "the address holds no ETH"}
+ ]
+}
