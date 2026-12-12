@@ -182,7 +182,30 @@ sources:
   date: 2026-11-19
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: r-02116f83, the row's refuter
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection
+- who: reader-75, the reader who settled the row
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 're-rated: A minimal-proxy clone of an unverified pool share token (symbol LP-TSC-USDC), judged from the
+    implementation''s bytecode, so a candidate. permit requires an ecrecover result equal to the owner argument,
+    with no ERC-1271 call; approve writes the same allowance by a direct call. PQ-19, INFORMATIONAL (was LOW): a
+    holder whose account takes real code loses only permit. Live at the block: the permit path reads only a deadline,
+    a nonce and the stored domain separator, and the token has a supply. No call in the 90 days; the pool behind
+    it was not read and the card says nothing of what the share is worth. No team is named: the HashflowERC20 revert
+    strings are a lead in the notes. No correction by the reader; the refuter agreed.'
+- who: "reader-75"
+  date: 2026-12-12
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: permit-body/permit-owner/ecrecover/no-1271 show an owner-only ecrecover permit with no guard; approve-body shows the direct twin; clone-code, supply and holder-eoa show this clone is in use"
+  claims: "219f2ac5b9f27bc90e770f295aae7e0ccafba2f6e48e38f48c8b8290aa2ef8d0"
 related: []
 ---
 
@@ -215,4 +238,4 @@ The token (45 bytes) is an EIP-1167 clone of 0x36b8a09751085d1a669fda1bf08d17e61
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
-- 2026-12-11: reviewed again and rewritten from checks that were re-run.
+- 2026-12-12: reviewed again and rewritten from checks that were re-run.
