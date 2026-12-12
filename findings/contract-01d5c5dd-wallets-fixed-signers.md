@@ -89,7 +89,29 @@ sources:
   verdict: reported
   rating: LOW
   pattern: PQ-19
-reviews: []
+reviews:
+- who: r-01d5c5dd, the row's refuter
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: refuted
+  note: 'disagree: action: left empty; the card should tell the team to move anything sent to this wallet to one
+    with replaceable signers before any signer moves its account to code (the card was edited after this answer)'
+- who: reader-52, the reader who settled the row (also its author)
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 'moved: Unverified four-signature wallet with one function: a call runs only when four different signers
+    from a list stored at deployment sign it with ECDSA, and nothing can change the list, so a signer whose account
+    takes real code stops counting for good. Moved from signed-shortcut-lost to wallets-fixed-signers (PQ-17, INFORMATIONAL);
+    a candidate on bytecode evidence with its questions on the list and the key holders. Reader correction after
+    the refuter: the empty action now tells the signers to move anything sent to the wallet before migrating.'
+- who: "reader-52"
+  date: 2026-12-12
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim rests on a passing bytecode or storage check: the wallet runs a call only with ECDSA signatures from four distinct listed signers, and its only function cannot change the list, so a signer that moves to real code stops counting for good. It breaks only if a signer migrates: a migration notice at INFORMATIONAL, candidate on bytecode evidence."
+  claims: "186e61237a6cb02d3149681b310e1fbdce30014bda25976c9d342292f54dabf9"
 related: []
 ---
 
@@ -123,4 +145,4 @@ Unverified code (3,780 bytes, solc 0.7.4). The dispatcher compares one selector,
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
-- 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-12: reviewed again and rewritten from checks that were re-run.
