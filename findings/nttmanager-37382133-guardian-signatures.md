@@ -2,7 +2,7 @@
 id: nttmanager-37382133-guardian-signatures
 format: 2
 title: MAIV's token bridge releases locked tokens on forgeable Wormhole keys
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: Forged guardian signatures release the locked tokens; the fix needs a post-quantum verifier that does not exist yet.
 category: quantum-exposure
@@ -243,6 +243,13 @@ checks:
   - project
 related:
 - wormhole-98f3c9e6-guardian-signatures
+reviews:
+- who: "skylenet:T-01a268f4-f8c2-726d-b3f5-8e60ecb94c33, Z.ai GLM"
+  date: 2026-12-12
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks pass: locking mode safeTransfers from the manager balance once one Wormhole transceiver approves, and the core bridge takes 13 of 19 ecrecover signatures; the owner can upgrade, so MEDIUM fits."
+  claims: "32ea7306721913ee8fb5b449cc32a9f78097f37ee11b36fba756bb678a8d1d60"
 ---
 
 ## What happens

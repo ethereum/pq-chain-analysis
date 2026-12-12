@@ -2,7 +2,7 @@
 id: hybridwithexternalmintertokenpool-36a72ed0-ccip-commit-signers
 format: 2
 title: CCIP's USD1 pool releases USD1 on quantum-forgeable commit signatures
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: Forged commit signatures let an off-ramp release the pool's tokens; the fix needs new commit verification.
 category: quantum-exposure
@@ -113,6 +113,22 @@ checks:
   for:
   - what
   - evidence-1
+- id: rmn-proxy
+  call: '0x36a72ed0096b414521c45e3ddc9ed657d1d9c141'
+  fn: getRmnProxy()(address)
+  is: '0x411de17f12d1a34ecc7f45f49844626267c75e81'
+  says: the pool reads its curse state from the RMN proxy at 0x411de17f
+  for:
+  - what
+- id: uncursed
+  call: '0x411de17f12d1a34ecc7f45f49844626267c75e81'
+  fn: isCursed(bytes16)(bool)
+  args:
+  - '0x000000000000000029dbbd42639f1296'
+  is: false
+  says: the RMN does not curse the lane, so a release can run at block
+  for:
+  - what
 - id: recover
   source: '0x26d3681dfc9e4c8c79cfbf461adec8a21d5d73c5'
   file: src/v0.8/ccip/ocr/MultiOCR3Base.sol
@@ -156,7 +172,13 @@ sources:
   date: 2026-12-11
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a268f4-f8c2-726d-b3f5-8e60ecb94c33, Z.ai GLM"
+  date: 2026-12-12
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks pass: the pool releases USD1 from its balance for the checked lock-and-release lane after the router-listed off-ramp validates, the lane is uncursed, and the commit quorum recovers ECDSA signatures; owner can change the router, so MEDIUM fits."
+  claims: "fdaa9379ca80077924fc7f72558ba05303eef9722c5786fcf861f926d1ec4ba9"
 related:
 - offramp-26d3681d-commit-signer-quorum
 ---

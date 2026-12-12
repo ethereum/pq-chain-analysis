@@ -2,7 +2,7 @@
 id: lockreleasetokenpool-04790065-ccip-commit-signers
 format: 2
 title: CCIP's PT-sUSDE pool releases PT-sUSDE on quantum-forgeable commit signatures
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: Forged commit signatures let an off-ramp release the pool's tokens; the fix needs new commit verification.
 category: quantum-exposure
@@ -113,6 +113,22 @@ checks:
   for:
   - what
   - evidence-1
+- id: rmn-proxy
+  call: '0x04790065826123136eb50d9df1276f98376a6e91'
+  fn: getRmnProxy()(address)
+  is: '0x411de17f12d1a34ecc7f45f49844626267c75e81'
+  says: the pool reads its curse state from the RMN proxy at 0x411de17f
+  for:
+  - what
+- id: uncursed
+  call: '0x411de17f12d1a34ecc7f45f49844626267c75e81'
+  fn: isCursed(bytes16)(bool)
+  args:
+  - '0x000000000000000001bab8fb6197c9e7'
+  is: false
+  says: the RMN does not curse the lane, so a release can run at block
+  for:
+  - what
 - id: recover
   source: '0x26d3681dfc9e4c8c79cfbf461adec8a21d5d73c5'
   file: src/v0.8/ccip/ocr/MultiOCR3Base.sol
@@ -141,7 +157,13 @@ sources:
   date: 2026-12-11
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a268f4-f8c2-726d-b3f5-8e60ecb94c33, Z.ai GLM"
+  date: 2026-12-12
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks pass: releaseOrMint pays out after the router-listed off-ramp validates, the lane is uncursed at block, and the off-ramp's commit quorum recovers ECDSA signatures with ecrecover; the owner can change the router, so MEDIUM fits."
+  claims: "107b7560bcce4e96acca738b6c1d3dfc1fbcadb2f51a490aa62a426bd1c6ea6a"
 related:
 - offramp-26d3681d-commit-signer-quorum
 ---

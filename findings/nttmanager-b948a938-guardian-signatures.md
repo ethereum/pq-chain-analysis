@@ -2,7 +2,7 @@
 id: nttmanager-b948a938-guardian-signatures
 format: 2
 title: Lido's wstETH bridge releases locked tokens on forgeable committee keys
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: Forged committee keys release the locked wstETH; the fix needs post-quantum verifiers that do not exist yet.
 category: quantum-exposure
@@ -254,11 +254,18 @@ checks:
 related:
 - wormhole-98f3c9e6-guardian-signatures
 - axelargatewayproxymultisig-4f449524-operator-quorum
+reviews:
+- who: "skylenet:T-01a268f4-f8c2-726d-b3f5-8e60ecb94c33, Z.ai GLM"
+  date: 2026-12-12
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks pass: threshold 2 of 2 transceivers, so both the Wormhole 13-of-19 ecrecover quorum and Axelar's weighted signer set must approve before the locking-mode safeTransfer; owner can upgrade, so MEDIUM fits."
+  claims: "ea6f1b9fd113db5b80a11d2553aeaa28774eb54d3d892e143a64664e7904e74c"
 ---
 
 ## What happens
 
-This Wormhole NTT manager holds wstETH users locked to bridge to other chains and releases it on approval. Both of its transceivers must approve: Wormhole's 13-of-19 ECDSA guardian quorum and Axelar's weighted signer set, so a quantum attacker who breaks either committee forges the release.
+This Wormhole NTT manager holds wstETH users locked to bridge to other chains and releases it on approval. Both transceivers must approve: Wormhole's 13-of-19 ECDSA guardian quorum and Axelar's weighted signer set, so an attacker who forges both committees releases the manager's balance.
 
 ## Evidence
 

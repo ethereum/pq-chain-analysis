@@ -2,7 +2,7 @@
 id: nttmanager-2a71afb1-guardian-signatures
 format: 2
 title: Ripple's RLUSD bridge mints on forgeable guardian keys
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: Forged guardian signatures mint the stablecoin; the fix needs a post-quantum verifier that does not exist yet.
 category: quantum-exposure
@@ -96,6 +96,7 @@ checks:
   says: about 2.1 billion RLUSD exist, and a forged message mints more
   for:
   - notes
+  - evidence-3
 - id: threshold
   call: '0x2a71afb11f4633a2681eaa19a01c47990f67e938'
   fn: getThreshold()(uint8)
@@ -252,6 +253,13 @@ checks:
   - project
 related:
 - wormhole-98f3c9e6-guardian-signatures
+reviews:
+- who: "skylenet:T-01a268f4-f8c2-726d-b3f5-8e60ecb94c33, Z.ai GLM"
+  date: 2026-12-12
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every check passes and matches the source: threshold 1, one Wormhole transceiver, core bridge quorum 13 of 19 via ecrecover, burning mode mints unbacked RLUSD; the owner can upgrade, so MEDIUM fits."
+  claims: "b55a0f55ba33f5261b72cd167f85c38640ee9bd2e19b49c28c04240b9805e53d"
 ---
 
 ## What happens

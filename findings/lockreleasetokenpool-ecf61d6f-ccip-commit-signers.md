@@ -1,8 +1,8 @@
 ---
-id: lockreleasetokenpool-0e9ca42b-ccip-commit-signers
+id: lockreleasetokenpool-ecf61d6f-ccip-commit-signers
 format: 2
-title: CCIP's apxUSD pool releases apxUSD on quantum-forgeable commit signatures
-status: candidate
+title: CCIP's USDf pool releases USDf on quantum-forgeable commit signatures
+status: confirmed
 severity: MEDIUM
 justification: Forged commit signatures let an off-ramp release the pool's tokens; the fix needs new commit verification.
 category: quantum-exposure
@@ -11,19 +11,19 @@ study:
 as_of: 2026-12-09
 block: 26590000
 contract:
-  address: "0x0e9ca42bc60be25f9a67f52173067cc0bb405bb5"
+  address: "0xecf61d6faa3b9fae7195af3bc9891450c1733f78"
   name: "LockReleaseTokenPool"
   project: chainlink
   label:
   code: verified
-  code_url: https://etherscan.io/address/0x0e9ca42bc60be25f9a67f52173067cc0bb405bb5#code
+  code_url: https://etherscan.io/address/0xecf61d6faa3b9fae7195af3bc9891450c1733f78#code
   proxy_of:
   copies: 1
   family:
   upgradeable: "no"
-  admin: "0xf9862efc1704ac05e687f66e5cd8c130e5663ce2"
+  admin: "0x1e482b60bf19cb1cc859389e0ea3ded153f16bd7"
 value:
-  usd: 17927713
+  usd: 164690933
   whose: users
   basis: held
 activity:
@@ -34,10 +34,10 @@ action: Move CCIP commit reports to post-quantum signatures, or point the pool a
 evidence_level: source
 checks:
 - id: release
-  source: '0x0e9ca42bc60be25f9a67f52173067cc0bb405bb5'
-  file: LockReleaseTokenPool.sol
-  line: 2198
-  has: i_token.safeTransfer(receiver, amount);
+  source: '0xecf61d6faa3b9fae7195af3bc9891450c1733f78'
+  file: node_modules/@chainlink/contracts-ccip/src/v0.8/ccip/pools/LockReleaseTokenPool.sol
+  line: 74
+  has: getToken().safeTransfer(releaseOrMintIn.receiver, localAmount);
   says: releaseOrMint pays the amount in the message to its receiver
   for:
   - what
@@ -45,47 +45,47 @@ checks:
   - justification
   - whose
 - id: validate
-  source: '0x0e9ca42bc60be25f9a67f52173067cc0bb405bb5'
-  file: LockReleaseTokenPool.sol
-  line: 1674
-  has: _validateReleaseOrMint(releaseOrMintIn, localAmount);
+  source: '0xecf61d6faa3b9fae7195af3bc9891450c1733f78'
+  file: node_modules/@chainlink/contracts-ccip/src/v0.8/ccip/pools/LockReleaseTokenPool.sol
+  line: 67
+  has: _validateReleaseOrMint(releaseOrMintIn);
   says: releaseOrMint first validates the caller
   for:
   - what
 - id: onlyramp
-  source: '0x0e9ca42bc60be25f9a67f52173067cc0bb405bb5'
-  file: LockReleaseTokenPool.sol
-  line: 1732
+  source: '0xecf61d6faa3b9fae7195af3bc9891450c1733f78'
+  file: node_modules/@chainlink/contracts-ccip/src/v0.8/ccip/pools/TokenPool.sol
+  line: 228
   has: _onlyOffRamp(releaseOrMintIn.remoteChainSelector);
   says: only an off-ramp the router lists for that source chain may release
   for:
   - what
   - evidence-1
 - id: token
-  call: '0x0e9ca42bc60be25f9a67f52173067cc0bb405bb5'
+  call: '0xecf61d6faa3b9fae7195af3bc9891450c1733f78'
   fn: getToken()(address)
-  is: '0x98a878b1cd98131b271883b390f68d2c90674665'
-  says: the pool pays out the token at 0x98a878b1
+  is: '0xfa2b947eec368f42195f24f36d2af29f7c24cec2'
+  says: the pool pays out the token at 0xfa2b947e
   for:
   - what
 - id: symbol
-  call: '0x98a878b1cd98131b271883b390f68d2c90674665'
+  call: '0xfa2b947eec368f42195f24f36d2af29f7c24cec2'
   fn: symbol()(string)
-  is: apxUSD
-  says: that token answers symbol apxUSD
+  is: USDf
+  says: that token answers symbol USDf
   for:
   - what
 - id: balance
-  call: '0x98a878b1cd98131b271883b390f68d2c90674665'
+  call: '0xfa2b947eec368f42195f24f36d2af29f7c24cec2'
   fn: balanceOf(address)(uint256)
   args:
-  - '0x0e9ca42bc60be25f9a67f52173067cc0bb405bb5'
-  is: 20061224494996625576632426
-  says: the pool holds 20,061,224 apxUSD at block 26,590,000
+  - '0xecf61d6faa3b9fae7195af3bc9891450c1733f78'
+  is: 165319665014404115143696952
+  says: the pool holds 165,319,665 USDf at block 26,590,000
   for:
   - what
 - id: chain
-  call: '0x0e9ca42bc60be25f9a67f52173067cc0bb405bb5'
+  call: '0xecf61d6faa3b9fae7195af3bc9891450c1733f78'
   fn: isSupportedChain(uint64)(bool)
   args:
   - '11344663589394136015'
@@ -95,7 +95,7 @@ checks:
   - what
   - evidence-1
 - id: router
-  call: '0x0e9ca42bc60be25f9a67f52173067cc0bb405bb5'
+  call: '0xecf61d6faa3b9fae7195af3bc9891450c1733f78'
   fn: getRouter()(address)
   is: '0x80226fc0ee2b096224eeac085bb9a8cba1146f7d'
   says: the pool trusts the CCIP router at 0x80226fc0
@@ -130,6 +130,22 @@ checks:
   for:
   - what
   - evidence-1
+- id: rmn-proxy
+  call: '0xecf61d6faa3b9fae7195af3bc9891450c1733f78'
+  fn: getRmnProxy()(address)
+  is: '0x411de17f12d1a34ecc7f45f49844626267c75e81'
+  says: the pool reads its curse state from the RMN proxy at 0x411de17f
+  for:
+  - what
+- id: uncursed
+  call: '0x411de17f12d1a34ecc7f45f49844626267c75e81'
+  fn: isCursed(bytes16)(bool)
+  args:
+  - '0x00000000000000009d70576d8e253bcf'
+  is: false
+  says: the RMN does not curse the lane, so a release can run at block
+  for:
+  - what
 - id: recover
   source: '0x9b9ec8e26955c034828bbd78e22ab258d983dcdb'
   file: src/v0.8/ccip/ocr/OCR2Base.sol
@@ -141,16 +157,16 @@ checks:
   - evidence-1
   - justification
 - id: owner
-  call: '0x0e9ca42bc60be25f9a67f52173067cc0bb405bb5'
+  call: '0xecf61d6faa3b9fae7195af3bc9891450c1733f78'
   fn: owner()(address)
-  is: '0xf9862efc1704ac05e687f66e5cd8c130e5663ce2'
-  says: the pool's owner, who can set its router, is 0xf9862efc
+  is: '0x1e482b60bf19cb1cc859389e0ea3ded153f16bd7'
+  says: the pool's owner, who can set its router, is 0x1e482b60
   for:
   - evidence-3
   - action
 - id: docs
   ref: https://github.com/smartcontractkit/documentation/blob/1524868a6b135e02faa4c22e6c8bd08ba57e79df/src/config/data/ccip/v1_2_0/mainnet/tokens.json
-  says: Chainlink's own CCIP token list names this address as the Ethereum pool for apxUSD
+  says: Chainlink's own CCIP token list names this address as the Ethereum pool for USDf
   for:
   - project
 sources:
@@ -158,20 +174,32 @@ sources:
   date: 2026-12-11
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a268f4-f8c2-726d-b3f5-8e60ecb94c33, Z.ai GLM"
+  date: 2026-12-12
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks pass: release runs only under a CommitStore root on f+1 ECDSA signers, the lane is uncursed at block, and the owner can change the router, so MEDIUM fits."
+  claims: "32ec53cd7665d5044728fdcdd5760f54aa53a5fe3ae3fafb12381474b46b8407"
+- who: "skylenet:T-01a268f4-f8c2-726d-b3f5-8e60ecb94c33, Z.ai GLM"
+  date: 2026-12-12
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Re-checked after the value re-run (#2076): all checks still pass, the balance check still backs the held USDf behind value.usd, and release still needs the router-listed off-ramp's f+1 ECDSA commit quorum with the lane uncursed."
+  claims: "36b824990f29f39d98dd44ef2c2cec74a71e6f782ac1cf0a221a57296dd90282"
 related:
 - commitstore-9b9ec8e2-rotate-signer-before-migrating
 ---
 
 ## What happens
 
-This pool holds the apxUSD CCIP users send from Ethereum and pays it out when an off-ramp its router lists delivers a message. The off-ramp takes messages only under roots its commit store holds, on ECDSA signatures; a quantum attacker who derives enough signer keys can release the pool's tokens.
+This pool holds the USDf CCIP users send from Ethereum and pays it out when an off-ramp its router lists delivers a message. The off-ramp takes messages only under roots its commit store holds, on ECDSA signatures; a quantum attacker who derives enough signer keys can release the pool's tokens.
 
 ## Evidence
 
-- [releaseOrMint](https://etherscan.io/address/0x0e9ca42bc60be25f9a67f52173067cc0bb405bb5#code) pays only for an off-ramp the router lists, such as [this one](https://etherscan.io/address/0x66d84feded0e51aeb47ced1bb2fc0221ae8d7c12#code), whose [commit store](https://etherscan.io/address/0x9b9ec8e26955c034828bbd78e22ab258d983dcdb#code) checks signers with ECDSA.
-- It then [sends the amount](https://etherscan.io/address/0x0e9ca42bc60be25f9a67f52173067cc0bb405bb5#code) in the message to its receiver.
-- The pool's [owner](https://etherscan.io/address/0xf9862efc1704ac05e687f66e5cd8c130e5663ce2#code) can set its router; the router's off-ramps decide what a valid message is.
+- [releaseOrMint](https://etherscan.io/address/0xecf61d6faa3b9fae7195af3bc9891450c1733f78#code) pays only for an off-ramp the router lists, such as [this one](https://etherscan.io/address/0x66d84feded0e51aeb47ced1bb2fc0221ae8d7c12#code), whose [commit store](https://etherscan.io/address/0x9b9ec8e26955c034828bbd78e22ab258d983dcdb#code) checks signers with ECDSA.
+- It then [sends the amount](https://etherscan.io/address/0xecf61d6faa3b9fae7195af3bc9891450c1733f78#code) in the message to its receiver.
+- The pool's [owner](https://etherscan.io/address/0x1e482b60bf19cb1cc859389e0ea3ded153f16bd7#code) can set its router; the router's off-ramps decide what a valid message is.
 
 ## Reviewer notes
 
@@ -181,13 +209,13 @@ releaseOrMint calls _validateReleaseOrMint: the source chain must be supported, 
 
 ### Checks
 
-- eth_getCode at block 26,590,000: 15,453 bytes
+- eth_getCode at block 26,590,000: 15,092 bytes
 - EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone
 - not a proxy: no DELEGATECALL opcode and no upgradeTo, upgradeToAndCall or upgrade selector
-- owner() at block 26,590,000: 0xf9862efc1704ac05e687f66e5cd8c130e5663ce2
-- Sourcify/Blockscout for 0x0e9ca42bc60be25f9a67f52173067cc0bb405bb5: verified, name LockReleaseTokenPool
-- value at block 26,590,000: 0.00 ETH + 1 priced token = $17,927,713
-- The pool holds 20,061,224 apxUSD (the balance check), priced by tools/tokens.json's apxUSD entry (#2076).
+- owner() at block 26,590,000: 0x1e482b60bf19cb1cc859389e0ea3ded153f16bd7
+- Sourcify/Blockscout for 0xecf61d6faa3b9fae7195af3bc9891450c1733f78: verified, name LockReleaseTokenPool
+- value at block 26,590,000: 0.00 ETH + 1 priced token = $164,690,933
+- The pool holds 165,319,665 USDf (the balance check), priced by tools/tokens.json's USDf entry (#2076).
 - No card or review row on this address before.
 - Inbound rate limits were not read; other lanes the router lists for this pool were not read.
 - Rated MEDIUM: a fix needs new commit verification in CCIP and a router or pool change (several parties).
@@ -195,4 +223,4 @@ releaseOrMint calls _validateReleaseOrMint: the source chain must be supported, 
 ### History
 
 - 2026-12-11: scaffolded by tools/new_finding.py at block 26590000.
-- 2026-12-12: value re-run at the block with tokens.json's apxUSD entry (#2076): $17,927,713, was 0.
+- 2026-12-12: value re-run at the block with tokens.json's USDf entry (#2076): $164,690,933, was 0.

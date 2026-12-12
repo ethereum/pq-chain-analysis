@@ -2,7 +2,7 @@
 id: lockreleasetokenpool-9054f2df-ccip-commit-signers
 format: 2
 title: CCIP's OVER pool releases OVER on quantum-forgeable commit signatures
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: Forged commit signatures let an off-ramp release the pool's tokens; the fix needs new commit verification.
 category: quantum-exposure
@@ -130,6 +130,22 @@ checks:
   for:
   - what
   - evidence-1
+- id: rmn-proxy
+  call: '0x9054f2df5f2ac59b39a175c27a00165989d17d2b'
+  fn: getRmnProxy()(address)
+  is: '0x411de17f12d1a34ecc7f45f49844626267c75e81'
+  says: the pool reads its curse state from the RMN proxy at 0x411de17f
+  for:
+  - what
+- id: uncursed
+  call: '0x411de17f12d1a34ecc7f45f49844626267c75e81'
+  fn: isCursed(bytes16)(bool)
+  args:
+  - '0x0000000000000000dda641cfe44aff82'
+  is: false
+  says: the RMN does not curse the lane, so a release can run at block
+  for:
+  - what
 - id: recover
   source: '0xdac3a82cc5e7c137bf28e6ef4f68f29d66205ffe'
   file: src/v0.8/ccip/ocr/OCR2Base.sol
@@ -158,7 +174,13 @@ sources:
   date: 2026-12-11
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a268f4-f8c2-726d-b3f5-8e60ecb94c33, Z.ai GLM"
+  date: 2026-12-12
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks pass: release runs only under a CommitStore root on f+1 ECDSA signers, the lane is uncursed at block, and the owner can change the router, so MEDIUM fits."
+  claims: "833b442ce2920673d0129f9b74bfc0bdd83fd182473bd5230283967cd2eb857f"
 related:
 - commitstore-dac3a82c-rotate-signer-before-migrating
 ---

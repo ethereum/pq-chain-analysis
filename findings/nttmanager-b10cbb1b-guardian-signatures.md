@@ -2,7 +2,7 @@
 id: nttmanager-b10cbb1b-guardian-signatures
 format: 2
 title: Ternoa's Capsule Coin bridge releases locked supply on forgeable keys
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: Forged guardian signatures release locked CAPS; the fix needs a post-quantum verifier that does not exist yet.
 category: quantum-exposure
@@ -243,6 +243,13 @@ checks:
   - project
 related:
 - wormhole-98f3c9e6-guardian-signatures
+reviews:
+- who: "skylenet:T-01a268f4-f8c2-726d-b3f5-8e60ecb94c33, Z.ai GLM"
+  date: 2026-12-12
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks pass: locking mode safeTransfers CAPS from the manager balance on one Wormhole transceiver approval, core bridge quorum 13 of 19 ecrecover; owner can upgrade, so MEDIUM fits."
+  claims: "18d0e4cfd1e3fa4e3a26cee37c3a8582c4c2d359dbffda15849010d419eba55a"
 ---
 
 ## What happens
