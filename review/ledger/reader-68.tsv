@@ -140,3 +140,20 @@ at	key	who	step	outcome	detail
 2026-12-12T21:57:22Z	rotate-signer-before-migrating|0xbe097e6e6db8dbac460cb8c89bad0af28296d0b3	reader-68	file	kept	findings/contract-be097e6e-rotate-signer-before-migrating.md
 2026-12-12T21:57:22Z	signed-shortcut-lost|0x0c93a0fcee300f86a7913c85620db6543d1f1c9c	reader-68	file	kept	findings/wweth-0c93a0fc-signed-shortcut-lost.md
 2026-12-12T21:57:22Z	signed-shortcut-lost|0xa0390845cd597443179a991f5fb7e8a668cf8888	reader-68	file	kept	findings/contract-a0390845-signed-shortcut-lost.md
+2026-12-12T22:02:15Z	rotate-signer-before-migrating|0xb9de5840469185bc07c217077685fa1eec7b362f	reader-68	take		
+2026-12-12T22:02:15Z	rotate-signer-before-migrating|0xc19fe671cb7bae0641cd940550bb6398ef68dad4	reader-68	take		
+2026-12-12T22:02:15Z	signed-shortcut-lost|0x94fa997a5af710b7d896eb2a0582051ac9a513f7	reader-68	take		
+2026-12-12T22:06:25Z	rotate-signer-before-migrating|0xb9de5840469185bc07c217077685fa1eec7b362f	a-b9de5840	author	not-affected	not-affected
+2026-12-12T22:06:40Z	rotate-signer-before-migrating|0xc19fe671cb7bae0641cd940550bb6398ef68dad4	a-c19fe671	author	not-affected	not-affected
+2026-12-12T22:07:31Z	rotate-signer-before-migrating|0x40d16a860e295fb4e096cdb5e99c32721194add4	reader-68	add		The proxy that runs implementation 0xb9de5840's CrossChainBridgeMessenger code; its own default admin sets the witness and attestor keys.
+2026-12-12T22:08:03Z	signed-shortcut-lost|0x94fa997a5af710b7d896eb2a0582051ac9a513f7	a-94fa997a	author	not-affected	not-affected
+2026-12-12T22:08:39Z	rotate-signer-before-migrating|0xc19fe671cb7bae0641cd940550bb6398ef68dad4	r-c19fe671	refuter	agree	
+2026-12-12T22:08:45Z	signed-shortcut-lost|0xeb2c61b7199214b868e776a6ff062e57ef095be5	reader-68	add		The UUPS proxy (NOT A HOTEL COIN, NAC) that runs implementation 0x94fa997a's permit with its own state.
+2026-12-12T22:08:55Z	rotate-signer-before-migrating|0xb9de5840469185bc07c217077685fa1eec7b362f	r-b9de5840	refuter	agree	
+2026-12-12T22:09:51Z	rotate-signer-before-migrating|0xc19fe671cb7bae0641cd940550bb6398ef68dad4	r-c19fe671	refuter	agree	
+2026-12-12T22:10:47Z	rotate-signer-before-migrating|0xb9de5840469185bc07c217077685fa1eec7b362f	r-b9de5840	refuter	agree	
+2026-12-12T22:10:51Z	signed-shortcut-lost|0x94fa997a5af710b7d896eb2a0582051ac9a513f7	r-94fa997a	refuter	agree	
+2026-12-12T22:11:07Z	rotate-signer-before-migrating|0xc19fe671cb7bae0641cd940550bb6398ef68dad4	reader-68	reader	removed	CRTGhosts: the only signed path is the free claim in mint, which reverts on the supply cap before reading a signature. At the block totalSupply equals the constant MAX_SUPPLY of 10,000. There is no burn, no upgrade, and no setter touches the supply, so nothing can reopen it. Two refuters agreed.
+2026-12-12T22:11:08Z	rotate-signer-before-migrating|0xb9de5840469185bc07c217077685fa1eec7b362f	reader-68	reader	removed	CrossChainBridgeMessenger implementation only: initializers locked (slot 0 is 0xff), no default admin and none pending, so no witness or attestor key can be set here. The code in use runs at proxy 0x40d16a86, which has its own row. Two refuters agreed.
+2026-12-12T22:11:19Z	rotate-signer-before-migrating|0xb9de5840469185bc07c217077685fa1eec7b362f	reader-68	file	removed	findings/crosschainbridgemessenger-b9de5840-rotate-signer-before-migrating.md
+2026-12-12T22:11:19Z	rotate-signer-before-migrating|0xc19fe671cb7bae0641cd940550bb6398ef68dad4	reader-68	file	removed	findings/crtghosts-c19fe671-rotate-signer-before-migrating.md
