@@ -146,6 +146,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: confirmReceivedWithSig requires ecrecover signer == o.buyer (EscrowSplitETH_V3.sol:252-253); confirmReceived (230) and buyerRelease (260) do the same act by direct call"
   claims: "b47c25ab73e261e3618ae45f3f8a2d9b13a74001027eb2fa301d4de0f4c8f2bf"
+- who: "parithosh:01a25f3a-cd7a, GLM"
+  date: 2026-12-12
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: confirmReceivedWithSig requires ecrecover to equal the order's buyer (EscrowSplitETH_V3.sol:62, 252-255) while confirmReceived and buyerRelease do the same act by direct call; the 21-day deadline and escrow balance re-read ok"
+  claims: "b47c25ab73e261e3618ae45f3f8a2d9b13a74001027eb2fa301d4de0f4c8f2bf"
 related: []
 ---
 

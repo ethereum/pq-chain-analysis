@@ -113,6 +113,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: trade() (Excalibur.sol:134) accepts orders[user][hash] or ecrecover==user; order() (125-129) posts without a signature, cancel/withdraw need none; no ERC-1271"
   claims: "6e2944d8afa7c927d1b13adda27b8af86cec8bd77bee96a28414a7a25d336405"
+- who: "parithosh:01a25f3a-cd7a, GLM"
+  date: 2026-12-12
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: trade() accepts orders[user][hash] or ecrecover == user (Excalibur.sol:134) with no ERC-1271 path, and order(), cancelOrder and withdraw need no signature; deposits credited to callers re-read ok"
+  claims: "6e2944d8afa7c927d1b13adda27b8af86cec8bd77bee96a28414a7a25d336405"
 related: []
 ---
 

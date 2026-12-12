@@ -137,6 +137,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: verify requires signer == ecrecover (NativeMetaTransaction.sol:136-137); msgSender falls back to msg.sender (ContextMixin.sol:12), so mint/approve/transferFrom work directly; state 1, not paused"
   claims: "43e339762f275a31cb0a69b01bfa6d5747ec16ac37acfb4dad3649660fd53c51"
+- who: "parithosh:01a25f3a-cd7a, GLM"
+  date: 2026-12-12
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: verify compares ecrecover with the named user (NativeMetaTransaction.sol:136-137) and msgSender falls back to msg.sender (ContextMixin.sol:12), so mint, transferFrom and approve stay open by direct call; state 1 and not paused re-read ok"
+  claims: "43e339762f275a31cb0a69b01bfa6d5747ec16ac37acfb4dad3649660fd53c51"
 related: []
 ---
 
