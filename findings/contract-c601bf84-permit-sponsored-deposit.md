@@ -2,7 +2,7 @@
 id: contract-c601bf84-permit-sponsored-deposit
 format: 2
 title: Rent's second Desk paymaster pays gas for buyers on ECDSA-only permits
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: Forged buyer permits would get gas paid from the Desk's EntryPoint deposit; the fix is an upgrade by the admin key.
 category: quantum-exposure
@@ -107,37 +107,17 @@ checks:
   is: '0x'
   says: anyone may add to the Desk's deposit at EntryPoint v0.8
   for: [evidence-2, notes]
-- id: deposited-once
-  logs: '0x4337084d9e255ff0702461cf8895ce9e3b5ff108'
-  topic: '0x2da466a7b24304f47e87fa2e1e5a81b9831ce54fec19055ce277ca2f39ba42c4'
-  topics:
-  - '0x000000000000000000000000c601bf84324dd7704a14be55616d22a744cf40f0'
-  from: 26576980
-  count: 1
-  has: '00b1a2bc2ec50000'
-  says: from the Desk's first block to the pinned block, the EntryPoint recorded one deposit for it, of 0.05 ETH
-  for: [notes]
-- id: withdrawn-once
-  logs: '0x4337084d9e255ff0702461cf8895ce9e3b5ff108'
-  topic: '0xd1c19fbcd4551a5edfb66d43d2e337c04837afda3482b42bdf569a8fccdae5fb'
-  topics:
-  - '0x000000000000000000000000c601bf84324dd7704a14be55616d22a744cf40f0'
-  from: 26576980
-  count: 1
-  has: 'cf1959eb8c004c30e4636b05a6dd741f6109f617'
-  says: and one withdrawal, to 0xcf1959eb
-  for: [notes]
 - id: fund-tx
   tx: '0xa38a86d2d4e55ca85fe23827691cacb19947509a64eeb8c04fabfb0aa8f25ace'
   to: '0xc601bf84324dd7704a14be55616d22a744cf40f0'
   ok: true
-  says: the deposit came through the Desk's fund() (0xb60d4288)
+  says: 0xcf1959eb funded the Desk through its fund() (0xb60d4288)
   for: [notes]
 - id: takeback-tx
   tx: '0xf79a6b36d6570bf1c50e4e822f8988b4f5820c58bd9f90a9a1f190ee9ff41c5d'
   to: '0x9f29bd2bd21cda63360b3ae35f41e388789f83cc'
   ok: true
-  says: the withdrawal came through the funders' book's takeBack (0x4783424d)
+  says: and later took part back through the funders' book's takeBack (0x4783424d)
   for: [notes]
 - id: book
   bytecode: '0xe8c5809a317848fc58bde216fd237372919658cc'
@@ -229,18 +209,58 @@ checks:
   is: false
   says: the admin contract's upgrade right has not ended
   for: [justification]
+- id: count-spent
+  bytecode: '0xe8c5809a317848fc58bde216fd237372919658cc'
+  has: '601154604435811115612aa257612a1f90604435906143b1565b905b81601155'
+  says: validation lowers the count (slot 0x11) by the operation's maximum cost before the reserve guard reads it
+  for: [notes]
+- id: module-admin
+  storage: '0xdcd16569778b47f7a2b84b9c72262911bfe87478'
+  slot: '0xb53127684a568b3173ae13b9f8a6016e243e63b6e8ee1178d6a717850b5d6103'
+  is: '0x0000000000000000000000004841eb2b445e1ee2da4d88756f3a08f24f33376f'
+  says: the rental module is a proxy of the same admin 0x4841eb2b
+  for: [justification, action, notes]
+- id: lock-closed
+  call: '0x14f63914aac39eefc8184ecc62a2431cdc676b8a'
+  data: '0xf83d08ba'
+  from: '0xcf1959eb8c004c30e4636b05a6dd741f6109f617'
+  reverts_with: 'DineSetup: first hour started'
+  says: DINE's setup contract can no longer end DINE's setup, which minting needs
+  for: [notes]
+- id: bound-at
+  call: '0xc601bf84324dd7704a14be55616d22a744cf40f0'
+  data: '0x52b7512c0000000000000000000000000000000000000000000000000000000000000060abababababababababababababababababababababababababababababababab00000000000000000000000000000000000000000000000000038d7ea4c6800000000000000000000000000070997970c51812dc3a010c7d01b50e0d17dc79c8000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001200000000000000000000000000000000000000000000000000000000000000140000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000044000000000000000000000000000000000000000000000000000000000000004c0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000002c4b61d27f600000000000000000000000067586010a38776a63f4c74fbbcd7098416a060f70000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000002245c2755c0000000000000000000000000f39fd6e51aad88f6f4ce6ab8827279cfffb922660000000000000000000000000000000000000000000000056bc75e2d63100000000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000d3c21bcecceda1000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001a0000000000000000000000000000000000000000c9f2c9cd04674edea40000000ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff000000000000000000000000000000000000000000000000000000000000001b6c00cb4864b208766a3084011d8561db5302ac31f733eb8a388ea39a69917f526afec86b428b6a4b9a11d3cc37edaf1046943249cca2cf1b7b38ac6cf997eeae000000000000000000000000c601bf84324dd7704a14be55616d22a744cf40f00000000000000000000000000000000000000000000000008ac7230489e800000000000000000000000000000000000000000000000000000000000000000041e30897dc8ff0b2a517dc29d1e979d387f4bfe162e14a805d84f65939495e221338139a56d5da91b22e394372151e3404797e645dac32b1cd6395a89cc85ab04a1b0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000048c601bf84324dd7704a14be55616d22a744cf40f0000000000000000000000000000186a00000000000000000000000000000c35000000018000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000'
+  from: '0x4337084d9e255ff0702461cf8895ce9e3b5ff108'
+  override: {"0x70997970c51812dc3a010c7d01b50e0d17dc79c8":{"code":"0xef0100e6cae83bde06e4c305530e199d7217f42808555b"},"0x7277e20423d62b5bc0511c2546b168a80c0b4633":{"stateDiff":{"0x723077b8a1b173adc35e5f0e7e3662fd1208212cb629f9c128551ea7168da722":"0x00000000000000000000000000000000000000000052b7d2dcc80cd2e4000000"}},"0xc601bf84324dd7704a14be55616d22a744cf40f0":{"stateDiff":{"0x0000000000000000000000000000000000000000000000000000000000000011":"0x000000000000000000000000000000000000000000000000005c5edcbc290000"}},"0x4337084d9e255ff0702461cf8895ce9e3b5ff108":{"stateDiff":{"0xca0c455755ce8e9c23e240dbb86d4c462f9b86bca1302cc90a1ca1c133183031":"0x000000000000000000000000000000000000000000000000006a94d74f430000"}}}
+  is: '0x0000000000000000000000000000000000000000000000000000000000000040000000015180000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000e0000000000000000000000000000000000000000000000000000000000000002a000000000000000000000000000000000000000000000000000000000000001800000000000000000000000070997970c51812dc3a010c7d01b50e0d17dc79c800000000000000000000000000000000000000000000000000038d7ea4c6800000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c350'
+  says: with the count set to 0.026 ETH, a rental with a maximum cost of 0.001 ETH is still sponsored
+  for: [what, evidence-2, notes]
+- id: bound-over
+  call: '0xc601bf84324dd7704a14be55616d22a744cf40f0'
+  data: '0x52b7512c0000000000000000000000000000000000000000000000000000000000000060abababababababababababababababababababababababababababababababab00000000000000000000000000000000000000000000000000038d7ea4c6800000000000000000000000000070997970c51812dc3a010c7d01b50e0d17dc79c8000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001200000000000000000000000000000000000000000000000000000000000000140000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000044000000000000000000000000000000000000000000000000000000000000004c0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000002c4b61d27f600000000000000000000000067586010a38776a63f4c74fbbcd7098416a060f70000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000002245c2755c0000000000000000000000000f39fd6e51aad88f6f4ce6ab8827279cfffb922660000000000000000000000000000000000000000000000056bc75e2d63100000000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000d3c21bcecceda1000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001a0000000000000000000000000000000000000000c9f2c9cd04674edea40000000ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff000000000000000000000000000000000000000000000000000000000000001b6c00cb4864b208766a3084011d8561db5302ac31f733eb8a388ea39a69917f526afec86b428b6a4b9a11d3cc37edaf1046943249cca2cf1b7b38ac6cf997eeae000000000000000000000000c601bf84324dd7704a14be55616d22a744cf40f00000000000000000000000000000000000000000000000008ac7230489e800000000000000000000000000000000000000000000000000000000000000000041e30897dc8ff0b2a517dc29d1e979d387f4bfe162e14a805d84f65939495e221338139a56d5da91b22e394372151e3404797e645dac32b1cd6395a89cc85ab04a1b0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000048c601bf84324dd7704a14be55616d22a744cf40f0000000000000000000000000000186a00000000000000000000000000000c35000000018000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000'
+  from: '0x4337084d9e255ff0702461cf8895ce9e3b5ff108'
+  override: {"0x70997970c51812dc3a010c7d01b50e0d17dc79c8":{"code":"0xef0100e6cae83bde06e4c305530e199d7217f42808555b"},"0x7277e20423d62b5bc0511c2546b168a80c0b4633":{"stateDiff":{"0x723077b8a1b173adc35e5f0e7e3662fd1208212cb629f9c128551ea7168da722":"0x00000000000000000000000000000000000000000052b7d2dcc80cd2e4000000"}},"0xc601bf84324dd7704a14be55616d22a744cf40f0":{"stateDiff":{"0x0000000000000000000000000000000000000000000000000000000000000011":"0x000000000000000000000000000000000000000000000000005c5edcbc28ffff"}},"0x4337084d9e255ff0702461cf8895ce9e3b5ff108":{"stateDiff":{"0xca0c455755ce8e9c23e240dbb86d4c462f9b86bca1302cc90a1ca1c133183031":"0x000000000000000000000000000000000000000000000000006a94d74f430000"}}}
+  reverts_with: 'Desk: ETH kept for fights'
+  says: one wei less is refused, so a rental's maximum cost may not take the count below the 0.025 ETH reserve
+  for: [what, evidence-2, notes]
 sources:
 - who: "skylenet:T-01a26510-05ef-756d-a07b-54eb17844cb1"
   date: 2026-12-11
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a268eb-b31c-7271-9eeb-465fa927f9f1, Claude (Anthropic)"
+  date: 2026-12-12
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: override runs: valid permit passes the module, wrong one refused; count bound runs show nothing above the 0.025 ETH reserve; Desk and module upgradeable by 0x4841eb2b's key"
+  claims: "31675212fcc0f140e37836368a507e7e59369174b9ea2a1283ac52f92db3aa89"
 related: [contract-dcd16569-ecdsa-only-token-permit]
 ---
 
 ## What happens
 
-This Desk is a paymaster for Rent's channels on EntryPoint v0.8. Its rental module takes a buyer's ERC-2612 permit, checked only with ecrecover, as an approval. A forged permit gets gas paid from the Desk's deposit above a fixed reserve. Dormant: the deposit is at the reserve and DINE has no supply.
+This Desk is an EntryPoint v0.8 paymaster for Rent's channels; its rental module takes a buyer's ERC-2612 permit, checked with ecrecover only, as an approval. A forged permit gets gas paid from its deposit above a reserve. Dormant: the deposit is at the reserve; only an upgrade gives DINE supply.
 
 ## Evidence
 
@@ -251,21 +271,20 @@ This Desk is a paymaster for Rent's channels on EntryPoint v0.8. Its rental modu
 
 ### Mechanism
 
-The proxy 0xc601bf84 delegatecalls 0xe8c5809a (EIP-1967 slot), the same logic as the Desk 0xf35df448 with other fixed addresses. Its validatePaymasterUserOp CALLs the rental module 0xdcd16569, an address fixed in the logic, so only a Desk upgrade changes which module it trusts. The module counts a buyer's ecrecover-checked permit as allowance and never submits it. The Desk sponsors only if its counted deposit (slot 0x11) less the operation's cost stays at least 0.025 ETH. The proxy admin 0x4841eb2b is the module's: its key 0x594aa03b announces an upgrade, carried out after 12 hours. That key is also the Desk's owner().
+The proxy 0xc601bf84 delegatecalls 0xe8c5809a (EIP-1967 slot), the same logic as the Desk 0xf35df448 with other fixed addresses. Its validatePaymasterUserOp CALLs the rental module 0xdcd16569, an address fixed in the logic. The module counts a buyer's ecrecover-checked permit as allowance and never submits it. The Desk then lowers its counted deposit (slot 0x11) by the operation's maximum cost and refuses a rental if less than 0.025 ETH is left, so rentals draw at most the count less that reserve; its hourly and per-account caps only lower this.
+
+Who can change the permit check: the Desk and the module are both proxies of the admin 0x4841eb2b, whose key 0x594aa03b announces an upgrade, carried out after 12 hours; the right has not ended. That key is also the Desk's owner().
 
 ### Checks
 
-- Header facts at block 26,590,000. The Desk holds no ETH; no ERC-20, ERC-721 or ERC-1155 transfer to it is logged from its first block (26,576,980) to the block. DINE balance 0.
-- Its money is the EntryPoint v0.8 deposit: 0.025 ETH (25000000000000000 wei, 18 decimals), unstaked. 0xcf1959eb funded 0.05 ETH through fund() and took 0.025 ETH back through the funders' book 0x9f29bd2b, which records it as funder of entry 0.
-- Runs at the block with a state override (buyer given DINE, host wallet given the Dine wallet's EIP-7702 code), from EntryPoint v0.8: a valid permit passes the module and the Desk refuses ("ETH kept for fights"); a wrong one is refused with the module's reason; with deposit and count at 0.03 ETH the valid permit is sponsored.
-- Path state: dormant on two guards. The count equals the reserve; anyone reopens it with depositTo and countDeposit(). DINE's totalSupply is 0 and minter() is zero; whether DINE can still gain supply is the module card's question.
+- Header facts at block 26,590,000. The Desk holds no ETH; no ERC-20, ERC-721 or ERC-1155 transfer to it is logged from its first block (26,576,980) to the block. DINE balance 0. Both addresses here are the proxies in use, so the card stays on 0xc601bf84.
+- Its money is the EntryPoint v0.8 deposit: 0.025 ETH (25000000000000000 wei, 18 decimals), unstaked. 0xcf1959eb funded it through fund() and took part back through the funders' book 0x9f29bd2b, which records it as funder of entry 0. Whose money it is is not established; the rating does not depend on it.
+- Runs at the block with a state override (buyer given DINE, host wallet given the Dine wallet's EIP-7702 code), from EntryPoint v0.8: a valid permit passes the module and the Desk refuses ("ETH kept for fights"); with deposit 0.03 ETH and count 0.026 ETH a 0.001 ETH maximum cost passes and one wei less of count is refused, so rentals stop at the reserve; a wrong one is refused with the module's reason; with deposit and count at 0.03 ETH the valid permit is sponsored.
+- Path state: dormant on two guards. The count equals the reserve; anyone reopens it with depositTo and countDeposit(). DINE (0x7277e204) has no supply and no minter, and its setup can no longer end, so only an upgrade by 0x4841eb2b gives a buyer DINE (contract-dcd16569-ecdsa-only-token-permit).
 - The Desk's owner-only withdrawal (0xbed9d861) reaches only the stake, which is 0.
-
-### Questions
-
-- Whose money the deposit is: its only funder 0xcf1959eb also sent the transactions in which the admin contract 0x4841eb2b set up this Desk, but no check ties it to the operator's key.
-- How much a forged permit can spend once reopened: the Desk also caps sponsorship per hour and per call; only the reserve was run.
+- Rating, steps 1-3: forged permits spend the Desk's EntryPoint deposit above the reserve. That is nothing at the block, but any refill of the deposit reopens it, and value never sets the rating; nothing else pays these sponsorships, so LOW does not apply. The fix is an upgrade by the admin's key (MEDIUM).
 
 ### History
 
 - 2026-12-11: scaffolded by tools/new_finding.py at block 26590000 (task #1902), from the lead in task #1856: the money holder behind the rental module's permit check gets its own entry.
+- 2026-12-12: checked by casparschwa:T-01a268eb-b31c-7271-9eeb-465fa927f9f1 (task #1972): the reserve bound run, nothing above it at the block; the module's upgrade path and DINE's closed setup added; MEDIUM stands; questions closed.
