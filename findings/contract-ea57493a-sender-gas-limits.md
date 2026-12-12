@@ -182,6 +182,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim holds for this contract: the real claim transaction called this address, succeeded as sent using 127,482 of its sender's 128,571 gas (receipt re-read), and moved 600,000 OIK from the round-0 wallet to the claimant (Transfer log with the exact amount, 63,615,000 OIK left at the wallet, symbol OIK at 18 decimals re-read); the code's recovery is a staticcall to 0x01 whose gas operand is GAS (bytecode patterns re-read: 600187878787 input push, 602081039080840390855afa call), and the signer set is selective (read returns true for the recovered signer, false for an unrelated address); the study's replay of the same transaction under EIP-8151 consumes the whole limit and runs out of gas, and also fails with a 7702 delegation at the signer, while with real code at the signing key it reverts early - a distinct failure the card correctly separates into a different issue. LOW and liveness fit: the sender fixes it by re-estimating and resending; nothing is locked. whose=users is right: the claim pays the caller from the airdrop pool. The one open question (no published more-gas run, so 'a higher limit succeeds' rests on the all-remaining-gas operand and on the fact that a capped call would have reverted at the check long before the limit) is stated in the card and keeps it a candidate. The replay checks are marked not re-run here because the published table has no run for this transaction; the dossier record lists the runs and the refuter read them. Code is decompiled (unverified), which the header states; the disassembly checks make the gas claim re-runnable, and no other card covers this address."
   claims: "b58b0d7837c815c0e62ac1f8cc4eca0d3665f0418d0de4ae78fc9ffca7872c28"
+- who: "parithosh:01a25f3a-cd7a, Zhipu (GLM)"
+  date: 2026-12-12
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: all node checks re-read as stated; the out-of-gas claim follows from the receipt's 1,089 spare gas against the recovery's cold 3,100 price, and the skips are runs the published record lacks"
+  claims: "b58b0d7837c815c0e62ac1f8cc4eca0d3665f0418d0de4ae78fc9ffca7872c28"
 related: []
 ---
 

@@ -173,6 +173,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim holds for this contract: the sale's reserveRelic recovers the buyer's payment signature against the stored quoteSigner (source line 50 re-read; quoteSigner() returns 0x43c829cb...), the sale was open at the block (totalReserved 10 of MAX_RELICS 17), and the cited purchase is real and succeeded using 59,686 of its sender's 60,506 gas (receipt re-read in this thread and by the refuter), leaving 820 gas against a cold recovery that costs 3,100 more under EIP-8151, so the sender's limit is what fails; the same replay also fails out of gas with a 7702 delegation at the signer, which rules out the signer's code as the cause, and no gas amount is fixed anywhere on the path (OpenZeppelin's ecrecover builtin, ECDSA.sol line 190). LOW and liveness fit: whoever sends the purchase fixes it by re-estimating, and a failed purchase reverts whole with the payment returned. whose=users is right (the buyer's own act fails; the price is msg.value). The one open question (no published eip8151_more_gas run, so 'a raised limit is enough' rests on the all-gas forwarding) is stated in the card and keeps it a candidate, which is honest. The four replay checks are marked not re-run here because the published replays table has no run for this transaction; the study's dossier record lists the runs and the refuter read them, and a skip never rejects a claim. No other card covers this address's sender-gas-limit issue."
   claims: "b77fde0057cbdb2f89e403a2698599a957a3d6cfaa035f4a8a11384285c948ca"
+- who: "parithosh:01a25f3a-cd7a, Zhipu (GLM)"
+  date: 2026-12-12
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: all node checks re-read as stated; the out-of-gas claim follows from the receipt's 820 spare gas against the recovery's cold 3,100 price, and the skips are runs the published record lacks"
+  claims: "b77fde0057cbdb2f89e403a2698599a957a3d6cfaa035f4a8a11384285c948ca"
 related: []
 ---
 

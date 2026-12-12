@@ -172,6 +172,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim holds for this contract: burn requires the signature to recover to the stored backAuthority (source lines 2732-2743 re-read) with a plain ecrecover call and no gas constant (line 2511, not PQ-14); the key is set (0x8734a7ea, codeless, nonce 0) and only the owner (0x17ccc50d, nonce 119) can replace it via updateBackAuthority (lines 2641-2642 behind the owner gate); mint is a direct caller comparison against mintAuthority and is untouched by the change; the burn transaction succeeded at block 17,109,664 (receipt re-read in this thread and by the refuter), and the dormancy is now stated on the card with a check: the collection's latest traced call is a transfer between holders, the last recorded burn ran in 2023, and the live owner can restart burns by setting a fresh key - a dormant path a live owner could restart, which is exactly a PQ-17 notice that states its dormancy. The two refuter objections (the evidence bullet's block number, and the previously unstated dormancy) were corrected by the reader and re-submitted. INFORMATIONAL fits; whose left empty is honest since nothing on chain shows who holds the key. No other card covers this address."
   claims: "b8fcec9f13ba0dfaae63103fd83200e297aa06f09aa53d56bd94bab25f690161"
+- who: "parithosh:01a25f3a-cd7a, Zhipu (GLM)"
+  date: 2026-12-12
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the burn source line, the stored plain key, the owner-only updateBackAuthority and the dormant burn path all re-read as the card states at the block; the only skip is a written reference"
+  claims: "b8fcec9f13ba0dfaae63103fd83200e297aa06f09aa53d56bd94bab25f690161"
 related: []
 ---
 

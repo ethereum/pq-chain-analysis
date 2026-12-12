@@ -207,6 +207,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim holds for this contract: the allowance mint recovers its signature with ECDSA and requires the stored signer (SignedAllowance.sol line 86 re-read), no ERC-1271 selector in either form exists in the bytecode, setAllowancesSigner is owner-only (lines 179-181) and the owner (0xec680ed0..., 72 transactions, no code) is live; the stored signer 0xf6d5c938... is a codeless account that never sent a transaction, so the key is presumed live; the allowlist mint is closed at the block (tier 0 against a required tier 2) but setTier (owner-only, lines 173-175) can reopen it, the reveal has not started (requestId 0) and only 1,021 of the 7,000 fixed cap are minted, so the dormancy is correctly stated as reopenable rather than the code being called dead; the cited January 2023 transaction shows the signed path really ran and recovered the stored signer. PQ-17 (a stored key a function replaces) and INFORMATIONAL fit: nothing breaks unless the signer's account takes real code, the holder rotates the key first, and an EIP-7702 delegation keeps working; a public tier mint would be a different act, not a PQ-19 direct path. whose is left empty honestly - nothing establishes who holds the signer key. No other card covers this address."
   claims: "6574a1e6b8a564d1f65ff0316960aa6bdef60ae0eb7955ae2b5fc1b2bbb44858"
+- who: "parithosh:01a25f3a-cd7a, Zhipu (GLM)"
+  date: 2026-12-12
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the recover line, the owner-only setter, the plain-key signer and the dormant tier-0 mint all re-read as the card states at the block, and the live owner can rotate the key first"
+  claims: "6574a1e6b8a564d1f65ff0316960aa6bdef60ae0eb7955ae2b5fc1b2bbb44858"
 related: []
 ---
 

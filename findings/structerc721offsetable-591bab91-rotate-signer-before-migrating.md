@@ -195,6 +195,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim holds for this contract: the proxy's implementation is fixed in its code (constant at line 49, implementation() re-read) and verified; privateMint recovers the allowlist signature with ECDSA over the buyer's address and requires the stored config.signer (implementation source lines 311-314 re-read), with no ERC-1271 selector anywhere in the 23,528-byte code (refuter check); setConfig is owner-only, writes the signer, status and prices, and nothing locks it, so the live owner (no code, 75 transactions) can reopen allowlist minting with maxSupply 20 preserved - the path is dormant (status 0, prices 0, maxPerAddress 0, totalSupply 0, 0 ETH) but not closed for good, which is exactly the line between this notice and the removed closed-mint rows. The signer 0xac3b38bb... is codeless with nonce 0, presumed live; PQ-17 and INFORMATIONAL fit (a stored key one function replaces; nothing breaks until that account takes real code; an EIP-7702 delegation keeps working). The signed message being only the buyer's address makes the mint signer the key at risk, and the action rightly goes to the owner who can set a new signer. whose left empty is honest. The header's proxy_of and upgradeable are stated with the checks that back them, as the format asks when the tool read nothing. No other card covers this address."
   claims: "9dcbf5d9a12a1e065cee900c44c2219a129dd65ebd0c60758265d3e8334b34d2"
+- who: "parithosh:01a25f3a-cd7a, Zhipu (GLM)"
+  date: 2026-12-12
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the recover line, the fixed-implementation proxy, the closed config, the plain-key signer and the never-minted supply all re-read as the card states at the block"
+  claims: "9dcbf5d9a12a1e065cee900c44c2219a129dd65ebd0c60758265d3e8334b34d2"
 related: []
 ---
 

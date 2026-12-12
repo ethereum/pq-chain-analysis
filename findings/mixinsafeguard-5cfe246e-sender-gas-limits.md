@@ -302,6 +302,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim holds for this contract: the guard slot of Safe 0xA82bCC5b (a verified 1.4.1 Safe, threshold 2, three owners) holds this address both at the placed transaction's block and at the study block (slot re-read twice); the placed transaction succeeded using 108,026 of its sender's 110,051 gas, its two owner signatures are eth_sign-type and recovered with plain ecrecover over the prefixed hash (Safe.sol line 325), and the guard recovers the first signature (line 62) and, the first not being the observer, the second (line 64), all with all-gas calls (bytecode 9080840390855afa in both the guard and the mastercopy, no 3,000 push in either); the cited transaction summary shows four ecrecover calls recovering the two owners, the first accesses cold, and 3,100 cold exceeds the 2,025 spare, so the sender's limit fails on activation day while all recoveries still succeed (all three owners codeless). The author's eth_call bisect (least passing gas 109,206 at the block before) confirms the limit covers today with only 845 to spare, far under the added price. LOW and liveness fit: the sender re-estimates and resends; the two open questions (no published replay run for the placed transaction, and whether other Safes register this guard, which a mapping scan would answer) keep it a candidate honestly. The Safe's holdings (81,000 XIN at 18 decimals, 750 ETH via Multicall3) re-read correctly and give the reader the stake. No fixed gas amount anywhere, so PQ-18 and not PQ-14; no other card covers this address or issue."
   claims: "85cc69b82d62d253444d1fe05c51335f3ccd6b77312d5beabc749548021e7cae"
+- who: "parithosh:01a25f3a-cd7a, Zhipu (GLM)"
+  date: 2026-12-12
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the guard slot, the code's all-gas recoveries, the plain-key owners and the receipt's 2,025 spare gas all re-read as stated; the first cold recovery alone costs 3,100 more, so the claim holds"
+  claims: "85cc69b82d62d253444d1fe05c51335f3ccd6b77312d5beabc749548021e7cae"
 related: []
 ---
 
