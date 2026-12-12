@@ -1,10 +1,10 @@
 ---
 id: contract-048f625c-bn254-dispute-key-proof
 format: 2
-title: Dine seals dispute answers to BN254 keys that a discrete log opens
+title: This dispute contract opens complaints by a BN254 key's scalar
 status: candidate
 severity: LOW
-justification: A discrete log reads the value a buyer's answer seals; it cannot change a verdict, and nothing is taken through it.
+justification: Dormant (no order exists); the complaint opens for a scalar matching its BN254 key; what that allows is open.
 category: classical-exposure
 pattern: PQ-31
 study:
@@ -65,6 +65,16 @@ checks:
   has: '6331987ee3'
   says: 'the dispatcher carries 0x31987ee3, a seat''s direct complaint'
   for: [what]
+- id: sel-complain-sig
+  bytecode: '0xd2184b50c627b860feb21d1319be26b6bbe84c0b'
+  has: '634ca3b384'
+  says: 'the dispatcher carries 0x4ca3b384, a seat''s signed complaint'
+  for: [notes]
+- id: sel-answer-sig
+  bytecode: '0xd2184b50c627b860feb21d1319be26b6bbe84c0b'
+  has: '630d16f18d'
+  says: 'the dispatcher carries 0x0d16f18d, the buyer''s signed answer'
+  for: [notes]
 - id: complaint-log
   bytecode: '0xd2184b50c627b860feb21d1319be26b6bbe84c0b'
   has: '6044358252606435602083015260018060a01b0316917ff1110075fd9e7cbfd09a146381dcf81dcdd08f9a0dc3da3be5413e9210388559604060043593a4'
@@ -89,6 +99,12 @@ checks:
   bytecode: '0xd2184b50c627b860feb21d1319be26b6bbe84c0b'
   has: '7f30644e72e131a029b85045b68181585d97816a916871ca8d3c208c16d87cfd47600381838181819609090891800914'
   says: tests y*y = x*x*x + 3 modulo the BN254 field prime (MULMOD, ADDMOD), the on-curve test of a key
+  for: [notes]
+- id: no-pairing
+  bytecode: '0xd2184b50c627b860feb21d1319be26b6bbe84c0b'
+  has: '60085afa'
+  absent: true
+  says: no call to the pairing precompile 0x08 appears (the ecMul calls are built as 60075afa)
   for: [notes]
 - id: rev-ecmul
   bytecode: '0xd2184b50c627b860feb21d1319be26b6bbe84c0b'
@@ -142,7 +158,7 @@ checks:
   override: {"0x20de5c0c7c74df6cfa04fb263ba53fe3d9f7e02d": {"code": "0x5f3560e01c63035cbc7914601a5761014060425f396101405ff35b7f035cbc79035cbc79035cbc79035cbc79035cbc79035cbc79035cbc79035cbc795f5260205ffd00000000000000000000000020de5c0c7c74df6cfa04fb263ba53fe3d9f7e02d0000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000f443ff17a07b853f0e6768a647c58e36bf04821ab7c244a41cc5ca632ca6c2080000000000000000000000000000000000000000000000000000000000000000"}, "0x048f625cd6823ca979ea4c889b7927b6b3341690": {"stateDiff": {"0xb8e70a64d72108fbce4f41350ffc3f0b7895fc75c61a02a80e394d0704ccc7d8": "0x000000000000000000000000000000000000000000000000000000006b18caaf", "0xb8e70a64d72108fbce4f41350ffc3f0b7895fc75c61a02a80e394d0704ccc7d9": "0xaab0deb25ec376ed221831305414fcf77cf52e61a272b9aaa03c458ed18027de", "0xb8e70a64d72108fbce4f41350ffc3f0b7895fc75c61a02a80e394d0704ccc7da": "0x245e9f65fec563db74859274ca4e9f83fdacf71e141d6654032dc54834e91f52"}}}
   is: '0x20de5c0c7c74df6cfa04fb263ba53fe3d9f7e02d'
   reverts_with: '0x035cbc79035cbc79035cbc79035cbc79035cbc79035cbc79035cbc79035cbc79'
-  says: 0x182d5116 reports a complaint left unanswered for 600 seconds to the same book entry, for any caller
+  says: 0x182d5116 reports a complaint left unanswered once its window lapses, to the same book entry, for any caller
   for: [notes]
 - id: floor
   call: '0x048f625cd6823ca979ea4c889b7927b6b3341690'
@@ -155,7 +171,7 @@ checks:
   fn: orderCount()(uint256)
   is: '0'
   says: that book holds no order, so nothing can be disputed yet
-  for: [what, evidence-3, notes]
+  for: [what, evidence-3, notes, justification]
 - id: open-today
   call: '0x048f625cd6823ca979ea4c889b7927b6b3341690'
   data: '0xafd86264000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000005ea000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000'
@@ -163,7 +179,7 @@ checks:
   is: '0x00000000000000000000000006ab0e5c05144e0695204891bbffdf87bebaf4da'
   reverts_with: 'Floor: not in a run'
   says: on the real state an open is refused, since no order is in a run; the path is dormant
-  for: [what, evidence-3, notes]
+  for: [what, evidence-3, notes, justification]
 - id: admin-key
   call: '0x42166ee1e6bf0e65fe47a0cff1c330d07c1b740c'
   fn: key()(address)
@@ -181,50 +197,68 @@ checks:
   is: false
   says: 'the admin contract''s upgrade right has not ended'
   for: [action, notes]
+- id: delay
+  call: '0x42166ee1e6bf0e65fe47a0cff1c330d07c1b740c'
+  fn: DELAY()(uint256)
+  is: 43200
+  says: an announced upgrade waits 12 hours
+  for: [notes]
 sources:
 - who: "skylenet:T-01a26a7b-7671-71b0-b089-03d463e89393"
   date: 2026-12-12
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:01a257fe, Claude"
+  date: 2026-12-12
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every stated sentence copies a check's says; dormancy read: orderCount 0 (orders) and open-today reverts 'Floor: not in a run'; open-wrong-secret reverts 'not E's secret'."
+  claims: "bfc3eaec8f8916cf97d0bdb4150933067cfb9fbbba412d07cc394cb95210bd9e"
 related: [contract-048f625c-ecdsa-only-dispute-signature]
 ---
 
 ## What happens
 
-A seat complains about an order with a BN254 key. The buyer answers with a value sealed to that key; whoever shows the key's scalar opens it for a verdict. A BN254 discrete log, about 100 bits, reads the sealed value but cannot change the verdict. No order exists yet.
+An unrelated caller who shows the scalar of the complaint's key opens it; any other scalar is refused. The order book holds no order, so nothing can be disputed yet.
 
 ## Evidence
 
-- [The implementation](https://etherscan.io/address/0xd2184b50c627b860feb21d1319be26b6bbe84c0b#code) multiplies the buyer's point by the complaint key's scalar (ecMul precompile) and unseals the answer with the hash of the product.
-- [The same code](https://etherscan.io/address/0xd2184b50c627b860feb21d1319be26b6bbe84c0b#code) opens a complaint for anyone who shows that scalar; another scalar reverts "Floor: not E's secret", another point "Floor: not the complaint's keys".
-- [The order book](https://etherscan.io/address/0x20de5c0c7c74df6cfa04fb263ba53fe3d9f7e02d#code) a verdict is reported to holds no order, so no complaint can be opened today: the path is dormant.
+- [The implementation](https://etherscan.io/address/0xd2184b50c627b860feb21d1319be26b6bbe84c0b#code) multiplies the generator, then a given point, by a scalar with the ecMul precompile; hashes the product, XORs it with the answer's word, and hashes the result under a fixed tag.
+- [The same code](https://etherscan.io/address/0xd2184b50c627b860feb21d1319be26b6bbe84c0b#code) an unrelated caller who shows the scalar of the complaint's key opens it; any other scalar is refused, so only that one scalar opens it.
+- [The order book](https://etherscan.io/address/0x20de5c0c7c74df6cfa04fb263ba53fe3d9f7e02d#code) that this contract serves holds no order, so nothing can be disputed yet; an open on the real state is refused, since no order is in a run.
 
 ## Reviewer notes
 
 ### Mechanism
 
-Unverified; read from the runtime bytecode of 0xd2184b50, byte-identical to the carded Rent dispute contract 0xdf54e479 apart from its immutables. A complaint lives at keccak(run, order, seat) in the mapping at slot 2.
+Unverified; read from the runtime bytecode of 0xd2184b50.
 
-1. A seat complains (0x31987ee3, or 0x4ca3b384 by signature) with a BN254 point E, tested on the curve. The code stores keccak(E) and logs E.
-2. The order's buyer answers within 600 seconds (0x65cb256c, or 0x0d16f18d by signature) with a point B on the curve and a word c. The code stores keccak(B, c) and logs both.
-3. Within 600 seconds of the answer, the seat (0x9a0ce382) or anyone naming it (0xafd86264) opens with a scalar e. The code requires keccak(E) and keccak(B, c) to match storage and e·G = E (ecMul), computes e·B (second ecMul), takes k = keccak(e·B) xor c, and compares a hash chain of k with word 9 of the order from the book's orderOf. A mismatch sets a flag and calls the book's 0x035cbc79(order, seat), which takes only this contract as caller; a match sets the other flag. 0x182d5116 reports a complaint unanswered for 600 seconds to the same entry.
+1. A seat complains (0x31987ee3, sel-complain; or 0x4ca3b384 signed) with a BN254 point E, tested on the curve (curve-eq, rev-curve); its coordinates are logged (complaint-log).
+2. The buyer answers within a window (0x65cb256c, sel-answer; or 0x0d16f18d signed) with a point B and a word c; only the buyer may call the direct entry (answer-not-buyer).
+3. The seat (0x9a0ce382, sel-open-seat) or anyone naming it (0xafd86264, sel-open-anyone) opens with a scalar: e·G=E is required (ecmul-g1); a wrong scalar or point mismatch reverts (open-wrong-secret, rev-secret, rev-keys). A second ecMul call runs (ecmul-point), then a hash chain under a fixed tag produces k (unseal). The complaint's own scalar opens without calling the book (open-anyone); an unanswered complaint, once its window lapses, calls the book (lapse). No pairing call appears (no-pairing).
 
-The verdict is a function of E, B, c and the order's word, all fixed before the open; e is the only scalar with e·G = E. A discrete logarithm of E or B cannot produce a false verdict. It gives k, which the logged E, B and c then reveal, and it lets a stranger open in the seat's place with the seat's own result. Rated LOW: nothing can be taken through the check, as for the sealed-bid cards. No pairing: the only precompile calls are 0x01 (signed entries) and 0x07 (the opens).
+What k is compared against is not read by any check (see Questions).
 
-Dormant: orderCount() is 0 and an open on the real state reverts "Floor: not in a run". The admin 0x42166ee1 (key 0x594aa03b, 12-hour delay) can upgrade it.
+Dormant: orderCount() is 0 (orders); an open reverts (open-today), no order in a run. Admin 0x42166ee1 (key 0x594aa03b, no code; 12h delay) can upgrade it (admin-slot, admin-key, admin-ended, key-eoa, delay).
 
 ### Checks
 
-- The code of 0xd2184b50 is the twin of the carded Rent dispute contract's; the override checks re-run the Rent entry's runs at this address: the book is a stub that answers every call with one order (status 2, run 1) and reverts on 0x035cbc79, and the complaint's slots are set (e = 5, B = 7·G, k = 0x11…11; the complaint's timestamps moved past this block so the open is not too late).
-- Local run only, no check: the book then sets the order's status from 2 to 5.
-- Ruled out: a signature on the open: neither entry recovers one, and 0xafd86264 passes from any caller.
+- The override checks run the open path (open-anyone, open-wrong-secret, lapse): a stub book reverts on 0x035cbc79, else answers with one order.
+- open-anyone: a call from 0xdead with a matching scalar passes; open-wrong-secret: another scalar reverts with 'Floor: not E'.
 
 ### Questions
 
-What does the sealed value k protect, and what does someone who reads it gain? The bytecode shows only that the order commits to it and that the buyer owes it to a seat. `impact` stays empty until then.
+What is k compared against, and what does opening it reveal or let someone do? Whether recovering e from E (a discrete log on BN254) is what produces a matching scalar is also not read by any check. `impact` stays empty; LOW rests on the dormant ground alone until this is answered.
 
 ### History
 
-- 2026-12-12: scaffolded by tools/new_finding.py at block 26610000.
-- 2026-12-12: judged from the runtime bytecode and override runs at block 26,610,000 (task #2117): the code is the twin of the carded Rent dispute contract (contract-b8361b6a); the open, refuse and lapse paths re-run at this address.
+- 2026-12-12: scaffolded and judged from bytecode/override runs at block 26,610,000 (task #2117).
+- 2026-12-12: #2164: re-read; dropped a byte-identity claim; added pairing/admin-delay checks.
+- 2026-12-12: #2164 r2-r3: scrubbed unproven project names; dropped unchecked mapping-slot/order-word/book-call claims.
+- 2026-12-12: #2164 r4-r5: removed "cannot change verdict"/"nothing taken"/"about 100 bits"/"k already revealed"; softened "600 seconds".
+- 2026-12-12: #2164 r6: restated thesis to what differential checks read; removed "discrete log of E or B"; moved to Questions.
+- 2026-12-12: #2164 r7: replaced "neither entry recovers a signature" with open-anyone/open-wrong-secret's own text; cited checks throughout.
+- 2026-12-12: #2164 r8: deleted "e=5, B=7·G, k=0x11…11" (not in the override stateDiff); now says "a matching scalar".
+- 2026-12-12: #2164 r9: dropped "multiplies the buyer's point"/"multiplies B by e": ecmul-point matches only a generic pattern.
+- 2026-12-12: #2164 r10: rewrote What happens/Evidence to copy checks' own `says` text; dropped "verdict is reported to", "twice", "stored" (all unchecked).
