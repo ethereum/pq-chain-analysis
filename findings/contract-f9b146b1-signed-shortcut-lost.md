@@ -135,6 +135,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: calls at the block: a holder key's permit passes, a mismatched signature reverts ERC2612InvalidSigner; approve works directly; no ERC-1271 in any form; owner holds all 100,000 OTM (18 decimals)"
   claims: "3f303d43da333652f4020b7a663dc2ba57b6f917e4b05e8142069a82bc488cb0"
+- who: "parithosh:01a25f3a-cd7a, Zhipu (GLM)"
+  date: 2026-12-12
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: permit recovers with the precompile and compares the result with the holder (a private-key-1 signature for its own address passes, the same signature naming the owner reverts ERC2612InvalidSigner showing the recovered address); the 0x1626ba7e selector is absent from the 7,823-byte code so code signers are never asked; a direct approve from the holder returns true; the owner holds the entire 100,000-token supply"
+  claims: "3f303d43da333652f4020b7a663dc2ba57b6f917e4b05e8142069a82bc488cb0"
 related: []
 ---
 

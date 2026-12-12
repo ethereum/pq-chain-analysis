@@ -162,6 +162,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: calls at the block: a test key's permit and delegateBySig pass, the same permit for another owner reverts; approve and delegate work directly; supply 0, cap 1, the codeless owner can mint"
   claims: "aff93a64ac8309f78ec6e76283e2904aa4e282f6874fc34583cdc0193e5d2f6a"
+- who: "parithosh:01a25f3a-cd7a, Zhipu (GLM)"
+  date: 2026-12-12
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: permit accepts the test key's signature for its own address and reverts ERC2612InvalidSigner (0x4b800e46) for another owner, delegateBySig accepts an ECDSA signature, the 0x1626ba7e selector is absent so a signer with code is never asked, and direct approve and delegate succeed from the holder; supply 0, cap 1, and the codeless owner (469 txs) can mint one token"
+  claims: "aff93a64ac8309f78ec6e76283e2904aa4e282f6874fc34583cdc0193e5d2f6a"
 related: []
 ---
 

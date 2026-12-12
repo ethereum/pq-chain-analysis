@@ -176,6 +176,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim is backed by simulated calls on the deployed code: a lazyMint signed by a test key is rejected while slot 15 holds the real validator and succeeds once it holds the test key; setValidator works for the owner (a live account without code) and refuses others; the validator has no code; totalSupply and the ETH balance read 0; no ERC-1271 selector is present. Executed evidence plus the refuter's review is the second check that unverified code needs."
   claims: "87d5461f804f0f80bc0781d6761d4c403db1577e1c8813186347f70d39ac1e9b"
+- who: "parithosh:01a25f3a-cd7a, Zhipu (GLM)"
+  date: 2026-12-12
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: lazyMint reverts Invalid Sign for a test key's signature while the real validator is stored and succeeds once slot 15 holds that key, so the ECDSA-recovered signer is compared with getValidator's slot; setValidator is owner-only (Ownable revert from anyone else) with a live codeless owner (nonce 618) who can rotate the key first; the validator key is codeless and presumed live (nonce 0); 0x1626ba7e is absent from the implementation; totalSupply 0 and no ETH held"
+  claims: "87d5461f804f0f80bc0781d6761d4c403db1577e1c8813186347f70d39ac1e9b"
 related: []
 ---
 
