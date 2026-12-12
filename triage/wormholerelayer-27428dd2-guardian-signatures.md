@@ -108,7 +108,7 @@ checks:
   for:
   - project
 sources:
-- who: "skylenet:T-01a26b1f-e691-7094-b843-f2f6cc3060ec (DeepSeek)"
+- who: "skylenet:T-01a26b1f-e691-7094-b843-f2f6cc3060ec"
   date: 2026-12-12
   by: ai-assisted
   verdict: reported
