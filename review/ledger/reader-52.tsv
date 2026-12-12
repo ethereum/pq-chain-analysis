@@ -298,3 +298,47 @@ at	key	who	step	outcome	detail
 2026-12-12T13:26:12Z	signed-shortcut-lost|0xbd97ca9c41dc217414ed5433572601278749dee5	reader-52	file	re-rated	findings/contract-bd97ca9c-signed-shortcut-lost.md
 2026-12-12T13:26:12Z	signed-shortcut-lost|0xcc55893d98a35714a7147a17b3629f0d7b9f7abb	reader-52	file	re-rated	findings/contract-cc55893d-signed-shortcut-lost.md
 2026-12-12T13:26:12Z	signed-shortcut-lost|0xea54125a29a0d55d3c10fe6677a136e2ce664e8c	reader-52	file	re-rated	findings/contract-ea54125a-signed-shortcut-lost.md
+2026-12-12T13:26:41Z	rotate-signer-before-migrating|0x136a17836cbb7eb9af624aaebac237a9e649e3b7	reader-52	take		
+2026-12-12T13:26:41Z	rotate-signer-before-migrating|0x194ba014ff695c4a2caeb3231d0b0fd589f0ab3b	reader-52	take		
+2026-12-12T13:26:41Z	rotate-signer-before-migrating|0x7a641fcf7c97c7b23e06a64a06d41e0c9a1f125a	reader-52	take		
+2026-12-12T13:26:41Z	signed-shortcut-lost|0x06b2585ca4ccb1bfa6d66529092f8f029fa24c3c	reader-52	take		
+2026-12-12T13:26:41Z	signed-shortcut-lost|0x3c7581f8a54bb011c9dfe2abbd8a26f65923a3d8	reader-52	take		
+2026-12-12T13:34:11Z	signed-shortcut-lost|0x06b2585ca4ccb1bfa6d66529092f8f029fa24c3c	a-06b2585c	author	finding	confirmed INFORMATIONAL PQ-19 as yearnv3vault-06b2585c-signed-shortcut-lost
+2026-12-12T13:36:46Z	signed-shortcut-lost|0x06b2585ca4ccb1bfa6d66529092f8f029fa24c3c	r-06b2585c	refuter	disagree	what-1/title: not a Yearn vault; source line 282 says it is modified from Yearn's code for direct deployment, and Yearn's 3.0.4 factory uses a different, locked original; say 'a vault running a modified copy of Yearn v3 code'; what-3: should add that initialize has no caller check, so anyone can set it up and become role manager; there are no share holders today
+2026-12-12T13:37:14Z	signed-shortcut-lost|0x06b2585ca4ccb1bfa6d66529092f8f029fa24c3c	reader-52	author	finding	confirmed INFORMATIONAL PQ-19 as yearnv3vault-06b2585c-signed-shortcut-lost
+2026-12-12T13:37:24Z	signed-shortcut-lost|0x06b2585ca4ccb1bfa6d66529092f8f029fa24c3c	reader-52	reader	re-rated	Re-rated LOW to INFORMATIONAL (PQ-19): permit accepts only ecrecover == owner, approve stays. Refuter objections adopted: the contract is a modified copy of Yearn v3 code (source line 282), not a Yearn vault, and its initialize has no caller check (line 309), so anyone can set it up; it has no asset and no shares at the block.
+2026-12-12T14:15:41Z	rotate-signer-before-migrating|0x00000000d0a78b24430ff3360bbff22ed26a4eb3	reader-52	take		
+2026-12-12T14:15:41Z	rotate-signer-before-migrating|0x1e816991aac691bff6e558c1e818f756b0a84afb	reader-52	take		
+2026-12-12T14:15:41Z	signed-shortcut-lost|0x08e820fb5ba163a4174ed401b6b7f1fe29987242	reader-52	take		
+2026-12-12T14:15:41Z	signed-shortcut-lost|0x3a786a99b1f0262afa84a077899b97b8d4e70f94	reader-52	take		
+2026-12-12T14:15:41Z	signed-shortcut-lost|0x839b00c12b3892764c7ca1f73896325b34de9204	reader-52	take		
+2026-12-12T14:18:18Z	rotate-signer-before-migrating|0x1e816991aac691bff6e558c1e818f756b0a84afb	a-1e816991	author	not-affected	not-affected
+2026-12-12T14:18:43Z	signed-shortcut-lost|0x839b00c12b3892764c7ca1f73896325b34de9204	a-839b00c1	author	not-affected	not-affected
+2026-12-12T14:18:44Z	rotate-signer-before-migrating|0x00000000d0a78b24430ff3360bbff22ed26a4eb3	a-d0a78b24	author	not-affected	not-affected
+2026-12-12T14:19:16Z	signed-shortcut-lost|0x3a786a99b1f0262afa84a077899b97b8d4e70f94	a-3a786a99	author	not-affected	not-affected
+2026-12-12T14:19:47Z	signed-shortcut-lost|0x08e820fb5ba163a4174ed401b6b7f1fe29987242	a-08e820fb	author	not-affected	not-affected
+2026-12-12T14:22:28Z	rotate-signer-before-migrating|0x00000000d0a78b24430ff3360bbff22ed26a4eb3	r-d0a78b24	refuter	agree	
+2026-12-12T14:22:40Z	signed-shortcut-lost|0x839b00c12b3892764c7ca1f73896325b34de9204	r-839b00c1	refuter	agree	
+2026-12-12T14:22:59Z	rotate-signer-before-migrating|0x1e816991aac691bff6e558c1e818f756b0a84afb	r-1e816991	refuter	agree	
+2026-12-12T14:23:23Z	signed-shortcut-lost|0x08e820fb5ba163a4174ed401b6b7f1fe29987242	r-08e820fb	refuter	agree	
+2026-12-12T14:24:29Z	signed-shortcut-lost|0x3a786a99b1f0262afa84a077899b97b8d4e70f94	r-3a786a99	refuter	agree	
+2026-12-12T14:26:50Z	rotate-signer-before-migrating|0x00000000d0a78b24430ff3360bbff22ed26a4eb3	r-d0a78b24-2	refuter	agree	
+2026-12-12T14:27:16Z	rotate-signer-before-migrating|0x1e816991aac691bff6e558c1e818f756b0a84afb	r-1e816991-2	refuter	agree	
+2026-12-12T14:27:40Z	signed-shortcut-lost|0x839b00c12b3892764c7ca1f73896325b34de9204	r-839b00c1-2	refuter	agree	
+2026-12-12T14:27:59Z	signed-shortcut-lost|0x08e820fb5ba163a4174ed401b6b7f1fe29987242	r-08e820fb-2	refuter	agree	
+2026-12-12T14:28:04Z	rotate-signer-before-migrating|0x00000000d0a78b24430ff3360bbff22ed26a4eb3	reader-52	reader	removed	ERC721CM template (initializers disabled, owner and cosigner zero): the cosigner check runs only when a cosigner is set and only the owner can set one, so nothing is checked here. Both refuters agreed. XATU finds 12 EIP-1167 clones of it; at the block every clone's cosigner is zero, so none has the issue today and no row is added (a cosigner set later is a new finding); the clones are listed on the task.
+2026-12-12T14:28:06Z	rotate-signer-before-migrating|0x1e816991aac691bff6e558c1e818f756b0a84afb	reader-52	reader	removed	BrighterVault implementation, not used on its own: initializers locked at the maximum version, owner and trading-PnL signer zero, every setter owner- or initializer-only. Both refuters agreed. The code runs at proxy 0xdba6c9c3ca0ebf3cb29e792a7427355963e07756 (own signer and owner); a row is added for it.
+2026-12-12T14:28:06Z	rotate-signer-before-migrating|0xdba6c9c3ca0ebf3cb29e792a7427355963e07756	reader-52	add		Proxy in use running the BrighterVault code of removed implementation 0x1e816991, with its own trading-PnL signer and owner.
+2026-12-12T14:28:14Z	signed-shortcut-lost|0x3a786a99b1f0262afa84a077899b97b8d4e70f94	r-3a786a99-2	refuter	agree	
+2026-12-12T14:29:06Z	signed-shortcut-lost|0x3a786a99b1f0262afa84a077899b97b8d4e70f94	reader-52	reader	removed	Pendle SY implementation, not used on its own: initializers disabled, owner zero, no supply, no ETH or gauge tokens, no calls in 90 days. Both refuters agreed. The code runs at proxy 0xba04c9a4297484aa671fd3425364994cf2ac8037 (SY Curve.fi GHOUSR, about 10,560 supply); a row is added for it.
+2026-12-12T14:29:07Z	signed-shortcut-lost|0xba04c9a4297484aa671fd3425364994cf2ac8037	reader-52	add		Pendle SY proxy in use (SY Curve.fi GHOUSR) running the code of removed implementation 0x3a786a99; its permit is the card's subject.
+2026-12-12T14:29:08Z	signed-shortcut-lost|0x839b00c12b3892764c7ca1f73896325b34de9204	reader-52	reader	removed	TermToken implementation, never initialized (initializers disabled for good): no name, no supply, no ETH, no admin; upgrade calls on it revert. Both refuters agreed. The live token is proxy 0xc3d21f79c3120a4ffda7a535f8005a7c297799bf (supply 1e26 TERM); a row is added for it.
+2026-12-12T14:29:09Z	signed-shortcut-lost|0xc3d21f79c3120a4ffda7a535f8005a7c297799bf	reader-52	add		TermToken proxy in use (supply 1e26 TERM) running the code of removed implementation 0x839b00c1; its permit and delegateBySig are the card's subject.
+2026-12-12T14:29:10Z	signed-shortcut-lost|0x08e820fb5ba163a4174ed401b6b7f1fe29987242	reader-52	reader	removed	Augmented Finance DepositToken implementation, never initialized (initializer blocked): pool, asset and treasury zero, supply 0, updatePool reverts. Both refuters agreed. The code runs behind the pool 0x9276635e's deposit-token proxies; a row is added for agDAI 0x277ea9dce3abb2377142036a6ed81070dca4f204, which holds the most priced value (1.16 DAI); agUSDC 0x1dadd1e4, agUSDT 0x79167b30, agWBTC 0x3621506c and agWETH 0xe9b34288 are listed as copies.
+2026-12-12T14:29:10Z	signed-shortcut-lost|0x277ea9dce3abb2377142036a6ed81070dca4f204	reader-52	add		agDAI deposit-token proxy of Augmented Finance's pool 0x9276635e, running the code of removed implementation 0x08e820fb; holds 1.16 DAI, the most of the family's priced copies.
+2026-12-12T14:29:59Z	rotate-signer-before-migrating|0x00000000d0a78b24430ff3360bbff22ed26a4eb3	reader-52	file	removed	findings/erc721cminitializablev1-0-1-00000000-rotate-signer-before-migrating.md
+2026-12-12T14:29:59Z	rotate-signer-before-migrating|0x1e816991aac691bff6e558c1e818f756b0a84afb	reader-52	file	removed	findings/brightervault-1e816991-rotate-signer-before-migrating.md
+2026-12-12T14:29:59Z	signed-shortcut-lost|0x06b2585ca4ccb1bfa6d66529092f8f029fa24c3c	reader-52	file	re-rated	findings/yearnv3vault-06b2585c-signed-shortcut-lost.md
+2026-12-12T14:29:59Z	signed-shortcut-lost|0x08e820fb5ba163a4174ed401b6b7f1fe29987242	reader-52	file	removed	findings/deposittoken-08e820fb-signed-shortcut-lost.md
+2026-12-12T14:29:59Z	signed-shortcut-lost|0x3a786a99b1f0262afa84a077899b97b8d4e70f94	reader-52	file	removed	findings/pendlecurvepool2tokensyupg-3a786a99-signed-shortcut-lost.md
+2026-12-12T14:29:59Z	signed-shortcut-lost|0x839b00c12b3892764c7ca1f73896325b34de9204	reader-52	file	removed	findings/termtoken-839b00c1-signed-shortcut-lost.md
