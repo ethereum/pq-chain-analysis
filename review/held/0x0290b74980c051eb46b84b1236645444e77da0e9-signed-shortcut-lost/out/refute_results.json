@@ -1,0 +1,122 @@
+[
+ {
+  "id": "permit-sel",
+  "says": "the implementation's dispatcher has the EIP-2612 permit selector 0xd505accf",
+  "status": "ok",
+  "found": "0xd505accf present"
+ },
+ {
+  "id": "permit-ok",
+  "says": "a permit signed by the fresh account 0x611619 is accepted at the block",
+  "status": "ok",
+  "found": ""
+ },
+ {
+  "id": "permit-other",
+  "says": "the same signature for another holder reverts ERC2612InvalidSigner, so the recovery is compared with the owner argument",
+  "status": "ok",
+  "found": "reverted (eth_call: {'data': '0x4b800e46000000000000000000000000157fca2feef176dd50d1e8c935af92490f846f200000000000000000000000003333333333333333333333333333333333333333',)"
+ },
+ {
+  "id": "permit-sets",
+  "says": "permit sets allowance(0x611619, 0x1111) to the signed value 1 in the same call",
+  "status": "ok",
+  "found": "0x00000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000004000000000"
+ },
+ {
+  "id": "approve-sel",
+  "says": "the implementation has a direct approve(address,uint256)",
+  "status": "ok",
+  "found": "0x095ea7b3 present"
+ },
+ {
+  "id": "approve-sets",
+  "says": "a contract caller sets its own allowance to 7 with approve, no signature",
+  "status": "ok",
+  "found": "0x00000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000004000000000"
+ },
+ {
+  "id": "no-1271",
+  "says": "no ERC-1271 isValidSignature selector is in the code",
+  "status": "ok",
+  "found": "absent in 11,465 bytes"
+ },
+ {
+  "id": "no-1271-legacy",
+  "says": "no legacy isValidSignature selector is in the code",
+  "status": "ok",
+  "found": "absent in 11,465 bytes"
+ },
+ {
+  "id": "no-pause",
+  "says": "no pause function exists that could shut the permit path",
+  "status": "ok",
+  "found": "0x8456cb59 absent"
+ },
+ {
+  "id": "gas",
+  "says": "the recovery call is GAS then STATICCALL, forwarding all remaining gas",
+  "status": "ok",
+  "found": "present in 11,465 bytes"
+ },
+ {
+  "id": "supply",
+  "says": "the token has issued no supply at the block",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "supply-slot",
+  "says": "the ERC20 total-supply storage word is zero at the block",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "name",
+  "says": "the chain names the token OpenUSDT",
+  "status": "ok",
+  "found": "OpenUSDT"
+ },
+ {
+  "id": "eth-balance",
+  "says": "this address holds 0 ETH at the block",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "proxy-slot",
+  "says": "the proxy's EIP-1967 implementation slot names 0x475d2cc0",
+  "status": "ok",
+  "found": "0x000000000000000000000000475d2cc0b2a1c8d8d4a44130db1e7db751895f02"
+ },
+ {
+  "id": "impl-code",
+  "says": "the implementation is 11,465 bytes of contract code",
+  "status": "ok",
+  "found": "contract, 11,465 bytes"
+ },
+ {
+  "id": "nonces",
+  "says": "the fresh signer's permit nonce is 0, the nonce the signature used",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "signer-code",
+  "says": "the fresh signer is an EOA with no code at the block",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "admin-slot",
+  "says": "the proxy's EIP-1967 admin slot holds the ProxyAdmin",
+  "status": "ok",
+  "found": "0x000000000000000000000000a2ad3108aafd0a8eeccd279a386f5dcc24892593"
+ },
+ {
+  "id": "admin-upgrade",
+  "says": "the admin contract has upgradeAndCall, so the proxy can be upgraded",
+  "status": "ok",
+  "found": "0x9623609d present"
+ }
+]

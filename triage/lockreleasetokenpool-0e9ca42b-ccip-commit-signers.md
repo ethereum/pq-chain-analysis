@@ -23,7 +23,7 @@ contract:
   upgradeable: "no"
   admin: "0xf9862efc1704ac05e687f66e5cd8c130e5663ce2"
 value:
-  usd: 0
+  usd: 17927713
   whose: users
   basis: held
 activity:
@@ -186,8 +186,8 @@ releaseOrMint calls _validateReleaseOrMint: the source chain must be supported, 
 - not a proxy: no DELEGATECALL opcode and no upgradeTo, upgradeToAndCall or upgrade selector
 - owner() at block 26,590,000: 0xf9862efc1704ac05e687f66e5cd8c130e5663ce2
 - Sourcify/Blockscout for 0x0e9ca42bc60be25f9a67f52173067cc0bb405bb5: verified, name LockReleaseTokenPool
-- value at block 26,590,000: 0.00 ETH + 0 priced tokens = $0
-- The header's $0 counts priced tokens only: the pool holds 20,061,224 apxUSD (the balance check), which tools/tokens.json does not price.
+- value at block 26,590,000: 0.00 ETH + 1 priced token = $17,927,713
+- The pool holds 20,061,224 apxUSD (the balance check), priced by tools/tokens.json's apxUSD entry (#2076).
 - No card or review row on this address before.
 - Inbound rate limits were not read; other lanes the router lists for this pool were not read.
 - Rated MEDIUM: a fix needs new commit verification in CCIP and a router or pool change (several parties).
@@ -195,3 +195,4 @@ releaseOrMint calls _validateReleaseOrMint: the source chain must be supported, 
 ### History
 
 - 2026-12-11: scaffolded by tools/new_finding.py at block 26590000.
+- 2026-12-12: value re-run at the block with tokens.json's apxUSD entry (#2076): $17,927,713, was 0.

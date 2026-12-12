@@ -1,10 +1,10 @@
 ---
 id: contract-49238826-rotate-signer-before-migrating
 format: 2
-title: Signature-checking contract's stored compare is not decodable
+title: Signature-checking library's linking contract is not established
 status: candidate
 severity: INFORMATIONAL
-justification: The code recovers signatures and compares them with stored values, but no selector or getter is decodable from bytecode.
+justification: A linked library that checks signer bindings in its caller's storage, so the exposure sits in the contract linking it.
 category: migration-notice
 pattern: PQ-17
 study:
@@ -51,6 +51,16 @@ checks:
   ref: https://github.com/ethereum/EIPs/blob/8194528a2ee9a4893a398a5871c470ab0ac3b09a/EIPS/eip-8151.md
   says: ecrecover returns nothing for an account with real code; an EIP-7702 delegation still recovers
   for: [what]
+- id: library-guard
+  bytecode: '0x49238826361cc369e23619c513cfc240a5d8cbd2'
+  has: '7349238826361cc369e23619c513cfc240a5d8cbd23014'
+  says: the code opens with a linked library's guard, comparing its own address with ADDRESS, so state-changing calls run only by delegatecall
+  for: [what, evidence-1, notes]
+- id: signer-binding
+  bytecode: '0x49238826361cc369e23619c513cfc240a5d8cbd2'
+  has: '5369676e65722061646472657373206d69736d617463682e'
+  says: its error text includes Signer address mismatch. and Missing signer binding.
+  for: [what, notes]
 sources:
 - who: "skylenet:T-01a25f62-501b-7426-8751-299c03618695 (Claude)"
   date: 2026-12-10
@@ -62,7 +72,7 @@ related: []
 
 ## What happens
 
-An unverified contract recovers signatures with the ecrecover precompile and compares the results with stored values (the sweep's flag), but no selector or getter is decodable, so which paths check signatures and against what is not established.
+An unverified linked library recovers signatures with ecrecover and checks the signer against a binding held in the storage of the contract that calls it ("Signer address mismatch."). Which deployed contract links it is not established, so neither are the signer or the path's state.
 
 ## Evidence
 
@@ -73,13 +83,12 @@ An unverified contract recovers signatures with the ecrecover precompile and com
 
 ### Mechanism
 
-The dispatch selector space holds no entry a signature database names beyond the Panic and LOCK errors, so the ABI is unknown: the contract may dispatch by fallback or use private tables. The one ecrecover callsite and the sweep's eq_storage flag agree that a recovered value is compared with storage, but which function consumes it, which storage slot holds the match target, and whether the path is live at the block are not established from bytecode. The row is filed to keep the contract on the board for a confirmer with source or traces.
+The runtime opens with PUSH20 of its own address, ADDRESS, EQ: the guard Solidity puts in a linked library, so its state-changing functions run only by delegatecall from the contract that links it. Its six functions take storage references: they read and write fields of a struct in the caller's storage (epochs, a config hash, a used-hash map, a signer list), recover a signature with ecrecover and require the result to match a stored signer binding. The domain string is lyquor_validate_preimage_v1. At this address alone nothing is stored or compared, so the address the card describes holds no signer; the signer, the path and its state belong to the linking contract.
 
 ### Checks
 
-- eth_getCode at block 26,590,000: 9,913 bytes; no EIP-7702 designator; not a proxy; Sourcify and Blockscout hold no verified source
-- No getter in the probe list (owner, signer, admin and 20 more) answered
-- value at block 26,590,000: 0.00 ETH + 0 priced tokens = $0
+- eth_getCode at block 26,590,000: 9,913 bytes; no EIP-7702 designator; not a proxy; Sourcify and Blockscout hold no verified source.
+- The library guard and the error strings are bytecode checks; value $0.
 
 ### History
 
@@ -88,4 +97,5 @@ The dispatch selector space holds no entry a signature database names beyond the
 
 ### Questions
 
-- Which function consumes the ecrecover result, which storage slot holds the match target, and whether the path is live at the block.
+- Which deployed contract links this library (a runtime that embeds 0x49238826 and delegatecalls it): that contract holds the signer binding, and the card moves there. No search of embedding runtimes or of delegatecall traces has been run.
+- 2026-12-12: checked by casparschwa:T-01a268eb-b31c-7271-9eeb-465fa927f9f1 (task #2006): identified as a linked library (address guard, storage-reference functions); the question narrowed to the linking contract; it stays a candidate.
