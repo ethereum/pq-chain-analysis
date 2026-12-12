@@ -357,7 +357,7 @@ def shortcut(key: str, d: dict, folder) -> tuple[dict | None, str]:
     votes = nf.sel(DELEGATE_BY_SIG) in code
     if not sig and not votes:
         return None, "no permit or delegateBySig in the code (another signed function: not this recipe)"
-    if "1626ba7e" in code or "20c13b0b" in code:
+    if nf.has_erc1271(code) or "20c13b0b" in code:
         return None, "the code holds an ERC-1271 selector: a holder with code may still be asked"
     if nf.sel("permit(address,address,uint256,uint256,bytes)") in code:
         return None, "the code has a permit that takes the signature as bytes: needs a reader"

@@ -87,8 +87,16 @@ checks:
   for:
   - whose
 - id: team
-  ref: https://github.com/otoco-io/SmartContract/blob/56e95d2d22e3d0cd9cc11115a22d2457b044dd9e/README.md#L228
-  says: OtoCo's own repository documents OtoCoGovernor, the governor behind its tokenized companies
+  ref: https://github.com/otoco-io/SmartContract/blob/56e95d2d22e3d0cd9cc11115a22d2457b044dd9e/contracts/utils/OtoCoGovernor.sol#L193
+  says: OtoCo's own repository holds contracts/utils/OtoCoGovernor.sol with the same require message as the verified governor source
+  for:
+  - project
+- id: team-source
+  source: '0x06005fd505b752797a99392908efe67721c26683'
+  file: OtoCoGovernor.sol
+  line: 2537
+  has: 'OtocoGovernor: Only manager itself could resign'
+  says: the verified governor source carries the message that OtoCo's repository holds at line 193 of its OtoCoGovernor.sol
   for:
   - project
 sources:
@@ -122,6 +130,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Verified source settles it: castVoteBySig recovers with ECDSA, castVote stays open as the direct path, and the proxy is initialized at the block (KBLRCOIN), so the signed path is live."
   claims: "7708d2e30a7e97ab5d2558f57c79c071249e36b4b2e1ed91e4a32ed2b9cf041b"
+- who: "CPerezz:01a257fe, Claude"
+  date: 2026-12-12
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: project otoco is backed: OtoCo's repo at the pinned commit has the same require message at line 193; the verified source carries it at line 2537 (team-source ok); History is true."
+  claims: "4dbcdeb9733582dc107208168a4d421528a2211ef88666eabbc3bc216ca0301e"
 related: []
 ---
 
@@ -152,3 +166,4 @@ castVoteBySig (lines 1962-1976) is public: it builds the EIP-712 digest of (prop
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-11: reviewed again and rewritten from checks that were re-run.
+- 2026-12-12: #2024: team name otoco backed: OtoCo's own repository (otoco-io/SmartContract, pinned commit) holds contracts/utils/OtoCoGovernor.sol, and the verified source of this clone's implementation carries the same require message (check team-source). The old README reference documented the contract but listed no address.

@@ -176,7 +176,7 @@ def signer(key: str, d: dict, folder) -> tuple[dict | None, str]:
     if logic == a and not alone(run) and any(re.search(r"\b(?:function|def)\s+initialize\s*\(", line) for _, lines in files for line in lines):
         return None, "upgradeable code at its own address (it declares initialize): whether a proxy or beacon runs it is for a reader"
     code = nf.rpc("eth_getCode", [logic, hex(PIN)])[2:]
-    if "1626ba7e" in code or "20c13b0b" in code:
+    if nf.has_erc1271(code) or "20c13b0b" in code:
         return None, "the code holds an ERC-1271 selector: a signer with code may still be asked"
     addresses, lists, sets = state_of(files)
     fns = functions(files)

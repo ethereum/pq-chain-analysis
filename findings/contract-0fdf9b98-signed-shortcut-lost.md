@@ -126,6 +126,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: permit with a non-matching signature reverts 'TraExchange: INVALID_SIGNATURE' on the node, no 1626ba7e/20c13b0b in code, and approve returns true for a plain caller"
   claims: "6295dfa168ca554a38e86bf90d204f4bac37a6403d37eb049a3928f8381318c4"
+- who: "parithosh:01a25f3a-cd7a, GLM"
+  date: 2026-12-12
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: permit needs recovered==owner with all gas to the recovery and no ERC-1271 selector (bytecode reads), approve and the 2022-style usage re-read ok; in use at the block"
+  claims: "6295dfa168ca554a38e86bf90d204f4bac37a6403d37eb049a3928f8381318c4"
 related: []
 ---
 

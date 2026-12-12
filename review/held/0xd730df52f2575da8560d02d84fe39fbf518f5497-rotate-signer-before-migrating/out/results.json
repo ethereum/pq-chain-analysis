@@ -1,0 +1,134 @@
+[
+ {
+  "id": "recover",
+  "says": "the signature is recovered by a STATICCALL to the ecrecover precompile (address 1) with all remaining gas",
+  "status": "ok",
+  "found": "present in 9,334 bytes"
+ },
+ {
+  "id": "siglen",
+  "says": "the recovery takes only 65-byte ECDSA signatures",
+  "status": "ok",
+  "found": "present in 9,334 bytes"
+ },
+ {
+  "id": "zeroed",
+  "says": "the output word is set to zero before the recovery, so an empty answer reads as address(0)",
+  "status": "ok",
+  "found": "present in 9,334 bytes"
+ },
+ {
+  "id": "isrelayer",
+  "says": "each signature is recovered and kept only if the signer is in the stored relayer set",
+  "status": "ok",
+  "found": "present in 9,334 bytes"
+ },
+ {
+  "id": "quorum-check",
+  "says": "the batch reverts unless the counted relayers reach the quorum in slot 5",
+  "status": "ok",
+  "found": "present in 9,334 bytes"
+ },
+ {
+  "id": "paused-guard",
+  "says": "executeTransfer first reverts when the paused flag in slot 3 is set",
+  "status": "ok",
+  "found": "present in 9,334 bytes"
+ },
+ {
+  "id": "safe-call",
+  "says": "each transfer is paid by calling transfer(token, amount, recipient) on the safe stored in slot 0x10",
+  "status": "ok",
+  "found": "present in 9,334 bytes"
+ },
+ {
+  "id": "add-admin",
+  "says": "addRelayer requires the caller to be the admin stored in slot 0",
+  "status": "ok",
+  "found": "present in 9,334 bytes"
+ },
+ {
+  "id": "rem-admin",
+  "says": "removeRelayer requires the caller to be the admin stored in slot 0",
+  "status": "ok",
+  "found": "present in 9,334 bytes"
+ },
+ {
+  "id": "setq-admin",
+  "says": "setQuorum requires the caller to be the admin stored in slot 0",
+  "status": "ok",
+  "found": "present in 9,334 bytes"
+ },
+ {
+  "id": "setq-min",
+  "says": "setQuorum refuses a quorum below 3",
+  "status": "ok",
+  "found": "present in 9,334 bytes"
+ },
+ {
+  "id": "no1271",
+  "says": "the ERC-1271 selector is not in the code: a relayer with code is never asked",
+  "status": "ok",
+  "found": "absent in 9,334 bytes"
+ },
+ {
+  "id": "no1271-shifted",
+  "says": "nor its shifted form",
+  "status": "ok",
+  "found": "absent in 9,334 bytes"
+ },
+ {
+  "id": "sel-exec",
+  "says": "the signed payout function",
+  "status": "ok",
+  "found": "0x51db0518 present"
+ },
+ {
+  "id": "sel-add",
+  "says": "the admin's function that adds a relayer",
+  "status": "ok",
+  "found": "0xdd39f00d present"
+ },
+ {
+  "id": "sel-remove",
+  "says": "the admin's function that removes a relayer",
+  "status": "ok",
+  "found": "0x60f0a5ac present"
+ },
+ {
+  "id": "paused",
+  "says": "the bridge is not paused at the block",
+  "status": "ok",
+  "found": "False"
+ },
+ {
+  "id": "quorum",
+  "says": "a batch needs 3 relayer signatures",
+  "status": "ok",
+  "found": "3"
+ },
+ {
+  "id": "relayers",
+  "says": "the stored relayer set has 4 members",
+  "status": "ok",
+  "found": "('0x9dc2c2cf86036fc88410aeb85021ece23dfd568b', '0xe8f7b14669cd243b6907096c577aed13c2416c5c', '0x9dee4e0de416a1c1c7fe4f1727fcc554800deeb6', '0xadb54b05d14f4df490fe46ad668b4fd0df4f3d04')"
+ },
+ {
+  "id": "admin",
+  "says": "the admin that can add and remove relayers is 0x5d70...394f",
+  "status": "ok",
+  "found": "0x5d70e4dba834f82aa02258a28843eb1c9d5b394f"
+ },
+ {
+  "id": "admin-code",
+  "says": "the admin is a 9,663-byte contract",
+  "status": "ok",
+  "found": "contract, 9,663 bytes"
+ },
+ {
+  "id": "safe",
+  "says": "the safe the bridge pays transfers from",
+  "status": "ok",
+  "found": "0x000000000000000000000000e617e604db5ef0018b11b25fdf6d62234e974b39"
+ }
+]

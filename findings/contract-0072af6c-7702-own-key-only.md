@@ -158,6 +158,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: _validateSelf (WalletCoreLib.sol:79-80) and the 65-byte isValidSignature path (WalletCore.sol:206-208) accept only address(this); the account holds a live 7702 delegation"
   claims: "14292fdd533636175ce5e9d420ae079cdcf8e6d89702d000c01d1eb0b8de5f36"
+- who: "parithosh:01a25f3a-cd7a, GLM"
+  date: 2026-12-12
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: _validateSelf and the 65-byte ERC-1271 path accept only address(this) (WalletCoreLib.sol:79-80, WalletCore.sol:206-208) and the account holds a live delegation; all 12 checks re-read ok"
+  claims: "14292fdd533636175ce5e9d420ae079cdcf8e6d89702d000c01d1eb0b8de5f36"
 related: []
 ---
 

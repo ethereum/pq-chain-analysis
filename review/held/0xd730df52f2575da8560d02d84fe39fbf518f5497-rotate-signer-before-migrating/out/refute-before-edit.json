@@ -1,0 +1,248 @@
+{
+ "cold_read": {
+  "what_is_wrong": "The bridge releases payouts from its safe only on ECDSA signatures of a quorum of stored relayers; a relayer whose account takes real code no longer counts under EIP-8151.",
+  "how_bad": "Informational: nothing breaks unless relayers move their own accounts to code; if enough do (2 of 4 at quorum 3), payouts stop until relayers are replaced.",
+  "whose_money": "Users' bridged funds, held in the safe; this address itself holds $0.",
+  "what_can_the_team_do": "The admin replaces a relayer (addRelayer, removeRelayer) before that relayer's account takes real code."
+ },
+ "parts": [
+  {
+   "part": "what-1",
+   "holds": true,
+   "why": "Implementation bytecode: executeTransfer reverts when paused (slot 3), recovers each 65-byte signature via the ecrecover precompile, keeps signers in the relayer set, reverts below quorum (slot 5), pays via safe.transfer (slot 0x10). At the block: unpaused, quorum 3, 4 relayers. I did not read separately whether duplicate signatures from one relayer are rejected (implementation code not obtainable within budget).",
+   "checks": [
+    "relayer4-eoa"
+   ]
+  },
+  {
+   "part": "what-2",
+   "holds": true,
+   "why": "Output word zeroed before the staticcall, so an empty EIP-8151 answer reads as address(0), not a relayer; no ERC-1271 selector or code-size branch, so a relayer with code is not asked another way; a 7702 delegation still recovers per the study's rule. Replacement is admin-only and the admin is a multisig that can make arbitrary calls.",
+   "checks": [
+    "admin-submit",
+    "admin-exec",
+    "impl-no1271"
+   ]
+  },
+  {
+   "part": "evidence-1",
+   "holds": true,
+   "why": "recover, siglen, isrelayer, quorum-check byte sequences are in the implementation at the proxy's EIP-1967 slot (dossier scan.proxy).",
+   "checks": []
+  },
+  {
+   "part": "evidence-2",
+   "holds": true,
+   "why": "add/remove/setQuorum each compare caller with slot 0 = admin(); setQuorum refuses < 3; admin is a 9,663-byte contract (Gnosis-style MultiSigWallet: submitTransaction, confirmTransaction, executeTransaction, addOwner, getOwners selectors present); paused() is false.",
+   "checks": [
+    "admin-submit",
+    "admin-exec",
+    "admin-owners"
+   ]
+  },
+  {
+   "part": "evidence-3",
+   "holds": true,
+   "why": "tx 0x4b3c...f9b9 to this bridge succeeded; dossier scan.recovered shows it called selector 51db0518 (executeTransfer) with relayer recoveries.",
+   "checks": []
+  },
+  {
+   "part": "title",
+   "holds": true,
+   "why": "Relayers are the signers checked; replacement before migration is the remedy.",
+   "checks": []
+  },
+  {
+   "part": "justification",
+   "holds": true,
+   "why": "Nothing fails unless a relayer migrates; admin multisig can replace relayers.",
+   "checks": []
+  },
+  {
+   "part": "severity",
+   "holds": true,
+   "why": "Breaks only if a key holder moves its own account to code: INFORMATIONAL notice by AGENTS.md; no signature held by another party is rechecked later.",
+   "checks": []
+  },
+  {
+   "part": "pattern",
+   "holds": true,
+   "why": "PQ-17 rotate-signer-before-migrating: a stored signer set replaceable by an admin.",
+   "checks": []
+  },
+  {
+   "part": "action",
+   "holds": true,
+   "why": "addRelayer/removeRelayer exist (selectors dd39f00d, 60f0a5ac), are admin-gated, and the admin multisig can submit arbitrary calls; quorum floor 3 with 4 relayers leaves room to add before removing.",
+   "checks": [
+    "admin-submit",
+    "admin-exec"
+   ]
+  },
+  {
+   "part": "whose",
+   "holds": true,
+   "why": "Payouts come from the safe in slot 0x10 to bridge users; this address holds $0 itself, matching the card's value line.",
+   "checks": []
+  }
+ ],
+ "attempts": {
+  "erc1271": {
+   "result": "tried-holds",
+   "note": "Neither 1626ba7e nor its shifted form is in the implementation; the only recovery is the precompile staticcall (author's no1271, no1271-shifted, recover).",
+   "checks": [
+    "impl-no1271"
+   ]
+  },
+  "unused-implementation": {
+   "result": "does-not-apply",
+   "note": "0xd730 is the EIP-1967 proxy users call; it has its own state (quorum 3, 4 relayers, admin) and 24 transactions in 90 days."
+  },
+  "key-state": {
+   "result": "tried-holds",
+   "note": "All four stored relayers are EOAs with no code at the block; three were recovered in recent payouts, the fourth (0x9dee) earlier.",
+   "checks": [
+    "relayer1-eoa",
+    "relayer2-eoa",
+    "relayer3-eoa",
+    "relayer4-eoa"
+   ]
+  },
+  "setter": {
+   "result": "tried-holds",
+   "note": "addRelayer/removeRelayer require caller == admin (slot 0); admin 0x5d70 is a MultiSigWallet with submitTransaction/executeTransaction, so it can call them; nothing shows it unable to act.",
+   "checks": [
+    "admin-submit",
+    "admin-exec",
+    "admin-owners"
+   ]
+  },
+  "path-closed": {
+   "result": "tried-holds",
+   "note": "Path is live: paused() false, quorum 3 <= 4 relayers, executeTransfer succeeded at block 26,373,186 and 24 txs in 90 days. Guards: paused flag (admin-settable), quorum (admin setQuorum >= 3), relayer set (admin).",
+   "checks": [
+    "relayer4-eoa"
+   ]
+  },
+  "direct-path": {
+   "result": "does-not-apply",
+   "note": "The card claims no direct path; the alternative it names is the admin's relayer replacement, which is a setter, checked above."
+  },
+  "rechecked-later": {
+   "result": "tried-holds",
+   "note": "Relayer signatures are consumed in the same executeTransfer call that checks them; no stored voucher is verified later against the relayer, so migration voids nothing another party holds.",
+   "checks": [
+    "impl-exec"
+   ]
+  },
+  "taken-back": {
+   "result": "does-not-apply",
+   "note": "The card is a notice (PQ-17), not a rated PQ-15 finding."
+  },
+  "wrong-code": {
+   "result": "tried-holds",
+   "note": "The checks target 0x5875..., which is the implementation in this proxy's EIP-1967 slot per the dossier; the family has no other copies listed for this address.",
+   "checks": [
+    "impl-slot"
+   ]
+  },
+  "value-whose": {
+   "result": "tried-holds",
+   "note": "Card states $0 for this address (dossier facts value_usd 0, eth 0, tokens 0), not the family or the safe's holdings; whose=users fits bridge payouts from the safe.",
+   "checks": [
+    "eth-zero"
+   ]
+  },
+  "children": {
+   "result": "does-not-apply",
+   "note": "The recovery is in this proxy's implementation itself; the safe only executes transfer when called."
+  },
+  "gas": {
+   "result": "does-not-apply",
+   "note": "Not a gas finding; the recovery staticcall forwards all remaining gas (GAS opcode before STATICCALL in the recover sequence)."
+  },
+  "breaks-by-itself": {
+   "result": "tried-holds",
+   "note": "Recovery forwards all gas (5a before fa), no fixed budget; relayers are EOAs so recoveries are unchanged under EIP-8151; the extra ~3,100 gas per signature is paid from the sender's own gas limit. No replay is listed for this family to cite.",
+   "checks": [
+    "relayer1-eoa"
+   ]
+  }
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {
+   "id": "relayer1-eoa",
+   "code": "0x9dc2c2cf86036fc88410aeb85021ece23dfd568b",
+   "is": "empty",
+   "says": "relayer 0x9dc2 has no code"
+  },
+  {
+   "id": "relayer2-eoa",
+   "code": "0xe8f7b14669cd243b6907096c577aed13c2416c5c",
+   "is": "empty",
+   "says": "relayer 0xe8f7 has no code"
+  },
+  {
+   "id": "relayer3-eoa",
+   "code": "0xadb54b05d14f4df490fe46ad668b4fd0df4f3d04",
+   "is": "empty",
+   "says": "relayer 0xadb5 has no code"
+  },
+  {
+   "id": "relayer4-eoa",
+   "code": "0x9dee4e0de416a1c1c7fe4f1727fcc554800deeb6",
+   "is": "empty",
+   "says": "relayer 0x9dee has no code"
+  },
+  {
+   "id": "admin-submit",
+   "selector": "0x5d70e4dba834f82aa02258a28843eb1c9d5b394f",
+   "fn": "submitTransaction(address,uint256,bytes)",
+   "says": "the admin multisig can submit an arbitrary call"
+  },
+  {
+   "id": "admin-exec",
+   "selector": "0x5d70e4dba834f82aa02258a28843eb1c9d5b394f",
+   "fn": "executeTransaction(uint256)",
+   "says": "the admin multisig executes confirmed calls"
+  },
+  {
+   "id": "admin-owners",
+   "selector": "0x5d70e4dba834f82aa02258a28843eb1c9d5b394f",
+   "fn": "getOwners()",
+   "says": "the admin is a multisig with owners"
+  },
+  {
+   "id": "impl-no1271",
+   "bytecode": "0x587507a6560620bf18f36ea2e2a5bd2914d03459",
+   "has": "1626ba7e",
+   "absent": true,
+   "says": "no ERC-1271 call in the implementation"
+  },
+  {
+   "id": "impl-exec",
+   "selector": "0x587507a6560620bf18f36ea2e2a5bd2914d03459",
+   "fn": "executeTransfer(address[],address[],uint256[],uint256[],uint256,bytes[])",
+   "says": "the signed payout function, which checks and pays in one call"
+  },
+  {
+   "id": "impl-slot",
+   "storage": "0xd730df52f2575da8560d02d84fe39fbf518f5497",
+   "slot": "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc",
+   "is": "0x000000000000000000000000587507a6560620bf18f36ea2e2a5bd2914d03459",
+   "says": "the proxy runs the implementation the card's checks read"
+  },
+  {
+   "id": "eth-zero",
+   "call": "0xcA11bde05977b3631167028862bE2a173976CA11",
+   "fn": "getEthBalance(address)(uint256)",
+   "args": [
+    "0xd730df52f2575da8560d02d84fe39fbf518f5497"
+   ],
+   "is": 0,
+   "says": "the bridge address holds no ETH itself"
+  }
+ ]
+}
