@@ -2,7 +2,7 @@
 id: contract-026f7513-relayed-payout
 format: 2
 title: Payout store accepts an account's ECDSA signature for relayed payouts
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: A forged account key relays its pay to a wallet the forger names; the Repair key can upgrade the store, so MEDIUM.
 category: quantum-exposure
@@ -24,13 +24,13 @@ contract:
   admin: '0x4841eb2b445e1ee2da4d88756f3a08f24f33376f'
 value:
   usd: 0
-  whose:
+  whose: users
   basis: held
 activity:
   txs_90d:
   last:
-impact:
-action: Announce a Repair set that stops trusting ECDSA alone for relayed payouts, before the store's setup ends.
+impact: funds-loss
+action: Announce a Repair set that stops trusting ECDSA alone for relayed payouts, in the same set that lets the setup end.
 evidence_level: bytecode
 checks:
 - id: impl
@@ -96,8 +96,8 @@ checks:
 - id: lib-payto
   selector: '0xeddabd11a08efc653244498017d21ffbcd8ad402'
   fn: payToOf(address)
-  says: the library answers where a key's pay goes (payToOf)
-  for: [what, notes]
+  says: the library answers where an account key's own pay goes (payToOf), so the pay the store holds is its accounts'
+  for: [what, notes, whose]
 - id: store-asks-payto
   bytecode: '0x4f9432f0ad3f450d4bf086adfb16b43133ac2531'
   has: '63464614c9'
@@ -178,12 +178,33 @@ checks:
   is: 0
   says: the key has never sent a transaction, so it is presumed live
   for: [justification, notes]
+- id: forward-endsetup
+  call: '0x14f63914aac39eefc8184ecc62a2431cdc676b8a'
+  data: '0x44b3d8c8000000000000000000000000026f75139fc123442f14ec0ba9af7be871a47126000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000046e98b0ff00000000000000000000000000000000000000000000000000000000'
+  from: '0xcf1959eb8c004c30e4636b05a6dd741f6109f617'
+  override: {"0x14f63914aac39eefc8184ecc62a2431cdc676b8a": {"stateDiff": {"0x98eedf79dfc9a9a94dc3fa7eb30a1d37cd334489ecefd7d51adaf871275ae30f": "0x0000000000000000000000000000000000000000000000000000000000000001"}}}
+  reverts_with: 'DineSetup: only lock() ends setup'
+  says: even with the store registered as a part (stubbed), the setup's owner cannot forward endSetup to it
+  for: [what, notes]
+- id: lock-closed
+  call: '0x14f63914aac39eefc8184ecc62a2431cdc676b8a'
+  fn: lock()()
+  from: '0xcf1959eb8c004c30e4636b05a6dd741f6109f617'
+  reverts_with: 'DineSetup: first hour started'
+  says: and lock(), the only path that calls endSetup on the parts, is refused once the first hour has started
+  for: [what, notes]
 sources:
 - who: parithosh:01a25a43-beea
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a268eb-b31c-7271-9eeb-465fa927f9f1, Claude (Anthropic)"
+  date: 2026-12-12
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the relayed call recovers the account's signature by ECDSA first (store-erc1271); the setup forward refuses endSetup and lock() is closed, so the path reopens only with a Repair set"
+  claims: "018ecafcf1ec34603b2c71ffb2066a656e6111192b08287264a68887fd845bbc"
 related: []
 ---
 
@@ -203,13 +224,9 @@ This store holds pay for accounts of a work marketplace. A relayer can have an a
 
 ### Checks
 
-- eth_getCode at block 26,590,000: 794 bytes
-- EIP-1967 implementation slot at block 26,590,000: 0x4f9432f0ad3f450d4bf086adfb16b43133ac2531
-- EIP-1967 admin slot at block 26,590,000: 0x4841eb2b445e1ee2da4d88756f3a08f24f33376f
-- Sourcify/Blockscout for 0x026f75139fc123442f14ec0ba9af7be871a47126: not verified
-- Sourcify/Blockscout for 0x4f9432f0ad3f450d4bf086adfb16b43133ac2531: not verified
-- value at block 26,590,000: 0.00 ETH + 0 priced tokens = $0
+- Header facts at block 26,590,000: a 794-byte proxy of 0x4f9432f0, admin 0x4841eb2b; neither address verified; value $0.
 - Holdings: none on Blockscout; token 0x7277e204 is not priced.
+- Path state: closed short of an upgrade. Setup 0x14f63914 never forwards endSetup to a part, and its lock(), which calls endSetup on every part, is refused once the first hour has started; only a Repair set by 0x4841eb2b ends the store's setup. Then a forged key's pay goes where the forger names: funds-loss.
 - The signature check (0x519d) accepts an exact ECDSA match first and asks isValidSignature only otherwise, so a forged key passes.
 
 ### History
@@ -219,7 +236,4 @@ This store holds pay for accounts of a work marketplace. A relayer can have an a
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-09: judgment written from decompiled code, disassembly and Blockscout reads for issue #562.
 - 2026-12-09: three facts added from the impl bytecode at block 26,590,000 (payout library, fee token, RelayerPaid); the question narrowed to the recipient and to whether a direct payout exists.
-
-### Questions
-
-- Will the store's setup end? Its relayed call reverts until 0x14f63914, itself a proxy under the same Repair admin, runs setup and endSetup; nothing has done so up to the block. It decides `impact` (funds-loss once pay flows) and `value.whose`.
+- 2026-12-12: checked by casparschwa:T-01a268eb-b31c-7271-9eeb-465fa927f9f1 (task #2006): the store's setup cannot end without an upgrade (forward of endSetup refused, lock closed); impact funds-loss once a Repair set reopens it; whose users (each account's own pay); question closed.
