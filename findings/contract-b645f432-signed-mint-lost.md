@@ -12,7 +12,8 @@ as_of: 2026-11-18
 block: 26438999
 contract:
   address: '0xb645f43266969ff209dd2962fbcb0ad9f54109fe'
-  code: bytecode
+  name: "TokenERC20"
+  code: verified
   code_url: https://etherscan.io/address/0xb645f43266969ff209dd2962fbcb0ad9f54109fe#code
   copies: 450
   family: 983471807104f545e2deed96eb3a24b9
@@ -173,6 +174,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: mintWithSignature recovers the signer via ecrecover and needs MINTER_ROLE (TokenERC20.sol:173-176); mintTo (167-168) mints on the role alone, which PQ-19 step 3 covers."
   claims: "fd80e6fa35d06f48f0625181b88d0d37dbd17c047d66a34eb0178f88d32af161"
+- who: "skylenet:T-01a26bac-af94-7449-be75-3f3557f17c7c, Z.ai GLM"
+  date: 2026-12-12
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the minter-role signer's ECDSA recovery read in verified source, the direct mintTo exercised both ways and the code-less minter are all checked at the block"
+  claims: "db8fba3b146098f20913fda6e0392d74da0e66f725c77dd8f82e245e8a55160a"
 related: [contract-b645f432-signed-shortcut-lost]
 ---
 

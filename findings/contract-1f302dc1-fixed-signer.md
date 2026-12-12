@@ -12,7 +12,8 @@ as_of: 2026-11-18
 block: 26438999
 contract:
   address: '0x1f302dc12a721f6a1d5b624079c2c4a607b4120f'
-  code: bytecode
+  name: "PoolRebalanceHelper"
+  code: verified
   code_url: https://etherscan.io/address/0x1f302dc12a721f6a1d5b624079c2c4a607b4120f#code
   copies: 3
   family: 2e61a0b68fb95bbc9a5fdb5764912d8d
@@ -250,6 +251,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: 2-of-3 fixed ECDSA signers with no setter: node probes show min2, same-signer and ECDSA reverts, signers() length 3, all plain accounts, no setter selectors"
   claims: "48aac2b17d67b3801d44a809c24b4ec651c187197001eb5339994a8299c08edd"
+- who: "skylenet:T-01a26bac-af94-7449-be75-3f3557f17c7c, Z.ai GLM"
+  date: 2026-12-12
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the three code-less signers, the two-signature enforcement probed by eth_call and the setter-free selectors are all checked at the block"
+  claims: "e38de2999a298b86e84bf9caef817c3afd35e6ec0ae08413a1ed154d78f6d85e"
 related: []
 ---
 
@@ -266,7 +273,7 @@ It deposits USDT into a StarkEx pool account and releases funds on signatures of
 
 ### Mechanism
 
-Unverified code (12,937 bytes). withdrawETH and withdrawErc20 take the signer addresses and their signatures. Probed by eth_call at the block: one signer reverts 'invalid allSigners length'; the same signer twice reverts 'can not be same signer'; two distinct listed signers with a bad signature reach OpenZeppelin ECDSA.recover ('ECDSA: invalid signature'), applied to an eth_sign-prefixed hash. A recovered address outside the list reverts 'not allowed signer'. The signers live in a dynamic array at slot 1 (length 3), read through signers(uint256). The runtime has eleven selectors: five constant getters, signers, isAllowedSigner, calcSigHash, withdrawETH, withdrawErc20 and deposit; none writes the list. Its six SSTOREs write the reentrancy flag in slot 0 and fields of a keccak-addressed mapping (the 'repeated order' guard), not slot 1. deposit() moves the contract's USDT to the StarkEx contract for a fixed pool account. The recovery staticcall forwards all gas.
+The code (12,937 bytes) was read from bytecode. withdrawETH and withdrawErc20 take the signer addresses and their signatures. Probed by eth_call at the block: one signer reverts 'invalid allSigners length'; the same signer twice reverts 'can not be same signer'; two distinct listed signers with a bad signature reach OpenZeppelin ECDSA.recover ('ECDSA: invalid signature'), applied to an eth_sign-prefixed hash. A recovered address outside the list reverts 'not allowed signer'. The signers live in a dynamic array at slot 1 (length 3), read through signers(uint256). The runtime has eleven selectors: five constant getters, signers, isAllowedSigner, calcSigHash, withdrawETH, withdrawErc20 and deposit; none writes the list. Its six SSTOREs write the reentrancy flag in slot 0 and fields of a keccak-addressed mapping (the 'repeated order' guard), not slot 1. deposit() moves the contract's USDT to the StarkEx contract for a fixed pool account. The recovery staticcall forwards all gas.
 
 ### Checks
 

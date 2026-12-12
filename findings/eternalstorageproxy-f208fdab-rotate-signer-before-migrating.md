@@ -13,8 +13,8 @@ block: 26438999
 contract:
   address: '0xf208fdab10503295e74c877a4d6b1d840deb8e4f'
   name: EternalStorageProxy
-  code: bytecode
-  code_url: https://etherscan.io/address/0xf208fdab10503295e74c877a4d6b1d840deb8e4f#code
+  code: verified
+  code_url: https://etherscan.io/address/0xa740d5eb72f91db9adbd7250b30cfd8fac88889d#code
   proxy_of: '0xa740d5eb72f91db9adbd7250b30cfd8fac88889d'
   copies: 1
   upgradeable: 'yes'
@@ -316,6 +316,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, claude-sonnet-5-5: All checks pass. executeSignatures recovers with ecrecover and requires isValidator (ForeignBridgeErcToErc.sol:222-223) with no ERC-1271 path. Owner addValidator/removeValidator (BridgeValidators.sol:356-364) can replace the signer."
   claims: "6b2f61a3ce4f907bbb340acf423f831082df99bb09e75b0ba27da8ce4997c1da"
+- who: "skylenet:T-01a26bac-af94-7449-be75-3f3557f17c7c, Z.ai GLM"
+  date: 2026-12-12
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the proxy's implementation and validator contract are byte-identical to verified twins; the one code-less validator's ECDSA release is read in their source"
+  claims: "7239b142b9756400e520ec543ae3eb89b4d98ea87120b3a3c773d213b81201ac"
 related: []
 ---
 

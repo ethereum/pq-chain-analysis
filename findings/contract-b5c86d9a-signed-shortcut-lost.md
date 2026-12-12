@@ -13,7 +13,8 @@ as_of: 2026-11-18
 block: 26438999
 contract:
   address: '0xb5c86d9ae25c28649db609c1551170722070e129'
-  code: bytecode
+  name: "DropERC20"
+  code: verified
   code_url: https://etherscan.io/address/0xb5c86d9ae25c28649db609c1551170722070e129#code
   copies: 166
   family: 1afe6ed7e355dc2266592bee4edd3fdb
@@ -144,6 +145,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: permit and delegateBySig recover with ECDSA (ERC20PermitUpgradeable:71-74, ERC20VotesUpgradeable:182-189); approve and delegate act for the caller with no signature"
   claims: "cbda4e54cdf32940d41653047286f4a6bbb5470e3e766fee8fdbfaf05493fa5b"
+- who: "skylenet:T-01a26bac-af94-7449-be75-3f3557f17c7c, Z.ai GLM"
+  date: 2026-12-12
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the clone's permit and delegateBySig recover with ECDSA in verified source, the direct approve and delegate do the same, and the live supply is checked"
+  claims: "138ff2d056c7067fbbe95c90c61bb20ae49a4d5abd0a573d91c36bede1a688c5"
 related: []
 ---
 

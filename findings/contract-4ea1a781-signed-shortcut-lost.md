@@ -13,7 +13,8 @@ as_of: 2026-11-18
 block: 26438999
 contract:
   address: '0x4ea1a78128b3888b6571ddadda732797ea2ccd7d'
-  code: bytecode
+  name: "EnsoReceiver"
+  code: verified
   code_url: https://etherscan.io/address/0x4ea1a78128b3888b6571ddadda732797ea2ccd7d#code
   copies: 2
   family: b2b2d7ec4bfdbe3ec99afac8796e8af8
@@ -149,6 +150,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim rests on a check that re-ran ok at the block: the clone pointing at EnsoReceiver, its ECDSA-first check with ERC-1271 only on a mismatch, the owner direct safeExecute path, and the signer and owner being the same address without code. PQ-19 INFORMATIONAL fits."
   claims: "3f1ec263f193de10fba523865725e33e3f9ce86916c0e50a519aa6201696f77c"
+- who: "skylenet:T-01a26bac-af94-7449-be75-3f3557f17c7c, Z.ai GLM"
+  date: 2026-12-12
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the ECDSA-first-then-ERC-1271 validation order, the owner's direct-call alternative and the code-less signer/owner are read in verified source at the block"
+  claims: "f659fb0984c32e2bda396a6084b7f67ce391cdd6e70bf624bebef6c589171c18"
 related: []
 ---
 

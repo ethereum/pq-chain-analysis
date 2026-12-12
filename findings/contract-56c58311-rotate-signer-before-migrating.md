@@ -12,7 +12,8 @@ as_of: 2026-11-18
 block: 26438999
 contract:
   address: '0x56c583119657591cda861ee633ecb7d1dedb26ed'
-  code: bytecode
+  name: "UG_NFT_Burn"
+  code: verified
   code_url: https://etherscan.io/address/0x56c583119657591cda861ee633ecb7d1dedb26ed#code
   copies: 1
   upgradeable: 'no'
@@ -219,6 +220,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: bytecode compares the ecrecover of the prefixed hash with slot 2 (signer, an EOA), has no 1271 path; setAuthorizedSigner is owner-gated (0x6fb, error 0x118cdaa7) and set-ok passes from the owner EOA"
   claims: "3dc5cf8bf39361038a89ab273a7e5718ac2df0b36c5dd921686d52b1474b325c"
+- who: "skylenet:T-01a26bac-af94-7449-be75-3f3557f17c7c, Z.ai GLM"
+  date: 2026-12-12
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the stored signer's owner-bound recovery with a still-valid real signature, the owner-only setter exercised both ways and the recorded sale are checked at the block"
+  claims: "661b2486ad45542adff51d0b1bccf578febbbc5116eef9536824d3ed8a4af986"
 related: []
 ---
 

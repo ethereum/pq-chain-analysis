@@ -14,7 +14,7 @@ block: 26438999
 contract:
   address: '0x101e21983a2d812dd5ae80134fe1b314b391ce80'
   name: Worlds
-  code: bytecode
+  code: verified
   code_url: https://etherscan.io/address/0x101e21983a2d812dd5ae80134fe1b314b391ce80#code
   copies: 19
   family: 3557ce246942e266ef3cf9d0835f0853
@@ -142,6 +142,12 @@ reviews:
   note: 're-rated: Unverified Worlds contract: N2M_SIGNER is a constant with no replacement, so removeProtocolFee
     dies for good if that account takes code: a migration notice. Re-rated MEDIUM to INFORMATIONAL, PQ-17 (confirmed).
     Refuter agreed.'
+- who: "skylenet:T-01a26bac-af94-7449-be75-3f3557f17c7c, Z.ai GLM"
+  date: 2026-12-12
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the fee waiver's constant signer (code-less, unused) and the owner's alternative signature are read in verified source; the proxy shape is pinned by a check"
+  claims: "34e7fb9025d99b00e62b6a6e648e6c2a234c5b6ae9afdad51f69d83828a9037c"
 related: []
 ---
 

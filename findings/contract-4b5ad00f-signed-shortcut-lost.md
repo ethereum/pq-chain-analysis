@@ -12,7 +12,8 @@ as_of: 2026-11-18
 block: 26438999
 contract:
   address: '0x4b5ad00f6868295840f38e9e146233f14bd81342'
-  code: bytecode
+  name: "EzETHHyperdrive"
+  code: verified
   code_url: https://etherscan.io/address/0x4b5ad00f6868295840f38e9e146233f14bd81342#code
   copies: 2
   family: a0d47fbf12d09d91b5eda9982ccf5694
@@ -245,6 +246,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The pool routes permitForAll to target0 (InvalidSignature revert), which accepts only ecrecover == owner with no ERC-1271; setApprovalForAll succeeds directly. All live LP shares belong to governance and no longs or shorts are open, so whose operator is backed. PQ-19 INFORMATIONAL fits."
   claims: "48e3f921f5dc6f4e2d718dce93c85ade5c85ffed726b336473fe9e703dac796a"
+- who: "skylenet:T-01a26bac-af94-7449-be75-3f3557f17c7c, Z.ai GLM"
+  date: 2026-12-12
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the pool routes permitForAll to the verified target whose owner-bound recovery is read in source; the direct setApprovalForAll succeeds and the LP state is read"
+  claims: "6a3b209d359d88e86f6bbbcb1b787cfcf52e01ad94e3f932c058d19d3291487a"
 related: []
 ---
 
@@ -261,7 +268,7 @@ This ezETH pool lets a holder approve an operator for all its positions with an 
 
 ### Mechanism
 
-The pool's own code is not verified on Etherscan, Sourcify or Blockscout; it holds the selectors of permitForAll and setApprovalForAll and delegates to its logic contract target0 (0x5fb355efdb7d62c81ab17e77fbee5514946a8ab2, verified as EzETHTarget0, Hyperdrive v1.0.15). permitForAll on the pool reaches target0's permitForAll (HyperdriveTarget0.sol 213-235, no pause modifier), which runs _permitForAll (HyperdriveMultiToken.sol 191-240): it builds the EIP-712 hash with the owner's nonce, recovers it with the ecrecover builtin, reverts with InvalidSignature unless the result equals owner, then sets _isApprovedForAll[owner][spender]. A call to the pool with a wrong signature at the block reverts with InvalidSignature, so the pool routes to this check. setApprovalForAll (HyperdriveTarget0.sol 157-161) sets the same mapping for msg.sender with no signature, and an eth_call of it from an arbitrary account succeeds at the block. Under EIP-8151 an owner whose account has real code recovers nothing, so only the signed path is lost. getMarketState at the block shows the pool initialized and not paused; LP total supply is 9000000000000000 at blocks 24,000,000 and 26,438,999. All live LP shares (8e15 of 9e15) belong to the governance address 0x9eb168ab44b7c479431681558fdf34230c969de9 named by getPoolConfig, the other 1e15 is the minimum reserve at address zero, and no longs or shorts are open: the 0.01 ezETH held is the operator's seed.
+The pool's own code is verified on Routescan; it holds the selectors of permitForAll and setApprovalForAll and delegates to its logic contract target0 (0x5fb355efdb7d62c81ab17e77fbee5514946a8ab2, verified as EzETHTarget0, Hyperdrive v1.0.15). permitForAll on the pool reaches target0's permitForAll (HyperdriveTarget0.sol 213-235, no pause modifier), which runs _permitForAll (HyperdriveMultiToken.sol 191-240): it builds the EIP-712 hash with the owner's nonce, recovers it with the ecrecover builtin, reverts with InvalidSignature unless the result equals owner, then sets _isApprovedForAll[owner][spender]. A call to the pool with a wrong signature at the block reverts with InvalidSignature, so the pool routes to this check. setApprovalForAll (HyperdriveTarget0.sol 157-161) sets the same mapping for msg.sender with no signature, and an eth_call of it from an arbitrary account succeeds at the block. Under EIP-8151 an owner whose account has real code recovers nothing, so only the signed path is lost. getMarketState at the block shows the pool initialized and not paused; LP total supply is 9000000000000000 at blocks 24,000,000 and 26,438,999. All live LP shares (8e15 of 9e15) belong to the governance address 0x9eb168ab44b7c479431681558fdf34230c969de9 named by getPoolConfig, the other 1e15 is the minimum reserve at address zero, and no longs or shorts are open: the 0.01 ezETH held is the operator's seed.
 
 ### Checks
 

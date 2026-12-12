@@ -12,7 +12,8 @@ as_of: 2026-11-18
 block: 26438999
 contract:
   address: '0x761becd835828149915defa6bc12e5a2c9cdd66b'
-  code: bytecode
+  name: "DoomerGirl"
+  code: verified
   code_url: https://etherscan.io/address/0x761becd835828149915defa6bc12e5a2c9cdd66b#code
   copies: 17
   family: ec2f7728089c6e9d1879a9c55c633b1e
@@ -146,6 +147,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Permit and approve selectors, bad-owner and no-1271-sim reverts, and tname 'Doomer Girl' all pass on the node; PQ-19 matches: signed permit lost for real-code owners, direct approve stays."
   claims: "65afb0a6980499d009b5cca27439f44f10f8ee7701d6c3503c4cb7064629cd36"
+- who: "skylenet:T-01a26bac-af94-7449-be75-3f3557f17c7c, Z.ai GLM"
+  date: 2026-12-12
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the live owner-signed permit, the owner-bound revert, the ERC-1271 stub override that changes nothing and the direct approve are all checked at the block"
+  claims: "5465880db36e0c9e9c2df46950ea267ae24159ac083d4cb20c1fad4ec3cfc84d"
 related: []
 ---
 
@@ -161,7 +168,7 @@ This Doomer Girl token lets a holder set an allowance by an ECDSA-signed permit,
 
 ### Mechanism
 
-From bytecode (unverified): permit(owner,spender,value,deadline,v,r,s) calls the precompile at address 1 (all gas, 160-byte input) and reverts with 0x4b800e46(recovered,owner) unless the recovered address is the owner. A simulated permit with a valid signature by a test key passes; the same signature naming another owner reverts with the recovered address. A simulated owner with ERC-1271 code that returns the magic value does not rescue a wrong signature, so the account is never asked. approve is a direct call that sets the caller's allowance.
+From bytecode: permit(owner,spender,value,deadline,v,r,s) calls the precompile at address 1 (all gas, 160-byte input) and reverts with 0x4b800e46(recovered,owner) unless the recovered address is the owner. A simulated permit with a valid signature by a test key passes; the same signature naming another owner reverts with the recovered address. A simulated owner with ERC-1271 code that returns the magic value does not rescue a wrong signature, so the account is never asked. approve is a direct call that sets the caller's allowance.
 
 ### Checks
 
@@ -173,7 +180,7 @@ From bytecode (unverified): permit(owner,spender,value,deadline,v,r,s) calls the
 
 ### Questions
 
-- The code is unverified here: the comparison of the recovered address with the owner is read from behaviour (simulations), not source lines. A reader with the verified source of a copy can add the source lines.
+- The comparison of the recovered address with the owner is read from behaviour (simulations), not source lines. A reader with the verified source of a copy can add the source lines.
 
 ### History
 

@@ -13,7 +13,7 @@ block: 26438999
 contract:
   address: '0x11b3f026db143322f9d576d6428885c4be5f815e'
   name: DepositAddress
-  code: bytecode
+  code: verified
   code_url: https://etherscan.io/address/0x11b3f026db143322f9d576d6428885c4be5f815e#code
   copies: 23
   family: 1ce9fe77926c0211fae684ddb7ddb043
@@ -213,6 +213,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: DepositAddress.sol:75-84 recovers with ECDSA.recover against refundSigner from the clone's immutable args (no setter, no 1271); refund (66-67) reverts as refundAddress is 0"
   claims: "56907d9d7f7f3e70c2265bab9e5147b3de3fef6cc2f695e44e3a1f424c35ca8c"
+- who: "skylenet:T-01a26bac-af94-7449-be75-3f3557f17c7c, Z.ai GLM"
+  date: 2026-12-12
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the refund signer's ECDSA recovery covers only what the permissionless flush cannot take, the unsigned refund is closed here, and the signer is code-less at the block"
+  claims: "3f855d205b96631155f7a3d2ea8ebba602490dd19fb159fa975c60c475017161"
 related: []
 ---
 
