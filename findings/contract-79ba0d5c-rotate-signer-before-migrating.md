@@ -12,7 +12,7 @@ as_of: 2026-11-18
 block: 26438999
 contract:
   address: '0x79ba0d5cd7f2ea63d1741856c01836345bcbce3f'
-  project: bitverse
+  project:
   code: bytecode
   code_url: https://etherscan.io/address/0x79ba0d5cd7f2ea63d1741856c01836345bcbce3f#code
   proxy_of: '0x521dcb66cb144d6761bf4d516caf9bfd03b2efd8'
@@ -118,7 +118,7 @@ checks:
   has: 5265737472696374656420746f20626974766572736520726f6f742e
   says: the code names its roles 'bitverse root'
   for:
-  - project
+  - what
 - id: refund
   tx: '0x687386d3851a8fd415738f96731dfdb5314c9df9e69e8f59784137b9d51339a7'
   to: '0x79ba0d5cd7f2ea63d1741856c01836345bcbce3f'
@@ -231,6 +231,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Bytecode checks show claim recovers the caller's address signed by the slot-3 key; slot 3 shows key set, stop flag clear; root holds role 0 to call setBitversePublicKey"
   claims: "4cdbd5be8bcc25257c909c18c5de245bce23828ac6be04c209886f16cca5bc40"
+- who: "reader-41, Claude"
+  date: 2026-12-12
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Bytecode checks show claim recovers the caller's address signed by the slot-3 key; slot 3 has the key set and stop flag clear (live); root holds role 0 for setBitversePublicKey"
+  claims: "4d883ad2575c793a3fdbcd6884f563816f7940f14516592c4dd0bb0fcb9e5aa9"
 related: []
 ---
 
