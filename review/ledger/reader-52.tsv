@@ -342,3 +342,33 @@ at	key	who	step	outcome	detail
 2026-12-12T14:29:59Z	signed-shortcut-lost|0x08e820fb5ba163a4174ed401b6b7f1fe29987242	reader-52	file	removed	findings/deposittoken-08e820fb-signed-shortcut-lost.md
 2026-12-12T14:29:59Z	signed-shortcut-lost|0x3a786a99b1f0262afa84a077899b97b8d4e70f94	reader-52	file	removed	findings/pendlecurvepool2tokensyupg-3a786a99-signed-shortcut-lost.md
 2026-12-12T14:29:59Z	signed-shortcut-lost|0x839b00c12b3892764c7ca1f73896325b34de9204	reader-52	file	removed	findings/termtoken-839b00c1-signed-shortcut-lost.md
+2026-12-12T14:30:25Z	rotate-signer-before-migrating|0x1036846e5d4e2b161472b9a2b77cd56d336e47cc	reader-52	take		
+2026-12-12T14:30:25Z	rotate-signer-before-migrating|0x1485e9852ac841b52ed44d573036429504f4f602	reader-52	take		
+2026-12-12T14:30:25Z	rotate-signer-before-migrating|0x1801a5c5e72d174c3989399047975f962cf61c01	reader-52	take		
+2026-12-12T14:30:25Z	rotate-signer-before-migrating|0x314b600280591d72d6070c5a5793b587fd7f5bfc	reader-52	take		
+2026-12-12T14:30:25Z	signed-shortcut-lost|0x6f0d9b6cf55bf62864a108c38efdfbc174c42099	reader-52	take		
+2026-12-12T14:33:26Z	rotate-signer-before-migrating|0x314b600280591d72d6070c5a5793b587fd7f5bfc	a-314b6002	author	not-affected	not-affected
+2026-12-12T14:34:02Z	rotate-signer-before-migrating|0x1485e9852ac841b52ed44d573036429504f4f602	a-1485e985	author	not-affected	not-affected
+2026-12-12T14:35:11Z	signed-shortcut-lost|0x6f0d9b6cf55bf62864a108c38efdfbc174c42099	a-6f0d9b6c	author	not-affected	not-affected
+2026-12-12T14:35:34Z	rotate-signer-before-migrating|0x1036846e5d4e2b161472b9a2b77cd56d336e47cc	a-1036846e	author	finding	confirmed INFORMATIONAL PQ-17 as coinavatarcore-1036846e-rotate-signer-before-migrating
+2026-12-12T14:35:39Z	rotate-signer-before-migrating|0x1485e9852ac841b52ed44d573036429504f4f602	r-1485e985	refuter	agree	
+2026-12-12T14:35:45Z	rotate-signer-before-migrating|0x314b600280591d72d6070c5a5793b587fd7f5bfc	r-314b6002	refuter	agree	
+2026-12-12T14:36:33Z	rotate-signer-before-migrating|0x1801a5c5e72d174c3989399047975f962cf61c01	a-1801a5c5	author	finding	confirmed INFORMATIONAL PQ-17 as eternalstorageproxy-1801a5c5-rotate-signer-before-migrating
+2026-12-12T14:37:24Z	signed-shortcut-lost|0x6f0d9b6cf55bf62864a108c38efdfbc174c42099	r-6f0d9b6c	refuter	agree	
+2026-12-12T14:38:32Z	rotate-signer-before-migrating|0x314b600280591d72d6070c5a5793b587fd7f5bfc	r-314b6002-2	refuter	agree	
+2026-12-12T14:38:40Z	rotate-signer-before-migrating|0x1485e9852ac841b52ed44d573036429504f4f602	r-1485e985-2	refuter	agree	
+2026-12-12T14:38:42Z	rotate-signer-before-migrating|0x1036846e5d4e2b161472b9a2b77cd56d336e47cc	r-1036846e	refuter	agree	
+2026-12-12T14:39:26Z	rotate-signer-before-migrating|0x314b600280591d72d6070c5a5793b587fd7f5bfc	reader-52	reader	removed	LiquidityBondLockerV3 implementation, never initialized: owner and signer zero, no ETH, nonce 0; the signed lock path is blocked until a signer is set (line 223). Both refuters agreed. The code runs at proxies 0xa656327cafd497f98f8744a0cea3a17e0a7df4df and 0xff9ce80ecfdd2748b160520b3f033379f4a9e888 (signer 0x300b46f9, owner 0x60ce6f90; neither holds ETH or priced tokens); a row is added for 0xa656327c and 0xff9ce80e is listed as its copy.
+2026-12-12T14:39:28Z	rotate-signer-before-migrating|0xa656327cafd497f98f8744a0cea3a17e0a7df4df	reader-52	add		Proxy in use running LiquidityBondLockerV3 (removed implementation 0x314b6002), with signer 0x300b46f9 and owner 0x60ce6f90; copy 0xff9ce80e runs the same code.
+2026-12-12T14:39:44Z	rotate-signer-before-migrating|0x1485e9852ac841b52ed44d573036429504f4f602	reader-52	reader	removed	SORA HASHI bridge shut down by its migration: slot 0 reads 0x100 (initialized false), every signed function requires the flag, and only the constructor sets it; no proxy, owner or setter can reopen it. About 1 USDT stays with no function to move it, unrelated to signatures. Both refuters agreed.
+2026-12-12T14:39:45Z	rotate-signer-before-migrating|0x1036846e5d4e2b161472b9a2b77cd56d336e47cc	reader-52	reader	re-rated	Re-rated LOW to INFORMATIONAL (PQ-17): CoinAvatarCore proxy mints only with an ECDSA signature from an owner-role key; all three role holders are accounts without code and the role is its own admin, so any holder can grant it to a new key. Holds 1 USDT of collected fees (operator's). Refuter agreed; no corrections.
+2026-12-12T14:40:30Z	signed-shortcut-lost|0x6f0d9b6cf55bf62864a108c38efdfbc174c42099	r-6f0d9b6c-2	refuter	agree	
+2026-12-12T14:40:53Z	signed-shortcut-lost|0x6f0d9b6cf55bf62864a108c38efdfbc174c42099	reader-52	reader	removed	DriftToken implementation, never initialized: no owner, no supply, empty initializer slot, no ETH or DRIFT. Both refuters agreed. The live DRIFT token is proxy 0xb7cffebb06621287c7850ffefb22c30252e78e6b (its custom implementation slot 0x20882e7e points here; 7.56B supply); a row is added for it.
+2026-12-12T14:40:54Z	signed-shortcut-lost|0xb7cffebb06621287c7850ffefb22c30252e78e6b	reader-52	add		DRIFT token proxy in use (7.56B supply) running the code of removed implementation 0x6f0d9b6c; its permit is the card's subject.
+2026-12-12T14:41:14Z	rotate-signer-before-migrating|0x1801a5c5e72d174c3989399047975f962cf61c01	r-1801a5c5	refuter	agree	
+2026-12-12T14:41:36Z	rotate-signer-before-migrating|0x1801a5c5e72d174c3989399047975f962cf61c01	reader-52	reader	re-rated	Re-rated LOW to INFORMATIONAL (PQ-17): TokenBridge proxy (ForeignBridgeErcToErc) pays out USDT only on 2 of 3 ECDSA validator signatures; all three validators are accounts without code and the live owner can rotate them with addValidator/removeValidator. Holds 1 USDT that claimTokens cannot move (users'). Refuter agreed; no corrections.
+2026-12-12T14:43:36Z	rotate-signer-before-migrating|0x1036846e5d4e2b161472b9a2b77cd56d336e47cc	reader-52	file	re-rated	findings/coinavatarcore-1036846e-rotate-signer-before-migrating.md
+2026-12-12T14:43:36Z	rotate-signer-before-migrating|0x1485e9852ac841b52ed44d573036429504f4f602	reader-52	file	removed	findings/bridge-1485e985-rotate-signer-before-migrating.md
+2026-12-12T14:43:36Z	rotate-signer-before-migrating|0x1801a5c5e72d174c3989399047975f962cf61c01	reader-52	file	re-rated	findings/eternalstorageproxy-1801a5c5-rotate-signer-before-migrating.md
+2026-12-12T14:43:36Z	rotate-signer-before-migrating|0x314b600280591d72d6070c5a5793b587fd7f5bfc	reader-52	file	removed	findings/liquiditybondlockerv3-314b6002-rotate-signer-before-migrating.md
+2026-12-12T14:43:36Z	signed-shortcut-lost|0x6f0d9b6cf55bf62864a108c38efdfbc174c42099	reader-52	file	removed	findings/drifttoken-6f0d9b6c-signed-shortcut-lost.md
