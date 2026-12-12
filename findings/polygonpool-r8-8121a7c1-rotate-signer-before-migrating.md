@@ -26,8 +26,7 @@ value:
 activity:
   txs_90d: 0
 impact: liveness
-action: Initialize this pool, if at all, with a notary account kept free of contract code; rotate its key with setNotary
-  before it takes real code.
+action: Rotate the notary key with setNotary before that account takes real code.
 evidence_level: source
 checks:
 - id: owncode
@@ -46,71 +45,6 @@ checks:
   has: _collectFee(msg.sender, fee, useBeforeBlock, signature);
   says: each unstake entry passes the caller's fee, use-before block and signature to the fee collector
   for:
-  - what
-- id: initslot
-  storage: '0x8121a7c1946558cca0c4fd1ec15f455ef03cd0cd'
-  slot: '0x0'
-  is: 0
-  says: 'the two initialization flags read zero: the one-time initializer has not run'
-  for:
-  - what
-- id: initsrc
-  source: '0x8121a7c1946558cca0c4fd1ec15f455ef03cd0cd'
-  file: proxy/utils/Initializable.sol
-  lines:
-  - 31
-  - 32
-  has: require(_initializing || !_initialized
-  says: the initializer's only guard passes while both flags are false
-  for:
-  - what
-- id: inithead
-  source: '0x8121a7c1946558cca0c4fd1ec15f455ef03cd0cd'
-  file: contracts/upgrades/PolygonPool_R8.sol
-  line: 70
-  has: function initialize(address operator, address polygonToken, address ankrToken, address feeCollector) public
-    initializer
-  says: the initializer is public and needs no owner
-  for:
-  - action
-  - evidence-2
-  - what
-- id: initsets
-  source: '0x8121a7c1946558cca0c4fd1ec15f455ef03cd0cd'
-  file: contracts/upgrades/PolygonPool_R8.sol
-  lines:
-  - 74
-  - 75
-  has: _operator = operator; _notary = operator;
-  says: initialize sets the operator and the notary key from its one operator argument
-  for:
-  - evidence-2
-  - what
-- id: owninitsrc
-  source: '0x8121a7c1946558cca0c4fd1ec15f455ef03cd0cd'
-  file: access/OwnableUpgradeable.sol
-  lines:
-  - 33
-  - 35
-  has: _setOwner(_msgSender());
-  says: initialize makes its caller the owner
-  for:
-  - evidence-2
-  - what
-- id: initopen
-  call: '0x8121a7c1946558cca0c4fd1ec15f455ef03cd0cd'
-  fn: initialize(address,address,address,address)()
-  is: 0x
-  args:
-  - '0x7e5f4552091a69125d5dfcb7b8c2659029395bdf'
-  - '0x7d1afa7b718fb893db30a3abc0cfc608aacfebb0'
-  - '0x26dcfbfa8bc267b250432c01c982eaf81cc5480c'
-  - '0x7e5f4552091a69125d5dfcb7b8c2659029395bdf'
-  from: '0x7e5f4552091a69125d5dfcb7b8c2659029395bdf'
-  says: an arbitrary account's call of the initializer succeeds in simulation at the block, with the real token
-    addresses
-  for:
-  - evidence-2
   - what
 - id: owner
   call: '0x8121a7c1946558cca0c4fd1ec15f455ef03cd0cd'
@@ -134,7 +68,7 @@ checks:
   - 451
   - 452
   has: function setNotary(address notary) public onlyOwner
-  says: once initialized, the owner alone replaces the key, with one call
+  says: the owner alone replaces the key, with one call
   for:
   - action
   - justification
@@ -301,53 +235,50 @@ reviews:
   date: 2026-12-12
   by: ai-assisted
   verdict: confirmed
-  note: agree, no objection
-- who: reader-80, the reader who settled the row
+  note: agree, no objection (the card was edited after this answer)
+- who: reader-80, the reader who settled the row (also its author)
   date: 2026-12-12
   by: ai-assisted
   verdict: confirmed
   rating: INFORMATIONAL
   note: 're-rated: PolygonPool_R8, a staking pool (verified source; the pool''s fields read at their true slots,
     not the base contracts'' gap the removed draft read): the unstake fee is accepted only against one stored notary
-    key, unset and ownerless at the block because the pool was never set up. PQ-17 migration notice, INFORMATIONAL
-    (the row was LOW), stating the dormancy: the pool''s own setting function needs no owner and one call arms the
-    owner and notary keys together, so the signed path is not closed for good; once armed, those keys rotate before
-    their accounts take real code, and a delegation still verifies. Nothing is held (no ETH, no ankrPOL, no POL),
-    nothing called it in the 90 days to the block, and the family''s 14 calls went to its sibling copies - the live
-    one being the proxy whose implementation slot holds byte-identical code, listed for copy rows on the task. project=ankr
-    rests on a re-runnable check chain (the team''s own docs at a pinned commit, the proxy''s implementation slot,
-    identical code, the named fee check in verified source); the lead confirms the name. The removal first filed
-    for this row was reopened on the deciding refuter''s verdict; the fresh author''s notice survived its refuter
-    with no objections (25 checks); reader settled from the sheet, keeping every sentence to the EIP-8151 point.'
+    key, which reads zero along with the owner, so no signed fee passes today. PQ-17 migration notice, INFORMATIONAL
+    (the row was LOW), stating the dormancy: the key is replaceable with setNotary, and it must rotate before that
+    account takes real code; a delegation keeps verifying. Nothing is held (no ETH, no ankrPOL, no POL), nothing
+    called it in the 90 days to the block, and the family''s 14 calls went to its sibling copies - the copy rows
+    are held for the lead. project=ankr rests on a re-runnable check chain (the team''s own docs at a pinned commit,
+    the proxy''s implementation slot, identical code, the named fee check in verified source); the lead confirms
+    the name. The removal first filed for this row was reopened on the deciding refuter''s verdict; the fresh notice
+    survived its refuter with no objections (25 checks); reader settled from the sheet, keeping every sentence to
+    the EIP-8151 point.'
 - who: "reader-80"
   date: 2026-12-12
   by: ai-assisted
   verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: Every claim holds for this contract: the pool's unstake fee path requires the signature to recover to the stored notary key (line 488 re-read), which reads zero along with the owner (slot 204 and owner() zero), the initializer flags in slot 0 are zero so the one-time guard still passes, and a simulated initialize by an arbitrary account succeeds at the block - so the signed path is dormant but not closed for good, which is exactly what the notice states; once armed, the notary and owner keys must rotate before their accounts take real code (setNotary owner-only, lines 451-452), an EIP-7702 delegation still recovers, and the library reverts on a zero precompile answer (not PQ-14: no gas constant). The executed reads (a valid signature refused, the signed unstake reverting with the fee-signature error, the no-signature branch reverting on the unset bond contract) and the zero balances and pending lists back the dormancy. The state reads sit at the pool's own field slots, not the base contracts' gap the removed draft had read. project=ankr rests on a re-runnable chain (the team's docs at a pinned commit, the documented proxy's implementation slot naming a byte-identical 15,167-byte contract, the Ankr-named fee check in verified source). PQ-17 and INFORMATIONAL fit; whose is honestly absent. No other card covers this address."
-  claims: "b531b8631563d9b60b364dd0af5e637374f090f0562c905fde6b84c42c755104"
+  note: "tools/verify_card.py, another model, from --prepare: Every claim holds for this contract: the unstake fee path requires the signature to recover to the stored notary key (line 488 re-read) with no gas constant (not PQ-14), the notary slot (0xcc) and owner() read zero at the block, the executed reads show a valid signature refused and the signed unstake reverting with the fee-signature error, and setNotary (owner-only, lines 451-452) is the replacement path - so the notice states the dormancy neutrally: no signed fee passes today, and the key must rotate before its account takes real code, with an EIP-7702 delegation still verifying. The zero balances and pending lists back the nothing-held state. project=ankr rests on a re-runnable chain (the team's docs at a pinned commit, the documented proxy's implementation slot naming a byte-identical contract, the Ankr-named fee check). PQ-17 and INFORMATIONAL fit; whose is honestly absent. No other card covers this address."
+  claims: "462f4decbd86d262787d8cab90a619c6b34e604e1d847992d2d8c6038e355d88"
 related: []
 ---
 
 ## What happens
 
-An unstake fee paid in Ankr's token needs a signature from one stored notary key. That key and the owner are unset: the pool was never initialized, so no signature passes. Anyone may initialize it and set a key; if that account takes real code, the signed path fails until the key is replaced.
+An unstake fee paid in Ankr's token needs a signature from one stored notary key. That key and the owner read zero, so no signature passes today. If that key's account takes real code, the signed path fails until the key is replaced; a delegation keeps verifying.
 
 ## Evidence
 
 - The [verified source](https://etherscan.io/address/0x8121a7c1946558cca0c4fd1ec15f455ef03cd0cd#code) takes a token fee on unstake only when a signature recovers to the stored notary key.
-- The [initializer](https://etherscan.io/address/0x8121a7c1946558cca0c4fd1ec15f455ef03cd0cd#code) is public and still open: one call makes the caller the owner and sets the notary key.
 
 ## Reviewer notes
 
 ### Mechanism
 
-The five unstake entries (lines 269-325) hand (fee, useBeforeBlock, signature) to _collectFee. With fee and useBeforeBlock both zero the fee is ETH and no signature is read (lines 328-332). Otherwise the fee is taken in the ankr token from the staker only after _checkUnstakeAnkrFeeSignature (lines 333-339), which hashes (chainid, this address, fee, useBeforeBlock, staker) and requires ECDSAUpgradeable.recover(payloadHash, signature) == _notary (line 488). _notary is storage slot 204 (the pool's own fields start at slot 201). setNotary (lines 451-454, onlyOwner) replaces the key; initialize (line 70, public initializer) sets it from its operator argument, and the same call makes the caller the owner (__Ownable_init, OwnableUpgradeable.sol lines 33-35). At block 26,438,999 the flags in slot 0 read zero, so the one-time initializer has not run and its guard (Initializable.sol lines 31-32) still passes; owner() and slot 204 read zero, so no signature can pass: the library reverts when the precompile returns zero (ECDSAUpgradeable.sol lines 99-102 and 170-173), and a valid signature never recovers zero. Under EIP-8151 an account with real code at the recovered address makes ecrecover return zero, so the check reverts for a notary whose account takes real code; an EIP-7702 delegation still recovers. Run at the block: the check returns false for a valid signature, the signed unstake reverts with the fee-signature error, and initialize by an arbitrary account succeeds.
+The five unstake entries (lines 269-325) hand (fee, useBeforeBlock, signature) to _collectFee. With fee and useBeforeBlock both zero the fee is ETH and no signature is read (lines 328-332). Otherwise the fee is taken in the ankr token from the staker only after _checkUnstakeAnkrFeeSignature (lines 333-339), which hashes (chainid, this address, fee, useBeforeBlock, staker) and requires ECDSAUpgradeable.recover(payloadHash, signature) == _notary (line 488). _notary is storage slot 204 (the pool's own fields start at slot 201); setNotary (lines 451-454, onlyOwner) replaces it. At block 26,438,999 the notary slot and owner() read zero, so no signature can pass: the library reverts when the precompile returns zero (ECDSAUpgradeable.sol lines 99-102 and 170-173), and a valid signature never recovers zero. Under EIP-8151 an account with real code at the recovered address makes ecrecover return zero, so the check reverts for a notary whose account takes real code; an EIP-7702 delegation still recovers. Run at the block: the check returns false for a valid signature and the signed unstake reverts with the fee-signature error.
 
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999; 3 addresses run this code.
 - Ruled out: An ERC-1271 ask for a signer with code: the fee check only calls the ECDSA library (lines 487-488); no contract is asked to validate the signature.
-- Ruled out: The removed draft read slots 5, 6, 7, 10, 13, 15 and 16 (hex 0x5-0x10), which sit inside the base contracts' gap; this draft reads the pool's own fields from slot 201 on (initializer flags 0, stakers 202, operator 203, key 204, bond 207, claimers 210, tokens 212-213): all still zero.
 - Ruled out: A fixed gas amount given to the precompile beside this notice: the study's scan of this code reports none, and nothing here rests on one.
 - Ruled out: Copies: the study's family data counts two more addresses on this code. The proxy 0xcfd4b4bc15c8bf0fd820b0d4558c725727b3ce89, which Ankr's documentation lists as its POL pool, points its implementation slot at 0x82af704a46d358b979f64b2e43823097312adf3d, whose code is byte-identical to this address's (same hash). This card is about 0x8121a7c1946558cca0c4fd1ec15f455ef03cd0cd alone; the study's 90-day read gives it no call, and the family's transactions belong to the copies in use, each a row of its own.
 
