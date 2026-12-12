@@ -181,6 +181,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All checks pass: release runs only under a CommitStore root on f+1 ECDSA signers, the lane is uncursed at block, and the owner can change the router, so MEDIUM fits."
   claims: "32ec53cd7665d5044728fdcdd5760f54aa53a5fe3ae3fafb12381474b46b8407"
+- who: "skylenet:T-01a268f4-f8c2-726d-b3f5-8e60ecb94c33, Z.ai GLM"
+  date: 2026-12-12
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Re-checked after the value re-run (#2076): all checks still pass, the balance check still backs the held USDf behind value.usd, and release still needs the router-listed off-ramp's f+1 ECDSA commit quorum with the lane uncursed."
+  claims: "36b824990f29f39d98dd44ef2c2cec74a71e6f782ac1cf0a221a57296dd90282"
 related:
 - commitstore-9b9ec8e2-rotate-signer-before-migrating
 ---
