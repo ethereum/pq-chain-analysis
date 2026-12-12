@@ -1,0 +1,12 @@
+{
+ "verdict": "accept",
+ "class": "",
+ "reason": "Bytecode: 0xd505accf is an OZ ERC20Permit body (typehash 0x6e71edae, nonce slot 7, ECDSA.recover, compare with the owner, revert 0x4b800e46); 0x095ea7b3 is approve; no 1271; permit accepted at the block",
+ "notes": [
+  "Bytecode only; candidate.",
+  "The DOMAIN_SEPARATOR does not match the advertised domain; the card's live check reads it on chain."
+ ],
+ "claims": "c42e57cd9fbe40ff8e85e7e159ed61ca221596aa4f50e07704a125029ef0674c",
+ "model": "another model, from --prepare",
+ "at": "2026-12-12T10:11:37Z"
+}

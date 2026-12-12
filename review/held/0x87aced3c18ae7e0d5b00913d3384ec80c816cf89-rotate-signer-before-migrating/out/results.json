@@ -1,0 +1,116 @@
+[
+ {
+  "id": "impl-code",
+  "says": "this address holds 11,303 bytes of code",
+  "status": "ok",
+  "found": "contract, 11,303 bytes"
+ },
+ {
+  "id": "impl-implslot",
+  "says": "this address is not a proxy itself: its EIP-1967 implementation slot is empty",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "impl-slot0",
+  "says": "its first storage slot holds 0xff00: the initializer flag is 255 (disabled at deployment) and the pause flag is clear",
+  "status": "ok",
+  "found": "0x000000000000000000000000000000000000000000000000000000000000ff00"
+ },
+ {
+  "id": "impl-selector",
+  "says": "the code has a permit function that takes a spender, a token id and a signature",
+  "status": "ok",
+  "found": "0x7ef67f99 present"
+ },
+ {
+  "id": "impl-ecrecover",
+  "says": "the code recovers a signature with a staticcall to address 1 that forwards all remaining gas",
+  "status": "ok",
+  "found": "present in 11,303 bytes"
+ },
+ {
+  "id": "impl-owner",
+  "says": "the owner is unset at this address: it was never set up",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000"
+ },
+ {
+  "id": "impl-name",
+  "says": "the name is empty at this address",
+  "status": "ok",
+  "found": ""
+ },
+ {
+  "id": "impl-symbol",
+  "says": "the symbol is empty at this address",
+  "status": "ok",
+  "found": ""
+ },
+ {
+  "id": "impl-supply",
+  "says": "no token was ever minted at this address",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "impl-box",
+  "says": "no box contract is set at this address, so the mint path has nothing to burn",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000"
+ },
+ {
+  "id": "impl-eth",
+  "says": "this address holds no ETH",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "impl-init",
+  "says": "the initializer was disabled at deployment: this address can never be set up",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted: Initializable: contract is already initialized', 'data': '0x08c379a000000000000000000000000000000000000000)"
+ },
+ {
+  "id": "impl-setowner",
+  "says": "setOwner needs the caller to be the owner, which is unset: another account cannot set an owner",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted: UNAUTHORIZED', 'data': '0x08c379a0000000000000000000000000000000000000000000000000000000000000002000000000)"
+ },
+ {
+  "id": "impl-upgrade",
+  "says": "a direct call to upgradeTo reverts: this implementation's code can only be upgraded through a proxy",
+  "status": "ok",
+  "found": "reverted (eth_call: {'message': 'execution reverted: Function must be called through delegatecall', 'data': '0x08c379a0000000000000000000000000000000000000000000000000000)"
+ },
+ {
+  "id": "impl-permit",
+  "says": "the signed path reverts at this address because no token exists to have an owner",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted: NOT_MINTED', 'data': '0x08c379a000000000000000000000000000000000000000000000000000000000000000200000000000)"
+ },
+ {
+  "id": "proxy-impl",
+  "says": "the proxy runs this address's code",
+  "status": "ok",
+  "found": "0x00000000000000000000000087aced3c18ae7e0d5b00913d3384ec80c816cf89"
+ },
+ {
+  "id": "proxy-name",
+  "says": "the proxy is The Shards",
+  "status": "ok",
+  "found": "The Shards"
+ },
+ {
+  "id": "proxy-owner",
+  "says": "the proxy is set up with its own owner",
+  "status": "ok",
+  "found": "0x39e0c6e610a8d7f408dd688011591583cbc1c3ce"
+ },
+ {
+  "id": "proxy-supply",
+  "says": "the proxy holds the 3,684 tokens: the code is in use there",
+  "status": "ok",
+  "found": "3684"
+ }
+]
