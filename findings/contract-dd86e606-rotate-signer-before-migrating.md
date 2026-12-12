@@ -2,7 +2,7 @@
 id: contract-dd86e606-rotate-signer-before-migrating
 format: 2
 title: Bonds exchange's signed exchanges are closed while it is uninitialized
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: The signer is unset at the block, so no exchange runs; once set, the owner can replace it with setSigner first.
 category: migration-notice
@@ -76,7 +76,13 @@ sources:
   date: 2026-12-10
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a268eb-b31c-7271-9eeb-465fa927f9f1, Claude (Anthropic)"
+  date: 2026-12-12
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: exchange compares the recovered signer with slot 0xcc (signer-compare); signer and owner are zero at the block, so the path is closed; setSigner is owner-only"
+  claims: "172f4713f4ab66c11b6a50d856ba5026aa375fee4a93025da8ce159e7fec8225"
 related: []
 ---
 

@@ -2,7 +2,7 @@
 id: contract-0b0b77f1-rotate-signer-before-migrating
 format: 2
 title: Payout vault's live operator stops verifying if its account takes code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Nothing breaks unless the operator's account takes real code, and the owner re-keys the operator without a migration.
 category: migration-notice
@@ -126,7 +126,13 @@ sources:
   date: 2026-12-10
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a268eb-b31c-7271-9eeb-465fa927f9f1, Claude (Anthropic)"
+  date: 2026-12-12
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: claim compares the recovered signer with operator() (claim-compare); a bad signature reverts InvalidSignature on the node; setOperator is owner-only; payout is the operator's own direct path"
+  claims: "51ca9dca02b3cd3e5e1f3fb1be39df4301910722a98a161453949742c73b404c"
 related: []
 ---
 

@@ -2,7 +2,7 @@
 id: contract-17ee7ecf-rotate-signer-before-migrating
 format: 2
 title: Session-key modules verify against keys whose accounts must stay plain
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Five live sessions verify against keys fixed at install; a new key needs a new module, which the account installs.
 category: migration-notice
@@ -129,7 +129,13 @@ sources:
   date: 2026-12-10
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a268eb-b31c-7271-9eeb-465fa927f9f1, Claude (Anthropic)"
+  date: 2026-12-12
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: node checks: five live sessions on clones whose managers have code; initialize reverts InvalidInitialization, so each clone's key is fixed; bytecode shows reinstall moves only the window"
+  claims: "62f0446be1aea57e5523dc63f7b0783a9675264f3b62279a80467b30dada40dc"
 related: []
 ---
 

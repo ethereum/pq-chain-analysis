@@ -2,7 +2,7 @@
 id: contract-2834ca30-rotate-signer-before-migrating
 format: 2
 title: Liquidity hook's signed passes verify against its stored pass signer
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Signed passes verify against the stored pass signer, which the owner can replace with setPassSigner before it migrates.
 category: migration-notice
@@ -99,7 +99,13 @@ sources:
   date: 2026-12-10
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a268eb-b31c-7271-9eeb-465fa927f9f1, Claude (Anthropic)"
+  date: 2026-12-12
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: passSigner (slot 0x0d) is the compared key (pass-compare), a plain key at the block; setPassSigner runs for the owner and refuses others"
+  claims: "baa7241b63d625e22a85fa66b1307cedd359b7688729a70501a82523b304bf9e"
 related: []
 ---
 

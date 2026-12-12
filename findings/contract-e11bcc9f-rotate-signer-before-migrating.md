@@ -2,7 +2,7 @@
 id: contract-e11bcc9f-rotate-signer-before-migrating
 format: 2
 title: Flash-loan executor's signed intents are closed while no policy signer is set
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: The policy signer is unset at the block, so no signed intent runs; the owner sets or replaces it, so it can rotate.
 category: migration-notice
@@ -73,7 +73,13 @@ sources:
   date: 2026-12-10
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a268eb-b31c-7271-9eeb-465fa927f9f1, Claude (Anthropic)"
+  date: 2026-12-12
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: policySigner reads zero at the block and the intent entry refuses while it is unset (roles, intent-needs-signer), so the signed path is closed; ecrecover-only, no 1271"
+  claims: "a0659fe49da14c0e8b6f815a5279e62f0cf7fc516961a079986e73e20d20b71b"
 related: []
 ---
 
