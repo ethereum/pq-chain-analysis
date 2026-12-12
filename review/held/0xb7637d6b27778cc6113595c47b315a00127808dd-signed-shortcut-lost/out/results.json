@@ -1,0 +1,86 @@
+[
+ {
+  "id": "name",
+  "says": "the token's name on chain is Tether Gold",
+  "status": "ok",
+  "found": "Tether Gold"
+ },
+ {
+  "id": "symbol",
+  "says": "the token's symbol is XAUt",
+  "status": "ok",
+  "found": "XAUt"
+ },
+ {
+  "id": "supply",
+  "says": "the token has no supply at this block",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "lockbox",
+  "says": "the token names its lockbox",
+  "status": "ok",
+  "found": "0x2b8e03c7b7fbf7f743cc3d4f4b0bcd693babb842"
+ },
+ {
+  "id": "lockbox-xerc20",
+  "says": "the lockbox points back at this token",
+  "status": "ok",
+  "found": "0xb7637d6b27778cc6113595c47b315a00127808dd"
+ },
+ {
+  "id": "lockbox-erc20",
+  "says": "the lockbox wraps the XAUt token",
+  "status": "ok",
+  "found": "0x68749665ff8d2d112fa859aa293f07a622782f38"
+ },
+ {
+  "id": "lockbox-bal",
+  "says": "the lockbox holds no XAUt",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "permit-fn",
+  "says": "the code has the permit function",
+  "status": "ok",
+  "found": "0xd505accf present"
+ },
+ {
+  "id": "ecdsa-lib",
+  "says": "permit recovers the signature with the ECDSA library",
+  "status": "ok",
+  "found": "reverted (eth_call: {'message': 'execution reverted: ECDSA: invalid signature', 'data': '0x08c379a000000000000000000000000000000000000000000000000000000000000000200000000)"
+ },
+ {
+  "id": "permit-wrong-signer",
+  "says": "a valid ECDSA signature by another key is refused: the recovered address must be the holder",
+  "status": "ok",
+  "found": "reverted (eth_call: {'data': '0x08c379a00000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000001e45)"
+ },
+ {
+  "id": "approve-direct",
+  "says": "a holder sets an allowance by calling approve itself, without a signature",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "no-1271",
+  "says": "the code holds no ERC-1271 isValidSignature selector",
+  "status": "ok",
+  "found": "absent in 8,032 bytes"
+ },
+ {
+  "id": "no-1271-legacy",
+  "says": "the code holds no legacy isValidSignature selector",
+  "status": "ok",
+  "found": "absent in 8,032 bytes"
+ },
+ {
+  "id": "name-src",
+  "says": "the verified source names the contract XERC20",
+  "status": "ok",
+  "found": "solidity/contracts/XERC20.sol lines 9-9: contract XERC20 is ERC20, Ownable, IXERC20, ERC20Permit {"
+ }
+]

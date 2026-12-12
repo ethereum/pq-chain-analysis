@@ -1,0 +1,86 @@
+[
+ {
+  "id": "token-name",
+  "says": "the token is named Noop on chain",
+  "status": "ok",
+  "found": "Noop"
+ },
+ {
+  "id": "permit-recover",
+  "says": "the code calls precompile 1 (ecrecover) by STATICCALL with all remaining gas",
+  "status": "ok",
+  "found": "present in 3,306 bytes"
+ },
+ {
+  "id": "permit-owner",
+  "says": "permit compares the recovered address with the owner and approves only on a match",
+  "status": "ok",
+  "found": "present in 3,306 bytes"
+ },
+ {
+  "id": "permit-invalid-signer",
+  "says": "a mismatch reverts with ERC2612InvalidSigner (0x4b800e46)",
+  "status": "ok",
+  "found": "present in 3,306 bytes"
+ },
+ {
+  "id": "permit-deadline",
+  "says": "permit reverts only when block.timestamp is past the signature's deadline, besides the signature check",
+  "status": "ok",
+  "found": "present in 3,306 bytes"
+ },
+ {
+  "id": "permit-selector",
+  "says": "the token has permit",
+  "status": "ok",
+  "found": "0xd505accf present"
+ },
+ {
+  "id": "no-1271",
+  "says": "the code never asks an owner through ERC-1271",
+  "status": "ok",
+  "found": "absent in 3,306 bytes"
+ },
+ {
+  "id": "approve-direct",
+  "says": "approve passes CALLER as owner to the internal approve, with no signature",
+  "status": "ok",
+  "found": "present in 3,306 bytes"
+ },
+ {
+  "id": "no-pause",
+  "says": "the token has no pause",
+  "status": "ok",
+  "found": "0x5c975abb absent"
+ },
+ {
+  "id": "no-upgrade",
+  "says": "the code has no upgrade function",
+  "status": "ok",
+  "found": "0x4f1ef286 absent"
+ },
+ {
+  "id": "no-proxy",
+  "says": "the EIP-1967 implementation slot is empty",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "pool-balance",
+  "says": "the Uniswap v4 PoolManager holds NOOP, so the token is traded by users",
+  "status": "ok",
+  "found": "16095188158303321834945"
+ },
+ {
+  "id": "issuer-token",
+  "says": "the token's issuer contract names this address as its token",
+  "status": "ok",
+  "found": "0x7545aa3e15b4fcc9c370295a6540664a9abd3696"
+ },
+ {
+  "id": "live-since",
+  "says": "goLive already ran (2026-10-07)",
+  "status": "ok",
+  "found": "1791398663"
+ }
+]

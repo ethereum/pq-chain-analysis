@@ -1,0 +1,12 @@
+{
+ "verdict": "accept",
+ "class": "",
+ "reason": "permit recovers via ECDSA and requires the holder (ERC20Permit: invalid signature for another key), no 1271 selector, and approve from the holder returns true at 26438999",
+ "notes": [
+  "N",
+  "o"
+ ],
+ "claims": "c71d6e1a989593126560209b324903f28df1812120016c91667b9f1f585e453d",
+ "model": "another model, from --prepare",
+ "at": "2026-12-10T23:51:16Z"
+}

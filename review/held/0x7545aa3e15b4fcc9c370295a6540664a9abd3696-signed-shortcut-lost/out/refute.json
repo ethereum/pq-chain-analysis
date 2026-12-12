@@ -1,0 +1,51 @@
+{
+ "cold_read": {
+  "what_is_wrong": "The Noop token's permit recovers the holder with ecrecover only; a holder whose account takes real code can no longer approve by signature, while approve by direct call still works.",
+  "how_bad": "A migration notice (INFORMATIONAL): nothing breaks unless a holder moves its own account to code, and even then only the signed shortcut is lost.",
+  "whose_money": "Token holders' (users') own NOOP balances; the address itself holds $0.",
+  "what_can_the_team_do": "Tell holders to approve spenders by a direct approve call rather than permit once their accounts have real code."
+ },
+ "parts": [
+  {"part": "what-1", "holds": true, "why": "Runtime code dispatches permit (0xd505accf at 0x017b) to an OZ ERC20Permit body: EIP-712 digest, tryRecover via STATICCALL to precompile 1 (0x0c2c), compare with owner, then _approve (0x0b3b); approve (0x07fe) calls _approve with CALLER", "checks": ["permit-reaches-approve", "ec-allgas", "approve-direct"]},
+  {"part": "what-2", "holds": true, "why": "The permit body reads only block.timestamp vs deadline (0x01b3 TIMESTAMP GT -> ERC2612ExpiredSignature), the nonce mapping slot 7 and the signature; no storage flag, no pause selector, no EIP-1967 slot, no DELEGATECALL in the scan; goLive is issuer-only and one-shot (slot 9 already set) and gates nothing in permit or transfer", "checks": ["no-pause", "no-proxy", "golive-done", "permit-reaches-approve"]},
+  {"part": "what-3", "holds": true, "why": "tryRecover at 0x0c26 zeroes memory 0 before the STATICCALL and treats a zero result as InvalidSignature; under EIP-8151 an empty return yields 0 and permit reverts; there is no ERC-1271 or code-size branch", "checks": ["ec-allgas", "no-1271"]},
+  {"part": "evidence-1", "holds": true, "why": "Same reading as what-1/what-3; mismatch reverts with ERC2612InvalidSigner", "checks": ["permit-reaches-approve", "no-1271"]},
+  {"part": "evidence-2", "holds": true, "why": "approve at 0x081b: CALLDATALOAD 0x24, CALLER, jump to _approve 0x0b3b, no signature", "checks": ["approve-direct"]},
+  {"part": "title", "holds": true, "why": "Holders migrating to real code lose permit approvals; matches the code", "checks": ["no-1271"]},
+  {"part": "justification", "holds": true, "why": "Only permit is lost; approve by direct call remains", "checks": ["approve-direct"]},
+  {"part": "severity", "holds": true, "why": "Nothing fails under EIP-8151 with nobody migrating (ecrecover gets all remaining gas, signers are EOAs); a holder migrating loses only a shortcut: migration notice, INFORMATIONAL", "checks": ["ec-allgas"]},
+  {"part": "pattern", "holds": true, "why": "PQ-19: a signed shortcut (permit) with a direct-call alternative (approve)", "checks": ["approve-direct"]},
+  {"part": "action", "holds": true, "why": "The code cannot change (no proxy, no upgrade); telling holders to use approve is the only and sufficient advice", "checks": ["no-proxy", "approve-direct"]},
+  {"part": "whose", "holds": true, "why": "The approvals concern holders' own NOOP; the address holds no ETH", "checks": ["eth-zero"]}
+ ],
+ "attempts": {
+  "erc1271": {"result": "tried-holds", "note": "No ERC-1271 selector and no code-size branch in tryRecover (0x0bdc-0x0c52); the only signature path is ecrecover", "checks": ["no-1271"]},
+  "unused-implementation": {"result": "tried-holds", "note": "The address is the token itself (name Noop, total supply read through it), not an implementation behind a proxy", "checks": ["is-token"]},
+  "key-state": {"result": "does-not-apply", "note": "The card names no single key; the signer is whichever holder signs a permit"},
+  "setter": {"result": "tried-holds", "note": "The card names no setter; the only privileged function, goLive, is issuer-only, already ran (slot 9 set) and reverts on a second call; it touches nothing in permit", "checks": ["golive-done"]},
+  "path-closed": {"result": "tried-holds", "note": "Permit has no flag, window or cap: only deadline, nonce and signature; no pause exists", "checks": ["permit-reaches-approve", "no-pause"]},
+  "direct-path": {"result": "tried-holds", "note": "approve uses CALLER as owner with no signature", "checks": ["approve-direct"]},
+  "rechecked-later": {"result": "tried-holds", "note": "A spender holding an unsubmitted permit relies on nothing the holder cannot already take back without migrating: the holder can transfer its balance away or spend the nonce by submitting the permit itself", "checks": ["transfer-direct"]},
+  "taken-back": {"result": "does-not-apply", "note": "The card is a notice, not a rated PQ-15 finding"},
+  "wrong-code": {"result": "tried-holds", "note": "The bytecode read at this address at the pinned block is the 3,306-byte code whose permit and approve were disassembled above", "checks": ["code-size"]},
+  "value-whose": {"result": "tried-holds", "note": "$0 is this address's own holding; the ETH balance is zero", "checks": ["eth-zero"]},
+  "children": {"result": "does-not-apply", "note": "The token deploys nothing and the scan lists no delegatecall; its only external call is the ecrecover STATICCALL"},
+  "gas": {"result": "does-not-apply", "note": "Not a gas finding; ecrecover is called with all remaining gas (GAS opcode)"},
+  "breaks-by-itself": {"result": "tried-holds", "note": "ecrecover gets all remaining gas, so the 6,100-gas price breaks nothing; EOA holders still recover", "checks": ["ec-allgas"]}
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {"id": "no-1271", "bytecode": "0x7545aa3e15b4fcc9c370295a6540664a9abd3696", "has": "1626ba7e", "absent": true, "says": "the ERC-1271 selector is not in the code"},
+  {"id": "ec-allgas", "bytecode": "0x7545aa3e15b4fcc9c370295a6540664a9abd3696", "has": "60015afa", "says": "ecrecover is a STATICCALL to precompile 1 with all remaining gas"},
+  {"id": "permit-reaches-approve", "bytecode": "0x7545aa3e15b4fcc9c370295a6540664a9abd3696", "has": "6001600160a01b031684810361029657506102949350610b3b", "says": "permit compares the recovered address with owner and on a match jumps to _approve"},
+  {"id": "approve-direct", "bytecode": "0x7545aa3e15b4fcc9c370295a6540664a9abd3696", "has": "6024359033610b3b", "says": "approve passes CALLER as owner to _approve"},
+  {"id": "transfer-direct", "selector": "0x7545aa3e15b4fcc9c370295a6540664a9abd3696", "fn": "transfer(address,uint256)", "says": "a holder can move its balance by a direct call"},
+  {"id": "no-pause", "selector": "0x7545aa3e15b4fcc9c370295a6540664a9abd3696", "fn": "paused()", "absent": true, "says": "the token has no pause"},
+  {"id": "no-proxy", "storage": "0x7545aa3e15b4fcc9c370295a6540664a9abd3696", "slot": "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc", "is": 0, "says": "the EIP-1967 implementation slot is empty"},
+  {"id": "golive-done", "call": "0x7545aa3e15b4fcc9c370295a6540664a9abd3696", "fn": "liveSince()(uint256)", "args": [], "is": "1791398663", "says": "goLive already ran, so its one-shot guard is spent"},
+  {"id": "is-token", "call": "0x7545aa3e15b4fcc9c370295a6540664a9abd3696", "fn": "totalSupply()(uint256)", "args": [], "is": "1000000000000000000000000000", "says": "the address is the token with its supply"},
+  {"id": "code-size", "code": "0x7545aa3e15b4fcc9c370295a6540664a9abd3696", "is": "contract", "bytes": 3306, "says": "the code at the address is the 3,306-byte token code"},
+  {"id": "eth-zero", "call": "0xcA11bde05977b3631167028862bE2a173976CA11", "fn": "getEthBalance(address)(uint256)", "args": ["0x7545aa3e15b4fcc9c370295a6540664a9abd3696"], "is": "0", "says": "the token holds no ETH"}
+ ]
+}
