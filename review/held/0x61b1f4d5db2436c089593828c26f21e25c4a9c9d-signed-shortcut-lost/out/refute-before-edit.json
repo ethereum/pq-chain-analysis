@@ -1,0 +1,381 @@
+{
+ "cold_read": {
+  "what_is_wrong": "The token's EIP-2612 permit is its only signed way to set an allowance; under EIP-8151 ecrecover returns nothing for a recovered account with real code, so a holder whose account takes real code can no longer permit, while a direct approve call still sets the same allowance.",
+  "how_bad": "INFORMATIONAL: only the signed, gasless approval path stops; nothing is locked and approve stays open, and the card says the token is live and not paused with 111,732.5 issued.",
+  "whose_money": "The holders' own tokens: the contract holds nothing, and the 111,732.5 wZCU supply sits with holders, most of it in a Uniswap V3 pool.",
+  "what_can_the_team_do": "Nothing to the code, which is not upgradeable: tell holders that permit stops once their account takes real code and that a direct approve call keeps working."
+ },
+ "parts": [
+  {
+   "part": "what-1",
+   "holds": true,
+   "why": "name() returns Wrapped Zero Chill Units and symbol() wZCU; the runtime code carries the EIP-2612 permit selector and approve, and a permit with a valid signature for its owner returns 0x while the same signature under another owner argument reverts ERC2612InvalidSigner.",
+   "checks": [
+    "name",
+    "symbol",
+    "permit-sel",
+    "approve-sel",
+    "permit-ok",
+    "permit-other-owner"
+   ]
+  },
+  {
+   "part": "what-2",
+   "holds": true,
+   "why": "The only signature check in the code is the 0x01 precompile inside permit (one call site, given all remaining gas), there is no ERC-1271 selector, and the EIP returns the recovered address only for empty code or a 7702 delegation; approve needs no signature.",
+   "checks": [
+    "no-1271",
+    "no-1271-legacy",
+    "gas-all",
+    "eip"
+   ]
+  },
+  {
+   "part": "what-3",
+   "holds": true,
+   "why": "paused() is false at the block, totalSupply() is 111,732.5e18 and symbol() is wZCU, so the token is live and unpaused with that supply.",
+   "checks": [
+    "paused",
+    "supply",
+    "symbol"
+   ]
+  },
+  {
+   "part": "evidence-1",
+   "holds": true,
+   "why": "The permit selector is present, a valid permit returns 0x and sets allowance 1,000 in the same call, a permit naming another owner reverts with ERC2612InvalidSigner, and the code has no ERC-1271 selector.",
+   "checks": [
+    "permit-sel",
+    "permit-ok",
+    "permit-sets",
+    "permit-other-owner",
+    "no-1271"
+   ]
+  },
+  {
+   "part": "evidence-2",
+   "holds": true,
+   "why": "approve is present and returns true from an EOA with no signature; the cited transaction is an approve(Permit2, max) call to this token that succeeded, and allowance(0x92e18f49..., Permit2) is still 2^256-1 at the block.",
+   "checks": [
+    "approve-sel",
+    "approve-direct",
+    "approve-tx",
+    "allowance-permit2"
+   ]
+  },
+  {
+   "part": "evidence-3",
+   "holds": false,
+   "why": "Its second clause is false: the token's last Transfer is at block 26,417,686, 21,313 blocks (about three days) before the block, and a Transfer-log read over the 2,000 blocks to the block (26,436,999-26,438,999) returns none. The author's logs check passes only because its `to` is 26,417,686, not the block.",
+   "checks": [
+    "no-transfers-2k",
+    "transfers-window"
+   ]
+  },
+  {
+   "part": "title",
+   "holds": true,
+   "why": "permit is this token's only signed shortcut (the sole ecrecover site) and approve reaches the same allowance by a direct call, so the title names exactly what a migrating holder loses.",
+   "checks": [
+    "permit-sel",
+    "approve-sel"
+   ]
+  },
+  {
+   "part": "justification",
+   "holds": true,
+   "why": "Only the signed way is lost: approve sets the caller's allowance without a signature and the code offers no ERC-1271 path for an account with code, so nothing but the signed route stops.",
+   "checks": [
+    "approve-direct",
+    "no-1271"
+   ]
+  },
+  {
+   "part": "severity",
+   "holds": true,
+   "why": "Under the migration-notice rubric nothing is locked and the same allowance stays open by a direct approve call, and that category is always INFORMATIONAL.",
+   "checks": [
+    "approve-direct",
+    "paused"
+   ]
+  },
+  {
+   "part": "pattern",
+   "holds": true,
+   "why": "PQ-19 fits: the recovered address must equal the owner named in the call (a permit for another owner reverts) and approve reaches the same effect by a direct call.",
+   "checks": [
+    "permit-other-owner",
+    "approve-sel"
+   ]
+  },
+  {
+   "part": "action",
+   "holds": true,
+   "why": "The token cannot be upgraded (EIP-1967 implementation slot zero), so telling holders that approve still works is the only lever the team has.",
+   "checks": [
+    "not-proxy",
+    "approve-direct"
+   ]
+  }
+ ],
+ "attempts": {
+  "erc1271": {
+   "result": "tried-holds",
+   "note": "Read the permit body in the bytecode: it hashes the EIP-2612 struct, calls the 0x01 precompile and compares the answer; no external signature check, and neither the ERC-1271 selector nor its legacy form is in the 6,239 bytes.",
+   "checks": [
+    "no-1271",
+    "no-1271-legacy"
+   ]
+  },
+  "unused-implementation": {
+   "result": "does-not-apply",
+   "note": "Not a proxy and not an unused implementation: the EIP-1967 implementation slot is zero, the address runs the token code itself (6,239 bytes) and 57 calls reached it in the 90 days before the block."
+  },
+  "key-state": {
+   "result": "does-not-apply",
+   "note": "The card names no stored key: permit compares the recovered address with the `owner` argument of the call, so the key is whoever signs, and a permit naming another owner reverts with ERC2612InvalidSigner.",
+   "checks": [
+    "permit-other-owner"
+   ]
+  },
+  "setter": {
+   "result": "tried-holds",
+   "note": "The only function the card offers as the alternative, approve, exists and sets the caller's allowance; it needs no role and no signature.",
+   "checks": [
+    "approve-direct"
+   ]
+  },
+  "path-closed": {
+   "result": "does-not-apply",
+   "note": "The permit path is open at the block: a valid EIP-2612 signature returns without reverting, and permit carries no pause or role check in its body.",
+   "checks": [
+    "permit-ok"
+   ]
+  },
+  "direct-path": {
+   "result": "tried-holds",
+   "note": "approve is present and returns true from an arbitrary EOA, and the cited real transaction is an approve call to Permit2 that succeeded.",
+   "checks": [
+    "approve-direct",
+    "approve-tx"
+   ]
+  },
+  "rechecked-later": {
+   "result": "does-not-apply",
+   "note": "A permit is checked in the same call that sets the allowance (the multicall shows permit then allowance in one call), and the only ecrecover site in the code is the permit body, so no signature is checked again later.",
+   "checks": [
+    "permit-sets"
+   ]
+  },
+  "taken-back": {
+   "result": "does-not-apply",
+   "note": "This is not a rated PQ-15 finding: no other party holds a signature this contract checks later, so there is nothing to take back; the card is a migration notice for a same-call permit."
+  },
+  "wrong-code": {
+   "result": "tried-holds",
+   "note": "The code at this address is the token the card describes: permit and approve selectors, name and symbol, and the ERC2612InvalidSigner path all come from the 6,239 bytes at the address, which is not a proxy.",
+   "checks": [
+    "code-is",
+    "permit-sel",
+    "approve-sel"
+   ]
+  },
+  "value-whose": {
+   "result": "tried-holds",
+   "note": "The card's $0 is what this address holds: 0 ETH and 0 of its own token at the block; the 111,732.5 supply is held elsewhere (a Uniswap V3 wZCU/USDC pool holds 110,638.56 of it).",
+   "checks": [
+    "eth-bal",
+    "token-bal"
+   ]
+  },
+  "children": {
+   "result": "does-not-apply",
+   "note": "The permit and approve logic runs in this address: the scan finds no delegatecall and the only call to 0x01 is in this code, so nothing that matters sits in a contract it deploys or calls."
+  },
+  "gas": {
+   "result": "does-not-apply",
+   "note": "Not a gas finding: the card is a migration notice, and the single recovery is given all remaining gas, so no fixed amount is in play."
+  },
+  "breaks-by-itself": {
+   "result": "tried-holds",
+   "note": "Nothing fails with nobody migrating: the only call to 0x01 is a STATICCALL whose gas argument is GAS, so the extra 3,100 gas cannot starve it, and the dossier lists no replay for this code.",
+   "checks": [
+    "gas-all"
+   ]
+  }
+ },
+ "verdict": "disagree",
+ "objections": [
+  "evidence-3: 'transfers moved it in the 2,000 blocks to the block' is false \u2014 the token's last Transfer is at block 26,417,686, 21,313 blocks (about three days) before the block, and a Transfer-log read over 26,436,999-26,438,999 returns none; the bullet should say the last transfers were at block 26,417,686."
+ ],
+ "checks": [
+  {
+   "id": "code-is",
+   "code": "0x61b1f4d5db2436c089593828c26f21e25c4a9c9d",
+   "is": "contract",
+   "bytes": 6239,
+   "says": "the address holds 6,239 bytes of its own runtime code, so it runs the token code itself and is not a proxy"
+  },
+  {
+   "id": "permit-sel",
+   "selector": "0x61b1f4d5db2436c089593828c26f21e25c4a9c9d",
+   "fn": "permit(address,address,uint256,uint256,uint8,bytes32,bytes32)",
+   "says": "the EIP-2612 permit selector is in the runtime code"
+  },
+  {
+   "id": "approve-sel",
+   "selector": "0x61b1f4d5db2436c089593828c26f21e25c4a9c9d",
+   "fn": "approve(address,uint256)",
+   "says": "the direct approve selector is in the runtime code"
+  },
+  {
+   "id": "permit-ok",
+   "call": "0x61b1f4d5db2436c089593828c26f21e25c4a9c9d",
+   "data": "0xd505accf0000000000000000000000007e5f4552091a69125d5dfcb7b8c2659029395bdf000000000000000000000000000000000000000000000000000000000000dead00000000000000000000000000000000000000000000000000000000000003e80000000000000000000000000000000000000000000000000000000077359400000000000000000000000000000000000000000000000000000000000000001bce83cc9d1baedfb73c5163bf166f349930f1b791a80529184c4ebfae4c4062f50649300dccb0207e39a936843a6aec9c4b450eb5b743f551597e7ed51adb45ff",
+   "is": "0x",
+   "says": "a valid EIP-2612 permit for its owner returns without reverting at the block"
+  },
+  {
+   "id": "permit-other-owner",
+   "call": "0x61b1f4d5db2436c089593828c26f21e25c4a9c9d",
+   "data": "0xd505accf000000000000000000000000000000000000000000000000000000000000beef000000000000000000000000000000000000000000000000000000000000dead00000000000000000000000000000000000000000000000000000000000003e80000000000000000000000000000000000000000000000000000000077359400000000000000000000000000000000000000000000000000000000000000001bec7f347dd83265e8871767bfd45e2e63c3ade19a0cb9e085ca732ceb835e277142d128b6f332e1bef9249a773c0e404b9a005f90c7472ae039cd4d0bf19a5e87",
+   "reverts_with": "0x4b800e460000000000000000000000007e5f4552091a69125d5dfcb7b8c2659029395bdf000000000000000000000000000000000000000000000000000000000000beef",
+   "says": "the same signature under another owner argument reverts with ERC2612InvalidSigner(recovered, owner), so the recovered address is compared with the owner named in the call"
+  },
+  {
+   "id": "approve-direct",
+   "call": "0x61b1f4d5db2436c089593828c26f21e25c4a9c9d",
+   "fn": "approve(address,uint256)(bool)",
+   "args": [
+    "0x000000000000000000000000000000000000dEaD",
+    5
+   ],
+   "from": "0x7E5F4552091A69125d5DfCb7b8C2659029395Bdf",
+   "is": true,
+   "says": "an account sets a spender's allowance by calling approve directly, with no signature and no role"
+  },
+  {
+   "id": "no-1271",
+   "bytecode": "0x61b1f4d5db2436c089593828c26f21e25c4a9c9d",
+   "has": "1626ba7e",
+   "absent": true,
+   "says": "the code has no ERC-1271 isValidSignature selector, so a signer with code is never asked another way"
+  },
+  {
+   "id": "no-1271-legacy",
+   "bytecode": "0x61b1f4d5db2436c089593828c26f21e25c4a9c9d",
+   "has": "20c13b0b",
+   "absent": true,
+   "says": "the code has no legacy isValidSignature selector either"
+  },
+  {
+   "id": "gas-all",
+   "bytecode": "0x61b1f4d5db2436c089593828c26f21e25c4a9c9d",
+   "has": "0x60019060a0016020604051602081039080840390855afa",
+   "says": "the only call to precompile 0x01 is a STATICCALL whose gas argument is GAS, so it is given all remaining gas and not a fixed amount"
+  },
+  {
+   "id": "not-proxy",
+   "storage": "0x61b1f4d5db2436c089593828c26f21e25c4a9c9d",
+   "slot": "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc",
+   "is": "0x0",
+   "says": "the EIP-1967 implementation slot is zero, so the address is not a proxy and no admin can upgrade it"
+  },
+  {
+   "id": "name",
+   "call": "0x61b1f4d5db2436c089593828c26f21e25c4a9c9d",
+   "fn": "name()(string)",
+   "is": "Wrapped Zero Chill Units",
+   "says": "the token calls itself Wrapped Zero Chill Units"
+  },
+  {
+   "id": "symbol",
+   "call": "0x61b1f4d5db2436c089593828c26f21e25c4a9c9d",
+   "fn": "symbol()(string)",
+   "is": "wZCU",
+   "says": "the token's symbol is wZCU"
+  },
+  {
+   "id": "supply",
+   "call": "0x61b1f4d5db2436c089593828c26f21e25c4a9c9d",
+   "fn": "totalSupply()(uint256)",
+   "is": "111732500000000000000000",
+   "says": "111,732.5 wZCU is issued at the block"
+  },
+  {
+   "id": "paused",
+   "call": "0x61b1f4d5db2436c089593828c26f21e25c4a9c9d",
+   "fn": "paused()(bool)",
+   "is": false,
+   "says": "the token is not paused at the block"
+  },
+  {
+   "id": "approve-tx",
+   "tx": "0xb80155855c49d1a05da7bcd9467f85d42d9a80ebdbe8c37c178c096c33b9cb55",
+   "to": "0x61b1f4d5db2436c089593828c26f21e25c4a9c9d",
+   "ok": true,
+   "says": "the cited transaction is a successful call to this token (approve(Permit2, max) from 0x92e18f49...)"
+  },
+  {
+   "id": "allowance-permit2",
+   "call": "0x61b1f4d5db2436c089593828c26f21e25c4a9c9d",
+   "fn": "allowance(address,address)(uint256)",
+   "args": [
+    "0x92e18f496652c522142d887a882c8704e4bcb60d",
+    "0x000000000022D473030F116dDEE9F6B43aC78BA3"
+   ],
+   "is": "115792089237316195423570985008687907853269984665640564039457584007913129639935",
+   "says": "the unlimited allowance that approve left at Permit2 is still set at the block"
+  },
+  {
+   "id": "permit-sets",
+   "call": "0xca11bde05977b3631167028862be2a173976ca11",
+   "data": "0x252dba4200000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000001a000000000000000000000000061b1f4d5db2436c089593828c26f21e25c4a9c9d000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000e4d505accf0000000000000000000000007e5f4552091a69125d5dfcb7b8c2659029395bdf000000000000000000000000000000000000000000000000000000000000dead00000000000000000000000000000000000000000000000000000000000003e80000000000000000000000000000000000000000000000000000000077359400000000000000000000000000000000000000000000000000000000000000001bce83cc9d1baedfb73c5163bf166f349930f1b791a80529184c4ebfae4c4062f50649300dccb0207e39a936843a6aec9c4b450eb5b743f551597e7ed51adb45ff0000000000000000000000000000000000000000000000000000000000000000000000000000000061b1f4d5db2436c089593828c26f21e25c4a9c9d00000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000044dd62ed3e0000000000000000000000007e5f4552091a69125d5dfcb7b8c2659029395bdf000000000000000000000000000000000000000000000000000000000000dead00000000000000000000000000000000000000000000000000000000",
+   "is": "0x0000000000000000000000000000000000000000000000000000000001936d5700000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000003e8",
+   "says": "permit and allowance read in one call show the permit itself sets the allowance to 1,000"
+  },
+  {
+   "id": "eth-bal",
+   "call": "0xca11bde05977b3631167028862be2a173976ca11",
+   "fn": "getEthBalance(address)(uint256)",
+   "args": [
+    "0x61b1f4d5db2436c089593828c26f21e25c4a9c9d"
+   ],
+   "is": 0,
+   "says": "the address holds 0 ETH at the block"
+  },
+  {
+   "id": "token-bal",
+   "call": "0x61b1f4d5db2436c089593828c26f21e25c4a9c9d",
+   "fn": "balanceOf(address)(uint256)",
+   "args": [
+    "0x61b1f4d5db2436c089593828c26f21e25c4a9c9d"
+   ],
+   "is": 0,
+   "says": "the address holds 0 of its own token at the block"
+  },
+  {
+   "id": "no-transfers-2k",
+   "logs": "0x61b1f4d5db2436c089593828c26f21e25c4a9c9d",
+   "topic": "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef",
+   "from": 26436999,
+   "to": 26438999,
+   "count": 0,
+   "says": "no Transfer was emitted in the 2,000 blocks to the block (26,436,999-26,438,999)"
+  },
+  {
+   "id": "transfers-window",
+   "logs": "0x61b1f4d5db2436c089593828c26f21e25c4a9c9d",
+   "topic": "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef",
+   "from": 26417297,
+   "to": 26417686,
+   "count": 5,
+   "says": "the token's 5 Transfer logs are all in blocks 26,417,297-26,417,686, 21,313 blocks before the block"
+  },
+  {
+   "id": "eip",
+   "ref": "https://raw.githubusercontent.com/ethereum/EIPs/8194528a2ee9a4893a398a5871c470ab0ac3b09a/EIPS/eip-8151.md",
+   "says": "the change returns the recovered address only for empty code or a 7702 delegation indicator, and names ERC-20 permit as what it stops"
+  }
+ ]
+}

@@ -1,0 +1,152 @@
+[
+ {
+  "id": "code",
+  "says": "the address holds 6,239 bytes of its own runtime code at the block",
+  "status": "ok",
+  "found": "contract, 6,239 bytes"
+ },
+ {
+  "id": "permit-fn",
+  "says": "the code carries the EIP-2612 permit selector",
+  "status": "ok",
+  "found": "0xd505accf present"
+ },
+ {
+  "id": "approve-fn",
+  "says": "the code carries a direct approve selector",
+  "status": "ok",
+  "found": "0x095ea7b3 present"
+ },
+ {
+  "id": "transferfrom-fn",
+  "says": "the code carries transferFrom, which spends the allowance an approve or permit sets",
+  "status": "ok",
+  "found": "0x23b872dd present"
+ },
+ {
+  "id": "permit-typehash",
+  "says": "the EIP-2612 permit type hash is in the runtime code",
+  "status": "ok",
+  "found": "present in 6,239 bytes"
+ },
+ {
+  "id": "recover-gas",
+  "says": "the one call to precompile 0x01 is given all remaining gas, not a fixed amount",
+  "status": "ok",
+  "found": "present in 6,239 bytes"
+ },
+ {
+  "id": "ecdsa-error",
+  "says": "the code carries the ECDSAInvalidSignature error its recovery helper reverts with when no address comes back",
+  "status": "ok",
+  "found": "present in 6,239 bytes"
+ },
+ {
+  "id": "no-1271",
+  "says": "the code holds no ERC-1271 isValidSignature selector",
+  "status": "ok",
+  "found": "absent in 6,239 bytes"
+ },
+ {
+  "id": "no-1271-legacy",
+  "says": "the code holds no legacy isValidSignature selector",
+  "status": "ok",
+  "found": "absent in 6,239 bytes"
+ },
+ {
+  "id": "permit-ok",
+  "says": "a valid EIP-2612 signature for the owner passes at the block, sent by a caller that is not the owner",
+  "status": "ok",
+  "found": "0x"
+ },
+ {
+  "id": "permit-bad",
+  "says": "the same signature is refused when the owner argument is another account, with the recovered address and that owner in the error",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted', 'data': '0x4b800e460000000000000000000000007e5f4552091a69125d5dfcb7b8c2659029395bdf0000000000000000000000)"
+ },
+ {
+  "id": "permit-sets",
+  "says": "a permit and an allowance read in one call show the allowance set to 1,000 by that signature",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000001936d570000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000000200000000"
+ },
+ {
+  "id": "approve-call",
+  "says": "an account approves a spender by calling approve directly, with no signature",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "approve-tx",
+  "says": "a direct approve call to the token succeeded at block 26,417,684",
+  "status": "ok",
+  "found": "block 26,417,684, to 0x61b1f4d5db2436c089593828c26f21e25c4a9c9d, succeeded"
+ },
+ {
+  "id": "approve-allowance",
+  "says": "the unlimited allowance that direct approve left at Permit2 is still set at the block",
+  "status": "ok",
+  "found": "115792089237316195423570985008687907853269984665640564039457584007913129639935"
+ },
+ {
+  "id": "name",
+  "says": "the token calls itself Wrapped Zero Chill Units",
+  "status": "ok",
+  "found": "Wrapped Zero Chill Units"
+ },
+ {
+  "id": "symbol",
+  "says": "the token's symbol is wZCU",
+  "status": "ok",
+  "found": "wZCU"
+ },
+ {
+  "id": "supply",
+  "says": "the token's supply is 111,732.5 wZCU at the block",
+  "status": "ok",
+  "found": "111732500000000000000000"
+ },
+ {
+  "id": "paused",
+  "says": "the token is not paused at the block",
+  "status": "ok",
+  "found": "False"
+ },
+ {
+  "id": "moved",
+  "says": "the last transfer of the token is at block 26,417,686, in the 2,000 blocks before the block",
+  "status": "ok",
+  "found": "5 logs in blocks 26,415,688 to 26,417,686, the last in block 26,417,686"
+ },
+ {
+  "id": "not-proxy",
+  "says": "the EIP-1967 implementation slot is zero, so the address is not a proxy",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "admin-slot",
+  "says": "the EIP-1967 admin slot is zero, so no admin can upgrade or reconfigure it",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "mint-role",
+  "says": "mint refuses an account without MINTER_ROLE",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted', 'data': '0xe2517d3f0000000000000000000000007e5f4552091a69125d5dfcb7b8c2659029395bdf9f2df0fed2c77648de5860)"
+ },
+ {
+  "id": "mintwrapped-role",
+  "says": "mintWrapped refuses an account without MINTER_ROLE",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted', 'data': '0xe2517d3f0000000000000000000000007e5f4552091a69125d5dfcb7b8c2659029395bdf9f2df0fed2c77648de5860)"
+ },
+ {
+  "id": "eip",
+  "says": "the change keeps a recovery for an EIP-7702 delegation and returns nothing for real code",
+  "status": "skip",
+  "found": "a written record, not re-run"
+ }
+]

@@ -206,7 +206,31 @@ sources:
   date: 2026-11-19
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: r-0b0f29f0, the row's refuter
+  date: 2026-12-12
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection
+- who: reader-62, the reader who settled the row
+  date: 2026-12-12
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 'kept: KuKuJiao, an OpenZeppelin-5 ERC-20 with no verified source at Sourcify or Blockscout, so the card
+    is bytecode evidence and a candidate. The refuter re-read the runtime: permit beside approve, exactly one STATICCALL
+    to precompile 0x01 with all gas, no ERC-1271 branch, and approve works from a contract account, so only the
+    signed approval is lost when a holder takes real code. The whole supply sits in a 1-of-1 Safe whose only owner
+    is an EOA, so no EOA holds the token today; the card states that and keeps the impact at liveness. No logs in
+    any sampled window and no activity in 90 days, so nothing fails under EIP-8151 with nobody migrating: a notice,
+    not a rated finding. The chain answers KuKuJiao to name() while the family''s verified source declares Shifu;
+    the card uses the chain name. The refuter agreed.'
+- who: "reader-62"
+  date: 2026-12-12
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: A valid permit sets the allowance while a tampered, wrong-owner or empty signature reverts, approve from the caller succeeds, and no ERC-1271 selector exists in the runtime code."
+  claims: "68c6535bab896a0e60967c92dde590fec833363afc62c4ceea1f4f6e1ef129c9"
 related: []
 ---
 
