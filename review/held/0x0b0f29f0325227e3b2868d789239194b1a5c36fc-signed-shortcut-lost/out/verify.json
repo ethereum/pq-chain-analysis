@@ -1,0 +1,12 @@
+{
+ "verdict": "accept",
+ "class": "",
+ "reason": "A valid permit sets the allowance while a tampered, wrong-owner or empty signature reverts, approve from the caller succeeds, and no ERC-1271 selector exists in the runtime code.",
+ "notes": [
+  "T",
+  "h"
+ ],
+ "claims": "68c6535bab896a0e60967c92dde590fec833363afc62c4ceea1f4f6e1ef129c9",
+ "model": "another model, from --prepare",
+ "at": "2026-12-12T10:32:40Z"
+}

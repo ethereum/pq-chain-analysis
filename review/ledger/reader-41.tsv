@@ -490,4 +490,101 @@ at	key	who	step	outcome	detail
 2026-12-12T08:08:17Z	rotate-signer-before-migrating|0x943c6aa707bb05e7c11eca3797a0d71e57017170	reader-41	file	kept	findings/contract-943c6aa7-rotate-signer-before-migrating.md
 2026-12-12T08:08:17Z	signed-shortcut-lost|0x483826e4daa91eb05a8e848bdb0c604bbaacccdf	reader-41	file	kept	findings/contract-483826e4-signed-shortcut-lost.md
 2026-12-12T08:08:17Z	signed-shortcut-lost|0x594b80e32fe4769e351369afcfff7ab33ff742ba	reader-41	file	kept	findings/contract-594b80e3-signed-shortcut-lost.md
+2026-12-12T08:10:49Z	rotate-signer-before-migrating|0x7bc0f968214457d2da59043b30690fe86ac61ab4	reader-41	take		
+2026-12-12T08:10:49Z	rotate-signer-before-migrating|0xc0244d0c80d883fc4ef4ee896720ae2642fa011a	reader-41	take		
+2026-12-12T08:10:49Z	signed-shortcut-lost|0x0423561443894edb98a89b0a3d61997b7bd2bf22	reader-41	take		
+2026-12-12T08:13:13Z	rotate-signer-before-migrating|0x7bc0f968214457d2da59043b30690fe86ac61ab4	a-7bc0f968	author	not-affected	not-affected
+2026-12-12T08:13:30Z	signed-shortcut-lost|0x0423561443894edb98a89b0a3d61997b7bd2bf22	a-04235614	author	finding	confirmed INFORMATIONAL PQ-19 as wrappedvault-04235614-signed-shortcut-lost
+2026-12-12T08:15:06Z	rotate-signer-before-migrating|0xc0244d0c80d883fc4ef4ee896720ae2642fa011a	a-c0244d0c	author	finding	candidate INFORMATIONAL PQ-17 as contract-c0244d0c-rotate-signer-before-migrating
+2026-12-12T08:16:00Z	signed-shortcut-lost|0x0423561443894edb98a89b0a3d61997b7bd2bf22	r-04235614	refuter	agree	
+2026-12-12T08:16:14Z	signed-shortcut-lost|0x0423561443894edb98a89b0a3d61997b7bd2bf22	reader-41	reader	kept	Refuter agreed: INFORMATIONAL PQ-19; WrappedVault clone in use, permit live beside approve, redeem and withdraw.
+2026-12-12T08:16:51Z	rotate-signer-before-migrating|0x7bc0f968214457d2da59043b30690fe86ac61ab4	r-7bc0f968	refuter	disagree	disproof/proxies: this address is not in use and its removal is right, but the proxy 0xa4bae3cefa30f6a263402d388261c611663b2683 is NOT a row of its own (no card, triage entry or row names it); it runs this code with a live price-signer role and allowed USDC/ETH, so the reader must add its row (README step 5) when settling this one removed
+2026-12-12T08:17:45Z	rotate-signer-before-migrating|0x7bc0f968214457d2da59043b30690fe86ac61ab4	reader-41	author	not-affected	not-affected
+2026-12-12T08:19:10Z	rotate-signer-before-migrating|0xc0244d0c80d883fc4ef4ee896720ae2642fa011a	r-c0244d0c	refuter	agree	
+2026-12-12T08:19:47Z	rotate-signer-before-migrating|0xc0244d0c80d883fc4ef4ee896720ae2642fa011a	reader-41	reader	kept	Refuter agreed from bytecode: candidate INFORMATIONAL PQ-17; claim path live, the owner can replace the signer or withdraw.
+2026-12-12T08:21:21Z	rotate-signer-before-migrating|0x257e27b651adae62efb406948407d1861eff9646	reader-41	take		
+2026-12-12T08:21:21Z	rotate-signer-before-migrating|0x521dcb66cb144d6761bf4d516caf9bfd03b2efd8	reader-41	take		
+2026-12-12T08:21:57Z	rotate-signer-before-migrating|0x7bc0f968214457d2da59043b30690fe86ac61ab4	r-7bc0f968	refuter	agree	
+2026-12-12T08:24:40Z	rotate-signer-before-migrating|0x521dcb66cb144d6761bf4d516caf9bfd03b2efd8	a-521dcb66	author	not-affected	not-affected
+2026-12-12T08:25:08Z	rotate-signer-before-migrating|0x7bc0f968214457d2da59043b30690fe86ac61ab4	r-7bc0f968	refuter	agree	
+2026-12-12T08:28:17Z	rotate-signer-before-migrating|0x257e27b651adae62efb406948407d1861eff9646	a-257e27b6	author	finding	candidate INFORMATIONAL PQ-17 as contract-257e27b6-rotate-signer-before-migrating
+2026-12-12T08:28:41Z	rotate-signer-before-migrating|0x7bc0f968214457d2da59043b30690fe86ac61ab4	reader-41	reader	removed	Not used at its own address: the DepositRouterV1 implementation, initializers disabled, no roles, nothing held or trusted; proxy 0xa4bae3ce runs it. A first refuter objected only to the disproof's wording, fixed; two refuters then agreed. The proxy gets its own row.
+2026-12-12T08:28:41Z	rotate-signer-before-migrating|0xa4bae3cefa30f6a263402d388261c611663b2683	reader-41	add		The proxy that runs 0x7bc0f968's code: live price-signer role, USDC and ETH allowed.
+2026-12-12T08:28:53Z	signed-shortcut-lost|0x7df378fc1d6a5c0e5907969221bc0dd737f0c073	reader-41	take		
+2026-12-12T08:30:22Z	rotate-signer-before-migrating|0x521dcb66cb144d6761bf4d516caf9bfd03b2efd8	r-521dcb66	refuter	agree	
+2026-12-12T08:30:40Z	rotate-signer-before-migrating|0x257e27b651adae62efb406948407d1861eff9646	r-257e27b6	refuter	agree	
+2026-12-12T08:32:37Z	signed-shortcut-lost|0x7df378fc1d6a5c0e5907969221bc0dd737f0c073	a-7df378fc	author	finding	candidate INFORMATIONAL PQ-19 as contract-7df378fc-signed-shortcut-lost
+2026-12-12T08:32:59Z	rotate-signer-before-migrating|0x257e27b651adae62efb406948407d1861eff9646	reader-41	reader	kept	Refuter agreed from bytecode: candidate INFORMATIONAL PQ-17; swap path live, the owner can changeSigner.
+2026-12-12T08:35:30Z	rotate-signer-before-migrating|0x521dcb66cb144d6761bf4d516caf9bfd03b2efd8	r-521dcb66	refuter	agree	
+2026-12-12T08:35:45Z	signed-shortcut-lost|0x7df378fc1d6a5c0e5907969221bc0dd737f0c073	r-7df378fc	refuter	agree	
+2026-12-12T08:36:12Z	rotate-signer-before-migrating|0x257e27b651adae62efb406948407d1861eff9646	reader-41	reopen		Released unsettled.
+2026-12-12T08:36:13Z	rotate-signer-before-migrating|0x257e27b651adae62efb406948407d1861eff9646	reader-41	reader	question	Not settled here; released unsettled.
+2026-12-12T08:36:14Z	rotate-signer-before-migrating|0x521dcb66cb144d6761bf4d516caf9bfd03b2efd8	reader-41	reader	removed	Not used at its own address: an uninitialized Bitverse red-packet implementation (signer slot unset, nothing held); proxy 0x79ba0d5c runs it. Two refuters agreed; the proxy gets its own row.
+2026-12-12T08:36:14Z	rotate-signer-before-migrating|0x79ba0d5cd7f2ea63d1741856c01836345bcbce3f	reader-41	add		The proxy that runs 0x521dcb66's code: initialized, signer key set, holds about 0.041 ETH.
+2026-12-12T08:36:15Z	signed-shortcut-lost|0x7df378fc1d6a5c0e5907969221bc0dd737f0c073	reader-41	reader	kept	Refuter agreed from bytecode: candidate INFORMATIONAL PQ-19; Pizza LP pair, permit live beside approve.
+2026-12-12T08:37:04Z	rotate-signer-before-migrating|0x479ba864768ef5cf382588d3ccbe02122c9e92b0	reader-41	take		
+2026-12-12T08:37:04Z	rotate-signer-before-migrating|0xd53988a4814849dd7953b38191628e3f2ff2ab76	reader-41	take		
+2026-12-12T08:42:12Z	rotate-signer-before-migrating|0xd53988a4814849dd7953b38191628e3f2ff2ab76	a-d53988a4	author	finding	candidate INFORMATIONAL PQ-17 as contract-d53988a4-rotate-signer-before-migrating
+2026-12-12T08:49:24Z	rotate-signer-before-migrating|0x479ba864768ef5cf382588d3ccbe02122c9e92b0	a-479ba864	author	finding	confirmed INFORMATIONAL PQ-17 as creeemitter-479ba864-rotate-signer-before-migrating
+2026-12-12T08:50:38Z	rotate-signer-before-migrating|0xd53988a4814849dd7953b38191628e3f2ff2ab76	r-d53988a4	refuter	agree	
+2026-12-12T08:50:55Z	rotate-signer-before-migrating|0xd53988a4814849dd7953b38191628e3f2ff2ab76	reader-41	reader	kept	Refuter agreed from bytecode: candidate INFORMATIONAL PQ-17; minting live, the owner can setNewSigner or close it.
+2026-12-12T08:51:57Z	rotate-signer-before-migrating|0x2b10c4d3e01caaab12f3c512516febf7c00f2f47	reader-41	take		
+2026-12-12T08:54:05Z	rotate-signer-before-migrating|0x2b10c4d3e01caaab12f3c512516febf7c00f2f47	a-2b10c4d3	author	not-affected	not-affected
+2026-12-12T08:56:11Z	rotate-signer-before-migrating|0x479ba864768ef5cf382588d3ccbe02122c9e92b0	r-479ba864	refuter	agree	
+2026-12-12T08:56:33Z	rotate-signer-before-migrating|0x479ba864768ef5cf382588d3ccbe02122c9e92b0	reader-41	reader	kept	Refuter agreed: INFORMATIONAL PQ-17 from executed simulations; signed mint live, the owner can setSigningAddress or mint unsigned.
+2026-12-12T08:57:17Z	rotate-signer-before-migrating|0x141164335d78c924e3b9656a66b74cee28af289f	reader-41	take		
+2026-12-12T09:00:54Z	rotate-signer-before-migrating|0x2b10c4d3e01caaab12f3c512516febf7c00f2f47	r-2b10c4d3	refuter	agree	
+2026-12-12T09:03:16Z	rotate-signer-before-migrating|0x141164335d78c924e3b9656a66b74cee28af289f	a-14116433	author	finding	candidate INFORMATIONAL PQ-17 as contract-14116433-rotate-signer-before-migrating
+2026-12-12T09:03:49Z	rotate-signer-before-migrating|0x2587cfa0265be7f4f6b77e04e74b972761d86338	reader-41	take		
+2026-12-12T09:06:28Z	rotate-signer-before-migrating|0x2b10c4d3e01caaab12f3c512516febf7c00f2f47	r-2b10c4d3	refuter	agree	
+2026-12-12T09:07:03Z	rotate-signer-before-migrating|0x141164335d78c924e3b9656a66b74cee28af289f	r-14116433	refuter	agree	
+2026-12-12T09:12:20Z	rotate-signer-before-migrating|0x2587cfa0265be7f4f6b77e04e74b972761d86338	a-2587cfa0	author	finding	candidate INFORMATIONAL PQ-17 as contract-2587cfa0-signer-upgrade-only
+2026-12-12T09:12:45Z	rotate-signer-before-migrating|0x2b10c4d3e01caaab12f3c512516febf7c00f2f47	reader-41	reader	removed	Not used at its own address: an implementation behind UUPS proxy 0x60f42a6e, initializers disabled, owner zero, no signers, nothing held. Two refuters agreed; the proxy gets its own row.
+2026-12-12T09:12:45Z	rotate-signer-before-migrating|0x60f42a6e294ea1c9811a1cfd86e09529cdd347ba	reader-41	add		The UUPS proxy that runs 0x2b10c4d3's code: its own owner and quote signer, about 0.04 ETH.
+2026-12-12T09:12:46Z	rotate-signer-before-migrating|0x141164335d78c924e3b9656a66b74cee28af289f	reader-41	reader	kept	Refuter agreed from bytecode: candidate INFORMATIONAL PQ-17; claim path live, the owner can updateSigner, pause or withdraw.
+2026-12-12T09:13:21Z	rotate-signer-before-migrating|0x43fdb49b2adde8ad4eb0006316b4fd3e8c7341d0	reader-41	take		
+2026-12-12T09:17:01Z	rotate-signer-before-migrating|0x2587cfa0265be7f4f6b77e04e74b972761d86338	r-2587cfa0	refuter	disagree	what-1: the card presents the signature as how this NFT mints, but anyone can mint without one at the 0.01 ETH list price (0xbc4d2797) and a stored minter (slot 0x12f) mints without one; it should say only signature-priced mints depend on the signer, and that all mints share the ended window.
+2026-12-12T09:20:37Z	rotate-signer-before-migrating|0x43fdb49b2adde8ad4eb0006316b4fd3e8c7341d0	a-43fdb49b	author	finding	candidate INFORMATIONAL PQ-17 as poker404-43fdb49b-rotate-signer-before-migrating
+2026-12-12T09:21:18Z	rotate-signer-before-migrating|0x2587cfa0265be7f4f6b77e04e74b972761d86338	reader-41	author	finding	candidate INFORMATIONAL PQ-17 as contract-2587cfa0-signer-upgrade-only
+2026-12-12T09:21:19Z	rotate-signer-before-migrating|0x2587cfa0265be7f4f6b77e04e74b972761d86338	reader-41	reader	kept	Refuter objected (what-1 implied every mint needs a signature; list-price and minter mints need none); narrowed to signer-priced mints. Rest agreed: candidate INFORMATIONAL PQ-17, signer-upgrade-only, dormant.
+2026-12-12T09:22:13Z	rotate-signer-before-migrating|0xa7876738fdb643a2d6b9ab22f5feefcfcd6ec9fc	reader-41	take		
+2026-12-12T09:25:43Z	rotate-signer-before-migrating|0x43fdb49b2adde8ad4eb0006316b4fd3e8c7341d0	r-43fdb49b	refuter	agree	
+2026-12-12T09:28:36Z	rotate-signer-before-migrating|0xa7876738fdb643a2d6b9ab22f5feefcfcd6ec9fc	a-a7876738	author	finding	candidate INFORMATIONAL PQ-17 as contract-a7876738-rotate-signer-before-migrating
+2026-12-12T09:28:59Z	rotate-signer-before-migrating|0x43fdb49b2adde8ad4eb0006316b4fd3e8c7341d0	reader-41	reader	kept	Refuter agreed from bytecode: candidate INFORMATIONAL PQ-17; free mint live despite paused(), the owner can setSignerAddress.
+2026-12-12T09:29:50Z	rotate-signer-before-migrating|0x14d9196ea4167c49cf4daaa2abb893e3c92cad38	reader-41	take		
+2026-12-12T09:33:36Z	rotate-signer-before-migrating|0xa7876738fdb643a2d6b9ab22f5feefcfcd6ec9fc	r-a7876738	refuter	agree	
+2026-12-12T09:36:40Z	rotate-signer-before-migrating|0xa7876738fdb643a2d6b9ab22f5feefcfcd6ec9fc	reader-41	reader	kept	Refuter agreed from bytecode: candidate INFORMATIONAL PQ-17, liveness; owner-signed mint live, the owner can transferOwnership; not a duplicate of 0x0a2e128c.
+2026-12-12T09:37:38Z	rotate-signer-before-migrating|0x628a9eeecd9148bc3d44db46724e4589b9770013	reader-41	take		
 2026-12-12T09:39:18Z	rotate-signer-before-migrating|0x1d32686d241a54a40030c3833071fdbfbc1b04a3	reader-41	reopen		Pulled from #2059 while Blockscout cannot answer for its name read; refiled when it does.; deleted findings/linkdropmastercopy-1d32686d-rotate-signer-before-migrating.md
+2026-12-12T09:42:56Z	rotate-signer-before-migrating|0x628a9eeecd9148bc3d44db46724e4589b9770013	a-628a9eee	author	not-affected	not-affected
+2026-12-12T09:45:54Z	rotate-signer-before-migrating|0x628a9eeecd9148bc3d44db46724e4589b9770013	r-628a9eee	refuter	disagree	proxies: the live copy 0xfa12aea9e91dcc94ba19586d511d9d3f55602f19 (initialized, EOA signer 0xe1f21fe3332f1e42c46d398ff5e4f4941602051e, 0.04 ETH) has no row, card or triage entry, contrary to the removal's 'a row of its own'; remove this address only together with adding the proxy as a row of rotate-signer-before-migrating
+2026-12-12T09:46:55Z	rotate-signer-before-migrating|0x628a9eeecd9148bc3d44db46724e4589b9770013	reader-41	author	not-affected	not-affected
+2026-12-12T09:50:34Z	rotate-signer-before-migrating|0x141164335d78c924e3b9656a66b74cee28af289f	reader-41	file	kept	findings/contract-14116433-rotate-signer-before-migrating.md
+2026-12-12T09:50:34Z	rotate-signer-before-migrating|0x2587cfa0265be7f4f6b77e04e74b972761d86338	reader-41	file	kept	findings/contract-2587cfa0-signer-upgrade-only.md
+2026-12-12T09:50:34Z	rotate-signer-before-migrating|0x2b10c4d3e01caaab12f3c512516febf7c00f2f47	reader-41	file	removed	findings/2b10c4d3-rotate-signer-before-migrating.md
+2026-12-12T09:50:34Z	rotate-signer-before-migrating|0x43fdb49b2adde8ad4eb0006316b4fd3e8c7341d0	reader-41	file	kept	findings/poker404-43fdb49b-rotate-signer-before-migrating.md
+2026-12-12T09:50:34Z	rotate-signer-before-migrating|0x479ba864768ef5cf382588d3ccbe02122c9e92b0	reader-41	file	kept	findings/creeemitter-479ba864-rotate-signer-before-migrating.md
+2026-12-12T09:50:34Z	rotate-signer-before-migrating|0x521dcb66cb144d6761bf4d516caf9bfd03b2efd8	reader-41	file	removed	findings/521dcb66-rotate-signer-before-migrating.md
+2026-12-12T09:50:34Z	rotate-signer-before-migrating|0x7bc0f968214457d2da59043b30690fe86ac61ab4	reader-41	file	removed	findings/7bc0f968-rotate-signer-before-migrating.md
+2026-12-12T09:50:34Z	rotate-signer-before-migrating|0xa7876738fdb643a2d6b9ab22f5feefcfcd6ec9fc	reader-41	file	kept	findings/contract-a7876738-rotate-signer-before-migrating.md
+2026-12-12T09:50:34Z	rotate-signer-before-migrating|0xc0244d0c80d883fc4ef4ee896720ae2642fa011a	reader-41	file	kept	findings/contract-c0244d0c-rotate-signer-before-migrating.md
+2026-12-12T09:50:34Z	rotate-signer-before-migrating|0xd53988a4814849dd7953b38191628e3f2ff2ab76	reader-41	file	kept	findings/contract-d53988a4-rotate-signer-before-migrating.md
+2026-12-12T09:50:34Z	signed-shortcut-lost|0x0423561443894edb98a89b0a3d61997b7bd2bf22	reader-41	file	kept	findings/wrappedvault-04235614-signed-shortcut-lost.md
+2026-12-12T09:50:34Z	signed-shortcut-lost|0x7df378fc1d6a5c0e5907969221bc0dd737f0c073	reader-41	file	kept	findings/contract-7df378fc-signed-shortcut-lost.md
+2026-12-12T09:50:58Z	rotate-signer-before-migrating|0x628a9eeecd9148bc3d44db46724e4589b9770013	r-628a9eee	refuter	agree	
+2026-12-12T09:54:39Z	rotate-signer-before-migrating|0x628a9eeecd9148bc3d44db46724e4589b9770013	r-628a9eee	refuter	agree	
+2026-12-12T09:54:57Z	rotate-signer-before-migrating|0x628a9eeecd9148bc3d44db46724e4589b9770013	reader-41	reader	removed	Not used at its own address: an implementation never initialized here (owner and signer zero, nothing held); proxy 0xfa12aea9 runs it. A first refuter objected only to the disproof's wording, fixed; two refuters then agreed. The proxy gets its own row.
+2026-12-12T09:54:58Z	rotate-signer-before-migrating|0xfa12aea9e91dcc94ba19586d511d9d3f55602f19	reader-41	add		The proxy that runs 0x628a9eee's code: initialized, its own signer, about 0.04 ETH.
+2026-12-12T09:57:14Z	rotate-signer-before-migrating|0x628a9eeecd9148bc3d44db46724e4589b9770013	reader-41	file	removed	findings/628a9eee-rotate-signer-before-migrating.md
+2026-12-12T10:12:32Z	signed-shortcut-lost|0x0423561443894edb98a89b0a3d61997b7bd2bf22	reader-41	reopen		Pulled from #2090 while Blockscout cannot answer for its name read; refiled when it does.; deleted findings/wrappedvault-04235614-signed-shortcut-lost.md
+2026-12-12T10:42:46Z	rotate-signer-before-migrating|0x1d32686d241a54a40030c3833071fdbfbc1b04a3	reader-41	author	finding	confirmed INFORMATIONAL PQ-17 as linkdropmastercopy-1d32686d-rotate-signer-before-migrating
+2026-12-12T10:42:47Z	signed-shortcut-lost|0x0423561443894edb98a89b0a3d61997b7bd2bf22	reader-41	author	finding	confirmed INFORMATIONAL PQ-19 as wrappedvault-04235614-signed-shortcut-lost
+2026-12-12T10:44:09Z	rotate-signer-before-migrating|0x14d9196ea4167c49cf4daaa2abb893e3c92cad38	reader-41	author	not-affected	not-affected
+2026-12-12T10:44:32Z	rotate-signer-before-migrating|0x1d32686d241a54a40030c3833071fdbfbc1b04a3	reader-41	reader	kept	Refiled after #2071: the card is unchanged since its refuter agreed and its corrected card check accepted it (pulled from #2059 only for a Blockscout outage).
+2026-12-12T10:44:33Z	signed-shortcut-lost|0x0423561443894edb98a89b0a3d61997b7bd2bf22	reader-41	reader	kept	Refiled after #2071: the card is unchanged since its refuter agreed and its card check accepted it (pulled from #2090 only for a Blockscout outage).
+2026-12-12T10:48:47Z	rotate-signer-before-migrating|0x14d9196ea4167c49cf4daaa2abb893e3c92cad38	r-14d9196e	refuter	agree	
+2026-12-12T10:51:44Z	rotate-signer-before-migrating|0x14d9196ea4167c49cf4daaa2abb893e3c92cad38	r-14d9196e	refuter	agree	
+2026-12-12T10:52:15Z	rotate-signer-before-migrating|0x14d9196ea4167c49cf4daaa2abb893e3c92cad38	reader-41	reader	removed	Not affected: a completed escrow clone; releaseFunds and resolveDispute are behind onlyIncompleted and nothing resets completed; the signer is the buyer or seller, not the owner. Two refuters agreed.
+2026-12-12T10:52:20Z	rotate-signer-before-migrating|0x14d9196ea4167c49cf4daaa2abb893e3c92cad38	reader-41	file	removed	findings/escrow-14d9196e-rotate-signer-before-migrating.md
+2026-12-12T10:52:20Z	rotate-signer-before-migrating|0x1d32686d241a54a40030c3833071fdbfbc1b04a3	reader-41	file	kept	findings/linkdropmastercopy-1d32686d-rotate-signer-before-migrating.md
+2026-12-12T10:52:20Z	signed-shortcut-lost|0x0423561443894edb98a89b0a3d61997b7bd2bf22	reader-41	file	kept	findings/wrappedvault-04235614-signed-shortcut-lost.md
