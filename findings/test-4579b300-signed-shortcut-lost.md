@@ -151,7 +151,30 @@ sources:
   date: 2026-11-19
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: r-4579b300, the row's refuter
+  date: 2026-12-12
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection
+- who: reader-67, the reader who settled the row
+  date: 2026-12-12
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 're-rated: The unverified token at 0x4579b300 (bytecode evidence) has an OpenZeppelin EIP-2612 permit that
+    recovers with ecrecover, compares with the owner named in the call and reverts ERC2612InvalidSigner otherwise,
+    with one STATICCALL to the precompile and no ERC-1271 selector; approve stays open. A holder loses only the
+    signed way, and only by moving its own account to real code: re-rated LOW to INFORMATIONAL (migration notice,
+    PQ-19), a candidate on bytecode. Live at the block (a fresh permit is accepted). The token''s DOMAIN_SEPARATOR
+    does not match its advertised domain, so the card''s live check reads it on chain; the refuter noted that and
+    it does not refute the card. Checked with verify_card.py (accept).'
+- who: "reader-67"
+  date: 2026-12-12
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Bytecode: 0xd505accf is an OZ ERC20Permit body (typehash 0x6e71edae, nonce slot 7, ECDSA.recover, compare with the owner, revert 0x4b800e46); 0x095ea7b3 is approve; no 1271; permit accepted at the block"
+  claims: "c42e57cd9fbe40ff8e85e7e159ed61ca221596aa4f50e07704a125029ef0674c"
 related: []
 ---
 

@@ -346,7 +346,29 @@ sources:
   date: 2026-11-19
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: r-baf94865-2, the row's refuter
+  date: 2026-12-12
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection
+- who: reader-67, the reader who settled the row
+  date: 2026-12-12
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 're-rated: ClaimIssuer (verified on Blockscout; source-based) validates a claim by recovering the signature
+    with ecrecover and requiring a key with claim purpose (ClaimIssuer.sol 53-65, Identity.sol 489); the only key''s
+    account 0x5979 is an EIP-7702 delegation, and addKey from that account works today, so a claim key can be added
+    before the account takes real code. Re-rated LOW to INFORMATIONAL (migration notice, PQ-17). The card was sent
+    back once: the refuter showed the code is verified and the card had to carry the name ClaimIssuer and source
+    checks; the fresh author did that. Refuter agreed; no corrections. Checked with verify_card.py (accept).'
+- who: "reader-67"
+  date: 2026-12-12
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: isClaimValid recovers with ecrecover (ClaimIssuer.sol 53-65) and requires keyHasPurpose(_,3); the only key's account 0x5979 is a 7702 delegation and addKey from it works; name ClaimIssuer matches the source"
+  claims: "443ec63f39a33e5618cb491e6a4caf6c5314495fb898bdca5a31a2ea52081357"
 related: []
 ---
 
