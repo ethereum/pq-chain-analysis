@@ -1,0 +1,12 @@
+{
+ "verdict": "accept",
+ "class": "",
+ "reason": "isClaimValid recovers with ecrecover (ClaimIssuer.sol 53-65) and requires keyHasPurpose(_,3); the only key's account 0x5979 is a 7702 delegation and addKey from it works; name ClaimIssuer matches the source",
+ "notes": [
+  "Source-based card; confirmed.",
+  "The family replay is another address's and is not cited."
+ ],
+ "claims": "443ec63f39a33e5618cb491e6a4caf6c5314495fb898bdca5a31a2ea52081357",
+ "model": "another model, from --prepare",
+ "at": "2026-12-12T15:12:08Z"
+}
