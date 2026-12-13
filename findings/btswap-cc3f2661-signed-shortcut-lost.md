@@ -514,6 +514,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim holds for this contract: delegateBySig recovers its signatory with ecrecover and delegates that account's votes (verified source of the byte-identical copy, lines 1199-1203 re-read, with the nonzero check at 1200), while delegate delegates the caller's own votes with no signature; the recovery's staticcall is fed by the gas opcode (not PQ-14), and under EIP-8151 an account with real code recovers empty so the signed path reverts while a delegation still recovers - the PQ-19 shape, correctly a dormancy-stating notice rather than a removal: no Transfer and no DelegateChanged log in the 90 days, all nine holders of 11,051,892.2 of the 11,063,356.4 BT outstanding read a zero signature counter, the study's 90-day read holds no call, and yet a correctly signed delegation call succeeds at the block and the live owner (436 transactions, 900,568.8 BT, one of four allowed minters) can add a minter and mint, so the path is not closed. The source read is honestly the byte-identical sibling (byte-identity check-backed over the first 8,515 of 8,558 bytes), named as its own row. whose left unset is honest. No other card covers this address."
   claims: "bf75703905a39b215919f6e4cdcf1754a6811790c9e300ca91a3b18b5796832c"
+- who: "skylenet:T-01a264c0-363f-73ff-ada8-1422e47f7d10, GLM"
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 50 checks re-ran ok: ecrecover (BTswap.sol:1199) gates delegateBySig on a nonzero recovery, delegate(msg.sender) needs none, sig-ok succeeded and sig-zero reverted at the block; PQ-19 fits."
+  claims: "232e8619b0ba32352bdec6c85be93063af803f9ff5429c2fccfe0c59e48a3142"
 related: []
 ---
 

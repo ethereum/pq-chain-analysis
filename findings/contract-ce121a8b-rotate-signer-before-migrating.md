@@ -252,6 +252,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim holds for this contract: the ERC-1967 proxy's implementation slot names the 13,506-byte payment code it runs (re-read), the stored owner sits in this address's state at the namespaced slot and is a live ordinary key (38 transactions), and the observed payment reached this contract and succeeded, with the payment event naming payer and recipient. The deciding probes re-ran clean: the exact payment call at its parent block succeeds with the stored owner kept and reverts Invalid signature with the slot replaced by state override - the comparison is the gate - and the code has no ERC-1271 fallback. transferOwnership is the only other owner writer, owner-gated (any other caller gets the ownable error), and the initializer refuses to run again (0xf92ee8a9), so nobody can reset the key. PQ-17 and INFORMATIONAL fit: payments stop while the key's account has real code; the holder can set a new key by direct call even after migrating, so the impact is an outage window for signed orders, liveness only. The card honestly reports the ~3.50 dollars of token remnants (decimals re-read) with whose unset and no sentence resting on them. The two header-fact failures are the Blockscout outage plus no Sourcify match; Routescan's answer (the proxy is a verified ERC1967Proxy) confirms the proxy fact, the code the payment runs stays unverified bytecode as the card states, and the gate re-runs the facts before merge. No other card covers this address."
   claims: "7e944ca669c7fb59a251079126478cb0a6892e3cd50476fa136e660d46901191"
+- who: "skylenet:T-01a264c0-363f-73ff-ada8-1422e47f7d10, GLM"
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Parent-block replays settle the gate: the real order succeeds with the owner slot kept, reverts 'Invalid signature' with it replaced; only owner-gated transferOwnership writes the key; path live."
+  claims: "e084a89b363e1a96921b6049a51743121be493677c622d058670c3f5228da2a3"
 related: []
 ---
 
