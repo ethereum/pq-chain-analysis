@@ -21,6 +21,7 @@ contract:
   upgradeable: 'no'
 value:
   usd: 165
+  whose: users
   basis: escrow
 activity:
   txs_90d: 0
@@ -125,6 +126,7 @@ checks:
   says: 'claimAsset pays the destination from the bridge''s own balance once a proven batch sets the exit root'
   for:
   - notes
+  - whose
 sources:
 - study: top-callers-classification
   who: hand classification (Claude Opus agents reading verified source and bytecode)
@@ -151,6 +153,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: active now reads proxy 0x28328688: rollupVerifier() is this address (GER manager 0x0f662ceb names that proxy); its bridge 0x44db454c pays claims, 164.84 USD = 165"
   claims: "6cf991c784ce449f90fd8079bb42180b4f3a5687d3d6a66d3a13bf808285fa13"
+- who: "skylenet:T-01a26d6e-b342-73c9-916e-f51c5f3dc32d, DeepSeek"
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: whose=users holds: claimAsset pays the destination from the bridge's own balance once a proven batch sets the exit root, and the new check re-ran ok at the block; the rest of the card is unchanged and its checks re-ran ok."
+  claims: "1c66553b196bd53cf5b870809afb7f36cc33aaaa2878d7ba7c5a9ad6f4df7251"
 related: []
 ---
 
@@ -181,3 +189,4 @@ verifyProof (l.162) runs checkInput, computeChallenges, computeInversions, compu
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-22: reviewed again and rewritten from checks that were re-run.
 - 2026-12-09: valued at the bridge's escrow (was 0, held).
+- 2026-12-13: whose: users (task #2283).

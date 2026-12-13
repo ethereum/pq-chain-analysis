@@ -21,6 +21,7 @@ contract:
   upgradeable: 'no'
 value:
   usd: 3035
+  whose: users
   basis: escrow
 activity:
   txs_90d: 0
@@ -85,6 +86,7 @@ checks:
   says: 'a claim against a recorded L2 message root pays the message''s ETH from the rollup''s own balance'
   for:
   - notes
+  - whose
 sources:
 - study: top-callers-classification
   who: hand classification (Claude Opus agents reading verified source and bytecode)
@@ -105,6 +107,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: r0-pay: claims pay ETH from rollup 0x2f3c2056 under roots its proof types accept; this card's active check names this verifier; rollup 3,034.90 USD"
   claims: "2addeee987874f380f157f9986958892f830f793cf108bf226d43da5887b1d27"
+- who: "skylenet:T-01a26d6e-b342-73c9-916e-f51c5f3dc32d, DeepSeek"
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: whose=users holds: a claim against a recorded L2 message root pays the message's ETH from the rollup's own balance, and the new check re-ran ok at the block; the rest of the card is unchanged and its checks re-ran ok."
+  claims: "dd3b14fbca6b50ceab31a8135ae5aa1faaed340ec66029cc15aae77ce061cfbd"
 related: []
 ---
 
@@ -134,3 +142,4 @@ LineaRollup.finalizeBlocks on the Rarimo rollup proxy calls verifiers[3] (this c
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-22: reviewed again and rewritten from checks that were re-run.
 - 2026-12-09: valued at the rollup's own escrow (was 0, held).
+- 2026-12-13: whose: users (task #2283).

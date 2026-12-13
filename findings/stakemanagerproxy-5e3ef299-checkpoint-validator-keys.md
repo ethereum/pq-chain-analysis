@@ -22,6 +22,7 @@ contract:
   admin: '0xcaf0aa768a3ae1297df20072419db8bb8b5c8cef'
 value:
   usd: 499
+  whose: users
   basis: held
 activity: {}
 impact: funds-loss
@@ -249,6 +250,7 @@ checks:
   says: this address holds 3,970,443,943 POL, unpriced in the value line
   for:
   - notes
+  - whose
 - id: ethusd
   call: '0x5f4ec3df9cbd43714fe2740f5e3616155c5b8419'
   fn: latestAnswer()(int256)
@@ -285,6 +287,12 @@ reviews:
     hold (1,046,805,900 USDC and 89,027 ETH at the block: $1.21B, stated as escrow after the first refuter''s objection;
     the address''s own $499 and its 3.97B unpriced POL are not the figure). The proxy can be upgraded by its owner.
     A fresh refuter agrees with the corrected card; Claude read the sheet.'
+- who: "skylenet:T-01a26d6e-b342-73c9-916e-f51c5f3dc32d, DeepSeek"
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: whose=users holds: this address holds 3,970,443,943 POL, unpriced in the value line, and the new check re-ran ok at the block; the rest of the card is unchanged and its checks re-ran ok."
+  claims: "f83822efa1e8d47cf3b666aeadee2d082c8d33f4b1d85322291f55cd47c942de"
 related: []
 ---
 
@@ -319,3 +327,4 @@ RootChain.submitCheckpoint (RootChainProxy 0x86e4â€¦c287, implementation 0x536câ
 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-13: whose: users (task #2283).
