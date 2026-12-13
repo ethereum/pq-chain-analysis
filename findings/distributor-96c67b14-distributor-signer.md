@@ -22,6 +22,7 @@ contract:
   admin: '0xfdacab3de84fc1ac6518cced5afc008b16a9c1ff'
 value:
   usd: 121
+  whose: users
   basis: held
 activity:
   txs_90d: 14
@@ -108,6 +109,7 @@ checks:
   says: payout is the signed released amount minus prior claims
   for:
   - evidence-2
+  - whose
 sources:
 - study: top-callers-classification
   who: hand classification (Claude Opus agents reading verified source and bytecode)
@@ -121,7 +123,13 @@ sources:
   by: ai-assisted
   verdict: confirmed
   rating: LOW
-reviews: []
+reviews:
+- who: "skylenet:T-01a26d6e-b342-73c9-916e-f51c5f3dc32d, DeepSeek"
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: whose=users holds: payout is the signed released amount minus prior claims, and the new check re-ran ok at the block; the rest of the card is unchanged and its checks re-ran ok."
+  claims: "5d01bc88ac929dbc17da076b624d3de4108d49b6f19ad2e635679f7cbfe10548"
 related: []
 ---
 
@@ -151,3 +159,4 @@ claim (BaseDistributor.sol 244-288) requires _handler == keccak256(_onBehalfOf) 
 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-13: whose: users (task #2283).
