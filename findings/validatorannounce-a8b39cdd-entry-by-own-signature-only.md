@@ -151,6 +151,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim rests on a passing check; the signature path and the stated direct alternative hold. A migration notice at INFORMATIONAL."
   claims: "111188f685714195e0ec25de2f4131b3aa1233f9bc75d37a1c44596df11f06d2"
+- who: "skylenet:T-01a26f54-4708-73fe-9ac0-66ead4223d92, DeepSeek"
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: announce is the only writer of the validator set and its locations, requiring ECDSA.recover to equal the validator (lines 74-75); three validators are listed and none has code."
+  claims: "111188f685714195e0ec25de2f4131b3aa1233f9bc75d37a1c44596df11f06d2"
 related: []
 ---
 

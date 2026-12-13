@@ -186,6 +186,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim rests on a passing check; the signature path and the stated direct alternative hold. A migration notice at INFORMATIONAL."
   claims: "d1d2efec83d9b89ebb14ca0753c8f8a6419487fb132e9baaf07dc5c4596c6291"
+- who: "skylenet:T-01a26f54-4708-73fe-9ac0-66ead4223d92, DeepSeek"
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: permit requires ECDSA.recover to equal owner before _approve (3645-3648) and delegateBySig delegates the recovered signer (3833-3840); approve and delegate use msg.sender and no ERC-1271 selector is present."
+  claims: "d1d2efec83d9b89ebb14ca0753c8f8a6419487fb132e9baaf07dc5c4596c6291"
 related: []
 ---
 

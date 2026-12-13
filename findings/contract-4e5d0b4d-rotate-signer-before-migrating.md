@@ -196,6 +196,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim rests on a passing check; the signature path and the stated direct alternative hold. A migration notice at INFORMATIONAL."
   claims: "3dbdcf9ab60d3a8bce9d26244bb7cdaadf414cf0ac309420b7f0004e38ae522e"
+- who: "skylenet:T-01a26f54-4708-73fe-9ac0-66ead4223d92, DeepSeek"
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The dispatcher recovers an EIP-712 signer and reverts with 0x06c6d2a7 unless it is in the slot-5 set of three; the 3-of-5 Safe owner can add and remove signers and the contract is not paused."
+  claims: "3dbdcf9ab60d3a8bce9d26244bb7cdaadf414cf0ac309420b7f0004e38ae522e"
 related: []
 ---
 
