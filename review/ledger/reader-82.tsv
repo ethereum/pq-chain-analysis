@@ -519,3 +519,4 @@ at	key	who	step	outcome	detail
 2026-12-13T09:06:24Z	signed-shortcut-lost|0xede0b9bedb5c81347f23e071fb5357144230edb6	reader-82	file	re-rated	findings/contract-ede0b9be-signed-shortcut-lost.md
 2026-12-13T09:06:24Z	signed-shortcut-lost|0xf06b509ebb73c691499a80c26b2f9a0eeadedd90	reader-82	file	re-rated	findings/rocknftcollectionholder-f06b509e-signed-shortcut-lost.md
 2026-12-13T09:06:24Z	signed-shortcut-lost|0xfc81d7cd189508fd712382ddebca0ea256443cab	reader-82	file	re-rated	findings/contract-fc81d7cd-signed-shortcut-lost.md
+2026-12-13T16:34:30Z	entry-by-own-signature-only|0x8fc87a314b34371761a4f9f08cf8a0b4cb051541	reader-82	add		The BTCVaultRegistry proxy whose EIP-1967 implementation slot names 0x7e261717b734e2568f2571d262773a7f51adca87 at block 26438999; that implementation links the library 0x0054f2ec, whose signed operation-key registration runs only here. The proxy, the address users call, had no row.
