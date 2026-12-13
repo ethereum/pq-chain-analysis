@@ -22,6 +22,7 @@ contract:
   admin: '0x7ab685a614d0aac012e85f778fcc36913f3b2271'
 value:
   usd: 31014
+  whose: users
   basis: held
 activity:
   txs_90d: 1
@@ -51,6 +52,15 @@ checks:
   - evidence-1
   - justification
   - what
+- id: whose
+  call: '0xca11bde05977b3631167028862be2a173976ca11'
+  fn: getEthBalance(address)(uint256)
+  args:
+  - '0x0e87bf5286c4091e0eeb7814d802115dfbb4c4cd'
+  is: '17186431094188420117'
+  says: the contract holds this ETH at the block, the funds it pays out to its users
+  for:
+  - whose
 sources:
 - study: top-callers-classification
   who: hand classification (Claude Opus agents reading verified source and bytecode)
@@ -71,7 +81,13 @@ sources:
   verdict: reported
   rating: ''
   pattern: PQ-1
-reviews: []
+reviews:
+- who: "skylenet:T-01a26d6e-b342-73c9-916e-f51c5f3dc32d, DeepSeek"
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: whose=users holds: the contract holds this ETH at the block, the funds it pays out to its users, and the new check re-ran ok at the block; the rest of the card is unchanged and its checks re-ran ok."
+  claims: "889eebdf77165ccc10e56f209054bdf560bb808a3f735e21f333145f1f5bc1ce"
 related: []
 ---
 
@@ -100,3 +116,4 @@ relay/batchRelay call getRelayedSender (lines ~405-418), which builds keccak256(
 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-13: whose: users (task #2283).
