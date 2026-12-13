@@ -395,3 +395,4 @@ at	key	who	step	outcome	detail
 2026-12-13T03:59:11Z	signed-shortcut-lost|0x57a170cec0c9daa701d918d60809080c4ba3c570	reader-82	file	re-rated	findings/yvaultassetproxy-57a170ce-signed-shortcut-lost.md
 2026-12-13T03:59:11Z	signed-shortcut-lost|0x65548b356cfe8644d75ad021c0f2daf629d9d5c6	reader-82	file	re-rated	findings/professorelonnft-65548b35-signed-shortcut-lost.md
 2026-12-13T04:04:55Z	signed-shortcut-lost|0x12327425d833f6ad3d235a6977e5c24b6942abbe	reader-82	reader	question	Not settled here; released unsettled.
+2026-12-13T05:52:16Z	rotate-signer-before-migrating|0x14f19a93a7f171dbf5e08eb3ba84620e2a8da261	reader-82	add		Another issue of this address: the TTSwap Token code it runs has permitShare (TTSwap_Token.sol lines 633-655), which grants a share to the caller only on an ECDSA signature of a token admin, a role set by setTokenAdmin (line 110). The signed-shortcut row covers permit only.
