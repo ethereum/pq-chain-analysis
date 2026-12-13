@@ -2,7 +2,7 @@
 id: referralfeevaultupgradeable-067d83eb-rotate-signer-before-migrating
 format: 2
 title: Operator keys that sign claims and deposits must rotate before real code
-status: confirmed
+status: candidate
 severity: INFORMATIONAL
 justification: Operators are recovered with ECDSA; real code makes them fail, and the admin role can replace them
   first.
@@ -293,17 +293,16 @@ reviews:
   by: ai-assisted
   verdict: confirmed
   rating: INFORMATIONAL
-  note: 're-rated: PQ-17 INFORMATIONAL: operators recover with ECDSA and are looked up in a stored mapping; the
-    default admin role replaces operators (setOperators); not paused; nothing credited; no ETH. Reader correction
-    after the reviewer''s rejection (unproven): ''three listed operators'' implied the whole operator set (a mapping
-    that cannot be enumerated), so the card now says only that the three operator accounts read have no code; the
-    refuter agreed on the draft before that edit, with no objections.'
+  note: 're-rated: Re-settled under the gate''s rule on confirmed cards (#2224): the draft keeps the same text and
+    checks; value.whose stays empty because no check shows whose money is at stake, so the card carries that as
+    a question and is a candidate; the author''s, refuter''s and reviewer''s earlier verdicts on the claims stand
+    (a new reviewer verdict is recorded for the candidate).'
 - who: "reader-86"
   date: 2026-12-13
   by: ai-assisted
   verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: claim/claimAll/updateBalance/updateBalances all route to operators[ECDSA.recover(...)] (lines 211,261,289 of ClaimValidator.sol); evidence-1's \"every\" holds; path stated open."
-  claims: "d40ec99b2624094a805d3e9de7dc71a5840d610f2115c551caee5a9e98ae5700"
+  note: "tools/verify_card.py, another model, from --prepare: Every claim is backed: ClaimValidator.sol recovers every signature with ECDSA against operators (lines 211-331, no ERC-1271), setOperators is admin-only, paused is false, operators have no code."
+  claims: "f6c5df214664aa67a925210035cf4e68ace1182406802af2b19036b12e0eb3fc"
 related: []
 ---
 
@@ -328,6 +327,10 @@ ecdsa and ecdsa-dep: claim and deposit signatures are recovered with ECDSA (ecre
 - Header facts: this address alone, at block 26,438,999; 2 addresses run this code.
 - Ruled out: a path asking an operator with code: the recovered address is only looked up in the list (ecdsa, ecdsa-dep).
 - Ruled out: a fault a held balance exposes: eth and cred0 to cred2 read zero.
+
+### Questions
+
+- Whose money is at stake is not established: no check shows who holds the token or relies on the contract.
 
 ### History
 

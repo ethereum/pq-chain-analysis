@@ -2,7 +2,7 @@
 id: gnosissafe-01bc6309-signed-shortcut-lost
 format: 2
 title: Gnosis Safe owner signature stops counting once the account takes real code
-status: confirmed
+status: candidate
 severity: INFORMATIONAL
 justification: Offline owner signatures stop counting; the owner can still send its transactions itself.
 category: migration-notice
@@ -148,22 +148,22 @@ reviews:
   date: 2026-12-13
   by: ai-assisted
   verdict: confirmed
-  note: agree, no objection
-- who: reader-86, the reader who settled the row
+  note: agree, no objection (the card was edited after this answer)
+- who: reader-86, the reader who settled the row (also its author)
   date: 2026-12-13
   by: ai-assisted
   verdict: confirmed
   rating: INFORMATIONAL
-  note: 're-rated: PQ-19 INFORMATIONAL: Gnosis Safe owner signature stops counting once the account takes real code.
-    Evidence: verified source; the card states its path state from the guards read. Author, refuter (agree, no objections
-    unless noted) and the reader''s reading of the sheet. Root issue re-patterned from rotate-signer-before-migrating
-    to signed-shortcut-lost by the author (per AUTHOR.md).'
+  note: 're-rated: Re-settled under the gate''s rule on confirmed cards (#2224): the draft keeps the same text and
+    checks; value.whose stays empty because no check shows whose money is at stake, so the card carries that as
+    a question and is a candidate; the author''s, refuter''s and reviewer''s earlier verdicts on the claims stand
+    (a new reviewer verdict is recorded for the candidate).'
 - who: "reader-86"
   date: 2026-12-13
   by: ai-assisted
   verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: Every claim is backed: ecrecover at GnosisSafe.sol:893, msg.sender branch at :883, owner call executes with stub code and another sender reverts; one owner, threshold 1, owner has no code."
-  claims: "4999cafc159bacc76043a038636e3358118b34356c3c2c432b9914b4a1175134"
+  note: "tools/verify_card.py, another model, from --prepare: Checks read one owner, threshold 1, ecrecover at GnosisSafe.sol:893, msg.sender branch at :883; own-call with stub code executes, other sender reverts. No duplicate."
+  claims: "13be9a2a5dbc9a255f6a7066eccf8d5c5946dba44a2ef6b83ffbc2f220f3dec8"
 related: []
 ---
 
@@ -187,6 +187,10 @@ ecr: the ECDSA branch of the signature check recovers the owner with ecrecover. 
 - Header facts: this address alone, at block 26,438,999; 35 addresses run this code.
 - Ruled out: v0: a contract signature (v=0) is asked of the owner as a contract, but an ECDSA signature never goes through that branch.
 - Ruled out: own-call, other-call: the owner's own call still executes with real code, so nothing is locked.
+
+### Questions
+
+- Whose money is at stake is not established: no check shows who holds the token or relies on the contract.
 
 ### History
 

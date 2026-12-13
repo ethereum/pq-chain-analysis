@@ -2,7 +2,7 @@
 id: grillatoken-fcfc8eac-signed-shortcut-lost
 format: 2
 title: Token holders whose accounts take real code lose signed permit
-status: confirmed
+status: candidate
 severity: INFORMATIONAL
 justification: A holder loses only the signed way, and only by moving its account to real code; the direct call
   still works.
@@ -207,21 +207,22 @@ reviews:
   date: 2026-12-13
   by: ai-assisted
   verdict: confirmed
-  note: agree, no objection
-- who: reader-86, the reader who settled the row
+  note: agree, no objection (the card was edited after this answer)
+- who: reader-86, the reader who settled the row (also its author)
   date: 2026-12-13
   by: ai-assisted
   verdict: confirmed
   rating: INFORMATIONAL
-  note: 're-rated: PQ-19 INFORMATIONAL: Token holders whose accounts take real code lose signed permit. Evidence:
-    verified source; the card states its path state from the guards read. Author, refuter (agree, no objections
-    unless noted) and the reader''s reading of the sheet.'
+  note: 're-rated: Re-settled under the gate''s rule on confirmed cards (#2224): the draft keeps the same text and
+    checks; value.whose stays empty because no check shows whose money is at stake, so the card carries that as
+    a question and is a candidate; the author''s, refuter''s and reviewer''s earlier verdicts on the claims stand
+    (a new reviewer verdict is recorded for the candidate).'
 - who: "reader-86"
   date: 2026-12-13
   by: ai-assisted
   verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: permit recovers via ecrecover and requires owner match (ERC20.sol:141,143), never asks the holder's account (permit-stub); direct approve works from code (approve-stub); permit live (permit-valid)."
-  claims: "dba5e18e4f5642c81fea1bd07d44f8ab7f81fd28c91648d8c512f43a215b00f7"
+  note: "tools/verify_card.py, another model, from --prepare: permit recovers via ecrecover and requires owner (ERC20.sol:141,143), is live (permit-valid), never asks the holder's code (permit-stub); approve (ERC20.sol:72) stays open from code"
+  claims: "51a2c4e147ff784a64b324f2e70bf6bbd06a5d38bedba1db8a595ab00e3027ce"
 related: []
 ---
 
@@ -247,6 +248,10 @@ permit-body, deadline, recover and match: permit checks its deadline, recovers t
 - Ruled out: another signed function in this code: the whitelist function of another contract in the source bundle is absent (no-whitelist).
 - Ruled out: an unused token: it has a supply at this address (supply).
 - Ruled out: a closed or paused permit: permit-valid shows it accepts a valid signature at the block, and its source guards are the deadline and the signer match (deadline, match).
+
+### Questions
+
+- Whose money is at stake is not established: no check shows who holds the token or relies on the contract.
 
 ### History
 

@@ -2,7 +2,7 @@
 id: cirkill-94e816f5-fixed-signer
 format: 2
 title: Cirkill pre-sale mint stops if its fixed signing key takes real code
-status: confirmed
+status: candidate
 severity: INFORMATIONAL
 justification: The signing key is a constant that nothing can replace; if its account takes real code, no pre-sale
   signature verifies.
@@ -173,17 +173,16 @@ reviews:
   by: ai-assisted
   verdict: confirmed
   rating: INFORMATIONAL
-  note: 're-rated: PQ-17 INFORMATIONAL: Cirkill pre-sale mint stops if its fixed signing key takes real code. Evidence:
-    verified source; the card states its path state from the guards read. Author, refuter (agree, no objections
-    unless noted) and the reader''s reading of the sheet. Reader correction after the refuter''s objection (disagree):
-    What happens now states that the public sale (safeMint) is open with no signature, backed by new checks (the
-    public-sale flag read true, the safeMint source line); refuter answer kept as refute-before-edit.json.'
+  note: 're-rated: Re-settled under the gate''s rule on confirmed cards (#2224): the draft keeps the same text and
+    checks; value.whose stays empty because no check shows whose money is at stake, so the card carries that as
+    a question and is a candidate; the author''s, refuter''s and reviewer''s earlier verdicts on the claims stand
+    (a new reviewer verdict is recorded for the candidate).'
 - who: "reader-86"
   date: 2026-12-13
   by: ai-assisted
   verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: preSaleSafeMint (Cirkill_flat.sol:2049) requires verifyHash (ecrecover only, 2434) == constant signingAddress (1918); no setter; guards read live; safeMint has no signature."
-  claims: "8b21ac66d26988c5032d1fc16d3791b4dc52ff9e469a978f93b9a131a91d2d49"
+  note: "tools/verify_card.py, another model, from --prepare: preSaleSafeMint (Cirkill_flat.sol:2048-2049) requires ecrecover == constant signingAddress (1918); no code, nonce 0, pre-sale on, supply 2014<9950, unpaused; safeMint open unsigned."
+  claims: "43e5a8246b66449672098d7ece7cec4491540e452d6d7a03668a6cae812c0d70"
 related: []
 ---
 
@@ -207,6 +206,10 @@ const: the signing address is a constant. presale: the pre-sale mint requires th
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: no1271: the code lacks the ERC-1271 selector, so a signer with real code is never asked.
 - Ruled out: gate, presaleon, supply, cap and unpaused show the pre-sale is open at the block; the owner's mint is a separate path; publicon and safemint show the public sale open and signature-free.
+
+### Questions
+
+- Whose money is at stake is not established: no check shows who holds the token or relies on the contract.
 
 ### History
 

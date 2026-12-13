@@ -2,7 +2,7 @@
 id: bridgecommittee-053b8117-signer-upgrade-only
 format: 2
 title: Committee signer key changes only by signed upgrade; replace it before real code
-status: confirmed
+status: candidate
 severity: INFORMATIONAL
 justification: Works until a member takes real code; the member set changes only by an upgrade the committee signs.
 category: migration-notice
@@ -202,22 +202,22 @@ reviews:
   date: 2026-12-13
   by: ai-assisted
   verdict: confirmed
-  note: agree, no objection
-- who: reader-86, the reader who settled the row
+  note: agree, no objection (the card was edited after this answer)
+- who: reader-86, the reader who settled the row (also its author)
   date: 2026-12-13
   by: ai-assisted
   verdict: confirmed
   rating: INFORMATIONAL
-  note: 're-rated: PQ-17 INFORMATIONAL: Committee signer key changes only by signed upgrade; replace it before real
-    code. Evidence: verified source; the card states its path state from the guards read. Author, refuter (agree,
-    no objections unless noted) and the reader''s reading of the sheet. Root issue re-patterned from rotate-signer-before-migrating
-    to signer-upgrade-only by the author (per AUTHOR.md).'
+  note: 're-rated: Re-settled under the gate''s rule on confirmed cards (#2224): the draft keeps the same text and
+    checks; value.whose stays empty because no check shows whose money is at stake, so the card carries that as
+    a question and is a candidate; the author''s, refuter''s and reviewer''s earlier verdicts on the claims stand
+    (a new reviewer verdict is recorded for the candidate).'
 - who: "reader-86"
   date: 2026-12-13
   by: ai-assisted
   verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: committeeStake is written only at BridgeCommittee.sol:51 (initializer); upgrades only via upgradeWithSignatures (CommitteeUpgradeable.sol:68,81); member live state read at block."
-  claims: "5b66793393e12aef6b0a31b7b90f7c1d97d61779a1f4a1b192f0216b85727f1a"
+  note: "tools/verify_card.py, another model, from --prepare: Stake is written only at BridgeCommittee.sol:51 (initializer); upgrades pass only via _authorizeUpgrade (CommitteeUpgradeable.sol:81) after signed upgradeWithSignatures; live state read."
+  claims: "246fd8fc5036d3a28e58cb03a1345a93db40018ffba2fe10e111c1b89091926e"
 related: []
 ---
 
@@ -241,6 +241,10 @@ recover and ecrecover: each signature goes through ECDSA tryRecover. stake and s
 - Header facts: this address alone, at block 26,438,999; 2 addresses run this code.
 - Ruled out: blk: updateBlocklistWithSignatures only sets a flag per address; it cannot add a member or give stake.
 - Ruled out: authz and flag: no unsigned path authorises an upgrade.
+
+### Questions
+
+- Whose money is at stake is not established: no check shows who holds the token or relies on the contract.
 
 ### History
 

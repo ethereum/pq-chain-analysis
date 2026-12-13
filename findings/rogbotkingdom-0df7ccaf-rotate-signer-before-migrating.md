@@ -2,7 +2,7 @@
 id: rogbotkingdom-0df7ccaf-rotate-signer-before-migrating
 format: 2
 title: RogbotKingdom's ticket signer must rotate before moving to real code
-status: confirmed
+status: candidate
 severity: INFORMATIONAL
 justification: A stored signer on real code stops being recognised; the owner can replace the key, and minting is
   dormant now.
@@ -242,21 +242,22 @@ reviews:
   date: 2026-12-13
   by: ai-assisted
   verdict: confirmed
-  note: agree, no objection
-- who: reader-86, the reader who settled the row
+  note: agree, no objection (the card was edited after this answer)
+- who: reader-86, the reader who settled the row (also its author)
   date: 2026-12-13
   by: ai-assisted
   verdict: confirmed
   rating: INFORMATIONAL
-  note: 're-rated: PQ-17 INFORMATIONAL: RogbotKingdom''s ticket signer must rotate before moving to real code. Evidence:
-    verified source; the card states its path state from the guards read. Author, refuter (agree, no objections
-    unless noted) and the reader''s reading of the sheet.'
+  note: 're-rated: Re-settled under the gate''s rule on confirmed cards (#2224): the draft keeps the same text and
+    checks; value.whose stays empty because no check shows whose money is at stake, so the card carries that as
+    a question and is a candidate; the author''s, refuter''s and reviewer''s earlier verdicts on the claims stand
+    (a new reviewer verdict is recorded for the candidate).'
 - who: "reader-86"
   date: 2026-12-13
   by: ai-assisted
   verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: recover (WithSignatureControl.sol:38) compares ECDSA recovery to signerAddress; open1271 refuses a signer with code; state 0 and closed show Sale not started; setter lets the owner rotate."
-  claims: "cccba75764fc8860318936ba10b7158fe6df3998cedabfefd33162e839b567dc"
+  note: "tools/verify_card.py, another model, from --prepare: mint checks only ECDSA recover == signerAddress (WithSignatureControl.sol:38); state 0 is Prepare, not a sale state, so the path is dormant; owner can updateSignerAddress."
+  claims: "010a8b99b0bf0e89ffbe9f1dc54c81792344198659441d1b3f10cc0b0576cbf1"
 related: []
 ---
 
@@ -282,6 +283,10 @@ recover: mint hands the stored signer to a check that compares it with the ECDSA
 - Ruled out: bypass: the owner can switch ticket checking off, a second path that needs no signer.
 - Ruled out: supply, cap: tokens remain mintable (5555 of 10000) once the owner opens a sale; the path is dormant, not closed (setstate).
 - Ruled out: ERC-1271 path for a signer with code: none (open1271).
+
+### Questions
+
+- Whose money is at stake is not established: no check shows who holds the token or relies on the contract.
 
 ### History
 

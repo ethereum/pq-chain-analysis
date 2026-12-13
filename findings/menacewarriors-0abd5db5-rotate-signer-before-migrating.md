@@ -2,7 +2,7 @@
 id: menacewarriors-0abd5db5-rotate-signer-before-migrating
 format: 2
 title: Menace Warriors whitelist signers must rotate keys before taking real code
-status: confirmed
+status: candidate
 severity: INFORMATIONAL
 justification: Works until a signer takes real code; the owner can replace the key first, and both signed mints
   are closed now.
@@ -250,21 +250,22 @@ reviews:
   date: 2026-12-13
   by: ai-assisted
   verdict: confirmed
-  note: agree, no objection
-- who: reader-86, the reader who settled the row
+  note: agree, no objection (the card was edited after this answer)
+- who: reader-86, the reader who settled the row (also its author)
   date: 2026-12-13
   by: ai-assisted
   verdict: confirmed
   rating: INFORMATIONAL
-  note: 're-rated: PQ-17 INFORMATIONAL: Menace Warriors whitelist signers must rotate keys before taking real code.
-    Evidence: verified source; the card states its path state from the guards read. Author, refuter (agree, no objections
-    unless noted) and the reader''s reading of the sheet.'
+  note: 're-rated: Re-settled under the gate''s rule on confirmed cards (#2224): the draft keeps the same text and
+    checks; value.whose stays empty because no check shows whose money is at stake, so the card carries that as
+    a question and is a candidate; the author''s, refuter''s and reviewer''s earlier verdicts on the claims stand
+    (a new reviewer verdict is recorded for the candidate).'
 - who: "reader-86"
   date: 2026-12-13
   by: ai-assisted
   verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: VIPMint/WLMint compare stored signers with ECDSA recover (MenaceWarriors.sol:2424-2465); both revert at the block (step 3); owner can change signers and step."
-  claims: "e6164c4ee411d042cfe461e512c8dfc5b3ef88cc4fefb1ca1281362cb1a9606b"
+  note: "tools/verify_card.py, another model, from --prepare: Each claim is backed: ecrecover compared with stored signers (MenaceWarriors.sol:1037,2424,2458), owner setters (2408,2412), step 3 and both mints revert at the block (rule 6 state: closed)."
+  claims: "70cb8cf773a70a908ffe509fb2a214eb01424972aa5a18b55b5d4745b3ee6168"
 related: []
 ---
 
@@ -289,6 +290,10 @@ vipcmp, wlcmp and ecrec: each signed mint compares the ECDSA-recovered address w
 - Ruled out: Signer already has real code: signercode1 and signercode2 show both signer accounts are empty at the block; signernonce1 and signernonce2 show each has sent transactions.
 - Ruled out: Owner cannot act: ownercode and ownernonce show the owner account is empty of code and has sent transactions.
 - Ruled out: Cap reached: supply shows the minted supply, capvip and capwl the cap lines.
+
+### Questions
+
+- Whose money is at stake is not established: no check shows who holds the token or relies on the contract.
 
 ### History
 

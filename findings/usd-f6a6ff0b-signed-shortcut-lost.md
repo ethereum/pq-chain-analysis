@@ -2,7 +2,7 @@
 id: usd-f6a6ff0b-signed-shortcut-lost
 format: 2
 title: Permit stops for holders whose accounts take real code; approve still works
-status: confirmed
+status: candidate
 severity: INFORMATIONAL
 justification: Only the signed permit path is lost for such holders; their own approve call still works.
 category: migration-notice
@@ -109,23 +109,22 @@ reviews:
   date: 2026-12-13
   by: ai-assisted
   verdict: confirmed
-  note: agree, no objection
-- who: reader-86, the reader who settled the row
+  note: agree, no objection (the card was edited after this answer)
+- who: reader-86, the reader who settled the row (also its author)
   date: 2026-12-13
   by: ai-assisted
   verdict: confirmed
   rating: INFORMATIONAL
-  note: 're-rated: PQ-19, INFORMATIONAL (was LOW): Permit stops for holders whose accounts take real code; approve
-    still works. Permit/signed path recovers with ECDSA only (no ERC-1271 branch: a stub owner answering the magic
-    value is refused; the holder''s direct call still works); path state as the card states it from the guards read:
-    At the block it is not paused and a valid permit passes. Evidence: verified source. No reader corrections; the
-    refuter agreed.'
+  note: 're-rated: Re-settled under the gate''s rule on confirmed cards (#2224): the draft keeps the same text and
+    checks; value.whose stays empty because no check shows whose money is at stake, so the card carries that as
+    a question and is a candidate; the author''s, refuter''s and reviewer''s earlier verdicts on the claims stand
+    (a new reviewer verdict is recorded for the candidate).'
 - who: "reader-86"
   date: 2026-12-13
   by: ai-assisted
   verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: permit recovers via ECDSA.recover/ecrecover (ERC20Permit.sol:59, ECDSA.sol:190), stub shows no ERC-1271 path, approve works, paused()=false and a live permit passes."
-  claims: "5a420aa734ddf67c0c4c01fa22c16aeb231796a5e358e33ee1a1675b68a8dadf"
+  note: "tools/verify_card.py, another model, from --prepare: permit recovers via ECDSA/ecrecover (ERC20Permit.sol:59-61, no ERC-1271; stub owner refused 0x4b800e46) while approve (ERC20.sol:120) works; not paused, valid permit passes"
+  claims: "976acb68680468ab243e8274f84b063be979126988ca457e64edf9f076fa6eb4"
 related: []
 ---
 
@@ -148,6 +147,10 @@ psrc: permit recovers the signer with ECDSA.recover and reverts unless it equals
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: An ERC-1271 path for owners with code: stub shows permit does not ask the owner's account.
+
+### Questions
+
+- Whose money is at stake is not established: no check shows who holds the token or relies on the contract.
 
 ### History
 
