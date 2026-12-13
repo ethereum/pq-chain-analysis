@@ -22,6 +22,7 @@ contract:
   admin: '0x2730ef3c0c180e7f7bcfca249c757421b208e333'
 value:
   usd: 13
+  whose: users
   basis: held
 activity:
   txs_90d: 0
@@ -60,6 +61,7 @@ checks:
   says: pay pulls the payer's tokens into the contract
   for:
   - what
+  - whose
 - id: w1
   source: '0x34e158883efc81c5d92fde785fba48db738711ee'
   file: Invoice.sol
@@ -99,7 +101,13 @@ sources:
   by: ai-assisted
   verdict: confirmed
   rating: LOW
-reviews: []
+reviews:
+- who: "skylenet:T-01a26d6e-b342-73c9-916e-f51c5f3dc32d, DeepSeek"
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: whose=users holds: pay pulls the payer's tokens into the contract, and the new check re-ran ok at the block; the rest of the card is unchanged and its checks re-ran ok."
+  claims: "a0a3430731521af1abfdf4053cd0b6d2b1e594e7f9b86a83b7f72ac95f8403f6"
 related: []
 ---
 
@@ -129,3 +137,4 @@ pay (lines 64-85) calls validatePayment (lines 42-61), which requires an unpaid 
 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-13: whose: users (task #2283).

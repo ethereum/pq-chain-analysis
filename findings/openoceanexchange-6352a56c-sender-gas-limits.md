@@ -21,6 +21,7 @@ contract:
   admin: '0xc979fec5bf053d0d52cada4cfe1c25737731502d'
 value:
   usd: 23
+  whose: users
   basis: held
 activity: {}
 impact: liveness
@@ -66,6 +67,15 @@ checks:
   - evidence-1
   - justification
   - what
+- id: whose
+  call: '0x6b175474e89094c44da98b954eedeac495271d0f'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0x6352a56caadc4f1e25cd6c75970fa768a3304e64'
+  is: '574718249999998976'
+  says: the contract holds this DAI at the block, the funds it pays out to its users
+  for:
+  - whose
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -88,6 +98,12 @@ reviews:
     at its sender''s gas limit. The same transaction with 300,000 more gas succeeds, so the sender''s limit is what
     fails, not the code. ''Re-estimate gas limits for these calls under EIP-8151: this call used only 6,200 more
     gas yet failed at LOW PQ-18 (confirmed), re-rated from the old unrated entry. Refuter agreed.'
+- who: "skylenet:T-01a26d6e-b342-73c9-916e-f51c5f3dc32d, DeepSeek"
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: whose=users holds: the contract holds this DAI at the block, the funds it pays out to its users, and the new check re-ran ok at the block; the rest of the card is unchanged and its checks re-ran ok."
+  claims: "0b22bcbddc0ddda7f32987ef0bbd16ccc7abe7f0dc7f5037047ccc8f3bfa2d96"
 related: []
 ---
 
@@ -114,3 +130,4 @@ Transaction 0x1e87e24e from 0x184f86ee (gas limit 569,500) used 480,450 gas. On 
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-02: reviewed again and rewritten from checks that were re-run.
+- 2026-12-13: whose: users (task #2283).

@@ -22,6 +22,7 @@ contract:
   admin: '0xf61a305199fa1135d76ffab3752d42f55cbd775a'
 value:
   usd: 918147
+  whose: users
   basis: held
 activity:
   txs_90d: 3043330
@@ -94,6 +95,15 @@ checks:
   - action
   - evidence-3
   - justification
+- id: whose
+  call: '0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0x4cd00e387622c35bddb9b4c962c136462338bc31'
+  is: '587746458363'
+  says: the depository holds this USDC at the block, the funds it pays out to its users
+  for:
+  - whose
 sources:
 - study: top-callers-classification
   who: hand classification (Claude Opus agents reading verified source and bytecode)
@@ -107,7 +117,13 @@ sources:
   by: ai-assisted
   verdict: confirmed
   rating: LOW
-reviews: []
+reviews:
+- who: "skylenet:T-01a26d6e-b342-73c9-916e-f51c5f3dc32d, DeepSeek"
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: whose=users holds: the depository holds this USDC at the block, the funds it pays out to its users, and the new check re-ran ok at the block; the rest of the card is unchanged and its checks re-ran ok."
+  claims: "c004ba5d5c2db64515817a7868f60eb5c03e4a273e223dfdbf125e089202bd32"
 related: []
 ---
 
@@ -136,3 +152,4 @@ execute (RelayDepository.sol 155-181) hashes the CallRequest via EIP-712, checks
 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-13: whose: users (task #2283).

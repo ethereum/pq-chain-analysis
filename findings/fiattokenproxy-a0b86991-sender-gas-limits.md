@@ -24,6 +24,7 @@ contract:
   admin: '0x807a96288a1a408dbc13de2b1d087d10356395d2'
 value:
   usd: 276417
+  whose: users
   basis: held
 activity: {}
 impact: liveness
@@ -228,6 +229,15 @@ checks:
   for:
   - notes
   - project
+- id: whose
+  call: '0xdac17f958d2ee523a2206206994597c13d831ec7'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48'
+  is: '227832048080'
+  says: the token holds this USDT at the block, the funds it pays out to its users
+  for:
+  - whose
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -263,6 +273,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: circle: FiatTokenV2_2.sol:4 reads \"Copyright (c) 2023, Circle Internet Financial, LLC.\"; 16 checks and the header facts hold on the node, 6 replays or refs not re-run here"
   claims: "4e16b55be3a0d466adc7a6c7943293b81d755b517f08b1d90812ef96d80ce0bf"
+- who: "skylenet:T-01a26d6e-b342-73c9-916e-f51c5f3dc32d, DeepSeek"
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: whose=users holds: the token holds this USDT at the block, the funds it pays out to its users, and the new check re-ran ok at the block; the rest of the card is unchanged and its checks re-ran ok."
+  claims: "f87b82301169654d8b34f4517f8da24f8465c6256207e7919bd4b0ddb3493662"
 related: []
 ---
 
@@ -297,3 +313,4 @@ The proxy delegates every call with all gas to the implementation in the zeppeli
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
 - 2026-12-07: header facts re-read after the tool learned the ZeppelinOS proxy slots: name is the implementation's (was the proxy's), admin is the proxy's admin slot, as the adminslot check reads (was owner()).
+- 2026-12-13: whose: users (task #2283).

@@ -22,6 +22,7 @@ contract:
   admin: '0xcc4b5b07316be81ed6edb44ca61e4cab28a1950d'
 value:
   usd: 517564
+  whose: users
   basis: held
 activity:
   txs_90d: 240466
@@ -59,6 +60,15 @@ checks:
   - action
   - evidence-3
   - justification
+- id: whose
+  call: '0xca11bde05977b3631167028862be2a173976ca11'
+  fn: getEthBalance(address)(uint256)
+  args:
+  - '0xd7f86b4b8cae7d942340ff628f82735b7a20893a'
+  is: '263860962677912232163'
+  says: the contract holds this ETH at the block, the funds it pays out to its users
+  for:
+  - whose
 sources:
 - study: top-callers-classification
   who: hand classification (Claude Opus agents reading verified source and bytecode)
@@ -72,7 +82,13 @@ sources:
   by: ai-assisted
   verdict: confirmed
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "skylenet:T-01a26d6e-b342-73c9-916e-f51c5f3dc32d, DeepSeek"
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: whose=users holds: the contract holds this ETH at the block, the funds it pays out to its users, and the new check re-ran ok at the block; the rest of the card is unchanged and its checks re-ran ok."
+  claims: "13e041826b320e996693055090b1a9ad5aac486ca675c4b523e0e1979dd18908"
 related: []
 ---
 
@@ -102,3 +118,4 @@ fulfillRandomWords(proof, rc, onlyPremium) has no caller check and calls _getRan
 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-13: whose: users (task #2283).
