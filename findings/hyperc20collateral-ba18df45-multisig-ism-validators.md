@@ -2,7 +2,7 @@
 id: hyperc20collateral-ba18df45-multisig-ism-validators
 format: 2
 title: "Hyperlane USDT warp route pays out on two forgeable domain-227 keys"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Forging both domain-227 validator keys releases the collateral; the owner can switch modules once a PQ one exists."
 category: quantum-exposure
@@ -304,12 +304,160 @@ checks:
   for:
   - action
   - notes
+- id: p137-router
+  call: '0xba18df45758a09647f1902a06807844ea5dd47b4'
+  fn: routers(uint32)(bytes32)
+  args:
+  - '137'
+  is: '0x000000000000000000000000009ea8abe4ce04ffa4a2b2ec62cbac859fc48b19'
+  says: the route has a router enrolled on domain 137, so it accepts transfers from it
+  for:
+  - what
+- id: p137-1
+  call: '0xe6896bbb4a70bfca240cf24e3ae9c56c4fc835fe'
+  fn: modulesAndThreshold(bytes)(address[],uint8)
+  args:
+  - '0x030000000100000089000000000000000000000000009ea8abe4ce04ffa4a2b2ec62cbac859fc48b1900000001000000000000000000000000ba18df45758a09647f1902a06807844ea5dd47b4'
+  is:
+  - - '0xcb0407ec7004e9017ead0975d2358c7acb862a08'
+    - '0x99e055700c437d2127b7b0dd9fb96119a7cd021a'
+  - 2
+  says: 'module 0xe6896bbb needs 2 of 2 modules: 0xcb0407ec, 0x99e05570'
+  for:
+  - what
+  - evidence-2
+- id: p137-2
+  call: '0xcb0407ec7004e9017ead0975d2358c7acb862a08'
+  fn: route(bytes)(address)
+  args:
+  - '0x030000000100000089000000000000000000000000009ea8abe4ce04ffa4a2b2ec62cbac859fc48b1900000001000000000000000000000000ba18df45758a09647f1902a06807844ea5dd47b4'
+  is: '0x15f0baa0da6d81afbb78fdf9c51586b5fab28403'
+  says: routing module 0xcb0407ec sends a domain-137 message to 0x15f0baa0
+  for:
+  - what
+  - evidence-2
+- id: p137-3
+  call: '0x15f0baa0da6d81afbb78fdf9c51586b5fab28403'
+  fn: modulesAndThreshold(bytes)(address[],uint8)
+  args:
+  - '0x030000000100000089000000000000000000000000009ea8abe4ce04ffa4a2b2ec62cbac859fc48b1900000001000000000000000000000000ba18df45758a09647f1902a06807844ea5dd47b4'
+  is:
+  - - '0xa87903dbcdc5aae32fbd042586f01a4cd60fba28'
+    - '0xbf7c6ae33f41bb8dbd0b41ebceb57dc5879de45f'
+  - 1
+  says: 'module 0x15f0baa0 needs 1 of 2 modules: 0xa87903db, 0xbf7c6ae3'
+  for:
+  - what
+  - evidence-2
+- id: p137-4
+  call: '0xa87903dbcdc5aae32fbd042586f01a4cd60fba28'
+  fn: validatorsAndThreshold(bytes)(address[],uint8)
+  args:
+  - '0x030000000100000089000000000000000000000000009ea8abe4ce04ffa4a2b2ec62cbac859fc48b1900000001000000000000000000000000ba18df45758a09647f1902a06807844ea5dd47b4'
+  is:
+  - - '0x008f24cbb1cc30ad0f19f2516ca75730e37efb5f'
+    - '0x12ecb319c7f4e8ac5eb5226662aeb8528c5cefac'
+    - '0x5450447aee7b544c462c9352bef7cad049b0c2dc'
+  - 2
+  says: multisig module 0xa87903db needs 2 of its 3 validators
+  for:
+  - what
+  - evidence-2
+  - justification
+- id: p137-4-code
+  bytecode: '0xa87903dbcdc5aae32fbd042586f01a4cd60fba28'
+  has: 73d4dacca08737d2a910b4ad401f805f83d0c170f35af4
+  says: module 0xa87903db delegates to the multisig code 0xd4dacca0
+  for:
+  - notes
+- id: p137-5
+  call: '0xbf7c6ae33f41bb8dbd0b41ebceb57dc5879de45f'
+  fn: validatorsAndThreshold(bytes)(address[],uint8)
+  args:
+  - '0x030000000100000089000000000000000000000000009ea8abe4ce04ffa4a2b2ec62cbac859fc48b1900000001000000000000000000000000ba18df45758a09647f1902a06807844ea5dd47b4'
+  is:
+  - - '0x008f24cbb1cc30ad0f19f2516ca75730e37efb5f'
+    - '0x12ecb319c7f4e8ac5eb5226662aeb8528c5cefac'
+    - '0x5450447aee7b544c462c9352bef7cad049b0c2dc'
+  - 2
+  says: multisig module 0xbf7c6ae3 needs 2 of its 3 validators
+  for:
+  - what
+  - evidence-2
+  - justification
+- id: p137-5-code
+  bytecode: '0xbf7c6ae33f41bb8dbd0b41ebceb57dc5879de45f'
+  has: 735371942d3ed75b10d77f0f4184ddc85cc35a14205af4
+  says: module 0xbf7c6ae3 delegates to the multisig code 0x5371942d
+  for:
+  - notes
+- id: p137-6
+  call: '0x99e055700c437d2127b7b0dd9fb96119a7cd021a'
+  fn: paused()(bool)
+  is: false
+  says: pausable module 0x99e05570 is not paused, so it passes
+  for:
+  - notes
+- id: g-domains
+  call: '0xba18df45758a09647f1902a06807844ea5dd47b4'
+  fn: domains()(uint32[])
+  says: the route enrolls 4 origin domains
+  is:
+  - '42161'
+  - '10'
+  - '137'
+  - '227'
+  for:
+  - what
+  - evidence-1
+  - notes
+- id: g-owner-delay
+  call: '0xa72f2eac9e63fa5789dd46871dcce70459e63a9c'
+  fn: getMinDelay()(uint256)
+  says: the route owner 0xa72f2eac is a timelock with a delay of 24 hours
+  is: 86400
+  for:
+  - notes
+- id: g-admin-owner
+  call: '0x57f95a94a5a91539f3945f79e96a469591523628'
+  fn: owner()(address)
+  says: the proxy admin is owned by the same owner 0xa72f2eac, which can upgrade the route
+  is: '0xa72f2eac9e63fa5789dd46871dcce70459e63a9c'
+  for:
+  - notes
+- id: g-routing-owner
+  call: '0xcb0407ec7004e9017ead0975d2358c7acb862a08'
+  fn: owner()(address)
+  is: '0xa72f2eac9e63fa5789dd46871dcce70459e63a9c'
+  says: the route's own routing module 0xcb0407ec is owned by the same timelock, which can repoint any origin
+  for:
+  - notes
+- id: g-pauser
+  call: '0x99e055700c437d2127b7b0dd9fb96119a7cd021a'
+  fn: owner()(address)
+  is: '0xd9f45537829d8475893fc71ce7a95e63fc98cc7b'
+  says: the pausable module 0x99e05570 is owned by 0xd9f45537, which can pause it
+  for:
+  - notes
+- id: g-pauser-threshold
+  call: '0xd9f45537829d8475893fc71ce7a95e63fc98cc7b'
+  fn: getThreshold()(uint256)
+  is: 2
+  says: the pauser 0xd9f45537 is a Safe needing 2 signatures
+  for:
+  - notes
 sources:
 - who: "casparschwa:T-01a26d95-1c32-75d0-b6c0-99ee58636d99"
   date: 2026-12-13
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks show the route's own module sends domains 227 and 137 to ECDSA multisigs needing two keys behind an unpaused gate; handle pays USDT held; a one-day timelock owns it."
+  claims: "4c87005acd83aa12b23341496c907fa550963f93bc53191c304934b515eaaa90"
 related: []
 ---
 
@@ -319,7 +467,7 @@ This Hyperlane warp route holds about 75,645 USDT as collateral and pays it to t
 
 ## Evidence
 
-- The [route](https://etherscan.io/address/0x736f1150203e88e6aba183f216a4a51b6ca12156#code) pays its collateral to the recipient in a message the [Mailbox](https://etherscan.io/address/0x7b4d881c122a5e61adcffb56a2e3ce9927d53455#code) delivers, and has routers enrolled on domains 227 and 42161.
+- The [route](https://etherscan.io/address/0x736f1150203e88e6aba183f216a4a51b6ca12156#code) pays its collateral to the recipient in a message the [Mailbox](https://etherscan.io/address/0x7b4d881c122a5e61adcffb56a2e3ce9927d53455#code) delivers, and has routers enrolled on four origins, domains 227 and 42161 among them.
 - Its own module sends domain 227 to [a 2-of-2 multisig](https://etherscan.io/address/0x69b2fc1567e1a18cd68362f624b6f5a25f9a838f) behind a pause gate, checking [ECDSA](https://etherscan.io/address/0x5371942d3ed75b10d77f0f4184ddc85cc35a1420#code) signatures.
 - It holds about 75,645 [USDT](https://etherscan.io/token/0xdac17f958d2ee523a2206206994597c13d831ec7?a=0xba18df45758a09647f1902a06807844ea5dd47b4).
 
@@ -327,7 +475,7 @@ This Hyperlane warp route holds about 75,645 USDT as collateral and pays it to t
 
 ### Mechanism
 
-Mailbox.process requires recipientIsm(recipient).verify(metadata, message), then calls handle. Router.handle is onlyMailbox and requires the origin's enrolled router as sender; TokenRouter._handle decodes recipient and amount and the collateral transfer pays them from the route's balance. Paths: domain 227: 0xe6896bbb (2 of 2), 0xcb0407ec (routing), 0x69b2fc15 (2-of-2 multisig), 0x99e05570 (gate, passes); domain 42161: 0xe6896bbb (2 of 2), 0xcb0407ec (routing), 0xcd3441e6 (1 of 2), 0x024963f2 (3-of-5 multisig), 0x406f0bd6 (3-of-5 multisig), 0x99e05570 (gate, passes). The pause gate 0x99e05570 (unverified; its dispatcher has pause, unpause and paused) reads not paused. Each multisig module recovers validator signatures with ECDSA; a forger who holds a threshold of keys signs a checkpoint for any message, sender included. The route's owner 0xa72f2eac can set another security module, which is the fix once a post-quantum verifier exists.
+Mailbox.process requires recipientIsm(recipient).verify(metadata, message), then calls handle. Router.handle is onlyMailbox and requires the origin's enrolled router as sender; TokenRouter._handle decodes recipient and amount and the collateral transfer pays them from the route's balance. Paths: domain 227: 0xe6896bbb (2 of 2), 0xcb0407ec (routing), 0x69b2fc15 (2-of-2 multisig), 0x99e05570 (gate, passes); domain 42161: 0xe6896bbb (2 of 2), 0xcb0407ec (routing), 0xcd3441e6 (1 of 2), 0x024963f2 (3-of-5 multisig), 0x406f0bd6 (3-of-5 multisig), 0x99e05570 (gate, passes). The pause gate 0x99e05570 (unverified; its dispatcher has pause, unpause and paused) reads not paused. Each multisig module recovers validator signatures with ECDSA; a forger who holds a threshold of keys signs a checkpoint for any message, sender included. The route's owner 0xa72f2eac can set another security module, which is the fix once a post-quantum verifier exists. Guards: the route, its proxy admin and its routing module 0xcb0407ec belong to a timelock with a one-day delay; the pause gate 0x99e05570 belongs to a Safe needing 2 signatures. The path does not use the Mailbox default. The path is live.
 
 ### Checks
 
@@ -339,10 +487,11 @@ Mailbox.process requires recipientIsm(recipient).verify(metadata, message), then
 - value at block 26,590,000: 0.00 ETH + 2 priced tokens = $75,599
 - Read with a message from each listed domain: version 3, sender the enrolled router, recipient the route; the routing modules decide by origin.
 - Neither validator set (2-of-2 on domain 227, 3-of-5 on domain 42161) has a card of its own, so related stays empty.
-- The route also enrolls domains 10 and 137, whose sets are not read here.
+- The other two origins were read the same way: Polygon (137) also passes on two keys, 2 of 3 at 0xa87903db; Optimism needs four.
 - Rated MEDIUM like the sibling routes: the owner's setting is the fix, but it needs a post-quantum verifier that does not exist yet.
 
 ### History
 
 - 2026-12-13: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-13: judgment and checks written (casparschwa:T-01a26d95-1c32-75d0-b6c0-99ee58636d99).
+- 2026-12-13: #2332 (parithosh:01a257b2-46d3): read the other two origins: Polygon also passes on two keys; the card's two-key claim stands. Guards read (checks g-*). Confirmed.

@@ -2,7 +2,7 @@
 id: hypnative-38d44769-multisig-ism-validators
 format: 2
 title: "Hyperlane ETH warp route pays out on two forgeable validator keys"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Forging two of three validator keys releases the ETH it holds; the owner can switch modules once a PQ one exists."
 category: quantum-exposure
@@ -337,12 +337,77 @@ checks:
   for:
   - action
   - notes
+- id: g-domains
+  call: '0x38d447694f5c1f773ae3132cf93bf30b7ec1fa5a'
+  fn: domains()(uint32[])
+  says: the route enrolls 2 origin domains
+  is:
+  - '999'
+  - '1634493807'
+  for:
+  - what
+  - evidence-1
+  - notes
+- id: g-owner-threshold
+  call: '0x738bb9f27b5757797ba730390b4e43a9f4c2a011'
+  fn: getThreshold()(uint256)
+  says: the route owner 0x738bb9f2 is a Safe that needs 2 of its 3 owners
+  is: 2
+  for:
+  - notes
+- id: g-admin-owner
+  call: '0xf1a3b49d9794fcb4e92c0fb5204e0cb3370516ee'
+  fn: owner()(address)
+  says: the proxy admin is owned by the same owner 0x738bb9f2, which can upgrade the route
+  is: '0x738bb9f27b5757797ba730390b4e43a9f4c2a011'
+  for:
+  - notes
+- id: g-mailbox-owner
+  call: '0xc005dc82818d67af737725bd4bf75435d065d239'
+  fn: owner()(address)
+  says: the Mailbox, which sets the default module, is owned by 0x562dfaac
+  is: '0x562dfaac27a84be6c96273f5c9594da1681c0da7'
+  for:
+  - notes
+- id: g-mailbox-threshold
+  call: '0x562dfaac27a84be6c96273f5c9594da1681c0da7'
+  fn: getThreshold()(uint256)
+  says: the Mailbox owner 0x562dfaac is a Safe needing 6 owners
+  is: 6
+  for:
+  - notes
+- id: g-default-routing-owner
+  call: '0x5777ee08c03e71a7381166d263bd67319a323adf'
+  fn: owner()(address)
+  says: the default routing module 0x5777ee08, which picks each origin's validator set, is owned by the Mailbox owner
+  is: '0x562dfaac27a84be6c96273f5c9594da1681c0da7'
+  for:
+  - notes
+- id: g-pauser
+  call: '0x123039db6c480f8383e2c6bc6e164233aac94f88'
+  fn: owner()(address)
+  says: the default path's pausable module 0x123039db is owned by 0x60cc386c, which can pause it
+  is: '0x60cc386c85717cb51c2827a75e14826883df5da4'
+  for:
+  - notes
+- id: g-pauser-eoa
+  code: '0x60cc386c85717cb51c2827a75e14826883df5da4'
+  is: empty
+  says: the pauser 0x60cc386c is an account without code
+  for:
+  - notes
 sources:
 - who: "casparschwa:T-01a26d95-1c32-75d0-b6c0-99ee58636d99"
   date: 2026-12-13
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks show the default module routes domain 999 to 2-of-3 ECDSA multisigs; handle pays the ETH held; the owner Safe can set the module and owns the proxy admin; path live."
+  claims: "d1f87a6f79e255bc9070eee8f41b1548421dcca9054de50b7bcb7b80c0b5e9e1"
 related: []
 ---
 
@@ -360,7 +425,7 @@ This Hyperlane native route holds about 526.46 ETH and pays it to the recipient 
 
 ### Mechanism
 
-Mailbox.process requires recipientIsm(recipient).verify(metadata, message), then calls handle. Router.handle is onlyMailbox and requires the origin's enrolled router as sender; TokenRouter._handle decodes recipient and amount and HypNative sends that much ETH from the route's balance. Paths: domain 999: 0x9890de74 (2 of 2), 0x123039db (gate, passes), 0x5777ee08 (routing), 0x31323033 (1 of 2), 0xb132f197 (2-of-3 multisig), 0xc81a3450 (2-of-3 multisig); domain 1634493807: 0x9890de74 (2 of 2), 0x123039db (gate, passes), 0x5777ee08 (routing), 0xb357df70 (1 of 2), 0x11f145b6 (3-of-4 multisig), 0x6a59e9cd (3-of-4 multisig). The pausable module on the way is not paused. Each multisig module recovers validator signatures with ECDSA; a forger who holds a threshold of keys signs a checkpoint for any message, sender included. The route's owner 0x738bb9f2 can set another security module, which is the fix once a post-quantum verifier exists.
+Mailbox.process requires recipientIsm(recipient).verify(metadata, message), then calls handle. Router.handle is onlyMailbox and requires the origin's enrolled router as sender; TokenRouter._handle decodes recipient and amount and HypNative sends that much ETH from the route's balance. Paths: domain 999: 0x9890de74 (2 of 2), 0x123039db (gate, passes), 0x5777ee08 (routing), 0x31323033 (1 of 2), 0xb132f197 (2-of-3 multisig), 0xc81a3450 (2-of-3 multisig); domain 1634493807: 0x9890de74 (2 of 2), 0x123039db (gate, passes), 0x5777ee08 (routing), 0xb357df70 (1 of 2), 0x11f145b6 (3-of-4 multisig), 0x6a59e9cd (3-of-4 multisig). The pausable module on the way is not paused. Each multisig module recovers validator signatures with ECDSA; a forger who holds a threshold of keys signs a checkpoint for any message, sender included. The route's owner 0x738bb9f2 can set another security module, which is the fix once a post-quantum verifier exists. Guards: the pausable module 0x123039db is not paused and is owned by 0x60cc386c, an account without code; the Mailbox owner 0x562dfaac, a Safe needing 6 signatures, owns the default module and the default routing module 0x5777ee08, so it can reroute any origin; the route owner, a Safe needing 2 of 3, also owns the proxy admin. The path is live: the routers are enrolled and nothing on it is paused.
 
 ### Checks
 
@@ -378,3 +443,4 @@ Mailbox.process requires recipientIsm(recipient).verify(metadata, message), then
 
 - 2026-12-13: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-13: judgment and checks written (casparschwa:T-01a26d95-1c32-75d0-b6c0-99ee58636d99).
+- 2026-12-13: #2332 (parithosh:01a257b2-46d3): read every enrolled origin (the card names the cheapest set) and the guards: owners, pause gates, proxy admin; checks g-* added. Confirmed.
