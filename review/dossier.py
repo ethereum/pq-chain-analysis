@@ -18,6 +18,7 @@ dossier.json    row        what was claimed before (UNTRUSTED: the old finding, 
                 dependents addresses whose code holds this address as a constant or calls it: they may rely on it
                 notes      where the tool and the study's tables disagree, and what to settle first
 source/<address>/…   verified source (Sourcify, else Blockscout) of the address and of the code it runs
+source/<address>.names.json   each file's original name, for a `source` check (`../` and `https://` change on disk)
 decompiled.sol       a decompiler's reading of unverified code (a lead: it can be wrong)
 
 The dossiers of the rows open at the hand-over were built from the study's tables and are in data/dossiers.jsonl.gz,
@@ -51,10 +52,14 @@ def shipped(name: str) -> dict:
 
 def write_sources(folder: Path, address: str) -> list[str]:
     files = verify.sources_of(address, WORK / "sources")
+    names = {}  # the file as written -> its original name, which a `source` check names (`../`, `https://` are changed on disk)
     for name, text in files.items():
         p = folder / "source" / address / name.lstrip("/").replace("..", "_")
         p.parent.mkdir(parents=True, exist_ok=True)
         p.write_text(text)
+        names[str(p.relative_to(folder / "source" / address))] = name
+    if names:
+        (folder / "source" / f"{address}.names.json").write_text(json.dumps(names, indent=1))
     return sorted(files)
 
 

@@ -164,7 +164,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: borrow needs _isHealthy at oracle price (Morpho.sol:258,518,535); oracle scales immutable BASE_FEED_1, Chainlink BTC/USD, whose OCR aggregator takes f+1 ecrecover sigs (OCR2Aggregator:665,677)"
   claims: "2355b1d500307e7883607b93d783979272ad0a39afd9b8f08cd13559c00bdd3e"
-related: [morpho-bbbbbbbb-authorization-signature]
+related:
+- morpho-bbbbbbbb-authorization-signature
+- morpho-bbbbbbbb-oracle-committee-price-strusd
+- morpho-bbbbbbbb-oracle-committee-price-xrp
+- morpho-bbbbbbbb-oracle-committee-price-nopal
+- morpho-bbbbbbbb-oracle-committee-price-lbtc
+- morpho-bbbbbbbb-oracle-committee-price-etrusd
+- morpho-bbbbbbbb-oracle-committee-price-nalpha
+- morpho-bbbbbbbb-oracle-committee-price-trusd
+- morpho-bbbbbbbb-oracle-committee-price-wbtc-lbtc
+- morpho-bbbbbbbb-oracle-committee-price-ngi
+- morpho-bbbbbbbb-oracle-committee-price-syzusd
 ---
 
 ## What happens
