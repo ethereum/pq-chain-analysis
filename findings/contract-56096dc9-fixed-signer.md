@@ -13,7 +13,8 @@ as_of: 2026-11-18
 block: 26438999
 contract:
   address: '0x56096dc9d92b32dd8fa530240537d3d61dd363bb'
-  code: bytecode
+  name: "LatticeSdnPolicyVerifier"
+  code: verified
   code_url: https://etherscan.io/address/0x56096dc9d92b32dd8fa530240537d3d61dd363bb#code
   copies: 1
 value:
@@ -173,6 +174,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, cmd:python3 -I /home/user/glm-reader glm-5.3-flash-uncensored {prompt} {folder}: checks confirm one stored attester, threshold 1, no addAttester/setThreshold and no ERC-1271 path: PQ-17 migration-notice holds"
   claims: "7f0b828606d6d52f23f20f6a32ccd847a9dff8307d334ffc9bd8c57d718d8a50"
+- who: "skylenet:T-01a26bac-af94-7449-be75-3f3557f17c7c, Z.ai GLM"
+  date: 2026-12-12
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the single registered attester, the missing add/set functions and the all-gas ECDSA lookup are checked; the attester account is code-less at the block"
+  claims: "0e0739430699a9e3c20d3ac1b5e71b35c28c20c5d3431bec6431da7e68e52fb7"
 related: []
 ---
 
@@ -188,7 +195,7 @@ This verifier accepts a policy only with an ECDSA signature from a registered at
 
 ### Mechanism
 
-Unverified code (6,462 bytes). verifyPolicy(bytes,bytes) decodes the evidence, checks the domain, rule version and a 7,200-second attestation age (constants in the code), then loops over the signatures: each is recovered with the ecrecover precompile, forwarding all gas (PUSH1 1, GAS, STATICCALL at 0x152b, after an s upper-bound check), must be non-zero and above the previous one, and must have its flag set in the mapping at slot 0 (bytes at 0x13b4); an unregistered signer returns false. The count must reach threshold() = 1, a constant. The list attesters() (array at slot 1, length 1) holds 0x53cf9ed562f450afbf2ce4e0460049c035e22790. The runtime code has no SSTORE opcode; its other calls are STATICCALLs to itself and DELEGATECALLs to the hash library 0x1f74ed00e1192946a03a731914fb515e9229b0ad (a constant), whose code has no SSTORE either. So the attester list and threshold were written at deployment and nothing replaces them: a new deployment is the only change.
+The code (6,462 bytes) was read from bytecode. verifyPolicy(bytes,bytes) decodes the evidence, checks the domain, rule version and a 7,200-second attestation age (constants in the code), then loops over the signatures: each is recovered with the ecrecover precompile, forwarding all gas (PUSH1 1, GAS, STATICCALL at 0x152b, after an s upper-bound check), must be non-zero and above the previous one, and must have its flag set in the mapping at slot 0 (bytes at 0x13b4); an unregistered signer returns false. The count must reach threshold() = 1, a constant. The list attesters() (array at slot 1, length 1) holds 0x53cf9ed562f450afbf2ce4e0460049c035e22790. The runtime code has no SSTORE opcode; its other calls are STATICCALLs to itself and DELEGATECALLs to the hash library 0x1f74ed00e1192946a03a731914fb515e9229b0ad (a constant), whose code has no SSTORE either. So the attester list and threshold were written at deployment and nothing replaces them: a new deployment is the only change.
 
 ### Checks
 
@@ -197,7 +204,6 @@ Unverified code (6,462 bytes). verifyPolicy(bytes,bytes) decodes the evidence, c
 - Ruled out: a setter for the attesters or threshold: no SSTORE in the runtime code or in the delegate-called library; addAttester, setAttesters and setThreshold selectors are absent.
 - Ruled out: fixed-gas recovery: the precompile call forwards all gas (GAS before STATICCALL).
 - Ruled out: the old note's SimpleMultiSig placement: this code is a policy verifier, not a wallet, so the issue is fixed-signer, not wallets-fixed-signers.
-- Ruled out: the old note's name LatticeSdnPolicyVerifier and its verified status: the tool found no verified source and no name, so neither is used.
 
 ### Questions
 

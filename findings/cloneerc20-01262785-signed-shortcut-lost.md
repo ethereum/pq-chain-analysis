@@ -14,7 +14,7 @@ block: 26438999
 contract:
   address: '0x0126278569e7f84dbf90c1c6857c05112fbe2ec4'
   name: CloneERC20
-  code: bytecode
+  code: verified
   code_url: https://etherscan.io/address/0x0126278569e7f84dbf90c1c6857c05112fbe2ec4#code
   copies: 25
   family: 9c8eb1efd83664f471efc14bdd98cfe0
@@ -201,6 +201,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Permit recovers with ecrecover and requires the named holder (a codeless key's permit is accepted, a wrong spender reverts), approve works directly, and neither ERC-1271 selector is present; the clone's own state and $0 holding are read here."
   claims: "70bf45b7b62121f1c69f2b32fa26c3867e84dda5cae3c1738b823a1136416ccb"
+- who: "skylenet:T-01a2693f-d7ab-73a1-9355-a58440c91fb1, GPT"
+  date: 2026-12-12
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The verified token source and passing permit/approve calls establish the signed shortcut and surviving direct approval at this proxy."
+  claims: "fcfe5e5474f17b24520670c4354fcf7ba1221c08da03a1e955fea5578cc1a865"
+- who: "skylenet:T-01a26bac-af94-7449-be75-3f3557f17c7c, Z.ai GLM"
+  date: 2026-12-12
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the live signed permit at the block, the absent ERC-1271 branch, the owner-bound recovery and the working direct approve settle every claim"
+  claims: "fcfe5e5474f17b24520670c4354fcf7ba1221c08da03a1e955fea5578cc1a865"
 related: []
 ---
 

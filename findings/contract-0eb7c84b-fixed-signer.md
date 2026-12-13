@@ -13,7 +13,8 @@ as_of: 2026-11-18
 block: 26438999
 contract:
   address: '0x0eb7c84b565196cedfe8c20a7e9510916d58ca6e'
-  code: bytecode
+  name: "N2MERC721A"
+  code: verified
   code_url: https://etherscan.io/address/0x0eb7c84b565196cedfe8c20a7e9510916d58ca6e#code
   copies: 9022
   family: 83c3b9236b0cc3253d4035eb6c3258bc
@@ -239,6 +240,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: mintWhitelist accepts only constant N2M_SIGNER or owner() via ecrecover-only Solady recovery (ConsecutiveMinting.sol:290-299, Storage.sol:99); phase 0 PUBLIC; fee waiver spent"
   claims: "a3c8d332caa7c4db8013a86a590f90ad3a19fb5f0892ffa7bdd0ecfc1dcca7dc"
+- who: "skylenet:T-01a26bac-af94-7449-be75-3f3557f17c7c, Z.ai GLM"
+  date: 2026-12-12
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the fixed platform signer's ECDSA-only recovery, the PUBLIC phase at the block, the spent fee waiver (tx and slot) and the owner's alternative signing path are all checked"
+  claims: "fbc38f63899fd7cf8f6b6fac097dd03106692a43bd672cf17f154e9de6236dab"
 related: []
 ---
 

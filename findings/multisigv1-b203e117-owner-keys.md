@@ -22,6 +22,7 @@ contract:
   admin: '0xca30217205742ecdc440b736aa65e0d28bd823c2'
 value:
   usd: 150187301
+  whose: users
   basis: held
 activity: {}
 impact: funds-loss
@@ -125,6 +126,7 @@ checks:
   says: the approved call is made with the wallet's value to any destination
   for:
   - what
+  - whose
 - id: direct
   source: '0x471756ad2124b04dc1c5c364ee6a9e29f8c3f67a'
   file: MultiSigV1.sol
@@ -252,6 +254,12 @@ reviews:
     move funds, and the proxy''s admin is a multisig of the same keys; owners can rotate themselves and hand over
     the admin (changeAdmin). Two refuters agree on the substance; Claude fixed one wording error (what-1) and a
     fresh refuter agrees. whose not established (operator unidentified). Claude read the sheet.'
+- who: "skylenet:T-01a26d6e-b342-73c9-916e-f51c5f3dc32d, DeepSeek"
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: whose=users holds: the approved call is made with the wallet's value to any destination, and the new check re-ran ok at the block; the rest of the card is unchanged and its checks re-ran ok."
+  claims: "dc1a2c2a384c453b4a585888756c4ea8bb5ea0c320a53d098785a2ae0dad2d7a"
 related: []
 ---
 
@@ -285,3 +293,4 @@ executeTxWithPermits (MultiSigV1.sol 1323-1372, implementation 0x4717..) require
 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-13: whose: users (task #2283).

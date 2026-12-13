@@ -24,7 +24,7 @@ contract:
   admin:
 value:
   usd: 0
-  whose:
+  whose: users
   basis: held
 activity:
   txs_90d:
@@ -114,6 +114,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: all claims settled: deliver's key check is ecrecover (614-617, 416), reportLate slashes after the 3-day window (452-463), and no admin, proxy or upgrade exists"
   claims: "1de9a51b85ab448313c45133af6ff56e8f08caa09e156fcf9a3ec2b0c3edcf15"
+- who: "skylenet:T-01a26ca1-4e26-7438-8094-b2314e0230d4, DeepSeek"
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: whose=users holds: each share a keeper holds locks a bond of 10,000 of the registry's token, and the new check re-ran ok at the block; the rest of the card is unchanged and its checks re-ran ok."
+  claims: "ef06b0584758d1c5bfad131b66fa233032c75a9be42c11bf85aeaf7cdc9f8332"
 related: []
 ---
 
@@ -163,3 +169,4 @@ ERC-1271 path, so whoever holds a leaked key can also give its address code firs
   everything we find"; both deployments stand as their own entries). The leak-proof question is a separate issue of
   the same contract (`reportLeak`'s ECDSA check, voidable the same way), left for its own entry under a signature
   pattern; not part of this card's check.
+- 2026-12-12: value.whose set to users and backed by the source line where each keeper share locks a bond (task #2225).

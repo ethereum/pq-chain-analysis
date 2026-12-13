@@ -2,7 +2,7 @@
 id: safe-f95334a8-owner-ecdsa-keys
 format: 2
 title: This 4-of-7 Safe pays out on any four forged ECDSA owner signatures
-status: confirmed
+status: candidate
 severity: MEDIUM
 justification: Four forged owner keys move everything; the owners can fix it by swapping in post-quantum signers.
 category: quantum-exposure
@@ -261,6 +261,12 @@ reviews:
     whose seven owners are plain ECDSA keys, four exposed; no module or guard; checkNSignatures never asks the owner''s
     account; fix: swapOwner to post-quantum signer contracts answering the legacy isValidSignature(bytes,bytes).
     Two refuters agree; Claude read the sheet.'
+- who: "skylenet:T-01a26d6e-b342-73c9-916e-f51c5f3dc32d, DeepSeek"
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: candidate: every stated claim holds; value.whose could not be established from the code and the chain, so it is empty and the open question records what is missing."
+  claims: "aedc494f3e9c40dc4b7a87ca6fb74f5f45321837a14791868f537977f196e480"
 related: []
 ---
 
@@ -288,10 +294,15 @@ The SafeProxy delegates to the Safe 1.4.1 singleton (slot 0). execTransaction ha
 - Ruled out: unused-implementation / wrong-code: the address is an initialized proxy (threshold 4, seven owners, nonce 5) whose slot 0 holds the 1.4.1 singleton whose source is read here.
 - Ruled out: EIP-8151: if an owner's address took real code its ECDSA signature would stop counting (an EIP-7702 delegation still recovers); the quantum-exposure rubric does not assume that change.
 - Ruled out: replay 0x09827fd946d676f0c1ed2123efc82c8a9e8ee00cfbee153ea8160453e8391328 (family replays, signer 0x033ac28073bccc6c1486c99d00d683f2f265dcdd, multiSend root) fails under EIP-8151 alone; its signer is not an owner of this Safe, it belongs to another Safe of the same code, and is not cited.
-- Ruled out: whose: the Safe's ETH and USDT could be the owners' own or held for others; nothing on chain shows which, so whose is left empty.
+- Ruled out: whose: the Safe's ETH and USDT could be the owners' own or held for others; nothing on chain shows which.
 - Ruled out: project: the old row named 'safe', but the Safe team does not hold these keys and nothing shows who runs this multisig, so no project is set.
 
 ### History
 
+- 2026-12-13: back to candidate: value.whose could not be established (task #2283).
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+
+### Questions
+
+- Whose money does this Safe hold? Its ETH and USDT could be its owners' own or held for others; no read shows which.

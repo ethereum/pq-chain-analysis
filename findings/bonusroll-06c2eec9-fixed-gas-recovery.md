@@ -21,6 +21,7 @@ contract:
   admin: '0x67decb8b210254841fa74b51a0367cbcaf168589'
 value:
   usd: 0
+  whose: operator
   basis: held
 activity: {}
 impact: liveness
@@ -140,6 +141,16 @@ checks:
   says: unchanged at the block
   for:
   - what
+- id: whose
+  source: '0x06c2eec9ce3188301757531aee971fdbb9a7f0b1'
+  file: BONUSROLL.sol
+  lines:
+  - 1446
+  - 1447
+  has: msg.sender.transfer(address(this).balance);
+  says: takeAll lets the owner withdraw the whole ETH balance, so the pot is the operator's
+  for:
+  - whose
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -170,6 +181,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: safer_ecrecover uses call(3000,1,...) (BONUSROLL.sol:1137, bytecode present); __callback settles only on proof success, else stops; no proxy or upgrade"
   claims: "ea12cbfb80ebe005aa8e6353dc320cb8b342fea96e20e9dc2ff9c1790e0a5719"
+- who: "skylenet:T-01a26ca1-4e26-7438-8094-b2314e0230d4, DeepSeek"
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: whose=operator holds: takeAll lets the owner withdraw the whole ETH balance, so the pot is the operator's, and the new check re-ran ok at the block; the rest of the card is unchanged and its checks re-ran ok."
+  claims: "0702ae761a05af14da4d2c30afa25b1863d90d068706e8bc1c9d580079b0acae"
 related: []
 ---
 
@@ -197,3 +214,4 @@ roll (line 1391) takes the player's tokens and asks Oraclize for a random number
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
+- 2026-12-12: value.whose set to operator and backed by the owner's takeAll of the whole balance (task #2225).

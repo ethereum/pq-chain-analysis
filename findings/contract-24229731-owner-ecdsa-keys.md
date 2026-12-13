@@ -16,8 +16,8 @@ contract:
   name: null
   project: null
   label: null
-  code: bytecode
-  code_url: https://etherscan.io/address/0x242297314a03987a44b1fb65f97ed9b7cee140ad#code
+  code: verified
+  code_url: https://etherscan.io/address/0x856b330a64fa346f61916e13fd3305d15d2292f5#code
   proxy_of: '0x856b330a64fa346f61916e13fd3305d15d2292f5'
   copies: 1
   family: null
@@ -206,12 +206,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: checkSignatures recovers both owner signatures by ecrecover and requires owners; both ERC-1271 selectors, approveHash and the v==1 approved-hash branch are absent."
   claims: "5afbdfd765979d65890b49cc19610a780872eadd5351a62bf732df00e8924baa"
+- who: "skylenet:T-01a26bac-af94-7449-be75-3f3557f17c7c, Z.ai GLM"
+  date: 2026-12-12
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: 2-of-3 ECDSA owners (all code-less) proven by a live checkSignatures and a real transaction, with no ERC-1271 or approved-hash path in the singleton"
+  claims: "622511cd7f9ab8b91418f99d20872db3854cd8ffc775e6fb9332634f55beab85"
 related: []
 ---
 
 ## What happens
 
-This multisig runs unverified Safe-like code and moves funds when 2 of its 3 owners sign; all three are plain ECDSA keys and the code has no contract-signature path. Whoever derives two owner keys with a quantum computer can take all it holds.
+This multisig runs Safe-like code and moves funds when 2 of its 3 owners sign; all three are plain ECDSA keys and the code has no contract-signature path. Whoever derives two owner keys with a quantum computer can take all it holds.
 
 ## Evidence
 
@@ -223,7 +229,7 @@ This multisig runs unverified Safe-like code and moves funds when 2 of its 3 own
 
 ### Mechanism
 
-The proxy delegates to 0x856b330a64fa346f61916e13fd3305d15d2292f5 (unverified, VERSION 1.1.0, Safe-like: execTransaction(address,uint256,bytes,uint8,bytes), checkSignatures(bytes32,bytes), swapOwner, addOwnerWithThreshold). checkSignatures recovers threshold-many ECDSA signatures and requires each signer to be an owner (a changed hash reverts with 0xc928a8db, InvalidRecoveredSigner). The singleton carries neither ERC-1271 selector, so a contract owner could never sign: moving owners to post-quantum signers needs a new wallet. It has no owner-only direct path either: approveHash's selector is absent, a v==1 signature goes through ecrecover like any other (reverts with 0xc928a8db, InvalidRecoveredSigner(0)), and a contract-signature blob fails its 65-byte length check (reverts with 0x2c33b568, InvalidSignatureLength).
+The proxy delegates to 0x856b330a64fa346f61916e13fd3305d15d2292f5 (VERSION 1.1.0, Safe-like: execTransaction(address,uint256,bytes,uint8,bytes), checkSignatures(bytes32,bytes), swapOwner, addOwnerWithThreshold). checkSignatures recovers threshold-many ECDSA signatures and requires each signer to be an owner (a changed hash reverts with 0xc928a8db, InvalidRecoveredSigner). The singleton carries neither ERC-1271 selector, so a contract owner could never sign: moving owners to post-quantum signers needs a new wallet. It has no owner-only direct path either: approveHash's selector is absent, a v==1 signature goes through ecrecover like any other (reverts with 0xc928a8db, InvalidRecoveredSigner(0)), and a contract-signature blob fails its 65-byte length check (reverts with 0x2c33b568, InvalidSignatureLength).
 
 ### Checks
 

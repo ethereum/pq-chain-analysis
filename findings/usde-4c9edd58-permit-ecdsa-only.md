@@ -21,6 +21,7 @@ contract:
   admin: '0xe8dc0fab349ea169283c48ccfd09d797e6db7c94'
 value:
   usd: 4843864245
+  whose: users
   basis: market-cap
 activity: {}
 impact: funds-loss
@@ -82,6 +83,7 @@ checks:
   says: a spender with an allowance moves the holder's tokens with transferFrom
   for:
   - what
+  - whose
 - id: approve
   source: '0x4c9edd5852cd905f086c759e8383e09bff1e68b3'
   file: lib/openzeppelin-contracts/contracts/token/ERC20/ERC20.sol
@@ -187,6 +189,12 @@ reviews:
     no proxy or upgrade; the owner can only set the minter. Token supply affected (upper bound) $4.84B, the market-cap
     basis now computed by the tool (the first refuter''s only objection). Both refuters agree; Claude read the sheet.
     Waits for the study lead''s sign-off before filing. sUSDe, sENA and USDtb are their own rows.'
+- who: "skylenet:T-01a26ca1-4e26-7438-8094-b2314e0230d4, DeepSeek"
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: whose=users holds: a spender with an allowance moves the holder's tokens with transferFrom, and the new check re-ran ok at the block; the rest of the card is unchanged and its checks re-ran ok."
+  claims: "eccffea5bae37ae2106c8606d3d5854edaf54e360ed30a8444ffdb122cf8cc5f"
 related: []
 ---
 
@@ -219,3 +227,4 @@ USDe (USDe.sol line 14) inherits OpenZeppelin ERC20Permit without overriding per
 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-12: value.whose set to users and backed by the source line where a spender moves the holder's own tokens (task #2225).

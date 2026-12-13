@@ -23,6 +23,7 @@ contract:
   upgradeable: 'no'
 value:
   usd: 94328
+  whose: users
   basis: held
 activity:
   txs_90d: 0
@@ -394,6 +395,16 @@ checks:
   says: a transaction to this channel in block 12,106,029 succeeded
   for:
   - notes
+- id: whose
+  source: '0xd105b6b42206dfa6db00e6a4823bc88efac00476'
+  file: src.sol/CMCCore.sol
+  lines:
+  - 37
+  - 38
+  has: Address representing user with function deposit
+  says: the verified source calls both channel participants users who deposit their own funds
+  for:
+  - whose
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -422,6 +433,18 @@ reviews:
     dispute), 94,373.88 DAI, both participants without code. No correction made. Open for the owner: the old entry
     stood for 1,647 clones (125 with value, 272,963 USD); this card is this address alone, the dossier lists no
     copies, so the other funded channels have no row.'
+- who: "skylenet:T-01a26ca1-4e26-7438-8094-b2314e0230d4, DeepSeek"
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: whose=users holds: the verified source calls both channel participants users who deposit their own funds, and the new check re-ran ok at the block; the rest of the card is unchanged and its checks re-ran ok."
+  claims: "0ba7594956e68f5dc57393127ebaf809bd894d9961eabae91511eaca53625beb"
+- who: "skylenet:T-01a26ca1-4e26-7438-8094-b2314e0230d4, DeepSeek"
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: whose=users holds: the verified source calls both channel participants users who deposit their own funds, and the new check re-ran ok at the block; the rest of the card is unchanged and its checks re-ran ok."
+  claims: "be5244a84e42b0e9ae8d65f01d55d00cf479ec042b566710a27ffd53b7be0149"
 related: []
 ---
 
@@ -448,7 +471,7 @@ The address is a 45-byte clone that delegates to ChannelMastercopy 0xd105b6b4…
 - Ruled out: a way out without signatures: exit pays only registered amounts; getExitableAmount is 0 for both participants and getChannelDispute is all zero. The source has no owner, admin or rescue function.
 - Ruled out: an unused implementation: this row is a clone with its own state. The mastercopy reverts ONLY_VIA_PROXY when called directly. The other 1,646 clones are other channels with their own participants and state; none was read.
 - Ruled out: a failure with nobody migrating: the recovery forwards all gas (check gas-all), and the dossier lists no replay for this code, so nothing was executed.
-- Ruled out: whose money: getTotalDepositsAlice(DAI) is 0, so the code counts all the DAI as bob's deposits, but the split is set by the latest state signed off chain, and who holds the two keys is not shown on chain. `whose` is left empty; if one party held both keys, only its own money would be at stake.
+- Ruled out: whose money: the source calls both participants users who deposit their own funds (check whose); the off-chain split only decides how much each owns.
 - Ruled out: use: no call in the 90 days before the block (dossier). alice's nonce is 6,244 at block 16,000,000 and at the block; bob's is 0. A transaction alice sent to the channel in block 12,106,029 (withdraw selector) succeeded.
 - Ruled out: value: the DAI is this address's own; the row's earlier figure covered all 1,647 clones.
 
@@ -456,3 +479,4 @@ The address is a 45-byte clone that delegates to ChannelMastercopy 0xd105b6b4…
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-24: reviewed again and rewritten from checks that were re-run.
+- 2026-12-12: value.whose set to users and backed by a check (task #2225).

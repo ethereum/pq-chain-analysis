@@ -19,6 +19,7 @@ contract:
   admin: '0x285ee70ca0caa154f1fb3c2002e9876e2057b98d'
 value:
   usd: 0
+  whose: users
   basis: held
 activity:
   txs_90d: 0
@@ -126,6 +127,7 @@ checks:
   for:
   - what
   - notes
+  - whose
 - id: no-proxy
   storage: '0x416bce1aaeb6b46f4b67d72d3707a92c480544f1'
   slot: '0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc'
@@ -328,6 +330,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The code gives ecrecover a literal 3,000 gas at a real instruction boundary (PUSH2 0x0bb8 at 0x445d, CALL at 0x4460), and six empty proxy slots plus no upgrade or code-changing opcode leave it unchangeable."
   claims: "d6cf1210b55558e06032058dbcf20f817fb0c04b97e8de550f8b4da3c645e7f0"
+- who: "skylenet:T-01a26ca1-4e26-7438-8094-b2314e0230d4, DeepSeek"
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: whose=users holds: the hourly pot is empty, and the new check re-ran ok at the block; the rest of the card is unchanged and its checks re-ran ok."
+  claims: "a5d1207e6b7eecc41dae99ae08861d81669c34829789d24802770344151540d2"
 related: []
 ---
 
@@ -360,3 +368,4 @@ Unverified bytecode, read by disassembly. __callback(bytes32,string,bytes) (sele
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
 - 2026-12-09: confirmed at block 26,438,999 for #851: the 3,000-gas CALL at 0x4460 is at an instruction boundary, six proxy slots zero, no upgrade selector, no code-changing opcode; PQ-14 with no update path is CRITICAL whatever it holds.
+- 2026-12-12: value.whose set to users and backed by the call showing the players' hourly pot (task #2225).

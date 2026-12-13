@@ -14,12 +14,14 @@ block: 26438999
 contract:
   address: '0xde63b92033aa77b115db1cec612029625d1c8fa5'
   project: thirdweb
-  code: bytecode
+  name: "TokenERC1155"
+  code: verified
   code_url: https://etherscan.io/address/0xde63b92033aa77b115db1cec612029625d1c8fa5#code
   copies: 1
   admin: '0x60750ef4c25ec9cc4567807fe927a2b16d259f9f'
 value:
   usd: 0
+  whose: users
   basis: held
 activity:
   txs_90d: 30
@@ -83,6 +85,7 @@ checks:
   says: _mintTo mints the requested amount to the recipient.
   for:
   - what
+  - whose
 sources:
 - study: top-callers-classification
   who: hand classification (Claude Opus agents reading verified source and bytecode)
@@ -96,7 +99,19 @@ sources:
   by: ai-assisted
   verdict: confirmed
   rating: LOW
-reviews: []
+reviews:
+- who: "skylenet:T-01a26bac-af94-7449-be75-3f3557f17c7c, Z.ai GLM"
+  date: 2026-12-12
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the voucher's ECDSA recovery through the precompile, its acceptance gate and the quantity bound in the signed request are read in the verified implementation"
+  claims: "f8fe2d23f9109bb8a2f2ee349b395fb509a2f4a5eb7bb33e3020669ff434f791"
+- who: "skylenet:T-01a26d6e-b342-73c9-916e-f51c5f3dc32d, DeepSeek"
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: whose=users holds: _mintTo mints the requested amount to the recipient., and the new check re-ran ok at the block; the rest of the card is unchanged and its checks re-ran ok."
+  claims: "9fa06e446904286aea7b66f53534aa762514dd743b462239f96a8124659a84dc"
 related: []
 ---
 
@@ -126,3 +141,4 @@ mintWithSignature(req, signature) calls verifyRequest (line 429), which calls ve
 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-13: whose: users (task #2283).

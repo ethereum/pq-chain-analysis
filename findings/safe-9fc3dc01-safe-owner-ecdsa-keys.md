@@ -20,6 +20,7 @@ contract:
   copies: 1
 value:
   usd: 67343058
+  whose: users
   basis: held
 activity: {}
 impact: funds-loss
@@ -42,6 +43,7 @@ checks:
   - evidence-2
   - justification
   - what
+  - whose
 - id: owners
   call: '0x9fc3dc011b461664c835f2527fffb1169b3c213e'
   fn: getOwners()(address[])
@@ -279,6 +281,12 @@ reviews:
   note: 'kept: Kev''s first-study finding, MEDIUM (PQ-12): a 3-of-5 Safe 1.4.1 ($80.6M: 20,176 ETH and 22.93M USDC)
     whose five owners are plain ECDSA keys, all exposed; no module or guard; fix: swapOwner to post-quantum signer
     contracts answering the legacy isValidSignature(bytes,bytes). Two refuters agree; Claude read the sheet.'
+- who: "skylenet:T-01a26d6e-b342-73c9-916e-f51c5f3dc32d, DeepSeek"
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: whose=users holds: three owner approvals are needed, and the new check re-ran ok at the block; the rest of the card is unchanged and its checks re-ran ok."
+  claims: "160fb42eb3aa1cda2d38e51028248de5a7b21b31be80d6c0c363811dedb3fe44"
 related: []
 ---
 
@@ -312,3 +320,4 @@ SafeProxy 0x9fc3…213e delegates to singleton 0x41675c09 (slot 0), Safe 1.4.1. 
 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-13: whose: users (task #2283).

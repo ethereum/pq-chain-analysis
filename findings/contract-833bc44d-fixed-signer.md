@@ -12,7 +12,8 @@ as_of: 2026-11-18
 block: 26438999
 contract:
   address: '0x833bc44d24afa21a8f9397fbf173f07dd7ea36b3'
-  code: bytecode
+  name: "N2MERC721NS"
+  code: verified
   code_url: https://etherscan.io/address/0x833bc44d24afa21a8f9397fbf173f07dd7ea36b3#code
   copies: 46
   family: ca275994a876f68e0fe58584491b162a
@@ -154,6 +155,12 @@ reviews:
     alone authorises a flag (likely the fee waiver); owner-signed mints and the owner''s withdraw keep working:
     liveness. Re-rated MEDIUM to INFORMATIONAL, PQ-17 (candidate). The author''s question was answered by the first
     refuter from the bytes; a second round agreed.'
+- who: "skylenet:T-01a26bac-af94-7449-be75-3f3557f17c7c, Z.ai GLM"
+  date: 2026-12-12
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the fixed platform signer's all-gas ECDSA compare, the owner-gated withdraw exercised both ways and the signer being code-less are checked at the block"
+  claims: "c9b42ddd92e23240ca241c004ccfd5ce4c8065e5457683c491b71b07b7fd3976"
 related: []
 ---
 

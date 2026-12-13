@@ -21,6 +21,7 @@ contract:
   copies: 1
 value:
   usd: 24721066
+  whose: users
   basis: held
 activity:
   txs_90d: 16
@@ -68,6 +69,14 @@ checks:
   - action
   - evidence-3
   - justification
+- id: whose
+  call: '0x7ce3ec6845780e8f69b1a19edf8148d7cbb77a7d'
+  fn: getThreshold()(uint256)
+  args: []
+  is: '2'
+  says: the Safe moves what it holds only with its owners' threshold of approvals, so its funds are the owners'
+  for:
+  - whose
 sources:
 - study: top-callers-classification
   who: hand classification (Claude Opus agents reading verified source and bytecode)
@@ -88,7 +97,13 @@ sources:
   verdict: confirmed
   rating: ''
   pattern: PQ-12
-reviews: []
+reviews:
+- who: "skylenet:T-01a26d6e-b342-73c9-916e-f51c5f3dc32d, DeepSeek"
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: whose=users holds: the Safe moves what it holds only with its owners' threshold of approvals, so its funds are the owners', and the new check re-ran ok at the block; the rest of the card is unchanged and its checks re-ran ok."
+  claims: "5aa00c0ec5847956e9b2db76ad60ef2a023123a5e7380f8244d6d85ec694f772"
 related: []
 ---
 
@@ -118,3 +133,4 @@ Proxy runs GnosisSafe 1.3.0 singleton 0xd9db270c. execTransaction calls checkNSi
 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-13: whose: users (task #2283).

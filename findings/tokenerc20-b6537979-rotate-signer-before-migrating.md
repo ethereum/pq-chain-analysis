@@ -14,7 +14,7 @@ block: 26438999
 contract:
   address: '0xb653797907a17e29c38be0cf09de4f7dcc1bfde9'
   name: TokenERC20
-  code: bytecode
+  code: verified
   code_url: https://etherscan.io/address/0xb653797907a17e29c38be0cf09de4f7dcc1bfde9#code
   copies: 861
   family: dda37296f4df2b8ced2887924907383f
@@ -276,6 +276,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The 44-byte clone fixes the verified TokenERC20 (code hash re-checked); its verify recovers with ecrecover and checks a minter role held by one codeless EOA that is also admin, and grantRole plus mintTo succeed at the block."
   claims: "0e7d88bcb5677e5d00b9a0a95bfacc9dd016525516326da9ebf485f04665829d"
+- who: "skylenet:T-01a26bac-af94-7449-be75-3f3557f17c7c, Z.ai GLM"
+  date: 2026-12-12
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the minter-role signer's ECDSA recovery is read in the verified implementation, the direct mintTo alternative exists, and the code-less live minter is checked"
+  claims: "9e89c69e9a8d1f4a6fb77f348d6921ca17ef701a77bd14aa3adad145a9251629"
 related: [tokenerc20-b6537979-signed-shortcut-lost]
 ---
 
@@ -305,7 +311,7 @@ The address is a 44-byte clone that delegate-calls the fixed implementation 0x07
 - Ruled out: the same account's permit and delegateBySig: a separate signed path, this address's signed-shortcut-lost row, not this card.
 - Ruled out: ERC-2771 relayed calls: the trusted forwarders set at initialization cannot be listed without logs, and a forwarder's signature is checked outside this code.
 - Ruled out: 860 other addresses run this code: each has its own state and keys and is not described here.
-- Ruled out: the 44-byte code at this address is unverified, so the card's code is bytecode; every source line read is the verified implementation's.
+- Ruled out: the 44-byte code at this address is a proxy shell; every source line read is the verified implementation's.
 - Ruled out: a replay: the study's record lists no replay for this family, so none was run.
 - Ruled out: a signature checked later, after others relied on it: the mint request is verified in the call that mints, so no step is re-checked after a party acted.
 - Ruled out: a direct path that removes the issue: the minter can mint to any address itself, but a buyer can only mint with the minter's signature.

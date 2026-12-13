@@ -21,6 +21,7 @@ contract:
   upgradeable: 'no'
 value:
   usd: 1886596
+  whose: users
   basis: escrow
 activity:
   txs_90d: 4061
@@ -165,7 +166,9 @@ checks:
   line: 517
   has: IERC20(token_).safeTransfer(_to, _amount);
   says: A release message pays out the L1 token the vault holds.
-  for: *id001
+  for:
+  - notes
+  - whose
 - id: escrow-taiko-unpriced
   call: '0x10dea67478c5f8c5e2d90e5e9b26dbe60c54d800'
   fn: balanceOf(address)(uint256)
@@ -1047,6 +1050,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: inbox getConfig names this verifier; checkpoint->SignalService->Bridge/ERC20Vault release checked; valuer sums Bridge+vault to 1,886,596 USD (TAIKO unpriced), matching value.usd"
   claims: "952406e849fe70082c66ab101edfa2eb08f48bbc90c7762e840f441e2720bc53"
+- who: "skylenet:T-01a26d6e-b342-73c9-916e-f51c5f3dc32d, DeepSeek"
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: whose=users holds: A release message pays out the L1 token the vault holds., and the new check re-ran ok at the block; the rest of the card is unchanged and its checks re-ran ok."
+  claims: "0e6441778bacf9e95f63357f7403b03f2868a032f55b0357823088f0a6088ef6"
 related: []
 ---
 
@@ -1075,3 +1084,4 @@ ComposeVerifier.verifyProof (lines 59-90) decodes SubProof[] (line 68), resolves
 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-13: whose: users (task #2283).

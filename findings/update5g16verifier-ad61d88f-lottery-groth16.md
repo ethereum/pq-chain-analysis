@@ -21,6 +21,7 @@ contract:
   upgradeable: 'no'
 value:
   usd: 0
+  whose: users
   basis: escrow
 activity:
   txs_90d: 0
@@ -110,6 +111,7 @@ checks:
   says: after the proof checks, reveal stores the new root that collect() later pays winning leaves against
   for:
   - what
+  - whose
 - id: pot-eth
   call: '0xca11bde05977b3631167028862be2a173976ca11'
   fn: getEthBalance(address)(uint256)
@@ -148,6 +150,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: foom-link: FoomLottery.update5() is this address; reveal stores the root collect() pays against, and _withdraw pays FOOM from the lottery's own balance (line 760): escrow, 0 USD"
   claims: "0e06cd224a762cdc28c5538901a1fddaaee9383d583fadc33b7f9c64106ea1e4"
+- who: "skylenet:T-01a26ca1-4e26-7438-8094-b2314e0230d4, DeepSeek"
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: whose=users holds: after the proof checks, reveal stores the new root that collect() later pays winning leaves against, and the new check re-ran ok at the block; the rest of the card is unchanged and its checks re-ran ok."
+  claims: "b7d65bedeb8002dc4d0d9b4a75fad7256e00e2b22fbce2d863963a01ad0f0798"
 related: []
 ---
 
@@ -178,3 +186,4 @@ Update5G16Verifier.verifyProof (line 83) range-checks the nine public signals (l
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-22: reviewed again and rewritten from checks that were re-run.
 - 2026-12-09: basis changed held to escrow (active link to FoomLottery.reveal added, pot balances recorded; FOOM unpriced so usd stays 0; not additive with the other FOOM verifier cards' same pot).
+- 2026-12-12: value.whose set to users and backed by the source line where a winning leaf collects the lottery pot (task #2225).

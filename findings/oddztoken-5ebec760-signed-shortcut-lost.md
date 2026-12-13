@@ -14,7 +14,7 @@ block: 26438999
 contract:
   address: '0x5ebec7605faffd53c130f71b1de37677452ad399'
   name: OddzToken
-  code: bytecode
+  code: verified
   code_url: https://etherscan.io/address/0x5ebec7605faffd53c130f71b1de37677452ad399#code
   copies: 3
   family: b8367896f613bd750cd97a584a2345c8
@@ -242,6 +242,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Bytecode: 0xd505accf is EIP-2612 permit, ecrecover compared with the owner argument, STATICCALL to 0x01 with GAS, no 1271; live at the block (valid signature accepted, nonce 0); approve open"
   claims: "83c747c273f3decbbbf9488f7ed3c4b84c5b949c961ef390a1d74010f9ec1acf"
+- who: "skylenet:T-01a26bac-af94-7449-be75-3f3557f17c7c, Z.ai GLM"
+  date: 2026-12-12
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the live permit with its owner-bound refusal, the ERC-1271 stub override that changes nothing, both absent selectors and the direct approve are all checked"
+  claims: "dcb5a0e405ae5d267d29740a97965c5ffc80f282076e61b43785aefb8e02317b"
 related: []
 ---
 

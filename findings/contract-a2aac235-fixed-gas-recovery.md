@@ -2,7 +2,7 @@
 id: contract-a2aac235-fixed-gas-recovery
 format: 2
 title: Oraclize randomness proof check uses a fixed 3,000 gas recovery
-status: confirmed
+status: candidate
 severity: CRITICAL
 justification: Checks a proof with a fixed 3,000 gas recovery; no owner or upgrade path exists.
 category: breaks-at-activation
@@ -164,6 +164,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: gas3000 re-run: one literal-3,000 CALL to precompile 1; owner() and upgradeTo are absent and the proof callback reverts for other senders, so there is no update path"
   claims: "18791efffa2f419d0e72a42524d576cc0dacd32fc9c7aa913886aa4bb1cf244c"
+- who: "skylenet:T-01a26ca1-4e26-7438-8094-b2314e0230d4, DeepSeek"
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: candidate: every stated claim holds; value.whose could not be established from the code and the chain, so it is empty and the open question records what is missing."
+  claims: "38d70497ed1c5aa909200d3c400f3381a9ca3196b88115463b55ba857b97be9c"
 related: []
 ---
 
@@ -193,3 +199,7 @@ Unverified bytecode. Storage slot 0 holds the Oraclize address resolver 0x1d3b26
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
 - 2026-12-09: confirmed at block 26,438,999 for #884: one literal-3,000 CALL to precompile 1 (60006001610bb8f1), no DELEGATECALL, the EIP-1967 implementation and admin slots are zero and owner() and upgradeTo are absent, so there is no update path.
+
+### Questions
+
+- Whose money is at stake? The code is unverified bytecode, has no owner and holds nothing; no call or source shows who requests its randomness or owns the balance.

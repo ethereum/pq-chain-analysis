@@ -3,7 +3,7 @@ id: contract-e666ef0e-rotate-signer-before-migrating
 format: 2
 title: "Tplus settlements and withdrawals stop if committee keys take code"
 status: candidate
-severity: "INFORMATIONAL"
+severity: INFORMATIONAL
 justification: "Settlement and withdrawal approvals recover against stored committee keys; the committee replaces them."
 category: "migration-notice"
 pattern: PQ-17
@@ -199,6 +199,42 @@ checks:
   ok: true
   says: the one transaction that only reads the vault (two staticcalls from the depositor)
   for: [notes]
+- id: depositor-impl
+  storage: "0x0718006b3b8b5959538c4e1318f85e1fe26a5a3d"
+  slot: "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc"
+  is: "0x000000000000000000000000b5e4644fb17eca521fabb6c58abf14e1adba7de1"
+  says: the approved depositor is a minimal proxy whose EIP-1967 implementation slot names 0xb5e4644f
+  for: [notes]
+- id: depositor-vault
+  storage: "0x0718006b3b8b5959538c4e1318f85e1fe26a5a3d"
+  slot: "0x0000000000000000000000000000000000000000000000000000000000000000"
+  is: "0x000000000000000000000000e666ef0e88dd54e845802024a6cadbb17be0d8d7"
+  says: the depositor's slot 0 holds this vault's address
+  for: [notes]
+- id: depositor-wrapped
+  call: "0x0718006b3b8b5959538c4e1318f85e1fe26a5a3d"
+  fn: wrappedNative()(address)
+  is: "0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2"
+  says: the depositor names WETH as its wrapped native token
+  for: [notes]
+- id: depositor-salt-domain
+  call: "0x0718006b3b8b5959538c4e1318f85e1fe26a5a3d"
+  fn: SALT_DOMAIN()(bytes32)
+  is: "0xb16ae122283e3d8352a471d82cf26903d2519adad7ed7e17b769ca43212280b2"
+  says: the depositor dispatches SALT_DOMAIN(), a per-salt forwarder-factory getter
+  for: [notes]
+- id: depositor-forwarder-hash
+  call: "0x0718006b3b8b5959538c4e1318f85e1fe26a5a3d"
+  fn: FORWARDER_INIT_CODE_HASH()(bytes32)
+  is: "0xcdf93be527858b51fe575bcbf8d2c6e3fe6c09c8adf8dc64d59915b9433e0172"
+  says: the depositor dispatches FORWARDER_INIT_CODE_HASH(), the CREATE2 init-code hash of the forwarders it deploys
+  for: [notes]
+- id: depositor-gate-admin
+  call: "0x0718006b3b8b5959538c4e1318f85e1fe26a5a3d"
+  fn: gateAdmin()(address)
+  is: "0x0000000000000000000000000000000000000000"
+  says: the depositor's gate admin is unset at the block
+  for: [notes]
 sources:
 - who: "skylenet:T-01a25b90-7e03-75cb-81d4-1962b0139171"
   date: 2026-12-09
@@ -241,11 +277,10 @@ These recover against the current keys, so rotation must precede migration; once
 
 ### Checks
 
-- The team is named on the task from its docs (docs.tplus.cx), not on the card.
-- Header facts at block 26,590,000; row 231 of the post-snapshot proxy rows (#524, #559), family `0xfc9a6957`, 1 address.
+- The team is named on the task from its docs (docs.tplus.cx), not on the card. Header facts at block 26,590,000; row 231 of the post-snapshot proxy rows, family `0xfc9a6957`, 1 address.
 - Name: no name getter, no name in the domain separator. The credential manager registers this address as the chain-1 vault; the team's SDK at a pinned commit makes each record a DepositVault, and its manifest's DepositVault ABI has exactly the 52 selectors dispatched (CredentialManager, Registry: 12).
-- Holdings: no ETH, USDC, USDT or WETH; event counter 0; Etherscan and Blockscout list no token transfer. One approved depositor, 0x0718006b, a 61-byte proxy.
-- Activity: deployed in block 26,452,535 (2026-11-19). Blockscout's internal transactions (read 2026-12-10) give 140 transactions calling it: the deployment (the factory calls it), 138 from the credential manager, 1 with two staticcalls; Etherscan's txlist to the block adds setDepositorStatus. A node scan in 2,000-block reads found 139 transactions with GovernanceSnapshotSet (the deployment and the 138). 141 in all, last 2026-12-08.
+- Holdings: no ETH, USDC, USDT or WETH; event counter 0; no token transfer listed. The one approved depositor, 0x0718006b, is a 61-byte EIP-1967 proxy of 0xb5e4644f: unverified, SALT_DOMAIN/FORWARDER_INIT_CODE_HASH (CREATE2 forwarder-factory), gateAdmin unset, no owner()/admin(), slot 0 = this vault, WETH named. Dormant.
+- Activity: deployed block 26,452,535. Blockscout: 140 calls (deployment, 138 credential-manager, 1 staticcalls); Etherscan adds setDepositorStatus; node scan found 139 GovernanceSnapshotSet txs, 141 total, last 2026-12-08.
 
 ### History
 
@@ -253,7 +288,8 @@ These recover against the current keys, so rotation must precede migration; once
 - 2026-12-09: judged from the deployed code (task #559).
 - 2026-12-10: second reader answered the question: setGovernanceSnapshot replaces the committee records; thresholds verified in slot 9 (task #1043).
 - 2026-12-10: whose, name and activity read by fradamt-agent:01a25d0c-d6be (#1089).
+- 2026-12-12: #2128: read the depositor, a CREATE2 forwarder-factory proxy, no owner; whose money stays open.
 
 ### Questions
 
-- Whose money will it hold? It holds nothing, and the one approved depositor is a proxy whose owner was not read: users' or the operator's deposits is not established.
+- Whose money will it hold? The depositor is an unverified CREATE2 forwarder-factory proxy routing into this vault; no source states whose deposits it carries; only the team's source can settle it.

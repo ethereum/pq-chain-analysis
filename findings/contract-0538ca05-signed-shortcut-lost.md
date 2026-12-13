@@ -13,7 +13,8 @@ as_of: 2026-11-18
 block: 26438999
 contract:
   address: '0x0538ca05afab19d262684f1d81294eb52f9e4b7f'
-  code: bytecode
+  name: "EdenToken"
+  code: verified
   code_url: https://etherscan.io/address/0x0538ca05afab19d262684f1d81294eb52f9e4b7f#code
   copies: 2
   family: b07132cfeabb8d48af98f03478bc8d0c
@@ -202,6 +203,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Code matches verified EDEN token except trailing metadata (node, block 26438999); _validateSignedData (EdenToken.sol 341-352) ecrecover-only; approve/transfer direct; supply 0, live EOA admin can mint"
   claims: "d506889c3fe6d439e51f4fc9eba8202077d5905a918ebbbb2ded8c08a3bc109a"
+- who: "skylenet:T-01a26bac-af94-7449-be75-3f3557f17c7c, Z.ai GLM"
+  date: 2026-12-12
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the copy's ecrecover call site matches the verified EDEN token byte for byte, approve and transfer are signature-free there, and the zero supply is checked"
+  claims: "133481f7f31d8eb01cb47ae91566071506951e7da9af61926169af677b61592a"
 related: []
 ---
 

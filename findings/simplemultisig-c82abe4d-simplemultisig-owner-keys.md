@@ -20,6 +20,7 @@ contract:
   upgradeable: 'no'
 value:
   usd: 17597756
+  whose: users
   basis: held
 activity:
   txs_90d: 13
@@ -45,6 +46,7 @@ checks:
   says: execute requires at least threshold signatures
   for:
   - what
+  - whose
 - id: call
   source: '0xc82abe4dfa94b9b5453d31274fb7500459a0d12d'
   file: source/SimpleMultiSig-v2.0.1.sol
@@ -103,7 +105,13 @@ sources:
   by: ai-assisted
   verdict: confirmed
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "skylenet:T-01a26d6e-b342-73c9-916e-f51c5f3dc32d, DeepSeek"
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: whose=users holds: execute requires at least threshold signatures, and the new check re-ran ok at the block; the rest of the card is unchanged and its checks re-ran ok."
+  claims: "0d12bed1542ba067c2ed3beeb130e367c1071efce6b94e75f980a6e21dea5f9b"
 related: []
 ---
 
@@ -133,3 +141,4 @@ execute (lines 82-124) checks sigR.length >= threshold (line 92), allows executo
 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-13: whose: users (task #2283).

@@ -12,8 +12,9 @@ as_of: 2026-11-18
 block: 26438999
 contract:
   address: '0x31f8179866f10b87f08a956c14c5a377c83efb1a'
-  code: bytecode
-  code_url: https://etherscan.io/address/0x31f8179866f10b87f08a956c14c5a377c83efb1a#code
+  name: "UpstreamCollectiveToken"
+  code: verified
+  code_url: https://etherscan.io/address/0x04a8db7456603af18bcc19a4eaaf28839e8cef27#code
   proxy_of: '0x04a8db7456603af18bcc19a4eaaf28839e8cef27'
   copies: 27
   family: 524c172f14a70643c7c92ba0d0aaaf40
@@ -113,6 +114,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: permit compares the recovered address with the owner and reverts 'ERC20Permit: invalid signature', then calls _approve (0x24bb); approve calls the same _approve with CALLER; name() is Dotarium"
   claims: "bca0598754a5d541ccaa8e5743e36bfe4b347cc7074ca1ae7d76ba01edabe13d"
+- who: "skylenet:T-01a26bac-af94-7449-be75-3f3557f17c7c, Z.ai GLM"
+  date: 2026-12-12
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the proxy's implementation slot, permit's owner-bound recovery with its invalid-signature revert, the all-gas precompile call and the direct approve are all checked"
+  claims: "0c7c732b424a7d2c131f4a915c545f4cdd708e8265b9028775ebee7b13b02e06"
 related: []
 ---
 
@@ -129,7 +136,7 @@ The Dotarium token lets a holder approve a spender with a signed permit, which i
 
 ### Mechanism
 
-The address is an EIP-1967 proxy to unverified code (OpenZeppelin 4 ERC20Permit pattern, read from bytecode). permit (selector 0xd505accf) builds the EIP-712 digest, calls ECDSA.recover (the precompile at 0x01 with all remaining gas, no fixed amount), requires the recovered address to equal the owner argument, else reverts 'ERC20Permit: invalid signature', then calls the internal _approve. approve (0x095ea7b3) dispatches to a routine that calls the same _approve with CALLER as the owner. So the signed path is a shortcut beside a direct one.
+The address is an EIP-1967 proxy (OpenZeppelin 4 ERC20Permit pattern, read from bytecode). permit (selector 0xd505accf) builds the EIP-712 digest, calls ECDSA.recover (the precompile at 0x01 with all remaining gas, no fixed amount), requires the recovered address to equal the owner argument, else reverts 'ERC20Permit: invalid signature', then calls the internal _approve. approve (0x095ea7b3) dispatches to a routine that calls the same _approve with CALLER as the owner. So the signed path is a shortcut beside a direct one.
 
 ### Checks
 

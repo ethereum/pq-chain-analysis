@@ -12,10 +12,10 @@ as_of: 2026-12-09
 block: 26590000
 contract:
   address: "0x4d4e2ba77409a046c8ec8fd8b1a59addd3e12bd6"
-  name:
+  name: "AccountV3Upgradable"
   project:
   label:
-  code: bytecode
+  code: verified
   code_url: https://etherscan.io/address/0x4d4e2ba77409a046c8ec8fd8b1a59addd3e12bd6#code
   proxy_of:
   copies: 1
@@ -136,6 +136,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The clone names token 1 of 0x6243dcb8, its holder has no code, and AccountV3.sol:211 recovers with ECDSA unless v is 0; the entry point then executes the validated call."
   claims: "98cbee50d93e7bb433633f068129be2cf514b4f7cb1b6ba6e35705518ba50d41"
+- who: "skylenet:T-01a26bac-af94-7449-be75-3f3557f17c7c, Z.ai GLM"
+  date: 2026-12-12
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the ERC-6551 clone's ECDSA-only holder signature, its code-less holder and the entrypoint executor path are read in verified source at the block"
+  claims: "50ef80c4f8e81b8ee96568faaf07a3e652dfad2acca2b606f76afa553a4b9c0b"
 related: []
 ---
 

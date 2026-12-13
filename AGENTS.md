@@ -121,7 +121,7 @@ set its status, check it with `--stamp`, and open a pull request with that one c
 | `contract.upgradeable` | `yes`, `no`, `config-only` | The card shows only yes or no |
 | `contract.admin` | address or `none` | Who can upgrade or reconfigure. Not shown |
 | `value.usd` | integer | What this address holds, its copies not included: ETH and the priced tokens of `tools/tokens.json`, on-chain prices |
-| `value.whose` | `users`, `operator`, `mixed` | Whose money it is |
+| `value.whose` | `users`, `operator`, `mixed` | Whose money `value.usd` is, by its `basis` (sale proceeds and fees: `operator`; deposits users take back: `users`). Required from `confirmed` up, except when `value.usd` is 0: then the address holds nothing for it to describe, and it stays empty |
 | `value.basis` | `held`, `market-cap`, `escrow` | `held`: what it holds; `market-cap`: the supply of a token whose permit is affected, an upper bound; `escrow`: what a forged message could release elsewhere |
 | `activity.txs_90d` | integer | Transactions with a call to it, any function, in the 90 days to `block` |
 | `activity.last` | date | The last of them. Not shown |
@@ -182,6 +182,11 @@ Reads are at the finding's `block` unless the check has `at`. Addresses and hash
 - A card or triage entry that sets or changes `contract.project` carries a check whose `for` names `project`: a
   `source` check of the verified line that names the team, a `ref` to the team's own repository or documentation, or
   a `call` that names it on chain. The gate refuses it without one.
+- A `replay` check is re-run against the published record of the fork engine: `studies/eip-8151-impact/results/replays.tsv`
+  and the runs of the shipped dossiers (`review/data/dossiers.jsonl.gz`, those whose unmodified run reproduced the real
+  receipt; the study's record wins). A run no public record holds is reported "not re-run": the gate refuses a card
+  that enters `findings/` or changes its claims at `confirmed` or `reproduced` with such a check. Keep it a candidate or
+  drop the claim it backs; only the study's engine can record a new run.
 
 ### Code
 

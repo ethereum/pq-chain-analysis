@@ -158,14 +158,13 @@ def addr_from_call(raw: bytes | None) -> str | None:
     return addr_from_slot(raw[:32])
 
 
-# --- Sourcify / Blockscout -----------------------------------------------------------------------------------
+# --- Sourcify / Blockscout / Routescan -----------------------------------------------------------------------
 
 VERIFICATION_PAUSES = (5, 15)  # seconds before the second and third try when a site gave no answer
 
 
 class VerificationOutage(RuntimeError):
-    """No site settled whether the code is verified: Sourcify or Blockscout gave no answer (and Routescan, the second
-    answer for `not verified` when Blockscout gives none, did not settle it either) and none said it is verified."""
+    """No site supplied verified code and the negative answers did not settle whether it is verified."""
 
 
 ROUTESCAN = "https://api.routescan.io/v2/network/mainnet/evm/1/etherscan/api"
@@ -191,32 +190,45 @@ def blockscout_v1(address: str) -> tuple[bool | None, str]:
     return None, ""
 
 
-def routescan_verified(address: str) -> tuple[bool | None, str, str]:
-    """One ask at Routescan's Etherscan-compatible API (`getsourcecode`, no key): (True, name, why) when it shows the
-    code verified, (False, "", "") when it answers that it is not (an empty contract name and source), and
-    (None, "", why) when it gave no answer. A second answer for `not verified` only: see verification()."""
+def routescan_sources(address: str) -> tuple[dict[str, str] | None, str, str]:
+    """(files, name, why) from getsourcecode. Empty files mean explicitly unverified; None means no usable answer.
+    Preserve source paths and contents, including Etherscan's extra-braced standard JSON input."""
     try:
         status, body = http_get(f"{ROUTESCAN}?module=contract&action=getsourcecode&address={address}")
     except Exception as e:  # noqa: BLE001 - a network error: the site gave no answer
         return None, "", f"Routescan {type(e).__name__}: {str(e)[:60]}"
     if status == 200 and isinstance(body, dict) and str(body.get("status")) == "1" \
-            and isinstance(body.get("result"), list) and body["result"]:
-        item = body["result"][0] or {}
-        name, source = item.get("ContractName") or "", item.get("SourceCode") or ""
-        if name or source:
-            return True, name, f"Routescan shows the code verified ({name or 'source without a name'})"
-        return False, "", ""
+            and isinstance(body.get("result"), list) and len(body["result"]) == 1 \
+            and isinstance(body["result"][0], dict):
+        item = body["result"][0]
+        name, source = item.get("ContractName", ""), item.get("SourceCode")
+        if isinstance(name, str) and isinstance(source, str):
+            if not name and not source and "ContractName" in item:
+                return {}, "", ""
+            if source.strip():
+                if source.lstrip().startswith("{"):
+                    try:
+                        text = source.strip()
+                        parsed = json.loads(text[1:-1] if text.startswith("{{") else text)
+                        files = parsed.get("sources", parsed)
+                        if isinstance(files, dict) and files and all(
+                            isinstance(k, str) and isinstance(v, dict) and isinstance(v.get("content"), str)
+                            for k, v in files.items()
+                        ) and any(v["content"].strip() for v in files.values()):
+                            return {k: v["content"] for k, v in files.items()}, name, ""
+                    except (ValueError, AttributeError):
+                        pass
+                else:
+                    return {item.get("FileName") or f"{name or 'contract'}.sol": source}, name, ""
+        return None, "", "Routescan has missing or malformed source"
     return None, "", f"Routescan HTTP {status}" + (", not a getsourcecode answer" if status == 200 else "")
 
 
 def verification(address: str) -> tuple[bool, str]:
-    """(verified, name) for one address. `verified` means Sourcify or Blockscout says the code is verified: a card's
-    `code` fact never depends on which site happened to be up, so no other site counts as verified. (False, "") when
-    every site asked answered that it is not: Sourcify no match, and Blockscout 404 or a body without `is_verified` —
-    or, when Blockscout gave no clear answer (an HTTP error, a timeout, a rate limit), Routescan's Etherscan-compatible
-    API answering that it is not (an empty contract name and source) while Sourcify still says no match. Routescan
-    showing the code verified is not accepted: Blockscout did not answer, and a `verified` fact from it alone would
-    flip when Blockscout comes back. Any other answer is not an answer: tried again, then VerificationOutage."""
+    """(verified, name): Sourcify or Blockscout verification, or usable source from Routescan, is positive.
+    A negative needs Sourcify no match and Routescan explicitly unverified; Blockscout may be unavailable (#2050).
+    Always ask Routescan before returning negative, including when Blockscout answers not verified. Unsettled
+    reads retry, then raise: an outage or malformed source is never evidence of unverified code."""
     why = ""
     SECOND_ONLY.discard(address.lower())
     for pause in (0, *VERIFICATION_PAUSES):
@@ -238,48 +250,67 @@ def verification(address: str) -> tuple[bool, str]:
                 failed.append(f"Blockscout HTTP {status}" + (", empty body" if status == 200 else ""))
         except Exception as e:  # noqa: BLE001
             failed.append(f"Blockscout {type(e).__name__}: {str(e)[:60]}")
-        if not failed:
-            return False, ""
-        if len(failed) == 1 and failed[0].startswith("Blockscout"):
-            # Blockscout's v2 API gave no clear answer and Sourcify said no match: Blockscout's v1 API is asked first,
-            # since it is Blockscout's own answer (it shows a source the v2 API errs on). If it gives none either,
-            # Routescan is the second answer for `not verified`, so that an outage cannot hold a card on unverified
-            # code. Asked only when Blockscout is the one site that failed this try; Routescan's `verified` answer
-            # never counts, and its `not verified` is marked in SECOND_ONLY (see there).
+        blockscout_failed = any(s.startswith("Blockscout") for s in failed)
+        if blockscout_failed:
             v1, v1_name = blockscout_v1(address)
-            if v1 is not None:
-                return v1, v1_name
-            routescan, _, routescan_why = routescan_verified(address)
-            if routescan is False:
+            if v1 is True:
+                return True, v1_name
+            blockscout_failed = v1 is None
+        files, name, routescan_why = routescan_sources(address)
+        if files:
+            return True, name
+        if files == {} and not any(s.startswith("Sourcify") for s in failed):
+            if blockscout_failed:
                 SECOND_ONLY.add(address.lower())
-                return False, ""
-            failed.append(routescan_why)  # Routescan shows it verified, or gave no answer either: still not settled
+            return False, ""
+        if routescan_why:
+            failed.append(routescan_why)
         why = "; ".join(failed)
-    raise VerificationOutage(f"no answer from Sourcify or Blockscout for {address} after {1 + len(VERIFICATION_PAUSES)} tries: {why}")
+    raise VerificationOutage(f"verification unsettled for {address} after {1 + len(VERIFICATION_PAUSES)} tries: {why}")
 
 
 def sources_of(address: str, cache: Path | None = None) -> dict[str, str]:
-    """Verified source files of ADDRESS, path -> text: Sourcify, else Blockscout. {} when it is not verified. Routescan
-    is never consulted here: its source does not back a card's `code` fact (verification()), and when Blockscout errs
-    the address's verification is unsettled anyway, so no card is scaffolded from its source."""
+    """Optional source input to the upgrade-hook reader: Sourcify, Blockscout, then Routescan.
+    Empty when unavailable; verification(), not this optional read, settles the code fact."""
     if not re.fullmatch(r"0x[0-9a-fA-F]{40}", str(address)):  # it becomes a file name and part of a URL
         return {}
     hit = cache / f"{address}.json" if cache else None
     if hit and hit.exists():
         return json.loads(hit.read_text())
-    out = {}
-    status, body = http_get(f"https://sourcify.dev/server/v2/contract/1/{address}?fields=sources")
-    if status == 200 and body and body.get("sources"):
-        out = {k: v.get("content", "") for k, v in body["sources"].items()}
-    else:
-        status, body = http_get(f"https://eth.blockscout.com/api/v2/smart-contracts/{address}")
-        if status == 200 and body and body.get("is_verified"):
-            out = {body.get("file_path") or f"{body.get('name') or 'contract'}.sol": body.get("source_code") or ""}
-            out.update({s["file_path"]: s["source_code"] for s in body.get("additional_sources") or []})
+    out, _ = fetch_sources(address)
+    out = out or {}
     if hit and out:
         hit.parent.mkdir(parents=True, exist_ok=True)
         hit.write_text(json.dumps(out))
     return out
+
+
+def fetch_sources(address: str) -> tuple[dict[str, str] | None, str]:
+    """One source read across the three sites. Refuting a source check needs all three negative answers:
+    a Routescan negative cannot disprove source that only the unavailable Blockscout has (#2071)."""
+    failed = []
+    try:
+        status, body = http_get(f"https://sourcify.dev/server/v2/contract/1/{address}?fields=sources")
+        if status == 200 and body and body.get("sources"):
+            return {k: v.get("content", "") for k, v in body["sources"].items()}, ""
+        if status != 404:
+            failed.append(f"Sourcify HTTP {status}, no sources")
+    except Exception as e:  # noqa: BLE001
+        failed.append(f"Sourcify {type(e).__name__}: {str(e)[:60]}")
+    try:
+        status, body = http_get(f"https://eth.blockscout.com/api/v2/smart-contracts/{address}")
+        if status == 200 and body and body.get("is_verified") and body.get("source_code"):
+            out = {body.get("file_path") or f"{body.get('name') or 'contract'}.sol": body["source_code"]}
+            out.update({s["file_path"]: s["source_code"] for s in body.get("additional_sources") or []})
+            return out, ""
+        if not (status == 404 or (status == 200 and body and not body.get("is_verified"))):
+            failed.append(f"Blockscout HTTP {status}, no source")
+    except Exception as e:  # noqa: BLE001
+        failed.append(f"Blockscout {type(e).__name__}: {str(e)[:60]}")
+    files, _, why = routescan_sources(address)
+    if files or (files == {} and not failed):
+        return files, ""
+    return None, "; ".join([*failed, why])
 
 
 # --- the upgrade hook of a UUPS implementation, read from its source -------------------------------------------
@@ -617,12 +648,12 @@ def read_facts(address: str, block_no: int, names: bool = True, valuer: Value | 
 
     if names:
         ok, name = verification(address)
-        log.append(f"Sourcify/Blockscout for {address}: {'verified, name ' + name if ok else 'not verified'}")
+        log.append(f"Sourcify/Blockscout/Routescan for {address}: {'verified, name ' + name if ok else 'not verified'}")
         logic = f["proxy_of"] or f["delegation"]
         iok, iname = (False, "")
         if logic:
             iok, iname = verification(logic)
-            log.append(f"Sourcify/Blockscout for {logic}: {'verified, name ' + iname if iok else 'not verified'}")
+            log.append(f"Sourcify/Blockscout/Routescan for {logic}: {'verified, name ' + iname if iok else 'not verified'}")
         # verified means the code that runs: behind a proxy or clone, the implementation's (a verified proxy shell
         # running unverified logic is bytecode); behind an EIP-7702 delegation, the delegate's, or the implementation's
         # when the delegate is a proxy that runs the account's EIP-1967 slot (never a slot an earlier delegate left); a

@@ -13,7 +13,8 @@ as_of: 2026-11-18
 block: 26438999
 contract:
   address: '0x01c0dd693e6f68e4dcde159110e4fa200ab0ed03'
-  code: bytecode
+  name: "ERC20T"
+  code: verified
   code_url: https://etherscan.io/address/0x01c0dd693e6f68e4dcde159110e4fa200ab0ed03#code
   copies: 49
   family: f97034b79d01b90eb8ae90bd70eaf07a
@@ -126,6 +127,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: fixed clone of ERC20T; Solady permit (ERC20.sol 448, 454) has no 1271 branch; approve (line 186) direct; named Really Mad, launched"
   claims: "c83bab6ab721b892c3cc271ac17f335579ce2cd7f9c63bf28ee7b7512861efd7"
+- who: "skylenet:T-01a26bac-af94-7449-be75-3f3557f17c7c, Z.ai GLM"
+  date: 2026-12-12
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: permit's precompile recovery bound to the owner argument and the signature-free approve are read in the verified source; the token is live at the block"
+  claims: "9168376b08e2e11c65148033b3adafe1b278399fa926e26d1ffbde1d5875267e"
 related: []
 ---
 

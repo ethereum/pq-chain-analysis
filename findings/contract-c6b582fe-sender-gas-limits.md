@@ -170,6 +170,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: bytecode compares the GAS-forwarded recovery with slot 8 (quoteSigner 0x5f1404b9, codeless); tx 0xf5832c4a gas 145,971 used 140,415 read on the node; dossier replay runs out under EIP-8151"
   claims: "4403e00a3cbe0010343a796ce884fb9afefe7a7901d211fb4936e5891b5d6f55"
+- who: "parithosh:01a25f3a-cd7a, Zhipu (GLM)"
+  date: 2026-12-12
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the code gives the recovery all remaining gas (GAS before STATICCALL to address 1, no fixed amount) and compares the result with the stored quote signer (0x5f1404b9, no code); the real order used 140,415 of its 145,971 limit with two cold ecrecover precompile calls (quote signer and the payer's USDC authorization, both codeless accounts), and the pinned EIP-8151 text charges 6,100 per cold recovery instead of 3,000, so the +6,200 exceeds the 5,556 spare and the order halts at its limit; the two replay checks are runs the published record lacks (taken as stated), and the arithmetic decides independently"
+  claims: "4403e00a3cbe0010343a796ce884fb9afefe7a7901d211fb4936e5891b5d6f55"
 related: []
 ---
 

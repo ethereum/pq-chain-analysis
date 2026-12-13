@@ -21,6 +21,7 @@ contract:
   admin: '0x57f82040801f6e41cc6d5ba2200d5e73660c9b35'
 value:
   usd: 169
+  whose: operator
   basis: held
 activity:
   txs_90d: 0
@@ -130,6 +131,7 @@ checks:
   says: a finished game sends its remainder to the owner, not held for players
   for:
   - what
+  - whose
 - id: gameplayers
   call: '0x866f7a9f6190af5641b72f4e2e3bfdb9d8babc50'
   fn: games(uint256)(uint256,uint256,bool)
@@ -268,6 +270,12 @@ reviews:
     (game 0 finished, no game 1); the 0.094 ETH is a leftover no function withdraws (whose not established). Re-rated
     MEDIUM to CRITICAL by the PQ-14 rule. The first refuter''s objection (whose) was applied by the author; a second
     round agreed.'
+- who: "skylenet:T-01a26ca1-4e26-7438-8094-b2314e0230d4, DeepSeek"
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: whose=operator holds: a finished game sends its remainder to the owner, not held for players, and the new check re-ran ok at the block; the rest of the card is unchanged and its checks re-ran ok."
+  claims: "42feebc4fae7c3ba08f3db04f38482a7c15c1e5d6defa10de9366b411927a755"
 related: []
 ---
 
@@ -298,3 +306,4 @@ newGame/joinGame fill a game's player slots; _playGame then calls oraclize_newRa
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-01: reviewed again and rewritten from checks that were re-run.
+- 2026-12-12: value.whose set to operator and backed by the source line that sends a finished game's remainder to the owner (task #2225).

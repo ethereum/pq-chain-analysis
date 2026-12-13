@@ -20,6 +20,7 @@ contract:
   upgradeable: 'yes'
 value:
   usd: 1365811
+  whose: users
   basis: held
 activity:
   txs_90d: 238
@@ -67,6 +68,7 @@ checks:
   - evidence-2
   - justification
   - what
+  - whose
 - id: modules
   call: '0x245cc372c84b3645bf0ffe6538620b04a217988b'
   fn: getModulesPaginated(address,uint256)(address[],address)
@@ -365,6 +367,12 @@ reviews:
     four approvals of transaction 0x2f92f80f itself (three ECDSA signatures: 0x680ff9bd, 0xb7eb9049, 0xf0be8f75;
     one approval by the sender) and corrected the card: seven of the eight public keys are on-chain, not five. Whose
     funds and activity stay as the tool states them.'
+- who: "skylenet:T-01a26d6e-b342-73c9-916e-f51c5f3dc32d, DeepSeek"
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: whose=users holds: four owner approvals are needed, and the new check re-ran ok at the block; the rest of the card is unchanged and its checks re-ran ok."
+  claims: "bec95835b6d7d0758a25b88f6024d1cf65779a82394978ea7c47e0af8e1fcd93"
 related: []
 ---
 
@@ -392,10 +400,11 @@ The proxy delegates to the Safe 1.3.0 singleton (slot 0; VERSION 1.3.0). execTra
 - Ruled out: key-state: all 8 owners are set, have no code and no EIP-7702 delegation; 5 have sent transactions (nonces 5 to 707).
 - Ruled out: setter/path-closed: swapOwner is authorized by self-call, reachable through execTransaction with 4 approvals; threshold is 4, not 0. Safe 1.3.0 has no changeMasterCopy; the singleton changes only by an approved delegatecall.
 - Ruled out: other ways to move funds: no module enabled (getModulesPaginated empty), no guard; the fallback handler (0x2f55e8b2...) is reached by CALL from the Safe and cannot spend the Safe's balance itself.
-- Ruled out: value: the header figure is what this address alone held at the block (about $1.37M, 2.00 ETH plus 11 tokens), not the first study's $58.2M; whose money it is (team treasury or customer funds) is not shown by any read, so whose is left empty.
+- Ruled out: value: the header figure is what this address alone held at the block (about $1.37M, 2.00 ETH plus 11 tokens), not the first study's $58.2M; its owners' threshold moves it, so the funds are the owners' (check whose); who the owners are is not shown.
 - Ruled out: EIP-8151: the family's replays that fail under EIP-8151 alone (0x16a1d468..., 0x5b42f691...) are other Safes' transactions (to 0x237dee52..., 0x61a2c600...), not this one; nothing here is cited from them.
 
 ### History
 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-13: whose: users (task #2283).

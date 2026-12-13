@@ -19,6 +19,7 @@ contract:
   copies: 1
 value:
   usd: 271199398
+  whose: users
   basis: held
 activity: {}
 impact: liveness
@@ -64,6 +65,15 @@ checks:
   - evidence-1
   - justification
   - what
+- id: whose
+  call: '0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0x3ee18b2214aff97000d974cf647e7c347e8fa585'
+  is: '48661498388110000000000'
+  says: the Wormhole token bridge holds this WETH at the block, the funds it pays out to its users
+  for:
+  - whose
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -86,6 +96,12 @@ reviews:
     it reverts at its sender''s gas limit. The same transaction with 300,000 more gas succeeds, so the sender''s
     limit is what fails, not the code. ''Re-estimate gas limits for these calls under EIP-8151: this call used 40,300
     more gas and went 32,888 above LOW PQ-18 (confirmed), re-rated from the old unrated entry. Refuter agreed.'
+- who: "skylenet:T-01a26d6e-b342-73c9-916e-f51c5f3dc32d, DeepSeek"
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: whose=users holds: the Wormhole token bridge holds this WETH at the block, the funds it pays out to its users, and the new check re-ran ok at the block; the rest of the card is unchanged and its checks re-ran ok."
+  claims: "dd9a4e89cbe5267bac2d8ee3276572be754542653f9fce95719f3067351d079b"
 related: []
 ---
 
@@ -112,3 +128,4 @@ Transaction 0x2b26d4ed from 0x08bb17cf (gas limit 303,653) used 296,241 gas. On 
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-02: reviewed again and rewritten from checks that were re-run.
+- 2026-12-13: whose: users (task #2283).

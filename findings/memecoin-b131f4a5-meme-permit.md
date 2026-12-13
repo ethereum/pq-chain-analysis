@@ -21,6 +21,7 @@ contract:
   admin: '0x06b1ba8c14d3dd9486012d2bc962a5a58ec6eaa7'
 value:
   usd: 1078
+  whose: users
   basis: held
 activity:
   txs_90d: 29320
@@ -70,6 +71,14 @@ checks:
   - action
   - evidence-3
   - justification
+- id: whose
+  source: '0xb131f4a55907b10d1f0a50d8ab8fa09ec342cd74'
+  file: '@openzeppelin/contracts/token/ERC20/extensions/ERC20Permit.sol'
+  line: 67
+  has: _approve(owner, spender, value);
+  says: a valid permit sets the spender's allowance over the holder's own tokens
+  for:
+  - whose
 sources:
 - study: top-callers-classification
   who: hand classification (Claude Opus agents reading verified source and bytecode)
@@ -90,7 +99,13 @@ sources:
   verdict: confirmed
   rating: ''
   pattern: PQ-1
-reviews: []
+reviews:
+- who: "skylenet:T-01a26d6e-b342-73c9-916e-f51c5f3dc32d, DeepSeek"
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: whose=users holds: a valid permit sets the spender's allowance over the holder's own tokens, and the new check re-ran ok at the block; the rest of the card is unchanged and its checks re-ran ok."
+  claims: "217fe4c0e2509b8cf25649871861cfbedf1b2ab594899467a7a2360b6034dbb2"
 related: []
 ---
 
@@ -120,3 +135,4 @@ Memecoin.permit reverts unless spender == tokenPool, then calls OpenZeppelin ERC
 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-13: whose: users (task #2283).

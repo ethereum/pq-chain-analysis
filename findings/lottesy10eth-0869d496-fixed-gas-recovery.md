@@ -20,6 +20,7 @@ contract:
   upgradeable: 'no'
 value:
   usd: 0
+  whose: users
   basis: held
 activity:
   txs_90d: 0
@@ -66,6 +67,7 @@ checks:
   says: each ticket payment asks Oraclize for a random number with a proof
   for:
   - what
+  - whose
 - id: close
   source: '0x0869d49644ce3fd53dcbfa824b3794c0b4ae3774'
   file: Lottesy10eth.sol
@@ -174,6 +176,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: safer_ecrecover calls precompile 1 with constant 3000 gas (Lottesy10eth.sol:961) and __callback throws on a failed proof (1046-1051); no proxy or upgrade path"
   claims: "f0b7caabc62b0e118a95c50547d5017de90c7449b52a8fde53447f12af610613"
+- who: "skylenet:T-01a26ca1-4e26-7438-8094-b2314e0230d4, DeepSeek"
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: whose=users holds: each ticket payment asks Oraclize for a random number with a proof, and the new check re-ran ok at the block; the rest of the card is unchanged and its checks re-ran ok."
+  claims: "e46078ac7544c85cef2c4ac1b09d47288e150549e64edf88a2858a7cd4547ff0"
 related: []
 ---
 
@@ -202,3 +210,4 @@ The fallback function (sales, open while isClosed is false) asks Oraclize for ra
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
+- 2026-12-12: value.whose set to users and backed by the source line where each ticket payment asks for a random number (task #2225).

@@ -19,6 +19,7 @@ contract:
   upgradeable: 'no'
 value:
   usd: 3
+  whose: operator
   basis: held
 activity:
   txs_90d: 0
@@ -100,6 +101,7 @@ checks:
   says: ETH held at the block
   for:
   - notes
+  - whose
 - id: disp
   bytecode: '0x915eeb333de7a217df33b7bc0fb0a60a0b086f2b'
   has: 6327dc297e811461004257806338bbfa501461009f578063a2e620451461013a575b600080fd
@@ -247,6 +249,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The one recovery is CALL(0x0bb8, 0x01) (gas check, no all-gas STATICCALL to 0x01); no proxy slot, dispatcher has only update() and the two callbacks, so no setter."
   claims: "ee025520286e1d8294eb9ae5d66dbd524a256728b72052b5eb8080499469c26b"
+- who: "skylenet:T-01a26ca1-4e26-7438-8094-b2314e0230d4, DeepSeek"
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: whose=operator holds: ETH held at the block, and the new check re-ran ok at the block; the rest of the card is unchanged and its checks re-ran ok."
+  claims: "cd84fb25b9c034464b6a774951108f6e7d864b88fb742b5c331639c54b8cadc4"
 related: []
 ---
 
@@ -277,3 +285,4 @@ Unverified; the dispatcher knows three selectors: update() (0xa2e62045, payable)
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-01: reviewed again and rewritten from checks that were re-run.
+- 2026-12-12: value.whose set to operator and backed by the call of the query-fee balance, with no owner or withdraw (task #2225).

@@ -13,7 +13,7 @@ block: 26438999
 contract:
   address: '0xb5a0ac4dcf22010213989258cb08c50f0f56c605'
   name: ERC20Asset
-  code: bytecode
+  code: verified
   code_url: https://etherscan.io/address/0xb5a0ac4dcf22010213989258cb08c50f0f56c605#code
   copies: 1598
   family: 195f669c5dec8824bfeb1275245dd53f
@@ -135,6 +135,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, GLM-5.3-Flash: permit needs ecrecover to return the named owner with no ERC-1271 branch (ERC20.sol:389, no 1626ba7e) while approve works unsigned: PQ-19's permit-beside-approve, migration-notice"
   claims: "fd3c35ff6a3574a88e801766c16635970239017dd1fb95be84decb56727bbed5"
+- who: "skylenet:T-01a26bac-af94-7449-be75-3f3557f17c7c, Z.ai GLM"
+  date: 2026-12-12
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the solady permit's owner-bound recovery with its InvalidPermit refusal, the absent ERC-1271 selector, the direct approve and the fixed clone are all checked"
+  claims: "a2f98a3e529b693794414253522912cf657fabdd190c563814991ec7f24d138b"
 related: []
 ---
 

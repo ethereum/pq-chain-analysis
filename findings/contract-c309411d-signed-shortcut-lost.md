@@ -13,7 +13,8 @@ as_of: 2026-11-18
 block: 26438999
 contract:
   address: '0xc309411d7606ce125ecb6f7ab2d61fa5815fae99'
-  code: bytecode
+  name: "SafeswapPair"
+  code: verified
   code_url: https://etherscan.io/address/0xc309411d7606ce125ecb6f7ab2d61fa5815fae99#code
   copies: 12
   family: 310cc4796dd0ae879de1a2c969002037
@@ -117,7 +118,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "skylenet:T-01a26bac-af94-7449-be75-3f3557f17c7c, Z.ai GLM"
+  date: 2026-12-12
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: permit's owner-bound recovery read in the verified Safeswap source, both absent ERC-1271 selectors and the direct approve are checked at the block"
+  claims: "3c7a0db06e11d0e39fd6b1ece52dcb5ebd967c281fdab0d7242b13e24600d972"
 related: []
 ---
 

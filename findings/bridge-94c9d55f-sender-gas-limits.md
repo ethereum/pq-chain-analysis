@@ -23,6 +23,7 @@ contract:
   upgradeable: 'yes'
 value:
   usd: 70051
+  whose: mixed
   basis: held
 activity: {}
 impact: liveness
@@ -145,6 +146,7 @@ checks:
   says: bridgeTokens is open to any caller, not role-gated, and (lines 217-222) pulls the tokens from that caller
   for:
   - notes
+  - whose
 - id: author
   source: '0xd09d5dec00e48a148ab2bf74a5c6f82325d39d41'
   file: contracts/main/modules/bridge/Bridge.sol
@@ -176,6 +178,16 @@ checks:
   says: this address's fallback delegatecalls the implementation with gas(), which keeps back 1/64 of the gas forwarded
   for:
   - action
+- id: operator-liquidity
+  source: '0xd09d5dec00e48a148ab2bf74a5c6f82325d39d41'
+  file: contracts/main/modules/bridge/Bridge.sol
+  lines:
+  - 404
+  - 407
+  has: onlyRole(EMERGENCY_ROLE)
+  says: EMERGENCY_ROLE can add operator liquidity with depositTokens
+  for:
+  - whose
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -198,6 +210,18 @@ reviews:
     fails at its sender''s own gas limit under the change; the same deposit with a higher gas limit succeeds. Two
     refuters had agreed (one objected to the flat per-signature figure); Claude replaced that figure with what the
     replays measured. Settled by Claude (D-029). Claude read the card and the answers.'
+- who: "skylenet:T-01a26d6e-b342-73c9-916e-f51c5f3dc32d, DeepSeek"
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: whose=mixed holds: bridgeTokens is open to any caller, not role-gated, and (lines 217-222) pulls the tokens from that caller, and the new check re-ran ok at the block; the rest of the card is unchanged and its checks re-ran ok."
+  claims: "0c88c6d4bb019bf6ad450f4bd62bd4c7f129d9aa94e6c70b5eed46037b318393"
+- who: "skylenet:T-01a26d6e-b342-73c9-916e-f51c5f3dc32d, DeepSeek"
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: whose=mixed holds: bridgeTokens is open to any caller, not role-gated, and (lines 217-222) pulls the tokens from that caller, and the new check re-ran ok at the block; the rest of the card is unchanged and its checks re-ran ok."
+  claims: "19fb0d596a8369543a88126cc12701c82257f59cb37defbbbba9a8387dd1cd8e"
 related: []
 ---
 
@@ -223,12 +247,13 @@ This address is an ERC-1967 proxy; its fallback delegatecalls the implementation
 - Ruled out: code at the signer: the relayer 0x01831f1f...ee55 has no code at the block (nonce 180); the delegated-signer replay fails exactly like the plain EIP-8151 run, so the failure is the price.
 - Ruled out: a bundled step failing instead: the tx is a direct bridgeTokens call; its other steps are a Mapper read and a USDC transferFrom, neither checks a signature.
 - Ruled out: path closed: map 1 is allowed at the block and the relayer still holds RELAYER_ROLE; the address had 5 recoveries in the two-week window, the last on block 26,406,219.
-- Ruled out: whose money: bridgeTokens pulls the caller's tokens, but EMERGENCY_ROLE can add operator liquidity with depositTokens (404-407); the USDC held may be mixed, and the split needs logs I cannot read, so whose is left empty.
+- Ruled out: whose money: bridgeTokens pulls the caller's tokens, and EMERGENCY_ROLE adds operator liquidity with depositTokens (404-407), so the USDC is users' and the operator's (checks user-deposit, operator-liquidity).
 - Ruled out: a separate migration notice sits beside this: if the relayer key's account takes real code, deposits stop until the multisig grants RELAYER_ROLE to a new key (rotate-signer-before-migrating); not folded here.
-- Ruled out: copies: this address is the one in use, holding about $70,051 of the family's $70,075 and 5 of its 7 window recoveries.
+- Ruled out: copies: this address is in use, holding $70,051 of the family's $70,075 and 5 of its 7 window recoveries.
 - Ruled out: Number from the replays (126,357 today, 129,457 with more gas).
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-13: whose: users (task #2283).

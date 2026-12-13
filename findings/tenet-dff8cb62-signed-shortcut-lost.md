@@ -14,7 +14,7 @@ block: 26438999
 contract:
   address: '0xdff8cb622790b7f92686c722b02cab55592f152c'
   name: Tenet
-  code: bytecode
+  code: verified
   code_url: https://etherscan.io/address/0xdff8cb622790b7f92686c722b02cab55592f152c#code
   copies: 2
   family: 1853adf6b82431b9db88aba00afd02e6
@@ -204,6 +204,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: delegateBySig recovers with ecrecover, rejects a zero result and has no ERC-1271 path, a signed delegation executes at the block, and the direct delegate does the same act."
   claims: "71bd64c1ac231f633d218fb00ea3e98f387ac8129c0837cee2a501575529b1af"
+- who: "skylenet:T-01a26bac-af94-7449-be75-3f3557f17c7c, Z.ai GLM"
+  date: 2026-12-12
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: delegateBySig's ECDSA recovery is checked against the live supply held by the owner at the block"
+  claims: "04b07f39ed7e33e6688dcc8cff81e2ff1c21031c25fd9f76f2b48b027c937dd7"
 related: []
 ---
 
@@ -221,7 +227,7 @@ Tenet (TEN) lets a holder delegate votes with a signature anyone can submit to d
 
 ### Mechanism
 
-Unverified code, a Compound-style token. delegateBySig (0xc3cda520) builds the EIP-712 digest keccak256(0x1901 || keccak256(abi.encode(DOMAIN_TYPEHASH, keccak256("Tenet"), chainid, address(this))) || keccak256(abi.encode(DELEGATION_TYPEHASH, delegatee, nonce, expiry))): the constants 0x8cad9568... (0x17a7) and 0xe4832905... (0x1835) are in the code. It calls the precompile at address 1 with GAS (all remaining gas; bytes 6020604051602081039080840390855afa at 0x1941-0x1951, the only STATICCALL in the code), then requires the recovered address != 0 ("delegateBySig: invalid signature"), nonce == nonces[signer]++ ("delegateBySig: invalid nonce") and expiry >= block.timestamp ("delegateBySig: signature expired"), then calls _delegate(signatory, delegatee) at 0x28c7, which writes delegates[signatory] = delegatee (slot 6) and moves votes. No pause, cap or window: the only guards are the signature, the nonce and the expiry the signer chooses. At the block a signature over that digest passes with the signer's nonce set to 1 by state override; without it the call reverts "invalid nonce", and expiry 1 reverts "signature expired". delegate(address) (0x5c19a95c) jumps to 0x0e63 and calls _delegate(msg.sender, delegatee) with no signature. No EXTCODESIZE or EXTCODEHASH anywhere and neither isValidSignature selector is present, so the signer's account is never asked. totalSupply and balanceOf(owner 0x5a3403617a387ea54030a36f71c195e22a0d76af) are both 1e24 at the block.
+The code, read from bytecode, is a Compound-style token. delegateBySig (0xc3cda520) builds the EIP-712 digest keccak256(0x1901 || keccak256(abi.encode(DOMAIN_TYPEHASH, keccak256("Tenet"), chainid, address(this))) || keccak256(abi.encode(DELEGATION_TYPEHASH, delegatee, nonce, expiry))): the constants 0x8cad9568... (0x17a7) and 0xe4832905... (0x1835) are in the code. It calls the precompile at address 1 with GAS (all remaining gas; bytes 6020604051602081039080840390855afa at 0x1941-0x1951, the only STATICCALL in the code), then requires the recovered address != 0 ("delegateBySig: invalid signature"), nonce == nonces[signer]++ ("delegateBySig: invalid nonce") and expiry >= block.timestamp ("delegateBySig: signature expired"), then calls _delegate(signatory, delegatee) at 0x28c7, which writes delegates[signatory] = delegatee (slot 6) and moves votes. No pause, cap or window: the only guards are the signature, the nonce and the expiry the signer chooses. At the block a signature over that digest passes with the signer's nonce set to 1 by state override; without it the call reverts "invalid nonce", and expiry 1 reverts "signature expired". delegate(address) (0x5c19a95c) jumps to 0x0e63 and calls _delegate(msg.sender, delegatee) with no signature. No EXTCODESIZE or EXTCODEHASH anywhere and neither isValidSignature selector is present, so the signer's account is never asked. totalSupply and balanceOf(owner 0x5a3403617a387ea54030a36f71c195e22a0d76af) are both 1e24 at the block.
 
 ### Checks
 

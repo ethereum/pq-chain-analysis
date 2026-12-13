@@ -20,6 +20,7 @@ contract:
   upgradeable: 'no'
 value:
   usd: 0
+  whose: users
   basis: held
 activity: {}
 impact: funds-locked
@@ -174,6 +175,7 @@ checks:
   for:
   - what
   - evidence-2
+  - whose
 - id: tok-85e07636
   call: '0x85e076361cc813a908ff672f9bad1541474402b2'
   fn: balanceOf(address)(uint256)
@@ -240,6 +242,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Fixed STATICCALL gas 0x0c00 to 0x01 then INVALID, with no owner, pause or upgrade path; both keys are stored without code and both TEL balances read at 2 decimals."
   claims: "e9fa2a30908f32db1f936b729c79c495262273ff236e7fa1b994f8642be6a226"
+- who: "skylenet:T-01a26ca1-4e26-7438-8094-b2314e0230d4, DeepSeek"
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: whose=users holds: the wallet holds 2,872,222.86 TEL (2 decimals), and the new check re-ran ok at the block; the rest of the card is unchanged and its checks re-ran ok."
+  claims: "4089bf703826dc19045a1003179e8b31e145580c09803faecd3bc5b97edc926a"
 related: []
 ---
 
@@ -273,5 +281,6 @@ Runtime of 1,041 bytes, unverified, the same code hash as the filed copy 0xfd1e0
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-11: reviewed again and rewritten from checks that were re-run.
 - 2026-12-11: confirmed by a reader of another model family (DeepSeek); the fixed gas and the absent update path hold.
-- 2026-12-11: corrected after lane reader-66's finding (#1764): it holds 2,872,222.86 TEL, not nothing; the balance check was added. The rating stands.
-- 2026-12-11: rule #1764 (lead, #1471): balanceOf checks for every token it received; it also holds 2,874,347.86 of the earlier TEL token, now named; checked again and confirmed by another model family (DeepSeek).
+- 2026-12-11: corrected after reader-66 (#1764): it holds 2,872,222.86 TEL, not nothing; balance check added.
+- 2026-12-11: rule #1764: balanceOf checks added; it also holds 2,874,347.86 of the earlier TEL token, now named.
+- 2026-12-12: value.whose set to users and backed by the call of the wallet's TEL balance held for its stored keys (task #2225).

@@ -20,6 +20,7 @@ contract:
   copies: 1
 value:
   usd: 0
+  whose: users
   basis: held
 activity:
   txs_90d: 10997
@@ -39,6 +40,7 @@ checks:
   - evidence-1
   - justification
   - what
+  - whose
 - id: c3
   source: '0xe92b586627cca7a83dc919cc7127196d70f55a06'
   file: '@openzeppelin/contracts/utils/cryptography/ECDSA.sol'
@@ -83,7 +85,13 @@ sources:
   verdict: confirmed
   rating: ''
   pattern: PQ-2
-reviews: []
+reviews:
+- who: "skylenet:T-01a26ca1-4e26-7438-8094-b2314e0230d4, DeepSeek"
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: whose=users holds: _checkOrder requires SignatureChecker.isValidSignatureNow for the maker., and the new check re-ran ok at the block; the rest of the card is unchanged and its checks re-ran ok."
+  claims: "7d7ae8ee2d89b1fd15f28388793274e7304c0327dcef9330de2a7c16d4c2cb3e"
 related: []
 ---
 
@@ -114,3 +122,4 @@ All fill functions (fillOrder, partialFillOrder*, fillOrderWithTarget*, batch an
 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-12: value.whose set to users and backed by the source line where the maker's signature is checked (task #2225).

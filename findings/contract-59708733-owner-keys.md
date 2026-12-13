@@ -19,6 +19,7 @@ contract:
   upgradeable: 'no'
 value:
   usd: 145993053
+  whose: users
   basis: held
 activity: {}
 impact: funds-loss
@@ -34,6 +35,7 @@ checks:
   says: the wallet holds 44,686 ETH
   for:
   - what
+  - whose
 - id: usdc
   call: '0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48'
   fn: balanceOf(address)(uint256)
@@ -270,6 +272,12 @@ reviews:
     signer keys. Forging three of five fixed signer keys drains it; three signers must move the funds. Settled before
     with two agreeing refuters; Claude then added the signer checks and removed a reviewer note, and repaired one
     check as the fresh refuter asked. That refuter agrees. Claude read the card and the answers.'
+- who: "skylenet:T-01a26d6e-b342-73c9-916e-f51c5f3dc32d, DeepSeek"
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: whose=users holds: the wallet holds 44,686 ETH, and the new check re-ran ok at the block; the rest of the card is unchanged and its checks re-ran ok."
+  claims: "4b15c85fb8f0d03f018d07077b0ae3fc168b33104059be9bf50d3bdda8854ba5"
 related: []
 ---
 
@@ -302,3 +310,4 @@ EIP-1167 clone of unverified 0x0d424072. Dispatcher selectors: 158ef93e initiali
 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-13: whose: users (task #2283).

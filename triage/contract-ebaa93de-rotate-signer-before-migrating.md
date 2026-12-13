@@ -12,10 +12,10 @@ as_of: 2026-12-09
 block: 26590000
 contract:
   address: "0xebaa93deb22598882534ca2540aa9b136f48f100"
-  name:
+  name: "PropAMMLandingEthereum"
   project:
   label:
-  code: bytecode
+  code: verified
   code_url: https://etherscan.io/address/0xebaa93deb22598882534ca2540aa9b136f48f100#code
   proxy_of:
   copies: 1
@@ -90,13 +90,19 @@ sources:
   date: 2026-12-10
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a26bac-af94-7449-be75-3f3557f17c7c, Z.ai GLM"
+  date: 2026-12-12
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the quote and fill selectors, the OZ try-recover layout and the UUPS proxiableUUID shape are checked at the block, with the implementation slot read empty"
+  claims: "d5a316c090e1d15f52d61bd213de07546aecb7e6db5c599fec3f68b0eaec8205"
 related: []
 ---
 
 ## What happens
 
-An unverified contract that takes signed maker quotes (quoteFirm, fillQuote) and recovers the signer with ecrecover. It has the shape of an upgradeable implementation, and no proxy that runs it is known.
+A contract that takes signed maker quotes (quoteFirm, fillQuote) and recovers the signer with ecrecover. It has the shape of an upgradeable implementation, and no proxy that runs it is known.
 
 ## Evidence
 

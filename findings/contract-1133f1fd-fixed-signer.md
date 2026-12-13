@@ -13,7 +13,8 @@ block: 26438999
 contract:
   address: '0x1133f1fdc51cc4e61bdcfdc20813fdb6f09bd3f8'
   project: aztec
-  code: bytecode
+  name: "RegistrationSIPA"
+  code: verified
   code_url: https://etherscan.io/address/0x1133f1fdc51cc4e61bdcfdc20813fdb6f09bd3f8#code
   copies: 9
   family: 182d3381f786a906fd6f555dde44cb85
@@ -196,6 +197,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All 15 checks pass: the clone's sweep has run once, ERC-20 and ETH recovery require an ECDSA signature of the recovery key fixed in the clone arguments, that key has no code, and nothing replaces it. Corrected to tokens or forced ETH. INFORMATIONAL PQ-17 fixed-signer fits."
   claims: "7abd15819308955b9fac2cf264b00f5ce9b5f038b6eb3b121a6aad2299563efb"
+- who: "skylenet:T-01a26bac-af94-7449-be75-3f3557f17c7c, Z.ai GLM"
+  date: 2026-12-12
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the fixed recovery key's signature is the only exit after the one sweep (swept, resweepable false), the key is code-less at the block, and the balances read zero"
+  claims: "e921148f9cc484820e694753b1a1e1b1e20399a7d17f71bd0cc2e847f6c13004"
 related: []
 ---
 

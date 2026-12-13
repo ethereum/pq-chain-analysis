@@ -13,7 +13,8 @@ as_of: 2026-11-18
 block: 26438999
 contract:
   address: '0xb639703a86140b30d4a03968b468a12737b9d469'
-  code: bytecode
+  name: "Airdrop"
+  code: verified
   code_url: https://etherscan.io/address/0xb639703a86140b30d4a03968b468a12737b9d469#code
   copies: 360
   family: e2ad46c23e769524b001473371d6f791
@@ -240,6 +241,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: SignatureCheckerLib.sol 128-199 tries ecrecover on owner() before ERC-1271 with no code check; Airdrop.sol 236-244 shows the path live (expiry, uid only); owner is a 7702 delegation, setOwner rotates"
   claims: "59727d4886d81218fd38617e9112763680719cc871ff76432a6fada97d8970e6"
+- who: "skylenet:T-01a26bac-af94-7449-be75-3f3557f17c7c, Z.ai GLM"
+  date: 2026-12-12
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the owner's ecrecover-first signature check whose ERC-1271 fallback the owner's delegate code cannot answer, the 7702-delegated owner and the direct airdrop paths are checked"
+  claims: "e2e74b04fc6bd18a0dbea9550555ba85f7f601085aae7866246a7290d310f3ab"
 related: []
 ---
 

@@ -23,6 +23,7 @@ contract:
   upgradeable: 'no'
 value:
   usd: 1099
+  whose: users
   basis: held
 activity: {}
 impact: funds-loss
@@ -494,6 +495,16 @@ checks:
   says: 'the mastercopy the clone runs has no withdraw(): no owner or sweep moves funds out'
   for:
   - notes
+- id: whose
+  source: '0xd105b6b42206dfa6db00e6a4823bc88efac00476'
+  file: src.sol/CMCCore.sol
+  lines:
+  - 37
+  - 38
+  has: Address representing user with function deposit
+  says: the verified source calls both channel participants users who deposit their own funds
+  for:
+  - whose
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -514,6 +525,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: withdraw and disputeChannel both need the two stored participants' ECDSA signatures; no dispute stored, 1,100 DAI held at the block; the fixed clone has no upgrade path"
   claims: "589e6d24321a0f5981bbaf9106a4e314940fdc6a13b12fc4e23a4ecf251838b1"
+- who: "skylenet:T-01a26ca1-4e26-7438-8094-b2314e0230d4, DeepSeek"
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: whose=users holds: the verified source calls both channel participants users who deposit their own funds, and the new check re-ran ok at the block; the rest of the card is unchanged and its checks re-ran ok."
+  claims: "8000ef0be8f1196cfb1ab65839ee63e3dc5025ef886acba31b237fee3e317df1"
 related: []
 ---
 
@@ -541,7 +558,7 @@ A 45-byte clone of ChannelMastercopy 0xd105...0476. alice (slot 1) and bob (slot
 - Ruled out: taken back without migrating: one participant's dispute on an older state is answered by the other's newer co-signed state (nonce rule).
 - Ruled out: an unused implementation: this clone has its own initialized state; the mastercopy refuses direct calls.
 - Ruled out: a failure with nobody migrating: the recovery forwards all gas, and the dossier lists no replay.
-- Ruled out: whose money: bob's key (nonce 0) and the off-chain split are not shown; whose is left empty.
+- Ruled out: whose money: the source calls both participants users who deposit their own funds (check whose); the off-chain split only decides how much each owns.
 - Ruled out: other copies: 1,647 addresses run this code; none other was read here.
 - Ruled out: an unsigned way out or unseen asset: balanceOf checks cover every token it received (any other non-zero ones are unsolicited airdrops); the mastercopy has no owner or sweep selector.
 
@@ -550,3 +567,4 @@ A 45-byte clone of ChannelMastercopy 0xd105...0476. alice (slot 1) and bob (slot
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-11: reviewed again and rewritten from checks that were re-run.
 - 2026-12-11: confirmed by a reader of another model family (Z.ai GLM).
+- 2026-12-12: value.whose set to users and backed by a check (task #2225).

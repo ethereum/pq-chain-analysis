@@ -13,7 +13,8 @@ as_of: 2026-11-18
 block: 26438999
 contract:
   address: '0x29b763df6548920151a60116e502591c33f0241e'
-  code: bytecode
+  name: "TokenERC721"
+  code: verified
   code_url: https://etherscan.io/address/0x29b763df6548920151a60116e502591c33f0241e#code
   copies: 1
   admin: '0x99f87af396cfb887e1e7b67a0a584922ccc9e2a5'
@@ -133,6 +134,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Clone delegates to TokenERC721 with all gas; mintWithSignature recovers via ecrecover (lines 215-234, 335-337); node: name, 2 EOA minters, mints 0x2c4510f8 with ~10k gas margin"
   claims: "16b1ffa64c9d6316685dd3492b070940f6ec5620271af8a708a7db694101e3a9"
+- who: "skylenet:T-01a26bac-af94-7449-be75-3f3557f17c7c, Z.ai GLM"
+  date: 2026-12-12
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the clone forwards all gas to the verified implementation whose signed-mint recovery is read in source; both minters are code-less and both cited mints succeeded"
+  claims: "36563d36231f2af4438b059dfd176fb4e9724e2b45801e12e4ae2d817b41408a"
 related: []
 ---
 

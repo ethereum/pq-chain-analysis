@@ -12,7 +12,8 @@ as_of: 2026-11-18
 block: 26438999
 contract:
   address: '0xd3874da9a159c1cf2ccf2bce0bf11c6115549c19'
-  code: bytecode
+  name: "Euro"
+  code: verified
   code_url: https://etherscan.io/address/0xd3874da9a159c1cf2ccf2bce0bf11c6115549c19#code
   copies: 4
   family: 107670bf969c4b7828ea5e32e3453b70
@@ -114,6 +115,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: bytecode compares the ecrecover result with the owner (Permittable: Invalid signature), no ERC-1271 bytes; a direct approve from any address returned true at the block"
   claims: "86b0b92372c9f55eefd3f367b49342ebf5b83aa9131673ceed06ee52c1fc6cf6"
+- who: "skylenet:T-01a26bac-af94-7449-be75-3f3557f17c7c, Z.ai GLM"
+  date: 2026-12-12
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: permit's all-gas owner-bound recovery with its invalid-signature text, both absent ERC-1271 forms and the direct approve are checked at the block"
+  claims: "51cbdf2aecf7b03d0c16938f756c263ce0515546cc51838a3f1e47debbec9d59"
 related: []
 ---
 
@@ -129,7 +136,7 @@ The Elastic Euro token lets a holder approve a spender with an ECDSA-signed perm
 
 ### Mechanism
 
-The code is unverified. The dispatcher has permit (0xd505accf). Its body calls the ecrecover precompile (address 1) by STATICCALL with all remaining gas (GAS), then requires the recovered address to equal the owner argument (revert "Permittable: Invalid signature"), and to be non-zero ("Permittable: Zero address"), then checks the deadline. There is no ERC-1271 selector in the code, so a holder whose account has real code has no signed path. approve (0x095ea7b3), increaseAllowance and decreaseAllowance remain as direct calls. The second STATICCALL opcode in the disassembly sits in the compiler metadata, not in code.
+The code was read from bytecode. The dispatcher has permit (0xd505accf). Its body calls the ecrecover precompile (address 1) by STATICCALL with all remaining gas (GAS), then requires the recovered address to equal the owner argument (revert "Permittable: Invalid signature"), and to be non-zero ("Permittable: Zero address"), then checks the deadline. There is no ERC-1271 selector in the code, so a holder whose account has real code has no signed path. approve (0x095ea7b3), increaseAllowance and decreaseAllowance remain as direct calls. The second STATICCALL opcode in the disassembly sits in the compiler metadata, not in code.
 
 ### Checks
 

@@ -22,6 +22,7 @@ contract:
   admin: '0x1d806d0e3c7df74c14a49d58de98c189614e1768'
 value:
   usd: 883928
+  whose: users
   basis: held
 activity:
   txs_90d: 8848
@@ -92,6 +93,15 @@ checks:
   for:
   - evidence-2
   - what
+- id: whose
+  call: '0xca11bde05977b3631167028862be2a173976ca11'
+  fn: getEthBalance(address)(uint256)
+  args:
+  - '0x972a7a92d92796a98801a8818bcf91f1648f2f68'
+  is: '3464377993301292'
+  says: the contract holds this ETH at the block, the funds it pays out to its users
+  for:
+  - whose
 sources:
 - study: top-callers-classification
   who: hand classification (Claude Opus agents reading verified source and bytecode)
@@ -99,7 +109,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: ''
-reviews: []
+reviews:
+- who: "skylenet:T-01a26d6e-b342-73c9-916e-f51c5f3dc32d, DeepSeek"
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: whose=users holds: the contract holds this ETH at the block, the funds it pays out to its users, and the new check re-ran ok at the block; the rest of the card is unchanged and its checks re-ran ok."
+  claims: "74512f0a1d0cab0815dfa450718fa31dbc4a3be5ebac7cee5dc4f0cac60b099e"
 related: []
 ---
 
@@ -128,3 +144,4 @@ withdraw(WithdrawalCommand) and mintWithSignature(MintCommand) look up epochGrou
 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-13: whose: users (task #2283).

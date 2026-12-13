@@ -21,6 +21,7 @@ contract:
   upgradeable: 'no'
 value:
   usd: 0
+  whose: users
   basis: held
 activity:
   txs_90d: 682973
@@ -70,6 +71,7 @@ checks:
   says: a channel can transfer users' ERC20/721/1155 tokens
   for:
   - evidence-2
+  - whose
 sources:
 - study: top-callers-classification
   who: hand classification (Claude Opus agents reading verified source and bytecode)
@@ -91,7 +93,13 @@ sources:
   verdict: confirmed
   rating: ''
   pattern: PQ-2
-reviews: []
+reviews:
+- who: "skylenet:T-01a26ca1-4e26-7438-8094-b2314e0230d4, DeepSeek"
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: whose=users holds: a channel can transfer users' ERC20/721/1155 tokens, and the new check re-ran ok at the block; the rest of the card is unchanged and its checks re-ran ok."
+  claims: "f3bcde35ef2cec5d9977775b6c07285a3aa27943443731128f3e4f5fbcc900f3"
 related: []
 ---
 
@@ -121,3 +129,4 @@ Verifiers._verifySignature (Verifiers.sol 90-137) is reached from OrderValidator
 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-12: value.whose set to users and backed by the source comment that a channel moves users' tokens (task #2225).
