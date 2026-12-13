@@ -3,8 +3,8 @@ id: wbtc-2260fac5-custodian-keys
 format: 2
 title: WBTC mints on two of its custodian wallet's three keys
 status: candidate
-severity: MEDIUM
-justification: Two forged custodian keys confirm a mint of unbacked WBTC; the WBTC DAO's 5-of-9 multisig can set a new custodian.
+severity: LOW
+justification: One known multisig can replace the custodian with one call, so the fix needs no protocol change.
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -13,7 +13,7 @@ block: 26614000
 contract:
   address: "0x2260fac5e5542a773aa44fbcfedf7c193bc2c599"
   name: "WBTC"
-  project: wbtc
+  project:
   label:
   code: verified
   code_url: https://etherscan.io/address/0x2260fac5e5542a773aa44fbcfedf7c193bc2c599#code
@@ -24,13 +24,13 @@ contract:
   admin: "0xca06411bd7a7296d7dbdd0050dfc846e95febeb7"
 value:
   usd: 5609165030
-  whose: mixed
+  whose: users
   basis: market-cap
 activity:
   txs_90d:
   last:
 impact: funds-loss
-action: Set a custodian contract that verifies post-quantum signatures, through the WBTC DAO's 5-of-9 multisig.
+action: Replace the custodian with a contract that verifies post-quantum signatures, using the 5-of-9 multisig that owns the member list.
 evidence_level: source
 primitive: ecrecover
 checks:
@@ -120,8 +120,8 @@ checks:
 - id: signer-2-key
   nonce: '0x7ae2ccba98e20daa6f6271cdf97a79c0274856f7'
   min: 1
-  says: one signer has sent transactions, so its public key is on chain
-  for: [evidence-2]
+  says: the third signer has sent transactions, so its public key is on chain
+  for: [notes]
 - id: members-owner
   call: '0x3e8640574aa764763291ed733672d3a105107ac5'
   fn: owner()(address)
@@ -163,31 +163,88 @@ checks:
   fn: symbol()(string)
   is: 'WBTC'
   says: the token's on-chain symbol is WBTC
-  for: [project]
-- id: btc-price
-  call: '0xf4030086522a5beea4988f8ca5b36dbc97bee88c'
-  data: '0xfeaf968c'
-  is: '0x0000000000000000000000000000000000000000000000070000000000006c6e00000000000000000000000000000000000000000000000000000457a7d69f72000000000000000000000000000000000000000000000000000000006b1d2c59000000000000000000000000000000000000000000000000000000006b1d2c6b0000000000000000000000000000000000000000000000070000000000006c6e'
-  says: BTC/USD is $47,745.25 at the block, the price the supply is valued at
-  for: [justification, notes]
+  for: [what, evidence-3]
+- id: minting-open
+  call: '0x2260fac5e5542a773aa44fbcfedf7c193bc2c599'
+  fn: mintingFinished()(bool)
+  is: false
+  says: the token's minting is not finished, so a confirmed request still mints
+  for: [what, justification]
+- id: controller-owner-threshold
+  call: '0x972eed35781f09987a5c40f761f6a24623c570de'
+  fn: required()(uint256)
+  is: '6'
+  says: the controller's owner multisig needs six owner approvals
+  for: [notes]
+- id: controller-owner
+  call: '0xca06411bd7a7296d7dbdd0050dfc846e95febeb7'
+  fn: owner()(address)
+  is: '0x972eed35781f09987a5c40f761f6a24623c570de'
+  says: the controller's owner is the 0x972eed35 multisig
+  for: [notes]
+- id: token-owner
+  call: '0x2260fac5e5542a773aa44fbcfedf7c193bc2c599'
+  fn: owner()(address)
+  is: '0xca06411bd7a7296d7dbdd0050dfc846e95febeb7'
+  says: the token's owner, the only address that may mint, is the controller
+  for: [what, notes]
+- id: controller-factory
+  call: '0xca06411bd7a7296d7dbdd0050dfc846e95febeb7'
+  fn: factory()(address)
+  is: '0xe5a5f138005e19a3e6d0fe68b039397eeef2322b'
+  says: the controller mints for this factory
+  for: [what, evidence-1, notes]
+- id: controller-members
+  call: '0xca06411bd7a7296d7dbdd0050dfc846e95febeb7'
+  fn: members()(address)
+  is: '0x3e8640574aa764763291ed733672d3a105107ac5'
+  says: the controller's members list is this contract
+  for: [what, evidence-1, notes]
+- id: factory-controller
+  call: '0xe5a5f138005e19a3e6d0fe68b039397eeef2322b'
+  fn: controller()(address)
+  is: '0xca06411bd7a7296d7dbdd0050dfc846e95febeb7'
+  says: the factory mints through this controller
+  for: [what, notes]
+- id: signer-0-code
+  code: '0x8775ed5a9f67f90a017afb46980bfdae423dd41c'
+  is: empty
+  says: the first signer is a plain account, not a contract
+  for: [evidence-2]
+- id: signer-1-code
+  code: '0x42ff8ce0f79b69993893cef89412a4c48b7d29af'
+  is: empty
+  says: the second signer is a plain account, not a contract
+  for: [evidence-2]
+- id: signer-2-code
+  code: '0x7ae2ccba98e20daa6f6271cdf97a79c0274856f7'
+  is: empty
+  says: the third signer is a plain account, not a contract
+  for: [evidence-2]
 sources:
 - who: "skylenet:T-01a26a97-2c6f-7080-a150-76f0457e366f, DeepSeek"
   date: 2026-12-12
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:01a257fe, Claude"
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Factory.sol 261-264 and 363-370 gate mints on Members.isCustodian; the custodian() call is the 2-of-3 ecrecover WalletSimple; setCustodian is onlyOwner with the 5-of-9 owner read."
+  claims: "97e35fcf547a7817159ed3f79bd7fe3b931dda3e673f05c9bbd8985b74392d42"
 related: []
 ---
 
 ## What happens
 
-WBTC mints when a merchant asks and the custodian confirms the request; the custodian is one address, a WalletSimple that needs two of its three signers. A quantum attacker who forges two of those keys mints unbacked WBTC and dilutes every holder. The WBTC DAO's 5-of-9 multisig sets the custodian.
+WBTC mints when a merchant asks and the custodian confirms; the custodian is a wallet needing two of its three signers. A quantum attacker forging two of those keys could confirm mints no BTC backs. The 5-of-9 multisig that owns the member list can name a new custodian with one call.
 
 ## Evidence
 
 - [confirmMintRequest](https://etherscan.io/address/0xe5a5f138005e19a3e6d0fe68b039397eeef2322b#code) mints only for the custodian, and the members list holds one custodian address.
-- [The custodian](https://etherscan.io/address/0xb0f42d187145911c2ad1755831aded125619bd27#code) is a WalletSimple that needs two of three ECDSA signatures.
-- [WBTC](https://etherscan.io/token/0x2260fac5e5542a773aa44fbcfedf7c193bc2c599) has 117,481.12 tokens outstanding, about $5.61B at the block's BTC price: an upper bound, not funds held.
+- [The custodian](https://etherscan.io/address/0xb0f42d187145911c2ad1755831aded125619bd27#code) is a WalletSimple that needs two signatures, recovered with ECDSA; its three signers are plain accounts.
+- [WBTC](https://etherscan.io/token/0x2260fac5e5542a773aa44fbcfedf7c193bc2c599) has 117,481.12 tokens outstanding: an upper bound on what a forged mint dilutes, not funds held.
 
 ## Reviewer notes
 
@@ -195,17 +252,19 @@ WBTC mints when a merchant asks and the custodian confirms the request; the cust
 
 WBTC at 0x2260fac5 is a plain ERC20 (WBTC.sol) whose `mint` (lines 371-377) requires `msg.sender == owner` and `mintingFinished` false; its owner is the Controller at 0xca06411b. `Controller.mint` (Controller.sol 767-770) is `onlyFactory` and calls the token's mint; its factory is 0xe5a5f138. The Factory's `confirmMintRequest` (Factory.sol 363-370) is `onlyCustodian` and mints the merchant's request. The custodian is defined by the Members contract at 0x3e864057: one `custodian` address (line 272), and `isCustodian` is `addr == custodian` (lines 312-313), set by the members' owner with `setCustodian` (line 284).
 
-At the block the custodian is 0xb0f42d18, a WalletSimple with three signers that needs two signatures for every spend (WalletSimple.sol line 9) and recovers the second with `ecrecover` (line 265). Its signers are 0x8775ed5a, 0x42ff8ce0 and 0x7ae2ccba; the last has sent transactions, so its key is on chain, and every mint puts two signatures on chain. The members' owner is 0x4dbbbfb0, a Gnosis multisig that needs 5 of its 9 owners (the WBTC DAO), so a new custodian is a five-owner setting.
+At the block the custodian is 0xb0f42d18, a WalletSimple with three signers that needs two signatures for every spend (WalletSimple.sol line 9) and recovers the second with `ecrecover` (line 265). Its signers are 0x8775ed5a, 0x42ff8ce0 and 0x7ae2ccba; all three are plain accounts and the last has sent transactions, so its key is on chain. The members' owner is 0x4dbbbfb0, a multisig that needs 5 of its 9 owners, so a new custodian is one call by one known multisig.
 
-The Controller's own owner is 0x972eed35, a 6-of-10 multisig, and the token has no proxy; the custodian is the live mint gate.
+The Controller's owner is 0x972eed35, a multisig needing six owner approvals; the token's minting is not finished and it is not paused, so the custodian is the live mint gate.
 
 ### Checks
 
-Read at block 26,614,000: the verified source of the token (WBTC.sol), the Controller, the Factory, the Members contract and the custodian (WalletSimple.sol), `custodian()`, `signers(0..2)`, one signer's nonce, `owner()`, `required()` and `getOwners()` on the members' multisig, `paused()`, `totalSupply()`, `decimals()`, `symbol()` and the Chainlink BTC/USD feed. Ruled out: a second custodian, a mint path outside the Factory, and a paused token.
+Read at block 26,614,000: the verified source of the token (WBTC.sol), the Controller, the Factory, the Members contract and the custodian (WalletSimple.sol), `custodian()`, `signers(0..2)`, one signer's nonce, `owner()`, `required()` and `getOwners()` on the members' multisig, `paused()`, `totalSupply()`, `decimals()`, `symbol()`, `mintingFinished()` and the controller's owner.  The token's owner, the controller's `factory()` and `members()` and the factory's `controller()` are read by calls.
 
 ### History
 
 - 2026-12-12: scaffolded by tools/new_finding.py at block 26614000; judgment written from the verified source and the reads above.
+- 2026-12-12: #2148: MEDIUM to LOW (rubric step 3, ruling on #1838: one known multisig replaces the custodian with one setting); project emptied (no check names a team); signer code checks added; price figure dropped.
+- 2026-12-12: #2148: after a rejection (unproven), added calls for the token's owner, the controller's factory and members, and the factory's controller; deleted the unbacked 'ruled out' sentence.
 
 ### Questions
 
