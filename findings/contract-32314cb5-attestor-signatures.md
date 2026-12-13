@@ -2,7 +2,7 @@
 id: contract-32314cb5-attestor-signatures
 format: 2
 title: Deposit registry marks deposits on one attestor signature
-status: candidate
+status: confirmed
 severity: LOW
 justification: One forged attestor key plus the owner's approval marks a deposit; the registry's owner or guardian can revoke it.
 category: quantum-exposure
@@ -172,19 +172,75 @@ checks:
   reverts_with: '0x713a9faa'
   says: the same call reverts when the registry does not list the signer
   for: [notes]
+- id: attestor-1
+  call: '0xbd9339224dff7c88e8ebefabe97bd86d63c746c9'
+  fn: isAttestor(address)(bool)
+  args:
+  - '0xf6bdf2566daf51539ab4cc0115f41d76cf8088e1'
+  is: true
+  says: the registry lists 0xf6bdf256 as an attestor at the block
+  for:
+  - what
+  - notes
+- id: attestor-2
+  call: '0xbd9339224dff7c88e8ebefabe97bd86d63c746c9'
+  fn: isAttestor(address)(bool)
+  args:
+  - '0xedefa670c4bc934524d38664ada037d85be13d7d'
+  is: true
+  says: and 0xedefa670
+  for:
+  - what
+  - notes
+- id: attestors-added
+  logs: '0xbd9339224dff7c88e8ebefabe97bd86d63c746c9'
+  topic: '0x945c4a21d3fce955d17e31fcc471734b3d754c032b3805b02fe75d89c29b2a3a'
+  from: 26536498
+  to: 26538497
+  count: 2
+  says: the registry added two attestors in its first 2,000 blocks
+  for:
+  - notes
+- id: attestor-1-code
+  code: '0xf6bdf2566daf51539ab4cc0115f41d76cf8088e1'
+  is: empty
+  says: the first attestor is an account without code
+  for:
+  - notes
+- id: attestor-2-code
+  code: '0xedefa670c4bc934524d38664ada037d85be13d7d'
+  is: empty
+  says: so is the second
+  for:
+  - notes
+- id: clone-usdt
+  call: '0xdac17f958d2ee523a2206206994597c13d831ec7'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0x32314cb5d9d2facd281722d1b357cfa85ac090f6'
+  is: 0
+  says: the clone holds no USDT at the block
+  for:
+  - notes
 sources:
 - who: "skylenet:T-01a25b90-97ea-7272-b943-a895a55a9cab"
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
   pattern: PQ-5
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Fork runs pass 0x6bf8a4b4 on one attestor signature with owner approval and refuse an unlisted signer; two attestors are listed (isAttestor, AttestorAdded logs); retired is unset."
+  claims: "f1ee138aa112ae692cfeb083f5934d8de9b20fe8a310452a4c513896853751f1"
 related: []
 ---
 
 ## What happens
 
-A signed call marks a deposit as processed once the owner approves it and one attestor signs it. The registry only checks that the signer is a listed attestor. No count of attestors is required, so one forged attestor key with the owner's approval marks a deposit.
+A signed call marks a deposit as processed once the owner approves it and one attestor signs it. The registry only checks that the signer is a listed attestor. Two attestors are registered, and no count of them is required, so one forged attestor key with the owner's approval marks a deposit.
 
 ## Evidence
 
@@ -194,7 +250,7 @@ A signed call marks a deposit as processed once the owner approves it and one at
 
 ### Mechanism
 
-An EIP-1167 clone of 0x3b76db8a with 0x02b51336 appended (the header's admin), so nothing can upgrade it. The entry that marks a deposit processed is 0x6bf8a4b4 (dispatcher pc 0x00dc, body at pc 0x07b5). Its guards, read in the disassembly and run on a local fork: a retired flag in slot 0 must be unset; the owner's approval must pass (the owner 0x02b51336 holds EIP-7702 delegation code, so a call to its code is made); one attestor signature must recover to a signer that the message lists (up to four listed, chosen by the submitter) and that the registry 0xbd933922 isAttestor says is registered; then slot 1 keyed by the deposit id is set (the getter isDepositProcessed reads it) and a token call follows. A single attestor signature is accepted whatever the listed count, so the registry's threshold is one. Entry 0xea307ff2 takes one attestor signature and no owner approval; its code writes slot 0 (disassembly and a local trace: write at pc 0xd23), the flag that stops the deposit entry, so one attestor key could also retire the module. The checks show the signature leg only; the write itself is not a check.
+An EIP-1167 clone of 0x3b76db8a with 0x02b51336 appended (the header's admin), so nothing can upgrade it. The entry that marks a deposit processed is 0x6bf8a4b4 (dispatcher pc 0x00dc, body at pc 0x07b5). Its guards, read in the disassembly and run on a local fork: a retired flag in slot 0 must be unset; the owner's approval must pass (the owner 0x02b51336 holds EIP-7702 delegation code, so a call to its code is made); one attestor signature must recover to a signer that the message lists (up to four listed, chosen by the submitter) and that the registry 0xbd933922 isAttestor says is registered; then slot 1 keyed by the deposit id is set (the getter isDepositProcessed reads it) and a token call follows. A single attestor signature is accepted whatever the listed count, so the registry's threshold is one. Entry 0xea307ff2 takes one attestor signature and no owner approval; its code writes slot 0 (disassembly and a local trace: write at pc 0xd23), the flag that stops the deposit entry, so one attestor key could also retire the module. The checks show the signature leg only; the write itself is not a check. The registry added two attestors at its deployment (both accounts without code, both still listed); the path is live: retired is unset. The clone holds no USDT at the block; its one outgoing transfer, 1 USDT to the owner in 0xae6fe75b, came through 0xeab4fcba, not through the signed entry.
 
 ### Checks
 
@@ -208,7 +264,4 @@ An EIP-1167 clone of 0x3b76db8a with 0x02b51336 appended (the header's admin), s
 - 2026-12-11: second reading (#1386): runtime read from the node at the block and matched; compare target and guard traced in the disassembly; question narrowed.
 - 2026-12-11: rebased on #1563's reading; this reading takes the clone shape (proxy_of); the attestor reads are not used, since 0xbd933922 is the registry.
 - 2026-12-11: #1841: answered the question: 0x6bf8a4b4 marks a deposit processed; it needs the owner's approval plus one registered attestor, no threshold. Differential runs on a local fork, expressed as call checks.
-
-### Questions
-
-- Whether any attestor is registered at the block (the registry has no enumerator), and what tokens the clone holds. The entry calls a token after marking; this was seen in a local trace only, so the card makes no claim about a payout.
+- 2026-12-13: #1974 (parithosh:01a257b2-46d3): answered the question: two attestors are registered (AttestorAdded logs, isAttestor), the clone holds no USDT; checks added. Confirmed.
