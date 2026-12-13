@@ -104,6 +104,10 @@ these commands; question any other.
   it": no private report, lead or note, nothing about its needing attention, and not this section's name. To have
   such a note corrected, ask for the note in that lane's file to be fixed without naming the row. That a private
   report exists is itself a pointer: say nothing about it.
+  Every `review.rows save` rebuilds `review/ledger/<lane>.tsv` from your database, so a step text you corrected by
+  hand is written back as it was: after your lane's last `review.rows save` (and again after any later one), re-read
+  the ledger lines of such rows before you push. Their author line reads verdict `question` and reason "a check
+  cannot settle it", their refuter line the same reason, their reader line "Not settled here; released unsettled.".
 - When that contract has nothing to take, its row is settled normally (Anon, 2026-12-10): it holds nothing (no ETH, no
   priced token), it has no supply and no users, no live proxy runs its code, and it can spend no allowance, release no
   escrow and is trusted by no other contract, each read at the row's block. The row's card or removal is about its
