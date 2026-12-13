@@ -2,7 +2,7 @@
 id: worldlibertyfinancialv4-da5e1988-sender-gas-limits
 format: 2
 title: WLFI vesting election fails under EIP-8151 at its sender's gas limit
-status: confirmed
+status: candidate
 severity: LOW
 justification: 'A sender''s gas limit fixes it: the same call succeeds with more gas.'
 category: breaks-at-activation
@@ -131,6 +131,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: world-liberty-financial: WorldLibertyFinancialV4.sol:12 reads \"@title WorldLibertyFinancialV4\"; 4 checks and the header facts hold on the node, 3 replays or refs not re-run here"
   claims: "f9fd2a108885babf115d4fce0c2dab7e473f4acf4e4b53737c3b663bde524e72"
+- who: "skylenet:T-01a26d6e-b342-73c9-916e-f51c5f3dc32d, DeepSeek"
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: candidate: every stated claim holds; value.whose could not be established from the code and the chain, so it is empty and the open question records what is missing."
+  claims: "51c8868830d293c84e7430e25e6c5528d8cd60d0e5d64423ea7226a2437edb3f"
 related: []
 ---
 
@@ -161,3 +167,8 @@ electVestingUpdate (WorldLibertyFinancialV3.sol lines 66-73) hashes the election
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-02: reviewed again and rewritten from checks that were re-run.
 - 2026-12-09: team name checked for #582.
+- 2026-12-13: back to candidate: whose not established (task #2283).
+
+### Questions
+
+- Whose money does the header's value describe? No ETH or priced-token balance is found at this address at the block, and no check shows a deposit or payout, so whose it is cannot be established.

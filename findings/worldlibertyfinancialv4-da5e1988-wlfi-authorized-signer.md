@@ -2,7 +2,7 @@
 id: worldlibertyfinancialv4-da5e1988-wlfi-authorized-signer
 format: 2
 title: WLFI token trusts one ECDSA voucher key a quantum attacker could recover
-status: confirmed
+status: candidate
 severity: LOW
 justification: A forged voucher only opens the caller's own allocation; World Liberty's Safe fixes it by upgrading
   the token.
@@ -75,7 +75,13 @@ sources:
   by: ai-assisted
   verdict: confirmed
   rating: LOW
-reviews: []
+reviews:
+- who: "skylenet:T-01a26d6e-b342-73c9-916e-f51c5f3dc32d, DeepSeek"
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: candidate: every stated claim holds; value.whose could not be established from the code and the chain, so it is empty and the open question records what is missing."
+  claims: "8d04819387390e54047efe16f909af3a833fa3fdf419dcce27c3b7c1eb542097"
 related: []
 ---
 
@@ -106,3 +112,8 @@ activateAccount / activateAccountAndClaimVest (WorldLibertyFinancialV2.sol 221-2
 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-13: back to candidate: whose not established (task #2283).
+
+### Questions
+
+- Whose money does the header's value describe? No ETH or priced-token balance is found at this address at the block, and no check shows a deposit or payout, so whose it is cannot be established.
