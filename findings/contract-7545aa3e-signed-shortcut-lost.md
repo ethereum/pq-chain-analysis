@@ -139,7 +139,27 @@ sources:
   date: 2026-11-19
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: r-7545aa3e, the row's refuter
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection
+- who: reader-68, the reader who settled the row
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 're-rated: Noop (NOOP) token (unverified, OpenZeppelin 5.x ERC20Permit by its error selectors): permit recovers
+    with an all-gas ecrecover and accepts only the owner argument, no ERC-1271; direct approve works. Live: permit''s
+    only guards are deadline, nonce and signature; no pause, proxy or upgrade. In use: issuer 0x3834…721e returns
+    it from token(). PQ-19, INFORMATIONAL (re-rated from LOW), candidate (bytecode). Refuter agrees.'
+- who: "reader-68"
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: permit at 0x17b checks only deadline, nonce and ecrecover==owner then calls _approve (0xb3b) with no other guard; approve passes CALLER; no 1271, pause or upgrade: path live"
+  claims: "19e534c9cd6f84efcc62c30b2ce88f1ae6673cf220003d1a96241e80dad0306d"
 related: []
 ---
 
@@ -170,4 +190,4 @@ Unverified bytecode, read from the disassembly. permit (0xd505accf, entry 0x17b)
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
-- 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-13: reviewed again and rewritten from checks that were re-run.
