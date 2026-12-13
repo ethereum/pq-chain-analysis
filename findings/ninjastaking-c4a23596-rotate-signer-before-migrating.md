@@ -21,6 +21,7 @@ contract:
   upgradeable: 'no'
 value:
   usd: 0
+  whose: users
   basis: held
 activity:
   txs_90d: 0
@@ -148,6 +149,7 @@ checks:
   - evidence-2
   - justification
   - what
+  - whose
 - id: admin-holds
   call: '0xc4a23596c27e1fe16b55d263bfa0bd8f15bcd92c'
   fn: hasRole(bytes32,address)(bool)
@@ -246,6 +248,7 @@ checks:
   says: no staker is registered at the block
   for:
   - evidence-3
+  - whose
 - id: nft-held
   call: '0x8c186802b1992f7650ac865d4ca94d55ff3c0d17'
   fn: balanceOf(address)(uint256)
@@ -297,7 +300,7 @@ reviews:
   date: 2026-12-13
   by: ai-assisted
   verdict: confirmed
-  note: agree, no objection
+  note: agree, no objection (the card was edited after this answer)
 - who: reader-70, the reader who settled the row (also its author)
   date: 2026-12-13
   by: ai-assisted
@@ -306,17 +309,19 @@ reviews:
   note: 'kept: NinjaStaking (verified, 16,498 bytes): stakeWithConfig, extendWithConfig and unlockWithOperatorPermit
     recover with ECDSA and require hasRole(OPERATOR_ROLE, signer); the role is held by 0x4ca70303...3415, an account
     with no code and nonce 3, which also holds DEFAULT_ADMIN_ROLE and can grant the role to a new key. Kept PQ-17,
-    INFORMATIONAL, impact liveness: plain stake, unstake and extend need no signature, the contract holds nothing
-    and has no stakers at the block, so only the custom-period and operator paths die when the key''s account takes
-    real code. Fix: grant the role to a new key before the holder''s account takes real code. Corrections from the
-    first refuter: the first sentence now says a custom-period extension rather than extending, and the mechanism
-    says plain stake, unstake and extend need no signature. The second refuter agreed on the corrected text.'
+    INFORMATIONAL, impact liveness, whose users (the stakers'' tokens are what the custom-period paths move): plain
+    stake, unstake and extend need no signature, the contract holds nothing and has no stakers at the block, so
+    only the custom-period and operator paths die when the key''s account takes real code. Fix: grant the role to
+    a new key before the holder''s account takes real code. Corrections from the first refuter: the first sentence
+    now says a custom-period extension rather than extending, and the mechanism says plain stake, unstake and extend
+    need no signature; the second refuter agreed. The row was reopened once to add value.whose, which the gate needs
+    on a confirmed card.'
 - who: "reader-70"
   date: 2026-12-13
   by: ai-assisted
   verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: Every claim re-runs: the three source sites that recover with ECDSA and check OPERATOR_ROLE, the role constant, the holder's empty code and nonce, its DEFAULT_ADMIN_ROLE, a refused signature from a key without the role and an accepted one with the role slot set, a zero-recovery revert, the plain unsigned calls, the empty holdings, the empty EIP-1967 slot and the all-gas ecrecover. PQ-17 INFORMATIONAL follows: a role-held signer key its holder must rotate before migrating."
-  claims: "2eb27fcd9e47e7b72291011c31725558d5b5dcdf75c03a8a6a6b794c2fe8c6d7"
+  note: "tools/verify_card.py, another model, from --prepare: Every claim re-runs: the three source sites that recover with ECDSA and check OPERATOR_ROLE, the role constant, the holder's empty code and nonce, its DEFAULT_ADMIN_ROLE, a refused signature from a key without the role and an accepted one with the role slot set, a zero-recovery revert, the plain unsigned calls, the empty staker set and holdings, the empty EIP-1967 slot and the all-gas ecrecover. PQ-17 INFORMATIONAL follows: a role-held signer key its holder must rotate before migrating."
+  claims: "4d31945b634e2ac55d09e4dfb18d993ff45f6e2f2041d80ac99533042cd63e79"
 related: []
 ---
 
