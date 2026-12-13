@@ -599,7 +599,7 @@ at	key	who	step	outcome	detail
 2026-12-10T21:24:39Z	rotate-signer-before-migrating|0x0949bf3d87f4204e5b8fe253d2592aceea952f5e	reader-49	file	moved	findings/contract-0949bf3d-signed-shortcut-lost.md
 2026-12-10T21:24:39Z	rotate-signer-before-migrating|0x6598d29b85f3e4684cbf464eeb52873173e6a732	reader-49	file	re-rated	findings/contract-6598d29b-rotate-signer-before-migrating.md
 2026-12-13T00:56:38Z	7702-own-key-only|0x039e22c30dc5ff95be77ab027f7573abc67b8732	reader-49	take		
-2026-12-13T00:58:10Z	7702-own-key-only|0x039e22c30dc5ff95be77ab027f7573abc67b8732	a-039e22c3	author	question	a check cannot settle it
-2026-12-13T00:58:54Z	7702-own-key-only|0x039e22c30dc5ff95be77ab027f7573abc67b8732	reader-49	author	question	a check cannot settle it
+2026-12-13T00:58:10Z	7702-own-key-only|0x039e22c30dc5ff95be77ab027f7573abc67b8732	a-039e22c3	author	question	question
+2026-12-13T00:58:54Z	7702-own-key-only|0x039e22c30dc5ff95be77ab027f7573abc67b8732	reader-49	author	question	question
 2026-12-13T00:59:47Z	7702-own-key-only|0x039e22c30dc5ff95be77ab027f7573abc67b8732	r-039e22c3	refuter	disagree	a check cannot settle it
 2026-12-13T01:00:03Z	7702-own-key-only|0x039e22c30dc5ff95be77ab027f7573abc67b8732	reader-49	reader	question	Not settled here; released unsettled.
