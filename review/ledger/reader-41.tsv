@@ -181,10 +181,10 @@ at	key	who	step	outcome	detail
 2026-12-11T22:01:36Z	rotate-signer-before-migrating|0xfdb0ea8ab08212a1fffdb35afacf37c3857083ca	reader-41	take		
 2026-12-11T22:01:36Z	signed-shortcut-lost|0x3d55c57539a37e078158ab387c2e169958b9d0ca	reader-41	take		
 2026-12-11T22:04:49Z	signed-shortcut-lost|0x3d55c57539a37e078158ab387c2e169958b9d0ca	a-3d55c575	author	finding	confirmed INFORMATIONAL PQ-19 as depositcontract-3d55c575-signed-shortcut-lost
-2026-12-11T22:05:09Z	rotate-signer-before-migrating|0xfdb0ea8ab08212a1fffdb35afacf37c3857083ca	a-fdb0ea8a	author	finding	confirmed MEDIUM PQ-15 as serverregistry-fdb0ea8a-signature-rechecked
+2026-12-11T22:05:09Z	rotate-signer-before-migrating|0xfdb0ea8ab08212a1fffdb35afacf37c3857083ca	a-fdb0ea8a	author	question	a check cannot settle it
 2026-12-11T22:17:26Z	rotate-signer-before-migrating|0x89a7f6bf7baabc39456856a2f563ebb5c8239c30	a-89a7f6bf	author	finding	candidate INFORMATIONAL PQ-17 as contract-89a7f6bf-rotate-signer-before-migrating
 2026-12-11T22:20:08Z	signed-shortcut-lost|0x3d55c57539a37e078158ab387c2e169958b9d0ca	r-3d55c575	refuter	agree	
-2026-12-11T22:20:11Z	rotate-signer-before-migrating|0xfdb0ea8ab08212a1fffdb35afacf37c3857083ca	r-fdb0ea8a	refuter	agree	
+2026-12-11T22:20:11Z	rotate-signer-before-migrating|0xfdb0ea8ab08212a1fffdb35afacf37c3857083ca	r-fdb0ea8a	refuter	agree	a check cannot settle it
 2026-12-11T22:20:33Z	rotate-signer-before-migrating|0x89a7f6bf7baabc39456856a2f563ebb5c8239c30	r-89a7f6bf	refuter	agree	
 2026-12-11T22:20:56Z	rotate-signer-before-migrating|0xfdb0ea8ab08212a1fffdb35afacf37c3857083ca	reader-41	reader	question	Not settled here; released unsettled.
 2026-12-11T22:20:57Z	signed-shortcut-lost|0x3d55c57539a37e078158ab387c2e169958b9d0ca	reader-41	reader	kept	Deposit contract proxy 0x3d55c575: NRT's permit recovers the holder with ECDSA only, no ERC-1271 path, while approve() sets the same allowance directly. INFORMATIONAL PQ-19. Path dormant at the block: NRT's totalSupply is 0 and the implementation has no mint selector (deposit only moves USDT); only an upgrade through ProxyAdmin 0xa56c, owned by the live account 0x3d67, could add one. Holds 90 USDT (its only received token) and no ETH, the operator's. Refuter agreed; no corrections.
@@ -224,10 +224,10 @@ at	key	who	step	outcome	detail
 2026-12-11T23:00:45Z	rotate-signer-before-migrating|0x8dd429c89ea42dcd59183a382b53ba5e5d3d2cdd	reader-41	take		
 2026-12-11T23:02:16Z	rotate-signer-before-migrating|0x177ef8787ceb5d4596b6f011df08c86eb84380dc	r-177ef878-2	refuter	agree	
 2026-12-11T23:03:02Z	rotate-signer-before-migrating|0x8dd429c89ea42dcd59183a382b53ba5e5d3d2cdd	a-8dd429c8	author	finding	confirmed INFORMATIONAL PQ-17 as mekadragons-8dd429c8-rotate-signer-before-migrating
-2026-12-11T23:03:48Z	rotate-signer-before-migrating|0x60020f5f6cc376efbbf3bd1c2c1afb335ffeeddd	a-60020f5f	author	finding	confirmed INFORMATIONAL PQ-19 as multisigwallet-60020f5f-signed-shortcut-lost
+2026-12-11T23:03:48Z	rotate-signer-before-migrating|0x60020f5f6cc376efbbf3bd1c2c1afb335ffeeddd	a-60020f5f	author	question	a check cannot settle it
 2026-12-11T23:04:15Z	rotate-signer-before-migrating|0x177ef8787ceb5d4596b6f011df08c86eb84380dc	reader-41	reader	removed	Removed as not affected: Smilesssvrs 0x177ef878's only signed path, mint, is closed for good. mint first requires 0 < amount <= mintableSupply, and mintableSupply is 0 at block 26438999 (a one-token mint reverts 'Not enough NFTs available' before the signature check); it is set once at deployment (line 80) and only reduced, with checked arithmetic; no setter raises it, there is no delegatecall and the EIP-1967 implementation slot is empty, so nothing can upgrade it. The owner's giveaway mints its last 81 tokens without a signature from giveawaySupply only and cannot reopen the signed mint. Both refuters agreed with no objections.
 2026-12-11T23:06:02Z	rotate-signer-before-migrating|0x8dd429c89ea42dcd59183a382b53ba5e5d3d2cdd	r-8dd429c8	refuter	agree	
-2026-12-11T23:06:10Z	rotate-signer-before-migrating|0x60020f5f6cc376efbbf3bd1c2c1afb335ffeeddd	r-60020f5f	refuter	agree	
+2026-12-11T23:06:10Z	rotate-signer-before-migrating|0x60020f5f6cc376efbbf3bd1c2c1afb335ffeeddd	r-60020f5f	refuter	agree	a check cannot settle it
 2026-12-11T23:06:32Z	rotate-signer-before-migrating|0x60020f5f6cc376efbbf3bd1c2c1afb335ffeeddd	reader-41	reader	question	Not settled here; released unsettled.
 2026-12-11T23:06:33Z	rotate-signer-before-migrating|0x8dd429c89ea42dcd59183a382b53ba5e5d3d2cdd	reader-41	reader	kept	MekaDragons 0x8dd429c8: preMint (gift signer) and the presale (presale signer) check two stored ECDSA signers, without code, with no ERC-1271 path; the live owner 0xbaab can replace either with setGiftAddress or setPresaleAddress. INFORMATIONAL PQ-17 migration notice, re-rated from LOW by its author. preMint is live (no phase, window, pause or supply guard; one claim per sender); the presale ended 2021-12-09 but setUpPresale reopens it; the public sale needs no signature at 0.05 ETH. Holds 0.0495 ETH for the team's payees. Refuter agreed; no corrections.
 2026-12-11T23:08:40Z	rotate-signer-before-migrating|0x16d030982d4c178a84eb0b249cb1dc5403afb595	reader-41	file	kept	findings/vaultimplv1-16d03098-rotate-signer-before-migrating.md
@@ -330,12 +330,12 @@ at	key	who	step	outcome	detail
 2026-12-12T01:43:58Z	signed-shortcut-lost|0x32d05ff2c94e961fcaafa38233be9b94493ec851	reader-41	take		
 2026-12-12T01:46:38Z	rotate-signer-before-migrating|0x2b05c0db05e5f87364a5ac3a396815e981676db2	a-2b05c0db	author	not-affected	not-affected
 2026-12-12T01:46:43Z	signed-shortcut-lost|0x32d05ff2c94e961fcaafa38233be9b94493ec851	a-32d05ff2	author	finding	confirmed INFORMATIONAL PQ-19 as dinodoodscontract-32d05ff2-signed-shortcut-lost
-2026-12-12T01:55:25Z	7702-own-key-only|0xcaceafffeeb1da7d3e60c5d236ab0f35e4079554	a-caceafff	author	finding	confirmed INFORMATIONAL PQ-20 as contract-caceafff-7702-own-key-only
+2026-12-12T01:55:25Z	7702-own-key-only|0xcaceafffeeb1da7d3e60c5d236ab0f35e4079554	a-caceafff	author	question	a check cannot settle it
 2026-12-12T01:57:04Z	rotate-signer-before-migrating|0x2b05c0db05e5f87364a5ac3a396815e981676db2	r-2b05c0db	refuter	agree	
 2026-12-12T01:57:24Z	signed-shortcut-lost|0x32d05ff2c94e961fcaafa38233be9b94493ec851	r-32d05ff2	refuter	agree	
-2026-12-12T01:58:32Z	7702-own-key-only|0xcaceafffeeb1da7d3e60c5d236ab0f35e4079554	r-caceafff	refuter	disagree	what-2: it names only 14.8 USDT and 2.7 USDC as locking, about $17.7 of the $69 held; it should say the account's 0.0119 ETH and tokens, about $69, lock (USDT 14.9, USDC 2.8 rounded)
+2026-12-12T01:58:32Z	7702-own-key-only|0xcaceafffeeb1da7d3e60c5d236ab0f35e4079554	r-caceafff	refuter	disagree	a check cannot settle it
 2026-12-12T01:58:41Z	signed-shortcut-lost|0x32d05ff2c94e961fcaafa38233be9b94493ec851	reader-41	reader	kept	Refuter agreed: INFORMATIONAL PQ-19; relayed call live, direct twins exist, ETH is operator's.
-2026-12-12T01:59:15Z	7702-own-key-only|0xcaceafffeeb1da7d3e60c5d236ab0f35e4079554	reader-41	author	finding	confirmed INFORMATIONAL PQ-20 as contract-caceafff-7702-own-key-only
+2026-12-12T01:59:15Z	7702-own-key-only|0xcaceafffeeb1da7d3e60c5d236ab0f35e4079554	reader-41	author	question	a check cannot settle it
 2026-12-12T01:59:22Z	7702-own-key-only|0xcaceafffeeb1da7d3e60c5d236ab0f35e4079554	reader-41	reader	kept	Refuter objected (what-2 named only USDT/USDC); fixed to say the account's ETH and tokens, about $69, lock. Rest agreed.
 2026-12-12T01:59:42Z	rotate-signer-before-migrating|0x2b05c0db05e5f87364a5ac3a396815e981676db2	r-2b05c0db	refuter	agree	
 2026-12-12T02:00:05Z	rotate-signer-before-migrating|0x2b05c0db05e5f87364a5ac3a396815e981676db2	reader-41	reader	removed	Not affected: presaleMint, the only signed path, needs supply <= constant 600; 909 exist, no burn or upgrade path. Two refuters agreed.
@@ -366,10 +366,10 @@ at	key	who	step	outcome	detail
 2026-12-12T03:27:50Z	signed-shortcut-lost|0xd633587a06e396d8bab8083bb70e0bda31911408	reader-41	take		
 2026-12-12T03:28:47Z	rotate-signer-before-migrating|0x792b8d953ffa5e098011df2f22f35c571e611c76	reader-41	author	finding	candidate INFORMATIONAL PQ-17 as contract-792b8d95-rotate-signer-before-migrating
 2026-12-12T03:30:15Z	signed-shortcut-lost|0xd633587a06e396d8bab8083bb70e0bda31911408	a-d633587a	author	finding	confirmed INFORMATIONAL PQ-19 as boredaperacer-d633587a-signed-shortcut-lost
-2026-12-12T03:31:06Z	rotate-signer-before-migrating|0x178a90ab82027dc49ca07493df48dbfed9f20d2d	a-178a90ab	author	finding	confirmed INFORMATIONAL PQ-17 as farmfolknft-178a90ab-rotate-signer-before-migrating
+2026-12-12T03:31:06Z	rotate-signer-before-migrating|0x178a90ab82027dc49ca07493df48dbfed9f20d2d	a-178a90ab	author	question	a check cannot settle it
 2026-12-12T03:31:54Z	rotate-signer-before-migrating|0x29dab626335bbf4bfdb823683d47085588b99b11	a-29dab626	author	finding	confirmed INFORMATIONAL PQ-17 as upstreamcollectivetoken-29dab626-rotate-signer-before-migrating
 2026-12-12T03:33:50Z	signed-shortcut-lost|0xd633587a06e396d8bab8083bb70e0bda31911408	r-d633587a	refuter	agree	
-2026-12-12T03:34:08Z	rotate-signer-before-migrating|0x178a90ab82027dc49ca07493df48dbfed9f20d2d	r-178a90ab	refuter	agree	
+2026-12-12T03:34:08Z	rotate-signer-before-migrating|0x178a90ab82027dc49ca07493df48dbfed9f20d2d	r-178a90ab	refuter	agree	a check cannot settle it
 2026-12-12T03:35:47Z	rotate-signer-before-migrating|0x29dab626335bbf4bfdb823683d47085588b99b11	r-29dab626	refuter	agree	
 2026-12-12T03:36:03Z	rotate-signer-before-migrating|0x178a90ab82027dc49ca07493df48dbfed9f20d2d	reader-41	reader	question	Not settled here; released unsettled.
 2026-12-12T03:36:04Z	rotate-signer-before-migrating|0x29dab626335bbf4bfdb823683d47085588b99b11	reader-41	reader	kept	Refuter agreed: INFORMATIONAL PQ-17, dormant; member set empty, the owner Safe can add members.
@@ -386,18 +386,18 @@ at	key	who	step	outcome	detail
 2026-12-12T03:56:27Z	rotate-signer-before-migrating|0xbc1f89f2524c3c827e236879d243fdbc5593ca51	reader-41	take		
 2026-12-12T03:58:34Z	rotate-signer-before-migrating|0x0a2e128c8d9839c28a89341e68bce9e4454ecb08	a-0a2e128c	author	finding	confirmed INFORMATIONAL PQ-17 as untld-0a2e128c-rotate-signer-before-migrating
 2026-12-12T03:58:35Z	rotate-signer-before-migrating|0x950a5b17e9eace24c151e4ce679af01d07c6751b	a-950a5b17	author	finding	confirmed INFORMATIONAL PQ-17 as echibi-950a5b17-rotate-signer-before-migrating
-2026-12-12T04:00:11Z	rotate-signer-before-migrating|0xbc1f89f2524c3c827e236879d243fdbc5593ca51	a-bc1f89f2	author	finding	confirmed INFORMATIONAL PQ-17 as clearinghouse-bc1f89f2-rotate-signer-before-migrating
+2026-12-12T04:00:11Z	rotate-signer-before-migrating|0xbc1f89f2524c3c827e236879d243fdbc5593ca51	a-bc1f89f2	author	question	a check cannot settle it
 2026-12-12T04:01:49Z	rotate-signer-before-migrating|0x950a5b17e9eace24c151e4ce679af01d07c6751b	r-950a5b17	refuter	agree	
-2026-12-12T04:01:57Z	rotate-signer-before-migrating|0xbc1f89f2524c3c827e236879d243fdbc5593ca51	r-bc1f89f2	refuter	agree	
+2026-12-12T04:01:57Z	rotate-signer-before-migrating|0xbc1f89f2524c3c827e236879d243fdbc5593ca51	r-bc1f89f2	refuter	agree	a check cannot settle it
 2026-12-12T04:02:15Z	rotate-signer-before-migrating|0x0a2e128c8d9839c28a89341e68bce9e4454ecb08	r-0a2e128c	refuter	agree	
 2026-12-12T04:02:30Z	rotate-signer-before-migrating|0xbc1f89f2524c3c827e236879d243fdbc5593ca51	reader-41	reader	question	Not settled here; released unsettled.
 2026-12-12T04:02:31Z	rotate-signer-before-migrating|0x950a5b17e9eace24c151e4ce679af01d07c6751b	reader-41	reader	kept	Refuter agreed: INFORMATIONAL PQ-17; whitelist mint live, owner can replace the verification key.
 2026-12-12T04:02:32Z	rotate-signer-before-migrating|0x0a2e128c8d9839c28a89341e68bce9e4454ecb08	reader-41	reader	kept	Refuter agreed: INFORMATIONAL PQ-17, liveness; owner with code can still transferOwnership, so the ETH is not locked.
 2026-12-12T04:02:54Z	signed-shortcut-lost|0xba2ef99c5f914b8727661ce812c4129922e30cf1	reader-41	take		
-2026-12-12T04:05:26Z	signed-shortcut-lost|0xba2ef99c5f914b8727661ce812c4129922e30cf1	a-ba2ef99c	author	not-affected	not-affected
+2026-12-12T04:05:26Z	signed-shortcut-lost|0xba2ef99c5f914b8727661ce812c4129922e30cf1	a-ba2ef99c	author	question	a check cannot settle it
 2026-12-12T04:05:57Z	rotate-signer-before-migrating|0x4a5c264ae52de8da8810ddad042cc37d0516e2d6	reader-41	take		
 2026-12-12T04:05:57Z	signed-shortcut-lost|0x8f2db8fbefc24389f09587085d73f80dafc9700a	reader-41	take		
-2026-12-12T04:07:14Z	signed-shortcut-lost|0xba2ef99c5f914b8727661ce812c4129922e30cf1	r-ba2ef99c	refuter	agree	
+2026-12-12T04:07:14Z	signed-shortcut-lost|0xba2ef99c5f914b8727661ce812c4129922e30cf1	r-ba2ef99c	refuter	agree	a check cannot settle it
 2026-12-12T04:08:12Z	signed-shortcut-lost|0x8f2db8fbefc24389f09587085d73f80dafc9700a	a-8f2db8fb	author	finding	confirmed INFORMATIONAL PQ-19 as vyper-contract-8f2db8fb-signed-shortcut-lost
 2026-12-12T04:09:16Z	rotate-signer-before-migrating|0x4a5c264ae52de8da8810ddad042cc37d0516e2d6	a-4a5c264a	author	finding	confirmed INFORMATIONAL PQ-17 as bankauthorizedusdtdistributor-4a5c264a-rotate-signer-before-migrating
 2026-12-12T04:09:35Z	signed-shortcut-lost|0xba2ef99c5f914b8727661ce812c4129922e30cf1	reader-41	reader	question	Not settled here; released unsettled.
@@ -461,10 +461,10 @@ at	key	who	step	outcome	detail
 2026-12-12T07:41:38Z	rotate-signer-before-migrating|0x74650fa50e986ae63aa160331b5d9bdf5135dd9f	reader-41	add		The proxy that runs 0x6b65ac7f's code: signed deposits (authAddr) and large withdrawals (signer list).
 2026-12-12T07:43:09Z	rotate-signer-before-migrating|0x1d32686d241a54a40030c3833071fdbfbc1b04a3	reader-41	take		
 2026-12-12T07:43:49Z	signed-shortcut-lost|0x9c0e786c152b00ae4a796ebbf56e5e526f6fe900	reader-41	take		
-2026-12-12T07:47:01Z	signed-shortcut-lost|0x9c0e786c152b00ae4a796ebbf56e5e526f6fe900	a-9c0e786c	author	finding	confirmed INFORMATIONAL PQ-19 as liquidpool-9c0e786c-signed-shortcut-lost
+2026-12-12T07:47:01Z	signed-shortcut-lost|0x9c0e786c152b00ae4a796ebbf56e5e526f6fe900	a-9c0e786c	author	question	a check cannot settle it
 2026-12-12T07:48:05Z	rotate-signer-before-migrating|0x1d32686d241a54a40030c3833071fdbfbc1b04a3	a-1d32686d	author	finding	confirmed INFORMATIONAL PQ-17 as linkdropmastercopy-1d32686d-rotate-signer-before-migrating
 2026-12-12T07:48:30Z	rotate-signer-before-migrating|0x0169e8ef3e2d497f0cd7e9394eb7a42e8f68a18e	r-0169e8ef	refuter	agree	
-2026-12-12T07:49:27Z	signed-shortcut-lost|0x9c0e786c152b00ae4a796ebbf56e5e526f6fe900	r-9c0e786c	refuter	disagree	whose: of 310637 internal shares, 237416 sit with the router contract and 52317 with the fee destination; the card should say mixed, not users' funds
+2026-12-12T07:49:27Z	signed-shortcut-lost|0x9c0e786c152b00ae4a796ebbf56e5e526f6fe900	r-9c0e786c	refuter	disagree	a check cannot settle it
 2026-12-12T07:49:48Z	signed-shortcut-lost|0x9c0e786c152b00ae4a796ebbf56e5e526f6fe900	reader-41	reader	question	Not settled here; released unsettled.
 2026-12-12T07:49:49Z	rotate-signer-before-migrating|0x0169e8ef3e2d497f0cd7e9394eb7a42e8f68a18e	reader-41	reader	removed	Not used at its own address: Linkdrop's master copy, locked (owner and linkdropMaster zero, initialized), holds nothing; 10 clones run its code. Two refuters agreed; the largest clone gets its own row.
 2026-12-12T07:49:50Z	rotate-signer-before-migrating|0x952b2bf9626ee9bdae11731be833d4f048595958	reader-41	add		The Linkdrop clone that holds the most (0.031 ETH) of the 10 running 0x0169e8ef's code.
@@ -472,9 +472,9 @@ at	key	who	step	outcome	detail
 2026-12-12T07:49:51Z	signed-shortcut-lost|0x01bcf8b3c8b7889c5a753c3d7a43e394399290c4	reader-41	take		
 2026-12-12T07:52:46Z	rotate-signer-before-migrating|0x1d32686d241a54a40030c3833071fdbfbc1b04a3	r-1d32686d	refuter	agree	
 2026-12-12T07:54:46Z	signed-shortcut-lost|0x01bcf8b3c8b7889c5a753c3d7a43e394399290c4	a-01bcf8b3	author	finding	confirmed INFORMATIONAL PQ-19 as lptokenvault-01bcf8b3-signed-shortcut-lost
-2026-12-12T07:57:13Z	rotate-signer-before-migrating|0x4e8c94afcbce09aa8bfea1a97d25560eb8bfc1a1	a-4e8c94af	author	question	question
+2026-12-12T07:57:13Z	rotate-signer-before-migrating|0x4e8c94afcbce09aa8bfea1a97d25560eb8bfc1a1	a-4e8c94af	author	question	a check cannot settle it
 2026-12-12T07:57:34Z	rotate-signer-before-migrating|0x1d32686d241a54a40030c3833071fdbfbc1b04a3	reader-41	reader	kept	Refuter agreed: INFORMATIONAL PQ-17; live Linkdrop clone, the master can change the signer list; not PQ-15 since the master can cancel or pause.
-2026-12-12T08:01:01Z	rotate-signer-before-migrating|0x4e8c94afcbce09aa8bfea1a97d25560eb8bfc1a1	r-4e8c94af	refuter	agree	
+2026-12-12T08:01:01Z	rotate-signer-before-migrating|0x4e8c94afcbce09aa8bfea1a97d25560eb8bfc1a1	r-4e8c94af	refuter	agree	a check cannot settle it
 2026-12-12T08:02:15Z	signed-shortcut-lost|0x01bcf8b3c8b7889c5a753c3d7a43e394399290c4	r-01bcf8b3	refuter	agree	
 2026-12-12T08:02:33Z	rotate-signer-before-migrating|0x4e8c94afcbce09aa8bfea1a97d25560eb8bfc1a1	reader-41	reader	question	Not settled here; released unsettled.
 2026-12-12T08:02:33Z	signed-shortcut-lost|0x01bcf8b3c8b7889c5a753c3d7a43e394399290c4	reader-41	reader	kept	Refuter agreed: INFORMATIONAL PQ-19; lpSYRUP vault clone, permit live beside approve.
@@ -507,12 +507,12 @@ at	key	who	step	outcome	detail
 2026-12-12T08:21:57Z	rotate-signer-before-migrating|0x7bc0f968214457d2da59043b30690fe86ac61ab4	r-7bc0f968	refuter	agree	
 2026-12-12T08:24:40Z	rotate-signer-before-migrating|0x521dcb66cb144d6761bf4d516caf9bfd03b2efd8	a-521dcb66	author	not-affected	not-affected
 2026-12-12T08:25:08Z	rotate-signer-before-migrating|0x7bc0f968214457d2da59043b30690fe86ac61ab4	r-7bc0f968	refuter	agree	
-2026-12-12T08:28:17Z	rotate-signer-before-migrating|0x257e27b651adae62efb406948407d1861eff9646	a-257e27b6	author	finding	candidate INFORMATIONAL PQ-17 as contract-257e27b6-rotate-signer-before-migrating
+2026-12-12T08:28:17Z	rotate-signer-before-migrating|0x257e27b651adae62efb406948407d1861eff9646	a-257e27b6	author	question	a check cannot settle it
 2026-12-12T08:28:41Z	rotate-signer-before-migrating|0x7bc0f968214457d2da59043b30690fe86ac61ab4	reader-41	reader	removed	Not used at its own address: the DepositRouterV1 implementation, initializers disabled, no roles, nothing held or trusted; proxy 0xa4bae3ce runs it. A first refuter objected only to the disproof's wording, fixed; two refuters then agreed. The proxy gets its own row.
 2026-12-12T08:28:41Z	rotate-signer-before-migrating|0xa4bae3cefa30f6a263402d388261c611663b2683	reader-41	add		The proxy that runs 0x7bc0f968's code: live price-signer role, USDC and ETH allowed.
 2026-12-12T08:28:53Z	signed-shortcut-lost|0x7df378fc1d6a5c0e5907969221bc0dd737f0c073	reader-41	take		
 2026-12-12T08:30:22Z	rotate-signer-before-migrating|0x521dcb66cb144d6761bf4d516caf9bfd03b2efd8	r-521dcb66	refuter	agree	
-2026-12-12T08:30:40Z	rotate-signer-before-migrating|0x257e27b651adae62efb406948407d1861eff9646	r-257e27b6	refuter	agree	
+2026-12-12T08:30:40Z	rotate-signer-before-migrating|0x257e27b651adae62efb406948407d1861eff9646	r-257e27b6	refuter	agree	a check cannot settle it
 2026-12-12T08:32:37Z	signed-shortcut-lost|0x7df378fc1d6a5c0e5907969221bc0dd737f0c073	a-7df378fc	author	finding	candidate INFORMATIONAL PQ-19 as contract-7df378fc-signed-shortcut-lost
 2026-12-12T08:32:59Z	rotate-signer-before-migrating|0x257e27b651adae62efb406948407d1861eff9646	reader-41	reader	kept	Refuter agreed from bytecode: candidate INFORMATIONAL PQ-17; swap path live, the owner can changeSigner.
 2026-12-12T08:35:30Z	rotate-signer-before-migrating|0x521dcb66cb144d6761bf4d516caf9bfd03b2efd8	r-521dcb66	refuter	agree	
