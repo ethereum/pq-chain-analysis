@@ -21,6 +21,7 @@ contract:
   copies: 1
 value:
   usd: 180
+  whose: users
   basis: held
 activity:
   txs_90d: 52
@@ -66,6 +67,14 @@ checks:
   says: Each recovered signer must be a current owner.
   for:
   - what
+- id: whose
+  call: '0x96f49d0e9724dfd8780fa667ac37a993f005cb94'
+  fn: getThreshold()(uint256)
+  args: []
+  is: '3'
+  says: the Safe moves what it holds only with its owners' threshold of approvals, so its funds are the owners'
+  for:
+  - whose
 sources:
 - study: top-callers-classification
   who: hand classification (Claude Opus agents reading verified source and bytecode)
@@ -86,7 +95,13 @@ sources:
   verdict: confirmed
   rating: ''
   pattern: PQ-12
-reviews: []
+reviews:
+- who: "skylenet:T-01a26d6e-b342-73c9-916e-f51c5f3dc32d, DeepSeek"
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: whose=users holds: the Safe moves what it holds only with its owners' threshold of approvals, so its funds are the owners', and the new check re-ran ok at the block; the rest of the card is unchanged and its checks re-ran ok."
+  claims: "297455a47304b4ccab4b893773a772a211db9041aa42ac1ebb18d3a77f0558a3"
 related: []
 ---
 
@@ -114,3 +129,4 @@ Safe 1.4.1 singleton behind a proxy. checkNSignatures (contracts/Safe.sol ~286-3
 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-13: whose: users (task #2283).

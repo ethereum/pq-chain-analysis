@@ -21,6 +21,7 @@ contract:
   copies: 1
 value:
   usd: 0
+  whose: users
   basis: held
 activity:
   txs_90d: 204
@@ -68,6 +69,14 @@ checks:
   for:
   - evidence-1
   - what
+- id: whose
+  call: '0xf20b338752976878754518183873602902360704'
+  fn: getThreshold()(uint256)
+  args: []
+  is: '3'
+  says: the Safe moves what it holds only with its owners' threshold of approvals, so its funds are the owners'
+  for:
+  - whose
 sources:
 - study: top-callers-classification
   who: hand classification (Claude Opus agents reading verified source and bytecode)
@@ -88,7 +97,13 @@ sources:
   verdict: confirmed
   rating: ''
   pattern: PQ-12
-reviews: []
+reviews:
+- who: "skylenet:T-01a26d6e-b342-73c9-916e-f51c5f3dc32d, DeepSeek"
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: whose=users holds: the Safe moves what it holds only with its owners' threshold of approvals, so its funds are the owners', and the new check re-ran ok at the block; the rest of the card is unchanged and its checks re-ran ok."
+  claims: "3813ea7bd472626d2eea0f901ccd6b842ac875a28aa9ae5581597f13668cb939"
 related: []
 ---
 
@@ -117,3 +132,4 @@ execTransaction calls checkNSignatures, which loops over threshold-many 65-byte 
 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-13: whose: users (task #2283).

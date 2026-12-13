@@ -22,6 +22,7 @@ contract:
   admin: '0xc66f0b45c05cf654eec093650fd67865e85e8566'
 value:
   usd: 5766
+  whose: users
   basis: escrow
 activity:
   txs_90d: 1597
@@ -102,6 +103,7 @@ checks:
   says: A withdrawal from a chain is paid by the vault and charged to that chain's balance.
   for:
   - notes
+  - whose
 - id: escrow-cap
   source: '0x27f48ae3cc302b32d174d6e444bd7016da2e2a2f'
   file: contracts/bridge/asset-tracker/AssetTrackerBase.sol
@@ -704,6 +706,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Bridgehub enumeration: only chains 30715, 5010405, 2787, 30716, 88629869, 1942323 name it via getVerifier, all settle on L1; their tracker chainBalances at repo prices sum to 5,766 USD, equal to value.usd"
   claims: "c840d86f786df6d61a72e725693d962b0c640a814c0101232ba13d5d5bebd997"
+- who: "skylenet:T-01a26d6e-b342-73c9-916e-f51c5f3dc32d, DeepSeek"
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: whose=users holds: A withdrawal from a chain is paid by the vault and charged to that chain's balance., and the new check re-ran ok at the block; the rest of the card is unchanged and its checks re-ran ok."
+  claims: "8eda8167b0cf349a788007dd9a592a9736462960c212dace8d46b25c5fc8f7e5"
 related: []
 ---
 
@@ -734,3 +742,4 @@ Batches of ZKsync OS chains are verified through this ZKsyncOSDualVerifier (Owna
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-22: reviewed again and rewritten from checks that were re-run.
 - 2026-12-09: valued by escrow: its chains' balances in the shared vault, $5,766.
+- 2026-12-13: whose: users (task #2283).
