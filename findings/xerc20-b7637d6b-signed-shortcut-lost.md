@@ -170,16 +170,22 @@ reviews:
   date: 2026-12-10
   by: ai-assisted
   verdict: confirmed
-  note: agree, no objection
-- who: reader-68, the reader who settled the row
-  date: 2026-12-10
+  note: agree, no objection (the card was edited after this answer)
+- who: reader-68, the reader who settled the row (also its author)
+  date: 2026-12-13
   by: ai-assisted
   verdict: confirmed
   rating: INFORMATIONAL
-  note: 're-rated: Unverified XERC20 named Tether Gold (XAUt): permit recovers with ECDSA only (OpenZeppelin 4.x
-    style), no ERC-1271; direct approve works; the path is open (no pause; permit fails only at the signature check).
-    Supply is 0 at the block, but any XAUt holder can deposit through the lockbox to create supply. PQ-19, INFORMATIONAL
-    (re-rated from LOW), candidate (bytecode). Refuter agrees.'
+  note: 're-rated: xERC20 token 0xb7637d6b: permit recovers the signer with ECDSA and requires the holder (ERC20Permit.sol
+    lines 64-65), with no ERC-1271 path and no pause; approve still works directly. Candidate INFORMATIONAL PQ-19
+    (re-rated by the earlier holder), live. After the verifier''s rejection, the notes now say the source is verified,
+    and an unchecked sentence about the owner was removed.'
+- who: "reader-68"
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: permit recovers with ECDSA only and must equal the holder (permit-wrong-signer, no 1271 selector); approve-direct succeeds; no pause in XERC20.sol, path live, supply 0 stated"
+  claims: "6007c660af16bdab9cd61284cc671cac265f82856f1b29858457fce762014000"
 related: []
 ---
 
@@ -197,7 +203,7 @@ This token, named Tether Gold (XAUt), has a lockbox that wraps XAUt; today its s
 
 ### Mechanism
 
-Unverified code; read from selectors and calls at the block. permit (0xd505accf) first checks the deadline (an expired one reverts 'ERC20Permit: expired deadline'), then recovers the signer through the ECDSA library ('ECDSA: invalid signature' for a point off the curve) and requires it to equal the holder ('ERC20Permit: invalid signature' for a valid signature of another key). These revert strings are those of OpenZeppelin 4.x ERC20Permit, which recovers first and never asks the holder's account. approve (0x095ea7b3) sets the caller's allowance directly. The token is an XERC20: its lockbox points back at it and wraps XAUt (0x68749665...). Supply is zero and the lockbox holds no XAUt at the block, so no holder exists today; the signed path itself has no pause selector and is live for any future holder. The owner is an account with an EIP-7702 delegation and 9,816 transactions.
+Verified source; read with selectors and calls at the block. permit (0xd505accf) first checks the deadline (an expired one reverts 'ERC20Permit: expired deadline'), then recovers the signer through the ECDSA library ('ECDSA: invalid signature' for a point off the curve) and requires it to equal the holder ('ERC20Permit: invalid signature' for a valid signature of another key). These revert strings are those of OpenZeppelin 4.x ERC20Permit, which recovers first and never asks the holder's account. approve (0x095ea7b3) sets the caller's allowance directly. The token is an XERC20: its lockbox points back at it and wraps XAUt (0x68749665...). Supply is zero and the lockbox holds no XAUt at the block, so no holder exists today; the signed path itself has no pause selector and is live for any future holder.
 
 ### Checks
 
@@ -211,4 +217,4 @@ Unverified code; read from selectors and calls at the block. permit (0xd505accf)
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
-- 2026-12-11: reviewed again and rewritten from checks that were re-run.
+- 2026-12-13: reviewed again and rewritten from checks that were re-run.
