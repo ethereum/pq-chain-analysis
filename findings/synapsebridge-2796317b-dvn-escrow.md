@@ -2,7 +2,7 @@
 id: synapsebridge-2796317b-dvn-escrow
 format: 2
 title: "Synapse bridge releases its held tokens on forgeable DVN signatures"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Its only node-group member is a LayerZero adapter whose DVNs check ECDSA; the admin Safe can change that later."
 category: quantum-exposure
@@ -163,19 +163,162 @@ checks:
   for:
   - action
   - notes
+- id: g-cfg-30102
+  call: '0xc02ab410f0734efa3f14628780e6e695156024c2'
+  fn: getAppUlnConfig(address,uint32)((uint64,uint8,uint8,uint8,address[],address[]))
+  args:
+  - '0x5ba000bb06230e0582e111f08e1f2f2f200005ba'
+  - '30102'
+  is:
+  - 100
+  - 2
+  - 0
+  - 0
+  - - '0x589dedbd617e0cbcb916a9223f4d1300c294236b'
+    - '0xa59ba433ac34d2927232918ef5b2eaafcf130ba5'
+  - []
+  says: the adapter's own config for BNB Chain requires the two DVNs and no optional ones
+  for:
+  - what
+  - notes
+- id: g-cfg-30359
+  call: '0xc02ab410f0734efa3f14628780e6e695156024c2'
+  fn: getAppUlnConfig(address,uint32)((uint64,uint8,uint8,uint8,address[],address[]))
+  args:
+  - '0x5ba000bb06230e0582e111f08e1f2f2f200005ba'
+  - '30359'
+  is:
+  - 100
+  - 2
+  - 0
+  - 0
+  - - '0x589dedbd617e0cbcb916a9223f4d1300c294236b'
+    - '0xa59ba433ac34d2927232918ef5b2eaafcf130ba5'
+  - []
+  says: the same for eid 30359, the one peer at another address
+  for:
+  - notes
+- id: g-quorum-589
+  call: '0x589dedbd617e0cbcb916a9223f4d1300c294236b'
+  fn: quorum()(uint64)
+  is: 2
+  says: DVN 0x589dedbd needs 2 signatures
+  for:
+  - what
+  - justification
+- id: g-size-589
+  call: '0x589dedbd617e0cbcb916a9223f4d1300c294236b'
+  fn: signerSize()(uint256)
+  is: 3
+  says: of its 3 signers
+  for:
+  - what
+- id: g-quorum-a59
+  call: '0xa59ba433ac34d2927232918ef5b2eaafcf130ba5'
+  fn: quorum()(uint64)
+  is: 1
+  says: DVN 0xa59ba433 needs 1 signature
+  for:
+  - what
+  - justification
+- id: g-size-a59
+  call: '0xa59ba433ac34d2927232918ef5b2eaafcf130ba5'
+  fn: signerSize()(uint256)
+  is: 2
+  says: of its 2 signers
+  for:
+  - what
+- id: g-admin-threshold
+  call: '0x67f60b0891ebd842ebe55e4ccca1098d7aac1a55'
+  fn: getThreshold()(uint256)
+  is: 2
+  says: the admin Safe 0x67f60b08 needs 2 signatures
+  for:
+  - notes
+- id: g-delegate
+  call: '0x1a44076050125825900e736c501f859c50fe728c'
+  fn: delegates(address)(address)
+  args:
+  - '0x5ba000bb06230e0582e111f08e1f2f2f200005ba'
+  is: '0x67f60b0891ebd842ebe55e4ccca1098d7aac1a55'
+  says: the same Safe is the adapter's endpoint delegate, which sets its DVNs
+  for:
+  - notes
+- id: g-adapter-owner
+  call: '0x5ba000bb06230e0582e111f08e1f2f2f200005ba'
+  fn: owner()(address)
+  is: '0x67f60b0891ebd842ebe55e4ccca1098d7aac1a55'
+  says: and owns the adapter
+  for:
+  - notes
+- id: g-gov-count
+  call: '0x2796317b0ff8538f253012862c06787adfb8ceb6'
+  fn: getRoleMemberCount(bytes32)(uint256)
+  args:
+  - '0x71840dc4906352362b0cdaf79870196c8e42acafade72d5d5a6d59291253ceb1'
+  is: 2
+  says: two accounts hold the governance role, which pauses the bridge
+  for:
+  - notes
+- id: g-gov-eoa
+  call: '0x2796317b0ff8538f253012862c06787adfb8ceb6'
+  fn: hasRole(bytes32,address)(bool)
+  args:
+  - '0x71840dc4906352362b0cdaf79870196c8e42acafade72d5d5a6d59291253ceb1'
+  - '0xa31c04bfd3545e6d00a80573a0b009f7557d958d'
+  is: true
+  says: one of them is 0xa31c04bf
+  for:
+  - notes
+- id: g-gov-eoa-code
+  code: '0xa31c04bfd3545e6d00a80573a0b009f7557d958d'
+  is: empty
+  says: an account without code, so one key can pause withdrawals
+  for:
+  - notes
+- id: g-pause-fn
+  source: '0x5b0000258c622551a1c7c45b9f860ef90200005b'
+  file: SynapseBridge.sol
+  lines:
+  - 177
+  - 178
+  has: function pause() external { require(hasRole(GOVERNANCE_ROLE, msg.sender), "Not governance");
+  says: the governance role pauses the bridge
+  for:
+  - notes
+- id: g-proxyadmin-owner
+  call: '0x7b3c1f09088bdc9f136178e170ac668c8ed095f2'
+  fn: owner()(address)
+  is: '0x647489df0673e17db3163c47d5233ebb6f5cac70'
+  says: the bridge's proxy admin is owned by 0x647489df
+  for:
+  - notes
+- id: g-timelock-delay
+  call: '0x647489df0673e17db3163c47d5233ebb6f5cac70'
+  fn: getMinDelay()(uint256)
+  is: 180
+  says: a timelock with a three-minute delay
+  for:
+  - notes
 sources:
 - who: "casparschwa:T-01a26d95-1c32-75d0-b6c0-99ee58636d99"
   date: 2026-12-13
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks show withdraw needs NODEGROUP_ROLE, held by one adapter whose 17 pathways require two ECDSA DVNs (quorum 2 and 1); withdraw pays held WETH and USDC; not paused."
+  claims: "987afd43d48e592f79def4e70cb91ea5d0f4901db14ab365c124c7784833dd63"
 related:
 - synapsebridgeadapter-5ba000bb-dvn-escrow
 ---
 
 ## What happens
 
-This Synapse bridge pays out held tokens when a node-group member calls withdraw. Its only member is a LayerZero adapter that calls withdraw on messages two ECDSA-checking DVNs verify, so forging those signer keys releases the bridge's tokens.
+This Synapse bridge pays out held tokens when a node-group member calls withdraw. Its only member is a LayerZero adapter that calls withdraw on messages two ECDSA-checking DVNs verify, needing 2 of 3 signers of one and 1 of 2 of the other, so forging those keys releases the bridge's tokens.
 
 ## Evidence
 
@@ -187,7 +330,7 @@ This Synapse bridge pays out held tokens when a node-group member calls withdraw
 
 ### Mechanism
 
-SynapseBridge.withdraw is whenNotPaused and requires NODEGROUP_ROLE, then pays amount minus fee of the named token to the named recipient. The role has one member, the adapter 0x5ba000bb, whose LayerZero receive path calls withdraw on a delivered message; the adapter's card covers its DVN configuration. Forging the DVN signer keys delivers a message that withdraws a held token. The only default admin, the Safe 0x67f60b08, is the node-group role's admin and can revoke it.
+SynapseBridge.withdraw is whenNotPaused and requires NODEGROUP_ROLE, then pays amount minus fee of the named token to the named recipient. The role has one member, the adapter 0x5ba000bb, whose LayerZero receive path calls withdraw on a delivered message; the adapter's card covers its DVN configuration. Forging the DVN signer keys delivers a message that withdraws a held token. The only default admin, the Safe 0x67f60b08, is the node-group role's admin and can revoke it. All 17 peers' pathways use the adapter's own config: these two DVNs required, none optional, so LayerZero's defaults do not apply (checks g-cfg-*). Guards: no cap on withdraw; the governance role, which includes 0xa31c04bf, an account without code, can pause it; the Safe (2 of 3) is the adapter's owner and delegate; a timelock with a three-minute delay owns the proxy admin. The path is live.
 
 ### Checks
 
@@ -205,3 +348,4 @@ SynapseBridge.withdraw is whenNotPaused and requires NODEGROUP_ROLE, then pays a
 
 - 2026-12-13: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-13: judgment and checks written (casparschwa:T-01a26d95-1c32-75d0-b6c0-99ee58636d99).
+- 2026-12-13: #2332 (parithosh:01a257b2-46d3): read all 17 peers' DVN configs, the DVN quorums, and the guards (governance, pause, delegate, proxy admin); checks g-* added. Confirmed.
