@@ -22,6 +22,7 @@ contract:
   admin: '0xbdc77a0c69f13207acb70a6981cad60b4c1d1942'
 value:
   usd: 13362
+  whose: users
   basis: held
 activity:
   txs_90d: 0
@@ -91,6 +92,7 @@ checks:
   says: Withdrawals transfer pool tokens out after the proof check.
   for:
   - what
+  - whose
 sources:
 - study: top-callers-classification
   who: hand classification (Claude Opus agents reading verified source and bytecode)
@@ -104,7 +106,13 @@ sources:
   by: ai-assisted
   verdict: confirmed
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "skylenet:T-01a26d6e-b342-73c9-916e-f51c5f3dc32d, DeepSeek"
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: whose=users holds: Withdrawals transfer pool tokens out after the proof check., and the new check re-ran ok at the block; the rest of the card is unchanged and its checks re-ran ok."
+  claims: "670190fc9264f072bd109a507e3eac300e4d22ec1aac118673ff7b465912b248"
 related: []
 ---
 
@@ -134,3 +142,4 @@ transact (Hinkal.sol l.47) calls _transact, which at l.112-121 requires verifyPr
 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-13: whose: users (task #2283).

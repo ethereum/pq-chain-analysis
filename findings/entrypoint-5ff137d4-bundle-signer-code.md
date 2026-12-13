@@ -40,24 +40,6 @@ checks:
   has: "AA34 signature error"
   says: "a failed signature check of any operation reverts the whole handleOps call"
   for: [what, evidence-1]
-- id: bundle-today
-  replay: "0xce9afa8f408c702e144b0005b3604a65d9a6562f75dea47ae0bf8f6d08c5b3d8"
-  run: today
-  ok: true
-  says: "the real bundle succeeds when replayed as it was"
-  for: [evidence-2]
-- id: bundle-signer-code
-  replay: "0xce9afa8f408c702e144b0005b3604a65d9a6562f75dea47ae0bf8f6d08c5b3d8"
-  run: eip8151_signer_code
-  ok: false
-  says: "under EIP-8151 with code at the signer its operations recover, the whole bundle reverts"
-  for: [what, evidence-2, justification]
-- id: bundle-delegated
-  replay: "0xce9afa8f408c702e144b0005b3604a65d9a6562f75dea47ae0bf8f6d08c5b3d8"
-  run: eip8151_signer_delegated
-  ok: true
-  says: "with a 7702 delegation at that signer instead, the bundle succeeds"
-  for: [evidence-2, notes]
 - id: bundle-target
   tx: "0xce9afa8f408c702e144b0005b3604a65d9a6562f75dea47ae0bf8f6d08c5b3d8"
   to: "0x5ff137d4b0fdcd49dca30c7cf57e578a026d2789"
@@ -77,7 +59,7 @@ checks:
 - id: executed
   ref: "https://github.com/CPerezz/pq-chain-analysis/blob/813db3ac5a6528abb0e1a8f26f92b2cd66390bd5/studies/eip-8151-impact/results/area-s/aa-bundle-replays.jsonl"
   says: "the study's fork engine replayed the bundle today, with code at the signer and with a delegation"
-  for: [what, evidence-2, justification]
+  for: [what, evidence-2, justification, notes]
 sources:
 - study: eip-8151-impact
   who: "Claude (area S of the study: ERC-4337 validation frames from the traced window; real bundles replayed with code at a shared signer)"
@@ -97,6 +79,12 @@ reviews:
   verdict: confirmed
   rating: HIGH
   note: "the refuter asked for a backed operation count and a check for the ERC-7562 premise; both added"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: handleOps reverts the whole bundle on a failed signature check (source line); the pinned public replay record holds this bundle's runs today, with code at the signer and delegated."
+  claims: "0f007e7c03d40669019da3fdd3ade977b89eff91c0acc136b731e7592a1fe083"
 related: []
 ---
 
@@ -126,3 +114,4 @@ Bundlers simulate each operation before bundling it, trusting that `ecrecover` r
 
 - 2026-11-25: reported and executed (study eip-8151-impact, area S: ERC-4337 validation frames, real bundles replayed).
 - 2026-11-25: reviewed by a refuter agent; operation counts tied to the replay record, the ERC-7562 premise given a check; settled.
+- 2026-12-13: #2367: the replay checks of this bundle are gone; the pinned record the card already cites (`executed`) holds all its runs, now also for notes (#2320).

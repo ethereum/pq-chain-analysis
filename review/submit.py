@@ -55,17 +55,6 @@ def dossier(key: str) -> dict:
     return json.loads((ensure(key) / "dossier.json").read_text())
 
 
-def replays_of(d: dict) -> dict:
-    """tx -> {run: succeeded} for the replays whose unmodified run reproduced the real receipt."""
-    out = {}
-    for fam in (d["scan"].get("families") or {}).values():
-        for r in fam.get("replays") or []:
-            today = (r.get("runs") or {}).get("today") or {}
-            if r.get("tx") and today.get("ok") and today.get("as_receipt"):
-                out[r["tx"].lower()] = {k: v["ok"] for k, v in r["runs"].items() if v.get("ok") is not None}
-    return out
-
-
 def texts(items, where: str, problems: list) -> list[dict]:
     if not isinstance(items, list) or not all(isinstance(x, dict) and isinstance(x.get("text"), str) and isinstance(x.get("checks"), list) for x in items):
         problems.append(f"{where} must be a list of {{\"text\": ..., \"checks\": [ids]}}")
@@ -159,7 +148,7 @@ def shape(draft: dict) -> tuple[list[str], dict[str, set]]:
 
 
 def run_checks(draft: dict, d: dict) -> tuple[list[str], list[dict]]:
-    ctx = {"sources": WORK / "sources", "replays": replays_of(d)}
+    ctx = {"sources": WORK / "sources", "replays": verify.dossier_replays(d)}
     problems, results = [], []
     for c in draft.get("checks") or []:
         kinds = [k for k in build.CHECK_KINDS if k in c]

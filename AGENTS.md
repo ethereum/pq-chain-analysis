@@ -182,6 +182,11 @@ Reads are at the finding's `block` unless the check has `at`. Addresses and hash
 - A card or triage entry that sets or changes `contract.project` carries a check whose `for` names `project`: a
   `source` check of the verified line that names the team, a `ref` to the team's own repository or documentation, or
   a `call` that names it on chain. The gate refuses it without one.
+- A `replay` check is re-run against the published record of the fork engine: `studies/eip-8151-impact/results/replays.tsv`
+  and the runs of the shipped dossiers (`review/data/dossiers.jsonl.gz`, those whose unmodified run reproduced the real
+  receipt; the study's record wins). A run no public record holds is reported "not re-run": the gate refuses a card
+  that enters `findings/` or changes its claims at `confirmed` or `reproduced` with such a check. Keep it a candidate or
+  drop the claim it backs; only the study's engine can record a new run.
 
 ### Code
 

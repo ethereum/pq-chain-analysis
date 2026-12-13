@@ -21,6 +21,7 @@ contract:
   upgradeable: 'no'
 value:
   usd: 68
+  whose: users
   basis: escrow
 activity:
   txs_90d: 0
@@ -153,6 +154,7 @@ checks:
   says: 'zkReceive pays the recipient from the pool''s own balance (ETH at line 118) once the endpoint accepts the block proof'
   for:
   - notes
+  - whose
 sources:
 - study: top-callers-classification
   who: hand classification (Claude Opus agents reading verified source and bytecode)
@@ -173,6 +175,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: active/chain-link: the updater's verifier slot is this address and endpoint 0xa8a4547b routes the chain to it; the pool's zkBridgeEndpoint() is that endpoint, zkReceive requires it; pool 68.22 USD"
   claims: "bb16d135222755ef298ce42d65ee9574997fcada1e8f028c250ccc23f6cc950a"
+- who: "skylenet:T-01a26d6e-b342-73c9-916e-f51c5f3dc32d, DeepSeek"
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: whose=users holds: zkReceive pays the recipient from the pool's own balance (ETH at line 118) once the endpoint accepts the block proof, and the new check re-ran ok at the block; the rest of the card is unchanged and its checks re-ran ok."
+  claims: "731f44e971aa55a38c610b93eb41266e7e669d699efb6c5352a46d9b05ad478f"
 related: []
 ---
 
@@ -203,3 +211,4 @@ verifyProof(a,b,c,input) (line 215) range-checks the proof points, then builds v
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-22: reviewed again and rewritten from checks that were re-run.
 - 2026-12-09: valued at the escrow a forged proof releases (was 0, held).
+- 2026-12-13: whose: users (task #2283).

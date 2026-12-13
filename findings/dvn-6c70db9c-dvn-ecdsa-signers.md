@@ -21,6 +21,7 @@ contract:
   upgradeable: 'no'
 value:
   usd: 0
+  whose: users
   basis: held
 activity:
   txs_90d: 0
@@ -94,6 +95,15 @@ checks:
   for:
   - justification
   - notes
+- id: whose
+  call: '0xca11bde05977b3631167028862be2a173976ca11'
+  fn: getEthBalance(address)(uint256)
+  args:
+  - '0x6c70db9ce65fa37499c1f1a150a6440fc9c7273a'
+  is: '0'
+  says: the DVN holds no ETH at the block, so the money at stake is in the OApps whose messages its quorum verifies
+  for:
+  - whose
 sources:
 - study: top-callers-classification
   who: hand classification (Claude Opus agents reading verified source and bytecode)
@@ -114,6 +124,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: DVN.execute (DVN.sol:176-215) requires MultiSig.verifySignatures (MultiSig.sol:93-112), which ecrecovers each of quorum signatures and requires committee membership; setSigner is onlySelf (line 104)."
   claims: "c8ac1802158fa51d692dcd8b609ab917b21c8e86e297c3b9305b242f172da3bf"
+- who: "skylenet:T-01a26d6e-b342-73c9-916e-f51c5f3dc32d, DeepSeek"
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: whose=users holds: the DVN holds no ETH at the block, so the money at stake is in the OApps whose messages its quorum verifies, and the new check re-ran ok at the block; the rest of the card is unchanged and its checks re-ran ok."
+  claims: "cec9edf414eb6e5dc30195a36c2e8c5a4120285996cbaafea0c1fac5acb20104"
 related: []
 ---
 
@@ -144,3 +160,4 @@ MultiSig.verifySignatures (lines 93-112) requires _signatures.length == quorum*6
 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-13: whose: users (task #2283).

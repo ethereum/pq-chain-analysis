@@ -1,0 +1,134 @@
+[
+ {
+  "id": "signer-set",
+  "says": "the stored signer key the lock path requires is this address",
+  "status": "ok",
+  "found": "0x300b46f9dd871d2aca4f36a833f02274b3989912"
+ },
+ {
+  "id": "signer-code",
+  "says": "the signer's account has no code at the block, so ecrecover still recovers it today",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "no-1271",
+  "says": "the ERC-1271 selector is absent from the implementation's runtime code",
+  "status": "ok",
+  "found": "0x1626ba7e absent"
+ },
+ {
+  "id": "impl-slot",
+  "says": "the proxy's implementation slot names the code the card cites",
+  "status": "ok",
+  "found": "0x000000000000000000000000314b600280591d72d6070c5a5793b587fd7f5bfc"
+ },
+ {
+  "id": "owner-safe",
+  "says": "setSigner's only owner is the Safe",
+  "status": "ok",
+  "found": "0x60ce6f9071462af38ad20aa22d9934a528d97ec5"
+ },
+ {
+  "id": "safe-threshold",
+  "says": "the owner Safe needs 3 of its owners for setSigner",
+  "status": "ok",
+  "found": "3"
+ },
+ {
+  "id": "safe-owners",
+  "says": "the Safe has six configured owners, so someone can approve setSigner",
+  "status": "ok",
+  "found": "('0xf48ee3185a8964352569d638da697c209222ebc3', '0x8c2376446bc23a2287a43fbd08dbb274c0f11024', '0x00000d27f33fe319ea46de94fe9ca055e2e7e13b', '0x1a5e07e16038f52c86356c5a5fc1094a064f9666', '0xcfd110d7b863"
+ },
+ {
+  "id": "safe-nonce",
+  "says": "the Safe has executed 8 transactions, so it is not dead",
+  "status": "ok",
+  "found": "8"
+ },
+ {
+  "id": "paused-open",
+  "says": "the lock path is not paused at the block",
+  "status": "ok",
+  "found": "False"
+ },
+ {
+  "id": "bond-1",
+  "says": "bond 1 is active on this copy",
+  "status": "ok",
+  "found": "1, 0xaf05a0f6cae12da1a1d5967938e6f44cf46e1099, 0x044e874f23f9a7e5dad696554a116c4bb62fecb7, 0x411099c0b413f4feddb10edf6a8be63bd321311c, 50000000, 3000, -887220, 887220, 0, 0, 1, 2395699200, 10000, True"
+ },
+ {
+  "id": "nonce-now",
+  "says": "10 signed locks have been accepted in total on this proxy",
+  "status": "ok",
+  "found": "10"
+ },
+ {
+  "id": "nonce-last",
+  "says": "the nonce was already 10 at block 24,550,000, so no lock was accepted in the 1,888,999 blocks after it",
+  "status": "ok",
+  "found": "10"
+ },
+ {
+  "id": "nonce-before",
+  "says": "the 10th lock was accepted between blocks 24,525,000 and 24,550,000",
+  "status": "ok",
+  "found": "9"
+ },
+ {
+  "id": "nonce-line",
+  "says": "the nonce increments inside lockPositionChild, so it persists only when the lock succeeds",
+  "status": "ok",
+  "found": "contracts/LiquidityBondLockerV3.sol lines 236-236: nonce += 1;"
+ },
+ {
+  "id": "recover-line",
+  "says": "the lock approval is recovered with ECDSA",
+  "status": "ok",
+  "found": "contracts/LiquidityBondLockerV3.sol lines 420-420: address recoveredSigner = ECDSA.recover(ethSignedMessageHash, _signature);"
+ },
+ {
+  "id": "require-line",
+  "says": "the recovered address must equal the stored signer",
+  "status": "ok",
+  "found": "contracts/LiquidityBondLockerV3.sol lines 422-422: require(recoveredSigner == signer, \"LiquidityBondLocker: Invalid signature\");"
+ },
+ {
+  "id": "lock-entry",
+  "says": "the lock entry takes the signature parameter and runs when not paused",
+  "status": "ok",
+  "found": "contracts/LiquidityBondLockerV3.sol lines 212-219: function lockPositionChild( uint256 _bondId, uint256 _amount0, uint256 _amount1, bytes memory _signature, bool _isEth, u"
+ },
+ {
+  "id": "setter-line",
+  "says": "setSigner replaces the stored key and needs the owner",
+  "status": "ok",
+  "found": "contracts/LiquidityBondLockerV3.sol lines 634-641: function setSigner(address _newSigner) external onlyOwner { require(_newSigner != address(0), \"LiquidityBondLocker: Inva"
+ },
+ {
+  "id": "unlock-body",
+  "says": "the whole unlock body, pinned from its first line to its last statement, contains no signature verification",
+  "status": "ok",
+  "found": "contracts/LiquidityBondLockerV3.sol lines 312-348: function unlockPosition(uint256 _lpBondTokenId, uint256 _bondId) external nonReentrant whenNotPaused { Bond storage bond"
+ },
+ {
+  "id": "gmi-balance",
+  "says": "the copy's own GMI balance, the rewards pool the unlock path pays from",
+  "status": "ok",
+  "found": "886565421157917"
+ },
+ {
+  "id": "eth-balance",
+  "says": "the copy holds no ETH",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "team-line",
+  "says": "the verified source names Energi Core as its author",
+  "status": "ok",
+  "found": "contracts/LiquidityBondLockerV3.sol lines 25-25: * @author Energi Core"
+ }
+]

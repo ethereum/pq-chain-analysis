@@ -21,6 +21,7 @@ contract:
   upgradeable: 'no'
 value:
   usd: 0
+  whose: users
   basis: held
 activity:
   txs_90d: 371506
@@ -467,6 +468,15 @@ checks:
   says: an admin can withdraw any token or ETH held by the DVN
   for:
   - notes
+- id: whose
+  call: '0xca11bde05977b3631167028862be2a173976ca11'
+  fn: getEthBalance(address)(uint256)
+  args:
+  - '0x589dedbd617e0cbcb916a9223f4d1300c294236b'
+  is: '0'
+  says: the DVN holds no ETH at the block, so the money at stake is in the OApps whose messages its quorum verifies
+  for:
+  - whose
 sources:
 - study: top-callers-classification
   who: hand classification (Claude Opus agents reading verified source and bytecode)
@@ -511,6 +521,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks settle ECDSA quorum 2 of 3 (quorum/signerSize calls), open quorumChangeAdmin, no upgrade, Stargate config requiring it, live execute tx; paused() false stated."
   claims: "13c70c53cf976bd2076210f332448d5540ded5357b2a7903579aa2decedcd677"
+- who: "skylenet:T-01a26d6e-b342-73c9-916e-f51c5f3dc32d, DeepSeek"
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: whose=users holds: the DVN holds no ETH at the block, so the money at stake is in the OApps whose messages its quorum verifies, and the new check re-ran ok at the block; the rest of the card is unchanged and its checks re-ran ok."
+  claims: "b47c9aca3e1108ee33ca96eccc539617213b2de53265f357b9012526df7525bd"
 related: []
 ---
 
@@ -539,10 +555,11 @@ execute (DVN.sol 171-215, ADMIN_ROLE only) hashes each instruction (vid, target,
 - Ruled out: a path that confirms without signatures: the other admin-only functions cannot make this DVN call verify; only execute, gated by quorum signatures, makes arbitrary calls.
 - Ruled out: rotation as a fix: setSigner installs another ECDSA-checked address. The signers recovered up to March 2026 are no longer signers at the block, so the set was rotated once; the third current signer is unknown without logs.
 - Ruled out: forging this DVN alone: TokenMessaging's config also requires two other DVNs (ReceiveUlnBase.sol 96-106); whether any app needs only this one needs logs and is not claimed.
-- Ruled out: value: no ETH or USDC; other tokens not fully read. withdrawToken (Worker.sol 127, ADMIN_ROLE) moves funds for fees, not deposits, held by the pool. Escrow figure not carried over; only the pool's balance is read.
+- Ruled out: value: no ETH or USDC; other tokens not fully read. withdrawToken (Worker.sol 127, ADMIN_ROLE) moves fee funds, not deposits. Escrow not carried over; only the pool's balance is read.
 - Ruled out: EIP-8151 itself: both current signers are empty-code accounts and the recovery forwards all gas; a rotate-before-migrating notice for the signers is a separate root issue, not filed here.
 
 ### History
 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-13: whose: users (task #2283).
