@@ -22,6 +22,7 @@ contract:
   admin: '0x3e40d73eb977dc6a537af587d48316fee66e9c8c'
 value:
   usd: 128395062
+  whose: users
   basis: held
 activity: {}
 impact: liveness
@@ -76,6 +77,15 @@ checks:
   for:
   - notes
   - project
+- id: whose
+  call: '0xca11bde05977b3631167028862be2a173976ca11'
+  fn: getEthBalance(address)(uint256)
+  args:
+  - '0x889edc2edab5f40e902b864ad4d7ade8e412f9b1'
+  is: '21788557957350423322821'
+  says: the withdrawal queue holds this ETH at the block, the stETH its requesters' withdrawals pay out
+  for:
+  - whose
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -110,6 +120,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: lido: WithdrawalQueueERC721.sol:1 reads \"SPDX-FileCopyrightText: 2023 Lido <info@lido.fi>\"; 2 checks and the header facts hold on the node, 3 replays or refs not re-run here"
   claims: "4118594fb9284a64c64c4495377dfe13d9a42b51bdd6421d22ad8a20412aed84"
+- who: "skylenet:T-01a26d6e-b342-73c9-916e-f51c5f3dc32d, DeepSeek"
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: whose=users holds: the withdrawal queue holds this ETH at the block, the stETH its requesters' withdrawals pay out, and the new check re-ran ok at the block; the rest of the card is unchanged and its checks re-ran ok."
+  claims: "7cc02272fee9c5bc0d21fb0f978303748e5a36957fc98204f8f1e04b52a15d4f"
 related: []
 ---
 
@@ -137,3 +153,4 @@ Transaction 0x64b70e9a from 0x23c62597 (gas limit 267,905) used 259,408 gas. On 
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-02: reviewed again and rewritten from checks that were re-run.
+- 2026-12-13: whose: users (task #2283).

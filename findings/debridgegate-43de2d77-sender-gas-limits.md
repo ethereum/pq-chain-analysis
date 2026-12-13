@@ -22,6 +22,7 @@ contract:
   admin: '0xe4427af3555cd9303d728c491364fadfdd7494fe'
 value:
   usd: 136574
+  whose: users
   basis: held
 activity: {}
 impact: liveness
@@ -76,6 +77,15 @@ checks:
   for:
   - notes
   - project
+- id: whose
+  call: '0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0x43de2d77bf8027e25dbd179b491e8d64f38398aa'
+  is: '85564902854'
+  says: the gate holds this USDC at the block, the funds it pays out to its users
+  for:
+  - whose
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -110,6 +120,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: debridge: IDeBridgeGate.sol:149 reads \"https://docs.debridge.finance/the-core-protocol/transfers\"; 2 checks and the header facts hold on the node, 3 replays or refs not re-run here"
   claims: "2152a772b1cda76b50b86e81ac4d264b89be157ae4ed83e2cce4f6e1c96e7fee"
+- who: "skylenet:T-01a26d6e-b342-73c9-916e-f51c5f3dc32d, DeepSeek"
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: whose=users holds: the gate holds this USDC at the block, the funds it pays out to its users, and the new check re-ran ok at the block; the rest of the card is unchanged and its checks re-ran ok."
+  claims: "cdc5b6a00771120a8e5b8cb294a1295bb206c8c3d09a82d368a7a25c15c32683"
 related: []
 ---
 
@@ -137,3 +153,4 @@ Transaction 0x9ce132fa from 0xa5f47eb2 (gas limit 243,511) used 237,407 gas. On 
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-02: reviewed again and rewritten from checks that were re-run.
+- 2026-12-13: whose: users (task #2283).

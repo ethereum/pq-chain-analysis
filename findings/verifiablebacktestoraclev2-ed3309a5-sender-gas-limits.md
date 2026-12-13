@@ -21,6 +21,7 @@ contract:
   admin: '0xcec009f44c3d3074a20094ee5188cd918fc768a0'
 value:
   usd: 13
+  whose: users
   basis: held
 activity:
   txs_90d: 36
@@ -81,6 +82,15 @@ checks:
   for:
   - justification
   - what
+- id: whose
+  call: '0xca11bde05977b3631167028862be2a173976ca11'
+  fn: getEthBalance(address)(uint256)
+  args:
+  - '0xed3309a515ca607c4687f096d6e60e639e03d793'
+  is: '7000000000000000'
+  says: the oracle holds this ETH at the block, the funds it pays out to its users
+  for:
+  - whose
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -105,6 +115,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: PullOracleSignature.sol:59 staticcalls ecrecover with gas(), and commitStrategy (l.176) and revealAndAttest (l.237) both reach it; no pause or alternative path found."
   claims: "c9096c6116fd051827bc3ba984f68ae694db184533f039211be380a4e3949ecf"
+- who: "skylenet:T-01a26d6e-b342-73c9-916e-f51c5f3dc32d, DeepSeek"
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: whose=users holds: the oracle holds this ETH at the block, the funds it pays out to its users, and the new check re-ran ok at the block; the rest of the card is unchanged and its checks re-ran ok."
+  claims: "c18ea4fc3dad19f191d52d5174d0f7f4e87491e830355a842e661325b0205265"
 related: []
 ---
 
@@ -133,3 +149,4 @@ commitStrategy (VerifiableBacktestOracleV2.sol line 176) and revealAndAttest (li
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-11: reviewed again and rewritten from checks that were re-run.
+- 2026-12-13: whose: users (task #2283).

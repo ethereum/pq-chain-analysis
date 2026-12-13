@@ -21,6 +21,7 @@ contract:
   upgradeable: 'no'
 value:
   usd: 902
+  whose: users
   basis: held
 activity: {}
 impact: funds-loss
@@ -179,6 +180,7 @@ checks:
   says: the contract holds 0.5 WETH
   for:
   - what
+  - whose
 - id: claimable-zero
   call: '0xa0fb83ad673bb6f0c8ce0a0024451888dddb0e83'
   fn: totalClaimableAmount()(uint256)
@@ -246,6 +248,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: special-mechanisms-group: PaymentChannels.sol:27 reads \"Copyright (c) 2023 Special Mechanisms Group\"; all 19 checks and the header facts hold on the node"
   claims: "68de17e17be120f41fc85c69605f871706e0e14080f1a9555fda56cb234ac6ef"
+- who: "skylenet:T-01a26d6e-b342-73c9-916e-f51c5f3dc32d, DeepSeek"
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: whose=users holds: the contract holds 0.5 WETH, and the new check re-ran ok at the block; the rest of the card is unchanged and its checks re-ran ok."
+  claims: "3fdba9b5e70a5730b9c64b94d42ebd6b882d18823ecb3cd7d9e36286f785dc15"
 related: []
 ---
 
@@ -278,3 +286,4 @@ Same code as the filed 0xaffa8300 card, re-checked here. A staker stakes WETH (s
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-01: reviewed again and rewritten from checks that were re-run.
 - 2026-12-08: OpenAI second reading corrects the exit claim: an already-started timelock pays without another signature.
+- 2026-12-13: whose: users (task #2283).

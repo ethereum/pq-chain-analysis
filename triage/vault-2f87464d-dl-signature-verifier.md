@@ -7,28 +7,28 @@ severity: LOW
 justification: Its connector is off; if the owner turns it back on, forged Socket relayer keys release the vault.
 category: quantum-exposure
 pattern: PQ-5
-study:
+study: null
 as_of: 2026-12-10
 block: 26600000
 contract:
-  address: "0x2f87464d5f5356db350dcb302fe28040986783a7"
-  name: "Vault"
+  address: '0x2f87464d5f5356db350dcb302fe28040986783a7'
+  name: Vault
   project: socket
-  label:
+  label: null
   code: verified
   code_url: https://etherscan.io/address/0x2f87464d5f5356db350dcb302fe28040986783a7#code
-  proxy_of:
+  proxy_of: null
   copies: 1
-  family:
-  upgradeable: "no"
-  admin: "0xf152abda9e4ce8b134ef22dc3c6ace19c4895d82"
+  family: null
+  upgradeable: 'no'
+  admin: '0xf152abda9e4ce8b134ef22dc3c6ace19c4895d82'
 value:
   usd: 0
-  whose: users
+  whose: null
   basis: held
 activity:
-  txs_90d:
-  last:
+  txs_90d: null
+  last: null
 impact: funds-loss
 action: Keep the connector off until Socket's relayers use post-quantum signatures, or move the funds out.
 evidence_level: source
@@ -86,7 +86,24 @@ checks:
   is: '0x2367c8395a283f0285c6e312d5aa15826f1fea25'
   says: the vault holds KINTO
   for:
-  - whose
+  - what
+- id: held
+  call: '0x2367c8395a283f0285c6e312d5aa15826f1fea25'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0x2f87464d5f5356db350dcb302fe28040986783a7'
+  is: 1574722222222222222219505
+  says: the vault holds 1,574,722.22 KINTO
+  for:
+  - what
+- id: deposit
+  source: '0x2f87464d5f5356db350dcb302fe28040986783a7'
+  file: Vault.sol
+  line: 126
+  has: ERC20(token).safeTransferFrom(msg.sender, address(this), amount_);
+  says: users lock tokens in the vault when they bridge out
+  for:
+  - what
 - id: plug
   source: '0xa7384185a6428e6b0d33199256fe67b6fa5d8e40'
   file: ConnectorPlug.sol
@@ -134,7 +151,7 @@ checks:
   file: FastSwitchboard.sol
   line: 209
   has: if (block.timestamp - proposeTime_ > timeoutInSeconds) return true;
-  says: the switchboard passes a packet without watcher attestations once the timeout has passed
+  says: after the timeout the switchboard passes a packet no watcher attested, if no one tripped it
   for:
   - what
   - evidence-2
@@ -145,6 +162,26 @@ checks:
   is: 7200
   says: the timeout is two hours
   for:
+  - evidence-2
+  - notes
+- id: trip-guard
+  source: '0xd5a83a40f262e2247e6566171f9adc76b745f5cd'
+  file: FastSwitchboard.sol
+  line: 200
+  has: isProposalTripped[packetId_][proposalCount_] ||
+  says: a tripped proposal is refused even after the timeout
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: trip
+  source: '0xd5a83a40f262e2247e6566171f9adc76b745f5cd'
+  file: SwitchboardBase.sol
+  line: 260
+  has: isProposalTripped[packetId_][proposalCount_] = true;
+  says: any one watcher's signature trips a proposal
+  for:
+  - what
   - evidence-2
   - notes
 - id: watchers
@@ -351,7 +388,7 @@ checks:
   - what
   - notes
 sources:
-- who: "parithosh:01a25a43-beea"
+- who: parithosh:01a25a43-beea
   date: 2026-12-13
   by: ai-assisted
   verdict: reported
@@ -363,19 +400,19 @@ related:
 
 ## What happens
 
-This vault holds 1.57 million KINTO that users bridged out through Socket. Its only connector is switched off, so nothing is released today: the path is dormant. If its owner switches it back on, forged ECDSA transmitter and executor keys release the vault.
+This vault holds 1.57 million KINTO that users bridged out through Socket. Its connector to chain 7887 is switched off, so it releases nothing through it today: the path is dormant. If its owner switches it back on, forged ECDSA transmitter and executor keys release the vault.
 
 ## Evidence
 
 - The [vault](https://etherscan.io/address/0x2f87464d5f5356db350dcb302fe28040986783a7#code) pays the receiver and amount named in a delivered message.
-- Its [switchboard](https://etherscan.io/address/0xd5a83a40f262e2247e6566171f9adc76b745f5cd#code) accepts a packet without watchers once two hours have passed.
+- Its [switchboard](https://etherscan.io/address/0xd5a83a40f262e2247e6566171f9adc76b745f5cd#code) accepts a packet no watcher attested once two hours pass, unless a watcher trips it.
 - Socket's [transmit](https://etherscan.io/address/0xed037afbffc65a94e9cc592947e851fb2f730341#code) and [execution](https://etherscan.io/address/0x98cad9a205f1f7a7150241ef2d565d1702bce57c#code) managers recover signers with ECDSA.
 
 ## Reviewer notes
 
 ### Mechanism
 
-receiveInbound runs only for a valid connector; connector 0xa7384185 passes on what Socket 0x943ac277 delivers from chain 7887. Socket stores a packet root a transmitter signed, then runs a message an executor signed once FastSwitchboard 0xd5a83a40 allows the packet: its watcher attests, or two hours pass. Fewest keys: transmitter 0xfbc5ea25 and executor 0x42639d8f, two keys with no code, since the timeout needs no watcher. Connector 0xa7384185 (chain 7887) was switched off at block 22,120,137; its Socket config still names FastSwitchboard and every other guard is open, so switching it back on reopens the path. The owner, a Safe needing 2 signatures (0xf152abda), turns connectors on and off and owns the connector. Fix, once it is switched back on: Socket governance replaces the managers and the owner reconnects. Proposed LOW while the connector stays off; see Questions.
+receiveInbound runs only for a valid connector; connector 0xa7384185 passes on what Socket 0x943ac277 delivers from chain 7887. Socket stores a packet root a transmitter signed, then runs a message an executor signed once FastSwitchboard 0xd5a83a40 allows the packet: its watcher attests, or two hours pass. Fewest keys: transmitter 0xfbc5ea25 and executor 0x42639d8f, two keys with no code, since the timeout needs no watcher; any one watcher can still trip a forged proposal within the two hours (tripProposal), which only an un-trip role holder can reverse. Connector 0xa7384185 (chain 7887) was switched off at block 22,120,137; its Socket config still names FastSwitchboard and every other guard is open, so switching it back on reopens the path. The owner, a Safe needing 2 signatures (0xf152abda), turns connectors on and off and owns the connector. Fix, once it is switched back on: Socket governance replaces the managers and the owner reconnects. Proposed LOW while the connector stays off; see Questions.
 
 ### Checks
 
@@ -391,7 +428,9 @@ receiveInbound runs only for a valid connector; connector 0xa7384185 passes on w
 
 - 2026-12-13: scaffolded by tools/new_finding.py at block 26600000.
 - 2026-12-13: judgment written for #2353; proposed LOW.
+- 2026-12-13: second reading for #2371 (casparschwa:T-01a26d95-246f-7196-9e3e-daa632da0b73): path re-traced in source; any watcher can trip a forged proposal, so the two-hour claim is narrowed; balance and deposit checks added; liveness window narrowed to 1,000 blocks, whose emptied since the vault holds no priced token. LOW kept: nothing passes the off connector today, as for the dormant adapters myoftadapter-801642b6 and oftlockboxbridge-e0d147f2.
 
 ### Questions
 
-- Is a vault whose only connector is off, but whose owner Safe can turn it back on, LOW (nothing can be taken through the check today) or MEDIUM?
+- Is 0xa7384185 the vault's only connector? validConnectors is a mapping no call can list, so a second valid connector would make the path live; settle it with the vault's ConnectorStatusUpdated logs since deployment.
+- Its receiving limit (500,000 KINTO) is below what it holds (1.57 million), so a forged release would take at most that much per refill.

@@ -19,7 +19,7 @@ at	key	who	step	outcome	detail
 2026-12-11T13:18:05Z	rotate-signer-before-migrating|0x488b3bdceb2a8c254ea43dec6590f9154739dc2f	reader-84	take		
 2026-12-11T13:18:05Z	rotate-signer-before-migrating|0x48f8d651a692e436988061424e1cd9789d802142	reader-84	take		
 2026-12-11T13:18:05Z	rotate-signer-before-migrating|0x4f6882f1be3dacd21664fd9dce7c2ced17b2d3cf	reader-84	take		
-2026-12-11T13:20:05Z	rotate-signer-before-migrating|0x4f6882f1be3dacd21664fd9dce7c2ced17b2d3cf	a-4f6882f1	author	not-affected	not-affected
+2026-12-11T13:20:05Z	rotate-signer-before-migrating|0x4f6882f1be3dacd21664fd9dce7c2ced17b2d3cf	a-4f6882f1	author	question	a check cannot settle it
 2026-12-11T13:20:12Z	rotate-signer-before-migrating|0x48f8d651a692e436988061424e1cd9789d802142	a-48f8d651	author	finding	confirmed INFORMATIONAL PQ-17 as satsfunfactory-48f8d651-rotate-signer-before-migrating
 2026-12-11T13:20:14Z	rotate-signer-before-migrating|0x059cb989e91140161da469a33c72b103624557c7	a-059cb989	author	not-affected	not-affected
 2026-12-11T13:20:17Z	rotate-signer-before-migrating|0x348f0b5c3d9613bf2836a0079e939ed25db7be37	a-348f0b5c	author	not-affected	not-affected
@@ -523,7 +523,7 @@ at	key	who	step	outcome	detail
 2026-12-11T21:41:54Z	signed-shortcut-lost|0x427074950c5ddbdb3cb8c6170e370c365201b178	a-42707495	author	not-affected	not-affected
 2026-12-11T21:41:55Z	signed-shortcut-lost|0xc9950c55126c125173e9319077253d633221283a	reader-84	add		the proxy that runs the code of the bare implementation 0x6240c66e (found by its author); the removal needs this row
 2026-12-11T21:41:59Z	signed-shortcut-lost|0x67d85a291fcdc862a78812a3c26d55e28ffb2701	reader-84	add		the proxy that runs the code of the bare implementation 0x4ca68738 (found by its author); the removal needs this row
-2026-12-11T21:42:00Z	signed-shortcut-lost|0x429876c4a6f89fb470e92456b8313879df98b63c	a-429876c4	author	question	question
+2026-12-11T21:42:00Z	signed-shortcut-lost|0x429876c4a6f89fb470e92456b8313879df98b63c	a-429876c4	author	question	a check cannot settle it
 2026-12-11T21:42:00Z	signed-shortcut-lost|0x43d6651ff941776976ae8e5b11ef513e054a7931	a-43d6651f	author	finding	confirmed INFORMATIONAL PQ-19 as pendlereservoirusdsy-43d6651f-signed-shortcut-lost
 2026-12-11T21:42:04Z	signed-shortcut-lost|0x41602ccf9b1f63ea1d0ab0f0a1d2f4fd0da53f60	reader-84	add		the proxy that runs the code of the bare implementation 0x38de128b (found by its author); the removal needs this row
 2026-12-11T21:42:04Z	signed-shortcut-lost|0xa228a3edf6401949396ea0047bc4ed0fef2985c0	reader-84	add		the proxy that runs the code of the bare implementation 0x5693d2dc (found by its author); the removal needs this row
@@ -644,8 +644,8 @@ at	key	who	step	outcome	detail
 2026-12-12T03:51:57Z	signed-shortcut-lost|0xc7f4b3fff45a30a9a6f70c025c38246826c5ccd1	reader-84	take		
 2026-12-12T03:51:57Z	signed-shortcut-lost|0xc9950c55126c125173e9319077253d633221283a	reader-84	take		
 2026-12-12T03:51:57Z	signed-shortcut-lost|0xe9e095fc36ba6bfc7086f12c7b18bd2513af4ae0	reader-84	take		
-2026-12-12T03:57:58Z	signed-shortcut-lost|0xc7f4b3fff45a30a9a6f70c025c38246826c5ccd1	a-c7f4b3ff	author	question	question
-2026-12-12T03:58:26Z	signed-shortcut-lost|0x41602ccf9b1f63ea1d0ab0f0a1d2f4fd0da53f60	a-41602ccf	author	finding	confirmed INFORMATIONAL PQ-19 as stakeddf-41602ccf-signed-shortcut-lost
+2026-12-12T03:57:58Z	signed-shortcut-lost|0xc7f4b3fff45a30a9a6f70c025c38246826c5ccd1	a-c7f4b3ff	author	question	a check cannot settle it
+2026-12-12T03:58:26Z	signed-shortcut-lost|0x41602ccf9b1f63ea1d0ab0f0a1d2f4fd0da53f60	a-41602ccf	author	question	a check cannot settle it
 2026-12-12T03:58:27Z	signed-shortcut-lost|0xe9e095fc36ba6bfc7086f12c7b18bd2513af4ae0	a-e9e095fc	author	finding	confirmed INFORMATIONAL PQ-19 as wrappedvara-e9e095fc-signed-shortcut-lost
 2026-12-12T03:58:42Z	signed-shortcut-lost|0xc9950c55126c125173e9319077253d633221283a	a-c9950c55	author	finding	confirmed INFORMATIONAL PQ-19 as pendleerc4626noredeemnodepositupgsy-c9950c55-signed-shortcut-lost
 2026-12-12T03:58:45Z	signed-shortcut-lost|0x67d85a291fcdc862a78812a3c26d55e28ffb2701	a-67d85a29	author	finding	confirmed INFORMATIONAL PQ-19 as asx-67d85a29-signed-shortcut-lost
@@ -658,9 +658,9 @@ at	key	who	step	outcome	detail
 2026-12-12T04:00:32Z	signed-shortcut-lost|0x57a4df0a04980d60e212dcd4c400a1e644436ef9	a-57a4df0a	author	not-affected	not-affected
 2026-12-12T04:00:34Z	signed-shortcut-lost|0xbaa013a15082abef5698158f90cee2b8ff6162be	r-baa013a1	refuter	agree	minor: delegateBySig (vote delegation) is a second ECDSA-only signed path, also without ERC-1271, with direct delegate() as alternative; the card names only permit
 2026-12-12T04:00:35Z	signed-shortcut-lost|0xc62c08e33040fd2aca62f8c255258b3a4bf66222	r-c62c08e3	refuter	agree	minor: 'so it is dormant' omits that PAUSER/MINTER roles could restart; wording only
-2026-12-12T04:00:42Z	signed-shortcut-lost|0xc7f4b3fff45a30a9a6f70c025c38246826c5ccd1	r-c7f4b3ff	refuter	disagree	The question says the logs are needed; slot 0 = 0 already shows initialize never ran at the block, so the draft should state that (dormant, holds nothing) instead of leaving an open question.
+2026-12-12T04:00:42Z	signed-shortcut-lost|0xc7f4b3fff45a30a9a6f70c025c38246826c5ccd1	r-c7f4b3ff	refuter	disagree	a check cannot settle it
 2026-12-12T04:00:43Z	signed-shortcut-lost|0xbf5014bfaeda2c3a33e4bf8abb8263f31bb36bbf	r-bf5014bf	refuter	agree	
-2026-12-12T04:00:52Z	signed-shortcut-lost|0xc7f4b3fff45a30a9a6f70c025c38246826c5ccd1	r-c7f4b3ff	refuter	disagree	The question says the logs are needed; slot 0 = 0 already shows initialize never ran at the block, so the draft should state that (dormant, holds nothing) instead of leaving an open question.
+2026-12-12T04:00:52Z	signed-shortcut-lost|0xc7f4b3fff45a30a9a6f70c025c38246826c5ccd1	r-c7f4b3ff	refuter	disagree	a check cannot settle it
 2026-12-12T04:00:54Z	signed-shortcut-lost|0x67d85a291fcdc862a78812a3c26d55e28ffb2701	r-67d85a29	refuter	disagree	facts: Upgradeable says yes but admin slot is the proxy itself, so nobody can upgrade; header should say no (admin none)
 2026-12-12T04:01:24Z	signed-shortcut-lost|0xc7f4b3fff45a30a9a6f70c025c38246826c5ccd1	reader-84	reader	question	Not settled here; released unsettled.
 2026-12-12T04:01:33Z	signed-shortcut-lost|0xe9e095fc36ba6bfc7086f12c7b18bd2513af4ae0	r-e9e095fc	refuter	agree	

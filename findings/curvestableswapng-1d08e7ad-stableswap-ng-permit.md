@@ -21,6 +21,7 @@ contract:
   upgradeable: 'no'
 value:
   usd: 39692
+  whose: users
   basis: held
 activity:
   txs_90d: 552
@@ -77,6 +78,15 @@ checks:
   for:
   - justification
   - what
+- id: whose
+  call: '0x73a15fed60bf67631dc6cd7bc5b6e8da8190acf5'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0x1d08e7adc263cfc70b1babe6dc5bb339c16eec52'
+  is: '39726015974252731770480'
+  says: the pool holds this USD0 at the block, the funds it pays out to its users
+  for:
+  - whose
 sources:
 - study: top-callers-classification
   who: hand classification (Claude Opus agents reading verified source and bytecode)
@@ -90,7 +100,13 @@ sources:
   by: ai-assisted
   verdict: confirmed
   rating: LOW
-reviews: []
+reviews:
+- who: "skylenet:T-01a26d6e-b342-73c9-916e-f51c5f3dc32d, DeepSeek"
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: whose=users holds: the pool holds this USD0 at the block, the funds it pays out to its users, and the new check re-ran ok at the block; the rest of the card is unchanged and its checks re-ran ok."
+  claims: "47724589447ed44551c458244efb2b3b56d9549175a82483f167ed614ceb187a"
 related: []
 ---
 
@@ -120,3 +136,4 @@ permit(_owner,_spender,_value,_deadline,_v,_r,_s) (lines 1622-1670) builds the E
 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-13: whose: users (task #2283).

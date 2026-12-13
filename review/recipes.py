@@ -162,7 +162,10 @@ def independent(run: dict | None) -> bool:
 
 def files_of(folder, address: str) -> list[tuple[str, list[str]]]:
     root = folder / "source" / address
-    return [(str(p.relative_to(root)), p.read_text(errors="replace").split("\n")) for p in sorted(root.rglob("*")) if p.is_file()] if root.exists() else []
+    index = folder / "source" / f"{address}.names.json"  # original names, which a `source` check must use
+    names = json.loads(index.read_text()) if index.exists() else {}
+    return [(names.get(str(p.relative_to(root)), str(p.relative_to(root))), p.read_text(errors="replace").split("\n"))
+            for p in sorted(root.rglob("*")) if p.is_file()] if root.exists() else []
 
 
 def functions(files):
@@ -336,6 +339,15 @@ def plain(s) -> str | None:
 
 
 def shortcut(key: str, d: dict, folder) -> tuple[dict | None, str]:
+    # A token's supply and its holder-only permit do not establish whose assets the token holds.
+    # At USD 0 there is no held value to attribute (#2296); preserve the old card unchanged.
+    if (d.get("facts") or {}).get("value_usd") == 0:
+        return unqualified_shortcut(key, d, folder)
+    return None, "whose: token supply does not establish ownership of value held; a reader must establish whose funds are held"
+
+
+def unqualified_shortcut(key: str, d: dict, folder) -> tuple[dict | None, str]:
+    """The old draft reader, admitted for USD-zero rows only; it makes no ownership judgment."""
     a = d["row"]["address"]
     logic = (d.get("implementation") or {}).get("address") or a
     run = run_by(a)

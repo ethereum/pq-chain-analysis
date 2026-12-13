@@ -1,0 +1,229 @@
+---
+id: multitokenpaymaster-b5739957-rotate-signer-before-migrating
+format: 2
+title: Token paymaster stops sponsoring if its signer key moves to real code
+status: confirmed
+severity: INFORMATIONAL
+justification: Nothing breaks unless the signer key's account moves to real code, and the owner can replace that
+  key first.
+category: migration-notice
+pattern: PQ-17
+study: eip-8151-impact
+as_of: 2026-11-18
+block: 26438999
+contract:
+  address: '0xb5739957afd931fedfb25fb18e2eabe3c69801c5'
+  name: MultiTokenPaymaster
+  code: verified
+  code_url: https://etherscan.io/address/0xb5739957afd931fedfb25fb18e2eabe3c69801c5#code
+  copies: 1
+  upgradeable: 'no'
+  admin: '0x09fd4f6088f2025427ab1e89257a44747081ed59'
+value:
+  usd: 11
+  whose: operator
+  basis: held
+activity:
+  txs_90d: 0
+impact: liveness
+action: Replace the verifying signer with setVerifyingSigner before that key's account moves to real code.
+evidence_level: source
+checks:
+- id: ecdsa
+  source: '0xb5739957afd931fedfb25fb18e2eabe3c69801c5'
+  file: contracts/oracle/MultiTokenPaymaster/MultiTokenPaymaster.sol
+  line: 478
+  has: if (verifyingSigner != _hash.recover(signature)) {
+  says: the recovered address must equal the stored verifyingSigner
+  for:
+  - evidence-1
+  - justification
+  - what
+- id: fail
+  source: '0xb5739957afd931fedfb25fb18e2eabe3c69801c5'
+  file: contracts/oracle/MultiTokenPaymaster/MultiTokenPaymaster.sol
+  line: 482
+  has: Helpers._packValidationData(true, validUntil, validAfter)
+  says: a mismatch returns a signature failure to the EntryPoint
+  for:
+  - evidence-1
+  - what
+- id: lib
+  source: '0xb5739957afd931fedfb25fb18e2eabe3c69801c5'
+  file: '@openzeppelin/contracts/utils/cryptography/ECDSA.sol'
+  line: 139
+  has: address signer = ecrecover(hash, v, r, s);
+  says: the ECDSA library recovers with ecrecover only
+  for:
+  - evidence-1
+  - what
+- id: setter
+  source: '0xb5739957afd931fedfb25fb18e2eabe3c69801c5'
+  file: contracts/oracle/MultiTokenPaymaster/MultiTokenPaymaster.sol
+  lines:
+  - 148
+  - 156
+  has: sstore(verifyingSigner.slot, _newVerifyingSigner)
+  says: setVerifyingSigner, an owner-only function, writes a new verifying signer
+  for:
+  - action
+  - evidence-2
+  - justification
+  - what
+- id: signer
+  call: '0xb5739957afd931fedfb25fb18e2eabe3c69801c5'
+  fn: verifyingSigner()(address)
+  is: '0x00f1a00bdb526b144f50d5de0c047a4bdabbd39a'
+  says: the stored signer key at the block
+  for:
+  - what
+- id: signercode
+  code: '0x00f1a00bdb526b144f50d5de0c047a4bdabbd39a'
+  is: empty
+  says: the signer account has no code
+  for:
+  - notes
+- id: owner
+  call: '0xb5739957afd931fedfb25fb18e2eabe3c69801c5'
+  fn: owner()(address)
+  is: '0x09fd4f6088f2025427ab1e89257a44747081ed59'
+  says: the owner that can replace the signer
+  for:
+  - action
+  - evidence-2
+  - justification
+  - what
+- id: ownercode
+  code: '0x09fd4f6088f2025427ab1e89257a44747081ed59'
+  is: delegation
+  target: '0xb15bed8fc30d3e82672bf7cd75417b414983934b'
+  says: the owner is an account with an EIP-7702 delegation, not a zero or dead address
+  for:
+  - evidence-2
+  - justification
+- id: ownernonce
+  nonce: '0x09fd4f6088f2025427ab1e89257a44747081ed59'
+  min: 346
+  says: the owner account has sent transactions
+  for:
+  - evidence-2
+- id: deposit
+  call: '0x5ff137d4b0fdcd49dca30c7cf57e578a026d2789'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0xb5739957afd931fedfb25fb18e2eabe3c69801c5'
+  is: '56539384402680902'
+  says: the paymaster has 0.0565 ETH deposited at the EntryPoint to pay for operations
+  for:
+  - what
+  - whose
+- id: feerecv
+  call: '0xb5739957afd931fedfb25fb18e2eabe3c69801c5'
+  fn: feeReceiver()(address)
+  is: '0xb5739957afd931fedfb25fb18e2eabe3c69801c5'
+  says: collected token fees stay in the paymaster
+  for:
+  - whose
+- id: sweep
+  source: '0xb5739957afd931fedfb25fb18e2eabe3c69801c5'
+  file: contracts/oracle/MultiTokenPaymaster/MultiTokenPaymaster.sol
+  lines:
+  - 245
+  - 250
+  has: public payable onlyOwner nonReentrant
+  says: the owner withdraws tokens held by the paymaster
+  for:
+  - whose
+- id: usdt
+  call: '0xdac17f958d2ee523a2206206994597c13d831ec7'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0xb5739957afd931fedfb25fb18e2eabe3c69801c5'
+  is: '11201203'
+  says: the paymaster holds 11.2 USDT of collected fees
+  for:
+  - whose
+- id: usedtx
+  tx: '0x116e65cd98d388b7aeaf9e319c88dd62f0ecdfc4c4aea88f262141448c7ea5bc'
+  to: '0x5ff137d4b0fdcd49dca30c7cf57e578a026d2789'
+  ok: true
+  says: a bundle sent to the EntryPoint succeeded
+  for:
+  - evidence-3
+- id: usedlog
+  logs: '0xb5739957afd931fedfb25fb18e2eabe3c69801c5'
+  topic: '0x7c405b9cef9e824a5cf31a09e7b8810d01d9db34ee384388f33b438608807e1a'
+  from: 21786431
+  to: 21786431
+  min: 1
+  says: the paymaster logged a TokenPaymasterOperation in that block, so a signed approval passed
+  for:
+  - evidence-3
+- id: signernonce
+  nonce: '0x00f1a00bdb526b144f50d5de0c047a4bdabbd39a'
+  is: 0
+  says: the signer account has never sent a transaction; it only signs
+  for:
+  - notes
+sources:
+- study: eip-8151-impact
+  who: Claude (families read, judged from bytecode or placed by measured rules)
+  date: 2026-11-19
+  by: ai-assisted
+  verdict: reported
+reviews:
+- who: r-b5739957, the row's refuter
+  date: 2026-12-12
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection (the card was edited after this answer)
+- who: reader-47, the reader who settled the row (also its author)
+  date: 2026-12-12
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 're-rated: MultiTokenPaymaster (verified): validatePaymasterUserOp approves only when OpenZeppelin 4.9 ECDSA
+    (ecrecover only, no ERC-1271) recovers the stored verifyingSigner, an account without code that never sent a
+    transaction; the owner, a live account with a 7702 delegation and nonce 346, replaces it with setVerifyingSigner.
+    Open path: no pause, 0.0565 ETH deposited at the EntryPoint. Re-rated from LOW to an INFORMATIONAL migration
+    notice (PQ-17). whose is operator (fees collected in the paymaster, owner-only withdraw). Reader corrections
+    after the pre-filing check: added a check of the signer''s nonce, and dropped the stake and zero-ETH claims,
+    which no check read. Author and refuter agree.'
+- who: "reader-47"
+  date: 2026-12-12
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: ecdsa/lib (line 478, OZ 4.9 ecrecover) and setter/owner/ownercode/ownernonce settle the signer check and owner rotation; deposit, signernonce and no pause in source show a dormant but open path."
+  claims: "7946ba7c4971104ef25d81f938029841016684fbd9693c707a81775d2d479c7f"
+related: []
+---
+
+## What happens
+
+This paymaster pays gas for user operations, charged in tokens, when its stored signer key approves each one with ECDSA. If that key's account moves to real code, every approval fails until the owner sets a new signer; an EIP-7702 delegation keeps working.
+
+## Evidence
+
+- [validatePaymasterUserOp](https://etherscan.io/address/0xb5739957afd931fedfb25fb18e2eabe3c69801c5#code) recovers the signature with ECDSA and fails the operation unless it is the stored signer.
+- The [owner](https://etherscan.io/address/0x09fd4f6088f2025427ab1e89257a44747081ed59) can replace the signer with setVerifyingSigner.
+- A [sponsored user operation](https://etherscan.io/tx/0x116e65cd98d388b7aeaf9e319c88dd62f0ecdfc4c4aea88f262141448c7ea5bc) charged its fee in USDT through this paymaster.
+
+## Reviewer notes
+
+### Mechanism
+
+EntryPoint v0.6 (0x5ff1...2789, immutable entryPoint) calls validatePaymasterUserOp, which requires the EntryPoint as caller and runs _validatePaymasterUserOp (lines 428-521): it parses paymasterAndData, hashes the operation with getHash, applies toEthSignedMessageHash and compares OpenZeppelin 4.9 ECDSA.recover (plain ecrecover, no ERC-1271) with the stored verifyingSigner (line 478). On a mismatch it returns sigFailed, so the EntryPoint rejects the operation. setVerifyingSigner (lines 148-158, onlyOwner) replaces the key. At the block the signer 0x00f1...d39a has no code and nonce 0 (it only signs off chain); the owner 0x09fd...ed59 is an account with an EIP-7702 delegation and nonce 346, so it can still act. The path is open: the paymaster has 0.0565 ETH deposited at the EntryPoint, and the contract has no pause. Fees go to feeReceiver, which is the paymaster itself; it holds 11.2 USDT, which the owner can withdraw (withdrawERC20).
+
+### Checks
+
+- Header facts: this address alone, at block 26,438,999.
+- Ruled out: an ERC-1271 path for a signer with code: line 478 uses ECDSA.recover only (OpenZeppelin 4.9, ecrecover at ECDSA.sol line 139).
+- Ruled out: a fixed gas amount for the recovery: the library calls ecrecover with all gas, so nothing breaks with nobody migrating.
+- Ruled out: an unset or contract key: verifyingSigner is 0x00f1...d39a, an account without code.
+- Ruled out: an owner nobody can use: the owner is an EIP-7702-delegated account with nonce 346, not a zero or dead address.
+- Ruled out: a closed path: the paymaster holds a deposit at the EntryPoint and has no pause; it was last seen sponsoring in the dossier's table in 2025, and no calls in the last 90 days are recorded, so it is dormant but open.
+
+### History
+
+- 2026-11-19: reported by study eip-8151-impact.
+- 2026-12-12: reviewed again and rewritten from checks that were re-run.

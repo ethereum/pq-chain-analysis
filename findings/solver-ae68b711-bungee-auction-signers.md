@@ -22,6 +22,7 @@ contract:
   admin: '0xf76e73720ec93df7e823b755e10c38a877c34bd5'
 value:
   usd: 3
+  whose: operator
   basis: held
 activity:
   txs_90d: 28
@@ -83,6 +84,7 @@ checks:
   for:
   - evidence-3
   - what
+  - whose
 - id: perform
   source: '0xae68b7117be0026cbd4366303f74eecbb19e4042'
   file: src/solver/Solver.sol
@@ -112,7 +114,13 @@ sources:
   by: ai-assisted
   verdict: confirmed
   rating: LOW
-reviews: []
+reviews:
+- who: "skylenet:T-01a26d6e-b342-73c9-916e-f51c5f3dc32d, DeepSeek"
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: whose=operator holds: Solver approves signed token/spender/amount from its own holdings., and the new check re-ran ok at the block; the rest of the card is unchanged and its checks re-ran ok."
+  claims: "aef8d5b37fa141ebd3250ef041d86ff657627e6f85dc747aa6760b9876993544"
 related: []
 ---
 
@@ -142,3 +150,4 @@ performExtraction (line 63), performSettlement (96), performFulfilment (142), pe
 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-13: whose: operator (task #2283).

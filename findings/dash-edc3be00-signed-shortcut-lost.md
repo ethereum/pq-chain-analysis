@@ -251,7 +251,7 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: the permit recovers and compares with the owner's own key, and enableTrading (onlyOwner) sets the same flags by direct call; trading is on and disableTrading reopens it; the sibling tight-gas issue is named in ruled_out"
   claims: "c6d5dcad37bc987965152797a7e87c8c41c53a33b6dc64bc8c8c2cf348ba994e"
-related: []
+related: [dash-edc3be00-sender-gas-limits]
 ---
 
 ## What happens

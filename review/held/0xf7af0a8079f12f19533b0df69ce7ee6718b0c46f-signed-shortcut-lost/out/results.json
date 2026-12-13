@@ -1,0 +1,86 @@
+[
+ {
+  "id": "permit-recover",
+  "says": "permit recovers the signature's signer with ECDSA",
+  "status": "ok",
+  "found": "lib/openzeppelin-contracts/contracts/token/ERC20/extensions/ERC20Permit.sol lines 59-59: address signer = ECDSA.recover(hash, v, r, s);"
+ },
+ {
+  "id": "permit-owner",
+  "says": "permit requires the recovered signer to equal the holder and otherwise reverts",
+  "status": "ok",
+  "found": "lib/openzeppelin-contracts/contracts/token/ERC20/extensions/ERC20Permit.sol lines 60-62: if (signer != owner) { revert ERC2612InvalidSigner(signer, owner); }"
+ },
+ {
+  "id": "no-1271",
+  "says": "the code holds no final ERC-1271 isValidSignature selector",
+  "status": "ok",
+  "found": "absent in 21,217 bytes"
+ },
+ {
+  "id": "no-1271-legacy",
+  "says": "the code holds no legacy isValidSignature selector",
+  "status": "ok",
+  "found": "absent in 21,217 bytes"
+ },
+ {
+  "id": "approve",
+  "says": "approve sets the caller's own allowance from the caller alone, without a signature",
+  "status": "ok",
+  "found": "lib/openzeppelin-contracts/contracts/token/ERC20/ERC20.sol lines 120-124: function approve(address spender, uint256 value) public virtual returns (bool) { address owner = _msgSender(); _approve("
+ },
+ {
+  "id": "supply",
+  "says": "56,405.22 sThUSD of shares are outstanding at the block",
+  "status": "ok",
+  "found": "56405222470327554021463"
+ },
+ {
+  "id": "held-thusd",
+  "says": "the vault holds 88,981.86 thUSD at the block",
+  "status": "ok",
+  "found": "88981862457764022988836"
+ },
+ {
+  "id": "asset-addr",
+  "says": "the vault's underlying asset is the mainnet thUSD token",
+  "status": "ok",
+  "found": "0x76972f054ab43829064d31ff5f3acc5fabe57fe8"
+ },
+ {
+  "id": "not-paused",
+  "says": "the vault is not paused at the block",
+  "status": "ok",
+  "found": "False"
+ },
+ {
+  "id": "cooldown-off",
+  "says": "the cooldown is off at the block, so the standard withdraw and redeem paths are on",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "transfers",
+  "says": "14 transfers of the shares were logged in the 90 days to the block, the last in block 26,278,800",
+  "status": "ok",
+  "found": "14 logs in blocks 25,790,999 to 26,438,999, the last in block 26,278,800"
+ },
+ {
+  "id": "team-source",
+  "says": "the contract's verified source names the team's site, tharwa.finance",
+  "status": "ok",
+  "found": "src/sThUSD.sol lines 10-10: visit : https://tharwa.finance"
+ },
+ {
+  "id": "team-ref",
+  "says": "the team's repository at a pinned commit names this address its mainnet sThUSD",
+  "status": "skip",
+  "found": "a written record, not re-run"
+ },
+ {
+  "id": "stray-code",
+  "says": "the family's other address runs code of the same 21,217 bytes",
+  "status": "ok",
+  "found": "contract, 21,217 bytes"
+ }
+]
