@@ -25,6 +25,7 @@ contract:
 value:
   usd: 1
   basis: held
+  whose: users
 activity: {}
 impact: liveness
 action: Use approve from the account once it takes real code; permit stops for it, and an EIP-7702 delegation keeps
@@ -103,6 +104,34 @@ checks:
   for:
   - evidence-3
   - what
+  - whose
+- id: dai-in
+  logs: '0x6b175474e89094c44da98b954eedeac495271d0f'
+  topic: '0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef'
+  topics:
+  - null
+  - '0x000000000000000000000000277ea9dce3abb2377142036a6ed81070dca4f204'
+  from: 26319638
+  to: 26319714
+  count: 3
+  has: '39508fa80c55cd6b586f792f760ad706fed1e901'
+  says: the token's DAI arrived as three transfers from user accounts, 49.89 in all, 45.72 of it from holder
+    0x3950…8fa8
+  for:
+  - whose
+- id: dai-out
+  logs: '0x6b175474e89094c44da98b954eedeac495271d0f'
+  topic: '0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef'
+  topics:
+  - '0x000000000000000000000000277ea9dce3abb2377142036a6ed81070dca4f204'
+  - null
+  from: 26319831
+  to: 26319831
+  count: 1
+  has: '31ce87fa87ef4f6aa25c4b77af93ec3a12d9360a'
+  says: 48.73 of those deposits was swept out to the delegated account 0x31ce…87fa, leaving the 1.16 residue
+  for:
+  - whose
 - id: pool-address
   call: '0x277ea9dce3abb2377142036a6ed81070dca4f204'
   fn: POOL()(address)
@@ -168,6 +197,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim re-ran ok at the block: ecrecover matched to the named holder, no ERC-1271, unsigned approve beside it, and a simulated fresh-key permit passed."
   claims: "366aabf2db923c3ccb0fd9390c361355b4ee58e76cd9d2543ffd32e630adeff0"
+- who: "parithosh:01a25f3a-cd7a, Zhipu (GLM)"
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim re-ran ok at the block: ecrecover matched to the named holder, no ERC-1271, unsigned approve beside it, and a simulated fresh-key permit passed."
+  claims: "e83e8bc100feac9878478117ab4025db649294999ca7e5a67d3484b48341b97e"
 related: []
 ---
 
@@ -195,7 +230,7 @@ permit(address,address,uint256,uint256,uint8,bytes32,bytes32) on the DepositToke
 - Ruled out: The signed path closed: no pause guard sits on permit, and the simulated permit passes at the block.
 - Ruled out: This row describing an unused implementation: the address is the proxy depositors hold agDAI through, with 37,347.88 agDAI in supply at the block.
 - Ruled out: A signature another party holds and the token checks later (which would make this a rated finding): permit's signature is consumed in the same call that reads it.
-- Ruled out: Attributing the 1.16 DAI the token holds: no read shows whose it is, so the card leaves whose unset.
+- Whose: the 1.16 DAI is the residue of 49.89 deposited by two user accounts, from which 48.73 was swept out to a delegated account; it is users' dust, not operator funds.
 
 ### History
 

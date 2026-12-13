@@ -23,6 +23,7 @@ contract:
   admin: '0xc2a47c9bd6b75832c6ec74be4338158b43ebad13'
 value:
   usd: 1
+  whose: users
   basis: held
 activity: {}
 impact: liveness
@@ -151,13 +152,21 @@ checks:
   says: approve is a direct call of the holder
   for:
   - evidence-2
+- id: decimals
+  call: '0xb7cffebb06621287c7850ffefb22c30252e78e6b'
+  fn: decimals()(uint8)
+  is: 18
+  says: DRIFT has 18 decimals
+  for:
+  - whose
 - id: supply
   call: '0xb7cffebb06621287c7850ffefb22c30252e78e6b'
   fn: totalSupply()(uint256)
   is: '7561298316868576438607235175'
-  says: 'the token has a supply at this address: it is in use here'
+  says: '7,561,298,316.87 DRIFT are outstanding at this address at the block'
   for:
   - what
+  - whose
 - id: symbol
   call: '0xb7cffebb06621287c7850ffefb22c30252e78e6b'
   fn: symbol()(string)
@@ -172,6 +181,24 @@ checks:
   says: the token is not paused at this block
   for:
   - what
+- id: self-balance
+  call: '0xb7cffebb06621287c7850ffefb22c30252e78e6b'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0xb7cffebb06621287c7850ffefb22c30252e78e6b'
+  is: '128962396492722585647061858'
+  says: the token contract itself holds 128,962,396.49 DRIFT; the rest of the outstanding supply sits with holders
+  for:
+  - whose
+- id: eth-balance
+  call: '0xca11bde05977b3631167028862be2a173976ca11'
+  fn: getEthBalance(address)(uint256)
+  args:
+  - '0xb7cffebb06621287c7850ffefb22c30252e78e6b'
+  is: '728130000000000'
+  says: the tool's $1 value line is 0.00072813 ETH stranded at the token contract at the block
+  for:
+  - whose
 - id: team
   source: '0x6f0d9b6cf55bf62864a108c38efdfbc174c42099'
   file: DriftToken day 4.sol
@@ -243,6 +270,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim's check re-ran ok at the block, including the corrected dormancy: last transfer 25,982,850, zero Transfer logs after it, owner nonce 336."
   claims: "6e7966ebdbb11d68ea4b7916cbc849c90a4a6462b913fe831a95a9a957d38c17"
+- who: "parithosh:01a25f3a-cd7a, Zhipu (GLM)"
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim re-ran ok at the block: permit recovers to the named holder with no ERC-1271 path, unsigned approve beside it, token not paused, last transfer 25,982,850 with zero Transfer logs after, admin nonce 336."
+  claims: "2692e40e533ba22a787173c4dc9005d4c4530c2c963d720f6fd69a949b9103a2"
 related: []
 ---
 
@@ -269,6 +302,7 @@ Users call the proxy at this address; it delegates every call to the implementat
 - Ruled out: an unused copy or a dead token: totalSupply() at this address is 7,561,298,316,868,576,438,607,235,175 base units, and paused() is false.
 - Ruled out: the row's earlier note of a removed implementation: the proxy's slot names 0x6f0d9b6cf55bf62864a108c38efdfbc174c42099, that code is verified and live, and the calls above ran through the proxy against it, so this address is the one in use.
 - Ruled out: a sender-gas-limit notice beside this card: the study's tables hold no replay of a transaction calling this token, so the card makes none.
+- Whose: the tool's $1 is 0.00072813 ETH stranded at the token contract at the block; the contract itself holds 128,962,396.49 of the 7,561,298,316.87 DRIFT outstanding (1.7%), so the balance the notice is about sits with holders, not the operator.
 
 ### History
 
