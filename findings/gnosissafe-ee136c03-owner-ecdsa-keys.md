@@ -20,6 +20,7 @@ contract:
   copies: 1
 value:
   usd: 113823150
+  whose: users
   basis: held
 activity: {}
 impact: funds-loss
@@ -146,6 +147,7 @@ checks:
   - evidence-2
   - justification
   - what
+  - whose
 - id: modules
   call: '0xee136c0389733849dd710ac7104e92c6bf497574'
   fn: getModulesPaginated(address,uint256)(address[],address)
@@ -308,6 +310,12 @@ reviews:
     are plain ECDSA keys, four with exposed public keys (exactly the threshold); no module or guard. Fix: swapOwner
     to post-quantum signer contracts answering Safe 1.3.0''s legacy isValidSignature(bytes,bytes) (Claude''s action
     fix; two refuters agreed before it, a fresh one after). whose not established. Claude read the sheet.'
+- who: "skylenet:T-01a26d6e-b342-73c9-916e-f51c5f3dc32d, DeepSeek"
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: whose=users holds: 4 owner signatures are required, and the new check re-ran ok at the block; the rest of the card is unchanged and its checks re-ran ok."
+  claims: "970a3051a6f4c3e1756233a9d59d48284d4612da1134debf541f9bf458eb7418"
 related: []
 ---
 
@@ -339,3 +347,4 @@ The proxy delegates to the Safe 1.3.0 singleton (slot 0, VERSION 1.3.0). execTra
 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-13: whose: users (task #2283).

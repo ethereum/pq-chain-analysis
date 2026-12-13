@@ -2,7 +2,7 @@
 id: gnosissafe-c61b9bb3-owner-ecdsa-keys
 format: 2
 title: Safe wallet can be emptied by anyone who forges three of its five owner keys
-status: confirmed
+status: candidate
 severity: MEDIUM
 justification: Three forged owner keys move everything; three owners must act to swap in post-quantum signer contracts.
 category: quantum-exposure
@@ -288,6 +288,18 @@ reviews:
     signer contracts. Fix: Swap each ECDSA owner for a post-quantum owner contract with legacy isValidSignature(bytes,bytes),
     or first upgrade the Safe to 1.5.0. One refuter agrees on the current card with no objection (D-029: a second
     refuter only for removals); Claude read the card and the answer.'
+- who: "skylenet:T-01a26d6e-b342-73c9-916e-f51c5f3dc32d, DeepSeek"
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: candidate: every stated claim holds; value.whose could not be established from the code and the chain, so it is empty and the open question records what is missing."
+  claims: "490b6689c6b80ac0d4bb54984081a00b9a2c75add8d5be994b01cfc99fa7da2a"
+- who: "skylenet:T-01a26d6e-b342-73c9-916e-f51c5f3dc32d, DeepSeek"
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: candidate: every stated claim holds; value.whose could not be established from the code and the chain, so it is empty and the open question records what is missing."
+  claims: "3dc0ee8b30b52a7ff5662fcfa6f589d060b53fced95703c3bdfb52dca001140f"
 related: []
 ---
 
@@ -314,10 +326,15 @@ SafeProxy delegates to the Safe 1.1.1 singleton 0x34cf...3f5f (slot 0; VERSION 1
 - Ruled out: Module bypass: getModules() returns an empty list at the block, so no module can execute without owner signatures.
 - Ruled out: Unused implementation: the address is a proxy in use, Safe nonce 48, five owners and threshold 3 set, and holds ETH.
 - Ruled out: Replay in the dossier: tx 0xa6434e8b... runs on another Safe of the same code (signer 0x07d9...), not this address; not cited. It fails under the plain eip8151 run too, which may point to a sender-gas-limit notice on that Safe, not here.
-- Ruled out: Value: the tool's value counts ETH and two priced tokens; LEO is not priced by the tool. The LEO contract is identified only by its symbol() answer. Whose is not established: 648M LEO is 98% of LEO's total supply, suggesting an issuer or exchange reserve, but no check here shows who controls it, so whose stays null rather than guessed.
+- Ruled out: value: the tool's value counts ETH and two priced tokens; LEO is not priced, identified only by its symbol() answer.
 - Ruled out: Admin: owners, threshold and singleton change only through the Safe's own transactions (authorized, line 7), so the admin is the Safe itself behind its three-of-five owners; left to the tool's reading.
 
 ### History
 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-13: back to candidate: value.whose could not be established (task #2283).
+
+### Questions
+
+- Whose money does this Safe hold? It keeps no per-user accounting, and 648M LEO is 98% of the supply, suggesting an issuer or exchange reserve; no read shows who the owners are.

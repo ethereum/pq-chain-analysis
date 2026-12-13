@@ -21,6 +21,7 @@ contract:
   upgradeable: 'no'
 value:
   usd: 0
+  whose: users
   basis: held
 activity:
   txs_90d: 0
@@ -139,6 +140,15 @@ checks:
   says: The worker is not paused at the block.
   for:
   - notes
+- id: whose
+  call: '0xca11bde05977b3631167028862be2a173976ca11'
+  fn: getEthBalance(address)(uint256)
+  args:
+  - '0x4184dd22692c8b50d8d7ee0d7b6028e45dbf8108'
+  is: '0'
+  says: the DVN holds no ETH at the block, so the money at stake is in the OApps whose messages its quorum verifies
+  for:
+  - whose
 sources:
 - study: top-callers-classification
   who: hand classification (Claude Opus agents reading verified source and bytecode)
@@ -159,6 +169,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: MultiSig.sol:104 recovers signers with ecrecover (ECDSA.sol:139) against signerSet (line 108); DVN.quorumChangeAdmin (DVN.sol:137-159) grants ADMIN_ROLE on a valid quorum; 2 of 3, unpaused."
   claims: "1c16862c32f8d2e14f6fe661059a33b41cade87b00f04a256b7ceaac33bc7730"
+- who: "skylenet:T-01a26d6e-b342-73c9-916e-f51c5f3dc32d, DeepSeek"
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: whose=users holds: the DVN holds no ETH at the block, so the money at stake is in the OApps whose messages its quorum verifies, and the new check re-ran ok at the block; the rest of the card is unchanged and its checks re-ran ok."
+  claims: "d536a4d001d8adf27d67e8a727faae32da1604bdc1b2bf8f1b0aee5c27aecba3"
 related: []
 ---
 
@@ -188,3 +204,4 @@ MultiSig.verifySignatures(hash, signatures) requires signatures.length == quorum
 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-13: whose: users (task #2283).
