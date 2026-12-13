@@ -22,6 +22,7 @@ contract:
   upgradeable: 'no'
 value:
   usd: 27162679
+  whose: users
   basis: held
 activity:
   txs_90d: 52
@@ -48,6 +49,14 @@ checks:
   for:
   - justification
   - what
+- id: whose
+  source: '0xe5dcdc13b628c2df813db1080367e929c1507ca0'
+  file: contracts/WalletSimple.sol
+  line: 210
+  has: '(bool success, ) = toAddress.call{ value: value }(data);'
+  says: the wallet sends its held value only to the address its signers approve, so its funds are the owners'
+  for:
+  - whose
 sources:
 - study: top-callers-classification
   who: hand classification (Claude Opus agents reading verified source and bytecode)
@@ -68,7 +77,13 @@ sources:
   verdict: confirmed
   rating: ''
   pattern: PQ-12
-reviews: []
+reviews:
+- who: "skylenet:T-01a26ca1-4e26-7438-8094-b2314e0230d4, DeepSeek"
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: whose=users holds: the wallet sends its held value only to the address its signers approve, so its funds are the owners', and the new check re-ran ok at the block; the rest of the card is unchanged and its checks re-ran ok."
+  claims: "2b4fc685c124a12f4e42c1e86112e96f0739a5a3169fd1216223b5ad4f6fb97d"
 related: []
 ---
 
@@ -97,3 +112,4 @@ The wallet address holds a small proxy (45 bytes) running WalletSimple at 0xe5dc
 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-12: value.whose set to users and backed by the source line that sends the wallet's value to the signed recipient (task #2225).

@@ -22,6 +22,7 @@ contract:
   upgradeable: 'no'
 value:
   usd: 24451992
+  whose: users
   basis: held
 activity:
   txs_90d: 149
@@ -47,6 +48,14 @@ checks:
   says: The wallet address holds contract code (a proxy).
   for:
   - what
+- id: whose
+  source: '0xe8e847cf573fc8ed75621660a36affd18c543d7e'
+  file: FlattenedWalletSimple.sol
+  line: 382
+  has: '(bool success, ) = toAddress.call{ value: value }(data);'
+  says: the wallet sends its held value only to the address its signers approve, so its funds are the owners'
+  for:
+  - whose
 sources:
 - study: top-callers-classification
   who: hand classification (Claude Opus agents reading verified source and bytecode)
@@ -67,7 +76,13 @@ sources:
   verdict: confirmed
   rating: ''
   pattern: PQ-12
-reviews: []
+reviews:
+- who: "skylenet:T-01a26ca1-4e26-7438-8094-b2314e0230d4, DeepSeek"
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: whose=users holds: the wallet sends its held value only to the address its signers approve, so its funds are the owners', and the new check re-ran ok at the block; the rest of the card is unchanged and its checks re-ran ok."
+  claims: "7a5975fd75fd0ab32a4e3dc51a191372d4d91f1730a58b892196cb17ae9243d6"
 related: []
 ---
 
@@ -95,3 +110,4 @@ The wallet is a proxy clone of the FlattenedWalletSimple implementation at 0xe8e
 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-12: value.whose set to users and backed by the source line that sends the wallet's value to the signed recipient (task #2225).
