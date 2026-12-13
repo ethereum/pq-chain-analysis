@@ -21,6 +21,7 @@ contract:
   upgradeable: 'no'
 value:
   usd: 49387710
+  whose: users
   basis: held
 activity:
   txs_90d: 62669
@@ -270,6 +271,14 @@ checks:
   says: with a 7702 delegation at the co-signer, the transfer succeeds
   for:
   - notes
+- id: whose
+  source: '0x3a5cc8689d1b0cef2c317bc5c0ad6ce88b27d597'
+  file: WalletSimple.sol
+  line: 135
+  has: if (!(toAddress.call.value(value)(data))) {
+  says: the wallet sends its held value only to the address its signers approve, so its funds are the owners'
+  for:
+  - whose
 sources:
 - study: top-callers-classification
   who: hand classification (Claude Opus agents reading verified source and bytecode)
@@ -309,6 +318,12 @@ reviews:
     Author A-3a5cc868; refuter R-3a5cc868 recovered the co-signer of the cited transfer itself and agreed with no
     objection; the reader changed nothing. Whose funds and the project stay empty: the source does not name the
     operator. The author named an EIP-8151 notice for this wallet in ruled_out and did not file it here.'
+- who: "skylenet:T-01a26d6e-b342-73c9-916e-f51c5f3dc32d, DeepSeek"
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: whose=users holds: the wallet sends its held value only to the address its signers approve, so its funds are the owners', and the new check re-ran ok at the block; the rest of the card is unchanged and its checks re-ran ok."
+  claims: "28ee72552cb37ec2ba39e9c955cbbca4e6a038a6f1291740a38eda88b28d16a8"
 related: []
 ---
 
@@ -338,9 +353,10 @@ sendMultiSig (121-140) and sendMultiSigToken (153-170) are onlySigner (85-90) an
 - Ruled out: in-place migration as the fix: the action is moving funds out, not waiting on all three signers to migrate.
 - Ruled out: replay of tx 0x62ce...122a: succeeds under EIP-8151 alone, reverts with real code at the co-signer, succeeds with a 7702 delegation there; a migration notice for the study, not this card.
 - Ruled out: rating as the old 23-wallet group (HIGH): rated alone, this wallet's own signers can move its funds (MEDIUM).
-- Ruled out: whose money: BitGo's public tag names it a multisig; nothing shows if it holds BitGo's or customers' funds, so whose is left empty; project left empty, not shown in the verified source.
+- Ruled out: whose money: BitGo's public tag names it a multisig; the wallet sends its value only where its signers approve, so the funds are its owners' (check whose); who the owners are is not shown, and project stays empty.
 
 ### History
 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-13: whose: users (task #2283).

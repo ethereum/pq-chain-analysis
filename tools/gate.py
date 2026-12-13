@@ -306,10 +306,12 @@ def blockers(author: str, draft: bool, labels: set[str], files: list[dict], new:
                    + ", ".join(f"`{p}`" for p in unchecked[:10]))
     unowned = sorted(p for p, t in cards.items() if level(t) in ("confirmed", "reproduced")
                      and (p in entering or not same_claims(before[p], t))
+                     and str((split(t)[0].get("value") or {}).get("usd")) != "0"  # holds nothing: `whose` has nothing to describe (#2282)
                      and not str((split(t)[0].get("value") or {}).get("whose") or "").strip())
     if unowned:
-        why.append("a confirmed or reproduced card that enters findings/ or changes its claims has empty `value.whose`: "
-                   "fill `whose`, backed by a check whose `for` names `whose`, or keep the card a candidate with the question: "
+        why.append("a confirmed or reproduced card that enters findings/ or changes its claims holds value (`value.usd` is not 0) "
+                   "and has empty `value.whose`: fill `whose` (whose money that value is, by its `basis`), backed by a check whose "
+                   "`for` names `whose`, or keep the card a candidate with the question: "
                    + ", ".join(f"`{p}`" for p in unowned[:10]))
     # a team name this pull request sets or changes, on a card or a triage entry: what it was on main (the same file, or
     # the triage entry a card enters from), against what it is now (LEAD.md, "Team names")
@@ -655,7 +657,10 @@ def merge(n: int, head: str) -> int:
     try:
         gh("pr", "merge", str(n), "-R", repo, "--merge", "--match-head-commit", head)
     except GhError as e:
-        if "Base branch was modified" in str(e) and requeue(repo, n, head, statuses, "main moved while GitHub merged it", verify):
+        if json.loads(gh("api", f"repos/{repo}/pulls/{n}"))["head"]["sha"] != head:
+            return 0  # pushed to while main's rules ran: GitHub judges the new head (its checks pending), and the gate runs on it
+        if (("Base branch was modified" in str(e) or "base branch policy prohibits" in str(e))
+                and requeue(repo, n, head, statuses, "GitHub refused the merge of this commit for a moment (main moved, or its checks were being re-read)", verify)):
             return 0
         refuse(repo, n, head, [f"every check holds, but GitHub refused the merge: {str(e)[:300]}"], force=verify)
         return 1
@@ -784,6 +789,8 @@ def selftest() -> int:
         ("a candidate entering with empty whose", [f("added", "findings/a.md")],
          {"findings/a.md": stamped(missing_whose.replace("status: confirmed", "status: candidate"), "someone", ok_, "test")}, {}, None),
         ("a triage entry with empty whose", [f("added", "triage/a.md")], {"triage/a.md": missing_whose}, {}, None),
+        ("a confirmed card that holds nothing, entering with empty whose", [f("added", "findings/a.md")],
+         {"findings/a.md": stamped(missing_whose.replace("  usd: 36707185\n", "  usd: 0\n"), "someone", ok_, "test")}, {}, None),
         ("bookkeeping with empty whose", [f("modified", "findings/a.md")],
          {"findings/a.md": unowned.replace("related: []", "related: [some-other-card]")}, {"findings/a.md": unowned}, None),
         ("renaming with empty whose", [f("renamed", "findings/b.md", "findings/a.md")],

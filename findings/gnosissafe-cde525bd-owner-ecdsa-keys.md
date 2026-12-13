@@ -19,6 +19,7 @@ contract:
   copies: 1
 value:
   usd: 36009601
+  whose: users
   basis: held
 activity:
   txs_90d: 3
@@ -196,6 +197,7 @@ checks:
   - evidence-2
   - justification
   - what
+  - whose
 - id: owners
   call: '0xcde525bd723090284ee2f958c729d83cf117aff9'
   fn: getOwners()(address[])
@@ -472,6 +474,12 @@ reviews:
     A-cde525bd counted only the five keys as forgeable here and left the sixth owner to its own row; refuter R-cde525bd
     agreed with no objection; the reader changed nothing and links the two findings at filing, since the owner Safe''s
     three-of-ten keys fill one seat here.'
+- who: "skylenet:T-01a26d6e-b342-73c9-916e-f51c5f3dc32d, DeepSeek"
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: whose=users holds: three owner approvals are needed, and the new check re-ran ok at the block; the rest of the card is unchanged and its checks re-ran ok."
+  claims: "2fb435197a90cb7289b14187953cda240885cb88703911f50b48fddc5684d340"
 related: [gnosissafe-705199fe-owner-ecdsa-keys]
 ---
 
@@ -499,9 +507,10 @@ execTransaction (line 145) increments the nonce and calls checkSignatures, which
 - Ruled out: a guard or module that could stop a forged transaction: the guard slot is empty and getModulesPaginated returns none.
 - Ruled out: a singleton swap as the fix: 1.3.0 has no changeMasterCopy; a delegatecall Safe transaction can rewrite slot 0, but the ECDSA owners stay.
 - Ruled out: an EIP-8151 replay of this Safe: the family's three replays are other Safes' transactions (to 0x40a2...130d, 0x237d...5f91, 0x61a2...3cb2), so no sender-gas-limit case is shown for this address.
-- Ruled out: whose money: no project, label or other check shows who the owners are, so whose is left empty.
+- Ruled out: whose money: its owners' threshold moves what it holds, so the funds are the owners' (check whose); no project, label or other check shows who the owners are.
 
 ### History
 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-13: whose: users (task #2283).

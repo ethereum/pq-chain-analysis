@@ -22,6 +22,7 @@ contract:
   upgradeable: 'yes'
 value:
   usd: 1
+  whose: users
   basis: held
 activity:
   txs_90d: 0
@@ -74,6 +75,14 @@ checks:
   says: The wallet exposes owner add/remove functions.
   for:
   - action
+- id: whose
+  source: '0x000100abaad02f1cfc8bbe32bd5a564817339e72'
+  file: src/CoinbaseSmartWallet.sol
+  line: 283
+  has: '(bool success, bytes memory result) = target.call{value: value}(data);'
+  says: the wallet sends its held ETH and tokens where the call its owners approved directs, so its funds are the owners'
+  for:
+  - whose
 sources:
 - study: top-callers-classification
   who: hand classification (Claude Opus agents reading verified source and bytecode)
@@ -95,7 +104,13 @@ sources:
   verdict: confirmed
   rating: ''
   pattern: PQ-9
-reviews: []
+reviews:
+- who: "skylenet:T-01a26d6e-b342-73c9-916e-f51c5f3dc32d, DeepSeek"
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: whose=users holds: the wallet sends its held ETH and tokens where the call its owners approved directs, so its funds are the owners', and the new check re-ran ok at the block; the rest of the card is unchanged and its checks re-ran ok."
+  claims: "e661bb2cbd03ec5aaf1831606de992ce003157efa898c2650e74094347159887"
 related: []
 ---
 
@@ -124,3 +139,4 @@ validateUserOp (line 170) and ERC-1271 isValidSignature call _isValidSignature (
 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-13: whose: users (task #2283).
