@@ -81,7 +81,7 @@ KINDS = [  # a refusal's line -> its kind, the first that matches (kind): what t
     ("conflict", r"conflicts with main"), ("moved", r"pull request moved"), ("main-moved", r"main moved|no merge of it"),
     ("build", r"tools/build\.py on main"), ("queue-files", r"the queue's files"), ("merge-refused", r"GitHub refused the merge"),
     ("own-discovery", r"someone other than"), ("team-unchecked", r"names a team"),
-    ("missing-whose", r"empty `value\.whose`"),
+    ("missing-whose", r"empty `value\.whose`"), ("unrecorded-replay", r"`replay` check"),
 ]
 TEAM_CHECKS = ("source", "ref", "call")  # a check that can show a team's name: its verified line, its own pages, the chain
 
@@ -246,14 +246,15 @@ def same_claims(a: str, b: str) -> bool:
 
 
 def blockers(author: str, draft: bool, labels: set[str], files: list[dict], new: dict[str, str], old: dict[str, str],
-             allowed: set[str], rows: set[str], held: set[str] | None = None, count: int | None = None, finder=None) -> list[str]:
+             allowed: set[str], rows: set[str], held: set[str] | None = None, count: int | None = None, finder=None,
+             replays: dict | None = None) -> list[str]:
     """Why the gate must not merge, from the pull request's files alone. FILES as GitHub lists them (status, filename,
     previous_filename); NEW: path -> text as the pull request leaves it, for every card and triage entry it adds or
     changes; OLD: path -> text on main, for every card and triage entry it removes, renames or changes; ROWS: the
     addresses of the study's queue on main (queue()); HELD: the lanes whose task the author holds (lanes_held(); None:
     not asked, and the lane rule is not applied); COUNT: how many files GitHub says the pull request changes; FINDER:
     a path on main -> the login whose pull request first filed its contract and issue there (first_author; None: the
-    discovery rule is not applied)."""
+    discovery rule is not applied); REPLAYS: tx -> {run: ok}, the public record of the fork engine's runs (default: REPLAYS)."""
     why = []
     if draft:
         why.append("it is a draft")
@@ -313,6 +314,15 @@ def blockers(author: str, draft: bool, labels: set[str], files: list[dict], new:
                    "and has empty `value.whose`: fill `whose` (whose money that value is, by its `basis`), backed by a check whose "
                    "`for` names `whose`, or keep the card a candidate with the question: "
                    + ", ".join(f"`{p}`" for p in unowned[:10]))
+    record = REPLAYS if replays is None else replays
+    unrun = sorted((p, c["id"]) for p, t in cards.items() if level(t) in ("confirmed", "reproduced")
+                   and (p in entering or not same_claims(before[p], t))
+                   for c in split(t)[0].get("checks") or []
+                   if isinstance(c, dict) and c.get("replay") and c.get("run") not in record.get(str(c["replay"]).lower(), {}))
+    if unrun:
+        why.append("a confirmed or reproduced card that enters findings/ or changes its claims has a `replay` check that no public record "
+                   "holds a run of (`tools/verify.py` reports it as not re-run, so nobody can check it): keep the card a candidate, or drop "
+                   "the claim it backs: " + ", ".join(f"`{p}` (check `{i}`)" for p, i in unrun[:10]))
     # a team name this pull request sets or changes, on a card or a triage entry: what it was on main (the same file, or
     # the triage entry a card enters from), against what it is now (LEAD.md, "Team names")
     prior = {p: before[p] if p in before else old.get(f"triage/{Path(p).stem}.md", "") if p in entering else "" for p in new}
@@ -800,6 +810,27 @@ def selftest() -> int:
     for name, files, new, old, expect in cases:
         why = blockers("someone" if "not in the list" not in name else "stranger", False, set(), files, new, old, ok, {row},
                        {"reader-10"} if "without a lane" not in name else set(), finder=lambda p: "its-finder")
+        if (expect is None and why) or (expect is not None and not any(expect in w for w in why)):
+            wrong.append(f"{name}: {why}")
+        wrong += [f"{name}: a refusal of no kind: {w}" for w in why if kind(w) == "other"]
+    tx = "0x" + "ab" * 32
+    run = f'checks:\n- id: replayed\n  replay: "{tx}"\n  run: eip8151\n  ok: false\n  says: the trade fails with code at the signer\n  for: [notes]\n'
+    replayed = stamped(example.replace("checks:\n", run, 1), "someone", ok_, "test")
+    assert replayed != card, "selftest is out of date: the example card's checks line"
+    replayed_changed = stamped(example.replace("checks:\n", run, 1).replace("severity: HIGH", "severity: MEDIUM"), "someone", ok_, "test")
+    replayed_booked = replayed.replace("\nrelated: []\n", "\nrelated: [some-other-card]\n")
+    replayed_candidate = stamped(example.replace("checks:\n", run, 1).replace("status: confirmed", "status: candidate"), "someone", ok_, "test")
+    for name, files, new, old, record, expect in [
+        ("a confirmed card entering with a replay no record holds", [f("added", "findings/a.md"), *lane], {"findings/a.md": replayed}, {}, {}, "`replay` check"),
+        ("... whose transaction the record holds, another run", [f("added", "findings/a.md"), *lane], {"findings/a.md": replayed}, {}, {tx: {"today": True}}, "`replay` check"),
+        ("... whose run the record holds", [f("added", "findings/a.md"), *lane], {"findings/a.md": replayed}, {}, {tx: {"eip8151": False}}, None),
+        ("a candidate entering with a replay no record holds", [f("added", "findings/a.md"), *lane], {"findings/a.md": replayed_candidate}, {}, {}, None),
+        ("a confirmed card whose claims change, replay unrecorded", [f("modified", "findings/a.md")],
+         {"findings/a.md": replayed_changed}, {"findings/a.md": replayed}, {}, "`replay` check"),
+        ("a confirmed card whose bookkeeping changes, replay unrecorded", [f("modified", "findings/a.md")],
+         {"findings/a.md": replayed_booked}, {"findings/a.md": replayed}, {}, None),
+    ]:
+        why = blockers("someone", False, set(), files, new, old, ok, {row}, {"reader-10"}, finder=lambda p: "its-finder", replays=record)
         if (expect is None and why) or (expect is not None and not any(expect in w for w in why)):
             wrong.append(f"{name}: {why}")
         wrong += [f"{name}: a refusal of no kind: {w}" for w in why if kind(w) == "other"]
