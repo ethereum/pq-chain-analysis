@@ -6,6 +6,221 @@ nothing: a zero over a known scope is evidence. Say it on your task, in the temp
 SHA, CI run, issue); never paste logs here. Nothing about a fault usable today goes here (SWARM.md, "Confidentiality
 and disclosure").
 
+## 2026-12-13: signature checkers that try ECDSA first, then ERC-1271 (#1030, #1998, #2075)
+
+- Tried: settling rows whose checker tries the owner's ECDSA signature first and then ERC-1271 as PQ-19 notices, like
+  `lightaccount-f9a37625-signed-shortcut-lost`, by lanes reader-41 and reader-68 (@parithosh); and backing "no
+  ERC-1271 entry point" with a raw `bytecode` search for `1626ba7e`.
+- Scope: seven rows held for one ruling (#1030); 7 fact-or-check refusals in one gate window, the latest #2075.
+- Yield: the ruling on #1030 (2026-12-13): such a checker, when ERC-1271 gets the full signature, is not affected
+  under EIP-8151. A migrated owner's ECDSA attempt always fails, so ERC-1271 decides, as in PQ-13. The held rows
+  settled as removed (#2301). The raw byte search also matches `1626ba7e` inside constants and metadata, and fails
+  cards whose claim is true. Three first authors of lane reader-76 again called OZ SignatureChecker 4.x not affected.
+- Retry of: the 2026-12-11 entry on looking for ERC-1271 by its four bytes, and the 2026-12-09 SignatureChecker entry.
+- Killed by: the order of the two checks, which changes nothing for a migrated owner; a byte search that cannot tell
+  code from data.
+- Worth retrying: yes, with limits. Show that ERC-1271 gets the full signature (a state-override call to a stub signer
+  that accepts only the longer signature, #1030). If it gets only `(v, r, s)`, the path is lost: a migration notice,
+  PQ-19 when a direct call remains. Cards already filed in this shape are removed through two readers. To show
+  ERC-1271 is absent, use a `selector` check with `fn: isValidSignature(bytes32,bytes)` and `absent: true`: since
+  #1998 it reads only real PUSH4 operands, plus OpenZeppelin 5.6's shifted form. Author briefs name the
+  SignatureChecker version check (#1539).
+- Evidence: #1030 (ruling, comment 7665556121), #2301, #1998, #2075, #1539, #209 (reader-76: 0x38b50875, 0xeb2af791,
+  0x73e096a6).
+
+## 2026-12-13: claims about money that refuters corrected (`whose`, owners with code, exits) (#2265, #2294, #1671)
+
+- Tried: card claims on whose money an address holds, who can still sign, and how funds leave.
+- Scope: lane reader-85 (#2265), lane reader-52 (#209), lane reader-76 (#1671), and one token card's `whose` (#2294).
+- Yield: corrections a refuter or reviewer caught. A token card's `whose` was advised as `users` from the supply
+  read, but PQ-19's `value.basis` is `held`: `whose` describes what the token contract itself holds (#2294). EXP
+  0xd137561c's sell-tax proceeds are the operator's. Safe-style owners with real code still count through a v=0
+  contract signature (`isValidSignature(bytes,bytes)`). A dispatcher gave payments a direct call but not swaps.
+  FiatToken-style allowances count down even a max approval; a flow limit of 1 freezes an ITS token manager. On an
+  EIP-7702 account, "only X can move its funds" holds only inside the delegate code: the key holder can always move
+  funds directly. A holder whose only ETH exit is a 2,300-gas `transfer` is `funds-locked` (the `0x08fc…f1`
+  withdrawal).
+- Retry of: -
+- Killed by: claims written from the code's intent, not from how the tools value a field or what each path allows.
+- Worth retrying: yes. Before writing or advising on a field, read how the tools value it (`review.submit.render`).
+  Briefs say `whose` means whose money the address holds or releases. Scope "only X" claims on EIP-7702 accounts to
+  the delegate code. When a refuter answers an open question with re-runnable checks (SalesOrder's MANAGER_ROLE),
+  adopt those checks and confirm the card.
+- Evidence: #2265, #2294, #1671 (comment 7610649651), #209 (reader-52, 2026-12-12 21:17; reader-78 and reader-39,
+  2026-12-12 06:15).
+
+## 2026-12-13: a discover task that ends at zero: deBridge's consumers (#2334)
+
+- Tried: listing the consumers of deBridge's verifier on Ethereum to file new entries, by @casparschwa's reader.
+- Scope: deBridge and DLN on Ethereum. The consumers were first listed from the gate's Claimed receivers and
+  CallProxy's targets.
+- Yield: zero new entries. The value sits in DeBridgeGate and DlnSource, both already carded, and the
+  SignatureVerifier is the carded root.
+- Retry of: the 2026-12-10 entry on finding a verifier's consumers from its own logs.
+- Killed by: every contract that holds value on the verifier's verdict was already carded.
+- Worth retrying: no for deBridge. For another bridge, list the consumers from the root's own events first, and stop
+  when they are carded.
+- Evidence: #2334 (comment 7667687378).
+
+## 2026-12-13: `tools/gate.py --selftest` hanging where git signs commits
+
+- Tried: running `tools/gate.py --selftest` on a machine where git signs commits by default, by a CPerezz session.
+- Scope: the selftest's finder test, which makes commits in a temporary repository.
+- Yield: no output and no end: gpg waited for a passphrase.
+- Retry of: no
+- Killed by: the user's git config reaching the selftest's temporary repository.
+- Worth retrying: yes. Run it with `GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=commit.gpgsign GIT_CONFIG_VALUE_0=false`.
+  Better: the selftest sets `commit.gpgsign=false` in its temporary repository (one line after
+  `g("config", "user.name", "a")`).
+- Evidence: the lead's run of 2026-12-13; no issue yet.
+
+## 2026-12-13: the gateway's log windows, and a code read that came back wrong (#209, #2265)
+
+- Tried: `logs` checks over wide block ranges through the local review gateway, and code, bytecode and selector
+  checks from what it returned, by lanes reader-76, reader-78 and reader-85.
+- Scope: those lanes (#209, #2265), and one gateway still running older code (a CPerezz session, 2026-12-11).
+- Yield: without a topic the gateway answers "at most 2,000 blocks", which looks like a node limit; with a topic,
+  reader-* agents get 10,000-block windows. A gateway started before a `review/gateway.py` change served only
+  2,000-block windows until restarted. Because of the limit, a refuter's "say it is dormant" objection often cannot
+  be backed by a re-runnable check, and then it does not change the card. Once the gateway returned another
+  contract's code to a refuter; the cause is unexplained and the call was not kept.
+- Retry of: -
+- Killed by: the gateway's window rules, and a process that runs the code it started with.
+- Worth retrying: yes. Name a topic in a `logs` check, or read in 2,000-block windows. Restart the gateway after
+  `review/gateway.py` changes. Before trusting a code, bytecode or selector check, re-read the code by `eth_getCode`
+  at the pinned block and compare its hash with the card's.
+- Evidence: #209 (reader-76, reader-78), #2265, #1671 (row 84's RoleGranted check, run with the topic).
+
+## 2026-12-13: dossiers that go stale, and rows with no dossier (#1614, #1889, #1926, #2265)
+
+- Tried: writing cards from the dossier's verification status and `contract.name`.
+- Scope: contract-d38e3e00 (#1614), lane reader-83 (#1889), a bytecode-only contract (#1926), lanes reader-52 and
+  reader-78 (#209), lane reader-85 (#2265).
+- Yield: source was verified after the dossier was built: contract-d38e3e00 became ChatAwardClaim, and the gate then
+  wanted `contract.name`. `review.dossier` reuses an existing `dossier.json`, so a rebuild keeps the stale reading.
+  Several dossiers marked implementations unverified although Sourcify had their source. `contract.name` fails on
+  Routescan-verified code unless a `source` line or a `name()` call backs it. Rows a lane adds have no dossier.
+- Retry of: the 2026-12-10 entry on code verified between the author's reading and the filing.
+- Killed by: a dossier is a snapshot, and the tools reuse it.
+- Worth retrying: yes. Re-check `contract.name` at verify time. Move `dossier.json` aside and rebuild before writing
+  the card. Check Sourcify before judging from bytecode. Back a Routescan name with a `source` line or a `name()`
+  call; a bytecode-only contract with no `name()` getter leaves `name` empty. Build an added row's dossier with
+  `review.dossier KEY`, and say so in the author brief.
+- Evidence: #1614, #1889, #1926, #2265, #209 (reader-52, 2026-12-12 21:17; reader-78).
+
+## 2026-12-13: lane hand-overs, held batches and second-reading samples (#1982, #1719, #1810, #1837, #1873)
+
+- Tried: handing a lane over while the old holder's batches were open; holding a batch by a comment; holding a
+  reader's later batches for a sample of that lane; "another family" sample tasks that did not name the family.
+- Scope: 7 `lane-not-held` refusals by 3 authors (round of 2026-12-12 06:00); #1719 and #1810, held by comment;
+  samples #1837 and #1873.
+- Yield: a batch opened before a hand-over is refused once the new holder claims the task. Both PRs held by comment
+  merged. Both samples came back Claude reading Claude cards. Holding batches for their own lane's sample was wrong:
+  LEAD.md's Refill rule lets a reader keep filing while the sample of its previous lane was clean.
+- Retry of: -
+- Killed by: holds kept in comments, and a rule quoted from memory.
+- Worth retrying: yes. Before a hand-over, merge the old holder's open batches, or name them so the new holder adopts
+  them (`review.rows sync --adopt`); the lead waives `lane-not-held` only for batches opened before the hand-over
+  (ruling 6, #1982). Hold with the `no-merge` label or a draft. Check a reader's previous-lane sample before holding,
+  and quote LEAD.md. Sample tasks name the family to avoid, and the reader states its own. A lane's added rows keep
+  its todo count above zero until a later batch merges, so its "Done when" takes one batch more.
+- Evidence: #1982, #1719, #1810, #1837, #1873, #1769, #209 (reader-78).
+
+## 2026-12-13: filing traps that cost a lane a round (#1592, #209, #2265)
+
+- Tried: lane bookkeeping and card text in lanes reader-72 (#1592), reader-52 (#209) and reader-85 (#2265).
+- Scope: one case each.
+- Yield: `git checkout -f -B <branch> origin/main` dropped seven uncommitted proxy rows from
+  `review/added/reader-72.jsonl` while `review/work/state.db` kept them, so `rows add` answered "is already a row".
+  The card takes activity from the dossier's `use.calls_in_90_days`, not the study row's `txs_90d`, and they can
+  disagree (`0xba7c0fbc`: 0 against 36). A batch of only question rows wrote no ledger: `review.file` writes nothing
+  when it files no card. A refuter wrote scratch files into the repository. Check ids are lowercase, and Reviewer
+  notes cap at 3,000 characters.
+- Retry of: -
+- Killed by: tool behaviour the lanes did not know.
+- Worth retrying: yes, this way. Run `review.rows save --who LANE` and commit before switching branches. When the
+  dossier and the row disagree on activity, state neither as fact; say idle or live only with a check. Run
+  `review.rows sync` for a question-only batch. Briefs tell refuters to keep scratch files out of the clone. Trim
+  `mechanism` and `ruled_out` when adding checks.
+- Evidence: #1592 (comment 7610698537), #209 (reader-52, 2026-12-12 21:17), #2265.
+
+## 2026-12-12: filing during a source-site outage, and a second source that refuted (#2050, #2071)
+
+- Tried: gating batches while Blockscout answered 500s, and adding Routescan as a second source during the outage
+  (#2050).
+- Scope: #1880, #1895 and #1899, refused for Blockscout 500s; lanes reader-78 and reader-39 (#209); reader-41's
+  batches (#1030).
+- Yield: the gate re-reads every card's name through Blockscout, so one outage blocked verified cards too. The lead's
+  lane check treated "could not run" as a failure; it now defers those to verify's retries, as the gate does. #2050
+  let Routescan's "not verified" refute cards whose source only Blockscout had (its own verification, bytecode
+  matches). Settled but unfiled rows lived only on the agents' machines.
+- Retry of: -
+- Killed by: one source site behind every name read, and a second source trusted to refute.
+- Worth retrying: yes. #2071 asks Blockscout's v1 API first; a second-source negative can confirm a negative claim
+  but never refute a positive one. Under the waiver policy, file all of a batch's settled rows and name the blocking
+  addresses, rather than dropping a card per gate run. During an outage, file in small batches.
+- Evidence: #2050, #2071, #1880, #1895, #1899, #209 (2026-12-12 06:15), #1030.
+
+## 2026-12-11: what a contract holds, and whether it stands alone (#1753, #1789)
+
+- Tried: backing "holds nothing" and "only exit" claims on 18 bridge cards under #1764, by @parithosh's agent 46d3.
+- Scope: the 18 operator-key bridge entries of #1702 and #1723.
+- Yield: 10 cards corrected. 8 had stated holdings too low, up to 501M and 117M of a token. Two had an owner exit the
+  card missed (an emergencyWithdraw, and a control key that runs exits). One entry, crosschainbridge-r1, is not
+  affected: it is a retired implementation of the proxy 0xc437df90. A CPerezz session found 7 of 10 wrong (#1722).
+- Retry of: -
+- Killed by: explorer token lists miss tokens, and a contract's own address can hide that a proxy runs its code.
+- Worth retrying: yes, as the method. List every token sent to the contract with XATU `erc20_transfers` where
+  `to_address` is the contract, then read `balanceOf` for each at the block. Before treating a contract as
+  standalone, read its EIP-1967 slot history.
+- Evidence: #1753, #1789, #1793, #1722, #209 (comment 7615001459).
+
+## 2026-12-11: implementations initialized with placeholders, and finding their proxies (#1671, #1764)
+
+- Tried: removing implementation rows as unused, by lane reader-76 (@parithosh), including row 84 (`0x0a180cf0`),
+  which its admin had initialized directly with a mint token that has no code.
+- Scope: lane reader-76's 118 rows, 18 of them added for proxies running code nothing used at its own address.
+- Yield: the lead ruled that initializing an implementation with placeholders is the usual way to lock it, not use.
+  Row 84 still became a dormant notice: its refuter showed a live admin can grant a signer. Removals whose proxy had
+  no row yet drew an objection from the second refuter.
+- Retry of: the 2026-12-11 entry on removing a bare implementation without asking who runs its code.
+- Killed by: -
+- Worth retrying: yes. Find an implementation's proxies with XATU `canonical_execution_storage_diffs` on the EIP-1967
+  implementation slot, `to_value LIKE '%<impl>'` (`eth_getLogs` needs an emitter). Add the proxy's row before the
+  second refuter runs. Remove a placeholder-initialized implementation when a `call` check shows the signed path
+  reverts and holdings (#1764) show nothing; file a dormant notice when a signed call would change something.
+- Evidence: #1671 (comments 7619796521, 7622850331), #1764, #209 (reader-76, reader-78).
+
+## 2026-12-11: PQ-18 gas claims without the transaction's replay (#1672)
+
+- Tried: backing sender-gas-limits (PQ-18) cards with `replay` checks, by @parithosh's agent.
+- Scope: the published replay record `studies/eip-8151-impact/results/replays.tsv` (903 rows) and the PQ-18 rows of
+  #1672.
+- Yield: the record lacks the transactions most PQ-18 rows cite. `tools/verify.py` and `verify_card.py` skip those
+  `replay` checks, so the gas claim rests on the study's dossier alone. For `0x36c54110`, gas used plus refund plus
+  3,100 per recovery fit under the limit, so gas alone did not explain the revert; it settled as a question.
+- Retry of: -
+- Killed by: a replay record that does not cover the rows.
+- Worth retrying: yes. For a PQ-18 row, first check whether gas used plus any refund plus 3,100 per recovery fits
+  under the transaction's limit.
+- Evidence: #1672 (comment 7612607105).
+
+## 2026-12-11: correcting filed cards in a sweep (#1739, #1779)
+
+- Tried: correcting filed cards' "holds no ..." claims in one sweep, by a CPerezz session's agents.
+- Scope: 86 corrected cards (#1779).
+- Yield: 52 of 86 were rejected in the first round: touching a card invited the whole-card review, which found claims
+  it had carried unnoticed. The sweep's phrase list over-matched ("holds no global auth", "holds no priced token").
+  Twelve corrected cards landed in another checkout, the clone of a sub-agent's shell. Four correctors wrote a new
+  "only" claim that a reviewer disproved.
+- Retry of: the 2026-12-11 entry on correcting a card after it settled.
+- Killed by: corrections wider than the false text, and regex hits taken for readings.
+- Worth retrying: yes, narrowly. Fix a card only when its text is false or materially misleading. Read every hit
+  before calling a card wrong. List the guard-state recipe in the brief (Multicall3 `getEthBalance`, `quorum()`,
+  `signerSize()` and `paused()` for LayerZero DVN code, the flag a signed function checks). Give sub-agents absolute
+  paths. Never write "only" unless every compiled function was listed.
+- Evidence: #1739 (comment 7613506142), #1779.
+
 ## 2026-12-11: removing a bare implementation without asking who runs its code (#1542, #1565, #1634, #1635)
 
 - Tried: removing bare-implementation entries (initializer locked at max, owner and signer zero, $0 held) with no
