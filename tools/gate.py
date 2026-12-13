@@ -655,7 +655,10 @@ def merge(n: int, head: str) -> int:
     try:
         gh("pr", "merge", str(n), "-R", repo, "--merge", "--match-head-commit", head)
     except GhError as e:
-        if "Base branch was modified" in str(e) and requeue(repo, n, head, statuses, "main moved while GitHub merged it", verify):
+        if json.loads(gh("api", f"repos/{repo}/pulls/{n}"))["head"]["sha"] != head:
+            return 0  # pushed to while main's rules ran: GitHub judges the new head (its checks pending), and the gate runs on it
+        if (("Base branch was modified" in str(e) or "base branch policy prohibits" in str(e))
+                and requeue(repo, n, head, statuses, "GitHub refused the merge of this commit for a moment (main moved, or its checks were being re-read)", verify)):
             return 0
         refuse(repo, n, head, [f"every check holds, but GitHub refused the merge: {str(e)[:300]}"], force=verify)
         return 1
