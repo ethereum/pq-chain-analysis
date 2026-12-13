@@ -228,7 +228,33 @@ sources:
   date: 2026-11-19
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: r-ad179dbb, the row's refuter
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection
+- who: reader-80, the reader who settled the row
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 're-rated: QBX claims vault (unverified 7,079-byte code, judged from disassembly plus executed probes):
+    a claim pays QBX only against an ECDSA signature over a reconstructed EIP-712 message (caller, amount, counter,
+    deadline) that must recover to the stored owner in slot 2, then transfers; no ERC-1271 path and no second claim
+    path. PQ-17 migration notice, INFORMATIONAL (the row was LOW): nothing breaks until the owner''s account takes
+    real code; the key is replaced with transferOwnership (owner-gated) or the balance is pulled with withdraw first;
+    a delegation still verifies. The vault holds about 320,012 unpriced QBX; no team or project is named on chain,
+    so the card names no team and outreach needs a label. The two reverted calls in the window were stale per-user
+    counters (Invalid nonce), not signature failures, and the last owner signature had expired by the block - the
+    path is open and the card says so. Refuter agreed with no objections (14 re-run checks including a dynamic binding
+    probe); reader settled from the sheet.'
+- who: "reader-80"
+  date: 2026-12-12
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim holds for this contract: the claim path requires block.timestamp <= deadline, a fresh per-caller counter, and an ECDSA signature over the EIP-712 message (domain name SignatureBasedTransfer, version 1, chainId 1, this address) that must recover to the stored owner, with no ERC-1271 selector in the 7,079-byte code and no proxy slot (both re-read); a real claim paid its caller exactly 254.918356164383124 QBX with matching balance deltas on both sides (18 decimals re-read), the executed probes prove the signature binds caller and amount and that only the stored owner's key counts, the window's two reverted calls were stale nonces rather than signature failures, and the owner (codeless, nonce present) can rotate via transferOwnership or move the whole balance out with withdraw - both executed as calls from the owner and refused from another account with the Ownable error. PQ-17 and INFORMATIONAL fit: nothing breaks until the owner's account takes real code, an EIP-7702 delegation keeps signing, and the owner can act first. The card keeps code=bytecode honestly (unverified) and stays a candidate consistent with its executed evidence. whose left empty is defensible: nothing on chain establishes whose the vault's unclaimed QBX are. No other card covers this address."
+  claims: "4de3411cd478d879105d06784c569bab965321a7127062a636ae607f550bfcae"
 related: []
 ---
 
@@ -261,4 +287,4 @@ The claim function (selector 0x533f2942) takes (uint256 amount, uint256 nonce, u
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
-- 2026-12-11: reviewed again and rewritten from checks that were re-run.
+- 2026-12-12: reviewed again and rewritten from checks that were re-run.
