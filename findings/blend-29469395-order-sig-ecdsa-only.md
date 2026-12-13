@@ -23,6 +23,7 @@ contract:
   admin: '0xfa9fb502534761dbddacf5b7e2aa84684815f1bb'
 value:
   usd: 1248
+  whose: users
   basis: held
 activity:
   txs_90d: 29975
@@ -50,6 +51,7 @@ checks:
   for:
   - justification
   - what
+  - whose
 - id: v-oracle
   source: '0xb258ca5559b11cd702f363796522b04d7722ea56'
   file: contracts/blend/lib/Signatures.sol
@@ -88,7 +90,13 @@ sources:
   verdict: confirmed
   rating: ''
   pattern: PQ-1
-reviews: []
+reviews:
+- who: "skylenet:T-01a26ca1-4e26-7438-8094-b2314e0230d4, DeepSeek"
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: whose=users holds: The lender's signature is verified for the offer., and the new check re-ran ok at the block; the rest of the card is unchanged and its checks re-ran ok."
+  claims: "8fdc170660672ad42b4c5c997451c1f50ff0986ed7b35d453fb0bab1e7bd9ab7"
 related: []
 ---
 
@@ -116,3 +124,4 @@ borrow -> _borrow -> _takeLoanOffer -> OfferController._validateOffer (line 30) 
 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-12: value.whose set to users and backed by the source line where the lender's offer is verified (task #2225).

@@ -24,7 +24,7 @@ contract:
   admin:
 value:
   usd: 0
-  whose:
+  whose: users
   basis: held
 activity:
   txs_90d:
@@ -73,6 +73,14 @@ checks:
   reverts: true
   says: the router answers no owner
   for: [justification, action]
+- id: whose
+  source: '0xf6d20ad1ec2702d908f545d05d55fbefd56c084b'
+  file: src/KelexAtomicSwapRouter.sol
+  line: 444
+  has: if (swap.owner != msg.sender) revert Unauthorized();
+  says: the verified Kelex router, whose claim and refund selectors this code dispatches, takes a new swap only from the owner who locks the funds
+  for:
+  - whose
 sources:
 - who: "CPerezz:01a257ad (Claude)"
   date: 2026-12-09
@@ -86,6 +94,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: all claims settled: scalarToAddress(1) gives the key-1 address, the claim and refund selectors dispatch, and no proxy, upgrade or owner exists to change the checks"
   claims: "49d74bb2ef4a1bc030597dd48dc87f5bb5a9c518ba8b3ee8db2b32e99023640b"
+- who: "skylenet:T-01a26ca1-4e26-7438-8094-b2314e0230d4, DeepSeek"
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: whose=users holds: the verified Kelex router, whose claim and refund selectors this code dispatches, takes a new swap only from the owner who locks the funds, and the new check re-ran ok at the block; the rest of the card is unchanged and its checks re-ran ok."
+  claims: "544c7b2c4d776070261ca22c2aff6c70b219d8e04f997afc9eb1f654ce5020ff"
 related: []
 ---
 
@@ -134,3 +148,4 @@ pays it out); a blocked refund leaves it to the claimer after `timeout2`. Its pr
   off this contract. The confirming read of its dispatcher's compared selectors at the block sees the swap surface
   and constants, with the ready-signature set and no fee or admin setter; nothing seen moves escrowed funds or
   changes the secret checks.
+- 2026-12-12: value.whose set to users and backed by the verified Kelex router's own rule that a swap is created only by the owner who locks its funds (task #2225).

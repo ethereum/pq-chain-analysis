@@ -21,6 +21,7 @@ contract:
   admin: '0xacd3a62f3eed1bfe4ff0ec8240d645c1f5477f82'
 value:
   usd: 158
+  whose: users
   basis: escrow
 activity:
   txs_90d: 0
@@ -91,6 +92,7 @@ checks:
   says: a withdrawal processed from a verified block pays the deposit contract's held token to the owner
   for:
   - notes
+  - whose
 - id: vault-eth
   call: '0xca11bde05977b3631167028862be2a173976ca11'
   fn: getEthBalance(address)(uint256)
@@ -156,6 +158,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: in-use: state() names this blockVerifier and getDepositContract() is 0x54d7ae42, which withdrawals pay from (ExchangeWithdrawals.sol 272); valuer: 158.20 USD = value.usd"
   claims: "9a1e47d89e7760c039f2c89805ddb445a648eb761b34590cbad8a6d53c418fd6"
+- who: "skylenet:T-01a26ca1-4e26-7438-8094-b2314e0230d4, DeepSeek"
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: whose=users holds: a withdrawal processed from a verified block pays the deposit contract's held token to the owner, and the new check re-ran ok at the block; the rest of the card is unchanged and its checks re-ran ok."
+  claims: "90acdbb53e71106972fffb8a5b8bfa6265e71752fb8464a4138359f7bf2f8799"
 related: []
 ---
 
@@ -188,3 +196,4 @@ ExchangeBlocks.submitBlocks requires blockVerifier.verifyProofs(blockType, block
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-22: reviewed again and rewritten from checks that were re-run.
 - 2026-12-09: valued at the deposit contract's escrow (was 0, held).
+- 2026-12-12: value.whose set to users and backed by the source line that pays a verified withdrawal to the depositor (task #2225).
