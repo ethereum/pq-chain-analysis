@@ -336,7 +336,7 @@ at	key	who	step	outcome	detail
 2026-12-12T01:58:32Z	7702-own-key-only|0xcaceafffeeb1da7d3e60c5d236ab0f35e4079554	r-caceafff	refuter	disagree	a check cannot settle it
 2026-12-12T01:58:41Z	signed-shortcut-lost|0x32d05ff2c94e961fcaafa38233be9b94493ec851	reader-41	reader	kept	Refuter agreed: INFORMATIONAL PQ-19; relayed call live, direct twins exist, ETH is operator's.
 2026-12-12T01:59:15Z	7702-own-key-only|0xcaceafffeeb1da7d3e60c5d236ab0f35e4079554	reader-41	author	question	a check cannot settle it
-2026-12-12T01:59:22Z	7702-own-key-only|0xcaceafffeeb1da7d3e60c5d236ab0f35e4079554	reader-41	reader	kept	Refuter objected (what-2 named only USDT/USDC); fixed to say the account's ETH and tokens, about $69, lock. Rest agreed.
+2026-12-12T01:59:22Z	7702-own-key-only|0xcaceafffeeb1da7d3e60c5d236ab0f35e4079554	reader-41	reader	kept	a check cannot settle it
 2026-12-12T01:59:42Z	rotate-signer-before-migrating|0x2b05c0db05e5f87364a5ac3a396815e981676db2	r-2b05c0db	refuter	agree	
 2026-12-12T02:00:05Z	rotate-signer-before-migrating|0x2b05c0db05e5f87364a5ac3a396815e981676db2	reader-41	reader	removed	Not affected: presaleMint, the only signed path, needs supply <= constant 600; 909 exist, no burn or upgrade path. Two refuters agreed.
 2026-12-12T02:00:30Z	rotate-signer-before-migrating|0x2b05c0db05e5f87364a5ac3a396815e981676db2	reader-41	file	removed	findings/launchpadfreaksbybombasticplasti-2b05c0db-rotate-signer-before-migrating.md
@@ -514,7 +514,7 @@ at	key	who	step	outcome	detail
 2026-12-12T08:30:22Z	rotate-signer-before-migrating|0x521dcb66cb144d6761bf4d516caf9bfd03b2efd8	r-521dcb66	refuter	agree	
 2026-12-12T08:30:40Z	rotate-signer-before-migrating|0x257e27b651adae62efb406948407d1861eff9646	r-257e27b6	refuter	agree	a check cannot settle it
 2026-12-12T08:32:37Z	signed-shortcut-lost|0x7df378fc1d6a5c0e5907969221bc0dd737f0c073	a-7df378fc	author	finding	candidate INFORMATIONAL PQ-19 as contract-7df378fc-signed-shortcut-lost
-2026-12-12T08:32:59Z	rotate-signer-before-migrating|0x257e27b651adae62efb406948407d1861eff9646	reader-41	reader	kept	Refuter agreed from bytecode: candidate INFORMATIONAL PQ-17; swap path live, the owner can changeSigner.
+2026-12-12T08:32:59Z	rotate-signer-before-migrating|0x257e27b651adae62efb406948407d1861eff9646	reader-41	reader	kept	a check cannot settle it
 2026-12-12T08:35:30Z	rotate-signer-before-migrating|0x521dcb66cb144d6761bf4d516caf9bfd03b2efd8	r-521dcb66	refuter	agree	
 2026-12-12T08:35:45Z	signed-shortcut-lost|0x7df378fc1d6a5c0e5907969221bc0dd737f0c073	r-7df378fc	refuter	agree	
 2026-12-12T08:36:12Z	rotate-signer-before-migrating|0x257e27b651adae62efb406948407d1861eff9646	reader-41	reopen		Released unsettled.
