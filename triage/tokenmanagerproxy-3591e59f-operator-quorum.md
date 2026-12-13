@@ -1,0 +1,247 @@
+---
+id: tokenmanagerproxy-3591e59f-operator-quorum
+format: 2
+title: Axelar USDC token manager pays out on forgeable operator keys
+status: candidate
+severity: MEDIUM
+justification: Forged Axelar operator signatures release the locked tokens; the fix is an upgrade through Axelar's governance.
+category: quantum-exposure
+pattern: PQ-5
+study:
+as_of: 2026-12-12
+block: 26615000
+contract:
+  address: "0x3591e59f908d09a5cc085f5d808823a3769d1cbb"
+  name: "TokenManagerProxy"
+  project:
+  label:
+  code: verified
+  code_url: https://etherscan.io/address/0x3591e59f908d09a5cc085f5d808823a3769d1cbb#code
+  proxy_of:
+  copies: 1
+  family:
+  upgradeable:
+  admin:
+value:
+  usd: 44722
+  whose: users
+  basis: held
+activity:
+  txs_90d:
+  last:
+impact: funds-loss
+action: Move Axelar's gateway to post-quantum operator signatures, through an upgrade its governance approves.
+evidence_level: source
+checks:
+- id: type
+  call: '0x3591e59f908d09a5cc085f5d808823a3769d1cbb'
+  fn: implementationType()(uint256)
+  is: 2
+  says: 'the token manager is of the lock/unlock type: it holds the token'
+  for:
+  - what
+  - evidence-1
+- id: token
+  call: '0x3591e59f908d09a5cc085f5d808823a3769d1cbb'
+  fn: tokenAddress()(address)
+  is: '0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48'
+  says: its token is USDC
+  for:
+  - what
+  - evidence-3
+- id: symbol
+  call: '0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48'
+  fn: symbol()(string)
+  is: USDC
+  says: the token is USDC
+  for:
+  - evidence-3
+- id: balance
+  call: '0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0x3591e59f908d09a5cc085f5d808823a3769d1cbb'
+  is: 44727961909
+  says: the token manager holds about 44,728 USDC
+  for:
+  - what
+  - whose
+  - evidence-3
+- id: allowance
+  call: '0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48'
+  fn: allowance(address,address)(uint256)
+  args:
+  - '0x3591e59f908d09a5cc085f5d808823a3769d1cbb'
+  - '0xb5fb4be02232b1bba4dc8f81dc24c26980de9e3c'
+  is: 115792089237316195423570985008687907853269984665640564039457584006835131421114
+  says: the token manager lets the token service move all of its tokens (USDC counts the unlimited approval down as it is used)
+  for:
+  - what
+  - evidence-1
+- id: service
+  call: '0x3591e59f908d09a5cc085f5d808823a3769d1cbb'
+  fn: interchainTokenService()(address)
+  is: '0xb5fb4be02232b1bba4dc8f81dc24c26980de9e3c'
+  says: the token manager serves Axelar's Interchain Token Service
+  for:
+  - what
+  - evidence-1
+- id: its-impl
+  storage: '0xb5fb4be02232b1bba4dc8f81dc24c26980de9e3c'
+  slot: '0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc'
+  is: '0x0000000000000000000000001b13a9baf8d3116c56ccdf3aa9049ad532a9c03d'
+  says: the token service runs implementation 0x1b13a9ba
+  for:
+  - evidence-1
+- id: its-gate
+  source: '0x1b13a9baf8d3116c56ccdf3aa9049ad532a9c03d'
+  file: InterchainTokenService.sol
+  line: 450
+  has: if (!gateway.validateContractCall(commandId, sourceChain, sourceAddress, payloadHash)) revert NotApprovedByGateway();
+  says: the token service acts on a message only if the gateway approved it
+  for:
+  - what
+  - evidence-2
+- id: handler
+  call: '0xb5fb4be02232b1bba4dc8f81dc24c26980de9e3c'
+  fn: tokenHandler()(address)
+  is: '0x383df8e8f96b3df53f9bdc607811c7e96239e7da'
+  says: the token service gives tokens through TokenHandler 0x383df8e8
+  for:
+  - evidence-1
+- id: give
+  source: '0x383df8e8f96b3df53f9bdc607811c7e96239e7da'
+  file: TokenHandler.sol
+  line: 48
+  has: _transferTokenFrom(tokenAddress, tokenManager, to, amount);
+  says: for a lock/unlock manager, a received transfer moves the token from the manager to the recipient
+  for:
+  - what
+  - evidence-1
+  - justification
+- id: its-gw
+  call: '0xb5fb4be02232b1bba4dc8f81dc24c26980de9e3c'
+  fn: gateway()(address)
+  is: '0x4f4495243837681061c4743b74b3eedf548d56a5'
+  says: the token service trusts Axelar's gateway 0x4f449524
+  for:
+  - what
+  - evidence-2
+- id: authmod
+  call: '0x4f4495243837681061c4743b74b3eedf548d56a5'
+  fn: authModule()(address)
+  is: '0x3d3c73e91b1b0c243f1437f2d8363b1d5b093bd0'
+  says: the gateway checks command batches with AxelarAuthWeighted 0x3d3c73e9
+  for:
+  - what
+  - evidence-2
+- id: validate
+  source: '0x16c22cbdd77350b1ac88adda344f691c12f41960'
+  file: AxelarGateway.sol
+  line: 519
+  has: bool allowOperatorshipTransfer = IAxelarAuth(authModule).validateProof(messageHash, proof);
+  says: the gateway approves a contract call only inside a batch the auth module validates
+  for:
+  - what
+  - evidence-2
+- id: recover
+  source: '0x3d3c73e91b1b0c243f1437f2d8363b1d5b093bd0'
+  file: AxelarAuthWeighted.sol
+  line: 105
+  has: address signer = ECDSA.recover(messageHash, signatures[i]);
+  says: the auth module recovers each operator signature with ECDSA
+  for:
+  - what
+  - evidence-2
+  - justification
+- id: tm-impl
+  source: '0x3591e59f908d09a5cc085f5d808823a3769d1cbb'
+  file: TokenManagerProxy.sol
+  line: 71
+  has: implementation_ = _tokenManagerImplementation(interchainTokenService, implementationType);
+  says: the token manager's code is whatever the token service names for its type
+  for:
+  - notes
+- id: its-owner
+  call: '0xb5fb4be02232b1bba4dc8f81dc24c26980de9e3c'
+  fn: owner()(address)
+  is: '0x7acbae6cba67d78aaf69e47000884ae00f9b2525'
+  says: the token service is owned by AxelarServiceGovernance
+  for:
+  - action
+  - notes
+- id: tm-of
+  call: '0xb5fb4be02232b1bba4dc8f81dc24c26980de9e3c'
+  fn: tokenManagerAddress(bytes32)(address)
+  args:
+  - '0xaab70a74fae5d4d70134970cc0a7a03ff70bfffd5891f79d2f4daf1b5fade846'
+  is: '0x3591e59f908d09a5cc085f5d808823a3769d1cbb'
+  says: the token service names this address as the token's manager
+  for:
+  - notes
+- id: flow
+  call: '0x3591e59f908d09a5cc085f5d808823a3769d1cbb'
+  fn: flowLimit()(uint256)
+  is: 0
+  says: no flow limit is set
+  for:
+  - notes
+- id: tm-code
+  call: '0x3591e59f908d09a5cc085f5d808823a3769d1cbb'
+  fn: implementation()(address)
+  is: '0x8832f0381707bb29756edecf42580800207f2a9e'
+  says: the proxy runs the lock/unlock TokenManager 0x8832f038 the card links
+  for:
+  - evidence-1
+  - notes
+- id: its-paused
+  call: '0xb5fb4be02232b1bba4dc8f81dc24c26980de9e3c'
+  fn: paused()(bool)
+  is: false
+  says: the token service is not paused, so it executes received transfers
+  for:
+  - what
+  - notes
+sources:
+- who: "parithosh:01a257b2-46d3"
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: reported
+reviews: []
+related:
+- axelarauthweighted-3d3c73e9-operator-quorum
+- axelargatewayproxymultisig-4f449524-operator-quorum
+---
+
+## What happens
+
+This Axelar token manager holds about 44,728 USDC for transfers to other chains, paid out by Axelar's token service on messages the gateway approved. The gateway approves what Axelar operators sign with ECDSA, so a quantum attacker who derives enough operator keys can release them.
+
+## Evidence
+
+- The [token manager](https://etherscan.io/address/0x8832f0381707bb29756edecf42580800207f2a9e#code) is of the lock/unlock type and lets the [token service](https://etherscan.io/address/0x1b13a9baf8d3116c56ccdf3aa9049ad532a9c03d#code) move its tokens, which it does to a received transfer's recipient.
+- The token service acts only on messages the [gateway](https://etherscan.io/address/0x16c22cbdd77350b1ac88adda344f691c12f41960#code) approved, in batches the [auth module](https://etherscan.io/address/0x3d3c73e91b1b0c243f1437f2d8363b1d5b093bd0#code) checks by recovering operator ECDSA signatures.
+- It holds about [44,728 USDC](https://etherscan.io/token/0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48?a=0x3591e59f908d09a5cc085f5d808823a3769d1cbb).
+
+## Reviewer notes
+
+### Mechanism
+
+InterchainTokenService.execute requires gateway.validateContractCall to consume an approval; the gateway records approvals only from approveContractCall commands inside a batch whose proof AxelarAuthWeighted validates by recovering operator signatures with ECDSA until their weight reaches the threshold. For a transfer payload, the token service delegatecalls TokenHandler.giveToken, which for a lock/unlock manager (implementationType 2) calls transferFrom from the manager to the recipient, using the allowance the manager gave the service at setup, still far above its balance. No flow limit is set (flowLimit() is 0). The token manager's code comes from the token service, which AxelarServiceGovernance 0x7acbae6c upgrades; the gateway is upgraded by the same governance (see the auth module's card).
+
+### Checks
+
+- eth_getCode at block 26,615,000: 1,065 bytes
+- EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone
+- no EIP-1967 slot: TokenManagerProxy takes its implementation from the token service for its type; implementation() is the lock/unlock TokenManager 0x8832f038 (check tm-code).
+- InterchainTokenService.execute is whenNotPaused; paused() is false at the block (check its-paused).
+- owner() and admin() at block 26,615,000: no answer
+- Sourcify/Blockscout/Routescan for 0x3591e59f908d09a5cc085f5d808823a3769d1cbb: verified, name TokenManagerProxy
+- value at block 26,615,000: 0.00 ETH + 1 priced token = $44,722
+- Found among the token service's TokenManagerDeployed logs (lock/unlock type), ranked by what each manager holds at the block; tokenManagerAddress(tokenId) names this address.
+- Rated MEDIUM like the gateway and the sibling token managers: the fix is an upgrade that Axelar's governance approves, after the operators move to post-quantum keys.
+
+### History
+
+- 2026-12-13: scaffolded by tools/new_finding.py at block 26615000.
+- 2026-12-13: judgment filled for #2247 from verified source and reads at the block.
