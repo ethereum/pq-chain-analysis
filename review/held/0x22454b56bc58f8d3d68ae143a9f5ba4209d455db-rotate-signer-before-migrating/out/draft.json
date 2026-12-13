@@ -1,0 +1,21 @@
+{
+ "verdict": "not-affected",
+ "disproof": {
+  "text": "This address is the RooStaking implementation behind the proxy 0xcb6e4b9b7403ec4f2f6abd20beec457ae22eccf1 and is not used on its own: it was never initialized (initializer flag 0), its owner, authorizedSigner and roolahToken are all zero and it has no enabled tokens, so claimRewards can only revert here ('Invalid signer' or 'Roolah token is not set'). The code is in use at the proxy 0xcb6e4b9b7403ec4f2f6abd20beec457ae22eccf1, which is initialized with its own owner 0x2749aaa7f3a91fa64ef57dd2a32055757f4dec21 and signer 0xe70c9b6097828280b84cd0109cf4757d437d5137 (set by setSigner, onlyOwner): that proxy is the address to file under this issue.",
+  "checks": ["impl-slot", "init-flag", "owner-zero", "signer-zero", "roolah-zero", "tokens-empty", "recover-line", "roolah-require", "proxy-init", "proxy-owner", "proxy-signer", "setter"]
+ },
+ "checks": [
+  {"id": "impl-slot", "storage": "0xcb6e4b9b7403ec4f2f6abd20beec457ae22eccf1", "slot": "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc", "is": "0x00000000000000000000000022454b56bc58f8d3d68ae143a9f5ba4209d455db", "says": "the proxy's EIP-1967 implementation slot points at this address"},
+  {"id": "init-flag", "storage": "0x22454b56bc58f8d3d68ae143a9f5ba4209d455db", "slot": "0x0", "is": "0x0000000000000000000000000000000000000000000000000000000000000000", "says": "the Initializable flag of this address is 0: initialize() was never called here"},
+  {"id": "owner-zero", "call": "0x22454b56bc58f8d3d68ae143a9f5ba4209d455db", "fn": "owner()(address)", "is": "0x0000000000000000000000000000000000000000", "says": "this address has no owner"},
+  {"id": "signer-zero", "call": "0x22454b56bc58f8d3d68ae143a9f5ba4209d455db", "fn": "authorizedSigner()(address)", "is": "0x0000000000000000000000000000000000000000", "says": "no signer is set at this address"},
+  {"id": "roolah-zero", "call": "0x22454b56bc58f8d3d68ae143a9f5ba4209d455db", "fn": "roolahToken()(address)", "is": "0x0000000000000000000000000000000000000000", "says": "no reward token is set at this address"},
+  {"id": "tokens-empty", "call": "0x22454b56bc58f8d3d68ae143a9f5ba4209d455db", "data": "0x37099065", "is": "0x00000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000000", "says": "no NFT collection is enabled for staking at this address"},
+  {"id": "recover-line", "source": "0x22454b56bc58f8d3d68ae143a9f5ba4209d455db", "file": "contracts/RooStaking.sol", "lines": [182, 184], "has": "require(signer == authorizedSigner, \"Invalid signer\");", "says": "a claim must be signed by the stored authorizedSigner; with it unset (and a zero recovery refused) no claim passes"},
+  {"id": "roolah-require", "source": "0x22454b56bc58f8d3d68ae143a9f5ba4209d455db", "file": "contracts/RooStaking.sol", "line": 195, "has": "require(address(roolahToken) != address(0), \"Roolah token is not set\");", "says": "a claim also needs the reward token set"},
+  {"id": "proxy-init", "storage": "0xcb6e4b9b7403ec4f2f6abd20beec457ae22eccf1", "slot": "0x0", "is": "0x0000000000000000000000000000000000000000000000000000000000000001", "says": "the proxy was initialized"},
+  {"id": "proxy-owner", "call": "0xcb6e4b9b7403ec4f2f6abd20beec457ae22eccf1", "fn": "owner()(address)", "is": "0x2749aAA7f3A91Fa64eF57Dd2a32055757f4Dec21", "says": "the proxy has its own owner"},
+  {"id": "proxy-signer", "call": "0xcb6e4b9b7403ec4f2f6abd20beec457ae22eccf1", "fn": "authorizedSigner()(address)", "is": "0xE70c9B6097828280B84cd0109cF4757d437D5137", "says": "the proxy has its own claim signer set"},
+  {"id": "setter", "source": "0x22454b56bc58f8d3d68ae143a9f5ba4209d455db", "file": "contracts/RooStaking.sol", "lines": [93, 95], "has": "function setSigner(address newSigner) external onlyOwner {", "says": "the owner replaces the signer with setSigner"}
+ ]
+}
