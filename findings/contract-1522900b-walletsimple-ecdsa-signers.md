@@ -18,6 +18,7 @@ contract:
   copies: 1
 value:
   usd: 54648
+  whose: users
   basis: held
 activity:
   txs_90d: 12405
@@ -69,6 +70,7 @@ checks:
   says: wallet sends value to any address after verification
   for:
   - what
+  - whose
 - id: s-ctor
   source: '0x5b9e8728e316bbeb692d22daaab74f6cbf2c4691'
   file: WalletSimple.sol
@@ -110,7 +112,13 @@ sources:
   verdict: confirmed
   rating: ''
   pattern: PQ-12
-reviews: []
+reviews:
+- who: "skylenet:T-01a26ca1-4e26-7438-8094-b2314e0230d4, DeepSeek"
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: whose=users holds: wallet sends value to any address after verification, and the new check re-ran ok at the block; the rest of the card is unchanged and its checks re-ran ok."
+  claims: "2584344cd2737abbf5c65e49c0f785c1d94deb114015858fca53c483f60f1099"
 related: []
 ---
 
@@ -140,3 +148,4 @@ The address is a 51-byte forwarder that delegatecalls WalletSimple at 0x5b9e8728
 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-12: value.whose set to users and backed by the source line that sends the wallet's value to the signed recipient (task #2225).
