@@ -21,6 +21,7 @@ contract:
   copies: 1
 value:
   usd: 776
+  whose: users
   basis: held
 activity:
   txs_90d: 0
@@ -66,6 +67,14 @@ checks:
   says: Each recovered signer must be a current owner.
   for:
   - what
+- id: whose
+  call: '0x738744237b7fd97af670d9ddf54390c24263cea8'
+  fn: getThreshold()(uint256)
+  args: []
+  is: '2'
+  says: the Safe moves what it holds only with its owners' threshold of approvals, so its funds are the owners'
+  for:
+  - whose
 sources:
 - study: top-callers-classification
   who: hand classification (Claude Opus agents reading verified source and bytecode)
@@ -86,7 +95,13 @@ sources:
   verdict: confirmed
   rating: ''
   pattern: PQ-12
-reviews: []
+reviews:
+- who: "skylenet:T-01a26d6e-b342-73c9-916e-f51c5f3dc32d, DeepSeek"
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: whose=users holds: the Safe moves what it holds only with its owners' threshold of approvals, so its funds are the owners', and the new check re-ran ok at the block; the rest of the card is unchanged and its checks re-ran ok."
+  claims: "49417a8d51c41eb6a343006faa8b6cb9f9b3fec46cd2151457bd5d10d9f29bde"
 related: []
 ---
 
@@ -114,3 +129,4 @@ The proxy delegates to the GnosisSafe 1.3.0 singleton. checkNSignatures loops ov
 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-13: whose: users (task #2283).
