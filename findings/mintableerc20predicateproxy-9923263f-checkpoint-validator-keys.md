@@ -2,7 +2,7 @@
 id: mintableerc20predicateproxy-9923263f-checkpoint-validator-keys
 format: 2
 title: 'Polygon''s mintable-token bridge pays exits on forgeable validator keys'
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: 'Forged checkpoint signatures prove fake exits that drain or mint tokens; a Timelock upgrade fixes it.'
 category: quantum-exposure
@@ -230,6 +230,60 @@ checks:
   says: the Safe needs 5 of its 9 owners
   for:
   - notes
+- id: rc-call
+  source: '0x536c55cfe4892e581806e10b38dfe8083551bd03'
+  file: RootChain.sol
+  lines:
+  - 869
+  - 870
+  has: uint256 _reward = stakeManager.checkSignatures(
+  says: RootChain stores a checkpoint only after the stake manager checks its signatures
+  for:
+  - what
+  - evidence-1
+- id: rcm-admin
+  call: '0xa0c68c638235ee32657e8f720a23cec1bfc77c77'
+  fn: getRoleMember(bytes32,uint256)(address)
+  args:
+  - '0x0000000000000000000000000000000000000000000000000000000000000000'
+  - 0
+  is: '0xfa7d2a996ac6350f4b56c043112da0366a59b74c'
+  says: Safe 0xfa7d holds RootChainManager's admin role
+  for:
+  - notes
+- id: rcm-admins
+  call: '0xa0c68c638235ee32657e8f720a23cec1bfc77c77'
+  fn: getRoleMemberCount(bytes32)(uint256)
+  args:
+  - '0x0000000000000000000000000000000000000000000000000000000000000000'
+  is: '1'
+  says: no other account holds that admin role
+  for:
+  - notes
+- id: set-cpm
+  source: '0xf0235dca8fb0d3999685724dcbb9dd00c5d62dfa'
+  file: RootChainManager.sol
+  lines:
+  - 128
+  - 134
+  has: _checkpointManager = ICheckpointManager(newCheckpointManager);
+  says: the admin role repoints the checkpoint manager in one call, with no delay
+  for:
+  - notes
+- id: rc-owner
+  call: '0x86e4dc95c7fbdbf52e33d563bbdb00823894c287'
+  fn: owner()(address)
+  is: '0xcaf0aa768a3ae1297df20072419db8bb8b5c8cef'
+  says: the Timelock owns the RootChain proxy
+  for:
+  - notes
+- id: sm-owner
+  call: '0x5e3ef299fddf15eaa0432e6e66473ace8c13d908'
+  fn: owner()(address)
+  is: '0xcaf0aa768a3ae1297df20072419db8bb8b5c8cef'
+  says: the Timelock owns the stake manager proxy
+  for:
+  - notes
 - id: polygon
   ref: https://github.com/maticnetwork/static/blob/0a240ed4b4bc642f7c6ef18a35d8a7153c0d9cac/network/mainnet/v1/index.json
   says: Polygon's own deployment file lists this address and the checkpoint contracts
@@ -256,7 +310,13 @@ sources:
   date: 2026-12-12
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every check re-runs ok at block 26,615,000: exitTokens is RootChainManager-only, which proves the exit into a RootChain checkpoint that StakeManager passes on 2/3+1 of the stake's ECDSA signatures; ow"
+  claims: "705caa1cd3221eec787e7618f0c851f5fe529e27aab18e208c2cf3a9c74212fb"
 related:
 - erc20predicateproxy-40ec5b33-checkpoint-validator-keys
 - etherpredicateproxy-8484ef72-checkpoint-validator-keys
@@ -277,7 +337,7 @@ This predicate holds the tokens users bridge to Polygon PoS and pays them on an 
 
 ### Mechanism
 
-RootChainManager.exit (proxy 0xa0c6…7c77) decodes the exit payload, checks the receipt proof against the block's receiptRoot, proves the block into the header root RootChain stored for that checkpoint (_checkBlockMembershipInCheckpoint, headerBlocks), marks the exit processed, and calls exitTokens on the token's predicate with the burn log. MintableERC20Predicate.exitTokens is only(MANAGER_ROLE), held by the RootChainManager proxy alone, and safeTransfers the logged amount to the withdrawer, minting the shortfall first when its balance is lower. RootChain.submitCheckpoint is open to anyone and stores a header root after StakeManager.checkSignatures recovers each signature with ecrecover and finds two thirds of the stake plus one. Validators rotate only to another secp256k1 key (updateSigner). The predicate proxy, RootChainManager, RootChain and StakeManager proxies are all owned by the Timelock 0xcaf0…8cef, so a post-quantum checkpoint scheme is an upgrade plus new keys for every validator. The Timelock has no minimum delay (getMinDelay 0); its only proposer and executor is Safe 0xfa7d…b74c (5 of 9), which also holds DEFAULT_ADMIN_ROLE on this predicate and on RootChainManager directly.
+RootChainManager.exit (proxy 0xa0c6…7c77) decodes the exit payload, checks the receipt proof against the block's receiptRoot, proves the block into the header root RootChain stored for that checkpoint (_checkBlockMembershipInCheckpoint, headerBlocks), marks the exit processed, and calls exitTokens on the token's predicate with the burn log. MintableERC20Predicate.exitTokens is only(MANAGER_ROLE), held by the RootChainManager proxy alone, and safeTransfers the logged amount to the withdrawer, minting the shortfall first when its balance is lower. RootChain.submitCheckpoint is open to anyone and stores a header root after StakeManager.checkSignatures recovers each signature with ecrecover and finds two thirds of the stake plus one. Validators rotate only to another secp256k1 key (updateSigner). The predicate proxy, RootChainManager, RootChain and StakeManager proxies are all owned by the Timelock 0xcaf0…8cef, so a post-quantum checkpoint scheme is an upgrade plus new keys for every validator. The Timelock has no minimum delay (getMinDelay 0); its only proposer and executor is Safe 0xfa7d…b74c (5 of 9), which also holds DEFAULT_ADMIN_ROLE on this predicate and on RootChainManager directly. The Safe alone can repoint RootChainManager's checkpoint manager in one call (setCheckpointManager).
 
 MintableERC20Predicate.exitTokens mints the shortfall (token.mint(address(this), amount - tokenBalance)) when its balance is less than the proven amount, so a forged exit can also create unbacked tokens.
 
@@ -295,3 +355,4 @@ MintableERC20Predicate.exitTokens mints the shortfall (token.mint(address(this),
 ### History
 
 - 2026-12-12: scaffolded by tools/new_finding.py at block 26615000; checks and text filled from the node, Sourcify source and Polygon's deployment file.
+- 2026-12-13: confirmed (#2222).
