@@ -2,7 +2,7 @@
 id: ledgerrandomproofverifier-aa8786ee-fixed-gas-recovery
 format: 2
 title: Ledger random-proof verifier rejects every proof once EIP-8151 is live
-status: confirmed
+status: candidate
 severity: CRITICAL
 justification: Its signature check gets a fixed 3,000 gas, below the new price, and the code cannot be changed.
 category: breaks-at-activation
@@ -141,6 +141,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: safer_ecrecover calls precompile 1 with a constant 3000 gas (line 969, also in bytecode); verifySig needs a match; no proxy or upgrade, owner only toggles the whitelist"
   claims: "31b3826370793d44eccb59abc2fa6c8683879d002334cea6500791b30308e89f"
+- who: "skylenet:T-01a26ca1-4e26-7438-8094-b2314e0230d4, DeepSeek"
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: candidate: every stated claim holds; value.whose could not be established from the code and the chain, so it is empty and the open question records what is missing."
+  claims: "a4d070f4027a0776d156025251fdef014b83681f05e2dfb63fa970541f058a60"
 related: []
 ---
 
@@ -169,3 +175,7 @@ external_oraclize_randomDS_proofVerify (onlyWhitelisted, line 1098) runs oracliz
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
+
+### Questions
+
+- Whose money is at stake? The verifier holds nothing and only whitelisted callers use it; no check shows whose funds those callers move.

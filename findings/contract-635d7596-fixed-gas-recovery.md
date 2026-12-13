@@ -19,6 +19,7 @@ contract:
   upgradeable: 'no'
 value:
   usd: 2
+  whose: operator
   basis: held
 activity:
   txs_90d: 0
@@ -100,6 +101,7 @@ checks:
   says: ETH held at the block
   for:
   - notes
+  - whose
 - id: disp
   bytecode: '0x635d75967707f968101cdc3259461deff3ff0bbe'
   has: 806327dc297e1461003957806338bbfa501461010b578063a2e6204514610274575b600080fd
@@ -247,6 +249,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: runtime 0x2e2c: the only call to 0x01 is CALL(3000); no owner or DELEGATECALL; node checks hold"
   claims: "0a50bd8505593d75b007eb5e220256fa0c7ac22606559f0575e11dc884023000"
+- who: "skylenet:T-01a26ca1-4e26-7438-8094-b2314e0230d4, DeepSeek"
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: whose=operator holds: ETH held at the block, and the new check re-ran ok at the block; the rest of the card is unchanged and its checks re-ran ok."
+  claims: "d85581b5c88e41e2ffa91f02045768bc2f548820f399a182d9cc8d9b339271de"
 related: []
 ---
 
@@ -278,3 +286,4 @@ Unverified; the dispatcher knows three selectors: update() (0xa2e62045, payable)
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-01: reviewed again and rewritten from checks that were re-run.
 - 2026-12-08: confirmed by a second check of the runtime and every check.
+- 2026-12-12: value.whose set to operator and backed by the call of the query-fee balance, with no owner or withdraw (task #2225).

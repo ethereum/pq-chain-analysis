@@ -20,6 +20,7 @@ contract:
   upgradeable: 'no'
 value:
   usd: 0
+  whose: mixed
   basis: held
 activity:
   txs_90d: 0
@@ -85,6 +86,7 @@ checks:
   for:
   - evidence-2
   - what
+  - whose
 - id: withdraw
   source: '0x7909f0b4a0c25f126f85e010aa573c64e5e2ebf9'
   file: Lottesy10eth.sol
@@ -96,6 +98,7 @@ checks:
   for:
   - action
   - what
+  - whose
 - id: close
   source: '0x7909f0b4a0c25f126f85e010aa573c64e5e2ebf9'
   file: Lottesy10eth.sol
@@ -255,6 +258,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, cmd:python3 -I /home/user/glm-reader glm-5.3-flash-uncensored {prompt} {folder}: call(3000,1,...) confirmed in source (Lottesy10eth.sol:961) and bytecode; __callback throws on failed proof and only a verified callback settles; no proxy, upgrade or setter can change it"
   claims: "874eda70987b1f315ec34f58f8dbafa23d3b619d63fce0a7885046bc95e109a0"
+- who: "skylenet:T-01a26ca1-4e26-7438-8094-b2314e0230d4, DeepSeek"
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: whose=mixed holds: only a verified callback pays out and ends the draw, and the new check re-ran ok at the block; the rest of the card is unchanged and its checks re-ran ok."
+  claims: "162f5a24606c81120fae7bf4764e2d8dd381f484c0fe7502e1a149f386f77fe8"
 related: []
 ---
 
@@ -284,3 +293,4 @@ The payable fallback (ifNotClosed) asks Provable for a Ledger-proof random numbe
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-12: value.whose set to mixed and backed by the draw's payout line and the owner's emergency withdrawal (task #2225).

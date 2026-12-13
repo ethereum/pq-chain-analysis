@@ -2,7 +2,7 @@
 id: unilotteryrandomnessprovider-d5fb59d9-fixed-gas-recovery
 format: 2
 title: UniLottery's randomness provider rejects every random seed once EIP-8151 is live
-status: confirmed
+status: candidate
 severity: CRITICAL
 justification: Every random-seed callback fails once the change is active, and the code has no way to be changed.
 category: breaks-at-activation
@@ -178,6 +178,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, cmd:python3 -I /home/user/glm-reader glm-5.3-flash-uncensored {prompt} {folder}: seed callback requires proof check that calls ecrecover with literal 3000 gas (line 1270; bytes 6001610bb8f1), failing under EIP-8151; no proxy or upgrade path (slot empty, selector absent)"
   claims: "97a1fa109a9683414059f76732f5a801a0e5851555c39f209a6ac75ea918af89"
+- who: "skylenet:T-01a26ca1-4e26-7438-8094-b2314e0230d4, DeepSeek"
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: candidate: every stated claim holds; value.whose could not be established from the code and the chain, so it is empty and the open question records what is missing."
+  claims: "d90d4a59bd775e44527566c7ecd3b59249eb2e938fc69960282ef62c40882bce"
 related: []
 ---
 
@@ -207,3 +213,7 @@ __callback (RandomProvider.sol 365-416) requires msg.sender == provable_cbAddres
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+
+### Questions
+
+- Whose money is at stake? The provider holds nothing and only passes verified seeds to the lotteries that name it; no check shows whose funds those lotteries move.
