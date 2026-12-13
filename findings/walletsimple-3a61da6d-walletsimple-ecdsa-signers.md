@@ -21,6 +21,7 @@ contract:
   upgradeable: 'no'
 value:
   usd: 8558368
+  whose: users
   basis: held
 activity:
   txs_90d: 6366
@@ -92,6 +93,14 @@ checks:
   - evidence-3
   - justification
   - what
+- id: whose
+  source: '0x3a61da6d37493e2f248a6832f49b52af0a6f4fbb'
+  file: WalletSimple.sol
+  line: 135
+  has: 'if (!(toAddress.call.value(value)(data))) {'
+  says: the wallet sends its held value only to the address its signers approve, so its funds are the owners'
+  for:
+  - whose
 sources:
 - study: top-callers-classification
   who: hand classification (Claude Opus agents reading verified source and bytecode)
@@ -112,7 +121,13 @@ sources:
   verdict: confirmed
   rating: ''
   pattern: PQ-12
-reviews: []
+reviews:
+- who: "skylenet:T-01a26ca1-4e26-7438-8094-b2314e0230d4, DeepSeek"
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: whose=users holds: the wallet sends its held value only to the address its signers approve, so its funds are the owners', and the new check re-ran ok at the block; the rest of the card is unchanged and its checks re-ran ok."
+  claims: "9b30d2329a903543614d65e46c29de8134f96262614ca7565df1baf3c4459bda"
 related: []
 ---
 
@@ -142,3 +157,4 @@ sendMultiSig (line 121) and sendMultiSigToken (line 153) carry onlySigner (msg.s
 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-12: value.whose set to users and backed by the source line that sends the wallet's value to the signed recipient (task #2225).

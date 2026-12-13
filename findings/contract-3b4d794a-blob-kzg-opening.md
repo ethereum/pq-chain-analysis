@@ -13,8 +13,9 @@ as_of: 2026-11-18
 block: 26438999
 contract:
   address: '0x3b4d794a66304f130a4db8f2551b0070dfcf5ca7'
-  code: decompiled
-  code_url: code/0x0d2c3b541701ddc3767a6f99801627373e76086d169ac03d161e53a9f0ce1c3a.sol
+  name: ZkLighter
+  code: verified
+  code_url: https://etherscan.io/address/0x9b4a5f3cf3bc80494fb02dd2eb5f20f86b27ec4f#code
   proxy_of: '0x9b4a5f3cf3bc80494fb02dd2eb5f20f86b27ec4f'
   copies: 1
   upgradeable: 'yes'
@@ -26,7 +27,7 @@ value:
 activity: {}
 impact: funds-locked
 action: Have the 3-of-5 Safe move commitBatch off the blob path, to calldata or a post-quantum commitment.
-evidence_level: bytecode
+evidence_level: source
 checks:
 - id: tx-commit
   tx: '0x1d740559e636cab7a8031986d80326284ae4e8b43f432cef7871601446310893'
@@ -36,24 +37,46 @@ checks:
   for:
   - evidence-1
   - what
-- id: sel-commit
-  selector: '0x9b4a5f3cf3bc80494fb02dd2eb5f20f86b27ec4f'
-  fn: commitBatch((uint64,uint32,uint64,uint64,uint32,bytes32,bytes32,bytes32,bytes32,bytes),(uint64,uint64,uint32,uint64,uint64,uint32,bytes32,bytes32,bytes32,bytes32,bytes32))
+- id: src-commit
+  source: '0x9b4a5f3cf3bc80494fb02dd2eb5f20f86b27ec4f'
+  file: contracts/ZkLighter.sol
+  line: 298
+  has: function commitBatch(CommitBatchInfo calldata newBatchData, StoredBatchInfo calldata lastStoredBatch) external nonReentrant onlyActive
   says: the implementation has commitBatch (0xe415f0f4)
   for:
   - evidence-1
   - what
-- id: blobhash
-  bytecode: '0x9b4a5f3cf3bc80494fb02dd2eb5f20f86b27ec4f'
-  has: 88499384156152b257
-  says: BLOBHASH of the indexed blob, revert if it is zero
+- id: src-blobhash
+  source: '0x9b4a5f3cf3bc80494fb02dd2eb5f20f86b27ec4f'
+  file: contracts/ZkLighter.sol
+  lines:
+  - 815
+  - 818
+  has: blobVersionedHash := blobhash(i) } if (blobVersionedHash == bytes32(0)) { revert ZkLighter_InvalidBlobCommitmentParams();
+  says: the code reads BLOBHASH of the indexed blob and reverts when it is zero
   for:
   - evidence-2
   - what
-- id: pointeval
-  bytecode: '0x9b4a5f3cf3bc80494fb02dd2eb5f20f86b27ec4f'
-  has: 600a5afa61554d614656565b901561559b57
-  says: STATICCALL to the point-evaluation precompile 0x0a with all gas, revert if it fails
+- id: src-pointeval
+  source: '0x9b4a5f3cf3bc80494fb02dd2eb5f20f86b27ec4f'
+  file: contracts/ZkLighter.sol
+  lines:
+  - 762
+  - 765
+  has: (bool success, bytes memory data) = POINT_EVALUATION_PRECOMPILE_ADDRESS.staticcall(precompileInput);
+  says: the implementation staticcalls the point-evaluation precompile to verify the blob commitment
+  for:
+  - evidence-2
+  - justification
+  - what
+- id: src-pointeval-revert
+  source: '0x9b4a5f3cf3bc80494fb02dd2eb5f20f86b27ec4f'
+  file: contracts/ZkLighter.sol
+  lines:
+  - 769
+  - 771
+  has: if (!success) { revert ZkLighter_InvalidPointEvaluationParams(); }
+  says: the point-evaluation call reverts when it fails
   for:
   - evidence-2
   - justification
@@ -93,9 +116,11 @@ checks:
   says: the validator key has signed many transactions, so its public key is known
   for:
   - what
-- id: sel-desert
-  selector: '0x9b4a5f3cf3bc80494fb02dd2eb5f20f86b27ec4f'
-  fn: performDesert(uint48,address,uint16,uint128,bytes)
+- id: src-desert
+  source: '0x9b4a5f3cf3bc80494fb02dd2eb5f20f86b27ec4f'
+  file: contracts/ZkLighter.sol
+  line: 205
+  has: function performDesert
   says: the implementation has the desert-mode exit
   for:
   - what
@@ -200,15 +225,19 @@ checks:
   says: that depositor is not a validator
   for:
   - whose
-- id: sel-verify
-  selector: '0x9b4a5f3cf3bc80494fb02dd2eb5f20f86b27ec4f'
-  fn: verifyBatch((uint64,uint64,uint32,uint64,uint64,uint32,bytes32,bytes32,bytes32,bytes32,bytes32),bytes)
+- id: src-verify
+  source: '0x9b4a5f3cf3bc80494fb02dd2eb5f20f86b27ec4f'
+  file: contracts/ZkLighter.sol
+  line: 383
+  has: function verifyBatch(StoredBatchInfo memory batch, bytes calldata proof) external nonReentrant onlyActive
   says: the implementation has verifyBatch (0x23ff50e1)
   for:
   - what
-- id: sel-execute
-  selector: '0x9b4a5f3cf3bc80494fb02dd2eb5f20f86b27ec4f'
-  fn: executeBatches((uint64,uint64,uint32,uint64,uint64,uint32,bytes32,bytes32,bytes32,bytes32,bytes32)[],bytes[])
+- id: src-execute
+  source: '0x9b4a5f3cf3bc80494fb02dd2eb5f20f86b27ec4f'
+  file: contracts/ZkLighter.sol
+  line: 477
+  has: function executeBatches(StoredBatchInfo[] memory batches, bytes[] memory onChainOperationsPubData) external nonReentrant onlyActive
   says: the implementation has executeBatches (0x2d320e28)
   for:
   - what
@@ -309,6 +338,18 @@ reviews:
     the batch verifier is its own card). No alternative path, so MEDIUM: the 3-of-5 Safe''s upgrade through the
     gatekeeper is the fix. Claude corrected its own earlier wrong feedback; the fifth version has two agreeing refuters
     (R-3b4d794a-6, -7). Claude read the sheet.'
+- who: "parithosh:01a25f3a-cd7a, Zhipu (GLM)"
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks ok: the source shows the blob-hash read and point-evaluation precompile with its revert, a live commit ran at the block, and the upgrade path through the 3-of-5 Safe is read on chain."
+  claims: "5332e707f2eecaa33f6c83d35a50e1da00d789b4d870b3dc36701af732d19774"
+- who: "parithosh:01a25f3a-cd7a, Zhipu (GLM)"
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The verified source shows the blob-hash read and the point-evaluation precompile call with its revert; the commit tx is real and the 3-of-5 Safe upgrade path is read on chain."
+  claims: "edc8e47cbd7e9e173ced7da07220baac580257fcf85b9260d8290496ec3eccdb"
 related: []
 ---
 
@@ -319,34 +360,34 @@ This rollup commits each batch with a blob and checks a KZG opening of that blob
 ## Evidence
 
 - [A batch commit](https://etherscan.io/tx/0x1d740559e636cab7a8031986d80326284ae4e8b43f432cef7871601446310893) is sent by an active validator, an account with no code.
-- The [contract's code](https://etherscan.io/address/0x9b4a5f3cf3bc80494fb02dd2eb5f20f86b27ec4f#code) reads the blob's hash and calls the point-evaluation precompile, and reverts when the opening fails.
+- The [implementation's verified source](https://etherscan.io/address/0x9b4a5f3cf3bc80494fb02dd2eb5f20f86b27ec4f#code) reads the blob's hash and calls the point-evaluation precompile, and reverts when the opening fails.
 - The [contract](https://etherscan.io/address/0x3b4d794a66304f130a4db8f2551b0070dfcf5ca7) holds 11,247 ETH plus tokens; upgrades go through a gatekeeper run by a 3-of-5 Safe.
 
 ## Reviewer notes
 
 ### Mechanism
 
-Proxy 0x3b4d794a (verified zkSync-style Proxy) delegates to unverified 0x9b4a5f3c. commitBatch (0xe415f0f4) first calls Governance 0xa464da0b isActiveValidator(msg.sender) (0x40550a1c, empty for a validator, reverts 0xe4e4145d otherwise). Its trailing bytes field holds 160-byte chunks, one per blob; for each the code requires BLOBHASH(i) != 0, builds versioned hash || chunk and STATICCALLs the point-evaluation precompile 0x0a with all gas, reverting on failure. The real commit at block 26,438,995 is a type-3 tx with one blob. A KZG trapdoor lets the committer open the blob to the expected value at the challenge point while publishing other data. The withholding validator still knows the real data, so it proves the transition honestly via verifyBatch and executes it with executeBatches; no forged proof is needed. Nothing is minted, but the published blob no longer lets users rebuild state for performDesert exits. Upgrades: Proxy.upgradeTarget requires master UpgradeGatekeeper 0x94da8a99, whose master is Safe 0x97a90ec9 (3 of 5), with a 1,814,400 s notice a council (0x92b12c9d) can cut.
+Proxy 0x3b4d794a (verified zkSync-style Proxy) delegates to 0x9b4a5f3c (ZkLighter.sol, verified on Etherscan). commitBatch (0xe415f0f4) first calls Governance 0xa464da0b isActiveValidator(msg.sender) (0x40550a1c, empty for a validator, reverts 0xe4e4145d otherwise). Its trailing bytes field holds 160-byte chunks, one per blob; for each the code requires BLOBHASH(i) != 0 (ZkLighter.sol lines 815-818), builds versioned hash || chunk and calls the point-evaluation precompile through _pointEvaluationPrecompile (lines 762-776), reverting when the precompile fails or the BLS modulus check mismatches. The real commit at block 26,438,995 is a type-3 tx with one blob. A KZG trapdoor lets the committer open the blob to the expected value at the challenge point while publishing other data. The withholding validator still knows the real data, so it proves the transition honestly via verifyBatch and executes it with executeBatches; no forged proof is needed. Nothing is minted, but the published blob no longer lets users rebuild state for performDesert exits. Upgrades: Proxy.upgradeTarget requires master UpgradeGatekeeper 0x94da8a99, whose master is Safe 0x97a90ec9 (3 of 5), with a 1,814,400 s notice a council (0x92b12c9d) can cut.
 
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: unused implementation: the proxy is in use; committedBatchesCount is 270,644 and a batch was committed at block 26,438,995.
-- Ruled out: the code being elsewhere: the point-evaluation call is in the implementation; slot 7's facet has no 600a5afa sequence.
+- Ruled out: the code being elsewhere: the point-evaluation call is in the implementation's verified source.
 - Ruled out: an EIP-8151 gas/ecrecover issue: the 0x0a call forwards all gas; this card is about the KZG setup only.
 - Ruled out: desert mode already active: desertMode() is false at the block.
-- Ruled out: a forged opening alone moving funds: stateRoot equals lastVerifiedStateRoot (270,644 committed, 270,634 verified); state only changes via verifyBatch's own PLONK check, which the withholding validator need not break.
-- Ruled out: the batch-proof verifier (slot 4, 0xac3ce44b, BN254 pairing): a separate exposure, its own card (first/lighter-plonk-verifier, MEDIUM, funds-loss).
-- Ruled out: value: tool reads $488.0M held at the block; the old card's $907.8M priced LIT differently. Not folded in: validators' own ECDSA keys.
-- Ruled out: commitBatch's chunk loop allows zero chunks (calldata-only path): even so any validator could still choose blobs, so severity stays MEDIUM.
+- Ruled out: a forged opening alone moving funds: stateRoot equals lastVerifiedStateRoot; state changes only via verifyBatch's own PLONK check, which the withholding validator need not break.
+- Ruled out: the batch-proof verifier (slot 4, BN254 pairing): its own card (first/lighter-plonk-verifier).
+- Ruled out: value: the tool reads $488.0M held; the old card's $907.8M priced LIT differently. Not folded in: validators' own ECDSA keys.
+- Ruled out: commitBatch allows zero chunks (calldata-only path): even so any validator could still choose blobs, so the rating holds.
 
 ### Questions
 
 - Is the value opened at the challenge point the data commitment verifyBatch's proof takes, decoupling the published blob from the proven state (inferred from bytecode)?
 - The contract also keeps a validiumRoot: is part of state never published in blobs, changing what users can rebuild for desert exits?
-- Can commitBatch be called with zero blob chunks (data only in calldata), and can the admin force that path?
 
 ### History
 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-13: the implementation's code re-read as verified source (Routescan); bytecode and selector checks replaced with source checks.

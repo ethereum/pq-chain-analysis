@@ -12,8 +12,9 @@ as_of: 2026-11-18
 block: 26438999
 contract:
   address: '0xb395c7f6e936e3d6ae96ab31e3f69ad37328ceb3'
-  code: decompiled
-  code_url: code/0x4cf80c4cc5cdf5ee21c580527f121e4845ff3dc62381cd19166b3dd7d889effb.sol
+  name: wQUIL
+  code: verified
+  code_url: https://etherscan.io/address/0xb395c7f6e936e3d6ae96ab31e3f69ad37328ceb3#code
   copies: 2
   family: de764465c1e85ca50f85699488455986
   admin: '0xcf2d5f810bbcebeed285920b08fa5f5c7c9d326f'
@@ -26,7 +27,7 @@ activity:
 impact: liveness
 action: Tell holders whose accounts take real code to call approve directly; permit stops for them, an EIP-7702
   delegation keeps it.
-evidence_level: bytecode
+evidence_level: source
 checks:
 - id: name
   call: '0xb395c7f6e936e3d6ae96ab31e3f69ad37328ceb3'
@@ -42,21 +43,17 @@ checks:
   says: the token's symbol is QAT
   for:
   - what
-- id: permit-q
-  selector: '0xb395c7f6e936e3d6ae96ab31e3f69ad37328ceb3'
-  fn: permit(address,address,uint256,uint256,uint8,bytes32,bytes32)
-  says: this code has the permit function
+- id: src-permit-decl
+  source: '0xb395c7f6e936e3d6ae96ab31e3f69ad37328ceb3'
+  file: '@thirdweb-dev/contracts/external-deps/openzeppelin/token/ERC20/extensions/ERC20Permit.sol'
+  line: 54
+  has: function permit(
+  says: the verified source has the permit function
   for:
   - action
   - evidence-1
   - justification
   - what
-- id: permit-str
-  bytecode: '0xb395c7f6e936e3d6ae96ab31e3f69ad37328ceb3'
-  has: 45524332305065726d69743a20696e76616c6964207369676e6174757265
-  says: 'the code holds the revert text ''ERC20Permit: invalid signature'''
-  for:
-  - evidence-1
 - id: approve-plain
   call: '0xb395c7f6e936e3d6ae96ab31e3f69ad37328ceb3'
   fn: approve(address,uint256)(bool)
@@ -87,10 +84,12 @@ checks:
   says: the code holds no legacy isValidSignature selector
   for:
   - what
-- id: rec-q
-  bytecode: '0xb395c7f6e936e3d6ae96ab31e3f69ad37328ceb3'
-  has: 602081039080840390855afa
-  says: this code recovers signatures with a STATICCALL to address 1
+- id: src-ecrecover
+  source: '0xb395c7f6e936e3d6ae96ab31e3f69ad37328ceb3'
+  file: '@thirdweb-dev/contracts/external-deps/openzeppelin/utils/cryptography/ECDSA.sol'
+  line: 139
+  has: address signer = ecrecover(hash, v, r, s);
+  says: the code recovers the permit's signer with ecrecover
   for:
   - evidence-1
 - id: rec-w
@@ -114,7 +113,7 @@ checks:
   for:
   - evidence-2
 - id: src-permit
-  source: '0x8143182a775c54578c8b7b3ef77982498866945d'
+  source: '0xb395c7f6e936e3d6ae96ab31e3f69ad37328ceb3'
   file: '@thirdweb-dev/contracts/external-deps/openzeppelin/token/ERC20/extensions/ERC20Permit.sol'
   lines:
   - 69
@@ -550,6 +549,12 @@ reviews:
     beside approve. 37 holders: the owner 0xcf2d...326f (no code) holds 97.4%, 36 others 2.6% (mixed); dormant,
     last transfer found 2024-08-24. In use under the token-supply rule. LOW -> INFORMATIONAL PQ-19, liveness, candidate.
     Refuter objected to the action''s addressee and whose; the reader applied both and resubmitted ACCEPTED.'
+- who: "parithosh:01a25f3a-cd7a, Zhipu (GLM)"
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks ok: the source's permit recovers with ecrecover and requires the named holder, no ERC-1271, approve works by direct call; the other finding here covers the mint, not the permit."
+  claims: "7b56b09d2802c63b1627f3730e68a75892553a0f8d81420faa8071db97801092"
 related: []
 ---
 
@@ -559,15 +564,15 @@ Quil Qat (QAT) lets its 37 holders approve by an ECDSA permit or by a direct app
 
 ## Evidence
 
-- [Runtime code](https://etherscan.io/address/0xb395c7f6e936e3d6ae96ab31e3f69ad37328ceb3#code) has permit and approve, recovers with ecrecover and holds no ERC-1271 selector.
-- [The same code, verified at wQUIL](https://etherscan.io/address/0x8143182a775c54578c8b7b3ef77982498866945d#code), recovers the permit's signer and requires it to equal the holder.
+- [Verified source](https://etherscan.io/address/0xb395c7f6e936e3d6ae96ab31e3f69ad37328ceb3#code) has permit and approve, recovers with ecrecover and holds no ERC-1271 selector.
+- [Verified source](https://etherscan.io/address/0xb395c7f6e936e3d6ae96ab31e3f69ad37328ceb3#code) recovers the permit's signer and requires it to equal the named holder.
 - [The last transfer found](https://etherscan.io/tx/0xc71ddd099838ff5b3848665bf99e6d9b3a72d6f981e9edad9e10ea04958a2256) was sent on 2024-08-24.
 
 ## Reviewer notes
 
 ### Mechanism
 
-Unverified here; 0x8143182a775c54578c8b7b3ef77982498866945d (wQUIL, verified on Sourcify) has runtime code of the same 11,197 bytes, differing byte-wise only in the immutables (own address, cached EIP-712 domain separator, name hash) and the metadata hash. Both are thirdweb ERC20SignatureMint tokens. permit (OpenZeppelin ERC20Permit, lines 54-74) checks the deadline, builds the EIP-712 hash with the owner's nonce, recovers it with ECDSA.recover (line 69) and requires the result to equal the named owner (line 70); it never asks the owner's account, and the code holds no ERC-1271 selector. approve sets the caller's allowance without a signature. Under EIP-8151 a holder whose account has real code cannot produce a recovering signature, so permit fails for it while approve and transferFrom keep working. 37 addresses hold QAT at the block: the owner 0xcf2d5f810bbcebeed285920b08fa5f5c7c9d326f holds 974,249,154.16 of 999,999,999; the rest hold 25,750,844.84, two of them through EIP-7702 delegated accounts (permit keeps working for them) and one, a Uniswap V3 QAT/WETH pool with no liquidity, holds 20 base units.
+Verified here (contracts/wQUIL.sol and its thirdweb imports, on Etherscan); the copy wQUIL 0x8143182a775c54578c8b7b3ef77982498866945d (verified on Sourcify) runs runtime code of the same 11,197 bytes, differing byte-wise only in the immutables (own address, cached EIP-712 domain separator, name hash) and the metadata hash. Both are thirdweb ERC20SignatureMint tokens. permit (OpenZeppelin ERC20Permit, lines 54-74) checks the deadline, builds the EIP-712 hash with the owner's nonce, recovers it with ECDSA.recover (line 69) and requires the result to equal the named owner (line 70); it never asks the owner's account, and the code holds no ERC-1271 selector. approve sets the caller's allowance without a signature. Under EIP-8151 a holder whose account has real code cannot produce a recovering signature, so permit fails for it while approve and transferFrom keep working. 37 addresses hold QAT at the block: the owner 0xcf2d5f810bbcebeed285920b08fa5f5c7c9d326f holds 974,249,154.16 of 999,999,999; the rest hold 25,750,844.84, two of them through EIP-7702 delegated accounts (permit keeps working for them) and one, a Uniswap V3 QAT/WETH pool with no liquidity, holds 20 base units.
 
 ### Checks
 
@@ -582,3 +587,4 @@ Unverified here; 0x8143182a775c54578c8b7b3ef77982498866945d (wQUIL, verified on 
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-03: reviewed again and rewritten from checks that were re-run.
+- 2026-12-13: the code re-read as verified source (Routescan); bytecode and selector checks replaced with source checks.

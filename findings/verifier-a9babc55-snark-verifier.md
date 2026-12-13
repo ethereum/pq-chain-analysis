@@ -20,6 +20,7 @@ contract:
   upgradeable: 'no'
 value:
   usd: 56
+  whose: users
   basis: escrow
 activity:
   txs_90d: 1
@@ -113,6 +114,7 @@ checks:
   says: USDT held by this pool, in raw token units
   for:
   - notes
+  - whose
 - id: pool-a1d00e-link
   call: '0xa1d00e97bbf5544772820173fb09bf9acecd67ea'
   fn: verifier()(address)
@@ -197,6 +199,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: all 37 CREATE addresses of deployer 0x166e5650 read: exactly 19 pools return this verifier, worth 56.27 USD by the repo valuer, matching 56"
   claims: "ddf0228c2a1d82b856adcb8b37ffd745a6642497552ab171f629e704621fbae3"
+- who: "skylenet:T-01a26ca1-4e26-7438-8094-b2314e0230d4, DeepSeek"
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: whose=users holds: USDT held by this pool, in raw token units, and the new check re-ran ok at the block; the rest of the card is unchanged and its checks re-ran ok."
+  claims: "745de2904cb2c8a5d94a749c24ef14da5d72383f368d616dee4044c42f70c5e5"
 related: []
 ---
 
@@ -227,3 +235,4 @@ verifyProof(bytes proof, uint256[6] input) (lines 200-238) decodes eight field e
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-22: reviewed again and rewritten from checks that were re-run.
 - 2026-12-09: valued at the calling pools' escrow (was 0, held).
+- 2026-12-12: value.whose set to users and backed by the call of the pool's own balance that the verifier's proofs release (task #2225).

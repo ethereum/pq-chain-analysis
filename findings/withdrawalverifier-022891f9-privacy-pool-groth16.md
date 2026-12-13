@@ -21,6 +21,7 @@ contract:
   upgradeable: 'no'
 value:
   usd: 8321990
+  whose: users
   basis: escrow
 activity:
   txs_90d: 3093
@@ -42,7 +43,7 @@ checks:
   line: 124
   has: _push(_withdrawal.processooor, _proof.withdrawnValue());
   says: The pool pays the value in the proof's public signals.
-  for: [notes]
+  for: [notes, whose]
 - id: escrow-fixed-verifier
   source: '0xf241d57c6debae225c0f2e6ea1529373c9a9c9fb'
   file: src/contracts/State.sol
@@ -809,6 +810,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All 14 pools return this fixed verifier; PrivacyPool.sol:115-124 pays the proof value. Pinned ASSET balances and validated Chainlink/rate reads establish $8,321,990 escrow."
   claims: "2e2981a7f2d0b18a658ccea2e3fc3165811becc6f624d6c367f7588b57912c9d"
+- who: "skylenet:T-01a26ca1-4e26-7438-8094-b2314e0230d4, DeepSeek"
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: whose=users holds: The pool pays the value in the proof's public signals., and the new check re-ran ok at the block; the rest of the card is unchanged and its checks re-ran ok."
+  claims: "5e476980130c669c7d1a420824c9837c35e9837397f4c5e2997c35fe592cbe24"
 related: []
 ---
 
@@ -839,3 +846,4 @@ verifyProof (line 81) range-checks the eight public signals (lines 194-208). che
 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-12: value.whose set to users and backed by the source line where the pool pays the proof's value to the depositor (task #2225).
