@@ -2,7 +2,7 @@
 id: strategyaavev3coreusde-b3e6fc32-rotate-signer-before-migrating
 format: 2
 title: Naturelab's Aave strategy refuses Ethena orders if its signer takes real code
-status: confirmed
+status: candidate
 severity: INFORMATIONAL
 justification: Breaks only if the order signer's account takes real code; the owner Safe can replace that key first.
 category: migration-notice
@@ -265,27 +265,29 @@ reviews:
   date: 2026-12-13
   by: ai-assisted
   verdict: confirmed
-  note: agree, no objection
-- who: reader-69, the reader who settled the row
+  note: agree, no objection (the card was edited after this answer)
+- who: reader-69, the reader who settled the row (also its author)
   date: 2026-12-13
   by: ai-assisted
   verdict: confirmed
   rating: INFORMATIONAL
-  note: 'kept: StrategyAaveV3CoreUSDe 0xb3e6fc32, an EIP-1967 proxy whose implementation has verified source read
-    at the block: its ERC-1271 check accepts an order only when the signature recovers to the stored orderSigner
-    0x994c...776b (StrategyAAVEV3CoreUSDe.sol 298-304), which has no code at the block. Ethena''s minting calls
-    the benefactor''s isValidSignature and still lists this strategy as a whitelisted benefactor with non-zero caps,
-    so the order path is live; the EIP-712 delegated-signer escape is closed because delegatedSigner[orderSigner][strategy]
+  note: 'kept: StrategyAaveV3CoreUSDe 0xb3e6fc32, an EIP-1967 proxy whose implementation 0x64c0368e has verified
+    source read at the block: its ERC-1271 check accepts an order only when the signature recovers to the stored
+    orderSigner 0x994c...776b (StrategyAAVEV3CoreUSDe.sol 298-304), which has no code at the block. Ethena''s minting
+    calls the benefactor''s isValidSignature and still lists this strategy as a whitelisted benefactor with non-zero
+    caps, so the order path is live; the EIP-712 delegated-signer escape is closed because delegatedSigner[orderSigner][strategy]
     is 0 and no function sets it. A signer whose account takes real code is refused until the owner, a live 3-of-5
-    Safe 0x53b3...75e1, calls updateOrderSigner. INFORMATIONAL, PQ-17, impact liveness. The strategy is configured
-    but empty (about 0.012 USDe plus SHIB dust), so whose stays empty because whose funds it is could not be shown,
-    and activity is not established. One fresh refuter read the card and agreed with no objection.'
+    Safe 0x53b3...75e1, calls updateOrderSigner. INFORMATIONAL, PQ-17, impact liveness. The card stays a candidate
+    with one open question: the strategy holds about 1 USD of USDe and SHIB dust whose owner cannot be shown with
+    a check, since no function moves that dust and withdraw is onlyRebalancer and touches only USDe/sUSDe in Aave,
+    so whose is left empty as the gate requires for an unestablished field. Activity is not established. One fresh
+    refuter read the card and agreed with no objection.'
 - who: "reader-69"
   date: 2026-12-13
   by: ai-assisted
   verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: isValidSignature (StrategyAAVEV3CoreUSDe.sol:298-304) checks the stored order signer, which updateOrderSigner lets the owner Safe replace; the Ethena path is live and the proxy initialized."
-  claims: "411c19753be8566e1888338e9262d5c81dfb6e5d56ed69786f9db5a15c61923c"
+  note: "tools/verify_card.py, another model, from --prepare: isValidSignature (298-304) accepts only ECDSA against the stored orderSigner, replaceable by the 3-of-5 Safe owner via updateOrderSigner (215-219); Ethena whitelists the strategy with non-zero caps."
+  claims: "5e533be5ae581e2f411ddef570c8b852416aa794a4958900511a4ac8226aa2ed"
 related: []
 ---
 
@@ -303,7 +305,7 @@ This strategy answers Ethena's ERC-1271 order check with a signature from a stor
 
 ### Mechanism
 
-The proxy 0xb3e6...4399 runs StrategyAAVEV3CoreUSDe (implementation 0x64c0368e..., Initializable version 1). orderSigner (line 84, commented 'For ethena order') is the key Ethena orders are signed with. isValidSignature (lines 298-304) returns 0x1626ba7e only when OpenZeppelin ECDSA.recover of the hash equals orderSigner; ECDSA.recover reverts with ECDSAInvalidSignature when ecrecover yields no address (ECDSA.sol 142-144, 167), which is what EIP-8151 returns for an account whose raw code is neither empty nor a 7702 delegation indicator. EthenaMinting.verifyOrder (lines 509-514) calls the benefactor's isValidSignature for an EIP-1271 order, and this strategy is a whitelisted benefactor with mint and redeem caps above zero at the block. Its only other branch, EIP-712, needs the signer to be the benefactor or an accepted delegate; the strategy never calls setDelegatedSigner (it only uses EthenaMinting as a token-approval spender) and delegatedSigner[orderSigner][strategy] is 0. updateOrderSigner (lines 215-219, onlyOwner) sets any non-zero address; the owner is the Safe 0x53b3...75e1 (1.4.1, threshold 3 of its 5 owners). So the owner Safe can rotate the key before the signer's account takes real code.
+The proxy 0xb3e6...4399 runs StrategyAAVEV3CoreUSDe (implementation 0x64c0368e..., Initializable version 1). orderSigner (line 84, commented 'For ethena order') is the key Ethena orders are signed with. isValidSignature (lines 298-304) returns 0x1626ba7e only when OpenZeppelin ECDSA.recover of the hash equals orderSigner; ECDSA.recover reverts with ECDSAInvalidSignature when ecrecover yields no address (ECDSA.sol 142-144, 167), which is what EIP-8151 returns for an account with real code. EthenaMinting.verifyOrder (lines 509-514) calls the benefactor's isValidSignature for an EIP-1271 order, and this strategy is a whitelisted benefactor with mint and redeem caps above zero at the block. Its only other branch, EIP-712, needs the signer to be the benefactor or an accepted delegate; the strategy never calls setDelegatedSigner and delegatedSigner[orderSigner][strategy] is 0. updateOrderSigner (lines 215-219, onlyOwner) sets any non-zero address; the owner is the Safe 0x53b3...75e1 (1.4.1, threshold 3 of its 5 owners). So the owner Safe can rotate the key before the signer's account takes real code.
 
 ### Checks
 
@@ -315,6 +317,10 @@ The proxy 0xb3e6...4399 runs StrategyAAVEV3CoreUSDe (implementation 0x64c0368e..
 - Ruled out: locked funds: the signed check gates only Ethena mint and redeem; the rebalancer moves funds with sendToken, swap, deposit and withdraw without a signature, so the loss is liveness, not funds. At the block the strategy holds about 0.012 USDe and 231,430 SHIB, dust, and has no Aave position.
 - Ruled out: a fixed gas amount on the recovery: the code calls the ecrecover builtin through OpenZeppelin ECDSA, which forwards all gas, so no 3,000-gas budget is fixed.
 - Ruled out: a rated issue beside the notice: the dossier lists no replay or trace for this code, so no sender-gas or gas-budget issue is claimed.
+
+### Questions
+
+- Whose the about 1 USD of USDe and SHIB dust here is: no function moves that dust, and withdraw is onlyRebalancer and touches only USDe/sUSDe in Aave.
 
 ### History
 
