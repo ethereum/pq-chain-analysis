@@ -155,8 +155,8 @@ at	key	who	step	outcome	detail
 2026-12-11T08:36:13Z	signed-shortcut-lost|0x61ed8e71d5281e21f94abf0ff40ce7a4c7b5ff48	reader-70	file	removed	findings/moonthattoken-61ed8e71-signed-shortcut-lost.md
 2026-12-11T08:37:24Z	rotate-signer-before-migrating|0x1563116e93c568e39708d7a16c133ff0360a5ece	reader-70	file	kept	findings/bronsettlementvault-1563116e-rotate-signer-before-migrating.md
 2026-12-11T08:48:13Z	signed-shortcut-lost|0x14a2dff3b2fb4dffa35b2006e84bf1cbb0ac4bba	reader-70	take		
-2026-12-11T08:55:53Z	signed-shortcut-lost|0x14a2dff3b2fb4dffa35b2006e84bf1cbb0ac4bba	a-14a2dff3	author	finding	confirmed INFORMATIONAL PQ-19 as pork1984-14a2dff3-signed-shortcut-lost
-2026-12-11T09:05:31Z	signed-shortcut-lost|0x14a2dff3b2fb4dffa35b2006e84bf1cbb0ac4bba	r-14a2dff3	refuter	agree	
+2026-12-11T08:55:53Z	signed-shortcut-lost|0x14a2dff3b2fb4dffa35b2006e84bf1cbb0ac4bba	a-14a2dff3	author	question	a check cannot settle it
+2026-12-11T09:05:31Z	signed-shortcut-lost|0x14a2dff3b2fb4dffa35b2006e84bf1cbb0ac4bba	r-14a2dff3	refuter	question	a check cannot settle it
 2026-12-11T09:05:43Z	signed-shortcut-lost|0x14a2dff3b2fb4dffa35b2006e84bf1cbb0ac4bba	reader-70	reader	question	Not settled here; released unsettled.
 2026-12-11T09:06:04Z	signed-shortcut-lost|0x5f02025204ef6341198cc7276368c5d694e18716	reader-70	take		
 2026-12-11T09:10:43Z	signed-shortcut-lost|0x5f02025204ef6341198cc7276368c5d694e18716	a-5f020252	author	not-affected	not-affected
