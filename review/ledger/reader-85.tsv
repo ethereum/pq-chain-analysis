@@ -145,7 +145,7 @@ at	key	who	step	outcome	detail
 2026-12-13T02:57:00Z	signed-shortcut-lost|0xb5dcf2711cf76bbe9d99f687c59a5421ca2ce13b	r-b5dcf271-3	refuter	agree	
 2026-12-13T02:57:26Z	signed-shortcut-lost|0xe2c5658cc5c448b48141168f3e475df8f65a1e3e	a-e2c5658c	author	finding	candidate INFORMATIONAL PQ-19 as trustedmulticallforwarder-e2c5658c-signed-shortcut-lost
 2026-12-13T02:57:48Z	entry-by-own-signature-only|0x191b8f094e36a03730dc17daf98f09400baacbb7	a-191b8f09	author	not-affected	not-affected
-2026-12-13T02:57:49Z	signed-shortcut-lost|0xffdc7c357363bcf0c4a142dfb61359322028523f	a-ffdc7c35	author	finding	confirmed INFORMATIONAL PQ-19 as stakingmessagehelper-ffdc7c35-signed-shortcut-lost
+2026-12-13T02:57:49Z	signed-shortcut-lost|0xffdc7c357363bcf0c4a142dfb61359322028523f	a-ffdc7c35	author	question	a check cannot settle it
 2026-12-13T02:59:17Z	rotate-signer-before-migrating|0x0c0718f3a881df98d7c8c59c45efb321fa49c8cc	r-0c0718f3	refuter	agree	
 2026-12-13T02:59:22Z	entry-by-own-signature-only|0xa8b39cdd6def7d646c2bb7d40e32007140c837f5	r-a8b39cdd	refuter	agree	
 2026-12-13T02:59:42Z	signed-shortcut-lost|0xde8465d44ebfc761ee3525740e06c916886e1aeb	r-de8465d4	refuter	agree	
@@ -155,7 +155,7 @@ at	key	who	step	outcome	detail
 2026-12-13T03:03:34Z	signed-shortcut-lost|0xe2c5658cc5c448b48141168f3e475df8f65a1e3e	r-e2c5658c	refuter	agree	
 2026-12-13T03:04:05Z	signed-shortcut-lost|0xde8465d44ebfc761ee3525740e06c916886e1aeb	r-de8465d4-2	refuter	agree	
 2026-12-13T03:04:14Z	entry-by-own-signature-only|0x191b8f094e36a03730dc17daf98f09400baacbb7	r-191b8f09	refuter	agree	
-2026-12-13T03:04:34Z	signed-shortcut-lost|0xffdc7c357363bcf0c4a142dfb61359322028523f	r-ffdc7c35	refuter	agree	
+2026-12-13T03:04:34Z	signed-shortcut-lost|0xffdc7c357363bcf0c4a142dfb61359322028523f	r-ffdc7c35	refuter	agree	a check cannot settle it
 2026-12-13T03:05:05Z	signed-shortcut-lost|0xe2c5658cc5c448b48141168f3e475df8f65a1e3e	reader-85	reader	re-rated	TrustedMulticallForwarder: it relays a signed request only when ECDSA recovers the request's from address, with no ERC-1271 path; aggregate3 and direct calls carry the caller without a signature. A migration notice: re-rated from the study's LOW to INFORMATIONAL (PQ-19). Refuter agreed. Candidate: which contracts trust this forwarder is open.
 2026-12-13T03:05:09Z	signed-shortcut-lost|0xffdc7c357363bcf0c4a142dfb61359322028523f	reader-85	reader	re-rated	Etherisc StakingMessageHelper: checks stakers' ECDSA signatures for relayed staking and restaking, with no ERC-1271 path; createStake and restake stay open directly, and the staking owner can swap the helper. A migration notice: re-rated from the study's LOW to INFORMATIONAL (PQ-19). whose users backed. Refuter agreed.
 2026-12-13T03:05:13Z	rotate-signer-before-migrating|0x0c0718f3a881df98d7c8c59c45efb321fa49c8cc	reader-85	reader	removed	Not affected: the only signed function, mintTokens, checks the fixed supply cap of 286 before the signature, all 286 tokens exist, and nothing can burn; the signer is unset and external minting is off, so no signed mint can ever succeed. Both refuters agreed. The three other addresses the row says run this code are not in the dossier; each needs its own reading.
