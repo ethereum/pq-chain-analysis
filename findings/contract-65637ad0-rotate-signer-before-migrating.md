@@ -1,0 +1,236 @@
+---
+id: contract-65637ad0-rotate-signer-before-migrating
+format: 2
+title: Owner key of this account must be replaced before its account takes real code
+status: candidate
+severity: INFORMATIONAL
+justification: Works until the owner's account takes real code; the owner can hand ownership to a new key first.
+category: migration-notice
+pattern: PQ-17
+study: eip-8151-impact
+as_of: 2026-11-18
+block: 26438999
+contract:
+  address: '0x65637ad049554751c030869b2312cac0e9e8a50f'
+  code: bytecode
+  code_url: https://etherscan.io/address/0x65637ad049554751c030869b2312cac0e9e8a50f#code
+  copies: 1
+  upgradeable: 'no'
+  admin: '0xf9f269678aa8ccc8a6a86d63e2367afe8bec8c60'
+value:
+  usd: 0
+  basis: held
+activity:
+  txs_90d: 6
+impact: liveness
+action: Replace the owner key with a call from the current owner before that owner's account takes real code.
+evidence_level: bytecode
+checks:
+- id: code
+  code: '0x65637ad049554751c030869b2312cac0e9e8a50f'
+  is: contract
+  says: the address has contract code
+  for:
+  - evidence-1
+- id: owner
+  call: '0x65637ad049554751c030869b2312cac0e9e8a50f'
+  fn: owner()(address)
+  is: '0xf9f269678aa8ccc8a6a86d63e2367afe8bec8c60'
+  says: the stored owner is this address
+  for:
+  - evidence-1
+  - what
+- id: ownercode
+  code: '0xf9f269678aa8ccc8a6a86d63e2367afe8bec8c60'
+  is: empty
+  says: the owner account has no code
+  for:
+  - evidence-1
+- id: ownernonce
+  nonce: '0xf9f269678aa8ccc8a6a86d63e2367afe8bec8c60'
+  min: 1
+  says: the owner account has sent transactions
+  for:
+  - evidence-1
+- id: ep
+  call: '0x65637ad049554751c030869b2312cac0e9e8a50f'
+  fn: entryPoint()(address)
+  is: '0x0000000071727De22E5E9d8BAf0edAc6f37da032'
+  says: the contract names one entry point address
+  for:
+  - what
+- id: valid
+  call: '0x65637ad049554751c030869b2312cac0e9e8a50f'
+  fn: validateUserOp((address,uint256,bytes,bytes,bytes32,uint256,bytes32,bytes,bytes),bytes32,uint256)(uint256)
+  args:
+  - - '0x65637ad049554751c030869b2312cac0e9e8a50f'
+    - 0
+    - 0x
+    - 0x
+    - '0x0000000000000000000000000000000000000000000000000000000000000000'
+    - 0
+    - '0x0000000000000000000000000000000000000000000000000000000000000000'
+    - 0x
+    - '0x10f5362dd795f96f53da6b379dff894e8d2377531e1170757d8931fee2fe8d6665ae617f1486192c525346101b8a9acfd69ef81bb10a24761f1ffb0d2d8334f41b'
+  - '0x1111111111111111111111111111111111111111111111111111111111111111'
+  - 0
+  from: '0x0000000071727De22E5E9d8BAf0edAc6f37da032'
+  is: '0'
+  override:
+    '0x65637ad049554751c030869b2312cac0e9e8a50f':
+      stateDiff:
+        '0x0000000000000000000000000000000000000000000000000000000000000000': '0x00000000000000000000000070997970c51812dc3a010c7d01b50e0d17dc79c8'
+  says: with the owner replaced by a throwaway key, a signature by that key is accepted (returns 0) when called
+    from the entry point
+  for:
+  - evidence-2
+  - what
+- id: wrong
+  call: '0x65637ad049554751c030869b2312cac0e9e8a50f'
+  fn: validateUserOp((address,uint256,bytes,bytes,bytes32,uint256,bytes32,bytes,bytes),bytes32,uint256)(uint256)
+  args:
+  - - '0x65637ad049554751c030869b2312cac0e9e8a50f'
+    - 0
+    - 0x
+    - 0x
+    - '0x0000000000000000000000000000000000000000000000000000000000000000'
+    - 0
+    - '0x0000000000000000000000000000000000000000000000000000000000000000'
+    - 0x
+    - '0xc6bec7d5b395192ab5f3d67b66f1e1550c8af386b694d99b5822315cc93c24ca3ae12c480b973f914db2523df722ecb7c148a91151507044c5fbe2a3ce9bde711c'
+  - '0x1111111111111111111111111111111111111111111111111111111111111111'
+  - 0
+  from: '0x0000000071727De22E5E9d8BAf0edAc6f37da032'
+  is: '1'
+  override:
+    '0x65637ad049554751c030869b2312cac0e9e8a50f':
+      stateDiff:
+        '0x0000000000000000000000000000000000000000000000000000000000000000': '0x00000000000000000000000070997970c51812dc3a010c7d01b50e0d17dc79c8'
+  says: the same call with a signature by another key is rejected (returns 1)
+  for:
+  - evidence-2
+  - what
+- id: stub
+  call: '0x65637ad049554751c030869b2312cac0e9e8a50f'
+  fn: validateUserOp((address,uint256,bytes,bytes,bytes32,uint256,bytes32,bytes,bytes),bytes32,uint256)(uint256)
+  args:
+  - - '0x65637ad049554751c030869b2312cac0e9e8a50f'
+    - 0
+    - 0x
+    - 0x
+    - '0x0000000000000000000000000000000000000000000000000000000000000000'
+    - 0
+    - '0x0000000000000000000000000000000000000000000000000000000000000000'
+    - 0x
+    - '0xc6bec7d5b395192ab5f3d67b66f1e1550c8af386b694d99b5822315cc93c24ca3ae12c480b973f914db2523df722ecb7c148a91151507044c5fbe2a3ce9bde711c'
+  - '0x1111111111111111111111111111111111111111111111111111111111111111'
+  - 0
+  from: '0x0000000071727De22E5E9d8BAf0edAc6f37da032'
+  is: '1'
+  override:
+    '0x65637ad049554751c030869b2312cac0e9e8a50f':
+      stateDiff:
+        '0x0000000000000000000000000000000000000000000000000000000000000000': '0x00000000000000000000000070997970c51812dc3a010c7d01b50e0d17dc79c8'
+    '0x70997970c51812dc3a010c7d01b50e0d17dc79c8':
+      code: '0x7f1626ba7e0000000000000000000000000000000000000000000000000000000060005260206000f3'
+  says: the same call with ERC-1271-answering code at the owner is still rejected, so the owner is not asked through
+    ERC-1271
+  for:
+  - evidence-2
+  - justification
+  - what
+- id: notep
+  call: '0x65637ad049554751c030869b2312cac0e9e8a50f'
+  fn: validateUserOp((address,uint256,bytes,bytes,bytes32,uint256,bytes32,bytes,bytes),bytes32,uint256)(uint256)
+  args:
+  - - '0x65637ad049554751c030869b2312cac0e9e8a50f'
+    - 0
+    - 0x
+    - 0x
+    - '0x0000000000000000000000000000000000000000000000000000000000000000'
+    - 0
+    - '0x0000000000000000000000000000000000000000000000000000000000000000'
+    - 0x
+    - '0x10f5362dd795f96f53da6b379dff894e8d2377531e1170757d8931fee2fe8d6665ae617f1486192c525346101b8a9acfd69ef81bb10a24761f1ffb0d2d8334f41b'
+  - '0x1111111111111111111111111111111111111111111111111111111111111111'
+  - 0
+  from: '0x1111111111111111111111111111111111111111'
+  reverts_with: 'account: not from EntryPoint'
+  override:
+    '0x65637ad049554751c030869b2312cac0e9e8a50f':
+      stateDiff:
+        '0x0000000000000000000000000000000000000000000000000000000000000000': '0x00000000000000000000000070997970c51812dc3a010c7d01b50e0d17dc79c8'
+  says: called from any other address the same function reverts
+  for:
+  - what
+- id: xferown
+  call: '0x65637ad049554751c030869b2312cac0e9e8a50f'
+  data: '0xf2fde38b000000000000000000000000000000000000000000000000000000000000dead'
+  from: '0xf9f269678aa8ccc8a6a86d63e2367afe8bec8c60'
+  is: 0x
+  says: a call from the owner to replace the owner succeeds
+  for:
+  - action
+  - justification
+  - what
+- id: xferother
+  call: '0x65637ad049554751c030869b2312cac0e9e8a50f'
+  data: '0xf2fde38b000000000000000000000000000000000000000000000000000000000000dead'
+  from: '0x1111111111111111111111111111111111111111'
+  reverts_with: '0x118cdaa7'
+  says: the same call from another address reverts
+  for:
+  - action
+  - justification
+  - what
+sources:
+- study: eip-8151-impact
+  who: Claude (families read, judged from bytecode or placed by measured rules)
+  date: 2026-11-19
+  by: ai-assisted
+  verdict: reported
+reviews:
+- who: r-0x65637ad0, the row's refuter
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection
+- who: reader-86, the reader who settled the row
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 're-rated: PQ-17 INFORMATIONAL candidate at bytecode level (finding with the gaps the author named: seven
+    unidentified selectors, so a second owner setter is not excluded); refuter agreed, no objections.'
+- who: "reader-86"
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: valid/wrong/stub show owner-only ERC-4337 validation with no ERC-1271 path; xferown/xferother show owner-only replacement, matching PQ-17; owner is codeless with nonce 14."
+  claims: "4654fb21edd3847c0e0b089a87e5d6919a0a9000837693d475b082f7791c9435"
+related: []
+---
+
+## What happens
+
+This contract accepts a signature only from its stored owner, and only when called from its entry point. It does not ask an owner with code through ERC-1271, so an owner whose account takes real code stops being accepted. The owner can replace itself by a direct call; other addresses cannot.
+
+## Evidence
+
+- [Unverified code](https://etherscan.io/address/0x65637ad049554751c030869b2312cac0e9e8a50f#code) stores an owner with no code that has sent transactions.
+- [A call](https://etherscan.io/address/0x65637ad049554751c030869b2312cac0e9e8a50f#code) accepts a throwaway owner's signature, and rejects another key's even with ERC-1271 code.
+
+## Reviewer notes
+
+### Mechanism
+
+valid, wrong and stub show a signed-request function that returns 0 for the stored owner's signature and 1 otherwise, with no ERC-1271 branch. xferown and xferother show the owner replaces itself.
+
+### Checks
+
+- Header facts: this address alone, at block 26,438,999.
+
+### History
+
+- 2026-11-19: reported by study eip-8151-impact.
+- 2026-12-13: reviewed again and rewritten from checks that were re-run.
