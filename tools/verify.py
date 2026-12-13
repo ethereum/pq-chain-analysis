@@ -29,14 +29,18 @@ Two things are re-run for each file:
 A check proves a fact, not what the card concludes from it: that is the reviewer's part. A `replay` check is checked
 against the study's published record of its fork engine, `studies/eip-8151-impact/results/replays.tsv` by default (one
 line per transaction and run: `tx`, `run`, `ok`, `engine`, tab-separated); --replays names another file in that format,
-or JSON lines `{"tx": hash, "runs": {run: true or false}}`. A transaction or run the record does not hold is reported
-as not re-run. Exit code 1 if anything fails.
+or JSON lines `{"tx": hash, "runs": {run: true or false}}`. The default record also holds the runs of the shipped dossiers
+(`review/data/dossiers.jsonl.gz`) whose unmodified run reproduced the real receipt; where both hold a run, the study's
+record wins. A transaction or run the record does not hold is reported as not re-run. Exit code 1 if anything fails.
 """
 
 import argparse
+import gzip
 import json
 import re
+import shutil
 import sys
+import tempfile
 import time
 import urllib.request
 from fractions import Fraction
@@ -52,10 +56,23 @@ import new_finding as nf  # noqa: E402
 OK, FAIL, SKIP = "ok", "FAIL", "skip"
 LOG_WINDOW = 10_000  # blocks per eth_getLogs request of a `logs` check (the node refuses more)
 REPLAYS_DEFAULT = Path(__file__).resolve().parents[1] / "studies/eip-8151-impact/results/replays.tsv"
+DOSSIERS = Path(__file__).resolve().parents[1] / "review/data/dossiers.jsonl.gz"
+
+
+def dossier_replays(d: dict) -> dict:
+    """tx -> {run: succeeded} for the replays of one dossier whose unmodified run reproduced the real receipt."""
+    out = {}
+    for fam in (d["scan"].get("families") or {}).values():
+        for r in fam.get("replays") or []:
+            today = (r.get("runs") or {}).get("today") or {}
+            if r.get("tx") and today.get("ok") and today.get("as_receipt"):
+                out[r["tx"].lower()] = {k: v["ok"] for k, v in r["runs"].items() if v.get("ok") is not None}
+    return out
 
 
 def load_replays(path: Path) -> dict:
-    """tx -> {run: ok}, from the study's tab-separated record (tx, run, ok, engine) or from --replays' JSON lines."""
+    """tx -> {run: ok}, from the study's tab-separated record (tx, run, ok, engine) or from --replays' JSON lines. The
+    default record (REPLAYS_DEFAULT) also reads the runs of the shipped dossiers; a run the record holds wins."""
     out = {}
     for line in path.read_text().splitlines():
         if not line.strip() or line.startswith("tx\t"):
@@ -66,6 +83,13 @@ def load_replays(path: Path) -> dict:
         else:
             d = json.loads(line)
             out.setdefault(d["tx"].lower(), {}).update(d["runs"])
+    if path == REPLAYS_DEFAULT and DOSSIERS.exists():
+        with gzip.open(DOSSIERS, "rt") as f:
+            for line in f:
+                if '"replays"' in line:  # the few dossiers that ran one: the rest need no parsing
+                    for tx, runs in dossier_replays(json.loads(line)["value"]).items():
+                        for run, ok in runs.items():
+                            out.setdefault(tx, {}).setdefault(run, ok)
     return out
 
 
@@ -641,11 +665,49 @@ def selftest() -> int:
             wrong.append(f"a malformed override: {got}, expected {FAIL}")
     finally:
         nf.rpc = old
+    wrong += selftest_replays()
     wrong += selftest_sources()
     wrong += selftest_verification()
     wrong += selftest_routescan()
     print("\n".join(wrong) if wrong else "verify selftest passed")
     return 1 if wrong else 0
+
+
+def selftest_replays() -> list[str]:
+    """The default replay record: the study's file plus the runs of the shipped dossiers (#2322)."""
+    global REPLAYS_DEFAULT, DOSSIERS
+    tx = lambda n: "0x" + "%064x" % n
+    run = lambda ok, **kw: {"today": {"ok": True, "as_receipt": True, **kw}, "eip8151": {"ok": ok}, "eip8151_more_gas": {"ok": None}}
+    dossier = lambda *replays: {"key": "k", "value": {"scan": {"families": {"f": {"replays": list(replays)}}}}}
+    lines = [dossier({"tx": tx(1), "runs": run(False)}, {"tx": tx(2).upper().replace("0X", "0x"), "runs": run(True)},
+                     {"tx": tx(3), "runs": run(False, as_receipt=False)}, {"tx": tx(4), "runs": {"eip8151": {"ok": False}}}),
+             {"key": "j", "value": {"scan": {"families": {}}}}]
+    d = Path(tempfile.mkdtemp(prefix="pq-verify-replays-"))
+    old = REPLAYS_DEFAULT, DOSSIERS
+    try:
+        (d / "replays.tsv").write_text(f"tx\trun\tok\tengine\n{tx(2)}\teip8151\tfalse\tx\n{tx(5)}\teip8151\ttrue\tx\n")
+        (d / "other.tsv").write_text((d / "replays.tsv").read_text())
+        with gzip.open(d / "dossiers.jsonl.gz", "wt") as f:
+            f.write("\n".join(json.dumps(x) for x in lines) + "\n")
+        REPLAYS_DEFAULT, DOSSIERS = d / "replays.tsv", d / "dossiers.jsonl.gz"
+        got, other = load_replays(REPLAYS_DEFAULT), load_replays(d / "other.tsv")
+    finally:
+        REPLAYS_DEFAULT, DOSSIERS = old
+        shutil.rmtree(d, ignore_errors=True)
+    wrong = []
+    if got.get(tx(1)) != {"today": True, "eip8151": False}:
+        wrong.append(f"selftest: a run only a dossier holds: {got.get(tx(1))}, expected its runs")
+    if got.get(tx(2)) != {"today": True, "eip8151": False}:
+        wrong.append(f"selftest: a run both hold: {got.get(tx(2))}, expected the study's record to win (eip8151 false) and the dossier's other runs kept")
+    if tx(3) in got:
+        wrong.append("selftest: a dossier replay whose unmodified run did not reproduce the receipt must not count")
+    if got.get(tx(4)) is not None:
+        wrong.append(f"selftest: a dossier replay with no unmodified run must not count: {got.get(tx(4))}")
+    if got.get(tx(5)) != {"eip8151": True}:
+        wrong.append(f"selftest: a run only the study's record holds: {got.get(tx(5))}")
+    if tx(1) in other:
+        wrong.append("selftest: --replays names the record itself: the dossiers are read only into the default record")
+    return wrong
 
 
 def selftest_sources() -> list[str]:
