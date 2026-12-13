@@ -1,0 +1,56 @@
+{
+ "cold_read": {
+  "what_is_wrong": "Batches signed by an owner key are checked with ECDSA against the owner list; if that owner's account gets real code, its signed batches revert.",
+  "how_bad": "Informational: only a key holder that migrates loses the signed path; owners can still run batches by direct call.",
+  "whose_money": "The card shows the address holds $0; whose money the batches move is not stated, the card gives only its holdings.",
+  "what_can_the_team_do": "Before a signing owner migrates, send batches by direct call or sign with another owner key."
+ },
+ "parts": [
+  {"part": "what-1", "holds": true, "why": "e994e355 and f4724de3 hash (chainid, address(this), args) at 0x09fe and jump to 0x35ec, which recovers (0x55ce/0x5626, precompile 1 at 0x56e2), requires the recovered address set in the slot-0 owner mapping, then requires the value to exceed the slot-1 nonce of that signer and stores it; the signer's slot-1 value is non-zero at the block", "checks": ["recover-owner", "ecrecover-call", "nonce-rise", "signer-nonce-slot", "signer-owner"]},
+  {"part": "what-2", "holds": true, "why": "replays of the cited transaction: succeeds today and under EIP-8151, reverts with code at the signer, succeeds with a 7702 delegation; bc73ddf0 and 8caeda0f check CALLER against the owner mapping and run the same batch routine 0x1e0f with no signature", "checks": ["replay-today", "replay-8151", "replay-code", "replay-delegated", "direct-batch"]},
+  {"part": "evidence-1", "holds": true, "why": "the dossier's replay record of 0x5332…97af names signer 0x33e5…9f53; that run with signer code fails", "checks": ["replay-today", "replay-code", "signer-owner"]},
+  {"part": "evidence-2", "holds": true, "why": "no verified source (dossier facts.verified false); the direct entry points are CALLER-gated against the owner mapping", "checks": ["direct-batch", "no-1271"]},
+  {"part": "title", "holds": true, "why": "matches what-1 and what-2", "checks": ["replay-code"]},
+  {"part": "justification", "holds": true, "why": "signed path lost on migration, direct path remains", "checks": ["replay-code", "direct-batch"]},
+  {"part": "severity", "holds": true, "why": "nothing breaks with nobody migrating (eip8151 replay succeeds, the recovery forwards all gas); a migration notice is INFORMATIONAL", "checks": ["replay-8151", "ecrecover-call"]},
+  {"part": "pattern", "holds": true, "why": "the same act (batch routine 0x1e0f) stays open by a direct owner call, so PQ-19 is chosen before PQ-17 under 'Choosing between patterns' step 3", "checks": ["direct-batch"]},
+  {"part": "action", "holds": true, "why": "the signer is an owner and can call bc73ddf0 itself; any owner (the live sender 0xe3d5…73ad) can add another owner key with 7065cb48", "checks": ["signer-owner", "sender-owner", "sender-live", "add-owner"]},
+  {"part": "whose", "holds": true, "why": "the card states only holdings of $0; the address holds 59 wei", "checks": ["eth-balance"]},
+  {"part": "facts", "holds": true, "why": "not a proxy: the only DELEGATECALL (0x0fe9) targets ADDRESS (self, a multicall); upgradeability left not established is not wrong; value $0 matches 59 wei", "checks": ["eth-balance"]}
+ ],
+ "attempts": {
+  "erc1271": {"result": "tried-holds", "note": "no ERC-1271 selectors in the code; the recovered address goes straight to the owner-mapping check at 0x3603", "checks": ["no-1271", "recover-owner"]},
+  "unused-implementation": {"result": "tried-holds", "note": "the address itself is called (14,537 transactions in 90 days) and holds its own owner state; scan.implementation_of is empty", "checks": ["signer-owner", "replay-today"]},
+  "key-state": {"result": "tried-holds", "note": "the recovered key 0x33e5…9f53 is an owner, has no code, and has a stored nonce at the block", "checks": ["signer-owner", "signer-empty", "signer-nonce-slot"]},
+  "setter": {"result": "tried-holds", "note": "addOwner (7065cb48) is gated on the caller being an owner and sets slot-0; owner 0xe3d5…73ad is live (sends transactions)", "checks": ["add-owner", "sender-owner", "sender-live"]},
+  "path-closed": {"result": "tried-holds", "note": "the signed path ran in a recent real transaction and the signer is still an owner", "checks": ["replay-today", "signer-owner"]},
+  "direct-path": {"result": "tried-holds", "note": "bc73ddf0 requires CALLER in the owner mapping and runs batch routine 0x1e0f, the routine e994e355 runs after its signature check", "checks": ["direct-batch"]},
+  "rechecked-later": {"result": "does-not-apply", "note": "the signature is checked in the same call that runs the batch; no party relies on it afterwards"},
+  "taken-back": {"result": "does-not-apply", "note": "not a rated PQ-15 finding"},
+  "wrong-code": {"result": "tried-holds", "note": "all byte checks are read from this address's own runtime code, which is not a proxy", "checks": ["recover-owner", "direct-batch"]},
+  "value-whose": {"result": "tried-holds", "note": "the address holds 59 wei and $0 of priced tokens; no copies", "checks": ["eth-balance"]},
+  "children": {"result": "tried-holds", "note": "the recovery precompile call is in this code at 0x56e2; dossier lists no dependents", "checks": ["ecrecover-call"]},
+  "gas": {"result": "does-not-apply", "note": "not a gas finding; the precompile call forwards GAS (all remaining)"},
+  "breaks-by-itself": {"result": "tried-holds", "note": "the real transaction succeeds under EIP-8151 with nobody migrating", "checks": ["replay-8151"]}
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {"id": "recover-owner", "bytecode": "0x6338afee3ff32599bff2ce3d8b7604bd6d6a41a7", "has": "5b61360392916135fa916155ce565b90939193615626565b60018060a01b0382165f525f602052600160ff60405f2054161515036101e957", "says": "after recovery the address must be set in the slot-0 owner mapping"},
+  {"id": "ecrecover-call", "bytecode": "0x6338afee3ff32599bff2ce3d8b7604bd6d6a41a7", "has": "82805260015afa1561064657", "says": "staticcall to precompile 1 with all remaining gas"},
+  {"id": "nonce-rise", "bytecode": "0x6338afee3ff32599bff2ce3d8b7604bd6d6a41a7", "has": "4e4f4e43455f4e4f545f494e4352454153494e47", "says": "the NONCE_NOT_INCREASING revert is in the code"},
+  {"id": "signer-nonce-slot", "storage": "0x6338afee3ff32599bff2ce3d8b7604bd6d6a41a7", "slot": "0x3343bb7cc0bc85c7ed9843c4d06ee3ee465cc790115ed7cece1db784e22be501", "is": "0x000000000000000000000000000000000000000000000000000001a1eba40f09", "says": "the signer's slot-1 nonce entry is set"},
+  {"id": "signer-owner", "call": "0x6338afee3ff32599bff2ce3d8b7604bd6d6a41a7", "fn": "checkOwner(address)(bool)", "args": ["0x33e5fbea8382a277a17e0320724c382ccf9c3f53"], "is": "true", "says": "the signing key is an owner"},
+  {"id": "sender-owner", "call": "0x6338afee3ff32599bff2ce3d8b7604bd6d6a41a7", "fn": "checkOwner(address)(bool)", "args": ["0xe3d5e8d77dc4031013e6fa53c26164555dc273ad"], "is": "true", "says": "the sender of the cited transaction is an owner"},
+  {"id": "sender-live", "nonce": "0xe3d5e8d77dc4031013e6fa53c26164555dc273ad", "min": 1, "says": "that owner sends transactions"},
+  {"id": "signer-empty", "code": "0x33e5fbea8382a277a17e0320724c382ccf9c3f53", "is": "empty", "says": "the signing key has no code"},
+  {"id": "no-1271", "bytecode": "0x6338afee3ff32599bff2ce3d8b7604bd6d6a41a7", "has": "1626ba7e", "absent": true, "says": "no ERC-1271 selector"},
+  {"id": "direct-batch", "bytecode": "0x6338afee3ff32599bff2ce3d8b7604bd6d6a41a7", "has": "335f525f602052600160ff60405f2054161515036101e9576105285f6103aa926106a3610bdd565b6106bf6106b86106b1610b61565b93806112d6565b369161130b565b611e0f56", "says": "bc73ddf0 checks the caller is an owner and runs batch routine 0x1e0f with no signature"},
+  {"id": "add-owner", "bytecode": "0x6338afee3ff32599bff2ce3d8b7604bd6d6a41a7", "has": "5b335f525f602052600160ff60405f2054161515036101e9576001600160a01b03165f908152602081905260409020805460ff1916600117905500", "says": "addOwner: caller must be an owner; sets the argument in the owner mapping"},
+  {"id": "eth-balance", "call": "0xcA11bde05977b3631167028862bE2a173976CA11", "fn": "getEthBalance(address)(uint256)", "args": ["0x6338afee3ff32599bff2ce3d8b7604bd6d6a41a7"], "is": "59", "says": "the address holds 59 wei"},
+  {"id": "replay-today", "replay": "0x5332639114deb1fb207228b255a08f74d2eb509db0ff8c265e3593ee3b0b97af", "run": "today", "ok": true, "says": "succeeds today"},
+  {"id": "replay-8151", "replay": "0x5332639114deb1fb207228b255a08f74d2eb509db0ff8c265e3593ee3b0b97af", "run": "eip8151", "ok": true, "says": "succeeds under EIP-8151 with nobody migrating"},
+  {"id": "replay-code", "replay": "0x5332639114deb1fb207228b255a08f74d2eb509db0ff8c265e3593ee3b0b97af", "run": "eip8151_signer_code", "ok": false, "says": "reverts when the signer has real code"},
+  {"id": "replay-delegated", "replay": "0x5332639114deb1fb207228b255a08f74d2eb509db0ff8c265e3593ee3b0b97af", "run": "eip8151_signer_delegated", "ok": true, "says": "succeeds with a 7702 delegation at the signer"}
+ ]
+}

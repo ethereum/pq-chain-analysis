@@ -82,6 +82,20 @@ checks:
   for:
   - evidence-1
   - notes
+- id: opgate
+  bytecode: '0x8616ed1a686bdb577814db0377a102e82f5097d6'
+  has: '335f528060205250600160405f205414'
+  says: unlisted calls run only when the caller is marked 1 in the operator mapping at slot 0
+  for:
+  - evidence-2
+  - notes
+- id: swap
+  bytecode: '0x8616ed1a686bdb577814db0377a102e82f5097d6'
+  has: '63128acb08'
+  says: the code calls Uniswap V3 swap (0x128acb08)
+  for:
+  - evidence-2
+  - notes
 
 - id: eip
   ref: https://github.com/ethereum/EIPs/blob/8194528a2ee9a4893a398a5871c470ab0ac3b09a/EIPS/eip-8151.md
@@ -118,14 +132,14 @@ This account runs unverified code through an EIP-7702 delegation, which keeps wo
 ## Evidence
 
 - The [account](https://etherscan.io/address/0x111f686ff7e5361e87d632376a82d894a33fdcd4)'s ERC-1271 check accepts the signature of its own [EIP-7702 authorization](https://etherscan.io/tx/0xf6e6a20c7fac6212616adef2a3ada049868fd62a57da49fbc1453df5eec97e4e) and refuses the same hash signed by another key.
-- Its [delegate](https://etherscan.io/address/0x8616ed1a686bdb577814db0377a102e82f5097d6#code) is unverified bytecode with an operator list only the account itself can change, which no function of its own consults.
+- Its [delegate](https://etherscan.io/address/0x8616ed1a686bdb577814db0377a102e82f5097d6#code) is unverified bytecode with an operator list only the account itself can change; operators run its unlisted swap functions without a signature.
 - The [account](https://etherscan.io/address/0x111f686ff7e5361e87d632376a82d894a33fdcd4) delegates to this code, has nonce 71 and holds 0.2486 ETH.
 
 ## Reviewer notes
 
 ### Mechanism
 
-The address is an EOA delegating to unverified 0x8616ed1a686bdb577814db0377a102e82f5097d6. From the decompiled code: the delegate has four functions. isValidSignature recovers a 65-byte signature and requires the account's address; addOperator and removeOperator run only for the account itself and write a mapping; operators reads it. No function of the delegate acts on the operator list, so other contracts may read it, but nothing here lets an operator sign or move value. Called on the account with the hash and signature of its own EIP-7702 authorization, isValidSignature returns 0x1626ba7e; with the same hash signed by another key it returns 0xffffffff. As a delegation the account keeps recovering under EIP-8151. If it took this logic as real code, ecrecover would return nothing for it, and EIP-3607 would stop it sending.
+The address is an EOA delegating to unverified 0x8616ed1a686bdb577814db0377a102e82f5097d6. From the decompiled code: the delegate has four functions. isValidSignature recovers a 65-byte signature and requires the account's address; addOperator and removeOperator run only for the account itself and write a mapping; operators reads it. Beyond those four, the dispatcher sends every other selector to a second table (offset 0x0a21) whose entries first require the caller to be marked 1 in the operator mapping at slot 0 (offset 0x0349); they call Uniswap V3 pools' swap, token transfer and transferFrom and WETH withdraw, without any signature. An operator therefore acts for the account by its own key, not the account's. Called on the account with the hash and signature of its own EIP-7702 authorization, isValidSignature returns 0x1626ba7e; with the same hash signed by another key it returns 0xffffffff. As a delegation the account keeps recovering under EIP-8151. If it took this logic as real code, ecrecover would return nothing for it, and EIP-3607 would stop it sending.
 
 ### Checks
 
@@ -143,3 +157,8 @@ The address is an EOA delegating to unverified 0x8616ed1a686bdb577814db0377a102e
 ### History
 
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26590000.
+- 2026-12-10: read for #1426: the claim that nothing consults the operator list is wrong (operator-gated swap functions behind the fallback); kept a candidate.
+
+### Questions
+
+- Which operators this account has set at the block is not read. If one is set, can it move the account's assets out after a migration (to itself or only into swaps), so that PQ-20 and funds-locked still hold?

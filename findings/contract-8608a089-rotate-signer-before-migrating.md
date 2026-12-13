@@ -13,7 +13,8 @@ as_of: 2026-11-18
 block: 26438999
 contract:
   address: '0x8608a089a9ec9a5483faa12a56e987901aad27ce'
-  code: bytecode
+  name: "MevWalletV1"
+  code: verified
   code_url: https://etherscan.io/address/0x8608a089a9ec9a5483faa12a56e987901aad27ce#code
   copies: 2
   family: 4e559de50b0c624c6d2f2cbc523b90c8
@@ -149,6 +150,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: all checks ok: mevTx ecrecovers and requires signer==owner (l.102-106); only onlyOwner function is transferOwnership, no direct fund-moving path"
   claims: "b113afceb011a9d1e52f9ee15294e0d1fd69fc8129f58bd38bd9a1f4775bdf1b"
+- who: "skylenet:T-01a26bac-af94-7449-be75-3f3557f17c7c, Z.ai GLM"
+  date: 2026-12-12
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the meta-transaction's owner-bound ecrecover check, the code-less stored owner and the 5 ETH the signature-only path moves are read in the verified source at the block"
+  claims: "64f70a8c67dc49ff658eb4cf6e11ce5808611b923fd06477dfee01630632b95c"
 related: []
 ---
 

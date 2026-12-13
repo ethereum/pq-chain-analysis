@@ -21,6 +21,7 @@ contract:
   upgradeable: 'no'
 value:
   usd: 0
+  whose: users
   basis: escrow
 activity:
   txs_90d: 0
@@ -85,6 +86,7 @@ checks:
   says: after the proof check, collect pays the reward in FOOM from FoomLottery's own balance
   for:
   - what
+  - whose
 - id: pot-eth
   call: '0xca11bde05977b3631167028862be2a173976ca11'
   fn: getEthBalance(address)(uint256)
@@ -123,6 +125,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: foom-link: FoomLottery.withdraw() is this address; collect pays via _withdraw, a token.transfer from the lottery's own FOOM (lines 428, 760): escrow, 0 USD"
   claims: "afa6cfdf1207b910b53bfaad10b0fffd56004332bfefa0a7a6c6117c47efd677"
+- who: "skylenet:T-01a26ca1-4e26-7438-8094-b2314e0230d4, DeepSeek"
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: whose=users holds: after the proof check, collect pays the reward in FOOM from FoomLottery's own balance, and the new check re-ran ok at the block; the rest of the card is unchanged and its checks re-ran ok."
+  claims: "743db84792ed632b1d4896ed6f4c92cf8232804670137576865da49d4629b76a"
 related: []
 ---
 
@@ -154,3 +162,4 @@ verifyProof (line 77) range-checks the seven public signals (lines 188-200). It 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-22: reviewed again and rewritten from checks that were re-run.
 - 2026-12-09: basis changed held to escrow (active link to FoomLottery.collect added, pot balances recorded; FOOM unpriced so usd stays 0; not additive with the other FOOM verifier cards' same pot).
+- 2026-12-12: value.whose set to users and backed by the source line where collect pays the winner from the lottery pot (task #2225).

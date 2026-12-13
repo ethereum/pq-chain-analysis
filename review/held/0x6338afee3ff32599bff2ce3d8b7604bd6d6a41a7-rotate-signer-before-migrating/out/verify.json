@@ -1,0 +1,12 @@
+{
+ "verdict": "reject",
+ "class": "unproven",
+ "reason": "evidence-1 (tx 0x5332\u202697af recovers 0x33e5\u20269f53 and reverts with signer code): replays.tsv has no run of it, the tx is untraced, so nothing re-runnable backs it",
+ "notes": [
+  "T",
+  "h"
+ ],
+ "claims": "4bba082a533a17c9142f8f8c2bb32ef7d320d5eae09ec511ef9ff7da2c2fa155",
+ "model": "another model, from --prepare",
+ "at": "2026-12-10T18:51:45Z"
+}

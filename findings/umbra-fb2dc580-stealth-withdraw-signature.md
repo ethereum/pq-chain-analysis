@@ -133,7 +133,7 @@ checks:
   line: 102
   has: https://github.com/ScopeLift/umbra-protocol
   says: the verified source points to ScopeLift's repository
-  for: [notes]
+  for: [notes, project]
 sources:
 - who: "CPerezz:01a257f1"
   date: 2026-12-09
@@ -152,6 +152,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Confirmed card, every part backed: sendToken credits the stealth address and keeps the tokens (139-142), withdrawTokenOnBehalf releases them when ecrecover returns that address (320-321), the acceptor is paid (269), the code carries no ERC-1271 selector, the owner sets only the toll (67-85), there is no upgrade selector, and a pending payment of 1 USDC sits at a stealth address that never sent a transaction. The contract cannot change and the path closes only by withdrawing, which is the rubric's HIGH row for users' own funds in a contract that cannot change."
   claims: "67ce26a0cce1148f1b5f4427aed5b7326e792d2ac6ebca9b0e6441d97ce7fa55"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-12
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every check passes; the source check at Umbra.sol line 102 names ScopeLift's repository and now backs contract.project."
+  claims: "81166d074818860759ba8d4bcd340f693380b65d9b2b77e36622cbd04affbe21"
 related:
 - umbra-fb2dc580-sender-gas-limits
 ---
@@ -183,3 +189,4 @@ sendToken (Umbra.sol:131) credits tokenPayments[stealth][token] (line 141), keep
 
 - 2026-12-09: found by CPerezz:01a257f1 in #270, proposed HIGH under PQ-1; scaffolded at block 26438999; checked for #852 by parithosh (the derivation link cannot be answered by a check).
 - 2026-12-11: confirmed for #1019 by a second reader of another model family: the card stands on its verified facts without the viewing key - the escrow credits a stealth address and keeps the tokens, the withdrawal is released when ecrecover returns that address, the code holds no ERC-1271, and the contract cannot change. Which pending payment used the client's derivation is a scale question no chain read settles, and value and activity never change a rating, so it is recorded here rather than left open.
+- 2026-12-12: team name checked for #2024: scopelift kept; its source check (Umbra.sol line 102, ScopeLift's repository) now backs the project.

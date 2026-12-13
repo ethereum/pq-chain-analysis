@@ -111,6 +111,33 @@ checks:
   says: the maker Safe holds about 11,256 USDT
   for:
   - notes
+- id: h-weth
+  call: '0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0x2da512ea8cff88c046d1b402251ff37398752458'
+  is: 0
+  says: the handler holds 0 WETH at the block
+  for:
+  - what
+- id: h-usdc
+  call: '0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0x2da512ea8cff88c046d1b402251ff37398752458'
+  is: 0
+  says: the handler holds 0 USDC at the block
+  for:
+  - what
+- id: h-usdt
+  call: '0xdac17f958d2ee523a2206206994597c13d831ec7'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0x2da512ea8cff88c046d1b402251ff37398752458'
+  is: 0
+  says: the handler holds 0 USDT at the block
+  for:
+  - what
 - id: p2-weth
   call: '0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2'
   fn: allowance(address,address)(uint256)
@@ -167,12 +194,18 @@ reviews:
   note: 'kept: Quantum exposure (PQ-4): a Safe''s fallback handler checks orders with ECDSA against a signer mapping,
     with no ERC-1271 branch; setSigner (gated to a 2-of-3 Safe) only swaps EOAs, so the fix is a new handler: MEDIUM
     kept. Open on the card: other signers than 0x95649074 (SignerUpdated logs). Refuter agreed.'
+- who: "CPerezz:01a257fe, Claude (Anthropic)"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Handler ecrecovers and checks authorizedSigners (0x95649074 true at block), no ERC-1271 branch, setSigner 'Only owner' = 2-of-3 Safe; Safe's handler slot and Permit2 allowances match."
+  claims: "a2c851d418d8ab39ae630c11f8e908e605c14bc6236f923fc069ebb0d5be9339"
 related: []
 ---
 
 ## What happens
 
-The handler holds nothing; the Safe it serves holds Permit2 approvals for unlimited WETH and USDC. It recovers the signer with ECDSA and checks a mapping of authorised addresses, with no ERC-1271 fallback. Whoever forges the authorised key can sign Permit2 transfers that pull the Safe's tokens.
+The handler holds no WETH, USDC or USDT (ETH and other tokens not read); the Safe it serves lets Permit2 spend unlimited WETH and USDC. It checks an ECDSA signer against a mapping, with no ERC-1271 fallback. A forged key could sign Permit2 pulls of the Safe's tokens.
 
 ## Evidence
 

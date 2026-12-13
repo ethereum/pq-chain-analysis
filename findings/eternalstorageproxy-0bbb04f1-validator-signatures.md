@@ -65,6 +65,13 @@ checks:
   is: 696991
   says: the bridge's configured destination chain
   for: [notes]
+- id: claim
+  source: "0x7423c8479fe83043b07685977c8dd85632b50fc0"
+  file: contracts/upgradeable_contracts/arbitrary_message/BasicAMB.sol
+  line: 109
+  has: "function claimTokens(address _token, address _to) external onlyIfUpgradeabilityOwner"
+  says: the proxy owner can sweep any token or the native coin out of the bridge
+  for: [notes]
 sources:
 - who: "skylenet:T-01a25b90-97ea-7272-b943-a895a55a9cab"
   date: 2026-12-09
@@ -78,6 +85,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: what holds: one stored validator with threshold one (validators, threshold) recovers by ecrecover (recover-src); the owner can repoint the bridge (impl)"
   claims: "cbb10dc2089de6e4dec73cd5664b8892df9abc0af533a75177ea7c97534f0351"
+- who: "CPerezz:01a257fe, Claude (Anthropic)"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: One stored validator at threshold 1 (validators, threshold) recovers by ecrecover (Message.sol:123-124); Hashi is off (BasicBridge.sol:29-30), no pause closes executeSignatures; no duplicate."
+  claims: "cae42541b06bd4514733a0409a2f13a10782e73de9b413edaadfa6f55da22f56"
 related: []
 ---
 
@@ -94,11 +107,13 @@ This Omnibridge-style ForeignAMB instance executes a relayed cross-chain message
 
 ### Mechanism
 
-The address is an EternalStorageProxy (owned by 0xb4265633387dae42a822c5daf2f90c8d799c9455) serving ForeignAMB 0x7423c8479fe83043b07685977c8dd85632b50fc0, initialized at block 26,437,838 for destination chain 697759. executeSignatures (BasicForeignAMB.sol line 15) calls Message.parseAndCall with the signature blob; Message's validation loop (contracts/libraries/Message.sol lines 111-129) recovers requiredSignatures signatures with ecrecover and requires each to be in BridgeValidators 0xe497d517504caf9675a72cb5707e4d1c4bfeb1fd, whose list holds the single key 0xc18516ce413cb899bc3f8bba4c204bf97be990e6 at the threshold of 1. Same EternalStorageProxy design as the filed eternalstorageproxy-4aa42145 and 4c36d291 xDAI bridge cards (PQ-5 there, a 4-of-15 committee; here one key authorises every message, so PQ-4).
+The address is an EternalStorageProxy (owned by 0xb4265633387dae42a822c5daf2f90c8d799c9455) serving ForeignAMB 0x7423c8479fe83043b07685977c8dd85632b50fc0, configured for destination chain 696991 (dst). executeSignatures (BasicForeignAMB.sol line 15) calls Message.parseAndCall with the signature blob; Message's validation loop (contracts/libraries/Message.sol lines 111-129) recovers requiredSignatures signatures with ecrecover and requires each to be in BridgeValidators 0xe497d517504caf9675a72cb5707e4d1c4bfeb1fd, whose list holds the single key 0xc18516ce413cb899bc3f8bba4c204bf97be990e6 at the threshold of 1. Same EternalStorageProxy design as the filed eternalstorageproxy-4aa42145 and 4c36d291 xDAI bridge cards (PQ-5 there, a 4-of-15 committee; here one key authorises every message, so PQ-4).
+
+Exits: claimTokens(_token, _to) (BasicAMB.sol line 109) sends all of any ERC20 or the native coin to any address, callable only by the proxy owner (claim). It is the owner's sweep of whatever the contract holds. The fix for the signature itself is a validator-set change by the owner or a new deployment.
 
 ### Checks
 
-- Header facts: this address alone, at block 26,590,000; it holds nothing.
+- Header facts: this address alone, at block 26,590,000; its ETH balance read 0 at the block, tokens were not read.
 - Rating: the owner can change the validator set by calls (LOW).
 
 ### History

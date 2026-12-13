@@ -93,7 +93,7 @@ sources:
   verdict: reported
   rating: ''
 reviews: []
-related: []
+related: [servicemanager-f6f4a30e-rotate-signer-before-migrating]
 ---
 
 ## What happens

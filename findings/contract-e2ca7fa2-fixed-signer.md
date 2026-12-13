@@ -12,10 +12,10 @@ as_of: 2026-12-09
 block: 26590000
 contract:
   address: '0xe2ca7fa2100e2b70ec78f5baa112748241509326'
-  name: null
+  name: "N2MERC721NS"
   project: null
   label: null
-  code: bytecode
+  code: verified
   code_url: https://etherscan.io/address/0xe2ca7fa2100e2b70ec78f5baa112748241509326#code
   proxy_of: null
   copies: 1
@@ -148,6 +148,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Signed path requires the fixed signer key; migrating that key to code stops the route. Checks re-read on chain match the card."
   claims: "b9a359ecd904374022635535b11c8c17794077aadc8a800497d185677c8171b5"
+- who: "skylenet:T-01a26bac-af94-7449-be75-3f3557f17c7c, Z.ai GLM"
+  date: 2026-12-12
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the fee waiver's constant signer (code-less, unused), the owner's alternative signature path and the owner-only withdraw exercised both ways are read in verified source"
+  claims: "293d5330751d813531a48e4d78d136d0ae8a58b0d3c2a6e9c90a3229d22f9c72"
 related:
 - contract-833bc44d-fixed-signer
 ---

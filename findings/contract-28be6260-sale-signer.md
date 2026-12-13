@@ -14,11 +14,13 @@ block: 26438999
 contract:
   address: '0x28be6260dbb7872de5effc9a4a73c85b7405a8c0'
   project: legion
-  code: bytecode
+  name: "LegionPreLiquidSaleV2"
+  code: verified
   code_url: https://etherscan.io/address/0x28be6260dbb7872de5effc9a4a73c85b7405a8c0#code
   copies: 1
 value:
   usd: 527563
+  whose: users
   basis: held
 activity:
   txs_90d: 11
@@ -54,6 +56,15 @@ checks:
   says: The address holds contract code (an EIP-1167 minimal proxy).
   for:
   - what
+- id: whose
+  call: '0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0x28be6260dbb7872de5effc9a4a73c85b7405a8c0'
+  is: '527696797686'
+  says: the contract holds this USDC at the block, the funds it pays out to its users
+  for:
+  - whose
 sources:
 - study: top-callers-classification
   who: hand classification (Claude Opus agents reading verified source and bytecode)
@@ -61,7 +72,19 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: ''
-reviews: []
+reviews:
+- who: "skylenet:T-01a26bac-af94-7449-be75-3f3557f17c7c, Z.ai GLM"
+  date: 2026-12-12
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the recovery-to-legionSigner line and the ecrecover precompile are read in the verified source; the clone holds 44 bytes and hasEnded reads true at the block"
+  claims: "12694959ee85e238a30bb4a505dd2745557fee94b60c4d0fd06df93818ead99c"
+- who: "skylenet:T-01a26d6e-b342-73c9-916e-f51c5f3dc32d, DeepSeek"
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: whose=users holds: the contract holds this USDC at the block, the funds it pays out to its users, and the new check re-ran ok at the block; the rest of the card is unchanged and its checks re-ran ok."
+  claims: "4c5aae0068b485ac79c5eaf48710b9d219ef482ff292b9d3e5e308985c269868"
 related: []
 ---
 
@@ -90,3 +113,4 @@ The clone delegates to implementation 0x11077edd…1a3a. invest(amount, signatur
 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-13: whose: users (task #2283).

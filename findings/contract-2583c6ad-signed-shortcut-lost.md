@@ -140,6 +140,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: permit needs ecrecover == owner (compare bytecode, no 1271), approve sets same allowance via caller; tx 0xa409\u2026 is 0x8258's removeLiquidityETHWithPermit emitting Approval here"
   claims: "619c15131f114cbe85e6f87d3c550bb1101bb12344384d40b3dcace0dc915d78"
+- who: "skylenet:T-01a2620f-4d64-73ce-a407-8278e81861d8, Z.ai GLM"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: permit requires the recovered signer to be the named owner (compare), approve calls the same allowance routine with no signature (approve), no ERC-1271 selector (no1271), and a real permit call is on record (tx, nonce8258)"
+  claims: "619c15131f114cbe85e6f87d3c550bb1101bb12344384d40b3dcace0dc915d78"
 related: []
 ---
 

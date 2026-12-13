@@ -1,0 +1,52 @@
+{
+ "cold_read": {
+  "what_is_wrong": "joinParty mints bridged DOGE on a minter's ECDSA signature; a mint sent with a tight gas limit runs out of gas once the recovery costs more under EIP-8151.",
+  "how_bad": "LOW: only that transaction fails; the instruction stays unfulfilled and can be resent with a higher limit.",
+  "whose_money": "Users': the DOGE minted to the instruction's recipient (the address itself holds about $26).",
+  "what_can_the_team_do": "Have whoever sends joinParty re-estimate gas limits under EIP-8151."
+ },
+ "parts": [
+  {"part": "what-1", "holds": true, "why": "Dogecoin.sol 23-33: public joinParty, plain ecrecover at line 27, require minters[signer] at 28, mintCore(_to) at 30; the recent signer is a minter at the block", "checks": ["c-open", "c-recover", "c-minter", "c-mint", "c-is-minter"]},
+  {"part": "what-2", "holds": true, "why": "the dossier's replay record for tx 0x505347f4 succeeds today (66,162 gas) and fails with OutOfGasError under eip8151 at 67,007; the extra cold recovery cost (3,100) exceeds the 845 gas margin", "checks": ["c-tx", "c-r-today", "c-r-8151"]},
+  {"part": "evidence-1", "holds": true, "why": "same lines 27-30 of the verified source", "checks": ["c-recover", "c-minter", "c-mint"]},
+  {"part": "evidence-2", "holds": true, "why": "the tx is sent to this address, succeeds, its root selector a1f6b2a7 is joinParty, and the replay fails under eip8151", "checks": ["c-tx", "c-sel", "c-r-today", "c-r-8151"]},
+  {"part": "title", "holds": true, "why": "matches the replayed failure of a directly sent mint", "checks": ["c-r-8151"]},
+  {"part": "justification", "holds": true, "why": "the instruction is marked fulfilled only after the mint (line 32), so a reverted send leaves it open; the recovery is a plain ecrecover with all gas forwarded, so the extra cost is bounded (at most 3,100) and a higher sender limit covers it. No more-gas replay is in the record; this rests on the code", "checks": ["c-once", "c-recover", "c-r-8151"]},
+  {"part": "severity", "holds": true, "why": "LOW per the protocol-change rubric: a sender's gas limit fixes it; no gas constant in code", "checks": ["c-recover"]},
+  {"part": "pattern", "holds": true, "why": "PQ-18: a real transaction fails as sent under EIP-8151 because its sender's limit was tight; the signer is an EOA and recovers under EIP-8151", "checks": ["c-signer-eoa", "c-r-8151"]},
+  {"part": "action", "holds": true, "why": "67,007 - 66,162 = 845 gas spare; the sender is an EOA that sets its own limit", "checks": ["c-sender", "c-r-8151"]},
+  {"part": "whose", "holds": true, "why": "joinParty mints to the instruction's recipient, a user, not the sender", "checks": ["c-mint"]}
+ ],
+ "attempts": {
+  "erc1271": {"result": "tried-holds", "note": "no ERC-1271 selector in the runtime code; the only signer check is minters[ecrecover(...)]", "checks": ["c-no1271", "c-minter"]},
+  "unused-implementation": {"result": "does-not-apply", "note": "not a proxy target; the address is the token itself and is called directly (16,535 txs in 90 days)"},
+  "key-state": {"result": "tried-holds", "note": "the recovered signer 0x4206...127d is an EOA (no code) and a minter at the block", "checks": ["c-signer-eoa", "c-is-minter"]},
+  "setter": {"result": "does-not-apply", "note": "the action names no setter; it asks senders to raise their own gas limit, which an EOA sender sets"},
+  "path-closed": {"result": "tried-holds", "note": "joinParty has no pause; the signer is still a minter and mints occur in the window up to block 26,425,352", "checks": ["c-is-minter", "c-tx"]},
+  "direct-path": {"result": "does-not-apply", "note": "the card claims no direct path; minting needs a minter signature (setMinter is owner-only and only grants minter status)"},
+  "rechecked-later": {"result": "does-not-apply", "note": "the card is a gas finding, not a migration notice; the signature is used in the same call"},
+  "taken-back": {"result": "does-not-apply", "note": "not a PQ-15 finding"},
+  "wrong-code": {"result": "tried-holds", "note": "verified source of this address; joinParty selector a1f6b2a7 is in its runtime code and is the root selector of the replayed tx", "checks": ["c-sel", "c-recover"]},
+  "value-whose": {"result": "tried-holds", "note": "$26 is this address alone (no copies); minted DOGE goes to users", "checks": ["c-mint"]},
+  "children": {"result": "does-not-apply", "note": "the recovery runs in this contract's own joinParty; no delegatecalls"},
+  "gas": {"result": "tried-holds", "note": "plain ecrecover forwards all gas, no constant; the failure is the sender's limit, as the card says", "checks": ["c-recover", "c-r-8151"]},
+  "breaks-by-itself": {"result": "does-not-apply", "note": "the card is already a breaks-at-activation (PQ-18) finding, not a notice"}
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {"id": "c-open", "source": "0x4206931337dc273a630d328da6441786bfad668f", "file": "Dogecoin.sol", "line": 23, "has": "function joinParty(address _to, uint256 _amount, uint256 _instructionId, uint8 _v, bytes32 _r, bytes32 _s) public override", "says": "joinParty is public"},
+  {"id": "c-recover", "source": "0x4206931337dc273a630d328da6441786bfad668f", "file": "Dogecoin.sol", "line": 27, "has": "address signer = ecrecover(hash, _v, _r, _s);", "says": "plain ecrecover, no gas amount in code"},
+  {"id": "c-minter", "source": "0x4206931337dc273a630d328da6441786bfad668f", "file": "Dogecoin.sol", "line": 28, "has": "require(minters[signer], \"Not signed by a minter\");", "says": "the signer must be a minter"},
+  {"id": "c-mint", "source": "0x4206931337dc273a630d328da6441786bfad668f", "file": "Dogecoin.sol", "line": 30, "has": "mintCore(_to, _amount);", "says": "mints to the instruction's recipient"},
+  {"id": "c-once", "source": "0x4206931337dc273a630d328da6441786bfad668f", "file": "Dogecoin.sol", "line": 32, "has": "instructionFulfilled[_instructionId] = true;", "says": "fulfilled only after the mint, so a reverted send leaves it open"},
+  {"id": "c-is-minter", "call": "0x4206931337dc273a630d328da6441786bfad668f", "fn": "minters(address)(bool)", "args": ["0x420693133795e8a8022691a047585afbeff4127d"], "is": true, "says": "the recovered signer is a minter at the block"},
+  {"id": "c-signer-eoa", "code": "0x420693133795e8a8022691a047585afbeff4127d", "is": "empty", "says": "the signer has no code, so it still recovers under EIP-8151"},
+  {"id": "c-sender", "code": "0x1e450f876eb84cca8984eede6c651293fd4e7aa9", "is": "empty", "says": "the mint's sender is an EOA that sets its own gas limit"},
+  {"id": "c-tx", "tx": "0x505347f43996314b2fea98080f1897edf08bd58565406c41d8bbe17aefdbb7cd", "to": "0x4206931337dc273a630d328da6441786bfad668f", "ok": true, "says": "the mint was sent directly here and succeeded"},
+  {"id": "c-sel", "selector": "0x4206931337dc273a630d328da6441786bfad668f", "fn": "joinParty(address,uint256,uint256,uint8,bytes32,bytes32)", "says": "joinParty is in this address's runtime code"},
+  {"id": "c-no1271", "bytecode": "0x4206931337dc273a630d328da6441786bfad668f", "has": "1626ba7e", "absent": true, "says": "no ERC-1271 call"},
+  {"id": "c-r-today", "replay": "0x505347f43996314b2fea98080f1897edf08bd58565406c41d8bbe17aefdbb7cd", "run": "today", "ok": true, "says": "replayed today it succeeds"},
+  {"id": "c-r-8151", "replay": "0x505347f43996314b2fea98080f1897edf08bd58565406c41d8bbe17aefdbb7cd", "run": "eip8151", "ok": false, "says": "under EIP-8151 it runs out of gas at its limit"}
+ ]
+}

@@ -199,6 +199,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: getRiskCouncil answers four members and a threshold of 2, and SignatureCheckerLib.sol:90 recovers with ECDSA for a member without code; all four have none."
   claims: "2e0cf4b8da2f26b7912d166e6bda520cf4f0878917278faea2f6235befb60678"
+- who: "CPerezz:01a257fe, Claude (Anthropic)"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: GovernanceCore.sol:722 checks each member via SignatureCheckerLib (ECDSA when no code, line 90); getRiskCouncil returns 4 members with no code, threshold 2; no pause guard exists in source."
+  claims: "38c09310fe674b30007e7fbef8459aa4e6ea36be668b8ffc183e3e261c0d3d72"
 related: []
 ---
 
@@ -228,11 +234,11 @@ scheduleOperation (Registry.sol, lines 757 to 775) validates the params and call
 - Sourcify/Blockscout for 0x0891017c65cb773daa6afd60c0e0b5375a001b09: verified, name Registry
 - value at block 26,590,000: 0.00 ETH + 0 priced tokens = $0
 - Ruled out under EIP-8151: a member with code is asked through ERC-1271, so moving to code does not break the council.
-- The registry holds nothing.
+- The registry holds 0 ETH at the block, and a search of its verified source finds no payable function and no code that sends ETH or tokens out, so it is a settings registry, not an exit for funds. Token balances were not read.
 
 - The veto is the security council's, three signatures of it, and two of the four risk-council members also sit on it with no code, so that veto is ECDSA too.
 - Whether the council watches every six-to-eighteen-hour window is an operational fact, not one this chain records; it does not change the rating, which follows the fix (an upgrade the same governance must sign).
-- What a forged risk change takes or locks is downstream: the op types cover risk parameters, assets, admissions, oracle configs and redemption delays, and the contracts that read them are not named by this address; the registry itself holds nothing.
+- What a forged risk change takes or locks is downstream: the op types cover risk parameters, assets, admissions, oracle configs and redemption delays, and the contracts that read them are not named by this address; the registry itself sends no funds.
 
 ### History
 

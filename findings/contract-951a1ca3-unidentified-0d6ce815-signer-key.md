@@ -116,6 +116,16 @@ checks:
   for:
   - what
   - whose
+- id: held-spark
+  call: '0xe92ec83d8ea27f802393f084004491e463209acb'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0x951a1ca3ad7ad2e055226783d32c9e8a69188485'
+  is: 50004046000000000000000000
+  says: The contract holds 50,004,046 SPARK at the block
+  for:
+  - what
+  - notes
 - id: setver-owner
   call: '0x951a1ca3ad7ad2e055226783d32c9e8a69188485'
   data: '0x5437988d000000000000000000000000000000000000000000000000000000000000dead'
@@ -175,12 +185,18 @@ reviews:
   note: 're-rated: Quantum exposure (PQ-4), same design and owner as 0x0d6ce815 (no pause): only the owner can turn
     swaps off, and its own key could turn them back on, so the action adds moving ownership: LOW (candidate). Re-rated
     MEDIUM to LOW. The first refuter''s objection was applied; a second round agreed.'
+- who: "CPerezz:01a257fe, Claude (Anthropic)"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: ecrecover-signed swaps, verifier() an empty account, swapEnabled true; owner-only e01af92c writes the swapEnabled byte (slot 2) and setVerifier replaces the key; 50,004,046 SPARK matches held-spark."
+  claims: "ed1b66877fc00e509e30d930c516b7c6dd58f35d8e1bd1ffeda2398c02246527"
 related: []
 ---
 
 ## What happens
 
-This contract swaps its tokens on Uniswap on parameters its verifier key signs, checked with ecrecover only. The owner can switch swaps off, but it is a plain ECDSA account that could turn them back on or set its own verifier. It holds no ETH.
+This contract swaps its tokens on Uniswap on parameters its verifier key signs, checked with ecrecover only. The owner can switch swaps off, but it is a plain ECDSA account that could re-enable them or change the verifier. It holds no ETH and 50,004,046 SPARK.
 
 ## Evidence
 
@@ -191,7 +207,7 @@ This contract swaps its tokens on Uniswap on parameters its verifier key signs, 
 
 ### Mechanism
 
-Unverified code, read from the decompiler. The signed-swap entries check the reentrancy guard,  the swapEnabled flag ("Swap is disabled") and a deadline, then recover a signer from a digest of the swap parameters with ecrecover and compare it with verifier(); on a match the contract swaps its own token balance through a Uniswap router. A forger who recovers the verifier key reaches the contract's token balance. setSwapEnabled(bool) is owner-only and clears the flag; setVerifier replaces the key. The owner is a live account without code; its own ECDSA key could turn swaps back on, so a closed path stays dormant, not closed for good.
+Unverified code, read from the decompiler. The signed-swap entries check the reentrancy guard,  the swapEnabled flag ("Swap is disabled") and a deadline, then recover a signer from a digest of the swap parameters with ecrecover and compare it with verifier(); on a match the contract swaps its own token balance through a Uniswap router. The source is not verified, so other exits (sweeps, rescues) were not read; the owner could hold more ways out than the ones listed. The fix is a new deployment the owner moves funds to, as the code allows. A forger who recovers the verifier key reaches the contract's token balance. setSwapEnabled(bool) is owner-only and clears the flag; setVerifier replaces the key. The owner is a live account without code; its own ECDSA key could turn swaps back on, so a closed path stays dormant, not closed for good.
 
 ### Checks
 
@@ -202,7 +218,7 @@ Unverified code, read from the decompiler. The signed-swap entries check the ree
 
 ### Questions
 
-- Which ERC-20 tokens does the contract hold at the block? Needs its Transfer logs.
+- Which other ERC-20 tokens does the contract hold at the block? Only SPARK was read (50,004,046, unpriced); the explorer's other listed tokens were dust or spam.
 
 ### History
 

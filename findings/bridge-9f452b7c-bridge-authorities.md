@@ -21,6 +21,7 @@ contract:
   copies: 1
 value:
   usd: 2024119
+  whose: users
   basis: held
 activity:
   txs_90d: 5671
@@ -67,6 +68,15 @@ checks:
   for:
   - evidence-3
   - what
+- id: whose
+  call: '0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0x9f452b7cc24e6e6fa690fe77cf5dd2ba3dbf1ed9'
+  is: '492195651372010595779'
+  says: the contract holds this WETH at the block, the funds it pays out to its users
+  for:
+  - whose
 sources:
 - study: top-callers-classification
   who: hand classification (Claude Opus agents reading verified source and bytecode)
@@ -80,7 +90,13 @@ sources:
   by: ai-assisted
   verdict: confirmed
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "skylenet:T-01a26d6e-b342-73c9-916e-f51c5f3dc32d, DeepSeek"
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: whose=users holds: the contract holds this WETH at the block, the funds it pays out to its users, and the new check re-ran ok at the block; the rest of the card is unchanged and its checks re-ran ok."
+  claims: "54864bbe9c94e8aa4a8a95c3cdae9d2a8d9ab7fa10239ec87e4de24bc0f412c2"
 related: []
 ---
 
@@ -109,3 +125,4 @@ Authority.verifyMessage (contracts/Authority.sol 20-41) first checks quorum (lin
 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-13: whose: users (task #2283).

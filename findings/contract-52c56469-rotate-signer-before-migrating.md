@@ -12,7 +12,8 @@ as_of: 2026-11-18
 block: 26438999
 contract:
   address: '0x52c564692a95c25f4edd6d0d909eaa59b555bf4d'
-  code: bytecode
+  name: "TokenDistributor"
+  code: verified
   code_url: https://etherscan.io/address/0x52c564692a95c25f4edd6d0d909eaa59b555bf4d#code
   copies: 16
   family: f016bbbd99cf7a4a258c14f55b8b441b
@@ -220,6 +221,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: claim recovers with OZ ECDSA against the slot-3 signer, no ERC-1271 (ecdsa-lib, signer-slot, no-1271); the operator can call setSigner and setTime (setsigner-op, settime-op)"
   claims: "251b90b1818201efed77969d8eba4def9bf950a6899cca6d65f63912a5309dbd"
+- who: "skylenet:T-01a26bac-af94-7449-be75-3f3557f17c7c, Z.ai GLM"
+  date: 2026-12-12
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the stored signer's ECDSA-only claim path with its ended window (TooLate live), the operator-only setSigner exercised both ways and the reopenable window are all checked"
+  claims: "4e79ec959f5591d78d26a52b428ceb34fb32b0e76dc719657b85f6f30d36b5a6"
 related: []
 ---
 
@@ -236,7 +243,7 @@ This distributor pays ORDER tokens on claims signed by one stored signer key, ch
 
 ### Mechanism
 
-Unverified code, read from the bytecode with a decompiler. claim(amount, deadline, signature) checks in order: the deadline is not past, the signer (slot 3) is set, the window (slot 5: start and end as two uint64) is set and current (TooEarly, TooLate), and the amount exceeds what the caller already claimed. It then hashes an EIP-712 message over the caller, the token, the amount and the deadline (typehash 0xd05e8db8...), recovers it with OpenZeppelin ECDSA 4.9 (string errors such as 'ECDSA: invalid signature length', and eip712Domain, added in 4.9), which calls the precompile with all remaining gas, and reverts with InvalidSignature unless the result equals the stored signer. There is no ERC-1271 path. It then pays the difference in ORDER. setSigner(address) is callable only by the operator, an immutable EOA; setTime(start, duration) too, and it accepts a new future window at the block. The owner, another EOA, can withdraw what is left after the window.
+The code was read from the bytecode with a decompiler. claim(amount, deadline, signature) checks in order: the deadline is not past, the signer (slot 3) is set, the window (slot 5: start and end as two uint64) is set and current (TooEarly, TooLate), and the amount exceeds what the caller already claimed. It then hashes an EIP-712 message over the caller, the token, the amount and the deadline (typehash 0xd05e8db8...), recovers it with OpenZeppelin ECDSA 4.9 (string errors such as 'ECDSA: invalid signature length', and eip712Domain, added in 4.9), which calls the precompile with all remaining gas, and reverts with InvalidSignature unless the result equals the stored signer. There is no ERC-1271 path. It then pays the difference in ORDER. setSigner(address) is callable only by the operator, an immutable EOA; setTime(start, duration) too, and it accepts a new future window at the block. The owner, another EOA, can withdraw what is left after the window.
 
 ### Checks
 

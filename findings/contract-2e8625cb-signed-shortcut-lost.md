@@ -13,7 +13,8 @@ as_of: 2026-11-18
 block: 26438999
 contract:
   address: '0x2e8625cb06218706049a30118fbd1f754cffd059'
-  code: bytecode
+  name: "BladeApproximateExchange"
+  code: verified
   code_url: https://etherscan.io/address/0x2e8625cb06218706049a30118fbd1f754cffd059#code
   copies: 1
   admin: '0xd8cc0304de58fce5147796606db14500d94b5ef2'
@@ -121,6 +122,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: permit reverts with ERC2612InvalidSigner(recovered, owner), no 1271 selector, and approve from the holder returns true: PQ-19 shape confirmed on node"
   claims: "5eaf361e00d8f7bd65d874846e0f24b6f0093b48adf8e51d2d0c8969e8cbf3e2"
+- who: "skylenet:T-01a26bac-af94-7449-be75-3f3557f17c7c, Z.ai GLM"
+  date: 2026-12-12
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: permit's owner-bound recovery shown by its ERC2612InvalidSigner revert naming both addresses, the direct approve and the zero supply are checked at the block"
+  claims: "f63975e06d385c54e143640785e636fd7f2e7dfd09634c86daadc2d9ba7f9c53"
 related: []
 ---
 
@@ -136,7 +143,7 @@ The Blade LP token lets a holder grant an allowance by an ECDSA-signed permit, c
 
 ### Mechanism
 
-Unverified bytecode with OpenZeppelin 5 ERC20Permit selectors (permit 0xd505accf, nonces, DOMAIN_SEPARATOR, eip712Domain). A permit call with a dummy signature for owner 0x1111...1111 reverts with ERC2612InvalidSigner(recovered, owner) (0x4b800e46), so permit recovers the signer with ecrecover and requires it to equal the owner argument; no ERC-1271 selector 0x1626ba7e is in the code. approve(address,uint256) called from the same owner returns true, so the direct path stays. totalSupply is 0 at block 26,438,999: no holder is affected today, but the pool can mint again.
+Bytecode with OpenZeppelin 5 ERC20Permit selectors (permit 0xd505accf, nonces, DOMAIN_SEPARATOR, eip712Domain). A permit call with a dummy signature for owner 0x1111...1111 reverts with ERC2612InvalidSigner(recovered, owner) (0x4b800e46), so permit recovers the signer with ecrecover and requires it to equal the owner argument; no ERC-1271 selector 0x1626ba7e is in the code. approve(address,uint256) called from the same owner returns true, so the direct path stays. totalSupply is 0 at block 26,438,999: no holder is affected today, but the pool can mint again.
 
 ### Checks
 

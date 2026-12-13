@@ -4,7 +4,7 @@ format: 2
 title: Fabric ROBO airdrop trusts an ECDSA signer key a quantum attacker could recover
 status: candidate
 severity: LOW
-justification: Claims rely on one ECDSA signer key; LOW as the contract is empty and dormant; Fabric Protocol can
+justification: Claims rely on one ECDSA signer key; LOW as it held 0 ROBO and is dormant; Fabric Protocol can
   rotate the signer.
 category: quantum-exposure
 pattern: PQ-4
@@ -61,6 +61,29 @@ checks:
   - action
   - evidence-3
   - justification
+- id: held-robo
+  call: '0x32b4d049fe4c888d2b92eecaf729f44df6b1f36e'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0xb8a4deb1c30404555ffeaf30e65b24339abbc2d8'
+  is: 0
+  says: The contract holds 0 ROBO at the block
+  for:
+  - what
+  - justification
+  - notes
+- id: s-withdraw
+  selector: '0xb8a4deb1c30404555ffeaf30e65b24339abbc2d8'
+  fn: withdrawRemainingTokens(address)
+  says: the code has an owner-gated function that sends out its ROBO
+  for:
+  - notes
+- id: s-emergency
+  selector: '0xb8a4deb1c30404555ffeaf30e65b24339abbc2d8'
+  fn: emergencyWithdraw(address,address)
+  says: the code has an owner-gated function that sends out any token
+  for:
+  - notes
 sources:
 - study: top-callers-classification
   who: hand classification (Claude Opus agents reading verified source and bytecode)
@@ -74,13 +97,19 @@ sources:
   by: ai-assisted
   verdict: confirmed
   rating: LOW
-reviews: []
+reviews:
+- who: "CPerezz:01a257fe, Claude (Anthropic)"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: claim (0x877634db), trustedSigner and owner-only updateTrustedSigner are in the code (checks b1, s-claim, s-signer, s-update ok); balanceOf is 0 ROBO and the card limits it ('other tokens not read')."
+  claims: "fe30c271faf68deec0cce3408cfd9a19c3fc363742f007121f8aa7065b3cc389"
 related: []
 ---
 
 ## What happens
 
-This contract pays out ROBO airdrop claims and checks a signature from a trusted signer key with ecrecover. A quantum attacker who recovers that key could co-sign claims, but the contract now holds nothing to claim.
+This contract pays out ROBO airdrop claims and checks a signature from a trusted signer key with ecrecover. A quantum attacker who recovers that key could co-sign claims, but the contract held 0 ROBO at the block, so there is nothing to claim; other tokens were not read.
 
 ## Evidence
 
@@ -92,7 +121,7 @@ This contract pays out ROBO airdrop claims and checks a signature from a trusted
 
 ### Mechanism
 
-Unverified bytecode. claim(bytes32,uint256,address,bytes32[],bytes) (0x877634db) checks a Merkle proof against merkleRoot(), hashes an "\x19Ethereum Signed Message:\n32"-prefixed message and recovers the signer with a staticcall to precompile 0x01 (bytes 60015afa at offset 4288). It compares the result with trustedSigner(), then transfers token() (ROBO) to the claimant. updateTrustedSigner(address) is owner-only; the owner is a 3-of-5 Safe. Kev reads a ROBO balance of 0, no allowance from the Safe or deployer, and no ETH; the rest was withdrawn to the owner Safe. Without source, whether claim requires both the proof and the signature is not established.
+Unverified bytecode. claim(bytes32,uint256,address,bytes32[],bytes) (0x877634db) checks a Merkle proof against merkleRoot(), hashes an "\x19Ethereum Signed Message:\n32"-prefixed message and recovers the signer with a staticcall to precompile 0x01 (bytes 60015afa at offset 4288). It compares the result with trustedSigner(), then transfers token() (ROBO) to the claimant. updateTrustedSigner(address) is owner-only; the owner is a 3-of-5 Safe. Besides the signer, the owner can also move tokens out: withdrawRemainingTokens(address) sends the contract's ROBO and emergencyWithdraw(address,address) any token (decompiled: both require the caller to equal owner()). Kev reads a ROBO balance of 0, no allowance from the Safe or deployer, and no ETH; the rest was withdrawn to the owner Safe. Other tokens were not read. The fix is a new deployment with a new signer or the Merkle proof alone. Without source, whether claim requires both the proof and the signature is not established.
 
 ### Checks
 

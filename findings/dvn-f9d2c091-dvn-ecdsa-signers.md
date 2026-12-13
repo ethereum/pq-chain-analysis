@@ -105,6 +105,24 @@ checks:
   for:
   - action
   - justification
+- id: withdraw-fee
+  source: '0xf9d2c0915cac4c75b7ae359089333c8ac258e12c'
+  file: contracts/Worker.sol
+  line: 117
+  has: 'function withdrawFee(address _lib, address _to, uint256 _amount) external onlyRole(ADMIN_ROLE) {'
+  says: withdrawFee is admin-only
+  for:
+  - justification
+  - notes
+- id: withdraw-token
+  source: '0xf9d2c0915cac4c75b7ae359089333c8ac258e12c'
+  file: contracts/Worker.sol
+  line: 127
+  has: 'function withdrawToken(address _token, address _to, uint256 _amount) external onlyRole(ADMIN_ROLE) {'
+  says: withdrawToken is admin-only
+  for:
+  - justification
+  - notes
 - id: quorum
   call: '0xf9d2c0915cac4c75b7ae359089333c8ac258e12c'
   fn: quorum()(uint64)
@@ -153,6 +171,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: MultiSig.sol:94-108 uses ecrecover with a 1-of-1 quorum, a live execute tx succeeded, and OAdapterUpgradeable 0x6c96de32 requires this DVN for eid 30110"
   claims: "3f6a7b6ff15488ac9a4f995b7320bdbca03594d440203c7d457ff022ca4fdd75"
+- who: "CPerezz:01a257fe, Claude (Anthropic)"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: MultiSig.sol:94-108 recovers each signer with ecrecover; quorum 1 of 1; uln-config lists this DVN as required for 0x6c96de32 eid 30110; execute live (tx at block 26,587,866)."
+  claims: "b3ecbe01c887a715dad19ad4a24d150d38c1a8bf7324ba5230f0362c0d18dc68"
 related: []
 ---
 
@@ -184,7 +208,7 @@ Anyone may call quorumChangeAdmin (DVN.sol line 137); it checks expiration, targ
 - quorum() = 1 and signerSize() = 1 at block 26,588,000; the signer is 0x6a2fd45c6d6070ed25e5cd7d7142b9a54afeba5a.
 - execute (selector 0xb143044b) is live: XATU traces show it called in blocks 26,258,000 to 26,588,000; example 0x3185b36ce8fe3751a88e0ffcd5964df040eec28774c4e50041831c4e557ac55c.
 - The signer's nonce is 0, but every execute carries its signature, from which its public key follows.
-- Ruled out: no proxy; the DVN holds no funds; the funds sit in the OApps that require it.
+- Ruled out: no proxy; at the block the DVN holds 0 ETH and no priced token (BLEND, the one token listed now, reads 0 there); other tokens not read. Its exits are admin-only: withdrawFee and withdrawToken (Worker.sol lines 117, 127) move fees or tokens it holds, not users' deposits, which sit in the OApps that require it.
 
 - Second reading: 0x6c96de32 receives eid 30110 through ReceiveUln302 0xc02ab410, whose config requires this DVN; the deployer 0xb52fa54f holds ADMIN_ROLE; nothing read names the team.
 

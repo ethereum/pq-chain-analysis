@@ -97,31 +97,37 @@ One case did not run (`546:artisttoken-034f95d5-rotate-signer-before-migrating:a
 this run exits 1 on that as well as on its misses. One reject of #203's (`paymentchannels-d60eea94...:before`) was a `duplicate`
 of a later card, which the first version of this scorer counted as a catch.
 
-### The same run with one added sentence
+### The sentence is in the rule
 
-The set separates rule variants, which is its use. The same harness, with this sentence appended to the brief and nothing else changed:
-
-> A card on a signed path must say whether that path is live, dormant or closed, from the guards read at the block. Reject it as
-> `unproven` when its text says it did not read whether the signed function can still run (a sale that ended, a cap reached, a window),
-> or when a guard you can read says the path is not running and the card does not say so. A card that states the state it read is not
-> rejected for this.
+`tools/verify_card.md` carries it as step 6 of "Check, cheapest first" (2026-12-10, the owner's call): a card on a signed path must
+say whether it is live, dormant or closed, and is rejected `unproven` when it says it did not read that or a guard says the path is not
+running and it does not say so. The set is the step for that change (above): the same harness and the same 196 cases as the first run,
+with only the rules file changed.
 
 |Source|Caught, of the cards to reject|Falsely rejected, of the cards to accept|
 |---|---|---|
-|#347, #538 (46)|46 of 46|0 of 46|
-|#546 (15)|15 of 15|0 of 15|
-|#564 (30)|1 of 15|2 of 15|
-|#601 (12 removals)|5 of 12 (6 without the sentence)||
-|#200, #218, #203, #338 (17)|0 of 9|1 of 8|
+|#347, #538 (46)|38 of 46 (0 without the sentence)|0 of 46|
+|#546 (15)|14 of 15 (0)|0 of 15|
+|#564 (30)|0 of 15 (0)|0 of 15|
+|#601 (12 removals)|5 of 12 (6)||
+|#200, #218, #203, #338 (17)|0 of 9 (0)|0 of 8 (2)|
 |`remains` (15)||0 of 15|
-|**all**|**67 of 97 (69%)**|**3 of 99 answered (3%)**|
+|**all**|**57 of 97 (59%)** (6 of 97)|**0 of 99 answered (0%)** (2 of 98)|
 
-Every case ran. Read the three false rejects before the rate. Two are corrected #564 cards (`contract-b499e214-rotate-signer-before-migrating`,
-`dunediamond-07f4d069-signer-upgrade-only`) that are still `candidate` and carry an open question on exactly this point ("I read no
-logs or transactions of this function"): the sentence holds back a card that says it does not know whether the path runs, which is
-what AGENTS.md rule 7 asks of a card, so they are not false in substance. The third, `338:onestepproverhostio-a07cd154...:after`,
-is rejected for a reason unrelated to the sentence and was accepted without it: one run has noise of a case or two, and neither
-table was repeated.
+Read the misses before the rate. The 9 cards of #200, #218, #203 and #338 and #564's first 15 are not caught: their corrections are about
+other claims (a token's `approve`, an exit timer, an impact, a cited line), and #564's never said "Not read here". The 5 of 12
+against 6 of 12 on #601 is within the 5 to 7 these runs gave (a removal expects `not-affected`, not `unproven`).
 
-That sentence is not in any rule. It is an experiment, and whether `tools/verify_card.md` should say it is the owner's call.
-What it does not touch: #564's 15 first cards never said "Not read here", and the sentence catches 1 of them.
+One run varies by a lot. The sentence in the `unproven` bullet of "Decide" instead of step 6 gave 59 of 97 and 2 of 99. Both were
+`false` rejects of corrected cards that the other runs accepted: `564:logofclaimedmevblocks-00000000...:after` (the pattern's fit: the
+card says calling directly is not enough while `withdrawUpTo` pays by a direct call) and `546:artisttoken-034f95d5...:after` (the reader
+reads `signerAddress` as zero at the block, so no signer exists: about the path's state, so possibly the sentence at work). 18 of the
+196 cases changed verdict or class between those two placements, for a net of 2 caught. Neither table was repeated. Answers that were
+not a structured response (14 here, 9 there) were asked again, up to three times, until every case had one.
+
+The same sentence appended to the end of the brief in the harness, which `tools/verify_card.md` cannot do (it would be a change of
+what `verify_card.py --prepare` writes), gave 67 of 97 (69%) and 3 of 99 answered (3%): 46 of 46 on #347 and #538, 15 of 15 on #546.
+The three false rejects were two corrected #564 cards that are `candidate` with an open question on exactly this point ("I read no logs
+or transactions of this function"), which rule 7 asks of a card, and `338:onestepproverhostio-a07cd154...:after`, rejected for a reason
+unrelated to the sentence. Whether the appended placement catches more because of where it is, or because that run differed, is not
+established here: it is 8 to 10 cases more than either placement in the file, when two file placements differ by 18 cases.

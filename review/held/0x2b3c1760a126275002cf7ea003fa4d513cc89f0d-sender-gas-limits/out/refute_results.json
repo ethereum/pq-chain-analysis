@@ -1,0 +1,86 @@
+[
+ {
+  "id": "r-src-sender",
+  "says": "the signed mint goes only to its caller",
+  "status": "ok",
+  "found": "contracts/TheMineBoxV2.sol lines 60-60: require(msg.sender == to, \"TheMineBoxV2: invalid sender\");"
+ },
+ {
+  "id": "r-src-role",
+  "says": "the recovered signer must hold MINTER_SIGNER_ROLE",
+  "status": "ok",
+  "found": "contracts/TheMineBoxV2.sol lines 73-75: address signer = recoverSigner(ethSignedMessageHash, signature); _checkRole(MINTER_SIGNER_ROLE, signer);"
+ },
+ {
+  "id": "r-gas-all",
+  "says": "PUSH1 1 ... GAS STATICCALL: the precompile gets all remaining gas",
+  "status": "ok",
+  "found": "present in 12,913 bytes"
+ },
+ {
+  "id": "r-no-1271",
+  "says": "no ERC-1271 selector in the implementation",
+  "status": "ok",
+  "found": "absent in 12,913 bytes"
+ },
+ {
+  "id": "r-role-held",
+  "says": "the key recovered in real mints holds the role",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "r-signer-code",
+  "says": "the signer key has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "r-sender-code",
+  "says": "the failing mint's sender is an EOA that sets its own gas limit",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "r-paused",
+  "says": "not paused",
+  "status": "ok",
+  "found": "False"
+ },
+ {
+  "id": "r-impl",
+  "says": "the proxy runs the cited implementation",
+  "status": "ok",
+  "found": "0x000000000000000000000000a765f7d5676039301b13146cca9b996864d1d088"
+ },
+ {
+  "id": "r-tx",
+  "says": "the signed mint was sent to this proxy and succeeded",
+  "status": "ok",
+  "found": "block 26,438,626, to 0x2b3c1760a126275002cf7ea003fa4d513cc89f0d, succeeded"
+ },
+ {
+  "id": "r-replay-today",
+  "says": "replays as sent today",
+  "status": "ok",
+  "found": "today: succeeded"
+ },
+ {
+  "id": "r-replay-8151",
+  "says": "fails under EIP-8151",
+  "status": "ok",
+  "found": "eip8151: failed"
+ },
+ {
+  "id": "r-replay-other",
+  "says": "a mint with a larger limit passes under EIP-8151",
+  "status": "ok",
+  "found": "eip8151: succeeded"
+ },
+ {
+  "id": "r-eth",
+  "says": "the proxy holds no ETH",
+  "status": "ok",
+  "found": "0"
+ }
+]

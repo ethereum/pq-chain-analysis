@@ -649,6 +649,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim is backed by checks re-run at block 26,588,000. The verifier recovers ECDSA against the 7-of-13 set; the ACL owner, the Zama DAO, can upgrade it and can open a pending signer set that only committee confirmations activate (ProtocolConfig lines 307, 354, 395). The escrow counts each wrapper underlying() balance only; cUSDT 1.01 USDC is excluded. The cited unwrap emitted UnwrapFinalized and its 7 recovered signers are registered; the revoked third EXECUTE grant is shown by its log and hasPermission false."
   claims: "45b6ee8c62190fbaa40b8e487cae06678b1f5666767b11d50cc332dd80cb988d"
+- who: "CPerezz:01a257fe, Claude (Anthropic)"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: ECDSA.recover at KMSVerifier.sol:423, no ERC-1271, threshold 7 of 13 signers, finalizeUnwrap pays the signed amount; live: wrapper unpaused, 7-signature unwrap passed; no pause in verifier."
+  claims: "ecbf167192bc6452db53e22259e1956d3d34c30f8dfe62ae4aee7934b81bc1d0"
 related:
 - confidentialwrapper-1f6a9371-kms-decryption-proof
 - confidentialwrapper-2ebbd099-kms-decryption-proof
@@ -698,13 +704,13 @@ Proxy to KMSVerifier v0.4.0 (upgraded at block 26,493,783). verifyDecryptionEIP7
 
 - Header facts: this address alone, at block 26,588,000.
 - Ruled out: an ERC-1271 or code-size path: _recoverSigner is ECDSA.recover only (lines 417-423).
-- Ruled out: an unused implementation: this address is the proxy users call, with 6,800 transactions in the 90 days to block 26,438,999 (study data, not re-counted here; an external index shows about 11,900 to block 26,588,000); the cUSDT wrapper stores it as its verifier.
+- Ruled out: an unused implementation: this address is the proxy users call, with 6,800 transactions in the 90 days to block 26,438,999 (study data, not re-counted); the cUSDT wrapper stores it as its verifier.
 - Ruled out: an older signer set: the current context is the first one.
 - Ruled out: signers already contracts: all 13 have no code at the block.
 - Ruled out: a key rotation as the fix: a new signer set is ECDSA too.
-- Value: escrow, $7,489,044: each wrapper's underlying() balance at block 26,588,000 times its tools/tokens.json price, summed and rounded once; unpriced underlyings are left out, and so is cUSDT's 1.01 USDC, which unwrap cannot pay. This address holds nothing.
+- Value: escrow, $7,489,044: each wrapper's underlying() balance at block 26,588,000 times its tools/tokens.json price, summed and rounded once; unpriced underlyings are left out, and so is cUSDT's 1.01 USDC, which unwrap cannot pay. The verifier had 0 ETH at the block; its tokens were not read, and it sends nothing out; funds sit in the wrappers, whose exits were not read.
 - Signers' keys: cUSDC finalizeUnwrap 0x09b0db75 passed the verifier (UnwrapFinalized); its 7 signatures recover to 7 registered signers, so their public keys are recoverable from chain data although their nonces are 0.
-- Upgrade control: DAO.execute needs EXECUTE_PERMISSION_ID, held at the block by Aragon multisigs 0xe43c73aa (9 of 17) and 0xbc860b6a (3 of 6); a third grant, to 0x01e2580d, was revoked in block 23,790,777.
+- Upgrade control: DAO.execute needs EXECUTE_PERMISSION_ID, held at the block by Aragon multisigs 0xe43c73aa (9 of 17) and 0xbc860b6a (3 of 6).
 - Ruled out: a separate EIP-8151 issue here: the cUSDT unwrap that fails at its sender's gas limit has its own card at the wrapper.
 
 ### History

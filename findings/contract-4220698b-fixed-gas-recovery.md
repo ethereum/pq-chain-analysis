@@ -19,6 +19,7 @@ contract:
   upgradeable: 'no'
 value:
   usd: 0
+  whose: users
   basis: held
 activity:
   txs_90d: 0
@@ -169,6 +170,7 @@ checks:
   for:
   - what
   - notes
+  - whose
 - id: pot
   call: '0x4220698be33a9738898f430018f28aeceecaa6ff'
   fn: totalBet()(uint256)
@@ -288,6 +290,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The callback's proof check calls address 1 with a literal 3,000 gas (PUSH2 0x0bb8 at 0x2e9d, CALL at 0x2ea0); the six proxy slots are empty and there is no owner, upgrade or code-changing opcode."
   claims: "632e060a712df8a5b36ab9d5f8370e5725636f7294bedb30c1f6720b197f6a72"
+- who: "skylenet:T-01a26ca1-4e26-7438-8094-b2314e0230d4, DeepSeek"
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: whose=users holds: no bet is open at the block, and the new check re-ran ok at the block; the rest of the card is unchanged and its checks re-ran ok."
+  claims: "60eebe9f0b8bf76176540bb5ea3e5ba26024a6f9e0f2b267196be5591b7ad3bd"
 related: []
 ---
 
@@ -320,3 +328,4 @@ Unverified code, read from the disassembly. Selector 0x38bbfa50, __callback(byte
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
 - 2026-12-09: confirmed at block 26,438,999 for #851: the 3,000-gas CALL at 0x2ea0 is at an instruction boundary, six proxy slots zero, no owner or upgrade selector, no code-changing opcode; PQ-14 with no update path is CRITICAL whatever it holds.
+- 2026-12-12: value.whose set to users and backed by the call showing the game's open bets (task #2225).

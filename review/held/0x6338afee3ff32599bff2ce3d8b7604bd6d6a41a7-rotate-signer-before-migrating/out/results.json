@@ -1,0 +1,116 @@
+[
+ {
+  "id": "dispatch",
+  "says": "selector 0xe994e355 is dispatched to the signed-action handler",
+  "status": "ok",
+  "found": "present in 22,311 bytes"
+ },
+ {
+  "id": "ecrecover",
+  "says": "the code calls the ECDSA recovery precompile (address 1) with all remaining gas",
+  "status": "ok",
+  "found": "present in 22,311 bytes"
+ },
+ {
+  "id": "recover-owner",
+  "says": "the signature is recovered, a failed recovery reverts, and the recovered address must be set in the owner mapping (slot 0), else NOT_OWNER",
+  "status": "ok",
+  "found": "present in 22,311 bytes"
+ },
+ {
+  "id": "nonce",
+  "says": "the signer's nonce (slot-1 mapping) must rise, else NONCE_NOT_INCREASING",
+  "status": "ok",
+  "found": "present in 22,311 bytes"
+ },
+ {
+  "id": "add-owner",
+  "says": "addOwner requires the caller to be an owner and sets the argument in the owner mapping",
+  "status": "ok",
+  "found": "present in 22,311 bytes"
+ },
+ {
+  "id": "remove-owner",
+  "says": "removeOwner requires the caller to be an owner and clears the argument in the owner mapping",
+  "status": "ok",
+  "found": "present in 22,311 bytes"
+ },
+ {
+  "id": "signer-owner",
+  "says": "the recovered signing key is an owner at the block",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "sender-owner",
+  "says": "the sender of the cited transaction is an owner, which can call addOwner and removeOwner",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "signer-empty",
+  "says": "the signing key's account has no code at the block",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "no-1271",
+  "says": "no ERC-1271 isValidSignature selector in the code",
+  "status": "ok",
+  "found": "absent in 22,311 bytes"
+ },
+ {
+  "id": "no-1271-legacy",
+  "says": "no legacy isValidSignature(bytes,bytes) selector in the code",
+  "status": "ok",
+  "found": "absent in 22,311 bytes"
+ },
+ {
+  "id": "replay-today",
+  "says": "the real transaction succeeds as today",
+  "status": "ok",
+  "found": "today: succeeded"
+ },
+ {
+  "id": "replay-8151",
+  "says": "it succeeds under EIP-8151 with nobody migrating",
+  "status": "ok",
+  "found": "eip8151: succeeded"
+ },
+ {
+  "id": "replay-code",
+  "says": "it reverts under EIP-8151 when the signer has real code",
+  "status": "ok",
+  "found": "eip8151_signer_code: failed"
+ },
+ {
+  "id": "replay-delegated",
+  "says": "it succeeds when the signer holds an EIP-7702 delegation",
+  "status": "ok",
+  "found": "eip8151_signer_delegated: succeeded"
+ },
+ {
+  "id": "direct-batch",
+  "says": "0xbc73ddf0 requires the caller to be an owner and runs the batch routine 0x1e0f with no signature",
+  "status": "ok",
+  "found": "present in 22,311 bytes"
+ },
+ {
+  "id": "direct-steps",
+  "says": "0x8caeda0f requires the caller to be an owner and runs 0x0d45 then the batch routine 0x1e0f with no signature",
+  "status": "ok",
+  "found": "present in 22,311 bytes"
+ },
+ {
+  "id": "signed-batch",
+  "says": "0xf4724de3 passes the same signature check (0x09fe to 0x35ec) and then runs 0x0d45, returning to 0x04ff, the same continuation as 0x8caeda0f",
+  "status": "ok",
+  "found": "present in 22,311 bytes"
+ },
+ {
+  "id": "signed-e994",
+  "says": "after the signature check, 0xe994e355 runs the batch routine 0x1e0f",
+  "status": "ok",
+  "found": "present in 22,311 bytes"
+ }
+]

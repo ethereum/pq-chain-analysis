@@ -14,7 +14,7 @@ block: 26438999
 contract:
   address: '0x7f6a71d3da5d3adfe73607b9841a6055f70c9f4f'
   name: CoinTreasury
-  code: bytecode
+  code: verified
   code_url: https://etherscan.io/address/0x7f6a71d3da5d3adfe73607b9841a6055f70c9f4f#code
   copies: 1
 value:
@@ -285,6 +285,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: _agentAuth skips the signature for a direct agent call, else requires ECDSA.recover to return the agent, no ERC-1271 (auth-direct, auth-recover, no-1271); direct calls work (direct-ok)"
   claims: "f8d382c5ac5cb1ec137da468a2a6e706adf79881bc3ca958512ae8fdb8cceb22"
+- who: "skylenet:T-01a26bac-af94-7449-be75-3f3557f17c7c, Z.ai GLM"
+  date: 2026-12-12
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every claim checks at the block: agent EOA, ECDSA-only relay path with NotAgent on a wrong signer, and the direct call that passes"
+  claims: "4d9e40edd1752e39229fc675697751752fded0ca98fe30d9f0c20d8ac38414a9"
 related: []
 ---
 

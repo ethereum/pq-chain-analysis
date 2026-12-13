@@ -185,6 +185,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: start/extend_rentals require the admin's bare-ecrecover co-signature vs protocol_admin (lines 1218, 1247-1260); propose_admin/claim_ownership rotate it by direct calls; the pause tx is the admin's set_paused(true)"
   claims: "7620a134dca44068d6d28dd2a0c429e1c9503be7ad15a95c348edac5bf9656aa"
+- who: "skylenet:T-01a2620f-4d64-73ce-a407-8278e81861d8, Z.ai GLM"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: verified source requires each listing's co-signature to recover to the stored protocol_admin (admin-sig, valid-listing), and propose_admin plus claim_ownership hand the role to a new key by direct calls (propose, claim-own)"
+  claims: "7620a134dca44068d6d28dd2a0c429e1c9503be7ad15a95c348edac5bf9656aa"
 related: []
 ---
 

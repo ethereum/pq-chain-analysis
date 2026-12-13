@@ -66,6 +66,20 @@ checks:
   for:
   - what
   - evidence-1
+- id: root-owner-second
+  storage: '0x010a85403ddb9b5432a9c19c2ff388de13ec74cd'
+  slot: '0x76194bb3a7274ff8d2a2cea0bcaee0ea66b96734f919ad02bec6b3edd9161600'
+  is: '0x0000000000000000000000002272ecf43a7481088fa2d4ba9109804ed5a31901'
+  says: a second account of the fleet stores the same root owner in the same slot
+  for:
+  - evidence-3
+- id: root-relay
+  tx: '0x3727aa6b59d80d45d5fbbc0d70ee20c829c8ba76563ed2955b101ddcf036c387'
+  to: '0x54ceb5fee14f4d0b1a864593b92e36a79308f4b4'
+  ok: true
+  says: the fleet owner itself sent this account's type-4 delegation to 0x1ae22049
+  for:
+  - notes
 - id: execute-root
   call: '0x54ceb5fee14f4d0b1a864593b92e36a79308f4b4'
   fn: execute(address,uint256,bytes)(bytes)
@@ -126,6 +140,7 @@ the account directly and set another owner.
 
 - The account stores root owner 0x2272...1901, and its [delegate](https://etherscan.io/address/0x1ae22049f8d14b73098f392670c1d264a6adf2f4#code) compares an ecrecover result with it.
 - The root owner calls execute on the [account](https://etherscan.io/address/0x54ceb5fee14f4d0b1a864593b92e36a79308f4b4) directly; others are refused.
+- A [second fleet account](https://etherscan.io/address/0x010a85403ddb9b5432a9c19c2ff388de13ec74cd) stores the same root owner in the same slot.
 
 ## Reviewer notes
 
@@ -146,14 +161,17 @@ a root owner whose account has real code is not recovered; its direct calls stil
 - Sourcify/Blockscout for 0x1ae22049f8d14b73098f392670c1d264a6adf2f4: not verified
 - value at block 26,590,000: 0.02 ETH + 0 priced tokens = $29
 - Block 26,590,000: the account holds about 0.0205 ETH, the most of the 441 accounts delegating to 0x1ae22049 (type-4 authorizations from 2026-10-20 to 2026-12-07, read by the #557 task); the next richest hold nothing priced.
-- Six other accounts sampled at random store the same root owner, 0x2272...1901 (no code, nonce 7,954).
+- All 1,007 accounts the fleet owner relayed type-4 delegations for (1,016 txs listed on Blockscout, back to 2026-04-28) store 0x2272...1901 in the slot at block 26,590,000: 1007/1007, read one account at a time. The sweep's 441 count the accounts still running the code at the block; the 1,007 are all that ever delegated through these txs.
+- The fleet owner (no code, nonce 7,954) sent the type-4 delegation txs itself (e.g. 0x3727aa6b...c387: from the fleet owner, to the account, one authorization naming 0x1ae22049) and sweeps tokens from the accounts.
 - Read from the decompiled delegate (heimdall); no signed call was traced.
 
 ### History
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-09: judged from bytecode (task #558, row 180; also #557 row 95).
+- 2026-12-10: #1146 task (Zhipu (GLM)): enumerated the fleet — 1,007 accounts the owner relayed delegations for all store the same root owner; the owner relayed each tx itself. Question narrowed to who controls the owner.
+- 2026-12-11: second reading for #1640: every check re-read at the block; only the off-chain question of who controls the fleet owner remains.
 
 ### Questions
 
-- Do all 441 accounts share root owner 0x2272...1901, and who runs it? Six of six sampled do.
+- Who controls fleet owner 0x2272...1901? It is a plain key (no code, nonce 7,954) that relayed every delegation tx of the fleet itself and sweeps tokens; control is off-chain.

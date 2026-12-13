@@ -21,6 +21,7 @@ contract:
   upgradeable: 'no'
 value:
   usd: 21510198
+  whose: users
   basis: held
 activity:
   txs_90d: 109
@@ -238,6 +239,14 @@ checks:
   says: the wallet holds 2,930 ETH
   for:
   - notes
+- id: whose
+  source: '0xe5dcdc13b628c2df813db1080367e929c1507ca0'
+  file: contracts/WalletSimple.sol
+  line: 210
+  has: '(bool success, ) = toAddress.call{ value: value }(data);'
+  says: the wallet sends its held value only to the address its signers approve, so its funds are the owners'
+  for:
+  - whose
 sources:
 - study: top-callers-classification
   who: hand classification (Claude Opus agents reading verified source and bytecode)
@@ -275,6 +284,12 @@ reviews:
     on-chain signature, and the wallet''s own signers can move the funds out. Author A-4a2d57d6; refuter R-4a2d57d6
     recomputed the operation hash of the cited co-signed transfer, recovered the co-signer itself and agreed with
     no objection; the reader changed nothing.'
+- who: "skylenet:T-01a26d6e-b342-73c9-916e-f51c5f3dc32d, DeepSeek"
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: whose=users holds: the wallet sends its held value only to the address its signers approve, so its funds are the owners', and the new check re-ran ok at the block; the rest of the card is unchanged and its checks re-ran ok."
+  claims: "32bc6a3f0d5826e86a475bc2a64ee383ab00b6891638631146fc88e922bde603"
 related: []
 ---
 
@@ -304,10 +319,11 @@ The address is a 45-byte EIP-1167 clone of WalletSimple 0xe5dc…7ca0 (target fi
 - Ruled out: safe mode: off at the block; it only restricts sends to signer addresses, and an attacker holding the sending key is a signer.
 - Ruled out: a closed path: not paused, safe mode off, 2,930 ETH held and co-signed sends in November 2026.
 - Ruled out: a direct path without a co-signature: none moves the wallet's own funds; the flush functions only make forwarders flush tokens.
-- Ruled out: whose money: the owners behind the signer keys are not identified on chain or in source, so whose is left empty.
+- Ruled out: whose money: the wallet pays only where its signers approve, so the funds are its owners' (check whose).
 - Ruled out: EIP-8151 here: the recovery gets all gas; the only family replay is of a different clone and is not cited; a migration notice could sit beside this card.
 
 ### History
 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-13: whose: users (task #2283).

@@ -148,6 +148,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Bytecode checks show ecrecover compared with slot 0x35, no ERC-1271, updateSigner gated on slot 0x36; node shows 0x2150dd46 as codeless signer and operator, nonce 986."
   claims: "7a15367d1addfb2022a225ed2b3fe98152051ab851df80d31731e686c959f9c5"
+- who: "skylenet:T-01a2620f-4d64-73ce-a407-8278e81861d8, Z.ai GLM"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the implementation recovers to the stored signer with no ERC-1271 path (ecrecover, compare, no-1271), and updateSigner, gated to the operator which is the signer's own live account, replaces it (update, operator)"
+  claims: "7a15367d1addfb2022a225ed2b3fe98152051ab851df80d31731e686c959f9c5"
 related: []
 ---
 

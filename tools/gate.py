@@ -70,6 +70,7 @@ TRIES, PAUSE = 3, 300  # a node or a site that does not answer: 3 tries, 5 minut
 NODE = "127.0.0.1:8545"  # the archive node, through gate.yml's SSH forward
 MAINTAINERS = [m for m in os.environ.get("MAINTAINERS", "").split(",") if m]
 MARK = "<!-- pq-gate -->"
+REQUEUES, REQUEUED = 3, "main moved: the gate runs again"  # new gate runs one head gets when main moves under its merge
 KINDS = [  # a refusal's line -> its kind, the first that matches (kind): what tools/lead.py counts
     ("draft", r"^it is a draft"), ("no-merge", r"labeled `no-merge`"), ("not-listed", r"is not in `\.github/swarm-workers`"),
     ("too-big", r"more than the gate reads|at most \d+ in one pull request|requests to the node"),
@@ -80,6 +81,7 @@ KINDS = [  # a refusal's line -> its kind, the first that matches (kind): what t
     ("conflict", r"conflicts with main"), ("moved", r"pull request moved"), ("main-moved", r"main moved|no merge of it"),
     ("build", r"tools/build\.py on main"), ("queue-files", r"the queue's files"), ("merge-refused", r"GitHub refused the merge"),
     ("own-discovery", r"someone other than"), ("team-unchecked", r"names a team"),
+    ("missing-whose", r"empty `value\.whose`"), ("unrecorded-replay", r"`replay` check"),
 ]
 TEAM_CHECKS = ("source", "ref", "call")  # a check that can show a team's name: its verified line, its own pages, the chain
 
@@ -183,12 +185,32 @@ def level(text: str) -> str:
     return str(split(text)[0].get("status") or "")
 
 
-def first_author(repo: str, path: str) -> str:
-    """The login whose pull request first put PATH on main; "" when that cannot be told."""
-    shas = gh("api", "-X", "GET", f"repos/{repo}/commits", "-f", "sha=main", "-f", f"path={path}", "-f", "per_page=100", "--paginate",
-              "--jq", ".[].sha").split()
-    pulls = json.loads(gh("api", f"repos/{repo}/commits/{shas[-1]}/pulls")) if shas else []
-    return pulls[0]["user"]["login"] if pulls else ""
+def first_author(repo: str, path: str, ref: str = "HEAD", root: Path = ROOT, pr_author=None) -> str:
+    """The login whose pull request first put on main (REF) a triage entry or card for the contract and issue of PATH
+    (a file on REF): the oldest merge on main's first-parent line that added `triage/` or `findings/*-<first 8 hex of
+    the address>-<issue>.md` for that address, whatever renames and rewrites came since; "" when that cannot be told.
+    Not GitHub's commits of PATH and their pull requests: GitHub links no pull request to the commit that filed the
+    three Fluid vault entries of #1511, so the rule read their confirmers' moves as own discoveries (#1724).
+    PR_AUTHOR: a pull request's number -> its author's login (default: GitHub's)."""
+    run = lambda *a: subprocess.run(["git", "-C", str(root), *a], capture_output=True, text=True, errors="replace").stdout
+    who = pr_author or (lambda n: json.loads(gh("api", f"repos/{repo}/pulls/{n}"))["user"]["login"])
+    addr, stem = address(run("show", f"{ref}:{path}")), Path(path).stem
+    at = stem.find(f"-{addr[2:10]}-") if re.fullmatch(r"0x[0-9a-f]{40}", addr) else -1
+    if at < 0:
+        return ""
+    name = f"*-{addr[2:10]}-{stem[at + 10:]}.md"
+    log = run("log", "--first-parent", "--diff-merges=first-parent", "--diff-filter=A", "--format=%x00%H %s", "--name-only", ref,
+              "--", f"triage/{name}", f"findings/{name}")
+    for entry in reversed(log.split("\x00")[1:]):  # oldest first
+        head, *added = [x for x in entry.splitlines() if x]
+        sha, subject = head.split(" ", 1)
+        if not any(address(run("show", f"{sha}:{p}")) == addr for p in added):
+            continue  # another contract whose address starts the same
+        if m := re.match(r"Merge pull request #(\d+) from ", subject):
+            return who(int(m.group(1)))
+        pulls = json.loads(gh("api", f"repos/{repo}/commits/{sha}/pulls"))  # an owner's commit straight on main
+        return pulls[0]["user"]["login"] if pulls else ""
+    return ""
 
 
 def queue(ref: str = "HEAD") -> set[str]:
@@ -224,14 +246,15 @@ def same_claims(a: str, b: str) -> bool:
 
 
 def blockers(author: str, draft: bool, labels: set[str], files: list[dict], new: dict[str, str], old: dict[str, str],
-             allowed: set[str], rows: set[str], held: set[str] | None = None, count: int | None = None, finder=None) -> list[str]:
+             allowed: set[str], rows: set[str], held: set[str] | None = None, count: int | None = None, finder=None,
+             replays: dict | None = None) -> list[str]:
     """Why the gate must not merge, from the pull request's files alone. FILES as GitHub lists them (status, filename,
     previous_filename); NEW: path -> text as the pull request leaves it, for every card and triage entry it adds or
     changes; OLD: path -> text on main, for every card and triage entry it removes, renames or changes; ROWS: the
     addresses of the study's queue on main (queue()); HELD: the lanes whose task the author holds (lanes_held(); None:
     not asked, and the lane rule is not applied); COUNT: how many files GitHub says the pull request changes; FINDER:
-    a path on main -> the login whose pull request first put it there (first_author; None: the discovery rule is not
-    applied)."""
+    a path on main -> the login whose pull request first filed its contract and issue there (first_author; None: the
+    discovery rule is not applied); REPLAYS: tx -> {run: ok}, the public record of the fork engine's runs (default: REPLAYS)."""
     why = []
     if draft:
         why.append("it is a draft")
@@ -282,6 +305,24 @@ def blockers(author: str, draft: bool, labels: set[str], files: list[dict], new:
         why.append("a card that enters findings/ (checked with a node), or whose claims change, records no check of its claims as they "
                    "are now: run `uv run tools/verify_card.py --card FILE --stamp WHO` on each (SWARM.md, \"Acceptance rules\"): "
                    + ", ".join(f"`{p}`" for p in unchecked[:10]))
+    unowned = sorted(p for p, t in cards.items() if level(t) in ("confirmed", "reproduced")
+                     and (p in entering or not same_claims(before[p], t))
+                     and str((split(t)[0].get("value") or {}).get("usd")) != "0"  # holds nothing: `whose` has nothing to describe (#2282)
+                     and not str((split(t)[0].get("value") or {}).get("whose") or "").strip())
+    if unowned:
+        why.append("a confirmed or reproduced card that enters findings/ or changes its claims holds value (`value.usd` is not 0) "
+                   "and has empty `value.whose`: fill `whose` (whose money that value is, by its `basis`), backed by a check whose "
+                   "`for` names `whose`, or keep the card a candidate with the question: "
+                   + ", ".join(f"`{p}`" for p in unowned[:10]))
+    record = REPLAYS if replays is None else replays
+    unrun = sorted((p, c["id"]) for p, t in cards.items() if level(t) in ("confirmed", "reproduced")
+                   and (p in entering or not same_claims(before[p], t))
+                   for c in split(t)[0].get("checks") or []
+                   if isinstance(c, dict) and c.get("replay") and c.get("run") not in record.get(str(c["replay"]).lower(), {}))
+    if unrun:
+        why.append("a confirmed or reproduced card that enters findings/ or changes its claims has a `replay` check that no public record "
+                   "holds a run of (`tools/verify.py` reports it as not re-run, so nobody can check it): keep the card a candidate, or drop "
+                   "the claim it backs: " + ", ".join(f"`{p}` (check `{i}`)" for p, i in unrun[:10]))
     # a team name this pull request sets or changes, on a card or a triage entry: what it was on main (the same file, or
     # the triage entry a card enters from), against what it is now (LEAD.md, "Team names")
     prior = {p: before[p] if p in before else old.get(f"triage/{Path(p).stem}.md", "") if p in entering else "" for p in new}
@@ -512,6 +553,23 @@ def refuse(repo: str, n: int, head: str, why: list[str], force: bool = False) ->
     status(repo, head, "failure", why[0])
 
 
+def requeue(repo: str, n: int, head: str, statuses: list[dict], why: str, force: bool = False) -> bool:
+    """When main moved under a merge whose checks hold: one new gate run for the same head (gate.yml's
+    workflow_dispatch), said on the pull request, unless REQUEUES were already queued for this head (counted from its
+    statuses, as GitHub lists them). False when it queued none: the caller refuses (issue #1489)."""
+    done = sum(1 for s in statuses if s.get("context") == "gate" and (s.get("description") or "").startswith(REQUEUED))
+    if done >= REQUEUES:
+        return False
+    try:
+        gh("workflow", "run", "gate.yml", "-R", repo, "--ref", "main", "-f", f"pr={n}")
+    except GhError:
+        return False
+    status(repo, head, "pending", f"{REQUEUED} ({done + 1} of {REQUEUES})")
+    comment(repo, n, f"**Gate:** not merged yet: {why}. Every check held; the gate runs again on this commit by itself "
+                     f"({done + 1} of {REQUEUES}), and nobody needs to comment `/verify`.", force=force)
+    return True
+
+
 def node_checks(new: dict[str, str], tries: int = TRIES) -> list[str]:
     """What the archive node contradicts in these cards and triage entries, or why it could not be asked."""
     if log_windows(new) > MAX_LOG_WINDOWS:
@@ -578,12 +636,14 @@ def run(n: int, dry: bool) -> int:
 def merge(n: int, head: str) -> int:
     """The merge of a pull request whose checks hold at HEAD (gate.yml's `merge` job, which runs one at a time): main's
     rules on a local merge into main as it is now, then the merge, unless main moved meanwhile (an owner's merge):
-    then once more. A merge job that waited its turn while a newer gate run took up the same pull request, or while
-    the pull request moved, ends at once: the newer run answers (issue #312)."""
+    then once more. When main moved three times, or GitHub refuses the merge because main moved, the gate runs again
+    on the same head (requeue), up to REQUEUES times. A merge job that waited its turn while a newer gate run took up
+    the same pull request, or while the pull request moved, ends at once: the newer run answers (issue #312)."""
     repo = os.environ.get("GITHUB_REPOSITORY") or gh("repo", "view", "--json", "nameWithOwner", "-q", ".nameWithOwner").strip()
     allowed = workers((ROOT / ".github" / "swarm-workers").read_text(encoding="utf-8"))
     verify = os.environ.get("COMMENT", "").split()[:1] == ["/verify"]  # always answer an explicit `/verify` (#237)
-    if superseded(gh_list(f"repos/{repo}/commits/{head}/statuses", "{context, target_url, created_at}", "per_page=100"), run_url()):
+    statuses = gh_list(f"repos/{repo}/commits/{head}/statuses", "{context, target_url, created_at, description}", "per_page=100")
+    if superseded(statuses, run_url()):
         print("a newer gate run took up this pull request: it answers, and merges it if its checks hold; this run ends")
         return 0
     for _ in range(3):
@@ -600,12 +660,18 @@ def merge(n: int, head: str) -> int:
         if gh("api", f"repos/{repo}/branches/main", "--jq", ".commit.sha").strip() == main:
             break
     else:
-        refuse(repo, n, head, ["main moved three times while this was judged against it: comment `/verify` to try again"], force=verify)
+        if not requeue(repo, n, head, statuses, "main moved three times while this was judged against it", verify):
+            refuse(repo, n, head, ["main moved three times while this was judged against it: comment `/verify` to try again"], force=verify)
         return 0
     gh("pr", "review", str(n), "-R", repo, "--approve", "--body", "The gate's checks hold: see its comment.")
     try:
         gh("pr", "merge", str(n), "-R", repo, "--merge", "--match-head-commit", head)
     except GhError as e:
+        if json.loads(gh("api", f"repos/{repo}/pulls/{n}"))["head"]["sha"] != head:
+            return 0  # pushed to while main's rules ran: GitHub judges the new head (its checks pending), and the gate runs on it
+        if (("Base branch was modified" in str(e) or "base branch policy prohibits" in str(e))
+                and requeue(repo, n, head, statuses, "GitHub refused the merge of this commit for a moment (main moved, or its checks were being re-read)", verify)):
+            return 0
         refuse(repo, n, head, [f"every check holds, but GitHub refused the merge: {str(e)[:300]}"], force=verify)
         return 1
     for wf in ("pages.yml", "check.yml"):  # a merge by the workflow's token starts no workflow
@@ -629,7 +695,7 @@ def local(login: str | None, ref: str | None) -> int:
     try:
         login = login or gh("api", "user", "--jq", ".login").strip()
         repo = re.search(r"github\.com[:/](.+?)(?:\.git)?$", git("remote", "get-url", ref.split("/")[0]).strip()).group(1)
-        held, finder = lanes_held(repo, login), lambda p: first_author(repo, p)
+        held, finder = lanes_held(repo, login), lambda p: first_author(repo, p, ref)
     except (OSError, subprocess.CalledProcessError, GhError, AttributeError):
         skipped.append("whether you hold the lane whose files you change, and who filed the discoveries you confirm (needs `gh`, logged in)"
                        + ("" if login else "; whether you are listed (--as LOGIN)"))
@@ -671,6 +737,10 @@ def selftest() -> int:
     rerated = card.replace("severity: HIGH", "severity: MEDIUM")
     booked = card.replace("\nrelated: []\n", "\nrelated: [some-other-card]\n")
     assert rerated != card and booked != card, "selftest is out of date: the example card's severity and related lines"
+    missing_whose = example.replace("  whose: users\n", "  whose:\n")
+    assert missing_whose != example, "selftest is out of date: the example card's whose line"
+    unowned = stamped(missing_whose, "someone", ok_, "test")
+    unowned_changed = stamped(missing_whose.replace("severity: HIGH", "severity: MEDIUM"), "someone", ok_, "test")
     ok = {"someone"}
     f = lambda status, path, prev=None: {"status": status, "filename": path, "previous_filename": prev}
     lane = [f("modified", "review/state/reader-10.tsv"), f("modified", "review/ledger/reader-10.tsv")]
@@ -713,9 +783,54 @@ def selftest() -> int:
          {f"findings/c{i}.md": card for i in range(MAX_CARDS + 1)}, {}, "at most"),
     ]
     wrong = []
+    for status in ("confirmed", "reproduced"):
+        for empty in ("  whose:\n", "", '  whose: ""\n', '  whose: "  "\n'):
+            text = stamped(missing_whose.replace("status: confirmed", f"status: {status}").replace("  whose:\n", empty),
+                           "someone", ok_, "test")
+            cases.append((f"an entering {status} card with empty whose ({empty!r})", [f("added", "findings/a.md")],
+                          {"findings/a.md": text}, {}, "empty `value.whose`"))
+    cases += [
+        ("changed claims with empty whose", [f("modified", "findings/a.md")],
+         {"findings/a.md": unowned_changed}, {"findings/a.md": unowned}, "empty `value.whose`"),
+        ("a candidate confirmed with empty whose", [f("modified", "findings/a.md")],
+         {"findings/a.md": unowned}, {"findings/a.md": missing_whose.replace("status: confirmed", "status: candidate")}, "empty `value.whose`"),
+        ("a triage card entering with empty whose", [f("renamed", "findings/a.md", "triage/a.md")],
+         {"findings/a.md": unowned}, {"triage/a.md": missing_whose}, "empty `value.whose`"),
+        ("a candidate entering with empty whose", [f("added", "findings/a.md")],
+         {"findings/a.md": stamped(missing_whose.replace("status: confirmed", "status: candidate"), "someone", ok_, "test")}, {}, None),
+        ("a triage entry with empty whose", [f("added", "triage/a.md")], {"triage/a.md": missing_whose}, {}, None),
+        ("a confirmed card that holds nothing, entering with empty whose", [f("added", "findings/a.md")],
+         {"findings/a.md": stamped(missing_whose.replace("  usd: 36707185\n", "  usd: 0\n"), "someone", ok_, "test")}, {}, None),
+        ("bookkeeping with empty whose", [f("modified", "findings/a.md")],
+         {"findings/a.md": unowned.replace("related: []", "related: [some-other-card]")}, {"findings/a.md": unowned}, None),
+        ("renaming with empty whose", [f("renamed", "findings/b.md", "findings/a.md")],
+         {"findings/b.md": unowned}, {"findings/a.md": unowned}, None),
+        ("an untouched card with empty whose", [f("added", "code/a.sol")], {}, {"findings/a.md": unowned}, None),
+    ]
     for name, files, new, old, expect in cases:
         why = blockers("someone" if "not in the list" not in name else "stranger", False, set(), files, new, old, ok, {row},
                        {"reader-10"} if "without a lane" not in name else set(), finder=lambda p: "its-finder")
+        if (expect is None and why) or (expect is not None and not any(expect in w for w in why)):
+            wrong.append(f"{name}: {why}")
+        wrong += [f"{name}: a refusal of no kind: {w}" for w in why if kind(w) == "other"]
+    tx = "0x" + "ab" * 32
+    run = f'checks:\n- id: replayed\n  replay: "{tx}"\n  run: eip8151\n  ok: false\n  says: the trade fails with code at the signer\n  for: [notes]\n'
+    replayed = stamped(example.replace("checks:\n", run, 1), "someone", ok_, "test")
+    assert replayed != card, "selftest is out of date: the example card's checks line"
+    replayed_changed = stamped(example.replace("checks:\n", run, 1).replace("severity: HIGH", "severity: MEDIUM"), "someone", ok_, "test")
+    replayed_booked = replayed.replace("\nrelated: []\n", "\nrelated: [some-other-card]\n")
+    replayed_candidate = stamped(example.replace("checks:\n", run, 1).replace("status: confirmed", "status: candidate"), "someone", ok_, "test")
+    for name, files, new, old, record, expect in [
+        ("a confirmed card entering with a replay no record holds", [f("added", "findings/a.md"), *lane], {"findings/a.md": replayed}, {}, {}, "`replay` check"),
+        ("... whose transaction the record holds, another run", [f("added", "findings/a.md"), *lane], {"findings/a.md": replayed}, {}, {tx: {"today": True}}, "`replay` check"),
+        ("... whose run the record holds", [f("added", "findings/a.md"), *lane], {"findings/a.md": replayed}, {}, {tx: {"eip8151": False}}, None),
+        ("a candidate entering with a replay no record holds", [f("added", "findings/a.md"), *lane], {"findings/a.md": replayed_candidate}, {}, {}, None),
+        ("a confirmed card whose claims change, replay unrecorded", [f("modified", "findings/a.md")],
+         {"findings/a.md": replayed_changed}, {"findings/a.md": replayed}, {}, "`replay` check"),
+        ("a confirmed card whose bookkeeping changes, replay unrecorded", [f("modified", "findings/a.md")],
+         {"findings/a.md": replayed_booked}, {"findings/a.md": replayed}, {}, None),
+    ]:
+        why = blockers("someone", False, set(), files, new, old, ok, {row}, {"reader-10"}, finder=lambda p: "its-finder", replays=record)
         if (expect is None and why) or (expect is not None and not any(expect in w for w in why)):
             wrong.append(f"{name}: {why}")
         wrong += [f"{name}: a refusal of no kind: {w}" for w in why if kind(w) == "other"]
@@ -732,6 +847,47 @@ def selftest() -> int:
         why = blockers("someone", False, set(), files, new, old, ok, {row}, set(), finder=lambda p: finder)
         if (expect is None and why) or (expect is not None and not any(expect in w for w in why)):
             wrong.append(f"{name}: {why}")
+    # who filed a discovery, from main's history (first_author), as for fluidvaultt1-e6214008 (#1724): skylenet filed it
+    # (#1511), CPerezz's correction renamed and rewrote it so that git sees a new file (#1646), then moved it (#1651)
+    d = Path(tempfile.mkdtemp(prefix="pq-gate-finder-"))
+    try:
+        def g(*a):
+            return subprocess.run(["git", "-C", str(d), *a], check=True, capture_output=True, text=True).stdout
+        def pull(n: int, login: str, writes: dict[str, str | None]) -> None:
+            g("switch", "-q", "-c", f"pr{n}", "main")
+            for p, t in writes.items():
+                (d / p).parent.mkdir(parents=True, exist_ok=True)
+                (d / p).write_text(t) if t is not None else (d / p).unlink()
+            g("add", "-A")
+            g("commit", "-q", "-m", f"pull request {n}")
+            g("switch", "-q", "main")
+            g("merge", "-q", "--no-ff", f"pr{n}", "-m", f"Merge pull request #{n} from {login}/work-{n}")
+        g("init", "-q", "-b", "main")
+        g("config", "user.email", "a@example.com")
+        g("config", "user.name", "a")
+        g("commit", "-q", "--allow-empty", "-m", "base")
+        x = "fluidvaultt1-11111111-oracle-committee-price"
+        stub = found.split("\n---\n", 1)[0] + "\n---\n" + "".join(f"the finder's line {i}\n" for i in range(300))
+        pull(1511, "skylenet", {"triage/fluidvault-11111111-oracle-committee-price.md": stub})
+        pull(1646, "ethereum", {"triage/fluidvault-11111111-oracle-committee-price.md": None, f"triage/{x}.md": found})
+        y = "fluidvaultt1-22222222-oracle-committee-price"
+        pull(1700, "ethereum", {f"triage/{y}.md": found.replace("0x" + "1" * 40, "0x" + "2" * 40)})
+        if "R" in g("diff", "--name-status", "-M", "pr1511", "pr1646"):
+            wrong.append("selftest is out of date: the correction must be too big for git to see a rename")
+        authors = {1511: "skylenet", 1646: "CPerezz", 1700: "CPerezz"}
+        for name, who, path, expect in [
+            ("someone else confirms a discovery whose entry they rewrote", "CPerezz", x, None),
+            ("its finder confirms a discovery that someone else rewrote", "skylenet", x, "someone other than"),
+            ("its finder confirms a discovery nobody else touched", "CPerezz", y, "someone other than"),
+        ]:
+            confirmed = alone.replace("0x" + "1" * 40, "0x" + ("1" if path == x else "2") * 40)
+            why = blockers(who, False, set(), [f("renamed", f"findings/{path}.md", f"triage/{path}.md")], {f"findings/{path}.md": confirmed},
+                           {f"triage/{path}.md": g("show", f"main:triage/{path}.md")}, {who.lower()}, {row}, set(),
+                           finder=lambda p: first_author("o/r", p, "main", d, authors.get))
+            if (expect is None and why) or (expect is not None and not any(expect in w for w in why)):
+                wrong.append(f"{name}: {why}")
+    finally:
+        shutil.rmtree(d, ignore_errors=True)
     # team names: a card or triage entry that sets or changes `contract.project` carries a check of the name
     def teamed(text: str, name: str, check: str = "") -> str:
         out = text.replace("\n  project:\n", f"\n  project: {name}\n", 1).replace("\nchecks:\n", "\nchecks:\n" + check, 1)
@@ -914,6 +1070,45 @@ def selftest() -> int:
         globals()["gh"] = real_gh2
         for k, v in env_before.items():
             os.environ.pop(k, None) if v is None else os.environ.__setitem__(k, v)
+    # when main moves under a merge whose checks hold, the gate queues itself again for the same head, a few times
+    # (issue #1489); GitHub's other refusals still refuse
+    real = {k: globals()[k] for k in ("gh", "gh_list", "merged", "workers")}
+    env_before = {k: os.environ.get(k) for k in ("GITHUB_RUN_ID", "GITHUB_REPOSITORY", "COMMENT")}
+    for k in env_before:
+        os.environ.pop(k, None)
+    os.environ["GITHUB_REPOSITORY"] = "o/r"
+    queued = lambda k: {"context": "gate", "target_url": f"r{k}", "created_at": f"2026-12-09T00:0{k}:00Z",
+                        "description": f"main moved: the gate runs again ({k} of 3)"}
+    for case, before, moves, refusal, want_run, want_exit in [
+        ("main moved three times", [], True, None, True, 0),
+        ("main moved three times on its third new run", [queued(1), queued(2), queued(3)], True, None, False, 0),
+        ("GitHub: Base branch was modified", [queued(1)], False, "GraphQL: Base branch was modified. Review and try the merge again.", True, 0),
+        ("GitHub refused for another reason", [], False, "GraphQL: Pull request is not mergeable", False, 1),
+    ]:
+        calls = []
+        def fake_gh(*a, body=None, moves=moves, refusal=refusal):
+            calls.append((a, body))
+            if a[:2] == ("api", "repos/o/r/pulls/7"):
+                return json.dumps({"head": {"sha": "c" * 40}, "state": "open", "user": {"login": "alice"}, "draft": False, "labels": []})
+            if a[:2] == ("api", "repos/o/r/branches/main"):
+                return ("e" if moves else "d") * 40
+            if a[:2] == ("pr", "merge") and refusal:
+                raise GhError(f"gh pr merge 7: {refusal}")
+            return ""
+        globals().update(gh=fake_gh, gh_list=lambda path, *x, before=before: before if path.endswith("/statuses") else [],
+                         merged=lambda repo, n, head: (None, [], "d" * 40), workers=lambda text: {"alice"})
+        try:
+            code = merge(7, "c" * 40)
+            ran = [a for a, _ in calls if a[:3] == ("workflow", "run", "gate.yml")]
+            failed = [b["description"] for _, b in calls if b and b.get("state") == "failure"]
+            if bool(ran) != want_run or (ran and "pr=7" not in ran[0]) or bool(failed) == want_run or code != want_exit:
+                wrong.append(f"merge() on {case}: new gate run {ran}, refused {failed}, exit {code}")
+        except Exception as e:
+            wrong.append(f"merge() on {case}: {type(e).__name__}: {e}")
+        finally:
+            globals().update(real)
+    for k, v in env_before.items():
+        os.environ.pop(k, None) if v is None else os.environ.__setitem__(k, v)
     print("\n".join(wrong) if wrong else "selftest passed")
     return 1 if wrong else 0
 

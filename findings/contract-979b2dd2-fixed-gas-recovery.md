@@ -2,7 +2,7 @@
 id: contract-979b2dd2-fixed-gas-recovery
 format: 2
 title: Game's oracle proof check fails for everyone once EIP-8151 is live
-status: confirmed
+status: candidate
 severity: CRITICAL
 justification: Every proof-carrying oracle callback reverts under EIP-8151, and no upgrade or setting can change
   the gas.
@@ -281,6 +281,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Its proof check calls address 1 with a literal 3,000 gas (PUSH2 0x0bb8 at 0x3567, CALL at 0x356a); six proxy slots are empty and no upgrade, delegatecall or owner setting can change it."
   claims: "fb083133d8a9e0d4284c3ddcc192f88926a4fbf903606fe2d89279196f2142a1"
+- who: "skylenet:T-01a26ca1-4e26-7438-8094-b2314e0230d4, DeepSeek"
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: candidate: every stated claim holds; value.whose could not be established from the code and the chain, so it is empty and the open question records what is missing."
+  claims: "35257de6f155b12ed9bfa546c7f542847d0847f50bec983ba96483a74f30d2a0"
 related: []
 ---
 
@@ -314,4 +320,8 @@ Unverified code (name() returns 以太红包). __callback(bytes32,string,bytes) 
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
-- 2026-12-09: confirmed at block 26,438,999 for #851: the 3,000-gas CALL at 0x356a is at an instruction boundary, six proxy slots zero, no upgrade selector, no code-changing opcode and no owner function that touches the gas; PQ-14 with no update path is CRITICAL whatever it holds.
+- 2026-12-09: confirmed for #851; the fixed gas and the absent update path hold.
+
+### Questions
+
+- Whose money does the game hold? Its code is unverified bytecode and it holds nothing at the block; no call or source shows a player, a pot or a deposit path.

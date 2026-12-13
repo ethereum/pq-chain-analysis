@@ -1,0 +1,44 @@
+[
+ {
+  "id": "no-1271",
+  "says": "the implementation has no ERC-1271 call path",
+  "status": "ok",
+  "found": "0x1626ba7e absent"
+ },
+ {
+  "id": "owner-eoa",
+  "says": "the owner key has no code, so under EIP-8151 only the price of its recovery changes",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "owner-set",
+  "says": "the owner the claim checks is that key",
+  "status": "ok",
+  "found": "0x32d1550efcf63edd8f570b8418ac7c21fc6785e8"
+ },
+ {
+  "id": "claim-sel",
+  "says": "the replayed transaction's function is in the implementation",
+  "status": "ok",
+  "found": "0x17ca7810 present"
+ },
+ {
+  "id": "eth-zero",
+  "says": "the proxy holds no ETH at the block",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "builtin",
+  "says": "the recovery is the ecrecover builtin with no gas amount given",
+  "status": "ok",
+  "found": "lib/openzeppelin-contracts/contracts/utils/cryptography/ECDSA.sol lines 142-142: address signer = ecrecover(hash, v, r, s);"
+ },
+ {
+  "id": "mint-user",
+  "says": "the claim mints to the recipient",
+  "status": "ok",
+  "found": "src/HypersnapBridge.sol lines 218-218: _mint(recipient, amount);"
+ }
+]

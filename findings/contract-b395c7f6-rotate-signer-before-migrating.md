@@ -13,8 +13,9 @@ as_of: 2026-11-18
 block: 26438999
 contract:
   address: '0xb395c7f6e936e3d6ae96ab31e3f69ad37328ceb3'
-  code: decompiled
-  code_url: code/0x4cf80c4cc5cdf5ee21c580527f121e4845ff3dc62381cd19166b3dd7d889effb.sol
+  name: wQUIL
+  code: verified
+  code_url: https://etherscan.io/address/0xb395c7f6e936e3d6ae96ab31e3f69ad37328ceb3#code
   copies: 2
   family: de764465c1e85ca50f85699488455986
   admin: '0xcf2d5f810bbcebeed285920b08fa5f5c7c9d326f'
@@ -26,7 +27,7 @@ activity:
 impact: liveness
 action: Hand ownership with setOwner to an account without code, keep an EIP-7702 delegation, or sell only by mintTo
   before moving to real code.
-evidence_level: bytecode
+evidence_level: source
 checks:
 - id: name
   call: '0xb395c7f6e936e3d6ae96ab31e3f69ad37328ceb3'
@@ -73,22 +74,26 @@ checks:
   for:
   - evidence-3
   - what
-- id: sel-msig
-  selector: '0xb395c7f6e936e3d6ae96ab31e3f69ad37328ceb3'
-  fn: mintWithSignature((address,address,uint256,uint256,address,uint128,uint128,bytes32),bytes)
-  says: the signed mint is in this code
+- id: src-msig
+  source: '0xb395c7f6e936e3d6ae96ab31e3f69ad37328ceb3'
+  file: '@thirdweb-dev/contracts/base/ERC20SignatureMint.sol'
+  line: 50
+  has: function mintWithSignature(
+  says: the verified source has the signed mint
   for:
   - evidence-1
   - what
-- id: rec-here
-  bytecode: '0xb395c7f6e936e3d6ae96ab31e3f69ad37328ceb3'
-  has: 602081039080840390855afa
-  says: this code itself recovers with a STATICCALL to address 1
+- id: src-ecrecover
+  source: '0xb395c7f6e936e3d6ae96ab31e3f69ad37328ceb3'
+  file: '@thirdweb-dev/contracts/external-deps/openzeppelin/utils/cryptography/ECDSA.sol'
+  line: 139
+  has: address signer = ecrecover(hash, v, r, s);
+  says: the code recovers the request's signer with ecrecover
   for:
   - evidence-1
   - what
 - id: src-signer-owner
-  source: '0x8143182a775c54578c8b7b3ef77982498866945d'
+  source: '0xb395c7f6e936e3d6ae96ab31e3f69ad37328ceb3'
   file: '@thirdweb-dev/contracts/base/ERC20SignatureMint.sol'
   lines:
   - 75
@@ -99,7 +104,7 @@ checks:
   - evidence-2
   - what
 - id: src-msig-pay
-  source: '0x8143182a775c54578c8b7b3ef77982498866945d'
+  source: '0xb395c7f6e936e3d6ae96ab31e3f69ad37328ceb3'
   file: '@thirdweb-dev/contracts/base/ERC20SignatureMint.sol'
   line: 62
   has: _collectPriceOnClaim(_req.primarySaleRecipient, _req.currency, _req.price);
@@ -108,7 +113,7 @@ checks:
   - evidence-2
   - what
 - id: src-pay-from-caller
-  source: '0x8143182a775c54578c8b7b3ef77982498866945d'
+  source: '0xb395c7f6e936e3d6ae96ab31e3f69ad37328ceb3'
   file: '@thirdweb-dev/contracts/base/ERC20SignatureMint.sol'
   line: 98
   has: CurrencyTransferLib.transferCurrency(_currency, msg.sender, saleRecipient, _price);
@@ -117,7 +122,7 @@ checks:
   - evidence-2
   - what
 - id: src-canmint-owner
-  source: '0x8143182a775c54578c8b7b3ef77982498866945d'
+  source: '0xb395c7f6e936e3d6ae96ab31e3f69ad37328ceb3'
   file: '@thirdweb-dev/contracts/base/ERC20Base.sol'
   lines:
   - 49
@@ -127,7 +132,7 @@ checks:
   for:
   - action
 - id: src-multicall
-  source: '0x8143182a775c54578c8b7b3ef77982498866945d'
+  source: '0xb395c7f6e936e3d6ae96ab31e3f69ad37328ceb3'
   file: '@thirdweb-dev/contracts/extension/Multicall.sol'
   lines:
   - 28
@@ -137,7 +142,7 @@ checks:
   for:
   - notes
 - id: src-verify
-  source: '0x8143182a775c54578c8b7b3ef77982498866945d'
+  source: '0xb395c7f6e936e3d6ae96ab31e3f69ad37328ceb3'
   file: '@thirdweb-dev/contracts/extension/SignatureMintERC20.sol'
   lines:
   - 27
@@ -147,7 +152,7 @@ checks:
   for:
   - what
 - id: src-setowner
-  source: '0x8143182a775c54578c8b7b3ef77982498866945d'
+  source: '0xb395c7f6e936e3d6ae96ab31e3f69ad37328ceb3'
   file: '@thirdweb-dev/contracts/extension/Ownable.sol'
   lines:
   - 41
@@ -158,7 +163,7 @@ checks:
   - action
   - justification
 - id: src-cansetowner
-  source: '0x8143182a775c54578c8b7b3ef77982498866945d'
+  source: '0xb395c7f6e936e3d6ae96ab31e3f69ad37328ceb3'
   file: '@thirdweb-dev/contracts/base/ERC20Base.sol'
   lines:
   - 103
@@ -630,6 +635,12 @@ reviews:
     transfer found 2024-08-24; 37 holders. The owner can setOwner. LOW -> INFORMATIONAL PQ-17, liveness, candidate.
     The author first removed it under the automation ruling; a refuter showed the paid mint is a different act;
     the author rewrote it as a dormant notice; the same refuter agreed.'
+- who: "parithosh:01a25f3a-cd7a, Zhipu (GLM)"
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks ok: the verified source recovers the mint request's signer with ecrecover and requires owner(), the owner is a live code-less key that can setOwner, and the signed mint was never used."
+  claims: "4e6f0513e753b8634d96ba28748490e0a18111b45a7aa514100475cdd1a74849"
 related: []
 ---
 
@@ -639,15 +650,15 @@ QAT mints to a paying buyer only on a request its owner signed, recovered by ECD
 
 ## Evidence
 
-- [Runtime code](https://etherscan.io/address/0xb395c7f6e936e3d6ae96ab31e3f69ad37328ceb3#code) has the signed mint and recovers with ecrecover; it holds no ERC-1271 selector.
-- [The same code, verified at wQUIL](https://etherscan.io/address/0x8143182a775c54578c8b7b3ef77982498866945d#code), takes the buyer's price and accepts only a request whose signer is the owner.
+- [Verified source](https://etherscan.io/address/0xb395c7f6e936e3d6ae96ab31e3f69ad37328ceb3#code) has the signed mint and recovers with ecrecover; it holds no ERC-1271 selector.
+- [Verified source](https://etherscan.io/address/0xb395c7f6e936e3d6ae96ab31e3f69ad37328ceb3#code): the signed mint takes the buyer's price in the same call and accepts only a request whose signer is the owner.
 - [The only mint](https://etherscan.io/tx/0xbcdff0025db2f1d1219bb986f565727d051d8bcde98eabb2ffa437bedf8ce526) was the owner's mintTo of the whole supply on 2024-08-14.
 
 ## Reviewer notes
 
 ### Mechanism
 
-Unverified here; 0x8143182a775c54578c8b7b3ef77982498866945d (wQUIL, verified on Sourcify) has runtime code of the same 11,197 bytes, differing byte-wise only in immutables and the metadata hash; both are thirdweb ERC20SignatureMint tokens. mintWithSignature (ERC20SignatureMint lines 50-68) lets any caller submit a mint request: verify (SignatureMintERC20 lines 27-28) recovers its EIP-712 hash with ECDSA and accepts it only if the signer is owner() (lines 75-76) and the uid is unused; the call then collects the request's price from the caller to the sale recipient (lines 62, 85-99) and mints the quantity to req.to. mintTo (ERC20Base lines 49-50, 93-94) is the owner's own mint and takes no payment, so it cannot replace a buyer's paid mint. setOwner (Ownable lines 41-46) lets the owner hand ownership, and with it the signing role, to another account without a signature. If the owner's account takes real code, every request it signed, issued or not, stops recovering to it. The owner 0xcf2d5f810bbcebeed285920b08fa5f5c7c9d326f has no code and nonce 12; it holds 974,249,154.16 of the 999,999,999 QAT.
+Verified here (contracts/wQUIL.sol, a thin wrapper over the thirdweb ERC20SignatureMint stack, on Etherscan); the copy wQUIL 0x8143182a775c54578c8b7b3ef77982498866945d (verified on Sourcify) runs runtime code of the same 11,197 bytes, differing byte-wise only in immutables and the metadata hash; both are thirdweb ERC20SignatureMint tokens. mintWithSignature (ERC20SignatureMint lines 50-68) lets any caller submit a mint request: verify (SignatureMintERC20 lines 27-28) recovers its EIP-712 hash with ECDSA and accepts it only if the signer is owner() (lines 75-76) and the uid is unused; the call then collects the request's price from the caller to the sale recipient (lines 62, 85-99) and mints the quantity to req.to. mintTo (ERC20Base lines 49-50, 93-94) is the owner's own mint and takes no payment, so it cannot replace a buyer's paid mint. setOwner (Ownable lines 41-46) lets the owner hand ownership, and with it the signing role, to another account without a signature. If the owner's account takes real code, every request it signed, issued or not, stops recovering to it. The owner 0xcf2d5f810bbcebeed285920b08fa5f5c7c9d326f has no code and nonce 12; it holds 974,249,154.16 of the 999,999,999 QAT.
 
 ### Checks
 
@@ -663,3 +674,4 @@ Unverified here; 0x8143182a775c54578c8b7b3ef77982498866945d (wQUIL, verified on 
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-03: reviewed again and rewritten from checks that were re-run.
+- 2026-12-13: the code re-read as verified source (Routescan); bytecode and selector checks replaced with source checks.

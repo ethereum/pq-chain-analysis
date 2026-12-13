@@ -20,6 +20,7 @@ contract:
   admin: '0x8a462a861e34939157c61d478e959dc18152fc2e'
 value:
   usd: 1
+  whose: users
   basis: held
 activity:
   txs_90d: 0
@@ -58,6 +59,14 @@ checks:
   - action
   - evidence-3
   - justification
+- id: whose
+  source: '0xa88bead2811b26b5d01c8dc8ba0db1b26516735a'
+  file: solidity/PrivateDEX.sol
+  line: 293
+  has: IERC20(ContractAddr).safeTransferFrom(msg.sender, address(this), value);
+  says: depositors add tokens to their own deposit by transferring them in, so the pool holds users' funds
+  for:
+  - whose
 sources:
 - study: top-callers-classification
   who: hand classification (Claude Opus agents reading verified source and bytecode)
@@ -72,6 +81,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: PQ-31 fits: VerifyProof (CryptoCore.sol 75-90) uses only BN254.mul/pointAdd, no pairing on these paths, and gates WithdrawERC20's transfer; the owner only manages the whitelist"
   claims: "25239b711713023feea6955641a83d00c7608f6fd75c98d1efe95711b9b72720"
+- who: "skylenet:T-01a26ca1-4e26-7438-8094-b2314e0230d4, DeepSeek"
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: whose=users holds: depositors add tokens to their own deposit by transferring them in, so the pool holds users' funds, and the new check re-ran ok at the block; the rest of the card is unchanged and its checks re-ran ok."
+  claims: "263231b4e83f46f19348c66b28f788c843b00fe3df10c6fc39ef5cc5280b2d1f"
 related: []
 ---
 
@@ -102,3 +117,4 @@ WithdrawERC20 (PrivateDEX.sol lines 458-495) looks up the deposit by D.A.X, hash
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-22: reviewed again and rewritten from checks that were re-run.
 - 2026-12-09: moved from PQ-11 to PQ-31 (category classical-exposure) when PQ-31 was widened to signatures over pairing-curve groups; HIGH kept (the fix is unchanged), wording no longer assumes a quantum computer.
+- 2026-12-12: value.whose set to users and backed by the source line where a depositor transfers tokens into its own deposit (task #2225).

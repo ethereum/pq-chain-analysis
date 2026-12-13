@@ -13,7 +13,8 @@ as_of: 2026-11-18
 block: 26438999
 contract:
   address: '0x2e8625cb06218706049a30118fbd1f754cffd059'
-  code: bytecode
+  name: BladeApproximateExchange
+  code: verified
   code_url: https://etherscan.io/address/0x2e8625cb06218706049a30118fbd1f754cffd059#code
   copies: 1
   admin: '0xd8cc0304de58fce5147796606db14500d94b5ef2'
@@ -68,9 +69,16 @@ checks:
   - what
 - id: no1271
   bytecode: '0x2e8625cb06218706049a30118fbd1f754cffd059'
-  has: ''
-  absent: 1626ba7e
+  has: 1626ba7e
+  absent: true
   says: no ERC-1271 call in the code
+  for:
+  - what
+- id: no1271-shift
+  bytecode: '0x2e8625cb06218706049a30118fbd1f754cffd059'
+  has: 630b135d3f60e11b
+  absent: true
+  says: nor is that selector built by a shift
   for:
   - what
 - id: signer-eoa
@@ -151,6 +159,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: bytecode holds signer 0x08938a61 as an immutable PUSH32 at the getter and at the verify call before the ecrecover staticcall; signed swap/deposit selectors exist; no 1271, signer has no code"
   claims: "a0ba7cab02dde66cc5ff56f66c1c319c9e7a64d5dfb2efceb952e99de835edaf"
+- who: "skylenet:T-01a2633e-06a3-75ad-983c-ed17f7faef1c, Z.ai GLM"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: DESIGNATED_SIGNER is an immutable passed to verifyDigestSignature (verified source and bytecode checks), the pool is empty at the block, and no ERC-1271 selector appears literally or shifted"
+  claims: "dece8b45daced6721dcfc89db970bf0b2558000157f47bb13ddb58b62367d85b"
 related: []
 ---
 
@@ -166,12 +180,13 @@ This Blade LP pool takes swaps and deposits only with an ECDSA signature from a 
 
 ### Mechanism
 
-Unverified code (Blade LP Token, BladeLP). DESIGNATED_SIGNER() returns 0x08938a61ba9523298dbcacee0cda5b371fb7f1f8, which the runtime code holds as an immutable PUSH32 twice: once in the getter and once at the internal verify call (PUSH2 0x21e6 DUP3 DUP3 PUSH32 signer PUSH2 0x3379 JUMP). The verify routine calls the ecrecover precompile (address 1) by STATICCALL forwarding all gas. Swap and deposit selectors (swap, transmitAndDepositSingleAsset and others) take a (v,r,s) signature. No storage slot holds the signer, so no function can replace it; only a new pool can. The code holds no ERC-1271 selector. The signer has no code and nonce 0 at the block. totalSupply is 0 and the pool's balances of WETH, USDC, USDT and its fourth token are 0.
+Blade LP pool code (BladeApproximateExchange; the source turned up verified on Sourcify after this card was filed).
+DESIGNATED_SIGNER() returns 0x08938a61ba9523298dbcacee0cda5b371fb7f1f8, which the runtime code holds as an immutable PUSH32 twice: once in the getter and once at the internal verify call (PUSH2 0x21e6 DUP3 DUP3 PUSH32 signer PUSH2 0x3379 JUMP); the verified source shows the same immutable passed to BladeSignatureLib.verifyDigestSignature. The verify routine calls the ecrecover precompile (address 1) by STATICCALL forwarding all gas. Swap and deposit selectors (swap, transmitAndDepositSingleAsset and others) take a (v,r,s) signature. No storage slot holds the signer, so no function can replace it; only a new pool can. The code holds no ERC-1271 selector. The signer has no code and nonce 0 at the block. totalSupply is 0 and the pool's balances of WETH, USDC, USDT and its fourth token are 0.
 
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999.
-- Ruled out: erc1271: the runtime code holds no 0x1626ba7e selector.
+- Ruled out: erc1271: the runtime code holds no 0x1626ba7e selector, literal or built by a shift.
 - Ruled out: setter: the signer is an immutable constant in the code, not a storage value, so no owner function replaces it.
 - Ruled out: breaks-by-itself: ecrecover's STATICCALL forwards all remaining gas (GAS opcode), so no fixed gas amount fails under EIP-8151.
 - Ruled out: delegatecall: the only 0xf4 and 0xfa bytes after the last ecrecover sit in the metadata trailer, not in code.
@@ -179,9 +194,14 @@ Unverified code (Blade LP Token, BladeLP). DESIGNATED_SIGNER() returns 0x08938a6
 ### Questions
 
 - Who holds the signer key 0x08938a61ba9523298dbcacee0cda5b371fb7f1f8 (Blade/Clipper's quote service is likely but not shown), and is this empty pool meant to be used at all?
-- Do the owner-only functions (owner is 0xd8cc0304de58fce5147796606db14500d94b5ef2, a contract) include any path that deposits or swaps without the signer? The code is unverified.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
+- 2026-12-11: the no-ERC-1271 check rewritten as a boolean absence check (the old `absent` held a hex string that the
+  tool ignored), plus the shifted-form check; both re-ran clean at the block. The source also turned up verified on
+  Sourcify (BladeApproximateExchange, DESIGNATED_SIGNER an immutable passed to verifyDigestSignature), so the header's
+  name and code facts were corrected, and the source answers the old owner-path question: its only owner-gated
+  functions are setTriageRole (halts trade) and takeFees (a capped fee withdrawal); neither deposits or swaps (task
+  #1649).

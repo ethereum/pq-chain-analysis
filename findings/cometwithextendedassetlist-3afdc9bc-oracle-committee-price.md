@@ -1,0 +1,167 @@
+---
+id: cometwithextendedassetlist-3afdc9bc-oracle-committee-price
+format: 2
+title: "Compound's USDT market lends on oracle reports a quantum computer could forge"
+status: confirmed
+severity: MEDIUM
+justification: "A forged UNI price lets a borrower take the market's USDT; Compound governance or Chainlink can switch feeds."
+category: quantum-exposure
+pattern: PQ-5
+study:
+as_of: 2026-12-10
+block: 26600000
+contract:
+  address: "0x3afdc9bca9213a35503b077a6072f3d0d5ab0840"
+  name: "CometWithExtendedAssetList"
+  project: compound
+  label:
+  code: verified
+  code_url: https://etherscan.io/address/0x3afdc9bca9213a35503b077a6072f3d0d5ab0840#code
+  proxy_of: "0xd8e843aba728b375acc45e47d08f1879bf7b80b9"
+  copies: 1
+  family:
+  upgradeable: "yes"
+  admin: "0x1ec63b5883c3481134fd50d5daebc83ecd2e8779"
+value:
+  usd: 202265704
+  whose: users
+  basis: held
+activity:
+  txs_90d:
+  last:
+impact: funds-loss
+action: "Switch the collateral price feeds to feeds verified with post-quantum signatures once Chainlink offers them."
+evidence_level: source
+checks:
+- id: get-price
+  source: "0xd8e843aba728b375acc45e47d08f1879bf7b80b9"
+  file: "contracts/CometWithExtendedAssetList.sol"
+  line: 345
+  has: "(, int price, , , ) = IPriceFeed(priceFeed).latestRoundData();"
+  says: "the market's price is the feed's latest answer"
+  for: [what, evidence-1]
+- id: collateral-price
+  source: "0xd8e843aba728b375acc45e47d08f1879bf7b80b9"
+  file: "contracts/CometWithExtendedAssetList.sol"
+  line: 399
+  has: "getPrice(asset.priceFeed),"
+  says: "a borrower's collateral is valued at its asset's feed price"
+  for: [what, evidence-1, notes]
+- id: borrow-gate
+  source: "0xd8e843aba728b375acc45e47d08f1879bf7b80b9"
+  file: "contracts/CometWithExtendedAssetList.sol"
+  line: 993
+  has: "if (!isBorrowCollateralized(src)) revert NotCollateralized();"
+  says: "withdrawing the base asset into a borrow is allowed when that valuation covers it"
+  for: [what, notes]
+- id: project
+  source: "0xd8e843aba728b375acc45e47d08f1879bf7b80b9"
+  file: "contracts/CometWithExtendedAssetList.sol"
+  line: 14
+  has: "* @author Compound"
+  says: "the verified source names Compound"
+  for: [project]
+- id: coll-feed
+  call: "0x3afdc9bca9213a35503b077a6072f3d0d5ab0840"
+  data: "0x3b3bec2e0000000000000000000000001f9840a85d5af5bf1d1762f925bdaddc4201f984"
+  is: "0x00000000000000000000000000000000000000000000000000000000000000030000000000000000000000001f9840a85d5af5bf1d1762f925bdaddc4201f984000000000000000000000000553303d460ee0afb37edff9be42922d8ff63220e0000000000000000000000000000000000000000000000000de0b6b3a7640000000000000000000000000000000000000000000000000000096fd865af4400000000000000000000000000000000000000000000000000000a4502144dca00000000000000000000000000000000000000000000000000000b84c09a3b9300000000000000000000000000000000000000000000000041b75928396749000000"
+  says: "UNI collateral is priced by the Chainlink UNI / USD proxy 0x553303d4, with a borrow factor of 0.68"
+  for: [evidence-2, notes]
+- id: coll-agg
+  call: "0x553303d460ee0afb37edff9be42922d8ff63220e"
+  fn: "aggregator()(address)"
+  is: "0xdef8c51d7c1040637a198effc39613865b32ea51"
+  says: "the UNI / USD proxy reads the OCR aggregator 0xdef8c51d"
+  for: [evidence-2, notes]
+- id: feed-owner
+  call: "0x553303d460ee0afb37edff9be42922d8ff63220e"
+  fn: "owner()(address)"
+  is: "0x21f73d42eb58ba49ddb685dc29d3bf5c0f0373ca"
+  says: "the Chainlink proxy's owner 0x21f73d42 can point it at another aggregator"
+  for: [justification, action]
+- id: agg-sig
+  source: "0xdef8c51d7c1040637a198effc39613865b32ea51"
+  file: "src/OCR2Aggregator.sol"
+  line: 677
+  has: "address signerAddress = ecrecover(h, uint8(rawVs[i])+27, rs[i], ss[i]);"
+  says: "each node signature on a report is checked with ECDSA recovery"
+  for: [what, evidence-2]
+- id: agg-quorum
+  source: "0xdef8c51d7c1040637a198effc39613865b32ea51"
+  file: "src/OCR2Aggregator.sol"
+  line: 665
+  has: "require(rs.length == hotVars.f + 1, \"wrong number of signatures\");"
+  says: "a report carries f + 1 node signatures"
+  for: [evidence-2, notes]
+- id: agg-bound
+  call: "0xdef8c51d7c1040637a198effc39613865b32ea51"
+  fn: "maxAnswer()(int256)"
+  is: 95780971304118053647396689196894323976171195136475135
+  says: "the aggregator's upper bound on an answer is far above any real price"
+  for: [notes]
+- id: governor
+  call: "0x3afdc9bca9213a35503b077a6072f3d0d5ab0840"
+  fn: "governor()(address)"
+  is: "0x6d903f6003cca6255d85cca4d3b5e5146dc33925"
+  says: "the market's governor is Compound's timelock 0x6d903f60"
+  for: [justification]
+- id: admin-owner
+  call: "0x1ec63b5883c3481134fd50d5daebc83ecd2e8779"
+  fn: "owner()(address)"
+  is: "0x6d903f6003cca6255d85cca4d3b5e5146dc33925"
+  says: "the proxy admin, which installs an implementation with new feeds, is owned by the timelock"
+  for: [justification, action]
+- id: v-base
+  call: "0xdac17f958d2ee523a2206206994597c13d831ec7"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x3afdc9bca9213a35503b077a6072f3d0d5ab0840"]
+  is: 49863005196816
+  says: "the market holds 49,863,005 USDT"
+  for: [notes]
+sources:
+- who: "skylenet:T-01a260f8-5500-71c1-baba-a6a338031058"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: reported
+reviews:
+- who: "parithosh:01a25a43-beea, claude"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: withdrawBase gates borrows on isBorrowCollateralized (:993) pricing UNI via getPrice (:399,:345) from OCR2 aggregator needing f+1 ecrecover sigs (:665,:677); baseToken is USDT"
+  claims: "ae643879ae644f12c9dd16d0d3c63e6f58b750af4a0594d4f23ebdd7ce7eb2ca"
+related: []
+---
+
+## What happens
+
+Compound's USDT market lends USDT against collateral it values at Chainlink prices. UNI's price is a UNI / USD report that a committee of node keys signs with ECDSA. A forged report that inflates UNI lets a borrower withdraw the USDT the market holds.
+
+## Evidence
+
+- [getPrice](https://etherscan.io/address/0xd8e843aba728b375acc45e47d08f1879bf7b80b9#code) takes each feed's latest answer, and a borrow is allowed when collateral valued at those prices covers it.
+- UNI collateral reads the [UNI / USD aggregator](https://etherscan.io/address/0xdef8c51d7c1040637a198effc39613865b32ea51#code), which accepts a report carrying f + 1 node signatures checked with ECDSA recovery.
+
+## Reviewer notes
+
+### Mechanism
+
+withdraw (line 930) reaches withdrawBase, which lets the base balance go negative (a borrow) only if isBorrowCollateralized passes (line 993). That function values each collateral at getPrice(asset.priceFeed) (line 399); getPrice returns latestRoundData's answer (line 345). UNI's feed is the Chainlink UNI / USD proxy 0x553303d4 itself, over OCR aggregator 0xdef8c51d: a transmitted report needs exactly f + 1 signatures (line 665), each recovered with ecrecover and matched to an active signer (line 677). maxAnswer is about 9.6e52. UNI's supply cap bounds the collateral deposited, not its forged value, so a small deposit at a forged price can borrow the market's USDT.
+
+### Checks
+
+- Value basis held: what the market holds at block 26,600,000, including 49,863,005 USDT (check v-base) and its users' collateral, priced by the scaffold.
+- Who can fix it: the feed addresses sit in the implementation's asset configuration, so Compound's timelock 0x6d903f60, which owns the proxy admin, installs an implementation with other feeds; the Chainlink proxy's owner 0x21f73d42 can point its proxy at another aggregator. Either needs a feed whose reports carry post-quantum signatures, which does not exist yet.
+- Only UNI's feed was followed to its aggregator; the other collateral feeds (several Chainlink proxies, CAPO wrappers and a constant feed for wUSDM, deUSD and sdeUSD) were not read.
+- isSupplyPaused and isWithdrawPaused were false at block 26,600,000 (read, not a check).
+- eth_getCode at block 26,600,000: 1,878 bytes
+- EIP-1967 implementation slot at block 26,600,000: 0xd8e843aba728b375acc45e47d08f1879bf7b80b9
+- EIP-1967 admin slot at block 26,600,000: 0x1ec63b5883c3481134fd50d5daebc83ecd2e8779
+- Sourcify/Blockscout for 0x3afdc9bca9213a35503b077a6072f3d0d5ab0840: verified, name TransparentUpgradeableProxy
+- Sourcify/Blockscout for 0xd8e843aba728b375acc45e47d08f1879bf7b80b9: verified, name CometWithExtendedAssetList
+- value at block 26,600,000: 0.00 ETH + 12 priced tokens = $202,265,704
+
+### History
+
+- 2026-12-10: scaffolded by tools/new_finding.py at block 26600000.
+- 2026-12-10: judgment written for issue #1276; proposed MEDIUM.

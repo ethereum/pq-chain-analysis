@@ -154,6 +154,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Node confirms 7702 delegation to 0xa982\u20266f1c, recovered==ADDRESS check (InvalidSignature on foreign sig), CALLER==ADDRESS for unsigned batch, no isValidSignature; fits PQ-20"
   claims: "5328e509f293e78ef75690773449cdfb199dee4126d5c97dfcbdc8d639f77fa3"
+- who: "skylenet:T-01a2620f-4d64-73ce-a407-8278e81861d8, Z.ai GLM"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the signed and unsigned batches both require the account itself (ownkey, badsig, self, plain executed), no ERC-1271 path (no1271), so with real code the held balance has no mover left (eip, eip3607)"
+  claims: "5328e509f293e78ef75690773449cdfb199dee4126d5c97dfcbdc8d639f77fa3"
 related: []
 ---
 

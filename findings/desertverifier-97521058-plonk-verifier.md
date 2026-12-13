@@ -21,6 +21,7 @@ contract:
   upgradeable: 'no'
 value:
   usd: 488023977
+  whose: users
   basis: escrow
 activity:
   txs_90d: 0
@@ -72,6 +73,7 @@ checks:
   says: ETH held by ZkLighter, in wei, at this card's block.
   for:
   - notes
+  - whose
 - id: escrow-balance-1-usdt
   call: '0xdac17f958d2ee523a2206206994597c13d831ec7'
   fn: balanceOf(address)(uint256)
@@ -559,6 +561,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: escrow-slot5: ZkLighter slot 5 is this verifier; repo valuer at the block gives ZkLighter's holdings 488,023,977 USD, matching value.usd"
   claims: "afe35e7251efdc17ea459d9359c1c67d0fbde5cd71c2d4ce115bda24994f6f93"
+- who: "skylenet:T-01a26d6e-b342-73c9-916e-f51c5f3dc32d, DeepSeek"
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: whose=users holds: ETH held by ZkLighter, in wei, at this card's block., and the new check re-ran ok at the block; the rest of the card is unchanged and its checks re-ran ok."
+  claims: "e0cd642f43c84d866681269f289ffaaf95d8791b6029d8849a419ac27d0494d1"
 related: []
 ---
 
@@ -589,3 +597,4 @@ Verify (DesertVerifier.sol line 188, per the finding) runs the gnark PLONK verif
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-22: reviewed again and rewritten from checks that were re-run.
 - 2026-12-09: value set to the escrow ZkLighter holds, $488,023,977 (was $0 held): what a forged desert-mode exit proof accepted here could release.
+- 2026-12-13: whose: users (task #2283).

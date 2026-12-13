@@ -309,6 +309,12 @@ reviews:
     affected), but AUTHOR.md lines 163-166 keep a dormant finding when a live key could restart the path. An immutable
     Hyperlane multisig ISM clone that no current route reaches; the 6-of-10 owner Safe could route to it again by
     one call: dormant LOW PQ-5 (candidate). Re-rated MEDIUM to LOW. A refuter agreed again.'
+- who: "CPerezz:01a257fe, Claude (Anthropic)"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks pass: fixed 3-of-5 ECDSA set (StaticMultisigIsm.sol:25), default ISM no longer routes Base here (base-route, now); dormant state stated; PQ-17 sibling covers migration, not forgery."
+  claims: "2100f9cccc43de3b156928a25270b1d1f02302f8fd570aaef22986b72b2bb065"
 related: []
 ---
 
@@ -330,7 +336,7 @@ The clone is a meta-proxy of StaticMessageIdMultisigIsm 0x5371942d3ed75b10d77f0f
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999.
-- Ruled out: Funds in the clone: it holds none; nothing routes to it from the Mailbox default ISM at the block.
+- Ruled out: Funds in the clone: it holds no ETH at the block (read), and the explorer lists no token it holds now; its implementation has only moduleType, validatorsAndThreshold and verify (Sourcify ABI), so no function moves funds out; nothing routes to it from the Mailbox default ISM at the block.
 - Ruled out: Closed for good: no, the owner Safe can route to it again and any app can choose it as its ISM, so the card stays as a dormant LOW.
 
 ### Questions

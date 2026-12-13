@@ -13,7 +13,8 @@ as_of: 2026-11-18
 block: 26438999
 contract:
   address: '0xd5dda0d43b169a2cbf26406fd816f308dea4d3c9'
-  code: bytecode
+  name: "EthenaMinting"
+  code: verified
   code_url: https://etherscan.io/address/0xd5dda0d43b169a2cbf26406fd816f308dea4d3c9#code
   copies: 5
   family: 45e87dd774993c3308e1ba3236e06938
@@ -126,6 +127,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: verifyOrder accepted the benefactor's own signature and reverted 0x8baa579f for another benefactor (eth_calls); delegate read/write in bytecode; no 1626ba7e; mint is role-gated"
   claims: "f283205f203d8de8838601d57bdb275ec8e533039d6eac19a2e82c1ea262e0f8"
+- who: "skylenet:T-01a26bac-af94-7449-be75-3f3557f17c7c, Z.ai GLM"
+  date: 2026-12-12
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the benefactor's own-signature check with its delegated-signer mapping, the rejection for another benefactor and the minter-role gate are checked at the block"
+  claims: "2c241bad09f8548d34fd711008d7f45f1f7025060aa85273767f1fac19b9781d"
 related: []
 ---
 
@@ -142,7 +149,7 @@ Minter and redeemer role holders mint or redeem USDe for a benefactor whose ECDS
 
 ### Mechanism
 
-Unverified bytecode of an EthenaMinting build (selectors mint, redeem, verifyOrder, setDelegatedSigner, delegatedSigner, ecr, getRsv). verifyOrder hashes the order with EIP-712, recovers the signer with ecrecover, and requires it to equal order.benefactor or to be an address whose slot-9 entry names the benefactor (bytes at offset 3723); otherwise it reverts with InvalidSignature (0x8baa579f). mint and redeem are gated by MINTER_ROLE / REDEEMER_ROLE and call verifyOrder. setDelegatedSigner(x) writes the caller into x's slot-9 entry (bytes at 1195-1271), so the caller (the benefactor) delegates to x, so a benefactor that has real code can still name an EOA delegate by a direct call; the delegate's ECDSA signature then counts. The benefactor itself cannot mint or redeem directly: only role holders submit. Constants: PUSH20 only 0xeeee...eeee (native-token marker) and the 0xff..ff mask; no stored key is compared with the recovered address. Owner 0x9a07...be06 is an EOA (no code) with nonce 242 and holds the default admin role. usde() points to 0x0116...692f, a token named USDe with about 1,581 supply, not Ethena's main USDe. Pattern (reader): PQ-16, not PQ-19: the recovered address is the benefactor named in the order, and naming a delegated signer is not a mint or redeem by a direct call.
+Bytecode of an EthenaMinting build (selectors mint, redeem, verifyOrder, setDelegatedSigner, delegatedSigner, ecr, getRsv). verifyOrder hashes the order with EIP-712, recovers the signer with ecrecover, and requires it to equal order.benefactor or to be an address whose slot-9 entry names the benefactor (bytes at offset 3723); otherwise it reverts with InvalidSignature (0x8baa579f). mint and redeem are gated by MINTER_ROLE / REDEEMER_ROLE and call verifyOrder. setDelegatedSigner(x) writes the caller into x's slot-9 entry (bytes at 1195-1271), so the caller (the benefactor) delegates to x, so a benefactor that has real code can still name an EOA delegate by a direct call; the delegate's ECDSA signature then counts. The benefactor itself cannot mint or redeem directly: only role holders submit. Constants: PUSH20 only 0xeeee...eeee (native-token marker) and the 0xff..ff mask; no stored key is compared with the recovered address. Owner 0x9a07...be06 is an EOA (no code) with nonce 242 and holds the default admin role. usde() points to 0x0116...692f, a token named USDe with about 1,581 supply, not Ethena's main USDe. Pattern (reader): PQ-16, not PQ-19: the recovered address is the benefactor named in the order, and naming a delegated signer is not a mint or redeem by a direct call.
 
 ### Checks
 

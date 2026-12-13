@@ -170,7 +170,7 @@ checks:
   call: '0x6bf183243fdd1e306ad2c4450bc7dcf6f0bf8aa6'
   fn: asset()(address)
   is: '0xD4fa2D31b7968E448877f69A96DE69f5de8cD23E'
-  says: the staked token is 0x7bc34850…3af8
+  says: the staked token is 0xd4fa2d31…d23e
   for:
   - notes
 - id: asset-symbol
@@ -274,6 +274,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: permit and cooldownWithPermit require the ecrecover signer to equal the named staker (ERC20PermitUpgradeable.sol:66, StakeToken.sol:114); approve and cooldown stay direct; no ERC-1271."
   claims: "32bbad4c1aca59975c9dd962eb91669d16f54c372b4907e77ced85fdc4f707cd"
+- who: "CPerezz:01a257fe, claude-sonnet-5"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: permit and cooldownWithPermit require ECDSA signer == named user (lines 66-67, 114-115) while approve and cooldown stay direct; no ERC-1271; PQ-19 fits; no duplicate."
+  claims: "69d1833ab0711b5e20d499152abae83d27d1cf31b8baee524b512de19df3278f"
 related: []
 ---
 

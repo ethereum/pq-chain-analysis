@@ -104,6 +104,24 @@ checks:
   says: and no USDC allowance either
   for:
   - justification
+- id: held-usdt
+  call: '0xdac17f958d2ee523a2206206994597c13d831ec7'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0xfa67abfd7ec55ebeb56d1f15a223541097ebda30'
+  is: 0
+  says: The router holds 0 USDT at the block
+  for:
+  - notes
+- id: held-usdc
+  call: '0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0xfa67abfd7ec55ebeb56d1f15a223541097ebda30'
+  is: 0
+  says: The router holds 0 USDC at the block
+  for:
+  - notes
 sources:
 - who: parithosh:01a25a43-beea
   date: 2026-12-09
@@ -122,6 +140,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The signed call reads its signer with 0xe9e974b8 and pays with 0xf53b9e99, the operator's USDT and USDC allowances to the router are 0, and the implementation carries proxiableUUID."
   claims: "843e19d372507d4782883cd527316fecf4cb7eed42f086e014db871451fefc16"
+- who: "CPerezz:01a257fe, Claude (Anthropic)"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Impl bytecode at 0x1490 requires recovered signer == X.e9e974b8() else reverts, then marks nonce; tx 0x4110 (0xf53b9e99) paid 0.746825 USDT; router holds 0 USDT/USDC, allowances 0."
+  claims: "53e2b5749bdb8c8494924e4f230eed469fa71b19c523c80ef08da263ba21d4f0"
 related: []
 ---
 
@@ -137,7 +161,7 @@ This router pays out stablecoins on requests that carry a signature. It recovers
 
 ### Mechanism
 
-The signed function builds a digest (internal 0x1edd, which also returns a contract address X), reads X.e9e974b8(), recovers the signature (OZ tryRecover, pc 10920) and requires equality (error 0x1164832a), then marks a nonce. PAYMENT_GAS per token (USDT 0x8900, USDC 0x8642 at initialisation). UUPS; owner is read from another contract (ecb709c1). One payment, 0.746825 USDT, at block 26,565,131. Holds nothing.
+The signed function builds a digest (internal 0x1edd, which also returns a contract address X), reads X.e9e974b8(), recovers the signature (OZ tryRecover, pc 10920) and requires equality (error 0x1164832a), then marks a nonce. PAYMENT_GAS per token (USDT 0x8900, USDC 0x8642 at initialisation). UUPS; owner is read from another contract (ecb709c1). One payment, 0.746825 USDT, at block 26,565,131. At the block the router held 0 ETH, 0 USDT and 0 USDC (other tokens were not read). The implementation is not verified, so its exits were not read; the fix is an owner upgrade.
 
 ### Checks
 

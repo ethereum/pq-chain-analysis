@@ -1,0 +1,206 @@
+{
+ "cold_read": {
+  "what_is_wrong": "A claim on this bridge that advances the Merkle root recovers the owner's ECDSA signature; under EIP-8151 that recovery costs more, so a claim sent with a gas limit tuned to today's cost reverts.",
+  "how_bad": "LOW: nothing is lost or locked; the claim succeeds again when sent with a higher gas limit.",
+  "whose_money": "Claimants' SNAP that the claim mints; the address itself holds $0.",
+  "what_can_the_team_do": "Re-estimate claim gas limits under EIP-8151 in the app or relayer that sets them."
+ },
+ "parts": [
+  {
+   "part": "what-1",
+   "holds": true,
+   "why": "HypersnapBridge.sol lines 188-197: when blockNumber > latestBlock the digest is recovered and must equal ownerAddress, then the root advances; lines 204-218 verify the Merkle leaf and _mint(recipient, amount); other claims at the same root (199-201) recover nothing",
+   "checks": [
+    "owner-eoa"
+   ]
+  },
+  {
+   "part": "what-2",
+   "holds": true,
+   "why": "tx 0xa95b8a47\u2026 has gasLimit 96,869 and gasUsed 95,906 (963 gas spare, below the 3,100 extra of a cold recovery); it recovered 0x32d1\u2026 (dossier replay record), an account with empty code, so only the price differs under EIP-8151; the eip8151 run reverts with gas_used 95,992, consistent with the precompile running out of its forwarded gas and Solidity reverting",
+   "checks": [
+    "owner-eoa"
+   ]
+  },
+  {
+   "part": "evidence-1",
+   "holds": true,
+   "why": "ECDSA.sol line 142 uses the ecrecover builtin, which forwards all gas; no constant gas amount, so PQ-14 does not apply",
+   "checks": []
+  },
+  {
+   "part": "evidence-2",
+   "holds": true,
+   "why": "tx succeeded on chain to this proxy; dossier scan.families replays lists today ok and eip8151 Revert for this tx",
+   "checks": []
+  },
+  {
+   "part": "title",
+   "holds": true,
+   "why": "Matches the code path and the replay; no amounts or codes",
+   "checks": []
+  },
+  {
+   "part": "justification",
+   "holds": true,
+   "why": "A real claim fails at its sender's limit; a higher limit is a sender's fix, LOW for breaks-at-activation",
+   "checks": []
+  },
+  {
+   "part": "severity",
+   "holds": true,
+   "why": "AGENTS.md breaks-at-activation LOW: 'a sender's gas limit' is a simple update; nothing is locked",
+   "checks": []
+  },
+  {
+   "part": "pattern",
+   "holds": true,
+   "why": "patterns.md step 1: a real transaction failing only on its sender's gas limit is PQ-18; no gas amount is fixed in code",
+   "checks": [
+    "no-1271"
+   ]
+  },
+  {
+   "part": "action",
+   "holds": true,
+   "why": "Whoever sends the claim sets the gas limit; claim is permissionless (no msg.sender check), so the relayer/app re-estimates; only root-advancing claims recover",
+   "checks": []
+  },
+  {
+   "part": "whose",
+   "holds": true,
+   "why": "The claim mints SNAP to the recipient (line 218): users' tokens; the proxy holds $0 itself (dossier facts)",
+   "checks": []
+  }
+ ],
+ "attempts": {
+  "erc1271": {
+   "result": "tried-holds",
+   "note": "No isValidSignature selector in the implementation code; the only signer check is ECDSA.recover",
+   "checks": [
+    "no-1271"
+   ]
+  },
+  "unused-implementation": {
+   "result": "does-not-apply",
+   "note": "The card is about the EIP-1967 proxy that users call (16,799 txs in 90 days), not the implementation"
+  },
+  "key-state": {
+   "result": "tried-holds",
+   "note": "ownerAddress at the block is 0x32d1\u2026, an account with empty code, the signer the replayed claim recovered",
+   "checks": [
+    "owner-eoa",
+    "owner-set"
+   ]
+  },
+  "setter": {
+   "result": "does-not-apply",
+   "note": "The action names no contract function; the gas limit is set by the sender"
+  },
+  "path-closed": {
+   "result": "tried-holds",
+   "note": "pauseExpiry is 0 (author's unpaused check) and claims ran up to block 26,435,176 (dossier scan.window); the path is live",
+   "checks": [
+    "owner-set"
+   ]
+  },
+  "direct-path": {
+   "result": "does-not-apply",
+   "note": "The card claims no direct path; any root-advancing claim must carry the owner signature"
+  },
+  "rechecked-later": {
+   "result": "does-not-apply",
+   "note": "This is a gas card about activation with nobody migrating, not a signer-migration issue"
+  },
+  "taken-back": {
+   "result": "does-not-apply",
+   "note": "Not a PQ-15 card"
+  },
+  "wrong-code": {
+   "result": "tried-holds",
+   "note": "The proxy's EIP-1967 slot points at 0xe9a7\u2026 (dossier facts), whose verified source is the one cited; the claim selector 0x17ca7810 of the tx is in that code",
+   "checks": [
+    "claim-sel"
+   ]
+  },
+  "value-whose": {
+   "result": "tried-holds",
+   "note": "Holdings $0 are this address's own (dossier facts eth 0, tokens 0); minted SNAP goes to users",
+   "checks": [
+    "eth-zero",
+    "mint-user"
+   ]
+  },
+  "children": {
+   "result": "does-not-apply",
+   "note": "The recovery happens in this code (via the OZ library inlined), not in a deployed or called contract"
+  },
+  "gas": {
+   "result": "tried-holds",
+   "note": "Not a fixed-gas card: ecrecover forwards all gas and its failure is not caught (Solidity reverts); the failure is from the sender's 963-gas margin",
+   "checks": [
+    "builtin"
+   ]
+  },
+  "breaks-by-itself": {
+   "result": "does-not-apply",
+   "note": "This is already a rated breaks-at-activation card, not a notice"
+  }
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {
+   "id": "no-1271",
+   "selector": "0xe9a747d64790d3ed0b647455b2f7503636f5e98a",
+   "fn": "isValidSignature(bytes32,bytes)",
+   "absent": true,
+   "says": "the implementation has no ERC-1271 call path"
+  },
+  {
+   "id": "owner-eoa",
+   "code": "0x32d1550efcf63edd8f570b8418ac7c21fc6785e8",
+   "is": "empty",
+   "says": "the owner key has no code, so under EIP-8151 only the price of its recovery changes"
+  },
+  {
+   "id": "owner-set",
+   "call": "0x49b5a631f54927c0007232844f06fe18cbf69786",
+   "fn": "ownerAddress()(address)",
+   "is": "0x32d1550efcf63edd8f570b8418ac7c21fc6785e8",
+   "says": "the owner the claim checks is that key"
+  },
+  {
+   "id": "claim-sel",
+   "selector": "0xe9a747d64790d3ed0b647455b2f7503636f5e98a",
+   "fn": "claim(uint64,bytes32,bytes,bytes32,address,uint256,uint32,bytes32[])",
+   "says": "the replayed transaction's function is in the implementation"
+  },
+  {
+   "id": "eth-zero",
+   "call": "0xcA11bde05977b3631167028862bE2a173976CA11",
+   "fn": "getEthBalance(address)(uint256)",
+   "args": [
+    "0x49b5a631f54927c0007232844f06fe18cbf69786"
+   ],
+   "is": "0",
+   "says": "the proxy holds no ETH at the block"
+  },
+  {
+   "id": "builtin",
+   "source": "0xe9a747d64790d3ed0b647455b2f7503636f5e98a",
+   "file": "lib/openzeppelin-contracts/contracts/utils/cryptography/ECDSA.sol",
+   "line": 142,
+   "has": "address signer = ecrecover(hash, v, r, s);",
+   "says": "the recovery is the ecrecover builtin with no gas amount given"
+  },
+  {
+   "id": "mint-user",
+   "source": "0xe9a747d64790d3ed0b647455b2f7503636f5e98a",
+   "file": "src/HypersnapBridge.sol",
+   "line": 218,
+   "has": "_mint(recipient, amount);",
+   "says": "the claim mints to the recipient"
+  }
+ ]
+}

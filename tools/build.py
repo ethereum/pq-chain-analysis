@@ -74,7 +74,7 @@ SHOWN_BANNED = ((re.compile(r"\bCHECKED\b|\bINFERRED\b"), "CHECKED or INFERRED")
 # `checks`: what `tools/verify.py` re-runs. kind: (required fields, optional fields); the kind's own value is an
 # address, except for tx and replay (a transaction hash) and ref (a link pinned to a commit).
 CHECK_KINDS = {"code": ({"is"}, {"bytes", "target"}), "bytecode": ({"has"}, {"absent"}), "storage": ({"slot", "is"}, set()),
-               "call": (set(), {"fn", "data", "args", "is", "reverts", "reverts_with", "from"}), "source": ({"file", "has"}, {"line", "lines"}),
+               "call": (set(), {"fn", "data", "args", "is", "reverts", "reverts_with", "from", "override"}), "source": ({"file", "has"}, {"line", "lines"}),
                "selector": ({"fn"}, {"absent"}), "tx": (set(), {"to", "ok"}), "nonce": (set(), {"is", "min"}),
                "replay": ({"run", "ok"}, set()), "ref": (set(), set()),
                "logs": ({"topic", "from"}, {"to", "topics", "count", "min", "has"})}  # one emitter, one event, a range
@@ -114,7 +114,14 @@ def split(path: Path, p: Problems):
     try:
         head = yaml.load(text[4:end], Loader=Loader)
     except yaml.YAMLError as e:
-        p.add(path.name, f"YAML: {e}")
+        mark = getattr(e, "problem_mark", None)
+        if mark is None:
+            p.add(path.name, f"the YAML header does not parse: {e}")
+        else:  # the mark counts from 0 in the header, which starts on the file's second line
+            lines = text[4:end].split("\n")
+            line = lines[mark.line].strip() if mark.line < len(lines) else ""
+            p.add(path.name, f"the YAML header does not parse at line {mark.line + 2}, column {mark.column + 1}: "
+                             f"{getattr(e, 'problem', None) or e}" + (f": {line}" if line else ""))
         return None, ""
     if not isinstance(head, dict):
         p.add(path.name, "the YAML header is not a mapping")
@@ -163,6 +170,30 @@ def public(url: str) -> bool:
     host = (urlsplit(url).hostname or "").lower()
     return (url.startswith("https://") and "." in host and not re.fullmatch(r"[\d.]+", host) and ":" not in host
             and not host.endswith(("localhost", ".local", ".internal")))
+
+
+def override_problem(ov) -> str | None:
+    """Why a call check's `override` (eth_call's third parameter) is not one, or None: a map of lowercase address to
+    `code` (0x hex) and/or `state` (the account's whole storage) or `stateDiff` (the listed slots only), slot and value
+    each 32 bytes of 0x hex."""
+    hexs = re.compile(r"^0x(?:[0-9a-f]{2})*$")
+    word = re.compile(r"^0x[0-9a-f]{64}$")
+    if not isinstance(ov, dict) or not ov:
+        return "a map of address to the code or storage it takes"
+    for a, spec in ov.items():
+        if not isinstance(a, str) or not ADDRESS.match(a):
+            return f"{a!r} is not a lowercase 0x address, quoted"
+        if not isinstance(spec, dict) or not spec or not set(spec) <= {"code", "state", "stateDiff"}:
+            return f"{a}: `code`, `state` or `stateDiff`, nothing else"
+        if "state" in spec and "stateDiff" in spec:
+            return f"{a}: `state` or `stateDiff`, not both"
+        if "code" in spec and not (isinstance(spec["code"], str) and hexs.match(spec["code"])):
+            return f"{a}: code must be 0x hex of whole bytes, lowercase, quoted"
+        for k in ("state", "stateDiff"):
+            if k in spec and not (isinstance(spec[k], dict) and spec[k]
+                                  and all(isinstance(s, str) and word.match(s) and isinstance(v, str) and word.match(v) for s, v in spec[k].items())):
+                return f"{a}: {k} maps slots to values, each 0x and 64 lowercase hex, quoted"
+    return None
 
 
 def load_patterns(p: Problems, path: Path = ROOT / "patterns.md") -> dict[str, dict]:
@@ -322,6 +353,27 @@ def text2(p: Problems, w: str, f: dict, key: str, lo: int, hi: int, required: bo
     return v
 
 
+def check_shape(c: dict) -> str | None:
+    """What is wrong with a check's fields, or None: one kind, the kind's required fields, no field it does not have,
+    and `absent` true or false. tools/verify.py would ignore a misspelt field or any other `absent`, and pass on `has`."""
+    if not isinstance(c, dict):
+        return "a check must be a mapping"
+    kinds = [k for k in CHECK_KINDS if k in c]
+    if len(kinds) != 1:
+        return f"needs exactly one of {list(CHECK_KINDS)}"
+    kind = kinds[0]
+    need, may = CHECK_KINDS[kind]
+    unknown = set(c) - need - may - CHECK_COMMON - {kind}
+    if need - set(c) or unknown:
+        return (f"a {kind} check needs {sorted(need)} and may have {sorted(may)}, beside {sorted(CHECK_COMMON)}"
+                + (f"; unknown: {sorted(unknown)}" if unknown else ""))
+    if "absent" in c and not (isinstance(c["absent"], bool) or c["absent"] in ("true", "false")):  # Loader reads true as "true"
+        return "absent must be true or false; give the byte sequence in `has`, one check per sequence"
+    if "override" in c and (why := override_problem(c["override"])):
+        return f"override: {why}"
+    return None
+
+
 def check_checks(p: Problems, w: str, checks, final: bool, parts: list[str]) -> None:
     """The shape of `checks` (tools/verify.py runs them), and that every part of the card is named by one."""
     if checks is None:
@@ -334,14 +386,12 @@ def check_checks(p: Problems, w: str, checks, final: bool, parts: list[str]) -> 
     ids, named = set(), set()
     for i, c in enumerate(checks):
         cw = f"{w} checks[{i}]"
+        if (bad := check_shape(c)) is not None:
+            p.add(cw, bad)
         kinds = [k for k in CHECK_KINDS if k in c]
         if len(kinds) != 1:
-            p.add(cw, f"needs exactly one of {list(CHECK_KINDS)}")
             continue
         kind = kinds[0]
-        need, may = CHECK_KINDS[kind]
-        if need - set(c) or set(c) - need - may - CHECK_COMMON - {kind}:
-            p.add(cw, f"a {kind} check needs {sorted(need)} and may have {sorted(may)}, beside {sorted(CHECK_COMMON)}")
         if not isinstance(c.get("id"), str) or not CHECK_ID.match(c["id"]) or c["id"] in ids:
             p.add(cw, "id must be a short lowercase name, used once")
         ids.add(c.get("id"))
@@ -662,6 +712,8 @@ def selftest(patterns: dict[str, dict], studies: dict[str, dict]) -> list[str]:
     recipe_old = recipe_card("example-recipe-old", "0x" + "7" * 40)
     recipe_new = recipe_card("example-recipe-new", "0x" + "8" * 40, new_date="2026-12-10")
     recipe_guard = recipe_card("example-recipe-guard", "0x" + "9" * 40, new_date="2026-12-10", with_guard=True)
+    says = "  says: what the contract holds"
+    says_line = text[:text.index(says)].count("\n") + 1  # in the file, counting from 1
     repro = lambda old="", new="": {"extra": {"findings/example-reproduced.md": rep.replace(old, new)}}
     cases = [
         ("examples as they are", {}, None),
@@ -698,6 +750,8 @@ def selftest(patterns: dict[str, dict], studies: dict[str, dict]) -> list[str]:
         ("INFORMATIONAL outside migration notices", {"change": (ed, "severity: HIGH", "severity: INFORMATIONAL")}, "INFORMATIONAL if and only if"),
         ("open questions in a confirmed finding", {"change": (ed, "### History", "### Questions\n\n- Is the admin still live?\n\n### History")},
          "open Questions"),
+        ("a says with ': ' left unquoted", {"change": (ed, says, says.replace("says: ", "says: credited: "))},
+         f"does not parse at line {says_line}, column 17: mapping values are not allowed here: says: credited:"),
         ("a field the format does not have", {"change": (ed, "format: 2\n", "format: 2\nwho_acts: everyone\n")}, "unknown fields"),
         ("working notes in what readers see", {"change": (ed, "EtherDelta, a 2017 exchange", "CHECKED: EtherDelta, a 2017 exchange")},
          "no CHECKED or INFERRED"),
@@ -717,6 +771,25 @@ def selftest(patterns: dict[str, dict], studies: dict[str, dict]) -> list[str]:
          {"change": (ed, f'  storage: "{ed_addr}"', f"  storage: {ed_addr}")}, "must be a lowercase 0x address, quoted"),
         ("a check of no known kind", {"change": (ed, f'  selector: "{ed_addr}"', f'  selektor: "{ed_addr}"')}, "needs exactly one of"),
         ("a source check without a line", {"change": (ed, "  line: 256\n", "")}, "a source check needs"),
+        ("a check with a misspelt field", {"change": (ed, "  fn: upgradeTo(address)\n  absent: true", "  fn: upgradeTo(address)\n  absnt: true")},
+         "unknown: ['absnt']"),
+        *[(f"a call check with {what}", {"change": (ed, "checks:\n- id: signed-order", "checks:\n- id: forged\n  call: \"" + ed_addr + "\"\n"
+                                                    "  fn: f()(uint256)\n  is: 1\n  says: a call run against replaced code\n  for: [action]\n"
+                                                    f"  override: {ov}\n- id: signed-order")}, want)  # #1730
+          for what, ov, want in (
+              ("replaced code", '{"' + other + '": {"code": "0x6000"}}', None),
+              ("patched storage", '{"' + other + '": {"stateDiff": {"0x' + "0" * 64 + '": "0x' + "0" * 63 + '1"}}}', None),
+              ("uppercase code", '{"' + other + '": {"code": "0x60AA"}}', "code must be 0x hex"),
+              ("code of half a byte", '{"' + other + '": {"code": "0x600"}}', "code must be 0x hex"),
+              ("state and stateDiff", '{"' + other + '": {"state": {"0x' + "0" * 64 + '": "0x' + "0" * 64 + '"}, "stateDiff": {"0x' + "0" * 64 + '": "0x' + "0" * 64 + '"}}}', "not both"),
+              ("a balance, which it does not take", '{"' + other + '": {"balance": "0x1"}}', "nothing else"),
+              ("an empty map", "{}", "a map of address"),
+              ("a short slot", '{"' + other + '": {"state": {"0x01": "0x' + "0" * 64 + '"}}}', "maps slots to values"),
+              ("an uppercase address", '{"0x' + "A" * 40 + '": {"code": "0x6000"}}', "lowercase 0x address"))],
+        *[(f"absent as {what}", {"change": (ed, "  fn: upgradeTo(address)\n  absent: true", f"  fn: upgradeTo(address)\n  absent: {value}")},
+           "absent must be true or false")
+          for what, value in (("a hex string", "'0x1626ba7e'"), ("bare hex", "1626ba7e"), ("a number", "1"), ("a list", "['0x1626ba7e']"))],
+        ("absent: false", {"change": (ed, "  fn: upgradeTo(address)\n  absent: true", "  fn: upgradeTo(address)\n  absent: false")}, None),
         ("a study without Limits", {"change": (study, "## Limits", "## Caveats")}, "sections must be"),
         ("a study whose code link has no commit", {"change": (study, "/tree/0123456789abcdef0123456789abcdef01234567", "/tree/main")},
          "full commit hash"),

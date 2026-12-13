@@ -1,0 +1,192 @@
+---
+id: ecdsavalidator-d9ab5096-signed-shortcut-lost
+format: 2
+title: Kernel owner with real code loses signing but still acts by direct call
+status: confirmed
+severity: INFORMATIONAL
+justification: 'An owner whose account has real code still calls its Kernel account directly: nothing locks.'
+category: migration-notice
+pattern: PQ-19
+study: eip-8151-impact
+as_of: 2026-11-18
+block: 26438999
+contract:
+  address: '0xd9ab5096a832b9ce79914329daee236f8eea0390'
+  name: ECDSAValidator
+  code: verified
+  code_url: https://etherscan.io/address/0xd9ab5096a832b9ce79914329daee236f8eea0390#code
+  copies: 3
+  family: af33ec96c5b49f11ad5d7294beb2f5a9
+  upgradeable: 'no'
+value:
+  usd: 0
+  whose: users
+  basis: held
+activity:
+  txs_90d: 12702
+impact: liveness
+action: 'Kernel owners moving to real code: act by direct calls, or have the account set a new owner with enable
+  first.'
+evidence_level: source
+checks:
+- id: store
+  source: '0xd9ab5096a832b9ce79914329daee236f8eea0390'
+  file: src/validator/ECDSAValidator.sol
+  line: 36
+  has: address owner = ecdsaValidatorStorage[_userOp.sender].owner;
+  says: validateUserOp reads the owner stored for the operation's account
+  for:
+  - evidence-1
+  - what
+  - whose
+- id: rec-op
+  source: '0xd9ab5096a832b9ce79914329daee236f8eea0390'
+  file: src/validator/ECDSAValidator.sol
+  lines:
+  - 38
+  - 42
+  has: if (owner == ECDSA.recover(hash, _userOp.signature)) {
+  says: validateUserOp accepts only when ECDSA recovers that owner
+  for:
+  - evidence-1
+  - what
+- id: rec-sig
+  source: '0xd9ab5096a832b9ce79914329daee236f8eea0390'
+  file: src/validator/ECDSAValidator.sol
+  lines:
+  - 47
+  - 54
+  has: if (owner == ECDSA.recover(hash, signature)) {
+  says: validateSignature accepts only when ECDSA recovers the calling account's owner
+  for:
+  - evidence-1
+  - what
+- id: enable
+  source: '0xd9ab5096a832b9ce79914329daee236f8eea0390'
+  file: src/validator/ECDSAValidator.sol
+  lines:
+  - 23
+  - 28
+  has: ecdsaValidatorStorage[msg.sender].owner = owner;
+  says: each account sets its own owner by calling enable
+  for:
+  - action
+  - whose
+- id: validcaller
+  source: '0xd9ab5096a832b9ce79914329daee236f8eea0390'
+  file: src/validator/ECDSAValidator.sol
+  line: 60
+  has: return ecdsaValidatorStorage[msg.sender].owner == _caller;
+  says: validCaller approves a direct caller that is the account's stored owner, with no signature
+  for:
+  - action
+  - evidence-2
+  - justification
+  - what
+- id: default
+  call: '0x99f1065f0a9b0900e0d27b100b49418028fc420e'
+  fn: getDefaultValidator()(address)
+  is: '0xd9ab5096a832b9ce79914329daee236f8eea0390'
+  says: a Kernel account in use has this module as its default validator
+  for:
+  - evidence-2
+- id: owner
+  call: '0xd9ab5096a832b9ce79914329daee236f8eea0390'
+  fn: ecdsaValidatorStorage(address)(address)
+  args:
+  - '0x99f1065f0a9b0900e0d27b100b49418028fc420e'
+  is: '0xe7f1e3ff0a19d66b76001fb3fd2e238634a213a1'
+  says: the owner stored for that account
+  for:
+  - evidence-2
+- id: owner-at-replay
+  call: '0xd9ab5096a832b9ce79914329daee236f8eea0390'
+  fn: ecdsaValidatorStorage(address)(address)
+  args:
+  - '0x99f1065f0a9b0900e0d27b100b49418028fc420e'
+  at: 26436297
+  is: '0xe7f1e3ff0a19d66b76001fb3fd2e238634a213a1'
+  says: the account's owner just before the replayed transaction is not the replay's signer
+  for:
+  - notes
+- id: direct-owner
+  call: '0x99f1065f0a9b0900e0d27b100b49418028fc420e'
+  data: '0x5194544700000000000000000000000099f1065f0a9b0900e0d27b100b49418028fc420e0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000008000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000'
+  from: '0xe7f1e3ff0a19d66b76001fb3fd2e238634a213a1'
+  is: 0x
+  says: the account runs execute when its stored owner calls it directly, with no signature
+  for:
+  - action
+  - evidence-2
+  - justification
+  - what
+- id: direct-other
+  call: '0x99f1065f0a9b0900e0d27b100b49418028fc420e'
+  data: '0x5194544700000000000000000000000099f1065f0a9b0900e0d27b100b49418028fc420e0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000008000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000'
+  from: '0x000000000000000000000000000000000000beef'
+  reverts_with: '0x7046c88d'
+  says: the same direct call from another sender reverts NotAuthorizedCaller
+  for:
+  - evidence-2
+  - justification
+  - what
+sources:
+- study: eip-8151-impact
+  who: Claude (families read, judged from bytecode or placed by measured rules)
+  date: 2026-11-19
+  by: ai-assisted
+  verdict: reported
+reviews:
+- who: r-d9ab5096, the row's refuter
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection
+- who: reader-55, the reader who settled the row
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 'moved: ZeroDev Kernel ECDSAValidator (verified): it accepts a user operation or signature only when ECDSA
+    recovers the account''s stored owner, with no ERC-1271 path, while validCaller lets the stored owner call its
+    account directly (a live Kernel 0.2.3 account ran its owner''s execute, and another sender was refused). Moved
+    from PQ-17 to INFORMATIONAL PQ-19: an owner whose account takes real code loses signing and keeps direct calls.
+    This address''s signed-shortcut-lost row is covered by this card. Refuter agreed; no correction by the reader.'
+- who: "reader-55"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Signed paths compare only ECDSA recoveries (ECDSAValidator.sol:36-57); validCaller (line 60) and the owner's direct execute call (ok, other sender reverts 0x7046c88d) keep the direct path"
+  claims: "747173bae47f9fe17cfcfcc244d0636ee067c1ec7517ee14da985e0e8d1da85a"
+related: []
+---
+
+## What happens
+
+This module approves a Kernel account's user operations and signatures only when ECDSA recovers the owner stored for that account. An owner whose account takes real code loses those (an EIP-7702 delegation keeps them), but can still call its account directly.
+
+## Evidence
+
+- [validateUserOp and validateSignature](https://etherscan.io/address/0xd9ab5096a832b9ce79914329daee236f8eea0390#code) accept only when ECDSA recovers the account's stored owner.
+- [validCaller](https://etherscan.io/address/0xd9ab5096a832b9ce79914329daee236f8eea0390#code) accepts a call from the stored owner; a Kernel account using it runs its owner's direct call and refuses others.
+
+## Reviewer notes
+
+### Mechanism
+
+Each Kernel account calls enable (lines 23-28) to store its owner in ecdsaValidatorStorage[account]. validateUserOp (lines 30-44) reads the owner of userOp.sender and accepts when ECDSA.recover of the eth-signed or raw userOpHash equals it; validateSignature (lines 46-57), behind the account's ERC-1271 answer, does the same for msg.sender. validCaller (lines 59-61) returns true when the caller is the account's stored owner; Kernel 0.2.3 account 0x99f1065f0a9b0900e0d27b100b49418028fc420e, whose default validator is this module and whose owner is the EOA 0xe7f1e3ff0a19d66b76001fb3fd2e238634a213a1, runs execute when that owner calls it directly and reverts NotAuthorizedCaller (0x7046c88d) for another sender. So an owner whose account takes real code loses the signed user operations and ERC-1271 signatures, and keeps the direct call, through which it can also have the account call enable or disable.
+
+### Checks
+
+- Header facts: this address alone, at block 26,438,999; 3 addresses run this code.
+- Ruled out: an ERC-1271 path for an owner with code on the signed path: validateUserOp and validateSignature (lines 30-57) only compare ECDSA recoveries.
+- Ruled out: a lock: the owner's direct call to execute succeeds at the block (eth_call from the owner) and needs no signature.
+- Ruled out: funds held by the module: it holds nothing; the Kernel accounts hold the funds.
+- Ruled out: the study's replay 0xa2847d65…: its signer 0x9ef1c5bd… is not the stored owner of that operation's account (0xe7f1e3ff… one block before), so the reverting check is another one in the bundle; not cited.
+- Ruled out: a stored rotate-only signer: the key is each account's own owner, and the owner keeps a direct path, so this is a signed shortcut, not a key the service depends on.
+- Ruled out: copies: the row stands for 3 addresses with this code; this card covers this address alone.
+
+### History
+
+- 2026-11-19: reported by study eip-8151-impact.
+- 2026-12-10: reviewed again and rewritten from checks that were re-run.

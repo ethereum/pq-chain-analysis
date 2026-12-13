@@ -1,0 +1,12 @@
+{
+ "verdict": "reject",
+ "class": "unproven",
+ "reason": "\"reverts when replayed under EIP-8151\" (what, evidence-2, justification): replays of 0xb8a737de and 0x976452ba are absent from the study's published replays.tsv; nothing re-runs them",
+ "notes": [
+  "S",
+  "o"
+ ],
+ "claims": "40643b3a6498ea787deb9ac3346ed727e2bfd62fff96f24adad0bafbe549d4c6",
+ "model": "another model, from --prepare",
+ "at": "2026-12-10T17:24:03Z"
+}

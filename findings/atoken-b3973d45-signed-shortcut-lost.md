@@ -1,0 +1,116 @@
+---
+id: atoken-b3973d45-signed-shortcut-lost
+format: 2
+title: Spark cbBTC holders whose accounts take real code lose permit
+status: confirmed
+severity: INFORMATIONAL
+justification: Breaks only if a holder moves its account to real code; that holder can still approve by direct call.
+category: migration-notice
+pattern: PQ-19
+study: eip-8151-impact
+as_of: 2026-11-18
+block: 26438999
+contract:
+  address: '0xb3973d459df38ae57797811f2a1fd061da1bc123'
+  name: AToken
+  code: verified
+  code_url: https://etherscan.io/address/0x6175ddec3b9b38c88157c10a01ed4a3fa8639cc6#code
+  proxy_of: '0x6175ddec3b9b38c88157c10a01ed4a3fa8639cc6'
+  copies: 207
+  family: 7e66219b795aa32d7e5dea5b960c8791
+value:
+  usd: 497600517
+  basis: held
+activity: {}
+impact: liveness
+action: Tell holders to approve spenders by direct call, not permit, once their accounts take real code.
+evidence_level: source
+checks:
+- id: ecdsa
+  source: '0x6175ddec3b9b38c88157c10a01ed4a3fa8639cc6'
+  file: lib/aave-v3-core/contracts/protocol/tokenization/AToken.sol
+  line: 195
+  has: require(owner == ecrecover(digest, v, r, s), Errors.INVALID_SIGNATURE);
+  says: permit accepts a signature only when ecrecover returns the owner named in the call
+  for:
+  - evidence-1
+  - justification
+  - what
+- id: approve
+  source: '0x6175ddec3b9b38c88157c10a01ed4a3fa8639cc6'
+  file: lib/aave-v3-core/contracts/protocol/tokenization/base/IncentivizedERC20.sol
+  lines:
+  - 145
+  - 148
+  has: _approve(_msgSender(), spender, amount);
+  says: approve sets the caller's allowance without any signature
+  for:
+  - action
+  - evidence-2
+  - justification
+  - what
+- id: name
+  call: '0xb3973d459df38ae57797811f2a1fd061da1bc123'
+  fn: name()(string)
+  is: Spark cbBTC
+  says: the token's on-chain name
+  for:
+  - what
+- id: supply
+  call: '0xb3973d459df38ae57797811f2a1fd061da1bc123'
+  fn: totalSupply()(uint256)
+  is: '793850734759'
+  says: supply at the block
+  for:
+  - what
+- id: supply-old
+  call: '0xb3973d459df38ae57797811f2a1fd061da1bc123'
+  fn: totalSupply()(uint256)
+  at: 26300000
+  is: '368895734107'
+  says: supply was different at block 26,300,000, so the token is in use
+  for:
+  - what
+sources:
+- study: eip-8151-impact
+  who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
+  date: 2026-11-19
+  by: ai-assisted
+  verdict: reported
+  rating: LOW
+reviews:
+- who: "reader-53"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: AToken.sol:195 requires owner == ecrecover with no ERC-1271 branch, and IncentivizedERC20.approve (lines 145-148) does the same act by direct call, matching PQ-19."
+  claims: "ab77acbbd0fb34a53b29fa1e57b7fc80483c64810389c4dc35bc52b59716b917"
+related: []
+---
+
+## What happens
+
+Spark cbBTC, an Aave deposit token in use (its supply moved since block 26,300,000), accepts a permit only if the recovered address is the holder. A holder whose account takes real code loses permit; approve by direct call still works, and an EIP-7702 delegation keeps permit working.
+
+## Evidence
+
+- [permit](https://etherscan.io/address/0x6175ddec3b9b38c88157c10a01ed4a3fa8639cc6#code) requires the recovered address to equal the owner named in the call.
+- [approve](https://etherscan.io/address/0x6175ddec3b9b38c88157c10a01ed4a3fa8639cc6#code) sets the caller's own allowance with no signature.
+
+## Reviewer notes
+
+### Mechanism
+
+The proxy's EIP-1967 slot points to the AToken implementation 0x6175ddec3b9b38c88157c10a01ed4a3fa8639cc6 (Aave v3 code). AToken.permit (lines 175-198) requires owner == ecrecover(digest, v, r, s) at line 195, then bumps the nonce and calls _approve(owner, spender, value). No ERC-1271 or code-size branch, so a holder whose account holds real code cannot satisfy line 195; a 7702 delegation still recovers. IncentivizedERC20.approve calls _approve(_msgSender(), ...) with no signature. Solidity ecrecover forwards all gas, so nothing breaks with nobody migrating.
+
+### Checks
+
+- Header facts: this address alone, at block 26,438,999; 207 addresses run this code.
+- Ruled out: ERC-1271 or a second signature path in permit: none, the only check is line 195.
+- Ruled out: A different implementation from the parent card (0xb0c6...242f): this one is 0x6175ddec3b9b38c88157c10a01ed4a3fa8639cc6; the code is the same Aave v3 AToken, but name, supply and underlying are this address's own.
+- Ruled out: Fixed gas: ecrecover is called with all remaining gas.
+
+### History
+
+- 2026-11-19: reported by study eip-8151-impact.
+- 2026-12-10: reviewed again and rewritten from checks that were re-run.

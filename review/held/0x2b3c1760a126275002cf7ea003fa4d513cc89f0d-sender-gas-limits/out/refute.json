@@ -1,0 +1,52 @@
+{
+ "cold_read": {
+  "what_is_wrong": "Signed mints of The Mine Box recover the minter-signer with ecrecover; under EIP-8151 each recovery costs more, so a mint sent with a gas limit chosen for today's price reverts.",
+  "how_bad": "LOW: only liveness of single transactions; a sender re-estimating gas fixes it, nothing is locked or lost.",
+  "whose_money": "Nobody's funds: the proxy holds $0; the minting users lose only the failed transaction's fee.",
+  "what_can_the_team_do": "Make senders and the mint page re-estimate gas after EIP-8151 activates."
+ },
+ "parts": [
+  {"part": "what-1", "holds": true, "why": "TheMineBoxV2.sol lines 51-79: signed safeMint requires msg.sender == to (line 60), recovers with ecrecover (line 148) and _checkRole(MINTER_SIGNER_ROLE, signer) (line 75), then _safeMint; bytecode shows STATICCALL to address 1 with GAS as gas argument", "checks": ["r-src-sender", "r-src-role", "r-gas-all", "r-role-held"]},
+  {"part": "what-2", "holds": true, "why": "tx 0xb8a737… at block 26438626 (timestamp 2026-11-18 01:22:59 UTC) to this proxy succeeded with gasLimit 258079, gasUsed 251747; the study's replay record lists today ok and eip8151 failed (Revert)", "checks": ["r-tx", "r-replay-today", "r-replay-8151"]},
+  {"part": "evidence-1", "holds": true, "why": "Lines 148 and 75 of the verified implementation, which the EIP-1967 slot of the proxy points to at the block", "checks": ["r-src-role", "r-impl"]},
+  {"part": "evidence-2", "holds": true, "why": "Same transaction and replay record as what-2", "checks": ["r-tx", "r-replay-8151"]},
+  {"part": "title", "holds": true, "why": "Only the tight-limit mint fails under EIP-8151; another mint with gasLimit 387136 passes under EIP-8151", "checks": ["r-replay-8151", "r-replay-other"]},
+  {"part": "justification", "holds": true, "why": "The precompile call passes GAS (all remaining), no fixed amount in code, and a mint with a larger limit succeeds under EIP-8151, so the failure is the sender's limit", "checks": ["r-gas-all", "r-replay-other"]},
+  {"part": "severity", "holds": true, "why": "Protocol-change rubric: a sender's gas limit is a simple update, LOW", "checks": ["r-gas-all"]},
+  {"part": "pattern", "holds": true, "why": "PQ-18: a real transaction fails under EIP-8151 on its sender's gas limit; not PQ-14 since no fixed gas in code", "checks": ["r-gas-all", "r-replay-8151"]},
+  {"part": "action", "holds": true, "why": "The gas limit is set by the sender (an EOA with no code) or the page building its transaction; nothing in the contract caps gas", "checks": ["r-sender-code", "r-gas-all"]}
+ ],
+ "attempts": {
+  "erc1271": {"result": "tried-holds", "note": "no isValidSignature selector in the implementation; signer has no code anyway", "checks": ["r-no-1271", "r-signer-code"]},
+  "unused-implementation": {"result": "does-not-apply", "note": "the address is the EIP-1967 proxy users call; real mints are sent to it"},
+  "key-state": {"result": "tried-holds", "note": "the recovered key 0x65562b… holds MINTER_SIGNER_ROLE and has no code at the block", "checks": ["r-role-held", "r-signer-code"]},
+  "setter": {"result": "does-not-apply", "note": "the card names no setter; the action is the sender re-estimating gas"},
+  "path-closed": {"result": "tried-holds", "note": "contract not paused at the block, and the signed mint succeeded 373 blocks before it", "checks": ["r-paused", "r-tx"]},
+  "direct-path": {"result": "does-not-apply", "note": "the card claims no absence of a direct path; a MINTER_ROLE safeMint exists but the rating rests on the gas limit fix, not on a missing alternative"},
+  "rechecked-later": {"result": "does-not-apply", "note": "the signature is checked once, at mint by the minting caller; no later recheck"},
+  "taken-back": {"result": "does-not-apply", "note": "not a PQ-15 finding"},
+  "wrong-code": {"result": "tried-holds", "note": "the proxy's implementation slot holds 0xa765f7…, the code whose source is cited", "checks": ["r-impl"]},
+  "value-whose": {"result": "tried-holds", "note": "the proxy holds no ETH; the $0 is this address's own", "checks": ["r-eth"]},
+  "children": {"result": "does-not-apply", "note": "the recovery is in the implementation itself (recoverSigner, line 148), no external verifier"},
+  "gas": {"result": "tried-holds", "note": "the call is a STATICCALL to precompile 1 given GAS; no constant; failure comes from the sender's limit (other mint passes)", "checks": ["r-gas-all", "r-replay-other"]},
+  "breaks-by-itself": {"result": "does-not-apply", "note": "the card is already a rated breaks-at-activation finding, not a notice"}
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {"id": "r-src-sender", "source": "0xa765f7d5676039301b13146cca9b996864d1d088", "file": "contracts/TheMineBoxV2.sol", "line": 60, "has": "require(msg.sender == to", "says": "the signed mint goes only to its caller"},
+  {"id": "r-src-role", "source": "0xa765f7d5676039301b13146cca9b996864d1d088", "file": "contracts/TheMineBoxV2.sol", "lines": [73, 75], "has": "_checkRole(MINTER_SIGNER_ROLE, signer);", "says": "the recovered signer must hold MINTER_SIGNER_ROLE"},
+  {"id": "r-gas-all", "bytecode": "0xa765f7d5676039301b13146cca9b996864d1d088", "has": "60019060a0016020604051602081039080840390855afa", "says": "PUSH1 1 ... GAS STATICCALL: the precompile gets all remaining gas"},
+  {"id": "r-no-1271", "bytecode": "0xa765f7d5676039301b13146cca9b996864d1d088", "has": "1626ba7e", "absent": true, "says": "no ERC-1271 selector in the implementation"},
+  {"id": "r-role-held", "call": "0x2b3c1760a126275002cf7ea003fa4d513cc89f0d", "fn": "hasRole(bytes32,address)(bool)", "args": ["0xc1a8309526ad9632264c00818c98b089fd5ea7e637b2331e920bd1b710966495", "0x65562bab6128dd563f412e308741563266597b14"], "is": true, "says": "the key recovered in real mints holds the role"},
+  {"id": "r-signer-code", "code": "0x65562bab6128dd563f412e308741563266597b14", "is": "empty", "says": "the signer key has no code"},
+  {"id": "r-sender-code", "code": "0xdad51cda467784e6121dba578edd5b2f8b05fa9c", "is": "empty", "says": "the failing mint's sender is an EOA that sets its own gas limit"},
+  {"id": "r-paused", "call": "0x2b3c1760a126275002cf7ea003fa4d513cc89f0d", "fn": "paused()(bool)", "is": false, "says": "not paused"},
+  {"id": "r-impl", "storage": "0x2b3c1760a126275002cf7ea003fa4d513cc89f0d", "slot": "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc", "is": "0x000000000000000000000000a765f7d5676039301b13146cca9b996864d1d088", "says": "the proxy runs the cited implementation"},
+  {"id": "r-tx", "tx": "0xb8a737deff06cd902e5d98085aa7d547d48d2e4596b5bd37d2d3a6cd9fd85192", "to": "0x2b3c1760a126275002cf7ea003fa4d513cc89f0d", "ok": true, "says": "the signed mint was sent to this proxy and succeeded"},
+  {"id": "r-replay-today", "replay": "0xb8a737deff06cd902e5d98085aa7d547d48d2e4596b5bd37d2d3a6cd9fd85192", "run": "today", "ok": true, "says": "replays as sent today"},
+  {"id": "r-replay-8151", "replay": "0xb8a737deff06cd902e5d98085aa7d547d48d2e4596b5bd37d2d3a6cd9fd85192", "run": "eip8151", "ok": false, "says": "fails under EIP-8151"},
+  {"id": "r-replay-other", "replay": "0x976452bab3a1685d71e1864930d95dcf1658b83eb8f9338cbc5a43f90a193e54", "run": "eip8151", "ok": true, "says": "a mint with a larger limit passes under EIP-8151"},
+  {"id": "r-eth", "call": "0xca11bde05977b3631167028862be2a173976ca11", "fn": "getEthBalance(address)(uint256)", "args": ["0x2b3c1760a126275002cf7ea003fa4d513cc89f0d"], "is": 0, "says": "the proxy holds no ETH"}
+ ]
+}

@@ -191,6 +191,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: own/erc bytecode compare the recovered signer with ADDRESS, junk call returns 0xffffffff, gate/stranger/selfexec and batch-contract checks hold; the eip ref covers delegation exemption"
   claims: "7f1f436477e520cf352c085c42960a51f93d3ecb26acf2894d5ce34d87766fe2"
+- who: "skylenet:T-01a2620f-4d64-73ce-a407-8278e81861d8, Z.ai GLM"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: re-run checks settle it: isValidSignature and validateUserOp recover only to the account's own address (own, erc, junk), and the signature-free batch route keeps funds movable (selfexec, gate)"
+  claims: "7f1f436477e520cf352c085c42960a51f93d3ecb26acf2894d5ce34d87766fe2"
 related: []
 ---
 

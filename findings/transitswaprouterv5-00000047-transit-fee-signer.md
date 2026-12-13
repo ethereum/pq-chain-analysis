@@ -20,6 +20,7 @@ contract:
   upgradeable: 'no'
 value:
   usd: 321
+  whose: users
   basis: held
 activity:
   txs_90d: 1
@@ -92,6 +93,15 @@ checks:
   says: the line or bytes the card cites
   for:
   - action
+- id: whose
+  call: '0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0x00000047bb99ea4d791bb749d970de71ee0b1a34'
+  is: '3444472740950374'
+  says: the contract holds this WETH at the block, the funds it pays out to its users
+  for:
+  - whose
 sources:
 - study: top-callers-classification
   who: hand classification (Claude Opus agents reading verified source and bytecode)
@@ -105,7 +115,13 @@ sources:
   by: ai-assisted
   verdict: confirmed
   rating: LOW
-reviews: []
+reviews:
+- who: "skylenet:T-01a26d6e-b342-73c9-916e-f51c5f3dc32d, DeepSeek"
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: whose=users holds: the contract holds this WETH at the block, the funds it pays out to its users, and the new check re-ran ok at the block; the rest of the card is unchanged and its checks re-ran ok."
+  claims: "92e74706952ef928b74ce6b070d1945921d39225a0a98fcadda7a183f75f9f21"
 related: []
 ---
 
@@ -135,3 +151,4 @@ Swap entries call BaseCore.calculateTradeFee (lines 121-132): if fee < amount*_a
 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-13: whose: users (task #2283).

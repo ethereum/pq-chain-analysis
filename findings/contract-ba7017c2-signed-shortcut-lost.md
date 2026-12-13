@@ -12,8 +12,9 @@ as_of: 2026-11-18
 block: 26438999
 contract:
   address: '0xba7017c2abadae712b733aa543f52895f5552feb'
-  code: decompiled
-  code_url: code/0xe9d724102612ce1435afe672e51e8002f0ea8104948088ed2937959bc781174a.sol
+  name: UniswapV2Pair
+  code: verified
+  code_url: https://etherscan.io/address/0xba7017c2abadae712b733aa543f52895f5552feb#code
   copies: 38
   family: ce7ee8fe9b4536e0c7515001b66c65c7
   upgradeable: 'no'
@@ -26,22 +27,19 @@ activity:
 impact: liveness
 action: Tell LP holders whose accounts will take real code to approve spenders by a direct call instead of a signed
   permit.
-evidence_level: bytecode
+evidence_level: source
 checks:
-- id: rec
-  bytecode: '0xba7017c2abadae712b733aa543f52895f5552feb'
-  has: 855afa15801561192e573d
-  says: permit's recovery is a STATICCALL given all remaining gas; a failed call reverts
+- id: src-permit
+  source: '0xba7017c2abadae712b733aa543f52895f5552feb'
+  file: Main.sol
+  lines:
+  - 162
+  - 163
+  has: address recoveredAddress = ecrecover(digest, v, r, s); require(recoveredAddress != address(0) && recoveredAddress == owner
+  says: permit recovers with ecrecover and requires a non-zero recovered address equal to the owner named in the call
   for:
   - evidence-1
-  - what
-- id: cmp
-  bytecode: '0xba7017c2abadae712b733aa543f52895f5552feb'
-  has: 6001600160a01b038116158015906119645750886001600160a01b0316816001600160a01b0316145b6119b557
-  says: permit goes on only if the recovered address is not zero and equals the owner named in the call
-  for:
   - action
-  - evidence-1
   - justification
   - what
 - id: permit-revert
@@ -208,6 +206,12 @@ reviews:
     Holds 0.00016 WETH (priced) and 1.74 SUSHI, so not dropped as unused; dormant (reserves last updated 2026-04-08;
     no logs since, per a refuter''s scan), anyone can trade or add liquidity. Re-rated LOW -> INFORMATIONAL PQ-19,
     liveness, candidate. Refuter agreed with no objection.'
+- who: "parithosh:01a25f3a-cd7a, Zhipu (GLM)"
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks ok: the source's permit recovers with ecrecover and requires the named owner, the node re-ran the INVALID_SIGNATURE revert, no ERC-1271 exists, and approve works by direct call."
+  claims: "c0c896cf3fd8a012226575449387eb1bcf6ae5027792d5fd17591e1a0986a38a"
 related: []
 ---
 
@@ -217,13 +221,13 @@ This CHKN.farm LP Token pair (SUSHI/WETH) accepts a permit only when an ECDSA si
 
 ## Evidence
 
-- [Runtime code](https://etherscan.io/address/0xba7017c2abadae712b733aa543f52895f5552feb#code): permit requires a nonzero recovered address equal to the owner; approve needs no signature.
+- [Verified source](https://etherscan.io/address/0xba7017c2abadae712b733aa543f52895f5552feb#code): permit requires a nonzero recovered address equal to the owner; approve needs no signature.
 
 ## Reviewer notes
 
 ### Mechanism
 
-Unverified Uniswap V2 pair code (name CHKN.farm LP Token, symbol FLP; token0 SUSHI, token1 WETH; factory 0x644b3950...a5ed); read from my own disassembly, the decompiler as a lead. permit (0xd505accf) builds the EIP-712 digest with nonces[owner]++, recovers with the precompile given all remaining gas, and requires recovered != 0 and recovered == owner, else 'UniswapV2: INVALID_SIGNATURE'. approve (0x095ea7b3) sets the caller's own allowance with no signature. No ERC-1271 path. The pair has no owner and no setter; nothing can change the check. Its 27 selectors are the standard Uniswap V2 pair interface. Anyone can trade, add or remove liquidity again, so the dormant pair can be reopened.
+Uniswap V2 pair code, verified on Etherscan (Main.sol; the chain names it CHKN.farm LP Token, symbol FLP; token0 SUSHI, token1 WETH; factory 0x644b3950...a5ed). permit (0xd505accf, Main.sol lines 153-164) builds the EIP-712 digest with nonces[owner]++, recovers with ecrecover (line 162; the compiler's precompile call takes all remaining gas), and requires recovered != 0 and recovered == owner (line 163), else 'UniswapV2: INVALID_SIGNATURE'. approve (0x095ea7b3) sets the caller's own allowance with no signature. No ERC-1271 path. The pair has no owner and no setter; nothing can change the check. Its 27 selectors are the standard Uniswap V2 pair interface. Anyone can trade, add or remove liquidity again, so the dormant pair can be reopened.
 
 ### Checks
 
@@ -234,9 +238,9 @@ Unverified Uniswap V2 pair code (name CHKN.farm LP Token, symbol FLP; token0 SUS
 - Ruled out: A failure with nobody migrating: the recovery gets all remaining gas, not a fixed amount.
 - Ruled out: Copies: 38 addresses run this code; the richest, 0x9e4c98a6e67f2ad1ea41e37536e86a22bb445b4a (also CHKN.farm LP Token, same factory), updated its reserves in November 2026; pairs of Uniswap V2 forks get no copy rows.
 - Ruled out: The old LOW rating: a holder must move its own account to real code first, so this is a migration notice.
-- Ruled out: No verified source on Etherscan or Sourcify for this address.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-02: reviewed again and rewritten from checks that were re-run.
+- 2026-12-13: the code re-read as verified source (Routescan); bytecode checks replaced with a source check, and the stale no-verified-source note removed.

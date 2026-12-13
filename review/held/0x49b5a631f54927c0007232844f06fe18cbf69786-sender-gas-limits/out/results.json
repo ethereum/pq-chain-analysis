@@ -1,0 +1,50 @@
+[
+ {
+  "id": "recover",
+  "says": "a claim that advances the root recovers the signer and requires the stored owner",
+  "status": "ok",
+  "found": "src/HypersnapBridge.sol lines 188-194: if (blockNumber > latestBlock) { bytes32 digest = keccak256(abi.encodePacked( DOMAIN_MERKLE_ROOT_UPDATE, bytes8(blockNum"
+ },
+ {
+  "id": "mint",
+  "says": "after the Merkle proof, the claim mints the tokens to the recipient",
+  "status": "ok",
+  "found": "src/HypersnapBridge.sol lines 213-218: if (!MerkleProof.verifyCalldata(merkleProof, latestRoot, leaf)) { revert BadMerkleProof(); } claimed[lockId] = true; _mi"
+ },
+ {
+  "id": "ecrecover",
+  "says": "the recovery uses the ecrecover builtin with no fixed gas amount",
+  "status": "ok",
+  "found": "lib/openzeppelin-contracts/contracts/utils/cryptography/ECDSA.sol lines 142-142: address signer = ecrecover(hash, v, r, s);"
+ },
+ {
+  "id": "tx",
+  "says": "the claim was sent directly to this address and succeeded",
+  "status": "ok",
+  "found": "block 26,359,610, to 0x49b5a631f54927c0007232844f06fe18cbf69786, succeeded"
+ },
+ {
+  "id": "replay-today",
+  "says": "the replay at today's prices reproduces the success",
+  "status": "ok",
+  "found": "today: succeeded"
+ },
+ {
+  "id": "replay-8151",
+  "says": "the same claim with its own gas limit reverts under EIP-8151",
+  "status": "ok",
+  "found": "eip8151: failed"
+ },
+ {
+  "id": "owner",
+  "says": "the owner key is set at the block",
+  "status": "ok",
+  "found": "0x32d1550efcf63edd8f570b8418ac7c21fc6785e8"
+ },
+ {
+  "id": "unpaused",
+  "says": "the bridge is not paused at the block",
+  "status": "ok",
+  "found": "0"
+ }
+]

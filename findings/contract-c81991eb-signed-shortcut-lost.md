@@ -13,7 +13,8 @@ as_of: 2026-11-18
 block: 26438999
 contract:
   address: '0xc81991ebec19ecb2d65587c407afce4b0012b3ed'
-  code: bytecode
+  name: "RightsTo0xBitcoinToken"
+  code: verified
   code_url: https://etherscan.io/address/0xc81991ebec19ecb2d65587c407afce4b0012b3ed#code
   copies: 11
   family: cb4a078ca909f28a1b6431276f6b651b
@@ -118,7 +119,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "skylenet:T-01a26bac-af94-7449-be75-3f3557f17c7c, Z.ai GLM"
+  date: 2026-12-12
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: permit's owner-bound recovery read in the verified source, both absent ERC-1271 selectors and the direct approve are checked at the block"
+  claims: "59d1bd9b3593b62d863ec2133a082bd0bb6f932f20e36bc39dac4bd3bf3e93c7"
 related: []
 ---
 

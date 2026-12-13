@@ -13,8 +13,9 @@ as_of: 2026-11-18
 block: 26438999
 contract:
   address: '0xc4606116ded3867b69e039ff55d263f18a668cbb'
-  code: bytecode
-  code_url: https://etherscan.io/address/0xc4606116ded3867b69e039ff55d263f18a668cbb#code
+  name: "ProverSet"
+  code: verified
+  code_url: https://etherscan.io/address/0x07619b491c9132c1e20127c2527f02c002c8a406#code
   proxy_of: '0x07619b491c9132c1e20127c2527f02c002c8a406'
   copies: 1
   upgradeable: 'yes'
@@ -155,6 +156,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: isValidSignature bytecode returns the magic value only when ecrecover gives an isProver address (slot 0xfb); enableProver is gated by admin slot 0xfc, an EOA with nonce 811"
   claims: "47f8226201f72edba6ed1509412ffedf68df301256bb9ca8bb1b50672239c417"
+- who: "skylenet:T-01a26bac-af94-7449-be75-3f3557f17c7c, Z.ai GLM"
+  date: 2026-12-12
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the prover-mapped ERC-1271 check with all-gas recovery, the admin-gated enabler and the code-less live admin are checked at the block"
+  claims: "9ce01adddedfce884f1bb929052905f489559ca7ea4d7b3b53a3b704d0df26e1"
 related: []
 ---
 

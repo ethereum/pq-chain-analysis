@@ -12,10 +12,10 @@ as_of: 2026-12-09
 block: 26590000
 contract:
   address: "0xe8d3160d0254c9c7cb39780d8dae17aed4f49814"
-  name:
+  name: "PropAMMEthereumFront"
   project:
   label:
-  code: bytecode
+  code: verified
   code_url: https://etherscan.io/address/0xe8d3160d0254c9c7cb39780d8dae17aed4f49814#code
   proxy_of:
   copies: 1
@@ -149,6 +149,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: verifyPost (PropAMMKeys.sol:79) accepts only ECDSA from makerKeys; bindListing (Registry:353,370) lets the operator bind a new key; logic bytecode matches; no 1626ba7e"
   claims: "4b0f52a84d03ac5837e9bc7400a50904da8bb6f6423042d7a4772174e7fed250"
+- who: "skylenet:T-01a26bac-af94-7449-be75-3f3557f17c7c, Z.ai GLM"
+  date: 2026-12-12
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the front's logic carries the verified landing logic's ecrecover sequence with no ERC-1271, no desk is open and no maker key was ever set at the block"
+  claims: "40979e4fac24e784e6b7d389ffa88ff29bd687850d4442428a8473856f627f2d"
 related: [propammethereumfront-48c6efab-rotate-signer-before-migrating, propammethereumfront-72bcf593-rotate-signer-before-migrating]
 ---
 
@@ -165,7 +171,7 @@ Makers' signed posts and firm quotes count only if ECDSA recovers the epoch's ma
 
 ### Mechanism
 
-The front delegates to unverified logic 0xebaa93de, whose address is in its code. That logic carries the same functions as the verified Prop AMM landing logic 0x968a6d20, where verifyPost and isMaker recover with ECDSA and compare with makerKeys[poolId<<32|epoch] (PropAMMKeys line 79). bindListing writes the next epoch's maker key (PropAMMLandingRegistry line 370), callable only by the pool's operator, who must be the desk's cold key (line 353). The two codes differ by 110 bytes. Under EIP-8151 a key whose account has real code is not recovered.
+The front delegates to logic 0xebaa93de, whose address is in its code. That logic carries the same functions as the verified Prop AMM landing logic 0x968a6d20, where verifyPost and isMaker recover with ECDSA and compare with makerKeys[poolId<<32|epoch] (PropAMMKeys line 79). bindListing writes the next epoch's maker key (PropAMMLandingRegistry line 370), callable only by the pool's operator, who must be the desk's cold key (line 353). The two codes differ by 110 bytes. Under EIP-8151 a key whose account has real code is not recovered.
 
 ### Checks
 

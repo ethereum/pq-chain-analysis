@@ -74,7 +74,13 @@ sources:
   by: ai-assisted
   verdict: confirmed
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "CPerezz:01a257fe, Claude (Anthropic)"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: SignatureLib.sol:27 ecrecover; V3 _validateBlockTimestamp returns false unless sender is a whitelisted updater; 5 constant signers, threshold 3; no payable/withdraw in impl."
+  claims: "c084c0fbb2fe75c2ba192275928aed3685f79aea311d5089d4448503eb1b1294"
 related: []
 ---
 
@@ -96,7 +102,7 @@ updateDataFeedsValuesPartial(dataFeedsIds) calls getOracleNumericValuesAndTimest
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999.
-- Ruled out: The adapter itself holds no funds; the loss falls on consumer protocols, which were not measured.
+- Ruled out: The adapter held 0 ETH at the block (read). Of the tokens the explorer lists now, HEX and YOY were dust (1.0 and 53 whole units) and GULD had no code yet at the block; none were material. Its verified source (16 files) has no payable function and no withdraw, rescue, sweep or selfdestruct, so there is no owner or admin exit of funds. The loss falls on consumer protocols, which were not measured.
 
 ### History
 

@@ -1,0 +1,295 @@
+---
+id: nttmanager-53a9bfbb-guardian-signatures
+format: 2
+title: BILL NTT manager releases locked tokens on forgeable Wormhole guardian keys
+status: confirmed
+severity: MEDIUM
+justification: Forged guardian signatures release the locked tokens; the owner can add a verifier once a post-quantum one exists.
+category: quantum-exposure
+pattern: PQ-5
+study:
+as_of: 2026-12-10
+block: 26600000
+contract:
+  address: "0x53a9bfbbac6d4918c55d5a1580f0470572eabbb7"
+  name: "NttManager"
+  project:
+  label:
+  code: verified
+  code_url: https://etherscan.io/address/0x53a9bfbbac6d4918c55d5a1580f0470572eabbb7#code
+  proxy_of: "0xad2288896cc182a40f96426ecaf29e0a40d1b28c"
+  copies: 1
+  family:
+  upgradeable: 'yes'
+  admin: "0x23fea5514dfc9821479fbe18ba1d7e1a61f6ffcf"
+value:
+  usd: 0
+  whose: users
+  basis: held
+activity:
+  txs_90d:
+  last:
+impact: funds-loss
+action: Add a post-quantum transceiver and raise the threshold, once one exists, or move Wormhole to post-quantum guardian keys.
+evidence_level: source
+checks:
+- id: mode
+  call: '0x53a9bfbbac6d4918c55d5a1580f0470572eabbb7'
+  fn: getMode()(uint8)
+  is: 0
+  says: 'the manager runs in locking mode: it pays out tokens it holds'
+  for:
+  - what
+  - evidence-1
+- id: token
+  call: '0x53a9bfbbac6d4918c55d5a1580f0470572eabbb7'
+  fn: token()(address)
+  is: '0xb1110919016846972056ab995054d65560d5f05e'
+  says: the manager's token is BILL
+  for:
+  - what
+  - evidence-3
+- id: symbol
+  call: '0xb1110919016846972056ab995054d65560d5f05e'
+  fn: symbol()(string)
+  is: BILL
+  says: the token is BILL
+  for:
+  - evidence-3
+- id: balance
+  call: '0xb1110919016846972056ab995054d65560d5f05e'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0x53a9bfbbac6d4918c55d5a1580f0470572eabbb7'
+  is: 7964742016333900000000000
+  says: the manager holds about 7.96 million BILL
+  for:
+  - what
+  - whose
+  - evidence-3
+- id: threshold
+  call: '0x53a9bfbbac6d4918c55d5a1580f0470572eabbb7'
+  fn: getThreshold()(uint8)
+  is: 1
+  says: one transceiver's attestation approves a message
+  for:
+  - what
+  - evidence-1
+  - justification
+- id: transceivers
+  call: '0x53a9bfbbac6d4918c55d5a1580f0470572eabbb7'
+  fn: getTransceivers()(address[])
+  is:
+  - '0x25da71488298b108e60ca12db6f28a655a97dbd3'
+  says: its only transceiver is the Wormhole transceiver
+  for:
+  - what
+  - evidence-1
+- id: approved
+  source: '0xad2288896cc182a40f96426ecaf29e0a40d1b28c'
+  file: ManagerBase.sol
+  line: 170
+  has: if (!isMessageApproved(digest)) {
+  says: a transfer runs only once the message is approved by enough transceivers
+  for:
+  - what
+  - evidence-1
+- id: unlock
+  source: '0xad2288896cc182a40f96426ecaf29e0a40d1b28c'
+  file: NttManager.sol
+  line: 650
+  has: IERC20(token).safeTransfer(recipient, untrimmedAmount);
+  says: in locking mode the manager transfers the token it holds to the recipient
+  for:
+  - what
+  - evidence-1
+  - justification
+- id: upgrade
+  source: '0xad2288896cc182a40f96426ecaf29e0a40d1b28c'
+  file: ManagerBase.sol
+  lines:
+  - 331
+  - 333
+  has: function upgrade( address newImplementation ) external onlyOwner {
+  says: the owner can upgrade the manager
+  for:
+  - upgradeable
+  - notes
+- id: owner
+  call: '0x53a9bfbbac6d4918c55d5a1580f0470572eabbb7'
+  fn: owner()(address)
+  is: '0x23fea5514dfc9821479fbe18ba1d7e1a61f6ffcf'
+  says: the manager's owner is 0x23fea551, who can upgrade and reconfigure it
+  for:
+  - action
+  - admin
+  - notes
+- id: t-core
+  call: '0x25da71488298b108e60ca12db6f28a655a97dbd3'
+  fn: wormhole()(address)
+  is: '0x98f3c9e6e3face36baad05fe09d375ef1464288b'
+  says: the transceiver verifies messages with Wormhole's core bridge
+  for:
+  - what
+  - evidence-2
+- id: t-mgr
+  call: '0x25da71488298b108e60ca12db6f28a655a97dbd3'
+  fn: nttManager()(address)
+  is: '0x53a9bfbbac6d4918c55d5a1580f0470572eabbb7'
+  says: the transceiver delivers to this manager
+  for:
+  - notes
+- id: queued
+  source: '0xad2288896cc182a40f96426ecaf29e0a40d1b28c'
+  file: NttManager.sol
+  line: 323
+  has: _mintOrUnlockToRecipient(digest, queuedTransfer.recipient, queuedTransfer.amount, false);
+  says: a transfer queued by the inbound rate limit is paid out later
+  for:
+  - notes
+- id: t-verify
+  source: '0xe053525512c9db0e5a97a97888d27c55b54dbbeb'
+  file: WormholeTransceiver.sol
+  line: 148
+  has: wormhole.parseAndVerifyVM(encodedMessage);
+  says: the transceiver accepts a message only after the core bridge verifies it
+  for:
+  - what
+  - evidence-2
+- id: core-impl
+  storage: '0x98f3c9e6e3face36baad05fe09d375ef1464288b'
+  slot: '0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc'
+  is: '0x0000000000000000000000003c3d457f1522d3540ab3325aa5f1864e34cba9d0'
+  says: the core bridge runs implementation 0x3c3d457f
+  for:
+  - evidence-2
+- id: ecdsa
+  source: '0x3c3d457f1522d3540ab3325aa5f1864e34cba9d0'
+  file: Messages.sol
+  line: 93
+  has: if(ecrecover(hash, sig.v, sig.r, sig.s) != guardianSet.keys[sig.guardianIndex]){
+  says: the core bridge recovers each guardian signature with ecrecover
+  for:
+  - what
+  - evidence-2
+  - justification
+- id: gset
+  call: '0x98f3c9e6e3face36baad05fe09d375ef1464288b'
+  fn: getCurrentGuardianSetIndex()(uint32)
+  is: 7
+  says: guardian set 7 is current
+  for:
+  - notes
+- id: quorum
+  call: '0x98f3c9e6e3face36baad05fe09d375ef1464288b'
+  fn: quorum(uint256)(uint256)
+  args:
+  - '19'
+  is: 13
+  says: a message needs 13 of the 19 guardians
+  for:
+  - what
+  - evidence-2
+- id: paused
+  call: '0x53a9bfbbac6d4918c55d5a1580f0470572eabbb7'
+  fn: isPaused()(bool)
+  is: false
+  says: the manager is not paused, so executeMsg can release tokens
+  for:
+  - what
+  - notes
+- id: gset-keys
+  call: '0x98f3c9e6e3face36baad05fe09d375ef1464288b'
+  fn: getGuardianSet(uint32)((address[],uint32))
+  args:
+  - 7
+  is:
+  - - '0x5893B5A76c3f739645648885bDCcC06cd70a3Cd3'
+    - '0xfF6CB952589BDE862c25Ef4392132fb9D4A42157'
+    - '0x114De8460193bdf3A2fCf81f86a09765F4762fD1'
+    - '0x107A0086b32d7A0977926A205131d8731D39cbEB'
+    - '0x8C82B2fd82FaeD2711d59AF0F2499D16e726f6b2'
+    - '0x42579bFFbCF4276E290aB8E4C162bd4052b97970'
+    - '0x938f104AEb5581293216ce97d771e0CB721221B1'
+    - '0xF3ea0AD4FFB5a178AE4EBc21861651B25BdcbB91'
+    - '0x9D16870160e703324D057c3361c34C5beFBa2c34'
+    - '0x000aC0076727b35FBea2dAc28fEE5cCB0fEA768e'
+    - '0xAF45Ced136b9D9e24903464AE889F5C8a723FC14'
+    - '0xf93124b7c738843CBB89E864c862c38cddCccF95'
+    - '0xD2CC37A4dc036a8D232b48f62cDD4731412f4890'
+    - '0xDA798F6896A3331F64b48c12D1D57Fd9cbe70811'
+    - '0xaE565927Bb8dB25CD8Bf3e7BB663D70023e4Ea78'
+    - '0x3F851Ad586A47ceF8d04748f33ab0D71395f06b4'
+    - '0x178e21ad2E77AE06711549CFBB1f9c7a9d8096e8'
+    - '0x7899cEAB1DC961Dae9defDB7A4f521269a5448FC'
+    - '0x61D9800f9FCb4160FB0C6cf3A0902592bAC2B434'
+  - 0
+  says: guardian set 7 holds 19 keys and does not expire
+  for:
+  - what
+  - evidence-2
+- id: set-transceiver
+  source: '0xad2288896cc182a40f96426ecaf29e0a40d1b28c'
+  file: ManagerBase.sol
+  lines:
+  - 361
+  - 363
+  has: function setTransceiver( address transceiver ) external onlyOwner {
+  says: the owner can add a transceiver, such as a post-quantum one
+  for:
+  - action
+sources:
+- who: "skylenet:T-01a26074-f07d-72b8-b09c-487647808bac"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: reported
+reviews:
+- who: "casparschwa:T-01a2617d-053f-7132-a702-957a7ced904a, Claude (Anthropic)"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: locking mode, threshold 1, one Wormhole transceiver, isPaused false; unlock line pays from the balance; gset-keys and quorum show 13 of 19 ECDSA guardians"
+  claims: "72532900781134fc5d12ef3e245680f598906d1bccf0ddd723ef3ddd698f56eb"
+- who: "casparschwa:T-01a2617d-053f-7132-a702-957a7ced904a, Claude (Anthropic)"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: locking mode, threshold 1, one Wormhole transceiver, isPaused false; unlock line pays from the balance; gset-keys and quorum show 13 of 19 ECDSA guardians"
+  claims: "512ba95722f20f29ae127f7fd0a647f339d58c673cfacf998f2fd5eb122cf4cb"
+related:
+- wormhole-98f3c9e6-guardian-signatures
+---
+
+## What happens
+
+This Wormhole NTT manager holds about 7.96 million BILL locked for transfers to other chains and pays them out on a transfer message from its one Wormhole transceiver. Wormhole accepts a message 13 of its 19 guardians sign with ECDSA, so a quantum attacker who derives 13 keys can release them.
+
+## Evidence
+
+- The [manager](https://etherscan.io/address/0xad2288896cc182a40f96426ecaf29e0a40d1b28c#code) runs in locking mode and pays a recipient once one transceiver approves the transfer message.
+- Its [transceiver](https://etherscan.io/address/0xe053525512c9db0e5a97a97888d27c55b54dbbeb#code) accepts a message only after the [Wormhole core bridge](https://etherscan.io/address/0x3c3d457f1522d3540ab3325aa5f1864e34cba9d0#code) recovers 13 of 19 guardian signatures with ECDSA.
+- It holds about 7.96 million [BILL](https://etherscan.io/token/0xb1110919016846972056ab995054d65560d5f05e?a=0x53a9bfbbac6d4918c55d5a1580f0470572eabbb7).
+
+## Reviewer notes
+
+### Mechanism
+
+The transceiver's receiveMessage calls wormhole.parseAndVerifyVM and delivers the payload to the manager, which records the attestation. getThreshold() is 1 and getTransceivers() lists only this transceiver, so one Wormhole message approves a transfer. executeMsg then calls _mintOrUnlockToRecipient, which in locking mode (getMode() 0) transfers the token from the manager's balance to the recipient in the message. Transfers above the inbound rate limit are queued and can be completed after the limit's duration, so the limit delays a drain but does not stop it. The core bridge accepts a message when signatures from 13 of the 19 current guardians recover with ecrecover; it is upgraded only by guardian messages (see its card). The manager's owner can upgrade it or add transceivers and raise the threshold, which is the fix once a post-quantum verifier exists.
+
+### Checks
+
+- eth_getCode at block 26,600,000: 209 bytes
+- EIP-1967 implementation slot at block 26,600,000: 0xad2288896cc182a40f96426ecaf29e0a40d1b28c
+- EIP-1967 admin slot empty; the implementation's upgrade() is onlyOwner, so the owner upgrades it (check upgrade).
+- executeMsg is whenNotPaused; isPaused() is false at the block, so the release path is open (check paused).
+- Sourcify/Blockscout for 0x53a9bfbbac6d4918c55d5a1580f0470572eabbb7: verified, name ERC1967Proxy
+- Sourcify/Blockscout for 0xad2288896cc182a40f96426ecaf29e0a40d1b28c: verified, name NttManager
+- value at block 26,600,000: 0.00 ETH + 0 priced tokens = $0
+- Found as an emitter of Wormhole messages on Ethereum in six 1,000-block windows of the core bridge's logs, between blocks 26,149,001 and 26,600,000; its transceiver's nttManager() names this address.
+- The verifier itself is carded (wormhole-98f3c9e6); this entry covers a contract holding money behind it.
+- Rated MEDIUM like the LayerZero lockbox adapters: the owner's setting is the fix, but it needs a post-quantum verifier that does not exist yet.
+
+### History
+
+- 2026-12-10: scaffolded by tools/new_finding.py at block 26600000.
+- 2026-12-10: checked for #1403 against verified source; added the reads of the guards, the guardian set and the names noted in Checks.

@@ -142,7 +142,7 @@ checks:
 - id: supply
   call: '0x7ea2be2df7ba6e54b1a9c70676f668455e329d29'
   fn: totalSupply()(uint256)
-  says: 105,620.33 anyUSDC (6 decimals) are outstanding at the block
+  says: 105,620,327.09 anyUSDC (6 decimals) are outstanding at the block
   is: '105620327090143'
   for:
   - evidence-2
@@ -171,17 +171,23 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: permit and transferWithPermit require ecrecover to equal the target (AnyswapV5ERC20.sol:473,492,512-519); approve/transfer stay direct; no ERC-1271 path in source."
   claims: "810e6846bf91bcc284a06f86f09e7cd4e450eb824f5c10a465632954241bf8ad"
+- who: "skylenet:T-01a261d8-951e-7455-83c4-6ac6612d6e80, DeepSeek"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: corrected supply 105,620,327.09 anyUSDC = totalSupply 105620327090143 at 6 decimals; permit and transferWithPermit need ecrecover == target, approve and transfer stay direct"
+  claims: "e2327507c09b3415284b1c9c76024ca4279f3ff7fd0dad454ee029b3448bf8a2"
 related: []
 ---
 
 ## What happens
 
-This token wraps USDC: 105,620.33 anyUSDC are outstanding and it holds 251,405.11 USDC. A holder approves or moves tokens by ECDSA signature, or by calling approve, transfer or withdraw directly. A holder whose account takes real code loses only the signed paths.
+This token wraps USDC: 105,620,327.09 anyUSDC are outstanding and it holds 251,405.11 USDC. A holder approves or moves tokens by ECDSA signature, or by calling approve, transfer or withdraw directly. A holder whose account takes real code loses only the signed paths.
 
 ## Evidence
 
 - [permit and transferWithPermit](https://etherscan.io/address/0x7ea2be2df7ba6e54b1a9c70676f668455e329d29#code) require ecrecover to return the named holder; approve and transfer act for the caller unsigned.
-- [The token](https://etherscan.io/address/0x7ea2be2df7ba6e54b1a9c70676f668455e329d29#readContract) has 105,620.33 anyUSDC outstanding and holds 251,405.11 USDC.
+- [The token](https://etherscan.io/address/0x7ea2be2df7ba6e54b1a9c70676f668455e329d29#readContract) has 105,620,327.09 anyUSDC outstanding and holds 251,405.11 USDC.
 
 ## Reviewer notes
 
@@ -201,3 +207,4 @@ permit (lines 461-478) and transferWithPermit (480-504) require verifyEIP712 or 
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-10: a second reading corrected the outstanding supply from 105,620.33 to 105,620,327.09 anyUSDC (the token has 6 decimals).

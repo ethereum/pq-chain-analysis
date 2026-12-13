@@ -153,6 +153,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: permit recovers via ecrecover with no ERC-1271 selector and approve remains (permit-sel, ecr, permit-err, no1271, approve-sel pass); name, expiry, supply match the node"
   claims: "1c4a7de5514848933f274412b04de9ca030dcf9ca5b1ee914f0cd7aededf8d13"
+- who: "skylenet:T-01a2620f-4d64-73ce-a407-8278e81861d8, Z.ai GLM"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: permit recovers to the named owner with no ERC-1271 selector beside it (permit-sel, permit-err, ecr, no1271, no1271-legacy), and the direct approve exists (approve-sel)"
+  claims: "1c4a7de5514848933f274412b04de9ca030dcf9ca5b1ee914f0cd7aededf8d13"
 related: []
 ---
 

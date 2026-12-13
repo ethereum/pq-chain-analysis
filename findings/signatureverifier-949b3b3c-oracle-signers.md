@@ -96,7 +96,13 @@ sources:
   by: ai-assisted
   verdict: confirmed
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "CPerezz:01a257fe, Claude (Anthropic)"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: submit (SignatureVerifier.sol:75-113) counts ecrecover-recovered registered oracles against minConfirmations; verifier moves no funds, so PQ-5 and MEDIUM-by-upgrade fit; 6,625 txs in 90d show it live"
+  claims: "30526fd12cff0a2160fd71fd1c2c9bb204eda796b4cdb0af0793dea8f7f6acd8"
 related: []
 ---
 
@@ -119,7 +125,7 @@ DeBridgeGate calls SignatureVerifier.submit (onlyDeBridgeGate, line 62). submit 
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999.
-- Ruled out: The verifier itself holds no funds; the escrow is in DeBridgeGate and DlnSource.
+- Ruled out: The verifier holds no ETH at the block, and its verified source has no function that moves ETH or tokens out; the escrow is in DeBridgeGate and DlnSource. Other tokens were not read.
 - Ruled out: No Ethereum protocol change helps: oracles sign off-chain.
 
 ### History

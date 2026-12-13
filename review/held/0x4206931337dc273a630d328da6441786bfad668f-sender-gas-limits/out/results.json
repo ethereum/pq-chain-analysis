@@ -1,0 +1,74 @@
+[
+ {
+  "id": "jp-open",
+  "says": "joinParty is public: anyone can send a signed instruction",
+  "status": "ok",
+  "found": "Dogecoin.sol lines 23-23: function joinParty(address _to, uint256 _amount, uint256 _instructionId, uint8 _v, bytes32 _r, bytes32 _s) public overri"
+ },
+ {
+  "id": "jp-recover",
+  "says": "the signer is recovered with a plain ecrecover, no gas amount set in code",
+  "status": "ok",
+  "found": "Dogecoin.sol lines 27-27: address signer = ecrecover(hash, _v, _r, _s);"
+ },
+ {
+  "id": "jp-minter",
+  "says": "the recovered signer must be a minter",
+  "status": "ok",
+  "found": "Dogecoin.sol lines 28-28: require(minters[signer], \"Not signed by a minter\");"
+ },
+ {
+  "id": "jp-mint",
+  "says": "joinParty mints to the recipient named in the instruction",
+  "status": "ok",
+  "found": "Dogecoin.sol lines 30-30: mintCore(_to, _amount);"
+ },
+ {
+  "id": "jp-once",
+  "says": "an instruction is marked fulfilled only after the mint, so a failed send can be resent",
+  "status": "ok",
+  "found": "Dogecoin.sol lines 25-32: require (!instructionFulfilled[_instructionId], \"Instruction already fulfilled\"); bytes32 hash = getSigningHash(keccak25"
+ },
+ {
+  "id": "minter",
+  "says": "the recovered signer of recent mints is a minter at the block",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "tx",
+  "says": "a real joinParty sent directly to this address succeeds today (limit 67,007, used 66,162)",
+  "status": "ok",
+  "found": "block 26,416,153, to 0x4206931337dc273a630d328da6441786bfad668f, succeeded"
+ },
+ {
+  "id": "mint-log",
+  "says": "in that block this token minted DOGE to 0x29ff...dfee, the instruction's recipient, not the sender",
+  "status": "ok",
+  "found": "1 logs in blocks 26,416,153 to 26,416,153, the last in block 26,416,153"
+ },
+ {
+  "id": "sender",
+  "says": "the mint's sender is an account without code, which sets its own gas limit",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "r-today",
+  "says": "replayed today the mint reproduces its receipt (66,162 gas)",
+  "status": "ok",
+  "found": "today: succeeded"
+ },
+ {
+  "id": "r-8151",
+  "says": "under EIP-8151 it runs out of gas at its 67,007 limit",
+  "status": "ok",
+  "found": "eip8151: failed"
+ },
+ {
+  "id": "eip",
+  "says": "EIP-8151 raises the price of a recovery",
+  "status": "skip",
+  "found": "a written record, not re-run"
+ }
+]

@@ -1,0 +1,181 @@
+---
+id: simpleaccount-5d814cc9-signed-shortcut-lost
+format: 2
+title: Account owner loses signed operations once its own account has real code
+status: confirmed
+severity: INFORMATIONAL
+justification: Only the owner's signed path stops if its account takes real code; the owner can still call the account
+  directly.
+category: migration-notice
+pattern: PQ-19
+study: eip-8151-impact
+as_of: 2026-11-18
+block: 26438999
+contract:
+  address: '0x5d814cc9e94b2656f59ee439d44aa1b6ca21434f'
+  name: SimpleAccount
+  code: verified
+  code_url: https://etherscan.io/address/0xf5d0c65516f0724242343c4eaa5d9de3ee4291fb#code
+  proxy_of: '0xf5d0c65516f0724242343c4eaa5d9de3ee4291fb'
+  copies: 2
+  family: 4a7de92bd7a0be5dcffa67664003eeca
+  upgradeable: 'yes'
+  admin: '0xc60e71bd0f2e6d8832fea1a2d56091c48493c788'
+value:
+  usd: 1
+  whose: users
+  basis: held
+activity:
+  txs_90d: 0
+impact: liveness
+action: Plan to call execute directly from the owner account before moving it to real code; its signed operations
+  stop counting.
+evidence_level: source
+checks:
+- id: validate
+  source: '0xf5d0c65516f0724242343c4eaa5d9de3ee4291fb'
+  file: contracts/samples/SimpleAccount.sol
+  lines:
+  - 122
+  - 126
+  has: if (owner != signerAddress && getController() != signerAddress)
+  says: _validateSignature recovers the signer and accepts only the stored owner or the controller
+  for:
+  - action
+  - evidence-1
+  - justification
+  - what
+- id: recover
+  source: '0xf5d0c65516f0724242343c4eaa5d9de3ee4291fb'
+  file: '@openzeppelin/contracts/utils/cryptography/ECDSA.sol'
+  line: 139
+  has: address signer = ecrecover(hash, v, r, s);
+  says: the recovery is the ecrecover precompile with all gas
+  for:
+  - evidence-1
+  - what
+- id: entrypoint
+  call: '0x5d814cc9e94b2656f59ee439d44aa1b6ca21434f'
+  fn: entryPoint()(address)
+  is: '0x5FF137D4b0FDCD49DcA30c7CF57E578a026d2789'
+  says: the account's EntryPoint is the ERC-4337 EntryPoint
+  for:
+  - what
+- id: controller
+  call: '0x5d814cc9e94b2656f59ee439d44aa1b6ca21434f'
+  fn: getController()(address)
+  is: '0x3b6f68B9B4577A3D3085ead6Fcdc2951719ad2e1'
+  says: a controller read from the config contract is set at the block
+  for:
+  - what
+- id: aaconfig
+  source: '0xf5d0c65516f0724242343c4eaa5d9de3ee4291fb'
+  file: contracts/samples/SimpleAccount.sol
+  line: 170
+  has: return IAAConfig(aaconfig).controller();
+  says: the controller is read from a config contract
+  for:
+  - what
+- id: direct
+  source: '0xf5d0c65516f0724242343c4eaa5d9de3ee4291fb'
+  file: contracts/samples/SimpleAccount.sol
+  line: 116
+  has: require(msg.sender == address(entryPoint()) || msg.sender == owner
+  says: execute accepts the EntryPoint or a direct call from the owner
+  for:
+  - action
+  - evidence-2
+  - justification
+  - what
+  - whose
+- id: execute
+  source: '0xf5d0c65516f0724242343c4eaa5d9de3ee4291fb'
+  file: contracts/samples/SimpleAccount.sol
+  lines:
+  - 64
+  - 66
+  has: _requireFromEntryPointOrOwner();
+  says: execute is gated by the EntryPoint-or-owner check
+  for:
+  - evidence-2
+- id: owner
+  call: '0x5d814cc9e94b2656f59ee439d44aa1b6ca21434f'
+  fn: owner()(address)
+  is: '0xc60e71bd0f2e6d8832fea1a2d56091c48493c788'
+  says: the stored owner at the block
+  for:
+  - action
+  - evidence-2
+  - whose
+- id: owner-code
+  code: '0xc60e71bd0f2e6d8832fea1a2d56091c48493c788'
+  is: empty
+  says: the owner has no code at the block
+  for:
+  - evidence-2
+- id: owner-nonce
+  nonce: '0xc60e71bd0f2e6d8832fea1a2d56091c48493c788'
+  is: 64
+  says: the owner key has sent 64 transactions
+  for:
+  - evidence-2
+sources:
+- study: eip-8151-impact
+  who: Claude (families read, judged from bytecode or placed by measured rules)
+  date: 2026-11-19
+  by: ai-assisted
+  verdict: reported
+reviews:
+- who: r-5d814cc9, the row's refuter
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection
+- who: reader-54, the reader who settled the row
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 'moved: A SimpleAccount-style ERC-4337 account (proxy to 0xf5d0c655) whose EntryPoint operations accept
+    an ECDSA signature from the owner or from a controller read from a config contract, with no ERC-1271 path. Moved
+    from signer-upgrade-only (PQ-17) to signed-shortcut-lost (PQ-19), INFORMATIONAL: the owner keeps a direct execute
+    call, so a migrating owner loses only the signed shortcut. The refuter agreed on every part. Not covered here:
+    the controller key cannot call execute directly; whether it is a separate notice is for the implementation''s
+    own row of this lane (signer-upgrade-only|0xf5d0c655).'
+- who: "reader-54"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, GLM-5.3-Flash: checks confirm _validateSignature recovers only owner or controller (SimpleAccount.sol:122-126) and execute allows a direct owner call (line 116); PQ-19 fits, no duplicate filed"
+  claims: "95413a94de5aa452c6c4fa65ec13b1a5156f5009e199af1a6ba5f2d44be7bb62"
+related: []
+---
+
+## What happens
+
+This account runs operations sent through the ERC-4337 EntryPoint when its owner, or a controller named by a config contract, signs them with ECDSA. If the owner's account takes real code, its signatures stop counting; it can still call execute directly. An EIP-7702 delegation keeps working.
+
+## Evidence
+
+- [_validateSignature](https://etherscan.io/address/0xf5d0c65516f0724242343c4eaa5d9de3ee4291fb#code) recovers the signer with ECDSA and accepts only the stored owner or the controller.
+- [execute](https://etherscan.io/address/0xf5d0c65516f0724242343c4eaa5d9de3ee4291fb#code) also runs when the owner calls it directly; the owner is an account with no code at the block.
+
+## Reviewer notes
+
+### Mechanism
+
+The proxy delegates to SimpleAccount (EIP-1967 slot holds 0xf5d0...91fb). validateUserOp (BaseAccount line 42-48) is callable only by the EntryPoint 0x5FF1...2789 and calls _validateSignature (SimpleAccount lines 120-127): it recovers the signer of the EthSignedMessage hash of the userOpHash with OpenZeppelin ECDSA.recover (Solidity ecrecover, all gas forwarded) and accepts it only if it equals the stored owner (0xc60e...c788, an EOA with 64 transactions) or getController(), which reads controller() from the config contract stored at initialize (0x5327...7564; controller 0x3b6f...d2e1 at the block). No ERC-1271 path. execute, executeBatch and executeBatchWithValues pass _requireFromEntryPointOrOwner (line 116): the EntryPoint or the owner calling directly. So an owner whose account takes real code loses the signed path through the EntryPoint but keeps the direct call. The owner can also upgrade directly (_authorizeUpgrade uses _onlyOwner, line 58).
+
+### Checks
+
+- Header facts: this address alone, at block 26,438,999; 2 addresses run this code.
+- Ruled out: signer-upgrade-only (the old root issue): no function replaces the owner except an upgrade, but the owner keeps the same act by calling execute directly (line 116), so it is a lost signed shortcut, not a lost key.
+- Ruled out: an ERC-1271 or code-size branch: _validateSignature (lines 120-127) compares only the ECDSA-recovered address.
+- Ruled out: a fixed gas amount: ECDSA.recover uses Solidity ecrecover (ECDSA.sol line 139), which forwards all gas.
+- Ruled out: an unused implementation: the address is an initialized proxy whose owner slot is set (owner() returns 0xc60e...c788).
+- Ruled out: the EntryPoint's own re-check of pending operations is a separate contract and issue; no replays of this code are listed, so no sender gas-limit failure is shown.
+
+### History
+
+- 2026-11-19: reported by study eip-8151-impact.
+- 2026-12-10: reviewed again and rewritten from checks that were re-run.

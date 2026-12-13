@@ -1,0 +1,92 @@
+[
+ {
+  "id": "name",
+  "says": "the proxy's name() is The Mine Box",
+  "status": "ok",
+  "found": "The Mine Box"
+ },
+ {
+  "id": "src-sig",
+  "says": "safeMint has a public overload that takes a signature",
+  "status": "ok",
+  "found": "contracts/TheMineBoxV2.sol lines 51-57: function safeMint( address to, uint256 tokenId, string memory uri, uint256 timestamp, bytes calldata signature ) public "
+ },
+ {
+  "id": "src-sender",
+  "says": "the signed mint goes only to its caller",
+  "status": "ok",
+  "found": "contracts/TheMineBoxV2.sol lines 60-60: require(msg.sender == to, \"TheMineBoxV2: invalid sender\");"
+ },
+ {
+  "id": "src-recover",
+  "says": "the signer is recovered with ecrecover",
+  "status": "ok",
+  "found": "contracts/TheMineBoxV2.sol lines 148-148: return ecrecover(ethSignedMessageHash, v, r, s);"
+ },
+ {
+  "id": "src-role",
+  "says": "the recovered signer must hold MINTER_SIGNER_ROLE",
+  "status": "ok",
+  "found": "contracts/TheMineBoxV2.sol lines 75-75: _checkRole(MINTER_SIGNER_ROLE, signer);"
+ },
+ {
+  "id": "role-held",
+  "says": "the key recovered in real mints holds MINTER_SIGNER_ROLE at the block",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "signer-code",
+  "says": "the signer key has no code at the block",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "paused",
+  "says": "the contract is not paused at the block",
+  "status": "ok",
+  "found": "False"
+ },
+ {
+  "id": "gas-all",
+  "says": "the recovery is a STATICCALL to address 1 given GAS, no fixed amount",
+  "status": "ok",
+  "found": "present in 12,913 bytes"
+ },
+ {
+  "id": "tx",
+  "says": "the signed mint was sent straight to this proxy and succeeded",
+  "status": "ok",
+  "found": "block 26,438,626, to 0x2b3c1760a126275002cf7ea003fa4d513cc89f0d, succeeded"
+ },
+ {
+  "id": "sender-code",
+  "says": "its sender has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "replay-today",
+  "says": "the mint replays as sent under today's rules",
+  "status": "ok",
+  "found": "today: succeeded"
+ },
+ {
+  "id": "replay-8151",
+  "says": "the same mint reverts under EIP-8151 alone",
+  "status": "ok",
+  "found": "eip8151: failed"
+ },
+ {
+  "id": "replay-other",
+  "says": "another signed mint sent here passes under EIP-8151",
+  "status": "ok",
+  "found": "eip8151: succeeded"
+ },
+ {
+  "id": "eth",
+  "says": "the proxy holds no ETH",
+  "status": "ok",
+  "found": "0"
+ }
+]

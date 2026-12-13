@@ -33,11 +33,45 @@ checks:
   file: Bridge.sol
   line: 652
   has: return (recoverSigner(message, signature) == verifyAddress);
-  says: transferAnyERC20Token recovers a signer with ECDSA
+  says: withdraw checks its signature through verify, which recovers the signer with ECDSA
   for:
   - evidence-1
   - justification
   - what
+- id: withdraw-fn
+  source: '0x1ad3b0b7ed4d06917f2765bf3384b8ee8b4d90eb'
+  file: Bridge.sol
+  line: 618
+  has: require(verify(msg.sender, amount, chainId, id, signature), "invalid signature!");
+  says: withdraw requires verify to accept the signature
+  for:
+  - evidence-1
+  - what
+  - notes
+- id: once
+  source: '0x1ad3b0b7ed4d06917f2765bf3384b8ee8b4d90eb'
+  file: Bridge.sol
+  line: 617
+  has: require(!claimedWithdrawalsByOtherChainDepositId[id], "already withdrawn!");
+  says: withdraw is refused only for a withdrawal id already claimed
+  for:
+  - notes
+- id: limit
+  source: '0x1ad3b0b7ed4d06917f2765bf3384b8ee8b4d90eb'
+  file: Bridge.sol
+  line: 619
+  has: require(canWithdraw(msg.sender, amount), "cannot withdraw, limit reached for current duration!");
+  says: withdraw is also limited by a daily amount per account
+  for:
+  - notes
+- id: sweep-off
+  source: '0x1ad3b0b7ed4d06917f2765bf3384b8ee8b4d90eb'
+  file: Bridge.sol
+  line: 637
+  has: // function transferAnyERC20Token
+  says: the owner's token sweep transferAnyERC20Token is commented out, so it is not in the code
+  for:
+  - notes
 - id: no-1271
   bytecode: '0x1ad3b0b7ed4d06917f2765bf3384b8ee8b4d90eb'
   has: 1626ba7e
@@ -90,17 +124,23 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "CPerezz:01a257fe, Claude (Anthropic)"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: withdraw (Bridge.sol:618) needs verify, which returns recoverSigner(...) == verifyAddress (line 652, ecrecover); no isValidSignature; setVerifyAddress (line 600, onlyOwner) replaces the signer."
+  claims: "f6d13483a6425eeae620daa31e95bdb8e12b869cd08f9a27ed61d182ce9e547d"
 related: []
 ---
 
 ## What happens
 
-Bridge accepts a call to transferAnyERC20Token only with an ECDSA signature of the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. setVerifyAddress changes the signer.
+Bridge pays a withdrawal only with an ECDSA signature of the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. setVerifyAddress changes the signer.
 
 ## Evidence
 
-- [transferAnyERC20Token](https://etherscan.io/address/0x1ad3b0b7ed4d06917f2765bf3384b8ee8b4d90eb#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
+- [withdraw](https://etherscan.io/address/0x1ad3b0b7ed4d06917f2765bf3384b8ee8b4d90eb#code) accepts a signature only if ECDSA recovery gives the signer it keeps in storage; the code never asks that account.
 - [setVerifyAddress](https://etherscan.io/address/0x1ad3b0b7ed4d06917f2765bf3384b8ee8b4d90eb#code) changes the signer; only the owner can call it.
 - The signer at the block is [0x072b…1e94](https://etherscan.io/address/0x072bc8750a0852c0eac038be3e7f2e7c7dab1e94), an account without code.
 
@@ -108,13 +148,13 @@ Bridge accepts a call to transferAnyERC20Token only with an ECDSA signature of t
 
 ### Mechanism
 
-transferAnyERC20Token (Bridge.sol, line 637) recovers a signer on line 652 and tests it on line 652 against the signer it keeps in storage (verifyAddress() returns 0x072bc8750a0852c0eac038be3e7f2e7c7dab1e94). Neither isValidSignature selector is in the code, so that account is never asked. setVerifyAddress (Bridge.sol, line 600) writes it. Under EIP-8151 the recovery returns no address for an account with real code, so its signatures are refused; a delegated account still recovers.
+withdraw (Bridge.sol, line 615) requires verify (line 618), which recovers a signer on line 652 and tests it on line 652 against the signer it keeps in storage (verifyAddress() returns 0x072bc8750a0852c0eac038be3e7f2e7c7dab1e94). Neither isValidSignature selector is in the code, so that account is never asked. The owner's transferAnyERC20Token (line 637) is commented out, so withdraw is the live signed path. setVerifyAddress (Bridge.sol, line 600) writes it. Under EIP-8151 the recovery returns no address for an account with real code, so its signatures are refused; a delegated account still recovers.
 
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999; 4 addresses run this code.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). It last recovered a signature on record on 2026-02-03, recovering 0x072b…1e94; 1 transactions called the address in the 90 days before the block.
+- State of the signed path: live. withdraw has no pause or end flag; its guards are one claim per id (line 617) and a daily limit per account (line 619). It last recovered a signature on record on 2026-02-03, recovering 0x072b…1e94; 1 transactions called the address in the 90 days before the block.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 

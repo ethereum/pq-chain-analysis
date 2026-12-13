@@ -21,6 +21,7 @@ contract:
   upgradeable: 'no'
 value:
   usd: 0
+  whose: users
   basis: held
 activity:
   txs_90d: 90
@@ -95,6 +96,7 @@ checks:
   says: after the proof check, mintCoin mints new BETH to the prover, broadcaster and receiver
   for:
   - what
+  - whose
 - id: beth-supply
   call: '0x5624344235607940d4d4ee76bf8817d403eb9cf8'
   fn: totalSupply()(uint256)
@@ -116,6 +118,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: beth-link: BETH.proofOfBurnVerifier() is this address; mintCoin mints new BETH via mintAndTransfer (_mint, BETH.sol 112), so 0 USD held"
   claims: "6fbb4cacbc1703aded9092798fb8d03c5edb824a9ce4b0ed509189153159c6c9"
+- who: "skylenet:T-01a26ca1-4e26-7438-8094-b2314e0230d4, DeepSeek"
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: whose=users holds: after the proof check, mintCoin mints new BETH to the prover, broadcaster and receiver, and the new check re-ran ok at the block; the rest of the card is unchanged and its checks re-ran ok."
+  claims: "130e4f006636a2f7dd286b04f6d09e3f1f865450add07b9d8fc1c1b248620fff"
 related: []
 ---
 
@@ -146,3 +154,4 @@ ProofOfBurnVerifier.verifyProof (line 62) takes pA, pB, pC and one public signal
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-22: reviewed again and rewritten from checks that were re-run.
 - 2026-12-09: re-checked for an escrow or market-cap value; kept $0 held, a mint has no pot and does not fit market-cap (active link to BETH.mintCoin added; BETH supply recorded, unpriced).
+- 2026-12-12: value.whose set to users and backed by the source line that mints BETH to the prover and receiver (task #2225).

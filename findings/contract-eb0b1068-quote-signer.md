@@ -4,7 +4,7 @@ format: 2
 title: Fee contract takes payments at prices signed by one ECDSA quote key
 status: confirmed
 severity: LOW
-justification: 'No quote key is set, so no quote passes; a forged key could only divert the operator''s own fee income.'
+justification: 'No config is set, so every quote path reverts; a forged quote key could only divert the operator''s own fee income.'
 category: quantum-exposure
 pattern: PQ-4
 study:
@@ -30,7 +30,7 @@ activity:
   txs_90d:
   last:
 impact: liveness
-action: Set the quote key only together with a post-quantum signature check, in the upgrade the config owner controls.
+action: Set the config only together with a post-quantum quote signature check, never with the ECDSA one.
 evidence_level: bytecode
 checks:
 - id: impl
@@ -83,7 +83,7 @@ checks:
   call: '0xeb0b10682f876d177c7cae82ee8bcb896b2c83b9'
   data: '0xb6c366bf'
   is: '0x0000000000000000000000000000000000000000000000000000000000000000'
-  says: the account answers its quote-key getter with the zero address, so no quote can pass
+  says: the account answers its config-address getter (0xb6c366bf) with the zero address, so no config is set and the quote path reverts
   for:
   - justification
   - what
@@ -91,7 +91,7 @@ checks:
   call: '0x0f705f788fe7495f1411e1b9ca7e337a81215042'
   fn: proxiableUUID()(bytes32)
   is: '0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc'
-  says: the implementation answers proxiableUUID with the implementation slot, so the proxy is upgraded through it
+  says: the implementation answers proxiableUUID with the implementation slot, so it is a UUPS implementation
   for:
   - action
   - notes
@@ -107,12 +107,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The quote-key getter answers the zero address, so no quote can pass, and the implementation carries proxiableUUID, which the config owner needs to upgrade."
   claims: "cb6cc400d59f6a9a7e64ccbfe6175a20d939968f81d946d372798182b0f3eb6b"
+- who: "CPerezz:01a257fe, Claude (Anthropic)"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim holds: getter 0xb6c366bf returns zero so 8470d0f0 (reads config 0x926a2ede signer, OZ ECDSA recover) reverts; the card states the path is dormant; no ERC-1271 path or owner twin."
+  claims: "1a1e3774039ff6a97c1d500338972de9acca80c580b6e16bf742cbbca6c675b7"
 related: []
 ---
 
 ## What happens
 
-This contract collects fees for promotions. A payer submits a price quote signed by a quote key, recovered with ECDSA, and the contract takes the quoted payment from that payer. A quantum computer that recovers the quote key could quote itself any price.
+This contract collects fees for promotions. A payer submits a price quote signed by a quote key, recovered with ECDSA. No config is set at the block, so every such call reverts. Once a config names a quote key, a quantum computer that recovers it could quote any price.
 
 ## Evidence
 
@@ -122,7 +128,7 @@ This contract collects fees for promotions. A payer submits a price quote signed
 
 ### Mechanism
 
-8470d0f0: nonReentrant (transient), not paused, payer == msg.sender, deadline in the future, kind < 3 with day rules; config.926a2ede() returns a struct whose second word is the signer; digest typehash 0x7cf24fd7 over the order; OZ ECDSA.recover must equal the signer (else revert 0xa7932e6a); then the payment is taken (0x0dbc) and added to availableRevenue (slot 0x32). UUPS: upgradeToAndCall requires msg.sender == config.owner(). No transaction to it up to the block. Holds nothing.
+8470d0f0: nonReentrant (transient), not paused, payer == msg.sender, deadline in the future, kind < 3 with day rules; config.926a2ede() returns a struct whose second word is the signer; digest typehash 0x7cf24fd7 over the order; OZ ECDSA.recover must equal the signer (else revert 0xa7932e6a); then the payment is taken and added to availableRevenue. The config is the address stored by initialize in the low 20 bytes of the slot read by 0xb6c366bf; it is zero at the block, so 8470d0f0, withdrawRevenue() and upgradeToAndCall all call a zero address and revert, and nobody can pay, withdraw or upgrade until a config is set. No transaction to it up to the block. ETH at the block: none; token balances were not read, as the implementation is not verified. Exits in the decompiled code: withdrawRevenue() (collected fees only, to the treasury the config names) and upgradeToAndCall (requires config.owner()). Once a config exists its owner can upgrade the code, so the fix is a new quote check the config owner upgrades in, before the config names an ECDSA quote key.
 
 ### Checks
 
@@ -133,9 +139,9 @@ This contract collects fees for promotions. A payer submits a price quote signed
 - Sourcify/Blockscout for 0x0f705f788fe7495f1411e1b9ca7e337a81215042: not verified
 - value at block 26,590,000: 0.00 ETH + 0 priced tokens = $0
 - Ruled out an ERC-1271 path: the recovered address is compared only.
-- Ruled out pooled funds: the only transfer on this path takes the payer's own payment.
-- The account answers 0xb6c366bf with the zero address at the block, so the recovered signer can never equal it and no payment can run until a key is set.
-- The implementation is UUPS: proxiableUUID answers with the implementation slot, and upgradeToAndCall requires the config's owner in the decompiled code.
+- Pooled funds not ruled out for tokens: the payment path takes the payer's own payment, but token holdings were not read.
+- The account answers 0xb6c366bf, the getter of the config address, with the zero address at the block: no config is set, so the quote path, withdrawRevenue and upgradeToAndCall revert and no quote key exists to forge.
+- The implementation is UUPS: proxiableUUID answers with the implementation slot, and upgradeToAndCall requires the config's owner in the decompiled code, so it cannot be used while the config is zero.
 
 ### History
 

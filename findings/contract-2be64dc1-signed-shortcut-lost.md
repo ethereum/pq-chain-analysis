@@ -12,7 +12,8 @@ as_of: 2026-11-18
 block: 26438999
 contract:
   address: '0x2be64dc1f7e5fa51df8ea34eae455bc172c9fd84'
-  code: bytecode
+  name: "Proxy"
+  code: verified
   code_url: https://etherscan.io/address/0x2be64dc1f7e5fa51df8ea34eae455bc172c9fd84#code
   copies: 15
   family: 853c89cb8f6964ae0b43f3fba0d409b2
@@ -109,6 +110,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every check holds at the block (Safe 1.2.0, one owner with no code, threshold 1, a relayed execTransaction, approveHash in the singleton), and a Safe owner who keeps approveHash beside the relayed signature is PQ-19, INFORMATIONAL, exactly as the rules' pattern choice names it."
   claims: "bc3c9775c9266b8629c517d474a43488b5fdf438873c621e4d374615df8f8284"
+- who: "skylenet:T-01a26bac-af94-7449-be75-3f3557f17c7c, Z.ai GLM"
+  date: 2026-12-12
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the one code-less owner's relayed signature path (a real tx) and the on-chain approveHash alternative in the Safe code are checked at the block"
+  claims: "8dde6771795755f9000aa1ea493095a72699946ddc9e3250d6976dddc4129c4e"
 related: []
 ---
 
@@ -125,7 +132,7 @@ This Gnosis Safe 1.2.0 wallet has one owner and a threshold of one, and runs tra
 
 ### Mechanism
 
-The address is a proxy whose slot 0 holds 0xe2fecb6d..., unverified code that reports NAME Gnosis Safe and VERSION 1.2.0. execTransaction checks signatures: v=0 asks a contract owner through the legacy isValidSignature(bytes,bytes) (0x20c13b0b), v=1 accepts an owner that is the sender or that approved the hash with approveHash (revert text 'Hash has not been approved'), other v values recover the owner with ecrecover. The one owner 0x6e81... is an account without code that has sent no transaction; the wallet's transactions were relayed with its signature.
+The address is a proxy whose slot 0 holds 0xe2fecb6d..., code that reports NAME Gnosis Safe and VERSION 1.2.0. execTransaction checks signatures: v=0 asks a contract owner through the legacy isValidSignature(bytes,bytes) (0x20c13b0b), v=1 accepts an owner that is the sender or that approved the hash with approveHash (revert text 'Hash has not been approved'), other v values recover the owner with ecrecover. The one owner 0x6e81... is an account without code that has sent no transaction; the wallet's transactions were relayed with its signature.
 
 ### Checks
 

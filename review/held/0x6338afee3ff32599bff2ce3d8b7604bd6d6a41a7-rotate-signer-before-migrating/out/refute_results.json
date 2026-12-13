@@ -1,0 +1,98 @@
+[
+ {
+  "id": "recover-owner",
+  "says": "after recovery the address must be set in the slot-0 owner mapping",
+  "status": "ok",
+  "found": "present in 22,311 bytes"
+ },
+ {
+  "id": "ecrecover-call",
+  "says": "staticcall to precompile 1 with all remaining gas",
+  "status": "ok",
+  "found": "present in 22,311 bytes"
+ },
+ {
+  "id": "nonce-rise",
+  "says": "the NONCE_NOT_INCREASING revert is in the code",
+  "status": "ok",
+  "found": "present in 22,311 bytes"
+ },
+ {
+  "id": "signer-nonce-slot",
+  "says": "the signer's slot-1 nonce entry is set",
+  "status": "ok",
+  "found": "0x000000000000000000000000000000000000000000000000000001a1eba40f09"
+ },
+ {
+  "id": "signer-owner",
+  "says": "the signing key is an owner",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "sender-owner",
+  "says": "the sender of the cited transaction is an owner",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "sender-live",
+  "says": "that owner sends transactions",
+  "status": "ok",
+  "found": "36095"
+ },
+ {
+  "id": "signer-empty",
+  "says": "the signing key has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "no-1271",
+  "says": "no ERC-1271 selector",
+  "status": "ok",
+  "found": "absent in 22,311 bytes"
+ },
+ {
+  "id": "direct-batch",
+  "says": "bc73ddf0 checks the caller is an owner and runs batch routine 0x1e0f with no signature",
+  "status": "ok",
+  "found": "present in 22,311 bytes"
+ },
+ {
+  "id": "add-owner",
+  "says": "addOwner: caller must be an owner; sets the argument in the owner mapping",
+  "status": "ok",
+  "found": "present in 22,311 bytes"
+ },
+ {
+  "id": "eth-balance",
+  "says": "the address holds 59 wei",
+  "status": "ok",
+  "found": "59"
+ },
+ {
+  "id": "replay-today",
+  "says": "succeeds today",
+  "status": "ok",
+  "found": "today: succeeded"
+ },
+ {
+  "id": "replay-8151",
+  "says": "succeeds under EIP-8151 with nobody migrating",
+  "status": "ok",
+  "found": "eip8151: succeeded"
+ },
+ {
+  "id": "replay-code",
+  "says": "reverts when the signer has real code",
+  "status": "ok",
+  "found": "eip8151_signer_code: failed"
+ },
+ {
+  "id": "replay-delegated",
+  "says": "succeeds with a 7702 delegation at the signer",
+  "status": "ok",
+  "found": "eip8151_signer_delegated: succeeded"
+ }
+]

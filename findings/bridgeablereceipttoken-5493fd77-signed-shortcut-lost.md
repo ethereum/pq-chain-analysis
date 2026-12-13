@@ -55,9 +55,20 @@ checks:
 - id: approve-sel
   bytecode: "0x31c200555aa3a261fd0f47c9cfcef18b1a0e6491"
   has: 095ea7b3
-  absent: 1626ba7e
-  says: a direct approve sits beside the signed path and the token holds no ERC-1271 isValidSignature selector
-  for: [evidence-2, justification, action]
+  says: a direct approve sits beside the signed path
+  for: [evidence-2, action]
+- id: no-1271
+  bytecode: "0x31c200555aa3a261fd0f47c9cfcef18b1a0e6491"
+  has: 1626ba7e
+  absent: true
+  says: the token holds no ERC-1271 isValidSignature selector
+  for: [justification]
+- id: no-1271-shift
+  bytecode: "0x31c200555aa3a261fd0f47c9cfcef18b1a0e6491"
+  has: 630b135d3f60e11b
+  absent: true
+  says: nor is that selector built by a shift
+  for: [justification]
 sources:
 - who: "skylenet:T-01a25b90-97ea-7272-b943-a895a55a9cab"
   date: 2026-12-09
@@ -70,6 +81,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: what holds: the token's EIP-2612 permit recovers the owner with ecrecover and the approve-sel bytecode check shows a direct approve beside it with no ERC-1271 selector"
   claims: "609b827576bc7f8c92be31403a1544f8712dd0dc09b6359273dde1d9fff36980"
+- who: "skylenet:T-01a2633e-06a3-75ad-983c-ed17f7faef1c, Z.ai GLM"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: permit recovers through the ecrecover precompile and reverts InvalidSigner (source lines), and the implementation bytecode holds the ERC-1271 selector neither literally nor shifted"
+  claims: "90805f06ed301e0a42c53f502e39dffb40513d073ee880d4dc3bee7d834fc966"
 related: []
 ---
 
@@ -91,9 +108,12 @@ The address is a TransparentUpgradeableProxy of BridgeableReceiptToken 0x31c2005
 ### Checks
 
 - Header facts at block 26,590,000: the proxy's implementation slot holds 0x31c200555 and its admin slot 0x9bc710f4 (scaffold reads, re-read by the gate).
-- Ruled out: ERC-1271 fallback (no isValidSignature selector in the implementation bytecode).
+- Ruled out: ERC-1271 fallback (no isValidSignature selector in the implementation bytecode, literal or built by a
+  shift).
 
 ### History
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-10: judged from the verified implementation source (task #1066).
+- 2026-12-11: the no-ERC-1271 claim now rests on two boolean absence checks (the old `absent` held a hex string that
+  the tool ignored) and re-ran clean at the block (task #1649).

@@ -1,0 +1,80 @@
+[
+ {
+  "id": "c-open",
+  "says": "joinParty is public",
+  "status": "ok",
+  "found": "Dogecoin.sol lines 23-23: function joinParty(address _to, uint256 _amount, uint256 _instructionId, uint8 _v, bytes32 _r, bytes32 _s) public overri"
+ },
+ {
+  "id": "c-recover",
+  "says": "plain ecrecover, no gas amount in code",
+  "status": "ok",
+  "found": "Dogecoin.sol lines 27-27: address signer = ecrecover(hash, _v, _r, _s);"
+ },
+ {
+  "id": "c-minter",
+  "says": "the signer must be a minter",
+  "status": "ok",
+  "found": "Dogecoin.sol lines 28-28: require(minters[signer], \"Not signed by a minter\");"
+ },
+ {
+  "id": "c-mint",
+  "says": "mints to the instruction's recipient",
+  "status": "ok",
+  "found": "Dogecoin.sol lines 30-30: mintCore(_to, _amount);"
+ },
+ {
+  "id": "c-once",
+  "says": "fulfilled only after the mint, so a reverted send leaves it open",
+  "status": "ok",
+  "found": "Dogecoin.sol lines 32-32: instructionFulfilled[_instructionId] = true;"
+ },
+ {
+  "id": "c-is-minter",
+  "says": "the recovered signer is a minter at the block",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "c-signer-eoa",
+  "says": "the signer has no code, so it still recovers under EIP-8151",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "c-sender",
+  "says": "the mint's sender is an EOA that sets its own gas limit",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "c-tx",
+  "says": "the mint was sent directly here and succeeded",
+  "status": "ok",
+  "found": "block 26,416,153, to 0x4206931337dc273a630d328da6441786bfad668f, succeeded"
+ },
+ {
+  "id": "c-sel",
+  "says": "joinParty is in this address's runtime code",
+  "status": "ok",
+  "found": "0xa1f6b2a7 present"
+ },
+ {
+  "id": "c-no1271",
+  "says": "no ERC-1271 call",
+  "status": "ok",
+  "found": "absent in 7,351 bytes"
+ },
+ {
+  "id": "c-r-today",
+  "says": "replayed today it succeeds",
+  "status": "ok",
+  "found": "today: succeeded"
+ },
+ {
+  "id": "c-r-8151",
+  "says": "under EIP-8151 it runs out of gas at its limit",
+  "status": "ok",
+  "found": "eip8151: failed"
+ }
+]

@@ -1,0 +1,204 @@
+---
+id: bridgevault-6c70c6a2-signer-quorum
+format: 2
+title: BridgeVault pays redeems on three of four signers' ECDSA signatures
+status: confirmed
+severity: MEDIUM
+justification: Forging three signer keys redeems the locked tokens; the fix is three signers redeeming the funds into a new vault.
+category: quantum-exposure
+pattern: PQ-5
+study:
+as_of: 2026-12-10
+block: 26600000
+contract:
+  address: "0x6c70c6a2b6b2b0d40e826bfde89fe2e081ca408b"
+  name: "BridgeVault"
+  project:
+  label:
+  code: verified
+  code_url: https://etherscan.io/address/0x6c70c6a2b6b2b0d40e826bfde89fe2e081ca408b#code
+  proxy_of:
+  copies: 1
+  family:
+  upgradeable: "no"
+  admin: "0x99d3cf6a9ffeb0192ff2805659f6ce6539b415d5"
+value:
+  usd: 100957
+  whose: users
+  basis: held
+activity:
+  txs_90d:
+  last:
+impact: funds-loss
+action: Deploy a vault that checks post-quantum signatures and move the locked tokens and users to it.
+evidence_level: source
+checks:
+- id: recover
+  source: '0x6c70c6a2b6b2b0d40e826bfde89fe2e081ca408b'
+  file: contracts/BridgeVault.sol
+  line: 97
+  has: address recovered = ECDSA.recover(message, signatures[i]);
+  says: redeem recovers each signature with ECDSA
+  for:
+  - action
+  - what
+  - evidence-1
+  - justification
+- id: match
+  source: '0x6c70c6a2b6b2b0d40e826bfde89fe2e081ca408b'
+  file: contracts/BridgeVault.sol
+  line: 99
+  has: if (recovered == signers[j] && !usedSignatures[j]) {
+  says: a recovery counts only when it is a stored signer not yet counted
+  for:
+  - what
+  - evidence-1
+- id: threshold
+  source: '0x6c70c6a2b6b2b0d40e826bfde89fe2e081ca408b'
+  file: contracts/BridgeVault.sol
+  line: 117
+  has: require(validSignatures >= k, 'Invalid or insufficient valid signatures');
+  says: redeem requires k valid signer signatures
+  for:
+  - what
+  - evidence-1
+- id: k
+  call: '0x6c70c6a2b6b2b0d40e826bfde89fe2e081ca408b'
+  fn: k()(uint256)
+  args: []
+  is: '3'
+  says: the threshold k is three signatures
+  for:
+  - what
+  - evidence-1
+  - justification
+- id: pay
+  source: '0x6c70c6a2b6b2b0d40e826bfde89fe2e081ca408b'
+  file: contracts/BridgeVault.sol
+  line: 122
+  has: IERC20(tokenContract).safeTransfer(recipient, redeemableAmount);
+  says: a valid redeem pays the recipient from the vault
+  for:
+  - what
+  - evidence-2
+  - justification
+- id: lock
+  source: '0x6c70c6a2b6b2b0d40e826bfde89fe2e081ca408b'
+  file: contracts/BridgeVault.sol
+  line: 73
+  has: IERC20(tokenContract).safeTransferFrom(msg.sender, address(this), amount);
+  says: lock pulls the users' tokens into the vault
+  for:
+  - what
+  - whose
+- id: paused
+  call: '0x6c70c6a2b6b2b0d40e826bfde89fe2e081ca408b'
+  fn: paused()(bool)
+  args: []
+  is: 'false'
+  says: the vault is not paused at the block
+  for:
+  - notes
+- id: add
+  source: '0x6c70c6a2b6b2b0d40e826bfde89fe2e081ca408b'
+  file: contracts/BridgeVault.sol
+  lines:
+  - 199
+  - 204
+  has: function addSigner(address newSigner) external onlyOwner {
+  says: the owner adds a signer
+  for:
+  - evidence-3
+  - notes
+- id: setk
+  source: '0x6c70c6a2b6b2b0d40e826bfde89fe2e081ca408b'
+  file: contracts/BridgeVault.sol
+  lines:
+  - 240
+  - 244
+  has: function setThreshold(uint _k) external onlyOwner {
+  says: the owner sets the threshold k
+  for:
+  - evidence-3
+  - notes
+- id: owner
+  call: '0x6c70c6a2b6b2b0d40e826bfde89fe2e081ca408b'
+  fn: owner()(address)
+  args: []
+  is: '0x99d3cf6a9ffeb0192ff2805659f6ce6539b415d5'
+  says: the vault's owner is 0x99d3cf6a9ffeb0192ff2805659f6ce6539b415d5
+  for:
+  - evidence-3
+  - notes
+- id: mindelay
+  call: '0x99d3cf6a9ffeb0192ff2805659f6ce6539b415d5'
+  fn: getMinDelay()(uint256)
+  args: []
+  is: '172800'
+  says: the owner is a timelock with a two-day minimum delay
+  for:
+  - evidence-3
+  - notes
+- id: no-proxy
+  storage: '0x6c70c6a2b6b2b0d40e826bfde89fe2e081ca408b'
+  slot: '0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc'
+  is: 0
+  says: the EIP-1967 implementation slot is empty, so the address is not a proxy
+  for:
+  - evidence-3
+  - justification
+- id: no-upgrade
+  selector: '0x6c70c6a2b6b2b0d40e826bfde89fe2e081ca408b'
+  fn: upgradeTo(address)
+  absent: true
+  says: the code has no upgrade function
+  for:
+  - action
+  - evidence-3
+  - justification
+sources:
+- who: "skylenet:T-01a261e8-8d20-7160-bd8c-beb54c5406ad"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: reported
+reviews:
+- who: "casparschwa:T-01a2617d-053f-7132-a702-957a7ced904a, Claude (Anthropic)"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: redeem recovers k stored signers' ECDSA signatures, three of four, and pays the recipient; no upgrade, timelock owner sets signers"
+  claims: "64f2ada06cee313aed0ea6bb2484668b5df579abaa6f86ff1f49aba4705110b5"
+related: []
+---
+
+## What happens
+
+BridgeVault holds tokens users lock to bridge out and pays a redeem when three of its four stored signers sign it, each signature recovered with ECDSA. A quantum attacker who derives three signer keys can redeem the vault's tokens to any address.
+
+## Evidence
+
+- [redeem](https://etherscan.io/address/0x6c70c6a2b6b2b0d40e826bfde89fe2e081ca408b#code) recovers each signature with ECDSA and needs k stored signers, three at the block.
+- It then pays the recipient from the [vault](https://etherscan.io/address/0x6c70c6a2b6b2b0d40e826bfde89fe2e081ca408b#code), less the redeem fee.
+- The [vault](https://etherscan.io/address/0x6c70c6a2b6b2b0d40e826bfde89fe2e081ca408b) has no upgrade; its owner, a two-day timelock, can only add or remove ECDSA signers and set k.
+
+## Reviewer notes
+
+### Mechanism
+
+redeem (BridgeVault.sol 77-125) builds an eth-signed hash of amount, recipient, burn id, token and chain id, recovers each signature with ECDSA.recover (97), counts a stored signer once (99), requires k (117), marks the burn id executed and pays the recipient less the fee (122). paused() is false at the block. The owner, timelock 0x99d3cf6a (172,800 s), whose proposer and executor is a 1-of-1 Safe, can add and remove signers and set k, all ECDSA. Rated MEDIUM (exposure rubric, step 3): no upgrade, and the timelock owner can install only other ECDSA signers; the fix is a new vault that three signers move the funds to by signing redeems to it. Users have no withdrawal without signatures.
+
+### Checks
+
+- eth_getCode at block 26,600,000: 7,996 bytes
+- EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone
+- not a proxy: no DELEGATECALL opcode and no upgradeTo, upgradeToAndCall or upgrade selector
+- owner() at block 26,600,000: 0x99d3cf6a9ffeb0192ff2805659f6ce6539b415d5
+- Sourcify/Blockscout for 0x6c70c6a2b6b2b0d40e826bfde89fe2e081ca408b: verified, name BridgeVault
+- value at block 26,600,000: 0.00 ETH + 4 priced tokens = $100,957
+- Ruled out: another guard on redeem besides paused, the burn id and the signatures.
+- Project left empty: no check names the team.
+
+### History
+
+- 2026-12-10: scaffolded by tools/new_finding.py at block 26600000.
+- 2026-12-11: checked for #1543 against verified source; tied the action to its checks.

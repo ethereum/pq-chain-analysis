@@ -124,6 +124,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: permit's ecrecover staticcall(gas,1) result is compared to owner and jumps to 0x12b9 (InvalidPermit revert); no 1271 selector; approve succeeds without signature (eth_call true)"
   claims: "90ed576d8ecf45d32be39cd2ddf2182b1ca33c9b97dfb70007912c9db5db3b06"
+- who: "skylenet:T-01a2620f-4d64-73ce-a407-8278e81861d8, Z.ai GLM"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: permit's all-gas recovery must equal the owner or it reverts InvalidPermit (recover, match), no ERC-1271 selector exists (no-1271, no-1271-legacy), and a direct approve is present (approve-fn)"
+  claims: "90ed576d8ecf45d32be39cd2ddf2182b1ca33c9b97dfb70007912c9db5db3b06"
 related: []
 ---
 

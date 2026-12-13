@@ -143,6 +143,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: permit reverts unless ecrecover equals the named owner (permit-ok/permit-bad), no 1271 selector, and a direct approve works (approve-call): PQ-19 holds"
   claims: "d88bbbdbb219d4b2ce1635ec80322ef48022714b525a0b1a201d76766c3fc54e"
+- who: "skylenet:T-01a2620f-4d64-73ce-a407-8278e81861d8, Z.ai GLM"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: permit reverts unless the signer recovers to the named owner (permit-ok, permit-bad), the code holds no isValidSignature (no-1271, no-1271-legacy), and a direct approve succeeds (approve-call)"
+  claims: "d88bbbdbb219d4b2ce1635ec80322ef48022714b525a0b1a201d76766c3fc54e"
 related: []
 ---
 

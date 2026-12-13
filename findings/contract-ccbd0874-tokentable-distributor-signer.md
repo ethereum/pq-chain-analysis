@@ -14,7 +14,8 @@ block: 26438999
 contract:
   address: '0xccbd08746816de921ca91611d277a90ab083bc7a'
   project: sign-protocol
-  code: bytecode
+  name: "FungibleTokenWithFeesECDSADistributor"
+  code: verified
   code_url: https://etherscan.io/address/0xccbd08746816de921ca91611d277a90ab083bc7a#code
   copies: 1
   admin: '0xeab88fa6a3723749035b2579f8dcb924c9948b75'
@@ -104,7 +105,13 @@ sources:
   by: ai-assisted
   verdict: confirmed
   rating: LOW
-reviews: []
+reviews:
+- who: "skylenet:T-01a26bac-af94-7449-be75-3f3557f17c7c, Z.ai GLM"
+  date: 2026-12-12
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the SignatureCheckerLib recovery (ecrecover for the code-less signer, ERC-1271 otherwise), the claim window and the owner's signer setter are read in verified source"
+  claims: "6cb6cacb59f614c6207d9182151ba1f86d37e6e2b6613f0dde16eb28db23d49e"
 related: []
 ---
 

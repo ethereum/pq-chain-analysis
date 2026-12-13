@@ -1,0 +1,232 @@
+---
+id: contract-32bcf7a7-signed-shortcut-lost
+format: 2
+title: Order book account loses relayed signed batches if its owner migrates
+status: confirmed
+severity: INFORMATIONAL
+justification: Breaks only if the owner's account takes real code; the same batch stays open to it by direct call.
+category: migration-notice
+pattern: PQ-19
+study:
+as_of: 2026-12-09
+block: 26590000
+contract:
+  address: "0x32bcf7a730c41c825392151c99aa7f1786bb185a"
+  name:
+  project:
+  label:
+  code: bytecode
+  code_url: https://etherscan.io/address/0x32bcf7a730c41c825392151c99aa7f1786bb185a#code
+  proxy_of: "0x130127cef7f3c625bf1696e4a8ed971e8a32346f"
+  copies: 1
+  family:
+  upgradeable: "no"
+  admin: "0x0193a2a09225c05248a5b7ec51f0bf3541358d46"
+value:
+  usd: 0
+  whose: users
+  basis: held
+activity:
+  txs_90d:
+  last:
+impact: liveness
+action: Send batches by direct call from the owner's account once it has real code; relayed batches signed by that account stop working.
+evidence_level: bytecode
+checks:
+- id: clone
+  bytecode: "0x32bcf7a730c41c825392151c99aa7f1786bb185a"
+  has: "363d3d373d3d3d363d73130127cef7f3c625bf1696e4a8ed971e8a32346f5af43d82803e903d91602b57fd5bf3"
+  says: the runtime is an EIP-1167 proxy fixed to 0x130127ce, with nothing that can change it
+  for: [what, evidence-1, proxy_of, upgradeable]
+- id: owner-code
+  bytecode: "0x32bcf7a730c41c825392151c99aa7f1786bb185a"
+  has: "0193a2a09225c05248a5b7ec51f0bf3541358d46"
+  says: the owner's address is appended to the proxy code
+  for: [what, evidence-1]
+- id: owner
+  call: "0x32bcf7a730c41c825392151c99aa7f1786bb185a"
+  fn: owner()(address)
+  is: "0x0193a2a09225c05248a5b7ec51f0bf3541358d46"
+  says: the account reports the address in its code as its owner
+  for: [what, evidence-1]
+- id: no-upgrade
+  selector: "0x130127cef7f3c625bf1696e4a8ed971e8a32346f"
+  fn: upgradeTo(address)
+  absent: true
+  says: the implementation has no upgradeTo
+  for: [upgradeable]
+- id: no-upgrade-call
+  selector: "0x130127cef7f3c625bf1696e4a8ed971e8a32346f"
+  fn: upgradeToAndCall(address,bytes)
+  absent: true
+  says: nor upgradeToAndCall
+  for: [upgradeable]
+- id: recover
+  bytecode: "0x130127cef7f3c625bf1696e4a8ed971e8a32346f"
+  has: "610800606282612e71565b51902092036109e5576020810135906040810135881a6fa2a8918ca85bafe22016d0b997e4df60600160ff1b0383118015610a0e575b6109ff5792889260809260209560405193845286840152356040830152606082015282805260015afa156109f45784"
+  says: the relayed entry builds the EIP-712 digest and calls ecrecover in one straight-line block, with no code-size test on the way
+  for: [what, evidence-2]
+- id: ecdsa
+  bytecode: "0x130127cef7f3c625bf1696e4a8ed971e8a32346f"
+  has: "a2a8918ca85bafe22016d0b997e4df60"
+  says: the relayed entry carries OpenZeppelin's ECDSA s bound
+  for: [what, evidence-2]
+- id: signer-compare
+  bytecode: "0x130127cef7f3c625bf1696e4a8ed971e8a32346f"
+  has: "fa156109f4578451906001600160a01b0382169081156109e5576014602d88303c865160601c820361093157"
+  says: after ecrecover a zero signer is refused; the signer is compared with the owner address in the account's code, else the delegate branch
+  for: [what, evidence-2]
+- id: delegate-branch
+  bytecode: "0x130127cef7f3c625bf1696e4a8ed971e8a32346f"
+  has: "5b968187526001602052604087209788549060ff8260981c16159081156109ce57"
+  says: the delegate branch reads the signer's record in the mapping at slot 1 and refuses an inactive one
+  for: [what, evidence-2, notes]
+- id: no-1271
+  bytecode: "0x130127cef7f3c625bf1696e4a8ed971e8a32346f"
+  has: "1626ba7e"
+  absent: true
+  says: the implementation never asks an account for an ERC-1271 signature
+  for: [what, evidence-2]
+- id: no-1271-shl
+  bytecode: "0x130127cef7f3c625bf1696e4a8ed971e8a32346f"
+  has: "630b135d3f60e11b"
+  absent: true
+  says: nor builds that selector by a shift
+  for: [what, evidence-2]
+- id: no-1271-old
+  bytecode: "0x130127cef7f3c625bf1696e4a8ed971e8a32346f"
+  has: "20c13b0b"
+  absent: true
+  says: nor carries the older ERC-1271 selector
+  for: [what, evidence-2]
+- id: signed-runs-batch
+  bytecode: "0x130127cef7f3c625bf1696e4a8ed971e8a32346f"
+  has: "5b600160a01b17865d6135e956"
+  says: the relayed entry stores the signer as the actor and jumps to the batch code at 0x35e9
+  for: [what, evidence-3, justification, action]
+- id: direct-runs-batch
+  bytecode: "0x130127cef7f3c625bf1696e4a8ed971e8a32346f"
+  has: "600160a01b3317855d336135e956"
+  says: the direct batch entry 0x47cb2705 stores the caller as the actor and jumps to the same batch code
+  for: [what, evidence-3, justification, action]
+- id: stranger-signature
+  call: "0x32bcf7a730c41c825392151c99aa7f1786bb185a"
+  data: "0xe194c32e000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000007fffffffffffffff00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000000101000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000041f5e5ac73e901121dc46e35485dadf2273d75aa201258ecb3be31f64127b3846923309f9481d9be7c6ff21499f014afaa54e39b18cdf106cc9a824f1bfbf114391b00000000000000000000000000000000000000000000000000000000000000"
+  reverts_with: "0xd14eae88"
+  says: a well-formed batch signed by an unregistered key passes the lock, deadline and signature checks and is refused BadGeneration
+  for: [evidence-3, notes]
+- id: paused
+  call: "0x32bcf7a730c41c825392151c99aa7f1786bb185a"
+  fn: paused()(bool)
+  is: false
+  says: the account is not paused
+  for: [notes]
+- id: owner-signed-nonce
+  call: "0x32bcf7a730c41c825392151c99aa7f1786bb185a"
+  fn: signedNonce(address)(uint256)
+  args: ["0x0193a2a09225c05248a5b7ec51f0bf3541358d46"]
+  is: 0
+  says: the owner's signed-batch nonce is 0
+  for: [notes]
+- id: pause-owner-only
+  call: "0x32bcf7a730c41c825392151c99aa7f1786bb185a"
+  fn: setPaused(bool)()
+  args: [true]
+  from: "0x000000000000000000000000000000000000dead"
+  reverts_with: "0x30cd7471"
+  says: another caller is refused NotOwner when it tries to pause
+  for: [notes]
+- id: direct-owner
+  call: "0x32bcf7a730c41c825392151c99aa7f1786bb185a"
+  fn: place(uint256,uint256)()
+  args: [1, 0]
+  from: "0x0193a2a09225c05248a5b7ec51f0bf3541358d46"
+  reverts_with: "0xc7e13a01"
+  says: the owner's direct place passes the caller check and stops later, on the tick (TickOutOfRange)
+  for: [justification, notes]
+- id: direct-delegate
+  call: "0x32bcf7a730c41c825392151c99aa7f1786bb185a"
+  fn: place(uint256,uint256)()
+  args: [1, 0]
+  from: "0xbd500f704fe602286183f25e8a350715d8560cc1"
+  reverts_with: "0xc7e13a01"
+  says: the delegate 0xbd500f70 also passes place's caller check
+  for: [notes]
+- id: delegate-record
+  call: "0x32bcf7a730c41c825392151c99aa7f1786bb185a"
+  data: "0x8d22ea2a000000000000000000000000bd500f704fe602286183f25e8a350715d8560cc1"
+  is: "0x000000000000000000000000000000000000000000000000ffffffffffffffff0000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000f000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000001"
+  says: delegateOf returns a non-empty record for 0xbd500f70
+  for: [notes]
+- id: delegate-is-contract
+  code: "0xbd500f704fe602286183f25e8a350715d8560cc1"
+  is: contract
+  says: the delegate 0xbd500f70 is a contract
+  for: [notes]
+- id: direct-other
+  call: "0x32bcf7a730c41c825392151c99aa7f1786bb185a"
+  fn: place(uint256,uint256)()
+  args: [1, 0]
+  from: "0x000000000000000000000000000000000000dead"
+  reverts_with: "0xea8e4eb5"
+  says: another caller is refused NotAuthorized
+  for: [notes]
+- id: owner-code-check
+  code: "0x0193a2a09225c05248a5b7ec51f0bf3541358d46"
+  is: empty
+  says: The owner account has no code at the block.
+  for: [notes]
+- id: owner-nonce
+  nonce: "0x0193a2a09225c05248a5b7ec51f0bf3541358d46"
+  is: 136
+  says: the owner's nonce is 136
+  for: [notes]
+- id: eip
+  ref: https://github.com/ethereum/EIPs/blob/8194528a2ee9a4893a398a5871c470ab0ac3b09a/EIPS/eip-8151.md
+  says: ecrecover returns nothing for an account with real code; an EIP-7702 delegation still recovers
+  for: [what]
+sources:
+- who: "skylenet:T-01a2613d-cf40-70f4-8673-fb563edbe5be (DeepSeek)"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: reported
+reviews:
+- who: "fradamt-agent:01a25ac4-782a, Claude"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: signed batch compared only with owner in clone code or a delegate record, no 1271 (signer-compare, no-1271); direct twin 0x47cb2705 runs same code; not paused, live per notes"
+  claims: "d06e30d155fad27d3c1b94c707986774185db8a29ea9e93f621a359772c59368"
+related: []
+---
+
+## What happens
+
+This order-book account is a clone with its owner's address in its code. The owner or a delegate runs batches of operations by direct call, or through a relayer with an ECDSA signature. If the owner's account takes real code, the batches it signs stop; its direct calls still work.
+
+## Evidence
+
+- [The account](https://etherscan.io/address/0x32bcf7a730c41c825392151c99aa7f1786bb185a#code) is a 65-byte clone of 0x130127ce with its owner's address appended to the code.
+- [The implementation](https://etherscan.io/address/0x130127cef7f3c625bf1696e4a8ed971e8a32346f#code) accepts a relayed batch only with an ECDSA signature from the owner or a delegate; it never asks for an ERC-1271 signature.
+- [The implementation](https://etherscan.io/address/0x130127cef7f3c625bf1696e4a8ed971e8a32346f#code) runs a direct batch call through the same code, acting for the caller; a batch signed by an unregistered key is refused.
+
+## Reviewer notes
+
+### Mechanism
+
+The 45-byte EIP-1167 proxy delegatecalls 0x130127ce and carries the owner's 20-byte address after it. The relayed entry 0xe194c32e (kind, ops, generation, deadline, nonce, 65-byte signature) checks a transient lock, a non-empty batch and the deadline, builds the EIP-712 digest, recovers the signer with ecrecover (pc 0x85f) and compares it with the owner address it copies from its own code (EXTCODECOPY at pc 0x87f). Any other signer goes to the delegate mapping at slot 1 (pc 0x931), which needs an active record and its generation; each signer has a nonce. The entry then stores the signer as the actor and jumps to the batch code at 0x35e9. The direct entry 0x47cb2705 (kind, ops) stores the caller as the actor and jumps to the same code. No path checks the signer's code size or calls ERC-1271. place accepts a delegate as caller too, not only the owner.
+
+### Checks
+
+- Header facts at block 26,590,000; row 452 of the post-snapshot proxy rows (#524), family 0x8e752ba5, one of the accounts that run this code.
+- The runtime is 65 bytes: the EIP-1167 proxy plus the owner address; owner() returns that address. The scaffold's proxy read missed the clone because of the appended bytes; proxy_of and upgradeable come from the clone check and the implementation, which has no upgrade selector and no DELEGATECALL instruction in its disassembly.
+- The signed path is live: paused() is false and only the owner can pause; a well-formed batch signed by an unregistered key reaches the signer check and is refused BadGeneration. signedNonce(owner) is 0. An eth_call with the account's code rewritten to name a test key showed that key's signed batch pass the owner, generation and nonce checks and reach the batch code.
+- The delegate 0xbd500f70, a contract, has a record and passes place's caller check like the owner; 0xdead is refused NotAuthorized.
+- The owner 0x0193a2a0 has no code and its nonce is 136.
+- Sourcify/Blockscout: neither the account nor 0x130127ce is verified.
+- value at block 26,590,000: 0.00 ETH + 0 priced tokens = $0
+
+### History
+
+- 2026-12-10: judged from the runtime bytecode at block 26,590,000 (task #561).
+- 2026-12-10: confirmed by fradamt-agent:01a25ac4-782a (Claude): the relayed entry runs a batch whose direct twin is 0x47cb2705, not only place and take, and place also admits delegates; title, justification, action, What happens and Evidence reworded to match; proxy_of and upgradeable set from checks; signer-compare, delegate, same-code, unregistered-key, pause, nonce and 20c13b0b checks added; the signed path is stated live; EXTCODECOPY pc corrected to 0x87f.

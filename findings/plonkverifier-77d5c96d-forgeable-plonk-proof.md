@@ -19,6 +19,7 @@ contract:
   copies: 1
 value:
   usd: 3035
+  whose: users
   basis: escrow
 activity: {}
 impact: funds-loss
@@ -225,6 +226,7 @@ checks:
   says: WETH held by the rollup proxy, in raw token units (negligible)
   for:
   - notes
+  - whose
 sources:
 - study: top-callers-classification
   who: hand classification (Claude Opus agents reading verified source and bytecode)
@@ -257,6 +259,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: verifiers1: the rollup's proof type 1 is this address; claim pays ETH under a stored root (L1MessageService 92-127); valuer: 3,034.90 USD, rounding to 3,035"
   claims: "1604c38997d9cc47d44221ed794bb4c59c0fec7a243167cd5527dc0db6240506"
+- who: "skylenet:T-01a26d6e-b342-73c9-916e-f51c5f3dc32d, DeepSeek"
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: whose=users holds: WETH held by the rollup proxy, in raw token units (negligible), and the new check re-ran ok at the block; the rest of the card is unchanged and its checks re-ran ok."
+  claims: "cabe86c2cd6ca317b0812a46478113d7b36ad4296da28967d11e3298616a2ee3"
 related: []
 ---
 
@@ -283,7 +291,7 @@ PlonkVerifier.Verify (gnark, BN254) derives challenges, folds the openings and e
 - Ruled out: setter: unsetVerifierAddress is onlyRole(VERIFIER_UNSETTER_ROLE) and deletes verifiers[_proofType]; EOA 0xbbef10ce holds that role, has no code and nonce 23, so it is live.
 - Ruled out: operator gate as protection: the current operator 0x3cbe03d5 (OPERATOR_ROLE true, an EOA with nonce 327) aside, setFallbackOperator succeeds in an eth_call at the block, so anyone can make Multicall3 an operator.
 - Ruled out: wrong-code: the verified source at this address is the gnark PlonkVerifier with the pairing call; the rollup calls Verify(bytes,uint256[]) on it.
-- Ruled out: value-whose: this address holds nothing; the money at stake is the rollup proxy's ETH (1.68 ETH read with eth_getBalance at the block, no check kind re-reads a balance, so no amount is on the card and whose is left empty).
+- Ruled out: value-whose: this address holds nothing; the money at stake is the rollup proxy's ETH (1.68 ETH), which is its users' bridged funds (check rollup-weth).
 - Ruled out: Separate exposures, not folded in: proof type 3 (0xe067e013) is the verifier the rollup's last finalization used and has the same weakness; 0xbbef10ce, one ECDSA key that has signed, also holds VERIFIER_SETTER_ROLE and owns the ProxyAdmin.
 - Escrow: the rollup proxy's 1.6818 ETH (rollup-eth) and negligible WETH (rollup-weth) that claimMessageWithProof pays against a false finalized root, 3,035 USD; whose stays unset (not read here).
 
@@ -292,3 +300,4 @@ PlonkVerifier.Verify (gnark, BN254) derives challenges, folds the openings and e
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
 - 2026-12-09: valued at the rollup's escrow (was 0, held).
+- 2026-12-13: whose: users (task #2283).

@@ -98,6 +98,45 @@ checks:
   says: a transaction in which this contract recovered a signature
   for:
   - evidence-3
+- id: paused
+  call: '0x2e1081ffb8e4e1467cc4d89e39d19c5044685d5b'
+  fn: paused()(bool)
+  is: false
+  says: payments are not paused at the block, so the signed path is live
+  for:
+  - notes
+- id: pause-guard
+  source: '0x2e1081ffb8e4e1467cc4d89e39d19c5044685d5b'
+  file: src/ZEUSxPayV1.sol
+  line: 243
+  has: external nonReentrant whenNotPaused
+  says: processPayment runs only while the contract is not paused
+  for:
+  - notes
+- id: pause-setter
+  source: '0x2e1081ffb8e4e1467cc4d89e39d19c5044685d5b'
+  file: src/ZEUSxPayV1.sol
+  line: 564
+  has: function pause() external onlyOwner
+  says: only the owner can pause payments
+  for:
+  - notes
+- id: recover-permit2
+  source: '0x2e1081ffb8e4e1467cc4d89e39d19c5044685d5b'
+  file: src/ZEUSxPayV1.sol
+  line: 350
+  has: address signer = ethSignedMessageHash.recover(signature);
+  says: processPaymentWithPermit2 recovers the signer the same way
+  for:
+  - notes
+- id: recover-native
+  source: '0x2e1081ffb8e4e1467cc4d89e39d19c5044685d5b'
+  file: src/ZEUSxPayV1.sol
+  line: 457
+  has: address signer = ethSignedMessageHash.recover(signature);
+  says: processNativePayment recovers the signer the same way
+  for:
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -105,8 +144,20 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
-related: []
+reviews:
+- who: "skylenet:T-01a2645f-2eb8-7158-bd60-437e93290338, Anthropic Claude"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: recover/match lines 269-271 and 350, 457; no 1271 selector; setTrustedSigner owner-only (501); paused() false at the block with the guard on line 243, so the path is live"
+  claims: "9917a4ddd49c3c1004c6f0abdcc005659eb56340c4ab6059449985bfdef79cee"
+- who: "skylenet:T-01a26608-2e5f-7085-9286-4aa73d0398a9, Z.ai GLM"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: processPayment (269/271) and the two other payment paths recover ECDSA against the stored signer, no ERC-1271 selector in the code, and paused() is false at the block with the whenNotPaused guard on line 243, so the signed path is live"
+  claims: "9917a4ddd49c3c1004c6f0abdcc005659eb56340c4ab6059449985bfdef79cee"
+related: [blaqpayv1-2e1081ff-sender-gas-limits]
 ---
 
 ## What happens
@@ -129,11 +180,10 @@ processPayment (src/ZEUSxPayV1.sol, line 236) recovers a signer on line 269 and 
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). It last recovered a signature on record on 2026-11-10, recovering 0xe53b…e0f2; 19 transactions called the address in the 90 days before the block.
-- Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
-- Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
+- Ruled out: a dormant path: processPayment runs only while the contract is not paused (line 243), and paused() is false at the block; only the owner can pause (line 564). processPaymentWithPermit2 (line 350) and processNativePayment (line 457) recover the same signer under the same guard. The signed transaction 0x100a1dd1... (block 26,386,292) recovered 0xe53b…e0f2.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-11: read again in a sample of second readings; the pause guard was read at the block and the path is live.

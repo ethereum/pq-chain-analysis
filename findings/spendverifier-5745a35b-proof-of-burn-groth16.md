@@ -21,6 +21,7 @@ contract:
   upgradeable: 'no'
 value:
   usd: 0
+  whose: users
   basis: held
 activity:
   txs_90d: 0
@@ -91,6 +92,7 @@ checks:
   says: after the proof check, spendCoin mints new BETH to the coin's owner
   for:
   - what
+  - whose
 - id: beth-supply
   call: '0x5624344235607940d4d4ee76bf8817d403eb9cf8'
   fn: totalSupply()(uint256)
@@ -112,6 +114,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: beth-link: BETH.spendVerifier() is this address; spendCoin mints new BETH (_mint, BETH.sol 299), so 0 USD held"
   claims: "d819c12019fa3f10431cd5cb2545a0380267cbca19cafbf67335df06fafc79d8"
+- who: "skylenet:T-01a26ca1-4e26-7438-8094-b2314e0230d4, DeepSeek"
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: whose=users holds: after the proof check, spendCoin mints new BETH to the coin's owner, and the new check re-ran ok at the block; the rest of the card is unchanged and its checks re-ran ok."
+  claims: "f9502c3b19af9e8743abdd047ec4758c81c53acae49f5e3ce6433ab1e7d1c7f3"
 related: []
 ---
 
@@ -143,3 +151,4 @@ BETH.spendCoin calls spendVerifier.verifyProof(pA, pB, pC, [commitment]). In Spe
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-22: reviewed again and rewritten from checks that were re-run.
 - 2026-12-09: re-checked for an escrow or market-cap value; kept $0 held, a mint has no pot and does not fit market-cap (active link to BETH.spendCoin added; BETH supply recorded, unpriced).
+- 2026-12-12: value.whose set to users and backed by the source line that mints BETH to the coin's owner (task #2225).

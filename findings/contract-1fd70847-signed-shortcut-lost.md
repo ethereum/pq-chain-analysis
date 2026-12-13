@@ -13,7 +13,8 @@ as_of: 2026-11-18
 block: 26438999
 contract:
   address: '0x1fd708474f8333744cc2d7ec4440d277d227aa9f'
-  code: bytecode
+  name: "AWETP"
+  code: verified
   code_url: https://etherscan.io/address/0x1fd708474f8333744cc2d7ec4440d277d227aa9f#code
   copies: 3
   family: e5fa3c3ae6784c7a192ef2d3d3941af6
@@ -153,6 +154,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: permit reverts unless the ecrecover signer is the owner, no ERC-1271 (compare, ecrecover, no-1271); approve is direct (approve-sel); minting closed but reopenable (mint-window, duration-setter)"
   claims: "27e39027f66a32c20f65bc1baa499c6f1b2f6b26185118d546f0fca6883dee11"
+- who: "skylenet:T-01a26bac-af94-7449-be75-3f3557f17c7c, Z.ai GLM"
+  date: 2026-12-12
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: permit's owner-bound ECDSA comparison, the absent ERC-1271 selector, the direct approve and the closed-but-reopenable mint window are all checked"
+  claims: "69a2eb90ed982da0120903cecf239193498ed8a3a71e85efaaac07482c511f9e"
 related: []
 ---
 
@@ -169,7 +176,7 @@ AWETP's permit sets a holder's allowance on an ECDSA signature recovering to tha
 
 ### Mechanism
 
-Unverified code, judged from its disassembly. permit (0xd505accf) reverts with ERC2612ExpiredSignature after the deadline (0x99a), hashes the EIP-2612 Permit typehash with the owner's nonce (slot 7 mapping, incremented, 0x9c6-0xa0d), builds the EIP-712 digest (0xfbd), recovers it at 0xfea, and at 0xa7e-0xaa1 compares the recovered address with the owner argument, reverting with ERC2612InvalidSigner (0x4b800e46, pushed shifted as 0x25c00723 << 1) when they differ. The recovery is OpenZeppelin's ECDSA.tryRecover (STATICCALL to precompile 1 forwarding all gas at 0x13d4; ECDSAInvalidSignature 0xf645eedf and ECDSAInvalidSignatureS 0xfce698f7 errors present), the pattern of OpenZeppelin 5.x ERC20Permit (OwnableUnauthorizedAccount 0x118cdaa7 and eip712Domain present); the exact 5.x minor version cannot be read from bytecode. OpenZeppelin ERC20Permit uses ECDSA only, never SignatureChecker or ERC-1271. approve (0x095ea7b3) sets the caller's allowance with no signature. The signed path has no pause, window or role guard beyond the deadline and nonce, so it is live; nothing exists to approve today because total supply is zero.
+The code was judged from its disassembly. permit (0xd505accf) reverts with ERC2612ExpiredSignature after the deadline (0x99a), hashes the EIP-2612 Permit typehash with the owner's nonce (slot 7 mapping, incremented, 0x9c6-0xa0d), builds the EIP-712 digest (0xfbd), recovers it at 0xfea, and at 0xa7e-0xaa1 compares the recovered address with the owner argument, reverting with ERC2612InvalidSigner (0x4b800e46, pushed shifted as 0x25c00723 << 1) when they differ. The recovery is OpenZeppelin's ECDSA.tryRecover (STATICCALL to precompile 1 forwarding all gas at 0x13d4; ECDSAInvalidSignature 0xf645eedf and ECDSAInvalidSignatureS 0xfce698f7 errors present), the pattern of OpenZeppelin 5.x ERC20Permit (OwnableUnauthorizedAccount 0x118cdaa7 and eip712Domain present); the exact 5.x minor version cannot be read from bytecode. OpenZeppelin ERC20Permit uses ECDSA only, never SignatureChecker or ERC-1271. approve (0x095ea7b3) sets the caller's allowance with no signature. The signed path has no pause, window or role guard beyond the deadline and nonce, so it is live; nothing exists to approve today because total supply is zero.
 
 ### Checks
 

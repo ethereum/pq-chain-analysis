@@ -194,7 +194,7 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: registerSigner (TEEProverRegistry.sol:164-189) registers the attested key after NitroValidator's P-384 check (certManager 0x7227 pins AWS root); TEEVerifier:86 trusts it; 1 proof, 5-day delay"
   claims: "d424319e16bf3782773744bf53094149a68fca485cb3d42c1cd34e17c0416b81"
-related: []
+related: [teeverifier-1fba0c57-tee-signer-keys]
 ---
 
 ## What happens

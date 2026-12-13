@@ -1,10 +1,10 @@
 ---
 id: contract-de9220f2-signed-shortcut-lost
 format: 2
-title: Work-log participants lose signed paths if their account takes code
+title: A signed check here fails for signers whose account takes code
 status: candidate
 severity: INFORMATIONAL
-justification: The signed path stops for a signer whose account takes real code; direct paths stay.
+justification: Signed check fails for a signer with code; the empty-signature path stays and the batch is closed, so a notice.
 category: migration-notice
 pattern: PQ-19
 study:
@@ -30,14 +30,64 @@ activity:
   txs_90d:
   last:
 impact: liveness
-action: Use the direct path once the signer's account takes code.
-evidence_level: bytecode
+action: Tell signers to use the empty-signature path before their account takes code.
+evidence_level: onchain
 checks:
-- id: eip712
+- id: calls-ecrecover
   bytecode: "0x826dd08a0076d0dff4b35779b2dacbda34b4d61c"
   has: "60015afa"
-  says: the code staticcalls the ecrecover precompile (PUSH1 0x01, GAS, STATICCALL)
-  for: [what, evidence-1]
+  says: the implementation code staticcalls the ecrecover precompile (PUSH1 0x01, GAS, STATICCALL)
+  for: [evidence-1]
+- id: signed-valid
+  call: "0xde9220f29d5e598a3bdff4ed2dad95dc672a7a64"
+  data: "0x3da35bc0000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000010000000000000000000000001744d3f59b305d3849246d84c676072bcf4a4d57000000000000000000000000222222222222222222222222222222222222222200000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000012000000000000000000000000000000000000000000000000000000000000001a000000000000000000000000033333333333333333333333333333333333333330000000000000000000000000000000000000000000000000000000000000041111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000004184a2dadce58694f387daeb6de5a1a89a8799f9d8dd3fb54472853af1c0f1832354d57d5a0906f3f1b241a2277f7effd3b09215eb190e7246536313807da1f5401c00000000000000000000000000000000000000000000000000000000000000"
+  is: "0x0000000000000000000000000000000000000000000000000000000000000001"
+  says: the check function returns true for a signature by the key named as signer
+  for: [what, evidence-1, justification]
+- id: signed-other-signer
+  call: "0xde9220f29d5e598a3bdff4ed2dad95dc672a7a64"
+  data: "0x3da35bc0000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000010000000000000000000000001111111111111111111111111111111111111111000000000000000000000000222222222222222222222222222222222222222200000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000012000000000000000000000000000000000000000000000000000000000000001a000000000000000000000000033333333333333333333333333333333333333330000000000000000000000000000000000000000000000000000000000000041111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000004184a2dadce58694f387daeb6de5a1a89a8799f9d8dd3fb54472853af1c0f1832354d57d5a0906f3f1b241a2277f7effd3b09215eb190e7246536313807da1f5401c00000000000000000000000000000000000000000000000000000000000000"
+  is: "0x0000000000000000000000000000000000000000000000000000000000000000"
+  says: the same signature with another signer named returns false
+  for: [evidence-1]
+- id: empty-signature-same
+  call: "0xde9220f29d5e598a3bdff4ed2dad95dc672a7a64"
+  data: "0x3da35bc0000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000010000000000000000000000001744d3f59b305d3849246d84c676072bcf4a4d57000000000000000000000000222222222222222222222222222222222222222200000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000012000000000000000000000000000000000000000000000000000000000000001400000000000000000000000001744d3f59b305d3849246d84c676072bcf4a4d5700000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+  is: "0x0000000000000000000000000000000000000000000000000000000000000001"
+  says: with no signature, the check returns true when the signer is the call's last address
+  for: [what, evidence-2, action, justification]
+- id: empty-signature-other
+  call: "0xde9220f29d5e598a3bdff4ed2dad95dc672a7a64"
+  data: "0x3da35bc0000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000010000000000000000000000001744d3f59b305d3849246d84c676072bcf4a4d5700000000000000000000000022222222222222222222222222222222222222220000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000001200000000000000000000000000000000000000000000000000000000000000140000000000000000000000000333333333333333333333333333333333333333300000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+  is: "0x0000000000000000000000000000000000000000000000000000000000000000"
+  says: with no signature, it returns false when the signer is not the call's last address
+  for: [evidence-2]
+- id: batch-closed
+  call: "0xde9220f29d5e598a3bdff4ed2dad95dc672a7a64"
+  data: "0xd0384526000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000000"
+  reverts_with: "setup not ended"
+  says: the batch entry reverts with setup not ended
+  for: [what, evidence-3]
+- id: slot-5-empty
+  storage: "0xde9220f29d5e598a3bdff4ed2dad95dc672a7a64"
+  slot: "0x5"
+  is: "0x0000000000000000000000000000000000000000000000000000000000000000"
+  says: the slot holding the batch contract address and the setup-ended flag is empty
+  for: [notes]
+- id: end-setup-by-setup-only
+  call: "0xde9220f29d5e598a3bdff4ed2dad95dc672a7a64"
+  data: "0x6e98b0ff"
+  from: "0x1111111111111111111111111111111111111111"
+  reverts_with: "not setup"
+  says: endSetup from any other address reverts with not setup
+  for: [notes]
+- id: setup-contract-can-wire
+  call: "0xde9220f29d5e598a3bdff4ed2dad95dc672a7a64"
+  data: "0x1a4b6b4800000000000000000000000000000000000000000000000000000000000c000300000000000000000000000000000000000000000000000000000000000c000400000000000000000000000000000000000000000000000000000000000c0005"
+  from: "0x14f63914aac39eefc8184ecc62a2431cdc676b8a"
+  is: "0x"
+  says: wire called from the setup contract's address does not revert
+  for: [notes]
 sources:
 - who: "skylenet:T-01a25b90-97ea-7272-b943-a895a55a9cab"
   date: 2026-12-09
@@ -50,23 +100,32 @@ related: []
 
 ## What happens
 
-This drand work-log instance (already triaged for its beacon trust) also carries EIP-712 signed paths beside direct ones; a signer whose account takes real code loses the signed paths.
+This contract checks a signature by recovering the address and comparing it with the signer named in the call. With an empty signature it compares that signer with the call's last address. A signer whose account takes code loses just the signed way. The batch entry is closed until setup ends.
 
 ## Evidence
 
-- The [bytecode](https://etherscan.io/address/0x826dd08a0076d0dff4b35779b2dacbda34b4d61c#code) carries the ecrecover precompile call.
+- The [code](https://etherscan.io/address/0x826dd08a0076d0dff4b35779b2dacbda34b4d61c#code) calls the ecrecover precompile; a valid signature by the named signer passes, another named signer fails.
+- With no signature, the check passes only when the signer is the call's last address ([contract](https://etherscan.io/address/0xde9220f29d5e598a3bdff4ed2dad95dc672a7a64#code)).
+- The batch entry reverts with "setup not ended" ([contract](https://etherscan.io/address/0xde9220f29d5e598a3bdff4ed2dad95dc672a7a64#code)).
 
 ## Reviewer notes
 
 ### Mechanism
 
-A standalone unverified module (no proxy), already triaged as contract-826dd08a-drand-bls-work-log (PQ-6, the BLS beacon). This card covers only its ecrecover use: the code carries the ecrecover precompile call and an EIP-712 domain, with tickets and a wire path beside an endSetup. The compare target was not resolved.
+Unverified proxy over an unverified implementation; the card for its BLS beacon is contract-826dd08a-drand-bls-work-log. Two public functions (3da35bc0 and 5479696c) are stateless checks that end in one recovery routine; 3da35bc0 was run: it compares the recovered address with the signer given in the call data, never with storage, and with an empty signature compares that signer with its last address instead. Neither writes state. The state-changing batch d0384526 (uint64, bytes) reaches the same routine, read in the disassembly with CALLER pushed before it, but stops first at "setup not ended".
 
 ### Checks
 
-- Header facts: the family counts 1 addresses at block 26,590,000; this one is the first row in file order and holds nothing.
-- Questions: the compare target of the recovery, and the guard on the entry that reaches it.
+- Header facts: the family counts 1 address at block 26,590,000; it holds nothing.
+- Guards read on a local fork of that block: batch needs the setup-ended flag (slot 5, bit 160) and a batch contract (slot 5, low 160 bits); endSetup (and, as read on the fork, wire, which sets slots 3, 4, 5) answers only to the immutable setup address 0x14f6...6b8a, a proxy whose implementation has an endSetup selector and no wire selector. endSetup first reverts "not wired". With stubs for slot 5 the batch continued to its item checks (hour, item kind, stamp), so the signed branch is reachable once setup ends; no live key is shown to end it.
+- The signer in a valid-signature call is a throwaway key; the digest was read from the fork's trace.
+
+### Questions
+
+- Does d0384526 pass msg.sender as the last address of the check, so that the empty-signature path is the caller's direct act? Read in the disassembly (CALLER pushed at pc 0x1a3a); a run needs setup ended and a batch contract that opens the hour, which no state at the block provides.
 
 ### History
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26590000.
+- 2026-12-11: #1841: the recovered address is compared with the signer named in the call, not a stored key (kept PQ-19); the batch is closed behind setup; one question left on the batch's use of the sender.
+- 2026-12-13: #1974 (parithosh:01a257b2-46d3): no call into the contract appears in the study's traces since deployment. The setup address 0x14f63914, the only one that can wire and end setup, is an EIP-1967 proxy whose admin slot holds 0x4841eb2b, this contract's own admin; whether that admin can upgrade it and open the batch is not read. Still a candidate.
