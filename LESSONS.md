@@ -15,7 +15,8 @@ and disclosure").
 - Yield: the ruling on #1030 (2026-12-13): such a checker, when ERC-1271 gets the full signature, is not affected
   under EIP-8151. A migrated owner's ECDSA attempt always fails, so ERC-1271 decides, as in PQ-13. The held rows
   settled as removed (#2301). The raw byte search also matches `1626ba7e` inside constants and metadata, and fails
-  cards whose claim is true. Three first authors of lane reader-76 again called OZ SignatureChecker 4.x not affected.
+  cards whose claim is true. Under the 2026-12-09 entry's rule, three first authors of lane reader-76 were corrected
+  for calling OZ SignatureChecker 4.x not affected; the ruling now agrees with them.
 - Retry of: the 2026-12-11 entry on looking for ERC-1271 by its four bytes, and the 2026-12-09 SignatureChecker entry.
 - Killed by: the order of the two checks, which changes nothing for a migrated owner; a byte search that cannot tell
   code from data.
@@ -838,6 +839,8 @@ and disclosure").
 - Killed by: the library's version decides it. OpenZeppelin 5.1 and later send an account with code to ERC-1271 first,
   so EIP-8151 changes nothing there (not affected); 4.x and 5.0 try ECDSA first and fall back to ERC-1271 only when
   it does not match, so a key holder whose new code does not answer ERC-1271 loses the path (a migration notice).
+  (Superseded 2026-12-13 by the ruling on #1030: 4.x and 5.0 pass the full signature to ERC-1271, so they are not
+  affected either; see the 2026-12-13 entry on signature checkers that try ECDSA first.)
 - Worth retrying: no. Name the library version and cite its lines.
 - Evidence: lane reader-27 (#829).
 
