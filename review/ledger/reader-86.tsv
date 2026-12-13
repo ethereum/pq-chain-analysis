@@ -148,7 +148,7 @@ at	key	who	step	outcome	detail
 2026-12-13T02:41:05Z	sender-gas-limits|0xd52c79d897a24c275729112c3c5ea813b5703f88	reader-86	take		
 2026-12-13T02:41:05Z	signed-shortcut-lost|0xfafcd3b9f79afce4e4f8d97a0b75c32451ade55f	reader-86	take		
 2026-12-13T02:41:05Z	signed-shortcut-lost|0xfcfc8eacc436f336a80c63a7cec03d9b04c62f25	reader-86	take		
-2026-12-13T02:42:53Z	7702-own-key-only|0xe052c9cfe22b5974dc821cba907f1daac7979c94	a-e052c9cf	author	question	question
+2026-12-13T02:42:53Z	7702-own-key-only|0xe052c9cfe22b5974dc821cba907f1daac7979c94	a-e052c9cf	author	question	a check cannot settle it
 2026-12-13T02:43:10Z	rotate-signer-before-migrating|0x1bb602b7a2ef2aecba8fe3df4b501c4c567b697d	a-1bb602b7	author	not-affected	not-affected
 2026-12-13T02:43:32Z	fixed-signer|0x94e816f5acd7a3754fa5515bcc5aacc6a2a71d28	a-94e816f5	author	finding	confirmed INFORMATIONAL PQ-17 as cirkill-94e816f5-fixed-signer
 2026-12-13T02:43:44Z	rotate-signer-before-migrating|0x00872111dc8b98f6f5c2645e53a624690a9c9d0c	a-00872111	author	not-affected	not-affected
@@ -183,7 +183,7 @@ at	key	who	step	outcome	detail
 2026-12-13T02:47:14Z	sender-gas-limits|0x2d2a79a5cedadd9c7151c05e6f502fc251fd12d0	r-2d2a79a5	refuter	agree	
 2026-12-13T02:47:14Z	sender-gas-limits|0xd52c79d897a24c275729112c3c5ea813b5703f88	r-d52c79d8	refuter	agree	
 2026-12-13T02:47:18Z	fixed-signer|0x94e816f5acd7a3754fa5515bcc5aacc6a2a71d28	r-94e816f5	refuter	disagree	what-3/what happens: omits that safeMint (public sale) is open now with no signature and the same price, so the notice should say migration only loses pre-sale access
-2026-12-13T02:47:36Z	7702-own-key-only|0xe052c9cfe22b5974dc821cba907f1daac7979c94	r-e052c9cf	refuter	agree	none: no card is proposed; the row stays a question since no check I can write settles it
+2026-12-13T02:47:36Z	7702-own-key-only|0xe052c9cfe22b5974dc821cba907f1daac7979c94	r-e052c9cf	refuter	agree	a check cannot settle it
 2026-12-13T02:47:38Z	7702-own-key-only|0x2d2a79a5cedadd9c7151c05e6f502fc251fd12d0	r2-2d2a79a5	refuter	disagree	justification: 'Works while the account keeps its delegation' is false; the account's own transaction runs out of gas under EIP-8151 alone (replay), so say the sender's gas limit breaks it and point to that row
 2026-12-13T02:47:38Z	rotate-signer-before-migrating|0x000000000066093407b6704b89793beffd0d8f00	r-00000000	refuter	agree	
 2026-12-13T02:47:38Z	rotate-signer-before-migrating|0x00872111dc8b98f6f5c2645e53a624690a9c9d0c	r-00872111	refuter	agree	
