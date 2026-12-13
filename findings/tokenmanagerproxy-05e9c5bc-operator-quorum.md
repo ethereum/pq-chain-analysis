@@ -2,7 +2,7 @@
 id: tokenmanagerproxy-05e9c5bc-operator-quorum
 format: 2
 title: Axelar AXL token manager pays out on forgeable operator keys
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: Forged Axelar operator signatures release the locked tokens; the fix is an upgrade through Axelar's governance.
 category: quantum-exposure
@@ -207,7 +207,13 @@ sources:
   date: 2026-12-13
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a26d53-88c9-719a-86c3-6f498f4d812b, Z.ai GLM"
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: type 2 manager gives its AXL through TokenHandler to ITS recipients on gateway approvals the auth module checks with weighted operator ECDSA; service unpaused, no flow limit at the block"
+  claims: "584f54a5ee7dbca55fb0d4091ca5fcca4ecf05b4295ca823176632431421384b"
 related:
 - axelarauthweighted-3d3c73e9-operator-quorum
 - axelargatewayproxymultisig-4f449524-operator-quorum
