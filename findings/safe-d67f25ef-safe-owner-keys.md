@@ -20,6 +20,7 @@ contract:
   copies: 1
 value:
   usd: 87976218
+  whose: users
   basis: held
 activity: {}
 impact: funds-loss
@@ -53,6 +54,7 @@ checks:
   - evidence-2
   - justification
   - what
+  - whose
 - id: owners
   call: '0xd67f25ef2399a0c769b1a35634c5ce77166714db'
   fn: getOwners()(address[])
@@ -349,6 +351,12 @@ reviews:
     four exposed (enough for the threshold); checkNSignatures never asks the owner''s account; fix: swapOwner to
     post-quantum signer contracts answering the legacy isValidSignature(bytes,bytes). Two refuters agree; Claude
     read the sheet.'
+- who: "skylenet:T-01a26d6e-b342-73c9-916e-f51c5f3dc32d, DeepSeek"
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: whose=users holds: four owner approvals are required, and the new check re-ran ok at the block; the rest of the card is unchanged and its checks re-ran ok."
+  claims: "6044f3aa69b5037da62813654996756654cdb9006cd462f667a50d7851a9e931"
 related: []
 ---
 
@@ -382,3 +390,4 @@ SafeProxy delegates to the Safe 1.4.1 singleton in slot 0. execTransaction (Safe
 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-13: whose: users (task #2283).

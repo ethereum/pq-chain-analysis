@@ -20,6 +20,7 @@ contract:
   upgradeable: 'no'
 value:
   usd: 0
+  whose: users
   basis: held
 activity: {}
 impact: liveness
@@ -66,6 +67,7 @@ checks:
   says: the contract holds reward tokens to pay claims
   for:
   - what
+  - whose
 - id: team
   source: '0xd69e57336377460707d579cb24f9ba0aedf88003'
   file: src/rewarders/Rewards.sol
@@ -100,6 +102,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Rewards.sol:140 recovers via OZ ECDSA.sol:152 plain ecrecover (all gas forwarded); no pause or expiry, a claim succeeded 2,791 blocks before the block, so PQ-18 fits."
   claims: "33f71d159e0d202f63da00dcac4e01c18ee0f1185597ed0235d3c4b432050deb"
+- who: "skylenet:T-01a26d6e-b342-73c9-916e-f51c5f3dc32d, DeepSeek"
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: whose=users holds: the contract holds reward tokens to pay claims, and the new check re-ran ok at the block; the rest of the card is unchanged and its checks re-ran ok."
+  claims: "0fde3984e28dc8837538527ecba06f91b0ee12b485493ff231794d976d5ec578"
 related: []
 ---
 
@@ -129,3 +137,4 @@ claim and claimFor call _claim (Rewards.sol 140-142), which recovers the EIP-712
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-11: reviewed again and rewritten from checks that were re-run.
+- 2026-12-13: whose: users (task #2283).

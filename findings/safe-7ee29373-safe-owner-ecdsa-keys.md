@@ -21,6 +21,7 @@ contract:
   upgradeable: 'yes'
 value:
   usd: 5087393
+  whose: users
   basis: held
 activity: {}
 impact: funds-loss
@@ -59,6 +60,7 @@ checks:
   - evidence-3
   - justification
   - what
+  - whose
 - id: owners
   call: '0x7ee29373f075ee1d83b1b93b4fe94ae242df5178'
   fn: getOwners()(address[])
@@ -330,6 +332,12 @@ reviews:
     owners are plain ECDSA keys, at least three exposed (two by nonce, all three by recovering a real executed transaction''s
     signatures, reproduced by the second refuter); no module or guard. Fix: swapOwner to post-quantum signer contracts
     answering the legacy isValidSignature(bytes,bytes). Two refuters agree; Claude read the sheet.'
+- who: "skylenet:T-01a26d6e-b342-73c9-916e-f51c5f3dc32d, DeepSeek"
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: whose=users holds: three owner approvals are needed, and the new check re-ran ok at the block; the rest of the card is unchanged and its checks re-ran ok."
+  claims: "09263577b3fe202f533eddb6ad9927a21a05c577bc3119d44c16a4bf69bc2a1f"
 related: []
 ---
 
@@ -365,3 +373,4 @@ The 171-byte proxy delegates every call to the singleton in slot 0, Safe 1.4.1. 
 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-13: whose: users (task #2283).
