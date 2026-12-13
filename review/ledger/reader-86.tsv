@@ -566,7 +566,7 @@ at	key	who	step	outcome	detail
 2026-12-13T04:23:01Z	rotate-signer-before-migrating|0xa408090a36cef0b23c3f518484a4e06c7c7df27c	reader-86	take		
 2026-12-13T04:24:18Z	rotate-signer-before-migrating|0x9f6ad59dfb3a2c93d2e4f16a32909c14eb3fc77f	a-0x9f6ad59d	author	question	question
 2026-12-13T04:24:25Z	rotate-signer-before-migrating|0x864dfab4fca7472ce1d44f6b5650e96980622bbd	a-0x864dfab4	author	question	question
-2026-12-13T04:24:27Z	rotate-signer-before-migrating|0x876d4f16826cc8b602fe34af6de0de484ad1f73e	a-0x876d4f16	author	not-affected	a check cannot settle it
+2026-12-13T04:24:27Z	rotate-signer-before-migrating|0x876d4f16826cc8b602fe34af6de0de484ad1f73e	a-0x876d4f16	author	question	a check cannot settle it
 2026-12-13T04:24:40Z	rotate-signer-before-migrating|0x5b0086303dfd158e156c254ff7ae3a3ab60896d6	a-0x5b008630	author	finding	confirmed INFORMATIONAL PQ-17 as cosmicmutations-5b008630-rotate-signer-before-migrating
 2026-12-13T04:24:40Z	rotate-signer-before-migrating|0x6fe7cec43a6b91cae77aa9448d0bcac4dca07aa8	a-0x6fe7cec4	author	question	question
 2026-12-13T04:24:40Z	rotate-signer-before-migrating|0xa408090a36cef0b23c3f518484a4e06c7c7df27c	a-0xa408090a	author	not-affected	not-affected
