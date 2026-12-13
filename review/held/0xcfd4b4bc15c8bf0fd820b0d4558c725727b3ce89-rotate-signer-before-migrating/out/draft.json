@@ -1,0 +1,349 @@
+{
+ "verdict": "finding",
+ "pattern": "PQ-17",
+ "issue": "rotate-signer-before-migrating",
+ "severity": "INFORMATIONAL",
+ "impact": "liveness",
+ "evidence_level": "source",
+ "title": "Ankr POL pool notary must rotate its key before that account takes real code",
+ "justification": {
+  "text": "Nothing breaks unless the notary account takes real code; the owner replaces the key, and a delegation still works.",
+  "checks": [
+   "sigcheck",
+   "notarycode",
+   "setnotary",
+   "owner",
+   "safenonce"
+  ]
+ },
+ "whose": {
+  "value": "users",
+  "checks": [
+   "polbal",
+   "pendstakes",
+   "feebranch"
+  ]
+ },
+ "action": {
+  "text": "Keep the notary account free of contract code, or rotate the key with setNotary before that account takes real code.",
+  "checks": [
+   "setnotary",
+   "owner",
+   "safenonce",
+   "notarycode"
+  ]
+ },
+ "what": [
+  {
+   "text": "The pool takes an unstake fee in the Ankr token only when a signature recovers to its stored notary key.",
+   "checks": [
+    "collectcall",
+    "feebranch",
+    "sigcheck",
+    "notaryslot"
+   ]
+  },
+  {
+   "text": "The key is set and holds no code; if its account takes real code, those unstakes revert until the owner rotates it.",
+   "checks": [
+    "notaryslot",
+    "notarycode",
+    "recoverzero",
+    "recoverrevert",
+    "feebranch",
+    "setnotary",
+    "owner",
+    "safenonce"
+   ]
+  },
+  {
+   "text": "An unstake whose fee and use-before block are both zero skips the signature.",
+   "checks": [
+    "zerofee"
+   ]
+  }
+ ],
+ "evidence": [
+  {
+   "text": "The [verified source](https://etherscan.io/address/0x82af704a46d358b979f64b2e43823097312adf3d#code) requires the unstake fee signature to recover to the stored notary key.",
+   "checks": [
+    "sigcheck"
+   ]
+  },
+  {
+   "text": "[Ankr's documentation](https://github.com/Ankr-network/ankr-docs/blob/764618a64d51657eaa916a56d4c096488a6fcaf6/pages/staking-extra/staking-smart-contracts.mdx) names this address its POL pool.",
+   "checks": [
+    "docs",
+    "proxytarget",
+    "implcode",
+    "implslice"
+   ]
+  },
+  {
+   "text": "The pool [holds 7.3 POL](https://etherscan.io/address/0xcfd4b4bc15c8bf0fd820b0d4558c725727b3ce89) — exactly its two pending stakes (6.198 and 1.105 tokens).",
+   "checks": [
+    "polbal",
+    "pendstakes"
+   ]
+  }
+ ],
+ "facts": {
+  "project": {
+   "value": "ankr",
+   "checks": [
+    "docs",
+    "proxytarget",
+    "implcode",
+    "implslice",
+    "ankrname"
+   ]
+  }
+ },
+ "mechanism": "The five unstake entries (lines 269-325) hand (fee, useBeforeBlock, signature) to _collectFee. When fee and useBeforeBlock are both zero, the call pays the ETH fee (ethUnstakeFee() reads 0 at the block) and reads no signature (lines 328-332). Otherwise the fee is taken in the Ankr token from the staker only after _checkUnstakeAnkrFeeSignature (lines 333-339), which hashes (chainid, this address, fee, useBeforeBlock, staker) and requires ECDSAUpgradeable.recover(payloadHash, signature) == _notary (line 488). At block 26,438,999 slot 204 reads 0xcc96eec323be48530802feb8d48b7838eccd123b: the notary key, the same address as the operator (slot 203). That account holds no code. Under EIP-8151 real code at the recovered address makes ecrecover return nothing; the library reverts on a zero answer (ECDSAUpgradeable.sol lines 100-102, 170-173), and the fee unstake reverts until the key is replaced. The voucher carries its own use-before window (line 334). setNotary (lines 451-454, onlyOwner) replaces the key in one call; owner() reads 0xA3464e1b86EE6941A600f9F69C61A47322af918F, a Safe (threshold 3, execution counter 79) that also owns the proxy's admin. An EIP-7702 delegation on the notary still recovers. Run at the block: a valid signature by another account returns false; with the stored key replaced by the signer's address, the same call returns true. The pool has recorded 507 staker entries, 505 already swept; the two pending stakes (6.198, 1.105 POL) are the whole balance.",
+ "ruled_out": [
+  "An ERC-1271 ask for a signer with code: the fee check only calls the ECDSA library (lines 487-488); no contract is asked to validate the signature.",
+  "A key unset, already a contract, or not the one checked: the stored key reads 0xcc96eec323be48530802feb8d48b7838eccd123b, its account holds no code, and replacing that slot with the signer's address flips the simulated check to true.",
+  "A closed path or a pause: unstake carries no pause modifier, a matching signature passes in simulation, and the zero-fee branch is a direct path that reads no signature.",
+  "A rated finding instead of a notice: the voucher is spent in the staker's own transaction, the zero-fee unstake stays open, and nothing is locked by an unprepared migration; the harm is lost fee vouchers until the owner rotates the key.",
+  "The family card covers another address on this same code; this card is about the proxy Ankr's documentation names its POL pool, which holds deposits and a live owner.",
+  "A fixed gas amount beside this notice: the recovery runs with the call's own gas, nothing here rests on one, and no failing transaction is listed for this address in the study's scan."
+ ],
+ "questions": [],
+ "checks": [
+  {
+   "id": "sigcheck",
+   "source": "0x82af704a46d358b979f64b2e43823097312adf3d",
+   "file": "contracts/upgrades/PolygonPool_R8.sol",
+   "line": 488,
+   "has": "return ECDSAUpgradeable.recover(payloadHash, signature) == _notary;",
+   "says": "the unstake fee signature is recovered with ECDSA and compared with the stored notary key"
+  },
+  {
+   "id": "feebranch",
+   "source": "0x82af704a46d358b979f64b2e43823097312adf3d",
+   "file": "contracts/upgrades/PolygonPool_R8.sol",
+   "lines": [
+    333,
+    339
+   ],
+   "has": "PolygonPool: invalid unstake fee signature",
+   "says": "a token-fee unstake reverts unless that check passes, then takes the fee from the staker's Ankr token balance"
+  },
+  {
+   "id": "collectcall",
+   "source": "0x82af704a46d358b979f64b2e43823097312adf3d",
+   "file": "contracts/upgrades/PolygonPool_R8.sol",
+   "lines": [
+    269,
+    270
+   ],
+   "has": "_collectFee(msg.sender, fee, useBeforeBlock, signature);",
+   "says": "each unstake entry passes the caller's fee, use-before block and signature to the fee collector"
+  },
+  {
+   "id": "zerofee",
+   "source": "0x82af704a46d358b979f64b2e43823097312adf3d",
+   "file": "contracts/upgrades/PolygonPool_R8.sol",
+   "lines": [
+    328,
+    332
+   ],
+   "has": "if (fee == 0 && useBeforeBlock == 0)",
+   "says": "the fee collector's zero-fee branch reads no signature"
+  },
+  {
+   "id": "ankrname",
+   "source": "0x82af704a46d358b979f64b2e43823097312adf3d",
+   "file": "contracts/upgrades/PolygonPool_R8.sol",
+   "line": 484,
+   "has": "function _checkUnstakeAnkrFeeSignature(",
+   "says": "the pool's own fee check is named for Ankr's token"
+  },
+  {
+   "id": "setnotary",
+   "source": "0x82af704a46d358b979f64b2e43823097312adf3d",
+   "file": "contracts/upgrades/PolygonPool_R8.sol",
+   "lines": [
+    451,
+    452
+   ],
+   "has": "function setNotary(address notary) public onlyOwner",
+   "says": "the owner alone replaces the key, with one call"
+  },
+  {
+   "id": "recoverzero",
+   "source": "0x82af704a46d358b979f64b2e43823097312adf3d",
+   "file": "cryptography/ECDSAUpgradeable.sol",
+   "lines": [
+    170,
+    173
+   ],
+   "has": "address signer = ecrecover(hash, v, r, s); if (signer == address(0))",
+   "says": "the library treats a zero answer from the precompile as an invalid signature"
+  },
+  {
+   "id": "recoverrevert",
+   "source": "0x82af704a46d358b979f64b2e43823097312adf3d",
+   "file": "cryptography/ECDSAUpgradeable.sol",
+   "lines": [
+    100,
+    102
+   ],
+   "has": "(address recovered, RecoverError error) = tryRecover(hash, signature); _throwError(error);",
+   "says": "the library's recover throws that error, which reverts the call"
+  },
+  {
+   "id": "notaryslot",
+   "storage": "0xcfd4b4bc15c8bf0fd820b0d4558c725727b3ce89",
+   "slot": "0xcc",
+   "is": "0x000000000000000000000000cc96eec323be48530802feb8d48b7838eccd123b",
+   "says": "the stored notary key the signature is compared with"
+  },
+  {
+   "id": "opsame",
+   "storage": "0xcfd4b4bc15c8bf0fd820b0d4558c725727b3ce89",
+   "slot": "0xcb",
+   "is": "0x000000000000000000000000cc96eec323be48530802feb8d48b7838eccd123b",
+   "says": "the pool's operator account is the same address as the notary key"
+  },
+  {
+   "id": "stakers",
+   "storage": "0xcfd4b4bc15c8bf0fd820b0d4558c725727b3ce89",
+   "slot": "0xca",
+   "is": 507,
+   "says": "the pool has recorded 507 staker entries"
+  },
+  {
+   "id": "stakergap",
+   "storage": "0xcfd4b4bc15c8bf0fd820b0d4558c725727b3ce89",
+   "slot": "0xd0",
+   "is": 505,
+   "says": "the operator's claim sweep has consumed 505 of them, leaving two deposits pending"
+  },
+  {
+   "id": "proxytarget",
+   "storage": "0xcfd4b4bc15c8bf0fd820b0d4558c725727b3ce89",
+   "slot": "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc",
+   "is": "0x82af704a46d358b979f64b2e43823097312adf3d",
+   "says": "the documented pool's implementation slot names 0x82af704a46d358b979f64b2e43823097312adf3d at the block"
+  },
+  {
+   "id": "notarycode",
+   "code": "0xcc96eec323be48530802feb8d48b7838eccd123b",
+   "is": "empty",
+   "says": "the notary account holds no code at the block"
+  },
+  {
+   "id": "implcode",
+   "code": "0x82af704a46d358b979f64b2e43823097312adf3d",
+   "is": "contract",
+   "bytes": 15167,
+   "says": "the implementation behind the documented pool is a 15,167-byte contract, this code's size"
+  },
+  {
+   "id": "implslice",
+   "bytecode": "0x82af704a46d358b979f64b2e43823097312adf3d",
+   "has": "0x806331884332146103415780633f12b57e1461035757600080fd5b80628179701461024a57806306394c9b1461027657806306e508d21461029857806319c650",
+   "says": "its code carries the family card's distinctive runtime bytes: the same code"
+  },
+  {
+   "id": "owner",
+   "call": "0xcfd4b4bc15c8bf0fd820b0d4558c725727b3ce89",
+   "fn": "owner()(address)",
+   "is": "0xa3464e1b86ee6941a600f9f69c61a47322af918f",
+   "says": "the pool's owner, which alone can call setNotary"
+  },
+  {
+   "id": "safenonce",
+   "call": "0xa3464e1b86ee6941a600f9f69c61a47322af918f",
+   "fn": "nonce()(uint256)",
+   "is": 79,
+   "says": "the owner Safe's execution counter reads 79: it has executed 79 transactions and acts"
+  },
+  {
+   "id": "safethresh",
+   "call": "0xa3464e1b86ee6941a600f9f69c61a47322af918f",
+   "fn": "getThreshold()(uint256)",
+   "is": 3,
+   "says": "the owner is a Safe with threshold 3"
+  },
+  {
+   "id": "safeversion",
+   "call": "0xa3464e1b86ee6941a600f9f69c61a47322af918f",
+   "fn": "VERSION()(string)",
+   "is": "1.3.0",
+   "says": "the owner answers the Safe version call: it is a Safe"
+  },
+  {
+   "id": "adminowner",
+   "call": "0x105dde3c9d87bd4c600c20afa0e39ea77aab0548",
+   "fn": "owner()(address)",
+   "is": "0xa3464e1b86ee6941a600f9f69c61a47322af918f",
+   "says": "the same Safe owns the proxy's admin contract"
+  },
+  {
+   "id": "polbal",
+   "call": "0x455e53cbb86018ac2b8092fdcd39d8444affc3f6",
+   "fn": "balanceOf(address)(uint256)",
+   "args": [
+    "0xcfd4b4bc15c8bf0fd820b0d4558c725727b3ce89"
+   ],
+   "is": 7303468750000000000,
+   "says": "the pool holds 7.3 POL at the block"
+  },
+  {
+   "id": "pendstakes",
+   "call": "0xcfd4b4bc15c8bf0fd820b0d4558c725727b3ce89",
+   "fn": "getPendingStakes()(address[],uint256[])",
+   "is": [
+    [
+     "0x4fac1acb3b89406aa07891507ab0111cf2a54e9f",
+     "0x9a980e22322bd938d95993a2f04e5db6e2aae746"
+    ],
+    [
+     6198000000000000000,
+     1105468750000000000
+    ]
+   ],
+   "says": "the two stakes still pending are 6.198 and 1.105 POL, which sum to the balance"
+  },
+  {
+   "id": "execfalse",
+   "call": "0xcfd4b4bc15c8bf0fd820b0d4558c725727b3ce89",
+   "fn": "_checkUnstakeAnkrFeeSignature(uint256,uint256,address,bytes)(bool)",
+   "args": [
+    "1",
+    "26439000",
+    "0x7e5f4552091a69125d5dfcb7b8c2659029395bdf",
+    "0xff2de98f25fc7443161f38f38b0bebf094baf59092ad3ac1f89b384adc426bb868fa85cd89aee8774ab3e2d0ee4324cc0b0a7fa24487303e946f6a57c3d1b7751c"
+   ],
+   "is": false,
+   "says": "a valid signature by another account fails: the check compares against the stored key"
+  },
+  {
+   "id": "execmatch",
+   "call": "0xcfd4b4bc15c8bf0fd820b0d4558c725727b3ce89",
+   "fn": "_checkUnstakeAnkrFeeSignature(uint256,uint256,address,bytes)(bool)",
+   "args": [
+    "1",
+    "26439000",
+    "0x7e5f4552091a69125d5dfcb7b8c2659029395bdf",
+    "0xff2de98f25fc7443161f38f38b0bebf094baf59092ad3ac1f89b384adc426bb868fa85cd89aee8774ab3e2d0ee4324cc0b0a7fa24487303e946f6a57c3d1b7751c"
+   ],
+   "override": {
+    "0xcfd4b4bc15c8bf0fd820b0d4558c725727b3ce89": {
+     "stateDiff": {
+      "0x00000000000000000000000000000000000000000000000000000000000000cc": "0x0000000000000000000000007e5f4552091a69125d5dfcb7b8c2659029395bdf"
+     }
+    }
+   },
+   "is": true,
+   "says": "with the stored key replaced by the signer's address in a simulation, the check passes: the signed path is live at the block"
+  },
+  {
+   "id": "docs",
+   "ref": "https://github.com/Ankr-network/ankr-docs/blob/764618a64d51657eaa916a56d4c096488a6fcaf6/pages/staking-extra/staking-smart-contracts.mdx",
+   "says": "Ankr's own documentation names the proxy 0xcfd4b4bc15c8bf0fd820b0d4558c725727b3ce89 its POL pool"
+  }
+ ]
+}

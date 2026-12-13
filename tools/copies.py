@@ -5,8 +5,18 @@
 """Copy cards: the cards of a code family's copies, written by script from the family's one reviewed card.
 
     ETH_RPC_URL=<node> uv run tools/copies.py PARENT --accounts FILE [--codes FILE] [--map FILE] [--write] [--list-only] [--only ADDRESS ...]
+    ETH_RPC_URL=<node> uv run tools/copies.py PARENT --accounts FILE --guardians [--write] [--only ADDRESS ...]
+    ETH_RPC_URL=<node> uv run tools/copies.py --guardian-backtest CARD ...   the guardian recipe against the reviewed cards
     uv run tools/copies.py --selftest
     uv run tools/copies.py --check-lists     the lists of copies against the cards (CI runs it)
+
+--guardians is for a guardian-recovery card (PQ-12: Argent's, or Loopring's), whose card states its own wallet's
+guardians: each wallet's guardians are read at the block, a wallet gets a card only when the guardians whose ECDSA key
+has sent a transaction meet its recovery majority, and the card's guardian parts (title, justification, the guardian
+sentence of What happens, Evidence bullet 2, the guardian checks) are written from those reads; everything else is
+asked of the wallet as for a copy. A Loopring wallet gets a card only with the card's own guardian set. A wallet that
+already has a card, a triage entry or a row of review/ is never written. Its cards qualify (review/README.md, "A recipe
+qualifies before it files") before any is filed.
 
 PARENT is the id of a card in findings/ with a `contract.family`: a study family (code_family.csv.gz), or a 0x code
 hash for code no study scanned; for a study family that code_family.csv.gz lacks, --codes FILE gives its code hashes
@@ -45,6 +55,7 @@ from decimal import ROUND_DOWN, ROUND_HALF_UP, Decimal, localcontext
 from pathlib import Path
 
 import yaml
+from eth_abi import decode
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import build  # noqa: E402
@@ -290,9 +301,11 @@ def dated(v, key: str = ""):
 
 
 def card(parent: dict, body: str, a: str, f: dict, parent_facts: dict, asked: list[dict], m: dict, h: str, today: str,
-         lost: dict | None = None, how: str = "") -> tuple[str | None, str, list[str]]:
+         lost: dict | None = None, how: str = "", own: str = "") -> tuple[str | None, str, list[str]]:
     """(id, file text, []) of copy A's card, or (None, "", what stops it). LOST: the parent's checks that give another
-    result here, by id, with what they gave; the card leaves out every part that rests on one of them."""
+    result here, by id, with what they gave; the card leaves out every part that rests on one of them. OWN: what the
+    guardian recipe read at this copy and wrote from it in place of the card's (guardian_parent), for the notes."""
+    own_note = own
     lost = lost or {}
     P, pc = parent["contract"]["address"].lower(), parent["contract"]
     c = copy.deepcopy(parent)
@@ -396,12 +409,12 @@ The same code family as {P} ({"the same code" if h == parent_facts.get("code_has
 
 ### Checks
 
-- Every other check of that card was asked here at block {parent["block"]:,} and gave the card's result: those on the card's address of this address{f", the values it read from its contract ({', '.join(k['id'] for k in own)}) from this one" if own else ""}, the others unchanged.
+- Every other check of that card was asked here at block {parent["block"]:,} and gave the card's result: those on the card's address of this address{f", the values it read from its contract ({', '.join(k['id'] for k in own)}) from this one" if own else ""}, the others unchanged.{f"{chr(10)}- {own_note}" if own_note else ""}
 - Header facts read at this address by tools/new_finding.py; not read here: activity.{f"{chr(10)}- Given to the script for this address and asked through the card's checks that name them: {how}." if how else ""}{"".join(f"{chr(10)}- Left out here: " + (f"{i[0]}, because {found}." if isinstance(i, tuple) else f"check {i} and what rests on it ({', '.join(by_id[i].get('for') or [])}), because it gives {found[:80]}.") for i, found in lost.items())}{"".join(f"{chr(10)}- Left out with those parts: check {i}." for i in by_id if not isinstance(i, tuple) and i not in lost and i not in kept_ids)}
 
 ### History
 
-- {today}: {MARK} ({parent["id"]}), by tools/copies.py; no reader has read this address.
+- {today}: {MARK} ({parent["id"]}), by tools/copies.py{" --guardians" if own_note else ""}; no reader has read this address.
 """
     head = yaml.safe_dump(dated(c), sort_keys=False, allow_unicode=True, width=110, default_flow_style=False)
     text = "---\n" + head + "---\n" + shown + "\n## Reviewer notes\n" + notes
@@ -508,9 +521,324 @@ def write_lists(out: Path, family: str, listed: list[str], no_card: dict[str, st
     path.write_text("family\taddress\twhy\n" + "".join(line + "\n" for line in sorted(keep)))
 
 
+# --- guardian-aware copies (--guardians): wallets whose recovery rests on their own guardian set -------------------
+# A guardian-recovery card (pattern PQ-12, #491) states its own wallet's guardians, so a plain copy of it fits no other
+# wallet. The recipe reads each wallet's guardians at the card's block, writes a card only when the guardians whose
+# ECDSA key has sent a transaction meet the recovery majority, and writes the guardian parts of the card (title,
+# justification, the guardian sentence of What happens, Evidence bullet 2, the guardian checks) from those reads; the
+# rest is asked of the wallet exactly as a copy (ask, card). Loopring wallets get a card only with the card's own
+# guardian set (OfficialGuardian alone), so only the wallet's own wallet() record is read for it.
+
+GUARDIAN_STORAGE = "0x44da3a8051ba88eab0440db3779cab9d679ae76f"  # every Argent wallet version keeps its guardians here
+ARGENT_MODULE = "0x9d58779365b067d5d3fcc6e92d237acd06f1e6a1"
+ZERO = "0x" + "0" * 40
+OWN = re.compile(r"^(guardiancount|guardians|guardian\d+-[a-z-]+|unlocked|no-recovery|owner-call)$")  # read per wallet, never asked
+NUMBER = "zero one two three four five six seven eight nine ten eleven twelve".split()
+WALLET_FN = "wallet()(address,uint64,uint256,bool,address,uint32,uint64)"  # Loopring: owner, ..., locked, ...
+
+
+def word(n: int, cap: bool = False) -> str:
+    w = NUMBER[n] if n < len(NUMBER) else f"{n:,}"
+    return w[0].upper() + w[1:] if cap else w
+
+
+def code_kind(a: str, at: str) -> str:
+    code = nf.rpc("eth_getCode", [a, at])[2:]
+    return "empty" if not code else "delegation" if len(code) == 46 and code.startswith("ef0100") else "contract"
+
+
+def majority(n: int) -> int:
+    """Argent's recovery threshold: ceil(guardians / 2) (ArgentModule._majorityOfGuardians)."""
+    return -(-n // 2)
+
+
+def guardian_verdict(g: dict) -> str | None:
+    """Why the wallet's guardians give no card, or None. A card only when the guardians whose ECDSA key has sent a
+    transaction (shown exposed) meet the recovery majority: a key never seen on chain cannot be forged from it."""
+    n, exposed = g["n"], [x for x in g["guardians"] if x["exposed"]]
+    if n != len(g["guardians"]):
+        return f"guardianCount says {n}, getGuardians lists {len(g['guardians'])}: a reader"
+    if not n:
+        return "no guardians: recovery cannot run on this wallet"
+    if len(exposed) < majority(n):
+        return f"{len(exposed)} of its {n} guardians have a key shown exposed (a transaction sent), short of the {majority(n)}-of-{n} majority"
+    return None
+
+
+def read_guardians(a: str, block: int) -> dict:
+    """An Argent wallet's guardians at BLOCK, each with the key that signs for it (itself, or a contract guardian's
+    owner, whose ECDSA signature Argent accepts for it: Utils.isGuardianOwner), that key's code and nonce, and whether
+    it is shown exposed (an account or an EIP-7702 delegation, which still signs with its key, that has sent a
+    transaction)."""
+    at = hex(block)
+    raw = nf.call(GUARDIAN_STORAGE, nf.sel("guardianCount(address)") + "0" * 24 + a[2:], at)
+    n = int.from_bytes(raw[:32], "big") if raw else 0
+    raw = nf.call(GUARDIAN_STORAGE, nf.sel("getGuardians(address)") + "0" * 24 + a[2:], at)
+    listed = [x.lower() for x in decode(["address[]"], raw)[0]] if raw else []
+    out = []
+    for g in listed:
+        kind, owner = code_kind(g, at), None
+        if kind == "contract":
+            r = nf.call(g, nf.sel("owner()"), at)
+            owner = addr_of("0x" + r[:32].hex()) if r and len(r) >= 32 else None
+        key = g if kind != "contract" else owner
+        key_kind = kind if key == g else (code_kind(key, at) if key else None)
+        nonce = int(nf.rpc("eth_getTransactionCount", [key, at]), 16) if key else None
+        out.append({"addr": g, "kind": kind, "owner": owner, "key_kind": key_kind, "nonce": nonce,
+                    "exposed": bool(key) and key_kind in ("empty", "delegation") and nonce >= 1})
+    return {"n": n, "guardians": out}
+
+
+def guardian_checks(a: str, g: dict) -> list[dict]:
+    """The checks of a wallet's own guardian reads (read_guardians), in the parent cards' ids, each for what it backs."""
+    n, gs = g["n"], g["guardians"]
+    backs = ["what", "justification", "evidence-2"]
+    out = [{"id": "guardiancount", "call": GUARDIAN_STORAGE, "fn": "guardianCount(address)(uint256)", "args": [a], "is": str(n),
+            "says": f"the wallet has {word(n)} guardian{'s' * (n != 1)}", "for": ["what", "justification"]},
+           {"id": "guardians", "call": GUARDIAN_STORAGE, "fn": "getGuardians(address)(address[])", "args": [a], "is": [x["addr"] for x in gs],
+            "says": f"the wallet's {word(n)} guardian{'s' * (n != 1)}", "for": ["what", "justification"]}]
+    for i, x in enumerate(gs, 1):
+        parts = backs if x["exposed"] else ["notes"]
+        if x["kind"] != "contract":
+            out.append({"id": f"guardian{i}-code", "code": x["addr"], "is": x["kind"],
+                        "says": f"guardian {i} is {'an account' if x['kind'] == 'empty' else 'an account with an EIP-7702 delegation'}, which signs with its own key",
+                        "for": parts})
+            out.append({"id": f"guardian{i}-nonce", "nonce": x["addr"], "is": x["nonce"], **({"min": 1} if x["exposed"] else {}),
+                        "says": (f"guardian {i} has sent {x['nonce']:,} transaction{'s' * (x['nonce'] != 1)}, exposing its ECDSA key" if x["exposed"]
+                                 else f"guardian {i} has never sent a transaction, so its key is not shown exposed"), "for": parts})
+            continue
+        out.append({"id": f"guardian{i}-code", "code": x["addr"], "is": "contract",
+                    "says": f"guardian {i} is a contract, which counts only through its owner's ECDSA signature", "for": parts})
+        if not x["owner"]:
+            out.append({"id": f"guardian{i}-owner", "call": x["addr"], "fn": "owner()(address)", "reverts": True,
+                        "says": f"guardian {i} answers no owner, so no key signs for it", "for": ["notes"]})
+            continue
+        out.append({"id": f"guardian{i}-owner", "call": x["addr"], "fn": "owner()(address)", "is": x["owner"],
+                    "says": f"guardian {i}'s owner, whose signature Argent accepts for it", "for": parts})
+        out.append({"id": f"guardian{i}-owner-code", "code": x["owner"], "is": x["key_kind"],
+                    "says": f"guardian {i}'s owner is {'an account' if x['key_kind'] == 'empty' else 'an account with an EIP-7702 delegation' if x['key_kind'] == 'delegation' else 'a contract, which has no ECDSA key'}",
+                    "for": parts})
+        if x["key_kind"] != "contract":
+            out.append({"id": f"guardian{i}-owner-nonce", "nonce": x["owner"], "is": x["nonce"], **({"min": 1} if x["exposed"] else {}),
+                        "says": (f"guardian {i}'s owner has sent {x['nonce']:,} transaction{'s' * (x['nonce'] != 1)}, exposing its ECDSA key" if x["exposed"]
+                                 else f"guardian {i}'s owner has never sent a transaction, so its key is not shown exposed"), "for": parts})
+    return out
+
+
+def guardian_text(g: dict) -> dict:
+    """The parts of an Argent guardian-recovery card that depend on the wallet's guardians, in the parent cards' words."""
+    n, m = g["n"], majority(g["n"])
+    exposed = sorted((x for x in g["guardians"] if x["exposed"]), key=lambda x: -x["nonce"])
+    e, one = len(exposed), exposed[0]
+    txs = lambda k: f"{k:,} transaction{'s' * (k != 1)}"  # noqa: E731
+    if e == 1:
+        whose = (f"is a contract whose owner key has already signed {txs(one['nonce'])}" if one["kind"] == "contract"
+                 else f"has already signed {txs(one['nonce'])}")
+        who = "Its only guardian" if n == 1 else f"One of its {word(n)} guardians"
+        sentence = f"{who} {whose}, exposing the ECDSA key a quantum computer would need to forge; that alone meets the majority."
+        key = one["owner"] if one["kind"] == "contract" else one["addr"]
+        if one["kind"] == "contract":
+            bullet = (f"{'The wallet' + chr(39) + 's only guardian' if n == 1 else f'One of the wallet{chr(39)}s {word(n)} guardians'} is a contract whose "
+                      f"[owner key]({ETHERSCAN}{key}) has sent {txs(one['nonce'])}, exposing it; the 1-of-{n} majority needs only one.")
+        else:
+            bullet = (f"{'The wallet' + chr(39) + 's only [guardian]' if n == 1 else f'One of the wallet{chr(39)}s {word(n)} [guardians]'}({ETHERSCAN}{key}) "
+                      f"has sent {txs(one['nonce'])}, exposing its key; the 1-of-{n} majority needs only one.")
+        justification = f"One already-exposed guardian meets the 1-of-{n} majority needed to replace the owner and drain the wallet."
+    else:
+        forging = f"those {word(m)}" if e == m else f"{word(m)} of them"
+        justification = f"{word(e, True)} of the wallet's {word(n)} guardians have already signed transactions; forging {forging} meets the {m}-of-{n} majority."
+        sentence = (f"{word(e, True)} of its {word(n)} guardians have already signed transactions, exposing the ECDSA keys a quantum computer "
+                    f"would need to forge; that meets the majority.")
+        counts = " and ".join([", ".join(f"{x['nonce']:,}" for x in exposed[:-1]), f"{exposed[-1]['nonce']:,}"]) if e <= 4 else ""
+        bullet = (f"{word(e, True)} of the wallet's {word(n)} [guardians]({ETHERSCAN}{GUARDIAN_STORAGE}#readContract) have signed transactions"
+                  f"{f' ({counts})' if counts else ''}, exposing their keys; the {m}-of-{n} majority needs {'exactly that many' if e == m else f'only {word(m)}'}.")
+    return {"title": "Argent wallet's exposed guardian majority can replace its owner", "justification": justification,
+            "sentence": sentence, "bullet": bullet}
+
+
+ETHERSCAN = "https://etherscan.io/address/"
+
+
+def guardian_parent(head: dict, body: str, own: list[dict], g: dict | None) -> tuple[dict, str]:
+    """The card as its reviewer would have written it for this wallet: the parent's checks with the wallet's own reads
+    (OWN) in place of the parent's per-wallet ones, and, for an Argent wallet (G), the guardian parts of its text."""
+    hv = copy.deepcopy(head)
+    hv["checks"] = [c for c in head["checks"] if not OWN.match(c["id"])] + own
+    if g is None:
+        return hv, body
+    t = guardian_text(g)
+    hv["title"], hv["justification"] = t["title"], t["justification"]
+    shown, notes = body.split("\n## Reviewer notes\n", 1)
+    what, evidence = shown.split("\n## Evidence\n", 1)
+    para = " ".join(what.split("\n## What happens\n", 1)[1].split())
+    first = re.match(r"(.+?\.) ", para)
+    if not first:
+        raise ValueError("the card's What happens has no first sentence to keep")
+    bullets = re.split(r"\n(?=- )", evidence.strip("\n"))
+    if len(bullets) != 3:
+        raise ValueError("the card has not the three Evidence bullets of a guardian-recovery card")
+    bullets[1] = "- " + t["bullet"]
+    body_v = (what.split("\n## What happens\n", 1)[0] + "\n## What happens\n\n" + first.group(1) + " " + t["sentence"] + "\n\n## Evidence\n\n"
+              + "\n".join(bullets) + "\n\n## Reviewer notes\n" + notes)
+    return hv, body_v
+
+
+def guardian_note(g: dict | None, own: list[dict]) -> str:
+    if g is None:
+        return f"Read here and not asked of the card, since they differ by wallet: {', '.join(c['id'] for c in own)} (its owner, and that it is unlocked)."
+    e = [x for x in g["guardians"] if x["exposed"]]
+    return (f"Read here by tools/copies.py --guardians, not asked of the card: its {g['n']} guardian{'s' * (g['n'] != 1)}, {len(e)} with a key "
+            f"shown exposed, against the {majority(g['n'])}-of-{g['n']} majority; the title, justification, the guardian sentence of What happens, "
+            f"Evidence bullet 2 and checks {', '.join(c['id'] for c in own)} are written from these reads, the rest is the card's.")
+
+
+def taken(root: Path = ROOT) -> set[str]:
+    """Addresses a reader or another script already holds: a card, a triage entry or a row of review/. The recipe never
+    writes for them (it would duplicate, re-rate or replace what a reader settled)."""
+    out = set()
+    for p in list(root.glob("findings/*.md")) + list(root.glob("triage/*.md")):
+        m_ = re.search(r"^  address: ['\"]?(0x[0-9a-fA-F]{40})", p.read_text(encoding="utf-8").split("\n---", 1)[0], re.M)
+        if m_:
+            out.add(m_.group(1).lower())
+    for p in [root / "review" / "queue.tsv"] + sorted((root / "review" / "state").glob("*.tsv")):
+        for line in p.read_text().split("\n") if p.exists() else []:
+            key = line.split("\t", 1)[0]
+            if "|" in key:
+                out.add(key.split("|", 1)[1].lower())
+    for p in [root / "review" / "added.jsonl"] + sorted((root / "review" / "added").glob("*.jsonl")):
+        for line in p.read_text().split("\n") if p.exists() else []:
+            if line.strip():
+                key = json.loads(line).get("key") or ""
+                if "|" in key:
+                    out.add(key.split("|", 1)[1].lower())
+    return out
+
+
+def guardian_kind(head: dict) -> str:
+    ids = {c["id"] for c in head["checks"]}
+    if {"guardiancount", "guardians"} <= ids:
+        return "argent"
+    if "owner-call" in ids and any(c.get("fn") == WALLET_FN for c in head["checks"]):
+        return "loopring"
+    sys.exit(f"{head['id']} is not a guardian-recovery card the recipe knows (Argent's guardiancount and guardians checks, or Loopring's wallet() read)")
+
+
+def guardian_wallet(head: dict, body: str, a: str, ctx: dict, want: dict, parent_facts: dict, valuer, h: str, today: str
+                    ) -> tuple[str | None, str, list[str]]:
+    """(id, card text, []) for wallet A, or (None, "", why not). Reads the wallet's own per-wallet values first and
+    settles card or no card before anything costly (its value)."""
+    P, block, at = head["contract"]["address"].lower(), head["block"], hex(head["block"])
+    kind, given, g = guardian_kind(head), {}, None
+    if kind == "argent":
+        g = read_guardians(a, block)
+        why = guardian_verdict(g)
+        if why:
+            return None, "", [why]
+        own = guardian_checks(a, g)
+        r = nf.call(ARGENT_MODULE, nf.sel("isLocked(address)") + "0" * 24 + a[2:], at)
+        rec = nf.call(ARGENT_MODULE, nf.sel("getRecovery(address)") + "0" * 24 + a[2:], at)
+        if r is None or rec is None:
+            return None, "", ["ArgentModule answers no lock or recovery state for it: an older module, a reader"]
+        if int.from_bytes(r[:32], "big") or int.from_bytes(rec[:96], "big"):
+            return None, "", ["it is locked, or a recovery is pending: the owner's fix is not open today, a reader"]
+        own += [{"id": "unlocked", "call": ARGENT_MODULE, "fn": "isLocked(address)(bool)", "args": [a], "is": False,
+                 "says": "the wallet is not locked, so its owner can act", "for": ["action"]},
+                {"id": "no-recovery", "call": ARGENT_MODULE, "fn": "getRecovery(address)(address,uint64,uint32)", "args": [a], "is": [ZERO, "0", "0"],
+                 "says": "no recovery is pending on the wallet", "for": ["action"]}]
+    else:
+        old = next(c for c in head["checks"] if c["id"] == "owner-call")
+        r = nf.call(a, nf.sel("wallet()"), at)
+        if not r:
+            return None, "", ["it answers no wallet() record"]
+        got = decode(["address", "uint64", "uint256", "bool", "address", "uint32", "uint64"], r[:224])
+        if got[3]:
+            return None, "", ["the wallet is locked: the owner's fix is not open today, a reader"]
+        is_ = [x.lower() if isinstance(x, str) else x if isinstance(x, bool) else str(x) for x in got]
+        own = [{**old, "call": a, "is": is_, "says": f"the wallet's owner is {is_[0]}, and the wallet is unlocked"}]
+        if addr_of(old["is"][0]) != is_[0].lower():
+            given[addr_of(old["is"][0])] = is_[0].lower()
+    for c in head["checks"]:  # the code the card's source checks read is the code this wallet runs: its implementation is the card's
+        if "proxy_of" in (c.get("for") or []):
+            status, found = verify.run_check(swap(c, {P: a}), block, ctx)
+            if status != verify.OK:
+                return None, "", [f"it runs another implementation than the card's ({c['id']}: {found[:66]})"]
+    for c in own:  # the wallet's own reads, each re-run as a check exactly as written
+        status, found = verify.run_check(c, block, ctx)
+        if status != verify.OK:
+            return None, "", [f"its own read {c['id']} does not hold as a check: {found[:80]}"]
+    asked_head = {**head, "checks": [c for c in head["checks"] if not OWN.match(c["id"])]}
+    asked, m, lost = ask(asked_head, a, ctx, want, given)
+    why = fatal(asked_head, lost)
+    if why:
+        return None, "", why
+    hv, body_v = guardian_parent(head, body, own, g)
+    f = facts_for(a, block, valuer)
+    return card(hv, body_v, a, f, parent_facts, asked + own, m, h, today, lost, own=guardian_note(g, own))
+
+
+def guardian_backtest(heads: list[str]) -> int:
+    """The recipe against every reader-settled card of these families (the family parents): each is run as a wallet
+    with its own guardian reads and guardian text left out of the template (guardian_parent with the parent's own
+    checks dropped), and with every other parent of the same implementation as template. A card must repeat the
+    reader's judgment and the reader's guardian facts, and pass tools/verify.py; a refusal is no false card. Then the
+    hand-read anchors of #491, which must get no card."""
+    cards = {i: build.split(ROOT / "findings" / f"{i}.md", build.Problems()) for i in heads}
+    ctx = {"sources": Path(tempfile.gettempdir()) / "pq-sources", "replays": {}}
+    today = datetime.now(timezone.utc).date().isoformat()
+    false, rows = 0, []
+    judged = ("severity", "category", "pattern", "impact", "action", "evidence_level", "value.whose")
+    for t_id, (t, t_body) in cards.items():
+        block = t["block"]
+        want = {c["id"]: verify.run_check(c, block, ctx)[0] for c in t["checks"]}
+        valuer = nf.Value(hex(block), nf.block_time(block)[1])
+        parent_facts, _ = nf.read_facts(t["contract"]["address"], block)
+        impl = next((c["is"] for c in t["checks"] if c["id"] == "impl"), None)
+        for w_id, (w, _) in cards.items():
+            same_impl = impl and impl == next((c["is"] for c in w["checks"] if c["id"] == "impl"), None)
+            if w_id != t_id and not same_impl:
+                continue
+            a = w["contract"]["address"].lower()
+            cid, text, why = guardian_wallet(t, t_body, a, ctx, want, parent_facts, valuer, "", today)
+            if not cid:
+                rows.append((t_id, w_id, "no card", "; ".join(why)[:200]))
+                continue
+            got = yaml.load(text[4:text.find("\n---\n", 4)], Loader=build.Loader)
+            diff = [k for k in judged if get(got, k) != get(w, k)]
+            mine = {c["id"]: c for c in got["checks"]}
+            theirs = {c["id"]: c for c in w["checks"]}
+            for k in ("guardiancount", "guardians", "owner-call", "guardians-call"):
+                if k in theirs and (k not in mine or str(mine[k].get("is")).lower() != str(theirs[k].get("is")).lower()):
+                    diff.append(f"check {k}")
+            exp = lambda cs: sorted(str(c.get("nonce")).lower() for c in cs.values() if "nonce" in c and verify.to_int(c.get("is", 0)) >= 1 and re.match(r"guardian\d", c["id"]))  # noqa: E731
+            if exp(mine) != exp(theirs):
+                diff.append(f"exposed keys {exp(mine)} against the reader's {exp(theirs)}")
+            with tempfile.TemporaryDirectory() as d:
+                path = Path(d) / f"{cid}.md"
+                path.write_text(text)
+                failed = [r for r in verify.verify_file(path, ctx) if r[0] == verify.FAIL]
+            if failed:
+                diff.append(f"verify.py: {failed[0][1]}: {failed[0][2][:80]}")
+            false += bool(diff)
+            rows.append((t_id, w_id, "card" if not diff else "FALSE CARD", "; ".join(diff) or f"{got['severity']}, {get(got, 'value.whose')}, same guardian facts"))
+    anchors = {"0xca79763c9f0049ba0b0f4a351c26867d2a0e8ba6": "one guardian at nonce 0 (#491): latent, no card"}
+    argent = next(i for i, (h_, _) in cards.items() if guardian_kind(h_) == "argent")
+    t, t_body = cards[argent]
+    want = {c["id"]: verify.run_check(c, t["block"], ctx)[0] for c in t["checks"]}
+    for a, label in anchors.items():
+        cid, _, why = guardian_wallet(t, t_body, a, ctx, want, nf.read_facts(t["contract"]["address"], t["block"])[0], None, "", today)
+        false += bool(cid)
+        rows.append((argent, a, "FALSE CARD" if cid else "no card", label + ("" if cid else f": {'; '.join(why)[:120]}")))
+    print("template\twallet\tresult\twhy")
+    print("\n".join("\t".join(r) for r in rows))
+    print(f"guardian back-test: {sum(r[2] == 'card' for r in rows)} cards that repeat the reader's judgment, {sum(r[2] == 'no card' for r in rows)} refused, {false} false")
+    return 1 if false else 0
+
+
 def main() -> int:
     if sys.argv[1:] == ["--selftest"]:
         return selftest()
+    if sys.argv[1:2] == ["--guardian-backtest"]:
+        return guardian_backtest(sys.argv[2:])
     if sys.argv[1:] == ["--check-lists"]:
         problems, missing = check_lists()
         print("\n".join(problems + [f"not failing: {m}" for m in missing]) if problems or missing else "copies lists: ok")
@@ -523,6 +851,7 @@ def main() -> int:
     ap.add_argument("--list-only", action="store_true")
     ap.add_argument("--only", nargs="*", help="ask only these addresses (the list still needs every one)")
     ap.add_argument("--map", type=Path, help="TSV address, card_value, copy_value, how: a copy's own values no read finds")
+    ap.add_argument("--guardians", action="store_true", help="a guardian-recovery card: write each wallet's card from its own guardians")
     args = ap.parse_args()
     head, body = build.split(ROOT / "findings" / f"{args.parent}.md", build.Problems())
     if head is None:
@@ -560,15 +889,25 @@ def main() -> int:
     maps: dict[str, list] = {}
     for r in csv.DictReader(args.map.read_text().splitlines(), delimiter="\t") if args.map else []:
         maps.setdefault(r["address"].lower(), []).append((r["card_value"].lower(), r["copy_value"].lower(), r["how"]))
+    if args.guardians:
+        guardian_kind(head)
+        held = taken()
     for a in todo:
-        given = {old: new for old, new, _ in maps.get(a, [])}
-        asked, m, lost = ask(head, a, ctx, want, given)
-        why = fatal(head, lost)
-        if not why:
-            f = facts_for(a, block, valuer)
-            cid, text, why = card(head, body, a, f, parent_facts, asked, m, runs[a], today, lost, "; ".join(sorted({h_ for *_, h_ in maps.get(a, [])})))
+        if args.guardians:
+            try:
+                cid, text, why = (None, "", ["it already has a card, a triage entry or a row of review/: left as it is"]) if a in held else \
+                    guardian_wallet(head, body, a, ctx, want, parent_facts, valuer, runs[a], today)
+            except Exception as e:  # noqa: BLE001 - a wallet that cannot be read gets no card, with the reason
+                cid, text, why = None, "", [f"could not be read: {type(e).__name__}: {str(e)[:100]}"]
         else:
-            cid = None
+            given = {old: new for old, new, _ in maps.get(a, [])}
+            asked, m, lost = ask(head, a, ctx, want, given)
+            why = fatal(head, lost)
+            if not why:
+                f = facts_for(a, block, valuer)
+                cid, text, why = card(head, body, a, f, parent_facts, asked, m, runs[a], today, lost, "; ".join(sorted({h_ for *_, h_ in maps.get(a, [])})))
+            else:
+                cid = None
         print(f"{a}: {'card ' + cid if cid else 'no card: ' + '; '.join(why)}", flush=True)
         if cid and args.write:
             path = ROOT / "triage" / f"{cid}.md"
@@ -747,8 +1086,91 @@ def selftest() -> int:
             (Path(d) / "a.tsv").write_text(text)
             if accounts(Path(d) / "a.tsv") != ["0xab", "0xcd"]:
                 bad.append(f"accounts() misread a {name}: {accounts(Path(d) / 'a.tsv')}")
+    bad += guardian_selftest()
     print("copies selftest: " + ("ok" if not bad else "FAILED" + "".join(f"\n  {b}" for b in bad)))
     return 1 if bad else 0
+
+
+def guardian_selftest() -> list[str]:
+    """The guardian recipe end to end on an Argent parent, with the node replaced by the wallet's answers: a card only
+    where the guardians with an exposed key meet the majority, written from the wallet's own guardians."""
+    bad = []
+    head, body = build.split(ROOT / "findings" / "proxy-15cbeb60-guardian-recovery.md", build.Problems())
+    P, a, impl = head["contract"]["address"], "0x" + "ab" * 20, next(c["is"] for c in head["checks"] if c["id"] == "impl")
+    eoa = lambda x, n: {"addr": x, "kind": "empty", "owner": None, "key_kind": "empty", "nonce": n, "exposed": n >= 1}  # noqa: E731
+    via = lambda x, o, k, n: {"addr": x, "kind": "contract", "owner": o, "key_kind": k, "nonce": n, "exposed": k != "contract" and n >= 1}  # noqa: E731
+    g1, g2, g3, g4, o = ("0x" + c * 40 for c in "12345")
+    facts = {"name": "Proxy", "proxy_of": impl, "upgradeable": "no", "admin": "", "verified": True, "value_usd": 7, "code_hash": "0x" + "11" * 32}
+    locked = [0]
+    word_ = lambda v: v.to_bytes(32, "big")  # noqa: E731
+    answers = {nf.sel("implementation()"): word_(int(impl, 16)), nf.sel("isLocked(address)"): None, nf.sel("getRecovery(address)"): bytes(96)}
+    real = (read_guardians, nf.call, verify.run_check, ask, facts_for)
+    here = globals()
+    here["ask"] = lambda h, x, ctx, want, given=None: ([swap(c, {P: x}) for c in h["checks"]], {P: x}, {})
+    here["facts_for"] = lambda *_: facts
+    nf.call = lambda to, data, at: word_(locked[0]) if data.startswith(nf.sel("isLocked(address)")) else answers.get(data[:8])
+    other_impl = [False]
+    verify.run_check = lambda c, *_: (verify.FAIL, "0x" + "9" * 40) if other_impl[0] and c["id"] == "impl" else (verify.OK, "")
+    try:
+        def run(guardians, n=None):  # as main() runs it: a wallet whose card cannot be written gets none
+            here["read_guardians"] = lambda *_: {"n": len(guardians) if n is None else n, "guardians": guardians}
+            try:
+                return guardian_wallet(head, body, a, {}, {}, facts, None, facts["code_hash"], "2026-12-11")
+            except Exception as e:  # noqa: BLE001
+                return None, "", [f"{type(e).__name__}: {e}"]
+        cid, text, why = run([eoa(g1, 0), eoa(g2, 552)])
+        shown = text.split("\n## Reviewer notes\n")[0]
+        got = yaml.load(text[4:text.find("\n---\n", 4)], Loader=build.Loader) if cid else {}
+        if not cid or g2[2:] not in shown or "29347d91" in text or "1-of-2" not in got.get("justification", "") or got.get("severity") != "MEDIUM" \
+                or MARK not in text or "--guardians" not in text or {"guardian2-nonce", "unlocked", "no-recovery"} - {c["id"] for c in got.get("checks", [])}:
+            bad.append(f"a 1-of-2 wallet with one exposed guardian got no card, or a card without its own guardian: {why}")
+        for name, gs in (("one guardian whose key never sent a transaction", [eoa(g1, 0)]),
+                         ("one exposed guardian of four (majority 2)", [eoa(g1, 9), eoa(g2, 0), eoa(g3, 0), eoa(g4, 0)]),
+                         ("a contract guardian whose owner is a contract", [via(g1, o, "contract", 5)]),
+                         ("no guardians", [])):
+            if run(gs)[0]:
+                bad.append(f"a card for a wallet whose guardian majority is not shown exposed: {name}")
+        if run([eoa(g1, 3)], n=2)[0]:
+            bad.append("a card where guardianCount and getGuardians disagree")
+        cid, text, why = run([eoa(g1, 48), eoa(g2, 0), via(g3, o, "empty", 1), eoa(g4, 0)])
+        if not cid or "2-of-4" not in text or "(48 and 1)" not in text or o[2:] not in text:
+            bad.append(f"a 2-of-4 wallet whose two exposed keys (one a contract guardian's owner) meet the majority got no card, or not its own: {why}")
+        other_impl[0] = True
+        if run([eoa(g1, 0), eoa(g2, 552)])[0]:
+            bad.append("a card for a wallet that runs another implementation than the card's source checks read")
+        other_impl[0], locked[0] = False, 1
+        if run([eoa(g1, 0), eoa(g2, 552)])[0]:
+            bad.append("a card for a locked wallet, where the owner's fix is not open")
+    finally:
+        here["read_guardians"], nf.call, verify.run_check, here["ask"], here["facts_for"] = real
+    # read_guardians: which key signs for each guardian, and when it counts as exposed
+    from eth_abi import encode
+    codes = {g1: "0x", g2: "0xef0100" + "77" * 20, g3: "0x6080", g4: "0x6080", o: "0x", "0x" + "6" * 40: "0x6080"}
+    nonces = {g1: 0, g2: 3, o: 2, "0x" + "6" * 40: 5}
+    owners = {g3: o, g4: "0x" + "6" * 40}
+    real_rpc, real_call = nf.rpc, nf.call
+    nf.rpc = lambda method, params: codes[params[0]] if method == "eth_getCode" else hex(nonces[params[0]])
+    nf.call = lambda to, data, at: (word_(4) if data.startswith(nf.sel("guardianCount(address)")) else
+                                    encode(["address[]"], [[g1, g2, g3, g4]]) if data.startswith(nf.sel("getGuardians(address)")) else
+                                    word_(int(owners[to], 16)))
+    try:
+        got = {x["addr"]: x["exposed"] for x in read_guardians(a, 26588000)["guardians"]}
+    finally:
+        nf.rpc, nf.call = real_rpc, real_call
+    if got != {g1: False, g2: True, g3: True, g4: False}:
+        bad.append(f"read_guardians() counted the wrong keys as exposed (an unused account, a delegated account, a contract guardian "
+                   f"whose owner is an account, one whose owner is a contract): {got}")
+    with tempfile.TemporaryDirectory() as d:
+        r = Path(d)
+        for sub in ("findings", "triage", "review/state", "review/added"):
+            (r / sub).mkdir(parents=True)
+        (r / "findings" / "x.md").write_text(f"---\nid: x\ncontract:\n  address: '{g1}'\n---\n")
+        (r / "triage" / "y.md").write_text(f"---\nid: y\ncontract:\n  address: \"{g2}\"\n---\n")
+        (r / "review" / "state" / "reader-1.tsv").write_text(f"some-issue|{g3}\t1\tsettled\treader-1\tkept\n")
+        (r / "review" / "added" / "reader-1.jsonl").write_text(json.dumps({"key": f"some-issue|{g4}"}) + "\n")
+        if taken(r) != {g1, g2, g3, g4}:
+            bad.append(f"taken() missed a card, a triage entry or a row a reader holds: {taken(r)}")
+    return bad
 
 
 if __name__ == "__main__":

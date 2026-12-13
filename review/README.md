@@ -307,7 +307,10 @@ gh pr create --repo ethereum/pq-chain-analysis --base main --head <your login>:w
   cards it would write, drawn across guard shapes and code families, read by another model family, of which at most 2
   are wrong (`LEAD.md`, "Audit", says what counts as wrong). For a recipe that removes rows, about 60 of its removals
   are read the same way. The copy tool's cards (`tools/copies.py`) stay in
-  `triage/` until the tool passes the second; they are confirmed by family, not by one confirm task per card.
+  `triage/` until the tool passes the second; they are confirmed by family, not by one confirm task per card. Its
+  guardian recipe (`--guardians`, for the guardian-recovery cards of PQ-12) writes each wallet's card from that wallet's
+  own guardians, and only where the guardians whose key has sent a transaction meet its recovery majority; its
+  back-test is `--guardian-backtest` over the families' reviewed cards.
 - **Faults usable today** (anyone could take funds now, a signature that replays across wallets) are not this
   review's output. Write nothing about how they work in any file, card, commit or message of this repository or your
   fork; do not investigate them further: tell the person you act for privately, the contract and the kind of fault in
