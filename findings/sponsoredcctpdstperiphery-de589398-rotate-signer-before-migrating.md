@@ -220,7 +220,7 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: receiveMessage reverts InvalidSignature unless the stored signer recovers or answers ERC-1271 (SponsoredCCTPDstPeriphery.sol:254-255, QuoteLib:201); admin setSigner (107-108) rotates it"
   claims: "033e32c608e5273ed69fd4b15ec6daec4d01c495da2b8a15644979444bb502e6"
-related: []
+related: [sponsoredoftsrcperiphery-c80b2674-rotate-signer-before-migrating]
 ---
 
 ## What happens

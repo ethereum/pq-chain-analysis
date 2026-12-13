@@ -1,0 +1,68 @@
+[
+ {
+  "id": "no-1271",
+  "says": "the ERC-1271 selector is not in the code",
+  "status": "ok",
+  "found": "absent in 3,306 bytes"
+ },
+ {
+  "id": "ec-allgas",
+  "says": "ecrecover is a STATICCALL to precompile 1 with all remaining gas",
+  "status": "ok",
+  "found": "present in 3,306 bytes"
+ },
+ {
+  "id": "permit-reaches-approve",
+  "says": "permit compares the recovered address with owner and on a match jumps to _approve",
+  "status": "ok",
+  "found": "present in 3,306 bytes"
+ },
+ {
+  "id": "approve-direct",
+  "says": "approve passes CALLER as owner to _approve",
+  "status": "ok",
+  "found": "present in 3,306 bytes"
+ },
+ {
+  "id": "transfer-direct",
+  "says": "a holder can move its balance by a direct call",
+  "status": "ok",
+  "found": "0xa9059cbb present"
+ },
+ {
+  "id": "no-pause",
+  "says": "the token has no pause",
+  "status": "ok",
+  "found": "0x5c975abb absent"
+ },
+ {
+  "id": "no-proxy",
+  "says": "the EIP-1967 implementation slot is empty",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "golive-done",
+  "says": "goLive already ran, so its one-shot guard is spent",
+  "status": "ok",
+  "found": "1791398663"
+ },
+ {
+  "id": "is-token",
+  "says": "the address is the token with its supply",
+  "status": "ok",
+  "found": "1000000000000000000000000000"
+ },
+ {
+  "id": "code-size",
+  "says": "the code at the address is the 3,306-byte token code",
+  "status": "ok",
+  "found": "contract, 3,306 bytes"
+ },
+ {
+  "id": "eth-zero",
+  "says": "the token holds no ETH",
+  "status": "ok",
+  "found": "0"
+ }
+]
