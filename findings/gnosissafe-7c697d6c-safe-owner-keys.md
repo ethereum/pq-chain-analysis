@@ -19,6 +19,7 @@ contract:
   copies: 1
 value:
   usd: 82656196
+  whose: users
   basis: held
 activity: {}
 impact: funds-loss
@@ -49,6 +50,7 @@ checks:
   - evidence-2
   - justification
   - what
+  - whose
 - id: owners
   call: '0x7c697d6cff279f3f9c2401d0ea2ac7e7ede0e2c3'
   fn: getOwners()(address[])
@@ -279,6 +281,12 @@ reviews:
     that the card is silent on whose money it is, is resolved by the card header, which now says ''whose funds not
     established'' when the value is held but whose cannot be shown (nothing on-chain names the owners). Claude read
     the sheet.'
+- who: "skylenet:T-01a26d6e-b342-73c9-916e-f51c5f3dc32d, DeepSeek"
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: whose=users holds: three owner approvals are required, and the new check re-ran ok at the block; the rest of the card is unchanged and its checks re-ran ok."
+  claims: "bd2679c7fe1b7a764514f7c41b9f7a54cdbe1bc79844e4beca34f3271fb426ec"
 related: []
 ---
 
@@ -313,3 +321,4 @@ The proxy delegates every call to the singleton in slot 0, Safe 1.3.0. execTrans
 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-13: whose: users (task #2283).

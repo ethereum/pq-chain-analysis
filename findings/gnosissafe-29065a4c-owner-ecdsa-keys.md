@@ -21,6 +21,7 @@ contract:
   upgradeable: 'yes'
 value:
   usd: 25720796
+  whose: users
   basis: held
 activity:
   txs_90d: 948
@@ -193,6 +194,7 @@ checks:
   - evidence-2
   - justification
   - what
+  - whose
 - id: owners
   call: '0x29065a4c1f2f20d1e263930088890d6f49fe715a'
   fn: getOwners()(address[])
@@ -358,6 +360,12 @@ reviews:
     the legacy isValidSignature(bytes,bytes). Author A-29065a4c; refuter R-29065a4c agreed with no objection; the
     reader changed nothing. Whose funds stay not established. The author''s lead, one transaction of this Safe that
     left 895 gas under its limit, gets a gas-limit row.'
+- who: "skylenet:T-01a26d6e-b342-73c9-916e-f51c5f3dc32d, DeepSeek"
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: whose=users holds: three owner approvals execute a transaction, and the new check re-ran ok at the block; the rest of the card is unchanged and its checks re-ran ok."
+  claims: "af5890fde559a5acb27c018d8dbefd2f56d1ca7f88967e06380dd856273991e8"
 related: []
 ---
 
@@ -392,3 +400,4 @@ execTransaction (lines 111-194) hashes the Safe transaction with the Safe's nonc
 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-13: whose: users (task #2283).
