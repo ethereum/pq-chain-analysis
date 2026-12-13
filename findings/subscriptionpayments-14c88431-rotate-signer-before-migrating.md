@@ -160,20 +160,6 @@ checks:
   says: renounceOwnership always reverts
   for:
   - notes
-- id: replay-8151
-  replay: '0x32dcde41871c93e279f6b65b314f882d41d649d8decda4c4f4d30225768b63e1'
-  run: eip8151
-  ok: true
-  says: this collection succeeds when replayed under EIP-8151 with nobody migrating
-  for:
-  - evidence-3
-- id: replay-tight
-  replay: '0x39d8b276afdb0c16d6020f7ad5cf529e6fd529f0be3b58a8a493291ab0fe88ec'
-  run: eip8151
-  ok: true
-  says: the transaction the scan flagged for a tight gas limit succeeds under EIP-8151
-  for:
-  - notes
 - id: signer
   call: '0x14c88431d0f0d487c807c3c2e1c0ad09e8349f6b'
   fn: invoiceSigner()(address)
@@ -269,6 +255,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: collect needs the stored signer as caller and ECDSA signer (caller, recover); owner-only updateInvoiceSigner (rotate); live: USDC flag set"
   claims: "ed6040d6902a3ddabe6f9569aaff9dfd28c028b87fe3fb065c1bd6d1c3811039"
+- who: "skylenet:T-01a26db3-3a2b-7484-bd42-469e218eec0b, DeepSeek"
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: collect requires the invoice signer's ECDSA signature (SubscriptionPayments.sol:192); the real collection succeeded and the unrecorded replay claims are gone."
+  claims: "2d96475ed42985aa1433078253199b2f52c365914ecec3a9f7bb742adc9c0c67"
 related: []
 ---
 
@@ -280,7 +272,7 @@ The invoice signer collects subscribers' token payments for the treasury; each c
 
 - [collect](https://etherscan.io/address/0x14c88431d0f0d487c807c3c2e1c0ad09e8349f6b#code) reverts unless the caller is the stored invoice signer and the signature recovers with ECDSA to that same address.
 - The [owner](https://etherscan.io/address/0x408444aa9a0a51da8f267937422b60b17b9ef7e8) can replace the signer with updateInvoiceSigner; owner and [signer](https://etherscan.io/address/0x5cd4b1ea51a0904433843ea42c30ae56ade90fee) have no code.
-- This [collection](https://etherscan.io/tx/0x32dcde41871c93e279f6b65b314f882d41d649d8decda4c4f4d30225768b63e1) succeeded, and succeeds again when replayed under EIP-8151 with nobody migrating.
+- This [collection](https://etherscan.io/tx/0x32dcde41871c93e279f6b65b314f882d41d649d8decda4c4f4d30225768b63e1) succeeded at block 26,421,146.
 
 ## Reviewer notes
 
@@ -293,7 +285,7 @@ collect (lines 129-216) reverts unless msg.sender is the stored invoiceSigner (1
 - Header facts: this address alone, at block 26,438,999; 2 addresses run this code.
 - Ruled out: an ERC-1271 or code-size branch for a signer with real code: collect calls ECDSA.recover alone (line 193), a pure function.
 - Ruled out: a direct call without a signature: collect is the one function that moves tokens and it always checks the signature; the owner functions change settings and move nothing.
-- Ruled out: a break with nobody migrating: the recovery gets all gas, and the replays of 0x32dcde41… and of 0x39d8b276… (the scan's tight-gas lead) succeed under EIP-8151, each using 200 gas more.
+- Ruled out: a break with nobody migrating: the recovery calls the precompile with no gas amount set (ECDSA.sol line 148).
 - Ruled out: a signature another party relies on later: the invoice is signed by the key that sends the call and is used in that same call.
 - Ruled out: an unused implementation: not a proxy, the scan lists no proxy that points here, and its own collect transactions succeed.
 - Ruled out: the other copy: the dossier does not name the second address with this code; none of its state is read here.
@@ -303,3 +295,4 @@ collect (lines 129-216) reverts unless msg.sender is the stored invoiceSigner (1
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-12: reviewed again and rewritten from checks that were re-run.
+- 2026-12-13: audit by another family: evidence-3 and a ruled-out note rested on replay runs the published record does not hold; they now rest on the real call and the source.
