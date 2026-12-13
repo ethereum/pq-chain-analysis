@@ -2,7 +2,7 @@
 id: contract-f21c573e-rotate-signer-before-migrating
 format: 2
 title: Signed orders rest on one stored signer key its owner can replace
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: The signed path stops once the stored signer's account takes code; the manager's owner can re-key at once.
 category: migration-notice
@@ -141,19 +141,39 @@ checks:
   is: "0"
   says: the module holds none of the manager's asset at the block
   for: [what, notes]
+- id: round-unfunded
+  call: "0xf21c573e7d20943f6ecc7696c917b6b9ea909f83"
+  data: "0xec6661f0000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000001200000000000000000000000001111111111111111111111111111111111111111000000000000000000000000000000000000000000000000000000174876e7ff000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000041d2d9a18de5e2bfcce4d3ced35f66be97c3333477561ebfa85aa9d25673c0916e229c447f7e3a8084f77fa001affaaf3c19a28a3f7850035bbfad42c4b44b3c1b1b00000000000000000000000000000000000000000000000000000000000000"
+  from: "0x1111111111111111111111111111111111111111"
+  override: {"0xccb93644d2a05d271d5b7e004f66d1a88fddbbea": {"stateDiff": {"0x0000000000000000000000000000000000000000000000000000000000000002": "0x000000000000000000000000eead4343a5a8a6c8ece2d35adf7ca98d32a69413"}}}
+  reverts_with: "0x7cec0641"
+  says: the same order, signer set, reverts (0x7cec0641) with the round and balance as they are at the block
+  for: [what, notes]
+- id: round-slot
+  storage: "0xf21c573e7d20943f6ecc7696c917b6b9ea909f83"
+  slot: "0x4164b72b7ad7e8c6f78123a025a0205435ed31c8809302aa981d27be8641f112"
+  is: "0x0"
+  says: the round slot the accepted run funds is empty at the block
+  for: [what, notes]
 sources:
 - who: "skylenet:T-01a25b90-97ea-7272-b943-a895a55a9cab"
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
   pattern: PQ-17
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Fork runs refuse any key but the manager stored signer; setSigner is owner-only; the order round is unfunded and the module holds no USDT, which the card states as dormant."
+  claims: "c9d85bf832367a0b100c5662df6c078ff4e39004a404fe069e8a049f534e2b60"
 related: []
 ---
 
 ## What happens
 
-The signed order entry, run on a local fork, accepts a signature by the signer stored in its manager contract and refuses another key's, including the caller's own. The manager's owner can call setSigner; other callers are refused. The module holds none of its asset at the block.
+Run on a local fork, the signed order entry accepts only the signer stored in its manager, not another key or the caller's own. The manager's owner can replace it with setSigner. At the block the order's round is unfunded and the module holds none of its asset: the path is dormant.
 
 ## Evidence
 
@@ -181,7 +201,4 @@ The signed entry 0xec6661f0 reads the manager's 0x926a2ede (asset, signer) and r
 - 2026-12-11: second reading (#1386): runtime read from the node at the block and matched; compare target and guard traced in the disassembly; question narrowed.
 - 2026-12-11: rebased on #1563's reading; this reading keeps the open question; the manager's signer() call is the lead for it.
 - 2026-12-11: #1841: answered by running the entry on a local fork: the expected signer is the manager's stored key (slot 2), shown by a differential run; setSigner is owner-only and the owner is a plain account; the question is dropped.
-
-### Questions
-
-- Is any round open, and does the module hold anything the signed order could move? The module's asset balance is 0 at the block (asset-balance), and the accepted run stubs both; no run is read against live state.
+- 2026-12-13: #1974 (parithosh:01a257b2-46d3): answered the question: the round the order names is unfunded and the module holds no USDT, so the signed path is dormant (round-unfunded, round-slot); the traces in the study's tables show no call into the module since its deployment. Confirmed.
