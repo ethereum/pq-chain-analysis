@@ -65,7 +65,7 @@ checks:
   is: '0xe4a0c8fa3b4d9865c241b4f2dd39c58510e2ce02845bde32b22e4bfab891f5b3'
   says: the permit domain answers at the block
   for:
-  - notes
+  - what
 - id: owner
   call: '0x9d12b4c892a2c0f80bdde5f4147fa90ae3384737'
   fn: owner()(address)
@@ -141,33 +141,118 @@ checks:
   has: 4211156104015760405163313c898160e11b
   says: permit reverts ERC2612ExpiredSignature once block.timestamp passes the signed deadline
   for:
-  - notes
+  - what
 - id: nonce
   bytecode: '0x9d12b4c892a2c0f80bdde5f4147fa90ae3384737'
   has: '600760205260409020805460018101909155'
   says: permit uses and increments the owner's nonce in mapping slot 7
   for:
-  - notes
+  - what
 - id: no-1271-shifted
   bytecode: '0x9d12b4c892a2c0f80bdde5f4147fa90ae3384737'
   has: 0b135d3f
   absent: true
   says: the one-bit-shifted ERC-1271 selector is not in the code either
   for:
-  - notes
+  - what
+- id: dispatcher
+  bytecode: '0x9d12b4c892a2c0f80bdde5f4147fa90ae3384737'
+  has: 80fd5b50600436106100fb575f3560e01c80637ecebe0011610093578063a9059cbb11610063578063a9059cbb146101ff578063d505accf14610212578063dd62ed3e14610225578063f2fde38b1461025d575f80fd5b80637ecebe00146101ae57806384b0196e146101c15780638da5cb5b146101dc57806395d89b41146101f7575f80fd5b8063313ce567116100ce578063313ce567146101655780633644e5151461017457806370a082311461017c578063715018a6146101a4575f80fd5b806306fdde03146100ff578063095ea7b31461011d57806318160ddd1461014057806323b872dd1461015257
+  says: 'the whole dispatcher: 16 selectors (ERC-20, permit, nonces, domain, owner and its two setters) and a revert
+    fallback'
+  for:
+  - what
+- id: only-owner
+  bytecode: '0x9d12b4c892a2c0f80bdde5f4147fa90ae3384737'
+  has: 5b6008546001600160a01b0316331461035b5760405163118cdaa760e01b81523360048201526024016103f856
+  says: onlyOwner at 0x0763 compares slot 8 with the caller, else reverts OwnableUnauthorizedAccount
+  for:
+  - what
+- id: owner-renounce
+  bytecode: '0x9d12b4c892a2c0f80bdde5f4147fa90ae3384737'
+  has: 5b610352610763565b61035b5f610790
+  says: renounceOwnership calls onlyOwner, then sets the owner to zero
+  for:
+  - what
+- id: owner-transfer
+  bytecode: '0x9d12b4c892a2c0f80bdde5f4147fa90ae3384737'
+  has: 5b61051b61076356
+  says: transferOwnership calls onlyOwner
+  for:
+  - what
+- id: no-pause
+  selector: '0x9d12b4c892a2c0f80bdde5f4147fa90ae3384737'
+  fn: pause()
+  absent: true
+  says: the code has no pause()
+  for:
+  - what
+- id: no-unpause
+  selector: '0x9d12b4c892a2c0f80bdde5f4147fa90ae3384737'
+  fn: unpause()
+  absent: true
+  says: the code has no unpause()
+  for:
+  - what
+- id: no-paused
+  selector: '0x9d12b4c892a2c0f80bdde5f4147fa90ae3384737'
+  fn: paused()
+  absent: true
+  says: the code has no paused()
+  for:
+  - what
+- id: no-mint
+  selector: '0x9d12b4c892a2c0f80bdde5f4147fa90ae3384737'
+  fn: mint(address,uint256)
+  absent: true
+  says: the code has no mint(address,uint256)
+  for:
+  - what
+- id: no-burn
+  selector: '0x9d12b4c892a2c0f80bdde5f4147fa90ae3384737'
+  fn: burn(uint256)
+  absent: true
+  says: the code has no burn(uint256)
+  for:
+  - what
+- id: no-burnfrom
+  selector: '0x9d12b4c892a2c0f80bdde5f4147fa90ae3384737'
+  fn: burnFrom(address,uint256)
+  absent: true
+  says: the code has no burnFrom(address,uint256)
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
   date: 2026-11-19
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: r-9d12b4c8, the row's refuter
+  date: 2026-12-12
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection (the card was edited after this answer)
+- who: reader-75, the reader who settled the row
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 'kept: Reopened and confirmed: permit is live and ECDSA-only, backed by selector-absence and dispatcher
+    checks; the card check accepted.'
+- who: "reader-75"
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: permit's ecrecover-equals-owner check and approve's CALLER path into the same 0x0550 step pass in bytecode; no 1271, pause or setter in a 16-selector dispatcher"
+  claims: "1eaea1f056411f351dabed4966eb0e6c03cfe424361723bbed88c034dfa1c617"
 related: []
 ---
 
 ## What happens
 
-This ERC-20 token, which names itself Ethereum (ETH), lets a holder approve a spender by an ECDSA permit signature or by calling approve directly. A holder whose account takes real code can no longer use permit and still has approve; an EIP-7702 delegation keeps permit working.
+This ERC-20 token, named Ethereum (ETH), lets a holder approve a spender by ECDSA permit signature or by calling approve. Permit is live: nothing can pause or change it. A holder whose account takes real code loses permit but keeps approve; an EIP-7702 delegation keeps permit working.
 
 ## Evidence
 
@@ -178,7 +263,7 @@ This ERC-20 token, which names itself Ethereum (ETH), lets a holder approve a sp
 
 ### Mechanism
 
-Unverified code (4,067 bytes), read from the runtime bytecode. permit (0xd505accf, entry 0x03d8) reverts with ERC2612ExpiredSignature when block.timestamp > deadline (0x03da), increments nonces[owner] (mapping slot 7, 0x0438-0x0449), builds the EIP-712 digest, and ECDSA.tryRecover calls precompile 0x01 by STATICCALL with all remaining gas (0x0b99-0x0baf). The result must equal the owner argument, else ERC2612InvalidSigner (0x04cc-0x04de); then it calls the internal _approve at 0x0550 (0x04fd). approve (0x095ea7b3) calls the same 0x0550 with CALLER as owner (0x0301-0x030c). _approve (0x0893) only rejects a zero owner or spender. The per-call guards read are the deadline argument and the owner's own nonce.
+Unverified code (4,067 bytes), read from the runtime bytecode. permit (0xd505accf, entry 0x03d8) reverts with ERC2612ExpiredSignature when block.timestamp > deadline (0x03da), increments nonces[owner] (mapping slot 7, 0x0438-0x0449), builds the EIP-712 digest, and ECDSA.tryRecover calls precompile 0x01 by STATICCALL with all remaining gas (0x0b99-0x0baf). The result must equal the owner argument, else ERC2612InvalidSigner (0x04cc-0x04de); then it calls the internal _approve at 0x0550 (0x04fd). approve (0x095ea7b3) calls the same 0x0550 with CALLER as owner (0x0301-0x030c). _approve (0x0893) only rejects a zero owner or spender. The per-call guards read are the deadline argument and the owner's own nonce. The dispatcher has 16 functions and no pause, mint, burn or setter; onlyOwner (0x0763, slot 8) is reached only from renounceOwnership and transferOwnership, so no stored flag or owner action stops permit: live at the block.
 
 ### Checks
 
@@ -188,11 +273,7 @@ Unverified code (4,067 bytes), read from the runtime bytecode. permit (0xd505acc
 - Ruled out: a signature re-checked later (PQ-15): the permit signature is checked in the same call that uses it.
 - Ruled out: an implementation used only by proxies: the dispatcher has no delegatecall and the token's own state (name, supply) is read at this address.
 
-### Questions
-
-- No check yet shows that no stored flag or owner action can stop permit, so the path is not shown live; the bytecode suggests onlyOwner guards only renounceOwnership and transferOwnership.
-
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
-- 2026-12-12: reviewed again and rewritten from checks that were re-run.
+- 2026-12-13: reviewed again and rewritten from checks that were re-run.

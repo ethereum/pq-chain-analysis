@@ -676,3 +676,46 @@ at	key	who	step	outcome	detail
 2026-12-13T00:06:48Z	signed-shortcut-lost|0xcccd1ba9f7acd6117834e0d28f25645decb1736a	reader-75	file	kept	findings/forwardproxy-cccd1ba9-signed-shortcut-lost.md
 2026-12-13T00:06:48Z	signed-shortcut-lost|0xe344fb85b4fab79e0ef32ce77c00732ce8566244	reader-75	file	kept	findings/galafilm-e344fb85-signed-shortcut-lost.md
 2026-12-13T00:06:48Z	signed-shortcut-lost|0xfa0aad4a5beaf11e3a625fa1141f0ae95339f443	reader-75	file	kept	findings/hyperdao-fa0aad4a-signed-shortcut-lost.md
+2026-12-13T07:38:00Z	rotate-signer-before-migrating|0x262374724e6b2ca3b74befeb1e3ffc6828b2cf67	reader-75	take		
+2026-12-13T07:38:00Z	rotate-signer-before-migrating|0x7a47cf8fa87bd6c7733c9b25d24bfdb8cd8e2228	reader-75	take		
+2026-12-13T07:38:00Z	rotate-signer-before-migrating|0xc232599b4359beb071b435134ab7aef3ec78c036	reader-75	take		
+2026-12-13T07:38:00Z	rotate-signer-before-migrating|0xf39e4fc07405e408befd2a5f138810e90f0a837c	reader-75	take		
+2026-12-13T07:38:00Z	sender-gas-limits|0x7a47cf8fa87bd6c7733c9b25d24bfdb8cd8e2228	reader-75	take		
+2026-12-13T07:38:00Z	signed-shortcut-lost|0x64df20a1814a6dd0f3d6f0a14073c47214c53f58	reader-75	take		
+2026-12-13T07:38:00Z	signed-shortcut-lost|0xb2492e97a68a6e4b9e9a11b99f6c42e5accd38c7	reader-75	take		
+2026-12-13T07:38:26Z	signed-shortcut-lost|0x9d12b4c892a2c0f80bdde5f4147fa90ae3384737	reader-75	reopen		The card check rejected the held card: it does not state whether permit is live, dormant or closed. Reopened to state the path with checks, or leave it a candidate with the question.
+2026-12-13T07:38:27Z	signed-shortcut-lost|0xb66925c6195316c47f974bfeae71a4bbfca2ec30	reader-75	reopen		The card check rejected the held card: two figures in its notes (a holding of 11,535 base units and 25 transactions in 90 days) have no check. Reopened to drop them.
+2026-12-13T09:29:02Z	signed-shortcut-lost|0xb2492e97a68a6e4b9e9a11b99f6c42e5accd38c7	a7-b2492e97	author	finding	confirmed INFORMATIONAL PQ-19 as childvext-b2492e97-signed-shortcut-lost
+2026-12-13T09:29:05Z	signed-shortcut-lost|0x64df20a1814a6dd0f3d6f0a14073c47214c53f58	a7-64df20a1	author	finding	confirmed INFORMATIONAL PQ-19 as mearnermanager-64df20a1-signed-shortcut-lost
+2026-12-13T09:29:26Z	rotate-signer-before-migrating|0xc232599b4359beb071b435134ab7aef3ec78c036	a7-c232599b	author	finding	confirmed INFORMATIONAL PQ-17 as ikaniv2-c232599b-rotate-signer-before-migrating
+2026-12-13T09:29:26Z	rotate-signer-before-migrating|0xf39e4fc07405e408befd2a5f138810e90f0a837c	a7-f39e4fc0	author	finding	confirmed INFORMATIONAL PQ-17 as digimonkz-f39e4fc0-rotate-signer-before-migrating
+2026-12-13T09:30:24Z	rotate-signer-before-migrating|0x7a47cf8fa87bd6c7733c9b25d24bfdb8cd8e2228	a7-7a47cf8f-r	author	finding	confirmed INFORMATIONAL PQ-17 as prdctrbridge-7a47cf8f-rotate-signer-before-migrating
+2026-12-13T09:30:59Z	signed-shortcut-lost|0xb2492e97a68a6e4b9e9a11b99f6c42e5accd38c7	r7-b2492e97	refuter	agree	
+2026-12-13T09:31:08Z	signed-shortcut-lost|0x64df20a1814a6dd0f3d6f0a14073c47214c53f58	r7-64df20a1	refuter	agree	
+2026-12-13T09:32:21Z	sender-gas-limits|0x7a47cf8fa87bd6c7733c9b25d24bfdb8cd8e2228	a7-7a47cf8f-s	author	question	question
+2026-12-13T09:33:07Z	rotate-signer-before-migrating|0x262374724e6b2ca3b74befeb1e3ffc6828b2cf67	a7-26237472	author	finding	candidate INFORMATIONAL PQ-19 as contract-26237472-signed-shortcut-lost
+2026-12-13T09:33:17Z	rotate-signer-before-migrating|0xc232599b4359beb071b435134ab7aef3ec78c036	r7-c232599b	refuter	agree	
+2026-12-13T09:33:30Z	rotate-signer-before-migrating|0xf39e4fc07405e408befd2a5f138810e90f0a837c	r7-f39e4fc0	refuter	agree	
+2026-12-13T09:33:30Z	sender-gas-limits|0x7a47cf8fa87bd6c7733c9b25d24bfdb8cd8e2228	r7-7a47cf8f-s	refuter	agree	
+2026-12-13T09:34:27Z	rotate-signer-before-migrating|0x7a47cf8fa87bd6c7733c9b25d24bfdb8cd8e2228	r7-7a47cf8f-r	refuter	agree	
+2026-12-13T09:34:49Z	sender-gas-limits|0x7a47cf8fa87bd6c7733c9b25d24bfdb8cd8e2228	reader-75	reader	question	PRDCTRBridge proxy: no recorded replay shows a transaction to it failing only on its sender's gas limit; the two cited publishRoot replays are not in studies/eip-8151-impact/results/replays.tsv and no more-gas run exists, and the code fixes no gas amount on its ecrecover (all gas is forwarded). publishRoot is live (paused() false at block 26438999). Open until those replays are recorded. The stored author keys are carried by the rotate-signer-before-migrating row of this address.
+2026-12-13T09:35:01Z	signed-shortcut-lost|0xb66925c6195316c47f974bfeae71a4bbfca2ec30	a-b66925c6	author	finding	candidate INFORMATIONAL PQ-19 as pebble-b66925c6-signed-shortcut-lost
+2026-12-13T09:35:25Z	signed-shortcut-lost|0x9d12b4c892a2c0f80bdde5f4147fa90ae3384737	a-9d12b4c8	author	finding	candidate INFORMATIONAL PQ-19 as contract-9d12b4c8-signed-shortcut-lost
+2026-12-13T09:37:58Z	rotate-signer-before-migrating|0x262374724e6b2ca3b74befeb1e3ffc6828b2cf67	r7-26237472	refuter	agree	
+2026-12-13T09:40:07Z	rotate-signer-before-migrating|0xc232599b4359beb071b435134ab7aef3ec78c036	reader-75	reader	kept	Confirmed PQ-17 (IkaniV2): mint signer is live and replaceable by setMintSigner; the refuter agreed and the card check accepted.
+2026-12-13T09:40:07Z	signed-shortcut-lost|0xb2492e97a68a6e4b9e9a11b99f6c42e5accd38c7	reader-75	reader	kept	Confirmed PQ-19 (ChildVext): permit and delegateBySig check ECDSA only; the refuter agreed and the card check accepted.
+2026-12-13T09:40:08Z	rotate-signer-before-migrating|0x7a47cf8fa87bd6c7733c9b25d24bfdb8cd8e2228	reader-75	reader	kept	Confirmed PQ-17 (PRDCTRBridge): the author majority signs and is live; the refuter agreed and the card check accepted.
+2026-12-13T09:40:08Z	rotate-signer-before-migrating|0xf39e4fc07405e408befd2a5f138810e90f0a837c	reader-75	reader	kept	Confirmed PQ-17 (DigiMonkz): claims are dormant at 111 of 111 minted; only a proxy upgrade could reopen them. The refuter agreed and the card check accepted.
+2026-12-13T09:40:09Z	signed-shortcut-lost|0x9d12b4c892a2c0f80bdde5f4147fa90ae3384737	reader-75	reader	kept	Reopened and confirmed: permit is live and ECDSA-only, backed by selector-absence and dispatcher checks; the card check accepted.
+2026-12-13T09:40:09Z	signed-shortcut-lost|0xb66925c6195316c47f974bfeae71a4bbfca2ec30	reader-75	reader	kept	Reopened and confirmed after dropping two unbacked figures: permit is live and ECDSA-only; the card check accepted.
+2026-12-13T09:40:38Z	signed-shortcut-lost|0x64df20a1814a6dd0f3d6f0a14073c47214c53f58	a7-64df20a1	author	finding	confirmed INFORMATIONAL PQ-19 as mearnermanager-64df20a1-signed-shortcut-lost
+2026-12-13T09:42:09Z	signed-shortcut-lost|0x64df20a1814a6dd0f3d6f0a14073c47214c53f58	reader-75	reader	kept	Confirmed PQ-19 (MEarnerManager): only the v,r,s and short-signature forms are ECDSA-only; corrected to say permit has two forms after the card check, which then accepted. The refuter agreed before the edit.
+2026-12-13T09:42:10Z	rotate-signer-before-migrating|0x262374724e6b2ca3b74befeb1e3ffc6828b2cf67	reader-75	reader	moved	Moved to signed-shortcut-lost: bytecode PQ-19 candidate (signed batches ECDSA-only, direct call stays open). The removal recipe declined to set it aside; the refuter agreed and the card check accepted.
+2026-12-13T09:42:20Z	rotate-signer-before-migrating|0x262374724e6b2ca3b74befeb1e3ffc6828b2cf67	reader-75	file	moved	findings/contract-26237472-signed-shortcut-lost.md
+2026-12-13T09:42:20Z	rotate-signer-before-migrating|0x7a47cf8fa87bd6c7733c9b25d24bfdb8cd8e2228	reader-75	file	kept	findings/prdctrbridge-7a47cf8f-rotate-signer-before-migrating.md
+2026-12-13T09:42:20Z	rotate-signer-before-migrating|0xc232599b4359beb071b435134ab7aef3ec78c036	reader-75	file	kept	findings/ikaniv2-c232599b-rotate-signer-before-migrating.md
+2026-12-13T09:42:20Z	rotate-signer-before-migrating|0xf39e4fc07405e408befd2a5f138810e90f0a837c	reader-75	file	kept	findings/digimonkz-f39e4fc0-rotate-signer-before-migrating.md
+2026-12-13T09:42:20Z	signed-shortcut-lost|0x64df20a1814a6dd0f3d6f0a14073c47214c53f58	reader-75	file	kept	findings/mearnermanager-64df20a1-signed-shortcut-lost.md
+2026-12-13T09:42:20Z	signed-shortcut-lost|0x9d12b4c892a2c0f80bdde5f4147fa90ae3384737	reader-75	file	kept	findings/contract-9d12b4c8-signed-shortcut-lost.md
+2026-12-13T09:42:20Z	signed-shortcut-lost|0xb2492e97a68a6e4b9e9a11b99f6c42e5accd38c7	reader-75	file	kept	findings/childvext-b2492e97-signed-shortcut-lost.md
+2026-12-13T09:42:20Z	signed-shortcut-lost|0xb66925c6195316c47f974bfeae71a4bbfca2ec30	reader-75	file	kept	findings/pebble-b66925c6-signed-shortcut-lost.md
