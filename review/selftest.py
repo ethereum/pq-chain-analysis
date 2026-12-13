@@ -414,13 +414,30 @@ def redone_recipe_needs_a_new_stamp():
     assert not stale, "; ".join(stale)
 
 
+def recipes_defer_unestablished_ownership():
+    """Neither card recipe may claim, draft or settle a row whose value ownership it cannot establish."""
+    from unittest.mock import patch
+    from . import recipes as P
+
+    for name in ("shortcut", "signer"):
+        key = row("selftest-whose-" + name)
+        d, folder = ROWS[key], S.out_dir(key)
+        R.db().execute("UPDATE rows SET state = 'todo', who = NULL WHERE key = ?", (key,))
+        with patch.object(P, "prepare", return_value=(d, folder)):
+            for dry in (True, False):
+                result = P.one(name, key, WHO, dry=dry)
+                assert result.startswith("rejected: whose:"), result
+                assert state(key) == ("todo", None), state(key)
+                assert not list(folder.iterdir()), "a deferred row must have no draft or recipe stamp"
+
+
 def main():
     scratch()
     failed = []
     for test in (settled_before_second_refuter, reopened_keeps_refutation, submit_keeps_related, submit_reads_verification_live,
                  clean_leaves_no_pointer, submit_needs_the_row_held, covered_by_a_filed_card, file_keeps_a_card_it_never_filed,
                  file_keeps_a_card_it_just_wrote, removal_by_recipe, set_aside_unreviewed, trusted_needs_a_card_recipe, copy_question,
-                 redone_recipe_needs_a_new_stamp):
+                 redone_recipe_needs_a_new_stamp, recipes_defer_unestablished_ownership):
         try:
             test()
             print(f"ok    {test.__name__}")
