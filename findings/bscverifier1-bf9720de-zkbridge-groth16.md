@@ -21,6 +21,7 @@ contract:
   upgradeable: 'no'
 value:
   usd: 68
+  whose: users
   basis: escrow
 activity:
   txs_90d: 0
@@ -138,6 +139,7 @@ checks:
   says: 'zkReceive pays the recipient from the pool''s own balance (ETH at line 118) once the endpoint accepts the block proof'
   for:
   - notes
+  - whose
 sources:
 - study: top-callers-classification
   who: hand classification (Claude Opus agents reading verified source and bytecode)
@@ -188,3 +190,4 @@ verifyProof(a,b,c,input) (line 180) loads verifyingKey() (lines 167-174, constan
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-22: reviewed again and rewritten from checks that were re-run.
 - 2026-12-09: valued at the escrow a forged proof releases (was 0, held).
+- 2026-12-13: whose: users (task #2283).

@@ -22,6 +22,7 @@ contract:
   admin: '0xf04310839973454155d9886a4023451f8d3db7d0'
 value:
   usd: 64412
+  whose: users
   basis: held
 activity:
   txs_90d: 2171
@@ -91,6 +92,7 @@ checks:
   says: pool pays out tokens or ETH after the proof check
   for:
   - what
+  - whose
 sources:
 - study: top-callers-classification
   who: hand classification (Claude Opus agents reading verified source and bytecode)
@@ -134,3 +136,4 @@ Hinkal.transact (line 30) builds circuit inputs via hinkalHelper.performHinkalCh
 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-13: whose: users (task #2283).

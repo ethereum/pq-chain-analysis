@@ -22,6 +22,7 @@ contract:
   upgradeable: 'no'
 value:
   usd: 0
+  whose: users
   basis: held
 activity:
   txs_90d: 9791
@@ -76,6 +77,7 @@ checks:
   for:
   - evidence-2
   - what
+  - whose
 - id: upd
   source: '0xca310b1b942a30ff4b40a5e1b69ab4607ec79bc1'
   file: contracts/pools/HashflowPool.sol
@@ -126,3 +128,4 @@ The router (authorizedRouter) calls tradeRFQT (line 131), tradeRFQM (176), trade
 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-13: whose: users (task #2283).

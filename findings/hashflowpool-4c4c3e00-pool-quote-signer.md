@@ -22,6 +22,7 @@ contract:
   upgradeable: 'no'
 value:
   usd: 0
+  whose: users
   basis: held
 activity:
   txs_90d: 492
@@ -76,6 +77,7 @@ checks:
   for:
   - evidence-2
   - what
+  - whose
 sources:
 - study: top-callers-classification
   who: hand classification (Claude Opus agents reading verified source and bytecode)
@@ -118,3 +120,4 @@ tradeRFQT (lines 112-163), tradeRFQM (166-204), tradeXChainRFQT (207-251) and tr
 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-13: whose: users (task #2283).

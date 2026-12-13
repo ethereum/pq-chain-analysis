@@ -22,6 +22,7 @@ contract:
   upgradeable: 'yes'
 value:
   usd: 1816
+  whose: users
   basis: escrow
 activity:
   txs_90d: 111
@@ -141,6 +142,7 @@ checks:
   says: 'ZKGM pays the receiver from its own balance once a packet verifies against a client this contract anchors'
   for:
   - notes
+  - whose
 sources:
 - study: top-callers-classification
   who: hand classification (Claude Opus agents reading verified source and bytecode)
@@ -191,3 +193,4 @@ IBCHandler.updateClient calls CometblsClient.updateClient (onlyIBC), then verify
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-22: reviewed again and rewritten from checks that were re-run.
 - 2026-12-09: valued at ZKGM's escrow (was 0, held).
+- 2026-12-13: whose: users (task #2283).

@@ -21,6 +21,7 @@ contract:
   upgradeable: 'no'
 value:
   usd: 0
+  whose: users
   basis: escrow
 activity:
   txs_90d: 0
@@ -78,6 +79,7 @@ checks:
   says: ITX held by the minter, in raw token units; ITX has no Chainlink feed in tools/tokens.json, so it prices as $0.
   for:
   - notes
+  - whose
 sources:
 - study: top-callers-classification
   who: hand classification (Claude Opus agents reading verified source and bytecode)
@@ -127,3 +129,4 @@ Verify (line 178) runs the gnark PLONK checks. batch_verify_multi_points multipl
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-22: reviewed again and rewritten from checks that were re-run.
 - 2026-12-09: basis set to escrow (was held); the minter's ~162.06M ITX is unpriced by tools/tokens.json, so usd stays 0.
+- 2026-12-13: whose: users (task #2283).

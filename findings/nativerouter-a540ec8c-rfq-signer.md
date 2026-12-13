@@ -20,6 +20,7 @@ contract:
   admin: '0x83fc28e6962e41e38f7854308eff827e3f6b906b'
 value:
   usd: 0
+  whose: users
   basis: held
 activity:
   txs_90d: 13621
@@ -92,6 +93,14 @@ checks:
   for:
   - justification
   - notes
+- id: whose
+  source: '0xa540ec8c73322200d68e1b86c471a5c850854f22'
+  file: src/NativeRouter.sol
+  line: 118
+  has: NativeRFQPool(payable(quote.pool)).tradeRFQT(effectiveSellerTokenAmount, quote);
+  says: the router hands the verified quote to the pool, which settles the trade from its own funds
+  for:
+  - whose
 sources:
 - study: top-callers-classification
   who: hand classification (Claude Opus agents reading verified source and bytecode)
@@ -141,3 +150,4 @@ NativeRouter.tradeRFQT (line 69) requires isNativePools[quote.pool] (line 78) an
 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-13: whose: users (task #2283).

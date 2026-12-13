@@ -22,6 +22,7 @@ contract:
   admin: '0x8593da65d55ccdb9367377231925d0688efb5007'
 value:
   usd: 45624
+  whose: users
   basis: held
 activity:
   txs_90d: 0
@@ -70,6 +71,14 @@ checks:
   for:
   - evidence-1
   - what
+- id: whose
+  source: '0xb157dc78c2815280906a6730984a5e0dca65e247'
+  file: contracts/logic/DOPLogic.sol
+  line: 472
+  has: token.safeTransfer(recipient, base);
+  says: unshield sends the pool's tokens to the note recipient, so the pool holds its depositors' funds
+  for:
+  - whose
 sources:
 - study: top-callers-classification
   who: hand classification (Claude Opus agents reading verified source and bytecode)
@@ -113,3 +122,4 @@ Verifier.verify (Verifier.sol lines 60-89) loads _verificationKeys[nullifierCoun
 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-13: whose: users (task #2283).

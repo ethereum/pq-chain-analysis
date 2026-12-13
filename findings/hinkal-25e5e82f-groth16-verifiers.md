@@ -21,6 +21,7 @@ contract:
   admin: '0xbdc77a0c69f13207acb70a6981cad60b4c1d1942'
 value:
   usd: 5278
+  whose: users
   basis: held
 activity:
   txs_90d: 7
@@ -85,6 +86,7 @@ checks:
   for:
   - evidence-3
   - what
+  - whose
 sources:
 - study: top-callers-classification
   who: hand classification (Claude Opus agents reading verified source and bytecode)
@@ -128,3 +130,4 @@ Hinkal.transact (line 40) gets the circuit inputs from hinkalHelper.performHinka
 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-13: whose: users (task #2283).

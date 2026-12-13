@@ -22,6 +22,7 @@ contract:
   admin: '0xd8cc0304de58fce5147796606db14500d94b5ef2'
 value:
   usd: 342139
+  whose: users
   basis: held
 activity:
   txs_90d: 17
@@ -104,6 +105,7 @@ checks:
   for:
   - evidence-3
   - what
+  - whose
 sources:
 - study: top-callers-classification
   who: hand classification (Claude Opus agents reading verified source and bytecode)
@@ -146,3 +148,4 @@ ClipperCommonExchange.verifyDigestSignature (lines 361-371) calls ECDSA.recover 
 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-13: whose: users (task #2283).

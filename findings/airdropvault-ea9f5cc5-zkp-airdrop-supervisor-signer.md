@@ -23,6 +23,7 @@ contract:
   admin: '0xf827bebef3815781995c548560d48d53b1a929d8'
 value:
   usd: 0
+  whose: users
   basis: held
 activity:
   txs_90d: 0
@@ -73,6 +74,7 @@ checks:
   - evidence-3
   - justification
   - what
+  - whose
 sources:
 - study: top-callers-classification
   who: hand classification (Claude Opus agents reading verified source and bytecode)
@@ -116,3 +118,4 @@ claim(recipient, amount, orderId, signature) (line 348) and supervisor-only dele
 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-13: whose: users (task #2283).

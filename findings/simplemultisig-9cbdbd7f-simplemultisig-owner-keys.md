@@ -20,6 +20,7 @@ contract:
   upgradeable: 'no'
 value:
   usd: 27998622
+  whose: users
   basis: held
 activity:
   txs_90d: 2986
@@ -56,6 +57,7 @@ checks:
   says: execute requires at least threshold signatures
   for:
   - what
+  - whose
 - id: is-owner
   source: '0x9cbdbd7fa768ad6e9546ff57238722fa9b925329'
   file: source/SimpleMultiSig-v2.0.1.sol
@@ -128,3 +130,4 @@ execute (line 82) requires sigR.length >= threshold (line 92), allows executor =
 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-13: whose: users (task #2283).

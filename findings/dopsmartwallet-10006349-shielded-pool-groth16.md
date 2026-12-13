@@ -23,6 +23,7 @@ contract:
   admin: '0x8593da65d55ccdb9367377231925d0688efb5007'
 value:
   usd: 223
+  whose: users
   basis: held
 activity:
   txs_90d: 0
@@ -61,6 +62,7 @@ checks:
   for:
   - evidence-3
   - what
+  - whose
 sources:
 - study: top-callers-classification
   who: hand classification (Claude Opus agents reading verified source and bytecode)
@@ -104,3 +106,4 @@ DOPLogic.validateTransaction (line 409) rejects a transaction unless Verifier.ve
 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-13: whose: users (task #2283).

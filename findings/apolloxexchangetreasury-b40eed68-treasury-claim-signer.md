@@ -22,6 +22,7 @@ contract:
   admin: '0x9b7c0a5829ab078c219f2f751a2ab46ab911bbec'
 value:
   usd: 110119
+  whose: users
   basis: held
 activity:
   txs_90d: 1313
@@ -74,6 +75,7 @@ checks:
   says: recipient and amount come from the signed message
   for:
   - what
+  - whose
 - id: claim-transfer
   source: '0xb40eed68d7d6b3b6d6f4e93de6239b7c53efc786'
   file: /Users/user/workspace/cloud-protocol-eth/contracts/ApolloxExchangeTreasury.sol
@@ -150,3 +152,4 @@ claim(message, signature) (line 73) has only the notPaused modifier, so any call
 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-13: whose: users (task #2283).
