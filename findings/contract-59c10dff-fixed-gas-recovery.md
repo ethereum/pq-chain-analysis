@@ -19,6 +19,7 @@ contract:
   upgradeable: 'no'
 value:
   usd: 36
+  whose: operator
   basis: held
 activity:
   txs_90d: 0
@@ -89,6 +90,7 @@ checks:
   says: 0.02 ETH held at the block
   for:
   - notes
+  - whose
 - id: resolver
   call: '0x1d3b2638a7cc9f2cb3d298a3da7a90b67e5506ed'
   fn: getAddress()(address)
@@ -160,6 +162,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: runtime 0x301f: CALL(3000, 0x01), the only recovery; no SELFDESTRUCT or DELEGATECALL; node checks hold (randomNumber 0)"
   claims: "5a9dacbeefb271dd972588a5f216d1d5fa5125dce232cd38c56a0340c09c3de7"
+- who: "skylenet:T-01a26ca1-4e26-7438-8094-b2314e0230d4, DeepSeek"
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: whose=operator holds: 0.02 ETH held at the block, and the new check re-ran ok at the block; the rest of the card is unchanged and its checks re-ran ok."
+  claims: "b6be549ebe79221c190afe904e6e1cd61a5a4ec4e39ed0958356e2099e22de74"
 related: []
 ---
 
@@ -189,3 +197,4 @@ Unverified. Five dispatcher entries: 0x27dc297e and 0x38bbfa50 (Provable's __cal
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-01: reviewed again and rewritten from checks that were re-run.
 - 2026-12-08: confirmed by a second check of the runtime and every check.
+- 2026-12-12: value.whose set to operator and backed by the call of the query-fee balance, with no owner or withdraw (task #2225).

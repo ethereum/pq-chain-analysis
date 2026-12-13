@@ -23,6 +23,7 @@ contract:
   upgradeable: 'no'
 value:
   usd: 1499
+  whose: users
   basis: held
 activity: {}
 impact: funds-loss
@@ -516,6 +517,16 @@ checks:
   says: 'the mastercopy the clone runs has no withdraw(): no owner or sweep moves funds out'
   for:
   - notes
+- id: whose
+  source: '0xd105b6b42206dfa6db00e6a4823bc88efac00476'
+  file: src.sol/CMCCore.sol
+  lines:
+  - 37
+  - 38
+  has: Address representing user with function deposit
+  says: the verified source calls both channel participants users who deposit their own funds
+  for:
+  - whose
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -536,6 +547,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: both exits need the two stored participants' ECDSA signatures; no dispute stored, 1,500 DAI and 100 MANA held at the block; the fixed clone has no upgrade path"
   claims: "f84edae0a4565beb5e90b558fbe79bc268709a39a1882e15ca5c23733a940616"
+- who: "skylenet:T-01a26ca1-4e26-7438-8094-b2314e0230d4, DeepSeek"
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: whose=users holds: the verified source calls both channel participants users who deposit their own funds, and the new check re-ran ok at the block; the rest of the card is unchanged and its checks re-ran ok."
+  claims: "58bb6556c852e459579fe8aee0ad282d906d438ed5f3350703b58c14592583cd"
 related: []
 ---
 
@@ -562,7 +579,7 @@ The address is a 45-byte clone that delegates to ChannelMastercopy 0xd105…0476
 - Ruled out: the signer taking back alone what the other relies on: withdraw and disputeChannel both need both signatures, and exit pays only registered amounts (getExitableAmount 0 for both); there is no timeout path for one party and no owner, admin or rescue function.
 - Ruled out: an unused implementation: this is a clone with its own state, set up (slot 0 is 1, participants set) and used (a withdraw in block 13,349,555 paid out 11.14 MANA). The mastercopy refuses direct calls. The other clones of this code are other channels, not read here.
 - Ruled out: a failure with nobody migrating: the recovery forwards all gas (gas-all); no replay is listed for this code.
-- Ruled out: whose money: getTotalDepositsAlice(DAI) is 0, so the code counts the DAI as bob's deposits, but the split is set by the latest state signed off chain and who holds the keys is not shown on chain; whose is left empty.
+- Ruled out: whose money: the source calls both participants users who deposit their own funds (check whose); the off-chain split only decides how much each owns.
 - Ruled out: value: MANA is not a priced token, so the value figure counts only the 1,500 DAI.
 - Ruled out: an unsigned way out or unseen asset: balanceOf checks cover every token it received (any other non-zero ones are unsolicited airdrops); the mastercopy has no owner or sweep selector.
 
@@ -571,3 +588,4 @@ The address is a 45-byte clone that delegates to ChannelMastercopy 0xd105…0476
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-11: reviewed again and rewritten from checks that were re-run.
 - 2026-12-11: confirmed by a reader of another model family (Z.ai GLM).
+- 2026-12-12: value.whose set to users and backed by a check (task #2225).

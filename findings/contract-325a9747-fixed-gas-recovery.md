@@ -2,7 +2,7 @@
 id: contract-325a9747-fixed-gas-recovery
 format: 2
 title: Oraclize proof check gives signature recovery a fixed 3,000 gas
-status: confirmed
+status: candidate
 severity: CRITICAL
 justification: The 3,000 gas is a constant in code that cannot be upgraded, so every proof check fails.
 category: breaks-at-activation
@@ -157,6 +157,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: gas3000 re-run: one literal-3,000 CALL to precompile 1 (60006001610bb8f1); upgradeTo absent (noproxy) and the callback reverts for a non-oracle sender, so the constant cannot change"
   claims: "d268a62f6eb9066317f9946ffd2bd1b66d33164d63bd8f4d821acd30c5ef227a"
+- who: "skylenet:T-01a26ca1-4e26-7438-8094-b2314e0230d4, DeepSeek"
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: candidate: every stated claim holds; value.whose could not be established from the code and the chain, so it is empty and the open question records what is missing."
+  claims: "7f30756e22b18e07159552eebaa404ff5953147c14ab06cf94dedb8bb9d2caf8"
 related: []
 ---
 
@@ -186,3 +192,7 @@ The bytecode holds the standard Oraclize API: the resolver address constant 0x1d
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
 - 2026-12-09: confirmed at block 26,438,999 for #884: one literal-3,000 CALL to precompile 1 (60006001610bb8f1), no DELEGATECALL, the EIP-1967 implementation and admin slots are zero and upgradeTo is absent, so the constant cannot change; PQ-14 with no update path is CRITICAL whatever it holds.
+
+### Questions
+
+- Whose money is at stake? The code is unverified bytecode and holds nothing at the block; no call or source shows who sends the random-number requests or who owns the balance.

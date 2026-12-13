@@ -23,6 +23,7 @@ contract:
   upgradeable: 'no'
 value:
   usd: 12087
+  whose: users
   basis: held
 activity: {}
 impact: funds-loss
@@ -535,6 +536,16 @@ checks:
   says: the mastercopy has no argument-free withdraw function
   for:
   - notes
+- id: whose
+  source: '0xd105b6b42206dfa6db00e6a4823bc88efac00476'
+  file: src.sol/CMCCore.sol
+  lines:
+  - 37
+  - 38
+  has: Address representing user with function deposit
+  says: the verified source calls both channel participants users who deposit their own funds
+  for:
+  - whose
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -561,6 +572,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: withdraw and disputeChannel need both ECDSA signatures (CMCWithdraw 92-99, CMCAdjudicator 351-358); node: 12,099 USDT held, no dispute ever stored, both keys codeless"
   claims: "e817ab1e6892e8798356b840f42aa8be03eac7bfc21f7024270c5a3f59eb8fdf"
+- who: "skylenet:T-01a26ca1-4e26-7438-8094-b2314e0230d4, DeepSeek"
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: whose=users holds: the verified source calls both channel participants users who deposit their own funds, and the new check re-ran ok at the block; the rest of the card is unchanged and its checks re-ran ok."
+  claims: "eb88485873b40cdda7bb4113a0b945e99ba7dc85661f727c552f652a3a7fe776"
 related: []
 ---
 
@@ -588,7 +605,7 @@ The address is a 45-byte EIP-1167 clone of ChannelMastercopy 0xd105b6b4...0476. 
 - Ruled out: a lapsed dispute that makes migration add nothing: no channel state was ever stored (getChannelDispute and slots 3-8 all zero), so neither party can already take the balance back alone.
 - Ruled out: an unused address: this clone has its own participants and USDT; its last withdraw with both signatures (tx 0x9a1275c4..., block 12,234,326) succeeded. The other clones of the mastercopy are other channels, not read here.
 - Ruled out: a failure with nobody migrating: the recovery forwards all gas (gas-all); no replay is listed for this code.
-- Ruled out: whose money: getTotalDepositsAlice(USDT) is 0 and getTotalDepositsBob(USDT) is 32,059 USDT, but the split is set by the latest state signed off chain; whose is left empty. alice is the same account as the filed card's channel (nonce 6,244 at blocks 16,000,000 and 26,438,999); bob's account has never sent a transaction.
+- Ruled out: whose money: the source calls both participants users who deposit their own funds (check whose); the off-chain split only decides how much each owns.
 
 ### History
 
@@ -596,3 +613,4 @@ The address is a 45-byte EIP-1167 clone of ChannelMastercopy 0xd105b6b4...0476. 
 - 2026-12-11: reviewed again and rewritten from checks that were re-run.
 - 2026-12-11: confirmed by a reader of another model family (Z.ai GLM).
 - 2026-12-11: rule #1764 checks added (each received token; no sweep); no claim changed.
+- 2026-12-12: value.whose set to users and backed by a check (task #2225).

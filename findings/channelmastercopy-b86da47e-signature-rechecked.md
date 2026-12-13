@@ -23,6 +23,7 @@ contract:
   upgradeable: 'no'
 value:
   usd: 1860
+  whose: users
   basis: held
 activity: {}
 impact: funds-loss
@@ -554,6 +555,16 @@ checks:
   says: 'the mastercopy the clone runs has no withdraw(): no owner or sweep moves funds out'
   for:
   - notes
+- id: whose
+  source: '0xd105b6b42206dfa6db00e6a4823bc88efac00476'
+  file: src.sol/CMCCore.sol
+  lines:
+  - 37
+  - 38
+  has: Address representing user with function deposit
+  says: the verified source calls both channel participants users who deposit their own funds
+  for:
+  - whose
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -574,6 +585,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: both exits need the two stored participants' ECDSA signatures; no dispute stored, nothing exitable, 1,860.50 DAI held; the latest withdrawal's signatures recover to both; no upgrade path"
   claims: "6abc88513a77584b315c56269447406969711cec05f1d81eb3388e0b5afa4b8f"
+- who: "skylenet:T-01a26ca1-4e26-7438-8094-b2314e0230d4, DeepSeek"
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: whose=users holds: the verified source calls both channel participants users who deposit their own funds, and the new check re-ran ok at the block; the rest of the card is unchanged and its checks re-ran ok."
+  claims: "856f4fc1cefec07316795816547a10d1b8f39e82006419a31e3e438947f0a112"
 related: []
 ---
 
@@ -603,10 +620,11 @@ The address is a 45-byte clone delegating to ChannelMastercopy 0xd105b6b4...0476
 - Ruled out: a failure with nobody migrating: the recovery forwards all gas (GAS, STATICCALL); the dossier lists no replay for this code.
 - Ruled out: value: the DAI is this address's own; the other clones were not read.
 - Ruled out: an unsigned way out or unseen asset: balanceOf checks cover every token it received (any other non-zero ones are unsolicited airdrops); the mastercopy has no owner or sweep selector.
-- Ruled out: whose money: the split of the 1,860.50 DAI is set by the latest state both signed off chain, which the chain does not show, and whether bob still holds a co-signed state or withdrawal that pays him is not shown either; whose is left empty.
+- Ruled out: whose money: the source calls both participants users who deposit their own funds (check whose); the off-chain split only decides how much each owns.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-11: reviewed again and rewritten from checks that were re-run.
 - 2026-12-11: confirmed by a reader of another model family (Z.ai GLM).
+- 2026-12-12: value.whose set to users and backed by a check (task #2225).

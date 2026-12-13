@@ -20,6 +20,7 @@ contract:
   admin: '0x4a8b2aa05aa9697258383779206a77a942c6e6cc'
 value:
   usd: 0
+  whose: users
   basis: held
 activity:
   txs_90d: 0
@@ -126,6 +127,7 @@ checks:
   says: the contract is still in its ticket-selling state
   for:
   - what
+  - whose
 - id: draws0
   call: '0x1bc3881648ce54317bcda28e0fcddf97aaf6417b'
   fn: getPreviousDraws()(uint256)
@@ -197,6 +199,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: gas3000 and pc3000 re-run: the bytecode's single CALL to precompile 1 carries a literal 3,000 gas (60006001610bb8f1), the callback is oracle-gated, and no proxy slot or upgrade selector can change it"
   claims: "4c60026393ede6f13ac3688429cc43cf7ba88d440a684c6d098af12e88d2c0a5"
+- who: "skylenet:T-01a26ca1-4e26-7438-8094-b2314e0230d4, DeepSeek"
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: whose=users holds: the contract is still in its ticket-selling state, and the new check re-ran ok at the block; the rest of the card is unchanged and its checks re-ran ok."
+  claims: "c2546e36c24e8664500424d6b4907185f5ce541011c0a9743514b47166eab2db"
 related: []
 ---
 
@@ -226,3 +234,4 @@ Unverified code. The dispatcher has buyTicket, callOraclizeEndDraw and the Oracl
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
 - 2026-12-09: confirmed at block 26,438,999 for #884: the single 3,000-gas CALL to precompile 1 (60006001610bb8f1) is the only recovery, no DELEGATECALL, the EIP-1967 implementation and admin slots are zero, and no function can change a PUSH2 literal; PQ-14 with no update path is CRITICAL whatever it holds.
+- 2026-12-12: value.whose set to users and backed by the call showing ticket sales are still open (task #2225).

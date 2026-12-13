@@ -12,7 +12,8 @@ as_of: 2026-11-18
 block: 26438999
 contract:
   address: '0x0a9b9624ec97b0ba050e51edc366a8395b2365b5'
-  code: bytecode
+  name: "Coin"
+  code: verified
   code_url: https://etherscan.io/address/0x0a9b9624ec97b0ba050e51edc366a8395b2365b5#code
   copies: 8
   family: 01d1844957aa3074da473614f51c9de9
@@ -168,6 +169,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: permit reverts for an owner other than the recovered signer even with an ERC-1271 stub (pbad, p1271); no 1271 selector (no1271, s1271a/b); approve works; live (supply, no paused())."
   claims: "3fae523d8bd43295576072b10ef387b279a4bd4199f69807532b17a5a82e39c7"
+- who: "skylenet:T-01a26bac-af94-7449-be75-3f3557f17c7c, Z.ai GLM"
+  date: 2026-12-12
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the live signed permit, the owner-bound revert naming the recovered address, the ERC-1271 stub override check and the direct approve are all checked at the block"
+  claims: "372ebb154474250608ef313946430f805cb4cd8507304b8d23600f7ccfc9a236"
 related: []
 ---
 
@@ -183,7 +190,7 @@ Permit accepts a signature only when it recovers to the owner's own address. It 
 
 ### Mechanism
 
-pgood and pbad: permit compares the owner argument with the address the signature recovers to. p1271: a stub answering the ERC-1271 magic value at the owner changes nothing. ecgas: the recovery gets all remaining gas. The source is on Etherscan (contract Coin), which the tools cannot read, so this card rests on bytecode checks.
+pgood and pbad: permit compares the owner argument with the address the signature recovers to. p1271: a stub answering the ERC-1271 magic value at the owner changes nothing. ecgas: the recovery gets all remaining gas. The source is on Etherscan (contract Coin); this card rests on bytecode checks.
 
 ### Checks
 

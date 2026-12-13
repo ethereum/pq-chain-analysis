@@ -14,12 +14,14 @@ block: 26438999
 contract:
   address: '0xfe5fc40c15c67983694642f9a8711241157fdb0a'
   project: sign-protocol
-  code: bytecode
+  name: "FungibleTokenWithFeesECDSADistributor"
+  code: verified
   code_url: https://etherscan.io/address/0xfe5fc40c15c67983694642f9a8711241157fdb0a#code
   copies: 1
   admin: '0xfc9c1ec0a4fc4ae45d581c5dd636386ef6b13680'
 value:
   usd: 0
+  whose: users
   basis: held
 activity:
   txs_90d: 0
@@ -95,6 +97,7 @@ checks:
   says: The distributor holds 0 YALA (its token) at the block
   for:
   - notes
+  - whose
 sources:
 - study: top-callers-classification
   who: hand classification (Claude Opus agents reading verified source and bytecode)
@@ -115,6 +118,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Clone of 0x85a530f3 (44-byte EIP-1167); claim() verifies authorizedSigner (an EOA, slot read) via ecrecover (Solady l.56); setBaseParams/withdraw are onlyOwner; window ended Aug 2025, as the notes say."
   claims: "910c929c3135f4604f601a29e56505ca939d0e26dbd50525d9e572f08dc54a0b"
+- who: "skylenet:T-01a26bac-af94-7449-be75-3f3557f17c7c, Z.ai GLM"
+  date: 2026-12-12
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the authorizedSigner's SignatureCheckerLib check (ecrecover when code-less), the owner's setter, the claim window and the empty balance are read in verified source"
+  claims: "3daa00981f95c8ace33af6ce2ec824b7b78f05c2653a366fac8dd3e1bdb24360"
+- who: "skylenet:T-01a26d6e-b342-73c9-916e-f51c5f3dc32d, DeepSeek"
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: whose=users holds: The distributor holds 0 YALA (its token) at the block, and the new check re-ran ok at the block; the rest of the card is unchanged and its checks re-ran ok."
+  claims: "3f78c7396312d26217b751f1bed476e7297a1cdafaf4885258d00d6d32d3f324"
 related: []
 ---
 
@@ -144,3 +159,4 @@ claim() (onlyActive, whenNotPaused) calls _verifyAndClaim per recipient, which h
 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-13: whose: users (task #2283).

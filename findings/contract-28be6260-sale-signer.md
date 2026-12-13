@@ -14,7 +14,8 @@ block: 26438999
 contract:
   address: '0x28be6260dbb7872de5effc9a4a73c85b7405a8c0'
   project: legion
-  code: bytecode
+  name: "LegionPreLiquidSaleV2"
+  code: verified
   code_url: https://etherscan.io/address/0x28be6260dbb7872de5effc9a4a73c85b7405a8c0#code
   copies: 1
 value:
@@ -61,7 +62,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: ''
-reviews: []
+reviews:
+- who: "skylenet:T-01a26bac-af94-7449-be75-3f3557f17c7c, Z.ai GLM"
+  date: 2026-12-12
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the recovery-to-legionSigner line and the ecrecover precompile are read in the verified source; the clone holds 44 bytes and hasEnded reads true at the block"
+  claims: "12694959ee85e238a30bb4a505dd2745557fee94b60c4d0fd06df93818ead99c"
 related: []
 ---
 

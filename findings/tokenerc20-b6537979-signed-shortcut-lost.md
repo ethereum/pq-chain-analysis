@@ -14,7 +14,7 @@ block: 26438999
 contract:
   address: '0xb653797907a17e29c38be0cf09de4f7dcc1bfde9'
   name: TokenERC20
-  code: bytecode
+  code: verified
   code_url: https://etherscan.io/address/0xb653797907a17e29c38be0cf09de4f7dcc1bfde9#code
   copies: 861
   family: dda37296f4df2b8ced2887924907383f
@@ -290,6 +290,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Permit and delegateBySig recover with ecrecover and compare to the holder, no ERC-1271 selector exists, and approve/delegate work by direct call; the card states the zero supply and the tool's bytecode code for the unverified clone."
   claims: "245ba2587768dfdcb20f9fb65a961723524ae2390a280f320d1768dceb57c8ad"
+- who: "skylenet:T-01a26bac-af94-7449-be75-3f3557f17c7c, Z.ai GLM"
+  date: 2026-12-12
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: permit and delegateBySig recover with the precompile in the verified implementation, the direct approve and delegate need no signature, and the empty supply is checked"
+  claims: "b75334858f56f86252abdbe79346efa7eb5245d0ae448ed72a6bbaac24fcc81a"
 related: [tokenerc20-b6537979-rotate-signer-before-migrating]
 ---
 

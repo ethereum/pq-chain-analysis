@@ -13,7 +13,8 @@ as_of: 2026-11-18
 block: 26438999
 contract:
   address: '0x05d80c1a207978463887f86c3701b44907de42d4'
-  code: bytecode
+  name: "UpegEngine"
+  code: verified
   code_url: https://etherscan.io/address/0x05d80c1a207978463887f86c3701b44907de42d4#code
   copies: 10
   family: b07889624ed98e78f22f562e4705e7f9
@@ -112,6 +113,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: permit recovers via ecrecover and requires owner (ERC20.sol:448,454) with no ERC-1271; approve (line 186) stays direct; permit has no pause guard, so PQ-19 fits."
   claims: "f3121c63d99120820fb6df448af34a762a753aaa918ddeb503a1cd925afad13b"
+- who: "skylenet:T-01a26bac-af94-7449-be75-3f3557f17c7c, Z.ai GLM"
+  date: 2026-12-12
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the clone delegates to verified UpegEngine whose permit recovery (lines 448, 454) and direct approve (line 186) are read, with no ERC-1271 selector in the code"
+  claims: "e62b6eaaf01107ec508cfecc612c2ec0af44423be6ce728060e65ea1ea101106"
 related: []
 ---
 

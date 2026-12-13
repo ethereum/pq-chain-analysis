@@ -12,7 +12,8 @@ as_of: 2026-11-18
 block: 26438999
 contract:
   address: '0xb645f43266969ff209dd2962fbcb0ad9f54109fe'
-  code: bytecode
+  name: "TokenERC20"
+  code: verified
   code_url: https://etherscan.io/address/0xb645f43266969ff209dd2962fbcb0ad9f54109fe#code
   copies: 450
   family: 983471807104f545e2deed96eb3a24b9
@@ -110,6 +111,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: permit-ok/permit-wrong/permit-1271/approve checks pass: permit is live, ignores ERC-1271 owners, direct approve works (PQ-19 fits); name and supply are read by calls."
   claims: "60fa2b276b99a7128db4fa2e3d3bed05371a74697026d9ae947eaca533bb9b5a"
+- who: "skylenet:T-01a26bac-af94-7449-be75-3f3557f17c7c, Z.ai GLM"
+  date: 2026-12-12
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the live owner-signed permit, the owner-bound refusal for another owner, the ERC-1271 stub override that changes nothing and the direct approve are all checked"
+  claims: "405f17598e8a2ed37fbdc52c35558d2a50427bc4611d40bd5b4226c286270a00"
 related: [contract-b645f432-signed-mint-lost]
 ---
 
@@ -131,7 +138,6 @@ clone: the address forwards calls to a fixed implementation. permit-ok and permi
 
 - Header facts: this address alone, at block 26,438,999; 450 addresses run this code.
 - Ruled out: permit-1271 shows no ERC-1271 branch for the 0x1626ba7e selector, so EIP-8151 changes the outcome for owners that take real code.
-- Ruled out: No source was read: the code is unverified here, so the card stays a candidate.
 - Ruled out: This card covers permit only; a signed mint on this contract is a separate PQ-17 card of this lane.
 
 ### History

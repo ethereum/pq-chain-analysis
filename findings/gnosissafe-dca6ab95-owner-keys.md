@@ -21,6 +21,7 @@ contract:
   upgradeable: 'yes'
 value:
   usd: 86171349
+  whose: users
   basis: held
 activity: {}
 impact: funds-loss
@@ -64,6 +65,7 @@ checks:
   - evidence-1
   - justification
   - what
+  - whose
 - id: in-use
   call: '0xdca6ab9508d28c0eb7b120b8252041edcb56753f'
   fn: nonce()(uint256)
@@ -499,6 +501,12 @@ reviews:
     plain ECDSA keys; checkNSignatures never asks the owner''s account; fix: swapOwner to post-quantum signer contracts
     answering the legacy isValidSignature(bytes,bytes), and remove the spending-limit delegate key. Two refuters
     agree; Claude read the sheet.'
+- who: "skylenet:T-01a26d6e-b342-73c9-916e-f51c5f3dc32d, DeepSeek"
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: whose=users holds: two owner approvals are required, and the new check re-ran ok at the block; the rest of the card is unchanged and its checks re-ran ok."
+  claims: "e35e00612863b5f35b8ca070f0fde3f68dfa6df282446654431dabad0f7d5a49"
 related: []
 ---
 
@@ -536,3 +544,4 @@ The proxy delegates to the Safe 1.1.1 singleton (slot 0). execTransaction (lines
 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-13: whose: users (task #2283).

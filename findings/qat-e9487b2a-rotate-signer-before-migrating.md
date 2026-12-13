@@ -199,7 +199,7 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: mintWithSignature requires the recovered signer to be owner (ERC20SignatureMint.sol:75), buyer pays in the call; owner is codeless, live, and can call setOwner; supply 999,999,999 QAT at 8 decimals"
   claims: "d5f287379eced15f15a7730c34ceb33c9544955442702eb06b29402b7859a08a"
-related: []
+related: [qat-e9487b2a-signed-shortcut-lost]
 ---
 
 ## What happens

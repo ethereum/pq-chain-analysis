@@ -14,7 +14,7 @@ block: 26438999
 contract:
   address: '0x00c0e88778e3e3d17acaabc7550dec7ab61f3790'
   name: Multisig
-  code: bytecode
+  code: verified
   code_url: https://etherscan.io/address/0x00c0e88778e3e3d17acaabc7550dec7ab61f3790#code
   copies: 1
   upgradeable: 'no'
@@ -269,6 +269,12 @@ reviews:
     2026-11-16, owner 0x3578) had a limit 201 above the least that passes against +3,300 (warm sender, cold owner),
     re-bisected by the refuter; the three later executes are not tight. LOW PQ-18, liveness, candidate. Refuter
     agreed.'
+- who: "skylenet:T-01a26bac-af94-7449-be75-3f3557f17c7c, Z.ai GLM"
+  date: 2026-12-12
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the verified Multisig's ecrecover-first execute, the real signed executes with their gas bisects, and the queued call are all checked at the block"
+  claims: "d8acee7092d5c9ef975c95cfcb1e170f4387b17c62ad08e9d0aefa1a85a73bb7"
 related: []
 ---
 

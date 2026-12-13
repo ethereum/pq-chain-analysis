@@ -21,6 +21,7 @@ contract:
   upgradeable: 'no'
 value:
   usd: 8321990
+  whose: users
   basis: escrow
 activity:
   txs_90d: 57
@@ -35,7 +36,7 @@ checks:
   line: 135
   has: if (depositors[_label] != msg.sender) revert OnlyOriginalDepositor();
   says: A ragequit caller must have deposited under the public label.
-  for: [notes]
+  for: [notes, whose]
 - id: escrow-proof
   source: '0xf241d57c6debae225c0f2e6ea1529373c9a9c9fb'
   file: src/contracts/PrivacyPool.sol
@@ -824,6 +825,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All 14 pools return this fixed verifier; PrivacyPool.sol:132-147 pays the proof value after checking the depositor. Pinned balances and Chainlink/rate reads establish $8,321,990 escrow."
   claims: "5f685a9472973e3948753f831aa332788a6a252bb3628369a952e4294ba46804"
+- who: "skylenet:T-01a26ca1-4e26-7438-8094-b2314e0230d4, DeepSeek"
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: whose=users holds: A ragequit caller must have deposited under the public label., and the new check re-ran ok at the block; the rest of the card is unchanged and its checks re-ran ok."
+  claims: "1ac7625baa617159c575bdb136a395960bd76b2f41298ed4141ad7b7e6ec46c5"
 related: []
 ---
 
@@ -853,3 +860,4 @@ verifyProof (line 69) range-checks the four public signals (lines 174-180). chec
 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-12: value.whose set to users and backed by the source line that pays only a depositor under the label (task #2225).

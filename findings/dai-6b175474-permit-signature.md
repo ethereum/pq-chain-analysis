@@ -20,6 +20,7 @@ contract:
   upgradeable: 'no'
 value:
   usd: 4425692669
+  whose: users
   basis: market-cap
 activity: {}
 impact: funds-loss
@@ -58,6 +59,7 @@ checks:
     one
   for:
   - what
+  - whose
 - id: no-1271
   selector: '0x6b175474e89094c44da98b954eedeac495271d0f'
   fn: isValidSignature(bytes32,bytes)
@@ -176,6 +178,12 @@ reviews:
     sets an unlimited allowance, and the token cannot change (no proxy or upgrade; wards only rely, deny and mint).
     Token supply affected (upper bound) $4.43B. Both refuters agree; Claude read the sheet. Waits for the study lead''s sign-off
     before filing.'
+- who: "skylenet:T-01a26ca1-4e26-7438-8094-b2314e0230d4, DeepSeek"
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: whose=users holds: transferFrom moves the holder's balance for a spender with an allowance, and does not lower an unlimited one, and the new check re-ran ok at the block; the rest of the card is unchanged and its checks re-ran ok."
+  claims: "0c18df4ebaff0a05090ad7368917b114dcf5f510dcbabb746ec72b54336e68a4"
 related: []
 ---
 
@@ -208,3 +216,4 @@ permit (lines 118-140) builds an EIP-712 digest over holder, spender, nonce, exp
 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-12: value.whose set to users and backed by the source line where transferFrom moves the holder's own balance (task #2225).

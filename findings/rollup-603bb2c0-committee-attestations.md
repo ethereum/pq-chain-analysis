@@ -21,6 +21,7 @@ contract:
   admin: '0x1102471eb3378fee427121c9efcea452e4b6b75e'
 value:
   usd: 0
+  whose: users
   basis: held
 activity:
   txs_90d: 112
@@ -100,6 +101,7 @@ checks:
   says: finalizeWithdraw pays an exiting validator's stake to its recipient
   for:
   - notes
+  - whose
 - id: exit-owner
   source: '0x603bb2c05d474794ea97805e8de69bccfb3bca12'
   file: lib/l1-contracts/src/core/RollupCore.sol
@@ -130,6 +132,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: c1/c4/c5 show ECDSA.recover in SignatureLib.sol:25, ValidatorSelectionLib.sol:339 and InvalidateLib.sol:109; exit list matches every compiled safeTransfer; 6,913,634 AZTEC matches held-aztec."
   claims: "e39a9ba60bd3b86758cc9d274137449c5c645b1a5196f89cb3a5f7cf3d1cedf8"
+- who: "skylenet:T-01a26d6e-b342-73c9-916e-f51c5f3dc32d, DeepSeek"
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: whose=users holds: finalizeWithdraw pays an exiting validator's stake to its recipient, and the new check re-ran ok at the block; the rest of the card is unchanged and its checks re-ran ok."
+  claims: "f3ba440a41eb48dd5138d1b4be041430609f73fed7041356fef3b165e597c2ee"
 related: []
 ---
 
@@ -161,3 +169,4 @@ Holdings and exits (read at the block): the rollup holds 6,913,634 AZTEC, which 
 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-13: whose: users (task #2283).

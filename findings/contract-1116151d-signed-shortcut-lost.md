@@ -13,7 +13,8 @@ as_of: 2026-11-18
 block: 26438999
 contract:
   address: '0x1116151d1557da1ff32049a3864ce32ee121cccb'
-  code: bytecode
+  name: "CoinTreasury"
+  code: verified
   code_url: https://etherscan.io/address/0x1116151d1557da1ff32049a3864ce32ee121cccb#code
   copies: 10
   family: 0f21f074470342c27d50953f2075a319
@@ -178,6 +179,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Hookereum CoinTreasury clone (verified implementation 0xd10ca8c8): proposeModule, payCredits and cancelPending check a relayed ECDSA signature of the fixed agent only when the caller is not the age..."
   claims: "2abd0c784359d0e005c30032e763862f8a4f4b9b58af323adef7fdbce540cb35"
+- who: "skylenet:T-01a26bac-af94-7449-be75-3f3557f17c7c, Z.ai GLM"
+  date: 2026-12-12
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the agent's ECDSA-only relay path, its direct-call alternative, the live module and the agent's code-less account are checked at the block"
+  claims: "c42e2fc060a1a3abb3dbd49df42dd0110a96eb8d6ed99c8ea5dafc43cb3bf6d3"
 related: []
 ---
 

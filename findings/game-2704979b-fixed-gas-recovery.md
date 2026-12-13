@@ -20,6 +20,7 @@ contract:
   admin: '0xa0cb1378459c42c9765c53038d0d619991d56fd4'
 value:
   usd: 0
+  whose: users
   basis: held
 activity:
   txs_90d: 0
@@ -88,6 +89,7 @@ checks:
   for:
   - evidence-2
   - what
+  - whose
 - id: lotreq
   source: '0x2704979baf77722a1ed87f718d5535230b576682'
   file: Game.sol
@@ -249,6 +251,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Game (verified): safer_ecrecover gives the Provable proof's recovery a fixed 3,000 gas in this address's own code; a failed proof refunds a bet and reverts a lottery draw. Not upgradeable, no sette..."
   claims: "ff5b54e14c57ea0656a34df68d645f3319c6260bf4caf4add06b9159524ece59"
+- who: "skylenet:T-01a26ca1-4e26-7438-8094-b2314e0230d4, DeepSeek"
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: whose=users holds: on a failed proof the bettor gets the stake back instead of a draw, and the new check re-ran ok at the block; the rest of the card is unchanged and its checks re-ran ok."
+  claims: "9d390614db25e1bd658816dce190e43f5274c0799ee86adc42250ec43b9d312d"
 related: []
 ---
 
@@ -281,3 +289,4 @@ __callback (line 2414) accepts only Provable's callback address (line 2415). For
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
+- 2026-12-12: value.whose set to users and backed by the source line that returns the bettor's stake (task #2225).

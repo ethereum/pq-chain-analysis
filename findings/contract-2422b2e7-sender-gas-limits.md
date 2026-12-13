@@ -165,7 +165,7 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: bytecode recovers the voucher signer with all gas and compares the stored signer; replays as recorded in the study dossier"
   claims: "35e9d89422613ac97af097227e307a96f3ccb2da94dbc95555fe52bedda6c604"
-related: []
+related: [contract-2422b2e7-rotate-signer-before-migrating]
 ---
 
 ## What happens

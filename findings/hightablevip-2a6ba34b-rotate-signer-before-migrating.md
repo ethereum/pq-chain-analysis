@@ -133,6 +133,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim is backed: isAuthorized compares the ECDSA-recovered address with the stored whitelist signer (line 2362), whitelistMint reverts otherwise (2374-2390), the window and cap reads show the mint open, the signer has no code, and the owner, a live key without code, can replace the signer (2246-2247)."
   claims: "1a89075fbec4251b61f63efb226ea3861b13ccb00e69d1ec10dff13808966536"
+- who: "parithosh:01a25f3a-cd7a, Zhipu (GLM)"
+  date: 2026-12-12
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: isAuthorized recovers the eth-signed message with ECDSA and compares it with globalInfo.whitelistSigner (HightableVIP.sol:2362), and whitelistMint reverts IncorrectSignature otherwise (2374-2390); setWhitelistSigner is onlyOwner (2246-2247) with a codeless owner (nonce 115) who can rotate the key first; the signer is a codeless key (nonce 0, presumed live), the whitelist window is open (0 to max uint64) and 1,242 of 5,566 tokens are minted"
+  claims: "1a89075fbec4251b61f63efb226ea3861b13ccb00e69d1ec10dff13808966536"
 related: []
 ---
 

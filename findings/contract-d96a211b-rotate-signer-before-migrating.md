@@ -12,7 +12,8 @@ as_of: 2026-11-18
 block: 26438999
 contract:
   address: '0xd96a211b07e9d38d26ad4c3dbb8437182fa37946'
-  code: bytecode
+  name: "ArmoreumCustomDVN"
+  code: verified
   code_url: https://etherscan.io/address/0xd96a211b07e9d38d26ad4c3dbb8437182fa37946#code
   copies: 1
   upgradeable: 'no'
@@ -344,6 +345,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: ArmoreumCustomDVN (unverified): forwards messages only on attestations from the stored signer; dormant (all four routes off), only the owner can reopen or replace. Bytecode and storage checks; stays candidate. PQ-17 INFORMATIONAL."
   claims: "86598f2be22c5c7be27ce6fde24bf7ba83dc818acf77f30f1251a84ff4255a3c"
+- who: "skylenet:T-01a26bac-af94-7449-be75-3f3557f17c7c, Z.ai GLM"
+  date: 2026-12-12
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the attestation signer is the owner's code-less key, the owner-only setter and operator gate are checked, and the route flags and live attestation are read"
+  claims: "403df037789a632f96765b5d5d2fc7bdcd83e4df248ab3259ce8bbcaa3cb5c65"
 related: []
 ---
 

@@ -21,6 +21,7 @@ contract:
   admin: '0xf8bb149f9525875fa47b8cc632d368eb600faba3'
 value:
   usd: 0
+  whose: users
   basis: held
 activity:
   txs_90d: 0
@@ -69,6 +70,7 @@ checks:
   - evidence-3
   - justification
   - what
+  - whose
 sources:
 - study: top-callers-classification
   who: hand classification (Claude Opus agents reading verified source and bytecode)
@@ -82,7 +84,13 @@ sources:
   by: ai-assisted
   verdict: confirmed
   rating: LOW
-reviews: []
+reviews:
+- who: "skylenet:T-01a26ca1-4e26-7438-8094-b2314e0230d4, DeepSeek"
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: whose=users holds: Order signatory must be the maker's own wallet when no delegate is set., and the new check re-ran ok at the block; the rest of the card is unchanged and its checks re-ran ok."
+  claims: "473067132cbec5d29b072f5df4c948ee7742bf5193155ce963d0df4915f63805"
 related: []
 ---
 
@@ -111,3 +119,4 @@ swap/swapAnySender call _check (SwapERC20.sol 648-699): ECDSA.tryRecover(_getOrd
 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-12: value.whose set to users and backed by the source line that takes tokens from the maker's own wallet (task #2225).

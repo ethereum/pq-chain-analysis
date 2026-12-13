@@ -21,6 +21,7 @@ contract:
   admin: '0x9f8102b1bb05785bad2874f2c7b1aaea4c6d976a'
 value:
   usd: 0
+  whose: users
   basis: held
 activity:
   txs_90d: 1154930
@@ -77,6 +78,14 @@ checks:
   says: public fillOrder routes to the ECDSA-checking _fillOrder
   for:
   - what
+- id: whose
+  source: '0x111111125421ca6dc452d289314280a0f8842a65'
+  file: contracts/networks/AggregationRouterV6.mainnet.sol
+  line: 4003
+  has: IERC20(order.makerAsset.get()).safeTransferFromPermit2(order.maker.get(), receiver, makingAmount);
+  says: the fill moves the maker's own tokens to the receiver, so the order's funds are the maker's
+  for:
+  - whose
 sources:
 - study: top-callers-classification
   who: hand classification (Claude Opus agents reading verified source and bytecode)
@@ -98,7 +107,13 @@ sources:
   verdict: confirmed
   rating: ''
   pattern: PQ-2
-reviews: []
+reviews:
+- who: "skylenet:T-01a26ca1-4e26-7438-8094-b2314e0230d4, DeepSeek"
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: whose=users holds: the fill moves the maker's own tokens to the receiver, so the order's funds are the maker's, and the new check re-ran ok at the block; the rest of the card is unchanged and its checks re-ran ok."
+  claims: "5e7607166d54c1bc4f3ea2c53a114e945a234f98002dbe1592adc83d8b236f0a"
 related: []
 ---
 
@@ -128,3 +143,4 @@ fillOrder (l.3769-3777) and fillOrderArgs (l.3782-3797) call _fillOrder. On the 
 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-12: value.whose set to users and backed by the source line that moves the maker's own tokens (task #2225).

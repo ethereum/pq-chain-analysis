@@ -20,6 +20,7 @@ contract:
   upgradeable: 'no'
 value:
   usd: 0
+  whose: users
   basis: held
 activity:
   txs_90d: 228926
@@ -76,6 +77,7 @@ checks:
   says: A third party can submit an order on the taker's behalf with a taker signature.
   for:
   - what
+  - whose
 sources:
 - study: top-callers-classification
   who: hand classification (Claude Opus agents reading verified source and bytecode)
@@ -91,7 +93,13 @@ sources:
   verdict: confirmed
   rating: ''
   pattern: PQ-2
-reviews: []
+reviews:
+- who: "skylenet:T-01a26ca1-4e26-7438-8094-b2314e0230d4, DeepSeek"
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: whose=users holds: A third party can submit an order on the taker's behalf with a taker signature., and the new check re-ran ok at the block; the rest of the card is unchanged and its checks re-ran ok."
+  claims: "ac7bfe7fa748e2cfb37897413533f6e5176c4800c07610c9edfbead5d3ac8aee"
 related: []
 ---
 
@@ -122,3 +130,4 @@ BebopSigning._validateSignature (lines 142-172) branches on a signatureType supp
 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-12: value.whose set to users and backed by the source line where a taker signs its own order (task #2225).

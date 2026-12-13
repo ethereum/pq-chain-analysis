@@ -12,7 +12,8 @@ as_of: 2026-11-18
 block: 26438999
 contract:
   address: '0x5bf038c11a81e84795f1078a30a6ecf64fd5e5e0'
-  code: bytecode
+  name: "RwaIdOffchainResolver"
+  code: verified
   code_url: https://etherscan.io/address/0x5bf038c11a81e84795f1078a30a6ecf64fd5e5e0#code
   copies: 1
   upgradeable: 'no'
@@ -153,6 +154,12 @@ reviews:
     true) and disable the old signer before it takes code; the card should say so; what-2: only ''one enabled signer
     found'' is established; later setSigner calls past block 26,188,055 rest on the study''s call table (no log
     scan allowed), not on a check.'
+- who: "skylenet:T-01a26bac-af94-7449-be75-3f3557f17c7c, Z.ai GLM"
+  date: 2026-12-12
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the owner-enabled signer's all-gas ECDSA check with no ERC-1271, the Safe-gated setter and the signer's enablement event and transaction are checked at the block"
+  claims: "19b8cb16837aa30d76f2da16a245d9fe94e38644db9529fab106ebef9f3d2828"
 related: []
 ---
 
@@ -162,7 +169,7 @@ The resolver accepts an offchain answer only if ECDSA recovery of its signature 
 
 ## Evidence
 
-- The [unverified code](https://etherscan.io/address/0x5bf038c11a81e84795f1078a30a6ecf64fd5e5e0#code) recovers each signature with ecrecover and reverts "Invalid signer" unless the address is enabled.
+- The [code](https://etherscan.io/address/0x5bf038c11a81e84795f1078a30a6ecf64fd5e5e0#code) recovers each signature with ecrecover and reverts "Invalid signer" unless the address is enabled.
 - The [owner](https://etherscan.io/address/0xa28743bd38c9c951910d8fa9812c48ab5cdf75ab) is a 2-of-3 Safe; only it can call setSigner to enable or disable a signer.
 - [This transaction](https://etherscan.io/tx/0x18f797dc6ab7a19aa3b612f3f6121e12344bda3eeced6bebd94508a0a003614f) enabled the signer 0xdf8e…02af, the address the owner can replace.
 
@@ -170,7 +177,7 @@ The resolver accepts an offchain answer only if ECDSA recovery of its signature 
 
 ### Mechanism
 
-The code is unverified; read from its bytecode (4,857 bytes). resolveWithProof(bytes,bytes) hashes the response, recovers the signer with a staticcall to the ecrecover precompile that forwards all gas (OpenZeppelin ECDSA tryRecover with the high-s bound), then reads mapping slot 3, signers[recovered], and reverts "Invalid signer" when it is false. setSigner(address,bool) first runs the owner check (slot 0 compared with the caller; error 0x118cdaa7) and flips the mapping entry. Owner is Ownable2Step; the Safe accepted ownership in block 26,188,055.
+The code was read from its bytecode (4,857 bytes). resolveWithProof(bytes,bytes) hashes the response, recovers the signer with a staticcall to the ecrecover precompile that forwards all gas (OpenZeppelin ECDSA tryRecover with the high-s bound), then reads mapping slot 3, signers[recovered], and reverts "Invalid signer" when it is false. setSigner(address,bool) first runs the owner check (slot 0 compared with the caller; error 0x118cdaa7) and flips the mapping entry. Owner is Ownable2Step; the Safe accepted ownership in block 26,188,055.
 
 ### Checks
 

@@ -157,8 +157,9 @@ An ERC-7579 style validator module (it exposes validateUserOp, isValidSignatureW
 - 2026-12-11: second reading (#1386): runtime read from the node at the block and matched; compare target and guard traced in the disassembly; question narrowed.
 - 2026-12-11: rebased on #1563's reading; this reading keeps the validator-module reading; the per-caller mapped signer is the lead for the open question.
 - 2026-12-11: #1841: answered on a local fork: validateUserOp passes the account's recoveryOf address to the helper, not operatorOf or controllerOf. Pattern moved from PQ-19 to PQ-17: the recovered address is compared with a stored key and no direct call for the same act is shown. Action emptied: whether the account can replace the recovery address is open.
+- 2026-12-13: #1974 (parithosh:01a257b2-46d3): no call into the module in the study's traces; requestRecovery checks msg.sender against the recovery address.
 
 ### Questions
 
-- Can the account replace its recovery address, and can the recovery address make the same token transfers by a direct call? A replace function (requestRecovery) reverted for a bare account on the fork, so its precondition is unread. A direct path would move the card back to PQ-19.
-- isValidSignatureWithSender reaches the helper at pc 0x2189 only after a second module check (a delegatecall to 0xe54ebc48, selector 0x2a996871) accepts a signature; no run here passed that check, so its compare target, and a third helper call at pc 0x326a, are unread.
+- Does requestRecovery, called by the recovery address itself, do what the signed recovery mode does (PQ-19), or only start a timed request (PQ-17)? No account has it installed.
+- isValidSignatureWithSender reaches the helper at pc 0x2189 only after a second module check (a delegatecall to 0xe54ebc48, selector 0x2a996871) accepts a signature; its compare target, and a third helper call at pc 0x326a, are unread.

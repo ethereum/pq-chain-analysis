@@ -12,11 +12,11 @@ as_of: 2026-12-09
 block: 26590000
 contract:
   address: "0x1d5fb20464cb4265f78058bf9559e8d2e7cb0f77"
-  name:
+  name: "CredentialManager"
   project:
   label:
-  code: bytecode
-  code_url: https://etherscan.io/address/0x1d5fb20464cb4265f78058bf9559e8d2e7cb0f77#code
+  code: verified
+  code_url: https://etherscan.io/address/0xfe2019395024437a274c710b6a7a9b8fd0a3922a#code
   proxy_of: "0xfe2019395024437a274c710b6a7a9b8fd0a3922a"
   copies: 1
   family:
@@ -109,6 +109,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: the facet calls ecrecover with no ERC-1271 path; both operators have no code; schedule and execute rotation selectors are in the implementation"
   claims: "66dffc97ecac73e2f4d1f9f4d425936b64afda2f69d92f5035a645bb5f209d0d"
+- who: "skylenet:T-01a26bac-af94-7449-be75-3f3557f17c7c, Z.ai GLM"
+  date: 2026-12-12
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the attestation facet's ecrecover-only recovery, the two code-less operators and the schedule/execute rotation selectors are checked at the block"
+  claims: "e25ccc911ebb3a8b858b65a40d92cbbddfbef62adbc63984b04b4bb3cbb5d16d"
 related:
 - credentialmanager-8d4a4a0a-rotate-signer-before-migrating
 ---
@@ -127,7 +133,7 @@ This credential manager takes a node's attestation only if the packet is signed 
 
 ### Mechanism
 
-The address is an ERC-1967 proxy of 0xfe201939, unverified; its runtime matches the verified CredentialManager 0x4d098c7f except for 20-byte immutables and the domain separator (both runtimes are 22,801 bytes; ten 20-byte runs and one 32-byte run differ). submitNodeAttestationOnChain (line 660) delegatecalls the attestation facet's acceptAttestation (AttestationFacet lines 39-63), which recovers the packet signature with ECDSA.recover (CredentialManagerStorage line 216) and requires it to equal the claimed operator, then isOperator. Under EIP-8151 an operator with real code is not recovered and its attestations revert. An operator schedules its own rotation (scheduleRotateOperator, line 568, signed by the new key) and the council executes it (executeRotateOperator, lines 619-645); with no council signatures it executes once the rotation's upper delay has passed, and council approval (Solady's code-first checker) shortens it to the lower delay (GovernanceCore lines 559-564).
+The address is an ERC-1967 proxy of 0xfe201939; its runtime matches the verified CredentialManager 0x4d098c7f except for 20-byte immutables and the domain separator (both runtimes are 22,801 bytes; ten 20-byte runs and one 32-byte run differ). submitNodeAttestationOnChain (line 660) delegatecalls the attestation facet's acceptAttestation (AttestationFacet lines 39-63), which recovers the packet signature with ECDSA.recover (CredentialManagerStorage line 216) and requires it to equal the claimed operator, then isOperator. Under EIP-8151 an operator with real code is not recovered and its attestations revert. An operator schedules its own rotation (scheduleRotateOperator, line 568, signed by the new key) and the council executes it (executeRotateOperator, lines 619-645); with no council signatures it executes once the rotation's upper delay has passed, and council approval (Solady's code-first checker) shortens it to the lower delay (GovernanceCore lines 559-564).
 
 ### Checks
 

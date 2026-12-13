@@ -14,7 +14,7 @@ contract:
   address: '0x053f89ea3020e1cdf41f3671ed2cab0b7eeaeb22'
   name: LegionPreLiquidSaleV1
   project: legion
-  code: bytecode
+  code: verified
   code_url: https://etherscan.io/address/0x053f89ea3020e1cdf41f3671ed2cab0b7eeaeb22#code
   copies: 47
   family: 250c395d3bcb6c4ea2db9c08d47a5ff3
@@ -274,6 +274,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: invest, claim and withdrawExcessCapital call _verifyValidPosition, which requires recover == legionSigner (line 1019); the signer is re-synced from Legion's registry, whose owner is the bouncer"
   claims: "db7b3987a86d68f24684995d426c0b3574350b4f92210a06d5644c4c5ae8c7c6"
+- who: "skylenet:T-01a26bac-af94-7449-be75-3f3557f17c7c, Z.ai GLM"
+  date: 2026-12-12
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the sale's invest, claim and withdraw all check Legion's signature by precompile recovery; the signer is code-less, nothing is invested and the sync path is read"
+  claims: "42521d0806b1c7f72fa72c1af52ba965d6df712d0ff7b87c4df68a40977080db"
 related: []
 ---
 

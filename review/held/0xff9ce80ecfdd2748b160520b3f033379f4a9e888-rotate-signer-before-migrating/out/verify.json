@@ -1,0 +1,11 @@
+{
+ "verdict": "accept",
+ "class": "",
+ "reason": "Every claim re-ran ok at the block: the lock approval recovers to the stored signer, the owner Safe holds the setter, and the dormancy nonce chain holds.",
+ "notes": [
+  "Demoted to candidate per the gate: a card added in review must be confirmed later by someone other than its filer."
+ ],
+ "claims": "d5e15af5aedd77d339d7d770de4b260d14ce5db5f75ee79ebffe406f64e509a8",
+ "model": "another model, from --prepare",
+ "at": "2026-12-13T09:59:23Z"
+}

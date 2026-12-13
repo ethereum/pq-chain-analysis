@@ -12,7 +12,8 @@ as_of: 2026-11-18
 block: 26438999
 contract:
   address: '0x2cefc46a56d1ae8435c8437909f79613eb39d2d0'
-  code: bytecode
+  name: "BaseV1Pair"
+  code: verified
   code_url: https://etherscan.io/address/0x2cefc46a56d1ae8435c8437909f79613eb39d2d0#code
   copies: 2
   family: fe3636332cdfd903badef41224904192
@@ -133,6 +134,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: permit recovers by ecrecover and requires the owner (compare, permit-reverts), no 1626ba7e; approve works by direct call; supply 1,000 all at the zero address."
   claims: "94890716d3a1b67344bcd5641d3695121497faec53c7e64c44f801cdb2fad709"
+- who: "skylenet:T-01a26bac-af94-7449-be75-3f3557f17c7c, Z.ai GLM"
+  date: 2026-12-12
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: permit's all-gas recovery bound to the owner argument with its INVALID_SIGNATURE revert, the absent ERC-1271 selector, the direct approve and the zero holdings are all checked"
+  claims: "6c14e99a24f70e301de806906c464bd5bd9ce8b5e7b8c16540b00a9572b69afd"
 related: []
 ---
 
@@ -150,7 +157,7 @@ This USDC/MINTS pool token takes an approval by an ECDSA-signed permit or by a d
 
 ### Mechanism
 
-Unverified bytecode. permit(owner,spender,value,deadline,v,r,s) builds an EIP-712 digest (0x1901 prefix), calls the ecrecover precompile (address 1) with all remaining gas (GAS then STATICCALL at 0x1dad), and requires the result to be non-zero and equal to owner (EQ at 0x1df4), else reverts with 'BaseV1: INVALID_SIGNATURE'; a permit call with a junk signature reverts with that text at the block. On success it writes allowance[owner][spender]. approve(spender,value) sets the caller's allowance with no signature. The pool's totalSupply is 1,000 and the zero address holds all of it (the minimum liquidity locked at the first mint), so no holder exists at the block; mint(address) is callable and reverts 'ILM' only because nothing was deposited, so a new liquidity provider would become a holder.
+The code was read from bytecode. permit(owner,spender,value,deadline,v,r,s) builds an EIP-712 digest (0x1901 prefix), calls the ecrecover precompile (address 1) with all remaining gas (GAS then STATICCALL at 0x1dad), and requires the result to be non-zero and equal to owner (EQ at 0x1df4), else reverts with 'BaseV1: INVALID_SIGNATURE'; a permit call with a junk signature reverts with that text at the block. On success it writes allowance[owner][spender]. approve(spender,value) sets the caller's allowance with no signature. The pool's totalSupply is 1,000 and the zero address holds all of it (the minimum liquidity locked at the first mint), so no holder exists at the block; mint(address) is callable and reverts 'ILM' only because nothing was deposited, so a new liquidity provider would become a holder.
 
 ### Checks
 

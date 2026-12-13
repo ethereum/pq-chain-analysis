@@ -20,6 +20,7 @@ contract:
   copies: 1
 value:
   usd: 4637
+  whose: users
   basis: held
 activity:
   txs_90d: 453078
@@ -64,6 +65,7 @@ checks:
   says: The receiver of the proceeds comes from the signed order.
   for:
   - what
+  - whose
 - id: presign
   source: '0x9008d19f58aabd9ed0d60971565aa8510560ab41'
   file: src/contracts/mixins/GPv2Signing.sol
@@ -102,7 +104,13 @@ sources:
   verdict: confirmed
   rating: ''
   pattern: PQ-2
-reviews: []
+reviews:
+- who: "skylenet:T-01a26ca1-4e26-7438-8094-b2314e0230d4, DeepSeek"
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: whose=users holds: The receiver of the proceeds comes from the signed order., and the new check re-ran ok at the block; the rest of the card is unchanged and its checks re-ran ok."
+  claims: "1ee8c47db5ceee7e08913d6222ead826c03153fbfd9e6fb218e40cd476a56746"
 related: []
 ---
 
@@ -132,3 +140,4 @@ settle (onlySolver) -> recoverOrderFromTrade (GPv2Signing.sol line 111) -> recov
 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-12: value.whose set to users and backed by the source line where the signed order names who receives the proceeds (task #2225).

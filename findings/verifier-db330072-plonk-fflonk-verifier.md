@@ -21,6 +21,7 @@ contract:
   upgradeable: 'no'
 value:
   usd: 10002
+  whose: users
   basis: escrow
 activity:
   txs_90d: 0
@@ -197,6 +198,7 @@ checks:
   says: ETH the vault holds for all chains, in wei; at least the sum counted here.
   for:
   - notes
+  - whose
 - id: escrow-feed-eth-usd-pair
   call: '0x5f4ec3df9cbd43714fe2740f5e3616155c5b8419'
   fn: description()(string)
@@ -243,6 +245,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Bridgehub enumeration: only chains 61166 name it via getVerifier, all settle on L1; their tracker chainBalances at repo prices sum to 10,002 USD, equal to value.usd"
   claims: "14171c134e18551bf06004f0d3040c8ab4405a9923516894ecb4a3ee7e662385"
+- who: "skylenet:T-01a26d6e-b342-73c9-916e-f51c5f3dc32d, DeepSeek"
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: whose=users holds: ETH the vault holds for all chains, in wei; at least the sum counted here., and the new check re-ran ok at the block; the rest of the card is unchanged and its checks re-ran ok."
+  claims: "24b3154757fd2f7b38b2acbcdbf13a6ce5ea9a81fadfc99fa66740d604916fa3"
 related: []
 ---
 
@@ -274,3 +282,4 @@ The verification entry runs loadProof, initializeTranscript, verifyQuotientEvalu
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-22: reviewed again and rewritten from checks that were re-run.
 - 2026-12-09: valued by escrow: its chains' balances in the shared vault, $10,002.
+- 2026-12-13: whose: users (task #2283).

@@ -21,6 +21,7 @@ contract:
   upgradeable: 'no'
 value:
   usd: 25850916
+  whose: users
   basis: escrow
 activity:
   txs_90d: 869
@@ -355,6 +356,7 @@ checks:
   says: LUSD held by Scroll's standard ERC20 gateway, in raw token units.
   for:
   - notes
+  - whose
 sources:
 - study: top-callers-classification
   who: hand classification (Claude Opus agents reading verified source and bytecode)
@@ -399,6 +401,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: ScrollChain verifier() -> 0x4cea3e86, version 10 (latest and at batch 520,996) -> 0xb1541712, plonkVerifier() = this; repo valuer sums messenger+4 gateways to 25,850,916 USD, matching value.usd"
   claims: "a9093696c08b0ccacfdd7ae3d3c9e3fe3384857c71ae292b420ae6352ae0fa93"
+- who: "skylenet:T-01a26d6e-b342-73c9-916e-f51c5f3dc32d, DeepSeek"
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: whose=users holds: LUSD held by Scroll's standard ERC20 gateway, in raw token units., and the new check re-ran ok at the block; the rest of the card is unchanged and its checks re-ran ok."
+  claims: "52b2461128fcf360ed321bc5cf9c72e50dbbd726e14205006d2ac78f5208a536"
 related: []
 ---
 
@@ -430,3 +438,4 @@ OpenVmHalo2Verifier.verify (OpenVmHalo2Verifier.sol line 61) checks lengths and 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-22: reviewed again and rewritten from checks that were re-run.
 - 2026-12-09: value set from 0 held to the Scroll bridge escrow this verifier guards ($25,850,916).
+- 2026-12-13: whose: users (task #2283).

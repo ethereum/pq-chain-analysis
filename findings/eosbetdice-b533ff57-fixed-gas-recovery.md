@@ -19,6 +19,7 @@ contract:
   upgradeable: 'no'
 value:
   usd: 0
+  whose: users
   basis: held
 activity:
   txs_90d: 0
@@ -92,6 +93,7 @@ checks:
   for:
   - evidence-1
   - what
+  - whose
 - id: refunds-on
   call: '0xb533ff572f5e33d04d02b149e7dcfe980e424c63'
   fn: REFUNDSACTIVE()(bool)
@@ -221,6 +223,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: EOSBetDice (verified): safer_ecrecover (line 965) gives the Oraclize proof's recovery a fixed 3,000 gas inside __callback, and the result decides roll or refund; no upgrade or gas setter. Re-rated ..."
   claims: "4475414900df3da7450b2ad1a998dcb51d411e713a4f58743b065b0e4e0be18e"
+- who: "skylenet:T-01a26ca1-4e26-7438-8094-b2314e0230d4, DeepSeek"
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: whose=users holds: on a failed proof, with refunds on, the player gets the stake back, and the new check re-ran ok at the block; the rest of the card is unchanged and its checks re-ran ok."
+  claims: "c38118606e3ee8ecdba73a5a0cff1eb5384e96884f112c1dd10254c25315c51c"
 related: []
 ---
 
@@ -253,3 +261,4 @@ play (lines 1679-1717) takes a bet, asks Oraclize for 30 random bytes with a Led
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
+- 2026-12-12: value.whose set to users and backed by the refund path's own source line (task #2225).

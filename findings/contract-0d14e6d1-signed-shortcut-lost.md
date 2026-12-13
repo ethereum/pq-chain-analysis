@@ -12,7 +12,8 @@ as_of: 2026-11-18
 block: 26438999
 contract:
   address: '0x0d14e6d1b102c18ae470b5b1614c19afd2ebe3a2'
-  code: bytecode
+  name: "NoihoMonero"
+  code: verified
   code_url: https://etherscan.io/address/0x0d14e6d1b102c18ae470b5b1614c19afd2ebe3a2#code
   copies: 2
   family: 3988db80167554d2bdd210745013ef76
@@ -129,6 +130,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim is backed by simulated calls and reads: a permit signed by another key reverts with ERC2612InvalidSigner naming the recovered signer and the owner, a direct approve succeeds, no ERC-1271 selector is present, name() is NoihoMonero, and the owner holds the whole supply of 1e18. It stays a candidate on unverified code."
   claims: "256345042950761648f6fd7f563ed691f648c98ebeaf94a0e8b89d543d42c9ee"
+- who: "skylenet:T-01a26bac-af94-7449-be75-3f3557f17c7c, Z.ai GLM"
+  date: 2026-12-12
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: permit's ECDSA-only revert naming the recovered signer, the absent ERC-1271 selector and the direct approve are all checked at the block"
+  claims: "6f200e56c16f0d1747cf94ebd3bd1e7bed000758ff152d1b9f1c2eac00118acb"
 related: []
 ---
 
@@ -144,7 +151,7 @@ The NoihoMonero token lets a holder approve a spender by an ECDSA-signed permit 
 
 ### Mechanism
 
-Unverified code (15,001 bytes) with the ERC-20 selectors, permit (0xd505accf), nonces, DOMAIN_SEPARATOR and eip712Domain, plus LayerZero OFT functions; endpoint() is 0x1a44076050125825900e736c501f859c50fe728c and token() is the address itself. permit checks the deadline, builds the EIP-712 digest with the owner's nonce, recovers the signer with the ecrecover precompile and reverts with ERC2612InvalidSigner(signer, owner) unless it equals owner. A permit call at the block with a signature by private key 1 reverts with 0x4b800e46 carrying the recovered address 0xd6ee...15bd and the owner. The code holds no ERC-1271 selector, so a holder with real code has no signed path. approve from the owner returns true without a signature. owner() is 0x20809f68...3b0, which holds the entire supply of 1e18 base units (12 decimals).
+The code (15,001 bytes) was read from bytecode; it has the ERC-20 selectors, permit (0xd505accf), nonces, DOMAIN_SEPARATOR and eip712Domain, plus LayerZero OFT functions; endpoint() is 0x1a44076050125825900e736c501f859c50fe728c and token() is the address itself. permit checks the deadline, builds the EIP-712 digest with the owner's nonce, recovers the signer with the ecrecover precompile and reverts with ERC2612InvalidSigner(signer, owner) unless it equals owner. A permit call at the block with a signature by private key 1 reverts with 0x4b800e46 carrying the recovered address 0xd6ee...15bd and the owner. The code holds no ERC-1271 selector, so a holder with real code has no signed path. approve from the owner returns true without a signature. owner() is 0x20809f68...3b0, which holds the entire supply of 1e18 base units (12 decimals).
 
 ### Checks
 
@@ -152,7 +159,7 @@ Unverified code (15,001 bytes) with the ERC-20 selectors, permit (0xd505accf), n
 - Ruled out: an ERC-1271 path for holders with code: the selector 0x1626ba7e does not occur in the runtime code.
 - Ruled out: a fixed gas amount: every STATICCALL in the disassembly takes its gas from the GAS opcode, the recovery included.
 - Ruled out: a rated issue: the code has one ecrecover, inside permit; nothing is locked when permit stops for one holder.
-- Ruled out: a project slug: the code is unverified and nothing read names the team, so no project is set.
+- Ruled out: a project slug: nothing read names the team, so no project is set.
 - Ruled out: one more address runs this code; its state is its own and is not described here.
 
 ### History

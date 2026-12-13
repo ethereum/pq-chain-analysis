@@ -13,7 +13,8 @@ as_of: 2026-11-18
 block: 26438999
 contract:
   address: '0xc448f7d8745e6bc30bb2b54ffdc1b8f9534d2c6b'
-  code: bytecode
+  name: "N2MERC721A"
+  code: verified
   code_url: https://etherscan.io/address/0xc448f7d8745e6bc30bb2b54ffdc1b8f9534d2c6b#code
   copies: 897
   family: 82ef4795d9a1a7933140d72f821fa736
@@ -121,6 +122,12 @@ reviews:
   note: 're-rated: Unverified NFTs2Me clone: an optional fee waiver is gated by a signer fixed in the implementation,
     no rotation; the owner withdraws without a signature: liveness. Re-rated MEDIUM to INFORMATIONAL, PQ-17. Refuter
     agreed.'
+- who: "skylenet:T-01a26bac-af94-7449-be75-3f3557f17c7c, Z.ai GLM"
+  date: 2026-12-12
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the fee waiver's fixed-signer ECDSA check read in verified source, the owner's alternative signature, the code-less signer and the owner-only withdraw are checked"
+  claims: "5cb2318672cd276910a5083af939503ebfa9fe1ddfd137776c6cb0c431feb712"
 related: []
 ---
 

@@ -12,7 +12,8 @@ as_of: 2026-11-18
 block: 26438999
 contract:
   address: '0x130dbc285fbdd65ac70b4a1d7a6b8485e65e6ab1'
-  code: bytecode
+  name: "Wrapped777"
+  code: verified
   code_url: https://etherscan.io/address/0x130dbc285fbdd65ac70b4a1d7a6b8485e65e6ab1#code
   copies: 15
   family: f07b80cc5ba3c1c377f027b9b51ac08d
@@ -133,6 +134,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: eth_call at the block: permit with the owner's ECDSA signature succeeds, with another owner reverts Permit INVALID_SIG; no ERC-1271 selector; approve from a plain account returns true"
   claims: "cd02d17dec1d7d22d885590e292a76ec3eb7f758bc37a43f2ff78be5e553983d"
+- who: "skylenet:T-01a26bac-af94-7449-be75-3f3557f17c7c, Z.ai GLM"
+  date: 2026-12-12
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the live signed permit, its owner-bound revert, both absent ERC-1271 selectors and the direct approve are checked; the zero supply is stated and checked"
+  claims: "73956fd4d7f192abfe90d0a2cc25f40e750f9608de3279271c537863f5825c48"
 related: []
 ---
 
@@ -149,7 +156,7 @@ CRV777 wraps Curve DAO Token and lets a holder approve a spender by a signed per
 
 ### Mechanism
 
-Unverified bytecode. permit (selector 0xd505accf) checks the deadline (EXPIRED), increments nonces[owner], hashes the Uniswap V2 permit typehash 0x6e71edae... with owner, spender, value, nonce and deadline under the constant domain separator 0xb8bfff30..., and STATICCALLs the precompile forwarding all gas (GAS STATICCALL at 0x15bd). It then requires the recovered address to be non-zero and equal to owner, else reverts with 'Permit INVALID_SIG'. Executed at the block with eth_call: a permit signed by a fresh EOA key (0x367e7b6e...) for owner 0x367e7b6e... succeeds; the same signature with owner 0x...dead reverts with Permit INVALID_SIG. approve(address,uint256) called from that EOA returns true with no signature. Under EIP-8151 an owner whose account has real code makes ecrecover return nothing, so permit reverts for it; approve stays open.
+The code was read from bytecode. permit (selector 0xd505accf) checks the deadline (EXPIRED), increments nonces[owner], hashes the Uniswap V2 permit typehash 0x6e71edae... with owner, spender, value, nonce and deadline under the constant domain separator 0xb8bfff30..., and STATICCALLs the precompile forwarding all gas (GAS STATICCALL at 0x15bd). It then requires the recovered address to be non-zero and equal to owner, else reverts with 'Permit INVALID_SIG'. Executed at the block with eth_call: a permit signed by a fresh EOA key (0x367e7b6e...) for owner 0x367e7b6e... succeeds; the same signature with owner 0x...dead reverts with Permit INVALID_SIG. approve(address,uint256) called from that EOA returns true with no signature. Under EIP-8151 an owner whose account has real code makes ecrecover return nothing, so permit reverts for it; approve stays open.
 
 ### Checks
 

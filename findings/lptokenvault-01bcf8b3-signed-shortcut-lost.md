@@ -13,7 +13,7 @@ block: 26438999
 contract:
   address: '0x01bcf8b3c8b7889c5a753c3d7a43e394399290c4'
   name: LpTokenVault
-  code: bytecode
+  code: verified
   code_url: https://etherscan.io/address/0x01bcf8b3c8b7889c5a753c3d7a43e394399290c4#code
   copies: 16
   family: 8d47ddd0d854d62072630ec49e4c288f
@@ -153,6 +153,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: permit recovers via ECDSA and requires signer == owner (ERC20PermitBase.sol:136-139), only a deadline guard (131), so live; OZ approve (ERC20.sol:120-124) stays; no 1271"
   claims: "6f9f8a1c12a8890ad3dd2894e01971e449da9861b0ff669719f1323cf3e92297"
+- who: "skylenet:T-01a26bac-af94-7449-be75-3f3557f17c7c, Z.ai GLM"
+  date: 2026-12-12
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: permit's owner-bound recovery and its only guards are read in the verified LpTokenVault source, with both absent ERC-1271 selectors and the direct approve"
+  claims: "dcf3fed4a1e5c24182b59d941bfac90d86ad6253dbc083b269b78d35c94aaa6a"
 related: []
 ---
 

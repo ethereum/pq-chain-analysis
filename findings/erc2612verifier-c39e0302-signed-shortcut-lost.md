@@ -105,6 +105,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim is backed: permit recovers with ECDSA and requires the account's owner() (103-108), approve sets the same approval on the owner's direct call (68-73), the cited permit was sent by a third party for an account owned by another key, and the verified source names the verifier CIAN (line 12)."
   claims: "3299588ca6de6217ef7b6065050f90d12e041344469fdb35d647f171e51aae8d"
+- who: "parithosh:01a25f3a-cd7a, Zhipu (GLM)"
+  date: 2026-12-12
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: permit recovers with ECDSA and requires OwnableUpgradeable(account).owner() == recovered (ERC2612Verifier.sol:103-108), while approve and revoke write the same approvals from the owner's direct call with no signature (lines 62-75, 53-60); the cited real permit succeeded with a third-party sender and the recovered address equal to the named account's owner at the prior block; the source names CIAN.ERC2612Verifier"
+  claims: "3299588ca6de6217ef7b6065050f90d12e041344469fdb35d647f171e51aae8d"
 related: []
 ---
 

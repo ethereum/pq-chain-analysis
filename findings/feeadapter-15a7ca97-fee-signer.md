@@ -22,6 +22,7 @@ contract:
   admin: '0xa02a88f0bbd47045001bd460ad186c30f9a974d6'
 value:
   usd: 0
+  whose: users
   basis: held
 activity:
   txs_90d: 0
@@ -67,6 +68,7 @@ checks:
   says: Token fees go to Everclear's feeRecipient.
   for:
   - evidence-2
+  - whose
 - id: spoke
   source: '0x15a7ca97d1ed168fb34a4055cefa2e2f9bdb6c75'
   file: src/contracts/intent/FeeAdapter.sol
@@ -88,7 +90,13 @@ sources:
   by: ai-assisted
   verdict: confirmed
   rating: LOW
-reviews: []
+reviews:
+- who: "skylenet:T-01a26d6e-b342-73c9-916e-f51c5f3dc32d, DeepSeek"
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: whose=users holds: Token fees go to Everclear's feeRecipient., and the new check re-ran ok at the block; the rest of the card is unchanged and its checks re-ran ok."
+  claims: "aea6c14435cf01945627578e2bfe86be6e5d87519ca6b035aa0cc31e14a430ac"
 related: []
 ---
 
@@ -117,3 +125,4 @@ Intent creation calls _handleFees (lines 394-418). At line 402 it calls _verifyS
 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-13: whose: users (task #2283).

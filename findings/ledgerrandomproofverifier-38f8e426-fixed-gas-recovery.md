@@ -2,7 +2,7 @@
 id: ledgerrandomproofverifier-38f8e426-fixed-gas-recovery
 format: 2
 title: LedgerRandomProofVerifier's fixed 3,000 gas recovery breaks every proof
-status: confirmed
+status: candidate
 severity: CRITICAL
 justification: Each recovery gets a fixed 3,000 gas, below the 6,100 it will cost, and no function changes it or
   upgrades the code.
@@ -187,6 +187,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: gas3000 (LedgerRandomProofVerifier.sol:969) and gasbyte re-run: safer_ecrecover's call(3000, 1, ...) is the only recovery, every proof reaches it (step5), and no setter or upgrade changes it"
   claims: "e36b4a3c607d90bdd10473b729a1c32404be97688c70fb03ff116792931ac740"
+- who: "skylenet:T-01a26ca1-4e26-7438-8094-b2314e0230d4, DeepSeek"
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: candidate: every stated claim holds; value.whose could not be established from the code and the chain, so it is empty and the open question records what is missing."
+  claims: "86f4c884bd65b7391b9974c7fef20c00ba55e5d93621c2da3742da903296c99e"
 related: []
 ---
 
@@ -215,3 +221,7 @@ external_oraclize_randomDS_proofVerify (line 1098, onlyWhitelisted, line 1044) r
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
 - 2026-12-09: confirmed at block 26,438,999 for #884: safer_ecrecover's call(3000, 1, ...) (line 969, bytes 6001610bb8f1 in the runtime code) is the only recovery and every proof reaches it; the EIP-1967 implementation and admin slots are zero, no upgradeTo, and setWhiteListed only gates callers, so the gas cannot change. Which contracts are whitelisted stays unreadable from bytecode, and nothing on the card rests on it.
+
+### Questions
+
+- Whose money is at stake? The verifier holds nothing and only whitelisted callers use it; no check shows whose funds those callers move.

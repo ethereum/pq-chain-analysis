@@ -13,7 +13,8 @@ as_of: 2026-11-18
 block: 26438999
 contract:
   address: '0x000a44d75fb43f9f51d2b01e5318d2d14281a3ec'
-  code: bytecode
+  name: "Distributor"
+  code: verified
   code_url: https://etherscan.io/address/0x000a44d75fb43f9f51d2b01e5318d2d14281a3ec#code
   copies: 3
   family: c863ba7800d32ce0a92d4e1e6bb3b5cf
@@ -155,6 +156,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, cmd:python3 -I /home/user/glm-reader glm-5.3-flash-uncensored {prompt} {folder}: cmp+rec show claim recovers via precompile and requires the fixed key 0xd7cb...36a5; dispatch and no-setsigner show no function replaces it; signer-eoa shows the key signs today \u2014 PQ-17 fits."
   claims: "23b56e24f6d9856fcdbaa0e792b41a4914985d3f57b0f9a1cba2abc9ae0eb2d0"
+- who: "skylenet:T-01a26bac-af94-7449-be75-3f3557f17c7c, Z.ai GLM"
+  date: 2026-12-12
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the fixed key's recovery, the setter-free dispatcher and the owner's withdrawal path are all checked at the block; only the key's move to code stops claims"
+  claims: "8cbde49552bfebed948500cb8f4b61d9659eeb11a1c1d4f43f2bc37dcb0cbadf"
 related: []
 ---
 
@@ -171,7 +178,7 @@ This distributor pays token claims only when one key, fixed in its code, signs t
 
 ### Mechanism
 
-Unverified code; read from bytecode. claim(address,address,uint256,bytes) (selector 0xc7537f36) rejects a zero token and a zero amount, builds an EIP-712 digest (domain name Distributor, version 1) over the two addresses and the amount, recovers it through the ecrecover precompile with all remaining gas (GAS STATICCALL at 0xbc0), and requires the result to equal the constant 0xd7cb7f79...36a5 pushed from the code (PUSH32 at 0x339), else InvalidSignature. It then reads claimed[a][b], pays the difference between the signed cumulative amount and what was claimed, and stores the new total. signer() returns the same constant. The dispatcher has eight selectors only: owner, emergencyWithdraw, claim, transferOwnership, claimed, signer, renounceOwnership, eip712Domain; none sets the key. emergencyWithdraw(address,uint256) is onlyOwner and transfers the token to the owner. The owner is an account without code.
+The code was read from bytecode. claim(address,address,uint256,bytes) (selector 0xc7537f36) rejects a zero token and a zero amount, builds an EIP-712 digest (domain name Distributor, version 1) over the two addresses and the amount, recovers it through the ecrecover precompile with all remaining gas (GAS STATICCALL at 0xbc0), and requires the result to equal the constant 0xd7cb7f79...36a5 pushed from the code (PUSH32 at 0x339), else InvalidSignature. It then reads claimed[a][b], pays the difference between the signed cumulative amount and what was claimed, and stores the new total. signer() returns the same constant. The dispatcher has eight selectors only: owner, emergencyWithdraw, claim, transferOwnership, claimed, signer, renounceOwnership, eip712Domain; none sets the key. emergencyWithdraw(address,uint256) is onlyOwner and transfers the token to the owner. The owner is an account without code.
 
 ### Checks
 
