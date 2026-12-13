@@ -131,3 +131,130 @@ at	key	who	step	outcome	detail
 2026-12-13T06:39:22Z	signed-shortcut-lost|0x47e59e2ff346fb686fe42afe75e1f16c81650fe0	reader-87	author	finding	confirmed INFORMATIONAL PQ-19 as collectiontoken-47e59e2f-signed-shortcut-lost
 2026-12-13T06:39:30Z	signed-shortcut-lost|0x47e59e2ff346fb686fe42afe75e1f16c81650fe0	reader-87	reader	re-rated	PQ-19 INFORMATIONAL: permit recovers with ECDSA alone and approve still works for the holder; reader correction after the local gate: the contract name (CollectionToken, from the source line of the code the clone runs) is stated with its source check; the refuter agreed on the earlier draft, kept as refute-before-edit.json.
 2026-12-13T06:40:33Z	signed-shortcut-lost|0x47e59e2ff346fb686fe42afe75e1f16c81650fe0	reader-87	file	re-rated	findings/collectiontoken-47e59e2f-signed-shortcut-lost.md
+2026-12-13T06:47:07Z	signed-shortcut-lost|0x4cae64282a66597813399d4863744fefeefaff57	reader-87	take		
+2026-12-13T06:47:07Z	signed-shortcut-lost|0x4e3702a319073546a8ef724ae0e91ea103258111	reader-87	take		
+2026-12-13T06:47:07Z	signed-shortcut-lost|0x60ccefd60ba522f9221f122bb80a1e8cbab9285f	reader-87	take		
+2026-12-13T06:47:07Z	signed-shortcut-lost|0x647fbb5a94dcaffcc16773d69921abc855a4a59a	reader-87	take		
+2026-12-13T06:47:07Z	signed-shortcut-lost|0x696fb7c32843711bafabedc89a87c5bb398d6cca	reader-87	take		
+2026-12-13T06:47:07Z	signed-shortcut-lost|0x75deb5de00172fadaff13e6385d32da66fc61aaf	reader-87	take		
+2026-12-13T06:47:07Z	signed-shortcut-lost|0x76439e97416e568990334d67433fda60fac1984e	reader-87	take		
+2026-12-13T06:47:07Z	signed-shortcut-lost|0x7dda387d56184be0b03d4872c519226a43ec3e35	reader-87	take		
+2026-12-13T06:47:07Z	signed-shortcut-lost|0x86e7f83b2301170d1c16c1b702e4b1b876cf3eb1	reader-87	take		
+2026-12-13T06:47:07Z	signed-shortcut-lost|0x88fa0c1fe4ce01f620d4bef2768c8b2816751424	reader-87	take		
+2026-12-13T06:47:07Z	signed-shortcut-lost|0x8eaa7e5cff481fca14bc8355fc22cd6168474ae0	reader-87	take		
+2026-12-13T06:47:07Z	signed-shortcut-lost|0x915a22a152654714fceca3f4704fcf6bd314624c	reader-87	take		
+2026-12-13T06:47:07Z	signed-shortcut-lost|0x933661d99992125bafa757bd959538b62a826ee9	reader-87	take		
+2026-12-13T06:47:07Z	signed-shortcut-lost|0x9a2bc2bdca7c2a311f5f8a3b3ef00bfbc25b1582	reader-87	take		
+2026-12-13T06:47:07Z	signed-shortcut-lost|0xa5dbaae3dad2784d6b61ef56f934768efe9d1336	reader-87	take		
+2026-12-13T06:47:07Z	signed-shortcut-lost|0xb352c96ceb4189b9801817243eb4887adf241905	reader-87	take		
+2026-12-13T06:47:07Z	signed-shortcut-lost|0xb5b3535d78535b39c2094cd5f9ab442dacdc2a7b	reader-87	take		
+2026-12-13T06:47:07Z	signed-shortcut-lost|0xb5cd090010d4735f18306eb680d898ef9f36f044	reader-87	take		
+2026-12-13T06:47:07Z	signed-shortcut-lost|0xb6b50cab86cf90f33fa71cb5b20f4515f7653558	reader-87	take		
+2026-12-13T06:47:07Z	signed-shortcut-lost|0xb6dc5e5f5b6f8cc25243c7966708785b7273d72f	reader-87	take		
+2026-12-13T06:48:29Z	signed-shortcut-lost|0x76439e97416e568990334d67433fda60fac1984e	a-0x76439e97	author	not-affected	not-affected
+2026-12-13T06:48:59Z	signed-shortcut-lost|0x88fa0c1fe4ce01f620d4bef2768c8b2816751424	a-0x88fa0c1f	author	not-affected	not-affected
+2026-12-13T06:49:01Z	signed-shortcut-lost|0x647fbb5a94dcaffcc16773d69921abc855a4a59a	a-0x647fbb5a	author	not-affected	not-affected
+2026-12-13T06:49:02Z	signed-shortcut-lost|0x7dda387d56184be0b03d4872c519226a43ec3e35	a-0x7dda387d	author	finding	confirmed INFORMATIONAL PQ-19 as spectretoken-7dda387d-signed-shortcut-lost
+2026-12-13T06:49:03Z	signed-shortcut-lost|0x8eaa7e5cff481fca14bc8355fc22cd6168474ae0	a-0x8eaa7e5c	author	finding	confirmed INFORMATIONAL PQ-19 as uoeth-8eaa7e5c-signed-shortcut-lost
+2026-12-13T06:49:07Z	signed-shortcut-lost|0xb6dc5e5f5b6f8cc25243c7966708785b7273d72f	a-0xb6dc5e5f	author	finding	candidate INFORMATIONAL PQ-19 as contract-b6dc5e5f-signed-shortcut-lost
+2026-12-13T06:49:24Z	signed-shortcut-lost|0x4cae64282a66597813399d4863744fefeefaff57	a-0x4cae6428	author	finding	confirmed INFORMATIONAL PQ-19 as linktoken-4cae6428-signed-shortcut-lost
+2026-12-13T06:49:27Z	signed-shortcut-lost|0x933661d99992125bafa757bd959538b62a826ee9	a-0x933661d9	author	finding	candidate INFORMATIONAL PQ-19 as contract-933661d9-signed-shortcut-lost
+2026-12-13T06:49:32Z	signed-shortcut-lost|0x60ccefd60ba522f9221f122bb80a1e8cbab9285f	a-0x60ccefd6	author	finding	confirmed INFORMATIONAL PQ-19 as sttaosy-60ccefd6-signed-shortcut-lost
+2026-12-13T06:49:33Z	signed-shortcut-lost|0xb352c96ceb4189b9801817243eb4887adf241905	a-0xb352c96c	author	finding	confirmed INFORMATIONAL PQ-19 as liquiditygaugev6-b352c96c-signed-shortcut-lost
+2026-12-13T06:49:37Z	signed-shortcut-lost|0xb5cd090010d4735f18306eb680d898ef9f36f044	a-0xb5cd0900	author	finding	confirmed INFORMATIONAL PQ-19 as pendleaurawstethankreth-b5cd0900-signed-shortcut-lost
+2026-12-13T06:49:48Z	signed-shortcut-lost|0x4e3702a319073546a8ef724ae0e91ea103258111	a-0x4e3702a3	author	not-affected	not-affected
+2026-12-13T06:49:48Z	signed-shortcut-lost|0xa5dbaae3dad2784d6b61ef56f934768efe9d1336	a-0xa5dbaae3	author	finding	confirmed INFORMATIONAL PQ-19 as poohgov-a5dbaae3-signed-shortcut-lost
+2026-12-13T06:49:51Z	signed-shortcut-lost|0xb6b50cab86cf90f33fa71cb5b20f4515f7653558	a-0xb6b50cab	author	finding	confirmed INFORMATIONAL PQ-19 as sovereigncoin-b6b50cab-signed-shortcut-lost
+2026-12-13T06:50:00Z	signed-shortcut-lost|0x75deb5de00172fadaff13e6385d32da66fc61aaf	a-0x75deb5de	author	finding	confirmed INFORMATIONAL PQ-19 as ioctoken-75deb5de-signed-shortcut-lost
+2026-12-13T06:50:00Z	signed-shortcut-lost|0x9a2bc2bdca7c2a311f5f8a3b3ef00bfbc25b1582	a-0x9a2bc2bd	author	finding	confirmed INFORMATIONAL PQ-19 as shinygovernor-9a2bc2bd-signed-shortcut-lost
+2026-12-13T06:50:03Z	signed-shortcut-lost|0x915a22a152654714fceca3f4704fcf6bd314624c	a-0x915a22a1	author	finding	confirmed INFORMATIONAL PQ-19 as itemmaininterface-915a22a1-signed-shortcut-lost
+2026-12-13T06:50:13Z	signed-shortcut-lost|0x86e7f83b2301170d1c16c1b702e4b1b876cf3eb1	a-0x86e7f83b	author	finding	candidate INFORMATIONAL PQ-19 as contract-86e7f83b-signed-shortcut-lost
+2026-12-13T06:50:18Z	signed-shortcut-lost|0xb5b3535d78535b39c2094cd5f9ab442dacdc2a7b	a-0xb5b3535d	author	finding	confirmed INFORMATIONAL PQ-19 as sorbettofragola-b5b3535d-signed-shortcut-lost
+2026-12-13T06:50:19Z	signed-shortcut-lost|0x696fb7c32843711bafabedc89a87c5bb398d6cca	a-0x696fb7c3	author	finding	candidate INFORMATIONAL PQ-19 as contract-696fb7c3-signed-shortcut-lost
+2026-12-13T06:51:19Z	signed-shortcut-lost|0x7dda387d56184be0b03d4872c519226a43ec3e35	r-0x7dda387d	refuter	agree	
+2026-12-13T06:51:22Z	signed-shortcut-lost|0x915a22a152654714fceca3f4704fcf6bd314624c	r-0x915a22a1	refuter	agree	
+2026-12-13T06:51:24Z	signed-shortcut-lost|0x76439e97416e568990334d67433fda60fac1984e	r-0x76439e97	refuter	agree	
+2026-12-13T06:51:27Z	signed-shortcut-lost|0xb6dc5e5f5b6f8cc25243c7966708785b7273d72f	r-0xb6dc5e5f	refuter	agree	
+2026-12-13T06:51:28Z	signed-shortcut-lost|0x86e7f83b2301170d1c16c1b702e4b1b876cf3eb1	r-0x86e7f83b	refuter	agree	
+2026-12-13T06:51:28Z	signed-shortcut-lost|0x933661d99992125bafa757bd959538b62a826ee9	r-0x933661d9	refuter	agree	
+2026-12-13T06:51:30Z	signed-shortcut-lost|0x76439e97416e568990334d67433fda60fac1984e	r-0x76439e97	refuter	agree	
+2026-12-13T06:51:31Z	signed-shortcut-lost|0x75deb5de00172fadaff13e6385d32da66fc61aaf	r-0x75deb5de	refuter	agree	
+2026-12-13T06:51:33Z	signed-shortcut-lost|0x86e7f83b2301170d1c16c1b702e4b1b876cf3eb1	r-0x86e7f83b	refuter	agree	
+2026-12-13T06:51:33Z	signed-shortcut-lost|0xb6dc5e5f5b6f8cc25243c7966708785b7273d72f	r-0xb6dc5e5f	refuter	agree	
+2026-12-13T06:51:40Z	signed-shortcut-lost|0xb6b50cab86cf90f33fa71cb5b20f4515f7653558	r-0xb6b50cab	refuter	agree	
+2026-12-13T06:51:48Z	signed-shortcut-lost|0xb5cd090010d4735f18306eb680d898ef9f36f044	r-0xb5cd0900	refuter	agree	
+2026-12-13T06:51:48Z	signed-shortcut-lost|0xb6b50cab86cf90f33fa71cb5b20f4515f7653558	r-0xb6b50cab	refuter	agree	
+2026-12-13T06:51:50Z	signed-shortcut-lost|0xa5dbaae3dad2784d6b61ef56f934768efe9d1336	r-0xa5dbaae3	refuter	agree	
+2026-12-13T06:51:56Z	signed-shortcut-lost|0xb5b3535d78535b39c2094cd5f9ab442dacdc2a7b	r-0xb5b3535d	refuter	agree	
+2026-12-13T06:51:59Z	signed-shortcut-lost|0xb6b50cab86cf90f33fa71cb5b20f4515f7653558	r-0xb6b50cab	refuter	agree	
+2026-12-13T06:52:30Z	signed-shortcut-lost|0x696fb7c32843711bafabedc89a87c5bb398d6cca	r-0x696fb7c3	refuter	agree	
+2026-12-13T06:52:37Z	signed-shortcut-lost|0x696fb7c32843711bafabedc89a87c5bb398d6cca	r-0x696fb7c3	refuter	agree	
+2026-12-13T06:52:39Z	signed-shortcut-lost|0x4cae64282a66597813399d4863744fefeefaff57	r-0x4cae6428	refuter	agree	
+2026-12-13T06:52:40Z	signed-shortcut-lost|0x8eaa7e5cff481fca14bc8355fc22cd6168474ae0	r-0x8eaa7e5c	refuter	agree	
+2026-12-13T06:52:46Z	signed-shortcut-lost|0x8eaa7e5cff481fca14bc8355fc22cd6168474ae0	r-0x8eaa7e5c	refuter	agree	
+2026-12-13T06:52:51Z	signed-shortcut-lost|0x88fa0c1fe4ce01f620d4bef2768c8b2816751424	r-0x88fa0c1f	refuter	agree	
+2026-12-13T06:52:58Z	signed-shortcut-lost|0x647fbb5a94dcaffcc16773d69921abc855a4a59a	r-0x647fbb5a	refuter	agree	
+2026-12-13T06:53:00Z	signed-shortcut-lost|0x88fa0c1fe4ce01f620d4bef2768c8b2816751424	r-0x88fa0c1f	refuter	agree	
+2026-12-13T06:53:02Z	signed-shortcut-lost|0x60ccefd60ba522f9221f122bb80a1e8cbab9285f	r-0x60ccefd6	refuter	agree	
+2026-12-13T06:53:08Z	signed-shortcut-lost|0x60ccefd60ba522f9221f122bb80a1e8cbab9285f	r-0x60ccefd6	refuter	agree	
+2026-12-13T06:53:08Z	signed-shortcut-lost|0x647fbb5a94dcaffcc16773d69921abc855a4a59a	r-0x647fbb5a	refuter	agree	
+2026-12-13T06:53:14Z	signed-shortcut-lost|0xb352c96ceb4189b9801817243eb4887adf241905	r-0xb352c96c	refuter	agree	
+2026-12-13T06:53:16Z	signed-shortcut-lost|0x9a2bc2bdca7c2a311f5f8a3b3ef00bfbc25b1582	r-0x9a2bc2bd	refuter	disagree	what-3: the author's log checks cover 58,000 blocks (26,381,000 to 26,438,999), not 60,000; the card should say 58,000 or that a proposal stays open at most 57,600 blocks (delay 7,200 + period 50,400)
+2026-12-13T06:53:26Z	signed-shortcut-lost|0x9a2bc2bdca7c2a311f5f8a3b3ef00bfbc25b1582	r-0x9a2bc2bd	refuter	disagree	what-3: the author's log checks cover 58,000 blocks (26,381,000 to 26,438,999), not 60,000; the card should say 58,000 or that a proposal stays open at most 57,600 blocks (delay 7,200 + period 50,400)
+2026-12-13T06:53:46Z	signed-shortcut-lost|0x9a2bc2bdca7c2a311f5f8a3b3ef00bfbc25b1582	r-0x9a2bc2bd	refuter	disagree	what-3: the author's log checks cover 58,000 blocks (26,381,000 to 26,438,999), not 60,000; the card should say 58,000 or that a proposal stays open at most 57,600 blocks (delay 7,200 + period 50,400)
+2026-12-13T06:53:50Z	signed-shortcut-lost|0x4e3702a319073546a8ef724ae0e91ea103258111	r-0x4e3702a3	refuter	agree	
+2026-12-13T06:54:07Z	signed-shortcut-lost|0x88fa0c1fe4ce01f620d4bef2768c8b2816751424	r2-0x88fa0c1f	refuter	agree	
+2026-12-13T06:54:09Z	signed-shortcut-lost|0x76439e97416e568990334d67433fda60fac1984e	r2-0x76439e97	refuter	agree	
+2026-12-13T06:54:19Z	signed-shortcut-lost|0x647fbb5a94dcaffcc16773d69921abc855a4a59a	r2-0x647fbb5a	refuter	agree	
+2026-12-13T06:54:41Z	signed-shortcut-lost|0x9a2bc2bdca7c2a311f5f8a3b3ef00bfbc25b1582	reader-87	author	finding	confirmed INFORMATIONAL PQ-19 as shinygovernor-9a2bc2bd-signed-shortcut-lost
+2026-12-13T06:55:14Z	signed-shortcut-lost|0x4e3702a319073546a8ef724ae0e91ea103258111	r2-0x4e3702a3	refuter	agree	
+2026-12-13T06:55:46Z	signed-shortcut-lost|0x4cae64282a66597813399d4863744fefeefaff57	reader-87	reader	re-rated	PQ-19 INFORMATIONAL: the permit or signed route is ECDSA-only (no ERC-1271 branch: a same-call differential with and without code at the owner) while the direct call (approve, delegate or vote) still works; the card states its live or dormant state from the guards read; unverified code stays a candidate at bytecode level; refuter agreed, no objections.
+2026-12-13T06:55:48Z	signed-shortcut-lost|0x60ccefd60ba522f9221f122bb80a1e8cbab9285f	reader-87	reader	re-rated	PQ-19 INFORMATIONAL: the permit or signed route is ECDSA-only (no ERC-1271 branch: a same-call differential with and without code at the owner) while the direct call (approve, delegate or vote) still works; the card states its live or dormant state from the guards read; unverified code stays a candidate at bytecode level; refuter agreed, no objections.
+2026-12-13T06:55:49Z	signed-shortcut-lost|0x696fb7c32843711bafabedc89a87c5bb398d6cca	reader-87	reader	re-rated	PQ-19 INFORMATIONAL: the permit or signed route is ECDSA-only (no ERC-1271 branch: a same-call differential with and without code at the owner) while the direct call (approve, delegate or vote) still works; the card states its live or dormant state from the guards read; unverified code stays a candidate at bytecode level; refuter agreed, no objections.
+2026-12-13T06:55:50Z	signed-shortcut-lost|0x75deb5de00172fadaff13e6385d32da66fc61aaf	reader-87	reader	re-rated	PQ-19 INFORMATIONAL: the permit or signed route is ECDSA-only (no ERC-1271 branch: a same-call differential with and without code at the owner) while the direct call (approve, delegate or vote) still works; the card states its live or dormant state from the guards read; unverified code stays a candidate at bytecode level; refuter agreed, no objections.
+2026-12-13T06:55:50Z	signed-shortcut-lost|0x7dda387d56184be0b03d4872c519226a43ec3e35	reader-87	reader	re-rated	PQ-19 INFORMATIONAL: the permit or signed route is ECDSA-only (no ERC-1271 branch: a same-call differential with and without code at the owner) while the direct call (approve, delegate or vote) still works; the card states its live or dormant state from the guards read; unverified code stays a candidate at bytecode level; refuter agreed, no objections.
+2026-12-13T06:55:51Z	signed-shortcut-lost|0x86e7f83b2301170d1c16c1b702e4b1b876cf3eb1	reader-87	reader	re-rated	PQ-19 INFORMATIONAL: the permit or signed route is ECDSA-only (no ERC-1271 branch: a same-call differential with and without code at the owner) while the direct call (approve, delegate or vote) still works; the card states its live or dormant state from the guards read; unverified code stays a candidate at bytecode level; refuter agreed, no objections.
+2026-12-13T06:55:51Z	signed-shortcut-lost|0x8eaa7e5cff481fca14bc8355fc22cd6168474ae0	reader-87	reader	re-rated	PQ-19 INFORMATIONAL: the permit or signed route is ECDSA-only (no ERC-1271 branch: a same-call differential with and without code at the owner) while the direct call (approve, delegate or vote) still works; the card states its live or dormant state from the guards read; unverified code stays a candidate at bytecode level; refuter agreed, no objections.
+2026-12-13T06:55:52Z	signed-shortcut-lost|0x915a22a152654714fceca3f4704fcf6bd314624c	reader-87	reader	re-rated	PQ-19 INFORMATIONAL: the permit or signed route is ECDSA-only (no ERC-1271 branch: a same-call differential with and without code at the owner) while the direct call (approve, delegate or vote) still works; the card states its live or dormant state from the guards read; unverified code stays a candidate at bytecode level; refuter agreed, no objections.
+2026-12-13T06:55:52Z	signed-shortcut-lost|0x933661d99992125bafa757bd959538b62a826ee9	reader-87	reader	re-rated	PQ-19 INFORMATIONAL: the permit or signed route is ECDSA-only (no ERC-1271 branch: a same-call differential with and without code at the owner) while the direct call (approve, delegate or vote) still works; the card states its live or dormant state from the guards read; unverified code stays a candidate at bytecode level; refuter agreed, no objections.
+2026-12-13T06:55:53Z	signed-shortcut-lost|0xa5dbaae3dad2784d6b61ef56f934768efe9d1336	reader-87	reader	re-rated	PQ-19 INFORMATIONAL: the permit or signed route is ECDSA-only (no ERC-1271 branch: a same-call differential with and without code at the owner) while the direct call (approve, delegate or vote) still works; the card states its live or dormant state from the guards read; unverified code stays a candidate at bytecode level; refuter agreed, no objections.
+2026-12-13T06:55:53Z	signed-shortcut-lost|0xb352c96ceb4189b9801817243eb4887adf241905	reader-87	reader	re-rated	PQ-19 INFORMATIONAL: the permit or signed route is ECDSA-only (no ERC-1271 branch: a same-call differential with and without code at the owner) while the direct call (approve, delegate or vote) still works; the card states its live or dormant state from the guards read; unverified code stays a candidate at bytecode level; refuter agreed, no objections.
+2026-12-13T06:55:54Z	signed-shortcut-lost|0xb5b3535d78535b39c2094cd5f9ab442dacdc2a7b	reader-87	reader	re-rated	PQ-19 INFORMATIONAL: the permit or signed route is ECDSA-only (no ERC-1271 branch: a same-call differential with and without code at the owner) while the direct call (approve, delegate or vote) still works; the card states its live or dormant state from the guards read; unverified code stays a candidate at bytecode level; refuter agreed, no objections.
+2026-12-13T06:55:54Z	signed-shortcut-lost|0xb5cd090010d4735f18306eb680d898ef9f36f044	reader-87	reader	re-rated	PQ-19 INFORMATIONAL: the permit or signed route is ECDSA-only (no ERC-1271 branch: a same-call differential with and without code at the owner) while the direct call (approve, delegate or vote) still works; the card states its live or dormant state from the guards read; unverified code stays a candidate at bytecode level; refuter agreed, no objections.
+2026-12-13T06:55:55Z	signed-shortcut-lost|0xb6b50cab86cf90f33fa71cb5b20f4515f7653558	reader-87	reader	re-rated	PQ-19 INFORMATIONAL: the permit or signed route is ECDSA-only (no ERC-1271 branch: a same-call differential with and without code at the owner) while the direct call (approve, delegate or vote) still works; the card states its live or dormant state from the guards read; unverified code stays a candidate at bytecode level; refuter agreed, no objections.
+2026-12-13T06:55:56Z	signed-shortcut-lost|0xb6dc5e5f5b6f8cc25243c7966708785b7273d72f	reader-87	reader	re-rated	PQ-19 INFORMATIONAL: the permit or signed route is ECDSA-only (no ERC-1271 branch: a same-call differential with and without code at the owner) while the direct call (approve, delegate or vote) still works; the card states its live or dormant state from the guards read; unverified code stays a candidate at bytecode level; refuter agreed, no objections.
+2026-12-13T06:55:57Z	signed-shortcut-lost|0x9a2bc2bdca7c2a311f5f8a3b3ef00bfbc25b1582	reader-87	reader	re-rated	PQ-19 INFORMATIONAL: castVoteBySig recovers the voter with ECDSA, castVote uses the caller; dormant (the only proposal in the 58,000 blocks covered is pending). Reader correction after the refuter's objection (disagree): the card said 60,000 blocks but the logs cover 29 windows of 2,000 blocks (58,000), now stated as 58,000; refuter answer kept as refute-before-edit.json.
+2026-12-13T06:55:58Z	signed-shortcut-lost|0x4e3702a319073546a8ef724ae0e91ea103258111	reader-87	reader	removed	Removed, not-affected: the shared implementation, not an instance in use; the proxy 0x8dbf9a4c99580fc7fd4024ee08f3994420035727 is added as a row; two refuters agreed; the row never had a card.
+2026-12-13T06:55:59Z	signed-shortcut-lost|0x647fbb5a94dcaffcc16773d69921abc855a4a59a	reader-87	reader	removed	Removed, not-affected: HooksDeployer only deploys a hook contract and has no signed entry; two refuters agreed; the row never had a card.
+2026-12-13T06:55:59Z	signed-shortcut-lost|0x76439e97416e568990334d67433fda60fac1984e	reader-87	reader	removed	Removed, not-affected: total supply 0, no mint path, not a proxy; two refuters agreed; the row never had a card.
+2026-12-13T06:56:00Z	signed-shortcut-lost|0x88fa0c1fe4ce01f620d4bef2768c8b2816751424	reader-87	reader	removed	Removed, not-affected: total supply 0 and the only _mint is in the constructor, so supply cannot rise; two refuters agreed; the row never had a card.
+2026-12-13T06:56:00Z	signed-shortcut-lost|0x8dbf9a4c99580fc7fd4024ee08f3994420035727	reader-87	add		found by the lane-87 author and refuters of 0x4e3702a3…: the proxy runs that shared implementation's code with its own state
+2026-12-13T06:58:56Z	signed-shortcut-lost|0x933661d99992125bafa757bd959538b62a826ee9	reader-87	reopen		reviewer: the card never states whether the permit path is live, dormant or closed; adding a live sentence backed by the valid-signature call
+2026-12-13T06:58:59Z	signed-shortcut-lost|0x933661d99992125bafa757bd959538b62a826ee9	reader-87	author	finding	candidate INFORMATIONAL PQ-19 as contract-933661d9-signed-shortcut-lost
+2026-12-13T06:59:06Z	signed-shortcut-lost|0x933661d99992125bafa757bd959538b62a826ee9	reader-87	reader	re-rated	PQ-19 INFORMATIONAL candidate at bytecode level; reader correction after a reviewer rejection (unproven: no live/dormant/closed statement): a sentence that the signed path is live (a valid permit signature executes at the block) was added, backed by the valid-signature call; refuter agreed on the earlier draft.
+2026-12-13T07:00:17Z	signed-shortcut-lost|0xa5dbaae3dad2784d6b61ef56f934768efe9d1336	reader-87	reopen		reviewer: the card never states whether signed voting is live, dormant or closed; reading ProposalCreated logs over 60,000 blocks and the voting period
+2026-12-13T07:00:17Z	signed-shortcut-lost|0xa5dbaae3dad2784d6b61ef56f934768efe9d1336	reader-87	author	finding	confirmed INFORMATIONAL PQ-19 as poohgov-a5dbaae3-signed-shortcut-lost
+2026-12-13T07:00:27Z	signed-shortcut-lost|0x75deb5de00172fadaff13e6385d32da66fc61aaf	reader-87	reopen		reviewer: the card never states whether the permit path is live; adding a live sentence backed by the valid-signature call
+2026-12-13T07:00:28Z	signed-shortcut-lost|0x75deb5de00172fadaff13e6385d32da66fc61aaf	reader-87	author	finding	confirmed INFORMATIONAL PQ-19 as ioctoken-75deb5de-signed-shortcut-lost
+2026-12-13T07:00:29Z	signed-shortcut-lost|0x75deb5de00172fadaff13e6385d32da66fc61aaf	reader-87	reader	re-rated	PQ-19 INFORMATIONAL: ECDSA-only permit or signed vote, direct call works; reader correction after a reviewer rejection (unproven: no live/dormant/closed statement): a state sentence was added with its checks (live: a valid permit executes; dormant: no ProposalCreated log in the 60,000 blocks before the block and a voting period of 50,400); refuter agreed on the earlier draft.
+2026-12-13T07:00:29Z	signed-shortcut-lost|0xa5dbaae3dad2784d6b61ef56f934768efe9d1336	reader-87	reader	re-rated	PQ-19 INFORMATIONAL: ECDSA-only permit or signed vote, direct call works; reader correction after a reviewer rejection (unproven: no live/dormant/closed statement): a state sentence was added with its checks (live: a valid permit executes; dormant: no ProposalCreated log in the 60,000 blocks before the block and a voting period of 50,400); refuter agreed on the earlier draft.
+2026-12-13T07:01:54Z	signed-shortcut-lost|0x4cae64282a66597813399d4863744fefeefaff57	reader-87	file	re-rated	findings/linktoken-4cae6428-signed-shortcut-lost.md
+2026-12-13T07:01:54Z	signed-shortcut-lost|0x4e3702a319073546a8ef724ae0e91ea103258111	reader-87	file	removed	findings/ecozero-4e3702a3-signed-shortcut-lost.md
+2026-12-13T07:01:54Z	signed-shortcut-lost|0x60ccefd60ba522f9221f122bb80a1e8cbab9285f	reader-87	file	re-rated	findings/sttaosy-60ccefd6-signed-shortcut-lost.md
+2026-12-13T07:01:54Z	signed-shortcut-lost|0x647fbb5a94dcaffcc16773d69921abc855a4a59a	reader-87	file	removed	
+2026-12-13T07:01:54Z	signed-shortcut-lost|0x696fb7c32843711bafabedc89a87c5bb398d6cca	reader-87	file	re-rated	findings/contract-696fb7c3-signed-shortcut-lost.md
+2026-12-13T07:01:54Z	signed-shortcut-lost|0x75deb5de00172fadaff13e6385d32da66fc61aaf	reader-87	file	re-rated	findings/ioctoken-75deb5de-signed-shortcut-lost.md
+2026-12-13T07:01:54Z	signed-shortcut-lost|0x76439e97416e568990334d67433fda60fac1984e	reader-87	file	removed	findings/superintelligencedomain-76439e97-signed-shortcut-lost.md
+2026-12-13T07:01:54Z	signed-shortcut-lost|0x7dda387d56184be0b03d4872c519226a43ec3e35	reader-87	file	re-rated	findings/spectretoken-7dda387d-signed-shortcut-lost.md
+2026-12-13T07:01:54Z	signed-shortcut-lost|0x86e7f83b2301170d1c16c1b702e4b1b876cf3eb1	reader-87	file	re-rated	findings/contract-86e7f83b-signed-shortcut-lost.md
+2026-12-13T07:01:54Z	signed-shortcut-lost|0x88fa0c1fe4ce01f620d4bef2768c8b2816751424	reader-87	file	removed	findings/badasscapital-88fa0c1f-signed-shortcut-lost.md
+2026-12-13T07:01:54Z	signed-shortcut-lost|0x8eaa7e5cff481fca14bc8355fc22cd6168474ae0	reader-87	file	re-rated	findings/uoeth-8eaa7e5c-signed-shortcut-lost.md
+2026-12-13T07:01:54Z	signed-shortcut-lost|0x915a22a152654714fceca3f4704fcf6bd314624c	reader-87	file	re-rated	findings/itemmaininterface-915a22a1-signed-shortcut-lost.md
+2026-12-13T07:01:54Z	signed-shortcut-lost|0x933661d99992125bafa757bd959538b62a826ee9	reader-87	file	re-rated	findings/contract-933661d9-signed-shortcut-lost.md
+2026-12-13T07:01:54Z	signed-shortcut-lost|0x9a2bc2bdca7c2a311f5f8a3b3ef00bfbc25b1582	reader-87	file	re-rated	findings/shinygovernor-9a2bc2bd-signed-shortcut-lost.md
+2026-12-13T07:01:54Z	signed-shortcut-lost|0xa5dbaae3dad2784d6b61ef56f934768efe9d1336	reader-87	file	re-rated	findings/poohgov-a5dbaae3-signed-shortcut-lost.md
+2026-12-13T07:01:54Z	signed-shortcut-lost|0xb352c96ceb4189b9801817243eb4887adf241905	reader-87	file	re-rated	findings/liquiditygaugev6-b352c96c-signed-shortcut-lost.md
+2026-12-13T07:01:54Z	signed-shortcut-lost|0xb5b3535d78535b39c2094cd5f9ab442dacdc2a7b	reader-87	file	re-rated	findings/sorbettofragola-b5b3535d-signed-shortcut-lost.md
+2026-12-13T07:01:54Z	signed-shortcut-lost|0xb5cd090010d4735f18306eb680d898ef9f36f044	reader-87	file	re-rated	findings/pendleaurawstethankreth-b5cd0900-signed-shortcut-lost.md
+2026-12-13T07:01:54Z	signed-shortcut-lost|0xb6b50cab86cf90f33fa71cb5b20f4515f7653558	reader-87	file	re-rated	findings/sovereigncoin-b6b50cab-signed-shortcut-lost.md
+2026-12-13T07:01:54Z	signed-shortcut-lost|0xb6dc5e5f5b6f8cc25243c7966708785b7273d72f	reader-87	file	re-rated	findings/contract-b6dc5e5f-signed-shortcut-lost.md
