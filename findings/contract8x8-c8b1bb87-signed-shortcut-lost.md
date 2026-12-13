@@ -2,7 +2,7 @@
 id: contract8x8-c8b1bb87-signed-shortcut-lost
 format: 2
 title: 8x8 holders who move their accounts to real code lose the signed relay
-status: confirmed
+status: candidate
 severity: INFORMATIONAL
 justification: ecrecover returns nothing once an account holds real code, so the signed relay stops; a direct call
   still works.
@@ -123,8 +123,8 @@ reviews:
   date: 2026-12-13
   by: ai-assisted
   verdict: confirmed
-  note: agree, no objection
-- who: reader-48, the reader who settled the row
+  note: agree, no objection (the card was edited after this answer)
+- who: reader-48, the reader who settled the row (also its author)
   date: 2026-12-13
   by: ai-assisted
   verdict: confirmed
@@ -134,14 +134,14 @@ reviews:
     takes real code loses that gasless path; the public batch transfers (gated only by owner-or-approved) keep working
     and nothing locks. INFORMATIONAL PQ-19 notice, not LOW. Live but unused lately (0 transactions in 90 days, not
     paused, 25 tokens minted with non-project holders among them); the relay path is filed as available, not as
-    used. project 8x8 from the contract''s own header comment (the strongest evidence reachable); whose left empty
-    (0.004 ETH with no withdraw path). Refuter agreed; no corrections.'
+    used. project 8x8 from the contract''s own header comment (the strongest evidence reachable); whose is an open
+    question (0.004 ETH with no withdraw path), which keeps the card a candidate. Refuter agreed; no corrections.'
 - who: "reader-48"
   date: 2026-12-13
   by: ai-assisted
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: what holds: verify() is a bare signer-equals-recovery comparison with no ERC-1271 selector, the relay runs the transfer as the holder, and safeTransferFromBatch is public so the same act stays open by direct call"
-  claims: "58f1466e734929d4b00df5e2a5ebe1873e44d6bfd4f0252d6ec31cef8646cd10"
+  claims: "d70e1236fc7f1713c0208c24db8196b7f3242276d62e9545a20b2e0218a0a67c"
 related: []
 ---
 
@@ -167,6 +167,10 @@ executeMetaTransaction takes the user's address, a function calldata and v,r,s. 
 - Ruled out: No gas amount is fixed for the precompile in the code (the scanner found none), so the fixed-gas issue does not apply.
 - Ruled out: Not an unused implementation or a retired copy: the address is the token itself, not paused, with 25 tokens minted at the block.
 - Ruled out: The direct path does not depend on the signature: the public functions authorize the direct sender, so the loss is only the relay.
+
+### Questions
+
+- Whose the 0.004 ETH held is: the code has no withdraw or sweep path, so its owner could not be established.
 
 ### History
 

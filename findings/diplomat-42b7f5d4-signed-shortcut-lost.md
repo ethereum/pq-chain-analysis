@@ -2,7 +2,7 @@
 id: diplomat-42b7f5d4-signed-shortcut-lost
 format: 2
 title: Relayed election calls stop for users whose accounts take real code
-status: confirmed
+status: candidate
 severity: INFORMATIONAL
 justification: Only the gasless relay is lost; the same calls stay open directly and nothing is locked.
 category: migration-notice
@@ -135,8 +135,8 @@ reviews:
   date: 2026-12-13
   by: ai-assisted
   verdict: confirmed
-  note: agree, no objection
-- who: reader-48, the reader who settled the row
+  note: agree, no objection (the card was edited after this answer)
+- who: reader-48, the reader who settled the row (also its author)
   date: 2026-12-13
   by: ai-assisted
   verdict: confirmed
@@ -146,15 +146,15 @@ reviews:
     createElection and payElection stay open by direct call, an EIP-7702 delegation still relays, and nothing locks
     (withdrawal is admin-only by direct call). INFORMATIONAL PQ-19 notice, not LOW. The relay''s inner call runs
     as the contract itself, so token payments revert and admin functions are unreachable through it — narrower than
-    the old note implied. whose left empty (only 0.0038 ETH held, unattributable); whether any of the nine elections
-    were created through the relay is only in event logs and left as a question the tools cannot settle here. Verified
-    source; refuter agreed; no corrections.'
+    the old note implied. whose is an open question (0.0038 ETH, unattributable), which keeps the card a candidate;
+    whether any of the nine elections were created through the relay is only in event logs. Verified source; refuter
+    agreed; no corrections.'
 - who: "reader-48"
   date: 2026-12-13
   by: ai-assisted
   verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: what holds: the relay recovers the signer and requires it to be the named user with no ERC-1271 ask, both election functions are public by direct call, and the refuter confirmed nothing is locked since withdrawal is admin-only"
-  claims: "cb1ce4ef71eff72b5de6cae17f3fed02a843e977e3a0029e7a87788dac39ac42"
+  note: "tools/verify_card.py, another model, from --prepare: what holds: the relay recovers the signer and requires it to be the named user with no ERC-1271 ask, both election functions are public by direct call, and the nine-election state with the paused-domain facts is stated"
+  claims: "2f138659983daa78fef011bf777552374db1728e798caec4ef84d38a6fbebb36"
 related: []
 ---
 
@@ -181,6 +181,10 @@ executeMetaTransaction (EIP712MetaTransaction.sol, lines 35-52) takes the user's
 - Ruled out: A failure with nobody migrating: none. The recovery is a plain ecrecover with no fixed gas amount, and an ordinary key still recovers today; the study's trace window and recovery table show nothing for this code and the family has no replay.
 - Ruled out: Implementation code behind a proxy: no. No proxy points here, and its own domain separator and nine elections sit in its storage at the block.
 - Ruled out: The relay reaching the admin functions: it cannot. The inner call runs as the contract itself, and it holds no admin role at the block.
+
+### Questions
+
+- Whose the 0.0038 ETH held is could not be established from the code or the chain.
 
 ### History
 
