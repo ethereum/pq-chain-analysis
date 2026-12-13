@@ -2,7 +2,7 @@
 id: usd-f6a6ff0b-signed-shortcut-lost
 format: 2
 title: Permit stops for holders whose accounts take real code; approve still works
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Only the signed permit path is lost for such holders; their own approve call still works.
 category: migration-notice
@@ -19,6 +19,7 @@ contract:
   admin: '0x40ac3c5fcf61a66938a3a1cb8ec1eec7d897b6d2'
 value:
   usd: 0
+  whose: users
   basis: held
 activity:
   txs_90d: 7
@@ -98,6 +99,13 @@ checks:
   - evidence-2
   - justification
   - what
+- id: supply
+  call: '0xf6a6ff0b5a3d1cfb8fbf26f732b52d57cada218b'
+  fn: totalSupply()(uint256)
+  is: '100000000000000000000000000'
+  says: the token has a supply at this address
+  for:
+  - whose
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -115,16 +123,16 @@ reviews:
   by: ai-assisted
   verdict: confirmed
   rating: INFORMATIONAL
-  note: 're-rated: Re-settled under the gate''s rule on confirmed cards (#2224): the draft keeps the same text and
-    checks; value.whose stays empty because no check shows whose money is at stake, so the card carries that as
-    a question and is a candidate; the author''s, refuter''s and reviewer''s earlier verdicts on the claims stand
-    (a new reviewer verdict is recorded for the candidate).'
+  note: 're-rated: Re-settled with value.whose filled, as the lead ruled 2026-12-13: holders'' own tokens are users
+    (a totalSupply read backs it; the supply check was added to the draft where the card had none); one Safe with
+    one owner is that operator''s own wallet (the getOwners read). The text and the other checks are unchanged from
+    the accepted draft; a new reviewer verdict is recorded for the confirmed card.'
 - who: "reader-86"
   date: 2026-12-13
   by: ai-assisted
   verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: permit recovers via ECDSA/ecrecover (ERC20Permit.sol:59-61, no ERC-1271; stub owner refused 0x4b800e46) while approve (ERC20.sol:120) works; not paused, valid permit passes"
-  claims: "976acb68680468ab243e8274f84b063be979126988ca457e64edf9f076fa6eb4"
+  note: "tools/verify_card.py, another model, from --prepare: permit recovers via ECDSA.recover/ecrecover and reverts unless signer==owner (ERC20Permit.sol:59-61); stub shows a 1271 owner still reverts; approve works; not paused, live permit passes"
+  claims: "10fcadc1c9cec0bdf2f407e554d0e69a7533d88a604d756550f1f000a9e8dbb4"
 related: []
 ---
 
@@ -147,10 +155,6 @@ psrc: permit recovers the signer with ECDSA.recover and reverts unless it equals
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: An ERC-1271 path for owners with code: stub shows permit does not ask the owner's account.
-
-### Questions
-
-- Whose money is at stake is not established: no check shows who holds the token or relies on the contract.
 
 ### History
 

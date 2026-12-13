@@ -2,7 +2,7 @@
 id: kikitoken-82ca5fcd-signed-shortcut-lost
 format: 2
 title: KIKI holders whose accounts take real code lose delegation by signature
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Only the signed route is lost; the holder can still delegate by calling delegate itself.
 category: migration-notice
@@ -20,6 +20,7 @@ contract:
   admin: '0x66a8e0714199abcfd38c432c4e78a8b35ea27de1'
 value:
   usd: 0
+  whose: users
   basis: held
 activity:
   txs_90d: 7
@@ -156,6 +157,13 @@ checks:
   for:
   - evidence-1
   - what
+- id: supply
+  call: '0x82ca5fcd9ef2d6ceeb49a057bb11c3e091560979'
+  fn: totalSupply()(uint256)
+  is: '11411911444088814681078178'
+  says: the token has a supply at this address
+  for:
+  - whose
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -173,16 +181,16 @@ reviews:
   by: ai-assisted
   verdict: confirmed
   rating: INFORMATIONAL
-  note: 're-rated: Re-settled under the gate''s rule on confirmed cards (#2224): the draft keeps the same text and
-    checks; value.whose stays empty because no check shows whose money is at stake, so the card carries that as
-    a question and is a candidate; the author''s, refuter''s and reviewer''s earlier verdicts on the claims stand
-    (a new reviewer verdict is recorded for the candidate).'
+  note: 're-rated: Re-settled with value.whose filled, as the lead ruled 2026-12-13: holders'' own tokens are users
+    (a totalSupply read backs it; the supply check was added to the draft where the card had none); one Safe with
+    one owner is that operator''s own wallet (the getOwners read). The text and the other checks are unchanged from
+    the accepted draft; a new reviewer verdict is recorded for the confirmed card.'
 - who: "reader-86"
   date: 2026-12-13
   by: ai-assisted
   verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: delegateBySig recovers with ecrecover alone (KIKIToken.sol:117-118), live check passes at the block, direct delegate (l.77) works from a stub account; no ERC-1271 in source."
-  claims: "e4e8926e5def644bdb57c627be0a82c9ff1b84288f20b67c21c2bccc35cfa386"
+  note: "tools/verify_card.py, another model, from --prepare: delegateBySig recovers via ecrecover alone (KIKIToken.sol:117-120), passes live at the block; delegate(msg.sender) (l.77) still works from a stub-code account; no 1271 or pause."
+  claims: "5a78b8b344666bf36ad5d0edd3ddaf96e9f413823b8de78901a0a30c3c665ab2"
 related: []
 ---
 
@@ -207,10 +215,6 @@ ecrecover, nonce, expiry: the signed function's recovery and guards. live, stub,
 - Ruled out: ERC-1271: stub shows the call passes whatever the signer's account answers, so it is never asked.
 - Ruled out: Direct route missing: direct-call passes from an account with a stub as code.
 - Ruled out: Path closed: live passes at the block.
-
-### Questions
-
-- Whose money is at stake is not established: no check shows who holds the token or relies on the contract.
 
 ### History
 
