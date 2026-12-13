@@ -13,8 +13,9 @@ as_of: 2026-11-18
 block: 26438999
 contract:
   address: '0x2df178fc3ebe948c47d4450da4f414e7694d80b5'
-  code: decompiled
-  code_url: code/0x4725ced66dff93d5be5ca16a530ee638384431d64d0ecfd47af9ba913d7513f7.sol
+  name: AliERC20v2
+  code: verified
+  code_url: https://etherscan.io/address/0x2df178fc3ebe948c47d4450da4f414e7694d80b5#code
   copies: 2
   family: 150b9b637b8fd1a14ce696085d34e53f
   upgradeable: 'no'
@@ -26,7 +27,7 @@ activity:
   txs_90d: 0
 impact: liveness
 action: Approve spenders by direct call, not permit, from any holder account that takes real code.
-evidence_level: bytecode
+evidence_level: source
 checks:
 - id: features
   call: '0x2df178fc3ebe948c47d4450da4f414e7694d80b5'
@@ -158,17 +159,21 @@ checks:
   - evidence-2
   - justification
   - what
-- id: sig-string
-  bytecode: '0x2df178fc3ebe948c47d4450da4f414e7694d80b5'
-  has: 696e76616c6964207369676e6174757265
-  says: the code holds the 'invalid signature' check
+- id: src-permit-signer
+  source: '0x2df178fc3ebe948c47d4450da4f414e7694d80b5'
+  file: contracts/token/AliERC20v2.sol
+  line: 1388
+  has: 'require(signer == _owner, "invalid signature");'
+  says: permit requires the recovered signer to equal the named owner, reverting 'invalid signature'
   for:
   - evidence-2
   - what
-- id: permit-sel
-  selector: '0x2df178fc3ebe948c47d4450da4f414e7694d80b5'
-  fn: permit(address,address,uint256,uint256,uint8,bytes32,bytes32)
-  says: the code has permit
+- id: src-permit-decl
+  source: '0x2df178fc3ebe948c47d4450da4f414e7694d80b5'
+  file: contracts/token/AliERC20v2.sol
+  line: 1379
+  has: function permit(address _owner, address _spender, uint256 _value, uint256 _exp, uint8 v, bytes32 r, bytes32 s) public override
+  says: the verified source has the permit function
   for:
   - what
 - id: no-1271
@@ -208,6 +213,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, cmd:python3 -I /home/user/glm-reader glm-5.3-flash-uncensored {prompt} {folder}: every claim settled: features()=0 so permit and signed transfers revert, holder holds whole supply with all roles and reopens via updateFeatures, approve-direct works, no ERC-1271"
   claims: "824ff2e85602aa5a888efa2ab505b863e05a8e16df2f255bdf878861c4e3f27b"
+- who: "parithosh:01a25f3a-cd7a, Zhipu (GLM)"
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks ok: features are off at the block as the card states, the recovery path runs and requires the named owner, no ERC-1271 exists, and approve works by direct call."
+  claims: "e0669179475b958d6f4c77a4ff6ca537c2440a937ae904874eac2b88ef2d6466"
 related: []
 ---
 
@@ -218,18 +229,18 @@ This token copy has all its features off: transfers, permits and signed transfer
 ## Evidence
 
 - [features()](https://etherscan.io/address/0x2df178fc3ebe948c47d4450da4f414e7694d80b5#code) is 0, so permit reverts with "EIP2612 permits are disabled" and transfer with "transfers are disabled".
-- [The code](https://etherscan.io/address/0x2df178fc3ebe948c47d4450da4f414e7694d80b5#code) recovers signers with ecrecover and asks no signer contract through ERC-1271.
+- [The verified source](https://etherscan.io/address/0x2df178fc3ebe948c47d4450da4f414e7694d80b5#code) recovers signers with ecrecover through ECDSA.recover and asks no signer contract through ERC-1271.
 
 ## Reviewer notes
 
 ### Mechanism
 
-Unverified code, read from its decompilation and by calls. Every signed path (permit, transferWithAuthorization, receiveWithAuthorization, delegateWithAuthorization) first checks a bit of features(), then recovers the signer with ecrecover and requires it to equal the from address; cancelAuthorization recovers without a feature gate. features() is 0 at the block and was 0 at deployment (block 13,405,504), so every signed path except cancelAuthorization and plain transfers revert. The account 0xba0e636f50902ccb4d33781e338efd24bee394f0 holds the whole supply of 1e28 units, has every role bit (userRoles is 2^256-1), and a call of updateFeatures(0xffff) from it succeeds, so it can switch everything on. That account holds an EIP-7702 delegation and has sent 51 transactions. approve by direct call is not gated and succeeds from the holder.
+Verified code (contracts/token/AliERC20v2.sol on Etherscan), read by calls. Every signed path (permit, transferWithAuthorization, receiveWithAuthorization, delegateWithAuthorization) first checks a bit of features(), then recovers the signer through __deriveSigner (ECDSA.recover, lines 1546-1554) and requires it to equal the from address (permit: line 1388); cancelAuthorization recovers without a feature gate (line 1532). features() is 0 at the block and was 0 at deployment (block 13,405,504), so every signed path except cancelAuthorization and plain transfers revert. The account 0xba0e636f50902ccb4d33781e338efd24bee394f0 holds the whole supply of 1e28 units, has every role bit (userRoles is 2^256-1), and a call of updateFeatures(0xffff) from it succeeds, so it can switch everything on. That account holds an EIP-7702 delegation and has sent 51 transactions. approve by direct call is not gated and succeeds from the holder.
 
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999; 2 addresses run this code.
-- Ruled out: an ERC-1271 path: neither isValidSignature selector (0x1626ba7e, 0x20c13b0b) is in the code.
+- Ruled out: an ERC-1271 path: the source defines no isValidSignature and neither selector (0x1626ba7e, 0x20c13b0b) is in the code.
 - Ruled out: path closed for good: the holder with every role can call updateFeatures, so the signed paths can reopen.
 - Ruled out: the copy at 0x6b0b3a982b4634ac68dd83a4dbf02311ce324181 runs a related code (features 0xffff, all on); it is its own row, not this card.
 
@@ -237,3 +248,4 @@ Unverified code, read from its decompilation and by calls. Every signed path (pe
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-13: the code re-read as verified source (Routescan); bytecode and selector checks replaced with source checks.
