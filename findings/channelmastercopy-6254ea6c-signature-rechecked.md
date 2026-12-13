@@ -23,6 +23,7 @@ contract:
   upgradeable: 'no'
 value:
   usd: 929
+  whose: users
   basis: held
 activity: {}
 impact: funds-loss
@@ -483,6 +484,16 @@ checks:
   says: 'the mastercopy''s call to the recovery forwards all gas (GAS, STATICCALL): no constant amount'
   for:
   - notes
+- id: whose
+  source: '0xd105b6b42206dfa6db00e6a4823bc88efac00476'
+  file: src.sol/CMCCore.sol
+  lines:
+  - 37
+  - 38
+  has: Address representing user with function deposit
+  says: the verified source calls both channel participants users who deposit their own funds
+  for:
+  - whose
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -503,6 +514,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: withdraw and disputeChannel both need the two stored participants' ECDSA signatures; no dispute stored, 929.80 DAI and 1,623.96 MANA held at the block; fixed clone, no owner or sweep"
   claims: "9b7416877efb648255789f494ae29ef9ba899ed88379b7c85b3328de7ecda553"
+- who: "skylenet:T-01a26ca1-4e26-7438-8094-b2314e0230d4, DeepSeek"
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: whose=users holds: the verified source calls both channel participants users who deposit their own funds, and the new check re-ran ok at the block; the rest of the card is unchanged and its checks re-ran ok."
+  claims: "836fbb0f419266ed877109f3ac95d35292e1a96effe136dc82f7b42eb599cf1a"
 related: []
 ---
 
@@ -527,7 +544,7 @@ A 45-byte clone delegating to ChannelMastercopy 0xd105…0476. alice (slot 1, 0x
 - Header facts: this address alone, at block 26,438,999; 1,647 addresses run this code.
 - Ruled out: An ERC-1271 or code-size path: checkSignature (LibChannelCrypto 13-19) only compares the recovered address.
 - Ruled out: Another exit: exitable amounts are 0 for both parties in DAI and MANA; the mastercopy has no owner(), transferOwnership, transferAnyERC20Token or withdraw() selector; the clone has no upgrade.
-- Ruled out: Holdings: balanceOf read for every token Etherscan lists as received (DAI, MANA, five spam ERC-20s, four spam ERC-1155s; some hold small spam balances); no ETH; none listed as ERC-721. Only DAI is priced. MANA and most DAI count as bob deposits (getTotalDepositsBob), but the split follows the latest off-chain state, so whose is left empty.
+- Ruled out: whose money: the source calls both participants users who deposit their own funds (check whose); the off-chain split only decides how much each owns.
 - Ruled out: Taken back: neither party can void the other's co-signed state alone; every dispute needs both signatures, and no dispute was ever opened.
 - Ruled out: A fault with nobody migrating: the recovery forwards all gas (gas-all).
 - Ruled out: Keys: alice's nonce is 6,244 at block 16,000,000 and at the block; bob has never sent a transaction (presumed live). Other clones of this code were not read.
@@ -537,3 +554,4 @@ A 45-byte clone delegating to ChannelMastercopy 0xd105…0476. alice (slot 1, 0x
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-11: reviewed again and rewritten from checks that were re-run.
 - 2026-12-11: confirmed by a reader of another model family (Z.ai GLM).
+- 2026-12-12: value.whose set to users and backed by a check (task #2225).
