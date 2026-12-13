@@ -266,6 +266,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: candidate: every stated claim holds; value.whose could not be established from the code and the chain, so it is empty and the open question records what is missing."
   claims: "2fa2ecdf2beb3c5621804648669b8a273fd51fb16cc81ec0e455ef5e1e417f2d"
+- who: "skylenet:T-01a26d6e-b342-73c9-916e-f51c5f3dc32d, DeepSeek"
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: candidate: every stated claim holds; value.whose could not be established from the code and the chain, so it is empty and the open question records what is missing."
+  claims: "3dfcc4e25a5c2a27e13c69f371c49e6517d1f516adc87e44984615d0d13a8efb"
+- who: "skylenet:T-01a26d6e-b342-73c9-916e-f51c5f3dc32d, DeepSeek"
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: candidate: every stated claim holds; value.whose could not be established from the code and the chain, so it is empty and the open question records what is missing."
+  claims: "a03be2600996a9a737010c7e25b4a56c4f6110543f73b7e04376479053451a69"
 related: []
 ---
 
@@ -290,17 +302,17 @@ The SafeProxy delegates to the Safe 1.4.1 singleton (slot 0). execTransaction ha
 - Ruled out: erc1271: the Safe has an ERC-1271 path (v = 0), but none of the seven owners has code at the block, so they sign with ECDSA.
 - Ruled out: key-state: all seven owners are EOAs with empty code; five have sent transactions (nonces 927, 6, 4, 1, 3), so four keys are exposed even ignoring signatures posted in Safe calldata.
 - Ruled out: direct-path: an enabled module, 0xcfbfac74c26f8647cbdb8c5caf80bb5b32e43134 (NAME 'Allowance Module', VERSION 0.1.0, one delegate 0x0a194847ec1164fe51ddabf19dd65b5d4333687b), can spend allowances the Safe set, on the delegate's ECDSA signature. It is a separate contract with its own exposure and only reaches what the allowances allow; it does not change this card. No guard is set (guard slot 0x4a20...34c8 is zero).
-- Ruled out: unused-implementation / wrong-code: the address is an initialized proxy (threshold 4, seven owners, nonce 18) whose slot 0 holds the 1.4.1 singleton whose source is read here.
+- Ruled out: unused implementation: the address is an initialized proxy (threshold 4, seven owners, nonce 18) whose slot 0 holds the 1.4.1 singleton whose source is read here.
 - Ruled out: EIP-8151: if an owner's address took real code, its ECDSA signature would stop counting under EIP-8151 (a 7702 delegation still recovers); the quantum-exposure rubric does not assume that change.
 - Ruled out: replay 0x09827fd946d676f0c1ed2123efc82c8a9e8ee00cfbee153ea8160453e8391328 (family replays, signer 0x033ac28073bccc6c1486c99d00d683f2f265dcdd, multiSend root) fails under EIP-8151 alone; it belongs to another Safe of the same code, not this address, and is not cited.
 - Ruled out: whose: the Safe's 68,320 ETH could be the owners' own or held for others; nothing on chain shows which.
 
 ### History
 
-- 2026-12-13: back to candidate: value.whose could not be established (task #2283).
+- 2026-12-13: back to candidate: whose not established (task #2283).
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
 
 ### Questions
 
-- Whose money does this Safe hold? 68,320 ETH could be its owners' own or held for others; no read shows which.
+- Whose money does this Safe hold? 68,320 ETH could be its owners' own or others'; no read shows which.
