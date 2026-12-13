@@ -20,6 +20,7 @@ contract:
   admin: '0xec680ed069bb44b2f8e81ec288f9fd2bc2c33c1d'
 value:
   usd: 0
+  whose: operator
   basis: held
 activity:
   txs_90d: 14
@@ -124,6 +125,25 @@ checks:
   says: only the owner changes the tier, so the closed allowlist mint can reopen
   for:
   - what
+- id: eth-balance
+  call: '0xca11bde05977b3631167028862be2a173976ca11'
+  fn: getEthBalance(address)(uint256)
+  args:
+  - '0x4c1af8f4edebbd73302bfbdb4227ae92a6a64fde'
+  is: '0'
+  says: the contract holds no ETH at the block
+  for:
+  - whose
+- id: withdraw
+  source: '0x4c1af8f4edebbd73302bfbdb4227ae92a6a64fde'
+  file: contracts/EtherealStates/EtherealStatesCore.sol
+  lines:
+  - 50
+  - 63
+  has: 'function withdraw(address token) external onlyOwner {'
+  says: mint proceeds, ETH or tokens, leave only through the owner's withdraw, so what the contract holds is the operator's
+  for:
+  - whose
 - id: owner
   call: '0x4c1af8f4edebbd73302bfbdb4227ae92a6a64fde'
   fn: owner()(address)
@@ -213,6 +233,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: SignedAllowance line 86 accepts only the stored signer, no 1626ba7e/20c13b0b; owner-only setAllowancesSigner; tier 0 closes the mint and the card says the owner can reopen it"
   claims: "6574a1e6b8a564d1f65ff0316960aa6bdef60ae0eb7955ae2b5fc1b2bbb44858"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: SignedAllowance line 86 accepts only the stored signer, no 1626ba7e/20c13b0b; owner-only setAllowancesSigner; tier 0 closes the mint; whose operator: 0 ETH held, proceeds leave only via onlyOwner withdraw"
+  claims: "df2cdb53ca6268e5195ca01d47074ee5c53a66d544ca8826675e0494b647561c"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: SignedAllowance line 86 accepts only the stored signer, no 1626ba7e/20c13b0b; owner-only setAllowancesSigner; tier 0 closes the mint; whose operator: 0 ETH held, proceeds leave only via onlyOwner withdraw"
+  claims: "c94e93d780795fc2707fcfa859b762281ec5d400fcd01bc6d75be9a62d3af152"
 related: []
 ---
 
@@ -238,10 +270,11 @@ mintWithAllowlist (contracts/EtherealStates/EtherealStatesMinter.sol, lines 118-
 - Ruled out: an ERC-1271 path for a signer whose account has code: neither isValidSignature selector is in the code, and the one recovery in the verified source has no such branch.
 - Ruled out: the path closed for good: the tier is 0 at the block, but setTier is owner-only and the owner is an account without code that has sent transactions; the reveal has not started (the request id is 0) and 1,021 of the 7,000 cap are minted, so a live owner can reopen the allowlist mint.
 - Ruled out: the old row's key functions: addOperator, addOperators, removeOperator and removeOperators set operator flags for operator-gated functions (updateTokenDNA, teamMint) and never compare a recovered address; the key that signatures are compared with is the allowances signer, and setAllowancesSigner replaces it.
-- Ruled out: the signed path unused: it ran in January 2023. Transaction 0xef9d3873311ffe5061bc68712a818801274f9514a3d6bdbc81664fb2acefaf2f called mintWithAllowlist with a 65-byte allowance signature and 0.16 ether and minted two tokens (read by hand beside the tx check); the study's tables hold 202 recoveries that month, all of the stored signer, and none in the latest transactions traced.
+- Ruled out: the signed path unused: it ran in January 2023. Transaction 0xef9d3873 (the minted check) called mintWithAllowlist with a 65-byte allowance signature and 0.16 ether and minted two tokens (read by hand beside the tx check); the study's tables hold 202 recoveries that month, all of the stored signer, and none in the latest transactions traced.
 - Ruled out: other signed paths: a search of the verified source finds one recovery, the allowance check; the one-mint-per-block guard for contract minters compares tx.origin, not a signature.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-11: reviewed again and rewritten from checks that were re-run.
+- 2026-12-13: whose: operator (#2027).
