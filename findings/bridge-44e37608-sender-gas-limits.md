@@ -21,6 +21,7 @@ contract:
   admin: '0xab014cfff054692eeae239777c06647b47832d4c'
 value:
   usd: 57514
+  whose: users
   basis: held
 activity: {}
 impact: liveness
@@ -96,6 +97,15 @@ checks:
   says: one signature is required
   for:
   - notes
+- id: whose
+  call: '0xca11bde05977b3631167028862be2a173976ca11'
+  fn: getEthBalance(address)(uint256)
+  args:
+  - '0x44e37608f744a7aeb16f7dc9bf052c310e6cd015'
+  is: '29000544351708830739'
+  says: the bridge holds this ETH at the block, the funds it pays out to its users
+  for:
+  - whose
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -118,6 +128,12 @@ reviews:
     a real withdrawal sent with today''s gas limit fails; the same call with more gas succeeds. ''Re-estimate withdrawal
     gas limits: this call used 3,100 more gas and went 1,154 above its 100,087 limit.'' LOW PQ-18 (confirmed), re-rated
     from the old unrated entry. Refuter agreed.'
+- who: "skylenet:T-01a26d6e-b342-73c9-916e-f51c5f3dc32d, DeepSeek"
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: whose=users holds: the bridge holds this ETH at the block, the funds it pays out to its users, and the new check re-ran ok at the block; the rest of the card is unchanged and its checks re-ran ok."
+  claims: "5af578982ae36b96a68b8e809a0e55c022e75bcc364eaa4d4e86cbd88f022dea"
 related: []
 ---
 
@@ -146,3 +162,4 @@ withdrawERC20 (Bridge.sol lines 35-55) checks the transaction hash and calls _ch
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-02: reviewed again and rewritten from checks that were re-run.
+- 2026-12-13: whose: users (task #2283).

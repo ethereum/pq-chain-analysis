@@ -17,6 +17,7 @@ contract:
   copies: 1
 value:
   usd: 64484362
+  whose: users
   basis: held
 activity: {}
 impact: liveness
@@ -44,6 +45,7 @@ checks:
   says: 9 owner signatures are required at the block
   for:
   - what
+  - whose
 - id: fnbatch
   selector: '0x8ff1ae80507d4c714456b7535e736ef4cfdaea19'
   fn: batchTransfer(address,address[],uint256[],bytes32,uint8[],bytes32[],bytes32[],uint256)
@@ -120,6 +122,12 @@ reviews:
     a real batch transfer sent with today''s gas limit fails; the same call with more gas succeeds. ''Owners sending
     signed transfers: re-estimate gas limits under EIP-8151; this one used 25,000 more gas, LOW PQ-18 (confirmed),
     re-rated from the old unrated entry. Refuter agreed.'
+- who: "skylenet:T-01a26d6e-b342-73c9-916e-f51c5f3dc32d, DeepSeek"
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: whose=users holds: 9 owner signatures are required at the block, and the new check re-ran ok at the block; the rest of the card is unchanged and its checks re-ran ok."
+  claims: "d2913a8eb1213827d1ee2adfa157f7d0415bd8553de7d94da44a75bced26696a"
 related: []
 ---
 
@@ -147,3 +155,4 @@ The wallet delegatecalls the implementation its factory returns (0x8ff1ae80). ba
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-02: reviewed again and rewritten from checks that were re-run.
+- 2026-12-13: whose: users (task #2283).
