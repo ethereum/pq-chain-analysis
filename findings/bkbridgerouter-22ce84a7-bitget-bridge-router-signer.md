@@ -21,6 +21,7 @@ contract:
   admin: '0x9287b8e84d972dd02f618bbed45b9a6d7ed16384'
 value:
   usd: 0
+  whose: operator
   basis: held
 activity:
   txs_90d: 0
@@ -84,6 +85,7 @@ checks:
   says: Operator can sweep any token the router holds to the safe.
   for:
   - notes
+  - whose
 - id: rescue-eth
   source: '0x22ce84a7f86662b78e49c6ec9e51d60fdde7b70a'
   file: contracts/BKBridgeAccess.sol
@@ -106,6 +108,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All checks ok: _checkSigner recovers via ecrecover vs stored signer (BKBridgeAccess.sol:193-195); payouts are safeTransferFrom from relayer (BKBridgeHandler.sol:115,243); only rescue* sweep router funds."
   claims: "98db6d287eb1353e16b15f52ceaafcfcae1127c7561b1f2d89fa18c5c6ef357a"
+- who: "skylenet:T-01a26d6e-b342-73c9-916e-f51c5f3dc32d, DeepSeek"
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: whose=operator holds: Operator can sweep any token the router holds to the safe., and the new check re-ran ok at the block; the rest of the card is unchanged and its checks re-ran ok."
+  claims: "d24a0ba48d91bcd975d48abab95bcf46ff3e756ac6065c8ab4353adfcc1c6563"
 related: []
 ---
 
@@ -136,3 +144,4 @@ _checkSigner (BKBridgeAccess.sol lines 186-198) spends an unordered nonce, hashe
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-22: reviewed again and rewritten from checks that were re-run.
 - 2026-12-11: second reading added the rescueERC20/rescueETH exits (operator-gated) and confirmed the router holds no ETH and no material token at the block; rating stands.
+- 2026-12-13: whose: operator (task #2283).

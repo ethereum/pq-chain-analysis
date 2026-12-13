@@ -19,7 +19,6 @@ contract:
   upgradeable: 'no'
 value:
   usd: 0
-  whose: users
   basis: held
 activity:
   txs_90d: 7
@@ -41,7 +40,6 @@ checks:
   says: the supply is not zero, so holders exist
   for:
   - what
-  - whose
 - id: permitok
   call: '0x64898822bbac317b96a791f0cdafc544dc8c923b'
   fn: permit(address,address,uint256,uint256,uint8,bytes32,bytes32)()
@@ -204,23 +202,21 @@ reviews:
   date: 2026-12-13
   by: ai-assisted
   verdict: confirmed
-  note: agree, no objection
-- who: reader-86, the reader who settled the row
+  note: agree, no objection (the card was edited after this answer)
+- who: reader-86, the reader who settled the row (also its author)
   date: 2026-12-13
   by: ai-assisted
   verdict: confirmed
   rating: INFORMATIONAL
-  note: 're-rated: PQ-19, INFORMATIONAL (was LOW): Gwei Pepe holders with real-code accounts lose permit and signed
-    delegation. Permit/signed path recovers with ECDSA only (no ERC-1271 branch: a stub owner answering the magic
-    value is refused; the holder''s direct call still works); path state as the card states it from the guards read:
-    Both signed paths run now: valid signatures pass. Evidence: bytecode evidence (unverified code), a candidate.
-    No reader corrections; the refuter agreed.'
+  note: 're-rated: Re-settled after the lead''s correction (#2282): whose describes value.usd by its basis; this
+    address holds nothing, so whose is empty and the supply read no longer backs it; the text and the other checks
+    are as the earlier accepted draft; a new reviewer verdict is recorded.'
 - who: "reader-86"
   date: 2026-12-13
   by: ai-assisted
   verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: permitok/delegateok pass, permitstub refused with ERC-1271 stub, noerc1271 absent, approvedirect/delegatedirect work: PQ-19 shortcut, live paths stated"
-  claims: "32e2e435f63a59d1ece6e31a51b0c606ab7d4507f02fc0a371cc6bc3bc4ba9a1"
+  note: "tools/verify_card.py, another model, from --prepare: permitok/delegateok pass, permitstub reverts with an ERC-1271 stub owner, approvedirect/delegatedirect succeed, supply nonzero; no pause/owner selector, so both signed paths are live."
+  claims: "cf9ff23d8caac12a76ca693424fa04e0870766c0041ff1eac5e82cafb729e162"
 related: []
 ---
 

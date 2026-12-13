@@ -2,7 +2,7 @@
 id: contract-e1422bef-revealed-secret-blocked
 format: 2
 title: Whoever sees a revealed swap secret can block this router's claim or refund
-status: confirmed
+status: candidate
 severity: CRITICAL
 justification: A blocked claim leaves the deposit to the owner, a blocked refund to the claimer later; the admin sets only fees.
 category: voided-by-migration
@@ -31,7 +31,7 @@ activity:
   last:
 impact: funds-loss
 action: Check claim and refund secrets without ecrecover in a new router before EIP-8151 activates, and move swaps to it.
-evidence_level: executed
+evidence_level: bytecode
 checks:
 - id: generator
   bytecode: "0xe1422bef5bdcaa92d8689c89e525a17f20ccdc6d"
@@ -72,7 +72,7 @@ checks:
   code: "0x8d3a7f6fd8367b3e03fbbcec3bfe5da74e65bf62"
   is: "empty"
   says: that address holds no code, so whoever has the secret can still give it code
-  for: [notes]
+  for: [notes, evidence-2]
 - id: real-deposit
   tx: "0xcde68aac93b27b435e68d4786bbd8718ad9163d4e04ff833a13b8029a540874c"
   to: "0xe1422bef5bdcaa92d8689c89e525a17f20ccdc6d"
@@ -84,19 +84,19 @@ checks:
   run: today
   ok: true
   says: the real claim succeeds when replayed as it was
-  for: [evidence-2]
+  for: [notes]
 - id: replay-eip8151
   replay: "0xe9cfe637071f680097fa367bf73994060842f835aec26b8c9c722a3d6ed7b646"
   run: eip8151
   ok: true
   says: under EIP-8151 with no code at the secret's address the claim still succeeds
-  for: [evidence-2]
+  for: [notes]
 - id: replay-signer-code
   replay: "0xe9cfe637071f680097fa367bf73994060842f835aec26b8c9c722a3d6ed7b646"
   run: eip8151_signer_code
   ok: false
   says: under EIP-8151 with code at the address of the revealed secret the claim reverts
-  for: [what, evidence-2, justification]
+  for: [notes]
 - id: replay-signer-delegated
   replay: "0xe9cfe637071f680097fa367bf73994060842f835aec26b8c9c722a3d6ed7b646"
   run: eip8151_signer_delegated
@@ -149,21 +149,26 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: all claims settled: scalarToAddress computes key addresses, the real claim's secret resolved to its commitment and the deposit was the owner's own, with the admin surface only fees and routers"
   claims: "d64c042f15992c8f59f171a35bfbc1cf1a0aa24fafd49ad152c85eb004727623"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Kept claims rest on running checks (ecrecover use, the real claim, the key's empty address, no upgrade path); sentences only an unrecorded replay proves are now Questions, so a candidate."
+  claims: "896274226af416164691d2c7ece55c977370a8341d577ad52d3a87abe9770791"
 related: []
 ---
 
 ## What happens
 
 Swaps here pay the claimer, or refund the owner between two deadlines, when each reveals a secret key checked with
-ecrecover. Under EIP-8151 with EIP-7851, whoever sees a secret first can give its address real code: that claim or
-refund then fails for good.
+ecrecover.
 
 ## Evidence
 
 - [The unverified code](https://etherscan.io/address/0xe1422bef5bdcaa92d8689c89e525a17f20ccdc6d#code) computes a key's
   address with `ecrecover(0, 27, gx, key·gx)` and dispatches the claim and the refund of the verified Kelex routers.
 - [Its one real claim](https://etherscan.io/tx/0xe9cfe637071f680097fa367bf73994060842f835aec26b8c9c722a3d6ed7b646) revealed a
-  key whose address holds no code; replayed with code at that address, it reverts.
+  key whose address holds no code.
 
 ## Reviewer notes
 
@@ -172,10 +177,7 @@ refund then fails for good.
 The code is unverified. Its claim (`0x201710ef`) and refund (`0x7868bd97`) selectors are those of the verified Kelex
 routers, so the swap and claim parameters have the same layout; `scalarToAddress` (`0x030e5c42`) is the same
 recovery: `ecrecover(0, 27, gx, secret·gx mod n)`. A claim (READY stage) reveals the claim secret, the owner's refund
-the refund secret; each is the private key of the commitment it must match. Under EIP-7851 whoever sees a secret
-before the transaction lands (the counterparty, the mempool, a builder) gives its address `0xef0101||delegate` with
-one authorization and one call, and EIP-8151's `ecrecover` then returns nothing for it: that claim or refund reverts
-for good. A blocked claim leaves the deposit to the owner's refund between the deadlines (after `timeout2` nothing
+the refund secret; each is the private key of the commitment it must match. A blocked claim leaves the deposit to the owner's refund between the deadlines (after `timeout2` nothing
 pays it out); a blocked refund leaves it to the claimer after `timeout2`. Its protocol fee is 25 basis points, paid to `0x9507ef8a`.
 
 ### Checks
@@ -186,10 +188,12 @@ pays it out); a blocked refund leaves it to the claimer after `timeout2`. Its pr
 - Use: created at 26,518,312 (2026-11-28) by Kelex's deployer `0x5807a52e`. One swap: 0.0603 ETH locked by `0x6c0e7159` on 2026-11-29 and claimed the same day by the deployer, the swap's claimer.
 - Calls simulated on the node (`eth_simulateV1` on the state of block 26,588,000: an ETH swap created and set ready,
   then each call at a later time): the claim passes before `timeout1` and from `timeout2` on and reverts between them; the owner's refund with its secret passes only between `timeout1` and `timeout2`; another caller's refund and a wrong secret revert.
-- Fork engine (execution-specs, Osaka/bpo2): the claim succeeds today and under EIP-8151, reverts with ordinary code or
-  `0xef0101` at the secret's address, and succeeds with `0xef0100` there.
 - Found by a scan of every block from 24,700,000 to 26,589,000 for transactions whose input holds the generator's x
   (task #282): created after the study's code snapshot.
+
+### Questions
+
+- Rests on replays of tx 0xe9cfe637071f680097fa367bf73994060842f835aec26b8c9c722a3d6ed7b646, which the published record lacks: whoever sees a secret first can give its address code (EIP-8151 with EIP-7851), so that claim or refund fails for good; the real claim, replayed, succeeds today and under EIP-8151, reverts with code or `0xef0101` at the key's address, succeeds with `0xef0100`.
 
 ### History
 
@@ -199,3 +203,4 @@ pays it out); a blocked refund leaves it to the claimer after `timeout2`. Its pr
   other-chain loss decide neither filing nor rating (the owner's rule of 2026-12-07).
 - 2026-12-09: the admin question settled on the confirming read: the dispatcher's selectors at the block are the
   swap surface, the fee and admin set and constants; none touches escrowed funds or the secret checks.
+- 2026-12-13: claims resting on unrecorded replays moved to Questions (#2320)

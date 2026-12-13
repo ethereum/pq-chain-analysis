@@ -20,6 +20,7 @@ contract:
   admin: '0x83fc28e6962e41e38f7854308eff827e3f6b906b'
 value:
   usd: 0
+  whose: users
   basis: held
 activity:
   txs_90d: 13621
@@ -92,6 +93,14 @@ checks:
   for:
   - justification
   - notes
+- id: whose
+  source: '0xa540ec8c73322200d68e1b86c471a5c850854f22'
+  file: src/NativeRouter.sol
+  line: 118
+  has: NativeRFQPool(payable(quote.pool)).tradeRFQT(effectiveSellerTokenAmount, quote);
+  says: the router hands the verified quote to the pool, which settles the trade from its own funds
+  for:
+  - whose
 sources:
 - study: top-callers-classification
   who: hand classification (Claude Opus agents reading verified source and bytecode)
@@ -112,6 +121,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: tradeRFQT (NativeRouter.sol:69-118) needs ECDSA.recover (l.283) to hit signers (l.285), pool l.235 needs ECDSA quote.signer, pool pays from treasury vault (l.208); no ERC-1271 path; owner has no scheme change."
   claims: "7412a662338f60c99f7c1a83c7eb99a6475e028b22d8104fdb190c1e2dd3e327"
+- who: "skylenet:T-01a26d6e-b342-73c9-916e-f51c5f3dc32d, DeepSeek"
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: whose=users holds: the router hands the verified quote to the pool, which settles the trade from its own funds, and the new check re-ran ok at the block; the rest of the card is unchanged and its checks re-ran ok."
+  claims: "31448fe1e26f3f5f4b3e424cc2f5ce864a4f304a667f8bd313bdcd8c30f34df9"
 related: []
 ---
 
@@ -141,3 +156,4 @@ NativeRouter.tradeRFQT (line 69) requires isNativePools[quote.pool] (line 78) an
 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-13: whose: users (task #2283).
