@@ -21,7 +21,6 @@ contract:
   admin: '0xa38a30eeaf0b1a353cb151e9522fb8d65e619a31'
 value:
   usd: 0
-  whose: users
   basis: held
 activity:
   txs_90d: 7
@@ -130,7 +129,6 @@ checks:
   says: the token has a supply at this address
   for:
   - what
-  - whose
 - id: permit-valid
   call: '0xfcfc8eacc436f336a80c63a7cec03d9b04c62f25'
   fn: permit(address,address,uint256,uint256,uint8,bytes32,bytes32)()
@@ -215,16 +213,15 @@ reviews:
   by: ai-assisted
   verdict: confirmed
   rating: INFORMATIONAL
-  note: 're-rated: Re-settled with value.whose filled, as the lead ruled 2026-12-13: holders'' own tokens are users
-    (a totalSupply read backs it; the supply check was added to the draft where the card had none); one Safe with
-    one owner is that operator''s own wallet (the getOwners read). The text and the other checks are unchanged from
-    the accepted draft; a new reviewer verdict is recorded for the confirmed card.'
+  note: 're-rated: Re-settled after the lead''s correction (#2282): whose describes value.usd by its basis; this
+    address holds nothing, so whose is empty and the supply read no longer backs it; the text and the other checks
+    are as the earlier accepted draft; a new reviewer verdict is recorded.'
 - who: "reader-86"
   date: 2026-12-13
   by: ai-assisted
   verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: permit uses ecrecover == owner (ERC20.sol:141,143), accepts a valid signature at the block, ignores ERC-1271 (permit-stub); approve (ERC20.sol:72) works from code accounts; supply backs whose=users."
-  claims: "d2869cc637355ca8b7bfeacf879896fbc92ed71f34a0f78cf47d7ff555c4c2aa"
+  note: "tools/verify_card.py, another model, from --prepare: permit ecrecover+owner match (ERC20.sol:141,143), no ERC-1271 (no-1271, permit-stub), live (permit-valid), approve works from code account (approve-stub)"
+  claims: "dba5e18e4f5642c81fea1bd07d44f8ab7f81fd28c91648d8c512f43a215b00f7"
 related: []
 ---
 

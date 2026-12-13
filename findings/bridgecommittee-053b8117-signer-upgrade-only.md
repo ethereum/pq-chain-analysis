@@ -2,7 +2,7 @@
 id: bridgecommittee-053b8117-signer-upgrade-only
 format: 2
 title: Committee signer key changes only by signed upgrade; replace it before real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Works until a member takes real code; the member set changes only by an upgrade the committee signs.
 category: migration-notice
@@ -208,16 +208,15 @@ reviews:
   by: ai-assisted
   verdict: confirmed
   rating: INFORMATIONAL
-  note: 're-rated: Re-settled under the gate''s rule on confirmed cards (#2224): the draft keeps the same text and
-    checks; value.whose stays empty because no check shows whose money is at stake, so the card carries that as
-    a question and is a candidate; the author''s, refuter''s and reviewer''s earlier verdicts on the claims stand
-    (a new reviewer verdict is recorded for the candidate).'
+  note: 're-rated: Re-settled after the lead''s correction (#2282): whose describes value.usd by its basis; this
+    address holds nothing, so whose is empty and the supply read no longer backs it; the text and the other checks
+    are as the earlier accepted draft; a new reviewer verdict is recorded.'
 - who: "reader-86"
   date: 2026-12-13
   by: ai-assisted
   verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: Stake is written only at BridgeCommittee.sol:51 (initializer); upgrades pass only via _authorizeUpgrade (CommitteeUpgradeable.sol:81) after signed upgradeWithSignatures; live state read."
-  claims: "246fd8fc5036d3a28e58cb03a1345a93db40018ffba2fe10e111c1b89091926e"
+  note: "tools/verify_card.py, another model, from --prepare: Stake is written only at BridgeCommittee.sol:51 in initialize; upgrade needs committee signatures (CommitteeUpgradeable.sol:58,68,81); live member state read at the block."
+  claims: "5b66793393e12aef6b0a31b7b90f7c1d97d61779a1f4a1b192f0216b85727f1a"
 related: []
 ---
 
@@ -241,10 +240,6 @@ recover and ecrecover: each signature goes through ECDSA tryRecover. stake and s
 - Header facts: this address alone, at block 26,438,999; 2 addresses run this code.
 - Ruled out: blk: updateBlocklistWithSignatures only sets a flag per address; it cannot add a member or give stake.
 - Ruled out: authz and flag: no unsigned path authorises an upgrade.
-
-### Questions
-
-- Whose money is at stake is not established: no check shows who holds the token or relies on the contract.
 
 ### History
 

@@ -19,7 +19,6 @@ contract:
   upgradeable: 'no'
 value:
   usd: 0
-  whose: users
   basis: held
 activity:
   txs_90d: 7
@@ -58,7 +57,6 @@ checks:
   for:
   - evidence-1
   - what
-  - whose
 - id: permit-wrong
   call: '0xd6a7c49776e5e637e04771ef6e748209bc217404'
   fn: permit(address,address,uint256,uint256,uint8,bytes32,bytes32)()
@@ -140,7 +138,6 @@ checks:
   - action
   - justification
   - what
-  - whose
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -152,23 +149,21 @@ reviews:
   date: 2026-12-13
   by: ai-assisted
   verdict: confirmed
-  note: agree, no objection
-- who: reader-86, the reader who settled the row
+  note: agree, no objection (the card was edited after this answer)
+- who: reader-86, the reader who settled the row (also its author)
   date: 2026-12-13
   by: ai-assisted
   verdict: confirmed
   rating: INFORMATIONAL
-  note: 're-rated: PQ-19, INFORMATIONAL (was LOW): Wsbswap permit stops working for holders whose accounts take
-    real code. Permit/signed path recovers with ECDSA only (no ERC-1271 branch: a stub owner answering the magic
-    value is refused; the holder''s direct call still works); path state as the card states it from the guards read:
-    A holder whose account takes real code can still call approve itself. Evidence: bytecode evidence (unverified
-    code), a candidate. No reader corrections; the refuter agreed.'
+  note: 're-rated: Re-settled after the lead''s correction (#2282): whose describes value.usd by its basis; this
+    address holds nothing, so whose is empty and the supply read no longer backs it; the text and the other checks
+    are as the earlier accepted draft; a new reviewer verdict is recorded.'
 - who: "reader-86"
   date: 2026-12-13
   by: ai-assisted
   verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: permit-ok/permit-wrong/permit-stub/stub-answers/direct read the live owner-only permit refusing an ERC-1271 owner while approve works; no-pause shows it is live."
-  claims: "14400d864b9d11ec81a23ead115625f1556db51090e694de758fcecbcfb1fc5a"
+  note: "tools/verify_card.py, another model, from --prepare: permit-ok/permit-wrong/permit-stub/stub-answers/no1271 show ECDSA-only permit refusing a code owner answering 0x1626ba7e; direct shows approve works; live from permit-ok, supply, no-pause."
+  claims: "9490e0942b1b79e0d58cb1a304aa17043123229189cbb668aca6b132a7a77b7e"
 related: []
 ---
 

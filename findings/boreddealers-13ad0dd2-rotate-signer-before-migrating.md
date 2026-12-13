@@ -2,7 +2,7 @@
 id: boreddealers-13ad0dd2-rotate-signer-before-migrating
 format: 2
 title: Presale signer key must be rotated before its account takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: A presale signer with real code stops counting; the owner can replace the key, and the path is dormant.
 category: migration-notice
@@ -192,16 +192,15 @@ reviews:
   by: ai-assisted
   verdict: confirmed
   rating: INFORMATIONAL
-  note: 're-rated: Re-settled under the gate''s rule on confirmed cards (#2224): the draft keeps the same text and
-    checks; value.whose stays empty because no check shows whose money is at stake, so the card carries that as
-    a question and is a candidate; the author''s, refuter''s and reviewer''s earlier verdicts on the claims stand
-    (a new reviewer verdict is recorded for the candidate).'
+  note: 're-rated: Re-settled after the lead''s correction (#2282): whose describes value.usd by its basis; this
+    address holds nothing, so whose is empty and the supply read no longer backs it; the text and the other checks
+    are as the earlier accepted draft; a new reviewer verdict is recorded.'
 - who: "reader-86"
   date: 2026-12-13
   by: ai-assisted
   verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: Presale branch (BoredDealers.sol:77) only compares ECDSA-recovered address to stored _signer (Signed.sol:36); both sales read closed; owner can setSigner (Signed.sol:22)."
-  claims: "794909e4aba8d6c4e1fecaea132910adf839c8dca05d2672f72431f1879234ed"
+  note: "tools/verify_card.py, another model, from --prepare: mint (BoredDealers.sol:73-80) asks ECDSA only if presale open; both sales read false; setSigner onlyOwner; no isValidSignature in source; signer has no code."
+  claims: "76c9a737428a4ad7c995b52cf3762c8c00068e588fde9a731ec944581fa5e024"
 related: []
 ---
 
@@ -226,10 +225,6 @@ presale-use and mainsale-use show the branch that asks for a signature; recover,
 - Ruled out: ERC-1271 path for signers with code: recover, compare and verify have none.
 - Ruled out: A public sale open: mainsale-off shows it is closed; mainsale-use shows that while it is open no signature is asked.
 - Ruled out: The signer moved to real code at the block: signer-code shows it has none.
-
-### Questions
-
-- Whose money is at stake is not established: no check shows who holds the token or relies on the contract.
 
 ### History
 
