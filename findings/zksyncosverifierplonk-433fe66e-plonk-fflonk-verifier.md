@@ -21,6 +21,7 @@ contract:
   upgradeable: 'no'
 value:
   usd: 0
+  whose: users
   basis: held
 activity:
   txs_90d: 1597
@@ -97,6 +98,14 @@ checks:
   says: The ZKsyncOSDualVerifier routes proofs of this type to this address.
   for:
   - notes
+- id: whose
+  source: '0x5418e080b7c2cdc00b3bbbbed67fbd401a34ae68'
+  file: contracts/bridge/ntv/L1NativeTokenVault.sol
+  line: 329
+  has: 'l1AssetTracker.handleChainBalanceDecreaseOnL1({_chainId: _chainId, _assetId: _assetId, _amount: _amount});'
+  says: a withdrawal from a chain lowers that chain's balance in the shared vault, which holds the chains' bridged user funds
+  for:
+  - whose
 sources:
 - study: top-callers-classification
   who: hand classification (Claude Opus agents reading verified source and bytecode)
@@ -117,6 +126,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: escrow-dual/escrow-leg: a live chain's getVerifier names the DualVerifier whose leg getter is this address; $0 held is right, its escrow counts once on that DualVerifier's card"
   claims: "c5b4229e4c22ed69e57bbc30da51e5e5394ffd93a0b03d607a72ccd2d19fce9a"
+- who: "skylenet:T-01a26d6e-b342-73c9-916e-f51c5f3dc32d, DeepSeek"
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: whose=users holds: a withdrawal from a chain lowers that chain's balance in the shared vault, which holds the chains' bridged user funds, and the new check re-ran ok at the block; the rest of the card is unchanged and its checks re-ran ok."
+  claims: "13fdec0a80a866d2dd3c4c270ef956411940d7c2b3245210452db6aa6f772879"
 related: []
 ---
 
@@ -148,3 +163,4 @@ ZKsyncOSDualVerifier routes type-2 proofs to plonkVerifiers[version], which is t
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-22: reviewed again and rewritten from checks that were re-run.
 - 2026-12-09: value kept at $0: the escrow this leg guards is counted on its DualVerifier's card.
+- 2026-12-13: whose: users (task #2283).
