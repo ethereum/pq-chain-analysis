@@ -283,6 +283,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: candidate: every stated claim holds; value.whose could not be established from the code and the chain, so it is empty and the open question records what is missing."
   claims: "8106dbba38e278b7716eb63741cd1c96a14803fbfe7237773faed5cb54c3984a"
+- who: "skylenet:T-01a26d6e-b342-73c9-916e-f51c5f3dc32d, DeepSeek"
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: candidate: every stated claim holds; value.whose could not be established from the code and the chain, so it is empty and the open question records what is missing."
+  claims: "989ab778cedde0deac9b0c63f6fe775a6527c7e4fa73bf6dac99918bb899e360"
 related: []
 ---
 
@@ -309,7 +315,7 @@ gatewayMint (Mints.sol 161-193, whenNotPaused, caller not denylisted) calls _ver
 - Ruled out: unused-implementation: this address is the proxy users call; real mints go to it (tx 0xe30984fb…, 0xdb952db6…) and it is not paused at the block.
 - Ruled out: key-state: isAttestationSigner(0x311ac5f3…) is true and the signer has no code at the block; the dossier's two-week window recovered only that signer in 8,268 calls. Whether other signers are listed needs logs and does not change the finding.
 - Ruled out: cirBTC: 0x72dfb2e4… is supported, has no mint authority, lists this proxy as a minter and leaves 300.000994 cirBTC of mint allowance at the block; it is named beside USDC and EURC.
-- Ruled out: value: the tool reads $0 held; the exposure is the unused mint allowances (86,608,632.33 USDC, 20,000,099.79 EURC and 300.000994 cirBTC at the block), i.e. newly minted tokens, not held funds.
+- Ruled out: value: the tool reads $0 held; the exposure is the unused mint allowances (86,608,632.33 USDC, 20,000,099.79 EURC and 300.000994 cirBTC), i.e. newly minted tokens, not held funds.
 - Ruled out: separate rated issue, not folded in: replay 0x1b822742… (block 26,405,739) passes today and reverts under EIP-8151 alone; its sender 0x9938b157… set gas limit 154,379 and the today run used 152,005, so the extra recovery cost exceeds the limit. This looks like a sender-gas-limit failure on the relayer's side; the dossier lists no more-gas run, so the main reviewer should replay it with more gas and file it as its own row.
 
 ### History
@@ -320,4 +326,4 @@ gatewayMint (Mints.sol 161-193, whenNotPaused, caller not denylisted) calls _ver
 
 ### Questions
 
-- Whose loss would a forged mint be, Circle's backing or the token holders'? The card reads the unused mint allowances, not held funds, and no check shows whose money backs them.
+- Whose loss would a forged mint be, Circle's backing or the token holders'? No check shows whose money backs the allowances.
