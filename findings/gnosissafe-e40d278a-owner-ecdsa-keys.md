@@ -19,6 +19,7 @@ contract:
   copies: 1
 value:
   usd: 2002040
+  whose: users
   basis: held
 activity:
   txs_90d: 45
@@ -50,6 +51,7 @@ checks:
   - evidence-2
   - justification
   - what
+  - whose
 - id: owners
   call: '0xe40d278afd00e6187db21ff8c96d572359ef03bf'
   fn: getOwners()(address[])
@@ -308,6 +310,12 @@ reviews:
     MEDIUM, PQ-12: two forged owner keys move everything; the owners can replace each key with swapOwner by a signer
     contract answering the legacy isValidSignature(bytes,bytes). Author A-e40d278a, refuter R-e40d278a agreed with
     no objection; the reader checked the 29 checks and changed nothing.'
+- who: "skylenet:T-01a26d6e-b342-73c9-916e-f51c5f3dc32d, DeepSeek"
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: whose=users holds: two owner approvals are required, and the new check re-ran ok at the block; the rest of the card is unchanged and its checks re-ran ok."
+  claims: "1570b3e3437b1c94b4c81be76b6706107abc2ce6c99012d0a325e64b8a822d81"
 related: []
 ---
 
@@ -342,3 +350,4 @@ The proxy delegates every call to the singleton in slot 0, Safe 1.3.0. execTrans
 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-13: whose: users (task #2283).
