@@ -19,6 +19,7 @@ contract:
   upgradeable: 'no'
 value:
   usd: 0
+  whose: users
   basis: held
 activity:
   txs_90d: 0
@@ -77,6 +78,7 @@ checks:
   for:
   - evidence-2
   - what
+  - whose
 - id: refundon
   call: '0xb47ca870d543da6d8ed64b5ea86d240cfbbdc919'
   fn: REFUNDSACTIVE()(bool)
@@ -250,6 +252,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: EOSWINDice (verified): the Ledger proof's signatures are recovered by safer_ecrecover with call(3000, 1, ...) (line 1137), so under EIP-8151 no proof verifies and every callback refunds the bet. CR..."
   claims: "52b0b843992ad40768aec66a59b1e5c200fd0aca5f43c335b4f01c7610367656"
+- who: "skylenet:T-01a26ca1-4e26-7438-8094-b2314e0230d4, DeepSeek"
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: whose=users holds: the refund branch sends the bet back, and the new check re-ran ok at the block; the rest of the card is unchanged and its checks re-ran ok."
+  claims: "5b6ab50bc315fd2da348456367ebcea12d60d9d9d9c738e033c051bb88e708bb"
 related: []
 ---
 
@@ -280,3 +288,4 @@ play (line 1855 on) requires getMaxWin, which reads BANKROLLER.getBankroll() (li
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
+- 2026-12-12: value.whose set to users and backed by the refund path's own source line (task #2225).
