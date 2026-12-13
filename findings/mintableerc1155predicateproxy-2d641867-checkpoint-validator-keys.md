@@ -1,23 +1,23 @@
 ---
-id: erc1155predicateproxy-0b9020d4-checkpoint-validator-keys
+id: mintableerc1155predicateproxy-2d641867-checkpoint-validator-keys
 format: 2
-title: 'Polygon''s ERC-1155 bridge pays exits on keys a quantum computer could forge'
-status: candidate
+title: 'Polygon''s mintable multi-token bridge pays exits on forgeable keys'
+status: confirmed
 severity: MEDIUM
-justification: 'Forged checkpoint signatures prove fake exits; the fix is a Timelock upgrade by Polygon''s governance.'
+justification: 'Forged checkpoint signatures prove fake exits that drain or mint tokens; a Timelock upgrade fixes it.'
 category: quantum-exposure
 pattern: PQ-5
 study:
 as_of: 2026-12-12
 block: 26615000
 contract:
-  address: "0x0b9020d4e32990d67559b1317c7bf0c15d6eb88f"
-  name: "ERC1155PredicateProxy"
+  address: "0x2d641867411650cd05db93b59964536b1ed5b1b7"
+  name: "MintableERC1155PredicateProxy"
   project: polygon
   label:
   code: verified
-  code_url: https://etherscan.io/address/0x0b9020d4e32990d67559b1317c7bf0c15d6eb88f#code
-  proxy_of: '0xcfa65db73cb45d458d0a98006d3d558b5e1f021d'
+  code_url: https://etherscan.io/address/0x2d641867411650cd05db93b59964536b1ed5b1b7#code
+  proxy_of: '0xfd47e7d657b07b071c3362bbce908a70895ee747'
   copies: 1
   family:
   upgradeable: 'yes'
@@ -34,14 +34,14 @@ action: 'Move checkpoint signatures to a post-quantum scheme through a Timelock 
 evidence_level: source
 checks:
 - id: impl
-  call: '0x0b9020d4e32990d67559b1317c7bf0c15d6eb88f'
+  call: '0x2d641867411650cd05db93b59964536b1ed5b1b7'
   fn: implementation()(address)
-  is: '0xcfa65db73cb45d458d0a98006d3d558b5e1f021d'
-  says: the proxy runs the predicate at 0xcfa6
+  is: '0xfd47e7d657b07b071c3362bbce908a70895ee747'
+  says: the proxy runs the predicate at 0xfd47
   for:
   - proxy_of
 - id: owner
-  call: '0x0b9020d4e32990d67559b1317c7bf0c15d6eb88f'
+  call: '0x2d641867411650cd05db93b59964536b1ed5b1b7'
   fn: proxyOwner()(address)
   is: '0xcaf0aa768a3ae1297df20072419db8bb8b5c8cef'
   says: the proxy's owner is Polygon's Timelock
@@ -52,8 +52,8 @@ checks:
   - justification
   - evidence-3
 - id: upgrade
-  source: '0x0b9020d4e32990d67559b1317c7bf0c15d6eb88f'
-  file: ERC1155PredicateProxy.sol
+  source: '0x2d641867411650cd05db93b59964536b1ed5b1b7'
+  file: MintableERC1155PredicateProxy.sol
   line: 122
   has: function updateImplementation(address _newProxyTo) public onlyProxyOwner {
   says: the proxy owner can replace the implementation
@@ -62,7 +62,7 @@ checks:
   - action
   - justification
 - id: manager
-  call: '0x0b9020d4e32990d67559b1317c7bf0c15d6eb88f'
+  call: '0x2d641867411650cd05db93b59964536b1ed5b1b7'
   fn: hasRole(bytes32,address)(bool)
   args:
   - '0x241ecf16d79d0f8dbfb92cbc07fe17840425976cf0667f022fe9877caa831b08'
@@ -73,43 +73,63 @@ checks:
   - what
   - evidence-2
 - id: managers
-  call: '0x0b9020d4e32990d67559b1317c7bf0c15d6eb88f'
+  call: '0x2d641867411650cd05db93b59964536b1ed5b1b7'
   fn: getRoleMemberCount(bytes32)(uint256)
   args:
   - '0x241ecf16d79d0f8dbfb92cbc07fe17840425976cf0667f022fe9877caa831b08'
-  is: '1'
-  says: no other address holds that role
+  is: '2'
+  says: the RootChainManager and the Safe 0xfa7d hold that role
   for:
   - what
+- id: manager-safe
+  call: '0x2d641867411650cd05db93b59964536b1ed5b1b7'
+  fn: hasRole(bytes32,address)(bool)
+  args:
+  - '0x241ecf16d79d0f8dbfb92cbc07fe17840425976cf0667f022fe9877caa831b08'
+  - '0xfa7d2a996ac6350f4b56c043112da0366a59b74c'
+  is: 'true'
+  says: the Safe also holds MANAGER_ROLE and can call exitTokens directly
+  for:
+  - what
+  - notes
 - id: registered
   call: '0xa0c68c638235ee32657e8f720a23cec1bfc77c77'
   fn: typeToPredicate(bytes32)(address)
   args:
-  - '0x973bb64086f173ec8099b7ed3d43da984f4a332e4417a08bc6a286e6402b0586'
-  is: '0x0b9020d4e32990d67559b1317c7bf0c15d6eb88f'
+  - '0xb62883a28321b19a93c6657bfb8ea4cec51ed05c3ab26ecec680fa0c7efb31b9'
+  is: '0x2d641867411650cd05db93b59964536b1ed5b1b7'
   says: RootChainManager routes this token type's exits to this predicate
   for:
   - what
   - evidence-2
 - id: pay
-  source: '0xcfa65db73cb45d458d0a98006d3d558b5e1f021d'
-  file: contracts/root/TokenPredicates/ERC1155Predicate.sol
-  line: 154
-  has: IERC1155(rootToken).safeTransferFrom(
-  says: exitTokens sends the proven token ids and amounts to the withdrawer
+  source: '0xfd47e7d657b07b071c3362bbce908a70895ee747'
+  file: contracts/root/TokenPredicates/MintableERC1155Predicate.sol
+  line: 253
+  has: token.safeTransferFrom(
+  says: exitTokens sends the proven ids and amounts to the withdrawer
   for:
   - what
   - evidence-2
   - whose
 - id: deposit
-  source: '0xcfa65db73cb45d458d0a98006d3d558b5e1f021d'
-  file: contracts/root/TokenPredicates/ERC1155Predicate.sol
-  line: 112
-  has: IERC1155(rootToken).safeBatchTransferFrom(
+  source: '0xfd47e7d657b07b071c3362bbce908a70895ee747'
+  file: contracts/root/TokenPredicates/MintableERC1155Predicate.sol
+  line: 118
+  has: IMintableERC1155(rootToken).safeBatchTransferFrom(
   says: deposits move users' tokens into the predicate
   for:
   - whose
   - what
+- id: mint
+  source: '0xfd47e7d657b07b071c3362bbce908a70895ee747'
+  file: contracts/root/TokenPredicates/MintableERC1155Predicate.sol
+  line: 251
+  has: 'token.mint(withdrawer, id, amount - balance, bytes(""));'
+  says: exitTokens mints the shortfall when the predicate holds less than the proven amount
+  for:
+  - what
+  - justification
 - id: exit
   source: '0xf0235dca8fb0d3999685724dcbb9dd00c5d62dfa'
   file: RootChainManager.sol
@@ -221,13 +241,67 @@ checks:
   says: the Safe needs 5 of its 9 owners
   for:
   - notes
+- id: rc-call
+  source: '0x536c55cfe4892e581806e10b38dfe8083551bd03'
+  file: RootChain.sol
+  lines:
+  - 869
+  - 870
+  has: uint256 _reward = stakeManager.checkSignatures(
+  says: RootChain stores a checkpoint only after the stake manager checks its signatures
+  for:
+  - what
+  - evidence-1
+- id: rcm-admin
+  call: '0xa0c68c638235ee32657e8f720a23cec1bfc77c77'
+  fn: getRoleMember(bytes32,uint256)(address)
+  args:
+  - '0x0000000000000000000000000000000000000000000000000000000000000000'
+  - 0
+  is: '0xfa7d2a996ac6350f4b56c043112da0366a59b74c'
+  says: Safe 0xfa7d holds RootChainManager's admin role
+  for:
+  - notes
+- id: rcm-admins
+  call: '0xa0c68c638235ee32657e8f720a23cec1bfc77c77'
+  fn: getRoleMemberCount(bytes32)(uint256)
+  args:
+  - '0x0000000000000000000000000000000000000000000000000000000000000000'
+  is: '1'
+  says: no other account holds that admin role
+  for:
+  - notes
+- id: set-cpm
+  source: '0xf0235dca8fb0d3999685724dcbb9dd00c5d62dfa'
+  file: RootChainManager.sol
+  lines:
+  - 128
+  - 134
+  has: _checkpointManager = ICheckpointManager(newCheckpointManager);
+  says: the admin role repoints the checkpoint manager in one call, with no delay
+  for:
+  - notes
+- id: rc-owner
+  call: '0x86e4dc95c7fbdbf52e33d563bbdb00823894c287'
+  fn: owner()(address)
+  is: '0xcaf0aa768a3ae1297df20072419db8bb8b5c8cef'
+  says: the Timelock owns the RootChain proxy
+  for:
+  - notes
+- id: sm-owner
+  call: '0x5e3ef299fddf15eaa0432e6e66473ace8c13d908'
+  fn: owner()(address)
+  is: '0xcaf0aa768a3ae1297df20072419db8bb8b5c8cef'
+  says: the Timelock owns the stake manager proxy
+  for:
+  - notes
 - id: polygon
   ref: https://github.com/maticnetwork/static/blob/0a240ed4b4bc642f7c6ef18a35d8a7153c0d9cac/network/mainnet/v1/index.json
   says: Polygon's own deployment file lists this address and the checkpoint contracts
   for:
   - project
 - id: code
-  code: '0x0b9020d4e32990d67559b1317c7bf0c15d6eb88f'
+  code: '0x2d641867411650cd05db93b59964536b1ed5b1b7'
   is: contract
   bytes: 2949
   says: the proxy holds deployed contract code
@@ -235,9 +309,9 @@ checks:
   - action
   - justification
 - id: impl-code
-  code: '0xcfa65db73cb45d458d0a98006d3d558b5e1f021d'
+  code: '0xfd47e7d657b07b071c3362bbce908a70895ee747'
   is: contract
-  bytes: 7886
+  bytes: 10333
   says: the implementation holds the predicate code
   for:
   - what
@@ -247,7 +321,13 @@ sources:
   date: 2026-12-12
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every check re-runs ok at block 26,615,000: exitTokens is RootChainManager-only, which proves the exit into a RootChain checkpoint that StakeManager passes on 2/3+1 of the stake's ECDSA signatures; ow"
+  claims: "c916ca735a81f6d194a1555fac5e5e1c73b1a462b363db678a90439ccc76b1d2"
 related:
 - erc20predicateproxy-40ec5b33-checkpoint-validator-keys
 - etherpredicateproxy-8484ef72-checkpoint-validator-keys
@@ -261,20 +341,22 @@ This predicate holds the ERC-1155 tokens users bridge to Polygon PoS and release
 ## Evidence
 
 - [RootChain](https://etherscan.io/address/0x86e4dc95c7fbdbf52e33d563bbdb00823894c287#code) stores a checkpoint once the [stake manager](https://etherscan.io/address/0x5e3ef299fddf15eaa0432e6e66473ace8c13d908#code) has recovered two thirds of the stake's signatures with ECDSA.
-- [RootChainManager](https://etherscan.io/address/0xf0235dca8fb0d3999685724dcbb9dd00c5d62dfa#code) proves an exit into a checkpoint, then this [predicate](https://etherscan.io/address/0xcfa65db73cb45d458d0a98006d3d558b5e1f021d#code) sends the tokens to the withdrawer.
-- The [proxy](https://etherscan.io/address/0x0b9020d4e32990d67559b1317c7bf0c15d6eb88f#code) is owned by Polygon's [Timelock](https://etherscan.io/address/0xcaf0aa768a3ae1297df20072419db8bb8b5c8cef#code), which can replace its code.
+- [RootChainManager](https://etherscan.io/address/0xf0235dca8fb0d3999685724dcbb9dd00c5d62dfa#code) proves an exit into a checkpoint, then this [predicate](https://etherscan.io/address/0xfd47e7d657b07b071c3362bbce908a70895ee747#code) sends the tokens to the withdrawer.
+- The [proxy](https://etherscan.io/address/0x2d641867411650cd05db93b59964536b1ed5b1b7#code) is owned by Polygon's [Timelock](https://etherscan.io/address/0xcaf0aa768a3ae1297df20072419db8bb8b5c8cef#code), which can replace its code.
 
 ## Reviewer notes
 
 ### Mechanism
 
-RootChainManager.exit (proxy 0xa0c6…7c77) decodes the exit payload, checks the receipt proof against the block's receiptRoot, proves the block into the header root RootChain stored for that checkpoint (_checkBlockMembershipInCheckpoint, headerBlocks), marks the exit processed, and calls exitTokens on the token's predicate with the burn log. ERC1155Predicate.exitTokens is only(MANAGER_ROLE), held by the RootChainManager proxy alone, and safeTransferFrom's the logged ids and amounts to the withdrawer. RootChain.submitCheckpoint is open to anyone and stores a header root after StakeManager.checkSignatures recovers each signature with ecrecover and finds two thirds of the stake plus one. Validators rotate only to another secp256k1 key (updateSigner). The predicate proxy, RootChainManager, RootChain and StakeManager proxies are all owned by the Timelock 0xcaf0…8cef, so a post-quantum checkpoint scheme is an upgrade plus new keys for every validator. The Timelock has no minimum delay (getMinDelay 0); its only proposer and executor is Safe 0xfa7d…b74c (5 of 9), which also holds DEFAULT_ADMIN_ROLE on this predicate and on RootChainManager directly.
+RootChainManager.exit (proxy 0xa0c6…7c77) decodes the exit payload, checks the receipt proof against the block's receiptRoot, proves the block into the header root RootChain stored for that checkpoint (_checkBlockMembershipInCheckpoint, headerBlocks), marks the exit processed, and calls exitTokens on the token's predicate with the burn log. MintableERC1155Predicate.exitTokens is only(MANAGER_ROLE), held by the RootChainManager proxy and the Safe 0xfa7d2a99, and safeTransferFrom's the logged ids and amounts to the withdrawer, minting the shortfall first when its balance is lower. RootChain.submitCheckpoint is open to anyone and stores a header root after StakeManager.checkSignatures recovers each signature with ecrecover and finds two thirds of the stake plus one. Validators rotate only to another secp256k1 key (updateSigner). The predicate proxy, RootChainManager, RootChain and StakeManager proxies are all owned by the Timelock 0xcaf0…8cef, so a post-quantum checkpoint scheme is an upgrade plus new keys for every validator. The Timelock has no minimum delay (getMinDelay 0); its only proposer and executor is Safe 0xfa7d…b74c (5 of 9), which also holds DEFAULT_ADMIN_ROLE on this predicate and on RootChainManager directly. The Safe alone can repoint RootChainManager's checkpoint manager in one call (setCheckpointManager).
+
+MintableERC1155Predicate.exitTokens mints the shortfall (token.mint(withdrawer, id, amount - balance, bytes(""))) when its balance is less than the proven amount, so a forged exit can also create unbacked tokens.
 
 ### Checks
 
-- eth_getCode at block 26,615,000: 2,949 bytes for the proxy and 7886 bytes for the implementation.
-- The proxy uses a custom implementation slot: implementation() answers 0xcfa65db73cb45d458d0a98006d3d558b5e1f021d and proxyOwner() answers the Timelock; EIP-1967, EIP-1822, beacon and ZeppelinOS slots are empty.
-- hasRole(MANAGER_ROLE, RootChainManager) is true and getRoleMemberCount(MANAGER_ROLE) is 1 at block 26,615,000.
+- eth_getCode at block 26,615,000: 2,949 bytes for the proxy and 10333 bytes for the implementation.
+- The proxy uses a custom implementation slot: implementation() answers 0xfd47e7d657b07b071c3362bbce908a70895ee747 and proxyOwner() answers the Timelock; EIP-1967, EIP-1822, beacon and ZeppelinOS slots are empty.
+- hasRole(MANAGER_ROLE, RootChainManager) is true and getRoleMemberCount(MANAGER_ROLE) is 2 at block 26,615,000 (the RootChainManager and the Safe 0xfa7d2a99).
 - RootChainManager routes this token type to the proxy (typeToPredicate), and its checkpoint manager is RootChain, whose implementation reads the registry and the StakeManager proxy.
 - value at block 26,615,000: 0.00 ETH + 0 priced tokens = $0; the tokens and NFTs it holds are not in the priced list, so the header does not count them.
 - Project polygon: Polygon's own deployment file lists this proxy under POSContracts.
@@ -284,3 +366,4 @@ RootChainManager.exit (proxy 0xa0c6…7c77) decodes the exit payload, checks the
 ### History
 
 - 2026-12-12: scaffolded by tools/new_finding.py at block 26615000; checks and text filled from the node, Sourcify source and Polygon's deployment file.
+- 2026-12-13: confirmed (#2222).
