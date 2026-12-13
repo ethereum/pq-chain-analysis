@@ -171,20 +171,6 @@ checks:
   says: a transaction to this address that succeeded
   for:
   - evidence-3
-- id: rtoday
-  replay: '0x1ecfc1f8e84cf39ab07bb7cc5ae7ae89d18e0f24cfd0610b724fdbab0815f8a1'
-  run: today
-  ok: true
-  says: a real transaction that reaches this code succeeds in the replay engine today
-  for:
-  - notes
-- id: r8151
-  replay: '0x1ecfc1f8e84cf39ab07bb7cc5ae7ae89d18e0f24cfd0610b724fdbab0815f8a1'
-  run: eip8151
-  ok: true
-  says: the same transaction still succeeds under EIP-8151 with nobody migrating
-  for:
-  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -212,6 +198,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: the signed function compares ECDSA with the stored signer (ecdsa, signer); owner-only setSigner (setsig, onlyowner); not paused, relayer read (paused, relayer)"
   claims: "df5ee103f5196890fbd1688d5eb9b06614a4addf9c5d73993a41832f6cceb694"
+- who: "skylenet:T-01a26db3-3a2b-7484-bd42-469e218eec0b, DeepSeek"
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the ECDSA comparison and owner-only setSigner are bytecode-checked; the unrecorded replay note and its checks are gone."
+  claims: "ff03befa408bd4995e9ba6e71bd73627034a9be78d01f11e171abc462a99cc8b"
 related: []
 ---
 
@@ -235,9 +227,9 @@ No verified source; read from the runtime code at the block. Selector 0x35f8c35e
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 path for the stored signer: the ERC-1271 call in the code serves only the first signature, of the address named in the call; the signer's signature goes to plain ECDSA and a slot-7 comparison.
-- Ruled out: a break at activation with nobody migrating: a real transaction of this code succeeds in the replay engine today and under EIP-8151.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-12: reviewed again and rewritten from checks that were re-run.
+- 2026-12-13: audit by another family: a ruled-out note rested on replay runs the published record does not hold; the note and its checks are gone.
