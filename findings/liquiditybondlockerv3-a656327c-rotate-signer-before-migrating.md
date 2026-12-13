@@ -200,7 +200,7 @@ checks:
   args:
   - '0xa656327cafd497f98f8744a0cea3a17e0a7df4df'
   is: 2463095386899557
-  says: the contract holds about 2.46 GMI, the rewards users draw on
+  says: the contract holds about 0.00246310 GMI, the rewards users draw on
   for:
   - whose
 - id: team
@@ -278,6 +278,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim re-ran ok at the block: locks need an ECDSA approval matching the stored signer, nonce rose 62 to 69 so locks are live, owner Safe can setSigner."
   claims: "2c0c53eb1b9983386fb5da57166978571e89090e38f9f138bcdbbf90a5f546b6"
+- who: "parithosh:01a25f3a-cd7a, Zhipu (GLM)"
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim re-ran ok at the block: the lock approval recovers to the stored signer, setSigner is owner-guarded with the owner Safe alive, and the GMI dust holding now reads correctly at 18 decimals."
+  claims: "52661c64d2ce9894698a56b7e2fe202e2c4e0ae488cfe2ae9ebf0aefd67291cd"
 related: []
 ---
 
