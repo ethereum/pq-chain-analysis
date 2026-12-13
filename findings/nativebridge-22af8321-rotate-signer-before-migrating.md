@@ -1,5 +1,5 @@
 ---
-id: contract-22af8321-rotate-signer-before-migrating
+id: nativebridge-22af8321-rotate-signer-before-migrating
 format: 2
 title: Unlock validators must rotate keys before their accounts take real code
 status: confirmed
@@ -13,6 +13,7 @@ as_of: 2026-11-18
 block: 26438999
 contract:
   address: '0x22af8321d324d27dfedcf9955f75f99c79e32895'
+  name: NativeBridge
   code: verified
   code_url: https://etherscan.io/address/0x22af8321d324d27dfedcf9955f75f99c79e32895#code
   copies: 3
@@ -253,6 +254,14 @@ checks:
   says: the stored list has no fourth entry
   for:
   - what
+- id: srcname
+  source: '0x22af8321d324d27dfedcf9955f75f99c79e32895'
+  file: contracts/NativeBridge.sol
+  line: 17
+  has: contract NativeBridge is CCIPReceiver, Ownable, Pausable, ReentrancyGuard {
+  says: the contract is declared NativeBridge
+  for:
+  - name
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -272,16 +281,18 @@ reviews:
   verdict: confirmed
   rating: INFORMATIONAL
   note: 're-rated: NativeBridge-like contract whose validators unlock with their own ECDSA signatures (no ERC-1271
-    branch); the owner replaces validators; holds no ETH at the block. PQ-17, INFORMATIONAL (was LOW). Reader correction
-    after the refuter''s objection: the action now says addValidator reverts until the owner raises minFee with
-    setMinFee (the checks setminfee, minfee, addrevert back it); refuter answer kept as refute-before-edit.json.
-    The same code is verified on Blockscout (the source checks pass against it); token balances were not read.'
+    branch); the owner replaces validators; holds no ETH at the block. PQ-17, INFORMATIONAL (was LOW). Reader corrections:
+    (1) after the refuter''s objection the action says addValidator reverts until the owner raises minFee with setMinFee
+    (checks setminfee, minfee, addrevert); refuter answer kept as refute-before-edit.json; (2) the gate read the
+    contract name from verified source while the card''s name was empty (the author''s submit ran while the source
+    was unavailable): facts.name NativeBridge is now stated with a source check of the declaration line. The same
+    code is verified on Blockscout; token balances were not read.'
 - who: "reader-50"
   date: 2026-12-13
   by: ai-assisted
   verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: unLockTokenVL (NativeBridge.sol:384-429) needs a validator caller with ecrecover-only signature; owner-only addValidator/removeValidator; no ETH held, so the path is stated dormant."
-  claims: "3eb0174d5b33b51eff679150a6d3e65e52f92716be615cc3d300b4516b497bec"
+  note: "tools/verify_card.py, another model, from --prepare: unLockTokenVL (NativeBridge.sol:384-430) needs a validator caller with ecrecover-only signature (lines 388, 498, 507); owner-only add/removeValidator; balance 0 and srcname check back every sentence."
+  claims: "f9641cd07905437ef1689d12444d62dee17127e807fdda0eef91c57cd1f732b1"
 related: []
 ---
 
