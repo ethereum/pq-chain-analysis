@@ -19,6 +19,7 @@ contract:
   upgradeable: 'no'
 value:
   usd: 0
+  whose: users
   basis: held
 activity: {}
 impact: funds-locked
@@ -116,6 +117,7 @@ checks:
   - action
   - justification
   - what
+  - whose
 - id: tel-dec
   call: '0x467bccd9d29f223bce8043b84e8c8b282827790f'
   fn: decimals()(uint8)
@@ -621,6 +623,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Fixed 3,072-gas recovery that reverts on failure, with no owner or upgrade path; both stored keys live and TEL reads 18,494,188 at 2 decimals."
   claims: "ebbc52b2da609b5de042027b0b2a6fb51f28efe8c2042b27ffd5498c3be2e6ab"
+- who: "skylenet:T-01a26ca1-4e26-7438-8094-b2314e0230d4, DeepSeek"
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: whose=users holds: the wallet holds 18,494,188 TEL (2 decimals), and the new check re-ran ok at the block; the rest of the card is unchanged and its checks re-ran ok."
+  claims: "5f04e575760bc730f13e374f7c3f0d1a4a5856f37a8522e7a963781f5a7580e8"
 related: []
 ---
 
@@ -653,5 +661,6 @@ Runtime of 1,041 bytes, unverified, the same as the parent card's wallet. The su
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-11: reviewed again and rewritten from checks that were re-run.
-- 2026-12-11: read and confirmed by a reader of another model family (DeepSeek); the fixed 3,072 gas and the absent update path hold.
-- 2026-12-11: rule #1764 (lead, #1471): balanceOf checks for every token it received; no claim changed; checked again and confirmed by another model family (DeepSeek).
+- 2026-12-11: confirmed by another model family (DeepSeek); the fixed gas and absent update path hold.
+- 2026-12-11: rule #1764: balanceOf checks added for every token it received; no claim changed.
+- 2026-12-12: value.whose set to users and backed by the call of the wallet's TEL balance held for its stored keys (task #2225).

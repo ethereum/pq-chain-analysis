@@ -18,6 +18,7 @@ contract:
   upgradeable: 'no'
 value:
   usd: 26
+  whose: operator
   basis: held
 activity:
   txs_90d: 0
@@ -169,6 +170,7 @@ checks:
   data: '0xa2e62045'
   for:
   - notes
+  - whose
 - id: cbtx
   tx: '0xb3ef51a907da78fef600f8184f4bbc1566bdbec559ffabf42665d9ffe8fc17a0'
   to: '0x1e7fb727a5314c320b538276f23fbd7b0878ab1d'
@@ -203,6 +205,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: runtime 0x2e2c: the only call to 0x01 is CALL(3000); no owner, proxy or DELEGATECALL; node checks hold"
   claims: "f146b61abcb6c0a3b2d55d33a40ee47d8f997e1eaa05a6f511029c9b5cccf23a"
+- who: "skylenet:T-01a26ca1-4e26-7438-8094-b2314e0230d4, DeepSeek"
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: whose=operator holds: any address can call update(), which pays the query fee from the contract's balance, and the new check re-ran ok at the block; the rest of the card is unchanged and its checks re-ran ok."
+  claims: "1e69064c7f539165b27a75aa415c3e0aae3732d40e69b1380d10fe6772a74b10"
 related: []
 ---
 
@@ -234,3 +242,4 @@ Unverified; three functions: update() (0xa2e62045, payable, open to anyone) and 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-01: reviewed again and rewritten from checks that were re-run.
 - 2026-12-08: confirmed by a second check of the runtime and every check.
+- 2026-12-12: value.whose set to operator and backed by the call showing the balance pays anyone's query fee, with no user deposit (task #2225).

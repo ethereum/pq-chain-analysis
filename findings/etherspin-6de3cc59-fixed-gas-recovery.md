@@ -21,6 +21,7 @@ contract:
   admin: '0x004ce63f3edcd6087665f7bf2ff9f64ff90ae47c'
 value:
   usd: 0
+  whose: users
   basis: held
 activity:
   txs_90d: 0
@@ -62,6 +63,7 @@ checks:
   for:
   - evidence-1
   - what
+  - whose
 - id: no-proxy
   storage: '0x6de3cc59152e19f108378984f45e20a34c9f6338'
   slot: '0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc'
@@ -179,6 +181,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: safer_ecrecover calls 0x01 with constant 3000 gas (EtherSpin.sol:974, bytecode 6001610bb8f1); a failed proof takes the empty branch at :1138 and the bet is deleted"
   claims: "f13a8be30e795cda2b1ac0b4cee2ae93ce9c04b3aad16f610052fa4520febcd8"
+- who: "skylenet:T-01a26ca1-4e26-7438-8094-b2314e0230d4, DeepSeek"
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: whose=users holds: a failed proof takes the empty branch: no payout, and the new check re-ran ok at the block; the rest of the card is unchanged and its checks re-ran ok."
+  claims: "9b3bbf1f34b453a1568fa7c37532d7ef3b9e8a4921911e52abed2a06f6a1ed6f"
 related: []
 ---
 
@@ -208,3 +216,4 @@ roll()/rollLo()/fallback take a bet and ask Oraclize for a Ledger-proved random 
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
+- 2026-12-12: value.whose set to users and backed by the source line where a failed proof leaves the player's bet with the house (task #2225).
