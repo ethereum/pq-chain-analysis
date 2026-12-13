@@ -23,6 +23,7 @@ contract:
   upgradeable: 'no'
 value:
   usd: 0
+  whose: users
   basis: held
 activity: {}
 impact: funds-loss
@@ -488,6 +489,16 @@ checks:
   says: 'the mastercopy the clone runs has no withdraw(): no owner or sweep moves funds out'
   for:
   - notes
+- id: whose
+  source: '0xd105b6b42206dfa6db00e6a4823bc88efac00476'
+  file: src.sol/CMCCore.sol
+  lines:
+  - 37
+  - 38
+  has: Address representing user with function deposit
+  says: the verified source calls both channel participants users who deposit their own funds
+  for:
+  - whose
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -508,6 +519,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: both exits need the two stored participants' ECDSA signatures; no dispute stored, nothing exitable, 29,906.23 MANA held (unpriced) at the block; fixed 45-byte clone"
   claims: "edd05aec2adf9b418ef443b5acbaa12e216b6f191a6ce6ba9933cc193f919725"
+- who: "skylenet:T-01a26ca1-4e26-7438-8094-b2314e0230d4, DeepSeek"
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: whose=users holds: the verified source calls both channel participants users who deposit their own funds, and the new check re-ran ok at the block; the rest of the card is unchanged and its checks re-ran ok."
+  claims: "205d499e90539e1b1ba0aede1fb9cf1148ab010714de4169082b0dd87e8ef3fc"
+- who: "skylenet:T-01a26ca1-4e26-7438-8094-b2314e0230d4, DeepSeek"
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: whose=users holds: the verified source calls both channel participants users who deposit their own funds, and the new check re-ran ok at the block; the rest of the card is unchanged and its checks re-ran ok."
+  claims: "2e2ebcd5ac787a9ff945881c9afd06fbb2dfd82eef33d1b6fccf537f9a8b0b7f"
 related: []
 ---
 
@@ -535,7 +558,7 @@ A 45-byte clone of ChannelMastercopy 0xd105b6b4…0476. alice (slot 1) and bob (
 - Ruled out: a lapsed dispute: none was ever stored, so both still hold their latest co-signed state and can dispute with it today.
 - Ruled out: a failure with nobody migrating: the recovery forwards all gas (gas-all); no replay is listed.
 - Ruled out: value: MANA is unpriced in the registry, so value is 0 USD; no ETH, DAI, USDC, USDT or WETH held.
-- Ruled out: whose: deposits count 24,413.93 MANA as alice's (withdrawn) and 29,906.23 as bob's, but the split is the latest off-chain state; left empty.
+- Ruled out: whose money: the source calls both participants users who deposit their own funds (check whose); the off-chain split only decides how much each owns.
 - Ruled out: use: alice's nonce is 6,244 at block 16,000,000 and at the block; bob has never sent a transaction (presumed live).
 - Ruled out: an unsigned way out or unseen asset: balanceOf checks cover every token it received (any other non-zero ones are unsolicited airdrops); the mastercopy has no owner or sweep selector.
 
@@ -544,3 +567,4 @@ A 45-byte clone of ChannelMastercopy 0xd105b6b4…0476. alice (slot 1) and bob (
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-11: reviewed again and rewritten from checks that were re-run.
 - 2026-12-11: confirmed by a reader of another model family (Z.ai GLM).
+- 2026-12-12: value.whose set to users and backed by a check (task #2225).

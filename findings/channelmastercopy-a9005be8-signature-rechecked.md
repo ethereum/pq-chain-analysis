@@ -22,6 +22,7 @@ contract:
   upgradeable: 'no'
 value:
   usd: 22071
+  whose: users
   basis: held
 activity: {}
 impact: funds-loss
@@ -637,6 +638,16 @@ checks:
   says: the mastercopy has no argument-free withdraw function
   for:
   - notes
+- id: whose
+  source: '0xd105b6b42206dfa6db00e6a4823bc88efac00476'
+  file: src.sol/CMCCore.sol
+  lines:
+  - 37
+  - 38
+  has: Address representing user with function deposit
+  says: the verified source calls both channel participants users who deposit their own funds
+  for:
+  - whose
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -675,6 +686,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: withdraw and disputeChannel need both ECDSA signatures, no dispute is open, and 22,082.03 DAI and 13,236.14 MANA read at 18 decimals."
   claims: "5d17698bb3fcd3c032c8f7569f5338afc9afca070cdf52665988c46a4a74dc50"
+- who: "skylenet:T-01a26ca1-4e26-7438-8094-b2314e0230d4, DeepSeek"
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: whose=users holds: the verified source calls both channel participants users who deposit their own funds, and the new check re-ran ok at the block; the rest of the card is unchanged and its checks re-ran ok."
+  claims: "ea8ac68ed6c5eebd46a470b2c2014c4b9b5b442d237a9a9f5b44750e3e06bf15"
 related: []
 ---
 
@@ -701,7 +718,7 @@ A 45-byte clone of ChannelMastercopy 0xd105...0476, no upgrade. alice (slot 1) a
 - Ruled out: an unused implementation: this address is a clone with its own participants and state; the mastercopy reverts ONLY_VIA_PROXY.
 - Ruled out: a failure with nobody migrating: the recovery forwards all gas; no replay is listed.
 - Ruled out: the signer taking the state back without migrating: no timeout or single-signature withdrawal releases funds; a dispute by either party needs the co-signed state, and the newer nonce wins.
-- Ruled out: whose money: all 22,082.03 DAI counts as bob's deposit, but the latest off-chain state sets the split and who holds the keys is not shown; whose is left empty.
+- Ruled out: whose money: the source calls both participants users who deposit their own funds (check whose); the off-chain split only decides how much each owns.
 - Ruled out: use: alice's nonce is 6,244 at block 16,000,000 and at the block; bob's is 0 (it signs off chain); no DAI transferred out. The last calls are alice's MANA withdrawals of 2021.
 - Ruled out: value: the DAI is this address's own; the other 1,646 clones are other channels, none read.
 - Every token it received has a balanceOf check; the other non-zero ones are unsolicited airdrops.
@@ -712,3 +729,4 @@ A 45-byte clone of ChannelMastercopy 0xd105...0476, no upgrade. alice (slot 1) a
 - 2026-12-11: reviewed again and rewritten from checks that were re-run.
 - 2026-12-11: confirmed by a reader of another model family (DeepSeek).
 - 2026-12-11: rule #1764 (lead, #1471): balanceOf checks for every token it received, and absent owner and sweep selectors on the mastercopy; it also holds 13,236.14 MANA, now named; checked again and confirmed by another model family (DeepSeek).
+- 2026-12-12: value.whose set to users and backed by a check (task #2225).
