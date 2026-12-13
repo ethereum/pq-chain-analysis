@@ -1,0 +1,98 @@
+[
+ {
+  "id": "implslot",
+  "says": "the documented POL pool proxy's implementation slot names this address at the block",
+  "status": "ok",
+  "found": "0x00000000000000000000000082af704a46d358b979f64b2e43823097312adf3d"
+ },
+ {
+  "id": "ownstate",
+  "says": "the Initializable slot reads zero: the implementation was never initialized at its own address",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "ownowner",
+  "says": "no owner exists at the implementation's own address",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000"
+ },
+ {
+  "id": "ownoperator",
+  "says": "no operator is set at this address",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "ownnotary",
+  "says": "no notary key is stored here: the key the notice is about does not exist at this address",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "ownstakers",
+  "says": "no pending staker is recorded at this address",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "owntok",
+  "says": "the staking token is unset here, so a direct stake() could not have succeeded",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "owntokankr",
+  "says": "the fee token is unset here",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "owneth",
+  "says": "the address holds no ETH",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "ownpol",
+  "says": "the pool's staking token balance at this address is zero",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "ownnonce",
+  "says": "the transaction count is the fresh-creation count; a contract's nonce rises only when it creates a contract",
+  "status": "ok",
+  "found": "1"
+ },
+ {
+  "id": "owncode",
+  "says": "the address holds the 15,167-byte pool contract as its own code, not a proxy or delegation",
+  "status": "ok",
+  "found": "contract, 15,167 bytes"
+ },
+ {
+  "id": "samecode",
+  "says": "its runtime code carries the family's distinctive bytes, the code the two copies' cards carry",
+  "status": "ok",
+  "found": "present in 15,167 bytes"
+ },
+ {
+  "id": "no1271",
+  "says": "no ERC-1271 isValidSignature selector in the code: no other contract is asked to validate a signature",
+  "status": "ok",
+  "found": "absent in 15,167 bytes"
+ },
+ {
+  "id": "sigline",
+  "says": "the contract's only signature recovery is this named library call; the verified source has no raw ecrecover and no delegatecall",
+  "status": "ok",
+  "found": "/contracts/upgrades/PolygonPool_R8.sol lines 488-488: return ECDSAUpgradeable.recover(payloadHash, signature) == _notary;"
+ },
+ {
+  "id": "docs",
+  "says": "Ankr's documentation at the pinned commit names the proxy 0xcfd4b4bc15c8bf0fd820b0d4558c725727b3ce89 its POL pool (line 60 of the page; a written record, not re-run)",
+  "status": "skip",
+  "found": "a written record, not re-run"
+ }
+]

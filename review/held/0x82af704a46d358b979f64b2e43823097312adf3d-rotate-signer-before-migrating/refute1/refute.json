@@ -1,0 +1,163 @@
+{
+ "cold_read": {
+  "what_is_wrong": "A removal has no card (REFUTER.md step 1). The proposal: this address is the implementation behind the live Ankr POL-pool proxy 0xcfd4b4bc15c8bf0fd820b0d4558c725727b3ce89, not in use at its own address, its copies already carded, nothing left to file here.",
+  "how_bad": "If the removal is wrong, the registry loses this address's PQ-17 row while the issue lives here; if right, the issue is already carried by the two copies' confirmed cards and the row is dead weight.",
+  "whose_money": "None at this address per the proposal (no ETH, no tokens; the proxy holds the users' pending stakes).",
+  "what_can_the_team_do": "Per the proposal, nothing at this address: the notice's action (rotate the notary key with setNotary before that account takes code) lives on the copies' cards."
+ },
+ "parts": [
+  {
+   "part": "disproof",
+   "holds": true,
+   "why": "Re-run at block 26,438,999 through the gateway: the proxy Ankr's docs name its POL pool holds this address in its EIP-1967 implementation slot, and at this address owner(), the Initializable slot, the operator (0xcb), notary (0xcc), pending-staker (0xca) and both token slots (0xd4, 0xd5) all read zero - the implementation is uninitialized at its own address, so every state-changing call to it (stake needs the unset _polygonToken) would have reverted; it holds no ETH and no POL and its nonce is 1. Its code keccaks to 0x6423a3d6e3c7d9e1024405aa41dee6393b0368a21c12d0810d5238cc6627494b, the same bytes copy 0x8121a7c1 runs. Both other addresses on this code have confirmed PQ-17 cards (polygonpool-r8-cfd4b4bc, polygonpool-r8-8121a7c1), and AGENTS.md puts an implementation never used alone as not affected at its own address. One weakness in the proposal, not fatal: its nonce-1 read alone would not show disuse (a contract's nonce does not rise when it receives calls); the zero-state reads do.",
+   "checks": ["implslot", "ownstate", "ownowner", "ownoperator", "ownnotary", "ownstakers", "owntok", "owntokankr", "owneth", "ownpol", "ownnonce", "owncode", "samecode", "docs"]
+  }
+ ],
+ "attempts": {
+  "recoveries-seen": {
+   "result": "does-not-apply",
+   "note": "The dossier has no scan, traces or replays for this address (a row added in review: scan, use, copies and dependents are all empty), and nothing else shows a recovery executed here; the address's own state reads zero, so none could have succeeded.",
+   "checks": []
+  },
+  "unnamed-call": {
+   "result": "tried-holds",
+   "note": "I read the verified source: the only recovery-shaped call is the ECDSA library's own precompile read (PolygonPool_R8.sol line 488 through ECDSAUpgradeable.sol line 170), whose target is named in source; PolygonPool_R8.sol has no raw ecrecover of unknown target and no delegatecall, and the dossier's scan is empty so the scanner named nothing.",
+   "checks": ["sigline", "no1271"]
+  },
+  "other-contract": {
+   "result": "does-not-apply",
+   "note": "No other contract checks a signature on this one's behalf: the fee-signature check is internal to this code (lines 333-339 and 488), the runtime code carries no ERC-1271 isValidSignature selector, and the live signed path of this same code is the proxy's, already covered by its confirmed card.",
+   "checks": ["no1271"]
+  },
+  "proxies": {
+   "result": "tried-holds",
+   "note": "The proxy 0xcfd4b4bc15c8bf0fd820b0d4558c725727b3ce89 does run this code with its own state (its implementation slot names this address at the block), but no copy is left uncovered: its card findings/polygonpool-r8-cfd4b4bc-rotate-signer-before-migrating.md is confirmed, the family's third address 0x8121a7c1 has the confirmed card polygonpool-r8-8121a7c1-rotate-signer-before-migrating, the study's family data counts three addresses on this code, and the dossier's scan has no implementation_of table (it is empty).",
+   "checks": ["implslot", "samecode"]
+  },
+  "disproof-read": {
+   "result": "tried-holds",
+   "note": "I re-ran the deciding reads at the pinned block and they say what the author says: the proxy's EIP-1967 slot names 0x82af704a, the address holds the 15,167-byte contract, no ETH, nonce 1. The author's own reads were weaker than the claim (a contract's nonce does not rise when it receives calls, and holding no ETH does not show a pool unused), so I added the reads that decide it: owner(), the Initializable slot, operator, notary, pending stakers and both token slots all read zero at this address - uninitialized, so every state-changing path would have reverted; POL balance zero; the code is byte-identical to copy 0x8121a7c1's (same keccak).",
+   "checks": ["implslot", "ownstate", "ownowner", "ownoperator", "ownnotary", "ownstakers", "owntok", "owntokankr", "owneth", "ownpol", "ownnonce", "owncode", "samecode", "docs"]
+  },
+  "reopened": {
+   "result": "tried-holds",
+   "note": "What is unset here can be set again: initialize() is public and the Initializable slot reads zero, so anyone could initialize the implementation at its own address and make it a copy in use. That does not restore this row: at the block no key exists here to rotate (notary and owner read zero), the live signed path is the proxy's and is covered by its confirmed card, and a future initialization would be a new in-use copy for the lead to file, as 0x8121a7c1's dormancy card was.",
+   "checks": ["ownstate", "ownnotary"]
+  }
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {
+   "id": "implslot",
+   "storage": "0xcfd4b4bc15c8bf0fd820b0d4558c725727b3ce89",
+   "slot": "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc",
+   "is": "0x82af704a46d358b979f64b2e43823097312adf3d",
+   "says": "the documented POL pool proxy's implementation slot names this address at the block"
+  },
+  {
+   "id": "ownstate",
+   "storage": "0x82af704a46d358b979f64b2e43823097312adf3d",
+   "slot": "0x0",
+   "is": 0,
+   "says": "the Initializable slot reads zero: the implementation was never initialized at its own address"
+  },
+  {
+   "id": "ownowner",
+   "call": "0x82af704a46d358b979f64b2e43823097312adf3d",
+   "fn": "owner()(address)",
+   "is": "0x0000000000000000000000000000000000000000",
+   "says": "no owner exists at the implementation's own address"
+  },
+  {
+   "id": "ownoperator",
+   "storage": "0x82af704a46d358b979f64b2e43823097312adf3d",
+   "slot": "0xcb",
+   "is": 0,
+   "says": "no operator is set at this address"
+  },
+  {
+   "id": "ownnotary",
+   "storage": "0x82af704a46d358b979f64b2e43823097312adf3d",
+   "slot": "0xcc",
+   "is": 0,
+   "says": "no notary key is stored here: the key the notice is about does not exist at this address"
+  },
+  {
+   "id": "ownstakers",
+   "storage": "0x82af704a46d358b979f64b2e43823097312adf3d",
+   "slot": "0xca",
+   "is": 0,
+   "says": "no pending staker is recorded at this address"
+  },
+  {
+   "id": "owntok",
+   "storage": "0x82af704a46d358b979f64b2e43823097312adf3d",
+   "slot": "0xd4",
+   "is": 0,
+   "says": "the staking token is unset here, so a direct stake() could not have succeeded"
+  },
+  {
+   "id": "owntokankr",
+   "storage": "0x82af704a46d358b979f64b2e43823097312adf3d",
+   "slot": "0xd5",
+   "is": 0,
+   "says": "the fee token is unset here"
+  },
+  {
+   "id": "owneth",
+   "call": "0xca11bde05977b3631167028862be2a173976ca11",
+   "fn": "getEthBalance(address)(uint256)",
+   "args": ["0x82af704a46d358b979f64b2e43823097312adf3d"],
+   "is": 0,
+   "says": "the address holds no ETH"
+  },
+  {
+   "id": "ownpol",
+   "call": "0x455e53cbb86018ac2b8092fdcd39d8444affc3f6",
+   "fn": "balanceOf(address)(uint256)",
+   "args": ["0x82af704a46d358b979f64b2e43823097312adf3d"],
+   "is": 0,
+   "says": "the pool's staking token balance at this address is zero"
+  },
+  {
+   "id": "ownnonce",
+   "nonce": "0x82af704a46d358b979f64b2e43823097312adf3d",
+   "is": 1,
+   "says": "the transaction count is the fresh-creation count; a contract's nonce rises only when it creates a contract"
+  },
+  {
+   "id": "owncode",
+   "code": "0x82af704a46d358b979f64b2e43823097312adf3d",
+   "is": "contract",
+   "bytes": 15167,
+   "says": "the address holds the 15,167-byte pool contract as its own code, not a proxy or delegation"
+  },
+  {
+   "id": "samecode",
+   "bytecode": "0x82af704a46d358b979f64b2e43823097312adf3d",
+   "has": "0x806331884332146103415780633f12b57e1461035757600080fd5b80628179701461024a57806306394c9b1461027657806306e508d21461029857806319c650",
+   "says": "its runtime code carries the family's distinctive bytes, the code the two copies' cards carry"
+  },
+  {
+   "id": "no1271",
+   "bytecode": "0x82af704a46d358b979f64b2e43823097312adf3d",
+   "has": "1626ba7e",
+   "absent": true,
+   "says": "no ERC-1271 isValidSignature selector in the code: no other contract is asked to validate a signature"
+  },
+  {
+   "id": "sigline",
+   "source": "0x82af704a46d358b979f64b2e43823097312adf3d",
+   "file": "contracts/upgrades/PolygonPool_R8.sol",
+   "line": 488,
+   "has": "return ECDSAUpgradeable.recover(payloadHash, signature) == _notary;",
+   "says": "the contract's only signature recovery is this named library call; the verified source has no raw ecrecover and no delegatecall"
+  },
+  {
+   "id": "docs",
+   "ref": "https://github.com/Ankr-network/ankr-docs/blob/764618a64d51657eaa916a56d4c096488a6fcaf6/pages/staking-extra/staking-smart-contracts.mdx",
+   "says": "Ankr's documentation at the pinned commit names the proxy 0xcfd4b4bc15c8bf0fd820b0d4558c725727b3ce89 its POL pool (line 60 of the page; a written record, not re-run)"
+  }
+ ]
+}
