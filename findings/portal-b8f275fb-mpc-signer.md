@@ -2,7 +2,7 @@
 id: portal-b8f275fb-mpc-signer
 format: 2
 title: "Symbiosis Portal releases locked tokens on one forgeable MPC key"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Its only releaser runs calls signed by one ECDSA MPC key; only a proxy upgrade changes what Portal trusts."
 category: quantum-exposure
@@ -193,12 +193,99 @@ checks:
   says: Portal's owner 0x5112eba9 can pause it
   for:
   - notes
+- id: g-owner-threshold
+  call: '0x5112eba9bc2468bb5134cbfbeab9334edae7106a'
+  fn: getThreshold()(uint256)
+  is: 3
+  says: Portal's owner 0x5112eba9 is a Safe needing 3 of its 5 owners
+  for:
+  - notes
+- id: g-admin-owner
+  call: '0x1da522b35363c1eda4833bc121c8f3c67b2caa75'
+  fn: owner()(address)
+  is: '0x5112eba9bc2468bb5134cbfbeab9334edae7106a'
+  says: Portal's proxy admin is owned by the same Safe
+  for:
+  - notes
+- id: g-bridge-admin
+  storage: '0x5523985926aa12ba58dc5ad00ddca99678d7227e'
+  slot: '0xb53127684a568b3173ae13b9f8a6016e243e63b6e8ee1178d6a717850b5d6103'
+  is: '0x0000000000000000000000001da522b35363c1eda4833bc121c8f3c67b2caa75'
+  says: BridgeV2 is upgraded by the same proxy admin
+  for:
+  - notes
+- id: g-bridge-owner
+  call: '0x5523985926aa12ba58dc5ad00ddca99678d7227e'
+  fn: owner()(address)
+  is: '0x5112eba9bc2468bb5134cbfbeab9334edae7106a'
+  says: BridgeV2's owner is the same Safe
+  for:
+  - notes
+- id: g-change-mpc
+  source: '0x1995bb51aabe557ce119249289c37e0bf5282f32'
+  file: BridgeV2.sol
+  line: 210
+  has: function changeMPC(address _newMPC) external onlyOwnerOrMPC returns (bool) {
+  says: the owner (or the MPC key) can replace the MPC key
+  for:
+  - notes
+- id: g-change-now
+  source: '0x1995bb51aabe557ce119249289c37e0bf5282f32'
+  file: BridgeV2.sol
+  line: 267
+  has: newMPCEffectiveTime = block.timestamp;
+  says: a new MPC key takes effect at once
+  for:
+  - notes
+- id: g-direct
+  source: '0x1995bb51aabe557ce119249289c37e0bf5282f32'
+  file: BridgeV2.sol
+  lines:
+  - 126
+  - 129
+  has: function receiveRequestV2(bytes memory _callData, address _receiveSide) external onlyMPC whenRunning
+  says: the MPC key can also send the request itself, a transaction it signs with the same key
+  for:
+  - notes
+- id: g-pauser
+  call: '0xb8f275fbf7a959f4bce59999a2ef122a099e81a8'
+  fn: pauser()(address)
+  is: '0x3e4adcf98e77f6d8022639f7135be4a3850033ed'
+  says: Portal obeys the safe-mode pauser 0x3e4adcf9
+  for:
+  - notes
+- id: g-pauser-owner
+  call: '0x3e4adcf98e77f6d8022639f7135be4a3850033ed'
+  fn: owner()(address)
+  is: '0x5112eba9bc2468bb5134cbfbeab9334edae7106a'
+  says: the pauser is owned by the same Safe
+  for:
+  - notes
+- id: g-pauser-state
+  call: '0x3e4adcf98e77f6d8022639f7135be4a3850033ed'
+  fn: isPaused()(bool)
+  is: false
+  says: the pauser is not in safe mode
+  for:
+  - notes
+- id: g-mpc-nonce
+  nonce: '0xe1f8900bf8a895e1ac795932f26345da116bb040'
+  is: 0
+  says: the MPC key has never sent a transaction itself; requests arrive signed
+  for:
+  - notes
 sources:
 - who: "casparschwa:T-01a26d95-1c32-75d0-b6c0-99ee58636d99"
   date: 2026-12-13
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks show unsynthesize is bridge-only and pays the named token; BridgeV2 runs any request the MPC key (no code) signs; Portal tracks 1.31M USDC with a zero reserve floor; running."
+  claims: "a674851cded34f943fcced131fbd0d584fa1d16df4a9f0f63d757d6927096297"
 related:
 - bridgev2-55239859-mpc-signer
 ---
@@ -217,7 +304,7 @@ This Symbiosis Portal holds tokens locked for bridged users and releases them on
 
 ### Mechanism
 
-Portal.unsynthesize is onlyBridge and whenRunning (not paused, not in safe mode). It draws the amount down from the balance Portal tracks for the token and pays the named recipient. BridgeV2 accepts a request signed by mpc() and calls a trusted receive side with its calldata; Portal is one. The MPC signer has no code, so SignatureChecker checks it with ECDSA. Portal writes bridge only in its initializer, so only a proxy upgrade by its admin changes what it trusts; BridgeV2's own card covers changing the MPC key.
+Portal.unsynthesize is onlyBridge and whenRunning (not paused, not in safe mode). It draws the amount down from the balance Portal tracks for the token and pays the named recipient. BridgeV2 accepts a request signed by mpc() and calls a trusted receive side with its calldata; Portal is one. The MPC signer has no code, so SignatureChecker checks it with ECDSA. Portal writes bridge only in its initializer, so only a proxy upgrade by its admin changes what it trusts; BridgeV2's own card covers changing the MPC key. One key passes: the MPC key, which has never sent a transaction itself, signs requests for receiveRequestV2Signed and could also send them through receiveRequestV2. Guards: no cap on a release (the USDC reserve floor is 0); the owner Safe (3 of 5) owns Portal, BridgeV2, their proxy admin and the safe-mode pauser, which is off, and can replace the MPC key with immediate effect. The path is live.
 
 ### Checks
 
@@ -234,3 +321,4 @@ Portal.unsynthesize is onlyBridge and whenRunning (not paused, not in safe mode)
 
 - 2026-12-13: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-13: judgment and checks written (casparschwa:T-01a26d95-1c32-75d0-b6c0-99ee58636d99).
+- 2026-12-13: #2332 (parithosh:01a257b2-46d3): read the MPC paths, the pause and safe-mode guards, the reserve floor and who owns each; checks g-* added. Confirmed.
