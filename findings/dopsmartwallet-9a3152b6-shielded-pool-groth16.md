@@ -92,7 +92,13 @@ sources:
   by: ai-assisted
   verdict: confirmed
   rating: LOW
-reviews: []
+reviews:
+- who: "skylenet:T-01a26d6e-b342-73c9-916e-f51c5f3dc32d, DeepSeek"
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: whose=users holds: unshield sends the pool's tokens to the note recipient, so the pool holds its depositors' funds, and the new check re-ran ok at the block; the rest of the card is unchanged and its checks re-ran ok."
+  claims: "c0d6165f82a86948ddb1205414d49ae192a27ead6870a9a5ecfea8bd9471d94d"
 related: []
 ---
 

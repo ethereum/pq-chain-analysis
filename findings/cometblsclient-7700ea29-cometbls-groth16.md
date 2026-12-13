@@ -163,6 +163,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: client-reg; ZKGM.IBC_HANDLER() is 0xee4ea8d3, and ZKGM channel 2's connection uses client 1 of type cometbls, implementation this address; ZKGM 1,815.58 USD"
   claims: "3d40a16ebc49739feed156d37300351ec5f279bbb87bdec62554fcf541d6dcfb"
+- who: "skylenet:T-01a26d6e-b342-73c9-916e-f51c5f3dc32d, DeepSeek"
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: whose=users holds: ZKGM pays the receiver from its own balance once a packet verifies against a client this contract anchors, and the new check re-ran ok at the block; the rest of the card is unchanged and its checks re-ran ok."
+  claims: "eefa69b1c5f74dbf18640afb057461c60d292e67173576af70950dee4c315a97"
 related: []
 ---
 

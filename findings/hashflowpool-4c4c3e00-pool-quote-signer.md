@@ -91,7 +91,13 @@ sources:
   by: ai-assisted
   verdict: confirmed
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "skylenet:T-01a26d6e-b342-73c9-916e-f51c5f3dc32d, DeepSeek"
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: whose=users holds: tradeRFQT pays the trader from the quote's external account., and the new check re-ran ok at the block; the rest of the card is unchanged and its checks re-ran ok."
+  claims: "0171d1d8828da5cf68e8ea9dde0a45e96430d98c5b303556a9999ecabf6aa2eb"
 related: []
 ---
 

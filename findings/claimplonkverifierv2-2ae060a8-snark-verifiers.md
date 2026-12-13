@@ -100,6 +100,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: escrow-link: the minter's verifier() is this address; it holds 162.06M ITX (escrow-balance), absent from tools/tokens.json, so 0 USD escrow, stated in notes"
   claims: "64b579430895e307989d5df0624f72e2bfca62c3a000aa5c2a6559a9c7ad1ed2"
+- who: "skylenet:T-01a26d6e-b342-73c9-916e-f51c5f3dc32d, DeepSeek"
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: whose=users holds: ITX held by the minter, in raw token units; ITX has no Chainlink feed in tools/tokens.json, so it prices as $0., and the new check re-ran ok at the block; the rest of the card is unchanged and its checks re-ran ok."
+  claims: "ce00de471c574c639c94339cdfbb20eb7e0adda4d85eed5d326538c1143a29d1"
 related: []
 ---
 

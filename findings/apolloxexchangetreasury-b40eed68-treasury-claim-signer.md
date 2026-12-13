@@ -122,7 +122,13 @@ sources:
   by: ai-assisted
   verdict: confirmed
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "skylenet:T-01a26d6e-b342-73c9-916e-f51c5f3dc32d, DeepSeek"
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: whose=users holds: recipient and amount come from the signed message, and the new check re-ran ok at the block; the rest of the card is unchanged and its checks re-ran ok."
+  claims: "cd09b64605c8f989e3b8c4d3a0c6cae8883aadabb27e0a04a44e62624bdb6521"
 related: []
 ---
 

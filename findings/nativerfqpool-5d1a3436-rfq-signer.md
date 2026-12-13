@@ -101,7 +101,13 @@ sources:
   by: ai-assisted
   verdict: confirmed
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "skylenet:T-01a26d6e-b342-73c9-916e-f51c5f3dc32d, DeepSeek"
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: whose=users holds: Pool pays the recipient from the treasury., and the new check re-ran ok at the block; the rest of the card is unchanged and its checks re-ran ok."
+  claims: "a832563ce6a41e3cd6db26ed0eb96c2f5829f45c8b8b5bb74427a82b9da3de0a"
 related: []
 ---
 

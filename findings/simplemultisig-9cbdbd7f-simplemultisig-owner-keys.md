@@ -100,7 +100,13 @@ sources:
   by: ai-assisted
   verdict: confirmed
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "skylenet:T-01a26d6e-b342-73c9-916e-f51c5f3dc32d, DeepSeek"
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: whose=users holds: execute requires at least threshold signatures, and the new check re-ran ok at the block; the rest of the card is unchanged and its checks re-ran ok."
+  claims: "d822d5108d245a15dd6b38d414a74bb5a3f3c80dcc52d6de9ca110c7fdff4dee"
 related: []
 ---
 

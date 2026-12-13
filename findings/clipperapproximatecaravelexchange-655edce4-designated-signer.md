@@ -119,7 +119,13 @@ sources:
   by: ai-assisted
   verdict: confirmed
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "skylenet:T-01a26d6e-b342-73c9-916e-f51c5f3dc32d, DeepSeek"
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: whose=users holds: Withdrawals pay each pool asset pro rata., and the new check re-ran ok at the block; the rest of the card is unchanged and its checks re-ran ok."
+  claims: "448a48f81cfe3f2cfd8854f9b27460702980eadfba189f60534aff4648e0f5f9"
 related: []
 ---
 
