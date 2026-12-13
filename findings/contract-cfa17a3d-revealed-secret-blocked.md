@@ -24,7 +24,7 @@ contract:
   admin: "0x9507ef8aabaf7b763b0c7fd707a346a5c1ad072c"
 value:
   usd: 87
-  whose:
+  whose: users
   basis: held
 activity:
   txs_90d:
@@ -88,6 +88,14 @@ checks:
   reverts: true
   says: the router answers no owner
   for: [justification, action]
+- id: whose
+  source: '0xf6d20ad1ec2702d908f545d05d55fbefd56c084b'
+  file: src/KelexAtomicSwapRouter.sol
+  line: 444
+  has: if (swap.owner != msg.sender) revert Unauthorized();
+  says: the verified Kelex router, whose claim and refund selectors this code dispatches, takes a new swap only from the owner who locks the funds
+  for:
+  - whose
 sources:
 - who: "CPerezz:01a257ad (Claude)"
   date: 2026-12-09
@@ -101,6 +109,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: all claims settled: scalarToAddress(1) gives the key-1 address, the claim and refund selectors dispatch, and the admin surface is only the fee, router and transfer setters"
   claims: "2664c4902b7d9646364fbdf7dd64025dbdd76ba387fcf96eed929b871268f86c"
+- who: "skylenet:T-01a26ca1-4e26-7438-8094-b2314e0230d4, DeepSeek"
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: whose=users holds: the verified Kelex router, whose claim and refund selectors this code dispatches, takes a new swap only from the owner who locks the funds, and the new check re-ran ok at the block; the rest of the card is unchanged and its checks re-ran ok."
+  claims: "7eadecdc35fd1cce38c97e85805e12bc6391e5ed7d9f4b1cefb8d2c752ad0a38"
 related: []
 ---
 
@@ -149,3 +163,4 @@ pays it out); a blocked refund leaves it to the claimer after `timeout2`. Its pr
   other-chain loss decide neither filing nor rating (the owner's rule of 2026-12-07).
 - 2026-12-09: the admin question settled on the confirming read: the dispatcher's selectors at the block are the
   swap surface, the fee and admin set and constants; none touches escrowed funds or the secret checks.
+- 2026-12-12: value.whose set to users and backed by the verified Kelex router's own rule that a swap is created only by the owner who locks its funds (task #2225).

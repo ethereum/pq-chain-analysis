@@ -2,7 +2,7 @@
 id: contract-343eadbd-fixed-gas-recovery
 format: 2
 title: Unused plasma chain will reject every transfer signature under EIP-8151
-status: confirmed
+status: candidate
 severity: CRITICAL
 justification: The signature check gets a fixed 3,000 gas and the code cannot change, so it fails for good.
 category: breaks-at-activation
@@ -139,6 +139,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Runtime 0x1073-0x10a1: PUSH2 0x0bb8 CALL to 0x01, success popped, output must equal the sender or REVERT; no proxy or upgradeTo; never set up and no ETH, so liveness holds."
   claims: "657335c780753b055514e4580da9f6b2f989f4f689f7d2972125911de1b80dbb"
+- who: "skylenet:T-01a26ca1-4e26-7438-8094-b2314e0230d4, DeepSeek"
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: candidate: every stated claim holds; value.whose could not be established from the code and the chain, so it is empty and the open question records what is missing."
+  claims: "f552be8fa4fb2a077b8161b8ff7dea90d951f3bcd475e7339cda08287dd6656d"
 related: []
 ---
 
@@ -170,3 +176,7 @@ Unverified Vyper code. At 0x1073-0x10a1 the transaction check calls precompile 0
 - 2026-12-08: reviewed again and rewritten from checks that were re-run.
 - 2026-12-08: confirmed by a second check of the runtime and every check.
 - 2026-12-08: OpenAI second reading narrows impact to liveness; the bytecode check demonstrates a revert, not the earlier review's claimed loss path.
+
+### Questions
+
+- Whose money is at stake? The plasma chain was never set up and holds nothing; no call or source shows a depositor or an operator.
