@@ -22,6 +22,7 @@ contract:
   admin: '0x408444aa9a0a51da8f267937422b60b17b9ef7e8'
 value:
   usd: 0
+  whose: users
   basis: held
 activity:
   txs_90d: 10
@@ -81,6 +82,7 @@ checks:
   says: a collection moves the amount from the subscriber straight to the treasury
   for:
   - what
+  - whose
 - id: rotate
   source: '0x14c88431d0f0d487c807c3c2e1c0ad09e8349f6b'
   file: contracts/SubscriptionPayments.sol
@@ -260,7 +262,7 @@ reviews:
   by: ai-assisted
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: collect requires the invoice signer's ECDSA signature (SubscriptionPayments.sol:192); the real collection succeeded and the unrecorded replay claims are gone."
-  claims: "2d96475ed42985aa1433078253199b2f52c365914ecec3a9f7bb742adc9c0c67"
+  claims: "6cae96f5fb19ac523784daa30c2c6417c85af82531e1d27f00fd7102ecae3d80"
 related: []
 ---
 
@@ -289,10 +291,10 @@ collect (lines 129-216) reverts unless msg.sender is the stored invoiceSigner (1
 - Ruled out: a signature another party relies on later: the invoice is signed by the key that sends the call and is used in that same call.
 - Ruled out: an unused implementation: not a proxy, the scan lists no proxy that points here, and its own collect transactions succeed.
 - Ruled out: the other copy: the dossier does not name the second address with this code; none of its state is read here.
-- Ruled out: whose: left empty; the tool reads nothing held, and a collection moves a subscriber's tokens to the treasury.
+- Ruled out: whose: users; a collection moves a subscriber's tokens to the treasury, and the contract holds nothing.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-12: reviewed again and rewritten from checks that were re-run.
-- 2026-12-13: audit by another family: evidence-3 and a ruled-out note rested on replay runs the published record does not hold; they now rest on the real call and the source.
+- 2026-12-13: audit by another family: evidence-3 and a ruled-out note rested on replay runs the published record does not hold; they now rest on the real call and the source, and whose is users, backed by the collection's transfer from the subscriber.
