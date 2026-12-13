@@ -23,6 +23,7 @@ contract:
   admin: '0x8593da65d55ccdb9367377231925d0688efb5007'
 value:
   usd: 223
+  whose: users
   basis: held
 activity:
   txs_90d: 0
@@ -61,6 +62,7 @@ checks:
   for:
   - evidence-3
   - what
+  - whose
 sources:
 - study: top-callers-classification
   who: hand classification (Claude Opus agents reading verified source and bytecode)
@@ -74,7 +76,13 @@ sources:
   by: ai-assisted
   verdict: confirmed
   rating: LOW
-reviews: []
+reviews:
+- who: "skylenet:T-01a26d6e-b342-73c9-916e-f51c5f3dc32d, DeepSeek"
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: whose=users holds: unshield sends the pool's tokens to the note recipient, and the new check re-ran ok at the block; the rest of the card is unchanged and its checks re-ran ok."
+  claims: "9521ffc0963f65e9738786b695ad3c285fbe33035faa56ddefd6beb5ff974d5e"
 related: []
 ---
 
@@ -104,3 +112,4 @@ DOPLogic.validateTransaction (line 409) rejects a transaction unless Verifier.ve
 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-13: whose: users (task #2283).
