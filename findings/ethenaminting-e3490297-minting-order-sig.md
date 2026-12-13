@@ -22,6 +22,7 @@ contract:
   admin: '0xe8dc0fab349ea169283c48ccfd09d797e6db7c94'
 value:
   usd: 67770702
+  whose: users
   basis: held
 activity:
   txs_90d: 6496
@@ -82,6 +83,15 @@ checks:
   says: A beneficiary other than the benefactor must be approved by the benefactor.
   for:
   - what
+- id: whose
+  call: '0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0xe3490297a08d6fc8da46edb7b6142e4f461b62d3'
+  is: '31087201094300'
+  says: the contract holds this USDC at the block, the funds it pays out to its users
+  for:
+  - whose
 sources:
 - study: top-callers-classification
   who: hand classification (Claude Opus agents reading verified source and bytecode)
@@ -103,7 +113,13 @@ sources:
   verdict: confirmed
   rating: ''
   pattern: PQ-2
-reviews: []
+reviews:
+- who: "skylenet:T-01a26d6e-b342-73c9-916e-f51c5f3dc32d, DeepSeek"
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: whose=users holds: the contract holds this USDC at the block, the funds it pays out to its users, and the new check re-ran ok at the block; the rest of the card is unchanged and its checks re-ran ok."
+  claims: "0ee12354c690125fe6c367e41db69daeb45baa36585cd9d807a24c465bc78bd3"
 related: []
 ---
 
@@ -133,3 +149,4 @@ mint (onlyRole MINTER_ROLE) and redeem (onlyRole REDEEMER_ROLE) call verifyOrder
 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-13: whose: users (task #2283).
