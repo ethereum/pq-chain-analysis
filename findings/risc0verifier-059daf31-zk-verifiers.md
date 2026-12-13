@@ -22,6 +22,7 @@ contract:
   admin: '0x75ba76403b13b26ad1bec70d6ee937314eeacd0a'
 value:
   usd: 1886596
+  whose: users
   basis: escrow
 activity:
   txs_90d: 2148
@@ -167,7 +168,9 @@ checks:
   line: 517
   has: IERC20(token_).safeTransfer(_to, _amount);
   says: A release message pays out the L1 token the vault holds.
-  for: *id001
+  for:
+  - notes
+  - whose
 - id: escrow-taiko-unpriced
   call: '0x10dea67478c5f8c5e2d90e5e9b26dbe60c54d800'
   fn: balanceOf(address)(uint256)
@@ -1060,6 +1063,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: risc0RethVerifier() of the inbox's ZkRequiredVerifier is this address; release path via SignalService/Bridge/ERC20Vault checked; valuer sum 1,886,596 USD matches value.usd"
   claims: "ca465c9f1661dd3b72a66ecc7f0d58e62b42a22fdb8db9b4b511a15f4947ead5"
+- who: "skylenet:T-01a26d6e-b342-73c9-916e-f51c5f3dc32d, DeepSeek"
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: whose=users holds: A release message pays out the L1 token the vault holds., and the new check re-ran ok at the block; the rest of the card is unchanged and its checks re-ran ok."
+  claims: "9039640459d0b29f2f32a33f0c377de3135697c49a3d9792a95b55917338c8e0"
 related: []
 ---
 
@@ -1087,3 +1096,4 @@ Risc0Verifier.verifyProof (lines 49-81) decodes (seal, blockImageId, aggregation
 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-13: whose: users (task #2283).

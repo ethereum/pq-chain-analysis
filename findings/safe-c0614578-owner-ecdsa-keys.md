@@ -2,7 +2,7 @@
 id: safe-c0614578-owner-ecdsa-keys
 format: 2
 title: This 4-of-7 Safe pays out on any four forged ECDSA owner signatures
-status: confirmed
+status: candidate
 severity: MEDIUM
 justification: Four forged owner keys move everything; the owners can fix it by swapping in post-quantum signers.
 category: quantum-exposure
@@ -260,6 +260,12 @@ reviews:
     contracts answering the legacy isValidSignature(bytes,bytes) (Claude named the interface after settling; a fresh
     refuter agrees, as two did before on the rest). The Allowance Module''s one delegate has a 0 ETH allowance.
     Claude read the sheet.'
+- who: "skylenet:T-01a26d6e-b342-73c9-916e-f51c5f3dc32d, DeepSeek"
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: candidate: every stated claim holds; value.whose could not be established from the code and the chain, so it is empty and the open question records what is missing."
+  claims: "2fa2ecdf2beb3c5621804648669b8a273fd51fb16cc81ec0e455ef5e1e417f2d"
 related: []
 ---
 
@@ -287,9 +293,14 @@ The SafeProxy delegates to the Safe 1.4.1 singleton (slot 0). execTransaction ha
 - Ruled out: unused-implementation / wrong-code: the address is an initialized proxy (threshold 4, seven owners, nonce 18) whose slot 0 holds the 1.4.1 singleton whose source is read here.
 - Ruled out: EIP-8151: if an owner's address took real code, its ECDSA signature would stop counting under EIP-8151 (a 7702 delegation still recovers); the quantum-exposure rubric does not assume that change.
 - Ruled out: replay 0x09827fd946d676f0c1ed2123efc82c8a9e8ee00cfbee153ea8160453e8391328 (family replays, signer 0x033ac28073bccc6c1486c99d00d683f2f265dcdd, multiSend root) fails under EIP-8151 alone; it belongs to another Safe of the same code, not this address, and is not cited.
-- Ruled out: whose: the Safe's 68,320 ETH could be the owners' own or held for others; nothing on chain shows which, so whose is left empty.
+- Ruled out: whose: the Safe's 68,320 ETH could be the owners' own or held for others; nothing on chain shows which.
 
 ### History
 
+- 2026-12-13: back to candidate: value.whose could not be established (task #2283).
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+
+### Questions
+
+- Whose money does this Safe hold? 68,320 ETH could be its owners' own or held for others; no read shows which.

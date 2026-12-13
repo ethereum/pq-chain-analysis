@@ -21,6 +21,7 @@ contract:
   admin: '0xcaf0aa768a3ae1297df20072419db8bb8b5c8cef'
 value:
   usd: 0
+  whose: users
   basis: held
 activity: {}
 impact: liveness
@@ -114,6 +115,7 @@ checks:
   says: submitCheckpoint has the StakeManager check the validator signatures
   for:
   - evidence-2
+  - whose
 - id: team
   source: '0x1d9ee26f794676acf56bac9a479f766403d0f5cc'
   file: 'contracts/common/misc/UpgradableProxy.sol'
@@ -167,6 +169,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: polygon: UpgradableProxy.sol:9 reads \"keccak256(\"matic.network.proxy.implementation\")\"; 7 checks and the header facts hold on the node, 4 replays or refs not re-run here"
   claims: "c2f0cbe191eda6e8963761fc4bdb1cc86f86dbb625cd7eec7915e5cc42fc1ba3"
+- who: "skylenet:T-01a26d6e-b342-73c9-916e-f51c5f3dc32d, DeepSeek"
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: whose=users holds: submitCheckpoint has the StakeManager check the validator signatures, and the new check re-ran ok at the block; the rest of the card is unchanged and its checks re-ran ok."
+  claims: "90938aacfb3d2251be6cc04d0c688a3cfdfddd96d5d97ab5e3e8b6e58cfb841d"
 related: []
 ---
 
@@ -197,3 +205,4 @@ submitCheckpoint on RootChain (implementation 0x536c55cf, line 861) calls StakeM
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-02: reviewed again and rewritten from checks that were re-run.
 - 2026-12-09: team name checked for #582.
+- 2026-12-13: whose: users (task #2283).

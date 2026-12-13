@@ -21,6 +21,7 @@ contract:
   upgradeable: 'yes'
 value:
   usd: 24574213
+  whose: users
   basis: held
 activity:
   txs_90d: 0
@@ -258,6 +259,7 @@ checks:
   says: the Safe holds 4,598.55 ETH
   for:
   - notes
+  - whose
 - id: modules
   call: '0x0632dcc37b1fabf2cad20538a5390d23c830962e'
   fn: getModulesPaginated(address,uint256)(address[],address)
@@ -421,6 +423,12 @@ reviews:
     contracts answering the legacy isValidSignature(bytes,bytes). The only module, the AllowanceModule, has no live
     allowance for any delegate, so it is not a second path today. Author A-0632dcc3; refuter R-0632dcc3 agreed with
     no objection; the reader changed nothing.'
+- who: "skylenet:T-01a26d6e-b342-73c9-916e-f51c5f3dc32d, DeepSeek"
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: whose=users holds: the Safe holds 4,598.55 ETH, and the new check re-ran ok at the block; the rest of the card is unchanged and its checks re-ran ok."
+  claims: "5f40caee6acfdb6cfc4a570c3d1b545c874d6002d9beca9f29a5c583b5fbf1c0"
 related: []
 ---
 
@@ -438,7 +446,7 @@ This Safe runs any transaction that two of its three owners approve; all three o
 
 ### Mechanism
 
-The address is a 110-byte Proxy that delegates every call to the address in slot 0, the Safe 1.3.0 singleton 0xd9db270c (VERSION 1.3.0). execTransaction hashes the Safe transaction with the nonce, calls checkSignatures (threshold 2), then executes any call or delegatecall. checkNSignatures reads one 65-byte slot per required signature: v = 0 asks the owner contract through isValidSignature(bytes,bytes) for 0x20c13b0b; v = 1 accepts the owner as msg.sender or by an earlier approveHash; v > 30 recovers the eth_sign hash with ecrecover; otherwise ecrecover of the hash. The address found must be an owner, in ascending order (GS026). The three owners (0x2116f470, 0x2e39edd0, 0xe3c0f7db) have empty code and nonces 2, 293 and 286, so each has published its public key; a quantum attacker who derives two private keys signs any execTransaction. No guard is set. Owners change through swapOwner, addOwnerWithThreshold and removeOwner, guarded by authorized (msg.sender is the Safe), so the same threshold can replace each key with a post-quantum signer contract that answers the legacy isValidSignature(bytes,bytes); the singleton has no isValidSignature(bytes32,bytes) selector, so a signer that answers only that one does not count. An owner that moves its own account to post-quantum code at the same address stays forgeable: the ECDSA branches recover the address and never ask it. The same delegatecall path lets the owners replace the singleton.
+A 110-byte Proxy delegates every call to slot 0, the Safe 1.3.0 singleton 0xd9db270c. execTransaction hashes the Safe transaction with the nonce, calls checkSignatures (threshold 2), then executes any call or delegatecall. checkNSignatures reads one 65-byte slot per required signature: v = 0 asks the owner contract through isValidSignature(bytes,bytes) for 0x20c13b0b; v = 1 accepts the owner as msg.sender or by an earlier approveHash; v > 30 recovers the eth_sign hash with ecrecover; otherwise ecrecover of the hash. The address found must be an owner, in ascending order (GS026). The three owners (0x2116f470, 0x2e39edd0, 0xe3c0f7db) have empty code and nonces 2, 293 and 286, so each has published its public key; a quantum attacker who derives two private keys signs any execTransaction. No guard is set. Owners change through swapOwner, addOwnerWithThreshold and removeOwner, guarded by authorized (msg.sender is the Safe), so the same threshold can replace each key with a post-quantum signer contract that answers the legacy isValidSignature(bytes,bytes); the singleton has no isValidSignature(bytes32,bytes) selector, so a signer that answers only that one does not count. An owner that moves its own account to post-quantum code at the same address stays forgeable: the ECDSA branches recover the address and never ask it. The same delegatecall path lets the owners replace the singleton.
 
 ### Checks
 
@@ -456,3 +464,4 @@ The address is a 110-byte Proxy that delegates every call to the address in slot
 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-13: whose: users (task #2283).

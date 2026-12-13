@@ -22,6 +22,7 @@ contract:
   admin: '0x4aa5bf962852dcc59695f600d346d3f751b0d920'
 value:
   usd: 0
+  whose: operator
   basis: held
 activity: {}
 impact: funds-loss
@@ -315,6 +316,7 @@ checks:
   says: rescueERC20 sends any token held here to any address; only the rescuer can call it
   for:
   - notes
+  - whose
 - id: rescuer
   call: '0x0a992d191deec32afe36203ad87d7d289a738f81'
   fn: rescuer()(address)
@@ -383,6 +385,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Two-of-two ECDSA attesters (receiveMessage l.3399, sig check l.3122-3160), paused()=false, minter allowance 74,020,643.60 USDC all match checks; the card states the path is live."
   claims: "8dea2a901e1ce8575f96d3ff11e270ea1292edca70fd650b61fbfc10f7cbe395"
+- who: "skylenet:T-01a26d6e-b342-73c9-916e-f51c5f3dc32d, DeepSeek"
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: whose=operator holds: rescueERC20 sends any token held here to any address; only the rescuer can call it, and the new check re-ran ok at the block; the rest of the card is unchanged and its checks re-ran ok."
+  claims: "cda5374443c7397f18e907b85a9cfed92d491bb9da049eeddc6e7b45a9a941a4"
 related: []
 ---
 
@@ -416,3 +424,4 @@ receiveMessage (MessageTransmitter.sol l.3399-3455, whenNotPaused) calls _verify
 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-13: whose: operator (task #2283).

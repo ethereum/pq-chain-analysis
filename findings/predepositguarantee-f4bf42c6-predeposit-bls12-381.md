@@ -23,6 +23,7 @@ contract:
   admin: '0x3e40d73eb977dc6a537af587d48316fee66e9c8c'
 value:
   usd: 5414
+  whose: operator
   basis: held
 activity:
   txs_90d: 27
@@ -68,6 +69,7 @@ checks:
   for:
   - evidence-3
   - what
+  - whose
 sources:
 - study: top-callers-classification
   who: hand classification (Claude Opus agents reading verified source and bytecode)
@@ -81,7 +83,13 @@ sources:
   by: ai-assisted
   verdict: confirmed
   rating: LOW
-reviews: []
+reviews:
+- who: "skylenet:T-01a26d6e-b342-73c9-916e-f51c5f3dc32d, DeepSeek"
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: whose=operator holds: predeposit locks the node operator's guarantee balance, and the new check re-ran ok at the block; the rest of the card is unchanged and its checks re-ran ok."
+  claims: "9392ed33e3086b9742d06ab6fe11ef6efffd09de96508a2d0d4208264ae1d275"
 related: []
 ---
 
@@ -111,3 +119,4 @@ predeposit (PredepositGuarantee.sol line 397) requires msg.sender to be the node
 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-13: whose: operator (task #2283).
