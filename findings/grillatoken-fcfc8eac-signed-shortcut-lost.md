@@ -2,7 +2,7 @@
 id: grillatoken-fcfc8eac-signed-shortcut-lost
 format: 2
 title: Token holders whose accounts take real code lose signed permit
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: A holder loses only the signed way, and only by moving its account to real code; the direct call
   still works.
@@ -21,6 +21,7 @@ contract:
   admin: '0xa38a30eeaf0b1a353cb151e9522fb8d65e619a31'
 value:
   usd: 0
+  whose: users
   basis: held
 activity:
   txs_90d: 7
@@ -129,6 +130,7 @@ checks:
   says: the token has a supply at this address
   for:
   - what
+  - whose
 - id: permit-valid
   call: '0xfcfc8eacc436f336a80c63a7cec03d9b04c62f25'
   fn: permit(address,address,uint256,uint256,uint8,bytes32,bytes32)()
@@ -213,16 +215,16 @@ reviews:
   by: ai-assisted
   verdict: confirmed
   rating: INFORMATIONAL
-  note: 're-rated: Re-settled under the gate''s rule on confirmed cards (#2224): the draft keeps the same text and
-    checks; value.whose stays empty because no check shows whose money is at stake, so the card carries that as
-    a question and is a candidate; the author''s, refuter''s and reviewer''s earlier verdicts on the claims stand
-    (a new reviewer verdict is recorded for the candidate).'
+  note: 're-rated: Re-settled with value.whose filled, as the lead ruled 2026-12-13: holders'' own tokens are users
+    (a totalSupply read backs it; the supply check was added to the draft where the card had none); one Safe with
+    one owner is that operator''s own wallet (the getOwners read). The text and the other checks are unchanged from
+    the accepted draft; a new reviewer verdict is recorded for the confirmed card.'
 - who: "reader-86"
   date: 2026-12-13
   by: ai-assisted
   verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: permit recovers via ecrecover and requires owner (ERC20.sol:141,143), is live (permit-valid), never asks the holder's code (permit-stub); approve (ERC20.sol:72) stays open from code"
-  claims: "51a2c4e147ff784a64b324f2e70bf6bbd06a5d38bedba1db8a595ab00e3027ce"
+  note: "tools/verify_card.py, another model, from --prepare: permit uses ecrecover == owner (ERC20.sol:141,143), accepts a valid signature at the block, ignores ERC-1271 (permit-stub); approve (ERC20.sol:72) works from code accounts; supply backs whose=users."
+  claims: "d2869cc637355ca8b7bfeacf879896fbc92ed71f34a0f78cf47d7ff555c4c2aa"
 related: []
 ---
 
@@ -248,10 +250,6 @@ permit-body, deadline, recover and match: permit checks its deadline, recovers t
 - Ruled out: another signed function in this code: the whitelist function of another contract in the source bundle is absent (no-whitelist).
 - Ruled out: an unused token: it has a supply at this address (supply).
 - Ruled out: a closed or paused permit: permit-valid shows it accepts a valid signature at the block, and its source guards are the deadline and the signer match (deadline, match).
-
-### Questions
-
-- Whose money is at stake is not established: no check shows who holds the token or relies on the contract.
 
 ### History
 
