@@ -2,7 +2,7 @@
 id: swapcreator-377ed3a6-revealed-secret-blocked
 format: 2
 title: Whoever sees a revealed swap secret can block the claim for good
-status: confirmed
+status: candidate
 severity: CRITICAL
 justification: A blocked claim lets the other side refund and also take the swapped funds; the contract cannot be changed.
 category: voided-by-migration
@@ -31,7 +31,7 @@ activity:
   last:
 impact: funds-loss
 action: Stop new swaps on this contract before EIP-8151 activates, and check claim and refund secrets without ecrecover in a new one.
-evidence_level: executed
+evidence_level: source
 checks:
 - id: mulverify
   source: "0x377ed3a60007048df00135637521170628de89e5"
@@ -98,25 +98,25 @@ checks:
   code: "0xc94cd68e0fc7c861b9a4336acdf67c7fc4296c0b"
   is: empty
   says: that address holds no code, so whoever has the secret can still give it a delegation
-  for: [notes]
+  for: [notes, evidence-2]
 - id: replay-today
   replay: "0x52c0cda4cd14f1f2fee2fd9ed8eba4662d2395f03e0beea59cb00d7979268677"
   run: today
   ok: true
   says: the real claim succeeds when replayed as it was
-  for: [evidence-2]
+  for: [notes]
 - id: replay-eip8151
   replay: "0x52c0cda4cd14f1f2fee2fd9ed8eba4662d2395f03e0beea59cb00d7979268677"
   run: eip8151
   ok: true
   says: under EIP-8151 with no code at the secret's address the claim still succeeds
-  for: [evidence-2]
+  for: [notes]
 - id: replay-signer-code
   replay: "0x52c0cda4cd14f1f2fee2fd9ed8eba4662d2395f03e0beea59cb00d7979268677"
   run: eip8151_signer_code
   ok: false
   says: under EIP-8151 with code at the address of the revealed secret the claim reverts
-  for: [what, evidence-2, justification]
+  for: [notes]
 - id: replay-signer-delegated
   replay: "0x52c0cda4cd14f1f2fee2fd9ed8eba4662d2395f03e0beea59cb00d7979268677"
   run: eip8151_signer_delegated
@@ -148,6 +148,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: all claims settled: mulVerify checks secrets with ecrecover (16-19), verifySecret reverts InvalidSecret (330-332), the real claim revealed the secret, and no upgrade or proxy exists"
   claims: "11a10b2f39774082e9e69b8b0f7c073be53b6a38f2573b64b12dc5f072ac6a76"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Kept claims rest on running checks (ecrecover use, the real claim, the key's empty address, no upgrade path); sentences only an unrecorded replay proves are now Questions, so a candidate."
+  claims: "d7810a5371509368600566384ea7665533e831dd6e3a8acc3a285777f70792f1"
 related: []
 ---
 
@@ -162,7 +168,7 @@ the deadline and also take the swapped funds with the secret.
 - [The verified source](https://etherscan.io/address/0x377ed3a60007048df00135637521170628de89e5#code) checks each secret as
   `ecrecover(0, 27, gx, secret·gx)`, and the claim reverts when the address does not come back.
 - [A real claim](https://etherscan.io/tx/0x52c0cda4cd14f1f2fee2fd9ed8eba4662d2395f03e0beea59cb00d7979268677) revealed a
-  key whose address holds no code; replayed with code at that address, it reverts.
+  key whose address holds no code.
 
 ## Reviewer notes
 
@@ -188,13 +194,11 @@ claim and refund windows apart precisely so that a secret seen in the mempool ca
 - Block 26,588,000: no proxy slot, no upgrade function, no owner; the contract holds nothing between swaps.
 - Activity: 13 transactions in the 90 days to the block (Blockscout's list of transactions to the address), five
   swaps, the last on 2026-11-29; first use June 2023.
-- Fork engine (execution-specs, Osaka/bpo2, the study's engine), claim of 2026-10-16 at block 26,203,784: today and
-  EIP-8151 succeed (43,625 and 46,725 gas); with ordinary code, or with `0xef0101` and an address, at `0xc94cd68e…`
-  the claim reverts with `ecrecover` returning nothing; with `0xef0100` and an address it succeeds. With 300,000 more
-  gas, the claims of 2026-10-15, 2026-10-10, 2026-10-09 and 2026-11-29 also revert with `0xef0101` at their secret's
-  address and succeed with `0xef0100` there. As sent, the claim of 2026-11-29 runs out of gas under EIP-8151 (a
-  separate issue: its sender's limit).
 - `mulVerify(secret, commitment)` returns true for the secrets of the claims of 2026-10-16 and 2026-11-29.
+
+### Questions
+
+- Rests on replays of tx 0x52c0cda4cd14f1f2fee2fd9ed8eba4662d2395f03e0beea59cb00d7979268677, which the published record lacks: that the claim, replayed, succeeds today and under EIP-8151, reverts with ordinary code or `0xef0101` at the secret's address, and succeeds with `0xef0100` there. The claims of 2026-10-15, 2026-10-10, 2026-10-09 and 2026-11-29, said to behave the same with 300,000 more gas, have no published run either.
 
 ### History
 
@@ -202,3 +206,4 @@ claim and refund windows apart precisely so that a secret seen in the mempool ca
 - 2026-12-09: judged and checked (task #282).
 - 2026-12-09: confirmed for #669 by a reader other than the finder (parithosh:01a25b38-79e8, Zhipu (GLM)); the
   mempool question settled: it decides how easily a secret is seen early, not whether the check can be blocked.
+- 2026-12-13: claims resting on unrecorded replays moved to Questions (#2320)

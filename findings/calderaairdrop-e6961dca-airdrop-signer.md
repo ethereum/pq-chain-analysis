@@ -23,6 +23,7 @@ contract:
   admin: '0xf50ca866cdf7e810c17b267553595656ad78f606'
 value:
   usd: 0
+  whose: users
   basis: held
 activity:
   txs_90d: 0
@@ -69,6 +70,7 @@ checks:
   - action
   - evidence-2
   - what
+  - whose
 - id: s-ended
   source: '0x2f4a01b9de95889f8c6dadda579a3b7dddef600e'
   file: src/CalderaAirdrop.sol
@@ -94,7 +96,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: ''
-reviews: []
+reviews:
+- who: "skylenet:T-01a26d6e-b342-73c9-916e-f51c5f3dc32d, DeepSeek"
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: whose=users holds: Claim pays ERA from the vault to the sender., and the new check re-ran ok at the block; the rest of the card is unchanged and its checks re-ran ok."
+  claims: "92235f86bca24df91b18131a57fdd3e5e9cf858e0094b9c88d6e3b73d82759bf"
 related: []
 ---
 
@@ -124,3 +132,4 @@ githubClaim/combinedClaim call _requireValidGithubOwnershipVerificationSignature
 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-13: whose: users (task #2283).

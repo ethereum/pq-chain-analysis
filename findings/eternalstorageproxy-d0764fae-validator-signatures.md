@@ -21,6 +21,7 @@ contract:
   admin: '0x0fb17adb94627eea37bb7ef12f85ab4590e3805f'
 value:
   usd: 0
+  whose: users
   basis: held
 activity:
   txs_90d: 27412
@@ -263,6 +264,7 @@ checks:
   says: the Omnibridge pays the tokens out of what it holds
   for:
   - what
+  - whose
 - id: usdc
   call: '0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48'
   fn: balanceOf(address)(uint256)
@@ -372,6 +374,12 @@ reviews:
     The header shows nothing held because the tokens sit in the Omnibridge. The dossier''s replay 0x7657de29 (works
     today, reverts under EIP-8151 alone) was sent to another address and is routed as a gas-limit lead, not cited
     here.'
+- who: "skylenet:T-01a26d6e-b342-73c9-916e-f51c5f3dc32d, DeepSeek"
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: whose=users holds: the Omnibridge pays the tokens out of what it holds, and the new check re-ran ok at the block; the rest of the card is unchanged and its checks re-ran ok."
+  claims: "4ca92d2c3cd0ac5676bbedd1b1b41aaae75243a0399af1c1292e465db964a176"
 related: []
 ---
 
@@ -407,3 +415,4 @@ EternalStorageProxy; implementation() and slot 8 give the ForeignAMB code at 0xe
 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-13: whose: users (task #2283).

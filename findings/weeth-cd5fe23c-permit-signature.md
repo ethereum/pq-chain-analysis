@@ -22,6 +22,7 @@ contract:
   upgradeable: 'yes'
   admin: '0x9f26d4c958fd811a1f59b01b86be7dffc9d20761'
 value:
+  whose: users
   usd: 3980783928
   basis: market-cap
 activity: {}
@@ -69,6 +70,7 @@ checks:
   says: transferFrom spends the allowance and moves the owner's tokens
   for:
   - what
+  - whose
 - id: supply
   call: '0xcd5fe23c85820f7b72d0926fc9b05b43e359b7ee'
   fn: totalSupply()(uint256)
@@ -186,6 +188,12 @@ reviews:
     (ECDSA only); the fix is an upgrade through ether.fi''s upgrade timelock (10-day delay, the only UPGRADE_TIMELOCK_ROLE
     holder); the action routes accounts with code through ERC-1271 only. Token supply affected (upper bound) $3.98B.
     Both refuters agree; Claude read the sheet.'
+- who: "skylenet:T-01a26d6e-b342-73c9-916e-f51c5f3dc32d, DeepSeek"
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: whose=users holds: transferFrom spends the allowance and moves the owner's tokens, and the new check re-ran ok at the block; the rest of the card is unchanged and its checks re-ran ok."
+  claims: "4764348f0d8f9e41bfb69bb9f501860369e3e7c7445fabd29b9c7de692e44b9d"
 related: []
 ---
 
@@ -212,9 +220,10 @@ The proxy runs WeETH (implementation 0xa6ca...ccf3), which inherits OpenZeppelin
 - Ruled out: direct path: approve lets any holder, including a post-quantum account, approve without a signature, so this is forgery exposure, not a lockout; it does not stop a forged permit.
 - Ruled out: setter: upgradeTo reaches _authorizeUpgrade, gated to the upgrade timelock; the registry accepts the timelock and rejects another address (onlyUpgradeTimelock reverts 0x2603b7da for 0x...01).
 - Ruled out: wrapWithPermit calls eETH's permit, not weETH's; eETH is its own contract (0x35fa...8ac2) and its own row.
-- Ruled out: whose: the $13.5k held at the address is 6.77 weETH sent to the token itself; no check shows whose it is, so whose is left empty. The holders' balances (supply) are what a forged permit reaches.
+- Ruled out: whose: a forged permit moves the holder's own tokens (check transfer-from), and the supply the value counts is the holders' (check supply).
 
 ### History
 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-13: whose: users (task #2283).

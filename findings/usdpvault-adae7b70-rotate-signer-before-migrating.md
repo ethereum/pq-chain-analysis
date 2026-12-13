@@ -27,7 +27,7 @@ activity:
 impact: funds-locked
 action: Replace a signer key through admin operation 1, signed by both signers, before that signer's account moves
   to real code.
-evidence_level: executed
+evidence_level: source
 checks:
 - id: recover
   source: '0xadae7b70ede8b76d9fca39c2ca8901d131a07613'
@@ -109,29 +109,19 @@ checks:
   says: the tokens held back USDP that users hold
   for:
   - whose
-- id: replaycode
-  replay: '0xfcbf8d803c622b09499667cf27ebcbf4653c3fe5e2bbe26b449e5d3d4c4285b1'
-  run: eip8151_signer_code
-  ok: false
-  says: the admin call reverts when the recovered signer 0x2c44…2769 has real code
+- id: gas
+  source: '0xadae7b70ede8b76d9fca39c2ca8901d131a07613'
+  file: lib/openzeppelin-contracts/contracts/utils/cryptography/ECDSA.sol
+  line: 148
+  has: address signer = ecrecover(hash, v, r, s);
+  says: the recovery calls the precompile with no gas amount set
   for:
-  - evidence-2
+  - notes
+- id: eip
+  ref: https://github.com/ethereum/EIPs/blob/8194528a2ee9a4893a398a5871c470ab0ac3b09a/EIPS/eip-8151.md
+  says: ecrecover returns nothing for an account with real code; an EIP-7702 delegation still recovers
+  for:
   - what
-- id: replaydeleg
-  replay: '0xfcbf8d803c622b09499667cf27ebcbf4653c3fe5e2bbe26b449e5d3d4c4285b1'
-  run: eip8151_signer_delegated
-  ok: true
-  says: the same call succeeds when that signer holds an EIP-7702 delegation
-  for:
-  - evidence-2
-  - what
-- id: replay8151
-  replay: '0xfcbf8d803c622b09499667cf27ebcbf4653c3fe5e2bbe26b449e5d3d4c4285b1'
-  run: eip8151
-  ok: true
-  says: under EIP-8151 alone, with nobody migrating, the call succeeds
-  for:
-  - evidence-2
 - id: txadmin
   tx: '0xfcbf8d803c622b09499667cf27ebcbf4653c3fe5e2bbe26b449e5d3d4c4285b1'
   to: '0xadae7b70ede8b76d9fca39c2ca8901d131a07613'
@@ -196,6 +186,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: release, rebalance and signer changes all need both stored signers' ECDSA signatures (check2, release, rebalance, adminsig, setsigners); not upgradeable (immutable)"
   claims: "3f145d50dbe67d3c7fea39ee5208d83161afea4542a0ee1c25fe87e9387bd660"
+- who: "skylenet:T-01a26db3-3a2b-7484-bd42-469e218eec0b, DeepSeek"
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the 2-of-2 recovery and signer replacement are source-checked; the real admin call succeeded, and evidence_level is source now that the unrecorded replays are gone."
+  claims: "99d9f6019d543f92373a6425494d132bae12bd5325d549618dbec68750e48eba"
 related: []
 ---
 
@@ -206,7 +202,7 @@ This vault pays withdrawals and moves its reserves only with ECDSA signatures of
 ## Evidence
 
 - The [verified source](https://etherscan.io/address/0xadae7b70ede8b76d9fca39c2ca8901d131a07613#code) recovers both signatures with ECDSA and requires signer A and signer B, also to replace them.
-- A real [admin call](https://etherscan.io/tx/0xfcbf8d803c622b09499667cf27ebcbf4653c3fe5e2bbe26b449e5d3d4c4285b1) reverts when its signer has real code and succeeds with an EIP-7702 delegation.
+- A real [admin call](https://etherscan.io/tx/0xfcbf8d803c622b09499667cf27ebcbf4653c3fe5e2bbe26b449e5d3d4c4285b1) to this vault succeeded at block 26,344,375.
 - Signer A [0x2c44…2769](https://etherscan.io/address/0x2c4474130e150fa0bb4daa43e1b48555ce932769) and signer B [0xc274…f400](https://etherscan.io/address/0xc274d416804d538d35205fba9d0cf532f2c5f400) have no code at the block.
 
 ## Reviewer notes
@@ -219,13 +215,13 @@ release, rebalance, swapPending, refundToElysium, cancel, resume, sendConfig and
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-size path for a signer with code: _check2 has none (lines 603-610); ECDSA.tryRecover calls ecrecover with all gas (ECDSA.sol line 148).
-- Ruled out: a fixed gas amount or a failure with nobody migrating: the replay under EIP-8151 alone succeeds (run eip8151 ok), and the recovery forwards all gas.
+- Ruled out: a fixed gas amount or a failure with nobody migrating: the recovery calls the precompile with no gas amount set (ECDSA.sol line 148).
 - Ruled out: a signature another party already relied on: release and the other 2-of-2 calls check the signatures in the same call that acts; a withdrawer relies on its burn on the other chain, not on a signature it holds, so this is not a rechecked signature.
 - Ruled out: an owner path to the signers or the funds: the owner functions are setPeer (once, hub only), setDelegate and lock (lines 494-533, OAppCore lines 43 and 80); none writes signerA or signerB or moves tokens.
 - Ruled out: a direct call for the same act: no function pays out or moves the token reserves without _check2; reclaimPending and claim return only a depositor's own pending native coin or owed fee leftover.
-- Ruled out: the replay bundling another signed step: its root selector 0x19b3a257 is admin(uint8,bytes32,bytes32,uint64,bytes,bytes) of this contract, which checks no signature other than _check2.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-12: reviewed again and rewritten from checks that were re-run.
+- 2026-12-13: audit by another family: evidence-2 rested on replay runs the published record does not hold; it now rests on the real call and the source, and evidence_level is source.

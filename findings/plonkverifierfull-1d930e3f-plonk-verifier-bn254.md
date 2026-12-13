@@ -21,6 +21,7 @@ contract:
   upgradeable: 'no'
 value:
   usd: 45801180
+  whose: users
   basis: escrow
 activity:
   txs_90d: 309
@@ -275,6 +276,7 @@ checks:
   says: APE held by the TokenBridge, in raw token units
   for:
   - notes
+  - whose
 sources:
 - study: top-callers-classification
   who: hand classification (Claude Opus agents reading verified source and bytecode)
@@ -295,6 +297,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: in-use: verifiers(1) is this address; tb-ms/claim-pay/tb-pay show forged roots release; repo valuer gives 35.37M ETH + 10.43M tokens = 45,801,180 USD, matching value.usd"
   claims: "f03b91cfbfda642ea37fad1f6b872eb1b3559d93c5e49eba84f5708a5f8aba7c"
+- who: "skylenet:T-01a26d6e-b342-73c9-916e-f51c5f3dc32d, DeepSeek"
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: whose=users holds: APE held by the TokenBridge, in raw token units, and the new check re-ran ok at the block; the rest of the card is unchanged and its checks re-ran ok."
+  claims: "80a50b1f6131304b01f164fb2e8d8a70f8fd7f41ef2f75286f47ef95b5ee0569"
 related: []
 ---
 
@@ -327,3 +335,4 @@ LineaRollup.finalizeBlocks reads verifiers[proofType] and calls Verify(proof, [p
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-22: reviewed again and rewritten from checks that were re-run.
 - 2026-12-09: valued at the bridge escrow this verifier guards (was 0, held).
+- 2026-12-13: whose: users (task #2283).

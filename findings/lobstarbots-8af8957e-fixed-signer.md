@@ -1,0 +1,181 @@
+---
+id: lobstarbots-8af8957e-fixed-signer
+format: 2
+title: Lobstarbots slot booking stops if its fixed signer takes real code
+status: candidate
+severity: INFORMATIONAL
+justification: Breaks only if the signer key's account takes real code; nothing here can replace that key.
+category: migration-notice
+pattern: PQ-17
+study: eip-8151-impact
+as_of: 2026-11-18
+block: 26438999
+contract:
+  address: '0x8af8957e0dd7fd489aeaa3e942dee147ae76b3b2'
+  name: Lobstarbots
+  code: verified
+  code_url: https://etherscan.io/address/0x8af8957e0dd7fd489aeaa3e942dee147ae76b3b2#code
+  copies: 1
+  upgradeable: 'no'
+  admin: '0x4c36040f298c23a64bfe600d89e3abd9ed424677'
+value:
+  usd: 0
+  basis: held
+activity:
+  txs_90d: 7
+impact: liveness
+evidence_level: source
+checks:
+- id: recover
+  source: '0x8af8957e0dd7fd489aeaa3e942dee147ae76b3b2'
+  file: LobstarsBot.sol
+  line: 324
+  has: return _signerAddress == ECDSA.recover(hash, signature);
+  says: the recovered address is compared with the stored signer address, with no other path
+  for:
+  - evidence-1
+  - justification
+  - what
+- id: uses
+  source: '0x8af8957e0dd7fd489aeaa3e942dee147ae76b3b2'
+  file: LobstarsBot.sol
+  line: 124
+  has: if (!_isTrustedSigner(hash, signature)) revert UntrustedSigner();
+  says: bookSlot reverts unless the signer check passes
+  for:
+  - evidence-1
+  - what
+- id: holder
+  source: '0x8af8957e0dd7fd489aeaa3e942dee147ae76b3b2'
+  file: LobstarsBot.sol
+  line: 119
+  has: if (ownerOf(tokenId) != msg.sender) revert NotATokenHolder();
+  says: only the holder of the token books with it
+  for:
+  - what
+- id: signer-decl
+  source: '0x8af8957e0dd7fd489aeaa3e942dee147ae76b3b2'
+  file: LobstarsBot.sol
+  line: 79
+  has: address private _signerAddress = 0x542eA56F66bbCe7A7704b96fB130f08C03306061;
+  says: the signer address is set when the contract is deployed
+  for:
+  - evidence-1
+  - justification
+  - what
+- id: signer-slot
+  storage: '0x8af8957e0dd7fd489aeaa3e942dee147ae76b3b2'
+  slot: 17
+  is: '0x000000000000000000000000542ea56f66bbce7a7704b96fb130f08c03306061'
+  says: the stored signer at the block is still the deployment value
+  for:
+  - justification
+  - what
+- id: signer-eoa
+  code: '0x542ea56f66bbce7a7704b96fb130f08c03306061'
+  is: empty
+  says: the signer account has no code today, so its signatures recover now
+  for:
+  - what
+- id: count-check
+  source: '0x8af8957e0dd7fd489aeaa3e942dee147ae76b3b2'
+  file: LobstarsBot.sol
+  line: 118
+  has: if (slotId > _bookingSlotsCount || slotId < 1) revert InvalidBookingSlotIndex();
+  says: with a slot count of 0 every booking reverts
+  for:
+  - what
+- id: count-slot
+  storage: '0x8af8957e0dd7fd489aeaa3e942dee147ae76b3b2'
+  slot: 16
+  is: '0x000000000000000000000000000000009a6f9334e0a495110000000000000000'
+  says: the slot count (low 8 bytes) is 0 beside the hash salt
+  for:
+  - what
+- id: set-count
+  source: '0x8af8957e0dd7fd489aeaa3e942dee147ae76b3b2'
+  file: LobstarsBot.sol
+  lines:
+  - 252
+  - 254
+  has: function setBookingSlotsCount(uint64 bookingSlotsCount) external onlyManager {
+  says: a manager sets the number of bookable slots
+  for:
+  - what
+- id: manager
+  call: '0x8af8957e0dd7fd489aeaa3e942dee147ae76b3b2'
+  fn: isManager(address)(bool)
+  args:
+  - '0x9d90f6ab6f851c08c29867917f20b5b314dd9f25'
+  is: true
+  says: a manager is set at the block
+  for:
+  - what
+- id: manager-live
+  nonce: '0x9d90f6ab6f851c08c29867917f20b5b314dd9f25'
+  min: 41
+  says: that manager is an account that sends transactions
+  for:
+  - what
+sources:
+- study: eip-8151-impact
+  who: Claude (families read, judged from bytecode or placed by measured rules)
+  date: 2026-11-19
+  by: ai-assisted
+  verdict: reported
+reviews:
+- who: r-8af8957e, the row's refuter
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection
+- who: reader-85, the reader who settled the row
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 'moved: LobstarBots: bookSlot accepts only a signer set once at deployment (line 79); no function replaces
+    it (manager functions change only the manager list) and it is not upgradeable, so this is a fixed signer, not
+    a rotation: moved to fixed-signer, INFORMATIONAL (PQ-17), from the study''s LOW. Booking is dormant (0 slots)
+    and a live manager can open slots. Refuter agreed. Candidate: whose, action and whether bookSlot was ever used
+    are open.'
+- who: "reader-85"
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim rests on a passing check; the signature path and the stated direct alternative hold. A migration notice at INFORMATIONAL."
+  claims: "097936e8e5f08e481d9d6d05045e398301b04cb0244b53eb51fdff78f240afec"
+related: []
+---
+
+## What happens
+
+Holders of a Lobstarbots NFT book a time slot only with a signature that ECDSA must recover to one signer address set at deployment. If that account takes real code, every booking fails; an EIP-7702 delegation keeps working. No booking slots are open now; a manager can open them.
+
+## Evidence
+
+- [_isTrustedSigner](https://etherscan.io/address/0x8af8957e0dd7fd489aeaa3e942dee147ae76b3b2#code) accepts a booking only when ECDSA recovers the signer address written into the contract.
+
+## Reviewer notes
+
+### Mechanism
+
+bookSlot (LobstarsBot.sol 117-135) requires the caller to own the token (line 119), a slot id between 1 and _bookingSlotsCount (line 118), and _isTrustedSigner (line 124), which compares ECDSA.recover(hash, signature) with _signerAddress (line 324). _signerAddress is initialised at line 79 to 0x542ea56f66bbce7a7704b96fb130f08c03306061 (storage slot 17 holds it at the block) and no other line of the source writes it; the contract is not a proxy, so only a new deployment changes the signer. At the block _bookingSlotsCount (slot 16, low 8 bytes above the salt) is 0, so every bookSlot call reverts at line 118 until a manager calls setBookingSlotsCount (lines 252-254). Two managers are set (slot 9 length 2), both accounts without code that have sent transactions; the owner 0x4c36…4677 is an account without code that can add managers.
+
+### Checks
+
+- Header facts: this address alone, at block 26,438,999.
+- Ruled out: an ERC-1271 or code-size path for a signer with code: the source has no isValidSignature, 1271 or code-length test; the only recovery is line 324.
+- Ruled out: a function that replaces the signer (the earlier row named addManager, addManagers and removeManagers): those change only the manager list in Manageable.sol; _signerAddress appears only at lines 79 and 324.
+- Ruled out: a rated issue: the recovery goes through OpenZeppelin ECDSA with all gas, and the signature is checked in the same call that uses it, so nothing breaks with nobody migrating.
+- Ruled out: funds at stake: the contract holds 0 ETH and none of its own tokens; minting and withdrawMoney use no signature.
+
+### Questions
+
+- Who holds the signer key 0x542ea56f66bbce7a7704b96fb130f08c03306061 (it has never sent a transaction)? Without that, the action cannot be addressed.
+- Has bookSlot ever been used (SlotBooked events of this address)? Logs were not read.
+
+### History
+
+- 2026-11-19: reported by study eip-8151-impact.
+- 2026-12-13: reviewed again and rewritten from checks that were re-run.

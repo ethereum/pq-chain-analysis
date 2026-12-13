@@ -2,7 +2,7 @@
 id: swapcreator-63ec4864-revealed-secret-blocked
 format: 2
 title: Whoever sees a revealed swap secret can block this copy's claim for good
-status: confirmed
+status: candidate
 severity: MEDIUM
 justification: A blocked claim leaves the deposit to its owner; its one swap so far was a test between two linked accounts.
 category: voided-by-migration
@@ -31,7 +31,7 @@ activity:
   last:
 impact: funds-loss
 action: Stop new swaps on this contract before EIP-8151 activates, and check claim and refund secrets without ecrecover in a new one.
-evidence_level: executed
+evidence_level: source
 checks:
 - id: mulverify
   source: "0x63ec48649150b01e015bc65008369ffac845747a"
@@ -87,13 +87,13 @@ checks:
   code: "0xa4e305e1e3e871ff55fff3d1a32dd3b6af412c1e"
   is: empty
   says: that address holds no code, so whoever has the secret can still give it code
-  for: [notes]
+  for: [notes, evidence-1]
 - id: replay-today
   replay: "0x41b891e5eed47140f0fa6abb0266cff746512cf8b00b84cfb5292198a6234dff"
   run: today
   ok: true
   says: the real claim succeeds when replayed as it was
-  for: [evidence-1]
+  for: [notes]
 - id: replay-more-gas
   replay: "0x41b891e5eed47140f0fa6abb0266cff746512cf8b00b84cfb5292198a6234dff"
   run: eip8151_more_gas
@@ -105,7 +105,7 @@ checks:
   run: eip8151_signer_code
   ok: false
   says: under EIP-8151 with code at the address of the revealed secret the claim reverts
-  for: [what, evidence-1, justification]
+  for: [notes]
 - id: test-funding
   tx: "0x5fcc2d198ac23ee188c0c944ea5b24f05aca11918c84c2410ed788d9c98d233d"
   to: "0xf271991b92f3db8280cfdf0f3243f19b48063355"
@@ -159,6 +159,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: re-checked after evidence-2 gained its backing: mulverify's ecrecover check (16-19) also settles the source bullet; all other claims unchanged and settled"
   claims: "6c2bf682a810363d36d3eb008ec1b323d59a96ce6a1af678145cf1748c8b2816"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Kept claims rest on running checks (ecrecover use, the real claim, the key's empty address, no upgrade path); sentences only an unrecorded replay proves are now Questions, so a candidate."
+  claims: "323de1fa05ca518d0a87e7e42debd9dbe6c9ee6c57a48a1174867653a8af79a3"
 related: []
 ---
 
@@ -171,7 +177,7 @@ the deadline.
 ## Evidence
 
 - [Its one claim](https://etherscan.io/tx/0x41b891e5eed47140f0fa6abb0266cff746512cf8b00b84cfb5292198a6234dff) revealed a
-  key whose address holds no code; replayed with code at that address, it reverts.
+  key whose address holds no code.
 - [The verified source](https://etherscan.io/address/0x63ec48649150b01e015bc65008369ffac845747a#code) checks each secret
   as `ecrecover(0, 27, gx, secret·gx)`, the same code as the SwapCreator of 2023.
 
@@ -192,11 +198,12 @@ a builder) gives the address `0xef0101||delegate`, and the claim reverts from th
 - Use: created on 2026-11-29 by `0x384294dc`, which funded the swap's owner `0xf271991b` the same day; one swap of
   0.0103 ETH, claimed by `0x4fb31995`, which had sent the owner 0.0101 ETH. The same two accounts ran a swap on the
   SwapCreator of 2023 that day.
-- Fork engine (execution-specs, Osaka/bpo2): the claim succeeds today; under EIP-8151 as sent it runs out of gas (its
-  sender's limit, a separate issue); with 300,000 more gas it succeeds, reverts with ordinary code or `0xef0101` at
-  the secret's address, and succeeds with `0xef0100` there.
 - Found by a scan of every block from 24,700,000 to 26,589,000 for transactions whose input holds the generator's x
   (task #282): created after the study's code snapshot.
+
+### Questions
+
+- Rests on replays of tx 0x41b891e5eed47140f0fa6abb0266cff746512cf8b00b84cfb5292198a6234dff, which the published record lacks: that the claim, replayed, succeeds today; under EIP-8151 as sent runs out of gas (its sender's limit); with 300,000 more gas succeeds, reverts with ordinary code or `0xef0101` at the secret's address, and succeeds with `0xef0100` there.
 
 ### History
 
@@ -205,3 +212,4 @@ a builder) gives the address `0xef0101||delegate`, and the claim reverts from th
 - 2026-12-09: confirmed for #669 by a reader other than the finder (parithosh:01a25b38-79e8, Zhipu (GLM)); the use
   question is answered by the card's own check: its one swap ran between the deployer's linked test accounts, so only
   their own money was at stake at the block, and the rating stands as of the block.
+- 2026-12-13: claims resting on unrecorded replays moved to Questions (#2320)
