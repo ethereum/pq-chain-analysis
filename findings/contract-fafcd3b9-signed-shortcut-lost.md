@@ -21,7 +21,6 @@ contract:
   admin: '0xc94ec694e4592ed73f7d3f93229500f53ffe603f'
 value:
   usd: 0
-  whose: users
   basis: held
 activity:
   txs_90d: 0
@@ -37,13 +36,6 @@ checks:
   says: the token's own name() answers this name
   for:
   - notes
-- id: supply
-  call: '0xfafcd3b9f79afce4e4f8d97a0b75c32451ade55f'
-  fn: totalSupply()(uint256)
-  is: '1000000000000000000000000000000000'
-  says: the supply is not zero, so holders exist
-  for:
-  - whose
 - id: paused
   call: '0xfafcd3b9f79afce4e4f8d97a0b75c32451ade55f'
   fn: paused()(bool)
@@ -195,21 +187,21 @@ reviews:
   date: 2026-12-13
   by: ai-assisted
   verdict: confirmed
-  note: agree, no objection
-- who: reader-86, the reader who settled the row
+  note: agree, no objection (the card was edited after this answer)
+- who: reader-86, the reader who settled the row (also its author)
   date: 2026-12-13
   by: ai-assisted
   verdict: confirmed
   rating: INFORMATIONAL
-  note: 're-rated: PQ-19 INFORMATIONAL: Lisan Al Gaib permit and signed delegation stop for holders with real code.
-    Evidence: bytecode evidence (unverified code), a candidate; the card states its path state from the guards read.
-    Author, refuter (agree, no objections unless noted) and the reader''s reading of the sheet.'
+  note: 're-rated: Re-settled after a reviewer rejection in the whose-empty round (unbacked sentences in the Reviewer
+    notes): the sentences were cut or reworded to what the checks read; whose empty (usd 0); the earlier verdicts
+    of the refuter stand.'
 - who: "reader-86"
   date: 2026-12-13
   by: ai-assisted
   verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: permit-code and sig-code execute with ERC-1271 code on the signer, permit-wrong-code is refused, no1271 shows no selector, and approve and delegate from the account execute (PQ-19)."
-  claims: "5bf67a2177f8381f9c8907a85686ae4f0bb7771d47e5c60b22eeaf9c4a41f092"
+  note: "tools/verify_card.py, another model, from --prepare: permit-code/sig-code execute with signer code stubbed, permit-wrong-code refuses a wrong key despite the 1271 stub; approve/delegate from the account execute; paused false"
+  claims: "2b12d9c267ebf79ba7fc439fab6b1e75e815af25513bc2f73bdef1c2d5a5058d"
 related: []
 ---
 
@@ -232,7 +224,7 @@ permit-code and sig-code run with the signing account's code replaced; both exec
 
 - Header facts: this address alone, at block 26,438,999; 16 addresses run this code.
 - Ruled out: An ERC-1271 branch: permit-wrong-code and no1271.
-- Ruled out: Paused or dormant: paused answers false and supply is not zero; permit-expired and sig-expired show only the deadline guards refuse.
+- Ruled out: Paused or dormant: paused answers false; permit-expired and sig-expired show only the deadline guards refuse.
 - Ruled out: The effect of EIP-8151 itself is not run here: no check simulates it.
 
 ### History

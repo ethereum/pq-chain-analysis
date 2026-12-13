@@ -20,7 +20,6 @@ contract:
   admin: '0x66a8e0714199abcfd38c432c4e78a8b35ea27de1'
 value:
   usd: 0
-  whose: users
   basis: held
 activity:
   txs_90d: 7
@@ -157,13 +156,6 @@ checks:
   for:
   - evidence-1
   - what
-- id: supply
-  call: '0x82ca5fcd9ef2d6ceeb49a057bb11c3e091560979'
-  fn: totalSupply()(uint256)
-  is: '11411911444088814681078178'
-  says: the token has a supply at this address
-  for:
-  - whose
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -181,16 +173,15 @@ reviews:
   by: ai-assisted
   verdict: confirmed
   rating: INFORMATIONAL
-  note: 're-rated: Re-settled with value.whose filled, as the lead ruled 2026-12-13: holders'' own tokens are users
-    (a totalSupply read backs it; the supply check was added to the draft where the card had none); one Safe with
-    one owner is that operator''s own wallet (the getOwners read). The text and the other checks are unchanged from
-    the accepted draft; a new reviewer verdict is recorded for the confirmed card.'
+  note: 're-rated: Re-settled after the lead''s correction (#2282): whose describes value.usd by its basis; this
+    address holds nothing, so whose is empty and the supply read no longer backs it; the text and the other checks
+    are as the earlier accepted draft; a new reviewer verdict is recorded.'
 - who: "reader-86"
   date: 2026-12-13
   by: ai-assisted
   verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: delegateBySig recovers via ecrecover alone (KIKIToken.sol:117-120), passes live at the block; delegate(msg.sender) (l.77) still works from a stub-code account; no 1271 or pause."
-  claims: "5a78b8b344666bf36ad5d0edd3ddaf96e9f413823b8de78901a0a30c3c665ab2"
+  note: "tools/verify_card.py, another model, from --prepare: delegateBySig recovers via ecrecover alone (KIKIToken.sol:117-120); live and stub calls pass at the block, and delegate (l.77) works from a stub-code account"
+  claims: "187eb6187086527d6e8a75c0fdaf917d022db1bbf266a3fa015cb74709233d94"
 related: []
 ---
 

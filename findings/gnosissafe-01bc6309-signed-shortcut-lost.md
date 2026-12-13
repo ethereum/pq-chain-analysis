@@ -20,7 +20,6 @@ contract:
   family: f4582a3567afa8820ddabfbe3468d272
 value:
   usd: 0
-  whose: operator
   basis: held
 activity:
   txs_90d: 0
@@ -44,7 +43,6 @@ checks:
   says: the Safe has one owner
   for:
   - what
-  - whose
 - id: thr
   call: '0x01bc630906beba0432c32b2595a379c7bbc29a3b'
   fn: getThreshold()(uint256)
@@ -156,16 +154,15 @@ reviews:
   by: ai-assisted
   verdict: confirmed
   rating: INFORMATIONAL
-  note: 're-rated: Re-settled with value.whose filled, as the lead ruled 2026-12-13: holders'' own tokens are users
-    (a totalSupply read backs it; the supply check was added to the draft where the card had none); one Safe with
-    one owner is that operator''s own wallet (the getOwners read). The text and the other checks are unchanged from
-    the accepted draft; a new reviewer verdict is recorded for the confirmed card.'
+  note: 're-rated: Re-settled after the lead''s correction (#2282): whose describes value.usd by its basis; this
+    address holds nothing, so whose is empty and the supply read no longer backs it; the text and the other checks
+    are as the earlier accepted draft; a new reviewer verdict is recorded.'
 - who: "reader-86"
   date: 2026-12-13
   by: ai-assisted
   verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: One-owner threshold-1 Safe: ecrecover branch (GnosisSafe.sol:893) lost, msg.sender==owner path (line 883) still executes per own-call; owner has no code and whose=operator backed by owners."
-  claims: "82a26e6b23a6d54e9fb63bd78e58c1c16f653b51e7f352d796f4f2868d658bb6"
+  note: "tools/verify_card.py, another model, from --prepare: owners/thr/ocode read one owner, threshold 1, no code; ecr/direct find ecrecover (GnosisSafe.sol:893) and the msg.sender branch (:883); own-call executes, other-call reverts 'Hash has not been approved'."
+  claims: "4999cafc159bacc76043a038636e3358118b34356c3c2c432b9914b4a1175134"
 related: []
 ---
 

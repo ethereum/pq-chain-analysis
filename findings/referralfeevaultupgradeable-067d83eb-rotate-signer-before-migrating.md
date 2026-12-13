@@ -2,7 +2,7 @@
 id: referralfeevaultupgradeable-067d83eb-rotate-signer-before-migrating
 format: 2
 title: Operator keys that sign claims and deposits must rotate before real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Operators are recovered with ECDSA; real code makes them fail, and the admin role can replace them
   first.
@@ -293,22 +293,21 @@ reviews:
   by: ai-assisted
   verdict: confirmed
   rating: INFORMATIONAL
-  note: 're-rated: Re-settled under the gate''s rule on confirmed cards (#2224): the draft keeps the same text and
-    checks; value.whose stays empty because no check shows whose money is at stake, so the card carries that as
-    a question and is a candidate; the author''s, refuter''s and reviewer''s earlier verdicts on the claims stand
-    (a new reviewer verdict is recorded for the candidate).'
+  note: 're-rated: Re-settled after a reviewer rejection in the whose-empty round (unbacked sentences in the Reviewer
+    notes): the sentences were cut or reworded to what the checks read; whose empty (usd 0); the earlier verdicts
+    of the refuter stand.'
 - who: "reader-86"
   date: 2026-12-13
   by: ai-assisted
   verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: Every claim is backed: ClaimValidator.sol recovers every signature with ECDSA against operators (lines 211-331, no ERC-1271), setOperators is admin-only, paused is false, operators have no code."
-  claims: "f6c5df214664aa67a925210035cf4e68ace1182406802af2b19036b12e0eb3fc"
+  note: "tools/verify_card.py, another model, from --prepare: Claims settled: ClaimValidator.sol:211,261 recover operators via ECDSA/ecrecover; setOperators is onlyRole(DEFAULT_ADMIN_ROLE) held by upgrade admin's owner; paused false; operators code-less; credited 0."
+  claims: "74e07677b7dd8160b411c3cd6b47ba72010a5a15c28387d3fc15561664b024d2"
 related: []
 ---
 
 ## What happens
 
-ReferralFeeVaultUpgradeable takes deposits and pays claims only on an operator's ECDSA signature. An operator whose account takes real code stops being recognised; the admin role can replace operators. Not paused; the three operator accounts read are plain accounts; no balance is credited.
+ReferralFeeVaultUpgradeable takes deposits and pays claims only on an operator's ECDSA signature. An operator whose account takes real code stops being recognised; the admin role can replace operators. Not paused; the three operator accounts read are plain accounts and credited nothing.
 
 ## Evidence
 
@@ -320,17 +319,12 @@ ReferralFeeVaultUpgradeable takes deposits and pays claims only on an operator's
 
 ### Mechanism
 
-ecdsa and ecdsa-dep: claim and deposit signatures are recovered with ECDSA (ecrecover) and the recovered address must be an operator on the list. setter: setOperators replaces the list, admin-has: the default admin role is held by the account that owns the upgrade admin. The path is open: paused is false, three operator accounts were read (op0 to op2, no code), nothing is credited (cred0 to cred2) and nothing is held (eth).
+ecdsa and ecdsa-dep: claim and deposit signatures are recovered with ECDSA (ecrecover) and the recovered address must be an operator on the list. setter: setOperators replaces the list, admin-has: the default admin role is held by the account that owns the upgrade admin. The path is open: paused is false, three operator accounts were read (op0 to op2, no code), the three read are credited nothing (cred0 to cred2) and the account holds no ETH (eth).
 
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999; 2 addresses run this code.
 - Ruled out: a path asking an operator with code: the recovered address is only looked up in the list (ecdsa, ecdsa-dep).
-- Ruled out: a fault a held balance exposes: eth and cred0 to cred2 read zero.
-
-### Questions
-
-- Whose money is at stake is not established: no check shows who holds the token or relies on the contract.
 
 ### History
 

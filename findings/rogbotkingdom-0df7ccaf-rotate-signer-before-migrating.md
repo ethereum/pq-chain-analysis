@@ -2,7 +2,7 @@
 id: rogbotkingdom-0df7ccaf-rotate-signer-before-migrating
 format: 2
 title: RogbotKingdom's ticket signer must rotate before moving to real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: A stored signer on real code stops being recognised; the owner can replace the key, and minting is
   dormant now.
@@ -154,7 +154,7 @@ checks:
   call: '0x0df7ccaf88b983c10b9cd0d6da9f7b75eec4cb44'
   fn: state()(uint8)
   is: 0
-  says: the project state is 0, the first of seven states, which is not a sale state
+  says: the project state is 0, which is not a sale state
   for:
   - evidence-2
   - what
@@ -176,20 +176,13 @@ checks:
   - evidence-2
   - justification
   - what
-- id: supply
-  call: '0x0df7ccaf88b983c10b9cd0d6da9f7b75eec4cb44'
-  fn: totalSupply()(uint256)
-  is: 5555
-  says: 5555 tokens are minted
-  for:
-  - notes
 - id: cap
   call: '0x0df7ccaf88b983c10b9cd0d6da9f7b75eec4cb44'
   fn: stageSupplyLimit(uint8)(uint256)
   args:
   - 5
   is: 10000
-  says: the public sale stage allows 10000 tokens, so room is left once the owner opens a sale
+  says: the public sale stage limit reads 10000 tokens
   for:
   - notes
 - id: openok
@@ -248,16 +241,15 @@ reviews:
   by: ai-assisted
   verdict: confirmed
   rating: INFORMATIONAL
-  note: 're-rated: Re-settled under the gate''s rule on confirmed cards (#2224): the draft keeps the same text and
-    checks; value.whose stays empty because no check shows whose money is at stake, so the card carries that as
-    a question and is a candidate; the author''s, refuter''s and reviewer''s earlier verdicts on the claims stand
-    (a new reviewer verdict is recorded for the candidate).'
+  note: 're-rated: Re-settled after a reviewer rejection in the whose-empty round (unbacked sentences in the Reviewer
+    notes): the sentences were cut or reworded to what the checks read; whose empty (usd 0); the earlier verdicts
+    of the refuter stand.'
 - who: "reader-86"
   date: 2026-12-13
   by: ai-assisted
   verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: mint checks only ECDSA recover == signerAddress (WithSignatureControl.sol:38); state 0 is Prepare, not a sale state, so the path is dormant; owner can updateSignerAddress."
-  claims: "010a8b99b0bf0e89ffbe9f1dc54c81792344198659441d1b3f10cc0b0576cbf1"
+  note: "tools/verify_card.py, another model, from --prepare: every sentence is backed: ECDSA-only check (WithSignatureControl.sol:38), owner setter (23-25), state 0 refuses with Sale not started, open1271 shows a signer with code refused"
+  claims: "4865d785386da871c1fb54b5e9d4d99dd495a708be46920b73fa5b8d4d804ce1"
 related: []
 ---
 
@@ -281,12 +273,8 @@ recover: mint hands the stored signer to a check that compares it with the ECDSA
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: bypass: the owner can switch ticket checking off, a second path that needs no signer.
-- Ruled out: supply, cap: tokens remain mintable (5555 of 10000) once the owner opens a sale; the path is dormant, not closed (setstate).
+- Ruled out: supply, cap: the public sale stage limit reads 10000 and the minted count is not read; the path is dormant (state is not a sale state), and the owner can open a sale (setstate).
 - Ruled out: ERC-1271 path for a signer with code: none (open1271).
-
-### Questions
-
-- Whose money is at stake is not established: no check shows who holds the token or relies on the contract.
 
 ### History
 
