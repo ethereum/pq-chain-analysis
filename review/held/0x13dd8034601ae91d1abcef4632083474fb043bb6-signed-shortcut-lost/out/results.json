@@ -1,0 +1,86 @@
+[
+ {
+  "id": "recover",
+  "says": "permit recovers the signer with ECDSA",
+  "status": "ok",
+  "found": "contracts/core/erc20/PendleERC20PermitUpg.sol lines 51-51: address signer = ECDSA.recover(hash, v, r, s);"
+ },
+ {
+  "id": "require",
+  "says": "the recovered address must equal the holder; nothing asks the holder's account",
+  "status": "ok",
+  "found": "contracts/core/erc20/PendleERC20PermitUpg.sol lines 52-52: require(signer == owner, \"ERC20Permit: invalid signature\");"
+ },
+ {
+  "id": "approve-body",
+  "says": "approve sets the caller's own allowance without a signature",
+  "status": "ok",
+  "found": "contracts/core/erc20/PendleERC20Upg.sol lines 144-146: function approve(address spender, uint256 amount) external virtual override returns (bool) { address owner = _msgSender("
+ },
+ {
+  "id": "no-1271",
+  "says": "the implementation code holds no final ERC-1271 isValidSignature selector",
+  "status": "ok",
+  "found": "absent in 15,961 bytes"
+ },
+ {
+  "id": "no-1271-legacy",
+  "says": "the implementation code holds no legacy isValidSignature selector",
+  "status": "ok",
+  "found": "absent in 15,961 bytes"
+ },
+ {
+  "id": "proxy-slot",
+  "says": "the proxy at this address points at that implementation as its code",
+  "status": "ok",
+  "found": "0x000000000000000000000000054fd342bb5578792ce83305fbd2ca4869352cb4"
+ },
+ {
+  "id": "supply",
+  "says": "the token at this proxy has holders' supply",
+  "status": "ok",
+  "found": "4522408792485616595683"
+ },
+ {
+  "id": "unpaused",
+  "says": "the token is not paused at the block",
+  "status": "ok",
+  "found": "False"
+ },
+ {
+  "id": "symbol",
+  "says": "the token's symbol is PendleInfiniFi-siUSD",
+  "status": "ok",
+  "found": "PendleInfiniFi-siUSD"
+ },
+ {
+  "id": "owner-pause",
+  "says": "owner() returns the address the source names PENDLE_PAUSE_CONTROLLER",
+  "status": "ok",
+  "found": "0x2ad631f72fb16d91c4953a7f4260a97c2fe2f31e"
+ },
+ {
+  "id": "pause-const",
+  "says": "the verified source names that address as the pause controller",
+  "status": "ok",
+  "found": "contracts/core/StandardizedYield/implementations/InfiniFi/PendleInfiniFisiUSD.sol lines 40-40: address public constant PENDLE_PAUSE_CONTROLLER = 0x2aD631F72fB16d91c4953A7f4260A97C2fE2f31e;"
+ },
+ {
+  "id": "pause-gate",
+  "says": "the pause applies to transfers only; permit and approve are not gated by it",
+  "status": "ok",
+  "found": "contracts/core/StandardizedYield/SYBaseUpg.sol lines 178-178: function _beforeTokenTransfer(address, address, uint256) internal virtual override whenNotPaused {}"
+ },
+ {
+  "id": "siusd-held",
+  "says": "the deposits held here, as the siUSD receipts the deposit path takes",
+  "status": "ok",
+  "found": "4522408792485616595683"
+ },
+ {
+  "id": "team",
+  "says": "the verified source names the contract as Pendle's SY for InfiniFi's siUSD",
+  "status": "ok",
+  "found": "contracts/core/StandardizedYield/implementations/InfiniFi/PendleInfiniFisiUSD.sol lines 33-33: contract PendleInfinifiSIUSD is PendleERC4626UpgSYV2 {"
+ }
+]
