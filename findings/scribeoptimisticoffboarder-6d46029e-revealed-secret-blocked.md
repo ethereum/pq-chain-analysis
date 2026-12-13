@@ -2,7 +2,7 @@
 id: scribeoptimisticoffboarder-6d46029e-revealed-secret-blocked
 format: 2
 title: Anyone can disable this offboarder through its public feed key
-status: confirmed
+status: candidate
 severity: LOW
 justification: The feed key is public, so anyone can void its registration; the oracles' other authed admins can still offboard.
 category: voided-by-migration
@@ -31,7 +31,7 @@ activity:
   last:
 impact: liveness
 action: Lift a feed whose key stays secret in a new offboarder before EIP-8151 activates; the oracles' other admins can offboard meanwhile.
-evidence_level: executed
+evidence_level: source
 checks:
 - id: project-chronicle
   source: "0x6d46029ed0e451044c5147fac4df9934d3b384a1"
@@ -90,7 +90,7 @@ checks:
   run: today
   ok: true
   says: that offboarding succeeds when replayed as it was
-  for: [evidence-2]
+  for: [notes]
 - id: replay-more-gas
   replay: "0x142e89f5e5732eeac31444922ce257333fd42cdf116f2e3c850181cf568d8435"
   run: eip8151_more_gas
@@ -102,7 +102,7 @@ checks:
   run: eip8151_signer_code
   ok: false
   says: under EIP-8151 with real code at the feed's address it reverts at the oracle's lift
-  for: [what, evidence-2, justification]
+  for: [notes]
 - id: tool-auth
   call: "0x6d46029ed0e451044c5147fac4df9934d3b384a1"
   fn: authed(address)(bool)
@@ -136,6 +136,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The team line holds: the Scribe's own chronicle-std source names Chronicle Protocol's oracle products (line 7); the lift, feed-key and replay checks settle as before."
   claims: "572577defe5d2e66965c392a1c887d3ee6c1acd95dde42ed4b665bc387103127"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Kept claims rest on running checks (ecrecover use, the real claim, the key's empty address, no upgrade path); sentences only an unrecorded replay proves are now Questions, so a candidate."
+  claims: "07fa514aa110cbae388a10a3f204fe87b4dcc6f0aea75cf664d5e1837c522121"
 related: []
 ---
 
@@ -149,8 +155,8 @@ every offboarding through this tool reverts.
 
 - [The verified source](https://etherscan.io/address/0x6d46029ed0e451044c5147fac4df9934d3b384a1#code) holds the feed's
   private key as a constant and lifts that feed with a fixed ECDSA signature in each offboarding.
-- [An offboarding of 2026-12-08](https://etherscan.io/tx/0x142e89f5e5732eeac31444922ce257333fd42cdf116f2e3c850181cf568d8435),
-  replayed with real code at the feed's address, reverts at the oracle's signature check.
+- [An offboarding of 2026-12-08](https://etherscan.io/tx/0x142e89f5e5732eeac31444922ce257333fd42cdf116f2e3c850181cf568d8435)
+  lifted that feed with the fixed signature and succeeded.
 
 ## Reviewer notes
 
@@ -170,14 +176,16 @@ step 1 has run, a blocked step 2 leaves the oracle with no feeds and bar 1, stil
 - Block 26,588,000: not a proxy, no upgrade function; `auth` is `0xcb9b31f2` alone. Holds nothing.
 - Use: created 2026-11-27; offboarded the oracle `0x7ba120dd` on 2026-12-08 (step 1 at 26,585,728, step 2 at
   26,585,730). The older `ScribeOffboarder` (`0x967a51a9`, its own entry) lifts the same feed.
-- Fork engine (execution-specs, Osaka/bpo2): step 2 succeeds today; under EIP-8151 as sent it runs out of gas (its
-  sender's limit, a separate issue); with 300,000 more gas it succeeds, reverts with ordinary code or `0xef0101` at
-  `0x03da1db2`, and succeeds with `0xef0100` there.
 - Another path: the oracle's other authed admins (six at the block, e.g. `0x371a53bb`) can drop feeds, lift a feed
   whose key they keep, poke and set the bar themselves.
+
+### Questions
+
+- Rests on replays of tx 0x142e89f5e5732eeac31444922ce257333fd42cdf116f2e3c850181cf568d8435, which the published record lacks: that step 2, replayed, succeeds today; under EIP-8151 as sent runs out of gas (its sender's limit); with 300,000 more gas succeeds, reverts at the lift with ordinary code or `0xef0101` at `0x03da1db2`, and succeeds with `0xef0100` there.
 
 ### History
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26588000.
 - 2026-12-09: judged and checked (task #282, sweep of task #465).
 - 2026-12-09: confirmed for #669 by a reader other than the finder (parithosh:01a25b38-79e8, Zhipu (GLM)).
+- 2026-12-13: claims resting on unrecorded replays moved to Questions (#2320)
