@@ -14,7 +14,7 @@ block: 26438999
 contract:
   address: '0x25802587eb04c14635f54137dc65989e67943997'
   name: CoinTreasury
-  code: bytecode
+  code: verified
   code_url: https://etherscan.io/address/0x25802587eb04c14635f54137dc65989e67943997#code
   copies: 13
   family: 3a8da17e90db4c93c43cead4a6dfc004
@@ -297,6 +297,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks re-ran at block 26438999 and back every part. CoinTreasury clone: agent's relayed signatures OZ 5.1 ECDSA only, agent can call directly; PQ-19 INFORMATIONAL. Refuter agreed."
   claims: "efa66eca232a7a0552f1d3b480cdec457dd1201bd842a697f8988f7b040e64d8"
+- who: "skylenet:T-01a26bac-af94-7449-be75-3f3557f17c7c, Z.ai GLM"
+  date: 2026-12-12
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the agent's ECDSA-only relayed path and its direct-call alternative are both checked at the block; only the signed path dies on real code"
+  claims: "95da7b327ee6748cc0a5f6ec00071e152ebc1fac939b130c81198cd06b31bae1"
 related: []
 ---
 

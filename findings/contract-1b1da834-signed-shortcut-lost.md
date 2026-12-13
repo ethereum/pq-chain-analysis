@@ -13,7 +13,8 @@ as_of: 2026-11-18
 block: 26438999
 contract:
   address: '0x1b1da834a4eb9fece00e8c02422957d980030471'
-  code: bytecode
+  name: "ScrollerAccount"
+  code: verified
   code_url: https://etherscan.io/address/0x1b1da834a4eb9fece00e8c02422957d980030471#code
   copies: 9
   family: 7dbdf33f56ec04b0a6cb5f14ad2633cc
@@ -170,6 +171,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The 173-byte ERC-6551 account delegates to verified AccountV3; a non-v0 signature goes through OZ ECDSA.recover to the NFT owner, v0 goes through ERC-1271, and execute stays open to the owner; the account is unlocked. Only the ECDSA shortcut is lost, so PQ-19 INFORMATIONAL fits."
   claims: "baa693c30b667faf315e4031ccbac79553495a6d2c5013ee3358b90441bf287d"
+- who: "skylenet:T-01a26bac-af94-7449-be75-3f3557f17c7c, Z.ai GLM"
+  date: 2026-12-12
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the NFT-owner ECDSA path, the v=0 ERC-1271 alternative, the direct execute path and the unlocked state are all checked at the block"
+  claims: "af3d94f9a4beb09e039f470550c2f0476744dd1e77f84072332567d0a667357d"
 related: []
 ---
 

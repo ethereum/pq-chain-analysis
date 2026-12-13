@@ -12,7 +12,8 @@ as_of: 2026-11-18
 block: 26438999
 contract:
   address: '0x86734d2fc365231b8502254e08ae635ae949da0a'
-  code: bytecode
+  name: "UniversalLockBoxL1"
+  code: verified
   code_url: https://etherscan.io/address/0x86734d2fc365231b8502254e08ae635ae949da0a#code
   copies: 1
   upgradeable: 'no'
@@ -172,6 +173,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Bytecode checks pass: ecrecover vs slot-3 verifier, no ERC-1271 selectors, setVerifier owner-only, verifier is codeless, release tx succeeded."
   claims: "6d3d076724ca1778c3306d9d8a3a82d7d4722d4f16771deaf791d6936b6510e5"
+- who: "skylenet:T-01a26bac-af94-7449-be75-3f3557f17c7c, Z.ai GLM"
+  date: 2026-12-12
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the release path's owner-bound ECDSA check with its relayer guard, a real release transaction, the code-less verifier and the owner-only setVerifier are checked"
+  claims: "b922f4fc40a90202d6ef91eceeaccf0d30e7692e60479f885c821055dc076db6"
 related: []
 ---
 
@@ -182,13 +189,13 @@ The contract pays out deposited tokens when its relayer submits a release signed
 ## Evidence
 
 - [A release](https://etherscan.io/tx/0x90c48cb964794964cf1e797f8d57e6f43e334c255806e3716d5181d14499d817) went through on 2026-11-04, signed by the verifier.
-- [The code](https://etherscan.io/address/0x86734d2fc365231b8502254e08ae635ae949da0a#code) is unverified; its signature check recovers with ecrecover and compares with the stored verifier.
+- [The code](https://etherscan.io/address/0x86734d2fc365231b8502254e08ae635ae949da0a#code) has a signature check that recovers with ecrecover and compares with the stored verifier.
 
 ## Reviewer notes
 
 ### Mechanism
 
-Unverified code, read from bytecode (heimdall decompile for the layout, then the bytes). release(bytes32,address,address,uint256,bytes), selector 0xc294ae80, reverts NotRelayer unless the caller is the address in slot 2, then recovers the signer of the 65-byte signature with ecrecover (the standard ECDSA routine: length 65, v and s range checks, GAS forwarded to precompile 1) and compares it with the address in slot 3, reverting InvalidVerifierSignature if different. The bytecode holds neither ERC-1271 selector (0x1626ba7e, 0x20c13b0b) and has one STATICCALL, the recovery, so a verifier that has code is never asked. setVerifier(address) (0x5437988d) requires the caller to be the owner in slot 0, rejects zero and writes slot 3. Verifier 0xf6c67a60... has no code and nonce 0 at the block (it has never sent a transaction, so presumed live); owner 0xc537f585... has no code and nonce 7, so it can act. Not paused (slot 3 bit 160 is 0). Activity: 22 transactions in 90 days, last release 2026-11-04 (block 26,338,801).
+The code was read from bytecode (heimdall decompile for the layout, then the bytes). release(bytes32,address,address,uint256,bytes), selector 0xc294ae80, reverts NotRelayer unless the caller is the address in slot 2, then recovers the signer of the 65-byte signature with ecrecover (the standard ECDSA routine: length 65, v and s range checks, GAS forwarded to precompile 1) and compares it with the address in slot 3, reverting InvalidVerifierSignature if different. The bytecode holds neither ERC-1271 selector (0x1626ba7e, 0x20c13b0b) and has one STATICCALL, the recovery, so a verifier that has code is never asked. setVerifier(address) (0x5437988d) requires the caller to be the owner in slot 0, rejects zero and writes slot 3. Verifier 0xf6c67a60... has no code and nonce 0 at the block (it has never sent a transaction, so presumed live); owner 0xc537f585... has no code and nonce 7, so it can act. Not paused (slot 3 bit 160 is 0). Activity: 22 transactions in 90 days, last release 2026-11-04 (block 26,338,801).
 
 ### Checks
 

@@ -14,7 +14,8 @@ block: 26438999
 contract:
   address: '0xde63b92033aa77b115db1cec612029625d1c8fa5'
   project: thirdweb
-  code: bytecode
+  name: "TokenERC1155"
+  code: verified
   code_url: https://etherscan.io/address/0xde63b92033aa77b115db1cec612029625d1c8fa5#code
   copies: 1
   admin: '0x60750ef4c25ec9cc4567807fe927a2b16d259f9f'
@@ -96,7 +97,13 @@ sources:
   by: ai-assisted
   verdict: confirmed
   rating: LOW
-reviews: []
+reviews:
+- who: "skylenet:T-01a26bac-af94-7449-be75-3f3557f17c7c, Z.ai GLM"
+  date: 2026-12-12
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the voucher's ECDSA recovery through the precompile, its acceptance gate and the quantity bound in the signed request are read in the verified implementation"
+  claims: "f8fe2d23f9109bb8a2f2ee349b395fb509a2f4a5eb7bb33e3020669ff434f791"
 related: []
 ---
 

@@ -14,7 +14,7 @@ block: 26438999
 contract:
   address: '0x0ae8d1f0463935e0cbcc16b7d4d698bc84cdca3f'
   name: TokenERC721
-  code: bytecode
+  code: verified
   code_url: https://etherscan.io/address/0x0ae8d1f0463935e0cbcc16b7d4d698bc84cdca3f#code
   copies: 80
   family: 26b322046794ed086ad70e7e2c347ae7
@@ -235,6 +235,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: signed mint recovers by ECDSA to the one MINTER_ROLE holder (recover, match, minter), who is also the sole admin and can grantRole another key (grant, role-admin); the minter holds a 7702 delegation (minter-code)"
   claims: "70dd2e49ebe1d5511df0573bf838f938a700cb1fcc63fe6df70fd327e8f87dc8"
+- who: "skylenet:T-01a26bac-af94-7449-be75-3f3557f17c7c, Z.ai GLM"
+  date: 2026-12-12
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the signed mint's ECDSA recovery and minter-role check are read in the verified implementation, with the 7702-delegated minter and the direct mintTo checked"
+  claims: "319c67a37a9aa87bb5d37204b208448930f9ad1148d3a2cc02f7ebf74777ed0f"
 related: []
 ---
 

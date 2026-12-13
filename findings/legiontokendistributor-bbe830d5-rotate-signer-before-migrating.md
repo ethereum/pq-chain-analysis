@@ -15,7 +15,7 @@ contract:
   address: '0xbbe830d5b5377c1bdedd94e87c0fb1cfd45f7555'
   name: LegionTokenDistributor
   project: legion
-  code: bytecode
+  code: verified
   code_url: https://etherscan.io/address/0xbbe830d5b5377c1bdedd94e87c0fb1cfd45f7555#code
   copies: 74
   family: 902889699b0872f1eba135c6a7c7312b
@@ -275,6 +275,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claims recover with ECDSA against Legion's stored signer, no 1271; the registry owner (bouncer, 2-of-3 Safe) can set a new signer and sync it. Dormant claim path stated as such. PQ-17 INFORMATIONAL fits."
   claims: "6765a1045f83863e37083575d122392ae78e02271ac01ca9a2abb977183edb83"
+- who: "skylenet:T-01a26bac-af94-7449-be75-3f3557f17c7c, Z.ai GLM"
+  date: 2026-12-12
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: claims and vesting both require the stored Legion signer's ECDSA recovery, read in the verified distributor source with the registry sync path checked"
+  claims: "6aab031d8a9aab5e0fe88eaaea7cf24522cbf04ec03815687556d9014344476b"
 related: []
 ---
 

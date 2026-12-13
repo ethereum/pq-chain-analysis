@@ -12,7 +12,8 @@ as_of: 2026-11-18
 block: 26438999
 contract:
   address: '0x1ee2ff898b0780267c332eec21cea15b1355fc36'
-  code: bytecode
+  name: "BladeApproximateExchange"
+  code: verified
   code_url: https://etherscan.io/address/0x1ee2ff898b0780267c332eec21cea15b1355fc36#code
   copies: 1
   upgradeable: 'no'
@@ -179,6 +180,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, cmd:python3 -I /home/user/glm-reader glm-5.3-flash-uncensored {prompt} {folder}: All checks ok: const/recover/match show ecrecover compared with the PUSH32 signer, no1271 no ERC-1271, supply/eth/weth/usdc/usdt/tok4 zero; PQ-17 fits a code-fixed quote signer."
   claims: "5fea21221aa65f86b7a96872e02280b95057285272c131f6aaa2c90571844c17"
+- who: "skylenet:T-01a26bac-af94-7449-be75-3f3557f17c7c, Z.ai GLM"
+  date: 2026-12-12
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the signer is a code constant backed by the getter, the signer account is code-less, and the pool holds nothing (ETH, four tokens, zero supply) at the block"
+  claims: "496c0c56c5f569afe997c196f4d9157bf84489ee9d3862ef366c480283d03f4b"
 related: []
 ---
 
@@ -195,7 +202,7 @@ This Blade pool runs swaps, deposits and single-asset withdrawals only with an E
 
 ### Mechanism
 
-Unverified code, read from the bytecode. Four internal paths jump to one routine (0x29df) that pushes the signer 0x0893...f1f8 as a PUSH32 constant and calls the check at 0x35ed. That check recovers the digest with ecrecover (STATICCALL to 0x01 with all remaining gas) and compares the result with the signer; if it differs it recovers again over the digest hashed with tx.origin, and reverts SignatureValidation() if that also differs. The signer getter DESIGNATED_SIGNER returns the same constant. The code has no DELEGATECALL and no upgrade selector, so nothing can replace the signer. swap, sellEthForToken, sellTokenForEth, deposit, depositSingleAsset, withdrawSingleAsset and their transmit variants take a (v,r,s) signature argument. burnToWithdraw and unlockDeposit take no signature; at the block the pool token supply is zero, so burnToWithdraw reverts on a division by zero and there is nothing to withdraw. The owner is a contract (a proxy); owner functions seen are setTriageRole, takeFees, transferOwnership and renounceOwnership, none touches the signer. The signer has no code and nonce 0 at the block.
+The code was read from the bytecode. Four internal paths jump to one routine (0x29df) that pushes the signer 0x0893...f1f8 as a PUSH32 constant and calls the check at 0x35ed. That check recovers the digest with ecrecover (STATICCALL to 0x01 with all remaining gas) and compares the result with the signer; if it differs it recovers again over the digest hashed with tx.origin, and reverts SignatureValidation() if that also differs. The signer getter DESIGNATED_SIGNER returns the same constant. The code has no DELEGATECALL and no upgrade selector, so nothing can replace the signer. swap, sellEthForToken, sellTokenForEth, deposit, depositSingleAsset, withdrawSingleAsset and their transmit variants take a (v,r,s) signature argument. burnToWithdraw and unlockDeposit take no signature; at the block the pool token supply is zero, so burnToWithdraw reverts on a division by zero and there is nothing to withdraw. The owner is a contract (a proxy); owner functions seen are setTriageRole, takeFees, transferOwnership and renounceOwnership, none touches the signer. The signer has no code and nonce 0 at the block.
 
 ### Checks
 

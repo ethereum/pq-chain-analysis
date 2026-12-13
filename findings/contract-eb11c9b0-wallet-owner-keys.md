@@ -12,10 +12,10 @@ as_of: 2026-12-09
 block: 26590000
 contract:
   address: "0xeb11c9b0dde55d161d1ef5074b9842587435b7f4"
-  name:
+  name: "Avocado"
   project:
   label:
-  code: bytecode
+  code: verified
   code_url: https://etherscan.io/address/0xeb11c9b0dde55d161d1ef5074b9842587435b7f4#code
   proxy_of:
   copies: 1
@@ -164,6 +164,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The wallet recovers a signer without code with ECDSA and asks a code signer through ERC-1271; the owner carries a 7702 delegation that answers no ERC-1271, and requiredSigners is 1."
   claims: "73e1824986340a9602c9e5fe1f7c9bb5c41e2ae62fddd4477c10648072cc839b"
+- who: "skylenet:T-01a26bac-af94-7449-be75-3f3557f17c7c, Z.ai GLM"
+  date: 2026-12-12
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the Avocado wallet's ecrecover-first signer check with its ERC-1271 fallback, its 7702-delegated code-less owner and the single-signature any-call are read in verified source"
+  claims: "abb41e89dcf11783e95d2283473f628b2a597c93f595a3c5695383f26e780c97"
 related:
 - avocado-1c48892f-wallet-owner-keys
 - contract-3b31f5ec-wallet-owner-keys

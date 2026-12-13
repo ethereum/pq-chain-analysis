@@ -14,7 +14,7 @@ contract:
   address: '0x00e61ad39b4e32d4137b8ec001ac801f810228f6'
   name: AmoraAgentAccount
   project: amora
-  code: bytecode
+  code: verified
   code_url: https://etherscan.io/address/0x00e61ad39b4e32d4137b8ec001ac801f810228f6#code
   copies: 27
   family: 9f5124b107c7b478eee9dca29aeb8715
@@ -152,6 +152,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: _validateSignature and isValidSignature (lines 124-127, 158-161) recover with ECDSA against owner()=ownerOf(1471); execute (line 110) admits the owner directly; the holder is a 7702 delegation"
   claims: "632e137882ef20ebcad99c2063584a0b4a9f5ba2d9aa0fdfd29bdb63ebd9eae8"
+- who: "skylenet:T-01a2693f-d7ab-73a1-9355-a58440c91fb1, GPT"
+  date: 2026-12-12
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Verified account source recovers the NFT holder; checked ownership and delegation match, while execute permits the holder to call directly."
+  claims: "04ca1f536d84d1e240eca5ea0493d469c5acba393122ce2c3f4e2860c496ed95"
+- who: "skylenet:T-01a26bac-af94-7449-be75-3f3557f17c7c, Z.ai GLM"
+  date: 2026-12-12
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every claim's check passes at the block: clone code, owner() = NFT holder, ECDSA-only validation, and the direct execute path the holder keeps"
+  claims: "04ca1f536d84d1e240eca5ea0493d469c5acba393122ce2c3f4e2860c496ed95"
 related: []
 ---
 

@@ -13,7 +13,7 @@ block: 26438999
 contract:
   address: '0x0b0f29f0325227e3b2868d789239194b1a5c36fc'
   name: KuKuJiao
-  code: bytecode
+  code: verified
   code_url: https://etherscan.io/address/0x0b0f29f0325227e3b2868d789239194b1a5c36fc#code
   copies: 3
   family: 3dd02746fb726f4cd91b3bb473c02e00
@@ -231,6 +231,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: A valid permit sets the allowance while a tampered, wrong-owner or empty signature reverts, approve from the caller succeeds, and no ERC-1271 selector exists in the runtime code."
   claims: "68c6535bab896a0e60967c92dde590fec833363afc62c4ceea1f4f6e1ef129c9"
+- who: "skylenet:T-01a26bac-af94-7449-be75-3f3557f17c7c, Z.ai GLM"
+  date: 2026-12-12
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the live permit accepted, its ERC2612InvalidSigner refusals for a changed field or wrong owner, and the supply held by one Safe proxy are all checked at the block"
+  claims: "9e08b8dff29c4f247c7909e442b216c153011c05f799497f7f3de018050b3326"
 related: []
 ---
 

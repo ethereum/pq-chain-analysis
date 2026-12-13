@@ -12,7 +12,8 @@ as_of: 2026-11-18
 block: 26438999
 contract:
   address: '0x3b09b256308534b7a037133edfc205e8e725577e'
-  code: bytecode
+  name: "PendleFutureYieldToken"
+  code: verified
   code_url: https://etherscan.io/address/0x3b09b256308534b7a037133edfc205e8e725577e#code
   copies: 10
   family: a3a51342d235bb940d38397bf1ad8a10
@@ -159,6 +160,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: bytecode permit compares the ecrecover result with the holder, no ERC-1271 selector; approve direct; checks pass"
   claims: "bd5093bd84f304f597c3d2e601901d6f2caae1470d47982c31642e28f0d86475"
+- who: "skylenet:T-01a26bac-af94-7449-be75-3f3557f17c7c, Z.ai GLM"
+  date: 2026-12-12
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: permit's owner-bound recovery with all-gas precompile, both absent ERC-1271 selectors, the direct approve and the live supply are all checked at the block"
+  claims: "1fc50248cd2c4e9631b04566035a98507fc62ba338b0268be8e6e672b77a94bf"
 related: []
 ---
 
@@ -168,14 +175,14 @@ The YT-cDAI-29DEC2022 token, which expired on 29 December 2022 and still has a s
 
 ## Evidence
 
-- [permit](https://etherscan.io/address/0x3b09b256308534b7a037133edfc205e8e725577e#code) (unverified code) recovers the signer with ECDSA and requires it to equal the holder; it never asks the holder's account.
+- [permit](https://etherscan.io/address/0x3b09b256308534b7a037133edfc205e8e725577e#code) recovers the signer with ECDSA and requires it to equal the holder; it never asks the holder's account.
 - [approve](https://etherscan.io/address/0x3b09b256308534b7a037133edfc205e8e725577e#code) sets the caller's own allowance without a signature.
 
 ## Reviewer notes
 
 ### Mechanism
 
-The code at this address is unverified; read from its bytecode. permit (selector 0xd505accf) jumps to 0x097e: it requires the deadline to be at or after the block time (0x097e-0x0986, revert PERMIT_EXPIRED), increments the holder's nonce, builds the EIP-712 digest with the domain separator fixed in code, and calls the ECDSA library (0x1196), which staticcalls the precompile with all remaining gas (0x1291-0x1292) and reverts 'ECDSA: invalid signature' on a zero result. At 0x0ab3-0x0adf the recovered address must be nonzero and equal the owner argument, else INVALID_SIGNATURE; then the shared internal approve (0x0c6b) sets the allowance. approve (0x095ea7b3) jumps to 0x0551, which calls the same internal approve with msg.sender (0x0c67: CALLER). No other gate (expiry, pause, forge) is read on the permit path. Under EIP-8151 the recovery returns nothing for a holder whose account has real code, so permit reverts for it; an EIP-7702 delegated account still recovers.
+The code at this address was read from its bytecode. permit (selector 0xd505accf) jumps to 0x097e: it requires the deadline to be at or after the block time (0x097e-0x0986, revert PERMIT_EXPIRED), increments the holder's nonce, builds the EIP-712 digest with the domain separator fixed in code, and calls the ECDSA library (0x1196), which staticcalls the precompile with all remaining gas (0x1291-0x1292) and reverts 'ECDSA: invalid signature' on a zero result. At 0x0ab3-0x0adf the recovered address must be nonzero and equal the owner argument, else INVALID_SIGNATURE; then the shared internal approve (0x0c6b) sets the allowance. approve (0x095ea7b3) jumps to 0x0551, which calls the same internal approve with msg.sender (0x0c67: CALLER). No other gate (expiry, pause, forge) is read on the permit path. Under EIP-8151 the recovery returns nothing for a holder whose account has real code, so permit reverts for it; an EIP-7702 delegated account still recovers.
 
 ### Checks
 

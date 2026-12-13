@@ -14,7 +14,7 @@ block: 26438999
 contract:
   address: '0x5e1294d99037d8c1b80ffbf9c022a44437f7c80f'
   name: ProjectToken
-  code: bytecode
+  code: verified
   code_url: https://etherscan.io/address/0x5e1294d99037d8c1b80ffbf9c022a44437f7c80f#code
   copies: 1
 value:
@@ -160,6 +160,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: permit recovers via ECDSA.recover and requires signer==owner (ERC20PermitUpgradeable.sol:64-65); no ERC-1271 selector, no pause, permit-ok call succeeds, approve stays."
   claims: "b85061936e89014df096532d3a265afef6cd095d5852aef6fcc93a591e94ab38"
+- who: "skylenet:T-01a26bac-af94-7449-be75-3f3557f17c7c, Z.ai GLM"
+  date: 2026-12-12
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the clone's permit recovers with ECDSA only in the verified implementation, the live signed permit passes, and the ERC-1271 stub override changes nothing"
+  claims: "b3340f39d3e835511f63569aef9db667ea6f73d1333b2353cac31fea503777be"
 related: []
 ---
 
@@ -176,7 +182,7 @@ This token is a clone of an ERC-20 whose permit takes only an ECDSA signature fr
 
 ### Mechanism
 
-The address is an EIP-1167 clone of ProjectToken (0x1091...). The code is bytecode level for the tool: Sourcify and Blockscout do not show it verified, Etherscan does. The implementation inherits OpenZeppelin ERC20PermitUpgradeable, whose permit recovers the signer with ECDSA.recover (line 64) and compares it to owner. An owner whose code answers the ERC-1271 magic value still gets ERC2612InvalidSigner for a signature it did not make, and the implementation has neither ERC-1271 selector, so no ERC-1271 path exists. Under EIP-8151 a holder whose account has real code recovers nothing, so permit fails for it. approve is a plain call. Transfers are not claimed here.
+The address is an EIP-1167 clone of ProjectToken (0x1091...). The tool counts the code verified through Etherscan (Routescan); Sourcify and Blockscout do not show it verified. The implementation inherits OpenZeppelin ERC20PermitUpgradeable, whose permit recovers the signer with ECDSA.recover (line 64) and compares it to owner. An owner whose code answers the ERC-1271 magic value still gets ERC2612InvalidSigner for a signature it did not make, and the implementation has neither ERC-1271 selector, so no ERC-1271 path exists. Under EIP-8151 a holder whose account has real code recovers nothing, so permit fails for it. approve is a plain call. Transfers are not claimed here.
 
 ### Checks
 

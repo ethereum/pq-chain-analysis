@@ -13,7 +13,8 @@ as_of: 2026-11-18
 block: 26438999
 contract:
   address: '0x1ee2ff898b0780267c332eec21cea15b1355fc36'
-  code: bytecode
+  name: "BladeApproximateExchange"
+  code: verified
   code_url: https://etherscan.io/address/0x1ee2ff898b0780267c332eec21cea15b1355fc36#code
   copies: 1
   upgradeable: 'no'
@@ -120,6 +121,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, cmd:python3 -I /home/user/glm-reader glm-5.3-flash-uncensored {prompt} {folder}: permit reverts ERC2612InvalidSigner unless recovered==named owner (permit-ok, permit-bad), 1626ba7e absent, approve 0x095ea7b3 beside it: PQ-19 as defined"
   claims: "4d87908ef32aae300b627c784874d84b7e8cb755b37b1be405a47db53016736e"
+- who: "skylenet:T-01a26bac-af94-7449-be75-3f3557f17c7c, Z.ai GLM"
+  date: 2026-12-12
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the live permit by a delegated owner, the ERC2612InvalidSigner revert naming both addresses, the absent ERC-1271 selector and the direct approve are checked"
+  claims: "bfb7c8cd0b272ae4abf7c2c4e6e7e3b4e7e70c1527173ee493de54ff3bc26989"
 related: []
 ---
 
@@ -135,7 +142,7 @@ This Blade pool's LP token takes an ECDSA permit and approves the spender only w
 
 ### Mechanism
 
-The code is unverified. Its selectors match the verified BladeApproximateExchange at 0x989e8f54 (OpenZeppelin 5 ERC20Permit for the LP token). permit (0xd505accf) builds the EIP-2612 struct hash with the standard Permit typehash, which the bytecode holds, recovers it with ECDSA and reverts with ERC2612InvalidSigner (0x4b800e46) unless the recovered address equals owner. A permit signed by a test key for its own address succeeds in an eth_call at the block; the same signature with another owner reverts with ERC2612InvalidSigner naming the recovered and the named address. approve (0x095ea7b3) gives the same allowance by a direct call. There is no ERC-1271 call, so under EIP-8151 a holder whose account has real code cannot permit, but can approve.
+The code was read from bytecode. Its selectors match the verified BladeApproximateExchange at 0x989e8f54 (OpenZeppelin 5 ERC20Permit for the LP token). permit (0xd505accf) builds the EIP-2612 struct hash with the standard Permit typehash, which the bytecode holds, recovers it with ECDSA and reverts with ERC2612InvalidSigner (0x4b800e46) unless the recovered address equals owner. A permit signed by a test key for its own address succeeds in an eth_call at the block; the same signature with another owner reverts with ERC2612InvalidSigner naming the recovered and the named address. approve (0x095ea7b3) gives the same allowance by a direct call. There is no ERC-1271 call, so under EIP-8151 a holder whose account has real code cannot permit, but can approve.
 
 ### Checks
 

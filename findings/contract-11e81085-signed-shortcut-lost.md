@@ -12,7 +12,8 @@ as_of: 2026-11-18
 block: 26438999
 contract:
   address: '0x11e8108508bdf8bd6873fabed58d5d69f2ec87e4'
-  code: bytecode
+  name: "LimitedERC20"
+  code: verified
   code_url: https://etherscan.io/address/0x11e8108508bdf8bd6873fabed58d5d69f2ec87e4#code
   copies: 4
   family: 48d91745484bc3dcea9f21eb4113d473
@@ -134,6 +135,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: recover and invalid-sig show permit requires the named owner with no 1271 (no-1271); approve-call succeeds with no signature through the same step (approve-direct, permit-approve)."
   claims: "529dd9499326b0ae426ded479db4df8fe97397ed44ebade077ab40533e8cfcbd"
+- who: "skylenet:T-01a26bac-af94-7449-be75-3f3557f17c7c, Z.ai GLM"
+  date: 2026-12-12
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: permit's all-gas precompile recovery bound to the owner argument, the INVALID_SIG revert, the absent ERC-1271 selector and the direct approve are all checked"
+  claims: "3d512f029bd9297ca961a4c9ce41b1b1524d90fb51f5d2cb097d62a967bb3d10"
 related: []
 ---
 
@@ -150,7 +157,7 @@ The Smile enjoy (SMILE) token accepts EIP-2612 permits: an approval signed with 
 
 ### Mechanism
 
-Unverified code, read from the bytecode. permit (selector 0xd505accf, entry 0x766) reverts EXPIRED when the deadline has passed, hashes the EIP-2612 permit typehash 0x6e71edae... with the owner's nonce (slot 7 mapping, incremented) and the domain separator, then calls precompile 1 forwarding all gas (GAS before STATICCALL at 0x85b). It requires the recovered address to be non-zero and equal to the owner argument (0x87b-0x8a7), else reverts INVALID_SIGNATURE, then jumps to the internal approve step at 0x8f2, which writes allowance[owner][spender] (slot 5 mapping) and logs Approval. approve (0x095ea7b3, body 0x2e0) calls the same step with CALLER as the owner, so a holder sets the same allowance directly. There is no ERC-1271 call. Under EIP-8151 an owner whose account has real code recovers nothing, so its permit reverts; its approve still works.
+The code was read from the bytecode. permit (selector 0xd505accf, entry 0x766) reverts EXPIRED when the deadline has passed, hashes the EIP-2612 permit typehash 0x6e71edae... with the owner's nonce (slot 7 mapping, incremented) and the domain separator, then calls precompile 1 forwarding all gas (GAS before STATICCALL at 0x85b). It requires the recovered address to be non-zero and equal to the owner argument (0x87b-0x8a7), else reverts INVALID_SIGNATURE, then jumps to the internal approve step at 0x8f2, which writes allowance[owner][spender] (slot 5 mapping) and logs Approval. approve (0x095ea7b3, body 0x2e0) calls the same step with CALLER as the owner, so a holder sets the same allowance directly. There is no ERC-1271 call. Under EIP-8151 an owner whose account has real code recovers nothing, so its permit reverts; its approve still works.
 
 ### Checks
 

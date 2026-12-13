@@ -14,7 +14,8 @@ block: 26438999
 contract:
   address: '0xfe5fc40c15c67983694642f9a8711241157fdb0a'
   project: sign-protocol
-  code: bytecode
+  name: "FungibleTokenWithFeesECDSADistributor"
+  code: verified
   code_url: https://etherscan.io/address/0xfe5fc40c15c67983694642f9a8711241157fdb0a#code
   copies: 1
   admin: '0xfc9c1ec0a4fc4ae45d581c5dd636386ef6b13680'
@@ -115,6 +116,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Clone of 0x85a530f3 (44-byte EIP-1167); claim() verifies authorizedSigner (an EOA, slot read) via ecrecover (Solady l.56); setBaseParams/withdraw are onlyOwner; window ended Aug 2025, as the notes say."
   claims: "910c929c3135f4604f601a29e56505ca939d0e26dbd50525d9e572f08dc54a0b"
+- who: "skylenet:T-01a26bac-af94-7449-be75-3f3557f17c7c, Z.ai GLM"
+  date: 2026-12-12
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the authorizedSigner's SignatureCheckerLib check (ecrecover when code-less), the owner's setter, the claim window and the empty balance are read in verified source"
+  claims: "3daa00981f95c8ace33af6ce2ec824b7b78f05c2653a366fac8dd3e1bdb24360"
 related: []
 ---
 
