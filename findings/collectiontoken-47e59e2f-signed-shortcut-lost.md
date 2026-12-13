@@ -1,5 +1,5 @@
 ---
-id: contract-47e59e2f-signed-shortcut-lost
+id: collectiontoken-47e59e2f-signed-shortcut-lost
 format: 2
 title: Space Poggers permit stops for holders whose accounts take real code
 status: confirmed
@@ -12,6 +12,7 @@ as_of: 2026-11-18
 block: 26438999
 contract:
   address: '0x47e59e2ff346fb686fe42afe75e1f16c81650fe0'
+  name: CollectionToken
   code: verified
   code_url: https://etherscan.io/address/0x47e59e2ff346fb686fe42afe75e1f16c81650fe0#code
   copies: 2
@@ -46,7 +47,7 @@ checks:
   has: contract CollectionToken is ERC20PermitUpgradeable, Ownable {
   says: the code it runs is a permit token
   for:
-  - notes
+  - name
 - id: ecdsa
   source: '0x77fdda181e0da621f75fbff55674267205580a1b'
   file: ERC20PermitUpgradeable.sol
@@ -143,20 +144,21 @@ reviews:
   date: 2026-12-13
   by: ai-assisted
   verdict: confirmed
-  note: agree, no objection
-- who: reader-87, the reader who settled the row
+  note: agree, no objection (the card was edited after this answer)
+- who: reader-87, the reader who settled the row (also its author)
   date: 2026-12-13
   by: ai-assisted
   verdict: confirmed
   rating: INFORMATIONAL
   note: 're-rated: PQ-19 INFORMATIONAL: permit recovers with ECDSA alone and approve still works for the holder;
-    refuter agreed, no objections.'
+    reader correction after the local gate: the contract name (CollectionToken, from the source line of the code
+    the clone runs) is stated with its source check; the refuter agreed on the earlier draft, kept as refute-before-edit.json.'
 - who: "reader-87"
   date: 2026-12-13
   by: ai-assisted
   verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: permit recovers ECDSA signer and compares to owner (ERC20PermitUpgradeable.sol:64-67); permitok passes, stub reverts identically with 1271 code, approve works directly."
-  claims: "572528d3215824c2f67534b223cce277eaff0df975daa69d8becd64e5ae36de4"
+  note: "tools/verify_card.py, another model, from --prepare: Permit recovers with ECDSA only (ERC20PermitUpgradeable.sol:64-67); permitok passes, stub with ERC-1271 code reverts like no code; approve works; name and contract name read."
+  claims: "9e9891000c03e8964931a66cca87302b4ac1eab7d30ca4554758cc4d41cbbf4e"
 related: []
 ---
 
