@@ -2,7 +2,7 @@
 id: cbbtcoftadapterupgradeable-59ea2825-dvn-escrow
 format: 2
 title: cbBTC lockbox adapter releases its escrow on forgeable DVN signatures
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: Forged DVN signatures release the escrow; the delegate can switch DVNs once post-quantum ones exist.
 category: quantum-exposure
@@ -101,7 +101,7 @@ checks:
   call: '0x1a44076050125825900e736c501f859c50fe728c'
   data: '0x2b3197b900000000000000000000000059ea2825d8ad7d60cc6aa77ffbdd0e89c0fbf539000000000000000000000000c02ab410f0734efa3f14628780e6e695156024c200000000000000000000000000000000000000000000000000000000000076a90000000000000000000000000000000000000000000000000000000000000002'
   is: '0x000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000001800000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000030000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c00000000000000000000000000000000000000000000000000000000000000140000000000000000000000000000000000000000000000000000000000000000300000000000000000000000006559ee34d85a88317bf0bfe307444116c631b67000000000000000000000000373a6e5c0c4e89e24819f00aa37ea370917aaff400000000000000000000000058249a2ec05c1978bf21df1f5ec1847e42455cf40000000000000000000000000000000000000000000000000000000000000000'
-  says: EndpointV2.getConfig shows endpoint 30377 needs 3 required DVNs
+  says: EndpointV2.getConfig shows endpoint 30377 needs 3 required DVNs, no optional ones, 1 confirmation
   for:
   - what
   - evidence-2
@@ -166,12 +166,80 @@ checks:
   - what
   - justification
   - notes
+- id: quorum-06559ee3
+  call: '0x06559ee34d85a88317bf0bfe307444116c631b67'
+  fn: quorum()(uint64)
+  is: 1
+  says: this required DVN accepts one signer's signature
+  for:
+  - notes
+- id: quorum-373a6e5c
+  call: '0x373a6e5c0c4e89e24819f00aa37ea370917aaff4'
+  fn: quorum()(uint64)
+  is: 1
+  says: this required DVN accepts one signer's signature
+  for:
+  - notes
+- id: quorum-58249a2e
+  call: '0x58249a2ec05c1978bf21df1f5ec1847e42455cf4'
+  fn: quorum()(uint64)
+  is: 1
+  says: this required DVN accepts one signer's signature
+  for:
+  - notes
+- id: owner
+  call: '0x59ea2825d8ad7d60cc6aa77ffbdd0e89c0fbf539'
+  fn: owner()(address)
+  is: '0x592e0d5f382e83406eadc6532a559a457aae7d3b'
+  says: the OApp's owner is the same address as its endpoint delegate
+  for:
+  - notes
+- id: proxyadmin-owner
+  call: '0x2dbdad47886735dd4cffcf17445c85aec0383e09'
+  fn: owner()(address)
+  is: '0x592e0d5f382e83406eadc6532a559a457aae7d3b'
+  says: the proxy admin, which can upgrade the code, is owned by that address too
+  for:
+  - notes
+- id: safe-threshold
+  call: '0x592e0d5f382e83406eadc6532a559a457aae7d3b'
+  fn: getThreshold()(uint256)
+  is: 4
+  says: the owner and delegate is a Safe needing 4 signatures
+  for:
+  - notes
+- id: safe-owners
+  call: '0x592e0d5f382e83406eadc6532a559a457aae7d3b'
+  fn: getOwners()(address[])
+  is:
+  - '0x97df5af9a70f1420e74c11531e8603683c291e59'
+  - '0xebb45142b73656824b3cf61b653f737fd758154d'
+  - '0x8bb484e9a49b12586fe3243f8bb364e9f61b3c2f'
+  - '0x13b76c2be8f7d750c7713160ac606bf810e2a59a'
+  - '0x0e25544ce588b125bf45634a734ce161fa6d12b5'
+  - '0x6ece2bdb904bcfcb46a3c41b760062e551039101'
+  says: the Safe has 6 owners
+  for:
+  - notes
+- id: no-pause
+  selector: '0xb401bd89c7a6c2bd7bcdff9035e2b0877077cb56'
+  fn: paused()
+  absent: true
+  says: the implementation has no paused() function
+  for:
+  - notes
 sources:
 - who: casparschwa:T-01a26d95-246f-7196-9e3e-daa632da0b73
   date: 2026-12-13
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Escrow release settled: _credit pays from balance (OFTAdapterUpgradeable.sol:115), peer and ULN302 set, 3 required ECDSA DVNs quorum 1, no optional, no pause: path live"
+  claims: "86711c819a2ab9ca9a9f350546c38cc68d45b6c5a0561510b831f82c43c6f867"
 related:
 - dvn-06559ee3-dvn-ecdsa-signers
 - dvn-373a6e5c-dvn-ecdsa-signers
@@ -191,7 +259,7 @@ This LayerZero cbBTC OFT adapter holds 5.99 cbBTC on Ethereum and releases it wh
 
 ### Mechanism
 
-An OFT adapter locks on send and pays out of its balance in _credit, called from lzReceive once EndpointV2 delivers a packet that receive library 0xc02ab410 (not the default) has committed. For endpoint 30377 the library requires every required DVN (0x06559ee3, 0x373a6e5c, 0x58249a2e). Each has a card showing an ECDSA signer quorum; forging enough of each one's keys verifies a packet that pays the escrow to the attacker. The endpoint delegate 0x592e0d5f can set other DVNs (EndpointV2.setConfig), so the fix is a setting once post-quantum DVNs exist; it needs those DVNs' operators to ship them first: several parties, MEDIUM. The address is a proxy to 0xb401bd89; its admin can also replace the code.
+An OFT adapter locks on send and pays out of its balance in _credit, called from lzReceive once EndpointV2 delivers a packet that receive library 0xc02ab410 (set for this OApp, default flag false; also the endpoint's default for 30377) has committed. For endpoint 30377 the library requires every required DVN (0x06559ee3, 0x373a6e5c, 0x58249a2e), no optional DVNs, 1 confirmation. Each DVN has quorum 1 and a card showing an ECDSA signer set; forging one signer key of each verifies a packet that pays the escrow to the attacker. The implementation has no paused() function, and _credit transfers with no further guard. The endpoint delegate 0x592e0d5f, also the owner and the proxy admin's owner, is a 4-of-6 Safe; it can set other DVNs (EndpointV2.setConfig), so the fix is a setting once post-quantum DVNs exist; it needs those DVNs' operators to ship them first: several parties, MEDIUM. The same Safe can also replace the code through proxy admin 0x2dbdad47.
 
 ### Checks
 
@@ -201,9 +269,12 @@ An OFT adapter locks on send and pays out of its balance in _credit, called from
 - Sourcify/Blockscout/Routescan for 0x59ea2825d8ad7d60cc6aa77ffbdd0e89c0fbf539: verified, name TransparentUpgradeableProxy
 - Sourcify/Blockscout/Routescan for 0xb401bd89c7a6c2bd7bcdff9035e2b0877077cb56: verified, name CbBTCOFTAdapterUpgradeable
 - value at block 26,590,000: 0.00 ETH + 1 priced token = $284,937
-- Config read for endpoint 30377 only, the pathway with a peer set; other pathways are outside this claim.
+- Implementation source on Sourcify read: CbBTCOFTAdapterUpgradeable adds only initialize and sharedDecimals; no pause or rate limit.
+- receiveLibraryTimeout for 30377 at block 26,590,000: none set.
+- Config read for endpoint 30377 only, whose peer is set; other pathways are outside this claim.
 
 ### History
 
 - 2026-12-13: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-13: judgment written for issue #2291; proposed MEDIUM.
+- 2026-12-13: second reading for #2331 by another participant: peer, receive library, ULN config, DVN quorums, owner, delegate, proxy admin and Safe re-read at the block; MEDIUM kept; confirmed.
