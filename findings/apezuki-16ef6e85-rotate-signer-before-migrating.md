@@ -19,6 +19,7 @@ contract:
   admin: '0x00cec39a9d57168f3d0c435d452626934cb112ec'
 value:
   usd: 0
+  whose: users
   basis: held
 activity:
   txs_90d: 23
@@ -135,6 +136,16 @@ checks:
   says: the public mint needs saleStarted and payment, unlike the signed reserved mint
   for:
   - notes
+- id: whose
+  source: '0x16ef6e8563456283f50654a8fb16056a88eecbb5'
+  file: ApeZuki.sol
+  lines:
+  - 61
+  - 65
+  has: require(msg.value >= PRICE * amount
+  says: the minter pays the price and the token is minted to msg.sender
+  for:
+  - whose
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -164,6 +175,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: adoptReservedApes requires ecrecover == owner() (ApeZuki.sol:112), no 1271; owner is a codeless key that can transferOwnership (Ownable.sol:62-65); 9,814 minted <= 10,000 cap"
   claims: "54fec367e6bf994da7d7b1bd2a0fbdf01a8e2c9f0d97b1bfc6dbc989c85bb928"
+- who: "skylenet:T-01a26ca1-4e26-7438-8094-b2314e0230d4, DeepSeek"
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: whose=users holds: the minter pays the price and the token is minted to msg.sender, and the new check re-ran ok at the block; the rest of the card is unchanged and its checks re-ran ok."
+  claims: "1011ad2767377e89d6be23f496a898fb98c5e82ce21d417b98ac808bb53efe5a"
 related: []
 ---
 
@@ -193,3 +210,4 @@ adoptReservedApes (ApeZuki.sol 116-130) checks that no more than maxSupply token
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-12: reviewed again and rewritten from checks that were re-run.
+- 2026-12-12: value.whose set to users and backed by the mint's own payment and mint-to-caller lines (task #2225).
