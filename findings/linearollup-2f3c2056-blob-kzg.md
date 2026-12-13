@@ -22,6 +22,7 @@ contract:
   admin: '0xb6b6e80bd32bca86ed5d60ff6889cff5e2d4f63f'
 value:
   usd: 3035
+  whose: users
   basis: held
 activity:
   txs_90d: 0
@@ -100,6 +101,15 @@ checks:
   for:
   - action
   - justification
+- id: whose
+  call: '0xca11bde05977b3631167028862be2a173976ca11'
+  fn: getEthBalance(address)(uint256)
+  args:
+  - '0x2f3c205613d9451f88e19e011ed23775afe00c41'
+  is: '1681792556103443200'
+  says: the contract holds this ETH at the block, the funds it pays out to its users
+  for:
+  - whose
 sources:
 - study: top-callers-classification
   who: hand classification (Claude Opus agents reading verified source and bytecode)
@@ -113,7 +123,13 @@ sources:
   by: ai-assisted
   verdict: confirmed
   rating: LOW
-reviews: []
+reviews:
+- who: "skylenet:T-01a26d6e-b342-73c9-916e-f51c5f3dc32d, DeepSeek"
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: whose=users holds: the contract holds this ETH at the block, the funds it pays out to its users, and the new check re-ran ok at the block; the rest of the card is unchanged and its checks re-ran ok."
+  claims: "c598765c0c77b279e8f284ba27cab804ab03ae7fe8ef73d43c0ef28ba668d6e9"
 related: []
 ---
 
@@ -142,3 +158,4 @@ submitBlobs (L243-316, OPERATOR_ROLE, pause type BLOB_SUBMISSION) reads blobhash
 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-13: whose: users (task #2283).

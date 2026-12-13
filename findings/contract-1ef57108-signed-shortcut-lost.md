@@ -102,6 +102,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim rests on a passing check; the signature path and the stated direct alternative hold. A migration notice at INFORMATIONAL."
   claims: "920fc4e37978ded807ef12fa7612e5f9d953faa40062267ecdb236d61d59c2d7"
+- who: "skylenet:T-01a26f54-4708-73fe-9ac0-66ead4223d92, DeepSeek"
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: permit (0xd505accf) needs ECDSA and neither ERC-1271 selector is in the 9,346-byte code, while approve (0x095ea7b3) sets the same allowance; totalSupply is 0 at the block."
+  claims: "920fc4e37978ded807ef12fa7612e5f9d953faa40062267ecdb236d61d59c2d7"
 related: []
 ---
 

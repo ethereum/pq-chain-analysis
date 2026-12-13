@@ -2,7 +2,7 @@
 id: megasale-ab02bf85-sale-permit-signer
 format: 2
 title: MegaETH token sale lets a forged Sonar permit admit any wallet to bid
-status: confirmed
+status: candidate
 severity: LOW
 justification: A forged permit only admits a bid the attacker pays for, and the auction is closed; admin keeps it
   shut.
@@ -70,7 +70,13 @@ sources:
   by: ai-assisted
   verdict: confirmed
   rating: LOW
-reviews: []
+reviews:
+- who: "skylenet:T-01a26d6e-b342-73c9-916e-f51c5f3dc32d, DeepSeek"
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: candidate: every stated claim holds; value.whose could not be established from the code and the chain, so it is empty and the open question records what is missing."
+  claims: "8a0cf2d21b15e3e9fdb8dd55ec0dff6e1103feebae793ef2edaf1cb8fa0e868e"
 related: []
 ---
 
@@ -99,3 +105,8 @@ replaceBidWithApproval (onlyStage Auction) calls _processBid, then _validatePurc
 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-13: back to candidate: whose not established (task #2283).
+
+### Questions
+
+- Whose money does the header's value describe? No ETH or priced-token balance is found at this address at the block, and no check shows a deposit or payout, so whose it is cannot be established.

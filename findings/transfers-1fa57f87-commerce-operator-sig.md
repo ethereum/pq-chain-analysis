@@ -21,6 +21,7 @@ contract:
   admin: '0x8899cecfd929504414696c734eaf6300fdbb428c'
 value:
   usd: 136
+  whose: users
   basis: held
 activity:
   txs_90d: 2
@@ -67,6 +68,15 @@ checks:
   for:
   - evidence-2
   - what
+- id: whose
+  call: '0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0x1fa57f879417e029ef57d7ce915b0aa56a507c31'
+  is: '115696414'
+  says: the contract holds this USDC at the block, the funds it pays out to its users
+  for:
+  - whose
 sources:
 - study: top-callers-classification
   who: hand classification (Claude Opus agents reading verified source and bytecode)
@@ -80,7 +90,13 @@ sources:
   by: ai-assisted
   verdict: confirmed
   rating: LOW
-reviews: []
+reviews:
+- who: "skylenet:T-01a26d6e-b342-73c9-916e-f51c5f3dc32d, DeepSeek"
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: whose=users holds: the contract holds this USDC at the block, the funds it pays out to its users, and the new check re-ran ok at the block; the rest of the card is unchanged and its checks re-ran ok."
+  claims: "0163bf47716b50ac945ba94d1669b9aa864ea7f01fc2f284cc8cc18492a5bb77"
 related: []
 ---
 
@@ -110,3 +126,4 @@ Each payment function carries validIntent(intent, sender) (Transfers.sol lines 7
 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-13: whose: users (task #2283).

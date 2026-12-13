@@ -1,0 +1,188 @@
+[
+ {
+  "id": "recover",
+  "says": "each lock approval is recovered with ECDSA",
+  "status": "ok",
+  "found": "contracts/LiquidityBondLockerV3.sol lines 420-420: address recoveredSigner = ECDSA.recover(ethSignedMessageHash, _signature);"
+ },
+ {
+  "id": "verify",
+  "says": "the recovered address must equal the stored signer",
+  "status": "ok",
+  "found": "contracts/LiquidityBondLockerV3.sol lines 422-422: require(recoveredSigner == signer, \"LiquidityBondLocker: Invalid signature\");"
+ },
+ {
+  "id": "hashed",
+  "says": "the signed message binds the bond's base position, the amounts, this contract, the nonce and the caller",
+  "status": "ok",
+  "found": "contracts/LiquidityBondLockerV3.sol lines 416-418: bytes32 msgHash = keccak256( abi.encodePacked(basePositions[_bondId], _amount0, _amount1, address(this), nonce, msg.send"
+ },
+ {
+  "id": "ecdsa-op",
+  "says": "the signature library recovers through the ecrecover opcode, which charges schedule gas and gives the precompile no fixed amount",
+  "status": "ok",
+  "found": "@openzeppelin/contracts/utils/cryptography/ECDSA.sol lines 148-148: address signer = ecrecover(hash, v, r, s);"
+ },
+ {
+  "id": "erc1271",
+  "says": "the final ERC-1271 selector is absent from the runtime code",
+  "status": "ok",
+  "found": "0x1626ba7e absent"
+ },
+ {
+  "id": "setter",
+  "says": "setSigner replaces the stored key and needs the owner",
+  "status": "ok",
+  "found": "contracts/LiquidityBondLockerV3.sol lines 634-641: function setSigner(address _newSigner) external onlyOwner { require(_newSigner != address(0), \"LiquidityBondLocker: Inva"
+ },
+ {
+  "id": "owner",
+  "says": "the owner that can call setSigner is the Safe",
+  "status": "ok",
+  "found": "0x60ce6f9071462af38ad20aa22d9934a528d97ec5"
+ },
+ {
+  "id": "safe-threshold",
+  "says": "the owner Safe needs 3 of its owners",
+  "status": "ok",
+  "found": "3"
+ },
+ {
+  "id": "signer",
+  "says": "the stored signer key is set",
+  "status": "ok",
+  "found": "0x300b46f9dd871d2aca4f36a833f02274b3989912"
+ },
+ {
+  "id": "signer-code",
+  "says": "the signer's account has no code at the block",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "nonce-now",
+  "says": "10 signed lock approvals have been accepted in total",
+  "status": "ok",
+  "found": "10"
+ },
+ {
+  "id": "nonce-last",
+  "says": "the nonce was already 10 at block 24,550,000, so no lock was accepted in the 1,888,999 blocks after it",
+  "status": "ok",
+  "found": "10"
+ },
+ {
+  "id": "nonce-before",
+  "says": "the 10th lock was accepted between blocks 24,525,000 and 24,550,000",
+  "status": "ok",
+  "found": "9"
+ },
+ {
+  "id": "paused",
+  "says": "the contract is not paused",
+  "status": "ok",
+  "found": "False"
+ },
+ {
+  "id": "base-1",
+  "says": "bond 1 has the base position its lock path requires",
+  "status": "ok",
+  "found": "7"
+ },
+ {
+  "id": "base-2",
+  "says": "bond 2 has one too",
+  "status": "ok",
+  "found": "5"
+ },
+ {
+  "id": "bond-1",
+  "says": "bond 1 is active on this copy",
+  "status": "ok",
+  "found": "1, 0xaf05a0f6cae12da1a1d5967938e6f44cf46e1099, 0x044e874f23f9a7e5dad696554a116c4bb62fecb7, 0x411099c0b413f4feddb10edf6a8be63bd321311c, 50000000, 3000, -887220, 887220, 0, 0, 1, 2395699200, 10000, True"
+ },
+ {
+  "id": "bond-2",
+  "says": "bond 2 is active too",
+  "status": "ok",
+  "found": "2, 0x318161d4d892003479bcd8aec6319f6a5939fe98, 0x044e874f23f9a7e5dad696554a116c4bb62fecb7, 0xdac17f958d2ee523a2206206994597c13d831ec7, 50000000, 3000, -887220, 887220, 0, 0, 1, 2395699200, 10000, True"
+ },
+ {
+  "id": "unlock",
+  "says": "unlocking checks the caller owns the position's bond NFT",
+  "status": "ok",
+  "found": "contracts/LiquidityBondLockerV3.sol lines 312-316: function unlockPosition(uint256 _lpBondTokenId, uint256 _bondId) external nonReentrant whenNotPaused { Bond storage bond"
+ },
+ {
+  "id": "unlock-body",
+  "says": "the whole unlock body, pinned from its first line to this last statement, never verifies a signature",
+  "status": "ok",
+  "found": "contracts/LiquidityBondLockerV3.sol lines 312-348: function unlockPosition(uint256 _lpBondTokenId, uint256 _bondId) external nonReentrant whenNotPaused { Bond storage bond"
+ },
+ {
+  "id": "pull",
+  "says": "a lock pulls the caller's own tokens through the contract",
+  "status": "ok",
+  "found": "contracts/LiquidityBondLockerV3.sol lines 270-270: curToken0.transferFrom(_msgSender(), address(this), _amount0 * numberOfBonds);"
+ },
+ {
+  "id": "rewards",
+  "says": "rewards are paid from the contract's GMI to the caller",
+  "status": "ok",
+  "found": "contracts/LiquidityBondLockerV3.sol lines 340-340: gmi.transfer(_msgSender(), rewards0);"
+ },
+ {
+  "id": "gmi-token",
+  "says": "the rewards token this copy pays is the GMI at 0x044e874f",
+  "status": "ok",
+  "found": "0x044e874f23f9a7e5dad696554a116c4bb62fecb7"
+ },
+ {
+  "id": "gmi-balance",
+  "says": "the copy holds 886,565,421,157,917 of GMI's smallest units, the pool rewards are paid from",
+  "status": "ok",
+  "found": "886565421157917"
+ },
+ {
+  "id": "gmi-decimals",
+  "says": "GMI has 18 decimals, so the balance is about 0.0009 GMI",
+  "status": "ok",
+  "found": "18"
+ },
+ {
+  "id": "eth-balance",
+  "says": "the copy holds no ETH",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "team",
+  "says": "the verified source names Energi Core as its author",
+  "status": "ok",
+  "found": "contracts/LiquidityBondLockerV3.sol lines 25-25: * @author Energi Core"
+ },
+ {
+  "id": "impl-owner",
+  "says": "the implementation alone is uninitialized",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000"
+ },
+ {
+  "id": "impl-signer",
+  "says": "no signer is set on the implementation itself",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000"
+ },
+ {
+  "id": "impl-nonce",
+  "says": "the implementation itself has accepted no locks",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "impl-slot",
+  "says": "the proxy's implementation slot points to LiquidityBondLockerV3",
+  "status": "ok",
+  "found": "0x000000000000000000000000314b600280591d72d6070c5a5793b587fd7f5bfc"
+ }
+]

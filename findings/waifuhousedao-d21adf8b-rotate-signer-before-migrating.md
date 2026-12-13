@@ -201,6 +201,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim rests on a passing check; the signature path and the stated direct alternative hold. A migration notice at INFORMATIONAL."
   claims: "f45d039441a3efc419fd1ab982639b7b6c987b8e63f28d22a37c67ccdcf508bd"
+- who: "skylenet:T-01a26f54-4708-73fe-9ac0-66ead4223d92, DeepSeek"
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Signed mint recovers ECDSA against the stored signer (slot 3, an account with no code), the sale is open at 458 of 6999, and the owner, a live account, can setSigner first."
+  claims: "f45d039441a3efc419fd1ab982639b7b6c987b8e63f28d22a37c67ccdcf508bd"
 related: []
 ---
 
