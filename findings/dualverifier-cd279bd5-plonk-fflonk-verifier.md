@@ -21,6 +21,7 @@ contract:
   upgradeable: 'no'
 value:
   usd: 0
+  whose: users
   basis: held
 activity:
   txs_90d: 3
@@ -76,6 +77,14 @@ checks:
   for:
   - action
   - what
+- id: whose
+  source: '0x5418e080b7c2cdc00b3bbbbed67fbd401a34ae68'
+  file: contracts/bridge/ntv/L1NativeTokenVault.sol
+  line: 329
+  has: 'l1AssetTracker.handleChainBalanceDecreaseOnL1({_chainId: _chainId, _assetId: _assetId, _amount: _amount});'
+  says: a withdrawal from a chain lowers that chain's balance in the shared vault, which holds the chains' bridged user funds
+  for:
+  - whose
 sources:
 - study: top-callers-classification
   who: hand classification (Claude Opus agents reading verified source and bytecode)
@@ -89,7 +98,13 @@ sources:
   by: ai-assisted
   verdict: confirmed
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "skylenet:T-01a26d6e-b342-73c9-916e-f51c5f3dc32d, DeepSeek"
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: whose=users holds: a withdrawal from a chain lowers that chain's balance in the shared vault, which holds the chains' bridged user funds, and the new check re-ran ok at the block; the rest of the card is unchanged and its checks re-ran ok."
+  claims: "54484bdd49cabfd67cccaf2621bb616c8eaa9456e29e0ecd270ba5ef712db525"
 related: []
 ---
 
@@ -119,3 +134,4 @@ ExecutorFacet calls getVerifier().verify(publicInputs, proof). DualVerifier.veri
 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-13: whose: users (task #2283).

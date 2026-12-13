@@ -20,6 +20,7 @@ contract:
   copies: 1
 value:
   usd: 711
+  whose: users
   basis: escrow
 activity:
   txs_90d: 273
@@ -143,6 +144,7 @@ checks:
   says: The burn is an ERC-20 transfer out of the rollup's own balance.
   for:
   - notes
+  - whose
 - id: escrow-eth-1
   call: '0xca11bde05977b3631167028862be2a173976ca11'
   fn: getEthBalance(address)(uint256)
@@ -296,6 +298,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: escrow-verifier: the rollup's only key is enabled and names this verifier; burns transfer from the rollup (lines 466, 522); valuer: 710.58 USD, rounding to 711"
   claims: "62e381303d52c2e08dcdf27bd0b569bb4eff2343172eb96044f39de2834d7038"
+- who: "skylenet:T-01a26d6e-b342-73c9-916e-f51c5f3dc32d, DeepSeek"
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: whose=users holds: The burn is an ERC-20 transfer out of the rollup's own balance., and the new check re-ran ok at the block; the rest of the card is unchanged and its checks re-ran ok."
+  claims: "e2fcdc2f4f27154e7a107f0ac5d2b772d29d32aeffdd2db60db0dbe68e9bd2e5"
 related: []
 ---
 
@@ -326,3 +334,4 @@ RollupV1.verifyRollup calls zkVerifiers[key].verifier.verify(aggrProof, publicIn
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-22: reviewed again and rewritten from checks that were re-run.
 - 2026-12-09: value set to the escrow of Payy's rollup, $711 (was $0 held): what a root this verifier accepts can pay out.
+- 2026-12-13: whose: users (task #2283).
