@@ -1,40 +1,40 @@
 ---
-id: vault-0b444734-dl-signature-verifier
+id: vault-0a5a1937-dl-signature-verifier
 format: 2
-title: Socket deUSD vault pays out on quantum-forgeable ECDSA relayer keys
-status: candidate
+title: Socket sdeUSD vault pays out on quantum-forgeable ECDSA relayer keys
+status: confirmed
 severity: MEDIUM
 justification: Forged transmitter and executor signatures release what the vault holds; the fix needs new Socket deployments.
 category: quantum-exposure
 pattern: PQ-5
-study:
+study: null
 as_of: 2026-12-10
 block: 26600000
 contract:
-  address: "0x0b4447344faaa340bcd2b0fdbd8f0cecd161bc9e"
-  name: "Vault"
+  address: '0x0a5a19376064fed2a0a9f3120b2426c957bc289d'
+  name: Vault
   project: socket
-  label:
+  label: null
   code: verified
-  code_url: https://etherscan.io/address/0x0b4447344faaa340bcd2b0fdbd8f0cecd161bc9e#code
-  proxy_of:
+  code_url: https://etherscan.io/address/0x0a5a19376064fed2a0a9f3120b2426c957bc289d#code
+  proxy_of: null
   copies: 1
-  family:
-  upgradeable: "no"
-  admin: "0xb0bbff6311b7f245761a7846d3ce7b1b100c1836"
+  family: null
+  upgradeable: 'no'
+  admin: '0xb0bbff6311b7f245761a7846d3ce7b1b100c1836'
 value:
   usd: 0
-  whose: users
+  whose: null
   basis: held
 activity:
-  txs_90d:
-  last:
+  txs_90d: null
+  last: null
 impact: funds-loss
 action: Move Socket's transmitters, executors and watchers to post-quantum signatures, then reconnect the vault's connector.
 evidence_level: source
 checks:
 - id: project
-  source: '0x0b4447344faaa340bcd2b0fdbd8f0cecd161bc9e'
+  source: '0x0a5a19376064fed2a0a9f3120b2426c957bc289d'
   file: RescueBase.sol
   line: 9
   has: This contract implements Socket's IPlug
@@ -42,7 +42,7 @@ checks:
   for:
   - project
 - id: inbound
-  source: '0x0b4447344faaa340bcd2b0fdbd8f0cecd161bc9e'
+  source: '0x0a5a19376064fed2a0a9f3120b2426c957bc289d'
   file: Vault.sol
   lines:
   - 68
@@ -53,7 +53,7 @@ checks:
   - what
   - evidence-1
 - id: pay
-  source: '0x0b4447344faaa340bcd2b0fdbd8f0cecd161bc9e'
+  source: '0x0a5a19376064fed2a0a9f3120b2426c957bc289d'
   file: Vault.sol
   line: 120
   has: ERC20(token).safeTransfer(receiver_, amount_);
@@ -63,7 +63,7 @@ checks:
   - evidence-1
   - justification
 - id: only-conn
-  source: '0x0b4447344faaa340bcd2b0fdbd8f0cecd161bc9e'
+  source: '0x0a5a19376064fed2a0a9f3120b2426c957bc289d'
   file: Base.sol
   line: 201
   has: if (!validConnectors[msg.sender]) revert InvalidConnector();
@@ -71,24 +71,41 @@ checks:
   for:
   - notes
 - id: conn
-  call: '0x0b4447344faaa340bcd2b0fdbd8f0cecd161bc9e'
+  call: '0x0a5a19376064fed2a0a9f3120b2426c957bc289d'
   fn: validConnectors(address)(bool)
   args:
-  - '0xe88f6b194bd3b43013710a785ddff41454a19537'
+  - '0xfab1efe6ca9435faef9e29f40e575e27a74373a9'
   is: true
-  says: connector 0xe88f6b19 is valid
+  says: connector 0xfab1efe6 is valid
   for:
   - what
   - notes
 - id: token
-  call: '0x0b4447344faaa340bcd2b0fdbd8f0cecd161bc9e'
+  call: '0x0a5a19376064fed2a0a9f3120b2426c957bc289d'
   fn: token()(address)
-  is: '0x15700b564ca08d9439c58ca5053166e8317aa138'
-  says: the vault holds deUSD
+  is: '0x5c5b196abe0d54485975d1ec29617d42d9198326'
+  says: the vault holds sdeUSD
   for:
-  - whose
+  - what
+- id: held
+  call: '0x5c5b196abe0d54485975d1ec29617d42d9198326'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0x0a5a19376064fed2a0a9f3120b2426c957bc289d'
+  is: 2667654836835013312474
+  says: the vault holds 2,667.65 sdeUSD
+  for:
+  - what
+- id: deposit
+  source: '0x0a5a19376064fed2a0a9f3120b2426c957bc289d'
+  file: Vault.sol
+  line: 126
+  has: ERC20(token).safeTransferFrom(msg.sender, address(this), amount_);
+  says: users lock tokens in the vault when they bridge out
+  for:
+  - what
 - id: plug
-  source: '0xe88f6b194bd3b43013710a785ddff41454a19537'
+  source: '0xfab1efe6ca9435faef9e29f40e575e27a74373a9'
   file: ConnectorPlug.sol
   line: 68
   has: bridge__.receiveInbound(siblingChainSlug_, payload_);
@@ -97,7 +114,7 @@ checks:
   - what
   - notes
 - id: conn-socket
-  call: '0xe88f6b194bd3b43013710a785ddff41454a19537'
+  call: '0xfab1efe6ca9435faef9e29f40e575e27a74373a9'
   fn: socket__()(address)
   is: '0x943ac2775928318653e91d350574436a1b9b16f9'
   says: the connector trusts Socket 0x943ac277
@@ -106,8 +123,8 @@ checks:
   - notes
 - id: plugcfg
   call: '0x943ac2775928318653e91d350574436a1b9b16f9'
-  data: '0x6f38f870000000000000000000000000e88f6b194bd3b43013710a785ddff41454a19537000000000000000000000000000000000000000000000000000000004ef9663e'
-  is: '0x00000000000000000000000065ce0d9c5bbf43ee7a6011b3d077dd2fea6b2726000000000000000000000000d5a83a40f262e2247e6566171f9adc76b745f5cd000000000000000000000000d5a83a40f262e2247e6566171f9adc76b745f5cd000000000000000000000000c3c3c70c0a8540d02142ff9a90189d85e7f508a5000000000000000000000000e011d103e516089e6825a3c825899ed63979e903'
+  data: '0x6f38f870000000000000000000000000fab1efe6ca9435faef9e29f40e575e27a74373a9000000000000000000000000000000000000000000000000000000004ef9663e'
+  is: '0x0000000000000000000000002dc464b4f5fd55ea19f0bdf71a8dc3584eeb64d7000000000000000000000000d5a83a40f262e2247e6566171f9adc76b745f5cd000000000000000000000000d5a83a40f262e2247e6566171f9adc76b745f5cd000000000000000000000000c3c3c70c0a8540d02142ff9a90189d85e7f508a5000000000000000000000000e011d103e516089e6825a3c825899ed63979e903'
   says: messages to the connector from chain 1324967486 go through FastSwitchboard 0xd5a83a40
   for:
   - notes
@@ -134,7 +151,7 @@ checks:
   file: FastSwitchboard.sol
   line: 209
   has: if (block.timestamp - proposeTime_ > timeoutInSeconds) return true;
-  says: the switchboard passes a packet without watcher attestations once the timeout has passed
+  says: after the timeout the switchboard passes a packet no watcher attested, if no one tripped it
   for:
   - what
   - evidence-2
@@ -145,6 +162,26 @@ checks:
   is: 7200
   says: the timeout is two hours
   for:
+  - evidence-2
+  - notes
+- id: trip-guard
+  source: '0xd5a83a40f262e2247e6566171f9adc76b745f5cd'
+  file: FastSwitchboard.sol
+  line: 200
+  has: isProposalTripped[packetId_][proposalCount_] ||
+  says: a tripped proposal is refused even after the timeout
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: trip
+  source: '0xd5a83a40f262e2247e6566171f9adc76b745f5cd'
+  file: SwitchboardBase.sol
+  line: 260
+  has: isProposalTripped[packetId_][proposalCount_] = true;
+  says: any one watcher's signature trips a proposal
+  for:
+  - what
   - evidence-2
   - notes
 - id: watchers
@@ -273,23 +310,23 @@ checks:
   for:
   - notes
 - id: hook
-  call: '0x0b4447344faaa340bcd2b0fdbd8f0cecd161bc9e'
+  call: '0x0a5a19376064fed2a0a9f3120b2426c957bc289d'
   fn: hook__()(address)
-  is: '0x7813664285c811f3b4bc245b5577739290a9bc12'
-  says: the vault's hook is 0x78136642
+  is: '0xc38ec96c98db945a0b985413acd563b4d19399c9'
+  says: the vault's hook is 0xc38ec96c
   for:
   - notes
 - id: limit
-  call: '0x7813664285c811f3b4bc245b5577739290a9bc12'
+  call: '0xc38ec96c98db945a0b985413acd563b4d19399c9'
   fn: getCurrentReceivingLimit(address)(uint256)
   args:
-  - '0xe88f6b194bd3b43013710a785ddff41454a19537'
+  - '0xfab1efe6ca9435faef9e29f40e575e27a74373a9'
   is: 100000000000000000000000000
-  says: the connector's current receiving limit is 100 million deUSD, more than the vault holds
+  says: the connector's current receiving limit is 100 million sdeUSD, more than the vault holds
   for:
   - notes
 - id: pools
-  call: '0x7813664285c811f3b4bc245b5577739290a9bc12'
+  call: '0xc38ec96c98db945a0b985413acd563b4d19399c9'
   fn: useControllerPools()(bool)
   is: false
   says: the hook keeps no per-connector pool
@@ -314,7 +351,7 @@ checks:
   - action
   - notes
 - id: reconnect
-  source: '0xe88f6b194bd3b43013710a785ddff41454a19537'
+  source: '0xfab1efe6ca9435faef9e29f40e575e27a74373a9'
   file: ConnectorPlug.sol
   line: 90
   has: function connect(
@@ -323,7 +360,7 @@ checks:
   - action
   - notes
 - id: set-conn
-  source: '0x0b4447344faaa340bcd2b0fdbd8f0cecd161bc9e'
+  source: '0x0a5a19376064fed2a0a9f3120b2426c957bc289d'
   file: Base.sol
   lines:
   - 79
@@ -335,11 +372,11 @@ checks:
 - id: proposed
   logs: '0x943ac2775928318653e91d350574436a1b9b16f9'
   topic: '0x4b8e305abfc214d75df6e3d0b37dc1b2e6e93726d472df847f312d190dcf8704'
-  from: 26590001
+  from: 26599001
   topics:
   - '0x000000000000000000000000fbc5ea2525bb827979e4c33b237cd47bcb8f81c5'
   has: '0x4ef9663e'
-  says: the transmitter proposed packets from chain 1324967486 in the 10,000 blocks to the block
+  says: the transmitter proposed packets from chain 1324967486 in the 1,000 blocks to the block
   for:
   - what
   - notes
@@ -350,11 +387,17 @@ checks:
   for:
   - notes
 sources:
-- who: "parithosh:01a25a43-beea"
+- who: parithosh:01a25a43-beea
   date: 2026-12-13
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a26d95-246f-7196-9e3e-daa632da0b73, Claude (Anthropic)"
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: receiveInbound pays the decoded amount (Vault 120) once Socket runs a transmitter-proposed, executor-signed message the FastSwitchboard allows; all guards read open at the block."
+  claims: "73c8d8f4e1b26988893d4c2a8ed1e8946eb8644ab34929bb6faf5b340cb328af"
 related:
 - vault-dff78a94-dl-signature-verifier
 - signatureverifier-f1abf110-dl-signature-verifier
@@ -362,19 +405,19 @@ related:
 
 ## What happens
 
-This vault holds 2,397.57 deUSD that users bridged out through Socket and pays it out on messages Socket delivers. The path is live. A quantum attacker who derives Socket's transmitter and executor keys releases what it holds, without watchers once two hours pass.
+This vault holds 2,667.65 sdeUSD that users bridged out through Socket and pays it out on messages Socket delivers. The path is live. A quantum attacker who derives Socket's transmitter and executor keys releases what it holds; after two hours with no watcher, unless a watcher trips the packet.
 
 ## Evidence
 
-- The [vault](https://etherscan.io/address/0x0b4447344faaa340bcd2b0fdbd8f0cecd161bc9e#code) pays the receiver and amount named in a delivered message.
-- Its [switchboard](https://etherscan.io/address/0xd5a83a40f262e2247e6566171f9adc76b745f5cd#code) accepts a packet without watchers once two hours have passed.
+- The [vault](https://etherscan.io/address/0x0a5a19376064fed2a0a9f3120b2426c957bc289d#code) pays the receiver and amount named in a delivered message.
+- Its [switchboard](https://etherscan.io/address/0xd5a83a40f262e2247e6566171f9adc76b745f5cd#code) accepts a packet no watcher attested once two hours pass, unless a watcher trips it.
 - Socket's [transmit](https://etherscan.io/address/0xed037afbffc65a94e9cc592947e851fb2f730341#code) and [execution](https://etherscan.io/address/0x98cad9a205f1f7a7150241ef2d565d1702bce57c#code) managers recover signers with ECDSA.
 
 ## Reviewer notes
 
 ### Mechanism
 
-receiveInbound runs only for a valid connector; connector 0xe88f6b19 passes on what Socket 0x943ac277 delivers from chain 1324967486. Socket stores a packet root a transmitter signed, then runs a message an executor signed once FastSwitchboard 0xd5a83a40 allows the packet: two watchers attest, or two hours pass. Fewest keys: transmitter 0xfbc5ea25 and executor 0x42639d8f, two keys with no code, since the timeout needs no watcher. Guards read at the block: connector valid, path and switchboard not tripped, the limit hook allows far more than held and keeps no pool; the transmitter proposed packets from this chain in the 10,000 blocks to the block, so the path is live. The owner 0xb0bbff63, a single key, turns connectors on and off and owns the connector and hook. Fix: Socket governance replaces the managers and the owner reconnects; several parties act, so MEDIUM.
+receiveInbound runs only for a valid connector; connector 0xfab1efe6 passes on what Socket 0x943ac277 delivers from chain 1324967486. Socket stores a packet root a transmitter signed, then runs a message an executor signed once FastSwitchboard 0xd5a83a40 allows the packet: two watchers attest, or two hours pass. Fewest keys: transmitter 0xfbc5ea25 and executor 0x42639d8f, two keys with no code, since the timeout needs no watcher; any one watcher can still trip a forged proposal within the two hours (tripProposal), which only an un-trip role holder can reverse. Guards read at the block: connector valid, path and switchboard not tripped, the limit hook allows far more than held and keeps no pool; the transmitter proposed packets from this chain in the 1,000 blocks to the block, so the path is live. The owner 0xb0bbff63, a single key, turns connectors on and off and owns the connector and hook. Fix: Socket governance replaces the managers and the owner reconnects; several parties act, so MEDIUM.
 
 ### Checks
 
@@ -382,7 +425,7 @@ receiveInbound runs only for a valid connector; connector 0xe88f6b19 passes on w
 - EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone
 - not a proxy: no DELEGATECALL opcode and no upgradeTo, upgradeToAndCall or upgrade selector
 - owner() at block 26,600,000: 0xb0bbff6311b7f245761a7846d3ce7b1b100c1836
-- Sourcify/Blockscout/Routescan for 0x0b4447344faaa340bcd2b0fdbd8f0cecd161bc9e: verified, name Vault
+- Sourcify/Blockscout/Routescan for 0x0a5a19376064fed2a0a9f3120b2426c957bc289d: verified, name Vault
 - value at block 26,600,000: 0.00 ETH + 0 priced tokens = $0
 - Role holders read with hasRole at the block; a RoleGranted log scan missed the transmitter's grant, so it is not used as a full list of holders.
 
@@ -390,3 +433,4 @@ receiveInbound runs only for a valid connector; connector 0xe88f6b19 passes on w
 
 - 2026-12-13: scaffolded by tools/new_finding.py at block 26600000.
 - 2026-12-13: judgment written for #2353; proposed MEDIUM.
+- 2026-12-13: second reading for #2371 (casparschwa:T-01a26d95-246f-7196-9e3e-daa632da0b73): path re-traced in source; any watcher can trip a forged proposal, so the two-hour claim is narrowed; balance and deposit checks added; liveness window narrowed to 1,000 blocks, whose emptied since the vault holds no priced token.
