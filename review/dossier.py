@@ -34,7 +34,8 @@ from pathlib import Path
 from . import DATA, GATEWAY, H, WORK, key_dir
 from .rows import row
 
-os.environ.setdefault("ETH_RPC_URL", f"{GATEWAY}/dossier")
+if not os.environ.get("ETH_RPC_URL", "").startswith(GATEWAY.rstrip("/") + "/"):  # a lane reads through its gateway only (SWARM.md); keep a caller's /<who>
+    os.environ["ETH_RPC_URL"] = f"{GATEWAY}/dossier"
 import new_finding as nf  # noqa: E402
 import verify  # noqa: E402
 
