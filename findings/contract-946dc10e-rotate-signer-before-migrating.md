@@ -2,7 +2,7 @@
 id: contract-946dc10e-rotate-signer-before-migrating
 format: 2
 title: "Escrow's contract signatures stop if an operator key moves to real code"
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: "Its isValidSignature accepts only keys holding the operator role; a holder must be replaced before it migrates."
 category: migration-notice
@@ -21,10 +21,10 @@ contract:
   copies: 1
   family:
   upgradeable: "yes"
-  admin:
+  admin: "0xd8df286d10a1f63bbdd29f80e0f5f74205ba8e18"
 value:
   usd: 125
-  whose:
+  whose: users
   basis: held
 activity:
   txs_90d:
@@ -149,6 +149,80 @@ checks:
   says: the implementation has grantRole
   for:
   - action
+- id: upgrader
+  call: '0x946dc10e5d56a3d7619859be53f99d3e4e3c4cef'
+  fn: hasRole(bytes32,address)(bool)
+  args:
+  - '0x189ab7a9244df0848122154315af71fe140f3db0fe014031783b0946b8c9d2e3'
+  - '0xd8df286d10a1f63bbdd29f80e0f5f74205ba8e18'
+  is: true
+  says: '0xd8df286d also holds the upgrader role'
+  for:
+  - admin
+  - upgradeable
+  - notes
+- id: upgrade-by-admin
+  call: '0x946dc10e5d56a3d7619859be53f99d3e4e3c4cef'
+  from: '0xd8df286d10a1f63bbdd29f80e0f5f74205ba8e18'
+  data: '0x4f1ef2860000000000000000000000005c49429f319364dd63a8210d4d1e67043b792b6f00000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000000'
+  is: '0x'
+  says: an upgrade to the same implementation goes through when 0xd8df286d sends it
+  for:
+  - admin
+  - upgradeable
+  - notes
+- id: upgrade-by-other
+  call: '0x946dc10e5d56a3d7619859be53f99d3e4e3c4cef'
+  from: '0x1111111111111111111111111111111111111111'
+  data: '0x4f1ef2860000000000000000000000005c49429f319364dd63a8210d4d1e67043b792b6f00000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000000'
+  reverts_with: is missing role 0x189ab7a9244df0848122154315af71fe140f3db0fe014031783b0946b8c9d2e3
+  says: the same upgrade from an account without the upgrader role reverts
+  for:
+  - admin
+  - notes
+- id: operator-role-admin
+  call: '0x946dc10e5d56a3d7619859be53f99d3e4e3c4cef'
+  fn: getRoleAdmin(bytes32)(bytes32)
+  args:
+  - '0x97667070c54ef182b0f5858b034beac1b6f3089aa2d3188bb1e8929f4fa9b929'
+  is: '0x0000000000000000000000000000000000000000000000000000000000000000'
+  says: the admin role is the one that grants and revokes the operator role
+  for:
+  - action
+  - notes
+- id: not-paused
+  call: '0x946dc10e5d56a3d7619859be53f99d3e4e3c4cef'
+  fn: paused()(bool)
+  is: false
+  says: the escrow is not paused
+  for:
+  - what
+  - notes
+- id: user-deposit
+  tx: '0x60fe68e7b7853a97ede801f10a0eeb9aaab741d17a2ae4e24803b876a2e9e4a8'
+  to: '0x946dc10e5d56a3d7619859be53f99d3e4e3c4cef'
+  ok: true
+  says: an account calls the escrow's deposit and it succeeds
+  for:
+  - whose
+- id: user-deposit-transfer
+  logs: '0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48'
+  topic: '0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef'
+  topics:
+  - '0x000000000000000000000000fc4f86f3886553ebbe5dd73300585b83f255bd8a'
+  - '0x000000000000000000000000946dc10e5d56a3d7619859be53f99d3e4e3c4cef'
+  from: 26589830
+  to: 26589830
+  count: 1
+  says: in it the depositor 0xfc4f86f3, an account other than the operators and the admin, sends USDC into the escrow
+  for:
+  - whose
+- id: refund-fn
+  selector: '0x5c49429f319364dd63a8210d4d1e67043b792b6f'
+  fn: refund(bytes32)
+  says: the implementation has a refund function for an order
+  for:
+  - notes
 sources:
 - who: "parithosh:01a257b2-46d3"
   date: 2026-12-13
@@ -159,13 +233,20 @@ sources:
   by: ai-assisted
   verdict: reported
   pattern: PQ-17
-reviews: []
-related: []
+reviews:
+- who: "casparschwa:T-01a26d95-1c32-75d0-b6c0-99ee58636d99, Claude (Anthropic)"
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: isValidSignature refuses a non-role ECDSA signer and accepts it with the operator role (refused, accepted); two operator keys have no code; the admin rotates roles and upgrades"
+  claims: "1d2910fd8526f206be9cf0f71c9f0d762e0f1287cb8a553867156a891d7ed033"
+related:
+- contract-c287d783-rotate-signer-before-migrating
 ---
 
 ## What happens
 
-An escrow behind this proxy answers isValidSignature for itself: it recovers the signer with ECDSA and accepts only a key holding its operator role. If an operator's account takes real code, the escrow's signatures by that key stop passing until the admin grants the role to a new key.
+This escrow answers isValidSignature itself: it recovers the signer with ECDSA and accepts only an operator key. The path is live: at least two keys hold the role; it is not paused. If an operator's account takes real code, its signatures stop passing until the admin grants a new key the role.
 
 ## Evidence
 
@@ -185,14 +266,14 @@ Moved from contract-5c49429f-signed-shortcut-lost, an entry on the implementatio
 - EIP-1967 admin slot empty; the implementation has an upgrade function; owner() at block 26,590,000: no answer
 - Sourcify/Blockscout/Routescan for 0x946dc10e5d56a3d7619859be53f99d3e4e3c4cef: verified, name ERC1967Proxy
 - Sourcify/Blockscout/Routescan for 0x5c49429f319364dd63a8210d4d1e67043b792b6f: not verified
+- Upgrades are gated on UPGRADER_ROLE: an eth_call of upgradeToAndCall to the same implementation passes from 0xd8df286d and reverts with the missing-role message from an outsider (upgrade-by-admin, upgrade-by-other). The admin role administers the operator role (operator-role-admin), so 0xd8df286d rotates operators and upgrades.
+- whose: the escrow takes deposits from accounts other than its operators and admin (0xfc4f86f3, user-deposit); the implementation selectors name per-order refund and withdrawToUser paths, so what it holds is users' order deposits.
+- No ERC-1271 path: in the implementation's bytecode the two ERC-1271 magic constants are supportsInterface's interface comparison and isValidSignature's own return value (it returns that or 0xffffffff); no outgoing call carries the selector.
+- Who consumes the escrow's isValidSignature is not read; the notice does not depend on it: an operator key that takes real code stops passing here whoever asks.
 - value at block 26,590,000: 0.00 ETH + 5 priced tokens = $125
 
 ### History
 
 - 2026-12-13: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-13: #1974: moved here from the implementation entry contract-5c49429f-signed-shortcut-lost (skylenet:T-01a25b90-97ea-7272-b943-a895a55a9cab), which this proxy runs; judgment carried over and re-run against this address; 10 operator grants read from RoleGranted logs (parithosh:01a257b2-46d3).
-
-### Questions
-
-- Is the implementation 0x5c49429f319364dd63a8210d4d1e67043b792b6f upgradeable, and by whom? The tool did not follow its upgrade path (its source is not verified); upgradeable says yes until a person reads it.
-- Whose money the escrow holds (whose), and who relies on its isValidSignature; neither is read.
+- 2026-12-13: #2376: confirmed by a second reader (not the finder): re-read the slots, roles and holdings at the block; added the upgrade path, the operator-role admin and a user deposit for whose, set admin, and closed the two questions; INFORMATIONAL stands (casparschwa:T-01a26d95-1c32-75d0-b6c0-99ee58636d99).
