@@ -2,7 +2,7 @@
 id: productionoftadapter-2e20d21c-dvn-escrow
 format: 2
 title: DAI lockbox adapter releases its escrow on forgeable DVN signatures
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: Forged DVN signatures release the escrow; the delegate can switch DVNs once post-quantum ones exist.
 category: quantum-exposure
@@ -58,6 +58,29 @@ checks:
   for:
   - what
   - notes
+- id: peer-set-logs
+  logs: '0x2e20d21cd928d662ae52ef86690043f93f14faf0'
+  topic: '0x238399d427b947898edb290f5ff0f9109849b1c3ba196a42e35f00c50a54b98b'
+  from: 26026925
+  count: 2
+  says: two PeerSet events since deployment, both for endpoint 30465
+  for:
+  - notes
+- id: owner
+  call: '0x2e20d21cd928d662ae52ef86690043f93f14faf0'
+  fn: owner()(address)
+  is: '0x8893335cb1d4638020c66a88c08726373f119169'
+  says: the adapter's owner is the same address as its endpoint delegate
+  for:
+  - justification
+  - notes
+- id: owner-safe
+  call: '0x8893335cb1d4638020c66a88c08726373f119169'
+  fn: getThreshold()(uint256)
+  is: 2
+  says: the owner and delegate is a Safe needing 2 signatures
+  for:
+  - notes
 - id: held
   call: '0x6b175474e89094c44da98b954eedeac495271d0f'
   fn: balanceOf(address)(uint256)
@@ -67,6 +90,7 @@ checks:
   says: the adapter holds 138,308 DAI
   for:
   - evidence-1
+  - whose
 - id: credit
   source: '0x2e20d21cd928d662ae52ef86690043f93f14faf0'
   file: '@layerzerolabs/oft-evm/contracts/OFTAdapter.sol'
@@ -181,7 +205,13 @@ sources:
   date: 2026-12-13
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Peer, receive lib 0xc02ab410, ULN config (2 required + 1 of 2 optional DVNs, each ECDSA quorum), delegate/owner Safe and DAI balance re-read at the block; release via _credit is live"
+  claims: "f9ab07e7d005765b7502aa3e620744f3faac9b07a9ae8049713f442d1d9e250e"
 related:
 - dvn-38027580-dvn-ecdsa-signers
 - dvn-589dedbd-ecdsa-signer-quorum
@@ -213,8 +243,13 @@ An OFT adapter locks on send and pays out of its balance in _credit, called from
 - Sourcify/Blockscout/Routescan for 0x2e20d21cd928d662ae52ef86690043f93f14faf0: verified, name ProductionOFTAdapter
 - value at block 26,590,000: 0.00 ETH + 1 priced token = $138,228
 - Config read for endpoint 30465 only, the pathway with a peer set; other pathways are outside this claim.
+- PeerSet logs from deployment (block 26,026,925) to 26,590,000: two, both for endpoint 30465 (first to the adapter itself, then to 0x9ab7638f), so it is the only inbound pathway.
+- ULN config for 30465 (getUlnConfig on 0xc02ab410): 5 confirmations, 2 required, 2 optional, threshold 1; all four DVNs have code; receiveLibraryTimeout unset.
+- Verified source is a bare OFTAdapter subclass: no pause, rate limit or inbound inspector on the release.
+- Owner and delegate 0x8893335c is a Safe 1.4.1, 2 of 3 owners: one known operator; MEDIUM holds because the fix waits on post-quantum DVNs from other operators.
 
 ### History
 
 - 2026-12-13: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-13: judgment written for issue #2291; proposed MEDIUM.
+- 2026-12-13: read again for #2331 by another participant: peers, receive library, ULN config, delegate, owner Safe and holdings re-read at the block; MEDIUM kept.
