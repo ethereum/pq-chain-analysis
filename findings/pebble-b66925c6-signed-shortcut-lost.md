@@ -159,7 +159,25 @@ sources:
   date: 2026-11-19
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: r-b66925c6, the row's refuter
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection (the card was edited after this answer)
+- who: reader-75, the reader who settled the row
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 'kept: Reopened and confirmed after dropping two unbacked figures: permit is live and ECDSA-only; the card
+    check accepted.'
+- who: "reader-75"
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Bytecode checks show permit requires ecrecover == owner (INVALID_SIGNER), no 1271 selector in either form, approve sets the same allowance directly; path live, only deadline and nonce read"
+  claims: "f1536cd11c5c171239f893cc245d2467c1f0d788af79ce9fceac687f4a71f620"
 related: []
 ---
 
@@ -185,12 +203,12 @@ Unverified solmate-style ERC20 (solc 0.8.26, 3,398 bytes, 14 selectors, no owner
 - Ruled out: a fixed gas amount: the recovery forwards all gas (PUSH1 1, GAS, STATICCALL).
 - Ruled out: a second signed path: permit is the only one of the 14 selectors that reaches the precompile.
 - Ruled out: a stored or fixed signer, or an exit only by signature: the recovered address is compared with the owner argument, and approve does the same act for msg.sender; transfer and transferFrom take no signature.
-- Ruled out: an implementation or retired copy: no DELEGATECALL and no initializer, the constructor mints the supply here, and the dossier lists no proxy, clone or copy; 25 transactions called it in the 90 days to the block.
+- Ruled out: an implementation or retired copy: no DELEGATECALL and no initializer, the constructor mints the supply here, and the dossier lists no proxy, clone or copy.
 - Ruled out: a replay: the dossier lists none for this code; none is cited.
 - Ruled out: a guard that closes permit: from entry to the allowance write the path tests the deadline argument and reads nonces[owner], nothing else stored; the 14 selectors hold no owner, pause, flag or setter, so nothing can close or reopen it.
-- Ruled out: whose money: left empty. The supply is 1e27 and the address in the creation input holds 11,535 base units of it; who holds the rest was not read.
+- Ruled out: whose money: left empty. No check reads who holds the supply.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
-- 2026-12-11: reviewed again and rewritten from checks that were re-run.
+- 2026-12-13: reviewed again and rewritten from checks that were re-run.
