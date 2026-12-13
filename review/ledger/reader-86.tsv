@@ -148,7 +148,7 @@ at	key	who	step	outcome	detail
 2026-12-13T02:41:05Z	sender-gas-limits|0xd52c79d897a24c275729112c3c5ea813b5703f88	reader-86	take		
 2026-12-13T02:41:05Z	signed-shortcut-lost|0xfafcd3b9f79afce4e4f8d97a0b75c32451ade55f	reader-86	take		
 2026-12-13T02:41:05Z	signed-shortcut-lost|0xfcfc8eacc436f336a80c63a7cec03d9b04c62f25	reader-86	take		
-2026-12-13T02:42:53Z	7702-own-key-only|0xe052c9cfe22b5974dc821cba907f1daac7979c94	a-e052c9cf	author	question	a check cannot settle it
+2026-12-13T02:42:53Z	7702-own-key-only|0xe052c9cfe22b5974dc821cba907f1daac7979c94	a-e052c9cf	author	question	question
 2026-12-13T02:43:10Z	rotate-signer-before-migrating|0x1bb602b7a2ef2aecba8fe3df4b501c4c567b697d	a-1bb602b7	author	not-affected	not-affected
 2026-12-13T02:43:32Z	fixed-signer|0x94e816f5acd7a3754fa5515bcc5aacc6a2a71d28	a-94e816f5	author	finding	confirmed INFORMATIONAL PQ-17 as cirkill-94e816f5-fixed-signer
 2026-12-13T02:43:44Z	rotate-signer-before-migrating|0x00872111dc8b98f6f5c2645e53a624690a9c9d0c	a-00872111	author	not-affected	not-affected
@@ -183,7 +183,7 @@ at	key	who	step	outcome	detail
 2026-12-13T02:47:14Z	sender-gas-limits|0x2d2a79a5cedadd9c7151c05e6f502fc251fd12d0	r-2d2a79a5	refuter	agree	
 2026-12-13T02:47:14Z	sender-gas-limits|0xd52c79d897a24c275729112c3c5ea813b5703f88	r-d52c79d8	refuter	agree	
 2026-12-13T02:47:18Z	fixed-signer|0x94e816f5acd7a3754fa5515bcc5aacc6a2a71d28	r-94e816f5	refuter	disagree	what-3/what happens: omits that safeMint (public sale) is open now with no signature and the same price, so the notice should say migration only loses pre-sale access
-2026-12-13T02:47:36Z	7702-own-key-only|0xe052c9cfe22b5974dc821cba907f1daac7979c94	r-e052c9cf	refuter	agree	a check cannot settle it
+2026-12-13T02:47:36Z	7702-own-key-only|0xe052c9cfe22b5974dc821cba907f1daac7979c94	r-e052c9cf	refuter	agree	none: no card is proposed; the row stays a question since no check I can write settles it
 2026-12-13T02:47:38Z	7702-own-key-only|0x2d2a79a5cedadd9c7151c05e6f502fc251fd12d0	r2-2d2a79a5	refuter	disagree	justification: 'Works while the account keeps its delegation' is false; the account's own transaction runs out of gas under EIP-8151 alone (replay), so say the sender's gas limit breaks it and point to that row
 2026-12-13T02:47:38Z	rotate-signer-before-migrating|0x000000000066093407b6704b89793beffd0d8f00	r-00000000	refuter	agree	
 2026-12-13T02:47:38Z	rotate-signer-before-migrating|0x00872111dc8b98f6f5c2645e53a624690a9c9d0c	r-00872111	refuter	agree	
@@ -566,7 +566,7 @@ at	key	who	step	outcome	detail
 2026-12-13T04:23:01Z	rotate-signer-before-migrating|0xa408090a36cef0b23c3f518484a4e06c7c7df27c	reader-86	take		
 2026-12-13T04:24:18Z	rotate-signer-before-migrating|0x9f6ad59dfb3a2c93d2e4f16a32909c14eb3fc77f	a-0x9f6ad59d	author	question	question
 2026-12-13T04:24:25Z	rotate-signer-before-migrating|0x864dfab4fca7472ce1d44f6b5650e96980622bbd	a-0x864dfab4	author	question	question
-2026-12-13T04:24:27Z	rotate-signer-before-migrating|0x876d4f16826cc8b602fe34af6de0de484ad1f73e	a-0x876d4f16	author	question	a check cannot settle it
+2026-12-13T04:24:27Z	rotate-signer-before-migrating|0x876d4f16826cc8b602fe34af6de0de484ad1f73e	a-0x876d4f16	author	not-affected	not-affected
 2026-12-13T04:24:40Z	rotate-signer-before-migrating|0x5b0086303dfd158e156c254ff7ae3a3ab60896d6	a-0x5b008630	author	finding	confirmed INFORMATIONAL PQ-17 as cosmicmutations-5b008630-rotate-signer-before-migrating
 2026-12-13T04:24:40Z	rotate-signer-before-migrating|0x6fe7cec43a6b91cae77aa9448d0bcac4dca07aa8	a-0x6fe7cec4	author	question	question
 2026-12-13T04:24:40Z	rotate-signer-before-migrating|0xa408090a36cef0b23c3f518484a4e06c7c7df27c	a-0xa408090a	author	not-affected	not-affected
@@ -584,7 +584,7 @@ at	key	who	step	outcome	detail
 2026-12-13T04:25:13Z	rotate-signer-before-migrating|0x61c21f776bd9074b8fb073b5d8bd0aace1a750d9	a-0x61c21f77	author	finding	confirmed INFORMATIONAL PQ-17 as bhbredeemabletoken-61c21f77-rotate-signer-before-migrating
 2026-12-13T04:25:26Z	rotate-signer-before-migrating|0x7de11e4488f0e598e3572670c11964f29360b527	a-0x7de11e44	author	finding	candidate INFORMATIONAL PQ-17 as contract-7de11e44-rotate-signer-before-migrating
 2026-12-13T04:25:44Z	rotate-signer-before-migrating|0x849be86348d3e8a2fb9273a911f5e2a970f3950d	a-0x849be863	author	question	question
-2026-12-13T04:26:05Z	rotate-signer-before-migrating|0x876d4f16826cc8b602fe34af6de0de484ad1f73e	r-0x876d4f16	refuter	agree	a check cannot settle it
+2026-12-13T04:26:05Z	rotate-signer-before-migrating|0x876d4f16826cc8b602fe34af6de0de484ad1f73e	r-0x876d4f16	refuter	agree	
 2026-12-13T04:26:11Z	rotate-signer-before-migrating|0x5b0086303dfd158e156c254ff7ae3a3ab60896d6	r-0x5b008630	refuter	agree	
 2026-12-13T04:26:11Z	rotate-signer-before-migrating|0x976c324c4285a6f653281ab14cbfa505e5047195	a-0x976c324c	author	finding	candidate INFORMATIONAL PQ-17 as contract-976c324c-rotate-signer-before-migrating
 2026-12-13T04:26:15Z	rotate-signer-before-migrating|0x5b0086303dfd158e156c254ff7ae3a3ab60896d6	r-0x5b008630	refuter	agree	
@@ -764,3 +764,34 @@ at	key	who	step	outcome	detail
 2026-12-13T04:55:21Z	signed-shortcut-lost|0x014d9cb39c5ff9c26c034fb1d7baab1398707093	reader-86	file	re-rated	findings/zrx48-014d9cb3-rotate-signer-before-migrating.md
 2026-12-13T04:55:21Z	signed-shortcut-lost|0x04920af005daa5096bbc86481b074f95da078a17	reader-86	file	re-rated	findings/diamondvault-04920af0-signed-shortcut-lost.md
 2026-12-13T04:55:21Z	signed-shortcut-lost|0x09e4ee3510a9ac9fc841c60b65e80741e55d2125	reader-86	file	re-rated	findings/contract-09e4ee35-signed-shortcut-lost.md
+2026-12-13T10:37:09Z	rotate-signer-before-migrating|0x67315d0cc74ecc6e8a4c7a83d83df054146f3e92	reader-86	take		
+2026-12-13T10:37:09Z	rotate-signer-before-migrating|0x73fe14ff5a25e4363a72828cccd8444f0748fde7	reader-86	take		
+2026-12-13T10:37:09Z	rotate-signer-before-migrating|0x8cfe4297458c0a61140c6ff5ac94519857ba8d5f	reader-86	take		
+2026-12-13T10:37:09Z	rotate-signer-before-migrating|0xadc5f935d9afb186d4ef210b0f537ddb0d6c524c	reader-86	take		
+2026-12-13T10:37:09Z	rotate-signer-before-migrating|0xe052c9cfe22b5974dc821cba907f1daac7979c94	reader-86	take		
+2026-12-13T10:39:00Z	rotate-signer-before-migrating|0xe052c9cfe22b5974dc821cba907f1daac7979c94	a-0xe052c9cf	author	question	a check cannot settle it
+2026-12-13T10:39:33Z	rotate-signer-before-migrating|0x73fe14ff5a25e4363a72828cccd8444f0748fde7	a-0x73fe14ff	author	not-affected	not-affected
+2026-12-13T10:39:33Z	rotate-signer-before-migrating|0xadc5f935d9afb186d4ef210b0f537ddb0d6c524c	a-0xadc5f935	author	not-affected	not-affected
+2026-12-13T10:39:54Z	rotate-signer-before-migrating|0xe052c9cfe22b5974dc821cba907f1daac7979c94	r-0xe052c9cf	refuter	unsure	a check cannot settle it
+2026-12-13T10:40:28Z	rotate-signer-before-migrating|0xe052c9cfe22b5974dc821cba907f1daac7979c94	reader-86	reader	question	Not settled here; released unsettled.
+2026-12-13T10:40:42Z	rotate-signer-before-migrating|0x8cfe4297458c0a61140c6ff5ac94519857ba8d5f	a-0x8cfe4297	author	finding	confirmed INFORMATIONAL PQ-17 as hoppi-8cfe4297-rotate-signer-before-migrating
+2026-12-13T10:41:07Z	rotate-signer-before-migrating|0x67315d0cc74ecc6e8a4c7a83d83df054146f3e92	a-0x67315d0c	author	finding	confirmed INFORMATIONAL PQ-17 as proxy-67315d0c-rotate-signer-before-migrating
+2026-12-13T10:41:49Z	rotate-signer-before-migrating|0x73fe14ff5a25e4363a72828cccd8444f0748fde7	r-0x73fe14ff	refuter	agree	
+2026-12-13T10:41:51Z	rotate-signer-before-migrating|0xadc5f935d9afb186d4ef210b0f537ddb0d6c524c	r-0xadc5f935	refuter	agree	
+2026-12-13T10:42:15Z	rotate-signer-before-migrating|0x67315d0cc74ecc6e8a4c7a83d83df054146f3e92	r-0x67315d0c	refuter	unsure	children/breaks-by-itself: target source not in dossier, could not verify the full relayer code for fixed gas or other paths
+2026-12-13T10:42:22Z	rotate-signer-before-migrating|0x8cfe4297458c0a61140c6ff5ac94519857ba8d5f	r-0x8cfe4297	refuter	agree	
+2026-12-13T10:42:32Z	rotate-signer-before-migrating|0x8cfe4297458c0a61140c6ff5ac94519857ba8d5f	r-0x8cfe4297	refuter	agree	
+2026-12-13T10:43:01Z	rotate-signer-before-migrating|0xadc5f935d9afb186d4ef210b0f537ddb0d6c524c	r2-0xadc5f935	refuter	agree	
+2026-12-13T10:43:05Z	rotate-signer-before-migrating|0x73fe14ff5a25e4363a72828cccd8444f0748fde7	r2-0x73fe14ff	refuter	agree	
+2026-12-13T10:43:34Z	rotate-signer-before-migrating|0x73fe14ff5a25e4363a72828cccd8444f0748fde7	reader-86	reader	removed	Removed, not-affected: a bare implementation: owner and stored signer are zero and the initializers are locked, so the signature compare cannot match and no setter can be called; the proxy 0xda5e1988097297dcdc1f90d4dfe7909e847cbef6 that runs it is added as a row (lane reader-87); two refuters agreed; the row never had a card.
+2026-12-13T10:43:39Z	rotate-signer-before-migrating|0xadc5f935d9afb186d4ef210b0f537ddb0d6c524c	reader-86	reader	removed	Removed, not-affected: buyToken checks the owner through OpenZeppelin SignatureChecker: a signer with code is asked through ERC-1271 with the full signature (a differential on the owner's code), and the owner has no code at the block (#1030); two refuters agreed; the row never had a card.
+2026-12-13T10:43:44Z	rotate-signer-before-migrating|0x8cfe4297458c0a61140c6ff5ac94519857ba8d5f	reader-86	reader	re-rated	PQ-17 INFORMATIONAL: the mint signer is a stored address checked by plain ecrecover (no ERC-1271 path) that only the owner can replace; the path is closed at the block and the owner can reopen it; refuter agreed, no objections.
+2026-12-13T10:43:49Z	rotate-signer-before-migrating|0x67315d0cc74ecc6e8a4c7a83d83df054146f3e92	reader-86	reader	re-rated	PQ-17 INFORMATIONAL: a proxy forwarding to a target that accepts a signed call only from an ecrecover result holding the issuer or master role; the refuter could not refute it (the target's source is not readable to it).
+2026-12-13T10:46:04Z	rotate-signer-before-migrating|0x8cfe4297458c0a61140c6ff5ac94519857ba8d5f	reader-86	reopen		Reviewer rejected: 'the supply is at its cap' has no check (maxSupply is not read); the sentence now says only that the round allowance is 0.
+2026-12-13T10:46:05Z	rotate-signer-before-migrating|0x8cfe4297458c0a61140c6ff5ac94519857ba8d5f	a-0x8cfe4297	author	finding	confirmed INFORMATIONAL PQ-17 as hoppi-8cfe4297-rotate-signer-before-migrating
+2026-12-13T10:46:12Z	rotate-signer-before-migrating|0x8cfe4297458c0a61140c6ff5ac94519857ba8d5f	reader-86	reader	re-rated	PQ-17 INFORMATIONAL: the mint signer is a stored address checked by plain ecrecover (no ERC-1271 path) that only the owner can replace; the mint is closed at the block (round allowance 0) and the owner can reopen it; refuter agreed; a reviewer's rejection of an unread supply-cap sentence fixed by removing it.
+2026-12-13T10:47:17Z	rotate-signer-before-migrating|0x8cfe4297458c0a61140c6ff5ac94519857ba8d5f	reader-86	reopen		Reviewer rejected: 'the mint is closed now' rests on sale 1 only (the maxPerRound==0 refusal applies to saleId > 0; sale 0 and sales 2+ are unread).
+2026-12-13T10:47:18Z	rotate-signer-before-migrating|0x8cfe4297458c0a61140c6ff5ac94519857ba8d5f	reader-86	reader	question	Not settled here: the author's card (INFORMATIONAL PQ-17: the mint signer is a stored address checked by plain ecrecover that only the owner can replace) is not filed because a reviewer rejected its closed/live statement: it rests on sale 1 only; sale 0 and sales 2+ are not read; reopen with those reads.
+2026-12-13T10:48:00Z	rotate-signer-before-migrating|0x73fe14ff5a25e4363a72828cccd8444f0748fde7	reader-86	file	removed	
+2026-12-13T10:48:00Z	rotate-signer-before-migrating|0xadc5f935d9afb186d4ef210b0f537ddb0d6c524c	reader-86	file	removed	
+2026-12-13T10:48:01Z	rotate-signer-before-migrating|0x67315d0cc74ecc6e8a4c7a83d83df054146f3e92	reader-86	file	re-rated	findings/proxy-67315d0c-rotate-signer-before-migrating.md
