@@ -21,6 +21,7 @@ contract:
   upgradeable: 'no'
 value:
   usd: 0
+  whose: users
   basis: held
 activity:
   txs_90d: 0
@@ -136,6 +137,15 @@ checks:
   says: the constructor passes a zero role admin, so no DEFAULT_ADMIN_ROLE holder
   for:
   - notes
+- id: whose
+  call: '0xca11bde05977b3631167028862be2a173976ca11'
+  fn: getEthBalance(address)(uint256)
+  args:
+  - '0x95729ea44326f8add8a9b1d987279dbdc1dd3dff'
+  is: '0'
+  says: the DVN holds no ETH at the block, so the money at stake is in the OApps whose messages its quorum verifies
+  for:
+  - whose
 sources:
 - study: top-callers-classification
   who: hand classification (Claude Opus agents reading verified source and bytecode)
@@ -156,6 +166,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: verifySignatures uses ecrecover (MultiSig.sol:91, ECDSA.sol:139); quorum 1, unpaused, quorumChangeAdmin ungated (DVN.sol:132,154); live state stated"
   claims: "7d1c5990b801e9ccab709dc9fd6459e80dc2da7c69f791141bc138cdd0d933de"
+- who: "skylenet:T-01a26d6e-b342-73c9-916e-f51c5f3dc32d, DeepSeek"
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: whose=users holds: the DVN holds no ETH at the block, so the money at stake is in the OApps whose messages its quorum verifies, and the new check re-ran ok at the block; the rest of the card is unchanged and its checks re-ran ok."
+  claims: "6b6f59c4d5c3113b918a38e5c93e866de4e908943a691eeaf34799611842334e"
 related: []
 ---
 
@@ -186,3 +202,4 @@ State at the block: the signed path is live. quorum is 1 and signerSize is 1 (ca
 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-13: whose: users (task #2283).
