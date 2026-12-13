@@ -290,7 +290,7 @@ at	key	who	step	outcome	detail
 2026-12-13T07:09:45Z	7702-own-key-only|0x127b6f722e7c4f73028a44b982bc893fb48b16f0	a-0x127b6f72	author	finding	confirmed INFORMATIONAL PQ-20 as eip7702delegate-127b6f72-7702-own-key-only
 2026-12-13T07:09:57Z	signed-shortcut-lost|0xefa4b65e65f60a1be2e833da8b9accca4e9edc8f	a-0xefa4b65e	author	finding	confirmed INFORMATIONAL PQ-19 as tokenv2-efa4b65e-signed-shortcut-lost
 2026-12-13T07:10:00Z	signed-shortcut-lost|0xd26426393d9cce416d36b3310f6d02eeff2796fb	a-0xd2642639	author	finding	confirmed INFORMATIONAL PQ-19 as l2govtoken-d2642639-signed-shortcut-lost
-2026-12-13T07:10:02Z	signed-shortcut-lost|0xbd6e576aca8cee64f34c37cf43aeb0790ea5d62a	a-0xbd6e576a	author	finding	confirmed INFORMATIONAL PQ-19 as token-bd6e576a-signed-shortcut-lost
+2026-12-13T07:10:02Z	signed-shortcut-lost|0xbd6e576aca8cee64f34c37cf43aeb0790ea5d62a	a-0xbd6e576a	author	question	a check cannot settle it
 2026-12-13T07:10:09Z	signed-shortcut-lost|0xba2dc4b313164e1cc0e984df4b9e601f27cc50bf	a-0xba2dc4b3	author	finding	candidate INFORMATIONAL PQ-19 as contract-ba2dc4b3-signed-shortcut-lost
 2026-12-13T07:10:12Z	signed-shortcut-lost|0xd33fd344c6ed947870acd9710e99bf35643f23b4	a-0xd33fd344	author	finding	confirmed INFORMATIONAL PQ-19 as airyads-d33fd344-signed-shortcut-lost
 2026-12-13T07:10:18Z	signed-shortcut-lost|0xba4890505e036c8d913de4863a046d97dda855c2	a-0xba489050	author	finding	candidate INFORMATIONAL PQ-19 as contract-ba489050-signed-shortcut-lost
@@ -300,7 +300,7 @@ at	key	who	step	outcome	detail
 2026-12-13T07:10:28Z	signed-shortcut-lost|0xd0a55f052af852cf8edf67d6f1e6bff41b58cb29	a-0xd0a55f05	author	not-affected	not-affected
 2026-12-13T07:10:31Z	signed-shortcut-lost|0xb6ecb9355d696840b484042067ca28f7fe287e90	a-0xb6ecb935	author	finding	candidate INFORMATIONAL PQ-19 as contract-b6ecb935-signed-shortcut-lost
 2026-12-13T07:11:21Z	signed-shortcut-lost|0xd26426393d9cce416d36b3310f6d02eeff2796fb	r-0xd2642639	refuter	agree	
-2026-12-13T07:11:22Z	signed-shortcut-lost|0xbd6e576aca8cee64f34c37cf43aeb0790ea5d62a	r-0xbd6e576a	refuter	agree	
+2026-12-13T07:11:22Z	signed-shortcut-lost|0xbd6e576aca8cee64f34c37cf43aeb0790ea5d62a	r-0xbd6e576a	refuter	agree	a check cannot settle it
 2026-12-13T07:11:24Z	sender-gas-limits|0x87dafd430de367faabb6387a0b8a702076727d30	r-0x87dafd43	refuter	agree	
 2026-12-13T07:11:24Z	signed-shortcut-lost|0xf96b0806749fe3b2a4ecb455a7f4f85aa7f598c4	r-0xf96b0806	refuter	agree	
 2026-12-13T07:11:25Z	7702-own-key-only|0x127b6f722e7c4f73028a44b982bc893fb48b16f0	r-0x127b6f72	refuter	agree	
@@ -402,7 +402,7 @@ at	key	who	step	outcome	detail
 2026-12-13T07:28:13Z	rotate-signer-before-migrating|0x201041f7486abb71b0b363eff78aeeeff26e7ed6	a-0x201041f7	author	question	question
 2026-12-13T07:28:14Z	7702-own-key-only|0xc367348b7028070cc2926da650b7d9d50004335e	a-0xc367348b	author	finding	candidate INFORMATIONAL PQ-20 as contract-c367348b-7702-own-key-only
 2026-12-13T07:28:22Z	rotate-signer-before-migrating|0x01bb8aac93261afc869ac612814852de0459af5b	a-0x01bb8aac	author	finding	confirmed INFORMATIONAL PQ-17 as gta-01bb8aac-rotate-signer-before-migrating
-2026-12-13T07:28:51Z	7702-own-key-only|0x2287bebc41fd56b30ea0cfc278b91de503015148	a-0x2287bebc	author	question	question
+2026-12-13T07:28:51Z	7702-own-key-only|0x2287bebc41fd56b30ea0cfc278b91de503015148	a-0x2287bebc	author	question	a check cannot settle it
 2026-12-13T07:28:55Z	rotate-signer-before-migrating|0x22fafa2bc6b41c3ef83c57d629697e448a42405c	a-0x22fafa2b	author	not-affected	not-affected
 2026-12-13T07:29:54Z	rotate-signer-before-migrating|0x20e48caa6a289c4618f460b5f8c59b5ea3ea7581	r-0x20e48caa	refuter	agree	
 2026-12-13T07:29:58Z	rotate-signer-before-migrating|0x00304f1155c38452f32465a27d46c9d72940c529	r-0x00304f11	refuter	agree	
@@ -414,7 +414,7 @@ at	key	who	step	outcome	detail
 2026-12-13T07:30:27Z	7702-own-key-only|0xc367348b7028070cc2926da650b7d9d50004335e	r-0xc367348b	refuter	agree	
 2026-12-13T07:30:32Z	fixed-signer|0x9f6c7dd5833b02dc87d4ceedb2493c395d7047a9	r-0x9f6c7dd5	refuter	disagree	question: a card can be written; quoteSigner() ties the constant to the signer, the signer is an EOA, and the traced tx shows this address recovering it; unsettled only is direct-path/ERC-1271 on unverified code
 2026-12-13T07:30:44Z	rotate-signer-before-migrating|0x01bb8aac93261afc869ac612814852de0459af5b	r-0x01bb8aac	refuter	agree	
-2026-12-13T07:30:52Z	7702-own-key-only|0x2287bebc41fd56b30ea0cfc278b91de503015148	r-0x2287bebc	refuter	disagree	question: it is settleable by the code: the check is recovered == address(this), and this address has code, so it never passes and EIP-8151 changes nothing here; the delegate-code address holds nothing and is not used by itself, so settle as removed (not affected), the delegating accounts being other addresses
+2026-12-13T07:30:52Z	7702-own-key-only|0x2287bebc41fd56b30ea0cfc278b91de503015148	r-0x2287bebc	refuter	disagree	a check cannot settle it
 2026-12-13T07:30:52Z	rotate-signer-before-migrating|0x0cfa2d2702523dd7c95bb90d8c4015018fd7315d	r-0x0cfa2d27	refuter	agree	
 2026-12-13T07:30:55Z	rotate-signer-before-migrating|0x0ce3675412942492e4c92d67c2ee6dafa3e58315	r-0x0ce36754	refuter	agree	
 2026-12-13T07:30:57Z	rotate-signer-before-migrating|0x074c532b1659bc47065a6c4e784f8965971c3e7c	r-0x074c532b	refuter	agree	
@@ -634,3 +634,32 @@ at	key	who	step	outcome	detail
 2026-12-13T10:35:25Z	signed-shortcut-lost|0xa51c19b3ef27ecc11b6df8f34c83adabfdb4cc7a	reader-87	file	re-rated	findings/sibo-a51c19b3-signed-shortcut-lost.md
 2026-12-13T10:35:25Z	signed-shortcut-lost|0xed6374c9ccb4d4abdf3516a72225f3f885c5976e	reader-87	file	re-rated	findings/max-ed6374c9-signed-shortcut-lost.md
 2026-12-13T10:49:12Z	rotate-signer-before-migrating|0xda5e1988097297dcdc1f90d4dfe7909e847cbef6	reader-87	add		proxy of removed bare implementation 73fe14ff (lane reader-86; has a stored signer set)
+2026-12-13T11:09:00Z	rotate-signer-before-migrating|0x1af001bbda7a314bdd4563453b7b21a016ad590a	reader-87	take		
+2026-12-13T11:09:00Z	rotate-signer-before-migrating|0x77703ae126b971c9946d562f41dd47071da00777	reader-87	take		
+2026-12-13T11:09:00Z	rotate-signer-before-migrating|0xd000000000002c74f45adc7b59d48dce207eacd2	reader-87	take		
+2026-12-13T11:09:00Z	rotate-signer-before-migrating|0xd4b3bb210eab0a1db1b3c04b18e069b067047b4f	reader-87	take		
+2026-12-13T11:09:00Z	rotate-signer-before-migrating|0xe6d64e6db44c0b38ba2c58149ac7840d8d769b9f	reader-87	take		
+2026-12-13T11:10:35Z	rotate-signer-before-migrating|0xe6d64e6db44c0b38ba2c58149ac7840d8d769b9f	a-0xe6d64e6d	author	finding	confirmed INFORMATIONAL PQ-17 as bridgevault-e6d64e6d-rotate-signer-before-migrating
+2026-12-13T11:10:40Z	rotate-signer-before-migrating|0x77703ae126b971c9946d562f41dd47071da00777	a-0x77703ae1	author	question	question
+2026-12-13T11:10:52Z	rotate-signer-before-migrating|0xd4b3bb210eab0a1db1b3c04b18e069b067047b4f	a-0xd4b3bb21	author	finding	confirmed INFORMATIONAL PQ-17 as olympexv2-d4b3bb21-rotate-signer-before-migrating
+2026-12-13T11:10:57Z	rotate-signer-before-migrating|0xd000000000002c74f45adc7b59d48dce207eacd2	a-0xd0000000	author	finding	confirmed INFORMATIONAL PQ-17 as marketplace-d0000000-rotate-signer-before-migrating
+2026-12-13T11:11:23Z	rotate-signer-before-migrating|0x77703ae126b971c9946d562f41dd47071da00777	a-0x77703ae1	author	question	question
+2026-12-13T11:12:33Z	rotate-signer-before-migrating|0xd000000000002c74f45adc7b59d48dce207eacd2	r-0xd0000000	refuter	agree	
+2026-12-13T11:12:34Z	rotate-signer-before-migrating|0x77703ae126b971c9946d562f41dd47071da00777	r-0x77703ae1	refuter	unsure	path-closed and breaks-by-itself could not be checked: the reporter history needs a log scan beyond the gateway window and no replay exists; the question stays open
+2026-12-13T11:12:39Z	rotate-signer-before-migrating|0xd4b3bb210eab0a1db1b3c04b18e069b067047b4f	r-0xd4b3bb21	refuter	agree	
+2026-12-13T11:12:39Z	rotate-signer-before-migrating|0xe6d64e6db44c0b38ba2c58149ac7840d8d769b9f	r-0xe6d64e6d	refuter	agree	
+2026-12-13T11:13:06Z	rotate-signer-before-migrating|0xd000000000002c74f45adc7b59d48dce207eacd2	reader-87	reader	re-rated	PQ-17 INFORMATIONAL: a proxy's stored signer checked by bare ecrecover (no ERC-1271 branch) that its owner can replace; the signer's account state and the live/dormant state are stated from checks; refuter agreed, no objections.
+2026-12-13T11:13:09Z	rotate-signer-before-migrating|0xd4b3bb210eab0a1db1b3c04b18e069b067047b4f	reader-87	reader	re-rated	PQ-17 INFORMATIONAL: a proxy's stored signer checked by bare ecrecover (no ERC-1271 branch) that its owner can replace; the signer's account state and the live/dormant state are stated from checks; refuter agreed, no objections.
+2026-12-13T11:13:12Z	rotate-signer-before-migrating|0xe6d64e6db44c0b38ba2c58149ac7840d8d769b9f	reader-87	reader	re-rated	PQ-17 INFORMATIONAL: a proxy's stored signer checked by bare ecrecover (no ERC-1271 branch) that its owner can replace; the signer's account state and the live/dormant state are stated from checks; refuter agreed, no objections.
+2026-12-13T11:13:16Z	rotate-signer-before-migrating|0x77703ae126b971c9946d562f41dd47071da00777	reader-87	reader	question	Not settled here: whether any reporter is listed at the block (and so whether the signed path is live or dormant) needs the ReportersSet and ReportersUnset events from block 20,311,585, outside the gateway's 2,000-block window; the refuter was unsure; it can be redone as a candidate PQ-17 card, or as not-affected if no reporter remains.
+2026-12-13T11:15:15Z	rotate-signer-before-migrating|0xd4b3bb210eab0a1db1b3c04b18e069b067047b4f	reader-87	reopen		Reviewer rejected: 'each swap and cross-chain swap' has no check on crossSwap; narrowed to 'each swap'.
+2026-12-13T11:15:16Z	rotate-signer-before-migrating|0xd4b3bb210eab0a1db1b3c04b18e069b067047b4f	a-0xd4b3bb21	author	finding	confirmed INFORMATIONAL PQ-17 as olympexv2-d4b3bb21-rotate-signer-before-migrating
+2026-12-13T11:15:17Z	rotate-signer-before-migrating|0xd4b3bb210eab0a1db1b3c04b18e069b067047b4f	reader-87	reader	re-rated	PQ-17 INFORMATIONAL: a proxy's stored signer checked by bare ecrecover (no ERC-1271 branch) that its owner can replace; refuter agreed; a reviewer's rejection of an unread crossSwap claim fixed by narrowing the sentence to the swap function.
+2026-12-13T11:15:27Z	rotate-signer-before-migrating|0xd000000000002c74f45adc7b59d48dce207eacd2	reader-87	reopen		Reviewer rejected: no check reads secondarySale (the card's 'secondary sale' and 'both signed functions'), and the guard list omits _verifyNonZeroTreasury, so the signed path's state is not fully read.
+2026-12-13T11:15:29Z	rotate-signer-before-migrating|0xd000000000002c74f45adc7b59d48dce207eacd2	reader-87	reader	question	Not settled here: the author's card (INFORMATIONAL PQ-17: a marketplace proxy's stored signer checked by bare ecrecover that the owner can replace) is not filed because a reviewer rejected it: the secondary-sale function and its guards (including _verifyNonZeroTreasury) are unread, so the signed path's live or dormant state is not fully read; reopen with those reads.
+2026-12-13T11:16:38Z	rotate-signer-before-migrating|0x1af001bbda7a314bdd4563453b7b21a016ad590a	a-0x1af001bb	author	finding	candidate INFORMATIONAL PQ-17 as contract-1af001bb-rotate-signer-before-migrating
+2026-12-13T11:18:52Z	rotate-signer-before-migrating|0x1af001bbda7a314bdd4563453b7b21a016ad590a	r-0x1af001bb	refuter	agree	
+2026-12-13T11:19:10Z	rotate-signer-before-migrating|0x1af001bbda7a314bdd4563453b7b21a016ad590a	reader-87	reader	re-rated	PQ-17 INFORMATIONAL: a proxy's stored signer checked by bare ecrecover (no ERC-1271 branch) that its owner can replace; the signed path is dormant at the block (stored mode 2, the owner can set it to 1); unverified implementation: a candidate at bytecode level; refuter agreed, no objections.
+2026-12-13T11:21:53Z	rotate-signer-before-migrating|0x1af001bbda7a314bdd4563453b7b21a016ad590a	reader-87	file	re-rated	findings/contract-1af001bb-rotate-signer-before-migrating.md
+2026-12-13T11:21:53Z	rotate-signer-before-migrating|0xd4b3bb210eab0a1db1b3c04b18e069b067047b4f	reader-87	file	re-rated	findings/olympexv2-d4b3bb21-rotate-signer-before-migrating.md
+2026-12-13T11:21:53Z	rotate-signer-before-migrating|0xe6d64e6db44c0b38ba2c58149ac7840d8d769b9f	reader-87	file	re-rated	findings/bridgevault-e6d64e6d-rotate-signer-before-migrating.md
