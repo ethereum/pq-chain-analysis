@@ -2,7 +2,7 @@
 id: usdz-6cf921ba-signed-shortcut-lost
 format: 2
 title: Permit stops working for holders whose accounts take real code
-status: confirmed
+status: candidate
 severity: INFORMATIONAL
 justification: A holder moving to real code loses permit but keeps approve; no supply exists yet.
 category: migration-notice
@@ -150,22 +150,22 @@ reviews:
   date: 2026-12-13
   by: ai-assisted
   verdict: confirmed
-  note: agree, no objection
-- who: reader-86, the reader who settled the row
+  note: agree, no objection (the card was edited after this answer)
+- who: reader-86, the reader who settled the row (also its author)
   date: 2026-12-13
   by: ai-assisted
   verdict: confirmed
   rating: INFORMATIONAL
-  note: 're-rated: PQ-19, INFORMATIONAL (was LOW): Permit stops working for holders whose accounts take real code.
-    Permit/signed path recovers with ECDSA only (no ERC-1271 branch: a stub owner answering the magic value is refused;
-    the holder''s direct call still works); path state as the card states it from the guards read: No supply exists
-    yet. Evidence: verified source. No reader corrections; the refuter agreed.'
+  note: 're-rated: Re-settled under the gate''s rule on confirmed cards (#2224): the draft keeps the same text and
+    checks; value.whose stays empty because no check shows whose money is at stake, so the card carries that as
+    a question and is a candidate; the author''s, refuter''s and reviewer''s earlier verdicts on the claims stand
+    (a new reviewer verdict is recorded for the candidate).'
 - who: "reader-86"
   date: 2026-12-13
   by: ai-assisted
   verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: permit recovers via ECDSA.recover/ecrecover only (ERC20Permit.sol:59, ECDSA.sol:190); ERC-1271 stub owner refused; approve works from code account; supply 0; no isValidSignature in source"
-  claims: "64c24267f5394cb197502ee1ca17173a90e9bced09d19e619cc46ef5d16ad9e5"
+  note: "tools/verify_card.py, another model, from --prepare: permit recovers via ECDSA.recover/ecrecover only (ERC20Permit.sol:59, ECDSA.sol:190); ERC-1271 stub owner refused, approve works from code, supply 0 (dormant), as stated"
+  claims: "65ca238fdc058283949ce2a49b681df36f546a7ea39a9bbb46b2bb3db2208d84"
 related: []
 ---
 
@@ -191,6 +191,10 @@ Permit checks the deadline (deadline) and a nonce (nonce), recovers the signer w
 - Ruled out: An ERC-1271 branch for owners with code: the stub owner answering the magic value is refused (stubowner).
 - Ruled out: Funds at risk today: total supply is zero (supply).
 - Ruled out: A pause or sale switch on permit: the source guards are the deadline and the nonce (deadline, nonce).
+
+### Questions
+
+- Whose money is at stake is not established: no check shows who holds the token or relies on the contract.
 
 ### History
 
