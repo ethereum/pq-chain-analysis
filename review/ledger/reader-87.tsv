@@ -587,3 +587,50 @@ at	key	who	step	outcome	detail
 2026-12-13T10:07:46Z	rotate-signer-before-migrating|0x4130a63f446795c5ff233d849ead05e537d4c118	reader-87	file	re-rated	findings/nuggieslive-4130a63f-rotate-signer-before-migrating.md
 2026-12-13T10:07:46Z	rotate-signer-before-migrating|0x45950125338c635aaaa85a7c55b16dd617639d33	reader-87	file	re-rated	findings/locomotorasa-45950125-rotate-signer-before-migrating.md
 2026-12-13T10:07:46Z	rotate-signer-before-migrating|0xa626ae844aaf91e9b299fa55270d1dceb82b9300	reader-87	file	removed	findings/bridgevault-a626ae84-rotate-signer-before-migrating.md
+2026-12-13T10:17:32Z	signed-shortcut-lost|0x1dcf42120d5ec02730c454f5f13142e285d680a8	reader-87	take		
+2026-12-13T10:17:32Z	signed-shortcut-lost|0x39eb270155c78cbe8cdad4050fd8b8512f806a21	reader-87	take		
+2026-12-13T10:17:32Z	signed-shortcut-lost|0x509d09fae1d52e1207a58ea3ceeb5a66be39d1a0	reader-87	take		
+2026-12-13T10:17:32Z	signed-shortcut-lost|0x662fbf2c1e4b04342eeba6371ec1c7420042b86f	reader-87	take		
+2026-12-13T10:17:32Z	signed-shortcut-lost|0x80b5b0266e8f974758eaf65a06b69a7b953ee91d	reader-87	take		
+2026-12-13T10:17:32Z	signed-shortcut-lost|0x8dbf9a4c99580fc7fd4024ee08f3994420035727	reader-87	take		
+2026-12-13T10:17:32Z	signed-shortcut-lost|0xa51c19b3ef27ecc11b6df8f34c83adabfdb4cc7a	reader-87	take		
+2026-12-13T10:17:32Z	signed-shortcut-lost|0xed6374c9ccb4d4abdf3516a72225f3f885c5976e	reader-87	take		
+2026-12-13T10:22:52Z	signed-shortcut-lost|0x509d09fae1d52e1207a58ea3ceeb5a66be39d1a0	a-0x509d09fa	author	not-affected	not-affected
+2026-12-13T10:22:56Z	signed-shortcut-lost|0x662fbf2c1e4b04342eeba6371ec1c7420042b86f	a-0x662fbf2c	author	not-affected	not-affected
+2026-12-13T10:23:48Z	signed-shortcut-lost|0x8dbf9a4c99580fc7fd4024ee08f3994420035727	a-0x8dbf9a4c	author	question	question
+2026-12-13T10:24:12Z	signed-shortcut-lost|0xed6374c9ccb4d4abdf3516a72225f3f885c5976e	a-0xed6374c9	author	finding	confirmed INFORMATIONAL PQ-19 as max-ed6374c9-signed-shortcut-lost
+2026-12-13T10:24:13Z	signed-shortcut-lost|0x39eb270155c78cbe8cdad4050fd8b8512f806a21	a-0x39eb2701	author	finding	confirmed INFORMATIONAL PQ-19 as bitcorn-39eb2701-signed-shortcut-lost
+2026-12-13T10:24:18Z	signed-shortcut-lost|0xa51c19b3ef27ecc11b6df8f34c83adabfdb4cc7a	a-0xa51c19b3	author	finding	confirmed INFORMATIONAL PQ-19 as sibo-a51c19b3-signed-shortcut-lost
+2026-12-13T10:24:26Z	signed-shortcut-lost|0x1dcf42120d5ec02730c454f5f13142e285d680a8	a-0x1dcf4212	author	finding	candidate INFORMATIONAL PQ-19 as contract-1dcf4212-signed-shortcut-lost
+2026-12-13T10:25:33Z	signed-shortcut-lost|0x80b5b0266e8f974758eaf65a06b69a7b953ee91d	a-0x80b5b026	author	finding	confirmed INFORMATIONAL PQ-19 as dimogovernor-80b5b026-signed-shortcut-lost
+2026-12-13T10:25:42Z	signed-shortcut-lost|0x509d09fae1d52e1207a58ea3ceeb5a66be39d1a0	r-0x509d09fa	refuter	agree	
+2026-12-13T10:25:46Z	signed-shortcut-lost|0x8dbf9a4c99580fc7fd4024ee08f3994420035727	r-0x8dbf9a4c	refuter	unsure	could not settle whether any minter is appointed or can be: needs the policy's appointment events and its owner
+2026-12-13T10:25:52Z	signed-shortcut-lost|0x39eb270155c78cbe8cdad4050fd8b8512f806a21	r-0x39eb2701	refuter	agree	
+2026-12-13T10:25:52Z	signed-shortcut-lost|0x662fbf2c1e4b04342eeba6371ec1c7420042b86f	r-0x662fbf2c	refuter	agree	
+2026-12-13T10:25:52Z	signed-shortcut-lost|0xa51c19b3ef27ecc11b6df8f34c83adabfdb4cc7a	r-0xa51c19b3	refuter	agree	
+2026-12-13T10:25:55Z	signed-shortcut-lost|0xed6374c9ccb4d4abdf3516a72225f3f885c5976e	r-0xed6374c9	refuter	agree	
+2026-12-13T10:26:02Z	signed-shortcut-lost|0x39eb270155c78cbe8cdad4050fd8b8512f806a21	r-0x39eb2701	refuter	agree	
+2026-12-13T10:26:10Z	signed-shortcut-lost|0x1dcf42120d5ec02730c454f5f13142e285d680a8	r-0x1dcf4212	refuter	agree	
+2026-12-13T10:26:40Z	signed-shortcut-lost|0xed6374c9ccb4d4abdf3516a72225f3f885c5976e	reader-87	reader	re-rated	PQ-19 INFORMATIONAL: ECDSA-only permit (no ERC-1271 branch: a same-call differential with and without code at the owner) while the direct approve still works; the card states its live or dormant state from guards read; refuter agreed, no objections.
+2026-12-13T10:26:50Z	signed-shortcut-lost|0xa51c19b3ef27ecc11b6df8f34c83adabfdb4cc7a	reader-87	reader	re-rated	PQ-19 INFORMATIONAL: ECDSA-only permit (no ERC-1271 branch: a same-call differential with and without code at the owner) while the direct approve still works; the card states its live or dormant state from guards read; refuter agreed, no objections.
+2026-12-13T10:26:59Z	signed-shortcut-lost|0x80b5b0266e8f974758eaf65a06b69a7b953ee91d	r-0x80b5b026	refuter	agree	
+2026-12-13T10:27:00Z	signed-shortcut-lost|0x39eb270155c78cbe8cdad4050fd8b8512f806a21	reader-87	reader	re-rated	PQ-19 INFORMATIONAL: ECDSA-only permit (no ERC-1271 branch: a same-call differential with and without code at the owner) while the direct approve still works; the card states its live or dormant state from guards read; refuter agreed, no objections.
+2026-12-13T10:27:10Z	signed-shortcut-lost|0x8dbf9a4c99580fc7fd4024ee08f3994420035727	reader-87	reader	question	Not settled here: the proxy runs a token with total supply 0 whose transfers only one fixed address may make; its delegation signature is recovered with ECDSA only; which minters the policy contract has appointed (so whether the signed path is closed for good or only dormant) cannot be read without wide logs; the refuter was unsure; follows row 4e3702a3 (removed) whose implementation it runs.
+2026-12-13T10:27:14Z	signed-shortcut-lost|0x509d09fae1d52e1207a58ea3ceeb5a66be39d1a0	r2-0x509d09fa	refuter	agree	
+2026-12-13T10:27:14Z	signed-shortcut-lost|0x662fbf2c1e4b04342eeba6371ec1c7420042b86f	r2-0x662fbf2c	refuter	agree	
+2026-12-13T10:27:49Z	signed-shortcut-lost|0x509d09fae1d52e1207a58ea3ceeb5a66be39d1a0	reader-87	reader	removed	Removed, not-affected: the bare DepositSIPA implementation: its signed recovery cannot run at this address (recoveryAddress() reverts with the not-a-clone error here, SIPABase.sol:37,149); the clones that run it are rows of their own (the one named in the row note is 2d88b74d); two refuters agreed; the row never had a card.
+2026-12-13T10:27:59Z	signed-shortcut-lost|0x662fbf2c1e4b04342eeba6371ec1c7420042b86f	reader-87	reader	removed	Removed, not-affected: the implementation was never initialized (activation, total supply and DOMAIN_SEPARATOR are 0 at the block): nobody holds shares, so permit has no signer to take; the clone that runs this code is a row of its own; two refuters agreed; the row never had a card.
+2026-12-13T10:28:14Z	signed-shortcut-lost|0x1dcf42120d5ec02730c454f5f13142e285d680a8	reader-87	reader	re-rated	PQ-19 INFORMATIONAL: ECDSA-only delegation/permit signature (no ERC-1271 branch: a same-call differential with and without code at the owner) while the direct call still works; unverified code stays a candidate at bytecode level; the card states its live or dormant state from guards read; refuter agreed, no objections.
+2026-12-13T10:28:28Z	signed-shortcut-lost|0x80b5b0266e8f974758eaf65a06b69a7b953ee91d	reader-87	reader	re-rated	PQ-19 INFORMATIONAL: ECDSA-only delegation/permit signature (no ERC-1271 branch: a same-call differential with and without code at the owner) while the direct call still works; unverified code stays a candidate at bytecode level; the card states its live or dormant state from guards read; refuter agreed, no objections.
+2026-12-13T10:32:27Z	signed-shortcut-lost|0xed6374c9ccb4d4abdf3516a72225f3f885c5976e	reader-87	reopen		Reviewer rejected: the title names the token ('Tesla Incorporation') but no call or source check returned that name.
+2026-12-13T10:32:33Z	signed-shortcut-lost|0xed6374c9ccb4d4abdf3516a72225f3f885c5976e	a-0xed6374c9	author	finding	confirmed INFORMATIONAL PQ-19 as max-ed6374c9-signed-shortcut-lost
+2026-12-13T10:32:53Z	signed-shortcut-lost|0xed6374c9ccb4d4abdf3516a72225f3f885c5976e	reader-87	reader	re-rated	PQ-19 INFORMATIONAL: ECDSA-only permit (no ERC-1271 branch: a same-call differential with and without code at the owner) while the direct approve still works; the card states its live or dormant state from guards read; refuter agreed; a reviewer's rejection of a token name no check returned fixed by removing the name from the title.
+2026-12-13T10:32:58Z	signed-shortcut-lost|0x80b5b0266e8f974758eaf65a06b69a7b953ee91d	reader-87	reopen		Reviewer rejected: the card's own notes say whether a real proposal is active at the block is not read (no live/dormant statement from guards).
+2026-12-13T10:33:02Z	signed-shortcut-lost|0x80b5b0266e8f974758eaf65a06b69a7b953ee91d	reader-87	reader	question	Not settled here: the author's card (PQ-19 signed-shortcut-lost, INFORMATIONAL: governor delegation by signature is ECDSA-only while the direct call works) is not filed because a reviewer rejected it: whether a real proposal is active at the block (live, dormant or closed) is not read; reopen with that state read from the governor's guards.
+2026-12-13T10:35:25Z	signed-shortcut-lost|0x1dcf42120d5ec02730c454f5f13142e285d680a8	reader-87	file	re-rated	findings/contract-1dcf4212-signed-shortcut-lost.md
+2026-12-13T10:35:25Z	signed-shortcut-lost|0x39eb270155c78cbe8cdad4050fd8b8512f806a21	reader-87	file	re-rated	findings/bitcorn-39eb2701-signed-shortcut-lost.md
+2026-12-13T10:35:25Z	signed-shortcut-lost|0x509d09fae1d52e1207a58ea3ceeb5a66be39d1a0	reader-87	file	removed	
+2026-12-13T10:35:25Z	signed-shortcut-lost|0x662fbf2c1e4b04342eeba6371ec1c7420042b86f	reader-87	file	removed	
+2026-12-13T10:35:25Z	signed-shortcut-lost|0xa51c19b3ef27ecc11b6df8f34c83adabfdb4cc7a	reader-87	file	re-rated	findings/sibo-a51c19b3-signed-shortcut-lost.md
+2026-12-13T10:35:25Z	signed-shortcut-lost|0xed6374c9ccb4d4abdf3516a72225f3f885c5976e	reader-87	file	re-rated	findings/max-ed6374c9-signed-shortcut-lost.md
+2026-12-13T10:49:12Z	rotate-signer-before-migrating|0xda5e1988097297dcdc1f90d4dfe7909e847cbef6	reader-87	add		proxy of removed bare implementation 73fe14ff (lane reader-86; has a stored signer set)
