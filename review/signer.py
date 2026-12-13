@@ -150,6 +150,16 @@ def verify_code(address: str) -> tuple[str, str | None]:
 
 
 def signer(key: str, d: dict, folder) -> tuple[dict | None, str]:
+    # A stored signer and its setter establish authority, not ownership of the value held.
+    # Sale proceeds, user custody and pools with an operator remainder need different judgments.
+    # USD-zero rows need no ownership judgment (#2296), so their old cards remain unchanged.
+    if (d.get("facts") or {}).get("value_usd") == 0:
+        return unqualified_signer(key, d, folder)
+    return None, "whose: no stored-signer ownership rule has qualified; a reader must establish whose funds are held"
+
+
+def unqualified_signer(key: str, d: dict, folder) -> tuple[dict | None, str]:
+    """The old draft reader, admitted for USD-zero rows only; it makes no ownership judgment."""
     from .recipes import alone, files_of, independent, plain, run_by  # here, not at the top: review.recipes imports this module
     r, facts = d["row"], d.get("facts") or {}
     a = r["address"]
