@@ -177,7 +177,7 @@ reviews:
   rating: LOW
   note: 'kept: BridgeMinterTimeLock, verified source: the real bridge call 0x941486a3 (block 26,432,076, limit 107,563,
     used 102,458) makes two cold ecrecover checks that EIP-8151 raises by 3,100 each; the eth_call bisect at block
-    26,432,075 needs 107,428 of the limit, so the true margin is 135 gas and even two warm recoveries would break
+    26,432,075 needs 107,428 of the limit, so the true margin is 135 gas (107,563 - 107,428) while the receipt alone leaves 5,105 spare and 6,200 exceeds that by 1,095 and even two warm recoveries would break
     it. The path is live: GROW records this contract as its issuer (slot 2), a mint called from it succeeds at the
     block, and a second bridge call succeeded 1,396 blocks before. Both recoveries are cold (empty access list,
     neither signer is the caller or callee, no external call precedes lines 118-119). No check kind re-reads gas
