@@ -1,5 +1,5 @@
 ---
-id: contract-db2287fa-signed-shortcut-lost
+id: fakestable-db2287fa-signed-shortcut-lost
 format: 2
 title: Token permit stops working for holders whose accounts take real code
 status: candidate
@@ -12,6 +12,7 @@ as_of: 2026-11-18
 block: 26438999
 contract:
   address: '0xdb2287fabd0931a70676fee871e17adf50636ddc'
+  name: FakeStable
   code: verified
   code_url: https://etherscan.io/address/0xdb2287fabd0931a70676fee871e17adf50636ddc#code
   copies: 2
@@ -89,6 +90,14 @@ checks:
   - action
   - justification
   - what
+- id: srcname
+  source: '0xdb2287fabd0931a70676fee871e17adf50636ddc'
+  file: src/FakeStable.sol
+  line: 12
+  has: contract FakeStable is ERC20, ERC20Permit, Ownable {
+  says: the contract is declared FakeStable
+  for:
+  - name
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -101,25 +110,25 @@ reviews:
   by: ai-assisted
   verdict: refuted
   note: 'disagree: header: Code is stated verified, but the dossier read verified=false with no source; card should
-    say bytecode and name USD Coin/USDC'
-- who: reader-86, the reader who settled the row
+    say bytecode and name USD Coin/USDC (the card was edited after this answer)'
+- who: reader-86, the reader who settled the row (also its author)
   date: 2026-12-13
   by: ai-assisted
   verdict: confirmed
   rating: INFORMATIONAL
-  note: 're-rated: PQ-19, INFORMATIONAL (was LOW): Token permit stops working for holders whose accounts take real
-    code. Permit/signed path recovers with ECDSA only (no ERC-1271 branch: a stub owner answering the magic value
-    is refused; the holder''s direct call still works); path state as the card states it from the guards read: A
-    holder whose account takes real code loses permit but keeps approve. Evidence: bytecode evidence (unverified
-    code), a candidate. No reader corrections; the refuter agreed. The refuter objected that the header says verified
-    code and ''unnamed'' while name() reads USD Coin: the header lines are tool-written, and the card makes no claim
-    on the name; kept.'
+  note: 're-rated: PQ-19, INFORMATIONAL (was LOW): token whose permit recovers with ECDSA only (ERC20Permit require(signer
+    == owner), no ERC-1271 branch: a stub owner answering the magic value is refused); approve stays open to an
+    account with code; the permit path is live. Reader correction: the gate read the contract name FakeStable from
+    verified source while the card''s name was empty (the author''s submit ran while the source was unavailable):
+    facts.name is now stated with a source check of the declaration line; the refuter''s objection that the header
+    says unnamed while name() reads USD Coin is on the tool-written header, and the card makes no claim on the name;
+    refuter answer kept as refute-before-edit.json.'
 - who: "reader-86"
   date: 2026-12-13
   by: ai-assisted
   verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: permit recovers via ECDSA only (ERC20Permit.sol:58 require(signer == owner)); refused/no1271 show no ERC-1271 path, live shows it works, direct shows approve remains."
-  claims: "92eff0f1ac911f2851299575262614110f0d6fd95500976fc882efc8f00f92ff"
+  note: "tools/verify_card.py, another model, from --prepare: permit is ERC20Permit.sol:57 ECDSA.recover with no ERC-1271 branch (no1271, refused); live permit passes, supply 2.1e12, direct approve works; name FakeStable read at FakeStable.sol:12."
+  claims: "7728d45e9caa04b05d615e267b11c5a777ce25dd6e44fa20a4e237cebe1f7c5d"
 related: []
 ---
 
