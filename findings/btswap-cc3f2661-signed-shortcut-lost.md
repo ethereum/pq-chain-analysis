@@ -14,7 +14,8 @@ block: 26438999
 contract:
   address: '0xcc3f2661a91e0f518928b33a0a7a403e9ea6404f'
   name: BTswap
-  code: bytecode
+  code: verified
+  code_url: https://etherscan.io/address/0x841b79c8eb8c7094347d5402e620c5b48b6f0165#code
   code_url: https://etherscan.io/address/0xcc3f2661a91e0f518928b33a0a7a403e9ea6404f#code
   copies: 2
   family: 593217b37efcd63ea509a574a3dcf8e3

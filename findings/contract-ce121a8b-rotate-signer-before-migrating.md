@@ -2,7 +2,7 @@
 id: contract-ce121a8b-rotate-signer-before-migrating
 format: 2
 title: Payment orders stop verifying once the owner key's account takes real code
-status: confirmed
+status: candidate
 severity: INFORMATIONAL
 justification: Payments stop once the owner key's account takes real code; its holder can set a new key by direct
   call.
@@ -284,3 +284,7 @@ This address is an ERC-1967 proxy: its implementation slot names an unverified 1
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-12: reviewed again and rewritten from checks that were re-run.
+
+### Questions
+
+- The token remnants on this contract (1.75 USDT, 1.75 USDC): whose are they?

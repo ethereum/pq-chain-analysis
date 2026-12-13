@@ -287,3 +287,11 @@ at	key	who	step	outcome	detail
 2026-12-13T16:07:08Z	signed-shortcut-lost|0xf7af0a8079f12f19533b0df69ce7ee6718b0c46f	reader-80	file	kept	findings/sthusd-f7af0a80-signed-shortcut-lost.md
 2026-12-13T16:07:08Z	signer-upgrade-only|0x265818b054e8413bab870e0ce0d8ab68400cf0f9	reader-80	file	re-rated	findings/contract-265818b0-signer-upgrade-only.md
 2026-12-13T16:11:17Z	signed-shortcut-lost|0x3f34758001e8850c0c350f2d19fdc9fd3e80e959	reader-80	file	removed	findings/sthusd-3f347580-signed-shortcut-lost.md
+2026-12-13T16:15:59Z	signed-shortcut-lost|0x3f34758001e8850c0c350f2d19fdc9fd3e80e959	r-3f347580b	refuter	agree	
+2026-12-13T16:37:33Z	rotate-signer-before-migrating|0x82af704a46d358b979f64b2e43823097312adf3d	reader-80	take		
+2026-12-13T16:37:42Z	rotate-signer-before-migrating|0x82af704a46d358b979f64b2e43823097312adf3d	a-82af704a	author	not-affected	not-affected
+2026-12-13T16:48:52Z	rotate-signer-before-migrating|0x82af704a46d358b979f64b2e43823097312adf3d	r-82af704a	refuter	agree	
+2026-12-13T16:57:54Z	rotate-signer-before-migrating|0x82af704a46d358b979f64b2e43823097312adf3d	r-82af704a-2	refuter	agree	
+2026-12-13T16:58:47Z	rotate-signer-before-migrating|0x82af704a46d358b979f64b2e43823097312adf3d	reader-80	reader	removed	The implementation of the live Ankr POL pool: the proxy 0xcfd4b4bc15c8bf0fd820b0d4558c725727b3ce89 (which Ankr's documentation names its POL pool) points its implementation slot at this address at the block, and the code is byte-identical to the family card's. This address runs only behind that proxy and is not in use at its own address: it holds the 15,167-byte contract, no ETH, its owner and Initializable slots read zero, and its transaction count is the creation count. The copies carrying this code already have cards (polygonpool-r8-cfd4b4bc for the proxy, polygonpool-r8-8121a7c1 for the uninitialized copy). Removed as not affected; both refuters agreed, the second re-running every disproof read and confirming the byte-identical code hash.
+2026-12-13T16:59:21Z	rotate-signer-before-migrating|0x82af704a46d358b979f64b2e43823097312adf3d	reader-80	file	removed	
+2026-12-13T16:59:21Z	signed-shortcut-lost|0x3f34758001e8850c0c350f2d19fdc9fd3e80e959	reader-80	file	removed	findings/sthusd-3f347580-signed-shortcut-lost.md
