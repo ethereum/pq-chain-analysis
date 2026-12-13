@@ -337,12 +337,14 @@ def plain(s) -> str | None:
 
 def shortcut(key: str, d: dict, folder) -> tuple[dict | None, str]:
     # A token's supply and its holder-only permit do not establish whose assets the token holds.
-    # submit.render values PQ-19 as held, not market-cap. No ownership shape has qualified yet.
+    # At USD 0 there is no held value to attribute (#2296); preserve the old card unchanged.
+    if (d.get("facts") or {}).get("value_usd") == 0:
+        return unqualified_shortcut(key, d, folder)
     return None, "whose: token supply does not establish ownership of value held; a reader must establish whose funds are held"
 
 
 def unqualified_shortcut(key: str, d: dict, folder) -> tuple[dict | None, str]:
-    """Read the old recipe for back-tests only; its drafts have no ownership judgment and cannot be filed."""
+    """The old draft reader, admitted for USD-zero rows only; it makes no ownership judgment."""
     a = d["row"]["address"]
     logic = (d.get("implementation") or {}).get("address") or a
     run = run_by(a)

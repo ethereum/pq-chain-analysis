@@ -461,20 +461,59 @@ def redone_recipe_needs_a_new_stamp():
 
 
 def recipes_defer_unestablished_ownership():
-    """Neither card recipe may claim, draft or settle a row whose value ownership it cannot establish."""
+    """Positive and unknown value must defer, rather than treating a missing value as zero."""
     from unittest.mock import patch
     from . import recipes as P
 
     for name in ("shortcut", "signer"):
-        key = row("selftest-whose-" + name)
+        for usd in (1, None, "missing"):
+            key = row(f"selftest-whose-{name}-{usd}")
+            d, folder = ROWS[key], S.out_dir(key)
+            d["facts"]["value_usd"] = usd
+            if usd == "missing":
+                del d["facts"]["value_usd"]
+            R.db().execute("UPDATE rows SET state = 'todo', who = NULL WHERE key = ?", (key,))
+            with patch.object(P, "prepare", return_value=(d, folder)):
+                for dry in (True, False):
+                    result = P.one(name, key, WHO, dry=dry)
+                    assert result.startswith("rejected: whose:"), result
+                    assert state(key) == ("todo", None), state(key)
+                    assert not list(folder.iterdir()), "a deferred row must have no draft or recipe stamp"
+
+
+def recipes_file_zero_value_without_whose():
+    """Both recipes retain the old zero-value draft and file it with no ownership judgment (#2296)."""
+    from unittest.mock import patch
+    from . import recipes as P, signer as SG, file as Fi
+
+    for name, module, reader, pattern in (("shortcut", P, "unqualified_shortcut", "PQ-19"),
+                                          ("signer", SG, "unqualified_signer", "PQ-17")):
+        key = row("selftest-zero-" + name)
         d, folder = ROWS[key], S.out_dir(key)
-        R.db().execute("UPDATE rows SET state = 'todo', who = NULL WHERE key = ?", (key,))
-        with patch.object(P, "prepare", return_value=(d, folder)):
-            for dry in (True, False):
-                result = P.one(name, key, WHO, dry=dry)
-                assert result.startswith("rejected: whose:"), result
-                assert state(key) == ("todo", None), state(key)
-                assert not list(folder.iterdir()), "a deferred row must have no draft or recipe stamp"
+        legacy = finding_draft(P.RECIPES[name][0], pattern, whose=None)
+        with patch.object(module, reader, return_value=(legacy, "fits")), \
+             patch.object(P, "prepare", return_value=(d, folder)):
+            assert P.one(name, key, WHO, dry=True).startswith("fits:")
+            draft, why = P.RECIPES[name][1](key, d, folder)
+        assert draft is not None, why
+        assert draft["whose"] is None
+        submit(key, draft)
+        (folder / "stamped.json").write_text(json.dumps({"recipe": name}))
+        settle(key, "trusted", "zero-value recipe card")
+        who = WHO + "-zero-" + name
+        R.db().execute("UPDATE rows SET who = ? WHERE key = ?", (who, key))
+        (folder / "verify.json").write_text('{"model": "scratch"}')
+        registry = Path(tempfile.mkdtemp(prefix="review-selftest-zero-"))
+        (registry / "findings").mkdir()
+        with patch.object(Fi, "REGISTRY", registry), patch.object(Fi, "WORK", R.WORK), \
+             patch.object(Fi, "ready", return_value=None), patch.object(R, "save", return_value="saved"), \
+             patch.object(Fi.verify_card, "stamped", side_effect=lambda text, *a: text):
+            run(Fi.main, "--who", who)
+        cards = list((registry / "findings").glob("*.md"))
+        assert len(cards) == 1, cards
+        card = Fi.yaml.safe_load(cards[0].read_text().split("---", 2)[1])
+        assert card["status"] == "confirmed", card["status"]
+        assert card["value"]["usd"] == 0 and card["value"].get("whose") is None, card["value"]
 
 
 def main():
@@ -483,7 +522,7 @@ def main():
     for test in (settled_before_second_refuter, reopened_keeps_refutation, submit_keeps_related, submit_reads_verification_live,
                  clean_leaves_no_pointer, submit_needs_the_row_held, covered_by_a_filed_card, file_keeps_a_card_it_never_filed,
                  file_keeps_a_card_it_just_wrote, removal_by_recipe, locked_requires_clone_coverage, set_aside_unreviewed, trusted_needs_a_card_recipe, copy_question,
-                 redone_recipe_needs_a_new_stamp, recipes_defer_unestablished_ownership):
+                 redone_recipe_needs_a_new_stamp, recipes_defer_unestablished_ownership, recipes_file_zero_value_without_whose):
         try:
             test()
             print(f"ok    {test.__name__}")
