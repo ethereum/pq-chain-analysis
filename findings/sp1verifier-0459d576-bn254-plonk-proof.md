@@ -21,6 +21,7 @@ contract:
   upgradeable: 'no'
 value:
   usd: 0
+  whose: users
   basis: held
 activity: {}
 impact: funds-loss
@@ -393,6 +394,7 @@ checks:
   says: the second opinion is asked only when a reported balance drop exceeds the limit, which otherwise reverts
   for:
   - justification
+  - whose
 - id: sc-ask
   source: '0x147f8d3cf3004faf9bf94e88b54b6c06de507be9'
   file: contracts/0.8.9/sanity_checks/OracleReportSanityChecker.sol
@@ -471,6 +473,12 @@ reviews:
     A Lido report contract also names it, but Lido''s sanity checker has no second-opinion oracle set. Rewritten
     after two refuters (the unbacked last-use date dropped, rollup type 11 added, project set to polygon, the team
     that can act); the last two refuters agree on the substance and the final card. Claude read the sheet.'
+- who: "skylenet:T-01a26d6e-b342-73c9-916e-f51c5f3dc32d, DeepSeek"
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: whose=users holds: the second opinion is asked only when a reported balance drop exceeds the limit, which otherwise reverts, and the new check re-ran ok at the block; the rest of the card is unchanged and its checks re-ran ok."
+  claims: "06cad2fad802eb4b6cde8e3c1a184c165dfc2423164ded210f8d7e0c1c2be47c"
 related: []
 ---
 
@@ -488,7 +496,7 @@ This SP1 v5.0.0 verifier accepts any proof passing a BN254 pairing check on a fi
 
 ### Mechanism
 
-verifyProof (SP1VerifierPlonk.sol 41-60) checks the 0xd4e8ecd2 prefix and calls the gnark PLONK verifier, which ends in pairing precompile 0x08 (PlonkVerifier.sol 898-904) against constant setup points (27-38); with the setup trapdoor any (vkey, public values) verifies. No proxy, owner or storage. Polygon: rollup manager 0x5132a183 calls the AgglayerGateway from verifyPessimisticTrustedAggregator (trusted-aggregator role); the gateway routes on the first 4 proof bytes and reverts if frozen. Routes 4 and 8 point here, unfrozen; 0x0e to v6.1.0. On success the manager updates the exit roots bridge 0x2a3dd3eb relies on. The freeze role is held by Safe 0x242dae44 (5 signatures). Of the 11,561 pessimistic proofs from block 24,900,000 to 26,438,999, the main reviewer's decoding of proof selectors puts 2,607 on route 8 (last at 25,329,889), 8,954 on route 0x0e and none on route 4. Lido: Sp1LidoAccountingReportContract 0x135d3848 calls this verifier for both pivot parameter sets (slots 4 and 6); submitReportData is open to anyone and records the report once the proof verifies. Its admin and pivot role is account 0xed196e43 (no code), which can switch the verifier from a future slot. Lido's sanity checker asks a second opinion only to confirm an oversized balance drop the main oracle already reported, and its secondOpinionOracle is unset at the block.
+verifyProof (SP1VerifierPlonk.sol 41-60) checks the 0xd4e8ecd2 prefix and calls a PLONK verifier, which ends in pairing precompile 0x08 (PlonkVerifier.sol 898-904) against constant setup points (27-38); with the setup trapdoor any (vkey, public values) verifies. No proxy, owner or storage. Polygon: rollup manager 0x5132a183 calls the AgglayerGateway from verifyPessimisticTrustedAggregator (trusted-aggregator role); the gateway routes on the first 4 proof bytes and reverts if frozen. Routes 4 and 8 point here, unfrozen; 0x0e to v6.1.0. On success the manager updates the exit roots bridge 0x2a3dd3eb relies on. The freeze role is held by Safe 0x242dae44 (5 signatures). Of the 11,561 pessimistic proofs from block 24,900,000 to 26,438,999, the main reviewer's decoding of proof selectors puts 2,607 on route 8 (last at 25,329,889), 8,954 on route 0x0e and none on route 4. Lido: Sp1LidoAccountingReportContract 0x135d3848 calls this verifier for both pivot parameter sets (slots 4 and 6); submitReportData is open to anyone and records the report once the proof verifies. Its admin and pivot role is account 0xed196e43 (no code), which can switch the verifier from a future slot. Lido's sanity checker asks a second opinion only to confirm an oversized balance drop the main oracle already reported, and its secondOpinionOracle is unset at the block.
 
 ### Checks
 
@@ -506,3 +514,4 @@ verifyProof (SP1VerifierPlonk.sol 41-60) checks the 0xd4e8ecd2 prefix and calls 
 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-13: whose: users (task #2283).

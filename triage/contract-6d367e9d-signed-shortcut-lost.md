@@ -100,6 +100,12 @@ checks:
   is: "0x0000000000000000000000000000000000000000000000000000000000000000"
   says: the same run through 0xe9afae00 says false, so the direct grant is stored and not transient
   for: [what]
+- id: direct-used
+  tx: "0x1b3dffe3a7d66b65376b9110a94b01868e38e375a59cd929c71b612241b9cf00"
+  to: "0x6d367e9d7e160a38dd593d1d41eb3c9d4f8930a6"
+  ok: true
+  says: an account (0x77969475) granted 0x19f84d30 directly with 0x83f27aa4, no signature, and the transaction succeeded
+  for: [notes]
 sources:
 - who: "skylenet:T-01a25b90-97ea-7272-b943-a895a55a9cab"
   date: 2026-12-09
@@ -139,7 +145,8 @@ Direct twin: 0x83f27aa4, read as (grantee, expiry): called by the account itself
 - 2026-12-11: second reading (#1386): runtime read from the node at the block and matched; compare target and guard traced in the disassembly; question narrowed.
 - 2026-12-11: rebased on #1563's reading; this reading keeps the signed nonce bump reading; the expected address is the account in the call.
 - 2026-12-11: #1841: 0x6b195f6d is not only a counter bump: it also sets a same-transaction grant for (account, sender); the direct twin is 0x83f27aa4, not the permit setters. Traced on a local fork; checks added.
+- 2026-12-13: #1974 (parithosh:01a257b2-46d3): read the module's callers in the study's traces: the direct grant was used once (direct-used), the signed entry and the grant getters never; the question is now one only the team can answer.
 
 ### Questions
 
-- Which contract consumes the grant (0x96100054 / 0xe9afae00), and does it treat a stored grant like the signed same-transaction one? Read so far: the handler the module names (0xa6f907cb, 0x5a86e469, an EIP-1967 proxy of 0xae0dfd3f) holds the selector of isPermitted (0x0a6c9a21) but neither read; and isPermitted, isPermittedPersistent and isPermittedTransient do not read this grant's key on the fork. The grant's effect is not read.
+- Which contract consumes the grant (0x96100054 / 0xe9afae00), and does it treat a stored grant like the signed same-transaction one? No call to either getter or to 0x6b195f6d appears in the study's traces; the module's callers (0x5a86e469, 0x44cd75ac) use only 0x0a6c9a21, 0x41f1a17a, 0xa540bd66. Only the team can say what reads the grant.
