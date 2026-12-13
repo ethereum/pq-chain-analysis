@@ -1,0 +1,31 @@
+{
+ "cold_read": {"what_is_wrong": "removal: no card to read", "how_bad": "removal: no card to read", "whose_money": "removal: no card to read", "what_can_the_team_do": "removal: no card to read"},
+ "parts": [
+  {"part": "disproof", "holds": true, "why": "RooStaking.sol 182-184 and 195: a claim needs a recovery equal to authorizedSigner and a set roolahToken; at this address both are zero, the Initializable flag is 0, owner is zero and no token is enabled, so neither claims nor staking can run. The proxy 0xcb6e4b9b points its EIP-1967 slot here and holds its own owner and signer: the code is in use there, not here.", "checks": ["impl-slot", "init-flag", "signer-zero", "roolah-zero", "owner-zero", "src-recover", "src-roolah"]}
+ ],
+ "attempts": {
+  "recoveries-seen": {"result": "tried-holds", "note": "dossier scan.window is null, scan.recovered is empty and use shows 0 calls in 90 days with no traced transactions; families replays list is empty", "checks": ["signer-zero"]},
+  "unnamed-call": {"result": "tried-holds", "note": "scan.codes: one code, complete, target_unknown 0, ec_like_unknown 0, delegatecalls 0; the only recovery is ECDSA recover at RooStaking.sol 182", "checks": ["src-recover"]},
+  "other-contract": {"result": "tried-holds", "note": "dossier dependents is empty; the ROOLAH token mints only to its minters and refuses this address, so no contract relies on this address's signature check", "checks": ["mint-refused"]},
+  "proxies": {"result": "tried-holds", "note": "scan.implementation_of names one proxy, 0xcb6e4b9b..., which runs this code with its own initialized state, owner and signer; that proxy is a separate address to file, and this address itself is not used on its own", "checks": ["impl-slot", "proxy-init", "proxy-signer"]},
+  "disproof-read": {"result": "tried-holds", "note": "I re-read at block 26438999: slot 0 is 0, owner, authorizedSigner and roolahToken are zero, the impl's own EIP-1967 slot is zero (not itself a proxy), and it holds no ETH", "checks": ["init-flag", "owner-zero", "signer-zero", "roolah-zero", "impl-own-slot", "eth-zero"]},
+  "reopened": {"result": "tried-holds", "note": "initialize() is open here (eth_call from any address returns success), so anyone could become owner and set a signer; but that is a new operator's own instance with no users: it holds no ETH, has no enabled tokens, and the ROOLAH token reverts mint from this address ('Only minter addresses can mint'), so no value moves through its signed path", "checks": ["mint-refused", "eth-zero", "tokens-empty"]}
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {"id": "impl-slot", "storage": "0xcb6e4b9b7403ec4f2f6abd20beec457ae22eccf1", "slot": "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc", "is": "0x00000000000000000000000022454b56bc58f8d3d68ae143a9f5ba4209d455db", "says": "the proxy runs this address's code"},
+  {"id": "init-flag", "storage": "0x22454b56bc58f8d3d68ae143a9f5ba4209d455db", "slot": "0x0", "is": "0x0000000000000000000000000000000000000000000000000000000000000000", "says": "never initialized here"},
+  {"id": "impl-own-slot", "storage": "0x22454b56bc58f8d3d68ae143a9f5ba4209d455db", "slot": "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc", "is": "0x0000000000000000000000000000000000000000000000000000000000000000", "says": "this address is not itself a proxy"},
+  {"id": "owner-zero", "call": "0x22454b56bc58f8d3d68ae143a9f5ba4209d455db", "fn": "owner()(address)", "is": "0x0000000000000000000000000000000000000000", "says": "no owner here"},
+  {"id": "signer-zero", "call": "0x22454b56bc58f8d3d68ae143a9f5ba4209d455db", "fn": "authorizedSigner()(address)", "is": "0x0000000000000000000000000000000000000000", "says": "no signer here"},
+  {"id": "roolah-zero", "call": "0x22454b56bc58f8d3d68ae143a9f5ba4209d455db", "fn": "roolahToken()(address)", "is": "0x0000000000000000000000000000000000000000", "says": "no reward token here"},
+  {"id": "tokens-empty", "call": "0x22454b56bc58f8d3d68ae143a9f5ba4209d455db", "data": "0x37099065", "is": "0x00000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000000", "says": "no NFT collection enabled here"},
+  {"id": "eth-zero", "call": "0xcA11bde05977b3631167028862bE2a173976CA11", "fn": "getEthBalance(address)(uint256)", "args": ["0x22454b56bc58f8d3d68ae143a9f5ba4209d455db"], "is": "0", "says": "this address holds no ETH"},
+  {"id": "mint-refused", "call": "0xbb6eeb74377d7ee402adaecb88d7cf9494aa2814", "fn": "mint(address,uint256)()", "args": ["0x000000000000000000000000000000000000dEaD", "1"], "from": "0x22454b56bc58f8d3d68ae143a9f5ba4209d455db", "reverts_with": "Only minter addresses can mint", "says": "the ROOLAH token refuses to mint for this address"},
+  {"id": "proxy-init", "storage": "0xcb6e4b9b7403ec4f2f6abd20beec457ae22eccf1", "slot": "0x0", "is": "0x0000000000000000000000000000000000000000000000000000000000000001", "says": "the proxy is initialized"},
+  {"id": "proxy-signer", "call": "0xcb6e4b9b7403ec4f2f6abd20beec457ae22eccf1", "fn": "authorizedSigner()(address)", "is": "0xE70c9B6097828280B84cd0109cF4757d437D5137", "says": "the proxy has its own signer"},
+  {"id": "src-recover", "source": "0x22454b56bc58f8d3d68ae143a9f5ba4209d455db", "file": "contracts/RooStaking.sol", "lines": [182, 184], "has": "require(signer == authorizedSigner, \"Invalid signer\");", "says": "a claim must recover to the stored signer"},
+  {"id": "src-roolah", "source": "0x22454b56bc58f8d3d68ae143a9f5ba4209d455db", "file": "contracts/RooStaking.sol", "line": 195, "has": "require(address(roolahToken) != address(0), \"Roolah token is not set\");", "says": "a claim needs the reward token set"}
+ ]
+}
