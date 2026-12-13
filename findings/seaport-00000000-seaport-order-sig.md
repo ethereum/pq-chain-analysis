@@ -21,6 +21,7 @@ contract:
   upgradeable: 'no'
 value:
   usd: 1000
+  whose: users
   basis: held
 activity:
   txs_90d: 141
@@ -53,6 +54,16 @@ checks:
   - action
   - evidence-2
   - justification
+- id: whose
+  source: '0x00000000000000adc04c56bf30ac9d3c0aaf14dc'
+  file: contracts/lib/OrderCombiner.sol
+  lines:
+  - 752
+  - 756
+  has: execution.offerer,
+  says: each offer item is transferred from the offerer who signed the order, so the items are the offerer's
+  for:
+  - whose
 sources:
 - study: top-callers-classification
   who: hand classification (Claude Opus agents reading verified source and bytecode)
@@ -74,7 +85,13 @@ sources:
   verdict: confirmed
   rating: ''
   pattern: PQ-2
-reviews: []
+reviews:
+- who: "skylenet:T-01a26ca1-4e26-7438-8094-b2314e0230d4, DeepSeek"
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: whose=users holds: each offer item is transferred from the offerer who signed the order, so the items are the offerer's, and the new check re-ran ok at the block; the rest of the card is unchanged and its checks re-ran ok."
+  claims: "3fc1d5107b922d4b58e2b4b73e827a3fad2ee614f912906142b8cf5aa5cd87c0"
 related: []
 ---
 
@@ -103,3 +120,4 @@ Verifiers._verifySignature derives the EIP-712 order digest and calls SignatureV
 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-12: value.whose set to users and backed by the source line that transfers each offer item from the offerer (task #2225).

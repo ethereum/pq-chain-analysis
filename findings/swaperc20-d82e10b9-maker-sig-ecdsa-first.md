@@ -22,6 +22,7 @@ contract:
   admin: '0xf8bb149f9525875fa47b8cc632d368eb600faba3'
 value:
   usd: 0
+  whose: users
   basis: held
 activity:
   txs_90d: 1498
@@ -85,6 +86,7 @@ checks:
   says: Tokens are taken from the maker (signer) wallet.
   for:
   - what
+  - whose
 sources:
 - study: top-callers-classification
   who: hand classification (Claude Opus agents reading verified source and bytecode)
@@ -106,7 +108,13 @@ sources:
   verdict: confirmed
   rating: ''
   pattern: PQ-2
-reviews: []
+reviews:
+- who: "skylenet:T-01a26ca1-4e26-7438-8094-b2314e0230d4, DeepSeek"
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: whose=users holds: Tokens are taken from the maker (signer) wallet., and the new check re-ran ok at the block; the rest of the card is unchanged and its checks re-ran ok."
+  claims: "65eeecee42b151ae4f8d4f75e1c13cd82cbd75249b40a0da34094b1b55d63235"
 related: []
 ---
 
@@ -136,3 +144,4 @@ swap/swapAnySender call _check (SwapERC20.sol 645-690): signatory = authorized[s
 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-12: value.whose set to users and backed by the source line that takes tokens from the maker's wallet (task #2225).
