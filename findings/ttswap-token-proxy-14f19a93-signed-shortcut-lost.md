@@ -114,7 +114,7 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: permit requires ecrecover == owner (permit-recover); approve sets the caller's allowance (approve); proxy delegates to the set implementation (fallback, impl-slot)"
   claims: "4ea0d0ebdece5986e47806812e3af9d6b0c8ac9a39d67865c4a081af49ebf332"
-related: []
+related: [ttswap-token-proxy-14f19a93-signed-share-grant-lost]
 ---
 
 ## What happens
