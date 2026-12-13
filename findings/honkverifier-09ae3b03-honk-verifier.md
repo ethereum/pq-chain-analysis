@@ -21,6 +21,7 @@ contract:
   upgradeable: 'no'
 value:
   usd: 0
+  whose: operator
   basis: escrow
 activity:
   txs_90d: 18990
@@ -79,6 +80,7 @@ checks:
   says: Rollup v3's fee-asset portal, which releases the AZTEC fee token on a proven epoch.
   for:
   - notes
+  - whose
 - id: escrow-eth
   call: '0xca11bde05977b3631167028862be2a173976ca11'
   fn: getEthBalance(address)(uint256)
@@ -118,6 +120,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: escrow-link: rollup v3's getEpochProofVerifier() is this address; fee portal holds 23,098 AZTEC, unpriced in tools/tokens.json, so 0 USD escrow, stated in notes"
   claims: "aa77ab8f12abec76727f7b208882083c24705ddc0414cb922e4039bfdb9155ba"
+- who: "skylenet:T-01a26d6e-b342-73c9-916e-f51c5f3dc32d, DeepSeek"
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: whose=operator holds: Rollup v3's fee-asset portal, which releases the AZTEC fee token on a proven epoch., and the new check re-ran ok at the block; the rest of the card is unchanged and its checks re-ran ok."
+  claims: "3d0cd917d20369b9b6190c495d5ad3707734ccbc5db17995c076692bc7033209"
 related: []
 ---
 
@@ -148,3 +156,4 @@ Rollup v3's EpochProofLib calls epochProofVerifier.verify(proof, publicInputs) o
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-22: reviewed again and rewritten from checks that were re-run.
 - 2026-12-09: basis set to escrow (was held); the fee portal's ~23,098 AZTEC is unpriced by tools/tokens.json, so usd stays 0.
+- 2026-12-13: whose: operator (task #2283).
