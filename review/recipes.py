@@ -162,7 +162,10 @@ def independent(run: dict | None) -> bool:
 
 def files_of(folder, address: str) -> list[tuple[str, list[str]]]:
     root = folder / "source" / address
-    return [(str(p.relative_to(root)), p.read_text(errors="replace").split("\n")) for p in sorted(root.rglob("*")) if p.is_file()] if root.exists() else []
+    index = folder / "source" / f"{address}.names.json"  # original names, which a `source` check must use
+    names = json.loads(index.read_text()) if index.exists() else {}
+    return [(names.get(str(p.relative_to(root)), str(p.relative_to(root))), p.read_text(errors="replace").split("\n"))
+            for p in sorted(root.rglob("*")) if p.is_file()] if root.exists() else []
 
 
 def functions(files):

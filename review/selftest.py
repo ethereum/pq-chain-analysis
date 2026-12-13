@@ -332,6 +332,25 @@ def locked_requires_clone_coverage():
             assert RC.locked(key, d, folder)[0] is None, "a stale runner row qualifies without code at the block"
 
 
+def sources_keep_their_names():
+    """A dossier's sources written to disk keep their original names for `source` checks (`../`, `https://`)."""
+    from unittest.mock import patch
+    from . import dossier as DS
+    from . import recipes as RC
+    files = {"../lib/x.sol": "contract X {\n    function f() external {}\n}\n",
+             "https://example.com/lib/y.sol": "contract Y {\n    function g() external {}\n}\n"}
+    folder = Path(tempfile.mkdtemp(prefix="review-selftest-sources-"))
+    with patch.object(DS.verify, "sources_of", return_value=files):
+        assert DS.write_sources(folder, ADDRESS) == sorted(files)
+        got = dict(RC.files_of(folder, ADDRESS))
+        assert sorted(got) == sorted(files), f"files_of gives {sorted(got)}, not the original names"
+        for name, text in files.items():
+            assert got[name] == text.split("\n"), f"{name}: wrong text"
+            check = {"id": "s", "source": ADDRESS, "file": name, "line": 2, "has": "function", "says": "-", "for": ["notes"]}
+            status, found = DS.verify.run_check(check, 1, {})
+            assert status == DS.verify.OK, f"a source check on {name} does not resolve: {found}"
+
+
 def set_aside_unreviewed():
     """The unreviewed recipe sets aside only an idle row whose code both source sites say has no verified source (an
     outage is not read as no source) and that no card, triage entry or list of copies names, in any file or case, by its
@@ -522,7 +541,8 @@ def main():
     for test in (settled_before_second_refuter, reopened_keeps_refutation, submit_keeps_related, submit_reads_verification_live,
                  clean_leaves_no_pointer, submit_needs_the_row_held, covered_by_a_filed_card, file_keeps_a_card_it_never_filed,
                  file_keeps_a_card_it_just_wrote, removal_by_recipe, locked_requires_clone_coverage, set_aside_unreviewed, trusted_needs_a_card_recipe, copy_question,
-                 redone_recipe_needs_a_new_stamp, recipes_defer_unestablished_ownership, recipes_file_zero_value_without_whose):
+                 redone_recipe_needs_a_new_stamp, recipes_defer_unestablished_ownership, recipes_file_zero_value_without_whose,
+                 sources_keep_their_names):
         try:
             test()
             print(f"ok    {test.__name__}")
