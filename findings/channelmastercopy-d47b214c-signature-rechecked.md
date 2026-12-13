@@ -23,6 +23,7 @@ contract:
   upgradeable: 'no'
 value:
   usd: 1000
+  whose: users
   basis: held
 activity: {}
 impact: funds-loss
@@ -449,6 +450,16 @@ checks:
   says: the second signature of the last withdraw recovers to bob
   for:
   - evidence-2
+- id: whose
+  source: '0xd105b6b42206dfa6db00e6a4823bc88efac00476'
+  file: src.sol/CMCCore.sol
+  lines:
+  - 37
+  - 38
+  has: Address representing user with function deposit
+  says: the verified source calls both channel participants users who deposit their own funds
+  for:
+  - whose
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -469,6 +480,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: both exits need the two stored participants' ECDSA signatures; no dispute stored, 1,000 DAI held at the block; fixed 45-byte clone, no owner or sweep selector"
   claims: "d02062cc2f80a8dc6918a0d71bade4926292a7d53474bbcc00d26b424d935798"
+- who: "skylenet:T-01a26ca1-4e26-7438-8094-b2314e0230d4, DeepSeek"
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: whose=users holds: the verified source calls both channel participants users who deposit their own funds, and the new check re-ran ok at the block; the rest of the card is unchanged and its checks re-ran ok."
+  claims: "cfeec3536da2f52a869ddacb7797724f52ea2eae956435d72c9ca80ede95ef70"
 related: []
 ---
 
@@ -497,7 +514,7 @@ A 45-byte clone of ChannelMastercopy 0xd105…0476 with no upgrade function. ali
 - Ruled out: a timed exit one signer takes alone: no dispute was ever stored, so nothing was or can be defunded without a co-signed state.
 - Ruled out: an unused implementation: this clone has its own parties and DAI; the mastercopy refuses direct calls.
 - Ruled out: a failure with nobody migrating: the recovery forwards all gas; no replay is recorded.
-- Ruled out: whose money: counted deposits are 5,909.5 DAI (alice) and 13,785.63 DAI (bob), 18,695.13 paid out; the split is set off chain and key holders are not shown, so whose is empty.
+- Ruled out: whose money: the source calls both participants users who deposit their own funds (check whose); the off-chain split only decides how much each owns.
 - Ruled out: use: per the transaction list (a lead), 9 calls from alice, the last a withdraw in block 12,000,532. alice's nonce is 6,244, bob's 0. The other 1,646 copies were not read.
 
 ### History
@@ -505,3 +522,4 @@ A 45-byte clone of ChannelMastercopy 0xd105…0476 with no upgrade function. ali
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-11: reviewed again and rewritten from checks that were re-run.
 - 2026-12-11: confirmed by a reader of another model family (Z.ai GLM).
+- 2026-12-12: value.whose set to users and backed by a check (task #2225).
