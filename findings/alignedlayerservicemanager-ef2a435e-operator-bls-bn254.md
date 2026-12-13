@@ -23,6 +23,7 @@ contract:
   admin: '0x487e0347b96be3606845a3aadc7b0d8138952b47'
 value:
   usd: 1712
+  whose: users
   basis: held
 activity:
   txs_90d: 5
@@ -82,6 +83,15 @@ checks:
   says: pauser can pause functionality
   for:
   - evidence-3
+- id: whose
+  call: '0xca11bde05977b3631167028862be2a173976ca11'
+  fn: getEthBalance(address)(uint256)
+  args:
+  - '0xef2a435e5ee44b2041100ef8cbc8ae035166606c'
+  is: '948681808101246661'
+  says: the contract holds this ETH at the block, the funds it pays out to its users
+  for:
+  - whose
 sources:
 - study: top-callers-classification
   who: hand classification (Claude Opus agents reading verified source and bytecode)
@@ -95,7 +105,13 @@ sources:
   by: ai-assisted
   verdict: confirmed
   rating: LOW
-reviews: []
+reviews:
+- who: "skylenet:T-01a26d6e-b342-73c9-916e-f51c5f3dc32d, DeepSeek"
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: whose=users holds: the contract holds this ETH at the block, the funds it pays out to its users, and the new check re-ran ok at the block; the rest of the card is unchanged and its checks re-ran ok."
+  claims: "d2b371d2584072421cf1a57a846b290737b7812e7aee48947ba35b4699301357"
 related: []
 ---
 
@@ -125,3 +141,4 @@ respondToTaskV2 (AlignedLayerServiceManager line 152, onlyAggregator line 369) c
 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-13: whose: users (task #2283).

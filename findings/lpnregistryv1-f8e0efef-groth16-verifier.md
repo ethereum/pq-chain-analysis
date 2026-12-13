@@ -20,6 +20,7 @@ contract:
   copies: 1
 value:
   usd: 289
+  whose: users
   basis: held
 activity:
   txs_90d: 0
@@ -75,6 +76,15 @@ checks:
   says: verifyProof checks the pairing equation via the precompile.
   for:
   - evidence-2
+- id: whose
+  call: '0xca11bde05977b3631167028862be2a173976ca11'
+  fn: getEthBalance(address)(uint256)
+  args:
+  - '0xf8e0efefaffa31f9c85f175147d64753e4ec8157'
+  is: '160000000000000000'
+  says: the contract holds this ETH at the block, the funds it pays out to its users
+  for:
+  - whose
 sources:
 - study: top-callers-classification
   who: hand classification (Claude Opus agents reading verified source and bytecode)
@@ -88,7 +98,13 @@ sources:
   by: ai-assisted
   verdict: confirmed
   rating: LOW
-reviews: []
+reviews:
+- who: "skylenet:T-01a26d6e-b342-73c9-916e-f51c5f3dc32d, DeepSeek"
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: whose=users holds: the contract holds this ETH at the block, the funds it pays out to its users, and the new check re-ran ok at the block; the rest of the card is unchanged and its checks re-ran ok."
+  claims: "ee745f4fcd99524d0e35f1c3eb813ee2c8747afce9c5373d508a0a21c8e42cc6"
 related: []
 ---
 
@@ -118,3 +134,4 @@ processQuery (Groth16VerifierExtension.sol line 100) calls verifyGroth16Proof (l
 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-13: whose: users (task #2283).
