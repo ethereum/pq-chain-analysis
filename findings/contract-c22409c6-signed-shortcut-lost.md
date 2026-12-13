@@ -45,6 +45,7 @@ checks:
   for:
   - evidence-1
   - proxy_of
+  - name
   - what
 - id: impl-call
   call: '0xc22409c6d24fe4eab01285548843307aa68602be'
@@ -147,6 +148,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: bytecode delegateBySig reverts on invalid recovery, delegate direct succeeds; proxy facts backed by checks"
   claims: "e7759c93b33aba26675a45fa9e820839583703d4eb88fe9847452cccc8b82a80"
+- who: "skylenet:T-01a26bac-af94-7449-be75-3f3557f17c7c, Z.ai GLM"
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the slot-16 delegator's all-gas ECDSA delegateBySig with its live invalid-signature revert, the direct delegate and the blank name backed by the slot read are checked"
+  claims: "e233acf7a53b288667ff0bb83126555ebf2cbd33e0e6a6661321bd169b507fdf"
 related: []
 ---
 

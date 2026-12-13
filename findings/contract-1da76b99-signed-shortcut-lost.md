@@ -48,6 +48,7 @@ checks:
   says: slot 0 holds the implementation 0x4d85…a934
   for:
   - proxy_of
+  - name
 - id: version
   call: '0x1da76b990e383a0404eadbb98a2d66d754406eea'
   fn: VERSION()(string)
@@ -182,6 +183,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Node checks settle it: one plain-key owner, threshold 1; checkNSignatures rejects non-owner ECDSA (GS026), accepts owner's own v=1 approval, refuses others (GS025); 4337 module on EntryPoint v0.7."
   claims: "84e798361dfd8890336ce0a64e9a52525489bfd282132774c446308c7aec2b06"
+- who: "skylenet:T-01a26bac-af94-7449-be75-3f3557f17c7c, Z.ai GLM"
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the custom slot-0 proxy's ECDSA-only owner path (GS026 live), the owner's v=1 on-chain approval that survives, and the blank name backed by the slot read are all checked"
+  claims: "d9c44c8e72db20dd5d782494da90bb82578e52eadd07cde8589efe66eb8f4722"
 related: []
 ---
 
