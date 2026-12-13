@@ -23,6 +23,7 @@ contract:
   admin: '0x9103ccae97659f4d959a4b478957566ffa4427d3'
 value:
   usd: 0
+  whose: users
   basis: held
 activity:
   txs_90d: 0
@@ -188,6 +189,16 @@ checks:
   for:
   - evidence-2
   - what
+- id: whose
+  source: '0x8e513991f53b423c01107cfaec8da4b5a91df2cb'
+  file: TokenCollection.sol
+  lines:
+  - 219
+  - 219
+  has: _mint(_msgSender(), redeemable.tokenURI);
+  says: the redeem mints to the buyer who paid, so the sale is the buyers'
+  for:
+  - whose
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -215,6 +226,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: onlyRedeemable (TokenCollection.sol:67-72) requires recover(signature)==owner(), no 1271 selector; transferOwnership is onlyOwner direct; totalRedeemables()=0 shows path dormant"
   claims: "77459429d1e4f0d81dcd8d3595524e95b2f2f55279a4ac278ac23e42dd3eadd6"
+- who: "skylenet:T-01a26ca1-4e26-7438-8094-b2314e0230d4, DeepSeek"
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: whose=users holds: the redeem mints to the buyer who paid, so the sale is the buyers', and the new check re-ran ok at the block; the rest of the card is unchanged and its checks re-ran ok."
+  claims: "b48fde3c5f404e93fa41362b5c0f5dc899b189f396c1ee139bff1f439c7c1870"
 related: []
 ---
 
@@ -245,3 +262,4 @@ Both redeem functions (TokenCollection.sol lines 140-169) run the onlyRedeemable
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-12: reviewed again and rewritten from checks that were re-run.
+- 2026-12-12: value.whose set to users and backed by the redeem line that mints to the buyer (task #2225).

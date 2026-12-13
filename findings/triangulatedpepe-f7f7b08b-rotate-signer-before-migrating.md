@@ -22,6 +22,7 @@ contract:
   admin: '0x33a34e27a81436ba9d79276406a285e89a8bd8a8'
 value:
   usd: 0
+  whose: users
   basis: held
 activity:
   txs_90d: 0
@@ -225,6 +226,16 @@ checks:
   says: the signer has no code at the block
   for:
   - justification
+- id: whose
+  source: '0xf7f7b08b8fe6e197c934216feb269aad5b045e16'
+  file: TriangulatedPepe.sol
+  lines:
+  - 374
+  - 385
+  has: require(msg.value == presalePrice * numTokens
+  says: the presale minter pays the price and the token is minted to msg.sender
+  for:
+  - whose
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -252,6 +263,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: presaleMint requires ECDSA recover == presaleSignerAddress (TriangulatedPepe.sol 341-343, 381), no 1271 path; onlyOwner setPresaleSignerAddress (325-331) and setPresaleState (272) per node reads"
   claims: "9733abed628275d1e40f882722a69b41c6546ebeacbaaf2430b7376491df7156"
+- who: "skylenet:T-01a26ca1-4e26-7438-8094-b2314e0230d4, DeepSeek"
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: whose=users holds: the presale minter pays the price and the token is minted to msg.sender, and the new check re-ran ok at the block; the rest of the card is unchanged and its checks re-ran ok."
+  claims: "0c2f8e9c2bb571935e1a2d0e246f704b9f185b62ba03668561805390e1799b40"
 related: []
 ---
 
@@ -282,3 +299,4 @@ presaleMint (TriangulatedPepe.sol 349-390) requires isPresaleActive (355), the p
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-12: reviewed again and rewritten from checks that were re-run.
+- 2026-12-12: value.whose set to users and backed by the presale's own payment and mint-to-caller lines (task #2225).
