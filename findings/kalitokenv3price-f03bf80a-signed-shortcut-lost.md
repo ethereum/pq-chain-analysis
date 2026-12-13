@@ -200,6 +200,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim rests on a passing check; the signature path and the stated direct alternative hold. A migration notice at INFORMATIONAL."
   claims: "fddf88904c67d8305c2ee7049791232c176272514a194110cccd3cfbab473f97"
+- who: "skylenet:T-01a26f54-4708-73fe-9ac0-66ead4223d92, DeepSeek"
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: permit requires ECDSA.recover to equal the holder (ERC20PermitUpgradeable lines 71-74) with no ERC-1271 selector, approve sets the caller's allowance, and the 1e27 supply is 999,999,802 held by the portal."
+  claims: "fddf88904c67d8305c2ee7049791232c176272514a194110cccd3cfbab473f97"
 related: []
 ---
 

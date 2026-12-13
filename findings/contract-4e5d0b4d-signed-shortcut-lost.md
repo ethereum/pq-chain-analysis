@@ -154,6 +154,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim rests on a passing check; the signature path and the stated direct alternative hold. A migration notice at INFORMATIONAL."
   claims: "eed70e56c71fe82062e86d603bd48ddd8907b476f21bfe72de468e88f42c8032"
+- who: "skylenet:T-01a26f54-4708-73fe-9ac0-66ead4223d92, DeepSeek"
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The spend consent must recover to the payer before transferFrom, the direct branch requires CALLER == payer for ETH and tokens, and both swap selectors jump unconditionally to the consent at 0x4101."
+  claims: "eed70e56c71fe82062e86d603bd48ddd8907b476f21bfe72de468e88f42c8032"
 related: []
 ---
 

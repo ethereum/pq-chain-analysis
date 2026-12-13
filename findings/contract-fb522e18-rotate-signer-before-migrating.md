@@ -139,6 +139,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim rests on a passing check; the signature path and the stated direct alternative hold. A migration notice at INFORMATIONAL."
   claims: "1fc0ab9e754dc6bf33a1d0283840bcbb75096d354b0e4b68ca3780d2707a553e"
+- who: "skylenet:T-01a26f54-4708-73fe-9ac0-66ead4223d92, DeepSeek"
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The launch selector 0xdd4dfd7a recovers ECDSA against slot 6 (0x9296698a..., no code) then deploys by CREATE2; setPriceSigner succeeds from the owner and reverts 0x118cdaa7 for others, and paused() is false."
+  claims: "1fc0ab9e754dc6bf33a1d0283840bcbb75096d354b0e4b68ca3780d2707a553e"
 related: []
 ---
 

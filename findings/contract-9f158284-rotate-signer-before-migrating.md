@@ -178,6 +178,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim rests on a passing check; the signature path and the stated direct alternative hold. A migration notice at INFORMATIONAL."
   claims: "7ce1ee8f241fd1fa9322133abb3cfb84509fdf343d4bf6d7917415f31b643baf"
+- who: "skylenet:T-01a26f54-4708-73fe-9ac0-66ead4223d92, DeepSeek"
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Both request selectors reach the signer check and revert with 0x8baa579f, the slot the check reads holds 0x3379...1a62 with no code, and the 2-of-3 Safe owner's setSigner succeeds."
+  claims: "7ce1ee8f241fd1fa9322133abb3cfb84509fdf343d4bf6d7917415f31b643baf"
 related: []
 ---
 
