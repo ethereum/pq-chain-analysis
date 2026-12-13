@@ -122,9 +122,10 @@ Unverified proxy over an unverified implementation; the card for its BLS beacon 
 
 ### Questions
 
-- Does d0384526 pass msg.sender as the last address of the check, so that the empty-signature path is the caller's direct act? Read in the disassembly (CALLER pushed at pc 0x1a3a), but no check can show it while setup has not ended.
+- Does d0384526 pass msg.sender as the last address of the check, so that the empty-signature path is the caller's direct act? Read in the disassembly (CALLER pushed at pc 0x1a3a); a run needs setup ended and a batch contract that opens the hour, which no state at the block provides.
 
 ### History
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-11: #1841: the recovered address is compared with the signer named in the call, not a stored key (kept PQ-19); the batch is closed behind setup; one question left on the batch's use of the sender.
+- 2026-12-13: #1974 (parithosh:01a257b2-46d3): no call into the contract appears in the study's traces since deployment. The setup address 0x14f63914, the only one that can wire and end setup, is an EIP-1967 proxy whose admin slot holds 0x4841eb2b, this contract's own admin; whether that admin can upgrade it and open the batch is not read. Still a candidate.
