@@ -1,10 +1,10 @@
 ---
 id: hyperc20collateral-67899664-multisig-ism-validators
 format: 2
-title: "Hyperlane USDC route with gated modules pays out on forgeable Base keys"
-status: candidate
+title: "Hyperlane USDC route with gated modules pays out on two forgeable keys"
+status: confirmed
 severity: MEDIUM
-justification: "Forging three Base validator keys releases the collateral; the owner can switch modules once a PQ one exists."
+justification: "Forging two validator keys of one origin releases the collateral; the owner can switch modules once a PQ one exists."
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -30,7 +30,7 @@ activity:
   txs_90d:
   last:
 impact: funds-loss
-action: "Point the route's security module at a post-quantum verifier once one exists, or stop accepting Base transfers."
+action: "Point the route's security module at a post-quantum verifier once one exists, or stop accepting transfers from domain 1633970780."
 evidence_level: source
 checks:
 - id: token
@@ -279,12 +279,219 @@ checks:
   for:
   - action
   - notes
+- id: p1633970780-router
+  call: '0x67899664446ccfadf75e0d3f5668be262acd1069'
+  fn: routers(uint32)(bytes32)
+  args:
+  - '1633970780'
+  is: '0x0000c0d97e55581082cb5e94d294786286b7b82d148c762009aa3ca109aa073d'
+  says: the route has a router enrolled on domain 1633970780, so it accepts transfers from it
+  for:
+  - what
+- id: p1633970780-1
+  call: '0xa076bf16992ef5e54a52b4002e3a1b5353a5f14f'
+  fn: modulesAndThreshold(bytes)(address[],uint8)
+  args:
+  - '0x030000000161646a5c0000c0d97e55581082cb5e94d294786286b7b82d148c762009aa3ca109aa073d0000000100000000000000000000000067899664446ccfadf75e0d3f5668be262acd1069'
+  is:
+  - - '0x3ede2f2e4ba434242eb1865f52d279da43cbfd02'
+    - '0x435e9f0e54af1e0c37a6075233059f7625f2cfc9'
+    - '0x52d10c47e9e4a20e4561271a8440e32c44c00f45'
+  - 3
+  says: 'module 0xa076bf16 needs 3 of 3 modules: 0x3ede2f2e, 0x435e9f0e, 0x52d10c47'
+  for:
+  - what
+  - evidence-2
+- id: p1633970780-2
+  call: '0x3ede2f2e4ba434242eb1865f52d279da43cbfd02'
+  fn: route(bytes)(address)
+  args:
+  - '0x030000000161646a5c0000c0d97e55581082cb5e94d294786286b7b82d148c762009aa3ca109aa073d0000000100000000000000000000000067899664446ccfadf75e0d3f5668be262acd1069'
+  is: '0x9890de74337228ffbef0a4d512ea1e77d8e97d61'
+  says: routing module 0x3ede2f2e sends a domain-1633970780 message to 0x9890de74
+  for:
+  - what
+  - evidence-2
+- id: p1633970780-3
+  call: '0x9890de74337228ffbef0a4d512ea1e77d8e97d61'
+  fn: modulesAndThreshold(bytes)(address[],uint8)
+  args:
+  - '0x030000000161646a5c0000c0d97e55581082cb5e94d294786286b7b82d148c762009aa3ca109aa073d0000000100000000000000000000000067899664446ccfadf75e0d3f5668be262acd1069'
+  is:
+  - - '0x123039db6c480f8383e2c6bc6e164233aac94f88'
+    - '0x5777ee08c03e71a7381166d263bd67319a323adf'
+  - 2
+  says: 'module 0x9890de74 needs 2 of 2 modules: 0x123039db, 0x5777ee08'
+  for:
+  - what
+  - evidence-2
+- id: p1633970780-4
+  call: '0x123039db6c480f8383e2c6bc6e164233aac94f88'
+  fn: paused()(bool)
+  is: false
+  says: pausable module 0x123039db is not paused, so it passes
+  for:
+  - notes
+- id: p1633970780-5
+  call: '0x5777ee08c03e71a7381166d263bd67319a323adf'
+  fn: route(bytes)(address)
+  args:
+  - '0x030000000161646a5c0000c0d97e55581082cb5e94d294786286b7b82d148c762009aa3ca109aa073d0000000100000000000000000000000067899664446ccfadf75e0d3f5668be262acd1069'
+  is: '0x7954665de081393266ce512464635ae49193667b'
+  says: routing module 0x5777ee08 sends a domain-1633970780 message to 0x7954665d
+  for:
+  - what
+  - evidence-2
+- id: p1633970780-6
+  call: '0x7954665de081393266ce512464635ae49193667b'
+  fn: modulesAndThreshold(bytes)(address[],uint8)
+  args:
+  - '0x030000000161646a5c0000c0d97e55581082cb5e94d294786286b7b82d148c762009aa3ca109aa073d0000000100000000000000000000000067899664446ccfadf75e0d3f5668be262acd1069'
+  is:
+  - - '0x35d1bb6d2f02c2d028faac590b4986ee99ded6cb'
+    - '0xe50d5fc69b9eda8697d1d4233796971503f62943'
+  - 1
+  says: 'module 0x7954665d needs 1 of 2 modules: 0x35d1bb6d, 0xe50d5fc6'
+  for:
+  - what
+  - evidence-2
+- id: p1633970780-7
+  call: '0x35d1bb6d2f02c2d028faac590b4986ee99ded6cb'
+  fn: validatorsAndThreshold(bytes)(address[],uint8)
+  args:
+  - '0x030000000161646a5c0000c0d97e55581082cb5e94d294786286b7b82d148c762009aa3ca109aa073d0000000100000000000000000000000067899664446ccfadf75e0d3f5668be262acd1069'
+  is:
+  - - '0x4f977a59fdc2d9e39f6d780a84d5b4add1495a36'
+    - '0xa5962efa3ec138bf7ca8f7fde86b7ee32e24bf03'
+    - '0xc61209c6b133791c729d0cbe49d6da96c30a515f'
+  - 2
+  says: multisig module 0x35d1bb6d needs 2 of its 3 validators
+  for:
+  - what
+  - evidence-2
+  - justification
+- id: p1633970780-7-code
+  bytecode: '0x35d1bb6d2f02c2d028faac590b4986ee99ded6cb'
+  has: 735371942d3ed75b10d77f0f4184ddc85cc35a14205af4
+  says: module 0x35d1bb6d delegates to the multisig code 0x5371942d
+  for:
+  - notes
+- id: p1633970780-8
+  call: '0xe50d5fc69b9eda8697d1d4233796971503f62943'
+  fn: validatorsAndThreshold(bytes)(address[],uint8)
+  args:
+  - '0x030000000161646a5c0000c0d97e55581082cb5e94d294786286b7b82d148c762009aa3ca109aa073d0000000100000000000000000000000067899664446ccfadf75e0d3f5668be262acd1069'
+  is:
+  - - '0x4f977a59fdc2d9e39f6d780a84d5b4add1495a36'
+    - '0xa5962efa3ec138bf7ca8f7fde86b7ee32e24bf03'
+    - '0xc61209c6b133791c729d0cbe49d6da96c30a515f'
+  - 2
+  says: multisig module 0xe50d5fc6 needs 2 of its 3 validators
+  for:
+  - what
+  - evidence-2
+  - justification
+- id: p1633970780-8-code
+  bytecode: '0xe50d5fc69b9eda8697d1d4233796971503f62943'
+  has: 73d4dacca08737d2a910b4ad401f805f83d0c170f35af4
+  says: module 0xe50d5fc6 delegates to the multisig code 0xd4dacca0
+  for:
+  - notes
+- id: p1633970780-10
+  call: '0x52d10c47e9e4a20e4561271a8440e32c44c00f45'
+  fn: paused()(bool)
+  is: false
+  says: pausable module 0x52d10c47 is not paused, so it passes
+  for:
+  - notes
+- id: g-domains
+  call: '0x67899664446ccfadf75e0d3f5668be262acd1069'
+  fn: domains()(uint32[])
+  says: the route enrolls 4 origin domains
+  is:
+  - '42161'
+  - '8453'
+  - '1633970780'
+  - '1399811149'
+  for:
+  - what
+  - evidence-1
+  - notes
+- id: g-owner-threshold
+  call: '0x995a921d333029512aa166885856c8af760e9381'
+  fn: getThreshold()(uint256)
+  says: the route owner 0x995a921d is a Safe that needs 2 of its 3 owners
+  is: 2
+  for:
+  - notes
+- id: g-admin-owner
+  call: '0x568c65bbdaf08e0cce564db8a9e9fcac90f5edda'
+  fn: owner()(address)
+  says: the proxy admin is owned by the same owner 0x995a921d, which can upgrade the route
+  is: '0x995a921d333029512aa166885856c8af760e9381'
+  for:
+  - notes
+- id: g-mailbox-owner
+  call: '0xc005dc82818d67af737725bd4bf75435d065d239'
+  fn: owner()(address)
+  says: the Mailbox, which sets the default module, is owned by 0x562dfaac
+  is: '0x562dfaac27a84be6c96273f5c9594da1681c0da7'
+  for:
+  - notes
+- id: g-mailbox-threshold
+  call: '0x562dfaac27a84be6c96273f5c9594da1681c0da7'
+  fn: getThreshold()(uint256)
+  says: the Mailbox owner 0x562dfaac is a Safe needing 6 owners
+  is: 6
+  for:
+  - notes
+- id: g-default-routing-owner
+  call: '0x5777ee08c03e71a7381166d263bd67319a323adf'
+  fn: owner()(address)
+  says: the default routing module 0x5777ee08, which picks each origin's validator set, is owned by the Mailbox owner
+  is: '0x562dfaac27a84be6c96273f5c9594da1681c0da7'
+  for:
+  - notes
+- id: g-pauser
+  call: '0x123039db6c480f8383e2c6bc6e164233aac94f88'
+  fn: owner()(address)
+  says: the default path's pausable module 0x123039db is owned by 0x60cc386c, which can pause it
+  is: '0x60cc386c85717cb51c2827a75e14826883df5da4'
+  for:
+  - notes
+- id: g-pauser-eoa
+  code: '0x60cc386c85717cb51c2827a75e14826883df5da4'
+  is: empty
+  says: the pauser 0x60cc386c is an account without code
+  for:
+  - notes
+
+- id: g-blacklist-owner
+  call: '0x435e9f0e54af1e0c37a6075233059f7625f2cfc9'
+  fn: owner()(address)
+  is: '0x995a921d333029512aa166885856c8af760e9381'
+  says: the blacklist module 0x435e9f0e is owned by the route's Safe
+  for:
+  - notes
+- id: g-own-pauser
+  call: '0x52d10c47e9e4a20e4561271a8440e32c44c00f45'
+  fn: owner()(address)
+  is: '0x60cc386c85717cb51c2827a75e14826883df5da4'
+  says: the route's own pausable module 0x52d10c47 has the same owner as the default one
+  for:
+  - notes
 sources:
 - who: "casparschwa:T-01a26d95-1c32-75d0-b6c0-99ee58636d99"
   date: 2026-12-13
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks show the 3-of-3 module passes a domain-1633970780 message on a 2-of-3 ECDSA multisig; blacklist and pause gates pass; handle pays USDC held; route Safe owns the setter."
+  claims: "6c46cb1f7d27ada241d02edc51f31e708e1a218c3907ca1e65cc889666f1dc9d"
 related:
 - contract-5eb42b1b-hyperlane-multisig-ism-validators
 - contract-eb2a48dd-hyperlane-multisig-ism-validators
@@ -292,19 +499,19 @@ related:
 
 ## What happens
 
-This Hyperlane warp route holds about 193,828 USDC as collateral and pays it to the recipient of a transfer message. Its module adds a blacklist and a pause gate, but a Base message still passes when 3 of 5 validators sign with ECDSA, so three forged keys can release it.
+This Hyperlane warp route holds about 193,828 USDC as collateral and pays it to the recipient of a transfer message. Its module adds a blacklist and a pause gate, but a message from domain 1633970780 still passes when 2 of 3 validators sign with ECDSA, so two forged keys can release it.
 
 ## Evidence
 
-- The [route](https://etherscan.io/address/0x8cfec459f62055ed3104a577c6613522c10b55c4#code) pays its collateral to the recipient in a message the [Mailbox](https://etherscan.io/address/0x7b4d881c122a5e61adcffb56a2e3ce9927d53455#code) delivers, and has a router enrolled on Base.
-- For a Base message its 3-of-3 module reaches the Mailbox default and the [3-of-5 multisig](https://etherscan.io/address/0x5eb42b1b45c70b56a4d5f4d7cd874b5863933bd5), checking [ECDSA](https://etherscan.io/address/0xd4dacca08737d2a910b4ad401f805f83d0c170f3#code) signatures.
+- The [route](https://etherscan.io/address/0x8cfec459f62055ed3104a577c6613522c10b55c4#code) pays its collateral to the recipient in a message the [Mailbox](https://etherscan.io/address/0x7b4d881c122a5e61adcffb56a2e3ce9927d53455#code) delivers, and has routers enrolled on four origins, domain 1633970780 and Base among them.
+- For a domain-1633970780 message its 3-of-3 module reaches the Mailbox default and [a 2-of-3 multisig](https://etherscan.io/address/0xe50d5fc69b9eda8697d1d4233796971503f62943), checking [ECDSA](https://etherscan.io/address/0xd4dacca08737d2a910b4ad401f805f83d0c170f3#code) signatures.
 - It holds about 193,828 [USDC](https://etherscan.io/token/0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48?a=0x67899664446ccfadf75e0d3f5668be262acd1069).
 
 ## Reviewer notes
 
 ### Mechanism
 
-Mailbox.process requires recipientIsm(recipient).verify(metadata, message), then calls handle. Router.handle is onlyMailbox and requires the origin's enrolled router as sender; TokenRouter._handle decodes recipient and amount and the collateral transfer pays them from the route's balance. Path: domain 8453: 0xa076bf16 (3 of 3), 0x3ede2f2e (routing), 0x9890de74 (2 of 2), 0x123039db (gate, passes), 0x5777ee08 (routing), 0x53718f08 (1 of 2), 0x5eb42b1b (3-of-5 multisig), 0xeb2a48dd (3-of-5 multisig), 0x435e9f0e (gate, passes), 0x52d10c47 (gate, passes). The blacklist module 0x435e9f0e (unverified; its dispatcher has blacklistedIds and blacklist) rejects only ids its owner listed, so a new forged message passes it; the pausable modules are not paused. Each multisig module recovers validator signatures with ECDSA; a forger who holds a threshold of keys signs a checkpoint for any message, sender included. The route's owner 0x995a921d can set another security module, which is the fix once a post-quantum verifier exists.
+Mailbox.process requires recipientIsm(recipient).verify(metadata, message), then calls handle. Router.handle is onlyMailbox and requires the origin's enrolled router as sender; TokenRouter._handle decodes recipient and amount and the collateral transfer pays them from the route's balance. Paths: domain 1633970780: as below to 0x5777ee08, then 0x7954665d (1 of 2), 0x35d1bb6d and 0xe50d5fc6 (2-of-3 multisigs); domain 8453: 0xa076bf16 (3 of 3), 0x3ede2f2e (routing), 0x9890de74 (2 of 2), 0x123039db (gate, passes), 0x5777ee08 (routing), 0x53718f08 (1 of 2), 0x5eb42b1b (3-of-5 multisig), 0xeb2a48dd (3-of-5 multisig), 0x435e9f0e (gate, passes), 0x52d10c47 (gate, passes). The blacklist module 0x435e9f0e (unverified; its dispatcher has blacklistedIds and blacklist) rejects only ids its owner listed, so a new forged message passes it; the pausable modules are not paused. Each multisig module recovers validator signatures with ECDSA; a forger who holds a threshold of keys signs a checkpoint for any message, sender included. The route's owner 0x995a921d can set another security module, which is the fix once a post-quantum verifier exists. Guards: 0x3ede2f2e sends these origins to the Mailbox default; the Mailbox owner 0x562dfaac (a Safe needing 6) owns the default and its routing module 0x5777ee08; both pause gates belong to 0x60cc386c, an account without code; the route's Safe (2 of 3) owns the blacklist and the proxy admin. The path is live.
 
 ### Checks
 
@@ -316,10 +523,11 @@ Mailbox.process requires recipientIsm(recipient).verify(metadata, message), then
 - value at block 26,590,000: 0.00 ETH + 1 priced token = $193,807
 - Read with a message from each listed domain: version 3, sender the enrolled router, recipient the route; the routing modules decide by origin.
 - The blacklist module's role is read from its selectors (blacklistedIds(bytes32), blacklist(bytes32[])), not from verified source.
-- Only the Base path is read; the route also enrolls domains 42161, 1633970780 and 1399811149, whose sets are not read here.
+- Every enrolled origin was read with its router as sender: domain 1633970780 needs the fewest keys, two; 42161, Base and 1399811149 three.
 - Rated MEDIUM like the sibling routes: the owner's setting is the fix, but it needs a post-quantum verifier that does not exist yet.
 
 ### History
 
 - 2026-12-13: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-13: judgment and checks written (casparschwa:T-01a26d95-1c32-75d0-b6c0-99ee58636d99).
+- 2026-12-13: #2332 (parithosh:01a257b2-46d3): read all four origins: domain 1633970780 passes on 2 of 3 keys, fewer than the Base set the card named; title, what, evidence, justification and action now name it. Guards read (checks g-*). Confirmed.
