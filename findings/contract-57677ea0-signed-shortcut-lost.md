@@ -19,7 +19,6 @@ contract:
   admin: '0x0e58619510a9fb77b45e317f2298939832cfd235'
 value:
   usd: 0
-  whose: users
   basis: held
 activity:
   txs_90d: 7
@@ -42,7 +41,6 @@ checks:
   says: the supply is not zero, so there are votes to delegate
   for:
   - what
-  - whose
 - id: sigsel
   selector: '0x57677ea04ba58529fbf4ca8e5e860b37d33e88b4'
   fn: delegateBySig(address,uint256,uint256,uint8,bytes32,bytes32)
@@ -148,7 +146,7 @@ checks:
   is: 8922850610190708112768090
   says: this account holds tokens
   for:
-  - whose
+  - notes
 - id: direct
   call: '0x57677ea04ba58529fbf4ca8e5e860b37d33e88b4'
   fn: delegate(address)()
@@ -178,19 +176,15 @@ reviews:
   by: ai-assisted
   verdict: confirmed
   rating: INFORMATIONAL
-  note: 're-rated: PQ-19, INFORMATIONAL (was LOW): unverified token whose delegateBySig recovers the signer with
-    ECDSA (the bound check ties the recovered key to the account whose nonce is read; no isValidSignature entry
-    in the code); a holder''s own delegate call still works; the signed path is live (a fresh signature passes nonce
-    and expiry; no paused() function). Evidence: bytecode (unverified code), a candidate. Reader correction after
-    the reviewer''s rejection (unproven): the sentence ''asks no ERC-1271 contract'' was narrowed to the absent
-    selector and the bound check, and the stub check (which reverts on the nonce first) was dropped; the refuter
-    agreed on the draft before that edit, with no objections.'
+  note: 're-rated: Re-settled after the lead''s correction (#2282): whose describes value.usd by its basis; this
+    address holds nothing, so whose is empty and the supply read no longer backs it; the text and the other checks
+    are as the earlier accepted draft; a new reviewer verdict is recorded.'
 - who: "reader-86"
   date: 2026-12-13
   by: ai-assisted
   verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: Narrowed claims hold: sigsel/directsel present, no1271 selector absent, validsig/bound/expiry show a live ECDSA path keyed to the recovered signer, direct delegate works from a holder; PQ-19 fits."
-  claims: "96f1d353ea2893fce254cb9d14e1b568f5f10f200b74ef62304b4368282a18ac"
+  note: "tools/verify_card.py, another model, from --prepare: name, delegateBySig/delegate selectors, absent isValidSignature, nonce/expiry guards, no paused(), and direct delegate from a holder are each read by a passing check; path stated live"
+  claims: "5e158644e0adaabbb5a5bfb0eb8a8a21d525364d15abc9721a9b8bc94f4026e9"
 related: []
 ---
 

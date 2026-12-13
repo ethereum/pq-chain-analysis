@@ -21,6 +21,7 @@ contract:
   upgradeable: 'no'
 value:
   usd: 33208972
+  whose: users
   basis: held
 activity:
   txs_90d: 8311
@@ -233,6 +234,14 @@ checks:
   says: the wallet holds 5,506.58 ETH
   for:
   - notes
+- id: whose
+  source: '0xe8e847cf573fc8ed75621660a36affd18c543d7e'
+  file: FlattenedWalletSimple.sol
+  line: 382
+  has: '(bool success, ) = toAddress.call{ value: value }(data);'
+  says: the wallet sends its held value only to the address its signers approve, so its funds are the owners'
+  for:
+  - whose
 sources:
 - study: top-callers-classification
   who: hand classification (Claude Opus agents reading verified source and bytecode)
@@ -270,6 +279,12 @@ reviews:
     the funds to a wallet that takes post-quantum signers. Author A-100ae042; refuter R-100ae042 agreed with no
     objection; the reader changed nothing. The refuter''s remark, that the header says activity is not established
     while the dossier counts 8,311 calling transactions in 90 days, is a gap of the renderer, not of this card.'
+- who: "skylenet:T-01a26d6e-b342-73c9-916e-f51c5f3dc32d, DeepSeek"
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: whose=users holds: the wallet sends its held value only to the address its signers approve, so its funds are the owners', and the new check re-ran ok at the block; the rest of the card is unchanged and its checks re-ran ok."
+  claims: "c5e029452220c72b483e2b467b31205d225f9f07d16d160c37fc91a998baf958"
 related: []
 ---
 
@@ -304,3 +319,4 @@ sendMultiSig, sendMultiSigToken and sendMultiSigBatch are onlySigner (msg.sender
 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-13: whose: users (task #2283).

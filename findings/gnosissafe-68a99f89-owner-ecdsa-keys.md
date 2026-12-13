@@ -20,6 +20,7 @@ contract:
   upgradeable: 'yes'
 value:
   usd: 1971469
+  whose: users
   basis: held
 activity: {}
 impact: funds-loss
@@ -141,6 +142,7 @@ checks:
   - evidence-2
   - justification
   - what
+  - whose
 - id: modules
   call: '0x68a99f89e475a078645f4bac491360afe255dff1'
   fn: getModules()(address[])
@@ -265,6 +267,12 @@ reviews:
     Fix: Swap each owner with swapOwner for a post-quantum signer contract that answers the legacy isValidSignature(bytes,bytes).
     One refuter agrees on the current card with no objection (D-029: a second refuter only for removals); Claude
     read the card and the answer.'
+- who: "skylenet:T-01a26d6e-b342-73c9-916e-f51c5f3dc32d, DeepSeek"
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: whose=users holds: four owner approvals execute a transaction, and the new check re-ran ok at the block; the rest of the card is unchanged and its checks re-ran ok."
+  claims: "6984ddae1948a56e3b08744a5b1f6efca8fb03081219cd9eecdb8d4026f9e53f"
 related: []
 ---
 
@@ -299,3 +307,4 @@ execTransaction (lines 774-817) hashes the Safe transaction with the current non
 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-13: whose: users (task #2283).

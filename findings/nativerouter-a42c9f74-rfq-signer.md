@@ -21,6 +21,7 @@ contract:
   admin: '0x83fc28e6962e41e38f7854308eff827e3f6b906b'
 value:
   usd: 0
+  whose: users
   basis: held
 activity:
   txs_90d: 0
@@ -76,6 +77,14 @@ checks:
   says: Recovered address must be in the signers whitelist.
   for:
   - evidence-1
+- id: whose
+  source: '0xa42c9f74ac8cb3d957ec1bd1c96b9ccecc1950aa'
+  file: src/NativeRouter.sol
+  line: 120
+  has: NativeRFQPool(payable(quote.pool)).tradeRFQT(effectiveSellerTokenAmount, quote);
+  says: the router hands the verified quote to the pool, which settles the trade from its own funds
+  for:
+  - whose
 sources:
 - study: top-callers-classification
   who: hand classification (Claude Opus agents reading verified source and bytecode)
@@ -89,7 +98,13 @@ sources:
   by: ai-assisted
   verdict: confirmed
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "skylenet:T-01a26d6e-b342-73c9-916e-f51c5f3dc32d, DeepSeek"
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: whose=users holds: the router hands the verified quote to the pool, which settles the trade from its own funds, and the new check re-ran ok at the block; the rest of the card is unchanged and its checks re-ran ok."
+  claims: "360049ae079dea6facaccf35838cae73aa63532a4523549862ca93c6b57841c5"
 related: []
 ---
 
@@ -119,3 +134,4 @@ NativeRouter.tradeRFQT (line 81, whenNotPaused) calls _verifyRFQSignature (297-3
 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-13: whose: users (task #2283).

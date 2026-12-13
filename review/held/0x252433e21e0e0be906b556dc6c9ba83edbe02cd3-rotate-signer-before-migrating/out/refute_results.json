@@ -1,0 +1,116 @@
+[
+ {
+  "id": "impl-slot",
+  "says": "the proxy's EIP-1967 implementation slot points at 0x69cf9d7f, the code I disassembled",
+  "status": "ok",
+  "found": "0x00000000000000000000000069cf9d7fcc0acfce00dd97b8ca1a14073675fa8c"
+ },
+ {
+  "id": "cmp-bytes",
+  "says": "the settle path EQs the recovered address against the stored signer (sload(3), code 0x133e-0x1340) and reverts 0x10c74b03 on mismatch",
+  "status": "ok",
+  "found": "present in 14,918 bytes"
+ },
+ {
+  "id": "no-1271-mine",
+  "says": "the ERC-1271 selector is nowhere in the implementation, so a signer with code has no alternative acceptance path",
+  "status": "ok",
+  "found": "absent in 14,918 bytes"
+ },
+ {
+  "id": "recover-gas",
+  "says": "the recovery's staticcall is given gas() (OZ ECDSA at 0x1232-0x1238), so no fixed gas budget sits on the settle path",
+  "status": "ok",
+  "found": "present in 14,918 bytes"
+ },
+ {
+  "id": "owner-settle-mismatch",
+  "says": "settle called from the owner with another key's signature still reverts SignerMismatch, so the owner path enforces the stored signer's signature too",
+  "status": "ok",
+  "found": "reverted (eth_call: {'data': '0x10c74b03', 'code': 3, 'message': 'execution reverted'})"
+ },
+ {
+  "id": "signer-mine",
+  "says": "the report signer the controller stores at the block",
+  "status": "ok",
+  "found": "0x686103772635b9930529b4525685b1b2898c392d"
+ },
+ {
+  "id": "bot-mine",
+  "says": "the same account is the controller's bot address, so the live settle calls came from it",
+  "status": "ok",
+  "found": "0x686103772635b9930529b4525685b1b2898c392d"
+ },
+ {
+  "id": "signer-code-mine",
+  "says": "the signer account holds no code at the block (the notice's condition has not happened yet)",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "slot3-mine",
+  "says": "the report-signer storage slot the settle compares against holds the same account the getter returns",
+  "status": "ok",
+  "found": "0x000000000000000000000000686103772635b9930529b4525685b1b2898c392d"
+ },
+ {
+  "id": "owner-safe-mine",
+  "says": "the owner is a 3-of-2 Safe with three live owner keys, so rotation is available",
+  "status": "ok",
+  "found": "('0x1e5cf3bc8680d28302c17a70ec59b24bbf8d7d87', '0x937cbd4a6036760c6174a6f5a662f24e9a74af00', '0x4a65f3b956ce246ccb1b827022e566ed376b20d5')"
+ },
+ {
+  "id": "threshold-mine",
+  "says": "the owner Safe needs 2 of 3 signatures to act",
+  "status": "ok",
+  "found": "2"
+ },
+ {
+  "id": "rotate-guard-mine",
+  "says": "setReportSigner reverts OwnableUnauthorizedAccount for a non-owner, so only the owner can replace the stored signer",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted', 'data': '0x118cdaa70000000000000000000000000000000000000000000000000000000000000001'})"
+ },
+ {
+  "id": "rotate-ok-mine",
+  "says": "the same call simulated from the owner passes, so the owner can rotate the report signer",
+  "status": "ok",
+  "found": "0x"
+ },
+ {
+  "id": "unpaused-mine",
+  "says": "the controller is not paused at the block, so the signed path is open",
+  "status": "ok",
+  "found": "False"
+ },
+ {
+  "id": "live-mine",
+  "says": "the bot's real settle ran to this controller and succeeded at block 26,434,928",
+  "status": "ok",
+  "found": "block 26,434,928, to 0x252433e21e0e0be906b556dc6c9ba83edbe02cd3, succeeded"
+ },
+ {
+  "id": "wired-mine",
+  "says": "the live vault settles through this controller",
+  "status": "ok",
+  "found": "0x252433e21e0e0be906b556dc6c9ba83edbe02cd3"
+ },
+ {
+  "id": "held-mine",
+  "says": "the USDb the vault holds for its depositors at the block",
+  "status": "ok",
+  "found": "107795557489000000000000"
+ },
+ {
+  "id": "share-symbol-mine",
+  "says": "the vault's shares are the sUSDb token",
+  "status": "ok",
+  "found": "sUSDb"
+ },
+ {
+  "id": "project-mine",
+  "says": "the wired vault's on-chain name names the Brighter project",
+  "status": "ok",
+  "found": "Brighter Vault"
+ }
+]

@@ -21,6 +21,7 @@ contract:
   copies: 1
 value:
   usd: 20105977
+  whose: users
   basis: held
 activity:
   txs_90d: 7
@@ -67,6 +68,14 @@ checks:
   says: The recovered address must be a registered owner.
   for:
   - what
+- id: whose
+  call: '0x2291f52bddc937b5b840d15e551e1da8c80c2b3c'
+  fn: getThreshold()(uint256)
+  args: []
+  is: '1'
+  says: the Safe moves what it holds only with its owners' threshold of approvals, so its funds are the owners'
+  for:
+  - whose
 sources:
 - study: top-callers-classification
   who: hand classification (Claude Opus agents reading verified source and bytecode)
@@ -87,7 +96,13 @@ sources:
   verdict: confirmed
   rating: ''
   pattern: PQ-12
-reviews: []
+reviews:
+- who: "skylenet:T-01a26d6e-b342-73c9-916e-f51c5f3dc32d, DeepSeek"
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: whose=users holds: the Safe moves what it holds only with its owners' threshold of approvals, so its funds are the owners', and the new check re-ran ok at the block; the rest of the card is unchanged and its checks re-ran ok."
+  claims: "44fce3354aa11568aa1857ccd84ea994506169430c966d8dd4fcd274a3eb00dd"
 related: []
 ---
 
@@ -117,3 +132,4 @@ Proxy 0x2291f52b… delegates to Safe 1.4.1 singleton 0x41675c09…. execTransac
 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-13: whose: users (task #2283).

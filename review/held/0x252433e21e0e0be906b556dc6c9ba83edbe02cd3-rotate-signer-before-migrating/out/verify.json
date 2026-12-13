@@ -1,0 +1,11 @@
+{
+ "verdict": "accept",
+ "class": "",
+ "reason": "Every claim re-ran ok at the block: the settle signature recovers to the stored report signer, the probes exercise the compare and the end-to-end settle, and the owner's rotate path passes while others are refused.",
+ "notes": [
+  "Demoted to candidate per the gate: a card added in review must be confirmed later by someone other than its filer."
+ ],
+ "claims": "7c0ea7d203b56f346c5a95e58b73cbebc57e73dc4d2fcd3a63e6123dae063e59",
+ "model": "another model, from --prepare",
+ "at": "2026-12-13T09:58:48Z"
+}

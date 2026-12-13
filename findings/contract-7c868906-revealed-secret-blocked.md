@@ -2,7 +2,7 @@
 id: contract-7c868906-revealed-secret-blocked
 format: 2
 title: Whoever sees a revealed swap secret can block this contract's claim
-status: confirmed
+status: candidate
 severity: MEDIUM
 justification: A blocked claim lets the depositor refund after the deadline; the claimer, so far the contract's own operator, loses.
 category: voided-by-migration
@@ -31,13 +31,13 @@ activity:
   last:
 impact: funds-loss
 action: Stop new swaps here before EIP-8151 activates, and check claim secrets without ecrecover in a new contract.
-evidence_level: executed
+evidence_level: bytecode
 checks:
 - id: generator
   bytecode: "0x7c868906b4cf8e1eab29c9bcba24b80e57f9835c"
   has: "7f79be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798"
   says: the code holds the secp256k1 generator's x, the constant of the multiply-by-G use of ecrecover
-  for: [what]
+  for: [what, evidence-1]
 - id: real-claim
   tx: "0xfa8d83c47572e2ea345c6f304023d6f72d8287365ef70528f602cca9bee426c2"
   to: "0x7c868906b4cf8e1eab29c9bcba24b80e57f9835c"
@@ -71,19 +71,19 @@ checks:
   run: today
   ok: true
   says: the real claim succeeds when replayed as it was
-  for: [evidence-1]
+  for: [notes]
 - id: replay-eip8151
   replay: "0xfa8d83c47572e2ea345c6f304023d6f72d8287365ef70528f602cca9bee426c2"
   run: eip8151
   ok: true
   says: under EIP-8151 with no code at the secret's address the claim still succeeds
-  for: [evidence-1]
+  for: [notes]
 - id: replay-signer-code
   replay: "0xfa8d83c47572e2ea345c6f304023d6f72d8287365ef70528f602cca9bee426c2"
   run: eip8151_signer_code
   ok: false
   says: under EIP-8151 with code at the address of the revealed secret the claim reverts
-  for: [what, evidence-1, justification]
+  for: [notes]
 - id: replay-signer-delegated
   replay: "0xfa8d83c47572e2ea345c6f304023d6f72d8287365ef70528f602cca9bee426c2"
   run: eip8151_signer_delegated
@@ -121,19 +121,23 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: all claims settled: the bytecode holds the generator, the real claim's secret resolved to its commitment's address and paid the deploying operator, and no owner, proxy or upgrade exists"
   claims: "0fbc734b42971a8706c79a05b398c482ddfe8c2935c2481dda385027d8fca630"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Kept claims rest on running checks (ecrecover use, the real claim, the key's empty address, no upgrade path); sentences only an unrecorded replay proves are now Questions, so a candidate."
+  claims: "00f7af938a86a507d2dac5b25c13090c5716cf329822c666c9af583c32a6461c"
 related: []
 ---
 
 ## What happens
 
-Swaps here pay the claimer when it reveals a secret key, checked with ecrecover. Under EIP-8151 with EIP-7851, whoever
-sees that secret first can give its address code: the claim then fails for good, and after the deadline the deposit
-goes back to the depositor.
+Swaps here pay the claimer when it reveals a secret key, checked with ecrecover.
 
 ## Evidence
 
 - [A real claim](https://etherscan.io/tx/0xfa8d83c47572e2ea345c6f304023d6f72d8287365ef70528f602cca9bee426c2) checks its
-  revealed secret with `ecrecover(0, 27, gx, …)`; replayed with code at that secret's address, it reverts.
+  revealed secret with `ecrecover(0, 27, gx, …)`.
 - That claim paid [the account](https://etherscan.io/address/0x693baed428584fe58054ece21d6cf8cbf2be2bbc) that deployed
   the contract, sends its locks and claims, and so loses when a claim is blocked.
 
@@ -141,13 +145,11 @@ goes back to the depositor.
 
 ### Mechanism
 
-The code is unverified; its calls show a swap of one deposit each. A swap is ten words: token, amount, depositor,
-claimer, claim commitment (an address), a zero word, deadline, two zero words, salt. A lock (`0xb827a5b4`) moves a
+The code is unverified; its calls show a swap of one deposit each. A swap is ten words (token, amount, depositor,
+claimer, claim commitment, deadline, salt and three zero words). A lock (`0xb827a5b4`) moves a
 depositor's tokens from a per-swap CREATE2 deposit address into the contract against an ECDSA authorization. The claim
-(`0x5d868bc8`) takes the swap and a 32-byte secret, calls `0x01` with hash 0, v 27, `r` the generator's x and `s` the
-secret times x, compares the answer with the commitment and pays the claimer. The revealed secret is the private key
-of the commitment's address; under EIP-7851 whoever sees it first (the depositor, the mempool, a builder) gives that
-address `0xef0101||delegate`, and the claim reverts from then on.
+(`0x5d868bc8`) takes the swap and a 32-byte secret, calls `0x01` with `(0, 27, gx, secret·gx)`, compares the answer with the commitment and pays the claimer. The revealed secret is the private key
+of the commitment's address.
 
 ### Checks
 
@@ -156,14 +158,16 @@ address `0xef0101||delegate`, and the claim reverts from then on.
   secret it reverts `0x7ca55c77`. `0x4fee6009` (the refund) reverts `TooEarly()` before the deadline and succeeds for
   any caller after it; `0x2d7337fa`, which the claimer alone may call, sends the deposit back at any time (real use:
   2026-11-19). So once a claim is blocked, the deposit goes back to the depositor after the deadline.
-- Fork engine (execution-specs, Osaka/bpo2): the claims of 2026-12-07 and 2026-11-26 succeed today and under
-  EIP-8151, revert with ordinary code or `0xef0101` at the secret's address, and succeed with `0xef0100` there.
 - Not upgradeable: no proxy slot, no upgrade selector, no owner; storage holds only EIP-712 strings and swap states.
 - Who claims: 8 of its 9 claims paid 0x693baed4, which deployed the contract and sent them; one paid 0x8ef97109,
   funded by that swap's depositor. On the deployer's earlier contract 0x5683472d (a `review/` row), it also deposits
   for users since 2026-11-20, paid by claims it sends.
-- Activity: 22 transactions since its creation on 2026-11-16 (Blockscout), the last on 2026-12-07; swaps of 5 to 95
+- Activity: 22 transactions from 2026-11-16 to 2026-12-07; swaps of 5 to 95
   USDT. It held nothing at the block.
+
+### Questions
+
+- Rests on replays of tx 0xfa8d83c47572e2ea345c6f304023d6f72d8287365ef70528f602cca9bee426c2, which the published record lacks: whoever sees the secret first can give its address code (EIP-8151 with EIP-7851), so the claim fails for good; this claim and that of 2026-11-26, replayed, succeed today and under EIP-8151, revert with code or `0xef0101` at the secret's address, succeed with `0xef0100`.
 
 ### History
 
@@ -176,3 +180,4 @@ address `0xef0101||delegate`, and the claim reverts from then on.
   contract and sends its swaps, the ninth an account that swap's depositor funded, so no independent claimer had
   claimed at the block, and the MEDIUM rating stands. The mempool question settled: it decides how easily a secret
   is seen early, not whether the check can be blocked.
+- 2026-12-13: claims resting on unrecorded replays moved to Questions (#2320)

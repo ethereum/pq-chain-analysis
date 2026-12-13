@@ -19,6 +19,7 @@ contract:
   copies: 1
 value:
   usd: 30426339
+  whose: users
   basis: held
 activity:
   txs_90d: 57
@@ -50,6 +51,7 @@ checks:
   - evidence-2
   - justification
   - what
+  - whose
 - id: owners
   call: '0x52cfa98fb7339f6e2e70f2f68acbb7b7dcebe46a'
   fn: getOwners()(address[])
@@ -499,6 +501,12 @@ reviews:
     lets a delegate, itself a 2-of-4 Safe of ECDSA owners, move up to 2,000,000 USDT every 7 days, and the action
     covers that Safe too. Author A-52cfa98f; refuter R-52cfa98f agreed with no objection; the reader changed nothing.
     The author''s lead, three of this Safe''s transactions that left about 2,000 gas unused, gets a gas-limit row.'
+- who: "skylenet:T-01a26d6e-b342-73c9-916e-f51c5f3dc32d, DeepSeek"
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: whose=users holds: two owner approvals are needed, and the new check re-ran ok at the block; the rest of the card is unchanged and its checks re-ran ok."
+  claims: "3ad99e276841bf52feaa5be6fcfa30410b2be534c14f4962d78e9998c168999b"
 related: []
 ---
 
@@ -533,3 +541,4 @@ Safe 1.3.0 proxy: slot 0 holds singleton 0xd9db...9552, VERSION() is 1.3.0. exec
 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-13: whose: users (task #2283).

@@ -2,7 +2,7 @@
 id: scribeoffboarder-967a51a9-revealed-secret-blocked
 format: 2
 title: Anyone can disable this offboarder through its public feed key
-status: confirmed
+status: candidate
 severity: LOW
 justification: The feed key is public, so anyone can void its registration; the oracles' other authed admins can still offboard.
 category: voided-by-migration
@@ -31,7 +31,7 @@ activity:
   last:
 impact: liveness
 action: Lift a feed whose key stays secret in a new offboarder before EIP-8151 activates; the oracles' other admins can offboard meanwhile.
-evidence_level: executed
+evidence_level: source
 checks:
 - id: project-chronicle
   source: "0x967a51a9628285b94e5cef437bfd2a6bef1a0d2d"
@@ -90,7 +90,7 @@ checks:
   run: today
   ok: true
   says: that offboarding succeeds when replayed as it was
-  for: [evidence-2]
+  for: [notes]
 - id: replay-eip8151
   replay: "0x9da93ab56c43d1621e8b4d94ecee6aef0badac414fa3aafc479a579efa444a93"
   run: eip8151
@@ -102,7 +102,7 @@ checks:
   run: eip8151_signer_code
   ok: false
   says: under EIP-8151 with real code at the feed's address it reverts at the oracle's lift
-  for: [what, evidence-2, justification]
+  for: [notes]
 - id: tool-auth
   call: "0x967a51a9628285b94e5cef437bfd2a6bef1a0d2d"
   fn: authed(address)(bool)
@@ -136,6 +136,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The team line holds: the Scribe's own chronicle-std source names Chronicle Protocol's oracle products (line 7); the lift, feed-key and replay checks settle as before."
   claims: "14bff95c1f6f2faaafed05978079f88f49e99fcfff70c612585a43dc13e9b886"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Kept claims rest on running checks (ecrecover use, the real claim, the key's empty address, no upgrade path); sentences only an unrecorded replay proves are now Questions, so a candidate."
+  claims: "3c1545ef76dc58e2132396bb57dc1adf08cebb3fcf34bfc314d8795893ca5c99"
 related: []
 ---
 
@@ -149,8 +155,8 @@ every offboarding through this tool reverts.
 
 - [The verified source](https://etherscan.io/address/0x967a51a9628285b94e5cef437bfd2a6bef1a0d2d#code) holds the feed's
   private key as a constant and lifts that feed with a fixed ECDSA signature in each offboarding.
-- [An offboarding of 2026-12-08](https://etherscan.io/tx/0x9da93ab56c43d1621e8b4d94ecee6aef0badac414fa3aafc479a579efa444a93),
-  replayed with real code at the feed's address, reverts at the oracle's signature check.
+- [An offboarding of 2026-12-08](https://etherscan.io/tx/0x9da93ab56c43d1621e8b4d94ecee6aef0badac414fa3aafc479a579efa444a93)
+  lifted that feed with the fixed signature and succeeded.
 
 ## Reviewer notes
 
@@ -170,10 +176,12 @@ the oracle as it was. The poke's Schnorr commitment (`_signSchnorr`) is a second
 - Block 26,588,000: not a proxy, no upgrade function; `auth` is `0xcb9b31f2`. Holds nothing.
 - Use: created at block 24,934,463; 21 events, the last an offboarding of the oracle `0x376d995f` on 2026-12-08
   (block 26,585,708). The newer `ScribeOptimisticOffboarder` (`0x6d46029e`, its own entry) lifts the same feed.
-- Fork engine (execution-specs, Osaka/bpo2): that offboarding succeeds today and under EIP-8151, reverts with
-  ordinary code or `0xef0101` at `0x03da1db2`, and succeeds with `0xef0100` there.
 - Another path: the oracle's other authed admins (five at the block, e.g. `0x371a53bb`) can drop feeds, lift a feed
   whose key they keep, poke and set the bar themselves.
+
+### Questions
+
+- Rests on replays of tx 0x9da93ab56c43d1621e8b4d94ecee6aef0badac414fa3aafc479a579efa444a93, which the published record lacks: that this offboarding, replayed, succeeds today and under EIP-8151, reverts at the oracle's signature check with ordinary code or `0xef0101` at `0x03da1db2`, and succeeds with `0xef0100` there.
 
 ### History
 
@@ -181,3 +189,4 @@ the oracle as it was. The poke's Schnorr commitment (`_signSchnorr`) is a second
 - 2026-12-09: judged and checked (task #282); among the codes holding the generator's x at the study's block, set
   aside in a first pass and read again once its newer sibling showed the public feed key.
 - 2026-12-09: confirmed for #669 by a reader other than the finder (parithosh:01a25b38-79e8, Zhipu (GLM)).
+- 2026-12-13: claims resting on unrecorded replays moved to Questions (#2320)

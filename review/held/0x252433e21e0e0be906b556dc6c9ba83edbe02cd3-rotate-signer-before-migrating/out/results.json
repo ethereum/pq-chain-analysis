@@ -1,0 +1,128 @@
+[
+ {
+  "id": "signer",
+  "says": "the report signer the controller stores at the block",
+  "status": "ok",
+  "found": "0x686103772635b9930529b4525685b1b2898c392d"
+ },
+ {
+  "id": "bot",
+  "says": "the same account is the controller's bot address",
+  "status": "ok",
+  "found": "0x686103772635b9930529b4525685b1b2898c392d"
+ },
+ {
+  "id": "signer-eoa",
+  "says": "the signer account holds no code at the block",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "signer-nonce",
+  "says": "the signer account is an active key that has sent transactions",
+  "status": "ok",
+  "found": "1070"
+ },
+ {
+  "id": "owner",
+  "says": "the owner that can replace the stored signer",
+  "status": "ok",
+  "found": "0xb582aa48eb9d0bd58e16dd4e98637161310be280"
+ },
+ {
+  "id": "threshold",
+  "says": "the owner is a multisig that needs 2 of its signatures",
+  "status": "ok",
+  "found": "2"
+ },
+ {
+  "id": "rotate-guard",
+  "says": "setReportSigner reverts OwnableUnauthorizedAccount for a non-owner, so the stored signer can be replaced only through the owner",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted', 'data': '0x118cdaa70000000000000000000000000000000000000000000000000000000000000001'})"
+ },
+ {
+  "id": "rotate-ok",
+  "says": "the same call simulated from the owner passes with no return data, so the owner can rotate the signer",
+  "status": "ok",
+  "found": "0x"
+ },
+ {
+  "id": "gate",
+  "says": "settle refuses callers that are neither the bot nor the owner",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted', 'data': '0xf0f76044'})"
+ },
+ {
+  "id": "recover-probe",
+  "says": "a malformed signature is rejected by the ECDSA recovery on the settle path",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted', 'data': '0xf645eedf'})"
+ },
+ {
+  "id": "mismatch-probe",
+  "says": "a signature from any other key fails the settle's signer compare",
+  "status": "ok",
+  "found": "reverted (eth_call: {'message': 'execution reverted', 'data': '0x10c74b03', 'code': 3})"
+ },
+ {
+  "id": "compare-slot3",
+  "says": "with the compare replaced by a dump of its operands and the signer slot set to a marker, the settle compares against that marker",
+  "status": "ok",
+  "found": "0x00000000000000000000000077c549314cd106c33a6cea854b9bdb1ed6b3dd86000000000000000000000000000000000000000000000000000000000000dead"
+ },
+ {
+  "id": "positive",
+  "says": "with the signer slot pointed at a test key, a settle carrying that key's signature over the message settles end to end",
+  "status": "ok",
+  "found": "0x"
+ },
+ {
+  "id": "live",
+  "says": "the bot's real settle ran through this path and succeeded",
+  "status": "ok",
+  "found": "block 26,434,928, to 0x252433e21e0e0be906b556dc6c9ba83edbe02cd3, succeeded"
+ },
+ {
+  "id": "wired",
+  "says": "the live vault settles through this controller",
+  "status": "ok",
+  "found": "0x252433e21e0e0be906b556dc6c9ba83edbe02cd3"
+ },
+ {
+  "id": "held",
+  "says": "the USDb the vault holds for its depositors at the block",
+  "status": "ok",
+  "found": "107795557489000000000000"
+ },
+ {
+  "id": "share-symbol",
+  "says": "the vault's shares are the sUSDb token",
+  "status": "ok",
+  "found": "sUSDb"
+ },
+ {
+  "id": "unpaused",
+  "says": "the controller is not paused at the block",
+  "status": "ok",
+  "found": "False"
+ },
+ {
+  "id": "erc1271",
+  "says": "the implementation has no ERC-1271 entry for a signer with code",
+  "status": "ok",
+  "found": "absent in 14,918 bytes"
+ },
+ {
+  "id": "storage3",
+  "says": "the report-signer storage slot holds the same account the getter returns",
+  "status": "ok",
+  "found": "0x000000000000000000000000686103772635b9930529b4525685b1b2898c392d"
+ },
+ {
+  "id": "project",
+  "says": "the vault's on-chain name names the Brighter project",
+  "status": "ok",
+  "found": "Brighter Vault"
+ }
+]
