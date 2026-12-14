@@ -2,7 +2,7 @@
 id: morpho-bbbbbbbb-oracle-committee-price-lbtc
 format: 2
 title: "Morpho's LBTC market lends on a RedStone price a quantum computer could forge"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "A forged LBTC price lets a borrower take the market's idle stablecoin; RedStone's Safe can upgrade the feed."
 category: quantum-exposure
@@ -78,8 +78,20 @@ checks:
   call: "0xbbbbbbbbbb9cc5e90e3b3af64bdaf62c37eeffcb"
   data: "0x5c60e39abf02d6c6852fa0b8247d5514d0c91e6c1fbde9a168ac3fd2033028b5ee5ce6d0"
   is: "0x0000000000000000000000000000000000000000000000000000019d83888f4f0000000000000000000000000000000000000000000000001670509b87172ee80000000000000000000000000000000000000000000000000000015eef4789f700000000000000000000000000000000000000000000000012cceb9312605d43000000000000000000000000000000000000000000000000000000006b1aa16b0000000000000000000000000000000000000000000000000000000000000000"
-  says: "the market's supplied and borrowed amounts at the block"
-  for: [notes]
+  says: "the market's supplied and borrowed amounts at the block; the difference is idle suppliers' deposits the market holds"
+  for: [notes, whose]
+- id: market-params-2
+  call: "0xbbbbbbbbbb9cc5e90e3b3af64bdaf62c37eeffcb"
+  data: "0x2c3c91579a22b395719a866a9d99d6717c2c2cc1da5d6d6658abaeb8481fe28ef2ee56b9"
+  is: "0x000000000000000000000000dac17f958d2ee523a2206206994597c13d831ec70000000000000000000000008236a87084f8b84306f72007f36f2618a5634494000000000000000000000000dcc04ffacd7b49035ccdbbba59a5f955944129db000000000000000000000000870ac11d48b15db9a138cf899d20f13f79ba00bc0000000000000000000000000000000000000000000000000bef55718ad60000"
+  says: "the oracle's second market, 0x9a22b395, lends USDT against LBTC at an LLTV of 0.86 with the same oracle"
+  for: [what, notes]
+- id: market-totals-2
+  call: "0xbbbbbbbbbb9cc5e90e3b3af64bdaf62c37eeffcb"
+  data: "0x5c60e39a9a22b395719a866a9d99d6717c2c2cc1da5d6d6658abaeb8481fe28ef2ee56b9"
+  is: "0x000000000000000000000000000000000000000000000000000000000432b37c00000000000000000000000000000000000000000000000000002d93015b420a0000000000000000000000000000000000000000000000000000000000009b9600000000000000000000000000000000000000000000000000000006668574f0000000000000000000000000000000000000000000000000000000006a184fab0000000000000000000000000000000000000000000000000000000000000000"
+  says: "the second market's supplied and borrowed amounts at the block; the difference is idle suppliers' deposits the market holds"
+  for: [notes, whose]
 - id: oracle-feed
   call: "0xdcc04ffacd7b49035ccdbbba59a5f955944129db"
   fn: "BASE_FEED_1()(address)"
@@ -213,7 +225,13 @@ sources:
   date: 2026-12-10
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25f3a-cd7a, Zhipu (GLM)"
+  date: 2026-12-14
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 29 checks re-ran ok at block 26,600,000, including the two added today: market-params-2 proves the same oracle 0xdcc04ffa prices the USDT/LBTC market 0x9a22b395 (LLTV 0.86) and market-totals-2 pins its idle at $70.39, so the exposure statement covers both markets the oracle prices. The main chain holds as in the sibling cards: borrow health reads the market oracle's price, the feed 0xb415eaa3 wraps adapter 0xd72a6ba4 with a 3-of-5 ecrecover signer set, and the feed's proxy admin chain ends at a 2-of-3 Safe that can upgrade it - a contract upgrade, MEDIUM on the quantum-exposure rubric. The value is now fully check-backed: market-totals pins $268,775.26 idle in the USDC market and market-totals-2 the $70.39 in the USDT market; value.usd 268,828 is the scaffold's pricing of that combined idle and the what's 268,846 stablecoins is the raw token count - both consistent. whose users is backed by both totals checks' idle-deposits statements."
+  claims: "11321335d61877ab06510d8d412458d1af16606a0e669da65f3d717d1d121454"
 related:
 - morpho-bbbbbbbb-oracle-committee-price-strusd
 - morpho-bbbbbbbb-oracle-committee-price-xrp
@@ -246,7 +264,7 @@ borrow (Morpho.sol line 235) requires _isHealthy (line 258), which reads IOracle
 
 ### Checks
 
-- Value basis escrow: the markets' idle stablecoin at block 26,600,000, supplied minus borrowed (check market-totals), priced as the scaffold prices a holding: $268,828. The oracle's other feeds are base feed 2 BTC / USD. The oracle's vaults are empty.
+- Value basis escrow: the markets' idle stablecoin at block 26,600,000, supplied minus borrowed (checks market-totals and market-totals-2), priced as the scaffold prices a holding: $268,828. The oracle's other feeds are base feed 2 BTC / USD. The oracle's vaults are empty.
 - Who can fix it: the market's parameters, its oracle among them, are written once in createMarket (lines 154-158) and Morpho's owner cannot change them; the oracle's feeds are immutable. The feed is a proxy whose admin is RedStone's ProxyAdmin 0x8223a627, owned by a 2-of-3 Safe, so RedStone can point the feed at another source. Rated MEDIUM as a contract upgrade by the feed's provider.
 - Only this oracle and its markets were read; the other 32 RedStone feeds that price Morpho markets were ranked but not filed.
 
@@ -254,3 +272,5 @@ borrow (Morpho.sol line 235) requires _isHealthy (line 258), which reads IOracle
 
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26600000.
 - 2026-12-10: judgment written for issue #1276; proposed MEDIUM.
+- 2026-12-14: #2476: re-read the market, the oracle and its feed, the signer set and the feed's admin at block 26600000; confirmed (parithosh:01a25f3a-cd7a, Zhipu (GLM)).
+- 2026-12-14: the note now cites both markets' checks; the value stays the scaffold's pricing of their combined idle, $268,828.

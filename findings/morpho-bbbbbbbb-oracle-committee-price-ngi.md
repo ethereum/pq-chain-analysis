@@ -1,10 +1,10 @@
 ---
-id: morpho-bbbbbbbb-oracle-committee-price-nalpha
+id: morpho-bbbbbbbb-oracle-committee-price-ngi
 format: 2
-title: "Morpho's nALPHA market lends on a RedStone price a quantum computer could forge"
-status: candidate
+title: "Morpho's NGI+ market lends on a RedStone price a quantum computer could forge"
+status: confirmed
 severity: MEDIUM
-justification: "A forged nALPHA price lets a borrower take the market's idle USDC; RedStone's Safe can upgrade the feed."
+justification: "A forged NGI+ price lets a borrower take the market's idle USDC; RedStone's Safe can upgrade the feed."
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -23,14 +23,14 @@ contract:
   upgradeable: "no"
   admin: "0xcba28b38103307ec8da98377fff9816c164f9afa"
 value:
-  usd: 186290
+  usd: 20543
   whose: users
   basis: escrow
 activity:
   txs_90d:
   last:
 impact: funds-loss
-action: "Upgrade the nALPHA_FUNDAMENTAL feed to verify post-quantum signatures, or tell lenders to move to a market priced otherwise."
+action: "Upgrade the NGI+_FUNDAMENTAL feed to verify post-quantum signatures, or tell lenders to move to a market priced otherwise."
 evidence_level: source
 checks:
 - id: borrow-gate
@@ -70,58 +70,58 @@ checks:
   for: [project]
 - id: market-params
   call: "0xbbbbbbbbbb9cc5e90e3b3af64bdaf62c37eeffcb"
-  data: "0x2c3c9157dacb18fea25c9ef5340a7cef4328d4721d2bb93d64c5d607a1fe7b7b8ecbd68d"
-  is: "0x000000000000000000000000a0b86991c6218b36c1d19d4a2e9eb0ce3606eb48000000000000000000000000593ccca4c4bf58b7526a4c164ceef4003c6388db000000000000000000000000ba4b0b3b9d9bd1bbf1a879daa0a50bbefce2c4c4000000000000000000000000870ac11d48b15db9a138cf899d20f13f79ba00bc0000000000000000000000000000000000000000000000000bef55718ad60000"
-  says: "market 0xdacb18fe lends USDC against nALPHA at an LLTV of 0.86, priced by oracle 0xba4b0b3b"
+  data: "0x2c3c9157008bed852cd124791f0c8f4ca81893d6ad06e0eed39143ea4cfb874a88f70bec"
+  is: "0x000000000000000000000000a0b86991c6218b36c1d19d4a2e9eb0ce3606eb48000000000000000000000000f252c5bd43907a6cab079e990845a37a7c5730d9000000000000000000000000fd465cb96e21b6fbb3de242b638635d57ae0be1c000000000000000000000000870ac11d48b15db9a138cf899d20f13f79ba00bc00000000000000000000000000000000000000000000000008ac7230489e8000"
+  says: "market 0x008bed85 lends USDC against NGI+ at an LLTV of 0.625, priced by oracle 0xfd465cb9"
   for: [what, evidence-2, notes]
 - id: market-totals
   call: "0xbbbbbbbbbb9cc5e90e3b3af64bdaf62c37eeffcb"
-  data: "0x5c60e39adacb18fea25c9ef5340a7cef4328d4721d2bb93d64c5d607a1fe7b7b8ecbd68d"
-  is: "0x000000000000000000000000000000000000000000000000000001b5d3bb36be00000000000000000000000000000000000000000000000019bcac54bee70da40000000000000000000000000000000000000000000000000000018a734965da0000000000000000000000000000000000000000000000001727804dc920bc4f000000000000000000000000000000000000000000000000000000006b1a88930000000000000000000000000000000000000000000000000000000000000000"
-  says: "the market's supplied and borrowed amounts at the block"
-  for: [notes]
+  data: "0x5c60e39a008bed852cd124791f0c8f4ca81893d6ad06e0eed39143ea4cfb874a88f70bec"
+  is: "0x0000000000000000000000000000000000000000000000000000002fa62476da00000000000000000000000000000000000000000000000002c82e9e572756150000000000000000000000000000000000000000000000000000002add9725bd000000000000000000000000000000000000000000000000027f7766c800a00c000000000000000000000000000000000000000000000000000000006b10e1e30000000000000000000000000000000000000000000000000000000000000000"
+  says: "the market's supplied and borrowed amounts at the block; the difference is idle suppliers' deposits the market holds"
+  for: [notes, whose]
 - id: oracle-feed
-  call: "0xba4b0b3b9d9bd1bbf1a879daa0a50bbefce2c4c4"
+  call: "0xfd465cb96e21b6fbb3de242b638635d57ae0be1c"
   fn: "BASE_FEED_1()(address)"
-  is: "0xbaacca3d7e7056549a3654dbbe9e265ac0821920"
-  says: "the oracle's BASE_FEED_1 is RedStone's nALPHA_FUNDAMENTAL feed"
+  is: "0x7391452a90dda26892bc52fef3ef42f92f19fc61"
+  says: "the oracle's BASE_FEED_1 is RedStone's NGI+_FUNDAMENTAL feed"
   for: [what, evidence-2]
 - id: oracle-price
-  source: "0xba4b0b3b9d9bd1bbf1a879daa0a50bbefce2c4c4"
+  source: "0xfd465cb96e21b6fbb3de242b638635d57ae0be1c"
   file: "src/morpho-chainlink/MorphoChainlinkOracleV2.sol"
   line: 146
   has: "BASE_VAULT.getAssets(BASE_VAULT_CONVERSION_SAMPLE) * BASE_FEED_1.getPrice() * BASE_FEED_2.getPrice(),"
   says: "the oracle's price is proportional to its feeds' answers"
   for: [what, evidence-2]
 - id: oracle-immutable
-  source: "0xba4b0b3b9d9bd1bbf1a879daa0a50bbefce2c4c4"
+  source: "0xfd465cb96e21b6fbb3de242b638635d57ae0be1c"
   file: "src/morpho-chainlink/MorphoChainlinkOracleV2.sol"
   line: 36
   has: "AggregatorV3Interface public immutable BASE_FEED_1;"
   says: "the oracle's feed cannot be changed"
   for: [justification, notes]
 - id: feed-read
-  source: "0xba4b0b3b9d9bd1bbf1a879daa0a50bbefce2c4c4"
+  source: "0xfd465cb96e21b6fbb3de242b638635d57ae0be1c"
   file: "src/morpho-chainlink/libraries/ChainlinkDataFeedLib.sol"
   line: 23
   has: "(, int256 answer,,,) = feed.latestRoundData();"
   says: "it takes the feed's latest answer"
   for: [what, notes]
 - id: wrapper-adapter
-  call: "0xbaacca3d7e7056549a3654dbbe9e265ac0821920"
+  call: "0x7391452a90dda26892bc52fef3ef42f92f19fc61"
   fn: "getPriceFeedAdapter()(address)"
   is: "0xd72a6ba4a87ddb33e801b3f1c7750b2d0911fc6c"
   says: "the feed reads RedStone's adapter 0xd72a6ba4"
   for: [what, evidence-3]
 - id: wrapper-src
-  source: "0x9a0c13673de31c516b0d5316cd226079d6ddf15d"
-  file: "contracts/ethereumMultiFeed/EthereumPriceFeedNalphaFundamentalWithoutRoundsV1.sol"
+  source: "0x09ba943f3b38e0f28e8909a00f3b58135dcd5b06"
+  file: "contracts/ethereumMultiFeed/EthereumPriceFeedNgiplusFundamentalWithoutRoundsV1.sol"
   line: 18
   has: "return IRedstoneAdapter(0xd72a6BA4a87DDB33e801b3f1c7750b2d0911fC6C);"
   says: "the feed's code names the adapter"
   for: [evidence-3]
 - id: wrapper-round
-  source: "0x9a0c13673de31c516b0d5316cd226079d6ddf15d"
+  source: "0x09ba943f3b38e0f28e8909a00f3b58135dcd5b06"
   file: "@redstone-finance/evm-adapters/contracts/price-feeds/without-rounds/PriceFeedWithoutRoundsForMultiFeedAdapter.sol"
   line: 26
   has: "(/* uint256 lastDataTimestamp */, uint256 lastBlockTimestamp, uint256 lastValue) = multiAdapter.getLastUpdateDetails(getDataFeedId());"
@@ -184,7 +184,7 @@ checks:
   says: "a value older than 30 hours is refused"
   for: [notes]
 - id: wrapper-admin
-  storage: "0xbaacca3d7e7056549a3654dbbe9e265ac0821920"
+  storage: "0x7391452a90dda26892bc52fef3ef42f92f19fc61"
   slot: "0xb53127684a568b3173ae13b9f8a6016e243e63b6e8ee1178d6a717850b5d6103"
   is: "0x0000000000000000000000008223a6271d1e0bda019ee55d545d7b86eff1f573"
   says: "the feed's proxy admin is RedStone's ProxyAdmin"
@@ -202,7 +202,7 @@ checks:
   says: "that owner is a 2-of-3 Safe, which can upgrade the feed"
   for: [action, justification]
 - id: project-src
-  source: "0x9a0c13673de31c516b0d5316cd226079d6ddf15d"
+  source: "0x09ba943f3b38e0f28e8909a00f3b58135dcd5b06"
   file: "@redstone-finance/evm-adapters/contracts/price-feeds/PriceFeedBase.sol"
   line: 10
   has: "@author The Redstone Oracles team"
@@ -213,16 +213,22 @@ sources:
   date: 2026-12-10
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25f3a-cd7a, Zhipu (GLM)"
+  date: 2026-12-14
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 27 checks re-ran ok at block 26,600,000, no open questions. The chain holds: market 0x008bed85 (USDC/NGI+, LLTV 0.625) prices through oracle 0xfd465cb9, whose BASE_FEED_1 is RedStone's NGI+_FUNDAMENTAL feed wrapping adapter 0xd72a6ba4 - 3 of 5 node keys per package, bare ecrecover, 30-hour staleness refusal, and the feed's proxy admin chain ends at the 2-of-3 Safe that can upgrade it: a contract upgrade, MEDIUM on the quantum-exposure rubric. The idle 20,544.57 USDC (market-totals) is suppliers' deposits, whose users backed by the check's idle-deposits statement; value.usd 20,543 prices it and the what's 20,545 is the raw token count, consistent. PQ-5 fits."
+  claims: "b893d866a29b2bdbd3548dc7dabc55bc6af7cd52dd91fba15b671382f47ff9b1"
 related:
 - morpho-bbbbbbbb-oracle-committee-price-strusd
 - morpho-bbbbbbbb-oracle-committee-price-xrp
 - morpho-bbbbbbbb-oracle-committee-price-nopal
 - morpho-bbbbbbbb-oracle-committee-price-lbtc
 - morpho-bbbbbbbb-oracle-committee-price-etrusd
+- morpho-bbbbbbbb-oracle-committee-price-nalpha
 - morpho-bbbbbbbb-oracle-committee-price-trusd
 - morpho-bbbbbbbb-oracle-committee-price-wbtc-lbtc
-- morpho-bbbbbbbb-oracle-committee-price-ngi
 - morpho-bbbbbbbb-oracle-committee-price-syzusd
 - morpho-bbbbbbbb-oracle-committee-price
 - morpho-bbbbbbbb-authorization-signature
@@ -230,23 +236,23 @@ related:
 
 ## What happens
 
-Morpho's USDC / nALPHA market values nALPHA with a RedStone feed that three of five node keys sign. A forged high nALPHA price lets a borrower draw the market's 186,302 idle USDC. A market's oracle is fixed when it is created.
+Morpho's USDC / NGI+ market values NGI+ with a RedStone feed that three of five node keys sign. A forged high NGI+ price lets a borrower draw the market's 20,545 idle USDC. A market's oracle is fixed when it is created.
 
 ## Evidence
 
 - [_isHealthy](https://etherscan.io/address/0xbbbbbbbbbb9cc5e90e3b3af64bdaf62c37eeffcb#code) values a borrower's collateral at the market oracle's price, and a borrow needs that value to cover it.
-- The market's [oracle](https://etherscan.io/address/0xba4b0b3b9d9bd1bbf1a879daa0a50bbefce2c4c4#code) divides its base feed's answer by the quote feed's; the base feed is RedStone's nALPHA price.
-- That [feed](https://etherscan.io/address/0xbaacca3d7e7056549a3654dbbe9e265ac0821920#code) reads RedStone's adapter 0xd72a6ba4, whose reports three of five node keys sign.
+- The market's [oracle](https://etherscan.io/address/0xfd465cb96e21b6fbb3de242b638635d57ae0be1c#code) divides its base feed's answer by the quote feed's; the base feed is RedStone's NGI+ price.
+- That [feed](https://etherscan.io/address/0x7391452a90dda26892bc52fef3ef42f92f19fc61#code) reads RedStone's adapter 0xd72a6ba4, whose reports three of five node keys sign.
 
 ## Reviewer notes
 
 ### Mechanism
 
-borrow (Morpho.sol line 235) requires _isHealthy (line 258), which reads IOracle(marketParams.oracle).price() (line 518) and lets a position borrow up to collateral times that price times the LLTV (line 535). Market 0xdacb18fea25c9ef5340a7cef4328d4721d2bb93d64c5d607a1fe7b7b8ecbd68d lends USDC against nALPHA at an LLTV of 0.86, priced by the MorphoChainlinkOracleV2 0xba4b0b3b9d9bd1bbf1a879daa0a50bbefce2c4c4: its price is SCALE_FACTOR times the base feeds' answers over the quote feeds' answers (line 146). The base feed 0xbaacca3d7e7056549a3654dbbe9e265ac0821920 is RedStone's nALPHA_FUNDAMENTAL price behind a proxy; it returns the adapter's stored value for that feed id (PriceFeedWithoutRoundsForMultiFeedAdapter line 31) and refuses a value older than 30 hours (MultiFeedAdapterWithoutRounds line 179). The adapter stores a value only from a data package signed by three of five node keys (MultiFeedAdapterWithoutRoundsPrimaryProd lines 8-21), each recovered with ecrecover (SignatureLib line 27), and only when the sender is one of five updater addresses (EthereumMultiFeedAdapterWithoutRoundsV3 lines 10-20); three of those are accounts with no code. A forged high price inflates the collateral and lets a borrower draw the market's idle USDC; a forged low price lets a liquidator seize healthy positions' collateral (line 361).
+borrow (Morpho.sol line 235) requires _isHealthy (line 258), which reads IOracle(marketParams.oracle).price() (line 518) and lets a position borrow up to collateral times that price times the LLTV (line 535). Market 0x008bed852cd124791f0c8f4ca81893d6ad06e0eed39143ea4cfb874a88f70bec lends USDC against NGI+ at an LLTV of 0.625, priced by the MorphoChainlinkOracleV2 0xfd465cb96e21b6fbb3de242b638635d57ae0be1c: its price is SCALE_FACTOR times the base feeds' answers over the quote feeds' answers (line 146). The base feed 0x7391452a90dda26892bc52fef3ef42f92f19fc61 is RedStone's NGI+_FUNDAMENTAL price behind a proxy; it returns the adapter's stored value for that feed id (PriceFeedWithoutRoundsForMultiFeedAdapter line 31) and refuses a value older than 30 hours (MultiFeedAdapterWithoutRounds line 179). The adapter stores a value only from a data package signed by three of five node keys (MultiFeedAdapterWithoutRoundsPrimaryProd lines 8-21), each recovered with ecrecover (SignatureLib line 27), and only when the sender is one of five updater addresses (EthereumMultiFeedAdapterWithoutRoundsV3 lines 10-20); three of those are accounts with no code. A forged high price inflates the collateral and lets a borrower draw the market's idle USDC; a forged low price lets a liquidator seize healthy positions' collateral (line 361).
 
 ### Checks
 
-- Value basis escrow: the markets' idle USDC at block 26,600,000, supplied minus borrowed (check market-totals), priced as the scaffold prices a holding: $186,290. The oracle has no other feed. The oracle's vaults are empty.
+- Value basis escrow: the markets' idle USDC at block 26,600,000, supplied minus borrowed (check market-totals), priced as the scaffold prices a holding: $20,543. The oracle's other feeds are quote feed 1 USDC / USD. The oracle's vaults are empty.
 - Who can fix it: the market's parameters, its oracle among them, are written once in createMarket (lines 154-158) and Morpho's owner cannot change them; the oracle's feeds are immutable. The feed is a proxy whose admin is RedStone's ProxyAdmin 0x8223a627, owned by a 2-of-3 Safe, so RedStone can point the feed at another source. Rated MEDIUM as a contract upgrade by the feed's provider.
 - Only this oracle and its markets were read; the other 32 RedStone feeds that price Morpho markets were ranked but not filed.
 
@@ -254,3 +260,4 @@ borrow (Morpho.sol line 235) requires _isHealthy (line 258), which reads IOracle
 
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26600000.
 - 2026-12-10: judgment written for issue #1276; proposed MEDIUM.
+- 2026-12-14: #2476: re-read the market, the oracle and its feed, the signer set and the feed's admin at block 26600000; confirmed (parithosh:01a25f3a-cd7a, Zhipu (GLM)).
