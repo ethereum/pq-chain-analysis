@@ -2,7 +2,7 @@
 id: worldlibertyfinancialv4-da5e1988-rotate-signer-before-migrating
 format: 2
 title: World Liberty Financial signer key must rotate before moving to real code
-status: confirmed
+status: candidate
 severity: INFORMATIONAL
 justification: Works until the signer's account takes real code; its owner-only setter can replace the key first.
 category: migration-notice
@@ -140,16 +140,16 @@ reviews:
   by: ai-assisted
   verdict: confirmed
   rating: INFORMATIONAL
-  note: 're-rated: PQ-17 INFORMATIONAL: activation and vesting election accept only an ECDSA recovery equal to the
-    stored authorized signer (no ERC-1271 branch); the owner can replace the signer; the contract is not paused
-    for the election; refuter unsure only because no EIP-8151 replay of a real transaction exists (breaks-by-itself);
-    the activation path''s registry state is not read.'
+  note: 're-rated: PQ-17 INFORMATIONAL (candidate: whose money the held value is stays a question): activation and
+    vesting election accept only an ECDSA recovery equal to the stored authorized signer (no ERC-1271 branch); the
+    owner can replace the signer; the contract is not paused for the election; refuter unsure only because no EIP-8151
+    replay of a real transaction exists; the activation path''s registry state is not read.'
 - who: "reader-87"
   date: 2026-12-14
   by: ai-assisted
   verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: ECDSA.recover vs authorizedSigner() at V2.sol:469 and V3.sol:73; signer 0x006dad... has no code; owner-only setter (V2.sol:111); paused() false at the block"
-  claims: "e9f6bfda2303fa5327ceb88cd827a58d3fd188f8cab9da9384e9b8ffeafef0e4"
+  note: "tools/verify_card.py, another model, from --prepare: WorldLibertyFinancialV2.sol:469 and V3.sol:73 compare ECDSA.recover to authorizedSigner(); setter is onlyOwner (V2:111); electVestingUpdate is only whenNotPaused (V3:66) and paused() is false."
+  claims: "4ffea78be0ebd4225f0e7b691d1a4237876838f79f16632be3b56a314228ba56"
 related: []
 ---
 
@@ -172,6 +172,10 @@ ecdsa2 and ecdsa3 compare the recovered address with the stored signer, and the 
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 path for a signer with code: ecdsa2 and ecdsa3 show a plain ECDSA comparison only.
+
+### Questions
+
+- Whose money is the value this address holds at the block (the held tokens): no check shows for whom they are held.
 
 ### History
 
