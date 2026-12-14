@@ -1,0 +1,242 @@
+[
+ {
+  "id": "author",
+  "says": "the verified source names Ondo Finance as its author",
+  "status": "ok",
+  "found": "contracts/globalMarkets/issuer/GMIssuerManager.sol lines 40-40: * @author Ondo Finance"
+ },
+ {
+  "id": "recover",
+  "says": "the mint's signer is recovered with ECDSA and must hold the signer role",
+  "status": "ok",
+  "found": "contracts/globalMarkets/issuer/GMIssuerManager.sol lines 180-181: signer = ECDSA.recover(_hashTypedDataV4(IssuerLib.hashMintRequest(req)), signature); if (!hasRole(ALPACA_SIGNER_ROLE, si"
+ },
+ {
+  "id": "role-name",
+  "says": "the role is for Alpaca's keys whose signatures authorize mints",
+  "status": "ok",
+  "found": "contracts/globalMarkets/issuer/GMIssuerManager.sol lines 67-68: /// Role for the Alpaca signing keys whose EIP-712 signatures authorize mints bytes32 public constant ALPACA_SIGNER_ROLE"
+ },
+ {
+  "id": "role-const",
+  "says": "the role is ALPACA_SIGNER_ROLE, keccak of its name",
+  "status": "ok",
+  "found": "contracts/globalMarkets/issuer/GMIssuerManager.sol lines 68-68: bytes32 public constant ALPACA_SIGNER_ROLE = keccak256(\"ALPACA_SIGNER_ROLE\");"
+ },
+ {
+  "id": "mint-call",
+  "says": "a signed request mints the GM token to the named wallet",
+  "status": "ok",
+  "found": "contracts/globalMarkets/issuer/issuerLib/IssuerLib.sol lines 137-137: IRWALike(gmToken).mint(req.walletAddress, gmTokenAmount);"
+ },
+ {
+  "id": "submitter-role",
+  "says": "a submitter holding its own role sends the signed mint",
+  "status": "ok",
+  "found": "contracts/globalMarkets/issuer/GMIssuerManager.sol lines 139-139: ) external nonReentrant onlyRole(SUBMITTER_ROLE) {"
+ },
+ {
+  "id": "redeem-direct",
+  "says": "redeems are direct calls that need no signature",
+  "status": "ok",
+  "found": "contracts/globalMarkets/issuer/GMIssuerManager.sol lines 196-196: function redeem(address gmToken, uint256 amount) external nonReentrant {"
+ },
+ {
+  "id": "ecdsa-lib",
+  "says": "the library calls the ecrecover precompile and nothing else",
+  "status": "ok",
+  "found": "contracts/external/openzeppelin-v5/contracts/utils/cryptography/ECDSA.sol lines 142-142: address signer = ecrecover(hash, v, r, s);"
+ },
+ {
+  "id": "grant",
+  "says": "grantRole is open only to the role's admin role",
+  "status": "ok",
+  "found": "contracts/external/openzeppelin-v5/contracts-upgradeable/access/AccessControlUpgradeable.sol lines 143-143: function grantRole(bytes32 role, address account) public virtual onlyRole(getRoleAdmin(role)) {"
+ },
+ {
+  "id": "revoke",
+  "says": "revokeRole is open only to the role's admin role",
+  "status": "ok",
+  "found": "contracts/external/openzeppelin-v5/contracts-upgradeable/access/AccessControlUpgradeable.sol lines 158-158: function revokeRole(bytes32 role, address account) public virtual onlyRole(getRoleAdmin(role)) {"
+ },
+ {
+  "id": "admin-const",
+  "says": "DEFAULT_ADMIN_ROLE is the zero role",
+  "status": "ok",
+  "found": "contracts/external/openzeppelin-v5/contracts-upgradeable/access/AccessControlUpgradeable.sol lines 56-56: bytes32 public constant DEFAULT_ADMIN_ROLE = 0x00;"
+ },
+ {
+  "id": "no-1271",
+  "says": "the ERC-1271 selector is not in the implementation's code",
+  "status": "ok",
+  "found": "absent in 19,128 bytes"
+ },
+ {
+  "id": "eip",
+  "says": "ecrecover returns nothing for an account with real code; a 7702 delegation still recovers",
+  "status": "skip",
+  "found": "a written record, not re-run"
+ },
+ {
+  "id": "signer-count",
+  "says": "the signer role has one member at the block",
+  "status": "ok",
+  "found": "1"
+ },
+ {
+  "id": "signer0",
+  "says": "the one signer is 0x27b4...e4dd",
+  "status": "ok",
+  "found": "0x27b48877b4c056922f2659dd92c7d3ff2595e4dd"
+ },
+ {
+  "id": "signer-has",
+  "says": "0x27b4...e4dd holds the signer role",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "signer-code",
+  "says": "the signer's account has no code at the block",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "role-admin",
+  "says": "the signer role's admin is DEFAULT_ADMIN_ROLE",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "admin-count",
+  "says": "one account holds the default admin role",
+  "status": "ok",
+  "found": "1"
+ },
+ {
+  "id": "admin0",
+  "says": "the default admin is 0x3715...34f1",
+  "status": "ok",
+  "found": "0x3715b2154d2ff4c5b027c7a1f734b53f27bc34f1"
+ },
+ {
+  "id": "grant-ok",
+  "says": "a call from the admin installs a new signer key",
+  "status": "ok",
+  "found": ""
+ },
+ {
+  "id": "grant-denied",
+  "says": "any other address cannot grant the signer role",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted', 'data': '0xe2517d3f000000)"
+ },
+ {
+  "id": "revoke-ok",
+  "says": "the admin can revoke the old signer key",
+  "status": "ok",
+  "found": ""
+ },
+ {
+  "id": "timelock",
+  "says": "the admin is a timelock with a 7,200-second delay",
+  "status": "ok",
+  "found": "7200"
+ },
+ {
+  "id": "timelock-code",
+  "says": "the admin role holder is a contract, not an EOA",
+  "status": "ok",
+  "found": "contract, 7,171 bytes"
+ },
+ {
+  "id": "proposer",
+  "says": "the timelock's proposer is 0x71a4...1646",
+  "status": "ok",
+  "found": "0x71a4d411b5f7941dee020417fca30413712f1646"
+ },
+ {
+  "id": "proposer-code",
+  "says": "the proposer is a contract, a Safe",
+  "status": "ok",
+  "found": "contract, 171 bytes"
+ },
+ {
+  "id": "safe-version",
+  "says": "the proposer is a Gnosis Safe 1.4.1",
+  "status": "ok",
+  "found": "1.4.1"
+ },
+ {
+  "id": "safe-threshold",
+  "says": "the Safe needs 4 owner signatures to act",
+  "status": "ok",
+  "found": "4"
+ },
+ {
+  "id": "safe-nonce",
+  "says": "the Safe has executed 183 transactions, so it is live",
+  "status": "ok",
+  "found": "183"
+ },
+ {
+  "id": "mints-paused",
+  "says": "mints are not paused at the block",
+  "status": "ok",
+  "found": "False"
+ },
+ {
+  "id": "network",
+  "says": "the proxy is initialized with the ethereum network",
+  "status": "ok",
+  "found": "ethereum"
+ },
+ {
+  "id": "submitter0",
+  "says": "one submitter holds the relayer role",
+  "status": "ok",
+  "found": "0xbef069828ed464cb6c41b60e608749e4fe76edaf"
+ },
+ {
+  "id": "submitter-nonce",
+  "says": "the submitter has sent 101 transactions, a live relayer",
+  "status": "ok",
+  "found": "101"
+ },
+ {
+  "id": "impl-slot",
+  "says": "the EIP-1967 implementation slot holds 0x88e7...5bca",
+  "status": "ok",
+  "found": "0x00000000000000000000000088e7dc15e79fb8531c7a853843d14c634b6c5bca"
+ },
+ {
+  "id": "admin-slot",
+  "says": "the EIP-1967 admin slot holds 0x48f4...4760",
+  "status": "ok",
+  "found": "0x00000000000000000000000048f4197fd803cd83b98bd8a097eed8af218b4760"
+ },
+ {
+  "id": "proxy-code",
+  "says": "the proxy has 2,103 bytes of code",
+  "status": "ok",
+  "found": "contract, 2,103 bytes"
+ },
+ {
+  "id": "impl-code",
+  "says": "the implementation has 19,128 bytes of code",
+  "status": "ok",
+  "found": "contract, 19,128 bytes"
+ },
+ {
+  "id": "proxyadmin-code",
+  "says": "the proxy admin is a contract, a ProxyAdmin",
+  "status": "ok",
+  "found": "contract, 1,751 bytes"
+ },
+ {
+  "id": "proxyadmin-owner",
+  "says": "the proxy admin is owned by the same timelock",
+  "status": "ok",
+  "found": "0x3715b2154d2ff4c5b027c7a1f734b53f27bc34f1"
+ }
+]

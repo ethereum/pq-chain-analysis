@@ -1,0 +1,194 @@
+[
+ {
+  "id": "attest-fn",
+  "says": null,
+  "status": "ok",
+  "found": "src/Verifier.sol lines 588-590: function _checkAttestation(bytes32 structHash, bytes calldata signature) private view { address signer = ECDSA.recover(_"
+ },
+ {
+  "id": "attest-transact",
+  "says": null,
+  "status": "ok",
+  "found": "src/Verifier.sol lines 285-285: _checkAttestation(keccak256(abi.encode(TRANSACT_TYPEHASH, s)), request.attestation);"
+ },
+ {
+  "id": "attest-merge",
+  "says": null,
+  "status": "ok",
+  "found": "src/Verifier.sol lines 318-318: _checkAttestation(_mergeStatement(request), request.attestation);"
+ },
+ {
+  "id": "recover-reverts",
+  "says": null,
+  "status": "ok",
+  "found": "dependencies/openzeppelin-contracts-5.7.0/contracts/utils/cryptography/ECDSA.sol lines 124-127: function recover(bytes32 hash, bytes memory signature) internal pure returns (address) { (address recovered, RecoverErro"
+ },
+ {
+  "id": "ecrecover-zero",
+  "says": null,
+  "status": "ok",
+  "found": "dependencies/openzeppelin-contracts-5.7.0/contracts/utils/cryptography/ECDSA.sol lines 190-192: address signer = ecrecover(hash, v, r, s); if (signer == address(0)) { return (address(0), RecoverError.InvalidSignature"
+ },
+ {
+  "id": "signer-code",
+  "says": null,
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "attester-slot",
+  "says": null,
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000001"
+ },
+ {
+  "id": "isattester",
+  "says": null,
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "attester-set",
+  "says": null,
+  "status": "ok",
+  "found": "1 logs in blocks 26,251,970 to 26,252,100, the last in block 26,252,016"
+ },
+ {
+  "id": "add",
+  "says": null,
+  "status": "ok",
+  "found": "src/Verifier.sol lines 454-456: function addAttester(address attester) external onlyOwner { require(attester != address(0), ZeroAddress()); _verifierSto"
+ },
+ {
+  "id": "revoke",
+  "says": null,
+  "status": "ok",
+  "found": "src/Verifier.sol lines 462-463: function revokeAttester(address attester) external onlyOwner { _verifierStorage.attesters[attester] = false;"
+ },
+ {
+  "id": "owner",
+  "says": null,
+  "status": "ok",
+  "found": "0x5aeaf4f4f8e3692dafc75b63c17230a85969dcd5"
+ },
+ {
+  "id": "pending-owner",
+  "says": null,
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000"
+ },
+ {
+  "id": "admin-role",
+  "says": null,
+  "status": "ok",
+  "found": "True, 86400"
+ },
+ {
+  "id": "revoke-role",
+  "says": null,
+  "status": "ok",
+  "found": "True, 0"
+ },
+ {
+  "id": "role-add",
+  "says": null,
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "role-revoke",
+  "says": null,
+  "status": "ok",
+  "found": "2"
+ },
+ {
+  "id": "cancall-add",
+  "says": null,
+  "status": "ok",
+  "found": "False, 86400"
+ },
+ {
+  "id": "cancall-revoke",
+  "says": null,
+  "status": "ok",
+  "found": "True, 0"
+ },
+ {
+  "id": "cancall-admin",
+  "says": null,
+  "status": "ok",
+  "found": "False, 86400"
+ },
+ {
+  "id": "rageexit-body",
+  "says": null,
+  "status": "ok",
+  "found": "src/Verifier.sol lines 340-356: /// @notice Permissionless refund of a burn deposit, provable without the ASP or a proved root. function rageExit(RageEx"
+ },
+ {
+  "id": "paused",
+  "says": null,
+  "status": "ok",
+  "found": "False"
+ },
+ {
+  "id": "impl",
+  "says": null,
+  "status": "ok",
+  "found": "0x0000000000000000000000001b01666a3a026df6168fa7a1dd13a80238cf862c"
+ },
+ {
+  "id": "upgrade",
+  "says": null,
+  "status": "ok",
+  "found": "src/Verifier.sol lines 717-717: function _authorizeUpgrade(address) internal override onlyOwner {}"
+ },
+ {
+  "id": "role-upgrade",
+  "says": null,
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "cancall-upgrade",
+  "says": null,
+  "status": "ok",
+  "found": "False, 86400"
+ },
+ {
+  "id": "token1",
+  "says": null,
+  "status": "ok",
+  "found": "0xc544e6df95e76078ae19f11b9f7afaef8ef62d14"
+ },
+ {
+  "id": "join-split",
+  "says": null,
+  "status": "ok",
+  "found": "0x025f5e05355d45f00f42ed4cc63e49dd4180498b"
+ },
+ {
+  "id": "merge-verifier",
+  "says": null,
+  "status": "ok",
+  "found": "0x61076abab2c65c97f971228cc0ba8298b25fda64"
+ },
+ {
+  "id": "asp",
+  "says": null,
+  "status": "ok",
+  "found": "0xd2a20c06a24b391d65e6f1f245a6edcc7100a7fc"
+ },
+ {
+  "id": "no-1271",
+  "says": null,
+  "status": "ok",
+  "found": "0x1626ba7e absent"
+ },
+ {
+  "id": "balance",
+  "says": null,
+  "status": "ok",
+  "found": "0"
+ }
+]

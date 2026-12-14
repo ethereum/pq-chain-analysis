@@ -1,0 +1,359 @@
+{
+ "verdict": "finding",
+ "pattern": "PQ-17",
+ "issue": "rotate-signer-before-migrating",
+ "severity": "INFORMATIONAL",
+ "impact": "liveness",
+ "evidence_level": "source",
+ "title": "Mint stops if the cosigner key moves its account to real code",
+ "justification": {
+  "text": "The mint needs the cosigner's signature; a cosigner that takes real code stops counting until the owner replaces it.",
+  "checks": [
+   "flag",
+   "cosigner-check",
+   "set-cosigner",
+   "ecdsa-empty"
+  ]
+ },
+ "whose": null,
+ "action": {
+  "text": "Replace the cosigner with setCosigner before that key's account takes real code; setting the zero address turns the check off.",
+  "checks": [
+   "set-cosigner",
+   "set-owner-call",
+   "owner"
+  ]
+ },
+ "what": [
+  {
+   "text": "Every mint but the owner's own needs the cosigner's signature while one is set.",
+   "checks": [
+    "flag",
+    "cosigner-check",
+    "owner-mint"
+   ]
+  },
+  {
+   "text": "No cosigner is set and the supply is at its cap, but the owner can reopen the sale.",
+   "checks": [
+    "no-cosigner",
+    "supply",
+    "cap",
+    "set-cosigner",
+    "set-owner-call",
+    "cap-up",
+    "set-stages",
+    "owner",
+    "owner-live",
+    "owner-code"
+   ]
+  },
+  {
+   "text": "A cosigner whose account takes real code stops counting, so the mint reverts until the key is replaced or the account answers ERC-1271.",
+   "checks": [
+    "ecdsa-empty",
+    "erc1271",
+    "revert",
+    "eip",
+    "set-cosigner"
+   ]
+  }
+ ],
+ "evidence": [
+  {
+   "text": "The [mint](https://etherscan.io/address/0x28b734946e13ce84af3d09e209c28b63467bb215#code) asks for the stored cosigner's signature while a cosigner is set; the owner's own mint skips the check.",
+   "checks": [
+    "flag",
+    "cosigner-check",
+    "revert",
+    "owner-mint"
+   ]
+  },
+  {
+   "text": "No [cosigner](https://etherscan.io/address/0x28b734946e13ce84af3d09e209c28b63467bb215#readContract) is set, and only the owner can set one; the owner is a live account.",
+   "checks": [
+    "no-cosigner",
+    "set-cosigner",
+    "stranger",
+    "owner",
+    "owner-live",
+    "owner-code"
+   ]
+  },
+  {
+   "text": "The [clone](https://etherscan.io/address/0x28b734946e13ce84af3d09e209c28b63467bb215#code) holds 44 bytes that delegate to a fixed implementation, so its owner cannot change the code.",
+   "checks": [
+    "clone-code",
+    "clone-target",
+    "no-upgrade"
+   ]
+  }
+ ],
+ "facts": {
+  "upgradeable": {
+   "value": "no",
+   "checks": [
+    "clone-code",
+    "clone-target",
+    "no-upgrade"
+   ]
+  }
+ },
+ "mechanism": "mint and authorizedMint call _mintInternal (ERC721CMInitializableV1_0_0.sol lines 408-478). While getCosigner() is not zero it calls assertValidCosign (Cosignable.sol lines 100-126), which builds a digest over the clone's address, the minter, the quantity, a waive-fee flag, the stored cosigner, the timestamp, the chain id and the minter's mint count, and calls SignatureCheckerLib.isValidSignatureNow(cosigner, digest, signature). Solady's library recovers with ecrecover, forwarding all gas (lines 65-84), and when that does not return the signer it calls isValidSignature(bytes32,bytes) on the signer (lines 88-111). If neither digest matches, the mint reverts with InvalidCosignSignature (line 125). EIP-8151 makes the precompile return empty output for a recovered account whose raw code is neither empty nor a 7702 delegation, so a cosigner that adopts code falls to the ERC-1271 call; an account that does not answer it leaves both digests unmatched and every mint reverts. The cosigner sits in the clone's storage at slot 0x7a77...1e00; setCosigner (onlyOwner, line 286) replaces it. The clone's 44-byte code fixes the implementation address, so no upgrade can change this.",
+ "ruled_out": [
+  "Cosigner unset at the block: getCosigner() is the zero address and the cosigner slot is zero, so the check is off. setCosigner is onlyOwner, the owner is an EOA with nonce 1,132, the call from the owner succeeds and from another address reverts Unauthorized: dormant, not closed.",
+  "No mint runs at the block: totalSupply equals the 9,777 cap and a mint of one reverts NoSupplyLeft. setup is onlyOwner with no initializer guard and overwrites the cap (a call from the owner with 10,000 succeeds), and setStages is onlyOwner, so the owner can reopen the sale.",
+  "The owner's own mint (ownerMint) skips the cosigner check and is gated only by onlyOwner and the supply; the cosigner check is the only place this contract compares a recovered address.",
+  "The library forwards all remaining gas to the precompile (no fixed 3,000 gas), so this is not the fixed-gas issue and no call fails for gas alone.",
+  "An EIP-7702 delegation at the cosigner still recovers under the change; only real code at that account breaks the check.",
+  "The clone cannot be upgraded: 44 bytes delegatecall a fixed implementation and the implementation has no upgrade function, so the fix is setCosigner, not a code change.",
+  "This row is one address: the header's copies is 1 and the dossier lists none."
+ ],
+ "questions": [],
+ "checks": [
+  {
+   "id": "flag",
+   "source": "0x28b734946e13ce84af3d09e209c28b63467bb215",
+   "file": "contracts/nft/erc721m/ERC721CMInitializableV1_0_0.sol",
+   "lines": [
+    419,
+    420
+   ],
+   "has": "if (getCosigner() != address(0)) {",
+   "says": "while a cosigner is set, the mint runs the cosigner check"
+  },
+  {
+   "id": "cosigner-check",
+   "source": "0x28b734946e13ce84af3d09e209c28b63467bb215",
+   "file": "contracts/common/Cosignable.sol",
+   "lines": [
+    109,
+    113
+   ],
+   "has": "$.cosigner, getCosignDigest(minter, qty, true, timestamp, cosignNonce), signature",
+   "says": "the signature must come from the stored cosigner, over a digest that names it"
+  },
+  {
+   "id": "revert",
+   "source": "0x28b734946e13ce84af3d09e209c28b63467bb215",
+   "file": "contracts/common/Cosignable.sol",
+   "line": 125,
+   "has": "revert InvalidCosignSignature();",
+   "says": "a signature matching neither digest reverts the mint"
+  },
+  {
+   "id": "set-cosigner",
+   "source": "0x28b734946e13ce84af3d09e209c28b63467bb215",
+   "file": "contracts/nft/erc721m/ERC721CMInitializableV1_0_0.sol",
+   "lines": [
+    286,
+    288
+   ],
+   "has": "function setCosigner(address cosigner) external override onlyOwner {",
+   "says": "only the owner replaces the cosigner"
+  },
+  {
+   "id": "owner-mint",
+   "source": "0x28b734946e13ce84af3d09e209c28b63467bb215",
+   "file": "contracts/nft/erc721m/ERC721CMInitializableV1_0_0.sol",
+   "lines": [
+    340,
+    342
+   ],
+   "has": "function ownerMint(uint32 qty, address to) external onlyOwner hasSupply(qty) {",
+   "says": "the owner mints without the cosigner check"
+  },
+  {
+   "id": "set-stages",
+   "source": "0x28b734946e13ce84af3d09e209c28b63467bb215",
+   "file": "contracts/nft/erc721m/ERC721CMInitializableV1_0_0.sol",
+   "lines": [
+    298,
+    300
+   ],
+   "has": "function setStages(MintStageInfo[] calldata newStages) external onlyOwner {",
+   "says": "only the owner installs mint stages"
+  },
+  {
+   "id": "has-supply",
+   "source": "0x28b734946e13ce84af3d09e209c28b63467bb215",
+   "file": "contracts/nft/erc721m/ERC721CMInitializableV1_0_0.sol",
+   "lines": [
+    105,
+    107
+   ],
+   "has": "if (totalSupply() + qty > _maxMintableSupply) revert NoSupplyLeft();",
+   "says": "no mint may take the supply above the cap"
+  },
+  {
+   "id": "setup-guard",
+   "source": "0x28b734946e13ce84af3d09e209c28b63467bb215",
+   "file": "contracts/nft/erc721m/ERC721CMInitializableV1_0_0.sol",
+   "lines": [
+    244,
+    252
+   ],
+   "has": ") external onlyOwner {",
+   "says": "setup is owner-only and carries no initializer guard"
+  },
+  {
+   "id": "setup-cap",
+   "source": "0x28b734946e13ce84af3d09e209c28b63467bb215",
+   "file": "contracts/nft/erc721m/ERC721CMInitializableV1_0_0.sol",
+   "line": 257,
+   "has": "_maxMintableSupply = maxMintableSupply;",
+   "says": "setup overwrites the cap with the value the owner gives"
+  },
+  {
+   "id": "ecdsa-empty",
+   "source": "0x28b734946e13ce84af3d09e209c28b63467bb215",
+   "file": "lib/solady/src/utils/SignatureCheckerLib.sol",
+   "lines": [
+    68,
+    78
+   ],
+   "has": "if iszero(or(iszero(returndatasize()), xor(signer, mload(t)))) {",
+   "says": "an empty answer from the precompile fails the ECDSA branch"
+  },
+  {
+   "id": "all-gas",
+   "source": "0x28b734946e13ce84af3d09e209c28b63467bb215",
+   "file": "lib/solady/src/utils/SignatureCheckerLib.sol",
+   "lines": [
+    69,
+    76
+   ],
+   "has": "1, // Address of `ecrecover`.",
+   "says": "the precompile gets all remaining gas, not a fixed amount"
+  },
+  {
+   "id": "erc1271",
+   "source": "0x28b734946e13ce84af3d09e209c28b63467bb215",
+   "file": "lib/solady/src/utils/SignatureCheckerLib.sol",
+   "lines": [
+    88,
+    110
+   ],
+   "has": "let f := shl(224, 0x1626ba7e)",
+   "says": "when ECDSA fails, the signer itself is asked for an ERC-1271 signature"
+  },
+  {
+   "id": "eip",
+   "ref": "https://github.com/ethereum/EIPs/blob/8194528a2ee9a4893a398a5871c470ab0ac3b09a/EIPS/eip-8151.md",
+   "says": "the change returns empty output when the recovered account has real code"
+  },
+  {
+   "id": "owner",
+   "call": "0x28b734946e13ce84af3d09e209c28b63467bb215",
+   "fn": "owner()(address)",
+   "is": "0xb85e653e74060b092ef14c410d5fdf397bec856d",
+   "says": "the owner that can set the cosigner and reopen the sale"
+  },
+  {
+   "id": "owner-live",
+   "nonce": "0xb85e653e74060b092ef14c410d5fdf397bec856d",
+   "min": 1,
+   "says": "the owner account has sent transactions, so it is live"
+  },
+  {
+   "id": "owner-code",
+   "code": "0xb85e653e74060b092ef14c410d5fdf397bec856d",
+   "is": "empty",
+   "says": "the owner is an account with no code of its own"
+  },
+  {
+   "id": "no-cosigner",
+   "call": "0x28b734946e13ce84af3d09e209c28b63467bb215",
+   "fn": "getCosigner()(address)",
+   "is": "0x0000000000000000000000000000000000000000",
+   "says": "no cosigner is set, so the check is off"
+  },
+  {
+   "id": "cosigner-slot",
+   "storage": "0x28b734946e13ce84af3d09e209c28b63467bb215",
+   "slot": "0x7a773b7a6a1a56c71d7c444f8c85789ff8084674fcb1b3c236aa236aec141e00",
+   "is": 0,
+   "says": "the clone's own storage holds no cosigner"
+  },
+  {
+   "id": "set-owner-call",
+   "call": "0x28b734946e13ce84af3d09e209c28b63467bb215",
+   "data": "0x020451380000000000000000000000000000000000000000000000000000000000000001",
+   "from": "0xb85e653e74060b092ef14c410d5fdf397bec856d",
+   "is": "0x",
+   "says": "the owner can set a cosigner at the block"
+  },
+  {
+   "id": "stranger",
+   "call": "0x28b734946e13ce84af3d09e209c28b63467bb215",
+   "data": "0x020451380000000000000000000000000000000000000000000000000000000000000001",
+   "from": "0x0000000000000000000000000000000000000002",
+   "reverts_with": "0x82b42900",
+   "says": "another account is refused: only the owner can set the cosigner"
+  },
+  {
+   "id": "mintable",
+   "call": "0x28b734946e13ce84af3d09e209c28b63467bb215",
+   "fn": "getMintable()(bool)",
+   "is": true,
+   "says": "the mint is switched on"
+  },
+  {
+   "id": "supply",
+   "call": "0x28b734946e13ce84af3d09e209c28b63467bb215",
+   "fn": "totalSupply()(uint256)",
+   "is": 9777,
+   "says": "9,777 tokens are minted"
+  },
+  {
+   "id": "cap",
+   "call": "0x28b734946e13ce84af3d09e209c28b63467bb215",
+   "fn": "getMaxMintableSupply()(uint256)",
+   "is": 9777,
+   "says": "the cap is 9,777, so the supply is at it"
+  },
+  {
+   "id": "no-supply",
+   "call": "0x28b734946e13ce84af3d09e209c28b63467bb215",
+   "fn": "mint(uint32,uint32,bytes32[],uint256,bytes)",
+   "args": [
+    1,
+    0,
+    [],
+    0,
+    "0x"
+   ],
+   "from": "0x0000000000000000000000000000000000000002",
+   "reverts_with": "0x800113cb",
+   "says": "a mint of one token reverts with NoSupplyLeft at the cap"
+  },
+  {
+   "id": "cap-up",
+   "call": "0x28b734946e13ce84af3d09e209c28b63467bb215",
+   "data": "0xac0f3d86000000000000000000000000000000000000000000000000000000000000271000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000b85e653e74060b092ef14c410d5fdf397bec856d00000000000000000000000000000000000000000000000000000000000000e0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+   "from": "0xb85e653e74060b092ef14c410d5fdf397bec856d",
+   "is": "0x",
+   "says": "the owner can raise the cap to 10,000 at the block"
+  },
+  {
+   "id": "clone-code",
+   "code": "0x28b734946e13ce84af3d09e209c28b63467bb215",
+   "is": "contract",
+   "bytes": 44,
+   "says": "the clone runs 44 bytes of its own code"
+  },
+  {
+   "id": "clone-target",
+   "bytecode": "0x28b734946e13ce84af3d09e209c28b63467bb215",
+   "has": "7300000000760644de6b7b40362288e944f41541215af4",
+   "says": "the clone delegatecalls one fixed implementation address"
+  },
+  {
+   "id": "no-upgrade",
+   "selector": "0x00000000760644de6b7b40362288e944f4154121",
+   "fn": "upgradeTo(address)",
+   "absent": true,
+   "says": "the implementation has no upgrade function"
+  }
+ ]
+}

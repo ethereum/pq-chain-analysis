@@ -1,0 +1,188 @@
+[
+ {
+  "id": "name",
+  "says": "the token at this address is named SY Treehouse ETH",
+  "status": "ok",
+  "found": "SY Treehouse ETH"
+ },
+ {
+  "id": "supply",
+  "says": "54.54 shares are outstanding at this address",
+  "status": "ok",
+  "found": "54539822986191441773"
+ },
+ {
+  "id": "teth",
+  "says": "the proxy holds 54.54 tETH, the yield token it takes deposits in",
+  "status": "ok",
+  "found": "54539822986191441773"
+ },
+ {
+  "id": "paused",
+  "says": "transfers are not paused at the block",
+  "status": "ok",
+  "found": "False"
+ },
+ {
+  "id": "impl-slot",
+  "says": "the EIP-1967 implementation slot names 0x37db381b273f865ecd3ae11948ea2e788ec0c7c3",
+  "status": "ok",
+  "found": "0x00000000000000000000000037db381b273f865ecd3ae11948ea2e788ec0c7c3"
+ },
+ {
+  "id": "admin-slot",
+  "says": "the EIP-1967 admin slot names 0xa28c08f165116587d4f3e708743b4dee155c5e64",
+  "status": "ok",
+  "found": "0x000000000000000000000000a28c08f165116587d4f3e708743b4dee155c5e64"
+ },
+ {
+  "id": "admin-owner",
+  "says": "the proxy admin is a contract whose owner is 0x8119EC16F0573B7dAc7C0CB94EB504FB32456ee1",
+  "status": "ok",
+  "found": "0x8119ec16f0573b7dac7c0cb94eb504fb32456ee1"
+ },
+ {
+  "id": "impl-unused",
+  "says": "the implementation itself holds no state: its totalSupply is zero",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "impl-owner",
+  "says": "the implementation was never initialized: its owner is zero",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000"
+ },
+ {
+  "id": "permit-sel",
+  "says": "the implementation's code carries permit",
+  "status": "ok",
+  "found": "0xd505accf present"
+ },
+ {
+  "id": "approve-sel",
+  "says": "the implementation's code carries approve",
+  "status": "ok",
+  "found": "0x095ea7b3 present"
+ },
+ {
+  "id": "permit-src",
+  "says": "permit recovers the signer with ECDSA, requires it to be the holder, and sets the allowance",
+  "status": "ok",
+  "found": "contracts/sy/contracts/core/erc20/PendleERC20PermitUpg.sol lines 51-54: address signer = ECDSA.recover(hash, v, r, s); require(signer == owner, \"ERC20Permit: invalid signature\"); _approve(owne"
+ },
+ {
+  "id": "approve-src",
+  "says": "approve sets the caller's own allowance and takes no signature",
+  "status": "ok",
+  "found": "contracts/sy/contracts/core/erc20/PendleERC20Upg.sol lines 144-146: function approve(address spender, uint256 amount) external virtual override returns (bool) { address owner = _msgSender("
+ },
+ {
+  "id": "ecdsa-src",
+  "says": "an empty recovery is an error: the library never accepts it as a signer",
+  "status": "ok",
+  "found": "@openzeppelin/contracts/utils/cryptography/ECDSA.sol lines 139-141: address signer = ecrecover(hash, v, r, s); if (signer == address(0)) { return (address(0), RecoverError.InvalidSignature"
+ },
+ {
+  "id": "ecdsa-revert",
+  "says": "an empty recovery reverts, so permit cannot fall back to accepting it",
+  "status": "ok",
+  "found": "@openzeppelin/contracts/utils/cryptography/ECDSA.sol lines 27-27: revert(\"ECDSA: invalid signature\");"
+ },
+ {
+  "id": "no-1271",
+  "says": "the code holds no ERC-1271 isValidSignature selector, so a holder's account is never asked",
+  "status": "ok",
+  "found": "absent in 20,375 bytes"
+ },
+ {
+  "id": "no-1271-legacy",
+  "says": "the code holds no legacy isValidSignature selector either",
+  "status": "ok",
+  "found": "absent in 20,375 bytes"
+ },
+ {
+  "id": "permit-ok",
+  "says": "a permit whose signature is the named account's own is accepted here today",
+  "status": "ok",
+  "found": "0x"
+ },
+ {
+  "id": "permit-nonce",
+  "says": "the signing account's permit nonce is zero, which is the nonce the accepted permit carries",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "permit-foreign",
+  "says": "a permit whose signature is not the named holder's is refused",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted: ERC20Permit: invalid signature', 'data': '0x08c379a0000000000000000000000000000000000000000000000000000000)"
+ },
+ {
+  "id": "approve",
+  "says": "approve from an address with no signature sets that caller's allowance and returns true",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "eip",
+  "says": "ecrecover returns nothing for an account with real code; an EIP-7702 delegation still recovers",
+  "status": "skip",
+  "found": "a written record, not re-run"
+ },
+ {
+  "id": "deposit-src",
+  "says": "deposit takes the tokens from the caller, with no signature",
+  "status": "ok",
+  "found": "contracts/sy/contracts/core/StandardizedYield/SYBaseUpg.sol lines 55-55: _transferIn(tokenIn, msg.sender, amountTokenToDeposit);"
+ },
+ {
+  "id": "redeem-src",
+  "says": "redeem burns the caller's own shares, with no signature",
+  "status": "ok",
+  "found": "contracts/sy/contracts/core/StandardizedYield/SYBaseUpg.sol lines 80-80: _burn(msg.sender, amountSharesToRedeem);"
+ },
+ {
+  "id": "holder-1-bal",
+  "says": "one contract holds 22.71 of the shares",
+  "status": "ok",
+  "found": "22706513142641361026"
+ },
+ {
+  "id": "holder-1-name",
+  "says": "that holder is the contract named YT Treehouse ETH 29MAY2025",
+  "status": "ok",
+  "found": "YT Treehouse ETH 29MAY2025"
+ },
+ {
+  "id": "holder-2-bal",
+  "says": "another contract holds 27.68 of the shares",
+  "status": "ok",
+  "found": "27678410343247678393"
+ },
+ {
+  "id": "holder-2-name",
+  "says": "that holder is the contract named YT Treehouse ETH 8JAN2026",
+  "status": "ok",
+  "found": "YT Treehouse ETH 8JAN2026"
+ },
+ {
+  "id": "holder-3-bal",
+  "says": "a smaller account holds 0.20 of the shares",
+  "status": "ok",
+  "found": "202556770648022194"
+ },
+ {
+  "id": "holder-4-bal",
+  "says": "a smaller account holds 0.59 of the shares",
+  "status": "ok",
+  "found": "588272104683441775"
+ },
+ {
+  "id": "holder-5-bal",
+  "says": "a smaller account holds 0.35 of the shares",
+  "status": "ok",
+  "found": "351772147704044896"
+ }
+]

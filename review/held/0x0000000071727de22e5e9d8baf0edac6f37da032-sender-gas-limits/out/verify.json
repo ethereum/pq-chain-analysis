@@ -1,0 +1,12 @@
+{
+ "verdict": "accept",
+ "class": "",
+ "reason": "Every claim holds at block 26,438,999: the bundle 0xd28c2eee is sent to this EntryPoint, its 996,442 limit leaves 686 above the 995,756 the AA95 inner-call check needs, and the account's one cold recovery of a codeless owner key makes EIP-8151 add 3,100, which only the sender's limit can cover. The card is a candidate on the one open more-gas question.",
+ "notes": [
+  "H",
+  "e"
+ ],
+ "claims": "6aa89fa78805df6e10058e82d9ab26898ce5e35c5ea25b9037df61692ac81884",
+ "model": "another model, from --prepare",
+ "at": "2026-12-14T00:47:48Z"
+}

@@ -1,0 +1,110 @@
+[
+ {
+  "id": "tx-to",
+  "says": "the bundle went to this EntryPoint and succeeded with its 996,442 gas limit",
+  "status": "ok",
+  "found": "block 26,343,435, to 0x0000000071727de22e5e9d8baf0edac6f37da032, succeeded"
+ },
+ {
+  "id": "aa95",
+  "says": "too little gas for the inner call reverts the whole bundle",
+  "status": "ok",
+  "found": "contracts/core/EntryPoint.sol lines 126-126: revert FailedOp(opIndex, \"AA95 out of gas\");"
+ },
+ {
+  "id": "check-gas",
+  "says": "63/64 of the gas left must cover the call and postOp limits plus 10,000",
+  "status": "ok",
+  "found": "contracts/core/EntryPoint.sol lines 327-330: gasleft() * 63 / 64 < callGasLimit + mUserOp.paymasterPostOpGasLimit + INNER_GAS_OVERHEAD"
+ },
+ {
+  "id": "overhead",
+  "says": "the constant added in that check is 10,000 gas",
+  "status": "ok",
+  "found": "contracts/core/EntryPoint.sol lines 39-39: uint256 private constant INNER_GAS_OVERHEAD = 10000;"
+ },
+ {
+  "id": "aa26-order",
+  "says": "the signed verificationGasLimit check (line 656) covers the account's validation and the nonce, and the paymaster's validation comes after it (line 661)",
+  "status": "ok",
+  "found": "contracts/core/EntryPoint.sol lines 650-661: if (!_validateAndUpdateNonce(mUserOp.sender, mUserOp.nonce)) { revert FailedOp(opIndex, \"AA25 invalid account nonce\"); }"
+ },
+ {
+  "id": "forwards",
+  "says": "the inner call gets all gas left, so only the sender's limit decides",
+  "status": "ok",
+  "found": "contracts/core/EntryPoint.sol lines 109-109: success := call(gas(), address(), 0, add(innerCall, 0x20), mload(innerCall), 0, 32)"
+ },
+ {
+  "id": "no-proxy",
+  "says": "the EIP-1967 implementation slot is empty",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "delegate-reverts",
+  "says": "the only delegatecall always reverts, so the entry point cannot be upgraded through it",
+  "status": "ok",
+  "found": "contracts/core/EntryPoint.sol lines 796-798: function delegateAndRevert(address target, bytes calldata data) external { (bool success, bytes memory ret) = target.del"
+ },
+ {
+  "id": "nexus",
+  "says": "the account looks up its validator from the nonce and forwards validation to it",
+  "status": "ok",
+  "found": "contracts/nexus/Nexus.sol lines 138-140: validator = _handleValidator(op.nonce.getValidator()); (userOpHash, userOp.signature) = _withPreValidationHook(userOpHas"
+ },
+ {
+  "id": "validator",
+  "says": "the account's default validator is K1MeeValidator",
+  "status": "ok",
+  "found": "0x1cdae7dcc3f32551865efe3d77ac2b88ee2905b4"
+ },
+ {
+  "id": "hook-none",
+  "says": "no hook runs before the owner check",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000"
+ },
+ {
+  "id": "k1-owner",
+  "says": "the validator takes the account's owner as the expected signer",
+  "status": "ok",
+  "found": "contracts/validators/stx-validator/K1MeeValidator.sol lines 169-169: address owner = getOwner(userOp.sender);"
+ },
+ {
+  "id": "ecdsa",
+  "says": "the first recovery of the hash is compared with the owner",
+  "status": "ok",
+  "found": "contracts/lib/util/EcdsaHelperLib.sol lines 34-34: if (hash.tryRecover(signature) == expectedSigner) return true;"
+ },
+ {
+  "id": "get-owner",
+  "says": "the account's owner is 0x6bde...c650",
+  "status": "ok",
+  "found": "0x6bde484220396d170b814f0348fa04e38771c650"
+ },
+ {
+  "id": "owner-code",
+  "says": "the recovered owner has no code at the bundle's block, so EIP-8151 still returns it",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "sender-log",
+  "says": "one UserOperationEvent for this operation from the account in the bundle",
+  "status": "ok",
+  "found": "1 logs in blocks 26,343,435 to 26,343,435, the last in block 26,343,435"
+ },
+ {
+  "id": "bundler-eoa",
+  "says": "the bundle's sender is an EOA, so it sets its own gas limit",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "eip",
+  "says": "a successful recovery costs 3,100 more cold and 200 more warm",
+  "status": "skip",
+  "found": "a written record, not re-run"
+ }
+]

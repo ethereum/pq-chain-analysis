@@ -1,0 +1,544 @@
+{
+ "cold_read": {
+  "what_is_wrong": "The PaymentOperator's charge path recovers an ECDSA signature with ecrecover and requires the recovered address to hold SIGNER_ROLE; the sole holder, 0x738a\u20265496, has no code today, so a charge works until that account takes real code, when recovery returns nothing and charges revert.",
+  "how_bad": "A migration notice, INFORMATIONAL: nothing fails on activation day; charges stop only if the signer key's holder moves that account to real code, and the admin can grant the role to a fresh key first. The address holds $0, so no money is at stake here.",
+  "whose_money": "Nobody's: the proxy holds 0 ETH and no priced tokens, and the escrow holds the payment funds, so the card's $0 is right and it names no whose.",
+  "what_can_the_team_do": "The DEFAULT_ADMIN_ROLE holder 0x9F7f\u2026ffE2, an EOA with nonce 1, can call grantRole to give SIGNER_ROLE to a new key (and revokeRole the old one), or upgrade the UUPS implementation through upgradeToAndCall, before the signer account takes real code."
+ },
+ "parts": [
+  {
+   "part": "what-1",
+   "holds": true,
+   "why": "PaymentOperator.sol:125-132 and 170-177 are the only two functions that call the escrow; each recovers ECDSA.recover($.escrow.getHash(paymentInfo), signerSignature) and reverts unless hasRole(SIGNER_ROLE, signer); the escrow's own charge is onlySender(paymentInfo.operator), so nobody can charge on the operator's behalf without the signer.",
+   "checks": [
+    "recover",
+    "role-check",
+    "recover-native",
+    "escrow-direct",
+    "escrow-charge-src"
+   ]
+  },
+  {
+   "part": "what-2",
+   "holds": true,
+   "why": "hasRole(SIGNER_ROLE, 0x738a\u2026) is true at block 26,438,999 and its code is empty (0 bytes); the two other addresses ever granted the role (0x6969\u2026 and 0x343e\u2026) return false, so this is the operator's only signer key.",
+   "checks": [
+    "signer-role",
+    "signer-code",
+    "no-other-signer-1",
+    "no-other-signer-2"
+   ]
+  },
+  {
+   "part": "what-3",
+   "holds": true,
+   "why": "ECDSA.recover calls ecrecover and on a zero result throws ECDSAInvalidSignature (ECDSA.sol:273-282), so an account with real code makes every charge revert; SIGNER_ROLE's admin is DEFAULT_ADMIN_ROLE, held by 0x9F7f\u2026ffE2, an EOA with nonce 1, and grantRole/revokeRole are onlyRole(getRoleAdmin(role)), so it can install a new key.",
+   "checks": [
+    "ecrecover",
+    "recover-reverts",
+    "role-admin",
+    "admin-role",
+    "admin-code",
+    "admin-nonce",
+    "grant",
+    "revoke"
+   ]
+  },
+  {
+   "part": "what-4",
+   "holds": true,
+   "why": "paused() returns false at the block.",
+   "checks": [
+    "paused"
+   ]
+  },
+  {
+   "part": "evidence-1",
+   "holds": true,
+   "why": "PaymentOperator.sol:129 recovers from the escrow's payment hash and 130-132 requires SIGNER_ROLE; chargeNative repeats the same lines at 174-177.",
+   "checks": [
+    "recover",
+    "role-check"
+   ]
+  },
+  {
+   "part": "evidence-2",
+   "holds": true,
+   "why": "hasRole(SIGNER_ROLE, 0x738a\u2026) is true and its code is empty at the block; no other address holds the role.",
+   "checks": [
+    "signer-role",
+    "signer-code",
+    "no-other-signer-1",
+    "no-other-signer-2"
+   ]
+  },
+  {
+   "part": "evidence-3",
+   "holds": true,
+   "why": "The transaction at block 25,737,496 has the charge selector 0xb929d7f9, succeeded to the proxy, and the escrow emitted PaymentCharged for payment hash 0x3caf\u20264a0d; I also recovered its signerSignature over that hash to 0x738a, the key the card names.",
+   "checks": [
+    "charge-tx",
+    "charge-log"
+   ]
+  },
+  {
+   "part": "title",
+   "holds": true,
+   "why": "The only signer, 0x738a\u2026, has no code, and its account taking real code stops every charge until a new key holds the role; rotating first is the fix the card names.",
+   "checks": [
+    "signer-role",
+    "signer-code",
+    "recover",
+    "role-check"
+   ]
+  },
+  {
+   "part": "justification",
+   "holds": true,
+   "why": "Charges stop only through the key's own migration (the key has no code now), and the admin 0x9F7f\u2026 holds DEFAULT_ADMIN_ROLE and can grant a new signer before that.",
+   "checks": [
+    "signer-code",
+    "ecrecover",
+    "role-admin",
+    "admin-role",
+    "grant"
+   ]
+  },
+  {
+   "part": "severity",
+   "holds": true,
+   "why": "This is a migration notice of the stored-signer shape: nothing fails at activation, and the break needs the key holder to move its own account to code, which AGENTS.md rates INFORMATIONAL whatever it would lock; impact liveness fits because the address holds nothing and the only effect is that charges stop.",
+   "checks": [
+    "signer-code",
+    "paused",
+    "recover"
+   ]
+  },
+  {
+   "part": "pattern",
+   "holds": true,
+   "why": "The code compares the recovered address with a stored role (hasRole(SIGNER_ROLE, signer)) that grantRole/revokeRole can replace, which is PQ-17's stored, function-replaceable signer key; there is no ERC-1271 path and no direct unsigned charge path.",
+   "checks": [
+    "role-check",
+    "grant",
+    "revoke",
+    "no-1271"
+   ]
+  },
+  {
+   "part": "action",
+   "holds": true,
+   "why": "grantRole is callable by DEFAULT_ADMIN_ROLE, held by the live EOA 0x9F7f\u2026, and writes the role the charge path checks; a 7702 delegation still recovers, so rotating before real code is the right advice.",
+   "checks": [
+    "grant",
+    "role-admin",
+    "admin-role",
+    "admin-code",
+    "admin-nonce",
+    "signer-role"
+   ]
+  },
+  {
+   "part": "facts",
+   "holds": true,
+   "why": "The project fact is backed by the verified source: PaymentOperator.sol line 21 says '@author WalletConnect', and the storage namespace is walletconnect.pay.payment_operator.",
+   "checks": [
+    "team"
+   ]
+  }
+ ],
+ "attempts": {
+  "erc1271": {
+   "result": "tried-holds",
+   "note": "There is no isValidSignature or SignatureChecker anywhere in the operator's source; the only recovery is ECDSA.recover over a 65-byte signature at lines 129 and 174, and the ERC-1271 selector is absent from the 7,095-byte runtime code.",
+   "checks": [
+    "no-1271",
+    "recover",
+    "role-check"
+   ]
+  },
+  "unused-implementation": {
+   "result": "does-not-apply",
+   "note": "0x13ca\u2026 is the proxy, not implementation code: it has 130 bytes of code, its EIP-1967 slot points to 0xd275\u2026, and 306 charge calls went through it, the last cited at block 25,737,496."
+  },
+  "key-state": {
+   "result": "tried-holds",
+   "note": "The key is set and is the one the code checks: hasRole(SIGNER_ROLE, 0x738a\u2026) is true at the block, its code is empty, nonce 0 (presumed live), and the signerSignature of the real charge recovers to 0x738a over the escrow's payment hash 0x3caf\u20264a0d.",
+   "checks": [
+    "signer-role",
+    "signer-code",
+    "signer-nonce",
+    "charge-tx",
+    "charge-log"
+   ]
+  },
+  "setter": {
+   "result": "tried-holds",
+   "note": "grantRole and revokeRole are onlyRole(getRoleAdmin(SIGNER_ROLE)) = DEFAULT_ADMIN_ROLE; 0x9F7f\u2026ffE2 holds it, is an EOA with nonce 1, and also holds UPGRADER_ROLE, so it can rotate the key or upgrade the implementation.",
+   "checks": [
+    "role-admin",
+    "admin-role",
+    "admin-code",
+    "admin-nonce",
+    "grant",
+    "revoke",
+    "upgrader-role",
+    "upgrade-gate",
+    "upgrade-fn"
+   ]
+  },
+  "path-closed": {
+   "result": "tried-holds",
+   "note": "The path is open at the block: paused() is false, 0x738a\u2026 holds SIGNER_ROLE with no code, and real charges have gone through the operator.",
+   "checks": [
+    "paused",
+    "signer-role",
+    "signer-code",
+    "charge-tx"
+   ]
+  },
+  "direct-path": {
+   "result": "tried-holds",
+   "note": "Both charge functions require the signer's signature, and the escrow's charge is onlySender(paymentInfo.operator): a call from 0x\u2026dEaD reverts with InvalidSender (0xe1130dba), so no unsigned direct charge exists.",
+   "checks": [
+    "recover",
+    "recover-native",
+    "escrow-direct",
+    "escrow-charge-src"
+   ]
+  },
+  "rechecked-later": {
+   "result": "does-not-apply",
+   "note": "The signature is checked in the same call that uses it: charge and chargeNative recover the signer and then call escrow.charge; nothing is stored for a later on-chain check and no voucher or channel state is involved."
+  },
+  "taken-back": {
+   "result": "does-not-apply",
+   "note": "This is a stored-signer migration notice, not a rated PQ-15 signature finding; there is no voucher, channel state or fraud proof the signer could take back."
+  },
+  "wrong-code": {
+   "result": "tried-holds",
+   "note": "The proxy's EIP-1967 implementation slot is 0xd275\u2026 at the block, and the card quotes that address's verified source (PaymentOperator.sol:129-132), so it describes the code that runs behind the proxy.",
+   "checks": [
+    "impl-slot",
+    "recover",
+    "role-check"
+   ]
+  },
+  "value-whose": {
+   "result": "tried-holds",
+   "note": "The card states no value and no whose; the address holds 0 ETH and 0 USDT at the block, so nothing is misattributed or counted across copies.",
+   "checks": [
+    "eth-balance",
+    "usdt-balance"
+   ]
+  },
+  "children": {
+   "result": "does-not-apply",
+   "note": "The recovery and the SIGNER_ROLE check are in the operator's own code (PaymentOperator.sol:129-132); the escrow it calls only checks msg.sender and moves tokens, and the operator deploys no contract."
+  },
+  "gas": {
+   "result": "does-not-apply",
+   "note": "This is a migration notice, not a gas finding: no gas amount is fixed or passed in the operator's code, and the precompile's price is not budgeted on this path."
+  },
+  "breaks-by-itself": {
+   "result": "tried-holds",
+   "note": "Nothing fails with nobody migrating: the code sets no gas amount, and all 306 charge calls to the operator (Blockscout txlist) have at least 71,116 gas spare above their limit (min 201,119 used of 272,235), far more than the ~6,200 the two recoveries can add.",
+   "checks": [
+    "charge-tx"
+   ]
+  }
+ },
+ "verdict": "agree",
+ "objections": [
+  "ecrecover (what-3, justification), note not blocking: the check cites ECDSA.sol:190-193, which shows a zero result is an error, not the revert the card claims; add a source check of _throwError (ECDSA.sol:273-282, 'revert ECDSAInvalidSignature();') as recover-reverts does \u2014 the sentence is true.",
+  "charge-tx (evidence-3), note not blocking: to/ok does not show the transaction is a charge; add a logs check of the escrow's PaymentCharged for payment hash 0x3caf\u20264a0d at block 25,737,496 (charge-log) \u2014 the sentence is true, the check is weak.",
+  "signer-role (what-1, what-3, evidence-2), note not blocking: the check shows 0x738a holds SIGNER_ROLE but not that no other address does, which 'its signer key' and 'its charges revert' need; add hasRole false for 0x6969\u2026 and 0x343e\u2026 at the block (no-other-signer-1/2) \u2014 both are false and 0x738a is the only signer."
+ ],
+ "checks": [
+  {
+   "id": "impl-slot",
+   "storage": "0x13ca6f589257ba7759b29c9af8b7ed3153c46587",
+   "slot": "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc",
+   "is": "0xd275f00ee101d0d498b26e7ff73a66443f898f18",
+   "says": "the proxy's EIP-1967 implementation slot points at the PaymentOperator whose source the card quotes"
+  },
+  {
+   "id": "proxy-code",
+   "code": "0x13ca6f589257ba7759b29c9af8b7ed3153c46587",
+   "is": "contract",
+   "bytes": 130,
+   "says": "the address is the 130-byte proxy itself, not implementation code"
+  },
+  {
+   "id": "signer-role",
+   "call": "0x13ca6f589257ba7759b29c9af8b7ed3153c46587",
+   "fn": "hasRole(bytes32,address)(bool)",
+   "args": [
+    "0xe2f4eaae4a9751e85a3e4a7b9587827a877f29914755229b07a7b2da98285f70",
+    "0x738a797fc76d43bc0a5c83e913a5c51f27ea5496"
+   ],
+   "is": true,
+   "says": "the key the card names holds SIGNER_ROLE at the block"
+  },
+  {
+   "id": "signer-code",
+   "code": "0x738a797fc76d43bc0a5c83e913a5c51f27ea5496",
+   "is": "empty",
+   "says": "the signer key's account has no code at the block"
+  },
+  {
+   "id": "signer-nonce",
+   "nonce": "0x738a797fc76d43bc0a5c83e913a5c51f27ea5496",
+   "is": 0,
+   "says": "the signer key has never sent a transaction, so it is presumed live"
+  },
+  {
+   "id": "no-other-signer-1",
+   "call": "0x13ca6f589257ba7759b29c9af8b7ed3153c46587",
+   "fn": "hasRole(bytes32,address)(bool)",
+   "args": [
+    "0xe2f4eaae4a9751e85a3e4a7b9587827a877f29914755229b07a7b2da98285f70",
+    "0x69696977fb8140a4e474c7f8a9570c4df6921ed5"
+   ],
+   "is": false,
+   "says": "the initial admin's SIGNER_ROLE was revoked, so it is not a second signer"
+  },
+  {
+   "id": "no-other-signer-2",
+   "call": "0x13ca6f589257ba7759b29c9af8b7ed3153c46587",
+   "fn": "hasRole(bytes32,address)(bool)",
+   "args": [
+    "0xe2f4eaae4a9751e85a3e4a7b9587827a877f29914755229b07a7b2da98285f70",
+    "0x343e1a2fff75cc3d99b2312e6b31168f69ebc765"
+   ],
+   "is": false,
+   "says": "the only other address ever granted SIGNER_ROLE holds none at the block"
+  },
+  {
+   "id": "recover",
+   "source": "0xd275f00ee101d0d498b26e7ff73a66443f898f18",
+   "file": "src/PaymentOperator.sol",
+   "line": 129,
+   "has": "address signer = ECDSA.recover(paymentInfoHash, signerSignature);",
+   "says": "charge recovers the signer from the escrow's payment hash"
+  },
+  {
+   "id": "role-check",
+   "source": "0xd275f00ee101d0d498b26e7ff73a66443f898f18",
+   "file": "src/PaymentOperator.sol",
+   "lines": [
+    130,
+    132
+   ],
+   "has": "if (!hasRole(SIGNER_ROLE, signer)) { revert InvalidSignerSignature(); }",
+   "says": "the recovered address must hold SIGNER_ROLE or the charge reverts"
+  },
+  {
+   "id": "recover-native",
+   "source": "0xd275f00ee101d0d498b26e7ff73a66443f898f18",
+   "file": "src/PaymentOperator.sol",
+   "line": 174,
+   "has": "address signer = ECDSA.recover(paymentInfoHash, signerSignature);",
+   "says": "chargeNative recovers and checks the signer the same way"
+  },
+  {
+   "id": "ecrecover",
+   "source": "0xd275f00ee101d0d498b26e7ff73a66443f898f18",
+   "file": "dependencies/@openzeppelin-contracts-5.5.0/utils/cryptography/ECDSA.sol",
+   "lines": [
+    190,
+    193
+   ],
+   "has": "address signer = ecrecover(hash, v, r, s); if (signer == address(0)) {",
+   "says": "the recovery is the ecrecover precompile and a zero result is an error"
+  },
+  {
+   "id": "recover-reverts",
+   "source": "0xd275f00ee101d0d498b26e7ff73a66443f898f18",
+   "file": "dependencies/@openzeppelin-contracts-5.5.0/utils/cryptography/ECDSA.sol",
+   "lines": [
+    273,
+    282
+   ],
+   "has": "revert ECDSAInvalidSignature();",
+   "says": "ECDSA.recover throws on that error, so a charge reverts rather than returning"
+  },
+  {
+   "id": "role-admin",
+   "call": "0x13ca6f589257ba7759b29c9af8b7ed3153c46587",
+   "fn": "getRoleAdmin(bytes32)(bytes32)",
+   "args": [
+    "0xe2f4eaae4a9751e85a3e4a7b9587827a877f29914755229b07a7b2da98285f70"
+   ],
+   "is": "0x0000000000000000000000000000000000000000000000000000000000000000",
+   "says": "SIGNER_ROLE is administered by DEFAULT_ADMIN_ROLE"
+  },
+  {
+   "id": "admin-role",
+   "call": "0x13ca6f589257ba7759b29c9af8b7ed3153c46587",
+   "fn": "hasRole(bytes32,address)(bool)",
+   "args": [
+    "0x0000000000000000000000000000000000000000000000000000000000000000",
+    "0x9F7f4341be64A2D6a72d6Af6A21eD881639effE2"
+   ],
+   "is": true,
+   "says": "0x9F7f\u2026ffE2 holds DEFAULT_ADMIN_ROLE at the block"
+  },
+  {
+   "id": "admin-code",
+   "code": "0x9F7f4341be64A2D6a72d6Af6A21eD881639effE2",
+   "is": "empty",
+   "says": "the admin is an account without code"
+  },
+  {
+   "id": "admin-nonce",
+   "nonce": "0x9F7f4341be64A2D6a72d6Af6A21eD881639effE2",
+   "min": 1,
+   "says": "the admin has sent a transaction, so a live key can grant the role"
+  },
+  {
+   "id": "grant",
+   "source": "0xd275f00ee101d0d498b26e7ff73a66443f898f18",
+   "file": "dependencies/@openzeppelin-contracts-upgradeable-5.5.0/access/AccessControlUpgradeable.sol",
+   "line": 142,
+   "has": "function grantRole(bytes32 role, address account) public virtual onlyRole(getRoleAdmin(role)) {",
+   "says": "the role's admin can grant SIGNER_ROLE to a new key"
+  },
+  {
+   "id": "revoke",
+   "source": "0xd275f00ee101d0d498b26e7ff73a66443f898f18",
+   "file": "dependencies/@openzeppelin-contracts-upgradeable-5.5.0/access/AccessControlUpgradeable.sol",
+   "line": 157,
+   "has": "function revokeRole(bytes32 role, address account) public virtual onlyRole(getRoleAdmin(role)) {",
+   "says": "the role's admin can revoke SIGNER_ROLE from the old key"
+  },
+  {
+   "id": "paused",
+   "call": "0x13ca6f589257ba7759b29c9af8b7ed3153c46587",
+   "fn": "paused()(bool)",
+   "is": false,
+   "says": "the contract is not paused at the block"
+  },
+  {
+   "id": "charge-tx",
+   "tx": "0xfc86509d596265425432fa419a4b1b3ce5ddceefbd2d9268f5bd0799c05d9cd0",
+   "to": "0x13ca6f589257ba7759b29c9af8b7ed3153c46587",
+   "ok": true,
+   "says": "a real transaction to the operator succeeded at block 25,737,496"
+  },
+  {
+   "id": "charge-log",
+   "logs": "0x065Cc876DA4a57E52E742C43c64f5509d358F977",
+   "topic": "0x943ae4341dd799d7aeedc501f616cd26b134639e0bc2ec059581ba3ebbf1e7d0",
+   "topics": [
+    "0x3caf346e158441e09edd4ceaf0475273f6a40f99151c7b5a3e711a9a24fda50d"
+   ],
+   "from": 25737496,
+   "to": 25737496,
+   "count": 1,
+   "says": "the escrow recorded PaymentCharged for the payment hash of that transaction"
+  },
+  {
+   "id": "upgrade-gate",
+   "source": "0xd275f00ee101d0d498b26e7ff73a66443f898f18",
+   "file": "src/PaymentOperator.sol",
+   "lines": [
+    215,
+    217
+   ],
+   "has": "function _authorizeUpgrade(address newImplementation) internal override onlyRole(UPGRADER_ROLE) view {",
+   "says": "an upgrade needs UPGRADER_ROLE"
+  },
+  {
+   "id": "upgrade-fn",
+   "source": "0xd275f00ee101d0d498b26e7ff73a66443f898f18",
+   "file": "dependencies/@openzeppelin-contracts-5.5.0/proxy/utils/UUPSUpgradeable.sol",
+   "line": 88,
+   "has": "function upgradeToAndCall(address newImplementation, bytes memory data) public payable virtual onlyProxy {",
+   "says": "the proxy's implementation can be replaced through upgradeToAndCall"
+  },
+  {
+   "id": "upgrader-role",
+   "call": "0x13ca6f589257ba7759b29c9af8b7ed3153c46587",
+   "fn": "hasRole(bytes32,address)(bool)",
+   "args": [
+    "0x189ab7a9244df0848122154315af71fe140f3db0fe014031783b0946b8c9d2e3",
+    "0x9F7f4341be64A2D6a72d6Af6A21eD881639effE2"
+   ],
+   "is": true,
+   "says": "the admin also holds UPGRADER_ROLE"
+  },
+  {
+   "id": "team",
+   "source": "0xd275f00ee101d0d498b26e7ff73a66443f898f18",
+   "file": "src/PaymentOperator.sol",
+   "line": 21,
+   "has": "/// @author WalletConnect",
+   "says": "the verified source names WalletConnect as the contract's author"
+  },
+  {
+   "id": "no-1271",
+   "bytecode": "0xd275f00ee101d0d498b26e7ff73a66443f898f18",
+   "has": "1626ba7e",
+   "absent": true,
+   "says": "the ERC-1271 isValidSignature selector is absent from the runtime code"
+  },
+  {
+   "id": "escrow-direct",
+   "call": "0x065Cc876DA4a57E52E742C43c64f5509d358F977",
+   "fn": "charge((address,address,address,address,uint120,uint48,uint48,uint48,uint16,uint16,address,uint256),uint256,address,bytes,uint16,address)",
+   "args": [
+    [
+     "0x13cA6F589257ba7759b29C9af8B7ED3153C46587",
+     "0x13302Eb0aD9Af2F847119dC4Ac632fFe196d0B0f",
+     "0xe18627056b13A3CD3333EB67782BA132bC3e7533",
+     "0xdAC17F958D2ee523a2206206994597C13D831ec7",
+     10000,
+     1786521776,
+     1786608176,
+     1789200176,
+     0,
+     0,
+     "0x0000000000000000000000000000000000000000",
+     96892275099993280979676068893033963630113195325561955164222058844572329242544
+    ],
+    10000,
+    "0x25a718639645ac5ead4C3158Fe43fb332c62ed58",
+    "0x",
+    0,
+    "0x0000000000000000000000000000000000000000"
+   ],
+   "from": "0x000000000000000000000000000000000000dEaD",
+   "reverts_with": "0xe1130dba",
+   "says": "the escrow's charge refuses a caller that is not the operator, so a charge cannot bypass the operator's signature"
+  },
+  {
+   "id": "escrow-charge-src",
+   "source": "0xd275f00ee101d0d498b26e7ff73a66443f898f18",
+   "file": "src/AuthCaptureEscrow.sol",
+   "line": 207,
+   "has": ") external nonReentrant onlySender(paymentInfo.operator) validAmount(amount) {",
+   "says": "the escrow's charge is callable only by paymentInfo.operator"
+  },
+  {
+   "id": "eth-balance",
+   "call": "0xcA11bde05977b3631167028862bE2a173976CA11",
+   "fn": "getEthBalance(address)(uint256)",
+   "args": [
+    "0x13ca6f589257ba7759b29c9af8b7ed3153c46587"
+   ],
+   "is": 0,
+   "says": "the address holds 0 ETH at the block"
+  },
+  {
+   "id": "usdt-balance",
+   "call": "0xdAC17F958D2ee523a2206206994597C13D831ec7",
+   "fn": "balanceOf(address)(uint256)",
+   "args": [
+    "0x13ca6f589257ba7759b29c9af8b7ed3153c46587"
+   ],
+   "is": 0,
+   "says": "the address holds 0 USDT at the block"
+  }
+ ]
+}

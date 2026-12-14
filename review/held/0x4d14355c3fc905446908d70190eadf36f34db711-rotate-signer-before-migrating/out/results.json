@@ -1,0 +1,188 @@
+[
+ {
+  "id": "attest-fn",
+  "says": "the attestation is recovered with ECDSA and must recover to an allowed attester",
+  "status": "ok",
+  "found": "src/Verifier.sol lines 588-590: function _checkAttestation(bytes32 structHash, bytes calldata signature) private view { address signer = ECDSA.recover(_"
+ },
+ {
+  "id": "attest-transact",
+  "says": "transact requires the attester's signature over its statement",
+  "status": "ok",
+  "found": "src/Verifier.sol lines 285-285: _checkAttestation(keccak256(abi.encode(TRANSACT_TYPEHASH, s)), request.attestation);"
+ },
+ {
+  "id": "attest-merge",
+  "says": "merge requires the attester's signature over its statement",
+  "status": "ok",
+  "found": "src/Verifier.sol lines 318-318: _checkAttestation(_mergeStatement(request), request.attestation);"
+ },
+ {
+  "id": "recover-reverts",
+  "says": "ECDSA.recover turns a failed recovery into a revert",
+  "status": "ok",
+  "found": "dependencies/openzeppelin-contracts-5.7.0/contracts/utils/cryptography/ECDSA.sol lines 124-127: function recover(bytes32 hash, bytes memory signature) internal pure returns (address) { (address recovered, RecoverErro"
+ },
+ {
+  "id": "ecrecover-zero",
+  "says": "an ecrecover that returns no address is treated as an invalid signature",
+  "status": "ok",
+  "found": "dependencies/openzeppelin-contracts-5.7.0/contracts/utils/cryptography/ECDSA.sol lines 190-192: address signer = ecrecover(hash, v, r, s); if (signer == address(0)) { return (address(0), RecoverError.InvalidSignature"
+ },
+ {
+  "id": "eip",
+  "says": "ecrecover returns nothing for an account with real code; a 7702 delegation still recovers",
+  "status": "skip",
+  "found": "a written record, not re-run"
+ },
+ {
+  "id": "add",
+  "says": "addAttester is owner-only and adds a key to the attester set",
+  "status": "ok",
+  "found": "src/Verifier.sol lines 454-456: function addAttester(address attester) external onlyOwner { require(attester != address(0), ZeroAddress()); _verifierSto"
+ },
+ {
+  "id": "revoke",
+  "says": "revokeAttester is owner-only and removes a key from the attester set",
+  "status": "ok",
+  "found": "src/Verifier.sol lines 462-463: function revokeAttester(address attester) external onlyOwner { _verifierStorage.attesters[attester] = false;"
+ },
+ {
+  "id": "owner",
+  "says": "the owner is 0x5aeaf4f4f8e3692dafc75b63c17230a85969dcd5",
+  "status": "ok",
+  "found": "0x5aeaf4f4f8e3692dafc75b63c17230a85969dcd5"
+ },
+ {
+  "id": "owner-gate",
+  "says": "a call to addAttester sent from the owner passes the owner check",
+  "status": "ok",
+  "found": ""
+ },
+ {
+  "id": "stranger-gate",
+  "says": "a stranger's call to addAttester reverts with the owner check",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted', 'data': '0x118cdaa70000000000000000000000000000000000000000000000000000000000000001'})"
+ },
+ {
+  "id": "paused",
+  "says": "the contract is not paused at the block",
+  "status": "ok",
+  "found": "False"
+ },
+ {
+  "id": "impl",
+  "says": "the proxy's implementation slot holds the Verifier",
+  "status": "ok",
+  "found": "0x0000000000000000000000001b01666a3a026df6168fa7a1dd13a80238cf862c"
+ },
+ {
+  "id": "upgrade",
+  "says": "only the owner can upgrade the implementation",
+  "status": "ok",
+  "found": "src/Verifier.sol lines 717-717: function _authorizeUpgrade(address) internal override onlyOwner {}"
+ },
+ {
+  "id": "signer-code",
+  "says": "the attester key has no code at the block",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "owner-code",
+  "says": "the owner is a contract, not a zero address",
+  "status": "ok",
+  "found": "contract, 10,458 bytes"
+ },
+ {
+  "id": "owner-exec",
+  "says": "the owner's code carries an execute(address,bytes) function",
+  "status": "ok",
+  "found": "0x1cff79cd present"
+ },
+ {
+  "id": "isattester",
+  "says": "the proxy reports the key as an attester at the block",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "isattester-fn",
+  "says": "isAttester reads the attesters mapping",
+  "status": "ok",
+  "found": "src/Verifier.sol lines 236-237: function isAttester(address account) external view returns (bool) { return _verifierStorage.attesters[account];"
+ },
+ {
+  "id": "attester-slot",
+  "says": "the attesters mapping in the proxy's storage holds true for that key",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000001"
+ },
+ {
+  "id": "rageexit-body",
+  "says": "the whole rageExit body is permissionless and has no attestation check",
+  "status": "ok",
+  "found": "src/Verifier.sol lines 340-356: /// @notice Permissionless refund of a burn deposit, provable without the ASP or a proved root. function rageExit(RageEx"
+ },
+ {
+  "id": "attester-set",
+  "says": "one AttesterSet at deployment sets this key as allowed",
+  "status": "ok",
+  "found": "1 logs in blocks 26,251,970 to 26,252,100, the last in block 26,252,016"
+ },
+ {
+  "id": "admin-role",
+  "says": "role 0 is held by Safe 0xF3a6cea2 with an 86,400 s delay",
+  "status": "ok",
+  "found": "True, 86400"
+ },
+ {
+  "id": "revoke-role",
+  "says": "role 2 is held by Safe 0xF3a6cea2 with no delay",
+  "status": "ok",
+  "found": "True, 0"
+ },
+ {
+  "id": "role-add",
+  "says": "addAttester on the proxy resolves to role 0",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "role-revoke",
+  "says": "revokeAttester on the proxy resolves to role 2",
+  "status": "ok",
+  "found": "2"
+ },
+ {
+  "id": "role-upgrade",
+  "says": "upgradeToAndCall on the proxy resolves to role 0",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "cancall-add",
+  "says": "the Safe can add an attester only after an 86,400 s scheduled operation",
+  "status": "ok",
+  "found": "False, 86400"
+ },
+ {
+  "id": "cancall-revoke",
+  "says": "the Safe can revoke an attester immediately",
+  "status": "ok",
+  "found": "True, 0"
+ },
+ {
+  "id": "cancall-upgrade",
+  "says": "an upgrade waits the same 86,400 s scheduled operation",
+  "status": "ok",
+  "found": "False, 86400"
+ },
+ {
+  "id": "admin-role-const",
+  "says": "the owner's ADMIN_ROLE constant is 0",
+  "status": "ok",
+  "found": "0"
+ }
+]
