@@ -2,7 +2,7 @@
 id: votingportal-9ded9406-governance-voting-portal
 format: 2
 title: Forged bridge messages queue Aave governance votes on the VotingPortal
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: A forged hub verdict queues a proposal with fabricated vote counts; the fix is an Aave governance upgrade.
 category: quantum-exposure
@@ -76,12 +76,67 @@ checks:
   says: the portal is a.DI, Aave's delivery infrastructure
   for:
   - project
+- id: vm-chain
+  call: '0x9ded9406f088c10621be628eeff40c1df396c172'
+  fn: VOTING_MACHINE_CHAIN_ID()(uint256)
+  is: 43114
+  says: the trusted origin chain is 43114, Avalanche
+  for:
+  - what
+  - evidence-1
+- id: hub
+  call: '0x9ded9406f088c10621be628eeff40c1df396c172'
+  fn: CROSS_CHAIN_CONTROLLER()(address)
+  is: '0xed42a7d8559a463722ca4bed50e0cc05a386b0e1'
+  says: only Aave's hub 0xed42a7d8 may deliver
+  for:
+  - what
+  - evidence-1
+- id: governance
+  call: '0x9ded9406f088c10621be628eeff40c1df396c172'
+  fn: GOVERNANCE()(address)
+  is: '0x9aee0b04504cef83a65ac3f0e838d0593bcb2bc7'
+  says: the portal queues on GovernanceCore 0x9aee0b04
+  for:
+  - what
+  - evidence-2
+- id: approved
+  call: '0x9aee0b04504cef83a65ac3f0e838d0593bcb2bc7'
+  fn: isVotingPortalApproved(address)(bool)
+  args:
+  - '0x9ded9406f088c10621be628eeff40c1df396c172'
+  is: true
+  says: GovernanceCore approves this portal, so its queue calls are taken
+  for:
+  - what
+  - evidence-2
+  - justification
+  - action
+- id: gas-setter
+  source: '0x9ded9406f088c10621be628eeff40c1df396c172'
+  file: src/contracts/VotingPortal.sol
+  line: 137
+  has: function setStartVotingGasLimit(uint128 gasLimit) external onlyOwner {
+  says: the owner's only setter is the start-voting gas limit
+  for:
+  - notes
+- id: address-book
+  ref: https://github.com/bgd-labs/aave-address-book/blob/c0c9dadeae4927e08035b1cce8f4342bf1ecc519/src/GovernanceV3Ethereum.sol
+  says: Aave's address book lists this portal as governance v3's Ethereum-Avalanche voting portal
+  for:
+  - project
 sources:
 - who: "parithosh:01a25f3a-cd7a"
   date: 2026-12-13
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a272a2-f258-70fc-b7c1-ca813ab10d10, Claude"
+  date: 2026-12-14
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: receiveCrossChainMessage (72-97) trusts the hub and chain 43114 immutables and calls queueProposal on GovernanceCore, which approves this portal"
+  claims: "92357bdb2dc2ae3f0ca809e1fdb6fe47f9656d99367d564d5120b21c639c6969"
 related:
 - crosschaincontrollerupgraderev3-ed42a7d8-operator-quorum
 ---
@@ -99,7 +154,7 @@ The portal receives the vote results Aave's hub delivers and queues the proposal
 
 ### Mechanism
 
-The portal is a standalone contract (no proxy): CROSS_CHAIN_CONTROLLER, GOVERNANCE, VOTING_MACHINE and VOTING_MACHINE_CHAIN_ID are deployment immutables, so nothing on the trust path is changeable. receiveCrossChainMessage (lines 72-97) checks the three immutables, decodes (proposalId, forVotes, againstVotes) and calls GovernanceCore.queueProposal; a decode failure only emits an event, so garbage messages queue nothing. The owner (Aave's governance Executor, owner() at the block) can change only the bridge gas limit (setStartVotingGasLimit, line 122). A fix therefore means the hub stops counting forged confirmations (its adapters' committees, each its own card) or a governance redeployment of this portal. The portal also sends "start voting" messages outward (forwardStartVotingMessage, line 100), but that side requires the caller to be GovernanceCore itself and holds no verdict to forge.
+The portal is a standalone contract (no proxy): CROSS_CHAIN_CONTROLLER, GOVERNANCE, VOTING_MACHINE and VOTING_MACHINE_CHAIN_ID are deployment immutables, so nothing on the trust path is changeable. receiveCrossChainMessage (lines 72-97) checks the three immutables, decodes (proposalId, forVotes, againstVotes) and calls GovernanceCore.queueProposal; a decode failure only emits an event, so garbage messages queue nothing. The owner (Aave's governance Executor, owner() at the block) can change only the bridge gas limit (setStartVotingGasLimit, line 137). A fix therefore means the hub stops counting forged confirmations (its adapters' committees, each its own card) or a governance redeployment of this portal. The portal also sends "start voting" messages outward (forwardStartVotingMessage, line 115), but that side requires the caller to be GovernanceCore itself and holds no verdict to forge.
 
 ### Checks
 
@@ -108,3 +163,4 @@ The portal is a standalone contract (no proxy): CROSS_CHAIN_CONTROLLER, GOVERNAN
 ### History
 
 - 2026-12-13: scaffolded by tools/new_finding.py at block 26590000.
+- 2026-12-14: confirmed MEDIUM by a second reader; checks added for the origin chain, the hub, GovernanceCore and its approval of this portal; two line numbers in the notes corrected
