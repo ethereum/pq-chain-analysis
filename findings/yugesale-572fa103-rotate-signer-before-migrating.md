@@ -219,18 +219,24 @@ reviews:
   date: 2026-12-14
   by: ai-assisted
   verdict: confirmed
-  note: agree, no objection
+  note: agree, no objection (the card was edited after this answer)
 - who: reader-89, the reader who settled the row (also its author)
   date: 2026-12-14
   by: ai-assisted
   verdict: confirmed
   rating: INFORMATIONAL
-  note: 'kept: The YUGE sale behind the proxy 0x572fa103 runs YugeSale 0x1eca6b8e''s code: it admits a buy on an
-    ECDSA signature from a holder of its signer role, today 0x9225283c... (no code, nonce 0), and the default admin
-    0x7c2d90ad... can grant the role to a new key. INFORMATIONAL, PQ-17: nothing fails unless that account takes
-    real code, and the role can be moved first. The sale is open and holds YUGE, which is unpriced, so value.usd
-    is 0. The card says the role is held by that address and never that it is the only holder, since the log scan
-    could not cover the whole history. Refuter agreed, re-running the role, the admin path and the sale gate.'
+  note: 'kept: The YUGE sale behind the proxy 0x572fa103 runs YugeSale 0x1eca6b8e''s code: a buy needs an ECDSA
+    signature from a holder of the signer role, today 0x9225283c... (no code, nonce 0), and the default admin 0x7c2d90ad...
+    can grant the role to a new key. INFORMATIONAL, PQ-17: nothing fails unless that account takes real code, and
+    the role can be moved first. The sale is open and holds YUGE, which is unpriced, so value.usd is 0. Candidate
+    because it is a discovery and because the log read could not cover the whole history, so the card names the
+    holder it read and does not claim it is the only one. Refuter agreed.'
+- who: "reader-89"
+  date: 2026-12-14
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The sale recovers each signature and counts it only when the recovered account holds the signer role; the holder has no code and the default admin can grant the role to a new key. PQ-17 and INFORMATIONAL fit, and the card is a candidate because its row is a discovery and the log read could not cover every role holder."
+  claims: "47960936af0ecbea58a992b88eb2d1999f543c063f08cc70bf08e201401360b2"
 related: []
 ---
 
