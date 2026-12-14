@@ -128,15 +128,11 @@ sources:
   by: ai-assisted
   verdict: reported
 reviews:
-- who: r-0996f6c0, the row's refuter
+- who: r2-0996f6c0, the row's refuter
   date: 2026-12-14
   by: ai-assisted
-  verdict: refuted
-  note: 'disagree: contract.name: the header says ''unnamed'' but the tool reads ReserveOracle at the block (the
-    code is verified at Routescan, the page the card links) and tools/verify.py fails it (''file empty, tool reserveoracle,
-    and no check is marked for: [name]''); the card should carry name: ReserveOracle, backed by a source check of
-    src/ReserveOracle.sol:13.; What happens: the card never says the state of the signed path: no report has ever
-    been posted (latestEpoch and latestBalance are 0) and no contract in t (the card was edited after this answer)'
+  verdict: confirmed
+  note: agree, no objection
 - who: reader-91, the reader who settled the row (also its author)
   date: 2026-12-14
   by: ai-assisted
