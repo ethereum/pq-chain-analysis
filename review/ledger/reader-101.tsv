@@ -542,3 +542,54 @@ at	key	who	step	outcome	detail
 2026-12-14T12:57:22Z	signed-shortcut-lost|0xbb49b45624226f194d6f8a4b55e7e04ba0124c15	reader-101	file	re-rated	findings/contract-bb49b456-signed-shortcut-lost.md
 2026-12-14T12:57:22Z	signed-shortcut-lost|0xbb55bd38931de134e4c4cd745ccb6a7eac073c10	reader-101	file	re-rated	findings/liquiditygaugev6-bb55bd38-signed-shortcut-lost.md
 2026-12-14T12:57:22Z	signed-shortcut-lost|0xbb6c7b5e0804d07ae31a43e6e83ea66fb128a3bb	reader-101	file	re-rated	findings/contract-bb6c7b5e-signed-shortcut-lost.md
+2026-12-14T13:39:02Z	signed-shortcut-lost|0x68215b6533c47ff9f7125ac95adf00fe4a62f79e	reader-101	take		
+2026-12-14T13:39:02Z	signed-shortcut-lost|0x946281a2d0dd6e650d08f74833323d66ae4c8b12	reader-101	take		
+2026-12-14T13:39:02Z	signed-shortcut-lost|0xb84dda5a026e7e754c88e426e7c9be3659892245	reader-101	take		
+2026-12-14T13:39:02Z	signed-shortcut-lost|0xe3190143eb552456f88464662f0c0c4ac67a77eb	reader-101	take		
+2026-12-14T13:39:02Z	signed-shortcut-lost|0xe3b3e71f81d2dadaa58192777952c5651235de90	reader-101	take		
+2026-12-14T13:54:41Z	signed-shortcut-lost|0x2ca64b3d918d6de7cf653b56322cddf5418956d2	reader-101	take		
+2026-12-14T13:54:41Z	signed-shortcut-lost|0x3eeedccdddab393541901e90b1b43a0b511d69cf	reader-101	take		
+2026-12-14T13:54:41Z	signed-shortcut-lost|0x4278c6c95a42b7b1df4c18bc3ce38e0720dfc769	reader-101	take		
+2026-12-14T13:54:41Z	signed-shortcut-lost|0x7d154222cf62f92f352e93f960b153d70bb14328	reader-101	take		
+2026-12-14T13:54:41Z	signed-shortcut-lost|0xf1aaa31492d6da4d8b2249021ab2cacbeb648443	reader-101	take		
+2026-12-14T13:58:05Z	signed-shortcut-lost|0x946281a2d0dd6e650d08f74833323d66ae4c8b12	a-0x946281a2	author	finding	candidate INFORMATIONAL PQ-19 as atokeninstance-946281a2-signed-shortcut-lost
+2026-12-14T13:58:15Z	signed-shortcut-lost|0xb84dda5a026e7e754c88e426e7c9be3659892245	a-0xb84dda5a	author	finding	confirmed INFORMATIONAL PQ-19 as bridgederc20v2-b84dda5a-signed-shortcut-lost
+2026-12-14T13:58:50Z	signed-shortcut-lost|0xe3b3e71f81d2dadaa58192777952c5651235de90	a-0xe3b3e71f	author	finding	candidate INFORMATIONAL PQ-19 as contract-e3b3e71f-signed-shortcut-lost
+2026-12-14T13:59:08Z	signed-shortcut-lost|0x68215b6533c47ff9f7125ac95adf00fe4a62f79e	a-0x68215b65	author	finding	candidate INFORMATIONAL PQ-19 as atokeninstance-68215b65-signed-shortcut-lost
+2026-12-14T13:59:25Z	signed-shortcut-lost|0xe3190143eb552456f88464662f0c0c4ac67a77eb	a-0xe3190143	author	finding	candidate INFORMATIONAL PQ-19 as atokeninstance-e3190143-signed-shortcut-lost
+2026-12-14T14:01:19Z	signed-shortcut-lost|0xe3190143eb552456f88464662f0c0c4ac67a77eb	r-0xe3190143	refuter	agree	
+2026-12-14T14:01:41Z	signed-shortcut-lost|0xb84dda5a026e7e754c88e426e7c9be3659892245	r-0xb84dda5a	refuter	agree	
+2026-12-14T14:01:47Z	signed-shortcut-lost|0x68215b6533c47ff9f7125ac95adf00fe4a62f79e	r-0x68215b65	refuter	agree	
+2026-12-14T14:02:11Z	signed-shortcut-lost|0x946281a2d0dd6e650d08f74833323d66ae4c8b12	r-0x946281a2	refuter	agree	
+2026-12-14T14:02:35Z	signed-shortcut-lost|0xe3b3e71f81d2dadaa58192777952c5651235de90	r-0xe3b3e71f	refuter	agree	
+2026-12-14T14:03:27Z	signed-shortcut-lost|0xb84dda5a026e7e754c88e426e7c9be3659892245	reader-101	reader	re-rated	PQ-19 INFORMATIONAL: the signed path accepts only an ECDSA recovery equal to the holder and the holder's direct call still works; refuter agreed, no objections.
+2026-12-14T14:04:01Z	signed-shortcut-lost|0xe3b3e71f81d2dadaa58192777952c5651235de90	reader-101	reader	re-rated	PQ-19 INFORMATIONAL: the signed path accepts only an ECDSA recovery equal to the holder and the holder's direct call still works (candidate, bytecode evidence: unverified code); refuter agreed, no objections.
+2026-12-14T14:04:32Z	signed-shortcut-lost|0x946281a2d0dd6e650d08f74833323d66ae4c8b12	reader-101	reader	re-rated	PQ-19 INFORMATIONAL: the signed path accepts only an ECDSA recovery equal to the holder and the holder's direct call still works (candidate, bytecode evidence: unverified code); refuter agreed, no objections.
+2026-12-14T14:04:48Z	signed-shortcut-lost|0x68215b6533c47ff9f7125ac95adf00fe4a62f79e	reader-101	reader	re-rated	PQ-19 INFORMATIONAL: the signed path accepts only an ECDSA recovery equal to the holder and the holder's direct call still works (candidate, bytecode evidence: unverified code); refuter agreed, no objections.
+2026-12-14T14:05:02Z	signed-shortcut-lost|0xe3190143eb552456f88464662f0c0c4ac67a77eb	reader-101	reader	re-rated	PQ-19 INFORMATIONAL: the signed path accepts only an ECDSA recovery equal to the holder and the holder's direct call still works (candidate, bytecode evidence: unverified code); refuter agreed, no objections.
+2026-12-14T14:06:24Z	signed-shortcut-lost|0x3eeedccdddab393541901e90b1b43a0b511d69cf	a-0x3eeedccd	author	not-affected	not-affected
+2026-12-14T14:08:14Z	signed-shortcut-lost|0x3eeedccdddab393541901e90b1b43a0b511d69cf	r-0x3eeedccd	refuter	agree	
+2026-12-14T14:08:14Z	signed-shortcut-lost|0xf1aaa31492d6da4d8b2249021ab2cacbeb648443	a-0xf1aaa314	author	finding	confirmed INFORMATIONAL PQ-19 as variabledebttokeninstance-f1aaa314-signed-shortcut-lost
+2026-12-14T14:08:52Z	signed-shortcut-lost|0x4278c6c95a42b7b1df4c18bc3ce38e0720dfc769	a-0x4278c6c9	author	finding	confirmed INFORMATIONAL PQ-19 as variabledebttokeninstance-4278c6c9-signed-shortcut-lost
+2026-12-14T14:08:58Z	signed-shortcut-lost|0x2ca64b3d918d6de7cf653b56322cddf5418956d2	a-0x2ca64b3d	author	finding	confirmed INFORMATIONAL PQ-19 as variabledebttokeninstance-2ca64b3d-signed-shortcut-lost
+2026-12-14T14:09:02Z	signed-shortcut-lost|0x7d154222cf62f92f352e93f960b153d70bb14328	a-0x7d154222	author	finding	confirmed INFORMATIONAL PQ-19 as variabledebttokeninstance-7d154222-signed-shortcut-lost
+2026-12-14T14:10:34Z	signed-shortcut-lost|0x3eeedccdddab393541901e90b1b43a0b511d69cf	r2-0x3eeedccd	refuter	agree	
+2026-12-14T14:11:28Z	signed-shortcut-lost|0x2ca64b3d918d6de7cf653b56322cddf5418956d2	r-0x2ca64b3d	refuter	agree	
+2026-12-14T14:11:33Z	signed-shortcut-lost|0xf1aaa31492d6da4d8b2249021ab2cacbeb648443	r-0xf1aaa314	refuter	agree	
+2026-12-14T14:11:58Z	signed-shortcut-lost|0x7d154222cf62f92f352e93f960b153d70bb14328	r-0x7d154222	refuter	agree	
+2026-12-14T14:12:05Z	signed-shortcut-lost|0x4278c6c95a42b7b1df4c18bc3ce38e0720dfc769	r-0x4278c6c9	refuter	agree	
+2026-12-14T15:10:46Z	signed-shortcut-lost|0x2ca64b3d918d6de7cf653b56322cddf5418956d2	reader-101	reader	re-rated	PQ-19 INFORMATIONAL: the signed path accepts only an ECDSA recovery equal to the holder and the holder's direct call still works; refuter agreed, no objections.
+2026-12-14T15:10:49Z	signed-shortcut-lost|0x7d154222cf62f92f352e93f960b153d70bb14328	reader-101	reader	re-rated	PQ-19 INFORMATIONAL: the signed path accepts only an ECDSA recovery equal to the holder and the holder's direct call still works; refuter agreed, no objections.
+2026-12-14T15:10:55Z	signed-shortcut-lost|0xf1aaa31492d6da4d8b2249021ab2cacbeb648443	reader-101	reader	re-rated	PQ-19 INFORMATIONAL: the signed path accepts only an ECDSA recovery equal to the holder and the holder's direct call still works; refuter agreed, no objections.
+2026-12-14T15:11:04Z	signed-shortcut-lost|0x4278c6c95a42b7b1df4c18bc3ce38e0720dfc769	reader-101	reader	re-rated	PQ-19 INFORMATIONAL: the signed path accepts only an ECDSA recovery equal to the holder and the holder's direct call still works; refuter agreed, no objections.
+2026-12-14T15:11:11Z	signed-shortcut-lost|0x3eeedccdddab393541901e90b1b43a0b511d69cf	reader-101	reader	removed	Removed, not-affected: a bare implementation of a registry (initializers disabled, initialized slot reads max) whose proxy, which has its own row, is the copy in use; two refuters agreed; the row never had a card.
+2026-12-14T15:17:49Z	signed-shortcut-lost|0x2ca64b3d918d6de7cf653b56322cddf5418956d2	reader-101	file	re-rated	findings/variabledebttokeninstance-2ca64b3d-signed-shortcut-lost.md
+2026-12-14T15:17:49Z	signed-shortcut-lost|0x3eeedccdddab393541901e90b1b43a0b511d69cf	reader-101	file	removed	
+2026-12-14T15:17:49Z	signed-shortcut-lost|0x4278c6c95a42b7b1df4c18bc3ce38e0720dfc769	reader-101	file	re-rated	findings/variabledebttokeninstance-4278c6c9-signed-shortcut-lost.md
+2026-12-14T15:17:49Z	signed-shortcut-lost|0x68215b6533c47ff9f7125ac95adf00fe4a62f79e	reader-101	file	re-rated	findings/atokeninstance-68215b65-signed-shortcut-lost.md
+2026-12-14T15:17:49Z	signed-shortcut-lost|0x7d154222cf62f92f352e93f960b153d70bb14328	reader-101	file	re-rated	findings/variabledebttokeninstance-7d154222-signed-shortcut-lost.md
+2026-12-14T15:17:49Z	signed-shortcut-lost|0x946281a2d0dd6e650d08f74833323d66ae4c8b12	reader-101	file	re-rated	findings/atokeninstance-946281a2-signed-shortcut-lost.md
+2026-12-14T15:17:49Z	signed-shortcut-lost|0xb84dda5a026e7e754c88e426e7c9be3659892245	reader-101	file	re-rated	findings/bridgederc20v2-b84dda5a-signed-shortcut-lost.md
+2026-12-14T15:17:49Z	signed-shortcut-lost|0xe3190143eb552456f88464662f0c0c4ac67a77eb	reader-101	file	re-rated	findings/atokeninstance-e3190143-signed-shortcut-lost.md
+2026-12-14T15:17:49Z	signed-shortcut-lost|0xe3b3e71f81d2dadaa58192777952c5651235de90	reader-101	file	re-rated	findings/contract-e3b3e71f-signed-shortcut-lost.md
+2026-12-14T15:17:49Z	signed-shortcut-lost|0xf1aaa31492d6da4d8b2249021ab2cacbeb648443	reader-101	file	re-rated	findings/variabledebttokeninstance-f1aaa314-signed-shortcut-lost.md
