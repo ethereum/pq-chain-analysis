@@ -1,0 +1,364 @@
+at	key	who	step	outcome	detail
+2026-12-14T22:12:32Z	7702-own-key-only|0x004d426315474a86d34bb4340505f037d2b67782	reader-107	take		
+2026-12-14T22:12:32Z	7702-own-key-only|0x02ee251b0cf63d5f9a17134ad9cf3ecb881fa99e	reader-107	take		
+2026-12-14T22:12:32Z	7702-own-key-only|0x05ec67a7fcbe50e41a0aacb54e5dc28e4b1431ad	reader-107	take		
+2026-12-14T22:12:32Z	7702-own-key-only|0x0af67d09005041517562a7cd5a71b5f4a2196e98	reader-107	take		
+2026-12-14T22:12:32Z	7702-own-key-only|0x11c222991bfb46a14653babf3bea028405cbd584	reader-107	take		
+2026-12-14T22:12:32Z	7702-own-key-only|0x13b952056beef0405bfa89f1fc8dc8c43ea0fb34	reader-107	take		
+2026-12-14T22:12:32Z	7702-own-key-only|0x167977acb52a49f55279d6ab7e48c954a4eced9b	reader-107	take		
+2026-12-14T22:12:32Z	7702-own-key-only|0x19a6c30398c5276466bf13af2ba568ef75026b86	reader-107	take		
+2026-12-14T22:12:32Z	7702-own-key-only|0x1e0d875f640b6ae1493dab94852b81b055f86ecf	reader-107	take		
+2026-12-14T22:12:32Z	7702-own-key-only|0x216a86523b6620085ee00c84aaeb42b9dbb815f9	reader-107	take		
+2026-12-14T22:12:32Z	7702-own-key-only|0x25b2e6fb74fe4a186f1b3f25b289439fcc80aaca	reader-107	take		
+2026-12-14T22:12:32Z	7702-own-key-only|0x288123384f74bc2ac32b351237875c6fc0d49cf7	reader-107	take		
+2026-12-14T22:12:32Z	7702-own-key-only|0x2d976aa9567a2a25d532714944dc288abcc8397e	reader-107	take		
+2026-12-14T22:12:32Z	7702-own-key-only|0x317f3ede4ea1f6b5ca2afab74e5d667ed4f598f8	reader-107	take		
+2026-12-14T22:12:32Z	fixed-gas-recovery|0x27f86204b9280a5b77c9f6d013555c867aba9a6c	reader-107	take		
+2026-12-14T22:12:32Z	sender-gas-limits|0x39cf5f1177c37649dca2e26165a06ad9d725d222	reader-107	take		
+2026-12-14T22:12:32Z	sender-gas-limits|0x3af06b2801c7a23978c5e0da1df83c8050fd6ab7	reader-107	take		
+2026-12-14T22:12:32Z	sender-gas-limits|0xae1a3da3891763918a3ff691d25c0120652becc4	reader-107	take		
+2026-12-14T22:12:32Z	sender-gas-limits|0xe844701934d9c6085b292e428f41b911cc0b3872	reader-107	take		
+2026-12-14T22:12:32Z	signed-shortcut-lost|0xe844701934d9c6085b292e428f41b911cc0b3872	reader-107	take		
+2026-12-14T22:17:37Z	sender-gas-limits|0xe844701934d9c6085b292e428f41b911cc0b3872	a2-0xe8447019	author	question	question
+2026-12-14T22:17:38Z	sender-gas-limits|0x39cf5f1177c37649dca2e26165a06ad9d725d222	a-0x39cf5f11	author	question	question
+2026-12-14T22:17:41Z	sender-gas-limits|0xae1a3da3891763918a3ff691d25c0120652becc4	a-0xae1a3da3	author	question	question
+2026-12-14T22:17:42Z	sender-gas-limits|0x3af06b2801c7a23978c5e0da1df83c8050fd6ab7	a-0x3af06b28	author	question	question
+2026-12-14T22:18:19Z	7702-own-key-only|0x13b952056beef0405bfa89f1fc8dc8c43ea0fb34	a-0x13b95205	author	question	question
+2026-12-14T22:18:36Z	7702-own-key-only|0x2d976aa9567a2a25d532714944dc288abcc8397e	a-0x2d976aa9	author	finding	candidate INFORMATIONAL PQ-20 as contract-2d976aa9-7702-own-key-only
+2026-12-14T22:18:54Z	fixed-gas-recovery|0x27f86204b9280a5b77c9f6d013555c867aba9a6c	a-0x27f86204	author	finding	candidate CRITICAL PQ-14 as rng-27f86204-fixed-gas-recovery
+2026-12-14T22:19:30Z	7702-own-key-only|0x1e0d875f640b6ae1493dab94852b81b055f86ecf	a-0x1e0d875f	author	finding	candidate INFORMATIONAL PQ-20 as contract-1e0d875f-7702-own-key-only
+2026-12-14T22:19:30Z	signed-shortcut-lost|0xe844701934d9c6085b292e428f41b911cc0b3872	a-0xe8447019	author	finding	confirmed INFORMATIONAL PQ-19 as compressedoraclev1-e8447019-signed-shortcut-lost
+2026-12-14T22:19:44Z	7702-own-key-only|0x0af67d09005041517562a7cd5a71b5f4a2196e98	a-0x0af67d09	author	finding	candidate INFORMATIONAL PQ-20 as contract-0af67d09-7702-own-key-only
+2026-12-14T22:20:11Z	7702-own-key-only|0x02ee251b0cf63d5f9a17134ad9cf3ecb881fa99e	a-0x02ee251b	author	finding	candidate INFORMATIONAL PQ-20 as contract-02ee251b-7702-own-key-only
+2026-12-14T22:20:54Z	sender-gas-limits|0x3af06b2801c7a23978c5e0da1df83c8050fd6ab7	r-0x3af06b28	refuter	agree	
+2026-12-14T22:21:05Z	sender-gas-limits|0xe844701934d9c6085b292e428f41b911cc0b3872	rb-0xe8447019	refuter	agree	
+2026-12-14T22:21:21Z	7702-own-key-only|0x004d426315474a86d34bb4340505f037d2b67782	a-0x004d4263	author	finding	candidate INFORMATIONAL PQ-20 as contract-004d4263-7702-own-key-only
+2026-12-14T22:21:38Z	7702-own-key-only|0x25b2e6fb74fe4a186f1b3f25b289439fcc80aaca	a-0x25b2e6fb	author	finding	confirmed INFORMATIONAL PQ-20 as rescue-25b2e6fb-7702-own-key-only
+2026-12-14T22:21:41Z	7702-own-key-only|0x13b952056beef0405bfa89f1fc8dc8c43ea0fb34	r-0x13b95205	refuter	agree	
+2026-12-14T22:21:48Z	7702-own-key-only|0x317f3ede4ea1f6b5ca2afab74e5d667ed4f598f8	a-0x317f3ede	author	finding	candidate INFORMATIONAL PQ-20 as contract-317f3ede-7702-own-key-only
+2026-12-14T22:22:05Z	7702-own-key-only|0x19a6c30398c5276466bf13af2ba568ef75026b86	a-0x19a6c303	author	finding	confirmed INFORMATIONAL PQ-20 as basicsmartaccount-19a6c303-7702-own-key-only
+2026-12-14T22:24:02Z	sender-gas-limits|0x39cf5f1177c37649dca2e26165a06ad9d725d222	r-0x39cf5f11	refuter	agree	
+2026-12-14T22:25:08Z	fixed-gas-recovery|0x27f86204b9280a5b77c9f6d013555c867aba9a6c	r-0x27f86204	refuter	disagree	severity: CRITICAL contradicts the card's own statement that no sender passes the callback; the proof path is closed, the contract holds $0 and has no traffic: should be a lower rating or a notice stating it is dormant (Oraclize silent); justification: gives the closed callback as the reason, which argues against the rating; action: nobody needs to replace a contract nothing can call; the card should say the path is closed
+2026-12-14T22:25:09Z	7702-own-key-only|0x02ee251b0cf63d5f9a17134ad9cf3ecb881fa99e	r-0x02ee251b	refuter	unsure	breaks-by-itself: could not check that nothing fails under EIP-8151 alone; no replay data exists; action empty: reader cannot learn what to do
+2026-12-14T22:25:25Z	7702-own-key-only|0x02ee251b0cf63d5f9a17134ad9cf3ecb881fa99e	r-0x02ee251b	refuter	agree	
+2026-12-14T22:25:45Z	7702-own-key-only|0x0af67d09005041517562a7cd5a71b5f4a2196e98	r-0x0af67d09	refuter	agree	
+2026-12-14T22:26:19Z	7702-own-key-only|0x004d426315474a86d34bb4340505f037d2b67782	r-0x004d4263	refuter	unsure	what-1: the card never states the consequence (signatures stop counting if the account takes real code); readers rely on the Found-by line
+2026-12-14T22:26:51Z	7702-own-key-only|0x004d426315474a86d34bb4340505f037d2b67782	r-0x004d4263	refuter	agree	what-1: the card never states the consequence (signatures stop counting if the account takes real code); readers rely on the Found-by line
+2026-12-14T22:27:24Z	7702-own-key-only|0x2d976aa9567a2a25d532714944dc288abcc8397e	r-0x2d976aa9	refuter	agree	
+2026-12-14T22:27:39Z	7702-own-key-only|0x2d976aa9567a2a25d532714944dc288abcc8397e	r-0x2d976aa9	refuter	agree	
+2026-12-14T22:27:42Z	7702-own-key-only|0x216a86523b6620085ee00c84aaeb42b9dbb815f9	a-0x216a8652	author	question	question
+2026-12-14T22:27:49Z	7702-own-key-only|0x05ec67a7fcbe50e41a0aacb54e5dc28e4b1431ad	a-0x05ec67a7	author	finding	candidate INFORMATIONAL PQ-20 as contract-05ec67a7-7702-own-key-only
+2026-12-14T22:28:09Z	sender-gas-limits|0xae1a3da3891763918a3ff691d25c0120652becc4	r-0xae1a3da3	refuter	agree	
+2026-12-14T22:28:13Z	fixed-gas-recovery|0x27f86204b9280a5b77c9f6d013555c867aba9a6c	a-0x27f86204	author	finding	candidate CRITICAL PQ-14 as rng-27f86204-fixed-gas-recovery
+2026-12-14T22:28:24Z	7702-own-key-only|0x13b952056beef0405bfa89f1fc8dc8c43ea0fb34	reader-107	reader	question	Not settled here: a proxy that delegate-calls an unverified implementation whose signed entry was not tied to a compare against the account itself (PQ-17 fixed-signer may fit); verified source or a decompilation would settle it; the refuter agreed it is a question.
+2026-12-14T22:28:31Z	sender-gas-limits|0x39cf5f1177c37649dca2e26165a06ad9d725d222	reader-107	reader	question	Not settled here: the transaction behind this row has no runs in studies/eip-8151-impact/results/replays.tsv, so no replay can back a sender-gas-limits card; replaying it (today, eip8151, eip8151_more_gas) would settle it; the adapter may ask ERC-1271 and turn out not-affected; the refuter agreed it is a question.
+2026-12-14T22:28:41Z	sender-gas-limits|0x3af06b2801c7a23978c5e0da1df83c8050fd6ab7	reader-107	reader	question	Not settled here: the transaction behind this row has no runs in studies/eip-8151-impact/results/replays.tsv, so no replay can back a sender-gas-limits card; replaying it (today, eip8151, eip8151_more_gas) would settle it; the refuter agreed it is a question.
+2026-12-14T22:28:46Z	signed-shortcut-lost|0xe844701934d9c6085b292e428f41b911cc0b3872	r-0xe8447019	refuter	agree	
+2026-12-14T22:28:49Z	sender-gas-limits|0xe844701934d9c6085b292e428f41b911cc0b3872	reader-107	reader	question	Not settled here: the transaction behind this row has no runs in studies/eip-8151-impact/results/replays.tsv, so no replay can back a sender-gas-limits card; replaying it (today, eip8151, eip8151_more_gas) would settle it; the refuter agreed it is a question.
+2026-12-14T22:28:56Z	sender-gas-limits|0xae1a3da3891763918a3ff691d25c0120652becc4	reader-107	reader	question	Not settled here: the transaction behind this row has no runs in studies/eip-8151-impact/results/replays.tsv, so no replay can back a sender-gas-limits card; replaying it (today, eip8151, eip8151_more_gas) would settle it; the refuter agreed it is a question.
+2026-12-14T22:29:13Z	7702-own-key-only|0x0af67d09005041517562a7cd5a71b5f4a2196e98	reader-107	reader	re-rated	PQ-20 INFORMATIONAL: with the delegation given, the account's code accepts a signed request only from the account's own key (bytecode-level differential) (candidate, bytecode evidence: unverified code); refuter agreed, no objections.
+2026-12-14T22:29:21Z	7702-own-key-only|0x02ee251b0cf63d5f9a17134ad9cf3ecb881fa99e	reader-107	reader	re-rated	PQ-20 INFORMATIONAL: with the delegation given, the account's code accepts a signed request only from the account's own key (bytecode-level differential) (candidate, bytecode evidence: unverified code); refuter agreed, no objections.
+2026-12-14T22:29:30Z	7702-own-key-only|0x2d976aa9567a2a25d532714944dc288abcc8397e	reader-107	reader	re-rated	PQ-20 INFORMATIONAL: with the delegation given, the account's code accepts a signed request only from the account's own key (bytecode-level differential) (candidate, bytecode evidence: unverified code); refuter agreed, no objections.
+2026-12-14T22:29:39Z	7702-own-key-only|0x004d426315474a86d34bb4340505f037d2b67782	reader-107	reader	re-rated	PQ-20 INFORMATIONAL: with the delegation given, the account's code accepts a signed request only from the account's own key (bytecode-level differential) (candidate, bytecode evidence: unverified code); refuter agreed, no objections.
+2026-12-14T22:29:47Z	signed-shortcut-lost|0xe844701934d9c6085b292e428f41b911cc0b3872	reader-107	reader	re-rated	PQ-19 INFORMATIONAL: the signed path accepts only an ECDSA recovery equal to the holder and the holder's direct call still works; refuter agreed, no objections.
+2026-12-14T22:30:27Z	7702-own-key-only|0x167977acb52a49f55279d6ab7e48c954a4eced9b	a-0x167977ac	author	finding	candidate INFORMATIONAL PQ-20 as contract-167977ac-7702-own-key-only
+2026-12-14T22:30:49Z	7702-own-key-only|0x11c222991bfb46a14653babf3bea028405cbd584	a-0x11c22299	author	finding	candidate INFORMATIONAL PQ-20 as contract-11c22299-7702-own-key-only
+2026-12-14T22:31:37Z	7702-own-key-only|0x19a6c30398c5276466bf13af2ba568ef75026b86	r-0x19a6c303	refuter	agree	
+2026-12-14T22:31:47Z	7702-own-key-only|0x25b2e6fb74fe4a186f1b3f25b289439fcc80aaca	r-0x25b2e6fb	refuter	agree	
+2026-12-14T22:31:57Z	7702-own-key-only|0x1e0d875f640b6ae1493dab94852b81b055f86ecf	r-0x1e0d875f	refuter	agree	
+2026-12-14T22:31:59Z	7702-own-key-only|0x05ec67a7fcbe50e41a0aacb54e5dc28e4b1431ad	r-0x05ec67a7	refuter	agree	
+2026-12-14T22:32:12Z	7702-own-key-only|0x05ec67a7fcbe50e41a0aacb54e5dc28e4b1431ad	r-0x05ec67a7	refuter	agree	
+2026-12-14T22:32:12Z	fixed-gas-recovery|0x27f86204b9280a5b77c9f6d013555c867aba9a6c	r-0x27f86204	refuter	agree	
+2026-12-14T22:32:27Z	7702-own-key-only|0x288123384f74bc2ac32b351237875c6fc0d49cf7	a-0x28812338	author	finding	candidate INFORMATIONAL PQ-20 as contract-28812338-7702-own-key-only
+2026-12-14T22:32:50Z	7702-own-key-only|0x05ec67a7fcbe50e41a0aacb54e5dc28e4b1431ad	reader-107	reader	re-rated	PQ-20 INFORMATIONAL: with the delegation given, the account's code accepts a signed request only from the account's own key (bytecode-level differential) (candidate, bytecode evidence: unverified code); refuter agreed, no objections.
+2026-12-14T22:33:00Z	7702-own-key-only|0x19a6c30398c5276466bf13af2ba568ef75026b86	reader-107	reader	re-rated	PQ-20 INFORMATIONAL: with the delegation given, the account's code accepts a signed request only from the account's own key (bytecode-level differential); refuter agreed, no objections.
+2026-12-14T22:33:07Z	7702-own-key-only|0x317f3ede4ea1f6b5ca2afab74e5d667ed4f598f8	r-0x317f3ede	refuter	agree	
+2026-12-14T22:33:09Z	fixed-gas-recovery|0x27f86204b9280a5b77c9f6d013555c867aba9a6c	reader-107	reader	re-rated	PQ-14 CRITICAL (candidate): the recovery gets a constant 3,000 gas and no upgrade path was found, which the rating rule counts as dead for good whatever it holds today; the proof path is dormant now (callback sender reads zero); the first refuter's disagreement on the rating was answered by a rewrite and the second refuter agreed.
+2026-12-14T22:33:20Z	7702-own-key-only|0x216a86523b6620085ee00c84aaeb42b9dbb815f9	r-0x216a8652	refuter	agree	
+2026-12-14T22:33:20Z	7702-own-key-only|0x317f3ede4ea1f6b5ca2afab74e5d667ed4f598f8	r-0x317f3ede	refuter	agree	
+2026-12-14T22:33:21Z	7702-own-key-only|0x1e0d875f640b6ae1493dab94852b81b055f86ecf	reader-107	reader	re-rated	PQ-20 INFORMATIONAL: with the delegation given, the account's code accepts a signed request only from the account's own key (bytecode-level differential) (candidate, bytecode evidence: unverified code); refuter agreed, no objections.
+2026-12-14T22:33:29Z	7702-own-key-only|0x25b2e6fb74fe4a186f1b3f25b289439fcc80aaca	reader-107	reader	re-rated	PQ-20 INFORMATIONAL: with the delegation given, the account's code accepts a signed request only from the account's own key (bytecode-level differential); refuter agreed, no objections.
+2026-12-14T22:33:58Z	7702-own-key-only|0x317f3ede4ea1f6b5ca2afab74e5d667ed4f598f8	reader-107	reader	re-rated	PQ-20 INFORMATIONAL: with the delegation given, the account's code accepts a signed request only from the account's own key (bytecode-level differential) (candidate, bytecode evidence: unverified code); refuter agreed, no objections.
+2026-12-14T22:34:08Z	7702-own-key-only|0x216a86523b6620085ee00c84aaeb42b9dbb815f9	reader-107	reader	question	Not settled here: unverified code whose signed entry reverts unless the recovered signer is the account itself, but the entry's arguments are undocumented so no valid signed call could be built to run the delegation differential; the ABI, source or an example signed call would settle it; the refuter agreed it is a question.
+2026-12-14T22:34:13Z	7702-own-key-only|0x373660e3a21889950646f86fa1b9ad2cc36545ff	reader-107	take		
+2026-12-14T22:34:13Z	7702-own-key-only|0x3bdb532d91f165befad5542700205f5bb5152a82	reader-107	take		
+2026-12-14T22:34:13Z	7702-own-key-only|0x40c1288eeff145bb8b0dba192f9cab5597b86bf0	reader-107	take		
+2026-12-14T22:34:13Z	7702-own-key-only|0x4954f6161ad5b852f46f40408e18f20f45f81b28	reader-107	take		
+2026-12-14T22:34:13Z	7702-own-key-only|0x4f7ffe04efd13455cb760a99917195c9a0a3e8e7	reader-107	take		
+2026-12-14T22:34:13Z	7702-own-key-only|0x533be87ab07d21f872c6953a4a8d559931445d3a	reader-107	take		
+2026-12-14T22:34:13Z	7702-own-key-only|0x57f2cd4d51553202b0472613c33a4a39ee9ff4a2	reader-107	take		
+2026-12-14T22:34:13Z	7702-own-key-only|0x5b78c1b529690f80701fc615487ea333549b8153	reader-107	take		
+2026-12-14T22:34:13Z	7702-own-key-only|0x61c0756d93f66148358191297a7014b512aa14b7	reader-107	take		
+2026-12-14T22:34:13Z	7702-own-key-only|0x68b30a2bf6ff806c735069b2909b183f2c13e1da	reader-107	take		
+2026-12-14T22:34:13Z	7702-own-key-only|0x732f6d9d4b5c6efd5d4185ee62ad09b9f17c5b4e	reader-107	take		
+2026-12-14T22:34:13Z	7702-own-key-only|0x7b8b8afb31be0dd0b95e8739af1a6abb86ade644	reader-107	take		
+2026-12-14T22:34:13Z	7702-own-key-only|0x80a4d452ea32d7fcc0f68abf24e83b5667842659	reader-107	take		
+2026-12-14T22:34:13Z	7702-own-key-only|0x87d4f1730c5f3fead355cd07cbda90bae3ff0f06	reader-107	take		
+2026-12-14T22:34:13Z	7702-own-key-only|0x8c0b6042849d608728cd4120015c090b26809cc7	reader-107	take		
+2026-12-14T22:34:13Z	7702-own-key-only|0x957709fa636a2da816965b9f0cb3d96d9bec2186	reader-107	take		
+2026-12-14T22:34:13Z	7702-own-key-only|0x9bcc8e79e5d3ce1572187a1d393a6adcf81b94ac	reader-107	take		
+2026-12-14T22:34:13Z	7702-own-key-only|0xa30839557f692c46e2fe6ce4b13bdd0e3fff12ea	reader-107	take		
+2026-12-14T22:34:13Z	7702-own-key-only|0xa995e962be89b1fab073b5c0ee1b610741eb4ee9	reader-107	take		
+2026-12-14T22:34:13Z	7702-own-key-only|0xadd4de1b7c2e1e91255f5fa653e0e336ad556683	reader-107	take		
+2026-12-14T22:34:34Z	7702-own-key-only|0x167977acb52a49f55279d6ab7e48c954a4eced9b	r-0x167977ac	refuter	agree	
+2026-12-14T22:35:02Z	7702-own-key-only|0x288123384f74bc2ac32b351237875c6fc0d49cf7	r-0x28812338	refuter	agree	
+2026-12-14T22:35:21Z	7702-own-key-only|0x167977acb52a49f55279d6ab7e48c954a4eced9b	reader-107	reader	re-rated	PQ-20 INFORMATIONAL: with the delegation given, the account's code accepts a signed request only from the account's own key (bytecode-level differential) (candidate, bytecode evidence: unverified code); refuter agreed, no objections.
+2026-12-14T22:35:24Z	7702-own-key-only|0x288123384f74bc2ac32b351237875c6fc0d49cf7	reader-107	reader	re-rated	PQ-20 INFORMATIONAL: with the delegation given, the account's code accepts a signed request only from the account's own key (bytecode-level differential) (candidate, bytecode evidence: unverified code); refuter agreed, no objections.
+2026-12-14T22:37:29Z	7702-own-key-only|0x3bdb532d91f165befad5542700205f5bb5152a82	a-0x3bdb532d	author	finding	confirmed INFORMATIONAL PQ-20 as solveraccount-3bdb532d-7702-own-key-only
+2026-12-14T22:38:50Z	7702-own-key-only|0x4f7ffe04efd13455cb760a99917195c9a0a3e8e7	a-0x4f7ffe04	author	question	question
+2026-12-14T22:40:04Z	7702-own-key-only|0x732f6d9d4b5c6efd5d4185ee62ad09b9f17c5b4e	a-0x732f6d9d	author	question	question
+2026-12-14T22:40:09Z	7702-own-key-only|0x5b78c1b529690f80701fc615487ea333549b8153	a-0x5b78c1b5	author	finding	candidate INFORMATIONAL PQ-20 as contract-5b78c1b5-7702-own-key-only
+2026-12-14T22:40:29Z	7702-own-key-only|0x533be87ab07d21f872c6953a4a8d559931445d3a	a-0x533be87a	author	finding	candidate INFORMATIONAL PQ-20 as contract-533be87a-7702-own-key-only
+2026-12-14T22:40:34Z	7702-own-key-only|0x87d4f1730c5f3fead355cd07cbda90bae3ff0f06	a-0x87d4f173	author	question	question
+2026-12-14T22:40:35Z	7702-own-key-only|0x80a4d452ea32d7fcc0f68abf24e83b5667842659	a-0x80a4d452	author	question	question
+2026-12-14T22:40:45Z	7702-own-key-only|0x533be87ab07d21f872c6953a4a8d559931445d3a	a-0x533be87a	author	finding	candidate INFORMATIONAL PQ-20 as contract-533be87a-7702-own-key-only
+2026-12-14T22:40:46Z	7702-own-key-only|0x68b30a2bf6ff806c735069b2909b183f2c13e1da	a-0x68b30a2b	author	question	question
+2026-12-14T22:41:20Z	7702-own-key-only|0x7b8b8afb31be0dd0b95e8739af1a6abb86ade644	a-0x7b8b8afb	author	question	question
+2026-12-14T22:42:11Z	7702-own-key-only|0x8c0b6042849d608728cd4120015c090b26809cc7	a-0x8c0b6042	author	question	question
+2026-12-14T22:42:39Z	7702-own-key-only|0x11c222991bfb46a14653babf3bea028405cbd584	r-0x11c22299	refuter	disagree	what-1: says 'one signed request' but the code has three signed entries (guardian activate, deactivate, renew), each requiring signer == the account; the card's checks exercise only deactivate; say 'signed requests' or name which was tested; action: empty although the pattern states the holder's step (keep the logic as a delegation, never as real code)
+2026-12-14T22:43:07Z	fixed-gas-recovery|0x27f86204b9280a5b77c9f6d013555c867aba9a6c	reader-107	reopen		reviewer rejected the dormant claim: the callback guard first replaces oraclize with OAR.getAddress(); no check reads it; the author fixes the card and resubmits
+2026-12-14T22:43:22Z	fixed-gas-recovery|0x27f86204b9280a5b77c9f6d013555c867aba9a6c	a-0x27f86204	author	finding	candidate CRITICAL PQ-14 as rng-27f86204-fixed-gas-recovery
+2026-12-14T22:43:43Z	7702-own-key-only|0x11c222991bfb46a14653babf3bea028405cbd584	r-0x11c22299	refuter	disagree	what-1: says 'one signed request' but the code has three signed entries (guardian activate, deactivate, renew), each requiring signer == the account; the card's checks exercise only deactivate; say 'signed requests' or name which was tested; action: empty although the pattern states the holder's step (keep the logic as a delegation, never as real code)
+2026-12-14T22:44:12Z	7702-own-key-only|0x4954f6161ad5b852f46f40408e18f20f45f81b28	a-0x4954f616	author	finding	candidate INFORMATIONAL PQ-20 as contract-4954f616-7702-own-key-only
+2026-12-14T22:44:21Z	7702-own-key-only|0x11c222991bfb46a14653babf3bea028405cbd584	a-0x11c22299	author	finding	candidate INFORMATIONAL PQ-20 as contract-11c22299-7702-own-key-only
+2026-12-14T22:45:43Z	7702-own-key-only|0x80a4d452ea32d7fcc0f68abf24e83b5667842659	r-0x80a4d452	refuter	unsure	question is plausible: runtime has no ERC-1271 selector, no ecrecover precompile call pattern, no signed entry; but a not-affected removal may fit better than a question; I could not trace external call targets
+2026-12-14T22:46:03Z	7702-own-key-only|0x80a4d452ea32d7fcc0f68abf24e83b5667842659	r-0x80a4d452	refuter	unsure	question is plausible: runtime has no ERC-1271 selector, no ecrecover precompile call pattern, no signed entry; but a not-affected removal may fit better than a question; I could not trace external call targets
+2026-12-14T22:46:07Z	7702-own-key-only|0x3bdb532d91f165befad5542700205f5bb5152a82	r-0x3bdb532d	refuter	agree	
+2026-12-14T22:46:12Z	7702-own-key-only|0x68b30a2bf6ff806c735069b2909b183f2c13e1da	r-0x68b30a2b	refuter	agree	the question text says the signed entry could not be identified; selectors executeBatch(...) and metaNonce() are in the code and recovered==ADDRESS is in the bytecode, but no differential is possible without that account's key, so keep question
+2026-12-14T22:46:13Z	7702-own-key-only|0x732f6d9d4b5c6efd5d4185ee62ad09b9f17c5b4e	r-0x732f6d9d	refuter	unsure	a question is the right outcome for now: unverified 8,319-byte bytecode, no function tied to the recovery-vs-self comparison; the question should name what I read: selectors gaslessTransfer 23663007, sweepETH 1fe436f5, sweepToken 550507b0, gaslessApproveAndDeposit cce58e15, isValidSignature 1626ba7e, GLOBAL_CONFIG()=0xF0ad23AC; a differential needs the digest layout, not derivable here
+2026-12-14T22:46:29Z	7702-own-key-only|0x5b78c1b529690f80701fc615487ea333549b8153	r-0x5b78c1b5	refuter	disagree	what-2/title/justification: 'no other key' is shown only for empty-storage accounts; code has initialize, allot, rules, setRecipient, so no source/bytecode check shows isValidSignature ignores configured state; narrow to 'an account with no configuration' or add a check over the whole function; no check shows the account stops being accepted under real code (only delegated override is run); acceptable for PQ-20 notice
+2026-12-14T22:46:30Z	7702-own-key-only|0x4f7ffe04efd13455cb760a99917195c9a0a3e8e7	r-0x4f7ffe04	refuter	agree	none to the question: no differential on unverified code was possible; a card needs a built differential or verified source
+2026-12-14T22:46:40Z	fixed-gas-recovery|0x27f86204b9280a5b77c9f6d013555c867aba9a6c	r-0x27f86204	refuter	disagree	severity: owner (EOA, nonce 19) can call setUseOraclize(false)/setRandao, an update path; PQ-14 with update path is LOW, not CRITICAL; what-2/justification: 'no upgrade function ... dead for good' ignores those owner setters; the card states no owner or its state; Oraclize-dependent card must say the oracle has looked silent since early 2022; absent; Upgradeable 'not established' contradicts stating there is no update path
+2026-12-14T22:46:54Z	7702-own-key-only|0x732f6d9d4b5c6efd5d4185ee62ad09b9f17c5b4e	r-0x732f6d9d	refuter	unsure	a question is the right outcome for now: unverified 8,319-byte bytecode, no function tied to the recovery-vs-self comparison; the question should name what I read: selectors gaslessTransfer 23663007, sweepETH 1fe436f5, sweepToken 550507b0, gaslessApproveAndDeposit cce58e15, isValidSignature 1626ba7e, GLOBAL_CONFIG()=0xF0ad23AC; a differential needs the digest layout, not derivable here; the bytecode does call ecrecover (address 1) forwarding all gas, so a PQ-20 notice is plausible, but what the 
+2026-12-14T22:46:55Z	7702-own-key-only|0x533be87ab07d21f872c6953a4a8d559931445d3a	r-0x533be87a	refuter	agree	
+2026-12-14T22:47:07Z	7702-own-key-only|0x957709fa636a2da816965b9f0cb3d96d9bec2186	a-0x957709fa	author	finding	candidate INFORMATIONAL PQ-20 as contract-957709fa-7702-own-key-only
+2026-12-14T22:47:23Z	7702-own-key-only|0x5b78c1b529690f80701fc615487ea333549b8153	a-0x5b78c1b5	author	finding	candidate INFORMATIONAL PQ-20 as contract-5b78c1b5-7702-own-key-only
+2026-12-14T22:47:24Z	7702-own-key-only|0x373660e3a21889950646f86fa1b9ad2cc36545ff	a-0x373660e3	author	finding	candidate INFORMATIONAL PQ-20 as contract-373660e3-7702-own-key-only
+2026-12-14T22:47:42Z	7702-own-key-only|0x3bdb532d91f165befad5542700205f5bb5152a82	reader-107	reader	re-rated	PQ-20 INFORMATIONAL: with the delegation given, the account's code accepts a signed request only from the account's own key (bytecode-level differential); refuter agreed, no objections.
+2026-12-14T22:47:43Z	7702-own-key-only|0x533be87ab07d21f872c6953a4a8d559931445d3a	reader-107	reader	re-rated	PQ-20 INFORMATIONAL: with the delegation given, the account's code accepts a signed request only from the account's own key (bytecode-level differential) (candidate, bytecode evidence: unverified code); refuter agreed, no objections.
+2026-12-14T22:47:45Z	7702-own-key-only|0x4f7ffe04efd13455cb760a99917195c9a0a3e8e7	reader-107	reader	question	Not settled here: unverified code with no verified source whose signed entry could not be tied to a compare against the account itself by a differential on an account given the delegation; the entry also needs a caller the paymaster registry authorizes (it reverts before any signature check); verified source or the signing scheme would settle it; the refuter agreed it is a question.
+2026-12-14T22:47:46Z	7702-own-key-only|0x68b30a2bf6ff806c735069b2909b183f2c13e1da	reader-107	reader	question	Not settled here: unverified code with no verified source whose signed entry could not be tied to a compare against the account itself by a differential on an account given the delegation; no differential is possible without that account's key and digest layout; verified source or the ABI would settle it; the refuter agreed it is a question.
+2026-12-14T22:47:47Z	7702-own-key-only|0x732f6d9d4b5c6efd5d4185ee62ad09b9f17c5b4e	reader-107	reader	question	Not settled here: unverified code with no verified source whose signed entry could not be tied to a compare against the account itself by a differential on an account given the delegation; the recovery helper forwards all gas but what its callers compare the recovered address with could not be read; verified source or a decompilation would settle it; the refuter was unsure and agreed a question is right.
+2026-12-14T22:47:48Z	7702-own-key-only|0x80a4d452ea32d7fcc0f68abf24e83b5667842659	reader-107	reader	question	Not settled here: unverified code with no verified source whose signed entry could not be tied to a compare against the account itself by a differential on an account given the delegation; no runtime function that compares a signed request's recovered address with the account itself was found; the refuter suggested a not-affected removal may fit but could not trace the run-time call targets, and a removal needs two agreeing refuters; verified source or a decompilation would settle it.
+2026-12-14T22:47:58Z	7702-own-key-only|0x61c0756d93f66148358191297a7014b512aa14b7	a-0x61c0756d	author	finding	candidate INFORMATIONAL PQ-20 as contract-61c0756d-7702-own-key-only
+2026-12-14T22:48:18Z	fixed-gas-recovery|0x27f86204b9280a5b77c9f6d013555c867aba9a6c	a-0x27f86204	author	finding	confirmed LOW PQ-14 as rng-27f86204-fixed-gas-recovery
+2026-12-14T22:48:25Z	7702-own-key-only|0x40c1288eeff145bb8b0dba192f9cab5597b86bf0	a-0x40c1288e	author	finding	candidate INFORMATIONAL PQ-20 as contract-40c1288e-7702-own-key-only
+2026-12-14T22:49:08Z	7702-own-key-only|0x8c0b6042849d608728cd4120015c090b26809cc7	r-0x8c0b6042	refuter	unsure	
+2026-12-14T22:49:19Z	7702-own-key-only|0x373660e3a21889950646f86fa1b9ad2cc36545ff	r-0x373660e3	refuter	agree	
+2026-12-14T22:49:28Z	7702-own-key-only|0x87d4f1730c5f3fead355cd07cbda90bae3ff0f06	r-0x87d4f173	refuter	unsure	question: right outcome, but it should say the code is an ERC-20 token named Reward Points with an ecrecover call, not EIP-7702 account logic; the row's claim is misdescribed and the signed function is not identified
+2026-12-14T22:49:40Z	7702-own-key-only|0x61c0756d93f66148358191297a7014b512aa14b7	r-0x61c0756d	refuter	agree	
+2026-12-14T22:49:40Z	7702-own-key-only|0x87d4f1730c5f3fead355cd07cbda90bae3ff0f06	r-0x87d4f173	refuter	unsure	question: right outcome, but it should say the code is an ERC-20 token named Reward Points with an ecrecover call, not EIP-7702 account logic; the row's claim is misdescribed and the signed function is not identified
+2026-12-14T22:49:49Z	7702-own-key-only|0x61c0756d93f66148358191297a7014b512aa14b7	r-0x61c0756d	refuter	agree	
+2026-12-14T22:50:10Z	7702-own-key-only|0x5b78c1b529690f80701fc615487ea333549b8153	r-0x5b78c1b5	refuter	agree	
+2026-12-14T22:51:05Z	7702-own-key-only|0xa30839557f692c46e2fe6ce4b13bdd0e3fff12ea	a-0xa3083955	author	question	question
+2026-12-14T22:51:29Z	7702-own-key-only|0x57f2cd4d51553202b0472613c33a4a39ee9ff4a2	a-0x57f2cd4d	author	question	question
+2026-12-14T22:51:32Z	7702-own-key-only|0x61c0756d93f66148358191297a7014b512aa14b7	reader-107	reader	re-rated	PQ-20 INFORMATIONAL: with the delegation given, the account's code accepts a signed request only from the account's own key (bytecode-level differential) (candidate, bytecode evidence: unverified code); refuter agreed, no objections.
+2026-12-14T22:51:33Z	7702-own-key-only|0x5b78c1b529690f80701fc615487ea333549b8153	reader-107	reader	re-rated	PQ-20 INFORMATIONAL: with the delegation given, the account's code accepts a signed request only from the account's own key (bytecode-level differential) (candidate, bytecode evidence: unverified code); refuter agreed, no objections.
+2026-12-14T22:51:35Z	7702-own-key-only|0x373660e3a21889950646f86fa1b9ad2cc36545ff	reader-107	reader	re-rated	PQ-20 INFORMATIONAL: with the delegation given, the account's code accepts a signed request only from the account's own key (bytecode-level differential) (candidate, bytecode evidence: unverified code); refuter agreed, no objections.
+2026-12-14T22:51:35Z	7702-own-key-only|0x4954f6161ad5b852f46f40408e18f20f45f81b28	r-0x4954f616	refuter	agree	minor wording: the code is a flash-loan/vault bot (owner, vault, sweepToVault), not purely account logic; the card does not say so
+2026-12-14T22:51:37Z	7702-own-key-only|0x87d4f1730c5f3fead355cd07cbda90bae3ff0f06	reader-107	reader	question	Not settled here: the code is an ERC-20-style token with one ecrecover call whose signed function was not identified, so the row may be misplaced under PQ-20; verified source would settle it; the refuter was unsure and agreed a question is the outcome.
+2026-12-14T22:51:38Z	7702-own-key-only|0x8c0b6042849d608728cd4120015c090b26809cc7	reader-107	reader	question	Not settled here: unverified code with no verified source whose signed entry could not be tied to a compare against the account itself by a differential on an account given the delegation; verified source or a signed request from the team would settle it; the refuter agreed it is a question.
+2026-12-14T22:51:51Z	7702-own-key-only|0x4954f6161ad5b852f46f40408e18f20f45f81b28	r-0x4954f616	refuter	agree	minor wording: the code is a flash-loan/vault bot (owner, vault, sweepToVault), not purely account logic; the card does not say so
+2026-12-14T22:51:58Z	7702-own-key-only|0x9bcc8e79e5d3ce1572187a1d393a6adcf81b94ac	a-0x9bcc8e79	author	finding	candidate INFORMATIONAL PQ-20 as contract-9bcc8e79-7702-own-key-only
+2026-12-14T22:52:51Z	7702-own-key-only|0xa995e962be89b1fab073b5c0ee1b610741eb4ee9	a-0xa995e962	author	finding	candidate INFORMATIONAL PQ-20 as contract-a995e962-7702-own-key-only
+2026-12-14T22:53:02Z	7702-own-key-only|0xa30839557f692c46e2fe6ce4b13bdd0e3fff12ea	r-0xa3083955	refuter	agree	
+2026-12-14T22:54:18Z	7702-own-key-only|0x7b8b8afb31be0dd0b95e8739af1a6abb86ade644	r-0x7b8b8afb	refuter	agree	
+2026-12-14T22:54:45Z	7702-own-key-only|0xaeefb95c15330aefa29ef71a432e9f9cf9b3bd0c	reader-107	take		
+2026-12-14T22:54:45Z	7702-own-key-only|0xb1fd46d12c759765659037f1da8755a527995d3b	reader-107	take		
+2026-12-14T22:54:45Z	7702-own-key-only|0xb7eb67d0ee60075053cb26fb25973b27df0b57f0	reader-107	take		
+2026-12-14T22:54:45Z	7702-own-key-only|0xbe93c9747fa13a8647988c61e186e1bfe14b2123	reader-107	take		
+2026-12-14T22:54:45Z	7702-own-key-only|0xc3d9ab28cd54aa9a8efbe682c0fe7d809dd596a2	reader-107	take		
+2026-12-14T22:54:45Z	7702-own-key-only|0xc91e8f7df89ca312c13d8fc81153a813037ebef5	reader-107	take		
+2026-12-14T22:54:45Z	7702-own-key-only|0xcdba9a285d81d1d80f79dc74953a19b340a7e329	reader-107	take		
+2026-12-14T22:54:45Z	7702-own-key-only|0xd32e49ee2ff16116855ab436efd789cc73ecbb84	reader-107	take		
+2026-12-14T22:54:45Z	7702-own-key-only|0xd77044fe8c9fcbc033ec67b560c879fa869b751e	reader-107	take		
+2026-12-14T22:54:45Z	7702-own-key-only|0xde8963c842a220e365f056817fb816e750a3f66e	reader-107	take		
+2026-12-14T22:54:45Z	7702-own-key-only|0xe50ac6a4d710dfd67e37c66295fc8c1143b009e5	reader-107	take		
+2026-12-14T22:54:45Z	7702-own-key-only|0xed05fb847fa0dee463d37107c56ec082e4385d6a	reader-107	take		
+2026-12-14T22:54:45Z	7702-own-key-only|0xf30c497ef8c3757172da97a25b7e66eebfc4fea5	reader-107	take		
+2026-12-14T22:54:45Z	7702-own-key-only|0xf79a946da542d16cc044e1b177fd970de05f4b0f	reader-107	take		
+2026-12-14T22:54:45Z	7702-own-key-only|0xfde2f9c4744434bd024024b66c1919170d04aa44	reader-107	take		
+2026-12-14T22:54:45Z	entry-by-own-signature-only|0x0ba593c1044872847862ebe46334ea6012cc8960	reader-107	take		
+2026-12-14T22:54:45Z	entry-by-own-signature-only|0x1ea84b75d4b7d7327d76cbf490c375d16cbd69af	reader-107	take		
+2026-12-14T22:54:45Z	entry-by-own-signature-only|0x2aab2252b3ab6fef1b06de977e02f981400d8ef1	reader-107	take		
+2026-12-14T22:54:45Z	entry-by-own-signature-only|0x3bb1378cb77bbb89b50e47ff1de140e83231bcf5	reader-107	take		
+2026-12-14T22:54:45Z	entry-by-own-signature-only|0x448185151b92440fd12a3e6a417adb3bd46c1246	reader-107	take		
+2026-12-14T22:54:56Z	7702-own-key-only|0x40c1288eeff145bb8b0dba192f9cab5597b86bf0	r-0x40c1288e	refuter	unsure	breaks-by-itself: could not run a replay under EIP-8151; bytecode shows ecrecover gas is the GAS opcode, not fixed
+2026-12-14T22:55:19Z	7702-own-key-only|0x9bcc8e79e5d3ce1572187a1d393a6adcf81b94ac	r-0x9bcc8e79	refuter	disagree	what-1/title: own-key signature with v=28 returns 0xffffffff; only v=27 is accepted, so the card must say it accepts the own key's v=27 signatures (or be limited), not any signature of its own key
+2026-12-14T22:55:35Z	7702-own-key-only|0x7b8b8afb31be0dd0b95e8739af1a6abb86ade644	reader-107	reader	question	Not settled here: unverified code with no verified source whose signed entry could not be tied to a compare against the account itself by a differential on an account given the delegation; the signing digest and the address the signature is compared with could not be read from the code; verified source or a decompilation would settle it; the refuter agreed it is a question.
+2026-12-14T22:55:36Z	7702-own-key-only|0x957709fa636a2da816965b9f0cb3d96d9bec2186	r-0x957709fa	refuter	agree	what-1/evidence-1: the own-key call uses an empty batch, so it shows the signature passes, not that calls run (minor)
+2026-12-14T22:55:39Z	7702-own-key-only|0xa30839557f692c46e2fe6ce4b13bdd0e3fff12ea	reader-107	reader	question	Not settled here: unverified code with no verified source whose signed entry could not be tied to a compare against the account itself by a differential on an account given the delegation; nine selectors in the bytecode could not be resolved and no signed entry or compare was found; verified source or the ABI would settle it; the refuter agreed it is a question.
+2026-12-14T22:55:47Z	fixed-gas-recovery|0x27f86204b9280a5b77c9f6d013555c867aba9a6c	r-0x27f86204	refuter	disagree	path-closed/breaks-by-itself: Oraclize's resolver returns cbAddress 0x0 at the block, so the only caller of the 3,000-gas recovery (__callback with proof) reverts for everyone; the card should state dormancy (cbAddress zero) and not claim EIP-8151 breaks a working path
+2026-12-14T22:55:56Z	7702-own-key-only|0x40c1288eeff145bb8b0dba192f9cab5597b86bf0	reader-107	reader	re-rated	PQ-20 INFORMATIONAL: with the delegation given, the account's code accepts a signed request only from the account's own key (bytecode-level differential) (candidate, bytecode evidence: unverified code); refuter agreed, no objections.
+2026-12-14T22:56:13Z	7702-own-key-only|0x4954f6161ad5b852f46f40408e18f20f45f81b28	reader-107	reader	re-rated	PQ-20 INFORMATIONAL: with the delegation given, the account's code accepts a signed request only from the account's own key (bytecode-level differential) (candidate, bytecode evidence: unverified code); refuter agreed, no objections.
+2026-12-14T22:56:17Z	7702-own-key-only|0x9bcc8e79e5d3ce1572187a1d393a6adcf81b94ac	a-0x9bcc8e79	author	finding	candidate INFORMATIONAL PQ-20 as contract-9bcc8e79-7702-own-key-only
+2026-12-14T22:56:26Z	7702-own-key-only|0x957709fa636a2da816965b9f0cb3d96d9bec2186	reader-107	reader	re-rated	PQ-20 INFORMATIONAL: with the delegation given, the account's code accepts a signed request only from the account's own key (bytecode-level differential) (candidate, bytecode evidence: unverified code); refuter agreed, no objections.
+2026-12-14T22:56:40Z	7702-own-key-only|0x11c222991bfb46a14653babf3bea028405cbd584	r-0x11c22299	refuter	agree	
+2026-12-14T22:56:48Z	7702-own-key-only|0xa995e962be89b1fab073b5c0ee1b610741eb4ee9	r-0xa995e962	refuter	agree	title 'only' rests on one other key tested; wording acceptable
+2026-12-14T22:57:12Z	7702-own-key-only|0xa995e962be89b1fab073b5c0ee1b610741eb4ee9	r-0xa995e962	refuter	agree	title 'only' rests on one other key tested; wording acceptable
+2026-12-14T22:57:23Z	7702-own-key-only|0x11c222991bfb46a14653babf3bea028405cbd584	reader-107	reader	re-rated	PQ-20 INFORMATIONAL: with the delegation given, the account's code accepts a signed request only from the account's own key (bytecode-level differential) (candidate, bytecode evidence: unverified code); refuter agreed, no objections.
+2026-12-14T22:57:43Z	fixed-gas-recovery|0x27f86204b9280a5b77c9f6d013555c867aba9a6c	a-0x27f86204	author	finding	confirmed LOW PQ-14 as rng-27f86204-fixed-gas-recovery
+2026-12-14T22:58:07Z	7702-own-key-only|0xa995e962be89b1fab073b5c0ee1b610741eb4ee9	reader-107	reader	re-rated	PQ-20 INFORMATIONAL: with the delegation given, the account's code accepts a signed request only from the account's own key (bytecode-level differential) (candidate, bytecode evidence: unverified code); refuter agreed, no objections.
+2026-12-14T22:58:09Z	fixed-gas-recovery|0x27f86204b9280a5b77c9f6d013555c867aba9a6c	a-0x27f86204	author	finding	confirmed LOW PQ-14 as rng-27f86204-fixed-gas-recovery
+2026-12-14T22:58:37Z	7702-own-key-only|0x9bcc8e79e5d3ce1572187a1d393a6adcf81b94ac	r-0x9bcc8e79	refuter	disagree	title: 'accepts only its own key' overreaches (own v28 refused; only isValidSignature probed, other selectors exist); title says rotate but the action is empty; no check shows the real-code case the 'Found by' line states
+2026-12-14T22:59:45Z	7702-own-key-only|0x9bcc8e79e5d3ce1572187a1d393a6adcf81b94ac	a-0x9bcc8e79	author	finding	candidate INFORMATIONAL PQ-20 as contract-9bcc8e79-7702-own-key-only
+2026-12-14T23:00:02Z	7702-own-key-only|0x57f2cd4d51553202b0472613c33a4a39ee9ff4a2	r-0x57f2cd4d	refuter	agree	
+2026-12-14T23:00:18Z	7702-own-key-only|0x57f2cd4d51553202b0472613c33a4a39ee9ff4a2	r-0x57f2cd4d	refuter	agree	
+2026-12-14T23:00:32Z	7702-own-key-only|0xadd4de1b7c2e1e91255f5fa653e0e336ad556683	a-0xadd4de1b	author	question	question
+2026-12-14T23:00:33Z	fixed-gas-recovery|0x27f86204b9280a5b77c9f6d013555c867aba9a6c	r-0x27f86204	refuter	agree	
+2026-12-14T23:02:12Z	7702-own-key-only|0x9bcc8e79e5d3ce1572187a1d393a6adcf81b94ac	r-0x9bcc8e79	refuter	agree	
+2026-12-14T23:02:45Z	fixed-gas-recovery|0x27f86204b9280a5b77c9f6d013555c867aba9a6c	reader-107	reader	re-rated	PQ-14 CRITICAL (candidate): the recovery gets a constant 3,000 gas and no upgrade path was found, which the rating rule counts as dead for good whatever it holds today; the proof path is dormant now (callback sender reads zero); the first refuter's disagreement on the rating was answered by a rewrite and the second refuter agreed.
+2026-12-14T23:02:50Z	7702-own-key-only|0x57f2cd4d51553202b0472613c33a4a39ee9ff4a2	reader-107	reader	question	Not settled here: unverified code with no verified source whose signed entry could not be tied to a compare against the account itself by a differential on an account given the delegation; the signed struct's typehash could not be matched to a constant in the runtime so no signed call could be built; verified source or the struct definition would settle it.
+2026-12-14T23:03:39Z	7702-own-key-only|0x9bcc8e79e5d3ce1572187a1d393a6adcf81b94ac	reader-107	reader	re-rated	PQ-20 INFORMATIONAL: with the delegation given, the account's code accepts a signed request only from the account's own key (bytecode-level differential) (candidate, bytecode evidence: unverified code); refuter agreed, no objections.
+2026-12-14T23:03:48Z	7702-own-key-only|0xadd4de1b7c2e1e91255f5fa653e0e336ad556683	a-0xadd4de1b	author	finding	candidate INFORMATIONAL PQ-20 as contract-add4de1b-7702-own-key-only
+2026-12-14T23:06:08Z	7702-own-key-only|0xde8963c842a220e365f056817fb816e750a3f66e	a-0xde8963c8	author	question	question
+2026-12-14T23:06:08Z	fixed-gas-recovery|0x27f86204b9280a5b77c9f6d013555c867aba9a6c	reader-107	reopen		reviewer rejected the Oraclize-senders sentence: no check links the two addresses to Oraclize; the author drops it
+2026-12-14T23:06:14Z	7702-own-key-only|0xb1fd46d12c759765659037f1da8755a527995d3b	a-0xb1fd46d1	author	question	question
+2026-12-14T23:06:30Z	fixed-gas-recovery|0x27f86204b9280a5b77c9f6d013555c867aba9a6c	a-0x27f86204	author	finding	confirmed LOW PQ-14 as rng-27f86204-fixed-gas-recovery
+2026-12-14T23:07:13Z	7702-own-key-only|0xaeefb95c15330aefa29ef71a432e9f9cf9b3bd0c	a-0xaeefb95c	author	finding	confirmed INFORMATIONAL PQ-20 as ithacaaccount-aeefb95c-7702-own-key-only
+2026-12-14T23:07:14Z	7702-own-key-only|0xadd4de1b7c2e1e91255f5fa653e0e336ad556683	r-0xadd4de1b	refuter	agree	
+2026-12-14T23:07:28Z	7702-own-key-only|0xadd4de1b7c2e1e91255f5fa653e0e336ad556683	r-0xadd4de1b	refuter	agree	
+2026-12-14T23:07:44Z	7702-own-key-only|0xcdba9a285d81d1d80f79dc74953a19b340a7e329	a-0xcdba9a28	author	question	question
+2026-12-14T23:07:46Z	7702-own-key-only|0xaeefb95c15330aefa29ef71a432e9f9cf9b3bd0c	a-0xaeefb95c	author	finding	confirmed INFORMATIONAL PQ-20 as ithacaaccount-aeefb95c-7702-own-key-only
+2026-12-14T23:07:46Z	fixed-gas-recovery|0x27f86204b9280a5b77c9f6d013555c867aba9a6c	reader-107	reader	re-rated	PQ-14 CRITICAL (candidate): the recovery gets a constant 3,000 gas and no upgrade path was found, which the rating rule counts as dead for good whatever it holds today; the proof path is dormant now (callback sender reads zero); the first refuter's disagreement on the rating was answered by a rewrite and the second refuter agreed.
+2026-12-14T23:08:41Z	7702-own-key-only|0xc91e8f7df89ca312c13d8fc81153a813037ebef5	a-0xc91e8f7d	author	question	question
+2026-12-14T23:09:37Z	7702-own-key-only|0xadd4de1b7c2e1e91255f5fa653e0e336ad556683	reader-107	reader	re-rated	PQ-20 INFORMATIONAL: with the delegation given, the account's code accepts a signed request only from the account's own key (bytecode-level differential) (candidate, bytecode evidence: unverified code); refuter agreed, no objections.
+2026-12-14T23:09:41Z	7702-own-key-only|0xbe93c9747fa13a8647988c61e186e1bfe14b2123	a-0xbe93c974	author	question	question
+2026-12-14T23:11:19Z	7702-own-key-only|0xb1fd46d12c759765659037f1da8755a527995d3b	r-0xb1fd46d1	refuter	agree	
+2026-12-14T23:11:26Z	7702-own-key-only|0xb1fd46d12c759765659037f1da8755a527995d3b	r-0xb1fd46d1	refuter	agree	
+2026-12-14T23:11:42Z	7702-own-key-only|0xc3d9ab28cd54aa9a8efbe682c0fe7d809dd596a2	a-0xc3d9ab28	author	finding	candidate INFORMATIONAL PQ-20 as contract-c3d9ab28-7702-own-key-only
+2026-12-14T23:12:24Z	7702-own-key-only|0xd32e49ee2ff16116855ab436efd789cc73ecbb84	a-0xd32e49ee	author	question	question
+2026-12-14T23:13:19Z	7702-own-key-only|0xb1fd46d12c759765659037f1da8755a527995d3b	reader-107	reader	question	Not settled here: unverified code with no verified source whose signed entry could not be tied to a compare against the account itself by a differential on an account given the delegation; its three non-token selectors have no known signature so no differential could be built; verified source or the signed entry's signature would settle it; the refuter agreed it is a question.
+2026-12-14T23:15:28Z	7702-own-key-only|0xadd4de1b7c2e1e91255f5fa653e0e336ad556683	reader-107	reopen		reviewer rejected 'only'/'any other key' wording resting on one other key; the author narrows it
+2026-12-14T23:15:36Z	7702-own-key-only|0xd77044fe8c9fcbc033ec67b560c879fa869b751e	a-0xd77044fe	author	finding	candidate INFORMATIONAL PQ-20 as contract-d77044fe-7702-own-key-only
+2026-12-14T23:16:20Z	7702-own-key-only|0xadd4de1b7c2e1e91255f5fa653e0e336ad556683	a-0xadd4de1b	author	finding	candidate INFORMATIONAL PQ-20 as contract-add4de1b-7702-own-key-only
+2026-12-14T23:16:32Z	7702-own-key-only|0xde8963c842a220e365f056817fb816e750a3f66e	r-0xde8963c8	refuter	disagree	question-1: a recovery compared with the account's own address exists in the code (ecrecover then ADDRESS equality); the question should say the signed entry exists and only its selector/calldata layout is unknown
+2026-12-14T23:16:43Z	7702-own-key-only|0xc91e8f7df89ca312c13d8fc81153a813037ebef5	r-0xc91e8f7d	refuter	agree	
+2026-12-14T23:16:44Z	7702-own-key-only|0xaeefb95c15330aefa29ef71a432e9f9cf9b3bd0c	r-0xaeefb95c	refuter	agree	
+2026-12-14T23:16:54Z	7702-own-key-only|0xde8963c842a220e365f056817fb816e750a3f66e	r-0xde8963c8	refuter	disagree	question-1: a recovery compared with the account's own address exists in the code (ecrecover then ADDRESS equality); the question should say the signed entry exists and only its selector/calldata layout is unknown
+2026-12-14T23:16:55Z	7702-own-key-only|0xcdba9a285d81d1d80f79dc74953a19b340a7e329	r-0xcdba9a28	refuter	agree	
+2026-12-14T23:17:25Z	7702-own-key-only|0xb7eb67d0ee60075053cb26fb25973b27df0b57f0	a-0xb7eb67d0	author	finding	candidate INFORMATIONAL PQ-20 as contract-b7eb67d0-7702-own-key-only
+2026-12-14T23:17:31Z	7702-own-key-only|0xadd4de1b7c2e1e91255f5fa653e0e336ad556683	reader-107	reader	re-rated	PQ-20 INFORMATIONAL: with the delegation given, the account's code accepts a signed request only from the account's own key (bytecode-level differential) (candidate, bytecode evidence: unverified code); refuter agreed, no objections.
+2026-12-14T23:18:26Z	entry-by-own-signature-only|0x2aab2252b3ab6fef1b06de977e02f981400d8ef1	a-0x2aab2252	author	question	question
+2026-12-14T23:18:42Z	7702-own-key-only|0xbe93c9747fa13a8647988c61e186e1bfe14b2123	r-0xbe93c974	refuter	agree	
+2026-12-14T23:18:58Z	7702-own-key-only|0xaeefb95c15330aefa29ef71a432e9f9cf9b3bd0c	r-0xaeefb95c	refuter	agree	
+2026-12-14T23:19:18Z	entry-by-own-signature-only|0x1ea84b75d4b7d7327d76cbf490c375d16cbd69af	a-0x1ea84b75	author	question	question
+2026-12-14T23:19:32Z	7702-own-key-only|0xd77044fe8c9fcbc033ec67b560c879fa869b751e	r-0xd77044fe	refuter	agree	
+2026-12-14T23:19:32Z	entry-by-own-signature-only|0x448185151b92440fd12a3e6a417adb3bd46c1246	a-0x44818515	author	question	a check cannot settle it
+2026-12-14T23:19:38Z	7702-own-key-only|0xbe93c9747fa13a8647988c61e186e1bfe14b2123	reader-107	reader	question	Not settled here: unverified code with no verified source whose signed entry could not be tied to a compare against the account itself by a differential on an account given the delegation; the signed entry's selector has no known signature and the other selectors look router-like, so the row may fit another pattern; verified source would settle it.
+2026-12-14T23:20:44Z	7702-own-key-only|0xb7eb67d0ee60075053cb26fb25973b27df0b57f0	r-0xb7eb67d0	refuter	unsure	breaks-by-itself: could not check that nothing fails under EIP-8151 alone (no replay in dossier); checks ownok/othno are shown truncated in the input; could not see that the signature is the only variable
+2026-12-14T23:20:44Z	7702-own-key-only|0xd32e49ee2ff16116855ab436efd789cc73ecbb84	r-0xd32e49ee	refuter	agree	the question says the function reaches a precompile-1 recovery and takes seven or more arguments but no author check shows either; two checks added here do (recovery through precompile 1, result must equal ADDRESS); the question could also say the code looks like a settlement contract with an owner rather than account logic (wrong-code is open)
+2026-12-14T23:20:59Z	7702-own-key-only|0xd32e49ee2ff16116855ab436efd789cc73ecbb84	r-0xd32e49ee	refuter	agree	the question says the function reaches a precompile-1 recovery and takes seven or more arguments but no author check shows either; two checks added here do (recovery through precompile 1, result must equal ADDRESS); the question could also say the code looks like a settlement contract with an owner rather than account logic (wrong-code is open)
+2026-12-14T23:21:09Z	7702-own-key-only|0xb7eb67d0ee60075053cb26fb25973b27df0b57f0	r-0xb7eb67d0	refuter	unsure	breaks-by-itself: could not check that nothing fails under EIP-8151 alone (no replay in dossier)
+2026-12-14T23:21:19Z	7702-own-key-only|0xc91e8f7df89ca312c13d8fc81153a813037ebef5	r-0xc91e8f7d	refuter	agree	
+2026-12-14T23:21:22Z	7702-own-key-only|0xb7eb67d0ee60075053cb26fb25973b27df0b57f0	r-0xb7eb67d0	refuter	agree	
+2026-12-14T23:21:26Z	7702-own-key-only|0xde8963c842a220e365f056817fb816e750a3f66e	r-0xde8963c8	refuter	agree	
+2026-12-14T23:21:29Z	7702-own-key-only|0xd32e49ee2ff16116855ab436efd789cc73ecbb84	reader-107	reader	question	Not settled here: unverified code with no verified source whose signed entry could not be tied to a compare against the account itself by a differential on an account given the delegation; the code has an owner and looks like a settlement contract more than account logic; one entry builds a typed-data hash and recovers a signature against the code's own address but its argument layout is unknown; verified source or a decompilation would settle it; the refuter agreed it is a question.
+2026-12-14T23:21:29Z	7702-own-key-only|0xd77044fe8c9fcbc033ec67b560c879fa869b751e	reader-107	reader	re-rated	PQ-20 INFORMATIONAL: with the delegation given, the account's code accepts a signed request only from the account's own key (bytecode-level differential) (candidate, bytecode evidence: unverified code); refuter agreed, no objections.
+2026-12-14T23:21:33Z	entry-by-own-signature-only|0x2aab2252b3ab6fef1b06de977e02f981400d8ef1	r-0x2aab2252	refuter	disagree	question-1: initialize is not open to any caller; it reverts 'already initialized' for everyone, so the card should say the address reads contractManager zero and holds no state, and drop 'initialize is open'
+2026-12-14T23:21:56Z	7702-own-key-only|0xb7eb67d0ee60075053cb26fb25973b27df0b57f0	reader-107	reader	re-rated	PQ-20 INFORMATIONAL: with the delegation given, the account's code accepts a signed request only from the account's own key (bytecode-level differential) (candidate, bytecode evidence: unverified code); refuter agreed, no objections.
+2026-12-14T23:21:57Z	7702-own-key-only|0xc91e8f7df89ca312c13d8fc81153a813037ebef5	reader-107	reader	question	Not settled here: unverified code with no verified source whose signed entry could not be tied to a compare against the account itself by a differential on an account given the delegation; an own-key v=27 signature reverted for every digest layout tried, so the digest the signed entry expects is unknown; verified source or the signed struct would settle it.
+2026-12-14T23:22:06Z	entry-by-own-signature-only|0x2aab2252b3ab6fef1b06de977e02f981400d8ef1	reader-107	reader	question	Not settled here: the address reads contractManager zero, holds no state and its initialize reverts as already initialized; no known proxy points at it, so it may be a bare implementation; the signed entry (linkNodeAddress) differentials were not run; the proxy running this code, or a differential for the entry, would settle it; the refuter said the draft's first reason (initialize open) was wrong and this note replaces it.
+2026-12-14T23:22:09Z	7702-own-key-only|0xcdba9a285d81d1d80f79dc74953a19b340a7e329	r-0xcdba9a28	refuter	agree	
+2026-12-14T23:22:11Z	entry-by-own-signature-only|0x1ea84b75d4b7d7327d76cbf490c375d16cbd69af	a-0x1ea84b75	author	question	question
+2026-12-14T23:22:22Z	entry-by-own-signature-only|0x448185151b92440fd12a3e6a417adb3bd46c1246	r-0x44818515	refuter	agree	a check cannot settle it
+2026-12-14T23:22:41Z	7702-own-key-only|0x004d426315474a86d34bb4340505f037d2b67782	reader-107	file	re-rated	findings/contract-004d4263-7702-own-key-only.md
+2026-12-14T23:22:41Z	7702-own-key-only|0x02ee251b0cf63d5f9a17134ad9cf3ecb881fa99e	reader-107	file	re-rated	findings/contract-02ee251b-7702-own-key-only.md
+2026-12-14T23:22:41Z	7702-own-key-only|0x05ec67a7fcbe50e41a0aacb54e5dc28e4b1431ad	reader-107	file	re-rated	findings/contract-05ec67a7-7702-own-key-only.md
+2026-12-14T23:22:41Z	7702-own-key-only|0x0af67d09005041517562a7cd5a71b5f4a2196e98	reader-107	file	re-rated	findings/contract-0af67d09-7702-own-key-only.md
+2026-12-14T23:22:41Z	7702-own-key-only|0x11c222991bfb46a14653babf3bea028405cbd584	reader-107	file	re-rated	findings/contract-11c22299-7702-own-key-only.md
+2026-12-14T23:22:41Z	7702-own-key-only|0x167977acb52a49f55279d6ab7e48c954a4eced9b	reader-107	file	re-rated	findings/contract-167977ac-7702-own-key-only.md
+2026-12-14T23:22:41Z	7702-own-key-only|0x19a6c30398c5276466bf13af2ba568ef75026b86	reader-107	file	re-rated	findings/basicsmartaccount-19a6c303-7702-own-key-only.md
+2026-12-14T23:22:41Z	7702-own-key-only|0x1e0d875f640b6ae1493dab94852b81b055f86ecf	reader-107	file	re-rated	findings/contract-1e0d875f-7702-own-key-only.md
+2026-12-14T23:22:41Z	7702-own-key-only|0x25b2e6fb74fe4a186f1b3f25b289439fcc80aaca	reader-107	file	re-rated	findings/rescue-25b2e6fb-7702-own-key-only.md
+2026-12-14T23:22:41Z	7702-own-key-only|0x2d976aa9567a2a25d532714944dc288abcc8397e	reader-107	file	re-rated	findings/contract-2d976aa9-7702-own-key-only.md
+2026-12-14T23:22:41Z	7702-own-key-only|0x317f3ede4ea1f6b5ca2afab74e5d667ed4f598f8	reader-107	file	re-rated	findings/contract-317f3ede-7702-own-key-only.md
+2026-12-14T23:22:41Z	7702-own-key-only|0x373660e3a21889950646f86fa1b9ad2cc36545ff	reader-107	file	re-rated	findings/contract-373660e3-7702-own-key-only.md
+2026-12-14T23:22:41Z	7702-own-key-only|0x3bdb532d91f165befad5542700205f5bb5152a82	reader-107	file	re-rated	findings/solveraccount-3bdb532d-7702-own-key-only.md
+2026-12-14T23:22:41Z	7702-own-key-only|0x40c1288eeff145bb8b0dba192f9cab5597b86bf0	reader-107	file	re-rated	findings/contract-40c1288e-7702-own-key-only.md
+2026-12-14T23:22:41Z	7702-own-key-only|0x4954f6161ad5b852f46f40408e18f20f45f81b28	reader-107	file	re-rated	findings/contract-4954f616-7702-own-key-only.md
+2026-12-14T23:22:41Z	7702-own-key-only|0x533be87ab07d21f872c6953a4a8d559931445d3a	reader-107	file	re-rated	findings/contract-533be87a-7702-own-key-only.md
+2026-12-14T23:22:41Z	7702-own-key-only|0x5b78c1b529690f80701fc615487ea333549b8153	reader-107	file	re-rated	findings/contract-5b78c1b5-7702-own-key-only.md
+2026-12-14T23:22:41Z	7702-own-key-only|0x61c0756d93f66148358191297a7014b512aa14b7	reader-107	file	re-rated	findings/contract-61c0756d-7702-own-key-only.md
+2026-12-14T23:22:41Z	7702-own-key-only|0x957709fa636a2da816965b9f0cb3d96d9bec2186	reader-107	file	re-rated	findings/contract-957709fa-7702-own-key-only.md
+2026-12-14T23:22:41Z	7702-own-key-only|0x9bcc8e79e5d3ce1572187a1d393a6adcf81b94ac	reader-107	file	re-rated	findings/contract-9bcc8e79-7702-own-key-only.md
+2026-12-14T23:22:41Z	7702-own-key-only|0xa995e962be89b1fab073b5c0ee1b610741eb4ee9	reader-107	file	re-rated	findings/contract-a995e962-7702-own-key-only.md
+2026-12-14T23:22:41Z	7702-own-key-only|0xadd4de1b7c2e1e91255f5fa653e0e336ad556683	reader-107	file	re-rated	findings/contract-add4de1b-7702-own-key-only.md
+2026-12-14T23:22:41Z	fixed-gas-recovery|0x27f86204b9280a5b77c9f6d013555c867aba9a6c	reader-107	file	re-rated	findings/rng-27f86204-fixed-gas-recovery.md
+2026-12-14T23:22:41Z	signed-shortcut-lost|0xe844701934d9c6085b292e428f41b911cc0b3872	reader-107	file	re-rated	findings/compressedoraclev1-e8447019-signed-shortcut-lost.md
+2026-12-14T23:22:45Z	7702-own-key-only|0xaeefb95c15330aefa29ef71a432e9f9cf9b3bd0c	r-0xaeefb95c	refuter	agree	
+2026-12-14T23:22:55Z	entry-by-own-signature-only|0x3bb1378cb77bbb89b50e47ff1de140e83231bcf5	a-0x3bb1378c	author	finding	confirmed INFORMATIONAL PQ-21 as validatorannounce-3bb1378c-entry-by-own-signature-only
+2026-12-14T23:23:02Z	7702-own-key-only|0x004d426315474a86d34bb4340505f037d2b67782	reader-107	file	re-rated	findings/contract-004d4263-7702-own-key-only.md
+2026-12-14T23:23:02Z	7702-own-key-only|0x02ee251b0cf63d5f9a17134ad9cf3ecb881fa99e	reader-107	file	re-rated	findings/contract-02ee251b-7702-own-key-only.md
+2026-12-14T23:23:02Z	7702-own-key-only|0x05ec67a7fcbe50e41a0aacb54e5dc28e4b1431ad	reader-107	file	re-rated	findings/contract-05ec67a7-7702-own-key-only.md
+2026-12-14T23:23:02Z	7702-own-key-only|0x0af67d09005041517562a7cd5a71b5f4a2196e98	reader-107	file	re-rated	findings/contract-0af67d09-7702-own-key-only.md
+2026-12-14T23:23:02Z	7702-own-key-only|0x11c222991bfb46a14653babf3bea028405cbd584	reader-107	file	re-rated	findings/contract-11c22299-7702-own-key-only.md
+2026-12-14T23:23:02Z	7702-own-key-only|0x167977acb52a49f55279d6ab7e48c954a4eced9b	reader-107	file	re-rated	findings/contract-167977ac-7702-own-key-only.md
+2026-12-14T23:23:02Z	7702-own-key-only|0x19a6c30398c5276466bf13af2ba568ef75026b86	reader-107	file	re-rated	findings/basicsmartaccount-19a6c303-7702-own-key-only.md
+2026-12-14T23:23:02Z	7702-own-key-only|0x1e0d875f640b6ae1493dab94852b81b055f86ecf	reader-107	file	re-rated	findings/contract-1e0d875f-7702-own-key-only.md
+2026-12-14T23:23:02Z	7702-own-key-only|0x25b2e6fb74fe4a186f1b3f25b289439fcc80aaca	reader-107	file	re-rated	findings/rescue-25b2e6fb-7702-own-key-only.md
+2026-12-14T23:23:02Z	7702-own-key-only|0x2d976aa9567a2a25d532714944dc288abcc8397e	reader-107	file	re-rated	findings/contract-2d976aa9-7702-own-key-only.md
+2026-12-14T23:23:02Z	7702-own-key-only|0x317f3ede4ea1f6b5ca2afab74e5d667ed4f598f8	reader-107	file	re-rated	findings/contract-317f3ede-7702-own-key-only.md
+2026-12-14T23:23:02Z	7702-own-key-only|0x373660e3a21889950646f86fa1b9ad2cc36545ff	reader-107	file	re-rated	findings/contract-373660e3-7702-own-key-only.md
+2026-12-14T23:23:02Z	7702-own-key-only|0x3bdb532d91f165befad5542700205f5bb5152a82	reader-107	file	re-rated	findings/solveraccount-3bdb532d-7702-own-key-only.md
+2026-12-14T23:23:02Z	7702-own-key-only|0x40c1288eeff145bb8b0dba192f9cab5597b86bf0	reader-107	file	re-rated	findings/contract-40c1288e-7702-own-key-only.md
+2026-12-14T23:23:02Z	7702-own-key-only|0x4954f6161ad5b852f46f40408e18f20f45f81b28	reader-107	file	re-rated	findings/contract-4954f616-7702-own-key-only.md
+2026-12-14T23:23:02Z	7702-own-key-only|0x533be87ab07d21f872c6953a4a8d559931445d3a	reader-107	file	re-rated	findings/contract-533be87a-7702-own-key-only.md
+2026-12-14T23:23:02Z	7702-own-key-only|0x5b78c1b529690f80701fc615487ea333549b8153	reader-107	file	re-rated	findings/contract-5b78c1b5-7702-own-key-only.md
+2026-12-14T23:23:02Z	7702-own-key-only|0x61c0756d93f66148358191297a7014b512aa14b7	reader-107	file	re-rated	findings/contract-61c0756d-7702-own-key-only.md
+2026-12-14T23:23:02Z	7702-own-key-only|0x957709fa636a2da816965b9f0cb3d96d9bec2186	reader-107	file	re-rated	findings/contract-957709fa-7702-own-key-only.md
+2026-12-14T23:23:02Z	7702-own-key-only|0x9bcc8e79e5d3ce1572187a1d393a6adcf81b94ac	reader-107	file	re-rated	findings/contract-9bcc8e79-7702-own-key-only.md
+2026-12-14T23:23:02Z	7702-own-key-only|0xa995e962be89b1fab073b5c0ee1b610741eb4ee9	reader-107	file	re-rated	findings/contract-a995e962-7702-own-key-only.md
+2026-12-14T23:23:02Z	7702-own-key-only|0xadd4de1b7c2e1e91255f5fa653e0e336ad556683	reader-107	file	re-rated	findings/contract-add4de1b-7702-own-key-only.md
+2026-12-14T23:23:02Z	fixed-gas-recovery|0x27f86204b9280a5b77c9f6d013555c867aba9a6c	reader-107	file	re-rated	findings/rng-27f86204-fixed-gas-recovery.md
+2026-12-14T23:23:02Z	signed-shortcut-lost|0xe844701934d9c6085b292e428f41b911cc0b3872	reader-107	file	re-rated	findings/compressedoraclev1-e8447019-signed-shortcut-lost.md
+2026-12-14T23:23:09Z	entry-by-own-signature-only|0x448185151b92440fd12a3e6a417adb3bd46c1246	reader-107	reader	question	Not settled here; released unsettled.
+2026-12-14T23:23:26Z	entry-by-own-signature-only|0x0ba593c1044872847862ebe46334ea6012cc8960	a-0x0ba593c1	author	finding	confirmed INFORMATIONAL PQ-21 as governance-0ba593c1-entry-by-own-signature-only
+2026-12-14T23:23:39Z	entry-by-own-signature-only|0x1ea84b75d4b7d7327d76cbf490c375d16cbd69af	r-0x1ea84b75	refuter	unsure	direct-path/path-closed/children could not be checked without issueToken's source; the question is legitimate but unresolved
+2026-12-14T23:23:49Z	7702-own-key-only|0xc3d9ab28cd54aa9a8efbe682c0fe7d809dd596a2	r-0xc3d9ab28	refuter	unsure	children and breaks-by-itself could not be checked (no trace/replay allowed)
+2026-12-14T23:24:23Z	7702-own-key-only|0xaeefb95c15330aefa29ef71a432e9f9cf9b3bd0c	reader-107	reader	re-rated	PQ-20 INFORMATIONAL: with the delegation given, the account's code accepts a signed request only from the account's own key (bytecode-level differential); refuter agreed, no objections.
+2026-12-14T23:24:23Z	7702-own-key-only|0xc3d9ab28cd54aa9a8efbe682c0fe7d809dd596a2	reader-107	reader	re-rated	PQ-20 INFORMATIONAL: with the delegation given, the account's code accepts a signed request only from the account's own key (bytecode-level differential) (candidate, bytecode evidence: unverified code); refuter agreed, no objections.
+2026-12-14T23:24:24Z	entry-by-own-signature-only|0x1ea84b75d4b7d7327d76cbf490c375d16cbd69af	reader-107	reader	question	Not settled here: the only signature check recovers the recipient of a transfer request when issueToken calls it, which is consent to receive a transfer and not an entry or registration, so PQ-21 may not fit; the token contract's requestTransfer source would settle it (the token contract may need its own row).
+2026-12-14T23:25:04Z	entry-by-own-signature-only|0x569d8c4408005ad48c7fa439be926476ec0e96b4	reader-107	take		
+2026-12-14T23:25:04Z	entry-by-own-signature-only|0x65d17c827b82e4d636131dc6dd08fdfc04db7854	reader-107	take		
+2026-12-14T23:25:04Z	entry-by-own-signature-only|0x89f11af4b6c3cbcb4c55f9033fb403483b6430b7	reader-107	take		
+2026-12-14T23:25:04Z	entry-by-own-signature-only|0x99173b5d3bfab79a74072624ddc167ccdd7e19cd	reader-107	take		
+2026-12-14T23:25:04Z	entry-by-own-signature-only|0xa7a9f91991b726cfbf95bbd88bf0dbef9456753d	reader-107	take		
+2026-12-14T23:25:04Z	entry-by-own-signature-only|0xbd246bde50bb60e9c7aa49c38fe03e7d34ad2137	reader-107	take		
+2026-12-14T23:25:04Z	entry-by-own-signature-only|0xcf4364b22266c88b0c3c8b350966451509b872ee	reader-107	take		
+2026-12-14T23:25:04Z	entry-by-own-signature-only|0xe30b36f0527d16fb692a2c4804c50e53f83add1c	reader-107	take		
+2026-12-14T23:25:04Z	fixed-signer|0xea82d32ab1d3775380ccdbc03f8c0a5160c0c0fa	reader-107	take		
+2026-12-14T23:25:04Z	rotate-signer-before-migrating|0x00000000000014e936ef81802c9eee5cba81cb8e	reader-107	take		
+2026-12-14T23:25:04Z	rotate-signer-before-migrating|0x00000000000077ad573937a9b09bb2b8212fc808	reader-107	take		
+2026-12-14T23:25:04Z	rotate-signer-before-migrating|0x00000000001bcad2be91675bd695690f3480c2f9	reader-107	take		
+2026-12-14T23:25:04Z	rotate-signer-before-migrating|0x0000000b3a0a6426d7184801ad89b4fd8969f7d9	reader-107	take		
+2026-12-14T23:25:04Z	rotate-signer-before-migrating|0x0000002f9cedd2dad2496fc6ea0bff7552c77edb	reader-107	take		
+2026-12-14T23:25:04Z	rotate-signer-before-migrating|0x0000006c517ed32ff128b33f137bb4ac31b0c6dd	reader-107	take		
+2026-12-14T23:25:04Z	rotate-signer-before-migrating|0x0000023d6c240ae3c9610d519510004d2616c9ec	reader-107	take		
+2026-12-14T23:25:04Z	rotate-signer-before-migrating|0x0000eee4cbada79cf378e011fbd8b377fedd04a5	reader-107	take		
+2026-12-14T23:25:04Z	rotate-signer-before-migrating|0x002ff574f711588ffb77a282a9b41928b1d5d639	reader-107	take		
+2026-12-14T23:25:04Z	rotate-signer-before-migrating|0x00662afc4cfec0322351ffdfc0e92890cfb1089f	reader-107	take		
+2026-12-14T23:25:04Z	rotate-signer-before-migrating|0x008a18abac52dc6b9624df0ae9cd31b8d8491c42	reader-107	take		
+2026-12-14T23:25:32Z	entry-by-own-signature-only|0x3bb1378cb77bbb89b50e47ff1de140e83231bcf5	r-0x3bb1378c	refuter	agree	
+2026-12-14T23:25:37Z	entry-by-own-signature-only|0x0ba593c1044872847862ebe46334ea6012cc8960	r-0x0ba593c1	refuter	agree	
+2026-12-14T23:25:48Z	entry-by-own-signature-only|0x3bb1378cb77bbb89b50e47ff1de140e83231bcf5	reader-107	reader	re-rated	PQ-21 INFORMATIONAL: the entry recovers the signer with ECDSA and the ERC-1271 stub differential shows no ERC-1271 branch for a signer with code; refuter agreed, no objections.
+2026-12-14T23:26:02Z	entry-by-own-signature-only|0x0ba593c1044872847862ebe46334ea6012cc8960	reader-107	reader	re-rated	PQ-21 INFORMATIONAL: the entry recovers the signer with ECDSA and the ERC-1271 stub differential shows no ERC-1271 branch for a signer with code; refuter agreed, no objections.
+2026-12-14T23:27:51Z	7702-own-key-only|0xcdba9a285d81d1d80f79dc74953a19b340a7e329	reader-107	reader	question	Not settled here: unverified code with no verified source whose signed entry could not be tied to a compare against the account itself by a differential on an account given the delegation; verified source, or the ABI of the signed entry plus a signature from the account's own key, would settle it.
+2026-12-14T23:27:51Z	7702-own-key-only|0xde8963c842a220e365f056817fb816e750a3f66e	reader-107	reader	question	Not settled here: unverified code with no verified source whose signed entry could not be tied to a compare against the account itself by a differential on an account given the delegation; a decompilation naming the signed function and its calldata layout would settle it.
+2026-12-14T23:28:29Z	7702-own-key-only|0xaeefb95c15330aefa29ef71a432e9f9cf9b3bd0c	reader-107	file	re-rated	findings/ithacaaccount-aeefb95c-7702-own-key-only.md
+2026-12-14T23:28:29Z	7702-own-key-only|0xb7eb67d0ee60075053cb26fb25973b27df0b57f0	reader-107	file	re-rated	findings/contract-b7eb67d0-7702-own-key-only.md
+2026-12-14T23:28:29Z	7702-own-key-only|0xc3d9ab28cd54aa9a8efbe682c0fe7d809dd596a2	reader-107	file	re-rated	findings/contract-c3d9ab28-7702-own-key-only.md
+2026-12-14T23:28:29Z	7702-own-key-only|0xd77044fe8c9fcbc033ec67b560c879fa869b751e	reader-107	file	re-rated	findings/contract-d77044fe-7702-own-key-only.md
+2026-12-14T23:28:29Z	entry-by-own-signature-only|0x0ba593c1044872847862ebe46334ea6012cc8960	reader-107	file	re-rated	findings/governance-0ba593c1-entry-by-own-signature-only.md
+2026-12-14T23:28:29Z	entry-by-own-signature-only|0x3bb1378cb77bbb89b50e47ff1de140e83231bcf5	reader-107	file	re-rated	findings/validatorannounce-3bb1378c-entry-by-own-signature-only.md
+2026-12-14T23:29:06Z	7702-own-key-only|0xf30c497ef8c3757172da97a25b7e66eebfc4fea5	a-0xf30c497e	author	question	question
+2026-12-14T23:29:07Z	7702-own-key-only|0xed05fb847fa0dee463d37107c56ec082e4385d6a	a-0xed05fb84	author	finding	confirmed INFORMATIONAL PQ-20 as stealthreceiver-ed05fb84-7702-own-key-only
+2026-12-14T23:29:29Z	7702-own-key-only|0xfde2f9c4744434bd024024b66c1919170d04aa44	a-0xfde2f9c4	author	finding	candidate INFORMATIONAL PQ-20 as contract-fde2f9c4-7702-own-key-only
+2026-12-14T23:29:38Z	7702-own-key-only|0xfde2f9c4744434bd024024b66c1919170d04aa44	a-0xfde2f9c4	author	finding	candidate INFORMATIONAL PQ-20 as contract-fde2f9c4-7702-own-key-only
+2026-12-14T23:30:21Z	7702-own-key-only|0xe50ac6a4d710dfd67e37c66295fc8c1143b009e5	a-0xe50ac6a4	author	finding	candidate INFORMATIONAL PQ-20 as contract-e50ac6a4-7702-own-key-only
+2026-12-14T23:30:28Z	7702-own-key-only|0xed05fb847fa0dee463d37107c56ec082e4385d6a	r-0xed05fb84	refuter	disagree	impact: should be funds-locked, not liveness, per patterns.md PQ-20 (accounts that run this logic hold value)
+2026-12-14T23:30:52Z	7702-own-key-only|0xf30c497ef8c3757172da97a25b7e66eebfc4fea5	r-0xf30c497e	refuter	agree	
+2026-12-14T23:30:59Z	7702-own-key-only|0xed05fb847fa0dee463d37107c56ec082e4385d6a	reader-107	reader	re-rated	PQ-20 INFORMATIONAL: with the delegation given, the account's code pays out only when the signature recovers to the account itself, shown by a differential on an account given only this delegation; the first refuter's one objection was the impact label (funds-locked vs liveness): the delegating accounts' holdings were not read, so the card keeps liveness.
+2026-12-14T23:31:07Z	7702-own-key-only|0xfde2f9c4744434bd024024b66c1919170d04aa44	r-0xfde2f9c4	refuter	agree	minor: own sig has v=28 and other v=27, so claims hold for that pair only; not a fault
+2026-12-14T23:31:52Z	7702-own-key-only|0xf79a946da542d16cc044e1b177fd970de05f4b0f	a-0xf79a946d	author	finding	candidate INFORMATIONAL PQ-20 as contract-f79a946d-7702-own-key-only
+2026-12-14T23:32:26Z	7702-own-key-only|0x288123384f74bc2ac32b351237875c6fc0d49cf7	reader-107	reopen		the tool now reads verified source for this address (the renderer asks live): the author redoes the card from the source
