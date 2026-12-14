@@ -163,7 +163,7 @@ reviews:
   verdict: confirmed
   note: agree, no objection
 - who: reader-80, the reader who settled the row
-  date: 2026-12-12
+  date: 2026-12-13
   by: ai-assisted
   verdict: confirmed
   rating: INFORMATIONAL
@@ -173,9 +173,11 @@ reviews:
     same 4,522.4 siUSD receipts - different state from the idle implementation and the sibling proxy, both named
     as their own rows. PQ-19, INFORMATIONAL (the row was LOW): permit recovers only with ECDSA (no ERC-1271), so
     a holder whose account takes real code loses permit while approve keeps working; a delegation keeps verifying.
-    Refuter agreed with no objections (13 attempts, 12 parts and 18 checks); reader settled from the sheet.'
+    Refuter agreed with no objections (13 attempts, 12 parts and 18 checks); reader settled from the sheet. Re-settled
+    unchanged after its retraction from findings/: the filing waits for the row this card was added from to reach
+    main; it files once this pull request merges.'
 - who: "reader-80"
-  date: 2026-12-13
+  date: 2026-12-14
   by: ai-assisted
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim holds for this contract: the proxy's implementation slot names the PendleInfinifiSIUSD code (re-read), permit recovers the EIP-712 digest with ECDSA and requires the holder (source lines 51-52 re-read) with neither ERC-1271 selector in the implementation bytecode, approve sets the caller's own allowance without a signature (lines 144-146), and the token is live at the block: 4,522,408,792,485,616,595,683 base units of shares (18 decimals) held, not paused, the vault holding the same raw amount of siUSD receipts its deposit path takes. Under EIP-8151 a holder whose account takes real code loses permit while approve keeps working - the PQ-19 shape - and an EIP-7702 delegation still recovers. The refuter's live call reverts exactly at the require, proving no ERC-1271 branch stands beside it. INFORMATIONAL fits; whose left unset is honest given the brief's open question about naming the holders. project=pendle comes from the verified source. The card follows the settled sibling proxy card for the same code. No other card covers this address."
@@ -211,4 +213,4 @@ This address is an EIP-1967 proxy: its implementation slot holds PendleInfinifiS
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
-- 2026-12-13: reviewed again and rewritten from checks that were re-run.
+- 2026-12-14: reviewed again and rewritten from checks that were re-run.
