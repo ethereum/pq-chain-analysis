@@ -390,7 +390,7 @@ at	key	who	step	outcome	detail
 2026-12-12T06:52:26Z	rotate-signer-before-migrating|0x217ba70a5d3f4ec60e54a23cabdea6f1edc8de9a	reader-47	take		
 2026-12-12T06:52:26Z	rotate-signer-before-migrating|0x96b3679b563ffd3df0c485c9d7c68af7d29c63a8	reader-47	take		
 2026-12-12T06:52:26Z	rotate-signer-before-migrating|0xbf1e380f3d1ae31854764081c488eada9f4cb195	reader-47	take		
-2026-12-12T06:54:41Z	rotate-signer-before-migrating|0xbf1e380f3d1ae31854764081c488eada9f4cb195	a-bf1e380f	author	question	question
+2026-12-12T06:54:41Z	rotate-signer-before-migrating|0xbf1e380f3d1ae31854764081c488eada9f4cb195	a-bf1e380f	author	question	a check cannot settle it
 2026-12-12T06:56:41Z	rotate-signer-before-migrating|0x96b3679b563ffd3df0c485c9d7c68af7d29c63a8	a-96b3679b	author	not-affected	not-affected
 2026-12-12T07:00:23Z	rotate-signer-before-migrating|0x96b3679b563ffd3df0c485c9d7c68af7d29c63a8	r-96b3679b	refuter	agree	
 2026-12-12T07:09:00Z	rotate-signer-before-migrating|0x217ba70a5d3f4ec60e54a23cabdea6f1edc8de9a	a-217ba70a	author	finding	candidate INFORMATIONAL PQ-17 as contract-217ba70a-rotate-signer-before-migrating
@@ -677,3 +677,5 @@ at	key	who	step	outcome	detail
 2026-12-13T15:07:58Z	rotate-signer-before-migrating|0xe217e15b3c19cc0427f9492dc3bcfe8220afad10	reader-47	reader	re-rated	Sale proxy in use: buy recovers ECDSA against the stored signer, which only the owner (3-of-5 Safe, also ProxyAdmin owner) can change with setSigner. Sold out at the 20,000,000,000 WLFI cap, so the signed path is dormant until an upgrade. Migration notice, INFORMATIONAL PQ-17, candidate while whose the USDT held is stays open. Author and refuter agree; pre-filing check asked to drop one unchecked sentence, done.
 2026-12-13T15:10:23Z	rotate-signer-before-migrating|0x6f99f2d97bd660ed746d9011d09f66218e29956d	reader-47	file	moved	findings/contract-6f99f2d9-signed-shortcut-lost.md
 2026-12-13T15:10:23Z	rotate-signer-before-migrating|0xe217e15b3c19cc0427f9492dc3bcfe8220afad10	reader-47	file	re-rated	findings/worldlibertyfinancialsale-e217e15b-rotate-signer-before-migrating.md
+2026-12-14T06:36:45Z	rotate-signer-before-migrating|0xbf1e380f3d1ae31854764081c488eada9f4cb195	r-bf1e380f	refuter	agree	a check cannot settle it
+2026-12-14T06:36:46Z	rotate-signer-before-migrating|0xbf1e380f3d1ae31854764081c488eada9f4cb195	reader-47	reader	question	Not settled here; released unsettled.
