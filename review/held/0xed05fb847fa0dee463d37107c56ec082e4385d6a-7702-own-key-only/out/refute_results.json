@@ -1,0 +1,20 @@
+[
+ {
+  "id": "no-1271",
+  "says": "the ERC-1271 selector is not in the code",
+  "status": "ok",
+  "found": "absent in 5,840 bytes"
+ },
+ {
+  "id": "claimeth",
+  "says": "claimETH requires the recovered signer to be the account itself",
+  "status": "ok",
+  "found": "src/modules/StealthReceiver.sol lines 250-253: address signer = _recoverSigner(claimHash, signature); if (signer != stealthAddress) { revert InvalidSignature(); }"
+ },
+ {
+  "id": "bal",
+  "says": "the contract holds no ETH",
+  "status": "ok",
+  "found": "0"
+ }
+]
