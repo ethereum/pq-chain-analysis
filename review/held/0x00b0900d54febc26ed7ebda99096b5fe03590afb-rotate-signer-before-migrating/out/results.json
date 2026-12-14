@@ -1,0 +1,164 @@
+[
+ {
+  "id": "signer",
+  "says": "the key signer() returns at the block",
+  "status": "ok",
+  "found": "0xa10e561a9679ecf68cef0260a8f95a6117876f1d"
+ },
+ {
+  "id": "slot2",
+  "says": "the key signer() returns sits in storage slot 2, where a setter can replace it",
+  "status": "ok",
+  "found": "0x000000000000000000000000a10e561a9679ecf68cef0260a8f95a6117876f1d"
+ },
+ {
+  "id": "owner",
+  "says": "the owner at the block",
+  "status": "ok",
+  "found": "0x0bd668f035fc723e506882fd177d19c02744a808"
+ },
+ {
+  "id": "slot0",
+  "says": "the owner is the address in storage slot 0",
+  "status": "ok",
+  "found": "0x0000000000000000000000000bd668f035fc723e506882fd177d19c02744a808"
+ },
+ {
+  "id": "ownercode",
+  "says": "the owner is an account with no code, so a key",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "ownernonce",
+  "says": "the owner key has sent transactions, so it is in use",
+  "status": "ok",
+  "found": "5"
+ },
+ {
+  "id": "signercode",
+  "says": "the signer's account has no code at the block",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "signernonce",
+  "says": "the signer key has never sent a transaction; such a key is presumed live",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "setsel",
+  "says": "the code has a setSigner(address) entry point",
+  "status": "ok",
+  "found": "0x6c19e783 present"
+ },
+ {
+  "id": "no1271a",
+  "says": "no final ERC-1271 entry point, so a signer with code is never asked",
+  "status": "ok",
+  "found": "0x1626ba7e absent"
+ },
+ {
+  "id": "no1271b",
+  "says": "no legacy ERC-1271 entry point either",
+  "status": "ok",
+  "found": "0x20c13b0b absent"
+ },
+ {
+  "id": "setowner",
+  "says": "the owner can install another key with setSigner",
+  "status": "ok",
+  "found": ""
+ },
+ {
+  "id": "setstranger",
+  "says": "another account cannot: setSigner reverts NotOwner",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted', 'data': '0x30cd7471'})"
+ },
+ {
+  "id": "sigrevert",
+  "says": "a call whose recovered address is not the stored key reverts with the code's own error",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted', 'data': '0x05312688'})"
+ },
+ {
+  "id": "sigpass",
+  "says": "with slot 2 set to the address that signature recovers, the same call passes",
+  "status": "ok",
+  "found": "0x"
+ },
+ {
+  "id": "ecgas",
+  "says": "the recovery is a staticcall to the ecrecover precompile that forwards all gas",
+  "status": "ok",
+  "found": "present in 24,365 bytes"
+ },
+ {
+  "id": "cmp",
+  "says": "the recovered address is compared with the address in slot 2, and a mismatch jumps to a revert",
+  "status": "ok",
+  "found": "present in 24,365 bytes"
+ },
+ {
+  "id": "setstore",
+  "says": "setSigner overwrites the address in slot 2 with the new key",
+  "status": "ok",
+  "found": "present in 24,365 bytes"
+ },
+ {
+  "id": "queued",
+  "says": "no deposits are queued at the block",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "trades",
+  "says": "the trade counter reads zero at the block",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "volume",
+  "says": "the volume counter reads zero at the block",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "paused",
+  "says": "the contract is not paused, so its owner can use it",
+  "status": "ok",
+  "found": "False"
+ },
+ {
+  "id": "ownertx",
+  "says": "the owner's last call to the contract succeeded",
+  "status": "ok",
+  "found": "block 26,186,876, to 0x00b0900d54febc26ed7ebda99096b5fe03590afb, succeeded"
+ },
+ {
+  "id": "ethbal",
+  "says": "the address holds no ETH at the block",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "usdcbal",
+  "says": "the address holds no USDC at the block",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "wethbal",
+  "says": "the address holds no WETH at the block",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "real-sig",
+  "says": "a well-formed signature that recovers another address is refused with BadSig while slot 2 holds zero",
+  "status": "ok",
+  "found": "reverted (eth_call: {'data': '0x05312688', 'code': 3, 'message': 'execution reverted'})"
+ }
+]
