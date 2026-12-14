@@ -430,3 +430,5 @@ at	key	who	step	outcome	detail
 2026-12-14T20:38:01Z	rotate-signer-before-migrating|0x95a405d36e572a35bf00dad4adb7bff4d2df56ad	reader-80	file	re-rated	findings/albadelegate-95a405d3-rotate-signer-before-migrating.md
 2026-12-14T20:44:26Z	rotate-signer-before-migrating|0x46b6eb7b883f02fb45079df9ee2a4f1ec16340e7	r-46b6eb7b-2	refuter	agree	
 2026-12-14T20:45:06Z	rotate-signer-before-migrating|0x46b6eb7b883f02fb45079df9ee2a4f1ec16340e7	reader-80	file	removed	findings/albadelegate-46b6eb7b-rotate-signer-before-migrating.md
+2026-12-14T20:59:31Z	rotate-signer-before-migrating|0x4f849ee2f3fbf742f1ff932f09d9acfeb1eb93b0	r-4f849ee2-2	refuter	agree	
+2026-12-14T20:59:55Z	rotate-signer-before-migrating|0x4f849ee2f3fbf742f1ff932f09d9acfeb1eb93b0	reader-80	file	removed	findings/cryptorexnft-4f849ee2-rotate-signer-before-migrating.md
