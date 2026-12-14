@@ -1,0 +1,2 @@
+at	key	who	step	outcome	detail
+2026-12-14T00:56:09Z	signed-shortcut-lost|0xaaa576f3c8b1f6f12afd37f3936ced36e1a6ab94	reader-95	add		The proxy whose EIP-1967 implementation slot names PendleBeraVedaBTCSY at 0x13ab922d at block 26438999; that implementation's initializers are locked and it is not in use on its own. The proxy, the address users call, had no row.
