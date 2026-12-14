@@ -161,6 +161,14 @@ checks:
   says: the admin address that upgraded holds the contract's admin role
   for:
   - action
+- id: domain-call
+  call: '0x316dffe3df247ef6a334854d9a92d841a7e329fd'
+  data: '0x84b0196e'
+  is: '0x0f0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000e000000000000000000000000000000000000000000000000000000000000001200000000000000000000000000000000000000000000000000000000000000001000000000000000000000000316dffe3df247ef6a334854d9a92d841a7e329fd00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000160000000000000000000000000000000000000000000000000000000000000001a62696e616e636520616c70686120636c6f75642077616c6c65740000000000000000000000000000000000000000000000000000000000000000000000000005302e312e300000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000'
+  says: 'the contract''s own ERC-5267 eip712Domain() call returns the name ''binance alpha cloud wallet'': the team
+    is read on chain'
+  for:
+  - project
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -186,19 +194,19 @@ reviews:
     from rotate-signer-before-migrating to signer-upgrade-only on that disproof of the row''s own mechanism. PQ-17,
     INFORMATIONAL (the row was LOW): the gate is proven behaviorally - the same claim call reverts InvalidSignature(recovered)
     and succeeds once a storage override flags the recovered address; under EIP-8151 a code-carrying signer recovers
-    to 0x0, whose flag reads 0 on chain. project=binance from the contract''s own stored signing-domain name read
-    on chain (the facts block binds it to the domain-name check, per the gate''s team-name rule). Open, not blocking:
-    who holds the flagged signing EOA''s key (codeless, nonce 0) is not established - the notice holds whoever it
-    is, since no call can re-key; the second address running this implementation code is the lead''s copy hunt.
-    Re-settled after the gate''s refusal: the domain-name check now says the team naming in the 5-to-140-character
-    form the tool asks. Refuter agreed with no objections (13 attempts, 7 re-run checks); reader settled from the
-    sheet.'
+    to 0x0, whose flag reads 0 on chain. project=binance named by a call the gate''s team-name rule accepts: the
+    contract''s own ERC-5267 eip712Domain() call returns the signing-domain name ''binance alpha cloud wallet''
+    (version 0.1.0) read on chain (check domain-call; the stored slot read corroborates). Open, not blocking: who
+    holds the flagged signing EOA''s key (codeless, nonce 0) is not established - the notice holds whoever it is,
+    since no call can re-key; the second address running this implementation code is the lead''s copy hunt. Re-settled
+    twice on the gate''s team-name refusal: the accepted kind is the eip712Domain() call, byte-exact from the node.
+    Refuter agreed with no objections (13 attempts, 7 re-run checks); reader settled from the sheet.'
 - who: "reader-80"
   date: 2026-12-14
   by: ai-assisted
   verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: Paired eth_calls settle the gate: unflagged recovery reverts InvalidSignature, flagging the recovered address's slot makes the same claim pay; real claim tx, trace, and upgrade tx settle the rest."
-  claims: "c24a0aac74114c382767775a4aa00dabb828851124d0b509c7c99ad4c9123c59"
+  note: "tools/verify_card.py, another model, from --prepare: Gate proven: the same claim call reverts InvalidSignature unflagged and pays once the stored flag is set; real claim recovered the flagged codeless signer; upgrade path and admin role re-read."
+  claims: "7c5b761e03c7d8e5974a7ebf333dcd79d6ac60dab345502b0570d389c8b23371"
 related: []
 ---
 
