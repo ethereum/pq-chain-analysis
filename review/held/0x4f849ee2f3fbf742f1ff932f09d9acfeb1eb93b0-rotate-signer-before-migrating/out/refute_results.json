@@ -1,0 +1,62 @@
+[
+ {
+  "id": "ts-1555",
+  "says": "1,555 tokens exist at the block, so supply equals the cap",
+  "status": "ok",
+  "found": "1555"
+ },
+ {
+  "id": "cap-1555",
+  "says": "the minting cap is 1,555 at the block, equal to the supply",
+  "status": "ok",
+  "found": "1555"
+ },
+ {
+  "id": "sale-on",
+  "says": "the sale flag is on, so the whitelist path is blocked by supply, not by a pause",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "wl-soldout-revert",
+  "says": "a whitelist mint with quantity 1 from the unclaimed spot 3,332 reverts on the sold-out check (line 42), after the unclaimed-spot check (line 41) passed",
+  "status": "ok",
+  "found": "reverted (eth_call: {'message': 'execution reverted: The collection has been sold out.', 'data': '0x08c379a000000000000000000000000000000000000000000000000000000000000000)"
+ },
+ {
+  "id": "cap-brick-lower",
+  "says": "the owner cannot lower the cap below the supply, so the setter is bricked from below",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted: New  Supply has to be greater that total supply.', 'data': '0x08c379a0000000000000000000000000000000000000)"
+ },
+ {
+  "id": "cap-brick-raise",
+  "says": "the owner cannot raise the cap at all, so the setter is bricked from above; no value passes both requires at cap == supply == 1,555",
+  "status": "ok",
+  "found": "reverted (eth_call: {'data': '0x08c379a00000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000002643)"
+ },
+ {
+  "id": "no-burn",
+  "says": "the runtime code has no burn(uint256), and CryptoRexNFT.sol and ERC721A.sol expose no other burn entry point, so the supply can never fall",
+  "status": "ok",
+  "found": "0x42966c68 absent"
+ },
+ {
+  "id": "no-upgrade",
+  "says": "the runtime code has no upgrade function",
+  "status": "ok",
+  "found": "0x3659cfe6 absent"
+ },
+ {
+  "id": "eip1967-empty",
+  "says": "the EIP-1967 implementation slot is empty, so the address is not a proxy",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "cap-setter-source",
+  "says": "burnSupply is the only writer of MAX_SUPPLY; read in full, its two requires demand new < old cap and new > total supply, so at cap == supply == 1,555 no value passes",
+  "status": "ok",
+  "found": "contracts/CryptoRexNFT.sol lines 123-127: function burnSupply(uint256 _newAmount) external onlyOwner { require(_newAmount < MAX_SUPPLY, \"Cannot Increase Supply ov"
+ }
+]

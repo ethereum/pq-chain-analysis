@@ -223,10 +223,9 @@ reviews:
     INFORMATIONAL (the row was LOW): the migration-notice shape. The reliance sentence that Alba collections delegate
     mint approval to this contract rests on the verified code''s own doc comment - no caller data exists for this
     address and the dossier has no use leads, so the card carries no activity claim. The stored signer reads are
-    raw storage at slots 3 and keccak256(3) of the proxy, matching the derived EnumerableSet layout. Reader note:
-    the author agent recorded the row''s take step under reader-80 to make the same-day addition claimable - a mechanical
-    step, no committed file changed. Refuter agreed with no objections (13 attempts, 17 checks re-run); reader settled
-    from the sheet.'
+    raw storage at slots 3 and keccak256(3) of the proxy, matching the derived EnumerableSet layout. Refuter agreed
+    with no objections (13 attempts, 17 checks re-run); reader settled from the sheet. The card waits in held/ until
+    the row this copy was added from is on main; it files once this pull request merges.'
 - who: "reader-80"
   date: 2026-12-14
   by: ai-assisted
