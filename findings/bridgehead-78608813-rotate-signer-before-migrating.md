@@ -124,7 +124,7 @@ reviews:
     signers by a direct call. Add a replacement signer with setAllowedSigners before the current signer''s account
     moves to real code. INFORMATIONAL PQ-17 (confirmed), kept from the old entry. Refuter agree. Reader (overnight
     rule): whose set to null (no check shows whose money it is).'
-related: []
+related: [bridgehead-78608813-sender-gas-limits]
 ---
 
 ## What happens
