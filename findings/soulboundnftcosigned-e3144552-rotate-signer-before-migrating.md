@@ -14,7 +14,6 @@ block: 26438999
 contract:
   address: '0xe3144552fe011f756df3c0c11db34be4d00ec8f2'
   name: SoulBoundNFTCosigned
-  project: runestone-voyager
   code: verified
   code_url: https://etherscan.io/address/0x4d1d9a9969d87e3d89ccd9138690455a1fe3913a#code
   proxy_of: '0x4d1d9a9969d87e3d89ccd9138690455a1fe3913a'
@@ -199,14 +198,14 @@ checks:
   is: '0x68747470733a2f2f6170692e6d657461646174612d736572766963652e78797a'
   says: the base URI on chain names the collection's metadata service, api.metadata-service.xyz
   for:
-  - project
+  - notes
 - id: baseuri2
   storage: '0xe3144552fe011f756df3c0c11db34be4d00ec8f2'
   slot: '0x54034dca961b61bc2a3147cc0c1986762915b42723ed64155364f17a2e296771'
   is: '0x2f72756e6573746f6e652d766f79616765722f00000000000000000000000000'
   says: the base URI's path names the collection's slug, runestone-voyager
   for:
-  - project
+  - notes
 - id: noerc1271
   bytecode: '0x4d1d9a9969d87e3d89ccd9138690455a1fe3913a'
   has: 1626ba7e
@@ -226,7 +225,7 @@ reviews:
   date: 2026-12-14
   by: ai-assisted
   verdict: confirmed
-  note: agree, no objection
+  note: agree, no objection (the card was edited after this answer)
 - who: reader-88, the reader who settled the row
   date: 2026-12-14
   by: ai-assisted
@@ -240,16 +239,18 @@ reviews:
     signature-free path exists; the key is replaceable only by the owner-gated setAuthority (owner 0x8569b632a23640137c84d6f8879d4e5d776e1ee1,
     live, 162 transactions). Re-rated LOW to INFORMATIONAL: PQ-17 migration notice — mints and moves stop once the
     authority''s account takes real code, until the owner installs a new key; an EIP-7702 delegation keeps working.
-    Unpaused and live at the block, 0 ETH; no fixed-gas call site, no ERC-1271 selector. Open question kept: whether
-    any token exists at unminted IDs (needs logs). The same owner and authority key run the sibling collection filed
-    as soulboundnftcosigned-78242b53 (related card). Author and refuter agree (22 and 16 re-run checks); no correction
-    to the draft.'
+    Unpaused and live at the block, 0 ETH; no fixed-gas call site, no ERC-1271 selector. The explorer label stays
+    a lead; the team is not established (the base-URI slug named no checkable team, so the merge gate''s refusal
+    was fixed by dropping contract.project). Open question kept: whether any token exists at unminted IDs (needs
+    logs). The same owner and authority key run the sibling collection filed as soulboundnftcosigned-78242b53 (related
+    card). Author and refuter agree (22 and 16 re-run checks); correction by the reader: removed facts.project after
+    the gate refused the card for it.'
 - who: "reader-88"
   date: 2026-12-14
   by: ai-assisted
   verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: Every mint/transfer path reverts unless ecrecover equals the stored authority; overrides revert; setAuthority is onlyOwner; owner live, authority codeless; no 1271 or signature-free path."
-  claims: "54ca1aabc20e5aba691d28baa55b43fa78b932a487b2a7938d6e16459854eec7"
+  note: "tools/verify_card.py, another model, from --prepare: All checks and source lines agree: every mint and cosigned transfer recovers with the precompile against the stored authority, plain transfers revert, setAuthority is owner-gated and the owner is live; no ERC-1271 or unsigned path exists."
+  claims: "a75db662bf7b4ce0042970ba7f7e0c7b2e667a6445cf80cd8782b9b8dc6c06c8"
 related: []
 ---
 
