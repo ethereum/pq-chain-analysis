@@ -276,11 +276,10 @@ flag bit in an action asks for a slot-3 co-signature over an EIP-191 version-0 d
 - 2026-12-11: second reading from source and bytecode (task #1637).
 - 2026-12-12: stored keys settled by simulated calls (slot 3 ECDSA only, slot 1 with ERC-1271 fallback); P-256 claim
   withdrawn; card refocused on the co-signer (task #1637).
+- 2026-12-14: the main key's ECDSA-then-ERC-1271 check is not affected under the #1030 ruling; the co-signer's
+  ECDSA-only check, which only a 65-byte signature passes, keeps the notice (task #1637).
 
 ### Questions
 
-- The main key (slot 1) is checked with ecrecover first and ERC-1271 second, and can also act by calling directly:
-  whether that part is a migration notice or not affected waits on the lead's ruling on issue #1030 for
-  ECDSA-first-then-ERC-1271 checkers (rows 0x2ae778af and 0xfa12aea9).
 - What a co-signed record unlocks later (its bit 204) is not resolved, nor who controls the admin contract (an
   EIP-1967 proxy of 0xe8d3160d…).
