@@ -2,7 +2,7 @@
 id: synthesis-d7c3df25-mpc-signer
 format: 2
 title: Symbiosis synthesis mints bridged tokens on one forgeable MPC key
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: Its only minter runs requests signed by one ECDSA MPC key, with no mint cap; only a proxy upgrade changes its bridge.
 category: quantum-exposure
@@ -181,12 +181,43 @@ checks:
   has: function setMintCap(address _stoken, uint256 _cap) external onlyOwner {
   says: the owner can set a mint cap
   for: [action]
+- id: safe-owners
+  call: "0x5112eba9bc2468bb5134cbfbeab9334edae7106a"
+  fn: getOwners()(address[])
+  is: ["0x1ff01aecfe949a948fc28058fc36945c44e6a9c8", "0xdd335d90de6e4ece62c966ff07a000cf26e19c0e", "0x74bcc68b52e3de4c105cee3eb1814fe496a60ab9", "0x32e42eee9586d685a40a26f8bac4197cea967b5f", "0x03b297540faa0378de101ded2df308a6bb291d1c"]
+  says: the owner Safe has five owners
+  for: [evidence-3, notes]
+- id: bv2-owner
+  call: "0x5523985926aa12ba58dc5ad00ddca99678d7227e"
+  fn: owner()(address)
+  is: "0x5112eba9bc2468bb5134cbfbeab9334edae7106a"
+  says: BridgeV2 is owned by the same Safe
+  for: [notes]
+- id: bv2-change-mpc
+  source: "0x1995bb51aabe557ce119249289c37e0bf5282f32"
+  file: contracts/synth-core/bridge/BridgeV2.sol
+  line: 210
+  has: function changeMPC(address _newMPC) external onlyOwnerOrMPC returns (bool) {
+  says: BridgeV2's owner or its MPC can replace the MPC
+  for: [notes]
+- id: quai-symbol
+  call: "0x70b7f7044d2ca8e2f1e999b90ef16d7cb7a0cda1"
+  fn: symbol()(string)
+  is: QUAI
+  says: token 0x70b7f704 is QUAI
+  for: [evidence-2]
 sources:
 - who: "skylenet:T-01a273f1-8268-723a-a52f-e9b394989481"
   date: 2026-12-14
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a26d95-246f-7196-9e3e-daa632da0b73, Claude (Anthropic)"
+  date: 2026-12-14
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Synthesis mints only for BridgeV2 (line 154), which runs requests signed by an MPC key without code (BridgeV2 73); QUAI has mint cap 0, which means none; only an upgrade moves its bridge"
+  claims: "839b0ee64aea5c69d5b8f12394e26cede1f8ccb85ee1134e86b26c99ac634075"
 related:
 - bridgev2-55239859-mpc-signer
 - portal-b8f275fb-mpc-signer
@@ -207,7 +238,7 @@ This contract mints Symbiosis's synthetic tokens on Ethereum for tokens locked o
 
 ### Mechanism
 
-mintSyntheticToken, metaMintSyntheticToken, metaMintSyntheticTokenBTC and revertBurn (Synthesis 207-399, 761) are onlyBridge and whenRunning; each has the fabric mint the request's amount to the request's recipient (or through the MetaRouter), then checks the mint cap, which passes when the cap is 0. BridgeV2 accepts a request signed by mpc() (SignatureChecker; the MPC has no code, so ECDSA) and calls a transmitter receive side with its calldata; this contract is one. Unlike SynthesisBTC, this code has no setBridge: what it trusts changes only by a proxy upgrade, or through BridgeV2's own MPC key change. Guards read: not paused, safe mode off; the Safe controls pause, the caps and the upgrade. The fix is an upgrade once a post-quantum signer exists: MEDIUM, like the Portal and BridgeV2 cards.
+mintSyntheticToken, metaMintSyntheticToken, metaMintSyntheticTokenBTC and revertBurn (Synthesis 207-399, 761) are onlyBridge and whenRunning; each has the fabric mint the request's amount to the request's recipient (or through the MetaRouter), then checks the mint cap, which passes when the cap is 0. BridgeV2 accepts a request signed by mpc() (SignatureChecker; the MPC has no code, so ECDSA) and calls a transmitter receive side with its calldata; this contract is one. Unlike SynthesisBTC, this code has no setBridge: what it trusts changes only by a proxy upgrade, or through BridgeV2's own MPC key change, which its owner (the same Safe) or the MPC itself makes (changeMPC). Guards read: not paused, safe mode off; the Safe controls pause, the caps and the upgrade. The fix is an upgrade once a post-quantum signer exists: MEDIUM, like the Portal and BridgeV2 cards.
 
 ### Checks
 
@@ -218,3 +249,4 @@ mintSyntheticToken, metaMintSyntheticToken, metaMintSyntheticTokenBTC and revert
 
 - 2026-12-14: scaffolded by tools/new_finding.py at block 26620000.
 - 2026-12-14: judgment written for issue #2586; proposed MEDIUM.
+- 2026-12-14: confirmed for #2598: the Safe's owners, BridgeV2's owner and its MPC change read; MEDIUM kept, like the BridgeV2 and Portal cards.
