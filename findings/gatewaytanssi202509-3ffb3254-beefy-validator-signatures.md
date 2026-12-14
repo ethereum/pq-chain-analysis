@@ -2,7 +2,7 @@
 id: gatewaytanssi202509-3ffb3254-beefy-validator-signatures
 format: 2
 title: Tanssi gateway slashes restakers and mints TANSSI on forgeable validator votes
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: Forged Tanssi validator votes mint tokens, slash restaked vaults and upgrade it; the fix is an upgrade sent from Tanssi.
 category: quantum-exposure
@@ -191,7 +191,13 @@ sources:
   date: 2026-12-14
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a26d95-1c32-75d0-b6c0-99ee58636d99, Claude (Anthropic)"
+  date: 2026-12-14
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: BEEFY client recovers validator votes with ECDSA (secp256k1) after a 2/3 claim; proven messages slash via the middleware, mint TANSSI and upgrade the gateway; next set via signed handover"
+  claims: "2334797dac7571a201affd192ffe1b9671498576fafee7df301c53e7a5733cac"
 related:
 - middleware-1bbd37e4-beefy-validator-slashing
 - gateway202602-27ca963c-beefy-validator-signatures
@@ -229,3 +235,4 @@ submitV1 checks the channel nonce, then _verifyCommitment: the message root must
 
 - 2026-12-14: scaffolded by tools/new_finding.py at block 26626000.
 - 2026-12-14: judgment written for #2505.
+- 2026-12-14: #2532: confirmed by a second reader (not the finder): facts and checks re-read at the block; PQ-5 and MEDIUM stand (casparschwa:T-01a26d95-1c32-75d0-b6c0-99ee58636d99).

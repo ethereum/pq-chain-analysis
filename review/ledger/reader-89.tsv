@@ -250,3 +250,21 @@ at	key	who	step	outcome	detail
 2026-12-14T06:37:12Z	7702-own-key-only|0xaaf3163123e472fd573b69fb6d5427fca8797236	reader-89	file	removed	findings/walletops-aaf31631-7702-own-key-only.md
 2026-12-14T06:37:12Z	entry-by-own-signature-only|0x942a3f132c2e552fec948c36dad3a65527a7e1d8	reader-89	file	kept	findings/purchasebundler-942a3f13-entry-by-own-signature-only.md
 2026-12-14T06:37:12Z	rotate-signer-before-migrating|0x004b0a4ae06f9d5078fda0cbcd897187499a37c8	reader-89	file	moved	findings/erc20token-004b0a4a-signed-shortcut-lost.md
+2026-12-14T06:56:20Z	sender-gas-limits|0x9003b460c25b26c6b54cec0cc741c2a6a206e98a	r-9003b460-2	refuter	agree	
+2026-12-14T06:57:03Z	sender-gas-limits|0x9003b460c25b26c6b54cec0cc741c2a6a206e98a	reader-89	reader	removed	The failing transaction calls the escrow clone 0x3358c67d..., whose own row carries the finding; no transaction sent to this factory fails at its sender's limit. Two refuters agreed.
+2026-12-14T06:58:05Z	rotate-signer-before-migrating|0x00b0900d54febc26ed7ebda99096b5fe03590afb	reader-89	take		
+2026-12-14T06:58:05Z	rotate-signer-before-migrating|0x0310d51099e767c737720b3a03cbfe2df590560d	reader-89	take		
+2026-12-14T06:58:05Z	rotate-signer-before-migrating|0x03330d9180dd9d670318e76c1c976c7aac57ac82	reader-89	take		
+2026-12-14T06:58:05Z	rotate-signer-before-migrating|0x03f02cc2b75b69f4719ca5aa66dc24ce08f1d594	reader-89	take		
+2026-12-14T06:58:05Z	rotate-signer-before-migrating|0x0512430f6bb4313d286679cf5494dd5657c39a76	reader-89	take		
+2026-12-14T06:58:05Z	rotate-signer-before-migrating|0x0534b77b1de94dba1737ed6097e529ce9f44bb9b	reader-89	take		
+2026-12-14T07:20:43Z	rotate-signer-before-migrating|0x0310d51099e767c737720b3a03cbfe2df590560d	a-0310d510	author	finding	candidate INFORMATIONAL PQ-17 as cubeing-0310d510-rotate-signer-before-migrating
+2026-12-14T07:24:52Z	rotate-signer-before-migrating|0x03330d9180dd9d670318e76c1c976c7aac57ac82	a-03330d91	author	finding	confirmed INFORMATIONAL PQ-17 as issuetoken-03330d91-rotate-signer-before-migrating
+2026-12-14T07:25:40Z	rotate-signer-before-migrating|0x0512430f6bb4313d286679cf5494dd5657c39a76	a-0512430f	author	not-affected	not-affected
+2026-12-14T07:35:09Z	rotate-signer-before-migrating|0x03f02cc2b75b69f4719ca5aa66dc24ce08f1d594	a-03f02cc2	author	not-affected	not-affected
+2026-12-14T07:40:36Z	rotate-signer-before-migrating|0x0310d51099e767c737720b3a03cbfe2df590560d	r-0310d510	refuter	agree	
+2026-12-14T07:42:15Z	rotate-signer-before-migrating|0x0534b77b1de94dba1737ed6097e529ce9f44bb9b	a-0534b77b	author	finding	confirmed INFORMATIONAL PQ-17 as dfanspass-0534b77b-rotate-signer-before-migrating
+2026-12-14T07:43:10Z	rotate-signer-before-migrating|0x0310d51099e767c737720b3a03cbfe2df590560d	reader-89	author	finding	candidate INFORMATIONAL PQ-17 as cubeing-0310d510-rotate-signer-before-migrating
+2026-12-14T07:43:31Z	rotate-signer-before-migrating|0x0310d51099e767c737720b3a03cbfe2df590560d	reader-89	reader	kept	CUBEING is an NFT collection behind an EIP-1967 proxy (implementation 0x792e72c7..., admin 0xac180623...). Its mint(bytes) requires a signature that must recover the signer in slot 0xca (0x8860293e..., an account with no code); setSigner is owner-only (owner 0x73c2e7d8..., no code) and writes that slot. INFORMATIONAL, PQ-17: nothing fails unless that signer's account takes real code, and the owner can replace it first. The code is unverified everywhere, so the card is a candidate from bytecode and calls. Reader correction after the refuter agreed: the refuter showed that 0x2e155561 writes a phase's supply field, not its signature byte, so I dropped the two checks that claimed otherwise and the sentence that relied on setting it; the card now says only that the last phase's window can reopen, and that a signed phase would have to be added. The refuter's agreement on the rest stands.
+2026-12-14T07:48:39Z	rotate-signer-before-migrating|0x0512430f6bb4313d286679cf5494dd5657c39a76	r-0512430f	refuter	agree	
+2026-12-14T07:50:46Z	rotate-signer-before-migrating|0x03330d9180dd9d670318e76c1c976c7aac57ac82	r-03330d91	refuter	agree	

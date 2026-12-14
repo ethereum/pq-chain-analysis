@@ -2,7 +2,7 @@
 id: keeper-6b581546-forgeable-rewards-root
 format: 2
 title: "StakeWise vaults take a rewards root from six forgeable oracle keys"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Six of eleven ECDSA oracle keys forge a rewards root; each vault can upgrade, so a new Keeper fixes it."
 category: quantum-exposure
@@ -176,7 +176,13 @@ sources:
   date: 2026-12-14
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a26d95-1c32-75d0-b6c0-99ee58636d99, Claude (Anthropic)"
+  date: 2026-12-14
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: 6-of-11 oracle ECDSA recovery sets the rewards root (KeeperOracles:99, KeeperRewards:94-111); harvest delta raises vault assets and exits pay at that value; Keeper not upgradeable, vaults are"
+  claims: "7c7eb059a39c500a8d5a71f5ca6eeda8b087948d0bae4df7fb102298a117c108"
 related:
 - keeper-6b581546-rotate-signer-before-migrating
 - consolidationschecker-033e5bae-consolidation-quorum
@@ -236,3 +242,4 @@ several parties and a new deployment, hence MEDIUM.
 
 - 2026-12-14: scaffolded by tools/new_finding.py at block 26620000; mechanism and checks read from the verified source
   and the chain at that block.
+- 2026-12-14: #2532: confirmed by a second reader (casparschwa:T-01a26d95-1c32-75d0-b6c0-99ee58636d99).
