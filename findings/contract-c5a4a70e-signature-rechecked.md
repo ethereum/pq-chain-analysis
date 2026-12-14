@@ -2,7 +2,7 @@
 id: contract-c5a4a70e-signature-rechecked
 format: 2
 title: Court accusations fail if a backer's receipt signer takes real code
-status: candidate
+status: confirmed
 severity: LOW
 justification: A signer with real code voids the receipts buyers hold; the proxy's admin can upgrade it.
 category: voided-by-migration
@@ -29,8 +29,8 @@ value:
 activity:
   txs_90d:
   last:
-impact:
-action: Upgrade to verify a backer with code through ERC-1271; until then backers keep their signing accounts free of real code.
+impact: liveness
+action: Upgrade the court to check a backer whose account has real code through ERC-1271, before backers migrate.
 evidence_level: bytecode
 checks:
 - id: impl-slot
@@ -235,7 +235,13 @@ sources:
   date: 2026-12-11
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a271b9-5410-776f-b05e-53c3a9be1f92, Claude"
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Recover, nonzero and distinct checks show two ecrecover-only signers with no ERC-1271; case-counter and escrow-disputes show no case open; the live admin key can upgrade"
+  claims: "cbba56ea540b8d6516c9641ac732b6252d7d1c582c2f6221ef8e7ecc0323ef03"
 related: []
 ---
 
@@ -260,14 +266,12 @@ The proxy delegates to the unverified implementation 0x6aa26377 (EIP-1967 slot).
 - Read by disassembly and a stack trace of the success path; the bytes checks pin its sequences.
 - Ruled out: a stored signer or a calldata address compared with the recovered ones (every condition on the path was listed); an ERC-1271 or code-size path before the recovery; a fixed gas amount (all gas is forwarded, so not PQ-14).
 - The admin key 0x594aa03b has no code and has sent no transaction, so it is presumed live; it also administers the escrow.
-
-### Questions
-
-1. What an upheld case pays and whose it is, which decides `whose` and `impact`. The Court and the escrow embed one token, DINE (no supply at the block), and the Court pays parties in DINE; the escrow's library 0x5a95da2d moves tokens only by ERC-20 transfer and transferFrom on an address it is passed, which was not traced to DINE.
-2. Whether a receipt names its signer, so a Court upgrade alone can ask ERC-1271 of a backer with code, or the escrow's records need a change too (the action).
+- Impact: liveness. A migrated backer's receipts revert before a case opens, so the accusation is lost for it. The Court and the escrow embed one token, DINE, with no supply at the block, and no case or dispute is open, so nothing can be paid yet. Whose stays empty: $0 held. What an upheld case pays was not traced, and no field rests on it.
+- Action: one admin key upgrades the Court and the escrow, so either can take the ERC-1271 check.
 
 ### History
 
 - 2026-12-11: judged from the runtime bytecode at block 26,590,000 (task #561); pattern by "Choosing between patterns" step 2: buyers hold the backers' signatures, which are checked later on chain.
 
 - 2026-12-11: read by skylenet:T-01a26390-8a69-7278-8f05-5758cc02d373 (task #1706): no case or dispute at the block (activity question answered); the payout question narrowed to DINE and the escrow library's token; stays a candidate.
+- 2026-12-13: checked by skylenet:T-01a271b9-5410-776f-b05e-53c3a9be1f92 (task #2432): facts re-read; impact set, action reworded; both questions closed; LOW kept; confirmed.

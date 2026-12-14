@@ -1,0 +1,289 @@
+at	key	who	step	outcome	detail
+2026-12-13T22:30:36Z	7702-own-key-only|0x00ba1c01ddf8e941d597d13bdfd9d6b16c946ccd	reader-91	take		
+2026-12-13T22:30:36Z	7702-own-key-only|0x01ae0c02a141b498e9c0365e5aad2d5a4fe7299c	reader-91	take		
+2026-12-13T22:30:36Z	7702-own-key-only|0x0c51db40b16691319e027ae7e1fb71a8d4f2b8ba	reader-91	take		
+2026-12-13T22:30:36Z	7702-own-key-only|0x1571faef47aa31a93079f06690a3970f1cd084d1	reader-91	take		
+2026-12-13T22:30:36Z	7702-own-key-only|0x270f97de0d41bdeb97a22c12b6f6fd23e4286a87	reader-91	take		
+2026-12-13T22:30:36Z	7702-own-key-only|0x2ae123e6a8974d9d946574f50c7f19cc3097a310	reader-91	take		
+2026-12-13T22:30:36Z	7702-own-key-only|0x4ac2777da352d808c432e76874ad1c948bd4c009	reader-91	take		
+2026-12-13T22:30:36Z	entry-by-own-signature-only|0x6d577bc90ba24286534df9517b63b2ca182e710b	reader-91	take		
+2026-12-13T22:30:36Z	fixed-signer|0xd97948ba6c13eb79a55a614e818336e7570f3add	reader-91	take		
+2026-12-13T22:30:36Z	rotate-signer-before-migrating|0x00d1f83ac925dd533adf791d08f92c6aca74bd91	reader-91	take		
+2026-12-13T22:30:36Z	rotate-signer-before-migrating|0x022398b16c9592b86877adae1ac791bf562f1dfd	reader-91	take		
+2026-12-13T22:30:36Z	rotate-signer-before-migrating|0x023730d9303fd12dd5d7de2c1a50af0b114acdf7	reader-91	take		
+2026-12-13T22:30:36Z	rotate-signer-before-migrating|0x03e090614841b8852a9d67d196ad8d3fa53fccaa	reader-91	take		
+2026-12-13T22:30:36Z	rotate-signer-before-migrating|0x0407b4c4eaed35ce3c5b852bdfa1640b09eeedf4	reader-91	take		
+2026-12-13T22:30:36Z	rotate-signer-before-migrating|0x04ada1bd2162d61c57b9165b6b1d241baf2a942c	reader-91	take		
+2026-12-13T22:30:36Z	rotate-signer-before-migrating|0x05a0de0b7a3cb586dadeac61bf9c489726a6e8b7	reader-91	take		
+2026-12-13T22:30:36Z	rotate-signer-before-migrating|0x05ea348852864e3fa3c5e35598d2b03f03d3dfd9	reader-91	take		
+2026-12-13T22:30:36Z	rotate-signer-before-migrating|0x06647e11c557eacc41dd4485293b44159864af9a	reader-91	take		
+2026-12-13T22:30:36Z	rotate-signer-before-migrating|0x0770c4e695851addcc3b47ababb99c55187edd49	reader-91	take		
+2026-12-13T22:30:36Z	rotate-signer-before-migrating|0x0788c5c624137319a5d18ae5fccc5d990101b2cd	reader-91	take		
+2026-12-13T22:30:36Z	rotate-signer-before-migrating|0x08ac2e0e625f0a2e5dd750325156512c01600457	reader-91	take		
+2026-12-13T22:30:36Z	rotate-signer-before-migrating|0x0996f6c0fd5d06ca4239cc93c49dcf14b16d842e	reader-91	take		
+2026-12-13T22:30:36Z	rotate-signer-before-migrating|0x0997e2d66b42cc1e25a2bdc89b3a10f74a32844c	reader-91	take		
+2026-12-13T22:30:36Z	rotate-signer-before-migrating|0x0a242a971b9e18b8730a6037170bc243239df1c7	reader-91	take		
+2026-12-13T22:30:36Z	rotate-signer-before-migrating|0x0af5512165975e76ee9425b0e3f3781bd17cad24	reader-91	take		
+2026-12-13T22:30:36Z	rotate-signer-before-migrating|0x0b3e1e107dff3c7ceaaa1a29b96228b573a6d69f	reader-91	take		
+2026-12-13T22:30:36Z	rotate-signer-before-migrating|0x0f545c6178830e249117b5162120378735fdd635	reader-91	take		
+2026-12-13T22:30:36Z	rotate-signer-before-migrating|0x0f739cc4925124bf8cf3fd8f37c624a1806a0e53	reader-91	take		
+2026-12-13T22:30:36Z	rotate-signer-before-migrating|0x1105b7e247ed171a14385c316b7d855828577883	reader-91	take		
+2026-12-13T22:30:36Z	rotate-signer-before-migrating|0x1260c8fd73a73f5af3b35199517edd79111ad7bd	reader-91	take		
+2026-12-13T22:30:36Z	rotate-signer-before-migrating|0x132903214d4f04e1c07d169df9a00f89b27c6c1e	reader-91	take		
+2026-12-13T22:30:36Z	rotate-signer-before-migrating|0x13f196f4c3b4496977c5f68bc4ca3e0c6103ccce	reader-91	take		
+2026-12-13T22:30:36Z	rotate-signer-before-migrating|0x14fc5036be2388e2c2ab8a80c86755ef1fcf6e00	reader-91	take		
+2026-12-13T22:30:36Z	rotate-signer-before-migrating|0x17cbe2c71859125a61df4daf0bc9c161e91c398d	reader-91	take		
+2026-12-13T22:30:36Z	rotate-signer-before-migrating|0x17d40f5e72c4ea407c0457dd202d73f223797160	reader-91	take		
+2026-12-13T22:30:36Z	rotate-signer-before-migrating|0x18c587168b32c86ce032ae56991a8c433790c790	reader-91	take		
+2026-12-13T22:30:36Z	rotate-signer-before-migrating|0x18e143b79c63edba159c9a6d3379f44d9c10717d	reader-91	take		
+2026-12-13T22:30:36Z	rotate-signer-before-migrating|0x19391ca492fc5994f13e0031ed5b5d9134a35d14	reader-91	take		
+2026-12-13T22:30:36Z	rotate-signer-before-migrating|0x1b1cc6cf34a3079a95bca84d1189d01458b8ea8e	reader-91	take		
+2026-12-13T22:30:36Z	rotate-signer-before-migrating|0x1dc28eb93ef0d4fa69bb824de2c6ab00d7954a0c	reader-91	take		
+2026-12-13T22:30:36Z	rotate-signer-before-migrating|0x545a25cbbcb63a5b6b65af7896172629ca763645	reader-91	take		
+2026-12-13T22:30:36Z	rotate-signer-before-migrating|0xc86d45d130cd16d08664941ce4166f3d716a3d05	reader-91	take		
+2026-12-13T22:30:36Z	rotate-signer-before-migrating|0xf4c4621b88b52f3f5eaa71986a003f0f98a16d7a	reader-91	take		
+2026-12-13T22:30:36Z	sender-gas-limits|0x1105b7e247ed171a14385c316b7d855828577883	reader-91	take		
+2026-12-13T22:30:36Z	sender-gas-limits|0x545a25cbbcb63a5b6b65af7896172629ca763645	reader-91	take		
+2026-12-13T22:30:36Z	sender-gas-limits|0xb833ee3698d104b49f89dfa50fe72915372ccc1d	reader-91	take		
+2026-12-13T22:30:36Z	sender-gas-limits|0xc1062617d10ae99e09d941b60746182a87eab38f	reader-91	take		
+2026-12-13T22:30:36Z	sender-gas-limits|0xce3ab27f003fda9aa4187288549e8978cd33b6b5	reader-91	take		
+2026-12-13T22:30:36Z	sender-gas-limits|0xf4c4621b88b52f3f5eaa71986a003f0f98a16d7a	reader-91	take		
+2026-12-13T22:30:36Z	signed-shortcut-lost|0x7152a37bbf363262bad269ec4de2269dd0e84ca3	reader-91	take		
+2026-12-13T22:30:36Z	signed-shortcut-lost|0x75dc38603049dbb2018fa0d319fbf37b6740a158	reader-91	take		
+2026-12-13T22:30:36Z	signed-shortcut-lost|0x77139753f94ba7d8e4efd34361f5e6571ae2b177	reader-91	take		
+2026-12-13T22:30:36Z	signed-shortcut-lost|0x7b7cba43df4295c468969b737523c2b09364fea4	reader-91	take		
+2026-12-13T22:30:36Z	signed-shortcut-lost|0x7e797cae18fcaf8af4593433add69732fd185d58	reader-91	take		
+2026-12-13T22:30:36Z	signed-shortcut-lost|0x7eb4cc330866af46b2fdfbce41686cc74778d325	reader-91	take		
+2026-12-13T22:30:36Z	signed-shortcut-lost|0x7f0ab6a57cfd191a202ab3f813ef9b851c77e618	reader-91	take		
+2026-12-13T22:30:36Z	signed-shortcut-lost|0x83c0b08778b6296903eff86971412d69b5ac42a1	reader-91	take		
+2026-12-13T22:30:36Z	signed-shortcut-lost|0x87b8e462080fa443a06d2bb119adb3828c407d78	reader-91	take		
+2026-12-13T22:30:36Z	signed-shortcut-lost|0x8949dad04f5f78425df67720849668c5a10fb10f	reader-91	take		
+2026-12-13T22:30:36Z	signed-shortcut-lost|0x8a86226f383c830e0fd91b88d5ea7fbba3de876d	reader-91	take		
+2026-12-13T22:30:36Z	signed-shortcut-lost|0x8b3697e66cbc600922ac7a419d0580bc7d19c809	reader-91	take		
+2026-12-13T22:30:36Z	signed-shortcut-lost|0x8b736d5f70188f6ddb11b87d7e7fb25aaaac7317	reader-91	take		
+2026-12-13T22:30:36Z	signed-shortcut-lost|0x8c28d28bad669afadc37b034a8070d6d7b9dfb74	reader-91	take		
+2026-12-13T22:30:36Z	signed-shortcut-lost|0x8fa0b03a35b7bc07ad56882c48d91f5aca8b3c96	reader-91	take		
+2026-12-13T22:30:36Z	signed-shortcut-lost|0x902618f10bf52cfdc19e89de5fb6c107c0ccc935	reader-91	take		
+2026-12-13T22:30:36Z	signed-shortcut-lost|0x913d018a0f58a585a2350eb3d520f088a904f4bb	reader-91	take		
+2026-12-13T22:30:36Z	signed-shortcut-lost|0x961e78b26f6984a2ddac42e4ce5b8014a311608e	reader-91	take		
+2026-12-13T22:30:36Z	signed-shortcut-lost|0x98a498100efcc5b835e5a1235578273c9fd01e63	reader-91	take		
+2026-12-13T22:30:36Z	signed-shortcut-lost|0x9a9a2efe1f04e548967b55947ccbb4dc5328da28	reader-91	take		
+2026-12-13T22:30:36Z	signed-shortcut-lost|0x9f30c4d5df166b009a310b6ccf0f6d2b310a63c1	reader-91	take		
+2026-12-13T22:30:36Z	signed-shortcut-lost|0xa3604999b3102ee4bfbeb0ae4b51f60d61cbe0a5	reader-91	take		
+2026-12-13T22:30:36Z	signed-shortcut-lost|0xa5b68ce84f12c55acac70debb46a064624951554	reader-91	take		
+2026-12-13T22:30:36Z	signed-shortcut-lost|0xa8603411ab4574ca38a3e3c9f367ff33ac69b5ea	reader-91	take		
+2026-12-13T22:30:36Z	signed-shortcut-lost|0xab11911d3a3c4324e7100b1582cc48e08536908f	reader-91	take		
+2026-12-13T22:30:36Z	signed-shortcut-lost|0xb0976f5b655e0840f455c683d519671ca06325f9	reader-91	take		
+2026-12-13T22:30:36Z	signed-shortcut-lost|0xb178026c5552dacb2ad320851af2e04b0ceb8e60	reader-91	take		
+2026-12-13T22:30:36Z	signed-shortcut-lost|0xb23ac4e9aa85e3efc93488a7aa17dde3b3751c6e	reader-91	take		
+2026-12-13T22:30:36Z	signed-shortcut-lost|0xb470e70f720ea0178af07fae83a44cf53e937b9f	reader-91	take		
+2026-12-13T22:30:36Z	signed-shortcut-lost|0xba2df6f526b36d35a28ae4c262ea438857e3bd99	reader-91	take		
+2026-12-13T22:30:36Z	signed-shortcut-lost|0xbeaa09bd815ab6d26242ad0c40dc77ac8a12066a	reader-91	take		
+2026-12-13T22:30:36Z	signed-shortcut-lost|0xbee3eeeb8ba59f0a3b3e0a302ef921d6d01e64d2	reader-91	take		
+2026-12-13T22:30:36Z	signed-shortcut-lost|0xbf913d29365f2a72a995b9573edb0ce8a0f0bd8a	reader-91	take		
+2026-12-13T22:30:36Z	signed-shortcut-lost|0xbfc2bcc84c898c6cc6d34224821a24737c1c3d38	reader-91	take		
+2026-12-13T22:30:36Z	signed-shortcut-lost|0xc56dc810c708913a17abebec540629b1a273d8ad	reader-91	take		
+2026-12-13T22:30:36Z	signed-shortcut-lost|0xc62ba60e6d263f9a626fc8d78ea1d3d131a51ead	reader-91	take		
+2026-12-13T22:30:36Z	signed-shortcut-lost|0xcb162303cfc9da417e537115dd71e477903ec595	reader-91	take		
+2026-12-13T22:30:36Z	signed-shortcut-lost|0xd21db2fd0091a8034399993dac4683e04427a4e6	reader-91	take		
+2026-12-13T22:30:36Z	signed-shortcut-lost|0xd735594c24e59406783281a8e6359fa1c564207f	reader-91	take		
+2026-12-13T22:30:36Z	signed-shortcut-lost|0xd862c2dae0ce546c4cc3f3c5eaec93c17cd8c9a3	reader-91	take		
+2026-12-13T22:30:36Z	signed-shortcut-lost|0xd9de9824a4b8a58bcdbfddd0d27b51f2787791c9	reader-91	take		
+2026-12-13T22:30:36Z	signed-shortcut-lost|0xdd4d117723c257cee402285d3acf218e9a8236e1	reader-91	take		
+2026-12-13T22:30:36Z	signed-shortcut-lost|0xe589d2d279584f6c14730f149a5c861e6630e2de	reader-91	take		
+2026-12-13T22:30:36Z	signed-shortcut-lost|0xebd7a4188e5910d0e717b64da51f3923f4085574	reader-91	take		
+2026-12-13T22:30:36Z	signed-shortcut-lost|0xf06da2fa70af9f7ad56be04a5da243d5e41a3bf2	reader-91	take		
+2026-12-13T22:30:36Z	signed-shortcut-lost|0xf49b19ef21d45c7f70c007f2520a5b0698233f49	reader-91	take		
+2026-12-13T22:30:36Z	signed-shortcut-lost|0xf6b2afeb72fd5090e110c42c5e9abc6fd1390a10	reader-91	take		
+2026-12-13T22:30:36Z	signed-shortcut-lost|0xf7e821dc3038aacf9a7c61fbdbeddef8f5ddd297	reader-91	take		
+2026-12-13T22:30:36Z	signed-shortcut-lost|0xf94a3798b18140b9bc322314bbd36bc8e245e29b	reader-91	take		
+2026-12-13T22:30:36Z	signed-shortcut-lost|0xfc718e32adf7a92e5db1f32b1ed74f31d270cec5	reader-91	take		
+2026-12-13T22:30:36Z	signer-upgrade-only|0x43ac9fe5d9c3547b5bc794e9b5dc07bf87da7f04	reader-91	take		
+2026-12-13T22:31:37Z	sender-gas-limits|0x1105b7e247ed171a14385c316b7d855828577883	reader-91	release		
+2026-12-13T22:31:38Z	sender-gas-limits|0x545a25cbbcb63a5b6b65af7896172629ca763645	reader-91	release		
+2026-12-13T22:31:38Z	sender-gas-limits|0xb833ee3698d104b49f89dfa50fe72915372ccc1d	reader-91	release		
+2026-12-13T22:31:38Z	sender-gas-limits|0xc1062617d10ae99e09d941b60746182a87eab38f	reader-91	release		
+2026-12-13T22:31:38Z	sender-gas-limits|0xce3ab27f003fda9aa4187288549e8978cd33b6b5	reader-91	release		
+2026-12-13T22:31:38Z	sender-gas-limits|0xf4c4621b88b52f3f5eaa71986a003f0f98a16d7a	reader-91	release		
+2026-12-13T22:31:38Z	signed-shortcut-lost|0x7152a37bbf363262bad269ec4de2269dd0e84ca3	reader-91	release		
+2026-12-13T22:31:38Z	signed-shortcut-lost|0x75dc38603049dbb2018fa0d319fbf37b6740a158	reader-91	release		
+2026-12-13T22:31:38Z	signed-shortcut-lost|0x77139753f94ba7d8e4efd34361f5e6571ae2b177	reader-91	release		
+2026-12-13T22:31:38Z	signed-shortcut-lost|0x7b7cba43df4295c468969b737523c2b09364fea4	reader-91	release		
+2026-12-13T22:31:38Z	signed-shortcut-lost|0x7e797cae18fcaf8af4593433add69732fd185d58	reader-91	release		
+2026-12-13T22:31:38Z	signed-shortcut-lost|0x7eb4cc330866af46b2fdfbce41686cc74778d325	reader-91	release		
+2026-12-13T22:31:38Z	signed-shortcut-lost|0x7f0ab6a57cfd191a202ab3f813ef9b851c77e618	reader-91	release		
+2026-12-13T22:31:38Z	signed-shortcut-lost|0x83c0b08778b6296903eff86971412d69b5ac42a1	reader-91	release		
+2026-12-13T22:31:38Z	signed-shortcut-lost|0x87b8e462080fa443a06d2bb119adb3828c407d78	reader-91	release		
+2026-12-13T22:31:38Z	signed-shortcut-lost|0x8949dad04f5f78425df67720849668c5a10fb10f	reader-91	release		
+2026-12-13T22:31:38Z	signed-shortcut-lost|0x8a86226f383c830e0fd91b88d5ea7fbba3de876d	reader-91	release		
+2026-12-13T22:31:38Z	signed-shortcut-lost|0x8b3697e66cbc600922ac7a419d0580bc7d19c809	reader-91	release		
+2026-12-13T22:31:39Z	signed-shortcut-lost|0x8b736d5f70188f6ddb11b87d7e7fb25aaaac7317	reader-91	release		
+2026-12-13T22:31:39Z	signed-shortcut-lost|0x8c28d28bad669afadc37b034a8070d6d7b9dfb74	reader-91	release		
+2026-12-13T22:31:39Z	signed-shortcut-lost|0x8fa0b03a35b7bc07ad56882c48d91f5aca8b3c96	reader-91	release		
+2026-12-13T22:31:39Z	signed-shortcut-lost|0x902618f10bf52cfdc19e89de5fb6c107c0ccc935	reader-91	release		
+2026-12-13T22:31:39Z	signed-shortcut-lost|0x913d018a0f58a585a2350eb3d520f088a904f4bb	reader-91	release		
+2026-12-13T22:31:39Z	signed-shortcut-lost|0x961e78b26f6984a2ddac42e4ce5b8014a311608e	reader-91	release		
+2026-12-13T22:31:39Z	signed-shortcut-lost|0x98a498100efcc5b835e5a1235578273c9fd01e63	reader-91	release		
+2026-12-13T22:31:39Z	signed-shortcut-lost|0x9a9a2efe1f04e548967b55947ccbb4dc5328da28	reader-91	release		
+2026-12-13T22:31:39Z	signed-shortcut-lost|0x9f30c4d5df166b009a310b6ccf0f6d2b310a63c1	reader-91	release		
+2026-12-13T22:31:39Z	signed-shortcut-lost|0xa3604999b3102ee4bfbeb0ae4b51f60d61cbe0a5	reader-91	release		
+2026-12-13T22:31:39Z	signed-shortcut-lost|0xa5b68ce84f12c55acac70debb46a064624951554	reader-91	release		
+2026-12-13T22:31:39Z	signed-shortcut-lost|0xa8603411ab4574ca38a3e3c9f367ff33ac69b5ea	reader-91	release		
+2026-12-13T22:31:39Z	signed-shortcut-lost|0xab11911d3a3c4324e7100b1582cc48e08536908f	reader-91	release		
+2026-12-13T22:31:39Z	signed-shortcut-lost|0xb0976f5b655e0840f455c683d519671ca06325f9	reader-91	release		
+2026-12-13T22:31:39Z	signed-shortcut-lost|0xb178026c5552dacb2ad320851af2e04b0ceb8e60	reader-91	release		
+2026-12-13T22:31:39Z	signed-shortcut-lost|0xb23ac4e9aa85e3efc93488a7aa17dde3b3751c6e	reader-91	release		
+2026-12-13T22:31:40Z	signed-shortcut-lost|0xb470e70f720ea0178af07fae83a44cf53e937b9f	reader-91	release		
+2026-12-13T22:31:40Z	signed-shortcut-lost|0xba2df6f526b36d35a28ae4c262ea438857e3bd99	reader-91	release		
+2026-12-13T22:31:40Z	signed-shortcut-lost|0xbeaa09bd815ab6d26242ad0c40dc77ac8a12066a	reader-91	release		
+2026-12-13T22:31:40Z	signed-shortcut-lost|0xbee3eeeb8ba59f0a3b3e0a302ef921d6d01e64d2	reader-91	release		
+2026-12-13T22:31:40Z	signed-shortcut-lost|0xbf913d29365f2a72a995b9573edb0ce8a0f0bd8a	reader-91	release		
+2026-12-13T22:31:40Z	signed-shortcut-lost|0xbfc2bcc84c898c6cc6d34224821a24737c1c3d38	reader-91	release		
+2026-12-13T22:31:40Z	signed-shortcut-lost|0xc56dc810c708913a17abebec540629b1a273d8ad	reader-91	release		
+2026-12-13T22:31:40Z	signed-shortcut-lost|0xc62ba60e6d263f9a626fc8d78ea1d3d131a51ead	reader-91	release		
+2026-12-13T22:31:40Z	signed-shortcut-lost|0xcb162303cfc9da417e537115dd71e477903ec595	reader-91	release		
+2026-12-13T22:31:40Z	signed-shortcut-lost|0xd21db2fd0091a8034399993dac4683e04427a4e6	reader-91	release		
+2026-12-13T22:31:40Z	signed-shortcut-lost|0xd735594c24e59406783281a8e6359fa1c564207f	reader-91	release		
+2026-12-13T22:31:40Z	signed-shortcut-lost|0xd862c2dae0ce546c4cc3f3c5eaec93c17cd8c9a3	reader-91	release		
+2026-12-13T22:31:40Z	signed-shortcut-lost|0xd9de9824a4b8a58bcdbfddd0d27b51f2787791c9	reader-91	release		
+2026-12-13T22:31:40Z	signed-shortcut-lost|0xdd4d117723c257cee402285d3acf218e9a8236e1	reader-91	release		
+2026-12-13T22:31:40Z	signed-shortcut-lost|0xe589d2d279584f6c14730f149a5c861e6630e2de	reader-91	release		
+2026-12-13T22:31:40Z	signed-shortcut-lost|0xebd7a4188e5910d0e717b64da51f3923f4085574	reader-91	release		
+2026-12-13T22:31:41Z	7702-own-key-only|0x00ba1c01ddf8e941d597d13bdfd9d6b16c946ccd	reader-91	release		
+2026-12-13T22:31:41Z	7702-own-key-only|0x01ae0c02a141b498e9c0365e5aad2d5a4fe7299c	reader-91	release		
+2026-12-13T22:31:41Z	7702-own-key-only|0x0c51db40b16691319e027ae7e1fb71a8d4f2b8ba	reader-91	release		
+2026-12-13T22:31:41Z	7702-own-key-only|0x1571faef47aa31a93079f06690a3970f1cd084d1	reader-91	release		
+2026-12-13T22:31:41Z	7702-own-key-only|0x270f97de0d41bdeb97a22c12b6f6fd23e4286a87	reader-91	release		
+2026-12-13T22:31:41Z	7702-own-key-only|0x2ae123e6a8974d9d946574f50c7f19cc3097a310	reader-91	release		
+2026-12-13T22:31:41Z	7702-own-key-only|0x4ac2777da352d808c432e76874ad1c948bd4c009	reader-91	release		
+2026-12-13T22:31:41Z	entry-by-own-signature-only|0x6d577bc90ba24286534df9517b63b2ca182e710b	reader-91	release		
+2026-12-13T22:31:41Z	fixed-signer|0xd97948ba6c13eb79a55a614e818336e7570f3add	reader-91	release		
+2026-12-13T22:31:41Z	signed-shortcut-lost|0xf06da2fa70af9f7ad56be04a5da243d5e41a3bf2	reader-91	release		
+2026-12-13T22:31:41Z	signed-shortcut-lost|0xf49b19ef21d45c7f70c007f2520a5b0698233f49	reader-91	release		
+2026-12-13T22:31:41Z	signed-shortcut-lost|0xf6b2afeb72fd5090e110c42c5e9abc6fd1390a10	reader-91	release		
+2026-12-13T22:31:41Z	signed-shortcut-lost|0xf7e821dc3038aacf9a7c61fbdbeddef8f5ddd297	reader-91	release		
+2026-12-13T22:31:41Z	signed-shortcut-lost|0xf94a3798b18140b9bc322314bbd36bc8e245e29b	reader-91	release		
+2026-12-13T22:31:41Z	signed-shortcut-lost|0xfc718e32adf7a92e5db1f32b1ed74f31d270cec5	reader-91	release		
+2026-12-13T22:31:41Z	signer-upgrade-only|0x43ac9fe5d9c3547b5bc794e9b5dc07bf87da7f04	reader-91	release		
+2026-12-13T22:31:42Z	rotate-signer-before-migrating|0x00d1f83ac925dd533adf791d08f92c6aca74bd91	reader-91	release		
+2026-12-13T22:31:42Z	rotate-signer-before-migrating|0x022398b16c9592b86877adae1ac791bf562f1dfd	reader-91	release		
+2026-12-13T22:31:42Z	rotate-signer-before-migrating|0x023730d9303fd12dd5d7de2c1a50af0b114acdf7	reader-91	release		
+2026-12-13T22:31:42Z	rotate-signer-before-migrating|0x03e090614841b8852a9d67d196ad8d3fa53fccaa	reader-91	release		
+2026-12-13T22:31:42Z	rotate-signer-before-migrating|0x0407b4c4eaed35ce3c5b852bdfa1640b09eeedf4	reader-91	release		
+2026-12-13T22:31:42Z	rotate-signer-before-migrating|0x04ada1bd2162d61c57b9165b6b1d241baf2a942c	reader-91	release		
+2026-12-13T22:31:42Z	rotate-signer-before-migrating|0x05a0de0b7a3cb586dadeac61bf9c489726a6e8b7	reader-91	release		
+2026-12-13T22:31:42Z	rotate-signer-before-migrating|0x05ea348852864e3fa3c5e35598d2b03f03d3dfd9	reader-91	release		
+2026-12-13T22:31:42Z	rotate-signer-before-migrating|0x06647e11c557eacc41dd4485293b44159864af9a	reader-91	release		
+2026-12-13T22:31:42Z	rotate-signer-before-migrating|0x0770c4e695851addcc3b47ababb99c55187edd49	reader-91	release		
+2026-12-13T22:31:42Z	rotate-signer-before-migrating|0x0788c5c624137319a5d18ae5fccc5d990101b2cd	reader-91	release		
+2026-12-13T22:31:42Z	rotate-signer-before-migrating|0x08ac2e0e625f0a2e5dd750325156512c01600457	reader-91	release		
+2026-12-13T22:31:42Z	rotate-signer-before-migrating|0x0996f6c0fd5d06ca4239cc93c49dcf14b16d842e	reader-91	release		
+2026-12-13T22:31:42Z	rotate-signer-before-migrating|0x0997e2d66b42cc1e25a2bdc89b3a10f74a32844c	reader-91	release		
+2026-12-13T22:31:42Z	rotate-signer-before-migrating|0x0a242a971b9e18b8730a6037170bc243239df1c7	reader-91	release		
+2026-12-13T22:31:42Z	rotate-signer-before-migrating|0x0af5512165975e76ee9425b0e3f3781bd17cad24	reader-91	release		
+2026-12-13T22:31:42Z	rotate-signer-before-migrating|0x0b3e1e107dff3c7ceaaa1a29b96228b573a6d69f	reader-91	release		
+2026-12-13T22:31:43Z	rotate-signer-before-migrating|0x0f545c6178830e249117b5162120378735fdd635	reader-91	release		
+2026-12-13T22:31:43Z	rotate-signer-before-migrating|0x0f739cc4925124bf8cf3fd8f37c624a1806a0e53	reader-91	release		
+2026-12-13T22:31:43Z	rotate-signer-before-migrating|0x1105b7e247ed171a14385c316b7d855828577883	reader-91	release		
+2026-12-13T22:31:43Z	rotate-signer-before-migrating|0x1260c8fd73a73f5af3b35199517edd79111ad7bd	reader-91	release		
+2026-12-13T22:31:43Z	rotate-signer-before-migrating|0x132903214d4f04e1c07d169df9a00f89b27c6c1e	reader-91	release		
+2026-12-13T22:31:43Z	rotate-signer-before-migrating|0x13f196f4c3b4496977c5f68bc4ca3e0c6103ccce	reader-91	release		
+2026-12-13T22:31:43Z	rotate-signer-before-migrating|0x14fc5036be2388e2c2ab8a80c86755ef1fcf6e00	reader-91	release		
+2026-12-13T22:31:43Z	rotate-signer-before-migrating|0x17cbe2c71859125a61df4daf0bc9c161e91c398d	reader-91	release		
+2026-12-13T22:31:43Z	rotate-signer-before-migrating|0x17d40f5e72c4ea407c0457dd202d73f223797160	reader-91	release		
+2026-12-13T22:31:43Z	rotate-signer-before-migrating|0x18c587168b32c86ce032ae56991a8c433790c790	reader-91	release		
+2026-12-13T22:31:43Z	rotate-signer-before-migrating|0x18e143b79c63edba159c9a6d3379f44d9c10717d	reader-91	release		
+2026-12-13T22:31:43Z	rotate-signer-before-migrating|0x19391ca492fc5994f13e0031ed5b5d9134a35d14	reader-91	release		
+2026-12-13T22:31:43Z	rotate-signer-before-migrating|0x1b1cc6cf34a3079a95bca84d1189d01458b8ea8e	reader-91	release		
+2026-12-13T22:31:43Z	rotate-signer-before-migrating|0x1dc28eb93ef0d4fa69bb824de2c6ab00d7954a0c	reader-91	release		
+2026-12-13T22:31:43Z	rotate-signer-before-migrating|0x545a25cbbcb63a5b6b65af7896172629ca763645	reader-91	release		
+2026-12-13T22:31:43Z	rotate-signer-before-migrating|0xf4c4621b88b52f3f5eaa71986a003f0f98a16d7a	reader-91	release		
+2026-12-13T22:31:44Z	rotate-signer-before-migrating|0xc86d45d130cd16d08664941ce4166f3d716a3d05	reader-91	release		
+2026-12-13T22:55:49Z	signed-shortcut-lost|0x75dc38603049dbb2018fa0d319fbf37b6740a158	reader-91	take		
+2026-12-13T22:55:58Z	signed-shortcut-lost|0x75dc38603049dbb2018fa0d319fbf37b6740a158	a-75dc3860	author	not-affected	not-affected
+2026-12-13T23:15:23Z	signed-shortcut-lost|0x75dc38603049dbb2018fa0d319fbf37b6740a158	r-75dc3860	refuter	agree	
+2026-12-13T23:18:33Z	signed-shortcut-lost|0x7152a37bbf363262bad269ec4de2269dd0e84ca3	reader-91	take		
+2026-12-13T23:18:33Z	signed-shortcut-lost|0x7152a37bbf363262bad269ec4de2269dd0e84ca3	reader-91	author	finding	confirmed INFORMATIONAL PQ-19 as weightedpool-7152a37b-signed-shortcut-lost
+2026-12-13T23:23:25Z	signed-shortcut-lost|0x7e797cae18fcaf8af4593433add69732fd185d58	reader-91	take		
+2026-12-13T23:23:25Z	signed-shortcut-lost|0x7e797cae18fcaf8af4593433add69732fd185d58	reader-91	author	finding	confirmed INFORMATIONAL PQ-19 as crumliasbakery-7e797cae-signed-shortcut-lost
+2026-12-13T23:24:44Z	signed-shortcut-lost|0x7f0ab6a57cfd191a202ab3f813ef9b851c77e618	reader-91	take		
+2026-12-13T23:24:44Z	signed-shortcut-lost|0x7f0ab6a57cfd191a202ab3f813ef9b851c77e618	reader-91	author	finding	confirmed INFORMATIONAL PQ-19 as landcollection-7f0ab6a5-signed-shortcut-lost
+2026-12-13T23:24:48Z	signed-shortcut-lost|0x98a498100efcc5b835e5a1235578273c9fd01e63	reader-91	take		
+2026-12-13T23:24:48Z	signed-shortcut-lost|0x98a498100efcc5b835e5a1235578273c9fd01e63	reader-91	author	finding	confirmed INFORMATIONAL PQ-19 as methodicalmoose-98a49810-signed-shortcut-lost
+2026-12-13T23:24:52Z	signed-shortcut-lost|0xb0976f5b655e0840f455c683d519671ca06325f9	reader-91	take		
+2026-12-13T23:24:52Z	signed-shortcut-lost|0xb0976f5b655e0840f455c683d519671ca06325f9	reader-91	author	finding	confirmed INFORMATIONAL PQ-19 as zooethereum-b0976f5b-signed-shortcut-lost
+2026-12-13T23:24:56Z	signed-shortcut-lost|0xba2df6f526b36d35a28ae4c262ea438857e3bd99	reader-91	take		
+2026-12-13T23:24:56Z	signed-shortcut-lost|0xba2df6f526b36d35a28ae4c262ea438857e3bd99	reader-91	author	finding	confirmed INFORMATIONAL PQ-19 as tamadodge-ba2df6f5-signed-shortcut-lost
+2026-12-13T23:24:59Z	signed-shortcut-lost|0xbeaa09bd815ab6d26242ad0c40dc77ac8a12066a	reader-91	take		
+2026-12-13T23:24:59Z	signed-shortcut-lost|0xbeaa09bd815ab6d26242ad0c40dc77ac8a12066a	reader-91	author	finding	confirmed INFORMATIONAL PQ-19 as message-beaa09bd-signed-shortcut-lost
+2026-12-13T23:25:03Z	signed-shortcut-lost|0xbee3eeeb8ba59f0a3b3e0a302ef921d6d01e64d2	reader-91	take		
+2026-12-13T23:25:03Z	signed-shortcut-lost|0xbee3eeeb8ba59f0a3b3e0a302ef921d6d01e64d2	reader-91	author	finding	confirmed INFORMATIONAL PQ-19 as gojuonft-bee3eeeb-signed-shortcut-lost
+2026-12-13T23:25:09Z	signed-shortcut-lost|0xd9de9824a4b8a58bcdbfddd0d27b51f2787791c9	reader-91	take		
+2026-12-13T23:25:09Z	signed-shortcut-lost|0xd9de9824a4b8a58bcdbfddd0d27b51f2787791c9	reader-91	author	finding	confirmed INFORMATIONAL PQ-19 as poligoonznft-d9de9824-signed-shortcut-lost
+2026-12-13T23:25:16Z	signed-shortcut-lost|0xf49b19ef21d45c7f70c007f2520a5b0698233f49	reader-91	take		
+2026-12-13T23:25:16Z	signed-shortcut-lost|0xf49b19ef21d45c7f70c007f2520a5b0698233f49	reader-91	author	finding	confirmed INFORMATIONAL PQ-19 as aedgeadobotsgen1-f49b19ef-signed-shortcut-lost
+2026-12-13T23:25:21Z	signed-shortcut-lost|0xfc718e32adf7a92e5db1f32b1ed74f31d270cec5	reader-91	take		
+2026-12-13T23:25:21Z	signed-shortcut-lost|0xfc718e32adf7a92e5db1f32b1ed74f31d270cec5	reader-91	author	finding	confirmed INFORMATIONAL PQ-19 as warpedapeyachtclublimitededition-fc718e32-signed-shortcut-lost
+2026-12-13T23:26:52Z	signed-shortcut-lost|0x7152a37bbf363262bad269ec4de2269dd0e84ca3	r-7152a37b	refuter	agree	
+2026-12-13T23:27:53Z	signed-shortcut-lost|0x8c28d28bad669afadc37b034a8070d6d7b9dfb74	reader-91	take		
+2026-12-13T23:27:53Z	signed-shortcut-lost|0x8c28d28bad669afadc37b034a8070d6d7b9dfb74	reader-91	author	finding	confirmed INFORMATIONAL PQ-19 as pendleaavev3sy-8c28d28b-signed-shortcut-lost
+2026-12-13T23:27:58Z	signed-shortcut-lost|0xf94a3798b18140b9bc322314bbd36bc8e245e29b	reader-91	take		
+2026-12-13T23:27:58Z	signed-shortcut-lost|0xf94a3798b18140b9bc322314bbd36bc8e245e29b	reader-91	author	finding	confirmed INFORMATIONAL PQ-19 as pendlefluxlendingsy-f94a3798-signed-shortcut-lost
+2026-12-13T23:28:36Z	signed-shortcut-lost|0xdd4d117723c257cee402285d3acf218e9a8236e1	reader-91	take		
+2026-12-13T23:28:36Z	signed-shortcut-lost|0xdd4d117723c257cee402285d3acf218e9a8236e1	reader-91	author	finding	confirmed INFORMATIONAL PQ-19 as ticket-dd4d1177-signed-shortcut-lost
+2026-12-13T23:29:03Z	signed-shortcut-lost|0x7152a37bbf363262bad269ec4de2269dd0e84ca3	reader-91	reader	re-rated	The 50DC50WETH Balancer pool token carries an EIP-2612 permit: permit hashes the standard Permit struct, recovers with ecrecover from Solidity (all gas), requires the recovered address to equal the owner named in the call, then writes the allowance; approve sets the same allowance from msg.sender with no signature, and a direct approve returned true at the block. PQ-19, INFORMATIONAL (the row was LOW): a holder whose account takes real code loses permit while approve and an EIP-7702 delegation keep working, so nothing is locked; the pool token's supply at the block is 1,001,142 base units of 18 decimals, so no meaningful balance is at stake and whose stays empty. Refuter agreed with no objection and added executed probes (a valid permit succeeds, the same signature with another owner reverts BAL#504, a direct approve returns true).
+2026-12-13T23:32:06Z	signed-shortcut-lost|0x8b3697e66cbc600922ac7a419d0580bc7d19c809	reader-91	take		
+2026-12-13T23:32:06Z	signed-shortcut-lost|0x8b3697e66cbc600922ac7a419d0580bc7d19c809	reader-91	author	finding	confirmed INFORMATIONAL PQ-19 as splen-8b3697e6-signed-shortcut-lost
+2026-12-13T23:33:34Z	signed-shortcut-lost|0xa3604999b3102ee4bfbeb0ae4b51f60d61cbe0a5	reader-91	take		
+2026-12-13T23:33:34Z	signed-shortcut-lost|0xa3604999b3102ee4bfbeb0ae4b51f60d61cbe0a5	reader-91	author	finding	confirmed INFORMATIONAL PQ-19 as managedpool-a3604999-signed-shortcut-lost
+2026-12-13T23:33:57Z	signed-shortcut-lost|0x7e797cae18fcaf8af4593433add69732fd185d58	r-7e797cae	refuter	disagree	evidence-2: claim cannot be relayed, so it is not the act the relay runs and not the 'same act' the card says needs no signature. The relay calls address(this), so inside it msg.sender is the contract; claim() reads msg.sender (line 359 howManyFreeTokens(), line 132 _mintToken), _balances[the contract] is 0, and a relayed claim reverts 'Function call not successful' even when the signing user has 5 claimable tokens, while that user's direct claim succeeds. The card should name an act the relay d
+2026-12-13T23:34:28Z	signed-shortcut-lost|0x7e797cae18fcaf8af4593433add69732fd185d58	reader-91	author	finding	confirmed INFORMATIONAL PQ-19 as crumliasbakery-7e797cae-signed-shortcut-lost
+2026-12-13T23:34:35Z	signed-shortcut-lost|0x7e797cae18fcaf8af4593433add69732fd185d58	reader-91	reader	re-rated	Crumliasbakery is an ERC-721 with a NativeMetaTransaction relay: executeMetaTransaction rebuilds the EIP-712 meta-transaction from the user nonce, requires verify(userAddress,...) which recovers with ecrecover and requires the signer to equal the user, then runs the call on this contract with the user appended as sender; approve reads _msgSender(), so a holder approves directly with no signature. PQ-19, INFORMATIONAL (the row was LOW): a user whose account takes real code loses the relay, and a direct call keeps working, so nothing is locked. The refuter objected that the first draft named claim as the direct path, and claim reads msg.sender, which the relay's address(this).call sets to the contract, so a relayed claim reverts; I replaced it with approve (ERC721.sol line 111, _msgSender), said in ruled_out that only _msgSender functions can run through the relay, removed the unbacked 'a delegation keeps working' clause, and rewrote the action to tell the team to tell users to call directly. The refuter's executed probes (relayed claim reverts, direct claim succeeds) stand in refute-before-edit.json.
+2026-12-13T23:34:49Z	signed-shortcut-lost|0x7f0ab6a57cfd191a202ab3f813ef9b851c77e618	reader-91	author	finding	confirmed INFORMATIONAL PQ-19 as landcollection-7f0ab6a5-signed-shortcut-lost
+2026-12-13T23:34:55Z	signed-shortcut-lost|0x98a498100efcc5b835e5a1235578273c9fd01e63	reader-91	author	finding	confirmed INFORMATIONAL PQ-19 as methodicalmoose-98a49810-signed-shortcut-lost
+2026-12-13T23:34:56Z	signed-shortcut-lost|0x7f0ab6a57cfd191a202ab3f813ef9b851c77e618	r-7f0ab6a5	refuter	agree	
+2026-12-13T23:34:59Z	signed-shortcut-lost|0xb0976f5b655e0840f455c683d519671ca06325f9	reader-91	author	finding	confirmed INFORMATIONAL PQ-19 as zooethereum-b0976f5b-signed-shortcut-lost
+2026-12-13T23:35:03Z	signed-shortcut-lost|0xba2df6f526b36d35a28ae4c262ea438857e3bd99	reader-91	author	finding	confirmed INFORMATIONAL PQ-19 as tamadodge-ba2df6f5-signed-shortcut-lost
+2026-12-13T23:35:06Z	signed-shortcut-lost|0xbeaa09bd815ab6d26242ad0c40dc77ac8a12066a	reader-91	author	finding	confirmed INFORMATIONAL PQ-19 as message-beaa09bd-signed-shortcut-lost
+2026-12-13T23:35:10Z	signed-shortcut-lost|0xbee3eeeb8ba59f0a3b3e0a302ef921d6d01e64d2	reader-91	author	finding	confirmed INFORMATIONAL PQ-19 as gojuonft-bee3eeeb-signed-shortcut-lost
+2026-12-13T23:35:13Z	signed-shortcut-lost|0xd9de9824a4b8a58bcdbfddd0d27b51f2787791c9	reader-91	author	finding	confirmed INFORMATIONAL PQ-19 as poligoonznft-d9de9824-signed-shortcut-lost
+2026-12-13T23:35:17Z	signed-shortcut-lost|0xf49b19ef21d45c7f70c007f2520a5b0698233f49	reader-91	author	finding	confirmed INFORMATIONAL PQ-19 as aedgeadobotsgen1-f49b19ef-signed-shortcut-lost
+2026-12-13T23:35:20Z	signed-shortcut-lost|0xfc718e32adf7a92e5db1f32b1ed74f31d270cec5	reader-91	author	finding	confirmed INFORMATIONAL PQ-19 as warpedapeyachtclublimitededition-fc718e32-signed-shortcut-lost
+2026-12-13T23:36:49Z	signed-shortcut-lost|0x7f0ab6a57cfd191a202ab3f813ef9b851c77e618	r-7f0ab6a5	refuter	agree	
+2026-12-13T23:36:59Z	signed-shortcut-lost|0x7f0ab6a57cfd191a202ab3f813ef9b851c77e618	reader-91	reader	re-rated	LandCollection is an ERC-721 with a NativeMetaTransaction relay: executeMetaTransaction rebuilds the EIP-712 meta-transaction from the user nonce, requires verify(userAddress,...) which recovers with ecrecover and requires the signer to equal the user, then runs the call on this contract with the user appended as sender; approve reads _msgSender(), so a holder approves directly with no signature. PQ-19, INFORMATIONAL (the row was LOW): a user whose account takes real code loses the relay, and a direct call keeps working, so nothing is locked. The refuter agreed and re-confirmed after I reworded what-3 and the action (no unbacked delegation clause, team-facing action, and only _msgSender functions can run through the relay); its probes (a real signature runs the relay, a wrong-key signature reverts, the owner's direct approve works) stand in refute_results.json.
+2026-12-13T23:40:20Z	rotate-signer-before-migrating|0x0a242a971b9e18b8730a6037170bc243239df1c7	reader-91	take		
+2026-12-13T23:40:20Z	rotate-signer-before-migrating|0x0a242a971b9e18b8730a6037170bc243239df1c7	reader-91	author	finding	confirmed INFORMATIONAL PQ-17 as thepiratez-0a242a97-rotate-signer-before-migrating
+2026-12-13T23:41:20Z	rotate-signer-before-migrating|0x0f545c6178830e249117b5162120378735fdd635	reader-91	take		
+2026-12-13T23:41:20Z	rotate-signer-before-migrating|0x0f545c6178830e249117b5162120378735fdd635	reader-91	author	finding	confirmed INFORMATIONAL PQ-17 as gateway-0f545c61-rotate-signer-before-migrating
+2026-12-13T23:42:16Z	7702-own-key-only|0x4ac2777da352d808c432e76874ad1c948bd4c009	reader-91	take		
+2026-12-13T23:42:16Z	7702-own-key-only|0x4ac2777da352d808c432e76874ad1c948bd4c009	reader-91	author	finding	confirmed INFORMATIONAL PQ-20 as mynawalletsimple7702-4ac2777d-7702-own-key-only
+2026-12-13T23:43:08Z	rotate-signer-before-migrating|0x1dc28eb93ef0d4fa69bb824de2c6ab00d7954a0c	reader-91	take		
+2026-12-13T23:43:08Z	rotate-signer-before-migrating|0x1dc28eb93ef0d4fa69bb824de2c6ab00d7954a0c	reader-91	author	finding	confirmed INFORMATIONAL PQ-17 as autopilot-1dc28eb9-rotate-signer-before-migrating
+2026-12-13T23:43:56Z	rotate-signer-before-migrating|0x13f196f4c3b4496977c5f68bc4ca3e0c6103ccce	reader-91	take		
+2026-12-13T23:43:56Z	rotate-signer-before-migrating|0x13f196f4c3b4496977c5f68bc4ca3e0c6103ccce	reader-91	author	finding	confirmed INFORMATIONAL PQ-17 as tandemriders-13f196f4-rotate-signer-before-migrating
+2026-12-13T23:45:21Z	signed-shortcut-lost|0x98a498100efcc5b835e5a1235578273c9fd01e63	r-98a49810	refuter	disagree	evidence-2: mintMoose is not the act the relay does for a user — the relayed call runs as the contract itself and mintMoose credits msg.sender, so a relayed mint reverts ('Function call not successful', executed); the card should cite transferFrom/approve as the direct alternative for the relayed act, not mintMoose.
+2026-12-13T23:46:09Z	signed-shortcut-lost|0x98a498100efcc5b835e5a1235578273c9fd01e63	reader-91	author	finding	confirmed INFORMATIONAL PQ-19 as methodicalmoose-98a49810-signed-shortcut-lost
+2026-12-13T23:46:14Z	signed-shortcut-lost|0xb0976f5b655e0840f455c683d519671ca06325f9	reader-91	author	finding	confirmed INFORMATIONAL PQ-19 as zooethereum-b0976f5b-signed-shortcut-lost
+2026-12-13T23:46:19Z	signed-shortcut-lost|0xba2df6f526b36d35a28ae4c262ea438857e3bd99	reader-91	author	finding	confirmed INFORMATIONAL PQ-19 as tamadodge-ba2df6f5-signed-shortcut-lost
+2026-12-13T23:46:22Z	signed-shortcut-lost|0xbee3eeeb8ba59f0a3b3e0a302ef921d6d01e64d2	reader-91	author	finding	confirmed INFORMATIONAL PQ-19 as gojuonft-bee3eeeb-signed-shortcut-lost
+2026-12-13T23:46:26Z	signed-shortcut-lost|0xd9de9824a4b8a58bcdbfddd0d27b51f2787791c9	reader-91	author	finding	confirmed INFORMATIONAL PQ-19 as poligoonznft-d9de9824-signed-shortcut-lost
+2026-12-13T23:46:30Z	signed-shortcut-lost|0xfc718e32adf7a92e5db1f32b1ed74f31d270cec5	reader-91	author	finding	confirmed INFORMATIONAL PQ-19 as warpedapeyachtclublimitededition-fc718e32-signed-shortcut-lost
+2026-12-13T23:46:38Z	signed-shortcut-lost|0x98a498100efcc5b835e5a1235578273c9fd01e63	reader-91	reader	re-rated	MethodicalMoose is an ERC-721 with a NativeMetaTransaction relay: executeMetaTransaction rebuilds the EIP-712 meta-transaction from the user nonce, requires verify(userAddress,...) which recovers with ecrecover and requires the signer to equal the user, then runs the call on this contract with the user appended as sender. PQ-19, INFORMATIONAL (the row was LOW): a user whose account takes real code loses the relay, and calling the contract directly keeps working, so nothing is locked. The refuter objected that the first draft cited mintMoose as the direct act, and mintMoose credits msg.sender, which the relay sets to the contract, so a relayed mint reverts; I replaced it with the ERC-721 approve (ERC721.sol line 111), which is open to the account itself, and said in ruled_out that only _msgSender functions run through the relay. The refuter's executed probes stand in refute-before-edit.json.
+2026-12-13T23:48:04Z	signed-shortcut-lost|0x7152a37bbf363262bad269ec4de2269dd0e84ca3	reader-91	file	re-rated	findings/weightedpool-7152a37b-signed-shortcut-lost.md
+2026-12-13T23:48:04Z	signed-shortcut-lost|0x7e797cae18fcaf8af4593433add69732fd185d58	reader-91	file	re-rated	findings/crumliasbakery-7e797cae-signed-shortcut-lost.md
+2026-12-13T23:48:04Z	signed-shortcut-lost|0x7f0ab6a57cfd191a202ab3f813ef9b851c77e618	reader-91	file	re-rated	findings/landcollection-7f0ab6a5-signed-shortcut-lost.md
+2026-12-13T23:48:04Z	signed-shortcut-lost|0x98a498100efcc5b835e5a1235578273c9fd01e63	reader-91	file	re-rated	findings/methodicalmoose-98a49810-signed-shortcut-lost.md
+2026-12-13T23:51:34Z	signed-shortcut-lost|0xb0976f5b655e0840f455c683d519671ca06325f9	r-b0976f5b	refuter	agree	
+2026-12-13T23:51:48Z	signed-shortcut-lost|0xb0976f5b655e0840f455c683d519671ca06325f9	reader-91	reader	re-rated	Zooethereum is an ERC-721 with a NativeMetaTransaction relay: executeMetaTransaction rebuilds the EIP-712 meta-transaction from the user nonce, requires verify(userAddress,...) which recovers with ecrecover and requires the signer to equal the user, then runs the call on this contract with the user appended as sender. PQ-19, INFORMATIONAL (the row was LOW): a user whose account takes real code loses the relay, and calling the contract directly keeps working, so nothing is locked. The refuter agreed: a fresh key's signature ran the relay, a changed user reverted, and token 1's owner approved by a direct call with no signature. The card cites the ERC-721 approve (Zooethereum.sol line 1270) and says in ruled_out that only _msgSender functions run through the relay.
+2026-12-14T00:01:18Z	rotate-signer-before-migrating|0x19391ca492fc5994f13e0031ed5b5d9134a35d14	reader-91	take		
+2026-12-14T00:01:18Z	rotate-signer-before-migrating|0x19391ca492fc5994f13e0031ed5b5d9134a35d14	reader-91	author	finding	confirmed INFORMATIONAL PQ-17 as winegrower-19391ca4-rotate-signer-before-migrating
+2026-12-14T00:01:25Z	rotate-signer-before-migrating|0x13f196f4c3b4496977c5f68bc4ca3e0c6103ccce	r-13f196f4	refuter	agree	
+2026-12-14T00:01:40Z	rotate-signer-before-migrating|0x13f196f4c3b4496977c5f68bc4ca3e0c6103ccce	reader-91	reader	re-rated	TandemRiders mints a rider only on a voucher signed by the signer it stores (src/TandemRiders.sol line 99): mint (line 154) requires ECDSA.recover(digest, signature) to equal that address (line 167), and setSigner (line 262, onlyOwner) replaces it. PQ-17, INFORMATIONAL (the row was LOW): a migration notice; a signer whose account takes real code cannot authorise a mint until it is replaced, and the owner 0xf34cCBD908ff69baDA7AD2C93964C5b74d639D40 is a live account. The refuter agreed after testing the stored signer (0x049edD8F61a1A4B081dD322E5fb1Ee3480A3c235, no code), the owner, the same-call comparison, and a real mint at block 26,047,382; its checks stand on the card.
+2026-12-14T00:07:08Z	rotate-signer-before-migrating|0x1dc28eb93ef0d4fa69bb824de2c6ab00d7954a0c	r-1dc28eb9	refuter	disagree	what-1 / what-3: the card never states the state at the block — the factory has created no index (indexCount 0) and none is enrolled (enrolledCount 0), so refreshWeights reverts NotEnrolled for every call and no weights signer has anything to sign; the card should say the signed path is dormant and that anyone can open it by creating or enrolling an index, as create is permissionless.; title / what-1: 'must rotate' and the notice as written imply an index's weights stop moving without it; the in
+2026-12-14T00:08:04Z	rotate-signer-before-migrating|0x1dc28eb93ef0d4fa69bb824de2c6ab00d7954a0c	reader-91	author	finding	confirmed INFORMATIONAL PQ-17 as autopilot-1dc28eb9-rotate-signer-before-migrating
+2026-12-14T00:08:17Z	rotate-signer-before-migrating|0x1dc28eb93ef0d4fa69bb824de2c6ab00d7954a0c	reader-91	reader	re-rated	Autopilot applies a weight update when a stored weights signer signs it: refreshWeights (src/Autopilot.sol line 352) takes the index's weightsSigner or the default (lines 361-362), recovers with ECDSA.tryRecover (line 363) and requires that address (line 364); setDefaultWeightsSigner (line 384, onlyOwner) and setConfig (line 267, onlyConfigOwner) replace it. PQ-17, INFORMATIONAL (the row was LOW). The refuter objected that the draft never stated the state at the block and implied a right was lost: I added that no index is enrolled and the factory has created none (enrolledCount 0, indexCount 0), that createIndex and enroll are open to anyone so the route can be opened, and that IndexToken.setTargetWeights is open to the index owner, so nothing is locked; I retitled it from 'must rotate' to the signed route stopping. The refuter's 16 checks stand in refute-before-edit.json.
+2026-12-14T00:11:55Z	rotate-signer-before-migrating|0x0407b4c4eaed35ce3c5b852bdfa1640b09eeedf4	reader-91	take		
+2026-12-14T00:11:55Z	rotate-signer-before-migrating|0x0407b4c4eaed35ce3c5b852bdfa1640b09eeedf4	reader-91	author	finding	confirmed INFORMATIONAL PQ-19 as blockwrkico-0407b4c4-signed-shortcut-lost
+2026-12-14T00:15:00Z	rotate-signer-before-migrating|0x13f196f4c3b4496977c5f68bc4ca3e0c6103ccce	reader-91	file	re-rated	findings/tandemriders-13f196f4-rotate-signer-before-migrating.md
+2026-12-14T00:15:00Z	rotate-signer-before-migrating|0x1dc28eb93ef0d4fa69bb824de2c6ab00d7954a0c	reader-91	file	re-rated	findings/autopilot-1dc28eb9-rotate-signer-before-migrating.md
+2026-12-14T00:15:00Z	signed-shortcut-lost|0xb0976f5b655e0840f455c683d519671ca06325f9	reader-91	file	re-rated	findings/zooethereum-b0976f5b-signed-shortcut-lost.md

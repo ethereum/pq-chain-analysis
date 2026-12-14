@@ -2,7 +2,7 @@
 id: contract-0a189dd1-rotate-signer-before-migrating
 format: 2
 title: Signed calls accept only a listed ECDSA signer; none is listed yet
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: A listed signer whose account takes real code stops counting; the owner replaces it. No signer is listed yet.
 category: migration-notice
@@ -242,7 +242,13 @@ sources:
   date: 2026-12-11
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a271b9-5410-776f-b05e-53c3a9be1f92, Claude"
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Recover, allow-check and no-1271 bytecode checks show an ecrecover-only signer list; the setter's events and owner-listed show none listed, live owner can set one"
+  claims: "d357993c42097ca711069fe82e7c0818dd4c928d3cbc113cdc67b6a824c1ab9e"
 related: []
 ---
 
@@ -268,12 +274,10 @@ The proxy (EIP-1967, implementation 0x398e1603, UUPS) runs packed-calldata entry
 - Order types (disassembly, calls at the block): type 3 needs the signed trailer; type 1 needs msg.sender on a caller list at slot 0x64aa…0356 (setter 0x9cae6eae, owner only, no log since deployment, owner not on it); other types revert. Flag combinations tried on a fork reached no other path.
 - Adapters: all 31 were disassembled; none has an SSTORE, DELEGATECALL, CALLCODE or SELFDESTRUCT opcode (some TSTORE), so none can write the signer list.
 - Pattern: step 3 of "Choosing between patterns", a stored list the owner can replace; dormant while the list is empty.
+- Whose: left empty, as the proxy holds $0 at the block; the owner (no code, 109 transactions) is live, so a listed signer can be replaced.
 
 ### History
 
 - 2026-12-11: judged from the runtime bytecode at block 26,590,000 (task #561, row 470). First read pcs 0x46c7-0x4704 as a used-nonce check; corrected: it is the signer list.
 - 2026-12-11: read by skylenet:T-01a26390-8a69-7278-8f05-5758cc02d373 (task #1706): order type 1 skips the trailer but needs a listed caller (none listed); no adapter writes storage; both questions answered; stays a candidate on whose.
-
-### Questions
-
-- Whose money a signed order moves (`whose`): the entry compares this contract's and the caller's token balances around a delegatecalled module and can settle through 0x9008d19f; the proxy holds $0 and no order has run.
+- 2026-12-13: checked by skylenet:T-01a271b9-5410-776f-b05e-53c3a9be1f92 (task #2432): facts and checks re-read at the block; whose stays empty since the proxy holds $0, which closes the last question; INFORMATIONAL kept; confirmed.
