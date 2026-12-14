@@ -281,7 +281,7 @@ reviews:
   verdict: confirmed
   note: agree, no objection
 - who: reader-80, the reader who settled the row
-  date: 2026-12-12
+  date: 2026-12-13
   by: ai-assisted
   verdict: confirmed
   rating: INFORMATIONAL
@@ -294,9 +294,10 @@ reviews:
     PQ-17, INFORMATIONAL (the row was LOW): the notary key rotates with setNotary before that account takes real
     code; a delegation keeps verifying. project=ankr per the family card''s check chain, for the lead to confirm.
     Refuter agreed with no objections (13 attempts, 25 checks on the family card and this one); reader settled from
-    the sheet.'
+    the sheet. Re-settled unchanged after its retraction from findings/: the filing waits for the row this card
+    was added from to reach main; it files once this pull request merges.'
 - who: "reader-80"
-  date: 2026-12-13
+  date: 2026-12-14
   by: ai-assisted
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim holds for this contract: the live pool's unstake fee path requires the signature to recover to the stored notary key at slot 204 (0xcc96eec3, code-free, the same address as the operator; re-read), with the library reverting on a zero precompile answer (not PQ-14: the precompile call carries all gas per the bytecode checks), the zero-fee unstake branch skipping the signature entirely (ethUnstakeFee() 0), and the executed probes showing a valid test-key signature refused and the same call accepted with the stored key overridden - the notice targets the right key. setNotary is owner-only to the live Safe (threshold 3, execution counter 79) that also owns the proxy's admin. The pool's whole 7.30346875 POL balance is exactly its two pending user stakes (6.198, 1.105), and 505 of 507 staker entries are swept. project=ankr rests on a re-runnable chain (the team's docs at a pinned commit naming this address, its implementation slot, byte-identical code, the Ankr-named fee check). PQ-17 and INFORMATIONAL fit; an EIP-7702 delegation still verifies; the card carries no sentence beyond the dormancy and rotation facts. whose left unset is honest. No other card covers this address."
@@ -333,4 +334,4 @@ The five unstake entries (lines 269-325) hand (fee, useBeforeBlock, signature) t
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
-- 2026-12-13: reviewed again and rewritten from checks that were re-run.
+- 2026-12-14: reviewed again and rewritten from checks that were re-run.

@@ -160,7 +160,7 @@ reviews:
   verdict: confirmed
   note: agree, no objection
 - who: reader-80, the reader who settled the row
-  date: 2026-12-12
+  date: 2026-12-13
   by: ai-assisted
   verdict: confirmed
   rating: INFORMATIONAL
@@ -170,9 +170,11 @@ reviews:
     LOW): permit recovers the signer with ECDSA and requires it to equal the holder with no ERC-1271 path, so a
     holder whose account takes real code loses the permit shortcut while approve keeps working; a delegation keeps
     verifying; cooldownPeriod is 0 so the withdraw and redeem paths are on, and 14 transfers of shares were logged
-    in the 90 days. Refuter agreed with no objections (13 attempts, 12 parts); reader settled from the sheet.'
+    in the 90 days. Refuter agreed with no objections (13 attempts, 12 parts); reader settled from the sheet. Re-settled
+    unchanged after its retraction from findings/: the filing waits for the row this card was added from to reach
+    main; it files once this pull request merges.'
 - who: "reader-80"
-  date: 2026-12-13
+  date: 2026-12-14
   by: ai-assisted
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim holds for this contract: permit (source lines 59-62 re-read) recovers the EIP-712 Permit digest with OpenZeppelin's ECDSA.recover and reverts ERC2612InvalidSigner unless the recovered signer equals the holder, with neither ERC-1271 selector in the 21,217-byte code, while approve (ERC20.sol lines 120-124) sets the caller's own allowance without a signature - the PQ-19 shape: a holder whose account takes real code loses the permit path while approve keeps working, and an EIP-7702 delegation still recovers. The vault is live and check-backed: 56,405.22 sThUSD outstanding, 88,981.86 thUSD held (the unpriced thUSD explains the $0 header), not paused, cooldownPeriod 0 so the withdraw and redeem paths are on, and 14 transfers of shares in the 90 days with the last at block 26,278,800. The recovery forwards all its gas (not PQ-14). project=tharwa-finance comes from the team's verified source and its README at a pinned commit. INFORMATIONAL fits; whose left unset is honest. No other card covers this address."
@@ -208,4 +210,4 @@ permit (ERC20Permit.sol, lines 42-65) builds the EIP-712 Permit digest from the 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
-- 2026-12-13: reviewed again and rewritten from checks that were re-run.
+- 2026-12-14: reviewed again and rewritten from checks that were re-run.
