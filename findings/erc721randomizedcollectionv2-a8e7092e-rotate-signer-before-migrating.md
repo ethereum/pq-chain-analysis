@@ -287,7 +287,30 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: r-a8e7092e, the row's refuter
+  date: 2026-12-14
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection
+- who: reader-89, the reader who settled the row (also its author)
+  date: 2026-12-14
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 'kept: Deadly Ducks runs the Easely collection code and is open (19 of 3,333 minted, not revealed): its
+    mints need an ECDSA signature from the owner or the stored alternate signer 0x1BAA...6c52 (no code), and that
+    same key is a literal in the proxy''s own upgradeTo, which also requires the owner as sender. INFORMATIONAL,
+    PQ-17: nothing fails unless a key takes real code, and the owner can set another alternate signer or keep the
+    fixed key code-free. The fixed upgrade key is folded into this card''s action rather than a second row, as the
+    settled sibling card did; the seller-signed resale path is a different issue and is named in the notes. Refuter
+    agreed.'
+- who: "reader-89"
+  date: 2026-12-14
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Mints accept only the owner or the stored alternate signer, recovered with ECDSA, and 19 of 3,333 are minted so the mint is open; the same key is a literal in the proxy's upgradeTo. PQ-17 and INFORMATIONAL fit."
+  claims: "e71b87d4a207d05767de2fa923c58d587dc9e11669618af81f6a649c165e0ac6"
 related: []
 ---
 
