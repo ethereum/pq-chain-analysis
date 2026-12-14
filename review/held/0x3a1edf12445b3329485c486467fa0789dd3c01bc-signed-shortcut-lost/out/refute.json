@@ -1,0 +1,48 @@
+{
+ "cold_read": {
+  "what_is_wrong": "The gauge token's permit accepts only an ECDSA signature from the holder, so a holder whose account takes real code can no longer approve by signature.",
+  "how_bad": "INFORMATIONAL: only the signed path is lost, and only after the holder moves to real code; approve still works.",
+  "whose_money": "Holders' (users') gauge tokens; the gauge holds nothing today.",
+  "what_can_the_team_do": "Tell holders that permit stops for accounts with real code and that a direct approve keeps working."
+ },
+ "parts": [
+  {"part": "what-1", "holds": true, "why": "LiquidityGaugeV6.vy lines 514-529 approve sets msg.sender's allowance; lines 534-579 permit sets it from an ECDSA signature; symbol read is yscvxCRVLP-gauge", "checks": ["permit-ecrecover", "approve-sel"]},
+  {"part": "what-2", "holds": true, "why": "line 573 compares ecrecover output with _owner and nothing else; the ERC1271 interface at line 28 is declared but never called and its selector is absent from the runtime code; a 7702 delegation still recovers", "checks": ["permit-ecrecover", "no-1271"]},
+  {"part": "what-3", "holds": true, "why": "permit (lines 558-559) checks only owner and deadline, not is_killed (false anyway); totalSupply is 0 and the gauge holds 0 of its lp_token, which is 0x3e6751c4…", "checks": ["permit-guards", "lp-token", "supply0", "lp-held0"]},
+  {"part": "evidence-1", "holds": true, "why": "line 573 is the only signature check; no ERC-1271 selector in the code", "checks": ["permit-ecrecover", "no-1271"]},
+  {"part": "evidence-2", "holds": true, "why": "approve writes self.allowance[msg.sender][_spender] with no signature", "checks": ["approve-sel"]},
+  {"part": "title", "holds": true, "why": "holders lose permit once their account has real code; symbol is yscvxCRVLP-gauge", "checks": ["permit-ecrecover"]},
+  {"part": "justification", "holds": true, "why": "only the signed approve is lost, by the holder's own migration; approve remains", "checks": ["approve-sel"]},
+  {"part": "severity", "holds": true, "why": "PQ-19 is a migration-notice category: INFORMATIONAL; nothing is locked since approve and transfer are direct", "checks": ["approve-sel"]},
+  {"part": "pattern", "holds": true, "why": "recovered address must equal a named user (permit) beside a direct function for the same act (approve): PQ-19 detection", "checks": ["permit-ecrecover", "approve-sel"]},
+  {"part": "action", "holds": true, "why": "the gauge has no setter for the signature scheme; informing holders and pointing them to approve is what the team can do", "checks": ["approve-sel"]},
+  {"part": "whose", "holds": true, "why": "deposit takes users' LP tokens (line 430) and withdraw returns them (line 459); the gauge token balances are holders'", "checks": ["deposit-src"]}
+ ],
+ "attempts": {
+  "erc1271": {"result": "tried-holds", "note": "the ERC1271 interface is declared but permit never calls it; the selector 1626ba7e is absent from the runtime code", "checks": ["no-1271"]},
+  "unused-implementation": {"result": "tried-holds", "note": "the address is no proxy target (scan.implementation_of empty, proxy_of null); it is initialized with its own lp_token and factory", "checks": ["lp-token"]},
+  "key-state": {"result": "does-not-apply", "note": "no stored key: the signer is whichever holder is named as _owner"},
+  "setter": {"result": "does-not-apply", "note": "the card names no setter; its action is to inform holders and point to approve, which exists"},
+  "path-closed": {"result": "tried-holds", "note": "permit checks only a non-zero owner and the deadline before the signature; no pause or kill applies to it", "checks": ["permit-guards"]},
+  "direct-path": {"result": "tried-holds", "note": "approve(address,uint256) is in the code and needs no signature", "checks": ["approve-sel"]},
+  "rechecked-later": {"result": "does-not-apply", "note": "permit is used once at submission and its nonce is consumed; no signature is checked later on chain"},
+  "taken-back": {"result": "does-not-apply", "note": "the card is a notice, not a rated PQ-15 finding"},
+  "wrong-code": {"result": "tried-holds", "note": "the verified source is this address's own code (no proxy); the permit line is read from it", "checks": ["permit-ecrecover"]},
+  "value-whose": {"result": "tried-holds", "note": "supply 0 and LP held 0, so $0; one copy only; deposits are users' LP tokens", "checks": ["supply0", "lp-held0", "deposit-src"]},
+  "children": {"result": "does-not-apply", "note": "the ecrecover is in this contract's own permit; it deploys nothing and calls no verifier"},
+  "gas": {"result": "does-not-apply", "note": "not a gas finding; ecrecover is the builtin with no fixed gas"},
+  "breaks-by-itself": {"result": "tried-holds", "note": "with nobody migrating, ecrecover of an EOA or 7702-delegated owner still recovers; the builtin gets all remaining gas, no fixed amount", "checks": ["permit-ecrecover"]}
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {"id": "no-1271", "bytecode": "0x3a1edf12445b3329485c486467fa0789dd3c01bc", "has": "1626ba7e", "absent": true, "says": "the ERC-1271 selector is not in the code"},
+  {"id": "permit-ecrecover", "source": "0x3a1edf12445b3329485c486467fa0789dd3c01bc", "file": "LiquidityGaugeV6.vy", "line": 573, "has": "assert ecrecover(digest, _v, _r, _s) == _owner", "says": "permit requires the ECDSA-recovered address to equal the owner"},
+  {"id": "permit-guards", "source": "0x3a1edf12445b3329485c486467fa0789dd3c01bc", "file": "LiquidityGaugeV6.vy", "lines": [558, 559], "has": "assert block.timestamp <= _deadline", "says": "permit checks only owner and deadline before the signature"},
+  {"id": "approve-sel", "selector": "0x3a1edf12445b3329485c486467fa0789dd3c01bc", "fn": "approve(address,uint256)", "says": "a direct approve exists"},
+  {"id": "deposit-src", "source": "0x3a1edf12445b3329485c486467fa0789dd3c01bc", "file": "LiquidityGaugeV6.vy", "line": 430, "has": "ERC20(self.lp_token).transferFrom(msg.sender, self, _value)", "says": "deposits are the users' LP tokens"},
+  {"id": "lp-token", "call": "0x3a1edf12445b3329485c486467fa0789dd3c01bc", "fn": "lp_token()(address)", "is": "0x3e6751c4be3850ba5b4231339b3f3d3db6d2fd74", "says": "the gauge is initialized with its LP token"},
+  {"id": "supply0", "call": "0x3a1edf12445b3329485c486467fa0789dd3c01bc", "fn": "totalSupply()(uint256)", "is": "0", "says": "no gauge tokens outstanding"},
+  {"id": "lp-held0", "call": "0x3e6751c4be3850ba5b4231339b3f3d3db6d2fd74", "fn": "balanceOf(address)(uint256)", "args": ["0x3a1edf12445b3329485c486467fa0789dd3c01bc"], "is": "0", "says": "the gauge holds none of its LP token"}
+ ]
+}

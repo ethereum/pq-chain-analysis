@@ -1,0 +1,74 @@
+[
+ {
+  "id": "no-1271",
+  "says": "the code holds no ERC-1271 isValidSignature selector",
+  "status": "ok",
+  "found": "absent in 10,725 bytes"
+ },
+ {
+  "id": "no-1271-legacy",
+  "says": "the code holds no legacy isValidSignature selector",
+  "status": "ok",
+  "found": "absent in 10,725 bytes"
+ },
+ {
+  "id": "approve-fn",
+  "says": "the code has a direct approve",
+  "status": "ok",
+  "found": "0x095ea7b3 present"
+ },
+ {
+  "id": "permit-body",
+  "says": "permit checks only the owner and the deadline before the signature, with no pause",
+  "status": "ok",
+  "found": "LiquidityGaugeV6.vy lines 558-559: assert _owner != empty(address) # dev: invalid owner assert block.timestamp <= _deadline # dev: permit expired"
+ },
+ {
+  "id": "recover",
+  "says": "permit recovers the signer with ECDSA and requires it to be the owner",
+  "status": "ok",
+  "found": "LiquidityGaugeV6.vy lines 573-573: assert ecrecover(digest, _v, _r, _s) == _owner # dev: invalid signature"
+ },
+ {
+  "id": "approve-body",
+  "says": "approve sets the caller's own allowance without a signature",
+  "status": "ok",
+  "found": "LiquidityGaugeV6.vy lines 514-529: def approve(_spender : address, _value : uint256) -> bool: \"\"\" @notice Approve the passed address to transfer the specif"
+ },
+ {
+  "id": "deposit-in",
+  "says": "deposit takes the depositor's LP tokens into the gauge",
+  "status": "ok",
+  "found": "LiquidityGaugeV6.vy lines 430-430: ERC20(self.lp_token).transferFrom(msg.sender, self, _value)"
+ },
+ {
+  "id": "withdraw-out",
+  "says": "withdraw returns the LP tokens to the depositor",
+  "status": "ok",
+  "found": "LiquidityGaugeV6.vy lines 459-459: ERC20(self.lp_token).transfer(msg.sender, _value)"
+ },
+ {
+  "id": "supply",
+  "says": "the gauge token's supply is 0",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "lp-held",
+  "says": "the gauge holds 0 of its LP token",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "symbol",
+  "says": "the gauge token's symbol is yscvxCRVLP-gauge",
+  "status": "ok",
+  "found": "yscvxCRVLP-gauge"
+ },
+ {
+  "id": "manager-set",
+  "says": "one SetGaugeManager event in blocks 26,301,500 to 26,303,000",
+  "status": "ok",
+  "found": "1 logs in blocks 26,301,500 to 26,303,000, the last in block 26,302,213"
+ }
+]

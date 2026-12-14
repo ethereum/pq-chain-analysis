@@ -1,0 +1,68 @@
+[
+ {
+  "id": "ecdsa",
+  "says": "the request's signer is recovered with ECDSA",
+  "status": "ok",
+  "found": "node_modules/@openzeppelin/contracts/metatx/ERC2771Forwarder.sol lines 235-235: ).tryRecoverCalldata(request.signature);"
+ },
+ {
+  "id": "match",
+  "says": "the recovered address must equal the request's from",
+  "status": "ok",
+  "found": "node_modules/@openzeppelin/contracts/metatx/ERC2771Forwarder.sol lines 208-208: isValid && recovered == request.from,"
+ },
+ {
+  "id": "revert",
+  "says": "execute reverts when the signer does not match",
+  "status": "ok",
+  "found": "node_modules/@openzeppelin/contracts/metatx/ERC2771Forwarder.sol lines 272-274: if (!signerMatch) { revert ERC2771ForwarderInvalidSigner(signer, request.from); }"
+ },
+ {
+  "id": "ecr0",
+  "says": "an empty recovery is reported as an invalid signature",
+  "status": "ok",
+  "found": "node_modules/@openzeppelin/contracts/utils/cryptography/ECDSA.sol lines 190-192: address signer = ecrecover(hash, v, r, s); if (signer == address(0)) { return (address(0), RecoverError.InvalidSignature"
+ },
+ {
+  "id": "noadmin",
+  "says": "the forwarder inherits only EIP712 and Nonces, with no owner or pause",
+  "status": "ok",
+  "found": "node_modules/@openzeppelin/contracts/metatx/ERC2771Forwarder.sol lines 51-51: contract ERC2771Forwarder is EIP712, Nonces {"
+ },
+ {
+  "id": "noproxy",
+  "says": "the EIP-1967 implementation slot is empty",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "domain",
+  "says": "the forwarder's signing domain is named Juicebox",
+  "status": "ok",
+  "found": "0x0f, Juicebox, 1, 1, 0x3ba60b60933916a7c87d0860dcee62a0ce34e3e2, 0x0000000000000000000000000000000000000000000000000000000000000000, ()"
+ },
+ {
+  "id": "lastuse",
+  "says": "a relayed request through the forwarder succeeded at block 26,078,669",
+  "status": "ok",
+  "found": "block 26,078,669, to 0x3ba60b60933916a7c87d0860dcee62a0ce34e3e2, succeeded"
+ },
+ {
+  "id": "launched",
+  "says": "the target logged one fund launch naming the request's signer in that block",
+  "status": "ok",
+  "found": "1 logs in blocks 26,078,669 to 26,078,669, the last in block 26,078,669"
+ },
+ {
+  "id": "trusted",
+  "says": "the target trusts this forwarder",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "direct",
+  "says": "the target takes any caller other than the forwarder as the sender itself",
+  "status": "ok",
+  "found": "../../nana-core-v6/node_modules/@openzeppelin/contracts/metatx/ERC2771Context.sol lines 58-63: if (calldataLength >= contextSuffixLength && isTrustedForwarder(msg.sender)) { unchecked { return address(bytes20(msg.da"
+ }
+]

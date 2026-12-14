@@ -1,0 +1,25 @@
+{
+ "cold_read": {"what_is_wrong": "removal: no card", "how_bad": "removal: no card", "whose_money": "removal: no card", "what_can_the_team_do": "removal: no card"},
+ "parts": [
+  {"part": "disproof", "holds": true, "why": "At the pinned block the beacon returns 0x4124..., its BeaconUpgraded log at block 25,999,671 moved it off this address, and the seven other proxies made in the same deployment use beacon 0xd1671a8a, whose implementation is 0xdcd5..., so no proxy resolves to this code; the implementation itself has no owner, router, lending module or shares", "checks": ["beacon-now", "beacon-moved", "mgr-impl", "proxy-mgr", "no-lending", "deploy-tx"]}
+ ],
+ "attempts": {
+  "recoveries-seen": {"result": "tried-holds", "note": "dossier scan.window is null and scan.recovered is empty; the only call in 90 days is the deployment transaction, which only set the beacon to this address", "checks": ["deploy-tx"]},
+  "unnamed-call": {"result": "tried-holds", "note": "the one delegate-call goes to lendingModule, a storage variable that is zero here; the only recovery is Solady's permit, which needs an owner with shares and this address has none", "checks": ["no-lending", "no-1271"]},
+  "other-contract": {"result": "tried-holds", "note": "the dossier lists no dependents; the proxies of the deployment delegate to the beacons' current implementations, not to this address", "checks": ["beacon-now", "mgr-impl"]},
+  "proxies": {"result": "tried-holds", "note": "scan.implementation_of is empty; of the nine strategy proxies made in the deployment, two use beacon 0xf5dd (now 0x4124...) and seven use 0xd1671a8a (now 0xdcd5...); the beacon was re-pointed at block 25,999,671", "checks": ["beacon-now", "beacon-moved", "mgr-impl", "proxy-mgr"]},
+  "disproof-read": {"result": "tried-holds", "note": "re-read at block 26,438,999: beacon implementation, manager implementation and the implementation's lendingModule all say what the removal needs", "checks": ["beacon-now", "mgr-impl", "no-lending"]},
+  "reopened": {"result": "tried-holds", "note": "initializers are disabled and the owner is zero, so nobody can set a router and mint shares here; the manager could re-point the beacon back, but the code would then run in the proxies with their own state, which are rows of their own", "checks": ["no-lending"]}
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {"id": "beacon-now", "call": "0xf5dd062ee13d76acbb5fdc1a43679d4e10834cdc", "fn": "implementation()(address)", "is": "0x41243249c8c5bf1301cf0c75047c2c2ced4c9d50", "says": "the RisingPeg beacon points at another implementation at the block"},
+  {"id": "beacon-moved", "logs": "0xf5dd062ee13d76acbb5fdc1a43679d4e10834cdc", "topic": "0xbc7cd75a20ee27fd9adebab32041f755214dbc6bffa90cc0225b39da2e5c2d3b", "from": 25999483, "to": 26001482, "has": "41243249c8c5bf1301cf0c75047c2c2ced4c9d50", "says": "the beacon was upgraded away from this address shortly after deployment"},
+  {"id": "mgr-impl", "call": "0xd1671a8a6b59873148db723ea3d3766324fd1bfa", "fn": "implementation()(address)", "is": "0xdcd5e03a123dc27f295be773475c0b3c4f9427bb", "says": "the manager, beacon of the other strategy proxies, resolves to other code"},
+  {"id": "proxy-mgr", "storage": "0x081eaa78e89fa465d3049dd17eacd35e53ee1aba", "slot": "0xa3f0ad74e5423aebfd80d3ef4346578335a9a72aeaee59ff6cb3582b35133d50", "is": "0x000000000000000000000000d1671a8a6b59873148db723ea3d3766324fd1bfa", "says": "a strategy proxy from the same deployment uses the manager as its beacon"},
+  {"id": "no-lending", "call": "0x37f1acc4367d5c47a839b3622759eff82b8b41ff", "fn": "lendingModule()(address)", "is": "0x0000000000000000000000000000000000000000", "says": "the implementation has no lending module to delegate-call"},
+  {"id": "no-1271", "bytecode": "0x37f1acc4367d5c47a839b3622759eff82b8b41ff", "has": "1626ba7e", "absent": true, "says": "the ERC-1271 selector is not in this code"},
+  {"id": "deploy-tx", "tx": "0xb7f8d086f2886ee2a6167dd311a9f448b5cc7b74f7dcc89f3cb83fbad6d1e726", "to": "0x9fc089e7c29a6e8637174c850fb57099a63a9499", "ok": true, "says": "the deployment transaction that set the beacon to this address and created the strategy proxies"}
+ ]
+}

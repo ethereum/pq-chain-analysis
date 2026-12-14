@@ -1,0 +1,68 @@
+[
+ {
+  "id": "r-template",
+  "says": "the factory clones this template",
+  "status": "ok",
+  "found": "0x37a528b28062096d994a0569db6be5a0550165de"
+ },
+ {
+  "id": "r-count",
+  "says": "the factory has created exactly one instance",
+  "status": "ok",
+  "found": "1"
+ },
+ {
+  "id": "r-inst0",
+  "says": "that instance is the clone with its own row",
+  "status": "ok",
+  "found": "0xf03387d8d0ff326ab586a58e0ab4121d106147df"
+ },
+ {
+  "id": "r-isinst",
+  "says": "the factory registers the clone as its instance",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "r-clone-code",
+  "says": "the clone is an EIP-1167 proxy to this address",
+  "status": "ok",
+  "found": "present in 45 bytes"
+ },
+ {
+  "id": "r-init",
+  "says": "initialize never ran here",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "r-underlying",
+  "says": "no underlying set",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000"
+ },
+ {
+  "id": "r-supply",
+  "says": "no balances exist here",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "r-eth",
+  "says": "the template holds no ETH",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "r-code",
+  "says": "the code is the 8,376-byte UnbuttonToken of the dossier",
+  "status": "ok",
+  "found": "contract, 8,376 bytes"
+ },
+ {
+  "id": "r-init-src",
+  "says": "initialize pulls the first deposit from the caller into a caller-chosen underlying",
+  "status": "ok",
+  "found": "contracts/UnbuttonToken.sol lines 63-80: function initialize( address underlying_, string memory name_, string memory symbol_, uint256 initialRate ) public initi"
+ }
+]

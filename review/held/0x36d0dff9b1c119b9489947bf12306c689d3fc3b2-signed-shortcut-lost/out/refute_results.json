@@ -1,0 +1,50 @@
+[
+ {
+  "id": "my-code",
+  "says": "the address runs its own 3,310 bytes of code",
+  "status": "ok",
+  "found": "contract, 3,310 bytes"
+ },
+ {
+  "id": "my-ecrec",
+  "says": "the code calls precompile 1 with all remaining gas",
+  "status": "ok",
+  "found": "present in 3,310 bytes"
+ },
+ {
+  "id": "my-no-1271",
+  "says": "the code never asks an account by ERC-1271",
+  "status": "ok",
+  "found": "absent in 3,310 bytes"
+ },
+ {
+  "id": "my-approve",
+  "says": "the real permit holder can approve by a direct call",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "my-used-tx",
+  "says": "the February 2026 permit transaction succeeded, sent to another contract",
+  "status": "ok",
+  "found": "block 24,371,675, to 0x602b243a637f192ee32d4bd50105bcffd7473ddb, succeeded"
+ },
+ {
+  "id": "holder-delegated",
+  "says": "the holder of that permit is an EIP-7702 delegated account",
+  "status": "ok",
+  "found": "delegation, 23 bytes, delegated to 0x63c0c19a282a1b52b07dd5a65b58948a07dae32b"
+ },
+ {
+  "id": "holder-nonce",
+  "says": "that holder has used three permits",
+  "status": "ok",
+  "found": "3"
+ },
+ {
+  "id": "eth-zero",
+  "says": "the address holds no ETH",
+  "status": "ok",
+  "found": "0"
+ }
+]

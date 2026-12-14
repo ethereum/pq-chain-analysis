@@ -1,0 +1,62 @@
+[
+ {
+  "id": "ecrec",
+  "says": "permit accepts a signature only when ecrecover returns the owner",
+  "status": "ok",
+  "found": "LiquidityGaugeV6.vy lines 573-573: assert ecrecover(digest, _v, _r, _s) == _owner # dev: invalid signature"
+ },
+ {
+  "id": "deposit",
+  "says": "deposit pulls the depositor's LP tokens into the gauge",
+  "status": "ok",
+  "found": "LiquidityGaugeV6.vy lines 430-430: ERC20(self.lp_token).transferFrom(msg.sender, self, _value)"
+ },
+ {
+  "id": "withdraw",
+  "says": "withdraw returns LP tokens to the depositor",
+  "status": "ok",
+  "found": "LiquidityGaugeV6.vy lines 459-459: ERC20(self.lp_token).transfer(msg.sender, _value)"
+ },
+ {
+  "id": "supply",
+  "says": "the gauge token's total supply is 0",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "killed",
+  "says": "the gauge is not killed",
+  "status": "ok",
+  "found": "False"
+ },
+ {
+  "id": "lpbal",
+  "says": "the gauge holds 0 of its LP token",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "valid",
+  "says": "a valid signature by a throwaway key is accepted",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "nostub",
+  "says": "a junk signature is refused with no code at the owner",
+  "status": "ok",
+  "found": "reverted (eth_call: {'message': 'execution reverted', 'data': '0x', 'code': 3})"
+ },
+ {
+  "id": "stub",
+  "says": "the same junk signature is still refused when the owner's code answers the ERC-1271 magic value",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted', 'data': '0x'})"
+ },
+ {
+  "id": "approve",
+  "says": "approve from the holder itself is accepted",
+  "status": "ok",
+  "found": "True"
+ }
+]

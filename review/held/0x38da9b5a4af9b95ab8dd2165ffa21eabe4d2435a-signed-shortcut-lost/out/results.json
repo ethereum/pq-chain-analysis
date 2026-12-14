@@ -1,0 +1,50 @@
+[
+ {
+  "id": "ecrec",
+  "says": "permit accepts a signature only when ecrecover returns the owner",
+  "status": "ok",
+  "found": "LiquidityGaugeV6.vy lines 573-573: assert ecrecover(digest, _v, _r, _s) == _owner # dev: invalid signature"
+ },
+ {
+  "id": "approve",
+  "says": "approve from the holder itself is accepted",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "valid",
+  "says": "a valid permit signed by a throwaway key is accepted",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "nostub",
+  "says": "a junk signature is refused when the owner has no code",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted', 'data': '0x'})"
+ },
+ {
+  "id": "stub",
+  "says": "the same junk signature is still refused when the owner's code answers the ERC-1271 magic value",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted', 'data': '0x'})"
+ },
+ {
+  "id": "supply",
+  "says": "the gauge token's total supply is zero",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "deposit",
+  "says": "deposit, lines 407 to 430, pulls the depositor's own LP tokens into the gauge; these lines read no kill flag",
+  "status": "ok",
+  "found": "LiquidityGaugeV6.vy lines 407-430: def deposit(_value: uint256, _addr: address = msg.sender, _claim_rewards: bool = False): \"\"\" @notice Deposit `_value` LP"
+ },
+ {
+  "id": "withdraw",
+  "says": "withdraw returns LP tokens to the holder who deposited them",
+  "status": "ok",
+  "found": "LiquidityGaugeV6.vy lines 459-459: ERC20(self.lp_token).transfer(msg.sender, _value)"
+ }
+]

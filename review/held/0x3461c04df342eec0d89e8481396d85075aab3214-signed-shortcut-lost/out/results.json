@@ -1,0 +1,50 @@
+[
+ {
+  "id": "ecdsa",
+  "says": "permit accepts only an ECDSA signature whose recovered address is the owner",
+  "status": "ok",
+  "found": "LiquidityGaugeV6.vy lines 573-573: assert ecrecover(digest, _v, _r, _s) == _owner # dev: invalid signature"
+ },
+ {
+  "id": "permit-set",
+  "says": "after the signature check permit sets the owner's allowance",
+  "status": "ok",
+  "found": "LiquidityGaugeV6.vy lines 575-575: self.allowance[_owner][_spender] = _value"
+ },
+ {
+  "id": "approve",
+  "says": "approve sets the caller's allowance with no signature",
+  "status": "ok",
+  "found": "LiquidityGaugeV6.vy lines 527-527: self.allowance[msg.sender][_spender] = _value"
+ },
+ {
+  "id": "no1271",
+  "says": "the runtime code does not contain the ERC-1271 isValidSignature selector",
+  "status": "ok",
+  "found": "absent in 10,735 bytes"
+ },
+ {
+  "id": "supply",
+  "says": "the gauge token's total supply is 0",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "deposit",
+  "says": "deposit pulls LP tokens from the depositor into the gauge",
+  "status": "ok",
+  "found": "LiquidityGaugeV6.vy lines 430-430: ERC20(self.lp_token).transferFrom(msg.sender, self, _value)"
+ },
+ {
+  "id": "withdraw",
+  "says": "withdraw returns LP tokens to the depositor",
+  "status": "ok",
+  "found": "LiquidityGaugeV6.vy lines 459-459: ERC20(self.lp_token).transfer(msg.sender, _value)"
+ },
+ {
+  "id": "lp-held",
+  "says": "the gauge holds 0 of its LP token",
+  "status": "ok",
+  "found": "0"
+ }
+]

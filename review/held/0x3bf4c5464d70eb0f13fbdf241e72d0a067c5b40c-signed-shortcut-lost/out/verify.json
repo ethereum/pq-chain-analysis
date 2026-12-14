@@ -1,0 +1,9 @@
+{
+ "verdict": "accept",
+ "class": "",
+ "reason": "Every claim rests on a passing check; the signature path and the stated direct alternative hold. A migration notice at INFORMATIONAL.",
+ "notes": [],
+ "claims": "0fa0b9b1e7efe53210f17a1652b0338cfce9b485a8afa4b50642daaaa420a910",
+ "model": "another model, from --prepare",
+ "at": "2026-12-14T09:20:59Z"
+}

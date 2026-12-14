@@ -1,0 +1,47 @@
+{
+ "cold_read": {
+  "what_is_wrong": "The gauge token's permit accepts only an ECDSA signature recovered to the owner, so a holder whose account takes real code can no longer use permit; approve still works.",
+  "how_bad": "A migration notice (INFORMATIONAL): nothing breaks unless a holder moves its own account to code, and even then only the signed shortcut is lost.",
+  "whose_money": "Not stated on the card; the address holds $0 and no gauge token exists, so there is no money at stake today.",
+  "what_can_the_team_do": "The card tells holders to use approve from their own account instead of permit after migrating."
+ },
+ "parts": [
+  {"part": "what-1", "holds": true, "why": "LiquidityGaugeV6.vy permit lines 557-573: digest built and `assert ecrecover(...) == _owner`; the IERC1271 interface at line 28 is declared but never called, and the ERC-1271 selector is absent from the runtime code", "checks": ["ecrec", "no1271"]},
+  {"part": "what-2", "holds": true, "why": "approve (lines 514-528) sets allowance[msg.sender] with no signature; under EIP-8151 ecrecover returns nothing for an owner with real code, so line 573 fails", "checks": ["ecrec", "approve"]},
+  {"part": "what-3", "holds": true, "why": "totalSupply is 0 and is_killed is true; when killed, _checkpoint sets the CRV rate to 0 (lines 241-243). reward_count is 0, so CRV is the only reward stopped; deposit has no is_killed guard, so tokens can still come into existence ('yet' covers this)", "checks": ["supply", "killed", "killrate", "rc"]},
+  {"part": "evidence-1", "holds": true, "why": "Line 573 of the verified source at this address is the ecrecover equality", "checks": ["ecrec"]},
+  {"part": "title", "holds": true, "why": "The permit is the gauge token's permit and fails only for holders with real code", "checks": ["ecrec"]},
+  {"part": "justification", "holds": true, "why": "Only a holder that migrates loses permit; approve remains", "checks": ["ecrec", "approve"]},
+  {"part": "severity", "holds": true, "why": "Breaks only when a key holder moves to code: INFORMATIONAL under the protocol-change rubric; ecrecover forwards all gas (GAS opcode before STATICCALL to 0x01), so no fixed gas amount fails by itself", "checks": ["gasfwd"]},
+  {"part": "pattern", "holds": true, "why": "A permit beside a direct approve for the same act is PQ-19's detection", "checks": ["ecrec", "approve"]},
+  {"part": "action", "holds": true, "why": "approve from the holder is open to any account, with or without code", "checks": ["approve"]},
+  {"part": "whose", "holds": true, "why": "Left empty on the card; value.usd is 0, which the rules allow", "checks": []}
+ ],
+ "attempts": {
+  "erc1271": {"result": "tried-holds", "note": "isValidSignature is declared in an interface but never called; its selector is not in the runtime code, and the author's stub override still reverts", "checks": ["no1271", "ecrec"]},
+  "unused-implementation": {"result": "does-not-apply", "note": "The address is a deployed gauge with its own state (name, factory, is_killed); scan.implementation_of is empty and no proxy points to it"},
+  "key-state": {"result": "does-not-apply", "note": "The key is each holder's own; permit compares with the caller-supplied _owner, which the card says"},
+  "setter": {"result": "does-not-apply", "note": "The card names no setter; its action is approve, which works for any holder", "checks": []},
+  "path-closed": {"result": "tried-holds", "note": "permit has no killed or supply guard, and deposit (lines 407-431) has no is_killed guard, so tokens and the signed path can come back; the card calls it dormant, not closed", "checks": ["supply", "killed"]},
+  "direct-path": {"result": "tried-holds", "note": "approve from the holder returns true at the block", "checks": ["approve"]},
+  "rechecked-later": {"result": "does-not-apply", "note": "permit sets the allowance at once; no signature is stored and checked later"},
+  "taken-back": {"result": "does-not-apply", "note": "Not a rated PQ-15 finding"},
+  "wrong-code": {"result": "tried-holds", "note": "The source check reads the verified source of this address, and the name read from the chain is the gauge's", "checks": ["ecrec"]},
+  "value-whose": {"result": "tried-holds", "note": "The gauge holds none of its LP token and no gauge token exists; copies is 1; whose is empty at $0", "checks": ["supply"]},
+  "children": {"result": "does-not-apply", "note": "The ecrecover is in this contract's own permit; it deploys nothing"},
+  "gas": {"result": "does-not-apply", "note": "Not a gas finding; the recovery forwards all gas (checked under breaks-by-itself)"},
+  "breaks-by-itself": {"result": "tried-holds", "note": "The only ecrecover forwards GAS to the precompile (PUSH1 01 GAS STATICCALL), so the higher price does not fail it; nothing else recovers signatures", "checks": ["gasfwd"]}
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {"id": "ecrec", "source": "0x3ba9d8792fa703ea21b6120e675aa34bda836aeb", "file": "LiquidityGaugeV6.vy", "line": 573, "has": "assert ecrecover(digest, _v, _r, _s) == _owner", "says": "permit accepts only an ECDSA signature recovered to the owner"},
+  {"id": "no1271", "bytecode": "0x3ba9d8792fa703ea21b6120e675aa34bda836aeb", "has": "1626ba7e", "absent": true, "says": "the ERC-1271 selector is not in the runtime code"},
+  {"id": "gasfwd", "bytecode": "0x3ba9d8792fa703ea21b6120e675aa34bda836aeb", "has": "6101c060015afa", "says": "the recovery is a STATICCALL to 0x01 forwarding all remaining gas"},
+  {"id": "approve", "call": "0x3ba9d8792fa703ea21b6120e675aa34bda836aeb", "fn": "approve(address,uint256)(bool)", "args": ["0x2222222222222222222222222222222222222222", "100"], "from": "0x70997970C51812dc3A010C7d01b50e0d17dc79C8", "is": true, "says": "approve from the holder itself succeeds"},
+  {"id": "supply", "call": "0x3ba9d8792fa703ea21b6120e675aa34bda836aeb", "fn": "totalSupply()(uint256)", "is": 0, "says": "no gauge token exists"},
+  {"id": "killed", "call": "0x3ba9d8792fa703ea21b6120e675aa34bda836aeb", "fn": "is_killed()(bool)", "is": true, "says": "the gauge is killed"},
+  {"id": "killrate", "source": "0x3ba9d8792fa703ea21b6120e675aa34bda836aeb", "file": "LiquidityGaugeV6.vy", "lines": [241, 243], "has": "rate = 0", "says": "a killed gauge's CRV rate is zero"},
+  {"id": "rc", "call": "0x3ba9d8792fa703ea21b6120e675aa34bda836aeb", "fn": "reward_count()(uint256)", "is": 0, "says": "no extra reward tokens, so killing stops only CRV"}
+ ]
+}

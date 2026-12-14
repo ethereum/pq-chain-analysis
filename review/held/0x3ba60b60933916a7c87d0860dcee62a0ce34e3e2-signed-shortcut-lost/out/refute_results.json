@@ -1,0 +1,50 @@
+[
+ {
+  "id": "no-1271",
+  "says": "the ERC-1271 selector is not in the forwarder's code",
+  "status": "ok",
+  "found": "absent in 3,499 bytes"
+ },
+ {
+  "id": "no-owner",
+  "says": "no owner() in the forwarder",
+  "status": "ok",
+  "found": "0x8da5cb5b absent"
+ },
+ {
+  "id": "no-pause",
+  "says": "no pause() in the forwarder",
+  "status": "ok",
+  "found": "0x8456cb59 absent"
+ },
+ {
+  "id": "exec-public",
+  "says": "execute is public with no caller gate",
+  "status": "ok",
+  "found": "node_modules/@openzeppelin/contracts/metatx/ERC2771Forwarder.sol lines 127-127: function execute(ForwardRequestData calldata request) public payable virtual {"
+ },
+ {
+  "id": "used",
+  "says": "one ExecutedForwardRequest in the window around the last relayed request",
+  "status": "ok",
+  "found": "1 logs in blocks 26,078,000 to 26,079,000, the last in block 26,078,669"
+ },
+ {
+  "id": "eth0",
+  "says": "the forwarder holds no ETH",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "target-launch",
+  "says": "launchFundFor is an external function of the target with no caller gate",
+  "status": "ok",
+  "found": "src/HomerunDeployer.sol lines 348-361: function launchFundFor( address owner, string calldata projectUri, string memory name, string memory ticker, uint48 must"
+ },
+ {
+  "id": "target-owner-check",
+  "says": "deployIncome gates on _msgSender, which the owner's direct call satisfies",
+  "status": "ok",
+  "found": "src/HomerunDeployer.sol lines 295-295: if (PROJECTS.ownerOf(fundProjectId) != _msgSender()) revert HomerunDeployer_Unauthorized(_msgSender());"
+ }
+]

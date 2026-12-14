@@ -1,0 +1,126 @@
+{
+ "verdict": "finding",
+ "pattern": "PQ-19",
+ "issue": "signed-shortcut-lost",
+ "severity": "INFORMATIONAL",
+ "impact": "liveness",
+ "evidence_level": "bytecode",
+ "used_decompiled": true,
+ "title": "Algola Token holders whose accounts take real code lose permit approvals",
+ "justification": {
+  "text": "A holder moving its account to real code loses only permit; it can still call approve itself.",
+  "checks": [
+   "permit",
+   "invalid-signer",
+   "no-1271",
+   "approve"
+  ]
+ },
+ "whose": null,
+ "action": {
+  "text": "Tell holders to approve spenders by a direct call once their accounts take real code; permit will refuse them.",
+  "checks": [
+   "approve",
+   "invalid-signer",
+   "no-1271"
+  ]
+ },
+ "what": [
+  {
+   "text": "Algola Token (ALO) lets a holder approve a spender by a direct call or by an ECDSA-signed permit.",
+   "checks": [
+    "name",
+    "approve",
+    "permit",
+    "ecdsa-error"
+   ]
+  },
+  {
+   "text": "Permit needs the recovered address to be the holder and never asks the account, so it refuses holders whose accounts take real code; EIP-7702 delegations still work.",
+   "checks": [
+    "invalid-signer",
+    "no-1271"
+   ]
+  },
+  {
+   "text": "Permit is live: there is no pause.",
+   "checks": [
+    "no-pause",
+    "no-paused"
+   ]
+  }
+ ],
+ "evidence": [
+  {
+   "text": "The [unverified code](https://etherscan.io/address/0x3787b80907ff66e5f9d4c34a3c6ade9328407ebe#code) has permit, reverts with ERC2612InvalidSigner on a wrong signer, and has no ERC-1271 call.",
+   "checks": [
+    "permit",
+    "invalid-signer",
+    "no-1271"
+   ]
+  }
+ ],
+ "mechanism": "The runtime code is an OpenZeppelin v5 style ERC20 with ERC20Permit, Ownable2Step and metadata setters (decompiled reading). permit(owner, spender, value, deadline, v, r, s) checks the deadline (ERC2612ExpiredSignature), increments nonces[owner], builds the EIP-712 digest with a cached domain separator, recovers the signer with OpenZeppelin ECDSA (ECDSAInvalidSignature, ECDSAInvalidSignatureLength, ECDSAInvalidSignatureS errors) through the ecrecover precompile, and reverts with ERC2612InvalidSigner unless the recovered address equals owner; then it sets the allowance. There is no ERC-1271 fallback. approve(spender, value) sets the caller's allowance without a signature. The owner functions only set metadata and socials URIs and transfer ownership; there is no mint, pause or upgrade function.",
+ "ruled_out": [
+  "an ERC-1271 path: the ERC-1271 selector 0x1626ba7e is absent from the code.",
+  "a pause or switch that makes permit dormant: pause() and paused() selectors are absent; permit's only guards are the deadline and the signature.",
+  "an upgrade path: the address is not a proxy and the code has no upgrade function (decompiled reading); the scaffold reads it as not upgradeable.",
+  "a fixed gas amount for the recovery: the code forwards the remaining gas to the precompile (GAS before STATICCALL, decompiled reading), so no rated gas finding applies.",
+  "copies: two other addresses run the same code; this card covers this address only."
+ ],
+ "questions": [],
+ "checks": [
+  {
+   "id": "name",
+   "call": "0x3787b80907ff66e5f9d4c34a3c6ade9328407ebe",
+   "fn": "symbol()(string)",
+   "is": "ALO",
+   "says": "the token's symbol is ALO"
+  },
+  {
+   "id": "permit",
+   "selector": "0x3787b80907ff66e5f9d4c34a3c6ade9328407ebe",
+   "fn": "permit(address,address,uint256,uint256,uint8,bytes32,bytes32)",
+   "says": "the code has the ERC-2612 permit function"
+  },
+  {
+   "id": "approve",
+   "selector": "0x3787b80907ff66e5f9d4c34a3c6ade9328407ebe",
+   "fn": "approve(address,uint256)",
+   "says": "the code has approve, which a holder calls directly"
+  },
+  {
+   "id": "ecdsa-error",
+   "bytecode": "0x3787b80907ff66e5f9d4c34a3c6ade9328407ebe",
+   "has": "f645eedf",
+   "says": "the code holds the ECDSAInvalidSignature error of OpenZeppelin's ECDSA recovery"
+  },
+  {
+   "id": "invalid-signer",
+   "bytecode": "0x3787b80907ff66e5f9d4c34a3c6ade9328407ebe",
+   "has": "4b800e46",
+   "says": "the code holds the ERC2612InvalidSigner error that permit reverts with when the recovered address is not the holder"
+  },
+  {
+   "id": "no-1271",
+   "bytecode": "0x3787b80907ff66e5f9d4c34a3c6ade9328407ebe",
+   "has": "1626ba7e",
+   "absent": true,
+   "says": "the code never uses the ERC-1271 isValidSignature selector"
+  },
+  {
+   "id": "no-pause",
+   "selector": "0x3787b80907ff66e5f9d4c34a3c6ade9328407ebe",
+   "fn": "pause()",
+   "absent": true,
+   "says": "the code has no pause function"
+  },
+  {
+   "id": "no-paused",
+   "selector": "0x3787b80907ff66e5f9d4c34a3c6ade9328407ebe",
+   "fn": "paused()",
+   "absent": true,
+   "says": "the code has no paused flag"
+  }
+ ]
+}

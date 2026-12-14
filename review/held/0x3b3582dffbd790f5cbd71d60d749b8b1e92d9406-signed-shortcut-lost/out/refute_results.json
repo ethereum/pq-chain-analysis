@@ -1,0 +1,80 @@
+[
+ {
+  "id": "no-1271",
+  "says": "the ERC-1271 selector is not in the runtime code",
+  "status": "ok",
+  "found": "absent in 10,725 bytes"
+ },
+ {
+  "id": "ecdsa",
+  "says": "permit accepts only an ECDSA signature recovering to the owner",
+  "status": "ok",
+  "found": "LiquidityGaugeV6.vy lines 573-573: assert ecrecover(digest, _v, _r, _s) == _owner # dev: invalid signature"
+ },
+ {
+  "id": "approve",
+  "says": "approve sets the allowance by direct call",
+  "status": "ok",
+  "found": "LiquidityGaugeV6.vy lines 527-527: self.allowance[msg.sender][_spender] = _value"
+ },
+ {
+  "id": "killed",
+  "says": "the gauge is not killed",
+  "status": "ok",
+  "found": "False"
+ },
+ {
+  "id": "lp",
+  "says": "the gauge's LP token",
+  "status": "ok",
+  "found": "0xff6dbfbef3b9c4d39630725bb9077cb47e17a2ff"
+ },
+ {
+  "id": "supply",
+  "says": "no deposits at the block",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "lp-held",
+  "says": "the gauge holds no LP tokens",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "eth-zero",
+  "says": "the gauge holds no ETH",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "deposit-in",
+  "says": "deposits are the depositor's LP tokens",
+  "status": "ok",
+  "found": "LiquidityGaugeV6.vy lines 430-430: ERC20(self.lp_token).transferFrom(msg.sender, self, _value)"
+ },
+ {
+  "id": "withdraw-out",
+  "says": "withdraw returns LP tokens to the depositor",
+  "status": "ok",
+  "found": "LiquidityGaugeV6.vy lines 459-459: ERC20(self.lp_token).transfer(msg.sender, _value)"
+ },
+ {
+  "id": "author",
+  "says": "Curve.Fi authored the code",
+  "status": "ok",
+  "found": "LiquidityGaugeV6.vy lines 6-6: @author Curve.Fi"
+ },
+ {
+  "id": "factory",
+  "says": "the gauge was deployed by a factory",
+  "status": "ok",
+  "found": "0x6a8cbed756804b16e05e741edabd5cb544ae21bf"
+ },
+ {
+  "id": "vyper-version",
+  "says": "compiled with Vyper 0.3.10",
+  "status": "ok",
+  "found": "LiquidityGaugeV6.vy lines 1-1: # pragma version 0.3.10"
+ }
+]

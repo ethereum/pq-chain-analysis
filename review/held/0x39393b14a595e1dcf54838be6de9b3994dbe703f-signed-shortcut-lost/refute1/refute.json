@@ -1,0 +1,25 @@
+{
+ "cold_read": {"what_is_wrong": "removal: no card", "how_bad": "removal: no card", "whose_money": "removal: no card", "what_can_the_team_do": "removal: no card"},
+ "parts": [
+  {"part": "disproof", "holds": true, "why": "AaveV3ATokenManagerAdaptor.sol line 41 inherits only BaseAdaptor and AaveV3AccountHelper; solmate ERC20 (the only ecrecover in the sources, ERC20.sol line 130) is used as a type only. The runtime code at block 26438999 has no permit selector, no 1901 prefix, no ERC-1271 selector; a disassembly of all 31 CALL/STATICCALL sites shows each sends an ABI selector (PUSH4 or a selector shifted into memory), none the 128-byte selector-less input of an ecrecover call", "checks": ["code", "no-permit", "no-1901", "no-1271", "inherits"]}
+ ],
+ "attempts": {
+  "recoveries-seen": {"result": "tried-holds", "note": "dossier scan.recovered is empty, scan.window null, replays empty, n_ec 0 with complete analysis; no recovery seen", "checks": ["no-1901"]},
+  "unnamed-call": {"result": "tried-holds", "note": "scan.codes lists 10 unnamed targets and 0 delegatecalls; I disassembled the code read at the pinned block: every call site prepares a 4-byte selector (e.g. 70a08231, bf92857c, 7b103999 registry() on ADDRESS, 69328dec Aave withdraw), so none can be a call to the ecrecover precompile", "checks": ["code", "registry-call"]},
+  "other-contract": {"result": "tried-holds", "note": "no permit or ERC-1271 call is made by this code (selectors absent); the AaveV3AccountExtension it deploys inherits nothing (line 43) and only approves and calls Aave; Aave's own token permits are other contracts' cards, not a dependency of this adaptor on a signature", "checks": ["no-permit", "no-1271", "extension"]},
+  "proxies": {"result": "tried-holds", "note": "dossier scan.implementation_of is empty, so no proxy in the study's table points at this address; Funds that delegatecall this adaptor would run the same code, which holds no recovery"},
+  "disproof-read": {"result": "tried-holds", "note": "I re-read the code at block 26438999 myself: 13,093 bytes, no d505accf, 1901 or 1626ba7e anywhere, embedded creation code included", "checks": ["code", "no-permit", "no-1901"]},
+  "reopened": {"result": "does-not-apply", "note": "the contract is not upgradeable (dossier facts: upgradeable no, no proxy) and nothing is closed or unset: there is simply no signature path to open"}
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {"id": "code", "code": "0x39393b14a595e1dcf54838be6de9b3994dbe703f", "is": "contract", "bytes": 13093, "says": "the address holds the 13,093-byte runtime code that was disassembled"},
+  {"id": "no-permit", "selector": "0x39393b14a595e1dcf54838be6de9b3994dbe703f", "fn": "permit(address,address,uint256,uint256,uint8,bytes32,bytes32)", "absent": true, "says": "no permit selector in the code"},
+  {"id": "no-1901", "bytecode": "0x39393b14a595e1dcf54838be6de9b3994dbe703f", "has": "1901", "absent": true, "says": "no EIP-712 prefix in the code, embedded creation code included"},
+  {"id": "no-1271", "bytecode": "0x39393b14a595e1dcf54838be6de9b3994dbe703f", "has": "1626ba7e", "absent": true, "says": "the ERC-1271 selector is not in the code"},
+  {"id": "registry-call", "bytecode": "0x39393b14a595e1dcf54838be6de9b3994dbe703f", "has": "637b103999", "says": "a call site that the scanner could not name pushes the registry() selector, an ABI call"},
+  {"id": "inherits", "source": "0x39393b14a595e1dcf54838be6de9b3994dbe703f", "file": "src/modules/adaptors/Aave/V3/AaveV3ATokenManagerAdaptor.sol", "line": 41, "has": "contract AaveV3ATokenManagerAdaptor is BaseAdaptor, AaveV3AccountHelper {", "says": "the adaptor does not inherit the solmate ERC20 with permit"},
+  {"id": "extension", "source": "0x39393b14a595e1dcf54838be6de9b3994dbe703f", "file": "src/modules/adaptors/Aave/V3/AaveV3AccountExtension.sol", "line": 43, "has": "contract AaveV3AccountExtension {", "says": "the deployed extension inherits nothing"}
+ ]
+}

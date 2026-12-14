@@ -1,0 +1,50 @@
+[
+ {
+  "id": "ecrec",
+  "says": "permit accepts only an ECDSA signature recovered to the owner",
+  "status": "ok",
+  "found": "LiquidityGaugeV6.vy lines 573-573: assert ecrecover(digest, _v, _r, _s) == _owner # dev: invalid signature"
+ },
+ {
+  "id": "no1271",
+  "says": "the ERC-1271 selector is not in the runtime code",
+  "status": "ok",
+  "found": "absent in 10,725 bytes"
+ },
+ {
+  "id": "gasfwd",
+  "says": "the recovery is a STATICCALL to 0x01 forwarding all remaining gas",
+  "status": "ok",
+  "found": "present in 10,725 bytes"
+ },
+ {
+  "id": "approve",
+  "says": "approve from the holder itself succeeds",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "supply",
+  "says": "no gauge token exists",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "killed",
+  "says": "the gauge is killed",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "killrate",
+  "says": "a killed gauge's CRV rate is zero",
+  "status": "ok",
+  "found": "LiquidityGaugeV6.vy lines 241-243: if gauge_is_killed: rate = 0 new_rate = 0"
+ },
+ {
+  "id": "rc",
+  "says": "no extra reward tokens, so killing stops only CRV",
+  "status": "ok",
+  "found": "0"
+ }
+]

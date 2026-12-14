@@ -1,0 +1,44 @@
+[
+ {
+  "id": "inherits",
+  "says": "the contract inherits only the adaptor base and the account helper, not a token",
+  "status": "ok",
+  "found": "src/modules/adaptors/Aave/V3/AaveV3ATokenManagerAdaptor.sol lines 41-41: contract AaveV3ATokenManagerAdaptor is BaseAdaptor, AaveV3AccountHelper {"
+ },
+ {
+  "id": "codehash",
+  "says": "the address holds the 13,093-byte runtime code whose hash the dossier records",
+  "status": "ok",
+  "found": "contract, 13,093 bytes"
+ },
+ {
+  "id": "nopermit",
+  "says": "the runtime code has no permit function",
+  "status": "ok",
+  "found": "0xd505accf absent"
+ },
+ {
+  "id": "nodomain",
+  "says": "the runtime code has no DOMAIN_SEPARATOR function",
+  "status": "ok",
+  "found": "0x3644e515 absent"
+ },
+ {
+  "id": "noprefix",
+  "says": "the runtime code, embedded creation code included, holds no 0x1901 typed-data prefix that a signed message would hash",
+  "status": "ok",
+  "found": "absent in 13,093 bytes"
+ },
+ {
+  "id": "extension",
+  "says": "the account extension the adaptor deploys inherits nothing, so no token code with permit",
+  "status": "ok",
+  "found": "src/modules/adaptors/Aave/V3/AaveV3AccountExtension.sol lines 43-43: contract AaveV3AccountExtension {"
+ },
+ {
+  "id": "creation",
+  "says": "the only contract the adaptor deploys is the account extension",
+  "status": "ok",
+  "found": "src/modules/adaptors/Aave/V3/AaveV3AccountHelper.sol lines 136-136: return abi.encodePacked(type(AaveV3AccountExtension).creationCode, constructorArgs);"
+ }
+]

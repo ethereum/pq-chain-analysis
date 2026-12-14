@@ -1,0 +1,49 @@
+{
+ "cold_read": {
+  "what_is_wrong": "The gauge token's permit accepts only an ECDSA signature recovering the holder, so a holder whose account takes real code can no longer use permit; approve still works.",
+  "how_bad": "INFORMATIONAL: nothing breaks unless a holder moves its account to real code, and approve remains as a direct path.",
+  "whose_money": "Gauge token holders' allowances; nothing is staked at the block and the card holds $0 in priced assets.",
+  "what_can_the_team_do": "Tell holders to use approve instead of permit once their accounts take real code."
+ },
+ "parts": [
+  {"part": "what-1", "holds": true, "why": "LiquidityGaugeV6.vy line 573: permit asserts ecrecover(digest) == _owner; the ERC1271 interface at line 27 is declared but never called (docstring line 547 claims support, code does not), and selector 1626ba7e is absent from the runtime code; lp_token is the USD3rgUSD LP token; @author Curve.Fi", "checks": ["no-1271", "ecdsa-line", "lp-r", "author-r"]},
+  {"part": "what-2", "holds": true, "why": "Under the change ecrecover returns nothing for an account with code, so line 573 fails; approve at line 527 needs no signature; a 7702 delegation still recovers", "checks": ["ecdsa-line", "approve-line"]},
+  {"part": "what-3", "holds": true, "why": "permit has no pause or kill gate (lines 532-578); totalSupply is 0 at the block; is_killed is false and only zeroes emissions", "checks": ["supply-r", "permit-sel"]},
+  {"part": "evidence-1", "holds": true, "why": "line 573 is the only signature check in permit; no isValidSignature call in the code", "checks": ["ecdsa-line", "no-1271"]},
+  {"part": "evidence-2", "holds": true, "why": "approve line 527 writes allowance[msg.sender][_spender] directly", "checks": ["approve-line"]},
+  {"part": "title", "holds": true, "why": "holders with code lose permit only; matches lines 573 and 527", "checks": ["ecdsa-line", "approve-line"]},
+  {"part": "justification", "holds": true, "why": "a notice: breaks only on migration, approve remains", "checks": ["approve-line"]},
+  {"part": "severity", "holds": true, "why": "PQ-19 notice is INFORMATIONAL; ecrecover forwards all gas (PUSH1 1 GAS STATICCALL), so nothing breaks by itself", "checks": ["allgas"]},
+  {"part": "pattern", "holds": true, "why": "a signed shortcut (permit) with a direct call (approve): PQ-19", "checks": ["ecdsa-line", "approve-line"]},
+  {"part": "action", "holds": true, "why": "approve exists and is callable by any holder; the contract is not upgradeable so telling holders is the available action", "checks": ["approve-line"]},
+  {"part": "whose", "holds": true, "why": "the card states no whose; value.usd is 0 so it may stay empty (#2573); the rgUSD reward balance is unpriced", "checks": []},
+  {"part": "facts", "holds": true, "why": "project curve: the verified source says @author Curve.Fi", "checks": ["author-r"]}
+ ],
+ "attempts": {
+  "erc1271": {"result": "tried-holds", "note": "ERC1271 interface is declared but unused; selector 1626ba7e absent from the runtime code", "checks": ["no-1271"]},
+  "unused-implementation": {"result": "tried-holds", "note": "the address is an initialized gauge in its own right: lp_token is set; no proxy points at it (scan.implementation_of empty)", "checks": ["lp-r"]},
+  "key-state": {"result": "does-not-apply", "note": "no stored key; the signer is whichever holder is named as _owner"},
+  "setter": {"result": "tried-holds", "note": "the action names approve, which any holder calls directly", "checks": ["approve-line"]},
+  "path-closed": {"result": "tried-holds", "note": "permit has no pause or kill gate and its selector is in the code; the card itself states nothing is staked", "checks": ["permit-sel", "supply-r"]},
+  "direct-path": {"result": "tried-holds", "note": "approve sets the caller's allowance without a signature", "checks": ["approve-line"]},
+  "rechecked-later": {"result": "does-not-apply", "note": "a permit is consumed in the same call that checks it; nothing is re-verified later"},
+  "taken-back": {"result": "does-not-apply", "note": "the card is a notice, not a PQ-15 rated finding"},
+  "wrong-code": {"result": "tried-holds", "note": "the verified source is for this address and the ecrecover line is in it", "checks": ["ecdsa-line"]},
+  "value-whose": {"result": "tried-holds", "note": "value $0 with no copies (copies 1); totalSupply 0; no whose stated", "checks": ["supply-r"]},
+  "children": {"result": "does-not-apply", "note": "permit is checked in this contract itself; it deploys nothing"},
+  "gas": {"result": "does-not-apply", "note": "not a gas finding; ecrecover forwards all gas", "checks": ["allgas"]},
+  "breaks-by-itself": {"result": "tried-holds", "note": "the ecrecover staticcall forwards GAS, no fixed amount; without migration recovery still works", "checks": ["allgas"]}
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {"id": "no-1271", "bytecode": "0x36152aa234fcf97b5c14fc6d4893fc0da5328bd2", "has": "1626ba7e", "absent": true, "says": "the ERC-1271 selector is not in the runtime code"},
+  {"id": "ecdsa-line", "source": "0x36152aa234fcf97b5c14fc6d4893fc0da5328bd2", "file": "LiquidityGaugeV6.vy", "line": 573, "has": "assert ecrecover(digest, _v, _r, _s) == _owner", "says": "permit requires ecrecover to equal the owner"},
+  {"id": "approve-line", "source": "0x36152aa234fcf97b5c14fc6d4893fc0da5328bd2", "file": "LiquidityGaugeV6.vy", "line": 527, "has": "self.allowance[msg.sender][_spender] = _value", "says": "approve sets the caller's allowance without a signature"},
+  {"id": "author-r", "source": "0x36152aa234fcf97b5c14fc6d4893fc0da5328bd2", "file": "LiquidityGaugeV6.vy", "line": 6, "has": "@author Curve.Fi", "says": "the source names Curve"},
+  {"id": "lp-r", "call": "0x36152aa234fcf97b5c14fc6d4893fc0da5328bd2", "fn": "lp_token()(address)", "is": "0xde73e407efc75edbafc5bcd62ebb1e7a9b38ebcd", "says": "the gauge is initialized with its LP token"},
+  {"id": "supply-r", "call": "0x36152aa234fcf97b5c14fc6d4893fc0da5328bd2", "fn": "totalSupply()(uint256)", "is": "0", "says": "nothing is staked at the block"},
+  {"id": "permit-sel", "selector": "0x36152aa234fcf97b5c14fc6d4893fc0da5328bd2", "fn": "permit(address,address,uint256,uint256,uint8,bytes32,bytes32)", "says": "permit is in the runtime code"},
+  {"id": "allgas", "bytecode": "0x36152aa234fcf97b5c14fc6d4893fc0da5328bd2", "has": "60015afa", "says": "the ecrecover staticcall to address 1 forwards all remaining gas"}
+ ]
+}

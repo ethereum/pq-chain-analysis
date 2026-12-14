@@ -1,0 +1,109 @@
+{
+ "verdict": "not-affected",
+ "disproof": {
+  "text": "This address is a retired RisingPegStrategy implementation, not a contract in use. Its constructor disables initializers, it has no owner, no router and no shares, and only the router can mint shares, so its permit can never move anything here. Its beacon 0xf5dd062ee13d76acbb5fdc1a43679d4e10834cdc now points at 0x41243249c8c5bf1301cf0c75047c2c2ced4c9d50; the strategy proxies 0x46447cb2c4050f5a298bf981282186cf530435bf and 0xef20685fbacf651b82d17972e6b8f6ecf3a5f283 that use that beacon hold the shares and run the permit with their own state, and need rows of their own.",
+  "checks": [
+   "ctor",
+   "init-slot",
+   "owner",
+   "router",
+   "supply",
+   "mint-router",
+   "mint-deposit",
+   "set-router",
+   "beacon-set",
+   "beacon-now",
+   "proxy1-beacon",
+   "proxy2-beacon",
+   "proxy1-supply",
+   "proxy2-supply"
+  ]
+ },
+ "questions": [],
+ "results": [
+  {
+   "id": "ctor",
+   "says": "the constructor disables initialization of the implementation itself",
+   "status": "ok",
+   "found": "src/StablePairStrategy.sol lines 88-88: _disableInitializers();"
+  },
+  {
+   "id": "init-slot",
+   "says": "the initializable slot holds the disabled marker",
+   "status": "ok",
+   "found": "0x000000000000000000000000000000000000000000000001fffffffffffffffe"
+  },
+  {
+   "id": "owner",
+   "says": "the implementation has no owner",
+   "status": "ok",
+   "found": "0x0000000000000000000000000000000000000000"
+  },
+  {
+   "id": "router",
+   "says": "the implementation has no router",
+   "status": "ok",
+   "found": "0x0000000000000000000000000000000000000000"
+  },
+  {
+   "id": "supply",
+   "says": "the implementation has no shares",
+   "status": "ok",
+   "found": "0"
+  },
+  {
+   "id": "mint-router",
+   "says": "initialDeposit, which mints the first shares, is callable only by the router",
+   "status": "ok",
+   "found": "src/StablePairStrategy.sol lines 141-167: function initialDeposit(address recipient, uint256 amount0In, uint256 amount1In) public onlyRouter returns (uint256 shar"
+  },
+  {
+   "id": "mint-deposit",
+   "says": "deposit, the other function that mints shares, is callable only by the router",
+   "status": "ok",
+   "found": "src/StablePairStrategy.sol lines 177-177: function deposit(uint256 amount0In, uint256 amount1In) public onlyRouter returns (uint256 shares) {"
+  },
+  {
+   "id": "set-router",
+   "says": "only the owner can set the router",
+   "status": "ok",
+   "found": "src/access/OwnableWithRouter.sol lines 28-28: function setRouter(address newRouter) external onlyOwner {"
+  },
+  {
+   "id": "beacon-set",
+   "says": "the beacon was pointed at this address when the strategies were deployed",
+   "status": "ok",
+   "found": "1 logs in blocks 25,993,482 to 25,993,482, the last in block 25,993,482"
+  },
+  {
+   "id": "beacon-now",
+   "says": "at the block the beacon points at another implementation",
+   "status": "ok",
+   "found": "0x41243249c8c5bf1301cf0c75047c2c2ced4c9d50"
+  },
+  {
+   "id": "proxy1-beacon",
+   "says": "the first strategy proxy uses that beacon",
+   "status": "ok",
+   "found": "0x000000000000000000000000f5dd062ee13d76acbb5fdc1a43679d4e10834cdc"
+  },
+  {
+   "id": "proxy2-beacon",
+   "says": "the second strategy proxy uses that beacon",
+   "status": "ok",
+   "found": "0x000000000000000000000000f5dd062ee13d76acbb5fdc1a43679d4e10834cdc"
+  },
+  {
+   "id": "proxy1-supply",
+   "says": "the first proxy has 577438216437760020733 share units outstanding",
+   "status": "ok",
+   "found": "577438216437760020733"
+  },
+  {
+   "id": "proxy2-supply",
+   "says": "the second proxy has 7569612367839549803619012 share units outstanding",
+   "status": "ok",
+   "found": "7569612367839549803619012"
+  }
+ ]
+}

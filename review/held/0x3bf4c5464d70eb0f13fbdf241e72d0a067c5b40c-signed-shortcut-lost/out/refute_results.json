@@ -1,0 +1,68 @@
+[
+ {
+  "id": "ec573",
+  "says": "permit requires ecrecover to equal the owner",
+  "status": "ok",
+  "found": "LiquidityGaugeV6.vy lines 573-573: assert ecrecover(digest, _v, _r, _s) == _owner # dev: invalid signature"
+ },
+ {
+  "id": "no-1271",
+  "says": "the ERC-1271 selector is not in the runtime code",
+  "status": "ok",
+  "found": "absent in 10,725 bytes"
+ },
+ {
+  "id": "approve-src",
+  "says": "a direct approve exists",
+  "status": "ok",
+  "found": "LiquidityGaugeV6.vy lines 514-514: def approve(_spender : address, _value : uint256) -> bool:"
+ },
+ {
+  "id": "approve-call",
+  "says": "approve from the holder succeeds",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "supply0",
+  "says": "no gauge token exists",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "lp0",
+  "says": "the gauge holds no LP",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "notkilled",
+  "says": "the gauge is not killed",
+  "status": "ok",
+  "found": "False"
+ },
+ {
+  "id": "lptoken",
+  "says": "the gauge is initialised with its own LP token",
+  "status": "ok",
+  "found": "0xda12d298abe4e87c93cb1cc869a301d5e77658a7"
+ },
+ {
+  "id": "dep430",
+  "says": "deposit pulls the depositor's LP",
+  "status": "ok",
+  "found": "LiquidityGaugeV6.vy lines 430-430: ERC20(self.lp_token).transferFrom(msg.sender, self, _value)"
+ },
+ {
+  "id": "wd459",
+  "says": "withdraw returns LP to the depositor",
+  "status": "ok",
+  "found": "LiquidityGaugeV6.vy lines 459-459: ERC20(self.lp_token).transfer(msg.sender, _value)"
+ },
+ {
+  "id": "eth0",
+  "says": "the gauge holds no ETH",
+  "status": "ok",
+  "found": "0"
+ }
+]

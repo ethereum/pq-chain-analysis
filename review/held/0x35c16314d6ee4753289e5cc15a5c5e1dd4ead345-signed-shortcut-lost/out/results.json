@@ -1,0 +1,62 @@
+[
+ {
+  "id": "ecdsa",
+  "says": "permit recovers the signer of the permit with ECDSA",
+  "status": "ok",
+  "found": "contracts/pendle/contracts/core/erc20/PendleERC20Permit.sol lines 53-53: address signer = ECDSA.recover(hash, v, r, s);"
+ },
+ {
+  "id": "match",
+  "says": "permit requires the recovered address to be the owner",
+  "status": "ok",
+  "found": "contracts/pendle/contracts/core/erc20/PendleERC20Permit.sol lines 54-54: require(signer == owner, \"ERC20Permit: invalid signature\");"
+ },
+ {
+  "id": "approve",
+  "says": "approve sets the caller's allowance by a direct call, with no signature",
+  "status": "ok",
+  "found": "contracts/pendle/contracts/core/erc20/PendleERC20.sol lines 145-147: function approve(address spender, uint256 amount) external virtual override returns (bool) { address owner = _msgSender("
+ },
+ {
+  "id": "pausegate",
+  "says": "the pause guards only the token-transfer hook, not permit",
+  "status": "ok",
+  "found": "contracts/pendle/contracts/core/StandardizedYield/SYBase.sol lines 200-204: function _beforeTokenTransfer( address, address, uint256 ) internal virtual override whenNotPaused {}"
+ },
+ {
+  "id": "paused",
+  "says": "the contract is not paused at the block",
+  "status": "ok",
+  "found": "False"
+ },
+ {
+  "id": "nolegacy",
+  "says": "the code has no ERC-1271 isValidSignature selector",
+  "status": "ok",
+  "found": "0x1626ba7e absent"
+ },
+ {
+  "id": "mint",
+  "says": "a deposit mints SY shares to the depositor's receiver",
+  "status": "ok",
+  "found": "contracts/pendle/contracts/core/StandardizedYield/SYBase.sol lines 58-58: _mint(receiver, amountSharesOut);"
+ },
+ {
+  "id": "shares",
+  "says": "the SY holds 9,063.95 shares in the LOOKS staking contract",
+  "status": "ok",
+  "found": "9063948606560875663511"
+ },
+ {
+  "id": "supply",
+  "says": "holders own 9,063.95 SY shares in total",
+  "status": "ok",
+  "found": "9063948606560875663511"
+ },
+ {
+  "id": "lastuse",
+  "says": "the token emitted one Transfer in blocks 26,124,289 to 26,126,288",
+  "status": "ok",
+  "found": "1 logs in blocks 26,124,289 to 26,126,288, the last in block 26,125,288"
+ }
+]

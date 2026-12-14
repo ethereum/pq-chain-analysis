@@ -1,0 +1,49 @@
+{
+ "cold_read": {
+  "what_is_wrong": "The Mock USDC token's permit only accepts an ECDSA signature by the holder's key, so a holder whose account takes real code can no longer use permit.",
+  "how_bad": "A notice (INFORMATIONAL): only approval by signature is lost; a direct approve call still works.",
+  "whose_money": "The card shows $0 held by the address; the tokens at stake are the holders' own Mock USDC allowances. The card does not name whose money in words, which is acceptable at $0.",
+  "what_can_the_team_do": "Tell holders to use a direct approve call instead of permit once their accounts take real code."
+ },
+ "parts": [
+  {"part": "what-1", "holds": true, "why": "The runtime code has the permit selector 0xd505accf and approve 0x095ea7b3; approve from a holder returns true at the block; the token's name() is Mock USDC", "checks": ["my-approve"]},
+  {"part": "what-2", "holds": true, "why": "Disassembly shows one external call in the whole code: STATICCALL at 0xc07 to address 1 (PUSH1 0x01 GAS STATICCALL). No ERC-1271 selector, no EXTCODESIZE, no other CALL. A permit for another owner reverts with ERC2612InvalidSigner", "checks": ["my-ecrec", "my-no-1271"]},
+  {"part": "what-3", "holds": true, "why": "Tx 0x4bd0b5f7 (block 24,371,675, timestamp 0x69810e4b = 2026-02-02) was sent by 0x09ec7c2d..., not by holder 0xbd40...; the token logged an Approval for that holder to 0x602b..., which in OZ v5 only approve or permit emit; the holder did not call. Dossier shows one call in the 90 days to the block too, so live holds", "checks": ["my-used-tx"]},
+  {"part": "what-4", "holds": true, "why": "Only ecrecover decides the signer, so under EIP-8151 a holder with real code recovers nothing and permit reverts; a 7702 delegation still recovers. The holder of the February permit is itself a 7702 delegation now", "checks": ["my-ecrec", "holder-delegated"]},
+  {"part": "evidence-1", "holds": true, "why": "The code calls precompile 1 and the bad-permit run reverts with ERC2612InvalidSigner when recovered != owner", "checks": ["my-ecrec"]},
+  {"part": "evidence-2", "holds": true, "why": "The tx was sent by another account (from 0x09ec7c2d...) to 0x602b..., and the Approval for holder 0xbd40... to 0x602b... is in that block", "checks": ["my-used-tx"]},
+  {"part": "title", "holds": true, "why": "The chain name is Mock USDC and the loss is permit for holders with real code", "checks": []},
+  {"part": "justification", "holds": true, "why": "Permit is ECDSA only; approve is a direct call with no signature", "checks": ["my-approve", "my-no-1271"]},
+  {"part": "severity", "holds": true, "why": "Nothing breaks with nobody migrating: ecrecover gets all remaining gas, no fixed gas amount; only a holder that moves to code loses the signed path, and the direct path remains: INFORMATIONAL migration notice", "checks": ["my-ecrec"]},
+  {"part": "pattern", "holds": true, "why": "PQ-19 is a signed shortcut lost while the direct call still works, which is this case", "checks": []},
+  {"part": "action", "holds": true, "why": "approve(address,uint256) works for any caller with no signature, so a holder with code can call it", "checks": ["my-approve"]},
+  {"part": "whose", "holds": true, "why": "The address holds 0 ETH and value.usd is 0; whose may stay empty at $0", "checks": ["eth-zero"]}
+ ],
+ "attempts": {
+  "erc1271": {"result": "tried-holds", "note": "No 1626ba7e in the code and the only external call in the disassembly is the STATICCALL to address 1; no code-size branch", "checks": ["my-no-1271", "my-ecrec"]},
+  "unused-implementation": {"result": "does-not-apply", "note": "The address is used directly (permit tx in Feb 2026, a call in the last 90 days); dossier scan.implementation_of is empty and there is no proxy"},
+  "key-state": {"result": "tried-holds", "note": "The key checked is the owner argument of permit; the recovered signer must equal it (bad-permit reverts with ERC2612InvalidSigner). The real holder 0xbd40... is a 7702 delegation, which still recovers", "checks": ["my-ecrec", "holder-delegated"]},
+  "setter": {"result": "does-not-apply", "note": "The card names no setter; its action relies on approve, which works by a direct call"},
+  "path-closed": {"result": "tried-holds", "note": "A valid permit passes at the block (author's good-permit); the holder's nonce is 3, so the path is in use and no pause exists", "checks": ["holder-nonce"]},
+  "direct-path": {"result": "tried-holds", "note": "approve from a holder returns true with no signature", "checks": ["my-approve"]},
+  "rechecked-later": {"result": "does-not-apply", "note": "Permit is consumed at once in the same call (nonce incremented); nothing checks the signature later on chain"},
+  "taken-back": {"result": "does-not-apply", "note": "This is a notice, not a rated PQ-15 finding"},
+  "wrong-code": {"result": "tried-holds", "note": "The selectors and disassembly were read from this address's own 3,310-byte code at the block, not a template", "checks": ["my-code"]},
+  "value-whose": {"result": "tried-holds", "note": "The address holds 0 ETH; value.usd 0 is this address alone (copies: 1)", "checks": ["eth-zero"]},
+  "children": {"result": "tried-holds", "note": "The disassembly has no CREATE or CALL other than the STATICCALL to address 1; the signature check is in this code", "checks": ["my-ecrec"]},
+  "gas": {"result": "does-not-apply", "note": "Not a gas finding; ecrecover gets all remaining gas (GAS before STATICCALL)"},
+  "breaks-by-itself": {"result": "tried-holds", "note": "ecrecover is called with all remaining gas, so the higher price does not break it with nobody migrating; signers that are EOAs or 7702 delegations still recover", "checks": ["my-ecrec"]}
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {"id": "my-code", "code": "0x36d0dff9b1c119b9489947bf12306c689d3fc3b2", "is": "contract", "bytes": 3310, "says": "the address runs its own 3,310 bytes of code"},
+  {"id": "my-ecrec", "bytecode": "0x36d0dff9b1c119b9489947bf12306c689d3fc3b2", "has": "60015afa", "says": "the code calls precompile 1 with all remaining gas"},
+  {"id": "my-no-1271", "bytecode": "0x36d0dff9b1c119b9489947bf12306c689d3fc3b2", "has": "1626ba7e", "absent": true, "says": "the code never asks an account by ERC-1271"},
+  {"id": "my-approve", "call": "0x36d0dff9b1c119b9489947bf12306c689d3fc3b2", "fn": "approve(address,uint256)(bool)", "args": ["0x000000000000000000000000000000000000dEaD", "1000"], "from": "0xbd4030dffd8f4742267f0e7b279ca5648c46ae5e", "is": true, "says": "the real permit holder can approve by a direct call"},
+  {"id": "my-used-tx", "tx": "0x4bd0b5f7e041bb6029872c04cee3ade40814498451dc4808d0bca898428e9651", "to": "0x602b243a637f192ee32d4bd50105bcffd7473ddb", "ok": true, "says": "the February 2026 permit transaction succeeded, sent to another contract"},
+  {"id": "holder-delegated", "code": "0xbd4030dffd8f4742267f0e7b279ca5648c46ae5e", "is": "delegation", "says": "the holder of that permit is an EIP-7702 delegated account"},
+  {"id": "holder-nonce", "call": "0x36d0dff9b1c119b9489947bf12306c689d3fc3b2", "fn": "nonces(address)(uint256)", "args": ["0xbd4030dffd8f4742267f0e7b279ca5648c46ae5e"], "is": 3, "says": "that holder has used three permits"},
+  {"id": "eth-zero", "call": "0xcA11bde05977b3631167028862bE2a173976CA11", "fn": "getEthBalance(address)(uint256)", "args": ["0x36d0dff9b1c119b9489947bf12306c689d3fc3b2"], "is": 0, "says": "the address holds no ETH"}
+ ]
+}

@@ -1,0 +1,44 @@
+[
+ {
+  "id": "r2-slot0",
+  "says": "the Initializable flags are zero: the template was never initialized",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "r2-supply",
+  "says": "no token balance exists at the template",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "r2-eth",
+  "says": "the template holds no ETH",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "r2-template",
+  "says": "the factory uses this address as its clone template",
+  "status": "ok",
+  "found": "0x37a528b28062096d994a0569db6be5a0550165de"
+ },
+ {
+  "id": "r2-clone",
+  "says": "the clone is an EIP-1167 proxy to this code",
+  "status": "ok",
+  "found": "present in 45 bytes"
+ },
+ {
+  "id": "r2-code",
+  "says": "the code here is the 8,376-byte verified UnbuttonToken",
+  "status": "ok",
+  "found": "contract, 8,376 bytes"
+ },
+ {
+  "id": "r2-init-src",
+  "says": "initialize pulls the caller's own initial deposit and mints to the wrapper itself",
+  "status": "ok",
+  "found": "contracts/UnbuttonToken.sol lines 63-81: function initialize( address underlying_, string memory name_, string memory symbol_, uint256 initialRate ) public initi"
+ }
+]

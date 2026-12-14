@@ -1,0 +1,50 @@
+[
+ {
+  "id": "no-1271",
+  "says": "the ERC-1271 selector is not in the runtime code",
+  "status": "ok",
+  "found": "absent in 10,725 bytes"
+ },
+ {
+  "id": "ecdsa-line",
+  "says": "permit requires ecrecover to equal the owner",
+  "status": "ok",
+  "found": "LiquidityGaugeV6.vy lines 573-573: assert ecrecover(digest, _v, _r, _s) == _owner # dev: invalid signature"
+ },
+ {
+  "id": "approve-line",
+  "says": "approve sets the caller's allowance without a signature",
+  "status": "ok",
+  "found": "LiquidityGaugeV6.vy lines 527-527: self.allowance[msg.sender][_spender] = _value"
+ },
+ {
+  "id": "author-r",
+  "says": "the source names Curve",
+  "status": "ok",
+  "found": "LiquidityGaugeV6.vy lines 6-6: @author Curve.Fi"
+ },
+ {
+  "id": "lp-r",
+  "says": "the gauge is initialized with its LP token",
+  "status": "ok",
+  "found": "0xde73e407efc75edbafc5bcd62ebb1e7a9b38ebcd"
+ },
+ {
+  "id": "supply-r",
+  "says": "nothing is staked at the block",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "permit-sel",
+  "says": "permit is in the runtime code",
+  "status": "ok",
+  "found": "0xd505accf present"
+ },
+ {
+  "id": "allgas",
+  "says": "the ecrecover staticcall to address 1 forwards all remaining gas",
+  "status": "ok",
+  "found": "present in 10,725 bytes"
+ }
+]

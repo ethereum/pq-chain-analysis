@@ -1,0 +1,62 @@
+[
+ {
+  "id": "code",
+  "says": "the address holds 3,310 bytes of contract code",
+  "status": "ok",
+  "found": "contract, 3,310 bytes"
+ },
+ {
+  "id": "name",
+  "says": "the token names itself Mock USDC",
+  "status": "ok",
+  "found": "Mock USDC"
+ },
+ {
+  "id": "permit-sel",
+  "says": "the code has a permit function",
+  "status": "ok",
+  "found": "0xd505accf present"
+ },
+ {
+  "id": "ecrec",
+  "says": "the code calls the ecrecover precompile (address 1) with all remaining gas",
+  "status": "ok",
+  "found": "present in 3,310 bytes"
+ },
+ {
+  "id": "good-permit",
+  "says": "a permit signed by the owner's own ECDSA key passes at the block",
+  "status": "ok",
+  "found": "0x"
+ },
+ {
+  "id": "bad-permit",
+  "says": "the same signature for another owner reverts with ERC2612InvalidSigner: the recovered key must be the owner",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted', 'data': '0x4b800e4600000000000000000000000027c46b7232df25be8d405b45231d5b16dbf0ca820000000000000000000000)"
+ },
+ {
+  "id": "no-1271",
+  "says": "the code never asks an account through ERC-1271 isValidSignature",
+  "status": "ok",
+  "found": "absent in 3,310 bytes"
+ },
+ {
+  "id": "approve",
+  "says": "approve sets an allowance by a direct call from the holder, with no signature",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "used-tx",
+  "says": "a transaction sent to another contract, not by the holder, succeeded in February 2026",
+  "status": "ok",
+  "found": "block 24,371,675, to 0x602b243a637f192ee32d4bd50105bcffd7473ddb, succeeded"
+ },
+ {
+  "id": "used-log",
+  "says": "the token logged an Approval from holder 0xbd40\u2026ae5e to that contract, which the holder did not call",
+  "status": "ok",
+  "found": "1 logs in blocks 24,371,675 to 24,371,675, the last in block 24,371,675"
+ }
+]

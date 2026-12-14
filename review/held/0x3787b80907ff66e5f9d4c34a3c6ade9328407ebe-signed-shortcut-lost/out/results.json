@@ -1,0 +1,50 @@
+[
+ {
+  "id": "name",
+  "says": "the token's symbol is ALO",
+  "status": "ok",
+  "found": "ALO"
+ },
+ {
+  "id": "permit",
+  "says": "the code has the ERC-2612 permit function",
+  "status": "ok",
+  "found": "0xd505accf present"
+ },
+ {
+  "id": "approve",
+  "says": "the code has approve, which a holder calls directly",
+  "status": "ok",
+  "found": "0x095ea7b3 present"
+ },
+ {
+  "id": "ecdsa-error",
+  "says": "the code holds the ECDSAInvalidSignature error of OpenZeppelin's ECDSA recovery",
+  "status": "ok",
+  "found": "present in 8,461 bytes"
+ },
+ {
+  "id": "invalid-signer",
+  "says": "the code holds the ERC2612InvalidSigner error that permit reverts with when the recovered address is not the holder",
+  "status": "ok",
+  "found": "present in 8,461 bytes"
+ },
+ {
+  "id": "no-1271",
+  "says": "the code never uses the ERC-1271 isValidSignature selector",
+  "status": "ok",
+  "found": "absent in 8,461 bytes"
+ },
+ {
+  "id": "no-pause",
+  "says": "the code has no pause function",
+  "status": "ok",
+  "found": "0x8456cb59 absent"
+ },
+ {
+  "id": "no-paused",
+  "says": "the code has no paused flag",
+  "status": "ok",
+  "found": "0x5c975abb absent"
+ }
+]

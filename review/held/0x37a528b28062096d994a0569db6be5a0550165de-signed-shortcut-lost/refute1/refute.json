@@ -1,0 +1,164 @@
+{
+  "parts": [
+    {
+      "part": "disproof",
+      "holds": true,
+      "why": "factory template() is this address and its registry holds one instance, the clone 0xf03387d8d0ff326ab586a58e0ab4121d106147df (own row); here slot 0, underlying, totalSupply and ETH are all zero, so no permit balance exists; initialize would only wrap the caller's own deposit (UnbuttonToken.sol 63-80)",
+      "checks": [
+        "r-template",
+        "r-count",
+        "r-inst0",
+        "r-isinst",
+        "r-clone-code",
+        "r-init",
+        "r-underlying",
+        "r-supply",
+        "r-eth",
+        "r-init-src"
+      ]
+    }
+  ],
+  "attempts": {
+    "recoveries-seen": {
+      "result": "tried-holds",
+      "note": "dossier scan.recovered is empty and scan.window is null; no replays for this address; totalSupply 0 means no holder exists whose permit could run",
+      "checks": [
+        "r-supply"
+      ]
+    },
+    "unnamed-call": {
+      "result": "tried-holds",
+      "note": "scan.codes: target_unknown 0, delegatecalls 0, complete true; the one recovery is OZ ECDSA in permit",
+      "checks": [
+        "r-code"
+      ]
+    },
+    "other-contract": {
+      "result": "tried-holds",
+      "note": "dossier dependents empty; the only contract found pointing at this code is the factory, whose single instance is the clone that has its own row",
+      "checks": [
+        "r-count"
+      ]
+    },
+    "proxies": {
+      "result": "tried-holds",
+      "note": "scan.implementation_of is empty; the factory's instanceCount() is 1 and instanceAt(0) is the clone 0xf03387d8d0ff326ab586a58e0ab4121d106147df, already its own row; no other clone of this template is registered",
+      "checks": [
+        "r-count",
+        "r-inst0",
+        "r-isinst"
+      ]
+    },
+    "disproof-read": {
+      "result": "tried-holds",
+      "note": "all reads re-run at block 26438999 and give what the author says",
+      "checks": [
+        "r-init",
+        "r-underlying",
+        "r-supply",
+        "r-template"
+      ]
+    },
+    "reopened": {
+      "result": "tried-holds",
+      "note": "anyone may call initialize on the template, but that creates a new empty wrapper holding only the caller's own deposit; nobody else's funds become exposed",
+      "checks": [
+        "r-init-src",
+        "r-init"
+      ]
+    }
+  },
+  "verdict": "agree",
+  "objections": [],
+  "checks": [
+    {
+      "id": "r-template",
+      "call": "0x75ff649d6119fab43dea5e5e9e02586f27fc8b8f",
+      "fn": "template()(address)",
+      "is": "0x37a528b28062096d994a0569db6be5a0550165de",
+      "says": "the factory clones this template"
+    },
+    {
+      "id": "r-count",
+      "call": "0x75ff649d6119fab43dea5e5e9e02586f27fc8b8f",
+      "fn": "instanceCount()(uint256)",
+      "is": "1",
+      "says": "the factory has created exactly one instance"
+    },
+    {
+      "id": "r-inst0",
+      "call": "0x75ff649d6119fab43dea5e5e9e02586f27fc8b8f",
+      "fn": "instanceAt(uint256)(address)",
+      "args": [
+        "0"
+      ],
+      "is": "0xf03387d8d0ff326ab586a58e0ab4121d106147df",
+      "says": "that instance is the clone with its own row"
+    },
+    {
+      "id": "r-isinst",
+      "call": "0x75ff649d6119fab43dea5e5e9e02586f27fc8b8f",
+      "fn": "isInstance(address)(bool)",
+      "args": [
+        "0xf03387d8d0ff326ab586a58e0ab4121d106147df"
+      ],
+      "is": "true",
+      "says": "the factory registers the clone as its instance"
+    },
+    {
+      "id": "r-clone-code",
+      "bytecode": "0xf03387d8d0ff326ab586a58e0ab4121d106147df",
+      "has": "363d3d373d3d3d363d7337a528b28062096d994a0569db6be5a0550165de5af43d82803e903d91602b57fd5bf3",
+      "says": "the clone is an EIP-1167 proxy to this address"
+    },
+    {
+      "id": "r-init",
+      "storage": "0x37a528b28062096d994a0569db6be5a0550165de",
+      "slot": "0x0",
+      "is": "0x0000000000000000000000000000000000000000000000000000000000000000",
+      "says": "initialize never ran here"
+    },
+    {
+      "id": "r-underlying",
+      "call": "0x37a528b28062096d994a0569db6be5a0550165de",
+      "fn": "underlying()(address)",
+      "is": "0x0000000000000000000000000000000000000000",
+      "says": "no underlying set"
+    },
+    {
+      "id": "r-supply",
+      "call": "0x37a528b28062096d994a0569db6be5a0550165de",
+      "fn": "totalSupply()(uint256)",
+      "is": "0",
+      "says": "no balances exist here"
+    },
+    {
+      "id": "r-eth",
+      "call": "0xcA11bde05977b3631167028862bE2a173976CA11",
+      "fn": "getEthBalance(address)(uint256)",
+      "args": [
+        "0x37a528b28062096d994a0569db6be5a0550165de"
+      ],
+      "is": "0",
+      "says": "the template holds no ETH"
+    },
+    {
+      "id": "r-code",
+      "code": "0x37a528b28062096d994a0569db6be5a0550165de",
+      "is": "contract",
+      "bytes": 8376,
+      "says": "the code is the 8,376-byte UnbuttonToken of the dossier"
+    },
+    {
+      "id": "r-init-src",
+      "source": "0x37a528b28062096d994a0569db6be5a0550165de",
+      "file": "contracts/UnbuttonToken.sol",
+      "lines": [
+        63,
+        80
+      ],
+      "has": "IERC20Upgradeable(underlying).safeTransferFrom(",
+      "says": "initialize pulls the first deposit from the caller into a caller-chosen underlying"
+    }
+  ]
+}

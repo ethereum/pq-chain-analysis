@@ -1,0 +1,47 @@
+{
+ "cold_read": {
+  "what_is_wrong": "Permit on this Curve gauge token checks only ecrecover against the owner, so a holder whose account gets real code can no longer use permit; approve still works.",
+  "how_bad": "Informational notice: only a holder that migrates loses the signed shortcut, nothing is taken or locked.",
+  "whose_money": "Users' gauge deposits (their LP tokens); the gauge holds nothing today and its supply is 0.",
+  "what_can_the_team_do": "Tell holders to use approve instead of permit once their accounts have real code."
+ },
+ "parts": [
+  {"part": "what-1", "holds": true, "why": "LiquidityGaugeV6.vy permit (lines 534-579) recovers with ecrecover and sets allowance[_owner][_spender]; approve (line 527) sets allowance[msg.sender][_spender]; name() is the Curve sVUSD_USD gauge", "checks": ["r-permit", "r-approve"]},
+  {"part": "what-2", "holds": true, "why": "line 573 requires ecrecover == _owner with no other branch; the ERC1271 interface is declared at line 28 and the permit docstring claims ERC-1271 support, but the selector 0x1626ba7e is absent from the runtime code, so no call is made; approve needs no signature", "checks": ["r-permit", "r-no-1271", "r-approve"]},
+  {"part": "what-3", "holds": true, "why": "is_killed() is false and totalSupply() is 0 at block 26438999; set_killed only zeroes the CRV rate, permit has no killed guard", "checks": ["r-killed", "r-supply"]},
+  {"part": "evidence-1", "holds": true, "why": "line 573 and the absent isValidSignature selector", "checks": ["r-permit", "r-no-1271"]},
+  {"part": "evidence-2", "holds": true, "why": "approve body at line 527 writes the caller's allowance directly", "checks": ["r-approve"]},
+  {"part": "title", "holds": true, "why": "holders who migrate to real code lose permit, approve stays", "checks": ["r-permit", "r-approve"]},
+  {"part": "justification", "holds": true, "why": "approve sets the same allowance slot permit sets", "checks": ["r-approve"]},
+  {"part": "severity", "holds": true, "why": "PQ-19 is a migration notice: breaks only if a holder moves its account to code; INFORMATIONAL", "checks": []},
+  {"part": "pattern", "holds": true, "why": "signed shortcut (EIP-2612 permit) lost, direct call (approve) remains: PQ-19", "checks": []},
+  {"part": "action", "holds": true, "why": "approve is open to any holder by direct call", "checks": ["r-approve"]},
+  {"part": "whose", "holds": true, "why": "deposit credits balanceOf[_addr] (line 425) and pulls the depositor's LP tokens (line 430): users' money; value is 0 today", "checks": ["r-deposit-credit", "r-supply"]}
+ ],
+ "attempts": {
+  "erc1271": {"result": "tried-holds", "note": "the ERC1271 interface is declared and the docstring mentions it, but the selector is absent from the runtime code; permit has only the ecrecover branch", "checks": ["r-no-1271", "r-permit"]},
+  "unused-implementation": {"result": "does-not-apply", "note": "not a proxy target (scan.implementation_of empty); the gauge is initialized with an LP token and a manager, and called in the last 90 days"},
+  "key-state": {"result": "does-not-apply", "note": "the key is each holder's own owner address passed to permit; no stored key"},
+  "setter": {"result": "does-not-apply", "note": "the card names no setter; it names approve, which works for any caller"},
+  "path-closed": {"result": "tried-holds", "note": "permit has no killed or pause guard; gauge not killed; deposits open, so holders can appear", "checks": ["r-killed"]},
+  "direct-path": {"result": "tried-holds", "note": "approve sets the same allowance mapping without a signature", "checks": ["r-approve"]},
+  "rechecked-later": {"result": "does-not-apply", "note": "a permit is used at once; nothing checks a signature later on chain"},
+  "taken-back": {"result": "does-not-apply", "note": "notice, not a rated PQ-15 finding"},
+  "wrong-code": {"result": "tried-holds", "note": "verified source is for this address; ecrecover line read from it, and the permit selector is in the code at this address", "checks": ["r-permit", "r-permit-selector"]},
+  "value-whose": {"result": "tried-holds", "note": "supply 0, card says $0 and users' funds; one copy only", "checks": ["r-supply", "r-deposit-credit"]},
+  "children": {"result": "does-not-apply", "note": "the gauge deploys nothing; the check is in its own permit"},
+  "gas": {"result": "does-not-apply", "note": "not a gas finding; ecrecover is a plain builtin call with all gas"},
+  "breaks-by-itself": {"result": "tried-holds", "note": "ecrecover at line 573 is called with no fixed gas; nothing fails under EIP-8151 unless a holder migrates to code", "checks": ["r-permit"]}
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {"id": "r-permit", "source": "0x39941308cbb3e258b2d4ff24dca6e70c566c7180", "file": "LiquidityGaugeV6.vy", "line": 573, "has": "assert ecrecover(digest, _v, _r, _s) == _owner", "says": "permit accepts only an ECDSA signature recovering to the owner"},
+  {"id": "r-no-1271", "selector": "0x39941308cbb3e258b2d4ff24dca6e70c566c7180", "fn": "isValidSignature(bytes32,bytes)", "absent": true, "says": "the runtime code never calls ERC-1271"},
+  {"id": "r-permit-selector", "selector": "0x39941308cbb3e258b2d4ff24dca6e70c566c7180", "fn": "permit(address,address,uint256,uint256,uint8,bytes32,bytes32)", "says": "permit is in the code at this address"},
+  {"id": "r-approve", "source": "0x39941308cbb3e258b2d4ff24dca6e70c566c7180", "file": "LiquidityGaugeV6.vy", "line": 527, "has": "self.allowance[msg.sender][_spender] = _value", "says": "approve sets the caller's allowance directly"},
+  {"id": "r-killed", "call": "0x39941308cbb3e258b2d4ff24dca6e70c566c7180", "fn": "is_killed()(bool)", "is": false, "says": "the gauge is not killed"},
+  {"id": "r-supply", "call": "0x39941308cbb3e258b2d4ff24dca6e70c566c7180", "fn": "totalSupply()(uint256)", "is": 0, "says": "no gauge tokens exist at the block"},
+  {"id": "r-deposit-credit", "source": "0x39941308cbb3e258b2d4ff24dca6e70c566c7180", "file": "LiquidityGaugeV6.vy", "line": 425, "has": "self.balanceOf[_addr] = new_balance", "says": "a deposit is credited to the user's balance"}
+ ]
+}

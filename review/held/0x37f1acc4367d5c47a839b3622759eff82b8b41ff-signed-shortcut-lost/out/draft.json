@@ -1,0 +1,30 @@
+{
+ "verdict": "not-affected",
+ "disproof": {
+  "text": "This address is a retired RisingPegStrategy implementation, not a contract in use. Its constructor disables initializers, it has no owner, no router and no shares, and only the router can mint shares, so its permit can never move anything here. Its beacon 0xf5dd062ee13d76acbb5fdc1a43679d4e10834cdc now points at 0x41243249c8c5bf1301cf0c75047c2c2ced4c9d50; the strategy proxies 0x46447cb2c4050f5a298bf981282186cf530435bf and 0xef20685fbacf651b82d17972e6b8f6ecf3a5f283 that use that beacon hold the shares and run the permit with their own state, and need rows of their own.",
+  "checks": ["ctor", "init-slot", "owner", "router", "supply", "mint-router", "mint-deposit", "set-router", "beacon-set", "beacon-now", "proxy1-beacon", "proxy2-beacon", "proxy1-supply", "proxy2-supply"]
+ },
+ "mechanism": "permit (Solady ERC20, lines 389-466) recovers the owner with ecrecover forwarding all gas and sets an allowance. Shares are minted only in initialDeposit and deposit, both onlyRouter (StablePairStrategy lines 141-183). router is set only by setRouter, onlyOwner (OwnableWithRouter line 28), and the owner is set only in initialize, which this implementation's constructor disabled (line 88). At the block owner, router and totalSupply are zero here. The manager transaction 0xb7f8d086f2886ee2a6167dd311a9f448b5cc7b74f7dcc89f3cb83fbad6d1e726 set this address as the implementation of beacon 0xf5dd062ee13d76acbb5fdc1a43679d4e10834cdc and created two beacon proxies on it; the beacon has since been moved to 0x41243249c8c5bf1301cf0c75047c2c2ced4c9d50.",
+ "ruled_out": [
+  "a finding at this address: no balance can ever exist here, so an allowance set by permit moves nothing; the signed path is closed for good at this address.",
+  "the proxies 0x46447cb2c4050f5a298bf981282186cf530435bf and 0xef20685fbacf651b82d17972e6b8f6ecf3a5f283: in use with shares outstanding, but they now run the code at 0x41243249c8c5bf1301cf0c75047c2c2ced4c9d50; their permit was not judged here.",
+  "a fixed gas amount: the permit's staticcall to the precompile forwards gas() (ERC20 line 448)."
+ ],
+ "questions": [],
+ "checks": [
+  {"id": "ctor", "source": "0x37f1acc4367d5c47a839b3622759eff82b8b41ff", "file": "src/StablePairStrategy.sol", "line": 88, "has": "_disableInitializers();", "says": "the constructor disables initialization of the implementation itself"},
+  {"id": "init-slot", "storage": "0x37f1acc4367d5c47a839b3622759eff82b8b41ff", "slot": "0xffffffffffffffffffffffffffffffffffffffffffffffffffffffffbf601132", "is": "0x000000000000000000000000000000000000000000000001fffffffffffffffe", "says": "the initializable slot holds the disabled marker"},
+  {"id": "owner", "call": "0x37f1acc4367d5c47a839b3622759eff82b8b41ff", "fn": "owner()(address)", "is": "0x0000000000000000000000000000000000000000", "says": "the implementation has no owner"},
+  {"id": "router", "call": "0x37f1acc4367d5c47a839b3622759eff82b8b41ff", "fn": "router()(address)", "is": "0x0000000000000000000000000000000000000000", "says": "the implementation has no router"},
+  {"id": "supply", "call": "0x37f1acc4367d5c47a839b3622759eff82b8b41ff", "fn": "totalSupply()(uint256)", "is": "0", "says": "the implementation has no shares"},
+  {"id": "mint-router", "source": "0x37f1acc4367d5c47a839b3622759eff82b8b41ff", "file": "src/StablePairStrategy.sol", "lines": [141, 167], "has": "onlyRouter", "says": "initialDeposit, which mints the first shares, is callable only by the router"},
+  {"id": "mint-deposit", "source": "0x37f1acc4367d5c47a839b3622759eff82b8b41ff", "file": "src/StablePairStrategy.sol", "line": 177, "has": "function deposit(uint256 amount0In, uint256 amount1In) public onlyRouter returns (uint256 shares) {", "says": "deposit, the other function that mints shares, is callable only by the router"},
+  {"id": "set-router", "source": "0x37f1acc4367d5c47a839b3622759eff82b8b41ff", "file": "src/access/OwnableWithRouter.sol", "line": 28, "has": "function setRouter(address newRouter) external onlyOwner {", "says": "only the owner can set the router"},
+  {"id": "beacon-set", "logs": "0xf5dd062ee13d76acbb5fdc1a43679d4e10834cdc", "topic": "0xbc7cd75a20ee27fd9adebab32041f755214dbc6bffa90cc0225b39da2e5c2d3b", "from": 25993482, "to": 25993482, "has": "37f1acc4367d5c47a839b3622759eff82b8b41ff", "says": "the beacon was pointed at this address when the strategies were deployed"},
+  {"id": "beacon-now", "call": "0xf5dd062ee13d76acbb5fdc1a43679d4e10834cdc", "fn": "implementation()(address)", "is": "0x41243249c8c5bf1301cf0c75047c2c2ced4c9d50", "says": "at the block the beacon points at another implementation"},
+  {"id": "proxy1-beacon", "storage": "0x46447cb2c4050f5a298bf981282186cf530435bf", "slot": "0xa3f0ad74e5423aebfd80d3ef4346578335a9a72aeaee59ff6cb3582b35133d50", "is": "0x000000000000000000000000f5dd062ee13d76acbb5fdc1a43679d4e10834cdc", "says": "the first strategy proxy uses that beacon"},
+  {"id": "proxy2-beacon", "storage": "0xef20685fbacf651b82d17972e6b8f6ecf3a5f283", "slot": "0xa3f0ad74e5423aebfd80d3ef4346578335a9a72aeaee59ff6cb3582b35133d50", "is": "0x000000000000000000000000f5dd062ee13d76acbb5fdc1a43679d4e10834cdc", "says": "the second strategy proxy uses that beacon"},
+  {"id": "proxy1-supply", "call": "0x46447cb2c4050f5a298bf981282186cf530435bf", "fn": "totalSupply()(uint256)", "is": "577438216437760020733", "says": "the first proxy has 577438216437760020733 share units outstanding"},
+  {"id": "proxy2-supply", "call": "0xef20685fbacf651b82d17972e6b8f6ecf3a5f283", "fn": "totalSupply()(uint256)", "is": "7569612367839549803619012", "says": "the second proxy has 7569612367839549803619012 share units outstanding"}
+ ]
+}

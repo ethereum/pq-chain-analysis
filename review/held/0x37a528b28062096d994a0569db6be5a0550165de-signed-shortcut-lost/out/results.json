@@ -1,0 +1,50 @@
+[
+ {
+  "id": "template",
+  "says": "the UnbuttonTokenFactory's template is this address",
+  "status": "ok",
+  "found": "0x37a528b28062096d994a0569db6be5a0550165de"
+ },
+ {
+  "id": "init-flag",
+  "says": "the Initializable flag in slot 0 is zero: initialize was never run on this address",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "no-underlying",
+  "says": "no underlying token is set at this address",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000"
+ },
+ {
+  "id": "no-supply",
+  "says": "the total supply at this address is 0",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "clone-code",
+  "says": "the clone's code is an EIP-1167 minimal proxy that delegates to this address",
+  "status": "ok",
+  "found": "present in 45 bytes"
+ },
+ {
+  "id": "clone-supply",
+  "says": "the clone's total supply is 150023279212471720697 units",
+  "status": "ok",
+  "found": "150023279212471720697"
+ },
+ {
+  "id": "clone-underlying",
+  "says": "the clone's underlying token is 0x1e6bb68acec8fefbd87d192be09bb274170a0548",
+  "status": "ok",
+  "found": "0x1e6bb68acec8fefbd87d192be09bb274170a0548"
+ },
+ {
+  "id": "code-hash",
+  "says": "this address holds the 8,376-byte UnbuttonToken code of the dossier",
+  "status": "ok",
+  "found": "contract, 8,376 bytes"
+ }
+]

@@ -1,0 +1,59 @@
+{
+ "cold_read": {
+  "what_is_wrong": "The gauge token's permit accepts only an ECDSA signature recovered to the owner, so a holder whose account gets real code can no longer use permit.",
+  "how_bad": "Informational: only a holder who moves its own account to code is affected, and approve still sets the same allowance.",
+  "whose_money": "Users' gauge deposits, though nothing is deposited at this date.",
+  "what_can_the_team_do": "Tell holders to use approve instead of permit once their accounts have code."
+ },
+ "parts": [
+  {"part": "what-1", "holds": true, "why": "LiquidityGaugeV6.vy line 573 requires ecrecover == _owner in permit; line 527 approve sets allowance[msg.sender][_spender] directly", "checks": ["r-permit-ecdsa", "r-approve"]},
+  {"part": "what-2", "holds": true, "why": "permit's only guards are lines 558-559 (non-zero owner, deadline); is_killed is read only in _checkpoint (lines 237-247) where it zeroes the CRV rate; is_killed() is true and totalSupply() is 0 at the block", "checks": ["r-guards", "r-killed", "r-killed-rate", "r-supply"]},
+  {"part": "what-3", "holds": true, "why": "no ERC-1271 call in runtime code (the ERC1271 interface at line 27 is declared but never used, despite the docstring at line 547); ecrecover is the only check, so a delegated EOA still recovers and an account with code does not; approve remains", "checks": ["r-no-1271", "r-permit-ecdsa", "r-approve"]},
+  {"part": "evidence-1", "holds": true, "why": "line 573 and the absent 0x1626ba7e selector in the runtime code", "checks": ["r-permit-ecdsa", "r-no-1271"]},
+  {"part": "evidence-2", "holds": true, "why": "line 527, approve has no signature and no guard", "checks": ["r-approve"]},
+  {"part": "title", "holds": true, "why": "name() is 'Curve.fi cvcrvUSD Gauge Deposit'; permit lost for code accounts, approve kept", "checks": ["r-name", "r-permit-ecdsa", "r-approve"]},
+  {"part": "justification", "holds": true, "why": "nothing breaks without the holder migrating; approve sets the same allowance mapping as permit (line 575 vs 527)", "checks": ["r-approve", "r-permit-set"]},
+  {"part": "severity", "holds": true, "why": "a migration notice: the shortcut is lost only by a holder moving to code, and the direct call remains; ecrecover forwards all gas so the price change alone breaks nothing", "checks": ["r-ec-allgas"]},
+  {"part": "pattern", "holds": true, "why": "PQ-19 signed shortcut with a direct path (approve)", "checks": ["r-approve"]},
+  {"part": "action", "holds": true, "why": "approve is callable by any holder directly", "checks": ["r-approve"]},
+  {"part": "whose", "holds": true, "why": "deposit pulls the depositor's LP tokens and withdraw pays them back to the depositor: users' funds; held value is 0 (ETH 0, LP 0)", "checks": ["r-deposit", "r-withdraw", "r-eth", "r-lp-held"]},
+  {"part": "facts", "holds": true, "why": "project curve: the contract names itself a Curve.fi gauge and its source is authored by Curve.Fi", "checks": ["r-name", "r-author"]}
+ ],
+ "attempts": {
+  "erc1271": {"result": "tried-holds", "note": "the ERC1271 interface is declared but never called; the selector 1626ba7e is not in the runtime code", "checks": ["r-no-1271"]},
+  "unused-implementation": {"result": "tried-holds", "note": "the address has its own state: lp_token set to the cvcrvUSD LP token and a factory; not a blueprint left uninitialised; no proxy in the study's table points to it", "checks": ["r-lp", "r-factory"]},
+  "key-state": {"result": "does-not-apply", "note": "no configured key: the signer is any token holder (_owner), checked against ecrecover"},
+  "setter": {"result": "tried-holds", "note": "the named alternative, approve, has no guard and sets the caller's allowance", "checks": ["r-approve"]},
+  "path-closed": {"result": "tried-holds", "note": "permit's only guards are non-zero owner and deadline; killed only zeroes the CRV rate in _checkpoint; deposit has no killed guard, so holders can appear again", "checks": ["r-guards", "r-killed-rate", "r-deposit-guard"]},
+  "direct-path": {"result": "tried-holds", "note": "approve exists and sets the same allowance mapping", "checks": ["r-approve", "r-permit-set"]},
+  "rechecked-later": {"result": "tried-holds", "note": "permit is checked once at submission and immediately sets the allowance; no signature is stored or checked later", "checks": ["r-permit-set"]},
+  "taken-back": {"result": "does-not-apply", "note": "the card is a notice, not a rated PQ-15 finding"},
+  "wrong-code": {"result": "tried-holds", "note": "the verified source's ecrecover call matches the runtime: one call to precompile 1 forwarding all gas", "checks": ["r-ec-allgas", "r-permit-ecdsa"]},
+  "value-whose": {"result": "tried-holds", "note": "ETH 0 and LP held 0 at this address alone; one copy only; users' deposits by deposit/withdraw", "checks": ["r-eth", "r-lp-held", "r-deposit", "r-withdraw"]},
+  "children": {"result": "does-not-apply", "note": "permit and ecrecover are in this contract; it deploys nothing and the signature is checked here"},
+  "gas": {"result": "does-not-apply", "note": "not a gas finding; for the record the ecrecover staticcall forwards GAS (60015afa)", "checks": ["r-ec-allgas"]},
+  "breaks-by-itself": {"result": "tried-holds", "note": "the only recovery forwards all remaining gas, so the higher price does not break it; no ERC-1271 or code-size branch to change behaviour for non-migrated holders", "checks": ["r-ec-allgas", "r-no-1271"]}
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {"id": "r-permit-ecdsa", "source": "0x34b3a436eefab94cf95dfe20700c43330a5208e7", "file": "LiquidityGaugeV6.vy", "line": 573, "has": "assert ecrecover(digest, _v, _r, _s) == _owner", "says": "permit requires the recovered address to equal the owner"},
+  {"id": "r-permit-set", "source": "0x34b3a436eefab94cf95dfe20700c43330a5208e7", "file": "LiquidityGaugeV6.vy", "line": 575, "has": "self.allowance[_owner][_spender] = _value", "says": "permit sets the allowance at once"},
+  {"id": "r-approve", "source": "0x34b3a436eefab94cf95dfe20700c43330a5208e7", "file": "LiquidityGaugeV6.vy", "line": 527, "has": "self.allowance[msg.sender][_spender] = _value", "says": "approve sets the caller's allowance directly"},
+  {"id": "r-guards", "source": "0x34b3a436eefab94cf95dfe20700c43330a5208e7", "file": "LiquidityGaugeV6.vy", "lines": [558, 559], "has": "assert block.timestamp <= _deadline", "says": "permit's guards are owner non-zero and the deadline"},
+  {"id": "r-no-1271", "bytecode": "0x34b3a436eefab94cf95dfe20700c43330a5208e7", "has": "1626ba7e", "absent": true, "says": "the ERC-1271 selector is not in the runtime code"},
+  {"id": "r-ec-allgas", "bytecode": "0x34b3a436eefab94cf95dfe20700c43330a5208e7", "has": "60015afa", "says": "the call to precompile 1 forwards all remaining gas"},
+  {"id": "r-killed", "call": "0x34b3a436eefab94cf95dfe20700c43330a5208e7", "fn": "is_killed()(bool)", "is": "true", "says": "the gauge is killed"},
+  {"id": "r-killed-rate", "source": "0x34b3a436eefab94cf95dfe20700c43330a5208e7", "file": "LiquidityGaugeV6.vy", "lines": [237, 243], "has": "rate = 0", "says": "killed only zeroes the CRV rate in the checkpoint"},
+  {"id": "r-supply", "call": "0x34b3a436eefab94cf95dfe20700c43330a5208e7", "fn": "totalSupply()(uint256)", "is": "0", "says": "no gauge tokens exist at the block"},
+  {"id": "r-lp", "call": "0x34b3a436eefab94cf95dfe20700c43330a5208e7", "fn": "lp_token()(address)", "is": "0x7f6f1e23f6479477d045e2e61f0169f6eb561003", "says": "the gauge is initialised with its LP token"},
+  {"id": "r-factory", "call": "0x34b3a436eefab94cf95dfe20700c43330a5208e7", "fn": "factory()(address)", "is": "0xea6876dde9e3467564acbee1ed5bac88783205e0", "says": "the gauge has its factory set"},
+  {"id": "r-lp-held", "call": "0x7f6f1e23f6479477d045e2e61f0169f6eb561003", "fn": "balanceOf(address)(uint256)", "args": ["0x34b3a436eefab94cf95dfe20700c43330a5208e7"], "is": "0", "says": "the gauge holds none of its LP token"},
+  {"id": "r-eth", "call": "0xcA11bde05977b3631167028862bE2a173976CA11", "fn": "getEthBalance(address)(uint256)", "args": ["0x34b3a436eefab94cf95dfe20700c43330a5208e7"], "is": "0", "says": "the gauge holds no ETH"},
+  {"id": "r-deposit", "source": "0x34b3a436eefab94cf95dfe20700c43330a5208e7", "file": "LiquidityGaugeV6.vy", "line": 430, "has": "ERC20(self.lp_token).transferFrom(msg.sender, self, _value)", "says": "deposit takes the depositor's LP tokens"},
+  {"id": "r-deposit-guard", "source": "0x34b3a436eefab94cf95dfe20700c43330a5208e7", "file": "LiquidityGaugeV6.vy", "line": 414, "has": "assert _addr != empty(address)", "says": "deposit's only guard is a non-zero receiver; killed does not stop deposits"},
+  {"id": "r-withdraw", "source": "0x34b3a436eefab94cf95dfe20700c43330a5208e7", "file": "LiquidityGaugeV6.vy", "line": 459, "has": "ERC20(self.lp_token).transfer(msg.sender, _value)", "says": "withdraw pays the LP tokens to the depositor"},
+  {"id": "r-name", "call": "0x34b3a436eefab94cf95dfe20700c43330a5208e7", "fn": "name()(string)", "is": "Curve.fi cvcrvUSD Gauge Deposit", "says": "the contract names itself a Curve.fi gauge"},
+  {"id": "r-author", "source": "0x34b3a436eefab94cf95dfe20700c43330a5208e7", "file": "LiquidityGaugeV6.vy", "line": 6, "has": "@author Curve.Fi", "says": "the verified source is authored by Curve.Fi"}
+ ]
+}

@@ -1,0 +1,62 @@
+[
+ {
+  "id": "ecdsa",
+  "says": "permit accepts only an ECDSA signature that recovers the owner",
+  "status": "ok",
+  "found": "LiquidityGaugeV6.vy lines 573-573: assert ecrecover(digest, _v, _r, _s) == _owner # dev: invalid signature"
+ },
+ {
+  "id": "approve",
+  "says": "approve sets the caller's own allowance without a signature",
+  "status": "ok",
+  "found": "LiquidityGaugeV6.vy lines 527-527: self.allowance[msg.sender][_spender] = _value"
+ },
+ {
+  "id": "curve",
+  "says": "the verified source names Curve as its author",
+  "status": "ok",
+  "found": "LiquidityGaugeV6.vy lines 6-6: @author Curve.Fi"
+ },
+ {
+  "id": "lp",
+  "says": "the gauge stakes the LP token at 0xde73e407efc75edbafc5bcd62ebb1e7a9b38ebcd",
+  "status": "ok",
+  "found": "0xde73e407efc75edbafc5bcd62ebb1e7a9b38ebcd"
+ },
+ {
+  "id": "lpsym",
+  "says": "the staked LP token's symbol is USD3rgUSD",
+  "status": "ok",
+  "found": "USD3rgUSD"
+ },
+ {
+  "id": "supply",
+  "says": "the gauge's total supply is 0",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "killed",
+  "says": "the gauge is not killed",
+  "status": "ok",
+  "found": "False"
+ },
+ {
+  "id": "killgate",
+  "says": "the killed flag only zeroes the CRV emission rate",
+  "status": "ok",
+  "found": "LiquidityGaugeV6.vy lines 241-243: if gauge_is_killed: rate = 0 new_rate = 0"
+ },
+ {
+  "id": "mgr",
+  "says": "one SetGaugeManager event in blocks 26,301,213 to 26,303,213",
+  "status": "ok",
+  "found": "1 logs in blocks 26,301,213 to 26,303,213, the last in block 26,302,213"
+ },
+ {
+  "id": "rgusd",
+  "says": "the gauge holds 286620872945815790 units of the rgUSD reward token",
+  "status": "ok",
+  "found": "286620872945815790"
+ }
+]

@@ -1,0 +1,50 @@
+[
+ {
+  "id": "no-1271",
+  "says": "the ERC-1271 selector is not in the code",
+  "status": "ok",
+  "found": "absent in 10,725 bytes"
+ },
+ {
+  "id": "permit-ecrecover",
+  "says": "permit requires the ECDSA-recovered address to equal the owner",
+  "status": "ok",
+  "found": "LiquidityGaugeV6.vy lines 573-573: assert ecrecover(digest, _v, _r, _s) == _owner # dev: invalid signature"
+ },
+ {
+  "id": "permit-guards",
+  "says": "permit checks only owner and deadline before the signature",
+  "status": "ok",
+  "found": "LiquidityGaugeV6.vy lines 558-559: assert _owner != empty(address) # dev: invalid owner assert block.timestamp <= _deadline # dev: permit expired"
+ },
+ {
+  "id": "approve-sel",
+  "says": "a direct approve exists",
+  "status": "ok",
+  "found": "0x095ea7b3 present"
+ },
+ {
+  "id": "deposit-src",
+  "says": "deposits are the users' LP tokens",
+  "status": "ok",
+  "found": "LiquidityGaugeV6.vy lines 430-430: ERC20(self.lp_token).transferFrom(msg.sender, self, _value)"
+ },
+ {
+  "id": "lp-token",
+  "says": "the gauge is initialized with its LP token",
+  "status": "ok",
+  "found": "0x3e6751c4be3850ba5b4231339b3f3d3db6d2fd74"
+ },
+ {
+  "id": "supply0",
+  "says": "no gauge tokens outstanding",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "lp-held0",
+  "says": "the gauge holds none of its LP token",
+  "status": "ok",
+  "found": "0"
+ }
+]

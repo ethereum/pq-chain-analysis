@@ -1,0 +1,86 @@
+[
+ {
+  "id": "r-name",
+  "says": "the LP token is RLUSD/EURC",
+  "status": "ok",
+  "found": "RLUSD/EURC"
+ },
+ {
+  "id": "r-code",
+  "says": "the address runs 18,355 bytes of code",
+  "status": "ok",
+  "found": "contract, 18,355 bytes"
+ },
+ {
+  "id": "r-recover",
+  "says": "permit accepts only an ECDSA signature recovered to the holder",
+  "status": "ok",
+  "found": "CurveTwocryptoOptimized.vy lines 1406-1406: assert ecrecover(digest, _v, _r, _s) == _owner # dev: invalid signature"
+ },
+ {
+  "id": "r-approve",
+  "says": "approve sets the caller's allowance directly",
+  "status": "ok",
+  "found": "CurveTwocryptoOptimized.vy lines 1361-1361: self._approve(msg.sender, _spender, _value)"
+ },
+ {
+  "id": "r-no1271",
+  "says": "no ERC-1271 selector",
+  "status": "ok",
+  "found": "absent in 18,355 bytes"
+ },
+ {
+  "id": "r-no1271-legacy",
+  "says": "no legacy ERC-1271 selector",
+  "status": "ok",
+  "found": "absent in 18,355 bytes"
+ },
+ {
+  "id": "r-gas",
+  "says": "the recovery is STATICCALL to address 1 with all remaining gas",
+  "status": "ok",
+  "found": "present in 18,355 bytes"
+ },
+ {
+  "id": "r-supply",
+  "says": "no LP tokens exist",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "r-bal0",
+  "says": "the pool's internal balance of coin 0 is zero",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "r-eth",
+  "says": "the pool holds no ETH",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "r-refill",
+  "says": "add_liquidity refills an empty pool",
+  "status": "ok",
+  "found": "CurveTwocryptoOptimized.vy lines 549-556: # (re)instatiating an empty pool: self.D = D self.virtual_price = 10**18 self.xcp_profit = 10**18 self.xcp_profit_a = 10"
+ },
+ {
+  "id": "r-mint",
+  "says": "LP tokens belong to depositors",
+  "status": "ok",
+  "found": "CurveTwocryptoOptimized.vy lines 542-542: self.mint(receiver, d_token)"
+ },
+ {
+  "id": "r-lastts",
+  "says": "the last price update timestamp",
+  "status": "ok",
+  "found": "1772105183"
+ },
+ {
+  "id": "r-swaptx",
+  "says": "the swap transaction succeeded",
+  "status": "ok",
+  "found": "block 24,540,783, to 0x42e213a3ad048e899b89ea8cb11d21bc97b84748, succeeded"
+ }
+]

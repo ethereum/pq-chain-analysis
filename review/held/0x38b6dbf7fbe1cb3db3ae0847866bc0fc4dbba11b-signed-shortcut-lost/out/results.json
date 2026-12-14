@@ -1,0 +1,92 @@
+[
+ {
+  "id": "name",
+  "says": "the LP token's name is RLUSD/EURC",
+  "status": "ok",
+  "found": "RLUSD/EURC"
+ },
+ {
+  "id": "permit-fn",
+  "says": "the code has the permit function",
+  "status": "ok",
+  "found": "0xd505accf present"
+ },
+ {
+  "id": "recover",
+  "says": "permit reverts unless the ECDSA-recovered address is the holder named in the call",
+  "status": "ok",
+  "found": "CurveTwocryptoOptimized.vy lines 1406-1406: assert ecrecover(digest, _v, _r, _s) == _owner # dev: invalid signature"
+ },
+ {
+  "id": "approve",
+  "says": "approve sets the caller's own allowance with no signature",
+  "status": "ok",
+  "found": "CurveTwocryptoOptimized.vy lines 1361-1361: self._approve(msg.sender, _spender, _value)"
+ },
+ {
+  "id": "no-1271",
+  "says": "the code holds no ERC-1271 isValidSignature selector",
+  "status": "ok",
+  "found": "absent in 18,355 bytes"
+ },
+ {
+  "id": "no-1271-legacy",
+  "says": "the code holds no legacy isValidSignature selector",
+  "status": "ok",
+  "found": "absent in 18,355 bytes"
+ },
+ {
+  "id": "mint",
+  "says": "add_liquidity mints LP tokens to the depositor's receiver",
+  "status": "ok",
+  "found": "CurveTwocryptoOptimized.vy lines 542-542: self.mint(receiver, d_token)"
+ },
+ {
+  "id": "burn",
+  "says": "remove_liquidity burns the caller's own LP tokens to pay out its share",
+  "status": "ok",
+  "found": "CurveTwocryptoOptimized.vy lines 595-595: self.burnFrom(msg.sender, _amount) # ---- reducing it with self.burnFrom."
+ },
+ {
+  "id": "refill",
+  "says": "add_liquidity has a branch that refills an empty pool",
+  "status": "ok",
+  "found": "CurveTwocryptoOptimized.vy lines 549-556: # (re)instatiating an empty pool: self.D = D self.virtual_price = 10**18 self.xcp_profit = 10**18 self.xcp_profit_a = 10"
+ },
+ {
+  "id": "supply",
+  "says": "the LP token supply is 0",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "bal-rlusd",
+  "says": "the pool holds 0 RLUSD",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "bal-eurc",
+  "says": "the pool holds 0 EURC",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "last-ts",
+  "says": "the pool's last price update has timestamp 1772105183",
+  "status": "ok",
+  "found": "1772105183"
+ },
+ {
+  "id": "last-swap",
+  "says": "five TokenExchange events in blocks 24,539,800 to 24,541,799",
+  "status": "ok",
+  "found": "5 logs in blocks 24,539,800 to 24,541,799, the last in block 24,540,783"
+ },
+ {
+  "id": "last-swap-tx",
+  "says": "the swap transaction called a router and succeeded",
+  "status": "ok",
+  "found": "block 24,540,783, to 0x42e213a3ad048e899b89ea8cb11d21bc97b84748, succeeded"
+ }
+]

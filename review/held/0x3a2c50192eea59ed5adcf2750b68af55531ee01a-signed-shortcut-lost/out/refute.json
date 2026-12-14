@@ -1,0 +1,49 @@
+{
+ "cold_read": {
+  "what_is_wrong": "The gauge token's permit accepts only an ECDSA signature recovering to the owner, so a holder whose account takes real code can no longer use permit.",
+  "how_bad": "A migration notice (INFORMATIONAL): only the signed shortcut is lost; approve still sets the same allowance, and nobody holds the token at this block.",
+  "whose_money": "Users' own gauge deposits (LP tokens they deposit and withdraw); the address holds $0 at this block.",
+  "what_can_the_team_do": "Tell holders that permit stops for accounts with real code and that approve works instead."
+ },
+ "parts": [
+  {"part": "what-1", "holds": true, "why": "LiquidityGaugeV6.vy permit, lines 534-580: the only check is line 573 ecrecover(digest,v,r,s) == _owner; the ERC1271 interface is declared (line 28) but never called, and the selector is absent from the runtime code", "checks": ["permit-ecdsa", "no-1271"]},
+  {"part": "what-2", "holds": true, "why": "approve (line 527) sets allowance[msg.sender][_spender] with no signature, so an account with code that sends its own call keeps it; a 7702-delegated EOA still recovers under the change", "checks": ["approve-direct", "permit-ecdsa"]},
+  {"part": "what-3", "holds": true, "why": "permit has no pause or kill check at all (lines 534-580); is_killed is false and totalSupply is 0 at the block, so no holder exists", "checks": ["supply-zero", "not-killed"]},
+  {"part": "evidence-1", "holds": true, "why": "Line 573 and the absent 0x1626ba7e selector", "checks": ["permit-ecdsa", "no-1271"]},
+  {"part": "evidence-2", "holds": true, "why": "Line 527 of approve", "checks": ["approve-direct"]},
+  {"part": "title", "holds": true, "why": "Curve.Fi authored source (line 6) and the on-chain name 'Curve.fi yETH stETH Gauge Deposit'; permit is the lost path", "checks": ["name-curve"]},
+  {"part": "justification", "holds": true, "why": "Only permit uses ecrecover; approve gives the same allowance directly", "checks": ["permit-ecdsa", "approve-direct"]},
+  {"part": "severity", "holds": true, "why": "Breaks only if a holder moves its account to code; no fixed gas in the code (no raw_call with gas), so INFORMATIONAL per the migration-notice rubric", "checks": ["permit-ecdsa"]},
+  {"part": "pattern", "holds": true, "why": "A signed shortcut (permit) beside a direct call (approve): PQ-19 per patterns.md", "checks": ["approve-direct"]},
+  {"part": "action", "holds": true, "why": "approve and increaseAllowance are open to any holder by direct call", "checks": ["approve-direct"]},
+  {"part": "whose", "holds": true, "why": "Gauge balances are users' deposited LP tokens: deposit takes LP from the depositor (line 430) and withdraw returns it to the holder (line 459); ETH held is 0 and value is $0", "checks": ["deposit-users", "eth-zero"]}
+ ],
+ "attempts": {
+  "erc1271": {"result": "tried-holds", "note": "IERC1271 is declared but permit never calls it; the selector 0x1626ba7e is absent from the runtime code", "checks": ["no-1271"]},
+  "unused-implementation": {"result": "tried-holds", "note": "A deployed gauge with its own lp_token set (yETH/stETH LP) and its own name; not a blueprint; scan.implementation_of is empty", "checks": ["lp-token"]},
+  "key-state": {"result": "does-not-apply", "note": "No stored key: the recovered address is compared with _owner, the holder named in the call"},
+  "setter": {"result": "tried-holds", "note": "The card names approve as the alternative; line 527 sets the caller's allowance", "checks": ["approve-direct"]},
+  "path-closed": {"result": "tried-holds", "note": "permit has no pause or kill check; the gauge is not killed and anyone can deposit and so become a holder", "checks": ["not-killed", "permit-ecdsa"]},
+  "direct-path": {"result": "tried-holds", "note": "approve sets the same allowance with a direct call", "checks": ["approve-direct"]},
+  "rechecked-later": {"result": "does-not-apply", "note": "permit is checked once at submission and sets an allowance; no signature is stored or rechecked later"},
+  "taken-back": {"result": "does-not-apply", "note": "Not a rated PQ-15 finding; a notice"},
+  "wrong-code": {"result": "tried-holds", "note": "Verified source at this address, LiquidityGaugeV6.vy; line 573 read from it", "checks": ["permit-ecdsa"]},
+  "value-whose": {"result": "tried-holds", "note": "ETH 0, LP held 0, totalSupply 0: $0; one copy only; users' deposits by deposit/withdraw", "checks": ["eth-zero", "supply-zero", "deposit-users"]},
+  "children": {"result": "does-not-apply", "note": "permit is checked in this contract itself; it deploys nothing"},
+  "gas": {"result": "does-not-apply", "note": "Not a gas finding; ecrecover is a plain builtin call with no fixed gas"},
+  "breaks-by-itself": {"result": "tried-holds", "note": "permit forwards all gas to ecrecover (Vyper builtin, no gas constant); a holder without code still recovers, so nothing fails with nobody migrating", "checks": ["permit-ecdsa"]}
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {"id": "permit-ecdsa", "source": "0x3a2c50192eea59ed5adcf2750b68af55531ee01a", "file": "LiquidityGaugeV6.vy", "line": 573, "has": "assert ecrecover(digest, _v, _r, _s) == _owner", "says": "permit accepts only an ECDSA recovery equal to the owner"},
+  {"id": "no-1271", "bytecode": "0x3a2c50192eea59ed5adcf2750b68af55531ee01a", "has": "1626ba7e", "absent": true, "says": "the ERC-1271 selector is not in the runtime code"},
+  {"id": "approve-direct", "source": "0x3a2c50192eea59ed5adcf2750b68af55531ee01a", "file": "LiquidityGaugeV6.vy", "line": 527, "has": "self.allowance[msg.sender][_spender] = _value", "says": "approve sets the caller's allowance with no signature"},
+  {"id": "deposit-users", "source": "0x3a2c50192eea59ed5adcf2750b68af55531ee01a", "file": "LiquidityGaugeV6.vy", "line": 430, "has": "ERC20(self.lp_token).transferFrom(msg.sender, self, _value)", "says": "deposits are LP tokens taken from users"},
+  {"id": "supply-zero", "call": "0x3a2c50192eea59ed5adcf2750b68af55531ee01a", "fn": "totalSupply()(uint256)", "is": 0, "says": "no gauge token is held at the block"},
+  {"id": "not-killed", "call": "0x3a2c50192eea59ed5adcf2750b68af55531ee01a", "fn": "is_killed()(bool)", "is": false, "says": "the gauge is not killed"},
+  {"id": "eth-zero", "call": "0xcA11bde05977b3631167028862bE2a173976CA11", "fn": "getEthBalance(address)(uint256)", "args": ["0x3a2c50192eea59ed5adcf2750b68af55531ee01a"], "is": 0, "says": "the gauge holds no ETH"},
+  {"id": "lp-token", "call": "0x3a2c50192eea59ed5adcf2750b68af55531ee01a", "fn": "lp_token()(address)", "is": "0xd3f423038c55333d99b5c053113d73adb694eb16", "says": "the gauge is initialized with its own LP token"},
+  {"id": "name-curve", "call": "0x3a2c50192eea59ed5adcf2750b68af55531ee01a", "fn": "name()(string)", "is": "Curve.fi yETH stETH Gauge Deposit", "says": "the on-chain name is a Curve gauge"}
+ ]
+}

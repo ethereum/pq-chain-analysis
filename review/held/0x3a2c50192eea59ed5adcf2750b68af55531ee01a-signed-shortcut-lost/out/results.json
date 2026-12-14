@@ -1,0 +1,56 @@
+[
+ {
+  "id": "ecdsa",
+  "says": "permit accepts only a signature whose ECDSA recovery equals the owner",
+  "status": "ok",
+  "found": "LiquidityGaugeV6.vy lines 573-573: assert ecrecover(digest, _v, _r, _s) == _owner # dev: invalid signature"
+ },
+ {
+  "id": "no1271",
+  "says": "the runtime code holds no ERC-1271 isValidSignature selector",
+  "status": "ok",
+  "found": "absent in 10,725 bytes"
+ },
+ {
+  "id": "approve",
+  "says": "approve sets the caller's allowance with no signature",
+  "status": "ok",
+  "found": "LiquidityGaugeV6.vy lines 527-527: self.allowance[msg.sender][_spender] = _value"
+ },
+ {
+  "id": "deposit",
+  "says": "deposit takes LP tokens from the depositor into the gauge",
+  "status": "ok",
+  "found": "LiquidityGaugeV6.vy lines 430-430: ERC20(self.lp_token).transferFrom(msg.sender, self, _value)"
+ },
+ {
+  "id": "withdraw",
+  "says": "withdraw returns LP tokens to the holder who calls it",
+  "status": "ok",
+  "found": "LiquidityGaugeV6.vy lines 459-459: ERC20(self.lp_token).transfer(msg.sender, _value)"
+ },
+ {
+  "id": "killed",
+  "says": "the gauge is not killed",
+  "status": "ok",
+  "found": "False"
+ },
+ {
+  "id": "supply",
+  "says": "the gauge token's total supply is 0",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "lpheld",
+  "says": "the gauge holds 0 of its yETH/stETH LP token",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "lastcall",
+  "says": "the gauge emitted one SetGaugeManager event in block 26,302,213",
+  "status": "ok",
+  "found": "1 logs in blocks 26,302,213 to 26,302,213, the last in block 26,302,213"
+ }
+]

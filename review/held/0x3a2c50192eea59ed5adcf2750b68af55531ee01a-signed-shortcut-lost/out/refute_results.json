@@ -1,0 +1,56 @@
+[
+ {
+  "id": "permit-ecdsa",
+  "says": "permit accepts only an ECDSA recovery equal to the owner",
+  "status": "ok",
+  "found": "LiquidityGaugeV6.vy lines 573-573: assert ecrecover(digest, _v, _r, _s) == _owner # dev: invalid signature"
+ },
+ {
+  "id": "no-1271",
+  "says": "the ERC-1271 selector is not in the runtime code",
+  "status": "ok",
+  "found": "absent in 10,725 bytes"
+ },
+ {
+  "id": "approve-direct",
+  "says": "approve sets the caller's allowance with no signature",
+  "status": "ok",
+  "found": "LiquidityGaugeV6.vy lines 527-527: self.allowance[msg.sender][_spender] = _value"
+ },
+ {
+  "id": "deposit-users",
+  "says": "deposits are LP tokens taken from users",
+  "status": "ok",
+  "found": "LiquidityGaugeV6.vy lines 430-430: ERC20(self.lp_token).transferFrom(msg.sender, self, _value)"
+ },
+ {
+  "id": "supply-zero",
+  "says": "no gauge token is held at the block",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "not-killed",
+  "says": "the gauge is not killed",
+  "status": "ok",
+  "found": "False"
+ },
+ {
+  "id": "eth-zero",
+  "says": "the gauge holds no ETH",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "lp-token",
+  "says": "the gauge is initialized with its own LP token",
+  "status": "ok",
+  "found": "0xd3f423038c55333d99b5c053113d73adb694eb16"
+ },
+ {
+  "id": "name-curve",
+  "says": "the on-chain name is a Curve gauge",
+  "status": "ok",
+  "found": "Curve.fi yETH stETH Gauge Deposit"
+ }
+]

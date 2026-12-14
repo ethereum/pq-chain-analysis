@@ -1,0 +1,243 @@
+{
+ "cold_read": {
+  "what_is_wrong": "The Juicebox relay forwarder accepts a request only when an ECDSA signature recovers to the request's sender, so a user whose account takes real code can no longer have calls relayed for it.",
+  "how_bad": "A migration notice (INFORMATIONAL): only the relayed path is lost; the user still calls the target directly, so nothing is locked.",
+  "whose_money": "The card does not say whose money is concerned; it shows only that the forwarder holds $0. By implication users' own relayed actions, not pooled funds.",
+  "what_can_the_team_do": "Tell users to call Juicebox contracts directly instead of using signed relayed requests before moving their accounts to real code."
+ },
+ "parts": [
+  {
+   "part": "what-1",
+   "holds": true,
+   "why": "ERC2771Forwarder.sol lines 127 and 219-238: execute relays after _recoverForwardRequestSigner, which only calls tryRecoverCalldata (ECDSA); the contract inherits only EIP712 and Nonces, has no owner()/pause() selector, the EIP-712 domain name is Juicebox, and a relayed request succeeded at block 26,078,669, about 50 days before the pinned block",
+   "checks": [
+    "no-owner",
+    "no-pause",
+    "exec-public",
+    "used"
+   ]
+  },
+  {
+   "part": "what-2",
+   "holds": true,
+   "why": "Under the change ecrecover returns zero for an account with real code, tryRecover then reports InvalidSignature (ECDSA.sol 190-192) and _execute reverts with InvalidSigner; a 7702-delegated EOA still recovers. HomerunDeployer (the only target seen used) resolves the sender through ERC2771Context, which returns msg.sender for any caller other than the forwarder, so the same account calling launchFundFor or deployIncome directly is the same _msgSender",
+   "checks": [
+    "no-1271",
+    "target-launch",
+    "target-owner-check"
+   ]
+  },
+  {
+   "part": "evidence-1",
+   "holds": true,
+   "why": "Forwarder lines 208 and 235 and 272-274: ECDSA recovery only, compared with request.from, revert on mismatch; no ERC-1271 selector in the runtime code",
+   "checks": [
+    "no-1271"
+   ]
+  },
+  {
+   "part": "evidence-2",
+   "holds": true,
+   "why": "The tx 0x63cf35\u2026 goes to the forwarder; its inner call (selector 0x011fb19e) hits HomerunDeployer 0x19ce\u2026, which logged FundLaunched; launchFundFor is external with no caller gate and HomerunDeployer inherits OZ ERC2771Context, so direct calls work",
+   "checks": [
+    "used",
+    "target-launch"
+   ]
+  },
+  {
+   "part": "title",
+   "holds": true,
+   "why": "Relayed calls do stop for code accounts (ECDSA-only recovery), and the title names nothing more"
+  },
+  {
+   "part": "justification",
+   "holds": true,
+   "why": "Only the relayed path is lost: every function of the used target resolves the caller via ERC2771Context and accepts the same account's direct call; the forwarder holds nothing",
+   "checks": [
+    "eth0",
+    "target-owner-check"
+   ]
+  },
+  {
+   "part": "severity",
+   "holds": true,
+   "why": "Nothing breaks with nobody migrating: no fixed gas, recovery happens before the call with the sender's gas; loss needs a key holder to move to code, so a migration notice, INFORMATIONAL"
+  },
+  {
+   "part": "pattern",
+   "holds": true,
+   "why": "patterns.md PQ-19: a signed shortcut (relayed call) lost by a migrated signer while the direct call stays open; matches the code read"
+  },
+  {
+   "part": "action",
+   "holds": true,
+   "why": "Calling the Juicebox target directly gives the same _msgSender (ERC2771Context fallback), so telling users to call directly before migrating is a correct and sufficient step",
+   "checks": [
+    "target-launch"
+   ]
+  },
+  {
+   "part": "whose",
+   "holds": false,
+   "why": "The card is marked confirmed but states no whose (value.whose empty, no check backs it); the forwarder holds 0 ETH and only relays each signer's own call and value, so it should say users, backed by a check",
+   "checks": [
+    "eth0"
+   ]
+  }
+ ],
+ "attempts": {
+  "erc1271": {
+   "result": "tried-holds",
+   "note": "The forwarder's _recoverForwardRequestSigner uses only ECDSA tryRecoverCalldata; the ERC-1271 selector 1626ba7e is not in the runtime code",
+   "checks": [
+    "no-1271"
+   ]
+  },
+  "unused-implementation": {
+   "result": "does-not-apply",
+   "note": "The address is the forwarder itself, not a proxy implementation (EIP-1967 slot empty), and was called directly at block 26,078,669",
+   "checks": []
+  },
+  "key-state": {
+   "result": "does-not-apply",
+   "note": "No stored key: the recovered address is compared with request.from, the user named in each request"
+  },
+  "setter": {
+   "result": "tried-holds",
+   "note": "The card names no setter; the forwarder has no owner or pause function, so nobody can change it, as the card says",
+   "checks": [
+    "no-owner",
+    "no-pause"
+   ]
+  },
+  "path-closed": {
+   "result": "tried-holds",
+   "note": "execute is public with no gate and the target still trusts the forwarder at the pinned block; the path was used about 50 days before it",
+   "checks": [
+    "exec-public",
+    "used"
+   ]
+  },
+  "direct-path": {
+   "result": "tried-holds",
+   "note": "HomerunDeployer (the only target seen used) inherits OZ ERC2771Context, whose _msgSender returns msg.sender for any caller but the forwarder; launchFundFor is external with no caller gate and deployIncome only requires _msgSender to own the FUND, which the owner calling directly satisfies. No function requires msg.sender == forwarder. Other Juicebox contracts that may trust the forwarder are not listed in the dossier; the only one seen used is this one",
+   "checks": [
+    "target-launch",
+    "target-owner-check"
+   ]
+  },
+  "rechecked-later": {
+   "result": "tried-holds",
+   "note": "A relayer holding a signed request is owed nothing by the forwarder (no payment to the relayer in the code), and the signer can already void a pending request by executing another with the same nonce, since execute is open to anyone; so no PQ-15",
+   "checks": [
+    "exec-public"
+   ]
+  },
+  "taken-back": {
+   "result": "does-not-apply",
+   "note": "The card is a notice, not a rated PQ-15 finding"
+  },
+  "wrong-code": {
+   "result": "tried-holds",
+   "note": "The verified source at this address is OZ v5.6 ERC2771Forwarder; the card's checks cite that source at this address and the runtime code lacks ERC-1271",
+   "checks": [
+    "no-1271"
+   ]
+  },
+  "value-whose": {
+   "result": "tried-holds",
+   "note": "The forwarder holds 0 ETH at the pinned block; it only passes msg.value through in the same call, and has no copies",
+   "checks": [
+    "eth0"
+   ]
+  },
+  "children": {
+   "result": "does-not-apply",
+   "note": "The forwarder deploys nothing; the signature check is here, and the targets only read the appended sender"
+  },
+  "gas": {
+   "result": "does-not-apply",
+   "note": "Not a gas finding; the recovery runs with all remaining gas before the relayed call"
+  },
+  "breaks-by-itself": {
+   "result": "tried-holds",
+   "note": "No gas constant on the recovery path (tryRecoverCalldata with gas()); request.gas only bounds the inner call, and a relayer's tx gas limit is the sender's choice; scan lists no fixed recovery gas (ec_gas_const null)",
+   "checks": [
+    "exec-public"
+   ]
+  }
+ },
+ "verdict": "disagree",
+ "objections": [
+  "whose: empty on a confirmed card with no check behind it; it should be users (the forwarder holds nothing and relays only the signer's own act), backed by a check such as the 0 ETH balance and the execute source"
+ ],
+ "checks": [
+  {
+   "id": "no-1271",
+   "bytecode": "0x3ba60b60933916a7c87d0860dcee62a0ce34e3e2",
+   "has": "1626ba7e",
+   "absent": true,
+   "says": "the ERC-1271 selector is not in the forwarder's code"
+  },
+  {
+   "id": "no-owner",
+   "selector": "0x3ba60b60933916a7c87d0860dcee62a0ce34e3e2",
+   "fn": "owner()",
+   "absent": true,
+   "says": "no owner() in the forwarder"
+  },
+  {
+   "id": "no-pause",
+   "selector": "0x3ba60b60933916a7c87d0860dcee62a0ce34e3e2",
+   "fn": "pause()",
+   "absent": true,
+   "says": "no pause() in the forwarder"
+  },
+  {
+   "id": "exec-public",
+   "source": "0x3ba60b60933916a7c87d0860dcee62a0ce34e3e2",
+   "file": "node_modules/@openzeppelin/contracts/metatx/ERC2771Forwarder.sol",
+   "line": 127,
+   "has": "function execute(ForwardRequestData calldata request) public payable virtual {",
+   "says": "execute is public with no caller gate"
+  },
+  {
+   "id": "used",
+   "logs": "0x3ba60b60933916a7c87d0860dcee62a0ce34e3e2",
+   "topic": "0x842fb24a83793558587a3dab2be7674da4a51d09c5542d6dd354e5d0ea70813c",
+   "from": 26078000,
+   "to": 26079000,
+   "count": 1,
+   "says": "one ExecutedForwardRequest in the window around the last relayed request"
+  },
+  {
+   "id": "eth0",
+   "call": "0xcA11bde05977b3631167028862bE2a173976CA11",
+   "fn": "getEthBalance(address)(uint256)",
+   "args": [
+    "0x3ba60b60933916a7c87d0860dcee62a0ce34e3e2"
+   ],
+   "is": 0,
+   "says": "the forwarder holds no ETH"
+  },
+  {
+   "id": "target-launch",
+   "source": "0x19ce092bc3f9662e40c4670c68ff03c8322d0e76",
+   "file": "src/HomerunDeployer.sol",
+   "lines": [
+    348,
+    361
+   ],
+   "has": "function launchFundFor(",
+   "says": "launchFundFor is an external function of the target with no caller gate"
+  },
+  {
+   "id": "target-owner-check",
+   "source": "0x19ce092bc3f9662e40c4670c68ff03c8322d0e76",
+   "file": "src/HomerunDeployer.sol",
+   "line": 295,
+   "has": "PROJECTS.ownerOf(fundProjectId) != _msgSender()",
+   "says": "deployIncome gates on _msgSender, which the owner's direct call satisfies"
+  }
+ ]
+}

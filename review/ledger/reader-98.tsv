@@ -309,3 +309,92 @@ at	key	who	step	outcome	detail
 2026-12-14T08:43:55Z	signed-shortcut-lost|0x3422079e3d4e04f8a10c65ca4ff4a222457fdd68	reader-98	file	re-rated	findings/liquiditygaugev6-3422079e-signed-shortcut-lost.md
 2026-12-14T08:43:55Z	signed-shortcut-lost|0x3437244767ac5bd44c4673c683a7d945f5894450	reader-98	file	re-rated	findings/contract-34372447-signed-shortcut-lost.md
 2026-12-14T08:43:55Z	signed-shortcut-lost|0x34454efbba74f4637f8378d8f282ed54841267e1	reader-98	file	re-rated	findings/liquiditygaugev6-34454efb-signed-shortcut-lost.md
+2026-12-14T08:46:09Z	signed-shortcut-lost|0x3461c04df342eec0d89e8481396d85075aab3214	a-3461c04d	author	finding	confirmed INFORMATIONAL PQ-19 as liquiditygaugev6-3461c04d-signed-shortcut-lost
+2026-12-14T08:46:20Z	signed-shortcut-lost|0x34b3a436eefab94cf95dfe20700c43330a5208e7	a-34b3a436	author	finding	confirmed INFORMATIONAL PQ-19 as liquiditygaugev6-34b3a436-signed-shortcut-lost
+2026-12-14T08:46:23Z	signed-shortcut-lost|0x35c16314d6ee4753289e5cc15a5c5e1dd4ead345	a-35c16314	author	finding	confirmed INFORMATIONAL PQ-19 as pendlelooksstakingsy-35c16314-signed-shortcut-lost
+2026-12-14T08:46:34Z	signed-shortcut-lost|0x36152aa234fcf97b5c14fc6d4893fc0da5328bd2	a-36152aa2	author	finding	confirmed INFORMATIONAL PQ-19 as liquiditygaugev6-36152aa2-signed-shortcut-lost
+2026-12-14T08:47:02Z	signed-shortcut-lost|0x3787b80907ff66e5f9d4c34a3c6ade9328407ebe	a-3787b809	author	finding	candidate INFORMATIONAL PQ-19 as contract-3787b809-signed-shortcut-lost
+2026-12-14T08:48:50Z	signed-shortcut-lost|0x36d0dff9b1c119b9489947bf12306c689d3fc3b2	a-36d0dff9	author	finding	candidate INFORMATIONAL PQ-19 as contract-36d0dff9-signed-shortcut-lost
+2026-12-14T08:52:11Z	signed-shortcut-lost|0x3787b80907ff66e5f9d4c34a3c6ade9328407ebe	r-3787b809	refuter	agree	
+2026-12-14T08:52:12Z	signed-shortcut-lost|0x36152aa234fcf97b5c14fc6d4893fc0da5328bd2	r-36152aa2	refuter	agree	
+2026-12-14T08:52:13Z	signed-shortcut-lost|0x3461c04df342eec0d89e8481396d85075aab3214	r-3461c04d	refuter	agree	
+2026-12-14T08:52:32Z	signed-shortcut-lost|0x35c16314d6ee4753289e5cc15a5c5e1dd4ead345	r-35c16314	refuter	agree	
+2026-12-14T08:52:44Z	signed-shortcut-lost|0x34b3a436eefab94cf95dfe20700c43330a5208e7	r-34b3a436	refuter	agree	
+2026-12-14T08:52:57Z	signed-shortcut-lost|0x3787b80907ff66e5f9d4c34a3c6ade9328407ebe	reader-98	reader	re-rated	Study LOW to INFORMATIONAL: ECDSA-only permit with no ERC-1271 path, direct approve open; the refuter agrees with no objections.
+2026-12-14T08:53:04Z	signed-shortcut-lost|0x36152aa234fcf97b5c14fc6d4893fc0da5328bd2	reader-98	reader	re-rated	Study LOW to INFORMATIONAL: ECDSA-only permit with no ERC-1271 path, direct approve open; the refuter agrees with no objections.
+2026-12-14T08:53:10Z	signed-shortcut-lost|0x3461c04df342eec0d89e8481396d85075aab3214	reader-98	reader	re-rated	Study LOW to INFORMATIONAL: ECDSA-only permit with no ERC-1271 path, direct approve open; the refuter agrees with no objections.
+2026-12-14T08:53:14Z	signed-shortcut-lost|0x36d0dff9b1c119b9489947bf12306c689d3fc3b2	r-36d0dff9	refuter	agree	
+2026-12-14T08:53:16Z	signed-shortcut-lost|0x35c16314d6ee4753289e5cc15a5c5e1dd4ead345	reader-98	reader	re-rated	Study LOW to INFORMATIONAL: ECDSA-only permit with no ERC-1271 path, direct approve open; the refuter agrees with no objections.
+2026-12-14T08:53:36Z	signed-shortcut-lost|0x34b3a436eefab94cf95dfe20700c43330a5208e7	reader-98	reader	re-rated	Study LOW to INFORMATIONAL: ECDSA-only permit with no ERC-1271 path, direct approve open; the refuter agrees with no objections.
+2026-12-14T08:53:41Z	signed-shortcut-lost|0x36d0dff9b1c119b9489947bf12306c689d3fc3b2	reader-98	reader	re-rated	Study LOW to INFORMATIONAL: ECDSA-only permit with no ERC-1271 path, direct approve open; the refuter agrees with no objections.
+2026-12-14T08:53:50Z	signed-shortcut-lost|0x37a528b28062096d994a0569db6be5a0550165de	reader-98	take		
+2026-12-14T08:53:50Z	signed-shortcut-lost|0x37f1acc4367d5c47a839b3622759eff82b8b41ff	reader-98	take		
+2026-12-14T08:53:50Z	signed-shortcut-lost|0x38b6dbf7fbe1cb3db3ae0847866bc0fc4dbba11b	reader-98	take		
+2026-12-14T08:53:50Z	signed-shortcut-lost|0x38da9b5a4af9b95ab8dd2165ffa21eabe4d2435a	reader-98	take		
+2026-12-14T08:53:50Z	signed-shortcut-lost|0x39393b14a595e1dcf54838be6de9b3994dbe703f	reader-98	take		
+2026-12-14T08:53:50Z	signed-shortcut-lost|0x39941308cbb3e258b2d4ff24dca6e70c566c7180	reader-98	take		
+2026-12-14T08:57:43Z	signed-shortcut-lost|0x37a528b28062096d994a0569db6be5a0550165de	a-37a528b2	author	not-affected	not-affected
+2026-12-14T08:57:53Z	signed-shortcut-lost|0x39393b14a595e1dcf54838be6de9b3994dbe703f	a-39393b14	author	not-affected	not-affected
+2026-12-14T08:58:21Z	signed-shortcut-lost|0x38da9b5a4af9b95ab8dd2165ffa21eabe4d2435a	a-38da9b5a	author	finding	confirmed INFORMATIONAL PQ-19 as liquiditygaugev6-38da9b5a-signed-shortcut-lost
+2026-12-14T08:58:35Z	signed-shortcut-lost|0x39941308cbb3e258b2d4ff24dca6e70c566c7180	a-39941308	author	finding	confirmed INFORMATIONAL PQ-19 as liquiditygaugev6-39941308-signed-shortcut-lost
+2026-12-14T08:59:06Z	signed-shortcut-lost|0x37f1acc4367d5c47a839b3622759eff82b8b41ff	a-37f1acc4	author	not-affected	not-affected
+2026-12-14T08:59:46Z	signed-shortcut-lost|0x38b6dbf7fbe1cb3db3ae0847866bc0fc4dbba11b	a-38b6dbf7	author	finding	confirmed INFORMATIONAL PQ-19 as curvetwocryptooptimized-38b6dbf7-signed-shortcut-lost
+2026-12-14T09:00:53Z	signed-shortcut-lost|0xf03387d8d0ff326ab586a58e0ab4121d106147df	reader-98	add		Added in review: the clone (Unbuttoned AAVE AMPL) of UnbuttonToken template 0x37a528b2 made by factory 0x75ff649d; its permit runs here
+2026-12-14T09:02:35Z	signed-shortcut-lost|0x39941308cbb3e258b2d4ff24dca6e70c566c7180	r-39941308	refuter	agree	
+2026-12-14T09:03:00Z	signed-shortcut-lost|0x38da9b5a4af9b95ab8dd2165ffa21eabe4d2435a	r-38da9b5a	refuter	agree	
+2026-12-14T09:03:01Z	signed-shortcut-lost|0x37a528b28062096d994a0569db6be5a0550165de	r-37a528b2	refuter	agree	
+2026-12-14T09:03:28Z	signed-shortcut-lost|0x38b6dbf7fbe1cb3db3ae0847866bc0fc4dbba11b	r-38b6dbf7	refuter	agree	
+2026-12-14T09:03:29Z	signed-shortcut-lost|0x39393b14a595e1dcf54838be6de9b3994dbe703f	r-39393b14	refuter	agree	
+2026-12-14T09:04:48Z	signed-shortcut-lost|0x37f1acc4367d5c47a839b3622759eff82b8b41ff	r-37f1acc4	refuter	agree	
+2026-12-14T09:05:40Z	signed-shortcut-lost|0x39941308cbb3e258b2d4ff24dca6e70c566c7180	reader-98	reader	re-rated	Study LOW to INFORMATIONAL: ECDSA-only permit with no ERC-1271 path, direct approve open; the refuter agrees with no objections.
+2026-12-14T09:05:40Z	signed-shortcut-lost|0x46447cb2c4050f5a298bf981282186cf530435bf	reader-98	add		Added in review: a beacon proxy of beacon 0xf5dd062e, which once ran 0x37f1acc4 and now runs 0x41243249 (permit, no ERC-1271 selector); its permit runs here
+2026-12-14T09:05:41Z	signed-shortcut-lost|0xef20685fbacf651b82d17972e6b8f6ecf3a5f283	reader-98	add		Added in review: a beacon proxy of beacon 0xf5dd062e, which once ran 0x37f1acc4 and now runs 0x41243249 (permit, no ERC-1271 selector); its permit runs here
+2026-12-14T09:05:52Z	signed-shortcut-lost|0x38da9b5a4af9b95ab8dd2165ffa21eabe4d2435a	reader-98	reader	re-rated	Study LOW to INFORMATIONAL: ECDSA-only permit with no ERC-1271 path, direct approve open; the refuter agrees with no objections.
+2026-12-14T09:05:58Z	signed-shortcut-lost|0x38b6dbf7fbe1cb3db3ae0847866bc0fc4dbba11b	reader-98	reader	re-rated	Study LOW to INFORMATIONAL: ECDSA-only permit with no ERC-1271 path, direct approve open; the refuter agrees with no objections.
+2026-12-14T09:07:54Z	signed-shortcut-lost|0x39393b14a595e1dcf54838be6de9b3994dbe703f	r-39393b14-2	refuter	agree	
+2026-12-14T09:07:55Z	signed-shortcut-lost|0x37a528b28062096d994a0569db6be5a0550165de	r-37a528b2-2	refuter	agree	
+2026-12-14T09:08:58Z	signed-shortcut-lost|0x37a528b28062096d994a0569db6be5a0550165de	reader-98	reader	removed	UnbuttonToken template, never initialized (slot 0, supply, ETH zero); its only clone 0xf03387d8 is added as its own row. Two refuters agreed.
+2026-12-14T09:08:59Z	signed-shortcut-lost|0x39393b14a595e1dcf54838be6de9b3994dbe703f	reader-98	reader	removed	Aave V3 fund adaptor: no permit, DOMAIN_SEPARATOR or ERC-1271 in the code and no call to the ecrecover precompile. Not affected; two refuters agreed.
+2026-12-14T09:09:11Z	signed-shortcut-lost|0x37f1acc4367d5c47a839b3622759eff82b8b41ff	r-37f1acc4-2	refuter	agree	
+2026-12-14T09:10:27Z	signed-shortcut-lost|0x37f1acc4367d5c47a839b3622759eff82b8b41ff	reader-98	reader	removed	Retired strategy implementation: initializers disabled, owner, router and shares zero; its beacon 0xf5dd062e now runs 0x41243249, and the beacon's two proxies are added as rows. Two refuters agreed.
+2026-12-14T09:11:24Z	signed-shortcut-lost|0x3a1edf12445b3329485c486467fa0789dd3c01bc	reader-98	take		
+2026-12-14T09:11:24Z	signed-shortcut-lost|0x3a2c50192eea59ed5adcf2750b68af55531ee01a	reader-98	take		
+2026-12-14T09:11:24Z	signed-shortcut-lost|0x3b3582dffbd790f5cbd71d60d749b8b1e92d9406	reader-98	take		
+2026-12-14T09:11:24Z	signed-shortcut-lost|0x3ba60b60933916a7c87d0860dcee62a0ce34e3e2	reader-98	take		
+2026-12-14T09:11:24Z	signed-shortcut-lost|0x3ba9d8792fa703ea21b6120e675aa34bda836aeb	reader-98	take		
+2026-12-14T09:11:24Z	signed-shortcut-lost|0x3bf4c5464d70eb0f13fbdf241e72d0a067c5b40c	reader-98	take		
+2026-12-14T09:15:29Z	signed-shortcut-lost|0x3ba9d8792fa703ea21b6120e675aa34bda836aeb	a-3ba9d879	author	finding	confirmed INFORMATIONAL PQ-19 as liquiditygaugev6-3ba9d879-signed-shortcut-lost
+2026-12-14T09:15:32Z	signed-shortcut-lost|0x3bf4c5464d70eb0f13fbdf241e72d0a067c5b40c	a-3bf4c546	author	finding	confirmed INFORMATIONAL PQ-19 as liquiditygaugev6-3bf4c546-signed-shortcut-lost
+2026-12-14T09:15:33Z	signed-shortcut-lost|0x3a2c50192eea59ed5adcf2750b68af55531ee01a	a-3a2c5019	author	finding	confirmed INFORMATIONAL PQ-19 as liquiditygaugev6-3a2c5019-signed-shortcut-lost
+2026-12-14T09:15:51Z	signed-shortcut-lost|0x3a1edf12445b3329485c486467fa0789dd3c01bc	a-3a1edf12	author	finding	confirmed INFORMATIONAL PQ-19 as liquiditygaugev6-3a1edf12-signed-shortcut-lost
+2026-12-14T09:16:10Z	signed-shortcut-lost|0x3ba60b60933916a7c87d0860dcee62a0ce34e3e2	a-3ba60b60	author	finding	confirmed INFORMATIONAL PQ-19 as erc2771forwarder-3ba60b60-signed-shortcut-lost
+2026-12-14T09:16:11Z	signed-shortcut-lost|0x3b3582dffbd790f5cbd71d60d749b8b1e92d9406	a-3b3582df	author	finding	confirmed INFORMATIONAL PQ-19 as liquiditygaugev6-3b3582df-signed-shortcut-lost
+2026-12-14T09:18:17Z	signed-shortcut-lost|0x3a2c50192eea59ed5adcf2750b68af55531ee01a	r-3a2c5019	refuter	agree	
+2026-12-14T09:18:18Z	signed-shortcut-lost|0x3b3582dffbd790f5cbd71d60d749b8b1e92d9406	r-3b3582df	refuter	agree	
+2026-12-14T09:18:25Z	signed-shortcut-lost|0x3a1edf12445b3329485c486467fa0789dd3c01bc	r-3a1edf12	refuter	agree	
+2026-12-14T09:18:39Z	signed-shortcut-lost|0x3bf4c5464d70eb0f13fbdf241e72d0a067c5b40c	r-3bf4c546	refuter	agree	
+2026-12-14T09:19:05Z	signed-shortcut-lost|0x3ba9d8792fa703ea21b6120e675aa34bda836aeb	r-3ba9d879	refuter	agree	
+2026-12-14T09:20:15Z	signed-shortcut-lost|0x3ba60b60933916a7c87d0860dcee62a0ce34e3e2	r-3ba60b60	refuter	disagree	whose: empty on a confirmed card with no check behind it; it should be users (the forwarder holds nothing and relays only the signer's own act), backed by a check such as the 0 ETH balance and the execute source
+2026-12-14T09:20:37Z	signed-shortcut-lost|0x3a2c50192eea59ed5adcf2750b68af55531ee01a	reader-98	reader	re-rated	Study LOW to INFORMATIONAL: Curve gauge permit is ECDSA-only (ERC-1271 declared but never called), direct approve open; the refuter agrees with no objections.
+2026-12-14T09:20:42Z	signed-shortcut-lost|0x3b3582dffbd790f5cbd71d60d749b8b1e92d9406	reader-98	reader	re-rated	Study LOW to INFORMATIONAL: Curve gauge permit is ECDSA-only (ERC-1271 declared but never called), direct approve open; the refuter agrees with no objections.
+2026-12-14T09:20:49Z	signed-shortcut-lost|0x3a1edf12445b3329485c486467fa0789dd3c01bc	reader-98	reader	re-rated	Study LOW to INFORMATIONAL: Curve gauge permit is ECDSA-only (ERC-1271 declared but never called), direct approve open; the refuter agrees with no objections.
+2026-12-14T09:20:54Z	signed-shortcut-lost|0x3bf4c5464d70eb0f13fbdf241e72d0a067c5b40c	reader-98	reader	re-rated	Study LOW to INFORMATIONAL: Curve gauge permit is ECDSA-only (ERC-1271 declared but never called), direct approve open; the refuter agrees with no objections.
+2026-12-14T09:21:00Z	signed-shortcut-lost|0x3ba9d8792fa703ea21b6120e675aa34bda836aeb	reader-98	reader	re-rated	Study LOW to INFORMATIONAL: Curve gauge permit is ECDSA-only (ERC-1271 declared but never called), direct approve open; the refuter agrees with no objections.
+2026-12-14T09:21:06Z	signed-shortcut-lost|0x3ba60b60933916a7c87d0860dcee62a0ce34e3e2	reader-98	reader	re-rated	Study LOW to INFORMATIONAL: ERC2771Forwarder relays only ECDSA-signed requests (no ERC-1271); the same sender keeps the direct call. The refuter's one objection (whose empty) is resolved by the rule of #2573: at value.usd 0 whose may stay empty.
+2026-12-14T09:21:25Z	signed-shortcut-lost|0x3c8542d9ca68a4709959b984d94d74a27a6644af	reader-98	take		
+2026-12-14T09:21:25Z	signed-shortcut-lost|0x3cde234dc3afcf3d5db9354c9a44d06f863a0c4b	reader-98	take		
+2026-12-14T09:21:25Z	signed-shortcut-lost|0x3d2224b431c359b2876858436d3a94db777adec7	reader-98	take		
+2026-12-14T09:21:25Z	signed-shortcut-lost|0x3d59052dea0e0ffd9b8a59a6fae13ec037850155	reader-98	take		
+2026-12-14T09:21:25Z	signed-shortcut-lost|0x3db8e7a9d8f3784feb9369512e2c0ced0d8c69da	reader-98	take		
+2026-12-14T09:21:25Z	signed-shortcut-lost|0x3e55896d74f3cf67c92ce56d198e992ac2356541	reader-98	take		
+2026-12-14T09:25:36Z	signed-shortcut-lost|0x3c8542d9ca68a4709959b984d94d74a27a6644af	a-3c8542d9	author	finding	confirmed INFORMATIONAL PQ-19 as liquiditygaugev6-3c8542d9-signed-shortcut-lost
+2026-12-14T09:26:04Z	signed-shortcut-lost|0x3cde234dc3afcf3d5db9354c9a44d06f863a0c4b	a-3cde234d	author	finding	candidate INFORMATIONAL PQ-19 as aircraftinsignia-3cde234d-signed-shortcut-lost
+2026-12-14T09:26:14Z	signed-shortcut-lost|0x3d2224b431c359b2876858436d3a94db777adec7	a-3d2224b4	author	finding	confirmed INFORMATIONAL PQ-19 as guracorp-3d2224b4-signed-shortcut-lost
+2026-12-14T09:26:29Z	signed-shortcut-lost|0x3e55896d74f3cf67c92ce56d198e992ac2356541	a-3e55896d	author	finding	confirmed INFORMATIONAL PQ-19 as liquiditygaugev6-3e55896d-signed-shortcut-lost
+2026-12-14T09:26:50Z	signed-shortcut-lost|0x3d59052dea0e0ffd9b8a59a6fae13ec037850155	a-3d59052d	author	finding	confirmed INFORMATIONAL PQ-19 as liquiditygaugev6-3d59052d-signed-shortcut-lost
+2026-12-14T09:27:32Z	signed-shortcut-lost|0x3db8e7a9d8f3784feb9369512e2c0ced0d8c69da	a-3db8e7a9	author	finding	confirmed INFORMATIONAL PQ-19 as liquiditygaugev6-3db8e7a9-signed-shortcut-lost
+2026-12-14T09:30:30Z	signed-shortcut-lost|0x3cde234dc3afcf3d5db9354c9a44d06f863a0c4b	r-3cde234d	refuter	agree	
+2026-12-14T09:30:36Z	signed-shortcut-lost|0x3c8542d9ca68a4709959b984d94d74a27a6644af	r-3c8542d9	refuter	agree	
+2026-12-14T09:30:40Z	signed-shortcut-lost|0x3d2224b431c359b2876858436d3a94db777adec7	r-3d2224b4	refuter	agree	
+2026-12-14T09:31:07Z	signed-shortcut-lost|0x3db8e7a9d8f3784feb9369512e2c0ced0d8c69da	r-3db8e7a9	refuter	disagree	what-1: 'holds users' LP deposits' is false at the block (gauge holds 0 LP, totalSupply 0) and contradicts what-3; it should say the gauge takes users' LP deposits.
+2026-12-14T09:31:23Z	signed-shortcut-lost|0x3d59052dea0e0ffd9b8a59a6fae13ec037850155	r-3d59052d	refuter	agree	

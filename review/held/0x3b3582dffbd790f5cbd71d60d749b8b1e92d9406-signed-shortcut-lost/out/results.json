@@ -1,0 +1,74 @@
+[
+ {
+  "id": "ecdsa",
+  "says": "permit accepts only an ECDSA signature whose recovered address is the owner",
+  "status": "ok",
+  "found": "LiquidityGaugeV6.vy lines 573-573: assert ecrecover(digest, _v, _r, _s) == _owner # dev: invalid signature"
+ },
+ {
+  "id": "permit-set",
+  "says": "after the signature check permit sets the owner's allowance",
+  "status": "ok",
+  "found": "LiquidityGaugeV6.vy lines 575-575: self.allowance[_owner][_spender] = _value"
+ },
+ {
+  "id": "approve",
+  "says": "approve sets the same allowance by a direct call from the holder",
+  "status": "ok",
+  "found": "LiquidityGaugeV6.vy lines 527-527: self.allowance[msg.sender][_spender] = _value"
+ },
+ {
+  "id": "deposit-in",
+  "says": "deposit pulls the depositor's LP tokens into the gauge",
+  "status": "ok",
+  "found": "LiquidityGaugeV6.vy lines 430-430: ERC20(self.lp_token).transferFrom(msg.sender, self, _value)"
+ },
+ {
+  "id": "deposit-credit",
+  "says": "each deposit is credited to the depositor's balance",
+  "status": "ok",
+  "found": "LiquidityGaugeV6.vy lines 425-425: self.balanceOf[_addr] = new_balance"
+ },
+ {
+  "id": "withdraw-out",
+  "says": "withdraw returns the LP tokens to the depositor",
+  "status": "ok",
+  "found": "LiquidityGaugeV6.vy lines 459-459: ERC20(self.lp_token).transfer(msg.sender, _value)"
+ },
+ {
+  "id": "killed",
+  "says": "the gauge is not killed at the block",
+  "status": "ok",
+  "found": "False"
+ },
+ {
+  "id": "lp",
+  "says": "the gauge's LP token is the fxUSD/USDaf pool token",
+  "status": "ok",
+  "found": "0xff6dbfbef3b9c4d39630725bb9077cb47e17a2ff"
+ },
+ {
+  "id": "supply",
+  "says": "the gauge's total deposits are 0 at the block",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "lp-held",
+  "says": "the gauge holds 0 LP tokens at the block",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "author",
+  "says": "the verified source names Curve.Fi as its author",
+  "status": "ok",
+  "found": "LiquidityGaugeV6.vy lines 6-6: @author Curve.Fi"
+ },
+ {
+  "id": "lp-name",
+  "says": "the LP token is named fxUSD/USDaf",
+  "status": "ok",
+  "found": "fxUSD/USDaf"
+ }
+]

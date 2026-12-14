@@ -1,0 +1,44 @@
+[
+ {
+  "id": "r-name",
+  "says": "the token's name is Algola Token",
+  "status": "ok",
+  "found": "Algola Token"
+ },
+ {
+  "id": "r-approve-works",
+  "says": "a holder can approve by a direct call",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "r-permit-recovers",
+  "says": "permit recovers the signer and reverts ERC2612InvalidSigner when it is not the holder",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted', 'data': '0x4b800e46000000000000000000000000ef77923677424a4afd9a1dfeb09b25032625fed70000000000000000000000)"
+ },
+ {
+  "id": "r-permit-expired",
+  "says": "permit runs to its deadline check: it is not paused",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted', 'data': '0x627913020000000000000000000000000000000000000000000000000000000000000001'})"
+ },
+ {
+  "id": "r-no-1271",
+  "says": "the ERC-1271 selector is not in the code",
+  "status": "ok",
+  "found": "absent in 8,461 bytes"
+ },
+ {
+  "id": "r-ecdsa-oz",
+  "says": "the recovery is OpenZeppelin's ECDSA library",
+  "status": "ok",
+  "found": "present in 8,461 bytes"
+ },
+ {
+  "id": "r-eth-zero",
+  "says": "the address holds no ETH",
+  "status": "ok",
+  "found": "0"
+ }
+]

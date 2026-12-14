@@ -1,0 +1,55 @@
+{
+ "cold_read": {
+  "what_is_wrong": "The RLUSD/EURC Curve LP token's permit accepts only an ECDSA signature recovered to the holder; a holder whose account takes real code can no longer use permit.",
+  "how_bad": "Informational notice: only a holder that moves its account to code is affected, and approve still works; the pool is empty at the block.",
+  "whose_money": "LP holders' (users') tokens; nothing is held at the block.",
+  "what_can_the_team_do": "Tell LP holders that permit stops once their account takes real code and that approve keeps working."
+ },
+ "parts": [
+  {"part": "what-1", "holds": true, "why": "name() is RLUSD/EURC, coins(0)/coins(1) are RLUSD and EURC; permit at lines 1366-1410 checks ecrecover == _owner (line 1406); approve at line 1361 sets the caller's allowance", "checks": ["r-name", "r-recover", "r-approve"]},
+  {"part": "what-2", "holds": true, "why": "line 1406 is the only acceptance test in permit; no ERC-1271 selector in the code; under the change ecrecover returns nothing for an account with real code, while a 7702 delegation still recovers", "checks": ["r-recover", "r-no1271"]},
+  {"part": "what-3", "holds": true, "why": "totalSupply 0, balances(0) 0 and the pool holds no RLUSD/EURC; add_liquidity has no caller restriction and lines 549-556 re-instate an empty pool; no kill switch in the source", "checks": ["r-supply", "r-bal0", "r-refill"]},
+  {"part": "evidence-1", "holds": true, "why": "line 1406 asserts ecrecover(digest, v, r, s) == _owner; no isValidSignature selector anywhere in the runtime code", "checks": ["r-recover", "r-no1271"]},
+  {"part": "evidence-2", "holds": true, "why": "approve line 1361 calls _approve(msg.sender, ...) without a signature", "checks": ["r-approve"]},
+  {"part": "evidence-3", "holds": true, "why": "last_timestamp is 1772105183, which I read as the timestamp of block 24,540,783, the swap's block; balanced remove_liquidity (line 575 on) does not call tweak_price, so emptying the pool later does not move it; supply is 0", "checks": ["r-lastts", "r-swaptx", "r-supply"]},
+  {"part": "title", "holds": true, "why": "states what is lost (permit) and for whom (LP holders migrating to code); 69 characters, no amounts", "checks": ["r-recover"]},
+  {"part": "justification", "holds": true, "why": "permit breaks only after the holder migrates; approve sets the same allowance directly", "checks": ["r-recover", "r-approve"]},
+  {"part": "severity", "holds": true, "why": "breaks only if a key holder moves its own account to code: INFORMATIONAL by the protocol-change rubric; the recovery forwards all gas (STATICCALL with GAS to address 1), so the cost increase breaks nothing by itself", "checks": ["r-gas"]},
+  {"part": "pattern", "holds": true, "why": "PQ-19, a signed shortcut (permit) lost while the direct call (approve) remains", "checks": ["r-approve"]},
+  {"part": "action", "holds": true, "why": "approve is a working direct alternative; a notice to holders is all that is needed", "checks": ["r-approve"]},
+  {"part": "whose", "holds": true, "why": "LP tokens are minted to depositors (line 542) and burned from the caller on withdrawal (line 595): users' tokens; value.usd is 0 and the address holds no ETH", "checks": ["r-mint", "r-eth"]}
+ ],
+ "attempts": {
+  "erc1271": {"result": "tried-holds", "note": "no isValidSignature selector (new or legacy) in the runtime; permit has no code-size branch or second path", "checks": ["r-no1271", "r-no1271-legacy"]},
+  "unused-implementation": {"result": "does-not-apply", "note": "not a proxy target (scan.implementation_of empty); the address is the pool itself, initialized and swapped through"},
+  "key-state": {"result": "does-not-apply", "note": "no stored key: the signer is the caller-supplied _owner, any LP holder"},
+  "setter": {"result": "does-not-apply", "note": "the card names no setter; its action is a notice, and approve exists and is callable by any holder", "checks": ["r-approve"]},
+  "path-closed": {"result": "tried-holds", "note": "the pool is empty but add_liquidity is open to anyone and re-instates an empty pool; the card states the dormancy", "checks": ["r-refill", "r-supply"]},
+  "direct-path": {"result": "tried-holds", "note": "approve sets the same allowance directly, as the card says", "checks": ["r-approve"]},
+  "rechecked-later": {"result": "does-not-apply", "note": "permit is consumed in the same call that submits it (nonce incremented, allowance set); nothing re-checks a held signature later", "checks": ["r-recover"]},
+  "taken-back": {"result": "does-not-apply", "note": "not a rated PQ-15 finding"},
+  "wrong-code": {"result": "tried-holds", "note": "the verified source matches the code at this address (18,355 bytes, name RLUSD/EURC, Vyper ecrecover pattern present)", "checks": ["r-code", "r-name", "r-gas"]},
+  "value-whose": {"result": "tried-holds", "note": "no ETH, no RLUSD, no EURC at the block; one copy only; whose = users from mint/burn", "checks": ["r-eth", "r-bal0", "r-mint"]},
+  "children": {"result": "does-not-apply", "note": "the pool deploys nothing; the external math/views contracts only compute; the signature check is in this contract (line 1406)", "checks": ["r-recover"]},
+  "gas": {"result": "does-not-apply", "note": "not a gas finding; the recovery forwards all remaining gas", "checks": ["r-gas"]},
+  "breaks-by-itself": {"result": "tried-holds", "note": "ecrecover is STATICCALL(GAS, 1, ...): no fixed or tight gas amount, so the 6,100-gas price breaks nothing without a migration", "checks": ["r-gas"]}
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {"id": "r-name", "call": "0x38b6dbf7fbe1cb3db3ae0847866bc0fc4dbba11b", "fn": "name()(string)", "is": "RLUSD/EURC", "says": "the LP token is RLUSD/EURC"},
+  {"id": "r-code", "code": "0x38b6dbf7fbe1cb3db3ae0847866bc0fc4dbba11b", "is": "contract", "bytes": 18355, "says": "the address runs 18,355 bytes of code"},
+  {"id": "r-recover", "source": "0x38b6dbf7fbe1cb3db3ae0847866bc0fc4dbba11b", "file": "CurveTwocryptoOptimized.vy", "line": 1406, "has": "assert ecrecover(digest, _v, _r, _s) == _owner", "says": "permit accepts only an ECDSA signature recovered to the holder"},
+  {"id": "r-approve", "source": "0x38b6dbf7fbe1cb3db3ae0847866bc0fc4dbba11b", "file": "CurveTwocryptoOptimized.vy", "line": 1361, "has": "self._approve(msg.sender, _spender, _value)", "says": "approve sets the caller's allowance directly"},
+  {"id": "r-no1271", "bytecode": "0x38b6dbf7fbe1cb3db3ae0847866bc0fc4dbba11b", "has": "1626ba7e", "absent": true, "says": "no ERC-1271 selector"},
+  {"id": "r-no1271-legacy", "bytecode": "0x38b6dbf7fbe1cb3db3ae0847866bc0fc4dbba11b", "has": "20c13b0b", "absent": true, "says": "no legacy ERC-1271 selector"},
+  {"id": "r-gas", "bytecode": "0x38b6dbf7fbe1cb3db3ae0847866bc0fc4dbba11b", "has": "60015afa", "says": "the recovery is STATICCALL to address 1 with all remaining gas"},
+  {"id": "r-supply", "call": "0x38b6dbf7fbe1cb3db3ae0847866bc0fc4dbba11b", "fn": "totalSupply()(uint256)", "is": "0", "says": "no LP tokens exist"},
+  {"id": "r-bal0", "call": "0x38b6dbf7fbe1cb3db3ae0847866bc0fc4dbba11b", "fn": "balances(uint256)(uint256)", "args": ["0"], "is": "0", "says": "the pool's internal balance of coin 0 is zero"},
+  {"id": "r-eth", "call": "0xcA11bde05977b3631167028862bE2a173976CA11", "fn": "getEthBalance(address)(uint256)", "args": ["0x38b6dbf7fbe1cb3db3ae0847866bc0fc4dbba11b"], "is": "0", "says": "the pool holds no ETH"},
+  {"id": "r-refill", "source": "0x38b6dbf7fbe1cb3db3ae0847866bc0fc4dbba11b", "file": "CurveTwocryptoOptimized.vy", "lines": [549, 556], "has": "(re)instatiating an empty pool", "says": "add_liquidity refills an empty pool"},
+  {"id": "r-mint", "source": "0x38b6dbf7fbe1cb3db3ae0847866bc0fc4dbba11b", "file": "CurveTwocryptoOptimized.vy", "line": 542, "has": "self.mint(receiver, d_token)", "says": "LP tokens belong to depositors"},
+  {"id": "r-lastts", "call": "0x38b6dbf7fbe1cb3db3ae0847866bc0fc4dbba11b", "fn": "last_timestamp()(uint256)", "is": "1772105183", "says": "the last price update timestamp"},
+  {"id": "r-swaptx", "tx": "0x96b6a3b4cbc60f7b12213ec5e3238c533ef81964c7572b1683e6659287876551", "to": "0x42e213a3ad048e899b89ea8cb11d21bc97b84748", "ok": true, "says": "the swap transaction succeeded"}
+ ]
+}

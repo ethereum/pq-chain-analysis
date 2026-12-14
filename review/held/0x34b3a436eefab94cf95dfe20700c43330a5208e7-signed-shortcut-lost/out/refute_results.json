@@ -1,0 +1,110 @@
+[
+ {
+  "id": "r-permit-ecdsa",
+  "says": "permit requires the recovered address to equal the owner",
+  "status": "ok",
+  "found": "LiquidityGaugeV6.vy lines 573-573: assert ecrecover(digest, _v, _r, _s) == _owner # dev: invalid signature"
+ },
+ {
+  "id": "r-permit-set",
+  "says": "permit sets the allowance at once",
+  "status": "ok",
+  "found": "LiquidityGaugeV6.vy lines 575-575: self.allowance[_owner][_spender] = _value"
+ },
+ {
+  "id": "r-approve",
+  "says": "approve sets the caller's allowance directly",
+  "status": "ok",
+  "found": "LiquidityGaugeV6.vy lines 527-527: self.allowance[msg.sender][_spender] = _value"
+ },
+ {
+  "id": "r-guards",
+  "says": "permit's guards are owner non-zero and the deadline",
+  "status": "ok",
+  "found": "LiquidityGaugeV6.vy lines 558-559: assert _owner != empty(address) # dev: invalid owner assert block.timestamp <= _deadline # dev: permit expired"
+ },
+ {
+  "id": "r-no-1271",
+  "says": "the ERC-1271 selector is not in the runtime code",
+  "status": "ok",
+  "found": "absent in 10,725 bytes"
+ },
+ {
+  "id": "r-ec-allgas",
+  "says": "the call to precompile 1 forwards all remaining gas",
+  "status": "ok",
+  "found": "present in 10,725 bytes"
+ },
+ {
+  "id": "r-killed",
+  "says": "the gauge is killed",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "r-killed-rate",
+  "says": "killed only zeroes the CRV rate in the checkpoint",
+  "status": "ok",
+  "found": "LiquidityGaugeV6.vy lines 237-243: gauge_is_killed: bool = self.is_killed rate: uint256 = inflation_params % 2 ** 216 new_rate: uint256 = rate if gauge_is_"
+ },
+ {
+  "id": "r-supply",
+  "says": "no gauge tokens exist at the block",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "r-lp",
+  "says": "the gauge is initialised with its LP token",
+  "status": "ok",
+  "found": "0x7f6f1e23f6479477d045e2e61f0169f6eb561003"
+ },
+ {
+  "id": "r-factory",
+  "says": "the gauge has its factory set",
+  "status": "ok",
+  "found": "0xea6876dde9e3467564acbee1ed5bac88783205e0"
+ },
+ {
+  "id": "r-lp-held",
+  "says": "the gauge holds none of its LP token",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "r-eth",
+  "says": "the gauge holds no ETH",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "r-deposit",
+  "says": "deposit takes the depositor's LP tokens",
+  "status": "ok",
+  "found": "LiquidityGaugeV6.vy lines 430-430: ERC20(self.lp_token).transferFrom(msg.sender, self, _value)"
+ },
+ {
+  "id": "r-deposit-guard",
+  "says": "deposit's only guard is a non-zero receiver; killed does not stop deposits",
+  "status": "ok",
+  "found": "LiquidityGaugeV6.vy lines 414-414: assert _addr != empty(address) # dev: cannot deposit for zero address"
+ },
+ {
+  "id": "r-withdraw",
+  "says": "withdraw pays the LP tokens to the depositor",
+  "status": "ok",
+  "found": "LiquidityGaugeV6.vy lines 459-459: ERC20(self.lp_token).transfer(msg.sender, _value)"
+ },
+ {
+  "id": "r-name",
+  "says": "the contract names itself a Curve.fi gauge",
+  "status": "ok",
+  "found": "Curve.fi cvcrvUSD Gauge Deposit"
+ },
+ {
+  "id": "r-author",
+  "says": "the verified source is authored by Curve.Fi",
+  "status": "ok",
+  "found": "LiquidityGaugeV6.vy lines 6-6: @author Curve.Fi"
+ }
+]

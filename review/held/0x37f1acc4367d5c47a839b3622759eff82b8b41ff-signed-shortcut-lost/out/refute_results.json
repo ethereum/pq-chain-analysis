@@ -1,0 +1,68 @@
+[
+ {
+  "id": "owner-slot-zero",
+  "says": "the Solady owner slot of the implementation is empty",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "init-mine",
+  "says": "initializers are disabled",
+  "status": "ok",
+  "found": "0x000000000000000000000000000000000000000000000001fffffffffffffffe"
+ },
+ {
+  "id": "ctor-mine",
+  "says": "the constructor disables initializers",
+  "status": "ok",
+  "found": "src/StablePairStrategy.sol lines 88-88: _disableInitializers();"
+ },
+ {
+  "id": "init-guard",
+  "says": "initialize, which sets the owner, needs an open initializer",
+  "status": "ok",
+  "found": "src/StablePairStrategy.sol lines 104-104: ) external initializer {"
+ },
+ {
+  "id": "router-zero",
+  "says": "no router, so nothing can mint shares",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000"
+ },
+ {
+  "id": "supply-zero",
+  "says": "no shares exist",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "lending-zero",
+  "says": "the delegatecall target is unset",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000"
+ },
+ {
+  "id": "beacon-now-mine",
+  "says": "the beacon no longer points at this code",
+  "status": "ok",
+  "found": "0x41243249c8c5bf1301cf0c75047c2c2ced4c9d50"
+ },
+ {
+  "id": "beacon-set-mine",
+  "says": "the address's one recent call is the beacon upgrade to it",
+  "status": "ok",
+  "found": "1 logs in blocks 25,993,482 to 25,993,482, the last in block 25,993,482"
+ },
+ {
+  "id": "no-1271",
+  "says": "no ERC-1271 selector",
+  "status": "ok",
+  "found": "absent in 23,150 bytes"
+ },
+ {
+  "id": "permit-sel",
+  "says": "the permit is in this code",
+  "status": "ok",
+  "found": "0xd505accf present"
+ }
+]

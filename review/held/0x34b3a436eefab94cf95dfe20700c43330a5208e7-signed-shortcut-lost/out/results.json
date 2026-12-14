@@ -1,0 +1,68 @@
+[
+ {
+  "id": "permit-ecdsa",
+  "says": "permit requires the ECDSA-recovered address to equal the owner",
+  "status": "ok",
+  "found": "LiquidityGaugeV6.vy lines 573-573: assert ecrecover(digest, _v, _r, _s) == _owner # dev: invalid signature"
+ },
+ {
+  "id": "permit-guards",
+  "says": "permit's only guards before the signature are a non-zero owner and the deadline",
+  "status": "ok",
+  "found": "LiquidityGaugeV6.vy lines 558-559: assert _owner != empty(address) # dev: invalid owner assert block.timestamp <= _deadline # dev: permit expired"
+ },
+ {
+  "id": "approve",
+  "says": "approve sets the caller's allowance from a direct call, with no signature",
+  "status": "ok",
+  "found": "LiquidityGaugeV6.vy lines 527-527: self.allowance[msg.sender][_spender] = _value"
+ },
+ {
+  "id": "no-1271",
+  "says": "the runtime code never calls the ERC-1271 isValidSignature selector",
+  "status": "ok",
+  "found": "0x1626ba7e absent"
+ },
+ {
+  "id": "killed",
+  "says": "the gauge is marked killed",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "killed-gates",
+  "says": "when killed, the checkpoint sets the CRV emission rate to 0",
+  "status": "ok",
+  "found": "LiquidityGaugeV6.vy lines 241-243: if gauge_is_killed: rate = 0 new_rate = 0"
+ },
+ {
+  "id": "deposit",
+  "says": "deposit pulls the depositor's LP tokens into the gauge",
+  "status": "ok",
+  "found": "LiquidityGaugeV6.vy lines 430-430: ERC20(self.lp_token).transferFrom(msg.sender, self, _value)"
+ },
+ {
+  "id": "withdraw",
+  "says": "withdraw pays the LP tokens back to the depositor that calls it",
+  "status": "ok",
+  "found": "LiquidityGaugeV6.vy lines 459-459: ERC20(self.lp_token).transfer(msg.sender, _value)"
+ },
+ {
+  "id": "supply",
+  "says": "the gauge token's total supply is 0",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "lp-held",
+  "says": "the gauge holds 0 of its LP token",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "name",
+  "says": "the contract names itself a Curve.fi gauge",
+  "status": "ok",
+  "found": "Curve.fi cvcrvUSD Gauge Deposit"
+ }
+]

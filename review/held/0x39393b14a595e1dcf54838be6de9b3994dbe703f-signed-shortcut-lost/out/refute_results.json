@@ -1,0 +1,56 @@
+[
+ {
+  "id": "code",
+  "says": "the address runs the 13,093-byte code the author read",
+  "status": "ok",
+  "found": "contract, 13,093 bytes"
+ },
+ {
+  "id": "nopermit",
+  "says": "no permit function",
+  "status": "ok",
+  "found": "0xd505accf absent"
+ },
+ {
+  "id": "nodomain",
+  "says": "no DOMAIN_SEPARATOR function",
+  "status": "ok",
+  "found": "0x3644e515 absent"
+ },
+ {
+  "id": "nononces",
+  "says": "no nonces function",
+  "status": "ok",
+  "found": "0x7ecebe00 absent"
+ },
+ {
+  "id": "no1271",
+  "says": "the ERC-1271 selector is not in the code",
+  "status": "ok",
+  "found": "absent in 13,093 bytes"
+ },
+ {
+  "id": "noprefix",
+  "says": "no EIP-712 prefix in the code",
+  "status": "ok",
+  "found": "absent in 13,093 bytes"
+ },
+ {
+  "id": "inherits",
+  "says": "an adaptor, not a token",
+  "status": "ok",
+  "found": "src/modules/adaptors/Aave/V3/AaveV3ATokenManagerAdaptor.sol lines 41-41: contract AaveV3ATokenManagerAdaptor is BaseAdaptor, AaveV3AccountHelper {"
+ },
+ {
+  "id": "extension",
+  "says": "the deployed extension inherits nothing",
+  "status": "ok",
+  "found": "src/modules/adaptors/Aave/V3/AaveV3AccountExtension.sol lines 43-43: contract AaveV3AccountExtension {"
+ },
+ {
+  "id": "creation",
+  "says": "the extension is the only contract it deploys",
+  "status": "ok",
+  "found": "src/modules/adaptors/Aave/V3/AaveV3AccountHelper.sol lines 136-136: return abi.encodePacked(type(AaveV3AccountExtension).creationCode, constructorArgs);"
+ }
+]

@@ -1,0 +1,48 @@
+{
+ "cold_read": {
+  "what_is_wrong": "The gauge token's permit accepts only an ECDSA signature that recovers the owner; a holder whose account gets real code can no longer use permit.",
+  "how_bad": "A migration notice (INFORMATIONAL): only a holder who moves its own account to code loses permit; approve from the holder still works, and no gauge tokens exist today.",
+  "whose_money": "Users' (depositors' LP tokens); the gauge holds nothing today.",
+  "what_can_the_team_do": "The card tells holders to set allowances with approve from their own account before migrating; the contract itself is not upgradeable."
+ },
+ "parts": [
+  {"part": "what-1", "holds": true, "why": "LiquidityGaugeV6.vy line 573 asserts ecrecover(digest) == _owner; the ERC1271 interface (lines 27-28) is declared but never called, and the selector 1626ba7e is absent from the runtime code, despite the docstring at line 547", "checks": ["ecrec", "no1271"]},
+  {"part": "what-2", "holds": true, "why": "approve (lines 514-531) sets allowance[msg.sender] with no signature; called from a holder it returns true", "checks": ["direct-approve"]},
+  {"part": "what-3", "holds": true, "why": "totalSupply is 0 at the block; deposit (407-430) reads no kill flag, and is_killed is false anyway; lp_token is the live PYUSDUSDC pool token", "checks": ["supply0", "notkilled", "lp"]},
+  {"part": "evidence-1", "holds": true, "why": "Line 573 is the only signature check in permit; no ERC-1271 call exists", "checks": ["ecrec", "no1271"]},
+  {"part": "title", "holds": true, "why": "Matches permit's ECDSA-only check; 'Gauge token' is the Curve.fi PYUSDUSDC Gauge Deposit token", "checks": ["ecrec", "gname"]},
+  {"part": "justification", "holds": true, "why": "Only migration breaks it; approve stays open to the holder", "checks": ["ecrec", "direct-approve"]},
+  {"part": "severity", "holds": true, "why": "Nothing breaks without a holder migrating; a permit signer can already take back what a spender relies on (approve over it, move the tokens), so INFORMATIONAL is right", "checks": ["direct-approve"]},
+  {"part": "pattern", "holds": true, "why": "PQ-19: a signed shortcut (permit) lost; the direct call (approve) remains", "checks": ["ecrec", "direct-approve"]},
+  {"part": "action", "holds": true, "why": "approve from the holder's own account sets the same allowance permit would", "checks": ["direct-approve"]},
+  {"part": "whose", "holds": true, "why": "deposit pulls the depositor's LP tokens and withdraw returns them to msg.sender: users' funds", "checks": ["wd"]}
+ ],
+ "attempts": {
+  "erc1271": {"result": "tried-holds", "note": "ERC1271 interface declared but never called; selector 1626ba7e absent from runtime code", "checks": ["no1271"]},
+  "unused-implementation": {"result": "does-not-apply", "note": "Not a proxy implementation: a standalone gauge built by the factory with its own lp_token, manager and state"},
+  "key-state": {"result": "does-not-apply", "note": "The key is each holder's own; permit recovers _owner given by the caller, no stored key"},
+  "setter": {"result": "tried-holds", "note": "approve (lines 514-531) is callable by any holder and sets the allowance", "checks": ["direct-approve"]},
+  "path-closed": {"result": "tried-holds", "note": "Path is dormant (supply 0) but not closed: deposit is open, not killed, LP token live; the card states the dormancy", "checks": ["supply0", "notkilled", "lp"]},
+  "direct-path": {"result": "tried-holds", "note": "approve from the holder returns true at the block", "checks": ["direct-approve"]},
+  "rechecked-later": {"result": "does-not-apply", "note": "A permit is consumed when submitted; until then the signer can override it with approve or move its tokens, so no relying party loses by its migration"},
+  "taken-back": {"result": "does-not-apply", "note": "The card is a notice, not a rated PQ-15 finding"},
+  "wrong-code": {"result": "tried-holds", "note": "The verified source is this address's code (name matches; ECDSA via precompile 1 with forwarded gas found in the runtime code)", "checks": ["gname", "ecgas"]},
+  "value-whose": {"result": "tried-holds", "note": "Holds $0 (facts), one copy; LP tokens deposited belong to depositors", "checks": ["wd", "supply0"]},
+  "children": {"result": "does-not-apply", "note": "The gauge deploys nothing; permit is checked in this contract"},
+  "gas": {"result": "does-not-apply", "note": "Not a gas finding; ecrecover is called with all remaining gas (PUSH1 1 GAS STATICCALL)", "checks": ["ecgas"]},
+  "breaks-by-itself": {"result": "tried-holds", "note": "ecrecover forwards all gas, so the 6,100-gas price breaks nothing; an EOA owner still recovers. Nothing fails with nobody migrating", "checks": ["ecgas"]}
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {"id": "ecrec", "source": "0x38da9b5a4af9b95ab8dd2165ffa21eabe4d2435a", "file": "LiquidityGaugeV6.vy", "line": 573, "has": "assert ecrecover(digest, _v, _r, _s) == _owner", "says": "permit accepts only an ECDSA signature recovering the owner"},
+  {"id": "no1271", "bytecode": "0x38da9b5a4af9b95ab8dd2165ffa21eabe4d2435a", "has": "1626ba7e", "absent": true, "says": "the ERC-1271 selector is not in the runtime code"},
+  {"id": "ecgas", "bytecode": "0x38da9b5a4af9b95ab8dd2165ffa21eabe4d2435a", "has": "60015afa", "says": "the ecrecover precompile is called with all remaining gas"},
+  {"id": "direct-approve", "call": "0x38da9b5a4af9b95ab8dd2165ffa21eabe4d2435a", "fn": "approve(address,uint256)(bool)", "args": ["0x2222222222222222222222222222222222222222", "100"], "from": "0x70997970C51812dc3A010C7d01b50e0d17dc79C8", "is": true, "says": "a holder can set an allowance by a direct call"},
+  {"id": "supply0", "call": "0x38da9b5a4af9b95ab8dd2165ffa21eabe4d2435a", "fn": "totalSupply()(uint256)", "is": 0, "says": "no gauge tokens exist"},
+  {"id": "notkilled", "call": "0x38da9b5a4af9b95ab8dd2165ffa21eabe4d2435a", "fn": "is_killed()(bool)", "is": false, "says": "the gauge is not killed"},
+  {"id": "lp", "call": "0x38da9b5a4af9b95ab8dd2165ffa21eabe4d2435a", "fn": "lp_token()(address)", "is": "0xcc16de6FB2FcecaE956413A92531F9e6f7bEF12A", "says": "the gauge's deposit token is set"},
+  {"id": "gname", "call": "0x38da9b5a4af9b95ab8dd2165ffa21eabe4d2435a", "fn": "name()(string)", "is": "Curve.fi PYUSDUSDC Gauge Deposit", "says": "this is a Curve gauge deposit token"},
+  {"id": "wd", "source": "0x38da9b5a4af9b95ab8dd2165ffa21eabe4d2435a", "file": "LiquidityGaugeV6.vy", "line": 459, "has": "ERC20(self.lp_token).transfer(msg.sender, _value)", "says": "withdraw returns LP tokens to the depositor"}
+ ]
+}

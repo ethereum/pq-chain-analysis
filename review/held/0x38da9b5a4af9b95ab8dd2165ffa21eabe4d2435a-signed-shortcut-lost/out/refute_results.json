@@ -1,0 +1,56 @@
+[
+ {
+  "id": "ecrec",
+  "says": "permit accepts only an ECDSA signature recovering the owner",
+  "status": "ok",
+  "found": "LiquidityGaugeV6.vy lines 573-573: assert ecrecover(digest, _v, _r, _s) == _owner # dev: invalid signature"
+ },
+ {
+  "id": "no1271",
+  "says": "the ERC-1271 selector is not in the runtime code",
+  "status": "ok",
+  "found": "absent in 10,725 bytes"
+ },
+ {
+  "id": "ecgas",
+  "says": "the ecrecover precompile is called with all remaining gas",
+  "status": "ok",
+  "found": "present in 10,725 bytes"
+ },
+ {
+  "id": "direct-approve",
+  "says": "a holder can set an allowance by a direct call",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "supply0",
+  "says": "no gauge tokens exist",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "notkilled",
+  "says": "the gauge is not killed",
+  "status": "ok",
+  "found": "False"
+ },
+ {
+  "id": "lp",
+  "says": "the gauge's deposit token is set",
+  "status": "ok",
+  "found": "0xcc16de6fb2fcecae956413a92531f9e6f7bef12a"
+ },
+ {
+  "id": "gname",
+  "says": "this is a Curve gauge deposit token",
+  "status": "ok",
+  "found": "Curve.fi PYUSDUSDC Gauge Deposit"
+ },
+ {
+  "id": "wd",
+  "says": "withdraw returns LP tokens to the depositor",
+  "status": "ok",
+  "found": "LiquidityGaugeV6.vy lines 459-459: ERC20(self.lp_token).transfer(msg.sender, _value)"
+ }
+]

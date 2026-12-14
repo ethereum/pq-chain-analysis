@@ -1,0 +1,74 @@
+[
+ {
+  "id": "permit-ecdsa",
+  "says": "permit accepts only a signature whose ECDSA-recovered address equals the owner",
+  "status": "ok",
+  "found": "LiquidityGaugeV6.vy lines 573-573: assert ecrecover(digest, _v, _r, _s) == _owner # dev: invalid signature"
+ },
+ {
+  "id": "no-1271",
+  "says": "the runtime code never asks a signer through ERC-1271",
+  "status": "ok",
+  "found": "0x1626ba7e absent"
+ },
+ {
+  "id": "approve",
+  "says": "approve sets the caller's allowance directly, without a signature",
+  "status": "ok",
+  "found": "LiquidityGaugeV6.vy lines 527-527: self.allowance[msg.sender][_spender] = _value"
+ },
+ {
+  "id": "name",
+  "says": "the contract names itself a Curve gauge for the sVUSD_USD pool",
+  "status": "ok",
+  "found": "Curve.fi sVUSD_USD Gauge Deposit"
+ },
+ {
+  "id": "killed",
+  "says": "the gauge is not killed",
+  "status": "ok",
+  "found": "False"
+ },
+ {
+  "id": "supply",
+  "says": "the gauge's token supply is 0",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "lp-held",
+  "says": "the gauge holds 0 of its LP token",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "eth-held",
+  "says": "the gauge holds 0 ETH",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "kill-scope",
+  "says": "the kill flag only sets the CRV rate to zero in the checkpoint",
+  "status": "ok",
+  "found": "LiquidityGaugeV6.vy lines 237-243: gauge_is_killed: bool = self.is_killed rate: uint256 = inflation_params % 2 ** 216 new_rate: uint256 = rate if gauge_is_"
+ },
+ {
+  "id": "deposit-credit",
+  "says": "a deposit is credited to the depositor's own balance",
+  "status": "ok",
+  "found": "LiquidityGaugeV6.vy lines 425-425: self.balanceOf[_addr] = new_balance"
+ },
+ {
+  "id": "deposit-pull",
+  "says": "deposit pulls the user's LP tokens into the gauge",
+  "status": "ok",
+  "found": "LiquidityGaugeV6.vy lines 430-430: ERC20(self.lp_token).transferFrom(msg.sender, self, _value)"
+ },
+ {
+  "id": "last-tx",
+  "says": "one SetGaugeManager log in blocks 26,301,214 to 26,303,213",
+  "status": "ok",
+  "found": "1 logs in blocks 26,301,214 to 26,303,213, the last in block 26,302,213"
+ }
+]

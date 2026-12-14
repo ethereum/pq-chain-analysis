@@ -1,0 +1,42 @@
+{
+ "verdict": "finding",
+ "pattern": "PQ-19",
+ "issue": "signed-shortcut-lost",
+ "severity": "INFORMATIONAL",
+ "impact": "liveness",
+ "evidence_level": "source",
+ "title": "Gauge token holders whose accounts take real code lose permit",
+ "justification": {"text": "Breaks only if a holder moves its account to real code; that holder can still call approve directly.", "checks": ["ecdsa", "approve"]},
+ "whose": null,
+ "action": {"text": "Tell holders to set allowances with approve, not permit, once their accounts take real code.", "checks": ["ecdsa", "approve"]},
+ "what": [
+  {"text": "This Curve gauge for the USD3rgUSD pool accepts a permit only as an ECDSA signature of the token holder.", "checks": ["ecdsa", "curve", "lp", "lpsym"]},
+  {"text": "A holder whose account takes real code loses permit, not approve; an EIP-7702 delegation keeps working.", "checks": ["ecdsa", "approve"]},
+  {"text": "Permit is open, but nothing is staked at the block.", "checks": ["supply", "killed", "killgate"]}
+ ],
+ "evidence": [
+  {"text": "[permit](https://etherscan.io/address/0x36152aa234fcf97b5c14fc6d4893fc0da5328bd2#code) requires that ecrecover of the signed digest equals the owner, with no ERC-1271 call.", "checks": ["ecdsa"]},
+  {"text": "[approve](https://etherscan.io/address/0x36152aa234fcf97b5c14fc6d4893fc0da5328bd2#code) sets the caller's allowance directly, without a signature.", "checks": ["approve"]}
+ ],
+ "facts": {"project": {"value": "curve", "checks": ["curve"]}},
+ "mechanism": "permit (lines 534-580) builds the EIP-2612 digest with the holder's nonce and asserts ecrecover(digest, v, r, s) == _owner (line 573), then sets the allowance and bumps the nonce. The ERC1271 interface is declared (line 28) but never called, so a holder whose account takes real code gets no permit under EIP-8151. approve (lines 514-530) sets allowance[msg.sender][spender] from the holder's own call, so the same allowance stays reachable. is_killed is false at the block and only zeroes CRV emissions in _checkpoint (lines 241-243); it does not gate permit or deposits. totalSupply is 0 at the block: no gauge tokens exist, so permit currently approves nothing. The gauge holds about 0.2866 rgUSD of reward token. The only call in the 90 days to the block (block 26,302,213) emitted SetGaugeManager, not an Approval from permit.",
+ "ruled_out": [
+  "an ERC-1271 path: the interface is declared at line 28 but permit (lines 534-580) calls only ecrecover.",
+  "a rated issue: permit forwards all gas to ecrecover, no gas constant; nothing breaks with nobody migrating.",
+  "a killed gauge closing the path: is_killed is false and only gates CRV emissions, not permit or deposits.",
+  "whose: totalSupply is 0, so no user deposits are held; the 0.2866 rgUSD reward balance has no staker to claim it, and whose it is was not established."
+ ],
+ "questions": [],
+ "checks": [
+  {"id": "ecdsa", "source": "0x36152aa234fcf97b5c14fc6d4893fc0da5328bd2", "file": "LiquidityGaugeV6.vy", "line": 573, "has": "assert ecrecover(digest, _v, _r, _s) == _owner", "says": "permit accepts only an ECDSA signature that recovers the owner"},
+  {"id": "approve", "source": "0x36152aa234fcf97b5c14fc6d4893fc0da5328bd2", "file": "LiquidityGaugeV6.vy", "line": 527, "has": "self.allowance[msg.sender][_spender] = _value", "says": "approve sets the caller's own allowance without a signature"},
+  {"id": "curve", "source": "0x36152aa234fcf97b5c14fc6d4893fc0da5328bd2", "file": "LiquidityGaugeV6.vy", "line": 6, "has": "@author Curve.Fi", "says": "the verified source names Curve as its author"},
+  {"id": "lp", "call": "0x36152aa234fcf97b5c14fc6d4893fc0da5328bd2", "fn": "lp_token()(address)", "is": "0xde73e407efc75edbafc5bcd62ebb1e7a9b38ebcd", "says": "the gauge stakes the LP token at 0xde73e407efc75edbafc5bcd62ebb1e7a9b38ebcd"},
+  {"id": "lpsym", "call": "0xde73e407efc75edbafc5bcd62ebb1e7a9b38ebcd", "fn": "symbol()(string)", "is": "USD3rgUSD", "says": "the staked LP token's symbol is USD3rgUSD"},
+  {"id": "supply", "call": "0x36152aa234fcf97b5c14fc6d4893fc0da5328bd2", "fn": "totalSupply()(uint256)", "is": "0", "says": "the gauge's total supply is 0"},
+  {"id": "killed", "call": "0x36152aa234fcf97b5c14fc6d4893fc0da5328bd2", "fn": "is_killed()(bool)", "is": "false", "says": "the gauge is not killed"},
+  {"id": "killgate", "source": "0x36152aa234fcf97b5c14fc6d4893fc0da5328bd2", "file": "LiquidityGaugeV6.vy", "lines": [241, 243], "has": "rate = 0", "says": "the killed flag only zeroes the CRV emission rate"},
+  {"id": "mgr", "logs": "0x36152aa234fcf97b5c14fc6d4893fc0da5328bd2", "topic": "0xe83c80a0349150991cb09b4c940149ac4c37cb03673b6c0c669b4da27865c28b", "from": 26301213, "to": 26303213, "count": 1, "says": "one SetGaugeManager event in blocks 26,301,213 to 26,303,213"},
+  {"id": "rgusd", "call": "0x78da5799cf427fee11e9996982f4150ece7a99a7", "fn": "balanceOf(address)(uint256)", "args": ["0x36152aa234fcf97b5c14fc6d4893fc0da5328bd2"], "is": "286620872945815790", "says": "the gauge holds 286620872945815790 units of the rgUSD reward token"}
+ ]
+}

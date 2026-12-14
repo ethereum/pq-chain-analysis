@@ -1,0 +1,54 @@
+{
+ "cold_read": {
+  "what_is_wrong": "The gauge's permit only accepts an ECDSA signature recovering to the owner; once a holder's account has real code, permit fails for it.",
+  "how_bad": "A notice: only the gasless permit is lost, approve and every other direct call keep working; nothing is locked.",
+  "whose_money": "Users' LP deposits in the gauge; it holds none at the block.",
+  "what_can_the_team_do": "Holders use approve from their own account instead of permit after taking real code."
+ },
+ "parts": [
+  {"part": "what-1", "holds": true, "why": "LiquidityGaugeV6.vy 425/430: deposit pulls the LP token and credits the depositor; lp_token is the fxUSD/USDaf pool token; totalSupply and the gauge's LP balance are 0 at the block", "checks": ["lp", "supply", "lp-held", "deposit-in"]},
+  {"part": "what-2", "holds": true, "why": "permit (lines 534-580) has only the owner!=0 and deadline asserts, then ecrecover==_owner at 573; the ERC-1271 interface is declared at line 28 but never called (selector absent from the runtime code); is_killed does not gate permit and is false anyway", "checks": ["ecdsa", "no-1271", "killed"]},
+  {"part": "what-3", "holds": true, "why": "approve (line 527) and increaseAllowance (583-595) set allowance for msg.sender with no signature; a 7702-delegated account still recovers under the change", "checks": ["approve", "ecdsa"]},
+  {"part": "evidence-1", "holds": true, "why": "line 573 is the only recovery and the code has no isValidSignature call despite the docstring at 553-554 claiming ERC-1271 support", "checks": ["ecdsa", "no-1271"]},
+  {"part": "evidence-2", "holds": true, "why": "approve writes self.allowance[msg.sender][_spender], the same mapping permit writes at 575", "checks": ["approve"]},
+  {"part": "title", "holds": true, "why": "Curve-authored gauge, permit lost only for holders whose accounts take real code", "checks": ["ecdsa", "author"]},
+  {"part": "justification", "holds": true, "why": "only permit uses a signature; approve covers the same act", "checks": ["ecdsa", "approve"]},
+  {"part": "severity", "holds": true, "why": "breaks only after a holder migrates its own account; Vyper 0.3.10 ecrecover forwards all gas so the price change does not break it by itself; INFORMATIONAL", "checks": ["ecdsa"]},
+  {"part": "pattern", "holds": true, "why": "PQ-19: signed shortcut with a direct-call alternative", "checks": ["ecdsa", "approve"]},
+  {"part": "action", "holds": true, "why": "approve from the holder's account sets the same allowance", "checks": ["approve"]},
+  {"part": "whose", "holds": true, "why": "deposits are credited to and withdrawn by each depositor, so the LP tokens are users'; value is 0 at the block", "checks": ["deposit-in", "withdraw-out"]},
+  {"part": "facts", "holds": true, "why": "project curve: the verified source names Curve.Fi as author, and the gauge was created by a factory (factory() set in the constructor)", "checks": ["author", "factory"]}
+ ],
+ "attempts": {
+  "erc1271": {"result": "tried-holds", "note": "isValidSignature is only declared in an interface; its selector 1626ba7e is absent from the runtime code; permit has no other branch", "checks": ["no-1271"]},
+  "unused-implementation": {"result": "does-not-apply", "note": "not a proxy or implementation; constructor-initialized gauge with its own lp_token, called directly (1 tx in 90 days)"},
+  "key-state": {"result": "does-not-apply", "note": "the signer is each holder (_owner passed in), not a stored key"},
+  "setter": {"result": "tried-holds", "note": "approve is external, unguarded, and sets allowance[msg.sender]", "checks": ["approve"]},
+  "path-closed": {"result": "tried-holds", "note": "permit is not gated by is_killed or any pause; gauge not killed at the block", "checks": ["killed"]},
+  "direct-path": {"result": "tried-holds", "note": "approve sets the same allowance with a direct call", "checks": ["approve"]},
+  "rechecked-later": {"result": "does-not-apply", "note": "permit consumes the signature immediately and bumps the nonce; nothing checks it later"},
+  "taken-back": {"result": "does-not-apply", "note": "a notice, not a PQ-15 rated finding"},
+  "wrong-code": {"result": "tried-holds", "note": "the verified source is this address's own code (not a proxy); its permit line matches", "checks": ["ecdsa"]},
+  "value-whose": {"result": "tried-holds", "note": "no ETH, 0 LP tokens held, totalSupply 0; no copies", "checks": ["eth-zero", "lp-held", "supply"]},
+  "children": {"result": "does-not-apply", "note": "the gauge deploys nothing and the recovery is in its own permit"},
+  "gas": {"result": "does-not-apply", "note": "not a gas finding; ecrecover in Vyper 0.3.10 forwards all remaining gas"},
+  "breaks-by-itself": {"result": "tried-holds", "note": "no fixed gas around the recovery; it fails only if _owner has real code, which needs the holder to migrate", "checks": ["vyper-version", "ecdsa"]}
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {"id": "no-1271", "bytecode": "0x3b3582dffbd790f5cbd71d60d749b8b1e92d9406", "has": "1626ba7e", "absent": true, "says": "the ERC-1271 selector is not in the runtime code"},
+  {"id": "ecdsa", "source": "0x3b3582dffbd790f5cbd71d60d749b8b1e92d9406", "file": "LiquidityGaugeV6.vy", "line": 573, "has": "assert ecrecover(digest, _v, _r, _s) == _owner", "says": "permit accepts only an ECDSA signature recovering to the owner"},
+  {"id": "approve", "source": "0x3b3582dffbd790f5cbd71d60d749b8b1e92d9406", "file": "LiquidityGaugeV6.vy", "line": 527, "has": "self.allowance[msg.sender][_spender] = _value", "says": "approve sets the allowance by direct call"},
+  {"id": "killed", "call": "0x3b3582dffbd790f5cbd71d60d749b8b1e92d9406", "fn": "is_killed()(bool)", "is": false, "says": "the gauge is not killed"},
+  {"id": "lp", "call": "0x3b3582dffbd790f5cbd71d60d749b8b1e92d9406", "fn": "lp_token()(address)", "is": "0xff6dbfbef3b9c4d39630725bb9077cb47e17a2ff", "says": "the gauge's LP token"},
+  {"id": "supply", "call": "0x3b3582dffbd790f5cbd71d60d749b8b1e92d9406", "fn": "totalSupply()(uint256)", "is": 0, "says": "no deposits at the block"},
+  {"id": "lp-held", "call": "0xff6dbfbef3b9c4d39630725bb9077cb47e17a2ff", "fn": "balanceOf(address)(uint256)", "args": ["0x3b3582dffbd790f5cbd71d60d749b8b1e92d9406"], "is": 0, "says": "the gauge holds no LP tokens"},
+  {"id": "eth-zero", "call": "0xcA11bde05977b3631167028862bE2a173976CA11", "fn": "getEthBalance(address)(uint256)", "args": ["0x3b3582dffbd790f5cbd71d60d749b8b1e92d9406"], "is": 0, "says": "the gauge holds no ETH"},
+  {"id": "deposit-in", "source": "0x3b3582dffbd790f5cbd71d60d749b8b1e92d9406", "file": "LiquidityGaugeV6.vy", "line": 430, "has": "ERC20(self.lp_token).transferFrom(msg.sender, self, _value)", "says": "deposits are the depositor's LP tokens"},
+  {"id": "withdraw-out", "source": "0x3b3582dffbd790f5cbd71d60d749b8b1e92d9406", "file": "LiquidityGaugeV6.vy", "line": 459, "has": "ERC20(self.lp_token).transfer(msg.sender, _value)", "says": "withdraw returns LP tokens to the depositor"},
+  {"id": "author", "source": "0x3b3582dffbd790f5cbd71d60d749b8b1e92d9406", "file": "LiquidityGaugeV6.vy", "line": 6, "has": "@author Curve.Fi", "says": "Curve.Fi authored the code"},
+  {"id": "factory", "call": "0x3b3582dffbd790f5cbd71d60d749b8b1e92d9406", "fn": "factory()(address)", "is": "0x6a8cbed756804b16e05e741edabd5cb544ae21bf", "says": "the gauge was deployed by a factory"},
+  {"id": "vyper-version", "source": "0x3b3582dffbd790f5cbd71d60d749b8b1e92d9406", "file": "LiquidityGaugeV6.vy", "line": 1, "has": "# pragma version 0.3.10", "says": "compiled with Vyper 0.3.10"}
+ ]
+}

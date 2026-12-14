@@ -1,0 +1,26 @@
+{
+ "parts": [
+  {"part": "disproof", "holds": true, "why": "AaveV3ATokenManagerAdaptor.sol line 41 inherits only BaseAdaptor and AaveV3AccountHelper; the runtime code at the pinned block (13,093 bytes) has no permit, DOMAIN_SEPARATOR, nonces or isValidSignature selector and no 0x1901 prefix; every STATICCALL in it is an interface call to a target from the stack, none to the ecrecover precompile; solmate ERC20 is used only as a type", "checks": ["code", "nopermit", "nodomain", "nononces", "no1271", "noprefix", "inherits"]}
+ ],
+ "attempts": {
+  "recoveries-seen": {"result": "tried-holds", "note": "dossier scan.window is null, scan.recovered is empty and the family lists no replays; the runtime code holds no typed-data prefix", "checks": ["noprefix"]},
+  "unnamed-call": {"result": "tried-holds", "note": "scan.codes reports n_ec 0, 0 delegatecalls and complete analysis; the 10 unnamed targets are interface calls (Aave pool, oracles, tokens): each of the 24 STATICCALLs is preceded by the same mload(0x40)/gas sequence of a Solidity external view call with a stack-supplied target, not a push of address 1; no ERC-1271 selector either", "checks": ["no1271", "nopermit"]},
+  "other-contract": {"result": "tried-holds", "note": "the adaptor is delegate-called by Funds, which run this code in their own context; this code verifies no signature, and the Funds' own share-token permit is their code at their own addresses, not this one; the only contract it deploys is the account extension, which inherits nothing and has only onlyFund functions", "checks": ["extension", "creation"]},
+  "proxies": {"result": "tried-holds", "note": "the dossier's scan.implementation_of is empty, so no proxy in the study's table points at this address; copies is empty"},
+  "disproof-read": {"result": "tried-holds", "note": "I re-read the code at block 26438999: 13,093 bytes, and the selector and prefix reads say what the author says", "checks": ["code", "nopermit", "noprefix"]},
+  "reopened": {"result": "does-not-apply", "note": "the disproof rests on code that holds no signature check, not on a closed or unset path; the contract is not upgradeable (no proxy slots, dossier facts upgradeable no)"}
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {"id": "code", "code": "0x39393b14a595e1dcf54838be6de9b3994dbe703f", "is": "contract", "bytes": 13093, "says": "the address runs the 13,093-byte code the author read"},
+  {"id": "nopermit", "selector": "0x39393b14a595e1dcf54838be6de9b3994dbe703f", "fn": "permit(address,address,uint256,uint256,uint8,bytes32,bytes32)", "absent": true, "says": "no permit function"},
+  {"id": "nodomain", "selector": "0x39393b14a595e1dcf54838be6de9b3994dbe703f", "fn": "DOMAIN_SEPARATOR()", "absent": true, "says": "no DOMAIN_SEPARATOR function"},
+  {"id": "nononces", "selector": "0x39393b14a595e1dcf54838be6de9b3994dbe703f", "fn": "nonces(address)", "absent": true, "says": "no nonces function"},
+  {"id": "no1271", "bytecode": "0x39393b14a595e1dcf54838be6de9b3994dbe703f", "has": "1626ba7e", "absent": true, "says": "the ERC-1271 selector is not in the code"},
+  {"id": "noprefix", "bytecode": "0x39393b14a595e1dcf54838be6de9b3994dbe703f", "has": "1901", "absent": true, "says": "no EIP-712 prefix in the code"},
+  {"id": "inherits", "source": "0x39393b14a595e1dcf54838be6de9b3994dbe703f", "file": "src/modules/adaptors/Aave/V3/AaveV3ATokenManagerAdaptor.sol", "line": 41, "has": "contract AaveV3ATokenManagerAdaptor is BaseAdaptor, AaveV3AccountHelper {", "says": "an adaptor, not a token"},
+  {"id": "extension", "source": "0x39393b14a595e1dcf54838be6de9b3994dbe703f", "file": "src/modules/adaptors/Aave/V3/AaveV3AccountExtension.sol", "line": 43, "has": "contract AaveV3AccountExtension {", "says": "the deployed extension inherits nothing"},
+  {"id": "creation", "source": "0x39393b14a595e1dcf54838be6de9b3994dbe703f", "file": "src/modules/adaptors/Aave/V3/AaveV3AccountHelper.sol", "line": 136, "has": "type(AaveV3AccountExtension).creationCode", "says": "the extension is the only contract it deploys"}
+ ]
+}

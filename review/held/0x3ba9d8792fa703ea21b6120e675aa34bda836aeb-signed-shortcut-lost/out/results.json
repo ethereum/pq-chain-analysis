@@ -1,0 +1,62 @@
+[
+ {
+  "id": "ecrec",
+  "says": "permit accepts a signature only when ecrecover returns the owner",
+  "status": "ok",
+  "found": "LiquidityGaugeV6.vy lines 573-573: assert ecrecover(digest, _v, _r, _s) == _owner # dev: invalid signature"
+ },
+ {
+  "id": "name",
+  "says": "the token names itself a Curve gauge deposit",
+  "status": "ok",
+  "found": "Curve.fi cvcrvUSD Gauge Deposit"
+ },
+ {
+  "id": "supply",
+  "says": "no gauge token exists at this address",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "lpbal",
+  "says": "the gauge holds none of its LP token",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "killed",
+  "says": "the gauge is killed",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "killrate",
+  "says": "when killed, the checkpoint sets the CRV rate to zero",
+  "status": "ok",
+  "found": "LiquidityGaugeV6.vy lines 241-243: if gauge_is_killed: rate = 0 new_rate = 0"
+ },
+ {
+  "id": "valid",
+  "says": "a valid signature by a throwaway key is accepted",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "nostub",
+  "says": "a junk signature is refused with no code at the owner",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted', 'data': '0x'})"
+ },
+ {
+  "id": "stub",
+  "says": "the same junk signature is still refused when the owner's code answers the ERC-1271 magic value",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted', 'data': '0x'})"
+ },
+ {
+  "id": "approve",
+  "says": "approve from the holder itself is accepted",
+  "status": "ok",
+  "found": "True"
+ }
+]

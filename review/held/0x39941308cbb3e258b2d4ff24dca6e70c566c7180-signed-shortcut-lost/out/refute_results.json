@@ -1,0 +1,44 @@
+[
+ {
+  "id": "r-permit",
+  "says": "permit accepts only an ECDSA signature recovering to the owner",
+  "status": "ok",
+  "found": "LiquidityGaugeV6.vy lines 573-573: assert ecrecover(digest, _v, _r, _s) == _owner # dev: invalid signature"
+ },
+ {
+  "id": "r-no-1271",
+  "says": "the runtime code never calls ERC-1271",
+  "status": "ok",
+  "found": "0x1626ba7e absent"
+ },
+ {
+  "id": "r-permit-selector",
+  "says": "permit is in the code at this address",
+  "status": "ok",
+  "found": "0xd505accf present"
+ },
+ {
+  "id": "r-approve",
+  "says": "approve sets the caller's allowance directly",
+  "status": "ok",
+  "found": "LiquidityGaugeV6.vy lines 527-527: self.allowance[msg.sender][_spender] = _value"
+ },
+ {
+  "id": "r-killed",
+  "says": "the gauge is not killed",
+  "status": "ok",
+  "found": "False"
+ },
+ {
+  "id": "r-supply",
+  "says": "no gauge tokens exist at the block",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "r-deposit-credit",
+  "says": "a deposit is credited to the user's balance",
+  "status": "ok",
+  "found": "LiquidityGaugeV6.vy lines 425-425: self.balanceOf[_addr] = new_balance"
+ }
+]

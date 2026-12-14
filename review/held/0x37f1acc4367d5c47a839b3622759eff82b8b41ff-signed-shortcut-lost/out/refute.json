@@ -1,0 +1,210 @@
+{
+ "parts": [
+  {
+   "part": "disproof",
+   "holds": true,
+   "why": "The address is an implementation whose initializers are disabled (Solady slot holds the disabled marker), whose owner and router are zero and supply zero; only the router mints shares and only the owner sets the router, so its permit can authorize nothing. The beacon now points at 0x41243249..., and the two beacon proxies that run this code with their own state have their own rows.",
+   "checks": [
+    "init-mine",
+    "owner-slot-zero",
+    "router-zero",
+    "supply-zero",
+    "init-guard",
+    "beacon-now-mine"
+   ]
+  }
+ ],
+ "attempts": {
+  "recoveries-seen": {
+   "result": "tried-holds",
+   "note": "dossier scan.window is null, scan.recovered is empty, no replays for the family; the one call in 90 days is block 25,993,482, when the beacon was pointed here at deployment (beacon-set log), not a permit",
+   "checks": [
+    "beacon-set-mine"
+   ]
+  },
+  "unnamed-call": {
+   "result": "tried-holds",
+   "note": "scan.codes lists 5 unnamed targets and 1 delegatecall; in source the delegatecall goes to lendingModule (StablePairStrategy.sol line 66), which is zero here, and the other calls reach Ekubo core, positions, tokens and the external router, all owner/router-gated; the only recovery is Solady ERC20 permit",
+   "checks": [
+    "lending-zero",
+    "owner-slot-zero"
+   ]
+  },
+  "other-contract": {
+   "result": "tried-holds",
+   "note": "dossier dependents is empty; the permit authorizes allowances over this address's own share balances, all zero (totalSupply 0), so no other contract relies on a signature checked here",
+   "checks": [
+    "supply-zero"
+   ]
+  },
+  "proxies": {
+   "result": "tried-holds",
+   "note": "scan.implementation_of is empty, and the beacon that used this code now points at 0x41243249c8c5bf1301cf0c75047c2c2ced4c9d50; the two beacon proxies 0x46447cb2... and 0xef20685f... run the permit with their own state and have their own rows, as the author says",
+   "checks": [
+    "beacon-now-mine"
+   ]
+  },
+  "disproof-read": {
+   "result": "tried-holds",
+   "note": "Solady Initializable slot 0x...bf601132 holding (2^64-1)<<1 is the disabled marker written by _disableInitializers (Initializable.sol lines 159-171); the Solady owner slot is zero, router zero, supply zero, all at block 26,438,999",
+   "checks": [
+    "init-mine",
+    "owner-slot-zero",
+    "router-zero",
+    "supply-zero"
+   ]
+  },
+  "reopened": {
+   "result": "tried-holds",
+   "note": "initialize is guarded by initializer and initializers are disabled; with owner zero no onlyOwner path (transferOwnership, completeOwnershipHandover, setRouter) can run, and initialDeposit/deposit need the router, so no share can ever exist here. The beacon owner 0xd1671a8a... could point the beacon back at this code, but that puts it in use only through the proxies, which have their own rows",
+   "checks": [
+    "init-mine",
+    "owner-slot-zero",
+    "ctor-mine",
+    "init-guard"
+   ]
+  },
+  "erc1271": {
+   "result": "does-not-apply",
+   "note": "removal; for the record Solady permit has no ERC-1271 path and the selector 1626ba7e is absent",
+   "checks": [
+    "no-1271"
+   ]
+  },
+  "unused-implementation": {
+   "result": "does-not-apply",
+   "note": "this is the author's own disproof, checked under disproof-read"
+  },
+  "key-state": {
+   "result": "does-not-apply",
+   "note": "removal; no share holders exist at this address"
+  },
+  "setter": {
+   "result": "does-not-apply",
+   "note": "removal"
+  },
+  "path-closed": {
+   "result": "does-not-apply",
+   "note": "removal; the path is empty rather than closed, see reopened"
+  },
+  "direct-path": {
+   "result": "does-not-apply",
+   "note": "removal"
+  },
+  "rechecked-later": {
+   "result": "does-not-apply",
+   "note": "no signature of a holder is held or acted on here: there are no shares"
+  },
+  "taken-back": {
+   "result": "does-not-apply",
+   "note": "removal"
+  },
+  "wrong-code": {
+   "result": "does-not-apply",
+   "note": "the verified source matches this address (dossier facts.verified, name RisingPegStrategy); permit selector d505accf is present",
+   "checks": [
+    "permit-sel"
+   ]
+  },
+  "value-whose": {
+   "result": "does-not-apply",
+   "note": "removal; facts show value 0, no ETH, no tokens"
+  },
+  "children": {
+   "result": "does-not-apply",
+   "note": "the contract deploys nothing; the permit is its own"
+  },
+  "gas": {
+   "result": "does-not-apply",
+   "note": "not a gas finding"
+  },
+  "breaks-by-itself": {
+   "result": "does-not-apply",
+   "note": "removal; nothing here calls ecrecover except permit, which nobody can use"
+  }
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {
+   "id": "owner-slot-zero",
+   "storage": "0x37f1acc4367d5c47a839b3622759eff82b8b41ff",
+   "slot": "0xffffffffffffffffffffffffffffffffffffffffffffffffffffffff74873927",
+   "is": "0x0000000000000000000000000000000000000000000000000000000000000000",
+   "says": "the Solady owner slot of the implementation is empty"
+  },
+  {
+   "id": "init-mine",
+   "storage": "0x37f1acc4367d5c47a839b3622759eff82b8b41ff",
+   "slot": "0xffffffffffffffffffffffffffffffffffffffffffffffffffffffffbf601132",
+   "is": "0x000000000000000000000000000000000000000000000001fffffffffffffffe",
+   "says": "initializers are disabled"
+  },
+  {
+   "id": "ctor-mine",
+   "source": "0x37f1acc4367d5c47a839b3622759eff82b8b41ff",
+   "file": "src/StablePairStrategy.sol",
+   "line": 88,
+   "has": "_disableInitializers();",
+   "says": "the constructor disables initializers"
+  },
+  {
+   "id": "init-guard",
+   "source": "0x37f1acc4367d5c47a839b3622759eff82b8b41ff",
+   "file": "src/StablePairStrategy.sol",
+   "line": 104,
+   "has": ") external initializer {",
+   "says": "initialize, which sets the owner, needs an open initializer"
+  },
+  {
+   "id": "router-zero",
+   "call": "0x37f1acc4367d5c47a839b3622759eff82b8b41ff",
+   "fn": "router()(address)",
+   "is": "0x0000000000000000000000000000000000000000",
+   "says": "no router, so nothing can mint shares"
+  },
+  {
+   "id": "supply-zero",
+   "call": "0x37f1acc4367d5c47a839b3622759eff82b8b41ff",
+   "fn": "totalSupply()(uint256)",
+   "is": "0",
+   "says": "no shares exist"
+  },
+  {
+   "id": "lending-zero",
+   "call": "0x37f1acc4367d5c47a839b3622759eff82b8b41ff",
+   "fn": "lendingModule()(address)",
+   "is": "0x0000000000000000000000000000000000000000",
+   "says": "the delegatecall target is unset"
+  },
+  {
+   "id": "beacon-now-mine",
+   "call": "0xf5dd062ee13d76acbb5fdc1a43679d4e10834cdc",
+   "fn": "implementation()(address)",
+   "is": "0x41243249c8c5bf1301cf0c75047c2c2ced4c9d50",
+   "says": "the beacon no longer points at this code"
+  },
+  {
+   "id": "beacon-set-mine",
+   "logs": "0xf5dd062ee13d76acbb5fdc1a43679d4e10834cdc",
+   "topic": "0xbc7cd75a20ee27fd9adebab32041f755214dbc6bffa90cc0225b39da2e5c2d3b",
+   "from": 25993482,
+   "to": 25993482,
+   "has": "37f1acc4367d5c47a839b3622759eff82b8b41ff",
+   "says": "the address's one recent call is the beacon upgrade to it"
+  },
+  {
+   "id": "no-1271",
+   "bytecode": "0x37f1acc4367d5c47a839b3622759eff82b8b41ff",
+   "has": "1626ba7e",
+   "absent": true,
+   "says": "no ERC-1271 selector"
+  },
+  {
+   "id": "permit-sel",
+   "selector": "0x37f1acc4367d5c47a839b3622759eff82b8b41ff",
+   "fn": "permit(address,address,uint256,uint256,uint8,bytes32,bytes32)",
+   "says": "the permit is in this code"
+  }
+ ]
+}

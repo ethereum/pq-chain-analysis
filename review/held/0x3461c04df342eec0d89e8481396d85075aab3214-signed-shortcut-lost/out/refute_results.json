@@ -1,0 +1,74 @@
+[
+ {
+  "id": "ecdsa-only",
+  "says": "permit accepts only an ECDSA signature recovered to the owner",
+  "status": "ok",
+  "found": "LiquidityGaugeV6.vy lines 573-573: assert ecrecover(digest, _v, _r, _s) == _owner # dev: invalid signature"
+ },
+ {
+  "id": "permit-set",
+  "says": "permit stores the allowance once, right after the signature check",
+  "status": "ok",
+  "found": "LiquidityGaugeV6.vy lines 575-575: self.allowance[_owner][_spender] = _value"
+ },
+ {
+  "id": "approve",
+  "says": "approve sets the caller's allowance with no signature",
+  "status": "ok",
+  "found": "LiquidityGaugeV6.vy lines 527-527: self.allowance[msg.sender][_spender] = _value"
+ },
+ {
+  "id": "no-1271",
+  "says": "the ERC-1271 selector is not in the runtime code",
+  "status": "ok",
+  "found": "absent in 10,735 bytes"
+ },
+ {
+  "id": "name",
+  "says": "the gauge's on-chain name",
+  "status": "ok",
+  "found": "Curve.fi cvxprismLP Gauge Deposit"
+ },
+ {
+  "id": "lp-token",
+  "says": "the gauge is initialized with its LP token",
+  "status": "ok",
+  "found": "0x76f75669faf76da6637c5fa63462b49bc81696e0"
+ },
+ {
+  "id": "lp-symbol",
+  "says": "the LP token is cvxprismLP",
+  "status": "ok",
+  "found": "cvxprismLP"
+ },
+ {
+  "id": "supply",
+  "says": "no gauge tokens exist at the block",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "lp-held",
+  "says": "the gauge holds no LP tokens",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "not-killed",
+  "says": "the gauge is not killed",
+  "status": "ok",
+  "found": "False"
+ },
+ {
+  "id": "deposit",
+  "says": "deposit takes users' LP tokens",
+  "status": "ok",
+  "found": "LiquidityGaugeV6.vy lines 430-430: ERC20(self.lp_token).transferFrom(msg.sender, self, _value)"
+ },
+ {
+  "id": "withdraw",
+  "says": "withdraw returns LP tokens to the depositor",
+  "status": "ok",
+  "found": "LiquidityGaugeV6.vy lines 459-459: ERC20(self.lp_token).transfer(msg.sender, _value)"
+ }
+]

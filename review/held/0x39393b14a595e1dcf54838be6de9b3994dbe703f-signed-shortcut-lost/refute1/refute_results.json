@@ -1,0 +1,44 @@
+[
+ {
+  "id": "code",
+  "says": "the address holds the 13,093-byte runtime code that was disassembled",
+  "status": "ok",
+  "found": "contract, 13,093 bytes"
+ },
+ {
+  "id": "no-permit",
+  "says": "no permit selector in the code",
+  "status": "ok",
+  "found": "0xd505accf absent"
+ },
+ {
+  "id": "no-1901",
+  "says": "no EIP-712 prefix in the code, embedded creation code included",
+  "status": "ok",
+  "found": "absent in 13,093 bytes"
+ },
+ {
+  "id": "no-1271",
+  "says": "the ERC-1271 selector is not in the code",
+  "status": "ok",
+  "found": "absent in 13,093 bytes"
+ },
+ {
+  "id": "registry-call",
+  "says": "a call site that the scanner could not name pushes the registry() selector, an ABI call",
+  "status": "ok",
+  "found": "present in 13,093 bytes"
+ },
+ {
+  "id": "inherits",
+  "says": "the adaptor does not inherit the solmate ERC20 with permit",
+  "status": "ok",
+  "found": "src/modules/adaptors/Aave/V3/AaveV3ATokenManagerAdaptor.sol lines 41-41: contract AaveV3ATokenManagerAdaptor is BaseAdaptor, AaveV3AccountHelper {"
+ },
+ {
+  "id": "extension",
+  "says": "the deployed extension inherits nothing",
+  "status": "ok",
+  "found": "src/modules/adaptors/Aave/V3/AaveV3AccountExtension.sol lines 43-43: contract AaveV3AccountExtension {"
+ }
+]
