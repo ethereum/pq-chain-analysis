@@ -679,3 +679,5 @@ at	key	who	step	outcome	detail
 2026-12-14T16:43:59Z	signed-shortcut-lost|0x27789dc7bb203a503d39fe5e3ba02c651977c753	reader-90	reader	removed	This address is the Lif2V3 implementation: never set up (slot 0, originalLif, owner and supply are zero), holding no ETH and no LIF, and its own initializer only mints to the contract itself, so no holder exists here at the block. The code runs at the proxy 0x9c38688e, which names it in its EIP-1967 slot, holds 16,825,177.77 LIF and has 24,976,439.45 in supply; that address's row is added. Two refuters agreed.
 2026-12-14T16:44:03Z	rotate-signer-before-migrating|0xf81d69f11e5103ce199ff745295a1e3d7a4cef69	reader-90	file	re-rated	findings/rewards-f81d69f1-rotate-signer-before-migrating.md
 2026-12-14T16:44:03Z	signed-shortcut-lost|0x27789dc7bb203a503d39fe5e3ba02c651977c753	reader-90	file	removed	findings/lif2v3-27789dc7-signed-shortcut-lost.md
+2026-12-14T16:53:13Z	signed-shortcut-lost|0x1699a7b8983d35b9f401fb3cd0a883e3c6b0b937	r-1699a7b8-3	refuter	agree	
+2026-12-14T17:04:34Z	signed-shortcut-lost|0x1699a7b8983d35b9f401fb3cd0a883e3c6b0b937	reader-90	file	removed	findings/erc20snapshotrebase-1699a7b8-signed-shortcut-lost.md
