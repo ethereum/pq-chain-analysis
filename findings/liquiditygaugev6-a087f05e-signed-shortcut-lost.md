@@ -2,7 +2,7 @@
 id: liquiditygaugev6-a087f05e-signed-shortcut-lost
 format: 2
 title: Permit signatures stop for holders whose accounts take real code
-status: confirmed
+status: candidate
 severity: INFORMATIONAL
 justification: Only the signed permit stops for a holder whose account takes real code; approve from the holder
   still works.
@@ -151,6 +151,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: permit asserts ecrecover(digest,_v,_r,_s) == _owner (LiquidityGaugeV6.vy:573); no isValidSignature selector, stub gives same answer; direct approve succeeds; supply 0, killed false."
   claims: "0e3d156351ef5c98202d8a7e59920592e85061a196c2d5130b071a2bef04c835"
+- who: "CPerezz:01a257fe, Claude"
+  date: 2026-12-14
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: permit asserts ecrecover == _owner (LiquidityGaugeV6.vy:573); no 1271 selector, stub gives same answer, direct approve works; supply 0 and killed false state the path's live state."
+  claims: "ea367fe12eeee39301ff72ad2c51226fce701b28a6cce04d71a2255b8114d39c"
 related: []
 ---
 
@@ -177,3 +183,7 @@ ecr: permit compares the ecrecover result with the owner. noerc: no ERC-1271 sel
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-14: reviewed again and rewritten from checks that were re-run.
+
+### Questions
+
+- Whose money is the value the address holds (`value.usd` is 1) is not established: no check shows who owns it.
