@@ -151,9 +151,8 @@ reviews:
     proxy in the 90 days (its logs unread, nothing rests on them), and whether the protocol''s first shared router
     offers the same stock methods. Every sentence cites a re-runnable check (verified-source lines, calls and nonces
     through the proxy at the block); nothing rests on the empty study tables. Refuter agreed with no objections
-    (13 attempts, 12 checks re-run); reader settled from the sheet. Filed once and withdrawn the same day: the gate
-    holds the card until the row this copy was added from is on main; the card waits in held/ and files once this
-    pull request merges.'
+    (13 attempts, 12 checks re-run); reader settled from the sheet. The card waits in held/ until the row this copy
+    was added from is on main; it files once this pull request merges.'
 - who: "reader-80"
   date: 2026-12-14
   by: ai-assisted
