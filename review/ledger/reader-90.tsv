@@ -641,3 +641,7 @@ at	key	who	step	outcome	detail
 2026-12-14T10:36:12Z	signed-shortcut-lost|0x53c43496a7fb61d39849d311281ba3668c4879f3	reader-90	file	re-rated	findings/contract-53c43496-signed-shortcut-lost.md
 2026-12-14T10:36:12Z	signed-shortcut-lost|0x5b1751306597a76c8e6d2bfb8e952f8855ed976d	reader-90	file	re-rated	findings/gasdaogovernor-5b175130-signed-shortcut-lost.md
 2026-12-14T10:36:12Z	signed-shortcut-lost|0x5e1ff0c66ed6a9378bcbefd51fa46db338be0e39	reader-90	file	re-rated	findings/contract-5e1ff0c6-signed-shortcut-lost.md
+2026-12-14T10:54:22Z	signed-shortcut-lost|0x3ca5ccc96648d016d41c5af40eed82202bd019cc	r-3ca5ccc9	refuter	agree	
+2026-12-14T10:59:19Z	signed-shortcut-lost|0x3ca5ccc96648d016d41c5af40eed82202bd019cc	r-3ca5ccc9-2	refuter	agree	
+2026-12-14T10:59:55Z	signed-shortcut-lost|0x3ca5ccc96648d016d41c5af40eed82202bd019cc	reader-90	reader	removed	This address runs ERC20MultiDelegate (ERC1155 + Ownable + delegateMulti), whose dispatcher has no permit, delegateBySig, isValidSignature or nonces entry, and whose only external calls are the ENS token's transferFrom, the ERC1155 receiver hooks and the metadata resolver; the Votes code in the bundle belongs to the ENS token at another address. Two refuters agreed; both disassembled the dispatch table and found no call to the ecrecover precompile.
+2026-12-14T10:59:58Z	signed-shortcut-lost|0x3ca5ccc96648d016d41c5af40eed82202bd019cc	reader-90	file	removed	
