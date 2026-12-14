@@ -2,7 +2,7 @@
 id: hashflowwormholemessenger-0a09b370-guardian-signatures
 format: 2
 title: Hashflow's Wormhole messenger fills pool trades on forgeable guardian keys
-status: candidate
+status: confirmed
 severity: LOW
 justification: A forged trade message pays out a pool's tokens; its owner alone can switch the verifier it trusts.
 category: quantum-exposure
@@ -29,7 +29,7 @@ value:
 activity:
   txs_90d:
   last:
-impact:
+impact: funds-loss
 action: Point the messenger at a post-quantum verifier once Wormhole has one, or have pools revoke it until then.
 evidence_level: source
 checks:
@@ -105,6 +105,81 @@ checks:
   - what
   - evidence-2
   - justification
+- id: src-chain-1
+  call: '0x0a09b370950f69adc4c2fbf8677c7b0047599c9f'
+  fn: wormholeChainIdToHChainId(uint16)(uint16)
+  args:
+  - 1
+  is: '20'
+  says: messages from Wormhole chain 1 are taken as Hashflow chain 20
+  for:
+  - notes
+- id: remote-20
+  call: '0x0a09b370950f69adc4c2fbf8677c7b0047599c9f'
+  fn: xChainRemotes(uint16)(bytes)
+  args:
+  - 20
+  is: '0xe9d083817e22d8b2497c63e9f64f09cc64af9a502709ea54ab0d517539a9633e'
+  says: a remote messenger is registered for Hashflow chain 20, an emitter a forger can sign as
+  for:
+  - notes
+- id: pool-messenger
+  call: '0x55084ee0fef03f14a305cd24286359a35d735151'
+  fn: authorizedXChainMessengersByPool(address,address)(bool)
+  args:
+  - '0xdba432967f1f8f84c90856684cc7962095190015'
+  - '0x0a09b370950f69adc4c2fbf8677c7b0047599c9f'
+  is: 'true'
+  says: pool 0xdba43296 has authorized this messenger
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: pool-peer
+  call: '0x55084ee0fef03f14a305cd24286359a35d735151'
+  fn: authorizedXChainPools(bytes32,uint16,bytes32)(bool)
+  args:
+  - '0x000000000000000000000000dba432967f1f8f84c90856684cc7962095190015'
+  - 20
+  - '0xe613f2763bd3c922bf40fda85a83c5da426a73e50f2ee9ca70ba45160872a69f'
+  is: 'true'
+  says: that pool accepts a peer pool on Hashflow chain 20, which a forged trade can name as its source
+  for:
+  - evidence-2
+  - notes
+- id: pool-router
+  call: '0xdba432967f1f8f84c90856684cc7962095190015'
+  fn: router()(address)
+  is: '0x55084ee0fef03f14a305cd24286359a35d735151'
+  says: the pool takes fills from this router
+  for:
+  - notes
+- id: pool-pays
+  source: '0xca310b1b942a30ff4b40a5e1b69ab4607ec79bc1'
+  file: contracts/pools/HashflowPool.sol
+  line: 270
+  has: _transferFromPool(quoteToken, trader, quoteTokenAmount);
+  says: a pool's fill pays the trader from the pool's own balance when no external account is named
+  for:
+  - evidence-2
+  - notes
+- id: pool-usdc
+  call: '0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0xdba432967f1f8f84c90856684cc7962095190015'
+  is: '210000000'
+  says: that pool holds 210 USDC
+  for:
+  - evidence-2
+  - notes
+- id: owner-code
+  code: '0xac6a83b29e5ff66fd558171ead7ed9d619b055d0'
+  is: delegation
+  says: the owner is one account key with an EIP-7702 delegation
+  for:
+  - notes
+  - justification
 - id: switch
   source: '0x0a09b370950f69adc4c2fbf8677c7b0047599c9f'
   file: contracts/xchain/HashflowWormholeMessenger.sol
@@ -177,7 +252,13 @@ sources:
   date: 2026-12-14
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a26d95-246f-7196-9e3e-daa632da0b73, Claude (Anthropic)"
+  date: 2026-12-14
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: wormholeReceive verifies the VAA (208) and fills via the router (308); pool 0xdba43296 authorized the messenger and a chain-20 peer, and holds 210 USDC at the block"
+  claims: "136dc06ee2cf878b25b79d73518a5cec4ed5f032fa6fffd264e080a9ef8f4849"
 related:
 - wormhole-98f3c9e6-guardian-signatures
 ---
@@ -189,7 +270,7 @@ Hashflow's Wormhole messenger fills cross-chain trades: once 13 of Wormhole's 19
 ## Evidence
 
 - [wormholeReceive](https://etherscan.io/address/0x0a09b370950f69adc4c2fbf8677c7b0047599c9f#code) has the [core bridge](https://etherscan.io/address/0x98f3c9e6e3face36baad05fe09d375ef1464288b) verify the message, then passes its trade to the router.
-- [Hashflow's router](https://etherscan.io/address/0x55084ee0fef03f14a305cd24286359a35d735151#code) has the message's pool send its quote token and amount to the trader, if that pool authorized the messenger.
+- [Hashflow's router](https://etherscan.io/address/0x55084ee0fef03f14a305cd24286359a35d735151#code) has the message's pool pay the trader; [one pool](https://etherscan.io/address/0xdba432967f1f8f84c90856684cc7962095190015) that authorized the messenger holds 210 USDC.
 - The core bridge [recovers each guardian signature](https://etherscan.io/address/0x3c3d457f1522d3540ab3325aa5f1864e34cba9d0#code) with ECDSA and needs 13 of the 19 current guardians.
 
 ## Reviewer notes
@@ -209,12 +290,10 @@ wormholeReceive (HashflowWormholeMessenger.sol 199-311) is permissionless. It ca
 - Remotes read for Wormhole chains 1, 4, 5, 6, 23, 24 and 30: each maps to a Hashflow chain and a registered messenger.
 - The router at 0x55084ee0 is verified on Sourcify as HashflowRouter.
 - Rated LOW: one known operator, the owner, can switch the endpoint, and pools can revoke the messenger.
+- Seven pools authorized the messenger in the router's UpdateXChainMessengerAuthorization logs (an explorer lead, none revoked); pool 0xdba43296 is read at the block: messenger and chain-20 peer authorized, router 0x55084ee0, 210 USDC held.
 
 ### History
 
 - 2026-12-14: scaffolded by tools/new_finding.py at block 26627000.
 - 2026-12-14: filed for #2554 against Sourcify source and the node at the block.
-
-### Questions
-
-- Which Hashflow pools on Ethereum have authorized this messenger, and what do they hold? Only the router's UpdateXChainMessengerAuthorization logs show them, over a range wider than one allowed window. This decides the impact (funds-loss if any authorized pool holds tokens).
+- 2026-12-14: checked for #2585: an authorized pool holding USDC read at the block, so impact is funds-loss and the question is closed; LOW kept.

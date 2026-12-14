@@ -161,7 +161,13 @@ sources:
   date: 2026-12-14
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a26d95-246f-7196-9e3e-daa632da0b73, Claude (Anthropic)"
+  date: 2026-12-14
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: receiveAndMint verifies the VAA (140), checks Solana emitter (145, 147) and mints the payload token ID to its recipient (154); token 1 is unminted; a 2-of-n Safe can upgrade"
+  claims: "52d9f126606ab430f1780b64b42603a20508dbdb36c9941855a311e951b68415"
 related:
 - wormhole-98f3c9e6-guardian-signatures
 ---
@@ -198,6 +204,7 @@ receiveAndMint (BaseWormholeBridgedNft.sol 139-165) is permissionless. It calls 
 
 - 2026-12-14: scaffolded by tools/new_finding.py at block 26627000.
 - 2026-12-14: filed for #2554 against Sourcify source and the node at the block.
+- 2026-12-14: checked for #2585: every claim holds at the block; kept a candidate while the Solana question is open.
 
 ### Questions
 
