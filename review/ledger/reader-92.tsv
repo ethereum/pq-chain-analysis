@@ -427,3 +427,109 @@ at	key	who	step	outcome	detail
 2026-12-13T23:33:59Z	rotate-signer-before-migrating|0xa0cc9b2573dff01b720a31fd9c4e341cf88ae576	reader-92	file	re-rated	findings/permissioneddeployer-a0cc9b25-rotate-signer-before-migrating.md
 2026-12-13T23:33:59Z	rotate-signer-before-migrating|0xa441cf75bcfb5833cb1ba7c93a0721ae9b292789	reader-92	file	re-rated	findings/safeguardpool-a441cf75-rotate-signer-before-migrating.md
 2026-12-13T23:33:59Z	rotate-signer-before-migrating|0xa9dc250df4ee9273d09cfa455da41fb1cac78d34	reader-92	file	re-rated	findings/merkledistributor-a9dc250d-rotate-signer-before-migrating.md
+2026-12-13T23:42:18Z	rotate-signer-before-migrating|0xb02e11d6dfc573fe0ccc97fc11bd251cb2c6183e	reader-92	take		
+2026-12-13T23:42:18Z	rotate-signer-before-migrating|0xb26f5e241b03f5ab00684d17968dff6a18544a37	reader-92	take		
+2026-12-13T23:42:18Z	rotate-signer-before-migrating|0xb287fc3e0f5b90706626bef3d4f4dc89f9ddbc92	reader-92	take		
+2026-12-13T23:42:18Z	rotate-signer-before-migrating|0xb6704dd58fff8db60619a72d79bf074d59889e6f	reader-92	take		
+2026-12-13T23:42:18Z	rotate-signer-before-migrating|0xb71a312ff8cd4b81b6790cf4b730ab8ee93e2c32	reader-92	take		
+2026-12-13T23:42:18Z	rotate-signer-before-migrating|0xb8fcab85c037d85cb67ecd5c66bb649d14f03168	reader-92	take		
+2026-12-13T23:42:18Z	rotate-signer-before-migrating|0xbbfde5ed399e7f9e70abb681549cff7b3c0bbd31	reader-92	take		
+2026-12-13T23:42:18Z	rotate-signer-before-migrating|0xbea21546fbe93674d08d535b2f6da86419eb9f3c	reader-92	take		
+2026-12-13T23:42:18Z	rotate-signer-before-migrating|0xc0f778b51bf9751bbccbf4e78a107026adadbe43	reader-92	take		
+2026-12-13T23:42:18Z	rotate-signer-before-migrating|0xc61ebc2686a2f3f92ec36e6450e0566728d23cff	reader-92	take		
+2026-12-13T23:42:18Z	rotate-signer-before-migrating|0xc747e855fa8d46a38752aaac119f4ffd19b1354e	reader-92	take		
+2026-12-13T23:42:18Z	rotate-signer-before-migrating|0xc793b33120e5b74b601b00af8fe2d30167ceb923	reader-92	take		
+2026-12-13T23:42:18Z	rotate-signer-before-migrating|0xc7a3229724e73c66c5072b6c6b923a9e76dd8d83	reader-92	take		
+2026-12-13T23:42:18Z	rotate-signer-before-migrating|0xcb39d9884e23f89137a867345af63c45724d02f9	reader-92	take		
+2026-12-13T23:42:18Z	rotate-signer-before-migrating|0xcc3fbbddb939ba84d24fdd5a4db5c77ee753a26f	reader-92	take		
+2026-12-13T23:42:18Z	rotate-signer-before-migrating|0xcf735482d2de8383f55da8800da3e989f62651c2	reader-92	take		
+2026-12-13T23:42:18Z	rotate-signer-before-migrating|0xd57317364faed3b51c5a8c406774b67f375cad78	reader-92	take		
+2026-12-13T23:42:18Z	rotate-signer-before-migrating|0xd62aa9e03d0a2295a6eca4cf63c8c4631feca8ec	reader-92	take		
+2026-12-13T23:42:18Z	rotate-signer-before-migrating|0xd88080814403597a601720b66e5aa12d4a42e675	reader-92	take		
+2026-12-13T23:42:18Z	rotate-signer-before-migrating|0xd8f7f1d14610b4d9ade59c778b08baf38c677abf	reader-92	take		
+2026-12-13T23:43:20Z	rotate-signer-before-migrating|0xd57317364faed3b51c5a8c406774b67f375cad78	a-0xd5731736	author	not-affected	not-affected
+2026-12-13T23:43:26Z	rotate-signer-before-migrating|0xd62aa9e03d0a2295a6eca4cf63c8c4631feca8ec	a-0xd62aa9e0	author	question	question
+2026-12-13T23:43:27Z	rotate-signer-before-migrating|0xcc3fbbddb939ba84d24fdd5a4db5c77ee753a26f	a-0xcc3fbbdd	author	not-affected	not-affected
+2026-12-13T23:43:28Z	rotate-signer-before-migrating|0xcb39d9884e23f89137a867345af63c45724d02f9	a-0xcb39d988	author	question	question
+2026-12-13T23:43:29Z	rotate-signer-before-migrating|0xb02e11d6dfc573fe0ccc97fc11bd251cb2c6183e	a-0xb02e11d6	author	question	question
+2026-12-13T23:43:29Z	rotate-signer-before-migrating|0xb287fc3e0f5b90706626bef3d4f4dc89f9ddbc92	a-0xb287fc3e	author	not-affected	not-affected
+2026-12-13T23:43:31Z	rotate-signer-before-migrating|0xc0f778b51bf9751bbccbf4e78a107026adadbe43	a-0xc0f778b5	author	not-affected	not-affected
+2026-12-13T23:43:32Z	rotate-signer-before-migrating|0xbea21546fbe93674d08d535b2f6da86419eb9f3c	a-0xbea21546	author	not-affected	not-affected
+2026-12-13T23:43:32Z	rotate-signer-before-migrating|0xd88080814403597a601720b66e5aa12d4a42e675	a-0xd8808081	author	question	question
+2026-12-13T23:43:37Z	rotate-signer-before-migrating|0xb26f5e241b03f5ab00684d17968dff6a18544a37	a-0xb26f5e24	author	not-affected	not-affected
+2026-12-13T23:43:37Z	rotate-signer-before-migrating|0xb8fcab85c037d85cb67ecd5c66bb649d14f03168	a-0xb8fcab85	author	finding	confirmed INFORMATIONAL PQ-17 as dawnkey-b8fcab85-rotate-signer-before-migrating
+2026-12-13T23:43:39Z	rotate-signer-before-migrating|0xc747e855fa8d46a38752aaac119f4ffd19b1354e	a-0xc747e855	author	finding	confirmed INFORMATIONAL PQ-17 as retrorollers-c747e855-rotate-signer-before-migrating
+2026-12-13T23:43:46Z	rotate-signer-before-migrating|0xbbfde5ed399e7f9e70abb681549cff7b3c0bbd31	a-0xbbfde5ed	author	not-affected	not-affected
+2026-12-13T23:43:56Z	rotate-signer-before-migrating|0xb6704dd58fff8db60619a72d79bf074d59889e6f	a-0xb6704dd5	author	finding	confirmed INFORMATIONAL PQ-17 as tokencollection-b6704dd5-rotate-signer-before-migrating
+2026-12-13T23:43:57Z	rotate-signer-before-migrating|0xd8f7f1d14610b4d9ade59c778b08baf38c677abf	a-0xd8f7f1d1	author	finding	confirmed INFORMATIONAL PQ-17 as beazt-d8f7f1d1-rotate-signer-before-migrating
+2026-12-13T23:44:01Z	rotate-signer-before-migrating|0xb71a312ff8cd4b81b6790cf4b730ab8ee93e2c32	a-0xb71a312f	author	finding	confirmed INFORMATIONAL PQ-17 as tokencollection-b71a312f-rotate-signer-before-migrating
+2026-12-13T23:44:12Z	rotate-signer-before-migrating|0xc7a3229724e73c66c5072b6c6b923a9e76dd8d83	a-0xc7a32297	author	finding	confirmed INFORMATIONAL PQ-17 as tao-c7a32297-fixed-signer
+2026-12-13T23:44:22Z	rotate-signer-before-migrating|0xcf735482d2de8383f55da8800da3e989f62651c2	a-0xcf735482	author	finding	confirmed INFORMATIONAL PQ-17 as freedomversepass-cf735482-rotate-signer-before-migrating
+2026-12-13T23:44:39Z	rotate-signer-before-migrating|0xc61ebc2686a2f3f92ec36e6450e0566728d23cff	a-0xc61ebc26	author	finding	confirmed INFORMATIONAL PQ-17 as chipart-c61ebc26-rotate-signer-before-migrating
+2026-12-13T23:44:51Z	rotate-signer-before-migrating|0xc793b33120e5b74b601b00af8fe2d30167ceb923	a-0xc793b331	author	finding	candidate INFORMATIONAL PQ-17 as securitizeonramp-c793b331-rotate-signer-before-migrating
+2026-12-13T23:46:12Z	rotate-signer-before-migrating|0xcb39d9884e23f89137a867345af63c45724d02f9	r-0xcb39d988	refuter	agree	
+2026-12-13T23:46:18Z	rotate-signer-before-migrating|0xbea21546fbe93674d08d535b2f6da86419eb9f3c	r-0xbea21546	refuter	agree	
+2026-12-13T23:46:18Z	rotate-signer-before-migrating|0xcb39d9884e23f89137a867345af63c45724d02f9	r-0xcb39d988	refuter	agree	
+2026-12-13T23:46:19Z	rotate-signer-before-migrating|0xb71a312ff8cd4b81b6790cf4b730ab8ee93e2c32	r-0xb71a312f	refuter	agree	
+2026-12-13T23:46:22Z	rotate-signer-before-migrating|0xbbfde5ed399e7f9e70abb681549cff7b3c0bbd31	r-0xbbfde5ed	refuter	agree	
+2026-12-13T23:46:23Z	rotate-signer-before-migrating|0xb287fc3e0f5b90706626bef3d4f4dc89f9ddbc92	r-0xb287fc3e	refuter	agree	
+2026-12-13T23:46:23Z	rotate-signer-before-migrating|0xc747e855fa8d46a38752aaac119f4ffd19b1354e	r-0xc747e855	refuter	agree	
+2026-12-13T23:46:24Z	rotate-signer-before-migrating|0xb6704dd58fff8db60619a72d79bf074d59889e6f	r-0xb6704dd5	refuter	agree	
+2026-12-13T23:46:24Z	rotate-signer-before-migrating|0xc7a3229724e73c66c5072b6c6b923a9e76dd8d83	r-0xc7a32297	refuter	agree	
+2026-12-13T23:46:29Z	rotate-signer-before-migrating|0xcf735482d2de8383f55da8800da3e989f62651c2	r-0xcf735482	refuter	agree	
+2026-12-13T23:46:29Z	rotate-signer-before-migrating|0xd8f7f1d14610b4d9ade59c778b08baf38c677abf	r-0xd8f7f1d1	refuter	agree	
+2026-12-13T23:46:32Z	rotate-signer-before-migrating|0xb8fcab85c037d85cb67ecd5c66bb649d14f03168	r-0xb8fcab85	refuter	agree	
+2026-12-13T23:46:44Z	rotate-signer-before-migrating|0xb26f5e241b03f5ab00684d17968dff6a18544a37	r-0xb26f5e24	refuter	agree	
+2026-12-13T23:46:44Z	rotate-signer-before-migrating|0xd88080814403597a601720b66e5aa12d4a42e675	r-0xd8808081	refuter	unsure	the question holds: code is unverified with no decompilation, the signed entry points are not tied to any recovery compare, so no card can be written from code and dossier
+2026-12-13T23:46:45Z	rotate-signer-before-migrating|0xc0f778b51bf9751bbccbf4e78a107026adadbe43	r-0xc0f778b5	refuter	agree	
+2026-12-13T23:46:47Z	rotate-signer-before-migrating|0xd57317364faed3b51c5a8c406774b67f375cad78	r-0xd5731736	refuter	agree	
+2026-12-13T23:46:49Z	rotate-signer-before-migrating|0xb02e11d6dfc573fe0ccc97fc11bd251cb2c6183e	r-0xb02e11d6	refuter	agree	
+2026-12-13T23:46:56Z	rotate-signer-before-migrating|0xc793b33120e5b74b601b00af8fe2d30167ceb923	r-0xc793b331	refuter	agree	
+2026-12-13T23:46:57Z	rotate-signer-before-migrating|0xcc3fbbddb939ba84d24fdd5a4db5c77ee753a26f	r-0xcc3fbbdd	refuter	agree	
+2026-12-13T23:47:02Z	rotate-signer-before-migrating|0xd62aa9e03d0a2295a6eca4cf63c8c4631feca8ec	r-0xd62aa9e0	refuter	agree	
+2026-12-13T23:47:18Z	rotate-signer-before-migrating|0xc61ebc2686a2f3f92ec36e6450e0566728d23cff	r-0xc61ebc26	refuter	agree	
+2026-12-13T23:48:05Z	rotate-signer-before-migrating|0xbbfde5ed399e7f9e70abb681549cff7b3c0bbd31	r2-0xbbfde5ed	refuter	agree	
+2026-12-13T23:48:08Z	rotate-signer-before-migrating|0xb26f5e241b03f5ab00684d17968dff6a18544a37	r2-0xb26f5e24	refuter	agree	
+2026-12-13T23:48:08Z	rotate-signer-before-migrating|0xd57317364faed3b51c5a8c406774b67f375cad78	r2-0xd5731736	refuter	agree	
+2026-12-13T23:48:11Z	rotate-signer-before-migrating|0xb287fc3e0f5b90706626bef3d4f4dc89f9ddbc92	r2-0xb287fc3e	refuter	agree	
+2026-12-13T23:48:12Z	rotate-signer-before-migrating|0xcc3fbbddb939ba84d24fdd5a4db5c77ee753a26f	r2-0xcc3fbbdd	refuter	agree	
+2026-12-13T23:48:15Z	rotate-signer-before-migrating|0xc0f778b51bf9751bbccbf4e78a107026adadbe43	r2-0xc0f778b5	refuter	agree	
+2026-12-13T23:48:26Z	rotate-signer-before-migrating|0xbea21546fbe93674d08d535b2f6da86419eb9f3c	r2-0xbea21546	refuter	agree	
+2026-12-13T23:49:01Z	rotate-signer-before-migrating|0xb71a312ff8cd4b81b6790cf4b730ab8ee93e2c32	a-0xb71a312f	author	finding	confirmed INFORMATIONAL PQ-17 as tokencollection-b71a312f-rotate-signer-before-migrating
+2026-12-13T23:49:33Z	rotate-signer-before-migrating|0xb26f5e241b03f5ab00684d17968dff6a18544a37	reader-92	reader	removed	Removed, not-affected: the signed mint needs the minted count below the fixed supply and both read 504 at the block; the count only goes up and the supply is set in the constructor, so the path is closed for good; two refuters agreed; the row never had a card.
+2026-12-13T23:49:33Z	rotate-signer-before-migrating|0xb287fc3e0f5b90706626bef3d4f4dc89f9ddbc92	reader-92	reader	removed	Removed, not-affected: the only recovery is compared with owner(), which reads the zero address at the block, so no account key is trusted and the path stays shut; two refuters agreed; the row never had a card.
+2026-12-13T23:49:34Z	rotate-signer-before-migrating|0xbbfde5ed399e7f9e70abb681549cff7b3c0bbd31	reader-92	reader	removed	Removed, not-affected: the signed whitelist mint is capped by a supply that equals the cap at the block (222) and nothing can burn or raise the cap, so the path is closed for good; two refuters agreed; the row never had a card.
+2026-12-13T23:49:34Z	rotate-signer-before-migrating|0xbea21546fbe93674d08d535b2f6da86419eb9f3c	reader-92	reader	removed	Removed, not-affected: the claim signature goes through isValidSignatureNow (ECDSA first, then ERC-1271 with the full signature), so a signer whose account takes real code is still asked (#1030); two refuters agreed; the row never had a card.
+2026-12-13T23:49:35Z	rotate-signer-before-migrating|0xc0f778b51bf9751bbccbf4e78a107026adadbe43	reader-92	reader	removed	Removed, not-affected: the stored signer is checked with SignatureChecker (ECDSA first, then ERC-1271 with the full signature), so a signer whose account takes real code is still asked (#1030); two refuters agreed; the row never had a card.
+2026-12-13T23:49:35Z	rotate-signer-before-migrating|0xcc3fbbddb939ba84d24fdd5a4db5c77ee753a26f	reader-92	reader	removed	Removed, not-affected: the owner is checked with isValidSignatureNow (an owner with code is asked through ERC-1271 with the full signature) (#1030); two refuters agreed; the row never had a card.
+2026-12-13T23:49:36Z	rotate-signer-before-migrating|0xb6704dd58fff8db60619a72d79bf074d59889e6f	reader-92	reader	re-rated	PQ-17 INFORMATIONAL: redeem signatures are compared with ECDSA only against owner() (no ERC-1271 branch), which has no code; the owner can transfer ownership; redeeming is dormant (no redeemable exists); refuter agreed, no objections.
+2026-12-13T23:49:36Z	rotate-signer-before-migrating|0xd57317364faed3b51c5a8c406774b67f375cad78	reader-92	reader	removed	Removed, not-affected: the signature check uses isValidSignatureNow (ECDSA first, then ERC-1271 with the full signature), so a signer whose account takes real code is still asked (#1030); two refuters agreed; the row never had a card.
+2026-12-13T23:49:37Z	rotate-signer-before-migrating|0xb71a312ff8cd4b81b6790cf4b730ab8ee93e2c32	reader-92	reader	re-rated	PQ-17 INFORMATIONAL: redeem signatures are compared with ECDSA only against owner() (no ERC-1271 branch), which has no code; the owner can transfer ownership; the one redeemable read is active; refuter agreed, no objections (the author dropped a disclaimer sentence about EIP-7702 that no check backed).
+2026-12-13T23:49:37Z	rotate-signer-before-migrating|0xb8fcab85c037d85cb67ecd5c66bb649d14f03168	reader-92	reader	re-rated	PQ-17 INFORMATIONAL: claim mints only for a signature that recovers by ECDSA to the stored signer (no ERC-1271 branch); the owner can replace the signer; the contract is active; refuter agreed, no objections.
+2026-12-13T23:49:38Z	rotate-signer-before-migrating|0xc61ebc2686a2f3f92ec36e6450e0566728d23cff	reader-92	reader	re-rated	PQ-17 INFORMATIONAL: early minting accepts one of three stored signer keys recovered by ECDSA only (no ERC-1271 branch), managed by the owner; not paused and partly sold; refuter agreed, no objections.
+2026-12-13T23:49:38Z	rotate-signer-before-migrating|0xc747e855fa8d46a38752aaac119f4ffd19b1354e	reader-92	reader	re-rated	PQ-17 INFORMATIONAL: recordHighScore needs an ecrecover result equal to the stored score signer, which is unset (zero) at the block so the path is dormant; an operator or the owner can set one; refuter agreed, no objections.
+2026-12-13T23:49:39Z	rotate-signer-before-migrating|0xc793b33120e5b74b601b00af8fe2d30167ceb923	reader-92	reader	re-rated	PQ-17 INFORMATIONAL (candidate: the trust service's setRole guard is unread because its implementation is unverified, so the card has no action): a signed subscription counts only if ECDSA recovers an account holding the exchange or issuer role; not paused, nav rate above zero; refuter agreed, no objections.
+2026-12-13T23:49:39Z	rotate-signer-before-migrating|0xc7a3229724e73c66c5072b6c6b923a9e76dd8d83	reader-92	reader	re-rated	PQ-17 INFORMATIONAL (fixed-signer: the allowlist signer is set in the constructor and no setter is claimed): the presale mint accepts one stored allowlist signer by ECDSA only; the presale is open at the block and the signer has no code; refuter agreed, no objections; the public-sale signer path is not covered.
+2026-12-13T23:49:40Z	rotate-signer-before-migrating|0xcf735482d2de8383f55da8800da3e989f62651c2	reader-92	reader	re-rated	PQ-17 INFORMATIONAL: both mint functions accept one of two stored signer keys recovered by ECDSA only (no ERC-1271 branch); both are open at the block; refuter agreed, no objections.
+2026-12-13T23:49:40Z	rotate-signer-before-migrating|0xd8f7f1d14610b4d9ade59c778b08baf38c677abf	reader-92	reader	re-rated	PQ-17 INFORMATIONAL: two functions trust one stored whitelist signer checked by ECDSA only; both sales are closed at the block and the owner can reopen them and replace the signer; refuter agreed, no objections.
+2026-12-13T23:49:41Z	rotate-signer-before-migrating|0xb02e11d6dfc573fe0ccc97fc11bd251cb2c6183e	reader-92	reader	question	Not settled here: unverified code with no decompile; one bounded read did not tie a signed function to the recovery or to what it is compared with (signer or guardian), nor show who may call the setters; refuter agreed; a decompile or verified source would settle it.
+2026-12-13T23:49:42Z	rotate-signer-before-migrating|0xcb39d9884e23f89137a867345af63c45724d02f9	reader-92	reader	question	Not settled here: unverified code with a single ecrecover call and no decompile; no check ties it to a signed entry, a compared signer or a setter's guard; refuter agreed; a decompile or verified source would settle it.
+2026-12-13T23:49:42Z	rotate-signer-before-migrating|0xd62aa9e03d0a2295a6eca4cf63c8c4631feca8ec	reader-92	reader	question	Not settled here: unverified code with no decompile; no check shows which function checks a signature, what it compares the recovered address with (a stored value or a role holder), or who can replace it; refuter agreed.
+2026-12-13T23:49:43Z	rotate-signer-before-migrating|0xd88080814403597a601720b66e5aa12d4a42e675	reader-92	reader	question	Not settled here: unverified code with no decompile; the two signed entry points carry the signature inside nested arguments and no check ties them to the recovery or to a compare against a role holder; the refuter was unsure; a decompile or verified source would settle it.
+2026-12-14T03:03:15Z	rotate-signer-before-migrating|0xc793b33120e5b74b601b00af8fe2d30167ceb923	reader-92	reopen		A reviewer rejected the card: no check ties the contract's token to the registry that names the trust service whose issuer role was read, and the subscribe step's other guards are unread; settled as a question instead.
+2026-12-14T03:03:15Z	rotate-signer-before-migrating|0xc793b33120e5b74b601b00af8fe2d30167ceb923	reader-92	reader	question	Not settled here: a card was written (the signed subscription recovers a signer with ECDSA only and requires the exchange or issuer role in a trust service) but a reviewer rejected it: no check ties the contract's token to the trust service whose role was read, and the subscribe step's other guards (investor validation) are unread, so live/dormant is not stated; reopen with those links read.
+2026-12-14T03:03:46Z	rotate-signer-before-migrating|0xb26f5e241b03f5ab00684d17968dff6a18544a37	reader-92	file	removed	findings/nieuxnft-b26f5e24-rotate-signer-before-migrating.md
+2026-12-14T03:03:46Z	rotate-signer-before-migrating|0xb287fc3e0f5b90706626bef3d4f4dc89f9ddbc92	reader-92	file	removed	findings/babyapu-b287fc3e-rotate-signer-before-migrating.md
+2026-12-14T03:03:46Z	rotate-signer-before-migrating|0xb6704dd58fff8db60619a72d79bf074d59889e6f	reader-92	file	re-rated	findings/tokencollection-b6704dd5-rotate-signer-before-migrating.md
+2026-12-14T03:03:46Z	rotate-signer-before-migrating|0xb71a312ff8cd4b81b6790cf4b730ab8ee93e2c32	reader-92	file	re-rated	findings/tokencollection-b71a312f-rotate-signer-before-migrating.md
+2026-12-14T03:03:46Z	rotate-signer-before-migrating|0xb8fcab85c037d85cb67ecd5c66bb649d14f03168	reader-92	file	re-rated	findings/dawnkey-b8fcab85-rotate-signer-before-migrating.md
+2026-12-14T03:03:46Z	rotate-signer-before-migrating|0xbbfde5ed399e7f9e70abb681549cff7b3c0bbd31	reader-92	file	removed	findings/mechatiger-bbfde5ed-rotate-signer-before-migrating.md
+2026-12-14T03:03:46Z	rotate-signer-before-migrating|0xbea21546fbe93674d08d535b2f6da86419eb9f3c	reader-92	file	removed	findings/burrgrantclaims-bea21546-rotate-signer-before-migrating.md
+2026-12-14T03:03:46Z	rotate-signer-before-migrating|0xc0f778b51bf9751bbccbf4e78a107026adadbe43	reader-92	file	removed	findings/c0f778b5-rotate-signer-before-migrating.md
+2026-12-14T03:03:46Z	rotate-signer-before-migrating|0xc61ebc2686a2f3f92ec36e6450e0566728d23cff	reader-92	file	re-rated	findings/chipart-c61ebc26-rotate-signer-before-migrating.md
+2026-12-14T03:03:46Z	rotate-signer-before-migrating|0xc747e855fa8d46a38752aaac119f4ffd19b1354e	reader-92	file	re-rated	findings/retrorollers-c747e855-rotate-signer-before-migrating.md
+2026-12-14T03:03:46Z	rotate-signer-before-migrating|0xc7a3229724e73c66c5072b6c6b923a9e76dd8d83	reader-92	file	re-rated	findings/tao-c7a32297-fixed-signer.md
+2026-12-14T03:03:46Z	rotate-signer-before-migrating|0xcc3fbbddb939ba84d24fdd5a4db5c77ee753a26f	reader-92	file	removed	findings/simplesettler-cc3fbbdd-rotate-signer-before-migrating.md
+2026-12-14T03:03:46Z	rotate-signer-before-migrating|0xcf735482d2de8383f55da8800da3e989f62651c2	reader-92	file	re-rated	findings/freedomversepass-cf735482-rotate-signer-before-migrating.md
+2026-12-14T03:03:46Z	rotate-signer-before-migrating|0xd57317364faed3b51c5a8c406774b67f375cad78	reader-92	file	removed	findings/undeadarmy-d5731736-rotate-signer-before-migrating.md
+2026-12-14T03:03:46Z	rotate-signer-before-migrating|0xd8f7f1d14610b4d9ade59c778b08baf38c677abf	reader-92	file	re-rated	findings/beazt-d8f7f1d1-rotate-signer-before-migrating.md
