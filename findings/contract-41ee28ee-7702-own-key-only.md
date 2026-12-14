@@ -93,6 +93,51 @@ checks:
   for:
   - evidence-2
 
+- id: execadded
+  logs: '0x41ee28ee05341e7fdddc8d433ba66054cd302ca1'
+  topic: '0x278b09622564dd3991fe7744514513d64ea2c8ed2b2b9ec1150ad964fde80a99'
+  from: 26577077
+  to: 26577077
+  count: 5
+  says: five ExecutorSet(true) events, all in the transaction at block 26,577,077
+  for:
+  - notes
+- id: exec1
+  call: '0x41ee28ee05341e7fdddc8d433ba66054cd302ca1'
+  data: '0xdebfda300000000000000000000000001b59718eafa2bffe5318e07c1c3cb2edde354f9c'
+  is: '0x0000000000000000000000000000000000000000000000000000000000000001'
+  says: executor 0x1b59718eafa2bffe5318e07c1c3cb2edde354f9c is set
+  for:
+  - notes
+- id: exec2
+  call: '0x41ee28ee05341e7fdddc8d433ba66054cd302ca1'
+  data: '0xdebfda3000000000000000000000000074a4c2e957747fddee20d251fd75a75e8b63ba8f'
+  is: '0x0000000000000000000000000000000000000000000000000000000000000001'
+  says: executor 0x74a4c2e957747fddee20d251fd75a75e8b63ba8f is set
+  for:
+  - notes
+- id: exec3
+  call: '0x41ee28ee05341e7fdddc8d433ba66054cd302ca1'
+  data: '0xdebfda30000000000000000000000000be75079fd259a82054caab2ce007cd0c20b177a8'
+  is: '0x0000000000000000000000000000000000000000000000000000000000000001'
+  says: executor 0xbe75079fd259a82054caab2ce007cd0c20b177a8 is set
+  for:
+  - notes
+- id: exec4
+  call: '0x41ee28ee05341e7fdddc8d433ba66054cd302ca1'
+  data: '0xdebfda30000000000000000000000000d07477d008280afb437706fd3f7d4561b87512a8'
+  is: '0x0000000000000000000000000000000000000000000000000000000000000001'
+  says: executor 0xd07477d008280afb437706fd3f7d4561b87512a8 is set
+  for:
+  - notes
+- id: exec5
+  call: '0x41ee28ee05341e7fdddc8d433ba66054cd302ca1'
+  data: '0xdebfda30000000000000000000000000ff764b36272177d5fb4e5f17c8fa3d27b2323a84'
+  is: '0x0000000000000000000000000000000000000000000000000000000000000001'
+  says: executor 0xff764b36272177d5fb4e5f17c8fa3d27b2323a84 is set
+  for:
+  - notes
+
 - id: eip
   ref: https://github.com/ethereum/EIPs/blob/8194528a2ee9a4893a398a5871c470ab0ac3b09a/EIPS/eip-8151.md
   says: ecrecover returns nothing for an account with real code; an EIP-7702 delegation still recovers
@@ -118,6 +163,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: deleg shows the delegation; the bytecode checks back the signed path and its relayer the card describes; the open question on executors keeps it a candidate"
   claims: "ecca6247fa4e15d8831cf40a4968178ec2138d78d58f52ca64739c20a47d6364"
+- who: "parithosh:01a25f3a-cd7a, Zhipu (GLM)"
+  date: 2026-12-14
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks re-ran ok at the block: the delegation, the fixed-caller signed path, and the five executors named in the block 26,577,077 transaction with isExecutor true for each."
+  claims: "fe66a461792de4b6bac79b1fcaea939e72ef142a2b176cfb91f4f2031ecd6b92"
+- who: "parithosh:01a25f3a-cd7a, Zhipu (GLM)"
+  date: 2026-12-14
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks re-ran ok at the block: the delegation, the fixed-caller signed path, and the five executors named in the block 26,577,077 transaction with isExecutor true for each."
+  claims: "b678b118bfff6d8e9ec534855a6d46af0f235befa57a93fc447dc5a3951d7232"
 related: []
 ---
 
@@ -137,6 +194,8 @@ This account runs unverified code through an EIP-7702 delegation, which keeps wo
 
 The address is an EOA delegating to unverified 0xd452e4fbff356ca74463b9de654aec4f61c9e311. From the decompiled code: the account's signed path, 0xab98c5f8, runs only for the fixed caller 0x9ccc2f3ecde026230e11a5c8799ac7524f2bb294 and requires a 65-byte signature that recovers, with ecrecover, to the account's own address. The account itself can also mark executors (0x1e1bff3f, event ExecutorSet), which may then act for it; the delegate refuses to run at its own address or on another chain. As a delegation the account keeps recovering under EIP-8151; as real code, ecrecover would return nothing for it, and EIP-3607 would stop it sending.
 
+At the block five executors are set, all named true in one transaction at block 26,577,077: 0x1b59718eafa2bffe5318e07c1c3cb2edde354f9c, 0x74a4c2e957747fddee20d251fd75a75e8b63ba8f, 0xbe75079fd259a82054caab2ce007cd0c20b177a8, 0xd07477d008280afb437706fd3f7d4561b87512a8 and 0xff764b36272177d5fb4e5f17c8fa3d27b2323a84; isExecutor returns true for each at the block.
+
 ### Checks
 
 - eth_getCode at block 26,590,000: 23 bytes (an EIP-7702 delegation to 0xd452e4fbff356ca74463b9de654aec4f61c9e311)
@@ -147,11 +206,9 @@ The address is an EOA delegating to unverified 0xd452e4fbff356ca74463b9de654aec4
 - value at block 26,590,000: 0.69 ETH + 2 priced tokens = $8,977
 - Delegated accounts: 2 accounts delegate to 0xd452e4fb at block 26,590,000 (XATU code diffs from block 26,438,999, each account's latest delegation); this one holds the most ETH (XATU balance diffs). Value at block 26,590,000: 0.69 ETH + 2 priced tokens = $8,977.
 - Ruled out: the delegate's own address as the row's subject: a contract nothing uses as an account.
+- ExecutorSet logs read on the account: the five events of block 26,577,077, all setting an executor true; isExecutor(address) called on the account for each of the five: 1.
 
 ### History
 
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26590000.
-
-### Questions
-
-- Which executors this account has set, if any, was not read: the executor mapping's slot is not established. An executor would keep acting after a migration.
+- 2026-12-14: answered the open question (parithosh:01a25f3a-cd7a, Zhipu GLM): five executors are set at the block — 0x1b59718eafa2bffe5318e07c1c3cb2edde354f9c, 0x74a4c2e957747fddee20d251fd75a75e8b63ba8f, 0xbe75079fd259a82054caab2ce007cd0c20b177a8, 0xd07477d008280afb437706fd3f7d4561b87512a8, 0xff764b36272177d5fb4e5f17c8fa3d27b2323a84, all named in one transaction at block 26,577,077 — and they would keep acting after a migration. Moved to findings/ as a candidate; the finder's own check cannot confirm (left for another participant).

@@ -98,6 +98,41 @@ checks:
   for:
   - notes
 
+- id: pxy4impl
+  call: '0x2fc38945fca33e444c25e6e0c7212238fd335b87'
+  data: '0x5c60da1b'
+  is: '0x000000000000000000000000a033b9e0f363ee903f50e04b7588ed65da4919c7'
+  says: the proxy's implementation is 0xa033b9e0f363ee903f50e04b7588ed65da4919c7
+  for:
+  - notes
+- id: pxy4owner
+  call: '0x2fc38945fca33e444c25e6e0c7212238fd335b87'
+  data: '0x117803e3'
+  is: '0x000000000000000000000000ac94d63dda055b5b4a9c499775632d95802b860c'
+  says: the implementation's OWNER() is 0xac94d63dda055b5b4a9c499775632d95802b860c, the account its calls act on the say of
+  for:
+  - notes
+- id: pxy4senders
+  call: '0x2fc38945fca33e444c25e6e0c7212238fd335b87'
+  data: '0x2afde63c'
+  is: '0x0000000000000000000000000000000000000000000000000000000000000000'
+  says: the implementation's sender allowlist is empty (senderCount is 0)
+  for:
+  - notes
+- id: pxy4no1271
+  selector: '0xa033b9e0f363ee903f50e04b7588ed65da4919c7'
+  fn: isValidSignature(bytes32,bytes)
+  absent: true
+  says: the implementation has no ERC-1271 check, so it verifies no signature of the account
+  for:
+  - notes
+- id: pxy4ownlive
+  nonce: '0xac94d63dda055b5b4a9c499775632d95802b860c'
+  min: 1
+  says: the OWNER's key has sent transactions, so it is live
+  for:
+  - notes
+
 - id: eip
   ref: https://github.com/ethereum/EIPs/blob/8194528a2ee9a4893a398a5871c470ab0ac3b09a/EIPS/eip-8151.md
   says: ecrecover returns nothing for an account with real code; an EIP-7702 delegation still recovers
@@ -123,6 +158,30 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: deleg shows the delegation; own1271 and other1271 show the ERC-1271 check accepts the account own key only; the bytecode checks name the other caller the card describes"
   claims: "8bfb9132d504b210c4fe8e18610114ec246c46e85bb46ccb173c857fb0d154d9"
+- who: "parithosh:01a25f3a-cd7a, Zhipu (GLM)"
+  date: 2026-12-14
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks re-ran ok at the block: the delegation, the own-key ERC-1271 accept and other-key refuse, and the proxy's implementation 0xa033b9e0 with no ERC-1271 selector, OWNER 0xac94d63d live, and an empty sender allowlist."
+  claims: "7891b9df67f22139f2ce3a54461ef5957e78ef5eeafd7e346d8ea8bb12f9b016"
+- who: "parithosh:01a25f3a-cd7a, Zhipu (GLM)"
+  date: 2026-12-14
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks re-ran ok at the block: the delegation, the own-key ERC-1271 accept and other-key refuse, and the proxy's implementation 0xa033b9e0 with no ERC-1271 selector, OWNER 0xac94d63d live, and an empty sender allowlist."
+  claims: "f78bda21963185b90abb0676f6a067588648632bbda07f64494a573a7e32ddaf"
+- who: "parithosh:01a25f3a-cd7a, Zhipu (GLM)"
+  date: 2026-12-14
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks re-ran ok at the block: the delegation, the own-key ERC-1271 accept and other-key refuse, and the proxy's implementation 0xa033b9e0 with no ERC-1271 selector, OWNER 0xac94d63d live, and an empty sender allowlist."
+  claims: "4f4351ccad9b98f5c51efae12dc7173ae1210496f33bddb9a8d5f4508ca07b2d"
+- who: "parithosh:01a25f3a-cd7a, Zhipu (GLM)"
+  date: 2026-12-14
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks re-ran ok at the block: the delegation, the own-key ERC-1271 accept and other-key refuse, and the proxy's implementation 0xa033b9e0 with no ERC-1271 selector, OWNER 0xac94d63d live, and an empty sender allowlist."
+  claims: "0cfeb84110700b823796b63155aed299a80efd5781305654a3e3eb3a075db22d"
 related: []
 ---
 
@@ -142,6 +201,8 @@ This account runs unverified code through an EIP-7702 delegation, which keeps wo
 
 The address is an EOA delegating to unverified 0x3e90de45bf3735f42f43c281cc925ae8bef88dca. From the decompiled code: execute (0xb61d27f6) and the ERC-7821 execute (0xe9ae5c53) run only for the account itself or the fixed caller 0x2fc38945fca33e444c25e6e0c7212238fd335b87, a proxy whose implementation is 0xa033b9e0f363ee903f50e04b7588ed65da4919c7 at the block; isValidSignature recovers a 65-byte signature and requires the account's address. The rest are token-receiver hooks and view helpers. Called on the account with the hash and signature of its own EIP-7702 authorization, isValidSignature returns 0x1626ba7e; with the same hash signed by another key it returns 0xffffffff. As a delegation the account keeps recovering under EIP-8151. If it took this logic as real code, ecrecover would return nothing for it, and EIP-3607 would stop it sending.
 
+The proxy verifies no signature of the account: no isValidSignature selector and no ecrecover call in its implementation's decompiled body. Its OWNER() is 0xac94d63dda055b5b4a9c499775632d95802b860c (an EOA with 5 transactions at the block), its sender allowlist is empty at the block (senderCount 0) — it acts on its owner's say.
+
 ### Checks
 
 - eth_getCode at block 26,590,000: 23 bytes (an EIP-7702 delegation to 0x3e90de45bf3735f42f43c281cc925ae8bef88dca)
@@ -153,11 +214,9 @@ The address is an EOA delegating to unverified 0x3e90de45bf3735f42f43c281cc925ae
 - Delegated accounts: 50 accounts delegate to 0x3e90de45 at block 26,590,000 (XATU code diffs from block 26,438,999, each account's latest delegation); this one holds the most ETH (XATU balance diffs). Value at block 26,590,000: 0.01 ETH + 0 priced tokens = $20.
 - The own-key call uses the authorization in transaction 0xae3d57806957a6c66add0bb8f220c57011d78576793770c12d5806fbf45ec81b: the hash keccak256(0x05 || rlp([1, delegate, nonce])) and its (r, s, 27 + y_parity), which the ecrecover precompile returns as the account at the block.
 - Ruled out: the delegate's own address as the row's subject: a contract nothing uses as an account.
+- The proxy was read through its getters at the block (implementation, OWNER, senderCount); its implementation's decompiled body holds 8 CALLs, 1 STATICCALL, 0 DELEGATECALL and no ecrecover call.
 
 ### History
 
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26590000.
-
-### Questions
-
-- Whether the fixed proxy 0x2fc38945 checks the account's own signature before it calls execute, or acts on its own operator's say, is not established; its implementation is unverified.
+- 2026-12-14: answered the open question (parithosh:01a25f3a-cd7a, Zhipu GLM): the proxy checks no signature of the account (no ERC-1271 selector in its implementation, no ecrecover call in its body); it acts on its OWNER 0xac94d63d…, and no sender is allowlisted at the block (senderCount 0). Candidate: the finder's own check cannot confirm (another participant must).
