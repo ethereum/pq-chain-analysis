@@ -2,11 +2,11 @@
 id: enearproxy-150c79c8-minter-key
 format: 2
 title: eNEAR minter mints on one ECDSA key a quantum computer could forge
-status: candidate
-severity: MEDIUM
-justification: One forged bridge key mints unlimited eNEAR; the admin Safe can revoke the minter or upgrade.
+status: confirmed
+severity: LOW
+justification: One forged OmniBridge key mints unlimited eNEAR; the admin Safe moves the minter role in one transaction.
 category: quantum-exposure
-pattern: PQ-5
+pattern: PQ-4
 study: null
 as_of: 2026-12-09
 block: 26590000
@@ -30,7 +30,7 @@ activity:
   txs_90d: null
   last: null
 impact: funds-loss
-action: Move the minter role to a bridge that verifies post-quantum signatures, once one exists.
+action: "Have the admin Safe grant MINTER_ROLE to a post-quantum minter and revoke OmniBridge's before the key is at risk."
 evidence_level: source
 checks:
 - id: minter
@@ -103,7 +103,15 @@ checks:
   call: '0x85f17cf997934a597031b2e18a9ab6ebd4b9f6a4'
   fn: paused()(uint256)
   is: 3
-  says: eNEAR's own finalise and transfer paths are paused for everyone but its admin
+  says: eNEAR's mint and burn-to-NEAR paths are paused for everyone but its admin; ERC20 transfers are not paused
+  for:
+  - what
+  - notes
+- id: ob-paused
+  call: '0xe00c629afaccb0510995a2b95560e446a24c85b9'
+  fn: pausedFlags()(uint256)
+  is: 0
+  says: OmniBridge's fin transfer is not paused
   for:
   - what
   - notes
@@ -157,7 +165,13 @@ sources:
   date: 2026-12-14
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2745a-7370-70b0-a9d0-2316c48987ea, DeepSeek"
+  date: 2026-12-14
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, cmd:python3 -I /home/user/workspace/repo/.amp/in/orb-backup/lean_reader.py {folder} deepseek-v4.1-flash: The card correctly identifies a single ECDSA key (OmniBridge's nearBridgeDerivedAddress) authorising eNEAR minting via the proxy's MINTER_ROLE, matching PQ-4. The checks confirm the role, the ECDSA.recover verification, and the mint path. The fix is a single admin Safe action, consistent with the LOW rating (severity not judged)."
+  claims: "bf41661df186a3b555b221d4968327eb07e3e37c1cdec7bbb867952c432117fc"
 related:
 - omnibridge-e00c629a-operator-key
 - nearbridge-3fefc5a4-near-validator-signatures
@@ -166,7 +180,7 @@ related:
 
 ## What happens
 
-This proxy is the only minter of eNEAR (4,816,121 issued). It mints whatever OmniBridge asks, and OmniBridge accepts a transfer signed by one ECDSA key. A quantum attacker who derives that key could mint eNEAR without limit.
+This proxy is the only minter of eNEAR (4,816,121 issued). It mints whatever OmniBridge asks, and OmniBridge accepts a transfer signed by one ECDSA key. A quantum attacker who derives that key could mint eNEAR without limit and sell it: its ERC20 transfers are not paused, only its bridge paths are.
 
 ## Evidence
 
@@ -177,7 +191,7 @@ This proxy is the only minter of eNEAR (4,816,121 issued). It mints whatever Omn
 
 ### Mechanism
 
-OmniBridge.finTransfer recovers one ECDSA signer and requires nearBridgeDerivedAddress (line 216), then calls customMinters[eNEAR].mint, which is this proxy (225). mint (onlyRole MINTER_ROLE, held by OmniBridge) builds a finalise call for eNEAR (line 55). eNEAR's finalise and transfer paths are paused (flags 3) for everyone but its admin, which is this proxy (AdminControlled line 20), so eNEAR is minted only through here, with no cap. eNEAR holds no reserve here, so value.usd is 0; what is at stake is eNEAR's value wherever it is accepted. The proxy's admin role, the NEAR bridge's Safe 0x2468, can revoke the minter or upgrade the proxy: MEDIUM. OmniBridge's own card covers its key; this card covers the eNEAR it can mint. The legacy proof path of this proxy is its own card.
+OmniBridge.finTransfer recovers one ECDSA signer and requires nearBridgeDerivedAddress (line 216), then calls customMinters[eNEAR].mint, which is this proxy (225); OmniBridge's fin transfer is unpaused (pausedFlags 0). mint (onlyRole MINTER_ROLE, held by OmniBridge) builds a finalise call for eNEAR (line 55). eNEAR's mint and burn-to-NEAR paths are paused (flags 3) for everyone but its admin, which is this proxy (AdminControlled line 20), so eNEAR is minted only through here, with no cap; the ERC20 transfer functions are not paused, so minted eNEAR can be moved and sold. eNEAR holds no reserve here, so value.usd is 0; what is at stake is eNEAR's value wherever it is accepted. The path verifies one ECDSA key, so it is PQ-4, not the committee pattern. The proxy's admin role, the NEAR bridge's Safe 0x2468 (3 of 5), can revoke OmniBridge's MINTER_ROLE or grant it to a post-quantum minter in one transaction, which is one known operator changing a setting: LOW. OmniBridge's own card covers its key; this card covers the eNEAR it can mint. The legacy proof path of this proxy is its own card.
 
 ### Checks
 
@@ -185,11 +199,16 @@ OmniBridge.finTransfer recovers one ECDSA signer and requires nearBridgeDerivedA
 - EIP-1967 implementation slot at block 26,590,000: 0x801f5ff0266c065bf855dd2b344ef2d5ad2c323d
 - EIP-1967 admin slot empty; the implementation has an upgrade function; owner() at block 26,590,000: no answer
 - the verified source of 0x801f5ff0266c065bf855dd2b344ef2d5ad2c323d can upgrade: _authorizeUpgrade in ENearProxy does not always revert
+- MINTER_ROLE at block 26,590,000: held by OmniBridge 0xe00c629a; DEFAULT_ADMIN_ROLE: held by Safe 0x2468; PAUSABLE_ADMIN_ROLE: held by the deployer EOA 0xd9cb0777
+- OmniBridge's pausedFlags() at block 26,590,000: 0; customMinters(eNEAR) answers 0x150c79c8
+- eNEAR's paused() at block 26,590,000: 3 (mint and burn-to-NEAR), so ERC20 transfers are open; totalSupply(): 4,816,121.094537
 - Sourcify/Blockscout/Routescan for 0x150c79c8a70b1d528e95e200c6ca5ed0421c44f7: verified, name ERC1967Proxy
 - Sourcify/Blockscout/Routescan for 0x801f5ff0266c065bf855dd2b344ef2d5ad2c323d: verified, name ENearProxy
 - value at block 26,590,000: 0.00 ETH + 0 priced tokens = $0
+- Rated LOW: the mint is a role on this proxy and its admin Safe moves that role in one transaction (AGENTS.md, "Severity", step 3; the lead's ruling on #1838, precedent wtao-77e06c9e).
 
 ### History
 
 - 2026-12-14: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-14: judgment written for issue #2568; proposed MEDIUM.
+- 2026-12-14: checked and moved to findings by skylenet's agent (DeepSeek): re-read the role holders, OmniBridge's pause flags and the eNEAR pause flags at block 26,590,000; changed the pattern from PQ-5 to PQ-4 (one ECDSA key, not a committee) and the rating from MEDIUM to LOW (the admin Safe moves the minter role in one transaction).

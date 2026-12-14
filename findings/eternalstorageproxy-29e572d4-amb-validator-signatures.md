@@ -2,7 +2,7 @@
 id: eternalstorageproxy-29e572d4-amb-validator-signatures
 format: 2
 title: "DATA token mediator releases held DATA on Gnosis bridge validator signatures"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Forging four AMB validator keys releases its DATA within daily limits; the owner can change the bridge."
 category: quantum-exposure
@@ -102,6 +102,39 @@ checks:
   for:
   - what
   - evidence-2
+- id: amb-impl
+  storage: '0x4c36d2919e407f0cc2ee3c993ccf8ac26d9ce64e'
+  slot: '0x8'
+  is: '0x000000000000000000000000098f51bdfb5d6d319dd4fdf06b64773d25bd1316'
+  says: the AMB proxy runs ForeignAMB 0x098f51bd
+  for:
+  - what
+- id: amb-threshold
+  call: '0x4c36d2919e407f0cc2ee3c993ccf8ac26d9ce64e'
+  fn: requiredSignatures()(uint256)
+  is: 4
+  says: the AMB needs 4 validator signatures for a message
+  for:
+  - what
+  - evidence-2
+  - justification
+- id: amb-signatures
+  source: '0x098f51bdfb5d6d319dd4fdf06b64773d25bd1316'
+  file: BasicForeignAMB.sol
+  line: 94
+  has: Message.hasEnoughValidSignatures(_data, _signatures, validatorContract(), true);
+  says: and executes a message only after they check out
+  for:
+  - what
+  - evidence-2
+- id: mediator-balance
+  call: '0x29e572d45cc33d5a68dcc8f92bfc7ded0017bc59'
+  fn: mediatorBalance()(uint256)
+  is: 3653398290639034872857232
+  says: its recorded mediator balance equals the DATA it holds, so a release above it reverts
+  for:
+  - what
+  - notes
 - id: other-side
   call: '0x29e572d45cc33d5a68dcc8f92bfc7ded0017bc59'
   fn: mediatorContractOnOtherSide()(address)
@@ -164,26 +197,32 @@ sources:
   date: 2026-12-14
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2745a-7370-70b0-a9d0-2316c48987ea, DeepSeek"
+  date: 2026-12-14
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, cmd:python3 -I /home/user/workspace/repo/.amp/in/orb-backup/lean_reader.py {folder} deepseek-v4.1-flash: The card shows the mediator releases held DATA only when its Gnosis AMB bridge reports a message from the expected Gnosis-side mediator, and the AMB executes only after 4 validator ECDSA signatures check out. Forging that quorum fakes the attestation and releases the held tokens, which matches PQ-5 committee-keys. The owner's ability to change the bridge affects severity, not the pattern."
+  claims: "91f3f9917fb15a9da778bc16891885cbefbf323a60d87602dbad0fa3c4d83ac5"
 related:
 - eternalstorageproxy-4c36d291-validator-signatures
 ---
 
 ## What happens
 
-This mediator holds the DATA token 0x8f693ca8 bridged to Gnosis Chain and pays it out when the Gnosis AMB delivers a message it says came from the Gnosis-side mediator. Forging the AMB validators' ECDSA keys releases its 3.65 million tokens, up to 15 million a day.
+This mediator holds the DATA token 0x8f693ca8 bridged to Gnosis Chain and pays it out when the Gnosis AMB delivers a message it says came from the Gnosis-side mediator. Forging four AMB validator keys releases its 3.65 million tokens, 1.5 million per message and 15 million a day at most.
 
 ## Evidence
 
 - The [mediator](https://etherscan.io/address/0x1b55587beea0b5bc96bb2ada56bd692870522e9f#code) pays the recipient and amount a message names when its bridge calls it and reports the Gnosis-side mediator as sender.
-- Its bridge is the [Gnosis AMB](https://etherscan.io/address/0x4c36d2919e407f0cc2ee3c993ccf8ac26d9ce64e#code), which runs a message once its validators' ECDSA signatures check out.
+- Its bridge is the [Gnosis AMB](https://etherscan.io/address/0x4c36d2919e407f0cc2ee3c993ccf8ac26d9ce64e#code), which runs a message once four of its validators' ECDSA signatures check out.
 - It holds about 3.65 million [DATA](https://etherscan.io/token/0x8f693ca8d21b157107184d29d398a8d082b38b76?a=0x29e572d45cc33d5a68dcc8f92bfc7ded0017bc59).
 
 ## Reviewer notes
 
 ### Mechanism
 
-ForeignAMBErc677ToErc677.handleBridgedTokens is onlyMediator: the caller must be bridgeContract() (the AMB 0x4c36d291) and the AMB's messageSender must be mediatorContractOnOtherSide() (0x53f3f44c). Within executionMaxPerTx (1.5 million) and executionDailyLimit (15 million), it lowers mediatorBalance and sends the amount to the recipient; above them it records the transfer for the owner to release later. fixFailedMessage has the same gate. The AMB's card covers its validator set.
+ForeignAMBErc677ToErc677.handleBridgedTokens is onlyMediator: the caller must be bridgeContract() (the AMB 0x4c36d291) and the AMB's messageSender must be mediatorContractOnOtherSide() (0x53f3f44c). Within executionMaxPerTx (1.5 million) and executionDailyLimit (15 million), executeActionOnBridgedTokens lowers mediatorBalance and sends the amount to the recipient; above them it records the transfer for the owner to release later. mediatorBalance at the block is 3,653,398.29 DATA, the whole token balance, and its SafeMath subtraction reverts above it. fixFailedMessage has the same gate. The AMB is ForeignAMB 0x098f51bd behind its proxy: _allowMessageExecution calls Message.hasEnoughValidSignatures against validator contract 0xed84a648, which requires 4 signatures. Its card covers that set.
 
 The owner 0x42355e7d, also the proxy's upgradeability owner, can replace the bridge (setBridgeContract), change the limits, and upgrade the proxy. contract.project stays empty: the verified source does not name a team.
 
@@ -191,14 +230,19 @@ The owner 0x42355e7d, also the proxy's upgradeability owner, can replace the bri
 
 
 - eth_getCode at block 26,590,000: 992 bytes
-- EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone
-- not a proxy: a DELEGATECALL opcode or an upgrade selector is present; upgradeable left empty
+- implementation() at block 26,590,000: 0x1b55587beea0b5bc96bb2ada56bd692870522e9f (ForeignAMBErc677ToErc677)
+- upgradeabilityOwner() at block 26,590,000: 0x42355e7dc0a872c465be9de4acaaacb5709ce813, the same as owner()
 - owner() at block 26,590,000: 0x42355e7dc0a872c465be9de4acaaacb5709ce813
+- mediatorBalance() at block 26,590,000 equals the DATA balance, 3653398290639034872857232
+- totalExecutedPerDay(getCurrentDay()) at block 26,590,000: 0
+- the AMB's implementation slot 0x8 at block 26,590,000 holds ForeignAMB 0x098f51bd; requiredSignatures() answers 4
 - Sourcify/Blockscout/Routescan for 0x29e572d45cc33d5a68dcc8f92bfc7ded0017bc59: verified, name EternalStorageProxy
+- Sourcify/Blockscout/Routescan for 0x1b55587beea0b5bc96bb2ada56bd692870522e9f: verified, name ForeignAMBErc677ToErc677
 - value at block 26,590,000: 0.00 ETH + 0 priced tokens = $0
 - value.usd is 0 because the price table has no price for this token; the balance check above gives the amount.
-- Rated MEDIUM like the AMB's card: the fix is an owner setting once a post-quantum bridge exists.
+- Rated MEDIUM like the AMB's card: the fix is a post-quantum bridge the owner points it at, and none exists today.
 
 ### History
 
 - 2026-12-14: scaffolded by tools/new_finding.py at block 26590000.
+- 2026-12-14: checked and moved to findings by skylenet's agent (DeepSeek): re-read the implementation and upgradeability owner, the mediatorBalance cap, the execution limits, and the AMB's threshold at block 26,590,000.

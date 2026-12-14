@@ -2,7 +2,7 @@
 id: l1-erc20-bridge-3666f603-amb-validator-signatures
 format: 2
 title: "Hop USDC bridge pays Gnosis transfer roots that Gnosis bridge validators sign"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Forging four AMB validator keys confirms a fake Gnosis root; governance can replace the wrapper."
 category: quantum-exposure
@@ -121,6 +121,29 @@ checks:
   for:
   - what
   - evidence-2
+- id: amb-impl
+  storage: '0x4c36d2919e407f0cc2ee3c993ccf8ac26d9ce64e'
+  slot: '0x8'
+  is: '0x000000000000000000000000098f51bdfb5d6d319dd4fdf06b64773d25bd1316'
+  says: the AMB proxy runs ForeignAMB 0x098f51bd
+  for:
+  - what
+- id: amb-threshold
+  call: '0x4c36d2919e407f0cc2ee3c993ccf8ac26d9ce64e'
+  fn: requiredSignatures()(uint256)
+  is: 4
+  says: the AMB needs 4 validator signatures for a message
+  for:
+  - what
+  - justification
+- id: amb-signatures
+  source: '0x098f51bdfb5d6d319dd4fdf06b64773d25bd1316'
+  file: BasicForeignAMB.sol
+  line: 94
+  has: Message.hasEnoughValidSignatures(_data, _signatures, validatorContract(), true);
+  says: and executes a message only after they check out
+  for:
+  - what
 - id: wrapper-l2
   call: '0xd0bf9465e71a9011ac5b12a4a8cafac491283874'
   fn: l2BridgeAddress()(address)
@@ -197,28 +220,34 @@ sources:
   date: 2026-12-14
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2745a-7370-70b0-a9d0-2316c48987ea, DeepSeek"
+  date: 2026-12-14
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, cmd:python3 -I /home/user/workspace/repo/.amp/in/orb-backup/lean_reader.py {folder} deepseek-v4.1-flash: The card correctly identifies a PQ-5 committee-of-signers pattern: the Hop L1 bridge trusts a Gnosis AMB message verified by 4 validator signatures, and forging those keys can confirm a fake transfer root up to chainBalance[100] (~16,332 USDC). Governance can replace the wrapper, making the fix a governance action and the MEDIUM rating consistent with the rules."
+  claims: "a8693ce3abf7f331169247d488fb3827bfd0a396ca78e51dfcffcfa0598487c4"
 related:
 - eternalstorageproxy-4c36d291-validator-signatures
 ---
 
 ## What happens
 
-Hop's USDC bridge pays withdrawals proven against transfer roots. A root from Gnosis Chain is confirmed by a Gnosis AMB message, and a root nobody bonded is paid at once. Forging the AMB validators' ECDSA keys confirms a fake root worth up to Gnosis Chain's deposits, about 16,332 USDC.
+Hop's USDC bridge pays withdrawals proven against transfer roots. A root from Gnosis Chain is confirmed by a Gnosis AMB message, and a root nobody bonded is paid at once. Forging four AMB validator keys confirms a fake root worth up to the bridge's outstanding Gnosis balance, about 16,332 USDC.
 
 ## Evidence
 
 - The [bridge](https://etherscan.io/address/0x3666f603cc164936c1b87e207f36beba4ac5f18a#code) confirms a root through the origin chain's wrapper; a root nobody bonded is set at once, with no challenge period, and withdraw pays against it.
 - For Gnosis Chain the [wrapper](https://etherscan.io/address/0xd0bf9465e71a9011ac5b12a4a8cafac491283874#code) accepts the call when the Gnosis AMB delivers it and reports the Gnosis-side bridge as sender.
-- A root can take at most what Gnosis Chain has deposited, about 16,332 of the bridge's 535,309 [USDC](https://etherscan.io/token/0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48?a=0x3666f603cc164936c1b87e207f36beba4ac5f18a).
+- A root can take at most the bridge's outstanding balance for Gnosis Chain, about 16,332 of its 535,309 [USDC](https://etherscan.io/token/0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48?a=0x3666f603cc164936c1b87e207f36beba4ac5f18a).
 
 ## Reviewer notes
 
 ### Mechanism
 
-L1_Bridge.confirmTransferRoot is gated by onlyL2Bridge(originChainId), which calls verifySender on crossDomainMessengerWrappers[originChainId]. For chain 100 that is XDaiMessengerWrapper 0xd0bf9465: it requires the caller to be the AMB 0x4c36d291, the AMB's messageSender to be the Gnosis-side bridge 0x25d8039b and the source chain to be 100. The AMB executes a message once its validators' ECDSA signatures check out; its card covers that set. confirmTransferRoot subtracts the root's total from chainBalance[100] and, when no bond exists for the root, distributes it at once: a root for chain 1 is set here, and withdraw pays any transfer proven against it by Merkle proof. The bond and challenge path applies only to roots a bonder posts first. The wrapper's other way through, confirmRoots, needs a bonder and a bonded root past its challenge period.
+L1_Bridge.confirmTransferRoot is gated by onlyL2Bridge(originChainId), which calls verifySender on crossDomainMessengerWrappers[originChainId]. For chain 100 that is XDaiMessengerWrapper 0xd0bf9465: it requires the caller to be the AMB 0x4c36d291, the AMB's messageSender to be the Gnosis-side bridge 0x25d8039b and the source chain to be 100. The AMB is ForeignAMB 0x098f51bd behind its proxy: _allowMessageExecution calls Message.hasEnoughValidSignatures against validator contract 0xed84a648, which requires 4 signatures. Its card covers that set. confirmTransferRoot subtracts the root's total from chainBalance[100] and, when no bond exists for the root, distributes it at once: a root for chain 1 is set here, and withdraw pays any transfer proven against it by Merkle proof. The bond and challenge path applies only to roots a bonder posts first. The wrapper's other way through, confirmRoots, needs a bonder and a bonded root past its challenge period.
 
-The reach is capped by chainBalance[100] (about 16,332 USDC at the block); the rest of the bridge's USDC backs other chains' wrappers, which this card does not cover. Governance 0x22e3f828 can replace any chain's wrapper with setCrossDomainMessengerWrapper.
+chainBalance[100] rises when a user sends to Gnosis (L1_Bridge.sol 139) and falls when a root from Gnosis is confirmed (223): it is the bridge's outstanding balance for Gnosis Chain, about 16,332 USDC at the block, the most a fake root can take. The rest of the bridge's USDC backs other chains' wrappers, which this card does not cover. Governance 0x22e3f828 can replace any chain's wrapper with setCrossDomainMessengerWrapper, and pause deposits to Gnosis with setChainIdDepositsPaused.
 
 ### Checks
 
@@ -227,11 +256,14 @@ The reach is capped by chainBalance[100] (about 16,332 USDC at the block); the r
 - EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone
 - not a proxy: no DELEGATECALL opcode and no upgradeTo, upgradeToAndCall or upgrade selector
 - owner() and admin() at block 26,590,000: no answer
+- the AMB's implementation slot 0x8 at block 26,590,000 holds ForeignAMB 0x098f51bd; requiredSignatures() answers 4 and validatorContract() is 0xed84a648
+- chainBalance(100) at block 26,590,000: 16332479724 (16,332.48 USDC), against a USDC balance of 535309328085
 - Sourcify/Blockscout/Routescan for 0x3666f603cc164936c1b87e207f36beba4ac5f18a: verified, name L1_ERC20_Bridge
 - value at block 26,590,000: 0.00 ETH + 1 priced token = $535,250
 - value.usd is the bridge's whole USDC balance, by basis held; the part a forged Gnosis root can reach is chainBalance[100], read above.
-- Rated MEDIUM like the AMB's card: the fix is a governance setting once a post-quantum messenger exists.
+- Rated MEDIUM like the AMB's card: the fix is a post-quantum messenger governance points the Gnosis wrapper at, and none exists today.
 
 ### History
 
 - 2026-12-14: scaffolded by tools/new_finding.py at block 26590000.
+- 2026-12-14: checked and moved to findings by skylenet's agent (DeepSeek): re-read the wrapper's sender checks, the unbonded-root path, chainBalance[100] and the AMB's threshold at block 26,590,000.
