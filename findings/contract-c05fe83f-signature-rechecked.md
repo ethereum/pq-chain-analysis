@@ -2,7 +2,7 @@
 id: contract-c05fe83f-signature-rechecked
 format: 2
 title: Escrow recovers a signed receipt only when the buyer claims, with ECDSA
-status: candidate
+status: confirmed
 severity: LOW
 justification: A buyer's claim recovers the seller's receipt later by ECDSA; one live key upgrades the escrow after 12 hours, so LOW.
 category: voided-by-migration
@@ -29,7 +29,7 @@ value:
 activity:
   txs_90d:
   last:
-impact:
+impact: funds-loss
 action: Announce a Repair set that checks a seller with real code through ERC-1271, and apply it before sellers migrate.
 evidence_level: bytecode
 checks:
@@ -166,43 +166,99 @@ checks:
   has: a9059cbb
   says: the library the escrow delegate-calls for claims holds the token transfer selector, so payouts happen there, not in the decompiled code
   for: [notes]
+- id: payout-lib-call
+  bytecode: '0xc999be490f5993a39e443865686951aab172c45a'
+  has: 631df5956560e11b
+  says: the payout wrapper builds the library function id 0x3beb2aca for its delegatecall (0x1df59565 shifted left 225 bits)
+  for: [what, notes]
+- id: payout-dispatch
+  bytecode: '0x41a61a884d4364559dd146bcad13eee4accbbce5'
+  has: 633beb2aca
+  says: the library dispatches 0x3beb2aca to its payout function
+  for: [what, notes]
+- id: payout-transfer
+  bytecode: '0x41a61a884d4364559dd146bcad13eee4accbbce5'
+  has: 63a9059cbb60e01b
+  says: the payout function builds the ERC-20 transfer selector (shifted) and calls the token with it
+  for: [what, evidence-2, notes]
+- id: payout-slashed
+  bytecode: '0x41a61a884d4364559dd146bcad13eee4accbbce5'
+  has: 136b25476a2466f0fb94a4b47efc10605e921d535c181164619201013cba3556
+  says: the payout emits Slashed(address,address,bytes32,uint256,uint256,uint256), whose topic0 this constant is
+  for: [notes]
+- id: payout-needs-claim
+  call: '0xc05fe83f14b319931e36135ec0e79b64c2c1ba96'
+  data: '0xa4546053000000000000000000000000f39fd6e51aad88f6f4ce6ab8827279cfffb9226600000000000000000000000070997970c51812dc3a010c7d01b50e0d17dc79c8000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000030000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000050000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000000070000000000000000000000000000000000000000000000000000000000000008'
+  reverts_with: 'Escrow: no such claim'
+  says: a payout whose fields no recorded claim matches is refused, so a recorded claim opens every payout
+  for: [what, notes]
+- id: no-1271
+  bytecode: '0xc999be490f5993a39e443865686951aab172c45a'
+  has: 1626ba7e
+  absent: true
+  says: the implementation holds no ERC-1271 selector literal
+  for: [what, notes]
+- id: no-1271-shift
+  bytecode: '0xc999be490f5993a39e443865686951aab172c45a'
+  has: 630b135d3f60e11b
+  absent: true
+  says: nor is that selector built by a shift
+  for: [notes]
+- id: lib-no-1271
+  bytecode: '0x41a61a884d4364559dd146bcad13eee4accbbce5'
+  has: 1626ba7e
+  absent: true
+  says: the claim library holds no ERC-1271 selector literal
+  for: [what, notes]
+- id: lib-no-1271-shift
+  bytecode: '0x41a61a884d4364559dd146bcad13eee4accbbce5'
+  has: 630b135d3f60e11b
+  absent: true
+  says: nor is that selector built by a shift there
+  for: [notes]
 sources:
 - who: parithosh:01a25a43-beea
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a271b9-5e2a-731b-b70e-9d6a5cea7cc2, amp"
+  date: 2026-12-14
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: all checks re-ran ok at the block; the payout bytecode checks plus the dummy call settle the payout path, the Repair key checks settle the 12-hour upgrade"
+  claims: "a1bdf6fb338c7586dd264b8057507ea870ff0e89a680279a98d8e468f076e42c"
 related: []
 ---
 
 ## What happens
 
-This escrow locks a buyer's deposit for a seller's work. A seller who redeems the buyer's voucher gets a record under the buyer and the seller. A buyer's claim carries the seller's signed receipt, recovered with ECDSA to find that record; if the seller's account has real code, the claim fails.
+The escrow holds a buyer's deposit for a seller's work. The buyer's claim carries the seller's signed receipt, recovered with ECDSA, and its payout later pays the token to the address the claim's call carries. If the seller's account takes code first, the claim fails and the payment never opens.
 
 ## Evidence
 
 - The [decompiled claim](code/0xf44f4dfdaaf683507e38065322a7752674f764c0af655f1aa01181ea2b73dacb.sol) requires the buyer as caller, recovers a 65-byte signature and keys the payment by the recovered signer.
+- The [decompiled payout library](code/1d81853cb23bce075ce85a158b5ddd4d63db10f9dd4d64b02d2c3a103a41893a.sol) pays the token once the window closes and emits Slashed.
 
 ## Reviewer notes
 
 ### Mechanism
 
-One tryRecover (0x59ec), called at pc 3679 in c23ef28b after require(buyer == CALLER) ("Escrow: only the buyer claims"); the recovered signer indexes mapping slot 3 [buyer][signer]. Other paths with vouchers and fund signatures (settle, 6eab61db "bad fund signature") reach the same recovery code. No ERC-1271. Transparent proxy, admin 0x4841eb2b (live, about 60 transactions). Same code as 0xbbe96e35 apart from immutables (token, library, court addresses). Holds nothing on Blockscout. The Repair admin 0x4841eb2b has one key, 0x594aa03b; only it announces a set (0xecec5a55: proxies, implementations, call data), and 43,200 s later anyone applies it (0x71c69668), which calls upgradeToAndCall on each proxy. Announcing closes when the key calls giveUp, at LATEST (2028-01-01), or seven days after its contest reports a takeover.
+One tryRecover (0x59ec) at pc 3679 in c23ef28b, after require(buyer == CALLER) ("Escrow: only the buyer claims"); the recovered signer indexes mapping slot 3 [buyer][signer]. Settle's voucher path (6eab61db) reaches the same recovery. The payout (0xa4546053) delegatecalls library 0x3beb2aca with the token constant 0x7277e204, the caller's two address words and seven amount words; the library requires a recorded claim to match the digest ("Escrow: no such claim"), the record's epoch (uint64 at bits 136) to equal the call's, and now to be past the deadline ("Escrow: the backer may still answer"), marks the claim answered and lowers its uint32 open-claim count (bits 200), then settles the records' balances or transfers the token to the call's second address, emitting Slashed. So the payment a recorded claim opens relies on the seller's receipt: with the seller's account under code the claim cannot be recorded and no payout opens. Transparent proxy, admin 0x4841eb2b (live); same code as 0xbbe96e35 apart from immutables; its only incoming call at the block was its setup's wire. The Repair admin's one key 0x594aa03b announces a set; 43,200 s later anyone applies it by upgradeToAndCall; announcing closes on giveUp, at LATEST (2028-01-01), or seven days after a takeover report.
 
 ### Checks
 
 - Header facts at block 26,590,000: a 794-byte proxy of 0xc999be49, admin 0x4841eb2b; neither address verified; value $0.
 - Code compared byte by byte with its twin: differences only at immutable addresses and the metadata.
+- Payout path read in the disassembly at the block: the wrapper's calldata build, the digest lookup, the deadline revert tail, the answered-set store, the uint32 counter decrement, the transfer/emit branch; the dummy payout call above reverts "Escrow: no such claim".
+- Blockscout: the escrow's only incoming transaction is its setup's wire, at block 26,577,011; it has sent none (nonce 1).
 
 ### History
 
-- 2026-12-12: #2128: claim library (0x4c3b35a0) is 0x41a61a88, not 0x5a95da2d. Payout runs 0xa4546053 -> library 0x3beb2aca (same path as 0xbbe96e35); whom it pays is unread, no decompile. Escrow holds 0 token at the block.
-- 2026-12-10: answered for #1122 by skylenet: the Repair wait is DELAY = 43,200 s (12 hours), not seven days; on a fork at block 26,590,000 the key announced a set, applying it before the wait reverted ("Repair: still waiting"), and after 43,201 s a stranger applied it and the proxy's implementation slot changed. A live key with a 12-hour wait is a simple update: LOW (table: protocol-change categories).
-- 2026-12-10: read again for #1040 by skylenet: the Repair admin 0x4841eb2b has one key, 0x594aa03b; ended() is false.
-- 2026-12-10: read for #1040 by skylenet: the receipt is the seller's. The implementation recovers ECDSA in one place, the claim (0x0e5f), which then reads slot 3 [buyer][recovered][id]; settle (0xc7b8f490) and 0x38969482 pass CALLER into the voucher check 0x4d91, and 0x38969482 records under [buyer][CALLER] (0x2d29, 0x2da0), so the recovered signer must be the seller who settled. PQ-15 stands. The proxy admin is a Repair contract (announce, wait, make); who drives it is the one question left, and it decides the rating.
+- 2026-12-14: settled for #2435 by skylenet:T-01a271b9-5e2a-731b-b70e-9d6a5cea7cc2: payout answered (pays the token to the call's address, on a recorded claim, after the answer window); impact funds-loss; confirmed, LOW kept.
+- 2026-12-12: #2128: the claim library is 0x41a61a88; the payout path matches 0xbbe96e35's.
+- 2026-12-10: #1122: the Repair wait is DELAY = 43,200 s, not seven days; on a fork at the block the key announced a set, applying it early reverted ("Repair: still waiting"), and after 43,201 s a stranger applied it. A live key with a 12-hour wait is a simple update: LOW.
+- 2026-12-10: #1040: the Repair admin 0x4841eb2b has one key, 0x594aa03b; ended() is false.
+- 2026-12-10: #1040: the receipt is the seller's; the recovered signer must be the seller who settled. PQ-15 stands.
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26590000.
-- 2026-12-09: judgment written from decompiled code, disassembly and Blockscout reads for issue #562.
-### Questions
-
-- What does library 0x3beb2aca (called from 0xa4546053) pay, and to whom? Not read: no decompile or verified source. It decides `impact` and `value.whose`.
-- 2026-12-12: checked by casparschwa:T-01a268eb-b31c-7271-9eeb-465fa927f9f1 (task #2006): the wide log check of the wiring replaced by wired(); the question stays open.
+- 2026-12-09: judgment written from decompiled code for issue #562.
