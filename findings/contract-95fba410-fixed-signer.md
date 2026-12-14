@@ -1,10 +1,10 @@
 ---
 id: contract-95fba410-fixed-signer
 format: 2
-title: 'Fixed owner key: if it takes real code, any bad signature passes'
+title: 'Fixed owner key: if it takes real code, a junk signature passes'
 status: candidate
 severity: INFORMATIONAL
-justification: Nothing breaks unless the owner key takes real code; no function replaces it, and then any signature
+justification: Nothing breaks unless the owner key takes real code; no function replaces it, and then a junk signature
   passes.
 category: migration-notice
 pattern: PQ-17
@@ -263,16 +263,14 @@ reviews:
   by: ai-assisted
   verdict: confirmed
   rating: INFORMATIONAL
-  note: 'moved: Unverified contract whose owner key is recovered from a stored signature and cannot be replaced;
-    its claim and its fallback batch of calls need that owner''s ECDSA signature, no ERC-1271. The issue is fixed-signer,
-    not signed-shortcut-lost. INFORMATIONAL PQ-17 candidate; live. The refuter''s two objections were applied: the
-    ETH figure is 0.00000000015 ETH, and the batch path, which also fails open, is now on the card with its checks.'
+  note: 'moved: Moved to fixed-signer, PQ-17 INFORMATIONAL. Corrected after filing: with the owner reading zero,
+    a signature that recovers nothing passes, not any signature.'
 - who: "reader-106"
   date: 2026-12-14
   by: ai-assisted
   verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: owner() recovers a stored signature (slots 0-2, never written: the only SSTORE is the nonce map); claim and batch require ecrecover == owner(); zero/stub overrides behave as stated"
-  claims: "2ab576a9fb2ebb07c7409c1fd04e4786962f5ed188a5f9831ee540c95843d819"
+  note: "tools/verify_card.py, another model, from --prepare: owner() recovers a fixed stored signature; zero and hypo show a junk claim passes once it reads zero, and an archive call with a well-formed batch confirms the fallback calls then too; key is live"
+  claims: "229f3ef28b7538f7e95a1756f0f7a7008a72c91bb0b96238df4f0a6beae21cd7"
 related: []
 ---
 
