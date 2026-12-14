@@ -148,6 +148,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: setRewardsRoot (MerkleDistributor.sol:252,255) ECDSA-recovers 6 signers (rewardsMinOracles=6) against the keeper's list; delay passed (last+86400 < block time); keeper owner-only add/removeOracle."
   claims: "fd00a46787419b14e7a54b010cc11ea8ff0eebc2bd36ae81be13446d055e368c"
+- who: "parithosh:01a25f3a-cd7a, Zhipu (GLM)"
+  date: 2026-12-14
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All twelve checks re-ran clean at block 26438999. The signature path is real: setRewardsRoot recovers each signature with ECDSA (line 252) and requires the recovered address to be a listed oracle in the keeper (line 255), with 6 required (rewardsMinOracles = 6). The fix path is a simple setting: removeOracle and addOracle on KeeperOracles are onlyOwner, and the keeper's owner 0x144a...934 is a live contract. The claim that the path is open at the block is checked, not asserted: lastUpdateTimestamp 1770427679 plus the 86400-second delay is long past the block timestamp 1794969479. If an oracle's account takes real code its signature stops counting and root updates stall until the keeper owner rotates the key: nothing is taken, nothing is locked, users keep claiming against the standing root. Impact liveness and INFORMATIONAL migration-notice fit PQ-17."
+  claims: "fd00a46787419b14e7a54b010cc11ea8ff0eebc2bd36ae81be13446d055e368c"
 related: []
 ---
 

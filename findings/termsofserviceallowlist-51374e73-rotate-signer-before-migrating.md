@@ -137,6 +137,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: acceptTermsOfService (TermsOfServiceAllowList.sol:102) decides by ecrecover vs s_config.signerPublicKey; updateConfig is onlyOwner; signer has no code and nonce 0; no gate closes the path."
   claims: "e0af62e39264ff813e41b97a4c241cfa2a785a341a8bcf78a1be28e8913aee99"
+- who: "parithosh:01a25f3a-cd7a, Zhipu (GLM)"
+  date: 2026-12-14
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim holds: acceptTermsOfService compares ecrecover's result with s_config.signerPublicKey (line 102), the config is enabled with signer 0x79076af3 (no code, nonce 0), and updateConfig is owner-only so the owner can replace the key before its account takes real code. All checks re-ran ok at the block."
+  claims: "e0af62e39264ff813e41b97a4c241cfa2a785a341a8bcf78a1be28e8913aee99"
 related: []
 ---
 

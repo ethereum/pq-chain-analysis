@@ -176,6 +176,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: SignatureSafeguard.sol:134,185 validate against signer() via EOASignaturesValidator._isValidSignature (ecrecover only); signer has no code, nonce 0; not paused, allowlist on; setSigner at SafeguardPool.sol:842"
   claims: "4c25d56bfdbe67ff006c155624547db594fc946d71a01151610edf8b4530c697"
+- who: "parithosh:01a25f3a-cd7a, Zhipu (GLM)"
+  date: 2026-12-14
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All fifteen checks re-ran clean at block 26438999. The signature path is real and has no other branch: swaps (SignatureSafeguard.sol:134) and allowlisted joins (:185) both validate against the stored signer, and the validator recovers with bare ecrecover (EOASignaturesValidator.sol:88), no ERC-1271 call. The signer 0xb480...ba36 holds no code and has sent no transactions, so the notice is forward-looking. The signed paths run at the block: not paused with the buffer period long ended, allowlisting on. The fix is fully resolved, unlike the sibling liquiditypool card: setSigner (842) is authenticate whenNotPaused, permissions delegate to the Vault authorizer (BasePool.sol:658, delegate-owner marker 0xBA1B...ba1B), and two accounts hold the role for setSigner's action id. If the signer's account takes code, swaps and allowlisted joins stop until rotation; nothing is taken or locked. Impact liveness and INFORMATIONAL migration-notice fit PQ-17."
+  claims: "4c25d56bfdbe67ff006c155624547db594fc946d71a01151610edf8b4530c697"
 related: []
 ---
 
