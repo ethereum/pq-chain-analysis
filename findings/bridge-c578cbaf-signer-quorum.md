@@ -203,6 +203,11 @@ sources:
   date: 2026-12-10
   by: ai-assisted
   verdict: reported
+- who: "skylenet:T-01a2745a-9d12-759f-8d6d-741ffcc26b7a"
+  date: 2026-12-14
+  by: ai-assisted
+  verdict: reported
+  note: "Reported again as PQ-4 for #2607 at block 26,620,000 and removed as a duplicate in #2633; there the USDT, USDC and WETH delay thresholds read 0 and their epoch caps the maximum, so no cap bounds one payout."
 reviews:
 - who: "casparschwa:T-01a2617d-053f-7132-a702-957a7ced904a, Claude (Anthropic)"
   date: 2026-12-11
