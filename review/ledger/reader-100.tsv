@@ -492,3 +492,89 @@ at	key	who	step	outcome	detail
 2026-12-14T10:23:39Z	signed-shortcut-lost|0x96b6b74998bda21ceba3e94cd84a5d584062679a	r2-0x96b6b749	refuter	agree	
 2026-12-14T10:23:44Z	signed-shortcut-lost|0x93e00a383fe73aeaff0643cc8ddd93e5f12a4e31	a-0x93e00a38	author	finding	confirmed INFORMATIONAL PQ-19 as liquiditygaugev6-93e00a38-signed-shortcut-lost
 2026-12-14T10:23:55Z	signed-shortcut-lost|0x885d7f09dbd93204c0dad95f5e226b0966e6fa9b	reader-100	file	re-rated	findings/rep-885d7f09-signed-shortcut-lost.md
+2026-12-14T10:24:06Z	signed-shortcut-lost|0x977f7001815cf13ed1f0548ec68bec4ea561e3d6	r-0x977f7001	refuter	agree	
+2026-12-14T10:24:09Z	signed-shortcut-lost|0x97391cf58880012f1e2967359a2cd33878121f6c	r-0x97391cf5	refuter	agree	
+2026-12-14T10:24:10Z	signed-shortcut-lost|0x95d7337d43340e2721960dc402d9b9117f0d81a2	r-0x95d7337d	refuter	agree	
+2026-12-14T10:24:16Z	signed-shortcut-lost|0x906c1074d83d5f3f4b729c7a006ac6fb8ce9eac8	reader-100	reader	re-rated	PQ-19 INFORMATIONAL: the signed path accepts only an ECDSA recovery equal to the holder and the holder's direct call still works; refuter agreed, no objections.
+2026-12-14T10:24:16Z	signed-shortcut-lost|0x91c0d0ba6afb448973c49c334f15cafbd4b530af	r-0x91c0d0ba	refuter	agree	
+2026-12-14T10:24:17Z	signed-shortcut-lost|0x9152d01fe42dd30fed619226bfbc5b0924be5150	reader-100	reader	re-rated	PQ-19 INFORMATIONAL: the signed path accepts only an ECDSA recovery equal to the holder and the holder's direct call still works; refuter agreed, no objections.
+2026-12-14T10:24:18Z	signed-shortcut-lost|0x9262b894e9105a3f17de2dd078b79511f8f893ed	reader-100	reader	re-rated	PQ-19 INFORMATIONAL: the signed path accepts only an ECDSA recovery equal to the holder and the holder's direct call still works; refuter agreed, no objections.
+2026-12-14T10:24:19Z	signed-shortcut-lost|0x91d0f7022edb620429b4f63d482fcfbb2cbe7f30	a-0x91d0f702	author	finding	confirmed INFORMATIONAL PQ-19 as liquiditygaugev6-91d0f702-signed-shortcut-lost
+2026-12-14T10:24:19Z	signed-shortcut-lost|0x92d1f7e25590869cc648af1032773023bfb5a4e1	r-0x92d1f7e2	refuter	agree	
+2026-12-14T10:24:19Z	signed-shortcut-lost|0x9614b0210357014ba7e2c1fe5ae35825bccdd4d9	reader-100	reader	re-rated	PQ-19 INFORMATIONAL: the signed path accepts only an ECDSA recovery equal to the holder and the holder's direct call still works; refuter agreed, no objections.
+2026-12-14T10:24:20Z	signed-shortcut-lost|0x92c4a06209ec44919a7cfa62e11357fe7e012090	reader-100	reader	re-rated	PQ-19 INFORMATIONAL: the signed path accepts only an ECDSA recovery equal to the holder and the holder's direct call still works; refuter agreed, no objections.
+2026-12-14T10:24:20Z	signed-shortcut-lost|0x96b6b74998bda21ceba3e94cd84a5d584062679a	reader-100	reader	removed	Removed, not-affected: a contract whose only function deploys a hook contract: no permit and no signature check of its own; the deployed contract is a separate address; two refuters agreed; the row never had a card.
+2026-12-14T10:24:21Z	signed-shortcut-lost|0x94c89ab828fdf513cea37bd33d552147726ec8ed	r-0x94c89ab8	refuter	agree	
+2026-12-14T10:24:30Z	signed-shortcut-lost|0x92d1f7e25590869cc648af1032773023bfb5a4e1	r-0x92d1f7e2	refuter	agree	
+2026-12-14T10:24:36Z	signed-shortcut-lost|0x97a8d73bdc5cc23d268e871fe1018893d543e832	r-0x97a8d73b	refuter	disagree	evidence-1/header: card says Code: verified but the code is unverified (dossier verified false); fix the header to bytecode; the card does not state that the token is dormant (supply 0, no calls, $0); it must say so; action is empty
+2026-12-14T10:24:40Z	signed-shortcut-lost|0x928202f98f3d5c47194adf2316f8b3c38ae097bd	a-0x928202f9	author	finding	confirmed INFORMATIONAL PQ-19 as liquiditygaugev6-928202f9-signed-shortcut-lost
+2026-12-14T10:25:00Z	signed-shortcut-lost|0x91c0d0ba6afb448973c49c334f15cafbd4b530af	reader-100	reader	re-rated	PQ-19 INFORMATIONAL: the signed path accepts only an ECDSA recovery equal to the holder and the holder's direct call still works; refuter agreed, no objections.
+2026-12-14T10:25:01Z	signed-shortcut-lost|0x92d1f7e25590869cc648af1032773023bfb5a4e1	reader-100	reader	re-rated	PQ-19 INFORMATIONAL: the signed path accepts only an ECDSA recovery equal to the holder and the holder's direct call still works; refuter agreed, no objections.
+2026-12-14T10:25:01Z	signed-shortcut-lost|0x94c89ab828fdf513cea37bd33d552147726ec8ed	reader-100	reader	re-rated	PQ-19 INFORMATIONAL: the signed path accepts only an ECDSA recovery equal to the holder and the holder's direct call still works; refuter agreed, no objections.
+2026-12-14T10:25:02Z	signed-shortcut-lost|0x95d7337d43340e2721960dc402d9b9117f0d81a2	reader-100	reader	re-rated	PQ-19 INFORMATIONAL: the signed path accepts only an ECDSA recovery equal to the holder and the holder's direct call still works; refuter agreed, no objections.
+2026-12-14T10:25:03Z	signed-shortcut-lost|0x97391cf58880012f1e2967359a2cd33878121f6c	reader-100	reader	re-rated	PQ-19 INFORMATIONAL: the signed path accepts only an ECDSA recovery equal to the holder and the holder's direct call still works (candidate, bytecode evidence: unverified code); refuter agreed, no objections.
+2026-12-14T10:25:03Z	signed-shortcut-lost|0x977f7001815cf13ed1f0548ec68bec4ea561e3d6	reader-100	reader	re-rated	PQ-19 INFORMATIONAL: the signed path accepts only an ECDSA recovery equal to the holder and the holder's direct call still works (candidate, bytecode evidence: unverified code); refuter agreed, no objections.
+2026-12-14T10:26:05Z	signed-shortcut-lost|0x913b98285c515b6e0ca50e3b5b696ae53a8a16a7	r-0x913b9828	refuter	agree	
+2026-12-14T10:26:41Z	signed-shortcut-lost|0x928202f98f3d5c47194adf2316f8b3c38ae097bd	r-0x928202f9	refuter	agree	
+2026-12-14T10:27:01Z	signed-shortcut-lost|0x93e00a383fe73aeaff0643cc8ddd93e5f12a4e31	r-0x93e00a38	refuter	agree	
+2026-12-14T10:27:03Z	signed-shortcut-lost|0x91d0f7022edb620429b4f63d482fcfbb2cbe7f30	r-0x91d0f702	refuter	agree	
+2026-12-14T10:27:08Z	signed-shortcut-lost|0x93aea122b519d4e609820e34bcf20c86a98f5dc2	r-0x93aea122	refuter	agree	
+2026-12-14T10:27:17Z	signed-shortcut-lost|0x93aea122b519d4e609820e34bcf20c86a98f5dc2	r-0x93aea122	refuter	agree	
+2026-12-14T10:28:09Z	signed-shortcut-lost|0x913b98285c515b6e0ca50e3b5b696ae53a8a16a7	reader-100	reader	re-rated	PQ-19 INFORMATIONAL: the signed path accepts only an ECDSA recovery equal to the holder and the holder's direct call still works; refuter agreed, no objections.
+2026-12-14T10:28:09Z	signed-shortcut-lost|0x91d0f7022edb620429b4f63d482fcfbb2cbe7f30	reader-100	reader	re-rated	PQ-19 INFORMATIONAL: the signed path accepts only an ECDSA recovery equal to the holder and the holder's direct call still works; refuter agreed, no objections.
+2026-12-14T10:28:10Z	signed-shortcut-lost|0x928202f98f3d5c47194adf2316f8b3c38ae097bd	reader-100	reader	re-rated	PQ-19 INFORMATIONAL: the signed path accepts only an ECDSA recovery equal to the holder and the holder's direct call still works; refuter agreed, no objections.
+2026-12-14T10:28:11Z	signed-shortcut-lost|0x93aea122b519d4e609820e34bcf20c86a98f5dc2	reader-100	reader	re-rated	PQ-19 INFORMATIONAL: the signed path accepts only an ECDSA recovery equal to the holder and the holder's direct call still works; refuter agreed, no objections.
+2026-12-14T10:28:12Z	signed-shortcut-lost|0x93e00a383fe73aeaff0643cc8ddd93e5f12a4e31	reader-100	reader	re-rated	PQ-19 INFORMATIONAL: the signed path accepts only an ECDSA recovery equal to the holder and the holder's direct call still works; refuter agreed, no objections.
+2026-12-14T10:28:21Z	signed-shortcut-lost|0x97a8d73bdc5cc23d268e871fe1018893d543e832	reader-100	reader	re-rated	PQ-19 INFORMATIONAL: the signed path accepts only an ECDSA recovery equal to the holder and the holder's direct call still works (candidate, bytecode evidence: unverified code); refuter agreed, no objections. The first refuter disagreed: the header reads the code as verified while the evidence is bytecode, the card does not call the token dormant and has no action; the header is the tool's and the reviewer re-reads it.
+2026-12-14T10:29:01Z	signed-shortcut-lost|0x97a8d73bdc5cc23d268e871fe1018893d543e832	reader-100	reopen		reopened: header fact contract.name FAIL (verified code, tool reads a name); author adds facts.name
+2026-12-14T10:29:40Z	signed-shortcut-lost|0x97a8d73bdc5cc23d268e871fe1018893d543e832	a-0x97a8d73b	author	finding	confirmed INFORMATIONAL PQ-19 as randomdex-97a8d73b-signed-shortcut-lost
+2026-12-14T10:29:59Z	signed-shortcut-lost|0x97a8d73bdc5cc23d268e871fe1018893d543e832	reader-100	reader	re-rated	PQ-19 INFORMATIONAL: the signed path accepts only an ECDSA recovery equal to the holder and the holder's direct call still works. The first refuter disagreed on the header (verified code) and the missing name; the author rewrote the card as a verified-code card with the contract name and source checks.
+2026-12-14T10:30:30Z	signed-shortcut-lost|0x90068d8c21cb632cc14cf1ddc8427c1a71ad5880	r2-0x90068d8c	refuter	agree	
+2026-12-14T10:30:35Z	signed-shortcut-lost|0x93c3b25926a0db22de1df19d9ba03456d8e264d1	r-0x93c3b259	refuter	agree	
+2026-12-14T10:30:56Z	signed-shortcut-lost|0x90068d8c21cb632cc14cf1ddc8427c1a71ad5880	reader-100	reader	removed	Removed, not-affected: a factory with no signature check of its own: no permit selector in its runtime, and the only permit in its source belongs to an ERC20 that neither it nor the contracts it deploys inherit; two refuters agreed; the row never had a card.
+2026-12-14T10:30:57Z	signed-shortcut-lost|0x9db9ac09217b7f616cc83b688b85cc14d4cf355d	reader-100	take		
+2026-12-14T10:30:57Z	signed-shortcut-lost|0xdb7bcef68f1b6a7344722ce41c9dedb4400781b4	reader-100	take		
+2026-12-14T10:30:57Z	signed-shortcut-lost|0xedaacd02652b56d521fb087fd9a538d65974bae9	reader-100	take		
+2026-12-14T10:32:09Z	signed-shortcut-lost|0x93c3b25926a0db22de1df19d9ba03456d8e264d1	reader-100	reader	re-rated	PQ-19 INFORMATIONAL: the signed path accepts only an ECDSA recovery equal to the holder and the holder's direct call still works; refuter agreed, no objections.
+2026-12-14T10:32:39Z	signed-shortcut-lost|0xdb7bcef68f1b6a7344722ce41c9dedb4400781b4	a-0xdb7bcef6	author	finding	confirmed INFORMATIONAL PQ-19 as alignedtoken-db7bcef6-signed-shortcut-lost
+2026-12-14T10:33:03Z	signed-shortcut-lost|0x9db9ac09217b7f616cc83b688b85cc14d4cf355d	a-0x9db9ac09	author	finding	candidate INFORMATIONAL PQ-19 as contract-9db9ac09-signed-shortcut-lost
+2026-12-14T10:33:18Z	signed-shortcut-lost|0xedaacd02652b56d521fb087fd9a538d65974bae9	a-0xedaacd02	author	finding	candidate INFORMATIONAL PQ-19 as contract-edaacd02-signed-shortcut-lost
+2026-12-14T10:34:32Z	signed-shortcut-lost|0x9db9ac09217b7f616cc83b688b85cc14d4cf355d	r-0x9db9ac09	refuter	unsure	breaks-by-itself: could not run a replay under EIP-8151 alone; permit may fail without anyone migrating only if a gas amount is fixed, not checked; what-2: needs a code override stub, no real-code signer account exists to run it without
+2026-12-14T10:34:38Z	signed-shortcut-lost|0xedaacd02652b56d521fb087fd9a538d65974bae9	r-0xedaacd02	refuter	agree	
+2026-12-14T10:34:46Z	signed-shortcut-lost|0xdb7bcef68f1b6a7344722ce41c9dedb4400781b4	r-0xdb7bcef6	refuter	unsure	stub-refused relies on a code-override stub; the ERC-1271 absence is better shown by the bytecode check; breaks-by-itself could not be replayed
+2026-12-14T10:34:52Z	signed-shortcut-lost|0xedaacd02652b56d521fb087fd9a538d65974bae9	r-0xedaacd02	refuter	agree	
+2026-12-14T10:34:55Z	signed-shortcut-lost|0x9db9ac09217b7f616cc83b688b85cc14d4cf355d	reader-100	reader	re-rated	PQ-19 INFORMATIONAL: the signed path accepts only an ECDSA recovery equal to the holder and the holder's direct call still works (candidate, bytecode evidence: unverified implementation). The refuter was unsure only about the EIP-8151 replay and a stub-free run, which cannot be done here; no claim was objected to.
+2026-12-14T10:35:18Z	signed-shortcut-lost|0xedaacd02652b56d521fb087fd9a538d65974bae9	reader-100	reader	re-rated	PQ-19 INFORMATIONAL: the signed path accepts only an ECDSA recovery equal to the holder and the holder's direct call still works (candidate, bytecode evidence: unverified implementation); refuter agreed, no objections.
+2026-12-14T10:35:19Z	signed-shortcut-lost|0xdb7bcef68f1b6a7344722ce41c9dedb4400781b4	reader-100	reader	re-rated	PQ-19 INFORMATIONAL: the signed path accepts only an ECDSA recovery equal to the holder and the holder's direct call still works. The refuter was unsure only about the EIP-8151 replay and noted the stub differential needs a code override; the whole-code absence of an ERC-1271 selector is checked too; no claim was objected to.
+2026-12-14T10:47:44Z	signed-shortcut-lost|0xdc97ddc5f8cfc934f49a339b737438b04e2b86c4	reader-100	take		
+2026-12-14T10:47:44Z	signed-shortcut-lost|0xf5b6b645e140a315b958bb9fe0eecac38441d172	reader-100	take		
+2026-12-14T10:48:35Z	signed-shortcut-lost|0x90068d8c21cb632cc14cf1ddc8427c1a71ad5880	reader-100	file	removed	
+2026-12-14T10:48:35Z	signed-shortcut-lost|0x906c1074d83d5f3f4b729c7a006ac6fb8ce9eac8	reader-100	file	re-rated	findings/liquiditygaugev6-906c1074-signed-shortcut-lost.md
+2026-12-14T10:48:35Z	signed-shortcut-lost|0x913b98285c515b6e0ca50e3b5b696ae53a8a16a7	reader-100	file	re-rated	findings/liquiditygaugev6-913b9828-signed-shortcut-lost.md
+2026-12-14T10:48:35Z	signed-shortcut-lost|0x9152d01fe42dd30fed619226bfbc5b0924be5150	reader-100	file	re-rated	findings/liquiditygaugev6-9152d01f-signed-shortcut-lost.md
+2026-12-14T10:48:35Z	signed-shortcut-lost|0x91c0d0ba6afb448973c49c334f15cafbd4b530af	reader-100	file	re-rated	findings/poolyearnvault-91c0d0ba-signed-shortcut-lost.md
+2026-12-14T10:48:35Z	signed-shortcut-lost|0x91d0f7022edb620429b4f63d482fcfbb2cbe7f30	reader-100	file	re-rated	findings/liquiditygaugev6-91d0f702-signed-shortcut-lost.md
+2026-12-14T10:48:35Z	signed-shortcut-lost|0x9262b894e9105a3f17de2dd078b79511f8f893ed	reader-100	file	re-rated	findings/curvetwocryptooptimized-9262b894-signed-shortcut-lost.md
+2026-12-14T10:48:35Z	signed-shortcut-lost|0x928202f98f3d5c47194adf2316f8b3c38ae097bd	reader-100	file	re-rated	findings/liquiditygaugev6-928202f9-signed-shortcut-lost.md
+2026-12-14T10:48:35Z	signed-shortcut-lost|0x92c4a06209ec44919a7cfa62e11357fe7e012090	reader-100	file	re-rated	findings/liquiditygaugev6-92c4a062-signed-shortcut-lost.md
+2026-12-14T10:48:35Z	signed-shortcut-lost|0x92d1f7e25590869cc648af1032773023bfb5a4e1	reader-100	file	re-rated	findings/auctiontest-92d1f7e2-signed-shortcut-lost.md
+2026-12-14T10:48:35Z	signed-shortcut-lost|0x93aea122b519d4e609820e34bcf20c86a98f5dc2	reader-100	file	re-rated	findings/halloffame-93aea122-signed-shortcut-lost.md
+2026-12-14T10:48:35Z	signed-shortcut-lost|0x93c3b25926a0db22de1df19d9ba03456d8e264d1	reader-100	file	re-rated	findings/liquiditygaugev6-93c3b259-signed-shortcut-lost.md
+2026-12-14T10:48:35Z	signed-shortcut-lost|0x93e00a383fe73aeaff0643cc8ddd93e5f12a4e31	reader-100	file	re-rated	findings/liquiditygaugev6-93e00a38-signed-shortcut-lost.md
+2026-12-14T10:48:35Z	signed-shortcut-lost|0x94c89ab828fdf513cea37bd33d552147726ec8ed	reader-100	file	re-rated	findings/liquiditygaugev6-94c89ab8-signed-shortcut-lost.md
+2026-12-14T10:48:35Z	signed-shortcut-lost|0x95d7337d43340e2721960dc402d9b9117f0d81a2	reader-100	file	re-rated	findings/wrappedbackedtoken-95d7337d-signed-shortcut-lost.md
+2026-12-14T10:48:35Z	signed-shortcut-lost|0x9614b0210357014ba7e2c1fe5ae35825bccdd4d9	reader-100	file	re-rated	findings/liquiditygaugev6-9614b021-signed-shortcut-lost.md
+2026-12-14T10:48:35Z	signed-shortcut-lost|0x96b6b74998bda21ceba3e94cd84a5d584062679a	reader-100	file	removed	
+2026-12-14T10:48:35Z	signed-shortcut-lost|0x97391cf58880012f1e2967359a2cd33878121f6c	reader-100	file	re-rated	findings/contract-97391cf5-signed-shortcut-lost.md
+2026-12-14T10:48:35Z	signed-shortcut-lost|0x977f7001815cf13ed1f0548ec68bec4ea561e3d6	reader-100	file	re-rated	findings/contract-977f7001-signed-shortcut-lost.md
+2026-12-14T10:48:35Z	signed-shortcut-lost|0x97a8d73bdc5cc23d268e871fe1018893d543e832	reader-100	file	re-rated	findings/randomdex-97a8d73b-signed-shortcut-lost.md
+2026-12-14T10:48:35Z	signed-shortcut-lost|0x9db9ac09217b7f616cc83b688b85cc14d4cf355d	reader-100	file	re-rated	findings/contract-9db9ac09-signed-shortcut-lost.md
+2026-12-14T10:48:35Z	signed-shortcut-lost|0xdb7bcef68f1b6a7344722ce41c9dedb4400781b4	reader-100	file	re-rated	findings/alignedtoken-db7bcef6-signed-shortcut-lost.md
+2026-12-14T10:48:35Z	signed-shortcut-lost|0xedaacd02652b56d521fb087fd9a538d65974bae9	reader-100	file	re-rated	findings/contract-edaacd02-signed-shortcut-lost.md
+2026-12-14T10:49:45Z	signed-shortcut-lost|0xdc97ddc5f8cfc934f49a339b737438b04e2b86c4	a-0xdc97ddc5	author	finding	confirmed INFORMATIONAL PQ-19 as stabletokenv2-dc97ddc5-signed-shortcut-lost
+2026-12-14T10:50:03Z	signed-shortcut-lost|0xf5b6b645e140a315b958bb9fe0eecac38441d172	a-0xf5b6b645	author	question	a check cannot settle it
+2026-12-14T10:50:54Z	signed-shortcut-lost|0xdc97ddc5f8cfc934f49a339b737438b04e2b86c4	r-0xdc97ddc5	refuter	agree	
+2026-12-14T10:51:16Z	signed-shortcut-lost|0xdc97ddc5f8cfc934f49a339b737438b04e2b86c4	reader-100	reader	re-rated	PQ-19 INFORMATIONAL: the signed path accepts only an ECDSA recovery equal to the holder and the holder's direct call still works (permit only; the implementation's EIP-3009 functions ask ERC-1271); refuter agreed, no objections.
+2026-12-14T10:51:42Z	signed-shortcut-lost|0xf5b6b645e140a315b958bb9fe0eecac38441d172	r-0xf5b6b645	refuter	agree	a check cannot settle it
+2026-12-14T10:52:09Z	signed-shortcut-lost|0xf5b6b645e140a315b958bb9fe0eecac38441d172	reader-100	reader	question	Not settled here; released unsettled.
+2026-12-14T10:52:39Z	signed-shortcut-lost|0xdc97ddc5f8cfc934f49a339b737438b04e2b86c4	reader-100	file	re-rated	findings/stabletokenv2-dc97ddc5-signed-shortcut-lost.md
