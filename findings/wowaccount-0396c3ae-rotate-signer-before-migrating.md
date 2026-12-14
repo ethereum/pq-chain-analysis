@@ -1,5 +1,5 @@
 ---
-id: contract-0396c3ae-rotate-signer-before-migrating
+id: wowaccount-0396c3ae-rotate-signer-before-migrating
 format: 2
 title: Wow Account's mint signer must be replaced before its key takes real code
 status: candidate
@@ -13,6 +13,7 @@ as_of: 2026-11-18
 block: 26438999
 contract:
   address: '0x0396c3aee8f68feeb9a617b5d39459d269a3c72e'
+  name: WowAccount
   code: verified
   code_url: https://etherscan.io/address/0x0396c3aee8f68feeb9a617b5d39459d269a3c72e#code
   copies: 1
@@ -215,6 +216,14 @@ checks:
   says: safeMint refuses a caller that is not the owner
   for:
   - what
+- id: srcname
+  source: '0x0396c3aee8f68feeb9a617b5d39459d269a3c72e'
+  file: WowAccount.sol
+  line: 5306
+  has: contract WowAccount is
+  says: the verified source names the contract WowAccount
+  for:
+  - name
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -234,13 +243,14 @@ reviews:
   rating: INFORMATIONAL
   note: 'kept: Wow Account NFT: mints only when ECDSA recovers the one stored signer key, no ERC-1271; the owner
     key can replace it with setSigner. INFORMATIONAL PQ-17; live. Refuter agreed; after verification the notes''
-    ''unverified code'' was corrected (the source is verified) and the evidence level set to onchain.'
+    ''unverified code'' was corrected and the contract name WowAccount added with a source check, which the gate
+    asked for.'
 - who: "reader-94"
   date: 2026-12-14
   by: ai-assisted
   verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: mintWithPermit (WowAccount.sol) compares tryRecover with signer, no ERC-1271; open/no1271/real-other calls pass at the block; owner EOA can setSigner (rotate, rotate-guard)"
-  claims: "b39b9986cbb13c5f2c0e0ef4fe1a9219a21a1a781c4c59c69e35c5e7c5333439"
+  note: "tools/verify_card.py, another model, from --prepare: mintWithPermit (WowAccount.sol) compares tryRecover with the stored signer, no ERC-1271; override calls show the path live and refusing coded signers; setSigner is onlyOwner"
+  claims: "42adc70d172f454accf8a01218f20307a7753ae9b09d09e480339c41209c5e5b"
 related: []
 ---
 
