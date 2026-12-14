@@ -508,29 +508,29 @@ at	key	who	step	outcome	detail
 2026-12-14T05:34:52Z	rotate-signer-before-migrating|0x0996f6c0fd5d06ca4239cc93c49dcf14b16d842e	reader-91	take		
 2026-12-14T05:34:52Z	rotate-signer-before-migrating|0x0996f6c0fd5d06ca4239cc93c49dcf14b16d842e	reader-91	author	finding	candidate INFORMATIONAL PQ-17 as contract-0996f6c0-rotate-signer-before-migrating
 2026-12-14T05:38:02Z	rotate-signer-before-migrating|0x0f739cc4925124bf8cf3fd8f37c624a1806a0e53	reader-91	take		
-2026-12-14T05:38:02Z	rotate-signer-before-migrating|0x0f739cc4925124bf8cf3fd8f37c624a1806a0e53	reader-91	author	question	question
+2026-12-14T05:38:02Z	rotate-signer-before-migrating|0x0f739cc4925124bf8cf3fd8f37c624a1806a0e53	reader-91	author	question	a check cannot settle it
 2026-12-14T05:40:04Z	rotate-signer-before-migrating|0x05a0de0b7a3cb586dadeac61bf9c489726a6e8b7	reader-91	take		
-2026-12-14T05:40:04Z	rotate-signer-before-migrating|0x05a0de0b7a3cb586dadeac61bf9c489726a6e8b7	reader-91	author	question	question
+2026-12-14T05:40:04Z	rotate-signer-before-migrating|0x05a0de0b7a3cb586dadeac61bf9c489726a6e8b7	reader-91	author	question	a check cannot settle it
 2026-12-14T05:40:14Z	rotate-signer-before-migrating|0x0b3e1e107dff3c7ceaaa1a29b96228b573a6d69f	reader-91	take		
-2026-12-14T05:40:14Z	rotate-signer-before-migrating|0x0b3e1e107dff3c7ceaaa1a29b96228b573a6d69f	reader-91	author	question	question
+2026-12-14T05:40:14Z	rotate-signer-before-migrating|0x0b3e1e107dff3c7ceaaa1a29b96228b573a6d69f	reader-91	author	question	a check cannot settle it
 2026-12-14T05:40:47Z	signed-shortcut-lost|0x7eb4cc330866af46b2fdfbce41686cc74778d325	r2-7eb4cc33	refuter	agree	
 2026-12-14T05:41:01Z	rotate-signer-before-migrating|0x06647e11c557eacc41dd4485293b44159864af9a	reader-91	take		
-2026-12-14T05:41:01Z	rotate-signer-before-migrating|0x06647e11c557eacc41dd4485293b44159864af9a	reader-91	author	question	question
+2026-12-14T05:41:01Z	rotate-signer-before-migrating|0x06647e11c557eacc41dd4485293b44159864af9a	reader-91	author	question	a check cannot settle it
 2026-12-14T05:41:03Z	rotate-signer-before-migrating|0x08ac2e0e625f0a2e5dd750325156512c01600457	reader-91	take		
-2026-12-14T05:41:03Z	rotate-signer-before-migrating|0x08ac2e0e625f0a2e5dd750325156512c01600457	reader-91	author	question	question
+2026-12-14T05:41:03Z	rotate-signer-before-migrating|0x08ac2e0e625f0a2e5dd750325156512c01600457	reader-91	author	question	a check cannot settle it
 2026-12-14T05:41:05Z	rotate-signer-before-migrating|0x0997e2d66b42cc1e25a2bdc89b3a10f74a32844c	reader-91	take		
-2026-12-14T05:41:05Z	rotate-signer-before-migrating|0x0997e2d66b42cc1e25a2bdc89b3a10f74a32844c	reader-91	author	question	question
+2026-12-14T05:41:05Z	rotate-signer-before-migrating|0x0997e2d66b42cc1e25a2bdc89b3a10f74a32844c	reader-91	author	question	a check cannot settle it
 2026-12-14T05:41:08Z	rotate-signer-before-migrating|0xf4c4621b88b52f3f5eaa71986a003f0f98a16d7a	reader-91	take		
 2026-12-14T05:41:08Z	rotate-signer-before-migrating|0xf4c4621b88b52f3f5eaa71986a003f0f98a16d7a	reader-91	author	question	question
 2026-12-14T05:41:17Z	signed-shortcut-lost|0x7eb4cc330866af46b2fdfbce41686cc74778d325	reader-91	reader	removed	Not affected: the factory's own code verifies no signature. Its 23,548 bytes hold no permit, delegateBySig or isValidSignature selector and no call to the precompile, and every entry point is an owner/admin setting or takes calldata without a signature; launch (line 424) deploys an EquoToken (ERC20Permit, line 28) as its own contract through the token deployer (line 443), and at the block totalTokens() is 0, so no coin exists. Two refuters agreed, the second after matching all 61 selectors and disassembling every call site.
 2026-12-14T05:42:23Z	7702-own-key-only|0x00ba1c01ddf8e941d597d13bdfd9d6b16c946ccd	reader-91	take		
-2026-12-14T05:42:23Z	7702-own-key-only|0x00ba1c01ddf8e941d597d13bdfd9d6b16c946ccd	reader-91	author	question	question
+2026-12-14T05:42:23Z	7702-own-key-only|0x00ba1c01ddf8e941d597d13bdfd9d6b16c946ccd	reader-91	author	question	a check cannot settle it
 2026-12-14T05:42:24Z	7702-own-key-only|0x01ae0c02a141b498e9c0365e5aad2d5a4fe7299c	reader-91	take		
-2026-12-14T05:42:24Z	7702-own-key-only|0x01ae0c02a141b498e9c0365e5aad2d5a4fe7299c	reader-91	author	question	question
+2026-12-14T05:42:24Z	7702-own-key-only|0x01ae0c02a141b498e9c0365e5aad2d5a4fe7299c	reader-91	author	question	a check cannot settle it
 2026-12-14T05:42:26Z	7702-own-key-only|0x1571faef47aa31a93079f06690a3970f1cd084d1	reader-91	take		
-2026-12-14T05:42:26Z	7702-own-key-only|0x1571faef47aa31a93079f06690a3970f1cd084d1	reader-91	author	question	question
+2026-12-14T05:42:26Z	7702-own-key-only|0x1571faef47aa31a93079f06690a3970f1cd084d1	reader-91	author	question	a check cannot settle it
 2026-12-14T05:42:28Z	7702-own-key-only|0x270f97de0d41bdeb97a22c12b6f6fd23e4286a87	reader-91	take		
-2026-12-14T05:42:28Z	7702-own-key-only|0x270f97de0d41bdeb97a22c12b6f6fd23e4286a87	reader-91	author	question	question
+2026-12-14T05:42:28Z	7702-own-key-only|0x270f97de0d41bdeb97a22c12b6f6fd23e4286a87	reader-91	author	question	a check cannot settle it
 2026-12-14T05:43:24Z	entry-by-own-signature-only|0x6d577bc90ba24286534df9517b63b2ca182e710b	reader-91	take		
 2026-12-14T05:43:24Z	entry-by-own-signature-only|0x6d577bc90ba24286534df9517b63b2ca182e710b	reader-91	author	finding	confirmed INFORMATIONAL PQ-21 as issuetokentimelock-6d577bc9-entry-by-own-signature-only
 2026-12-14T05:44:34Z	sender-gas-limits|0x545a25cbbcb63a5b6b65af7896172629ca763645	reader-91	take		
@@ -542,19 +542,19 @@ at	key	who	step	outcome	detail
 2026-12-14T05:44:46Z	sender-gas-limits|0xf4c4621b88b52f3f5eaa71986a003f0f98a16d7a	reader-91	take		
 2026-12-14T05:44:46Z	sender-gas-limits|0xf4c4621b88b52f3f5eaa71986a003f0f98a16d7a	reader-91	author	finding	candidate LOW PQ-18 as contract-f4c4621b-sender-gas-limits
 2026-12-14T05:45:13Z	signer-upgrade-only|0x43ac9fe5d9c3547b5bc794e9b5dc07bf87da7f04	reader-91	take		
-2026-12-14T05:45:13Z	signer-upgrade-only|0x43ac9fe5d9c3547b5bc794e9b5dc07bf87da7f04	reader-91	author	question	question
+2026-12-14T05:45:13Z	signer-upgrade-only|0x43ac9fe5d9c3547b5bc794e9b5dc07bf87da7f04	reader-91	author	question	a check cannot settle it
 2026-12-14T05:45:14Z	fixed-signer|0xd97948ba6c13eb79a55a614e818336e7570f3add	reader-91	take		
-2026-12-14T05:45:14Z	fixed-signer|0xd97948ba6c13eb79a55a614e818336e7570f3add	reader-91	author	question	question
+2026-12-14T05:45:14Z	fixed-signer|0xd97948ba6c13eb79a55a614e818336e7570f3add	reader-91	author	question	a check cannot settle it
 2026-12-14T05:45:15Z	7702-own-key-only|0x0c51db40b16691319e027ae7e1fb71a8d4f2b8ba	reader-91	take		
-2026-12-14T05:45:15Z	7702-own-key-only|0x0c51db40b16691319e027ae7e1fb71a8d4f2b8ba	reader-91	author	question	question
+2026-12-14T05:45:15Z	7702-own-key-only|0x0c51db40b16691319e027ae7e1fb71a8d4f2b8ba	reader-91	author	question	a check cannot settle it
 2026-12-14T05:45:16Z	7702-own-key-only|0x2ae123e6a8974d9d946574f50c7f19cc3097a310	reader-91	take		
-2026-12-14T05:45:16Z	7702-own-key-only|0x2ae123e6a8974d9d946574f50c7f19cc3097a310	reader-91	author	question	question
+2026-12-14T05:45:16Z	7702-own-key-only|0x2ae123e6a8974d9d946574f50c7f19cc3097a310	reader-91	author	question	a check cannot settle it
 2026-12-14T05:45:16Z	sender-gas-limits|0x1105b7e247ed171a14385c316b7d855828577883	reader-91	take		
-2026-12-14T05:45:16Z	sender-gas-limits|0x1105b7e247ed171a14385c316b7d855828577883	reader-91	author	question	question
+2026-12-14T05:45:16Z	sender-gas-limits|0x1105b7e247ed171a14385c316b7d855828577883	reader-91	author	question	a check cannot settle it
 2026-12-14T05:45:17Z	sender-gas-limits|0xb833ee3698d104b49f89dfa50fe72915372ccc1d	reader-91	take		
-2026-12-14T05:45:17Z	sender-gas-limits|0xb833ee3698d104b49f89dfa50fe72915372ccc1d	reader-91	author	question	question
+2026-12-14T05:45:17Z	sender-gas-limits|0xb833ee3698d104b49f89dfa50fe72915372ccc1d	reader-91	author	question	a check cannot settle it
 2026-12-14T05:46:25Z	rotate-signer-before-migrating|0x1105b7e247ed171a14385c316b7d855828577883	reader-91	take		
-2026-12-14T05:46:25Z	rotate-signer-before-migrating|0x1105b7e247ed171a14385c316b7d855828577883	reader-91	author	question	question
+2026-12-14T05:46:25Z	rotate-signer-before-migrating|0x1105b7e247ed171a14385c316b7d855828577883	reader-91	author	question	a check cannot settle it
 2026-12-14T05:46:46Z	rotate-signer-before-migrating|0x0770c4e695851addcc3b47ababb99c55187edd49	reader-91	take		
 2026-12-14T05:46:46Z	rotate-signer-before-migrating|0x0770c4e695851addcc3b47ababb99c55187edd49	reader-91	author	not-affected	not-affected
 2026-12-14T05:49:38Z	rotate-signer-before-migrating|0x2feee7c87bec78853afc223135735d4786e75177	reader-91	take		
@@ -570,8 +570,8 @@ at	key	who	step	outcome	detail
 2026-12-14T06:00:18Z	signed-shortcut-lost|0xa5b68ce84f12c55acac70debb46a064624951554	reader-91	author	finding	candidate INFORMATIONAL PQ-19 as gtu-a5b68ce8-signed-shortcut-lost
 2026-12-14T06:00:29Z	signed-shortcut-lost|0xa5b68ce84f12c55acac70debb46a064624951554	reader-91	reader	kept	GTU (the token behind the EIP-1967 proxy 0xa5b68ce8 to 0xd3f475...86cd): the implementation has an EIP-2612 permit and a direct approve. A permit signed by the owner was accepted at the proxy and set the allowance, the same signature naming another owner reverted ERC2612InvalidSigner, and approve wrote the caller's allowance. PQ-19, INFORMATIONAL: a holder whose account takes real code loses permit, approve keeps working, so nothing is locked. The refuter disagreed on two reader-facing points: the token names itself GTU through the proxy (the card now states that with a name() check and a GTU title), and the action was addressed to holders rather than the team (now 'Tell holders that permit stops...'). Its mechanism checks all stand in refute-before-edit.json.
 2026-12-14T06:03:06Z	rotate-signer-before-migrating|0x695d84e20613f30dcd2ce5c9428c9ed37a0137d2	reader-91	author	finding	confirmed INFORMATIONAL PQ-17 as eternalstorageproxy-695d84e2-rotate-signer-before-migrating
-2026-12-14T06:03:20Z	rotate-signer-before-migrating|0x2feee7c87bec78853afc223135735d4786e75177	reader-91	author	question	question
-2026-12-14T06:03:31Z	rotate-signer-before-migrating|0xfc3f1be6467c41a4c70aa0515b0ca00ca3c2af22	reader-91	author	question	question
+2026-12-14T06:03:20Z	rotate-signer-before-migrating|0x2feee7c87bec78853afc223135735d4786e75177	reader-91	author	question	a check cannot settle it
+2026-12-14T06:03:31Z	rotate-signer-before-migrating|0xfc3f1be6467c41a4c70aa0515b0ca00ca3c2af22	reader-91	author	question	a check cannot settle it
 2026-12-14T06:05:00Z	signed-shortcut-lost|0x7eb4cc330866af46b2fdfbce41686cc74778d325	reader-91	file	removed	
 2026-12-14T06:05:00Z	signed-shortcut-lost|0x902618f10bf52cfdc19e89de5fb6c107c0ccc935	reader-91	file	kept	findings/rubicongovernance-902618f1-signed-shortcut-lost.md
 2026-12-14T06:05:00Z	signed-shortcut-lost|0xa5b68ce84f12c55acac70debb46a064624951554	reader-91	file	kept	findings/gtu-a5b68ce8-signed-shortcut-lost.md
@@ -634,7 +634,7 @@ at	key	who	step	outcome	detail
 2026-12-14T10:53:19Z	signed-shortcut-lost|0xb470e70f720ea0178af07fae83a44cf53e937b9f	r-b470e70f	refuter	disagree	name: the card shows 'unnamed', but the code is verified and its source names the contract StableCoin (the token's own name() is JUSDT); it should set contract.name and back it with a source or call check for name, since verify.check_facts fails the card as it stands.
 2026-12-14T10:59:59Z	signed-shortcut-lost|0xb470e70f720ea0178af07fae83a44cf53e937b9f	reader-91	author	finding	candidate INFORMATIONAL PQ-19 as stablecoin-b470e70f-signed-shortcut-lost
 2026-12-14T11:00:07Z	signed-shortcut-lost|0xb470e70f720ea0178af07fae83a44cf53e937b9f	reader-91	reader	kept	A JUSDT stablecoin with an EIP-2612 permit: the permit recovers the signer with the precompile and requires it to equal the owner before writing the allowance; approve writes the caller's own allowance. PQ-19, INFORMATIONAL: a holder whose account takes real code loses permit, approve keeps working, so nothing is locked. Correction from the refuter: the code is verified and the source names the contract StableCoin, so the header names it and a source check backs the name; the refuter executed a permit from a third party and an approve, and confirmed the wrong-owner call reverts.
-2026-12-14T11:05:14Z	rotate-signer-before-migrating|0x06647e11c557eacc41dd4485293b44159864af9a	reader-91	author	question	question
+2026-12-14T11:05:14Z	rotate-signer-before-migrating|0x06647e11c557eacc41dd4485293b44159864af9a	reader-91	author	question	a check cannot settle it
 2026-12-14T11:05:26Z	signed-shortcut-lost|0xf06da2fa70af9f7ad56be04a5da243d5e41a3bf2	reader-91	author	finding	candidate INFORMATIONAL PQ-19 as symmcoin-f06da2fa-signed-shortcut-lost
 2026-12-14T11:05:38Z	signed-shortcut-lost|0xf6b2afeb72fd5090e110c42c5e9abc6fd1390a10	reader-91	author	finding	candidate INFORMATIONAL PQ-19 as hypersytoken-f6b2afeb-signed-shortcut-lost
 2026-12-14T11:08:49Z	signed-shortcut-lost|0x83c0b08778b6296903eff86971412d69b5ac42a1	r-83c0b087	refuter	agree	
@@ -665,3 +665,157 @@ at	key	who	step	outcome	detail
 2026-12-14T12:59:45Z	entry-by-own-signature-only|0xc2c9aa81ab7c2303e0c8b11a6bfac7403865be1a	r-c2c9aa81	refuter	disagree	direct-path: the same transfer is open with no signature - transfer(recipient, 1e18) returned true from the token's holder to a codeless recipient and to a contract recipient - so a recipient with real code loses nothing; the card should be a removal as not affected (at most it may say the signed route is only an optional min-price bypass).; title: 'recipients with real code block transfers' is false - a contract recipient receives by direct transfer (SaleManager to DistributionManager returned 
 2026-12-14T13:00:28Z	entry-by-own-signature-only|0xc2c9aa81ab7c2303e0c8b11a6bfac7403865be1a	reader-91	author	not-affected	not-affected
 2026-12-14T13:00:50Z	sender-gas-limits|0x545a25cbbcb63a5b6b65af7896172629ca763645	reader-91	file	kept	findings/kineexchangetreasury-545a25cb-sender-gas-limits.md
+2026-12-14T13:11:32Z	entry-by-own-signature-only|0xc2c9aa81ab7c2303e0c8b11a6bfac7403865be1a	r3-c2c9aa81	refuter	disagree	disproof: 'a recipient whose account has real code is not blocked' is false - from the token's only holder a plain transfer to WETH, to Multicall3, or to an EOA given code by state override reverts TransferBlocked (the wrapper check at IssueTokenTimeLock.sol line 1615), and the DistributionManager passes only because it is a registered SmartContract; the disproof should say instead that a code-bearing recipient is refused today by the token's own wrapper check, in both paths, so EIP-8151 takes n
+2026-12-14T13:12:24Z	entry-by-own-signature-only|0xc2c9aa81ab7c2303e0c8b11a6bfac7403865be1a	reader-91	author	not-affected	not-affected
+2026-12-14T13:20:36Z	entry-by-own-signature-only|0xc2c9aa81ab7c2303e0c8b11a6bfac7403865be1a	r4-c2c9aa81	refuter	agree	
+2026-12-14T13:21:10Z	entry-by-own-signature-only|0xc2c9aa81ab7c2303e0c8b11a6bfac7403865be1a	reader-91	author	not-affected	not-affected
+2026-12-14T13:33:47Z	entry-by-own-signature-only|0xc2c9aa81ab7c2303e0c8b11a6bfac7403865be1a	r5-c2c9aa81	refuter	agree	disproof: 'The token's wrapper refuses a recipient with code on both paths' is too broad - it refuses a code-bearing recipient only when it is not a registered SmartContract, not a registered Safe and not fee-exempt, and the author's own direct-dm check shows the DistributionManager, a contract, receiving; the disproof should say that, and should say that a code-bearing recipient never used the signed path because no account with code can produce the ECDSA signature it requires (there is no ERC-
+2026-12-14T13:35:09Z	entry-by-own-signature-only|0xc2c9aa81ab7c2303e0c8b11a6bfac7403865be1a	reader-91	reader	removed	The clone is the EquityMint token's time lock: its one recovery compares the recovered address with the recipient and has no ERC-1271 path, so a code-bearing recipient never used the signed path; the token's wrapper refuses a code-bearing recipient only when it is not a registered contract, Safe or fee-exempt, and the signed path's only extra effect at this block is a price-lock bypass for DEX recipients. The global permanent transfer lock is off. Nothing is lost, so the row is removed. The refuter's two wording objections were applied: the wrapper's exemptions and the global-lock condition are now stated.
+2026-12-14T13:49:06Z	signed-shortcut-lost|0xbfc2bcc84c898c6cc6d34224821a24737c1c3d38	r-bfc2bcc8	refuter	agree	
+2026-12-14T13:49:57Z	signed-shortcut-lost|0xbfc2bcc84c898c6cc6d34224821a24737c1c3d38	reader-91	reader	kept	A token with an EIP-2612 permit and a direct approve: permit builds the standard digest, recovers with the precompile forwarding all gas, zeroes the output word and requires the recovered signer to equal the owner before writing the allowance; approve writes the caller's own allowance. PQ-19, INFORMATIONAL: a holder whose account takes real code loses permit, approve keeps working, so nothing is locked. The refuter agreed with no objection and ran the permit calldata in a local EVM with the precompile stubbed.
+2026-12-14T14:02:48Z	signed-shortcut-lost|0xc56dc810c708913a17abebec540629b1a273d8ad	r-c56dc810	refuter	disagree	name: the token reports name() R00t.Fund (symbol R00T) at the block and its EIP-712 domain is built on that name, so the header's 'unnamed' is wrong; the card should carry name R00t.Fund with a call check for [name] (and the title may then name the token).; action: it is addressed to holders, not the contract's team, and tells them to execute permits, which the team cannot do for them; it should say 'Tell holders that permit stops once their account takes real code; a direct approve call keeps w
+2026-12-14T14:04:51Z	signed-shortcut-lost|0xc56dc810c708913a17abebec540629b1a273d8ad	reader-91	author	finding	candidate INFORMATIONAL PQ-19 as r00tfund-c56dc810-signed-shortcut-lost
+2026-12-14T14:05:07Z	signed-shortcut-lost|0xc56dc810c708913a17abebec540629b1a273d8ad	reader-91	reader	kept	A token with an EIP-2612 permit and a direct approve: permit recovers with the precompile and requires the recovered signer to equal the owner before writing the allowance; approve writes the caller's own allowance. PQ-19, INFORMATIONAL: a holder whose account takes real code loses permit, approve keeps working. Corrections from the refuter: the header now names the token R00tFund from its on-chain name() R00t.Fund, and the action addresses the team, telling holders that permit stops once their account takes real code while approve keeps working.
+2026-12-14T14:05:49Z	entry-by-own-signature-only|0xc2c9aa81ab7c2303e0c8b11a6bfac7403865be1a	reader-91	file	removed	
+2026-12-14T14:05:49Z	signed-shortcut-lost|0xbfc2bcc84c898c6cc6d34224821a24737c1c3d38	reader-91	file	kept	findings/contract-bfc2bcc8-signed-shortcut-lost.md
+2026-12-14T14:05:49Z	signed-shortcut-lost|0xc56dc810c708913a17abebec540629b1a273d8ad	reader-91	file	kept	findings/r00tfund-c56dc810-signed-shortcut-lost.md
+2026-12-14T14:27:10Z	signed-shortcut-lost|0xd21db2fd0091a8034399993dac4683e04427a4e6	r-d21db2fd	refuter	agree	
+2026-12-14T14:27:42Z	signed-shortcut-lost|0xd21db2fd0091a8034399993dac4683e04427a4e6	reader-91	reader	kept	The DiMoDex MATIC/USDT pair has an EIP-2612 permit and a direct approve: the permit builds the standard digest, recovers with the precompile forwarding all gas, and reverts INVALID_SIGNATURE unless the recovered address equals the owner; approve writes the caller's own allowance and works from a contract. PQ-19, INFORMATIONAL: a holder whose account takes real code loses permit, approve keeps working. The refuter agreed with no objection and ran a valid permit, the wrong-owner revert, and an approve from the factory.
+2026-12-14T14:38:09Z	signed-shortcut-lost|0xd735594c24e59406783281a8e6359fa1c564207f	r-d735594c	refuter	agree	
+2026-12-14T14:39:35Z	signed-shortcut-lost|0xd735594c24e59406783281a8e6359fa1c564207f	reader-91	reader	kept	A token with an EIP-2612 permit and a direct approve: permit checks the deadline, uses the per-owner nonce and the EIP-712 digest, recovers with the precompile and requires the recovered address to be nonzero and equal to the owner, reverting INVALID_SIGNER otherwise; approve writes the caller's allowance at slot 4. PQ-19, INFORMATIONAL: a holder whose account takes real code loses permit, approve keeps working. The refuter agreed with no objection and showed a permit whose recovery returns nothing reverting INVALID_SIGNER, and an approve from a caller with code.
+2026-12-14T14:40:20Z	signed-shortcut-lost|0xd21db2fd0091a8034399993dac4683e04427a4e6	reader-91	file	kept	findings/contract-d21db2fd-signed-shortcut-lost.md
+2026-12-14T14:40:20Z	signed-shortcut-lost|0xd735594c24e59406783281a8e6359fa1c564207f	reader-91	file	kept	findings/contract-d735594c-signed-shortcut-lost.md
+2026-12-14T14:59:11Z	signed-shortcut-lost|0xe589d2d279584f6c14730f149a5c861e6630e2de	r-e589d2d2	refuter	agree	
+2026-12-14T15:00:40Z	signed-shortcut-lost|0xe589d2d279584f6c14730f149a5c861e6630e2de	reader-91	reader	kept	A token with an EIP-2612 permit and a direct approve: permit builds the standard digest, recovers with the precompile forwarding all gas and compares the recovered address with the owner argument, reverting ERC2612InvalidSigner otherwise; approve writes the caller's allowance and returns true from a caller with code. PQ-19, INFORMATIONAL: a holder whose account takes real code loses permit, approve keeps working. The refuter agreed with no objection and ran its own signature through both the accepted and the wrong-owner calls.
+2026-12-14T15:13:09Z	signed-shortcut-lost|0xe5d2e173b120341face9e9970889c9fe64081ffd	r3-e5d2e173	refuter	agree	
+2026-12-14T15:13:19Z	signed-shortcut-lost|0xe5d2e173b120341face9e9970889c9fe64081ffd	reader-91	reader	kept	BluejayToken runs behind an EIP-1967 proxy: permit recovers with ECDSAUpgradeable.recover and requires the recovered address to equal the owner named in the call, then writes the allowance; approve writes the caller's own allowance. PQ-19, INFORMATIONAL: a holder whose account takes real code loses permit, approve keeps working, so nothing is locked. The refuter (run by the reader after two sub-agent timeouts) agreed: a freshly signed permit was accepted from a third party, the same signature naming another owner reverted ERC20Permit: invalid signature, approve returned true, neither ERC-1271 selector is present, and the recovery forwards all gas.
+2026-12-14T15:14:02Z	signed-shortcut-lost|0xe589d2d279584f6c14730f149a5c861e6630e2de	reader-91	file	kept	findings/contract-e589d2d2-signed-shortcut-lost.md
+2026-12-14T15:14:02Z	signed-shortcut-lost|0xe5d2e173b120341face9e9970889c9fe64081ffd	reader-91	file	kept	findings/bluejaytoken-e5d2e173-signed-shortcut-lost.md
+2026-12-14T15:32:59Z	signed-shortcut-lost|0xebd7a4188e5910d0e717b64da51f3923f4085574	reader-91	author	finding	candidate INFORMATIONAL PQ-19 as luckereumlaunchpad-ebd7a418-signed-shortcut-lost
+2026-12-14T15:35:02Z	signed-shortcut-lost|0xebd7a4188e5910d0e717b64da51f3923f4085574	r2-ebd7a418	refuter	agree	
+2026-12-14T15:35:39Z	signed-shortcut-lost|0xebd7a4188e5910d0e717b64da51f3923f4085574	reader-91	reader	kept	A token with an EIP-2612 permit and a direct approve: a freshly signed permit is accepted from a third party and the same signature naming another owner reverts 0x4b800e46; approve writes the caller's own allowance and returned true; the recovery forwards all gas and neither ERC-1271 selector is present. PQ-19, INFORMATIONAL: a holder whose account takes real code loses permit, approve keeps working. Correction by the reader before the refuter: the header now names the token LuckereumLaunchpad from its on-chain name() Luckereum Launchpad. The refuter (run by the reader after a sub-agent timeout) agreed.
+2026-12-14T15:40:18Z	signed-shortcut-lost|0xf06da2fa70af9f7ad56be04a5da243d5e41a3bf2	r-f06da2fa	refuter	agree	
+2026-12-14T15:40:27Z	signed-shortcut-lost|0xf06da2fa70af9f7ad56be04a5da243d5e41a3bf2	reader-91	reader	kept	SymmCoin has an EIP-2612 permit and a direct approve: a freshly signed permit is accepted from a third party and the same signature naming another owner reverts 0x08c379a0; approve writes the caller's own allowance and returned true; the recovery forwards all gas, neither ERC-1271 selector is present, and the supply is zero. PQ-19, INFORMATIONAL: a holder whose account takes real code loses permit, approve keeps working. The header names the contract SymmCoin from the verified source; its token name is Symmetric. The refuter (run by the reader after sub-agent timeouts) agreed.
+2026-12-14T15:41:09Z	signed-shortcut-lost|0xebd7a4188e5910d0e717b64da51f3923f4085574	reader-91	file	kept	findings/luckereumlaunchpad-ebd7a418-signed-shortcut-lost.md
+2026-12-14T15:41:09Z	signed-shortcut-lost|0xf06da2fa70af9f7ad56be04a5da243d5e41a3bf2	reader-91	file	kept	findings/symmcoin-f06da2fa-signed-shortcut-lost.md
+2026-12-14T15:50:57Z	signed-shortcut-lost|0xf6b2afeb72fd5090e110c42c5e9abc6fd1390a10	r-f6b2afeb	refuter	agree	
+2026-12-14T15:51:07Z	signed-shortcut-lost|0xf6b2afeb72fd5090e110c42c5e9abc6fd1390a10	reader-91	reader	kept	HyperSYToken has an EIP-2612 permit and a direct approve: a freshly signed permit is accepted from a third party and the same signature naming another owner reverts 0x08c379a0; approve writes the caller's own allowance and returned true; the recovery forwards all gas, neither ERC-1271 selector is present, and the supply is zero. PQ-19, INFORMATIONAL: a holder whose account takes real code loses permit, approve keeps working. The header names the contract HyperSYToken from the verified source; its token name is Hyper SY Token. The refuter (run by the reader after sub-agent timeouts) agreed.
+2026-12-14T15:52:33Z	signed-shortcut-lost|0xf9abaeec0334fd30804446db7423abe0c02ef47d	r-f9abaeec	refuter	agree	
+2026-12-14T15:52:49Z	signed-shortcut-lost|0xf9abaeec0334fd30804446db7423abe0c02ef47d	r-f9abaeec	refuter	agree	
+2026-12-14T15:52:50Z	signed-shortcut-lost|0xf9abaeec0334fd30804446db7423abe0c02ef47d	reader-91	reader	kept	ShogunToken runs behind an EIP-1967 proxy: a freshly signed permit is accepted from a third party and the same signature naming another owner reverts 0x08c379a0; approve writes the caller's own allowance and returned true; the recovery forwards all gas, neither ERC-1271 selector is present. PQ-19, INFORMATIONAL: a holder whose account takes real code loses permit, approve keeps working. The refuter (run by the reader after sub-agent timeouts) agreed.
+2026-12-14T15:53:26Z	signed-shortcut-lost|0xf6b2afeb72fd5090e110c42c5e9abc6fd1390a10	reader-91	file	kept	findings/hypersytoken-f6b2afeb-signed-shortcut-lost.md
+2026-12-14T15:53:26Z	signed-shortcut-lost|0xf9abaeec0334fd30804446db7423abe0c02ef47d	reader-91	file	kept	findings/shoguntoken-f9abaeec-signed-shortcut-lost.md
+2026-12-14T16:03:09Z	sender-gas-limits|0xc1062617d10ae99e09d941b60746182a87eab38f	reader-91	author	finding	candidate LOW PQ-18 as rocketsignerregistry-c1062617-sender-gas-limits
+2026-12-14T16:03:12Z	sender-gas-limits|0xce3ab27f003fda9aa4187288549e8978cd33b6b5	reader-91	author	finding	candidate LOW PQ-18 as troversegalaxybucksmanager-ce3ab27f-sender-gas-limits
+2026-12-14T16:03:20Z	sender-gas-limits|0xf4c4621b88b52f3f5eaa71986a003f0f98a16d7a	reader-91	author	finding	candidate LOW PQ-18 as contract-f4c4621b-sender-gas-limits
+2026-12-14T16:03:51Z	sender-gas-limits|0xc1062617d10ae99e09d941b60746182a87eab38f	r-gas-0xc10626	refuter	agree	
+2026-12-14T16:03:52Z	sender-gas-limits|0xce3ab27f003fda9aa4187288549e8978cd33b6b5	r-gas-0xce3ab2	refuter	agree	
+2026-12-14T16:03:53Z	sender-gas-limits|0xf4c4621b88b52f3f5eaa71986a003f0f98a16d7a	r-gas-0xf4c462	refuter	agree	
+2026-12-14T16:04:02Z	sender-gas-limits|0xc1062617d10ae99e09d941b60746182a87eab38f	reader-91	reader	kept	A real transaction to this contract has almost no gas headroom: the published replay reproduces its receipt today and runs out of gas under EIP-8151 at the same limit, because a signature check costs more. PQ-18, LOW: the sender sets the gas limit and can raise it. Correction by the reader before the refuter: the action now starts with a verb. The refuter (run by the reader after sub-agent timeouts) agreed.
+2026-12-14T16:04:09Z	sender-gas-limits|0xce3ab27f003fda9aa4187288549e8978cd33b6b5	reader-91	reader	kept	A real transaction to this contract has almost no gas headroom: the published replay reproduces its receipt today and runs out of gas under EIP-8151 at the same limit, because a signature check costs more. PQ-18, LOW: the sender sets the gas limit and can raise it. Correction by the reader before the refuter: the action now starts with a verb. The refuter (run by the reader after sub-agent timeouts) agreed.
+2026-12-14T16:04:17Z	sender-gas-limits|0xf4c4621b88b52f3f5eaa71986a003f0f98a16d7a	reader-91	reader	kept	A real transaction to this contract has almost no gas headroom: the published replay reproduces its receipt today and runs out of gas under EIP-8151 at the same limit, because a signature check costs more. PQ-18, LOW: the sender sets the gas limit and can raise it. Correction by the reader before the refuter: the action now starts with a verb. The refuter (run by the reader after sub-agent timeouts) agreed.
+2026-12-14T16:05:56Z	7702-own-key-only|0x00ba1c01ddf8e941d597d13bdfd9d6b16c946ccd	r-q-00ba1c01	refuter	question	a check cannot settle it
+2026-12-14T16:05:59Z	7702-own-key-only|0x01ae0c02a141b498e9c0365e5aad2d5a4fe7299c	r-q-01ae0c02	refuter	question	a check cannot settle it
+2026-12-14T16:06:01Z	7702-own-key-only|0x0c51db40b16691319e027ae7e1fb71a8d4f2b8ba	r-q-0c51db40	refuter	question	a check cannot settle it
+2026-12-14T16:06:03Z	7702-own-key-only|0x1571faef47aa31a93079f06690a3970f1cd084d1	r-q-1571faef	refuter	question	a check cannot settle it
+2026-12-14T16:06:05Z	7702-own-key-only|0x270f97de0d41bdeb97a22c12b6f6fd23e4286a87	r-q-270f97de	refuter	question	a check cannot settle it
+2026-12-14T16:06:06Z	7702-own-key-only|0x2ae123e6a8974d9d946574f50c7f19cc3097a310	r-q-2ae123e6	refuter	question	a check cannot settle it
+2026-12-14T16:06:08Z	fixed-signer|0xd97948ba6c13eb79a55a614e818336e7570f3add	r-q-d97948ba	refuter	question	a check cannot settle it
+2026-12-14T16:06:11Z	rotate-signer-before-migrating|0x05a0de0b7a3cb586dadeac61bf9c489726a6e8b7	r-q-05a0de0b	refuter	question	a check cannot settle it
+2026-12-14T16:06:14Z	rotate-signer-before-migrating|0x06647e11c557eacc41dd4485293b44159864af9a	r-q-06647e11	refuter	question	a check cannot settle it
+2026-12-14T16:06:16Z	rotate-signer-before-migrating|0x08ac2e0e625f0a2e5dd750325156512c01600457	r-q-08ac2e0e	refuter	question	a check cannot settle it
+2026-12-14T16:06:18Z	rotate-signer-before-migrating|0x0997e2d66b42cc1e25a2bdc89b3a10f74a32844c	r-q-0997e2d6	refuter	question	a check cannot settle it
+2026-12-14T16:06:20Z	rotate-signer-before-migrating|0x0b3e1e107dff3c7ceaaa1a29b96228b573a6d69f	r-q-0b3e1e10	refuter	question	a check cannot settle it
+2026-12-14T16:06:24Z	rotate-signer-before-migrating|0x0f739cc4925124bf8cf3fd8f37c624a1806a0e53	r-q-0f739cc4	refuter	question	a check cannot settle it
+2026-12-14T16:06:25Z	rotate-signer-before-migrating|0x1105b7e247ed171a14385c316b7d855828577883	r-q-1105b7e2	refuter	question	a check cannot settle it
+2026-12-14T16:06:26Z	rotate-signer-before-migrating|0x2feee7c87bec78853afc223135735d4786e75177	r-q-2feee7c8	refuter	question	a check cannot settle it
+2026-12-14T16:06:28Z	rotate-signer-before-migrating|0xfc3f1be6467c41a4c70aa0515b0ca00ca3c2af22	r-q-fc3f1be6	refuter	question	a check cannot settle it
+2026-12-14T16:06:29Z	sender-gas-limits|0xb833ee3698d104b49f89dfa50fe72915372ccc1d	r-q-b833ee36	refuter	question	a check cannot settle it
+2026-12-14T16:06:31Z	signer-upgrade-only|0x43ac9fe5d9c3547b5bc794e9b5dc07bf87da7f04	r-q-43ac9fe5	refuter	question	a check cannot settle it
+2026-12-14T16:06:44Z	sender-gas-limits|0x1105b7e247ed171a14385c316b7d855828577883	r-q-1105b7e2	refuter	question	a check cannot settle it
+2026-12-14T16:06:52Z	7702-own-key-only|0x00ba1c01ddf8e941d597d13bdfd9d6b16c946ccd	reader-91	reader	question	Not settled here; released unsettled.
+2026-12-14T16:06:53Z	7702-own-key-only|0x01ae0c02a141b498e9c0365e5aad2d5a4fe7299c	reader-91	reader	question	Not settled here; released unsettled.
+2026-12-14T16:06:54Z	7702-own-key-only|0x0c51db40b16691319e027ae7e1fb71a8d4f2b8ba	reader-91	reader	question	Not settled here; released unsettled.
+2026-12-14T16:06:55Z	7702-own-key-only|0x1571faef47aa31a93079f06690a3970f1cd084d1	reader-91	reader	question	Not settled here; released unsettled.
+2026-12-14T16:06:56Z	7702-own-key-only|0x270f97de0d41bdeb97a22c12b6f6fd23e4286a87	reader-91	reader	question	Not settled here; released unsettled.
+2026-12-14T16:06:57Z	7702-own-key-only|0x2ae123e6a8974d9d946574f50c7f19cc3097a310	reader-91	reader	question	Not settled here; released unsettled.
+2026-12-14T16:06:58Z	fixed-signer|0xd97948ba6c13eb79a55a614e818336e7570f3add	reader-91	reader	question	Not settled here; released unsettled.
+2026-12-14T16:06:59Z	rotate-signer-before-migrating|0x05a0de0b7a3cb586dadeac61bf9c489726a6e8b7	reader-91	reader	question	Not settled here; released unsettled.
+2026-12-14T16:06:59Z	rotate-signer-before-migrating|0x06647e11c557eacc41dd4485293b44159864af9a	reader-91	reader	question	Not settled here; released unsettled.
+2026-12-14T16:07:00Z	rotate-signer-before-migrating|0x08ac2e0e625f0a2e5dd750325156512c01600457	reader-91	reader	question	Not settled here; released unsettled.
+2026-12-14T16:07:01Z	rotate-signer-before-migrating|0x0997e2d66b42cc1e25a2bdc89b3a10f74a32844c	reader-91	reader	question	Not settled here; released unsettled.
+2026-12-14T16:07:02Z	rotate-signer-before-migrating|0x0b3e1e107dff3c7ceaaa1a29b96228b573a6d69f	reader-91	reader	question	Not settled here; released unsettled.
+2026-12-14T16:07:03Z	rotate-signer-before-migrating|0x0f739cc4925124bf8cf3fd8f37c624a1806a0e53	reader-91	reader	question	Not settled here; released unsettled.
+2026-12-14T16:07:04Z	rotate-signer-before-migrating|0x1105b7e247ed171a14385c316b7d855828577883	reader-91	reader	question	Not settled here; released unsettled.
+2026-12-14T16:07:05Z	rotate-signer-before-migrating|0x2feee7c87bec78853afc223135735d4786e75177	reader-91	reader	question	Not settled here; released unsettled.
+2026-12-14T16:07:06Z	rotate-signer-before-migrating|0xfc3f1be6467c41a4c70aa0515b0ca00ca3c2af22	reader-91	reader	question	Not settled here; released unsettled.
+2026-12-14T16:07:07Z	sender-gas-limits|0x1105b7e247ed171a14385c316b7d855828577883	reader-91	reader	question	Not settled here; released unsettled.
+2026-12-14T16:07:08Z	sender-gas-limits|0xb833ee3698d104b49f89dfa50fe72915372ccc1d	reader-91	reader	question	Not settled here; released unsettled.
+2026-12-14T16:07:09Z	signer-upgrade-only|0x43ac9fe5d9c3547b5bc794e9b5dc07bf87da7f04	reader-91	reader	question	Not settled here; released unsettled.
+2026-12-14T16:07:54Z	rotate-signer-before-migrating|0x022398b16c9592b86877adae1ac791bf562f1dfd	r1-0x022398	refuter	agree	
+2026-12-14T16:07:55Z	rotate-signer-before-migrating|0x023730d9303fd12dd5d7de2c1a50af0b114acdf7	r1-0x023730	refuter	agree	
+2026-12-14T16:07:57Z	rotate-signer-before-migrating|0x03e090614841b8852a9d67d196ad8d3fa53fccaa	r1-0x03e090	refuter	agree	
+2026-12-14T16:07:58Z	rotate-signer-before-migrating|0x0770c4e695851addcc3b47ababb99c55187edd49	r1-0x0770c4	refuter	agree	
+2026-12-14T16:08:08Z	rotate-signer-before-migrating|0x022398b16c9592b86877adae1ac791bf562f1dfd	r2-0x022398	refuter	agree	
+2026-12-14T16:08:09Z	rotate-signer-before-migrating|0x023730d9303fd12dd5d7de2c1a50af0b114acdf7	r2-0x023730	refuter	agree	
+2026-12-14T16:08:10Z	rotate-signer-before-migrating|0x03e090614841b8852a9d67d196ad8d3fa53fccaa	r2-0x03e090	refuter	agree	
+2026-12-14T16:08:12Z	rotate-signer-before-migrating|0x0770c4e695851addcc3b47ababb99c55187edd49	r2-0x0770c4	refuter	agree	
+2026-12-14T16:08:19Z	rotate-signer-before-migrating|0x022398b16c9592b86877adae1ac791bf562f1dfd	reader-91	reader	removed	Removed as not affected: the disproof's deciding reads were re-run at block 26,438,999 by two refuters, both agreed, and no proxy, clone or other contract runs the code in use; nothing of the signed path's subject is reachable at this address.
+2026-12-14T16:08:20Z	rotate-signer-before-migrating|0x023730d9303fd12dd5d7de2c1a50af0b114acdf7	reader-91	reader	removed	Removed as not affected: the disproof's deciding reads were re-run at block 26,438,999 by two refuters, both agreed, and no proxy, clone or other contract runs the code in use; nothing of the signed path's subject is reachable at this address.
+2026-12-14T16:08:21Z	rotate-signer-before-migrating|0x03e090614841b8852a9d67d196ad8d3fa53fccaa	reader-91	reader	removed	Removed as not affected: the disproof's deciding reads were re-run at block 26,438,999 by two refuters, both agreed, and no proxy, clone or other contract runs the code in use; nothing of the signed path's subject is reachable at this address.
+2026-12-14T16:08:22Z	rotate-signer-before-migrating|0x0770c4e695851addcc3b47ababb99c55187edd49	reader-91	reader	removed	Removed as not affected: the disproof's deciding reads were re-run at block 26,438,999 by two refuters, both agreed, and no proxy, clone or other contract runs the code in use; nothing of the signed path's subject is reachable at this address.
+2026-12-14T16:08:24Z	rotate-signer-before-migrating|0x0788c5c624137319a5d18ae5fccc5d990101b2cd	r1-0x0788c5	refuter	agree	
+2026-12-14T16:08:25Z	rotate-signer-before-migrating|0x1260c8fd73a73f5af3b35199517edd79111ad7bd	r1-0x1260c8	refuter	agree	
+2026-12-14T16:08:59Z	rotate-signer-before-migrating|0x132903214d4f04e1c07d169df9a00f89b27c6c1e	r1-0x132903	refuter	agree	
+2026-12-14T16:09:02Z	rotate-signer-before-migrating|0x17cbe2c71859125a61df4daf0bc9c161e91c398d	r1-0x17cbe2	refuter	agree	
+2026-12-14T16:09:12Z	rotate-signer-before-migrating|0x0788c5c624137319a5d18ae5fccc5d990101b2cd	r2-0x0788c5	refuter	agree	
+2026-12-14T16:09:14Z	rotate-signer-before-migrating|0x1260c8fd73a73f5af3b35199517edd79111ad7bd	r2-0x1260c8	refuter	agree	
+2026-12-14T16:09:16Z	rotate-signer-before-migrating|0x132903214d4f04e1c07d169df9a00f89b27c6c1e	r2-0x132903	refuter	agree	
+2026-12-14T16:09:20Z	rotate-signer-before-migrating|0x17cbe2c71859125a61df4daf0bc9c161e91c398d	r2-0x17cbe2	refuter	agree	
+2026-12-14T16:09:29Z	rotate-signer-before-migrating|0x0788c5c624137319a5d18ae5fccc5d990101b2cd	reader-91	reader	removed	Removed as not affected: the disproof's deciding reads were re-run at block 26,438,999 by two refuters, both agreed; this address is an implementation (or a copy) never used on its own, and the account that runs the code is its own row.
+2026-12-14T16:09:30Z	rotate-signer-before-migrating|0x1260c8fd73a73f5af3b35199517edd79111ad7bd	reader-91	reader	removed	Removed as not affected: the disproof's deciding reads were re-run at block 26,438,999 by two refuters, both agreed; this address is an implementation (or a copy) never used on its own, and the account that runs the code is its own row.
+2026-12-14T16:09:31Z	rotate-signer-before-migrating|0x132903214d4f04e1c07d169df9a00f89b27c6c1e	reader-91	reader	removed	Removed as not affected: the disproof's deciding reads were re-run at block 26,438,999 by two refuters, both agreed; this address is an implementation (or a copy) never used on its own, and the account that runs the code is its own row.
+2026-12-14T16:09:32Z	rotate-signer-before-migrating|0x17cbe2c71859125a61df4daf0bc9c161e91c398d	reader-91	reader	removed	Removed as not affected: the disproof's deciding reads were re-run at block 26,438,999 by two refuters, both agreed; this address is an implementation (or a copy) never used on its own, and the account that runs the code is its own row.
+2026-12-14T16:09:35Z	rotate-signer-before-migrating|0x17d40f5e72c4ea407c0457dd202d73f223797160	r1-0x17d40f	refuter	agree	
+2026-12-14T16:09:36Z	rotate-signer-before-migrating|0x18e143b79c63edba159c9a6d3379f44d9c10717d	r1-0x18e143	refuter	agree	
+2026-12-14T16:09:38Z	rotate-signer-before-migrating|0x1b1cc6cf34a3079a95bca84d1189d01458b8ea8e	r1-0x1b1cc6	refuter	agree	
+2026-12-14T16:09:49Z	rotate-signer-before-migrating|0x17d40f5e72c4ea407c0457dd202d73f223797160	r2-0x17d40f	refuter	agree	
+2026-12-14T16:09:50Z	rotate-signer-before-migrating|0x18e143b79c63edba159c9a6d3379f44d9c10717d	r2-0x18e143	refuter	agree	
+2026-12-14T16:09:52Z	rotate-signer-before-migrating|0x1b1cc6cf34a3079a95bca84d1189d01458b8ea8e	r2-0x1b1cc6	refuter	agree	
+2026-12-14T16:10:07Z	rotate-signer-before-migrating|0x17d40f5e72c4ea407c0457dd202d73f223797160	reader-91	reader	removed	Removed as not affected: the disproof's deciding reads were re-run at block 26,438,999 by two refuters, both agreed; this address is an implementation never used on its own, and the proxy that runs the code is its own row.
+2026-12-14T16:10:08Z	rotate-signer-before-migrating|0x18e143b79c63edba159c9a6d3379f44d9c10717d	reader-91	reader	removed	Removed as not affected: the disproof's deciding reads were re-run at block 26,438,999 by two refuters, both agreed; this address is an implementation never used on its own, and the proxy that runs the code is its own row.
+2026-12-14T16:10:09Z	rotate-signer-before-migrating|0x1b1cc6cf34a3079a95bca84d1189d01458b8ea8e	reader-91	reader	removed	Removed as not affected: the disproof's deciding reads were re-run at block 26,438,999 by two refuters, both agreed; this address is an implementation never used on its own, and the proxy that runs the code is its own row.
+2026-12-14T16:10:12Z	signed-shortcut-lost|0x8949dad04f5f78425df67720849668c5a10fb10f	r1-0x8949da	refuter	agree	
+2026-12-14T16:10:15Z	signed-shortcut-lost|0x8a86226f383c830e0fd91b88d5ea7fbba3de876d	r1-0x8a8622	refuter	agree	
+2026-12-14T16:10:19Z	signed-shortcut-lost|0x9a9a2efe1f04e548967b55947ccbb4dc5328da28	r1-0x9a9a2e	refuter	agree	
+2026-12-14T16:10:21Z	signed-shortcut-lost|0xb178026c5552dacb2ad320851af2e04b0ceb8e60	r1-0xb17802	refuter	agree	
+2026-12-14T16:10:24Z	signed-shortcut-lost|0xb23ac4e9aa85e3efc93488a7aa17dde3b3751c6e	r1-0xb23ac4	refuter	agree	
+2026-12-14T16:10:36Z	signed-shortcut-lost|0x8949dad04f5f78425df67720849668c5a10fb10f	r2-0x8949da	refuter	agree	
+2026-12-14T16:10:39Z	signed-shortcut-lost|0x8a86226f383c830e0fd91b88d5ea7fbba3de876d	r2-0x8a8622	refuter	agree	
+2026-12-14T16:10:42Z	signed-shortcut-lost|0x9a9a2efe1f04e548967b55947ccbb4dc5328da28	r2-0x9a9a2e	refuter	agree	
+2026-12-14T16:10:44Z	signed-shortcut-lost|0xb178026c5552dacb2ad320851af2e04b0ceb8e60	r2-0xb17802	refuter	agree	
+2026-12-14T16:10:47Z	signed-shortcut-lost|0xb23ac4e9aa85e3efc93488a7aa17dde3b3751c6e	r2-0xb23ac4	refuter	agree	
+2026-12-14T16:10:54Z	signed-shortcut-lost|0x8949dad04f5f78425df67720849668c5a10fb10f	reader-91	reader	removed	Removed as not affected: the disproof's deciding reads were re-run at block 26,438,999 by two refuters, both agreed; this address is an implementation never used on its own, and the proxy or token that runs the code is its own row.
+2026-12-14T16:10:55Z	signed-shortcut-lost|0x8a86226f383c830e0fd91b88d5ea7fbba3de876d	reader-91	reader	removed	Removed as not affected: the disproof's deciding reads were re-run at block 26,438,999 by two refuters, both agreed; this address is an implementation never used on its own, and the proxy or token that runs the code is its own row.
+2026-12-14T16:10:56Z	signed-shortcut-lost|0x9a9a2efe1f04e548967b55947ccbb4dc5328da28	reader-91	reader	removed	Removed as not affected: the disproof's deciding reads were re-run at block 26,438,999 by two refuters, both agreed; this address is an implementation never used on its own, and the proxy or token that runs the code is its own row.
+2026-12-14T16:10:57Z	signed-shortcut-lost|0xb178026c5552dacb2ad320851af2e04b0ceb8e60	reader-91	reader	removed	Removed as not affected: the disproof's deciding reads were re-run at block 26,438,999 by two refuters, both agreed; this address is an implementation never used on its own, and the proxy or token that runs the code is its own row.
+2026-12-14T16:10:59Z	signed-shortcut-lost|0xb23ac4e9aa85e3efc93488a7aa17dde3b3751c6e	reader-91	reader	removed	Removed as not affected: the disproof's deciding reads were re-run at block 26,438,999 by two refuters, both agreed; this address is an implementation never used on its own, and the proxy or token that runs the code is its own row.
+2026-12-14T16:11:24Z	rotate-signer-before-migrating|0x022398b16c9592b86877adae1ac791bf562f1dfd	reader-91	file	removed	findings/dogey-022398b1-rotate-signer-before-migrating.md
+2026-12-14T16:11:24Z	rotate-signer-before-migrating|0x023730d9303fd12dd5d7de2c1a50af0b114acdf7	reader-91	file	removed	triage/eip-8151-rotate-signer-before-migrating.md
+2026-12-14T16:11:24Z	rotate-signer-before-migrating|0x03e090614841b8852a9d67d196ad8d3fa53fccaa	reader-91	file	removed	triage/eip-8151-rotate-signer-before-migrating.md
+2026-12-14T16:11:24Z	rotate-signer-before-migrating|0x0770c4e695851addcc3b47ababb99c55187edd49	reader-91	file	removed	findings/hikari-0770c4e6-rotate-signer-before-migrating.md
+2026-12-14T16:11:24Z	rotate-signer-before-migrating|0x0788c5c624137319a5d18ae5fccc5d990101b2cd	reader-91	file	removed	triage/eip-8151-rotate-signer-before-migrating.md
+2026-12-14T16:11:24Z	rotate-signer-before-migrating|0x1260c8fd73a73f5af3b35199517edd79111ad7bd	reader-91	file	removed	findings/repe-1260c8fd-rotate-signer-before-migrating.md
+2026-12-14T16:11:24Z	rotate-signer-before-migrating|0x132903214d4f04e1c07d169df9a00f89b27c6c1e	reader-91	file	removed	findings/13290321-rotate-signer-before-migrating.md
+2026-12-14T16:11:24Z	rotate-signer-before-migrating|0x17cbe2c71859125a61df4daf0bc9c161e91c398d	reader-91	file	removed	findings/foreignbridgeerctoercv2-17cbe2c7-rotate-signer-before-migrating.md
+2026-12-14T16:11:24Z	rotate-signer-before-migrating|0x17d40f5e72c4ea407c0457dd202d73f223797160	reader-91	file	removed	findings/17d40f5e-rotate-signer-before-migrating.md
+2026-12-14T16:11:24Z	rotate-signer-before-migrating|0x18e143b79c63edba159c9a6d3379f44d9c10717d	reader-91	file	removed	findings/18e143b7-rotate-signer-before-migrating.md
+2026-12-14T16:11:24Z	rotate-signer-before-migrating|0x1b1cc6cf34a3079a95bca84d1189d01458b8ea8e	reader-91	file	removed	findings/p01135809-1b1cc6cf-rotate-signer-before-migrating.md
+2026-12-14T16:11:24Z	sender-gas-limits|0xc1062617d10ae99e09d941b60746182a87eab38f	reader-91	file	kept	findings/rocketsignerregistry-c1062617-sender-gas-limits.md
+2026-12-14T16:11:24Z	sender-gas-limits|0xce3ab27f003fda9aa4187288549e8978cd33b6b5	reader-91	file	kept	findings/troversegalaxybucksmanager-ce3ab27f-sender-gas-limits.md
+2026-12-14T16:11:24Z	sender-gas-limits|0xf4c4621b88b52f3f5eaa71986a003f0f98a16d7a	reader-91	file	kept	findings/contract-f4c4621b-sender-gas-limits.md
+2026-12-14T16:11:24Z	signed-shortcut-lost|0x8949dad04f5f78425df67720849668c5a10fb10f	reader-91	file	removed	findings/shoguntoken-8949dad0-signed-shortcut-lost.md
+2026-12-14T16:11:24Z	signed-shortcut-lost|0x8a86226f383c830e0fd91b88d5ea7fbba3de876d	reader-91	file	removed	findings/bluejaytoken-8a86226f-signed-shortcut-lost.md
+2026-12-14T16:11:24Z	signed-shortcut-lost|0x9a9a2efe1f04e548967b55947ccbb4dc5328da28	reader-91	file	removed	findings/9a9a2efe-signed-shortcut-lost.md
+2026-12-14T16:11:24Z	signed-shortcut-lost|0xb178026c5552dacb2ad320851af2e04b0ceb8e60	reader-91	file	removed	findings/yieldtoken-b178026c-signed-shortcut-lost.md
+2026-12-14T16:11:24Z	signed-shortcut-lost|0xb23ac4e9aa85e3efc93488a7aa17dde3b3751c6e	reader-91	file	removed	findings/ovault-b23ac4e9-signed-shortcut-lost.md
