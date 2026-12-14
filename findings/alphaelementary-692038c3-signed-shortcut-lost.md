@@ -205,6 +205,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: executeMetaTransaction needs ecrecover == userAddress (NativeMetaTransaction.sol:96-104), no 1271; direct approve/transferFrom use _msgSender; relay live: paused() false, mint closed"
   claims: "4532a5546d43e9bb9dc83e030d4bbd71b4a9a1d7fbcfae08c1da767663158017"
+- who: "skylenet:T-01a2634b-b3f1-7685-a800-e7ef96381b10, Z.ai GLM"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: verify compares ecrecover with the named user (NativeMetaTransaction.sol:96-104); approve and transferFrom take direct calls; sold out, sale and presale off, not paused; no ERC-1271 selector in the code"
+  claims: "4532a5546d43e9bb9dc83e030d4bbd71b4a9a1d7fbcfae08c1da767663158017"
 related: []
 ---
 

@@ -95,6 +95,22 @@ checks:
   says: Output above the cap is taken as surplus by the hook for LPs.
   for:
   - what
+- id: s-rescue
+  source: '0x4440854b2d02c57a0dc5c58b7a884562d875c0c4'
+  file: src/base/Rescuable.sol
+  line: 20
+  has: _checkOwner();
+  says: rescueERC20s is owner-gated and can move any ERC-20 or ETH the hook holds.
+  for:
+  - notes
+- id: s-signer
+  source: '0x4440854b2d02c57a0dc5c58b7a884562d875c0c4'
+  file: src/base/BaseKEMHook.sol
+  line: 42
+  has: function updateQuoteSigner(address newSigner) public onlyOwner {
+  says: The owner can replace the quote signer.
+  for:
+  - notes
 sources:
 - study: top-callers-classification
   who: hand classification (Claude Opus agents reading verified source and bytecode)
@@ -108,7 +124,13 @@ sources:
   by: ai-assisted
   verdict: confirmed
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "CPerezz:01a257fe, Claude (Anthropic)"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: beforeSwap (UniswapV4KEMHook.sol:130-132) needs isValidSignatureNow(quoteSigner); OZ line 25 accepts an ecrecover match; afterSwap:162-165 uses the signed rate; updateQuoteSigner is onlyOwner"
+  claims: "c94dd755707639e8da60949a3e6c2a0252bdd64744ac9760574f0a71d056e92c"
 related: []
 ---
 
@@ -132,7 +154,8 @@ beforeSwap (lines 93-135, onlyPoolManager) decodes maxAmountIn, maxExchangeRate,
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: Pool liquidity is not released directly; the attacker still trades along the curve.
-- Ruled out: The hook holds no funds itself.
+- Holdings: the surplus the hook absorbs is kept as claims in the PoolManager, which were not read; the card does not say the hook holds nothing.
+- Exits: the owner can sweep any ERC-20 or ETH the hook itself holds with rescueERC20s (Rescuable.sol line 20); claimEgTokens, callable by claimable accounts, sends the absorbed surplus to egRecipient. Neither moves pool liquidity. The fix is the owner calling updateQuoteSigner (BaseKEMHook.sol line 42).
 
 ### History
 

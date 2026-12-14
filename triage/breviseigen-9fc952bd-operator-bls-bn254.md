@@ -91,6 +91,38 @@ checks:
   says: a transaction that XATU's traces show calling this contract succeeded at block 20,586,965
   for:
   - notes
+- id: proxy-admin-owner
+  call: '0x7808a8c116aa1a3c18291159018c708dee1c56fa'
+  fn: owner()(address)
+  is: '0x0e4b4517fa32f682bc1e7e76b9f49cf32fe54264'
+  says: the proxy admin's owner, who can upgrade the implementation and with it the signature check
+  for:
+  - notes
+  - action
+- id: admin-owner-key
+  code: '0x0e4b4517fa32f682bc1e7e76b9f49cf32fe54264'
+  is: empty
+  says: the proxy admin's owner is a plain key at the block
+  for:
+  - notes
+- id: reader-before
+  call: '0x63a825add2129410628a8561ddd059646fb49ab0'
+  fn: brevisEigen()(address)
+  at: 21735336
+  is: '0x9fc952bdcbb7daca7d420fa55b942405b073a89d'
+  says: Brevis's request contract read this manager at block 21,735,336
+  for:
+  - what
+  - notes
+- id: reader-after
+  call: '0x63a825add2129410628a8561ddd059646fb49ab0'
+  fn: brevisEigen()(address)
+  at: 21735337
+  is: '0x0328635ba5ff28476118595234b5b7236b906c0b'
+  says: and the other manager from the next block on
+  for:
+  - what
+  - notes
 sources:
 - who: "parithosh:01a257b2-5f1e"
   date: 2026-12-11
@@ -102,7 +134,7 @@ related: []
 
 ## What happens
 
-This Brevis service manager marks a coprocessor request as verified by its operators after checking their aggregate BLS signature on BN254 with a pairing. Operator BLS public keys are on chain, so a quantum attacker derives the secret keys and marks any request verified.
+This Brevis service manager marks a request verified after checking its operators' aggregate BLS signature on BN254. Their BLS public keys are on chain, so a quantum attacker could mark any request verified. Brevis's request contract stopped reading it at block 21,735,336.
 
 ## Evidence
 
@@ -117,6 +149,7 @@ verifyRequest (src/BrevisEigen.sol line 37) checks the aggregate signature with 
 
 ### Checks
 
+- Upgrade path: the proxy admin 0x7808a8c1 is owned by 0x0e4b4517, a plain key, at the block.
 - Path state: Idle: the latest use XATU's traces show is at block 20,586,965; no pause flag was read.
 - Owner: an account 0x0e4b4517; the implementation sits behind a proxy whose admin (header) can upgrade it.
 - What reads these records on Ethereum was not traced; the rating rests on this contract alone.
@@ -129,8 +162,10 @@ verifyRequest (src/BrevisEigen.sol line 37) checks the aggregate signature with 
 
 ### Questions
 
-- Does any contract on Ethereum act on these records (pay, release, finalize), which would raise the rating?
+- Does any other contract call this manager's mustVerified? Brevis's request contract 0x63a825ad read it until block 21,735,336 and reads 0x0328635b from the next block (reader-before, reader-after); its last verifyRequest is at block 20,586,965. To settle it, read XATU's traces for calls to 0x9fc952bd with the mustVerified selector from a contract, any block. With no reader it is LOW; with one, MEDIUM like 0x0328635b.
 
 ### History
 
 - 2026-12-11: scaffolded by tools/new_finding.py at block 26590000.
+- 2026-12-11: second reading on #1639: stays a candidate: same code as 0x0328635b, but the reader that makes it matter is not this address; proxy admin owner read.
+- 2026-12-11: #1732: third reading: the request contract's switch away from this manager found at block 21,735,337 (bisected on the node); the reader question now names what to read.

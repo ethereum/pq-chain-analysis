@@ -1,0 +1,167 @@
+---
+id: bridgemanager-189d2ea2-owner-key
+format: 2
+title: Stacks NFT bridge mints on its owner key's ECDSA signature
+status: confirmed
+severity: MEDIUM
+justification: Forging the owner key mints unbacked collection NFTs; the fix is a new deployment users move to.
+category: quantum-exposure
+pattern: PQ-4
+study:
+as_of: 2026-12-10
+block: 26600000
+contract:
+  address: "0x189d2ea2cf7e0073b29dd5e5108d337cef6841ce"
+  name: "BridgeManager"
+  project:
+  label:
+  code: verified
+  code_url: https://etherscan.io/address/0x189d2ea2cf7e0073b29dd5e5108d337cef6841ce#code
+  proxy_of:
+  copies: 1
+  family:
+  upgradeable: "no"
+  admin: "0x1036b547817bbe71de0c68de6116f63cf3218d77"
+value:
+  usd: 0
+  whose: users
+  basis: held
+activity:
+  txs_90d:
+  last:
+impact: funds-loss
+action: Move users to a new bridge that checks post-quantum signatures.
+evidence_level: source
+checks:
+- id: recover
+  source: '0x189d2ea2cf7e0073b29dd5e5108d337cef6841ce'
+  file: contracts/BridgeManager.sol
+  line: 44
+  has: (address signer, ) = ECDSA.tryRecover(msgHash, signature);
+  says: bridge2Eth recovers a signer with ECDSA
+  for:
+  - what
+  - evidence-1
+  - justification
+- id: setter
+  selector: '0x189d2ea2cf7e0073b29dd5e5108d337cef6841ce'
+  fn: transferOwnership(address)
+  says: the code has transferOwnership
+  for:
+  - justification
+  - notes
+  - evidence-3
+- id: pay
+  source: '0x189d2ea2cf7e0073b29dd5e5108d337cef6841ce'
+  file: contracts/BridgeManager.sol
+  line: 58
+  has: collection.mint(msg.sender, tokenId);
+  says: a signed bridge2Eth mints the collection NFT to the caller
+  for:
+  - what
+  - evidence-2
+- id: release
+  source: '0x189d2ea2cf7e0073b29dd5e5108d337cef6841ce'
+  file: contracts/BridgeManager.sol
+  lines: [55, 56]
+  has: 'collection.transferFrom(address(this), msg.sender, tokenId);'
+  says: 'When the NFT exists, a valid voucher transfers it from the bridge to the caller'
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: lock
+  source: '0x189d2ea2cf7e0073b29dd5e5108d337cef6841ce'
+  file: contracts/NFT.sol
+  line: 43
+  has: '_transfer(sender, bridgeManager, tokenId);'
+  says: 'bridge2Stacks moves the users NFT into the bridge'
+  for:
+  - what
+  - notes
+- id: collections
+  call: '0x189d2ea2cf7e0073b29dd5e5108d337cef6841ce'
+  fn: get_collections()(address[])
+  is: ["0x04a65e2f51274493daff25f12b050e42e2435540", "0x62d8f12a8afca0f9fb347ce2b19f7c2196f27181"]
+  says: 'The bridge runs two collections'
+  for:
+  - notes
+- id: held-1
+  call: '0x04a65e2f51274493daff25f12b050e42e2435540'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0x189d2ea2cf7e0073b29dd5e5108d337cef6841ce'
+  is: 0
+  says: 'The bridge holds none of the first collection at the block'
+  for:
+  - notes
+- id: held-2
+  call: '0x62d8f12a8afca0f9fb347ce2b19f7c2196f27181'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0x189d2ea2cf7e0073b29dd5e5108d337cef6841ce'
+  is: 0
+  says: 'The bridge holds none of the second collection at the block'
+  for:
+  - notes
+- id: no-proxy
+  storage: '0x189d2ea2cf7e0073b29dd5e5108d337cef6841ce'
+  slot: '0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc'
+  is: 0
+  says: 'The EIP-1967 implementation slot is empty, so the address is not a proxy'
+  for:
+  - action
+- id: no-upgrade
+  selector: '0x189d2ea2cf7e0073b29dd5e5108d337cef6841ce'
+  fn: upgradeTo(address)
+  absent: true
+  says: 'The code has no upgrade function, so a fix is a new deployment'
+  for:
+  - action
+sources:
+- who: "skylenet:T-01a26228-ff04-7076-97d4-f9ce8db585de"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: reported
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Card matches source and state at block 26,600,000: operator-key ECDSA path, holdings by balanceOf, exits read in source; MEDIUM by step 3"
+  claims: "f6a056d22fe829af82f8a938625b37008938309e8d6940067cb928e60b3b032c"
+related: []
+---
+
+## What happens
+
+The bridge hands a collection's NFT to any caller once its owner key signs the bridge-in voucher with ECDSA: an NFT it holds is transferred, a missing one minted. Forging the owner key releases NFTs sent to the bridge and mints unbacked ones that dilute the collections.
+
+## Evidence
+
+- [bridge2Eth](https://etherscan.io/address/0x189d2ea2cf7e0073b29dd5e5108d337cef6841ce#code) recovers the signature with ECDSA and requires the owner, then mints the NFT to the caller.
+- A valid voucher [transfers](https://etherscan.io/address/0x189d2ea2cf7e0073b29dd5e5108d337cef6841ce#code) an NFT the bridge holds to the caller, or mints it.
+- [transferOwnership](https://etherscan.io/address/0x189d2ea2cf7e0073b29dd5e5108d337cef6841ce#code) installs another ECDSA key.
+
+## Reviewer notes
+
+### Mechanism
+
+bridge2Eth (contracts/BridgeManager.sol 40-59) is open to any caller: it recovers the voucher signature with ECDSA (44) and requires owner() (46), refunds the unused fee (52), pays the fee (54) and transfers the NFT from the bridge to the caller when it exists (55-56), else mints it (58). bridge2Stacks moves the user's NFT into the bridge (NFT.sol 43). transferOwnership installs another ECDSA key. At block 26,600,000 the bridge has seen no calls in 90 days and holds no priced value; the collections' holders bear the dilution. The code is immutable: no proxy, no upgrade selector. Rated MEDIUM (exposure rubric, step 3): the fix is a new deployment users move to.
+
+### Checks
+
+- eth_getCode at block 26,600,000: 12,914 bytes
+- EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone
+- not a proxy: no DELEGATECALL opcode and no upgradeTo, upgradeToAndCall or upgrade selector
+- owner() at block 26,600,000: 0x1036b547817bbe71de0c68de6116f63cf3218d77
+- Sourcify/Blockscout for 0x189d2ea2cf7e0073b29dd5e5108d337cef6841ce: verified, name BridgeManager
+- value at block 26,600,000: 0.00 ETH + 0 priced tokens = $0
+- The bridge holds no priced value at block 26,600,000, and none of its two collections' NFTs (balanceOf); XATU transfer logs show no ERC-20 sent to it. NFTs bridged to Stacks later are exposed the same way.
+- transferOwnership installs another ECDSA key; it does not end the exposure.
+- Project left empty: no check names the team.
+
+### History
+
+- 2026-12-10: scaffolded by tools/new_finding.py at block 26600000.
+- 2026-12-11: confirmed by parithosh:01a257b2-46d3; corrected the payout (a voucher also releases NFTs the bridge holds, not only mints).

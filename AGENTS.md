@@ -121,7 +121,7 @@ set its status, check it with `--stamp`, and open a pull request with that one c
 | `contract.upgradeable` | `yes`, `no`, `config-only` | The card shows only yes or no |
 | `contract.admin` | address or `none` | Who can upgrade or reconfigure. Not shown |
 | `value.usd` | integer | What this address holds, its copies not included: ETH and the priced tokens of `tools/tokens.json`, on-chain prices |
-| `value.whose` | `users`, `operator`, `mixed` | Whose money it is |
+| `value.whose` | `users`, `operator`, `mixed` | Whose money `value.usd` is, by its `basis` (sale proceeds and fees: `operator`; deposits users take back: `users`). Required from `confirmed` up, except when `value.usd` is 0: then the address holds nothing for it to describe, and it stays empty |
 | `value.basis` | `held`, `market-cap`, `escrow` | `held`: what it holds; `market-cap`: the supply of a token whose permit is affected, an upper bound; `escrow`: what a forged message could release elsewhere |
 | `activity.txs_90d` | integer | Transactions with a call to it, any function, in the 90 days to `block` |
 | `activity.last` | date | The last of them. Not shown |
@@ -162,7 +162,7 @@ result it must give, a line on what it shows (`says`), and the parts of the card
 | `bytecode: "0x…"` | `has` (hex), `absent` | A byte sequence in the runtime code |
 | `selector: "0x…"` | `fn`, `absent` | A function's selector in the runtime code |
 | `storage: "0x…"` | `slot`, `is` | A storage slot |
-| `call: "0x…"` | `fn` as `name(types)(return types)` with `args`, or raw `data` (0x calldata, for a function known only by its selector); `is`, `reverts` or `reverts_with` (text of the revert reason or its hex data); `from` | A read-only call. With `data`, `is` is the raw returned hex |
+| `call: "0x…"` | `fn` as `name(types)(return types)` with `args`, or raw `data` (0x calldata, for a function known only by its selector); `is`, `reverts` or `reverts_with` (text of the revert reason or its hex data); `from`; `override` (address → `code` as 0x hex, and `state` for the whole storage or `stateDiff` for the listed slots, slot and value 32-byte 0x hex) | A read-only call. With `data`, `is` is the raw returned hex. With `override`, it runs against that replaced code or storage (a hypothetical such as a stubbed feed), sent as `eth_call`'s third parameter |
 | `source: "0x…"` | `file`, `line` or `lines: [first, last]`, `has` | Text at those lines of the verified source |
 | `tx: "0x…"` | `to`, `ok` | A transaction and its outcome |
 | `nonce: "0x…"` | `is` or `min` | An account's transaction count |
@@ -182,6 +182,11 @@ Reads are at the finding's `block` unless the check has `at`. Addresses and hash
 - A card or triage entry that sets or changes `contract.project` carries a check whose `for` names `project`: a
   `source` check of the verified line that names the team, a `ref` to the team's own repository or documentation, or
   a `call` that names it on chain. The gate refuses it without one.
+- A `replay` check is re-run against the published record of the fork engine: `studies/eip-8151-impact/results/replays.tsv`
+  and the runs of the shipped dossiers (`review/data/dossiers.jsonl.gz`, those whose unmodified run reproduced the real
+  receipt; the study's record wins). A run no public record holds is reported "not re-run": the gate refuses a card
+  that enters `findings/` or changes its claims at `confirmed` or `reproduced` with such a check. Keep it a candidate or
+  drop the claim it backs; only the study's engine can record a new run.
 
 ### Code
 
@@ -290,6 +295,10 @@ One finding describes one address in use. A row whose address is not in use (an 
 retired copy) is not affected there; each copy in use is its own finding. What an address holds and whether anything
 calls it decide neither whether it has a finding nor its rating: an address that holds nothing and that nothing
 called is filed like any other (the owner, 2026-12-07: "file everything we find").
+One exception (the owner, 2026-12-10): a row of the two notice issues (PQ-17, PQ-19) whose code has no verified
+source anywhere and that shows no use at the block is set aside unreviewed and listed in
+`studies/eip-8151-impact/results/not-reviewed.tsv`, neither a finding nor cleared, until its code has verified
+source (`review/README.md`, "A fourth recipe").
 
 ## Working
 

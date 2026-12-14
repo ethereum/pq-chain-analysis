@@ -20,6 +20,7 @@ contract:
   copies: 1
 value:
   usd: 10623463
+  whose: users
   basis: escrow
 activity:
   txs_90d: 37511
@@ -121,6 +122,7 @@ checks:
   says: A withdrawal from a chain is paid by the vault and charged to that chain's balance.
   for:
   - notes
+  - whose
 - id: escrow-cap
   source: '0x27f48ae3cc302b32d174d6e444bd7016da2e2a2f'
   file: contracts/bridge/asset-tracker/AssetTrackerBase.sol
@@ -812,6 +814,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Bridgehub enumeration: only chains 388, 325, 1345 name it via getVerifier, all settle on L1; their tracker chainBalances at repo prices sum to 10,623,463 USD, equal to value.usd"
   claims: "da12668f700822b47b1e6a71a6f8cb116ce0a42357898936d671c8b2cac2e85f"
+- who: "skylenet:T-01a26d6e-b342-73c9-916e-f51c5f3dc32d, DeepSeek"
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: whose=users holds: A withdrawal from a chain is paid by the vault and charged to that chain's balance., and the new check re-ran ok at the block; the rest of the card is unchanged and its checks re-ran ok."
+  claims: "24262fa79afcdaaee59281e3e7a4106c72cfec78af9fb149e26918a82f924e32"
 related: []
 ---
 
@@ -843,3 +851,4 @@ When a chain's ExecutorFacet proves a batch it calls getVerifier(), which for ch
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-22: reviewed again and rewritten from checks that were re-run.
 - 2026-12-09: valued by escrow: its chains' balances in the shared vault, $10,623,463.
+- 2026-12-13: whose: users (task #2283).

@@ -57,7 +57,7 @@ checks:
   args:
   - '0x09e1aa056712de237468239314723bbcae548e20'
   is: 95873594
-  says: the pair holds 95,873,594 USDC, the LPs' deposit
+  says: the pair holds 95.87 USDC (95,873,594 raw units), the LPs' deposit
   for:
   - whose
 - id: permit-fn
@@ -175,6 +175,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All 14 checks re-run at the block pass: the executed permit passes for a keyless owner from an unrelated sender, a wrong key reverts INVALID_SIGNATURE, both ERC-1271 selectors are absent, and a direct approve from an unrelated caller succeeds."
   claims: "7ff65eda9786c88d33b92ebdc3456a844bd234d26172b7b240d425a6fc31d84f"
+- who: "skylenet:T-01a263b9-2513-7346-b018-a851701e4933, Z.ai GLM"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: with the usdc-bal amount corrected to 95.87 USDC (95,873,594 raw units), every check re-ran ok at the block: the executed permit passes for a keyless owner and reverts for a wrong key, both ERC-1271 selectors are absent in literal and shifted form, and the direct approve succeeds."
+  claims: "5550650fa01656cd085fde317101e9f6cf8c8e7a48722b9713c247f1c5e3d905"
 related: []
 ---
 
@@ -207,3 +213,5 @@ permit (selector 0xd505accf, code at 0x1582) checks the deadline against block t
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-11: a second reading corrected the usdc-bal amount: the pair holds 95.87 USDC (95,873,594 raw units at 6
+  decimals), not 95,873,594 USDC.

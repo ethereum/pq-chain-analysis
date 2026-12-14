@@ -211,6 +211,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: the bytecode recovers with the precompile and compares the result with the address in storage slot 1, setClaimSigner is onlyOwner and the owner is a live EOA, and a real claim by the stored signer succeeded at block 26,438,935"
   claims: "e142704e53118d593a0496155a3d10afdeba48523dbc763a2a3b30d46c92359e"
+- who: "parithosh:01a25f3a-cd7a, GLM"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: behavioral checks re-ran at the block: a real claim succeeded, a wrong-recipient signature reverts InvalidSignature, setClaimSigner is owner-only, the stored signer is a live plain key, and the window is open"
+  claims: "e142704e53118d593a0496155a3d10afdeba48523dbc763a2a3b30d46c92359e"
 related: []
 ---
 

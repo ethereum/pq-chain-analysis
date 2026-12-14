@@ -264,6 +264,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: permit recovers with ECDSA and requires the owner named in the call (PendleERC20Permit.sol 53-54), approve is the direct twin (PendleERC20.sol 146-147), no ERC-1271 selector, and the token is expired with about 0.0065 tokens outstanding"
   claims: "0150be60446e18b95ed923420f9c515c464d3413bddc3960a34caf80ae90ebfc"
+- who: "parithosh:01a25f3a-cd7a, GLM"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: checks re-ran clean: ECDSA.recover must equal the owner named (PendleERC20Permit.sol:53-54), no 1271 selector in 8,032 bytes, and direct approve (PendleERC20.sol:146-147) survives real code"
+  claims: "0150be60446e18b95ed923420f9c515c464d3413bddc3960a34caf80ae90ebfc"
 related: []
 ---
 

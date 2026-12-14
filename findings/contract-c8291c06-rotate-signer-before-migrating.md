@@ -162,6 +162,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: signer-slot and signer show one stored engine key, ecdsa and badsig show the fill recovers with ecrecover and reverts on a mismatch, and rotate-owner shows the owner replaces it."
   claims: "3b24a41688c8a168afffe61c24e6fd4af2ac2ad03d1349d2267e1b43d2904688"
+- who: "parithosh:01a25f3a-cd7a, GLM"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: behavioral checks re-ran at the block: the real fill passes, a one-byte-changed signature reverts BadSignature, setEngineSigner is owner-only, and the stored signer is a live plain key"
+  claims: "3b24a41688c8a168afffe61c24e6fd4af2ac2ad03d1349d2267e1b43d2904688"
 related: []
 ---
 

@@ -234,6 +234,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: uop-owner and owner-stored give one stored owner per account, ecdsa shows no ERC-1271 fallback, and rotate with exec-entry leave transferOwnership as the only way to replace the key."
   claims: "7e00813b64eeda34e2bec801becec3235a3d0219996779e5da6ad58d97800a5a"
+- who: "parithosh:01a25f3a-cd7a, GLM"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: checks re-ran clean: userOp modes end in tryRecover == stored owner (K1MeeValidator.sol:169), no 1271 path, transferOwnership (108-111) rotates, and the sampled account ran an op with a code-less owner"
+  claims: "7e00813b64eeda34e2bec801becec3235a3d0219996779e5da6ad58d97800a5a"
 related: []
 ---
 

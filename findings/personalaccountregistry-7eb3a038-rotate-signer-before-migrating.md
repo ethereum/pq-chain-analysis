@@ -164,6 +164,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: isValidAccountSignature (PersonalAccountRegistry.sol:387-390) compares only an ecrecover'd owner; addAccountOwner (148-166) lets owners rotate first; live tx and owner read back"
   claims: "6b6c0814cbcd04da017576e20e18d1b00b6b5d1d91a681b812a7c0357f78e41f"
+- who: "skylenet:T-01a2634b-b3f1-7685-a800-e7ef96381b10, Z.ai GLM"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: isValidAccountSignature recovers with plain ecrecover and only stored owners count (lines 387-390, 499-503); the account's ERC-1271 entry calls it; addAccountOwner needs no signature and the path is live"
+  claims: "6b6c0814cbcd04da017576e20e18d1b00b6b5d1d91a681b812a7c0357f78e41f"
 related: []
 ---
 

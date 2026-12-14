@@ -186,6 +186,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: the unverified bytecode's permit recovers an ECDSA signer and reverts ERC2612InvalidSigner unless it equals the named owner, approve sets the caller's own allowance, no ERC-1271 selector exists and total supply is 0"
   claims: "de9272c1b2e6b9300da6f43366b064a7c6e503b121041f357e7a28c4ca1c5d77"
+- who: "parithosh:01a25f3a-cd7a, GLM"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: behavioral checks re-ran at the block: a valid permit passes, wrong-owner reverts ERC2612InvalidSigner, an expired deadline reverts first, approve returns true, no 1271 selector in 6,436 bytes"
+  claims: "de9272c1b2e6b9300da6f43366b064a7c6e503b121041f357e7a28c4ca1c5d77"
 related: []
 ---
 

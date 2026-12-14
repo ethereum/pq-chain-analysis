@@ -352,6 +352,13 @@ checks:
   is: 233553895301457401751854
   says: "ETH-A's join holds 233,554 WETH of vault collateral"
   for: [notes]
+- id: held-dai
+  call: "0x6b175474e89094c44da98b954eedeac495271d0f"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x35d1b3f3d7966a1dfe207aa4514c12a259a0492b"]
+  is: 10000000000000000
+  says: "The Vat holds 0.01 DAI at the block"
+  for: [notes]
 sources:
 - who: "skylenet:T-01a26128-f84c-70d0-8530-c8ed1bfbbfd8"
   date: 2026-12-10
@@ -370,6 +377,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every check holds: frob and Dog use the spot the Spotter takes from the live OSM over Chronicle (13 secp256k1 validators); the path reads live, and the OSM step and governance stop path match the source."
   claims: "1334845099ca9f1e5f5845dfe2a2c5995b8370659b059931cc808fe00751b9f0"
+- who: "CPerezz:01a257fe, Claude (Anthropic)"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Vat.sol:189 checks spot from the Spotter/OSM over Chronicle (13 secp256k1 validators, ecrecover); guards read live; holdings stated with limits; no duplicate."
+  claims: "f61f1a73b49b8d03ef8f277c523b449e3383729400bfecbeb35f29b2270091fb"
 related: []
 ---
 
@@ -391,16 +404,14 @@ Spotter.poke (line 143), callable by anyone, reads pip.peek() (line 144) and wri
 
 ### Checks
 
-- Value basis held: the Vat holds no tokens; collateral sits in the join adapters, such as 233,554 WETH in ETH-A's join (check v-join). ETH-A's debt ceiling is 0 and its debt about 151 million DAI (check eth-a), so a forged price mints no new DAI there; ETH-C, at 1.70 liquidation ratio, uses the same OSM (spot-eth-c); other ilks not followed.
+- Value basis held: the Vat keeps accounts, and collateral sits in the join adapters, such as 233,554 WETH in ETH-A's join (check v-join). It holds 0 ETH and 0.01 DAI (check held-dai), dust; other tokens were not read, and its code was not read for ways to send tokens out. ETH-A's debt ceiling is 0 and its debt about 151 million DAI (check eth-a), so a forged price mints no new DAI there; ETH-C, at 1.70 liquidation ratio, uses the same OSM (spot-eth-c); other ilks not followed.
 - Path state: live. Chronicle tolls the OSM, the OSM tolls the Spotter and the Clipper, the OSM and the Clipper are not stopped, and the Vat, Spotter and Dog are live.
 - What bounds it: a queued value goes live at the first poke after the next hour boundary (OSM lines 372-374), so the window is up to an hour and shorter when the value is queued late in an hour. Only the Chief's hat may stop the OSM through the OSM Mom without the pause (Chief line 83); a new spell becomes the hat only with more votes than the current one (line 142). The Mom's owner is the pause proxy.
 - Who can fix it: governance, through the pause (48 hours), points the Spotter's pip at another oracle (Spotter line 128) or changes the OSM's source (OSM line 364). Rated MEDIUM as a governance vote; it needs a feed whose reports carry post-quantum signatures, which does not exist yet.
-- eth_getCode at block 26,600,000: 13,493 bytes
 - EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone
 - not a proxy: no DELEGATECALL opcode and no upgradeTo, upgradeToAndCall or upgrade selector
 - owner() and admin() at block 26,600,000: no answer
 - Sourcify/Blockscout for 0x35d1b3f3d7966a1dfe207aa4514c12a259a0492b: verified, name Vat
-- value at block 26,600,000: 0.00 ETH + 1 priced token = $0
 
 ### History
 

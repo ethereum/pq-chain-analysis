@@ -208,6 +208,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: executeBundle accepts only ECDSA-recovered owners, co-signers or managers (lines 271, 359-374), applyAuthBundle rotates them; isInitialized, setup registry and dormant state match the node"
   claims: "c36e60cb9d88fda0c80be68e0a51278411e6dd63c0acef31cdbba4e0df362950"
+- who: "skylenet:T-01a2634b-b3f1-7685-a800-e7ef96381b10, Z.ai GLM"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: executeBundle recovers each signer with ECDSA and classifies via the Safe or registry (lines 271, 359-374); rotation by applyAuthBundle verified; dormant: not in the setup registry's current config, no calls in 90 days"
+  claims: "c36e60cb9d88fda0c80be68e0a51278411e6dd63c0acef31cdbba4e0df362950"
 related: []
 ---
 

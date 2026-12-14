@@ -197,6 +197,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: permit-ok and permit-owner show the permit recovers the owner and rejects another, approve-direct shows the direct path, and burned with supply shows no holder today, which the card states."
   claims: "4d655ac2f58f4a93603d5fcd1bf0e7fbe0102f36dfcb86f8f69f65d539831843"
+- who: "parithosh:01a25f3a-cd7a, GLM"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: behavioral checks re-ran at the block: an owner-signed permit passes, a wrong-owner one reverts ERC2612InvalidSigner, approve from the holder returns true, and the whole supply sits at the burn address"
+  claims: "4d655ac2f58f4a93603d5fcd1bf0e7fbe0102f36dfcb86f8f69f65d539831843"
 related: []
 ---
 

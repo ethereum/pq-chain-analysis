@@ -173,6 +173,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Pendle SY-jrUSDe proxy: permit ECDSA-only, live; approve works; whose users. Checks back each part. PQ-19 INFORMATIONAL."
   claims: "a333e559bc5ee1750fa392ae4303014627839feb8191a10b4cb9000967b028f8"
+- who: "skylenet:T-01a26367-058b-7167-81c3-51dffd5c23e5, Z.ai GLM"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: permit recovers with ECDSA only to the owner (recover, ecdsa-lib) beside a direct approve (approve), unpaused and live (not-paused); my scan of the deployed code finds no ERC-1271 selector in any form"
+  claims: "a333e559bc5ee1750fa392ae4303014627839feb8191a10b4cb9000967b028f8"
 related: []
 ---
 

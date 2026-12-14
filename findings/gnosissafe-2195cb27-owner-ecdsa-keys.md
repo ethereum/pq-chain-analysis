@@ -21,6 +21,7 @@ contract:
   copies: 1
 value:
   usd: 10203
+  whose: users
   basis: held
 activity:
   txs_90d: 0
@@ -76,6 +77,14 @@ checks:
   says: Each recovered signer must be an owner.
   for:
   - what
+- id: whose
+  call: '0x2195cb272e3302dd234867bc85ca67b8560e3cdd'
+  fn: getThreshold()(uint256)
+  args: []
+  is: '2'
+  says: the Safe moves what it holds only with its owners' threshold of approvals, so its funds are the owners'
+  for:
+  - whose
 sources:
 - study: top-callers-classification
   who: hand classification (Claude Opus agents reading verified source and bytecode)
@@ -96,7 +105,13 @@ sources:
   verdict: confirmed
   rating: ''
   pattern: PQ-12
-reviews: []
+reviews:
+- who: "skylenet:T-01a26d6e-b342-73c9-916e-f51c5f3dc32d, DeepSeek"
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: whose=users holds: the Safe moves what it holds only with its owners' threshold of approvals, so its funds are the owners', and the new check re-ran ok at the block; the rest of the card is unchanged and its checks re-ran ok."
+  claims: "0a4056131fa390e4534c67989815efcd95520ce30ea894ca45a71ba4dfb0ddf9"
 related: []
 ---
 
@@ -124,3 +139,4 @@ execTransaction calls checkNSignatures, which walks threshold-many 65-byte slots
 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-13: whose: users (task #2283).

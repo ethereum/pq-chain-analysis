@@ -17,7 +17,7 @@ which has no refuter; and every card (not a removal) waits until `tools/verify_c
 verdict for its text (`review/work/out/<DIR>/verify.json`). Questions are never filed.
 
 Then the row's old card goes, when it was filed under another name before (never a file that holds another
-contract's card, nor one this run wrote). Then every `related` entry that names a deleted finding is pointed at the cards filed from its
+contract's card, nor one this run or another row filed). Then every `related` entry that names a deleted finding is pointed at the cards filed from its
 rows (dropped when none was), and this reader's queue files are written (review.rows save). Writes only findings/,
 code/ and the reader's own queue files: an entry of triage/ or a file of code/ that nothing links any more is never
 deleted here (it may be another participant's work in progress).
@@ -273,6 +273,14 @@ def main():
         filed.append((key, outcome, target, text, head, r))
     gone = {f"findings/{f[2].name}" for f in filed if f[2]}  # a card this run writes is never deleted as another row's old card (#1461)
     filing = {f[0] for f in filed}
+
+    def anothers(path: str, key: str) -> bool:
+        """PATH is a card this run writes, one another row filed in an earlier run (#1561), or the card this covered row is
+        covered by, filed by no row at all (#1570): never deleted as this row's."""
+        by = f"by {Path(path).stem}. "
+        return path in gone or bool(c.execute("SELECT 1 FROM ledger WHERE step = 'file' AND detail = ? AND key != ? AND outcome IN "
+                                              "('kept', 're-rated', 'moved', 'trusted')", (path, key)).fetchone()) or bool(
+            c.execute("SELECT 1 FROM rows WHERE key = ? AND outcome = 'covered' AND substr(reason, 1, ?) = ?", (key, len(by), by)).fetchone())
     for key, outcome, target, text, head, r in filed:
         old = r.get("old_path")
         what = f"wrote findings/{target.name}" if target else outcome
@@ -287,7 +295,7 @@ def main():
                     set_related(other, [head["id"]])
         # the card this row was filed as before (settled again, or requeued and reviewed again) goes unless this filing rewrote it
         was = c.execute("SELECT detail FROM ledger WHERE key = ? AND step = 'file' AND outcome IN ('kept', 're-rated', 'moved', 'trusted') ORDER BY at DESC, rowid DESC", (key,)).fetchone()
-        if was and was[0] != old and (not target or was[0] != f"findings/{target.name}") and (REGISTRY / was[0]).exists():
+        if was and was[0] != old and (not target or was[0] != f"findings/{target.name}") and (REGISTRY / was[0]).exists() and not anothers(was[0], key):
             if not args.dry:
                 (REGISTRY / was[0]).unlink()
             what += f"; deleted its card {was[0]}"
@@ -300,7 +308,7 @@ def main():
                 if not args.dry and not again:  # filed before: its entry already left the old file
                     problems += drop_from_old(REGISTRY / old, r["address"])
                 what += f"; left {old}, which stays for its other {len(open_rows)} row(s)"
-            elif (REGISTRY / old).exists() and old not in gone and about(REGISTRY / old, r["address"]):  # never another contract's card
+            elif (REGISTRY / old).exists() and not anothers(old, key) and about(REGISTRY / old, r["address"]):  # never another contract's card
                 gone.add(old)
                 if not args.dry:
                     (REGISTRY / old).unlink()

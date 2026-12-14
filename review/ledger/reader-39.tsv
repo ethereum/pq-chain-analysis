@@ -66,14 +66,14 @@ at	key	who	step	outcome	detail
 2026-12-10T04:03:11Z	signed-shortcut-lost|0xc1797140f8487131e629f0e700bcb0a2acfd2c8b	reader-39	take		
 2026-12-10T04:05:46Z	signed-shortcut-lost|0x15eefabc50267bc03bbe73d9c101bea4a6282f4a	a-15eefabc	author	not-affected	not-affected
 2026-12-10T04:06:25Z	signed-shortcut-lost|0x3a6cede37bf59081e3acad0c23fa3648b86ebb35	a-3a6cede3	author	finding	confirmed INFORMATIONAL PQ-19 as lazarus-3a6cede3-signed-shortcut-lost
-2026-12-10T04:06:28Z	signed-shortcut-lost|0x616dc00984bc69b666d514cf3c525a1ffd6c82fd	a-616dc009	author	finding	confirmed INFORMATIONAL PQ-19 as gaslessrelay-616dc009-signed-shortcut-lost
+2026-12-10T04:06:28Z	signed-shortcut-lost|0x616dc00984bc69b666d514cf3c525a1ffd6c82fd	a-616dc009	author	question	a check cannot settle it
 2026-12-10T04:06:36Z	signed-shortcut-lost|0x11dbf784098e296471a08251178f757156651085	a-11dbf784	author	finding	confirmed INFORMATIONAL PQ-19 as zerobtc-11dbf784-signed-shortcut-lost
 2026-12-10T04:06:47Z	rotate-signer-before-migrating|0xf8ab2dbe6c43bf1a856471182290f91d621ba76d	a-f8ab2dbe	author	finding	confirmed INFORMATIONAL PQ-17 as universalbridgev1-f8ab2dbe-rotate-signer-before-migrating
 2026-12-10T04:07:55Z	rotate-signer-before-migrating|0x560258156d914bc9d7dee45db828019562e07143	r-56025815-2	refuter	agree	
 2026-12-10T04:09:23Z	signed-shortcut-lost|0x15eefabc50267bc03bbe73d9c101bea4a6282f4a	reader-39	release		
 2026-12-10T04:09:39Z	rotate-signer-before-migrating|0x560258156d914bc9d7dee45db828019562e07143	reader-39	reader	removed	Unverified AX1 Mining sale: the only signed function, buyWithKYCData, requires startTime <= now <= endTime, and endTime is 1518191016 (2018-02-09); no runtime SSTORE writes slots 2 or 3, nor the libraries it calls (one has no SSTORE, the other is used only through read-only getStage), and it is not a proxy, so neither the owner's stage setter nor a new signer reopens it. Path closed for good: not affected. Two refuters agreed.
 2026-12-10T04:11:40Z	signed-shortcut-lost|0x3a6cede37bf59081e3acad0c23fa3648b86ebb35	r-3a6cede3	refuter	agree	
-2026-12-10T04:12:24Z	signed-shortcut-lost|0x616dc00984bc69b666d514cf3c525a1ffd6c82fd	r-616dc009	refuter	agree	
+2026-12-10T04:12:24Z	signed-shortcut-lost|0x616dc00984bc69b666d514cf3c525a1ffd6c82fd	r-616dc009	refuter	agree	a check cannot settle it
 2026-12-10T04:12:43Z	signed-shortcut-lost|0x11dbf784098e296471a08251178f757156651085	r-11dbf784	refuter	disagree	facts.project: the cited line (SafeTransferLib.sol 5, @author ZeroDAO) is a library's author line, modified from Solmate, and does not name the team that runs this vault; cite the vault's own ZeroBTCLoans.sol lines 559-560 (fee shares owed to ZeroDAO) or leave project empty
 2026-12-10T04:13:03Z	signed-shortcut-lost|0x8309dd14df991b8f26954b3a2c0d03aad6cc0547	a-8309dd14	author	finding	confirmed INFORMATIONAL PQ-19 as karma-8309dd14-signed-shortcut-lost
 2026-12-10T04:13:56Z	rotate-signer-before-migrating|0xf8ab2dbe6c43bf1a856471182290f91d621ba76d	r-f8ab2dbe	refuter	agree	
@@ -784,14 +784,14 @@ at	key	who	step	outcome	detail
 2026-12-10T14:38:07Z	signed-shortcut-lost|0x15eefabc50267bc03bbe73d9c101bea4a6282f4a	reader-39	take		
 2026-12-10T14:38:07Z	signed-shortcut-lost|0x1738419421043bb6f16d6ba1a3213aefce52725d	reader-39	take		
 2026-12-10T14:38:07Z	signed-shortcut-lost|0x616dc00984bc69b666d514cf3c525a1ffd6c82fd	reader-39	take		
-2026-12-10T14:40:26Z	signed-shortcut-lost|0x616dc00984bc69b666d514cf3c525a1ffd6c82fd	a-616dc009	author	finding	confirmed INFORMATIONAL PQ-19 as gaslessrelay-616dc009-signed-shortcut-lost
+2026-12-10T14:40:26Z	signed-shortcut-lost|0x616dc00984bc69b666d514cf3c525a1ffd6c82fd	a-616dc009	author	question	a check cannot settle it
 2026-12-10T14:40:32Z	signed-shortcut-lost|0x15eefabc50267bc03bbe73d9c101bea4a6282f4a	a-15eefabc	author	not-affected	not-affected
-2026-12-10T14:40:55Z	signed-shortcut-lost|0x1738419421043bb6f16d6ba1a3213aefce52725d	a-17384194	author	finding	candidate INFORMATIONAL PQ-19 as pond0x-17384194-signed-shortcut-lost
+2026-12-10T14:40:55Z	signed-shortcut-lost|0x1738419421043bb6f16d6ba1a3213aefce52725d	a-17384194	author	question	a check cannot settle it
 2026-12-10T14:41:39Z	signed-shortcut-lost|0x15eefabc50267bc03bbe73d9c101bea4a6282f4a	r-15eefabc	refuter	agree	
-2026-12-10T14:41:50Z	signed-shortcut-lost|0x616dc00984bc69b666d514cf3c525a1ffd6c82fd	r-616dc009	refuter	agree	
+2026-12-10T14:41:50Z	signed-shortcut-lost|0x616dc00984bc69b666d514cf3c525a1ffd6c82fd	r-616dc009	refuter	agree	a check cannot settle it
 2026-12-10T14:42:01Z	signed-shortcut-lost|0x616dc00984bc69b666d514cf3c525a1ffd6c82fd	reader-39	reader	question	Not settled here; released unsettled.
 2026-12-10T14:42:06Z	rotate-signer-before-migrating|0x630e60345c9ae55effe671bfee2349ecad3cb936	a-630e6034	author	not-affected	not-affected
-2026-12-10T14:42:14Z	signed-shortcut-lost|0x1738419421043bb6f16d6ba1a3213aefce52725d	r-17384194	refuter	agree	
+2026-12-10T14:42:14Z	signed-shortcut-lost|0x1738419421043bb6f16d6ba1a3213aefce52725d	r-17384194	refuter	agree	a check cannot settle it
 2026-12-10T14:42:26Z	signed-shortcut-lost|0x1738419421043bb6f16d6ba1a3213aefce52725d	reader-39	reader	question	Not settled here; released unsettled.
 2026-12-10T14:42:47Z	signed-shortcut-lost|0x15eefabc50267bc03bbe73d9c101bea4a6282f4a	r-15eefabc-2	refuter	agree	
 2026-12-10T14:43:06Z	signed-shortcut-lost|0x15eefabc50267bc03bbe73d9c101bea4a6282f4a	reader-39	reader	removed	Not affected: ProjektID's meta-transaction relay checks the signer's ECDSA signature, then calls the contract itself (NativeMetaTransaction.sol 56-58), and _msgSender() is OpenZeppelin's msg.sender with no override (ContextMixin.msgSender() is never used). Every relayed call runs as the contract, whoever signed, so a signer that moves to real code loses nothing it could do through the relay. Two refuters agreed.
@@ -805,3 +805,9 @@ at	key	who	step	outcome	detail
 2026-12-10T14:48:30Z	rotate-signer-before-migrating|0x16f76a14894fdb2638b37cb521ed289f025f6022	reader-39	file	re-rated	findings/contract-16f76a14-rotate-signer-before-migrating.md
 2026-12-10T14:48:30Z	rotate-signer-before-migrating|0x630e60345c9ae55effe671bfee2349ecad3cb936	reader-39	file	removed	findings/630e6034-rotate-signer-before-migrating.md
 2026-12-10T14:48:30Z	signed-shortcut-lost|0x15eefabc50267bc03bbe73d9c101bea4a6282f4a	reader-39	file	removed	findings/projektid-15eefabc-signed-shortcut-lost.md
+2026-12-11T23:31:30Z	rotate-signer-before-migrating|0x95a65f9610b2d3b52097c9ea9c4931549e67574e	reader-39	take		
+2026-12-12T07:18:33Z	rotate-signer-before-migrating|0x95a65f9610b2d3b52097c9ea9c4931549e67574e	reader-39	author	finding	candidate INFORMATIONAL PQ-17 as contract-95a65f96-signer-upgrade-only
+2026-12-12T07:22:26Z	rotate-signer-before-migrating|0x95a65f9610b2d3b52097c9ea9c4931549e67574e	r-95a65f96	refuter	disagree	what-1/title: the signer gates three functions, not just claim: claim, a paid signed presale purchase (0x1ddb057e, closed but owner-reopenable), and a signed burn of the caller's tokens for an NFT (0xc00637f4). The card should say that signed claims, signed presale purchases and signed token-for-NFT burns all stop.
+2026-12-12T07:23:19Z	rotate-signer-before-migrating|0x95a65f9610b2d3b52097c9ea9c4931549e67574e	reader-39	author	finding	candidate INFORMATIONAL PQ-17 as contract-95a65f96-signer-upgrade-only
+2026-12-12T07:23:30Z	rotate-signer-before-migrating|0x95a65f9610b2d3b52097c9ea9c4931549e67574e	reader-39	reader	moved	Moved to signer-upgrade-only: the Dino token proxy (unverified implementation 0x630e6034) mints on claims, signed presale buys and token-for-NFT burns only with an ECDSA signature from the signer in slot 0x100, written only by initialize, which reverts once run; only a ProxyAdmin upgrade replaces it. PQ-17 INFORMATIONAL, candidate (bytecode; the signer key's holder is open). Refuter objection adopted: the card now names all three signed functions, with the refuter's bytecode checks; mintNFT() still burns without a signature.
+2026-12-12T07:24:08Z	rotate-signer-before-migrating|0x95a65f9610b2d3b52097c9ea9c4931549e67574e	reader-39	file	moved	findings/contract-95a65f96-signer-upgrade-only.md

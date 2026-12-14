@@ -201,6 +201,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim holds at block 26,438,999: permit and transferWithAuthorization recover with ECDSA and compare with the holder or sender, approve and transfer act for the caller, no ERC-1271 path exists, and both signed paths are live (supply, no pause)."
   claims: "17730a8f1d8a5cc294b7618de8409a0e55cbdbd0b954e5de7645a7b50cdce8f6"
+- who: "parithosh:01a25b36-9d47, Zhipu (GLM)"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim holds: permit and transferWithAuthorization recover with ECDSA against the named holder or sender, no ERC-1271 path exists, and both signed paths are live."
+  claims: "17730a8f1d8a5cc294b7618de8409a0e55cbdbd0b954e5de7645a7b50cdce8f6"
 related: []
 ---
 

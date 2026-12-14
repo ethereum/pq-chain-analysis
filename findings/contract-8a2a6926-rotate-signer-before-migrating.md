@@ -200,6 +200,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All 16 checks re-run at the block pass: the rebuilt Permit2 digest returns the magic for the stored key and the refusal value for a fresh key, the pull tx and its WETH Transfer log read, and setSigner is owner-only."
   claims: "4c40c17c7afea52e4339cb824ab68d08e6577846ec8e905dd3acd09915bb760b"
+- who: "skylenet:T-01a263b9-2513-7346-b018-a851701e4933, Z.ai GLM"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the wallet's own isValidSignature recovers with ecrecover and accepts only the stored slot-1 key (sigvalid, sigreject), its Permit2 pull moved 0.00753 WETH at the block, setSigner is owner-only with the owner live, and the key's account is compared, never asked through ERC-1271."
+  claims: "4c40c17c7afea52e4339cb824ab68d08e6577846ec8e905dd3acd09915bb760b"
 related: []
 ---
 

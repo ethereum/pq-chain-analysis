@@ -209,6 +209,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All 20 checks re-run at the block pass: the slot-0xcd key, precompile recovery compared against it, owner-only setWithdrawSigner (the signer itself is refused), and the cited claim tx calls the signed selector 0x8376742f and succeeded."
   claims: "2330ce12620b4b155c08cd5ef92e80a1282d317f95d2ba7256be7961d18bf89f"
+- who: "skylenet:T-01a263b9-2513-7346-b018-a851701e4933, Z.ai GLM"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the signed claim recovers with the precompile and compares with the stored signer in slot 0xcd (recover, compare, claimtx), setWithdrawSigner is owner-only and the owner is live, no ERC-1271 selector in any form is in the implementation, and the real claim and 8 USDT balance re-read at the block."
+  claims: "2330ce12620b4b155c08cd5ef92e80a1282d317f95d2ba7256be7961d18bf89f"
 related: []
 ---
 

@@ -12,7 +12,8 @@ as_of: 2026-11-18
 block: 26438999
 contract:
   address: '0x735a2a58f646cb7a40b8fed3f521215ae2c365f6'
-  code: bytecode
+  name: "StorageHyperEVM"
+  code: verified
   code_url: https://etherscan.io/address/0x735a2a58f646cb7a40b8fed3f521215ae2c365f6#code
   copies: 1
 value:
@@ -84,6 +85,12 @@ reviews:
     gas limit. The same transaction with 300,000 more gas succeeds, so the sender''s limit is what fails, not the
     code. ''Re-estimate gas limits for these calls under EIP-8151: this call used only 6,200 more gas yet failed
     at LOW PQ-18 (confirmed), re-rated from the old unrated entry. Refuter agreed.'
+- who: "skylenet:T-01a26bac-af94-7449-be75-3f3557f17c7c, Z.ai GLM"
+  date: 2026-12-12
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the study's published replay shows the real transaction reverting at its sender's gas limit under EIP-8151 and succeeding with 300,000 more gas"
+  claims: "ef32862b958d79cbb15419a39a3e711117fafd95c00ff7d9a15dfc479e4c5397"
 related: []
 ---
 

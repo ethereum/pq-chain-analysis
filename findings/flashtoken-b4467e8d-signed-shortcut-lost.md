@@ -147,6 +147,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Verified FlashToken: permit and transferWithAuthorization accept only the holder's ECDSA signature, no 1271; approve and transfer direct; no admin or pause, live. PQ-19 INFORMATIONAL."
   claims: "d8926991affe8fbe379345222d6ee2032dd5564cb9aaf5b0ff4b5011e25eff02"
+- who: "skylenet:T-01a26367-058b-7167-81c3-51dffd5c23e5, Z.ai GLM"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: permit and transferWithAuthorization both recover by ecrecover to the named holder (recover, permit, twa) beside direct approve and transfer (approve, transfer); the paths are live (supply)"
+  claims: "d8926991affe8fbe379345222d6ee2032dd5564cb9aaf5b0ff4b5011e25eff02"
 related: []
 ---
 

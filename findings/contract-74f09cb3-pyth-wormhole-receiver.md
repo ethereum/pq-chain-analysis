@@ -13,8 +13,9 @@ as_of: 2026-11-18
 block: 26438999
 contract:
   address: '0x74f09cb3c7e2a01865f424fd14f6dc9a14e3e94e'
-  code: decompiled
-  code_url: code/0x4549fca50a9672af8304ecb096e3db0b9a4d387c0a5be0487e5281e435fc8c2c.sol
+  name: ReceiverImplementation
+  code: verified
+  code_url: https://etherscan.io/address/0x87047526937246727e4869c5f76a347160e08672#code
   proxy_of: '0x87047526937246727e4869c5f76a347160e08672'
   copies: 1
 value:
@@ -25,7 +26,7 @@ activity:
 impact: funds-loss
 action: Upgrade the Pyth executor 0xccd7e24e to a post-quantum receiver, via a guardian-signed message, before a
   quantum computer exists.
-evidence_level: bytecode
+evidence_level: source
 checks:
 - id: impl
   storage: '0x74f09cb3c7e2a01865f424fd14f6dc9a14e3e94e'
@@ -41,30 +42,40 @@ checks:
   says: no EIP-1967 admin
   for:
   - justification
-- id: verify
-  selector: '0x87047526937246727e4869c5f76a347160e08672'
-  fn: parseAndVerifyVM(bytes)
-  says: the code verifies VAAs
+- id: src-parseverify
+  source: '0x87047526937246727e4869c5f76a347160e08672'
+  file: contracts/wormhole-receiver/ReceiverMessages.sol
+  line: 21
+  has: function parseAndVerifyVM(
+  says: the verified source has parseAndVerifyVM, which parses and verifies VAAs
   for:
   - evidence-1
   - what
-- id: sigs
-  selector: '0x87047526937246727e4869c5f76a347160e08672'
-  fn: verifySignatures(bytes32,(bytes32,bytes32,uint8,uint8)[],(address[],uint32))
-  says: the code checks guardian signatures against a set
+- id: src-verifysigs
+  source: '0x87047526937246727e4869c5f76a347160e08672'
+  file: contracts/wormhole-receiver/ReceiverMessages.sol
+  line: 273
+  has: function verifySignatures(
+  says: the verified source has verifySignatures, which checks guardian signatures against a set
   for:
   - evidence-1
   - what
-- id: quorum
-  bytecode: '0x87047526937246727e4869c5f76a347160e08672'
-  has: 6e6f2071756f72756d
-  says: the code reverts with 'no quorum'
+- id: src-quorum
+  source: '0x87047526937246727e4869c5f76a347160e08672'
+  file: contracts/wormhole-receiver/ReceiverMessages.sol
+  line: 140
+  has: 'return (vm, false, "no quorum");'
+  says: the code returns 'no quorum' when too few guardian signatures
   for:
   - what
-- id: rotate
-  selector: '0x87047526937246727e4869c5f76a347160e08672'
-  fn: submitNewGuardianSet(bytes)
-  says: the guardian set is replaced by a signed VAA
+- id: src-rotate
+  source: '0x87047526937246727e4869c5f76a347160e08672'
+  file: contracts/wormhole-receiver/ReceiverGovernance.sol
+  lines:
+  - 32
+  - 36
+  has: function submitNewGuardianSet(bytes memory _vm) public { ReceiverStructs.VM memory vm = parseVM(_vm); (bool isValid, string memory reason) = verifyGovernanceVM(vm); require(isValid, reason);
+  says: the guardian set is replaced only from a VAA the governance path verifies
   for:
   - evidence-1
   - justification
@@ -206,6 +217,12 @@ reviews:
     the Pyth executor 0xccd7e24e and through it PythLazer 0xacea761c; the executor can switch receivers only through
     a guardian-signed message checked here. Impact funds-loss is not backed by a check; who reads Lazer prices stays
     a question (candidate). Kept MEDIUM. The first refuter''s objections were applied; a second round agreed.'
+- who: "parithosh:01a25f3a-cd7a, Zhipu (GLM)"
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks ok: the verified source has the VAA parse, the 19-key quorum check and the guardian-set rotation, no upgrade path exists here, and the executor stores this receiver and owns PythLazer."
+  claims: "7600c23ae6405f723e3aaf9abbcd71ecdb651aef0d1487ec646955bc107a8436"
 related: []
 ---
 
@@ -215,14 +232,14 @@ This proxy verifies Wormhole messages by recovering guardian ECDSA signatures an
 
 ## Evidence
 
-- [Implementation code](https://etherscan.io/address/0x87047526937246727e4869c5f76a347160e08672#code) has parseAndVerifyVM, verifySignatures and submitNewGuardianSet, and no upgrade function.
+- [Implementation's verified source](https://etherscan.io/address/0x87047526937246727e4869c5f76a347160e08672#code) has parseAndVerifyVM, verifySignatures and submitNewGuardianSet, and no upgrade function.
 - [Executor](https://etherscan.io/address/0xccd7e24e71ba746cbc758c39cbab11f4e0dfc46f) stores this receiver and owns [PythLazer](https://etherscan.io/address/0xacea761c27a909d4d3895128ebe6370fde2df481).
 
 ## Reviewer notes
 
 ### Mechanism
 
-The ERC1967 proxy (admin slot zero) delegates to 0x87047526 (unverified). parseAndVerifyVM (0xc0fd8bde) parses a VAA: gates before the signature check are the version byte (1), the guardian set index read from the VAA, which must exist and be the current set (7) or an unexpired older one (sets 0-6 expired before the block), signature indexes ascending, and a quorum ('no quorum'). It then ecrecovers each signature and compares it with the set's keys. submitNewGuardianSet (0x6606b4e0) installs a new set only from a VAA signed by the current set and emitted by the governance chain 1 and contract 0x...04. Neither proxy nor implementation has upgradeTo, upgradeToAndCall or submitContractUpgrade, so the ECDSA scheme cannot change here. The executor 0xccd7e24e stores this receiver (slot 0xfb), owns itself (UUPS upgradeTo) and owns PythLazer 0xacea761c, which can upgrade and add trusted signers; so a forged VAA takes PythLazer, and the executor can only be repointed by a VAA this receiver accepts.
+The ERC1967 proxy (admin slot zero) delegates to 0x87047526 (ReceiverImplementation.sol, verified on Etherscan). parseAndVerifyVM (0xc0fd8bde) parses a VAA: gates before the signature check are the version byte (1), the guardian set index read from the VAA, which must exist and be the current set (7) or an unexpired older one (sets 0-6 expired before the block), signature indexes ascending, and a quorum ('no quorum'). It then ecrecovers each signature and compares it with the set's keys. submitNewGuardianSet (0x6606b4e0) installs a new set only from a VAA signed by the current set and emitted by the governance chain 1 and contract 0x...04. Neither proxy nor implementation has upgradeTo, upgradeToAndCall or submitContractUpgrade, so the ECDSA scheme cannot change here. The executor 0xccd7e24e stores this receiver (slot 0xfb), owns itself (UUPS upgradeTo) and owns PythLazer 0xacea761c, which can upgrade and add trusted signers; so a forged VAA takes PythLazer, and the executor can only be repointed by a VAA this receiver accepts.
 
 ### Checks
 
@@ -239,3 +256,4 @@ The ERC1967 proxy (admin slot zero) delegates to 0x87047526 (unverified). parseA
 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-12-01: reviewed again and rewritten from checks that were re-run.
+- 2026-12-13: the implementation's code re-read as verified source (Routescan); bytecode and selector checks replaced with source checks.

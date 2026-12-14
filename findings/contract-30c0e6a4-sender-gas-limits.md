@@ -160,6 +160,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every call in the code passes GAS, and the only 0x01 call (60015afa) gets all of it; tx 0x7924 calls 0xccaec863, limit 90,394, used 84,685; not paused, vestings 0-27 fully unlocked"
   claims: "ee2dcb1fef31cdfe83514328a308c66c6bbed46bf59fa1607dc344e685b20266"
+- who: "skylenet:T-01a2634b-b3f1-7685-a800-e7ef96381b10, Z.ai GLM"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the ecrecover staticcall is given all remaining gas (60015afa in the code); both cited claims left about 5,700 gas of margin; the replay-record gap is stated as open questions; PQ-18 LOW fits"
+  claims: "ee2dcb1fef31cdfe83514328a308c66c6bbed46bf59fa1607dc344e685b20266"
 related: []
 ---
 

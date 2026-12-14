@@ -4,7 +4,7 @@ format: 2
 title: DBridge pays withdrawals on three relayers' ECDSA signatures
 status: candidate
 severity: MEDIUM
-justification: Forging three relayer keys pays or mints users' deposits; the fix is three relayers signing the funds to a new bridge.
+justification: Forged relayer keys pay the pooled deposits; the fix is three relayers signing the held VOW to a new bridge.
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -33,6 +33,26 @@ impact: funds-loss
 action: Move users to a new bridge that checks post-quantum relayer signatures.
 evidence_level: source
 checks:
+- id: vow-balance
+  call: '0x1bbf25e71ec48b84d773809b4ba55b6f4be946fb'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0xa7c14010afa616fa23a2bb0a94d76dd57dde644d'
+  is: 567038455360681037752449153
+  says: the bridge holds 567,038,455 VOW at the block
+  for:
+  - what
+  - evidence-3
+  - justification
+  - notes
+- id: vow-supply
+  call: '0x1bbf25e71ec48b84d773809b4ba55b6f4be946fb'
+  fn: totalSupply()(uint256)
+  is: 1142857140146587694443542660
+  says: the VOW supply is 1,142,857,140, so the bridge holds about half of it
+  for:
+  - what
+  - evidence-3
 - id: role-caller
   source: '0xa7c14010afa616fa23a2bb0a94d76dd57dde644d'
   file: contracts/DBridge.sol
@@ -106,25 +126,31 @@ sources:
   date: 2026-12-10
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a26350-4ead-768b-b064-36c83e0a898a, GLM"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Source and node agree: three relayer-role ecrecover signatures verify a withdrawal naming any sender, withdraw pays the pool, the bridge is live and immutable, and the relayers can sign the VOW out."
+  claims: "739064f3f220cc5018621844da7a5fc6527534611e89dea32228e42f7f67bd4d"
 related: []
 ---
 
 ## What happens
 
-The live bridge holds or burns users' deposits. bridge, sent by a relayer account, verifies a withdrawal carrying three ECDSA signatures of relayer accounts; withdraw then pays or mints to the named depositor. Forging three relayer keys verifies any withdrawal.
+The live bridge holds 567,038,455 VOW, about half its 1,142,857,140 supply, deposits it pulled in. bridge, sent by a relayer account, verifies a withdrawal on three ECDSA signatures of relayer accounts; withdraw pays or mints to the named depositor. Forging three relayer keys drains the held VOW.
 
 ## Evidence
 
 - [_verifyWithdraw](https://etherscan.io/address/0xa7c14010afa616fa23a2bb0a94d76dd57dde644d#code) recovers each signature with ECDSA, and bridge requires every signer to hold the relayer role.
 - [withdraw](https://etherscan.io/address/0xa7c14010afa616fa23a2bb0a94d76dd57dde644d#code) then transfers or mints the amount to the depositor the verified request names.
-- [deposit](https://etherscan.io/address/0xa7c14010afa616fa23a2bb0a94d76dd57dde644d#code) pulls the depositor's tokens in or burns them.
+- The bridge holds 567,038,455 [VOW](https://etherscan.io/token/0x1bbf25e71ec48b84d773809b4ba55b6f4be946fb) at the block, about half the token's 1,142,857,140 supply.
 
 ## Reviewer notes
 
 ### Mechanism
 
-deposit (DBridge.sol 236-294) takes the depositor's tokens in by transferFrom (270) or burns them (268). bridge (298-352) requires the caller to hold RELAYER_ROLE (299) and at least three signatures (315); _verifyWithdraw (478-512) recovers each with ECDSA.recover (509) and bridge requires every recovered signer to hold RELAYER_ROLE (322-325). It marks the transaction verified (342). withdraw (440-470) then pays txn.sender by transfer (459) or mint (457). At block 26,600,000 the bridge is live (paused false) and holds $0. The code is immutable: no proxy, no upgrade selector, and it has no owner or admin getter. Rated MEDIUM (exposure rubric, step 3): the fix is a new deployment users move to, the held funds signed out by three relayers.
+deposit (DBridge.sol 236-294) takes the depositor's tokens in by transferFrom (270) or burns them (268). bridge (298-352) requires the caller to hold RELAYER_ROLE (299) and at least three signatures (315); _verifyWithdraw (478-512) recovers each with ECDSA.recover (509) and bridge requires every recovered signer to hold RELAYER_ROLE (322-325). It marks the transaction verified (342). withdraw (440-470) then pays txn.sender by transfer (459) or mint (457). At block 26,600,000 the bridge is live (paused false) and holds 567,038,455 VOW, about half the token's 1,142,857,140 supply, pulled in by deposits (the value tool prices no VOW, so value.usd stays 0). The code is immutable: no proxy, no upgrade selector, and it has no owner or admin getter. The held funds have a way out to a new deployment: three relayer signatures verify a withdrawal naming any sender (331), and withdraw pays it by safeTransfer (459). Rated MEDIUM (exposure rubric, step 3): the fix is a new deployment users move to, the held funds signed out by three relayers.
 
 ### Checks
 
@@ -134,7 +160,7 @@ deposit (DBridge.sol 236-294) takes the depositor's tokens in by transferFrom (2
 - owner() and admin() at block 26,600,000: no answer
 - Sourcify/Blockscout for 0xa7c14010afa616fa23a2bb0a94d76dd57dde644d: verified, name DBridge
 - value at block 26,600,000: 0.00 ETH + 0 priced tokens = $0
-- paused() false and value $0 at block 26,600,000; deposits held or burned are the exposure.
+- paused() false and value $0 (the tool prices no VOW) at block 26,600,000; the bridge holds 567,038,455 VOW.
 - grantRole installs other ECDSA keys; it does not end the exposure.
 - Project left empty: no check names the team.
 

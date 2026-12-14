@@ -21,6 +21,7 @@ contract:
   upgradeable: 'no'
 value:
   usd: 0
+  whose: users
   basis: held
 activity:
   txs_90d: 117
@@ -76,6 +77,31 @@ checks:
   for:
   - evidence-1
   - what
+- id: exec-call
+  source: '0x554833698ae0fb22ecc90b01222903fd62ca4b47'
+  file: contracts/uln/dvn/DVN.sol
+  line: 210
+  has: param.target.call(param.callData);
+  says: execute makes an arbitrary call from the DVN, restricted to ADMIN_ROLE holders.
+  for:
+  - notes
+- id: fee-withdraw
+  source: '0x554833698ae0fb22ecc90b01222903fd62ca4b47'
+  file: contracts/uln/dvn/DVN.sol
+  line: 227
+  has: function withdrawFeeFromUlnV2(address _lib, address payable _to, uint256 _amount) external onlyRole(ADMIN_ROLE)
+  says: Admins can withdraw collected fees from a LayerZero V2 ULN library.
+  for:
+  - notes
+- id: whose
+  call: '0xca11bde05977b3631167028862be2a173976ca11'
+  fn: getEthBalance(address)(uint256)
+  args:
+  - '0x554833698ae0fb22ecc90b01222903fd62ca4b47'
+  is: '0'
+  says: the DVN holds no ETH at the block, so the money at stake is in the OApps whose messages its quorum verifies
+  for:
+  - whose
 sources:
 - study: top-callers-classification
   who: hand classification (Claude Opus agents reading verified source and bytecode)
@@ -89,7 +115,19 @@ sources:
   by: ai-assisted
   verdict: confirmed
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "CPerezz:01a257fe, Claude (Anthropic)"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: verifySignatures (MultiSig.sol:104,108) uses ecrecover quorum; DVN.execute (DVN.sol:176-210) and quorumChangeAdmin (137-159) gate on it; setSigner is onlySelf (104); no pause or closing guard."
+  claims: "30c31bc0f2731f81ac2daddd512795517603589af3c4d76878ebd11f74210ac7"
+- who: "skylenet:T-01a26d6e-b342-73c9-916e-f51c5f3dc32d, DeepSeek"
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: whose=users holds: the DVN holds no ETH at the block, so the money at stake is in the OApps whose messages its quorum verifies, and the new check re-ran ok at the block; the rest of the card is unchanged and its checks re-ran ok."
+  claims: "f431c280b41dfe8877c309214b6066f93a23d07e96aa883bc9da33443033ba60"
 related: []
 ---
 
@@ -113,9 +151,11 @@ MultiSig.verifySignatures (MultiSig.sol lines 93-112) requires _signatures.lengt
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: The contract is not upgradeable.
-- Ruled out: The DVN holds no funds itself; funds sit in the OApps that use it.
+- Ruled out: ETH balance of the DVN is 0 at the block and no priced token is held (value.usd is 0); other tokens were not read, so "holds no funds" is not claimed. Funds at risk sit in the OApps that use it.
+- Exits: execute (DVN.sol line 176, 210) lets an ADMIN_ROLE holder make an arbitrary call from the DVN, and withdrawFeeFromUlnV2 (line 227) moves collected fees only. Admin rights come from setting by the DVN itself or quorumChangeAdmin on quorum signatures. The fix is a new DVN that OApps point to.
 
 ### History
 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-13: whose: users (task #2283).

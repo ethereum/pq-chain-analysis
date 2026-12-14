@@ -21,6 +21,7 @@ contract:
   upgradeable: 'no'
 value:
   usd: 57
+  whose: users
   basis: held
 activity:
   txs_90d: 365765
@@ -66,6 +67,15 @@ checks:
   for:
   - evidence-3
   - what
+- id: whose
+  call: '0xdac17f958d2ee523a2206206994597c13d831ec7'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0x00005ea00ac477b1030ce78506496e8c2de24bf5'
+  is: '43000000'
+  says: the contract holds this USDT at the block, the funds it pays out to its users
+  for:
+  - whose
 sources:
 - study: top-callers-classification
   who: hand classification (Claude Opus agents reading verified source and bytecode)
@@ -79,7 +89,13 @@ sources:
   by: ai-assisted
   verdict: confirmed
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "skylenet:T-01a26d6e-b342-73c9-916e-f51c5f3dc32d, DeepSeek"
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: whose=users holds: the contract holds this USDT at the block, the funds it pays out to its users, and the new check re-ran ok at the block; the rest of the card is unchanged and its checks re-ran ok."
+  claims: "3c64b2decd3d7370d87df3dd60af671b5886f0d7151e4aabbc1c6df49c23ab64"
 related: []
 ---
 
@@ -109,3 +125,4 @@ mintSigned (src/SeaDrop.sol lines ~340-416) checks quantity and fee recipient, b
 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-13: whose: users (task #2283).

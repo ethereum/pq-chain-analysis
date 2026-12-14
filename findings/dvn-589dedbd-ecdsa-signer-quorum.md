@@ -21,6 +21,7 @@ contract:
   upgradeable: 'no'
 value:
   usd: 0
+  whose: users
   basis: held
 activity:
   txs_90d: 371506
@@ -450,6 +451,32 @@ checks:
   says: the same address is TokenMessaging's endpoint delegate, who sets its config
   for:
   - action
+- id: held-usdc
+  call: '0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0x589dedbd617e0cbcb916a9223f4d1300c294236b'
+  is: 0
+  says: The DVN holds 0 USDC at the block
+  for:
+  - notes
+- id: withdraw-token
+  source: '0x589dedbd617e0cbcb916a9223f4d1300c294236b'
+  file: contracts/Worker.sol
+  line: 127
+  has: function withdrawToken(address _token, address _to, uint256 _amount) external onlyRole(ADMIN_ROLE) {
+  says: an admin can withdraw any token or ETH held by the DVN
+  for:
+  - notes
+- id: whose
+  call: '0xca11bde05977b3631167028862be2a173976ca11'
+  fn: getEthBalance(address)(uint256)
+  args:
+  - '0x589dedbd617e0cbcb916a9223f4d1300c294236b'
+  is: '0'
+  says: the DVN holds no ETH at the block, so the money at stake is in the OApps whose messages its quorum verifies
+  for:
+  - whose
 sources:
 - study: top-callers-classification
   who: hand classification (Claude Opus agents reading verified source and bytecode)
@@ -488,6 +515,18 @@ reviews:
     four-verifier list was LayerZero''s default read at the pool''s address, which receives no messages; (2) the
     action and the justification now cite TokenMessaging''s config and its owner, who sets it. Not claimed: whether
     any app relies on this verifier alone (needs logs).'
+- who: "CPerezz:01a257fe, Claude (Anthropic)"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks settle ECDSA quorum 2 of 3 (quorum/signerSize calls), open quorumChangeAdmin, no upgrade, Stargate config requiring it, live execute tx; paused() false stated."
+  claims: "13c70c53cf976bd2076210f332448d5540ded5357b2a7903579aa2decedcd677"
+- who: "skylenet:T-01a26d6e-b342-73c9-916e-f51c5f3dc32d, DeepSeek"
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: whose=users holds: the DVN holds no ETH at the block, so the money at stake is in the OApps whose messages its quorum verifies, and the new check re-ran ok at the block; the rest of the card is unchanged and its checks re-ran ok."
+  claims: "b47c9aca3e1108ee33ca96eccc539617213b2de53265f357b9012526df7525bd"
 related: []
 ---
 
@@ -505,7 +544,7 @@ This verifier confirms cross-chain messages when 2 of its 3 signers sign with EC
 
 ### Mechanism
 
-execute (DVN.sol 171-215, ADMIN_ROLE only) hashes each instruction (vid, target, expiration, callData) and calls verifySignatures (MultiSig.sol 81-99): exactly quorum x 65 bytes, each slice recovered with ECDSA.tryRecover over the eth-signed hash, signers ascending, each in the signers mapping. It then calls target with callData, in practice ReceiveUln302.verify, which records this DVN as having verified the packet (ReceiveUlnBase.sol 44). commitVerification requires every required DVN of the receiver's config before passing the payload hash to the endpoint (ReceiveUlnBase.sol 59-61, 90-120). quorumChangeAdmin (DVN.sol 132-155) is open to any caller and grants ADMIN_ROLE to the address in callData on quorum signatures alone. setSigner/setQuorum are onlySelf, reached only via execute with quorum signatures. No upgrade path. At the block: quorum 2, signerSize 3; 0x0342...c164 and 0x238f...8ab5 are signers with empty code. The default ULN config and the Stargate USDC pool's config for eids 30110, 30184, 30102 require four DVNs: 0x3802...f20d, this one, 0xa4fe...c2cd, 0xa59b...0ba5. ReceiveUln302's owner 0xbe01...2478 sets the defaults (UlnBase.sol 55). The USDC pool pays out only when Stargate's TokenMessaging (0x6d6620ef...) calls it; that contract's config, set by its owner 0xbe634b03..., requires this DVN and two others.
+execute (DVN.sol 171-215, ADMIN_ROLE only) hashes each instruction (vid, target, expiration, callData) and calls verifySignatures (MultiSig.sol 81-99): exactly quorum x 65 bytes, each slice recovered with ECDSA.tryRecover over the eth-signed hash, signers ascending, each in the signers mapping. It then calls target with callData, in practice ReceiveUln302.verify, which records this DVN as having verified the packet (ReceiveUlnBase.sol 44). commitVerification requires every required DVN of the receiver's config before passing the payload hash to the endpoint (ReceiveUlnBase.sol 59-61, 90-120). quorumChangeAdmin (DVN.sol 132-155) is open to any caller and grants ADMIN_ROLE to the address in callData on quorum signatures alone. setSigner/setQuorum are onlySelf, reached only via execute. At the block: quorum 2, signerSize 3; 0x0342...c164 and 0x238f...8ab5 are signers with empty code. The default ULN config and the Stargate USDC pool's config for eids 30110, 30184, 30102 require four DVNs: 0x3802...f20d, this one, 0xa4fe...c2cd, 0xa59b...0ba5. ReceiveUln302's owner 0xbe01...2478 sets the defaults (UlnBase.sol 55). The USDC pool pays out only when Stargate's TokenMessaging (0x6d6620ef...) calls it; that contract's config, set by its owner 0xbe634b03..., requires this DVN and two others.
 
 ### Checks
 
@@ -516,10 +555,11 @@ execute (DVN.sol 171-215, ADMIN_ROLE only) hashes each instruction (vid, target,
 - Ruled out: a path that confirms without signatures: the other admin-only functions cannot make this DVN call verify; only execute, gated by quorum signatures, makes arbitrary calls.
 - Ruled out: rotation as a fix: setSigner installs another ECDSA-checked address. The signers recovered up to March 2026 are no longer signers at the block, so the set was rotated once; the third current signer is unknown without logs.
 - Ruled out: forging this DVN alone: TokenMessaging's config also requires two other DVNs (ReceiveUlnBase.sol 96-106); whether any app needs only this one needs logs and is not claimed.
-- Ruled out: value: the DVN holds nothing; the old cross-pool escrow figure is not carried over; only the USDC pool's own balance is read.
+- Ruled out: value: no ETH or USDC; other tokens not fully read. withdrawToken (Worker.sol 127, ADMIN_ROLE) moves fee funds, not deposits. Escrow not carried over; only the pool's balance is read.
 - Ruled out: EIP-8151 itself: both current signers are empty-code accounts and the recovery forwards all gas; a rotate-before-migrating notice for the signers is a separate root issue, not filed here.
 
 ### History
 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-13: whose: users (task #2283).

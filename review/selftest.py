@@ -28,6 +28,7 @@ def scratch() -> None:
     """A temporary work folder and database for every tool, so nothing here touches a reader's clone."""
     work = Path(tempfile.mkdtemp(prefix="review-selftest-"))
     R.WORK = S.WORK = work
+    R.HELD = work / "held"  # save() keeps settled-but-unfiled rows here; never the clone's review/held/
     c = sqlite3.connect(work / "state.db")
     c.executescript(R.SCHEMA)
     c.close()
@@ -221,37 +222,47 @@ def file_keeps_a_card_it_never_filed():
 
 
 def file_keeps_a_card_it_just_wrote():
-    """A covered row whose old card has the name of the card that covers it, filed in the same run by a moved row of the
-    same address, leaves that card in place (#1461: the run wrote ecdsavalidator-d9ab5096-signed-shortcut-lost.md, then
-    the covered row deleted it)."""
+    """A covered row whose old card has the name of the card that covers it, filed by a moved row of the same address,
+    leaves that card in place: filed in the same run (#1461: the run wrote ecdsavalidator-d9ab5096-signed-shortcut-lost.md,
+    then the covered row deleted it), or in an earlier run (#1561: lane reader-37's pool-4cecb7f9 card)."""
     from . import file as Fi
-    reg, who, c = Path(tempfile.mkdtemp(prefix="review-selftest-registry-")), "reader-selftest-file", R.db()
-    (reg / "findings").mkdir()
     card = f"---\nid: {{}}\nstatus: candidate\nblock: 1\ncontract:\n  address: '{ADDRESS}'\n---\n"
-    for fid in ("scratch-moved-from", "scratch-shared"):
-        (reg / "findings" / f"{fid}.md").write_text(card.format(fid))
-    for issue, outcome, old, reason in (("selftest-moved", "moved", "scratch-moved-from", None), ("selftest-covered", "covered", "scratch-shared", "by scratch-shared. scratch")):
-        key = f"{issue}|{ADDRESS}"
-        R.rows()[key] = {"key": key, "src": "finding", "issue": issue, "address": ADDRESS, "old_path": f"findings/{old}.md"}
-        c.execute("INSERT INTO rows (key, src, issue, address, wave, ord, state, who, settled_at, outcome, reason) VALUES (?, 'finding', ?, ?, 1, 0, 'settled', ?, ?, ?, ?)",
-                  (key, issue, ADDRESS, who, issue, outcome, reason))
-        R.log(c, key, who, "settle", outcome)
-        S.out_dir(key).mkdir(parents=True, exist_ok=True)
-        (S.out_dir(key) / "draft.json").write_text("{}")
-        (S.out_dir(key) / "verify.json").write_text('{"model": "scratch"}')
-    stubs = {(Fi, "REGISTRY"): reg, (Fi, "WORK"): R.WORK, (Fi, "ready"): lambda *a: None, (R, "save"): lambda who: "saved",
+    stubs = {(Fi, "REGISTRY"): None, (Fi, "WORK"): R.WORK, (Fi, "ready"): lambda *a: None, (R, "save"): lambda who: "saved",
              (S, "shape"): lambda draft: ([], {}), (S, "render"): lambda *a: ("scratch-shared", card.format("scratch-shared"), {"id": "scratch-shared", "block": 1}),
              (S, "card"): lambda head, text: text, (Fi.verify_card, "stamped"): lambda text, *a: text}
     saved = {k: getattr(*k) for k in stubs}
-    try:
-        for (m, name), v in stubs.items():
-            setattr(m, name, v)
-        run(Fi.main, "--who", who)
-    finally:
-        for (m, name), v in saved.items():
-            setattr(m, name, v)
-    assert (reg / "findings" / "scratch-shared.md").exists(), "the covered row deleted the card the moved row wrote in the same run"
-    assert not (reg / "findings" / "scratch-moved-from.md").exists(), "the moved row's old card stayed"
+    for runs in ("same", "two", "alone"):  # alone: no row filed the covering card (#1570)
+        reg, who, c = Path(tempfile.mkdtemp(prefix="review-selftest-registry-")), f"reader-selftest-file-{runs}", R.db()
+        (reg / "findings").mkdir()
+        shared = "scratch-covering" if runs == "alone" else "scratch-shared"  # its own name: no earlier run's ledger line covers it
+        for fid in ("scratch-moved-from", shared):
+            (reg / "findings" / f"{fid}.md").write_text(card.format(fid))
+
+        def settled(issue, outcome, old, reason):
+            key = f"{issue}-{runs}|{ADDRESS}"
+            R.rows()[key] = {"key": key, "src": "finding", "issue": issue, "address": ADDRESS, "old_path": f"findings/{old}.md"}
+            c.execute("INSERT INTO rows (key, src, issue, address, wave, ord, state, who, settled_at, outcome, reason) VALUES (?, 'finding', ?, ?, 1, 0, 'settled', ?, ?, ?, ?)",
+                      (key, issue, ADDRESS, who, issue, outcome, reason))
+            R.log(c, key, who, "settle", outcome)
+            S.out_dir(key).mkdir(parents=True, exist_ok=True)
+            (S.out_dir(key) / "draft.json").write_text("{}")
+            (S.out_dir(key) / "verify.json").write_text('{"model": "scratch"}')
+        stubs[(Fi, "REGISTRY")] = reg
+        try:
+            for (m, name), v in stubs.items():
+                setattr(m, name, v)
+            if runs != "alone":
+                settled("selftest-moved", "moved", "scratch-moved-from", None)
+            if runs == "two":  # the moved row is filed first, alone; the covered row is settled and filed in a later run
+                run(Fi.main, "--who", who)
+            settled("selftest-covered", "covered", shared, f"by {shared}. scratch")
+            run(Fi.main, "--who", who)
+        finally:
+            for (m, name), v in saved.items():
+                setattr(m, name, v)
+        assert (reg / "findings" / f"{shared}.md").exists(), f"{runs}: the covered row deleted the card that covers it"
+        if runs != "alone":
+            assert not (reg / "findings" / "scratch-moved-from.md").exists(), f"{runs} run(s): the moved row's old card stayed"
 
 
 def removal_by_recipe():
@@ -275,6 +286,144 @@ def removal_by_recipe():
         Fi.WORK = old
 
 
+def locked_requires_clone_coverage():
+    """A locked implementation is removed only after a negative search or a confirmed runner's own issue row."""
+    from unittest.mock import patch
+    from . import recipes as RC
+    key = row("selftest-locked-coverage")
+    d, folder = ROWS[key], S.out_dir(key)
+    source = folder / "source" / ADDRESS / "Scratch.sol"
+    source.parent.mkdir(parents=True)
+    source.write_text("contract Scratch {\n"
+                      f"    bytes32 constant INITIALIZABLE_STORAGE = {RC.V5_SLOT};\n"
+                      "    function initialize() external {}\n}\n")
+    clone, richer = "0x" + "ab" * 20, "0x" + "cd" * 20
+    issue = d["row"]["issue"]
+    searched = dict(proxies_here=0, run_by_proxy=0, run_by_delegate=0, run_by_7702=0)
+
+    def rpc(method, args):
+        assert args[-1] == RC.PIN, "a clone check is not pinned"
+        if method == "eth_getStorageAt":
+            return hex(2**64 - 1)
+        if method == "eth_getBalance":
+            return "0x0"
+        assert method == "eth_getCode", method
+        return "0x00" if args[0] == ADDRESS else "0x363d3d373d3d3d363d73" + ADDRESS[2:] + "5af43d82803e903d91602b57fd5bf3"
+
+    with patch.object(RC.nf, "rpc", side_effect=rpc), patch.object(RC, "usd_of", side_effect=lambda a: 2 if a == richer else 1), \
+         patch.object(RC, "run_by") as scan, patch.object(RC, "runners") as runners, patch.object(R, "rows", return_value={}) as queue:
+        runners.return_value = []
+        for result in (None, {**searched, "run_by_delegate": 1}):
+            scan.return_value = result
+            assert RC.locked(key, d, folder)[0] is None, "missing or positive search treated as no clone"
+        scan.return_value = searched
+        assert RC.locked(key, d, folder)[0] is not None, "a completed negative search stopped qualifying"
+        runners.return_value = [(clone, "delegatecall")]
+        assert RC.locked(key, d, folder)[0] is None, "implementation removed before its clone has a row"
+        queue.return_value = {f"other-issue|{clone}": {}}
+        assert RC.locked(key, d, folder)[0] is None, "a clone's unrelated issue hides this issue"
+        queue.return_value = {f"{issue}|{clone}": {}}
+        draft = RC.locked(key, d, folder)[0]
+        assert draft and draft["copy_in_use"] == clone, "a confirmed clone with its own row should qualify"
+        runners.return_value = [(clone, "delegatecall"), (richer, "delegatecall")]
+        assert RC.locked(key, d, folder)[0] is None, "a different clone's row covers the richest runner"
+        runners.return_value = [(clone, "delegatecall")]
+        with patch.object(RC.nf, "rpc", side_effect=lambda m, a: "0x00" if m == "eth_getCode" else rpc(m, a)):
+            assert RC.locked(key, d, folder)[0] is None, "a stale runner row qualifies without code at the block"
+
+
+def sources_keep_their_names():
+    """A dossier's sources written to disk keep their original names for `source` checks (`../`, `https://`)."""
+    from unittest.mock import patch
+    from . import dossier as DS
+    from . import recipes as RC
+    files = {"../lib/x.sol": "contract X {\n    function f() external {}\n}\n",
+             "https://example.com/lib/y.sol": "contract Y {\n    function g() external {}\n}\n"}
+    folder = Path(tempfile.mkdtemp(prefix="review-selftest-sources-"))
+    with patch.object(DS.verify, "sources_of", return_value=files):
+        assert DS.write_sources(folder, ADDRESS) == sorted(files)
+        got = dict(RC.files_of(folder, ADDRESS))
+        assert sorted(got) == sorted(files), f"files_of gives {sorted(got)}, not the original names"
+        for name, text in files.items():
+            assert got[name] == text.split("\n"), f"{name}: wrong text"
+            check = {"id": "s", "source": ADDRESS, "file": name, "line": 2, "has": "function", "says": "-", "for": ["notes"]}
+            status, found = DS.verify.run_check(check, 1, {})
+            assert status == DS.verify.OK, f"a source check on {name} does not resolve: {found}"
+
+
+def set_aside_unreviewed():
+    """The unreviewed recipe sets aside only an idle row whose code both source sites say has no verified source (an
+    outage is not read as no source) and that no card, triage entry or list of copies names, in any file or case, by its
+    address or its logic's (#1301); only its stamp, with a note, settles a row unreviewed, and a requeue drops the stamp."""
+    from . import recipes as RC
+    key = row("selftest-unreviewed")
+    d, folder, old, old_get, old_corpus = {"scan": {}, **ROWS[key]}, S.out_dir(key), RC.no_source, RC.nf.http_get, RC._CORPUS
+    try:
+        RC._CORPUS = b""  # nothing names the scratch address
+        unverified, verified = (200, {"deployed_bytecode": "0x00"}), (200, {"deployed_bytecode": "0x00", "is_verified": True})
+        for sourcify, blockscout, expected in (((404, {"match": None}), unverified, True), ((200, {"match": "match"}), None, False),
+                                               ((404, {"match": None}), verified, False), ((429, None), unverified, None),
+                                               ((404, {"match": None}), (502, None), None), ((404, {"match": None}), (200, {}), None),
+                                               ((404, {"match": None}), TimeoutError("scratch"), None)):
+            def get(url, s=sourcify, b=blockscout):
+                if isinstance(answer := s if "sourcify" in url else b, Exception):
+                    raise answer
+                return answer
+            RC.nf.http_get = get
+            assert RC.no_source(ADDRESS) is expected, f"Sourcify {sourcify}, Blockscout {blockscout}: no source is {RC.no_source(ADDRESS)}"
+        for answer, fits in ((True, True), (None, False), (False, False)):
+            RC.no_source = lambda a, answer=answer: answer
+            assert bool(RC.unreviewed(key, d, folder)[0]) == fits, f"source sites answer {answer}: set aside is {not fits}"
+        RC.no_source = lambda a: True
+        for change in ({"use": {"calls_in_90_days": {"transactions": 2}}}, {"facts": {**d["facts"], "eth": 1}},
+                       {"facts": {**d["facts"], "tokens_held": ["0x" + "ab" * 20]}}, {"row": {**d["row"], "src": "review"}},
+                       {"use": {"recoveries_to_block_24_7m": {"last_block": 20_000_000}}}):
+            assert RC.unreviewed(key, {**d, **change}, folder)[0] is None, f"set aside although {change}"
+        logic = "0x" + "10c1c" * 8
+        root = Path(tempfile.mkdtemp(prefix="review-selftest-cards-"))
+        for where, text in (("findings/proxy-card.md", f"  proxy_of: '0x{logic[2:].upper()}'\n"),
+                            ("triage/pair-entry.md", f"token1: {ADDRESS.upper()}\n"), ("studies/s/results/copies/f.txt", "0x" + "ab" * 20 + "\n")):
+            (root / where).parent.mkdir(parents=True, exist_ok=True)
+            (root / where).write_text(text)
+        RC._CORPUS = RC.corpus(root)
+        assert RC.named(ADDRESS) and RC.named(logic) and RC.named("0x" + "AB" * 20) and not RC.named("0x" + "cd" * 20), "a card file not read"
+        assert RC.unreviewed(key, d, folder)[0] is None, "set aside although a triage entry of another contract names it"
+        RC._CORPUS = RC.corpus(root).replace(ADDRESS[2:].encode(), b"")
+        assert RC.unreviewed(key, {**d, "implementation": {"address": logic}}, folder)[0] is None, "set aside although a card names its logic"
+        RC._CORPUS = b""
+    finally:
+        RC.no_source, RC.nf.http_get, RC._CORPUS = old, old_get, old_corpus
+    for stamp, note in ((None, "set aside"), ("locked", "set aside"), ("unreviewed", "")):
+        (S.out_dir(key) / "stamped.json").unlink(missing_ok=True)
+        if stamp:
+            (S.out_dir(key) / "stamped.json").write_text(json.dumps({"recipe": stamp}))
+        try:
+            settle(key, "unreviewed", note)
+        except SystemExit:
+            pass
+        assert state(key) == ("taken", None), f"settled unreviewed with stamp {stamp} and note {note!r}"
+    settle(key, "unreviewed", "set aside by the scratch recipe")
+    assert state(key) == ("settled", "unreviewed"), f"the recipe's stamp and a note leave the row {state(key)}"
+    RC.requeue({key: "a scratch reason"}, WHO)
+    assert state(key) == ("todo", None) and not (S.out_dir(key) / "stamped.json").exists(), "a requeued row keeps its state or its stamp"
+
+
+def trusted_needs_a_card_recipe():
+    """A row settles trusted on a recipe's stamp only when a card recipe wrote it, never on a removal's or a set-aside's (#1301)."""
+    for stamp, expected in (("unreviewed", ("taken", None)), ("locked", ("taken", None)), (None, ("taken", None)),
+                            ("signer", ("settled", "trusted"))):
+        key = row(f"selftest-trusted-{stamp}")
+        (S.out_dir(key) / "draft.json").write_text(json.dumps({"verdict": "finding"}))
+        (S.out_dir(key) / "finding.md").write_text("a scratch card")
+        if stamp:
+            (S.out_dir(key) / "stamped.json").write_text(json.dumps({"recipe": stamp}))
+        try:
+            settle(key, "trusted", "a scratch note")
+        except SystemExit:
+            pass
+        assert state(key) == expected, f"stamp {stamp}: row is {state(key)}, expected {expected}"
+
+
 def copy_question():
     """A copy (review.rows copies) has no refuter: once its author's draft exists it settles as a question with a note,
     as it settles trusted or removed; with no draft or no note it settles nothing, and a row that is no copy still waits
@@ -295,12 +444,105 @@ def copy_question():
         assert state(key) == expected, f"{name}: row is {state(key)}, expected {expected}"
 
 
+def redone_recipe_needs_a_new_stamp():
+    """A card recipe's row that is reopened or requeued loses the recipe's stamp: settling it trusted again waits for a
+    recipe to stamp it again, so a reader's redo never settles on the old stamp with no refuter (#1415)."""
+    stale = []
+    for how in ("reopen", "requeue"):
+        key = row(f"selftest-restamp-{how}")
+        out = S.out_dir(key)
+        (out / "draft.json").write_text(json.dumps({"verdict": "finding"}))
+        (out / "finding.md").write_text("a scratch card")
+        (out / "stamped.json").write_text(json.dumps({"recipe": "signer"}))
+        settle(key, "trusted", "a scratch recipe card")
+        assert state(key) == ("settled", "trusted"), state(key)
+        if how == "reopen":
+            T.reopen(key, WHO, "a scratch reopen")
+        else:
+            held = R.HELD / R.key_dir(key) / "out" / "stamped.json"  # the copy save() keeps for a fresh clone
+            held.parent.mkdir(parents=True, exist_ok=True)
+            held.write_text(json.dumps({"recipe": "signer"}))
+            R.cmd_requeue(R.argparse.Namespace(keys=key, who=WHO, note="a scratch requeue"))
+            if held.exists():
+                stale.append("requeue: the held copy of the stamp survives, so a fresh clone's load restores it")
+            R.db().execute("UPDATE rows SET state = 'taken', who = ? WHERE key = ?", (WHO, key))  # a reader takes it again
+        try:
+            settle(key, "trusted", "a scratch redo")
+        except SystemExit:
+            pass
+        if state(key) != ("taken", None):
+            stale.append(f"{how}: settled {state(key)} on the old recipe stamp")
+            continue
+        (out / "stamped.json").write_text(json.dumps({"recipe": "signer"}))
+        settle(key, "trusted", "stamped again")
+        assert state(key) == ("settled", "trusted"), f"{how}: a new stamp leaves the row {state(key)}"
+    assert not stale, "; ".join(stale)
+
+
+def recipes_defer_unestablished_ownership():
+    """Positive and unknown value must defer, rather than treating a missing value as zero."""
+    from unittest.mock import patch
+    from . import recipes as P
+
+    for name in ("shortcut", "signer"):
+        for usd in (1, None, "missing"):
+            key = row(f"selftest-whose-{name}-{usd}")
+            d, folder = ROWS[key], S.out_dir(key)
+            d["facts"]["value_usd"] = usd
+            if usd == "missing":
+                del d["facts"]["value_usd"]
+            R.db().execute("UPDATE rows SET state = 'todo', who = NULL WHERE key = ?", (key,))
+            with patch.object(P, "prepare", return_value=(d, folder)):
+                for dry in (True, False):
+                    result = P.one(name, key, WHO, dry=dry)
+                    assert result.startswith("rejected: whose:"), result
+                    assert state(key) == ("todo", None), state(key)
+                    assert not list(folder.iterdir()), "a deferred row must have no draft or recipe stamp"
+
+
+def recipes_file_zero_value_without_whose():
+    """Both recipes retain the old zero-value draft and file it with no ownership judgment (#2296)."""
+    from unittest.mock import patch
+    from . import recipes as P, signer as SG, file as Fi
+
+    for name, module, reader, pattern in (("shortcut", P, "unqualified_shortcut", "PQ-19"),
+                                          ("signer", SG, "unqualified_signer", "PQ-17")):
+        key = row("selftest-zero-" + name)
+        d, folder = ROWS[key], S.out_dir(key)
+        legacy = finding_draft(P.RECIPES[name][0], pattern, whose=None)
+        with patch.object(module, reader, return_value=(legacy, "fits")), \
+             patch.object(P, "prepare", return_value=(d, folder)):
+            assert P.one(name, key, WHO, dry=True).startswith("fits:")
+            draft, why = P.RECIPES[name][1](key, d, folder)
+        assert draft is not None, why
+        assert draft["whose"] is None
+        submit(key, draft)
+        (folder / "stamped.json").write_text(json.dumps({"recipe": name}))
+        settle(key, "trusted", "zero-value recipe card")
+        who = WHO + "-zero-" + name
+        R.db().execute("UPDATE rows SET who = ? WHERE key = ?", (who, key))
+        (folder / "verify.json").write_text('{"model": "scratch"}')
+        registry = Path(tempfile.mkdtemp(prefix="review-selftest-zero-"))
+        (registry / "findings").mkdir()
+        with patch.object(Fi, "REGISTRY", registry), patch.object(Fi, "WORK", R.WORK), \
+             patch.object(Fi, "ready", return_value=None), patch.object(R, "save", return_value="saved"), \
+             patch.object(Fi.verify_card, "stamped", side_effect=lambda text, *a: text):
+            run(Fi.main, "--who", who)
+        cards = list((registry / "findings").glob("*.md"))
+        assert len(cards) == 1, cards
+        card = Fi.yaml.safe_load(cards[0].read_text().split("---", 2)[1])
+        assert card["status"] == "confirmed", card["status"]
+        assert card["value"]["usd"] == 0 and card["value"].get("whose") is None, card["value"]
+
+
 def main():
     scratch()
     failed = []
     for test in (settled_before_second_refuter, reopened_keeps_refutation, submit_keeps_related, submit_reads_verification_live,
                  clean_leaves_no_pointer, submit_needs_the_row_held, covered_by_a_filed_card, file_keeps_a_card_it_never_filed,
-                 file_keeps_a_card_it_just_wrote, removal_by_recipe, copy_question):
+                 file_keeps_a_card_it_just_wrote, removal_by_recipe, locked_requires_clone_coverage, set_aside_unreviewed, trusted_needs_a_card_recipe, copy_question,
+                 redone_recipe_needs_a_new_stamp, recipes_defer_unestablished_ownership, recipes_file_zero_value_without_whose,
+                 sources_keep_their_names):
         try:
             test()
             print(f"ok    {test.__name__}")

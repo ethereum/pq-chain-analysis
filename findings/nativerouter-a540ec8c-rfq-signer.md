@@ -4,8 +4,7 @@ format: 2
 title: Native RFQ router accepts ECDSA quote signatures a quantum attacker could forge
 status: confirmed
 severity: MEDIUM
-justification: Router trusts one ECDSA signer set; owner can only rotate keys, so the fix is a new post-quantum
-  router deployment.
+justification: Quotes are ECDSA only; the owner can rotate signers or sweep the router, not change the scheme, so a new router.
 category: quantum-exposure
 pattern: PQ-4
 study: top-callers-classification
@@ -21,6 +20,7 @@ contract:
   admin: '0x83fc28e6962e41e38f7854308eff827e3f6b906b'
 value:
   usd: 0
+  whose: users
   basis: held
 activity:
   txs_90d: 13621
@@ -62,7 +62,7 @@ checks:
   file: src/NativeRouter.sol
   line: 175
   has: function setSigner(address signer, bool isSigner) public onlyOwner {
-  says: Owner can only set signer addresses on the router.
+  says: Owner can set signer addresses on the router, not the signature scheme.
   for:
   - action
   - evidence-2
@@ -75,6 +75,32 @@ checks:
   says: Owner can pause the router.
   for:
   - action
+- id: c9
+  source: '0xa540ec8c73322200d68e1b86c471a5c850854f22'
+  file: src/NativeRouter.sol
+  line: 151
+  has: function refundETH(address recipient, uint256 amount) public payable onlyOwner nonReentrant {
+  says: Owner can send out any ETH the router itself holds.
+  for:
+  - justification
+  - notes
+- id: c10
+  source: '0xa540ec8c73322200d68e1b86c471a5c850854f22'
+  file: src/NativeRouter.sol
+  line: 163
+  has: function refundERC20(address token, address recipient, uint256 amount) public payable onlyOwner nonReentrant {
+  says: Owner can send out any ERC20 the router itself holds.
+  for:
+  - justification
+  - notes
+- id: whose
+  source: '0xa540ec8c73322200d68e1b86c471a5c850854f22'
+  file: src/NativeRouter.sol
+  line: 118
+  has: NativeRFQPool(payable(quote.pool)).tradeRFQT(effectiveSellerTokenAmount, quote);
+  says: the router hands the verified quote to the pool, which settles the trade from its own funds
+  for:
+  - whose
 sources:
 - study: top-callers-classification
   who: hand classification (Claude Opus agents reading verified source and bytecode)
@@ -88,7 +114,19 @@ sources:
   by: ai-assisted
   verdict: confirmed
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "CPerezz:01a257fe, Claude (Anthropic)"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: tradeRFQT (NativeRouter.sol:69-118) needs ECDSA.recover (l.283) to hit signers (l.285), pool l.235 needs ECDSA quote.signer, pool pays from treasury vault (l.208); no ERC-1271 path; owner has no scheme change."
+  claims: "7412a662338f60c99f7c1a83c7eb99a6475e028b22d8104fdb190c1e2dd3e327"
+- who: "skylenet:T-01a26d6e-b342-73c9-916e-f51c5f3dc32d, DeepSeek"
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: whose=users holds: the router hands the verified quote to the pool, which settles the trade from its own funds, and the new check re-ran ok at the block; the rest of the card is unchanged and its checks re-ran ok."
+  claims: "31448fe1e26f3f5f4b3e424cc2f5ce864a4f304a667f8bd313bdcd8c30f34df9"
 related: []
 ---
 
@@ -106,7 +144,7 @@ This NativeRouter runs RFQ trades against whitelisted pools if ECDSA recovers a 
 
 ### Mechanism
 
-NativeRouter.tradeRFQT (line 69) requires isNativePools[quote.pool] (line 78) and calls _verifyRFQSignature (line 80). That function builds an EIP-712 digest over the quote and widget fee and calls ECDSA.recover(digest, quote.widgetFeeSignature) (line 283), which uses ecrecover (ECDSA.sol line 139); the recovered address must be in signers (line 285). The router then transfers the seller token to the pool's treasury (the CreditVault) and calls NativeRFQPool.tradeRFQT (line 118), where _verifyPMMSignature (NativeRFQPool.sol line 235) requires quote.signer == ECDSA.recover(digest, quote.signature) before the pool pays the taker from the vault. The owner can rotate signers via setSigner (line 175) and pause (line 194) but cannot change the scheme.
+NativeRouter.tradeRFQT (line 69) requires isNativePools[quote.pool] (line 78) and calls _verifyRFQSignature (line 80). That function builds an EIP-712 digest over the quote and widget fee and calls ECDSA.recover(digest, quote.widgetFeeSignature) (line 283), which uses ecrecover (ECDSA.sol line 139); the recovered address must be in signers (line 285). The router then transfers the seller token to the pool's treasury (the CreditVault) and calls NativeRFQPool.tradeRFQT (line 118), where _verifyPMMSignature (NativeRFQPool.sol line 235) requires quote.signer == ECDSA.recover(digest, quote.signature) before the pool pays the taker from the vault. The owner can rotate signers via setSigner (line 175), pause (line 194), and sweep what the router itself holds with refundETH (line 151) and refundERC20 (line 163); the router holds no ETH and about 0.002 USDT at the block, so these move nothing material. Nothing lets the owner change the signature scheme, so the fix is a new router and pools that the owner and the market makers move to.
 
 ### Checks
 
@@ -118,3 +156,4 @@ NativeRouter.tradeRFQT (line 69) requires isNativePools[quote.pool] (line 78) an
 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-13: whose: users (task #2283).

@@ -253,6 +253,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: verifyOrder (AvantMintingV2.sol:390-391) checks ECDSA against the benefactor or its delegated signer; roles, 5,000 avETH limits, WETH and avETH minters(this) read at the block show it live"
   claims: "ae2d8f8635b13c92e66920768051d0c29c0b3911aeed599a345c9b0ee6e95364"
+- who: "skylenet:T-01a2634b-b3f1-7685-a800-e7ef96381b10, Z.ai GLM"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: verifyOrder offers an EIP712 type (ECDSA to the benefactor or an accepted delegate) and an EIP1271 type; the delegated signer has no ERC-1271 path, so the rotation notice applies; roles held and limits non-zero at the block"
+  claims: "ae2d8f8635b13c92e66920768051d0c29c0b3911aeed599a345c9b0ee6e95364"
 related: []
 ---
 

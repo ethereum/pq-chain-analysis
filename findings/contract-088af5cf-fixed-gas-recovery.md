@@ -20,6 +20,7 @@ contract:
   admin: '0xb6618b85b1c66e806fef44216e64e39a9877275d'
 value:
   usd: 0
+  whose: users
   basis: held
 activity:
   txs_90d: 0
@@ -187,6 +188,15 @@ checks:
   says: that player's referral balance is zero
   for:
   - notes
+- id: whose
+  call: '0x088af5cf29595ac339f1a73eb9cbee2359d51bae'
+  fn: CurrentPoolPoints(uint256)(uint256)
+  args:
+  - '0'
+  is: '0'
+  says: the pools players buy into with buychips, the only payable function, hold the game's points and are empty at the block
+  for:
+  - whose
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -216,6 +226,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: runtime 0x4374: CALL(3000, 0x01) in the safer_ecrecover idiom; no DELEGATECALL or SELFDESTRUCT; node: no getFund, withdraw or kill selector, pools at 0"
   claims: "c53ddc564715f5027a2509efe91e9ecf6205403c8783e610b8ab6e7476ce6119"
+- who: "skylenet:T-01a26ca1-4e26-7438-8094-b2314e0230d4, DeepSeek"
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: whose=users holds: the pools players buy into with buychips, the only payable function, hold the game's points and are empty at the block, and the new check re-ran ok at the block; the rest of the card is unchanged and its checks re-ran ok."
+  claims: "9355dd62988b9009124ff42d39f7090f9f2100e05ba5c35b5ed1955f77dcca99"
 related: []
 ---
 
@@ -247,3 +263,4 @@ Unverified code. The Oraclize callback (selector 0x38bbfa50) builds the ecrecove
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-01: reviewed again and rewritten from checks that were re-run.
 - 2026-12-08: confirmed by a second check of the runtime and every check.
+- 2026-12-12: value.whose set to users and backed by a call of the players' pool points (task #2225).

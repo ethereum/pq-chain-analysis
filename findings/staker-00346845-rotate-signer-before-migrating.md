@@ -180,6 +180,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Verified source and live reads settle it: bare-ecrecover against the stored admin (line 453), owner-only changeAdmin, admin key codeless but live (123 txs), contract not paused."
   claims: "c618b188e75cf0037734926a5fe6289e3f98b69e18bfe3d7001b18741e0da770"
+- who: "skylenet:T-01a263b9-2513-7346-b018-a851701e4933, Z.ai GLM"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: collectRewardsBy requires the stored admin key's bare-ecrecover signature (sigcheck, ecdsa), changeAdmin is owner-only with the owner and admin live codeless accounts, no ERC-1271 or meta-transaction path exists, and the paused flag and reward token re-read at the block."
+  claims: "c618b188e75cf0037734926a5fe6289e3f98b69e18bfe3d7001b18741e0da770"
 related: []
 ---
 

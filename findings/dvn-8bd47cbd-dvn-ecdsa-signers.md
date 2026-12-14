@@ -141,6 +141,15 @@ checks:
 - {"id": "uln-config", "call": "0xc02ab410f0734efa3f14628780e6e695156024c2", "data": "0x43ea4fa900000000000000000000000058538e6a46e07434d7e7375bc268d3cb839c0133000000000000000000000000000000000000000000000000000000000000769f", "is": "0x0000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000003000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000c000000000000000000000000000000000000000000000000000000000000001200000000000000000000000000000000000000000000000000000000000000002000000000000000000000000589dedbd617e0cbcb916a9223f4d1300c294236b0000000000000000000000008bd47cbd47980cc6f3f8451fa7586548014b10db0000000000000000000000000000000000000000000000000000000000000003000000000000000000000000380275805876ff19055ea900cdb2b46a94ecf20d000000000000000000000000394fe81886baf6e2d5bee37ffa24b07133c320c6000000000000000000000000a59ba433ac34d2927232918ef5b2eaafcf130ba5", "says": "ReceiveUln302 getUlnConfig for 0x58538e6a and eid 30367 lists this DVN as required", "for": ["what", "notes"]}
 - {"id": "same-signer", "call": "0xf9d2c0915cac4c75b7ae359089333c8ac258e12c", "fn": "isSigner(address)(bool)", "args": ["0x6a2fd45c6d6070ed25e5cd7d7142b9a54afeba5a"], "is": true, "says": "the same key signs for DVN 0xf9d2c091", "for": ["notes"]}
 - {"id": "admin-role", "call": "0x8bd47cbd47980cc6f3f8451fa7586548014b10db", "fn": "hasRole(bytes32,address)(bool)", "args": ["0xa49807205ce4d355092ef5a8a18f56e8913cf4a201fbe287825b095693c21775", "0xb52fa54fc261398058c3ac7b8dd442d7d8b9f0b6"], "is": true, "says": "the deployer 0xb52fa54f holds ADMIN_ROLE", "for": ["notes"]}
+- id: withdraw-token
+  source: '0x8bd47cbd47980cc6f3f8451fa7586548014b10db'
+  file: contracts/Worker.sol
+  line: 127
+  has: 'function withdrawToken(address _token, address _to, uint256 _amount) external onlyRole(ADMIN_ROLE) {'
+  says: admins can withdraw any token or native ETH from the DVN
+  for:
+  - justification
+  - notes
 sources:
 - who: "parithosh:01a257b2-5f1e"
   date: 2026-12-09
@@ -153,6 +162,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: MultiSig.sol:94-108 recovers signers with ECDSA.tryRecover/ecrecover; the quorum and committee are 1 key, and ENAOFTAdapter's config for eid 30367 requires this DVN"
   claims: "a20891a5ad1c1c65e84fac6c4fce75312c9b30250ba2d05cb30b599354393279"
+- who: "CPerezz:01a257fe, Claude (Anthropic)"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: quorum()=1, signerSize()=1, ecrecover path and open quorumChangeAdmin verified; live-execute tx at block 26,585,815 and ReceiveUln302 config requiring this DVN settle liveness."
+  claims: "443966e3bc2cce02abab643b02dfd1c8483f4eb557add04f5f68b3e4da6e5ea1"
 related: []
 ---
 
@@ -184,7 +199,7 @@ Anyone may call quorumChangeAdmin (DVN.sol line 137); it checks expiration, targ
 - quorum() = 1 and signerSize() = 1 at block 26,588,000; the signer is 0x6a2fd45c6d6070ed25e5cd7d7142b9a54afeba5a.
 - execute (selector 0xb143044b) is live: XATU traces show it called in blocks 26,258,000 to 26,588,000; example 0x2d1f8e09590af6c049ce08206d2adefca3449df616823a1c4f48438b91cb6f7c.
 - The signer's nonce is 0, but every execute carries its signature, from which its public key follows.
-- Ruled out: no proxy; the DVN holds no funds; the funds sit in the OApps that require it.
+- Ruled out: no proxy. The DVN held 0 ETH at block 26,588,000 and the explorer lists no tokens for it; other tokens were not read one by one. Admins can move any ETH or token out with withdrawToken (Worker.sol line 127); the users' funds sit in the OApps that require it, and the fix is a new DVN the OApps point at.
 
 - Second reading: 0x58538e6a receives eid 30367 through ReceiveUln302 0xc02ab410, whose config requires this DVN; the deployer 0xb52fa54f holds ADMIN_ROLE; nothing read names the team.
 

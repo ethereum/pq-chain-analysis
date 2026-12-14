@@ -21,6 +21,7 @@ contract:
   upgradeable: 'no'
 value:
   usd: 0
+  whose: users
   basis: held
 activity:
   txs_90d: 0
@@ -65,6 +66,54 @@ checks:
   says: Signer rotation is self-only and sets addresses.
   for:
   - evidence-3
+- id: x1
+  source: '0x006e1248be5e40b4a4e7099397719df7ab872de7'
+  file: contracts/uln/dvn/DVN.sol
+  line: 210
+  has: (bool success, bytes memory rtnData) = param.target.call(param.callData);
+  says: execute makes an arbitrary call from the DVN
+  for:
+  - notes
+- id: x2
+  source: '0x006e1248be5e40b4a4e7099397719df7ab872de7'
+  file: contracts/uln/dvn/DVN.sol
+  line: 227
+  has: function withdrawFeeFromUlnV2(address _lib, address payable _to, uint256 _amount) external onlyRole(ADMIN_ROLE) {
+  says: Admin can withdraw collected fees from a V2 library
+  for:
+  - notes
+- id: x3
+  source: '0x006e1248be5e40b4a4e7099397719df7ab872de7'
+  file: contracts/uln/dvn/DVN.sol
+  line: 193
+  has: (bool sigsValid, ) = verifySignatures(hash, param.signatures);
+  says: execute also requires a valid signer quorum on each instruction
+  for:
+  - notes
+- id: x4
+  source: '0x006e1248be5e40b4a4e7099397719df7ab872de7'
+  file: contracts/uln/dvn/DVN.sol
+  line: 137
+  has: function quorumChangeAdmin(ExecuteParam calldata _param) external {
+  says: The signer quorum alone can grant the admin role
+  for:
+  - notes
+- id: x5
+  source: '0x006e1248be5e40b4a4e7099397719df7ab872de7'
+  file: contracts/Worker.sol
+  line: 127
+  has: function withdrawToken(address _token, address _to, uint256 _amount) external onlyRole(ADMIN_ROLE) {
+  says: The admin can withdraw any token or ETH the DVN holds
+  for:
+  - notes
+- id: x6
+  source: '0x006e1248be5e40b4a4e7099397719df7ab872de7'
+  file: contracts/Worker.sol
+  line: 117
+  has: function withdrawFee(address _lib, address _to, uint256 _amount) external onlyRole(ADMIN_ROLE) {
+  says: The admin can withdraw collected fees from a message library
+  for:
+  - notes
 - id: q
   source: '0x006e1248be5e40b4a4e7099397719df7ab872de7'
   file: contracts/uln/dvn/MultiSig.sol
@@ -81,6 +130,15 @@ checks:
   says: Recovered signer must be in the committee.
   for:
   - evidence-1
+- id: whose
+  call: '0xca11bde05977b3631167028862be2a173976ca11'
+  fn: getEthBalance(address)(uint256)
+  args:
+  - '0x006e1248be5e40b4a4e7099397719df7ab872de7'
+  is: '0'
+  says: the DVN holds no ETH at the block, so the money at stake is in the OApps whose messages its quorum verifies
+  for:
+  - whose
 sources:
 - study: top-callers-classification
   who: hand classification (Claude Opus agents reading verified source and bytecode)
@@ -94,7 +152,19 @@ sources:
   by: ai-assisted
   verdict: confirmed
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "CPerezz:01a257fe, Claude (Anthropic)"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: quorumChangeAdmin (DVN.sol:137-160) grants ADMIN_ROLE on a verifySignatures quorum (ecrecover, MultiSig.sol:104); execute and withdrawals need that role; no pause guard applies; dormant stated."
+  claims: "dbcb373356b33773482c1926048b64f92ad9c7a96d10d5d0555f5158865b6037"
+- who: "skylenet:T-01a26d6e-b342-73c9-916e-f51c5f3dc32d, DeepSeek"
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: whose=users holds: the DVN holds no ETH at the block, so the money at stake is in the OApps whose messages its quorum verifies, and the new check re-ran ok at the block; the rest of the card is unchanged and its checks re-ran ok."
+  claims: "1b88f9675a2d272577dac74a2c6879c92c349e3511488bfe5305f894d8059424"
 related: []
 ---
 
@@ -117,9 +187,11 @@ MultiSig.verifySignatures (lines 93-112) requires signatures.length == quorum*65
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999.
-- Ruled out: Contract holds no funds itself; funds sit in the OApps that require it.
+- Holdings: it holds 0 ETH at the block (eth_getBalance); the explorer lists no tokens for it now; other tokens were not read. A DVN is built to collect fees, not to hold deposits.
+- Exits: withdrawToken (Worker.sol line 127, ADMIN_ROLE) sends any token or ETH the DVN itself holds, no quorum needed; withdrawFee (Worker.sol line 117, ADMIN_ROLE) and withdrawFeeFromUlnV2 (DVN.sol line 227, ADMIN_ROLE) similarly pull only collected fees from a message library, admin alone. execute (DVN.sol line 176) needs ADMIN_ROLE and also a quorum of signatures over each instruction (lines 190-195) before its arbitrary call (line 210). The admin role itself can be granted by the quorum alone through quorumChangeAdmin (line 137, signatures checked at line 150), so forged signer keys can reach every exit above by first replacing the admin. No transactions touched this DVN in the 90 days to the block, so the path is dormant, not closed: no guard (pause, cap, end time) was found disabling it. The fix is a new DVN that OApps and defaults point to; the signer quorum and admin both act on the old one. OApp funds sit in the OApps, not here.
 
 ### History
 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-13: whose: users (task #2283).

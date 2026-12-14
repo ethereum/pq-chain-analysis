@@ -183,6 +183,14 @@ checks:
   says: Wormhole's NTT deployment file lists this address as the general purpose governance contract on Ethereum (chain 2)
   for:
   - project
+- id: team-source
+  source: '0x23fea5514dfc9821479fbe18ba1d7e1a61f6ffcf'
+  file: src/wormhole/Governance.sol
+  line: 59
+  has: https://github.com/wormhole-foundation/wormhole
+  says: the verified source follows the Wormhole governance packet standard of the wormhole-foundation repository
+  for:
+  - project
 sources:
 - who: "skylenet:T-01a260b2-1ae4-70b5-80bc-56e07cfd48bd"
   date: 2026-12-10
@@ -195,6 +203,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every check holds: performGovernance runs any call on a guardian-verified VAA with no delay, the contract owns the four NTT managers and holds W's default admin role, and the AAVE manager is an upgradeable locking manager. No other card covers this address."
   claims: "8562341a34b02db00d20e218403f36f93aa54da6638de488c76990eddf2aa02c"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-12
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every check passes at the block; the new team checks back contract.project from the verified source or the chain, and the card is otherwise unchanged."
+  claims: "6224794ba6f87fd04bb147c952915e29978fa5a73f5f47a77a1bbc6b93438570"
 related:
 - wormhole-98f3c9e6-guardian-signatures
 ---
@@ -234,3 +248,4 @@ performGovernance(vaa) calls parseAndVerifyVM (line 119) on the core contract 0x
 
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26600000.
 - 2026-12-10: second reading for #1389; MEDIUM kept. The core contract is upgradeable, not immutable (only its address is fixed here); unbacked claims on transceivers and two managers' holdings dropped; the AAVE manager's code and mode checked.
+- 2026-12-12: team name checked for #2049: wormhole kept, backed by the verified source (src/wormhole/Governance.sol line 59, the wormhole-foundation governance standard).

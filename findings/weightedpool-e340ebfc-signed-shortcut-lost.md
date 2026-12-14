@@ -192,6 +192,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: permit recovers with plain ecrecover and requires the recovered address to equal the owner named in the call (EOASignaturesValidator.sol 88-91), approve sets the caller's own allowance (ERC20.sol 148-151), no ERC-1271 branch exists, and the pool is live with 8.86 tokens outstanding"
   claims: "0a80c8c0439ca15ef72a99749d3af4300e2da1c047cbf5595ce4d27582decb5f"
+- who: "parithosh:01a25f3a-cd7a, GLM"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: checks re-ran clean: permit recovers with plain ecrecover and must equal the owner named (EOASignaturesValidator.sol:88,91), no 1626ba7e selector, and direct approve (ERC20.sol:148) survives real code"
+  claims: "0a80c8c0439ca15ef72a99749d3af4300e2da1c047cbf5595ce4d27582decb5f"
 related: []
 ---
 

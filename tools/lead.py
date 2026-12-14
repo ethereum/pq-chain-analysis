@@ -274,6 +274,15 @@ def stalled(issues: list[dict], comments: list[dict], prs: dict, now: dt.datetim
         mine = [(k, p) for k, p in prs.items() if (p["author"] in i["assignees"] and names(p["title"])) or k in said]
         if any(p["state"] == "open" for _, p in mine):
             continue  # its work waits in a pull request: the gate's answer or untasked() says on whom
+        if theirs and UNPUSHED.search(theirs[-1]["body"] or ""):  # the lead opens it from the holder's patch, as its own (#1673)
+            opened = sorted(k for k, p in prs.items() if p["author"] not in i["assignees"] and re.search(rf"#{n}\b", p["title"])
+                            and p["created_at"] > theirs[-1]["at"])
+            if any(prs[k]["state"] == "open" for k in opened):
+                continue
+            if opened and all(prs[k].get("merged_at") for k in opened):
+                out.append(f"task #{n} ({who}): its holder's work is merged as {', '.join(f'#{k}' for k in opened)}: close it, "
+                           "or say what is left")
+                continue
         acts = [c["at"] for c in theirs] + [p["created_at"] for k, p in mine if k not in said]
         last = max(acts, default=i["created_at"])
         merged = [k for k, p in mine if p.get("merged_at") and (p["created_at"] == last or (theirs and last == theirs[-1]["at"] and k in said))]
@@ -980,6 +989,13 @@ def selftest() -> int:
     assert "swarm:stale" in got[6], "unpushed work quiet six hours reaches stale and release like any other (parithosh's reading of #835)"
     assert "nobody took it" in got[7], "a ready task nobody took in 12 hours; one 2 hours old is not due; one created long ago but " \
         "readied an hour ago is not due (parithosh's reading of #835); a pull request the holder names or opened, still open, waits elsewhere"
+    patch = [{"issue": 1544, "login": "p", "at": hour(17), "body": ready}]
+    lead_pr = lambda state: {99: {"author": "CPerezz", "title": "confirm: 3 entries (#1544)", "created_at": hour(18), "state": state,
+                                  **({"merged_at": hour(19)} if state == "closed" else {})}}
+    assert stalled([claimed(1544)], patch, lead_pr("closed"), now9) == [
+        "task #1544 (@p): its holder's work is merged as #99: close it, or say what is left"], \
+        "the lead's merged pull request from the holder's patch is not unpushed work (#1673)"
+    assert not stalled([claimed(1544)], patch, lead_pr("open"), now9), "the lead's open pull request from the patch waits elsewhere"
     lane9 = [{"number": 90, "title": "Lane reader-32: 100 rows of review/", "labels": ["swarm:claimed"], "assignees": ["p"], "created_at": hour(8)}]
     talk9 = [{"issue": 90, "login": "p", "at": hour(9), "body": "Working the lane."}]
     assert not stalled(lane9, talk9, {97: {"author": "p", "title": "review: reader-32 batch 3, 40 rows", "created_at": hour(19), "state": "open"}},

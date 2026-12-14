@@ -12,8 +12,9 @@ as_of: 2026-11-18
 block: 26438999
 contract:
   address: '0x31f8179866f10b87f08a956c14c5a377c83efb1a'
-  code: bytecode
-  code_url: https://etherscan.io/address/0x31f8179866f10b87f08a956c14c5a377c83efb1a#code
+  name: "UpstreamCollectiveToken"
+  code: verified
+  code_url: https://etherscan.io/address/0x04a8db7456603af18bcc19a4eaaf28839e8cef27#code
   proxy_of: '0x04a8db7456603af18bcc19a4eaaf28839e8cef27'
   copies: 27
   family: 524c172f14a70643c7c92ba0d0aaaf40
@@ -140,6 +141,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: isValidSignature body at 0xe55 recovers via the ecrecover call at 0x268b and reverts 'Invalid signer' unless slot 0x1fa member flag; addMember/removeMember owner-only; owner Safe 1-of-4; name Dotarium"
   claims: "c1c49f67cf4bdd0a504d78c018130aaa4573720cc19b2c5f3448d7c7d6ac04cd"
+- who: "skylenet:T-01a26bac-af94-7449-be75-3f3557f17c7c, Z.ai GLM"
+  date: 2026-12-12
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: isValidSignature's ECDSA-member check, the owner-gated addMember/removeMember, the 1-of-4 Safe owner and the unpaused state are all checked at the block"
+  claims: "2e70aa1ade37147e19a33a3ea03645caf688911c856cd06b7359e76e51a482be"
 related: []
 ---
 
@@ -156,7 +163,7 @@ The Dotarium collective token answers signature requests for itself by recoverin
 
 ### Mechanism
 
-The address is an EIP-1967 proxy; its implementation is unverified, read from bytecode. isValidSignature(bytes32,bytes) (selector 0x1626ba7e, body at 0x0e55) requires a 65-byte signature, splits it and calls the ecrecover precompile with all remaining gas (0x25e0 to 0x26a1), then reads the members mapping (slot 0x1fa) for the recovered address and reverts with "Invalid signer" when it is false; otherwise it returns 0x1626ba7e. addMember (0x1e0d) and removeMember (0x0da6) require msg.sender to equal the owner in slot 0x97 ("Ownable: caller is not the owner") and the contract not to be paused (slot 0x1fe, "Pausable: paused"), emit MemberAdded or MemberRemoved and set or clear the member flag. At block 26,438,999 the owner is a Safe 1.3.0 with threshold 1 and four owners, and paused() is false.
+The address is an EIP-1967 proxy; its implementation was read from bytecode. isValidSignature(bytes32,bytes) (selector 0x1626ba7e, body at 0x0e55) requires a 65-byte signature, splits it and calls the ecrecover precompile with all remaining gas (0x25e0 to 0x26a1), then reads the members mapping (slot 0x1fa) for the recovered address and reverts with "Invalid signer" when it is false; otherwise it returns 0x1626ba7e. addMember (0x1e0d) and removeMember (0x0da6) require msg.sender to equal the owner in slot 0x97 ("Ownable: caller is not the owner") and the contract not to be paused (slot 0x1fe, "Pausable: paused"), emit MemberAdded or MemberRemoved and set or clear the member flag. At block 26,438,999 the owner is a Safe 1.3.0 with threshold 1 and four owners, and paused() is false.
 
 ### Checks
 

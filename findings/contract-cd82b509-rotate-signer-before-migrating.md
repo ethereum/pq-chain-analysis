@@ -41,9 +41,14 @@ checks:
 - id: delegate-target
   bytecode: "0xcd82b509a099b69e612ebc8c20bbe9f900b17402"
   has: "3500b5a7b73d691b32cec7bb7346dc16e78808a3"
-  absent: "360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc"
-  says: the runtime delegates to 0x3500b5a7 fixed in code, with no EIP-1967 slot
-  for: [what, evidence-1, upgradeable, admin]
+  says: the runtime delegates to 0x3500b5a7 fixed in code
+  for: [what, evidence-1]
+- id: no-eip1967-slot
+  bytecode: "0xcd82b509a099b69e612ebc8c20bbe9f900b17402"
+  has: "360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc"
+  absent: true
+  says: the runtime holds no EIP-1967 implementation-slot constant
+  for: [upgradeable, admin]
 - id: eip712
   bytecode: "0x3500b5a7b73d691b32cec7bb7346dc16e78808a3"
   has: "60015afa"
@@ -90,6 +95,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: every claim is backed: the proxy runtime carries the implementation address fixed in code with no EIP-1967 slot, the verified EngineBlox source shows the raw-ecrecover compare to the signed signer, and updateWallet plus the msg.sender direct path back the action"
   claims: "c66e9b6530c71459bf70a4be31515adffa95682ae67b9237cfc65cb29d508037"
+- who: "skylenet:T-01a2633e-06a3-75ad-983c-ed17f7faef1c, Z.ai GLM"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: EngineBlox recovers with raw ecrecover compared to the signed signer (source line 1985), and the proxy runtime holds no EIP-1967 slot constant, so the delegation cannot be retargeted"
+  claims: "c74a56e50118874efb3514c008df7753c8aa363a0fc6475f58c3e77b11e08b11"
 related: []
 ---
 
@@ -119,3 +130,5 @@ The account's runtime pushes the implementation address as a constant and delega
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-10: established the hard-wired delegatecall to 0x3500b5a7, the raw-ecrecover compare and the re-key path from the implementation's verified source; the standalone-hook frame became a per-user basic account proxy.
+- 2026-12-11: the no-EIP-1967-slot claim now rests on a boolean absence check (the old `absent` held a hex string that
+  the tool ignored) and re-ran clean at the block (task #1649).

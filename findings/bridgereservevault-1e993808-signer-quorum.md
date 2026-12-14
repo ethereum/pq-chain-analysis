@@ -4,7 +4,7 @@ format: 2
 title: Reserve vault pays vouchers on two stored signers' ECDSA signatures
 status: confirmed
 severity: MEDIUM
-justification: Forged signer keys pay the pool out to any address; immutable, so the fix is a new vault users move to.
+justification: Forged signer keys pay the pool out to any address; the fix is a new vault the owner moves users to.
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -177,6 +177,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: _verifyThreshold needs two ordered stored signers via ecrecover; release pays from the pool; paused now, owner can unpause; no proxy slot or upgrade function"
   claims: "0be5fbfd0b6e1f5e22176c4327470976bc1b17edbae786a9c1b128b26210bb73"
+- who: "skylenet:T-01a26350-4ead-768b-b064-36c83e0a898a, GLM"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Source and node agree: release pays the pool on two stored signers' ecrecover signatures; the vault is paused, empty and immutable, so the fix is a new deployment."
+  claims: "446c96963e4c8a11929306bffd76841cf74a1345221d901a1f1e7a06e844b200"
 related: []
 ---
 

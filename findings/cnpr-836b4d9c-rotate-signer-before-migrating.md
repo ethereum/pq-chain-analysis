@@ -223,6 +223,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: CNPR: signed mints need stored adminSigner; dormant (phase 0, setPhase reopens); owner/admin can setAdminSigner. Checks back each part. PQ-17 INFORMATIONAL."
   claims: "fa7c54c0718c93c3d77cd4ad22c93b15f647c19589e2e265f6738439acb5a5fa"
+- who: "skylenet:T-01a26367-058b-7167-81c3-51dffd5c23e5, Z.ai GLM"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: coupons recover by ecrecover to the stored signer (ecdsa) replaceable by owner or admin (rotate, onlyadmin); the signed mints are dormant (phase 0) and reopenable (setphase); the signer holds no code (signercode)"
+  claims: "fa7c54c0718c93c3d77cd4ad22c93b15f647c19589e2e265f6738439acb5a5fa"
 related: []
 ---
 

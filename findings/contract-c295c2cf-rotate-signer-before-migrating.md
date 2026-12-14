@@ -12,8 +12,9 @@ as_of: 2026-11-18
 block: 26438999
 contract:
   address: '0xc295c2cf67c2f9811f9815db5cf0f99e0312dcf6'
-  code: decompiled
-  code_url: code/0xb358bf175d9ff11023ee8b571b1b034285ba45d63d5767354b6ac1bd5497ba10.sol
+  name: NameRegistry
+  code: verified
+  code_url: https://etherscan.io/address/0xc295c2cf67c2f9811f9815db5cf0f99e0312dcf6#code
   copies: 5
   family: 301e717e3ead24a0657f5f64bc8ebfc4
   upgradeable: 'no'
@@ -25,20 +26,16 @@ activity:
   txs_90d: 0
 impact: liveness
 action: Replace the domain owner with updateDomainOwner before that key's account moves to real code.
-evidence_level: bytecode
+evidence_level: source
 checks:
-- id: recover
-  bytecode: '0xc295c2cf67c2f9811f9815db5cf0f99e0312dcf6'
-  has: 60019060a0016020604051602081039080840390855afa
-  says: the code calls the ecrecover precompile (address 1) with all remaining gas
-  for:
-  - evidence-1
-  - justification
-  - what
-- id: compare
-  bytecode: '0xc295c2cf67c2f9811f9815db5cf0f99e0312dcf6'
-  has: 5b6001600160a01b03161461093a5760405163278e32a1
-  says: the recovered signer is compared with the stored domain owner and a mismatch reverts
+- id: src-sigcheck
+  source: '0xc295c2cf67c2f9811f9815db5cf0f99e0312dcf6'
+  file: src/periphery/NameRegistry.sol
+  lines:
+  - 103
+  - 105
+  has: if (ECDSA.recover(_hashTypedDataV4(structHash), domainAuth.signature) != domainOwner) { revert Errors.NameRegistry__InvalidDomainSignature(); }
+  says: the code recovers the signer with ECDSA and reverts unless it equals the stored domain owner
   for:
   - evidence-1
   - justification
@@ -57,10 +54,14 @@ checks:
   says: the code has no ERC-1271 call
   for:
   - what
-- id: rotate
-  bytecode: '0xc295c2cf67c2f9811f9815db5cf0f99e0312dcf6'
-  has: 5b6107046107aa565b6006546040517f883c58dbc273aa7dd01774de638ced4b048faa6cfc94c8f0d0abbc64a87be60c
-  says: updateDomainOwner runs the owner check, then emits DomainOwnerUpdated and writes the domain owner slot
+- id: src-rotate
+  source: '0xc295c2cf67c2f9811f9815db5cf0f99e0312dcf6'
+  file: src/periphery/NameRegistry.sol
+  lines:
+  - 39
+  - 42
+  has: function updateDomainOwner(address newDomainOwner) external onlyOwner { emit DomainOwnerUpdated(domainOwner, newDomainOwner); domainOwner = newDomainOwner; }
+  says: updateDomainOwner is owner-only and writes the stored domain owner
   for:
   - action
   - evidence-2
@@ -83,9 +84,13 @@ checks:
   - action
   - evidence-2
   - justification
-- id: controller-gate
-  bytecode: '0xc295c2cf67c2f9811f9815db5cf0f99e0312dcf6'
-  has: 60095433906001600160a01b0316811461034757
+- id: src-controller-gate
+  source: '0xc295c2cf67c2f9811f9815db5cf0f99e0312dcf6'
+  file: src/periphery/NameRegistry.sol
+  lines:
+  - 34
+  - 35
+  has: require(msg.sender == registrationController, Errors.NameRegistry__CallerNotRegistrationController(msg.sender));
   says: the signed functions require the caller to be the registration controller
   for:
   - what
@@ -96,13 +101,23 @@ checks:
   says: no registration controller is set at the block
   for:
   - what
-- id: set-controller
-  selector: '0xc295c2cf67c2f9811f9815db5cf0f99e0312dcf6'
-  fn: updateRegistrationController(address)
-  says: the code has a function to set the registration controller
+- id: src-set-controller
+  source: '0xc295c2cf67c2f9811f9815db5cf0f99e0312dcf6'
+  file: src/periphery/NameRegistry.sol
+  line: 56
+  has: function updateRegistrationController(address controller) external onlyOwner {
+  says: an owner-only function sets the registration controller
   for:
   - evidence-2
   - what
+- id: src-zero-owner
+  source: '0xc295c2cf67c2f9811f9815db5cf0f99e0312dcf6'
+  file: src/periphery/NameRegistry.sol
+  line: 97
+  has: if (domainOwner != address(0)) {
+  says: a zero domain owner would switch the signature check off; the stored one is non-zero
+  for:
+  - notes
 - id: name
   call: '0xc295c2cf67c2f9811f9815db5cf0f99e0312dcf6'
   fn: eip712Domain()(bytes1,string,string,uint256,address,bytes32,uint256[])
@@ -143,6 +158,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Bytecode (decompiled lead) shows ecrecover compared to the stored domain owner, no 1271; the owner, a live code-less account, can call updateDomainOwner. Closed today with a setter for the controller, stated as such. PQ-17 INFORMATIONAL fits."
   claims: "af106365d05e46e01d681ba7f289705aff939eb6b1ed1345b060759d85df9eae"
+- who: "parithosh:01a25f3a-cd7a, Zhipu (GLM)"
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks ok: the verified source recovers with ECDSA.recover against the stored domain owner, the owner key is live and can rotate it, and the closed controller gate is read on chain."
+  claims: "78b066d39e1003737f6a66ae2168923547c37b15896700c1e97d102d2f594423"
 related: []
 ---
 
@@ -152,23 +173,24 @@ This Oxide name registry lets names be claimed or changed only with a signature 
 
 ## Evidence
 
-- The [contract's code](https://etherscan.io/address/0xc295c2cf67c2f9811f9815db5cf0f99e0312dcf6#code) recovers the signer with ECDSA and reverts unless it equals the stored domain owner.
+- The [contract's verified source](https://etherscan.io/address/0xc295c2cf67c2f9811f9815db5cf0f99e0312dcf6#code) recovers the signer with ECDSA and reverts unless it equals the stored domain owner.
 - The [owner](https://etherscan.io/address/0x8c5ee3f90ca6d24ed2e2c1817f0caee89e521601) can replace the domain owner and set the registration controller.
 
 ## Reviewer notes
 
 ### Mechanism
 
-Unverified code, read from bytecode with a decompiler as a lead. The two signed functions (selectors 0x294aa9de and 0x49c2ce45) first require msg.sender to equal the registration controller (slot 9, check at 0x311). They then build an EIP-712 digest, recover the signer through ECDSA (staticcall to precompile 0x01 with all remaining gas, at 0xe41), and compare it with the domain owner in slot 6 (0x8b3-0x921), reverting with 0x278e32a1 on mismatch; on success they mark the nonce used and write the name. updateDomainOwner (0xee71a7fb) is behind the Ownable owner check (slot 2, 0x7aa) and writes slot 6. updateRegistrationController (0xe3d0d01e) is owner-only too. At the block the controller is zero, so no call reaches the signature check; the owner EOA (nonce 673) can set a controller and reopen it.
+The signed functions claimName (lines 62-76) and changeName (lines 78-94) sit behind onlyRegistrationController (lines 34-37). Their shared _consumeDomainAuth (lines 96-109) runs only when the domain owner is not zero (line 97): it checks the deadline and the nonce, recovers the signer with ECDSA.recover and reverts unless it equals the stored domain owner (lines 103-105); on success it marks the nonce used and the caller writes the name. updateDomainOwner (lines 39-42) and updateRegistrationController (lines 56-60) are owner-only. At the block the controller is zero, so no call reaches the signature check; the owner EOA (nonce 673) can set a controller and reopen it, and could also set the domain owner to zero, which switches the signature check off (line 97; updateDomainOwner has no zero guard).
 
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999; 5 addresses run this code.
 - Ruled out: an ERC-1271 path for a domain owner with code: the ERC-1271 selector 0x1626ba7e is absent from the bytecode.
-- Ruled out: a fixed gas amount: the recovery staticcall forwards all remaining gas (GAS before STATICCALL).
+- Ruled out: a fixed gas amount: the recovery is the Solidity ecrecover builtin (ECDSA.sol line 190), which compiles to the all-remaining-gas staticcall to address 1 seen in the bytecode.
 - Ruled out: the copy 0xa9863b8f573d62377d987ccb9af6e0000f99d14a runs the same code with its own state (another domain owner and a set controller); its replay is about that address, not this one, and is not cited here.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-13: the code re-read as verified source (Routescan); bytecode and selector checks replaced with source checks.

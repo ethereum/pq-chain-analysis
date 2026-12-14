@@ -315,6 +315,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: executeMint/executeBurn need 3 of 4 stored executors by ecrecover (Permissions.sol:248,254,279; SigVerifier.sol:19), updateExecutors rotates (182-200); node shows path live, no 1271"
   claims: "01ea03ceeaa184bb1fe5403be67c9710c35fe5e019df51692ed2dd289e6b7b42"
+- who: "skylenet:T-01a2634b-b3f1-7685-a800-e7ef96381b10, Z.ai GLM"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: 3-of-4 executor ECDSA path verified at the block (threshold, member set, all four EOAs code-less, no pending set); no ERC-1271 selector in the implementation; updateExecutors rotates with the current threshold"
+  claims: "01ea03ceeaa184bb1fe5403be67c9710c35fe5e019df51692ed2dd289e6b7b42"
 related: []
 ---
 

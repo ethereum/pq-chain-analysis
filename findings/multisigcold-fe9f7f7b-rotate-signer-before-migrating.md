@@ -246,6 +246,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: MultiSigCold clone: managers and settings change only with 3 of 4 manager ECDSA signatures; no 1271; live (status 10, no pause on _consumeMultisig); two migrated managers stop the signed functions. Checks back each part. PQ-17 INFORMATIONAL."
   claims: "69a2c43029a173a2c840930474c5898ba4668d80502f5a1b69b317daa48ababc"
+- who: "skylenet:T-01a26367-058b-7167-81c3-51dffd5c23e5, Z.ai GLM"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: three stored managers must each recover by ecrecover (recover, match, quorum), addManager and rmManager are the only key setters and initManagers is spent (addm, rmm, status); an addManager succeeded at the block (tx)"
+  claims: "69a2c43029a173a2c840930474c5898ba4668d80502f5a1b69b317daa48ababc"
 related: []
 ---
 

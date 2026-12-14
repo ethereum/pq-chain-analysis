@@ -182,6 +182,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: FalloutFreaks: mints need one stored ECDSA signer; owner/admin/moderator can setSignerAddress. Mutation mint dormant (paused, unpauseMint), random mints closed (0.8.4 checked underflow). Checks back each part. PQ-17 INFORMATIONAL."
   claims: "2d6a2c80192c096131bf7a8eb600f971f22cd8414adb77712216f748599e7b15"
+- who: "skylenet:T-01a26367-058b-7167-81c3-51dffd5c23e5, Z.ai GLM"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: mints recover by ECDSA to the stored signer (recover) replaceable by owner, admin or moderator (setter, modguard); the sale is paused but reopenable (state, unpause) by a live owner (ownernonce)"
+  claims: "2d6a2c80192c096131bf7a8eb600f971f22cd8414adb77712216f748599e7b15"
 related: []
 ---
 

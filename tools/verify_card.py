@@ -103,12 +103,13 @@ CARD = re.compile(r"^format:\s*2\s*$", re.M)
 ADDRESS = re.compile(r"^\s*(?:-\s+)?(?:address|proxy_of):\s*['\"]?(0x[0-9a-fA-F]{40})", re.M)
 TX_LINK = re.compile(r"/tx/(0x[0-9a-fA-F]{64})")
 TX_HASH = re.compile(r"0x[0-9a-f]{64}")
-TRANSIENT = re.compile(r"^could not run|no verified source on Sourcify or Blockscout")
+TRANSIENT = re.compile(r"^could not run")
 
 
 def flaky(what: str, why: str) -> bool:
-    """Whether a failed read WHAT (WHY) may pass on a later try: it could not run, or it is a fact from Sourcify and
-    Blockscout that a site down would explain (the tool read no name, or no verified source where the file claims one).
+    """Whether a failed read WHAT (WHY) may pass on a later try: it could not run (a source fetch that got no answer
+    included, #1616), or it is a fact from Sourcify and Blockscout that a site down would explain (the tool read no
+    name, or no verified source where the file claims one).
     A name or a verified source the tool did read disagrees with the file for good: asking again only delays the answer
     by ten minutes and reads as an outage (#811, #1032)."""
     return bool(TRANSIENT.search(why)) or (what == "contract.name" and ", tool empty," in why) or (
@@ -363,7 +364,7 @@ def brief(text: str, rows: list, other: list[str], txs: list[str]) -> str:
     out += ["", "## Checks, re-run on the node at the block"] + [
         f"- `{x.get('id')}` says {x.get('says')!r} (" + ", ".join(f"{k} {v}" for k, v in x.items() if k not in ("id", "says", "for"))
         + f") → {result.get(str(x.get('id')), 'not re-run')}" for x in checks]
-    out += ["", "## Header facts re-read on the node"] + (facts or ["- none"])
+    out += ["", "## Header facts re-read on the node (a value the tool read differently is the author's claim)"] + (facts or ["- none"])
     if sec.get("Questions"):
         out += ["", "## Open questions", sec["Questions"]]
     out += ["", "## Other findings filed for this contract"] + (other or ["- none"])
@@ -390,7 +391,12 @@ def prepare(cid: str, path: str, text: str, code: dict[str, str], idx: dict, pat
     c = head.get("contract") or {}
     checks = [x for x in head.get("checks") or [] if isinstance(x, dict)]
     for a in dict.fromkeys(str(a).lower() for a in [c.get("address"), c.get("proxy_of")] + [x.get("source") for x in checks] if a):
-        for p, t in verify.sources_of(a, WORK / "sources").items():
+        try:
+            files = verify.sources_of(a, WORK / "sources")
+        except verify.SourceOutage as e:  # the model would judge without the source: try again later
+            rows.append((f"source of {a}", verify.FAIL, f"could not run: {e}"))
+            continue
+        for p, t in files.items():
             dest = ev / "source" / a / safe(p)
             dest.parent.mkdir(parents=True, exist_ok=True)
             dest.write_text(t, encoding="utf-8")

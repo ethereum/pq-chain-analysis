@@ -165,6 +165,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: permit recovers with ECDSA and must equal the holder (ERC20Permit.sol 59-60), approve is the direct twin (ERC20.sol 120-123), no ERC-1271 selector is in the code, and totalSupply is 0 at the block"
   claims: "76ddb4ac45193254e6f9455f028e1789b5aaadfd0d719f9714ab3594f2558efc"
+- who: "parithosh:01a25f3a-cd7a, GLM"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: checks re-ran clean: OZ ECDSA.recover must equal the holder named (ERC20Permit.sol:59-60), no 1271 selector in 3,749 bytes, and direct approve (ERC20.sol:120-123) survives; supply 0 as the card says"
+  claims: "76ddb4ac45193254e6f9455f028e1789b5aaadfd0d719f9714ab3594f2558efc"
 related: []
 ---
 

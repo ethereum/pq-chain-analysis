@@ -256,3 +256,44 @@ at	key	who	step	outcome	detail
 2026-12-10T22:15:52Z	7702-own-key-only|0x010fad2e907d03a0bcec613614ab6b740621f83f	reader-42	file	re-rated	findings/contract-010fad2e-7702-own-key-only.md
 2026-12-10T22:15:52Z	rotate-signer-before-migrating|0x52dd1724bf965b9c9c73b573e32b6b43e40a5dbc	reader-42	file	re-rated	findings/reunitpresale-52dd1724-rotate-signer-before-migrating.md
 2026-12-10T22:15:52Z	signed-shortcut-lost|0xd6c7bb8531295e88d364ea67d5d1acc7d3f87454	reader-42	file	re-rated	findings/fautor-d6c7bb85-signed-shortcut-lost.md
+2026-12-11T02:59:05Z	rotate-signer-before-migrating|0x21054c78268ebe2eb107d773903803848110d5b4	reader-42	release		
+2026-12-11T02:59:05Z	rotate-signer-before-migrating|0xc917434e55463a8ed222c20a90be82841cdf9143	reader-42	release		
+2026-12-11T02:59:05Z	rotate-signer-before-migrating|0xde8c6a528071bc9123891d5efd68bd462c01e155	reader-42	release		
+2026-12-11T02:59:06Z	rotate-signer-before-migrating|0x21054c78268ebe2eb107d773903803848110d5b4	reader-42	take		
+2026-12-11T02:59:06Z	rotate-signer-before-migrating|0x7167adde9b09fe79dc332dfa643da9db3dd89b26	reader-42	release		
+2026-12-11T02:59:06Z	rotate-signer-before-migrating|0x7167adde9b09fe79dc332dfa643da9db3dd89b26	reader-42	take		
+2026-12-11T02:59:06Z	rotate-signer-before-migrating|0xc917434e55463a8ed222c20a90be82841cdf9143	reader-42	take		
+2026-12-11T02:59:06Z	rotate-signer-before-migrating|0xde8c6a528071bc9123891d5efd68bd462c01e155	reader-42	take		
+2026-12-11T02:59:06Z	signed-shortcut-lost|0x6546e0c7156ac0c8e7814d6697bb00c3d78c337a	reader-42	release		
+2026-12-11T02:59:06Z	signed-shortcut-lost|0x6546e0c7156ac0c8e7814d6697bb00c3d78c337a	reader-42	take		
+2026-12-11T02:59:06Z	signed-shortcut-lost|0xd47a5a6819897535ee15b96403df8718c8a20308	reader-42	release		
+2026-12-11T02:59:06Z	signed-shortcut-lost|0xd47a5a6819897535ee15b96403df8718c8a20308	reader-42	take		
+2026-12-11T03:09:32Z	rotate-signer-before-migrating|0x7167adde9b09fe79dc332dfa643da9db3dd89b26	a-7167adde	author	not-affected	not-affected
+2026-12-11T03:18:40Z	rotate-signer-before-migrating|0xc917434e55463a8ed222c20a90be82841cdf9143	a-c917434e	author	finding	candidate INFORMATIONAL PQ-19 as contract-c917434e-signed-shortcut-lost
+2026-12-11T03:20:45Z	rotate-signer-before-migrating|0x7167adde9b09fe79dc332dfa643da9db3dd89b26	r-7167adde	refuter	agree	
+2026-12-11T03:21:15Z	rotate-signer-before-migrating|0xc917434e55463a8ed222c20a90be82841cdf9143	r-c917434e	refuter	agree	
+2026-12-11T03:23:45Z	signed-shortcut-lost|0x6546e0c7156ac0c8e7814d6697bb00c3d78c337a	a-6546e0c7	author	not-affected	not-affected
+2026-12-11T03:24:39Z	rotate-signer-before-migrating|0x7167adde9b09fe79dc332dfa643da9db3dd89b26	r-7167adde-2	refuter	agree	disproof: the statement that each proxy 'is its own row' is false at present; find.py finds no row for 0x87a4b630... or 0x9cd3869b..., so the reader must add a row for the copy in use when settling this one removed
+2026-12-11T03:25:14Z	rotate-signer-before-migrating|0xc917434e55463a8ed222c20a90be82841cdf9143	reader-42	reader	moved	Unverified two-party wallet (an EIP-1167 clone of 0xcbc2d661, Dapper-style invoke paths): one key 0x6b9ca9f0 with cosigner 0x15ec3bf4, both plain accounts, read from authorizations() at the block and the single Authorized event of its creation block. Each party can send a call that carries the other's ECDSA signature, so a party whose account takes real code loses only its signature and still approves by sending. Moved from rotate-signer-before-migrating to signed-shortcut-lost, INFORMATIONAL PQ-19 (was LOW), candidate on bytecode evidence. Fix: before both move to code, replace one with a plain key through setAuthorized. The reader answered the earlier author's log question from one log read at the creation block; no corrections to the draft; refuter agreed.
+2026-12-11T03:25:15Z	rotate-signer-before-migrating|0x7167adde9b09fe79dc332dfa643da9db3dd89b26	reader-42	reader	removed	Unverified implementation code (Set Protocol style rebalancing-set issuer with a signed whitelist) never set up at its own address: slots 0 to 9 read zero, no whitelist admin, 0 ETH at the block. Two EIP-1967 proxies run it, both initialized: 0x87a4b6307f985e13f89a25265e0ba5ef22cc68a4 (about 64 USD in priced tokens) and 0x9cd3869b919826060be30bc8500b07a5c07e5e7e (nothing held). Removed, not affected here; a row is added for 0x87a4b630, the copy in use that holds the most. Two refuters agree; the second asked for that row.
+2026-12-11T03:25:16Z	rotate-signer-before-migrating|0x87a4b6307f985e13f89a25265e0ba5ef22cc68a4	reader-42	add		EIP-1967 proxy that runs the code of 0x7167adde (removed: implementation not in use at its own address); initialized, holds about 64 USD in priced tokens, the most of its two proxies. The other, 0x9cd3869b919826060be30bc8500b07a5c07e5e7e, holds nothing at block 26,438,999 and runs the same implementation.
+2026-12-11T03:25:53Z	rotate-signer-before-migrating|0x21054c78268ebe2eb107d773903803848110d5b4	reader-42	author	question	question
+2026-12-11T03:25:53Z	rotate-signer-before-migrating|0xde8c6a528071bc9123891d5efd68bd462c01e155	reader-42	author	question	question
+2026-12-11T03:25:54Z	signed-shortcut-lost|0x6546e0c7156ac0c8e7814d6697bb00c3d78c337a	reader-42	author	question	question
+2026-12-11T03:25:54Z	signed-shortcut-lost|0xd47a5a6819897535ee15b96403df8718c8a20308	reader-42	author	question	question
+2026-12-11T03:26:12Z	rotate-signer-before-migrating|0xde8c6a528071bc9123891d5efd68bd462c01e155	r-de8c6a52	refuter	agree	
+2026-12-11T03:26:23Z	rotate-signer-before-migrating|0xde8c6a528071bc9123891d5efd68bd462c01e155	reader-42	reader	question	Not settled here; released unsettled.
+2026-12-11T03:26:40Z	rotate-signer-before-migrating|0x21054c78268ebe2eb107d773903803848110d5b4	r-21054c78	refuter	agree	
+2026-12-11T03:26:42Z	signed-shortcut-lost|0xd47a5a6819897535ee15b96403df8718c8a20308	r-d47a5a68	refuter	agree	
+2026-12-11T03:26:53Z	rotate-signer-before-migrating|0x21054c78268ebe2eb107d773903803848110d5b4	reader-42	reader	question	Not settled here; released unsettled.
+2026-12-11T03:26:54Z	signed-shortcut-lost|0xd47a5a6819897535ee15b96403df8718c8a20308	reader-42	reader	question	Not settled here; released unsettled.
+2026-12-11T03:27:01Z	signed-shortcut-lost|0x6546e0c7156ac0c8e7814d6697bb00c3d78c337a	r-6546e0c7	refuter	agree	
+2026-12-11T03:27:09Z	signed-shortcut-lost|0x6546e0c7156ac0c8e7814d6697bb00c3d78c337a	reader-42	reader	question	Not settled here; released unsettled.
+2026-12-11T03:27:18Z	rotate-signer-before-migrating|0x7167adde9b09fe79dc332dfa643da9db3dd89b26	reader-42	file	removed	findings/7167adde-rotate-signer-before-migrating.md
+2026-12-11T03:27:18Z	rotate-signer-before-migrating|0xc917434e55463a8ed222c20a90be82841cdf9143	reader-42	file	moved	findings/contract-c917434e-signed-shortcut-lost.md
+2026-12-11T04:25:32Z	rotate-signer-before-migrating|0x87a4b6307f985e13f89a25265e0ba5ef22cc68a4	reader-42	take		
+2026-12-11T04:35:34Z	rotate-signer-before-migrating|0x87a4b6307f985e13f89a25265e0ba5ef22cc68a4	a-87a4b630	author	finding	candidate INFORMATIONAL PQ-17 as contract-87a4b630-rotate-signer-before-migrating
+2026-12-11T04:38:35Z	rotate-signer-before-migrating|0x87a4b6307f985e13f89a25265e0ba5ef22cc68a4	r-87a4b630	refuter	agree	
+2026-12-11T04:38:55Z	rotate-signer-before-migrating|0x87a4b6307f985e13f89a25265e0ba5ef22cc68a4	reader-42	author	finding	candidate INFORMATIONAL PQ-17 as contract-87a4b630-rotate-signer-before-migrating
+2026-12-11T04:39:15Z	rotate-signer-before-migrating|0x87a4b6307f985e13f89a25265e0ba5ef22cc68a4	reader-42	reader	re-rated	EIP-1967 proxy, initialized, running unverified code 0x7167adde (a rebalancing-set issuer): issue and redeem orders run only when a whitelist admin signs them with ECDSA, no ERC-1271 path. One admin read at the block, 0x03ee7398, a plain account; it adds another key directly with addWhitelistAdmin. Both orders revert at the block (module getters unset; only the initializer writes that byte, so only a ProxyAdmin upgrade reopens them): dormant. 64.19 USDC held; an admin withdraws it directly. Re-rated LOW to INFORMATIONAL PQ-17, candidate on bytecode evidence, with two open questions (whose USDC; other admins). Reader's correction after the refuter agreed: dropped one Reviewer notes line; no claim changed.
+2026-12-11T04:40:37Z	rotate-signer-before-migrating|0x87a4b6307f985e13f89a25265e0ba5ef22cc68a4	reader-42	file	re-rated	findings/contract-87a4b630-rotate-signer-before-migrating.md

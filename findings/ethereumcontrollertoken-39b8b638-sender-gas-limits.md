@@ -22,6 +22,7 @@ contract:
   admin: '0x5591a6495d726c7efafb9a9dad32695d137b4d9f'
 value:
   usd: 1
+  whose: users
   basis: held
 activity: {}
 impact: liveness
@@ -76,6 +77,15 @@ checks:
   for:
   - notes
   - project
+- id: whose
+  call: '0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0x39b8b6385416f4ca36a20319f70d28621895279d'
+  is: '1000000'
+  says: the contract holds this USDC at the block, the funds it pays out to its users
+  for:
+  - whose
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -110,6 +120,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: monerium: Token.sol:59 reads \"require(validator.CONTRACT_ID() == keccak256(\"monerium.validator\"), \"Not Monerium V...\"; 2 checks and the header facts hold on the node, 3 replays or refs not re-run here"
   claims: "952fc0095600ef4e11bdd626bd23be7f0d9cbea47599d056df8e92c12d9cd7ed"
+- who: "skylenet:T-01a26d6e-b342-73c9-916e-f51c5f3dc32d, DeepSeek"
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: whose=users holds: the contract holds this USDC at the block, the funds it pays out to its users, and the new check re-ran ok at the block; the rest of the card is unchanged and its checks re-ran ok."
+  claims: "235f99a15bd4123fa057d367c087610fa1aff234084ce0409f130ddd5d071db1"
 related: []
 ---
 
@@ -137,3 +153,4 @@ Transaction 0x39b2c0c3 from 0x882145b1 (gas limit 59,407) used 58,592 gas. On th
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-02: reviewed again and rewritten from checks that were re-run.
+- 2026-12-13: whose: users (task #2283).

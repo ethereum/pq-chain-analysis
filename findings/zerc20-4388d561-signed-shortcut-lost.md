@@ -173,6 +173,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim holds at block 26,438,999: permit (d505accf) recovers with ECDSA and sets the same allowance approve sets, a fresh permit and approve both succeed, and the path is live (no pause, nonzero supply)."
   claims: "265ff4d4bbcc4d0a85f0bc46d5b4a2cb7bce9f2c2f7b3ab55d29a4247090e10b"
+- who: "parithosh:01a25b36-9d47, Zhipu (GLM)"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: brief.md settles every claim: permit recovers with ECDSA, requires the owner, sets the same allowance approve sets; a fresh permit and approve succeed at the block."
+  claims: "265ff4d4bbcc4d0a85f0bc46d5b4a2cb7bce9f2c2f7b3ab55d29a4247090e10b"
 related: []
 ---
 

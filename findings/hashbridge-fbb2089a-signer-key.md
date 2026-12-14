@@ -106,6 +106,24 @@ checks:
   says: a seller takes back the unreserved part of an offer through updateOffer
   for:
   - action
+- id: held-hash
+  call: '0xeb1112ac78d537853150e2a07e8b765e29d3f019'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0xfbb2089a40488449ed2440740185bf1041eb50fb'
+  is: 526048999999999980863488
+  says: The bridge holds 526,049 HASH at the block
+  for:
+  - what
+  - notes
+- id: ownerfn
+  source: '0xfbb2089a40488449ed2440740185bf1041eb50fb'
+  file: HashBridge.sol
+  line: 60
+  has: function changeReservationTime(uint _reservationTime) public onlyOwner {
+  says: changeReservationTime is the only other owner-gated function; neither moves tokens
+  for:
+  - notes
 sources:
 - who: "parithosh:01a257ba-645f"
   date: 2026-12-11
@@ -118,12 +136,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: all checks ok: withdrawTokens releases sellers' offered tokens once _verifySign ecrecovers against the stored signer (HashBridge.sol:166-167,144); no upgrade, signer set at block"
   claims: "81ad0734850251830969678705d31375344742d2a9b02b8fa2e0924d8ab99e8e"
+- who: "CPerezz:01a257fe, Claude (Anthropic)"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: withdrawTokens (HashBridge.sol:133-148) pays offered tokens once ecrecover equals stored signer (166-167); only other outflow is updateOffer:82; no 1271, pause or upgrade; 526,049 HASH held."
+  claims: "93056ecf6f54d7ac1547e1f68e1077887ca37afa9a5172733acd895ffe45e672"
 related: []
 ---
 
 ## What happens
 
-Sellers deposit tokens here as offers; a buyer opens an order and pays the seller, and the order's tokens are released once the stored signer signs that payment with ECDSA. A quantum attacker who derives the signer key can open orders and sign payments it never made, taking sellers' tokens.
+Sellers deposit tokens as offers; an order's tokens are released once the stored signer signs its payment with ECDSA. A forged signer key signs payments never made and takes sellers' tokens. It holds 526,049 HASH at the block.
 
 ## Evidence
 
@@ -135,7 +159,7 @@ Sellers deposit tokens here as offers; a buyer opens an order and pays the selle
 
 ### Mechanism
 
-addOffer (HashBridge.sol 64-72) takes a seller's tokens in. addOrder (105) lets anyone reserve an amount of an offer to a withdraw address. withdrawTokens (133-148, any caller) hashes order id, pay amount, pay token and pay address, recovers the signature with ecrecover (_recoverAddresses, 174-184) and requires the first address to be signer (167), then sends the offered tokens to the order's withdrawAddress. changeSigner (56) is onlyOwner; the contract inherits only Ownable. It holds no priced tokens at the block. Rated MEDIUM (exposure rubric, step 3): no upgrade; the fix is a new contract sellers move to.
+addOffer (HashBridge.sol 64-72) takes a seller's tokens in. addOrder (105) lets anyone reserve an amount of an offer to a withdraw address. withdrawTokens (133-148, any caller) hashes order id, pay amount, pay token and pay address, recovers the signature with ecrecover (_recoverAddresses, 174-184) and requires the first address to be signer (167), then sends the offered tokens to the order's withdrawAddress. Exits: besides that signed path, a seller takes back the unreserved part of their own offer (updateOffer, 74-82). The only onlyOwner functions are changeSigner (56) and changeReservationTime (60); none moves tokens, and nothing else sends tokens out. It holds 526,049 HASH at the block. Rated MEDIUM (exposure rubric, step 3): no upgrade; the fix is a new contract sellers move to.
 
 ### Checks
 
@@ -144,7 +168,7 @@ addOffer (HashBridge.sol 64-72) takes a seller's tokens in. addOrder (105) lets 
 - not a proxy: no DELEGATECALL opcode and no upgradeTo, upgradeToAndCall or upgrade selector
 - owner() at block 26,600,000: 0x495d9979cc0b0d0e673284e63271e3794b46211a
 - Sourcify/Blockscout for 0xfbb2089a40488449ed2440740185bf1041eb50fb: verified, name HashBridge
-- value at block 26,600,000: 0.00 ETH + 0 priced tokens = $0
+- value at block 26,600,000: 0.00 ETH + 0 priced tokens = $0; HASH (unpriced) balance read separately: 526,049
 - Checks taken over from the migration notice on the same address, re-read at block 26,600,000.
 - Project left empty: no check names the team.
 

@@ -21,6 +21,7 @@ contract:
   upgradeable: 'no'
 value:
   usd: 0
+  whose: users
   basis: held
 activity:
   txs_90d: 0
@@ -77,6 +78,24 @@ checks:
   for:
   - evidence-1
   - what
+- id: x1
+  source: '0x2f0ba3dbb93cf087e32c15aab46726fdb4fb24cf'
+  file: contracts/Worker.sol
+  line: 127
+  has: function withdrawToken(address _token, address _to, uint256 _amount) external onlyRole(ADMIN_ROLE) {
+  says: an ADMIN_ROLE holder can withdraw any token or native balance the DVN holds
+  for:
+  - justification
+  - notes
+- id: whose
+  call: '0xca11bde05977b3631167028862be2a173976ca11'
+  fn: getEthBalance(address)(uint256)
+  args:
+  - '0x2f0ba3dbb93cf087e32c15aab46726fdb4fb24cf'
+  is: '0'
+  says: the DVN holds no ETH at the block, so the money at stake is in the OApps whose messages its quorum verifies
+  for:
+  - whose
 sources:
 - study: top-callers-classification
   who: hand classification (Claude Opus agents reading verified source and bytecode)
@@ -90,7 +109,19 @@ sources:
   by: ai-assisted
   verdict: confirmed
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "CPerezz:01a257fe, Claude (Anthropic)"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: verifySignatures (MultiSig.sol:93-112) needs quorum*65 bytes, ecrecover via tryRecover, ordered committee signers; execute (DVN.sol:176) and quorumChangeAdmin (137) gate on it."
+  claims: "9b93d8865c0dfc93dffe17d3a5d53ebf18ad748ec0af72bebfab4c8f761e5ca4"
+- who: "skylenet:T-01a26d6e-b342-73c9-916e-f51c5f3dc32d, DeepSeek"
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: whose=users holds: the DVN holds no ETH at the block, so the money at stake is in the OApps whose messages its quorum verifies, and the new check re-ran ok at the block; the rest of the card is unchanged and its checks re-ran ok."
+  claims: "234abda4c06734da76ce11dba6f1afecb27a34223c59ee76c0bb440ff622a8a9"
 related: []
 ---
 
@@ -113,10 +144,11 @@ MultiSig.verifySignatures (lines 93-112) requires _signatures.length == quorum*6
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999.
-- Ruled out: The DVN itself holds about $0; funds sit in the OApps that require it.
+- The DVN holds 0 ETH at the block (eth_getBalance); other tokens were not read, and the explorer lists none now. It is a verifier, not a vault: funds sit in the OApps that require it. Exits: Worker.withdrawToken (line 127) and withdrawFee (line 117) are ADMIN_ROLE-only and move whatever the DVN holds (collected fees, not user deposits); withdrawFeeFromUlnV2 (DVN.sol line 227) is ADMIN_ROLE-only and pulls fees from a message lib.
 - Ruled out: Not upgradeable.
 
 ### History
 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-13: whose: users (task #2283).

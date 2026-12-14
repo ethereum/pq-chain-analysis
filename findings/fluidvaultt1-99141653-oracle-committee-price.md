@@ -240,6 +240,13 @@ checks:
   absent: true
   says: "the other global auth, FluidVaultFeeRewardsAuth 0xef363ba3, has no oracle switch"
   for: [notes]
+- id: held-wbtc
+  call: "0x2260fac5e5542a773aa44fbcfedf7c193bc2c599"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x991416539e9da46db233bccbaea38c4f852776d4"]
+  is: 0
+  says: "The vault holds 0 WBTC at the block"
+  for: [notes]
 sources:
 - who: "skylenet:T-01a261a8-afe2-7050-b202-8f890a6550ef"
   date: 2026-12-10
@@ -252,6 +259,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: vault reads its oracle per borrow (main.sol 422, 455); oracle takes Chainlink OCR answers recovered by ecrecover; no team auth can switch it (fx checks); path live (pause bit clear, recent operation)"
   claims: "4dba2ff0a94e05a3d4b16e401c55e1991d77120aa402b9b0c6c77dd7b7280c67"
+- who: "CPerezz:01a257fe, Claude (Anthropic)"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks ok: oracle read per borrow (main.sol 422/455); Chainlink wins when Uniswap differs over 3%; OCR ecrecover feeds; no team auth; live (ub-word pause bit clear, last op 26,590,782)."
+  claims: "9b7566f33b3dde5bc0689af38ac818cab8ebb145acf3e0561594dfb24c9e20d6"
 related: []
 ---
 
@@ -273,7 +286,7 @@ operate (main.sol line 43) checks a position that borrows or withdraws against t
 
 ### Checks
 
-- Value basis held: the vault holds no tokens itself; deposits and loans sit in the Liquidity layer 0x52aa8994. At block 26,600,000 the vault owed about 9 WBTC WBTC there against a borrow limit of about 136 WBTC that expands with use (read from the Liquidity layer's user borrow slot, not a check). A forged price releases up to that limit.
+- Value basis held: the vault holds no ETH and no WBTC at the block (other tokens not read); deposits and loans sit in the Liquidity layer 0x52aa8994, and the vault's source has no owner sweep or rescue function that pays out of it. At block 26,600,000 the vault owed about 9 WBTC WBTC there against a borrow limit of about 136 WBTC that expands with use (read from the Liquidity layer's user borrow slot, not a check). A forged price releases up to that limit.
 - Who can fix it: an auth of the vault factory calls updateOracle through the vault (lines 1280, 237). Fluid's timelock 0x2386dc45, the Liquidity layer's admin, is a global auth. Rated MEDIUM as a governance vote; the fix needs an oracle no ECDSA-signed report can override.
 - Vaults 21, 22, 29 and 30 use FallbackCLRSOracle with main source 1 (Chainlink only); vaults 14 and 15 use WstETHCLRS2UniV3CheckCLRSOracle with Chainlink as the main stETH / ETH source; vault 24 uses UniV3CheckCLRSOracle with Chainlink as the check source. Each is filed on its own.
 - Path live: the vault has no pause; its Liquidity borrow word has the pause bit clear and limits set; last operation at block 26,590,782.

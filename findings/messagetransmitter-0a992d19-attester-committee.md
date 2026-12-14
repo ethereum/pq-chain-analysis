@@ -22,6 +22,7 @@ contract:
   admin: '0x4aa5bf962852dcc59695f600d346d3f751b0d920'
 value:
   usd: 0
+  whose: operator
   basis: held
 activity: {}
 impact: funds-loss
@@ -298,6 +299,31 @@ checks:
   says: the pauser has sent a transaction (a live key)
   for:
   - action
+- id: held-usdc
+  call: '0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0x0a992d191deec32afe36203ad87d7d289a738f81'
+  is: 0
+  says: The transmitter holds 0 USDC at the block
+  for:
+  - notes
+- id: rescue
+  source: '0x0a992d191deec32afe36203ad87d7d289a738f81'
+  file: MessageTransmitter.sol
+  line: 2428
+  has: ) external onlyRescuer {
+  says: rescueERC20 sends any token held here to any address; only the rescuer can call it
+  for:
+  - notes
+  - whose
+- id: rescuer
+  call: '0x0a992d191deec32afe36203ad87d7d289a738f81'
+  fn: rescuer()(address)
+  is: '0x6fa60a88b42afb0aee6488826a58864b192442ad'
+  says: the rescuer
+  for:
+  - notes
 - id: circle
   source: '0x0a992d191deec32afe36203ad87d7d289a738f81'
   file: MessageTransmitter.sol
@@ -353,6 +379,18 @@ reviews:
     the transmitter cannot be upgraded, so only pausing or swapping one ECDSA key for another is possible, not a
     post-quantum scheme. Two refuters agree; their non-blocking notes (whose money, the settable threshold) do not
     change a sentence. Claude read the sheet.'
+- who: "CPerezz:01a257fe, Claude (Anthropic)"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Two-of-two ECDSA attesters (receiveMessage l.3399, sig check l.3122-3160), paused()=false, minter allowance 74,020,643.60 USDC all match checks; the card states the path is live."
+  claims: "8dea2a901e1ce8575f96d3ff11e270ea1292edca70fd650b61fbfc10f7cbe395"
+- who: "skylenet:T-01a26d6e-b342-73c9-916e-f51c5f3dc32d, DeepSeek"
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: whose=operator holds: rescueERC20 sends any token held here to any address; only the rescuer can call it, and the new check re-ran ok at the block; the rest of the card is unchanged and its checks re-ran ok."
+  claims: "cda5374443c7397f18e907b85a9cfed92d491bb9da049eeddc6e7b45a9a941a4"
 related: []
 ---
 
@@ -377,7 +415,7 @@ receiveMessage (MessageTransmitter.sol l.3399-3455, whenNotPaused) calls _verify
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an unused implementation: real receiveMessage transactions go to this address (tx 0x86ed4780...), and it is not paused.
 - Ruled out: an ERC-1271 path for attesters with code: _verifyAttestationSignatures has none (l.3122-3160); the replay of tx 0xf2741634... reverts when an attester has real code and passes with an EIP-7702 delegation.
-- Ruled out: value held here: the transmitter holds about $0; the money at stake is the V1 TokenMinter's remaining USDC allowance (74.0M, down from 105.4M in the old card), stated in What happens, not as value.
+- Ruled out: value held here: the transmitter holds no ETH and 0 USDC at the block (other tokens were not read; the explorer lists only dust). The rescuer 0x6fa60a88 can send any token held here out with rescueERC20 (l.2424-2428), which moves no user deposit since none are held; the money at stake is the V1 TokenMinter's remaining USDC allowance (74.0M, down from 105.4M in the old card), stated in What happens, not as value.
 - Ruled out: a fix by replacing attesters: enableAttester and disableAttester only change which ECDSA keys count.
 - Ruled out: MEDIUM, not LOW: no setting keeps V1 working post-quantum; pausing it or removing its mint power retires V1, so users must move to another deployment.
 - Ruled out: a separate issue for the main reviewer: replay tx 0xd4f4c8b1b1b8697b96de27e5bd1373c2490c45e016f102d07e8e1e4f5a09649d (root selector 0x1e976500, block 26,395,877, kind tight) reverts under EIP-8151 alone (164,133 gas today, 161,110 when it reverts); not cited here; it looks like a sender gas-limit failure and belongs to the contract that transaction calls.
@@ -386,3 +424,4 @@ receiveMessage (MessageTransmitter.sol l.3399-3455, whenNotPaused) calls _verify
 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-13: whose: operator (task #2283).

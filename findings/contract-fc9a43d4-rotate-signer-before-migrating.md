@@ -13,7 +13,8 @@ as_of: 2026-11-18
 block: 26438999
 contract:
   address: '0xfc9a43d423eb91e2c99a75974a8e1eff07ebdc6c'
-  code: bytecode
+  name: "BlinkFeeManager"
+  code: verified
   code_url: https://etherscan.io/address/0xfc9a43d423eb91e2c99a75974a8e1eff07ebdc6c#code
   copies: 2
   family: a25ffcee33f0c3a4fbf6a1f61952e873
@@ -58,10 +59,24 @@ checks:
   for:
   - what
 - id: no-1271
-  selector: '0xfc9a43d423eb91e2c99a75974a8e1eff07ebdc6c'
-  fn: isValidSignature(bytes32,bytes)
+  bytecode: '0xfc9a43d423eb91e2c99a75974a8e1eff07ebdc6c'
+  has: 1626ba7e
   absent: true
-  says: the code has no ERC-1271 check on the signer
+  says: the code holds no ERC-1271 isValidSignature selector
+  for:
+  - what
+- id: no-1271-shift
+  bytecode: '0xfc9a43d423eb91e2c99a75974a8e1eff07ebdc6c'
+  has: 630b135d3f60e11b
+  absent: true
+  says: nor is that selector built by a shift
+  for:
+  - what
+- id: no-1271-alt
+  bytecode: '0xfc9a43d423eb91e2c99a75974a8e1eff07ebdc6c'
+  has: 20c13b0b
+  absent: true
+  says: the draft isValidSignature(bytes,bytes) selector is absent too
   for:
   - what
 - id: owner-gate
@@ -180,6 +195,18 @@ reviews:
     objections kept as the reader''s notes, none a failing part: whose/what: the card must say the contract is idle:
     it holds $0 and its only 2 calls in 90 days were the owner''s epoch reset and signer listing, not a voucher
     claim; whose money would be paid is not stated.'
+- who: "skylenet:T-01a2633e-06a3-75ad-983c-ed17f7faef1c, Z.ai GLM"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the voucher path recovers with ecrecover and requires a listed signer, the bytecode holds no ERC-1271 selector in any form, and the owner can re-list signers, so it stands as a notice"
+  claims: "c640ac10b78a677ed3b66dcc3a0e1560bb62b96093f591ddb95a048ca47bdf07"
+- who: "skylenet:T-01a26bac-af94-7449-be75-3f3557f17c7c, Z.ai GLM"
+  date: 2026-12-12
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the voucher's all-gas ECDSA recovery with its listed code-less signer, the owner-gated setter through the access contract and the rejected bad signature are checked"
+  claims: "b93b4c37a03d0a150cce1a18ade19f4d196dff3aa4d5f3d91cc9eee32ac7abfc"
 related: []
 ---
 
@@ -197,12 +224,12 @@ The contract sends ETH or an ERC-20 token against a voucher signed by a listed k
 
 ### Mechanism
 
-Unverified code, read from bytecode. The voucher function (selector 0x989bbe60) takes an id, two addresses, an amount and a 65-byte signature, builds an EIP-712 digest (domain name BlinkFeeManager, version 1), calls ecrecover with all gas, rejects a zero result, and requires the recovered address to be marked in a mapping keyed by (epoch in slot 0, address). It then marks the id used and sends ETH or an ERC-20 transfer. setVoucherSigner (0x83ee6c73) writes that mapping; both it and 0x7db75a60 (epoch + 1, which unlists every signer) require msg.sender to equal owner() of the fixed contract 0x60331ba0...0fd9. At the block that owner is 0xFb3E...2b8c, which called both in the last 90 days (blocks 26,371,583 and 26,375,551). Under EIP-8151 ecrecover returns nothing for an account with real code, so the result is zero and the call reverts. A local run of the deployed code with a bad signature reached ecrecover at address 1 and reverted with 0xc9d4e063.
+The code was read from bytecode. The voucher function (selector 0x989bbe60) takes an id, two addresses, an amount and a 65-byte signature, builds an EIP-712 digest (domain name BlinkFeeManager, version 1), calls ecrecover with all gas, rejects a zero result, and requires the recovered address to be marked in a mapping keyed by (epoch in slot 0, address). It then marks the id used and sends ETH or an ERC-20 transfer. setVoucherSigner (0x83ee6c73) writes that mapping; both it and 0x7db75a60 (epoch + 1, which unlists every signer) require msg.sender to equal owner() of the fixed contract 0x60331ba0...0fd9. At the block that owner is 0xFb3E...2b8c, which called both in the last 90 days (blocks 26,371,583 and 26,375,551). Under EIP-8151 ecrecover returns nothing for an account with real code, so the result is zero and the call reverts. A local run of the deployed code with a bad signature reached ecrecover at address 1 and reverted with 0xc9d4e063.
 
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999; 2 addresses run this code.
-- Ruled out: ERC-1271: neither isValidSignature selector (0x1626ba7e, 0x20c13b0b) is in the code, so a signer with real code is never asked.
+- Ruled out: ERC-1271: neither isValidSignature selector (0x1626ba7e, 0x20c13b0b) is in the code, literal or built by a shift, so a signer with real code is never asked.
 - Ruled out: Fixed gas (PQ-14): ecrecover is called with all remaining gas, not a constant.
 - Ruled out: A second path: an owner-gated function (selector 0xd9caed12) sends ETH or an ERC-20 token to any address without a signature, so a refused signer does not lock funds the contract holds.
 - Ruled out: Reliance (PQ-15): the code pays and checks in one call; whether holders deliver something against a voucher first is not shown (see questions).
@@ -218,3 +245,5 @@ Unverified code, read from bytecode. The voucher function (selector 0x989bbe60) 
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-07: reviewed again and rewritten from checks that were re-run.
+- 2026-12-11: added shifted-form and draft-selector absence checks beside the no-1271 selector check; all re-ran clean
+  at the block (task #1649).

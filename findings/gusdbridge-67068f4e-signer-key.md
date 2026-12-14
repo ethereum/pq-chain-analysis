@@ -132,6 +132,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: claim recovers ECDSA to the stored signer (684-685) and pays the caller-named token (686); deposits fill it; unlocked at block; only Ownable, no upgrade \u2014 PQ-4 fits"
   claims: "eda6e35d47d0bc5985f364d8d4927ee36b7240004829daf96c433e9fbd2a3d63"
+- who: "CPerezz:01a257fe, Claude (Anthropic)"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: claim (GusdBridge.sol:677-690) recovers ECDSA (684), requires stored signer (685), pays caller-named token (686); hash omits token (705-708); live, unlocked, no upgrade, owner failsafe (717)."
+  claims: "9d304d72aa56360cabf6c17317ee5f4cee9a89668b74e17a88ed467f76c92b15"
 related: []
 ---
 
@@ -149,7 +155,7 @@ This bridge holds tokens users deposit and pays a claim when its one stored sign
 
 ### Mechanism
 
-claim (GusdBridge.sol 677-690, any caller while not locked) hashes user, amount and time, refuses a hash used before, recovers the signature with ECDSA (684) and requires signer (685), then pays token.safeTransfer(_user, amount) (686), for whatever token the caller passes, and debits users[msg.sender] (687, checked arithmetic), so the caller must first have deposited at least that amount of any token. lockStatus is false at the block; the owner's contractLock (726) can stop claims and deposits. deposit (670-675) takes users' tokens in. setSigner (712) and failsafe (717) are onlyOwner, and the contract inherits only Ownable. It holds no priced tokens at the block, so the path is live with nothing to take today. Rated MEDIUM (exposure rubric, step 3): no upgrade; the fix is the owner moving funds and a new deployment.
+claim (GusdBridge.sol 677-690, any caller while not locked) hashes user, amount and time, refuses a hash used before, recovers the signature with ECDSA (684) and requires signer (685), then pays token.safeTransfer(_user, amount) (686), for whatever token the caller passes, and debits users[msg.sender] (687, checked arithmetic), so the caller must first have deposited at least that amount of any token. lockStatus is false at the block; the owner's contractLock (726) can stop claims and deposits. deposit (670-675) takes users' tokens in. setSigner (712) and failsafe (717) are onlyOwner, and the contract inherits only Ownable. It holds no ETH and no priced token at the block; other tokens were not read. The owner also has failsafe (717), which moves any token without a signature, and addToken (only adds tokens); the fix is the owner moving funds to a new deployment. Rated MEDIUM (exposure rubric, step 3): no upgrade; the fix is the owner moving funds and a new deployment.
 
 ### Checks
 

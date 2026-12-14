@@ -238,6 +238,27 @@ checks:
   is: "0x00000d846641180054604e20d6353efe0000048200000000000001dd0df56001"
   says: "this vault's user borrow word has bit 255 clear and its borrow limits set: the Liquidity layer has not paused its borrowing"
   for: [notes]
+- id: held-usdc
+  call: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+  fn: balanceOf(address)(uint256)
+  args: ["0xf140ea1c1d657eaab802ff7626dc220cd4007ce7"]
+  is: 0
+  says: "The vault holds 0 USDC at the block"
+  for: [notes]
+- id: held-wbtc
+  call: "0x2260fac5e5542a773aa44fbcfedf7c193bc2c599"
+  fn: balanceOf(address)(uint256)
+  args: ["0xf140ea1c1d657eaab802ff7626dc220cd4007ce7"]
+  is: 0
+  says: "The vault holds 0 WBTC at the block"
+  for: [notes]
+- id: rescue-funds
+  source: "0x5ddf07980add152d518ae463269e1a97e93ee1a9"
+  file: "contracts/protocols/vault/vaultT1/adminModule/main.sol"
+  line: 257
+  has: "function rescueFunds(address token_) external _verifyCaller {"
+  says: "the only token sweep an auth can call sends the vault's own balance to the Liquidity layer, not to the auth"
+  for: [notes]
 sources:
 - who: "skylenet:T-01a261e4-32ee-770d-bba4-cdab327ffd7d"
   date: 2026-12-10
@@ -250,6 +271,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: vault reads its oracle per borrow (main.sol 422, 455); every Chainlink hop is an OCR aggregator checked with ecrecover (line 677); no team auth can switch it (fx checks); borrow word live"
   claims: "192d79af0886afe36504c49a436d4a12fb981c1f9b075f43a513934270a493a3"
+- who: "CPerezz:01a257fe, Claude (Anthropic)"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Generic oracle multiplies two Chainlink hops (genericOracleBase 162, genericOracle 20), OCR ecrecover holds, path live per ub-word pause bit clear, no team auth can switch the oracle."
+  claims: "a20c3acb50442daf2967a9c801bab9069147d3e5d73c2fa3f870226c9535eaa4"
 related: []
 ---
 
@@ -267,11 +294,11 @@ Fluid's USDC / WBTC vault lends WBTC against USDC at its oracle's price. The ora
 
 ### Mechanism
 
-The vault's operate path reads the oracle stored in vaultVariables2 (main.sol line 422), refuses a position above the collateral factor at that rate (line 455) and pays the borrow from the Liquidity layer (line 558). The FluidGenericOracle 0x4446de5ba71dceeddec8715921199e9dadf55735 combines a Chainlink hop on USDC / USD and a Chainlink hop on BTC / USD (genericOracleBase line 162); each Chainlink answer is read with latestRoundData and no bound or age check (chainlinkSourceReader line 8). The feeds are USDC / USD 0x8fffffd4afb6115b954bd326cbe7b4ba576818f6 (aggregator 0x54bcc589d9743e521c64233706fc8cb36d275b07), BTC / USD 0xf4030086522a5beea4988f8ca5b36dbc97bee88c (aggregator 0x4a3411ac2948b33c69666b35cc6d055b27ea84f1); each aggregator needs exactly f + 1 signatures (line 665), recovered with ecrecover (line 677). A forged report sets that rate: a borrower can take more WBTC than the collateral is worth, and an answer the other way lets liquidations take healthy positions.
+The vault's operate path reads the oracle stored in vaultVariables2 (main.sol line 422), refuses a position above the collateral factor at that rate (line 455) and pays the borrow from the Liquidity layer (line 558). The FluidGenericOracle 0x4446de5ba71dceeddec8715921199e9dadf55735 combines a Chainlink hop on USDC / USD and a Chainlink hop on BTC / USD (genericOracleBase line 162); each Chainlink answer is read with latestRoundData and no bound or age check (chainlinkSourceReader line 8). The feeds are USDC / USD 0x8fffffd4afb6115b954bd326cbe7b4ba576818f6 (aggregator 0x54bcc589d9743e521c64233706fc8cb36d275b07), BTC / USD 0xf4030086522a5beea4988f8ca5b36dbc97bee88c (aggregator 0x4a3411ac2948b33c69666b35cc6d055b27ea84f1); each aggregator needs exactly f + 1 signatures (line 665), recovered with ecrecover (line 677). A forged report sets that rate: a borrower can take more WBTC than the collateral is worth, and an answer the other way lets liquidations take healthy positions. The one token sweep in the admin module, rescueFunds (line 257), is callable by a factory auth and sends the vault's own balance to the Liquidity layer; the deposits are not in the vault, so no auth can use it to take them.
 
 ### Checks
 
-- Value basis held: the vault holds no tokens itself; deposits and loans sit in the Liquidity layer 0x52aa8994. At block 26,600,000 the vault owed about 41 WBTC there against a borrow limit of about 100 that expands with use (read from the Liquidity layer's user borrow slot, not a check). A forged price releases up to that limit.
+- Value basis held: the vault holds no USDC and no WBTC itself (checks held-usdc, held-wbtc; other tokens were not read); deposits and loans sit in the Liquidity layer 0x52aa8994. At block 26,600,000 the vault owed about 41 WBTC there against a borrow limit of about 100 that expands with use (read from the Liquidity layer's user borrow slot, not a check). A forged price releases up to that limit.
 - Who can fix it: an auth of the vault factory calls updateOracle through the vault (lines 1280, 237). Fluid's timelock 0x2386dc45, the Liquidity layer's admin, is a global auth. Rated MEDIUM as a governance vote; the fix needs an oracle no ECDSA-signed report can override.
 - No team key can switch the oracle: Fluid's team multisig 0x4f6f977a holds no global auth and no auth on this vault; the other global auth, FluidVaultFeeRewardsAuth 0xef363ba3, has no oracle switch; the factory owner, VaultFactoryOwner 0xb031913c, grants auths and runs spells only for governance.
 - Path live: the vault's user borrow word at the Liquidity layer has the pause bit clear and its borrow limits set (check ub-word).

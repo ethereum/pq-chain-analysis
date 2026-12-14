@@ -58,10 +58,9 @@ checks:
   bytecode: '0xe5849b17242850cec05b57665bfeb1c5a9f8d35c'
   has: 631626ba7e
   absent: true
-  says: the logic never calls isValidSignature, so the check is ECDSA only
+  says: the logic never pushes the plain ERC-1271 selector; it builds it by a shift (erc1271-build)
   for:
-  - what
-  - evidence-1
+  - notes
 - id: sweep
   ref: https://github.com/ethereum/pq-chain-analysis/blob/cb450684de17c6136eb42531c929481fa893d39e/review/sweeps/post-snapshot-proxy-rows.tsv#L1134
   says: the post-snapshot bytecode sweep found this contract comparing an ecrecover result with a stored address
@@ -118,6 +117,56 @@ checks:
   says: ecrecover returns nothing for an account with real code; an EIP-7702 delegation still recovers
   for:
   - what
+- id: entry-5043
+  bytecode: "0xe5849b17242850cec05b57665bfeb1c5a9f8d35c"
+  has: "635043d3ea"
+  says: "the logic's dispatcher routes 0x5043d3ea"
+  for: [notes]
+- id: helper-call
+  bytecode: "0xe5849b17242850cec05b57665bfeb1c5a9f8d35c"
+  has: "5b61289b935061432356"
+  says: "the path of 0x5043d3ea jumps into the recovery helper at 0x4323 (at 0x2897), its only caller"
+  for: [notes]
+- id: signer-eq
+  bytecode: "0xe5849b17242850cec05b57665bfeb1c5a9f8d35c"
+  has: "5b7f8f5347fbd5236ebfa53d59e03d9725b9b6dc4236b6416fe74c62beecac8f6814546001600160a01b031614"
+  says: "the helper compares the recovered address with the saleSigner slot"
+  for: [what, evidence-1, notes]
+- id: erc1271-build
+  bytecode: "0xe5849b17242850cec05b57665bfeb1c5a9f8d35c"
+  has: "630b135d3f60e11b"
+  says: "the code builds the ERC-1271 selector 0x1626ba7e by a shift, so the plain selector is absent"
+  for: [notes]
+- id: helper-owner
+  bytecode: "0xe5849b17242850cec05b57665bfeb1c5a9f8d35c"
+  has: "5b919060018060a01b03600080516020614fbe8339815191525416803b"
+  says: "the helper loads the address in the owner slot and tests its code size: that address alone gets the ERC-1271 call"
+  for: [what, evidence-1, notes]
+- id: owner-slot
+  storage: "0xba14e91804ae0407f8010ac9a58e3138340e2d7b"
+  slot: "0x8f5347fbd5236ebfa53d59e03d9725b9b6dc4236b6416fe74c62beecac8f6800"
+  is: "0x000000000000000000000000346a259d7232249861d2372c55a13aec438017bf"
+  says: "that slot holds the owner 0x346a...17bf, with the pause and lock bytes above it clear"
+  for: [notes]
+- id: entry-gated
+  call: "0xba14e91804ae0407f8010ac9a58e3138340e2d7b"
+  data: "0x5043d3ea00000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000120000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000140000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+  from: "0x000000000000000000000000000000000000bEEF"
+  reverts_with: "0x82b42900"
+  says: "0x5043d3ea refuses a caller that is neither the owner nor authorized, before it reads the signature"
+  for: [what, notes]
+- id: signer-authorized
+  storage: "0xba14e91804ae0407f8010ac9a58e3138340e2d7b"
+  slot: "0xbe03713b1426dbb8ed9eac227d2150067813877010e2bccba76506d2fa6bf398"
+  is: "0x0000000000000000000000000000000000000000000000000000000000000001"
+  says: "the authorized-caller map (slot ...6802) holds 1 for the saleSigner's own address"
+  for: [notes]
+- id: not-paused
+  call: "0xba14e91804ae0407f8010ac9a58e3138340e2d7b"
+  fn: "paused()(bool)"
+  is: false
+  says: "the contract is not paused at the block"
+  for: [notes]
 sources:
 - who: "skylenet:T-01a25b83-63cd-71c8-936a-45baeb9161e6 (Claude)"
   date: 2026-12-09
@@ -129,37 +178,37 @@ related: []
 
 ## What happens
 
-This LayerZero sale contract has an ECDSA check against a stored saleSigner key, with no ERC-1271 path. The check is dormant at the block: no tested call reaches it; the owner's setter runs. If that key's account takes real code, the calls it signs stop until the owner replaces it.
+This sale contract accepts a signature ECDSA recovers as its stored saleSigner key, with no ERC-1271 path for it. Only the owner or an authorized caller reaches the check; whether one passes at the block is open. If the key's account takes real code, its signed calls stop until the owner rotates it.
 
 ## Evidence
 
-- The [logic](https://etherscan.io/address/0xe5849b17242850cec05b57665bfeb1c5a9f8d35c#code) compares an ecrecover result with the stored saleSigner 0x90d4...7b0f, with no ERC-1271 path.
+- The [logic](https://etherscan.io/address/0xe5849b17242850cec05b57665bfeb1c5a9f8d35c#code) compares an ecrecover result with the stored saleSigner 0x90d4...7b0f; it never asks that key for ERC-1271.
 - The owner 0x346a...17bf can upgrade the [contract](https://etherscan.io/address/0xba14e91804ae0407f8010ac9a58e3138340e2d7b#code).
 
 ## Reviewer notes
 
 ### Mechanism
 
-The address is an EIP-1967 proxy for unverified logic 0xe5849b17. The #524 sweep found an ecrecover result compared with a stored address; the stored key is saleSigner (0x90d4...7b0f). saleSigner() returns that key, and the same key sits in the namespaced slot 0x8f5347fb...8f6814, which the logic embeds as a constant next to its ecrecover comparison (helper cluster at 0x4349-0x44c0, with a real ecrecover at 0x444f: PUSH32 slot, SLOAD, AND, EQ against the recovered address). Just before its 65-byte signature-length check the helper loads an address from a computed slot and tests its EXTCODESIZE. The setter setSaleSigner(address) (0x5931babf) is Ownable-gated; the owner 0x346a...17bf ran it on 2026-12-06 to set the current key, and a non-owner's call reverts. The logic has no isValidSignature call and its two dependencies are unverified. Under EIP-8151 a key whose account has real code is not recovered.
+The address is an EIP-1967 proxy for unverified logic 0xe5849b17. Entry 0x5043d3ea (bytes, bytes, five uint256, bytes) is the only caller of the recovery helper at 0x4323 (jump at 0x2897). The entry reads slot ...6800 (the owner's address with a pause byte and a lock byte above it), reverts Unavailable while paused, and reverts Unauthorized (0x82b42900) unless the caller is the owner or is set in the map at slot ...6802. It then asks the fixed helper contract 0x2853d8dd to decode its first two arguments (0x54be1ad6), checks the decoded sale against stored sale data and a consumed-guid map, gets a digest from the helper (0x72746372), and calls 0x4323 with the digest and the last argument.
+
+The helper at 0x4323 loads the owner from slot ...6800. For a 65-byte signature it runs ecrecover and accepts a result equal to the owner or to saleSigner (slot ...6814). Otherwise, only if the owner's account has code, it calls isValidSignature on the owner. So saleSigner counts by ECDSA alone; the ERC-1271 call is for the owner. setSaleSigner(address) (0x5931babf) is Ownable-gated; the owner ran it on 2026-12-06, and a non-owner's call reverts. Under EIP-8151 a key whose account has real code is not recovered.
 
 ### Checks
 
-- EIP-1967 implementation slot at block 26,590,000: 0xe5849b17242850cec05b57665bfeb1c5a9f8d35c; admin slot empty
-- owner() at block 26,590,000: 0x346a259d7232249861d2372c55a13aec438017bf
-- eth_getStorageAt(namespaced slot) at block 26,590,000: 0x90d451015ee4f4e5759618a5c97d1ecabcff7b0f.
-- Disassembly: the constant 0x8f5347fb...8f6814 appears once, inside the recovery helper; the compare loads that slot, masks 20 bytes and EQs against the recovered address.
-- Dynamic sweep at the block of all 54 selectors the dispatcher compares, seven calldata shapes each, plus unlock(bytes) 0x48c89491 (whose arm reads the signer slot and is operator-gated through the sibling slot ...6813) with eight payload shapes: only the setter and unlock's arm touch the slot; no ecrecover.
-- Replay of all 14 historical transactions at their own blocks: none reaches the recovery helper.
-- setSaleSigner with the current key from the owner at the block succeeds; from 0x0000...dead it reverts 0x82b42900.
+- EIP-1967 implementation slot at block 26,590,000: 0xe5849b17242850cec05b57665bfeb1c5a9f8d35c; admin slot empty; owner(): 0x346a259d7232249861d2372c55a13aec438017bf.
+- Disassembly: the constant 0x8f5347fb...8f6814 appears once, inside the helper; the compare loads it, masks 20 bytes and EQs against the recovered address.
+- Earlier sweep (#1146) of 54 selectors, unlock(bytes) and 14 past transactions: none reaches the helper.
+- At the block: paused() is false, the owner's slot has no lock set, and the saleSigner's own address is an authorized caller.
+- setSaleSigner with the current key from the owner succeeds; from 0x0000...dead it reverts 0x82b42900.
 
 ### History
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-09: judged from bytecode (task #558, row 106).
-- 2026-12-10: read the recovery cluster from bytecode (real ecrecover at 0x444f comparing the namespaced signer slot), traced the 90-day logs; the carrying entry stays unidentified, so the card stays a candidate with the question narrowed.
-- 2026-12-10: swept all 54 dispatcher selectors and unlock(bytes), replayed all 14 historical transactions at their own blocks and probed the setter: none reaches the ecrecover; setSaleSigner is live and owner-only.
-- 2026-12-10: path state for the revised verify rules: the recovery path is dormant at the block - no tested call executes the ecrecover - while the owner's setter and the upgrade path stay live.
+- 2026-12-10: read the recovery cluster; swept 54 selectors, unlock and 14 past transactions: none reaches the ecrecover. Path dormant; setter and upgrade live.
+- 2026-12-11: second reading for #1640: the carrying entry is 0x5043d3ea. Its helper accepts the address an outside call names or saleSigner, and sends ERC-1271 only to the former. Stays a candidate.
+- 2026-12-11: reading for #1733: the helper's first signer is the stored owner, not an address a call names. The entry takes only the owner or an authorized caller. Question narrowed.
 
 ### Questions
 
-- Which entry calls the recovery helper? None of the 54 compared selectors, none of the eight unlock payload shapes and none of the 14 historical transactions executes it; the carrying entry, if any, stays unidentified.
+- The helper's first signer is the stored owner; is the path live? A call of 0x5043d3ea by the owner or an authorized caller needs arguments that 0x2853d8dd decodes to a stored sale with an unconsumed guid: can one pass at the block?

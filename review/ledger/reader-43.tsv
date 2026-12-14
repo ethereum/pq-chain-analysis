@@ -572,3 +572,68 @@ at	key	who	step	outcome	detail
 2026-12-10T10:58:11Z	signed-shortcut-lost|0xb51c418d4ea2305faee8026e7641b8588fc79185	reader-43	file	re-rated	findings/limitederc20-b51c418d-signed-shortcut-lost.md
 2026-12-10T10:58:11Z	signed-shortcut-lost|0xda5ce8b70c64b7b3742ef1ac231973e96411ea56	reader-43	file	re-rated	findings/unipilotactivevault-da5ce8b7-signed-shortcut-lost.md
 2026-12-10T10:58:11Z	signed-shortcut-lost|0xe64212e1d72fe477487a4fb151de15a173e36ba6	reader-43	file	re-rated	findings/wrappedvault-e64212e1-signed-shortcut-lost.md
+2026-12-11T12:40:47Z	7702-own-key-only|0x1bff412b4dcacc0bf61b9f18f8cfd45607a5a893	reader-43	take		
+2026-12-11T12:40:47Z	7702-own-key-only|0xf8ca2aec44dded39ce822654095d5f7ad3b9e79d	reader-43	take		
+2026-12-11T12:40:47Z	rotate-signer-before-migrating|0x4d633207d3e5356c28934d28fddacd3e0ab9758c	reader-43	take		
+2026-12-11T12:40:47Z	rotate-signer-before-migrating|0x5d77b0c9855f44a8fbef34e670e243e988682a82	reader-43	take		
+2026-12-11T12:40:47Z	rotate-signer-before-migrating|0xb989f41c8868c5d58930d2dde0998120faf1e0bf	reader-43	take		
+2026-12-11T12:40:47Z	rotate-signer-before-migrating|0xe20b9e246db5a0d21bf9209e4858bc9a3ff7a034	reader-43	take		
+2026-12-11T12:40:47Z	rotate-signer-before-migrating|0xeab1a3126113adfb452f7fb2e4f310ebe11373e2	reader-43	take		
+2026-12-11T12:40:47Z	signed-shortcut-lost|0x1672bb1a2c3ec0fe36d6bec12c0a21d307cee0d3	reader-43	take		
+2026-12-11T12:40:47Z	signed-shortcut-lost|0xabca1212ff3c5b08936c15d9bbc02f7077e998b0	reader-43	take		
+2026-12-11T12:40:47Z	signed-shortcut-lost|0xe194002badd717b1e4d9f160b681f1d7c2e45776	reader-43	take		
+2026-12-11T12:42:31Z	signed-shortcut-lost|0xabca1212ff3c5b08936c15d9bbc02f7077e998b0	a-abca1212	author	finding	confirmed INFORMATIONAL PQ-21 as versaillesheroesctrl-abca1212-entry-by-own-signature-only
+2026-12-11T12:42:34Z	rotate-signer-before-migrating|0x5d77b0c9855f44a8fbef34e670e243e988682a82	a-5d77b0c9	author	question	question
+2026-12-11T12:42:36Z	rotate-signer-before-migrating|0xb989f41c8868c5d58930d2dde0998120faf1e0bf	a-b989f41c	author	finding	candidate INFORMATIONAL PQ-17 as gasless-b989f41c-rotate-signer-before-migrating
+2026-12-11T12:42:47Z	7702-own-key-only|0xf8ca2aec44dded39ce822654095d5f7ad3b9e79d	a-f8ca2aec	author	finding	candidate INFORMATIONAL PQ-20 as contract-f8ca2aec-7702-own-key-only
+2026-12-11T12:42:48Z	signed-shortcut-lost|0x1672bb1a2c3ec0fe36d6bec12c0a21d307cee0d3	a-1672bb1a	author	not-affected	not-affected
+2026-12-11T12:42:52Z	rotate-signer-before-migrating|0xe20b9e246db5a0d21bf9209e4858bc9a3ff7a034	a-e20b9e24	author	finding	candidate INFORMATIONAL PQ-17 as wbantokenwithpermit-e20b9e24-rotate-signer-before-migrating
+2026-12-11T12:42:57Z	7702-own-key-only|0x1bff412b4dcacc0bf61b9f18f8cfd45607a5a893	a-1bff412b	author	finding	candidate INFORMATIONAL PQ-20 as contract-1bff412b-7702-own-key-only
+2026-12-11T12:43:06Z	signed-shortcut-lost|0xe194002badd717b1e4d9f160b681f1d7c2e45776	a-e194002b	author	finding	confirmed INFORMATIONAL PQ-19 as xoledelegator-e194002b-signed-shortcut-lost
+2026-12-11T12:43:13Z	rotate-signer-before-migrating|0x5d77b0c9855f44a8fbef34e670e243e988682a82	a-5d77b0c9	author	question	question
+2026-12-11T12:44:41Z	rotate-signer-before-migrating|0xeab1a3126113adfb452f7fb2e4f310ebe11373e2	a-eab1a312	author	finding	confirmed INFORMATIONAL PQ-17 as sott-eab1a312-rotate-signer-before-migrating
+2026-12-11T12:45:10Z	rotate-signer-before-migrating|0x4d633207d3e5356c28934d28fddacd3e0ab9758c	a-4d633207	author	finding	candidate INFORMATIONAL PQ-17 as contract-4d633207-rotate-signer-before-migrating
+2026-12-11T12:47:50Z	rotate-signer-before-migrating|0x5d77b0c9855f44a8fbef34e670e243e988682a82	r-5d77b0c9	refuter	unsure	code of implementation and 0x4f8b702b cannot be read; question stays open and a reading is needed
+2026-12-11T12:47:57Z	signed-shortcut-lost|0x1672bb1a2c3ec0fe36d6bec12c0a21d307cee0d3	r-1672bb1a	refuter	agree	
+2026-12-11T12:48:05Z	rotate-signer-before-migrating|0xb989f41c8868c5d58930d2dde0998120faf1e0bf	r-b989f41c	refuter	agree	
+2026-12-11T12:48:07Z	rotate-signer-before-migrating|0xeab1a3126113adfb452f7fb2e4f310ebe11373e2	r-eab1a312	refuter	agree	minor: card could say a paid mint (0.01 ETH) stays open, so only the free allowlist mint is affected
+2026-12-11T12:48:10Z	7702-own-key-only|0x1bff412b4dcacc0bf61b9f18f8cfd45607a5a893	r-1bff412b	refuter	agree	
+2026-12-11T12:48:10Z	7702-own-key-only|0xf8ca2aec44dded39ce822654095d5f7ad3b9e79d	r-f8ca2aec	refuter	disagree	impact: funds-locked is not backed by any check; no 2,300-gas-only exit shown, so impact should be left empty or backed
+2026-12-11T12:48:15Z	7702-own-key-only|0xf8ca2aec44dded39ce822654095d5f7ad3b9e79d	r-f8ca2aec	refuter	disagree	impact: funds-locked is not backed by any check; no 2,300-gas-only exit shown, so impact should be left empty or backed
+2026-12-11T12:48:15Z	rotate-signer-before-migrating|0xe20b9e246db5a0d21bf9209e4858bc9a3ff7a034	r-e20b9e24	refuter	agree	
+2026-12-11T12:48:15Z	signed-shortcut-lost|0xe194002badd717b1e4d9f160b681f1d7c2e45776	r-e194002b	refuter	disagree	whose: xOLE totalSupply and totalLocked are 0, so no user funds are held; card says users; what happens: dormancy (nothing locked, no supply) is not stated
+2026-12-11T12:48:18Z	signed-shortcut-lost|0xabca1212ff3c5b08936c15d9bbc02f7077e998b0	r-abca1212	refuter	agree	
+2026-12-11T12:48:20Z	rotate-signer-before-migrating|0xe20b9e246db5a0d21bf9209e4858bc9a3ff7a034	r-e20b9e24	refuter	agree	
+2026-12-11T12:48:25Z	rotate-signer-before-migrating|0x4d633207d3e5356c28934d28fddacd3e0ab9758c	r-4d633207	refuter	unsure	key-state: whether any signer is currently listed could not be established; path-closed: unverified code, not decompiled; use of the path not established
+2026-12-11T12:49:41Z	signed-shortcut-lost|0x1672bb1a2c3ec0fe36d6bec12c0a21d307cee0d3	r-1672bb1a	refuter	agree	
+2026-12-11T12:49:49Z	7702-own-key-only|0xf8ca2aec44dded39ce822654095d5f7ad3b9e79d	a-f8ca2aec	author	finding	candidate INFORMATIONAL PQ-20 as contract-f8ca2aec-7702-own-key-only
+2026-12-11T12:49:51Z	signed-shortcut-lost|0xe194002badd717b1e4d9f160b681f1d7c2e45776	a-e194002b	author	finding	confirmed INFORMATIONAL PQ-19 as xoledelegator-e194002b-signed-shortcut-lost
+2026-12-11T12:50:20Z	7702-own-key-only|0xf8ca2aec44dded39ce822654095d5f7ad3b9e79d	a-f8ca2aec	author	finding	candidate INFORMATIONAL PQ-20 as contract-f8ca2aec-7702-own-key-only
+2026-12-11T12:53:03Z	rotate-signer-before-migrating|0xe20b9e246db5a0d21bf9209e4858bc9a3ff7a034	a-e20b9e24	author	finding	candidate INFORMATIONAL PQ-17 as wbantokenwithpermit-e20b9e24-rotate-signer-before-migrating
+2026-12-11T12:53:04Z	rotate-signer-before-migrating|0xeab1a3126113adfb452f7fb2e4f310ebe11373e2	a-eab1a312	author	finding	confirmed INFORMATIONAL PQ-17 as sott-eab1a312-rotate-signer-before-migrating
+2026-12-11T12:53:07Z	rotate-signer-before-migrating|0xb989f41c8868c5d58930d2dde0998120faf1e0bf	a-b989f41c	author	finding	candidate INFORMATIONAL PQ-17 as gasless-b989f41c-rotate-signer-before-migrating
+2026-12-11T12:53:07Z	signed-shortcut-lost|0xabca1212ff3c5b08936c15d9bbc02f7077e998b0	a-abca1212	author	finding	confirmed INFORMATIONAL PQ-21 as versaillesheroesctrl-abca1212-entry-by-own-signature-only
+2026-12-11T12:53:57Z	7702-own-key-only|0x1bff412b4dcacc0bf61b9f18f8cfd45607a5a893	a-1bff412b	author	finding	candidate INFORMATIONAL PQ-20 as contract-1bff412b-7702-own-key-only
+2026-12-11T12:54:31Z	rotate-signer-before-migrating|0x4d633207d3e5356c28934d28fddacd3e0ab9758c	a-4d633207	author	finding	candidate INFORMATIONAL PQ-17 as contract-4d633207-rotate-signer-before-migrating
+2026-12-11T12:55:00Z	7702-own-key-only|0xf8ca2aec44dded39ce822654095d5f7ad3b9e79d	a-f8ca2aec	author	finding	candidate INFORMATIONAL PQ-20 as contract-f8ca2aec-7702-own-key-only
+2026-12-11T12:55:55Z	rotate-signer-before-migrating|0xe20b9e246db5a0d21bf9209e4858bc9a3ff7a034	a-e20b9e24	author	finding	candidate INFORMATIONAL PQ-17 as wbantokenwithpermit-e20b9e24-rotate-signer-before-migrating
+2026-12-11T12:56:00Z	rotate-signer-before-migrating|0xeab1a3126113adfb452f7fb2e4f310ebe11373e2	a-eab1a312	author	finding	confirmed INFORMATIONAL PQ-17 as sott-eab1a312-rotate-signer-before-migrating
+2026-12-11T12:56:03Z	signed-shortcut-lost|0xe194002badd717b1e4d9f160b681f1d7c2e45776	a-e194002b	author	finding	confirmed INFORMATIONAL PQ-19 as xoledelegator-e194002b-signed-shortcut-lost
+2026-12-11T12:56:11Z	rotate-signer-before-migrating|0x4d633207d3e5356c28934d28fddacd3e0ab9758c	reader-43	reader	question	Not settled here; unverified code, and whether the signed create path is live depends on a signatory list no check can read (the gateway's log window does not reach its entries).
+2026-12-11T12:56:19Z	rotate-signer-before-migrating|0x5d77b0c9855f44a8fbef34e670e243e988682a82	reader-43	reader	question	Not settled here; the proxy's implementation has no verified source and its decompiled output cannot back a claim; signature checking may sit in a second contract the proxy names, which needs its own row.
+2026-12-11T12:59:48Z	rotate-signer-before-migrating|0xeab1a3126113adfb452f7fb2e4f310ebe11373e2	reader-43	reader	re-rated	re-rated from LOW to INFORMATIONAL: the allowlist mint checks an ECDSA signer against a stored allowances signer a role holder can replace; the sale-open flag is read true; a paid public mint branch exists beside it.
+2026-12-11T12:59:49Z	7702-own-key-only|0x1bff412b4dcacc0bf61b9f18f8cfd45607a5a893	reader-43	reader	re-rated	re-rated from LOW to INFORMATIONAL: an EIP-7702 account delegating to unverified code whose isValidSignature compares the recovered signer with the account itself (differential call checks with a throwaway key under the delegation designator); a candidate at bytecode level.
+2026-12-11T12:59:50Z	rotate-signer-before-migrating|0xb989f41c8868c5d58930d2dde0998120faf1e0bf	reader-43	reader	re-rated	re-rated from LOW to INFORMATIONAL: signed calls accepted for stored signers the owner replaces with owner-only setters; the path's open state is read; which signers are stored is not read (candidate).
+2026-12-11T12:59:52Z	signed-shortcut-lost|0xabca1212ff3c5b08936c15d9bbc02f7077e998b0	reader-43	reader	moved	re-rated from LOW to INFORMATIONAL, moved PQ-19 to PQ-21: sellers list and cancel only by their own ECDSA signature, with no direct call and no ERC-1271 branch; paused() is false at the block.
+2026-12-11T12:59:53Z	7702-own-key-only|0xf8ca2aec44dded39ce822654095d5f7ad3b9e79d	reader-43	reader	re-rated	re-rated from LOW to INFORMATIONAL: an EIP-7702 account delegating to unverified code whose isValidSignature accepts only the account's own key (differential call checks with a throwaway key); impact left empty after the refuter found no check for funds-locked; a candidate.
+2026-12-11T12:59:53Z	rotate-signer-before-migrating|0xe20b9e246db5a0d21bf9209e4858bc9a3ff7a034	reader-43	reader	re-rated	re-rated from LOW to INFORMATIONAL: the mint-with-receipt entry checks an ECDSA signer for a role the owner can manage; paused() is false; who holds the minter role is not read (candidate).
+2026-12-11T12:59:54Z	signed-shortcut-lost|0xe194002badd717b1e4d9f160b681f1d7c2e45776	reader-43	reader	re-rated	re-rated from LOW to INFORMATIONAL: delegateBySig recovers the signer with ecrecover only; delegate stays a direct call; supply and locked totals are 0 at the block, so the contract is dormant as read; the refuter's objection (users' funds) is corrected.
+2026-12-11T12:59:55Z	signed-shortcut-lost|0x1672bb1a2c3ec0fe36d6bec12c0a21d307cee0d3	reader-43	reader	removed	not affected: the relayed call executes as the contract itself, the signer's address is not used as the caller of any act; two refuters agreed.
+2026-12-11T13:04:14Z	7702-own-key-only|0x1bff412b4dcacc0bf61b9f18f8cfd45607a5a893	reader-43	file	re-rated	findings/contract-1bff412b-7702-own-key-only.md
+2026-12-11T13:04:14Z	7702-own-key-only|0xf8ca2aec44dded39ce822654095d5f7ad3b9e79d	reader-43	file	re-rated	findings/contract-f8ca2aec-7702-own-key-only.md
+2026-12-11T13:04:14Z	rotate-signer-before-migrating|0xb989f41c8868c5d58930d2dde0998120faf1e0bf	reader-43	file	re-rated	findings/gasless-b989f41c-rotate-signer-before-migrating.md
+2026-12-11T13:04:14Z	rotate-signer-before-migrating|0xe20b9e246db5a0d21bf9209e4858bc9a3ff7a034	reader-43	file	re-rated	findings/wbantokenwithpermit-e20b9e24-rotate-signer-before-migrating.md
+2026-12-11T13:04:14Z	rotate-signer-before-migrating|0xeab1a3126113adfb452f7fb2e4f310ebe11373e2	reader-43	file	re-rated	findings/sott-eab1a312-rotate-signer-before-migrating.md
+2026-12-11T13:04:14Z	signed-shortcut-lost|0x1672bb1a2c3ec0fe36d6bec12c0a21d307cee0d3	reader-43	file	removed	
+2026-12-11T13:04:14Z	signed-shortcut-lost|0xabca1212ff3c5b08936c15d9bbc02f7077e998b0	reader-43	file	moved	findings/versaillesheroesctrl-abca1212-entry-by-own-signature-only.md
+2026-12-11T13:04:14Z	signed-shortcut-lost|0xe194002badd717b1e4d9f160b681f1d7c2e45776	reader-43	file	re-rated	findings/xoledelegator-e194002b-signed-shortcut-lost.md

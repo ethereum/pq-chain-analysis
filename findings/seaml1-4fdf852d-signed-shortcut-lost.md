@@ -174,6 +174,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: permit recovers with ECDSA.recover and requires signer == owner (ERC20Permit.sol:61-62), no 1271 path; approve (ERC20.sol:132-135) stays; supply 0, bridge-only mint, permit unguarded"
   claims: "b25fc69758a634682b24a1004fa65f2b88c1a3b3505b37c0dea881d1a1430d23"
+- who: "skylenet:T-01a2634b-b3f1-7685-a800-e7ef96381b10, Z.ai GLM"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: permit is OpenZeppelin ERC20Permit with the signer required to equal the holder; direct approve remains; both isValidSignature selectors absent; supply is 0 and mint is bridge-only"
+  claims: "b25fc69758a634682b24a1004fa65f2b88c1a3b3505b37c0dea881d1a1430d23"
 related: []
 ---
 

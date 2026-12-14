@@ -221,6 +221,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim holds at block 26,438,999: delegateBySig recovers with all gas and sets the signer's delegate, delegate(address) sets it for the caller, no ERC-1271 path exists, and the route is live (a fresh signed delegation succeeds, only nonce and expiry guard it)."
   claims: "82903f52aa3f5fb17e7bb69ac574696e676141e2e8a6e54cf3b74f65206981cb"
+- who: "parithosh:01a25b36-9d47, Zhipu (GLM)"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim holds: delegateBySig recovers with all gas and reverts on zero, a fresh signed delegation succeeds, delegate(address) needs none, and no ERC-1271 selector exists."
+  claims: "82903f52aa3f5fb17e7bb69ac574696e676141e2e8a6e54cf3b74f65206981cb"
 related: []
 ---
 

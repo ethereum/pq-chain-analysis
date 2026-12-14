@@ -245,6 +245,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: whitelist recovers the invite signer with ECDSA and requires it in the stored set (Whitelist.sol:135-136), the gate is active, and addSigner/removeSigner replace a key for the registry's ADMIN/SECURITY roles; no ERC-1271 selector is in the code."
   claims: "9d22669671697d04e4f522fe8ec35627fc6b2970a2a7008e2a365d37dcdfa3bc"
+- who: "parithosh:01a25f3a-cd7a, Zhipu (GLM)"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks re-ran ok at the block: whitelist recovers the invite with ECDSA and requires the signer to be in the stored set (no 1271 selector in 4,097 bytes), addSigner/removeSigner are role-gated with live role members in the registry, the gate is active (disabled false), and the named signer has no code."
+  claims: "9d22669671697d04e4f522fe8ec35627fc6b2970a2a7008e2a365d37dcdfa3bc"
 related: []
 ---
 

@@ -23,6 +23,7 @@ contract:
   admin: '0xb7569e9eb64eaed5c4166e510b4f6ff54ef42258'
 value:
   usd: 11
+  whose: users
   basis: held
 activity: {}
 impact: funds-loss
@@ -109,6 +110,7 @@ checks:
   - evidence-2
   - justification
   - what
+  - whose
 - id: localminter
   call: '0x28b5a0e9c621a5badaa536219b3a228c8168cf5d'
   fn: localMinter()(address)
@@ -235,6 +237,12 @@ reviews:
     698.69M USDC; only the proxy admin''s upgrade changes the scheme (attester rotation swaps ECDSA keys). The dossier''s
     replays failing under EIP-8151 alone are sender gas-limit failures, their own rows (0xd89ab654…, 0x735a2a58…).
     Two refuters agree; Claude read the sheet. Gap noted by both: whose is not stated.'
+- who: "skylenet:T-01a26d6e-b342-73c9-916e-f51c5f3dc32d, DeepSeek"
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: whose=users holds: a received burn message mints through the local minter to the message's recipient, and the new check re-ran ok at the block; the rest of the card is unchanged and its checks re-ran ok."
+  claims: "13d32525e7d9d23852aa9057d1856501a481f204752f749aa6e166c0b0d18961"
 related: []
 ---
 
@@ -269,3 +277,4 @@ receiveMessage (MessageTransmitterV2.sol l.206-258) -> _validateReceivedMessage 
 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-13: whose: users (task #2283).

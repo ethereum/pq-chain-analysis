@@ -21,6 +21,7 @@ contract:
   admin: '0xbdc77a0c69f13207acb70a6981cad60b4c1d1942'
 value:
   usd: 5278
+  whose: users
   basis: held
 activity:
   txs_90d: 7
@@ -85,6 +86,7 @@ checks:
   for:
   - evidence-3
   - what
+  - whose
 sources:
 - study: top-callers-classification
   who: hand classification (Claude Opus agents reading verified source and bytecode)
@@ -98,7 +100,13 @@ sources:
   by: ai-assisted
   verdict: confirmed
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "skylenet:T-01a26d6e-b342-73c9-916e-f51c5f3dc32d, DeepSeek"
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: whose=users holds: withdrawals pay the address given in proof data, and the new check re-ran ok at the block; the rest of the card is unchanged and its checks re-ran ok."
+  claims: "8f7742a07895dbe5aa83028e121d28791b245083769dd661906c7f9212902906"
 related: []
 ---
 
@@ -128,3 +136,4 @@ Hinkal.transact (line 40) gets the circuit inputs from hinkalHelper.performHinka
 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-13: whose: users (task #2283).

@@ -270,6 +270,23 @@ checks:
   has: ") = _checkpointManager.headerBlocks(headerNumber);"
   says: the root chain manager's exit, the other release path, reads the same checkpoint root
   for: [what, notes]
+- id: held-bone
+  call: '0x9813037ee2218799597d83d4a5b6f3b6778218d9'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0x65218a41fb92637254b4f8c97448d3df343a3064'
+  is: 828293273648886041141031
+  says: The stake manager holds 828,293 BONE at the block
+  for:
+  - notes
+- id: stake-transfer
+  source: '0x269c0ebb7a39995db531ccd61d015e431530b87a'
+  file: contracts/staking/stakeManager/StakeManager.sol
+  line: 374
+  has: 'return token.transfer(delegator, amount);'
+  says: StakeManager pays its BONE only to a validator's delegation contract or the slashing manager; no owner sweep
+  for:
+  - notes
 sources:
 - who: "parithosh:01a257ba-645f"
   date: 2026-12-09
@@ -294,6 +311,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim is backed: checkSignatures recovers ECDSA votes and needs 2/3+1 (533, 748); the checkpoint replay passes only at the block before it; the burn-only exit reads the checkpoint root alone (WithdrawManager 422) and the deposit manager pays (1484-1498); all four proxies share owner 0xbab4, so the fix is an upgrade, MEDIUM."
   claims: "af87a7b0670242a3be8ebce208c597bc3aee9bc2bab9822c77c0c0654ffe758d"
+- who: "CPerezz:01a257fe, Claude (Anthropic)"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: checkSignatures ecrecover + 2/3+1 stake (StakeManager.sol:533,748) gates the root; burn exit reads only that root (WithdrawManager.sol:422) and DepositManager.transferAssets pays 12,449,800 BONE"
+  claims: "fb1d6667c7a7f7ee646564e2e59a69f5e5c5ca7f14bd951c6098cd8f6069aab6"
 related: [stakemanagerproxy-65218a41-rotate-signer-before-migrating]
 ---
 
@@ -311,11 +334,11 @@ Shibarium accepts a checkpoint when ECDSA-recovered validator signatures cover t
 
 ### Mechanism
 
-RootChain.submitCheckpoint (816-842) requires stakeManager.checkSignatures (StakeManager.sol 513-583), which recovers each signer with ECVerify.ecrecovery (533) and sums stake until two thirds plus one of the total (748). The checkpoint at block 26,587,922 carries nine signatures over keccak256(0x01 || data) from validators 1-8 and 11, 83.8% of the total. A forged root reaches funds through the plasma path: ERC20PredicateBurnOnly.startExitWithBurntTokens calls withdrawManager.verifyInclusion, whose checkBlockMembershipInCheckpoint (WithdrawManager.sol 422) reads only rootChain.headerBlocks(headerNumber); processExits (228-286) calls onFinalizeExit, which calls depositManager.transferAssets (45-58) and pays the mapped token to the exitor. BONE is mapped (predicate 0xdaf149..., child 0x1010) and the deposit manager holds 12,449,800 BONE.
+RootChain.submitCheckpoint (816-842) requires stakeManager.checkSignatures (StakeManager.sol 513-583), which recovers each signer with ECVerify.ecrecovery (533) and sums stake until two thirds plus one of the total (748). A forged root reaches funds through the plasma path: ERC20PredicateBurnOnly.startExitWithBurntTokens calls withdrawManager.verifyInclusion, whose checkBlockMembershipInCheckpoint (WithdrawManager.sol 422) reads only rootChain.headerBlocks(headerNumber); processExits (228-286) calls onFinalizeExit, which calls depositManager.transferAssets (45-58) and pays the mapped token to the exitor. BONE is mapped (predicate 0xdaf149..., child 0x1010) and the deposit manager holds 12,449,800 BONE.
 
 The root chain manager's exit reads the same root (RootChainManager.sol 2287) but its predicate's MANAGER_ROLE is an account without code (0x80cc222e), so that path reverts today; SHIB and WBTC are not mapped either, so the SHIB drain claim stays withdrawn.
 
-The owner 0xbab4 controls the StakeManager and RootChain proxies and the RootChainManager and predicate proxies: one key can upgrade the checkpoint check. That is the fix, and it makes this MEDIUM: CRITICAL needs a check nobody can change, HIGH an owner nobody can reach or many parties, and neither holds.
+The owner 0xbab4 controls the StakeManager and RootChain proxies and the RootChainManager and predicate proxies: one key can upgrade the checkpoint check. That is the fix, so MEDIUM: CRITICAL needs a check nobody can change, HIGH an unreachable owner or many parties.
 
 ### Checks
 
@@ -323,7 +346,7 @@ The owner 0xbab4 controls the StakeManager and RootChain proxies and the RootCha
 - Checkpoint tx 0xa530... at block 26,587,922: nine signatures; ecrecover over keccak256(0x01 || data) gives validators 1-8 and 11, 8,267,058,313,838,953,333,091,275 of 9,862,331,366,816,530,225,201,355 stake, 83.8%. Its calldata replayed at block 26,587,921 returns success; at the pinned block it reverts INCORRECT_HEADER_DATA.
 - Exit path re-read in verified source: startExitWithBurntTokens (34-45), WithdrawManager 422, DepositManager 45-58; predicates(0xdaf149...) = 1, BONE -> 0xdaf149..., child 0x1010.
 - The root chain manager path is blocked: predicate 0x6aca's MANAGER_ROLE is 0x80cc222e (no code, hasRole false) and SHIB and WBTC are not mapped.
-- Value: the header is this proxy's own holdings ($0); the released tokens sit in the deposit manager (12,449,800 BONE), named but not priced.
+- Value: header $0 (ETH, priced tokens); the stake manager holds 828,293 BONE (validators' stake) and the deposit manager 12,449,800 BONE, both unpriced. The stake manager's exits (transferFunds, unstakeClaim, claimFee, withdrawRewards, forceUnstake) have no owner sweep and are off this path.
 
 ### History
 

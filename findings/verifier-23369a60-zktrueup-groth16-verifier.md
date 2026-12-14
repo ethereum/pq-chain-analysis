@@ -21,6 +21,7 @@ contract:
   upgradeable: 'no'
 value:
   usd: 1743
+  whose: users
   basis: escrow
 activity:
   txs_90d: 0
@@ -162,6 +163,7 @@ checks:
   says: crvUSD held by the diamond, in raw token units
   for:
   - notes
+  - whose
 sources:
 - study: top-callers-classification
   who: hand classification (Claude Opus agents reading verified source and bytecode)
@@ -182,6 +184,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: in-use: the diamond's getVerifier() is this address; blocks need its proof (RollupLib.sol 70); withdraw pays the diamond's tokens (AccountFacet.sol 248); valuer: 1,743.00 USD = value.usd"
   claims: "2c41c8bfc3e06a72ec033c63393ce1d30af883f16b32fdf35d1c3854ba3b404f"
+- who: "skylenet:T-01a26d6e-b342-73c9-916e-f51c5f3dc32d, DeepSeek"
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: whose=users holds: crvUSD held by the diamond, in raw token units, and the new check re-ran ok at the block; the rest of the card is unchanged and its checks re-ran ok."
+  claims: "77fe825b20a1aa3a837bf26409aa61dd0090750b8908af5c83921f9098351435"
 related: []
 ---
 
@@ -214,3 +222,4 @@ verifyProof (line 62) runs checkField on the single public signal (line 164), th
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-22: reviewed again and rewritten from checks that were re-run.
 - 2026-12-09: valued at the diamond's escrow (was 0, held).
+- 2026-12-13: whose: users (task #2283).

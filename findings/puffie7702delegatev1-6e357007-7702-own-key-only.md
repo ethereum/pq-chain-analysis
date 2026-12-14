@@ -201,6 +201,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: the account's 23-byte delegation targets logic whose execute accepts a batch only when the recovered address is address(this) (line 133) and reverts on a zero recovery (181-182), with no ERC-1271 path; EIP-3607 then leaves an account with that code no way to send."
   claims: "4868860c2c1fea7b2ecf44ed4357c1c4ee53e096f0f58ce3271de6ce1ebf8cba"
+- who: "parithosh:01a25f3a-cd7a, Zhipu (GLM)"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks re-ran ok at the block: the account is an EOA (nonce 40) whose code is a 23-byte EIP-7702 delegation to the verified Puffie logic, which recovers each batch with ecrecover and requires the result to be address(this) itself, reverting on a zero result; a relayed batch succeeded on chain and the ETH, USDC and USDT balances read as claimed."
+  claims: "4868860c2c1fea7b2ecf44ed4357c1c4ee53e096f0f58ce3271de6ce1ebf8cba"
 related: []
 ---
 

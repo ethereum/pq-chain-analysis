@@ -245,6 +245,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: vault reads its oracle per borrow (main.sol 422, 455); oracle takes Chainlink OCR answers recovered by ecrecover; no team auth can switch it (fx checks); path live (pause bit clear, recent operation)"
   claims: "bef2e3ef91cb8e729db1e36f56c87f16b591c9806a0119b0f740a71d73ca24a8"
+- who: "CPerezz:01a257fe, Claude (Anthropic)"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks settle the oracle path (main.sol 422, 455; fallbackOracleImpl 53; OCR2Aggregator 677 ecrecover), the governance-only switch and the live path (pause bit clear, LogOperate at 26,595,186)."
+  claims: "6653d6acc5dc4ec96ed078a3aa97139a21ab56fa479f26bcef7a2afb90553e78"
 related: []
 ---
 
@@ -266,7 +272,8 @@ operate (main.sol line 43) checks a position that borrows or withdraws against t
 
 ### Checks
 
-- Value basis held: the vault holds no tokens itself; deposits and loans sit in the Liquidity layer 0x52aa8994. At block 26,600,000 the vault owed about 1.2 million USDC there against a borrow limit of about 8.7 million that expands with use (read from the Liquidity layer's user borrow slot, not a check). A forged price releases up to that limit.
+- Value basis: the vault holds no ETH, cbBTC, USDC or WETH at block 26,600,000 (and 1 HEX, dust); deposits and loans sit in the Liquidity layer 0x52aa8994. There the vault owed about 1.2 million USDC against a borrow limit of about 8.7 million that expands with use (user borrow slot, not a check). A forged price releases up to that limit.
+- Exits: the vault pays out only to Liquidity or to a user through operate. rescueFunds (admin module line 257, same auth as updateOracle) sends stray tokens to Liquidity, not out. rebalance (any caller, line 1241) runs the secondary module, not read here.
 - Who can fix it: an auth of the vault factory calls updateOracle through the vault (lines 1280, 237). Fluid's timelock 0x2386dc45, the Liquidity layer's admin, is a global auth. Rated MEDIUM as a governance vote; the fix needs an oracle no ECDSA-signed report can override.
 - Vaults 21, 22, 29 and 30 use FallbackCLRSOracle with main source 1 (Chainlink only); vaults 14 and 15 use WstETHCLRS2UniV3CheckCLRSOracle with Chainlink as the main stETH / ETH source; vault 24 uses UniV3CheckCLRSOracle with Chainlink as the check source. Each is filed on its own.
 - Path live: the vault has no pause; its Liquidity borrow word has the pause bit clear and limits set; last operation at block 26,595,186.

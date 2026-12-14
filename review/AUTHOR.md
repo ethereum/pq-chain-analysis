@@ -180,6 +180,15 @@ You write judgment and checks. The tool writes the finding file from the dossier
   ask the team to manage a key it does not hold. If you cannot tell who holds it, leave the action empty.
 - **When the contract holds nothing, say who relies on it** if a check shows it (a vault that reads this price, the
   buyers of a sale, accounts that registered a key), so that a reader can tell whose money or service is at stake.
+- **"Holds nothing" covers every asset, priced or not.** `value.usd` counts ETH and the priced tokens of
+  `tools/tokens.json` only. Before writing that a contract holds nothing, or that a path is its only exit, read at the
+  block the balance of every token it ever received: ERC-20s, and ERC-721 or ERC-1155 it holds in escrow. XATU
+  `canonical_execution_erc20_transfers` with `to_address` = the contract lists them; without XATU, the token list of
+  the contract's explorer page is a lead, and an empty list proves nothing, so keep the claim out of the card and
+  write the question. Read also the owner or admin functions that move funds out (ETH or tokens: a sweep,
+  `transferAnyERC20Token`, `ownerWithdrawEth`, `adminWithdraw`) in compiled code, not in comments. Back what you write
+  with `call` checks. On 2026-12-11, 7 of 10 bridge entries (#1722) and 11 of 19 more (#1753) said "holds nothing" or
+  "the signed path is the only exit" while holding unpriced tokens or having an owner sweep.
 - **A notice can sit beside a rated issue on the same contract** (for example a real transaction that fails under
   the change on its sender's gas limit). Do not fold it into the notice; name it in `ruled_out`, and the reader
   links the two findings.

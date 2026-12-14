@@ -103,6 +103,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: permit calls ecrecover at 0x622, subtracts owner from mload(returndatasize) and jumps to 0x669, which reverts InvalidPermit (0xddafbaef); approve selector present, no 1626ba7e/20c13b0b"
   claims: "aeaf0b9cc5039df6b4d348ee61b4a97527f91171052fe4008972c85f9a908dc2"
+- who: "parithosh:01a25f3a-cd7a, GLM"
+  date: 2026-12-12
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: permit calls the ecrecover precompile with all gas and reverts InvalidPermit unless the result equals the owner (ecrecover, compare) with no ERC-1271 selector; approve present"
+  claims: "aeaf0b9cc5039df6b4d348ee61b4a97527f91171052fe4008972c85f9a908dc2"
 related: []
 ---
 

@@ -2,7 +2,7 @@
 id: contract-813f8a74-fixed-gas-recovery
 format: 2
 title: Oraclize random helper's fixed 3,000-gas recovery breaks its Ledger proof
-status: confirmed
+status: candidate
 severity: CRITICAL
 justification: The 3,000 gas is a constant in the code, with no proxy and no way to change it.
 category: breaks-at-activation
@@ -195,6 +195,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: gas and noproxy re-run: one CALL(3000, precompile 1) in the Ledger proof check, no EIP-1967 slot and no DELEGATECALL, so the gas is fixed even though the callback path is dormant"
   claims: "a9c33ba1d9bbde743f3629cd139a17de8a62841fdca2d97dcf46328acb67f860"
+- who: "skylenet:T-01a26ca1-4e26-7438-8094-b2314e0230d4, DeepSeek"
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: candidate: every stated claim holds; value.whose could not be established from the code and the chain, so it is empty and the open question records what is missing."
+  claims: "11961fd824b23ee81a109fd39b4b78e41145f50660faf5c65fd120f88273afbc"
 related: []
 ---
 
@@ -224,3 +230,7 @@ Unverified code (15,686 bytes); read from a decompilation and the bytecode. Func
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
 - 2026-12-09: confirmed at block 26,438,999 for #884: one CALL(3000, precompile 1) in the Ledger proof check, no DELEGATECALL, the EIP-1967 implementation and admin slots are zero and owner() is absent from the code; the connector's admin can reopen the callback but not the gas, so the card's dormant-not-closed reading holds.
+
+### Questions
+
+- Whose money is at stake? The helper holds nothing and serves whichever contract calls update(); no call or source shows whose funds its random numbers gate.

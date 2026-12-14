@@ -272,6 +272,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every check re-runs at the pinned block: the claims verify against eligibilitySigner, the path is open and funded, and only the live owner can call setEligibilitySigner."
   claims: "ca4531e57e8366f73a816e3286c38b0e853131367e8fff6ddc6c4bc4ebcf0150"
+- who: "skylenet:T-01a2634b-b3f1-7685-a800-e7ef96381b10, Z.ai GLM"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: claim and batch claims re-run at their block: a valid attestation pays and one changed signature byte reverts InvalidEligibilitySignature; setEligibilitySigner is owner-only; the owner is live (7702, 1,198 txs); no ERC-1271"
+  claims: "ca4531e57e8366f73a816e3286c38b0e853131367e8fff6ddc6c4bc4ebcf0150"
 related: []
 ---
 

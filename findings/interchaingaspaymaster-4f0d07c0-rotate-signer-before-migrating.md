@@ -207,6 +207,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Hyperlane InterchainGasPaymaster proxy: signed quotes need a signer in a stored ECDSA set; set empty so dormant; the live owner can fill it. Checks back each part. PQ-17 INFORMATIONAL."
   claims: "665efdb99a8cbe58412928df9d41f9deec535a703ad40e9a84f5ba22064bdcac"
+- who: "skylenet:T-01a26367-058b-7167-81c3-51dffd5c23e5, Z.ai GLM"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: quotes recover by ECDSA into a stored signer set (recover), empty at the block (signers) with a live owner who can add one (owner, owner-code, add-owner); fees fall back to the gas oracle (fallback)"
+  claims: "665efdb99a8cbe58412928df9d41f9deec535a703ad40e9a84f5ba22064bdcac"
 related: []
 ---
 

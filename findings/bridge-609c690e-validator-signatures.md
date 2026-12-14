@@ -65,12 +65,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Messenger.receiveMessage requires ecrecover of the primary and a listed secondary validator (Messenger.sol 106-107); Bridge pays only on a received message (Bridge.sol 143); swaps stopped, pools empty, one EOA owner can set the messenger"
   claims: "88168c691764147e7006a8adee79102a8f4becc861edd9bfa9be583842545423"
+- who: "CPerezz:01a257fe, Claude (Anthropic)"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Messenger.sol 106-107 require two ecrecover signers, Bridge.sol 143 pays only on a received message, canSwap is 0 (whenCanSwap on receiveTokens, Router.sol 56), owner EOA can startSwap."
+  claims: "9f0c0cc09ead5166a81a1590e3f46425ec4579cca3130b7e94aa5950f11c4b48"
 related: []
 ---
 
 ## What happens
 
-Allbridge Core's Ethereum bridge pays a transfer out of its pools once its messenger accepts the message, which takes ECDSA signatures from the primary validator and a listed secondary one. A quantum computer could forge both keys. Swaps are stopped and the pools are empty.
+Allbridge Core's Ethereum bridge pays a transfer out of its pools once its messenger accepts the message, which takes ECDSA signatures from the primary validator and a listed secondary one. A quantum computer could forge both keys. Swaps are stopped; the USDC and USDT pools are empty.
 
 ## Evidence
 

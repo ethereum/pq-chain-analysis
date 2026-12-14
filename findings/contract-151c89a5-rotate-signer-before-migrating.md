@@ -1,0 +1,204 @@
+---
+id: contract-151c89a5-rotate-signer-before-migrating
+format: 2
+title: Bridge guardians must be replaced before their accounts move to real code
+status: candidate
+severity: INFORMATIONAL
+justification: Works until a guardian moves to real code; the current guardians can sign in a new set that replaces
+  it.
+category: migration-notice
+pattern: PQ-17
+study: eip-8151-impact
+as_of: 2026-11-18
+block: 26438999
+contract:
+  address: '0x151c89a5584a91d1b8369596dd4d671e2d53f833'
+  code: bytecode
+  code_url: https://etherscan.io/address/0x151c89a5584a91d1b8369596dd4d671e2d53f833#code
+  copies: 1
+  upgradeable: 'no'
+  admin: '0x5a95b0c7186fa515579358c6f3a4bfc894740552'
+value:
+  usd: 0
+  whose: users
+  basis: held
+activity:
+  txs_90d: 20
+impact: liveness
+action: Install a new guardian set without a guardian's address before that guardian's account moves to real code.
+evidence_level: bytecode
+checks:
+- id: guardian-check
+  bytecode: '0x151c89a5584a91d1b8369596dd4d671e2d53f833'
+  has: 5369676e6572206e6f7420696e20677561726469616e20736574
+  says: the code rejects a recovered signer with 'Signer not in guardian set'
+  for:
+  - evidence-1
+  - justification
+  - what
+- id: set-update
+  bytecode: '0x151c89a5584a91d1b8369596dd4d671e2d53f833'
+  has: '53657420494420657869737473'
+  says: the code has the guardian-set update, which refuses an existing set id ('Set ID exists')
+  for:
+  - action
+  - evidence-1
+  - justification
+- id: set-now
+  call: '0x151c89a5584a91d1b8369596dd4d671e2d53f833'
+  data: '0xe1a08a64'
+  is: '0x000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000a000000000000000000000000000000000000000000000000000000000000001600000000000000000000000000000000000000000000000000000000000000003000000000000000000000000000000000000000000000000000000006aedc52f000000000000000000000000000000000000000000000000000000000000000500000000000000000000000056c91543de3ede09d641c5550da819a5074c6b1c000000000000000000000000d24e8166bd07a5d0f55ddaafee6326fa684633cc000000000000000000000000c3385ecf44d999ab1487f0f9d4c9c1a54de3c6b7000000000000000000000000e7eb1b934c0b85e60ccf569e8a737487496d38090000000000000000000000003bb748b97d67cf0b9251d3ee9782000a3da02ae3000000000000000000000000000000000000000000000000000000000000000500000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000001'
+  says: 'getCurrentGuardianSet returns set 1: five guardians of weight 1 and threshold 3'
+  for:
+  - action
+  - what
+- id: withdraw-tx
+  tx: '0xf53b0cb9caf4043729b16fce861ff4070e9f95f9c77cd57f765b4e6e93927b0e'
+  to: '0x151c89a5584a91d1b8369596dd4d671e2d53f833'
+  ok: true
+  says: a withdrawal carrying three guardian signatures succeeded on 2026-11-08
+  for:
+  - evidence-2
+  - what
+- id: replay-8151
+  replay: '0xf53b0cb9caf4043729b16fce861ff4070e9f95f9c77cd57f765b4e6e93927b0e'
+  run: eip8151
+  ok: true
+  says: under EIP-8151 with nobody migrating, the withdrawal still succeeds
+  for:
+  - evidence-2
+  - what
+- id: replay-code
+  replay: '0xf53b0cb9caf4043729b16fce861ff4070e9f95f9c77cd57f765b4e6e93927b0e'
+  run: eip8151_signer_code
+  ok: false
+  says: with real code at guardian 0x56c9, the withdrawal reverts
+  for:
+  - evidence-2
+  - justification
+  - what
+- id: replay-delegated
+  replay: '0xf53b0cb9caf4043729b16fce861ff4070e9f95f9c77cd57f765b4e6e93927b0e'
+  run: eip8151_signer_delegated
+  ok: true
+  says: with an EIP-7702 delegation at that guardian, the withdrawal succeeds
+  for:
+  - what
+- id: paused
+  call: '0x151c89a5584a91d1b8369596dd4d671e2d53f833'
+  fn: paused()(bool)
+  is: true
+  says: the contract is paused at the block
+  for:
+  - what
+- id: admin
+  call: '0x151c89a5584a91d1b8369596dd4d671e2d53f833'
+  fn: admin()(address)
+  is: '0x5a95b0c7186fa515579358c6f3a4bfc894740552'
+  says: the admin is 0x5a95
+  for:
+  - what
+- id: admin-live
+  nonce: '0x5a95b0c7186fa515579358c6f3a4bfc894740552'
+  min: 29
+  says: the admin key has sent transactions
+  for:
+  - what
+- id: unpause-admin
+  call: '0x151c89a5584a91d1b8369596dd4d671e2d53f833'
+  fn: unpause()()
+  from: '0x5a95b0c7186fa515579358c6f3a4bfc894740552'
+  is: ''
+  says: an unpause call from the admin succeeds at the block
+  for:
+  - what
+- id: unpause-other
+  call: '0x151c89a5584a91d1b8369596dd4d671e2d53f833'
+  fn: unpause()()
+  from: '0x56c91543de3ede09d641c5550da819a5074c6b1c'
+  reverts_with: Only admin
+  says: an unpause call from anyone else reverts
+  for:
+  - what
+- id: deposit-eth
+  selector: '0x151c89a5584a91d1b8369596dd4d671e2d53f833'
+  fn: depositETH(string)
+  says: anyone can deposit ETH into the bridge
+  for:
+  - whose
+- id: deposit-erc20
+  selector: '0x151c89a5584a91d1b8369596dd4d671e2d53f833'
+  fn: depositERC20(address,uint256,string)
+  says: anyone can deposit supported tokens into the bridge
+  for:
+  - whose
+- id: eth
+  call: '0xca11bde05977b3631167028862be2a173976ca11'
+  fn: getEthBalance(address)(uint256)
+  args:
+  - '0x151c89a5584a91d1b8369596dd4d671e2d53f833'
+  is: 0
+  says: the bridge holds no ETH at the block
+  for:
+  - notes
+sources:
+- study: eip-8151-impact
+  who: Claude (families read, judged from bytecode or placed by measured rules)
+  date: 2026-11-19
+  by: ai-assisted
+  verdict: reported
+reviews:
+- who: r76-151c89a5, the row's refuter
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection
+- who: reader-76, the reader who settled the row
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 're-rated: LOW to INFORMATIONAL: PQ-17; bridge pays withdrawals only on 3 of 5 stored ECDSA guardians; the
+    guardians can sign a new set (0xf4829d4a). Dormant: paused, live admin can unpause. Executed replays. Bytecode,
+    candidate. Refuter agrees.'
+- who: "reader-76"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: bytecode 3-of-5 guardian ECDSA check, guardian-signed set update; state stated: paused, admin can unpause; executed replays"
+  claims: "6664c915019f5b3739cbd06ae7b3de420adb1e26daaa1f59faf4613516f45767"
+related: []
+---
+
+## What happens
+
+This bridge pays out withdrawals signed with ECDSA by its stored guardian set: five guardians, threshold three. A guardian whose account takes real code stops counting; an EIP-7702 delegation keeps working. It is paused at the block; its admin can unpause it.
+
+## Evidence
+
+- The [bytecode](https://etherscan.io/address/0x151c89a5584a91d1b8369596dd4d671e2d53f833#code) rejects a signer not in the guardian set; a guardian-signed function installs the next set.
+- [A withdrawal](https://etherscan.io/tx/0xf53b0cb9caf4043729b16fce861ff4070e9f95f9c77cd57f765b4e6e93927b0e) signed by three guardians reverts when replayed with real code at one of them.
+
+## Reviewer notes
+
+### Mechanism
+
+Unverified code, read from the disassembly. The withdrawal function (selector 0xb3d7f14f) requires the contract unpaused (slot 11, low byte) and the withdrawal id not executed, hashes the withdrawal with the Ethereum signed-message prefix and calls the internal verifier at 0x1415, which recovers each (v, r, s) with ecrecover, requires ascending signer order ('Invalid signature order') and membership in the current guardian set ('Signer not in guardian set'), and sums the guardians' weights against the stored threshold. The current set id is slot 0 (1 at the block); sets live in the mapping at slot 5 as (id, guardians, weights, threshold, timestamp). The set update (selector 0xf4829d4a) also requires the contract unpaused, a non-empty guardian list ('No guardians'), equal lengths, a positive threshold, id equal to the current id plus one ('Invalid set ID', 'Set ID exists'), and signatures of the current set through the same verifier ('Invalid signatures'). The admin (slot 11 above the pause byte) can pause, unpause, transfer the admin role, set token support and a proof-of-work difficulty; no admin function writes the guardian set. Replay of the withdrawal of 2026-11-08: passes today and under EIP-8151, passes with an EIP-7702 delegation at guardian 0x56c9, reverts with real code there.
+
+### Checks
+
+- Header facts: this address alone, at block 26,438,999.
+- Ruled out: an ERC-1271 or code-size path for a guardian with code: the replay with real code at a guardian reverts, and the verifier only compares ecrecover results with the stored list.
+- Ruled out: an admin path that replaces guardians without their signatures: the CALLER-gated functions are pause, unpause, transferAdmin, token support and difficulty; none writes the set.
+- Ruled out: a closed path: the contract is paused at the block, but the admin is a live EOA (nonce 29) and an unpause call from it succeeds at the block.
+- Ruled out: a break by EIP-8151 alone: the replay under EIP-8151 with nobody migrating passes.
+- Ruled out: copies: the dossier lists none and no proxies point here.
+
+### Questions
+
+- Which tokens has the bridge ever received, and what does it hold of them at the block? It holds no ETH; token support is set by events that were not read.
+
+### History
+
+- 2026-11-19: reported by study eip-8151-impact.
+- 2026-12-11: reviewed again and rewritten from checks that were re-run.

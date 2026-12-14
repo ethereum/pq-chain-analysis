@@ -12,7 +12,8 @@ as_of: 2026-11-18
 block: 26438999
 contract:
   address: '0x2dc5864730caf038d63a24d9117996c1b3a18930'
-  code: bytecode
+  name: "SoulSwapPair"
+  code: verified
   code_url: https://etherscan.io/address/0x2dc5864730caf038d63a24d9117996c1b3a18930#code
   copies: 2
   family: 60f739ecc974d09635539bc35c9d14e2
@@ -160,6 +161,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: permit recovers via ecrecover (all gas), requires recovered != 0 and == owner else INVALID_SIGNATURE; approve exists; cited tx is removeLiquidityETHWithPermit with this pair's Approval."
   claims: "3a86d79dd5cc361fc0a198c1d10d34f7b1ebfe6537cf6a863ce1845281267180"
+- who: "skylenet:T-01a26bac-af94-7449-be75-3f3557f17c7c, Z.ai GLM"
+  date: 2026-12-12
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the permit typehash, the owner-bound recovery with its INVALID_SIGNATURE text, a real permit liquidity removal and the direct approve are all checked at the block"
+  claims: "0fd4ec53bf586e486fc2d41498ed94667d7d97e41bcd689e58b3431f80777ef3"
 related: []
 ---
 
@@ -176,7 +183,7 @@ This SoulSwap pool's LP token lets a holder approve a spender with an ECDSA-sign
 
 ### Mechanism
 
-Unverified code of a Uniswap V2 style pair (name() returns SoulSwap LP, factory 0x794d858b0b152fb68a5ce465451d729effa67f08). permit (0xd505accf) checks the deadline (SoulSwap: EXPIRED), builds the EIP-712 digest with the standard Permit typehash (PERMIT_TYPEHASH() returns 0x6e71edae...), calls the ecrecover precompile with all remaining gas, then requires recovered != 0 and recovered == the owner argument, else reverts with SoulSwap: INVALID_SIGNATURE; on success it sets the allowance. approve (0x095ea7b3) sets the same allowance for msg.sender with no signature. Under EIP-8151 a holder whose account takes real code recovers to nothing, so permit reverts for it; approve, or removeLiquidity after approve, stays open.
+Code of a Uniswap V2 style pair (name() returns SoulSwap LP, factory 0x794d858b0b152fb68a5ce465451d729effa67f08). permit (0xd505accf) checks the deadline (SoulSwap: EXPIRED), builds the EIP-712 digest with the standard Permit typehash (PERMIT_TYPEHASH() returns 0x6e71edae...), calls the ecrecover precompile with all remaining gas, then requires recovered != 0 and recovered == the owner argument, else reverts with SoulSwap: INVALID_SIGNATURE; on success it sets the allowance. approve (0x095ea7b3) sets the same allowance for msg.sender with no signature. Under EIP-8151 a holder whose account takes real code recovers to nothing, so permit reverts for it; approve, or removeLiquidity after approve, stays open.
 
 ### Checks
 

@@ -225,6 +225,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: permit recovers ECDSA and requires the signer to equal the owner (ERC20PermitUpgradeable.sol:66-67) beside a direct approve (ERC20Upgradeable.sol:149-151); the code holds no ERC-1271 selector, supply is 0, and a permit call succeeds at the block."
   claims: "843ec1e258c7fd09b33761a3248fb3abfe53f24e39075b1ea7688bd485c7ecae"
+- who: "parithosh:01a25f3a-cd7a, Zhipu (GLM)"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks re-ran ok at the block: OZ permit recovers with the ecrecover precompile and requires the signer to equal the owner, no ERC-1271 selector in the 14,209-byte implementation, the EIP-1967 slot names that implementation, a fresh permit is accepted (live), and approve sets the caller's own allowance without a signature, which is what the card says remains."
+  claims: "843ec1e258c7fd09b33761a3248fb3abfe53f24e39075b1ea7688bd485c7ecae"
 related: []
 ---
 

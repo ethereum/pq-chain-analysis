@@ -157,7 +157,7 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Calls, decompiled lead and replays show the signed claim needs the stored signer (EOA); replay fails with code, passes with 7702; operator (live EOA) can setSigner. PQ-17 INFORMATIONAL fits. Trace refused by the gateway."
   claims: "0e752bd3adeea6b51df809532dfcd300b2332ce8208d1dbd38a08019a167d01d"
-related: []
+related: [contract-ddc6625f-signed-shortcut-lost]
 ---
 
 ## What happens

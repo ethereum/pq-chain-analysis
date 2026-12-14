@@ -219,6 +219,22 @@ checks:
   says: Venus's own deployment file lists this address as its OmnichainGovernanceExecutor on Ethereum
   for:
   - project
+- id: team-source
+  source: '0xd70ffb56e4763078b8b814c0b48938f35d83be0c'
+  file: contracts/Cross-chain/OmnichainGovernanceExecutor.sol
+  line: 17
+  has: https://github.com/VenusProtocol/governance-contracts
+  says: the verified source names Venus Protocol's governance repository as its security contact
+  for:
+  - project
+- id: team-author
+  source: '0xd70ffb56e4763078b8b814c0b48938f35d83be0c'
+  file: contracts/Cross-chain/BaseOmnichainControllerDest.sol
+  line: 11
+  has: '@author Venus'
+  says: the base contract it inherits is authored by Venus
+  for:
+  - project
 sources:
 - who: "skylenet:T-01a260b2-1ae4-70b5-80bc-56e07cfd48bd"
   date: 2026-12-10
@@ -231,6 +247,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every check holds: lzReceive queues trusted-remote proposals into the three timelocks it administers, four ECDSA DVNs are required, the Normal timelock owns the vToken and comptroller beacons, and the guardian cancel path matches the source. No other card covers this address."
   claims: "2b15770b640f8610db0569975a7746bc5f431dedca0d72ffcaf48b1606dbc16b"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-12
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every check passes at the block; the new team checks back contract.project from the verified source or the chain, and the card is otherwise unchanged."
+  claims: "cf86dbfda0a85ba7c4906045c181603d6137e8aec48bd5426cbce70903b5e206"
 related:
 - dvn-589dedbd-ecdsa-signer-quorum
 ---
@@ -269,3 +291,4 @@ The LayerZero v1 endpoint 0x66a71dce calls lzReceive after its receive library, 
 
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26600000.
 - 2026-12-10: second reading for #1404; MEDIUM kept. "Every market" narrowed to the markets on the beacon; the timelock delays and the executor's owner backed by reads.
+- 2026-12-12: #2049: venus kept, backed by the verified source.

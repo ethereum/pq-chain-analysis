@@ -1,10 +1,10 @@
 ---
 id: depositwallet-e4aec02d-rotate-signer-before-migrating
 format: 2
-title: DepositWallet owner must start a key rotation before its account takes real code
+title: DepositWallet owner must hand over before its account takes real code
 status: confirmed
 severity: INFORMATIONAL
-justification: Breaks only if the owner's account takes real code; the owner can start a transfer to a new key first.
+justification: Breaks only if the owner's account takes real code; the owner can first hand the wallet to a new account.
 category: migration-notice
 pattern: PQ-17
 study:
@@ -29,8 +29,8 @@ value:
 activity:
   txs_90d:
   last:
-impact: funds-locked
-action: Call execute to start transferOwnership to a new address, and complete the handover, before the owner's account takes real code.
+impact: liveness
+action: Have the owner sign a batch naming a new owner, and complete the handover, before its account takes real code.
 evidence_level: source
 checks:
 - id: impl
@@ -132,6 +132,117 @@ checks:
   says: initialize cannot set another owner
   for:
   - notes
+- id: pause-src
+  source: "0x58ca52ebe0dadfdf531cde7062e76746de4db1eb"
+  file: src/DepositWallet.sol
+  line: 282
+  has: function pause() external onlyOwner {
+  says: the owner pauses the wallet by a direct call, without a signature
+  for:
+  - evidence-2
+  - what
+- id: timelock-guard
+  source: "0x58ca52ebe0dadfdf531cde7062e76746de4db1eb"
+  file: src/DepositWallet.sol
+  lines: [76, 80]
+  has: block.timestamp > paused() + DepositWalletFactory(factory()).timelockDelay(),
+  says: paused-only functions open once the factory's timelock delay has passed since the pause
+  for:
+  - evidence-2
+  - what
+- id: withdraw20-src
+  source: "0x58ca52ebe0dadfdf531cde7062e76746de4db1eb"
+  file: src/DepositWallet.sol
+  lines: [307, 312]
+  has: _token.safeTransfer(_to, _amount);
+  says: withdrawERC20 is a direct owner call, open once paused past the timelock
+  for:
+  - evidence-2
+  - what
+  - whose
+- id: withdraw1155-src
+  source: "0x58ca52ebe0dadfdf531cde7062e76746de4db1eb"
+  file: src/DepositWallet.sol
+  lines: [323, 329]
+  has: ERC1155(_token).safeBatchTransferFrom(address(this), _to, _ids, _amounts, "");
+  says: withdrawERC1155 is a direct owner call, open once paused past the timelock
+  for:
+  - evidence-2
+  - what
+- id: delay-bounds
+  source: "0x58ca52ebe0dadfdf531cde7062e76746de4db1eb"
+  file: src/DepositWalletFactory.sol
+  line: 307
+  has: require(_timelockDelay > 0 && _timelockDelay <= MAX_TIMELOCK_DELAY, InvalidTimelockDelay());
+  says: the factory admin can set the delay, but never above its maximum
+  for:
+  - notes
+- id: factory
+  call: "0xe4aec02dbf2e09d4b58581d4267d02b20d6c332c"
+  fn: factory()(address)
+  is: "0x00000000000fb5c9adea0298d729a0cb3823cc07"
+  says: the wallet's factory
+  for:
+  - notes
+- id: timelock
+  call: "0x00000000000fb5c9adea0298d729a0cb3823cc07"
+  fn: timelockDelay()(uint256)
+  is: "3600"
+  says: the timelock delay is one hour at the block
+  for:
+  - what
+- id: max-delay
+  call: "0x00000000000fb5c9adea0298d729a0cb3823cc07"
+  fn: MAX_TIMELOCK_DELAY()(uint256)
+  is: "604800"
+  says: the delay can never exceed seven days
+  for:
+  - notes
+- id: not-paused
+  call: "0xe4aec02dbf2e09d4b58581d4267d02b20d6c332c"
+  fn: paused()(uint256)
+  is: "0"
+  says: the wallet is not paused at the block
+  for:
+  - notes
+- id: pause-by-owner
+  call: "0xe4aec02dbf2e09d4b58581d4267d02b20d6c332c"
+  data: "0x8456cb59"
+  from: "0x623ac749858298ee338bdf705d2b0570d4551838"
+  is: "0x"
+  says: the owner's direct call to pause succeeds at the block
+  for:
+  - evidence-2
+  - what
+- id: pause-by-other
+  call: "0xe4aec02dbf2e09d4b58581d4267d02b20d6c332c"
+  data: "0x8456cb59"
+  from: "0x000000000000000000000000000000000000dead"
+  reverts_with: "0x82b42900"
+  says: anyone else's call to pause reverts with Unauthorized
+  for:
+  - notes
+- id: withdraw-needs-pause
+  call: "0xe4aec02dbf2e09d4b58581d4267d02b20d6c332c"
+  fn: withdrawERC20(address,address,uint256)()
+  args:
+  - "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+  - "0x623ac749858298ee338bdf705d2b0570d4551838"
+  - "1"
+  from: "0x623ac749858298ee338bdf705d2b0570d4551838"
+  reverts_with: "0x6cd60201"
+  says: the owner's withdrawal reverts with NotPaused until it pauses first
+  for:
+  - what
+- id: no-eth
+  call: "0xca11bde05977b3631167028862be2a173976ca11"
+  fn: getEthBalance(address)(uint256)
+  args:
+  - "0xe4aec02dbf2e09d4b58581d4267d02b20d6c332c"
+  is: "0"
+  says: the wallet holds no ETH, which only a batch could move
+  for:
+  - notes
 - id: usdc
   call: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
   fn: balanceOf(address)(uint256)
@@ -161,33 +272,41 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: execute is the only entry and its signer check is always ECDSA (lines 442-451, comment line 449); transferOwnership is self-only; checks ok."
   claims: "c70011ce1d5d5d0ac64fbbc1eb19333ec85a37323ba084a20d75eeda7bbceb87"
+- who: "skylenet:T-01a263fd-8d1d-7571-83c0-fad0e57a0519, Anthropic Claude"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Batches always ECDSA (DepositWallet.sol 448-450), handover onlySelf (243); pause (282) and withdrawERC20/1155 (307-329) stay direct owner calls after the 3600 s timelock, read at block"
+  claims: "46ee06c878427ae2891f0505bce0841887fc4e0efdae7cbdb663e7bdc55383d1"
 related: []
 ---
 
 ## What happens
 
-This DepositWallet runs owner-signed batches by ECDSA only, deliberately ignoring any code at the owner. If the owner's account takes real code, batches and the two-step ownership transfer both need the old key, so nothing can move again.
+This DepositWallet runs a batch only if its owner, or a session signer it named, signs with ECDSA, whatever code the owner has. If the owner takes real code, its batches fail and it cannot name a new owner; it can still pause, then withdraw tokens directly after an hour.
 
 ## Evidence
 
 - [execute](https://sourcify.dev/server/repo-ui/1/0x58ca52ebe0dadfdf531cde7062e76746de4db1eb) is the wallet's only outside entry point, and its signature check always does plain ECDSA, never ERC-1271, against the resolved signer.
-- [transferOwnership and the session-signer functions](https://sourcify.dev/server/repo-ui/1/0x58ca52ebe0dadfdf531cde7062e76746de4db1eb) can be called only from inside a signed batch, never directly by the owner.
+- [transferOwnership](https://sourcify.dev/server/repo-ui/1/0x58ca52ebe0dadfdf531cde7062e76746de4db1eb) runs only inside a signed batch; pause and the ERC20 and ERC1155 withdrawals are direct owner calls.
 - The [wallet](https://etherscan.io/address/0xe4aec02dbf2e09d4b58581d4267d02b20d6c332c) holds 58.06 USDC.
 
 ## Reviewer notes
 
 ### Mechanism
 
-The address is a minimal proxy (LibClone, carrying immutable factory and id args) at the EIP-1967 implementation slot of DepositWallet 0x58ca52ebe0dadfdf531cde7062e76746de4db1eb, initialized. Its only outside entry point, execute (lines 172-215), is onlyFactory and requires isValidSignature(batchDigest, signature) == the ERC-1271 magic value (line 188) before running any call. isValidSignature (lines 401-423) resolves the signer (owner, or an authorized session signer) and hands it to the parent Solady ERC-1271 flow, which in this override always calls _erc1271IsValidSignatureNowCalldata (lines 442-451): "always ECDSA, regardless of signer.code.length" (comment, line 449), i.e. ECDSA.tryRecoverCalldata(hash, signature) == signer, with the ERC-1271 branch Solady would otherwise take for a signer with code deliberately removed. transferOwnership, the session-signer setters and upgrade are all onlySelf (modifier, lines 69-72: msg.sender == address(this)), reachable only from inside a call the wallet makes to itself during a signed batch. transferOwnership (lines 243-245) only sets a pending owner; completing the handover (Ownable.sol, _completeOwnershipHandover, line 151) needs the new owner's own ECDSA signature over an EIP-712 digest, not the old owner's. So the escape is: while the owner's key still controls an empty-code address, sign one batch that calls transferOwnership(newAddress); the new address (anyone, since completion is permissionless) then completes the handover with its own signature. Once the owner's address itself has real code, no batch can ever be signed again, by ECDSA or otherwise, and the wallet is stuck as is.
+The address is a minimal proxy (LibClone, with factory and id args) of DepositWallet 0x58ca52eb, initialized. Its only outside entry, execute (lines 172-215), is onlyFactory and requires isValidSignature == the ERC-1271 magic value (line 188). isValidSignature (401-423) resolves the signer (owner, or an authorized session signer); the override _erc1271IsValidSignatureNowCalldata (442-451) is "always ECDSA, regardless of signer.code.length" (line 449). transferOwnership, the session-signer setters and upgrade are onlySelf (69-72), reachable only from a signed batch. transferOwnership (243-245) sets a pending owner; the handover completes on the new owner's own ECDSA signature (Ownable.sol line 151). Once the owner's address has real code, no owner batch runs and the owner cannot be replaced. Direct owner calls remain, checked by msg.sender alone (Ownable.sol line 98): pause (line 282), then after the factory's timelockDelay (onlyPaused, 74-81; 3,600 s at the block, admin-settable up to 7 days) withdrawERC20 (307-315), withdrawERC1155 (323-332) and the revoke functions. At the block the wallet is not paused, the owner's pause call succeeds, and a withdrawal before it reverts NotPaused. ETH leaves only through a batch; the wallet holds none.
 
 ### Checks
 
 - Header facts: this address alone, at block 26,590,000; the family counts 26 addresses running this proxy code; this is the family's richest by stablecoin holdings.
-- Ruled out: a lost signed shortcut (PQ-19): there is no direct-call path at all; even the owner calling execute directly reverts, and every owner-only function (transferOwnership, upgrade, session-signer changes) is onlySelf, reachable only from inside a signed batch, so there is no "direct call" escape for the owner to fall back on.
-- Ruled out: an ERC-1271 route for a migrated owner: the override explicitly always does ECDSA, by design ("regardless of signer.code.length"), so a migrated owner's new code is never asked.
+- Ruled out: a lost signed shortcut (PQ-19): the owner calling execute directly reverts, and the direct owner calls cover a pause and token withdrawals, not batches or a new owner, so the act lost is not open by a direct call.
+- Ruled out: funds-locked: the USDC it holds leaves by pause and withdrawERC20 after the timelock, with no signature; it holds no ETH.
+- Ruled out: an ERC-1271 route for a migrated owner: the override always does ECDSA (line 449).
 - Ruled out: a break with nobody migrating: recovery gets no fixed gas.
 - Ruled out: an unset owner: owner() returns a non-zero address and initialize reverts as already initialized.
 
 ### History
 
 - 2026-12-09: filed as the parent of a post-snapshot family, from the verified source and reads at block 26,590,000.
+- 2026-12-11: corrected: impact was funds-locked, now liveness; rating stays INFORMATIONAL (migration notice: breaks only if the owner migrates). Decided at step 1, the impact: an owner with real code can still pause, then withdraw ERC20 and ERC1155 tokens directly after the factory's one-hour timelock.

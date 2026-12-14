@@ -21,6 +21,7 @@ contract:
   upgradeable: 'no'
 value:
   usd: 0
+  whose: users
   basis: held
 activity:
   txs_90d: 6
@@ -82,6 +83,23 @@ checks:
   says: Each recovered signer must be in the signer set.
   for:
   - what
+- id: exit-withdraw
+  source: '0x7a23612f07d81f16b26cf0b5a4c3eca0e8668df2'
+  file: contracts/Worker.sol
+  line: 127
+  has: function withdrawToken(address _token, address _to, uint256 _amount) external onlyRole(ADMIN_ROLE) {
+  says: ADMIN_ROLE can withdraw any token or native ETH held by the DVN
+  for:
+  - notes
+- id: whose
+  call: '0xca11bde05977b3631167028862be2a173976ca11'
+  fn: getEthBalance(address)(uint256)
+  args:
+  - '0x7a23612f07d81f16b26cf0b5a4c3eca0e8668df2'
+  is: '0'
+  says: the DVN holds no ETH at the block, so the money at stake is in the OApps whose messages its quorum verifies
+  for:
+  - whose
 sources:
 - study: top-callers-classification
   who: hand classification (Claude Opus agents reading verified source and bytecode)
@@ -95,7 +113,19 @@ sources:
   by: ai-assisted
   verdict: confirmed
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "CPerezz:01a257fe, Claude (Anthropic)"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks c1-c4, len, committee pass: MultiSig.sol:91 tryRecover, ECDSA.sol:139 ecrecover, DVN.sol:99 setSigner onlySelf; exits listed; activity 6 txs in 90d shows path live."
+  claims: "701668c5a3091e0586e0bb9a6ed5598e2d1c87e88d0fbe7419bdc54a7f6f0a75"
+- who: "skylenet:T-01a26d6e-b342-73c9-916e-f51c5f3dc32d, DeepSeek"
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: whose=users holds: the DVN holds no ETH at the block, so the money at stake is in the OApps whose messages its quorum verifies, and the new check re-ran ok at the block; the rest of the card is unchanged and its checks re-ran ok."
+  claims: "130024477d7306ce384cb9df3440615d7ac95c4bb17b670b23932e3dd47c37f2"
 related: []
 ---
 
@@ -118,10 +148,11 @@ DVN.execute (ADMIN_ROLE) hashes each target call and checks MultiSig.verifySigna
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999.
-- Ruled out: The DVN itself holds no funds; value sits in the OApps that require it.
+- Holdings: eth_getBalance at block 26,438,999 gave 0 ETH; the explorer lists no tokens held now (scan); no token balance was read at the block. Exits: ADMIN_ROLE can call withdrawToken (Worker.sol line 127, any token or native ETH) and withdrawFeeFromUlnV2 (fees from a message lib), and DVN.execute makes any call signed by a quorum; these move fees the DVN collected, not user deposits, which it does not hold.
 - Ruled out: Not upgradeable; fix requires a new deployment.
 
 ### History
 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-13: whose: users (task #2283).

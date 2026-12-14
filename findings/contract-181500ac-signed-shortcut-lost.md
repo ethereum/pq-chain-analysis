@@ -196,6 +196,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: permit requires ecrecover == owner with no ERC-1271 (match, no-1271 checks); approve works directly; tx input is removeLiquidityETHWithPermit with an Approval from this pair"
   claims: "5df7ae2eb0ae8535a577650251b9d4c1769e58418c65a46ab046ef305be229a4"
+- who: "parithosh:01a25f3a-cd7a, GLM"
+  date: 2026-12-12
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: permit requires recovered==owner with all gas (match, bad-sig) and no ERC-1271 selector, approve works unsigned, the router permit tx and factory pairing re-read ok"
+  claims: "5df7ae2eb0ae8535a577650251b9d4c1769e58418c65a46ab046ef305be229a4"
 related: []
 ---
 

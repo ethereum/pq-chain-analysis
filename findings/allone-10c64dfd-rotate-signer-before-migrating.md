@@ -175,6 +175,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: seal (src/AllOne.sol:195) lets a non-owner in only if ECDSA.recover equals the stored signer, and setSigner (338-341, onlyOwner) replaces it; owner live (7702, nonce 2,035), sealing open"
   claims: "40fceaedf8c28e325f98e4c1146f3d8ffb42efa06e427ca7d9aa700b6650a2ca"
+- who: "skylenet:T-01a2634b-b3f1-7685-a800-e7ef96381b10, Z.ai GLM"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: seal accepts only the owner or a voucher recovering to the stored signer (AllOne.sol:195); setSigner is owner-only and the owner is live (7702 delegation, 2,035 txs); sealing open and canvases unlocked"
+  claims: "40fceaedf8c28e325f98e4c1146f3d8ffb42efa06e427ca7d9aa700b6650a2ca"
 related: []
 ---
 

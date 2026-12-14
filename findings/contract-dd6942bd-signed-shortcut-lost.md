@@ -125,6 +125,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Unverified token: permit ECDSA-only, live; approve works; owner Safe holds all but 2 wei, so operator. Calls back each part; stays candidate. PQ-19 INFORMATIONAL."
   claims: "a1cd6caba3cba582a8bf45ba516a6b93167047069a127a4594084d5c56437f0a"
+- who: "skylenet:T-01a26367-058b-7167-81c3-51dffd5c23e5, Z.ai GLM"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: executed calls settle it: a valid permit succeeds (permit-ok) and a wrong one reverts ERC2612InvalidSigner (permit-bad); no ERC-1271 selector (no1271) and a direct approve works (approve)"
+  claims: "a1cd6caba3cba582a8bf45ba516a6b93167047069a127a4594084d5c56437f0a"
 related: []
 ---
 

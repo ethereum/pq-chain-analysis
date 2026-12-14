@@ -20,6 +20,7 @@ contract:
   admin: '0x165c74e3954817d007a2038bac8eaaed87c982fa'
 value:
   usd: 0
+  whose: users
   basis: held
 activity:
   txs_90d: 0
@@ -73,6 +74,7 @@ checks:
   for:
   - evidence-1
   - what
+  - whose
 - id: bet-gate
   source: '0x3023d5ee05ebee74b61f940433b7783eac1f221e'
   file: EtherFlip.sol
@@ -206,6 +208,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: EtherFlip (verified): its own code gives the Oraclize proof's recovery a fixed 3,000 gas (line 985, bytes 60006001610bb8f1), and the result decides whether a bet is played or refunded (lines 1141-1..."
   claims: "339587b201e7ab2b040bbcbd13169bf8e706db22d8d364e20986f2475430307e"
+- who: "skylenet:T-01a26ca1-4e26-7438-8094-b2314e0230d4, DeepSeek"
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: whose=users holds: a failed proof sends the bet back to the player, and the new check re-ran ok at the block; the rest of the card is unchanged and its checks re-ran ok."
+  claims: "79d7443262461a83bb23fad51019de4c88eb4588ee3d4fee4ca5eb41f531ba0b"
 related: []
 ---
 
@@ -235,3 +243,4 @@ The fallback function takes a bet between minBet and maxBet and asks Oraclize fo
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
+- 2026-12-12: value.whose set to users and backed by the refund path's own source line (task #2225).

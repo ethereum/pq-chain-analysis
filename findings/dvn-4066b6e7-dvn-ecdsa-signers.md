@@ -21,6 +21,7 @@ contract:
   upgradeable: 'no'
 value:
   usd: 0
+  whose: users
   basis: held
 activity:
   txs_90d: 2
@@ -76,6 +77,23 @@ checks:
   for:
   - evidence-2
   - what
+- id: x-withdraw
+  source: '0x4066b6e7bfd761b579902e7e8d03f4feb9b9536e'
+  file: contracts/Worker.sol
+  line: 127
+  has: function withdrawToken(address _token, address _to, uint256 _amount) external onlyRole(ADMIN_ROLE) {
+  says: an ADMIN_ROLE holder can send out any token or ETH the DVN holds
+  for:
+  - notes
+- id: whose
+  call: '0xca11bde05977b3631167028862be2a173976ca11'
+  fn: getEthBalance(address)(uint256)
+  args:
+  - '0x4066b6e7bfd761b579902e7e8d03f4feb9b9536e'
+  is: '0'
+  says: the DVN holds no ETH at the block, so the money at stake is in the OApps whose messages its quorum verifies
+  for:
+  - whose
 sources:
 - study: top-callers-classification
   who: hand classification (Claude Opus agents reading verified source and bytecode)
@@ -89,7 +107,19 @@ sources:
   by: ai-assisted
   verdict: confirmed
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "CPerezz:01a257fe, Claude (Anthropic)"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: MultiSig.sol:94-108 requires quorum*65 bytes of ecrecover signatures from committee members; DVN.sol:104 setSigner is onlySelf and rotates ECDSA addresses; no other path or duplicate found."
+  claims: "fab0ccb7fbc799ab442aa2723c41e5edaa68d9170ae097875c3156d289537d83"
+- who: "skylenet:T-01a26d6e-b342-73c9-916e-f51c5f3dc32d, DeepSeek"
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: whose=users holds: the DVN holds no ETH at the block, so the money at stake is in the OApps whose messages its quorum verifies, and the new check re-ran ok at the block; the rest of the card is unchanged and its checks re-ran ok."
+  claims: "218f040aa5afe70676f3af9efef19eaed3751d8a49bd1c7014791004bd880c35"
 related: []
 ---
 
@@ -107,15 +137,16 @@ This DVN accepts a call only if a quorum of 65-byte ECDSA signatures recovers to
 
 ### Mechanism
 
-MultiSig.verifySignatures (MultiSig.sol lines 93-112) requires _signatures.length == quorum * 65 (line 94), prefixes the hash as an Ethereum signed message (line 98), then for each 65-byte slice calls ECDSA.tryRecover (line 104, ecrecover at ECDSA.sol line 139), demands ascending signer order (line 107) and committee membership via isSigner (line 108). DVN.execute uses this check before making the target call, in practice ReceiveUln302.verify; once all of an OApp's required DVNs verify, the payload can be committed to EndpointV2 and executed by lzReceive, releasing or minting funds. setSigner (DVN.sol line 104) is onlySelf and only rotates to other ECDSA addresses. This DVN holds about $0; funds at risk sit in the OApps that require it.
+MultiSig.verifySignatures (MultiSig.sol lines 93-112) requires _signatures.length == quorum * 65 (line 94), prefixes the hash as an Ethereum signed message (line 98), then for each 65-byte slice calls ECDSA.tryRecover (line 104, ecrecover at ECDSA.sol line 139), demands ascending signer order (line 107) and committee membership via isSigner (line 108). DVN.execute uses this check before making the target call, in practice ReceiveUln302.verify; once all of an OApp's required DVNs verify, the payload can be committed to EndpointV2 and executed by lzReceive, releasing or minting funds. setSigner (DVN.sol line 104) is onlySelf and only rotates to other ECDSA addresses. At the block this DVN holds no priced asset (value.usd 0; the scaffold read ETH and priced tokens only, and one unpriced token was 1 HEX, dust); funds at risk sit in the OApps that require it. Its own tokens and ETH can be swept by an ADMIN_ROLE holder through withdrawToken (Worker.sol line 127); that is the operator's fee balance, not user deposits. The fix is a new post-quantum DVN that OApps point to.
 
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999.
-- Ruled out: The DVN itself holds no funds.
+- Ruled out: The DVN holds no material balance of its own at the block (ETH 0, 1 HEX read); no exit of user deposits exists in it.
 - Ruled out: Not upgradeable; no proxy admin read.
 
 ### History
 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-13: whose: users (task #2283).

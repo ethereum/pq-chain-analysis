@@ -148,12 +148,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: _checkSignatures recovers ECDSA, needs 4 distinct stored signers; withdrawERC20 pays or mints, bridge not paused; owner alone can upgrade with signers mode off"
   claims: "3440368147dabf367edc84569842106e09be6f17899335c85a2a8b86109faf8a"
+- who: "CPerezz:01a257fe, Claude (Anthropic)"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Signers.sol:225-252 recovers ECDSA signers, 4 of 5 needed; Bridge.sol:142 gates the four withdraw functions; paused()=false and threshold read; no owner exit in source; limited holdings stated."
+  claims: "c2a83934947b39fb82e17cc7daa78afd2726d51180d1f2fd0f7007f0233779b0"
 related: []
 ---
 
 ## What happens
 
-This bridge releases assets it holds, or mints wrapped tokens, once four of its five signers sign a withdrawal, each signature recovered with ECDSA. A quantum attacker who derives four signer keys can withdraw or mint to any address. It holds nothing today, so deposits that arrive later are exposed.
+This bridge releases assets it holds, or mints wrapped tokens, once four of its five signers sign a withdrawal, each signature recovered with ECDSA. A quantum attacker who derives four signer keys can withdraw or mint to any address. It holds no ETH at the block; its token holdings were not read.
 
 ## Evidence
 
@@ -177,7 +183,8 @@ withdrawERC20, withdrawERC721, withdrawERC1155 and withdrawNative (Bridge.sol 12
 - Sourcify/Blockscout for 0xfbe4f5c6c464291d830bb4aa682525ebdfb73800: verified, name Bridge
 - value at block 26,600,000: 0.00 ETH + 0 priced tokens = $0
 - The owner 0x21512ff4 has no code and nonce 0 at block 26,600,000; it received ownership by a transfer and is presumed live.
-- Which tokens let this bridge mint was not read; the bridge holds $0 at the block.
+- Which tokens let this bridge mint was not read. Holdings: ETH balance 0 at the block (eth_getBalance); the explorer lists no token held now, but no token balance was read at the block, so deposits of tokens or NFTs are not ruled out.
+- Exits read in the verified source (Bridge.sol and the four handlers): the only functions that move assets out are the four signature-gated withdraw functions (the transfers at ERC20Handler 72, ERC721Handler 62, ERC1155Handler 66, NativeHandler 39); no owner sweep, rescue or selfdestruct exists. The owner can still upgrade the proxy to code that moves anything, so the fix is a new implementation or deployment the owner moves funds to.
 - Project left empty: no check names the team.
 
 ### History

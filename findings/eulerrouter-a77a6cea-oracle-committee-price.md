@@ -178,6 +178,20 @@ checks:
   is: "0x00000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000002000000000000000000000000349bb895db64f74ab9788693a16ee03776195504000000000000000000000000aa10a4d3fc764f8d0a7ce9e2adf54aa4d36251c7"
   says: "the Safe has two owners, 0x349bb895 and 0xaa10a4d3"
   for: [notes]
+- id: held-usdc
+  call: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0xa77a6ceabd36b261c4ddea5a7528efed7299f627"]
+  is: 0
+  says: "The router holds 0 USDC at the block"
+  for: [notes]
+- id: held-weth
+  call: "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0xa77a6ceabd36b261c4ddea5a7528efed7299f627"]
+  is: 0
+  says: "The router holds 0 WETH at the block"
+  for: [notes]
 sources:
 - who: "skylenet:T-01a26241-0c96-7246-b52e-e3d612eddbb8"
   date: 2026-12-10
@@ -190,6 +204,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: router returns the configured ChainlinkOracle adapter quote (EulerRouter.sol 88); USDC / USD OCR aggregator checks f+1 ecrecover sigs (665, 677); governor Safe can repoint (56)"
   claims: "3df7df042fa58c62d747f2dd664bbb5011029a8a7e884a6af23f02ba4b296821"
+- who: "CPerezz:01a257fe, Claude (Anthropic)"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks settle router->ChainlinkOracle adapter->OCR2 aggregator ecrecover (line 677, f+1), vault eUSDC-22 naming the router, and the governor Safe (threshold 1) that can switch the adapter."
+  claims: "3647a5b08bc0d6f973948321b76a5e6061ce1e4b8857efc0bcb7a41582bbc5de"
 related: []
 ---
 
@@ -211,7 +231,7 @@ EulerRouter.getQuote (line 84) resolves the pair with resolveOracle (line 123): 
 
 ### Checks
 
-- What the router holds: $0 at block 26,600,000. It holds no funds; the value at risk is what the vaults that name it lend against a price it returns.
+- What the router holds: at block 26,600,000 its USDC and WETH balances are 0 (checks held-usdc, held-weth); ETH and other tokens were not read. The verified source has no payable function and none that sends tokens or ETH out; the governor only sets pairs, resolved vaults, the fallback oracle and the governor. The value at risk is what the vaults that name it lend against a price it returns.
 - Who can fix it: the governor 0x060db084bf41872861f175d83f3cb1b5566dfea3 (a Safe with a threshold of 1 and two owners) sets any pair with govSetConfig (line 56). Rated LOW as one known operator changing a setting.
 - The router is not upgradeable; only its configuration changes, so config-only is stated with the govSetConfig and governor checks.
 - eth_getCode at block 26,600,000: 4,597 bytes; EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; no DELEGATECALL opcode and no upgrade selector. owner() and admin() gave no answer.

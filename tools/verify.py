@@ -29,14 +29,19 @@ Two things are re-run for each file:
 A check proves a fact, not what the card concludes from it: that is the reviewer's part. A `replay` check is checked
 against the study's published record of its fork engine, `studies/eip-8151-impact/results/replays.tsv` by default (one
 line per transaction and run: `tx`, `run`, `ok`, `engine`, tab-separated); --replays names another file in that format,
-or JSON lines `{"tx": hash, "runs": {run: true or false}}`. A transaction or run the record does not hold is reported
-as not re-run. Exit code 1 if anything fails.
+or JSON lines `{"tx": hash, "runs": {run: true or false}}`. The default record also holds the runs of the shipped dossiers
+(`review/data/dossiers.jsonl.gz`) whose unmodified run reproduced the real receipt; where both hold a run, the study's
+record wins. A transaction or run the record does not hold is reported as not re-run. Exit code 1 if anything fails.
 """
 
 import argparse
+import gzip
 import json
 import re
+import shutil
 import sys
+import tempfile
+import time
 import urllib.request
 from fractions import Fraction
 from pathlib import Path
@@ -51,10 +56,23 @@ import new_finding as nf  # noqa: E402
 OK, FAIL, SKIP = "ok", "FAIL", "skip"
 LOG_WINDOW = 10_000  # blocks per eth_getLogs request of a `logs` check (the node refuses more)
 REPLAYS_DEFAULT = Path(__file__).resolve().parents[1] / "studies/eip-8151-impact/results/replays.tsv"
+DOSSIERS = Path(__file__).resolve().parents[1] / "review/data/dossiers.jsonl.gz"
+
+
+def dossier_replays(d: dict) -> dict:
+    """tx -> {run: succeeded} for the replays of one dossier whose unmodified run reproduced the real receipt."""
+    out = {}
+    for fam in (d["scan"].get("families") or {}).values():
+        for r in fam.get("replays") or []:
+            today = (r.get("runs") or {}).get("today") or {}
+            if r.get("tx") and today.get("ok") and today.get("as_receipt"):
+                out[r["tx"].lower()] = {k: v["ok"] for k, v in r["runs"].items() if v.get("ok") is not None}
+    return out
 
 
 def load_replays(path: Path) -> dict:
-    """tx -> {run: ok}, from the study's tab-separated record (tx, run, ok, engine) or from --replays' JSON lines."""
+    """tx -> {run: ok}, from the study's tab-separated record (tx, run, ok, engine) or from --replays' JSON lines. The
+    default record (REPLAYS_DEFAULT) also reads the runs of the shipped dossiers; a run the record holds wins."""
     out = {}
     for line in path.read_text().splitlines():
         if not line.strip() or line.startswith("tx\t"):
@@ -65,6 +83,13 @@ def load_replays(path: Path) -> dict:
         else:
             d = json.loads(line)
             out.setdefault(d["tx"].lower(), {}).update(d["runs"])
+    if path == REPLAYS_DEFAULT and DOSSIERS.exists():
+        with gzip.open(DOSSIERS, "rt") as f:
+            for line in f:
+                if '"replays"' in line:  # the few dossiers that ran one: the rest need no parsing
+                    for tx, runs in dossier_replays(json.loads(line)["value"]).items():
+                        for run, ok in runs.items():
+                            out.setdefault(tx, {}).setdefault(run, ok)
     return out
 
 
@@ -118,22 +143,34 @@ def split_fn(fn: str) -> tuple[str, str, str | None]:
     return fn[:i].strip(), fn[i:j + 1], fn[j + 1:].strip() or None
 
 
+SOURCE_PAUSES = (5, 15)  # seconds before the second and third try of a source fetch that failed
+_SOURCES: dict[str, dict[str, str]] = {}  # address -> its source, as fetched once in this run
+
+
+class SourceOutage(RuntimeError):
+    """The source sites did not settle the read: a source check could not run (the gate tries it again)."""
+
+
 def sources_of(address: str, cache: Path | None) -> dict[str, str]:
-    """Verified source files of ADDRESS, path -> text: Sourcify, else Blockscout. {} when it is not verified."""
+    """Verified files from Sourcify, Blockscout or Routescan, fetched once per address and run.
+    The scaffold shares the fetch. Here an unsettled read retries, then raises rather than refuting a source check."""
     if not re.fullmatch(r"0x[0-9a-fA-F]{40}", str(address)):  # it becomes a file name and part of a URL
         return {}
+    key = address.lower()
+    if key in _SOURCES:
+        return _SOURCES[key]
     hit = cache / f"{address}.json" if cache else None
     if hit and hit.exists():
         return json.loads(hit.read_text())
-    out = {}
-    status, body = nf.http_get(f"https://sourcify.dev/server/v2/contract/1/{address}?fields=sources")
-    if status == 200 and body and body.get("sources"):
-        out = {k: v.get("content", "") for k, v in body["sources"].items()}
+    why = ""
+    for pause in (0, *SOURCE_PAUSES):
+        time.sleep(pause)
+        out, why = nf.fetch_sources(address)
+        if out is not None:
+            break
     else:
-        status, body = nf.http_get(f"https://eth.blockscout.com/api/v2/smart-contracts/{address}")
-        if status == 200 and body and body.get("is_verified"):
-            out = {body.get("file_path") or f"{body.get('name') or 'contract'}.sol": body.get("source_code") or ""}
-            out.update({s["file_path"]: s["source_code"] for s in body.get("additional_sources") or []})
+        raise SourceOutage(f"source unsettled after {1 + len(SOURCE_PAUSES)} tries: {why}")
+    _SOURCES[key] = out
     if hit and out:
         hit.parent.mkdir(parents=True, exist_ok=True)
         hit.write_text(json.dumps(out))
@@ -158,6 +195,8 @@ def tx_outcome(tx: dict, receipt: dict, c: dict) -> tuple[str, str]:
 
 def run_check(c: dict, block: int, ctx: dict) -> tuple[str, str]:
     """(ok | FAIL | skip, what was found) for one entry of `checks`."""
+    if (bad := build.check_shape(c)) is not None:
+        return FAIL, f"the check is malformed: {bad}"
     kind = next(k for k in build.CHECK_KINDS if k in c)
     target, at = c[kind], hex(c.get("at") or block)
     if kind in ("code", "bytecode", "selector"):
@@ -169,11 +208,12 @@ def run_check(c: dict, block: int, ctx: dict) -> tuple[str, str]:
               and (c.get("target") is None or (got == "delegation" and hexaddr(c["target"]) == "0x" + code[3:].hex())))
         return (OK if ok else FAIL), found
     if kind == "bytecode":
-        there = str(c["has"]).removeprefix("0x").lower() in code.hex()
+        has = str(c["has"]).removeprefix("0x").lower()
+        there = nf.has_erc1271(code.hex()) if has == nf.ERC1271 else has in code.hex()
         return (OK if there != truth(c.get("absent")) else FAIL), f"{'present' if there else 'absent'} in {len(code):,} bytes"
     if kind == "selector":
         name, ins, _ = split_fn(c["fn"])
-        there = bytes.fromhex(nf.sel(name + ins)) in nf.opcode_scan(code)[0]
+        there = bytes.fromhex(nf.sel(name + ins)) in nf.opcode_scan(code)[0] or (nf.sel(name + ins) == nf.ERC1271 and nf.ERC1271_SHIFTED in code.hex())
         return (OK if there != truth(c.get("absent")) else FAIL), f"0x{nf.sel(name + ins)} {'present' if there else 'absent'}"
     if kind == "storage":
         got = int.from_bytes(nf.storage(target, str(c["slot"]) if not isinstance(c["slot"], int) else hex(c["slot"]), at), "big")
@@ -190,8 +230,8 @@ def run_check(c: dict, block: int, ctx: dict) -> tuple[str, str]:
             in_t = parse(ins).components if ins != "()" else []  # eth_abi refuses an empty tuple
             data = nf.sel(name + ins) + encode([t.to_type_str() for t in in_t], [to_py(t, v) for t, v in zip(in_t, c.get("args") or [])]).hex()
         tx = {"to": target, "data": "0x" + data, **({"from": hexaddr(c["from"])} if c.get("from") else {})}
-        try:
-            raw = bytes.fromhex(nf.rpc("eth_call", [tx, at])[2:])
+        try:  # `override`: eth_call's third parameter, so the call runs against replaced code or storage (a hypothetical)
+            raw = bytes.fromhex(nf.rpc("eth_call", [tx, at] + ([c["override"]] if c.get("override") else []))[2:])
         except RuntimeError as e:
             msg = str(e)
             if c.get("reverts_with") is not None:  # the reason as text, or the revert data as hex (a prefix of it)
@@ -224,7 +264,7 @@ def run_check(c: dict, block: int, ctx: dict) -> tuple[str, str]:
     if kind == "source":
         files = sources_of(target, ctx.get("sources"))
         if not files:
-            return FAIL, "no verified source on Sourcify or Blockscout"
+            return FAIL, "no verified source on Sourcify, Blockscout or Routescan"
         names = [k for k in files if k == c["file"] or k.endswith("/" + c["file"]) or Path(k).name == c["file"]]
         if len(names) != 1:
             return FAIL, f"{len(names)} files match {c['file']!r} among {len(files)}"
@@ -424,7 +464,12 @@ def check_facts(head: dict, ctx: dict) -> list[tuple[str, str, str]]:
     valuer = None
     if ctx.get("value"):
         valuer = ctx.setdefault("valuers", {}).get(block) or ctx["valuers"].setdefault(block, nf.Value(hex(block), nf.block_time(block)[1]))
-    f, _ = nf.read_facts(c["address"], block, names=ctx.get("names", True), valuer=valuer if (c.get("copies") or 1) == 1 else None)
+    names, outage = ctx.get("names", True), None
+    try:
+        f, _ = nf.read_facts(c["address"], block, names=names, valuer=valuer if (c.get("copies") or 1) == 1 else None)
+    except nf.VerificationOutage as e:  # name and code could not be read: the other facts still can (#1861)
+        outage = e
+        f, _ = nf.read_facts(c["address"], block, names=False, valuer=valuer if (c.get("copies") or 1) == 1 else None)
     if not f["code_bytes"]:
         return [("code at the block", FAIL, "the address has no code")]
     out = [("code at the block", OK, f"{f['code_bytes']:,} bytes")]
@@ -442,17 +487,32 @@ def check_facts(head: dict, ctx: dict) -> list[tuple[str, str, str]]:
     same("proxy_of", c.get("proxy_of"), f["proxy_of"])
     same("upgradeable", c.get("upgradeable"), f["upgradeable"])
     same("admin", c.get("admin"), f["admin"])
-    if ctx.get("names", True):
+    # a `not verified` that rests on Routescan alone (both Blockscout APIs down) settles a bytecode card, but cannot
+    # refute a `verified` one: some code only Blockscout has the source of (new_finding.SECOND_ONLY)
+    second = "could not run: Blockscout gave no answer and only Routescan says the code is not verified, which cannot refute a `verified` card"
+    claimed = c.get("code") == "verified"
+    # A checked custom-slot implementation takes precedence over the tool's proxy or shell reading (#661, #2071).
+    stated = str(c.get("proxy_of") or "").lower()
+    at = stated if stated and stated != (f["proxy_of"] or "").lower() and any(
+        "proxy_of" in (k.get("for") or []) for k in head.get("checks") or []) else ""
+    if names and outage:  # a site did not answer: not a FAIL on the facts, a read the gate tries again
+        out += [(f"contract.{w}", FAIL, f"could not run: {outage}") for w in ("name", "code")]
+    elif names and not at and claimed and not f["verified"] and str(
+            f["proxy_of"] or f.get("delegation") or c.get("address") or "").lower() in nf.SECOND_ONLY:  # the code that runs
+        out += [(f"contract.{w}", FAIL, second) for w in ("name", "code")]
+    elif names:
         same("name", c.get("name"), f["name"])
-        # the code that runs: at a proxy_of the tool does not read (a custom slot, #661) but the card backs with a check,
-        # the implementation's, as review.submit writes it; else the tool's (its proxy slots, delegation or own code)
-        stated = str(c.get("proxy_of") or "").lower()
-        at = stated if stated and stated != (f["proxy_of"] or "").lower() and any(
-            "proxy_of" in (k.get("for") or []) for k in head.get("checks") or []) else ""
-        verified = nf.verification(at)[0] if at else bool(f["verified"])
-        claimed = c.get("code") == "verified"
-        out.append(("contract.code", OK if claimed == verified else FAIL,
-                    f"file {c.get('code')}, {'verified' if verified else 'not verified'} on Sourcify or Blockscout{f' at {at}' if at else ''}"))
+        try:
+            verified = nf.verification(at)[0] if at else bool(f["verified"])
+            if claimed and not verified and at in nf.SECOND_ONLY:
+                out.append(("contract.code", FAIL, f"{second} (at {at})"))
+            else:
+                # A linked decompilation remains evidence even when a site also publishes verified source (#2055).
+                compatible = c.get("code") == "decompiled" or claimed == verified
+                out.append(("contract.code", OK if compatible else FAIL,
+                            f"file {c.get('code')}, {'verified' if verified else 'not verified'} on Sourcify, Blockscout or Routescan{f' at {at}' if at else ''}"))
+        except nf.VerificationOutage as e:
+            out.append(("contract.code", FAIL, f"could not run: {e}"))
     usd = (head.get("value") or {}).get("usd")
     if ctx.get("value") and usd is not None and (head.get("value") or {}).get("basis") == "held":
         if (c.get("copies") or 1) > 1:
@@ -466,14 +526,17 @@ def check_facts(head: dict, ctx: dict) -> list[tuple[str, str, str]]:
 
 
 def verify_file(path: Path, ctx: dict) -> list[tuple[str, str, str]]:
-    head, body = build.split(path, build.Problems())
-    if head is None or head.get("format") != 2:
+    head, body = build.split(path, p := build.Problems())
+    if head is None:
+        return [("format", FAIL, p[0].split(": ", 1)[1] if p else "no YAML header")]
+    if head.get("format") != 2:
         return [("format", FAIL, "not a format 2 finding")]
     if not isinstance(head.get("block"), int) or not isinstance((head.get("contract") or {}).get("address"), str):
         return [("header", FAIL, "needs block and contract.address")]
     out = [] if ctx.get("no_facts") or ctx.get("no_node") else check_facts(head, ctx)
     for c in head.get("checks") or []:
-        if ctx.get("no_node") and next((k for k in build.CHECK_KINDS if k in c), None) not in ("source", "ref"):
+        if (ctx.get("no_node") and build.check_shape(c) is None  # a malformed check fails without a node too (run_check)
+                and next(k for k in build.CHECK_KINDS if k in c) not in ("source", "ref")):
             out.append((f"check {c.get('id')} ({c.get('says')})", SKIP, "not run: no node (the gate re-runs it)"))
             continue
         try:
@@ -491,8 +554,32 @@ def verify_file(path: Path, ctx: dict) -> list[tuple[str, str, str]]:
     return out
 
 
+# The runtime code solc 0.8.24 (optimizer on, 200 runs, cancun) gives a contract whose one function returns
+# OpenZeppelin 5.6.0's SignatureChecker.isValidSignatureNow, the build of 0xcd462fb01e6b8333f77a19765ede930adf95e3e8:
+# it holds ERC-1271's selector only as 0x0b135d3f shifted left, never as the bytes 1626ba7e.
+OZ56_SIGNATURE_CHECKER = (
+    "608060405234801561000f575f80fd5b5060043610610029575f3560e01c806397870aeb1461002d575b5f80fd5b61004061003b36600461"
+    "0273565b610054565b604051901515815260200160405180910390f35b5f610095858585858080601f016020809104026020016040519081"
+    "0160405280939291908181526020018383808284375f9201919091525061009e92505050565b95945050505050565b5f836001600160a01b"
+    "03163b5f036100fc575f806100bc8585610111565b5090925090505f8160038111156100d5576100d5610300565b1480156100f357508560"
+    "01600160a01b0316826001600160a01b0316145b9250505061010a565b61010784848461015a565b90505b9392505050565b5f805f835160"
+    "4103610148576020840151604085015160608601515f1a61013a888285856101ab565b955095509550505050610153565b505081515f9150"
+    "6002905b9250925092565b805160408051630b135d3f60e11b8082526004820186905260248201929092525f92906020820185604483015e"
+    "60205f60648401838a5afa9050825f5114601f3d1116811693505050509392505050565b5f80807f7fffffffffffffffffffffffffffffff"
+    "5d576e7357a4501ddfe92f46681b20a08411156101e457505f91506003905082610269565b604080515f808252602082018084528a905260"
+    "ff891692820192909252606081018790526080810186905260019060a0016020604051602081039080840390855afa158015610235573d5f"
+    "803e3d5ffd5b5050604051601f1901519150506001600160a01b03811661026057505f925060019150829050610269565b92505f91508190"
+    "505b9450945094915050565b5f805f8060608587031215610286575f80fd5b84356001600160a01b038116811461029c575f80fd5b935060"
+    "208501359250604085013567ffffffffffffffff808211156102bf575f80fd5b818701915087601f8301126102d2575f80fd5b8135818111"
+    "156102e0575f80fd5b8860208285010111156102f1575f80fd5b95989497505060200194505050565b634e487b7160e01b5f526021600452"
+    "60245ffdfea2646970667358221220c98f183e1184095dcfd76fcf7c0591bafa8f826b21af09607be500f913d426ee64736f6c6343000818"
+    "0033"
+)
+
+
 def selftest() -> int:
-    """The stated-amount check on made-up cards, with the node's answers stubbed: a right card passes, a wrong one fails."""
+    """The stated-amount check on made-up cards, and the ERC-1271 selector checks on compiled code, with the node's
+    answers stubbed: a right card passes, a wrong one fails."""
     tok, vault, multicall, usdc = "0x" + "11" * 20, "0x" + "22" * 20, "0x" + "33" * 20, "0x" + "44" * 20
     word = lambda n: "0x" + "%064x" % n
     text = lambda s: "0x" + encode(["string"], [s]).hex()
@@ -535,10 +622,347 @@ def selftest() -> int:
             got = [s for _, s in rows(says, what, **more)]
             if got != want:
                 wrong.append(f"{says!r} / {what!r}: {got}, expected {want}")
+        # the ERC-1271 selector in code: OpenZeppelin 5.6's shifted form counts as present, like the plain bytes (#1650)
+        codes = {tok: OZ56_SIGNATURE_CHECKER, vault: "63" + "1626ba7e" + "14", usdc: "6080604052"}
+        nf.rpc = lambda method, params: "0x" + codes[params[0]]
+        for at, want in ((tok, FAIL), (vault, FAIL), (usdc, OK)):
+            for c in ({"bytecode": at, "has": "1626ba7e", "absent": True},
+                      {"selector": at, "fn": "isValidSignature(bytes32,bytes)(bytes4)", "absent": True}):
+                got = run_check(c, 1, {})[0]
+                if got != want:
+                    wrong.append(f"{c}: {got}, expected {want}")
+        # the plain selector bytes outside a PUSH4 operand (PUSH32 data, across a byte boundary) are no selector (#1668)
+        for stray in ("7f1626ba7e" + "00" * 28, "61a1626ba7e000"):
+            nf.rpc = lambda method, params, stray=stray: "0x" + stray
+            c = {"selector": usdc, "fn": "isValidSignature(bytes32,bytes)(bytes4)", "absent": True}
+            got = run_check(c, 1, {})[0]
+            if got != OK:
+                wrong.append(f"stray bytes {stray[:14]}: selector absent is {got}, expected {OK}")
+        # bytecode checks on code that has 0x6080 and lacks the ERC-1271 selector: a malformed check fails (#1648)
+        nf.rpc = lambda method, params: "0x6080604052"
+        for more, want in [({"has": "1626ba7e", "absent": True}, OK), ({"has": "6080", "absent": True}, FAIL),
+                           ({"has": "6080"}, OK), ({"has": "6080", "absent": "0x1626ba7e"}, FAIL), ({"has": "1626ba7e", "absent": "true"}, OK),
+                           ({"has": "6080", "absent": ["0x1626ba7e"]}, FAIL), ({"has": "6080", "absnt": True}, FAIL)]:
+            got = run_check({"id": "x", "bytecode": tok, **more, "says": "the code has no ERC-1271 selector", "for": ["what"]}, 1, {})[0]
+            if got != want:
+                wrong.append(f"bytecode check {more}: {got}, expected {want}")
+        # a call check's `override` reaches the node as eth_call's third parameter, and without one the call has two (#1730)
+        seen: list = []
+
+        def rpc_seen(method, params):
+            seen.append((method, params))
+            return word(2)
+        nf.rpc = rpc_seen
+        stub = {"0x" + "55" * 20: {"code": "0x6000"}}
+        for more, n in (({"override": stub}, 3), ({}, 2)):
+            seen.clear()
+            got = run_check({"id": "x", "call": vault, "fn": "rate()(uint256)", "is": 2, "says": "the rate", "for": ["what"], **more}, 1, {})[0]
+            if got != OK or [m for m, _ in seen] != ["eth_call"] or len(seen[0][1]) != n or (n == 3 and seen[0][1][2] != stub):
+                wrong.append(f"call check {more}: {got}, request {seen}, expected {n} parameters ending in the override")
+        got = run_check({"id": "x", "call": vault, "fn": "rate()(uint256)", "is": 2, "says": "the rate", "for": ["what"],
+                         "override": {"0x" + "55" * 20: {"code": "6000"}}}, 1, {})[0]
+        if got != FAIL:  # malformed (the code is not 0x hex): fails before any request
+            wrong.append(f"a malformed override: {got}, expected {FAIL}")
     finally:
         nf.rpc = old
+    wrong += selftest_replays()
+    wrong += selftest_sources()
+    wrong += selftest_verification()
+    wrong += selftest_routescan()
     print("\n".join(wrong) if wrong else "verify selftest passed")
     return 1 if wrong else 0
+
+
+def selftest_replays() -> list[str]:
+    """The default replay record: the study's file plus the runs of the shipped dossiers (#2322)."""
+    global REPLAYS_DEFAULT, DOSSIERS
+    tx = lambda n: "0x" + "%064x" % n
+    run = lambda ok, **kw: {"today": {"ok": True, "as_receipt": True, **kw}, "eip8151": {"ok": ok}, "eip8151_more_gas": {"ok": None}}
+    dossier = lambda *replays: {"key": "k", "value": {"scan": {"families": {"f": {"replays": list(replays)}}}}}
+    lines = [dossier({"tx": tx(1), "runs": run(False)}, {"tx": tx(2).upper().replace("0X", "0x"), "runs": run(True)},
+                     {"tx": tx(3), "runs": run(False, as_receipt=False)}, {"tx": tx(4), "runs": {"eip8151": {"ok": False}}}),
+             {"key": "j", "value": {"scan": {"families": {}}}}]
+    d = Path(tempfile.mkdtemp(prefix="pq-verify-replays-"))
+    old = REPLAYS_DEFAULT, DOSSIERS
+    try:
+        (d / "replays.tsv").write_text(f"tx\trun\tok\tengine\n{tx(2)}\teip8151\tfalse\tx\n{tx(5)}\teip8151\ttrue\tx\n")
+        (d / "other.tsv").write_text((d / "replays.tsv").read_text())
+        with gzip.open(d / "dossiers.jsonl.gz", "wt") as f:
+            f.write("\n".join(json.dumps(x) for x in lines) + "\n")
+        REPLAYS_DEFAULT, DOSSIERS = d / "replays.tsv", d / "dossiers.jsonl.gz"
+        got, other = load_replays(REPLAYS_DEFAULT), load_replays(d / "other.tsv")
+    finally:
+        REPLAYS_DEFAULT, DOSSIERS = old
+        shutil.rmtree(d, ignore_errors=True)
+    wrong = []
+    if got.get(tx(1)) != {"today": True, "eip8151": False}:
+        wrong.append(f"selftest: a run only a dossier holds: {got.get(tx(1))}, expected its runs")
+    if got.get(tx(2)) != {"today": True, "eip8151": False}:
+        wrong.append(f"selftest: a run both hold: {got.get(tx(2))}, expected the study's record to win (eip8151 false) and the dossier's other runs kept")
+    if tx(3) in got:
+        wrong.append("selftest: a dossier replay whose unmodified run did not reproduce the receipt must not count")
+    if got.get(tx(4)) is not None:
+        wrong.append(f"selftest: a dossier replay with no unmodified run must not count: {got.get(tx(4))}")
+    if got.get(tx(5)) != {"eip8151": True}:
+        wrong.append(f"selftest: a run only the study's record holds: {got.get(tx(5))}")
+    if tx(1) in other:
+        wrong.append("selftest: --replays names the record itself: the dossiers are read only into the default record")
+    return wrong
+
+
+def selftest_sources() -> list[str]:
+    """Source checks with Sourcify and Blockscout stubbed: a site that fails once and then answers passes the check, a
+    site that keeps failing is a check that could not run, a contract both sites say is not verified fails, and one
+    run asks for an address's source once."""
+    import tempfile
+    flaky, down, plain = "0x" + "a1" * 20, "0x" + "a2" * 20, "0x" + "a3" * 20
+    asked: list[str] = []
+
+    def http_get(url):
+        asked.append(url)
+        if flaky in url:  # the lead's flake: a rate limit on the first try, the source on the next
+            if "sourcify" in url and sum(flaky in u and "sourcify" in u for u in asked) == 1:
+                return 429, None
+            return (200, {"sources": {"src/W.sol": {"content": "a\nrequire(ok);\nb"}}}) if "sourcify" in url else (503, None)
+        if down in url:  # both sites down
+            return (502, None) if "sourcify" in url else (503, None)
+        if "routescan" in url:
+            return 200, {"status": "1", "result": [{"ContractName": "", "SourceCode": ""}]}
+        return (404, None) if "sourcify" in url else (200, {"creation_status": "success", "deployed_bytecode": "0x00"})
+
+    def rows(address: str, n: int = 1) -> list[tuple[str, str]]:
+        checks = "".join(f"- id: s{i}\n  source: \"{address}\"\n  file: W.sol\n  line: 2\n  has: require(ok);\n  says: x\n"
+                         for i in range(n))
+        with tempfile.TemporaryDirectory() as d:
+            f = Path(d) / "card.md"
+            f.write_text(f"---\nformat: 2\nblock: 1\ncontract:\n  address: \"{address}\"\nchecks:\n{checks}---\n\n## What happens\n\nx\n")
+            return [(s, why) for _, s, why in verify_file(f, {"no_node": True})]
+
+    old, old_sleep = nf.http_get, time.sleep
+    nf.http_get, time.sleep = http_get, lambda _: None
+    wrong = []
+    try:
+        got = rows(flaky, 3)
+        if [s for s, _ in got] != [OK, OK, OK]:
+            wrong.append(f"selftest: a source fetch that fails once and then answers: {got}, expected three ok")
+        if sum("sourcify" in u for u in asked) != 2:
+            wrong.append(f"selftest: three checks of one address in one run asked Sourcify {sum('sourcify' in u for u in asked)} times, expected 2 (a failure, then the answer)")
+        got = rows(down)
+        if len(got) != 1 or got[0][0] != FAIL or not got[0][1].startswith("could not run"):
+            wrong.append(f"selftest: a source fetch that keeps failing: {got}, expected one FAIL that could not run")
+        got = rows(plain)
+        if got != [(FAIL, "no verified source on Sourcify, Blockscout or Routescan")]:
+            wrong.append(f"selftest: a contract that is not verified: {got}, expected FAIL, no verified source")
+    finally:
+        nf.http_get, time.sleep = old, old_sleep
+    return wrong
+
+
+def selftest_verification() -> list[str]:
+    """Name and code facts through outages, negative answers and Routescan-only verification (#1861, #2036, #2055)."""
+    flaky, plain, down = "0x" + "b1" * 20, "0x" + "b2" * 20, "0x" + "b3" * 20
+    rno, ryes, rdown, v1yes = "0x" + "b4" * 20, "0x" + "b5" * 20, "0x" + "b6" * 20, "0x" + "b7" * 20
+    asked: list[str] = []
+
+    def http_get(url):
+        asked.append(url)
+        site = "sourcify" if "sourcify" in url else "routescan" if "routescan" in url else "blockscout"
+        if flaky in url:  # the 2026-12-11 flake: a timeout at each site, then the answer
+            if sum(flaky in u and url.split("/")[2] in u for u in asked) == 1:
+                raise TimeoutError("timed out")
+            return (404, {"match": None}) if site == "sourcify" else (200, {"is_verified": True, "name": "RubiToken"})
+        if down in url:  # Sourcify and Blockscout down
+            return (503, None)
+        if v1yes in url:  # Blockscout's v2 API 500s, its v1 API shows the source, Routescan has none
+            if site == "blockscout":
+                return (200, {"status": "1", "message": "OK", "result": [{"ContractName": "RubiToken", "SourceCode": "contract RubiToken {}"}]}) \
+                    if "module=contract" in url else (500, None)
+            return (404, {"match": None}) if site == "sourcify" else (
+                200, {"status": "1", "message": "OK", "result": [{"ContractName": "", "SourceCode": ""}]})
+        if rno in url:  # the outage: both Blockscout APIs 500, Routescan answers that it is not verified
+            if site == "blockscout":
+                return (500, None)
+            return (404, {"match": None}) if site == "sourcify" else (
+                200, {"status": "1", "message": "OK", "result": [{"ContractName": "", "SourceCode": "",
+                                                                  "ABI": "Contract source code not verified"}]})
+        if ryes in url:  # Blockscout 500s and Routescan has the source: a positive answer
+            if site == "blockscout":
+                return (500, None)
+            return (404, {"match": None}) if site == "sourcify" else (
+                200, {"status": "1", "message": "OK", "result": [{"ContractName": "Coin", "SourceCode": "contract Coin {}"}]})
+        if rdown in url:  # Blockscout 500s and Routescan down too: nothing settles it
+            return (404, {"match": None}) if site == "sourcify" else (500, None)
+        if site == "routescan":
+            return 200, {"status": "1", "result": [{"ContractName": "", "SourceCode": ""}]}
+        return (404, {"match": None}) if site == "sourcify" else (200, {"creation_status": "success"})
+
+    def read_facts(address, block, names=True, valuer=None):
+        ok, name = nf.verification(address) if names else (False, "")
+        return {"code_bytes": 100, "proxy_of": None, "upgradeable": "no", "admin": "", "verified": ok, "name": name}, []
+
+    def facts(address: str, code: str = "verified", implementation: str = "") -> list[tuple[str, str, str]]:
+        head = {"block": 1, "contract": {"address": address, "name": "RubiToken", "upgradeable": "no", "admin": "",
+                                         "code": code}, "checks": []}
+        if implementation:
+            head["contract"]["proxy_of"] = implementation
+            head["checks"] = [{"id": "custom-slot", "for": ["proxy_of", "name"]}]
+        try:
+            return [r for r in check_facts(head, {"names": True}) if r[0] in ("contract.name", "contract.code")]
+        except Exception as e:  # noqa: BLE001 - a selftest reports, it does not crash
+            return [("raised", FAIL, f"{type(e).__name__}: {e}")]
+
+    old = nf.http_get, nf.read_facts, time.sleep
+    nf.http_get, nf.read_facts, time.sleep = http_get, read_facts, lambda _: None
+    wrong = []
+    try:
+        got = facts(flaky)
+        if [s for _, s, _ in got] != [OK, OK]:
+            wrong.append(f"selftest: both sites time out once, then answer verified: {got}, expected name and code ok")
+        got = facts(plain)
+        if [(w, s) for w, s, _ in got] != [("contract.name", FAIL), ("contract.code", FAIL)] or any(
+                x.startswith("could not run") for _, _, x in got):
+            wrong.append(f"selftest: both sites answer not verified: {got}, expected name and code FAIL on the facts")
+        got = facts(rno, "bytecode")
+        if [(w, s) for w, s, _ in got] != [("contract.name", FAIL), ("contract.code", OK)]:
+            wrong.append(f"selftest: Blockscout 500 and Routescan not verified: {got}, expected the code fact ok on a bytecode card")
+        got = facts(rno)
+        if len(got) != 2 or any(s != FAIL or not x.startswith("could not run") for _, s, x in got):
+            wrong.append(f"selftest: both Blockscout APIs 500 and Routescan not verified: {got}, expected a verified card's "
+                         "name and code that could not run (Routescan cannot refute what Blockscout alone may show)")
+        got = facts(v1yes)
+        if [s for _, s, _ in got] != [OK, OK]:
+            wrong.append(f"selftest: Blockscout's v2 API 500s and its v1 API shows the source: {got}, expected name and code ok")
+        got = facts(ryes)
+        if [(w, s) for w, s, _ in got] != [("contract.name", FAIL), ("contract.code", OK)]:
+            wrong.append(f"selftest: Routescan Coin: {got}, expected a name mismatch and verified code")
+        got = facts(ryes, "bytecode")
+        if [(w, s) for w, s, _ in got] != [("contract.name", FAIL), ("contract.code", FAIL)]:
+            wrong.append(f"selftest: Routescan source must reject a bytecode card: {got}")
+        for address in (ryes, plain):
+            got = [r for r in facts(address, "decompiled") if r[0] == "contract.code"]
+            if len(got) != 1 or got[0][1] != OK:
+                wrong.append(f"selftest: a linked decompilation is compatible with either verification answer: {got}")
+        got = facts(rdown)
+        if len(got) != 2 or any(s != FAIL or not x.startswith("could not run") for _, s, x in got):
+            wrong.append(f"selftest: all three sites failing: {got}, expected name and code that could not run")
+        got = facts(down)
+        if len(got) != 2 or any(s != FAIL or not x.startswith("could not run") for _, s, x in got):
+            wrong.append(f"selftest: Sourcify and Blockscout keep failing: {got}, expected name and code that could not run")
+        for shell, implementation, expected, unsettled in (
+            (rno, ryes, OK, False),  # An unverified shell must not hide the checked implementation's source.
+            (ryes, rno, FAIL, True),  # Only the custom implementation's SECOND_ONLY state controls a retry.
+            (ryes, plain, FAIL, False),  # A verified shell cannot rescue an explicitly unverified implementation.
+        ):
+            got = [r for r in facts(shell, implementation=implementation) if r[0] == "contract.code"]
+            if len(got) != 1 or got[0][1] != expected or got[0][2].startswith("could not run") != unsettled:
+                wrong.append(f"selftest: custom implementation {implementation} through {shell}: {got}")
+    finally:
+        nf.http_get, nf.read_facts, time.sleep = old
+    return wrong
+
+
+def selftest_routescan() -> list[str]:
+    """Routescan-only plain and multi-file sources work in both readers; incomplete responses never mean negative."""
+    address = "0x" + "c1" * 20
+    files = {"src/Coin.sol": "// Coin\ncontract Coin {}\n", "lib/L.sol": "library L {}\n"}
+    standard = json.dumps({"language": "Solidity", "sources": {k: {"content": v} for k, v in files.items()}})
+    cases = [
+        ("contract Coin {}\n", {"Coin.sol": "contract Coin {}\n"}),
+        (standard, files),
+        ("{" + standard + "}", files),
+        (json.dumps({k: {"content": v} for k, v in files.items()}), files),
+    ]
+    old, old_sleep = nf.http_get, time.sleep
+    wrong = []
+    time.sleep = lambda _: None
+    try:
+        for blockscout in ((200, {"creation_status": "success"}), (500, None)):
+            for source, expected in cases:
+                def get(url):
+                    if "sourcify" in url:
+                        return 404, None
+                    if "blockscout" in url:
+                        return blockscout
+                    return 200, {"status": "1", "result": [{"ContractName": "Coin", "SourceCode": source}]}
+                nf.http_get = get
+                _SOURCES.clear()
+                if nf.verification(address) != (True, "Coin"):
+                    wrong.append("selftest: Routescan-only source must verify Coin")
+                if nf.sources_of(address) != expected or sources_of(address, None) != expected:
+                    wrong.append("selftest: both source readers must preserve Routescan paths and text")
+                path = next(iter(expected))
+                line = expected[path].splitlines()[0]
+                result = run_check({"source": address, "file": path, "line": 1, "has": line}, 1, {})
+                if result[0] != OK:
+                    wrong.append(f"selftest: Routescan source line check failed: {result}")
+        # FACTS-VERIFIED-CODE: the implementation, else the delegate, else the account's code.
+        implementation = "0x" + "c2" * 20
+        old_rpc = nf.rpc
+        try:
+            for kind in ("proxy", "delegation", "own"):
+                for verified_address in (address, implementation):
+                    def rpc(method, params):
+                        if method == "eth_getCode":
+                            return "0xef0100" + implementation[2:] if kind == "delegation" and params[0] == address else "0x00"
+                        if method == "eth_getStorageAt":
+                            return "0x" + ("00" * 12 + implementation[2:] if kind == "proxy" and
+                                           params[1] == "0x" + nf.SLOT_1967_IMPL else "00" * 32)
+                        if method == "eth_call":
+                            return "0x"
+                        raise AssertionError(method)
+                    def get(url):
+                        if "routescan" not in url:
+                            return 404, None
+                        positive = verified_address in url
+                        return 200, {"status": "1", "result": [{"ContractName": "Coin" if positive else "",
+                                                                  "SourceCode": "contract Coin {}" if positive else ""}]}
+                    nf.rpc, nf.http_get = rpc, get
+                    facts, _ = nf.read_facts(address, 1)
+                    expected = verified_address == (address if kind == "own" else implementation)
+                    if facts["verified"] != expected:
+                        wrong.append(f"selftest: {kind} must use its running code's verification, got {facts['verified']}")
+        finally:
+            nf.rpc = old_rpc
+        # A source check claims that source exists: a partial negative must remain a retry, like a verified card.
+        def partial_negative(url):
+            if "sourcify" in url:
+                return 404, None
+            if "blockscout" in url:
+                return 500, None
+            return 200, {"status": "1", "result": [{"ContractName": "", "SourceCode": ""}]}
+        nf.http_get = partial_negative
+        _SOURCES.clear()
+        if nf.sources_of(address) != {}:
+            wrong.append("selftest: unavailable optional source must not supply an upgrade-hook input")
+        try:
+            sources_of(address, None)
+            wrong.append("selftest: Routescan negative must not refute source while Blockscout is down")
+        except SourceOutage:
+            pass
+        for response in (
+            (429, None), (503, None), (200, {"status": "0", "result": "rate limit"}),
+            (200, {"status": "1", "result": []}), (200, {"status": "1", "result": ["bad"]}),
+            *[(200, {"status": "1", "result": [item]}) for item in (
+                {}, {"ContractName": "Coin", "SourceCode": ""},
+                {"ContractName": "Coin", "SourceCode": "{{broken}"},
+                {"ContractName": "Coin", "SourceCode": '{"sources":{"C.sol":{"urls":["ipfs:x"]}}}'},
+            )],
+        ):
+            nf.http_get = lambda url: response if "routescan" in url else (404, None)
+            _SOURCES.clear()
+            if nf.sources_of(address) != {}:
+                wrong.append(f"selftest: incomplete source must not supply an upgrade-hook input: {response}")
+            for read, error in ((nf.verification, nf.VerificationOutage),
+                                (lambda a: sources_of(a, None), SourceOutage)):
+                try:
+                    read(address)
+                    wrong.append(f"selftest: incomplete Routescan answer must raise: {response}")
+                except error:
+                    pass
+    finally:
+        nf.http_get, time.sleep = old, old_sleep
+        _SOURCES.clear()
+    return wrong
 
 
 def main() -> int:
@@ -547,7 +971,7 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("files", nargs="+", type=Path)
     ap.add_argument("--value", action="store_true", help="also recompute what the address holds (about 150 reads)")
-    ap.add_argument("--no-names", action="store_true", help="skip Sourcify and Blockscout: name and verified are not re-read")
+    ap.add_argument("--no-names", action="store_true", help="skip source sites: name and verified are not re-read")
     ap.add_argument("--no-facts", action="store_true", help="run the checks only")
     ap.add_argument("--no-node", action="store_true", help="no node: run only the source and ref checks")
     ap.add_argument("--replays", type=Path, help="override the study's published record of the fork engine's results")

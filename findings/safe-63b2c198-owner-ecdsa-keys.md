@@ -20,6 +20,7 @@ contract:
   copies: 1
 value:
   usd: 29717556
+  whose: users
   basis: held
 activity:
   txs_90d: 6
@@ -141,6 +142,7 @@ checks:
   - evidence-2
   - justification
   - what
+  - whose
 - id: nonce-safe
   call: '0x63b2c1985e1d061fe3ff050ef44c7174292d7334'
   fn: nonce()(uint256)
@@ -483,6 +485,12 @@ reviews:
     rightly: the code does not need both owners to change, since every transaction needs two distinct owners and
     one post-quantum owner already stops a forged one. The reader corrected that sentence and added the point to
     ruled_out with the refuter''s two checks.'
+- who: "skylenet:T-01a26d6e-b342-73c9-916e-f51c5f3dc32d, DeepSeek"
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: whose=users holds: both owners must approve a transaction, and the new check re-ran ok at the block; the rest of the card is unchanged and its checks re-ran ok."
+  claims: "e31543a41f2d14bd0abda88696e48f1be3f4ef3d2d45db52f7ede07815e0bc4c"
 related: []
 ---
 
@@ -521,3 +529,4 @@ execTransaction (Safe.sol 172) calls checkNSignatures (274-333) for threshold-ma
 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-13: whose: users (task #2283).

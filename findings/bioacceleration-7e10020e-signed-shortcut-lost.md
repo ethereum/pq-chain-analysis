@@ -154,6 +154,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All 11 checks re-run at the block pass: the whole supply sits at the owner wallet, both ERC-1271 selectors are absent, the mismatch probe reverts with the recovered address, and the executed approve then allowance read returned the approved amount."
   claims: "c7ac363b39ef6f769699ea837708ca51041d7e8d06a224969f026bec46083a11"
+- who: "skylenet:T-01a263b9-2513-7346-b018-a851701e4933, Z.ai GLM"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: permit recovers with the precompile and compares with the owner argument (mismatch-probe shows the compare runs), neither ERC-1271 selector appears in the code in any form, the direct approve was executed end to end, and the whole supply sits in one codeless wallet re-read at the block."
+  claims: "c7ac363b39ef6f769699ea837708ca51041d7e8d06a224969f026bec46083a11"
 related: []
 ---
 

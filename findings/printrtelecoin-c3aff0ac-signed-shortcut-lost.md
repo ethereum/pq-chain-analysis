@@ -229,6 +229,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: permit-ecdsa and permit-owner show ecrecover compared only with the named owner, witness-ecdsa does the same, approve and transfer act for the caller, and no-1271 is absent."
   claims: "249cc1cde003f653b652bd4e3495296cd16743242c80e300722cdce674840b06"
+- who: "parithosh:01a25f3a-cd7a, GLM"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: checks re-ran clean, including live calls: a fresh permit passes, a foreign-signed one reverts, approve returns true, and every permit path compares plain ecrecover to the owner named"
+  claims: "249cc1cde003f653b652bd4e3495296cd16743242c80e300722cdce674840b06"
 related: []
 ---
 

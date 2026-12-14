@@ -1,0 +1,270 @@
+---
+id: contract-e44b270d-rotate-signer-before-migrating
+format: 2
+title: Price updates stop if the signer's account takes real code
+status: candidate
+severity: INFORMATIONAL
+justification: One stored key signs the price reports, and the owner can replace it before that key's account takes
+  real code.
+category: migration-notice
+pattern: PQ-17
+study: eip-8151-impact
+as_of: 2026-11-18
+block: 26438999
+contract:
+  address: '0xe44b270dffa518cfb6f8424020d9edf743ba2b57'
+  code: bytecode
+  code_url: https://etherscan.io/address/0xe44b270dffa518cfb6f8424020d9edf743ba2b57#code
+  copies: 1
+  upgradeable: 'no'
+  admin: '0x0ef7fd9b20b6fbb39f1a01e3d0b3bad3bd3b95ea'
+value:
+  usd: 0
+  basis: held
+activity:
+  txs_90d: 62
+impact: liveness
+action: Install a new signer key with setSigner before the current signer's account takes real code.
+evidence_level: bytecode
+checks:
+- id: price-query
+  selector: '0xe44b270dffa518cfb6f8424020d9edf743ba2b57'
+  fn: getPrice(address,address)
+  says: the dispatcher has getPrice(address,address), a two-asset price query
+  for:
+  - what
+- id: stored-price
+  call: '0xe44b270dffa518cfb6f8424020d9edf743ba2b57'
+  fn: prices(address)(uint256,uint256)
+  args:
+  - '0x2260fac5e5542a773aa44fbcfedf7c193bc2c599'
+  is:
+  - 86101533985500000000000
+  - 1791248520
+  says: the stored WBTC entry carries the 2026-10-06 date and its price
+  for:
+  - what
+- id: stored-price-2
+  call: '0xe44b270dffa518cfb6f8424020d9edf743ba2b57'
+  fn: prices(address)(uint256,uint256)
+  args:
+  - '0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48'
+  is:
+  - 999900000000000000
+  - 1791248520
+  says: the stored USDC entry carries the same 2026-10-06 date
+  for:
+  - what
+- id: age-limit
+  call: '0xe44b270dffa518cfb6f8424020d9edf743ba2b57'
+  fn: maxReportAge()(uint256)
+  is: 300
+  says: a report older than 300 seconds is refused
+  for:
+  - what
+- id: signer
+  call: '0xe44b270dffa518cfb6f8424020d9edf743ba2b57'
+  fn: signer()(address)
+  is: '0x66b1Fdd3b8e6A40E3945aBF6bE68705bbCe739a7'
+  says: the one key the contract trusts for price reports
+  for:
+  - evidence-1
+  - justification
+  - what
+- id: owner
+  call: '0xe44b270dffa518cfb6f8424020d9edf743ba2b57'
+  fn: owner()(address)
+  is: '0x0ef7FD9b20B6fbb39f1a01e3D0B3Bad3Bd3B95ea'
+  says: the account that can replace the signer
+  for:
+  - evidence-3
+- id: owner-live
+  nonce: '0x0ef7fd9b20b6fbb39f1a01e3d0b3bad3bd3b95ea'
+  is: 1022
+  says: the owner account has sent transactions, so it is not dead or renounced
+  for:
+  - action
+  - evidence-3
+  - what
+- id: signer-eoa
+  code: '0x66b1fdd3b8e6a40e3945abf6be68705bbce739a7'
+  is: empty
+  says: the signer's account holds no code at the block
+  for:
+  - what
+- id: setter
+  selector: '0xe44b270dffa518cfb6f8424020d9edf743ba2b57'
+  fn: setSigner(address)
+  says: setSigner(address) is in the dispatcher
+  for:
+  - action
+  - justification
+  - what
+- id: setter-write
+  bytecode: '0xe44b270dffa518cfb6f8424020d9edf743ba2b57'
+  has: 600180546001600160a01b0319166001600160a01b038316908117909155
+  says: setSigner stores the new address in the low 160 bits of slot 1
+  for:
+  - notes
+- id: setter-owner
+  call: '0xe44b270dffa518cfb6f8424020d9edf743ba2b57'
+  fn: setSigner(address)()
+  args:
+  - '0x000000000000000000000000000000000000dEaD'
+  from: '0x0ef7fd9b20b6fbb39f1a01e3d0b3bad3bd3b95ea'
+  is: ''
+  says: the owner can install another signer
+  for:
+  - action
+  - evidence-3
+  - justification
+  - what
+- id: setter-other
+  call: '0xe44b270dffa518cfb6f8424020d9edf743ba2b57'
+  fn: setSigner(address)()
+  args:
+  - '0x000000000000000000000000000000000000dEaD'
+  from: '0x000000000000000000000000000000000000bEEF'
+  reverts_with: '0x5fc483c5'
+  says: any other account is refused with OnlyOwner
+  for:
+  - evidence-3
+- id: no-1271
+  selector: '0xe44b270dffa518cfb6f8424020d9edf743ba2b57'
+  fn: isValidSignature(bytes32,bytes)
+  absent: true
+  says: the code has no ERC-1271 contract-signature check
+  for:
+  - evidence-1
+  - what
+- id: ecrecover
+  bytecode: '0xe44b270dffa518cfb6f8424020d9edf743ba2b57'
+  has: 60019060a0016020604051602081039080840390855afa
+  says: the runtime code calls the ecrecover precompile with the report's hash, v, r and s
+  for:
+  - evidence-1
+  - what
+- id: report-accepted
+  call: '0xe44b270dffa518cfb6f8424020d9edf743ba2b57'
+  data: '0x1197c2d60000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000032000000000000000000000000000000000000000000000000000000000000000a000000000000000000000000000000000000000000000000000000000000001600000000000000000000000000000000000000000000000000000000000000220000000000000000000000000000000000000000000000000000000006ac44877000000000000000000000000000000000000000000000000000001a10ebb887700000000000000000000000000000000000000000000000000000000000000050000000000000000000000002260fac5e5542a773aa44fbcfedf7c193bc2c599000000000000000000000000a0b86991c6218b36c1d19d4a2e9eb0ce3606eb48000000000000000000000000c02aaa39b223fe8d0a0e5c4f27ead9083c756cc2000000000000000000000000cbb7c0000ab88b473b1f5afd9ef808440eed33bf000000000000000000000000dac17f958d2ee523a2206206994597c13d831ec7000000000000000000000000000000000000000000000000000000000000000500000000000000000000000000000000000000000000123b92d18e557ee998000000000000000000000000000000000000000000000000000de05bc096e9c0000000000000000000000000000000000000000000000000938ea1087ea6f1400000000000000000000000000000000000000000000000123b92d18e557ee998000000000000000000000000000000000000000000000000000de05bc096e9c0000000000000000000000000000000000000000000000000000000000000000005000000000000000000000000000000000000000000000000000000006ac44888000000000000000000000000000000000000000000000000000000006ac44888000000000000000000000000000000000000000000000000000000006ac44888000000000000000000000000000000000000000000000000000000006ac44888000000000000000000000000000000000000000000000000000000006ac44888000000000000000000000000000000000000000000000000000000000000004119d8b473efc1e42707d5248969d314df349d807983e0470a67a73759e95f494f4322b30cc5e6f44d3468cb08a681b6f19103b6aaf464dcc4fe89c6a37e7c28861c00000000000000000000000000000000000000000000000000000000000000'
+  at: 26129922
+  is: ''
+  says: the contract accepted this report from the stored signer at block 26,129,922
+  for:
+  - evidence-2
+  - what
+- id: report-other-key
+  call: '0xe44b270dffa518cfb6f8424020d9edf743ba2b57'
+  data: '0x1197c2d60000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000032000000000000000000000000000000000000000000000000000000000000000a000000000000000000000000000000000000000000000000000000000000001600000000000000000000000000000000000000000000000000000000000000220000000000000000000000000000000000000000000000000000000006ac44877000000000000000000000000000000000000000000000000000001a10ebb887700000000000000000000000000000000000000000000000000000000000000050000000000000000000000002260fac5e5542a773aa44fbcfedf7c193bc2c599000000000000000000000000a0b86991c6218b36c1d19d4a2e9eb0ce3606eb48000000000000000000000000c02aaa39b223fe8d0a0e5c4f27ead9083c756cc2000000000000000000000000cbb7c0000ab88b473b1f5afd9ef808440eed33bf000000000000000000000000dac17f958d2ee523a2206206994597c13d831ec7000000000000000000000000000000000000000000000000000000000000000500000000000000000000000000000000000000000000123b92d18e557ee998000000000000000000000000000000000000000000000000000de05bc096e9c0000000000000000000000000000000000000000000000000938ea1087ea6f1400000000000000000000000000000000000000000000000123b92d18e557ee998000000000000000000000000000000000000000000000000000de05bc096e9c0000000000000000000000000000000000000000000000000000000000000000005000000000000000000000000000000000000000000000000000000006ac44888000000000000000000000000000000000000000000000000000000006ac44888000000000000000000000000000000000000000000000000000000006ac44888000000000000000000000000000000000000000000000000000000006ac44888000000000000000000000000000000000000000000000000000000006ac44888000000000000000000000000000000000000000000000000000000000000004119d8b473efc1e42707d5248969d314df349d807983e0470a67a73759e95f494f4322b30cc5e6f44d3468cb08a681b6f19103b6aaf464dcc4fe89c6a37e7c28861c00000000000000000000000000000000000000000000000000000000000000'
+  at: 26129922
+  override:
+    '0xe44b270dffa518cfb6f8424020d9edf743ba2b57':
+      stateDiff:
+        '0x0000000000000000000000000000000000000000000000000000000000000001': '0x00000000000001a10bd5f63c000000000000000000000000000000000000dead'
+  reverts_with: '0x5cd5d233'
+  says: with another address in the signer slot the same report is refused
+  for:
+  - justification
+  - what
+- id: report-stale
+  call: '0xe44b270dffa518cfb6f8424020d9edf743ba2b57'
+  data: '0x1197c2d60000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000032000000000000000000000000000000000000000000000000000000000000000a000000000000000000000000000000000000000000000000000000000000001600000000000000000000000000000000000000000000000000000000000000220000000000000000000000000000000000000000000000000000000006ac44877000000000000000000000000000000000000000000000000000001a10ebb887700000000000000000000000000000000000000000000000000000000000000050000000000000000000000002260fac5e5542a773aa44fbcfedf7c193bc2c599000000000000000000000000a0b86991c6218b36c1d19d4a2e9eb0ce3606eb48000000000000000000000000c02aaa39b223fe8d0a0e5c4f27ead9083c756cc2000000000000000000000000cbb7c0000ab88b473b1f5afd9ef808440eed33bf000000000000000000000000dac17f958d2ee523a2206206994597c13d831ec7000000000000000000000000000000000000000000000000000000000000000500000000000000000000000000000000000000000000123b92d18e557ee998000000000000000000000000000000000000000000000000000de05bc096e9c0000000000000000000000000000000000000000000000000938ea1087ea6f1400000000000000000000000000000000000000000000000123b92d18e557ee998000000000000000000000000000000000000000000000000000de05bc096e9c0000000000000000000000000000000000000000000000000000000000000000005000000000000000000000000000000000000000000000000000000006ac44888000000000000000000000000000000000000000000000000000000006ac44888000000000000000000000000000000000000000000000000000000006ac44888000000000000000000000000000000000000000000000000000000006ac44888000000000000000000000000000000000000000000000000000000006ac44888000000000000000000000000000000000000000000000000000000000000004119d8b473efc1e42707d5248969d314df349d807983e0470a67a73759e95f494f4322b30cc5e6f44d3468cb08a681b6f19103b6aaf464dcc4fe89c6a37e7c28861c00000000000000000000000000000000000000000000000000000000000000'
+  reverts_with: '0xf803a2ca'
+  says: at the block the same report is refused because it is older than 300 seconds
+  for:
+  - what
+- id: report-any-sender
+  call: '0xe44b270dffa518cfb6f8424020d9edf743ba2b57'
+  data: '0x1197c2d60000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000032000000000000000000000000000000000000000000000000000000000000000a000000000000000000000000000000000000000000000000000000000000001600000000000000000000000000000000000000000000000000000000000000220000000000000000000000000000000000000000000000000000000006ac44877000000000000000000000000000000000000000000000000000001a10ebb887700000000000000000000000000000000000000000000000000000000000000050000000000000000000000002260fac5e5542a773aa44fbcfedf7c193bc2c599000000000000000000000000a0b86991c6218b36c1d19d4a2e9eb0ce3606eb48000000000000000000000000c02aaa39b223fe8d0a0e5c4f27ead9083c756cc2000000000000000000000000cbb7c0000ab88b473b1f5afd9ef808440eed33bf000000000000000000000000dac17f958d2ee523a2206206994597c13d831ec7000000000000000000000000000000000000000000000000000000000000000500000000000000000000000000000000000000000000123b92d18e557ee998000000000000000000000000000000000000000000000000000de05bc096e9c0000000000000000000000000000000000000000000000000938ea1087ea6f1400000000000000000000000000000000000000000000000123b92d18e557ee998000000000000000000000000000000000000000000000000000de05bc096e9c0000000000000000000000000000000000000000000000000000000000000000005000000000000000000000000000000000000000000000000000000006ac44888000000000000000000000000000000000000000000000000000000006ac44888000000000000000000000000000000000000000000000000000000006ac44888000000000000000000000000000000000000000000000000000000006ac44888000000000000000000000000000000000000000000000000000000006ac44888000000000000000000000000000000000000000000000000000000000000004119d8b473efc1e42707d5248969d314df349d807983e0470a67a73759e95f494f4322b30cc5e6f44d3468cb08a681b6f19103b6aaf464dcc4fe89c6a37e7c28861c00000000000000000000000000000000000000000000000000000000000000'
+  at: 26129922
+  from: '0x000000000000000000000000000000000000bEEF'
+  is: ''
+  says: a random sender is accepted, so the caller is not checked
+  for:
+  - notes
+- id: events
+  logs: '0xe44b270dffa518cfb6f8424020d9edf743ba2b57'
+  topic: '0xf8d6018ae77d17a99cd6a60725cde7ba9f31e13eec6414171d5863880d3e7f31'
+  from: 26129923
+  to: 26129923
+  count: 5
+  says: the accepted report wrote five prices in that block
+  for:
+  - evidence-2
+- id: tx
+  tx: '0x94315b681e7d530bdacdd7141a80a793fdbad8b8ff19ba3a50eb94b2ba9f59e5'
+  to: '0xcA11bde05977b3631167028862bE2a173976CA11'
+  ok: true
+  says: the transaction that carried the report succeeded
+  for:
+  - evidence-2
+sources:
+- study: eip-8151-impact
+  who: Claude (families read, judged from bytecode or placed by measured rules)
+  date: 2026-11-19
+  by: ai-assisted
+  verdict: reported
+reviews:
+- who: r-e44b270d, the row's refuter
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection
+- who: reader-69, the reader who settled the row
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 're-rated: Unverified code read from runtime bytecode: the report function accepts a 65-byte signature only
+    when ecrecover returns the key stored in slot 1, there is no ERC-1271 path, and owner-only setSigner replaces
+    that key. The path is live at the block (the key is a codeless EOA, the owner is a live EOA), and a report call
+    with a replaced signer slot is refused while the same calldata from the real signer is accepted. PQ-17 migration
+    notice, INFORMATIONAL rather than the study''s LOW: a key whose account takes real code stops every price report
+    until the owner replaces it. No consumer of these prices was found, which is left as the card''s open question
+    and keeps whose empty; the card stays a candidate on bytecode evidence. The refuter re-read the guards, the
+    setter, the owner and the cited transaction and agreed with no objection. Card checked with tools/verify_card.py.'
+- who: "reader-69"
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The unverified runtime code's report path recovers a 65-byte signature and refuses a replaced signer slot while accepting the real one, the key is a set EOA and owner-only setSigner replaces it; no replay is cited, so the card is a candidate on bytecode evidence with its open question kept."
+  claims: "b49e21655671cad49f04bb6e401e0f6fb91d389f5f46b9f92334825f556774c5"
+related: []
+---
+
+## What happens
+
+This oracle stores one price per asset and serves price queries. A report is accepted only if its signature recovers to the stored key. If that key's account takes real code, its reports are refused until the owner installs another key; the path is live, though the newest price is dated 2026-10-06.
+
+## Evidence
+
+- The [contract's code](https://etherscan.io/address/0xe44b270dffa518cfb6f8424020d9edf743ba2b57#code) recovers a report's signer with ecrecover, requires the stored address, and asks no contract signature.
+- [This transaction](https://etherscan.io/tx/0x94315b681e7d530bdacdd7141a80a793fdbad8b8ff19ba3a50eb94b2ba9f59e5) carried a price report from the stored key; the contract wrote five prices in that block.
+- The owner account [0x0ef7...95ea](https://etherscan.io/address/0x0ef7fd9b20b6fbb39f1a01e3d0b3bad3bd3b95ea) alone may install another key with setSigner.
+
+## Reviewer notes
+
+### Mechanism
+
+Twelve selectors; 0x1197c2d6 is the price report. It decodes a report (assets, prices, per-asset timestamps, a report timestamp and a nonce) and a 65-byte signature. Guards: the three arrays have equal length (0x009cc5c8); the report timestamp is not in the future and at most maxReportAge() = 300 seconds old (0xf803a2ca); the nonce, masked to 64 bits, exceeds lastNonce, the uint64 at bits 160..223 of slot 1 (0x253e4104). The digest uses domainSeparator() and REPORT_TYPEHASH(); the signature must be 65 bytes, s at most the secp256k1 half order, v 0/1 or 27/28; the contract STATICCALLs ecrecover at 0x01, refuses a zero answer, and requires the recovered address to equal slot 1's low 160 bits, else 0x5cd5d233. On success it writes the nonce into slot 1 and, for each asset whose timestamp is newer, writes prices[asset] in slot 2 as timestamp << 192 | price and logs 0xf8d6018a... with (price, timestamp). setSigner(address) 0x6c19e783 is onlyOwner (0x5fc483c5), refuses zero (0xd92e233d), writes slot 1's low 160 bits and logs 0x55533313.... owner() is slot 0. No ERC-1271 selector and no pause are in the code.
+
+### Checks
+
+- Header facts: this address alone, at block 26,438,999.
+- Ruled out: no ERC-1271 fallback: selectors 0x1626ba7e and 0x20c13b0b are absent from the runtime code; a report's only signature check is ecrecover against the stored address.
+- Ruled out: the signer is not a contract: its account has no code at the block.
+- Ruled out: the owner is not dead or renounced: owner() is 0x0ef7fd9b20b6fbb39f1a01e3d0b3bad3bd3b95ea, which had sent 1,022 transactions by the block, so setSigner is reachable.
+- Ruled out: not a fixed signer: setSigner(address) is in the dispatcher, is owner-only, and stores the new address in slot 1's low 160 bits; the contract is not a proxy.
+- Ruled out: the signer has no direct call that writes prices: the report call checks no caller, and only the signature decides.
+- Ruled out: not a signature another party already holds: the report and its signature arrive in one call.
+- Ruled out: no fixed gas amount and no replay: the ecrecover STATICCALL forwards all gas, so a costlier recovery does not fail the call, and the study's record has no replay of this contract to test a sender's gas limit.
+- Ruled out: the feed is idle, not closed: the newest price is dated 2026-10-06 and the same report is refused at the block as too old, but the signer is set and the owner live, and it was accepted at block 26,129,922 when fresh.
+
+### Questions
+
+- Which contracts read these prices, and whether they refuse a price by its date, is not established here: the study's tables name no reader of this oracle.
+
+### History
+
+- 2026-11-19: reported by study eip-8151-impact.
+- 2026-12-13: reviewed again and rewritten from checks that were re-run.

@@ -163,6 +163,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: executeMetaTransaction accepts a relayed call only when ecrecover matches the named user (lines 451-458) and the code has neither ERC-1271 selector, while transferFrom, approve and setApprovalForAll act for _msgSender() directly; the collection has 1,975 tokens."
   claims: "045a3c0ed49c263af4ac184b4cd659a42cf99f3b1416e72789eacc46a47bf2b3"
+- who: "parithosh:01a25f3a-cd7a, Zhipu (GLM)"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks re-ran ok at the block: executeMetaTransaction runs the call only when the signature recovers with ecrecover to the named user (no ERC-1271 selector in the code), and transferFrom, approve and setApprovalForAll authorise the caller itself, so a direct call keeps every act the relay did; the source has no pause."
+  claims: "045a3c0ed49c263af4ac184b4cd659a42cf99f3b1416e72789eacc46a47bf2b3"
 related: []
 ---
 

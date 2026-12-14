@@ -173,6 +173,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: whenAuthorized requires ECDSA.recover == stored signer (Token.sol:154-155), setSigner rotates (68-71); card states paused and 777/777 cap read at block, both owner-reopenable"
   claims: "858c968e1fd809d02367cc1ffcc4cf0747a8ef3e94dc871f07ae7f2b0e06549f"
+- who: "skylenet:T-01a2634b-b3f1-7685-a800-e7ef96381b10, Z.ai GLM"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: mint recovers the voucher with ECDSA and requires the stored signer (Token.sol:154-155); setSigner is owner-only; paused with the cap reached and both setters read; no ERC-1271 selector"
+  claims: "858c968e1fd809d02367cc1ffcc4cf0747a8ef3e94dc871f07ae7f2b0e06549f"
 related: []
 ---
 

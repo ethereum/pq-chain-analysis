@@ -190,6 +190,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: submitAuditReport needs an approved auditor whose ECDSA signature recovers (BytecodeRepository.sol:321-325), allow paths need it (360,377); owner addAuditor rotates (500); 5 auditors live"
   claims: "6100b86ca5ff9d1abd7a311e259f762518d80a85782e68a33e89abc326ecb7fb"
+- who: "skylenet:T-01a2634b-b3f1-7685-a800-e7ef96381b10, Z.ai GLM"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: submitAuditReport recovers with ECDSA and requires an approved auditor; addAuditor and removeAuditor are owner-only; five auditors approved, one on a 7702 delegation that still recovers; live at the block"
+  claims: "6100b86ca5ff9d1abd7a311e259f762518d80a85782e68a33e89abc326ecb7fb"
 related: []
 ---
 

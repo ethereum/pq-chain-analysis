@@ -235,6 +235,20 @@ checks:
   has: "function exec(address target, bytes calldata args) external payable auth returns (bytes memory out) {"
   says: "the provider's owner is a SubProxy that acts for whoever its wards are"
   for: [notes]
+- id: team-provider
+  call: '0xc13e21b648a5ee794902342038ff3adab66be987'
+  fn: ADDRESSES_PROVIDER()(address)
+  is: '0x02c3ea4e34c0cbd694d2adfa2c690eecbc1793ee'
+  says: the pool's addresses provider
+  for:
+  - project
+- id: team-market
+  call: '0x02c3ea4e34c0cbd694d2adfa2c690eecbc1793ee'
+  fn: getMarketId()(string)
+  is: Spark Protocol
+  says: the addresses provider names its market Spark Protocol on chain
+  for:
+  - project
 sources:
 - who: "skylenet:T-01a26074-f93c-7500-b60e-dcbc2f01b310"
   date: 2026-12-10
@@ -247,6 +261,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every check holds: the pool values collateral at AaveOracle prices, WETH and wstETH read the immutable median feed of Chronicle, Chainlink and RedStone, each signing with secp256k1 keys, and a pool admin can repoint sources. Team named from Spark's own registry. No other card covers this address."
   claims: "7ded444a83740967c4b0853011b9136002d7de48829b8fb8d5d83ff67c98b3d4"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-12
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every check passes at the block; the new team checks back contract.project from the verified source or the chain, and the card is otherwise unchanged."
+  claims: "e83a2004e3e27b1441d42b1a503313021bafed2b667815aa3f50ce9a46c7b31d"
 related: []
 ---
 
@@ -283,3 +303,4 @@ Pool.borrow (Pool.sol line 241) passes AaveOracle 0x8105f69d to the borrow logic
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26600000.
 - 2026-12-10: judgment written for issue #1276; proposed MEDIUM.
 - 2026-12-10: second reading for #1404; MEDIUM kept, since the fix needs the oracle networks' signers and a Spark admin whoever acts through its proxy. Team set from Spark's registry; wstETH's source backed by a read.
+- 2026-12-12: team name checked for #2049: spark kept, backed on chain: the pool's addresses provider returns the market id Spark Protocol.

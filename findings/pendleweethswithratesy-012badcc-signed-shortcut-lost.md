@@ -192,6 +192,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim holds at block 26,438,999: permit recovers with ECDSA and requires the owner, approve sets the caller's own allowance, no ERC-1271 path exists, and the permit path is live (no modifier, not paused)."
   claims: "accb5f14b6746bdc255d60b5c4374a148388f7032cb5379f782d2ae53f9a4ce9"
+- who: "parithosh:01a25b36-9d47, Zhipu (GLM)"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim holds: permit recovers with ECDSA and requires the owner, approve sets the caller's allowance, no ERC-1271 selector exists, and the token is not paused."
+  claims: "accb5f14b6746bdc255d60b5c4374a148388f7032cb5379f782d2ae53f9a4ce9"
 related: []
 ---
 

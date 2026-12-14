@@ -12,7 +12,8 @@ as_of: 2026-11-18
 block: 26438999
 contract:
   address: '0x0da54dd56ebebb0de962d6c356cecdbec5960783'
-  code: bytecode
+  name: "BankAuthorizedUSDTDistributor"
+  code: verified
   code_url: https://etherscan.io/address/0x0da54dd56ebebb0de962d6c356cecdbec5960783#code
   copies: 14
   family: 5dfe7d719dd9bcacc060f861c7a6fdcd
@@ -187,6 +188,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks settle each claim: ecrecover vs stored bankWallet 0xc946\u20265e1f (no code, no 1271), owner-only setBankWallet from live 7702 owner, 4 recipients, 1e9 USDT total, 0 held"
   claims: "553b9026c3c7e341a02f866ccc59e633317fc5c55de1517a32ce4f54c48228d2"
+- who: "skylenet:T-01a26bac-af94-7449-be75-3f3557f17c7c, Z.ai GLM"
+  date: 2026-12-12
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the stored signer's ECDSA recovery, the owner-only setter exercised both ways and the signer being a code-less account are checked at the block"
+  claims: "af91ad1f8bcf3c3710d582a14b6b1b4be0374dd27ee871a1afd8a7fc03fe83f6"
 related: []
 ---
 
@@ -204,7 +211,7 @@ The owner's USDT payout needs an ECDSA signature of the bank signer kept in stor
 
 ### Mechanism
 
-Unverified code, read from the bytecode. startDistributionWithPermit (0x332e80d2) first requires the caller to be the owner (slot 0, OwnableUnauthorizedAccount), then a master wallet (slot 3), a total above zero (slot 4), at least one recipient (slot 5) and an unexpired deadline. It hashes an EIP-712 digest, refuses a digest already used (mapping at slot 7), recovers the signer with the ecrecover precompile (all remaining gas) and reverts "invalid bank sig" unless it equals the address kept in slot 6 above its low 32 bits (bankWallet()). It then requires the contract's USDT balance to cover the total ("insufficient balance") and pays the recipients. setBankWallet (0x5f318ec5) is owner-only, rejects the zero address and rewrites that field of slot 6. At the block the owner is 0xab80…4284 (EIP-7702 delegation, nonce 323), the signer 0xc946…5e1f has no code, 4 recipients are set, the total is 1,000,000,000 USDT (6 decimals) and the USDT balance is 0, so the payout reverts on its balance check until someone funds the contract. A separate owner-only function (0x8b9b1cbd) sends the whole USDT balance to the master wallet without any signature.
+The code was read from the bytecode. startDistributionWithPermit (0x332e80d2) first requires the caller to be the owner (slot 0, OwnableUnauthorizedAccount), then a master wallet (slot 3), a total above zero (slot 4), at least one recipient (slot 5) and an unexpired deadline. It hashes an EIP-712 digest, refuses a digest already used (mapping at slot 7), recovers the signer with the ecrecover precompile (all remaining gas) and reverts "invalid bank sig" unless it equals the address kept in slot 6 above its low 32 bits (bankWallet()). It then requires the contract's USDT balance to cover the total ("insufficient balance") and pays the recipients. setBankWallet (0x5f318ec5) is owner-only, rejects the zero address and rewrites that field of slot 6. At the block the owner is 0xab80…4284 (EIP-7702 delegation, nonce 323), the signer 0xc946…5e1f has no code, 4 recipients are set, the total is 1,000,000,000 USDT (6 decimals) and the USDT balance is 0, so the payout reverts on its balance check until someone funds the contract. A separate owner-only function (0x8b9b1cbd) sends the whole USDT balance to the master wallet without any signature.
 
 ### Checks
 

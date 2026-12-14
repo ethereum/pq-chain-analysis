@@ -13,7 +13,8 @@ as_of: 2026-11-18
 block: 26438999
 contract:
   address: '0xb587566b6c52f3eac667cfbad92b3f637fe3b083'
-  code: bytecode
+  name: "TokenERC721"
+  code: verified
   code_url: https://etherscan.io/address/0xb587566b6c52f3eac667cfbad92b3f637fe3b083#code
   copies: 482
   family: b9dfa607c84e4dfed7aa88c5dfa5e97c
@@ -163,6 +164,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: verify (TokenERC721.sol:186-188) needs an ECDSA-recovered MINTER_ROLE signer; sole minter 0xbbd94280 is an EOA holding DEFAULT_ADMIN_ROLE, so it can grantRole first"
   claims: "b57fb7cc8ae39a28176135075e550435a5d7d7987558fcab1deb79715ad3bb1d"
+- who: "skylenet:T-01a26bac-af94-7449-be75-3f3557f17c7c, Z.ai GLM"
+  date: 2026-12-12
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the clone's signature mint recovers in the verified implementation with no ERC-1271, its one code-less minter can mint directly, and the empty supply is checked"
+  claims: "f63a3d1c56bee06a64bb05fe68f35b2ac16b0c8d072300d7ab7ea4971253effa"
 related: []
 ---
 

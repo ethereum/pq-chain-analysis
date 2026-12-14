@@ -143,6 +143,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Pendle SY-hgETH: permit ECDSA-only, live, not paused; approve works; project from verified Pendle lines; whose users. Checks back each part. PQ-19 INFORMATIONAL."
   claims: "6c561187f04b9a24d6d16a39575af10a2a1d8cbf3cf9a08a1ea8d75ddac7e9e4"
+- who: "skylenet:T-01a26367-058b-7167-81c3-51dffd5c23e5, Z.ai GLM"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: permit recovers with ECDSA only to the owner (permit) beside a direct approve (approve), unpaused and live (paused, supply); no ERC-1271 selector in the deployed code in any form"
+  claims: "6c561187f04b9a24d6d16a39575af10a2a1d8cbf3cf9a08a1ea8d75ddac7e9e4"
 related: []
 ---
 

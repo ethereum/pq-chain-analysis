@@ -201,6 +201,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Bytecode at 0x16ad compares ecrecover's result with slot 2 and has no ERC-1271 branch; only 0x2a5f2f21 (admin-gated) writes slot 2; slot 1/2 read live; signed tx succeeded"
   claims: "c167c61507f1bfa062a3e54e2cb93db9e8f8df99152a89d2767b46499c10f485"
+- who: "skylenet:T-01a2634b-b3f1-7685-a800-e7ef96381b10, Z.ai GLM"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every guard read in bytecode and confirmed by storage (initialized, not paused, enabled signer in slot 2); the setter is admin-only and the admin Safe is live; an unsigned admin approval path runs the same act"
+  claims: "c167c61507f1bfa062a3e54e2cb93db9e8f8df99152a89d2767b46499c10f485"
 related: []
 ---
 

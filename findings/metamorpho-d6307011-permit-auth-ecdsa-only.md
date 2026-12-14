@@ -21,6 +21,7 @@ contract:
   admin: '0x38afc3aa2c76b4ca1f8e1daba68e998e1f4782db'
 value:
   usd: 0
+  whose: users
   basis: held
 activity:
   txs_90d: 448
@@ -67,6 +68,14 @@ checks:
   for:
   - evidence-2
   - what
+- id: whose
+  source: '0xd63070114470f685b75b74d60eec7c1113d33a3d'
+  file: lib/openzeppelin-contracts/contracts/token/ERC20/extensions/ERC4626.sol
+  line: 252
+  has: _mint(receiver, shares);
+  says: deposits mint shares to the depositor's receiver, so the vault holds users' funds
+  for:
+  - whose
 sources:
 - study: top-callers-classification
   who: hand classification (Claude Opus agents reading verified source and bytecode)
@@ -88,7 +97,13 @@ sources:
   verdict: confirmed
   rating: ''
   pattern: PQ-1
-reviews: []
+reviews:
+- who: "skylenet:T-01a26ca1-4e26-7438-8094-b2314e0230d4, DeepSeek"
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: whose=users holds: deposits mint shares to the depositor's receiver, so the vault holds users' funds, and the new check re-ran ok at the block; the rest of the card is unchanged and its checks re-ran ok."
+  claims: "e664b50378789952b98b3b0c768eeceb29cd94a6ee0f21f06c5510f6db7f81d5"
 related: []
 ---
 
@@ -117,3 +132,4 @@ ERC20Permit.permit (lines 44-67) checks the deadline, builds the EIP-712 hash wi
 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-12: value.whose set to users and backed by the ERC4626 line that mints shares to the depositor (task #2225).

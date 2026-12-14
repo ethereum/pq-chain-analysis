@@ -12,10 +12,10 @@ as_of: 2026-12-09
 block: 26590000
 contract:
   address: "0x937fce560fe3182f544ecb493d64af804e5efe08"
-  name:
+  name: "FlowPayRouterImpl"
   project:
   label:
-  code: bytecode
+  code: verified
   code_url: https://etherscan.io/address/0x937fce560fe3182f544ecb493d64af804e5efe08#code
   proxy_of:
   copies: 1
@@ -155,6 +155,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: MerchantClone.sol:54 returns true as soon as ECDSA recovers the signer and asks ERC-1271 only at line 55; the 65-byte clone and its logic have no owner, setter or upgrade."
   claims: "38e0d586e9dd2ef9e7276858f382ec09ef0b1bce7be447f8a2c42c72fea57d5b"
+- who: "skylenet:T-01a26bac-af94-7449-be75-3f3557f17c7c, Z.ai GLM"
+  date: 2026-12-12
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the payer's ECDSA-first recovery with the ERC-1271 fallback, the quote-signer requirement and the missing setters are read in verified source at the block"
+  claims: "ed05a227a91c9b60fc76ba67fa92805cbbdeebc160fb77714574aaab2a689e13"
 related: []
 ---
 

@@ -149,6 +149,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: bytecode checks show permit's ecrecover==owner requirement with no isValidSignature, approve works by direct call, and the cited tx calls removeLiquidityETHWithPermit (0xded9382a)"
   claims: "89f2b37fd3c1d966a4d164be620fddd9b98172827203966d91d2d941aa7dd343"
+- who: "parithosh:01a25f3a-cd7a, GLM"
+  date: 2026-12-12
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: permit calls ecrecover with all gas and requires recovered==owner with no ERC-1271 selector (recover, no1271), approve works by direct call, and the cited router permit tx and its Approval log re-read ok"
+  claims: "89f2b37fd3c1d966a4d164be620fddd9b98172827203966d91d2d941aa7dd343"
 related: []
 ---
 

@@ -20,6 +20,7 @@ contract:
   upgradeable: 'no'
 value:
   usd: 205899963
+  whose: users
   basis: held
 activity: {}
 impact: funds-loss
@@ -199,6 +200,14 @@ checks:
   for:
   - evidence-2
   - what
+- id: whose
+  source: '0xbd02c51150a4ab6ce97b9de2025644594f3e75b8'
+  file: WalletSimple.sol
+  line: 135
+  has: if (!(toAddress.call.value(value)(data))) {
+  says: the wallet sends its held value only to the address its signers approve, so its funds are the owners'
+  for:
+  - whose
 sources:
 - study: top-callers-classification
   who: hand classification (Claude Opus agents reading verified source and bytecode)
@@ -234,6 +243,12 @@ reviews:
     no proxy or upgrade) moves funds on two ECDSA signatures; forging two of its three keys empties it (38,157 ETH,
     about $221M). Rated as one wallet (D-028 rule 9): its fix is its own signers moving the funds to a new wallet,
     not a family-wide lock. whose not established. Two refuters agree; Claude read the sheet.'
+- who: "skylenet:T-01a26d6e-b342-73c9-916e-f51c5f3dc32d, DeepSeek"
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: whose=users holds: the wallet sends its held value only to the address its signers approve, so its funds are the owners', and the new check re-ran ok at the block; the rest of the card is unchanged and its checks re-ran ok."
+  claims: "f3b54857580305f89d8f53d0cd3cdf0e4b6148d2d92a7f45c11816d52b050ede"
 related: []
 ---
 
@@ -268,3 +283,4 @@ sendMultiSig (lines 121-140) and sendMultiSigToken (lines 153-170) are onlySigne
 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-13: whose: users (task #2283).

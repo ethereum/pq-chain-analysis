@@ -160,6 +160,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: BDeFiStaking clone: ERC-2612 permit ECDSA-only, no pause, live; approve needs no signature. Checks back each part. PQ-19 INFORMATIONAL."
   claims: "3508c98920d0dee7ecd9849604590c15325fad627f88c4492f5803ed7844f7d9"
+- who: "skylenet:T-01a26367-058b-7167-81c3-51dffd5c23e5, Z.ai GLM"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: permit is ECDSA-only (permit-recover, permit-match) beside approve (approve); no isValidSignature selector (no-1271) and no upgrade path (no-upgrade); the vault is empty at the block (supply, assets)"
+  claims: "3508c98920d0dee7ecd9849604590c15325fad627f88c4492f5803ed7844f7d9"
 related: []
 ---
 

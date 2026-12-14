@@ -190,6 +190,14 @@ checks:
   says: Axelar's own deployment file lists this address as AxelarServiceGovernance on Ethereum, with governance chain axelar
   for:
   - project
+- id: team-source
+  source: '0x7acbae6cba67d78aaf69e47000884ae00f9b2525'
+  file: contracts/governance/AxelarServiceGovernance.sol
+  line: 10
+  has: This contract is part of the Axelar Governance system
+  says: the verified source describes itself as part of the Axelar governance system
+  for:
+  - project
 sources:
 - who: "skylenet:T-01a260b2-1ae4-70b5-80bc-56e07cfd48bd"
   date: 2026-12-10
@@ -202,6 +210,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every check holds at the block: execute runs only gateway-approved calls whose batches the auth module checks with ECDSA, the contract is the gateway's governance and the ITS owner, and the timelock and operator paths match the source. No other card covers this address."
   claims: "05163b22b77de7f7c7c7f9b523d61bf54e628430680258b8247237b1f82eb000"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-12
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every check passes at the block; the new team checks back contract.project from the verified source or the chain, and the card is otherwise unchanged."
+  claims: "6c257c7ce381a4a5900ec55e55e9ea0140468bdc3b8de0b6f8b161588043f2df"
 related:
 - axelargatewayproxymultisig-4f449524-operator-quorum
 ---
@@ -240,3 +254,4 @@ execute(commandId, sourceChain, sourceAddress, payload) asks the gateway to vali
 
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26600000.
 - 2026-12-10: second reading for #1389; MEDIUM kept. Wording of the delay, the cancel path and the action corrected; unbacked token-manager claim dropped.
+- 2026-12-12: team name checked for #2049: axelar kept, backed by the verified source (AxelarServiceGovernance.sol line 10).

@@ -20,7 +20,7 @@ contract:
   proxy_of:
   copies: 1
   family: "0x1177f8d96bf58b5c3ea6f796ac54b162ae9754f368f1155a6b2e683262b9880a"
-  upgradeable:
+  upgradeable: "yes"
   admin:
 value:
   usd: 0
@@ -48,9 +48,26 @@ checks:
 - id: mgr-library
   bytecode: "0x288e4789d0bff776bb0c670790f5b801ff0198a8"
   has: "ddc47f47180db5da25609e419beaa77e772f1b1e"
-  absent: "360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc"
-  says: the runtime carries the linked library 0xddc47f47 as a compile-time constant, with no EIP-1967 slot
+  says: the runtime carries the linked library 0xddc47f47 as a compile-time constant
   for: [what, evidence-1]
+- id: mgr-upgradeable
+  bytecode: "0x288e4789d0bff776bb0c670790f5b801ff0198a8"
+  has: "360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc"
+  says: the runtime carries the EIP-1967 implementation-slot constant, so the manager is itself a UUPS upgradeable contract
+  for: [upgradeable, what]
+- id: mgr-upgrade-sel
+  selector: "0x288e4789d0bff776bb0c670790f5b801ff0198a8"
+  fn: upgradeToAndCall(address,bytes)
+  absent: false
+  says: the deployed manager exposes the UUPS upgrade entry
+  for: [upgradeable]
+- id: mgr-upgrade-hook
+  source: "0x288e4789d0bff776bb0c670790f5b801ff0198a8"
+  file: src/RoundManager.sol
+  lines: [730, 739]
+  has: "_authorizeUpgrade"
+  says: the UUPS hook is owner-gated and accepts only the factory's reference implementation
+  for: [upgradeable]
 - id: lib-ecrecover
   bytecode: "0xddc47f47180db5da25609e419beaa77e772f1b1e"
   has: "60015afa"
@@ -105,6 +122,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: every claim is backed: the manager runtime hard-wires the linked library with no EIP-1967 slot, the deployed library carries the ecrecover staticcall and the type hash equal to the verified source's constant, the verified source shows the raw recover compared to the named officer and the relay of both signatures to the registry, and recallEOI backs the direct path"
   claims: "fe7bd25cebbd9ffeda8bbd91c5a6f502bd68b94829a12e3b7bb66c475e5d1c63"
+- who: "skylenet:T-01a2633e-06a3-75ad-983c-ed17f7faef1c, Z.ai GLM"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the verified source recovers the officer with raw ecrecover compared to the named signer (EIP712Lib.sol:87) and the linked library staticcalls the precompile; the UUPS hook read changes nothing"
+  claims: "b6e621e0d715d827f5d149168037083d5b6b296c2f69b54befcdf303d8417196"
 related: []
 ---
 
@@ -126,7 +149,9 @@ createRound (owner-gated through BorgAuth) takes the round draft carrying the of
 
 ### Checks
 
-- Read both runtimes at block 26,590,000: the manager hard-wires the library and has no EIP-1967 slot; the deployed library carries the ecrecover staticcall and the escrowed-signature type hash.
+- Read both runtimes at block 26,590,000: the manager hard-wires the library and is itself a UUPS upgradeable contract
+  (EIP-1967 constant, upgradeToAndCall, owner-gated hook); the deployed library carries the ecrecover staticcall and
+  the escrowed-signature type hash.
 - The deployed library's type hash equals the keccak of the type hash string in the verified source.
 - The verification and relay lines were read from the manager's verified source; the entry selectors were taken from the deployed ABI and re-read from the runtime.
 
@@ -134,3 +159,6 @@ createRound (owner-gated through BorgAuth) takes the round draft carrying the of
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-10: the linked-library delegation, the escrowed-signature verification and the EOI relay through the CyberAgreementRegistry were established from both runtimes and the verified source.
+- 2026-12-11: corrected: the manager is itself UUPS-upgradeable (the EIP-1967 constant the old no-slot claim denied,
+  upgradeToAndCall, and an owner-gated hook that accepts only the factory's reference implementation), read from the
+  verified source and re-run at the block; the old `absent` held a hex string the tool ignored (task #1649).

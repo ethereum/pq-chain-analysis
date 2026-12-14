@@ -187,6 +187,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: ONCHAINID ClaimIssuer: claims checked by plain ecrecover against one claim key; a management key can addKey/removeKey directly. Live, whose not established. Checks back each part. PQ-17 INFORMATIONAL."
   claims: "e0723526fd0aadbd110c1038a8db5e0d89bfd9151240b7131cad25c12c2cc35f"
+- who: "skylenet:T-01a26367-058b-7167-81c3-51dffd5c23e5, Z.ai GLM"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: claims recover by ecrecover to a stored key hash (ecdsa, claimcheck, purpose); a management key rotates keys by direct call (addkey, onlymgr), one of each key set (mgmtkeys, claimkeys); no ERC-1271 selector (noerc)"
+  claims: "e0723526fd0aadbd110c1038a8db5e0d89bfd9151240b7131cad25c12c2cc35f"
 related: []
 ---
 

@@ -179,6 +179,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Source and replays: a real claim fails under EIP-8151 at its sender's limit; recovery takes all remaining gas, no fixed amount; live (threshold 1, unpaused). Candidate (no more-gas replay); PQ-18 LOW."
   claims: "fe5ccd61079a326c697d1853afd865bfe4a5aa41b29c7096110c1c43878557ee"
+- who: "skylenet:T-01a26367-058b-7167-81c3-51dffd5c23e5, Z.ai GLM"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the recovery is a STATICCALL to address 1 given GAS, not a fixed amount (ec-gas), one live guard signs a real succeeded claim (guards, threshold, tx-ok); replays skip, the revert rests on the dossier's engine run"
+  claims: "fe5ccd61079a326c697d1853afd865bfe4a5aa41b29c7096110c1c43878557ee"
 related: []
 ---
 

@@ -56,6 +56,7 @@ checks:
 - {"id": "setor", "source": "0x93746538d4519c809827205bd1c2c7a0e15bd74b", "file": "Validator.sol", "line": 202, "has": "function setOracle(address _oracle) public onlyOwner {", "says": "the validator's owner can only replace the oracle address, still an ECDSA key", "for": ["notes"]}
 - {"id": "eoa", "code": "0x4be5ef97b7cfd37f536324c7f18a2ffde5892074", "is": "empty", "says": "that key holder is an account with no code", "for": ["evidence-3", "justification"]}
 - {"id": "team", "source": "0xbbbd1bbb4f9b936c3604906d7592a644071de884", "file": "Bridge.sol", "line": 1309, "has": "Allbridge's staking token", "says": "the verified source names Allbridge", "for": ["project"]}
+- {"id": "rmtoken", "source": "0xbbbd1bbb4f9b936c3604906d7592a644071de884", "file": "Bridge.sol", "line": 1674, "has": "IERC20(tokenAddress).safeTransfer(newAuthority, tokenBalance);", "says": "removeToken, callable by a TOKEN_MANAGER, sends the bridge's whole balance of a registered token to a new authority", "for": ["notes"]}
 sources:
 - who: "skylenet:T-01a261d8-b065-7686-84b2-a0cefe093544"
   date: 2026-12-10
@@ -68,12 +69,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Validator accepts an unlock only if ecrecover returns the one oracle (Validator.sol 194, 224); the bridge is inactive and one EOA holds BRIDGE_MANAGER and setValidator; KOII and DOGAMI stay mintable"
   claims: "2ef3eb765442ff66d3f7ebae896d49984729fba34a8fe218bac70860a732f8cb"
+- who: "CPerezz:01a257fe, Claude (Anthropic)"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: unlock (Bridge.sol:1577-1582, isActive) calls createUnlock, which requires ecrecover == the single oracle (Validator.sol:194,224); slot-1 active byte is 0 and setValidator is BRIDGE_MANAGER-only (1695)."
+  claims: "cd3b5b0e2c4abc52d197aa1e79a5bf3f7e8657011bd98d587c39c6dfdb24e80f"
 related: []
 ---
 
 ## What happens
 
-Allbridge Classic's Ethereum bridge releases or mints tokens for an unlock that its validator contract accepts, and the validator checks one ECDSA signature against a single oracle key. A quantum computer could forge that key. The bridge is stopped and holds no priced token.
+Allbridge Classic's Ethereum bridge releases or mints tokens for an unlock that its validator contract accepts, and the validator checks one ECDSA signature against a single oracle key. A quantum computer could forge that key. The bridge is stopped; it holds no ETH and no priced token.
 
 ## Evidence
 
@@ -85,7 +92,7 @@ Allbridge Classic's Ethereum bridge releases or mints tokens for an unlock that 
 
 ### Mechanism
 
-unlock (Bridge.sol 1577-1633) is external behind isActive. It calls the validator's createUnlock, which hashes the lock id, recipient, amount, sources and chain id, requires the recovered signer to equal the oracle (Validator.sol 177-200), and marks the lock received. The bridge then sends ETH, transfers a held token or mints a wrapped token to the recipient. The oracle is 0xd513b059 (slot 3). 0x4be5ef97 holds the default admin, BRIDGE_MANAGER, TOKEN_MANAGER and STOP_MANAGER roles and owns the validator: it can only swap the oracle for another ECDSA key, or set a new validator contract. A post-quantum fix is a new validator deployment set by one key holder: MEDIUM.
+unlock (Bridge.sol 1577-1633) is external behind isActive. It calls the validator's createUnlock, which hashes the lock id, recipient, amount, sources and chain id, requires the recovered signer to equal the oracle (Validator.sol 177-200), and marks the lock received. The bridge then sends ETH, transfers a held token or mints a wrapped token to the recipient. The oracle is 0xd513b059 (slot 3). 0x4be5ef97 holds the default admin, BRIDGE_MANAGER, TOKEN_MANAGER and STOP_MANAGER roles and owns the validator: as validator owner it can only swap the oracle for another ECDSA key; with its roles it can set a new validator contract, and removeToken (Bridge.sol 1659-1682) sends the bridge's balance of a registered token to a new authority and hands over the wrapped token's ownership. The bridge holds no ETH at the block; the tokens the explorer lists are dust or spam and were not counted as material. A post-quantum fix is a new validator deployment set by one key holder: MEDIUM.
 
 ### Checks
 

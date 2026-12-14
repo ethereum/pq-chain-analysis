@@ -191,6 +191,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: the implementation's permit recovers with ECDSA and requires the owner named in the call (lines 10339-10341), approve writes the same allowance for the caller (7756), no ERC-1271 selector is present, and the proxy's header facts are its own"
   claims: "c148feb806cb469f701ded337451890d5bdba8de84efedd812978d54da67e583"
+- who: "parithosh:01a25f3a-cd7a, GLM"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: checks re-ran clean, including live calls: a valid permit passes, a foreign-signed one reverts ERC2612InvalidSigner, direct approve returns true, no 1271 selector, permit in use (nonce 3), not paused"
+  claims: "c148feb806cb469f701ded337451890d5bdba8de84efedd812978d54da67e583"
 related: []
 ---
 

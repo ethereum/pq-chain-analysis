@@ -96,6 +96,14 @@ checks:
   says: execute is open to admins only
   for:
   - notes
+- id: withdraw-token
+  source: '0x9f45834f0c8042e36935781b944443e906886a87'
+  file: contracts/Worker.sol
+  line: 127
+  has: 'function withdrawToken(address _token, address _to, uint256 _amount) external onlyRole(ADMIN_ROLE) {'
+  says: an admin can withdraw native or any token balance
+  for:
+  - notes
 - id: set-signer
   source: '0x9f45834f0c8042e36935781b944443e906886a87'
   file: contracts/uln/dvn/DVN.sol
@@ -158,6 +166,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: MultiSig.sol:82-95 uses ecrecover with a 1-of-1 quorum (signer 0x5fbeaf1c); adapter 0x2699e194 lists this DVN among its optional DVNs for eid 30302"
   claims: "af8b53dcf9f71b691b07135c74a36a816d02359679808be3731a1abf4989b1f6"
+- who: "CPerezz:01a257fe, Claude (Anthropic)"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: MultiSig.sol:82-95 ecrecover quorum 1-of-1 and quorumChangeAdmin (DVN.sol:132-154) match the node reads; no whenNotPaused guard in source; no-execute activity stated in notes."
+  claims: "f78ed63da1c9a0d79ecd964226b5e1d1e334924b47676441c749b8c4cb440e1d"
 related: []
 ---
 
@@ -179,17 +193,13 @@ Anyone may call quorumChangeAdmin (DVN.sol line 132); it checks expiration, targ
 
 ### Checks
 
-- eth_getCode at block 26,588,000: 17,973 bytes
 - EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone
 - not a proxy: no DELEGATECALL opcode and no upgradeTo, upgradeToAndCall or upgrade selector
-- owner() and admin() at block 26,588,000: no answer
-- Sourcify/Blockscout for 0x9f45834f0c8042e36935781b944443e906886a87: verified, name DVN
-- value at block 26,588,000: 0.00 ETH + 0 priced tokens = $0
 - Found from the receive configs of the OFT adapters filed for issue #402 (ReceiveUln302 0xc02ab410, block 26,588,000).
 - quorum() = 1 and signerSize() = 1 at block 26,588,000; the signer is 0x5fbeaf1cacb6af4d8757660801e9e8976e1f7e2d.
 - Signer read from the constructor arguments of deployment tx 0x0a1cad1f8f2b070546c77082846dd16f1956afdfedc50ef5e3bb1af7853aa80c (block 19,115,341) and confirmed by signers(address) at the block; the signer's nonce is 5.
 - XATU traces from block 19,115,000 to 26,600,000 show no execute call to this DVN; it receives assignJob calls (335 in blocks 24,500,000 to 26,600,000), so OApps still configure it.
-- Ruled out: no proxy; the DVN holds no funds.
+- Ruled out: no proxy. The DVN is a verifier, not a deposit pool: it holds only fees paid to it. Other tokens were not read. An ADMIN_ROLE holder can move native or token balances out with Worker.withdrawToken (Worker.sol line 127) and fees with withdrawFee and withdrawFeeFromUlnV2; those are not the signed path, and the fix is still a new DVN that OApps point at.
 - getUlnConfig(0x2699e194, 30302) on ReceiveUln302: 2 required DVNs (0x589dedbd, 0xa59ba433), 4 optional (0x38027580, 0x3a4636e9, this DVN, 0xa4fe5a5b), threshold 2. A forged verification from this DVN counts toward the threshold.
 
 - Second reading: 0x2699e194 receives eid 30302 through ReceiveUln302 0xc02ab410; the deployer 0xb52fa54f holds ADMIN_ROLE; nothing read names the team.

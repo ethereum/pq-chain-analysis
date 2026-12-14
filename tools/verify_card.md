@@ -36,11 +36,19 @@ one class:
   definitions in rules.md (the pattern's In words and description, or the category rule) excludes the card: quote
   that sentence in the reason and name the pattern that fits. Detection notes are search hints, never grounds; a
   pattern that fits less well than another but is not excluded is a note.
-- unproven: nothing in the files or on the node backs a claim the card relies on.
-- not-affected: another path does the same act for the same party (ERC-1271, a direct call from the key's own
-  account, an owner function when the signature checked is that owner's own, a timed exit that pays once its timer
-  runs without a new signature, including a timer started before the migration), the signed path is closed for good
-  (no function and no live key can open it again), or the code is not in use at this address. A card that only
+- unproven: nothing in the files or on the node backs a claim the card relies on. A card that says the contract
+  holds nothing, or that a signed path is its only exit, is unproven unless its checks read the balance of every
+  token it received and its owner or admin functions that move funds out, ETH or tokens (`value.usd` counts only
+  ETH and priced tokens).
+- not-affected: another path does the same act for the same party (ERC-1271, a direct call from the key's own account,
+  an owner function when the signature checked is that owner's own, a timed exit that pays once its timer runs without
+  a new signature, including a timer started before the migration), the signed path is closed for good (no function
+  and no live key can open it again), or the code is not in use at this address. For that last one, name the address
+  that does run the code (an EIP-1967 or beacon proxy, a diamond, a contract that delegatecalls it), or say the search
+  found none, so the finding moves there or the removal stands: `review/data/runs.tsv.gz` lists them only for code
+  deployed before block 26,438,999, and for later code only a search of storage writes, embedding code and traces
+  finds them (#1565, #1652: 7 of 8 implementations removed as unused in #1634 and #1635 ran behind such an address).
+  Without that search, do not reject on this ground: say in the reason that the search is needed. A card that only
   overstates (funds stay locked when a timed exit pays them) is false. A path that only another party can use is not
   the same act: an owner's or admin's mint, airdrop, reserve or withdrawal does not replace a signed path that users
   take with an operator's signature (PQ-17: the service stops for everyone who depends on it). A public path on other
@@ -51,6 +59,16 @@ one class:
   whatever its pattern or wording. A different issue at the same address is not a duplicate, nor is a card for
   another address that runs the same code: each address gets its own card.
 - sensitive: it describes a fault usable today, unrelated to quantum computers or a protocol change. Give no detail.
+The card's header facts are the tools', not the author's claims, and are never grounds for `unproven`:
+`verify.py` re-reads the address and its `contract.name`, `contract.code`, `contract.proxy_of`,
+`contract.upgradeable` and `contract.admin` at the block (a value the tool reads differently is the author's
+claim, and needs its `for:` check), and `copies`, `activity.*` and `value.usd` are written by `new_finding.py`
+or the dossier from the study's data, not re-read. The Reviewer-notes sentence "Header facts: this address
+alone, at block N; K addresses run this code" is the tool's, and only that sentence is exempt: whatever an
+author appends to that line is judged like any other note. Any other sentence of the card that restates one of
+those numbers, an address or a yes/no fact (`upgradeable`, the admin) still needs its own check:
+`contract.copies: 54` as a header fact is the study's data, but "54 addresses run this code" in Evidence needs
+a check of its own.
 Never reject over severity, rating, relevance, wording or missing optional information: those are notes. A
 candidate may leave fields empty and keep open questions: judge what it states.
 

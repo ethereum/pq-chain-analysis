@@ -754,3 +754,30 @@ at	key	who	step	outcome	detail
 2026-12-10T23:47:45Z	signed-shortcut-lost|0xbddc20ed7978b7d59ef190962f441cd18c14e19f	reader-61	file	kept	findings/gov-token-bddc20ed-signed-shortcut-lost.md
 2026-12-10T23:47:45Z	signed-shortcut-lost|0xdb1c440386b864181c77c02a51b7f4f6dd840df4	reader-61	file	kept	findings/myieldtooneforcedtransfer-db1c4403-signed-shortcut-lost.md
 2026-12-10T23:47:45Z	signed-shortcut-lost|0xdcc340132740ad57e9fc90c9bd08b00dbbc87986	reader-61	file	kept	findings/latamstable-dcc34013-signed-shortcut-lost.md
+2026-12-10T23:49:00Z	rotate-signer-before-migrating|0xccc1825cf04cae4d497b202d1434ec0f79ee535f	a-ccc1825c	author	finding	candidate INFORMATIONAL PQ-17 as contract-ccc1825c-rotate-signer-before-migrating
+2026-12-10T23:51:49Z	signed-shortcut-lost|0xb7e102eeb93e19a5fe46cee1a31084c5177af6d1	r-b7e102ee	refuter	agree	
+2026-12-10T23:52:15Z	signed-shortcut-lost|0xfe2e637202056d30016725477c5da089ab0a043a	r-fe2e6372	refuter	agree	
+2026-12-10T23:52:19Z	signed-shortcut-lost|0x5ac34c53a04b9aaa0bf047e7291fb4e8a48f2a18	r-5ac34c53	refuter	agree	
+2026-12-10T23:53:10Z	rotate-signer-before-migrating|0xccc1825cf04cae4d497b202d1434ec0f79ee535f	r-ccc1825c	refuter	agree	
+2026-12-10T23:59:31Z	rotate-signer-before-migrating|0xccc1825cf04cae4d497b202d1434ec0f79ee535f	reader-61	reader	kept	Kagami proxy (unverified implementation 0x3724b94a): mintPass mints only with the stored signer's ECDSA signature over the buyer, no ERC-1271; the admin (live owner key) can replace the signer with setSigner. The mint is dormant: every call reverts (MaxMinted at 1894 of 1893, or Sanctioned first for a sanctioned caller), and only an admin upgrade could reopen it. INFORMATIONAL PQ-17, candidate from bytecode. Refuter agreed; no corrections.
+2026-12-10T23:59:31Z	signed-shortcut-lost|0xb7e102eeb93e19a5fe46cee1a31084c5177af6d1	reader-61	reader	kept	Nuklai Token proxy (NuklaiToken 0x27875488): permit accepts only an ECDSA signature from the holder, no ERC-1271; approve stays open. No NAI exists here, but the one minter (codeless, active) can mint up to the 2 billion cap, so the token is dormant, not retired. INFORMATIONAL PQ-19. Refuter agreed; no corrections.
+2026-12-10T23:59:32Z	signed-shortcut-lost|0x5ac34c53a04b9aaa0bf047e7291fb4e8a48f2a18	reader-61	reader	kept	Second Nuklai (NAI) proxy, supply about 1.33e27, not paused: ECDSA-only permit, no ERC-1271; approve stays open. INFORMATIONAL PQ-19. Refuter agreed; no corrections.
+2026-12-10T23:59:33Z	signed-shortcut-lost|0xfe2e637202056d30016725477c5da089ab0a043a	reader-61	reader	kept	StakeWise sETH2 proxy (StakedEthToken 0x82fe8c78), supply 1,634.1: permit accepts only an ECDSA signature recovering to the holder; approve stays open and neither checks the pause. INFORMATIONAL PQ-19, project stakewise from name(). Refuter agreed; no corrections.
+2026-12-11T12:30:00Z	rotate-signer-before-migrating|0xabcdb5710b88f456fed1e99025379e2969f29610	reader-61	release		
+2026-12-11T12:32:01Z	rotate-signer-before-migrating|0xccc1825cf04cae4d497b202d1434ec0f79ee535f	reader-61	file	kept	findings/contract-ccc1825c-rotate-signer-before-migrating.md
+2026-12-11T12:32:01Z	signed-shortcut-lost|0x5ac34c53a04b9aaa0bf047e7291fb4e8a48f2a18	reader-61	file	kept	findings/nuklaitoken-5ac34c53-signed-shortcut-lost.md
+2026-12-11T12:32:01Z	signed-shortcut-lost|0xb7e102eeb93e19a5fe46cee1a31084c5177af6d1	reader-61	file	kept	findings/nuklaitoken-b7e102ee-signed-shortcut-lost.md
+2026-12-11T12:32:01Z	signed-shortcut-lost|0xfe2e637202056d30016725477c5da089ab0a043a	reader-61	file	kept	findings/stakedethtoken-fe2e6372-signed-shortcut-lost.md
+2026-12-12T16:03:36Z	rotate-signer-before-migrating|0x29b763df6548920151a60116e502591c33f0241e	reader-61	take		
+2026-12-12T16:03:36Z	rotate-signer-before-migrating|0xabcdb5710b88f456fed1e99025379e2969f29610	reader-61	take		
+2026-12-12T16:03:36Z	sender-gas-limits|0xd3a975f7dca47d7bdfa426bb7cd64f4145ccec44	reader-61	take		
+2026-12-12T16:07:44Z	sender-gas-limits|0xd3a975f7dca47d7bdfa426bb7cd64f4145ccec44	a-d3a975f7	author	question	question
+2026-12-12T16:08:40Z	rotate-signer-before-migrating|0xabcdb5710b88f456fed1e99025379e2969f29610	a-abcdb571	author	finding	confirmed INFORMATIONAL PQ-17 as radbrowebringv2-abcdb571-rotate-signer-before-migrating
+2026-12-12T16:12:48Z	sender-gas-limits|0xd3a975f7dca47d7bdfa426bb7cd64f4145ccec44	r-d3a975f7	refuter	unsure	question: right as proposed; no re-runnable check settles it (a call check sets no gas limit, replays.tsv has no run for this address's 37 transactions); needed: eip8151 and today runs of 0x9af1e129 and the other deposits
+2026-12-12T16:13:04Z	rotate-signer-before-migrating|0xabcdb5710b88f456fed1e99025379e2969f29610	r-abcdb571	refuter	agree	
+2026-12-12T16:13:58Z	rotate-signer-before-migrating|0xabcdb5710b88f456fed1e99025379e2969f29610	reader-61	reader	question	Not settled here; released unsettled.
+2026-12-12T16:13:59Z	sender-gas-limits|0xd3a975f7dca47d7bdfa426bb7cd64f4145ccec44	reader-61	reader	question	No replay shows any of its 37 transactions failing under EIP-8151 and no call check can set a gas limit; the code fixes no gas amount. Needs eip8151 and today replays of 0x9af1e129 and the other deposits. Refuter agreed it stays a question.
+2026-12-12T18:52:24Z	rotate-signer-before-migrating|0x29b763df6548920151a60116e502591c33f0241e	a-29b763df	author	finding	confirmed INFORMATIONAL PQ-17 as contract-29b763df-rotate-signer-before-migrating
+2026-12-12T18:56:32Z	rotate-signer-before-migrating|0x29b763df6548920151a60116e502591c33f0241e	r-29b763df	refuter	agree	
+2026-12-12T18:56:48Z	rotate-signer-before-migrating|0x29b763df6548920151a60116e502591c33f0241e	reader-61	reader	kept	Refuter agreed: INFORMATIONAL PQ-17; signed mints live, the owner (only admin) can grant MINTER_ROLE to a new key.
+2026-12-12T18:58:16Z	rotate-signer-before-migrating|0x29b763df6548920151a60116e502591c33f0241e	reader-61	file	kept	findings/contract-29b763df-rotate-signer-before-migrating.md

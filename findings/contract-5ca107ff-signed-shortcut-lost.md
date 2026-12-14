@@ -66,10 +66,19 @@ checks:
   - justification
   - what
 - id: no-1271
-  selector: '0x5ca107ffd260ce74d39e915c70c3ee703cf7ec14'
-  fn: isValidSignature(bytes32,bytes)
+  bytecode: '0x5ca107ffd260ce74d39e915c70c3ee703cf7ec14'
+  has: 1626ba7e
   absent: true
-  says: the code never asks an owner contract through ERC-1271
+  says: the code holds no ERC-1271 isValidSignature selector
+  for:
+  - evidence-1
+  - justification
+  - what
+- id: no-1271-shift
+  bytecode: '0x5ca107ffd260ce74d39e915c70c3ee703cf7ec14'
+  has: 630b135d3f60e11b
+  absent: true
+  says: nor is that selector built by a shift
   for:
   - evidence-1
   - justification
@@ -112,6 +121,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: permit's ecrecover must equal owner then _approve 0xf97, approve() reaches the same 0xf97 with CALLER, and 0x1626ba7e is absent: bytecode checks pass on the node"
   claims: "88dbc68c4dc7f322f998bfddd4ed3a0d09a1ab460f1a9b1a1e99c56070c2d98c"
+- who: "skylenet:T-01a2633e-06a3-75ad-983c-ed17f7faef1c, Z.ai GLM"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: permit's recovered address must equal the owner then the shared _approve runs, approve() reaches the same code with CALLER, and the bytecode holds no ERC-1271 selector literal or shifted"
+  claims: "938b9ddc8be77ab74933116c1d511bb7abbf257309df1674777bcf9bd7d40f43"
 related: []
 ---
 
@@ -132,7 +147,7 @@ Unverified code. permit (0xd505accf) jumps to an internal check (also exposed as
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999; 2 addresses run this code.
-- Ruled out: an ERC-1271 path: selector 0x1626ba7e is absent from the code.
+- Ruled out: an ERC-1271 path: selector 0x1626ba7e is absent from the code, literal or built by a shift.
 - Ruled out: a fixed gas amount: the ecrecover STATICCALL forwards GAS.
 - Ruled out: a proxy or upgrade: the scaffold found no proxy slot, no DELEGATECALL and no upgrade selector; the card is about this address alone.
 - Ruled out: funds at stake: totalSupply is 0, and the contract holds no ETH and none of the token at usdcAddress() at this block.
@@ -141,3 +156,5 @@ Unverified code. permit (0xd505accf) jumps to an internal check (also exposed as
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-11: added the shifted-form absence check beside the selector check (the OpenZeppelin 5.x compiled form that
+  a selector scan misses); both re-ran clean at the block (task #1649).

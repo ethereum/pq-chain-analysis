@@ -170,6 +170,7 @@ a root owner whose account has real code is not recovered; its direct calls stil
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-09: judged from bytecode (task #558, row 180; also #557 row 95).
 - 2026-12-10: #1146 task (Zhipu (GLM)): enumerated the fleet — 1,007 accounts the owner relayed delegations for all store the same root owner; the owner relayed each tx itself. Question narrowed to who controls the owner.
+- 2026-12-11: second reading for #1640: every check re-read at the block; only the off-chain question of who controls the fleet owner remains.
 
 ### Questions
 

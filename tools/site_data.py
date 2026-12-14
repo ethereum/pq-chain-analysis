@@ -1,12 +1,13 @@
 # /// script
 # requires-python = ">=3.10"
-# dependencies = ["pandas>=2"]
+# dependencies = ["pandas>=2", "pyyaml>=6"]
 # ///
 """Build the site's data from the studies' result tables and the registry's cards.
 
   uv run --with pyyaml python tools/ingest.py . DB    the cards in SQLite, checked against the files
   uv run tools/site_data.py DB [OUT]                  OUT/data.json, OUT/cards/<xx>.json and OUT/copies/<xx>.json;
                                                       OUT defaults to docs
+  uv run tools/site_data.py --selftest                a candidate with no title builds the site data
 
 data.json holds the census tables, the hand-classified contracts and, for every card, its severity, title, level and
 address, with `finding_of`: address -> card ids (the address users call, and the implementation behind a proxy).
@@ -21,11 +22,16 @@ import csv
 import gzip
 import json
 import math
+import os
 import sqlite3
+import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 import pandas as pd
+
+ROOT = Path(__file__).resolve().parent.parent
 
 TABLES = [
     "t1_categories", "t2_roles_mutability", "t3_value_by_role",
@@ -70,8 +76,7 @@ def cards(db: str) -> list[dict]:
     return out
 
 
-def main():
-    db, out = sys.argv[1], Path(sys.argv[2] if len(sys.argv) > 2 else "docs")
+def main(db: str, out: Path) -> None:
     data = {t: records(pd.read_csv(table(t + ".csv"))) for t in TABLES}
     data["chain_tx_estimate"] = json.load(open(table("chain_tx_estimate.json")))
     cc = pd.read_csv(table("curated_contracts.csv"))[CONTRACT_COLS]
@@ -92,7 +97,8 @@ def main():
         for r in csv.DictReader(f):
             if r["family"] in of_family:
                 copies.setdefault(r["code_hash"][2:4], {})[r["code_hash"]] = of_family[r["family"]]
-    data["findings"] = {c["id"]: {"severity": c["severity"], "title": c["title"], "level": c["level"], "address": c["address"],
+    # build.py lets a candidate leave `title` empty (AGENTS.md: empty means not established); the site shows it like the others
+    data["findings"] = {c["id"]: {"severity": c["severity"], "title": c.get("title") or "", "level": c["level"], "address": c["address"],
                                   "who": c.get("project") or c.get("label") or c.get("name")} for c in cs}
     data["finding_of"] = {}
     for c in cs:
@@ -110,5 +116,97 @@ def main():
           f"code hashes of carded families {sum(map(len, copies.values()))} in {len(copies)} files")
 
 
+def selftest() -> int:
+    """A candidate with no title (build.py accepts that below confirmed) still builds the site data (#1970)."""
+    import ingest
+
+    # a candidate as tools/new_finding.py scaffolds it, every judgment field left empty (AGENTS.md, Levels)
+    card = """---
+id: contract-66666666-example
+format: 2
+title:
+status: candidate
+severity:
+justification:
+category:
+pattern: PQ-4
+study:
+as_of:
+block:
+contract:
+  address: "0x6666666666666666666666666666666666666666"
+  name:
+  project:
+  label:
+  code:
+  code_url:
+  proxy_of:
+  copies: 1
+  family:
+  upgradeable:
+  admin:
+value:
+  usd:
+  whose:
+  basis:
+activity:
+  txs_90d:
+  last:
+impact:
+action:
+evidence_level:
+checks: []
+sources:
+- who: someone
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: reported
+reviews: []
+related: []
+---
+
+## What happens
+
+TODO: up to 300 characters about this contract.
+"""
+    bad: list[str] = []
+    with tempfile.TemporaryDirectory() as tmp:
+        repo, out = Path(tmp) / "repo", Path(tmp) / "site"
+        (repo / "findings").mkdir(parents=True)
+        (repo / "triage").mkdir()
+        for name in ("patterns.md", "studies", "tools"):  # the registry's rules, studies and tools, read in place
+            os.symlink(ROOT / name, repo / name)
+        (repo / "findings" / "contract-66666666-example.md").write_text(card, encoding="utf-8")
+        git = lambda *a: subprocess.run(["git", "-C", str(repo), "-c", "user.name=example", "-c", "user.email=example@example.com",
+                                         "-c", "commit.gpgsign=false", *a], check=True, capture_output=True)
+        git("init", "-q")
+        git("add", "-A")
+        git("commit", "-qm", "the candidate")
+        git("remote", "add", "origin", "https://github.com/example/registry")
+        db = Path(tmp) / "registry.db"
+        ingest.main(repo, db)
+        cwd = os.getcwd()
+        os.chdir(ROOT)  # the tables come from studies/*/results (table())
+        try:
+            main(str(db), out)
+        finally:
+            os.chdir(cwd)
+        data = json.loads((out / "data.json").read_text(encoding="utf-8"))
+        finding = data["findings"].get("contract-66666666-example")
+        if finding is None:
+            bad.append("the candidate is not in data.json's findings")
+        elif (finding["title"], finding["level"], finding["severity"]) != ("", "candidate", "UNRATED"):
+            bad.append(f"data.json's findings holds {finding}")
+        shard = json.loads((out / "cards" / "66.json").read_text(encoding="utf-8"))
+        if "title" in shard.get("contract-66666666-example", {}):
+            bad.append("the card shard holds an empty title")
+    print("site_data selftest: " + ("ok" if not bad else "FAILED" + "".join(f"\n  {b}" for b in bad)))
+    return 1 if bad else 0
+
+
 if __name__ == "__main__":
-    main()
+    if len(sys.argv) == 2 and sys.argv[1] == "--selftest":
+        sys.exit(selftest())
+    if len(sys.argv) not in (2, 3):
+        sys.exit(__doc__)
+    main(sys.argv[1], Path(sys.argv[2] if len(sys.argv) > 2 else "docs"))
