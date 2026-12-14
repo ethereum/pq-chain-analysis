@@ -337,7 +337,30 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: r-8d18efd4, the row's refuter
+  date: 2026-12-14
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection (the card was edited after this answer)
+- who: reader-89, the reader who settled the row (also its author)
+  date: 2026-12-14
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 'kept: Pugz not Drugz Epilogue runs the Easely collection code and is fully minted (2,556 of 2,556; a one-token
+    mint reverts Over token supply limit), so its signed mint is shut. The live path is the proxy''s own upgradeTo,
+    which requires the owner as sender and a signature from the fixed key 0x1BAAd9BF...6c52, an account with no
+    code; setAltSigner is owner-only for the mint path. INFORMATIONAL, PQ-17: the notice is that this fixed key
+    must stay free of real code. The same key is carded in the settled sibling card on this code family, so it is
+    named here rather than filed twice. Refuter agreed; the card was resubmitted unchanged under the lane holder,
+    which kept its answer as refute-before-edit.'
+- who: "reader-89"
+  date: 2026-12-14
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Mints accept only the owner or the stored alternate signer, recovered with ECDSA; all 2,556 tokens are minted so minting reverts today, and the same key signs the proxy's upgrades, where the address is fixed in code. PQ-17 and INFORMATIONAL fit, and the card states both the closed mint and the fixed upgrade key."
+  claims: "2aa4cc6df33f11588586394d0ad7130e1f97a0cc41bbfcd16e0bde34792a0dbe"
 related: []
 ---
 
