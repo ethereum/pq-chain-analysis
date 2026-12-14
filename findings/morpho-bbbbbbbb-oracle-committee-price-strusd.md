@@ -2,7 +2,7 @@
 id: morpho-bbbbbbbb-oracle-committee-price-strusd
 format: 2
 title: "Morpho's strUSD market lends on a RedStone price a quantum computer could forge"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "A forged strUSD price lets a borrower take the market's idle USDC; RedStone's Safe can upgrade the feed."
 category: quantum-exposure
@@ -78,7 +78,31 @@ checks:
   call: "0xbbbbbbbbbb9cc5e90e3b3af64bdaf62c37eeffcb"
   data: "0x5c60e39a975c6e8b71073a82216ae464bc44f67d71988450d2542d635d88bc78fca344b1"
   is: "0x0000000000000000000000000000000000000000000000000000074ddbe4d8060000000000000000000000000000000000000000000000006c9476a447f6fdc1000000000000000000000000000000000000000000000000000006a9aab10b8a00000000000000000000000000000000000000000000000062bc5689ec20872f000000000000000000000000000000000000000000000000000000006b1aa4530000000000000000000000000000000000000000000000000000000000000000"
-  says: "the market's supplied and borrowed amounts at the block"
+  says: "the market's supplied and borrowed amounts at the block; the difference is idle suppliers' deposits the market holds"
+  for: [notes, whose]
+- id: market-params-2
+  call: "0xbbbbbbbbbb9cc5e90e3b3af64bdaf62c37eeffcb"
+  data: "0x2c3c91574ff8ca4086752846675573f54ca29e03f47f9297dee1bef1487b95c86d425d54"
+  is: "0x000000000000000000000000a0b86991c6218b36c1d19d4a2e9eb0ce3606eb48000000000000000000000000280839980a7ed0d7717f64125fe241012e5f58150000000000000000000000001506c98ce61ac63c8438b710c054a51c5dd9a6a4000000000000000000000000870ac11d48b15db9a138cf899d20f13f79ba00bc0000000000000000000000000000000000000000000000000cb2bba6f17b8000"
+  says: "market 0x4ff8ca40 also uses oracle 0x1506c98c, lending USDC against strUSD"
+  for: [notes]
+- id: market-totals-2
+  call: "0xbbbbbbbbbb9cc5e90e3b3af64bdaf62c37eeffcb"
+  data: "0x5c60e39a4ff8ca4086752846675573f54ca29e03f47f9297dee1bef1487b95c86d425d54"
+  is: "0x00000000000000000000000000000000000000000000000000000000003d17fa000000000000000000000000000000000000000000000000000003a3527ad198000000000000000000000000000000000000000000000000000000000029429400000000000000000000000000000000000000000000000000000274a48a7800000000000000000000000000000000000000000000000000000000006a79a0d70000000000000000000000000000000000000000000000000000000000000000"
+  says: "that market's supplied and borrowed amounts at the block; the difference is idle suppliers' deposits the market holds"
+  for: [notes]
+- id: market-params-3
+  call: "0xbbbbbbbbbb9cc5e90e3b3af64bdaf62c37eeffcb"
+  data: "0x2c3c9157cb0f31c185ad82b6d2bdbe87f73b6889cfbbf5b1890e94d8e411005611674daa"
+  is: "0x000000000000000000000000a0b86991c6218b36c1d19d4a2e9eb0ce3606eb48000000000000000000000000280839980a7ed0d7717f64125fe241012e5f58150000000000000000000000001506c98ce61ac63c8438b710c054a51c5dd9a6a4000000000000000000000000870ac11d48b15db9a138cf899d20f13f79ba00bc0000000000000000000000000000000000000000000000000aaf96eb9d0d0000"
+  says: "market 0xcb0f31c1 also uses oracle 0x1506c98c, lending USDC against strUSD"
+  for: [notes]
+- id: market-totals-3
+  call: "0xbbbbbbbbbb9cc5e90e3b3af64bdaf62c37eeffcb"
+  data: "0x5c60e39acb0f31c185ad82b6d2bdbe87f73b6889cfbbf5b1890e94d8e411005611674daa"
+  is: "0x000000000000000000000000000000000000000000000000000000000013d6f30000000000000000000000000000000000000000000000000000012e9732d6ef0000000000000000000000000000000000000000000000000000000000041f830000000000000000000000000000000000000000000000000000003edd410c00000000000000000000000000000000000000000000000000000000006a799b370000000000000000000000000000000000000000000000000000000000000000"
+  says: "that market's supplied and borrowed amounts at the block; the difference is idle suppliers' deposits the market holds"
   for: [notes]
 - id: oracle-feed
   call: "0x1506c98ce61ac63c8438b710c054a51c5dd9a6a4"
@@ -213,7 +237,19 @@ sources:
   date: 2026-12-10
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25f3a-cd7a, Zhipu (GLM)"
+  date: 2026-12-14
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 30 checks re-ran ok at block 26,600,000, no open questions, including the four added today: market-params-2/-3 prove oracle 0x1506c98c also prices the USDC/strUSD markets 0x4ff8ca40 and 0xcb0f31c1, and market-totals-2/-3 pin their idle at $1.30 and $1.03 - the corrected note now states exactly those checked amounts instead of the unbacked 'a few dollars each'. The main chain holds: market 0x975c6e8b (USDC/strUSD, LLTV 0.86) prices through that oracle, whose feed wraps adapter 0xd72a6ba4 with a 3-of-5 ecrecover signer set, and the feed's proxy admin chain ends at the 2-of-3 Safe that can upgrade it - a contract upgrade, MEDIUM on the quantum-exposure rubric. The idle 705,200.11 USDC is suppliers' deposits (whose users, backed by the totals check); value.usd 705,155 prices it and the what's 705,200 is the raw token count, consistent. PQ-5 fits."
+  claims: "f9bcd6050680372c024afe3613172bae4d816e8bd174dab507c9dc6abac4a7c3"
+- who: "parithosh:01a25f3a-cd7a, Zhipu (GLM)"
+  date: 2026-12-14
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 31 checks re-ran ok at block 26,600,000, no open questions, including the four added checks: market-params-2/-3 prove oracle 0x1506c98c also prices the USDC/strUSD markets 0x4ff8ca40 and 0xcb0f31c1, and market-totals-2/-3 pin their idle at 1.30 and 1.03 dollars - the corrected note now states exactly those checked amounts. The main chain holds: market 0x975c6e8b (USDC/strUSD, LLTV 0.86) prices through that oracle, whose feed wraps adapter 0xd72a6ba4 with a 3-of-5 ecrecover signer set, and the feed's proxy admin chain ends at the 2-of-3 Safe that can upgrade it - a contract upgrade, MEDIUM on the quantum-exposure rubric. The idle 705,200.11 USDC is suppliers' deposits (whose users); value.usd 705,155 prices it and the what's 705,200 is the raw token count, consistent. PQ-5 fits. This stamp corrects the earlier one: market-totals-3's expected hex had three stray zeros a script inserted; it now carries the node's exact word-aligned return (supplied 5,321,101,312 - 1 borrowed, lastUpdate 0x6a799b37)."
+  claims: "030e4a2cdf309377a3a79c3ee7abe72a00b79dc5866c47714a8e3bc8660ec1eb"
 related:
 - morpho-bbbbbbbb-oracle-committee-price-xrp
 - morpho-bbbbbbbb-oracle-committee-price-nopal
@@ -246,7 +282,7 @@ borrow (Morpho.sol line 235) requires _isHealthy (line 258), which reads IOracle
 
 ### Checks
 
-- Value basis escrow: the markets' idle USDC at block 26,600,000, supplied minus borrowed (check market-totals), priced as the scaffold prices a holding: $705,155. Two other markets with the same oracle hold a few dollars each. The oracle's other feeds are quote feed 1 USDC / USD. The oracle's vaults are empty.
+- Value basis escrow: the markets' idle USDC at block 26,600,000, supplied minus borrowed (check market-totals), priced as the scaffold prices a holding: $705,155. Two other markets with the same oracle hold $1.30 idle (0x4ff8ca40, check market-totals-2) and $1.03 idle (0xcb0f31c1, check market-totals-3). The oracle's other feeds are quote feed 1 USDC / USD. The oracle's vaults are empty.
 - Who can fix it: the market's parameters, its oracle among them, are written once in createMarket (lines 154-158) and Morpho's owner cannot change them; the oracle's feeds are immutable. The feed is a proxy whose admin is RedStone's ProxyAdmin 0x8223a627, owned by a 2-of-3 Safe, so RedStone can point the feed at another source. Rated MEDIUM as a contract upgrade by the feed's provider.
 - Only this oracle and its markets were read; the other 32 RedStone feeds that price Morpho markets were ranked but not filed.
 
@@ -254,3 +290,5 @@ borrow (Morpho.sol line 235) requires _isHealthy (line 258), which reads IOracle
 
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26600000.
 - 2026-12-10: judgment written for issue #1276; proposed MEDIUM.
+- 2026-12-14: #2476: re-read the market, the oracle and its feed, the signer set and the feed's admin at block 26600000; confirmed (parithosh:01a25f3a-cd7a, Zhipu (GLM)).
+- 2026-12-14: corrected the note on the two other markets to their checked idle amounts.
