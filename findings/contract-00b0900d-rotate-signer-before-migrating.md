@@ -251,7 +251,36 @@ sources:
   date: 2026-11-19
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: r-00b0900d, the row's refuter
+  date: 2026-12-14
+  by: ai-assisted
+  verdict: refuted
+  note: 'disagree: evidence-2: the call it cites carries an all-zero (empty) signature that recovers no address,
+    so ''a call whose signature recovers another address'' is not what was run and ''slot 2 holds the recovered
+    address'' is slot 2 set to zero; the bullet should say that a well-formed signature that does recover another
+    address still reverts 0x05312688 with slot 2 zeroed, or that a zero signature recovers nothing and matches only
+    a zero slot. (the card was edited after this answer)'
+- who: reader-89, the reader who settled the row (also its author)
+  date: 2026-12-14
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 'kept: The address is a 24,365-byte unverified contract. Its runtime code recovers an ECDSA signer and accepts
+    it only when it equals the key in storage slot 2 (signer() returns 0xA10e561A..., an account with no code and
+    nonce 0); setSigner, owner-only (owner 0x0bd668F0..., no code, nonce 5), replaces it. INFORMATIONAL, PQ-17:
+    nothing fails unless that signer''s account takes real code, and the owner can replace it first. The queue,
+    trades and volume read zero at the block, so the contract is dormant. Candidate: the code is unverified everywhere
+    and the card rests on runtime code and calls. Reader correction after the refuter disagreed: the second evidence
+    bullet cited a call with an all-zero signature as one that recovers another address; it now cites the refuter''s
+    well-formed signature that recovers another address and is refused with BadSig, and the zero-signature call
+    stands as the no-valid-signature case. The rest of the refuter''s reading held.'
+- who: "reader-89"
+  date: 2026-12-14
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim holds at block 26,438,999: the runtime code recovers an ECDSA signer and requires it to equal the key in storage slot 2 (0xA10e561A..., no code), setSigner is owner-only (owner 0x0bd668F0..., no code, nonce 5) and writes that slot, no ERC-1271 selector exists, and the queue, trades and volume read zero. PQ-17 fits a stored key a function replaces; INFORMATIONAL fits a notice that breaks only if the signer moves its own account to real code."
+  claims: "c50e07ce84c6ca095d93aaf9d7aed8c1b2e2c85e9f59395a580e1e60b683f7d9"
 related: []
 ---
 
