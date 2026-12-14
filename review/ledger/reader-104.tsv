@@ -562,3 +562,14 @@ at	key	who	step	outcome	detail
 2026-12-14T20:55:42Z	signed-shortcut-lost|0x10a4293985ec8c452170abc197c9314a1f5ebc19	reader-104	file	re-rated	findings/contract-10a42939-signed-shortcut-lost.md
 2026-12-14T20:55:42Z	signed-shortcut-lost|0x10ca9ee7ad26a2963e87cb4c6d236bfb06152e1e	reader-104	file	moved	findings/contract-10ca9ee7-fixed-signer.md
 2026-12-14T20:55:42Z	signed-shortcut-lost|0x6fb8aa6fc6f27e591423009194529ae126660027	reader-104	file	re-rated	findings/derivadex-6fb8aa6f-signed-shortcut-lost.md
+2026-12-14T21:00:22Z	signed-shortcut-lost|0xd511b30b4a909cf1f17b6e98f5a2a3ee53864c2f	a-d511b30b	author	not-affected	not-affected
+2026-12-14T21:05:16Z	signed-shortcut-lost|0xd511b30b4a909cf1f17b6e98f5a2a3ee53864c2f	r-d511b30b	refuter	agree	
+2026-12-14T21:05:24Z	rotate-signer-before-migrating|0xdbd9164b7eafb7c9b4dcedd5be18bacc498e90b7	a-dbd9164b	author	finding	candidate INFORMATIONAL PQ-17 as ethereumbridgestoragev2-dbd9164b-rotate-signer-before-migrating
+2026-12-14T21:10:04Z	rotate-signer-before-migrating|0xdbd9164b7eafb7c9b4dcedd5be18bacc498e90b7	r-dbd9164b	refuter	agree	
+2026-12-14T21:11:15Z	rotate-signer-before-migrating|0xdbd9164b7eafb7c9b4dcedd5be18bacc498e90b7	reader-104	reader	re-rated	Added row (signer registry for bridge 0x540356ad23cf863f42f991a452eb734f4559e635): relays need 3 of 5 stored ECDSA signers; the bridge owner can rotate them with setSigners. INFORMATIONAL candidate. The refuter agrees.
+2026-12-14T21:12:22Z	signed-shortcut-lost|0xd511b30b4a909cf1f17b6e98f5a2a3ee53864c2f	r-d511b30b-2	refuter	disagree	disproof: selector 0xb6728811 is an un-gated signed fill that requires the recovered address to equal the maker (ECDSA only, no ERC-1271); a maker whose account takes real code loses it. The row is affected (a signed-order notice, PQ-19), not removable
+2026-12-14T21:16:01Z	signed-shortcut-lost|0xd511b30b4a909cf1f17b6e98f5a2a3ee53864c2f	a-d511b30b	author	finding	candidate INFORMATIONAL PQ-21 as contract-d511b30b-entry-by-own-signature-only
+2026-12-14T21:20:51Z	signed-shortcut-lost|0xd511b30b4a909cf1f17b6e98f5a2a3ee53864c2f	r-d511b30b-3	refuter	agree	
+2026-12-14T21:21:18Z	signed-shortcut-lost|0xd511b30b4a909cf1f17b6e98f5a2a3ee53864c2f	reader-104	reader	moved	Added row (proxy running 0xd50c3fff3b070158f1313bf5d6bd45b3033801c3), moved to entry-by-own-signature-only (PQ-21), INFORMATIONAL candidate on bytecode: token-order fills need the maker's ECDSA signature, no direct way. First author's not-affected was refuted by the second refuter; the rewritten card's refuter agrees.
+2026-12-14T21:30:25Z	rotate-signer-before-migrating|0xdbd9164b7eafb7c9b4dcedd5be18bacc498e90b7	reader-104	file	re-rated	findings/ethereumbridgestoragev2-dbd9164b-rotate-signer-before-migrating.md
+2026-12-14T21:30:25Z	signed-shortcut-lost|0xd511b30b4a909cf1f17b6e98f5a2a3ee53864c2f	reader-104	file	moved	findings/contract-d511b30b-entry-by-own-signature-only.md
