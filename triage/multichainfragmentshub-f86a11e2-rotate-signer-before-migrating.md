@@ -94,7 +94,6 @@ sources:
   verdict: reported
 reviews: []
 related:
-- multichainfragmentshub-e5db1a5b-rotate-signer-before-migrating
 ---
 
 ## What happens
