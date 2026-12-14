@@ -215,6 +215,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: cmp1/cmp2 (DopeHeadsNFT.sol:1687,1693) compare ecrecover to signer1/2; setSigners (1668) is onlyOwner; saleWLOpen false, startWLSale (1757) owner-only: dormant, stated."
   claims: "2b64b47ae345a2b8ef6afc63ebd08b4a87df2ee52e2590a44d2825e5a58d6947"
+- who: "parithosh:01a25f3a-cd7a, Zhipu (GLM)"
+  date: 2026-12-14
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim holds: the two whitelist mints compare an ECDSA-recovered address with two stored signer keys (recover, cmp1, cmp2, mint1, mint2), both signer accounts hold no code with nonces 2 and 0, both sales are closed at the block and owner-reopenable, and setSigners lets the owner rotate the keys before either account takes real code. All checks re-ran ok at the block."
+  claims: "2b64b47ae345a2b8ef6afc63ebd08b4a87df2ee52e2590a44d2825e5a58d6947"
 related: []
 ---
 

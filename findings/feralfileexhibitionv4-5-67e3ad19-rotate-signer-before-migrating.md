@@ -170,6 +170,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: isValidSignature (FeralfileExhibitionV4_5.sol:1877-1883) returns reqSigner == _signer; setSigner onlyOwner (1888); purchase reverts first on no owned token (2621) with balanceOf 0, so dormant."
   claims: "9d33a73d8077e8823839b9f4d6c0ab24a7210b208957cc98dd735d15d7d8aac7"
+- who: "parithosh:01a25f3a-cd7a, Zhipu (GLM)"
+  date: 2026-12-14
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All twelve checks re-ran clean at block 26438999. The signature path is real: isValidSignature compares the ECDSA-recovered address to the stored signer (lines 1877-1883) and the purchase reverts InvalidSignature when it fails (2636-2637). setSigner is owner-only (1888-1891, guard at 1454-1456) and the owner 0x1d05...ad6 is nonzero, so the fix is a simple setting. The signer 0xbeb9...92f holds no code and has sent 25,740 transactions, so the key is live and the notice is forward-looking, exactly PQ-17's shape. The dormancy claim is checked, not asserted: selling is on, balanceOf(this) is 0, and _checkContractOwnedToken reverts before the signature check runs. Impact liveness is right: nothing is taken or locked, sales just stop until the owner rotates. INFORMATIONAL migration-notice fits."
+  claims: "9d33a73d8077e8823839b9f4d6c0ab24a7210b208957cc98dd735d15d7d8aac7"
 related: []
 ---
 
