@@ -149,7 +149,29 @@ sources:
   date: 2026-11-19
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: r-2530b7a3g-3, the row's refuter
+  date: 2026-12-14
+  by: ai-assisted
+  verdict: confirmed
+  note: 'agree: what-3, evidence-2 and justification: the 690 and 124,078 are not measured by any check the card
+    can run - `tx` reads only the transaction''s `to` and status, and the study''s replay record holds no run of
+    this transaction. The figures are right (a gas-capped eth_call at block 26,288,921 passes at 124,078 and reverts
+    at 124,077, and 124,768 - 124,078 = 690), but AGENTS.md says a sentence no check can back is dropped or made
+    a question; keep it a candidate or add a replay.; question 3 is answerable'
+- who: reader-63, the reader who settled the row
+  date: 2026-12-14
+  by: ai-assisted
+  verdict: confirmed
+  rating: LOW
+  note: 'kept: author a-2530b7a3g + three refuters agree: 690 gas of headroom today, about 2,410 short under the
+    3,100 cold price; the bisect is a question'
+- who: "reader-63"
+  date: 2026-12-14
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim holds at block 26,438,999: the submission goes to this proxy, the reporter has no code, and a hand bisect gives 124,078 as the least limit against the 124,768 sent, 690 short of the 3,100 a cold recovery adds."
+  claims: "93bd04db1c1702b22b4c842882a9f9d8fa6c49206f141340d3ec095142cc191b"
 related: []
 ---
 
@@ -184,6 +206,7 @@ The proxy delegates to 0x0a25a733…, whose code has no verified source, so this
 - The published replay record holds no run of 0x37ae4d13…: please add its today, eip8151 and eip8151_more_gas runs, so that the failure and the fix rest on a replay rather than on the receipt, my bisect and the code forwarding all gas.
 - Who runs 0x5a1f…, the account without code that sends submitRounds and sets its limit?
 - Why the least limit that passes at block 26,288,921 (124,078) is 1,450 above the receipt's 122,628; a second submission shows the same offset and I did not settle it.
+- The exact margin is a hand bisect (124,078 passes, 124,077 reverts at block 26,288,921): no published run measures it, and a replay would settle it.
 
 ### History
 

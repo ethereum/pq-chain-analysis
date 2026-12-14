@@ -255,6 +255,16 @@ checks:
   says: the pinned text still recovers an account that holds an EIP-7702 delegation
   for:
   - what
+- id: set-needs-pause
+  call: '0x2530b7a34d070c079ca05a4357dfa48887c76c70'
+  fn: setReporter(address)
+  args:
+  - '0x1111111111111111111111111111111111111111'
+  from: '0x545c342b83a9700f2b0615a8569b36856e77b7ac'
+  reverts_with: '0x8dfc202b'
+  says: setReporter reverts until the oracle is paused
+  for:
+  - action
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -262,7 +272,25 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: r-2530b7a3-2, the row's refuter
+  date: 2026-12-14
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection
+- who: reader-63, the reader who settled the row
+  date: 2026-12-14
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 'kept: author a-2530b7a3 + two refuters agree: unverified proxy, reporter key codeless, pause then setReporter
+    then unpause; the same address''s PQ-18 failure got a row of its own'
+- who: "reader-63"
+  date: 2026-12-14
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim holds at block 26,438,999: the proxy runs the oracle, the stored reporter has no code, the real submission passes and the same call reverts when slot 3 names another key, an ERC-1271 account passes, and the guardian can pause, setReporter and unpause."
+  claims: "f2086225d5dd7873714ce81d74a981a7cf5aac53353cb83619d36918660a552a"
 related: []
 ---
 
