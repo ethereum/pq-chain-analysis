@@ -2,7 +2,7 @@
 id: peggedtokenbridgev2-52e4f244-signer-quorum
 format: 2
 title: Celer's V2 pegged-token bridge mints on keys a quantum computer could forge
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: Forged SGN signatures mint unbacked pegged tokens; no upgrade exists, so the fix is a new bridge.
 category: quantum-exposure
@@ -223,6 +223,68 @@ checks:
   says: the bridge has minted all of the WOAS supply it tracks
   for:
   - notes
+- id: gov
+  source: '0xf380166f8490f24af32bf47d1aa217fba62b6575'
+  file: contracts/governed-owner/SimpleGovernance.sol
+  line: 10
+  has: contract SimpleGovernance {
+  says: the Bridge's owner runs Celer's SimpleGovernance vote code
+  for:
+  - notes
+- id: woas-bridgecap
+  call: '0x03b4bd7d900defe84098665e3d96dca73a1f608b'
+  fn: bridges(address)(uint256,uint256)
+  args:
+  - '0x52e4f244f380f8fa51816c8a10a63105dd4de084'
+  is:
+  - '115792089237316195423570985008687907853269984665640564039457584007913129639935'
+  - '144649281595307632648434453'
+  says: the WOAS token lets this bridge mint up to the maximum, so the token's own cap bounds nothing
+  for:
+  - notes
+- id: woas-owner
+  call: '0x03b4bd7d900defe84098665e3d96dca73a1f608b'
+  fn: owner()(address)
+  is: '0xf380166f8490f24af32bf47d1aa217fba62b6575'
+  says: the WOAS token is owned by the same SimpleGovernance
+  for:
+  - notes
+- id: woas-threshold
+  call: '0x52e4f244f380f8fa51816c8a10a63105dd4de084'
+  fn: delayThresholds(address)(uint256)
+  args:
+  - '0x03b4bd7d900defe84098665e3d96dca73a1f608b'
+  is: '900000000000000000000000'
+  says: a WOAS mint above 900,000 tokens waits for the delay
+  for:
+  - notes
+- id: ai-bridgecap
+  call: '0x6ab4ce36260f201e4e2391eca2fd7538f71e4131'
+  fn: bridges(address)(uint256,uint256)
+  args:
+  - '0x52e4f244f380f8fa51816c8a10a63105dd4de084'
+  is:
+  - '115792089237316195423570985008687907853269984665640564039457584007913129639935'
+  - '2771787720898141008661383'
+  says: the AI token lets this bridge mint up to the maximum, so the token's own cap bounds nothing
+  for:
+  - notes
+- id: ai-owner
+  call: '0x6ab4ce36260f201e4e2391eca2fd7538f71e4131'
+  fn: owner()(address)
+  is: '0xcc2af90e8332ae4ee8733cff5db535aac7545359'
+  says: the AI token is owned by 0xcc2af90e, who sets its bridge caps
+  for:
+  - notes
+- id: ai-threshold
+  call: '0x52e4f244f380f8fa51816c8a10a63105dd4de084'
+  fn: delayThresholds(address)(uint256)
+  args:
+  - '0x6ab4ce36260f201e4e2391eca2fd7538f71e4131'
+  is: '50000000000000000000000'
+  says: an AI mint above 50,000 tokens waits for the delay
+  for:
+  - notes
 - id: docs
   ref: https://github.com/celer-network/cBridge-docs-gh/blob/e2a6f9a236556638dfc0e73a4d82403d17f6ba72/reference/contract-addresses.md
   says: Celer's own docs list this address as its V2 pegged-token bridge on Ethereum
@@ -233,7 +295,13 @@ sources:
   date: 2026-12-14
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a26d95-246f-7196-9e3e-daa632da0b73, Claude (Anthropic)"
+  date: 2026-12-14
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: mint calls the immutable sigsVerifier, Bridge 0x5427fefa (ECDSA, two-thirds power), then mints; WOAS and AI let this bridge mint up to the maximum, so only epoch caps bound it"
+  claims: "ecd150794e12ac84df04e1960a4b3abff9cfec7006fb64ec1b59e40e7b3704f9"
 related:
 - bridge-5427fefa-signer-quorum
 - peggedtokenbridge-16365b45-signer-quorum
@@ -261,8 +329,8 @@ mint(_request, _sigs, _signers, _powers) builds the domain keccak256(chainid, th
 - eth_getCode at block 26,620,000: 12,011 bytes; EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not a clone; no DELEGATECALL, no upgrade selector
 - sigsVerifier() at the block: 0x5427fefa711eff984124bfbb1ab6fbf5e3da1820
 - signer set: the SignersUpdated event at block 26,616,918 lists 12 signers whose powers sum to 1,523,786,617,104,638,666,400,122,309; their keccak256 over the padded arrays equals ssHash 0x03162f941ef6ebe5fe83e505c304263662902594b92ed9a4fbab4c1986a1be57 read at the block, so a forged quorum needs over 1,015,857,744,736,425,777,600,081,540 of that power, which the five largest keys alone reach
-- the Bridge's owner is SimpleGovernance 0xf380166f, five voters with a 60 per cent quorum over a one-day window; noticePeriod 604,800 seconds and resetTime at its maximum, so no reset is pending
-- delays: delayPeriod 21,600 seconds and epochLength 21,600 seconds; WOAS is capped at 1,000,000 tokens per epoch with a threshold of 900,000, AI at 100,000 with a threshold of 50,000; supplies(WOAS) is 144,649,281.595307632648434453, all of the WOAS supply the tool prices at nothing
+- the Bridge's owner is SimpleGovernance 0xf380166f; noticePeriod 604,800 seconds and resetTime at its maximum, so no reset is pending
+- delays: delayPeriod 21,600 seconds and epochLength 21,600 seconds; WOAS is capped at 1,000,000 tokens per epoch with a threshold of 900,000, AI at 100,000 with a threshold of 50,000; supplies(WOAS) is 144,649,281.60, the same total the WOAS token counts as minted by this bridge; both tokens let this bridge mint up to the maximum, so only the epoch caps bound a forged mint
 - value at the block: no ETH and no priced tokens; the pegged tokens it mints are not priced, and the tool's $0 is its holdings only
 - Separate issues on the verifier: the Bridge's own card and the two vaults' cards, named in related
 - Rated MEDIUM: the verifier cannot be changed, so the fix is a new deployment that minters and users move to
@@ -270,3 +338,4 @@ mint(_request, _sigs, _signers, _powers) builds the domain keccak256(chainid, th
 ### History
 
 - 2026-12-14: scaffolded by tools/new_finding.py at block 26620000 and written from the checks above.
+- 2026-12-14: confirmed for #2633: the tokens' own bridge caps, delay thresholds and owners read; MEDIUM kept.
