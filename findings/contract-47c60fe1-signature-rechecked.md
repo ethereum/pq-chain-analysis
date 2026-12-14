@@ -2,7 +2,7 @@
 id: contract-47c60fe1-signature-rechecked
 format: 2
 title: Proofs against a producer fail once its account takes real code
-status: candidate
+status: confirmed
 severity: LOW
 justification: A producer whose account takes real code escapes the proof; the admin's key can upgrade the contract.
 category: voided-by-migration
@@ -229,7 +229,13 @@ sources:
   date: 2026-12-11
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a271b9-5410-776f-b05e-53c3a9be1f92, Claude"
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Recover, same-signer and opening checks show ecrecover-only proofs with no ERC-1271; config-zero and the setup checks show it unwired but reopenable by the live setup owner"
+  claims: "5aea31e4252bbf814aca707d737517d193b31a5adc269b2907f112e5ee162dcd"
 related: []
 ---
 
@@ -255,12 +261,10 @@ The proxy 0x47c60fe1 (transparent proxy, admin 0x4841eb2b fixed in its code) del
 - Read from the bytecode, then replayed locally with mock settings contracts: two outputs of one id signed by one key reach the CALL; a zero settings answer reverts both paths.
 - Reopening (rule 7): the settings contract's wire(0x23fc7923) answers only its setup contract 0x14f63914 (DineSetup, admin 0x4841eb2b), which is not locked; its owner 0xcf1959eb, a live account, can addPart this settings contract and then forward wire through 0x44b3d8c8. So the path is dormant, not closed.
 - Settings contract 0xe3b72ff4 is another proxy of the same code (implementation 0xe5a2ced4) with storage slots 0 to 4 empty: unwired. Both proof paths call the settings address and decode a 32-byte answer, so with the zero address they revert.
-
-### Questions
-
-What the callee of 0xe57d6051 will be once the settings contract is wired, and so `whose`. The twin proof contract 0x65550a87 (same code but for its settings address) reports to the DINE pay book, which forfeits the producer's DINE stake to the reporter; that pay book takes reports only from 0x65550a87, so this copy needs a pay book of its own, which no read at the block names.
+- Callee: 0x47dd63f5 also gives zero, so no callee of 0xe57d6051 is set yet. Whose: empty at $0. Impact: liveness, as on the twin 0x65550a87's card.
 
 ### History
 
 - 2026-12-11: judged from the runtime bytecode at block 26,590,000 and replayed locally (task #561, row 475): signer role is the accused producer; recovery is only required to be non-zero; compared with the other output's signer or the opening's address word.
 - 2026-12-11: read by skylenet:T-01a26390-8a69-7278-8f05-5758cc02d373 (task #1706): dormant, reopenable by the setup owner; the project question dropped (no team named); the callee question narrowed; stays a candidate.
+- 2026-12-13: checked by skylenet:T-01a271b9-5410-776f-b05e-53c3a9be1f92 (task #2432): facts re-read; callee question closed; LOW kept; confirmed.
