@@ -3,9 +3,9 @@ id: withdrawalverifier-022891f9-privacy-pool-groth16
 format: 2
 title: 0xbow WithdrawalVerifier accepts Groth16 proofs a quantum attacker could forge
 status: confirmed
-severity: CRITICAL
-justification: Forged proofs pass this fixed BN254 Groth16 check and release pool funds; only new pools with new
-  verifiers fix it.
+severity: MEDIUM
+justification: Forged proofs release pool funds; the verifier is fixed, so the fix is a new pool, and ragequit lets
+  depositors move.
 category: classical-exposure
 pattern: PQ-7
 study: top-callers-classification
@@ -26,8 +26,8 @@ value:
 activity:
   txs_90d: 3093
 impact: funds-loss
-action: Deploy new pools with a hash-based (STARK/FRI or WHIR) withdrawal verifier and wind down pools that use
-  this one.
+action: Deploy new pools with a hash-based (STARK/FRI or WHIR) withdrawal verifier, and tell depositors to ragequit
+  and move across.
 evidence_level: source
 checks:
 - id: escrow-proof
@@ -790,6 +790,33 @@ checks:
   for:
   - evidence-2
   - what
+- id: ragequit-open
+  source: '0xf241d57c6debae225c0f2e6ea1529373c9a9c9fb'
+  file: src/contracts/PrivacyPool.sol
+  lines: [132, 138]
+  has: if (depositors[_label] != msg.sender) revert OnlyOriginalDepositor();
+  says: ragequit is open to the original depositor of a label, and its only other gate is the ragequit verifier
+  for: [justification, action, notes]
+- id: asp-gate
+  source: '0xf241d57c6debae225c0f2e6ea1529373c9a9c9fb'
+  file: src/contracts/PrivacyPool.sol
+  lines: [43, 59]
+  has: if (_proof.ASPRoot() != ENTRYPOINT.latestRoot()) revert IncorrectASPRoot();
+  says: withdraw, unlike ragequit, needs the proof's ASP root to be the Entrypoint's latest
+  for: [justification, notes]
+- id: dead-stops-deposits
+  source: '0xf241d57c6debae225c0f2e6ea1529373c9a9c9fb'
+  file: src/contracts/PrivacyPool.sol
+  lines: [86, 88]
+  has: if (dead) revert PoolIsDead();
+  says: winding a pool down stops deposits only; withdraw and ragequit do not read dead
+  for: [justification, action, notes]
+- id: eth-pool-dead
+  call: '0xf241d57c6debae225c0f2e6ea1529373c9a9c9fb'
+  fn: 'dead()(bool)'
+  is: false
+  says: the ETH pool is not wound down at the block
+  for: [justification, notes]
 sources:
 - study: top-callers-classification
   who: hand classification (Claude Opus agents reading verified source and bytecode)
@@ -816,6 +843,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: whose=users holds: The pool pays the value in the proof's public signals., and the new check re-ran ok at the block; the rest of the card is unchanged and its checks re-ran ok."
   claims: "5e476980130c669c7d1a420824c9837c35e9837397f4c5e2997c35fe592cbe24"
+- who: "skylenet:T-01a274d6-aadc-767e-be17-bb5afe2baf00"
+  date: 2026-12-14
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks re-run at block 26,438,999; ragequit (PrivacyPool.sol 132-138) gives every depositor an exit with no ASP root, pause or deadline, so the new-deployment fix holds."
+  claims: "33fb0aeaf65627600eff21fae27a0240cba2e017252770b6ee4732ea19d525c8"
 related: []
 ---
 
@@ -833,7 +866,7 @@ This contract checks Groth16 withdrawal proofs for 0xbow Privacy Pools against a
 
 ### Mechanism
 
-verifyProof (line 81) range-checks the eight public signals (lines 194-208). checkPairing then builds vk_x from the constant IC points via the ecMul and ecAdd precompiles (lines 98, 108, 125-139). It runs the Groth16 pairing equation over -A, B, alpha, beta, vk_x, gamma, C and delta through precompile 8 (line 184) and returns success AND result (line 186). All key values are constants (lines 31-72), so no admin path changes them. Per kev, PrivacyPool.withdraw in all 14 pools calls this verifier and pays withdrawnValue taken from the public signals. A CRQC recovers the Groth16 trapdoor from the BN254 key, and whoever holds that trapdoor can satisfy the pairing equation for arbitrary signals.
+verifyProof (line 81) range-checks the eight public signals (lines 194-208). checkPairing then builds vk_x from the constant IC points via the ecMul and ecAdd precompiles (lines 98, 108, 125-139). It runs the Groth16 pairing equation over -A, B, alpha, beta, vk_x, gamma, C and delta through precompile 8 (line 184) and returns success AND result (line 186). All key values are constants (lines 31-72), so no admin path changes them. Per kev, PrivacyPool.withdraw in all 14 pools calls this verifier and pays withdrawnValue taken from the public signals. A CRQC recovers the Groth16 trapdoor from the BN254 key, and whoever holds that trapdoor can satisfy the pairing equation for arbitrary signals. Every depositor can leave first: ragequit (line 132) pays an original depositor's own label after the ragequit verifier, with no ASP check, pause or deadline, and winding down stops deposits only (line 88). Withdraw adds the ASP-root check (line 59).
 
 ### Checks
 
@@ -841,9 +874,11 @@ verifyProof (line 81) range-checks the eight public signals (lines 194-208). che
 - Ruled out: No proxy, owner or holdings on this verifier.
 - Ruled out: Funds sit in the pools, not here.
 - Escrow: pools 0xf241d57c6debae225c0f2e6ea1529373c9a9c9fb, 0x05e4dbd71b56861eed2aaa12d00a797f04b5d3c0, 0xbbda2173cdfea1c3bd7f2908798f1265301d750c, 0x1c31c03b8cb2ee674d0f11de77135536db828257, 0xe859c0bd25f260baee534fb52e307d3b64d24572, 0xb419c2867ab3cbc78921660cb95150d95a94ce86, 0x1a604e9dfa0efdc7ffda378af16cb81243b61633, 0xf973f4b180a568157cd7a0e6006449139e6bfc32, 0xe6d36b33b00a7c0cb0c2a8d39d07e7db0c526abc, 0xc0a8bc0f4f982b4d4f1ffae8f4fccb58c9b29c98, 0xc6c769fac7aabeadd31a03fae5ca0ec5b4c50f84, 0x7d2959bcfb936a84531518e8391ddba844e03ebe, 0xd14f4b36e1d1d98c218db782c49149876042bc56 and 0xb4b5fd38fd4788071d7287e3cb52948e0d10b23e return this address from WITHDRAWAL_VERIFIER(). PrivacyPool.sol:115-124 checks its proof before paying withdrawnValue; State.sol:46 fixes the verifier. Sum their ETH/ASSET balances with new_finding.Value's pinned prices and conversion rates; frxUSD, wOETH, fxUSD and BOLD lack a tokens.json price and are excluded. The ragequit verifier guards the same funds: the two escrow values are not additive.
+- Exits, re-read for the re-rating: ragequit's gates are the original depositor (135), the ragequit verifier (138), a commitment in state and an unspent nullifier; no ASP root, pause or deadline. withdraw adds the ASP-root check (43-59). winding down sets only the deposit flag (86-88); the ETH pool is not wound down.
 
 ### History
 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-22: reviewed again and rewritten from checks that were re-run.
 - 2026-12-12: value.whose set to users and backed by the source line where the pool pays the proof's value to the depositor (task #2225).
+- 2026-12-14: re-rated CRITICAL to MEDIUM at step 3 on the lead's ruling on #2636 (15:23): ragequit lets every depositor leave before a CRQC exists, so the fix is a new deployment users move to.
