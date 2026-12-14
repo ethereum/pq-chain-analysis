@@ -702,3 +702,6 @@ at	key	who	step	outcome	detail
 2026-12-14T19:27:32Z	signed-shortcut-lost|0x6bad6a9bcfda3fd60da6834ace5f93b8cfed9598	reader-90	file	re-rated	findings/savingsvault-6bad6a9b-signed-shortcut-lost.md
 2026-12-14T19:27:32Z	signed-shortcut-lost|0xa48f322f8b3edff967629af79e027628b9dd1298	reader-90	file	re-rated	findings/davos-a48f322f-signed-shortcut-lost.md
 2026-12-14T19:27:32Z	signed-shortcut-lost|0xc6687becac64ee65f07d28996d7f19018637ed1e	reader-90	file	re-rated	findings/indextoken-c6687bec-signed-shortcut-lost.md
+2026-12-14T20:02:24Z	signed-shortcut-lost|0x6ba8c7972d588f3326fec96f1e1b2e2ae6e57b85	r-6ba8c797	refuter	agree	
+2026-12-14T20:02:33Z	signed-shortcut-lost|0x6ba8c7972d588f3326fec96f1e1b2e2ae6e57b85	reader-90	reader	re-rated	A proxy over the MercadoCoin implementation 0x65965d70 whose permit requires the owner's ECDSA signature and whose approve grants the same allowance from the caller; no supply exists yet, and the minter named at initialization holds MINTER_ROLE and can mint. PQ-19 migration notice, severity moved from the study's LOW to INFORMATIONAL. The refuter agreed.
+2026-12-14T20:02:55Z	signed-shortcut-lost|0x6ba8c7972d588f3326fec96f1e1b2e2ae6e57b85	reader-90	file	re-rated	findings/mercadocoin-6ba8c797-signed-shortcut-lost.md
