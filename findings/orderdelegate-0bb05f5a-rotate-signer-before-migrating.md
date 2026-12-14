@@ -2,7 +2,7 @@
 id: orderdelegate-0bb05f5a-rotate-signer-before-migrating
 format: 2
 title: Order delegate's 1271 answers trust a delegate fixed at deployment
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Nothing breaks unless the delegate's account takes code, and the delegate is fixed at construction with no setter.
 category: migration-notice
@@ -24,7 +24,7 @@ contract:
   admin:
 value:
   usd: 0
-  whose: users
+  whose:
   basis: held
 activity:
   txs_90d:
@@ -60,6 +60,11 @@ checks:
   is: "0xd6bb3f9718d4f30ed2851c713275def7529d1411"
   says: the stored signing delegate at the block
   for: [what, evidence-2]
+- id: delegate-code
+  code: "0xd6bb3f9718d4f30ed2851c713275def7529d1411"
+  is: empty
+  says: the signing delegate's account holds no code at the block, so today it is a plain key
+  for: [what, evidence-2, justification]
 - id: sweep
   ref: https://github.com/ethereum/pq-chain-analysis/blob/c195e945cb142b34eb671c9b87dadddad77c5ff3/review/sweeps/post-snapshot-rows.tsv#L495
   says: the post-snapshot bytecode sweep found this account comparing an ecrecover result with a stored address
@@ -73,7 +78,13 @@ sources:
   date: 2026-12-10
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25f3a-cd7a, Zhipu (GLM)"
+  date: 2026-12-14
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim is backed: the 1271 answers delegate to the stored signingDelegate (ERC1271Delegated.sol line 49), the delegate is set only in the constructor with no setter anywhere in OrderDelegate.sol or its base (the only functions are isValidSignature, pause, transfer, transferToken), and at block 26590000 the node reads signingDelegate() as 0xd6bb3f9718d4f30ed2851c713275def7529d1411 with empty code \u2014 a plain key. Nothing breaks until that account takes real code: a PQ-17 migration notice, INFORMATIONAL."
+  claims: "a65ff24aea279cda0aeb7720162325ad7d63ca9ef2b4f1d6a2f9a1e75c6ada83"
 related: []
 ---
 
@@ -84,7 +95,7 @@ A verified order delegate answers ERC-1271 checks only with signatures of the si
 ## Evidence
 
 - The [verified code](https://etherscan.io/address/0x0bb05f5a1802bcc07483fea67f74ce71771f9892#code) accepts a signature only when `isValidSignatureNowCalldata(signingDelegate, …)` passes, and the base fixes the delegate in its constructor.
-- `signingDelegate()` reads 0xd6bb3f97…1411 at block 26,590,000 ([the account](https://etherscan.io/address/0x0bb05f5a1802bcc07483fea67f74ce71771f9892)).
+- `signingDelegate()` reads 0xd6bb3f97…1411 at block 26,590,000, and that account holds no code — a plain key today ([the account](https://etherscan.io/address/0xd6bb3f9718d4f30ed2851c713275def7529d1411)).
 
 ## Reviewer notes
 
@@ -96,12 +107,10 @@ OrderDelegate (OZ AccessManaged) executes order logic on behalf of its users und
 
 - Sourcify full match; paused() reads false at the block
 - value at block 26,590,000: 0.00 ETH + 0 priced tokens = $0
+- No check establishes which order flow consults the ERC-1271 answers; the notice does not depend on it — any flow that checks them trusts the same fixed delegate.
 
 ### History
 
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-10: judged from verified source (task #536, rows 421 to 500).
-
-### Questions
-
-- What the signing delegate is (a service key or a contract), and which order flow relies on the 1271 answers.
+- 2026-12-14: #2434: read the signing delegate's code at the block — empty, so it is a plain key today; the remaining question (which flow consults the 1271 answers) has no check and does not change the notice; confirmed (parithosh:01a25f3a-cd7a, Zhipu (GLM)).
