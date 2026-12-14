@@ -1,0 +1,444 @@
+{
+ "cold_read": {
+  "what_is_wrong": "The round-submission transaction the oracle's operator sends carries a gas limit with only a little room over what submitRounds uses today; once EIP-8151 makes a cold recovery cost 3,100 more, the same submission fails.",
+  "how_bad": "LOW: it breaks only when the change activates, nobody has to migrate, and whoever sends the submission can re-estimate the limit; no funds are at stake because the proxy holds nothing.",
+  "whose_money": "Nobody's: the proxy holds 0 ETH and no priced tokens at the pinned block, so what is lost is the oracle's liveness, not anyone's money.",
+  "what_can_the_team_do": "Re-estimate the gas limits of submitRounds transactions under EIP-8151 and stop reusing today's estimates."
+ },
+ "parts": [
+  {
+   "part": "what-1",
+   "holds": true,
+   "why": "The proxy delegates to 0x0a25a733, which has selector 0xa653e51e for submitRounds; reporter() at block 26,288,921 answers 0x8401\u2026, the transaction's signature over the logged digest recovers 0x8401\u2026, and the same round with another key's signature reverts 0xc27d68ba.",
+   "checks": [
+    "impl-slot",
+    "impl-sel",
+    "reporter-getter",
+    "recovers",
+    "sig-ok",
+    "sig-bad"
+   ]
+  },
+  {
+   "part": "what-2",
+   "holds": true,
+   "why": "At 0x2e4a-0x2e60 of the implementation the recovery is PUSH1 0x01 \u2026 GAS STATICCALL, so the precompile gets all but the 1/64 the EVM retains; no gas amount is fixed in the code and the sender's limit is what the call has to work with.",
+   "checks": [
+    "ec-gas"
+   ]
+  },
+  {
+   "part": "what-3",
+   "holds": true,
+   "why": "The receipt shows 122,628 gas used of a 124,768 limit, 2,140 spare, less than the 3,100 a cold recovery adds. A failed STATICCALL bubbles a revert (0x2e61-0x2e6e) and a zero recovered address is an error, so nothing handles the extra cost; the sender is an EOA and the reporter has no code, so the failure is the gas and not the change's code rule.",
+   "checks": [
+    "tx-to",
+    "sender-eoa",
+    "reporter-eoa",
+    "sig-bad",
+    "ec-gas"
+   ]
+  },
+  {
+   "part": "evidence-1",
+   "holds": true,
+   "why": "The EIP-1967 slot holds 0x0a25a733, whose code has submitRounds and the GAS STATICCALL recovery; the transaction calls the proxy itself, so this is the code that ran.",
+   "checks": [
+    "impl-slot",
+    "impl-sel",
+    "ec-gas",
+    "tx-to"
+   ]
+  },
+  {
+   "part": "evidence-2",
+   "holds": true,
+   "why": "The transaction's own calldata passes at block 26,288,921 from its sender and its signature recovers the stored reporter 0x8401\u2026; another key's signature over the same digest reverts.",
+   "checks": [
+    "sig-ok",
+    "sig-bad",
+    "recovers",
+    "reporter-getter",
+    "digest-log",
+    "round-log"
+   ]
+  },
+  {
+   "part": "evidence-3",
+   "holds": true,
+   "why": "The transaction's sender 0x5a1f\u2026 has no code at its block or at the pinned block, and the transaction's access list is empty, so an EOA chose the 124,768 limit.",
+   "checks": [
+    "tx-to",
+    "sender-eoa",
+    "sender-code-tx"
+   ]
+  },
+  {
+   "part": "title",
+   "holds": true,
+   "why": "75 characters and it says what goes wrong and for whom: round submissions to the oracle fail once a recovery costs more.",
+   "checks": []
+  },
+  {
+   "part": "justification",
+   "holds": true,
+   "why": "The receipt leaves 2,140 gas of spare, below the 3,100 a cold recovery adds, and re-estimating the sender's limit is a simple update, which is the LOW row of the rubric.",
+   "checks": [
+    "tx-to",
+    "ec-gas"
+   ]
+  },
+  {
+   "part": "severity",
+   "holds": true,
+   "why": "LOW is right for PQ-18: a simple update (the sender's gas limit) fixes it, nothing is locked, and the address holds nothing.",
+   "checks": [
+    "tx-to",
+    "eth-balance"
+   ]
+  },
+  {
+   "part": "pattern",
+   "holds": true,
+   "why": "PQ-18 breaks-at-activation: a real transaction with a tight gas limit fails once each recovery costs up to 3,100 more, while the contract itself is unchanged.",
+   "checks": [
+    "tx-to",
+    "ec-gas"
+   ]
+  },
+  {
+   "part": "action",
+   "holds": true,
+   "why": "The sender is an EOA that sets its own limit, so re-estimating the submitRounds limits under EIP-8151 is exactly the fix, and it starts with a verb.",
+   "checks": [
+    "sender-eoa",
+    "tx-to"
+   ]
+  },
+  {
+   "part": "whose",
+   "holds": true,
+   "why": "The address holds $0 (0 ETH and no priced tokens) at the pinned block, so there is nothing for a whose to describe and leaving it empty is right.",
+   "checks": [
+    "eth-balance"
+   ]
+  },
+  {
+   "part": "facts",
+   "holds": true,
+   "why": "The card states no facts of its own; the header's proxy 0x0a25a733, upgradeable yes and $0 are the tool's reads at the pinned block.",
+   "checks": [
+    "impl-slot",
+    "eth-balance"
+   ]
+  },
+  {
+   "part": "notes",
+   "holds": true,
+   "why": "The Reviewer notes give two different spares for one transaction, the receipt's 2,140 and the parent-block bisect's 690, without saying why they differ by 1,450; the two previous submissions repeat exactly that gap (122,616 of 124,756, bisect 124,066; 122,604 of 124,744).",
+   "checks": [
+    "tx-to"
+   ]
+  }
+ ],
+ "attempts": {
+  "erc1271": {
+   "result": "does-not-apply",
+   "note": "The signer is the reporter 0x8401\u2026, an EOA with empty code at the transaction's block and at the pinned block, so the recovery still returns it and no ERC-1271 path is taken; the implementation's 0x1626ba7e branch is for non-65-byte signatures, and the card is about the ecrecover's price, not a signer with code.",
+   "checks": [
+    "reporter-eoa",
+    "reporter-code-tx"
+   ]
+  },
+  "unused-implementation": {
+   "result": "does-not-apply",
+   "note": "The card is about the proxy 0x2530b7\u2026, which is in use: a real submitRounds transaction went to it and succeeded. The implementation is described only as the code behind it, which is how a proxy is read.",
+   "checks": [
+    "tx-to",
+    "impl-slot"
+   ]
+  },
+  "key-state": {
+   "result": "tried-holds",
+   "note": "The reporter is set: slot 3 at the block before the transaction is 0x840128d4\u2026 with the pause byte clear, reporter() answers the same, and the signature recovers exactly that address. The account is an EOA, not a contract.",
+   "checks": [
+    "reporter-store",
+    "reporter-getter",
+    "recovers",
+    "reporter-eoa"
+   ]
+  },
+  "setter": {
+   "result": "does-not-apply",
+   "note": "The card names no key replacement, upgrade or exit function as the fix; the fix is the sender's own gas limit, an off-chain setting of the transaction, so no contract setter is involved.",
+   "checks": []
+  },
+  "path-closed": {
+   "result": "tried-holds",
+   "note": "The path is open: paused() is false at the pinned block and a real submission succeeded; the proxy's admin 0x628c\u2026 has not paused it, and an owner who could pause it could also lift it.",
+   "checks": [
+    "paused-false",
+    "tx-to",
+    "round-log"
+   ]
+  },
+  "direct-path": {
+   "result": "tried-holds",
+   "note": "The card does not claim a direct path. The same round data with another key's signature reverts, so this entry point needs the reporter's signature, and the finding is the gas the real call consumes, which no other entry point changes.",
+   "checks": [
+    "sig-bad",
+    "sig-ok"
+   ]
+  },
+  "rechecked-later": {
+   "result": "does-not-apply",
+   "note": "This is a sender-gas finding (PQ-18), not a signature another party holds and the contract checks later on chain; the signature is used in the same call that submits the round.",
+   "checks": []
+  },
+  "taken-back": {
+   "result": "does-not-apply",
+   "note": "That attempt is for a rated PQ-15 signature finding; this card is a gas finding, so there is no party relying on a signature the signer could take back.",
+   "checks": []
+  },
+  "wrong-code": {
+   "result": "tried-holds",
+   "note": "The proxy's EIP-1967 slot points at 0x0a25a733\u2026, and that code has the submitRounds selector and the GAS STATICCALL recovery the card describes; the transaction calls the proxy, so the card describes the code that ran.",
+   "checks": [
+    "impl-slot",
+    "impl-sel",
+    "ec-gas",
+    "tx-to"
+   ]
+  },
+  "value-whose": {
+   "result": "does-not-apply",
+   "note": "The address holds 0 ETH and no priced tokens at the pinned block, so there is no amount for a whose to describe and the card says $0 without one.",
+   "checks": [
+    "eth-balance"
+   ]
+  },
+  "children": {
+   "result": "does-not-apply",
+   "note": "The recovery is in the implementation the proxy delegatecalls, not in a contract this address deploys or calls; the proxy deploys nothing and makes no call of its own.",
+   "checks": [
+    "impl-slot",
+    "ec-gas"
+   ]
+  },
+  "gas": {
+   "result": "tried-holds",
+   "note": "The amount is the sender's own limit, 124,768, below the 125,728 the same call needs once the cold recovery costs 3,100 more (the receipt leaves 2,140). The call is to the precompile 0x01, given GAS. Its failure is not handled: a failed STATICCALL bubbles a revert and a zero recovered address is an error. A parent-block bisect needs 124,078 (690 spare), 1,450 more than the transaction used, and the two previous submissions repeat that gap exactly, so it is systematic and unexplained; both 690 and 2,140 are below 3,100, so the card's claim holds.",
+   "checks": [
+    "ec-gas",
+    "tx-to",
+    "sig-bad"
+   ]
+  },
+  "breaks-by-itself": {
+   "result": "tried-holds",
+   "note": "The sender is an EOA with no code and the transaction as sent has 2,140 spare, below the 3,100 a cold recovery adds, so it fails on activation with nobody migrating; that makes it a rated PQ-18 finding, not a migration notice.",
+   "checks": [
+    "sender-eoa",
+    "tx-to",
+    "reporter-eoa"
+   ]
+  }
+ },
+ "verdict": "disagree",
+ "objections": [
+  "what-3 / the gas numbers: the receipt leaves 2,140 spare (122,628 of 124,768) and the parent-block bisect leaves 690 (it needs 124,078), a 1,450 gap the two previous submissions repeat exactly (122,616 of 124,756, bisect 124,066; 122,604 of 124,744). The card must say which figure is the transaction's headroom and why the other differs: the limit has to cover the gross execution, so if the 1,450 is a refund the bisect's 690 is the headroom, and the receipt's 2,140 is net. It must not present both as the same measure."
+ ],
+ "checks": [
+  {
+   "id": "impl-slot",
+   "storage": "0x2530b7a34d070c079ca05a4357dfa48887c76c70",
+   "slot": "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc",
+   "is": "0x0000000000000000000000000a25a7337fde482830ac9e14028fc50ce8623097",
+   "says": "the proxy's EIP-1967 implementation is 0x0a25a733, the code the card describes",
+   "for": [
+    "evidence-1",
+    "what-1"
+   ]
+  },
+  {
+   "id": "impl-sel",
+   "selector": "0x0a25a7337fde482830ac9e14028fc50ce8623097",
+   "fn": "submitRounds((uint64,uint64,bytes32)[],uint64,uint256,uint256,bytes)",
+   "says": "the code behind the proxy has the submitRounds entry point the transaction calls",
+   "for": [
+    "what-1",
+    "evidence-1"
+   ]
+  },
+  {
+   "id": "ec-gas",
+   "bytecode": "0x0a25a7337fde482830ac9e14028fc50ce8623097",
+   "has": "60019060a0016020604051602081039080840390855afa",
+   "says": "the recovery is a STATICCALL to 0x01 given GAS, so all but 1/64 of the gas left and no fixed amount",
+   "for": [
+    "what-2",
+    "evidence-1"
+   ]
+  },
+  {
+   "id": "tx-to",
+   "tx": "0x37ae4d13d67e0b2e9aaf95bd159038f2b45567c84a6d311ff427e2359a4f2fd4",
+   "to": "0x2530b7a34d070c079ca05a4357dfa48887c76c70",
+   "ok": true,
+   "says": "the real submission went to this proxy and succeeded as sent",
+   "for": [
+    "evidence-3",
+    "what-3"
+   ]
+  },
+  {
+   "id": "reporter-eoa",
+   "code": "0x840128d46e23ccc5786840798a87db42461131e1",
+   "is": "empty",
+   "says": "the recovered reporter has no code at the pinned block, so the change still returns it",
+   "for": [
+    "what-3",
+    "evidence-2"
+   ]
+  },
+  {
+   "id": "reporter-code-tx",
+   "code": "0x840128d46e23ccc5786840798a87db42461131e1",
+   "at": 26288922,
+   "is": "empty",
+   "says": "the reporter had no code at the transaction's own block either",
+   "for": [
+    "what-3"
+   ]
+  },
+  {
+   "id": "sender-eoa",
+   "code": "0x5a1f2581fdcb8d0104a3bd519a8ab4289fbd2b0b",
+   "is": "empty",
+   "says": "the sender has no code: an EOA that chose the gas limit",
+   "for": [
+    "evidence-3",
+    "what-3"
+   ]
+  },
+  {
+   "id": "sender-code-tx",
+   "code": "0x5a1f2581fdcb8d0104a3bd519a8ab4289fbd2b0b",
+   "at": 26288922,
+   "is": "empty",
+   "says": "the sender had no code at the transaction's block, so the limit was its own",
+   "for": [
+    "evidence-3"
+   ]
+  },
+  {
+   "id": "reporter-store",
+   "storage": "0x2530b7a34d070c079ca05a4357dfa48887c76c70",
+   "slot": "0x3",
+   "at": 26288921,
+   "is": "0x00000000000000000001ad00840128d46e23ccc5786840798a87db42461131e1",
+   "says": "just before the transaction the stored reporter is 0x840128d4 and the pause byte is clear",
+   "for": [
+    "what-1",
+    "evidence-2"
+   ]
+  },
+  {
+   "id": "reporter-getter",
+   "call": "0x2530b7a34d070c079ca05a4357dfa48887c76c70",
+   "fn": "reporter()(address)",
+   "at": 26288921,
+   "is": "0x840128d46e23ccc5786840798a87db42461131e1",
+   "says": "reporter() at the block before the transaction answers the address the signature recovers",
+   "for": [
+    "what-1",
+    "evidence-2"
+   ]
+  },
+  {
+   "id": "recovers",
+   "call": "0x0000000000000000000000000000000000000001",
+   "data": "0x5654b98fb9402c65abc43cd19ce6c5228c91333817460d28f3e78c9c5226429e000000000000000000000000000000000000000000000000000000000000001cab2fbc942c8ac7cf9c0f786d780c1042f3bf6822bef1511f0f0ec28b7aeabe3871c689fce510f5a4c36d0db34e96020f483fb8ca83e2347329cd08aa73373a24",
+   "is": "0x000000000000000000000000840128d46e23ccc5786840798a87db42461131e1",
+   "says": "the submission's signature over the logged digest recovers the stored reporter",
+   "for": [
+    "evidence-2",
+    "what-1"
+   ]
+  },
+  {
+   "id": "sig-ok",
+   "call": "0x2530b7a34d070c079ca05a4357dfa48887c76c70",
+   "data": "0xa653e51e00000000000000000000000000000000000000000000000000000000000000a000000000000000000000000000000000000000000000000000000000000001d30000000000000000000000000000000000000000000000000000000000000073000000000000000000000000000000000000000000000000000000006ae185030000000000000000000000000000000000000000000000000000000000000120000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000001ae0000000000000000000000000000000000000000000000000000000000000118ffd9b34bdc618ca8754b9b2e091fa359bb679829bd30ec174438830d588e49c60000000000000000000000000000000000000000000000000000000000000041ab2fbc942c8ac7cf9c0f786d780c1042f3bf6822bef1511f0f0ec28b7aeabe3871c689fce510f5a4c36d0db34e96020f483fb8ca83e2347329cd08aa73373a241c00000000000000000000000000000000000000000000000000000000000000",
+   "from": "0x5a1f2581fdcb8d0104a3bd519a8ab4289fbd2b0b",
+   "at": 26288921,
+   "is": "0x",
+   "says": "the transaction's own calldata passes at the block before it, from its own sender",
+   "for": [
+    "evidence-2",
+    "what-1"
+   ]
+  },
+  {
+   "id": "sig-bad",
+   "call": "0x2530b7a34d070c079ca05a4357dfa48887c76c70",
+   "data": "0xa653e51e00000000000000000000000000000000000000000000000000000000000000a000000000000000000000000000000000000000000000000000000000000001d30000000000000000000000000000000000000000000000000000000000000073000000000000000000000000000000000000000000000000000000006ae185030000000000000000000000000000000000000000000000000000000000000120000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000001ae0000000000000000000000000000000000000000000000000000000000000118ffd9b34bdc618ca8754b9b2e091fa359bb679829bd30ec174438830d588e49c60000000000000000000000000000000000000000000000000000000000000041ab2fbc942c8ac7cf9c0f786d780c1042f3bf6822bef1511f0f0ec28b7aeabe3ca8c8a04c0d7430284adcd53102e5fb78fa4cdc6c6d8489895523720ea5cb8c5619583efe3bfaabb4ac1cbe786f9aef41646b6e7118c28bdf0f88b8e2982fdf1c00",
+   "from": "0x5a1f2581fdcb8d0104a3bd519a8ab4289fbd2b0b",
+   "at": 26288921,
+   "reverts_with": "0xc27d68ba",
+   "says": "the same round with another key's signature over the same digest reverts, so the recovered address is compared with the stored reporter",
+   "for": [
+    "evidence-2",
+    "what-1"
+   ]
+  },
+  {
+   "id": "round-log",
+   "logs": "0x2530b7a34d070c079ca05a4357dfa48887c76c70",
+   "topic": "0x6f7efb5b00900843c192802a77e52da9f18fee1daa04089fc4bf159963c7968c",
+   "from": 26288922,
+   "to": 26288922,
+   "min": 1,
+   "says": "the transaction recorded a round: the round event is in its block",
+   "for": [
+    "what-1"
+   ]
+  },
+  {
+   "id": "digest-log",
+   "logs": "0x2530b7a34d070c079ca05a4357dfa48887c76c70",
+   "topic": "0x66d3b3a53f97d0ca9c3e3df2d021d50358ee2110678472c2dd7ebd9e2834634d",
+   "from": 26288922,
+   "to": 26288922,
+   "has": "5654b98fb9402c65abc43cd19ce6c5228c91333817460d28f3e78c9c5226429e",
+   "says": "the signed digest is the one the contract computed and logged",
+   "for": [
+    "evidence-2"
+   ]
+  },
+  {
+   "id": "paused-false",
+   "call": "0x2530b7a34d070c079ca05a4357dfa48887c76c70",
+   "fn": "paused()(bool)",
+   "is": false,
+   "says": "the path is open at the pinned block: the contract is not paused",
+   "for": [
+    "notes"
+   ]
+  },
+  {
+   "id": "eth-balance",
+   "call": "0xcA11bde05977b3631167028862bE2a173976CA11",
+   "fn": "getEthBalance(address)(uint256)",
+   "args": [
+    "0x2530b7a34d070c079ca05a4357dfa48887c76c70"
+   ],
+   "is": 0,
+   "says": "the proxy holds no ETH at the pinned block",
+   "for": [
+    "facts",
+    "whose"
+   ]
+  }
+ ]
+}

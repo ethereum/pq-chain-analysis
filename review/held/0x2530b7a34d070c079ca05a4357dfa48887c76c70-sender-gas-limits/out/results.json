@@ -1,0 +1,86 @@
+[
+ {
+  "id": "delegate",
+  "says": "the proxy runs the code at 0x0a25a733\u2026",
+  "status": "ok",
+  "found": "0x0000000000000000000000000a25a7337fde482830ac9e14028fc50ce8623097"
+ },
+ {
+  "id": "selector",
+  "says": "the code has the submitRounds entry point",
+  "status": "ok",
+  "found": "0xa653e51e present"
+ },
+ {
+  "id": "ec-gas",
+  "says": "the signature check is a STATICCALL to 0x01 that is given GAS, so no gas amount is fixed",
+  "status": "ok",
+  "found": "present in 14,927 bytes"
+ },
+ {
+  "id": "tx",
+  "says": "a real submission to this proxy succeeded as sent",
+  "status": "ok",
+  "found": "block 26,288,922, to 0x2530b7a34d070c079ca05a4357dfa48887c76c70, succeeded"
+ },
+ {
+  "id": "round",
+  "says": "the submission recorded a round",
+  "status": "ok",
+  "found": "1 logs in blocks 26,288,922 to 26,288,922, the last in block 26,288,922"
+ },
+ {
+  "id": "log",
+  "says": "the submission's log carries the digest 0x5654b98f\u2026",
+  "status": "ok",
+  "found": "1 logs in blocks 26,288,922 to 26,288,922, the last in block 26,288,922"
+ },
+ {
+  "id": "recovers",
+  "says": "the submission's signature recovers the reporter 0x840128d4\u202631e1",
+  "status": "ok",
+  "found": "0x000000000000000000000000840128d46e23ccc5786840798a87db42461131e1"
+ },
+ {
+  "id": "reporter",
+  "says": "the reporter stored before the transaction is the address the signature recovers",
+  "status": "ok",
+  "found": "0x840128d46e23ccc5786840798a87db42461131e1"
+ },
+ {
+  "id": "sig-ok",
+  "says": "the submission's own calldata passes at the block before",
+  "status": "ok",
+  "found": "0x"
+ },
+ {
+  "id": "sig-bad",
+  "says": "the same call with a signature from another key over the same digest reverts",
+  "status": "ok",
+  "found": "reverted (eth_call: {'message': 'execution reverted', 'data': '0xc27d68ba', 'code': 3})"
+ },
+ {
+  "id": "rep-eoa",
+  "says": "the reporter has no code, so the recovery still returns it after the change",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "sender-eoa",
+  "says": "the submission's sender has no code and sets its own gas limit",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "state",
+  "says": "the reporter is set and the pause byte above it is clear at the block",
+  "status": "ok",
+  "found": "0x00000000000000000001d300840128d46e23ccc5786840798a87db42461131e1"
+ },
+ {
+  "id": "eip",
+  "says": "the change charges 3,100 more for a cold recovery, 6,100 against 3,000",
+  "status": "skip",
+  "found": "a written record, not re-run"
+ }
+]

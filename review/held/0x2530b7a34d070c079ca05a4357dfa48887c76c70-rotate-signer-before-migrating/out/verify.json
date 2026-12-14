@@ -1,0 +1,12 @@
+{
+ "verdict": "accept",
+ "class": "",
+ "reason": "Every claim holds at block 26,438,999: the proxy runs the oracle, the stored reporter has no code, the real submission passes and the same call reverts when slot 3 names another key, an ERC-1271 account passes, and the guardian can pause, setReporter and unpause.",
+ "notes": [
+  "B",
+  "y"
+ ],
+ "claims": "e970813f6019b2629c9cfffbcc794c00694f91e99cdc87bb1eaf57bc8be2c6e4",
+ "model": "another model, from --prepare",
+ "at": "2026-12-14T06:13:19Z"
+}
