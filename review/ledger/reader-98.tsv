@@ -659,3 +659,8 @@ at	key	who	step	outcome	detail
 2026-12-14T11:47:39Z	signed-shortcut-lost|0xa9e808b8ecbb60bb19abf026b5b863215bc4c134	reader-98	file	re-rated	findings/cyberagreementregistry-a9e808b8-signed-shortcut-lost.md
 2026-12-14T11:47:39Z	signed-shortcut-lost|0xef20685fbacf651b82d17972e6b8f6ecf3a5f283	reader-98	file	re-rated	findings/risingpegstrategy-ef20685f-signed-shortcut-lost.md
 2026-12-14T11:47:39Z	signed-shortcut-lost|0xf03387d8d0ff326ab586a58e0ab4121d106147df	reader-98	file	re-rated	findings/unbuttontoken-f03387d8-signed-shortcut-lost.md
+2026-12-14T12:29:30Z	signed-shortcut-lost|0x8a13f32e2a556830f3a5e97a96ae941abfcb1d5c	reader-98	take		
+2026-12-14T12:33:33Z	signed-shortcut-lost|0x8a13f32e2a556830f3a5e97a96ae941abfcb1d5c	a-8a13f32e	author	finding	candidate INFORMATIONAL PQ-19 as eelftoken-8a13f32e-signed-shortcut-lost
+2026-12-14T12:35:45Z	signed-shortcut-lost|0x8a13f32e2a556830f3a5e97a96ae941abfcb1d5c	r-8a13f32e	refuter	agree	
+2026-12-14T12:35:59Z	signed-shortcut-lost|0x8a13f32e2a556830f3a5e97a96ae941abfcb1d5c	reader-98	reader	re-rated	Added row (ELF token proxy running 0x481c8025): permit and delegateBySig are ECDSA-only, direct approve and delegate open; INFORMATIONAL notice, candidate with one question. The refuter agrees.
+2026-12-14T12:36:05Z	signed-shortcut-lost|0x8a13f32e2a556830f3a5e97a96ae941abfcb1d5c	reader-98	file	re-rated	findings/eelftoken-8a13f32e-signed-shortcut-lost.md
