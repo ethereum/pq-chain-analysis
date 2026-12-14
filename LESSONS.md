@@ -28,8 +28,9 @@ and disclosure").
 ## 2026-12-14: showing what ERC-1271 receives, with state overrides (#1974, #1030)
 
 - Tried: settling "ERC-1271 gets the full signature" (the ruling on #1030) by calls with a stub signer in a state
-  override, by lanes reader-85 (@parithosh) and reader-87 (7653); and resolving signed entry points with heimdall.
-- Scope: the rows held for #1030, and lanes reader-85 and reader-87.
+  override, by task #1974 and lanes reader-41 and reader-68 (@parithosh, #2301) and lane reader-87 (7653); and
+  resolving signed entry points with heimdall.
+- Scope: the rows held for #1030, task #1974, and lanes reader-41, reader-68 and reader-87.
 - Yield: a stub that returns `0x1626ba7e` only when CALLDATASIZE is `0xc4` shows that the checker passes the full
   65-byte signature. The stub must RETURN the value (`…600052 60206000f3`): `602060006000f3` returns zero bytes and
   reads as a refusal. The gateway refuses `cast call` with state overrides, because cast asks `eth_getCode` at
