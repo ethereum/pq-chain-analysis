@@ -2,7 +2,7 @@
 id: optimismportal2-7f82f57f-kailua-blob-opening
 format: 2
 title: MegaETH withdrawals can stall on a forged Kailua blob opening
-status: candidate
+status: confirmed
 severity: LOW
 justification: A forged opening faults honest proposals; the guardian can already switch to the registered permissioned game.
 category: classical-exposure
@@ -157,12 +157,36 @@ checks:
   has: "revert VanguardError(address(tournament.parentGame()));"
   says: "anyone but the vanguard is refused while its advantage lasts"
   for: [what, notes]
+- id: permissioned-proposer
+  call: "0xb2e4d20ecf58f2ce6a8d3bf0c982c2c77be42152"
+  fn: proposer()(address)
+  is: "0x6644d495d22b0d25e904098d61520c95befc8ec5"
+  says: "the registered permissioned game names the same proposer as the Kailua vanguard, so a switch leaves a working proposer"
+  for: [justification, action]
+- id: guardian-threshold
+  call: "0xb2a9eb0c7b729c3ec704e843ef260084b3cae67f"
+  fn: getThreshold()(uint256)
+  is: 1
+  says: "the guardian Safe acts on one signature"
+  for: [justification, notes]
+- id: guardian-owner
+  call: "0xb2a9eb0c7b729c3ec704e843ef260084b3cae67f"
+  fn: getOwners()(address[])
+  is: ["0x0a383ff8387cf07315f476d1686e95b1a97adc97"]
+  says: "its one owner, an account with no code, is the one known operator who switches the game type"
+  for: [justification, notes]
 sources:
 - who: "skylenet:T-01a274d6-a249-76c4-a28a-403a444228aa"
   date: 2026-12-14
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "misilva73:be0f9cfd-4db2-4f1f-9a15-9b1349508c67, Claude"
+  date: 2026-12-14
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, claude-sonnet-5-5: Source and checks back every claim: proveTrailFault (KailuaTournament:567-611) faults on one 0x0a opening, status set once (219-226), vanguard gate (Treasury 367-373); no void or duplicate found."
+  claims: "8de9570a19e8503a66155b23dfb542dd723056938f5cc95b29bcbbc0ea5f2bd2"
 related: [preimageoracle-70a3e311-fault-proof-blob-opening, onestepproverhostio-a07cd154-fault-proof-blob-opening]
 ---
 
@@ -189,7 +213,10 @@ The portal (proxy of OptimismPortal2 0x55400445) proves withdrawals only on game
 - Value: what the portal holds (1,849.80 ETH and one priced token), users' deposits.
 - Other Kailua copies: BOB and Ronin register type 1337 but respect type 1; SOON's portal uses an output oracle.
 
+- Second reading (#2690): the guardian Safe is 1 of 1, owner 0x0a383ff8 (no code); the permissioned game's proposer is the vanguard 0x6644d495, so a switch to type 1 keeps a proposer. Rating LOW holds: one known operator changes a setting.
+
 ### History
 
 - 2026-12-14: scaffolded by tools/new_finding.py at block 26628000.
 - 2026-12-14: reported for #2635; address and rating LOW per the lead's ruling on #2635 (one known operator switches to the registered permissioned game).
+- 2026-12-14: confirmed by a second reader (#2690); permissioned proposer and guardian Safe owners added as checks; LOW kept.
