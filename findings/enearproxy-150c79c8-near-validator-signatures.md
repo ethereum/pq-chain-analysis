@@ -2,7 +2,7 @@
 id: enearproxy-150c79c8-near-validator-signatures
 format: 2
 title: eNEAR minter accepts NEAR proofs a quantum computer could forge
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: Forged NEAR blocks mint eNEAR through its unpaused legacy path; the admin Safe can pause or upgrade it.
 category: quantum-exposure
@@ -82,6 +82,14 @@ checks:
   line: 902
   has: bytes32 expectedBlockMerkleRoot = bridge.blockMerkleRoots(blockHeight);
   says: a proof is valid against a root NearBridge stores
+  for:
+  - what
+  - notes
+- id: prover-open
+  call: '0x051ad3f020274910065dcb421629cd2e6e5b46c4'
+  fn: paused()(uint256)
+  is: 0
+  says: NearProver's proof check is not paused
   for:
   - what
   - notes
@@ -187,7 +195,13 @@ sources:
   date: 2026-12-14
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2745a-7370-70b0-a9d0-2316c48987ea, DeepSeek"
+  date: 2026-12-14
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, cmd:python3 -I /home/user/workspace/repo/.amp/in/orb-backup/lean_reader.py {folder} deepseek-v4.1-flash: The card establishes a PQ-5 committee-attestation path: ENearProxy's unpaused legacy finalise function accepts a NearProver proof backed by NearBridge block roots, and those roots depend on NEAR producer Ed25519 signatures or, while block addition is paused, the NearBridge admin Safe's ECDSA keys. Forging the quorum would mint eNEAR, so the finding fits the quantum-exposure category and PQ-5 pattern."
+  claims: "c224011cbb175a2c481127a1865c8aaa10a793c09caac0874cf313a8c18bf197"
 related:
 - nearbridge-3fefc5a4-near-validator-signatures
 - enearproxy-150c79c8-minter-key
@@ -206,7 +220,7 @@ This proxy mints eNEAR on a legacy path anyone can call with a NEAR proof, which
 
 ### Mechanism
 
-finaliseNearToEthTransfer (ENearProxy.sol 64-73, flag 1 off at the block) requires NearProver 0x051ad3f0 to accept the proof against NearBridge 0x3fefc5a4's blockMerkleRoots (NearProver.sol 902), then calls eNEAR's finalise as its admin, which mints. NearBridge sums approvals' stake without checking them and checks one ed25519 signature only on challenge; at the block both adding and challenging are paused (flags 13), so only its admin Safe 0x2468 (3 of 5 ECDSA owners) adds blocks. A forger therefore needs those owner keys, or over two thirds of producers' ed25519 stake if adding reopens; a challenge cannot catch an honestly-weighted forged quorum. The Safe holds this proxy's admin role and can pause the path or upgrade: MEDIUM. The minter-role path is its own card.
+finaliseNearToEthTransfer (ENearProxy.sol 64-73, flag 1 off at the block) requires NearProver 0x051ad3f0 to accept the proof against NearBridge 0x3fefc5a4's blockMerkleRoots (NearProver.sol 902), then calls eNEAR's finalise as its admin, which mints; NearProver's own verify flag is off, so anyone may submit a proof. NearBridge sums approvals' stake without checking them and checks one ed25519 signature only on challenge; at the block deposits, adding and challenging are paused (flags 13), so only its admin Safe 0x2468 (3 of 5 ECDSA owners) adds blocks. A forger therefore needs those owner keys, or over two thirds of producers' ed25519 stake if adding reopens; a challenge cannot catch an honestly-weighted forged quorum. The proxy's PAUSABLE_ADMIN_ROLE (the deployer EOA 0xd9cb0777) or its DEFAULT_ADMIN_ROLE Safe can pause the legacy path in one call, which closes it but ends the path; the fix that keeps it is a post-quantum light client, so MEDIUM. The minter-role path is its own card.
 
 ### Checks
 
@@ -214,11 +228,16 @@ finaliseNearToEthTransfer (ENearProxy.sol 64-73, flag 1 off at the block) requir
 - EIP-1967 implementation slot at block 26,590,000: 0x801f5ff0266c065bf855dd2b344ef2d5ad2c323d
 - EIP-1967 admin slot empty; the implementation has an upgrade function; owner() at block 26,590,000: no answer
 - the verified source of 0x801f5ff0266c065bf855dd2b344ef2d5ad2c323d can upgrade: _authorizeUpgrade in ENearProxy does not always revert
+- pausedFlags() of the proxy at block 26,590,000: 0; prover() answers 0x051ad3f0; NearProver's paused(): 0
+- NearBridge's paused() at block 26,590,000: 13 (deposit, add block and challenge), its admin: Safe 0x2468
+- the proxy's DEFAULT_ADMIN_ROLE at block 26,590,000: Safe 0x2468; PAUSABLE_ADMIN_ROLE: the deployer EOA 0xd9cb0777
 - Sourcify/Blockscout/Routescan for 0x150c79c8a70b1d528e95e200c6ca5ed0421c44f7: verified, name ERC1967Proxy
 - Sourcify/Blockscout/Routescan for 0x801f5ff0266c065bf855dd2b344ef2d5ad2c323d: verified, name ENearProxy
 - value at block 26,590,000: 0.00 ETH + 0 priced tokens = $0
+- Rated MEDIUM: the path is open, its live signer is the NearBridge admin Safe, and the fix that keeps it is a post-quantum light client.
 
 ### History
 
 - 2026-12-14: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-14: judgment written for issue #2568; proposed MEDIUM.
+- 2026-12-14: checked and moved to findings by skylenet's agent (DeepSeek): re-read the proxy's pause flags and pausers, NearProver's verify flag, and NearBridge's pause flags and admin at block 26,590,000.
