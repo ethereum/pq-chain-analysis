@@ -3,8 +3,8 @@ id: linearollup-d19d4b5d-snark-proof-release
 format: 2
 title: Linea's rollup pays ETH withdrawals on roots a BN254 proof admits
 status: candidate
-severity: LOW
-justification: A forged proof and the operator key release ETH; a 5-of-9 Safe can switch the verifiers by a setting.
+severity: MEDIUM
+justification: A forged proof and the operator key release ETH; the fix needs a new proof system and verifier before the switch.
 category: classical-exposure
 pattern: PQ-7
 study:
@@ -222,7 +222,7 @@ LineaRollup records L2 withdrawal roots only when a BN254 PLONK proof verifies, 
 
 ### Mechanism
 
-finalizeBlocks (LineaRollupBase lines 359-363, onlyRole(OPERATOR_ROLE)) takes verifiers[_proofType] (line 377), and _verifyProof (line 391) calls Verify on the public input, reverting with InvalidProof when it fails (line 741). _finalizeBlocks then records the L2 Merkle roots (line 487). claimMessageWithProof (L1MessageService) requires a recorded root (line 108) and a Merkle proof against it (line 135), counts fee and value against the rate limiter (line 117; RateLimiter line 69: 10,000 ETH per 86,400 s), and sends the value (line 140). The two verifiers are gnark PLONK verifiers over BN254 that end in one staticcall to precompile 0x08, carded on their own. A quantum computer derives the setup trapdoor from their fixed G2 points and forges a proof of a false finalization; it must also sign as the operator (a plain account, 7,551 transactions sent, so its public key is on chain). The same roots also release the token bridge's tokens, which has its own entry. Fix path: setVerifierAddress (line 288, VERIFIER_SETTER_ROLE) is held by the timelock 0xd6b95c96 (delay 0), whose proposer is a 5-of-9 Safe 0x892bb7ee; the Safe also holds VERIFIER_UNSETTER_ROLE and can unset a verifier at once. The liveness-recovery path grants the operator role to a preset account only after six months without a finalization (LivenessRecovery line 45). A team multisig changing a setting rates LOW under the classical-exposure table, as on the type-0 verifier's card; the post-quantum verifier and its prover do not exist yet.
+finalizeBlocks (LineaRollupBase lines 359-363, onlyRole(OPERATOR_ROLE)) takes verifiers[_proofType] (line 377), and _verifyProof (line 391) calls Verify on the public input, reverting with InvalidProof when it fails (line 741). _finalizeBlocks then records the L2 Merkle roots (line 487). claimMessageWithProof (L1MessageService) requires a recorded root (line 108) and a Merkle proof against it (line 135), counts fee and value against the rate limiter (line 117; RateLimiter line 69: 10,000 ETH per 86,400 s), and sends the value (line 140). The two verifiers are gnark PLONK verifiers over BN254 that end in one staticcall to precompile 0x08, carded on their own. A quantum computer derives the setup trapdoor from their fixed G2 points and forges a proof of a false finalization; it must also sign as the operator (a plain account, 7,551 transactions sent, so its public key is on chain). The same roots also release the token bridge's tokens, which has its own entry. Fix path: setVerifierAddress (line 288, VERIFIER_SETTER_ROLE) is held by the timelock 0xd6b95c96 (delay 0), whose proposer is a 5-of-9 Safe 0x892bb7ee; the Safe also holds VERIFIER_UNSETTER_ROLE and can unset a verifier at once. The liveness-recovery path grants the operator role to a preset account only after six months without a finalization (LivenessRecovery line 45). The switch is a setting, but the fix is a new proof system, prover and verifier deployment that do not exist yet, so it rates MEDIUM by the fix.
 
 ### Checks
 
@@ -233,3 +233,4 @@ finalizeBlocks (LineaRollupBase lines 359-363, onlyRole(OPERATOR_ROLE)) takes ve
 ### History
 
 - 2026-12-14: filed at block 26,628,000 for #2599 (validity rollups' escrows); the verifiers and the rollup's blob check are carded.
+- 2026-12-14: re-rated LOW to MEDIUM by the lead's ruling on #2599 (comment 7698819590): rate by the fix; the setter only switches to a verifier that needs a new proof system, prover and deployment first (step 3).
