@@ -134,6 +134,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: mint (EzzyBrezzy.sol:138-148) compares whiteListSigningAddress to the bare recover in PRESALE; setWhiteListSigningAddress (l.59) is onlyOwner; state()=0 is CLOSED (enum l.42, require l.54)."
   claims: "c3aa4da2f28e36ec6b5da8f4d6181b942295233ae6d9f7d64c21b754674d765a"
+- who: "parithosh:01a25f3a-cd7a, Zhipu (GLM)"
+  date: 2026-12-14
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All ten checks re-ran clean at block 26438999. I read mint at lines 138-148 in full: the buyer's address is packed into an Ethereum signed message, recovered with bare ecrecover, and the recovered address must equal the stored whiteListSigningAddress; there is no ERC-1271 branch. If that signing account takes real code, recovery stops counting and presale buyers are refused. The signer 0xc429...9d7 holds no code and has sent 6 transactions, so the key is live and the notice is forward-looking. The sale is closed at the block (state 0, mint requires state != CLOSED) and the owner 0x943d...b7e is nonzero with setWhiteListSigningAddress onlyOwner, so the fix is a simple setting before the sale reopens. Nothing is taken or locked. INFORMATIONAL migration-notice fits PQ-17."
+  claims: "c3aa4da2f28e36ec6b5da8f4d6181b942295233ae6d9f7d64c21b754674d765a"
 related: []
 ---
 

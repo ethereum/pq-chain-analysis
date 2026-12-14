@@ -129,6 +129,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: _Signer is assigned only in the constructor (Tao.sol:1669); _isVerifiedIdentity (1733-1735) uses ecrecover alone, with no ERC-1271 branch; status()==2 (PreSaleMint); signer has no code."
   claims: "52ce260ac04fbe432680b8c889103b751e32d72c4213cf61253099c281c069dd"
+- who: "parithosh:01a25f3a-cd7a, Zhipu (GLM)"
+  date: 2026-12-14
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim holds: _isVerifiedIdentity recovers with ecrecover and returns signer == _Signer (lines 1733-1735), status is 2 (PreSaleMint) so the presale is open, and the stored signer 0x4f12f4c8 has no code and nonce 0. The signer cannot be replaced: _Signer is written only in the constructor (line 1669) and no setter exists (grep over the verified source)."
+  claims: "52ce260ac04fbe432680b8c889103b751e32d72c4213cf61253099c281c069dd"
 related: []
 ---
 
