@@ -1,0 +1,86 @@
+[
+ {
+  "id": "name",
+  "says": "the collection the proxy runs is named CUBEING",
+  "status": "ok",
+  "found": "CUBEING"
+ },
+ {
+  "id": "phases",
+  "says": "phase 0 is a closed window that demanded a signature and minted 14",
+  "status": "ok",
+  "found": "(1642777200, 1642928400, 0, 1, 100, 14, True, False)"
+ },
+ {
+  "id": "phases-2",
+  "says": "the last phase has closed and does not demand a signature now",
+  "status": "ok",
+  "found": "(1674489600, 1690128000, 150000000000000000, 0, 550, 0, False, False)"
+ },
+ {
+  "id": "signer",
+  "says": "the stored signer is one address, kept in storage",
+  "status": "ok",
+  "found": "0x8860293eda844b03123e640e3f9711afccec6acf"
+ },
+ {
+  "id": "signer-eoa",
+  "says": "the signer is an account with no code, so it could take code later",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "owner",
+  "says": "the owner that can replace the signer is one address",
+  "status": "ok",
+  "found": "0x73c2e7d81b7cdcdbbcce08352bd5ee16c9b15f0f"
+ },
+ {
+  "id": "owner-eoa",
+  "says": "the owner is an account with no code, so a live key holds it",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "setsigner-other",
+  "says": "setSigner refuses every caller except the owner",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted: Ownable: caller is not the owner', 'data': '0x08c379a00000000000000000000000000000000000000000000000000000)"
+ },
+ {
+  "id": "setsigner-owner",
+  "says": "the owner's setSigner call goes through, so it can replace the signer",
+  "status": "ok",
+  "found": "0x"
+ },
+ {
+  "id": "mint-closed",
+  "says": "no phase is open, so mint stops before any signature is read",
+  "status": "ok",
+  "found": "reverted (eth_call: {'message': 'execution reverted: No valid phase', 'data': '0x08c379a0000000000000000000000000000000000000000000000000000000000000002000000000000000000)"
+ },
+ {
+  "id": "sig-required",
+  "says": "with the last phase open and its signature byte set, a valid signature by another key is refused",
+  "status": "ok",
+  "found": "reverted (eth_call: {'data': '0x08c379a00000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000e49)"
+ },
+ {
+  "id": "sig-skipped",
+  "says": "the same call with the signature byte clear reaches the price check, so no signature was read",
+  "status": "ok",
+  "found": "reverted (eth_call: {'data': '0x08c379a00000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000001c4d)"
+ },
+ {
+  "id": "phase2-end",
+  "says": "the owner can move the last phase's end into the future, reopening it",
+  "status": "ok",
+  "found": "0x"
+ },
+ {
+  "id": "phase0-end",
+  "says": "phase 0's end cannot pass phase 1's start, so phase 0 can never reopen",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted: Invalid timestamp between the phase', 'data': '0x08c379a00000000000000000000000000000000000000000000000000)"
+ }
+]
