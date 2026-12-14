@@ -2,7 +2,7 @@
 id: peggedtokenbridge-16365b45-signer-quorum
 format: 2
 title: Celer's pegged-token bridge mints on keys a quantum computer could forge
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: Forged SGN signatures mint unbacked pegged tokens; no upgrade exists, so the fix is a new bridge.
 category: quantum-exposure
@@ -197,6 +197,41 @@ checks:
   says: the AELIN pegged token's cap is five tokens per epoch
   for:
   - notes
+- id: gov
+  source: '0xf380166f8490f24af32bf47d1aa217fba62b6575'
+  file: contracts/governed-owner/SimpleGovernance.sol
+  line: 10
+  has: contract SimpleGovernance {
+  says: the Bridge's owner runs Celer's SimpleGovernance vote code
+  for:
+  - notes
+- id: aelin-bridgecap
+  call: '0xa9c125bf4c8bb26f299c00969532b66732b1f758'
+  fn: bridges(address)(uint256,uint256)
+  args:
+  - '0x16365b45eb269b5b5dacb34b4a15399ec79b95eb'
+  is:
+  - '115792089237316195423570985008687907853269984665640564039457584007913129639935'
+  - '5247297222335790557'
+  says: the AELIN token lets this bridge mint up to the maximum, so the token's own cap bounds nothing
+  for:
+  - notes
+- id: aelin-owner
+  call: '0xa9c125bf4c8bb26f299c00969532b66732b1f758'
+  fn: owner()(address)
+  is: '0xf380166f8490f24af32bf47d1aa217fba62b6575'
+  says: the AELIN token is owned by the same SimpleGovernance
+  for:
+  - notes
+- id: aelin-threshold
+  call: '0x16365b45eb269b5b5dacb34b4a15399ec79b95eb'
+  fn: delayThresholds(address)(uint256)
+  args:
+  - '0xa9c125bf4c8bb26f299c00969532b66732b1f758'
+  is: '3000000000000000000'
+  says: an AELIN mint above three tokens waits for the delay
+  for:
+  - notes
 - id: docs
   ref: https://github.com/celer-network/cBridge-docs-gh/blob/e2a6f9a236556638dfc0e73a4d82403d17f6ba72/reference/contract-addresses.md
   says: Celer's own docs list this address as its pegged-token bridge on Ethereum
@@ -207,7 +242,13 @@ sources:
   date: 2026-12-14
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a26d95-246f-7196-9e3e-daa632da0b73, Claude (Anthropic)"
+  date: 2026-12-14
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: mint calls the immutable sigsVerifier, Bridge 0x5427fefa, whose Signers recover ECDSA over a two-thirds power quorum, then mints the request's token; the AELIN token caps this bridge at the maximum"
+  claims: "ec92edb1e6b3398a8ab7fdacb29dc445f59cc7dae72a10870d6eb1c94bbe091b"
 related:
 - bridge-5427fefa-signer-quorum
 - originaltokenvault-b37d31b2-signer-quorum
@@ -235,13 +276,13 @@ mint(_request, _sigs, _signers, _powers) builds the domain keccak256(chainid, th
 - eth_getCode at block 26,620,000: 10,983 bytes; EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not a clone; no DELEGATECALL, no upgrade selector
 - sigsVerifier() at the block: 0x5427fefa711eff984124bfbb1ab6fbf5e3da1820
 - signer set: the SignersUpdated event at block 26,616,918 lists 12 signers whose powers sum to 1,523,786,617,104,638,666,400,122,309; their keccak256 over the padded arrays equals ssHash 0x03162f941ef6ebe5fe83e505c304263662902594b92ed9a4fbab4c1986a1be57 read at the block, so a forged quorum needs over 1,015,857,744,736,425,777,600,081,540 of that power, which the five largest keys alone reach
-- the Bridge's owner is SimpleGovernance 0xf380166f, five voters with a 60 per cent quorum over a one-day window; noticePeriod 604,800 seconds and resetTime at its maximum, so no reset is pending
-- delays: delayPeriod 21,600 seconds and epochLength 21,600 seconds; the AELIN pegged token's cap is five tokens per epoch with a threshold of three
+- the Bridge's owner is SimpleGovernance 0xf380166f; noticePeriod 604,800 seconds and resetTime at its maximum, so no reset is pending
+- delays: delayPeriod 21,600 seconds and epochLength 21,600 seconds; the AELIN pegged token's cap is five tokens per epoch with a threshold of three; the AELIN token's own cap on this bridge's mints is the maximum, so only the epoch cap bounds a forged mint
 - value at the block: no ETH and no priced tokens; the pegged tokens it mints are not priced, and the tool's $0 is its holdings only
-- the Bridge's caps at the block, for scale: 500,000 USDT, 500,000 USDC and 200 WETH per six-hour epoch, with thresholds at 450,000, 450,000 and 150
 - Separate issues on the verifier: the Bridge's own card and the two vaults' cards, named in related
 - Rated MEDIUM: the verifier cannot be changed, so the fix is a new deployment that minters and users move to
 
 ### History
 
 - 2026-12-14: scaffolded by tools/new_finding.py at block 26620000 and written from the checks above.
+- 2026-12-14: confirmed for #2633: the tokens' own bridge caps, delay thresholds and owners read; MEDIUM kept.

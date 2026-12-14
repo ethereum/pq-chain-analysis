@@ -150,6 +150,13 @@ checks:
   for:
   - what
   - evidence-2
+- id: nft-paused
+  call: '0xfc6b18d694f2d137db762b152736ba098f9808d9'
+  fn: paused()(bool)
+  is: false
+  says: the NFT bridge is not paused
+  for:
+  - notes
 - id: signers
   logs: '0x5427fefa711eff984124bfbb1ab6fbf5e3da1820'
   topic: '0xf126123539a68393c55697f617e7d1148e371988daed246c2f41da99965a23f8'
@@ -208,7 +215,13 @@ sources:
   date: 2026-12-14
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a26d95-246f-7196-9e3e-daa632da0b73, Claude (Anthropic)"
+  date: 2026-12-14
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: executeMessage verifies through Bridge 0x5427fefa's verifySigs (MessageBusReceiver 225) and calls the receiver the message names; the proxy admin has no owner, so the verifier stays"
+  claims: "ac3dfc85ef0bcff3bbac8083262cc9345bbcba2177486736655ea179849ddcbf"
 related:
 - bridge-5427fefa-signer-quorum
 - peggedtokenbridge-16365b45-signer-quorum
@@ -229,20 +242,24 @@ Celer's MessageBus hands a message to the app it names once the SGN's weighted s
 
 ### Mechanism
 
-executeMessage(_message, _route, _sigs, _signers, _powers) computes a message id over (type, sender, receiver, srcChainId, srcTxHash, chainid, message), requires it unexecuted, marks it pending, and calls IBridge(liquidityBridge).verifySigs over (domain, messageId) — the Bridge 0x5427fefa's weighted ECDSA check — then calls _route.receiver with executeMessage(address,uint64,bytes,address), passing _route.sender, _route.srcChainId, the message and msg.sender. executeMessageWithTransfer and executeMessageWithTransferRefund use the same check over a transfer id that the Bridge, a vault or a pegged bridge must already have recorded, then call the receiver with the transfer fields. The bus keeps the five bridge addresses in storage.
+executeMessage(_message, _route, _sigs, _signers, _powers) computes a message id over (type, sender, receiver, srcChainId, srcTxHash, chainid, message), requires it unexecuted, marks it pending, and calls IBridge(liquidityBridge).verifySigs over (domain, messageId) — the Bridge 0x5427fefa's weighted ECDSA check — then calls _route.receiver with executeMessage(address,uint64,bytes,address), passing _route.sender, _route.srcChainId, the message and msg.sender. executeMessageWithTransfer and executeMessageWithTransferRefund use the same check over a transfer id that the Bridge, a vault or a pegged bridge must already have recorded, then call the receiver with the transfer fields.
 
 ### Checks
 
 - proxy: implementation 0x479ec366 (verified MessageBus), EIP-1967 admin slot 0x520d8126, a ProxyAdmin whose owner() answers zero, so no upgrade is live
-- owner(): 0x606d8cfd (MessageBusOwner), whose external proposals are only setFeePerByte/setFeeBase and setPreExecuteMessageGasUsage, and whose execution must match the hash a proposal created; params ActivePeriod 86,400 seconds and QuorumThreshold 60
+- owner(): 0x606d8cfd (MessageBusOwner), whose external proposals are only setFeePerByte/setFeeBase and setPreExecuteMessageGasUsage, and whose execution must match the hash a proposal created
 - liquidityBridge() 0x5427fefa, pegBridge() 0x16365b45, pegBridgeV2() 0x52e4f244, pegVault() 0xb37d31b2, pegVaultV2() 0x7510792a
 - signer set: the SignersUpdated event at block 26,616,918 lists 12 signers whose powers sum to 1,523,786,617,104,638,666,400,122,309; their keccak256 over the padded arrays equals ssHash 0x03162f941ef6ebe5fe83e505c304263662902594b92ed9a4fbab4c1986a1be57 read at the block, so a forged quorum needs over 1,015,857,744,736,425,777,600,081,540 of that power, which the five largest keys alone reach
-- the Bridge's owner is SimpleGovernance 0xf380166f, five voters with a 60 per cent quorum over a one-day window; noticePeriod 604,800 seconds and resetTime at its maximum
-- Celer's NFT bridge 0xfc6b18d6 has messageBus() = this address, is not paused, and holds no NFTs or tokens at the block; its executeMessage releases a locked NFT or calls bridgeMint to the user the message names, after checking sender == destBridge[srcChid]
+- the Bridge's owner is SimpleGovernance 0xf380166f; noticePeriod 604,800 seconds and resetTime at its maximum
+- Celer's NFT bridge 0xfc6b18d6 has messageBus() = this address and is not paused (nft-paused); an explorer lead shows no NFT ever moved to or from it; its executeMessage releases a locked NFT or calls bridgeMint to the user the message names, after checking sender == destBridge[srcChid]
 - value at the block: 1e-07 WETH and no other priced token; the tool's $0 is its holdings, and the escrow basis is what a forged message can release in the apps
-- the apps that act on message-only messages can repoint through setMessageBus, which the NFT bridge's MessageBusAddress keeps for its owner
 - Rated MEDIUM: the bus cannot switch the verifier it calls, so the fix is a new bus that the apps point at, not a setting here
 
 ### History
 
 - 2026-12-14: scaffolded by tools/new_finding.py at block 26620000 and written from the checks above.
+- 2026-12-14: checked for #2633: every claim holds at the block; kept a candidate: no app found that releases or mints value on a forged message-only message.
+
+### Questions
+
+- Which app on Ethereum releases or mints value on a message-only message from this bus? Celer's NFT bridge is the one found, and it holds nothing; messages with a transfer need a transfer the Bridge already recorded, which the Bridge's card covers. This decides whether a forged message here loses funds.
