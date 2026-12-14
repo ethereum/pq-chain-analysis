@@ -2,7 +2,7 @@
 id: agglayerbridge-2a3dd3eb-snark-proof-release
 format: 2
 title: Polygon's shared bridge pays claims on exit roots a BN254 proof admits
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: A forged proof for one chain can drain every chain's deposits; the fix is a new verifier set through a timelock.
 category: classical-exposure
@@ -37,7 +37,13 @@ sources:
   date: 2026-12-14
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a26d95-1c32-75d0-b6c0-99ee58636d99, Claude (Anthropic)"
+  date: 2026-12-14
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: claimAsset pays against a global exit root the manager posts only after rollup.verifier.verifyProof (AgglayerManager 1263-1266); rollups 8, 13, 15 use fflonk 0x9b9671db with a 0x08 call"
+  claims: "fca48c6c7c575e2a5b8c62a192c0073be4e68ce43ffbc86c928acc88754f3c4f"
 related:
 - fflonkverifier-12-9b9671db-fflonk-bn254-proof
 - fflonkverifier-0775e113-fflonk-verifier
@@ -123,6 +129,27 @@ checks:
   is: ["0x78253e2e6120164bd826668a4c96db20f78a94c9", 31415, "0x9b9671db83cfcb4508bf361942488c5ca2b1286d", 12, "0x800b74cc35bf4a144cf70bc391c77822458509cc0d40d15e8643fc03c513df97", 48194, 46689, 30379, 7, 0, "0x0000000000000000000000000000000000000000000000000000000000000000", "0x0000000000000000000000000000000000000000000000000000000000000000"]
   says: rollup 8 (chain 31415) uses the fflonk verifier 0x9b9671db
   for: [evidence-2]
+- id: rollup-13
+  call: "0x5132a183e9f3cb7c848b0aac5ae0c4f0491b7ab2"
+  fn: rollupIDToRollupDataV2Deserialized(uint32)(address,uint64,address,uint64,bytes32,uint64,uint64,uint64,uint64,uint8,bytes32,bytes32)
+  args: [13]
+  is: ["0x7ff0b5ff6eb8b789456639ac2a02487c338c1789", 752025, "0x9b9671db83cfcb4508bf361942488c5ca2b1286d", 12, "0x96afdf5da5a1c194a421fbef61c229c9f27dbdf1792c9dcad0578afa596f6101", 32477, 32477, 0, 7, 0, "0x0000000000000000000000000000000000000000000000000000000000000000", "0x0000000000000000000000000000000000000000000000000000000000000000"]
+  says: rollup 13 (chain 752025) uses the same fflonk verifier 0x9b9671db
+  for: [notes]
+- id: rollup-15
+  call: "0x5132a183e9f3cb7c848b0aac5ae0c4f0491b7ab2"
+  fn: rollupIDToRollupDataV2Deserialized(uint32)(address,uint64,address,uint64,bytes32,uint64,uint64,uint64,uint64,uint8,bytes32,bytes32)
+  args: [15]
+  is: ["0xb4ceb70e8778a9928fed6ecba1b03706a57b0ce8", 623, "0x9b9671db83cfcb4508bf361942488c5ca2b1286d", 12, "0x0000000000000000000000000000000000000000000000000000000000000000", 1, 0, 0, 7, 0, "0x0000000000000000000000000000000000000000000000000000000000000000", "0x0000000000000000000000000000000000000000000000000000000000000000"]
+  says: and so does rollup 15 (chain 623)
+  for: [notes]
+- id: deposit
+  source: "0x66e0120e3c965552a89acc37b03f762624bac5ad"
+  file: contracts/AgglayerBridge.sol
+  line: 388
+  has: ITokenWrappedBridgeUpgradeable(token).safeTransferFrom(
+  says: bridgeAsset takes a token native to Ethereum from the depositing user into the bridge
+  for: [whose]
 - id: pairing
   bytecode: "0x9b9671db83cfcb4508bf361942488c5ca2b1286d"
   has: "60086107d05a03fa"
@@ -183,14 +210,15 @@ This bridge holds the deposits of every chain on Polygon's rollup manager and pa
 
 ### Mechanism
 
-claimAsset (AgglayerBridge lines 562-574) calls _verifyLeafBridge (line 581), which looks up the global exit root in 0x580bda1e (reverting at line 934 when unknown), checks the Merkle proofs and marks the leaf claimed (line 972), then pays: ETH by call, a token native to Ethereum by safeTransfer from its balance (lines 640-641). AgglayerManager (proxy 0x5132a183, implementation 0x15caf18d) verifyBatchesTrustedAggregator is gated to the trusted aggregator (lines 1156-1165, a plain account), calls rollup.verifier.verifyProof (lines 1263-1266) and pushes the new rollup exit root (lines 1191-1194). Rollups 8, 13 and 15 use FflonkVerifier_12 0x9b9671db, a snarkjs fflonk verifier ending in one call to precompile 0x08. A quantum computer that derives the trapdoor and the aggregator's key settles a false exit root for one of those chains, which then proves claims for any token the bridge holds; nothing caps them per chain. Fix path: the timelock 0xef146245 (3-day delay) holds ADD_ROLLUP_TYPE_ROLE and UPDATE_ROLLUP_ROLE to move rollups to a new verifier (lines 948-953), which needs a new deployment and prover: MEDIUM, as on the verifier's card.
+claimAsset (AgglayerBridge lines 562-574) calls _verifyLeafBridge (line 581), which looks up the global exit root in 0x580bda1e (reverting at line 934 when unknown), checks the Merkle proofs and marks the leaf claimed (line 972), then pays: ETH by call, a token native to Ethereum by safeTransfer from its balance (lines 640-641). AgglayerManager (proxy 0x5132a183, implementation 0x15caf18d) verifyBatchesTrustedAggregator is gated to the trusted aggregator (lines 1156-1165, a plain account), calls rollup.verifier.verifyProof (lines 1263-1266) and pushes the new rollup exit root (lines 1191-1194). Rollups 8, 13 and 15 (chains 31415, 752025 and 623) use FflonkVerifier_12 0x9b9671db, a snarkjs fflonk verifier ending in one call to precompile 0x08. The tokens it holds are users' deposits: bridgeAsset pulls them from the depositor (line 388). A quantum computer that derives the trapdoor and the aggregator's key settles a false exit root for one of those chains, which then proves claims for any token the bridge holds; nothing caps them per chain. Fix path: the timelock 0xef146245 (3-day delay) holds ADD_ROLLUP_TYPE_ROLE and UPDATE_ROLLUP_ROLE to move rollups to a new verifier (lines 948-953), which needs a new deployment and prover: MEDIUM, as on the verifier's card. Against a classical attacker who breaks BN254 but not secp256k1, the trusted aggregator's ECDSA key remains a second barrier: no path lets anyone else post a verified batch.
 
 ### Checks
 
-- Every read is at block 26,628,000: the bridge's emergency state, exit root manager and rollup manager, the manager's implementation slot, rollup 8's data, the pairing call bytes, the aggregator role and its code, the timelock's roles and delay.
+- Every read is at block 26,628,000: the bridge's emergency state, exit root manager and rollup manager, the manager's implementation slot, the data of rollups 8, 13 and 15, the pairing call bytes, the aggregator role and its code, the timelock's roles and delay.
 - The scaffold values the bridge at $18,459,519: 2,983.97 ETH and 37 priced tokens.
 - Not read: which chains' pessimistic routes reach this bridge through the gateway (carded LOW).
 
 ### History
 
 - 2026-12-14: filed at block 26,628,000 for #2599 (validity rollups' escrows); the fflonk verifiers are carded.
+- 2026-12-14: confirmed on #2632: rollups 13 and 15 read on the same verifier, and the deposit path checked for whose; rating MEDIUM as the lead ruled on #2599.

@@ -2,7 +2,7 @@
 id: tokenbridge-051f1d88-snark-proof-release
 format: 2
 title: Linea's token bridge releases tokens on messages a BN254 proof admits
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: A forged proof and the operator key release every token, uncapped; the fix needs a new proof system and verifier.
 category: classical-exposure
@@ -37,7 +37,13 @@ sources:
   date: 2026-12-14
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a26d95-1c32-75d0-b6c0-99ee58636d99, Claude (Anthropic)"
+  date: 2026-12-14
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: completeBridging accepts only LineaRollup delivering from the L2 bridge (TokenBridgeBase 336-337) and pays from its balance (364); roots come from finalizeBlocks after a 0x08 verifier"
+  claims: "e9c2e1e8062004437c4d457c5d6fd3883ef13f95f03e3bdb3c6cf680c17fdb7f"
 related:
 - plonkverifierfull-0b3943f4-bn254-plonk-proof
 - plonkverifierfull-1d930e3f-plonk-verifier-bn254
@@ -64,6 +70,13 @@ checks:
   has: IERC20Upgradeable(_nativeToken).safeTransfer(_recipient, _amount);
   says: a token native to Ethereum is paid out of the bridge's own balance
   for: [what, evidence-1]
+- id: deposit
+  source: "0xf0e003f0de2d583ae28fa8cbf66aa096cdace3ff"
+  file: src/bridging/token/TokenBridgeBase.sol
+  line: 276
+  has: IERC20Upgradeable(_token).safeTransferFrom(msg.sender, escrowAddress, _amount);
+  says: the tokens it holds are pulled from users who bridge them to Linea
+  for: [whose]
 - id: service
   call: "0x051f1d88f0af5763fb888ec4378b4d8b29ea3319"
   fn: messageService()(address)
@@ -202,7 +215,7 @@ This bridge pays out Ethereum tokens when LineaRollup delivers a message from it
 
 ### Mechanism
 
-A withdrawal from Linea reaches this bridge as an L2 message: claimMessageWithProof on LineaRollup (L1MessageService lines 108 and 135) checks a Merkle proof against a root recorded by finalizeBlocks (LineaRollupBase line 487), and calls this bridge with the L2 sender set. completeBridging (TokenBridgeBase lines 326-340) requires msg.sender to be the message service (line 336, MessageServiceBase line 49) and the message's sender to be remoteSender (line 337, MessageServiceBase line 63), then pays a token native to Ethereum from its balance (line 364); a bridged token is minted instead. finalizeBlocks runs only for the operator (line 363) and reverts unless the proof type's verifier accepts (line 741). Both verifiers are gnark PLONK over BN254 ending in one call to precompile 0x08. The rate limiter skips zero-value claims (RateLimiter line 61), and token messages carry no ETH. A quantum computer that derives the setup trapdoor and also signs as the operator (a plain account) finalizes a false root with a message from the L2 bridge's address and takes every token. Fix path: the timelock 0xd6b95c96 (delay 0, proposer a 5-of-9 Safe) holds LineaRollup's VERIFIER_SETTER_ROLE; the switch is a setting, but the fix is a new proof system, prover and verifier deployment first, so it rates MEDIUM by the fix. The bridge's own proxy admin is 0xf5058616, the same as LineaRollup's.
+A withdrawal from Linea reaches this bridge as an L2 message: claimMessageWithProof on LineaRollup (L1MessageService lines 108 and 135) checks a Merkle proof against a root recorded by finalizeBlocks (LineaRollupBase line 487), and calls this bridge with the L2 sender set. completeBridging (TokenBridgeBase lines 326-340) requires msg.sender to be the message service (line 336, MessageServiceBase line 49) and the message's sender to be remoteSender (line 337, MessageServiceBase line 63), then pays a token native to Ethereum from its balance (line 364); a bridged token is minted instead. finalizeBlocks runs only for the operator (line 363) and reverts unless the proof type's verifier accepts (line 741). Both verifiers are gnark PLONK over BN254 ending in one call to precompile 0x08. The rate limiter skips zero-value claims (RateLimiter line 61), and token messages carry no ETH. A quantum computer that derives the setup trapdoor and also signs as the operator (a plain account) finalizes a false root with a message from the L2 bridge's address and takes every token. Fix path: the timelock 0xd6b95c96 (delay 0, proposer a 5-of-9 Safe) holds LineaRollup's VERIFIER_SETTER_ROLE; the switch is a setting, but the fix is a new proof system, prover and verifier deployment first, so it rates MEDIUM by the fix. The bridge's own proxy admin is 0xf5058616, the same as LineaRollup's. The tokens here are users': bridging pulls them from the sender (line 276). Against a classical attacker who breaks BN254 but not secp256k1, the operator's ECDSA key remains a second barrier: only the operator finalizes.
 
 ### Checks
 
@@ -214,3 +227,4 @@ A withdrawal from Linea reaches this bridge as an L2 message: claimMessageWithPr
 
 - 2026-12-14: filed at block 26,628,000 for #2599 (validity rollups' escrows); the verifiers are carded.
 - 2026-12-14: re-rated LOW to MEDIUM by the lead's ruling on #2599 (comment 7698819590): rate by the fix; the setter only switches to a verifier that needs a new proof system, prover and deployment first (step 3).
+- 2026-12-14: confirmed on #2632: the deposit path checked for whose; rating MEDIUM as the lead ruled on #2599.

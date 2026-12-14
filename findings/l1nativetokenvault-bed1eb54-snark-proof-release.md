@@ -2,7 +2,7 @@
 id: l1nativetokenvault-bed1eb54-snark-proof-release
 format: 2
 title: ZKsync's shared vault pays withdrawals proven by forgeable BN254 proofs
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: A forged batch proof drains a chain's share of the vault; ZKsync governance must upgrade to a new proof system.
 category: classical-exposure
@@ -37,7 +37,13 @@ sources:
   date: 2026-12-14
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a26d95-1c32-75d0-b6c0-99ee58636d99, Claude (Anthropic)"
+  date: 2026-12-14
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: bridgeMint pays only via router and nullifier after a message proof against a batch the diamond proved with s.verifier.verify (Executor 296); DualVerifier legs each make a 0x08 call"
+  claims: "e00d64cbbfc661cb6fe77ff73181618cb1121be5b86ef84eed6a3cd69ccc3c47"
 related:
 - dualverifier-5d5d33b1-bn254-batch-proof
 - eraverifierfflonk-870c0a2b-plonk-fflonk-verifier
@@ -151,6 +157,58 @@ checks:
   has: "60085afa"
   says: the PLONK leg calls the BN254 pairing precompile 0x08
   for: [what, evidence-2]
+- id: priority-gate
+  source: "0x826729003e0b35c5343eb5bd19277b86ba2e7710"
+  file: contracts/state-transition/chain-deps/facets/ZKChainBase.sol
+  lines: [94, 95]
+  has: require(msg.sender == priorityModeInfo.permissionlessValidator, Unauthorized(msg.sender));
+  says: in priority mode, the one permissionless validator proves instead of the validators
+  for: [notes]
+- id: priority-allow
+  source: "0x5418e080b7c2cdc00b3bbbbed67fbd401a34ae68"
+  file: contracts/state-transition/chain-interfaces/IAdmin.sol
+  lines: [74, 75]
+  has: 1. The Chain Admin has explicitly enabled the Priority Mode feature.
+  says: priority mode can be activated only after the chain admin has allowed it
+  for: [notes]
+- id: priority-slot
+  source: "0x826729003e0b35c5343eb5bd19277b86ba2e7710"
+  file: contracts/state-transition/chain-deps/ZKChainStorage.sol
+  line: 248
+  has: "/// @dev STORAGE SLOT: 63-64"
+  says: the diamond keeps the priority-mode flags at storage slot 63
+  for: [notes]
+- id: slot-verifier
+  storage: "0x32400084c286cf3e17e7b677ea9583e60a000324"
+  slot: "0xa"
+  is: "0x0000000000000000000000005d5d33b16d9e79d9d9b8196ec760e70a31a44711"
+  says: slot 10 holds the verifier getVerifier returns, so the documented layout holds here
+  for: [notes]
+- id: slot-chainid
+  storage: "0x32400084c286cf3e17e7b677ea9583e60a000324"
+  slot: "0x28"
+  is: "0x0000000000000000000000000000000000000000000000000000000000000144"
+  says: slot 40 holds chain id 324
+  for: [notes]
+- id: slot-vault
+  storage: "0x32400084c286cf3e17e7b677ea9583e60a000324"
+  slot: "0x3d"
+  is: "0x000000000000000000000000bed1eb542f9a5aa6419ff3deb921a372681111f6"
+  says: slot 61 holds this vault, as the layout says
+  for: [notes]
+- id: priority-state
+  storage: "0x32400084c286cf3e17e7b677ea9583e60a000324"
+  slot: "0x3f"
+  is: "0x00000000000000000000e220059bba4684bf2cf0b9e6e5a9df94d9fb90e90000"
+  says: priority mode is neither allowed nor active on chain 324 (both flag bytes zero)
+  for: [notes]
+- id: deposit
+  source: "0x5418e080b7c2cdc00b3bbbbed67fbd401a34ae68"
+  file: contracts/bridge/ntv/NativeTokenVaultBase.sol
+  line: 504
+  has: _token.safeTransferFrom(_from, address(this), _amount);
+  says: a deposit pulls the token from the depositing user into the vault
+  for: [whose]
 - id: tracker
   call: "0xbed1eb542f9a5aa6419ff3deb921a372681111f6"
   fn: l1AssetTracker()(address)
@@ -224,17 +282,17 @@ This vault holds ZKsync chains' ETH and tokens and pays a withdrawal proven agai
 
 - [bridgeMint](https://etherscan.io/address/0x5418e080b7c2cdc00b3bbbbed67fbd401a34ae68#code) pays only for the asset router, which acts only for the [nullifier](https://etherscan.io/address/0x39a847748adfbb3a9de4a401a0f1d90eced3e669#code) once a message proof against a settled batch passes.
 - Chain 324's [diamond](https://etherscan.io/address/0x32400084c286cf3e17e7b677ea9583e60a000324) proves a batch only when its [verifier](https://etherscan.io/address/0x5d5d33b16d9e79d9d9b8196ec760e70a31a44711#code) accepts; both legs end in a BN254 pairing call.
-- The [asset tracker](https://etherscan.io/address/0x27f48ae3cc302b32d174d6e444bd7016da2e2a2f#code) stops a chain's withdrawals at its recorded balance: 35,718 of the vault's 40,337 ETH are chain 324's.
+- The [asset tracker](https://etherscan.io/address/0x27f48ae3cc302b32d174d6e444bd7016da2e2a2f#code) stops a chain's withdrawals at its recorded balance; chain 324's recorded ETH balance is 35,718.
 
 ## Reviewer notes
 
 ### Mechanism
 
-A withdrawal from a ZKsync chain is finalized on L1Nullifier (proxy 0xd7f9f541, implementation 0x39a84774): _finalizeDeposit marks it used, _verifyWithdrawal proves the L2 message with MESSAGE_ROOT.proveL2MessageInclusionShared (lines 552-560, require at 560), then calls L1AssetRouter.finalizeDeposit (line 453). The router (proxy 0x8829ad80, implementation 0x9a6a547a) accepts only the nullifier (line 302) and calls this vault's bridgeMint (onlyAssetRouter, NativeTokenVaultBase line 201). For a token native to L1, _bridgeMintNativeToken debits the chain through L1AssetTracker (L1NativeTokenVault line 329), which reverts above the chain's recorded balance (AssetTrackerBase lines 123-124), then pays from the vault (line 251). The batch roots the message proof uses come from chains' diamonds; chain 324's Executor facet (0x82672900) proves a batch only if s.verifier.verify passes (line 296), and only a validator submits (line 241, onlyValidatorOrPriorityMode). Its verifier 0x5d5d33b1 routes to an fflonk (0x870c0a2b) or PLONK (0x71ef07eb) verifier, each ending in one staticcall to precompile 0x08. A quantum computer that derives the trapdoor from the fixed setup points, and the key of a validator (a pre-quantum account), proves a false batch carrying a withdrawal, and the vault pays it up to that chain's balance. Other ZK chains settling here have their own verifiers and balances. The fix is a chain type manager upgrade, owned by ZKsync's governance contract 0xe30dca30, that sets a post-quantum verifier; that also needs a new prover, so it is an upgrade, not a setting.
+A withdrawal from a ZKsync chain is finalized on L1Nullifier (proxy 0xd7f9f541, implementation 0x39a84774): _finalizeDeposit marks it used, _verifyWithdrawal proves the L2 message with MESSAGE_ROOT.proveL2MessageInclusionShared (lines 552-560, require at 560), then calls L1AssetRouter.finalizeDeposit (line 453). The router (proxy 0x8829ad80, implementation 0x9a6a547a) accepts only the nullifier (line 302) and calls this vault's bridgeMint (onlyAssetRouter, NativeTokenVaultBase line 201). For a token native to L1, _bridgeMintNativeToken debits the chain through L1AssetTracker (L1NativeTokenVault line 329), which reverts above the chain's recorded balance (AssetTrackerBase lines 123-124), then pays from the vault (line 251). The batch roots the message proof uses come from chains' diamonds; chain 324's Executor facet (0x82672900) proves a batch only if s.verifier.verify passes (line 296), and only a validator submits (line 241, onlyValidatorOrPriorityMode). In priority mode one permissionless validator proves instead (ZKChainBase lines 94-95); the chain admin must allow that mode first, and at the block both of its flags at slot 63 are zero, a layout confirmed by slots 10, 40 and 61. The tokens are users' deposits, which the vault pulls from depositors (NativeTokenVaultBase line 504). Its verifier 0x5d5d33b1 routes to an fflonk (0x870c0a2b) or PLONK (0x71ef07eb) verifier, each ending in one staticcall to precompile 0x08. A quantum computer that derives the trapdoor from the fixed setup points, and the key of a validator (a pre-quantum account), proves a false batch carrying a withdrawal, and the vault pays it up to that chain's balance. Other ZK chains settling here have their own verifiers and balances. The fix is a chain type manager upgrade, owned by ZKsync's governance contract 0xe30dca30, that sets a post-quantum verifier; that also needs a new prover, so it is an upgrade, not a setting. Against a classical attacker who breaks BN254 but not secp256k1, a validator's ECDSA key remains a second barrier while priority mode is off.
 
 ### Checks
 
-- Every read is at block 26,628,000: the four EIP-1967 implementation slots (router, nullifier, tracker; the vault's from the scaffold), the router and nullifier wiring, bridgehub getZKChain(324), facetAddress for proveBatchesSharedBridge (selector 0x9271e450), getVerifier, the dual verifier's two legs and their 0x08 pairing call bytes, chain 324's ETH balance in the tracker, the chain type manager's owner and the proxy admin's owner.
+- Every read is at block 26,628,000: implementation slots, router and nullifier wiring, chain 324's diamond, prove facet and verifier legs with their 0x08 bytes, priority-mode slots, chain 324's ETH balance, and the owners.
 - The scaffold values the vault at $84,296,000 (40,336.77 ETH and 29 priced tokens).
 - Ruled out as the holder: chain 324's diamond holds $30 and the legacy ERC20 bridge 0x57891966 holds $9 at the block.
 - Not read: the recorded balances of tokens other than ETH, and the verifiers of ZK chains other than 324.
@@ -242,3 +300,4 @@ A withdrawal from a ZKsync chain is finalized on L1Nullifier (proxy 0xd7f9f541, 
 ### History
 
 - 2026-12-14: filed at block 26,628,000 for #2599 (validity rollups' escrows); the verifier itself is carded.
+- 2026-12-14: confirmed on #2632: priority mode read at the block, the deposit path checked for whose, and Evidence 3 narrowed to the checked balance; rating MEDIUM as the lead ruled on #2599.

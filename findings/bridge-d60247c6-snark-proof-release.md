@@ -2,7 +2,7 @@
 id: bridge-d60247c6-snark-proof-release
 format: 2
 title: Taiko's bridge pays ETH on checkpoints two BN254 proofs can forge
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: Forged RISC Zero and SP1 proofs, no SGX leg, release ETH; the inbox's verifier is immutable, so the fix is an upgrade.
 category: classical-exposure
@@ -37,7 +37,13 @@ sources:
   date: 2026-12-14
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a26d95-1c32-75d0-b6c0-99ee58636d99, Claude (Anthropic)"
+  date: 2026-12-14
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: processMessage proves signals against checkpoints only the Shasta inbox saves after ZkRequiredVerifier, which accepts RISC0 plus SP1 with no SGX (lines 37-47); both legs are BN254"
+  claims: "650d85590ad451ff07628dcfc19fc9c9d82558a973b1f820a53a9899d87371e8"
 related:
 - zkrequiredverifier-7284aac0-zk-verifiers
 - sp1verifier-73a0db39-zk-verifiers
@@ -171,6 +177,25 @@ checks:
   is: "0x73a0db393ef87ce781ac7957be10d6628432100f"
   says: the SP1 leg
   for: [evidence-2]
+- id: inbox-whitelist
+  bytecode: "0xa18431d42c8df9778905fbea912acf1881b49d2e"
+  has: "ea798547d97e345395da071a0d7ed8144cd612ae"
+  says: the inbox's code fixes 0xea798547 as its prover whitelist
+  for: [notes]
+- id: whitelist-enforced
+  source: "0xa18431d42c8df9778905fbea912acf1881b49d2e"
+  file: contracts/layer1/core/impl/Inbox.sol
+  line: 777
+  has: require(isWhitelisted, ProverNotWhitelisted());
+  says: while the whitelist lists any prover, prove reverts for anyone else
+  for: [notes]
+- id: deposit
+  source: "0xe6bf63dcc936063cad2300f32daa67d9ee5c57b6"
+  file: contracts/shared/bridge/Bridge.sol
+  line: 242
+  has: if (_message.value + _message.fee != msg.value) revert B_INVALID_VALUE();
+  says: the ETH it holds is paid in by users with the messages they send to Taiko
+  for: [whose]
 - id: whitelist
   call: "0xea798547d97e345395da071a0d7ed8144cd612ae"
   fn: isProverWhitelisted(address)(bool,uint256)
@@ -200,7 +225,7 @@ The bridge pays an L2 message's ETH once its signal is proven against a checkpoi
 
 ### Mechanism
 
-processMessage (Bridge line 341) calls proveSignalReceived on SignalService 0x9e0a2496, which checks a Merkle proof against the state root of a saved checkpoint (line 285); only its immutable syncer, the Shasta inbox 0x6f21c543, saves one (line 175). Inbox.prove saves the checkpoint (line 364) and, in the same call, requires _proofVerifier.verifyProof (line 394), immutable ZkRequiredVerifier 0x7284aac0. It takes exactly two sub-proofs (line 37): SGX (geth or reth) plus RISC Zero or SP1 (line 45), or RISC Zero plus SP1 (line 47). RISC Zero's leg is Groth16 on BN254 and SP1's is Plonk on BN254, so with both trapdoors no SGX key is needed. SGX plus one ZK proof is the other route, and the SGX instance keys are ECDSA (carded). The prover whitelist is on with two provers, so a submitter also needs a whitelisted key. ETH out of the bridge is debited from QuotaManager 0xbacb003f: 250 ETH per 86,400 s. Tokens leave through the ERC20Vault on the same messages. The inbox's verifier is an immutable of its implementation, so the fix is an upgrade by the owner 0x75ba7640, who also owns the bridge: MEDIUM, as on the verifier cards.
+processMessage (Bridge line 341) calls proveSignalReceived on SignalService 0x9e0a2496, which checks a Merkle proof against the state root of a saved checkpoint (line 285); only its immutable syncer, the Shasta inbox 0x6f21c543, saves one (line 175). Inbox.prove saves the checkpoint (line 364) and, in the same call, requires _proofVerifier.verifyProof (line 394), immutable ZkRequiredVerifier 0x7284aac0. It takes exactly two sub-proofs (line 37): SGX (geth or reth) plus RISC Zero or SP1 (line 45), or RISC Zero plus SP1 (line 47). RISC Zero's leg is Groth16 on BN254 and SP1's is Plonk on BN254, so with both trapdoors no SGX key is needed. SGX plus one ZK proof is the other route, and the SGX instance keys are ECDSA (carded). The prover whitelist the inbox fixes in code, 0xea798547, is on with two provers, and prove reverts for anyone else (Inbox line 777), so a submitter also needs a whitelisted key. Against a classical attacker who breaks BN254 but not secp256k1, that ECDSA key remains a second barrier. The ETH here is users': sendMessage takes the message value from the sender (Bridge line 242). ETH out of the bridge is debited from QuotaManager 0xbacb003f: 250 ETH per 86,400 s. Tokens leave through the ERC20Vault on the same messages. The inbox's verifier is an immutable of its implementation, so the fix is an upgrade by the owner 0x75ba7640, who also owns the bridge: MEDIUM, as on the verifier cards.
 
 ### Checks
 
@@ -211,3 +236,4 @@ processMessage (Bridge line 341) calls proveSignalReceived on SignalService 0x9e
 ### History
 
 - 2026-12-14: filed at block 26,628,000 for #2599 (validity rollups' escrows); the verifiers are carded.
+- 2026-12-14: confirmed on #2632: the inbox's whitelist address and its enforcement, and the deposit path, checked; MEDIUM stands under the #2599 ruling, since RISC Zero plus SP1, both BN254, release with no non-pairing proof.
