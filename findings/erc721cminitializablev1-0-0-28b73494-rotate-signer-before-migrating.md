@@ -287,7 +287,25 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: r-28b73494, the row's refuter
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection
+- who: reader-63, the reader who settled the row
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 'kept: author a-28b73494 + refuter r-28b73494 agree: InfiniGods clone, cosigner unset and sale at cap but
+    owner can reopen, clone not upgradeable, fix is setCosigner'
+- who: "reader-63"
+  date: 2026-12-14
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim holds at block 26,438,999: the clone runs the InfiniGods code, the cosigner slot is unset and the sale is at its cap, but the owner can set a cosigner and reopen, the clone cannot be upgraded, and a cosigner with code would stop the signed mint."
+  claims: "5b5284408f60ec6c26061582350a64dfa87c0e462ef74f46883aff1576505460"
 related: []
 ---
 
@@ -321,4 +339,4 @@ mint and authorizedMint call _mintInternal (ERC721CMInitializableV1_0_0.sol line
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
-- 2026-12-13: reviewed again and rewritten from checks that were re-run.
+- 2026-12-14: reviewed again and rewritten from checks that were re-run.

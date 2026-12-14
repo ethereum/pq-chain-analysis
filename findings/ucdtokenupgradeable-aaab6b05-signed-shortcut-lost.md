@@ -227,7 +227,25 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: r-aaab6b05-3, the row's refuter
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection
+- who: reader-63, the reader who settled the row
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 'kept: three refuters: first two flagged the EIP link and the current draft''s vouching; card now names
+    the vouch exception and keeps the pinned text; third agrees'
+- who: "reader-63"
+  date: 2026-12-14
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim holds at block 26,438,999: the initialized proxy runs UCDTokenUpgradeable, permit is ECDSA-only with no ERC-1271 branch, and approve sets the same allowance directly, so a holder with real code loses only the signed approval."
+  claims: "7cca964261875020a16a3ccd5f2141c8bebb664eb1391afed5d874f0a66be556"
 related: []
 ---
 
@@ -263,4 +281,4 @@ UCD runs behind an ERC-1967 proxy whose implementation slot names 0x5f09c6600360
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
-- 2026-12-13: reviewed again and rewritten from checks that were re-run.
+- 2026-12-14: reviewed again and rewritten from checks that were re-run.

@@ -254,7 +254,25 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: r-fe0ccc99-2, the row's refuter
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection
+- who: reader-63, the reader who settled the row
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 'kept: author a-fe0ccc99 + two refuters agree: sYUSD proxy permit ECDSA-only, approve direct, vault holds
+    11.5M YUSD'
+- who: "reader-63"
+  date: 2026-12-14
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim holds at block 26,438,999: the sYUSD proxy's permit is ECDSA-only, approve sets the same allowance directly, the vault holds about 11.5 million YUSD for 10.86 million shares, and nothing is locked."
+  claims: "ccd9e09abf04a0b5e8b1d7423566312e40605b8ca78b9c2ac0f455f216e921af"
 related: []
 ---
 
@@ -288,4 +306,4 @@ The address is a TransparentUpgradeableProxy whose EIP-1967 implementation slot 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
-- 2026-12-13: reviewed again and rewritten from checks that were re-run.
+- 2026-12-14: reviewed again and rewritten from checks that were re-run.

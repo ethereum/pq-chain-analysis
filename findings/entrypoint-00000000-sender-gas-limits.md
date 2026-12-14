@@ -1,7 +1,7 @@
 ---
 id: entrypoint-00000000-sender-gas-limits
 format: 2
-title: A bundle sent to this entry point with 686 gas to spare reverts under EIP-8151
+title: A bundle sent to this entry point runs out of gas under EIP-8151
 status: candidate
 severity: LOW
 justification: 686 gas of spare at its inner-call gas check, under the 3,100 a cold recovery adds; the sender can
@@ -161,7 +161,29 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: r-71727de2, the row's refuter
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: 'agree: title (note, not blocking): it carries the gas amount 686, and AGENTS.md asks titles to carry no
+    amounts; the statement itself is true.; justification (note): the 686 is the gas-limit headroom above the least
+    limit that passes; the check''s own 63/64-scaled spare at 996,442 is 675, so ''spare at its inner-call gas check''
+    reads about 11 gas high (Evidence-1 states it exactly).; facts.upgradeable (note): the EIP-1967 check alone
+    does not answer the tool''s DELEGATECALL note; citing delegateAndRevert'''
+- who: reader-63, the reader who settled the row
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  rating: LOW
+  note: 'kept: author a-71727de2 + refuter r-71727de2 agree; tx 0xd28c2eee goes to this EntryPoint, 686 gas headroom
+    vs 3,100 cold recovery; AA95 is the failing check; candidate on the open more-gas question'
+- who: "reader-63"
+  date: 2026-12-14
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim holds at block 26,438,999: the bundle 0xd28c2eee is sent to this EntryPoint, its 996,442 limit leaves 686 above the 995,756 the AA95 inner-call check needs, and the account's one cold recovery of a codeless owner key makes EIP-8151 add 3,100, which only the sender's limit can cover. The card is a candidate on the one open more-gas question."
+  claims: "c4e6c07e560679e2b3e15735ecb309e1bf5ce444b8846dd96d8de3684436b282"
 related: []
 ---
 
@@ -199,4 +221,4 @@ handleOps validates the operation first: Nexus.validateUserOp takes the validato
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
-- 2026-12-13: reviewed again and rewritten from checks that were re-run.
+- 2026-12-14: reviewed again and rewritten from checks that were re-run.

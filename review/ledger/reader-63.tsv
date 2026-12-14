@@ -668,3 +668,12 @@ at	key	who	step	outcome	detail
 2026-12-14T00:37:11Z	sender-gas-limits|0x4d14355c3fc905446908d70190eadf36f34db711	a-4d14355c	author	question	question
 2026-12-14T00:46:04Z	sender-gas-limits|0x4d14355c3fc905446908d70190eadf36f34db711	r-4d14355c-4	refuter	agree	signer-code and attester read at the pinned block (26,438,999); the replay they are about is at block 26,353,197. Both hold there too (checks signer-replay-block and attester-replay-block), so the draft should carry `at: 26353197` on those two and rule out the signer's code as the eip8151 run's cause.; transact's check cites line 281, the function's signature only, so it does not by itself show that transact calls the attester check; that call is line 285 (check transact-attest-call). The two tx
 2026-12-14T00:46:21Z	sender-gas-limits|0x4d14355c3fc905446908d70190eadf36f34db711	reader-63	reader	question	a check cannot settle it
+2026-12-14T00:50:26Z	sender-gas-limits|0x0000000071727de22e5e9d8baf0edac6f37da032	reader-63	file	kept	findings/entrypoint-00000000-sender-gas-limits.md
+2026-12-14T00:54:09Z	rotate-signer-before-migrating|0xec8bbb0c90c0b5f4d8240d0f7b49da3b0aa41f4e	reader-63	file	kept	findings/gmissuermanager-ec8bbb0c-rotate-signer-before-migrating.md
+2026-12-14T00:54:09Z	signed-shortcut-lost|0xaaab6b05e5eecb015898483d4e6703d7f218850b	reader-63	file	kept	findings/ucdtokenupgradeable-aaab6b05-signed-shortcut-lost.md
+2026-12-14T00:54:09Z	signed-shortcut-lost|0xb2dbc10f4fa6113ac75eea254806f6a2aa4bf20b	reader-63	file	kept	findings/pendletreehouseethsy-b2dbc10f-signed-shortcut-lost.md
+2026-12-14T00:54:10Z	rotate-signer-before-migrating|0x13ca6f589257ba7759b29c9af8b7ed3153c46587	reader-63	file	kept	findings/paymentoperator-13ca6f58-rotate-signer-before-migrating.md
+2026-12-14T00:54:10Z	rotate-signer-before-migrating|0x28b734946e13ce84af3d09e209c28b63467bb215	reader-63	file	kept	findings/erc721cminitializablev1-0-0-28b73494-rotate-signer-before-migrating.md
+2026-12-14T00:54:10Z	rotate-signer-before-migrating|0x4d14355c3fc905446908d70190eadf36f34db711	reader-63	file	kept	findings/verifier-4d14355c-rotate-signer-before-migrating.md
+2026-12-14T00:54:10Z	signed-shortcut-lost|0x9c45701620d8ce4ebd5213faa2b4bf725fe2bd9c	reader-63	file	kept	findings/elusd-9c457016-signed-shortcut-lost.md
+2026-12-14T00:54:10Z	signed-shortcut-lost|0xfe0ccc9942e98c963fe6b4e5194eb6e3baa4cb64	reader-63	file	kept	findings/syusd-fe0ccc99-signed-shortcut-lost.md

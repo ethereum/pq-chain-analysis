@@ -294,7 +294,25 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: r-b2dbc10f, the row's refuter
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection
+- who: reader-63, the reader who settled the row
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 'kept: author a-b2dbc10f + refuter r-b2dbc10f agree: proxy in use of Pendle SY Treehouse ETH; permit is
+    ECDSA-only, approve is the twin, most shares held by non-signing contracts'
+- who: "reader-63"
+  date: 2026-12-14
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim holds at block 26,438,999: the proxy runs the Pendle SY code, permit is ECDSA-only with approve as the signature-free twin, and most shares sit with contracts that cannot sign, so the card is a migration notice and nothing is locked."
+  claims: "7c8476dd5e3f3c176a29b63beaa0640a38b316c84cfee35d5158c18395e8d578"
 related: []
 ---
 
@@ -328,4 +346,4 @@ SY Treehouse ETH runs behind an EIP-1967 proxy at this address: the implementati
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
-- 2026-12-13: reviewed again and rewritten from checks that were re-run.
+- 2026-12-14: reviewed again and rewritten from checks that were re-run.

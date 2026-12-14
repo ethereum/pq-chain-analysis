@@ -211,7 +211,29 @@ sources:
   verdict: reported
   rating: LOW
   pattern: PQ-17
-reviews: []
+reviews:
+- who: r-13ca6f58, the row's refuter
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: 'agree: ecrecover (what-3, justification), note not blocking: the check cites ECDSA.sol:190-193, which shows
+    a zero result is an error, not the revert the card claims; add a source check of _throwError (ECDSA.sol:273-282,
+    ''revert ECDSAInvalidSignature();'') as recover-reverts does — the sentence is true.; charge-tx (evidence-3),
+    note not blocking: to/ok does not show the transaction is a charge; add a logs check of the escrow''s PaymentCharged
+    for payment hash 0x3caf…4a0d at block 25,737,496 (charge-log) '
+- who: reader-63, the reader who settled the row
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 'kept: author a-13ca6f58 + refuter r-13ca6f58 agree: PaymentOperator proxy, one SIGNER_ROLE key with no
+    code, admin can rotate or upgrade'
+- who: "reader-63"
+  date: 2026-12-14
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim holds at block 26,438,999: the proxy's charge needs an ECDSA signature from a SIGNER_ROLE holder, the sole holder has no code, and the admin can rotate the role or upgrade."
+  claims: "a81c264c31817b1e27f551e33ae07c9da28fed4f439aec2f6b3751667e435c98"
 related: []
 ---
 
@@ -243,4 +265,4 @@ charge (src/PaymentOperator.sol lines 117-148) hashes the payment with the escro
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
-- 2026-12-13: reviewed again and rewritten from checks that were re-run.
+- 2026-12-14: reviewed again and rewritten from checks that were re-run.

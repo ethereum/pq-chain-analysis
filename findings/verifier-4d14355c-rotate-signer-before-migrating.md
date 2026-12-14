@@ -358,7 +358,25 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: r-4d14355cr-2, the row's refuter
+  date: 2026-12-14
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection
+- who: reader-63, the reader who settled the row
+  date: 2026-12-14
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 'kept: author a-4d14355cr + two refuters agree: Verifier proxy, sole attester codeless, rotation is a delayed
+    AccessManager action'
+- who: "reader-63"
+  date: 2026-12-14
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim holds at block 26,438,999: the Verifier proxy needs an ECDSA attestation from its stored attester, the only attester ever set has no code, and rotation is a delayed AccessManager action."
+  claims: "99c7ebc857eb4abae44781d9aa696fca2fac1e29cb2221b7ac9a019db8834ef7"
 related: []
 ---
 
@@ -391,4 +409,4 @@ The address is a 122-byte ERC-1967 proxy deployed at block 26,251,970; its EIP-1
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
-- 2026-12-13: reviewed again and rewritten from checks that were re-run.
+- 2026-12-14: reviewed again and rewritten from checks that were re-run.

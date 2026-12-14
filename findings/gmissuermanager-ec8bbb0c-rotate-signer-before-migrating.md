@@ -386,7 +386,25 @@ sources:
   verdict: reported
   rating: LOW
   pattern: PQ-17
-reviews: []
+reviews:
+- who: r-ec8bbb0c, the row's refuter
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection
+- who: reader-63, the reader who settled the row
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 'kept: author a-ec8bbb0c + refuter r-ec8bbb0c agree: proxy of GMIssuerManager, sole signer key codeless,
+    mints revert after its account takes code until a timelock grant or upgrade; nothing locked'
+- who: "reader-63"
+  date: 2026-12-14
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim holds at block 26,438,999: the proxy's mint recovers with ECDSA and requires ALPACA_SIGNER_ROLE, the sole role member has no code, and the timelock admin can grant and revoke the role, so the card is a migration notice with a fix."
+  claims: "ac9e789235d8964f0d35fd6df8b7c9d10dc8c3e681ac889cf5a576e05dc8d73b"
 related: []
 ---
 
@@ -420,4 +438,4 @@ processMint and processMintPrivileged (GMIssuerManager.sol lines 135-169) both c
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
-- 2026-12-13: reviewed again and rewritten from checks that were re-run.
+- 2026-12-14: reviewed again and rewritten from checks that were re-run.

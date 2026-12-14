@@ -200,7 +200,25 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: r-9c457016, the row's refuter
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection
+- who: reader-63, the reader who settled the row
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 'kept: author a-9c457016 + refuter r-9c457016 agree: live ElUSD proxy, permit ECDSA-only, approve direct,
+    upgrade admin-only'
+- who: "reader-63"
+  date: 2026-12-14
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim holds at block 26,438,999: the live ElUSD proxy runs the implementation, permit recovers with ECDSA only, approve is the direct twin, and the token is initialized and unpaused with its supply."
+  claims: "60f9276720e5545bad160ce6e4b176f86994976994fcb9a46f4989ecb03c5384"
 related: []
 ---
 
@@ -234,4 +252,4 @@ The address is a 163-byte ERC-1967 proxy; its implementation slot holds 0x0f5175
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
-- 2026-12-13: reviewed again and rewritten from checks that were re-run.
+- 2026-12-14: reviewed again and rewritten from checks that were re-run.
