@@ -2,7 +2,7 @@
 id: burnwithfrommintrebasingtokenpool-4109f7e5-ccip-commit-signers
 format: 2
 title: CCIP's rebasing USDM pool mints USDM on quantum-forgeable commit signatures
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: Forged commit signatures let an off-ramp mint USDM to any receiver; the fix needs new commit verification.
 category: quantum-exposure
@@ -165,12 +165,51 @@ checks:
   says: the router also lists the OffRamp 2.0 at 0x408428bc for the same source chain
   for:
   - what
+- id: supported
+  call: "0x4109f7e577596432458f8d4dc2e78637428d5614"
+  fn: isSupportedChain(uint64)(bool)
+  args: ["4949039107694359620"]
+  is: true
+  says: "the pool supports the source chain whose off-ramp is checked"
+  for: [what]
+- id: uncursed
+  call: "0x411de17f12d1a34ecc7f45f49844626267c75e81"
+  fn: isCursed(bytes16)(bool)
+  args: ["0x000000000000000044ae84d8e9a37444"]
+  is: false
+  says: "the RMN proxy does not curse that chain, so the mint is open"
+  for: [what]
+- id: usdm-unpaused
+  call: "0x59d9356e565ab3a36dd77763fc0d87feaf85508c"
+  fn: paused()(bool)
+  is: false
+  says: "USDM is not paused, so its mint runs"
+  for: [what]
+- id: rate-limit
+  call: "0x4109f7e577596432458f8d4dc2e78637428d5614"
+  fn: getCurrentInboundRateLimiterState(uint64)((uint128,uint32,bool,uint128,uint128))
+  args: ["4949039107694359620"]
+  is: [1000000000000000000000000, 1797088667, true, 1000000000000000000000000, 11600000000000000000]
+  says: "the inbound limit for that chain is on: up to 1,000,000 USDM at once, refilling 11.6 USDM a second"
+  for: [notes]
 sources:
 - who: "skylenet:T-01a274d6-b48a-72a4-bf82-b93ee2046de3"
   date: 2026-12-14
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "misilva73:be0f9cfd-4db2-4f1f-9a15-9b1349508c67, Claude"
+  date: 2026-12-14
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, claude-sonnet-5-5: Every claim holds: releaseOrMint mints (pool .sol:36) for router-listed off-ramp 0x26d3681d, which ecrecovers F+1 commit signers (MultiOCR3Base.sol:288,318); no other path or twin found."
+  claims: "fc56bec6f7372881ee586c5700e81bd6e14df6391900519acbaee59a41a4438a"
+- who: "misilva73:be0f9cfd-4db2-4f1f-9a15-9b1349508c67, Claude"
+  date: 2026-12-14
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, claude-sonnet-5-5: Pool mints (.sol:36) for router-listed off-ramp 0x26d3681d; registry names it USDM's pool, lane has RMN off, so F+1 ecrecover commit signers (MultiOCR3Base.sol:288,318) suffice."
+  claims: "6da160e0615da4d64bbc99d60a50e4dce7a6a9b54837786b59919ce4071dddbb"
 related:
 - offramp-26d3681d-commit-signer-quorum
 - offramp-408428bc-ocr-don-ecdsa-signers
@@ -202,10 +241,12 @@ releaseOrMint(releaseOrMintIn) runs _validateReleaseOrMint: the source chain mus
 - Sourcify/Blockscout/Routescan for 0x4109f7e577596432458f8d4dc2e78637428d5614: verified, name BurnWithFromMintRebasingTokenPool
 - value at block 26,615,000: 0.00 ETH + 0 priced tokens = $0
 - The related RMN card (0xe8464c35) is RMNRemote 1.6.0; the proxy this pool reads answers 0x0b047953 (RMN 2.1.0), which has no card of its own.
-- Inbound rate limits were not read; the other source chains' off-ramps were not read.
+- The other source chains' off-ramps were not read.
 - Rated MEDIUM: a forged commit report mints USDM, and the fix is new commit verification in CCIP plus a router or pool change, so several parties act.
+
+- Second reading (#2690): the source chain is supported and not cursed, USDM is not paused, and the inbound rate limiter is on (capacity 1,000,000 USDM, 11.6 USDM a second), set by the pool's owner; it bounds a forged mint per window, it does not stop one. MEDIUM holds, as for the other CCIP pool cards.
 
 ### History
 
 - 2026-12-14: scaffolded by tools/new_finding.py at block 26615000.
-
+- 2026-12-14: confirmed by a second reader (#2690); supported chain, curse, USDM pause and rate limiter added as checks; MEDIUM kept.
