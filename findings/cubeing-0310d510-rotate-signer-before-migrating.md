@@ -185,7 +185,32 @@ sources:
   date: 2026-11-19
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: r-0310d510, the row's refuter
+  date: 2026-12-14
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection (the card was edited after this answer)
+- who: reader-89, the reader who settled the row (also its author)
+  date: 2026-12-14
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 'kept: CUBEING is an NFT collection behind an EIP-1967 proxy (implementation 0x792e72c7..., admin 0xac180623...).
+    Its mint(bytes) requires a signature that must recover the signer in slot 0xca (0x8860293e..., an account with
+    no code); setSigner is owner-only (owner 0x73c2e7d8..., no code) and writes that slot. INFORMATIONAL, PQ-17:
+    nothing fails unless that signer''s account takes real code, and the owner can replace it first. The code is
+    unverified everywhere, so the card is a candidate from bytecode and calls. Reader correction after the refuter
+    agreed: the refuter showed that 0x2e155561 writes a phase''s supply field, not its signature byte, so I dropped
+    the two checks that claimed otherwise and the sentence that relied on setting it; the card now says only that
+    the last phase''s window can reopen, and that a signed phase would have to be added. The refuter''s agreement
+    on the rest stands.'
+- who: "reader-89"
+  date: 2026-12-14
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim holds at block 26,438,999: the proxy's code recovers an ECDSA signer and requires it to equal the key in storage slot 0xca (0x8860293e..., an account with no code); setSigner is owner-only (owner 0x73c2e7d8..., no code) and writes that slot; no ERC-1271 selector is in the code; no phase is open and the owner can move the last phase's end into the future. PQ-17 fits a stored key a function can replace, and INFORMATIONAL fits a notice that breaks only if the signer moves its own account to real code. No other finding covers this contract."
+  claims: "9efc36277fc71a22a427c06f12e00a541ddec22461758a7cbc6cba497151ab9d"
 related: []
 ---
 

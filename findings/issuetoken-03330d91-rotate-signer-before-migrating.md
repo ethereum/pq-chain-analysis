@@ -255,7 +255,30 @@ sources:
   date: 2026-11-19
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: r-03330d91, the row's refuter
+  date: 2026-12-14
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection
+- who: reader-89, the reader who settled the row
+  date: 2026-12-14
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 'kept: IssueToken''s whitelistUserWithRegKey takes a registrar''s ECDSA signature and checks it against
+    the registrar set in its treasury controller; the platform''s two registrar keys are codeless EOAs, and the
+    controller''s Super key can add or remove an entity, so a registrar can be replaced. INFORMATIONAL, PQ-17: nothing
+    fails unless a registrar''s account takes real code, and it can be rotated first; the registrar can also whitelist
+    users itself with addWhitelistedUsers, so nothing is locked. The token is not activated and has no whitelisted
+    users at the block, but anyone can activate it at zero fee, so the signed path opens with the token. The inherited
+    ERC-20 permit is a separate notice, named in the notes rather than folded in. Refuter agreed with no objection.'
+- who: "reader-89"
+  date: 2026-12-14
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: whitelistUserWithRegKey recovers the signer with ecrecover and accepts only an address the treasury controller lists as a registrar; the platform's key can add or remove a registrar. The token is not activated and no user is whitelisted at the block. PQ-17 and INFORMATIONAL fit; a registrar can also whitelist directly, so nothing is locked."
+  claims: "11eece2301292a81ce1c102872e9b125b41c8380942da2b4ef707174ffda34dc"
 related: []
 ---
 

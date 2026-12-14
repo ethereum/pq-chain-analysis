@@ -379,7 +379,31 @@ sources:
   date: 2026-11-19
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: r-0534b77b, the row's refuter
+  date: 2026-12-14
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection
+- who: reader-89, the reader who settled the row
+  date: 2026-12-14
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 'kept: DfansPass is a 45-byte EIP-1167 clone of 0x44ae27fbab10fe76ab0347be524feb522ad50f91 at the block;
+    its public mints take a voucher signed by the stored signer set, which holds one key, the owner''s own account
+    0x8aa8f881... (an EOA, nonce 15). INFORMATIONAL, PQ-17: nothing fails unless that account takes real code, and
+    the owner can add a signer first; an EIP-7702 delegation still recovers. The owner can still mint without a
+    voucher (safeMint, safeBatchMint) and set a fixed price, so only the buyer-facing voucher sale stops. The refuter
+    checked the array read that differs by block number and by block hash at this block, showed the set is append-only
+    with length 1 and index 1, and concluded the zero element by number is a node artifact; the card rests on the
+    length and index, which agree under both reads. No correction needed.'
+- who: "reader-89"
+  date: 2026-12-14
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The verified source recovers each mint voucher with ECDSA and accepts only a key in the signer set, which holds one key, the owner's codeless account; addSigner is owner-only. Ten passes are published and none minted. PQ-17 and INFORMATIONAL fit: nothing breaks unless that account takes real code, and a signer can be added first."
+  claims: "f4b17d87c25fe65e8f7ffc51a55943138d18995e65d420796a9a9cf608f469a6"
 related: []
 ---
 
