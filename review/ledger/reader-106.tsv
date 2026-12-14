@@ -227,3 +227,42 @@ at	key	who	step	outcome	detail
 2026-12-14T21:28:21Z	signed-shortcut-lost|0x98149f976e90aa35013844d985eb24d462ebb947	reader-106	file	moved	findings/contract-98149f97-fixed-signer.md
 2026-12-14T21:28:21Z	signed-shortcut-lost|0x989e8f547fbca65f4fb0af41e50e4058e6c68166	reader-106	file	kept	findings/bladeapproximateexchange-989e8f54-signed-shortcut-lost.md
 2026-12-14T21:28:21Z	signed-shortcut-lost|0x99d52b1ca7eb9e122105bfafa8dfa87f51ce8964	reader-106	file	kept	findings/dubxpair-99d52b1c-signed-shortcut-lost.md
+2026-12-14T21:31:36Z	signed-shortcut-lost|0x99f08a67f1e1bd08b71c90763534a0c0e35c8c8c	a-99f08a67	author	finding	confirmed INFORMATIONAL PQ-19 as uniswapv2pair-99f08a67-signed-shortcut-lost
+2026-12-14T21:31:48Z	signed-shortcut-lost|0x9e7e1b53bc84e38d69bc73e1d56ce25f43160088	a-9e7e1b53	author	finding	candidate INFORMATIONAL PQ-19 as contract-9e7e1b53-signed-shortcut-lost
+2026-12-14T21:33:37Z	signed-shortcut-lost|0x9a6e41653d95f6d3d8f2a56be7ccc3e130da6441	a-9a6e4165	author	finding	candidate INFORMATIONAL PQ-19 as contract-9a6e4165-signed-shortcut-lost
+2026-12-14T21:36:28Z	signed-shortcut-lost|0x9a6e41653d95f6d3d8f2a56be7ccc3e130da6441	r-9a6e4165	refuter	disagree	what-3 and justification: the card says no account holds the token but not that the permit path is only dormant; mint has no access guard and anyone depositing WETH and USDT gets new pool tokens, so the card should say the path is dormant and anyone who adds liquidity reopens it
+2026-12-14T21:36:40Z	signed-shortcut-lost|0x99f08a67f1e1bd08b71c90763534a0c0e35c8c8c	r-99f08a67	refuter	disagree	what-2: the zero address holds 1,000 base units, i.e. 0.000000000000001 LP tokens (18 decimals), not 1,000 LP tokens; the sentence should say 1,000 base units, a dust amount
+2026-12-14T21:38:07Z	signed-shortcut-lost|0x9e7e1b53bc84e38d69bc73e1d56ce25f43160088	r-9e7e1b53	refuter	agree	
+2026-12-14T21:38:59Z	signed-shortcut-lost|0x99f08a67f1e1bd08b71c90763534a0c0e35c8c8c	reader-106	author	finding	confirmed INFORMATIONAL PQ-19 as uniswapv2pair-99f08a67-signed-shortcut-lost
+2026-12-14T21:39:36Z	signed-shortcut-lost|0x9a6e41653d95f6d3d8f2a56be7ccc3e130da6441	reader-106	author	finding	candidate INFORMATIONAL PQ-19 as contract-9a6e4165-signed-shortcut-lost
+2026-12-14T21:39:49Z	signed-shortcut-lost|0x9e7e1b53bc84e38d69bc73e1d56ce25f43160088	reader-106	reader	kept	Refuter agrees: ECDSA-only permit with no ERC-1271, live path, direct approve remains; PQ-19 INFORMATIONAL.
+2026-12-14T21:39:50Z	signed-shortcut-lost|0x9a6e41653d95f6d3d8f2a56be7ccc3e130da6441	reader-106	reader	kept	Refuter's objection applied: the permit path is dormant, not closed, since anyone who adds liquidity mints pool tokens; PQ-19 INFORMATIONAL.
+2026-12-14T21:39:51Z	signed-shortcut-lost|0x99f08a67f1e1bd08b71c90763534a0c0e35c8c8c	reader-106	reader	kept	Refuter's wording objection applied: the zero address holds 1,000 base units (18 decimals), not 1,000 tokens; PQ-19 INFORMATIONAL.
+2026-12-14T21:41:29Z	signed-shortcut-lost|0xa164fba87d3d7a2b3b760cd15c72600eead8a319	reader-106	take		
+2026-12-14T21:41:29Z	signed-shortcut-lost|0xa28680c7b34bdaa1b97cfe9c4ecbe3923ff2fe73	reader-106	take		
+2026-12-14T21:41:29Z	signed-shortcut-lost|0xa35b2aa0be02d1d934aeb137b2bb9cf5cdd39c87	reader-106	take		
+2026-12-14T21:45:53Z	signed-shortcut-lost|0xa28680c7b34bdaa1b97cfe9c4ecbe3923ff2fe73	a-a28680c7	author	finding	candidate INFORMATIONAL PQ-19 as contract-a28680c7-signed-shortcut-lost
+2026-12-14T21:46:32Z	signed-shortcut-lost|0xa164fba87d3d7a2b3b760cd15c72600eead8a319	a-a164fba8	author	finding	candidate INFORMATIONAL PQ-19 as contract-a164fba8-signed-shortcut-lost
+2026-12-14T21:48:04Z	signed-shortcut-lost|0xa35b2aa0be02d1d934aeb137b2bb9cf5cdd39c87	a-a35b2aa0	author	finding	candidate INFORMATIONAL PQ-17 as contract-a35b2aa0-wallets-fixed-signers
+2026-12-14T21:48:43Z	signed-shortcut-lost|0xa164fba87d3d7a2b3b760cd15c72600eead8a319	r-a164fba8	refuter	agree	
+2026-12-14T21:49:01Z	signed-shortcut-lost|0xa28680c7b34bdaa1b97cfe9c4ecbe3923ff2fe73	r-a28680c7	refuter	agree	
+2026-12-14T21:49:21Z	signed-shortcut-lost|0xa164fba87d3d7a2b3b760cd15c72600eead8a319	reader-106	reader	kept	Refuter agrees: ECDSA-only permit, dormant path that anyone can reopen by adding liquidity, direct approve remains; PQ-19 INFORMATIONAL.
+2026-12-14T21:49:22Z	signed-shortcut-lost|0xa28680c7b34bdaa1b97cfe9c4ecbe3923ff2fe73	reader-106	reader	kept	Refuter agrees: ECDSA-only permit, live path, direct approve remains; PQ-19 INFORMATIONAL.
+2026-12-14T21:53:41Z	signed-shortcut-lost|0xa35b2aa0be02d1d934aeb137b2bb9cf5cdd39c87	r-a35b2aa0	refuter	disagree	what-2: 'passes any signature' is false; a valid signature by another key still reverts when owner() reads zero. Say instead: passes any signature that recovers nothing, such as an all-zero one
+2026-12-14T21:54:35Z	signed-shortcut-lost|0xa35b2aa0be02d1d934aeb137b2bb9cf5cdd39c87	reader-106	author	finding	candidate INFORMATIONAL PQ-17 as contract-a35b2aa0-wallets-fixed-signers
+2026-12-14T21:54:52Z	signed-shortcut-lost|0xa35b2aa0be02d1d934aeb137b2bb9cf5cdd39c87	reader-106	author	finding	candidate INFORMATIONAL PQ-17 as contract-a35b2aa0-wallets-fixed-signers
+2026-12-14T21:54:53Z	signed-shortcut-lost|0x95fba41008f1fdd363fd5fd739970064cdaa3c87	reader-106	reopen		Justification said any signature passes; only one that recovers nothing does. Correcting.; deleted findings/contract-95fba410-fixed-signer.md
+2026-12-14T21:54:53Z	signed-shortcut-lost|0xa35b2aa0be02d1d934aeb137b2bb9cf5cdd39c87	reader-106	reader	moved	Moved to wallets-fixed-signers, PQ-17 INFORMATIONAL. Refuter's objection applied: with the owner reading zero, only a signature that recovers nothing passes, not any signature; slot labels corrected.
+2026-12-14T21:55:10Z	signed-shortcut-lost|0x95fba41008f1fdd363fd5fd739970064cdaa3c87	reader-106	author	finding	candidate INFORMATIONAL PQ-17 as contract-95fba410-fixed-signer
+2026-12-14T21:55:11Z	signed-shortcut-lost|0x95fba41008f1fdd363fd5fd739970064cdaa3c87	reader-106	reader	moved	Moved to fixed-signer, PQ-17 INFORMATIONAL. Corrected after filing: with the owner reading zero, a signature that recovers nothing passes, not any signature.
+2026-12-14T21:55:39Z	signed-shortcut-lost|0xa4f500267994f063efba4d8c170ae5ba770eb40d	reader-106	take		
+2026-12-14T22:01:04Z	signed-shortcut-lost|0xa4f500267994f063efba4d8c170ae5ba770eb40d	a-a4f50026	author	finding	candidate INFORMATIONAL PQ-19 as contract-a4f50026-signed-shortcut-lost
+2026-12-14T22:01:25Z	signed-shortcut-lost|0xa56a8d406145907e5b147f389360d88532ad968b	reader-106	take		
+2026-12-14T22:01:25Z	signed-shortcut-lost|0xa7354c2ef027f52c66f6ec766b9bfa0fa32d3a39	reader-106	take		
+2026-12-14T22:02:32Z	signed-shortcut-lost|0x95fba41008f1fdd363fd5fd739970064cdaa3c87	reader-106	file	moved	findings/contract-95fba410-fixed-signer.md
+2026-12-14T22:02:32Z	signed-shortcut-lost|0x99f08a67f1e1bd08b71c90763534a0c0e35c8c8c	reader-106	file	kept	findings/uniswapv2pair-99f08a67-signed-shortcut-lost.md
+2026-12-14T22:02:32Z	signed-shortcut-lost|0x9a6e41653d95f6d3d8f2a56be7ccc3e130da6441	reader-106	file	kept	findings/contract-9a6e4165-signed-shortcut-lost.md
+2026-12-14T22:02:32Z	signed-shortcut-lost|0x9e7e1b53bc84e38d69bc73e1d56ce25f43160088	reader-106	file	kept	findings/contract-9e7e1b53-signed-shortcut-lost.md
+2026-12-14T22:02:32Z	signed-shortcut-lost|0xa164fba87d3d7a2b3b760cd15c72600eead8a319	reader-106	file	kept	findings/contract-a164fba8-signed-shortcut-lost.md
+2026-12-14T22:02:32Z	signed-shortcut-lost|0xa28680c7b34bdaa1b97cfe9c4ecbe3923ff2fe73	reader-106	file	kept	findings/contract-a28680c7-signed-shortcut-lost.md
+2026-12-14T22:02:32Z	signed-shortcut-lost|0xa35b2aa0be02d1d934aeb137b2bb9cf5cdd39c87	reader-106	file	moved	findings/contract-a35b2aa0-wallets-fixed-signers.md
