@@ -677,3 +677,36 @@ at	key	who	step	outcome	detail
 2026-12-14T00:54:10Z	rotate-signer-before-migrating|0x4d14355c3fc905446908d70190eadf36f34db711	reader-63	file	kept	findings/verifier-4d14355c-rotate-signer-before-migrating.md
 2026-12-14T00:54:10Z	signed-shortcut-lost|0x9c45701620d8ce4ebd5213faa2b4bf725fe2bd9c	reader-63	file	kept	findings/elusd-9c457016-signed-shortcut-lost.md
 2026-12-14T00:54:10Z	signed-shortcut-lost|0xfe0ccc9942e98c963fe6b4e5194eb6e3baa4cb64	reader-63	file	kept	findings/syusd-fe0ccc99-signed-shortcut-lost.md
+2026-12-14T01:18:45Z	sender-gas-limits|0xe17aed2fc55f4a876315376ffa49fe6358113a65	a-e17aed2f	author	finding	candidate LOW PQ-18 as grvtbridgeproxy-e17aed2f-sender-gas-limits
+2026-12-14T01:33:16Z	sender-gas-limits|0xe17aed2fc55f4a876315376ffa49fe6358113a65	r-e17aed2f	refuter	agree	evidence-2: the tx check re-runs only `to` and the outcome, not the 700,089 limit or the 699,368 bisect; both are right (I re-ran the bisect at block 26,359,994: 699,367 reverts, 699,368 passes, and read gasLimit 700,089), but the card should say the margin is a hand bisect and stay a candidate until the study's replay of this tx under EIP-8151 exists.; what-3/evidence-2: the receipt's gasUsed is 626,251 because the tx got a refund of about 73,000 gas for cleared slots; the real execution needed
+2026-12-14T01:33:49Z	sender-gas-limits|0xe17aed2fc55f4a876315376ffa49fe6358113a65	a-e17aed2f	author	finding	candidate LOW PQ-18 as grvtbridgeproxy-e17aed2f-sender-gas-limits
+2026-12-14T01:33:57Z	sender-gas-limits|0xe17aed2fc55f4a876315376ffa49fe6358113a65	reader-63	reader	kept	author a-e17aed2f + refuter r-e17aed2f agree: 721 gas of limit headroom against the 3,100 cold recovery; evidence and action corrected to say headroom and the approval deadline
+2026-12-14T01:44:21Z	rotate-signer-before-migrating|0xa9eee5dea04780ce0b1b1bce0a996d21d10d910e	a-a9eee5de	author	finding	confirmed INFORMATIONAL PQ-17 as staticmessageidmultisigism-a9eee5de-fixed-signer
+2026-12-14T01:54:13Z	rotate-signer-before-migrating|0xa9eee5dea04780ce0b1b1bce0a996d21d10d910e	r-a9eee5de	refuter	agree	
+2026-12-14T01:54:31Z	rotate-signer-before-migrating|0xa9eee5dea04780ce0b1b1bce0a996d21d10d910e	reader-63	reader	moved	moved to fixed-signer: the clone's validator set is decoded from its own code and no owner, setter or upgrade can replace it, so nothing rotates; author a-a9eee5de + refuter r-a9eee5de agree, and the mailbox's owner can only set a new default ISM
+2026-12-14T01:54:42Z	sender-gas-limits|0xa106a0e6bdd7aad579c55b7a64956fe274d649db	reader-63	take		
+2026-12-14T01:54:42Z	signed-shortcut-lost|0xadd9acc53930151988bca76e2db4214bb46f9c54	reader-63	take		
+2026-12-14T01:54:42Z	signed-shortcut-lost|0xd8c0b13b551718b808fc97ead59499d5ef862775	reader-63	take		
+2026-12-14T01:56:09Z	rotate-signer-before-migrating|0xa9eee5dea04780ce0b1b1bce0a996d21d10d910e	reader-63	file	moved	findings/staticmessageidmultisigism-a9eee5de-fixed-signer.md
+2026-12-14T01:56:09Z	sender-gas-limits|0xe17aed2fc55f4a876315376ffa49fe6358113a65	reader-63	file	kept	findings/grvtbridgeproxy-e17aed2f-sender-gas-limits.md
+2026-12-14T02:07:00Z	signed-shortcut-lost|0xd8c0b13b551718b808fc97ead59499d5ef862775	a-d8c0b13b	author	finding	confirmed INFORMATIONAL PQ-19 as galamusic-d8c0b13b-signed-shortcut-lost
+2026-12-14T02:15:49Z	signed-shortcut-lost|0xd8c0b13b551718b808fc97ead59499d5ef862775	r-d8c0b13b	refuter	disagree	what-2, evidence-1: 'the token recovers the holder with ecrecover' is not what the pinned text does; ERC20PermitUpgradeable lines 71-72 recover the signer and require it to equal the holder. Say 'recovers the signer and requires it to be the holder'.; evidence-2, action: the holder-with-real-code approve claim is not shown by the card's own call, which is from 0x1111..., an account with no code (caller-empty). Add a call from an address with code: approve from 0xd8c0b13b551718b808fc97ead59499d5e
+2026-12-14T02:16:27Z	signed-shortcut-lost|0xd8c0b13b551718b808fc97ead59499d5ef862775	a-d8c0b13b	author	finding	confirmed INFORMATIONAL PQ-19 as galamusic-d8c0b13b-signed-shortcut-lost
+2026-12-14T02:22:21Z	signed-shortcut-lost|0xd8c0b13b551718b808fc97ead59499d5ef862775	r-d8c0b13b-2	refuter	disagree	evidence-1 still says the token 'recovers the holder with ecrecover'; the code recovers the signer and requires it to equal the holder (ERC20PermitUpgradeable.sol lines 71-72), as what-2 now says. It should read 'recovers the signer with ecrecover and reverts unless the signer is the holder'.; The supply check's says, 'the token's whole supply is at this address', is not what totalSupply() shows: it is the token's global supply, and this address holds 46,928.3 of 123,795,028.5 (balanceOf). Say '
+2026-12-14T02:22:54Z	signed-shortcut-lost|0xd8c0b13b551718b808fc97ead59499d5ef862775	a-d8c0b13b	author	finding	confirmed INFORMATIONAL PQ-19 as galamusic-d8c0b13b-signed-shortcut-lost
+2026-12-14T02:30:43Z	signed-shortcut-lost|0xd8c0b13b551718b808fc97ead59499d5ef862775	r-d8c0b13b-3	refuter	agree	
+2026-12-14T02:31:22Z	signed-shortcut-lost|0xd8c0b13b551718b808fc97ead59499d5ef862775	reader-63	reader	kept	author a-d8c0b13b + three refuters agree: Gala Music proxy, ECDSA-only permit, direct approve open at the block
+2026-12-14T02:39:13Z	signed-shortcut-lost|0xadd9acc53930151988bca76e2db4214bb46f9c54	a-add9acc5	author	not-affected	not-affected
+2026-12-14T02:46:10Z	signed-shortcut-lost|0xadd9acc53930151988bca76e2db4214bb46f9c54	r-add9acc5	refuter	agree	
+2026-12-14T02:54:53Z	signed-shortcut-lost|0xadd9acc53930151988bca76e2db4214bb46f9c54	r-add9acc5-2	refuter	agree	
+2026-12-14T02:55:12Z	signed-shortcut-lost|0xadd9acc53930151988bca76e2db4214bb46f9c54	reader-63	reader	removed	two refuters agree: permit and the EIP-3009 bytes overloads fall back to ERC-1271 with the digest and full signature, so a signer with code keeps authorizing; the raw (v,r,s) overloads stay ECDSA-only but the same acts remain
+2026-12-14T03:04:11Z	sender-gas-limits|0xa106a0e6bdd7aad579c55b7a64956fe274d649db	a-a106a0e6	author	finding	candidate LOW PQ-18 as executorv3-a106a0e6-sender-gas-limits
+2026-12-14T03:14:07Z	sender-gas-limits|0xa106a0e6bdd7aad579c55b7a64956fe274d649db	r-a106a0e6	refuter	agree	
+2026-12-14T03:14:47Z	sender-gas-limits|0xa106a0e6bdd7aad579c55b7a64956fe274d649db	reader-63	reader	kept	author a-a106a0e6 + refuter r-a106a0e6 agree: 532 and 311 gas of limit headroom against the 3,100 cold recovery, bisect re-run at both blocks
+2026-12-14T03:14:48Z	rotate-signer-before-migrating|0x2530b7a34d070c079ca05a4357dfa48887c76c70	reader-63	take		
+2026-12-14T03:14:48Z	sender-gas-limits|0x3ac7a6635d99f376c3c05442f7eef62d349c3a55	reader-63	take		
+2026-12-14T03:14:48Z	sender-gas-limits|0x9129211efecaf4a1cd76104f5a4082220a783078	reader-63	take		
+2026-12-14T03:15:50Z	sender-gas-limits|0xa106a0e6bdd7aad579c55b7a64956fe274d649db	reader-63	file	kept	findings/executorv3-a106a0e6-sender-gas-limits.md
+2026-12-14T03:15:50Z	signed-shortcut-lost|0xd8c0b13b551718b808fc97ead59499d5ef862775	reader-63	file	kept	findings/galamusic-d8c0b13b-signed-shortcut-lost.md
+2026-12-14T03:24:10Z	signed-shortcut-lost|0xadd9acc53930151988bca76e2db4214bb46f9c54	r-add9acc5-3	refuter	agree	
+2026-12-14T03:24:44Z	signed-shortcut-lost|0xadd9acc53930151988bca76e2db4214bb46f9c54	reader-63	file	removed	
