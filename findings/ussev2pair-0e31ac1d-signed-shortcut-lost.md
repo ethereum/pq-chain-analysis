@@ -1,5 +1,5 @@
 ---
-id: contract-0e31ac1d-signed-shortcut-lost
+id: ussev2pair-0e31ac1d-signed-shortcut-lost
 format: 2
 title: Permit signatures stop for holders whose accounts take real code
 status: candidate
@@ -12,6 +12,7 @@ as_of: 2026-11-18
 block: 26438999
 contract:
   address: '0x0e31ac1d1751890b188bd8771856c287d120fd7b'
+  name: USSEV2Pair
   code: verified
   code_url: https://etherscan.io/address/0x0e31ac1d1751890b188bd8771856c287d120fd7b#code
   copies: 2
@@ -128,6 +129,14 @@ checks:
   says: the code has a mint(address) function
   for:
   - what
+- id: src-name
+  source: '0x0e31ac1d1751890b188bd8771856c287d120fd7b'
+  file: contracts/USSEV2Pair.sol
+  line: 30
+  has: contract USSEV2Pair is USSEV2ERC20 {
+  says: the contract's name in verified source
+  for:
+  - name
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -148,15 +157,15 @@ reviews:
   by: ai-assisted
   verdict: confirmed
   rating: INFORMATIONAL
-  note: 're-rated: PQ-19 INFORMATIONAL (candidate, bytecode evidence: unverified code): the pair''s permit is ECDSA-only,
-    approve works; no holders yet (total supply 0), the pair is the factory''s registered pair; the refuter''s objections
-    (dormant wording, source-style header) were fixed by the author.'
+  note: 're-rated: PQ-19 INFORMATIONAL (candidate): permit accepts only the owner''s ECDSA signature and approve
+    works; the author added the contract name with a source check after the gate refused the first card; refuter
+    had agreed.'
 - who: "reader-97"
   date: 2026-12-14
   by: ai-assisted
   verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: valid permit executes and bad/bad-stub revert INVALID_SIGNATURE even with ERC-1271 code at the owner; approve works from it; supply 0, pair and mint read."
-  claims: "59931bf696519a8923efdbb81dc25e9974e0929bdf9dd008195d20f069307314"
+  note: "tools/verify_card.py, another model, from --prepare: name via src-name (USSEV2Pair.sol:30); permit ECDSA-only shown by valid/bad/bad-stub (code override only change), approve works, supply 0, getPair lists it, mint selector present"
+  claims: "36e0ba1a0b228e70d26c7d7367cd7552314c605c5d7f4ff271a32cad2627e65a"
 related: []
 ---
 

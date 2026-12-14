@@ -1,5 +1,5 @@
 ---
-id: contract-0bd1a7e7-signed-shortcut-lost
+id: tokipooltoken-0bd1a7e7-signed-shortcut-lost
 format: 2
 title: Permit signatures stop for holders whose accounts take real code
 status: candidate
@@ -13,6 +13,7 @@ as_of: 2026-11-18
 block: 26438999
 contract:
   address: '0x0bd1a7e7de4e615ac1a7f163efb651aeedab51f5'
+  name: TokiPoolToken
   code: verified
   code_url: https://etherscan.io/address/0x0bd1a7e7de4e615ac1a7f163efb651aeedab51f5#code
   copies: 18
@@ -119,6 +120,14 @@ checks:
   for:
   - justification
   - what
+- id: srcname
+  source: '0x5ca7f38faa1b82f442a5144d3f9ad8941aad8220'
+  file: src/tokens/TokiPoolToken.sol
+  line: 39
+  has: contract TokiPoolToken is
+  says: the implementation's verified source declares the contract TokiPoolToken
+  for:
+  - name
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -130,21 +139,21 @@ reviews:
   date: 2026-12-14
   by: ai-assisted
   verdict: confirmed
-  note: agree, no objection
+  note: agree, no objection (the card was edited after this answer)
 - who: reader-97, the reader who settled the row
   date: 2026-12-14
   by: ai-assisted
   verdict: confirmed
   rating: INFORMATIONAL
-  note: 're-rated: PQ-19 INFORMATIONAL (candidate, bytecode evidence: unverified code): permit accepts only the
-    owner''s ECDSA signature and never asks an owner account with ERC-1271 code, approve works; refuter agreed,
-    no objections.'
+  note: 're-rated: PQ-19 INFORMATIONAL (candidate): permit accepts only the owner''s ECDSA signature and approve
+    works; the author added the contract name with a source check after the gate refused the first card; refuter
+    had agreed.'
 - who: "reader-97"
   date: 2026-12-14
   by: ai-assisted
   verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: permitok executes a valid ECDSA permit, noerc/stubsame show no ERC-1271 branch (same revert 0xddafbaef with a stub), approveok shows direct approve works; supply nonzero so live."
-  claims: "60d904ad97d4507207d0269cfaf4daa03f896e303cb7f1506a78f98d8c8fdbdf"
+  note: "tools/verify_card.py, another model, from --prepare: Name TokiPoolToken backed by srcname (TokiPoolToken.sol:39 'contract TokiPoolToken is'); permitok, noerc, stubsame, approveok back the lost permit with approve kept; supply/permitok show it live."
+  claims: "c027059c85cf692c7bb3b18a3a3fff432d0c3a0aeb65d8c93b533ad6ec494ac6"
 related: []
 ---
 
