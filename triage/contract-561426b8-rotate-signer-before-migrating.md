@@ -24,7 +24,7 @@ contract:
   admin: "0xc4e5bb484f97a99169732931fcc0b5ab503a798d"
 value:
   usd: 0
-  whose: users
+  whose:
   basis: held
 activity:
   txs_90d:
