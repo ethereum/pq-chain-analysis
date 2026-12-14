@@ -1,0 +1,218 @@
+[
+ {
+  "id": "clone-code",
+  "says": "this address runs a 45-byte minimal proxy, not the pass code itself",
+  "status": "ok",
+  "found": "contract, 45 bytes"
+ },
+ {
+  "id": "clone-impl",
+  "says": "the proxy's runtime code holds the DfansPass address it delegates to",
+  "status": "ok",
+  "found": "present in 45 bytes"
+ },
+ {
+  "id": "mint-sig",
+  "says": "publicMint checks a voucher while the fixed price is 0",
+  "status": "ok",
+  "found": "/contracts/DfansPass.sol lines 140-147: if (fixedPrice == 0){ SignatureChecker.requireValidSignature( signers, signaturePayload(to, nonce, price, _collectionId,"
+ },
+ {
+  "id": "mint-sig-random",
+  "says": "publicRandomMint checks the same voucher",
+  "status": "ok",
+  "found": "/contracts/DfansPass.sol lines 198-205: if (fixedPrice == 0){ SignatureChecker.requireValidSignature( signers, signaturePayload(to, nonce, price, _collectionId,"
+ },
+ {
+  "id": "voucher",
+  "says": "a voucher counts only when ECDSA recovers a key in the signer set",
+  "status": "ok",
+  "found": "/contracts/utils/SignatureChecker.sol lines 78-78: return signers.contains(ECDSA.recover(message, signature));"
+ },
+ {
+  "id": "ecdsa-op",
+  "says": "the check uses the ecrecover opcode, with no fixed gas and no ERC-1271",
+  "status": "ok",
+  "found": "@openzeppelin/contracts/utils/cryptography/ECDSA.sol lines 152-152: address signer = ecrecover(hash, v, r, s);"
+ },
+ {
+  "id": "ecdsa-zero",
+  "says": "a recovery that returns no address makes the call revert",
+  "status": "ok",
+  "found": "@openzeppelin/contracts/utils/cryptography/ECDSA.sol lines 152-155: address signer = ecrecover(hash, v, r, s); if (signer == address(0)) { return (address(0), RecoverError.InvalidSignature"
+ },
+ {
+  "id": "no-1271",
+  "says": "the runtime code holds no ERC-1271 selector",
+  "status": "ok",
+  "found": "0x1626ba7e absent"
+ },
+ {
+  "id": "owner-added",
+  "says": "every owner is added to the signer set",
+  "status": "ok",
+  "found": "/contracts/DfansPass.sol lines 276-279: function _transferOwnership(address newOwner) internal override { super._transferOwnership(newOwner); signers.add(newOwn"
+ },
+ {
+  "id": "add-signer",
+  "says": "addSigner adds a key and only the owner can call it",
+  "status": "ok",
+  "found": "/contracts/DfansPass.sol lines 283-285: function addSigner(address signer) external onlyOwner { signers.add(signer); }"
+ },
+ {
+  "id": "owner",
+  "says": "the owner that can add signers is 0x8aa8f881",
+  "status": "ok",
+  "found": "0x8aa8f881fcd634f58f194bccc4697801f9b5eb23"
+ },
+ {
+  "id": "owner-eoa",
+  "says": "the owner's account has no code at the block",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "signers-len",
+  "says": "the signer set holds one address",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000001"
+ },
+ {
+  "id": "signers-index",
+  "says": "the set's index maps the owner to position 1, so it is that one address",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000001"
+ },
+ {
+  "id": "fixed-price",
+  "says": "the fixed price is 0, so the voucher is required",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "paused",
+  "says": "the contract is not paused",
+  "status": "ok",
+  "found": "False"
+ },
+ {
+  "id": "published",
+  "says": "ten passes are published",
+  "status": "ok",
+  "found": "10"
+ },
+ {
+  "id": "mint-0",
+  "says": "pass 0 has not been minted",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted: ERC721: invalid token ID', 'data': '0x08c379a0000000000000000000000000000000000000000000000000000000000000)"
+ },
+ {
+  "id": "mint-1",
+  "says": "pass 1 has not been minted",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted: ERC721: invalid token ID', 'data': '0x08c379a0000000000000000000000000000000000000000000000000000000000000)"
+ },
+ {
+  "id": "mint-2",
+  "says": "pass 2 has not been minted",
+  "status": "ok",
+  "found": "reverted (eth_call: {'data': '0x08c379a00000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000001845)"
+ },
+ {
+  "id": "mint-3",
+  "says": "pass 3 has not been minted",
+  "status": "ok",
+  "found": "reverted (eth_call: {'message': 'execution reverted: ERC721: invalid token ID', 'data': '0x08c379a000000000000000000000000000000000000000000000000000000000000000200000000)"
+ },
+ {
+  "id": "mint-4",
+  "says": "pass 4 has not been minted",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted: ERC721: invalid token ID', 'data': '0x08c379a0000000000000000000000000000000000000000000000000000000000000)"
+ },
+ {
+  "id": "mint-5",
+  "says": "pass 5 has not been minted",
+  "status": "ok",
+  "found": "reverted (eth_call: {'data': '0x08c379a00000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000001845)"
+ },
+ {
+  "id": "mint-6",
+  "says": "pass 6 has not been minted",
+  "status": "ok",
+  "found": "reverted (eth_call: {'message': 'execution reverted: ERC721: invalid token ID', 'data': '0x08c379a000000000000000000000000000000000000000000000000000000000000000200000000)"
+ },
+ {
+  "id": "mint-7",
+  "says": "pass 7 has not been minted",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted: ERC721: invalid token ID', 'data': '0x08c379a0000000000000000000000000000000000000000000000000000000000000)"
+ },
+ {
+  "id": "mint-8",
+  "says": "pass 8 has not been minted",
+  "status": "ok",
+  "found": "reverted (eth_call: {'data': '0x08c379a00000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000001845)"
+ },
+ {
+  "id": "mint-9",
+  "says": "pass 9 has not been minted",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted: ERC721: invalid token ID', 'data': '0x08c379a0000000000000000000000000000000000000000000000000000000000000)"
+ },
+ {
+  "id": "voucher-required",
+  "says": "a mint with a key outside the set reverts at the voucher check",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted: SignatureChecker: Invalid signature', 'data': '0x08c379a00000000000000000000000000000000000000000000000000)"
+ },
+ {
+  "id": "voucher-mints",
+  "says": "with a test key in the set, its voucher mints pass 0",
+  "status": "ok",
+  "found": ""
+ },
+ {
+  "id": "eth-balance",
+  "says": "the contract holds no ETH",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "safe-mint",
+  "says": "the owner can mint without a voucher",
+  "status": "ok",
+  "found": "/contracts/DfansPass.sol lines 100-104: function safeMint(address to, uint256 tokenId) public onlyOwner { // public mint must after the token being published re"
+ },
+ {
+  "id": "safe-batch-mint",
+  "says": "the owner can batch-mint without a voucher",
+  "status": "ok",
+  "found": "/contracts/DfansPass.sol lines 106-115: function safeBatchMint(address to, uint256[] calldata tokenIds) public onlyOwner { // simple loop for safe mint for (uin"
+ },
+ {
+  "id": "set-fixed-price",
+  "says": "the owner can set a fixed price that skips the voucher",
+  "status": "ok",
+  "found": "/contracts/DfansPass.sol lines 267-269: function setFixedPrice(uint256 newPrice) external onlyOwner { fixedPrice = newPrice; }"
+ },
+ {
+  "id": "safe-publish",
+  "says": "the owner can publish more passes while the contract is unpaused",
+  "status": "ok",
+  "found": "/contracts/DfansPass.sol lines 248-253: function safePublish(uint256 quantity, uint256 price) public whenNotPaused onlyOwner { require(quantity > 0, \"quantity m"
+ },
+ {
+  "id": "impl-owner",
+  "says": "the implementation is a contract of its own with a different owner",
+  "status": "ok",
+  "found": "0x2d6a93269be4e2b499630efa65044f0e751938dd"
+ },
+ {
+  "id": "dormant",
+  "says": "ten passes were already published at block 18,000,000",
+  "status": "ok",
+  "found": "10"
+ }
+]

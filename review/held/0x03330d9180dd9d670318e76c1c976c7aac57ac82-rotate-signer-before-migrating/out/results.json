@@ -1,0 +1,152 @@
+[
+ {
+  "id": "recover",
+  "says": "recoverSigner returns the ecrecover precompile's answer",
+  "status": "ok",
+  "found": "contracts/IssueToken.sol lines 1406-1406: return ecrecover(hash, v, r, s);"
+ },
+ {
+  "id": "recover-call",
+  "says": "whitelistUserWithRegKey recovers the registrar's signature",
+  "status": "ok",
+  "found": "contracts/IssueToken.sol lines 1340-1340: recoveredSigner = recoverSigner(ethSignedMessageHash, registrarSignedMessage);"
+ },
+ {
+  "id": "compare",
+  "says": "the recovered address must be a Registrar or ThirdPartyRegistrar of the controller, else NotRegistrar",
+  "status": "ok",
+  "found": "contracts/IssueToken.sol lines 1344-1350: if (!_ctrlDouble( KECCAK_REGISTRAR, recoveredSigner, KECCAK_THIRD_PARTY_REGISTRAR, recoveredSigner, false // OR logic: R"
+ },
+ {
+  "id": "controller",
+  "says": "the check is a call to the token's controller",
+  "status": "ok",
+  "found": "contracts/IssueToken.sol lines 511-513: function _ctrlDouble(bytes32 t1, address a1, bytes32 t2, address a2, bool isAnd) internal view returns (bool) { return I"
+ },
+ {
+  "id": "immutable",
+  "says": "the controller address is fixed at deployment",
+  "status": "ok",
+  "found": "contracts/ExecutivePeerTreasury.sol lines 204-204: address public immutable peerTreasuryController;"
+ },
+ {
+  "id": "open",
+  "says": "the signed whitelisting function is external and has no activation or gating guard",
+  "status": "ok",
+  "found": "contracts/IssueToken.sol lines 1306-1306: function whitelistUserWithRegKey(address user, bool isUS, bytes calldata registrarSignedMessage, string calldata registr"
+ },
+ {
+  "id": "direct",
+  "says": "a registrar can add whitelist entries itself by direct call",
+  "status": "ok",
+  "found": "contracts/IssueToken.sol lines 1126-1143: function addWhitelistedUsers(WhitelistEntry[] calldata entries) external { // Security: msg.sender is SmartContract OR m"
+ },
+ {
+  "id": "no-1271",
+  "says": "the code holds no ERC-1271 isValidSignature selector",
+  "status": "ok",
+  "found": "absent in 24,309 bytes"
+ },
+ {
+  "id": "no-1271-legacy",
+  "says": "the code holds no legacy isValidSignature selector",
+  "status": "ok",
+  "found": "absent in 24,309 bytes"
+ },
+ {
+  "id": "reg-a",
+  "says": "the controller lists 0xEAD140AF0ec3de7D47C18efc17b1B1e479f2326c as a Registrar at the block",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "reg-b",
+  "says": "the controller lists 0x60C45e6db8d82A660caC6de8c90c603b1B174023 as a Registrar at the block",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "reg-count",
+  "says": "two registrars are registered on the controller",
+  "status": "ok",
+  "found": "2"
+ },
+ {
+  "id": "reg-a-code",
+  "says": "that registrar's account has no code: an ECDSA key controls it",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "reg-b-code",
+  "says": "the second registrar's account has no code: an ECDSA key controls it",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "add",
+  "says": "the platform key the controller lists as US Fintech LLC can add a registrar (a simulated call)",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "remove",
+  "says": "the same key can remove a registrar, so a registrar key can be replaced",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "inactive",
+  "says": "the token is not activated at the block",
+  "status": "ok",
+  "found": "False"
+ },
+ {
+  "id": "fee",
+  "says": "the activation fee is zero",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "dm",
+  "says": "a distribution manager is set, so the activation call does not revert on it",
+  "status": "ok",
+  "found": "0xec8805aa5e6f83fe9b97113df871baf0b51e2a68"
+ },
+ {
+  "id": "activate",
+  "says": "with a zero fee the activation call sets the token active for anyone who sends it",
+  "status": "ok",
+  "found": "contracts/IssueToken.sol lines 1629-1634: // If total fee is zero, activate immediately (no permit needed) if (totalActivationFee == 0) { isActivated = true; emit"
+ },
+ {
+  "id": "wl-count",
+  "says": "no user is whitelisted at the block",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "gating",
+  "says": "gating is on: a whitelisted receiver is what the transfer check lets through",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "gate",
+  "says": "the whitelist entry is what the gating check reads",
+  "status": "ok",
+  "found": "contracts/IssueToken.sol lines 727-727: return whitelistedUsers[user].length > 0 && !isUserRestricted[user];"
+ },
+ {
+  "id": "supply",
+  "says": "the token has a supply at this address: it is in use here",
+  "status": "ok",
+  "found": "210000000000000000000000000"
+ },
+ {
+  "id": "held",
+  "says": "the whole supply sits at the token itself",
+  "status": "ok",
+  "found": "210000000000000000000000000"
+ }
+]

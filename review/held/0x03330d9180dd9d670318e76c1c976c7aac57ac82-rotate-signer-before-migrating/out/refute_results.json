@@ -1,0 +1,158 @@
+[
+ {
+  "id": "code",
+  "says": "the address runs contract code of its own, not a proxy and not a delegation",
+  "status": "ok",
+  "found": "contract, 24,309 bytes"
+ },
+ {
+  "id": "recover",
+  "says": "recoverSigner returns the ecrecover precompile's answer, with all gas",
+  "status": "ok",
+  "found": "contracts/IssueToken.sol lines 1406-1406: return ecrecover(hash, v, r, s);"
+ },
+ {
+  "id": "recover-call",
+  "says": "whitelistUserWithRegKey recovers the registrar's signature in the same call that uses it",
+  "status": "ok",
+  "found": "contracts/IssueToken.sol lines 1340-1340: recoveredSigner = recoverSigner(ethSignedMessageHash, registrarSignedMessage);"
+ },
+ {
+  "id": "compare",
+  "says": "the recovered address must be a Registrar or ThirdPartyRegistrar of the controller, else NotRegistrar",
+  "status": "ok",
+  "found": "contracts/IssueToken.sol lines 1344-1350: if (!_ctrlDouble( KECCAK_REGISTRAR, recoveredSigner, KECCAK_THIRD_PARTY_REGISTRAR, recoveredSigner, false // OR logic: R"
+ },
+ {
+  "id": "controller",
+  "says": "the token checks the registrar list of 0x13eafb2eb779772c7103f211d15ee4160d69a5f4",
+  "status": "ok",
+  "found": "0x13eafb2eb779772c7103f211d15ee4160d69a5f4"
+ },
+ {
+  "id": "no-1271",
+  "says": "the code holds no ERC-1271 isValidSignature selector",
+  "status": "ok",
+  "found": "absent in 24,309 bytes"
+ },
+ {
+  "id": "no-1271-legacy",
+  "says": "the code holds no legacy isValidSignature selector",
+  "status": "ok",
+  "found": "absent in 24,309 bytes"
+ },
+ {
+  "id": "reg-a",
+  "says": "the controller lists 0xead140af0ec3de7d47c18efc17b1b1e479f2326c as a Registrar at the block",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "reg-b",
+  "says": "the controller lists 0x60c45e6db8d82a660cac6de8c90c603b1b174023 as a Registrar at the block",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "reg-count",
+  "says": "two registrars are registered on the controller",
+  "status": "ok",
+  "found": "2"
+ },
+ {
+  "id": "reg-a-code",
+  "says": "the first registrar's account has no code: an ECDSA key controls it",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "reg-b-code",
+  "says": "the second registrar's account has no code: an ECDSA key controls it",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "reg-a-nonce",
+  "says": "the platform key has sent 1,074 transactions: it is a live key",
+  "status": "ok",
+  "found": "1074"
+ },
+ {
+  "id": "admin-key",
+  "says": "0xead140af0ec3de7d47c18efc17b1b1e479f2326c is the platform controller's Super entity",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "add",
+  "says": "the platform key can add a registrar (a simulated call)",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "remove",
+  "says": "the same key can remove a registrar, so a registrar key can be replaced",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "add-existing-false",
+  "says": "adding an entity already listed answers false, so the true answer really writes the list",
+  "status": "ok",
+  "found": "False"
+ },
+ {
+  "id": "direct",
+  "says": "a registrar can add whitelist entries itself by direct call",
+  "status": "ok",
+  "found": "contracts/IssueToken.sol lines 1126-1143: function addWhitelistedUsers(WhitelistEntry[] calldata entries) external { // Security: msg.sender is SmartContract OR m"
+ },
+ {
+  "id": "open",
+  "says": "the signed whitelisting function is external and carries no activation or gating modifier",
+  "status": "ok",
+  "found": "contracts/IssueToken.sol lines 1306-1306: function whitelistUserWithRegKey(address user, bool isUS, bytes calldata registrarSignedMessage, string calldata registr"
+ },
+ {
+  "id": "activate-open",
+  "says": "with a zero fee the activation call sets the token active for anyone who sends it",
+  "status": "ok",
+  "found": "contracts/IssueToken.sol lines 1629-1634: // If total fee is zero, activate immediately (no permit needed) if (totalActivationFee == 0) { isActivated = true; emit"
+ },
+ {
+  "id": "inactive",
+  "says": "the token is not activated at the block",
+  "status": "ok",
+  "found": "False"
+ },
+ {
+  "id": "wl-count",
+  "says": "no user is whitelisted at the block",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "supply",
+  "says": "the token has a supply at this address: it is in use here",
+  "status": "ok",
+  "found": "210000000000000000000000000"
+ },
+ {
+  "id": "held",
+  "says": "the whole supply sits at the token itself",
+  "status": "ok",
+  "found": "210000000000000000000000000"
+ },
+ {
+  "id": "eth-balance",
+  "says": "the address holds no ETH at the block",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "zero-registrar-reverts",
+  "says": "the registrar lookup reverts on the zero address, so a recovery that returns nothing makes the call revert",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted', 'data': '0x27fd0962'})"
+ }
+]

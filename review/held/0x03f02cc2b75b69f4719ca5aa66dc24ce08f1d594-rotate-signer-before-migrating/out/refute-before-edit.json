@@ -1,0 +1,137 @@
+{
+ "parts": [
+  {
+   "part": "disproof",
+   "holds": false,
+   "why": "The address was set up at its own address: storage slot 0x38 (the `config` variable, read by config() at 0x09e2 of the runtime code) holds 0x8e3af8a37307c7d63dae8dc0caf361ea788b5b07, the config contract, and initializeConfig(address) called on this address reverts 'BridgeCommittee: Config already initialized'. The rest holds: the initializer slot is at its maximum, committee() is zero, the address holds no ETH, and an upgrade sent straight to it reverts UUPSUnauthorizedCallContext. The card must not say it was never set up here; it should say its initializer is disabled and no committee or stake is recorded, so no signature can be verified at this address.",
+   "checks": ["impl-config-set", "impl-config-slot", "init-off"]
+  }
+ ],
+ "attempts": {
+  "recoveries-seen": {
+   "result": "does-not-apply",
+   "note": "The dossier's scan has no trace window, no recovered signature and no replay for this code (scan.window null, scan.recovered [], scan.families.7a943db5eed367584cd736bc4289a61b.replays []), and the use block's recoveries are null: no recovery by this address is on record."
+  },
+  "unnamed-call": {
+   "result": "tried-holds",
+   "note": "The code's one delegatecall (scan.codes: target_unknown 1, delegatecalls 1) is the library call inside upgradeToAndCall, whose target comes from calldata; it cannot run at this address because the UUPS self-check reverts 0xe07c8dba while the implementation slot is empty, and the code's one recovery call goes to the precompile at 0x01.",
+   "checks": ["upgrade-refused", "impl-slot-empty"]
+  },
+  "other-contract": {
+   "result": "does-not-apply",
+   "note": "Nothing checks a signature on this address's behalf: the dossier's dependents are empty, and the config contract 0x8e3af8a37307c7d63dae8dc0caf361ea788b5b07 answers committee() with the proxy 0x8fe86a30cc33a21a8086e3b7ccb4453020c2415a, not with this address.",
+   "checks": ["bridge-committee"]
+  },
+  "proxies": {
+   "result": "tried-holds",
+   "note": "One ERC-1967 proxy, 0x8fe86a30cc33a21a8086e3b7ccb4453020c2415a, delegates here at the block, and the config contract's committee() is that proxy: the code is in use only behind it, and this address itself is not, which keeps the removal. The proxy has no row for this issue (no row, card or copy list names it; the locked recipe refuses for exactly that reason), so the removal needs a row for it.",
+   "checks": ["proxy-runs-it", "proxy-committee", "bridge-committee"]
+  },
+  "disproof-read": {
+   "result": "refutes",
+   "note": "The reads are at the pinned block, but they do not say what the author says: this address was set up at its own address. Its config slot 0x38 holds 0x8e3af8a37307c7d63dae8dc0caf361ea788b5b07 and initializeConfig(address) at this address reverts 'BridgeCommittee: Config already initialized', so 'it was never set up at its own address' is false; the author's checks never read that slot.",
+   "checks": ["impl-config-set", "impl-config-slot"]
+  },
+  "reopened": {
+   "result": "tried-holds",
+   "note": "What the author calls closed stays closed: the committee (slot 0) and the stakes (mapping at 0x35) cannot be set again, because initialize(address[],uint16[],uint16) reverts with InvalidInitialization at this address and the initializer slot is at its maximum; no other function writes slot 0. The config already set here changes none of that: with committee zero the update path static-calls address 0 and reverts.",
+   "checks": ["init-off", "init-slot-max", "impl-committee-zero"]
+  }
+ },
+ "verdict": "disagree",
+ "objections": [
+  "disproof: 'it was never set up at its own address' is false — storage slot 0x38 (config) holds 0x8e3af8a37307c7d63dae8dc0caf361ea788b5b07 and initializeConfig at this address reverts 'Config already initialized'; the card should say the initializer is disabled and no committee or stake is recorded, so no signature can be verified here.",
+  "proxies: the copy in use, the ERC-1967 proxy 0x8fe86a30cc33a21a8086e3b7ccb4453020c2415a (the committee the config contract answers to), has no row for this issue; the locked recipe refuses for exactly that reason, so add a row for it or the live committee leaves the registry."
+ ],
+ "checks": [
+  {
+   "id": "impl-config-set",
+   "call": "0x03f02cc2b75b69f4719ca5aa66dc24ce08f1d594",
+   "fn": "config()(address)",
+   "is": "0x8e3af8a37307c7d63dae8dc0caf361ea788b5b07",
+   "says": "the config variable of this address is set to the config contract, so the address was set up at its own address"
+  },
+  {
+   "id": "impl-config-slot",
+   "storage": "0x03f02cc2b75b69f4719ca5aa66dc24ce08f1d594",
+   "slot": "0x38",
+   "is": "0x0000000000000000000000008e3af8a37307c7d63dae8dc0caf361ea788b5b07",
+   "says": "the storage config() reads is non-zero at this address: the setup function that writes it has run here"
+  },
+  {
+   "id": "init-off",
+   "call": "0x03f02cc2b75b69f4719ca5aa66dc24ce08f1d594",
+   "fn": "initialize(address[],uint16[],uint16)",
+   "args": [["0x0000000000000000000000000000000000000001"], [1], 1],
+   "from": "0x0000000000000000000000000000000000000002",
+   "reverts_with": "0xf92ee8a9",
+   "says": "the initializer is disabled at this address (InvalidInitialization), so no committee can be recorded here"
+  },
+  {
+   "id": "init-slot-max",
+   "storage": "0x03f02cc2b75b69f4719ca5aa66dc24ce08f1d594",
+   "slot": "0xf0c57e16840df040f15088dc2f81fe391c3923bec73e23a9662efc9c229c6a00",
+   "is": "0x000000000000000000000000000000000000000000000000ffffffffffffffff",
+   "says": "the Initializable 5 slot of this address is at its highest version, the mark of a constructor that disabled initialization"
+  },
+  {
+   "id": "impl-committee-zero",
+   "call": "0x03f02cc2b75b69f4719ca5aa66dc24ce08f1d594",
+   "fn": "committee()(address)",
+   "is": "0x0000000000000000000000000000000000000000",
+   "says": "no committee is recorded in this address's own storage"
+  },
+  {
+   "id": "impl-slot-empty",
+   "storage": "0x03f02cc2b75b69f4719ca5aa66dc24ce08f1d594",
+   "slot": "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc",
+   "is": "0x0",
+   "says": "this address is not a proxy: its ERC-1967 implementation slot is empty"
+  },
+  {
+   "id": "upgrade-refused",
+   "call": "0x03f02cc2b75b69f4719ca5aa66dc24ce08f1d594",
+   "fn": "upgradeToAndCall(address,bytes)",
+   "args": ["0x0000000000000000000000000000000000000003", "0x"],
+   "from": "0x0000000000000000000000000000000000000002",
+   "reverts_with": "0xe07c8dba",
+   "says": "an upgrade sent straight to this address is refused (UUPSUnauthorizedCallContext), so its code cannot be replaced here and its delegatecall cannot run"
+  },
+  {
+   "id": "proxy-runs-it",
+   "storage": "0x8fe86a30cc33a21a8086e3b7ccb4453020c2415a",
+   "slot": "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc",
+   "is": "0x00000000000000000000000003f02cc2b75b69f4719ca5aa66dc24ce08f1d594",
+   "says": "the ERC-1967 proxy 0x8fe86a30cc33a21a8086e3b7ccb4453020c2415a runs this code at the block"
+  },
+  {
+   "id": "proxy-committee",
+   "call": "0x8fe86a30cc33a21a8086e3b7ccb4453020c2415a",
+   "fn": "committee()(address)",
+   "is": "0x8fe86a30cc33a21a8086e3b7ccb4453020c2415a",
+   "says": "the proxy answers for itself: its committee is its own address, held in its own storage"
+  },
+  {
+   "id": "bridge-committee",
+   "call": "0x8e3af8a37307c7d63dae8dc0caf361ea788b5b07",
+   "fn": "committee()(address)",
+   "is": "0x8fe86a30cc33a21a8086e3b7ccb4453020c2415a",
+   "says": "the config contract this committee points at answers with the proxy, so the proxy is the committee in use and this address is not"
+  },
+  {
+   "id": "no-eth",
+   "call": "0xcA11bde05977b3631167028862bE2a173976CA11",
+   "fn": "getEthBalance(address)(uint256)",
+   "args": ["0x03f02cc2b75b69f4719ca5aa66dc24ce08f1d594"],
+   "is": 0,
+   "says": "the address holds no ETH"
+  },
+  {
+   "id": "impl-code",
+   "code": "0x03f02cc2b75b69f4719ca5aa66dc24ce08f1d594",
+   "is": "contract",
+   "bytes": 9337,
+   "says": "the address holds the 9,337-byte committee implementation, not a proxy's code"
+  }
+ ]
+}
