@@ -1,0 +1,36 @@
+{
+ "verdict": "not-affected",
+ "issue": "signed-shortcut-lost",
+ "pattern": "PQ-19",
+ "disproof": {
+  "text": "SameMoonToken at this address is the implementation its clones delegate to, and it is not set up here: its initializers are disabled at deployment, so it can never be initialized at this address. No token exists here (totalSupply is 0), no name and no owner are set, and it holds no ETH. The permit path in its code approves an allowance over that nonexistent token. Two clones run this code with their own state, 0xc192c600a1ff6ddc0d3040ae803a21d938719af3 (TEST) and 0xc32d1bf12430fa44e6efb9c80b6994039829c865 (Same Moon E2E 3), each with a supply; they are the accounts in use. Not used on its own, so not affected here.",
+  "checks": ["code", "locked", "lock-src", "init-src", "init-reverts", "no-supply", "no-name", "no-owner", "eth", "permit-src", "clone-test", "clone-test-supply", "clone-e2e", "clone-e2e-supply"]
+ },
+ "questions": [],
+ "mechanism": "SameMoonToken is upgradeable-looking code meant to sit behind EIP-1167 clones: its constructor calls _disableInitializers (src/SameMoonToken.sol line 20), and the only way to set it up is initialize(...) behind OpenZeppelin's `initializer` modifier. At 0xc0b8cbe0 that lock is in place: Initializable's namespaced slot 0xf0c57e... holds type(uint64).max, so `initializer` reverts InvalidInitialization (its construction branch also needs address(this).code.length == 0, and this address holds 16,824 bytes of code). The permit path it carries (ERC20PermitUpgradeable.permit, ECDSA.recover at line 64, then _approve) therefore approves an allowance over a token that does not exist here: totalSupply is 0, name and owner are unset, and it holds no ETH. Two EIP-1167 clones embed this address in their code and run it with their own storage: 0xc192c600a1ff6ddc0d3040ae803a21d938719af3 (TEST) and 0xc32d1bf12430fa44e6efb9c80b6994039829c865 (Same Moon E2E 3), both with a supply and no owner.",
+ "ruled_out": [
+  "an ERC-1271 path for holders with real code: the code holds neither isValidSignature selector (checks no-1271-final and no-1271-legacy), so permit would revert for a holder with real code; it does not matter here because no holder exists at this address.",
+  "a proxy at this address: the EIP-1967 implementation, beacon and admin slots are all zero, and its own code is the token code (16,824 bytes), not a proxy.",
+  "an initializer that could still be called: the namespaced slot holds type(uint64).max and a call to initialize reverts with InvalidInitialization, so the address can never be set up.",
+  "an EIP-7702 delegation: no account delegates to this address (the study's table lists only the two clones), and the code at this address is the token's own.",
+  "the two clones: they are separate accounts with their own state and their own rows, not this address."
+ ],
+ "checks": [
+  {"id": "code", "code": "0xc0b8cbe04e69fdcafa61f7fd88b401a906a11df5", "is": "contract", "bytes": 16824, "says": "the address holds 16,824 bytes of the SameMoonToken code"},
+  {"id": "locked", "storage": "0xc0b8cbe04e69fdcafa61f7fd88b401a906a11df5", "slot": "0xf0c57e16840df040f15088dc2f81fe391c3923bec73e23a9662efc9c229c6a00", "is": 18446744073709551615, "says": "OpenZeppelin Initializable holds its highest version in its namespaced slot: the initializers are disabled at this address"},
+  {"id": "lock-src", "source": "0xc0b8cbe04e69fdcafa61f7fd88b401a906a11df5", "file": "src/SameMoonToken.sol", "line": 20, "has": "_disableInitializers();", "says": "the constructor disables the implementation's initializers"},
+  {"id": "init-src", "source": "0xc0b8cbe04e69fdcafa61f7fd88b401a906a11df5", "file": "src/SameMoonToken.sol", "lines": [29, 31], "has": "function initialize(string calldata name_, string calldata symbol_, address owner_, address mintTo, uint256 supply) external initializer", "says": "the only way to set this code up is the guarded initializer"},
+  {"id": "init-reverts", "call": "0xc0b8cbe04e69fdcafa61f7fd88b401a906a11df5", "fn": "initialize(string,string,address,address,uint256)", "args": ["X", "X", "0x0000000000000000000000000000000000000001", "0x0000000000000000000000000000000000000001", 1], "reverts_with": "0xf92ee8a9", "says": "calling initialize at this address reverts with InvalidInitialization, so it can never be set up here"},
+  {"id": "no-supply", "call": "0xc0b8cbe04e69fdcafa61f7fd88b401a906a11df5", "fn": "totalSupply()(uint256)", "is": 0, "says": "no token exists at this address"},
+  {"id": "no-name", "call": "0xc0b8cbe04e69fdcafa61f7fd88b401a906a11df5", "fn": "name()(string)", "is": "", "says": "no name is set at this address"},
+  {"id": "no-owner", "call": "0xc0b8cbe04e69fdcafa61f7fd88b401a906a11df5", "fn": "owner()(address)", "is": "0x0000000000000000000000000000000000000000", "says": "no owner is set at this address"},
+  {"id": "eth", "call": "0xcA11bde05977b3631167028862bE2a173976CA11", "fn": "getEthBalance(address)(uint256)", "args": ["0xc0b8cbe04e69fdcafa61f7fd88b401a906a11df5"], "is": 0, "says": "the address holds no ETH"},
+  {"id": "permit-src", "source": "0xc0b8cbe04e69fdcafa61f7fd88b401a906a11df5", "file": "../node_modules/@openzeppelin/contracts-upgradeable/token/ERC20/extensions/ERC20PermitUpgradeable.sol", "line": 64, "has": "address signer = ECDSA.recover(hash, v, r, s);", "says": "permit recovers the holder's address with ECDSA and approves the allowance"},
+  {"id": "no-1271-final", "selector": "0xc0b8cbe04e69fdcafa61f7fd88b401a906a11df5", "fn": "isValidSignature(bytes32,bytes)", "absent": true, "says": "the code has no final ERC-1271 selector"},
+  {"id": "no-1271-legacy", "selector": "0xc0b8cbe04e69fdcafa61f7fd88b401a906a11df5", "fn": "isValidSignature(bytes,bytes)", "absent": true, "says": "the code has no legacy ERC-1271 selector"},
+  {"id": "clone-test", "bytecode": "0xc192c600a1ff6ddc0d3040ae803a21d938719af3", "has": "c0b8cbe04e69fdcafa61f7fd88b401a906a11df5", "says": "the clone at 0xc192c600 delegates to this address"},
+  {"id": "clone-test-supply", "call": "0xc192c600a1ff6ddc0d3040ae803a21d938719af3", "fn": "totalSupply()(uint256)", "is": 1000000000000000000000000000, "says": "the clone runs this code with its own state and has a supply"},
+  {"id": "clone-e2e", "bytecode": "0xc32d1bf12430fa44e6efb9c80b6994039829c865", "has": "c0b8cbe04e69fdcafa61f7fd88b401a906a11df5", "says": "the clone at 0xc32d1bf1 delegates to this address"},
+  {"id": "clone-e2e-supply", "call": "0xc32d1bf12430fa44e6efb9c80b6994039829c865", "fn": "totalSupply()(uint256)", "is": 999976760961964000000000000, "says": "the clone runs this code with its own state and has a supply"}
+ ]
+}

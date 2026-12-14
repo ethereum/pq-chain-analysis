@@ -1,0 +1,98 @@
+[
+ {
+  "id": "code",
+  "says": "the address holds 16,824 bytes of the SameMoonToken code",
+  "status": "ok",
+  "found": "contract, 16,824 bytes"
+ },
+ {
+  "id": "locked",
+  "says": "OpenZeppelin Initializable holds its highest version in its namespaced slot: the initializers are disabled at this address",
+  "status": "ok",
+  "found": "0x000000000000000000000000000000000000000000000000ffffffffffffffff"
+ },
+ {
+  "id": "lock-src",
+  "says": "the constructor disables the implementation's initializers",
+  "status": "ok",
+  "found": "src/SameMoonToken.sol lines 20-20: _disableInitializers();"
+ },
+ {
+  "id": "init-src",
+  "says": "the only way to set this code up is the guarded initializer",
+  "status": "ok",
+  "found": "src/SameMoonToken.sol lines 29-31: function initialize(string calldata name_, string calldata symbol_, address owner_, address mintTo, uint256 supply) exte"
+ },
+ {
+  "id": "init-reverts",
+  "says": "calling initialize at this address reverts with InvalidInitialization, so it can never be set up here",
+  "status": "ok",
+  "found": "reverted (eth_call: {'message': 'execution reverted', 'data': '0xf92ee8a9', 'code': 3})"
+ },
+ {
+  "id": "no-supply",
+  "says": "no token exists at this address",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "no-name",
+  "says": "no name is set at this address",
+  "status": "ok",
+  "found": ""
+ },
+ {
+  "id": "no-owner",
+  "says": "no owner is set at this address",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000"
+ },
+ {
+  "id": "eth",
+  "says": "the address holds no ETH",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "permit-src",
+  "says": "permit recovers the holder's address with ECDSA and approves the allowance",
+  "status": "ok",
+  "found": "../node_modules/@openzeppelin/contracts-upgradeable/token/ERC20/extensions/ERC20PermitUpgradeable.sol lines 64-64: address signer = ECDSA.recover(hash, v, r, s);"
+ },
+ {
+  "id": "no-1271-final",
+  "says": "the code has no final ERC-1271 selector",
+  "status": "ok",
+  "found": "0x1626ba7e absent"
+ },
+ {
+  "id": "no-1271-legacy",
+  "says": "the code has no legacy ERC-1271 selector",
+  "status": "ok",
+  "found": "0x20c13b0b absent"
+ },
+ {
+  "id": "clone-test",
+  "says": "the clone at 0xc192c600 delegates to this address",
+  "status": "ok",
+  "found": "present in 45 bytes"
+ },
+ {
+  "id": "clone-test-supply",
+  "says": "the clone runs this code with its own state and has a supply",
+  "status": "ok",
+  "found": "1000000000000000000000000000"
+ },
+ {
+  "id": "clone-e2e",
+  "says": "the clone at 0xc32d1bf1 delegates to this address",
+  "status": "ok",
+  "found": "present in 45 bytes"
+ },
+ {
+  "id": "clone-e2e-supply",
+  "says": "the clone runs this code with its own state and has a supply",
+  "status": "ok",
+  "found": "999976760961964000000000000"
+ }
+]
