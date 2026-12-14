@@ -212,3 +212,21 @@ at	key	who	step	outcome	detail
 2026-12-14T05:10:25Z	7702-own-key-only|0x01fb819be2504c9122ccff16c83823a9645dc4da	reader-89	reader	question	Not settled here; released unsettled.
 2026-12-14T05:11:11Z	7702-own-key-only|0x00000000484fb1df9c6682ac252c103b23707c26	reader-89	file	kept	findings/vaultguard7702-00000000-7702-own-key-only.md
 2026-12-14T05:11:11Z	sender-gas-limits|0xb4b19d174b3c17e7f98dc3a8c44175d2c441590f	reader-89	file	kept	findings/contract-b4b19d17-sender-gas-limits.md
+2026-12-14T05:21:20Z	7702-own-key-only|0xaaf3163123e472fd573b69fb6d5427fca8797236	reader-89	take		
+2026-12-14T05:21:20Z	entry-by-own-signature-only|0x0000b77fb305b97d405dd7a25759d3f4a0b3b3f9	reader-89	take		
+2026-12-14T05:21:20Z	entry-by-own-signature-only|0x07646c1cb44cac57a6e127cb7c15b59f02d431ce	reader-89	take		
+2026-12-14T05:21:20Z	entry-by-own-signature-only|0x1e530e5fd5c2419f2059151303cb0bc01841cf9d	reader-89	take		
+2026-12-14T05:21:20Z	entry-by-own-signature-only|0x942a3f132c2e552fec948c36dad3a65527a7e1d8	reader-89	take		
+2026-12-14T05:21:20Z	rotate-signer-before-migrating|0x004b0a4ae06f9d5078fda0cbcd897187499a37c8	reader-89	take		
+2026-12-14T05:26:44Z	entry-by-own-signature-only|0x0000b77fb305b97d405dd7a25759d3f4a0b3b3f9	a-batch-3rows	author	not-affected	not-affected
+2026-12-14T05:29:47Z	entry-by-own-signature-only|0x07646c1cb44cac57a6e127cb7c15b59f02d431ce	a-batch-3rows	author	not-affected	not-affected
+2026-12-14T05:37:46Z	entry-by-own-signature-only|0x1e530e5fd5c2419f2059151303cb0bc01841cf9d	a-batch-3rows	author	finding	confirmed INFORMATIONAL PQ-21 as earthmetacrosschaincheckout-1e530e5f-entry-by-own-signature-only
+2026-12-14T05:39:03Z	entry-by-own-signature-only|0x1e530e5fd5c2419f2059151303cb0bc01841cf9d	a-batch-3rows	author	finding	confirmed INFORMATIONAL PQ-21 as earthmetacrosschaincheckout-1e530e5f-entry-by-own-signature-only
+2026-12-14T05:39:48Z	entry-by-own-signature-only|0x07646c1cb44cac57a6e127cb7c15b59f02d431ce	a-batch-3rows	author	not-affected	not-affected
+2026-12-14T05:40:57Z	entry-by-own-signature-only|0x1e530e5fd5c2419f2059151303cb0bc01841cf9d	a-batch-3rows	author	finding	confirmed INFORMATIONAL PQ-21 as earthmetacrosschaincheckout-1e530e5f-entry-by-own-signature-only
+2026-12-14T05:41:21Z	entry-by-own-signature-only|0x1e530e5fd5c2419f2059151303cb0bc01841cf9d	a-batch-3rows	author	finding	confirmed INFORMATIONAL PQ-21 as earthmetacrosschaincheckout-1e530e5f-entry-by-own-signature-only
+2026-12-14T05:43:43Z	entry-by-own-signature-only|0x0000b77fb305b97d405dd7a25759d3f4a0b3b3f9	r-batch-3rows	refuter	agree	
+2026-12-14T05:47:49Z	entry-by-own-signature-only|0x07646c1cb44cac57a6e127cb7c15b59f02d431ce	r-batch-3rows	refuter	agree	
+2026-12-14T05:53:17Z	entry-by-own-signature-only|0x1e530e5fd5c2419f2059151303cb0bc01841cf9d	r-batch-3rows	refuter	agree	
+2026-12-14T05:53:49Z	entry-by-own-signature-only|0x1e530e5fd5c2419f2059151303cb0bc01841cf9d	reader-89	reader	kept	The checkout fills a marketplace listing only when the listing's maker signed it with ECDSA, and a seller lists off chain by signing, so a seller whose account takes real code can no longer have a listing filled through this checkout while an EIP-7702 delegation keeps working: a migration notice, INFORMATIONAL under PQ-21. The same seller's listing is carded at the marketplace 0xe15c4cba, a separate contract; this card is the checkout's own check. The study's replay of 0x2036ef74 is named in the ruled-out notes but not cited, because the same transaction also calls the marketplace with the same maker signature. The refuter agreed and the filing check accepted the card.
+2026-12-14T05:54:25Z	entry-by-own-signature-only|0x1e530e5fd5c2419f2059151303cb0bc01841cf9d	reader-89	file	kept	findings/earthmetacrosschaincheckout-1e530e5f-entry-by-own-signature-only.md
