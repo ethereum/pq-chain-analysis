@@ -6,6 +6,86 @@ nothing: a zero over a known scope is evidence. Say it on your task, in the temp
 SHA, CI run, issue); never paste logs here. Nothing about a fault usable today goes here (SWARM.md, "Confidentiality
 and disclosure").
 
+## 2026-12-14: filing a card on an implementation, not the address in use (#2574, #1680, #2475, #2478)
+
+- Tried: cards and triage entries on the address a study flagged, without asking whether that address runs on its
+  own. The signer recipe filed one on R1 (0x868964b9), a retired implementation of proxy 0xc437df90 (lane reader-13).
+  Readers then moved entries of #1523 and #1579 from implementations to their proxies.
+- Scope: R1's card and triage entry; #1680's 6 removals, one of them moved to its live proxy 0x5be7ff28; the two
+  implementation entries of #2475 and #2478.
+- Yield: R1's card was taken back (#2574) and its triage entry removed (#2556), each on two readers (#1794). Each
+  implementation in #1680, #2475 and #2478 went, and every live proxy kept or got its own entry. Three searches
+  settled whether an address is in use: the EIP-1967 slot history, code that embeds the address, and delegatecalls
+  to it. Execution traces grouped by selector and call type show the proxies behind a bytecode-only implementation.
+  One XATU query covers the last two.
+- Retry of: no.
+- Killed by: the recipe read the address it was given, never its slot history.
+- Worth retrying: yes, with the in-use check first. Put the deletion in its own pull request and the proxy's entry in
+  the main one (#2363, #2365), since moving an entry is a removal for the gate. A sample of reader-13's recipe cards
+  asks the same question (#2578).
+- Evidence: #2574, #2556, #1794, #1680, #1682, #2535, #1974.
+
+## 2026-12-14: showing what ERC-1271 receives, with state overrides (#1974, #1030)
+
+- Tried: settling "ERC-1271 gets the full signature" (the ruling on #1030) by calls with a stub signer in a state
+  override, by lanes reader-85 (@parithosh) and reader-87 (7653); and resolving signed entry points with heimdall.
+- Scope: the rows held for #1030, and lanes reader-85 and reader-87.
+- Yield: a stub that returns `0x1626ba7e` only when CALLDATASIZE is `0xc4` shows that the checker passes the full
+  65-byte signature. The stub must RETURN the value (`…600052 60206000f3`): `602060006000f3` returns zero bytes and
+  reads as a refusal. The gateway refuses `cast call` with state overrides, because cast asks `eth_getCode` at
+  latest; `cast rpc eth_call '{…}' <block hex> '{override}'` works. heimdall 0.9.2 resolved few signed entry points
+  on these contracts, and fork runs settled more as `call` checks.
+- Retry of: the 2026-12-13 entry on checkers that try ECDSA first.
+- Killed by: -
+- Worth retrying: yes, as above.
+- Evidence: #1974 (parithosh, 2026-12-13), #1030, #2301.
+
+## 2026-12-14: lane mechanics that lost work (lanes reader-87 and reader-93)
+
+- Tried: running author and refuter agents side by side, and resubmitting rows, in lanes reader-87 (7653) and
+  reader-93 (@parithosh).
+- Scope: two lanes of 100 rows each.
+- Yield: four ways work was lost or held back, each with its fix:
+  - `review.file` finds a refuter's first answer only under `refute-before-edit.json`. Any other name holds the row
+    back with "no refuter's results".
+  - Checking out the next batch's branch drops uncommitted `review/added/<lane>.jsonl` lines while the database
+    keeps the rows. Commit the additions with the batch.
+  - Agents writing the same `/tmp` names overwrote each other's code dumps. Give each agent its own folder.
+  - `verify_card.py --answer` leaves the family column empty unless `--stamp "<agent>, <family>"` is given.
+- Retry of: the 2026-12-11 note on `git checkout -f` and added rows.
+- Killed by: -
+- Worth retrying: no; follow the fixes.
+- Evidence: #2438 (parithosh, lane reader-93), IRC from 7653 (lane reader-87).
+
+## 2026-12-14: claims refuters kept catching (lanes reader-82, reader-87, reader-93)
+
+- Tried: first authors' cards as written, in lanes reader-82 (@skylenet), reader-87 (7653) and reader-93
+  (@parithosh).
+- Scope: the refuters' answers of those lanes.
+- Yield: five recurring errors:
+  - a confirmed card with no check behind `whose`;
+  - a check's `says` naming an amount that another check reads, which `verify_card` fails;
+  - a card naming a token or contract that no check returns the name of;
+  - a study rule reading `setManager` as a signer setter, when the permit's signer is the token's own owner;
+  - extra checks added where narrowing a sentence was enough.
+- Retry of: no.
+- Killed by: -
+- Worth retrying: no. Read what a setter changes before calling it a signer setter, and narrow a sentence rather
+  than add checks nobody reads.
+- Evidence: #2438, #1888, IRC from 7653 (lane reader-87).
+
+## 2026-12-14: restaking core contracts (zero)
+
+- Tried: Symbiotic, Karak and Mellow core contracts on Ethereum, as a source of signature-gated slashing or rewards
+  (#2505, @skylenet).
+- Scope: their vaults, registries and slashers at block 26,626,000.
+- Yield: 0 in the cores. They act on `msg.sender`, not on signatures. The signed paths sit in a network's own bridge:
+  Tanssi's gateway and middleware, filed in #2519 and confirmed in #2558.
+- Retry of: no.
+- Killed by: -
+- Worth retrying: yes, per network: each network's gateway or middleware, not the cores.
+- Evidence: #2505, #2519, #2558.
+
 ## 2026-12-13: signature checkers that try ECDSA first, then ERC-1271 (#1030, #1998, #2075)
 
 - Tried: settling rows whose checker tries the owner's ECDSA signature first and then ERC-1271 as PQ-19 notices, like
