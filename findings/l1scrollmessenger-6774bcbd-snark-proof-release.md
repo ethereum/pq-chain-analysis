@@ -2,7 +2,7 @@
 id: l1scrollmessenger-6774bcbd-snark-proof-release
 format: 2
 title: Scroll's messenger pays ETH withdrawals on roots a BN254 proof admits
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: A forged bundle proof releases the ETH; the fix needs a new proof system and verifier before the council switches.
 category: classical-exposure
@@ -37,7 +37,13 @@ sources:
   date: 2026-12-14
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a26d95-1c32-75d0-b6c0-99ee58636d99, Claude (Anthropic)"
+  date: 2026-12-14
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: relayMessageWithProof needs a finalized batch's withdraw root (lines 188-191); ScrollChain writes it after verifyBundleProof (686), v10 routes to Halo2 0x0d2a59fd with a 0x08 call"
+  claims: "d8eb0a62ba34171edd113200404f03f7cb7065e0dcf72ece78f2baa51e084731"
 related:
 - openvmhalo2verifier-0d2a59fd-plonk-verifier-bn254
 - scrollchain-a13baf47-blob-kzg
@@ -109,6 +115,31 @@ checks:
   is: false
   says: enforced mode is off at the block
   for: [notes]
+- id: system-config
+  call: "0xa13baf47339d63b743e7da8741db5456dac1e556"
+  fn: systemConfig()(address)
+  is: "0x8432728a257646449245558b8b7dbe51a16c7a4d"
+  says: ScrollChain reads its enforced-mode delays from SystemConfig 0x8432728a
+  for: [notes, what]
+- id: chain-paused
+  call: "0xa13baf47339d63b743e7da8741db5456dac1e556"
+  fn: paused()(bool)
+  is: false
+  says: ScrollChain is not paused at the block
+  for: [notes]
+- id: messenger-paused
+  call: "0x6774bcbd5cecef1336b5300fb5186a12ddd8b367"
+  fn: paused()(bool)
+  is: false
+  says: the messenger is not paused, so relays run
+  for: [notes]
+- id: deposit
+  source: "0x79b6eabffaa958fdf2aa2bf632878bd323dcbf69"
+  file: src/L1/L1ScrollMessenger.sol
+  line: 299
+  has: require(msg.value >= _fee + _value, "Insufficient msg.value");
+  says: the ETH it holds comes from users' messages to Scroll, each paid in with the message
+  for: [whose]
 - id: enforced-delays
   call: "0x8432728a257646449245558b8b7dbe51a16c7a4d"
   fn: enforcedBatchParameters()(uint24,uint24)
@@ -188,7 +219,7 @@ The messenger pays ETH withdrawals proven against finalized batches. A batch is 
 
 ### Mechanism
 
-relayMessageWithProof (L1ScrollMessenger lines 176-208) requires ScrollChain.isBatchFinalized (line 188), proves the message against withdrawRoots[batchIndex] (lines 189-191), and calls the target with the value (line 208); the gateways' tokens move through the same relays. ScrollChain (proxy 0xa13baf47, implementation 0x0a207038) finalizes in finalizeBundlePostEuclidV2 (line 380, OnlyProver) or, in enforced mode, in commitAndFinalizeBatch (line 402, no allowlist). Both reach _finalizeBundlePostEuclidV2, which calls verifyBundleProof on the router 0x4cea3e86 (line 686) before writing the withdraw root (line 577). The router sends version 10 to 0xb1541712, which calls the OpenVM Halo2 verifier 0x0d2a59fd; that verifier ends in one call to precompile 0x08. Enforced mode opens when nothing is finalized for 7 days or a queued message waits 7 days (enforcedBatchParameters), so a forged proof needs no prover key once the chain stalls; it is off at the block. Fix path: updateVerifier (onlyOwner) on the router, owner ScrollOwner, which allows it only to SECURITY_COUNCIL_NO_DELAY_ROLE, held by timelock 0x0cd4c0f2 with no delay. The switch is a setting, but the fix is a new proof system, prover and verifier deployment that do not exist yet, so it rates MEDIUM by the fix, as on the Halo2 verifier's card.
+relayMessageWithProof (L1ScrollMessenger lines 176-208) requires ScrollChain.isBatchFinalized (line 188), proves the message against withdrawRoots[batchIndex] (lines 189-191), and calls the target with the value (line 208); the gateways' tokens move through the same relays. ScrollChain (proxy 0xa13baf47, implementation 0x0a207038) finalizes in finalizeBundlePostEuclidV2 (line 380, OnlyProver) or, in enforced mode, in commitAndFinalizeBatch (line 402, no allowlist). Both reach _finalizeBundlePostEuclidV2, which calls verifyBundleProof on the router 0x4cea3e86 (line 686) before writing the withdraw root (line 577). The router sends version 10 to 0xb1541712, which calls the OpenVM Halo2 verifier 0x0d2a59fd; that verifier ends in one call to precompile 0x08. Enforced mode opens when nothing is finalized for 7 days or a queued message waits 7 days (enforcedBatchParameters), so a forged proof needs no prover key once the chain stalls; it is off at the block, and neither ScrollChain nor the messenger is paused. The delays come from SystemConfig 0x8432728a, ScrollChain's systemConfig. The ETH here is users': sendMessage takes the value from the sender (line 299). Against a classical attacker who breaks BN254 but not secp256k1, an allowlisted prover's ECDSA key is a second barrier only until enforced mode opens. Fix path: updateVerifier (onlyOwner) on the router, owner ScrollOwner, which allows it only to SECURITY_COUNCIL_NO_DELAY_ROLE, held by timelock 0x0cd4c0f2 with no delay. The switch is a setting, but the fix is a new proof system, prover and verifier deployment that do not exist yet, so it rates MEDIUM by the fix, as on the Halo2 verifier's card.
 
 ### Checks
 
@@ -200,3 +231,4 @@ relayMessageWithProof (L1ScrollMessenger lines 176-208) requires ScrollChain.isB
 
 - 2026-12-14: filed at block 26,628,000 for #2599 (validity rollups' escrows); the Halo2 verifier and ScrollChain's blob check are carded.
 - 2026-12-14: re-rated LOW to MEDIUM by the lead's ruling on #2599 (comment 7698819590): rate by the fix; the setter only switches to a verifier that needs a new proof system, prover and deployment first (step 3).
+- 2026-12-14: confirmed on #2632: ScrollChain's systemConfig, both paused flags and the deposit path read; rating MEDIUM as the lead ruled on #2599.
