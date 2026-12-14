@@ -1,6 +1,6 @@
 key	wave	ord	state	who	outcome	settled_at	reason
 sender-gas-limits|0x1105b7e247ed171a14385c316b7d855828577883	1	2232	authored	reader-91			
-sender-gas-limits|0x545a25cbbcb63a5b6b65af7896172629ca763645	1	2233	authored	reader-91			
+sender-gas-limits|0x545a25cbbcb63a5b6b65af7896172629ca763645	1	2233	settled	reader-91	kept	2026-12-14T12:47:00Z	KineExchangeTreasury's claim 0xc71ca2d5 calls claim, which recovers the truthHolder 0x40db09fe with ecrecover at line 89 and compares it at line 74; the transaction used 105,443 of its 110,996 gas after a 4,800 refund, so it needs 110,243 and only 753 are left, while the change adds about 3,100 for the cold recovery. PQ-18, LOW: the sender can send more gas, so nothing is locked with an update path. Corrections from the refuter: the gas sentence now states the refund and the 753 left, the action starts with a verb, and the evidence level is executed because a real transaction was replayed.
 sender-gas-limits|0xb833ee3698d104b49f89dfa50fe72915372ccc1d	1	2234	authored	reader-91			
 sender-gas-limits|0xc1062617d10ae99e09d941b60746182a87eab38f	1	2235	authored	reader-91			
 sender-gas-limits|0xce3ab27f003fda9aa4187288549e8978cd33b6b5	1	2236	authored	reader-91			
@@ -105,3 +105,4 @@ signed-shortcut-lost|0xe5d2e173b120341face9e9970889c9fe64081ffd	1	49391	authored
 rotate-signer-before-migrating|0x2feee7c87bec78853afc223135735d4786e75177	1	49392	authored	reader-91			
 rotate-signer-before-migrating|0x695d84e20613f30dcd2ce5c9428c9ed37a0137d2	1	49393	settled	reader-91	kept	2026-12-14T12:04:20Z	An EternalStorageProxy over a ForeignBridgeErcToErcV2 bridge: executeSignatures recovers each signature with ecrecover and requires it to be a validator's, and only the first requiredSignatures (2) of 3 validators are read. PQ-17, INFORMATIONAL: a validator whose account takes real code stops counting; relaying stops only when two of the three have, and the owner can add or remove validators. Corrections from the refuter: the action now says a migrated validator's signature stops counting and names the two-of-three threshold and the validator contract's owner-gated add/remove; the executeSignatures check cites the override that runs (line 712) and a new check cites the loop that reads only requiredSignatures signatures.
 rotate-signer-before-migrating|0xfc3f1be6467c41a4c70aa0515b0ca00ca3c2af22	1	49394	authored	reader-91			
+entry-by-own-signature-only|0xc2c9aa81ab7c2303e0c8b11a6bfac7403865be1a	4	49417	authored	reader-91			
