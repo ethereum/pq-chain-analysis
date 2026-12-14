@@ -166,6 +166,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: whitelistMint (Commoners.sol:1777-1791) needs saleStatus==1 (reads 3), recovers via ECDSA and requires auth[signer]; only the admin can reopen or setAuth."
   claims: "0e729d8bdfbe30f01f644a943cb41e1c542d012f3bcac33e4bdf90b867dd111f"
+- who: "parithosh:01a25f3a-cd7a, Zhipu (GLM)"
+  date: 2026-12-14
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All fourteen checks re-ran clean at block 26438999, state read through the proxy and source from the implementation 0xccd7...8099 (slot 0). The signature path is real and has no other branch: whitelistMint (1779) requires isValidSignature, which recovers with bare ecrecover (1790) and returns auth[signer_] (1791), no ERC-1271 call. Mint is closed now (saleStatus 3, gate needs 1) and only the admin can reopen it (setSaleStatus, 1700) or change the list (setAuth, 1735); the admin 0x77e4...eb9 is a live EOA (nonce 340). The earlier refuter hesitation about not enumerating the auth mapping does not touch this card: the action is to authorise a new key with setAuth before a known signer's account takes code, which the project can do for its own keys without reading the mapping on chain. Nothing is taken or locked; a reopened presale would just refuse migrated signers. INFORMATIONAL migration-notice fits PQ-17."
+  claims: "0e729d8bdfbe30f01f644a943cb41e1c542d012f3bcac33e4bdf90b867dd111f"
 related: []
 ---
 

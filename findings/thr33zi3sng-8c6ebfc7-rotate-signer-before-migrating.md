@@ -135,6 +135,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: sign (Signable.sol:41-43) needs caller and ECDSA.recover to equal the signer; setSigner (22-29) is admin-guarded while unverified; signatureStatus read shows nothing set (dormant)."
   claims: "662c302fedf344391cd771f7b09dac1f4a26bf10e8eda6afe473a04e292048ca"
+- who: "parithosh:01a25f3a-cd7a, Zhipu (GLM)"
+  date: 2026-12-14
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim holds: sign requires the caller and the ECDSA-recovered address to equal the stored signer (Signable.sol 41-43, ECDSA.sol 173), setSigner is admin-guarded and refused once the contract is signed (require(!signatureStatus.isVerified) read in the source), and signatureStatus at the block shows no signer and nothing signed, so the path is dormant and the admin (nonce 240) can still set a signer."
+  claims: "662c302fedf344391cd771f7b09dac1f4a26bf10e8eda6afe473a04e292048ca"
 related: []
 ---
 

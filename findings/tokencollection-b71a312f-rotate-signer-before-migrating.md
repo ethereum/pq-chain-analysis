@@ -141,6 +141,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: redeem passes owner() as signer (TokenCollection.sol:107), Redeemables.sol:98 compares the recovered address; owner has no code; redeemable 0 active, 2 of 100 redeemed."
   claims: "d9bbd4fd7d2063ba2a89aedf5bab7975c38f9fb01041ccd46e84663112f82c00"
+- who: "parithosh:01a25f3a-cd7a, Zhipu (GLM)"
+  date: 2026-12-14
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All ten checks re-ran clean at block 26438999, state read through the proxy 0xb71a...c32 and source from the implementation 0x5872...718a. The signature path is real: redeem passes owner() as the signer (TokenCollection.sol:107) and _redeem compares bare-ecrecover output to it (Redeemables.sol:98), no ERC-1271 branch. The owner 0x31f3...722e holds no code today, so the notice is forward-looking: if that account takes real code, redeems stop counting. The path is live, not dormant: one redeemable, active, price 0, max 100 with 2 redeemed, per the caps read. The fix is a simple setting the same key can do: transferOwnership is onlyOwner (solady OwnableRoles:170, guard :372), so the owner can hand ownership to a fresh key before migrating. Users lose nothing but the ability to redeem until then. Impact liveness and INFORMATIONAL migration-notice fit PQ-17."
+  claims: "d9bbd4fd7d2063ba2a89aedf5bab7975c38f9fb01041ccd46e84663112f82c00"
 related: []
 ---
 

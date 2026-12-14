@@ -214,6 +214,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All four borrow functions call _validateSig (LiquidityPool.sol:460-461), which requires recover == mpcAddress; paused()=true and unpause is PAUSER_ROLE, so the state read is stated."
   claims: "0c33e4e4d12bb7b698d8acfd40155cc5fe3431b313895a4a31ec8c9d29a3ed5d"
+- who: "parithosh:01a25f3a-cd7a, Zhipu (GLM)"
+  date: 2026-12-14
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All eighteen checks re-ran clean at block 26438999. The signature path is real and every entry to it is covered: borrow, borrowMany, borrowAndSwap and borrowAndSwapMany each carry whenNotPaused (103) and call _validateMPCSignatureWithCaller, which recovers with bare ecrecover (460) and requires the stored mpcAddress (461), no ERC-1271 branch. The stored key 0x6ada...2eb5 holds no code and has sent no transactions, so the notice is forward-looking. The pool is paused at the block (paused() true) and only a PAUSER_ROLE holder can unpause (348). setMPCAddress is DEFAULT_ADMIN_ROLE-only (320). The card is honestly a candidate: the open question about who holds admin and pauser at the block is disclosed, and the PQ-17 substance holds either way - the action presumes an admin can act, and if none could, the card would need re-rating, which the question guards. As it stands the card is sound: impact liveness, INFORMATIONAL migration-notice."
+  claims: "0c33e4e4d12bb7b698d8acfd40155cc5fe3431b313895a4a31ec8c9d29a3ed5d"
 related: []
 ---
 
