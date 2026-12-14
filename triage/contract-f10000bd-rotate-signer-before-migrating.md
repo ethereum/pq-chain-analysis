@@ -98,7 +98,6 @@ sources:
   verdict: reported
 reviews: []
 related:
-- floorammgovv2-d6744fe6-rotate-signer-before-migrating
 - floorammgovv2-4da129b5-rotate-signer-before-migrating
 ---
 
