@@ -385,7 +385,7 @@ at	key	who	step	outcome	detail
 2026-12-14T06:41:53Z	signed-shortcut-lost|0x16f9d564df80376c61ac914205d3fdff7057d610	r-0x16f9d564	refuter	agree	
 2026-12-14T06:42:02Z	signed-shortcut-lost|0x133a72a6a03c4517ef1a525e45b6e9585afb1d1c	r-0x133a72a6	refuter	disagree	question: not a real question; patterns.md step 3 picks PQ-16 (user named in call, releases own tokens, no direct path), INFORMATIONAL; write the card, stating allowance revoke is the subscriber's other control
 2026-12-14T06:42:08Z	signed-shortcut-lost|0x14ee052d6813e8f5e34fe022011baf59ec9c99d0	r-0x14ee052d	refuter	agree	a check cannot settle it
-2026-12-14T06:42:43Z	signed-shortcut-lost|0x19e4a2a8382a7c0ed5ba11bb3340b244efe4e1d2	reader-97	add		a proxy row of the lane (reader-97 batch 4)
+2026-12-14T06:42:43Z	signed-shortcut-lost|0x19e4a2a8382a7c0ed5ba11bb3340b244efe4e1d2	reader-97	add		proxy of the removed bare implementation 0x14ee052d (reader-97 batch 4); its name() returns a token name
 2026-12-14T06:43:07Z	signed-shortcut-lost|0x13bb74fc5efe8e3c7b027a7c0a64ad5d69eb08b2	r-0x13bb74fc	refuter	unsure	children: 4 delegatecalls in unverified code were not traced; the permit result rests on end-to-end calls only; the card reads 'token' though name() and symbol() are empty and owner() reverts; upgradeability is not established
 2026-12-14T06:43:10Z	signed-shortcut-lost|0x169b6d105e05732ef9e0cd1d279dd81283d90aff	r-0x169b6d10	refuter	agree	
 2026-12-14T06:43:11Z	signed-shortcut-lost|0x15f0005e95ba8177f8a09bf03f0ef0b57ebc8f29	r-0x15f0005e	refuter	agree	
@@ -582,3 +582,8 @@ at	key	who	step	outcome	detail
 2026-12-14T07:24:38Z	signed-shortcut-lost|0x212fe617ba1641cc84302687a4fbc83f13584a8b	reader-97	file	re-rated	findings/tokenminter-212fe617-signed-shortcut-lost.md
 2026-12-14T07:24:38Z	signed-shortcut-lost|0x2151c851c1808c6609f24535dd77d8216f17118f	reader-97	file	re-rated	findings/asyncvault-2151c851-signed-shortcut-lost.md
 2026-12-14T07:24:38Z	signed-shortcut-lost|0x873ed92bbd835b9f68680d4ca45c7fd63b65d37d	reader-97	file	re-rated	findings/coinbridgetoken-873ed92b-signed-shortcut-lost.md
+2026-12-14T08:03:49Z	signed-shortcut-lost|0x19e4a2a8382a7c0ed5ba11bb3340b244efe4e1d2	reader-97	take		
+2026-12-14T08:06:05Z	signed-shortcut-lost|0x19e4a2a8382a7c0ed5ba11bb3340b244efe4e1d2	a-0x19e4a2a8	author	finding	candidate INFORMATIONAL PQ-19 as contract-19e4a2a8-signed-shortcut-lost
+2026-12-14T08:10:02Z	signed-shortcut-lost|0x19e4a2a8382a7c0ed5ba11bb3340b244efe4e1d2	r-0x19e4a2a8	refuter	agree	what-2: the author's stub check cannot discriminate (the signature never matches the stub owner); the claim stands only on the absent 1271 selector
+2026-12-14T08:10:52Z	signed-shortcut-lost|0x19e4a2a8382a7c0ed5ba11bb3340b244efe4e1d2	reader-97	reader	re-rated	PQ-19 INFORMATIONAL (candidate, bytecode evidence: unverified implementation): the proxy's permit accepts the owner's ECDSA signature only, approve works; paused flag false; refuter agreed (the stub check alone cannot tell the cases apart; the claim stands on the implementation having no ERC-1271 selector).
+2026-12-14T08:12:13Z	signed-shortcut-lost|0x19e4a2a8382a7c0ed5ba11bb3340b244efe4e1d2	reader-97	file	re-rated	findings/contract-19e4a2a8-signed-shortcut-lost.md
