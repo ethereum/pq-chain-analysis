@@ -1,0 +1,350 @@
+{
+ "cold_read": {
+  "what_is_wrong": "The oracle's submitRounds call is sent with a gas limit only 690 above the least that lets it succeed; once EIP-8151 makes a cold recovery cost 3,100 more, the same call runs out of gas.",
+  "how_bad": "LOW: the submission fails after activation, but the sender is an EOA that can re-estimate the limit and resend with more gas.",
+  "whose_money": "None: the proxy holds no ETH and no priced tokens, so what is at stake is liveness (rounds not recorded), not funds.",
+  "what_can_the_team_do": "Re-estimate the gas limit for submitRounds and send the next submissions with enough gas for a 6,100-gas cold recovery."
+ },
+ "parts": [
+  {
+   "part": "what-1",
+   "holds": true,
+   "why": "The proxy delegates to 0x0a25a733 (EIP-1967 slot); its submitRounds (0xa653e51e) loads slot 3 and checks the signature against that reporter through SignatureChecker (code offset 6765), reverting 0xc27d68ba otherwise; the real tx logged a round.",
+   "checks": [
+    "delegate",
+    "selector",
+    "reporter",
+    "sig-ok",
+    "sig-bad",
+    "round"
+   ]
+  },
+  {
+   "part": "what-2",
+   "holds": true,
+   "why": "The ecrecover staticcall (code offset 11850) is given GAS, so it gets 63/64 of the gas left and its budget comes from the sender's limit; but the 690 headroom is not this 1/64: the proxy's delegatecall keeps 1/64, which lifts the ~98,400 the implementation uses to a 124,078 limit.",
+   "checks": [
+    "ec-gas"
+   ]
+  },
+  {
+   "part": "what-3",
+   "holds": false,
+   "why": "The 690 is right at today's price (a gas-capped eth_call at block 26,288,921 succeeds at 124,078 and reverts at 124,077), but 'under a cold recovery's price' reads as EIP-8151's 6,100 price, at which the call needs about 127,178 and the 124,768 limit is about 2,410 short; the sentence should say the headroom is 690 today and a cold recovery costs 3,100 more.",
+   "checks": [
+    "tx",
+    "sig-ok",
+    "eip"
+   ]
+  },
+  {
+   "part": "evidence-1",
+   "holds": true,
+   "why": "The bytecode shows the ecrecover as a staticcall to 0x01 given GAS; what keeps the 1/64 that makes the limit tight is the proxy's delegatecall, not this call.",
+   "checks": [
+    "delegate",
+    "ec-gas"
+   ]
+  },
+  {
+   "part": "evidence-2",
+   "holds": true,
+   "why": "The tx's limit is 124,768 and the least gas limit at which the same calldata succeeds at block 26,288,921 is 124,078 (bisect), so 690; the receipt's 122,628 is gas used, 1,450 below the limit because of the 63/64 retention at the proxy's delegatecall, not a refund (no slot is cleared).",
+   "checks": [
+    "tx",
+    "recovers",
+    "reporter",
+    "sig-ok"
+   ]
+  },
+  {
+   "part": "evidence-3",
+   "holds": true,
+   "why": "The tx's from is 0x5a1f2581... and it has no code at the block, so it sets its own limit of 124,768.",
+   "checks": [
+    "sender-eoa",
+    "tx"
+   ]
+  },
+  {
+   "part": "title",
+   "holds": true,
+   "why": "The real submission with 690 headroom fails as sent once a cold recovery costs 3,100 more; the plural generalises from this one submission, which is the only one on record.",
+   "checks": [
+    "tx",
+    "eip",
+    "ec-gas"
+   ]
+  },
+  {
+   "part": "justification",
+   "holds": false,
+   "why": "The 690 is the headroom at today's price; the line says 'under a cold recovery's price' and omits the 3,100 the change adds, so it reads as if 690 remain after the change, which would mean the submission does not run out.",
+   "checks": [
+    "eip",
+    "ec-gas",
+    "tx"
+   ]
+  },
+  {
+   "part": "severity",
+   "holds": true,
+   "why": "LOW fits the rubric: the fix is the sender's own gas limit (0x5a1f is an EOA), a simple update, and the address holds nothing.",
+   "checks": [
+    "sender-eoa",
+    "tx",
+    "balance"
+   ]
+  },
+  {
+   "part": "pattern",
+   "holds": true,
+   "why": "PQ-18: a real transaction fails only on its sender's gas limit, and the ecrecover is given GAS, not a fixed amount (which would be PQ-14).",
+   "checks": [
+    "ec-gas",
+    "tx",
+    "eip"
+   ]
+  },
+  {
+   "part": "action",
+   "holds": true,
+   "why": "Re-estimating the limit is what the EOA sender can do; the action starts with a verb and matches the LOW fix.",
+   "checks": [
+    "sender-eoa",
+    "ec-gas",
+    "tx"
+   ]
+  }
+ ],
+ "attempts": {
+  "erc1271": {
+   "result": "does-not-apply",
+   "note": "The recovered signer is the reporter, an EOA with no code; the implementation's ERC-1271 path (selector 0x1626ba7e at offset 11478) runs only after the ECDSA check fails and adds a staticcall, so it cannot make the tight limit pass.",
+   "checks": [
+    "rep-eoa",
+    "ec-gas"
+   ]
+  },
+  "unused-implementation": {
+   "result": "does-not-apply",
+   "note": "The address is a proxy in use: it delegates to 0x0a25a733 and a real submitRounds transaction to it succeeded; the implementation is a different address with its own removal.",
+   "checks": [
+    "delegate",
+    "tx"
+   ]
+  },
+  "key-state": {
+   "result": "tried-holds",
+   "note": "The reporter is set in slot 3 (0x840128d4...) and has no code; the code compares the recovered address with slot 3 and reverts 0xc27d68ba when it differs.",
+   "checks": [
+    "reporter",
+    "rep-eoa",
+    "state",
+    "sig-bad"
+   ]
+  },
+  "setter": {
+   "result": "does-not-apply",
+   "note": "The card names no setter to replace a key; the fix is the sender's own gas limit, and the sender 0x5a1f is an EOA that sets it.",
+   "checks": [
+    "sender-eoa"
+   ]
+  },
+  "path-closed": {
+   "result": "tried-holds",
+   "note": "The reporter is set, the pause byte (slot 3, byte 20) is 0x00 at the block, and the real submission succeeded at block 26,288,922; nothing closes the path.",
+   "checks": [
+    "state",
+    "tx"
+   ]
+  },
+  "direct-path": {
+   "result": "does-not-apply",
+   "note": "The card claims no direct path; submitRounds requires the signature, and the other selectors (pause, unpause, eip712Domain, currentRound, roundAt, ROUND_TYPEHASH, blockInfo, implementationCodeAddress, upgradeToAndCall) record no round.",
+   "checks": [
+    "selector"
+   ]
+  },
+  "rechecked-later": {
+   "result": "does-not-apply",
+   "note": "The card is a gas-limit finding, not a signature checked after others relied on it, so no party holds a signature that the change voids.",
+   "checks": [
+    "tx"
+   ]
+  },
+  "taken-back": {
+   "result": "does-not-apply",
+   "note": "Not a rated signature finding; the card is about the sender's gas limit, and no signer can take anything back.",
+   "checks": [
+    "tx"
+   ]
+  },
+  "wrong-code": {
+   "result": "tried-holds",
+   "note": "The card describes the proxy 0x2530... and names the code it runs (0x0a25a733) in evidence-1; the delegate slot and the implementation's 14,927 bytes match.",
+   "checks": [
+    "delegate",
+    "impl-code"
+   ]
+  },
+  "value-whose": {
+   "result": "tried-holds",
+   "note": "The address holds 0 ETH and no priced tokens at the block; the card says $0 and leaves whose empty, as the rules allow when value is 0.",
+   "checks": [
+    "balance"
+   ]
+  },
+  "children": {
+   "result": "tried-holds",
+   "note": "The code that matters is the implementation's, which the card names and links; the proxy is a plain delegatecall proxy that reverts when the delegatecall fails.",
+   "checks": [
+    "delegate",
+    "impl-code"
+   ]
+  },
+  "gas": {
+   "result": "tried-holds",
+   "note": "The call is to the precompile 0x01 given GAS (no constant), and its failure is not handled: the Solidity ecrecover reverts with empty data when the staticcall fails, and the proxy reverts when the delegatecall fails.",
+   "checks": [
+    "ec-gas",
+    "sig-bad",
+    "tx"
+   ]
+  },
+  "breaks-by-itself": {
+   "result": "does-not-apply",
+   "note": "The card is already the rated finding (breaks-at-activation), not a notice that hides a break; the break it describes is the one it rates.",
+   "checks": [
+    "tx"
+   ]
+  }
+ },
+ "verdict": "disagree",
+ "objections": [
+  "what-3 and justification: say the 690 is the headroom at today's price and a cold recovery costs 3,100 more (6,100 against 3,000), so the call needs about 127,178 and the 124,768 limit is about 2,410 short; '690 gas of headroom under a cold recovery's price' reads as if 690 remain after the change, contradicting 'so it runs out'.",
+  "what-3, evidence-2 and justification: the 690 and 124,078 rest on no check that measures them; `tx` only shows the transaction succeeded today and `eip` is a ref, and the study's record holds no replay of this transaction. The bisect at block 26,288,921 gives 124,078 (124,077 reverts), so the figure is right, but the card should say the bisect is what backs it, or make the figures a question.",
+  "what-2 and evidence-1: the 1/64 that sets the 690 headroom is the proxy's delegatecall (the implementation runs on 63/64 of the gas left), not the recovery's; the gas left at the recovery is far above 6,100, so its own 1/64 is not binding."
+ ],
+ "checks": [
+  {
+   "id": "delegate",
+   "storage": "0x2530b7a34d070c079ca05a4357dfa48887c76c70",
+   "slot": "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc",
+   "is": "0x0a25a7337fde482830ac9e14028fc50ce8623097",
+   "says": "the proxy runs the code at 0x0a25a733"
+  },
+  {
+   "id": "selector",
+   "selector": "0x0a25a7337fde482830ac9e14028fc50ce8623097",
+   "fn": "submitRounds((uint64,uint64,bytes32)[],uint64,uint256,uint256,bytes)",
+   "says": "the implementation has the submitRounds entry point"
+  },
+  {
+   "id": "ec-gas",
+   "bytecode": "0x0a25a7337fde482830ac9e14028fc50ce8623097",
+   "has": "60019060a0016020604051602081039080840390855afa",
+   "says": "the signature check is a STATICCALL to 0x01 given GAS, so no gas amount is fixed"
+  },
+  {
+   "id": "tx",
+   "tx": "0x37ae4d13d67e0b2e9aaf95bd159038f2b45567c84a6d311ff427e2359a4f2fd4",
+   "to": "0x2530b7a34d070c079ca05a4357dfa48887c76c70",
+   "ok": true,
+   "says": "a real submission to this proxy succeeded as sent, from 0x5a1f, with gasLimit 124,768"
+  },
+  {
+   "id": "sender-eoa",
+   "code": "0x5a1f2581fdcb8d0104a3bd519a8ab4289fbd2b0b",
+   "is": "empty",
+   "says": "the submission's sender has no code and sets its own gas limit"
+  },
+  {
+   "id": "rep-eoa",
+   "code": "0x840128d46e23ccc5786840798a87db42461131e1",
+   "is": "empty",
+   "says": "the reporter has no code, so the recovery still returns it after the change"
+  },
+  {
+   "id": "reporter",
+   "call": "0x2530b7a34d070c079ca05a4357dfa48887c76c70",
+   "fn": "reporter()(address)",
+   "at": 26438999,
+   "is": "0x840128d46e23ccc5786840798a87db42461131e1",
+   "says": "the stored reporter is the address the signature recovers"
+  },
+  {
+   "id": "state",
+   "storage": "0x2530b7a34d070c079ca05a4357dfa48887c76c70",
+   "slot": "0x3",
+   "is": "0x00000000000000000001d300840128d46e23ccc5786840798a87db42461131e1",
+   "says": "the reporter is set and the pause byte above it is clear at the block"
+  },
+  {
+   "id": "sig-ok",
+   "call": "0x2530b7a34d070c079ca05a4357dfa48887c76c70",
+   "data": "0xa653e51e00000000000000000000000000000000000000000000000000000000000000a000000000000000000000000000000000000000000000000000000000000001d30000000000000000000000000000000000000000000000000000000000000073000000000000000000000000000000000000000000000000000000006ae185030000000000000000000000000000000000000000000000000000000000000120000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000001ae0000000000000000000000000000000000000000000000000000000000000118ffd9b34bdc618ca8754b9b2e091fa359bb679829bd30ec174438830d588e49c60000000000000000000000000000000000000000000000000000000000000041ab2fbc942c8ac7cf9c0f786d780c1042f3bf6822bef1511f0f0ec28b7aeabe3871c689fce510f5a4c36d0db34e96020f483fb8ca83e2347329cd08aa73373a241c00000000000000000000000000000000000000000000000000000000000000",
+   "from": "0x5a1f2581fdcb8d0104a3bd519a8ab4289fbd2b0b",
+   "at": 26288921,
+   "is": "0x",
+   "says": "the submission's own calldata passes at the block before"
+  },
+  {
+   "id": "sig-bad",
+   "call": "0x2530b7a34d070c079ca05a4357dfa48887c76c70",
+   "data": "0xa653e51e00000000000000000000000000000000000000000000000000000000000000a000000000000000000000000000000000000000000000000000000000000001d30000000000000000000000000000000000000000000000000000000000000073000000000000000000000000000000000000000000000000000000006ae185030000000000000000000000000000000000000000000000000000000000000120000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000001ae0000000000000000000000000000000000000000000000000000000000000118ffd9b34bdc618ca8754b9b2e091fa359bb679829bd30ec174438830d588e49c600000000000000000000000000000000000000000000000000000000000000413ca8c8a04c0d7430284adcd53102e5fb78fa4cdc6c6d8489895523720ea5cb8c5619583efe3bfaabb4ac1cbe786f9aef41646b6e7118c28bdf0f88b8e2982fdf1c00000000000000000000000000000000000000000000000000000000000000",
+   "from": "0x5a1f2581fdcb8d0104a3bd519a8ab4289fbd2b0b",
+   "at": 26288921,
+   "reverts_with": "0xc27d68ba",
+   "says": "the same call with a signature from another key over the same digest reverts InvalidReporterSignature"
+  },
+  {
+   "id": "round",
+   "logs": "0x2530b7a34d070c079ca05a4357dfa48887c76c70",
+   "topic": "0x6f7efb5b00900843c192802a77e52da9f18fee1daa04089fc4bf159963c7968c",
+   "from": 26288922,
+   "to": 26288922,
+   "min": 1,
+   "says": "the submission recorded a round"
+  },
+  {
+   "id": "digest",
+   "logs": "0x2530b7a34d070c079ca05a4357dfa48887c76c70",
+   "topic": "0x66d3b3a53f97d0ca9c3e3df2d021d50358ee2110678472c2dd7ebd9e2834634d",
+   "from": 26288922,
+   "to": 26288922,
+   "has": "5654b98fb9402c65abc43cd19ce6c5228c91333817460d28f3e78c9c5226429e",
+   "says": "the submission's log carries the digest 0x5654b98f..."
+  },
+  {
+   "id": "recovers",
+   "call": "0x0000000000000000000000000000000000000001",
+   "data": "0x5654b98fb9402c65abc43cd19ce6c5228c91333817460d28f3e78c9c5226429e000000000000000000000000000000000000000000000000000000000000001cab2fbc942c8ac7cf9c0f786d780c1042f3bf6822bef1511f0f0ec28b7aeabe3871c689fce510f5a4c36d0db34e96020f483fb8ca83e2347329cd08aa73373a24",
+   "is": "0x000000000000000000000000840128d46e23ccc5786840798a87db42461131e1",
+   "says": "the submission's signature recovers the reporter 0x840128d4...31e1"
+  },
+  {
+   "id": "eip",
+   "ref": "https://github.com/ethereum/EIPs/blob/8194528a2ee9a4893a398a5871c470ab0ac3b09a/EIPS/eip-8151.md",
+   "says": "the change charges 3,100 more for a cold recovery, 6,100 against 3,000"
+  },
+  {
+   "id": "balance",
+   "call": "0xcA11bde05977b3631167028862bE2a173976CA11",
+   "fn": "getEthBalance(address)(uint256)",
+   "args": [
+    "0x2530b7a34d070c079ca05a4357dfa48887c76c70"
+   ],
+   "at": 26438999,
+   "is": 0,
+   "says": "the address holds 0 ETH at the block"
+  },
+  {
+   "id": "impl-code",
+   "code": "0x0a25a7337fde482830ac9e14028fc50ce8623097",
+   "is": "contract",
+   "bytes": 14927,
+   "says": "the implementation is a contract of 14,927 bytes"
+  }
+ ]
+}

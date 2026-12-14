@@ -1,0 +1,399 @@
+{
+ "cold_read": {
+  "what_is_wrong": "The proxy runs an oracle that records a round batch only when its stored reporter key signs it; if that key's account takes real code the ECDSA check fails and rounds stop until the key is replaced.",
+  "how_bad": "INFORMATIONAL: nothing breaks unless the reporter moves its own account to real code, and the guardian can replace the key first - but only with the oracle paused.",
+  "whose_money": "Nobody's money: the address holds $0 (0 ETH, no priced tokens) and the harm is a stopped feed, not lost funds.",
+  "what_can_the_team_do": "Pause the oracle, have the guardian call setReporter with a fresh key, then unpause; or make the reporter's account answer ERC-1271."
+ },
+ "parts": [
+  {
+   "part": "what-1",
+   "holds": true,
+   "why": "the proxy's code reads the EIP-1967 slot and delegatecalls 0x0a25..., whose submitRounds builds an EIP-712 digest and jumps to the checker at 0x23b1 with slot 3's low 20 bytes as the reporter; the checker recovers through the 0x01 precompile and returns true only when the recovered address equals that reporter",
+   "checks": [
+    "proxy-impl-slot",
+    "proxy-reporter",
+    "sig-reads-slot3",
+    "relay-ok"
+   ]
+  },
+  {
+   "part": "what-2",
+   "holds": true,
+   "why": "when ecrecover gives nothing the tryRecover helper returns the InvalidSignature error, and the checker then calls isValidSignature on the reporter (selector 1626ba7e, all gas) and accepts only the magic value; otherwise submitRounds reverts 0xc27d68ba, which is keccak('InvalidReporterSignature()')[:4], and a contract reporter answering the magic is accepted",
+   "checks": [
+    "relay-other-key",
+    "relay-1271",
+    "gas-forwarded"
+   ]
+  },
+  {
+   "part": "what-3",
+   "holds": true,
+   "why": "the checker compares ecrecover's answer with the reporter before any ERC-1271 call, and EIP-8151 returns the address for a 7702 delegation, so a delegated reporter still passes without the ERC-1271 branch",
+   "checks": []
+  },
+  {
+   "part": "evidence-1",
+   "holds": true,
+   "why": "reporter() on the proxy returns 0x8401...31e1, which is slot 3's low 20 bytes, while reporter() on the implementation returns zero and its own slot 3 is zero",
+   "checks": [
+    "proxy-reporter",
+    "reporter-slot",
+    "impl-reporter-zero",
+    "impl-slot3-zero"
+   ]
+  },
+  {
+   "part": "evidence-2",
+   "holds": true,
+   "why": "the real transaction 0x37ae... succeeded against the proxy; at the block before it the same calldata returns success with the stored reporter, reverts with InvalidReporterSignature (0xc27d68ba) when slot 3 names another address, and succeeds when slot 3 names a contract answering the ERC-1271 magic, so the reporter and not the round change decides",
+   "checks": [
+    "tx-real",
+    "relay-ok",
+    "relay-other-key",
+    "relay-1271"
+   ]
+  },
+  {
+   "part": "evidence-3",
+   "holds": true,
+   "why": "slot 3's round field (bits 168-231) is 467, currentRound() is 3,479 and ROUND_DURATION() is 600 s, so 3,012 rounds = 20.9 days since the settled-through round; a batch naming 467 is refused and one naming 468 reaches the signature check, so nothing newer has been accepted",
+   "checks": [
+    "reporter-slot",
+    "current-round",
+    "round-duration",
+    "settled-467",
+    "new-round-468"
+   ]
+  },
+  {
+   "part": "title",
+   "holds": true,
+   "why": "67 characters: it names what goes wrong and for whom (the oracle refuses rounds once its reporter account takes real code), with no amount, address or pattern code",
+   "checks": []
+  },
+  {
+   "part": "justification",
+   "holds": true,
+   "why": "117 characters: the signature is checked against the stored reporter and that key must be rotated before its account takes code, which is the reason for the notice",
+   "checks": [
+    "reporter-slot",
+    "sig-reads-slot3",
+    "reporter-no-code"
+   ]
+  },
+  {
+   "part": "severity",
+   "holds": true,
+   "why": "INFORMATIONAL fits the migration-notice rubric for this root issue: the signature break needs the key holder to move its own account to real code, and the guardian can replace the key (once the oracle is paused)",
+   "checks": [
+    "reporter-no-code",
+    "relay-ok"
+   ]
+  },
+  {
+   "part": "pattern",
+   "holds": true,
+   "why": "PQ-17: one stored, replaceable reporter key whose holder must rotate it before migrating; the code replaces it only through setReporter, and the key is a single address",
+   "checks": [
+    "proxy-reporter",
+    "setter-stranger"
+   ]
+  },
+  {
+   "part": "action",
+   "holds": false,
+   "why": "setReporter is guardian-only and whenPaused: at the pinned block the guardian's setReporter reverts ExpectedPause (0x8dfc202b) and it succeeds only with slot 3's paused byte set, and pause() is guardian-only; the action must say to pause the oracle, call setReporter, then unpause",
+   "checks": [
+    "setter-stranger",
+    "setter-guardian-unpaused",
+    "setter-guardian-paused",
+    "pause-guardian"
+   ]
+  }
+ ],
+ "attempts": {
+  "erc1271": {
+   "result": "tried-holds",
+   "note": "the card already says the reporter keeps signing if its new code answers ERC-1271 and the action offers that; I re-ran the differential and a reporter contract returning the magic value is accepted, so the card's 'unless' is exact, not a missing alternative",
+   "checks": [
+    "relay-1271",
+    "sig-reads-slot3"
+   ]
+  },
+  "unused-implementation": {
+   "result": "does-not-apply",
+   "note": "0x2530... is not implementation code: its own 1,460 bytes are an ERC-1967 proxy that delegatecalls the address in the implementation slot; 0x0a25... is the implementation, and the card does not present it as in use (its own reporter() and slot 3 are zero)"
+  },
+  "key-state": {
+   "result": "tried-holds",
+   "note": "the reporter is set (0x8401...31e1), has no code and nonce 0, and is exactly what the checker reads: slot 3's low 20 bytes, loaded by submitRounds and passed to the checker",
+   "checks": [
+    "proxy-reporter",
+    "reporter-slot",
+    "reporter-no-code",
+    "sig-reads-slot3"
+   ]
+  },
+  "setter": {
+   "result": "tried-holds",
+   "note": "setReporter does replace the key (slot 3's low 20 bytes, the round preserved) and the guardian is a live EOA (nonce 2), but it is whenPaused: the guardian's call reverts ExpectedPause at the block and only succeeds with the paused byte set, which the action must say",
+   "checks": [
+    "setter-stranger",
+    "setter-guardian-unpaused",
+    "setter-guardian-paused",
+    "guardian-live"
+   ]
+  },
+  "path-closed": {
+   "result": "tried-holds",
+   "note": "the signed path is open: the oracle is not paused, the guardian can pause and unpause it, and a submission with a fresh last round reaches the signature check at the pinned block",
+   "checks": [
+    "paused-now",
+    "guardian-live",
+    "new-round-468"
+   ]
+  },
+  "direct-path": {
+   "result": "does-not-apply",
+   "note": "the card claims no direct call, and none records rounds: only submitRounds writes the rounds array and the settled-through round; the other state-changing functions are pause, unpause, setReporter (the reporter address) and a one-shot initializer that reverts InvalidInitialization (0xf92ee8a9) when called again"
+  },
+  "rechecked-later": {
+   "result": "does-not-apply",
+   "note": "the batch signature is checked in the same transaction that submits it and no other party acts on it before that check (the nonce and deadline are not even signed), so this is not a voucher a third party holds"
+  },
+  "taken-back": {
+   "result": "does-not-apply",
+   "note": "this is a notice, not a rated PQ-15 finding: no third party holds the signature whose claim the signer could take back without migrating"
+  },
+  "wrong-code": {
+   "result": "tried-holds",
+   "note": "the card describes the code the proxy runs: the proxy reads the EIP-1967 slot (0x0a25...), that code has submitRounds and setReporter, and the proxy answers reporter() from its own slot 3 while the implementation's own reporter is zero",
+   "checks": [
+    "proxy-impl-slot",
+    "proxy-reporter",
+    "impl-reporter-zero"
+   ]
+  },
+  "value-whose": {
+   "result": "tried-holds",
+   "note": "the card says $0: the proxy's ETH balance is 0 and the dossier reads no priced tokens; with nothing held there is no whose to state, which the rules allow",
+   "checks": [
+    "eth-balance"
+   ]
+  },
+  "children": {
+   "result": "does-not-apply",
+   "note": "the code that matters runs at this address through its implementation, not in a contract it deploys or calls; the implementation is the delegate target and is never set up alone"
+  },
+  "gas": {
+   "result": "does-not-apply",
+   "note": "this is not a gas finding: the only recovery call forwards all gas (GAS STATICCALL) and no gas amount is fixed in the code"
+  },
+  "breaks-by-itself": {
+   "result": "refutes",
+   "note": "the real submission 0x37ae4d13 used 122,628 gas of a 124,768 limit (2,140 spare) with one cold ecrecover; EIP-8151 adds 3,100 for a cold signer, so the transaction as sent runs out of gas with nobody migrating, and a PQ-18 breaks-at-activation finding is missing (the shape of findings/adminupgradeabilityproxy-45804880-sender-gas-limits.md)",
+   "checks": [
+    "tx-real"
+   ]
+  }
+ },
+ "verdict": "disagree",
+ "objections": [
+  "action: setReporter is guardian-only and whenPaused: at the block the guardian's call reverts ExpectedPause (0x8dfc202b) and succeeds only with the paused byte set; the action must say: pause the oracle, call setReporter, unpause.",
+  "breaks-by-itself: real submitRounds 0x37ae4d13...f2fd4 left 2,140 gas spare over one cold recovery, so it fails under EIP-8151 as sent with nobody migrating; a PQ-18 finding is missing."
+ ],
+ "checks": [
+  {
+   "id": "proxy-impl-slot",
+   "bytecode": "0x2530b7a34d070c079ca05a4357dfa48887c76c70",
+   "has": "360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc",
+   "says": "the proxy's own code reads the EIP-1967 implementation slot (and delegatecalls the code there)"
+  },
+  {
+   "id": "proxy-reporter",
+   "call": "0x2530b7a34d070c079ca05a4357dfa48887c76c70",
+   "fn": "reporter()(address)",
+   "is": "0x840128d46e23ccc5786840798a87db42461131e1",
+   "says": "the proxy answers reporter() with 0x8401...31e1 from its own storage"
+  },
+  {
+   "id": "impl-reporter-zero",
+   "call": "0x0a25a7337fde482830ac9e14028fc50ce8623097",
+   "fn": "reporter()(address)",
+   "is": "0x0000000000000000000000000000000000000000",
+   "says": "the implementation's own reporter is the zero address"
+  },
+  {
+   "id": "impl-slot3-zero",
+   "storage": "0x0a25a7337fde482830ac9e14028fc50ce8623097",
+   "slot": "0x3",
+   "is": "0x0",
+   "says": "the implementation's own slot 3 is zero: nothing is set up there"
+  },
+  {
+   "id": "reporter-slot",
+   "storage": "0x2530b7a34d070c079ca05a4357dfa48887c76c70",
+   "slot": "0x3",
+   "is": "0x00000000000000000001d300840128d46e23ccc5786840798a87db42461131e1",
+   "says": "the proxy's slot 3 holds the reporter in its low 20 bytes and settled-through round 467 at bits 168-231"
+  },
+  {
+   "id": "sig-reads-slot3",
+   "bytecode": "0x0a25a7337fde482830ac9e14028fc50ce8623097",
+   "has": "600354909150611a949073ffffffffffffffffffffffffffffffffffffffff168287876123b156",
+   "says": "submitRounds loads slot 3, masks it to an address and passes it to the signature checker"
+  },
+  {
+   "id": "gas-forwarded",
+   "bytecode": "0x0a25a7337fde482830ac9e14028fc50ce8623097",
+   "has": "60019060a0016020604051602081039080840390855afa",
+   "says": "the recovery calls the 0x01 precompile with GAS (STATICCALL): no gas amount is fixed in the code"
+  },
+  {
+   "id": "reporter-no-code",
+   "code": "0x840128d46e23ccc5786840798a87db42461131e1",
+   "is": "empty",
+   "says": "the reporter account holds no code at the block"
+  },
+  {
+   "id": "relay-ok",
+   "call": "0x2530b7a34d070c079ca05a4357dfa48887c76c70",
+   "data": "0xa653e51e00000000000000000000000000000000000000000000000000000000000000a000000000000000000000000000000000000000000000000000000000000001d30000000000000000000000000000000000000000000000000000000000000073000000000000000000000000000000000000000000000000000000006ae185030000000000000000000000000000000000000000000000000000000000000120000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000001ae0000000000000000000000000000000000000000000000000000000000000118ffd9b34bdc618ca8754b9b2e091fa359bb679829bd30ec174438830d588e49c60000000000000000000000000000000000000000000000000000000000000041ab2fbc942c8ac7cf9c0f786d780c1042f3bf6822bef1511f0f0ec28b7aeabe3871c689fce510f5a4c36d0db34e96020f483fb8ca83e2347329cd08aa73373a241c0000000000000000000000000000000000000000000000000000000000000000",
+   "at": 26288921,
+   "is": "0x",
+   "says": "the real signed batch succeeds against the state just before its transaction"
+  },
+  {
+   "id": "relay-other-key",
+   "call": "0x2530b7a34d070c079ca05a4357dfa48887c76c70",
+   "data": "0xa653e51e00000000000000000000000000000000000000000000000000000000000000a000000000000000000000000000000000000000000000000000000000000001d30000000000000000000000000000000000000000000000000000000000000073000000000000000000000000000000000000000000000000000000006ae185030000000000000000000000000000000000000000000000000000000000000120000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000001ae0000000000000000000000000000000000000000000000000000000000000118ffd9b34bdc618ca8754b9b2e091fa359bb679829bd30ec174438830d588e49c60000000000000000000000000000000000000000000000000000000000000041ab2fbc942c8ac7cf9c0f786d780c1042f3bf6822bef1511f0f0ec28b7aeabe3871c689fce510f5a4c36d0db34e96020f483fb8ca83e2347329cd08aa73373a241c0000000000000000000000000000000000000000000000000000000000000000",
+   "at": 26288921,
+   "override": {
+    "0x2530b7a34d070c079ca05a4357dfa48887c76c70": {
+     "stateDiff": {
+      "0x0000000000000000000000000000000000000000000000000000000000000003": "0x00000000000000000001ad000000000000000000000000000000000000000001"
+     }
+    }
+   },
+   "reverts_with": "0xc27d68ba",
+   "says": "with slot 3 naming another address the same calldata reverts with InvalidReporterSignature"
+  },
+  {
+   "id": "relay-1271",
+   "call": "0x2530b7a34d070c079ca05a4357dfa48887c76c70",
+   "data": "0xa653e51e00000000000000000000000000000000000000000000000000000000000000a000000000000000000000000000000000000000000000000000000000000001d30000000000000000000000000000000000000000000000000000000000000073000000000000000000000000000000000000000000000000000000006ae185030000000000000000000000000000000000000000000000000000000000000120000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000001ae0000000000000000000000000000000000000000000000000000000000000118ffd9b34bdc618ca8754b9b2e091fa359bb679829bd30ec174438830d588e49c60000000000000000000000000000000000000000000000000000000000000041ab2fbc942c8ac7cf9c0f786d780c1042f3bf6822bef1511f0f0ec28b7aeabe3871c689fce510f5a4c36d0db34e96020f483fb8ca83e2347329cd08aa73373a241c0000000000000000000000000000000000000000000000000000000000000000",
+   "at": 26288921,
+   "override": {
+    "0x2530b7a34d070c079ca05a4357dfa48887c76c70": {
+     "stateDiff": {
+      "0x0000000000000000000000000000000000000000000000000000000000000003": "0x00000000000000000001ad0000000000000000000000000000000000000000aa"
+     }
+    },
+    "0x00000000000000000000000000000000000000aa": {
+     "code": "0x7f1626ba7e000000000000000000000000000000000000000000000000000000005f5260205ff3"
+    }
+   },
+   "is": "0x",
+   "says": "a reporter contract that answers ERC-1271 with the magic value is accepted"
+  },
+  {
+   "id": "setter-stranger",
+   "call": "0x2530b7a34d070c079ca05a4357dfa48887c76c70",
+   "data": "0x4c92503200000000000000000000000000000000000000000000000000000000000000bb",
+   "from": "0x00000000000000000000000000000000000000cc",
+   "reverts_with": "0x089866cd",
+   "says": "a caller that is not the guardian cannot call setReporter"
+  },
+  {
+   "id": "setter-guardian-unpaused",
+   "call": "0x2530b7a34d070c079ca05a4357dfa48887c76c70",
+   "data": "0x4c92503200000000000000000000000000000000000000000000000000000000000000bb",
+   "from": "0x545c342b83a9700f2b0615a8569b36856e77b7ac",
+   "reverts_with": "0x8dfc202b",
+   "says": "the guardian's setReporter reverts ExpectedPause (0x8dfc202b) while the oracle is not paused"
+  },
+  {
+   "id": "setter-guardian-paused",
+   "call": "0x2530b7a34d070c079ca05a4357dfa48887c76c70",
+   "data": "0x4c92503200000000000000000000000000000000000000000000000000000000000000bb",
+   "from": "0x545c342b83a9700f2b0615a8569b36856e77b7ac",
+   "override": {
+    "0x2530b7a34d070c079ca05a4357dfa48887c76c70": {
+     "stateDiff": {
+      "0x0000000000000000000000000000000000000000000000000000000000000003": "0x00000000000000000001d301840128d46e23ccc5786840798a87db42461131e1"
+     }
+    }
+   },
+   "is": "0x",
+   "says": "setReporter succeeds for the guardian once slot 3's paused byte is set"
+  },
+  {
+   "id": "pause-guardian",
+   "call": "0x2530b7a34d070c079ca05a4357dfa48887c76c70",
+   "data": "0x8456cb59",
+   "from": "0x545c342b83a9700f2b0615a8569b36856e77b7ac",
+   "is": "0x",
+   "says": "the guardian can pause the oracle"
+  },
+  {
+   "id": "tx-real",
+   "tx": "0x37ae4d13d67e0b2e9aaf95bd159038f2b45567c84a6d311ff427e2359a4f2fd4",
+   "to": "0x2530b7a34d070c079ca05a4357dfa48887c76c70",
+   "ok": true,
+   "says": "a real submitRounds transaction to this proxy succeeded"
+  },
+  {
+   "id": "current-round",
+   "call": "0x2530b7a34d070c079ca05a4357dfa48887c76c70",
+   "fn": "currentRound()(uint64)",
+   "is": 3479,
+   "says": "the current round at the block is 3,479"
+  },
+  {
+   "id": "round-duration",
+   "call": "0x2530b7a34d070c079ca05a4357dfa48887c76c70",
+   "fn": "ROUND_DURATION()(uint256)",
+   "is": 600,
+   "says": "a round lasts 600 seconds"
+  },
+  {
+   "id": "settled-467",
+   "call": "0x2530b7a34d070c079ca05a4357dfa48887c76c70",
+   "data": "0xa653e51e00000000000000000000000000000000000000000000000000000000000000a000000000000000000000000000000000000000000000000000000000000001d3000000000000000000000000000000000000000000000000000000000000007400000000000000000000000000000000000000000000000000000000700000000000000000000000000000000000000000000000000000000000000000000120000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000001ae0000000000000000000000000000000000000000000000000000000000000118ffd9b34bdc618ca8754b9b2e091fa359bb679829bd30ec174438830d588e49c60000000000000000000000000000000000000000000000000000000000000041ab2fbc942c8ac7cf9c0f786d780c1042f3bf6822bef1511f0f0ec28b7aeabe3871c689fce510f5a4c36d0db34e96020f483fb8ca83e2347329cd08aa73373a241c0000000000000000000000000000000000000000000000000000000000000000",
+   "reverts_with": "0x0e0914f1",
+   "says": "a batch naming settled-through round 467 is refused as not newer"
+  },
+  {
+   "id": "new-round-468",
+   "call": "0x2530b7a34d070c079ca05a4357dfa48887c76c70",
+   "data": "0xa653e51e00000000000000000000000000000000000000000000000000000000000000a000000000000000000000000000000000000000000000000000000000000001d4000000000000000000000000000000000000000000000000000000000000007400000000000000000000000000000000000000000000000000000000700000000000000000000000000000000000000000000000000000000000000000000120000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000001ae0000000000000000000000000000000000000000000000000000000000000118ffd9b34bdc618ca8754b9b2e091fa359bb679829bd30ec174438830d588e49c60000000000000000000000000000000000000000000000000000000000000041ab2fbc942c8ac7cf9c0f786d780c1042f3bf6822bef1511f0f0ec28b7aeabe3871c689fce510f5a4c36d0db34e96020f483fb8ca83e2347329cd08aa73373a241c0000000000000000000000000000000000000000000000000000000000000000",
+   "reverts_with": "0xc27d68ba",
+   "says": "a batch naming 468 passes the round guard and fails at the signature check"
+  },
+  {
+   "id": "eth-balance",
+   "call": "0xcA11bde05977b3631167028862bE2a173976CA11",
+   "fn": "getEthBalance(address)(uint256)",
+   "args": [
+    "0x2530b7a34d070c079ca05a4357dfa48887c76c70"
+   ],
+   "is": 0,
+   "says": "the proxy holds no ETH at the block"
+  },
+  {
+   "id": "guardian-live",
+   "nonce": "0x545c342b83a9700f2b0615a8569b36856e77b7ac",
+   "min": 1,
+   "says": "the guardian account has sent transactions (nonce 2): it is live"
+  },
+  {
+   "id": "paused-now",
+   "call": "0x2530b7a34d070c079ca05a4357dfa48887c76c70",
+   "fn": "paused()(bool)",
+   "is": false,
+   "says": "the oracle is not paused at the block"
+  }
+ ]
+}

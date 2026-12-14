@@ -1,0 +1,194 @@
+[
+ {
+  "id": "proxy-code",
+  "says": "the address runs 1,460 bytes of its own proxy code, not an empty account",
+  "status": "ok",
+  "found": "contract, 1,460 bytes"
+ },
+ {
+  "id": "impl-slot",
+  "says": "the EIP-1967 slot names 0x0a25a733... as the implementation the proxy runs",
+  "status": "ok",
+  "found": "0x0000000000000000000000000a25a7337fde482830ac9e14028fc50ce8623097"
+ },
+ {
+  "id": "impl-reporter",
+  "says": "the implementation's own reporter is the zero address: nothing is set up there",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000"
+ },
+ {
+  "id": "reporter",
+  "says": "the proxy's stored reporter is 0x840128d4...31e1",
+  "status": "ok",
+  "found": "0x840128d46e23ccc5786840798a87db42461131e1"
+ },
+ {
+  "id": "slot3",
+  "says": "slot 3 holds that reporter in its low 20 bytes, paused = 0 and settledThroughRound 467 above it",
+  "status": "ok",
+  "found": "0x00000000000000000001d300840128d46e23ccc5786840798a87db42461131e1"
+ },
+ {
+  "id": "guardian",
+  "says": "the guardian is 0x545c342b...b7ac",
+  "status": "ok",
+  "found": "0x545c342b83a9700f2b0615a8569b36856e77b7ac"
+ },
+ {
+  "id": "guardian-live",
+  "says": "the guardian has sent transactions, so its key is live",
+  "status": "ok",
+  "found": "2"
+ },
+ {
+  "id": "reporter-eoa",
+  "says": "the reporter's account holds no code at the block",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "paused-false",
+  "says": "the contract is not paused at the block",
+  "status": "ok",
+  "found": "False"
+ },
+ {
+  "id": "setreporter-unpaused-reverts",
+  "says": "setReporter is refused with ExpectedPause while the oracle is not paused, so the pause comes first",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted', 'data': '0x8dfc202b'})"
+ },
+ {
+  "id": "setreporter-paused-ok",
+  "says": "the guardian can set a new reporter while paused",
+  "status": "ok",
+  "found": ""
+ },
+ {
+  "id": "setreporter-other-reverts",
+  "says": "another caller is refused with UnauthorizedGuardian: only the guardian rotates the key",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted', 'data': '0x089866cd'})"
+ },
+ {
+  "id": "pause-ok",
+  "says": "the guardian can pause the oracle",
+  "status": "ok",
+  "found": ""
+ },
+ {
+  "id": "unpause-ok",
+  "says": "the guardian can unpause it again",
+  "status": "ok",
+  "found": ""
+ },
+ {
+  "id": "relay-ok",
+  "says": "the real submission succeeds against the state just before its transaction",
+  "status": "ok",
+  "found": "0x"
+ },
+ {
+  "id": "relay-other",
+  "says": "the same submission is refused with InvalidReporterSignature once slot 3 names another address",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted', 'data': '0xc27d68ba'})"
+ },
+ {
+  "id": "relay-1271",
+  "says": "a signer whose code answers ERC-1271 with the magic value is accepted",
+  "status": "ok",
+  "found": "0x"
+ },
+ {
+  "id": "relay-1271-revert",
+  "says": "a signer whose code does not answer ERC-1271 is refused",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted', 'data': '0xc27d68ba'})"
+ },
+ {
+  "id": "delegation-signs",
+  "says": "with a 0xef0100 delegation at the reporter the submission still passes: the code calls ecrecover, not a code-length branch",
+  "status": "ok",
+  "found": "0x"
+ },
+ {
+  "id": "delegation-ref",
+  "says": "the pinned EIP text permits an EIP-7702 delegation indicator: recovery returns the address for it",
+  "status": "skip",
+  "found": "a written record, not re-run"
+ },
+ {
+  "id": "slot3-signer",
+  "says": "submitRounds loads slot 3, masks it to an address and hands it to the signature checker",
+  "status": "ok",
+  "found": "present in 14,927 bytes"
+ },
+ {
+  "id": "ecrecover-all-gas",
+  "says": "the checker calls the ecrecover precompile with GAS (all gas), so no fixed amount is at issue",
+  "status": "ok",
+  "found": "present in 14,927 bytes"
+ },
+ {
+  "id": "erc1271-selector",
+  "says": "the code holds the ERC-1271 isValidSignature selector",
+  "status": "ok",
+  "found": "present in 14,927 bytes"
+ },
+ {
+  "id": "invalid-sig",
+  "says": "the code holds the InvalidReporterSignature selector",
+  "status": "ok",
+  "found": "present in 14,927 bytes"
+ },
+ {
+  "id": "tx",
+  "says": "a real submitRounds transaction to this proxy succeeded",
+  "status": "ok",
+  "found": "block 26,288,922, to 0x2530b7a34d070c079ca05a4357dfa48887c76c70, succeeded"
+ },
+ {
+  "id": "settled-467",
+  "says": "a batch at round 467 is refused as already settled (SettledThroughRoundNotAdvanced)",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted', 'data': '0x0e0914f1'})"
+ },
+ {
+  "id": "current-round",
+  "says": "the current round at the block is 3,479",
+  "status": "ok",
+  "found": "3479"
+ },
+ {
+  "id": "round-duration",
+  "says": "a round lasts 600 seconds, so 3,012 rounds behind is about three weeks",
+  "status": "ok",
+  "found": "600"
+ },
+ {
+  "id": "balance",
+  "says": "the proxy holds 0 ETH at the block",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "submit-sel",
+  "says": "the only function that accepts rounds, submitRounds, is present",
+  "status": "ok",
+  "found": "0xa653e51e present"
+ },
+ {
+  "id": "init-reverts",
+  "says": "the initializer cannot be called again: the proxy is already set up",
+  "status": "ok",
+  "found": "reverted (eth_call: {'data': '0x', 'code': 3, 'message': 'execution reverted'})"
+ },
+ {
+  "id": "helper-view",
+  "says": "the other 4-argument selector is a view helper returning a hash, not a second way to submit",
+  "status": "ok",
+  "found": "0x5654b98fb9402c65abc43cd19ce6c5228c91333817460d28f3e78c9c5226429e"
+ }
+]
