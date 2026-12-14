@@ -572,3 +572,4 @@ at	key	who	step	outcome	detail
 2026-12-14T13:21:52Z	signed-shortcut-lost|0x9e815d1c9a4be458e7f9a0add703e7545eda7c28	reader-95	file	re-rated	findings/lixirvaulteth-9e815d1c-signed-shortcut-lost.md
 2026-12-14T13:21:52Z	signed-shortcut-lost|0xb486955681df1baa18227074d7790fb339032b5e	reader-95	file	re-rated	findings/baskettoken-b4869556-signed-shortcut-lost.md
 2026-12-14T13:21:52Z	signed-shortcut-lost|0xd929f4d3acbd19107bc416685e7f6559dc07f3f5	reader-95	file	re-rated	findings/badgerhrencrvplus-d929f4d3-signed-shortcut-lost.md
+2026-12-14T19:06:36Z	signed-shortcut-lost|0x9d106215616d7282a1f65ea615517ddf9ad9a3ed	reader-95	add		The proxy whose EIP-1967 implementation slot names the CryptoCyte implementation 0x7ff43e65 at block 26438999, with a token supply. The proxy had no row.
