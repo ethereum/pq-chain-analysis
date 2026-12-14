@@ -1,0 +1,322 @@
+{
+ "verdict": "finding",
+ "pattern": "PQ-17",
+ "issue": "rotate-signer-before-migrating",
+ "severity": "INFORMATIONAL",
+ "impact": "liveness",
+ "evidence_level": "bytecode",
+ "title": "Rotate the signer key before its account takes real code",
+ "justification": {
+  "text": "The signed path stops once the signer's account takes real code; the owner can install another key first.",
+  "checks": [
+   "sigrevert",
+   "signercode",
+   "setowner",
+   "ecgas",
+   "cmp"
+  ]
+ },
+ "whose": null,
+ "action": {
+  "text": "Call setSigner with a new key before the signer's account takes real code.",
+  "checks": [
+   "setowner",
+   "setstranger",
+   "setsel",
+   "signercode"
+  ]
+ },
+ "what": [
+  {
+   "text": "A signed call passes only when the recovered address equals the key in storage that signer() returns.",
+   "checks": [
+    "signer",
+    "slot2",
+    "ecgas",
+    "cmp",
+    "sigrevert",
+    "sigpass"
+   ]
+  },
+  {
+   "text": "The owner replaces it with setSigner; queue, trades and volume read zero.",
+   "checks": [
+    "owner",
+    "slot0",
+    "setsel",
+    "setowner",
+    "setstranger",
+    "setstore",
+    "queued",
+    "trades",
+    "volume"
+   ]
+  },
+  {
+   "text": "Once the signer's account takes real code, recovery returns nothing and signed calls revert until a new key is set.",
+   "checks": [
+    "signercode",
+    "signernonce",
+    "ecgas",
+    "sigrevert",
+    "setowner"
+   ]
+  }
+ ],
+ "evidence": [
+  {
+   "text": "[signer()](https://etherscan.io/address/0x00b0900d54febc26ed7ebda99096b5fe03590afb#code) returns 0xA10e561A9679ecf68CEf0260a8F95A6117876F1d, the address in storage slot 2; that account has no code.",
+   "checks": [
+    "signer",
+    "slot2",
+    "signercode"
+   ]
+  },
+  {
+   "text": "[The code](https://etherscan.io/address/0x00b0900d54febc26ed7ebda99096b5fe03590afb#code) compares the recovered address with slot 2 and reverts 0x05312688 when they differ: a call with no valid signature is refused, and so is a well-formed signature that recovers another address.",
+   "checks": [
+    "sigrevert",
+    "real-sig",
+    "cmp",
+    "ecgas"
+   ]
+  },
+  {
+   "text": "[The owner](https://etherscan.io/address/0x0bd668F035Fc723e506882FD177D19C02744a808) is a key with no code that has sent 5 transactions; setSigner from it does not revert, from another account it reverts NotOwner.",
+   "checks": [
+    "ownercode",
+    "ownernonce",
+    "setowner",
+    "setstranger"
+   ]
+  }
+ ],
+ "mechanism": "The runtime code has one recovery: a STATICCALL to precompile 0x01 that forwards all gas (bytes 0x5b5f-0x5b6b), inside an ECDSA helper that also enforces the low-s bound (0x5b1a-0x5b40) and rebuilds an eth-signed digest over abi.encode(address(this), chainid, ...) (0x4571-0x45dd). It then loads storage slot 2, masks it to an address and subtracts the recovered address; a nonzero result jumps to a revert at 0x46e2 carrying error 0x05312688 (bytes 0x45e1-0x4604, no branch before the comparison). Seven external functions jump into that helper (call sites 0x12c7, 0x1a34, 0x1d57, 0x209c, 0x21d6, 0x273c, 0x278f). signer() masks slot 2 (0x0f94-0x0fbb). setSigner (0x1989-0x19fe) requires caller == address(slot 0), rewrites the low 160 bits of slot 2 and emits SignerSet. Slot 2's other fields are the paused byte at bits 160-167 (setPaused) and a uint64 at bits 176-239 that processQueue adds to; no other SSTORE writes bits 0-159. No ERC-1271 entry point exists. Under EIP-8151 ecrecover returns nothing for an account with real code, so the comparison fails and the signed entry points revert until setSigner installs another key; a 7702 delegation still recovers.",
+ "ruled_out": [
+  "a fixed or capped gas amount on the way to ecrecover: the call forwards all gas (ecgas), so the higher price per recovery does not fail it.",
+  "an ERC-1271 path for a signer whose account has code: neither isValidSignature selector is in the code (no1271a, no1271b).",
+  "the key being unset or dead: signer() is a non-zero account with no code and no transactions, and a key that has never sent one is presumed live (signer, signercode, signernonce).",
+  "the path being closed: the contract is not paused, and the signed entry point I called runs to the comparison and reverts there (paused, sigrevert); the owner still calls the contract (ownertx).",
+  "the signature being re-checked after another party relied on it: the signature is supplied in the same call that uses it, so this is not that shape.",
+  "a real transaction or replay of a signed path: none exists; the calls traced in the 90 days before the block are the owner's (ownertx), and the queue, trades and volume read zero (queued, trades, volume).",
+  "the address holding value: it holds no ETH, USDC or WETH at the block (ethbal, usdcbal, wethbal), and the card claims nothing about other tokens.",
+  "the signer's holder fixing it alone: only the owner can call setSigner (setstranger), so the action is addressed to the owner."
+ ],
+ "questions": [
+  "What the seven signed entry points do for users, and who holds the signer key, is not established from the unverified code; the card reads only the recovery, the comparison with slot 2 and the setter."
+ ],
+ "checks": [
+  {
+   "id": "signer",
+   "call": "0x00b0900d54febc26ed7ebda99096b5fe03590afb",
+   "fn": "signer()(address)",
+   "is": "0xA10e561A9679ecf68CEf0260a8F95A6117876F1d",
+   "says": "the key signer() returns at the block"
+  },
+  {
+   "id": "slot2",
+   "storage": "0x00b0900d54febc26ed7ebda99096b5fe03590afb",
+   "slot": 2,
+   "is": "0x000000000000000000000000a10e561a9679ecf68cef0260a8f95a6117876f1d",
+   "says": "the key signer() returns sits in storage slot 2, where a setter can replace it"
+  },
+  {
+   "id": "owner",
+   "call": "0x00b0900d54febc26ed7ebda99096b5fe03590afb",
+   "fn": "owner()(address)",
+   "is": "0x0bd668F035Fc723e506882FD177D19C02744a808",
+   "says": "the owner at the block"
+  },
+  {
+   "id": "slot0",
+   "storage": "0x00b0900d54febc26ed7ebda99096b5fe03590afb",
+   "slot": 0,
+   "is": "0x0000000000000000000000000bd668f035fc723e506882fd177d19c02744a808",
+   "says": "the owner is the address in storage slot 0"
+  },
+  {
+   "id": "ownercode",
+   "code": "0x0bd668f035fc723e506882fd177d19c02744a808",
+   "is": "empty",
+   "says": "the owner is an account with no code, so a key"
+  },
+  {
+   "id": "ownernonce",
+   "nonce": "0x0bd668f035fc723e506882fd177d19c02744a808",
+   "min": 1,
+   "says": "the owner key has sent transactions, so it is in use"
+  },
+  {
+   "id": "signercode",
+   "code": "0xa10e561a9679ecf68cef0260a8f95a6117876f1d",
+   "is": "empty",
+   "says": "the signer's account has no code at the block"
+  },
+  {
+   "id": "signernonce",
+   "nonce": "0xa10e561a9679ecf68cef0260a8f95a6117876f1d",
+   "is": 0,
+   "says": "the signer key has never sent a transaction; such a key is presumed live"
+  },
+  {
+   "id": "setsel",
+   "selector": "0x00b0900d54febc26ed7ebda99096b5fe03590afb",
+   "fn": "setSigner(address)",
+   "says": "the code has a setSigner(address) entry point"
+  },
+  {
+   "id": "no1271a",
+   "selector": "0x00b0900d54febc26ed7ebda99096b5fe03590afb",
+   "fn": "isValidSignature(bytes32,bytes)",
+   "absent": true,
+   "says": "no final ERC-1271 entry point, so a signer with code is never asked"
+  },
+  {
+   "id": "no1271b",
+   "selector": "0x00b0900d54febc26ed7ebda99096b5fe03590afb",
+   "fn": "isValidSignature(bytes,bytes)",
+   "absent": true,
+   "says": "no legacy ERC-1271 entry point either"
+  },
+  {
+   "id": "setowner",
+   "call": "0x00b0900d54febc26ed7ebda99096b5fe03590afb",
+   "fn": "setSigner(address)()",
+   "args": [
+    "0x0000000000000000000000000000000000000001"
+   ],
+   "from": "0x0bd668F035Fc723e506882FD177D19C02744a808",
+   "is": [],
+   "says": "the owner can install another key with setSigner"
+  },
+  {
+   "id": "setstranger",
+   "call": "0x00b0900d54febc26ed7ebda99096b5fe03590afb",
+   "fn": "setSigner(address)()",
+   "args": [
+    "0x0000000000000000000000000000000000000001"
+   ],
+   "from": "0x0000000000000000000000000000000000000002",
+   "reverts_with": "0x30cd7471",
+   "says": "another account cannot: setSigner reverts NotOwner"
+  },
+  {
+   "id": "sigrevert",
+   "call": "0x00b0900d54febc26ed7ebda99096b5fe03590afb",
+   "data": "0x9e84d86b00000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000060000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+   "reverts_with": "0x05312688",
+   "says": "a call whose recovered address is not the stored key reverts with the code's own error"
+  },
+  {
+   "id": "sigpass",
+   "call": "0x00b0900d54febc26ed7ebda99096b5fe03590afb",
+   "data": "0x9e84d86b00000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000060000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+   "override": {
+    "0x00b0900d54febc26ed7ebda99096b5fe03590afb": {
+     "stateDiff": {
+      "0x0000000000000000000000000000000000000000000000000000000000000002": "0x0000000000000000000000000000000000000000000000000000000000000000"
+     }
+    }
+   },
+   "is": "0x",
+   "says": "with slot 2 set to the address that signature recovers, the same call passes"
+  },
+  {
+   "id": "ecgas",
+   "bytecode": "0x00b0900d54febc26ed7ebda99096b5fe03590afb",
+   "has": "5f808052909160809060015afa",
+   "says": "the recovery is a staticcall to the ecrecover precompile that forwards all gas"
+  },
+  {
+   "id": "cmp",
+   "bytecode": "0x00b0900d54febc26ed7ebda99096b5fe03590afb",
+   "has": "5b6145f46145ef60025461044f565b61044f565b6001600160a01b03909116036146e257",
+   "says": "the recovered address is compared with the address in slot 2, and a mismatch jumps to a revert"
+  },
+  {
+   "id": "setstore",
+   "bytecode": "0x00b0900d54febc26ed7ebda99096b5fe03590afb",
+   "has": "600280546001600160a01b0319166001600160a01b039092169182179055",
+   "says": "setSigner overwrites the address in slot 2 with the new key"
+  },
+  {
+   "id": "queued",
+   "call": "0x00b0900d54febc26ed7ebda99096b5fe03590afb",
+   "fn": "queueLen()(uint256)",
+   "is": 0,
+   "says": "no deposits are queued at the block"
+  },
+  {
+   "id": "trades",
+   "call": "0x00b0900d54febc26ed7ebda99096b5fe03590afb",
+   "fn": "trades()(uint256)",
+   "is": 0,
+   "says": "the trade counter reads zero at the block"
+  },
+  {
+   "id": "volume",
+   "call": "0x00b0900d54febc26ed7ebda99096b5fe03590afb",
+   "fn": "volume()(uint256)",
+   "is": 0,
+   "says": "the volume counter reads zero at the block"
+  },
+  {
+   "id": "paused",
+   "call": "0x00b0900d54febc26ed7ebda99096b5fe03590afb",
+   "fn": "paused()(bool)",
+   "is": false,
+   "says": "the contract is not paused, so its owner can use it"
+  },
+  {
+   "id": "ownertx",
+   "tx": "0xbbe0123749d198c1c243045956509d7effb96e344dedaa77cfceb739a77dec78",
+   "to": "0x00b0900d54febc26ed7ebda99096b5fe03590afb",
+   "ok": true,
+   "says": "the owner's last call to the contract succeeded"
+  },
+  {
+   "id": "ethbal",
+   "call": "0xca11bde05977b3631167028862be2a173976ca11",
+   "fn": "getEthBalance(address)(uint256)",
+   "args": [
+    "0x00b0900d54febc26ed7ebda99096b5fe03590afb"
+   ],
+   "is": 0,
+   "says": "the address holds no ETH at the block"
+  },
+  {
+   "id": "usdcbal",
+   "call": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+   "fn": "balanceOf(address)(uint256)",
+   "args": [
+    "0x00b0900d54febc26ed7ebda99096b5fe03590afb"
+   ],
+   "is": 0,
+   "says": "the address holds no USDC at the block"
+  },
+  {
+   "id": "wethbal",
+   "call": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+   "fn": "balanceOf(address)(uint256)",
+   "args": [
+    "0x00b0900d54febc26ed7ebda99096b5fe03590afb"
+   ],
+   "is": 0,
+   "says": "the address holds no WETH at the block"
+  },
+  {
+   "id": "real-sig",
+   "call": "0x00b0900d54febc26ed7ebda99096b5fe03590afb",
+   "data": "0x9e84d86b0000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000060000000000000000000000000000000000000000000000000000000000000008000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000041a0b37f8fba683cc68f6574cd43b39f0343a50008bf6ccea9d13231d9e7e2e1e411edc8d307254296264aebfc3dc76cd8b668373a072fd64665b50000e9fcce521c00000000000000000000000000000000000000000000000000000000000000",
+   "override": {
+    "0x00b0900d54febc26ed7ebda99096b5fe03590afb": {
+     "stateDiff": {
+      "0x0000000000000000000000000000000000000000000000000000000000000002": "0x0000000000000000000000000000000000000000000000000000000000000000"
+     }
+    }
+   },
+   "reverts_with": "0x05312688",
+   "says": "a well-formed signature that recovers another address is refused with BadSig while slot 2 holds zero"
+  }
+ ]
+}
