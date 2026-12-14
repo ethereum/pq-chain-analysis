@@ -583,3 +583,70 @@ at	key	who	step	outcome	detail
 2026-12-14T04:35:24Z	signed-shortcut-lost|0x6adc92789c4829a5ea89ccb8ec8c5b5a9150369d	reader-93	file	re-rated	findings/contract-6adc9278-signed-shortcut-lost.md
 2026-12-14T04:35:24Z	signed-shortcut-lost|0x6f45189adc5ce2e6e2ee0e5f0ac126fef40a3f25	reader-93	file	re-rated	findings/contract-6f45189a-signed-shortcut-lost.md
 2026-12-14T04:35:24Z	signed-shortcut-lost|0x77aa7539a03eccf8ee3ecfe0a63e9e62df81239d	reader-93	file	removed	findings/aavev3adapter-77aa7539-signed-shortcut-lost.md
+2026-12-14T04:35:40Z	signed-shortcut-lost|0x51bde723d5cf0ce453870ab8e0faa17e228adf1b	reader-93	take		
+2026-12-14T04:35:40Z	signed-shortcut-lost|0x73075fd1522893d9dc922991542f98f08f2c1c99	reader-93	take		
+2026-12-14T04:35:40Z	signed-shortcut-lost|0x73edf493fbbc0c40eebf63752eb15e4621c1ecef	reader-93	take		
+2026-12-14T04:35:40Z	signed-shortcut-lost|0xaa4115d9921c2d63e1b014581cac4318a1d132f2	reader-93	take		
+2026-12-14T04:35:40Z	signed-shortcut-lost|0xb220d53f7d0f52897bcf25e47c4c3dc0bac344f8	reader-93	take		
+2026-12-14T04:35:40Z	signed-shortcut-lost|0xec535ae692f414c45cc4e2610d66ffd1cbddb02b	reader-93	take		
+2026-12-14T04:36:17Z	signed-shortcut-lost|0x75312f432427595be0b726f9f66bd8d7f8fe0647	r-75312f43	refuter	agree	
+2026-12-14T04:44:05Z	signed-shortcut-lost|0x73075fd1522893d9dc922991542f98f08f2c1c99	a-73075fd1	author	finding	confirmed INFORMATIONAL PQ-19 as magicusd0pp-73075fd1-signed-shortcut-lost
+2026-12-14T04:44:05Z	signed-shortcut-lost|0x73edf493fbbc0c40eebf63752eb15e4621c1ecef	a-73edf493	author	finding	confirmed INFORMATIONAL PQ-19 as meowmeme-73edf493-signed-shortcut-lost
+2026-12-14T04:44:06Z	signed-shortcut-lost|0xb220d53f7d0f52897bcf25e47c4c3dc0bac344f8	a-b220d53f	author	finding	confirmed INFORMATIONAL PQ-19 as eusddelegator-b220d53f-signed-shortcut-lost
+2026-12-14T04:44:11Z	signed-shortcut-lost|0x51bde723d5cf0ce453870ab8e0faa17e228adf1b	a-51bde723	author	finding	confirmed INFORMATIONAL PQ-19 as aquasis-51bde723-signed-shortcut-lost
+2026-12-14T04:44:13Z	signed-shortcut-lost|0xec535ae692f414c45cc4e2610d66ffd1cbddb02b	a-ec535ae6	author	finding	confirmed INFORMATIONAL PQ-19 as pendlesteursy-ec535ae6-signed-shortcut-lost
+2026-12-14T04:45:46Z	signed-shortcut-lost|0x75312f432427595be0b726f9f66bd8d7f8fe0647	reader-93	reader	re-rated	Study LOW to INFORMATIONAL: VIOLET permit is ECDSA-only, direct approve open; the refuter agrees with no objections.
+2026-12-14T04:46:27Z	signed-shortcut-lost|0x73edf493fbbc0c40eebf63752eb15e4621c1ecef	r-73edf493	refuter	agree	
+2026-12-14T04:46:30Z	signed-shortcut-lost|0x73075fd1522893d9dc922991542f98f08f2c1c99	r-73075fd1	refuter	agree	
+2026-12-14T04:46:37Z	signed-shortcut-lost|0xec535ae692f414c45cc4e2610d66ffd1cbddb02b	r-ec535ae6	refuter	agree	
+2026-12-14T04:46:46Z	signed-shortcut-lost|0x51bde723d5cf0ce453870ab8e0faa17e228adf1b	r-51bde723	refuter	agree	
+2026-12-14T04:46:59Z	signed-shortcut-lost|0xb220d53f7d0f52897bcf25e47c4c3dc0bac344f8	r-b220d53f	refuter	agree	
+2026-12-14T04:47:45Z	signed-shortcut-lost|0x73edf493fbbc0c40eebf63752eb15e4621c1ecef	reader-93	reader	re-rated	Study LOW to INFORMATIONAL: the proxy in use runs an ECDSA-only permit or delegateBySig with no ERC-1271 path; direct approve or delegate open. The refuter agrees with no objections.
+2026-12-14T04:47:50Z	signed-shortcut-lost|0x73075fd1522893d9dc922991542f98f08f2c1c99	reader-93	reader	re-rated	Study LOW to INFORMATIONAL: the proxy in use runs an ECDSA-only permit or delegateBySig with no ERC-1271 path; direct approve or delegate open. The refuter agrees with no objections.
+2026-12-14T04:48:11Z	signed-shortcut-lost|0xaa4115d9921c2d63e1b014581cac4318a1d132f2	a-aa4115d9	author	finding	confirmed INFORMATIONAL PQ-19 as contract-aa4115d9-signed-shortcut-lost
+2026-12-14T04:48:11Z	signed-shortcut-lost|0xec535ae692f414c45cc4e2610d66ffd1cbddb02b	reader-93	reader	re-rated	Study LOW to INFORMATIONAL: the proxy in use runs an ECDSA-only permit or delegateBySig with no ERC-1271 path; direct approve or delegate open. The refuter agrees with no objections.
+2026-12-14T04:48:17Z	signed-shortcut-lost|0x51bde723d5cf0ce453870ab8e0faa17e228adf1b	reader-93	reader	re-rated	Study LOW to INFORMATIONAL: the proxy in use runs an ECDSA-only permit or delegateBySig with no ERC-1271 path; direct approve or delegate open. The refuter agrees with no objections.
+2026-12-14T04:48:21Z	signed-shortcut-lost|0xb220d53f7d0f52897bcf25e47c4c3dc0bac344f8	reader-93	reader	re-rated	Study LOW to INFORMATIONAL: the proxy in use runs an ECDSA-only permit or delegateBySig with no ERC-1271 path; direct approve or delegate open. The refuter agrees with no objections.
+2026-12-14T04:49:41Z	signed-shortcut-lost|0x5337428ea483495523fb40a2d8b2f4d607e2eb5d	reader-93	take		
+2026-12-14T04:49:41Z	signed-shortcut-lost|0xa61ba188930e6b0f03f87eae63194e6a3d3fb9c3	reader-93	take		
+2026-12-14T04:51:25Z	signed-shortcut-lost|0xaa4115d9921c2d63e1b014581cac4318a1d132f2	r-aa4115d9	refuter	disagree	evidence-2: others hold about 3,000 IND (supply 10,000,003,000 vs the Safe's 10,000,000,000), not about 3; the card should say about 3,000; whose: the Safe holding nearly all IND is a contract that never could use these signed paths; the holders the notice concerns hold about 3,000 IND, so whose should be users, not operator
+2026-12-14T04:53:00Z	signed-shortcut-lost|0x5337428ea483495523fb40a2d8b2f4d607e2eb5d	a-5337428e	author	finding	confirmed INFORMATIONAL PQ-19 as yearnhbtccrvplus-5337428e-signed-shortcut-lost
+2026-12-14T04:55:05Z	signed-shortcut-lost|0x5337428ea483495523fb40a2d8b2f4d607e2eb5d	r-5337428e	refuter	agree	
+2026-12-14T04:55:50Z	signed-shortcut-lost|0x5337428ea483495523fb40a2d8b2f4d607e2eb5d	reader-93	reader	re-rated	Study LOW to INFORMATIONAL: Curve HBTC yVault Plus proxy runs an ECDSA-only permit, direct approve open; the refuter agrees with no objections.
+2026-12-14T04:55:50Z	signed-shortcut-lost|0xaa4115d9921c2d63e1b014581cac4318a1d132f2	a-aa4115d9	author	finding	candidate INFORMATIONAL PQ-19 as contract-aa4115d9-signed-shortcut-lost
+2026-12-14T04:56:57Z	signed-shortcut-lost|0xa61ba188930e6b0f03f87eae63194e6a3d3fb9c3	a-a61ba188	author	finding	candidate INFORMATIONAL PQ-19 as contract-a61ba188-signed-shortcut-lost
+2026-12-14T04:57:18Z	signed-shortcut-lost|0xaa4115d9921c2d63e1b014581cac4318a1d132f2	reader-93	reader	re-rated	Study LOW to INFORMATIONAL: Inheritance Dollar permit and transferWithInheritanceBySig are ECDSA-only, direct approve and transfer open. The refuter's objections are resolved: evidence-2 now says about 3,000 IND outside the Safe, and whose is left as a question.
+2026-12-14T04:57:58Z	signed-shortcut-lost|0xaa4115d9921c2d63e1b014581cac4318a1d132f2	reader-93	reopen		verify_card: contract.name empty but the tool reads InheritanceDollarVaultUpgradeable; author adds the name with a check
+2026-12-14T04:58:19Z	signed-shortcut-lost|0xaa4115d9921c2d63e1b014581cac4318a1d132f2	a-aa4115d9	author	finding	candidate INFORMATIONAL PQ-19 as inheritancedollarvaultupgradeable-aa4115d9-signed-shortcut-lost
+2026-12-14T04:58:46Z	signed-shortcut-lost|0xaa4115d9921c2d63e1b014581cac4318a1d132f2	reader-93	reader	re-rated	Study LOW to INFORMATIONAL: Inheritance Dollar permit and transferWithInheritanceBySig are ECDSA-only, direct approve and transfer open. The refuter's objections are resolved: evidence-2 says about 3,000 IND outside the Safe, whose is a question; reopened once to add the verified name.
+2026-12-14T05:00:06Z	signed-shortcut-lost|0xa61ba188930e6b0f03f87eae63194e6a3d3fb9c3	r-a61ba188	refuter	agree	
+2026-12-14T05:00:21Z	signed-shortcut-lost|0xa61ba188930e6b0f03f87eae63194e6a3d3fb9c3	reader-93	reader	re-rated	Study LOW to INFORMATIONAL: NOLMT proxy runs an ECDSA-only permit, direct approve open; the refuter agrees with no objections.
+2026-12-14T05:11:46Z	signed-shortcut-lost|0x51bde723d5cf0ce453870ab8e0faa17e228adf1b	reader-93	file	re-rated	findings/aquasis-51bde723-signed-shortcut-lost.md
+2026-12-14T05:11:46Z	signed-shortcut-lost|0x5337428ea483495523fb40a2d8b2f4d607e2eb5d	reader-93	file	re-rated	findings/yearnhbtccrvplus-5337428e-signed-shortcut-lost.md
+2026-12-14T05:11:46Z	signed-shortcut-lost|0x73075fd1522893d9dc922991542f98f08f2c1c99	reader-93	file	re-rated	findings/magicusd0pp-73075fd1-signed-shortcut-lost.md
+2026-12-14T05:11:46Z	signed-shortcut-lost|0x73edf493fbbc0c40eebf63752eb15e4621c1ecef	reader-93	file	re-rated	findings/meowmeme-73edf493-signed-shortcut-lost.md
+2026-12-14T05:11:46Z	signed-shortcut-lost|0x75312f432427595be0b726f9f66bd8d7f8fe0647	reader-93	file	re-rated	findings/contract-75312f43-signed-shortcut-lost.md
+2026-12-14T05:11:46Z	signed-shortcut-lost|0xa61ba188930e6b0f03f87eae63194e6a3d3fb9c3	reader-93	file	re-rated	findings/contract-a61ba188-signed-shortcut-lost.md
+2026-12-14T05:11:46Z	signed-shortcut-lost|0xaa4115d9921c2d63e1b014581cac4318a1d132f2	reader-93	file	re-rated	findings/inheritancedollarvaultupgradeable-aa4115d9-signed-shortcut-lost.md
+2026-12-14T05:11:46Z	signed-shortcut-lost|0xb220d53f7d0f52897bcf25e47c4c3dc0bac344f8	reader-93	file	re-rated	findings/eusddelegator-b220d53f-signed-shortcut-lost.md
+2026-12-14T05:11:46Z	signed-shortcut-lost|0xec535ae692f414c45cc4e2610d66ffd1cbddb02b	reader-93	file	re-rated	findings/pendlesteursy-ec535ae6-signed-shortcut-lost.md
+2026-12-14T05:11:54Z	signed-shortcut-lost|0x4cc84b41ececc387244512242eec226eb7948a92	reader-93	take		
+2026-12-14T05:11:54Z	signed-shortcut-lost|0x770eb05ec1a383cb8cd0735179d3b9aeed17b670	reader-93	take		
+2026-12-14T05:11:54Z	signed-shortcut-lost|0x9095544dea352fa0bcd0bb9c4f2fb7ffc9f90f8b	reader-93	take		
+2026-12-14T05:11:54Z	signed-shortcut-lost|0xb435a47ecea7f5366b2520e45b9bed7e01d2ffae	reader-93	take		
+2026-12-14T05:18:36Z	signed-shortcut-lost|0x4cc84b41ececc387244512242eec226eb7948a92	a-4cc84b41	author	finding	confirmed INFORMATIONAL PQ-19 as kassiahomedelegator-4cc84b41-signed-shortcut-lost
+2026-12-14T05:18:50Z	signed-shortcut-lost|0x770eb05ec1a383cb8cd0735179d3b9aeed17b670	a-770eb05e	author	finding	candidate INFORMATIONAL PQ-19 as agoragovernor-770eb05e-signed-shortcut-lost
+2026-12-14T05:19:44Z	signed-shortcut-lost|0xb435a47ecea7f5366b2520e45b9bed7e01d2ffae	a-b435a47e	author	finding	confirmed INFORMATIONAL PQ-19 as thenemesis-b435a47e-signed-shortcut-lost
+2026-12-14T05:20:43Z	signed-shortcut-lost|0x9095544dea352fa0bcd0bb9c4f2fb7ffc9f90f8b	a-9095544d	author	finding	candidate INFORMATIONAL PQ-19 as contract-9095544d-signed-shortcut-lost
+2026-12-14T05:21:02Z	signed-shortcut-lost|0x4cc84b41ececc387244512242eec226eb7948a92	r-4cc84b41	refuter	agree	
+2026-12-14T05:22:02Z	signed-shortcut-lost|0x770eb05ec1a383cb8cd0735179d3b9aeed17b670	r-770eb05e	refuter	agree	
+2026-12-14T05:22:08Z	signed-shortcut-lost|0x4cc84b41ececc387244512242eec226eb7948a92	reader-93	reader	re-rated	Study LOW to INFORMATIONAL: KASSIAHOME delegator runs an ECDSA-only delegateBySig, direct delegate open; the refuter agrees with no objections.
+2026-12-14T05:22:51Z	signed-shortcut-lost|0x770eb05ec1a383cb8cd0735179d3b9aeed17b670	reader-93	reader	re-rated	Study LOW to INFORMATIONAL: Agora governor proxy recovers signed votes with ECDSA only, direct castVote open; voting dormant (token supply 0). The refuter agrees with no objections.
+2026-12-14T05:22:55Z	signed-shortcut-lost|0xb435a47ecea7f5366b2520e45b9bed7e01d2ffae	r-b435a47e	refuter	agree	
+2026-12-14T05:23:08Z	signed-shortcut-lost|0xb435a47ecea7f5366b2520e45b9bed7e01d2ffae	reader-93	reader	re-rated	Study LOW to INFORMATIONAL: NEMS proxy runs ECDSA-only permit and delegateBySig, direct approve and delegate open; the refuter agrees with no objections.
+2026-12-14T05:24:28Z	signed-shortcut-lost|0x9095544dea352fa0bcd0bb9c4f2fb7ffc9f90f8b	r-9095544d	refuter	agree	
+2026-12-14T05:25:41Z	signed-shortcut-lost|0x9095544dea352fa0bcd0bb9c4f2fb7ffc9f90f8b	reader-93	reader	re-rated	Study LOW to INFORMATIONAL: Ravault Coin proxy runs an ECDSA-only permit, direct approve open; the refuter agrees with no objections.
+2026-12-14T05:26:08Z	signed-shortcut-lost|0x4cc84b41ececc387244512242eec226eb7948a92	reader-93	file	re-rated	findings/kassiahomedelegator-4cc84b41-signed-shortcut-lost.md
+2026-12-14T05:26:08Z	signed-shortcut-lost|0x770eb05ec1a383cb8cd0735179d3b9aeed17b670	reader-93	file	re-rated	findings/agoragovernor-770eb05e-signed-shortcut-lost.md
+2026-12-14T05:26:08Z	signed-shortcut-lost|0x9095544dea352fa0bcd0bb9c4f2fb7ffc9f90f8b	reader-93	file	re-rated	findings/contract-9095544d-signed-shortcut-lost.md
+2026-12-14T05:26:08Z	signed-shortcut-lost|0xb435a47ecea7f5366b2520e45b9bed7e01d2ffae	reader-93	file	re-rated	findings/thenemesis-b435a47e-signed-shortcut-lost.md
