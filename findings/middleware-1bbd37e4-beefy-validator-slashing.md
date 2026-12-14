@@ -2,7 +2,7 @@
 id: middleware-1bbd37e4-beefy-validator-slashing
 format: 2
 title: Tanssi middleware slashes restaked vaults on forgeable validator votes
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: Forged Tanssi votes slash up to all stake behind its operators; the fix is an upgrade and new validator keys.
 category: quantum-exposure
@@ -236,7 +236,13 @@ sources:
   date: 2026-12-14
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a26d95-1c32-75d0-b6c0-99ee58636d99, Claude (Anthropic)"
+  date: 2026-12-14
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: slash is GATEWAY_ROLE-only, held by the gateway whose client checks ECDSA votes; it slashes up to 100% across active vaults; the 3-of-5 admin Safe can upgrade or set the gateway"
+  claims: "1d7a1e2bbc404b3d52bb881aae65dbfefdcb290174d74172298af45e3f0cdf01"
 related:
 - gatewaytanssi202509-3ffb3254-beefy-validator-signatures
 ---
@@ -270,3 +276,4 @@ slash(epoch, operatorKey, percentage) passes checkAccess, which requires the rol
 
 - 2026-12-14: scaffolded by tools/new_finding.py at block 26626000.
 - 2026-12-14: judgment written for #2505.
+- 2026-12-14: #2532: confirmed by a second reader (not the finder): facts and checks re-read at the block; PQ-5 and MEDIUM stand (casparschwa:T-01a26d95-1c32-75d0-b6c0-99ee58636d99).
