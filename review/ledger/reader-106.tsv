@@ -266,3 +266,38 @@ at	key	who	step	outcome	detail
 2026-12-14T22:02:32Z	signed-shortcut-lost|0xa164fba87d3d7a2b3b760cd15c72600eead8a319	reader-106	file	kept	findings/contract-a164fba8-signed-shortcut-lost.md
 2026-12-14T22:02:32Z	signed-shortcut-lost|0xa28680c7b34bdaa1b97cfe9c4ecbe3923ff2fe73	reader-106	file	kept	findings/contract-a28680c7-signed-shortcut-lost.md
 2026-12-14T22:02:32Z	signed-shortcut-lost|0xa35b2aa0be02d1d934aeb137b2bb9cf5cdd39c87	reader-106	file	moved	findings/contract-a35b2aa0-wallets-fixed-signers.md
+2026-12-14T22:05:09Z	signed-shortcut-lost|0xa4f500267994f063efba4d8c170ae5ba770eb40d	r-a4f50026	refuter	agree	
+2026-12-14T22:05:25Z	signed-shortcut-lost|0xa56a8d406145907e5b147f389360d88532ad968b	a-a56a8d40	author	finding	candidate INFORMATIONAL PQ-19 as taxtoken-a56a8d40-signed-shortcut-lost
+2026-12-14T22:07:24Z	signed-shortcut-lost|0xa7354c2ef027f52c66f6ec766b9bfa0fa32d3a39	a-a7354c2e	author	finding	candidate INFORMATIONAL PQ-19 as contract-a7354c2e-signed-shortcut-lost
+2026-12-14T22:07:41Z	signed-shortcut-lost|0xa4f500267994f063efba4d8c170ae5ba770eb40d	reader-106	reader	kept	Refuter agrees: ECDSA-only permit, dormant path anyone can reopen through mint, direct approve remains; PQ-19 INFORMATIONAL.
+2026-12-14T22:10:24Z	signed-shortcut-lost|0xa7354c2ef027f52c66f6ec766b9bfa0fa32d3a39	r-a7354c2e	refuter	agree	
+2026-12-14T22:10:50Z	signed-shortcut-lost|0xa56a8d406145907e5b147f389360d88532ad968b	r-a56a8d40	refuter	agree	
+2026-12-14T22:11:09Z	signed-shortcut-lost|0xa7354c2ef027f52c66f6ec766b9bfa0fa32d3a39	reader-106	reader	kept	Refuter agrees: ECDSA-only permit, live path, direct approve remains; PQ-19 INFORMATIONAL.
+2026-12-14T22:11:10Z	signed-shortcut-lost|0xa56a8d406145907e5b147f389360d88532ad968b	reader-106	reader	kept	Refuter agrees: ECDSA-only permit, live path, direct approve remains; PQ-19 INFORMATIONAL. Stays a candidate: unverified code, and who can release the supply the token holds is open.
+2026-12-14T22:11:28Z	signed-shortcut-lost|0xae00fa7de0a4b1becaefc096dc7f9cbcab70a265	reader-106	take		
+2026-12-14T22:14:06Z	signed-shortcut-lost|0xae00fa7de0a4b1becaefc096dc7f9cbcab70a265	a-ae00fa7d	author	finding	confirmed INFORMATIONAL PQ-19 as mytoken-ae00fa7d-signed-shortcut-lost
+2026-12-14T22:14:36Z	signed-shortcut-lost|0xb080e93a4df61928ed840c713cd5e5a013c96964	reader-106	take		
+2026-12-14T22:14:36Z	signed-shortcut-lost|0xb131e60200fd30c740f7ffea270b28aa8f26a35a	reader-106	take		
+2026-12-14T22:15:47Z	signed-shortcut-lost|0xae00fa7de0a4b1becaefc096dc7f9cbcab70a265	r-ae00fa7d	refuter	agree	
+2026-12-14T22:18:29Z	signed-shortcut-lost|0xb131e60200fd30c740f7ffea270b28aa8f26a35a	a-b131e602	author	finding	candidate INFORMATIONAL PQ-19 as contract-b131e602-signed-shortcut-lost
+2026-12-14T22:19:51Z	signed-shortcut-lost|0xb080e93a4df61928ed840c713cd5e5a013c96964	a-b080e93a	author	finding	candidate INFORMATIONAL PQ-19 as contract-b080e93a-signed-shortcut-lost
+2026-12-14T22:20:06Z	signed-shortcut-lost|0xae00fa7de0a4b1becaefc096dc7f9cbcab70a265	reader-106	reader	kept	Refuter agrees: ECDSA-only permit, live path (pause does not reach approvals), direct approve remains; PQ-19 INFORMATIONAL.
+2026-12-14T22:22:11Z	signed-shortcut-lost|0xb080e93a4df61928ed840c713cd5e5a013c96964	r-b080e93a	refuter	agree	
+2026-12-14T22:22:35Z	signed-shortcut-lost|0xb131e60200fd30c740f7ffea270b28aa8f26a35a	r-b131e602	refuter	agree	
+2026-12-14T22:22:52Z	signed-shortcut-lost|0xb080e93a4df61928ed840c713cd5e5a013c96964	reader-106	reader	kept	Refuter agrees: ECDSA-only permit, live path, direct approve remains; PQ-19 INFORMATIONAL.
+2026-12-14T22:22:58Z	signed-shortcut-lost|0xb131e60200fd30c740f7ffea270b28aa8f26a35a	reader-106	reader	kept	Refuter agrees: ECDSA-only permit, live path, direct approve remains; PQ-19 INFORMATIONAL.
+2026-12-14T22:23:04Z	signed-shortcut-lost|0xb4ee266d39de1f72849eef84b57214a06bdc4151	reader-106	take		
+2026-12-14T22:27:19Z	signed-shortcut-lost|0xb4ee266d39de1f72849eef84b57214a06bdc4151	a-b4ee266d	author	finding	candidate INFORMATIONAL PQ-19 as contract-b4ee266d-signed-shortcut-lost
+2026-12-14T22:27:37Z	signed-shortcut-lost|0xb50b6393005e6c95f7b8f77034377efa054c595f	reader-106	take		
+2026-12-14T22:27:37Z	signed-shortcut-lost|0xb5f69901da8dda077ac724622fc079733d978eb4	reader-106	take		
+2026-12-14T22:29:22Z	signed-shortcut-lost|0xb4ee266d39de1f72849eef84b57214a06bdc4151	r-b4ee266d	refuter	agree	
+2026-12-14T22:31:03Z	signed-shortcut-lost|0xb5f69901da8dda077ac724622fc079733d978eb4	a-b5f69901	author	finding	candidate INFORMATIONAL PQ-19 as taxtoken-b5f69901-signed-shortcut-lost
+2026-12-14T22:31:30Z	signed-shortcut-lost|0xb50b6393005e6c95f7b8f77034377efa054c595f	a-b50b6393	author	finding	candidate INFORMATIONAL PQ-19 as contract-b50b6393-signed-shortcut-lost
+2026-12-14T22:31:51Z	signed-shortcut-lost|0xb4ee266d39de1f72849eef84b57214a06bdc4151	reader-106	reader	kept	Refuter agrees: ECDSA-only permit, live path, direct approve remains; PQ-19 INFORMATIONAL.
+2026-12-14T22:32:49Z	signed-shortcut-lost|0xa4f500267994f063efba4d8c170ae5ba770eb40d	reader-106	file	kept	findings/contract-a4f50026-signed-shortcut-lost.md
+2026-12-14T22:32:49Z	signed-shortcut-lost|0xa56a8d406145907e5b147f389360d88532ad968b	reader-106	file	kept	findings/taxtoken-a56a8d40-signed-shortcut-lost.md
+2026-12-14T22:32:49Z	signed-shortcut-lost|0xa7354c2ef027f52c66f6ec766b9bfa0fa32d3a39	reader-106	file	kept	findings/contract-a7354c2e-signed-shortcut-lost.md
+2026-12-14T22:32:49Z	signed-shortcut-lost|0xae00fa7de0a4b1becaefc096dc7f9cbcab70a265	reader-106	file	kept	findings/mytoken-ae00fa7d-signed-shortcut-lost.md
+2026-12-14T22:32:49Z	signed-shortcut-lost|0xb080e93a4df61928ed840c713cd5e5a013c96964	reader-106	file	kept	findings/contract-b080e93a-signed-shortcut-lost.md
+2026-12-14T22:32:49Z	signed-shortcut-lost|0xb131e60200fd30c740f7ffea270b28aa8f26a35a	reader-106	file	kept	findings/contract-b131e602-signed-shortcut-lost.md
+2026-12-14T22:33:12Z	signed-shortcut-lost|0xb4ee266d39de1f72849eef84b57214a06bdc4151	reader-106	file	kept	findings/contract-b4ee266d-signed-shortcut-lost.md

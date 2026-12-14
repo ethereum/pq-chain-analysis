@@ -44,6 +44,12 @@ signed-shortcut-lost|0x9e7e1b53bc84e38d69bc73e1d56ce25f43160088	4	9867	settled	r
 signed-shortcut-lost|0xa164fba87d3d7a2b3b760cd15c72600eead8a319	4	9868	settled	reader-106	kept	2026-12-14T21:49:21Z	Refuter agrees: ECDSA-only permit, dormant path that anyone can reopen by adding liquidity, direct approve remains; PQ-19 INFORMATIONAL.
 signed-shortcut-lost|0xa28680c7b34bdaa1b97cfe9c4ecbe3923ff2fe73	4	9869	settled	reader-106	kept	2026-12-14T21:49:22Z	Refuter agrees: ECDSA-only permit, live path, direct approve remains; PQ-19 INFORMATIONAL.
 signed-shortcut-lost|0xa35b2aa0be02d1d934aeb137b2bb9cf5cdd39c87	4	9870	settled	reader-106	moved	2026-12-14T21:54:53Z	Moved to wallets-fixed-signers, PQ-17 INFORMATIONAL. Refuter's objection applied: with the owner reading zero, only a signature that recovers nothing passes, not any signature; slot labels corrected.
-signed-shortcut-lost|0xa4f500267994f063efba4d8c170ae5ba770eb40d	4	9871	authored	reader-106			
-signed-shortcut-lost|0xa56a8d406145907e5b147f389360d88532ad968b	4	9872	taken	reader-106			
-signed-shortcut-lost|0xa7354c2ef027f52c66f6ec766b9bfa0fa32d3a39	4	9873	taken	reader-106			
+signed-shortcut-lost|0xa4f500267994f063efba4d8c170ae5ba770eb40d	4	9871	settled	reader-106	kept	2026-12-14T22:07:41Z	Refuter agrees: ECDSA-only permit, dormant path anyone can reopen through mint, direct approve remains; PQ-19 INFORMATIONAL.
+signed-shortcut-lost|0xa56a8d406145907e5b147f389360d88532ad968b	4	9872	settled	reader-106	kept	2026-12-14T22:11:10Z	Refuter agrees: ECDSA-only permit, live path, direct approve remains; PQ-19 INFORMATIONAL. Stays a candidate: unverified code, and who can release the supply the token holds is open.
+signed-shortcut-lost|0xa7354c2ef027f52c66f6ec766b9bfa0fa32d3a39	4	9873	settled	reader-106	kept	2026-12-14T22:11:09Z	Refuter agrees: ECDSA-only permit, live path, direct approve remains; PQ-19 INFORMATIONAL.
+signed-shortcut-lost|0xae00fa7de0a4b1becaefc096dc7f9cbcab70a265	4	9874	settled	reader-106	kept	2026-12-14T22:20:06Z	Refuter agrees: ECDSA-only permit, live path (pause does not reach approvals), direct approve remains; PQ-19 INFORMATIONAL.
+signed-shortcut-lost|0xb080e93a4df61928ed840c713cd5e5a013c96964	4	9875	settled	reader-106	kept	2026-12-14T22:22:52Z	Refuter agrees: ECDSA-only permit, live path, direct approve remains; PQ-19 INFORMATIONAL.
+signed-shortcut-lost|0xb131e60200fd30c740f7ffea270b28aa8f26a35a	4	9876	settled	reader-106	kept	2026-12-14T22:22:58Z	Refuter agrees: ECDSA-only permit, live path, direct approve remains; PQ-19 INFORMATIONAL.
+signed-shortcut-lost|0xb4ee266d39de1f72849eef84b57214a06bdc4151	4	9877	settled	reader-106	kept	2026-12-14T22:31:51Z	Refuter agrees: ECDSA-only permit, live path, direct approve remains; PQ-19 INFORMATIONAL.
+signed-shortcut-lost|0xb50b6393005e6c95f7b8f77034377efa054c595f	4	9878	authored	reader-106			
+signed-shortcut-lost|0xb5f69901da8dda077ac724622fc079733d978eb4	4	9879	authored	reader-106			
