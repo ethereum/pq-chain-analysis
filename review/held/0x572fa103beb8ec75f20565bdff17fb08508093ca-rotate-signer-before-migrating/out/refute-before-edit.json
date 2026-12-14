@@ -1,0 +1,416 @@
+{
+ "cold_read": {
+  "what_is_wrong": "The sale accepts a buy or claim only when an ECDSA signature recovers to an account holding SIGNER_ROLE; if that signer account takes real code, its signatures stop recovering and the sale refuses them.",
+  "how_bad": "INFORMATIONAL: nothing breaks today; it breaks only if the signer moves its own account to real code, and a role grant to a new key restores the sale.",
+  "whose_money": "The card says $0 in ETH and priced tokens is held; the sale's YUGE inventory is not counted and no user funds are held.",
+  "what_can_the_team_do": "Grant the signer role to a new key before the current signer's account takes real code."
+ },
+ "parts": [
+  {
+   "part": "what-1",
+   "holds": true,
+   "why": "buy() accepts the ETH sentinel, USDC or USDT as payment and transfers YUGE to the buyer (YugeSale.sol lines 204-254); paymentTokens() returns exactly those three.",
+   "checks": [
+    "payment-tokens"
+   ]
+  },
+  {
+   "part": "what-2",
+   "holds": true,
+   "why": "minSignatures is 1 and _checkSignatures keeps only signatures whose recovered address holds SIGNER_ROLE (line 337); 0x9225283c holds the role and has no code at the block, and the real buy's signature recovers to it.",
+   "checks": [
+    "min-sigs",
+    "signer-role",
+    "signer-code",
+    "buy-call-no-role"
+   ]
+  },
+  {
+   "part": "what-3",
+   "holds": true,
+   "why": "ECDSA.recover reverts when ecrecover returns address(0), which EIP-8151 does for an account with real code; SIGNER_ROLE is administered by DEFAULT_ADMIN_ROLE, held by 0x7c2d90ad, and grantRole from it succeeds at the block.",
+   "checks": [
+    "role-admin",
+    "admin-role",
+    "grant-role"
+   ]
+  },
+  {
+   "part": "evidence-1",
+   "holds": true,
+   "why": "lines 303-336 recover with ECDSA.recover and line 337 counts the result only when hasRole(SIGNER_ROLE, ...) is true.",
+   "checks": [
+    "ecdsa-recover",
+    "role-check"
+   ]
+  },
+  {
+   "part": "evidence-2",
+   "holds": true,
+   "why": "the tx at block 26,348,876 on 2026-11-05 moved 5 USDT and 13,874.777 YUGE; the same calldata with the signer's role slot zeroed reverts MinSignaturesLength(1,0).",
+   "checks": [
+    "buy-tx",
+    "buy-call-no-role",
+    "role-slot"
+   ]
+  },
+  {
+   "part": "evidence-3",
+   "holds": true,
+   "why": "0x9225283c has no code and nonce 0 at the block, and grantRole(SIGNER_ROLE, new key) from 0x7c2d90ad succeeds.",
+   "checks": [
+    "signer-code",
+    "signer-nonce",
+    "admin-role",
+    "admin-code",
+    "grant-role"
+   ]
+  },
+  {
+   "part": "title",
+   "holds": true,
+   "why": "the card's one signer stops counting once its account has real code, and the title says exactly that with no amount or address.",
+   "checks": []
+  },
+  {
+   "part": "justification",
+   "holds": true,
+   "why": "nothing fails unless the signer migrates, and the live administrator can grant the role to a new key.",
+   "checks": [
+    "signer-role",
+    "grant-role"
+   ]
+  },
+  {
+   "part": "severity",
+   "holds": true,
+   "why": "a migration notice is INFORMATIONAL whatever it would lock (AGENTS.md; review/README.md), and the card says what to do first and what happens if the holder migrates.",
+   "checks": []
+  },
+  {
+   "part": "pattern",
+   "holds": true,
+   "why": "the recovered address is compared with a role membership, a stored signer set replaceable by grantRole, and the signature is checked in the same call, so PQ-17 and not PQ-15 or PQ-19.",
+   "checks": [
+    "role-check",
+    "grant-role"
+   ]
+  },
+  {
+   "part": "action",
+   "holds": true,
+   "why": "grantRole from the DEFAULT_ADMIN_ROLE holder succeeds at the block, so the team can grant the role to a new key.",
+   "checks": [
+    "grant-role",
+    "admin-role",
+    "role-admin"
+   ]
+  },
+  {
+   "part": "whose",
+   "holds": true,
+   "why": "value.usd is 0 (0 ETH and no priced token), so `whose` stays empty as the format allows.",
+   "checks": [
+    "sale-eth-balance"
+   ]
+  },
+  {
+   "part": "facts",
+   "holds": true,
+   "why": "the header facts are the tool's reads at the block: the EIP-1967 slot names 0x1eca6b8e, the proxy is upgradeable, the name is YugeSale.",
+   "checks": [
+    "impl-slot"
+   ]
+  }
+ ],
+ "attempts": {
+  "erc1271": {
+   "result": "tried-holds",
+   "note": "the implementation's bytecode has no isValidSignature selector (0x1626ba7e) and _checkSignatures only calls ECDSA.recover with no code-size branch, so a signer with code has no second path.",
+   "checks": [
+    "no-1271",
+    "ecdsa-recover"
+   ]
+  },
+  "unused-implementation": {
+   "result": "does-not-apply",
+   "note": "the card is about the proxy 0x572fa103, which is in use: a real buy went to it on 2026-11-05 and its EIP-1967 slot names 0x1eca6b8e; the implementation is not the card's address."
+  },
+  "key-state": {
+   "result": "tried-holds",
+   "note": "the key is set (the role slot holds 1), has no code and nonce 0 at the block, and is the one the code checks: the real buy's signature recovers to 0x9225283c off chain and zeroing its role slot makes that call revert.",
+   "checks": [
+    "signer-role",
+    "signer-code",
+    "signer-nonce",
+    "role-slot",
+    "buy-call-no-role"
+   ]
+  },
+  "setter": {
+   "result": "tried-holds",
+   "note": "grantRole(SIGNER_ROLE, 0x1111...) called by the DEFAULT_ADMIN_ROLE holder 0x7c2d90ad returns success at the block; a stranger reverts AccessControlUnauthorizedAccount.",
+   "checks": [
+    "grant-role",
+    "admin-role",
+    "role-admin"
+   ]
+  },
+  "path-closed": {
+   "result": "tried-holds",
+   "note": "the sale is open at the block: a buy with a valid token, amounts and a future expiry but no signature reverts only at the signature check, and with the signature gate stubbed out claim() delivers YUGE from the sale's 449,959,394.54 balance; nothing pauses or ends the sale.",
+   "checks": [
+    "no-sig-buy",
+    "claim-live",
+    "sale-yuge-balance"
+   ]
+  },
+  "direct-path": {
+   "result": "tried-holds",
+   "note": "no function buys or claims without a signature: buy() with an empty signature array reverts MinSignaturesLength(1,0) at the block, claim() does the same, and the only unsigned exits are admin-only recoverERC20.",
+   "checks": [
+    "no-sig-buy"
+   ]
+  },
+  "rechecked-later": {
+   "result": "does-not-apply",
+   "note": "the buy and claim signatures are checked in the same call that uses them (lines 178-187 and 228-237), so no party holds a signature the contract checks later; PQ-15 does not apply."
+  },
+  "taken-back": {
+   "result": "does-not-apply",
+   "note": "this is a notice, not a rated PQ-15 finding; there is no later on-chain check whose subject the signer could take back."
+  },
+  "wrong-code": {
+   "result": "tried-holds",
+   "note": "the proxy's EIP-1967 slot names 0x1eca6b8e, whose bytecode contains the SIGNER_ROLE constant and the buy selector 0x41fa3d82, and the real buy ran through it.",
+   "checks": [
+    "impl-slot",
+    "buy-tx"
+   ]
+  },
+  "value-whose": {
+   "result": "tried-holds",
+   "note": "the proxy holds 0 ETH at the block and no token in tools/tokens.json; the only token it holds is YUGE, which the registry does not price, so value.usd is 0 and `whose` stays empty.",
+   "checks": [
+    "sale-eth-balance",
+    "sale-yuge-balance"
+   ]
+  },
+  "children": {
+   "result": "does-not-apply",
+   "note": "the signature check is in the implementation the proxy delegatecalls, which the card describes; no deployed child or called contract holds it."
+  },
+  "gas": {
+   "result": "does-not-apply",
+   "note": "the card is not a gas finding and makes no claim about a gas amount."
+  },
+  "breaks-by-itself": {
+   "result": "tried-holds",
+   "note": "no fixed gas: the only external call forwards all gas (line 379), and the real buy used 140,914 of its 177,998 gas limit, so the 3,100 extra per recovery fails nothing with nobody migrating.",
+   "checks": [
+    "no-fixed-gas",
+    "buy-tx"
+   ]
+  }
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {
+   "id": "signer-role",
+   "call": "0x572fa103beb8ec75f20565bdff17fb08508093ca",
+   "fn": "hasRole(bytes32,address)(bool)",
+   "args": [
+    "0xe2f4eaae4a9751e85a3e4a7b9587827a877f29914755229b07a7b2da98285f70",
+    "0x9225283cd170ea88142e62f2c87b833e77b02ef6"
+   ],
+   "is": true,
+   "says": "0x9225283c holds SIGNER_ROLE at the pinned block"
+  },
+  {
+   "id": "signer-code",
+   "code": "0x9225283cd170ea88142e62f2c87b833e77b02ef6",
+   "is": "empty",
+   "bytes": 0,
+   "says": "the signer account has no code at the pinned block"
+  },
+  {
+   "id": "signer-nonce",
+   "nonce": "0x9225283cd170ea88142e62f2c87b833e77b02ef6",
+   "is": 0,
+   "says": "the signer account has never sent a transaction"
+  },
+  {
+   "id": "role-slot",
+   "storage": "0x572fa103beb8ec75f20565bdff17fb08508093ca",
+   "slot": "0x9b9e269139b0a80741f1fb2730a2b1254dfa6baeca77ce92465816e836cc0e43",
+   "is": 1,
+   "says": "the role-membership slot for (SIGNER_ROLE, 0x9225283c) is 1 at the pinned block"
+  },
+  {
+   "id": "buy-call-no-role",
+   "call": "0x572fa103beb8ec75f20565bdff17fb08508093ca",
+   "data": "0x41fa3d82000000000000000000000000dac17f958d2ee523a2206206994597c13d831ec700000000000000000000000000000000000000000000000000000000004c4b4000000000000000000000000000000000000000000000000000000c9e792c4ae2000000000000000000000000000000000000000000000000000000006aec82f2000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000c00000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000417add5b7ac8780b11821ae6137b61a99fa677c0e61c3467b9253f547498ed96e77425670688894b313fef422b463e0156e164342ea92d402557608d39cd9252c81b00000000000000000000000000000000000000000000000000000000000000",
+   "from": "0x18e28c66bdb8da1a1a3293b5f65b64c5f6c47c3d",
+   "at": 26348875,
+   "reverts_with": "0xfeb9c08a",
+   "override": {
+    "0x572fa103beb8ec75f20565bdff17fb08508093ca": {
+     "stateDiff": {
+      "0x9b9e269139b0a80741f1fb2730a2b1254dfa6baeca77ce92465816e836cc0e43": "0x0000000000000000000000000000000000000000000000000000000000000000"
+     }
+    }
+   },
+   "says": "the real buy's signature needs 0x9225283c's role: with that slot zeroed the same call reverts MinSignaturesLength(1,0)"
+  },
+  {
+   "id": "min-sigs",
+   "call": "0x572fa103beb8ec75f20565bdff17fb08508093ca",
+   "fn": "minSignatures()(uint256)",
+   "is": 1,
+   "says": "one signer-role signature is enough for a buy or claim"
+  },
+  {
+   "id": "admin-role",
+   "call": "0x572fa103beb8ec75f20565bdff17fb08508093ca",
+   "fn": "hasRole(bytes32,address)(bool)",
+   "args": [
+    "0x0000000000000000000000000000000000000000000000000000000000000000",
+    "0x7c2d90ad0963e6a529cc876c0dbd991ec8ae373b"
+   ],
+   "is": true,
+   "says": "0x7c2d90ad holds DEFAULT_ADMIN_ROLE at the pinned block"
+  },
+  {
+   "id": "admin-code",
+   "code": "0x7c2d90ad0963e6a529cc876c0dbd991ec8ae373b",
+   "is": "empty",
+   "bytes": 0,
+   "says": "the administrator is an account with no code"
+  },
+  {
+   "id": "role-admin",
+   "call": "0x572fa103beb8ec75f20565bdff17fb08508093ca",
+   "fn": "getRoleAdmin(bytes32)(bytes32)",
+   "args": [
+    "0xe2f4eaae4a9751e85a3e4a7b9587827a877f29914755229b07a7b2da98285f70"
+   ],
+   "is": "0x0000000000000000000000000000000000000000000000000000000000000000",
+   "says": "SIGNER_ROLE is administered by DEFAULT_ADMIN_ROLE"
+  },
+  {
+   "id": "grant-role",
+   "call": "0x572fa103beb8ec75f20565bdff17fb08508093ca",
+   "fn": "grantRole(bytes32,address)()",
+   "args": [
+    "0xe2f4eaae4a9751e85a3e4a7b9587827a877f29914755229b07a7b2da98285f70",
+    "0x1111111111111111111111111111111111111111"
+   ],
+   "from": "0x7c2d90ad0963e6a529cc876c0dbd991ec8ae373b",
+   "is": "0x",
+   "says": "grantRole(SIGNER_ROLE, new key) called by the administrator succeeds at the pinned block"
+  },
+  {
+   "id": "no-1271",
+   "selector": "0x1eca6b8e7a5da3bb39b89188737f35e4fbfc7b2e",
+   "fn": "isValidSignature(bytes32,bytes)",
+   "absent": true,
+   "says": "the implementation has no ERC-1271 selector"
+  },
+  {
+   "id": "role-check",
+   "source": "0x1eca6b8e7a5da3bb39b89188737f35e4fbfc7b2e",
+   "file": "contracts/YugeSale.sol",
+   "line": 337,
+   "has": "if (hasRole(SIGNER_ROLE, intermediate.signerAddress))",
+   "says": "a recovered address counts only when it holds SIGNER_ROLE"
+  },
+  {
+   "id": "ecdsa-recover",
+   "source": "0x1eca6b8e7a5da3bb39b89188737f35e4fbfc7b2e",
+   "file": "contracts/YugeSale.sol",
+   "lines": [
+    303,
+    336
+   ],
+   "has": "ECDSA.recover(",
+   "says": "the claim and buy branches recover each signature with ECDSA"
+  },
+  {
+   "id": "impl-slot",
+   "storage": "0x572fa103beb8ec75f20565bdff17fb08508093ca",
+   "slot": "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc",
+   "is": "0x1eca6b8e7a5da3bb39b89188737f35e4fbfc7b2e",
+   "says": "the proxy's EIP-1967 implementation slot names 0x1eca6b8e"
+  },
+  {
+   "id": "buy-tx",
+   "tx": "0x3ad8eb1b82fc3fe3695284e4201457e46aa3869b268839e44ac1d70a7464b725",
+   "to": "0x572fa103beb8ec75f20565bdff17fb08508093ca",
+   "ok": true,
+   "says": "a real buy went through this proxy"
+  },
+  {
+   "id": "no-sig-buy",
+   "call": "0x572fa103beb8ec75f20565bdff17fb08508093ca",
+   "data": "0x41fa3d82000000000000000000000000dac17f958d2ee523a2206206994597c13d831ec700000000000000000000000000000000000000000000000000000000004c4b40000000000000000000000000000000000000000000000000000000e8d4a51000000000000000000000000000000000000000000000000000000000006b49d200000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000c00000000000000000000000000000000000000000000000000000000000000000",
+   "from": "0x18e28c66bdb8da1a1a3293b5f65b64c5f6c47c3d",
+   "reverts_with": "0xfeb9c08a",
+   "says": "a buy with a valid token, amounts and a future expiry but no signature reverts only at the signature check"
+  },
+  {
+   "id": "claim-live",
+   "call": "0x572fa103beb8ec75f20565bdff17fb08508093ca",
+   "data": "0xe9974ee3000000000000000000000000000000000000000000000000000000e8d4a51000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000000",
+   "from": "0x00000000000000000000000000000000000000ff",
+   "is": "0x",
+   "override": {
+    "0x572fa103beb8ec75f20565bdff17fb08508093ca": {
+     "stateDiff": {
+      "0x0000000000000000000000000000000000000000000000000000000000000000": "0x0000000000000000000000000000000000000000000000000000000000000000"
+     }
+    }
+   },
+   "says": "with the signature gate stubbed out, claim delivers YUGE from the sale at the pinned block"
+  },
+  {
+   "id": "sale-yuge-balance",
+   "call": "0xf13bf93b98b6416b21a2e648be6fce146061e174",
+   "fn": "balanceOf(address)(uint256)",
+   "args": [
+    "0x572fa103beb8ec75f20565bdff17fb08508093ca"
+   ],
+   "is": 449959394537185661,
+   "says": "the sale holds 449,959,394.54 YUGE at the pinned block"
+  },
+  {
+   "id": "sale-eth-balance",
+   "call": "0xca11bde05977b3631167028862be2a173976ca11",
+   "fn": "getEthBalance(address)(uint256)",
+   "args": [
+    "0x572fa103beb8ec75f20565bdff17fb08508093ca"
+   ],
+   "is": 0,
+   "says": "the sale holds no ETH at the pinned block"
+  },
+  {
+   "id": "payment-tokens",
+   "call": "0x572fa103beb8ec75f20565bdff17fb08508093ca",
+   "fn": "paymentTokens()(address[3])",
+   "is": [
+    "0xeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+    "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+    "0xdac17f958d2ee523a2206206994597c13d831ec7"
+   ],
+   "says": "the sale takes ETH, USDC or USDT"
+  },
+  {
+   "id": "no-fixed-gas",
+   "source": "0x1eca6b8e7a5da3bb39b89188737f35e4fbfc7b2e",
+   "file": "contracts/YugeSale.sol",
+   "line": 379,
+   "has": "to.call{value: value}(new bytes(0))",
+   "says": "the ETH transfer forwards all gas, so the code fixes no gas amount"
+  }
+ ]
+}
