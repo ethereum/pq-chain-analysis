@@ -508,3 +508,154 @@ at	key	who	step	outcome	detail
 2026-12-14T10:36:18Z	signed-shortcut-lost|0x44f30d79f62a3d5340030d64806cd73239889f07	a-44f30d79	author	finding	confirmed INFORMATIONAL PQ-19 as liquiditygaugev6-44f30d79-signed-shortcut-lost
 2026-12-14T10:36:19Z	signed-shortcut-lost|0x459525a49def2ca421ab83e4f283cc1cec09248c	a-459525a4	author	finding	confirmed INFORMATIONAL PQ-19 as liquiditygaugev6-459525a4-signed-shortcut-lost
 2026-12-14T10:37:11Z	signed-shortcut-lost|0x43d2b448339a46cd1264c19370962037901fc704	reader-98	file	removed	triage/eip-8151-signed-shortcut-lost.md
+2026-12-14T10:38:03Z	signed-shortcut-lost|0x45e721a1ebe544c488915edb78a68b010e7a2aae	r-45e721a1	refuter	agree	
+2026-12-14T10:38:56Z	signed-shortcut-lost|0x459525a49def2ca421ab83e4f283cc1cec09248c	r-459525a4	refuter	agree	
+2026-12-14T10:38:59Z	signed-shortcut-lost|0x456ba8aa2aa07c26a6b5d5a6a029ab754fb851c2	r-456ba8aa	refuter	agree	
+2026-12-14T10:39:01Z	signed-shortcut-lost|0x45e721a1ebe544c488915edb78a68b010e7a2aae	a-45e721a1	author	finding	confirmed INFORMATIONAL PQ-19 as liquiditygaugev6-45e721a1-signed-shortcut-lost
+2026-12-14T10:39:15Z	signed-shortcut-lost|0x459525a49def2ca421ab83e4f283cc1cec09248c	reader-98	reader	re-rated	Study LOW to INFORMATIONAL: Curve OUSD/USDC LiquidityGaugeV6 permit is ECDSA-only (ERC-1271 declared, never called), direct approve open; the refuter agrees.
+2026-12-14T10:39:21Z	signed-shortcut-lost|0x44f30d79f62a3d5340030d64806cd73239889f07	r-44f30d79	refuter	disagree	what-3: is_killed gates neither deposit nor permit (only the CRV rate), so the path is not dormant; say instead that the gauge is killed and holds no deposits today, but anyone can still deposit and permit; action: empty, though a notice must say what to do first; e.g. 'Approve the spender from the account itself instead of signing a permit once it has code'
+2026-12-14T10:39:27Z	signed-shortcut-lost|0x452079225a54b147216c0acea130872678b3a66d	a-45207922	author	finding	candidate INFORMATIONAL PQ-19 as contract-45207922-signed-shortcut-lost
+2026-12-14T10:39:34Z	signed-shortcut-lost|0x45e721a1ebe544c488915edb78a68b010e7a2aae	reader-98	reader	re-rated	Study LOW to INFORMATIONAL: Curve LiquidityGaugeV6 permit is ECDSA-only (ERC-1271 declared, never called), direct approve open; the refuter agrees (one check's wording corrected after).
+2026-12-14T10:39:42Z	signed-shortcut-lost|0x456ba8aa2aa07c26a6b5d5a6a029ab754fb851c2	reader-98	reader	re-rated	Study LOW to INFORMATIONAL: Curve LiquidityGaugeV6 permit is ECDSA-only (ERC-1271 declared, never called), direct approve open; the refuter agrees.
+2026-12-14T10:40:51Z	signed-shortcut-lost|0x44f30d79f62a3d5340030d64806cd73239889f07	a-44f30d79	author	finding	confirmed INFORMATIONAL PQ-19 as liquiditygaugev6-44f30d79-signed-shortcut-lost
+2026-12-14T10:41:11Z	signed-shortcut-lost|0x44f30d79f62a3d5340030d64806cd73239889f07	reader-98	reader	re-rated	Study LOW to INFORMATIONAL: Curve LiquidityGaugeV6 permit is ECDSA-only, direct approve open. Refuter's two objections (killed flag does not make the path dormant; empty action) were fixed by the author.
+2026-12-14T10:42:41Z	signed-shortcut-lost|0x452079225a54b147216c0acea130872678b3a66d	r-45207922	refuter	agree	
+2026-12-14T10:42:55Z	signed-shortcut-lost|0x452079225a54b147216c0acea130872678b3a66d	reader-98	reader	re-rated	Study LOW to INFORMATIONAL: MASK permit is ECDSA-only (bytecode), direct approve open even with trading halted; candidate (unverified code). The refuter agrees.
+2026-12-14T10:45:35Z	signed-shortcut-lost|0x45cbe1696e4ed4b23840947919891732f2423826	a-45cbe169	author	finding	candidate INFORMATIONAL PQ-17 as contract-45cbe169-rotate-signer-before-migrating
+2026-12-14T10:48:05Z	signed-shortcut-lost|0x477dddfad9facb1ccb7a709a43e89433f2ffd64f	reader-98	take		
+2026-12-14T10:48:05Z	signed-shortcut-lost|0x4819cc83b1f1f68d711c5f3dc776b3b342f1809f	reader-98	take		
+2026-12-14T10:48:05Z	signed-shortcut-lost|0x481c8025c819f9a7c3792c3f543514001fb62ba3	reader-98	take		
+2026-12-14T10:48:05Z	signed-shortcut-lost|0x48bf1a70e9509b59831dd23921eb9570f1ed7ba8	reader-98	take		
+2026-12-14T10:48:05Z	signed-shortcut-lost|0x664448d9489754877aae52f91fea9a1159b93b54	reader-98	take		
+2026-12-14T10:48:05Z	signed-shortcut-lost|0xf8585b5a885bd359639286bf3f3a6a6b4821c96b	reader-98	take		
+2026-12-14T10:51:55Z	signed-shortcut-lost|0x477dddfad9facb1ccb7a709a43e89433f2ffd64f	a-477dddfa	author	not-affected	not-affected
+2026-12-14T10:52:05Z	signed-shortcut-lost|0x45cbe1696e4ed4b23840947919891732f2423826	r-45cbe169	refuter	agree	
+2026-12-14T10:52:19Z	signed-shortcut-lost|0x4819cc83b1f1f68d711c5f3dc776b3b342f1809f	a-4819cc83	author	finding	candidate INFORMATIONAL PQ-19 as contract-4819cc83-signed-shortcut-lost
+2026-12-14T10:52:21Z	signed-shortcut-lost|0x481c8025c819f9a7c3792c3f543514001fb62ba3	a-481c8025	author	not-affected	not-affected
+2026-12-14T10:54:01Z	signed-shortcut-lost|0x48bf1a70e9509b59831dd23921eb9570f1ed7ba8	a-48bf1a70	author	not-affected	not-affected
+2026-12-14T10:54:15Z	signed-shortcut-lost|0xf8585b5a885bd359639286bf3f3a6a6b4821c96b	a-f8585b5a	author	finding	confirmed INFORMATIONAL PQ-19 as stablepairstrategy-f8585b5a-signed-shortcut-lost
+2026-12-14T10:54:21Z	signed-shortcut-lost|0x664448d9489754877aae52f91fea9a1159b93b54	a-664448d9	author	finding	confirmed INFORMATIONAL PQ-19 as stablepairstrategy-664448d9-signed-shortcut-lost
+2026-12-14T10:54:31Z	signed-shortcut-lost|0x45cbe1696e4ed4b23840947919891732f2423826	reader-98	reader	re-rated	Moved to rotate-signer-before-migrating (PQ-17), INFORMATIONAL: deposits need a signature by the factory owner's key, which the owner can rotate with transferOwnership; candidate on bytecode. The refuter agrees.
+2026-12-14T10:57:57Z	signed-shortcut-lost|0x8a13f32e2a556830f3a5e97a96ae941abfcb1d5c	reader-98	add		Added in review: the ELF token proxy that runs implementation 0x481c8025c819f9a7c3792c3f543514001fb62ba3, the only caller of that code in XATU traces since block 22,000,000.
+2026-12-14T10:58:13Z	signed-shortcut-lost|0x477dddfad9facb1ccb7a709a43e89433f2ffd64f	r-477dddfa	refuter	agree	
+2026-12-14T10:58:39Z	signed-shortcut-lost|0x481c8025c819f9a7c3792c3f543514001fb62ba3	r-481c8025	refuter	agree	
+2026-12-14T10:58:43Z	signed-shortcut-lost|0x4819cc83b1f1f68d711c5f3dc776b3b342f1809f	r-4819cc83	refuter	agree	
+2026-12-14T10:58:58Z	signed-shortcut-lost|0x4819cc83b1f1f68d711c5f3dc776b3b342f1809f	reader-98	reader	re-rated	Study LOW to INFORMATIONAL: InfoSphere (ISPH) permit is ECDSA-only (bytecode), direct approve open; candidate on unverified code. The refuter agrees.
+2026-12-14T10:58:58Z	signed-shortcut-lost|0x48bf1a70e9509b59831dd23921eb9570f1ed7ba8	r-48bf1a70	refuter	agree	
+2026-12-14T10:59:25Z	signed-shortcut-lost|0x664448d9489754877aae52f91fea9a1159b93b54	r-664448d9	refuter	agree	
+2026-12-14T10:59:39Z	signed-shortcut-lost|0xf8585b5a885bd359639286bf3f3a6a6b4821c96b	r-f8585b5a	refuter	agree	
+2026-12-14T10:59:52Z	signed-shortcut-lost|0x664448d9489754877aae52f91fea9a1159b93b54	reader-98	reader	re-rated	Study LOW to INFORMATIONAL: StablePairStrategy beacon proxy, share permit (Solady) is ECDSA-only, direct approve open; the refuter agrees.
+2026-12-14T11:00:28Z	signed-shortcut-lost|0x2d09d56728283cacf7259b2ccc7069dc06091f95	reader-98	take		
+2026-12-14T11:00:28Z	signed-shortcut-lost|0x56db1e5a0095cf9d75c975500e5b9c98be8e019e	reader-98	take		
+2026-12-14T11:00:28Z	signed-shortcut-lost|0x5fe2919c30ef744917dde9d5d660a023a7506f7c	reader-98	take		
+2026-12-14T11:00:28Z	signed-shortcut-lost|0x68609046de1b638a8aaa0e65e71cc7092a684e13	reader-98	take		
+2026-12-14T11:00:28Z	signed-shortcut-lost|0x8293ce984015ea0bc332e43a1ca643585d9c6464	reader-98	take		
+2026-12-14T11:00:28Z	signed-shortcut-lost|0xcb67f40d62de6cb15789981dc2274d09f437b829	reader-98	take		
+2026-12-14T11:00:28Z	signed-shortcut-lost|0xf8585b5a885bd359639286bf3f3a6a6b4821c96b	a-f8585b5a	author	finding	confirmed INFORMATIONAL PQ-19 as stablepairstrategy-f8585b5a-signed-shortcut-lost
+2026-12-14T11:01:02Z	signed-shortcut-lost|0x481c8025c819f9a7c3792c3f543514001fb62ba3	r-481c8025-2	refuter	agree	
+2026-12-14T11:01:11Z	signed-shortcut-lost|0xf8585b5a885bd359639286bf3f3a6a6b4821c96b	reader-98	reader	re-rated	Study LOW to INFORMATIONAL: StablePairStrategy proxy, share permit is ECDSA-only, direct approve open; the refuter agrees (evidence-3 reworded to the router after).
+2026-12-14T11:01:24Z	signed-shortcut-lost|0x477dddfad9facb1ccb7a709a43e89433f2ffd64f	r-477dddfa-2	refuter	agree	
+2026-12-14T11:01:41Z	signed-shortcut-lost|0x481c8025c819f9a7c3792c3f543514001fb62ba3	reader-98	reader	removed	Locked ELF token implementation: initializers disabled, zero owner and supply, holds nothing. Its only user, proxy 0x8a13f32e2a556830f3a5e97a96ae941abfcb1d5c, is added as its own row. Two refuters agreed.
+2026-12-14T11:01:57Z	signed-shortcut-lost|0x477dddfad9facb1ccb7a709a43e89433f2ffd64f	reader-98	reader	removed	Rabbit: executeMetaTransaction calls the contract itself, but nothing reads ContextMixin.msgSender(); _msgSender is msg.sender, so a relayed call never acts as the signer. Two refuters agreed.
+2026-12-14T11:03:23Z	signed-shortcut-lost|0x48bf1a70e9509b59831dd23921eb9570f1ed7ba8	r-48bf1a70-2	refuter	agree	
+2026-12-14T11:07:11Z	signed-shortcut-lost|0xcb67f40d62de6cb15789981dc2274d09f437b829	a-cb67f40d	author	finding	confirmed INFORMATIONAL PQ-19 as stablepairstrategy-cb67f40d-signed-shortcut-lost
+2026-12-14T11:07:19Z	signed-shortcut-lost|0x5fe2919c30ef744917dde9d5d660a023a7506f7c	a-5fe2919c	author	finding	confirmed INFORMATIONAL PQ-19 as stablepairstrategy-5fe2919c-signed-shortcut-lost
+2026-12-14T11:07:21Z	signed-shortcut-lost|0x68609046de1b638a8aaa0e65e71cc7092a684e13	a-68609046	author	finding	confirmed INFORMATIONAL PQ-19 as stablepairstrategy-68609046-signed-shortcut-lost
+2026-12-14T11:07:30Z	signed-shortcut-lost|0x2d09d56728283cacf7259b2ccc7069dc06091f95	a-2d09d567	author	finding	confirmed INFORMATIONAL PQ-19 as stablepairstrategy-2d09d567-signed-shortcut-lost
+2026-12-14T11:07:33Z	signed-shortcut-lost|0x8293ce984015ea0bc332e43a1ca643585d9c6464	a-8293ce98	author	finding	confirmed INFORMATIONAL PQ-19 as stablepairstrategy-8293ce98-signed-shortcut-lost
+2026-12-14T11:07:59Z	signed-shortcut-lost|0x56db1e5a0095cf9d75c975500e5b9c98be8e019e	a-56db1e5a	author	finding	confirmed INFORMATIONAL PQ-19 as stablepairstrategy-56db1e5a-signed-shortcut-lost
+2026-12-14T11:08:17Z	signed-shortcut-lost|0x48bf1a70e9509b59831dd23921eb9570f1ed7ba8	reader-98	reader	removed	Old TajirToken implementation: initializers disabled, zero supply, holds nothing. The TJR proxy 0x9d98c61d1136cfa2ac263be355350c97ca41c110 now runs 0xa1f5f61ae9c55b16cf9feac6b499b00c563de6c5 and has its own card. Two refuters agreed.
+2026-12-14T11:10:56Z	signed-shortcut-lost|0x2d09d56728283cacf7259b2ccc7069dc06091f95	r-2d09d567	refuter	agree	
+2026-12-14T11:11:05Z	signed-shortcut-lost|0x5fe2919c30ef744917dde9d5d660a023a7506f7c	r-5fe2919c	refuter	agree	
+2026-12-14T11:11:18Z	signed-shortcut-lost|0x56db1e5a0095cf9d75c975500e5b9c98be8e019e	r-56db1e5a	refuter	agree	
+2026-12-14T11:11:41Z	signed-shortcut-lost|0x8293ce984015ea0bc332e43a1ca643585d9c6464	r-8293ce98	refuter	disagree	what-3: the owner (manager 0x6f333f73418be8db19cdd96583f729d56d3d65c3) has no initialDeposit call of its own; only the router 0x3f83d93ae8cafb37a39e7b14f5be450cb65f4d47 can open the position and mint shares, so the card should say "the router can mint them"
+2026-12-14T11:12:07Z	signed-shortcut-lost|0x68609046de1b638a8aaa0e65e71cc7092a684e13	r-68609046	refuter	disagree	what-3: the owner cannot mint: deposit() reverts while referenceLiquidity is 0 and the manager 0x6f333f73418be8db19cdd96583f729d56d3d65c3 has no initialDeposit or deposit call of its own; the card should say only the router 0x3f83d93ae8cafb37a39e7b14f5be450cb65f4d47 can open the position with initialDeposit
+2026-12-14T11:12:07Z	signed-shortcut-lost|0xcb67f40d62de6cb15789981dc2274d09f437b829	r-cb67f40d	refuter	disagree	what-2: 'the manager or its router can mint them' is loose: deposit() reverts while referenceLiquidity is 0 and neither implementation calls it; only the router 0x3f83d93ae8cafb37a39e7b14f5be450cb65f4d47 calls initialDeposit, the manager 0x6f333f73418be8db19cdd96583f729d56d3d65c3 has no such call; say 'the router can open the position and mint them'.
+2026-12-14T11:12:25Z	signed-shortcut-lost|0x2d09d56728283cacf7259b2ccc7069dc06091f95	reader-98	reader	re-rated	Study LOW to INFORMATIONAL: StablePairStrategy beacon proxy, share permit (Solady) is ECDSA-only, direct approve open; the refuter agrees.
+2026-12-14T11:12:34Z	signed-shortcut-lost|0x5fe2919c30ef744917dde9d5d660a023a7506f7c	reader-98	reader	re-rated	Study LOW to INFORMATIONAL: StablePairStrategy beacon proxy, share permit (Solady) is ECDSA-only, direct approve open; the refuter agrees.
+2026-12-14T11:12:41Z	signed-shortcut-lost|0x56db1e5a0095cf9d75c975500e5b9c98be8e019e	reader-98	reader	re-rated	Study LOW to INFORMATIONAL: StablePairStrategy beacon proxy, share permit (Solady) is ECDSA-only, direct approve open; the refuter agrees.
+2026-12-14T11:13:08Z	signed-shortcut-lost|0x3d38cb6e7a2b60b95317785d9a540e7da0ae8e76	reader-98	take		
+2026-12-14T11:13:08Z	signed-shortcut-lost|0x414fb9410444f8d392174d6f587d0e0115bd5ab5	reader-98	take		
+2026-12-14T11:13:08Z	signed-shortcut-lost|0x53096a1aebb404259be541584caa61ed74a7429b	reader-98	take		
+2026-12-14T11:13:08Z	signed-shortcut-lost|0x8a4265f60c16b8dd8bbf0ea6b3a77175d077ebd3	reader-98	take		
+2026-12-14T11:13:08Z	signed-shortcut-lost|0xe7d1619983926c4f4e3d7eafbbb6cb05d34678cc	reader-98	take		
+2026-12-14T11:13:08Z	signed-shortcut-lost|0xfcfe82e84889874fdd38cb8ba50338861095ec18	reader-98	take		
+2026-12-14T11:13:57Z	signed-shortcut-lost|0x68609046de1b638a8aaa0e65e71cc7092a684e13	a-68609046	author	finding	confirmed INFORMATIONAL PQ-19 as stablepairstrategy-68609046-signed-shortcut-lost
+2026-12-14T11:14:01Z	signed-shortcut-lost|0x8293ce984015ea0bc332e43a1ca643585d9c6464	a-8293ce98	author	finding	confirmed INFORMATIONAL PQ-19 as stablepairstrategy-8293ce98-signed-shortcut-lost
+2026-12-14T11:14:03Z	signed-shortcut-lost|0xcb67f40d62de6cb15789981dc2274d09f437b829	a-cb67f40d	author	finding	confirmed INFORMATIONAL PQ-19 as stablepairstrategy-cb67f40d-signed-shortcut-lost
+2026-12-14T11:21:58Z	signed-shortcut-lost|0x53096a1aebb404259be541584caa61ed74a7429b	a-53096a1a	author	finding	confirmed INFORMATIONAL PQ-19 as stablepairstrategy-53096a1a-signed-shortcut-lost
+2026-12-14T11:22:11Z	signed-shortcut-lost|0x414fb9410444f8d392174d6f587d0e0115bd5ab5	a-414fb941	author	finding	confirmed INFORMATIONAL PQ-19 as zstable-414fb941-signed-shortcut-lost
+2026-12-14T11:22:30Z	signed-shortcut-lost|0x3d38cb6e7a2b60b95317785d9a540e7da0ae8e76	a-3d38cb6e	author	finding	confirmed INFORMATIONAL PQ-19 as stablepairstrategy-3d38cb6e-signed-shortcut-lost
+2026-12-14T11:22:31Z	signed-shortcut-lost|0xe7d1619983926c4f4e3d7eafbbb6cb05d34678cc	a-e7d16199	author	finding	confirmed INFORMATIONAL PQ-19 as stablepairstrategy-e7d16199-signed-shortcut-lost
+2026-12-14T11:22:36Z	signed-shortcut-lost|0xfcfe82e84889874fdd38cb8ba50338861095ec18	a-fcfe82e8	author	finding	confirmed INFORMATIONAL PQ-19 as stablepairstrategy-fcfe82e8-signed-shortcut-lost
+2026-12-14T11:23:26Z	signed-shortcut-lost|0x8a4265f60c16b8dd8bbf0ea6b3a77175d077ebd3	a-8a4265f6	author	finding	confirmed INFORMATIONAL PQ-19 as stablepairstrategy-8a4265f6-signed-shortcut-lost
+2026-12-14T11:23:43Z	signed-shortcut-lost|0x8293ce984015ea0bc332e43a1ca643585d9c6464	reader-98	reader	re-rated	Study LOW to INFORMATIONAL: StablePairStrategy beacon proxy, share permit (Solady) is ECDSA-only, direct approve open. Refuter's one objection (the manager cannot open the position; only the router can) was fixed by the author.
+2026-12-14T11:23:49Z	signed-shortcut-lost|0xcb67f40d62de6cb15789981dc2274d09f437b829	reader-98	reader	re-rated	Study LOW to INFORMATIONAL: StablePairStrategy beacon proxy, share permit (Solady) is ECDSA-only, direct approve open. Refuter's one objection (the manager cannot open the position; only the router can) was fixed by the author.
+2026-12-14T11:23:55Z	signed-shortcut-lost|0x68609046de1b638a8aaa0e65e71cc7092a684e13	reader-98	reader	re-rated	Study LOW to INFORMATIONAL: StablePairStrategy beacon proxy, share permit (Solady) is ECDSA-only, direct approve open. Refuter's one objection (the manager cannot open the position; only the router can) was fixed by the author.
+2026-12-14T11:25:25Z	signed-shortcut-lost|0x456ba8aa2aa07c26a6b5d5a6a029ab754fb851c2	reader-98	file	re-rated	findings/liquiditygaugev6-456ba8aa-signed-shortcut-lost.md
+2026-12-14T11:25:25Z	signed-shortcut-lost|0x459525a49def2ca421ab83e4f283cc1cec09248c	reader-98	file	re-rated	findings/liquiditygaugev6-459525a4-signed-shortcut-lost.md
+2026-12-14T11:25:25Z	signed-shortcut-lost|0x45e721a1ebe544c488915edb78a68b010e7a2aae	reader-98	file	re-rated	findings/liquiditygaugev6-45e721a1-signed-shortcut-lost.md
+2026-12-14T11:25:26Z	signed-shortcut-lost|0x2d09d56728283cacf7259b2ccc7069dc06091f95	reader-98	file	re-rated	findings/stablepairstrategy-2d09d567-signed-shortcut-lost.md
+2026-12-14T11:25:26Z	signed-shortcut-lost|0x44f30d79f62a3d5340030d64806cd73239889f07	reader-98	file	re-rated	findings/liquiditygaugev6-44f30d79-signed-shortcut-lost.md
+2026-12-14T11:25:26Z	signed-shortcut-lost|0x452079225a54b147216c0acea130872678b3a66d	reader-98	file	re-rated	findings/contract-45207922-signed-shortcut-lost.md
+2026-12-14T11:25:26Z	signed-shortcut-lost|0x45cbe1696e4ed4b23840947919891732f2423826	reader-98	file	re-rated	findings/contract-45cbe169-rotate-signer-before-migrating.md
+2026-12-14T11:25:26Z	signed-shortcut-lost|0x477dddfad9facb1ccb7a709a43e89433f2ffd64f	reader-98	file	removed	findings/rabbit-477dddfa-signed-shortcut-lost.md
+2026-12-14T11:25:26Z	signed-shortcut-lost|0x4819cc83b1f1f68d711c5f3dc776b3b342f1809f	reader-98	file	re-rated	findings/contract-4819cc83-signed-shortcut-lost.md
+2026-12-14T11:25:26Z	signed-shortcut-lost|0x481c8025c819f9a7c3792c3f543514001fb62ba3	reader-98	file	removed	findings/eelftoken-481c8025-signed-shortcut-lost.md
+2026-12-14T11:25:26Z	signed-shortcut-lost|0x48bf1a70e9509b59831dd23921eb9570f1ed7ba8	reader-98	file	removed	findings/tajirtoken-48bf1a70-signed-shortcut-lost.md
+2026-12-14T11:25:26Z	signed-shortcut-lost|0x56db1e5a0095cf9d75c975500e5b9c98be8e019e	reader-98	file	re-rated	findings/stablepairstrategy-56db1e5a-signed-shortcut-lost.md
+2026-12-14T11:25:26Z	signed-shortcut-lost|0x5fe2919c30ef744917dde9d5d660a023a7506f7c	reader-98	file	re-rated	findings/stablepairstrategy-5fe2919c-signed-shortcut-lost.md
+2026-12-14T11:25:26Z	signed-shortcut-lost|0x664448d9489754877aae52f91fea9a1159b93b54	reader-98	file	re-rated	findings/stablepairstrategy-664448d9-signed-shortcut-lost.md
+2026-12-14T11:25:26Z	signed-shortcut-lost|0x68609046de1b638a8aaa0e65e71cc7092a684e13	reader-98	file	re-rated	findings/stablepairstrategy-68609046-signed-shortcut-lost.md
+2026-12-14T11:25:26Z	signed-shortcut-lost|0x8293ce984015ea0bc332e43a1ca643585d9c6464	reader-98	file	re-rated	findings/stablepairstrategy-8293ce98-signed-shortcut-lost.md
+2026-12-14T11:25:26Z	signed-shortcut-lost|0xcb67f40d62de6cb15789981dc2274d09f437b829	reader-98	file	re-rated	findings/stablepairstrategy-cb67f40d-signed-shortcut-lost.md
+2026-12-14T11:25:26Z	signed-shortcut-lost|0xf8585b5a885bd359639286bf3f3a6a6b4821c96b	reader-98	file	re-rated	findings/stablepairstrategy-f8585b5a-signed-shortcut-lost.md
+2026-12-14T11:26:02Z	signed-shortcut-lost|0x414fb9410444f8d392174d6f587d0e0115bd5ab5	r-414fb941	refuter	agree	
+2026-12-14T11:26:16Z	signed-shortcut-lost|0x8a4265f60c16b8dd8bbf0ea6b3a77175d077ebd3	r-8a4265f6	refuter	agree	
+2026-12-14T11:26:19Z	signed-shortcut-lost|0x414fb9410444f8d392174d6f587d0e0115bd5ab5	reader-98	reader	re-rated	Study LOW to INFORMATIONAL: ZStable (Zeus Dollar) solmate permit is ECDSA-only, direct approve open; the refuter agrees.
+2026-12-14T11:26:23Z	signed-shortcut-lost|0x53096a1aebb404259be541584caa61ed74a7429b	r-53096a1a	refuter	agree	
+2026-12-14T11:26:37Z	signed-shortcut-lost|0xfcfe82e84889874fdd38cb8ba50338861095ec18	r-fcfe82e8	refuter	disagree	what-3: while referenceLiquidity is 0, deposit() reverts and only the router 0x3f83d93ae8cafb37a39e7b14f5be450cb65f4d47 calls initialDeposit (the owner/manager 0x6f333f73418be8db19cdd96583f729d56d3d65c3 has no such call), so the card should say only the router can open the position and mint the first shares
+2026-12-14T11:26:41Z	signed-shortcut-lost|0xe7d1619983926c4f4e3d7eafbbb6cb05d34678cc	r-e7d16199	refuter	agree	
+2026-12-14T11:26:44Z	signed-shortcut-lost|0x8a4265f60c16b8dd8bbf0ea6b3a77175d077ebd3	reader-98	reader	re-rated	Study LOW to INFORMATIONAL: StablePairStrategy beacon proxy, share permit (Solady) is ECDSA-only, direct approve open; the refuter agrees.
+2026-12-14T11:26:45Z	signed-shortcut-lost|0x3d38cb6e7a2b60b95317785d9a540e7da0ae8e76	r-3d38cb6e	refuter	agree	
+2026-12-14T11:26:51Z	signed-shortcut-lost|0x53096a1aebb404259be541584caa61ed74a7429b	reader-98	reader	re-rated	Study LOW to INFORMATIONAL: StablePairStrategy beacon proxy, share permit (Solady) is ECDSA-only, direct approve open; the refuter agrees.
+2026-12-14T11:27:11Z	fixed-signer|0x60f6fb66e83cdb5044dd3dddd5495baaba61eb32	reader-98	take		
+2026-12-14T11:27:11Z	signed-shortcut-lost|0x46447cb2c4050f5a298bf981282186cf530435bf	reader-98	take		
+2026-12-14T11:27:11Z	signed-shortcut-lost|0x68edffb662f91bebce399eeb8ad478058ebd98aa	reader-98	take		
+2026-12-14T11:27:11Z	signed-shortcut-lost|0xa9e808b8ecbb60bb19abf026b5b863215bc4c134	reader-98	take		
+2026-12-14T11:27:11Z	signed-shortcut-lost|0xef20685fbacf651b82d17972e6b8f6ecf3a5f283	reader-98	take		
+2026-12-14T11:27:11Z	signed-shortcut-lost|0xf03387d8d0ff326ab586a58e0ab4121d106147df	reader-98	take		
+2026-12-14T11:27:12Z	signed-shortcut-lost|0xe7d1619983926c4f4e3d7eafbbb6cb05d34678cc	reader-98	reader	re-rated	Study LOW to INFORMATIONAL: StablePairStrategy beacon proxy, share permit (Solady) is ECDSA-only, direct approve open; the refuter agrees.
+2026-12-14T11:27:21Z	signed-shortcut-lost|0x3d38cb6e7a2b60b95317785d9a540e7da0ae8e76	reader-98	reader	re-rated	Study LOW to INFORMATIONAL: StablePairStrategy beacon proxy, share permit (Solady) is ECDSA-only, direct approve open; the refuter agrees.
+2026-12-14T11:28:26Z	signed-shortcut-lost|0xfcfe82e84889874fdd38cb8ba50338861095ec18	a-fcfe82e8	author	finding	confirmed INFORMATIONAL PQ-19 as stablepairstrategy-fcfe82e8-signed-shortcut-lost
+2026-12-14T11:28:53Z	signed-shortcut-lost|0xfcfe82e84889874fdd38cb8ba50338861095ec18	reader-98	reader	re-rated	Study LOW to INFORMATIONAL: StablePairStrategy beacon proxy, share permit (Solady) is ECDSA-only, direct approve open. Refuter's one objection (only the router can open the position) was fixed by the author.
+2026-12-14T11:33:52Z	signed-shortcut-lost|0x3d38cb6e7a2b60b95317785d9a540e7da0ae8e76	reader-98	file	re-rated	findings/stablepairstrategy-3d38cb6e-signed-shortcut-lost.md
+2026-12-14T11:33:52Z	signed-shortcut-lost|0x414fb9410444f8d392174d6f587d0e0115bd5ab5	reader-98	file	re-rated	findings/zstable-414fb941-signed-shortcut-lost.md
+2026-12-14T11:33:52Z	signed-shortcut-lost|0x53096a1aebb404259be541584caa61ed74a7429b	reader-98	file	re-rated	findings/stablepairstrategy-53096a1a-signed-shortcut-lost.md
+2026-12-14T11:33:52Z	signed-shortcut-lost|0x8a4265f60c16b8dd8bbf0ea6b3a77175d077ebd3	reader-98	file	re-rated	findings/stablepairstrategy-8a4265f6-signed-shortcut-lost.md
+2026-12-14T11:33:52Z	signed-shortcut-lost|0xe7d1619983926c4f4e3d7eafbbb6cb05d34678cc	reader-98	file	re-rated	findings/stablepairstrategy-e7d16199-signed-shortcut-lost.md
+2026-12-14T11:33:52Z	signed-shortcut-lost|0xfcfe82e84889874fdd38cb8ba50338861095ec18	reader-98	file	re-rated	findings/stablepairstrategy-fcfe82e8-signed-shortcut-lost.md
+2026-12-14T11:38:45Z	signed-shortcut-lost|0x46447cb2c4050f5a298bf981282186cf530435bf	a-46447cb2	author	finding	confirmed INFORMATIONAL PQ-19 as risingpegstrategy-46447cb2-signed-shortcut-lost
+2026-12-14T11:38:59Z	signed-shortcut-lost|0xf03387d8d0ff326ab586a58e0ab4121d106147df	a-f03387d8	author	finding	confirmed INFORMATIONAL PQ-19 as unbuttontoken-f03387d8-signed-shortcut-lost
+2026-12-14T11:39:09Z	signed-shortcut-lost|0xef20685fbacf651b82d17972e6b8f6ecf3a5f283	a-ef20685f	author	finding	candidate INFORMATIONAL PQ-19 as risingpegstrategy-ef20685f-signed-shortcut-lost
+2026-12-14T11:39:46Z	signed-shortcut-lost|0x68edffb662f91bebce399eeb8ad478058ebd98aa	a-68edffb6	author	finding	candidate INFORMATIONAL PQ-19 as contract-68edffb6-signed-shortcut-lost
+2026-12-14T11:41:29Z	signed-shortcut-lost|0xa9e808b8ecbb60bb19abf026b5b863215bc4c134	a-a9e808b8	author	finding	confirmed INFORMATIONAL PQ-19 as cyberagreementregistry-a9e808b8-signed-shortcut-lost
+2026-12-14T11:41:33Z	signed-shortcut-lost|0xf03387d8d0ff326ab586a58e0ab4121d106147df	r-f03387d8	refuter	agree	
+2026-12-14T11:42:01Z	signed-shortcut-lost|0x46447cb2c4050f5a298bf981282186cf530435bf	r-46447cb2	refuter	agree	
+2026-12-14T11:42:14Z	signed-shortcut-lost|0xf03387d8d0ff326ab586a58e0ab4121d106147df	reader-98	reader	re-rated	Added row (clone of UnbuttonToken template 0x37a528b2): Unbuttoned AAVE AMPL permit is ECDSA-only, direct approve open; INFORMATIONAL notice. The refuter agrees.
+2026-12-14T11:42:32Z	signed-shortcut-lost|0xef20685fbacf651b82d17972e6b8f6ecf3a5f283	r-ef20685f	refuter	agree	
+2026-12-14T11:42:38Z	signed-shortcut-lost|0x46447cb2c4050f5a298bf981282186cf530435bf	reader-98	reader	re-rated	Added row (beacon proxy running 0x41243249): RisingPegStrategy share permit is ECDSA-only, direct approve open; INFORMATIONAL notice. The refuter agrees.
+2026-12-14T11:42:59Z	signed-shortcut-lost|0xef20685fbacf651b82d17972e6b8f6ecf3a5f283	reader-98	reader	re-rated	Added row (beacon proxy running 0x41243249): RisingPegStrategy share permit is ECDSA-only, direct approve open; INFORMATIONAL notice, candidate with one question. The refuter agrees.
+2026-12-14T11:43:08Z	fixed-signer|0x60f6fb66e83cdb5044dd3dddd5495baaba61eb32	a-60f6fb66	author	finding	candidate INFORMATIONAL PQ-17 as contract-60f6fb66-fixed-signer
+2026-12-14T11:43:36Z	signed-shortcut-lost|0x68edffb662f91bebce399eeb8ad478058ebd98aa	r-68edffb6	refuter	agree	
+2026-12-14T11:44:56Z	signed-shortcut-lost|0x68edffb662f91bebce399eeb8ad478058ebd98aa	reader-98	reader	re-rated	Study LOW to INFORMATIONAL: Perlevescava (PERL) permit is ECDSA-only (bytecode), direct approve open; candidate on unverified code. The refuter agrees.
+2026-12-14T11:46:03Z	fixed-signer|0x60f6fb66e83cdb5044dd3dddd5495baaba61eb32	r-60f6fb66	refuter	agree	
+2026-12-14T11:46:52Z	signed-shortcut-lost|0xa9e808b8ecbb60bb19abf026b5b863215bc4c134	r-a9e808b8	refuter	agree	
+2026-12-14T11:47:08Z	signed-shortcut-lost|0xa9e808b8ecbb60bb19abf026b5b863215bc4c134	reader-98	reader	re-rated	Study LOW to INFORMATIONAL: MetaLeX CyberAgreementRegistry signs by ECDSA only, a party can name a delegate by direct call (setDelegation); no contract holds a signature to check later. The refuter agrees.
+2026-12-14T11:47:14Z	fixed-signer|0x60f6fb66e83cdb5044dd3dddd5495baaba61eb32	reader-98	reader	re-rated	Added row (only clone of Hyperlane ISM 0x43d2b448): 2 of 3 fixed ECDSA validators; Safe 0x48404063ce801f30357347dbbc6f8ec8eb7ebf72 can set a new ISM on the wSPCTR route and the Mailbox. PQ-17 INFORMATIONAL candidate. The refuter agrees.
+2026-12-14T11:47:39Z	fixed-signer|0x60f6fb66e83cdb5044dd3dddd5495baaba61eb32	reader-98	file	re-rated	findings/contract-60f6fb66-fixed-signer.md
+2026-12-14T11:47:39Z	signed-shortcut-lost|0x46447cb2c4050f5a298bf981282186cf530435bf	reader-98	file	re-rated	findings/risingpegstrategy-46447cb2-signed-shortcut-lost.md
+2026-12-14T11:47:39Z	signed-shortcut-lost|0x68edffb662f91bebce399eeb8ad478058ebd98aa	reader-98	file	re-rated	findings/contract-68edffb6-signed-shortcut-lost.md
+2026-12-14T11:47:39Z	signed-shortcut-lost|0xa9e808b8ecbb60bb19abf026b5b863215bc4c134	reader-98	file	re-rated	findings/cyberagreementregistry-a9e808b8-signed-shortcut-lost.md
+2026-12-14T11:47:39Z	signed-shortcut-lost|0xef20685fbacf651b82d17972e6b8f6ecf3a5f283	reader-98	file	re-rated	findings/risingpegstrategy-ef20685f-signed-shortcut-lost.md
+2026-12-14T11:47:39Z	signed-shortcut-lost|0xf03387d8d0ff326ab586a58e0ab4121d106147df	reader-98	file	re-rated	findings/unbuttontoken-f03387d8-signed-shortcut-lost.md
