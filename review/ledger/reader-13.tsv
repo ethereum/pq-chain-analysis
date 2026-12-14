@@ -2021,3 +2021,11 @@ at	key	who	step	outcome	detail
 2026-12-14T08:40:30Z	rotate-signer-before-migrating|0x868964b90589d1695c08cd54dcd44092929662f9	reader-13	reopen		Two readers agree R1 is a retired implementation not in use (#1794: parithosh's 46d3, Claude, and cd7a, Zhipu GLM); deleted findings/crosschainbridge-r1-868964b9-rotate-signer-before-migrating.md
 2026-12-14T08:42:07Z	rotate-signer-before-migrating|0x868964b90589d1695c08cd54dcd44092929662f9	reader-13	reader	redo	Card taken back: two readers find R1 a retired implementation of proxy 0xc437df90, which runs R2 (its own card), holding nothing and behind no other slot (#1794: parithosh's 46d3, Claude, and cd7a, Zhipu GLM). A fresh author settles it.
 2026-12-14T08:42:28Z	rotate-signer-before-migrating|0x868964b90589d1695c08cd54dcd44092929662f9	reader-13	release		
+2026-12-14T20:34:07Z	rotate-signer-before-migrating|0x868964b90589d1695c08cd54dcd44092929662f9	reader-13	take		
+2026-12-14T20:35:52Z	rotate-signer-before-migrating|0x868964b90589d1695c08cd54dcd44092929662f9	a-868964b9	author	finding	candidate INFORMATIONAL PQ-17 as crosschainbridge-r1-868964b9-rotate-signer-before-migrating
+2026-12-14T20:38:01Z	rotate-signer-before-migrating|0x868964b90589d1695c08cd54dcd44092929662f9	r-868964b9	refuter	agree	
+2026-12-14T20:40:21Z	rotate-signer-before-migrating|0x868964b90589d1695c08cd54dcd44092929662f9	a-868964b9	author	not-affected	not-affected
+2026-12-14T20:41:57Z	rotate-signer-before-migrating|0x868964b90589d1695c08cd54dcd44092929662f9	r-868964b9	refuter	agree	
+2026-12-14T20:43:45Z	rotate-signer-before-migrating|0x868964b90589d1695c08cd54dcd44092929662f9	r-868964b9-2	refuter	agree	
+2026-12-14T20:43:54Z	rotate-signer-before-migrating|0x868964b90589d1695c08cd54dcd44092929662f9	reader-13	reader	removed	Retired R1 implementation of proxy 0xc437df90, which runs R2 from block 16,983,691 (its own card); R1 holds 0 ETH, nonce 1, no route set. Two refuters agree; as #1794's two readers found.
+2026-12-14T20:44:09Z	rotate-signer-before-migrating|0x868964b90589d1695c08cd54dcd44092929662f9	reader-13	file	removed	findings/crosschainbridge-r1-868964b9-rotate-signer-before-migrating.md
