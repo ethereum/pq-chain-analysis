@@ -167,3 +167,55 @@ at	key	who	step	outcome	detail
 2026-12-14T07:21:17Z	signed-shortcut-lost|0xbb9887f41f4a3181bc216da0844f880a03901b11	reader-94	file	kept	findings/prismoload-bb9887f4-signed-shortcut-lost.md
 2026-12-14T07:21:17Z	signed-shortcut-lost|0xbbf7f48145aee0a2ea348e2541aa69c6b6614d7d	reader-94	file	kept	findings/contract-bbf7f481-signed-shortcut-lost.md
 2026-12-14T07:21:17Z	signed-shortcut-lost|0xbbf8cfc9f38d8ad4eaea405170743c9f4a982d32	reader-94	file	removed	findings/pendleweethkwithratesy-bbf8cfc9-signed-shortcut-lost.md
+2026-12-14T07:21:40Z	signed-shortcut-lost|0xbcc103900a50f469dbcffad8a15e71ee5d9e1ce4	r-bcc10390	refuter	agree	
+2026-12-14T07:22:44Z	signed-shortcut-lost|0xbeb09000fa59627dc02bb55448ac1893eaa501a5	a-beb09000	author	not-affected	not-affected
+2026-12-14T07:26:29Z	signed-shortcut-lost|0xbcc103900a50f469dbcffad8a15e71ee5d9e1ce4	reader-94	reader	kept	Dream Gardens NFT's relayed call checks the signer with ECDSA only, no ERC-1271; a holder whose account takes real code loses it and keeps direct approve and transfer. INFORMATIONAL PQ-19; live (only nonce and non-zero signer guard the relay; minting is closed at 128 of 128 and never uses the relay). Refuter agreed; no corrections.
+2026-12-14T07:26:33Z	signed-shortcut-lost|0x91134a0450628846b3853e93444a7cd20a02f4ba	reader-94	take		
+2026-12-14T07:26:33Z	signed-shortcut-lost|0xc595299c6aace4cb0b473adcf8813d5d7922ed48	reader-94	take		
+2026-12-14T07:26:33Z	signed-shortcut-lost|0xfaf0cee6b20e2aaa4b80748a6af4cd89609a3d78	reader-94	take		
+2026-12-14T07:26:51Z	signed-shortcut-lost|0x91134a0450628846b3853e93444a7cd20a02f4ba	a-91134a04	author	finding	confirmed INFORMATIONAL PQ-19 as rebalancer-91134a04-signed-shortcut-lost
+2026-12-14T07:29:13Z	signed-shortcut-lost|0xbeb09000fa59627dc02bb55448ac1893eaa501a5	r-beb09000	refuter	agree	
+2026-12-14T07:31:08Z	signed-shortcut-lost|0x91134a0450628846b3853e93444a7cd20a02f4ba	r-91134a04	refuter	agree	
+2026-12-14T07:32:19Z	signed-shortcut-lost|0xc595299c6aace4cb0b473adcf8813d5d7922ed48	a-c595299c	author	finding	confirmed INFORMATIONAL PQ-19 as bloferov5-c595299c-signed-shortcut-lost
+2026-12-14T07:32:51Z	signed-shortcut-lost|0x91134a0450628846b3853e93444a7cd20a02f4ba	reader-94	reader	kept	FCE Tether USD vault (proxy to Rebalancer 0x87a66f0a): permit is OpenZeppelin's, recovering only an ECDSA signer, no ERC-1271; a holder whose account takes real code loses permit and keeps approve. INFORMATIONAL PQ-19; live (no pause or window; deposits open). The vault holds its single share itself at the block. Refuter agreed; no corrections.
+2026-12-14T07:35:01Z	signed-shortcut-lost|0xc595299c6aace4cb0b473adcf8813d5d7922ed48	r-c595299c	refuter	agree	
+2026-12-14T07:36:16Z	signed-shortcut-lost|0xbeb09000fa59627dc02bb55448ac1893eaa501a5	r2-beb09000	refuter	agree	
+2026-12-14T07:36:49Z	signed-shortcut-lost|0xbeb09000fa59627dc02bb55448ac1893eaa501a5	reader-94	reader	removed	Not affected (lead's ruling on #1030): BebopSettlement lets each taker and maker signature name its type, and the EIP1271 type is its own branch that passes the full signature to the signer's isValidSignature (BebopSigning.sol 122-126), never ECDSA first; a taker can also send the settlement itself, and a maker can register a new signer directly. Two refuters agreed, each with a stub signer test.
+2026-12-14T07:36:50Z	signed-shortcut-lost|0xc595299c6aace4cb0b473adcf8813d5d7922ed48	reader-94	reader	kept	Blofero (BFO) proxy to BloferoV5: permit accepts only the holder's ECDSA signature, no ERC-1271; a holder whose account takes real code loses permit and keeps approve. INFORMATIONAL PQ-19; live (deadline and nonce only; pause does not block _approve). It holds 100 BFO (unpriced) of one player's buy-in, which cashOut returns without a signature. Refuter agreed; no corrections.
+2026-12-14T07:36:55Z	signed-shortcut-lost|0xc05ab6b5d736b2ee93bbcb70c8dc7da4188b798a	reader-94	take		
+2026-12-14T07:39:10Z	signed-shortcut-lost|0xfaf0cee6b20e2aaa4b80748a6af4cd89609a3d78	a-faf0cee6	author	finding	confirmed INFORMATIONAL PQ-19 as palmusdv3-faf0cee6-signed-shortcut-lost
+2026-12-14T07:40:32Z	signed-shortcut-lost|0xc05ab6b5d736b2ee93bbcb70c8dc7da4188b798a	a-c05ab6b5	author	finding	confirmed INFORMATIONAL PQ-19 as seascape-c05ab6b5-signed-shortcut-lost
+2026-12-14T07:41:02Z	signed-shortcut-lost|0xc1c1210dde3d0780909a8e412553d198ccdbd0aa	reader-94	take		
+2026-12-14T07:43:07Z	signed-shortcut-lost|0xfaf0cee6b20e2aaa4b80748a6af4cd89609a3d78	r-faf0cee6	refuter	agree	
+2026-12-14T07:43:51Z	signed-shortcut-lost|0xc05ab6b5d736b2ee93bbcb70c8dc7da4188b798a	r-c05ab6b5	refuter	agree	
+2026-12-14T07:47:43Z	signed-shortcut-lost|0xfaf0cee6b20e2aaa4b80748a6af4cd89609a3d78	reader-94	reader	kept	Palm USD (PUSD) proxy running PalmUSDV3: OpenZeppelin permit checks only an ECDSA signature against the holder, no ERC-1271; a holder whose account takes real code loses permit and keeps approve. INFORMATIONAL PQ-19; live (only the deadline guards it). Refuter agreed; no corrections.
+2026-12-14T07:47:44Z	signed-shortcut-lost|0xc05ab6b5d736b2ee93bbcb70c8dc7da4188b798a	reader-94	reader	kept	Seascape NFT: executeMetaTransaction checks only ECDSA, no ERC-1271; a holder whose account takes real code loses the relayed call and keeps direct transfer and approve (a holder's own transferFrom succeeded). INFORMATIONAL PQ-19; live (no pause, flag or window; domain set). Refuter agreed; no corrections.
+2026-12-14T07:49:01Z	signed-shortcut-lost|0xc1c1210dde3d0780909a8e412553d198ccdbd0aa	a-c1c1210d	author	question	a check cannot settle it
+2026-12-14T07:55:26Z	signed-shortcut-lost|0xc51d3287a8c20dc865df7b5da6f5b2d596ee694b	reader-94	take		
+2026-12-14T07:55:26Z	signed-shortcut-lost|0xc5c1e286437c631bc5505d26d7a0dc35caa9684e	reader-94	take		
+2026-12-14T07:57:47Z	signed-shortcut-lost|0xc1c1210dde3d0780909a8e412553d198ccdbd0aa	r-c1c1210d	refuter	agree	a check cannot settle it
+2026-12-14T07:58:47Z	signed-shortcut-lost|0xc5c1e286437c631bc5505d26d7a0dc35caa9684e	a-c5c1e286	author	finding	candidate INFORMATIONAL PQ-19 as contract-c5c1e286-signed-shortcut-lost
+2026-12-14T08:03:20Z	signed-shortcut-lost|0xc51d3287a8c20dc865df7b5da6f5b2d596ee694b	a-c51d3287	author	finding	candidate INFORMATIONAL PQ-19 as contract-c51d3287-signed-shortcut-lost
+2026-12-14T08:03:52Z	signed-shortcut-lost|0xc1c1210dde3d0780909a8e412553d198ccdbd0aa	reader-94	reader	question	Not settled here; released unsettled.
+2026-12-14T08:06:50Z	signed-shortcut-lost|0xc51d3287a8c20dc865df7b5da6f5b2d596ee694b	r-c51d3287	refuter	agree	
+2026-12-14T08:07:42Z	signed-shortcut-lost|0xc51d3287a8c20dc865df7b5da6f5b2d596ee694b	reader-94	reader	kept	Matured Sense Space pool on Balancer V2 (unverified, judged from bytecode and probe calls): its share token's permit accepts only an ECDSA v, r, s signature, no ERC-1271 (a wrong signature stays refused with ERC-1271 code at the owner); a holder whose account takes real code loses permit and keeps approve. INFORMATIONAL PQ-19 candidate; dormant (the zero address holds the whole supply and joins revert since maturity; a question stays on fee shares). Refuter agreed; no corrections.
+2026-12-14T08:07:55Z	signed-shortcut-lost|0xc656df8fb0ea1d3a1c268af7f9b09ec604e38ac6	reader-94	take		
+2026-12-14T08:10:57Z	signed-shortcut-lost|0xc5c1e286437c631bc5505d26d7a0dc35caa9684e	r-c5c1e286	refuter	agree	
+2026-12-14T08:13:08Z	signed-shortcut-lost|0xc656df8fb0ea1d3a1c268af7f9b09ec604e38ac6	a-c656df8f	author	finding	candidate INFORMATIONAL PQ-19 as aiusd-c656df8f-signed-shortcut-lost
+2026-12-14T08:13:37Z	signed-shortcut-lost|0xc5c1e286437c631bc5505d26d7a0dc35caa9684e	reader-94	reader	kept	Unverified XXX token, judged from bytecode: permit checks only ECDSA, no ERC-1271 or code-size branch; a holder whose account takes real code loses permit and keeps approve. INFORMATIONAL PQ-19 candidate; live (no pause or owner). The deployer holds all 2,000,000 XXX and has never used permit. Refuter agreed; no corrections.
+2026-12-14T08:13:56Z	signed-shortcut-lost|0xc7183c7588fd6256178a25b867e2371d9f1df0d1	reader-94	take		
+2026-12-14T08:15:07Z	signed-shortcut-lost|0xc656df8fb0ea1d3a1c268af7f9b09ec604e38ac6	r-c656df8f	refuter	agree	
+2026-12-14T08:19:04Z	signed-shortcut-lost|0xc7183c7588fd6256178a25b867e2371d9f1df0d1	a-c7183c75	author	finding	candidate INFORMATIONAL PQ-19 as contract-c7183c75-signed-shortcut-lost
+2026-12-14T08:19:33Z	signed-shortcut-lost|0xc656df8fb0ea1d3a1c268af7f9b09ec604e38ac6	reader-94	reader	kept	Unverified AIUSD token, judged from bytecode and calls: permit and delegateBySig check only ECDSA (a bad delegateBySig signature reverts with InvalidAccountNonce(recovered, 0)), no ERC-1271; a holder whose account takes real code loses both and keeps approve and delegate. INFORMATIONAL PQ-19 candidate; live (no pause, owner or role). Refuter agreed; no corrections.
+2026-12-14T08:19:41Z	signed-shortcut-lost|0xc89e446323803c3011e4574ffbf12d9940453e40	reader-94	take		
+2026-12-14T08:22:35Z	signed-shortcut-lost|0xc89e446323803c3011e4574ffbf12d9940453e40	a-c89e4463	author	finding	confirmed INFORMATIONAL PQ-19 as seekersrelicdayzero-c89e4463-signed-shortcut-lost
+2026-12-14T08:22:52Z	signed-shortcut-lost|0xc7183c7588fd6256178a25b867e2371d9f1df0d1	r-c7183c75	refuter	agree	
+2026-12-14T08:23:40Z	signed-shortcut-lost|0x91134a0450628846b3853e93444a7cd20a02f4ba	reader-94	file	kept	findings/rebalancer-91134a04-signed-shortcut-lost.md
+2026-12-14T08:23:40Z	signed-shortcut-lost|0xbcc103900a50f469dbcffad8a15e71ee5d9e1ce4	reader-94	file	kept	findings/dreamgardensnft-bcc10390-signed-shortcut-lost.md
+2026-12-14T08:23:40Z	signed-shortcut-lost|0xbeb09000fa59627dc02bb55448ac1893eaa501a5	reader-94	file	removed	findings/bebopsettlement-beb09000-signed-shortcut-lost.md
+2026-12-14T08:23:40Z	signed-shortcut-lost|0xc05ab6b5d736b2ee93bbcb70c8dc7da4188b798a	reader-94	file	kept	findings/seascape-c05ab6b5-signed-shortcut-lost.md
+2026-12-14T08:23:40Z	signed-shortcut-lost|0xc51d3287a8c20dc865df7b5da6f5b2d596ee694b	reader-94	file	kept	findings/contract-c51d3287-signed-shortcut-lost.md
+2026-12-14T08:23:40Z	signed-shortcut-lost|0xc595299c6aace4cb0b473adcf8813d5d7922ed48	reader-94	file	kept	findings/bloferov5-c595299c-signed-shortcut-lost.md
+2026-12-14T08:23:40Z	signed-shortcut-lost|0xc5c1e286437c631bc5505d26d7a0dc35caa9684e	reader-94	file	kept	findings/contract-c5c1e286-signed-shortcut-lost.md
+2026-12-14T08:23:40Z	signed-shortcut-lost|0xc656df8fb0ea1d3a1c268af7f9b09ec604e38ac6	reader-94	file	kept	findings/aiusd-c656df8f-signed-shortcut-lost.md
+2026-12-14T08:23:40Z	signed-shortcut-lost|0xfaf0cee6b20e2aaa4b80748a6af4cd89609a3d78	reader-94	file	kept	findings/palmusdv3-faf0cee6-signed-shortcut-lost.md
