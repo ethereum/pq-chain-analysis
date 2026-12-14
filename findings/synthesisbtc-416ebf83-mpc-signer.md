@@ -2,7 +2,7 @@
 id: synthesisbtc-416ebf83-mpc-signer
 format: 2
 title: Symbiosis BTC synthesis mints bridged BTC on one forgeable MPC key
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: Its only minter runs requests signed by one ECDSA MPC key, with no mint cap; the fix is a new bridge or an upgrade.
 category: quantum-exposure
@@ -192,12 +192,37 @@ checks:
   is: 0
   says: the MPC key has never sent a transaction itself; requests arrive signed
   for: [notes]
+- id: safe-owners
+  call: "0x5112eba9bc2468bb5134cbfbeab9334edae7106a"
+  fn: getOwners()(address[])
+  is: ["0x1ff01aecfe949a948fc28058fc36945c44e6a9c8", "0xdd335d90de6e4ece62c966ff07a000cf26e19c0e", "0x74bcc68b52e3de4c105cee3eb1814fe496a60ab9", "0x32e42eee9586d685a40a26f8bac4197cea967b5f", "0x03b297540faa0378de101ded2df308a6bb291d1c"]
+  says: the owner Safe has five owners
+  for: [evidence-3, notes]
+- id: bv2-owner
+  call: "0x5523985926aa12ba58dc5ad00ddca99678d7227e"
+  fn: owner()(address)
+  is: "0x5112eba9bc2468bb5134cbfbeab9334edae7106a"
+  says: BridgeV2 is owned by the same Safe
+  for: [notes]
+- id: bv2-change-mpc
+  source: "0x1995bb51aabe557ce119249289c37e0bf5282f32"
+  file: contracts/synth-core/bridge/BridgeV2.sol
+  line: 210
+  has: function changeMPC(address _newMPC) external onlyOwnerOrMPC returns (bool) {
+  says: BridgeV2's owner or its MPC can replace the MPC
+  for: [notes]
 sources:
 - who: "skylenet:T-01a273f1-8268-723a-a52f-e9b394989481"
   date: 2026-12-14
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a26d95-246f-7196-9e3e-daa632da0b73, Claude (Anthropic)"
+  date: 2026-12-14
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: metaMintSyntheticTokenBTC is bridge-only (line 104) behind BridgeV2's MPC signature (73); symBTC cap 0; the owner Safe can move the bridge only while paused (425-428)"
+  claims: "5c2e8429b3aa5a1a1c6268815313d768e8d302e9aae4338a6fcf239fd41e54d9"
 related:
 - bridgev2-55239859-mpc-signer
 - portal-b8f275fb-mpc-signer
@@ -217,7 +242,7 @@ This contract mints Symbiosis's synthetic BTC on Ethereum for deposits seen on B
 
 ### Mechanism
 
-metaMintSyntheticTokenBTC (SynthesisBTC 155-238) is onlyBridge and whenRunning. It marks the external id, checks the request's serial is the next one for the real token (a forged request can carry it), has the fabric mint the amount to itself and the fee to the bridge, then sends the amount to the request's recipient or through the MetaRouter. _requireMintCap passes when the cap is 0. BridgeV2 accepts a request signed by mpc() (SignatureChecker; the MPC has no code, so ECDSA) and calls a transmitter receive side with its calldata; this contract is one. The MPC key at this block (0xbb95c6ed) differs from the one the Portal card read at 26,590,000: the owner rotated it, which changes nothing in the scheme. Guards read: not paused, safe mode off; the Safe controls pause, the cap, the bridge and the upgrade. A post-quantum fix needs a bridge that checks a post-quantum signature, which does not exist yet: a new deployment then a setting, or an upgrade: MEDIUM, like the Portal and BridgeV2 cards.
+metaMintSyntheticTokenBTC (SynthesisBTC 155-238) is onlyBridge and whenRunning. It marks the external id, checks the request's serial is the next one for the real token (a forged request can carry it), has the fabric mint the amount to itself and the fee to the bridge, then sends the amount to the request's recipient or through the MetaRouter. _requireMintCap passes when the cap is 0. BridgeV2 accepts a request signed by mpc() (SignatureChecker; the MPC has no code, so ECDSA) and calls a transmitter receive side with its calldata; this contract is one. The MPC key at this block (0xbb95c6ed) differs from the one the Portal card read at 26,590,000: the owner rotated it, which changes nothing in the scheme. BridgeV2's owner is the same Safe, which with the MPC itself can replace the MPC (changeMPC). Guards read: not paused, safe mode off; the Safe controls pause, the cap, the bridge and the upgrade. A post-quantum fix needs a bridge that checks a post-quantum signature, which does not exist yet: a new deployment then a setting, or an upgrade: MEDIUM, like the Portal and BridgeV2 cards.
 
 ### Checks
 
@@ -229,3 +254,4 @@ metaMintSyntheticTokenBTC (SynthesisBTC 155-238) is onlyBridge and whenRunning. 
 
 - 2026-12-14: scaffolded by tools/new_finding.py at block 26620000.
 - 2026-12-14: judgment written for issue #2586; proposed MEDIUM.
+- 2026-12-14: confirmed for #2598: the Safe's owners, BridgeV2's owner and its MPC change read; MEDIUM kept, like the BridgeV2 and Portal cards.
