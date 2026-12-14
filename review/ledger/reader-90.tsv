@@ -681,3 +681,15 @@ at	key	who	step	outcome	detail
 2026-12-14T16:44:03Z	signed-shortcut-lost|0x27789dc7bb203a503d39fe5e3ba02c651977c753	reader-90	file	removed	findings/lif2v3-27789dc7-signed-shortcut-lost.md
 2026-12-14T16:53:13Z	signed-shortcut-lost|0x1699a7b8983d35b9f401fb3cd0a883e3c6b0b937	r-1699a7b8-3	refuter	agree	
 2026-12-14T17:04:34Z	signed-shortcut-lost|0x1699a7b8983d35b9f401fb3cd0a883e3c6b0b937	reader-90	file	removed	findings/erc20snapshotrebase-1699a7b8-signed-shortcut-lost.md
+2026-12-14T17:57:51Z	signed-shortcut-lost|0x6ba8c7972d588f3326fec96f1e1b2e2ae6e57b85	reader-90	take		
+2026-12-14T17:57:51Z	signed-shortcut-lost|0x6bad6a9bcfda3fd60da6834ace5f93b8cfed9598	reader-90	take		
+2026-12-14T17:57:51Z	signed-shortcut-lost|0xa48f322f8b3edff967629af79e027628b9dd1298	reader-90	take		
+2026-12-14T17:57:51Z	signed-shortcut-lost|0xc6687becac64ee65f07d28996d7f19018637ed1e	reader-90	take		
+2026-12-14T18:00:05Z	signed-shortcut-lost|0xc6687becac64ee65f07d28996d7f19018637ed1e	reader-90	author	finding	confirmed INFORMATIONAL PQ-19 as indextoken-c6687bec-signed-shortcut-lost
+2026-12-14T18:00:06Z	signed-shortcut-lost|0x6bad6a9bcfda3fd60da6834ace5f93b8cfed9598	reader-90	author	finding	confirmed INFORMATIONAL PQ-19 as savingsvault-6bad6a9b-signed-shortcut-lost
+2026-12-14T18:00:07Z	signed-shortcut-lost|0xa48f322f8b3edff967629af79e027628b9dd1298	reader-90	author	finding	confirmed INFORMATIONAL PQ-19 as davos-a48f322f-signed-shortcut-lost
+2026-12-14T18:00:22Z	signed-shortcut-lost|0x6ba8c7972d588f3326fec96f1e1b2e2ae6e57b85	reader-90	author	finding	confirmed INFORMATIONAL PQ-19 as mercadocoin-6ba8c797-signed-shortcut-lost
+2026-12-14T18:07:47Z	signed-shortcut-lost|0x3702fbd11c3caf6e1e21ed00f6fa6d6434404c65	r-3702fbd1-2	refuter	agree	
+2026-12-14T18:18:44Z	signed-shortcut-lost|0x3702fbd11c3caf6e1e21ed00f6fa6d6434404c65	r-3702fbd1-3	refuter	agree	
+2026-12-14T18:55:41Z	signed-shortcut-lost|0x3702fbd11c3caf6e1e21ed00f6fa6d6434404c65	reader-90	reader	removed	This address is the PendleAaveV3WithRewardsSYUpg implementation: its initializers are disabled, supply, owner and balances are zero, and nothing is set up here. The code runs at the proxy 0x60ac70d1, which names it in its EIP-1967 slot, has 96,933,972 in supply and holds aUSDT, and that address's row is added. Two refuters agreed; the second added checks for the disabled initializers and the proxy's supply and backing.
+2026-12-14T18:55:44Z	signed-shortcut-lost|0x3702fbd11c3caf6e1e21ed00f6fa6d6434404c65	reader-90	file	removed	findings/pendleaavev3withrewardssyupg-3702fbd1-signed-shortcut-lost.md
