@@ -20,7 +20,6 @@ contract:
   admin: '0xec680ed069bb44b2f8e81ec288f9fd2bc2c33c1d'
 value:
   usd: 0
-  whose: operator
   basis: held
 activity:
   txs_90d: 14
@@ -75,6 +74,15 @@ checks:
   for:
   - evidence-1
   - what
+- id: no-1271-shape
+  bytecode: '0x4c1af8f4edebbd73302bfbdb4227ae92a6a64fde'
+  has: 630b135d3f60e11b
+  absent: true
+  says: the code holds no OpenZeppelin-style PUSH4 0x0b135d3f, PUSH1 0xe1, SHL shape that computes an isValidSignature
+    selector at runtime
+  for:
+  - evidence-1
+  - what
 - id: setter
   source: '0x4c1af8f4edebbd73302bfbdb4227ae92a6a64fde'
   file: contracts/EtherealStates/EtherealStatesMinter.sol
@@ -102,6 +110,7 @@ checks:
   says: 'the signer''s account has no code: an ECDSA key controls it'
   for:
   - evidence-3
+  - justification
 - id: signer-nonce
   nonce: '0xf6d5c938644455005a00f5fb96a8863bc70afed5'
   is: 0
@@ -125,25 +134,6 @@ checks:
   says: only the owner changes the tier, so the closed allowlist mint can reopen
   for:
   - what
-- id: eth-balance
-  call: '0xca11bde05977b3631167028862be2a173976ca11'
-  fn: getEthBalance(address)(uint256)
-  args:
-  - '0x4c1af8f4edebbd73302bfbdb4227ae92a6a64fde'
-  is: '0'
-  says: the contract holds no ETH at the block
-  for:
-  - whose
-- id: withdraw
-  source: '0x4c1af8f4edebbd73302bfbdb4227ae92a6a64fde'
-  file: contracts/EtherealStates/EtherealStatesCore.sol
-  lines:
-  - 50
-  - 63
-  has: 'function withdraw(address token) external onlyOwner {'
-  says: mint proceeds, ETH or tokens, leave only through the owner's withdraw, so what the contract holds is the operator's
-  for:
-  - whose
 - id: owner
   call: '0x4c1af8f4edebbd73302bfbdb4227ae92a6a64fde'
   fn: owner()(address)
@@ -164,6 +154,7 @@ checks:
   min: 1
   says: the owner has sent transactions, so it can act
   for:
+  - justification
   - what
 - id: requestid
   call: '0x4c1af8f4edebbd73302bfbdb4227ae92a6a64fde'
@@ -191,7 +182,7 @@ checks:
   tx: '0xef9d3873311ffe5061bc68712a818801274f9514a3d6bdbc81664fb2acefaf2f'
   to: '0x4c1af8f4edebbd73302bfbdb4227ae92a6a64fde'
   ok: true
-  says: a January 2023 transaction that called the allowlist mint on this contract succeeded
+  says: a July 2022 transaction that called the allowlist mint on this contract succeeded
   for:
   - notes
 sources:
@@ -201,56 +192,41 @@ sources:
   by: ai-assisted
   verdict: reported
 reviews:
-- who: r-4c1af8f4, the row's refuter
-  date: 2026-12-11
+- who: r-4c1af8f4-2, the row's refuter
+  date: 2026-12-14
   by: ai-assisted
   verdict: confirmed
   note: agree, no objection
 - who: reader-80, the reader who settled the row
-  date: 2026-12-11
+  date: 2026-12-14
   by: ai-assisted
   verdict: confirmed
   rating: INFORMATIONAL
-  note: 're-rated: EtherealStates NFT collection (verified): the signed path is mintWithAllowance, whose ECDSA signature
-    must recover to the stored allowances signer, replaceable by the owner with setAllowancesSigner. PQ-17 migration
-    notice, INFORMATIONAL (the row was LOW): nothing breaks until the signer''s own account takes real code; the
-    holder rotates the key first and nothing is lost, and an EIP-7702 delegation keeps working. The signed path
-    is closed at the block (mint tier 0, reveal not started, 1,021 of 7,000 minted) but a live owner (0xEc68...c1d,
-    nonce 72) can reopen it with setTier, so the code is not dead and the notice stands, stating the dormancy. The
-    old claim''s mechanism was wrong about which functions replace the key (addOperator/removeOperator set operator
-    flags and never compare a recovered address); the signer is the allowances signer. The signed path really ran:
-    tx 0xef9d3873 (January 2023) minted with a 65-byte signature, and the study''s 202 recoveries on record all
-    returned the stored signer. Refuter agreed with no objections.'
+  note: 're-rated: EtherealStates (verified source): the allowlist mint accepts only the stored allowances signer
+    with one plain-ECDSA recovery (no ERC-1271 path, the OZ-5.6 byte shape ruled out of the bytecode beside the
+    plain selectors), and that signer is a codeless, never-transacting account, so it stops verifying only if its
+    account takes real code; the live owner rotates it with setAllowancesSigner. The mint is dormant at the block
+    (tier 0, reveal unrequested, 1,021 of 7,000 minted) but reopenable (owner-only setTier; the live owner and requestId
+    0 keep the before-reveal guard from blocking it), so the notice stands. PQ-17, INFORMATIONAL (the row was LOW).
+    Re-settled after the sample audit''s correction (the filed card had whose: operator on a contract that holds
+    nothing; the rules keep whose empty there) and the author''s rework: the cited mint transaction is dated July
+    2022 (not January 2023 as the old draft said), the mechanism no longer claims the check marks the allowance
+    used (it only reads usedAllowances; the marking helper is never called), and the per-account mintsCounter keeps
+    every account at or under MAX_PER_LIST regardless of replays. Refuter agreed with no objections (a fresh second
+    refuter on the reworked card: 19 attempts, 14 checks, the implementation source and selector absence re-read);
+    reader settled from the sheet.'
 - who: "reader-80"
-  date: 2026-12-11
+  date: 2026-12-14
   by: ai-assisted
   verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: Every claim holds for this contract: the allowance mint recovers its signature with ECDSA and requires the stored signer (SignedAllowance.sol line 86 re-read), no ERC-1271 selector in either form exists in the bytecode, setAllowancesSigner is owner-only (lines 179-181) and the owner (0xec680ed0..., 72 transactions, no code) is live; the stored signer 0xf6d5c938... is a codeless account that never sent a transaction, so the key is presumed live; the allowlist mint is closed at the block (tier 0 against a required tier 2) but setTier (owner-only, lines 173-175) can reopen it, the reveal has not started (requestId 0) and only 1,021 of the 7,000 fixed cap are minted, so the dormancy is correctly stated as reopenable rather than the code being called dead; the cited January 2023 transaction shows the signed path really ran and recovered the stored signer. PQ-17 (a stored key a function replaces) and INFORMATIONAL fit: nothing breaks unless the signer's account takes real code, the holder rotates the key first, and an EIP-7702 delegation keeps working; a public tier mint would be a different act, not a PQ-19 direct path. whose is left empty honestly - nothing establishes who holds the signer key. No other card covers this address."
-  claims: "6574a1e6b8a564d1f65ff0316960aa6bdef60ae0eb7955ae2b5fc1b2bbb44858"
-- who: "parithosh:01a257b2-46d3, Claude"
-  date: 2026-12-13
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: SignedAllowance line 86 accepts only the stored signer, no 1626ba7e/20c13b0b; owner-only setAllowancesSigner; tier 0 closes the mint and the card says the owner can reopen it"
-  claims: "6574a1e6b8a564d1f65ff0316960aa6bdef60ae0eb7955ae2b5fc1b2bbb44858"
-- who: "parithosh:01a257b2-46d3, Claude"
-  date: 2026-12-13
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: SignedAllowance line 86 accepts only the stored signer, no 1626ba7e/20c13b0b; owner-only setAllowancesSigner; tier 0 closes the mint; whose operator: 0 ETH held, proceeds leave only via onlyOwner withdraw"
-  claims: "df2cdb53ca6268e5195ca01d47074ee5c53a66d544ca8826675e0494b647561c"
-- who: "parithosh:01a257b2-46d3, Claude"
-  date: 2026-12-13
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: SignedAllowance line 86 accepts only the stored signer, no 1626ba7e/20c13b0b; owner-only setAllowancesSigner; tier 0 closes the mint; whose operator: 0 ETH held, proceeds leave only via onlyOwner withdraw"
-  claims: "c94e93d780795fc2707fcfa859b762281ec5d400fcd01bc6d75be9a62d3af152"
+  note: "tools/verify_card.py, another model, from --prepare: All checks' node results match the cited source: SignedAllowance.sol:86 requires recover==stored signer, Minter 118-124/122/173-181/33 verified; one recovery, no ERC-1271, dormancy stated with reopen path; PQ-17 fits, no duplicate."
+  claims: "ea2743e1694305c588b260c74420feac5baceec7eac998b5e319a636ab6dc57a"
 related: []
 ---
 
 ## What happens
 
-An allowlisted account mints only with an ECDSA signature of the signer the contract keeps in storage. The allowlist mint is closed at the block; the owner can reopen it by raising the tier. If the signer's account takes real code its signatures are refused; an EIP-7702 delegation keeps working.
+The allowlist mint accepts a caller only with an ECDSA signature of the signer kept in storage. The allowlist mint is closed at the block; the owner can reopen it by raising the tier. If the signer's account takes real code its signatures are refused; an EIP-7702 delegation keeps working.
 
 ## Evidence
 
@@ -262,19 +238,18 @@ An allowlisted account mints only with an ECDSA signature of the signer the cont
 
 ### Mechanism
 
-mintWithAllowlist (contracts/EtherealStates/EtherealStatesMinter.sol, lines 118-124) takes (quantity, nonce, signature) and calls validateSignature(msg.sender, nonce, signature); _validateSignature (@0xdievardump/signed-allowances/contracts/SignedAllowance.sol, lines 79-92) recovers the signature with ECDSA on line 86 over keccak256(account, nonce, address(this)) as an EIP-191 message and requires it to equal the stored _allowancesSigner, then marks the message used. allowancesSigner() is 0xf6d5c938644455005a00f5fb96a8863bc70afed5 at the block: an account without code that has never sent a transaction (a key that never sent one is presumed live). setAllowancesSigner (EtherealStatesMinter.sol, lines 179-181) is owner-only; owner() is 0xec680ed069bb44b2f8e81ec288f9fd2bc2c33c1d, an account without code that has sent 72 transactions. The mint is dormant at the block: currentTier() is 0 while the allowlist entry requires tier 2 (onlyMinimumTier, lines 61-66), but setTier (lines 173-175), owner-only, can raise it, the reveal has not started (requestId() is 0; the before-reveal guard on all minting is EtherealStatesMeta.sol lines 57-62), and 1,021 of the 7,000 cap are minted. Under EIP-8151 a recovery returns nothing once the signer's account takes real code, so every allowance signature reverts until the owner sets another signer; an EIP-7702 delegation still recovers.
+mintWithAllowlist (contracts/EtherealStates/EtherealStatesMinter.sol, lines 118-124) takes (quantity, nonce, signature) and calls validateSignature(msg.sender, nonce, signature); _validateSignature (@0xdievardump/signed-allowances/contracts/SignedAllowance.sol, lines 79-92) recovers the signature with ECDSA on line 86 over keccak256(account, nonce, address(this)) as an EIP-191 message and requires it to equal the stored _allowancesSigner. allowancesSigner() is 0xf6d5c938644455005a00f5fb96a8863bc70afed5 at the block: an account without code that has never sent a transaction (a key that never sent one is presumed live). setAllowancesSigner (EtherealStatesMinter.sol, lines 179-181) is owner-only; owner() is 0xec680ed069bb44b2f8e81ec288f9fd2bc2c33c1d, an account without code that has sent transactions. The mint is dormant at the block: currentTier() is 0 while the allowlist entry requires tier 2 (onlyMinimumTier, lines 61-66), but setTier (lines 173-175), owner-only, can raise it, the reveal has not started (requestId() is 0; the before-reveal guard, EtherealStatesMeta.sol lines 57-62, wraps _mintStates at line 274), and 1,021 of the 7,000 cap are minted. Under EIP-8151 a recovery returns nothing once the signer's account takes real code, so every allowance signature reverts until the owner sets another signer; an EIP-7702 delegation still recovers.
 
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999.
-- Ruled out: an ERC-1271 path for a signer whose account has code: neither isValidSignature selector is in the code, and the one recovery in the verified source has no such branch.
-- Ruled out: the path closed for good: the tier is 0 at the block, but setTier is owner-only and the owner is an account without code that has sent transactions; the reveal has not started (the request id is 0) and 1,021 of the 7,000 cap are minted, so a live owner can reopen the allowlist mint.
-- Ruled out: the old row's key functions: addOperator, addOperators, removeOperator and removeOperators set operator flags for operator-gated functions (updateTokenDNA, teamMint) and never compare a recovered address; the key that signatures are compared with is the allowances signer, and setAllowancesSigner replaces it.
-- Ruled out: the signed path unused: it ran in January 2023. Transaction 0xef9d3873 (the minted check) called mintWithAllowlist with a 65-byte allowance signature and 0.16 ether and minted two tokens (read by hand beside the tx check); the study's tables hold 202 recoveries that month, all of the stored signer, and none in the latest transactions traced.
+- Ruled out: an ERC-1271 path for a signer whose account has code: neither isValidSignature selector is in the runtime code, nor the runtime-computed shape (PUSH4 0x0b135d3f, PUSH1 0xe1, SHL); the one recovery in the verified source has no such branch.
+- Ruled out: the path closed for good: setTier is owner-only and the owner is an account without code that has sent transactions; the request id is 0 and 1,021 of the 7,000 cap are minted, so a live owner can reopen the allowlist mint.
+- Ruled out: the old row's key functions: addOperator, addOperators, removeOperator and removeOperators set operator flags for the operator-gated updateTokenDNA and never compare a recovered address; the key that signatures are compared with is the allowances signer, and setAllowancesSigner replaces it.
+- Ruled out: the signed path unused: it last ran in July 2022 — tx 0xef9d38…af2f (calldata read beside the tx check: a 65-byte allowance signature, 0.16 ether, two tokens); the study's tables hold 202 recoveries in that window, all of the stored signer, and none in the latest transactions traced.
 - Ruled out: other signed paths: a search of the verified source finds one recovery, the allowance check; the one-mint-per-block guard for contract minters compares tx.origin, not a signature.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
-- 2026-12-11: reviewed again and rewritten from checks that were re-run.
-- 2026-12-13: whose: operator (#2027).
+- 2026-12-14: reviewed again and rewritten from checks that were re-run.
