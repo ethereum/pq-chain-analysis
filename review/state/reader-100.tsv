@@ -1,0 +1,41 @@
+key	wave	ord	state	who	outcome	settled_at	reason
+signed-shortcut-lost|0x6e5c4601d45a7c21d3a839639a0ae500226c735e	4	9246	settled	reader-100	re-rated	2026-12-14T09:44:30Z	PQ-19 INFORMATIONAL: the signed path accepts only an ECDSA recovery equal to the holder and the holder's direct call still works; refuter agreed, no objections.
+signed-shortcut-lost|0x6e6533e7d76edc49fcfb29315585e36a88d82c0f	4	9247	settled	reader-100	re-rated	2026-12-14T09:44:31Z	PQ-19 INFORMATIONAL: the signed path accepts only an ECDSA recovery equal to the holder and the holder's direct call still works; refuter agreed, no objections.
+signed-shortcut-lost|0x6e755f27cfbb8ea5e2c9b1042b3ec33d0a61dd73	4	9248	settled	reader-100	re-rated	2026-12-14T09:44:32Z	PQ-19 INFORMATIONAL: the signed path accepts only an ECDSA recovery equal to the holder and the holder's direct call still works; the refuter was unsure only about an EIP-8151 replay (none listed); no objection to a claim.
+signed-shortcut-lost|0x6e9f45f165c0a126c82bb45b560fb26b77558216	4	9249	settled	reader-100	re-rated	2026-12-14T09:44:33Z	PQ-19 INFORMATIONAL: the signed path accepts only an ECDSA recovery equal to the holder and the holder's direct call still works; refuter agreed, no objections.
+signed-shortcut-lost|0x6eb6b5915432c890df1999a491a6929998634bab	4	9250	settled	reader-100	re-rated	2026-12-14T09:44:34Z	PQ-19 INFORMATIONAL: the signed path accepts only an ECDSA recovery equal to the holder and the holder's direct call still works; refuter agreed, no objections.
+signed-shortcut-lost|0x6f4a5a5f4de2d09d608209c3620ad2c5beda0ed4	4	9251	settled	reader-100	re-rated	2026-12-14T09:44:35Z	PQ-19 INFORMATIONAL: the signed path accepts only an ECDSA recovery equal to the holder and the holder's direct call still works; refuter agreed, no objections.
+signed-shortcut-lost|0x70a8026d6bc79ef31a81ae1a38d56eff971e3611	4	9252	settled	reader-100	re-rated	2026-12-14T09:44:36Z	PQ-19 INFORMATIONAL: the signed path accepts only an ECDSA recovery equal to the holder and the holder's direct call still works; refuter agreed, no objections.
+signed-shortcut-lost|0x70d1b140baec0823a306a55be484bfafc94cf2e8	4	9253	settled	reader-100	re-rated	2026-12-14T09:44:37Z	PQ-19 INFORMATIONAL: the signed path accepts only an ECDSA recovery equal to the holder and the holder's direct call still works; refuter agreed, no objections.
+signed-shortcut-lost|0x70e60cbb7762ef1861d2016447b39da67931ce1b	4	9254	settled	reader-100	re-rated	2026-12-14T09:44:38Z	PQ-19 INFORMATIONAL: the signed path accepts only an ECDSA recovery equal to the holder and the holder's direct call still works; refuter agreed, no objections.
+signed-shortcut-lost|0x70e64c212a3a54b9ac22331812df389c9ca6b53f	4	9255	settled	reader-100	re-rated	2026-12-14T09:44:39Z	PQ-19 INFORMATIONAL: the signed path accepts only an ECDSA recovery equal to the holder and the holder's direct call still works; refuter agreed, no objections.
+signed-shortcut-lost|0x70e80e0ada57af6a6040132ffb6ca3e5adf87b9f	4	9256	settled	reader-100	re-rated	2026-12-14T09:44:53Z	PQ-19 INFORMATIONAL: the signed path accepts only an ECDSA recovery equal to the holder and the holder's direct call still works; refuter agreed, no objections.
+signed-shortcut-lost|0x7123c40f7ac521a30c45f5c5401cd819e2aee79b	4	9257	settled	reader-100	removed	2026-12-14T09:44:46Z	Removed, not-affected: a module whose order owner's signature goes through a library that asks an owner with code through ERC-1271 with the full signature and uses ecrecover only for a no-code or EIP-7702-delegated account (#1030); the protocol cosignature is ecrecover-only against a stored signers registry and a separate issue; two refuters agreed; the row never had a card.
+signed-shortcut-lost|0x71f39bf92ccecf0f85395e35823f62c1e50b1176	4	9258	settled	reader-100	re-rated	2026-12-14T09:44:40Z	PQ-19 INFORMATIONAL: the signed path accepts only an ECDSA recovery equal to the holder and the holder's direct call still works; refuter agreed, no objections. The first refuter wanted the card to call the token dormant and restartable by its owner; the card states plain read values.
+signed-shortcut-lost|0x72112ae526c6637052df2b3ede3cdc76fffd4e14	4	9259	settled	reader-100	re-rated	2026-12-14T09:44:41Z	PQ-19 INFORMATIONAL: the signed path accepts only an ECDSA recovery equal to the holder and the holder's direct call still works; refuter agreed, no objections.
+signed-shortcut-lost|0x74231e4d96498a30fceaf9aaccabbd79339ecd7f	4	9260	settled	reader-100	re-rated	2026-12-14T09:44:42Z	PQ-19 INFORMATIONAL: the signed path accepts only an ECDSA recovery equal to the holder and the holder's direct call still works; refuter agreed, no objections.
+signed-shortcut-lost|0x747a945f325bd2adc8d0f4c9622ce4fe4bdd9316	4	9261	settled	reader-100	re-rated	2026-12-14T09:44:43Z	PQ-19 INFORMATIONAL: the signed path accepts only an ECDSA recovery equal to the holder and the holder's direct call still works; refuter agreed, no objections.
+signed-shortcut-lost|0x749087ee993fdfc141f6f0e0b1370fee2d0202f9	4	9262	settled	reader-100	re-rated	2026-12-14T09:44:44Z	PQ-19 INFORMATIONAL: the signed path accepts only an ECDSA recovery equal to the holder and the holder's direct call still works; refuter agreed, no objections.
+signed-shortcut-lost|0x74d6c4eaa23decb192fe04d868ab532d7b1a8176	4	9263	settled	reader-100	re-rated	2026-12-14T09:44:44Z	PQ-19 INFORMATIONAL: the signed path accepts only an ECDSA recovery equal to the holder and the holder's direct call still works; refuter agreed, no objections.
+signed-shortcut-lost|0x74e2d4b72af8327ac0b3a7496f52e9dabf2ebe1c	4	9264	settled	reader-100	removed	2026-12-14T09:46:15Z	Removed, not-affected: a bare implementation not in use itself (initialization version at the 64-bit maximum, owner zero, supply 0) whose proxy is its own row; two refuters agreed; the row never had a card.
+signed-shortcut-lost|0x752c25d58e027a501912c47b50d4c3aedc27b073	4	9265	settled	reader-100	re-rated	2026-12-14T09:44:45Z	PQ-19 INFORMATIONAL: the signed path accepts only an ECDSA recovery equal to the holder and the holder's direct call still works; refuter agreed, no objections.
+signed-shortcut-lost|0x7537e173755d29b33019e3d02acf8a43ecaf1787	4	9266	refuted	reader-100			
+signed-shortcut-lost|0x7600cc2041c6085d141831a91522c2c01b5e35f7	4	9268	settled	reader-100	question	2026-12-14T09:50:00Z	Not settled here; released unsettled.
+signed-shortcut-lost|0x76d1bfe5deaf3e283bfba417ae262db858f5fe01	4	9269	refuted	reader-100			
+signed-shortcut-lost|0x7780884a24e4d84a6fbb5eff5aba8b944d5ca52c	4	9270	refuted	reader-100			
+signed-shortcut-lost|0x77bcaef88a7079d81cecc8f3c8f392cebad80086	4	9271	refuted	reader-100			
+signed-shortcut-lost|0x781d7ebd6ad296d09f63e178779d2973f4feb50c	4	9272	refuted	reader-100			
+signed-shortcut-lost|0x7850654012af870590b3d6af84c538e9667b0d19	4	9273	refuted	reader-100			
+signed-shortcut-lost|0x78bab0e7150890cd26f2de22cf631154886a8ff8	4	9274	refuted	reader-100			
+signed-shortcut-lost|0x78e4ec70d05ea41a6fda06d655ef19bdcdcfeee2	4	9275	refuted	reader-100			
+signed-shortcut-lost|0x7987b8cea5b61642f94259318fa59c5f0cafe221	4	9276	refuted	reader-100			
+signed-shortcut-lost|0x7a49c6ca4e03185f82004d2d7b40fa8b7bad8ba4	4	9277	refuted	reader-100			
+signed-shortcut-lost|0x7b6c14ccca515d6d1f234054254bdced56ac173e	4	9278	refuted	reader-100			
+signed-shortcut-lost|0x7ba3b37d5eb53c3597abd88f9bb96eca3cd671be	4	9279	refuted	reader-100			
+signed-shortcut-lost|0x7be5fe07995635ee6670ab56f50799ad0343a7d9	4	9280	authored	reader-100			
+signed-shortcut-lost|0x7c229ae92b420dfbc599806ea951356ff0ed87c4	4	9281	authored	reader-100			
+signed-shortcut-lost|0x7c3b9b1be3e572b2adebb09a53046f840128348e	4	9282	authored	reader-100			
+signed-shortcut-lost|0x7c634909ddbfd5c6eed7ccf3611e8c4f3643635d	4	9283	refuted	reader-100			
+signed-shortcut-lost|0x7ceb7f6afee266a1a39cde474c5fe8b34e7996ae	4	9284	refuted	reader-100			
+signed-shortcut-lost|0x7d833fef5bb92ddb578da85fc0c35cd5cc00fb3e	4	9286	refuted	reader-100			
+signed-shortcut-lost|0x7d89aedef7d34dc8b0ca2fb532e8b32c5d60af30	4	9287	refuted	reader-100			
