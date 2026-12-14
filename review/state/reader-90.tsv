@@ -54,8 +54,8 @@ signed-shortcut-lost|0x040142086338908254d70b15848c5074c7d0bdc1	4	7623	settled	r
 signed-shortcut-lost|0x042815d6fe33152c123059c0e2be77404769b9c8	4	7624	settled	reader-90	re-rated	2026-12-13T23:18:24Z	A Yearn-style vault whose permit asserts ecrecover(digest,v,r,s) == owner, next to approve writing allowance[msg.sender][spender] with no signature. PQ-19 migration notice: a holder whose account takes real code loses the permit and keeps approve; the severity moves from the study's LOW to INFORMATIONAL. The permit is the packed-signature form (0x9fd5a6cf); the standard 0xd505accf ABI is absent, so a selector-only scan would misread it, and the refuter proved a permit works at the block and reverts for another owner. No corrections. whose stays empty at value 0, and the 1.128 steCRV held is unpriced.
 signed-shortcut-lost|0x04b3f3e1c07fccea1f37d9fc4c9548a22cada698	4	7625	settled	reader-90	removed	2026-12-14T02:35:29Z	PendleConcreteLBTCSY at this address is implementation code with no token set up here (initialize reverts, no supply, no name, no owner, no ETH); the live token is the proxy 0xe11a6f05, whose row is added in this batch. Two refuters agreed; both checked that the proxy carries the token's state and that this address's own state is unset.
 signed-shortcut-lost|0x105bd2b5e82ed1b847f31f2078d09852c12b1adc	4	7626	settled	reader-90	removed	2026-12-14T02:35:28Z	This address is a NestShareOFT implementation that was never set up: its initializers are disabled, initialize reverts, and it has no name, no supply, no owner and no ETH at the block, so a permit here moves nothing. Two refuters agreed, one of them re-reading every decisive value and showing that every writer needs a zero owner or authority. The disproof no longer claims a row per family address; it says the family's other addresses are unread here.
-signed-shortcut-lost|0x11111111d6ece2b5dde276208413d5682c38b89d	4	7627	taken	reader-90			
-signed-shortcut-lost|0x1136173e7fc044ea3499b0f67a7f82d759816dda	4	7628	taken	reader-90			
+signed-shortcut-lost|0x11111111d6ece2b5dde276208413d5682c38b89d	4	7627	authored	reader-90			
+signed-shortcut-lost|0x1136173e7fc044ea3499b0f67a7f82d759816dda	4	7628	settled	reader-90	re-rated	2026-12-14T06:04:55Z	The code is unverified, so the card rests on selectors and calls at the block: permit (0xd505accf) accepts a valid EIP-2612 signature and reverts 0x033af488 for another owner, approve (0x095ea7b3) sets allowance[caller][spender] with no signature, and no ERC-1271 selector exists in either form. PQ-19 migration notice, severity moved from the study's LOW to INFORMATIONAL. The refuter agreed and showed the permit dies when the recovered account has code.
 signed-shortcut-lost|0x142018f446797590c5a5ad45a5420921d3d3a8d5	4	7629	settled	reader-90	removed	2026-12-14T04:12:21Z	This address runs the Token contract in EthismV2.sol, an ERC20 with a launch flag and no signature path; the gasless creation the study's claim describes belongs to the factory in the same file, whose selectors are absent here. Two refuters agreed, one of them reading the bytecode to tell the two contracts apart.
 signed-shortcut-lost|0x1699a7b8983d35b9f401fb3cd0a883e3c6b0b937	4	7630	refuted	reader-90			
 signed-shortcut-lost|0x18e6a3b90882f4d9f8e097dfdd45bbfd6a7656a5	4	7631	settled	reader-90	re-rated	2026-12-14T03:45:21Z	ONERX lets a holder act by signature in two ways: permit recovers with ECDSA and requires the owner, and transferWithMeta recovers and requires the sender; approve and transfer write from the caller. PQ-19 migration notice, severity moved from the study's LOW to INFORMATIONAL. Correction from the refuter: the first draft named only permit, so the card now names both signed paths and tells holders to use approve and transfer directly.
@@ -65,37 +65,39 @@ signed-shortcut-lost|0x1c141bec22850e8d8d3b4993e1bbe4dbde2dc050	4	7634	settled	r
 signed-shortcut-lost|0x1dc9ec1bf3468f6e3aa726cf3ce03e5bda209381	4	7635	taken	reader-90			
 signed-shortcut-lost|0x1fb3a8a5729847c355fb45871d9afcc79e049668	4	7636	taken	reader-90			
 signed-shortcut-lost|0x1fbd3df007eb8a7477a1eab2c63483dcc24effd6	4	7637	settled	reader-90	re-rated	2026-12-14T03:51:47Z	ScaleSwapToken relays executeMetaTransaction calls whose ECDSA signature must recover to the user the call names, while approve and transfer act for the caller directly. PQ-19 migration notice, severity moved from the study's LOW to INFORMATIONAL. The refuter agreed: a real relayed call succeeded at the block, approve is open, and no ERC-1271 selector exists.
-signed-shortcut-lost|0x2008a397ffb9e5c46074dbbce4f16cb28f7c2f14	4	7638	authored	reader-90			
+signed-shortcut-lost|0x2008a397ffb9e5c46074dbbce4f16cb28f7c2f14	4	7638	settled	reader-90	removed	2026-12-14T05:20:37Z	This address is the IndexFactory's clone implementation (factory implementation() names it, its Solady initializer is locked and its name, symbol, creator and supply are empty or zero at the block); the code runs at the factory's clone 0xc6687bec, whose row is added in this batch. Two refuters agreed; both asked for the clone's bytecode read (present as clone-impl) and the second noted the clone's 1,000 shares all sit at 0xdEaD, which belongs to that clone's own row.
 signed-shortcut-lost|0x20921258212fc8b3ab2ba869226ede1ad7e57605	4	7639	taken	reader-90			
 signed-shortcut-lost|0x223cf0565eb33fc48861acd1aa8b8edaceab4024	4	7640	settled	reader-90	re-rated	2026-12-14T04:17:18Z	Ionx's ERC20Permit recovers the signature with ecrecover and requires it to equal the owner named in the call, while approve writes the same allowance from the caller. PQ-19 migration notice, severity moved from the study's LOW to INFORMATIONAL. The refuter agreed: no ERC-1271 path, approve is ungated, and the address runs its own verified code.
-signed-shortcut-lost|0x229907ea6f71814001e70f3b39ccae989ee6d387	4	7641	taken	reader-90			
+signed-shortcut-lost|0x229907ea6f71814001e70f3b39ccae989ee6d387	4	7641	authored	reader-90			
 signed-shortcut-lost|0x24b6f00a2b5652cb81ea5b9fb5358cd759107145	4	7642	taken	reader-90			
-signed-shortcut-lost|0x268f0ab294f1f5a2ca5927ea2c2106d7fc3dbcec	4	7643	taken	reader-90			
-signed-shortcut-lost|0x27789dc7bb203a503d39fe5e3ba02c651977c753	4	7644	taken	reader-90			
+signed-shortcut-lost|0x268f0ab294f1f5a2ca5927ea2c2106d7fc3dbcec	4	7643	authored	reader-90			
+signed-shortcut-lost|0x27789dc7bb203a503d39fe5e3ba02c651977c753	4	7644	authored	reader-90			
 signed-shortcut-lost|0x2b1a49be01de2a0b9d665d8719669ea133a5f121	4	7645	settled	reader-90	re-rated	2026-12-14T04:34:20Z	Rewritten as a PQ-19 notice: the refuter showed initializeMint (Reptb.sol 16-24) is public and its lock unset, so anyone can set the token up here; the card states that dormancy.
 signed-shortcut-lost|0x2d3a1adc8c81d79251876ed686c996554fb31c1f	4	7646	settled	reader-90	re-rated	2026-12-14T04:26:38Z	DEUS's delegateBySig recovers the delegator with ECDSA and uses that address, while delegate sets the same delegation from the caller. PQ-19 migration notice, severity moved from the study's LOW to INFORMATIONAL. Correction from the refuter: the direct-path check now cites delegate (lines 2305-2308) instead of approve, so the card's 'nothing is locked' rests on the function that does the same act.
-signed-shortcut-lost|0x330549baae2d7b15108d25c8893b3986419f1b3d	4	7648	taken	reader-90			
-signed-shortcut-lost|0x3702fbd11c3caf6e1e21ed00f6fa6d6434404c65	4	7649	taken	reader-90			
-signed-shortcut-lost|0x387bdaf2512d57fa3a999cc81fe257d2424105c9	4	7650	taken	reader-90			
-signed-shortcut-lost|0x3b1a362d60e1fe48cb5c75d597f415d2e2d5b004	4	7651	taken	reader-90			
+signed-shortcut-lost|0x330549baae2d7b15108d25c8893b3986419f1b3d	4	7648	authored	reader-90			
+signed-shortcut-lost|0x3702fbd11c3caf6e1e21ed00f6fa6d6434404c65	4	7649	authored	reader-90			
+signed-shortcut-lost|0x387bdaf2512d57fa3a999cc81fe257d2424105c9	4	7650	settled	reader-90	re-rated	2026-12-14T07:38:06Z	The vault's ERC20Permit recovers the signer with ECDSA and requires it to equal the owner, and approve grants the same allowance from the caller. PQ-19 migration notice, severity moved from the study's LOW to INFORMATIONAL. Correction from the refuter: deposit reverts until init runs, so the card now says the vault is dormant and that the factory governance key 0x1E38...3f94 can still call init to open it.
+signed-shortcut-lost|0x3b1a362d60e1fe48cb5c75d597f415d2e2d5b004	4	7651	authored	reader-90			
 signed-shortcut-lost|0x3beb74cf106c7fc23cb30e65d1f63f377e497ccd	4	7652	taken	reader-90			
-signed-shortcut-lost|0x3ca5ccc96648d016d41c5af40eed82202bd019cc	4	7653	taken	reader-90			
-signed-shortcut-lost|0x3eb91d799b27877562d7a6cca4a7e2e430981776	4	7654	taken	reader-90			
-signed-shortcut-lost|0x402ee4bd11f53b8cca031029652c3d7d8d8e2376	4	7655	taken	reader-90			
-signed-shortcut-lost|0x4030de8f22f17822e325287ce3c8d97c36982b67	4	7656	taken	reader-90			
+signed-shortcut-lost|0x3ca5ccc96648d016d41c5af40eed82202bd019cc	4	7653	authored	reader-90			
+signed-shortcut-lost|0x3eb91d799b27877562d7a6cca4a7e2e430981776	4	7654	settled	reader-90	re-rated	2026-12-14T06:24:29Z	IYOH's relayed call runs as the user because IYOH overrides _msgSender (IYOH.sol 229-231), and executeMetaTransaction requires the signature to recover to the named user (NativeMetaTransaction.sol 48, 100); approve acts for the caller. PQ-19 migration notice, severity moved from the study's LOW to INFORMATIONAL. The refuter agreed: a relayed setApprovalForAll for a throwaway signer succeeds, another key's signature is refused, and no ERC-1271 selector exists.
+signed-shortcut-lost|0x402ee4bd11f53b8cca031029652c3d7d8d8e2376	4	7655	authored	reader-90			
+signed-shortcut-lost|0x4030de8f22f17822e325287ce3c8d97c36982b67	4	7656	authored	reader-90			
 signed-shortcut-lost|0x478059f577cb739f0af0f37a365dd069ba5bd8be	4	7657	taken	reader-90			
-signed-shortcut-lost|0x4a7a50a1bff00b4cc8a869205a2cbd72ecade313	4	7658	taken	reader-90			
-signed-shortcut-lost|0x4e9417eabbb17a5a4a0a97c040c02423eb5a0173	4	7659	taken	reader-90			
+signed-shortcut-lost|0x4a7a50a1bff00b4cc8a869205a2cbd72ecade313	4	7658	authored	reader-90			
+signed-shortcut-lost|0x4e9417eabbb17a5a4a0a97c040c02423eb5a0173	4	7659	settled	reader-90	re-rated	2026-12-14T08:03:19Z	UFragments requires owner == ecrecover(digest, v, r, s) in its permit and approve writes the caller's allowance. PQ-19 migration notice, severity moved from the study's LOW to INFORMATIONAL. The refuter agreed: the address is its own deployment, slot 0 is zero so initialize is open and sets the 50M supply to the initializer, and permit has no ERC-1271 path.
 signed-shortcut-lost|0x52f0e40a026b490af5c2b64e552b7d11b2a93cde	4	7660	taken	reader-90			
 signed-shortcut-lost|0x52f4324d248b6c9264b6d076a2c2240ad4c71754	4	7661	taken	reader-90			
-signed-shortcut-lost|0x536b97cdfeaded592dd187587a4f353059a3e79e	4	7662	taken	reader-90			
-signed-shortcut-lost|0x53c43496a7fb61d39849d311281ba3668c4879f3	4	7663	taken	reader-90			
+signed-shortcut-lost|0x536b97cdfeaded592dd187587a4f353059a3e79e	4	7662	settled	reader-90	re-rated	2026-12-14T05:32:39Z	A proxy over an IssueToken implementation whose ERC20Permit recovers the signer with ECDSA and requires it to equal the owner; approve grants the same allowance from the caller. PQ-19 migration notice, severity moved from the study's LOW to INFORMATIONAL. The refuter agreed: the permit is reachable through the proxy, there is no ERC-1271 path, and the token holds a supply at the block.
+signed-shortcut-lost|0x53c43496a7fb61d39849d311281ba3668c4879f3	4	7663	authored	reader-90			
 signed-shortcut-lost|0x574bdab60cd6540ccfbc3e5e3b1a4be579dd9cde	4	7664	taken	reader-90			
-signed-shortcut-lost|0x5b1751306597a76c8e6d2bfb8e952f8855ed976d	4	7666	taken	reader-90			
-signed-shortcut-lost|0x5e1ff0c66ed6a9378bcbefd51fa46db338be0e39	4	7667	taken	reader-90			
-signed-shortcut-lost|0x604a34798db956cd78fec52f857c728496692ec7	4	7668	taken	reader-90			
+signed-shortcut-lost|0x5b1751306597a76c8e6d2bfb8e952f8855ed976d	4	7666	authored	reader-90			
+signed-shortcut-lost|0x5e1ff0c66ed6a9378bcbefd51fa46db338be0e39	4	7667	authored	reader-90			
+signed-shortcut-lost|0x604a34798db956cd78fec52f857c728496692ec7	4	7668	authored	reader-90			
 signed-shortcut-lost|0x6112c228862a92817c26d1359af849602bcc39fd	4	7669	taken	reader-90			
-signed-shortcut-lost|0x65965d70ac784a6e8de81288247f29ff4bb48b55	4	7670	taken	reader-90			
+signed-shortcut-lost|0x65965d70ac784a6e8de81288247f29ff4bb48b55	4	7670	authored	reader-90			
 signed-shortcut-lost|0x6805008a6195b1937b97206ae5a15e5ae9426ed4	4	7671	taken	reader-90			
 signed-shortcut-lost|0x6cfd58c2503fc46c1c4e97678a740d70c90ca808	4	7673	taken	reader-90			
 signed-shortcut-lost|0x6f906b03d5afda15118bc0029a4e9c31921e9072	4	7674	taken	reader-90			
+rotate-signer-before-migrating|0xae640ed5a9ab33efe7f15c84cfa3a03bd918c499	4	49370	authored	reader-90			
+signed-shortcut-lost|0xe11a6f0502d70ca611668f7cafd87a0bc28970b7	4	49382	settled	reader-90	re-rated	2026-12-14T07:19:45Z	A proxy over the PendleConcreteLBTCSY implementation, whose PendleERC20PermitUpg recovers the signer with ECDSA and requires it to equal the owner; approve grants the same allowance from the caller. PQ-19 migration notice, severity moved from the study's LOW to INFORMATIONAL. The refuter agreed: a valid signature over the proxy's own domain executes, another owner is refused, no ERC-1271 exists, and approve sets the same allowance from a caller with real code.

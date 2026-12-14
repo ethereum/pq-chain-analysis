@@ -1,0 +1,68 @@
+[
+ {
+  "id": "name-line",
+  "says": "the verified source names the contract ReserveOracle",
+  "status": "ok",
+  "found": "src/ReserveOracle.sol lines 13-13: contract ReserveOracle is EIP712, Ownable {"
+ },
+ {
+  "id": "code-here",
+  "says": "the address runs its own 4,754 bytes of oracle code",
+  "status": "ok",
+  "found": "contract, 4,754 bytes"
+ },
+ {
+  "id": "post-body",
+  "says": "postReserve is defined here",
+  "status": "ok",
+  "found": "src/ReserveOracle.sol lines 92-92: function postReserve(ReserveReport calldata r, bytes[] calldata sigs) external {"
+ },
+ {
+  "id": "enough",
+  "says": "a report needs at least threshold signatures",
+  "status": "ok",
+  "found": "src/ReserveOracle.sol lines 94-94: if (sigs.length < threshold) revert InsufficientSigners();"
+ },
+ {
+  "id": "recover",
+  "says": "each signature is recovered with ECDSA",
+  "status": "ok",
+  "found": "src/ReserveOracle.sol lines 99-99: address signer = ECDSA.recover(h, sigs[i]);"
+ },
+ {
+  "id": "attester-check",
+  "says": "the recovered address must be an attester",
+  "status": "ok",
+  "found": "src/ReserveOracle.sol lines 100-100: if (!isAttester[signer]) revert UnknownSigner();"
+ },
+ {
+  "id": "setter",
+  "says": "the owner can add or remove an attester",
+  "status": "ok",
+  "found": "src/ReserveOracle.sol lines 53-53: function setAttester(address a, bool enabled) external onlyOwner {"
+ },
+ {
+  "id": "threshold",
+  "says": "one signature is enough for a report",
+  "status": "ok",
+  "found": "1"
+ },
+ {
+  "id": "attester",
+  "says": "the owner is the attester at this block",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "owner",
+  "says": "the owner is set at this block",
+  "status": "ok",
+  "found": "0x33fef7d4a004db13b0b98284466bb629bab2f202"
+ },
+ {
+  "id": "epoch",
+  "says": "no report has ever been posted",
+  "status": "ok",
+  "found": "0"
+ }
+]

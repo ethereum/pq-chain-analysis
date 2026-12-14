@@ -2018,3 +2018,6 @@ at	key	who	step	outcome	detail
 2026-12-09T03:11:42Z	signed-shortcut-lost|0xe7d4ae6582fe7bb72d2add7ed4f10415f001d819	reader-13	file	trusted	findings/token-e7d4ae65-signed-shortcut-lost.md
 2026-12-09T03:11:42Z	signed-shortcut-lost|0xe7da1d8327ae1f320bbc23ca119b02ad3f85dceb	reader-13	file	trusted	findings/blackdaoerc20token-e7da1d83-signed-shortcut-lost.md
 2026-12-09T03:11:42Z	signed-shortcut-lost|0xe9b634ea2781da7061c0c431f373d69ff16f894d	reader-13	file	trusted	findings/codofinance-e9b634ea-signed-shortcut-lost.md
+2026-12-14T08:40:30Z	rotate-signer-before-migrating|0x868964b90589d1695c08cd54dcd44092929662f9	reader-13	reopen		Two readers agree R1 is a retired implementation not in use (#1794: parithosh's 46d3, Claude, and cd7a, Zhipu GLM); deleted findings/crosschainbridge-r1-868964b9-rotate-signer-before-migrating.md
+2026-12-14T08:42:07Z	rotate-signer-before-migrating|0x868964b90589d1695c08cd54dcd44092929662f9	reader-13	reader	redo	Card taken back: two readers find R1 a retired implementation of proxy 0xc437df90, which runs R2 (its own card), holding nothing and behind no other slot (#1794: parithosh's 46d3, Claude, and cd7a, Zhipu GLM). A fresh author settles it.
+2026-12-14T08:42:28Z	rotate-signer-before-migrating|0x868964b90589d1695c08cd54dcd44092929662f9	reader-13	release		

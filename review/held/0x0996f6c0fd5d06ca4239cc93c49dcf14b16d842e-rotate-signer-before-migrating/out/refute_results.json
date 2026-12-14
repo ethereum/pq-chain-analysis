@@ -1,0 +1,152 @@
+[
+ {
+  "id": "src-recover",
+  "says": "postReserve recovers each signature and requires the recovered address to be an attester",
+  "status": "ok",
+  "found": "src/ReserveOracle.sol lines 99-100: address signer = ECDSA.recover(h, sigs[i]); if (!isAttester[signer]) revert UnknownSigner();"
+ },
+ {
+  "id": "src-setter",
+  "says": "the attester set is written only by an owner-only function",
+  "status": "ok",
+  "found": "src/ReserveOracle.sol lines 53-53: function setAttester(address a, bool enabled) external onlyOwner {"
+ },
+ {
+  "id": "src-threshold",
+  "says": "a report needs at least `threshold` signatures",
+  "status": "ok",
+  "found": "src/ReserveOracle.sol lines 94-94: if (sigs.length < threshold) revert InsufficientSigners();"
+ },
+ {
+  "id": "src-write",
+  "says": "the report is stored in the same postReserve call that checks the signatures",
+  "status": "ok",
+  "found": "src/ReserveOracle.sol lines 105-107: latestBalance = r.balance; latestEpoch = r.epoch; latestUpdatedAt = r.timestamp;"
+ },
+ {
+  "id": "src-empty-recovery",
+  "says": "an ecrecover that returns nothing is an error, not a signer",
+  "status": "ok",
+  "found": "lib/openzeppelin-contracts/contracts/utils/cryptography/ECDSA.sol lines 142-145: address signer = ecrecover(hash, v, r, s); if (signer == address(0)) { return (address(0), RecoverError.InvalidSignature"
+ },
+ {
+  "id": "src-throw",
+  "says": "ECDSA.recover reverts when no address was recovered",
+  "status": "ok",
+  "found": "lib/openzeppelin-contracts/contracts/utils/cryptography/ECDSA.sol lines 166-167: } else if (error == RecoverError.InvalidSignature) { revert ECDSAInvalidSignature();"
+ },
+ {
+  "id": "src-builtin",
+  "says": "the recovery is the ecrecover builtin, which takes no gas argument and forwards all gas",
+  "status": "ok",
+  "found": "lib/openzeppelin-contracts/contracts/utils/cryptography/ECDSA.sol lines 142-142: address signer = ecrecover(hash, v, r, s);"
+ },
+ {
+  "id": "src-name",
+  "says": "the verified source at this address declares the contract ReserveOracle",
+  "status": "ok",
+  "found": "src/ReserveOracle.sol lines 13-13: contract ReserveOracle is EIP712, Ownable {"
+ },
+ {
+  "id": "junk-sig",
+  "says": "a malformed 65-byte signature is refused with ECDSAInvalidSignature",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted', 'data': '0xf645eedf'})"
+ },
+ {
+  "id": "non-attester-sig",
+  "says": "a valid report signature from an address that is not an attester is refused with UnknownSigner",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted', 'data': '0x5e4b9f75'})"
+ },
+ {
+  "id": "setter-gate",
+  "says": "a non-owner cannot change the attester set",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted', 'data': '0x118cdaa7000000000000000000000000000000000000000000000000000000000000dead'})"
+ },
+ {
+  "id": "is-attester",
+  "says": "the owner is an attester at the block",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "attester-count",
+  "says": "the owner is the only attester at the block",
+  "status": "ok",
+  "found": "1"
+ },
+ {
+  "id": "threshold",
+  "says": "one signature is enough for a report",
+  "status": "ok",
+  "found": "1"
+ },
+ {
+  "id": "latest-epoch",
+  "says": "no report has been posted, so the report path is open",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "custody",
+  "says": "the custody address is the constructor's 't1Placeholder'",
+  "status": "ok",
+  "found": "t1Placeholder"
+ },
+ {
+  "id": "owner-code",
+  "says": "the owner account has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "owner-nonce",
+  "says": "the owner key has sent transactions",
+  "status": "ok",
+  "found": "21"
+ },
+ {
+  "id": "eth-balance",
+  "says": "the address holds no ETH",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "no-1271",
+  "says": "the runtime code holds no ERC-1271 isValidSignature selector",
+  "status": "ok",
+  "found": "absent in 4,754 bytes"
+ },
+ {
+  "id": "typehash",
+  "says": "the report typehash of the verified source is in the runtime code",
+  "status": "ok",
+  "found": "present in 4,754 bytes"
+ },
+ {
+  "id": "code-here",
+  "says": "the address runs its own 4,754 bytes of code",
+  "status": "ok",
+  "found": "contract, 4,754 bytes"
+ },
+ {
+  "id": "tx-use",
+  "says": "the owner's setAttester call on this contract succeeded at block 26,090,568",
+  "status": "ok",
+  "found": "block 26,090,568, to 0x0996f6c0fd5d06ca4239cc93c49dcf14b16d842e, succeeded"
+ },
+ {
+  "id": "attester-slot",
+  "says": "the isAttester mapping at slot 3 has the owner set",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000001"
+ },
+ {
+  "id": "owner-slot",
+  "says": "storage slot 2 holds the owner 0x33fe\u2026",
+  "status": "ok",
+  "found": "0x00000000000000000000000033fef7d4a004db13b0b98284466bb629bab2f202"
+ }
+]
