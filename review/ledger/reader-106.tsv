@@ -187,3 +187,43 @@ at	key	who	step	outcome	detail
 2026-12-14T20:56:44Z	signed-shortcut-lost|0x90caa74502c2d2362f361279cc21d0e95004786b	reader-106	file	kept	findings/contract-90caa745-signed-shortcut-lost.md
 2026-12-14T20:56:44Z	signed-shortcut-lost|0x94a1b52369b9409f958105eda441af3c3eca50d3	reader-106	file	moved	findings/contract-94a1b523-fixed-signer.md
 2026-12-14T20:56:44Z	signed-shortcut-lost|0x95fba41008f1fdd363fd5fd739970064cdaa3c87	reader-106	file	moved	findings/contract-95fba410-fixed-signer.md
+2026-12-14T20:58:20Z	signed-shortcut-lost|0x969dfe84ac318531f13b731c7f21af9918802b94	reader-106	take		
+2026-12-14T20:58:20Z	signed-shortcut-lost|0x96e65fbe37af1f3a9f4cae93f8c0058bfef80cdf	reader-106	take		
+2026-12-14T20:58:21Z	signed-shortcut-lost|0x980c680a90631c8ea49fa37b47abc3154219ec1a	reader-106	take		
+2026-12-14T21:00:38Z	signed-shortcut-lost|0x969dfe84ac318531f13b731c7f21af9918802b94	a-969dfe84	author	not-affected	not-affected
+2026-12-14T21:03:52Z	signed-shortcut-lost|0x980c680a90631c8ea49fa37b47abc3154219ec1a	a-980c680a	author	finding	confirmed INFORMATIONAL PQ-19 as ethenaminting-980c680a-signed-shortcut-lost
+2026-12-14T21:04:20Z	signed-shortcut-lost|0x96e65fbe37af1f3a9f4cae93f8c0058bfef80cdf	a-96e65fbe	author	finding	candidate INFORMATIONAL PQ-19 as contract-96e65fbe-signed-shortcut-lost
+2026-12-14T21:07:59Z	signed-shortcut-lost|0x969dfe84ac318531f13b731c7f21af9918802b94	r-969dfe84	refuter	agree	
+2026-12-14T21:08:09Z	signed-shortcut-lost|0x980c680a90631c8ea49fa37b47abc3154219ec1a	r-980c680a	refuter	agree	
+2026-12-14T21:08:54Z	signed-shortcut-lost|0x96e65fbe37af1f3a9f4cae93f8c0058bfef80cdf	r-96e65fbe	refuter	agree	
+2026-12-14T21:10:23Z	signed-shortcut-lost|0x980c680a90631c8ea49fa37b47abc3154219ec1a	reader-106	reader	kept	Refuter agrees: ECDSA-only signer check, live signed path, benefactor can rotate its delegated signer; PQ-19 INFORMATIONAL.
+2026-12-14T21:10:24Z	signed-shortcut-lost|0x96e65fbe37af1f3a9f4cae93f8c0058bfef80cdf	reader-106	reader	kept	Refuter agrees: ecrecover-only permit, no ERC-1271, dormant pair whose liquidity sits at the zero address.
+2026-12-14T21:12:44Z	signed-shortcut-lost|0x969dfe84ac318531f13b731c7f21af9918802b94	r2-969dfe84	refuter	agree	
+2026-12-14T21:12:59Z	signed-shortcut-lost|0x969dfe84ac318531f13b731c7f21af9918802b94	reader-106	reader	removed	Not affected: AaveSaverReceiver recovers no signature (no ecrecover call, no ERC-1271, no DFSProxy type hash); two refuters agree.
+2026-12-14T21:13:00Z	signed-shortcut-lost|0x98149f976e90aa35013844d985eb24d462ebb947	reader-106	take		
+2026-12-14T21:13:00Z	signed-shortcut-lost|0x989e8f547fbca65f4fb0af41e50e4058e6c68166	reader-106	take		
+2026-12-14T21:13:00Z	signed-shortcut-lost|0x99d52b1ca7eb9e122105bfafa8dfa87f51ce8964	reader-106	take		
+2026-12-14T21:16:44Z	signed-shortcut-lost|0x989e8f547fbca65f4fb0af41e50e4058e6c68166	a-989e8f54	author	finding	confirmed INFORMATIONAL PQ-19 as bladeapproximateexchange-989e8f54-signed-shortcut-lost
+2026-12-14T21:18:10Z	signed-shortcut-lost|0x99d52b1ca7eb9e122105bfafa8dfa87f51ce8964	a-99d52b1c	author	finding	confirmed INFORMATIONAL PQ-19 as dubxpair-99d52b1c-signed-shortcut-lost
+2026-12-14T21:19:28Z	signed-shortcut-lost|0x98149f976e90aa35013844d985eb24d462ebb947	a-98149f97	author	finding	candidate INFORMATIONAL PQ-17 as contract-98149f97-fixed-signer
+2026-12-14T21:22:13Z	signed-shortcut-lost|0x99d52b1ca7eb9e122105bfafa8dfa87f51ce8964	r-99d52b1c	refuter	disagree	title and what-1: the pool is WETH/OpenCoin (OPC) on the DUBX exchange, not a DUBX/WETH pair; say 'This WETH/OpenCoin pool of the DUBX exchange' (title e.g. 'DUBX exchange's WETH/OPC pool loses signed LP permits for code accounts').
+2026-12-14T21:22:24Z	signed-shortcut-lost|0x989e8f547fbca65f4fb0af41e50e4058e6c68166	r-989e8f54	refuter	disagree	what-2: 'no LP tokens exist yet' implies none ever existed, but tx 0xf46f065d... at block 23,700,840 minted 20 LP tokens; the card should say none exist at the block, earlier deposits having been withdrawn
+2026-12-14T21:23:25Z	signed-shortcut-lost|0x98149f976e90aa35013844d985eb24d462ebb947	r-98149f97	refuter	agree	
+2026-12-14T21:23:43Z	signed-shortcut-lost|0x98149f976e90aa35013844d985eb24d462ebb947	reader-106	reader	moved	Moved to fixed-signer: the owner is recovered from a signature stored at deployment and nothing replaces it; refuter agrees, PQ-17 INFORMATIONAL.
+2026-12-14T21:24:21Z	signed-shortcut-lost|0x99d52b1ca7eb9e122105bfafa8dfa87f51ce8964	reader-106	reader	kept	Refuter's wording objection applied: the pool pairs WETH with OpenCoin on the DUBX exchange; the rest holds, PQ-19 INFORMATIONAL.
+2026-12-14T21:24:22Z	signed-shortcut-lost|0x989e8f547fbca65f4fb0af41e50e4058e6c68166	reader-106	reader	kept	Refuter's wording objection applied: no LP tokens exist at the block (not 'yet'); the rest holds, PQ-19 INFORMATIONAL.
+2026-12-14T21:24:45Z	signed-shortcut-lost|0x99d52b1ca7eb9e122105bfafa8dfa87f51ce8964	reader-106	reopen		What happens over 300 characters after the wording fix; shortening
+2026-12-14T21:24:48Z	signed-shortcut-lost|0x989e8f547fbca65f4fb0af41e50e4058e6c68166	reader-106	reopen		What happens over 300 characters after the wording fix; shortening
+2026-12-14T21:24:48Z	signed-shortcut-lost|0x989e8f547fbca65f4fb0af41e50e4058e6c68166	reader-106	author	finding	confirmed INFORMATIONAL PQ-19 as bladeapproximateexchange-989e8f54-signed-shortcut-lost
+2026-12-14T21:24:48Z	signed-shortcut-lost|0x99d52b1ca7eb9e122105bfafa8dfa87f51ce8964	reader-106	author	finding	confirmed INFORMATIONAL PQ-19 as dubxpair-99d52b1c-signed-shortcut-lost
+2026-12-14T21:25:01Z	signed-shortcut-lost|0x99d52b1ca7eb9e122105bfafa8dfa87f51ce8964	reader-106	reader	kept	Refuter's wording objection applied: the pool pairs WETH with OpenCoin on the DUBX exchange; the rest holds, PQ-19 INFORMATIONAL.
+2026-12-14T21:25:02Z	signed-shortcut-lost|0x989e8f547fbca65f4fb0af41e50e4058e6c68166	reader-106	reader	kept	Refuter's wording objection applied: no LP tokens exist at the block (not 'yet'); the rest holds, PQ-19 INFORMATIONAL.
+2026-12-14T21:27:14Z	signed-shortcut-lost|0x99f08a67f1e1bd08b71c90763534a0c0e35c8c8c	reader-106	take		
+2026-12-14T21:27:14Z	signed-shortcut-lost|0x9a6e41653d95f6d3d8f2a56be7ccc3e130da6441	reader-106	take		
+2026-12-14T21:27:14Z	signed-shortcut-lost|0x9e7e1b53bc84e38d69bc73e1d56ce25f43160088	reader-106	take		
+2026-12-14T21:28:21Z	signed-shortcut-lost|0x969dfe84ac318531f13b731c7f21af9918802b94	reader-106	file	removed	
+2026-12-14T21:28:21Z	signed-shortcut-lost|0x96e65fbe37af1f3a9f4cae93f8c0058bfef80cdf	reader-106	file	kept	findings/contract-96e65fbe-signed-shortcut-lost.md
+2026-12-14T21:28:21Z	signed-shortcut-lost|0x980c680a90631c8ea49fa37b47abc3154219ec1a	reader-106	file	kept	findings/ethenaminting-980c680a-signed-shortcut-lost.md
+2026-12-14T21:28:21Z	signed-shortcut-lost|0x98149f976e90aa35013844d985eb24d462ebb947	reader-106	file	moved	findings/contract-98149f97-fixed-signer.md
+2026-12-14T21:28:21Z	signed-shortcut-lost|0x989e8f547fbca65f4fb0af41e50e4058e6c68166	reader-106	file	kept	findings/bladeapproximateexchange-989e8f54-signed-shortcut-lost.md
+2026-12-14T21:28:21Z	signed-shortcut-lost|0x99d52b1ca7eb9e122105bfafa8dfa87f51ce8964	reader-106	file	kept	findings/dubxpair-99d52b1c-signed-shortcut-lost.md
