@@ -542,3 +542,9 @@ at	key	who	step	outcome	detail
 2026-12-14T09:01:15Z	signed-shortcut-lost|0x6ceb75bc6fb09080531aeaae19d7bf21b971333e	reader-99	file	re-rated	findings/liquiditygaugev6-6ceb75bc-signed-shortcut-lost.md
 2026-12-14T09:01:15Z	signed-shortcut-lost|0x6d088fe2500da41d7fa7ab39c76a506d7c91f53b	reader-99	file	re-rated	findings/compounderc4626-6d088fe2-signed-shortcut-lost.md
 2026-12-14T09:01:15Z	signed-shortcut-lost|0x6dc311b6633989e790783ae9cb4bd88948af9e0e	reader-99	file	re-rated	findings/liquiditygaugev6-6dc311b6-signed-shortcut-lost.md
+2026-12-14T09:27:09Z	signed-shortcut-lost|0x5b118f3e0e298778679262c334109e1d842e54ef	reader-99	take		
+2026-12-14T09:27:58Z	signed-shortcut-lost|0x5b118f3e0e298778679262c334109e1d842e54ef	a-0x5b118f3e	author	not-affected	not-affected
+2026-12-14T09:29:04Z	signed-shortcut-lost|0x5b118f3e0e298778679262c334109e1d842e54ef	r-0x5b118f3e	refuter	agree	
+2026-12-14T09:30:07Z	signed-shortcut-lost|0x5b118f3e0e298778679262c334109e1d842e54ef	r2-0x5b118f3e	refuter	agree	
+2026-12-14T09:30:28Z	signed-shortcut-lost|0x5b118f3e0e298778679262c334109e1d842e54ef	reader-99	reader	removed	Removed, not-affected: a proxy running a rewards sweeper whose source has no signature-recovery path and no permit function (the implementation's own row was removed the same way); two refuters agreed; the row never had a card.
+2026-12-14T09:30:30Z	signed-shortcut-lost|0x5b118f3e0e298778679262c334109e1d842e54ef	reader-99	file	removed	
