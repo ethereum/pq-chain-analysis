@@ -272,7 +272,7 @@ reviews:
   date: 2026-12-14
   by: ai-assisted
   verdict: confirmed
-  note: agree, no objection
+  note: agree, no objection (the card was edited after this answer)
 - who: reader-89, the reader who settled the row (also its author)
   date: 2026-12-14
   by: ai-assisted
@@ -282,7 +282,14 @@ reviews:
     pays a claim only on a listed operator''s ECDSA signature, with no ERC-1271 path, and setOperators is writable
     by the 2-of-3 Safe holding the default admin role. INFORMATIONAL, PQ-17: nothing fails unless an operator''s
     account takes real code, and another operator or the Safe can replace the key first. The vault is not paused
-    and has credited nothing at the block, so the claim path is dormant by state rather than closed. Refuter agreed.'
+    and has credited nothing at the block, so the claim path is dormant by state rather than closed. Candidate because
+    it is a discovery and because a future credit is open. Refuter agreed.'
+- who: "reader-89"
+  date: 2026-12-14
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The vault accepts a claim only against an operator's ECDSA signature with no ERC-1271 path; setOperators needs the default admin role, held by a 2-of-3 Safe that also owns the proxy's upgrade admin. PQ-17 and INFORMATIONAL fit; the vault has credited nothing, which the card states. Candidate because its row is a discovery and a future credit is open."
+  claims: "f6e8da4a26657ddb7d63029c2a4e7977ad098b1a2f2610cbb7d125a7d1f0e912"
 related: []
 ---
 

@@ -1,0 +1,338 @@
+{
+ "cold_read": {
+  "what_is_wrong": "Deadly Ducks mints need an ECDSA signature from the owner or a stored alternate signer, and the proxy's own upgradeTo needs a signature from that same key, whose address is fixed in the proxy's code; under EIP-8151 an account with real code stops recovering, so the mint signer must be rotated first and the fixed upgrade key must never take real code.",
+  "how_bad": "INFORMATIONAL: nothing breaks today and nothing breaks unless a key holder moves its own account to real code; the owner can replace the mint signer, but no function can replace the fixed upgrade key.",
+  "whose_money": "No money is held: the card states $0 in ETH and priced tokens at the block, and it names nobody whose funds are at stake; what is at stake is the mint service and the ability to upgrade the proxy.",
+  "what_can_the_team_do": "Replace the alternate signer with setAltSigner before that account takes real code, and keep the account of the fixed upgrade key free of real code, since the proxy's upgrade needs its signature."
+ },
+ "parts": [
+  {
+   "part": "what-1",
+   "holds": true,
+   "why": "mint (line 2376) and mintAllow (line 2302) recover the signer and _checkValidSigner (lines 1974-1978) accepts only owner() or alternateSignerAddress; setAltSigner (lines 1747-1750) is onlyOwner and the owner 0x1445...869e has no code and nonce 4; totalMinted is 19, maxSupply 3,333 and isRevealed false at the block.",
+   "checks": ["recover-mint", "recover-allow", "valid-signer", "set-alt", "owner", "owner-code", "owner-nonce", "minted", "cap", "revealed"]
+  },
+  {
+   "part": "what-2",
+   "holds": true,
+   "why": "OpenZeppelin ECDSA tryRecover returns InvalidSignature when ecrecover gives no address (lines 1528-1531) and recover reverts on it (lines 1540-1549); the implementation carries neither ERC-1271 selector, so a signer with real code has no other path here, while a 7702 delegation still recovers under the study's rule.",
+   "checks": ["no-1271", "no-1271-legacy", "recover-mint"]
+  },
+  {
+   "part": "what-3",
+   "holds": true,
+   "why": "DeadlyDucks.sol lines 433-438 require ecrecover(hash, v, r, s) == 0x1BAAd9BFa20Eb279d2E3f3e859e3ae9ddE666c52 inside upgradeTo, that 20-byte literal is in the proxy's 1,608-byte runtime code, and alternateSignerAddress() returns the same address at the block.",
+   "checks": ["upgrade-key", "upgrade-const", "alt"]
+  },
+  {
+   "part": "evidence-1",
+   "holds": true,
+   "why": "mint and mintAllow both call hash.recover(signature) and pass the result to _checkValidSigner, which requires owner() or alternateSignerAddress; the source lines are the ones cited.",
+   "checks": ["recover-mint", "recover-allow", "valid-signer"]
+  },
+  {
+   "part": "evidence-2",
+   "holds": true,
+   "why": "setAltSigner writes alternateSignerAddress and is onlyOwner; the owner at the block is 0x1445...869e, an account with no code and four transactions sent, so the owner-only setter can be called.",
+   "checks": ["set-alt", "owner", "owner-code", "owner-nonce"]
+  },
+  {
+   "part": "evidence-3",
+   "holds": true,
+   "why": "alternateSignerAddress() is 0x1baad9bfa20eb279d2e3f3e859e3ae9dde666c52, that account has no code, and the proxy's upgradeTo compares ecrecover with that same literal.",
+   "checks": ["alt", "alt-code", "upgrade-key"]
+  },
+  {
+   "part": "title",
+   "holds": true,
+   "why": "The title says the mint signers must rotate before their accounts take real code, which is what setAltSigner makes possible and what the study's change makes necessary; it is 72 characters, has no amount, address or pattern code, and does not claim the fixed upgrade key can be rotated.",
+   "checks": ["set-alt", "valid-signer"]
+  },
+  {
+   "part": "justification",
+   "holds": true,
+   "why": "Nothing breaks until a signing account takes real code; the owner can replace the mint signer with setAltSigner, but the upgrade key is a literal in the proxy that no function can replace.",
+   "checks": ["valid-signer", "set-alt", "upgrade-key", "upgrade-const"]
+  },
+  {
+   "part": "severity",
+   "holds": true,
+   "why": "PQ-17 is in the migration-notice category, which AGENTS.md rates INFORMATIONAL whatever the holder would lose; here the loss needs a key holder to move its own account to real code.",
+   "checks": ["valid-signer", "alt-code", "owner-code"]
+  },
+  {
+   "part": "pattern",
+   "holds": true,
+   "why": "The recovered address is compared with a stored value (owner() and alternateSignerAddress) and with a constant in the proxy's code, which is exactly PQ-17's shape under the study's order: no signature is re-checked later and no direct call does the same act.",
+   "checks": ["valid-signer", "upgrade-key", "alt"]
+  },
+  {
+   "part": "action",
+   "holds": true,
+   "why": "setAltSigner lets the live owner replace the alternate signer, and the upgrade key is a literal in the proxy's own code that nothing can replace, so keeping that account free of real code is the only way to keep the upgrade path; the action starts with a verb and is 125 characters.",
+   "checks": ["set-alt", "owner", "upgrade-key", "upgrade-const"]
+  },
+  {
+   "part": "facts",
+   "holds": true,
+   "why": "The proxy is upgradeable: upgradeTo (DeadlyDucks.sol lines 426-445) writes the EIP-1967 implementation slot, which holds 0x3191c486a8caa79d1be3e694ef84e3c7c9c9d489 at the block; the scaffold read the implementation, which has no upgrade function, and left the fact empty.",
+   "checks": ["upgrade-write", "impl-slot", "upgrade-key"]
+  }
+ ],
+ "attempts": {
+  "erc1271": {
+   "result": "tried-holds",
+   "note": "Neither ERC-1271 selector is in the implementation's 19,615-byte code, and neither mint nor the proxy's upgradeTo calls one; a signer with real code has no second way in.",
+   "checks": ["no-1271", "no-1271-legacy"]
+  },
+  "unused-implementation": {
+   "result": "does-not-apply",
+   "note": "0xa8e7 is the proxy in use, not implementation code: its EIP-1967 slot names 0x3191, its owner is set, and 19 tokens are minted.",
+   "checks": []
+  },
+  "key-state": {
+   "result": "tried-holds",
+   "note": "The key is set and is the one the code checks: alternateSignerAddress() is 0x1baad9bfa20eb279d2e3f3e859e3ae9dde666c52 with no code, and the proxy's upgradeTo compares ecrecover with that same literal.",
+   "checks": ["alt", "alt-code", "upgrade-const"]
+  },
+  "setter": {
+   "result": "tried-holds",
+   "note": "setAltSigner does replace the alternate signer and is onlyOwner, and the owner 0x1445...869e has no code and nonce 4, so it can call; upgradeTo does upgrade and is sent by that same owner with the fixed key's signature, which exists as an account with no code.",
+   "checks": ["set-alt", "owner", "owner-code", "owner-nonce", "upgrade-key", "upgrade-sender"]
+  },
+  "path-closed": {
+   "result": "tried-holds",
+   "note": "The mint is open at the block: with version 0, buyAmount 1 and a zero price the call passes the supply, amount, version and price gates and fails only inside the signature check; init cannot run again, so the owner and alternate signer change only through their setters.",
+   "checks": ["mint-live", "version", "init-locked"]
+  },
+  "direct-path": {
+   "result": "tried-holds",
+   "note": "There is no unsigned mint: _mintRandom is internal and the source calls it only from mint and mintAllow, both of which recover and check a signature first; the upgrade has no second path either.",
+   "checks": ["mint-internal", "recover-mint", "recover-allow"]
+  },
+  "rechecked-later": {
+   "result": "does-not-apply",
+   "note": "Every signature here is checked in the same call that uses it: mint and mintAllow recover and mint in one call, and upgradeTo takes its signature as an argument and upgrades in the same call; no party holds a signature checked later on chain.",
+   "checks": []
+  },
+  "taken-back": {
+   "result": "does-not-apply",
+   "note": "This is a migration notice, not a rated PQ-15 signature finding; no other party holds a signature this contract checks later.",
+   "checks": []
+  },
+  "wrong-code": {
+   "result": "tried-holds",
+   "note": "The card reads the code that runs: the EIP-1967 slot holds 0x3191, whose verified source has mint, mintAllow and the signer check, and the proxy's own verified source has upgradeTo; the upgrade key's literal is in the proxy's runtime code.",
+   "checks": ["impl-slot", "proxy-code", "upgrade-const"]
+  },
+  "value-whose": {
+   "result": "does-not-apply",
+   "note": "The card states $0 held and names no owner for it, so nothing is misattributed and no copy's value is counted in the figure.",
+   "checks": []
+  },
+  "children": {
+   "result": "does-not-apply",
+   "note": "The mint code is in the implementation the proxy delegates to, which the card's checks read, and the upgrade code is in the proxy itself; nothing that matters sits in another contract the card ignores.",
+   "checks": []
+  },
+  "gas": {
+   "result": "does-not-apply",
+   "note": "The card is a signer notice, not a gas finding: the recovery uses Solidity's ecrecover and no gas amount is fixed anywhere on the path.",
+   "checks": []
+  },
+  "breaks-by-itself": {
+   "result": "tried-holds",
+   "note": "At the block both signers, the owner 0x1445...869e and the alternate signer 0x1baa...6c52, hold no code, so under EIP-8151 alone every recovery still returns them; no gas amount is fixed, so nothing fails with nobody migrating.",
+   "checks": ["owner-code", "alt-code"]
+  }
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {
+   "id": "impl-slot",
+   "storage": "0xa8e7092e48de253077f4b0adcff102523551ad3a",
+   "slot": "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc",
+   "is": "0x0000000000000000000000003191c486a8caa79d1be3e694ef84e3c7c9c9d489",
+   "says": "the proxy's EIP-1967 implementation slot holds the verified implementation"
+  },
+  {
+   "id": "proxy-code",
+   "code": "0xa8e7092e48de253077f4b0adcff102523551ad3a",
+   "is": "contract",
+   "bytes": 1608,
+   "says": "this address is a 1,608-byte contract, the collection's proxy"
+  },
+  {
+   "id": "upgrade-const",
+   "bytecode": "0xa8e7092e48de253077f4b0adcff102523551ad3a",
+   "has": "1baad9bfa20eb279d2e3f3e859e3ae9dde666c52",
+   "says": "the upgrade key's address is a literal in the proxy's runtime code"
+  },
+  {
+   "id": "upgrade-key",
+   "source": "0xa8e7092e48de253077f4b0adcff102523551ad3a",
+   "file": "DeadlyDucks.sol",
+   "lines": [433, 438],
+   "has": "require(ecrecover(hash, v, r, s) == 0x1BAAd9BFa20Eb279d2E3f3e859e3ae9ddE666c52);",
+   "says": "the proxy's upgradeTo needs a signature of the fixed alternate signer key"
+  },
+  {
+   "id": "upgrade-write",
+   "source": "0xa8e7092e48de253077f4b0adcff102523551ad3a",
+   "file": "DeadlyDucks.sol",
+   "lines": [426, 445],
+   "has": "StorageSlot.getAddressSlot(_IMPLEMENTATION_SLOT).value = newImplementation;",
+   "says": "upgradeTo writes the implementation slot, so the proxy is upgradeable"
+  },
+  {
+   "id": "upgrade-sender",
+   "source": "0xa8e7092e48de253077f4b0adcff102523551ad3a",
+   "file": "DeadlyDucks.sol",
+   "line": 434,
+   "has": "require(msg.sender == 0x1445050598d6Aeb9737787459DaA704e78A8869e);",
+   "says": "upgradeTo must be sent by the owner's account, a literal in the proxy"
+  },
+  {
+   "id": "valid-signer",
+   "source": "0x3191c486a8caa79d1be3e694ef84e3c7c9c9d489",
+   "file": "ERC721RandomizedCollectionV2.sol",
+   "lines": [1974, 1978],
+   "has": "signer == owner() || signer == alternateSignerAddress",
+   "says": "a recovered signer counts only as the owner or the stored alternate signer"
+  },
+  {
+   "id": "set-alt",
+   "source": "0x3191c486a8caa79d1be3e694ef84e3c7c9c9d489",
+   "file": "ERC721RandomizedCollectionV2.sol",
+   "lines": [1747, 1750],
+   "has": "alternateSignerAddress = alt;",
+   "says": "setAltSigner, owner only, replaces the stored alternate signer"
+  },
+  {
+   "id": "owner",
+   "call": "0xa8e7092e48de253077f4b0adcff102523551ad3a",
+   "fn": "owner()(address)",
+   "is": "0x1445050598d6aeb9737787459daa704e78a8869e",
+   "says": "the collection's owner at the block"
+  },
+  {
+   "id": "owner-code",
+   "code": "0x1445050598d6aeb9737787459daa704e78a8869e",
+   "is": "empty",
+   "says": "the owner's account holds no code at the block"
+  },
+  {
+   "id": "owner-nonce",
+   "nonce": "0x1445050598d6aeb9737787459daa704e78a8869e",
+   "is": 4,
+   "says": "the owner has sent four transactions, so its key is in use"
+  },
+  {
+   "id": "alt",
+   "call": "0xa8e7092e48de253077f4b0adcff102523551ad3a",
+   "fn": "alternateSignerAddress()(address)",
+   "is": "0x1baad9bfa20eb279d2e3f3e859e3ae9dde666c52",
+   "says": "the stored alternate signer at the block"
+  },
+  {
+   "id": "alt-code",
+   "code": "0x1baad9bfa20eb279d2e3f3e859e3ae9dde666c52",
+   "is": "empty",
+   "says": "the alternate signer's account holds no code at the block"
+  },
+  {
+   "id": "minted",
+   "call": "0xa8e7092e48de253077f4b0adcff102523551ad3a",
+   "fn": "totalMinted()(uint256)",
+   "is": 19,
+   "says": "19 tokens are minted at the block"
+  },
+  {
+   "id": "cap",
+   "call": "0xa8e7092e48de253077f4b0adcff102523551ad3a",
+   "fn": "maxSupply()(uint256)",
+   "is": 3333,
+   "says": "the supply cap is 3,333 tokens"
+  },
+  {
+   "id": "revealed",
+   "call": "0xa8e7092e48de253077f4b0adcff102523551ad3a",
+   "fn": "isRevealed()(bool)",
+   "is": false,
+   "says": "the collection is not revealed at the block"
+  },
+  {
+   "id": "version",
+   "call": "0xa8e7092e48de253077f4b0adcff102523551ad3a",
+   "fn": "getActiveVersion(address)(uint256)",
+   "args": ["0x1445050598d6aeb9737787459daa704e78a8869e"],
+   "is": 0,
+   "says": "the owner's active signature version is 0, the version a mint signature carries"
+  },
+  {
+   "id": "mint-live",
+   "call": "0xa8e7092e48de253077f4b0adcff102523551ad3a",
+   "fn": "mint(uint256,uint256,uint256,uint256[4],bytes)",
+   "args": [0, 0, 1, [0, 0, 1, 2], "0x0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"],
+   "from": "0x25b54d8fc7a9bd3c3f11a974981add1aee2611f8",
+   "reverts_with": "ECDSA: invalid signature 'v' value",
+   "says": "a mint with version 0 passes the supply, amount, version and price gates and fails only inside the signature check"
+  },
+  {
+   "id": "init-locked",
+   "call": "0xa8e7092e48de253077f4b0adcff102523551ad3a",
+   "fn": "init(bool[2],address[3],uint256[6],string[3])",
+   "args": [[false, false], ["0x0000000000000000000000000000000000000000", "0x0000000000000000000000000000000000000000", "0x0000000000000000000000000000000000000000"], [0, 0, 0, 0, 0, 0], ["", "", ""]],
+   "from": "0x25b54d8fc7a9bd3c3f11a974981add1aee2611f8",
+   "reverts_with": "Already has be initiated",
+   "says": "init cannot run again, so owner and alternate signer change only through their setters"
+  },
+  {
+   "id": "no-1271",
+   "bytecode": "0x3191c486a8caa79d1be3e694ef84e3c7c9c9d489",
+   "has": "1626ba7e",
+   "absent": true,
+   "says": "the implementation holds no ERC-1271 isValidSignature selector"
+  },
+  {
+   "id": "no-1271-legacy",
+   "bytecode": "0x3191c486a8caa79d1be3e694ef84e3c7c9c9d489",
+   "has": "20c13b0b",
+   "absent": true,
+   "says": "the implementation holds no legacy isValidSignature selector either"
+  },
+  {
+   "id": "bal",
+   "call": "0xca11bde05977b3631167028862be2a173976ca11",
+   "fn": "getEthBalance(address)(uint256)",
+   "args": ["0xa8e7092e48de253077f4b0adcff102523551ad3a"],
+   "is": 0,
+   "says": "the collection holds no ETH at the block"
+  },
+  {
+   "id": "mint-internal",
+   "source": "0x3191c486a8caa79d1be3e694ef84e3c7c9c9d489",
+   "file": "ERC721RandomizedCollectionV2.sol",
+   "lines": [2531, 2540],
+   "has": "function _mintRandom(address buyer, uint256 amount) internal",
+   "says": "the minting primitive is internal, so no unsigned external mint reaches it"
+  },
+  {
+   "id": "recover-mint",
+   "source": "0x3191c486a8caa79d1be3e694ef84e3c7c9c9d489",
+   "file": "ERC721RandomizedCollectionV2.sol",
+   "lines": [2376, 2377],
+   "has": "hash.recover(signature);",
+   "says": "mint recovers the signer with ECDSA and checks it"
+  },
+  {
+   "id": "recover-allow",
+   "source": "0x3191c486a8caa79d1be3e694ef84e3c7c9c9d489",
+   "file": "ERC721RandomizedCollectionV2.sol",
+   "lines": [2302, 2303],
+   "has": "hash.recover(signature);",
+   "says": "mintAllow recovers the signer with ECDSA and checks it"
+  }
+ ]
+}
