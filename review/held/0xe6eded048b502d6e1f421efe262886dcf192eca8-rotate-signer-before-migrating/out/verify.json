@@ -1,0 +1,12 @@
+{
+ "verdict": "accept",
+ "class": "",
+ "reason": "All claims hold: source 140-144/180/197/242-246 shows the stored trustedSigner ECDSA path, no ERC-1271 twin, and all ten node reads at 26438999 (signer codeless, governor live, unpaused) are ok.",
+ "notes": [
+  "The EIP-7702 delegation carve-out in the notes rests on the study's EIP-8151 semantics (rules.md PQ-17), consistent with the pattern definition; no local check contradicts it.",
+  "Open questions (who holds the signer key, whether the protocol's first router serves the same stock methods) are properly recorded in the card and keep it a candidate; none blocks."
+ ],
+ "claims": "890badc722fc09c6066236d4f6d7cb8fa2c25f11d3c00fa5917c9e4b67e3dc6e",
+ "model": "another model, from --prepare",
+ "at": "2026-12-14T08:40:03Z"
+}

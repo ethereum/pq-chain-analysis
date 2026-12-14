@@ -142,7 +142,8 @@ checks:
   storage: '0x316dffe3df247ef6a334854d9a92d841a7e329fd'
   slot: '0xa16a46d94261c7517cc8ff89f61c0ce93598e3c849801011dee649a6a557d102'
   is: '0x62696e616e636520616c70686120636c6f75642077616c6c6574000000000034'
-  says: the contract's stored signing-domain name is 'binance alpha cloud wallet'
+  says: 'the contract''s stored signing-domain name reads ''binance alpha cloud wallet'' on chain: the team the
+    card names is the contract''s own naming'
   for:
   - project
 - id: upgrade-path
@@ -171,7 +172,7 @@ reviews:
   date: 2026-12-14
   by: ai-assisted
   verdict: confirmed
-  note: agree, no objection
+  note: agree, no objection (the card was edited after this answer)
 - who: reader-80, the reader who settled the row
   date: 2026-12-14
   by: ai-assisted
@@ -185,17 +186,19 @@ reviews:
     from rotate-signer-before-migrating to signer-upgrade-only on that disproof of the row''s own mechanism. PQ-17,
     INFORMATIONAL (the row was LOW): the gate is proven behaviorally - the same claim call reverts InvalidSignature(recovered)
     and succeeds once a storage override flags the recovered address; under EIP-8151 a code-carrying signer recovers
-    to 0x0, whose flag reads 0 on chain. project=binance from the contract''s own stored EIP-712 domain name (a
-    chain read). Open, not blocking: who holds the flagged signing EOA''s key (codeless, nonce 0) is not established
-    - the notice holds whoever it is, since no call can re-key; the second address running this implementation code
-    is the lead''s copy hunt. Refuter agreed with no objections (13 attempts, 7 re-run checks); reader settled from
-    the sheet.'
+    to 0x0, whose flag reads 0 on chain. project=binance from the contract''s own stored signing-domain name read
+    on chain (the facts block binds it to the domain-name check, per the gate''s team-name rule). Open, not blocking:
+    who holds the flagged signing EOA''s key (codeless, nonce 0) is not established - the notice holds whoever it
+    is, since no call can re-key; the second address running this implementation code is the lead''s copy hunt.
+    Re-settled after the gate''s refusal: the domain-name check now says the team naming in the 5-to-140-character
+    form the tool asks. Refuter agreed with no objections (13 attempts, 7 re-run checks); reader settled from the
+    sheet.'
 - who: "reader-80"
   date: 2026-12-14
   by: ai-assisted
   verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: Every claim is check-backed: unflagged signatures revert InvalidSignature, the same call pays once the flag slot is set, the signer is an uncoded nonce-0 EOA, and an admin-role upgrade succeeded."
-  claims: "f5875f3aa0caf1348319015c66e56dc18bce9554f000ac9d021ae41a236d1b2f"
+  note: "tools/verify_card.py, another model, from --prepare: Paired eth_calls settle the gate: unflagged recovery reverts InvalidSignature, flagging the recovered address's slot makes the same claim pay; real claim tx, trace, and upgrade tx settle the rest."
+  claims: "c24a0aac74114c382767775a4aa00dabb828851124d0b509c7c99ad4c9123c59"
 related: []
 ---
 
