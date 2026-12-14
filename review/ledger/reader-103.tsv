@@ -1,0 +1,134 @@
+at	key	who	step	outcome	detail
+2026-12-14T12:39:29Z	signed-shortcut-lost|0xf03a896c67e2600a80c81019f7200a1bfcdbb198	reader-103	take		
+2026-12-14T12:39:29Z	signed-shortcut-lost|0xf056374dd1201fdddc00a54ad92f68e48580c83c	reader-103	take		
+2026-12-14T12:39:29Z	signed-shortcut-lost|0xf235c1b8fd0d7f8b52a80a6e3e5906f26fb32ae7	reader-103	take		
+2026-12-14T12:39:29Z	signed-shortcut-lost|0xf26546ee9562ed60f680c747f28a6ae67a805c90	reader-103	take		
+2026-12-14T12:39:29Z	signed-shortcut-lost|0xf2f3bd7ca5746c5fac518f67d1be87805a2be82a	reader-103	take		
+2026-12-14T12:39:29Z	signed-shortcut-lost|0xf350c42c5f078f83641ebfdb3ac51c50635a7c87	reader-103	take		
+2026-12-14T12:39:29Z	signed-shortcut-lost|0xf431263dd7bc0a5b49a43b2fbbc77129e7220349	reader-103	take		
+2026-12-14T12:39:29Z	signed-shortcut-lost|0xf54342d2aa95f6f6afd2535bfafe98a233e201ab	reader-103	take		
+2026-12-14T12:39:29Z	signed-shortcut-lost|0xf55883dd469847c8f2be3f9270ccbf94ed2c6750	reader-103	take		
+2026-12-14T12:39:29Z	signed-shortcut-lost|0xf5e3077173e4c21df78d8712c41c8daea9040481	reader-103	take		
+2026-12-14T12:39:29Z	signed-shortcut-lost|0xf7990a93d7053183da8edd4b8ed44693a3ae5872	reader-103	take		
+2026-12-14T12:39:29Z	signed-shortcut-lost|0xf7f9ef1ce4f496413a490e3925ac4a5f3570503b	reader-103	take		
+2026-12-14T12:39:29Z	signed-shortcut-lost|0xf844b65cda0630b8aba4d092ebfec0a82b317384	reader-103	take		
+2026-12-14T12:39:29Z	signed-shortcut-lost|0xf9162a5e5587872e10f7d93fdcef43741eb39a34	reader-103	take		
+2026-12-14T12:39:29Z	signed-shortcut-lost|0xf92a583ae0241c1924cf5a039555d18ec9082d5c	reader-103	take		
+2026-12-14T12:39:29Z	signed-shortcut-lost|0xfa55129abc65a3ca0649d91f00df0a954fd722b4	reader-103	take		
+2026-12-14T12:39:29Z	signed-shortcut-lost|0xfb2e7b73e28f48cfd27a6bb0d8ea633c581cd739	reader-103	take		
+2026-12-14T12:39:29Z	signed-shortcut-lost|0xfb483696e9885de7a4d205fb8faf6ab972af4181	reader-103	take		
+2026-12-14T12:39:29Z	signed-shortcut-lost|0xfc31d6227e8b9341bdbf781b58c87c1ccff7ff2b	reader-103	take		
+2026-12-14T12:39:29Z	signed-shortcut-lost|0xfd1c0e6f02f71842b6fff7cdc7a017ee1fd3cdac	reader-103	take		
+2026-12-14T12:39:29Z	signed-shortcut-lost|0xfd8dae8824a5c056a02a03226f23a8faa40be5c9	reader-103	take		
+2026-12-14T12:39:29Z	signed-shortcut-lost|0xfe00627b8e2319202ff4531eac8b6a6393e6a64c	reader-103	take		
+2026-12-14T12:39:29Z	signed-shortcut-lost|0xfe55fd115cc33af63afcc22b8ce7029b9d59dc98	reader-103	take		
+2026-12-14T12:39:29Z	signed-shortcut-lost|0xfe72397935d0ac9687d3a1375d2280403e85250f	reader-103	take		
+2026-12-14T12:39:29Z	signed-shortcut-lost|0xff4245b8fd43f75476608a94768ebb29bb678c2c	reader-103	take		
+2026-12-14T12:52:39Z	signed-shortcut-lost|0xf056374dd1201fdddc00a54ad92f68e48580c83c	a-f056374d	author	question	a check cannot settle it
+2026-12-14T12:53:47Z	signed-shortcut-lost|0xf03a896c67e2600a80c81019f7200a1bfcdbb198	a-f03a896c	author	finding	confirmed INFORMATIONAL PQ-19 as liquiditygaugev6-f03a896c-signed-shortcut-lost
+2026-12-14T12:54:49Z	signed-shortcut-lost|0xf235c1b8fd0d7f8b52a80a6e3e5906f26fb32ae7	a-f235c1b8	author	finding	confirmed INFORMATIONAL PQ-19 as liquiditygaugev6-f235c1b8-signed-shortcut-lost
+2026-12-14T12:56:42Z	signed-shortcut-lost|0xf26546ee9562ed60f680c747f28a6ae67a805c90	a-f26546ee	author	finding	confirmed INFORMATIONAL PQ-19 as stakingpoolv2-f26546ee-signed-shortcut-lost
+2026-12-14T12:57:42Z	signed-shortcut-lost|0xf2f3bd7ca5746c5fac518f67d1be87805a2be82a	a-f2f3bd7c	author	finding	confirmed INFORMATIONAL PQ-19 as dummyerc20-f2f3bd7c-signed-shortcut-lost
+2026-12-14T12:58:52Z	signed-shortcut-lost|0xf350c42c5f078f83641ebfdb3ac51c50635a7c87	a-f350c42c	author	not-affected	not-affected
+2026-12-14T13:00:38Z	signed-shortcut-lost|0xf431263dd7bc0a5b49a43b2fbbc77129e7220349	a-f431263d	author	finding	confirmed INFORMATIONAL PQ-19 as liquiditygaugev6-f431263d-signed-shortcut-lost
+2026-12-14T13:02:15Z	signed-shortcut-lost|0xf54342d2aa95f6f6afd2535bfafe98a233e201ab	a-f54342d2	author	finding	confirmed INFORMATIONAL PQ-19 as liquiditygaugev6-f54342d2-signed-shortcut-lost
+2026-12-14T13:03:16Z	signed-shortcut-lost|0xf55883dd469847c8f2be3f9270ccbf94ed2c6750	a-f55883dd	author	finding	confirmed INFORMATIONAL PQ-19 as liquiditygaugev6-f55883dd-signed-shortcut-lost
+2026-12-14T13:04:27Z	signed-shortcut-lost|0xf5e3077173e4c21df78d8712c41c8daea9040481	a-f5e30771	author	finding	confirmed INFORMATIONAL PQ-19 as liquiditygaugev6-f5e30771-signed-shortcut-lost
+2026-12-14T13:05:12Z	signed-shortcut-lost|0xf7990a93d7053183da8edd4b8ed44693a3ae5872	a-f7990a93	author	not-affected	not-affected
+2026-12-14T13:07:02Z	signed-shortcut-lost|0xf7f9ef1ce4f496413a490e3925ac4a5f3570503b	a-f7f9ef1c	author	finding	confirmed INFORMATIONAL PQ-19 as liquiditygaugev6-f7f9ef1c-signed-shortcut-lost
+2026-12-14T13:08:13Z	signed-shortcut-lost|0xf844b65cda0630b8aba4d092ebfec0a82b317384	a-f844b65c	author	finding	candidate INFORMATIONAL PQ-19 as contract-f844b65c-signed-shortcut-lost
+2026-12-14T13:10:04Z	signed-shortcut-lost|0xf9162a5e5587872e10f7d93fdcef43741eb39a34	a-f9162a5e	author	finding	candidate INFORMATIONAL PQ-19 as contract-f9162a5e-signed-shortcut-lost
+2026-12-14T13:11:30Z	signed-shortcut-lost|0xf92a583ae0241c1924cf5a039555d18ec9082d5c	a-f92a583a	author	finding	confirmed INFORMATIONAL PQ-19 as curvetwocryptooptimized-f92a583a-signed-shortcut-lost
+2026-12-14T13:12:56Z	signed-shortcut-lost|0xfa55129abc65a3ca0649d91f00df0a954fd722b4	a-fa55129a	author	finding	confirmed INFORMATIONAL PQ-19 as liquiditygaugev6-fa55129a-signed-shortcut-lost
+2026-12-14T13:24:01Z	signed-shortcut-lost|0xfb2e7b73e28f48cfd27a6bb0d8ea633c581cd739	a-fb2e7b73	author	finding	confirmed INFORMATIONAL PQ-19 as liquiditygaugev6-fb2e7b73-signed-shortcut-lost
+2026-12-14T13:25:03Z	signed-shortcut-lost|0xfb483696e9885de7a4d205fb8faf6ab972af4181	a-fb483696	author	finding	candidate INFORMATIONAL PQ-19 as contract-fb483696-signed-shortcut-lost
+2026-12-14T13:26:19Z	signed-shortcut-lost|0xfc31d6227e8b9341bdbf781b58c87c1ccff7ff2b	a-fc31d622	author	finding	confirmed INFORMATIONAL PQ-19 as liquiditygaugev6-fc31d622-signed-shortcut-lost
+2026-12-14T13:27:01Z	signed-shortcut-lost|0xfd1c0e6f02f71842b6fff7cdc7a017ee1fd3cdac	a-fd1c0e6f	author	not-affected	not-affected
+2026-12-14T13:28:28Z	signed-shortcut-lost|0xfd8dae8824a5c056a02a03226f23a8faa40be5c9	a-fd8dae88	author	finding	confirmed INFORMATIONAL PQ-19 as liquiditygaugev6-fd8dae88-signed-shortcut-lost
+2026-12-14T13:29:28Z	signed-shortcut-lost|0xfe00627b8e2319202ff4531eac8b6a6393e6a64c	a-fe00627b	author	finding	confirmed INFORMATIONAL PQ-19 as ara-fe00627b-signed-shortcut-lost
+2026-12-14T13:30:23Z	signed-shortcut-lost|0xfe55fd115cc33af63afcc22b8ce7029b9d59dc98	a-fe55fd11	author	not-affected	not-affected
+2026-12-14T13:31:11Z	signed-shortcut-lost|0xfe72397935d0ac9687d3a1375d2280403e85250f	a-fe723979	author	not-affected	not-affected
+2026-12-14T13:32:47Z	signed-shortcut-lost|0xff4245b8fd43f75476608a94768ebb29bb678c2c	a-ff4245b8	author	finding	confirmed INFORMATIONAL PQ-19 as yokaimasksethereum-ff4245b8-signed-shortcut-lost
+2026-12-14T13:33:23Z	signed-shortcut-lost|0xf235c1b8fd0d7f8b52a80a6e3e5906f26fb32ae7	a-f235c1b8	author	finding	confirmed INFORMATIONAL PQ-19 as liquiditygaugev6-f235c1b8-signed-shortcut-lost
+2026-12-14T13:35:55Z	signed-shortcut-lost|0xf844b65cda0630b8aba4d092ebfec0a82b317384	a-f844b65c	author	finding	candidate INFORMATIONAL PQ-19 as nftstrategy-f844b65c-signed-shortcut-lost
+2026-12-14T13:36:59Z	signed-shortcut-lost|0xf056374dd1201fdddc00a54ad92f68e48580c83c	r-f056374d	refuter	agree	a check cannot settle it
+2026-12-14T13:38:04Z	signed-shortcut-lost|0xf03a896c67e2600a80c81019f7200a1bfcdbb198	r-f03a896c	refuter	agree	
+2026-12-14T13:38:21Z	signed-shortcut-lost|0xf056374dd1201fdddc00a54ad92f68e48580c83c	reader-103	reader	question	Not settled here; released unsettled.
+2026-12-14T13:39:43Z	signed-shortcut-lost|0xf235c1b8fd0d7f8b52a80a6e3e5906f26fb32ae7	r-f235c1b8	refuter	agree	
+2026-12-14T13:40:24Z	signed-shortcut-lost|0xf26546ee9562ed60f680c747f28a6ae67a805c90	r-f26546ee	refuter	agree	
+2026-12-14T13:42:06Z	signed-shortcut-lost|0xf2f3bd7ca5746c5fac518f67d1be87805a2be82a	r-f2f3bd7c	refuter	agree	
+2026-12-14T13:43:18Z	signed-shortcut-lost|0xf350c42c5f078f83641ebfdb3ac51c50635a7c87	r-f350c42c	refuter	agree	
+2026-12-14T13:44:54Z	signed-shortcut-lost|0xf431263dd7bc0a5b49a43b2fbbc77129e7220349	r-f431263d	refuter	agree	
+2026-12-14T13:44:59Z	signed-shortcut-lost|0xf54342d2aa95f6f6afd2535bfafe98a233e201ab	r-f54342d2	refuter	agree	
+2026-12-14T13:46:26Z	signed-shortcut-lost|0xf5e3077173e4c21df78d8712c41c8daea9040481	r-f5e30771	refuter	agree	
+2026-12-14T13:46:33Z	signed-shortcut-lost|0xf55883dd469847c8f2be3f9270ccbf94ed2c6750	r-f55883dd	refuter	agree	
+2026-12-14T13:48:07Z	signed-shortcut-lost|0xf7990a93d7053183da8edd4b8ed44693a3ae5872	r-f7990a93	refuter	agree	
+2026-12-14T13:49:32Z	signed-shortcut-lost|0xf7f9ef1ce4f496413a490e3925ac4a5f3570503b	r-f7f9ef1c	refuter	agree	
+2026-12-14T13:51:49Z	signed-shortcut-lost|0xf9162a5e5587872e10f7d93fdcef43741eb39a34	r-f9162a5e	refuter	agree	
+2026-12-14T13:52:20Z	signed-shortcut-lost|0xf844b65cda0630b8aba4d092ebfec0a82b317384	r-f844b65c	refuter	agree	
+2026-12-14T13:53:59Z	signed-shortcut-lost|0xf92a583ae0241c1924cf5a039555d18ec9082d5c	r-f92a583a	refuter	agree	
+2026-12-14T13:54:02Z	signed-shortcut-lost|0xfa55129abc65a3ca0649d91f00df0a954fd722b4	r-fa55129a	refuter	agree	
+2026-12-14T13:55:28Z	signed-shortcut-lost|0xfb2e7b73e28f48cfd27a6bb0d8ea633c581cd739	r-fb2e7b73	refuter	agree	
+2026-12-14T13:56:14Z	signed-shortcut-lost|0xfb483696e9885de7a4d205fb8faf6ab972af4181	r-fb483696	refuter	agree	
+2026-12-14T13:57:42Z	signed-shortcut-lost|0xfd1c0e6f02f71842b6fff7cdc7a017ee1fd3cdac	r-fd1c0e6f	refuter	agree	
+2026-12-14T13:57:58Z	signed-shortcut-lost|0xfc31d6227e8b9341bdbf781b58c87c1ccff7ff2b	r-fc31d622	refuter	agree	
+2026-12-14T13:59:24Z	signed-shortcut-lost|0xfd8dae8824a5c056a02a03226f23a8faa40be5c9	r-fd8dae88	refuter	agree	
+2026-12-14T13:59:49Z	signed-shortcut-lost|0xfe00627b8e2319202ff4531eac8b6a6393e6a64c	r-fe00627b	refuter	agree	
+2026-12-14T14:01:40Z	signed-shortcut-lost|0xfe55fd115cc33af63afcc22b8ce7029b9d59dc98	r-fe55fd11	refuter	agree	
+2026-12-14T14:02:23Z	signed-shortcut-lost|0xfe72397935d0ac9687d3a1375d2280403e85250f	r-fe723979	refuter	agree	
+2026-12-14T14:04:28Z	signed-shortcut-lost|0xff4245b8fd43f75476608a94768ebb29bb678c2c	r-ff4245b8	refuter	agree	
+2026-12-14T14:05:26Z	signed-shortcut-lost|0xf350c42c5f078f83641ebfdb3ac51c50635a7c87	r-f350c42c-2	refuter	agree	
+2026-12-14T14:06:57Z	signed-shortcut-lost|0xf7990a93d7053183da8edd4b8ed44693a3ae5872	r-f7990a93-2	refuter	agree	
+2026-12-14T14:07:05Z	signed-shortcut-lost|0xfd1c0e6f02f71842b6fff7cdc7a017ee1fd3cdac	r-fd1c0e6f-2	refuter	agree	
+2026-12-14T14:08:14Z	signed-shortcut-lost|0xfe55fd115cc33af63afcc22b8ce7029b9d59dc98	r-fe55fd11-2	refuter	agree	
+2026-12-14T14:09:01Z	signed-shortcut-lost|0xfe72397935d0ac9687d3a1375d2280403e85250f	r-fe723979-2	refuter	agree	
+2026-12-14T14:09:18Z	signed-shortcut-lost|0xf350c42c5f078f83641ebfdb3ac51c50635a7c87	reader-103	reader	removed	Not affected: the executor requires an attesting node's account to hold no code (an EIP-7702 delegation included) before its one ecrecover, so EIP-8151 changes nothing it accepts; the recovery gets all remaining gas. Two refuters agreed.
+2026-12-14T14:09:18Z	signed-shortcut-lost|0xf7990a93d7053183da8edd4b8ed44693a3ae5872	reader-103	reader	removed	Not affected: AaveV3ATokenManagerAdaptor inherits only BaseAdaptor and AaveV3AccountHelper and recovers no signature; solmate's permit is compiled only into contracts that inherit ERC20, and the runtime has no permit, DOMAIN_SEPARATOR or nonces selector. Two refuters agreed.
+2026-12-14T14:09:19Z	signed-shortcut-lost|0xfd1c0e6f02f71842b6fff7cdc7a017ee1fd3cdac	reader-103	reader	removed	Not affected: SiloLinearPoolFactory recovers no signature; the only ecrecover in its source is the permit of the pools it deploys at their own addresses, and its runtime has no permit selector. Two refuters agreed.
+2026-12-14T14:09:19Z	signed-shortcut-lost|0xfe55fd115cc33af63afcc22b8ce7029b9d59dc98	reader-103	reader	removed	Not affected: neither PlatformFactory nor the Platform it deploys inherits solmate's ERC20; the runtime has no permit, DOMAIN_SEPARATOR, permit typehash or ERC-1271 selector. Two refuters agreed.
+2026-12-14T14:09:20Z	signed-shortcut-lost|0xfe72397935d0ac9687d3a1375d2280403e85250f	reader-103	reader	removed	Not affected: the PrismAsset implementation, initializers disabled at deploy, no supply and no modules, so permit moves nothing and delegateBySig is closed for good; its factory's assetCount() is 0, so no clone runs its code. Two refuters agreed.
+2026-12-14T14:20:22Z	signed-shortcut-lost|0xf03a896c67e2600a80c81019f7200a1bfcdbb198	reader-103	reader	re-rated	Re-rated from LOW to INFORMATIONAL PQ-19 (confirmed): Curve gauge holders whose accounts take real code lose permit. The refuter agreed and the card check accepted.
+2026-12-14T14:20:22Z	signed-shortcut-lost|0xf235c1b8fd0d7f8b52a80a6e3e5906f26fb32ae7	reader-103	reader	re-rated	Re-rated from LOW to INFORMATIONAL PQ-19 (confirmed): Gauge token permit fails for holders whose accounts take real code. The refuter agreed and the card check accepted.
+2026-12-14T14:20:23Z	signed-shortcut-lost|0xf26546ee9562ed60f680c747f28a6ae67a805c90	reader-103	reader	re-rated	Re-rated from LOW to INFORMATIONAL PQ-19 (confirmed): Stakers lose signed vote delegation if their accounts move to real code. The refuter agreed and the card check accepted.
+2026-12-14T14:20:24Z	signed-shortcut-lost|0xf2f3bd7ca5746c5fac518f67d1be87805a2be82a	reader-103	reader	re-rated	Re-rated from LOW to INFORMATIONAL PQ-19 (confirmed): DummyERC20 relayed calls stop for holders that move to real code. The refuter agreed and the card check accepted.
+2026-12-14T14:20:24Z	signed-shortcut-lost|0xf431263dd7bc0a5b49a43b2fbbc77129e7220349	reader-103	reader	re-rated	Re-rated from LOW to INFORMATIONAL PQ-19 (confirmed): Gauge token permit stops working for holders whose accounts take real code. The refuter agreed and the card check accepted.
+2026-12-14T14:20:25Z	signed-shortcut-lost|0xf54342d2aa95f6f6afd2535bfafe98a233e201ab	reader-103	reader	re-rated	Re-rated from LOW to INFORMATIONAL PQ-19 (confirmed): Gauge token holders whose accounts take real code lose permit approvals. The refuter agreed and the card check accepted.
+2026-12-14T14:20:25Z	signed-shortcut-lost|0xf55883dd469847c8f2be3f9270ccbf94ed2c6750	reader-103	reader	re-rated	Re-rated from LOW to INFORMATIONAL PQ-19 (confirmed): Gauge deposit holders lose permit when their accounts take real code. The refuter agreed and the card check accepted.
+2026-12-14T14:20:26Z	signed-shortcut-lost|0xf5e3077173e4c21df78d8712c41c8daea9040481	reader-103	reader	re-rated	Re-rated from LOW to INFORMATIONAL PQ-19 (confirmed): Gauge token holders lose permit when their accounts take real code. The refuter agreed and the card check accepted.
+2026-12-14T14:20:27Z	signed-shortcut-lost|0xf7f9ef1ce4f496413a490e3925ac4a5f3570503b	reader-103	reader	re-rated	Re-rated from LOW to INFORMATIONAL PQ-19 (confirmed): Gauge holders whose accounts take real code lose permit; approve still works. The refuter agreed and the card check accepted.
+2026-12-14T14:20:27Z	signed-shortcut-lost|0xf9162a5e5587872e10f7d93fdcef43741eb39a34	reader-103	reader	re-rated	Re-rated from LOW to INFORMATIONAL PQ-19 (candidate): Token holders whose accounts take real code lose permit; approve still works. The refuter agreed and the card check accepted.
+2026-12-14T14:20:28Z	signed-shortcut-lost|0xf92a583ae0241c1924cf5a039555d18ec9082d5c	reader-103	reader	re-rated	Re-rated from LOW to INFORMATIONAL PQ-19 (confirmed): LP holders whose accounts take real code lose this pool's permit. The refuter agreed and the card check accepted.
+2026-12-14T14:20:28Z	signed-shortcut-lost|0xfa55129abc65a3ca0649d91f00df0a954fd722b4	reader-103	reader	re-rated	Re-rated from LOW to INFORMATIONAL PQ-19 (confirmed): Gauge token holders moving to real code lose permit; approve still works. The refuter agreed and the card check accepted.
+2026-12-14T14:20:29Z	signed-shortcut-lost|0xfb2e7b73e28f48cfd27a6bb0d8ea633c581cd739	reader-103	reader	re-rated	Re-rated from LOW to INFORMATIONAL PQ-19 (confirmed): Gauge token permits stop for holders whose accounts take real code. The refuter agreed and the card check accepted.
+2026-12-14T14:20:29Z	signed-shortcut-lost|0xfc31d6227e8b9341bdbf781b58c87c1ccff7ff2b	reader-103	reader	re-rated	Re-rated from LOW to INFORMATIONAL PQ-19 (confirmed): Gauge token holders moving to real code lose permit; approve still works. The refuter agreed and the card check accepted.
+2026-12-14T14:20:30Z	signed-shortcut-lost|0xfd8dae8824a5c056a02a03226f23a8faa40be5c9	reader-103	reader	re-rated	Re-rated from LOW to INFORMATIONAL PQ-19 (confirmed): Curve gauge permit stops working for holders whose accounts take real code. The refuter agreed and the card check accepted.
+2026-12-14T14:20:31Z	signed-shortcut-lost|0xfe00627b8e2319202ff4531eac8b6a6393e6a64c	reader-103	reader	re-rated	Re-rated from LOW to INFORMATIONAL PQ-19 (confirmed): ARA NFT signers lose relayed calls if their accounts take real code. The refuter agreed and the card check accepted.
+2026-12-14T14:20:31Z	signed-shortcut-lost|0xff4245b8fd43f75476608a94768ebb29bb678c2c	reader-103	reader	re-rated	Re-rated from LOW to INFORMATIONAL PQ-19 (confirmed): Yokai Masks holders with real code lose signed relayed transfers. The refuter agreed and the card check accepted.
+2026-12-14T14:20:59Z	signed-shortcut-lost|0xf350c42c5f078f83641ebfdb3ac51c50635a7c87	reader-103	file	removed	triage/eip-8151-signed-shortcut-lost.md
+2026-12-14T14:21:16Z	signed-shortcut-lost|0xf03a896c67e2600a80c81019f7200a1bfcdbb198	reader-103	file	re-rated	findings/liquiditygaugev6-f03a896c-signed-shortcut-lost.md
+2026-12-14T14:21:16Z	signed-shortcut-lost|0xf235c1b8fd0d7f8b52a80a6e3e5906f26fb32ae7	reader-103	file	re-rated	findings/liquiditygaugev6-f235c1b8-signed-shortcut-lost.md
+2026-12-14T14:21:16Z	signed-shortcut-lost|0xf7990a93d7053183da8edd4b8ed44693a3ae5872	reader-103	file	removed	
+2026-12-14T14:21:16Z	signed-shortcut-lost|0xfd1c0e6f02f71842b6fff7cdc7a017ee1fd3cdac	reader-103	file	removed	
+2026-12-14T14:21:16Z	signed-shortcut-lost|0xfe55fd115cc33af63afcc22b8ce7029b9d59dc98	reader-103	file	removed	
+2026-12-14T14:21:16Z	signed-shortcut-lost|0xfe72397935d0ac9687d3a1375d2280403e85250f	reader-103	file	removed	findings/prismasset-fe723979-signed-shortcut-lost.md
+2026-12-14T14:21:33Z	signed-shortcut-lost|0xf26546ee9562ed60f680c747f28a6ae67a805c90	reader-103	file	re-rated	findings/stakingpoolv2-f26546ee-signed-shortcut-lost.md
+2026-12-14T14:21:37Z	signed-shortcut-lost|0xf2f3bd7ca5746c5fac518f67d1be87805a2be82a	reader-103	file	re-rated	findings/dummyerc20-f2f3bd7c-signed-shortcut-lost.md
+2026-12-14T14:21:42Z	signed-shortcut-lost|0xf431263dd7bc0a5b49a43b2fbbc77129e7220349	reader-103	file	re-rated	findings/liquiditygaugev6-f431263d-signed-shortcut-lost.md
+2026-12-14T14:21:46Z	signed-shortcut-lost|0xf54342d2aa95f6f6afd2535bfafe98a233e201ab	reader-103	file	re-rated	findings/liquiditygaugev6-f54342d2-signed-shortcut-lost.md
+2026-12-14T14:21:50Z	signed-shortcut-lost|0xf55883dd469847c8f2be3f9270ccbf94ed2c6750	reader-103	file	re-rated	findings/liquiditygaugev6-f55883dd-signed-shortcut-lost.md
+2026-12-14T14:21:55Z	signed-shortcut-lost|0xf5e3077173e4c21df78d8712c41c8daea9040481	reader-103	file	re-rated	findings/liquiditygaugev6-f5e30771-signed-shortcut-lost.md
+2026-12-14T14:21:59Z	signed-shortcut-lost|0xf7f9ef1ce4f496413a490e3925ac4a5f3570503b	reader-103	file	re-rated	findings/liquiditygaugev6-f7f9ef1c-signed-shortcut-lost.md
+2026-12-14T14:22:04Z	signed-shortcut-lost|0xf9162a5e5587872e10f7d93fdcef43741eb39a34	reader-103	file	re-rated	findings/contract-f9162a5e-signed-shortcut-lost.md
+2026-12-14T14:22:08Z	signed-shortcut-lost|0xf92a583ae0241c1924cf5a039555d18ec9082d5c	reader-103	file	re-rated	findings/curvetwocryptooptimized-f92a583a-signed-shortcut-lost.md
+2026-12-14T14:22:13Z	signed-shortcut-lost|0xfa55129abc65a3ca0649d91f00df0a954fd722b4	reader-103	file	re-rated	findings/liquiditygaugev6-fa55129a-signed-shortcut-lost.md
+2026-12-14T14:22:17Z	signed-shortcut-lost|0xfb2e7b73e28f48cfd27a6bb0d8ea633c581cd739	reader-103	file	re-rated	findings/liquiditygaugev6-fb2e7b73-signed-shortcut-lost.md
+2026-12-14T14:22:33Z	signed-shortcut-lost|0xfc31d6227e8b9341bdbf781b58c87c1ccff7ff2b	reader-103	file	re-rated	findings/liquiditygaugev6-fc31d622-signed-shortcut-lost.md
+2026-12-14T14:22:38Z	signed-shortcut-lost|0xfd8dae8824a5c056a02a03226f23a8faa40be5c9	reader-103	file	re-rated	findings/liquiditygaugev6-fd8dae88-signed-shortcut-lost.md
+2026-12-14T14:24:08Z	signed-shortcut-lost|0xfe00627b8e2319202ff4531eac8b6a6393e6a64c	reader-103	file	re-rated	findings/ara-fe00627b-signed-shortcut-lost.md
+2026-12-14T14:24:08Z	signed-shortcut-lost|0xff4245b8fd43f75476608a94768ebb29bb678c2c	reader-103	file	re-rated	findings/yokaimasksethereum-ff4245b8-signed-shortcut-lost.md
+2026-12-14T14:24:12Z	signed-shortcut-lost|0xf844b65cda0630b8aba4d092ebfec0a82b317384	a-f844b65c	author	finding	confirmed INFORMATIONAL PQ-19 as nftstrategy-f844b65c-signed-shortcut-lost
+2026-12-14T14:24:29Z	signed-shortcut-lost|0xfb483696e9885de7a4d205fb8faf6ab972af4181	a-fb483696	author	finding	candidate INFORMATIONAL PQ-19 as contract-fb483696-signed-shortcut-lost
+2026-12-14T14:25:42Z	signed-shortcut-lost|0xf844b65cda0630b8aba4d092ebfec0a82b317384	reader-103	reader	re-rated	Re-rated from LOW to INFORMATIONAL PQ-19 (confirmed): Token holders whose accounts take real code lose permit approvals. The refuter agreed; after its answer (kept as refute-before-edit.json) the card was rebased on the verified source NFTStrategy, which the first card check had found, with no change to its claims; the second card check accepted.
+2026-12-14T14:25:43Z	signed-shortcut-lost|0xfb483696e9885de7a4d205fb8faf6ab972af4181	reader-103	reader	re-rated	Re-rated from LOW to INFORMATIONAL PQ-19 (candidate): Token holders whose accounts take real code lose permit approvals. The refuter agreed; after its answer (kept as refute-before-edit.json) the first card check asked for backing of the live path, so bytecode checks of the permit body were added and unbacked notes dropped; the second card check accepted.
+2026-12-14T14:25:49Z	signed-shortcut-lost|0xf844b65cda0630b8aba4d092ebfec0a82b317384	reader-103	file	re-rated	findings/nftstrategy-f844b65c-signed-shortcut-lost.md
+2026-12-14T14:25:49Z	signed-shortcut-lost|0xfb483696e9885de7a4d205fb8faf6ab972af4181	reader-103	file	re-rated	findings/contract-fb483696-signed-shortcut-lost.md
