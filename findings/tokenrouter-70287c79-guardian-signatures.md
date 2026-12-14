@@ -2,7 +2,7 @@
 id: tokenrouter-70287c79-guardian-signatures
 format: 2
 title: Wormhole Settlement's router pays out USDC fills on forgeable guardian keys
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: A forged fill message takes a pending USDC transfer to this router; the fix needs the guardians or an upgrade.
 category: quantum-exposure
@@ -249,7 +249,13 @@ sources:
   date: 2026-12-14
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a26d95-246f-7196-9e3e-daa632da0b73, Claude (Anthropic)"
+  date: 2026-12-14
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: redeemFill verifies the VAA (WormholeCctpTokenMessenger.sol 302), pairs it with Circle only by domains and nonce (345) and pays the VAA amount to the redeemer (RedeemFill.sol 70)"
+  claims: "e0d75448825c1c4ddfd2760e042190267e80ce0187dc38ac1b1c1d77509053ae"
 related:
 - wormhole-98f3c9e6-guardian-signatures
 - messagetransmitter-0a992d19-attester-committee
@@ -291,4 +297,4 @@ redeemFill (RedeemFill.sol 26-43) sends a message whose emitter is not the match
 
 - 2026-12-14: scaffolded by tools/new_finding.py at block 26627000.
 - 2026-12-14: filed for #2554 against Sourcify source and the node at the block.
-
+- 2026-12-14: confirmed for #2585: path, pairing and payout re-read in verified source and on the node; MEDIUM kept.

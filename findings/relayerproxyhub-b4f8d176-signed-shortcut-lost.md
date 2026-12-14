@@ -2,7 +2,7 @@
 id: relayerproxyhub-b4f8d176-signed-shortcut-lost
 format: 2
 title: Connext's live RelayerProxyHub drops a proposer whose account takes code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: A proposer loses only the signed relay, and only by taking real code; the direct propose call still works.
 category: migration-notice
@@ -37,7 +37,13 @@ sources:
   date: 2026-12-14
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a26d95-246f-7196-9e3e-daa632da0b73, Claude (Anthropic)"
+  date: 2026-12-14
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: _validateProposeSignature recovers by ECDSA with no ERC-1271 path; the hub is an allowlisted proposer in optimistic mode, and proposeAggregateRoot takes the same proposer directly"
+  claims: "ccef23e718a6781e622294c78ea8a0e00a0e179679ab369f43f81f1d4a3b8c49"
 related:
 - relayerproxyhub-2d20b01e-signed-shortcut-lost
 checks:
@@ -102,6 +108,16 @@ checks:
   says: the hub has proposed before, at that timestamp
   for:
   - notes
+  - evidence-3
+- id: relay-fee
+  source: "0xb4f8d176466f5f544bad53737bffaaea17185c05"
+  file: contracts/core/connext/helpers/RelayerProxy.sol
+  line: 487
+  has: Address.sendValue(payable(msg.sender), _fee);
+  says: the hub pays relayer fees from its own ETH, so the ETH it holds is spent on relaying
+  for:
+  - evidence-3
+  - whose
 - id: direct
   source: "0x523ab7424ad126809b1d7a134eb6e0ee414c9b3a"
   file: contracts/messaging/RootManager.sol
@@ -111,11 +127,19 @@ checks:
   for:
   - action
   - justification
-- id: connext-config
-  ref: https://github.com/connext/monorepo/blob/7758e62037bba281b8844c37831bde0b838edd36/packages/deployments/contracts/src/cli/init/config/mainnet/production.ts
-  says: Connext's mainnet config at that commit names the proposer and router allowlists
+- id: connext-deployments
+  ref: https://github.com/connext/monorepo/blob/7758e62037bba281b8844c37831bde0b838edd36/packages/deployments/contracts/deployments.json#L51825
+  says: Connext's mainnet deployment record at that commit lists this address as its RelayerProxyHub
   for:
   - project
+- id: withdraw
+  source: "0xb4f8d176466f5f544bad53737bffaaea17185c05"
+  file: contracts/core/connext/helpers/RelayerProxy.sol
+  line: 362
+  has: function withdraw(address _token) external onlyOwner nonReentrant {
+  says: the owner withdraws the hub's whole ETH balance, so the ETH it holds for relaying is the operator's
+  for:
+  - whose
 ---
 
 ## What happens
@@ -125,7 +149,7 @@ This hub relays an ECDSA-signed aggregate root to Connext's root manager and acc
 ## Evidence
 
 - [_validateProposeSignature](https://etherscan.io/address/0xb4f8d176466f5f544bad53737bffaaea17185c05#code) recovers the signer with ECDSA and requires rootManager.allowlistedProposers(signer); the code has no ERC-1271 path.
-- At block 26,625,000 the [root manager](https://etherscan.io/address/0x523ab7424ad126809b1d7a134eb6e0ee414c9b3a#code) is in optimistic mode and lists this hub as a proposer, so the relay is live.
+- The [root manager](https://etherscan.io/address/0x523ab7424ad126809b1d7a134eb6e0ee414c9b3a#code) is in optimistic mode and lists this hub as a proposer, so the relay is live.
 - The [hub](https://etherscan.io/address/0xb4f8d176466f5f544bad53737bffaaea17185c05#code) holds 0.81 ETH, which it spends on relaying, and has proposed before.
 
 ## Reviewer notes
@@ -146,3 +170,4 @@ This hub relays an ECDSA-signed aggregate root to Connext's root manager and acc
 ### History
 
 - 2026-12-14: filed at block 26,625,000; the same code as the carded copy 0x2d20b01e, whose checks this entry re-runs at this address.
+- 2026-12-14: confirmed for #2585: whose backed by the owner's withdraw and the relayer-fee payment; project by Connext's deployment record.
