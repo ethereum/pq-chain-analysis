@@ -498,3 +498,80 @@ at	key	who	step	outcome	detail
 2026-12-14T05:21:16Z	signed-shortcut-lost|0x87b8e462080fa443a06d2bb119adb3828c407d78	reader-91	file	kept	findings/pendleunibtcsyupg-87b8e462-signed-shortcut-lost.md
 2026-12-14T05:21:16Z	signed-shortcut-lost|0x961e78b26f6984a2ddac42e4ce5b8014a311608e	reader-91	file	kept	findings/usnupgradeablehyperlane-961e78b2-signed-shortcut-lost.md
 2026-12-14T05:21:16Z	signed-shortcut-lost|0xcb162303cfc9da417e537115dd71e477903ec595	reader-91	file	kept	findings/token-cb162303-signed-shortcut-lost.md
+2026-12-14T05:30:33Z	rotate-signer-before-migrating|0x18c587168b32c86ce032ae56991a8c433790c790	reader-91	take		
+2026-12-14T05:30:33Z	rotate-signer-before-migrating|0x18c587168b32c86ce032ae56991a8c433790c790	reader-91	author	finding	confirmed INFORMATIONAL PQ-17 as gmstudioaeons-18c58716-rotate-signer-before-migrating
+2026-12-14T05:31:56Z	signed-shortcut-lost|0x7eb4cc330866af46b2fdfbce41686cc74778d325	r-7eb4cc33	refuter	agree	
+2026-12-14T05:32:00Z	rotate-signer-before-migrating|0x14fc5036be2388e2c2ab8a80c86755ef1fcf6e00	reader-91	take		
+2026-12-14T05:32:00Z	rotate-signer-before-migrating|0x14fc5036be2388e2c2ab8a80c86755ef1fcf6e00	reader-91	author	finding	confirmed INFORMATIONAL PQ-17 as s54nfterc721v2-14fc5036-rotate-signer-before-migrating
+2026-12-14T05:32:14Z	rotate-signer-before-migrating|0x0af5512165975e76ee9425b0e3f3781bd17cad24	reader-91	take		
+2026-12-14T05:32:14Z	rotate-signer-before-migrating|0x0af5512165975e76ee9425b0e3f3781bd17cad24	reader-91	author	finding	confirmed INFORMATIONAL PQ-17 as multisigwalletv4-0af55121-rotate-signer-before-migrating
+2026-12-14T05:34:52Z	rotate-signer-before-migrating|0x0996f6c0fd5d06ca4239cc93c49dcf14b16d842e	reader-91	take		
+2026-12-14T05:34:52Z	rotate-signer-before-migrating|0x0996f6c0fd5d06ca4239cc93c49dcf14b16d842e	reader-91	author	finding	candidate INFORMATIONAL PQ-17 as contract-0996f6c0-rotate-signer-before-migrating
+2026-12-14T05:38:02Z	rotate-signer-before-migrating|0x0f739cc4925124bf8cf3fd8f37c624a1806a0e53	reader-91	take		
+2026-12-14T05:38:02Z	rotate-signer-before-migrating|0x0f739cc4925124bf8cf3fd8f37c624a1806a0e53	reader-91	author	question	question
+2026-12-14T05:40:04Z	rotate-signer-before-migrating|0x05a0de0b7a3cb586dadeac61bf9c489726a6e8b7	reader-91	take		
+2026-12-14T05:40:04Z	rotate-signer-before-migrating|0x05a0de0b7a3cb586dadeac61bf9c489726a6e8b7	reader-91	author	question	question
+2026-12-14T05:40:14Z	rotate-signer-before-migrating|0x0b3e1e107dff3c7ceaaa1a29b96228b573a6d69f	reader-91	take		
+2026-12-14T05:40:14Z	rotate-signer-before-migrating|0x0b3e1e107dff3c7ceaaa1a29b96228b573a6d69f	reader-91	author	question	question
+2026-12-14T05:40:47Z	signed-shortcut-lost|0x7eb4cc330866af46b2fdfbce41686cc74778d325	r2-7eb4cc33	refuter	agree	
+2026-12-14T05:41:01Z	rotate-signer-before-migrating|0x06647e11c557eacc41dd4485293b44159864af9a	reader-91	take		
+2026-12-14T05:41:01Z	rotate-signer-before-migrating|0x06647e11c557eacc41dd4485293b44159864af9a	reader-91	author	question	question
+2026-12-14T05:41:03Z	rotate-signer-before-migrating|0x08ac2e0e625f0a2e5dd750325156512c01600457	reader-91	take		
+2026-12-14T05:41:03Z	rotate-signer-before-migrating|0x08ac2e0e625f0a2e5dd750325156512c01600457	reader-91	author	question	question
+2026-12-14T05:41:05Z	rotate-signer-before-migrating|0x0997e2d66b42cc1e25a2bdc89b3a10f74a32844c	reader-91	take		
+2026-12-14T05:41:05Z	rotate-signer-before-migrating|0x0997e2d66b42cc1e25a2bdc89b3a10f74a32844c	reader-91	author	question	question
+2026-12-14T05:41:08Z	rotate-signer-before-migrating|0xf4c4621b88b52f3f5eaa71986a003f0f98a16d7a	reader-91	take		
+2026-12-14T05:41:08Z	rotate-signer-before-migrating|0xf4c4621b88b52f3f5eaa71986a003f0f98a16d7a	reader-91	author	question	question
+2026-12-14T05:41:17Z	signed-shortcut-lost|0x7eb4cc330866af46b2fdfbce41686cc74778d325	reader-91	reader	removed	Not affected: the factory's own code verifies no signature. Its 23,548 bytes hold no permit, delegateBySig or isValidSignature selector and no call to the precompile, and every entry point is an owner/admin setting or takes calldata without a signature; launch (line 424) deploys an EquoToken (ERC20Permit, line 28) as its own contract through the token deployer (line 443), and at the block totalTokens() is 0, so no coin exists. Two refuters agreed, the second after matching all 61 selectors and disassembling every call site.
+2026-12-14T05:42:23Z	7702-own-key-only|0x00ba1c01ddf8e941d597d13bdfd9d6b16c946ccd	reader-91	take		
+2026-12-14T05:42:23Z	7702-own-key-only|0x00ba1c01ddf8e941d597d13bdfd9d6b16c946ccd	reader-91	author	question	question
+2026-12-14T05:42:24Z	7702-own-key-only|0x01ae0c02a141b498e9c0365e5aad2d5a4fe7299c	reader-91	take		
+2026-12-14T05:42:24Z	7702-own-key-only|0x01ae0c02a141b498e9c0365e5aad2d5a4fe7299c	reader-91	author	question	question
+2026-12-14T05:42:26Z	7702-own-key-only|0x1571faef47aa31a93079f06690a3970f1cd084d1	reader-91	take		
+2026-12-14T05:42:26Z	7702-own-key-only|0x1571faef47aa31a93079f06690a3970f1cd084d1	reader-91	author	question	question
+2026-12-14T05:42:28Z	7702-own-key-only|0x270f97de0d41bdeb97a22c12b6f6fd23e4286a87	reader-91	take		
+2026-12-14T05:42:28Z	7702-own-key-only|0x270f97de0d41bdeb97a22c12b6f6fd23e4286a87	reader-91	author	question	question
+2026-12-14T05:43:24Z	entry-by-own-signature-only|0x6d577bc90ba24286534df9517b63b2ca182e710b	reader-91	take		
+2026-12-14T05:43:24Z	entry-by-own-signature-only|0x6d577bc90ba24286534df9517b63b2ca182e710b	reader-91	author	finding	confirmed INFORMATIONAL PQ-21 as issuetokentimelock-6d577bc9-entry-by-own-signature-only
+2026-12-14T05:44:34Z	sender-gas-limits|0x545a25cbbcb63a5b6b65af7896172629ca763645	reader-91	take		
+2026-12-14T05:44:34Z	sender-gas-limits|0x545a25cbbcb63a5b6b65af7896172629ca763645	reader-91	author	finding	candidate LOW PQ-18 as kineexchangetreasury-545a25cb-sender-gas-limits
+2026-12-14T05:44:37Z	sender-gas-limits|0xc1062617d10ae99e09d941b60746182a87eab38f	reader-91	take		
+2026-12-14T05:44:37Z	sender-gas-limits|0xc1062617d10ae99e09d941b60746182a87eab38f	reader-91	author	finding	candidate LOW PQ-18 as rocketsignerregistry-c1062617-sender-gas-limits
+2026-12-14T05:44:40Z	sender-gas-limits|0xce3ab27f003fda9aa4187288549e8978cd33b6b5	reader-91	take		
+2026-12-14T05:44:40Z	sender-gas-limits|0xce3ab27f003fda9aa4187288549e8978cd33b6b5	reader-91	author	finding	candidate LOW PQ-18 as troversegalaxybucksmanager-ce3ab27f-sender-gas-limits
+2026-12-14T05:44:46Z	sender-gas-limits|0xf4c4621b88b52f3f5eaa71986a003f0f98a16d7a	reader-91	take		
+2026-12-14T05:44:46Z	sender-gas-limits|0xf4c4621b88b52f3f5eaa71986a003f0f98a16d7a	reader-91	author	finding	candidate LOW PQ-18 as contract-f4c4621b-sender-gas-limits
+2026-12-14T05:45:13Z	signer-upgrade-only|0x43ac9fe5d9c3547b5bc794e9b5dc07bf87da7f04	reader-91	take		
+2026-12-14T05:45:13Z	signer-upgrade-only|0x43ac9fe5d9c3547b5bc794e9b5dc07bf87da7f04	reader-91	author	question	question
+2026-12-14T05:45:14Z	fixed-signer|0xd97948ba6c13eb79a55a614e818336e7570f3add	reader-91	take		
+2026-12-14T05:45:14Z	fixed-signer|0xd97948ba6c13eb79a55a614e818336e7570f3add	reader-91	author	question	question
+2026-12-14T05:45:15Z	7702-own-key-only|0x0c51db40b16691319e027ae7e1fb71a8d4f2b8ba	reader-91	take		
+2026-12-14T05:45:15Z	7702-own-key-only|0x0c51db40b16691319e027ae7e1fb71a8d4f2b8ba	reader-91	author	question	question
+2026-12-14T05:45:16Z	7702-own-key-only|0x2ae123e6a8974d9d946574f50c7f19cc3097a310	reader-91	take		
+2026-12-14T05:45:16Z	7702-own-key-only|0x2ae123e6a8974d9d946574f50c7f19cc3097a310	reader-91	author	question	question
+2026-12-14T05:45:16Z	sender-gas-limits|0x1105b7e247ed171a14385c316b7d855828577883	reader-91	take		
+2026-12-14T05:45:16Z	sender-gas-limits|0x1105b7e247ed171a14385c316b7d855828577883	reader-91	author	question	question
+2026-12-14T05:45:17Z	sender-gas-limits|0xb833ee3698d104b49f89dfa50fe72915372ccc1d	reader-91	take		
+2026-12-14T05:45:17Z	sender-gas-limits|0xb833ee3698d104b49f89dfa50fe72915372ccc1d	reader-91	author	question	question
+2026-12-14T05:46:25Z	rotate-signer-before-migrating|0x1105b7e247ed171a14385c316b7d855828577883	reader-91	take		
+2026-12-14T05:46:25Z	rotate-signer-before-migrating|0x1105b7e247ed171a14385c316b7d855828577883	reader-91	author	question	question
+2026-12-14T05:46:46Z	rotate-signer-before-migrating|0x0770c4e695851addcc3b47ababb99c55187edd49	reader-91	take		
+2026-12-14T05:46:46Z	rotate-signer-before-migrating|0x0770c4e695851addcc3b47ababb99c55187edd49	reader-91	author	not-affected	not-affected
+2026-12-14T05:49:38Z	rotate-signer-before-migrating|0x2feee7c87bec78853afc223135735d4786e75177	reader-91	take		
+2026-12-14T05:49:38Z	rotate-signer-before-migrating|0x695d84e20613f30dcd2ce5c9428c9ed37a0137d2	reader-91	take		
+2026-12-14T05:49:38Z	rotate-signer-before-migrating|0xfc3f1be6467c41a4c70aa0515b0ca00ca3c2af22	reader-91	take		
+2026-12-14T05:49:38Z	signed-shortcut-lost|0xe5d2e173b120341face9e9970889c9fe64081ffd	reader-91	take		
+2026-12-14T05:49:38Z	signed-shortcut-lost|0xf9abaeec0334fd30804446db7423abe0c02ef47d	reader-91	take		
+2026-12-14T05:49:39Z	signed-shortcut-lost|0x902618f10bf52cfdc19e89de5fb6c107c0ccc935	r-902618f1	refuter	agree	
+2026-12-14T05:50:56Z	signed-shortcut-lost|0x902618f10bf52cfdc19e89de5fb6c107c0ccc935	reader-91	reader	kept	RubiconGovernance (AaveGovernanceV2 fork): submitVoteBySignature (RubiconGovernance.sol line 265) builds the EIP-712 digest from DOMAIN_TYPEHASH, NAME, the chain id and the contract address, recovers the signer with ecrecover (line 288) and requires a non-zero signer (line 289), then counts that signer's voting power (lines 519-520); submitVote (line 253) casts msg.sender's own vote. PQ-19, INFORMATIONAL (the row was LOW): a voter whose account takes real code loses the signed vote, submitVote keeps working, so nothing is locked. The refuter agreed with no objection; it noted the two function-body checks cite the declaration lines, which it read itself.
+2026-12-14T05:54:55Z	signed-shortcut-lost|0xf9abaeec0334fd30804446db7423abe0c02ef47d	reader-91	author	finding	confirmed INFORMATIONAL PQ-19 as shoguntoken-f9abaeec-signed-shortcut-lost
+2026-12-14T05:55:00Z	signed-shortcut-lost|0xe5d2e173b120341face9e9970889c9fe64081ffd	reader-91	author	finding	confirmed INFORMATIONAL PQ-19 as bluejaytoken-e5d2e173-signed-shortcut-lost
+2026-12-14T05:59:19Z	signed-shortcut-lost|0xa5b68ce84f12c55acac70debb46a064624951554	r-a5b68ce8	refuter	disagree	header/name: the token reports the name GTU through the proxy at the block (name() = GTU, symbol() = GTU), so 'unnamed' is wrong; the card should carry name GTU with a call check for [name], and the title should say GTU.; action: it is addressed to holders, not the contract's team, and tells them to act before migrating although approve works after; it should say 'Tell holders that permit stops once their account takes real code; a direct approve call keeps working.'
+2026-12-14T06:00:18Z	signed-shortcut-lost|0xa5b68ce84f12c55acac70debb46a064624951554	reader-91	author	finding	candidate INFORMATIONAL PQ-19 as gtu-a5b68ce8-signed-shortcut-lost
+2026-12-14T06:00:29Z	signed-shortcut-lost|0xa5b68ce84f12c55acac70debb46a064624951554	reader-91	reader	kept	GTU (the token behind the EIP-1967 proxy 0xa5b68ce8 to 0xd3f475...86cd): the implementation has an EIP-2612 permit and a direct approve. A permit signed by the owner was accepted at the proxy and set the allowance, the same signature naming another owner reverted ERC2612InvalidSigner, and approve wrote the caller's allowance. PQ-19, INFORMATIONAL: a holder whose account takes real code loses permit, approve keeps working, so nothing is locked. The refuter disagreed on two reader-facing points: the token names itself GTU through the proxy (the card now states that with a name() check and a GTU title), and the action was addressed to holders rather than the team (now 'Tell holders that permit stops...'). Its mechanism checks all stand in refute-before-edit.json.
+2026-12-14T06:03:06Z	rotate-signer-before-migrating|0x695d84e20613f30dcd2ce5c9428c9ed37a0137d2	reader-91	author	finding	confirmed INFORMATIONAL PQ-17 as eternalstorageproxy-695d84e2-rotate-signer-before-migrating
+2026-12-14T06:03:20Z	rotate-signer-before-migrating|0x2feee7c87bec78853afc223135735d4786e75177	reader-91	author	question	question
+2026-12-14T06:03:31Z	rotate-signer-before-migrating|0xfc3f1be6467c41a4c70aa0515b0ca00ca3c2af22	reader-91	author	question	question
+2026-12-14T06:05:00Z	signed-shortcut-lost|0x7eb4cc330866af46b2fdfbce41686cc74778d325	reader-91	file	removed	
+2026-12-14T06:05:00Z	signed-shortcut-lost|0x902618f10bf52cfdc19e89de5fb6c107c0ccc935	reader-91	file	kept	findings/rubicongovernance-902618f1-signed-shortcut-lost.md
+2026-12-14T06:05:00Z	signed-shortcut-lost|0xa5b68ce84f12c55acac70debb46a064624951554	reader-91	file	kept	findings/gtu-a5b68ce8-signed-shortcut-lost.md
