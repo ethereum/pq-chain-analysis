@@ -219,3 +219,60 @@ at	key	who	step	outcome	detail
 2026-12-14T08:23:40Z	signed-shortcut-lost|0xc5c1e286437c631bc5505d26d7a0dc35caa9684e	reader-94	file	kept	findings/contract-c5c1e286-signed-shortcut-lost.md
 2026-12-14T08:23:40Z	signed-shortcut-lost|0xc656df8fb0ea1d3a1c268af7f9b09ec604e38ac6	reader-94	file	kept	findings/aiusd-c656df8f-signed-shortcut-lost.md
 2026-12-14T08:23:40Z	signed-shortcut-lost|0xfaf0cee6b20e2aaa4b80748a6af4cd89609a3d78	reader-94	file	kept	findings/palmusdv3-faf0cee6-signed-shortcut-lost.md
+2026-12-14T08:25:33Z	signed-shortcut-lost|0xc89e446323803c3011e4574ffbf12d9940453e40	r-c89e4463	refuter	agree	
+2026-12-14T08:28:47Z	signed-shortcut-lost|0xc7183c7588fd6256178a25b867e2371d9f1df0d1	reader-94	reader	kept	Unverified Yong (YONG) token, judged from bytecode and calls: permit accepts only an ECDSA signature recovering to the holder, no ERC-1271 (refused even when the owner's code returns the magic value); a holder whose account takes real code loses permit and keeps approve. INFORMATIONAL PQ-19 candidate; live (no pause, owner or setter). Refuter agreed; no corrections.
+2026-12-14T08:28:48Z	signed-shortcut-lost|0xc89e446323803c3011e4574ffbf12d9940453e40	reader-94	reader	kept	Seekers Relic Day Zero NFT: executeMetaTransaction checks only ECDSA, no ERC-1271; a holder whose account takes real code loses the relayed path and keeps direct transfer and approve. INFORMATIONAL PQ-19; live (no modifier or pause; all 1,000 minted; burn-to-Flow off, owner key can switch it on). Refuter agreed; no corrections.
+2026-12-14T08:29:21Z	signed-shortcut-lost|0xc9c9c8fa8a0893e39ab8707349d0f0598fe780ed	reader-94	take		
+2026-12-14T08:32:55Z	signed-shortcut-lost|0xc9c9c8fa8a0893e39ab8707349d0f0598fe780ed	a-c9c9c8fa	author	finding	confirmed INFORMATIONAL PQ-19 as rarumnft-c9c9c8fa-signed-shortcut-lost
+2026-12-14T08:34:01Z	signed-shortcut-lost|0xcce5dd7e0ce4d084d1c3cea020e131421838406e	reader-94	take		
+2026-12-14T08:34:01Z	signed-shortcut-lost|0xcddd8eb5664c2a12e8d0847b6327b4744e52640f	reader-94	take		
+2026-12-14T08:35:26Z	signed-shortcut-lost|0xc9c9c8fa8a0893e39ab8707349d0f0598fe780ed	r-c9c9c8fa	refuter	agree	
+2026-12-14T08:36:24Z	signed-shortcut-lost|0xcddd8eb5664c2a12e8d0847b6327b4744e52640f	a-cddd8eb5	author	not-affected	not-affected
+2026-12-14T08:36:49Z	signed-shortcut-lost|0xc9c9c8fa8a0893e39ab8707349d0f0598fe780ed	reader-94	reader	kept	RarumNFT (Nissan Xplay): an operator-only permit sets a holder's approval for all tokens on the holder's ECDSA signature only, no ERC-1271; a holder whose account takes real code loses it and keeps setApprovalForAll. INFORMATIONAL PQ-19; live (no pause guard; one live key holds the operator and admin roles). Project rarum from the verified EIP712 domain line. Refuter agreed; no corrections.
+2026-12-14T08:38:10Z	signed-shortcut-lost|0xcce5dd7e0ce4d084d1c3cea020e131421838406e	a-cce5dd7e	author	not-affected	not-affected
+2026-12-14T08:38:44Z	signed-shortcut-lost|0xcddd8eb5664c2a12e8d0847b6327b4744e52640f	r-cddd8eb5	refuter	agree	
+2026-12-14T08:40:59Z	signed-shortcut-lost|0xcce5dd7e0ce4d084d1c3cea020e131421838406e	r-cce5dd7e	refuter	agree	
+2026-12-14T08:41:54Z	signed-shortcut-lost|0xcddd8eb5664c2a12e8d0847b6327b4744e52640f	r2-cddd8eb5	refuter	disagree	a cited storage read proved nothing; dropped with its check
+2026-12-14T08:42:58Z	signed-shortcut-lost|0xcddd8eb5664c2a12e8d0847b6327b4744e52640f	reader-94	author	not-affected	not-affected
+2026-12-14T08:43:21Z	signed-shortcut-lost|0xcddd8eb5664c2a12e8d0847b6327b4744e52640f	reader-94	reader	removed	Not affected here: 0xcddd8eb5 is the USX implementation, not the token in use (owner() zero, name() empty, totalSupply() 0, no ETH or USX), so no holder exists here to sign a permit. Two refuters checked it; the second objected that one cited storage read proved nothing, so that claim and its check were dropped. Its code runs at proxy 0xd9ac54a46105a94ea5fd30f718cbcc7acca9d3ee, added as its own row.
+2026-12-14T08:43:21Z	signed-shortcut-lost|0xd9ac54a46105a94ea5fd30f718cbcc7acca9d3ee	reader-94	add		The proxy in use for USX implementation 0xcddd8eb5 (about 75.45 USX supply).
+2026-12-14T08:44:25Z	signed-shortcut-lost|0xcce5dd7e0ce4d084d1c3cea020e131421838406e	r2-cce5dd7e	refuter	agree	
+2026-12-14T08:44:44Z	signed-shortcut-lost|0xcce5dd7e0ce4d084d1c3cea020e131421838406e	reader-94	reader	removed	Not affected: 0xcce5dd7e is RELICS's ProjectTokenAllowanceBurnV1 implementation, initializer locked, no supply, no upgrade authority, no ETH; no proxy runs it (the RELICS factory has made no launches). Two refuters agreed. A later launch on this policy would create a new proxy, which would get its own row.
+2026-12-14T08:44:45Z	signed-shortcut-lost|0xd509b296183f45d50d49499e7bf6bf0b1a2ba6d0	reader-94	take		
+2026-12-14T08:44:45Z	signed-shortcut-lost|0xd87f05f3d5dc4d932e8612c0a79912c57fee14b1	reader-94	take		
+2026-12-14T08:44:45Z	signed-shortcut-lost|0xd8be021178570781a3de04ca8733b46c0e99747e	reader-94	take		
+2026-12-14T08:48:08Z	signed-shortcut-lost|0xd509b296183f45d50d49499e7bf6bf0b1a2ba6d0	a-d509b296	author	finding	confirmed INFORMATIONAL PQ-19 as ethmapzones-d509b296-signed-shortcut-lost
+2026-12-14T08:48:24Z	signed-shortcut-lost|0xd8be021178570781a3de04ca8733b46c0e99747e	a-d8be0211	author	finding	confirmed INFORMATIONAL PQ-19 as vucamascottoken-d8be0211-signed-shortcut-lost
+2026-12-14T08:51:59Z	signed-shortcut-lost|0xd87f05f3d5dc4d932e8612c0a79912c57fee14b1	a-d87f05f3	author	finding	candidate INFORMATIONAL PQ-19 as mariana-d87f05f3-signed-shortcut-lost
+2026-12-14T08:53:57Z	signed-shortcut-lost|0xd509b296183f45d50d49499e7bf6bf0b1a2ba6d0	r-d509b296	refuter	agree	
+2026-12-14T08:54:01Z	signed-shortcut-lost|0xd8be021178570781a3de04ca8733b46c0e99747e	r-d8be0211	refuter	agree	
+2026-12-14T08:54:39Z	signed-shortcut-lost|0xd87f05f3d5dc4d932e8612c0a79912c57fee14b1	r-d87f05f3	refuter	agree	
+2026-12-14T08:54:59Z	signed-shortcut-lost|0xd509b296183f45d50d49499e7bf6bf0b1a2ba6d0	reader-94	reader	kept	ETHMap Zones: the relayed call checks only an ECDSA recovery of the named user, no ERC-1271; a holder whose account takes real code loses it and keeps every direct call, including unwrapZone. INFORMATIONAL PQ-19; live (only a per-user nonce guards it, no pause). It holds 63 wrapped zones in the map contract, unpriced. Refuter agreed; no corrections.
+2026-12-14T08:55:05Z	signed-shortcut-lost|0xd87f05f3d5dc4d932e8612c0a79912c57fee14b1	reader-94	reader	kept	Unverified Mariana token, judged from bytecode and a simulated permit: permit checks only ecrecover against the holder, no ERC-1271; a holder whose account takes real code loses permit and keeps approve. INFORMATIONAL PQ-19 candidate; live (no owner, pause or outside call on the path). Refuter agreed; no corrections.
+2026-12-14T08:55:14Z	signed-shortcut-lost|0xd8be021178570781a3de04ca8733b46c0e99747e	reader-94	reader	kept	VUCA mascot token: the signed free claim checks only ECDSA, no ERC-1271; an account with real code keeps the unsigned mint, which pays tx.origin. INFORMATIONAL PQ-19; dormant (the window ended 2023-03-15, 524 of 650 claimed; the owner, one live key, can reopen it with setEnd). Refuter agreed; no corrections.
+2026-12-14T08:56:55Z	signed-shortcut-lost|0xdbbd7bb1e34588597162055a47012e52f561b4c8	reader-94	take		
+2026-12-14T08:56:55Z	signed-shortcut-lost|0xdfe8ca9fccf1e0b4ddcdbce6b31bf526024525ca	reader-94	take		
+2026-12-14T08:56:55Z	signed-shortcut-lost|0xe10f0b7ada4ab68a92ca45028ecb06fdf8345b52	reader-94	take		
+2026-12-14T09:00:35Z	signed-shortcut-lost|0xdbbd7bb1e34588597162055a47012e52f561b4c8	a-dbbd7bb1	author	finding	confirmed INFORMATIONAL PQ-19 as cryptocardsclub-dbbd7bb1-signed-shortcut-lost
+2026-12-14T09:01:34Z	signed-shortcut-lost|0xdfe8ca9fccf1e0b4ddcdbce6b31bf526024525ca	a-dfe8ca9f	author	finding	candidate INFORMATIONAL PQ-19 as contract-dfe8ca9f-signed-shortcut-lost
+2026-12-14T09:02:01Z	signed-shortcut-lost|0xe10f0b7ada4ab68a92ca45028ecb06fdf8345b52	a-e10f0b7a	author	finding	candidate INFORMATIONAL PQ-19 as contract-e10f0b7a-signed-shortcut-lost
+2026-12-14T09:04:18Z	signed-shortcut-lost|0xdbbd7bb1e34588597162055a47012e52f561b4c8	r-dbbd7bb1	refuter	agree	
+2026-12-14T09:04:28Z	signed-shortcut-lost|0xe10f0b7ada4ab68a92ca45028ecb06fdf8345b52	r-e10f0b7a	refuter	agree	
+2026-12-14T09:04:33Z	signed-shortcut-lost|0xdfe8ca9fccf1e0b4ddcdbce6b31bf526024525ca	r-dfe8ca9f	refuter	agree	
+2026-12-14T09:04:55Z	signed-shortcut-lost|0xdbbd7bb1e34588597162055a47012e52f561b4c8	reader-94	reader	kept	Crypto Cards Club (ERC-1155): executeMetaTransaction checks only ECDSA, no ERC-1271; a holder whose account takes real code loses the relayed call and keeps direct safeTransferFrom and setApprovalForAll. INFORMATIONAL PQ-19; live (only a per-user nonce guards it). Refuter agreed; no corrections.
+2026-12-14T09:04:59Z	signed-shortcut-lost|0xdfe8ca9fccf1e0b4ddcdbce6b31bf526024525ca	reader-94	reader	kept	Unverified Sudo Inu LP token, judged from bytecode and calls: permit checks only an ECDSA signature from the owner, no ERC-1271; a holder whose account takes real code loses permit and keeps approve. INFORMATIONAL PQ-19 candidate; live (only deadline and nonce gate it). Refuter agreed; no corrections.
+2026-12-14T09:05:07Z	signed-shortcut-lost|0xe10f0b7ada4ab68a92ca45028ecb06fdf8345b52	reader-94	reader	kept	Unverified gwei.fun token, judged from bytecode and calls: permit accepts only an ECDSA signature recovering the named holder, no ERC-1271; a holder whose account takes real code loses permit and keeps approve. INFORMATIONAL PQ-19 candidate; live (no owner or pause). Refuter agreed; no corrections.
+2026-12-14T09:07:25Z	signed-shortcut-lost|0xdbbd7bb1e34588597162055a47012e52f561b4c8	reader-94	reopen		drop an unbacked Etherscan sentence
+2026-12-14T09:07:25Z	signed-shortcut-lost|0xdbbd7bb1e34588597162055a47012e52f561b4c8	reader-94	author	finding	confirmed INFORMATIONAL PQ-19 as cryptocardsclub-dbbd7bb1-signed-shortcut-lost
+2026-12-14T09:07:26Z	signed-shortcut-lost|0xdbbd7bb1e34588597162055a47012e52f561b4c8	reader-94	reader	kept	Crypto Cards Club (ERC-1155): executeMetaTransaction checks only ECDSA, no ERC-1271; a holder whose account takes real code loses the relayed call and keeps direct safeTransferFrom and setApprovalForAll. INFORMATIONAL PQ-19; live (only a per-user nonce guards it). Refuter agreed. After verify_card I dropped an unbacked sentence citing Etherscan's transfer lists.
+2026-12-14T09:08:16Z	signed-shortcut-lost|0xc7183c7588fd6256178a25b867e2371d9f1df0d1	reader-94	file	kept	findings/contract-c7183c75-signed-shortcut-lost.md
+2026-12-14T09:08:16Z	signed-shortcut-lost|0xc89e446323803c3011e4574ffbf12d9940453e40	reader-94	file	kept	findings/seekersrelicdayzero-c89e4463-signed-shortcut-lost.md
+2026-12-14T09:08:16Z	signed-shortcut-lost|0xc9c9c8fa8a0893e39ab8707349d0f0598fe780ed	reader-94	file	kept	findings/rarumnft-c9c9c8fa-signed-shortcut-lost.md
+2026-12-14T09:08:16Z	signed-shortcut-lost|0xcce5dd7e0ce4d084d1c3cea020e131421838406e	reader-94	file	removed	findings/projecttokenallowanceburnv1-cce5dd7e-signed-shortcut-lost.md
+2026-12-14T09:08:16Z	signed-shortcut-lost|0xcddd8eb5664c2a12e8d0847b6327b4744e52640f	reader-94	file	removed	findings/usx-cddd8eb5-signed-shortcut-lost.md
+2026-12-14T09:08:16Z	signed-shortcut-lost|0xd509b296183f45d50d49499e7bf6bf0b1a2ba6d0	reader-94	file	kept	findings/ethmapzones-d509b296-signed-shortcut-lost.md
+2026-12-14T09:08:16Z	signed-shortcut-lost|0xd87f05f3d5dc4d932e8612c0a79912c57fee14b1	reader-94	file	kept	findings/mariana-d87f05f3-signed-shortcut-lost.md
+2026-12-14T09:08:16Z	signed-shortcut-lost|0xd8be021178570781a3de04ca8733b46c0e99747e	reader-94	file	kept	findings/vucamascottoken-d8be0211-signed-shortcut-lost.md
+2026-12-14T09:08:16Z	signed-shortcut-lost|0xdfe8ca9fccf1e0b4ddcdbce6b31bf526024525ca	reader-94	file	kept	findings/contract-dfe8ca9f-signed-shortcut-lost.md
+2026-12-14T09:08:16Z	signed-shortcut-lost|0xe10f0b7ada4ab68a92ca45028ecb06fdf8345b52	reader-94	file	kept	findings/contract-e10f0b7a-signed-shortcut-lost.md
+2026-12-14T09:08:53Z	signed-shortcut-lost|0xdbbd7bb1e34588597162055a47012e52f561b4c8	reader-94	file	kept	findings/cryptocardsclub-dbbd7bb1-signed-shortcut-lost.md
