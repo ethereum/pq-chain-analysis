@@ -1,0 +1,116 @@
+[
+ {
+  "id": "role-check",
+  "says": "a recovered signature counts only when that account holds the signer role",
+  "status": "ok",
+  "found": "contracts/YugeSale.sol lines 337-337: if (hasRole(SIGNER_ROLE, intermediate.signerAddress)) {"
+ },
+ {
+  "id": "ecdsa",
+  "says": "the claim and the buy branch recover each signature with ECDSA",
+  "status": "ok",
+  "found": "contracts/YugeSale.sol lines 303-336: intermediate.signerAddress = isClaim ? ECDSA.recover( _hashTypedDataV4( keccak256( abi.encode( keccak256( \"claim(address"
+ },
+ {
+  "id": "min-sigs",
+  "says": "one signature is enough for a buy or a claim",
+  "status": "ok",
+  "found": "1"
+ },
+ {
+  "id": "signer-role",
+  "says": "0x9225283cd170ea88142e62f2c87b833e77b02ef6 holds the signer role at the block",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "signer-code",
+  "says": "the signer account has no code at the block, so its signature recovers today",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "signer-nonce",
+  "says": "the signer account has never sent a transaction",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "admin-role",
+  "says": "the default admin role is held by 0x7c2d90ad0963e6a529cc876c0dbd991ec8ae373b",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "admin-code",
+  "says": "the administrator is an account with no code, not a contract",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "role-admin",
+  "says": "the default admin role administers the signer role",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "grant-role",
+  "says": "the role's admin can grant the signer role to another account",
+  "status": "ok",
+  "found": "@openzeppelin/contracts-upgradeable/access/AccessControlUpgradeable.sol lines 143-143: function grantRole(bytes32 role, address account) public virtual onlyRole(getRoleAdmin(role)) {"
+ },
+ {
+  "id": "buy-path",
+  "says": "buy takes a payment token and sends YUGE to the buyer",
+  "status": "ok",
+  "found": "contracts/YugeSale.sol lines 204-254: function buy( address paymentToken, uint256 paymentAmount, uint256 withdrawalAmount, uint256 expirationTime, uint256 non"
+ },
+ {
+  "id": "payment-tokens",
+  "says": "the sale takes ETH, USDC or USDT",
+  "status": "ok",
+  "found": "('0xeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee', '0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48', '0xdac17f958d2ee523a2206206994597c13d831ec7')"
+ },
+ {
+  "id": "tx",
+  "says": "a real buy went through this proxy on 2026-11-05",
+  "status": "ok",
+  "found": "block 26,348,876, to 0x572fa103beb8ec75f20565bdff17fb08508093ca, succeeded"
+ },
+ {
+  "id": "buy-call",
+  "says": "the buy's own signature is accepted just before that transaction",
+  "status": "ok",
+  "found": "0x"
+ },
+ {
+  "id": "buy-call-no-role",
+  "says": "removing that account's signer role makes the same call fail the signature check",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted', 'data': '0xfeb9c08a00000000000000000000000000000000000000000000000000000000000000010000000000000000000000)"
+ },
+ {
+  "id": "no-1271",
+  "says": "the code has no ERC-1271 path for an account with real code",
+  "status": "ok",
+  "found": "0x1626ba7e absent"
+ },
+ {
+  "id": "proxy-impl",
+  "says": "the proxy runs the YugeSale implementation",
+  "status": "ok",
+  "found": "0x0000000000000000000000001eca6b8e7a5da3bb39b89188737f35e4fbfc7b2e"
+ },
+ {
+  "id": "sale-balance",
+  "says": "the sale still holds 449,959,394.54 YUGE to sell at the block",
+  "status": "ok",
+  "found": "449959394537185661"
+ },
+ {
+  "id": "logs-signer",
+  "says": "the proxy's creation block granted the signer role to that account",
+  "status": "ok",
+  "found": "1 logs in blocks 26,283,879 to 26,285,878, the last in block 26,283,879"
+ }
+]
