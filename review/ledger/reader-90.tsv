@@ -645,3 +645,4 @@ at	key	who	step	outcome	detail
 2026-12-14T10:59:19Z	signed-shortcut-lost|0x3ca5ccc96648d016d41c5af40eed82202bd019cc	r-3ca5ccc9-2	refuter	agree	
 2026-12-14T10:59:55Z	signed-shortcut-lost|0x3ca5ccc96648d016d41c5af40eed82202bd019cc	reader-90	reader	removed	This address runs ERC20MultiDelegate (ERC1155 + Ownable + delegateMulti), whose dispatcher has no permit, delegateBySig, isValidSignature or nonces entry, and whose only external calls are the ENS token's transferFrom, the ERC1155 receiver hooks and the metadata resolver; the Votes code in the bundle belongs to the ENS token at another address. Two refuters agreed; both disassembled the dispatch table and found no call to the ecrecover precompile.
 2026-12-14T10:59:58Z	signed-shortcut-lost|0x3ca5ccc96648d016d41c5af40eed82202bd019cc	reader-90	file	removed	
+2026-12-14T11:20:43Z	signed-shortcut-lost|0x4030de8f22f17822e325287ce3c8d97c36982b67	r-4030de8f-2	refuter	agree	
