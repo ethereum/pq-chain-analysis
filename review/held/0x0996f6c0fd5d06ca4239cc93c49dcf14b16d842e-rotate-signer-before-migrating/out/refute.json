@@ -1,0 +1,213 @@
+{
+ "cold_read": {
+  "what_is_wrong": "ReserveOracle stores a reserve report only when every signature recovers to an attester; an attester whose own account takes real code can no longer produce such a signature, so its reports stop counting.",
+  "how_bad": "INFORMATIONAL, a migration notice: nothing is lost until the attester's own account takes real code, and the owner can set another attester with setAttester; the oracle has never posted a report.",
+  "whose_money": "Nobody's here: the address holds no ETH and no priced token ($0), and the report it stores moves no funds in this contract; what is lost is the oracle's liveness for whoever reads it.",
+  "what_can_the_team_do": "Replace the attester before its account takes real code: setAttester(newKey, true) to add another signer, then setAttester(oldKey, false) to drop the old one."
+ },
+ "parts": [
+  {
+   "part": "what-1",
+   "holds": true,
+   "why": "postReserve (src/ReserveOracle.sol lines 92-108) recovers every signature with ECDSA.recover(h, sigs[i]) at line 99 and requires isAttester[signer] at line 100 before writing latestBalance, latestEpoch and latestUpdatedAt at lines 105-107; no other function writes them, and there is no ERC-1271 branch. A valid report signature from a fresh key that is not an attester reverts UnknownSigner (0x5e4b9f75).",
+   "checks": ["src-recover", "src-write", "non-attester-sig", "no-1271"]
+  },
+  {
+   "part": "what-2",
+   "holds": true,
+   "why": "A 65-byte junk signature makes ecrecover answer nothing, which ECDSA.tryRecover turns into InvalidSignature and ECDSA.recover reverts on (ECDSA.sol lines 142-145 and 166-167); the call re-run here reverts with ECDSAInvalidSignature (0xf645eedf). setAttester is `external onlyOwner` (line 53) and a call from 0xdEaD reverts OwnableUnauthorizedAccount (0x118cdaa7).",
+   "checks": ["junk-sig", "src-empty-recovery", "src-throw", "src-setter", "setter-gate"]
+  },
+  {
+   "part": "what-3",
+   "holds": true,
+   "why": "Under the study's change ecrecover answers nothing for an account with real code, which is the empty answer ECDSA.tryRecover turns into InvalidSignature and ECDSA.recover reverts on (the junk-signature path re-run here), so that attester's signature cannot be part of any report. The owner 0x33fe… has no code and 21 transactions, is the only attester (attesterCount 1, threshold 1), and can call setAttester to add another.",
+   "checks": ["src-empty-recovery", "src-throw", "junk-sig", "owner-code", "owner-nonce", "is-attester", "attester-count", "threshold", "src-setter"]
+  },
+  {
+   "part": "what-4",
+   "holds": true,
+   "why": "latestEpoch() is 0, and latestEpoch is written only in postReserve, to r.epoch after requiring r.epoch > latestEpoch (lines 93 and 106), so no report was ever posted. The custody address is still the constructor's 't1Placeholder', so the oracle has never served its function: dormant, with its path open (latestEpoch 0 and no pause).",
+   "checks": ["latest-epoch", "src-write", "custody"]
+  },
+  {
+   "part": "evidence-1",
+   "holds": true,
+   "why": "postReserve recovers each signature with ECDSA.recover (line 99) and requires the recovered address to satisfy isAttester[signer] (line 100), and a junk signature re-run at block 26,438,999 reverts with ECDSAInvalidSignature.",
+   "checks": ["src-recover", "junk-sig"]
+  },
+  {
+   "part": "evidence-2",
+   "holds": true,
+   "why": "setAttester is onlyOwner (line 53) and a non-owner call reverts OwnableUnauthorizedAccount; isAttester(0x33fe…) is true and attesterCount() is 1 with the mapping slot 3 holding 1, so the owner is the whole attester set at the block, as the bullet says.",
+   "checks": ["src-setter", "setter-gate", "is-attester", "attester-count", "attester-slot"]
+  },
+  {
+   "part": "title",
+   "holds": true,
+   "why": "Reports need at least one signature (threshold 1) that recovers to an attester (line 100), and the only attester is the owner's key; once that account has real code its signature stops recovering, so reports stop until the owner sets another attester. The title's claim matches the code and the state.",
+   "checks": ["threshold", "is-attester", "attester-count", "src-recover"]
+  },
+  {
+   "part": "justification",
+   "holds": true,
+   "why": "A report needs one attester signature (threshold 1, line 94) whose recovered address is in isAttester (line 100); the owner is that attester and can add another with the owner-only setAttester before it migrates. The justification is the mechanism, at this level.",
+   "checks": ["src-threshold", "src-recover", "src-setter", "owner-code", "owner-nonce"]
+  },
+  {
+   "part": "severity",
+   "holds": true,
+   "why": "This is a migration notice: the trusted key is a stored signer that an owner-only function replaces, and nothing is lost until the holder's own account takes real code. patterns.md makes every migration notice INFORMATIONAL, whatever it would lock.",
+   "checks": ["src-recover", "src-setter"]
+  },
+  {
+   "part": "pattern",
+   "holds": true,
+   "why": "The recovered address is compared with a stored value, the isAttester mapping at slot 3 (isAttester[owner] = 1 at the block), and an owner-only function writes it (setAttester). That is PQ-17's stored, replaceable signer, not PQ-15: the signature is checked in the call that uses it.",
+   "checks": ["src-recover", "src-setter", "attester-slot"]
+  },
+  {
+   "part": "action",
+   "holds": true,
+   "why": "setAttester(a, enabled) adds or drops an attester and is onlyOwner; the owner is an account with no code, nonce 21, that called this contract's setAttester at block 26,090,568, so it can rotate the key before its account takes real code. 'Replace each attester … or reports stop' is the fix the code allows.",
+   "checks": ["src-setter", "setter-gate", "owner-code", "owner-nonce", "tx-use"]
+  },
+  {
+   "part": "facts",
+   "holds": true,
+   "why": "The author states name ReserveOracle, and that is the name the verified source at this address declares (`contract ReserveOracle is EIP712, Ownable`), which the constructor arguments and the state read here confirm (owner 0x33fe…, 't1Placeholder'); the check named for it passes.",
+   "checks": ["src-name", "custody", "typehash"]
+  }
+ ],
+ "attempts": {
+  "erc1271": {
+   "result": "tried-holds",
+   "note": "The runtime code holds no ERC-1271 selector (0x1626ba7e absent from the 4,754 bytes), and the only recovery is ECDSA.recover, whose source has no code-size branch: ECDSA.tryRecover calls ecrecover and treats an empty answer as InvalidSignature, so a signer with code is never asked another way.",
+   "checks": ["no-1271", "src-recover", "src-empty-recovery"]
+  },
+  "unused-implementation": {
+   "result": "tried-holds",
+   "note": "No proxy or clone: the dossier's facts.proxy_of and scan.implementation_of are null, Routescan records Proxy '0', and the address runs its own 4,754 bytes with its own state (owner in slot 2, latestEpoch 0). The owner called it at block 26,090,568, so the address is in use on its own.",
+   "checks": ["code-here", "owner-slot", "tx-use"]
+  },
+  "key-state": {
+   "result": "tried-holds",
+   "note": "The key the card speaks of is set and is not a contract: isAttester(0x33fe…) is true, the mapping slot 3 holds 1, attesterCount is 1, and the owner account has no code (nonce 21). It is also the key the code checks, since the recovered address is tested against that mapping.",
+   "checks": ["is-attester", "attester-slot", "attester-count", "owner-code", "owner-nonce", "src-recover"]
+  },
+  "setter": {
+   "result": "tried-holds",
+   "note": "setAttester(a, enabled) writes isAttester and adjusts attesterCount (lines 53-59), and it is onlyOwner. The owner 0x33fe… has no code, has sent 21 transactions and called setAttester on this contract at block 26,090,568, so the replacement path works and somebody can call it.",
+   "checks": ["src-setter", "setter-gate", "owner-code", "owner-nonce", "tx-use"]
+  },
+  "path-closed": {
+   "result": "tried-holds",
+   "note": "The contract is dormant, not closed: latestEpoch is 0, so the report path is open, and the source has no pause, kill switch or epoch setter; threshold 1 and one attester stand between an attester and a stored report. The card states the dormancy, and nothing can shut the path for good.",
+   "checks": ["latest-epoch", "src-threshold", "src-recover", "src-write"]
+  },
+  "direct-path": {
+   "result": "tried-holds",
+   "note": "No direct call posts a report: latestBalance, latestEpoch and latestUpdatedAt are written only in postReserve (lines 105-107), and postReserve needs at least threshold signatures (line 94). The card claims no direct path, and the code has none.",
+   "checks": ["src-write", "src-threshold"]
+  },
+  "rechecked-later": {
+   "result": "tried-holds",
+   "note": "The signature is checked and used in the same call: postReserve recovers it at line 99 and stores the report at lines 105-107 of that call, and nothing keeps a signature for a later check, so no party's reliance is undone by a re-check and PQ-15 does not apply.",
+   "checks": ["src-recover", "src-write"]
+  },
+  "taken-back": {
+   "result": "does-not-apply",
+   "note": "This is not a rated PQ-15 finding: no other party holds a signature that this contract checks later, so there is nothing a signer could take back without migrating, and the notice stands as filed."
+  },
+  "wrong-code": {
+   "result": "tried-holds",
+   "note": "The code at the address hashes to the dossier's 0x4b12eab1… (4,754 bytes), and the verified source is this deployment: its report typehash 0x38fb6e8b… is in the runtime code, its functions and errors are in the dispatcher, and the constructor's owner 0x33fe… and 't1Placeholder' are the state read at the block (slot 2, custodyAddress).",
+   "checks": ["code-here", "typehash", "owner-slot", "custody"]
+  },
+  "value-whose": {
+   "result": "tried-holds",
+   "note": "The card states no whose and $0 for this address alone: the ETH balance read through Multicall3 is 0, the dossier reads no priced token, and the card's '(this address)' keeps the family's other copy out of the figure.",
+   "checks": ["eth-balance"]
+  },
+  "children": {
+   "result": "tried-holds",
+   "note": "The recovery and the report write are in this address's own code (postReserve lines 92-108 of the verified source, and the runtime code carries the typehash and the selectors); the dossier lists no dependents and this contract deploys nothing.",
+   "checks": ["code-here", "src-recover", "typehash"]
+  },
+  "gas": {
+   "result": "does-not-apply",
+   "note": "The card is a migration notice, not a gas finding: it claims no fixed or capped gas, and the only recovery is the Solidity ecrecover builtin at ECDSA.sol line 142, which takes no gas argument and forwards all gas.",
+   "checks": ["src-builtin"]
+  },
+  "breaks-by-itself": {
+   "result": "tried-holds",
+   "note": "Nothing fails under EIP-8151 with nobody migrating: the only recovery is the ecrecover builtin with no fixed gas, the dossier lists no replay for this family, and the one call it records in the 90 days is the owner's setAttester (0x5c0204d9) at block 26,090,568, which recovers nothing. The extra gas per cold recovery only makes a report cost more.",
+   "checks": ["src-builtin", "tx-use"]
+  }
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {"id": "src-recover", "source": "0x0996f6c0fd5d06ca4239cc93c49dcf14b16d842e", "file": "src/ReserveOracle.sol", "lines": [99, 100],
+   "has": "address signer = ECDSA.recover(h, sigs[i]); if (!isAttester[signer]) revert UnknownSigner();",
+   "says": "postReserve recovers each signature and requires the recovered address to be an attester"},
+  {"id": "src-setter", "source": "0x0996f6c0fd5d06ca4239cc93c49dcf14b16d842e", "file": "src/ReserveOracle.sol", "line": 53,
+   "has": "function setAttester(address a, bool enabled) external onlyOwner {",
+   "says": "the attester set is written only by an owner-only function"},
+  {"id": "src-threshold", "source": "0x0996f6c0fd5d06ca4239cc93c49dcf14b16d842e", "file": "src/ReserveOracle.sol", "line": 94,
+   "has": "if (sigs.length < threshold) revert InsufficientSigners();",
+   "says": "a report needs at least `threshold` signatures"},
+  {"id": "src-write", "source": "0x0996f6c0fd5d06ca4239cc93c49dcf14b16d842e", "file": "src/ReserveOracle.sol", "lines": [105, 107],
+   "has": "latestBalance = r.balance; latestEpoch = r.epoch; latestUpdatedAt = r.timestamp;",
+   "says": "the report is stored in the same postReserve call that checks the signatures"},
+  {"id": "src-empty-recovery", "source": "0x0996f6c0fd5d06ca4239cc93c49dcf14b16d842e", "file": "lib/openzeppelin-contracts/contracts/utils/cryptography/ECDSA.sol", "lines": [142, 145],
+   "has": "address signer = ecrecover(hash, v, r, s); if (signer == address(0)) { return (address(0), RecoverError.InvalidSignature, bytes32(0)); }",
+   "says": "an ecrecover that returns nothing is an error, not a signer"},
+  {"id": "src-throw", "source": "0x0996f6c0fd5d06ca4239cc93c49dcf14b16d842e", "file": "lib/openzeppelin-contracts/contracts/utils/cryptography/ECDSA.sol", "lines": [166, 167],
+   "has": "} else if (error == RecoverError.InvalidSignature) { revert ECDSAInvalidSignature();",
+   "says": "ECDSA.recover reverts when no address was recovered"},
+  {"id": "src-builtin", "source": "0x0996f6c0fd5d06ca4239cc93c49dcf14b16d842e", "file": "lib/openzeppelin-contracts/contracts/utils/cryptography/ECDSA.sol", "line": 142,
+   "has": "address signer = ecrecover(hash, v, r, s);",
+   "says": "the recovery is the ecrecover builtin, which takes no gas argument and forwards all gas"},
+  {"id": "src-name", "source": "0x0996f6c0fd5d06ca4239cc93c49dcf14b16d842e", "file": "src/ReserveOracle.sol", "line": 13,
+   "has": "contract ReserveOracle is EIP712, Ownable {",
+   "says": "the verified source at this address declares the contract ReserveOracle"},
+  {"id": "junk-sig", "call": "0x0996f6c0fd5d06ca4239cc93c49dcf14b16d842e", "fn": "postReserve((uint256,uint256,uint256),bytes[])",
+   "args": [[1, 1, 1], ["0x1111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111"]],
+   "from": "0x000000000000000000000000000000000000dEaD", "reverts_with": "0xf645eedf",
+   "says": "a malformed 65-byte signature is refused with ECDSAInvalidSignature"},
+  {"id": "non-attester-sig", "call": "0x0996f6c0fd5d06ca4239cc93c49dcf14b16d842e",
+   "data": "0x0b398bc800000000000000000000000000000000000000000000000000000000075bcd150000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000006553f100000000000000000000000000000000000000000000000000000000000000008000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000004164e9ef9bdcfa99567301a6881ec1a3135f8ef67797491c100dbdd08043960a1979ae7ae73387677471b3638c2b04f7132f1fa3ac3e25575904c332eaf899efcf1c00000000000000000000000000000000000000000000000000000000000000",
+   "from": "0x000000000000000000000000000000000000dEaD", "reverts_with": "0x5e4b9f75",
+   "says": "a valid report signature from an address that is not an attester is refused with UnknownSigner"},
+  {"id": "setter-gate", "call": "0x0996f6c0fd5d06ca4239cc93c49dcf14b16d842e", "fn": "setAttester(address,bool)",
+   "args": ["0x000000000000000000000000000000000000dEaD", true], "from": "0x000000000000000000000000000000000000dEaD",
+   "reverts_with": "0x118cdaa7", "says": "a non-owner cannot change the attester set"},
+  {"id": "is-attester", "call": "0x0996f6c0fd5d06ca4239cc93c49dcf14b16d842e", "fn": "isAttester(address)(bool)",
+   "args": ["0x33fef7d4a004db13b0b98284466bb629bab2f202"], "is": true, "says": "the owner is an attester at the block"},
+  {"id": "attester-count", "call": "0x0996f6c0fd5d06ca4239cc93c49dcf14b16d842e", "fn": "attesterCount()(uint256)",
+   "is": "1", "says": "the owner is the only attester at the block"},
+  {"id": "threshold", "call": "0x0996f6c0fd5d06ca4239cc93c49dcf14b16d842e", "fn": "threshold()(uint256)",
+   "is": "1", "says": "one signature is enough for a report"},
+  {"id": "latest-epoch", "call": "0x0996f6c0fd5d06ca4239cc93c49dcf14b16d842e", "fn": "latestEpoch()(uint256)",
+   "is": "0", "says": "no report has been posted, so the report path is open"},
+  {"id": "custody", "call": "0x0996f6c0fd5d06ca4239cc93c49dcf14b16d842e", "fn": "custodyAddress()(string)",
+   "is": "t1Placeholder", "says": "the custody address is the constructor's 't1Placeholder'"},
+  {"id": "owner-code", "code": "0x33fef7d4a004db13b0b98284466bb629bab2f202", "is": "empty", "says": "the owner account has no code"},
+  {"id": "owner-nonce", "nonce": "0x33fef7d4a004db13b0b98284466bb629bab2f202", "min": 1, "says": "the owner key has sent transactions"},
+  {"id": "eth-balance", "call": "0xca11bde05977b3631167028862be2a173976ca11", "fn": "getEthBalance(address)(uint256)",
+   "args": ["0x0996f6c0fd5d06ca4239cc93c49dcf14b16d842e"], "is": "0", "says": "the address holds no ETH"},
+  {"id": "no-1271", "bytecode": "0x0996f6c0fd5d06ca4239cc93c49dcf14b16d842e", "has": "1626ba7e", "absent": true,
+   "says": "the runtime code holds no ERC-1271 isValidSignature selector"},
+  {"id": "typehash", "bytecode": "0x0996f6c0fd5d06ca4239cc93c49dcf14b16d842e", "has": "38fb6e8bf889e4886e19d7132936409c9099d05eae98c84fff3283414015f02b",
+   "says": "the report typehash of the verified source is in the runtime code"},
+  {"id": "code-here", "code": "0x0996f6c0fd5d06ca4239cc93c49dcf14b16d842e", "is": "contract", "bytes": 4754,
+   "says": "the address runs its own 4,754 bytes of code"},
+  {"id": "tx-use", "tx": "0xd49f85b9fb97712c862fec9302fbdebd43566dd961c48ae8d3b907e6a3961cd8", "to": "0x0996f6c0fd5d06ca4239cc93c49dcf14b16d842e", "ok": true,
+   "says": "the owner's setAttester call on this contract succeeded at block 26,090,568"},
+  {"id": "attester-slot", "storage": "0x0996f6c0fd5d06ca4239cc93c49dcf14b16d842e", "slot": "0x14d514a32eb8d7c9a4e2312c3a15a082831b4e081c781b1648a02074bbf837f7",
+   "is": "0x0000000000000000000000000000000000000000000000000000000000000001", "says": "the isAttester mapping at slot 3 has the owner set"},
+  {"id": "owner-slot", "storage": "0x0996f6c0fd5d06ca4239cc93c49dcf14b16d842e", "slot": "0x2",
+   "is": "0x33fef7d4a004db13b0b98284466bb629bab2f202", "says": "storage slot 2 holds the owner 0x33fe…"}
+ ]
+}

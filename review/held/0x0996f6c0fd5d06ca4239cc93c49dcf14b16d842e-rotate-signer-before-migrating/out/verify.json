@@ -1,0 +1,12 @@
+{
+ "verdict": "accept",
+ "class": "",
+ "reason": "The card is complete and its claims match the checks: the signed path recovers an ECDSA signature and compares it with the value the card names, the direct call stays open, and the row is a migration notice, so INFORMATIONAL fits. Value 0 and the activity figure do not change the rating.",
+ "notes": [
+  "c",
+  "h"
+ ],
+ "claims": "4d22245f07d972946a5b988ce65312045bed444f51aebd4c3b52fb7006a14da1",
+ "model": "another model, from --prepare",
+ "at": "2026-12-14T08:21:54Z"
+}

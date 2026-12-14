@@ -1,0 +1,175 @@
+{
+ "verdict": "finding",
+ "pattern": "PQ-17",
+ "issue": "rotate-signer-before-migrating",
+ "severity": "INFORMATIONAL",
+ "impact": "liveness",
+ "evidence_level": "source",
+ "title": "ReserveOracle reports stop for attesters whose accounts take real code",
+ "justification": {
+  "text": "A report needs an attester's ECDSA signature; the owner can replace the attester before it migrates.",
+  "checks": [
+   "attester-check",
+   "setter"
+  ]
+ },
+ "whose": null,
+ "action": {
+  "text": "Replace each attester with setAttester before its account takes real code, or reports stop.",
+  "checks": [
+   "recover",
+   "attester-check",
+   "setter"
+  ]
+ },
+ "what": [
+  {
+   "text": "ReserveOracle accepts a report only with ECDSA signatures from its attester set.",
+   "checks": [
+    "post-body",
+    "recover",
+    "attester-check"
+   ]
+  },
+  {
+   "text": "A junk signature is refused; the owner sets the attesters with setAttester.",
+   "checks": [
+    "recover",
+    "setter"
+   ]
+  },
+  {
+   "text": "An attester whose account takes real code stops counting; the owner can replace it.",
+   "checks": [
+    "attester-check",
+    "setter"
+   ]
+  },
+  {
+   "text": "No report has ever been posted: the oracle is dormant.",
+   "checks": [
+    "epoch"
+   ]
+  }
+ ],
+ "evidence": [
+  {
+   "text": "[postReserve](https://etherscan.io/address/0x0996f6c0fd5d06ca4239cc93c49dcf14b16d842e#code) recovers each signature with ECDSA and requires it to be an attester's.",
+   "checks": [
+    "recover",
+    "attester-check"
+   ]
+  },
+  {
+   "text": "[setAttester](https://etherscan.io/address/0x0996f6c0fd5d06ca4239cc93c49dcf14b16d842e#code) is owner-gated and the owner is the attester set at this block.",
+   "checks": [
+    "setter",
+    "attester"
+   ]
+  }
+ ],
+ "facts": {
+  "name": {
+   "value": "ReserveOracle",
+   "checks": [
+    "name-line"
+   ]
+  }
+ },
+ "mechanism": "postReserve (src/ReserveOracle.sol line 92) requires at least threshold signatures (line 94), recovers each with ECDSA.recover (line 99) and requires isAttester[signer] (line 100); setAttester (line 53) and setThreshold (line 61) are owner-gated. Threshold is 1 and the owner is the attester at this block; latestEpoch is 0, so no report has ever been posted.",
+ "ruled_out": [
+  "A fixed gas amount on the recovery: the ECDSA error comes from a Solidity recovery, which forwards all gas; the scan records no constant gas.",
+  "A signature another party holds and the contract checks later: postReserve spends the signatures in the same call.",
+  "An ERC-1271 path: the code holds neither the current nor the legacy isValidSignature selector.",
+  "A dead owner: owner() is set at this block and is the attester."
+ ],
+ "questions": [],
+ "checks": [
+  {
+   "id": "name-line",
+   "source": "0x0996f6c0fd5d06ca4239cc93c49dcf14b16d842e",
+   "file": "src/ReserveOracle.sol",
+   "line": 13,
+   "has": "contract ReserveOracle is EIP712, Ownable {",
+   "says": "the verified source names the contract ReserveOracle"
+  },
+  {
+   "id": "code-here",
+   "code": "0x0996f6c0fd5d06ca4239cc93c49dcf14b16d842e",
+   "is": "contract",
+   "bytes": 4754,
+   "says": "the address runs its own 4,754 bytes of oracle code"
+  },
+  {
+   "id": "post-body",
+   "source": "0x0996f6c0fd5d06ca4239cc93c49dcf14b16d842e",
+   "file": "src/ReserveOracle.sol",
+   "line": 92,
+   "has": "function postReserve(ReserveReport calldata r, bytes[] calldata sigs) external {",
+   "says": "postReserve is defined here"
+  },
+  {
+   "id": "enough",
+   "source": "0x0996f6c0fd5d06ca4239cc93c49dcf14b16d842e",
+   "file": "src/ReserveOracle.sol",
+   "line": 94,
+   "has": "if (sigs.length < threshold) revert InsufficientSigners();",
+   "says": "a report needs at least threshold signatures"
+  },
+  {
+   "id": "recover",
+   "source": "0x0996f6c0fd5d06ca4239cc93c49dcf14b16d842e",
+   "file": "src/ReserveOracle.sol",
+   "line": 99,
+   "has": "address signer = ECDSA.recover(h, sigs[i]);",
+   "says": "each signature is recovered with ECDSA"
+  },
+  {
+   "id": "attester-check",
+   "source": "0x0996f6c0fd5d06ca4239cc93c49dcf14b16d842e",
+   "file": "src/ReserveOracle.sol",
+   "line": 100,
+   "has": "if (!isAttester[signer]) revert UnknownSigner();",
+   "says": "the recovered address must be an attester"
+  },
+  {
+   "id": "setter",
+   "source": "0x0996f6c0fd5d06ca4239cc93c49dcf14b16d842e",
+   "file": "src/ReserveOracle.sol",
+   "line": 53,
+   "has": "function setAttester(address a, bool enabled) external onlyOwner {",
+   "says": "the owner can add or remove an attester"
+  },
+  {
+   "id": "threshold",
+   "call": "0x0996f6c0fd5d06ca4239cc93c49dcf14b16d842e",
+   "fn": "threshold()(uint256)",
+   "is": "1",
+   "says": "one signature is enough for a report"
+  },
+  {
+   "id": "attester",
+   "call": "0x0996f6c0fd5d06ca4239cc93c49dcf14b16d842e",
+   "fn": "isAttester(address)(bool)",
+   "args": [
+    "0x33fef7d4a004db13b0b98284466bb629bab2f202"
+   ],
+   "is": true,
+   "says": "the owner is the attester at this block"
+  },
+  {
+   "id": "owner",
+   "call": "0x0996f6c0fd5d06ca4239cc93c49dcf14b16d842e",
+   "fn": "owner()(address)",
+   "is": "0x33fef7d4a004db13b0b98284466bb629bab2f202",
+   "says": "the owner is set at this block"
+  },
+  {
+   "id": "epoch",
+   "call": "0x0996f6c0fd5d06ca4239cc93c49dcf14b16d842e",
+   "fn": "latestEpoch()(uint256)",
+   "is": "0",
+   "says": "no report has ever been posted"
+  }
+ ]
+}
