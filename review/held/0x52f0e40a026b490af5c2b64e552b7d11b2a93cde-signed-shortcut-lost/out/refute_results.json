@@ -1,0 +1,38 @@
+[
+ {
+  "id": "signer-eoa",
+  "says": "the only signer the study saw recovered has no code at the pinned block",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "owner-code",
+  "says": "with the position owner's account given code the same call reverts InvalidPosition",
+  "status": "ok",
+  "found": "reverted (eth_call: {'data': '0xce7e065e', 'code': 3, 'message': 'execution reverted'})"
+ },
+ {
+  "id": "owner-delegated",
+  "says": "with an EIP-7702 delegation at the position owner the same call reverts InvalidPosition",
+  "status": "ok",
+  "found": "reverted (eth_call: {'data': '0xce7e065e', 'code': 3, 'message': 'execution reverted'})"
+ },
+ {
+  "id": "pinned-replay",
+  "says": "at the pinned block the same call reverts Replay() before it reaches the position, even with the override",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted', 'data': '0xb5a78004'})"
+ },
+ {
+  "id": "code-same",
+  "says": "the code at the block of the refusal is the same 13,738 bytes the dossier reads at the pinned block",
+  "status": "ok",
+  "found": "contract, 13,738 bytes"
+ },
+ {
+  "id": "no-1271",
+  "says": "the ERC-1271 selector is nowhere in the runtime code, so a code-bearing owner is asked no other way",
+  "status": "ok",
+  "found": "absent in 13,738 bytes"
+ }
+]
