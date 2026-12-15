@@ -1,0 +1,38 @@
+[
+ {
+  "id": "locked",
+  "says": "OpenZeppelin 4 Initializable's version is 255 and nothing else is set in its slot: the initializers are disabled",
+  "status": "ok",
+  "found": "0x00000000000000000000000000000000000000000000000000000000000000ff"
+ },
+ {
+  "id": "init-reverts",
+  "says": "nobody can initialize this address any more",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted: Initializable: contract is already initialized', 'data': '0x08c379a000000000000000000000000000000000000000)"
+ },
+ {
+  "id": "owner-zero",
+  "says": "this address has no owner",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000"
+ },
+ {
+  "id": "admin-zero",
+  "says": "this address has no administrator",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000"
+ },
+ {
+  "id": "eth-zero",
+  "says": "this address holds no ETH",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "proxy-impl",
+  "says": "the proxy 0xa3d8b967 runs this code as its EIP-1967 implementation",
+  "status": "ok",
+  "found": "0x0000000000000000000000001e826d60876f78331a1c7f3401244a96e761cad6"
+ }
+]

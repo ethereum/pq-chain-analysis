@@ -1,0 +1,86 @@
+[
+ {
+  "id": "recover",
+  "says": "the burn request's signer is recovered with ECDSA from the EIP-712 digest",
+  "status": "ok",
+  "found": "contracts/Bonfire.sol lines 245-248: return _hashTypedDataV4(keccak256(_encodeRequest(_req))).recover( _signature );"
+ },
+ {
+  "id": "match",
+  "says": "the recovered address must equal the stored allowedSigner",
+  "status": "ok",
+  "found": "contracts/Bonfire.sol lines 214-214: return _signer == allowedSigner;"
+ },
+ {
+  "id": "process",
+  "says": "a request whose signer does not match reverts",
+  "status": "ok",
+  "found": "contracts/Bonfire.sol lines 223-226: (success, signer) = verify(_req, _signature); if (!success) { revert(\"Invalid req\");"
+ },
+ {
+  "id": "mint",
+  "says": "after the signature check bonfireBurn burns the old NFTs and mints new ones with the signed houses",
+  "status": "ok",
+  "found": "contracts/Bonfire.sol lines 85-122: signer = _processRequest(_req, _signature); // Burn the requested amount of original WPs // User needs to first approveA"
+ },
+ {
+  "id": "setter",
+  "says": "setAllowedSigner, callable by DEFAULT_ADMIN_ROLE, replaces the signer key",
+  "status": "ok",
+  "found": "contracts/Bonfire.sol lines 189-196: function setAllowedSigner(address _allowedSigner) public onlyRole(DEFAULT_ADMIN_ROLE) { require(_allowedSigner != addres"
+ },
+ {
+  "id": "admin",
+  "says": "the Safe 0x106a3e1b holds DEFAULT_ADMIN_ROLE",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "safe",
+  "says": "the admin is a Safe that needs 2 owner approvals",
+  "status": "ok",
+  "found": "2"
+ },
+ {
+  "id": "signer",
+  "says": "the stored signer key at the block",
+  "status": "ok",
+  "found": "0xd29ee320a42e7a14e4716e0b50dbc44113da8ba2"
+ },
+ {
+  "id": "signercode",
+  "says": "the signer account has no code at the block",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "unpaused",
+  "says": "signed burns are not paused",
+  "status": "ok",
+  "found": "False"
+ },
+ {
+  "id": "minterdice",
+  "says": "Bonfire can still mint reforged Dice",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "minterwp",
+  "says": "Bonfire can still mint reforged World Passes",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "dicedirect",
+  "says": "a holder can burn and re-mint dice without a signature",
+  "status": "ok",
+  "found": "contracts/Bonfire.sol lines 134-160: function burnDiceOnly(uint256[] calldata diceIds) external nonReentrant whenNotPaused { require(diceIds.length > 0, \"Not"
+ },
+ {
+  "id": "scarreddirect",
+  "says": "a holder can burn World Passes for Scarred ones without a signature",
+  "status": "ok",
+  "found": "contracts/Bonfire.sol lines 171-184: function joinScarred(uint256 burnAmount) external nonReentrant whenNotPaused { require(burnAmount > 0, \"Cannot burn noth"
+ }
+]

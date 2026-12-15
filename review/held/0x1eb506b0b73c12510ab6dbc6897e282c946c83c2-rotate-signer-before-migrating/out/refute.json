@@ -1,0 +1,207 @@
+{
+ "cold_read": {
+  "what_is_wrong": "removal: no card to read",
+  "how_bad": "removal: no card to read",
+  "whose_money": "removal: no card to read",
+  "what_can_the_team_do": "removal: no card to read"
+ },
+ "parts": [
+  {
+   "part": "disproof",
+   "holds": true,
+   "why": "manager, owner and pendingOwner are zero at the block, initialize is locked, every setter is onlyOwner and claimOwnership needs the zero pending owner; isValidSignature can never match, so no key here can be migrated",
+   "checks": [
+    "r-owner",
+    "r-manager",
+    "r-pending",
+    "r-init",
+    "r-claim",
+    "r-match",
+    "r-zero"
+   ]
+  },
+  {
+   "part": "facts",
+   "holds": true,
+   "why": "owner, manager and pendingOwner read zero at the block; initialize reverts as already initialized (constructor uses the initializer modifier, TreasuryManager.sol line 69); the proxy's EIP-1967 slot names 0xe801b59e..., not this address",
+   "checks": [
+    "r-owner",
+    "r-manager",
+    "r-pending",
+    "r-init",
+    "r-claim",
+    "r-proxy"
+   ]
+  },
+  {
+   "part": "what-1",
+   "holds": true,
+   "why": "EIP1271Wallet.sol lines 230-251: tryRecover then NoError && recovered == manager; ECDSA.sol 170-171 turns a zero recovery into an error, so with manager zero nothing matches",
+   "checks": [
+    "r-match",
+    "r-zero"
+   ]
+  },
+  {
+   "part": "what-2",
+   "holds": true,
+   "why": "setManager, transferOwnership, setPriceOracle and _authorizeUpgrade are onlyOwner (owner zero); claimOwnership needs msg.sender == pendingOwner (zero) and reverts from any caller; upgradeTo is also onlyProxy at the implementation",
+   "checks": [
+    "r-setmgr",
+    "r-claim",
+    "r-owner",
+    "r-pending"
+   ]
+  }
+ ],
+ "attempts": {
+  "recoveries-seen": {
+   "result": "tried-holds",
+   "note": "the dossier has no scan or use (a row added in review), and the brief says an empty scan proves nothing; the only recovery is in isValidSignature against manager, which is zero and cannot be set",
+   "checks": [
+    "r-match",
+    "r-manager"
+   ]
+  },
+  "unnamed-call": {
+   "result": "tried-holds",
+   "note": "the only delegatecalls are in ERC1967Upgrade's upgrade paths, reachable only through onlyProxy and onlyOwner upgradeTo/upgradeToAndCall; owner is zero",
+   "checks": [
+    "r-owner",
+    "r-onlyproxy"
+   ]
+  },
+  "other-contract": {
+   "result": "tried-holds",
+   "note": "dossier dependents is empty; the signature check is this contract's own isValidSignature against its own manager; no other contract verifies on its behalf in the source",
+   "checks": [
+    "r-match"
+   ]
+  },
+  "proxies": {
+   "result": "tried-holds",
+   "note": "scan.implementation_of is empty; the one known proxy, TreasuryManager 0x53144559..., now runs implementation 0xe801b59e..., a separate row",
+   "checks": [
+    "r-proxy"
+   ]
+  },
+  "disproof-read": {
+   "result": "tried-holds",
+   "note": "re-read owner, manager, pendingOwner and initialize at block 26438999; all as the author says",
+   "checks": [
+    "r-owner",
+    "r-manager",
+    "r-pending",
+    "r-init"
+   ]
+  },
+  "reopened": {
+   "result": "tried-holds",
+   "note": "initialize is locked; every setter of manager or owner is onlyOwner with owner zero; claimOwnership needs the zero pending owner and reverts from any caller",
+   "checks": [
+    "r-init",
+    "r-claim",
+    "r-setmgr",
+    "r-onlyowner"
+   ]
+  }
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {
+   "id": "r-owner",
+   "call": "0x1eb506b0b73c12510ab6dbc6897e282c946c83c2",
+   "fn": "owner()(address)",
+   "is": "0x0000000000000000000000000000000000000000",
+   "says": "the owner is zero"
+  },
+  {
+   "id": "r-manager",
+   "call": "0x1eb506b0b73c12510ab6dbc6897e282c946c83c2",
+   "fn": "manager()(address)",
+   "is": "0x0000000000000000000000000000000000000000",
+   "says": "the manager is zero"
+  },
+  {
+   "id": "r-pending",
+   "call": "0x1eb506b0b73c12510ab6dbc6897e282c946c83c2",
+   "fn": "pendingOwner()(address)",
+   "is": "0x0000000000000000000000000000000000000000",
+   "says": "no pending owner"
+  },
+  {
+   "id": "r-init",
+   "call": "0x1eb506b0b73c12510ab6dbc6897e282c946c83c2",
+   "fn": "initialize(address,address,uint32)()",
+   "args": [
+    "0x0000000000000000000000000000000000000001",
+    "0x0000000000000000000000000000000000000001",
+    0
+   ],
+   "reverts_with": "Initializable: contract is already initialized",
+   "says": "initialize cannot run again"
+  },
+  {
+   "id": "r-claim",
+   "call": "0x1eb506b0b73c12510ab6dbc6897e282c946c83c2",
+   "fn": "claimOwnership()()",
+   "from": "0x000000000000000000000000000000000000dEaD",
+   "reverts_with": "Ownable: caller != pending owner",
+   "says": "nobody can claim ownership"
+  },
+  {
+   "id": "r-proxy",
+   "storage": "0x53144559c0d4a3304e2dd9dafbd685247429216d",
+   "slot": "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc",
+   "is": "0x000000000000000000000000e801b59eb9f6dddd58f35772afdd89e499ec5b0a",
+   "says": "the known proxy runs another implementation"
+  },
+  {
+   "id": "r-match",
+   "source": "0x1eb506b0b73c12510ab6dbc6897e282c946c83c2",
+   "file": "EIP1271Wallet.sol",
+   "line": 247,
+   "has": "if (error == ECDSA.RecoverError.NoError && recovered == signer) {",
+   "says": "a signature counts only for the stored signer"
+  },
+  {
+   "id": "r-zero",
+   "source": "0x1eb506b0b73c12510ab6dbc6897e282c946c83c2",
+   "file": "ECDSA.sol",
+   "lines": [
+    170,
+    171
+   ],
+   "has": "return (address(0), RecoverError.InvalidSignature);",
+   "says": "a zero recovery is an error"
+  },
+  {
+   "id": "r-setmgr",
+   "source": "0x1eb506b0b73c12510ab6dbc6897e282c946c83c2",
+   "file": "TreasuryManager.sol",
+   "line": 130,
+   "has": "function setManager(address newManager) external onlyOwner {",
+   "says": "only the owner sets the manager"
+  },
+  {
+   "id": "r-onlyowner",
+   "source": "0x1eb506b0b73c12510ab6dbc6897e282c946c83c2",
+   "file": "BoringOwnable.sol",
+   "line": 55,
+   "has": "require(msg.sender == owner, \"Ownable: caller is not the owner\");",
+   "says": "onlyOwner requires the owner"
+  },
+  {
+   "id": "r-onlyproxy",
+   "source": "0x1eb506b0b73c12510ab6dbc6897e282c946c83c2",
+   "file": "TreasuryManager.sol",
+   "lines": [
+    190,
+    192
+   ],
+   "has": "internal override onlyOwner {}",
+   "says": "upgrades need the owner"
+  }
+ ]
+}

@@ -1,0 +1,32 @@
+{
+ "cold_read": {"what_is_wrong": "a removal has no card", "how_bad": "a removal has no card", "whose_money": "a removal has no card", "what_can_the_team_do": "a removal has no card"},
+ "parts": [
+  {"part": "disproof", "holds": true, "why": "this address is the logic contract behind proxy 0x9eb5d239 (its EIP-1967 slot points here) and is not used on its own: signer, owner and treasury read zero at the block, a voucher needs the recovered address to equal the zero signer, which recover never returns, and only the zero owner can set one; the proxy is its own row", "checks": ["signer-zero", "owner-zero", "treasury-zero", "compare", "zero-recover", "setter", "proxy-now"]},
+  {"part": "what-1", "holds": true, "why": "Marketplace.sol 253-259: the recovered address must equal _signer; getSigner, owner and getTreasury all return zero at this address at the block, and recover reverts on a zero result (ECDSAUpgradeable 140-141), so no voucher passes here", "checks": ["signer-zero", "owner-zero", "treasury-zero", "compare", "zero-recover"]},
+  {"part": "what-2", "holds": true, "why": "setSigner (line 230), setTreasury and transferOwnership are onlyOwner and the owner is zero; upgradeTo is onlyProxy, so nothing at this address changes the signer", "checks": ["setter", "owner-zero", "only-proxy"]},
+  {"part": "what-3", "holds": true, "why": "the proxy 0x9eb5d239 has this address in its EIP-1967 slot at the block, has its own nonzero signer and owner, and is its own row of review/", "checks": ["proxy-now", "proxy-signer", "proxy-owner"]}
+ ],
+ "attempts": {
+  "recoveries-seen": {"result": "tried-holds", "note": "the dossier has no scan or replays (row built from the node); with a zero signer and zero treasury no pay or secondarySale call can succeed at this address", "checks": ["signer-zero", "treasury-zero", "zero-recover"]},
+  "unnamed-call": {"result": "tried-holds", "note": "the only recovery is OpenZeppelin ECDSA.recover in _verifySignature; the delegate-call is in upgradeToAndCall, which is onlyProxy and cannot run at this address", "checks": ["only-proxy", "compare"]},
+  "other-contract": {"result": "tried-holds", "note": "the dossier lists no dependents; the only contract that runs this code with live state is the proxy, which has its own row", "checks": ["proxy-now"]},
+  "proxies": {"result": "tried-holds", "note": "proxy 0x9eb5d23979c9827e1f4baa119bd54f9af88f3ad3 runs this code with its own signer and owner; tools/find.py shows it as its own row rotate-signer-before-migrating|0x9eb5d239..., so the code in use is covered there, not here", "checks": ["proxy-now", "proxy-signer", "proxy-owner"]},
+  "disproof-read": {"result": "tried-holds", "note": "re-read at block 26438999: getSigner, owner and getTreasury return zero, decoded with return signatures", "checks": ["signer-zero", "owner-zero", "treasury-zero"]},
+  "reopened": {"result": "tried-holds", "note": "setSigner and transferOwnership are onlyOwner with owner zero, and upgradeTo is onlyProxy, so no one can set a signer at this address", "checks": ["setter", "owner-zero", "only-proxy", "not-proxy"]}
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {"id": "signer-zero", "call": "0x1c919d9155417669d7a55aa7eedfb8529df48e50", "fn": "getSigner()(address)", "is": "0x0000000000000000000000000000000000000000", "says": "no signer is set at this address"},
+  {"id": "owner-zero", "call": "0x1c919d9155417669d7a55aa7eedfb8529df48e50", "fn": "owner()(address)", "is": "0x0000000000000000000000000000000000000000", "says": "the owner is zero"},
+  {"id": "treasury-zero", "call": "0x1c919d9155417669d7a55aa7eedfb8529df48e50", "fn": "getTreasury()(address)", "is": "0x0000000000000000000000000000000000000000", "says": "no treasury is set"},
+  {"id": "compare", "source": "0x1c919d9155417669d7a55aa7eedfb8529df48e50", "file": "contracts/Marketplace.sol", "lines": [255, 258], "has": "if (_signer != signatureSigner) {", "says": "a voucher passes only if the recovered address equals the stored signer"},
+  {"id": "zero-recover", "source": "0x1c919d9155417669d7a55aa7eedfb8529df48e50", "file": "@openzeppelin/contracts-upgradeable-v4/utils/cryptography/ECDSAUpgradeable.sol", "lines": [140, 141], "has": "return (address(0), RecoverError.InvalidSignature);", "says": "a zero recovery is an error"},
+  {"id": "setter", "source": "0x1c919d9155417669d7a55aa7eedfb8529df48e50", "file": "contracts/Marketplace.sol", "line": 230, "has": "function setSigner(address signer) external onlyOwner {", "says": "only the owner sets the signer"},
+  {"id": "only-proxy", "source": "0x1c919d9155417669d7a55aa7eedfb8529df48e50", "file": "@openzeppelin/contracts-upgradeable-v4/proxy/utils/UUPSUpgradeable.sol", "line": 74, "has": "function upgradeTo(address newImplementation) public virtual onlyProxy {", "says": "upgrades run only through a proxy"},
+  {"id": "not-proxy", "storage": "0x1c919d9155417669d7a55aa7eedfb8529df48e50", "slot": "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc", "is": "0x0000000000000000000000000000000000000000000000000000000000000000", "says": "this address is the logic contract, not a proxy"},
+  {"id": "proxy-now", "storage": "0x9eb5d23979c9827e1f4baa119bd54f9af88f3ad3", "slot": "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc", "is": "0x0000000000000000000000001c919d9155417669d7a55aa7eedfb8529df48e50", "says": "the proxy runs this code at the block"},
+  {"id": "proxy-signer", "call": "0x9eb5d23979c9827e1f4baa119bd54f9af88f3ad3", "fn": "getSigner()(address)", "is": "0xe8ec7f4fec023dab50fe2ddd95610ca3d7df158d", "says": "the proxy has its own signer"},
+  {"id": "proxy-owner", "call": "0x9eb5d23979c9827e1f4baa119bd54f9af88f3ad3", "fn": "owner()(address)", "is": "0xa2cfbb335c44af246c07bfbd888577299749b6f0", "says": "the proxy has its own owner"}
+ ]
+}

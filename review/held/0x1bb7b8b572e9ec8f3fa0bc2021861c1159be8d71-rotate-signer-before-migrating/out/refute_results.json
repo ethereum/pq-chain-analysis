@@ -1,0 +1,62 @@
+[
+ {
+  "id": "recover",
+  "says": "the code calls the ecrecover precompile",
+  "status": "ok",
+  "found": "present in 7,847 bytes"
+ },
+ {
+  "id": "member",
+  "says": "a recovered address is accepted only if the set's index mapping holds it",
+  "status": "ok",
+  "found": "present in 7,847 bytes"
+ },
+ {
+  "id": "setslot",
+  "says": "the signature check is given the set at slot 0x70",
+  "status": "ok",
+  "found": "present in 7,847 bytes"
+ },
+ {
+  "id": "no71",
+  "says": "slot 0x71 is never pushed as a constant",
+  "status": "ok",
+  "found": "absent in 7,847 bytes"
+ },
+ {
+  "id": "empty",
+  "says": "the signer set has no members at the block",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "owner",
+  "says": "no owner at the block",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000"
+ },
+ {
+  "id": "proxy-now",
+  "says": "the proxy runs this code at the block",
+  "status": "ok",
+  "found": "0x0000000000000000000000001bb7b8b572e9ec8f3fa0bc2021861c1159be8d71"
+ },
+ {
+  "id": "no-eth",
+  "says": "the address holds no ETH",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "no-upgrade",
+  "says": "no upgradeTo selector in the code",
+  "status": "ok",
+  "found": "0x3659cfe6 absent"
+ },
+ {
+  "id": "no-upgrade-call",
+  "says": "no upgradeToAndCall selector in the code",
+  "status": "ok",
+  "found": "0x4f1ef286 absent"
+ }
+]

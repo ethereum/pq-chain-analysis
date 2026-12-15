@@ -1,0 +1,38 @@
+[
+ {
+  "id": "proxy-impl",
+  "says": "the proxy runs this code at the block",
+  "status": "ok",
+  "found": "0x0000000000000000000000001cd10f5b654613d48410014e946946794e865ecc"
+ },
+ {
+  "id": "proxy-governor",
+  "says": "the proxy keeps its own governor, set, in its own storage",
+  "status": "ok",
+  "found": "0x78da352911b6fdea29b12bd44ff28f1d462dd925"
+ },
+ {
+  "id": "impl-governor",
+  "says": "no governor at this address",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000"
+ },
+ {
+  "id": "addsigner-gated",
+  "says": "addSigner refuses a non-governor caller",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted', 'data': '0x'})"
+ },
+ {
+  "id": "impl-eth",
+  "says": "this address holds no ETH",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "recovery-shape",
+  "says": "the recovery is a STATICCALL to address 1",
+  "status": "ok",
+  "found": "present in 9,537 bytes"
+ }
+]

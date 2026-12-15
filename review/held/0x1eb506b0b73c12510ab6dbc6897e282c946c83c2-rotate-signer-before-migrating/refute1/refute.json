@@ -1,0 +1,47 @@
+{
+ "cold_read": {"what_is_wrong": "A removal: no card. The author says this TreasuryManager implementation is unused, its manager and owner are zero and cannot be set again.", "how_bad": "not applicable (removal)", "whose_money": "not applicable (removal); the address holds no ETH and no WETH", "what_can_the_team_do": "not applicable (removal)"},
+ "parts": [
+  {"part": "disproof", "holds": true, "why": "manager(), owner(), pendingOwner() all return zero at the block; initialize reverts as already initialized (constructor uses initializer, TreasuryManager.sol line 69); setManager is onlyOwner (line 130) and onlyOwner requires msg.sender == owner (BoringOwnable.sol 55), zero; claimOwnership needs msg.sender == pendingOwner (zero); upgradeTo is onlyProxy and reverts on direct call; isValidSignature compares to manager (line 182) and tryRecover reports address(0) as an error (ECDSA.sol 170-171, EIP1271Wallet.sol 247), so no signature is accepted", "checks": ["manager-zero", "owner-zero", "pending-zero", "init-reverts", "upgrade-direct", "ctor-init", "compare-manager", "match", "zero-error", "set-manager", "only-owner", "claim"]}
+ ],
+ "attempts": {
+  "recoveries-seen": {"result": "tried-holds", "note": "scan is empty (row built from the node); manager is zero and zero recoveries are rejected, so no recovery here can ever succeed", "checks": ["manager-zero", "zero-error"]},
+  "unnamed-call": {"result": "tried-holds", "note": "the only recovery is ECDSA.tryRecover in _isValidSignature, compared with manager; no other signature path in the verified source", "checks": ["compare-manager"]},
+  "other-contract": {"result": "tried-holds", "note": "dependents is empty; the one known proxy no longer points here (its EIP-1967 slot holds 0xe801b59e...), and that proxy is its own row", "checks": ["proxy-impl"]},
+  "proxies": {"result": "tried-holds", "note": "scan.implementation_of is empty: no proxy in the study's table points at this address; the TreasuryManager proxy named by Upgraded logs now runs 0xe801b59e... and is its own row", "checks": ["proxy-impl"]},
+  "disproof-read": {"result": "tried-holds", "note": "re-read manager, owner, pendingOwner at block 26438999: all zero; the implementation's own EIP-1967 slot is empty", "checks": ["manager-zero", "owner-zero", "pending-zero", "self-slot"]},
+  "reopened": {"result": "tried-holds", "note": "initialize reverts (already initialized); setManager/transferOwnership need owner == zero; claimOwnership needs pendingOwner == zero; upgradeTo reverts when called directly, so nothing can set a key here again", "checks": ["init-reverts", "set-manager", "only-owner", "claim", "upgrade-direct"]},
+  "erc1271": {"result": "does-not-apply", "note": "a removal; the address is itself the ERC-1271 wallet and its signer is zero"},
+  "unused-implementation": {"result": "tried-holds", "note": "this supports the removal: implementation never initialized with keys (constructor initializer), no proxy points here", "checks": ["ctor-init", "proxy-impl"]},
+  "key-state": {"result": "tried-holds", "note": "the key the old row speaks of (manager) is unset", "checks": ["manager-zero"]},
+  "setter": {"result": "tried-holds", "note": "setManager is owner-only and the owner is zero", "checks": ["set-manager", "owner-zero"]},
+  "path-closed": {"result": "tried-holds", "note": "the signed path compares with a zero manager that nobody can change", "checks": ["compare-manager", "manager-zero", "zero-error"]},
+  "direct-path": {"result": "does-not-apply", "note": "a removal; manager-only and owner-only functions are uncallable with zero keys"},
+  "rechecked-later": {"result": "does-not-apply", "note": "no signature can validate here, so nobody holds one that is checked later"},
+  "taken-back": {"result": "does-not-apply", "note": "not a rated PQ-15 finding"},
+  "wrong-code": {"result": "tried-holds", "note": "the verified source read is this address's TreasuryManager; source checks are against this address", "checks": ["ctor-init"]},
+  "value-whose": {"result": "tried-holds", "note": "the address holds no ETH and no WETH", "checks": ["eth", "weth"]},
+  "children": {"result": "does-not-apply", "note": "it deploys nothing; the signature check is in its own code"},
+  "gas": {"result": "does-not-apply", "note": "not a gas finding"},
+  "breaks-by-itself": {"result": "does-not-apply", "note": "a removal; no signature can validate here today, so nothing changes under EIP-8151"}
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {"id": "manager-zero", "call": "0x1eb506b0b73c12510ab6dbc6897e282c946c83c2", "fn": "manager()(address)", "is": "0x0000000000000000000000000000000000000000", "says": "the manager is zero"},
+  {"id": "owner-zero", "call": "0x1eb506b0b73c12510ab6dbc6897e282c946c83c2", "fn": "owner()(address)", "is": "0x0000000000000000000000000000000000000000", "says": "the owner is zero"},
+  {"id": "pending-zero", "call": "0x1eb506b0b73c12510ab6dbc6897e282c946c83c2", "fn": "pendingOwner()(address)", "is": "0x0000000000000000000000000000000000000000", "says": "no pending owner"},
+  {"id": "init-reverts", "call": "0x1eb506b0b73c12510ab6dbc6897e282c946c83c2", "fn": "initialize(address,address,uint32)()", "args": ["0x0000000000000000000000000000000000000001", "0x0000000000000000000000000000000000000001", 0], "reverts_with": "Initializable: contract is already initialized", "says": "initialize cannot run again"},
+  {"id": "upgrade-direct", "call": "0x1eb506b0b73c12510ab6dbc6897e282c946c83c2", "fn": "upgradeTo(address)()", "args": ["0x0000000000000000000000000000000000000001"], "reverts_with": "Function must be called through delegatecall", "says": "the implementation cannot be upgraded directly"},
+  {"id": "self-slot", "storage": "0x1eb506b0b73c12510ab6dbc6897e282c946c83c2", "slot": "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc", "is": "0x0000000000000000000000000000000000000000000000000000000000000000", "says": "the address is not itself a proxy"},
+  {"id": "proxy-impl", "storage": "0x53144559c0d4a3304e2dd9dafbd685247429216d", "slot": "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc", "is": "0x000000000000000000000000e801b59eb9f6dddd58f35772afdd89e499ec5b0a", "says": "the TreasuryManager proxy runs another implementation"},
+  {"id": "ctor-init", "source": "0x1eb506b0b73c12510ab6dbc6897e282c946c83c2", "file": "TreasuryManager.sol", "line": 69, "has": "EIP1271Wallet(_weth) initializer {", "says": "the constructor locks initialize"},
+  {"id": "compare-manager", "source": "0x1eb506b0b73c12510ab6dbc6897e282c946c83c2", "file": "TreasuryManager.sol", "line": 182, "has": "return _isValidSignature(data, signature, manager);", "says": "signatures are compared with manager"},
+  {"id": "match", "source": "0x1eb506b0b73c12510ab6dbc6897e282c946c83c2", "file": "EIP1271Wallet.sol", "line": 247, "has": "if (error == ECDSA.RecoverError.NoError && recovered == signer) {", "says": "accepted only without error and when recovered equals manager"},
+  {"id": "zero-error", "source": "0x1eb506b0b73c12510ab6dbc6897e282c946c83c2", "file": "ECDSA.sol", "lines": [170, 171], "has": "return (address(0), RecoverError.InvalidSignature);", "says": "a zero recovery is an error"},
+  {"id": "set-manager", "source": "0x1eb506b0b73c12510ab6dbc6897e282c946c83c2", "file": "TreasuryManager.sol", "line": 130, "has": "function setManager(address newManager) external onlyOwner {", "says": "only the owner sets the manager"},
+  {"id": "only-owner", "source": "0x1eb506b0b73c12510ab6dbc6897e282c946c83c2", "file": "BoringOwnable.sol", "line": 55, "has": "require(msg.sender == owner, \"Ownable: caller is not the owner\");", "says": "owner-only requires the owner as caller"},
+  {"id": "claim", "source": "0x1eb506b0b73c12510ab6dbc6897e282c946c83c2", "file": "BoringOwnable.sol", "line": 45, "has": "require(msg.sender == _pendingOwner, \"Ownable: caller != pending owner\");", "says": "only the pending owner claims"},
+  {"id": "eth", "call": "0xcA11bde05977b3631167028862bE2a173976CA11", "fn": "getEthBalance(address)(uint256)", "args": ["0x1eb506b0b73c12510ab6dbc6897e282c946c83c2"], "is": 0, "says": "no ETH held"},
+  {"id": "weth", "call": "0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2", "fn": "balanceOf(address)(uint256)", "args": ["0x1eb506b0b73c12510ab6dbc6897e282c946c83c2"], "is": 0, "says": "no WETH held"}
+ ]
+}

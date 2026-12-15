@@ -105,7 +105,13 @@ sources:
   verdict: reported
   rating: LOW
   pattern: PQ-17
-reviews: []
+reviews:
+- who: "skylenet:T-01a279ee-a373-77c4-ba6b-41a00411e77f, Anthropic Claude"
+  date: 2026-12-15
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: redeem requires ECDSA recovery to idoAdmin (Web3IDOUpgradeable.sol:149), setIdoAdmin (105-107) lets a live DEFAULT_ADMIN holder rotate it; not paused, delegation-only key"
+  claims: "1aa84b8dc98ba76faf1b6826214c29709c43ca90ae8bfe36035e466014c4dfd6"
 related: []
 ---
 

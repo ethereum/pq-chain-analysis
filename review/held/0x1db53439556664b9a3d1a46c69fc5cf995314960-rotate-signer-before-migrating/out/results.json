@@ -1,0 +1,86 @@
+[
+ {
+  "id": "proxy-was",
+  "says": "proxy 0x4b12a72a upgraded to this implementation at block 25,446,881",
+  "status": "ok",
+  "found": "1 logs in blocks 25,446,881 to 25,446,881, the last in block 25,446,881"
+ },
+ {
+  "id": "proxy-left",
+  "says": "proxy 0x4b12a72a upgraded away from it, to 0x8327a452, at block 25,732,399",
+  "status": "ok",
+  "found": "1 logs in blocks 25,732,399 to 25,732,399, the last in block 25,732,399"
+ },
+ {
+  "id": "proxy-now",
+  "says": "at the block the proxy runs 0x8327a452, not this address",
+  "status": "ok",
+  "found": "0x0000000000000000000000008327a452effc1244e97df09c3dee223fd345c0a7"
+ },
+ {
+  "id": "init-disabled",
+  "says": "the initializers of this address are disabled",
+  "status": "ok",
+  "found": "0x000000000000000000000000000000000000000000000000ffffffffffffffff"
+ },
+ {
+  "id": "maker-zero",
+  "says": "no signer is set at this address",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000"
+ },
+ {
+  "id": "gm-zero",
+  "says": "no GM token manager is set at this address",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000"
+ },
+ {
+  "id": "balancer-zero",
+  "says": "no balancer is set at this address",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000"
+ },
+ {
+  "id": "match",
+  "says": "the recovered address must equal the stored makerAuthority",
+  "status": "ok",
+  "found": "src/OndoVault.sol lines 399-405: address authority = makerAuthority; if (mmQuote.maker != authority) revert InvalidMakerAuthority(); bytes32 structHash ="
+ },
+ {
+  "id": "recover-nonzero",
+  "says": "ECDSA.recover flags a zero recovered address as an invalid signature",
+  "status": "ok",
+  "found": "lib/openzeppelin-contracts/contracts/utils/cryptography/ECDSA.sol lines 191-191: if (signer == address(0)) {"
+ },
+ {
+  "id": "eth",
+  "says": "this address holds no ETH",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "owner",
+  "says": "the constructor's owner is still set here",
+  "status": "ok",
+  "found": "0x84a39aca0875f9c96fd7e479f34f717bb8a1a5ba"
+ },
+ {
+  "id": "setter-maker",
+  "says": "the owner can set a signer at this address",
+  "status": "ok",
+  "found": "src/OndoVault.sol lines 339-344: function setMakerAuthority(address newMakerAuthority) external onlyOwner { if (newMakerAuthority == address(0)) revert Z"
+ },
+ {
+  "id": "setter-gm",
+  "says": "the owner can set a GM token manager at this address",
+  "status": "ok",
+  "found": "src/OndoVault.sol lines 346-351: function setGMTokenManager(address gmTokenManager_) external onlyOwner { if (gmTokenManager_ == address(0)) revert ZeroA"
+ },
+ {
+  "id": "recover-throw",
+  "says": "an invalid signature reverts, so recover never returns the zero address",
+  "status": "ok",
+  "found": "lib/openzeppelin-contracts/contracts/utils/cryptography/ECDSA.sol lines 277-277: revert ECDSAInvalidSignature();"
+ }
+]

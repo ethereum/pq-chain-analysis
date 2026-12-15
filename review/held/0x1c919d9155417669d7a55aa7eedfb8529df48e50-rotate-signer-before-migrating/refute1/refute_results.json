@@ -1,0 +1,68 @@
+[
+ {
+  "id": "signer-zero",
+  "says": "no signer is set at this address",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000"
+ },
+ {
+  "id": "owner-zero",
+  "says": "the owner is zero",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000"
+ },
+ {
+  "id": "treasury-zero",
+  "says": "no treasury is set",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000"
+ },
+ {
+  "id": "compare",
+  "says": "a voucher passes only if the recovered address equals the stored signer",
+  "status": "ok",
+  "found": "contracts/Marketplace.sol lines 255-258: address signatureSigner = digest.recover(signature); if (_signer != signatureSigner) { revert InvalidSigner(signatureSig"
+ },
+ {
+  "id": "zero-recover",
+  "says": "a zero recovery is an error",
+  "status": "ok",
+  "found": "@openzeppelin/contracts-upgradeable-v4/utils/cryptography/ECDSAUpgradeable.sol lines 140-141: if (signer == address(0)) { return (address(0), RecoverError.InvalidSignature);"
+ },
+ {
+  "id": "setter",
+  "says": "only the owner sets the signer",
+  "status": "ok",
+  "found": "contracts/Marketplace.sol lines 230-230: function setSigner(address signer) external onlyOwner {"
+ },
+ {
+  "id": "only-proxy",
+  "says": "upgrades run only through a proxy",
+  "status": "ok",
+  "found": "@openzeppelin/contracts-upgradeable-v4/proxy/utils/UUPSUpgradeable.sol lines 74-74: function upgradeTo(address newImplementation) public virtual onlyProxy {"
+ },
+ {
+  "id": "not-proxy",
+  "says": "this address is the logic contract, not a proxy",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "proxy-now",
+  "says": "the proxy runs this code at the block",
+  "status": "ok",
+  "found": "0x0000000000000000000000001c919d9155417669d7a55aa7eedfb8529df48e50"
+ },
+ {
+  "id": "proxy-signer",
+  "says": "the proxy has its own signer",
+  "status": "ok",
+  "found": "0xe8ec7f4fec023dab50fe2ddd95610ca3d7df158d"
+ },
+ {
+  "id": "proxy-owner",
+  "says": "the proxy has its own owner",
+  "status": "ok",
+  "found": "0xa2cfbb335c44af246c07bfbd888577299749b6f0"
+ }
+]

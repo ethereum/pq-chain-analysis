@@ -1,0 +1,74 @@
+[
+ {
+  "id": "locked",
+  "says": "the initializers are disabled",
+  "status": "ok",
+  "found": "0x00000000000000000000000000000000000000000000000000000000000000ff"
+ },
+ {
+  "id": "init-reverts",
+  "says": "nobody can initialize this address",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted: Initializable: contract is already initialized', 'data': '0x08c379a000000000000000000000000000000000000000)"
+ },
+ {
+  "id": "owner-zero",
+  "says": "no owner",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000"
+ },
+ {
+  "id": "admin-zero",
+  "says": "no administrator",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000"
+ },
+ {
+  "id": "eth-zero",
+  "says": "holds no ETH",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "proxy-impl",
+  "says": "the proxy runs this code",
+  "status": "ok",
+  "found": "0x0000000000000000000000001e826d60876f78331a1c7f3401244a96e761cad6"
+ },
+ {
+  "id": "proxy-admin",
+  "says": "the proxy has its own live state",
+  "status": "ok",
+  "found": "0x14e515f7a72adbb56f3e3f5ea13830e624d37d82"
+ },
+ {
+  "id": "signed-path-closed",
+  "says": "the signed order function is closed to callers here",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted: only mpc', 'data': '0x08c379a00000000000000000000000000000000000000000000000000000000000000020000000000000)"
+ },
+ {
+  "id": "oracle-setter-admin-only",
+  "says": "only the (zero) administrator sets a signer",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted: only admin', 'data': '0x08c379a000000000000000000000000000000000000000000000000000000000000000200000000000)"
+ },
+ {
+  "id": "transfer-owner-reverts",
+  "says": "nobody can take ownership",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted: Ownable: caller is not the owner', 'data': '0x08c379a00000000000000000000000000000000000000000000000000000)"
+ },
+ {
+  "id": "no-upgrade",
+  "says": "no upgradeTo",
+  "status": "ok",
+  "found": "0x3659cfe6 absent"
+ },
+ {
+  "id": "no-upgrade-call",
+  "says": "no upgradeToAndCall",
+  "status": "ok",
+  "found": "0x4f1ef286 absent"
+ }
+]

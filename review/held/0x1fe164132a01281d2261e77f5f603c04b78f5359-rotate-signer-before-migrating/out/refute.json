@@ -1,0 +1,26 @@
+{
+ "cold_read": {"what_is_wrong": "removal: no card to read", "how_bad": "removal: no card to read", "whose_money": "removal: no card to read", "what_can_the_team_do": "removal: no card to read"},
+ "parts": [
+  {"part": "disproof", "holds": true, "why": "ForeignBridge.sol line 523 is the only recovery the contract reaches (Message.hasEnoughValidSignatures is never called); submitSignature and deposit both carry onlyValidator (lines 312-313), which calls the stored validator contract; here that is the zero address, which has no code, so the call reverts (a deposit call reverts at the block); the proxy's implementation slot and implementation() name this address; it holds no ETH", "checks": ["val-zero", "mod", "submit", "deposit-reverts", "proxy-impl", "proxy-slot", "eth"]}
+ ],
+ "attempts": {
+  "recoveries-seen": {"result": "tried-holds", "note": "the dossier has no scan or use leads (row built from the node), which proves nothing; the code itself shows every signed entry reverts at the zero validator contract before any recovery here", "checks": ["val-zero", "mod", "deposit-reverts"]},
+  "unnamed-call": {"result": "tried-holds", "note": "no DELEGATECALL in the code (facts log); the only external calls are to the stored validator contract and token, both zero here; the recovery is the ecrecover precompile at line 137", "checks": ["no-delegatecall"]},
+  "other-contract": {"result": "tried-holds", "note": "the dossier lists no dependents; the only contract that runs this code is its proxy, which reads its own storage and is its own row", "checks": ["proxy-impl"]},
+  "proxies": {"result": "tried-holds", "note": "the eternal-storage proxy 0xbedbf2d0... points its implementation slot at this address at the block; the code is in use there, under that proxy's own row, not at this address", "checks": ["proxy-slot", "proxy-impl"]},
+  "disproof-read": {"result": "tried-holds", "note": "re-read at block 26438999: validatorContract() is zero here, the zero address has no code, and a deposit call reverts at onlyValidator", "checks": ["val-zero", "deposit-reverts"]},
+  "reopened": {"result": "tried-holds", "note": "whatever state this address could ever carry, it holds no ETH and no contract trusts it; the code's real use is through the proxy, whose row covers the finding", "checks": ["eth", "proxy-impl"]}
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {"id": "val-zero", "call": "0x1fe164132a01281d2261e77f5f603c04b78f5359", "fn": "validatorContract()(address)", "is": "0x0000000000000000000000000000000000000000", "says": "no validator contract is stored at this address"},
+  {"id": "mod", "source": "0x1fe164132a01281d2261e77f5f603c04b78f5359", "file": "ForeignBridge.sol", "lines": [312, 313], "has": "require(validatorContract().isValidator(msg.sender));", "says": "onlyValidator calls the stored validator contract"},
+  {"id": "submit", "source": "0x1fe164132a01281d2261e77f5f603c04b78f5359", "file": "ForeignBridge.sol", "lines": [520, 523], "has": "require(msg.sender == Message.recoverAddressFromSignedMessage(signature, message));", "says": "the recovery in submitSignature follows onlyValidator"},
+  {"id": "deposit-reverts", "call": "0x1fe164132a01281d2261e77f5f603c04b78f5359", "fn": "deposit(address,uint256,bytes32)()", "args": ["0x0000000000000000000000000000000000000001", 1, "0x0000000000000000000000000000000000000000000000000000000000000001"], "reverts": true, "says": "an onlyValidator entry reverts at this address"},
+  {"id": "no-delegatecall", "bytecode": "0x1fe164132a01281d2261e77f5f603c04b78f5359", "has": "6000f4", "absent": true, "says": "a lead only: no PUSH1 0 DELEGATECALL sequence"},
+  {"id": "proxy-slot", "storage": "0xbedbf2d05237af8595039760d14fec731c78ac62", "slot": "0x8", "is": "0x0000000000000000000000001fe164132a01281d2261e77f5f603c04b78f5359", "says": "the proxy's implementation slot names this address"},
+  {"id": "proxy-impl", "call": "0xbedbf2d05237af8595039760d14fec731c78ac62", "fn": "implementation()(address)", "is": "0x1fe164132a01281d2261e77f5f603c04b78f5359", "says": "the proxy runs this code at the block"},
+  {"id": "eth", "call": "0xcA11bde05977b3631167028862bE2a173976CA11", "fn": "getEthBalance(address)(uint256)", "args": ["0x1fe164132a01281d2261e77f5f603c04b78f5359"], "is": 0, "says": "the address holds no ETH"}
+ ]
+}

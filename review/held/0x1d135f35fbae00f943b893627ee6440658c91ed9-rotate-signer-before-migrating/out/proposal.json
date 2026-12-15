@@ -1,0 +1,95 @@
+{
+ "verdict": "not-affected",
+ "disproof": {
+  "text": "This address is Unlock's KeyManager implementation code and is not used on its own. Its constructor disabled initializers (slot 0 is 0xff and initialize reverts), so its owner is zero for good and owner-only addLocksmith can never add a locksmith here: transfer, which accepts only a locksmith's signature, can never succeed at this address. It holds no ETH. The code is in use behind Unlock's mainnet KeyManager proxy 0x9a1f43090307034dbfbe2ba20320ce815ff046d4, whose EIP-1967 implementation slot points here and which has its own owner and locksmiths; that proxy is a separate row.",
+  "checks": [
+   "disable",
+   "slot0",
+   "initflag",
+   "initreverts",
+   "owner",
+   "ownerslot",
+   "addlocksmith",
+   "recover",
+   "eth",
+   "proxyimpl",
+   "proxyowner",
+   "unlockcfg"
+  ]
+ },
+ "questions": [],
+ "results": [
+  {
+   "id": "disable",
+   "says": "the constructor disables initializers at the implementation address",
+   "status": "ok",
+   "found": "contracts/KeyManager.sol lines 25-27: constructor() { _disableInitializers(); }"
+  },
+  {
+   "id": "slot0",
+   "says": "the initializer flag is 255: initializers are disabled for good at this address",
+   "status": "ok",
+   "found": "0x00000000000000000000000000000000000000000000000000000000000000ff"
+  },
+  {
+   "id": "initflag",
+   "says": "_disableInitializers sets the flag to 255, which no initializer can pass",
+   "status": "ok",
+   "found": "@openzeppelin/contracts-upgradeable/proxy/utils/Initializable.sol lines 131-135: function _disableInitializers() internal virtual { require(!_initializing, \"Initializable: contract is initializing\"); i"
+  },
+  {
+   "id": "initreverts",
+   "says": "nobody can initialize this address and become its owner",
+   "status": "ok",
+   "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted: Initializable: contract is already initialized', 'data': '0x08c379a000000000000000000000000000000000000000)"
+  },
+  {
+   "id": "owner",
+   "says": "the implementation has no owner",
+   "status": "ok",
+   "found": "0x0000000000000000000000000000000000000000"
+  },
+  {
+   "id": "ownerslot",
+   "says": "the Ownable owner slot is empty",
+   "status": "ok",
+   "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+  },
+  {
+   "id": "addlocksmith",
+   "says": "only the owner can add a locksmith",
+   "status": "ok",
+   "found": "contracts/KeyManager.sol lines 75-77: function addLocksmith(address _locksmith) public onlyOwner { locksmiths[_locksmith] = true; emit LocksmithAdded(_locksmi"
+  },
+  {
+   "id": "recover",
+   "says": "transfer accepts a recovered signer only if it is a locksmith",
+   "status": "ok",
+   "found": "contracts/KeyManager.sol lines 63-67: address signer = ECDSAUpgradeable.recover(hash, transferCode); if (!locksmiths[signer]) { revert NOT_AUTHORIZED(signer);"
+  },
+  {
+   "id": "eth",
+   "says": "the address holds no ETH",
+   "status": "ok",
+   "found": "0"
+  },
+  {
+   "id": "proxyimpl",
+   "says": "the proxy 0x9a1f\u202646d4 runs this code as its EIP-1967 implementation",
+   "status": "ok",
+   "found": "0x0000000000000000000000001d135f35fbae00f943b893627ee6440658c91ed9"
+  },
+  {
+   "id": "proxyowner",
+   "says": "the proxy has its own owner, so the code is in use there with its own state",
+   "status": "ok",
+   "found": "0xa39b44c4affbb56b76a1bf1d19eb93a5dfc2eba9"
+  },
+  {
+   "id": "unlockcfg",
+   "says": "Unlock's network config names 0x9A1f\u202646D4 its mainnet KeyManager",
+   "status": "skip",
+   "found": "a written record, not re-run"
+  }
+ ]
+}

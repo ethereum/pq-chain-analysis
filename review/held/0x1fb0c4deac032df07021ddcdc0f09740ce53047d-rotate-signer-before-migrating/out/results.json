@@ -1,0 +1,38 @@
+[
+ {
+  "id": "impl-owner",
+  "says": "the implementation has no owner",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000"
+ },
+ {
+  "id": "impl-token",
+  "says": "the implementation has no token set",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000"
+ },
+ {
+  "id": "impl-ops",
+  "says": "the implementation's operator list is empty: no signer key is stored here",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted', 'data': '0x'})"
+ },
+ {
+  "id": "proxy-slot",
+  "says": "the proxy's EIP-1967 implementation slot points to this address",
+  "status": "ok",
+  "found": "0x0000000000000000000000001fb0c4deac032df07021ddcdc0f09740ce53047d"
+ },
+ {
+  "id": "proxy-owner",
+  "says": "the proxy has its own owner",
+  "status": "ok",
+  "found": "0x1bf444f9260739ce2de30cd94a4a46ce8b1bef83"
+ },
+ {
+  "id": "proxy-op",
+  "says": "the proxy stores its own operator key",
+  "status": "ok",
+  "found": "0x0dba393497f75cc8bfecbfc1df539c5811bc1d7e"
+ }
+]

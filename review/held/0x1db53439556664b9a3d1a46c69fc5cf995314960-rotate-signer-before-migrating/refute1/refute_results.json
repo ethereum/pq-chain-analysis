@@ -1,0 +1,80 @@
+[
+ {
+  "id": "proxy-was",
+  "says": "the proxy upgraded to this address at block 25,446,881",
+  "status": "ok",
+  "found": "1 logs in blocks 25,446,881 to 25,446,881, the last in block 25,446,881"
+ },
+ {
+  "id": "proxy-left",
+  "says": "the proxy upgraded away to 0x8327a452 at block 25,732,399",
+  "status": "ok",
+  "found": "1 logs in blocks 25,732,399 to 25,732,399, the last in block 25,732,399"
+ },
+ {
+  "id": "proxy-now",
+  "says": "at the block the proxy runs 0x8327a452",
+  "status": "ok",
+  "found": "0x0000000000000000000000008327a452effc1244e97df09c3dee223fd345c0a7"
+ },
+ {
+  "id": "init-disabled",
+  "says": "initializers disabled at this address",
+  "status": "ok",
+  "found": "0x000000000000000000000000000000000000000000000000ffffffffffffffff"
+ },
+ {
+  "id": "maker-zero",
+  "says": "no maker authority at this address",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000"
+ },
+ {
+  "id": "gm-zero",
+  "says": "no GM token manager at this address",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000"
+ },
+ {
+  "id": "balancer-zero",
+  "says": "no balancer at this address",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000"
+ },
+ {
+  "id": "recover-zero-flag",
+  "says": "a zero ecrecover result is flagged as an invalid signature",
+  "status": "ok",
+  "found": "lib/openzeppelin-contracts/contracts/utils/cryptography/ECDSA.sol lines 191-191: if (signer == address(0)) {"
+ },
+ {
+  "id": "setter-rejects-zero",
+  "says": "the setter cannot set a zero maker authority, so a zero value means it was never set",
+  "status": "ok",
+  "found": "src/OndoVault.sol lines 339-340: function setMakerAuthority(address newMakerAuthority) external onlyOwner { if (newMakerAuthority == address(0)) revert Z"
+ },
+ {
+  "id": "setter-maker",
+  "says": "the owner can set a maker authority here",
+  "status": "ok",
+  "found": "src/OndoVault.sol lines 339-344: function setMakerAuthority(address newMakerAuthority) external onlyOwner { if (newMakerAuthority == address(0)) revert Z"
+ },
+ {
+  "id": "eth",
+  "says": "this address holds no ETH",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "owner",
+  "says": "the constructor's owner is still set",
+  "status": "ok",
+  "found": "0x84a39aca0875f9c96fd7e479f34f717bb8a1a5ba"
+ },
+ {
+  "id": "owner-eoa",
+  "says": "the owner has sent transactions (live)",
+  "status": "ok",
+  "found": "35"
+ }
+]

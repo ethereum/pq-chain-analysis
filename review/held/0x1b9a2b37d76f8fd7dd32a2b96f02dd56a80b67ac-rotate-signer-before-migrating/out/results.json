@@ -1,0 +1,32 @@
+[
+ {
+  "id": "name-empty",
+  "says": "the token name is empty at this address",
+  "status": "ok",
+  "found": ""
+ },
+ {
+  "id": "mint-gallery",
+  "says": "mint requires the recovered gallery signer to hold the GALLERY role",
+  "status": "ok",
+  "found": "contracts/ArtToken.sol lines 97-97: require(hasRole(GALLERY, ECDSAUpgradeable.recover("
+ },
+ {
+  "id": "mint-platform",
+  "says": "mint requires the recovered platform signer to hold the AUTHORIZER role",
+  "status": "ok",
+  "found": "contracts/ArtToken.sol lines 102-102: require(hasRole(AUTHORIZER,"
+ },
+ {
+  "id": "eth",
+  "says": "the address holds no ETH",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "proxy-now",
+  "says": "the proxy's implementation slot at the block",
+  "status": "ok",
+  "found": "0x000000000000000000000000ef0ea47ffa3a7ffec8d3a5a65f749dc97b02b966"
+ }
+]

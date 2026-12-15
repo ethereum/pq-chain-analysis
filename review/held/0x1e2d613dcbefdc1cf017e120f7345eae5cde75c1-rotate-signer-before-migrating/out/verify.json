@@ -1,0 +1,12 @@
+{
+ "verdict": "accept",
+ "class": "",
+ "reason": "bonfireBurn accepts only ECDSA.recover == allowedSigner (Bonfire.sol:214,245-248); setAllowedSigner is admin-only and a 2-of-6 Safe holds the role; path live (unpaused, minter roles)",
+ "notes": [
+  "The Safe's six owners, version 1.3.0 and the signer's nonce 498 have no card check; the node confirms all three at block 26438999.",
+  "No ERC-1271 path exists; burnDiceOnly and joinScarred are other acts on other terms, so they do not void the signed burn."
+ ],
+ "claims": "2a22d7e0a4fb04c11e0dbf8738ec9afeea0c56541244cf36a2ec59e75d55331b",
+ "model": "another model, from --prepare",
+ "at": "2026-12-15T18:51:36Z"
+}

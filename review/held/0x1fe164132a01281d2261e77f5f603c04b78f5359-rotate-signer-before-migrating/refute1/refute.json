@@ -1,0 +1,147 @@
+{
+ "cold_read": {
+  "what_is_wrong": "removal: no card to read",
+  "how_bad": "removal: no card to read",
+  "whose_money": "removal: no card to read",
+  "what_can_the_team_do": "removal: no card to read"
+ },
+ "parts": [
+  {
+   "part": "disproof",
+   "holds": true,
+   "why": "ForeignBridge.sol: ecrecover is reached only in submitSignature (line 523) behind onlyValidator (312-313), and hasEnoughValidSignatures is never called; validatorContract() is zero here and a submitSignature call reverts at the block; the address holds no ETH; proxy 0xbedbf2d0 runs this code (slot 8 and implementation()) and is its own row",
+   "checks": [
+    "vc-zero",
+    "submit-reverts",
+    "only-validator",
+    "submit-gated",
+    "eth-zero",
+    "proxy-slot",
+    "proxy-impl"
+   ]
+  }
+ ],
+ "attempts": {
+  "recoveries-seen": {
+   "result": "tried-holds",
+   "note": "the dossier lists no scan, traces or replays; a submitSignature call at the block reverts before any recovery",
+   "checks": [
+    "submit-reverts"
+   ]
+  },
+  "unnamed-call": {
+   "result": "tried-holds",
+   "note": "the only ecrecover calls are lines 137 and 160 of the verified source; line 160 (hasEnoughValidSignatures) has no caller, line 137 is reached only via submitSignature behind onlyValidator; facts_log reports no DELEGATECALL opcode",
+   "checks": [
+    "submit-gated",
+    "only-validator"
+   ]
+  },
+  "other-contract": {
+   "result": "tried-holds",
+   "note": "dossier dependents is empty; the only contract running this code is the proxy, which is its own review row; the address holds no ETH and no owner",
+   "checks": [
+    "eth-zero",
+    "owner-zero"
+   ]
+  },
+  "proxies": {
+   "result": "tried-holds",
+   "note": "proxy 0xbedbf2d05237af8595039760d14fec731c78ac62 runs this code with its own storage at the block; it has its own row in review/ (rotate-signer-before-migrating), so the code in use is judged there",
+   "checks": [
+    "proxy-slot",
+    "proxy-impl"
+   ]
+  },
+  "disproof-read": {
+   "result": "tried-holds",
+   "note": "re-read validatorContract(), owner() and the ETH balance at block 26438999: all as the author says; the call to submitSignature reverts",
+   "checks": [
+    "vc-zero",
+    "owner-zero",
+    "eth-zero",
+    "submit-reverts"
+   ]
+  },
+  "reopened": {
+   "result": "tried-holds",
+   "note": "no owner is stored here, so no owner-only setter can act; this address holds nothing and no contract other than its own proxy relies on it, and that proxy is judged on its own row",
+   "checks": [
+    "owner-zero",
+    "eth-zero"
+   ]
+  }
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {
+   "id": "vc-zero",
+   "call": "0x1fe164132a01281d2261e77f5f603c04b78f5359",
+   "fn": "validatorContract()(address)",
+   "is": "0x0000000000000000000000000000000000000000",
+   "says": "no validator contract is stored at this address"
+  },
+  {
+   "id": "submit-reverts",
+   "call": "0x1fe164132a01281d2261e77f5f603c04b78f5359",
+   "data": "0x630cea8e000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000c0000000000000000000000000000000000000000000000000000000000000004111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111110000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000742222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222000000000000000000000000",
+   "from": "0x0000000000000000000000000000000000000001",
+   "reverts": true,
+   "says": "submitSignature, the only function that recovers a signature, reverts here at the block"
+  },
+  {
+   "id": "only-validator",
+   "source": "0x1fe164132a01281d2261e77f5f603c04b78f5359",
+   "file": "ForeignBridge.sol",
+   "lines": [
+    312,
+    313
+   ],
+   "has": "require(validatorContract().isValidator(msg.sender));",
+   "says": "the signed entries first ask the stored validator contract"
+  },
+  {
+   "id": "submit-gated",
+   "source": "0x1fe164132a01281d2261e77f5f603c04b78f5359",
+   "file": "ForeignBridge.sol",
+   "lines": [
+    520,
+    523
+   ],
+   "has": "function submitSignature(bytes signature, bytes message) external onlyValidator {",
+   "says": "the recovery in submitSignature is behind onlyValidator"
+  },
+  {
+   "id": "eth-zero",
+   "call": "0xcA11bde05977b3631167028862bE2a173976CA11",
+   "fn": "getEthBalance(address)(uint256)",
+   "args": [
+    "0x1fe164132a01281d2261e77f5f603c04b78f5359"
+   ],
+   "is": 0,
+   "says": "the address holds no ETH"
+  },
+  {
+   "id": "proxy-slot",
+   "storage": "0xbedbf2d05237af8595039760d14fec731c78ac62",
+   "slot": "0x8",
+   "is": "0x0000000000000000000000001fe164132a01281d2261e77f5f603c04b78f5359",
+   "says": "the proxy runs this code at the block"
+  },
+  {
+   "id": "proxy-impl",
+   "call": "0xbedbf2d05237af8595039760d14fec731c78ac62",
+   "fn": "implementation()(address)",
+   "is": "0x1fe164132a01281d2261e77f5f603c04b78f5359",
+   "says": "the proxy names this address as its implementation"
+  },
+  {
+   "id": "owner-zero",
+   "call": "0x1fe164132a01281d2261e77f5f603c04b78f5359",
+   "fn": "owner()(address)",
+   "is": "0x0000000000000000000000000000000000000000",
+   "says": "no owner is stored at this address"
+  }
+ ]
+}

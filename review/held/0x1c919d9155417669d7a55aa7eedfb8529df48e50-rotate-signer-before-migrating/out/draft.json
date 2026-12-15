@@ -1,0 +1,92 @@
+{
+ "verdict": "not-affected",
+ "disproof": {
+  "text": "This Marketplace is implementation code that is not used on its own: at the block its signer, owner and treasury are all zero. A voucher passes only if the recovered address equals the stored signer, which a zero signer never does, and only the owner, here zero, can set a signer. Its proxy 0x9eb5d23979c9827e1f4baa119bd54f9af88f3ad3 runs it at the block and is its own row.",
+  "checks": [
+   "signer-zero",
+   "owner-zero",
+   "treasury-zero",
+   "compare",
+   "zero-recover",
+   "setter",
+   "only-proxy",
+   "not-proxy",
+   "proxy-now"
+  ]
+ },
+ "checks": [
+  {
+   "id": "signer-zero",
+   "call": "0x1c919d9155417669d7a55aa7eedfb8529df48e50",
+   "fn": "getSigner()(address)",
+   "is": "0x0000000000000000000000000000000000000000",
+   "says": "no signer is set at this address"
+  },
+  {
+   "id": "owner-zero",
+   "call": "0x1c919d9155417669d7a55aa7eedfb8529df48e50",
+   "fn": "owner()(address)",
+   "is": "0x0000000000000000000000000000000000000000",
+   "says": "the owner is zero, so no owner-only function can be called here"
+  },
+  {
+   "id": "treasury-zero",
+   "call": "0x1c919d9155417669d7a55aa7eedfb8529df48e50",
+   "fn": "getTreasury()(address)",
+   "is": "0x0000000000000000000000000000000000000000",
+   "says": "no treasury is set either"
+  },
+  {
+   "id": "compare",
+   "source": "0x1c919d9155417669d7a55aa7eedfb8529df48e50",
+   "file": "contracts/Marketplace.sol",
+   "lines": [
+    255,
+    258
+   ],
+   "has": "if (_signer != signatureSigner) {",
+   "says": "a voucher passes only if the recovered address equals the stored signer"
+  },
+  {
+   "id": "zero-recover",
+   "source": "0x1c919d9155417669d7a55aa7eedfb8529df48e50",
+   "file": "@openzeppelin/contracts-upgradeable-v4/utils/cryptography/ECDSAUpgradeable.sol",
+   "lines": [
+    140,
+    141
+   ],
+   "has": "return (address(0), RecoverError.InvalidSignature);",
+   "says": "a recovery that yields the zero address is reported as an invalid signature, which recover turns into a revert"
+  },
+  {
+   "id": "setter",
+   "source": "0x1c919d9155417669d7a55aa7eedfb8529df48e50",
+   "file": "contracts/Marketplace.sol",
+   "line": 230,
+   "has": "function setSigner(address signer) external onlyOwner {",
+   "says": "only the owner can set the signer"
+  },
+  {
+   "id": "only-proxy",
+   "source": "0x1c919d9155417669d7a55aa7eedfb8529df48e50",
+   "file": "@openzeppelin/contracts-upgradeable-v4/proxy/utils/UUPSUpgradeable.sol",
+   "line": 74,
+   "has": "function upgradeTo(address newImplementation) public virtual onlyProxy {",
+   "says": "an upgrade runs only through a proxy, never at the implementation itself"
+  },
+  {
+   "id": "not-proxy",
+   "storage": "0x1c919d9155417669d7a55aa7eedfb8529df48e50",
+   "slot": "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc",
+   "is": "0x0000000000000000000000000000000000000000000000000000000000000000",
+   "says": "the address points to no implementation: it is the logic contract, not a proxy"
+  },
+  {
+   "id": "proxy-now",
+   "storage": "0x9eb5d23979c9827e1f4baa119bd54f9af88f3ad3",
+   "slot": "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc",
+   "is": "0x0000000000000000000000001c919d9155417669d7a55aa7eedfb8529df48e50",
+   "says": "the proxy's implementation slot at the block"
+  }
+ ]
+}

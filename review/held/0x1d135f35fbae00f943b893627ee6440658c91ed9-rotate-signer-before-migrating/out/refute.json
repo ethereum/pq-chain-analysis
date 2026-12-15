@@ -1,0 +1,26 @@
+{
+ "cold_read": {"what_is_wrong": "a removal: no card to read", "how_bad": "a removal: no card to read", "whose_money": "a removal: no card to read", "what_can_the_team_do": "a removal: no card to read"},
+ "parts": [
+  {"part": "disproof", "holds": true, "why": "KeyManager.sol: the constructor calls _disableInitializers (slot 0 is 0xff at the block, initialize reverts), so owner() is zero for good; the only write that sets a locksmith (line 76) is in onlyOwner addLocksmith, which requires owner() == msg.sender; locksmiths[signer] is the only gate of transfer (line 65), so the signed path can never succeed at this address. Its code runs behind proxy 0x9a1f…46d4, whose EIP-1967 slot points here and which is its own row of review/.", "checks": ["slot0", "initreverts", "owner", "onlyowner", "onlywrite", "gate", "proxyimpl"]}
+ ],
+ "attempts": {
+  "recoveries-seen": {"result": "tried-holds", "note": "the dossier has no scan (a row added in review); at this address no locksmith can exist, so any recovery would end in NOT_AUTHORIZED; the code has no other recovery path", "checks": ["gate", "onlywrite"]},
+  "unnamed-call": {"result": "tried-holds", "note": "the verified source has no delegatecall, selfdestruct or upgrade function; its only external call is lendKey on the caller-supplied lock, after the locksmith gate", "checks": ["gate"]},
+  "other-contract": {"result": "tried-holds", "note": "the dossier lists no dependents; the signature is checked here, and this address has no owner and no locksmith to trust", "checks": ["owner", "onlywrite"]},
+  "proxies": {"result": "tried-holds", "note": "the proxy 0x9a1f43090307034dbfbe2ba20320ce815ff046d4 runs this code with its own owner; it is its own row of review/ (rotate-signer-before-migrating|0x9a1f…46d4), so the code in use is covered there, and this address is the unused implementation", "checks": ["proxyimpl", "proxyowner"]},
+  "disproof-read": {"result": "tried-holds", "note": "re-read at block 26438999: slot 0 is 0xff, owner() is zero, initialize reverts with already initialized", "checks": ["slot0", "owner", "initreverts"]},
+  "reopened": {"result": "tried-holds", "note": "initializer requires _initialized < 1, and slot 0 is 255 with no function to lower it; every owner-only function (addLocksmith, transferOwnership) needs owner() == msg.sender, and owner is zero; no upgrade path in the implementation", "checks": ["slot0", "onlyowner", "owner", "initreverts"]}
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {"id": "slot0", "storage": "0x1d135f35fbae00f943b893627ee6440658c91ed9", "slot": "0x0", "is": "0x00000000000000000000000000000000000000000000000000000000000000ff", "says": "initializers are disabled for good at this address"},
+  {"id": "initreverts", "call": "0x1d135f35fbae00f943b893627ee6440658c91ed9", "fn": "initialize()()", "from": "0x5555555555555555555555555555555555555555", "reverts_with": "Initializable: contract is already initialized", "says": "nobody can initialize this address"},
+  {"id": "owner", "call": "0x1d135f35fbae00f943b893627ee6440658c91ed9", "fn": "owner()(address)", "is": "0x0000000000000000000000000000000000000000", "says": "the implementation has no owner"},
+  {"id": "onlyowner", "source": "0x1d135f35fbae00f943b893627ee6440658c91ed9", "file": "@openzeppelin/contracts-upgradeable/access/OwnableUpgradeable.sol", "line": 56, "has": "require(owner() == _msgSender()", "says": "owner-only functions need the caller to be the owner"},
+  {"id": "onlywrite", "source": "0x1d135f35fbae00f943b893627ee6440658c91ed9", "file": "contracts/KeyManager.sol", "lines": [75, 76], "has": "locksmiths[_locksmith] = true;", "says": "a locksmith is set only in owner-only addLocksmith"},
+  {"id": "gate", "source": "0x1d135f35fbae00f943b893627ee6440658c91ed9", "file": "contracts/KeyManager.sol", "lines": [63, 67], "has": "if (!locksmiths[signer]) {", "says": "transfer accepts only a locksmith's signature"},
+  {"id": "proxyimpl", "storage": "0x9a1f43090307034dbfbe2ba20320ce815ff046d4", "slot": "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc", "is": "0x0000000000000000000000001d135f35fbae00f943b893627ee6440658c91ed9", "says": "the proxy runs this code"},
+  {"id": "proxyowner", "call": "0x9a1f43090307034dbfbe2ba20320ce815ff046d4", "fn": "owner()(address)", "is": "0xa39b44c4AFfbb56b76a1BF1d19Eb93a5DfC2EBA9", "says": "the proxy has its own owner and state"}
+ ]
+}

@@ -496,3 +496,77 @@ at	key	who	step	outcome	detail
 2026-12-15T18:24:52Z	rotate-signer-before-migrating|0x1bdc79446f6520dee24c4c1d8a0d7755658834d3	r-1bdc7944	refuter	agree	
 2026-12-15T18:26:00Z	rotate-signer-before-migrating|0x1bb7b8b572e9ec8f3fa0bc2021861c1159be8d71	r-1bb7b8b5	refuter	agree	
 2026-12-15T18:26:13Z	rotate-signer-before-migrating|0x1bdc79446f6520dee24c4c1d8a0d7755658834d3	reader-125	reader	re-rated	Rated INFORMATIONAL: breaks only if the signer moves its account to code, and the admin role can replace it with setIdoAdmin; refuter agreed.
+2026-12-15T18:28:09Z	rotate-signer-before-migrating|0x1c919d9155417669d7a55aa7eedfb8529df48e50	r-1c919d91-2	refuter	agree	
+2026-12-15T18:28:23Z	rotate-signer-before-migrating|0x1b9a2b37d76f8fd7dd32a2b96f02dd56a80b67ac	r-1b9a2b37-2	refuter	agree	
+2026-12-15T18:28:37Z	rotate-signer-before-migrating|0x1bb7b8b572e9ec8f3fa0bc2021861c1159be8d71	r-1bb7b8b5-2	refuter	agree	
+2026-12-15T18:28:50Z	rotate-signer-before-migrating|0x1c919d9155417669d7a55aa7eedfb8529df48e50	reader-125	reader	removed	Not used on its own; its proxy runs it. Two refuters agreed.
+2026-12-15T18:28:51Z	rotate-signer-before-migrating|0x1bb7b8b572e9ec8f3fa0bc2021861c1159be8d71	reader-125	reader	removed	Not used on its own; its proxy runs it. Two refuters agreed.
+2026-12-15T18:28:52Z	rotate-signer-before-migrating|0x1b9a2b37d76f8fd7dd32a2b96f02dd56a80b67ac	reader-125	reader	removed	Not used on its own; its proxy runs it. Two refuters agreed.
+2026-12-15T18:30:08Z	rotate-signer-before-migrating|0x1cd10f5b654613d48410014e946946794e865ecc	reader-125	take		
+2026-12-15T18:30:08Z	rotate-signer-before-migrating|0x1d135f35fbae00f943b893627ee6440658c91ed9	reader-125	take		
+2026-12-15T18:30:08Z	rotate-signer-before-migrating|0x1db53439556664b9a3d1a46c69fc5cf995314960	reader-125	take		
+2026-12-15T18:30:08Z	rotate-signer-before-migrating|0x1dfbb890e3751f24250c9dd331b6a12240bc2928	reader-125	take		
+2026-12-15T18:31:56Z	rotate-signer-before-migrating|0x1d135f35fbae00f943b893627ee6440658c91ed9	a-1d135f35	author	not-affected	not-affected
+2026-12-15T18:32:04Z	rotate-signer-before-migrating|0x1dfbb890e3751f24250c9dd331b6a12240bc2928	a-1dfbb890	author	finding	confirmed INFORMATIONAL PQ-17 as etherwithdraw-1dfbb890-rotate-signer-before-migrating
+2026-12-15T18:33:07Z	rotate-signer-before-migrating|0x1cd10f5b654613d48410014e946946794e865ecc	a-1cd10f5b	author	not-affected	not-affected
+2026-12-15T18:33:53Z	rotate-signer-before-migrating|0x1db53439556664b9a3d1a46c69fc5cf995314960	a-1db53439	author	not-affected	not-affected
+2026-12-15T18:35:09Z	rotate-signer-before-migrating|0x1cd10f5b654613d48410014e946946794e865ecc	reader-125	author	not-affected	not-affected
+2026-12-15T18:35:09Z	rotate-signer-before-migrating|0xf2a487ffb95bb9f3e316fb0cc6fc922aca0b587b	reader-125	add		The proxy that runs the Eternal Token Auth Manager implementation 0x1cd10f5b at the block (EIP-1967 slot); it has no row.
+2026-12-15T18:35:10Z	rotate-signer-before-migrating|0x9a1f43090307034dbfbe2ba20320ce815ff046d4	reader-125	add		Unlock's mainnet KeyManager proxy, which runs the implementation 0x1d135f35 at the block (EIP-1967 slot); it has no row.
+2026-12-15T18:35:28Z	rotate-signer-before-migrating|0x1cd10f5b654613d48410014e946946794e865ecc	reader-125	author	not-affected	not-affected
+2026-12-15T18:38:11Z	rotate-signer-before-migrating|0x1dfbb890e3751f24250c9dd331b6a12240bc2928	r-1dfbb890	refuter	agree	
+2026-12-15T18:38:24Z	rotate-signer-before-migrating|0x1db53439556664b9a3d1a46c69fc5cf995314960	r-1db53439	refuter	agree	
+2026-12-15T18:38:27Z	rotate-signer-before-migrating|0x1d135f35fbae00f943b893627ee6440658c91ed9	r-1d135f35	refuter	agree	
+2026-12-15T18:39:28Z	rotate-signer-before-migrating|0x1cd10f5b654613d48410014e946946794e865ecc	r-1cd10f5b	refuter	agree	
+2026-12-15T18:41:12Z	rotate-signer-before-migrating|0x1d135f35fbae00f943b893627ee6440658c91ed9	r-1d135f35-2	refuter	agree	
+2026-12-15T18:41:26Z	rotate-signer-before-migrating|0x1db53439556664b9a3d1a46c69fc5cf995314960	r-1db53439-2	refuter	agree	
+2026-12-15T18:41:48Z	rotate-signer-before-migrating|0x1cd10f5b654613d48410014e946946794e865ecc	r-1cd10f5b-2	refuter	agree	
+2026-12-15T18:42:13Z	rotate-signer-before-migrating|0x1cd10f5b654613d48410014e946946794e865ecc	reader-125	reader	removed	Not used on its own; its proxy runs it. Two refuters agreed.
+2026-12-15T18:42:14Z	rotate-signer-before-migrating|0x1d135f35fbae00f943b893627ee6440658c91ed9	reader-125	reader	removed	Not used on its own; Unlock's KeyManager proxy runs it. Two refuters agreed.
+2026-12-15T18:42:15Z	rotate-signer-before-migrating|0x1db53439556664b9a3d1a46c69fc5cf995314960	reader-125	reader	removed	A retired implementation: its proxy moved to newer code and has its own card. Two refuters agreed.
+2026-12-15T18:42:21Z	rotate-signer-before-migrating|0x1e2d613dcbefdc1cf017e120f7345eae5cde75c1	reader-125	take		
+2026-12-15T18:42:21Z	rotate-signer-before-migrating|0x1e826d60876f78331a1c7f3401244a96e761cad6	reader-125	take		
+2026-12-15T18:42:21Z	rotate-signer-before-migrating|0x1eb506b0b73c12510ab6dbc6897e282c946c83c2	reader-125	take		
+2026-12-15T18:42:21Z	rotate-signer-before-migrating|0x1ed7e48746041814b46559d7b9b22426ee700e78	reader-125	take		
+2026-12-15T18:43:16Z	rotate-signer-before-migrating|0x1dfbb890e3751f24250c9dd331b6a12240bc2928	reader-125	reader	re-rated	Rated INFORMATIONAL: breaks only if the signer moves its account to code, and the owner can replace it with setSigner; refuter agreed.
+2026-12-15T18:43:45Z	rotate-signer-before-migrating|0x1ed7e48746041814b46559d7b9b22426ee700e78	a-1ed7e487	author	not-affected	not-affected
+2026-12-15T18:44:06Z	rotate-signer-before-migrating|0x1eb506b0b73c12510ab6dbc6897e282c946c83c2	a-1eb506b0	author	not-affected	not-affected
+2026-12-15T18:44:29Z	rotate-signer-before-migrating|0x1e826d60876f78331a1c7f3401244a96e761cad6	a-1e826d60	author	not-affected	not-affected
+2026-12-15T18:44:47Z	rotate-signer-before-migrating|0x1e2d613dcbefdc1cf017e120f7345eae5cde75c1	a-1e2d613d	author	finding	confirmed INFORMATIONAL PQ-17 as bonfire-1e2d613d-rotate-signer-before-migrating
+2026-12-15T18:45:43Z	rotate-signer-before-migrating|0xa3d8b9674f316964970ba2f7311bf47354250174	reader-125	add		The proxy that runs implementation 0x1e826d60 at the block (EIP-1967 slot), with its own owner; it has no row.
+2026-12-15T18:45:44Z	rotate-signer-before-migrating|0x53144559c0d4a3304e2dd9dafbd685247429216d	reader-125	add		TreasuryManager proxy that ran implementation 0x1eb506b0 and runs 0xe801b59e at the block, with a manager key set; whether its current code checks that key's signature is for its reviewer. It has no row.
+2026-12-15T18:46:58Z	rotate-signer-before-migrating|0x1ed7e48746041814b46559d7b9b22426ee700e78	r-1ed7e487	refuter	agree	
+2026-12-15T18:47:31Z	rotate-signer-before-migrating|0x1fb0c4deac032df07021ddcdc0f09740ce53047d	reader-125	take		
+2026-12-15T18:47:31Z	rotate-signer-before-migrating|0x1fe164132a01281d2261e77f5f603c04b78f5359	reader-125	take		
+2026-12-15T18:47:46Z	rotate-signer-before-migrating|0x1eb506b0b73c12510ab6dbc6897e282c946c83c2	r-1eb506b0	refuter	agree	
+2026-12-15T18:48:49Z	rotate-signer-before-migrating|0x1e826d60876f78331a1c7f3401244a96e761cad6	r-1e826d60	refuter	agree	
+2026-12-15T18:48:53Z	rotate-signer-before-migrating|0x1ed7e48746041814b46559d7b9b22426ee700e78	r-1ed7e487-2	refuter	agree	
+2026-12-15T18:49:03Z	rotate-signer-before-migrating|0x1fe164132a01281d2261e77f5f603c04b78f5359	a-1fe16413	author	not-affected	not-affected
+2026-12-15T18:49:12Z	rotate-signer-before-migrating|0x1fb0c4deac032df07021ddcdc0f09740ce53047d	a-1fb0c4de	author	not-affected	not-affected
+2026-12-15T18:49:52Z	rotate-signer-before-migrating|0x1e2d613dcbefdc1cf017e120f7345eae5cde75c1	r-1e2d613d	refuter	agree	
+2026-12-15T18:50:17Z	rotate-signer-before-migrating|0x1ed7e48746041814b46559d7b9b22426ee700e78	reader-125	reader	removed	Not affected: the cosigner check falls back to ERC-1271, so a cosigner whose account takes code can still sign. Two refuters agreed.
+2026-12-15T18:50:18Z	rotate-signer-before-migrating|0x1e2d613dcbefdc1cf017e120f7345eae5cde75c1	reader-125	reader	re-rated	Rated INFORMATIONAL: breaks only if the signer moves its account to code, and the admin Safe can replace it with setAllowedSigner; refuter agreed.
+2026-12-15T18:51:36Z	rotate-signer-before-migrating|0x1fe164132a01281d2261e77f5f603c04b78f5359	reader-125	author	not-affected	not-affected
+2026-12-15T18:51:37Z	rotate-signer-before-migrating|0x1fb0c4deac032df07021ddcdc0f09740ce53047d	reader-125	author	not-affected	not-affected
+2026-12-15T18:51:37Z	rotate-signer-before-migrating|0xbedbf2d05237af8595039760d14fec731c78ac62	reader-125	add		The eternal-storage bridge proxy that runs ForeignBridge implementation 0x1fe16413 at the block (implementation slot 8); it has no row.
+2026-12-15T18:51:38Z	rotate-signer-before-migrating|0x47bcd03a0b66a9d01f4c4db709b8debb462900e6	reader-125	add		The proxy that runs implementation 0x1fb0c4de at the block (EIP-1967 slot), with its own owner and operator; it has no row.
+2026-12-15T18:51:55Z	rotate-signer-before-migrating|0x1eb506b0b73c12510ab6dbc6897e282c946c83c2	r-1eb506b0-2	refuter	agree	
+2026-12-15T18:52:16Z	rotate-signer-before-migrating|0x1eb506b0b73c12510ab6dbc6897e282c946c83c2	reader-125	reader	removed	A retired implementation: its proxy moved to newer code and is its own row. Two refuters agreed.
+2026-12-15T18:52:50Z	rotate-signer-before-migrating|0x1e826d60876f78331a1c7f3401244a96e761cad6	r-1e826d60-2	refuter	agree	
+2026-12-15T18:52:54Z	rotate-signer-before-migrating|0x201c55b23bd84e8900c8d3dee52bfcaa2d24254f	reader-125	take		
+2026-12-15T18:52:54Z	rotate-signer-before-migrating|0x20674efc6039cd6fd5b3f0c225a66b3f6b61ce59	reader-125	take		
+2026-12-15T18:53:07Z	rotate-signer-before-migrating|0x1e826d60876f78331a1c7f3401244a96e761cad6	reader-125	reader	removed	Not used on its own; its proxy 0xa3d8b967 runs it. Two refuters agreed.
+2026-12-15T18:53:26Z	rotate-signer-before-migrating|0x1fb0c4deac032df07021ddcdc0f09740ce53047d	r-1fb0c4de	refuter	agree	
+2026-12-15T18:54:37Z	rotate-signer-before-migrating|0x1fe164132a01281d2261e77f5f603c04b78f5359	r-1fe16413	refuter	agree	
+2026-12-15T18:54:45Z	rotate-signer-before-migrating|0x20674efc6039cd6fd5b3f0c225a66b3f6b61ce59	a-20674efc	author	not-affected	not-affected
+2026-12-15T18:55:51Z	rotate-signer-before-migrating|0x201c55b23bd84e8900c8d3dee52bfcaa2d24254f	a-201c55b2	author	not-affected	not-affected
+2026-12-15T18:56:40Z	rotate-signer-before-migrating|0x77acf9c55106e20fa41f418e2453cdae7ba62f2f	reader-125	add		The proxy that runs implementation 0x20674efc at the block (EIP-1967 slot), with its own owner and signer; it has no row.
+2026-12-15T18:56:41Z	rotate-signer-before-migrating|0x95d7ae279fb63dbd008747243afb09da3e007c43	reader-125	add		The proxy that runs implementation 0x201c55b2 at the block (EIP-1967 slot), with its own owner and signer; it has no row.
+2026-12-15T18:56:59Z	rotate-signer-before-migrating|0x201c55b23bd84e8900c8d3dee52bfcaa2d24254f	reader-125	author	not-affected	not-affected
+2026-12-15T18:56:59Z	rotate-signer-before-migrating|0x20674efc6039cd6fd5b3f0c225a66b3f6b61ce59	reader-125	author	not-affected	not-affected
+2026-12-15T18:57:46Z	rotate-signer-before-migrating|0x1fe164132a01281d2261e77f5f603c04b78f5359	r-1fe16413-2	refuter	agree	
+2026-12-15T18:58:13Z	rotate-signer-before-migrating|0x1fb0c4deac032df07021ddcdc0f09740ce53047d	r-1fb0c4de-2	refuter	agree	
+2026-12-15T18:58:25Z	rotate-signer-before-migrating|0x201c55b23bd84e8900c8d3dee52bfcaa2d24254f	r-201c55b2	refuter	agree	
+2026-12-15T18:59:05Z	rotate-signer-before-migrating|0x20674efc6039cd6fd5b3f0c225a66b3f6b61ce59	r-20674efc	refuter	agree	
+2026-12-15T18:59:26Z	rotate-signer-before-migrating|0x1fe164132a01281d2261e77f5f603c04b78f5359	reader-125	reader	removed	Not used on its own; proxy 0xbedbf2d0 runs it. Two refuters agreed.
+2026-12-15T18:59:27Z	rotate-signer-before-migrating|0x1fb0c4deac032df07021ddcdc0f09740ce53047d	reader-125	reader	removed	Not used on its own; its proxy 0x47bcd03a runs it. Two refuters agreed.
