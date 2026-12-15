@@ -201,7 +201,7 @@ related:
 
 ## What happens
 
-This Referral Claim contract pays the recipient, tokens and amounts named in a claim when its one signer key signs it, checked with ECDSA only. It holds 35.80 ETH, 19,808 USDT and 18,930 USDC. A quantum attacker who recovers that key could sign claims to their own address.
+This Referral Claim contract pays the recipient, tokens and amounts named in a claim when its one signer key signs it, checked with ECDSA only. It holds 35.80 ETH, 19,808 USDT and 18,930 USDC. A quantum computer that recovers that key could sign claims in its name.
 
 ## Evidence
 

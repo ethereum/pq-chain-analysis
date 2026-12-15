@@ -155,7 +155,7 @@ related:
 
 ## What happens
 
-This KechienRewardPayout contract pays USDT to the recipient named in a payout when its one signer key signs the payout, checked with ECDSA only. It holds 66,663 USDT. A quantum attacker who recovers that key could sign payouts to their own address for the balance.
+This KechienRewardPayout contract pays USDT to the recipient named in a payout when its one signer key signs the payout, checked with ECDSA only. It holds 66,663 USDT. A quantum computer that recovers that key could sign payouts in its name.
 
 ## Evidence
 
