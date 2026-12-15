@@ -145,7 +145,25 @@ sources:
   verdict: reported
   rating: LOW
   pattern: PQ-17
-reviews: []
+reviews:
+- who: r-0x0fd0e848, the row's refuter
+  date: 2026-12-15
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection
+- who: reader-108, the reader who settled the row
+  date: 2026-12-15
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 're-rated: PQ-17 INFORMATIONAL: Signatures are accepted only from two stored keys; an admin-role holder
+    can replace each one.; the refuter was agree, with no objections.'
+- who: "reader-108"
+  date: 2026-12-15
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Whole functions read: reservedMint/whitelistMint require recover()==stored signer (Guardian.sol:1399,1448); update setters guarded by hasRole(ADMIN_ROLE) (1472-1493); signers have no code, nonce 0."
+  claims: "8475b3533df1c3fc781243349f5fe726b518f6fe3ed0fe0b1aa2139eed8d606e"
 related: []
 ---
 

@@ -103,7 +103,21 @@ sources:
   verdict: reported
   rating: LOW
   pattern: PQ-17
-reviews: []
+reviews:
+- who: reader-108, the reader who settled the row
+  date: 2026-12-15
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 're-rated: PQ-17 INFORMATIONAL: The signer account must be replaced before it takes real code; an admin-role
+    call replaces it.; the refuter was unsure, with these remarks the reader accepted as wording or stated limits:
+    action/what-3: no read shows who currently holds ADMIN_ROLE, so the fix path is unproven.'
+- who: "reader-108"
+  date: 2026-12-15
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: buyPixels (src/PayBase.sol:50-51) ECDSA-recovers and compares to txSigner; updateTxSigner (line 59) is onlyRole(ADMIN_ROLE); signer has no code, nonce 45."
+  claims: "c79791fa28dd2cfc324a141cf21983481daccca2ebda9fc692a91bdb7fddf372"
 related: []
 ---
 
