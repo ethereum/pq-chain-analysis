@@ -1,0 +1,42 @@
+{
+ "verdict": "finding",
+ "pattern": "PQ-17",
+ "issue": "rotate-signer-before-migrating",
+ "severity": "INFORMATIONAL",
+ "impact": "liveness",
+ "evidence_level": "source",
+ "title": "Feralfile vault signer must be replaced before its account takes real code",
+ "justification": {"text": "Signed sale payments stop counting if the signer's account takes real code; the owner can replace the key first.", "checks": ["ecdsa", "compare", "setsigner", "owner"]},
+ "whose": null,
+ "action": {"text": "Have the owner call setSigner with a new key before the current signer's account takes real code.", "checks": ["setsigner", "owner", "signer"]},
+ "what": [
+  {"text": "The vault pays a sale's price to its caller when the stored signer signs the sale with ECDSA; it holds no ETH at this block.", "checks": ["ecdsa", "compare", "pay", "eth"]},
+  {"text": "A signer whose account takes real code stops counting; an EIP-7702 delegation keeps working.", "checks": ["ecdsa", "compare", "signer-eoa"]},
+  {"text": "The owner can replace the signer with setSigner.", "checks": ["setsigner", "owner", "owner-eoa"]}
+ ],
+ "evidence": [
+  {"text": "[isValidSignature](https://etherscan.io/address/0x20c5c94eee7f2690075bddfd6bd493b8136a83e7#code) recovers the signer with ECDSA and compares it with the stored signer.", "checks": ["ecdsa", "compare"]},
+  {"text": "[payForSale](https://etherscan.io/address/0x20c5c94eee7f2690075bddfd6bd493b8136a83e7#code) requires that valid signature before it pays.", "checks": ["pay"]}
+ ],
+ "mechanism": "payForSale (FeralfileVault.sol 19-46) requires payByVaultContract, enough ETH in the vault and an unexpired sale, then hashes chain id, msg.sender and the sale data, requires isValidSignature and sends saleData.price to the caller with transfer. isValidSignature (ECDSASigner.sol 21-34) calls OpenZeppelin ECDSA.recover on the eth-signed hash and returns reqSigner == _signer. There is no ERC-1271 path: a signer whose account takes real code makes the recovery return nothing and no sale can be paid. setSigner (ECDSASigner.sol 38-41, onlyOwner) replaces _signer. At the block the signer 0x3d813cc03b1908c72d83d63cc51bc5651a41e095 and the owner 0x69e3140199dfdca149c0a2f51b88df1cd50ef7e1 are accounts without code, and the vault holds 0 ETH.",
+ "ruled_out": [
+  "an ERC-1271 path for a signer with real code: isValidSignature uses ECDSA.recover only (ECDSASigner.sol 27-33).",
+  "a direct owner call that does the same act: withdrawFund (FeralfileVault.sol 48-54) sends ETH to the owner, it does not pay a sale to its caller.",
+  "the owner's own account taking real code: withdrawFund sends with a 2,300-gas transfer; that is the owner's own matter, not this notice.",
+  "unpriced tokens: the vault only handles ETH (receive, payForSale, withdrawFund); token holdings were not read and are not claimed on the card.",
+  "copies: the dossier lists none; FeralfileVaultV2 at 0xcbfaf4bde69c9b37835761e5228f9fe9e25b452f is other code with its own card."
+ ],
+ "questions": [],
+ "checks": [
+  {"id": "ecdsa", "source": "0x20c5c94eee7f2690075bddfd6bd493b8136a83e7", "file": "contracts/ECDSASigner.sol", "line": 27, "has": "address reqSigner = ECDSA.recover(", "says": "the signature is recovered with ECDSA only, no ERC-1271 call"},
+  {"id": "compare", "source": "0x20c5c94eee7f2690075bddfd6bd493b8136a83e7", "file": "contracts/ECDSASigner.sol", "line": 33, "has": "return reqSigner == _signer;", "says": "the recovered address is compared with the stored signer"},
+  {"id": "pay", "source": "0x20c5c94eee7f2690075bddfd6bd493b8136a83e7", "file": "contracts/FeralfileVault.sol", "lines": [40, 45], "has": "isValidSignature(message, r_, s_, v_)", "says": "payForSale requires the signature to be valid before it pays the caller"},
+  {"id": "setsigner", "source": "0x20c5c94eee7f2690075bddfd6bd493b8136a83e7", "file": "contracts/ECDSASigner.sol", "line": 38, "has": "function setSigner(address signer_) external onlyOwner", "says": "the owner replaces the signer with setSigner"},
+  {"id": "deployed", "selector": "0x20c5c94eee7f2690075bddfd6bd493b8136a83e7", "fn": "setSigner(address)", "says": "the deployed code has the setSigner function of the verified source"},
+  {"id": "signer", "call": "0x20c5c94eee7f2690075bddfd6bd493b8136a83e7", "fn": "signer()(address)", "is": "0x3d813cc03b1908c72d83d63cc51bc5651a41e095", "says": "the stored signer"},
+  {"id": "signer-eoa", "code": "0x3d813cc03b1908c72d83d63cc51bc5651a41e095", "is": "empty", "says": "the signer's account has no code now"},
+  {"id": "owner", "call": "0x20c5c94eee7f2690075bddfd6bd493b8136a83e7", "fn": "owner()(address)", "is": "0x69e3140199dfdca149c0a2f51b88df1cd50ef7e1", "says": "the owner, a nonzero address that can call setSigner"},
+  {"id": "owner-eoa", "nonce": "0x69e3140199dfdca149c0a2f51b88df1cd50ef7e1", "min": 1, "says": "the owner is an account that has sent transactions"},
+  {"id": "eth", "call": "0xca11bde05977b3631167028862be2a173976ca11", "fn": "getEthBalance(address)(uint256)", "args": ["0x20c5c94eee7f2690075bddfd6bd493b8136a83e7"], "is": 0, "says": "the vault holds no ETH at the block"}
+ ]
+}

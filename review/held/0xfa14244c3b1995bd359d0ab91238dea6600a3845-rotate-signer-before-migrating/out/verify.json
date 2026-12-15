@@ -1,0 +1,12 @@
+{
+ "verdict": "accept",
+ "class": "",
+ "reason": "executeSignatures (lines 910, 270-271) admits only ecrecover'd listed validators, and the validator set's owner (EOA) can rotate them via addValidator/removeValidator",
+ "notes": [
+  "Path is live at the block: bridge owns wPIRL, daily limit 3e25 and max per tx 1.5e24; signers idle since June 2024 per nonces.",
+  "Notes' wPIRL supply (147,740, same at 20,000,000) and validator set impl 0xf82fddb8 hold on the node but have no check of their own."
+ ],
+ "claims": "edb7dba23e9cff39fd75bec7cd1807db37f65e6b679544217741472b196022e6",
+ "model": "another model, from --prepare",
+ "at": "2026-12-15T19:23:12Z"
+}

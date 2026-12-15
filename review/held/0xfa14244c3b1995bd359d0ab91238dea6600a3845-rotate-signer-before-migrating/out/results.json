@@ -1,0 +1,170 @@
+[
+ {
+  "id": "impl",
+  "says": "the proxy runs ForeignBridgeNativeToErc at 0x0da80978",
+  "status": "ok",
+  "found": "0x0da80978128007ae9d8c69f957b43062f641be99"
+ },
+ {
+  "id": "upg",
+  "says": "the upgradeability owner can replace the implementation",
+  "status": "ok",
+  "found": "EternalStorageProxy.sol lines 300-300: function upgradeTo(uint256 version, address implementation) public onlyUpgradeabilityOwner {"
+ },
+ {
+  "id": "powner",
+  "says": "the proxy's upgradeability owner",
+  "status": "ok",
+  "found": "0xa1b8fc36c419409a68506376aa7a6a7bf074f8f2"
+ },
+ {
+  "id": "exec",
+  "says": "executeSignatures checks the validators' signatures before relaying",
+  "status": "ok",
+  "found": "ForeignBridgeNativeToErc.sol lines 910-911: function executeSignatures(bytes message, bytes signatures) external { Message.hasEnoughValidSignatures(message, signatu"
+ },
+ {
+  "id": "ecdsa",
+  "says": "each signature is recovered with ecrecover",
+  "status": "ok",
+  "found": "ForeignBridgeNativeToErc.sol lines 270-270: address recoveredAddress = ecrecover(hash, v, r, s);"
+ },
+ {
+  "id": "isval",
+  "says": "the recovered address must be a listed validator",
+  "status": "ok",
+  "found": "ForeignBridgeNativeToErc.sol lines 271-271: require(_validatorContract.isValidator(recoveredAddress));"
+ },
+ {
+  "id": "mint",
+  "says": "a relayed message mints the bridged token to the recipient",
+  "status": "ok",
+  "found": "ForeignBridgeNativeToErc.sol lines 1352-1352: return IBurnableMintableERC677Token(erc677token()).mint(_recipient, valueToMint);"
+ },
+ {
+  "id": "vc",
+  "says": "the validator set the bridge trusts",
+  "status": "ok",
+  "found": "0xd3718f2bf7a74dcb7511bdb58f6988533e3da7ba"
+ },
+ {
+  "id": "req",
+  "says": "one validator signature is required",
+  "status": "ok",
+  "found": "1"
+ },
+ {
+  "id": "count",
+  "says": "the set has three validators",
+  "status": "ok",
+  "found": "3"
+ },
+ {
+  "id": "token",
+  "says": "the token the bridge mints",
+  "status": "ok",
+  "found": "0xfcf8a5b6c0959cb0d3425afc3b9b39ff79bf5f12"
+ },
+ {
+  "id": "sym",
+  "says": "the minted token is wPIRL",
+  "status": "ok",
+  "found": "wPIRL"
+ },
+ {
+  "id": "add",
+  "says": "the owner can add a validator",
+  "status": "ok",
+  "found": "BridgeValidators.sol lines 356-356: function addValidator(address _validator) external onlyOwner {"
+ },
+ {
+  "id": "remove",
+  "says": "the owner can remove a validator",
+  "status": "ok",
+  "found": "BridgeValidators.sol lines 361-361: function removeValidator(address _validator) external onlyOwner {"
+ },
+ {
+  "id": "onlyowner",
+  "says": "owner functions check the caller directly, not a signature",
+  "status": "ok",
+  "found": "BridgeValidators.sol lines 52-52: require(msg.sender == owner());"
+ },
+ {
+  "id": "vowner",
+  "says": "the validator set's owner",
+  "status": "ok",
+  "found": "0xa1b8fc36c419409a68506376aa7a6a7bf074f8f2"
+ },
+ {
+  "id": "n1a",
+  "says": "validator 1's nonce at block 20,000,000 (2024-06-01)",
+  "status": "ok",
+  "found": "41"
+ },
+ {
+  "id": "n1b",
+  "says": "validator 1's nonce is unchanged at the block",
+  "status": "ok",
+  "found": "41"
+ },
+ {
+  "id": "n2a",
+  "says": "validator 2's nonce at block 20,000,000",
+  "status": "ok",
+  "found": "36"
+ },
+ {
+  "id": "n2b",
+  "says": "validator 2's nonce is unchanged at the block",
+  "status": "ok",
+  "found": "36"
+ },
+ {
+  "id": "n3a",
+  "says": "validator 3's nonce at block 20,000,000",
+  "status": "ok",
+  "found": "23"
+ },
+ {
+  "id": "n3b",
+  "says": "validator 3's nonce is unchanged at the block",
+  "status": "ok",
+  "found": "23"
+ },
+ {
+  "id": "noa",
+  "says": "the owner's nonce at block 20,000,000",
+  "status": "ok",
+  "found": "39"
+ },
+ {
+  "id": "nob",
+  "says": "the owner's nonce is unchanged at the block",
+  "status": "ok",
+  "found": "39"
+ },
+ {
+  "id": "c1",
+  "says": "this account has no code at the block",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "c2",
+  "says": "this account has no code at the block",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "c3",
+  "says": "this account has no code at the block",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "co",
+  "says": "this account has no code at the block",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ }
+]

@@ -1,0 +1,57 @@
+{
+ "cold_read": {
+  "what_is_wrong": "The Safe counts its single owner's ECDSA signature; if that owner's account later takes real code, ecrecover stops recovering it and that signed route is lost, while on-chain approval (approveHash or sending the transaction) still works.",
+  "how_bad": "A migration notice (INFORMATIONAL): nothing breaks unless the owner moves its account to real code, and even then a direct path remains.",
+  "whose_money": "The Safe holds nothing ($0); the card's value is zero, so whose money is moot.",
+  "what_can_the_team_do": "Before migrating the owner account, approve Safe transactions on chain with approveHash or send them from the owner account."
+ },
+ "parts": [
+  {"part": "what-1", "holds": true, "why": "Slot 0 holds master copy 0x0f32883d (Sourcify exact match of GnosisSafe sources), VERSION 1.3.0; getOwners returns one owner 0x398cc2b7 with no code (nonce 25, a used EOA); threshold 1; Safe nonce 0.", "checks": ["slot0", "version", "owners", "threshold", "safe-nonce", "owner-code", "owner-nonce"]},
+  {"part": "what-2", "holds": true, "why": "checkNSignatures (GnosisSafe.sol 255-303) recovers with ecrecover at lines 295/299 and requires a stored owner at 301; under the change an owner with real code is not recovered, while a 7702 delegation still is. v==1 (line 291) accepts msg.sender or approvedHashes, set by approveHash (333-335).", "checks": ["src-ecrecover", "src-owner", "src-approved", "src-approvehash", "sel-approvehash"]},
+  {"part": "evidence-1", "holds": true, "why": "Lines 299 and 301 of the verified master copy source.", "checks": ["src-ecrecover", "src-owner"]},
+  {"part": "evidence-2", "holds": true, "why": "Line 291 and approveHash at 333-335.", "checks": ["src-approved", "src-approvehash"]},
+  {"part": "title", "holds": true, "why": "The owner loses only off-chain (ECDSA) signing when its account takes real code.", "checks": ["src-ecrecover", "src-approved"]},
+  {"part": "justification", "holds": true, "why": "ECDSA signatures stop counting for a code owner; approveHash/direct sending still count.", "checks": ["src-ecrecover", "src-approved", "src-approvehash"]},
+  {"part": "severity", "holds": true, "why": "Nothing fails with nobody migrating; a key holder loses a path only by moving its own account to code, and a direct path stays: a migration notice, INFORMATIONAL.", "checks": []},
+  {"part": "pattern", "holds": true, "why": "patterns.md, Choosing between patterns, step 3 names a Safe owner's approveHash as the direct-call case: PQ-19, not PQ-17.", "checks": ["src-approved", "src-approvehash"]},
+  {"part": "action", "holds": true, "why": "approveHash needs only that msg.sender is an owner (line 334); execTransaction by the owner itself passes via msg.sender == currentOwner (291).", "checks": ["src-approvehash", "src-approved"]},
+  {"part": "whose", "holds": true, "why": "The Safe holds 0 ETH and no priced tokens, so value.whose may stay empty.", "checks": ["eth-zero"]},
+  {"part": "facts", "holds": true, "why": "proxy_of 0x0f32883d is slot 0, which the proxy's fallback delegatecalls to.", "checks": ["slot0"]}
+ ],
+ "attempts": {
+  "erc1271": {"result": "tried-holds", "note": "The v==0 legacy contract-signature path (isValidSignature(bytes,bytes), magic 0x20c13b0b) exists, but it only helps a code owner whose new code answers it; it does not keep the ECDSA signature counting, which is all the card claims. The owner has no code today.", "checks": ["legacy-1271", "owner-code"]},
+  "unused-implementation": {"result": "does-not-apply", "note": "The address is a Safe proxy with its own initialized state (one owner, threshold 1), not an implementation.", "checks": ["owners"]},
+  "key-state": {"result": "tried-holds", "note": "The owner is set, has no code, and is the stored owner the code compares with.", "checks": ["owners", "owner-code", "owner-nonce"]},
+  "setter": {"result": "tried-holds", "note": "approveHash exists in the runtime and is callable by any owner (line 334).", "checks": ["sel-approvehash", "src-approvehash"]},
+  "path-closed": {"result": "tried-holds", "note": "Nonce 0 means unused, not closed: the live EOA owner (threshold 1) can execute at any time; no guard set.", "checks": ["owners", "threshold", "guard-empty", "owner-nonce"]},
+  "direct-path": {"result": "tried-holds", "note": "The v==1 branch accepts the sender or an approveHash approval without a signature.", "checks": ["src-approved", "src-approvehash"]},
+  "rechecked-later": {"result": "does-not-apply", "note": "Signatures are checked in the same execTransaction call that uses them (line 145); no other party holds a signature checked later."},
+  "taken-back": {"result": "does-not-apply", "note": "Not a rated PQ-15 card."},
+  "wrong-code": {"result": "tried-holds", "note": "Source lines read from the master copy at slot 0, which Sourcify matches exactly to these GnosisSafe sources; its runtime holds approveHash and execTransaction selectors.", "checks": ["slot0", "sel-approvehash", "sel-exec"]},
+  "value-whose": {"result": "tried-holds", "note": "0 ETH at this address; card shows $0.", "checks": ["eth-zero"]},
+  "children": {"result": "tried-holds", "note": "No modules enabled and no guard; the signature check is in the master copy run by delegatecall.", "checks": ["modules-none", "guard-empty"]},
+  "gas": {"result": "does-not-apply", "note": "Not a gas card; ecrecover is called with all gas via Solidity, no fixed stipend."},
+  "breaks-by-itself": {"result": "tried-holds", "note": "The only owner is an EOA without code, so its ECDSA signature still recovers under the change; recovery cost rises but execTransaction's signature check has no fixed gas budget (safeTxGas limits only the inner call, line 170).", "checks": ["owner-code"]}
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {"id": "slot0", "storage": "0x3189c6e12b43429e7cb7203a34ae9e5e4e5dc7f5", "slot": 0, "is": "0x0f32883dd425225fe8a262c92f11b9eb77cbc5e5", "says": "the proxy's master copy"},
+  {"id": "version", "call": "0x3189c6e12b43429e7cb7203a34ae9e5e4e5dc7f5", "fn": "VERSION()(string)", "is": "1.3.0", "says": "Safe 1.3.0"},
+  {"id": "owners", "call": "0x3189c6e12b43429e7cb7203a34ae9e5e4e5dc7f5", "fn": "getOwners()(address[])", "is": ["0x398cc2b77c2abdeb9a2eda9ef6848f5b1521ac0b"], "says": "one owner"},
+  {"id": "threshold", "call": "0x3189c6e12b43429e7cb7203a34ae9e5e4e5dc7f5", "fn": "getThreshold()(uint256)", "is": 1, "says": "threshold one"},
+  {"id": "safe-nonce", "call": "0x3189c6e12b43429e7cb7203a34ae9e5e4e5dc7f5", "fn": "nonce()(uint256)", "is": 0, "says": "no Safe transaction executed"},
+  {"id": "owner-code", "code": "0x398cc2b77c2abdeb9a2eda9ef6848f5b1521ac0b", "is": "empty", "says": "the owner has no code"},
+  {"id": "owner-nonce", "nonce": "0x398cc2b77c2abdeb9a2eda9ef6848f5b1521ac0b", "min": 25, "says": "the owner key has sent transactions: live"},
+  {"id": "guard-empty", "storage": "0x3189c6e12b43429e7cb7203a34ae9e5e4e5dc7f5", "slot": "0x4a204f620c8c5ccdca3fd54d003badd85ba500436a431f0cbda4f558c93c34c8", "is": "0x0000000000000000000000000000000000000000000000000000000000000000", "says": "no transaction guard"},
+  {"id": "modules-none", "call": "0x3189c6e12b43429e7cb7203a34ae9e5e4e5dc7f5", "fn": "getModulesPaginated(address,uint256)(address[],address)", "args": ["0x0000000000000000000000000000000000000001", 10], "is": [[], "0x0000000000000000000000000000000000000001"], "says": "no modules enabled"},
+  {"id": "eth-zero", "call": "0xcA11bde05977b3631167028862bE2a173976CA11", "fn": "getEthBalance(address)(uint256)", "args": ["0x3189c6e12b43429e7cb7203a34ae9e5e4e5dc7f5"], "is": 0, "says": "the Safe holds no ETH"},
+  {"id": "src-ecrecover", "source": "0x0f32883dd425225fe8a262c92f11b9eb77cbc5e5", "file": "contracts/GnosisSafe.sol", "line": 299, "has": "currentOwner = ecrecover(dataHash, v, r, s);", "says": "ECDSA recovery"},
+  {"id": "src-owner", "source": "0x0f32883dd425225fe8a262c92f11b9eb77cbc5e5", "file": "contracts/GnosisSafe.sol", "line": 301, "has": "owners[currentOwner] != address(0)", "says": "recovered address must be an owner"},
+  {"id": "src-approved", "source": "0x0f32883dd425225fe8a262c92f11b9eb77cbc5e5", "file": "contracts/GnosisSafe.sol", "line": 291, "has": "require(msg.sender == currentOwner || approvedHashes[currentOwner][dataHash] != 0, \"GS025\");", "says": "sender or approved hash counts"},
+  {"id": "src-approvehash", "source": "0x0f32883dd425225fe8a262c92f11b9eb77cbc5e5", "file": "contracts/GnosisSafe.sol", "lines": [333, 335], "has": "approvedHashes[msg.sender][hashToApprove] = 1;", "says": "an owner approves a hash on chain"},
+  {"id": "sel-approvehash", "selector": "0x0f32883dd425225fe8a262c92f11b9eb77cbc5e5", "fn": "approveHash(bytes32)", "says": "approveHash is in the master copy's runtime"},
+  {"id": "sel-exec", "selector": "0x0f32883dd425225fe8a262c92f11b9eb77cbc5e5", "fn": "execTransaction(address,uint256,bytes,uint8,uint256,uint256,uint256,address,address,bytes)", "says": "execTransaction is in the master copy's runtime"},
+  {"id": "legacy-1271", "bytecode": "0x0f32883dd425225fe8a262c92f11b9eb77cbc5e5", "has": "20c13b0b", "says": "the legacy contract-signature magic value is in the runtime"}
+ ]
+}

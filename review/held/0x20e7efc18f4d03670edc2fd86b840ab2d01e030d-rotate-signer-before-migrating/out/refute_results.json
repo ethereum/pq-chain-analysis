@@ -1,0 +1,230 @@
+[
+ {
+  "id": "no-1271",
+  "says": "the ERC-1271 selector is not in the implementation's code",
+  "status": "ok",
+  "found": "absent in 13,210 bytes"
+ },
+ {
+  "id": "recover",
+  "says": "a validator counts only if ecrecover returns its address; no gas amount is given",
+  "status": "ok",
+  "found": "contracts/FxBridgeLogic.sol lines 275-275: return _signer == ecrecover(messageDigest, _v, _r, _s);"
+ },
+ {
+  "id": "skip",
+  "says": "a validator with v = 0 is skipped; others must match and add their power",
+  "status": "ok",
+  "found": "contracts/FxBridgeLogic.sol lines 290-292: if (_v[i] != 0) { require(verifySig(_currentValidators[i], _theHash, _v[i], _r[i], _s[i]), \"Validator signature does not"
+ },
+ {
+  "id": "threshold",
+  "says": "the signing power must exceed the threshold",
+  "status": "ok",
+  "found": "contracts/FxBridgeLogic.sol lines 299-299: require(cumulativePower > _powerThreshold, \"Submitted validator set signatures do not have enough power.\");"
+ },
+ {
+  "id": "update",
+  "says": "updateValset stores the new set after the current set signs it",
+  "status": "ok",
+  "found": "contracts/FxBridgeLogic.sol lines 123-125: checkValidatorSignatures(_currentValidators, _currentPowers, _v, _r, _s, newCheckpoint, state_powerThreshold); state_las"
+ },
+ {
+  "id": "payout-only-batch",
+  "says": "the owner's token function moves a token's ownership, not tokens; payouts go only through submitBatch",
+  "status": "ok",
+  "found": "contracts/FxBridgeLogic.sol lines 229-231: function transferOwner(address _token, address _newOwner) public onlyOwner returns (bool){ IERC20MetadataUpgradeable(_to"
+ },
+ {
+  "id": "valset-log",
+  "says": "the last validator set (nonce 187568) was emitted at block 12,738,966",
+  "status": "ok",
+  "found": "1 logs in blocks 12,738,966 to 12,738,966, the last in block 12,738,966"
+ },
+ {
+  "id": "valset-nonce",
+  "says": "the validator set nonce at the block is that of the set emitted at 12,738,966",
+  "status": "ok",
+  "found": "187568"
+ },
+ {
+  "id": "valset-nonce-before",
+  "says": "the set changed at block 12,738,966",
+  "status": "ok",
+  "found": "40448"
+ },
+ {
+  "id": "eventnonce-then",
+  "says": "event nonce was 59 after that update",
+  "status": "ok",
+  "found": "59"
+ },
+ {
+  "id": "eventnonce-now",
+  "says": "no batch, deposit, set update or FX token change since block 12,738,966",
+  "status": "ok",
+  "found": "59"
+ },
+ {
+  "id": "successor",
+  "says": "the FX token's owner is a newer bridge with the same bridge id",
+  "status": "ok",
+  "found": "0x66782d6272696467652d65746800000000000000000000000000000000000000"
+ },
+ {
+  "id": "ownerlive",
+  "says": "the bridge owner is a live account that can add a token",
+  "status": "ok",
+  "found": "1292"
+ },
+ {
+  "id": "owner",
+  "says": "the bridge's owner",
+  "status": "ok",
+  "found": "0xbea332584a468b462100f8bfe5b38b0573ef1e36"
+ },
+ {
+  "id": "notokens",
+  "says": "the bridge token list is empty",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted', 'data': '0x'})"
+ },
+ {
+  "id": "mintfail",
+  "says": "the FX token refuses a mint from this bridge",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted', 'data': '0x'})"
+ },
+ {
+  "id": "fxbal",
+  "says": "the bridge holds no FX",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "eth",
+  "says": "the bridge holds no ETH",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "val-1",
+  "says": "validator 1 of the last set has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "val-2",
+  "says": "validator 2 of the last set has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "val-3",
+  "says": "validator 3 of the last set has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "val-4",
+  "says": "validator 4 of the last set has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "val-5",
+  "says": "validator 5 of the last set has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "val-6",
+  "says": "validator 6 of the last set has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "val-7",
+  "says": "validator 7 of the last set has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "val-8",
+  "says": "validator 8 of the last set has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "val-9",
+  "says": "validator 9 of the last set has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "val-10",
+  "says": "validator 10 of the last set has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "val-11",
+  "says": "validator 11 of the last set has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "val-12",
+  "says": "validator 12 of the last set has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "val-13",
+  "says": "validator 13 of the last set has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "val-14",
+  "says": "validator 14 of the last set has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "val-15",
+  "says": "validator 15 of the last set has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "val-16",
+  "says": "validator 16 of the last set has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "val-17",
+  "says": "validator 17 of the last set has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "val-18",
+  "says": "validator 18 of the last set has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "val-19",
+  "says": "validator 19 of the last set has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "val-20",
+  "says": "validator 20 of the last set has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ }
+]

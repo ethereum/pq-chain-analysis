@@ -1,0 +1,30 @@
+{
+ "cold_read": {"what_is_wrong": "removal: no card to read", "how_bad": "removal: no card to read", "whose_money": "removal: no card to read", "what_can_the_team_do": "removal: no card to read"},
+ "parts": [
+  {"part": "disproof", "holds": true, "why": "the source's checkNSignatures counts a recovered address only if owners[it] is set (GnosisSafe.sol 301); at block 26438999 ownerCount and owners[SENTINEL] are 0, setup reverts GS200, no module is enabled, nonce is 0 and the address holds no ETH: no key here can be rotated or lose anything; this address is the singleton, and proxies running its code are their own addresses", "checks": ["owner-check", "ownercount", "owners-sentinel", "setup-reverts", "no-modules", "safe-nonce", "not-a-proxy", "eth"]}
+ ],
+ "attempts": {
+  "recoveries-seen": {"result": "tried-holds", "note": "the dossier holds no scan, traces or replays for this row; the Safe nonce is 0, so no execTransaction ever passed checkSignatures at this address", "checks": ["safe-nonce"]},
+  "unnamed-call": {"result": "tried-holds", "note": "the verified source recovers only in checkNSignatures (GnosisSafe.sol lines 295 and 299) and every recovered address must be a stored owner (line 301); the delegate-calls (Executor, setup) need a passed signature check, a module, or setup, which reverts", "checks": ["owner-check", "setup-reverts", "no-modules"]},
+  "other-contract": {"result": "tried-holds", "note": "the dossier lists no dependents; the only signature check here is the Safe's own over its own owners, and no fallback handler is set at this address that could answer for it", "checks": ["no-fallback-handler"]},
+  "proxies": {"result": "tried-holds", "note": "this address is the singleton itself, not a proxy (its own singleton slot 0 is empty); Safe proxies that run this code keep their owners in their own storage and are each their own address and row, so they do not make this address affected; the dossier's scan.implementation_of is empty (the row was built from the node, so that alone proves nothing)", "checks": ["not-a-proxy", "version"]},
+  "disproof-read": {"result": "tried-holds", "note": "re-read at block 26438999: ownerCount 0, owners[SENTINEL] 0 (the owner list is empty, not merely uncounted), threshold 1, nonce 0", "checks": ["ownercount", "owners-sentinel", "threshold", "safe-nonce"]},
+  "reopened": {"result": "tried-holds", "note": "setup reverts GS200 because threshold is 1; addOwnerWithThreshold, swapOwner, enableModule are 'authorized' (msg.sender == address(this), SelfAuthorized.sol line 8), reachable only through execTransaction (needs an owner's signature, none stored) or a module (none enabled)", "checks": ["setup-reverts", "self-only", "no-modules", "owners-sentinel"]}
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {"id": "safe-nonce", "call": "0x218e0c6d33039e1f6684524895921ebdc08d9b15", "fn": "nonce()(uint256)", "is": 0, "says": "no Safe transaction was ever executed here"},
+  {"id": "owner-check", "source": "0x218e0c6d33039e1f6684524895921ebdc08d9b15", "file": "contracts/GnosisSafe.sol", "line": 301, "has": "owners[currentOwner] != address(0)", "says": "a recovered signer counts only if it is a stored owner"},
+  {"id": "setup-reverts", "call": "0x218e0c6d33039e1f6684524895921ebdc08d9b15", "fn": "setup(address[],uint256,address,bytes,address,address,uint256,address)()", "args": [["0x000000000000000000000000000000000000dEaD"], 1, "0x0000000000000000000000000000000000000000", "0x", "0x0000000000000000000000000000000000000000", "0x0000000000000000000000000000000000000000", 0, "0x0000000000000000000000000000000000000000"], "reverts_with": "GS200", "says": "nobody can set owners at this address"},
+  {"id": "no-modules", "storage": "0x218e0c6d33039e1f6684524895921ebdc08d9b15", "slot": "0xcc69885fda6bcc1a4ace058b4a62bf5e179ea78fd58a1ccd71c22cc9b688792f", "is": "0x0000000000000000000000000000000000000000000000000000000000000000", "says": "modules[SENTINEL] is empty: no module is enabled"},
+  {"id": "no-fallback-handler", "storage": "0x218e0c6d33039e1f6684524895921ebdc08d9b15", "slot": "0x6c9a6c4a39284e37ed1cf53d337577d14212a4870fb976a4366c693b939918d5", "is": "0x0000000000000000000000000000000000000000000000000000000000000000", "says": "no fallback handler is set"},
+  {"id": "not-a-proxy", "storage": "0x218e0c6d33039e1f6684524895921ebdc08d9b15", "slot": "0x0", "is": "0x0000000000000000000000000000000000000000000000000000000000000000", "says": "the singleton slot is empty: this address is the implementation, not a proxy"},
+  {"id": "version", "call": "0x218e0c6d33039e1f6684524895921ebdc08d9b15", "fn": "VERSION()(string)", "is": "1.3.0-erc4337Compatible", "says": "the code is the Safe 1.3.0 erc4337Compatible build"},
+  {"id": "ownercount", "storage": "0x218e0c6d33039e1f6684524895921ebdc08d9b15", "slot": "0x3", "is": "0x0000000000000000000000000000000000000000000000000000000000000000", "says": "ownerCount is 0"},
+  {"id": "owners-sentinel", "storage": "0x218e0c6d33039e1f6684524895921ebdc08d9b15", "slot": "0xe90b7bceb6e7df5418fb78d8ee546e97c83a08bbccc01a0644d599ccd2a7c2e0", "is": "0x0000000000000000000000000000000000000000000000000000000000000000", "says": "owners[SENTINEL] is empty: the owner list holds nobody"},
+  {"id": "eth", "call": "0xcA11bde05977b3631167028862bE2a173976CA11", "fn": "getEthBalance(address)(uint256)", "args": ["0x218e0c6d33039e1f6684524895921ebdc08d9b15"], "is": 0, "says": "the address holds no ETH"},
+  {"id": "threshold", "call": "0x218e0c6d33039e1f6684524895921ebdc08d9b15", "fn": "getThreshold()(uint256)", "is": 1, "says": "threshold is 1, which blocks setup"},
+  {"id": "self-only", "source": "0x218e0c6d33039e1f6684524895921ebdc08d9b15", "file": "contracts/common/SelfAuthorized.sol", "line": 8, "has": "require(msg.sender == address(this), \"GS031\");", "says": "owner and module setters need a call from the Safe itself"}
+ ]
+}

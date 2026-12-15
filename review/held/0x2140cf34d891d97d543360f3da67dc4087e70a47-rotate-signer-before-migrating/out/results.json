@@ -1,0 +1,62 @@
+[
+ {
+  "id": "ecdsa",
+  "says": "the signature is recovered with ecrecover",
+  "status": "ok",
+  "found": "bridge_minter.sol lines 130-130: return ecrecover(message, v, r, s);"
+ },
+ {
+  "id": "both",
+  "says": "bridge requires a matching signature from both the approver and the notary",
+  "status": "ok",
+  "found": "bridge_minter.sol lines 86-87: require(checkEncoding(approvedMessage,messageHash,hashToVerify,approver)); //dev: invalid signature require(checkEncodin"
+ },
+ {
+  "id": "mint",
+  "says": "a bridged transfer mints the token to the receiver",
+  "status": "ok",
+  "found": "bridge_minter.sol lines 90-90: IMinter(tokenAddress).mint(sender, bridgedAmount);"
+ },
+ {
+  "id": "setters",
+  "says": "setApprover and setNotary, owner-only, replace the two keys",
+  "status": "ok",
+  "found": "bridge_minter.sol lines 64-76: function setApprover(address replacement) external onlyOwner { require(replacement != address(0)); approver = replacemen"
+ },
+ {
+  "id": "owner",
+  "says": "the owner is 0xd6d30eda75dff53de5bc9f75523e1aca2050ec50",
+  "status": "ok",
+  "found": "0x000000000000000000000000d6d30eda75dff53de5bc9f75523e1aca2050ec50"
+ },
+ {
+  "id": "ownerlive",
+  "says": "the owner account has sent transactions",
+  "status": "ok",
+  "found": "10"
+ },
+ {
+  "id": "notary",
+  "says": "the notary key is set",
+  "status": "ok",
+  "found": "0x000000000000000000000000997945255484fa1abe00b9bbb287ac3d42da5703"
+ },
+ {
+  "id": "approver",
+  "says": "the approver key is set",
+  "status": "ok",
+  "found": "0x000000000000000000000000475786fc8c728c3f154f84f3fd20641a1663cd5f"
+ },
+ {
+  "id": "token",
+  "says": "the token the bridge mints is Elevate Bridged Token",
+  "status": "ok",
+  "found": "Elevate Bridged Token"
+ },
+ {
+  "id": "minter",
+  "says": "the token accepts a mint from this bridge at the block",
+  "status": "ok",
+  "found": "0x"
+ }
+]

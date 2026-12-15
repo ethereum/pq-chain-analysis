@@ -1,0 +1,30 @@
+{
+ "cold_read": {"what_is_wrong": "removal: no card", "how_bad": "removal: no card", "whose_money": "removal: no card", "what_can_the_team_do": "removal: no card"},
+ "parts": [
+  {"part": "disproof", "holds": true, "why": "The proxy runs 0x4cd13c34 at the block; its verified YohToken.sol and the proxy source have no ecrecover, ECDSA, permit or ERC-1271, and its disassembly has one STATICCALL (boost balanceOf) and two CALLs (NFT transferFrom): no signature is recovered, so no signer key exists to rotate", "checks": ["impl-slot", "head", "no-permit", "no-1271", "boost-call", "unstake", "unstake-acc"]},
+  {"part": "what-1", "holds": true, "why": "The EIP-1967 slot of the proxy holds 0x4cd13c34 at the block; YohToken.sol (136 lines) inherits only ERC20BurnableUpgradeable and OwnableUpgradeable and has no ecrecover, ECDSA, permit or isValidSignature; no file of the verified sources of either address names ecrecover", "checks": ["impl-slot", "head", "no-permit", "no-1271"]},
+  {"part": "what-2", "holds": true, "why": "oracleVerification is declared at line 27 and written only by the onlyOwner setter at lines 56-58; no function of YohToken.sol reads it (it is set to 0x4fa1d20f at the block, but nothing uses it)", "checks": ["oracle-set", "oracle-value"]},
+  {"part": "what-3", "holds": true, "why": "The disassembled implementation has exactly one STATICCALL (at 0x64b, after the balanceOf(address,uint256) selector 0x00fdd58e, target boostAddress, line 98) and two CALLs (lines 67 and 83, transferFrom on yokaiAddress); no call to the recovery precompile. The proxy's code has two DELEGATECALLs to the implementation and only a CALL byte inside its metadata", "checks": ["boost-call", "unstake", "unstake-acc"]}
+ ],
+ "attempts": {
+  "recoveries-seen": {"result": "tried-holds", "note": "The dossier has no scan or use for this row (built from the node), so that proves nothing; instead the code was read: the implementation's only STATICCALL sends the boost balanceOf selector, so no recovery can run through this address", "checks": ["boost-call", "impl-slot"]},
+  "unnamed-call": {"result": "tried-holds", "note": "Disassembly of the implementation: 1 STATICCALL (boost balanceOf) and 2 CALLs (ERC721 transferFrom at lines 67 and 83), no DELEGATECALL; the proxy's DELEGATECALLs go to the implementation slot", "checks": ["boost-call", "unstake", "unstake-acc", "impl-slot"]},
+  "other-contract": {"result": "tried-holds", "note": "The dossier lists no dependents; YohToken exposes no mint or other function that trusts a caller's signed claim, and oracleVerification is never read, so no contract checks a signature on its behalf to move its tokens", "checks": ["head", "oracle-set"]},
+  "proxies": {"result": "tried-holds", "note": "scan.implementation_of is empty and this address is itself the proxy in use; its implementation 0x4cd13c34 has no recovery either", "checks": ["impl-slot"]},
+  "disproof-read": {"result": "tried-holds", "note": "I read the EIP-1967 implementation slot myself at block 26438999: 0x4cd13c34ad0c5802b25c8e4a0d51d2953eb65d52, the code the author read", "checks": ["impl-slot"]},
+  "reopened": {"result": "tried-holds", "note": "No setter in this code opens a signed path: setOracleVerification writes an address nothing reads, and setClaimNonce writes a nonce nothing reads. Only a proxy upgrade by the admin contract 0x7cd13e50 could add signature code, which would be new code, not this one", "checks": ["oracle-set", "oracle-value"]}
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {"id": "impl-slot", "storage": "0x88a07de49b1e97fdfeacf76b42463453d48c17cd", "slot": "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc", "is": "0x0000000000000000000000004cd13c34ad0c5802b25c8e4a0d51d2953eb65d52", "says": "the proxy runs the YohToken implementation 0x4cd13c34 at the block"},
+  {"id": "head", "source": "0x4cd13c34ad0c5802b25c8e4a0d51d2953eb65d52", "file": "project:/contracts/YohToken.sol", "line": 9, "has": "contract YohToken is ERC20BurnableUpgradeable, OwnableUpgradeable {", "says": "the token inherits only burnable ERC20 and Ownable"},
+  {"id": "no-permit", "selector": "0x4cd13c34ad0c5802b25c8e4a0d51d2953eb65d52", "fn": "permit(address,address,uint256,uint256,uint8,bytes32,bytes32)()", "absent": true, "says": "the code has no permit"},
+  {"id": "no-1271", "selector": "0x4cd13c34ad0c5802b25c8e4a0d51d2953eb65d52", "fn": "isValidSignature(bytes32,bytes)(bytes4)", "absent": true, "says": "the code has no ERC-1271 interface"},
+  {"id": "oracle-set", "source": "0x4cd13c34ad0c5802b25c8e4a0d51d2953eb65d52", "file": "project:/contracts/YohToken.sol", "lines": [56, 58], "has": "oracleVerification = _oracleVerification;", "says": "the owner setter is the only writer of oracleVerification"},
+  {"id": "oracle-value", "call": "0x88a07de49b1e97fdfeacf76b42463453d48c17cd", "fn": "oracleVerification()(address)", "is": "0x4fa1d20f219fd0bd8d0c01f779adaf0aa3da1586", "says": "an oracleVerification address is stored, though no function reads it"},
+  {"id": "boost-call", "bytecode": "0x4cd13c34ad0c5802b25c8e4a0d51d2953eb65d52", "has": "62fdd58e90604401602060405180830381865afa", "says": "the code's STATICCALL sends the boost contract's balanceOf(address,uint256) selector"},
+  {"id": "unstake", "source": "0x4cd13c34ad0c5802b25c8e4a0d51d2953eb65d52", "file": "project:/contracts/YohToken.sol", "line": 67, "has": "IERC721EnumerableUpgradeable(yokaiAddress).transferFrom(address(this), msg.sender, tokenIds[i]);", "says": "one CALL is an NFT transferFrom to the caller"},
+  {"id": "unstake-acc", "source": "0x4cd13c34ad0c5802b25c8e4a0d51d2953eb65d52", "file": "project:/contracts/YohToken.sol", "line": 83, "has": "IERC721EnumerableUpgradeable(yokaiAddress).transferFrom(address(this), user, tokenIds[k]);", "says": "the other CALL is an NFT transferFrom by the owner's batch"}
+ ]
+}

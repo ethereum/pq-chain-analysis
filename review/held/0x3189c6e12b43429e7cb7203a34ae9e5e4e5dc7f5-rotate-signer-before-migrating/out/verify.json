@@ -1,0 +1,12 @@
+{
+ "verdict": "accept",
+ "class": "",
+ "reason": "All checks pass at the block: ecrecover/owner match (GnosisSafe.sol:299,301), v=1 approveHash path (291,333-335), one EOA owner, threshold 1; no other card for this address.",
+ "notes": [
+  "The sources entry names pattern PQ-17 while the card is PQ-19.",
+  "The EIP-7702 exemption in What happens rests on the pattern definition (rules.md), not a check of its own."
+ ],
+ "claims": "1c5e8a956dcf068d2ec9057318d06d9835db75f86e4724eb24767ddef34d524e",
+ "model": "another model, from --prepare",
+ "at": "2026-12-15T19:23:22Z"
+}

@@ -1,0 +1,567 @@
+{
+ "cold_read": {
+  "what_is_wrong": "The FX bridge accepts batches and validator-set changes only with ECDSA signatures of its validators; a validator that moves its account to code stops counting.",
+  "how_bad": "A notice: nothing breaks unless a validator migrates, and the bridge pays nothing today (no token listed, cannot mint FX).",
+  "whose_money": "None held ($0); not stated whose, which is allowed at $0.",
+  "what_can_the_team_do": "Have the validator set replace a key with updateValset before that key's account takes code."
+ },
+ "parts": [
+  {
+   "part": "what-1",
+   "holds": true,
+   "why": "Lines 123 and 181-200 call checkValidatorSignatures, which recovers each supplied signature (275) and needs power above the threshold (299); no other path changes the set or pays a batch",
+   "checks": [
+    "recover",
+    "threshold",
+    "update",
+    "payout-only-batch"
+   ]
+  },
+  {
+   "part": "what-2",
+   "holds": true,
+   "why": "bridgeTokens(0) reverts, the FX token refuses mint from the bridge (its owner is a newer bridge with the same id), the owner is a live account and addBridgeToken is onlyOwner; the event nonce has stayed at 59 since block 12,738,966",
+   "checks": [
+    "notokens",
+    "mintfail",
+    "successor",
+    "ownerlive",
+    "owner",
+    "eventnonce-now"
+   ]
+  },
+  {
+   "part": "what-3",
+   "holds": true,
+   "why": "A validator whose signature no longer recovers must be left out (v = 0) or the call reverts; either way its power is not added (lines 290-292)",
+   "checks": [
+    "skip",
+    "recover"
+   ]
+  },
+  {
+   "part": "evidence-1",
+   "holds": true,
+   "why": "Line 275 compares the stored validator with ecrecover's result; nothing else accepts a validator",
+   "checks": [
+    "recover",
+    "no-1271"
+   ]
+  },
+  {
+   "part": "evidence-2",
+   "holds": true,
+   "why": "Lines 116-125: the current set's checkpoint must match and its signatures pass before the new checkpoint is stored",
+   "checks": [
+    "update"
+   ]
+  },
+  {
+   "part": "title",
+   "holds": true,
+   "why": "The bridge trusts validator ECDSA keys; a validator that moves its account to code stops counting until replaced",
+   "checks": [
+    "recover",
+    "skip"
+   ]
+  },
+  {
+   "part": "justification",
+   "holds": true,
+   "why": "All 20 validators of the last set have no code at the block, ecrecover is called with no fixed gas, so nothing breaks unless a validator migrates; updateValset lets the set replace it",
+   "checks": [
+    "recover",
+    "update",
+    "val-1",
+    "val-2",
+    "val-3",
+    "val-4",
+    "val-5",
+    "val-6",
+    "val-7",
+    "val-8",
+    "val-9",
+    "val-10",
+    "val-11",
+    "val-12",
+    "val-13",
+    "val-14",
+    "val-15",
+    "val-16",
+    "val-17",
+    "val-18",
+    "val-19",
+    "val-20"
+   ]
+  },
+  {
+   "part": "severity",
+   "holds": true,
+   "why": "PQ-17 notice: breaks only if a key holder moves its account to code: INFORMATIONAL",
+   "checks": [
+    "val-1",
+    "val-2",
+    "val-3",
+    "val-4",
+    "val-5",
+    "val-6",
+    "val-7",
+    "val-8",
+    "val-9",
+    "val-10",
+    "val-11",
+    "val-12",
+    "val-13",
+    "val-14",
+    "val-15",
+    "val-16",
+    "val-17",
+    "val-18",
+    "val-19",
+    "val-20"
+   ]
+  },
+  {
+   "part": "pattern",
+   "holds": true,
+   "why": "Key set that the contract can replace through updateValset: rotate before migrating (PQ-17)",
+   "checks": [
+    "update"
+   ]
+  },
+  {
+   "part": "action",
+   "holds": true,
+   "why": "updateValset with the current set's signatures above the threshold is the only way to replace a validator",
+   "checks": [
+    "update",
+    "threshold"
+   ]
+  },
+  {
+   "part": "whose",
+   "holds": true,
+   "why": "Holds no ETH and no FX; value 0, so whose may stay empty",
+   "checks": [
+    "eth",
+    "fxbal"
+   ]
+  },
+  {
+   "part": "facts",
+   "holds": true,
+   "why": "label null; header facts match the dossier's tool read (proxy to the implementation, upgradeable, $0)",
+   "checks": [
+    "eth"
+   ]
+  }
+ ],
+ "attempts": {
+  "erc1271": {
+   "result": "tried-holds",
+   "note": "no isValidSignature or code-size branch in FxBridgeLogic.sol; selector absent from the implementation",
+   "checks": [
+    "no-1271"
+   ]
+  },
+  "unused-implementation": {
+   "result": "does-not-apply",
+   "note": "the address is the EIP-1967 proxy itself, initialised and used (24 FX batches, set nonce 187568); state read through it"
+  },
+  "key-state": {
+   "result": "tried-holds",
+   "note": "the last set (ValsetUpdatedEvent at block 12,738,966, nonce 187568, still current) has 20 validators, each with no code at the block",
+   "checks": [
+    "valset-log",
+    "valset-nonce",
+    "valset-nonce-before",
+    "val-1",
+    "val-2",
+    "val-3",
+    "val-4",
+    "val-5",
+    "val-6",
+    "val-7",
+    "val-8",
+    "val-9",
+    "val-10",
+    "val-11",
+    "val-12",
+    "val-13",
+    "val-14",
+    "val-15",
+    "val-16",
+    "val-17",
+    "val-18",
+    "val-19",
+    "val-20"
+   ]
+  },
+  "setter": {
+   "result": "tried-holds",
+   "note": "updateValset is public and stores a new set once the current set's signed power exceeds the threshold; the owner (live) can add a token",
+   "checks": [
+    "update",
+    "threshold",
+    "ownerlive"
+   ]
+  },
+  "path-closed": {
+   "result": "tried-holds",
+   "note": "dormant since block 12,738,966 and FX now owned by a newer bridge, but the live owner can add a token or set a new FX token, so the path can reopen; the card states the dormancy",
+   "checks": [
+    "eventnonce-now",
+    "successor",
+    "ownerlive",
+    "notokens"
+   ]
+  },
+  "direct-path": {
+   "result": "tried-holds",
+   "note": "no function pays out or changes the set without validator signatures; the owner's transferOwner moves a token's ownership only",
+   "checks": [
+    "payout-only-batch"
+   ]
+  },
+  "rechecked-later": {
+   "result": "tried-holds",
+   "note": "the signers are the bridge's own committee; a migrated validator is the same as one that does not sign, which any validator can do now, and the rest can still pass the threshold or replace it",
+   "checks": [
+    "skip",
+    "threshold"
+   ]
+  },
+  "taken-back": {
+   "result": "does-not-apply",
+   "note": "the card is a notice, not a rated PQ-15 finding"
+  },
+  "wrong-code": {
+   "result": "tried-holds",
+   "note": "the cited source is the implementation in the proxy's EIP-1967 slot at the block (dossier facts); the read state (nonces, owner) comes through the proxy",
+   "checks": [
+    "valset-nonce",
+    "owner"
+   ]
+  },
+  "value-whose": {
+   "result": "tried-holds",
+   "note": "the address holds 0 ETH and 0 FX; no copies are counted",
+   "checks": [
+    "eth",
+    "fxbal"
+   ]
+  },
+  "children": {
+   "result": "does-not-apply",
+   "note": "the contract deploys nothing; the only outside contracts are tokens it calls, and the signature check is its own"
+  },
+  "gas": {
+   "result": "does-not-apply",
+   "note": "not a gas finding; ecrecover is called directly with no fixed gas"
+  },
+  "breaks-by-itself": {
+   "result": "tried-holds",
+   "note": "no validator of the current set has code, the call carries no fixed gas, and senders choose their gas limit, so nothing fails with nobody migrating",
+   "checks": [
+    "recover",
+    "val-1",
+    "val-2",
+    "val-3",
+    "val-4",
+    "val-5",
+    "val-6",
+    "val-7",
+    "val-8",
+    "val-9",
+    "val-10",
+    "val-11",
+    "val-12",
+    "val-13",
+    "val-14",
+    "val-15",
+    "val-16",
+    "val-17",
+    "val-18",
+    "val-19",
+    "val-20"
+   ]
+  }
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {
+   "id": "no-1271",
+   "bytecode": "0xe3b188a37cfab3980aeebfa0115eeb7f9773c419",
+   "has": "1626ba7e",
+   "absent": true,
+   "says": "the ERC-1271 selector is not in the implementation's code"
+  },
+  {
+   "id": "recover",
+   "source": "0xe3b188a37cfab3980aeebfa0115eeb7f9773c419",
+   "file": "contracts/FxBridgeLogic.sol",
+   "line": 275,
+   "has": "return _signer == ecrecover(messageDigest, _v, _r, _s);",
+   "says": "a validator counts only if ecrecover returns its address; no gas amount is given"
+  },
+  {
+   "id": "skip",
+   "source": "0xe3b188a37cfab3980aeebfa0115eeb7f9773c419",
+   "file": "contracts/FxBridgeLogic.sol",
+   "lines": [
+    290,
+    292
+   ],
+   "has": "cumulativePower = cumulativePower + _currentPowers[i];",
+   "says": "a validator with v = 0 is skipped; others must match and add their power"
+  },
+  {
+   "id": "threshold",
+   "source": "0xe3b188a37cfab3980aeebfa0115eeb7f9773c419",
+   "file": "contracts/FxBridgeLogic.sol",
+   "line": 299,
+   "has": "require(cumulativePower > _powerThreshold",
+   "says": "the signing power must exceed the threshold"
+  },
+  {
+   "id": "update",
+   "source": "0xe3b188a37cfab3980aeebfa0115eeb7f9773c419",
+   "file": "contracts/FxBridgeLogic.sol",
+   "lines": [
+    123,
+    125
+   ],
+   "has": "state_lastValsetCheckpoint = newCheckpoint;",
+   "says": "updateValset stores the new set after the current set signs it"
+  },
+  {
+   "id": "payout-only-batch",
+   "source": "0xe3b188a37cfab3980aeebfa0115eeb7f9773c419",
+   "file": "contracts/FxBridgeLogic.sol",
+   "lines": [
+    229,
+    231
+   ],
+   "has": "IERC20MetadataUpgradeable(_token).transferOwnership(_newOwner);",
+   "says": "the owner's token function moves a token's ownership, not tokens; payouts go only through submitBatch"
+  },
+  {
+   "id": "valset-log",
+   "logs": "0x20e7efc18f4d03670edc2fd86b840ab2d01e030d",
+   "topic": "0xb119f1f36224601586b5037da909ecf37e83864dddea5d32ad4e32ac1d97e62b",
+   "from": 12738966,
+   "to": 12738966,
+   "count": 1,
+   "says": "the last validator set (nonce 187568) was emitted at block 12,738,966"
+  },
+  {
+   "id": "valset-nonce",
+   "call": "0x20e7efc18f4d03670edc2fd86b840ab2d01e030d",
+   "fn": "state_lastValsetNonce()(uint256)",
+   "is": 187568,
+   "says": "the validator set nonce at the block is that of the set emitted at 12,738,966"
+  },
+  {
+   "id": "valset-nonce-before",
+   "call": "0x20e7efc18f4d03670edc2fd86b840ab2d01e030d",
+   "fn": "state_lastValsetNonce()(uint256)",
+   "is": 40448,
+   "at": 12738965,
+   "says": "the set changed at block 12,738,966"
+  },
+  {
+   "id": "eventnonce-then",
+   "call": "0x20e7efc18f4d03670edc2fd86b840ab2d01e030d",
+   "fn": "state_lastEventNonce()(uint256)",
+   "is": 59,
+   "at": 12738966,
+   "says": "event nonce was 59 after that update"
+  },
+  {
+   "id": "eventnonce-now",
+   "call": "0x20e7efc18f4d03670edc2fd86b840ab2d01e030d",
+   "fn": "state_lastEventNonce()(uint256)",
+   "is": 59,
+   "says": "no batch, deposit, set update or FX token change since block 12,738,966"
+  },
+  {
+   "id": "successor",
+   "call": "0x3f2ae98f4e1aba32b0777bfc485468d8175eb6a2",
+   "fn": "state_fxBridgeId()(bytes32)",
+   "is": "0x66782d6272696467652d65746800000000000000000000000000000000000000",
+   "says": "the FX token's owner is a newer bridge with the same bridge id"
+  },
+  {
+   "id": "ownerlive",
+   "nonce": "0xbea332584a468b462100f8bfe5b38b0573ef1e36",
+   "min": 1292,
+   "says": "the bridge owner is a live account that can add a token"
+  },
+  {
+   "id": "owner",
+   "call": "0x20e7efc18f4d03670edc2fd86b840ab2d01e030d",
+   "fn": "owner()(address)",
+   "is": "0xbea332584a468b462100f8bfe5b38b0573ef1e36",
+   "says": "the bridge's owner"
+  },
+  {
+   "id": "notokens",
+   "call": "0x20e7efc18f4d03670edc2fd86b840ab2d01e030d",
+   "fn": "bridgeTokens(uint256)(address)",
+   "args": [
+    0
+   ],
+   "reverts": true,
+   "says": "the bridge token list is empty"
+  },
+  {
+   "id": "mintfail",
+   "call": "0x097c90e1bafe4df4d0efdefd1a128b3246e452c2",
+   "data": "0x40c10f1900000000000000000000000020e7efc18f4d03670edc2fd86b840ab2d01e030d0000000000000000000000000000000000000000000000000000000000000001",
+   "from": "0x20e7efc18f4d03670edc2fd86b840ab2d01e030d",
+   "reverts": true,
+   "says": "the FX token refuses a mint from this bridge"
+  },
+  {
+   "id": "fxbal",
+   "call": "0x097c90e1bafe4df4d0efdefd1a128b3246e452c2",
+   "fn": "balanceOf(address)(uint256)",
+   "args": [
+    "0x20e7efc18f4d03670edc2fd86b840ab2d01e030d"
+   ],
+   "is": 0,
+   "says": "the bridge holds no FX"
+  },
+  {
+   "id": "eth",
+   "call": "0xcA11bde05977b3631167028862bE2a173976CA11",
+   "fn": "getEthBalance(address)(uint256)",
+   "args": [
+    "0x20e7efc18f4d03670edc2fd86b840ab2d01e030d"
+   ],
+   "is": 0,
+   "says": "the bridge holds no ETH"
+  },
+  {
+   "id": "val-1",
+   "code": "0x11a8696af8da9ccd90d3d210523b330e72e1fccb",
+   "is": "empty",
+   "says": "validator 1 of the last set has no code"
+  },
+  {
+   "id": "val-2",
+   "code": "0x6dd3115bdc0f5e4e49bb7c8e095696ae07b90052",
+   "is": "empty",
+   "says": "validator 2 of the last set has no code"
+  },
+  {
+   "id": "val-3",
+   "code": "0x6194d9c521572560fa5580f33e490c2c38e341de",
+   "is": "empty",
+   "says": "validator 3 of the last set has no code"
+  },
+  {
+   "id": "val-4",
+   "code": "0x876cd439e351ef5f869a7b16d955ed7143448d24",
+   "is": "empty",
+   "says": "validator 4 of the last set has no code"
+  },
+  {
+   "id": "val-5",
+   "code": "0xb46bcdd6ecf5443c3f9af3d57af5f840708cfd5f",
+   "is": "empty",
+   "says": "validator 5 of the last set has no code"
+  },
+  {
+   "id": "val-6",
+   "code": "0x14302735cf3554ecc69c6b6b2c5eda60b1bc0a45",
+   "is": "empty",
+   "says": "validator 6 of the last set has no code"
+  },
+  {
+   "id": "val-7",
+   "code": "0x18139f278025406ce90a9cb7a444e25d12db9fd7",
+   "is": "empty",
+   "says": "validator 7 of the last set has no code"
+  },
+  {
+   "id": "val-8",
+   "code": "0x30a1cd5d9b111c469544aa4e51fa454c348df4a5",
+   "is": "empty",
+   "says": "validator 8 of the last set has no code"
+  },
+  {
+   "id": "val-9",
+   "code": "0x42731c7a396b7a9c253ec0e750c4b0e64742e55e",
+   "is": "empty",
+   "says": "validator 9 of the last set has no code"
+  },
+  {
+   "id": "val-10",
+   "code": "0x4be0f540a8a3454d4b6187e20750188d1889425e",
+   "is": "empty",
+   "says": "validator 10 of the last set has no code"
+  },
+  {
+   "id": "val-11",
+   "code": "0x539c4893c252ad7572e3e2b67bfe8f450d1c4408",
+   "is": "empty",
+   "says": "validator 11 of the last set has no code"
+  },
+  {
+   "id": "val-12",
+   "code": "0x5f7d1d2f1c3691d4aa048ce33e5a558581e570b8",
+   "is": "empty",
+   "says": "validator 12 of the last set has no code"
+  },
+  {
+   "id": "val-13",
+   "code": "0x73f09a8e3e69e182e9d0598d89897d9f51c954a6",
+   "is": "empty",
+   "says": "validator 13 of the last set has no code"
+  },
+  {
+   "id": "val-14",
+   "code": "0x7e6769feaad5272e17ce9fde6d183c1461a27a03",
+   "is": "empty",
+   "says": "validator 14 of the last set has no code"
+  },
+  {
+   "id": "val-15",
+   "code": "0x8244ad4b14a6679c86606e7fad639110120db232",
+   "is": "empty",
+   "says": "validator 15 of the last set has no code"
+  },
+  {
+   "id": "val-16",
+   "code": "0x82e1f6b604412320c12e88c054a7e5c0425e0226",
+   "is": "empty",
+   "says": "validator 16 of the last set has no code"
+  },
+  {
+   "id": "val-17",
+   "code": "0xe72d9a930be55d69a712662f268b807122ac09c6",
+   "is": "empty",
+   "says": "validator 17 of the last set has no code"
+  },
+  {
+   "id": "val-18",
+   "code": "0xa0a7fe4611d7bef40f1efcd3a2e27141832c5930",
+   "is": "empty",
+   "says": "validator 18 of the last set has no code"
+  },
+  {
+   "id": "val-19",
+   "code": "0xa41bdd3cf597f35383ff8298d8ed53d6d997bb38",
+   "is": "empty",
+   "says": "validator 19 of the last set has no code"
+  },
+  {
+   "id": "val-20",
+   "code": "0xf14dde45ed688f06d52b9bdcaac052ea410f3825",
+   "is": "empty",
+   "says": "validator 20 of the last set has no code"
+  }
+ ]
+}

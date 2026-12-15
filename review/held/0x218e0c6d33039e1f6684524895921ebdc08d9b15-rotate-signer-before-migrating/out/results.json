@@ -1,0 +1,50 @@
+[
+ {
+  "id": "ctor",
+  "says": "the constructor sets the threshold to 1 without owners, which locks the singleton",
+  "status": "ok",
+  "found": "contracts/GnosisSafe.sol lines 59-64: constructor() { // By setting the threshold it is not possible to call setup anymore, // so we create a Safe with 0 owne"
+ },
+ {
+  "id": "threshold",
+  "says": "the threshold at this address is 1",
+  "status": "ok",
+  "found": "1"
+ },
+ {
+  "id": "ownercount",
+  "says": "ownerCount is 0: no owner is stored at this address",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "setup-guard",
+  "says": "setup runs only while the threshold is 0",
+  "status": "ok",
+  "found": "contracts/base/OwnerManager.sol lines 25-25: require(threshold == 0, \"GS200\");"
+ },
+ {
+  "id": "setup-reverts",
+  "says": "nobody can set owners at this address",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted: GS200', 'data': '0x08c379a00000000000000000000000000000000000000000000000000000000000000020000000000000000)"
+ },
+ {
+  "id": "safe-nonce",
+  "says": "no Safe transaction was ever executed at this address",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "owner-check",
+  "says": "a recovered signer counts only if it is a stored owner",
+  "status": "ok",
+  "found": "contracts/GnosisSafe.sol lines 301-301: require(currentOwner > lastOwner && owners[currentOwner] != address(0) && currentOwner != SENTINEL_OWNERS, \"GS026\");"
+ },
+ {
+  "id": "eth",
+  "says": "the address holds no ETH",
+  "status": "ok",
+  "found": "0"
+ }
+]

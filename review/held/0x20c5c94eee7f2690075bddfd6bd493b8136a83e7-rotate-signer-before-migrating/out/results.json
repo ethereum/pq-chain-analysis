@@ -1,0 +1,62 @@
+[
+ {
+  "id": "ecdsa",
+  "says": "the signature is recovered with ECDSA only, no ERC-1271 call",
+  "status": "ok",
+  "found": "/contracts/ECDSASigner.sol lines 27-27: address reqSigner = ECDSA.recover("
+ },
+ {
+  "id": "compare",
+  "says": "the recovered address is compared with the stored signer",
+  "status": "ok",
+  "found": "/contracts/ECDSASigner.sol lines 33-33: return reqSigner == _signer;"
+ },
+ {
+  "id": "pay",
+  "says": "payForSale requires the signature to be valid before it pays the caller",
+  "status": "ok",
+  "found": "/contracts/FeralfileVault.sol lines 40-45: require( isValidSignature(message, r_, s_, v_), \"FeralfileVault: invalid signature\" ); _paidSale[message] = true; payabl"
+ },
+ {
+  "id": "setsigner",
+  "says": "the owner replaces the signer with setSigner",
+  "status": "ok",
+  "found": "/contracts/ECDSASigner.sol lines 38-38: function setSigner(address signer_) external onlyOwner {"
+ },
+ {
+  "id": "deployed",
+  "says": "the deployed code has the setSigner function of the verified source",
+  "status": "ok",
+  "found": "0x6c19e783 present"
+ },
+ {
+  "id": "signer",
+  "says": "the stored signer",
+  "status": "ok",
+  "found": "0x3d813cc03b1908c72d83d63cc51bc5651a41e095"
+ },
+ {
+  "id": "signer-eoa",
+  "says": "the signer's account has no code now",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "owner",
+  "says": "the owner, a nonzero address that can call setSigner",
+  "status": "ok",
+  "found": "0x69e3140199dfdca149c0a2f51b88df1cd50ef7e1"
+ },
+ {
+  "id": "owner-eoa",
+  "says": "the owner is an account that has sent transactions",
+  "status": "ok",
+  "found": "85"
+ },
+ {
+  "id": "eth",
+  "says": "the vault holds no ETH at the block",
+  "status": "ok",
+  "found": "0"
+ }
+]

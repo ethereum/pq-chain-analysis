@@ -1,0 +1,74 @@
+[
+ {
+  "id": "ctor",
+  "says": "the constructor sets threshold 1 with no owners",
+  "status": "ok",
+  "found": "contracts/GnosisSafe.sol lines 59-64: constructor() { // By setting the threshold it is not possible to call setup anymore, // so we create a Safe with 0 owne"
+ },
+ {
+  "id": "setup-guard",
+  "says": "owners can be set up only while the threshold is 0",
+  "status": "ok",
+  "found": "contracts/base/OwnerManager.sol lines 25-25: require(threshold == 0, \"GS200\");"
+ },
+ {
+  "id": "setup-reverts",
+  "says": "nobody can set owners here",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted: GS200', 'data': '0x08c379a00000000000000000000000000000000000000000000000000000000000000020000000000000000)"
+ },
+ {
+  "id": "threshold",
+  "says": "threshold is 1",
+  "status": "ok",
+  "found": "1"
+ },
+ {
+  "id": "ownercount",
+  "says": "ownerCount is 0",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "sentinel-owner",
+  "says": "owners[SENTINEL] is zero: the owner list was never initialized",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "no-modules",
+  "says": "modules[SENTINEL] is zero: no module is enabled",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "no-handler",
+  "says": "no fallback handler is set",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "owner-check",
+  "says": "a recovered signer counts only if it is a stored owner",
+  "status": "ok",
+  "found": "contracts/GnosisSafe.sol lines 301-301: require(currentOwner > lastOwner && owners[currentOwner] != address(0) && currentOwner != SENTINEL_OWNERS, \"GS026\");"
+ },
+ {
+  "id": "nonce",
+  "says": "no Safe transaction ever executed here",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "version",
+  "says": "the build the author names",
+  "status": "ok",
+  "found": "1.3.0-erc4337Compatible"
+ },
+ {
+  "id": "eth",
+  "says": "holds no ETH",
+  "status": "ok",
+  "found": "0"
+ }
+]
