@@ -1,0 +1,92 @@
+[
+ {
+  "id": "wd",
+  "says": "the implementation has bulkWithdrawItems, which takes the item data and a signature (deadline, v, r, s)",
+  "status": "ok",
+  "found": "0xeaa2fcda present"
+ },
+ {
+  "id": "tr",
+  "says": "the implementation has bulkTransferItems, which takes the item data and a signature (deadline, v, r, s)",
+  "status": "ok",
+  "found": "0xf28396cf present"
+ },
+ {
+  "id": "role",
+  "says": "the recovered address is looked up in the role keccak256('INDEXER_ROLE')",
+  "status": "ok",
+  "found": "present in 6,860 bytes"
+ },
+ {
+  "id": "wrongsig",
+  "says": "the code reverts with 'EM: wrong sig' when the recovered address lacks the role",
+  "status": "ok",
+  "found": "present in 6,860 bytes"
+ },
+ {
+  "id": "gas",
+  "says": "the one STATICCALL forwards all remaining gas",
+  "status": "ok",
+  "found": "present in 6,860 bytes"
+ },
+ {
+  "id": "count",
+  "says": "two keys hold the indexer role through the proxy",
+  "status": "ok",
+  "found": "2"
+ },
+ {
+  "id": "indexer0",
+  "says": "the first indexer key",
+  "status": "ok",
+  "found": "0x5dea8369776d279bb812c93c3b095cf593724069"
+ },
+ {
+  "id": "indexer1",
+  "says": "the second indexer key",
+  "status": "ok",
+  "found": "0x818d4b7efdf9fe70e2ed69084b4a0ddedb8818a2"
+ },
+ {
+  "id": "code0",
+  "says": "the first indexer has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "code1",
+  "says": "the second indexer has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "roleadmin",
+  "says": "the indexer role is managed by the default admin role",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "admin0",
+  "says": "the default admin role is held by this account",
+  "status": "ok",
+  "found": "0x92545caf654109b354ff5bcc7b5a4343f77bf269"
+ },
+ {
+  "id": "adminnonce",
+  "says": "the admin account has sent 390 transactions, so it is live",
+  "status": "ok",
+  "found": "390"
+ },
+ {
+  "id": "grant",
+  "says": "the role admin can grant the indexer role to a new key",
+  "status": "ok",
+  "found": "0x2f2ff15d present"
+ },
+ {
+  "id": "revoke",
+  "says": "the role admin can revoke an old indexer key",
+  "status": "ok",
+  "found": "0xd547741f present"
+ }
+]

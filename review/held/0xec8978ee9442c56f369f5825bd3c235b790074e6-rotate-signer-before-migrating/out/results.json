@@ -1,0 +1,86 @@
+[
+ {
+  "id": "ecdsa",
+  "says": "userWithdraw recovers the permit's signer with ECDSA",
+  "status": "ok",
+  "found": "project/contracts/WithdrawalManager.sol lines 180-180: address signer = ECDSA.recover("
+ },
+ {
+  "id": "role",
+  "says": "the recovered address must hold the permit signer role",
+  "status": "ok",
+  "found": "project/contracts/WithdrawalManager.sol lines 184-184: if (!hasRole(PERMIT_SIGNER_ROLE, signer)) {"
+ },
+ {
+  "id": "signer",
+  "says": "0x727c\u2026b41b holds the permit signer role at the block",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "adminpath",
+  "says": "adminWithdraw pays a request by a direct call of the admin role, with no signature",
+  "status": "ok",
+  "found": "project/contracts/WithdrawalManager.sol lines 133-138: function adminWithdraw( uint256 withdrawalRequestId, address receiverWallet, address tokenAddress, uint256 amount ) exte"
+ },
+ {
+  "id": "adminkey",
+  "says": "the same key holds the admin role at the block",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "roleadmin",
+  "says": "the permit signer role is administered by the default admin role",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "grant",
+  "says": "the role's admin can grant it to a new key",
+  "status": "ok",
+  "found": "npm/@openzeppelin/contracts-upgradeable@5.6.1/access/AccessControlUpgradeable.sol lines 141-141: function grantRole(bytes32 role, address account) public virtual onlyRole(getRoleAdmin(role)) {"
+ },
+ {
+  "id": "revoke",
+  "says": "the role's admin can revoke it from the old key",
+  "status": "ok",
+  "found": "npm/@openzeppelin/contracts-upgradeable@5.6.1/access/AccessControlUpgradeable.sol lines 156-156: function revokeRole(bytes32 role, address account) public virtual onlyRole(getRoleAdmin(role)) {"
+ },
+ {
+  "id": "defadmin",
+  "says": "0x0a0c\u202619c1 holds the default admin role at the block",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "hotkey",
+  "says": "the permit signer is the team's own backend key",
+  "status": "ok",
+  "found": "project/contracts/WithdrawalManager.sol lines 105-105: /// @param permitSigner Hot backend key that signs user withdrawal permits."
+ },
+ {
+  "id": "paused",
+  "says": "withdrawals are not paused at the block",
+  "status": "ok",
+  "found": "False"
+ },
+ {
+  "id": "init",
+  "says": "the proxy is initialized",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000001"
+ },
+ {
+  "id": "signernonce",
+  "says": "the signer and admin key has sent no transaction",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "defnonce",
+  "says": "the default admin has sent no transaction",
+  "status": "ok",
+  "found": "0"
+ }
+]

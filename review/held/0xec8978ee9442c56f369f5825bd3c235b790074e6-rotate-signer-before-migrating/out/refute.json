@@ -1,0 +1,55 @@
+{
+ "cold_read": {
+  "what_is_wrong": "User withdrawal claims need a permit signed with ECDSA by the key holding the permit signer role; if that key's account takes real code, the permits stop recovering.",
+  "how_bad": "A migration notice (INFORMATIONAL): nothing breaks unless the signer key's account moves to real code, and the admin role can still pay withdrawals directly.",
+  "whose_money": "The card says the address holds $0; it does not say whose the money paid out would be, which is acceptable at zero value.",
+  "what_can_the_team_do": "Have the default admin grant the permit signer role to a new key and revoke the old one before the signer's account takes real code."
+ },
+ "parts": [
+  {"part": "what-1", "holds": true, "why": "WithdrawalManager.sol lines 165-191: userWithdraw recovers the EIP-712 permit signer with ECDSA.recover (line 180) and requires PERMIT_SIGNER_ROLE (line 184); 0x727c...b41b holds that role through the proxy at the block", "checks": ["impl", "recover", "rolecheck", "signerrole"]},
+  {"part": "what-2", "holds": true, "why": "The only gate on the permit path is hasRole of the recovered address, with no code-size or ERC-1271 branch; adminWithdraw (lines 133-140) needs only ADMIN_ROLE and no signature, and the same key holds ADMIN_ROLE at the block", "checks": ["recover", "rolecheck", "no-1271", "adminpath", "adminrole", "signer-eoa"]},
+  {"part": "evidence-1", "holds": true, "why": "Lines 180-186 of the implementation that the proxy's EIP-1967 slot names", "checks": ["impl", "recover", "rolecheck"]},
+  {"part": "evidence-2", "holds": true, "why": "getRoleAdmin(PERMIT_SIGNER_ROLE) is the zero role (DEFAULT_ADMIN_ROLE), held by 0x0a0c...19c1, an account without code; OZ grantRole and revokeRole are gated by onlyRole(getRoleAdmin(role))", "checks": ["roleadmin", "defadmin", "defadmin-eoa", "grant", "revoke"]},
+  {"part": "title", "holds": true, "why": "userWithdraw is the user withdrawal path and stops when the signer key's account has real code", "checks": ["recover", "rolecheck"]},
+  {"part": "justification", "holds": true, "why": "Nothing fails unless the signer key migrates; the default admin, a key presumed live (no code, nonce 0), can replace the signer first", "checks": ["roleadmin", "defadmin", "defadmin-eoa", "grant"]},
+  {"part": "severity", "holds": true, "why": "A permit is checked in the same call that uses it, so this is not a voucher checked later; breaking it needs the key holder to migrate: a notice, INFORMATIONAL", "checks": ["recover"]},
+  {"part": "pattern", "holds": true, "why": "The recovered address is compared with a stored role membership (a trusted signer), not with the caller or a named user: PQ-17. The direct adminWithdraw path belongs to another role (ADMIN_ROLE), which happens to be held by the same key today; the card states it", "checks": ["rolecheck", "adminpath", "adminrole"]},
+  {"part": "action", "holds": true, "why": "grantRole and revokeRole on PERMIT_SIGNER_ROLE are callable by the default admin at the block; the source documents the permit signer as a hot backend key", "checks": ["roleadmin", "defadmin", "grant", "revoke"]},
+  {"part": "whose", "holds": true, "why": "The proxy holds 0 ETH at the block and the card shows $0, so no whose is required", "checks": ["eth0"]}
+ ],
+ "attempts": {
+  "erc1271": {"result": "tried-holds", "note": "The implementation has no isValidSignature selector and userWithdraw only calls ECDSA.recover then hasRole", "checks": ["no-1271", "recover", "rolecheck"]},
+  "unused-implementation": {"result": "does-not-apply", "note": "The card's address is the initialized EIP-1967 proxy, whose state holds the roles; the implementation is only cited for its source"},
+  "key-state": {"result": "tried-holds", "note": "The permit signer 0x727c...b41b is set, holds the role through the proxy and has no code at the block", "checks": ["signerrole", "signer-eoa"]},
+  "setter": {"result": "tried-holds", "note": "grantRole/revokeRole are gated by the role admin, which is DEFAULT_ADMIN_ROLE, held by an account without code", "checks": ["roleadmin", "defadmin", "defadmin-eoa", "grant", "revoke"]},
+  "path-closed": {"result": "tried-holds", "note": "The proxy is not paused and the permit signer role is held, so the signed path is open", "checks": ["notpaused", "signerrole"]},
+  "direct-path": {"result": "tried-holds", "note": "The card says the admin role pays withdrawals directly; adminWithdraw needs only ADMIN_ROLE and the key holding it is set", "checks": ["adminpath", "adminrole"]},
+  "rechecked-later": {"result": "does-not-apply", "note": "A permit is recovered in the same call that pays out (lines 180-190); nobody acts on it before the on-chain check, and the default admin can already void permits by revoking the role (line 45 comment) or the admin key by pausing"},
+  "taken-back": {"result": "does-not-apply", "note": "The card is a notice, not a rated signature finding"},
+  "wrong-code": {"result": "tried-holds", "note": "The EIP-1967 implementation slot of the proxy names 0xa23c...dd4b, the verified source the card links", "checks": ["impl"]},
+  "value-whose": {"result": "tried-holds", "note": "The proxy itself holds 0 ETH at the block, matching $0; no copies are counted", "checks": ["eth0"]},
+  "children": {"result": "does-not-apply", "note": "WithdrawalManager deploys no contracts and does the recovery itself through OpenZeppelin's ECDSA library"},
+  "gas": {"result": "does-not-apply", "note": "Not a gas finding"},
+  "breaks-by-itself": {"result": "tried-holds", "note": "ECDSA.recover in OZ 5.6.1 calls ecrecover with no fixed gas amount; the only failure needs the signer account to have code", "checks": ["oz-recover"]}
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {"id": "impl", "storage": "0xec8978ee9442c56f369f5825bd3c235b790074e6", "slot": "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc", "is": "0x000000000000000000000000a23c633cf0f11b42e26f22101fda63b740bbdd4b", "says": "the proxy runs the WithdrawalManager implementation"},
+  {"id": "recover", "source": "0xa23c633cf0f11b42e26f22101fda63b740bbdd4b", "file": "project/contracts/WithdrawalManager.sol", "line": 180, "has": "address signer = ECDSA.recover(", "says": "userWithdraw recovers the permit signer with ECDSA"},
+  {"id": "rolecheck", "source": "0xa23c633cf0f11b42e26f22101fda63b740bbdd4b", "file": "project/contracts/WithdrawalManager.sol", "line": 184, "has": "if (!hasRole(PERMIT_SIGNER_ROLE, signer)) {", "says": "the recovered address must hold the permit signer role"},
+  {"id": "no-1271", "bytecode": "0xa23c633cf0f11b42e26f22101fda63b740bbdd4b", "has": "1626ba7e", "absent": true, "says": "the ERC-1271 selector is not in the implementation code"},
+  {"id": "oz-recover", "source": "0xa23c633cf0f11b42e26f22101fda63b740bbdd4b", "file": "npm/@openzeppelin/contracts@5.6.1/utils/cryptography/ECDSA.sol", "line": 190, "has": "address signer = ecrecover(hash, v, r, s);", "says": "OZ ECDSA recovers through the ecrecover precompile"},
+  {"id": "signerrole", "call": "0xec8978ee9442c56f369f5825bd3c235b790074e6", "fn": "hasRole(bytes32,address)(bool)", "args": ["0x24a3818a7acb4b0eabcb40e14b621200302d36230167d1d515c4059076de54ec", "0x727c761c4335d2f96c0d5040ab0cc0219a51b41b"], "is": true, "says": "0x727c...b41b holds the permit signer role"},
+  {"id": "signer-eoa", "code": "0x727c761c4335d2f96c0d5040ab0cc0219a51b41b", "is": "empty", "says": "the permit signer has no code at the block"},
+  {"id": "adminpath", "source": "0xa23c633cf0f11b42e26f22101fda63b740bbdd4b", "file": "project/contracts/WithdrawalManager.sol", "line": 138, "has": "external onlyRole(ADMIN_ROLE) whenNotPaused nonReentrant {", "says": "adminWithdraw needs only the admin role, no signature"},
+  {"id": "adminrole", "call": "0xec8978ee9442c56f369f5825bd3c235b790074e6", "fn": "hasRole(bytes32,address)(bool)", "args": ["0xa49807205ce4d355092ef5a8a18f56e8913cf4a201fbe287825b095693c21775", "0x727c761c4335d2f96c0d5040ab0cc0219a51b41b"], "is": true, "says": "the same key holds the admin role"},
+  {"id": "roleadmin", "call": "0xec8978ee9442c56f369f5825bd3c235b790074e6", "fn": "getRoleAdmin(bytes32)(bytes32)", "args": ["0x24a3818a7acb4b0eabcb40e14b621200302d36230167d1d515c4059076de54ec"], "is": "0x0000000000000000000000000000000000000000000000000000000000000000", "says": "the permit signer role is administered by DEFAULT_ADMIN_ROLE"},
+  {"id": "defadmin", "call": "0xec8978ee9442c56f369f5825bd3c235b790074e6", "fn": "hasRole(bytes32,address)(bool)", "args": ["0x0000000000000000000000000000000000000000000000000000000000000000", "0x0a0cf031b76de93e425caef2f922cf7805cf19c1"], "is": true, "says": "0x0a0c...19c1 holds the default admin role"},
+  {"id": "defadmin-eoa", "code": "0x0a0cf031b76de93e425caef2f922cf7805cf19c1", "is": "empty", "says": "the default admin is an account without code"},
+  {"id": "grant", "source": "0xa23c633cf0f11b42e26f22101fda63b740bbdd4b", "file": "npm/@openzeppelin/contracts-upgradeable@5.6.1/access/AccessControlUpgradeable.sol", "line": 141, "has": "function grantRole(bytes32 role, address account) public virtual onlyRole(getRoleAdmin(role)) {", "says": "the role admin grants the role"},
+  {"id": "revoke", "source": "0xa23c633cf0f11b42e26f22101fda63b740bbdd4b", "file": "npm/@openzeppelin/contracts-upgradeable@5.6.1/access/AccessControlUpgradeable.sol", "line": 156, "has": "function revokeRole(bytes32 role, address account) public virtual onlyRole(getRoleAdmin(role)) {", "says": "the role admin revokes the role"},
+  {"id": "notpaused", "call": "0xec8978ee9442c56f369f5825bd3c235b790074e6", "fn": "paused()(bool)", "is": false, "says": "withdrawals are not paused"},
+  {"id": "eth0", "call": "0xcA11bde05977b3631167028862bE2a173976CA11", "fn": "getEthBalance(address)(uint256)", "args": ["0xec8978ee9442c56f369f5825bd3c235b790074e6"], "is": 0, "says": "the proxy holds no ETH"}
+ ]
+}

@@ -1,0 +1,12 @@
+{
+ "verdict": "accept",
+ "class": "",
+ "reason": "ECDSA-only signer check (ERC2771ForwarderAccount.sol:84,113), Safe-gated addExecutor, and target trusting another forwarder all hold on node; Safe has 4 owners, threshold 3",
+ "notes": [
+  "'3-of-4' rests on getOwners (4 owners at the block), which has no check of its own; a getOwners call check would back it",
+  "'forward functions' (plural) is checked only for forwardNewPolicy; trustedForwarder() returning another address backs dormancy"
+ ],
+ "claims": "12eb9d01e80391eb2df2327801872fa0a4e30e0aaa92e5e744aab8042e5fb5a2",
+ "model": "another model, from --prepare",
+ "at": "2026-12-15T19:43:19Z"
+}

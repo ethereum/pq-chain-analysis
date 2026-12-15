@@ -109,7 +109,11 @@ rotate-signer-before-migrating|0xfa14244c3b1995bd359d0ab91238dea6600a3845	4	4951
 rotate-signer-before-migrating|0x3189c6e12b43429e7cb7203a34ae9e5e4e5dc7f5	4	49517	settled	reader-125	moved	2026-12-15T19:22:25Z	Moved to signed-shortcut-lost, INFORMATIONAL: the Safe's one owner can still act on chain with approveHash or by sending the transaction itself; refuter agreed.
 rotate-signer-before-migrating|0x88a07de49b1e97fdfeacf76b42463453d48c17cd	4	49518	settled	reader-125	removed	2026-12-15T19:22:44Z	Not affected: the code this proxy runs recovers no signature. Two refuters agreed.
 rotate-signer-before-migrating|0x62e4790f5c7ea5d327f20108dc698b7bb2d023e9	4	49519	settled	reader-125	re-rated	2026-12-15T19:35:07Z	Rated INFORMATIONAL and dormant: the target now trusts another forwarder, and the role-holding Safe can restore this one and replace an executor; refuter agreed.
-rotate-signer-before-migrating|0xec8978ee9442c56f369f5825bd3c235b790074e6	4	49520	refuted	reader-125			
-rotate-signer-before-migrating|0xc33f8610941be56fb0d84e25894c0d928cc97dde	4	49521	refuted	reader-125			
-rotate-signer-before-migrating|0x7b41dd5deb55c2579bcc05ccccdbdcaf2f7d21c9	4	49522	refuted	reader-125			
-rotate-signer-before-migrating|0xa5725d976cd13af882bc4e7f415b70f9eab079c4	4	49523	refuted	reader-125			
+rotate-signer-before-migrating|0xec8978ee9442c56f369f5825bd3c235b790074e6	4	49520	settled	reader-125	re-rated	2026-12-15T19:43:22Z	Rated INFORMATIONAL: breaks only if the permit signer moves its account to code, and the default admin can replace it; refuter agreed.
+rotate-signer-before-migrating|0xc33f8610941be56fb0d84e25894c0d928cc97dde	4	49521	settled	reader-125	re-rated	2026-12-15T19:44:16Z	Rated INFORMATIONAL: breaks only if an indexer moves its account to code, and the admin can replace the indexer keys. On the refuter's objection, the card now says only bulk withdraw and bulk transfer need an indexer signature (the exchange contract also releases items through checkout).
+rotate-signer-before-migrating|0x7b41dd5deb55c2579bcc05ccccdbdcaf2f7d21c9	4	49522	settled	reader-125	moved	2026-12-15T19:43:23Z	Moved to signer-upgrade-only, INFORMATIONAL: the signer is set only at setup, so only an upgrade replaces it; minting is dormant with all 90 tokens minted; refuter agreed.
+rotate-signer-before-migrating|0xa5725d976cd13af882bc4e7f415b70f9eab079c4	4	49523	settled	reader-125	re-rated	2026-12-15T19:43:21Z	Rated INFORMATIONAL: breaks only if the approval key moves its account to code, and the admin can replace it with setApprovalAddress; refuter agreed.
+rotate-signer-before-migrating|0x9eb5d23979c9827e1f4baa119bd54f9af88f3ad3	4	49524	taken	reader-125			
+rotate-signer-before-migrating|0xa894659b312ad43ba3e48f36d928fa73da8c83be	4	49525	taken	reader-125			
+rotate-signer-before-migrating|0xf2a487ffb95bb9f3e316fb0cc6fc922aca0b587b	4	49526	taken	reader-125			
+rotate-signer-before-migrating|0x9a1f43090307034dbfbe2ba20320ce815ff046d4	4	49527	taken	reader-125			

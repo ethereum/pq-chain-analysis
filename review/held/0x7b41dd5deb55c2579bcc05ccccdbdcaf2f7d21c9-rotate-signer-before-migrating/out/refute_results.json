@@ -1,0 +1,134 @@
+[
+ {
+  "id": "impl-slot",
+  "says": "the proxy runs KitV1 0x129a1663",
+  "status": "ok",
+  "found": "0x000000000000000000000000129a1663b8a538e8627e9e2a40321c1fa739ac6f"
+ },
+ {
+  "id": "admin-slot",
+  "says": "the proxy's admin is the ProxyAdmin 0x1f695ade",
+  "status": "ok",
+  "found": "0x0000000000000000000000001f695ade5e13b8d7bdc41f5340c090cbfcd4eb47"
+ },
+ {
+  "id": "admin-of",
+  "says": "the ProxyAdmin confirms it administers this proxy",
+  "status": "ok",
+  "found": "0x1f695ade5e13b8d7bdc41f5340c090cbfcd4eb47"
+ },
+ {
+  "id": "upgrade-sel",
+  "says": "the ProxyAdmin has upgrade",
+  "status": "ok",
+  "found": "0x99a88ec4 present"
+ },
+ {
+  "id": "admin-owner",
+  "says": "the ProxyAdmin's owner",
+  "status": "ok",
+  "found": "0x6bf283d7bfc75959f93c2a8e5233936146dcb201"
+ },
+ {
+  "id": "owner-eoa",
+  "says": "the ProxyAdmin owner is a key without code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "owner-nonce",
+  "says": "the ProxyAdmin owner has sent 33 transactions",
+  "status": "ok",
+  "found": "33"
+ },
+ {
+  "id": "src-ecdsa",
+  "says": "ECDSA recover compared with the account",
+  "status": "ok",
+  "found": "contracts/KitV1.sol lines 125-125: return hash.toEthSignedMessageHash().recover(signature) == account;"
+ },
+ {
+  "id": "src-mintsig",
+  "says": "safeMint requires the stored signer's signature",
+  "status": "ok",
+  "found": "contracts/KitV1.sol lines 144-144: require(_verifySigner(hash, signature, _signer), \"Invalid signature\");"
+ },
+ {
+  "id": "src-setsigner",
+  "says": "_signer is set inside initialize",
+  "status": "ok",
+  "found": "contracts/KitV1.sol lines 80-92: function initialize(Config memory config) public initializer { __ERC721_init_unchained(config.name, config.symbol); __ER"
+ },
+ {
+  "id": "src-supply",
+  "says": "safeMint is capped by maxSupply",
+  "status": "ok",
+  "found": "contracts/KitV1.sol lines 161-161: require(tokenId < maxSupply, \"Exceed the max supply\");"
+ },
+ {
+  "id": "src-airdrop",
+  "says": "the owner's airdrop is capped by the same maxSupply",
+  "status": "ok",
+  "found": "contracts/KitV1.sol lines 176-178: require( (tokenId + recipients.length) <= maxSupply, \"Exceed the max supply\""
+ },
+ {
+  "id": "init",
+  "says": "the proxy is initialized",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000001"
+ },
+ {
+  "id": "signer",
+  "says": "the stored signer",
+  "status": "ok",
+  "found": "0x0000000000000000000000006cb7c2ba7256a9ee5d900cd5f31b21c9b08c876b"
+ },
+ {
+  "id": "signer-code",
+  "says": "the signer has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "no-1271",
+  "says": "no ERC-1271 selector in KitV1",
+  "status": "ok",
+  "found": "absent in 11,820 bytes"
+ },
+ {
+  "id": "maxsupply",
+  "says": "the cap is 90",
+  "status": "ok",
+  "found": "90"
+ },
+ {
+  "id": "counter",
+  "says": "the counter is 90",
+  "status": "ok",
+  "found": "0x000000000000000000000000000000000000000000000000000000000000005a"
+ },
+ {
+  "id": "last",
+  "says": "token 89 is minted",
+  "status": "ok",
+  "found": "0xa801156a610b74a71a1d93543782f1c495d5e4e2"
+ },
+ {
+  "id": "next",
+  "says": "token 90 does not exist",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted: ERC721: invalid token ID', 'data': '0x08c379a0000000000000000000000000000000000000000000000000000000000000)"
+ },
+ {
+  "id": "name",
+  "says": "the collection's on-chain name",
+  "status": "ok",
+  "found": "PlayMix Kit Vol.1 : GENESIS"
+ },
+ {
+  "id": "eth",
+  "says": "the proxy holds no ETH",
+  "status": "ok",
+  "found": "0"
+ }
+]

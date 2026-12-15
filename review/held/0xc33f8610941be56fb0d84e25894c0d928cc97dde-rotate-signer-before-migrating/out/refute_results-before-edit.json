@@ -1,0 +1,98 @@
+[
+ {
+  "id": "sel-checkout",
+  "says": "the implementation has checkout",
+  "status": "ok",
+  "found": "0x07d28902 present"
+ },
+ {
+  "id": "exch-msg",
+  "says": "checkout reverts with 'EM: exchange?' unless the caller holds the exchange role",
+  "status": "ok",
+  "found": "present in 6,860 bytes"
+ },
+ {
+  "id": "transfer-topic",
+  "says": "the code emits ethscriptions_protocol_TransferEthscription, the transfer of an escrowed item",
+  "status": "ok",
+  "found": "present in 6,860 bytes"
+ },
+ {
+  "id": "exch-count",
+  "says": "one account holds EXCHANGE_ROLE",
+  "status": "ok",
+  "found": "1"
+ },
+ {
+  "id": "exch-member",
+  "says": "the exchange role holder",
+  "status": "ok",
+  "found": "0xc89c2e6fe008592d6a787efd02db7fdb8ea64020"
+ },
+ {
+  "id": "exch-code",
+  "says": "the exchange role holder is a contract",
+  "status": "ok",
+  "found": "contract, 2,141 bytes"
+ },
+ {
+  "id": "impl-slot",
+  "says": "the proxy runs the implementation read",
+  "status": "ok",
+  "found": "0x00000000000000000000000011ba2230f2275e9dedf3a3147249e9bcb6acadb4"
+ },
+ {
+  "id": "ex-calls-checkout",
+  "says": "the exchange's implementation calls checkout",
+  "status": "ok",
+  "found": "present in 24,520 bytes"
+ },
+ {
+  "id": "ex-idx0",
+  "says": "the exchange keeps its own indexer list",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "ex-idx1",
+  "says": "the exchange keeps its own indexer list",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "role",
+  "says": "the recovered address is looked up under INDEXER_ROLE",
+  "status": "ok",
+  "found": "present in 6,860 bytes"
+ },
+ {
+  "id": "wrongsig",
+  "says": "revert 'EM: wrong sig'",
+  "status": "ok",
+  "found": "present in 6,860 bytes"
+ },
+ {
+  "id": "gas",
+  "says": "the STATICCALL forwards all remaining gas",
+  "status": "ok",
+  "found": "present in 6,860 bytes"
+ },
+ {
+  "id": "no-1271",
+  "says": "no ERC-1271 selector in the implementation",
+  "status": "ok",
+  "found": "absent in 6,860 bytes"
+ },
+ {
+  "id": "admincount",
+  "says": "one account holds the default admin role",
+  "status": "ok",
+  "found": "1"
+ },
+ {
+  "id": "adminnonce",
+  "says": "the admin account is live",
+  "status": "ok",
+  "found": "390"
+ }
+]

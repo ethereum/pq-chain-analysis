@@ -1,0 +1,56 @@
+[
+ {
+  "id": "ecdsa",
+  "says": "the recovered signer must equal the stored approval address",
+  "status": "ok",
+  "found": "contracts/FlashMillionaireRegistry.sol lines 207-207: recoverSigner(hash, signature) == approvalAddress,"
+ },
+ {
+  "id": "recover",
+  "says": "the signer is recovered with ecrecover",
+  "status": "ok",
+  "found": "contracts/FlashMillionaireRegistry.sol lines 250-250: return ecrecover(_uriHash, v, r, s);"
+ },
+ {
+  "id": "issue",
+  "says": "issueToken mints the token after the signature check",
+  "status": "ok",
+  "found": "contracts/FlashMillionaireRegistry.sol lines 151-162: function issueToken( string memory uri, bytes memory signature, uint256 millionaireId ) external { // Checking whether t"
+ },
+ {
+  "id": "setter",
+  "says": "setApprovalAddress replaces the approval address, admin only",
+  "status": "ok",
+  "found": "contracts/FlashMillionaireRegistry.sol lines 279-281: function setApprovalAddress(address newApprovalAddress) external onlyAdmin { approvalAddress = newApprovalAddress; }"
+ },
+ {
+  "id": "onlyadmin",
+  "says": "onlyAdmin requires the caller to be the stored admin",
+  "status": "ok",
+  "found": "contracts/FlashMillionaireRegistry.sol lines 339-339: require(msg.sender == admin, \"Only Admin can call this function.\");"
+ },
+ {
+  "id": "admin",
+  "says": "the contract's admin at the block",
+  "status": "ok",
+  "found": "0x0f2459046323955ea7a72d9460271dee59ef5e54"
+ },
+ {
+  "id": "approval",
+  "says": "the approval key at the block is the same address as the admin",
+  "status": "ok",
+  "found": "0x0f2459046323955ea7a72d9460271dee59ef5e54"
+ },
+ {
+  "id": "keycode",
+  "says": "the key's account has no code at the block",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "keynonce",
+  "says": "the key's account has sent transactions",
+  "status": "ok",
+  "found": "13"
+ }
+]

@@ -1,0 +1,40 @@
+{
+ "verdict": "finding",
+ "pattern": "PQ-17",
+ "issue": "rotate-signer-before-migrating",
+ "severity": "INFORMATIONAL",
+ "impact": "liveness",
+ "evidence_level": "source",
+ "title": "FlashMillionaire NFT approval key must rotate before moving to real code",
+ "justification": {"text": "Nothing breaks unless the approval key moves to real code; the admin can replace that key first.", "checks": ["ecdsa", "setter", "admin"]},
+ "whose": null,
+ "action": {"text": "Set a new approval key with setApprovalAddress before moving the current key's account to real code.", "checks": ["setter", "admin", "approval"]},
+ "what": [
+  {"text": "This NFT contract mints a token, or changes its link, only with an ECDSA signature from a stored approval key.", "checks": ["ecdsa", "recover", "issue"]},
+  {"text": "If that key's account takes real code, new signatures stop counting; an EIP-7702 delegation keeps working.", "checks": ["ecdsa", "recover"]},
+  {"text": "The admin, the same address as the key, can set a new approval key.", "checks": ["setter", "onlyadmin", "admin", "approval"]}
+ ],
+ "evidence": [
+  {"text": "[checkSignatureMatch](https://etherscan.io/address/0x1a008c38ce995af954b32c57a6482d672a2eb93a#code) recovers the signer with ecrecover and requires it to equal the stored approval address.", "checks": ["ecdsa", "recover"]},
+  {"text": "[setApprovalAddress](https://etherscan.io/address/0x1a008c38ce995af954b32c57a6482d672a2eb93a#code) lets the admin replace the approval address.", "checks": ["setter", "onlyadmin", "admin"]}
+ ],
+ "facts": {},
+ "mechanism": "issueToken (lines 151-163) and setTokenUri (166-182) call checkSignatureMatch (184-210), which hashes the token id, the caller and the URI, recovers the signer with ecrecover (recoverSigner, line 250) and requires it to equal approvalAddress (line 207). setApprovalAddress (line 279) replaces approvalAddress, guarded by onlyAdmin (line 339). At the block, read through the proxy, approvalAddress and admin are both 0x0f2459046323955ea7a72d9460271dee59ef5e54, an account with no code and nonce 13. Under EIP-8151, if that account takes real code, ecrecover returns nothing for it and the comparison fails; the admin can still call setApprovalAddress directly from that account.",
+ "ruled_out": [
+  "an ERC-1271 path for a key with code: checkSignatureMatch has none (lines 184-210).",
+  "a fixed gas amount: ecrecover is called through Solidity's built-in, which forwards all gas (line 250).",
+  "an unset or dead key: approvalAddress and admin are a live account with nonce 13 at the block."
+ ],
+ "questions": [],
+ "checks": [
+  {"id": "ecdsa", "source": "0x1a008c38ce995af954b32c57a6482d672a2eb93a", "file": "contracts/FlashMillionaireRegistry.sol", "line": 207, "has": "recoverSigner(hash, signature) == approvalAddress,", "says": "the recovered signer must equal the stored approval address"},
+  {"id": "recover", "source": "0x1a008c38ce995af954b32c57a6482d672a2eb93a", "file": "contracts/FlashMillionaireRegistry.sol", "line": 250, "has": "return ecrecover(_uriHash, v, r, s);", "says": "the signer is recovered with ecrecover"},
+  {"id": "issue", "source": "0x1a008c38ce995af954b32c57a6482d672a2eb93a", "file": "contracts/FlashMillionaireRegistry.sol", "lines": [151, 162], "has": "_mint(msg.sender, millionaireId);", "says": "issueToken mints the token after the signature check"},
+  {"id": "setter", "source": "0x1a008c38ce995af954b32c57a6482d672a2eb93a", "file": "contracts/FlashMillionaireRegistry.sol", "lines": [279, 281], "has": "approvalAddress = newApprovalAddress;", "says": "setApprovalAddress replaces the approval address, admin only"},
+  {"id": "onlyadmin", "source": "0x1a008c38ce995af954b32c57a6482d672a2eb93a", "file": "contracts/FlashMillionaireRegistry.sol", "line": 339, "has": "require(msg.sender == admin,", "says": "onlyAdmin requires the caller to be the stored admin"},
+  {"id": "admin", "call": "0xa5725d976cd13af882bc4e7f415b70f9eab079c4", "fn": "admin()(address)", "is": "0x0f2459046323955ea7a72d9460271dee59ef5e54", "says": "the contract's admin at the block"},
+  {"id": "approval", "call": "0xa5725d976cd13af882bc4e7f415b70f9eab079c4", "fn": "approvalAddress()(address)", "is": "0x0f2459046323955ea7a72d9460271dee59ef5e54", "says": "the approval key at the block is the same address as the admin"},
+  {"id": "keycode", "code": "0x0f2459046323955ea7a72d9460271dee59ef5e54", "is": "empty", "says": "the key's account has no code at the block"},
+  {"id": "keynonce", "nonce": "0x0f2459046323955ea7a72d9460271dee59ef5e54", "is": 13, "says": "the key's account has sent transactions"}
+ ]
+}

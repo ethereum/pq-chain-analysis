@@ -344,7 +344,13 @@ sources:
   verdict: reported
   rating: LOW
   pattern: PQ-17
-reviews: []
+reviews:
+- who: "skylenet:T-01a279ee-a373-77c4-ba6b-41a00411e77f, Anthropic Claude"
+  date: 2026-12-15
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: ECDSA-only signer check (ERC2771ForwarderAccount.sol:84,113), Safe-gated addExecutor, and target trusting another forwarder all hold on node; Safe has 4 owners, threshold 3"
+  claims: "12eb9d01e80391eb2df2327801872fa0a4e30e0aaa92e5e744aab8042e5fb5a2"
 related: []
 ---
 
