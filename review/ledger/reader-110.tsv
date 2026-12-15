@@ -685,3 +685,31 @@ at	key	who	step	outcome	detail
 2026-12-15T08:02:45Z	rotate-signer-before-migrating|0x4e0e366b3c0f9d0a4f6b942509d72a89a1a7dd00	reader-110	file	removed	findings/4e0e366b-rotate-signer-before-migrating.md
 2026-12-15T08:02:45Z	rotate-signer-before-migrating|0x4ecba64a0a30b677e5ce5aa61f48d6b614412fd8	reader-110	file	removed	findings/bubbleclaim-4ecba64a-rotate-signer-before-migrating.md
 2026-12-15T08:02:45Z	rotate-signer-before-migrating|0x4f02a6a008db880e650fec4511843886b91119ae	reader-110	file	re-rated	findings/clearinghousev2-4f02a6a0-rotate-signer-before-migrating.md
+2026-12-15T08:03:42Z	rotate-signer-before-migrating|0x89d42d875251b4ef16af1b88ce55f930e38b5fe1	r-89d42d87	refuter	agree	
+2026-12-15T08:03:52Z	rotate-signer-before-migrating|0x89d42d875251b4ef16af1b88ce55f930e38b5fe1	reader-110	reader	re-rated	PQ-17 migration notice, INFORMATIONAL (was LOW), candidate: implementation unverified; DAI TokenBridge proxy, one validator key 0x2fdf3a8d that also owns the validator contract and can add a replacement directly; holds nothing; refuter agrees
+2026-12-15T08:13:17Z	rotate-signer-before-migrating|0x591395a654f194d99bcbbf9d93f7c432407f353e	reader-110	take		
+2026-12-15T08:13:17Z	rotate-signer-before-migrating|0x8ce60860f3960837c8aeb5439bfe28cf0019333f	reader-110	take		
+2026-12-15T08:15:34Z	rotate-signer-before-migrating|0x591395a654f194d99bcbbf9d93f7c432407f353e	a-591395a6	author	finding	candidate INFORMATIONAL PQ-19 as mpcforwarder-591395a6-signed-shortcut-lost
+2026-12-15T08:17:24Z	rotate-signer-before-migrating|0x591395a654f194d99bcbbf9d93f7c432407f353e	r-591395a6	refuter	agree	
+2026-12-15T08:17:30Z	rotate-signer-before-migrating|0x8ce60860f3960837c8aeb5439bfe28cf0019333f	a-8ce60860	author	finding	confirmed INFORMATIONAL PQ-17 as plantupgradeable-8ce60860-signer-upgrade-only
+2026-12-15T08:17:34Z	rotate-signer-before-migrating|0x591395a654f194d99bcbbf9d93f7c432407f353e	reader-110	reader	moved	moved to signed-shortcut-lost (PQ-19), INFORMATIONAL, candidate: MpcForwarder proxy stores no signer, forward() recovers req.from; the user can still call the trusting token directly; refuter agrees
+2026-12-15T08:18:59Z	rotate-signer-before-migrating|0x8ce60860f3960837c8aeb5439bfe28cf0019333f	r-8ce60860	refuter	agree	
+2026-12-15T08:19:28Z	rotate-signer-before-migrating|0x8ce60860f3960837c8aeb5439bfe28cf0019333f	reader-110	reader	moved	moved to signer-upgrade-only (PQ-17), INFORMATIONAL: PlantUpgradeable proxy, _signer set only by the initializer, only an admin upgrade replaces it; signed mint dormant (USDT payment reverts), admin can reopen with updatePrice(0); refuter agrees
+2026-12-15T08:49:59Z	rotate-signer-before-migrating|0x8c6e6849f488419cd2e9dbbb79a8e73b10c9dd51	reader-110	take		
+2026-12-15T08:49:59Z	rotate-signer-before-migrating|0xa364afa0696ca0f0c75ba068c436346d815a5998	reader-110	take		
+2026-12-15T08:49:59Z	rotate-signer-before-migrating|0xbf1154974fe705a7a64ecdaf424dc391781067d6	reader-110	take		
+2026-12-15T08:52:18Z	rotate-signer-before-migrating|0xbf1154974fe705a7a64ecdaf424dc391781067d6	a-bf115497	author	finding	confirmed INFORMATIONAL PQ-17 as creditrefund-bf115497-rotate-signer-before-migrating
+2026-12-15T08:53:00Z	rotate-signer-before-migrating|0xa364afa0696ca0f0c75ba068c436346d815a5998	a-a364afa0	author	finding	confirmed INFORMATIONAL PQ-17 as bubbleclaim-a364afa0-rotate-signer-before-migrating
+2026-12-15T08:53:17Z	rotate-signer-before-migrating|0x8c6e6849f488419cd2e9dbbb79a8e73b10c9dd51	a-8c6e6849	author	finding	candidate INFORMATIONAL PQ-17 as savingcircles-8c6e6849-signer-upgrade-only
+2026-12-15T08:53:29Z	rotate-signer-before-migrating|0xbf1154974fe705a7a64ecdaf424dc391781067d6	r-bf115497	refuter	agree	
+2026-12-15T08:53:38Z	rotate-signer-before-migrating|0xbf1154974fe705a7a64ecdaf424dc391781067d6	reader-110	reader	re-rated	PQ-17 migration notice, INFORMATIONAL (was LOW); CreditRefund proxy, signerWallet set, refunds enabled, owner can changeSigner; holds nothing; refuter agrees
+2026-12-15T08:54:11Z	rotate-signer-before-migrating|0xa364afa0696ca0f0c75ba068c436346d815a5998	r-a364afa0	refuter	agree	
+2026-12-15T08:54:19Z	rotate-signer-before-migrating|0xa364afa0696ca0f0c75ba068c436346d815a5998	reader-110	reader	re-rated	PQ-17 migration notice, INFORMATIONAL (was LOW); BubbleClaim proxy, both claim windows ended, path dormant: the live owner can reopen it by upgrade and can rotate the signer with setSignerWallet; refuter agrees
+2026-12-15T08:54:39Z	rotate-signer-before-migrating|0x8c6e6849f488419cd2e9dbbb79a8e73b10c9dd51	r-8c6e6849	refuter	agree	
+2026-12-15T08:54:49Z	rotate-signer-before-migrating|0x8c6e6849f488419cd2e9dbbb79a8e73b10c9dd51	reader-110	reader	moved	moved to signer-upgrade-only (PQ-17), INFORMATIONAL, candidate (open question: which tokens are allowed); SavingCircles proxy, invite signer is the circle's stored owner, replaceable only by upgrade; no circle yet, path dormant; refuter agrees
+2026-12-15T08:56:09Z	rotate-signer-before-migrating|0x591395a654f194d99bcbbf9d93f7c432407f353e	reader-110	file	moved	findings/mpcforwarder-591395a6-signed-shortcut-lost.md
+2026-12-15T08:56:09Z	rotate-signer-before-migrating|0x89d42d875251b4ef16af1b88ce55f930e38b5fe1	reader-110	file	re-rated	findings/eternalstorageproxy-89d42d87-rotate-signer-before-migrating.md
+2026-12-15T08:56:09Z	rotate-signer-before-migrating|0x8c6e6849f488419cd2e9dbbb79a8e73b10c9dd51	reader-110	file	moved	findings/savingcircles-8c6e6849-signer-upgrade-only.md
+2026-12-15T08:56:09Z	rotate-signer-before-migrating|0x8ce60860f3960837c8aeb5439bfe28cf0019333f	reader-110	file	moved	findings/plantupgradeable-8ce60860-signer-upgrade-only.md
+2026-12-15T08:56:09Z	rotate-signer-before-migrating|0xa364afa0696ca0f0c75ba068c436346d815a5998	reader-110	file	re-rated	findings/bubbleclaim-a364afa0-rotate-signer-before-migrating.md
+2026-12-15T08:56:09Z	rotate-signer-before-migrating|0xbf1154974fe705a7a64ecdaf424dc391781067d6	reader-110	file	re-rated	findings/creditrefund-bf115497-rotate-signer-before-migrating.md
