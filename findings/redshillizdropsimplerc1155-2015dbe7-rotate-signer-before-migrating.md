@@ -158,7 +158,32 @@ sources:
   verdict: reported
   rating: LOW
   pattern: PQ-17
-reviews: []
+reviews:
+- who: r-2015dbe7, the row's refuter
+  date: 2026-12-15
+  by: ai-assisted
+  verdict: refuted
+  note: 'disagree: what-3: misses the supply guard: maxTokenIds is 0, so every mint reverts MaxSupplyReached until
+    the owner calls setMaxSupply; it should say no signer, no sale and no supply cap is set, nothing was minted,
+    and the owner can set signer, sale and cap (the card was edited after this answer)'
+- who: reader-109, the reader who settled the row (also its author)
+  date: 2026-12-15
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 're-rated: RedShilliz drops ERC-1155: every mint needs an ECDSA signature from the stored designatedSigner,
+    with no ERC-1271 path; the owner replaces it with setDesignatedSigner. PQ-17 migration notice, re-rated LOW
+    to INFORMATIONAL, dormant: no signer, sale or supply cap is set and nothing was minted. Kept as a card at this
+    address although its name says implementation: the study''s tables show no proxy or copy running it, and its
+    owner is a live account at this address that can set all three, so a live owner could start it here. Correction
+    from the refuter''s objection: the card now names the unset supply cap, which also stops every mint, with source
+    and storage checks.'
+- who: "reader-109"
+  date: 2026-12-15
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Mints need designatedSigner's ECDSA signature (RedShillizDropsImplERC1155.sol:70, 381) and the live owner can replace it (256-258); the node shows signer, groups, supply and mints at zero."
+  claims: "8e862cac606a02158bb8f0f91da7b2a50e3909c44250ec5f29658d5c54e516eb"
 related: []
 ---
 

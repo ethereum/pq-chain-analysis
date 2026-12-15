@@ -1,0 +1,63 @@
+{
+ "cold_read": {
+  "what_is_wrong": "isValidSignature accepts an ECDSA signature from the owner or a listed identity signer; once a listed signer's account has real code its signatures stop counting.",
+  "how_bad": "INFORMATIONAL notice: only breaks if a key holder moves its account to code; liveness only.",
+  "whose_money": "The card shows $0 held and no 'whose'; it does not say who relies on these ERC-1271 answers, so who is affected is not clear from the card.",
+  "what_can_the_team_do": "The owner replaces an identity signer with setIdentitySigner, or hands over ownership with transferOwnership, before that key migrates."
+ },
+ "parts": [
+  {"part": "what-1", "holds": true, "why": "KyoSettlementRouter.sol 281-284: _recoverEOASigner (ecrecover, line 896) then accepts signer == owner or identitySigners[signer]", "checks": ["src-match", "src-ecrecover"]},
+  {"part": "what-2", "holds": true, "why": "Lines 287-292: only owner.code.length > 0 triggers an ERC-1271 staticcall to the owner; identity signers have no such fallback. Whether any identity signer is listed at the block could not be read (see key-state).", "checks": ["src-fallback"]},
+  {"part": "what-3", "holds": true, "why": "paused() is true at the block, and isValidSignature (line 281) has no whenNotPaused modifier", "checks": ["paused", "src-sigfn"]},
+  {"part": "evidence-1", "holds": true, "why": "Same as what-1; the linked verified source shows it", "checks": ["src-match"]},
+  {"part": "evidence-2", "holds": true, "why": "owner() is 0x7b99...d3a3, an account without code that has sent 42 transactions; setIdentitySigner (275-278) and transferOwnership (250-254) are onlyOwner", "checks": ["owner", "ownercode", "ownernonce", "src-setter"]},
+  {"part": "title", "holds": true, "why": "Listed signers with code are refused (no fallback for them); matches lines 283-292", "checks": ["src-match", "src-fallback"]},
+  {"part": "justification", "holds": true, "why": "Nothing breaks without a key holder migrating; the live owner can call setIdentitySigner", "checks": ["src-setter", "ownercode"]},
+  {"part": "severity", "holds": true, "why": "A migration notice is INFORMATIONAL; no fixed gas amount and no signature held by a third party checked later was found in this code", "checks": ["depo-no-1271"]},
+  {"part": "pattern", "holds": true, "why": "PQ-17: a stored, owner-replaceable trusted signer set", "checks": ["src-setter"]},
+  {"part": "action", "holds": true, "why": "setIdentitySigner replaces a signer. For the owner, transferOwnership is two-step (acceptOwnership by the new key, lines 256-262) and is not strictly needed: an owner with code is asked through ERC-1271 (287-292)", "checks": ["src-accept", "pending", "src-fallback"]},
+  {"part": "whose", "holds": true, "why": "value.usd is 0 (the card shows $0 held), so whose may stay empty", "checks": ["eth"]}
+ ],
+ "attempts": {
+  "erc1271": {"result": "tried-holds", "note": "Only the owner gets the ERC-1271 fallback (lines 287-292); identity signers do not, so a listed signer with code is refused. The card already says the owner is asked through its code.", "checks": ["src-fallback"]},
+  "unused-implementation": {"result": "does-not-apply", "note": "Not a proxy implementation: the address has its own owner and is itself the router; copies_at_block lists only itself."},
+  "key-state": {"result": "could-not-check", "note": "The owner is a live EOA and is not itself an identity signer; but whether any identity signer is listed at the block needs IdentitySignerSet logs from deployment (block 24,989,990) to 26,438,999, about 725 windows of 2,000 blocks. Only the first window was read: no event. If none is listed, only the owner is trusted and its migration is covered by the ERC-1271 fallback.", "checks": ["deploy", "no-signer-logs-first-window", "owner-not-signer"]},
+  "setter": {"result": "tried-holds", "note": "setIdentitySigner and transferOwnership are onlyOwner and the owner is a live EOA (nonce 42, no code); transferOwnership needs acceptOwnership by the new key; no pending owner.", "checks": ["src-setter", "src-accept", "ownercode", "ownernonce", "pending"]},
+  "path-closed": {"result": "tried-holds", "note": "isValidSignature is a view with no pause guard; the pause only stops the router's other functions and the live owner can lift it with setPaused. The card states the pause.", "checks": ["paused", "src-sigfn"]},
+  "direct-path": {"result": "does-not-apply", "note": "The card claims no direct path; isValidSignature is an answer to ERC-1271 callers, there is no act to do directly."},
+  "rechecked-later": {"result": "tried-holds", "note": "The router itself only answers isValidSignature and stores no signature it checks later; its Depository (0x7548...deb5, not an EIP-1967 proxy) does not contain the ERC-1271 selector, so it does not consume these answers. Who else calls this isValidSignature is not known from the dossier (no dependents).", "checks": ["depo-no-1271", "depo-not-proxy"]},
+  "taken-back": {"result": "does-not-apply", "note": "Not a rated PQ-15 finding."},
+  "wrong-code": {"result": "tried-holds", "note": "The verified KyoSettlementRouter source is read at this address (lines checked through the source checks); not a proxy.", "checks": ["src-match"]},
+  "value-whose": {"result": "tried-holds", "note": "Holds 0 ETH at the block; whose left empty with value 0 as allowed.", "checks": ["eth"]},
+  "children": {"result": "does-not-apply", "note": "The router deploys nothing; the signature check is in this contract itself (lines 281-296)."},
+  "gas": {"result": "does-not-apply", "note": "Not a gas finding; ecrecover is called via Solidity's builtin with all gas."},
+  "breaks-by-itself": {"result": "tried-holds", "note": "ecrecover is called with the forwarded gas (no fixed amount), and the owner is an account without code, so nothing fails at activation with nobody migrating.", "checks": ["src-ecrecover", "ownercode"]}
+ },
+ "verdict": "unsure",
+ "objections": [
+  "key-state: not established that any identity signer is listed at the block (IdentitySignerSet logs since block 24,989,990 not readable in 2,000-block windows); if none is, only the owner is trusted and its migration is already covered by the ERC-1271 fallback.",
+  "action: the owner need not transfer ownership before migrating, since an owner with code is asked through ERC-1271; the card could say its new code must answer isValidSignature."
+ ],
+ "questions": [
+  "Which addresses has IdentitySignerSet(address,bool) (topic 0x3018f7a5849364f55c855c025f901eb26934eb4e1971f0517a25cbbe85a1b306) set to true on 0x2cc5e7aaedbd450340049f387d2655954ac3f8f7 between blocks 24,989,990 and 26,438,999, and are any still listed?"
+ ],
+ "checks": [
+  {"id": "src-sigfn", "source": "0x2cc5e7aaedbd450340049f387d2655954ac3f8f7", "file": "KyoSettlementRouter.sol", "line": 281, "has": "function isValidSignature(bytes32 hash, bytes calldata signature) external view returns (bytes4) {", "says": "isValidSignature has no whenNotPaused modifier"},
+  {"id": "src-match", "source": "0x2cc5e7aaedbd450340049f387d2655954ac3f8f7", "file": "KyoSettlementRouter.sol", "line": 283, "has": "if (signer != address(0) && (signer == owner || identitySigners[signer])) {", "says": "the recovered key counts if it is the owner or a listed identity signer"},
+  {"id": "src-ecrecover", "source": "0x2cc5e7aaedbd450340049f387d2655954ac3f8f7", "file": "KyoSettlementRouter.sol", "line": 896, "has": "return ecrecover(digest, v, r, s);", "says": "recovery through the ecrecover precompile with no fixed gas"},
+  {"id": "src-fallback", "source": "0x2cc5e7aaedbd450340049f387d2655954ac3f8f7", "file": "KyoSettlementRouter.sol", "lines": [287, 289], "has": "if (owner.code.length > 0) {", "says": "only the owner is asked via ERC-1271 when it has code"},
+  {"id": "src-setter", "source": "0x2cc5e7aaedbd450340049f387d2655954ac3f8f7", "file": "KyoSettlementRouter.sol", "line": 275, "has": "function setIdentitySigner(address signer, bool allowed) external onlyOwner {", "says": "the owner sets or removes identity signers"},
+  {"id": "src-accept", "source": "0x2cc5e7aaedbd450340049f387d2655954ac3f8f7", "file": "KyoSettlementRouter.sol", "lines": [256, 257], "has": "if (msg.sender != pendingOwner) revert Unauthorized();", "says": "ownership moves only when the new key accepts"},
+  {"id": "owner", "call": "0x2cc5e7aaedbd450340049f387d2655954ac3f8f7", "fn": "owner()(address)", "is": "0x7b99bed47a9faba58a431d5456d5edfde012d3a3", "says": "the owner at the block"},
+  {"id": "pending", "call": "0x2cc5e7aaedbd450340049f387d2655954ac3f8f7", "fn": "pendingOwner()(address)", "is": "0x0000000000000000000000000000000000000000", "says": "no ownership transfer pending"},
+  {"id": "owner-not-signer", "call": "0x2cc5e7aaedbd450340049f387d2655954ac3f8f7", "fn": "identitySigners(address)(bool)", "args": ["0x7b99bed47a9faba58a431d5456d5edfde012d3a3"], "is": false, "says": "the owner is not itself listed as identity signer"},
+  {"id": "ownercode", "code": "0x7b99bed47a9faba58a431d5456d5edfde012d3a3", "is": "empty", "says": "the owner has no code"},
+  {"id": "ownernonce", "nonce": "0x7b99bed47a9faba58a431d5456d5edfde012d3a3", "is": 42, "says": "the owner key is live"},
+  {"id": "paused", "call": "0x2cc5e7aaedbd450340049f387d2655954ac3f8f7", "fn": "paused()(bool)", "is": true, "says": "the router is paused"},
+  {"id": "eth", "call": "0xcA11bde05977b3631167028862bE2a173976CA11", "fn": "getEthBalance(address)(uint256)", "args": ["0x2cc5e7aaedbd450340049f387d2655954ac3f8f7"], "is": 0, "says": "the router holds no ETH"},
+  {"id": "deploy", "code": "0x2cc5e7aaedbd450340049f387d2655954ac3f8f7", "is": "empty", "at": 24989989, "says": "the router did not exist before block 24,989,990"},
+  {"id": "no-signer-logs-first-window", "logs": "0x2cc5e7aaedbd450340049f387d2655954ac3f8f7", "topic": "0x3018f7a5849364f55c855c025f901eb26934eb4e1971f0517a25cbbe85a1b306", "from": 24989990, "to": 24991989, "count": 0, "says": "no identity signer set in the first 2,000 blocks after deployment"},
+  {"id": "depo-no-1271", "bytecode": "0x7548fcd0191a3372c00943e2f8ba21a3218ddeb5", "has": "1626ba7e", "absent": true, "says": "the Depository has no ERC-1271 selector, so it does not ask the router"},
+  {"id": "depo-not-proxy", "storage": "0x7548fcd0191a3372c00943e2f8ba21a3218ddeb5", "slot": "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc", "is": "0x0000000000000000000000000000000000000000000000000000000000000000", "says": "the Depository has no EIP-1967 implementation"}
+ ]
+}

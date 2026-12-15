@@ -1,0 +1,62 @@
+[
+ {
+  "id": "sigfn",
+  "says": "isValidSignature, with no pause guard, recovers the signer of the hash",
+  "status": "ok",
+  "found": "KyoSettlementRouter.sol lines 281-282: function isValidSignature(bytes32 hash, bytes calldata signature) external view returns (bytes4) { address signer = _rec"
+ },
+ {
+  "id": "match",
+  "says": "the recovered address counts only if it is the owner or a listed identity signer",
+  "status": "ok",
+  "found": "KyoSettlementRouter.sol lines 283-283: if (signer != address(0) && (signer == owner || identitySigners[signer])) {"
+ },
+ {
+  "id": "ecrecover",
+  "says": "the signer is recovered with the ecrecover precompile",
+  "status": "ok",
+  "found": "KyoSettlementRouter.sol lines 896-896: return ecrecover(digest, v, r, s);"
+ },
+ {
+  "id": "fallback",
+  "says": "only an owner with code is asked through ERC-1271",
+  "status": "ok",
+  "found": "KyoSettlementRouter.sol lines 287-289: if (owner.code.length > 0) { (bool ok, bytes memory data) = owner.staticcall(abi.encodeWithSelector(IERC1271.isValidSign"
+ },
+ {
+  "id": "setter",
+  "says": "the owner lists or removes an identity signer",
+  "status": "ok",
+  "found": "KyoSettlementRouter.sol lines 275-278: function setIdentitySigner(address signer, bool allowed) external onlyOwner { if (signer == address(0)) revert InvalidAd"
+ },
+ {
+  "id": "transfer",
+  "says": "the owner can hand over ownership to a new key",
+  "status": "ok",
+  "found": "KyoSettlementRouter.sol lines 250-262: function transferOwnership(address newOwner) external onlyOwner { if (newOwner == address(0)) revert InvalidAddress(); p"
+ },
+ {
+  "id": "owner",
+  "says": "the owner at the block",
+  "status": "ok",
+  "found": "0x7b99bed47a9faba58a431d5456d5edfde012d3a3"
+ },
+ {
+  "id": "ownercode",
+  "says": "the owner is an account without code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "ownernonce",
+  "says": "the owner key has sent 42 transactions, so it is live",
+  "status": "ok",
+  "found": "42"
+ },
+ {
+  "id": "paused",
+  "says": "the router is paused at the block",
+  "status": "ok",
+  "found": "True"
+ }
+]
