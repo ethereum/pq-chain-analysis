@@ -365,6 +365,12 @@ def main():
         try:
             fid, text, head = render(draft, d, backs)
             problems += validate(fid, text, d, draft)
+            v = head.get("value") or {}
+            if head.get("status") in ("confirmed", "reproduced") and str(v.get("usd")) != "0" and not str(v.get("whose") or "").strip():
+                # what the merge gate refuses as missing-whose (tools/gate.py, #2288, #2296): caught here, before a push
+                problems.append("missing-whose: a confirmed or reproduced card holds value (`value.usd` is not 0) and has empty "
+                                "`value.whose`: fill `whose` (whose money that value is, by its `basis`), backed by a check whose "
+                                "`for` names `whose`, or keep the card a candidate with the question")
         except Exception as e:
             problems.append(f"could not write the finding: {type(e).__name__}: {str(e)[:200]}")
     if problems:
