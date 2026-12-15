@@ -679,3 +679,47 @@ at	key	who	step	outcome	detail
 2026-12-15T20:17:54Z	rotate-signer-before-migrating|0xa91a7a7c51ab928eb16d4dc77ac6a628e0e16aff	reader-113	file	kept	findings/gamingchicknest-a91a7a7c-rotate-signer-before-migrating.md
 2026-12-15T20:17:54Z	rotate-signer-before-migrating|0xa96185c00ba53d8b83bcc9261d7a8de1c28de652	reader-113	file	removed	findings/magicfarmstaking-a96185c0-rotate-signer-before-migrating.md
 2026-12-15T20:17:54Z	rotate-signer-before-migrating|0xa9dd4d527bb3974188a01522f888a2e38265bcc9	reader-113	file	removed	findings/transactionrelayer-a9dd4d52-rotate-signer-before-migrating.md
+2026-12-15T20:31:16Z	rotate-signer-before-migrating|0xb0fc82fd2d53957824a5c53661dde92d6fd71c53	reader-113	take		
+2026-12-15T20:31:16Z	rotate-signer-before-migrating|0xcb8fc083cbe8e486e2d18e11ae56cd76fe2c45df	reader-113	take		
+2026-12-15T20:31:16Z	rotate-signer-before-migrating|0xf4ef3ba63593dfd0967577b2bb3c9ba51d78427b	reader-113	take		
+2026-12-15T20:38:58Z	rotate-signer-before-migrating|0xcb8fc083cbe8e486e2d18e11ae56cd76fe2c45df	a-cb8fc083	author	finding	confirmed INFORMATIONAL PQ-17 as diamond-cb8fc083-rotate-signer-before-migrating
+2026-12-15T20:40:06Z	rotate-signer-before-migrating|0xf4ef3ba63593dfd0967577b2bb3c9ba51d78427b	a-f4ef3ba6	author	finding	confirmed INFORMATIONAL PQ-17 as yield-f4ef3ba6-rotate-signer-before-migrating
+2026-12-15T20:40:13Z	rotate-signer-before-migrating|0xb0fc82fd2d53957824a5c53661dde92d6fd71c53	a-b0fc82fd	author	finding	confirmed INFORMATIONAL PQ-17 as voidairouter-b0fc82fd-rotate-signer-before-migrating
+2026-12-15T20:43:54Z	rotate-signer-before-migrating|0xcb8fc083cbe8e486e2d18e11ae56cd76fe2c45df	r-cb8fc083	refuter	agree	
+2026-12-15T20:44:25Z	rotate-signer-before-migrating|0xb0fc82fd2d53957824a5c53661dde92d6fd71c53	r-b0fc82fd	refuter	agree	
+2026-12-15T20:45:34Z	rotate-signer-before-migrating|0xf4ef3ba63593dfd0967577b2bb3c9ba51d78427b	r-f4ef3ba6	refuter	agree	
+2026-12-15T20:46:04Z	rotate-signer-before-migrating|0xcb8fc083cbe8e486e2d18e11ae56cd76fe2c45df	reader-113	reader	kept	PQ-17 notice on the diamond; mint and free renewal live; owners' setPublicKey writes the key both check; refuter agreed
+2026-12-15T20:46:05Z	rotate-signer-before-migrating|0xf4ef3ba63593dfd0967577b2bb3c9ba51d78427b	reader-113	reader	kept	dormant PQ-17 notice; protocol-wide pause; the admin Safe can unpause and grant a signer, simulated end to end; refuter agreed
+2026-12-15T20:46:06Z	rotate-signer-before-migrating|0xb0fc82fd2d53957824a5c53661dde92d6fd71c53	reader-113	reader	kept	PQ-17 notice; nine signed functions open; admin can grant SIGNER_ROLE, simulated; refuter agreed
+2026-12-15T20:47:57Z	rotate-signer-before-migrating|0xbb24c87d7d4f3bfe579611f8d6d212dce736fe0b	reader-113	take		
+2026-12-15T20:47:57Z	rotate-signer-before-migrating|0xfd45dd1f78f9501b4e37b7a02e24ec29da64917f	reader-113	take		
+2026-12-15T20:49:05Z	rotate-signer-before-migrating|0xb34d4954c08f9ddefb1165e72de399a046b59fde	reader-113	take		
+2026-12-15T20:57:24Z	rotate-signer-before-migrating|0xfd45dd1f78f9501b4e37b7a02e24ec29da64917f	a-fd45dd1f	author	finding	confirmed INFORMATIONAL PQ-17 as transactionrelayer-fd45dd1f-rotate-signer-before-migrating
+2026-12-15T20:57:45Z	rotate-signer-before-migrating|0xbb24c87d7d4f3bfe579611f8d6d212dce736fe0b	a-bb24c87d	author	finding	candidate INFORMATIONAL PQ-17 as contract-bb24c87d-rotate-signer-before-migrating
+2026-12-15T20:57:57Z	rotate-signer-before-migrating|0xb34d4954c08f9ddefb1165e72de399a046b59fde	a-b34d4954	author	finding	confirmed INFORMATIONAL PQ-17 as transactionrelayer-b34d4954-rotate-signer-before-migrating
+2026-12-15T21:01:21Z	rotate-signer-before-migrating|0xb34d4954c08f9ddefb1165e72de399a046b59fde	r-b34d4954	refuter	agree	
+2026-12-15T21:03:57Z	rotate-signer-before-migrating|0xfd45dd1f78f9501b4e37b7a02e24ec29da64917f	r-fd45dd1f	refuter	agree	
+2026-12-15T21:04:50Z	rotate-signer-before-migrating|0xfd45dd1f78f9501b4e37b7a02e24ec29da64917f	reader-113	reader	kept	PQ-17 notice; relayer's signed orders accept trust-service master or issuer keys; owner/master can re-key, simulated; refuter agreed
+2026-12-15T21:04:51Z	rotate-signer-before-migrating|0xb34d4954c08f9ddefb1165e72de399a046b59fde	reader-113	reader	kept	PQ-17 notice; relayer's signed orders accept trust-service master or issuer keys; owner/master can re-key, simulated; refuter agreed
+2026-12-15T21:11:16Z	rotate-signer-before-migrating|0xbb24c87d7d4f3bfe579611f8d6d212dce736fe0b	r-bb24c87d	refuter	agree	
+2026-12-15T21:11:50Z	rotate-signer-before-migrating|0xbb24c87d7d4f3bfe579611f8d6d212dce736fe0b	reader-113	reader	kept	PQ-17 candidate (unverified code; open: whose the COGI is); releases need both validators; the one admin key's setValidators writes what receiveToken reads, simulated; refuter agreed
+2026-12-15T21:12:41Z	rotate-signer-before-migrating|0xb34d4954c08f9ddefb1165e72de399a046b59fde	reader-113	reopen		verifier: back the 'not implemented' paths with calls; drop the unbacked removeRole claim
+2026-12-15T21:12:44Z	rotate-signer-before-migrating|0xb34d4954c08f9ddefb1165e72de399a046b59fde	reader-113	author	finding	confirmed INFORMATIONAL PQ-17 as transactionrelayer-b34d4954-rotate-signer-before-migrating
+2026-12-15T21:12:45Z	rotate-signer-before-migrating|0xb34d4954c08f9ddefb1165e72de399a046b59fde	reader-113	reader	kept	PQ-17 notice; relayer's signed orders accept trust-service master or issuer keys; owner/master can re-key, simulated; the unsigned execute paths revert, tried; refuter agreed
+2026-12-15T21:13:07Z	rotate-signer-before-migrating|0xa1afeae52f055e11da2ac65a5f41a488c3f053f4	reader-113	take		
+2026-12-15T21:18:50Z	rotate-signer-before-migrating|0xa1afeae52f055e11da2ac65a5f41a488c3f053f4	a-a1afeae5	author	finding	confirmed INFORMATIONAL PQ-17 as magicfarmstaking-a1afeae5-rotate-signer-before-migrating
+2026-12-15T21:19:12Z	rotate-signer-before-migrating|0xabeae71534eb56b46ab363e87d6bd2993ea75a33	reader-113	take		
+2026-12-15T21:23:24Z	rotate-signer-before-migrating|0xabeae71534eb56b46ab363e87d6bd2993ea75a33	a-abeae715	author	finding	confirmed INFORMATIONAL PQ-17 as savethedate-abeae715-rotate-signer-before-migrating
+2026-12-15T21:23:32Z	rotate-signer-before-migrating|0xa1afeae52f055e11da2ac65a5f41a488c3f053f4	r-a1afeae5	refuter	disagree	whose: value.usd is 0 (STABUL unpriced), so AGENTS.md leaves whose empty; the 328.66 STABUL reward remainder is not shown to be users' either. The card should show $0 with whose empty.
+2026-12-15T21:23:59Z	rotate-signer-before-migrating|0xa1afeae52f055e11da2ac65a5f41a488c3f053f4	reader-113	author	finding	confirmed INFORMATIONAL PQ-17 as magicfarmstaking-a1afeae5-rotate-signer-before-migrating
+2026-12-15T21:24:00Z	rotate-signer-before-migrating|0xa1afeae52f055e11da2ac65a5f41a488c3f053f4	reader-113	reader	kept	PQ-17 notice; stakeSig live (boost; rewards ended, owner can restart); owner can transfer or upgrade; refuter's objection applied: value $0, whose empty
+2026-12-15T21:28:54Z	rotate-signer-before-migrating|0xabeae71534eb56b46ab363e87d6bd2993ea75a33	r-abeae715	refuter	agree	
+2026-12-15T21:29:18Z	rotate-signer-before-migrating|0xabeae71534eb56b46ab363e87d6bd2993ea75a33	reader-113	reader	kept	PQ-17 notice; pass mint live (phase check commented out), simulated; full-price mint is the buyer's act, so not PQ-19; refuter agreed
+2026-12-15T21:31:14Z	rotate-signer-before-migrating|0xa1afeae52f055e11da2ac65a5f41a488c3f053f4	reader-113	file	kept	findings/magicfarmstaking-a1afeae5-rotate-signer-before-migrating.md
+2026-12-15T21:31:14Z	rotate-signer-before-migrating|0xabeae71534eb56b46ab363e87d6bd2993ea75a33	reader-113	file	kept	findings/savethedate-abeae715-rotate-signer-before-migrating.md
+2026-12-15T21:31:14Z	rotate-signer-before-migrating|0xb0fc82fd2d53957824a5c53661dde92d6fd71c53	reader-113	file	kept	findings/voidairouter-b0fc82fd-rotate-signer-before-migrating.md
+2026-12-15T21:31:14Z	rotate-signer-before-migrating|0xb34d4954c08f9ddefb1165e72de399a046b59fde	reader-113	file	kept	findings/transactionrelayer-b34d4954-rotate-signer-before-migrating.md
+2026-12-15T21:31:14Z	rotate-signer-before-migrating|0xbb24c87d7d4f3bfe579611f8d6d212dce736fe0b	reader-113	file	kept	findings/contract-bb24c87d-rotate-signer-before-migrating.md
+2026-12-15T21:31:14Z	rotate-signer-before-migrating|0xcb8fc083cbe8e486e2d18e11ae56cd76fe2c45df	reader-113	file	kept	findings/diamond-cb8fc083-rotate-signer-before-migrating.md
+2026-12-15T21:31:14Z	rotate-signer-before-migrating|0xf4ef3ba63593dfd0967577b2bb3c9ba51d78427b	reader-113	file	kept	findings/yield-f4ef3ba6-rotate-signer-before-migrating.md
+2026-12-15T21:31:14Z	rotate-signer-before-migrating|0xfd45dd1f78f9501b4e37b7a02e24ec29da64917f	reader-113	file	kept	findings/transactionrelayer-fd45dd1f-rotate-signer-before-migrating.md
