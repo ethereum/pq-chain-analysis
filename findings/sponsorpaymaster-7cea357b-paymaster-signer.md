@@ -2,7 +2,7 @@
 id: sponsorpaymaster-7cea357b-paymaster-signer
 format: 2
 title: SponsorPaymaster's gas deposit open to a quantum-forged ECDSA sponsor signature
-status: candidate
+status: confirmed
 severity: LOW
 justification: One exposed ECDSA key spends the deposit, but the owner can set an ERC-1271 contract signer, so LOW.
 category: quantum-exposure
@@ -68,6 +68,25 @@ checks:
   has: 'function _authorizeUpgrade(address newImplementation) internal override onlyOwner {}'
   says: 'the owner authorizes UUPS upgrades'
   for: [notes, upgradeable]
+- id: pausable
+  source: '0x26f77c6455518caf29a5414004c5a2ef441228b1'
+  file: 'src/paymaster/BasePaymaster.sol'
+  line: 56
+  has: 'external whenNotPaused override returns (bytes memory context, uint256 validationData) {'
+  says: 'sponsorship stops while the owner has the paymaster paused'
+  for: [notes]
+- id: no-postop
+  source: '0x26f77c6455518caf29a5414004c5a2ef441228b1'
+  file: 'src/paymaster/v1/permissioned/SponsorPaymaster.sol'
+  line: 81
+  has: 'return ("", _packValidationData(false, validUntil, validAfter));'
+  says: 'a sponsored operation returns no context, so no postOp runs'
+  for: [notes]
+- id: owner-key
+  code: '0x225b9f5f182bb1bc3014f0dd313f7200bb3b0ca1'
+  is: empty
+  says: 'the owner is an account without code, presumed live'
+  for: [notes]
 - id: signer
   call: '0x7cea357b5ac0639f89f9e378a1f03aa5005c0a25'
   fn: 'verifyingSigner()(address)'
@@ -115,7 +134,13 @@ sources:
   date: 2026-12-15
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-15
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Line 74 checks the signature with OpenZeppelin's SignatureChecker against verifyingSigner, a keyless account whose published signature recovers; the owner can replace the signer (line 130) with a contract that the checker asks through ERC-1271; the deposit reads 6.2723 ETH. No other card covers this address."
+  claims: "728bd453e5e4abbef961eb15c9d8ecf5c61b3daddc34e6fd088b4f6ecfc7b62c"
 related: [sponsorpaymaster-03df76c8-paymaster-signer]
 ---
 
@@ -139,6 +164,7 @@ ERC-1967 proxy to SponsorPaymaster 0x26f77c6455518caf29a5414004c5a2ef441228b1 (U
 
 - Found by ranking paymasters by EntryPoint.balanceOf at the block (issue 2727): the largest deposit with no PQ-4 card. It sponsored 7,276 operations at EntryPoint v0.6 between blocks 26,416,000 and 26,632,000 (Routescan UserOperationEvent logs).
 - published-signer: signature-tx's handleOps input decoded, getHash called at block 26,631,993, EIP-191 digest and the 65-byte signature from paymasterAndData[84:] passed to ecrecover.
+- Read for #2748: a sponsored operation returns no context (line 81), so a forged sponsorship spends only the deposit, as gas paid to the bundle's beneficiary. The owner, a key presumed live, can also pause validation (BasePaymaster line 56).
 - Value: value.usd counts what the address holds; the deposit it can lose sits in the EntryPoint (check `deposit`), the owner's sponsorship money.
 - Another proxy runs the same implementation, 0x67ac303fab3a9507ac48fd5b5ee176c4e39ae98c (0.43 ETH deposit at the block); not filed here.
 - eth_getCode at block 26,632,000: 855 bytes
@@ -151,3 +177,4 @@ ERC-1967 proxy to SponsorPaymaster 0x26f77c6455518caf29a5414004c5a2ef441228b1 (U
 ### History
 
 - 2026-12-15: scaffolded by tools/new_finding.py at block 26632000.
+- 2026-12-15: confirmed for #2748: payout path read; LOW kept, as the owner can set an ERC-1271 signer.
