@@ -547,7 +547,7 @@ an address without code, which does not.
 
 **Category:** quantum-exposure
 
-**In words:** Trusts a proof that another chain's validators signed something; a quantum computer could forge their signatures, and an honest proof of the forgery would pass.
+**In words:** Trusts a proof that signatures were checked inside it (another chain's validators, or a rollup's own users); a quantum computer could forge those signatures, and an honest proof of the forgery would pass.
 
 **Trigger:** committee-keys
 
