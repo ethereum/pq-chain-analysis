@@ -744,3 +744,18 @@ at	key	who	step	outcome	detail
 2026-12-15T20:46:23Z	first/crescentwallet-8e6b88e1-groth16-proof|0x8e6b88e156f00dbbc92032dbb3b99c430f0623f7	reader-125	author	finding	confirmed MEDIUM PQ-7 as crescentwallet-8e6b88e1-groth16-proof
 2026-12-15T20:47:31Z	first/crescentwallet-8e6b88e1-groth16-proof|0x8e6b88e156f00dbbc92032dbb3b99c430f0623f7	r-8e6b88e1	refuter	agree	
 2026-12-15T20:47:44Z	first/crescentwallet-8e6b88e1-groth16-proof|0x8e6b88e156f00dbbc92032dbb3b99c430f0623f7	reader-125	reader	re-rated	MEDIUM PQ-7: owner additions accept a BN254 Groth16 proof; fix is an owner-signed proxy upgrade; refuter agreed after HIGH to MEDIUM
+2026-12-15T20:49:06Z	rotate-signer-before-migrating|0x47bcd03a0b66a9d01f4c4db709b8debb462900e6	reader-125	file	re-rated	findings/contract-47bcd03a-rotate-signer-before-migrating.md
+2026-12-15T20:49:06Z	rotate-signer-before-migrating|0x53144559c0d4a3304e2dd9dafbd685247429216d	reader-125	file	removed	
+2026-12-15T20:49:06Z	rotate-signer-before-migrating|0x5352c7d32c79435bdfc0c58523353957466552ad	reader-125	file	re-rated	findings/tornomytokengateway-5352c7d3-rotate-signer-before-migrating.md
+2026-12-15T20:49:06Z	rotate-signer-before-migrating|0x77acf9c55106e20fa41f418e2453cdae7ba62f2f	reader-125	file	re-rated	findings/contract-77acf9c5-rotate-signer-before-migrating.md
+2026-12-15T20:49:06Z	rotate-signer-before-migrating|0x8373fb8e59e63e26175279e8c27ed89aa8c5eb7f	reader-125	file	re-rated	findings/editionsregistry-8373fb8e-rotate-signer-before-migrating.md
+2026-12-15T20:49:06Z	rotate-signer-before-migrating|0x95d7ae279fb63dbd008747243afb09da3e007c43	reader-125	file	re-rated	findings/contract-95d7ae27-rotate-signer-before-migrating.md
+2026-12-15T20:49:06Z	rotate-signer-before-migrating|0x9a1f43090307034dbfbe2ba20320ce815ff046d4	reader-125	file	re-rated	findings/keymanager-9a1f4309-rotate-signer-before-migrating.md
+2026-12-15T20:49:06Z	rotate-signer-before-migrating|0x9eb5d23979c9827e1f4baa119bd54f9af88f3ad3	reader-125	file	re-rated	findings/marketplace-9eb5d239-rotate-signer-before-migrating.md
+2026-12-15T20:49:06Z	rotate-signer-before-migrating|0xa3d8b9674f316964970ba2f7311bf47354250174	reader-125	file	re-rated	findings/contract-a3d8b967-rotate-signer-before-migrating.md
+2026-12-15T20:49:06Z	rotate-signer-before-migrating|0xa894659b312ad43ba3e48f36d928fa73da8c83be	reader-125	file	removed	
+2026-12-15T20:49:06Z	rotate-signer-before-migrating|0xbedbf2d05237af8595039760d14fec731c78ac62	reader-125	file	re-rated	findings/eternalstorageproxy-bedbf2d0-rotate-signer-before-migrating.md
+2026-12-15T20:49:06Z	rotate-signer-before-migrating|0xf2a487ffb95bb9f3e316fb0cc6fc922aca0b587b	reader-125	file	re-rated	findings/contract-f2a487ff-rotate-signer-before-migrating.md
+2026-12-15T20:49:06Z	signed-shortcut-lost|0x54d7fdc2cce45878df9df81a9802e33d29f274e1	reader-125	file	kept	findings/gateway-54d7fdc2-signed-shortcut-lost.md
+2026-12-15T20:51:03Z	first/crescentwallet-8e6b88e1-dkim-rsa-keys|0x8e6b88e156f00dbbc92032dbb3b99c430f0623f7	reader-125	file	re-rated	findings/crescentwallet-8e6b88e1-dkim-rsa-keys.md
+2026-12-15T20:51:03Z	first/crescentwallet-8e6b88e1-groth16-proof|0x8e6b88e156f00dbbc92032dbb3b99c430f0623f7	reader-125	file	re-rated	findings/crescentwallet-8e6b88e1-groth16-proof.md
