@@ -1,0 +1,12 @@
+{
+ "verdict": "accept",
+ "class": "",
+ "reason": "claimAirdrop requires the ECDSA-recovered signer to equal owner() (TccBuyer3.sol:801, 894-897); saleOn true, 6 of 60 claimed, owner a live EOA that can transferOwnership (line 90)",
+ "notes": [
+  "The supply guard in randomMint is open at the block (checkIfAvailableToMint(1) true, 55 of 3336 minted; an owner mintByOwner eth_call succeeds); the card could state it.",
+  "setAirdropSupply (line 810) is named in the notes without a check of its own."
+ ],
+ "claims": "eca3718c8cdb8791bfc63a99e15b7441cf778bc132eae8f99a87bf753f1f75c6",
+ "model": "another model, from --prepare",
+ "at": "2026-12-15T07:54:12Z"
+}

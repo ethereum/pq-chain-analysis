@@ -1,0 +1,92 @@
+[
+ {
+  "id": "recover",
+  "says": "distrubute requires the ECDSA-recovered address of the prefixed hash to equal the stored signer",
+  "status": "ok",
+  "found": "VACPrivateSavingBook.sol lines 2382-2387: require( signer == prepareHash(cashFlow, amount, expiry) .toEthSignedMessageHash() .recover(signature), \"d: I S\""
+ },
+ {
+  "id": "operatoronly",
+  "says": "only an operator can call distrubute",
+  "status": "ok",
+  "found": "VACPrivateSavingBook.sol lines 2380-2380: ) external onlyRole(OPERATOR_ROLE) onlyValidAmt(amount) returns (bool) {"
+ },
+ {
+  "id": "setter",
+  "says": "_updateSigner stores a new signer",
+  "status": "ok",
+  "found": "VACPrivateSavingBook.sol lines 2349-2352: function _updateSigner(address account) internal onlyValidEoaAddr(account) { emit UpdateSigner(signer, account); signer "
+ },
+ {
+  "id": "setteradmin",
+  "says": "updateSigner, callable by the admin role, replaces the signer",
+  "status": "ok",
+  "found": "VACPrivateSavingBook.sol lines 2298-2302: function updateSigner( address account ) external onlyRole(DEFAULT_ADMIN_ROLE) { _updateSigner(account); }"
+ },
+ {
+  "id": "withdraw",
+  "says": "the admin can withdraw ETH or any ERC-20 without a signature",
+  "status": "ok",
+  "found": "VACPrivateSavingBook.sol lines 2314-2332: function withdraw( address token, address to, uint256 amount ) external onlyRole(DEFAULT_ADMIN_ROLE) onlyValidAddr(to) o"
+ },
+ {
+  "id": "signer",
+  "says": "the stored signer at the block",
+  "status": "ok",
+  "found": "0x8f106ca6ffe07d63d3fea1d4568b3d3fdcf285de"
+ },
+ {
+  "id": "usd",
+  "says": "the token it distributes is USDT",
+  "status": "ok",
+  "found": "0xdac17f958d2ee523a2206206994597c13d831ec7"
+ },
+ {
+  "id": "cashflow",
+  "says": "the current cash-flow contract",
+  "status": "ok",
+  "found": "0x1582018eff5f6101ab20cd4a3834539e3cf3a2f5"
+ },
+ {
+  "id": "admincount",
+  "says": "one account holds the admin role",
+  "status": "ok",
+  "found": "1"
+ },
+ {
+  "id": "admin",
+  "says": "the admin that can call updateSigner and withdraw",
+  "status": "ok",
+  "found": "0xab219949c71b82d96366819e9d649ec8a5e0003e"
+ },
+ {
+  "id": "admincode",
+  "says": "the admin is an account without code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "adminnonce",
+  "says": "the admin has sent 148 transactions",
+  "status": "ok",
+  "found": "148"
+ },
+ {
+  "id": "usdtbal",
+  "says": "it holds no USDT",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "cfnonce",
+  "says": "no distribution has been made to the current cash-flow contract",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "cfdist",
+  "says": "nothing has been distributed to the current cash-flow contract",
+  "status": "ok",
+  "found": "0"
+ }
+]

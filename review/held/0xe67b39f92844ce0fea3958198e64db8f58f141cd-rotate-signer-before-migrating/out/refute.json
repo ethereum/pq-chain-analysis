@@ -1,0 +1,58 @@
+{
+ "cold_read": {
+  "what_is_wrong": "The whitelist mint of BEAR accepts only a pass signed by one stored signer key; if that signer's account takes real code, whitelist mints are refused until the owner replaces it.",
+  "how_bad": "A notice (INFORMATIONAL): nothing breaks unless the signer moves to real code, and today the sale is off, nothing was minted and no signer is set.",
+  "whose_money": "None at stake: the contract holds $0; future mint payments would be the operator's sale proceeds.",
+  "what_can_the_team_do": "The owner sets a signer with no real code and replaces it with changeSigner before it takes code."
+ },
+ "parts": [
+  {"part": "what-1", "holds": true, "why": "BEAR.sol 1936-1939: only when whitelistedPhase, ecrecover of the pass must equal signatureContract; changeSigner (1837-1839) is onlyOwner and sets it", "checks": ["recover-line", "phase-line", "setter-line"]},
+  {"part": "what-2", "holds": true, "why": "saleIsActive false, totalSupply 0 (no public burn exists, so none was ever minted), slot 16 = whitelistedPhase true with signer bytes zero; layout confirmed by slots 10 (owner), 11 (price 0.5 ETH), 13 (MAX 8888), 14 (saleIsActive 0); owner EOA can call flipSaleState and changeSigner", "checks": ["sale-off", "supply-zero", "slot11-price", "slot13-max", "slot14-sale", "slot16", "owner-is", "owner-nocode"]},
+  {"part": "what-3", "holds": true, "why": "The comparison is a plain equality with the ecrecover result; under the change a signer with real code recovers nothing, the equality fails and the require reverts; no other branch exists", "checks": ["recover-line", "no-1271"]},
+  {"part": "evidence-1", "holds": true, "why": "mintBEAR line 1938 recovers with ecrecover and compares to signatureContract", "checks": ["recover-line"]},
+  {"part": "evidence-2", "holds": true, "why": "changeSigner sets signatureContract, onlyOwner; owner() is 0xc314...b9ee with empty code", "checks": ["setter-line", "owner-is", "owner-nocode"]},
+  {"part": "evidence-3", "holds": true, "why": "saleIsActive() false and totalSupply() 0 at the block", "checks": ["sale-off", "supply-zero"]},
+  {"part": "title", "holds": true, "why": "Names the contract and the step: set a signer and replace it before it takes code; matches what-2 (unset) and the setter", "checks": ["setter-line", "slot16"]},
+  {"part": "justification", "holds": true, "why": "Only a signer moving to code breaks the check; the live EOA owner can set or replace the key", "checks": ["setter-line", "owner-is", "owner-nocode"]},
+  {"part": "severity", "holds": true, "why": "PQ-17 notice: breaks only if a key holder migrates; no gas constant or other break by the change alone; INFORMATIONAL per the protocol-change table", "checks": ["recover-line"]},
+  {"part": "pattern", "holds": true, "why": "One stored key in storage replaceable by a setter: PQ-17 (stored signer, rotate before migrating)", "checks": ["setter-line"]},
+  {"part": "action", "holds": true, "why": "changeSigner is the owner's setter; the owner is a live EOA (nonce 1, no code); setting a signer is needed anyway since it is unset", "checks": ["setter-line", "owner-is", "owner-nocode", "owner-nonce"]},
+  {"part": "whose", "holds": true, "why": "Holds 0 ETH and no priced tokens, so whose may stay empty", "checks": ["eth-zero"]},
+  {"part": "facts", "holds": true, "why": "Not a proxy, no upgrade path; owner from owner() and slot 10; $0 held", "checks": ["owner-is", "eth-zero"]}
+ ],
+ "attempts": {
+  "erc1271": {"result": "tried-holds", "note": "no isValidSignature call: the ERC-1271 selector 1626ba7e is absent from the runtime code; the only check is the equality at line 1938", "checks": ["no-1271"]},
+  "unused-implementation": {"result": "does-not-apply", "note": "not a proxy or an implementation: the ERC-721 itself with its own state (owner, price, MAX set in slots 10-13)"},
+  "key-state": {"result": "tried-holds", "note": "the signer is unset (slot 16 signer bytes zero), and the card says so and tells the owner to set one; the checked key is signatureContract, the one the card names", "checks": ["slot16", "recover-line"]},
+  "setter": {"result": "tried-holds", "note": "changeSigner writes signatureContract; onlyOwner and the owner is a live EOA with no code", "checks": ["setter-line", "owner-is", "owner-nocode"]},
+  "path-closed": {"result": "tried-holds", "note": "the path is dormant, not closed: sale off and signer unset, but the live owner can flipSaleState and changeSigner; whitelistedPhase still true; the card states the dormancy", "checks": ["flip-line", "sale-off", "slot16", "owner-nocode"]},
+  "direct-path": {"result": "tried-holds", "note": "a mint without a signature needs the owner to call includeEveryone, which opens the sale to everyone and ends the whitelist; that is a different act, so the whitelist mint still depends on the signer", "checks": ["include-line", "phase-line"]},
+  "rechecked-later": {"result": "does-not-apply", "note": "the pass is checked once at mint time by the minter's own call; nobody holds a signature checked later on chain"},
+  "taken-back": {"result": "does-not-apply", "note": "a notice, not a rated PQ-15 finding"},
+  "wrong-code": {"result": "tried-holds", "note": "the verified source BEAR.sol is this address's own code (not a proxy); the cited lines are in it", "checks": ["recover-line"]},
+  "value-whose": {"result": "tried-holds", "note": "0 ETH held at the block, no copies", "checks": ["eth-zero"]},
+  "children": {"result": "does-not-apply", "note": "BEAR deploys no contracts and calls no other contract for the check; the recovery is in mintBEAR here"},
+  "gas": {"result": "does-not-apply", "note": "not a gas finding"},
+  "breaks-by-itself": {"result": "tried-holds", "note": "ecrecover is a plain call inside mintBEAR, which the minter calls with its own gas limit; no fixed gas amount forwards to it, so the higher price alone breaks nothing", "checks": ["recover-line"]}
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {"id": "recover-line", "source": "0xe67b39f92844ce0fea3958198e64db8f58f141cd", "file": "BEAR.sol", "line": 1938, "has": "require(signatureContract == ecrecover(", "says": "the recovered address must equal the stored signer"},
+  {"id": "phase-line", "source": "0xe67b39f92844ce0fea3958198e64db8f58f141cd", "file": "BEAR.sol", "line": 1936, "has": "if(whitelistedPhase){", "says": "the signature is checked only in the whitelist phase"},
+  {"id": "setter-line", "source": "0xe67b39f92844ce0fea3958198e64db8f58f141cd", "file": "BEAR.sol", "lines": [1837, 1839], "has": "signatureContract = signer;", "says": "changeSigner, onlyOwner, replaces the stored signer"},
+  {"id": "flip-line", "source": "0xe67b39f92844ce0fea3958198e64db8f58f141cd", "file": "BEAR.sol", "lines": [1914, 1915], "has": "saleIsActive = !saleIsActive;", "says": "the owner can open the sale"},
+  {"id": "include-line", "source": "0xe67b39f92844ce0fea3958198e64db8f58f141cd", "file": "BEAR.sol", "lines": [1921, 1923], "has": "whitelistedPhase = false;", "says": "only the owner can end the whitelist phase"},
+  {"id": "no-1271", "bytecode": "0xe67b39f92844ce0fea3958198e64db8f58f141cd", "has": "1626ba7e", "absent": true, "says": "the ERC-1271 selector is not in the code"},
+  {"id": "sale-off", "call": "0xe67b39f92844ce0fea3958198e64db8f58f141cd", "fn": "saleIsActive()(bool)", "is": false, "says": "the sale is off"},
+  {"id": "supply-zero", "call": "0xe67b39f92844ce0fea3958198e64db8f58f141cd", "fn": "totalSupply()(uint256)", "is": 0, "says": "no token exists"},
+  {"id": "slot11-price", "storage": "0xe67b39f92844ce0fea3958198e64db8f58f141cd", "slot": "0xb", "is": "0x00000000000000000000000000000000000000000000000006f05b59d3b20000", "says": "slot 11 is price 0.5 ETH, fixing the layout"},
+  {"id": "slot13-max", "storage": "0xe67b39f92844ce0fea3958198e64db8f58f141cd", "slot": "0xd", "is": "0x00000000000000000000000000000000000000000000000000000000000022b8", "says": "slot 13 is MAX 8888"},
+  {"id": "slot14-sale", "storage": "0xe67b39f92844ce0fea3958198e64db8f58f141cd", "slot": "0xe", "is": "0x0000000000000000000000000000000000000000000000000000000000000000", "says": "slot 14 is saleIsActive, off"},
+  {"id": "slot16", "storage": "0xe67b39f92844ce0fea3958198e64db8f58f141cd", "slot": "0x10", "is": "0x0000000000000000000000000000000000000000000000000000000000000001", "says": "whitelistedPhase on, signer bytes beside it zero"},
+  {"id": "owner-is", "call": "0xe67b39f92844ce0fea3958198e64db8f58f141cd", "fn": "owner()(address)", "is": "0xc314bafca5e152a1ed8ceb9dbdc2f518c1d1b9ee", "says": "the owner"},
+  {"id": "owner-nocode", "code": "0xc314bafca5e152a1ed8ceb9dbdc2f518c1d1b9ee", "is": "empty", "says": "the owner is an account with no code"},
+  {"id": "owner-nonce", "nonce": "0xc314bafca5e152a1ed8ceb9dbdc2f518c1d1b9ee", "is": 1, "says": "the owner has sent a transaction"},
+  {"id": "eth-zero", "call": "0xcA11bde05977b3631167028862bE2a173976CA11", "fn": "getEthBalance(address)(uint256)", "args": ["0xe67b39f92844ce0fea3958198e64db8f58f141cd"], "is": 0, "says": "the contract holds no ETH"}
+ ]
+}

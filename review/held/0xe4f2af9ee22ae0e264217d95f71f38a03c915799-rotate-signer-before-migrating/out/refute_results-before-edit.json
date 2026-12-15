@@ -1,0 +1,68 @@
+[
+ {
+  "id": "no-1271",
+  "says": "the ERC-1271 selector is not in the code",
+  "status": "ok",
+  "found": "absent in 7,454 bytes"
+ },
+ {
+  "id": "one-ecrecover",
+  "says": "the recovery is a plain Solidity ecrecover and a zero result is an invalid signature",
+  "status": "ok",
+  "found": "VACPrivateSavingBook.sol lines 936-939: address signer = ecrecover(hash, v, r, s); if (signer == address(0)) { return (address(0), RecoverError.InvalidSignature"
+ },
+ {
+  "id": "eoa-only",
+  "says": "a new signer must be an account without code",
+  "status": "ok",
+  "found": "VACPrivateSavingBook.sol lines 2271-2276: modifier onlyValidEoaAddr(address account) { require( account != address(0) && !Address.isContract(account), \"Invalid EO"
+ },
+ {
+  "id": "updsel",
+  "says": "updateSigner is in the runtime code",
+  "status": "ok",
+  "found": "0xa7ecd37e present"
+ },
+ {
+  "id": "opcount",
+  "says": "two accounts hold OPERATOR_ROLE",
+  "status": "ok",
+  "found": "2"
+ },
+ {
+  "id": "cfdeposit",
+  "says": "the current cash-flow contract has deposit(uint256)",
+  "status": "ok",
+  "found": "0xb6b55f25 present"
+ },
+ {
+  "id": "signercode",
+  "says": "the stored signer has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "signernonce",
+  "says": "the signer has never sent a transaction",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "admincode",
+  "says": "the admin has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "adminnonce",
+  "says": "the admin has sent 148 transactions",
+  "status": "ok",
+  "found": "148"
+ },
+ {
+  "id": "usdtbal",
+  "says": "it holds no USDT",
+  "status": "ok",
+  "found": "0"
+ }
+]

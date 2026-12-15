@@ -1,0 +1,144 @@
+{
+ "cold_read": {
+  "what_is_wrong": "removal: no card to read",
+  "how_bad": "removal: no card to read",
+  "whose_money": "removal: no card to read",
+  "what_can_the_team_do": "removal: no card to read"
+ },
+ "parts": [
+  {
+   "part": "disproof",
+   "holds": true,
+   "why": "EIP712Allowlisting.sol lines 26-37 and 39-57: requiresAllowSig and requiresClaimSig recover with ECDSA and require recovery == sigKey; RiteOfTheGuardian.sol lines 99-100, 116-117, 127-128 put them on elderRitual, initiateRitual and acolyteRitual; no other recovery in the source Phases are pushed only in the RitualBindings constructor (lines 32-35); updatePhase and setMaxSupply are internal and never called; minted() returns _currentIndex, which a burn does not lower. A public ritualPhase(1,0) at the block reverts PhaseExhausted, and so does phase 1 with its price stubbed to 0, so elder and initiate are sold out for good ritualPhase(1,2) with no signature succeeds at the block once the phase price is stubbed to 0, and without the stub it reverts only on the 0.02 ETH payment (UnacceptableOffering), so the acolyte mint is open to anyone at the same price, cap and per-wallet counter (aux[phase]) as acolyteRitual, including the same bounty call",
+   "checks": [
+    "r-acolyte-pay",
+    "r-acolyte-public",
+    "r-elder-exhausted",
+    "r-initiate-exhausted",
+    "r-sig"
+   ]
+  },
+  {
+   "part": "facts",
+   "holds": true,
+   "why": "slot 0x21 holds 4 phases, 0x23 the max supply 1002, 0x22 the active phase 3: consistent with the constructor and the author's reads",
+   "checks": [
+    "r-phases",
+    "r-maxsupply"
+   ]
+  }
+ ],
+ "attempts": {
+  "recoveries-seen": {
+   "result": "does-not-apply",
+   "note": "the dossier's scan is empty and the row lists 0 transactions in 90 days; no traces or replays are recorded for this address"
+  },
+  "unnamed-call": {
+   "result": "tried-holds",
+   "note": "the only recoveries in the verified source are digest.recover in EIP712Allowlisting.sol; the other external calls are to treasury (transfer), currency (BRAINZ balanceOf/transfer/transferFrom) and nothing signature-shaped",
+   "checks": [
+    "r-sig"
+   ]
+  },
+  "other-contract": {
+   "result": "tried-holds",
+   "note": "the dossier lists no dependents; the signature is checked here, by sigKey, and nothing else checks it for this contract",
+   "checks": [
+    "r-sig"
+   ]
+  },
+  "proxies": {
+   "result": "tried-holds",
+   "note": "scan.implementation_of is empty (the scan is empty) and copies is 0: no proxy in the study's table points at this address"
+  },
+  "disproof-read": {
+   "result": "tried-holds",
+   "note": "re-ran the decisive reads at 26438999 as calls through the public path rather than slot reads: phase 0 and phase 1 revert PhaseExhausted (0x47c8c2ae), phase 2 mints with no signature",
+   "checks": [
+    "r-elder-exhausted",
+    "r-initiate-exhausted",
+    "r-acolyte-public"
+   ]
+  },
+  "reopened": {
+   "result": "tried-holds",
+   "note": "phase caps have no setter (updatePhase/setMaxSupply internal, unused; the library addPhase is not exposed) and minted() never decreases, so elder and initiate cannot reopen; the owner's previousPhase/nextPhase/setMintLive/setSigningAddress gate the public ritualPhase and acolyteRitual alike",
+   "checks": [
+    "r-elder-exhausted",
+    "r-phases"
+   ]
+  }
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {
+   "id": "r-sig",
+   "source": "0xe27b0fa434a98effcf3b7cbd045f04c1eb897153",
+   "file": "contracts/EIP712Allowlisting.sol",
+   "line": 24,
+   "has": "require(recovery == sigKey, invalid);",
+   "says": "the recovered signer must equal the one stored key"
+  },
+  {
+   "id": "r-elder-exhausted",
+   "call": "0xe27b0fa434a98effcf3b7cbd045f04c1eb897153",
+   "data": "0xd04c406b00000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000",
+   "from": "0x00000000000000000000000000000000000000aa",
+   "reverts_with": "0x47c8c2ae",
+   "says": "a public mint in the elder phase reverts PhaseExhausted"
+  },
+  {
+   "id": "r-initiate-exhausted",
+   "call": "0xe27b0fa434a98effcf3b7cbd045f04c1eb897153",
+   "data": "0xd04c406b00000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000001",
+   "from": "0x00000000000000000000000000000000000000aa",
+   "override": {
+    "0xe27b0fa434a98effcf3b7cbd045f04c1eb897153": {
+     "stateDiff": {
+      "0x3a6357012c1a3ae0a17d304c9920310382d968ebcc4b1771f41c6b304205b571": "0x000000000000000000000000000001b900000000000000020000000000000001"
+     }
+    }
+   },
+   "reverts_with": "0x47c8c2ae",
+   "says": "with its price stubbed to 0, a mint in the initiate phase still reverts PhaseExhausted: its cap is spent"
+  },
+  {
+   "id": "r-acolyte-public",
+   "call": "0xe27b0fa434a98effcf3b7cbd045f04c1eb897153",
+   "data": "0xd04c406b00000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000002",
+   "from": "0x00000000000000000000000000000000000000aa",
+   "override": {
+    "0xe27b0fa434a98effcf3b7cbd045f04c1eb897153": {
+     "stateDiff": {
+      "0x3a6357012c1a3ae0a17d304c9920310382d968ebcc4b1771f41c6b304205b572": "0x0000000000000000000000000000037b00000000000000030000000000000002"
+     }
+    }
+   },
+   "is": "0x",
+   "says": "with only the price stubbed to 0, a public unsigned mint in the acolyte phase succeeds: every other guard passes"
+  },
+  {
+   "id": "r-acolyte-pay",
+   "call": "0xe27b0fa434a98effcf3b7cbd045f04c1eb897153",
+   "data": "0xd04c406b00000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000002",
+   "from": "0x00000000000000000000000000000000000000aa",
+   "reverts_with": "0x8078f8b500000000000000000000000000000000000000000000000000470de4df820000",
+   "says": "unstubbed, the public acolyte mint fails only for want of the 0.02 ETH payment"
+  },
+  {
+   "id": "r-phases",
+   "storage": "0xe27b0fa434a98effcf3b7cbd045f04c1eb897153",
+   "slot": "0x21",
+   "is": "0x4",
+   "says": "four phases are stored, as the constructor pushes"
+  },
+  {
+   "id": "r-maxsupply",
+   "storage": "0xe27b0fa434a98effcf3b7cbd045f04c1eb897153",
+   "slot": "0x23",
+   "is": "0x3ea",
+   "says": "the max supply is 1002"
+  }
+ ]
+}

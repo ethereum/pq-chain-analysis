@@ -1,0 +1,12 @@
+{
+ "verdict": "accept",
+ "class": "",
+ "reason": "claim (lines 35-45) pays only to a signature recovering the listed account, no ERC-1271 or direct path; rescueFunds owner-only; 0 1INCH/0 ETH and the Safe 4/3/nonce 36 read on node",
+ "notes": [
+  "The Safe's owners, threshold and nonce in the notes have no check of their own; the node confirms them (getOwners 4, getThreshold 3, nonce 36).",
+  "Since the contract is empty, every claim fails today regardless of migration; the card states this."
+ ],
+ "claims": "a3b6be65b9e5adb97f4680d00ef9b381012150b1973f150ce35aa4661935879f",
+ "model": "another model, from --prepare",
+ "at": "2026-12-15T07:53:59Z"
+}

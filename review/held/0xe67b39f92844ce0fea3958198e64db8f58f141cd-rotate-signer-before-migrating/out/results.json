@@ -1,0 +1,74 @@
+[
+ {
+  "id": "recover",
+  "says": "the recovered address must equal the stored signer",
+  "status": "ok",
+  "found": "BEAR.sol lines 1938-1938: require(signatureContract == ecrecover(getSignedHash(keccak256(abi.encodePacked(this, msg.sender , deadline))), v, r, s)"
+ },
+ {
+  "id": "phase",
+  "says": "the signature is checked only in the whitelist phase",
+  "status": "ok",
+  "found": "BEAR.sol lines 1936-1936: if(whitelistedPhase){"
+ },
+ {
+  "id": "setter",
+  "says": "the owner replaces the stored signer",
+  "status": "ok",
+  "found": "BEAR.sol lines 1837-1839: function changeSigner(address signer) public onlyOwner { signatureContract = signer; }"
+ },
+ {
+  "id": "flip",
+  "says": "the owner can open the sale",
+  "status": "ok",
+  "found": "BEAR.sol lines 1914-1915: function flipSaleState() public onlyOwner { saleIsActive = !saleIsActive;"
+ },
+ {
+  "id": "owner",
+  "says": "the owner at the block",
+  "status": "ok",
+  "found": "0xc314bafca5e152a1ed8ceb9dbdc2f518c1d1b9ee"
+ },
+ {
+  "id": "owner-code",
+  "says": "the owner is an account with no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "owner-nonce",
+  "says": "the owner has sent one transaction",
+  "status": "ok",
+  "found": "1"
+ },
+ {
+  "id": "sale",
+  "says": "the sale is off at the block",
+  "status": "ok",
+  "found": "False"
+ },
+ {
+  "id": "supply",
+  "says": "no token was ever minted",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "whitelist",
+  "says": "the whitelist phase is on",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "slot10",
+  "says": "slot 10 holds the owner, which fixes the storage layout",
+  "status": "ok",
+  "found": "0x000000000000000000000000c314bafca5e152a1ed8ceb9dbdc2f518c1d1b9ee"
+ },
+ {
+  "id": "slot16",
+  "says": "whitelistedPhase is on and the signer packed beside it is zero",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000001"
+ }
+]

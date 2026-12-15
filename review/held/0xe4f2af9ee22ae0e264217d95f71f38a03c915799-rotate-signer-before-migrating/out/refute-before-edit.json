@@ -1,0 +1,52 @@
+{
+ "cold_read": {
+  "what_is_wrong": "Distributions of USDT to the cash-flow contract need an ECDSA signature from one stored signer key; if that key's account takes real code, the signature no longer recovers and distributions stop.",
+  "how_bad": "A notice: nothing breaks unless the signer migrates, and the admin can set a new signer.",
+  "whose_money": "Nothing is held ($0); the card does not say whose the distributed USDT would be, which is acceptable at zero value.",
+  "what_can_the_team_do": "Have the admin call updateSigner with a new key before the signer's account takes code."
+ },
+ "parts": [
+  {"part": "what-1", "holds": true, "why": "distrubute (lines 2376-2396) is onlyRole(OPERATOR_ROLE), requires signer == recover(prefixed prepareHash), then approves usd to cashFlow and calls cashFlow.deposit; usd() is USDT; two operators hold the role", "checks": ["one-ecrecover", "opcount", "cfdeposit"]},
+  {"part": "what-2", "holds": true, "why": "Under the change ecrecover returns nothing for an account with code, tryRecover then reports InvalidSignature and recover reverts; the admin's updateSigner replaces the stored signer without the old one; a 7702 delegation still recovers. A new signer must itself have no code (onlyValidEoaAddr), which does not contradict the sentence", "checks": ["one-ecrecover", "eoa-only", "updsel"]},
+  {"part": "evidence-1", "holds": true, "why": "lines 2382-2387 compare the recovered address with signer; lines 2298-2302 updateSigner is DEFAULT_ADMIN_ROLE-only and calls _updateSigner", "checks": ["updsel"]},
+  {"part": "evidence-2", "holds": true, "why": "USDT balanceOf the contract is 0; nonce and distrubutedAmount for the current cashFlow are 0 (author's reads); cashFlow has code with deposit(uint256)", "checks": ["usdtbal", "cfdeposit"]},
+  {"part": "evidence-3", "holds": true, "why": "the single DEFAULT_ADMIN_ROLE member 0xab21...003e has no code and nonce 148; withdraw (lines 2314-2332) is admin-only and moves ETH or any ERC-20 without a signature", "checks": ["admincode", "adminnonce"]},
+  {"part": "title", "holds": true, "why": "distributions are the only signed path and stop when the signer's account has code", "checks": ["one-ecrecover"]},
+  {"part": "justification", "holds": true, "why": "nothing fails with nobody migrating (Solidity ecrecover staticcall forwards all gas, no fixed budget); the live admin EOA can call updateSigner", "checks": ["admincode", "updsel"]},
+  {"part": "severity", "holds": true, "why": "INFORMATIONAL: breaks only if the signer key holder moves its own account to code; no signature held by another party is rechecked later", "checks": ["usdtbal"]},
+  {"part": "pattern", "holds": true, "why": "PQ-17: one stored signer key replaceable by a setter", "checks": ["updsel"]},
+  {"part": "action", "holds": true, "why": "updateSigner by the live admin replaces the signer; it must be a codeless account, which a fresh key is", "checks": ["updsel", "eoa-only", "admincode"]},
+  {"part": "whose", "holds": true, "why": "value is $0; whose may stay empty", "checks": ["usdtbal"]},
+  {"part": "facts", "holds": true, "why": "not a proxy (dossier facts_log); stored signer 0x8f10...85de has no code and nonce 0, presumed live; one admin, two operators", "checks": ["signercode", "signernonce", "opcount"]}
+ ],
+ "attempts": {
+  "erc1271": {"result": "tried-holds", "note": "no isValidSignature selector in the runtime code; the only recovery is OpenZeppelin tryRecover's ecrecover; no code-size branch on the signer in distrubute", "checks": ["no-1271", "one-ecrecover"]},
+  "unused-implementation": {"result": "does-not-apply", "note": "not a proxy and not behind one; it is a standalone contract with its own roles, signer and cashFlow set in its constructor"},
+  "key-state": {"result": "tried-holds", "note": "signer() is 0x8f10...85de, an account with no code at the block (nonce 0, presumed live), and it is exactly what distrubute compares with", "checks": ["signercode", "signernonce"]},
+  "setter": {"result": "tried-holds", "note": "updateSigner is in the runtime code, admin-only, and the single admin is a codeless EOA with 148 transactions; it writes signer without needing the old key", "checks": ["updsel", "admincode", "adminnonce"]},
+  "path-closed": {"result": "tried-holds", "note": "not closed: two operators hold OPERATOR_ROLE, cashFlow has code with deposit(uint256), the admin is live and can fund it or change cashFlow/usd; the card states it holds nothing and distributed nothing to the current cash-flow", "checks": ["opcount", "cfdeposit", "admincode"]},
+  "direct-path": {"result": "tried-holds", "note": "no other function calls cashFlow.deposit; the admin's withdraw moves tokens without a signature, as the card says", "checks": ["admincode"]},
+  "rechecked-later": {"result": "tried-holds", "note": "a signature is spent only by the contract's own operators to push the team's USDT into the team's cashFlow, with expiry and nonce; nothing is held (0 USDT) and no third party's funds rest on a held voucher", "checks": ["usdtbal"]},
+  "taken-back": {"result": "does-not-apply", "note": "the card is a notice, not a rated PQ-15 finding"},
+  "wrong-code": {"result": "tried-holds", "note": "the verified source for this address contains updateSigner and distrubute, whose selector is in the runtime code read at the block", "checks": ["updsel"]},
+  "value-whose": {"result": "tried-holds", "note": "USDT balance is 0 and value $0; no copies", "checks": ["usdtbal"]},
+  "children": {"result": "does-not-apply", "note": "the recovery happens in this contract; the cashFlow only receives deposit after the signature check"},
+  "gas": {"result": "does-not-apply", "note": "not a gas finding; Solidity ecrecover forwards all remaining gas"},
+  "breaks-by-itself": {"result": "tried-holds", "note": "the only recovery is Solidity ecrecover with all gas forwarded (no fixed budget), and the signer has no code today, so EIP-8151 alone breaks nothing", "checks": ["one-ecrecover", "signercode"]}
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {"id": "no-1271", "bytecode": "0xe4f2af9ee22ae0e264217d95f71f38a03c915799", "has": "1626ba7e", "absent": true, "says": "the ERC-1271 selector is not in the code"},
+  {"id": "one-ecrecover", "source": "0xe4f2af9ee22ae0e264217d95f71f38a03c915799", "file": "VACPrivateSavingBook.sol", "lines": [936, 939], "has": "address signer = ecrecover(hash, v, r, s);", "says": "the recovery is a plain Solidity ecrecover and a zero result is an invalid signature"},
+  {"id": "eoa-only", "source": "0xe4f2af9ee22ae0e264217d95f71f38a03c915799", "file": "VACPrivateSavingBook.sol", "lines": [2271, 2276], "has": "!Address.isContract(account)", "says": "a new signer must be an account without code"},
+  {"id": "updsel", "selector": "0xe4f2af9ee22ae0e264217d95f71f38a03c915799", "fn": "updateSigner(address)", "says": "updateSigner is in the runtime code"},
+  {"id": "opcount", "call": "0xe4f2af9ee22ae0e264217d95f71f38a03c915799", "fn": "getRoleMemberCount(bytes32)(uint256)", "args": ["0x97667070c54ef182b0f5858b034beac1b6f3089aa2d3188bb1e8929f4fa9b929"], "is": "2", "says": "two accounts hold OPERATOR_ROLE"},
+  {"id": "cfdeposit", "selector": "0x1582018eff5f6101ab20cd4a3834539e3cf3a2f5", "fn": "deposit(uint256)", "says": "the current cash-flow contract has deposit(uint256)"},
+  {"id": "signercode", "code": "0x8f106ca6ffe07d63d3fea1d4568b3d3fdcf285de", "is": "empty", "says": "the stored signer has no code"},
+  {"id": "signernonce", "nonce": "0x8f106ca6ffe07d63d3fea1d4568b3d3fdcf285de", "is": 0, "says": "the signer has never sent a transaction"},
+  {"id": "admincode", "code": "0xab219949c71b82d96366819e9d649ec8a5e0003e", "is": "empty", "says": "the admin has no code"},
+  {"id": "adminnonce", "nonce": "0xab219949c71b82d96366819e9d649ec8a5e0003e", "is": 148, "says": "the admin has sent 148 transactions"},
+  {"id": "usdtbal", "call": "0xdac17f958d2ee523a2206206994597c13d831ec7", "fn": "balanceOf(address)(uint256)", "args": ["0xe4f2af9ee22ae0e264217d95f71f38a03c915799"], "is": "0", "says": "it holds no USDT"}
+ ]
+}

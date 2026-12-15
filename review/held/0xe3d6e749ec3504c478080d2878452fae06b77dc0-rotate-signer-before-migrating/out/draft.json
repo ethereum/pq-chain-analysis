@@ -1,0 +1,44 @@
+{
+ "verdict": "finding",
+ "pattern": "PQ-17",
+ "issue": "rotate-signer-before-migrating",
+ "severity": "INFORMATIONAL",
+ "impact": "liveness",
+ "evidence_level": "source",
+ "title": "NFT airdrop claims stop if the owner's account moves to real code",
+ "justification": {"text": "Claims work until the owner's account takes real code; the owner can hand the role to a new key first.", "checks": ["claim", "recover", "rotate"]},
+ "whose": null,
+ "action": {"text": "Transfer ownership to a key that signs airdrop claims, or close the airdrop, before moving the owner account to real code.", "checks": ["rotate", "close"]},
+ "what": [
+  {"text": "This NFT sale lets a wallet claim an airdrop with a message signed by the contract's owner.", "checks": ["claim", "recover"]},
+  {"text": "If the owner's account takes real code, every claim is refused; an EIP-7702 delegation keeps working.", "checks": ["claim", "recover"]},
+  {"text": "The sale is on, 6 of 60 airdrops are claimed, and the owner can still mint to a wallet directly.", "checks": ["saleon", "count", "max", "direct"]}
+ ],
+ "evidence": [
+  {"text": "[claimAirdrop](https://etherscan.io/address/0xe3d6e749ec3504c478080d2878452fae06b77dc0#code) requires that the recovered signer equals owner().", "checks": ["claim", "recover"]},
+  {"text": "The [owner](https://etherscan.io/address/0x7f83eb96b5e7195a44f208ce804624c9ab675ebc) is a plain account with 106 transactions sent and can transfer ownership.", "checks": ["owner", "ownercode", "ownernonce", "rotate"]}
+ ],
+ "mechanism": "claimAirdrop (line 866) runs only while saleOn is true and under the isClaimedAuthorized modifier (lines 800-801), which hashes this address, msg.sender and the quantity (lines 894-897), recovers the signer with OpenZeppelin ECDSA (ecrecover at line 579) and requires it to equal owner(). There is no ERC-1271 path. The owner is an Ownable key replaced by transferOwnership (line 90), an onlyOwner call that checks msg.sender, so the owner can rotate even after its account takes real code. mintByOwner (line 860) lets the owner mint to any recipient without a signature, though it does not record the airdrop. deactivateSale (line 820) and setAirdropSupply close the airdrop.",
+ "ruled_out": [
+  "an ERC-1271 or code-size branch: verifySignature (lines 894-897) only recovers with ECDSA and the modifier compares with owner().",
+  "a closed path: saleOn() is true, airdropCount() is 6 of maxAirdrop() 60 at the block, and an eth_call of buyToken(1) with 0.05 ETH from 0x...dEaD succeeds at the block, so minting into the NFT contracts still works.",
+  "a voucher another party relies on (signature-rechecked): a claimer pays nothing for the signature, and the owner can already void all unclaimed signatures without migrating (deactivateSale, setAirdropSupply, transferOwnership).",
+  "an unused implementation: not a proxy, and the owner is set (owner() returns a live EOA with nonce 106 and no code).",
+  "a gas fault: the recovery is the Solidity ecrecover call, which forwards all gas; no fixed gas amount.",
+  "holdings: 0 ETH at the block; ERC-20 or NFT balances were not read, so the card says nothing about them."
+ ],
+ "questions": [],
+ "checks": [
+  {"id": "claim", "source": "0xe3d6e749ec3504c478080d2878452fae06b77dc0", "file": "TccBuyer3.sol", "line": 801, "has": "require(verifySignature(quantity, signature) == owner(), \"caller not authorized to get airdrop\");", "says": "claimAirdrop's modifier requires the recovered signer to be the owner"},
+  {"id": "recover", "source": "0xe3d6e749ec3504c478080d2878452fae06b77dc0", "file": "TccBuyer3.sol", "lines": [894, 897], "has": ".recover(signature);", "says": "the claim signature over this address, the caller and the quantity is recovered with ECDSA"},
+  {"id": "rotate", "source": "0xe3d6e749ec3504c478080d2878452fae06b77dc0", "file": "TccBuyer3.sol", "lines": [90, 92], "has": "function transferOwnership(address newOwner) public virtual onlyOwner {", "says": "the owner can hand ownership, and so the claim signer role, to a new key"},
+  {"id": "close", "source": "0xe3d6e749ec3504c478080d2878452fae06b77dc0", "file": "TccBuyer3.sol", "line": 820, "has": "function deactivateSale() public onlyOwner {", "says": "the owner can switch the sale, and with it claimAirdrop, off"},
+  {"id": "direct", "source": "0xe3d6e749ec3504c478080d2878452fae06b77dc0", "file": "TccBuyer3.sol", "line": 860, "has": "function mintByOwner(uint256 quantity, address recipient) external onlyOwner {", "says": "the owner can mint to any recipient by a direct call"},
+  {"id": "saleon", "call": "0xe3d6e749ec3504c478080d2878452fae06b77dc0", "fn": "saleOn()(bool)", "is": "true", "says": "the sale, which gates claimAirdrop, is on at the block"},
+  {"id": "count", "call": "0xe3d6e749ec3504c478080d2878452fae06b77dc0", "fn": "airdropCount()(uint256)", "is": "6", "says": "6 airdropped NFTs have been claimed"},
+  {"id": "max", "call": "0xe3d6e749ec3504c478080d2878452fae06b77dc0", "fn": "maxAirdrop()(uint256)", "is": "60", "says": "the airdrop cap is 60"},
+  {"id": "owner", "call": "0xe3d6e749ec3504c478080d2878452fae06b77dc0", "fn": "owner()(address)", "is": "0x7f83eb96b5e7195a44f208ce804624c9ab675ebc", "says": "the owner, who signs claims, at the block"},
+  {"id": "ownercode", "code": "0x7f83eb96b5e7195a44f208ce804624c9ab675ebc", "is": "empty", "says": "the owner account has no code"},
+  {"id": "ownernonce", "nonce": "0x7f83eb96b5e7195a44f208ce804624c9ab675ebc", "is": 106, "says": "the owner has sent 106 transactions, so the key is live"}
+ ]
+}
