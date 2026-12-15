@@ -1,0 +1,176 @@
+[
+ {
+  "id": "reg-sel",
+  "says": "the contract exposes registerUser(uint32,address[],bytes32[])",
+  "status": "ok",
+  "found": "0x549349f5 present"
+ },
+ {
+  "id": "ecrecover",
+  "says": "the bytecode has the ecrecover staticcall sequence, forwarding all gas",
+  "status": "ok",
+  "found": "present in 7,569 bytes"
+ },
+ {
+  "id": "precompile",
+  "says": "the signature in the call recovers to 0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+  "status": "ok",
+  "found": "0x000000000000000000000000f39fd6e51aad88f6f4ce6ab8827279cfffb92266"
+ },
+ {
+  "id": "signer-check",
+  "says": "the recovered address is looked up in mapping slot 5 and must be nonzero",
+  "status": "ok",
+  "found": "present in 7,569 bytes"
+ },
+ {
+  "id": "reg-revert",
+  "says": "registerUser with a signer not in the mapping reverts ecrecover fail",
+  "status": "ok",
+  "found": "reverted (eth_call: {'message': 'execution reverted: ecrecover fail', 'data': '0x08c379a0000000000000000000000000000000000000000000000000000000000000002000000000000000000)"
+ },
+ {
+  "id": "reg-ok",
+  "says": "with the database slot and a signer entry set, registerUser returns true",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000001"
+ },
+ {
+  "id": "reg-db-zero",
+  "says": "with a signer entry but the database unset, registerUser reverts",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted', 'data': '0x'})"
+ },
+ {
+  "id": "no-1271",
+  "says": "the code has no ERC-1271 selector, so a signer with real code is not asked",
+  "status": "ok",
+  "found": "0x1626ba7e absent"
+ },
+ {
+  "id": "no-1271-legacy",
+  "says": "the code has no legacy isValidSignature selector",
+  "status": "ok",
+  "found": "absent in 7,569 bytes"
+ },
+ {
+  "id": "owner",
+  "says": "the owner is 0x570ae8d640c882f1320e5cade5bc8b6224188aef",
+  "status": "ok",
+  "found": "0x570ae8d640c882f1320e5cade5bc8b6224188aef"
+ },
+ {
+  "id": "owner-admin",
+  "says": "the owner is an admin on this contract",
+  "status": "ok",
+  "found": "1"
+ },
+ {
+  "id": "owner-code",
+  "says": "the owner account has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "owner-nonce",
+  "says": "the owner has sent 110 transactions, so its key is live",
+  "status": "ok",
+  "found": "110"
+ },
+ {
+  "id": "impl-db",
+  "says": "the implementation's database address is zero at the block",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000"
+ },
+ {
+  "id": "impl-slot4",
+  "says": "storage slot 4, the database address, is zero",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "impl-eth",
+  "says": "the implementation holds 0 ETH at the block",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "setdb-sel",
+  "says": "the contract exposes setDB(address)",
+  "status": "ok",
+  "found": "0x65401882 present"
+ },
+ {
+  "id": "setdb-slot4",
+  "says": "setDB writes the database address to storage slot 4",
+  "status": "ok",
+  "found": "present in 7,569 bytes"
+ },
+ {
+  "id": "setdb-owner-ok",
+  "says": "the owner can call setDB at the block",
+  "status": "ok",
+  "found": "0x"
+ },
+ {
+  "id": "setdb-nonowner",
+  "says": "a caller that is not the owner or an admin is refused",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted: only Admin', 'data': '0x08c379a000000000000000000000000000000000000000000000000000000000000000200000000000)"
+ },
+ {
+  "id": "setbifrost-sel",
+  "says": "the contract exposes setBifrostAddr(address,uint256)",
+  "status": "ok",
+  "found": "0xd715bb57 present"
+ },
+ {
+  "id": "setbifrost-slot5",
+  "says": "setBifrostAddr writes the signer mapping in storage slot 5",
+  "status": "ok",
+  "found": "present in 7,569 bytes"
+ },
+ {
+  "id": "setbifrost-owner-ok",
+  "says": "the owner can call setBifrostAddr at the block",
+  "status": "ok",
+  "found": "0x"
+ },
+ {
+  "id": "setbifrost-nonowner",
+  "says": "a caller that is not the owner or an admin is refused",
+  "status": "ok",
+  "found": "reverted (eth_call: {'message': 'execution reverted: only Admin', 'data': '0x08c379a00000000000000000000000000000000000000000000000000000000000000020000000000000000000000)"
+ },
+ {
+  "id": "proxy-slot3",
+  "says": "the proxy's implementation slot 3 holds this address",
+  "status": "ok",
+  "found": "0x000000000000000000000000287ed35ece368ad559ed6e493167c0d69889361a"
+ },
+ {
+  "id": "proxy-delegatecall",
+  "says": "the proxy reads slot 3 and delegatecalls it",
+  "status": "ok",
+  "found": "present in 1,101 bytes"
+ },
+ {
+  "id": "proxy-db",
+  "says": "the proxy's database is 0x1543da6368937d7d377707d8a3663a024fd4ae66",
+  "status": "ok",
+  "found": "0x1543da6368937d7d377707d8a3663a024fd4ae66"
+ },
+ {
+  "id": "proxy-owner",
+  "says": "the proxy's owner is 0x9f29f2f4d2b243c11c094ae98f84775fb6659037",
+  "status": "ok",
+  "found": "0x9f29f2f4d2b243c11c094ae98f84775fb6659037"
+ },
+ {
+  "id": "proxy-reg-ok",
+  "says": "with a signer entry, registerUser on the proxy returns true against its database",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000001"
+ }
+]

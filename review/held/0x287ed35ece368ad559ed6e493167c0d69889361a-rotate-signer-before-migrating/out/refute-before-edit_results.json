@@ -1,0 +1,218 @@
+[
+ {
+  "id": "impl-code",
+  "says": "0x287ed holds 7,569 bytes of implementation code",
+  "status": "ok",
+  "found": "contract, 7,569 bytes"
+ },
+ {
+  "id": "proxy-code",
+  "says": "0xab6af9 holds 1,101 bytes of proxy code",
+  "status": "ok",
+  "found": "contract, 1,101 bytes"
+ },
+ {
+  "id": "proxy-slot3",
+  "says": "the proxy's implementation slot 3 holds 0x287ed35e",
+  "status": "ok",
+  "found": "0x000000000000000000000000287ed35ece368ad559ed6e493167c0d69889361a"
+ },
+ {
+  "id": "proxy-delegatecall",
+  "says": "the proxy reads slot 3 and delegatecalls it in its fallback",
+  "status": "ok",
+  "found": "present in 1,101 bytes"
+ },
+ {
+  "id": "proxy-db",
+  "says": "the proxy's database is set to 0x1543da63",
+  "status": "ok",
+  "found": "0x1543da6368937d7d377707d8a3663a024fd4ae66"
+ },
+ {
+  "id": "proxy-slot4",
+  "says": "the proxy's storage slot 4 holds database 0x1543da63",
+  "status": "ok",
+  "found": "0x0000000000000000000000001543da6368937d7d377707d8a3663a024fd4ae66"
+ },
+ {
+  "id": "proxy-owner",
+  "says": "the proxy's owner is 0x9f29f2f4",
+  "status": "ok",
+  "found": "0x9f29f2f4d2b243c11c094ae98f84775fb6659037"
+ },
+ {
+  "id": "proxy-owner-code",
+  "says": "the proxy owner 0x9f29f2f4 has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "proxy-owner-nonce",
+  "says": "the proxy owner has sent 25 transactions, so its key is live",
+  "status": "ok",
+  "found": "25"
+ },
+ {
+  "id": "proxy-reg-ok",
+  "says": "with a signer entry in slot 5, registerUser on the proxy succeeds against its set database",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000001"
+ },
+ {
+  "id": "proxy-setbifrost-owner-ok",
+  "says": "the proxy owner 0x9f29 can call setBifrostAddr through the proxy",
+  "status": "ok",
+  "found": "0x"
+ },
+ {
+  "id": "proxy-setbifrost-570a-reverts",
+  "says": "the implementation owner 0x570ae8 is not owner or admin on the proxy: setBifrostAddr reverts only Admin",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted: only Admin', 'data': '0x08c379a000000000000000000000000000000000000000000000000000000000000000200000000000)"
+ },
+ {
+  "id": "proxy-setdb-owner-ok",
+  "says": "the proxy owner 0x9f29 can call setDB through the proxy",
+  "status": "ok",
+  "found": "0x"
+ },
+ {
+  "id": "proxy-setproxy-owner-ok",
+  "says": "the proxy owner 0x9f29 can call setProxyLogic without reverting, so the owner can change slot 3",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "proxy-setproxy-nonowner",
+  "says": "setProxyLogic on the proxy is owner-only",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted: only Owner', 'data': '0x08c379a000000000000000000000000000000000000000000000000000000000000000200000000000)"
+ },
+ {
+  "id": "impl-db",
+  "says": "the implementation's database is zero",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000"
+ },
+ {
+  "id": "impl-slot4",
+  "says": "the implementation's database slot 4 is zero",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "impl-reg-db-zero",
+  "says": "with a signer entry but the database unset, registerUser on the implementation reverts",
+  "status": "ok",
+  "found": "reverted (eth_call: {'data': '0x', 'code': 3, 'message': 'execution reverted'})"
+ },
+ {
+  "id": "impl-owner",
+  "says": "the implementation's owner is 0x570ae8",
+  "status": "ok",
+  "found": "0x570ae8d640c882f1320e5cade5bc8b6224188aef"
+ },
+ {
+  "id": "impl-owner-code",
+  "says": "the implementation owner 0x570ae8 has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "impl-owner-nonce",
+  "says": "the implementation owner has sent 110 transactions, so its key is live",
+  "status": "ok",
+  "found": "110"
+ },
+ {
+  "id": "impl-owner-admin",
+  "says": "the implementation owner 0x570ae8 is an admin on the implementation",
+  "status": "ok",
+  "found": "1"
+ },
+ {
+  "id": "impl-setdb-ok",
+  "says": "the implementation owner 0x570ae8 can call setDB on the implementation",
+  "status": "ok",
+  "found": "0x"
+ },
+ {
+  "id": "impl-setbifrost-ok",
+  "says": "the implementation owner 0x570ae8 can call setBifrostAddr on the implementation",
+  "status": "ok",
+  "found": "0x"
+ },
+ {
+  "id": "ecrecover-pattern",
+  "says": "the bytecode has the ecrecover staticcall sequence forwarding all gas",
+  "status": "ok",
+  "found": "present in 7,569 bytes"
+ },
+ {
+  "id": "signer-check",
+  "says": "the recovered address is loaded from mapping slot 5 and required nonzero",
+  "status": "ok",
+  "found": "present in 7,569 bytes"
+ },
+ {
+  "id": "no-1271",
+  "says": "the contract has no ERC-1271 isValidSignature selector",
+  "status": "ok",
+  "found": "0x1626ba7e absent"
+ },
+ {
+  "id": "no-1271-legacy",
+  "says": "the bytecode has no legacy isValidSignature selector",
+  "status": "ok",
+  "found": "absent in 7,569 bytes"
+ },
+ {
+  "id": "setbifrost-slot5",
+  "says": "setBifrostAddr writes the mapping in storage slot 5",
+  "status": "ok",
+  "found": "present in 7,569 bytes"
+ },
+ {
+  "id": "setdb-slot4",
+  "says": "setDB writes the database address to storage slot 4",
+  "status": "ok",
+  "found": "present in 7,569 bytes"
+ },
+ {
+  "id": "reg-ok",
+  "says": "with the database set and a signer entry, registerUser returns true",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000001"
+ },
+ {
+  "id": "reg-revert",
+  "says": "registerUser with a signer not in the mapping reverts ecrecover fail",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted: ecrecover fail', 'data': '0x08c379a00000000000000000000000000000000000000000000000000000000000000020000000)"
+ },
+ {
+  "id": "eth-balance-impl",
+  "says": "the implementation holds 0 ETH",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "eth-balance-proxy",
+  "says": "the proxy holds 0 ETH",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "bfc-balance-impl",
+  "says": "the implementation holds 0 BFC",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "bfc-balance-proxy",
+  "says": "the proxy holds 0 BFC",
+  "status": "ok",
+  "found": "0"
+ }
+]

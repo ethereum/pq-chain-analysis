@@ -1,0 +1,502 @@
+{
+ "cold_read": {
+  "what_is_wrong": "registerUser recovers an ECDSA signer and accepts it only if it is in the signer mapping; under EIP-8151 a signer whose account takes real code stops recovering. This implementation is dormant (database unset, registerUser reverts) but its live owner can set the database and replace signers.",
+  "how_bad": "INFORMATIONAL migration notice: the signer key holder must rotate before its account takes real code; nothing fails today, the address holds $0, and the impact is liveness of the signed registration path.",
+  "whose_money": "No money is held at this address ($0, 0 ETH); the card describes a signing key's liveness, not funds. The proxy that runs this code has its own row.",
+  "what_can_the_team_do": "The live owner/admin 0x570ae8d640c882f1320e5cade5bc8b6224188aef can call setBifrostAddr to replace any signer key before that signer's account takes real code, and can call setDB to configure the unset database."
+ },
+ "parts": [
+  {
+   "part": "what-1",
+   "holds": true,
+   "why": "Runtime bytecode has registerUser's selector 0x549349f5; one STATICCALL to the ecrecover precompile at pc 0xbc4 forwards all gas, then loads mapping slot 5 (0xbf0-0xbf9) and reverts 'ecrecover fail' when the recovered address's entry is zero (0xc01-0xc3d).",
+   "checks": [
+    "reg-sel",
+    "ecrecover",
+    "signer-check",
+    "precompile",
+    "reg-revert",
+    "reg-ok"
+   ]
+  },
+  {
+   "part": "what-2",
+   "holds": true,
+   "why": "The bytecode has no ERC-1271 selector 0x1626ba7e or legacy 0x20c13b0b and no second recovery path; the recovered address is only looked up in mapping slot 5, so under EIP-8151 an account with real code recovers nothing and fails the lookup, while an EIP-7702 delegation still recovers.",
+   "checks": [
+    "ecrecover",
+    "no-1271",
+    "no-1271-legacy",
+    "signer-check",
+    "reg-revert"
+   ]
+  },
+  {
+   "part": "what-3",
+   "holds": true,
+   "why": "db() and slot 4 are zero and registerUser reverts when the database is unset even with a signer entry (reg-db-zero); owner() is 0x570ae8 (nonce 110, no code), admins(owner)=1, setDB and setBifrostAddr return success from it, and with slot 4 and mapping slot 5 set registerUser returns true (reg-ok).",
+   "checks": [
+    "impl-db",
+    "impl-slot4",
+    "reg-db-zero",
+    "owner",
+    "owner-admin",
+    "owner-code",
+    "owner-nonce",
+    "setdb-owner-ok",
+    "setbifrost-owner-ok",
+    "reg-ok"
+   ]
+  },
+  {
+   "part": "evidence-1",
+   "holds": true,
+   "why": "The bytecode contains the ecrecover STATICCALL sequence and the slot-5 mapping lookup; a call with a valid signature whose recovered signer is absent from slot 5 reverts 'ecrecover fail'.",
+   "checks": [
+    "ecrecover",
+    "signer-check",
+    "reg-revert"
+   ]
+  },
+  {
+   "part": "evidence-2",
+   "holds": true,
+   "why": "setBifrostAddr selector 0xd715bb57 is present and its bytecode writes mapping slot 5; owner 0x570ae8 has no code, nonce 110, admins(owner)=1, its setBifrostAddr call returns 0x, and a non-owner reverts 'only Admin'.",
+   "checks": [
+    "setbifrost-sel",
+    "setbifrost-slot5",
+    "setbifrost-owner-ok",
+    "setbifrost-nonowner",
+    "owner-admin",
+    "owner-code",
+    "owner-nonce"
+   ]
+  },
+  {
+   "part": "evidence-3",
+   "holds": true,
+   "why": "setDB selector 0x65401882 writes slot 4; db() and slot 4 are zero; the owner's setDB call returns 0x; registerUser reverts when the database is unset (reg-db-zero).",
+   "checks": [
+    "setdb-sel",
+    "setdb-slot4",
+    "setdb-owner-ok",
+    "impl-db",
+    "reg-db-zero"
+   ]
+  },
+  {
+   "part": "title",
+   "holds": true,
+   "why": "Stored signers in mapping slot 5 are what registerUser checks; under EIP-8151 a signer account with real code stops recovering, and setBifrostAddr lets the live owner replace entries before that happens.",
+   "checks": [
+    "ecrecover",
+    "signer-check",
+    "setbifrost-slot5",
+    "setbifrost-owner-ok"
+   ]
+  },
+  {
+   "part": "justification",
+   "holds": true,
+   "why": "The only signature path is ecrecover plus mapping slot 5 with no ERC-1271 fallback; the live admin owner can replace a signer via setBifrostAddr, so once configured the failure occurs only when a signer's account takes real code.",
+   "checks": [
+    "ecrecover",
+    "no-1271",
+    "setbifrost-slot5",
+    "owner-admin",
+    "owner-nonce",
+    "setbifrost-owner-ok"
+   ]
+  },
+  {
+   "part": "severity",
+   "holds": true,
+   "why": "PQ-17 is a migration notice, always INFORMATIONAL: the key holder must move its own account to real code; this address holds $0 and is dormant with a live owner able to rotate the signer.",
+   "checks": [
+    "impl-eth",
+    "owner-admin",
+    "setbifrost-owner-ok"
+   ]
+  },
+  {
+   "part": "pattern",
+   "holds": true,
+   "why": "The recovered address is compared with a stored mapping entry (slot 5) that a function can replace, with no direct-call shortcut and no user-named comparison, so PQ-17 is the stored-signer migration notice.",
+   "checks": [
+    "signer-check",
+    "setbifrost-slot5",
+    "no-1271",
+    "reg-revert"
+   ]
+  },
+  {
+   "part": "action",
+   "holds": true,
+   "why": "setBifrostAddr exists and writes mapping slot 5; the live owner/admin 0x570ae8 calls it successfully, so the team can replace a signer key before that signer's account takes real code.",
+   "checks": [
+    "setbifrost-sel",
+    "setbifrost-slot5",
+    "setbifrost-owner-ok",
+    "owner-admin",
+    "owner-nonce"
+   ]
+  }
+ ],
+ "attempts": {
+  "erc1271": {
+   "result": "tried-holds",
+   "note": "No ERC-1271 selector 0x1626ba7e or legacy 0x20c13b0b is in the code and there is no code-size branch or second path; the recovered address is only looked up in mapping slot 5, so a signer with code is not asked another way.",
+   "checks": [
+    "no-1271",
+    "no-1271-legacy",
+    "signer-check",
+    "ecrecover"
+   ]
+  },
+  "unused-implementation": {
+   "result": "tried-holds",
+   "note": "It is the implementation behind proxy 0xab6af9 (slot 3, delegatecall), but not a locked never-initialized implementation: owner()=0x570ae8 is live (nonce 110, no code) and admin, setDB and setBifrostAddr succeed from it, and registerUser returns true once slot 4 and mapping slot 5 are set. The path is dormant, not closed (patterns.md; REFUTER.md), so it stays a notice stating the dormancy, and the proxy has its own row.",
+   "checks": [
+    "owner",
+    "owner-admin",
+    "owner-code",
+    "owner-nonce",
+    "setdb-owner-ok",
+    "setbifrost-owner-ok",
+    "reg-ok",
+    "impl-db",
+    "reg-db-zero",
+    "proxy-slot3",
+    "proxy-delegatecall",
+    "proxy-db",
+    "proxy-owner"
+   ]
+  },
+  "key-state": {
+   "result": "tried-holds",
+   "note": "The signer mapping slot 5 is empty and the database is unset at this address, which the card states as dormancy; the code checks mapping slot 5 for the recovered address and the live owner can set entries with setBifrostAddr, with registerUser returning true once set.",
+   "checks": [
+    "signer-check",
+    "impl-db",
+    "reg-db-zero",
+    "setbifrost-slot5",
+    "setbifrost-owner-ok",
+    "reg-ok"
+   ]
+  },
+  "setter": {
+   "result": "tried-holds",
+   "note": "setBifrostAddr and setDB are present, write mapping slot 5 and slot 4, and both succeed from the live owner/admin 0x570ae8; non-owners revert 'only Admin'.",
+   "checks": [
+    "setbifrost-sel",
+    "setbifrost-slot5",
+    "setbifrost-owner-ok",
+    "setbifrost-nonowner",
+    "setdb-sel",
+    "setdb-slot4",
+    "setdb-owner-ok",
+    "setdb-nonowner",
+    "owner-admin",
+    "owner-nonce"
+   ]
+  },
+  "path-closed": {
+   "result": "tried-holds",
+   "note": "The path is not closed for good: the live owner/admin can call setDB and setBifrostAddr, and with slot 4 and mapping slot 5 set registerUser returns true; today it reverts only because the database is unset.",
+   "checks": [
+    "owner-admin",
+    "owner-nonce",
+    "setdb-owner-ok",
+    "setbifrost-owner-ok",
+    "reg-ok",
+    "reg-db-zero"
+   ]
+  },
+  "direct-path": {
+   "result": "does-not-apply",
+   "note": "The card claims no direct path; the signed act is registerUser, which requires the recovered signer in mapping slot 5; the only function writing that mapping is admin-only setBifrostAddr (non-owner reverts 'only Admin'), and no function performs registerUser's effect without the signer check."
+  },
+  "rechecked-later": {
+   "result": "does-not-apply",
+   "note": "The signature is checked in the same registerUser call that uses it and emits the event; no function stores a signature for a later check, and the dossier has no recovery traces or replays."
+  },
+  "taken-back": {
+   "result": "does-not-apply",
+   "note": "This is a migration notice, not a rated PQ-15 finding; taken-back applies only to a rated signature finding where the signer can already take back what the other party relies on."
+  },
+  "wrong-code": {
+   "result": "tried-holds",
+   "note": "The code at this address has the selectors and patterns the card describes: registerUser 0x549349f5, the ecrecover STATICCALL at pc 0xbc4, the mapping slot 5 check, setBifrostAddr 0xd715bb57 and setDB 0x65401882; the proxy's slot 3 names this address and delegatecalls it, so no other code is described.",
+   "checks": [
+    "reg-sel",
+    "ecrecover",
+    "signer-check",
+    "setbifrost-sel",
+    "setdb-sel",
+    "proxy-slot3",
+    "proxy-delegatecall"
+   ]
+  },
+  "value-whose": {
+   "result": "tried-holds",
+   "note": "This address holds 0 ETH (getEthBalance 0) and the tool's value is $0; the card's $0 is this address's own, not the proxy's, and no priced token is held.",
+   "checks": [
+    "impl-eth"
+   ]
+  },
+  "children": {
+   "result": "tried-holds",
+   "note": "The ecrecover STATICCALL and the mapping slot 5 lookup are in this address's own runtime code; the calls to the db contract and tokens do not hold the signer check.",
+   "checks": [
+    "ecrecover",
+    "signer-check",
+    "reg-revert"
+   ]
+  },
+  "gas": {
+   "result": "does-not-apply",
+   "note": "Not a gas finding (PQ-17, not PQ-14 or PQ-18); the ecrecover STATICCALL is given all remaining gas (GAS then STATICCALL) and the card makes no gas-limit claim."
+  },
+  "breaks-by-itself": {
+   "result": "tried-holds",
+   "note": "The one ecrecover call forwards all gas (GAS then STATICCALL), the signed path already reverts today on the unset database, and the dossier has no recovery traces or replays; nothing fails under EIP-8151 alone, so the card stays a notice.",
+   "checks": [
+    "ecrecover",
+    "reg-db-zero"
+   ]
+  }
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {
+   "id": "reg-sel",
+   "says": "the contract exposes registerUser(uint32,address[],bytes32[])",
+   "selector": "0x287ed35ece368ad559ed6e493167c0d69889361a",
+   "fn": "registerUser(uint32,address[],bytes32[])"
+  },
+  {
+   "id": "ecrecover",
+   "says": "the bytecode has the ecrecover staticcall sequence, forwarding all gas",
+   "bytecode": "0x287ed35ece368ad559ed6e493167c0d69889361a",
+   "has": "6020604051602081039080840390855afa"
+  },
+  {
+   "id": "precompile",
+   "says": "the signature in the call recovers to 0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+   "call": "0x0000000000000000000000000000000000000001",
+   "data": "0x3a7b8e9b675b503929153bcc6826abcd3095abf7fd7655ffed2b1e5601be2031000000000000000000000000000000000000000000000000000000000000001bee309330789c959f2809495c53f2e433a625bb4e1dd1a3881dabef5b1ade594c4495a86227c2e207682231d10d6c897aa7232f15ad7852c4ac4a34c0c00694b9",
+   "is": "0x000000000000000000000000f39fd6e51aad88f6f4ce6ab8827279cfffb92266"
+  },
+  {
+   "id": "signer-check",
+   "says": "the recovered address is looked up in mapping slot 5 and must be nonzero",
+   "bytecode": "0x287ed35ece368ad559ed6e493167c0d69889361a",
+   "has": "6005602052919091205490935015159050610c3d57"
+  },
+  {
+   "id": "reg-revert",
+   "says": "registerUser with a signer not in the mapping reverts ecrecover fail",
+   "call": "0x287ed35ece368ad559ed6e493167c0d69889361a",
+   "data": "0x549349f5000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000a100000000000000000000000000000000000000000000000000000000000000a200000000000000000000000000000000000000000000000000000000000000a300000000000000000000000000000000000000000000000000000000000000a40000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000001bee309330789c959f2809495c53f2e433a625bb4e1dd1a3881dabef5b1ade594c4495a86227c2e207682231d10d6c897aa7232f15ad7852c4ac4a34c0c00694b900000000000000000000000000000000000000000000000000000000000000b4",
+   "from": "0x000000000000000000000000000000000000beef",
+   "reverts_with": "ecrecover fail"
+  },
+  {
+   "id": "reg-ok",
+   "says": "with the database slot and a signer entry set, registerUser returns true",
+   "call": "0x287ed35ece368ad559ed6e493167c0d69889361a",
+   "data": "0x549349f5000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000a100000000000000000000000000000000000000000000000000000000000000a200000000000000000000000000000000000000000000000000000000000000a300000000000000000000000000000000000000000000000000000000000000a40000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000001bee309330789c959f2809495c53f2e433a625bb4e1dd1a3881dabef5b1ade594c4495a86227c2e207682231d10d6c897aa7232f15ad7852c4ac4a34c0c00694b900000000000000000000000000000000000000000000000000000000000000b4",
+   "from": "0x000000000000000000000000000000000000beef",
+   "override": {
+    "0x287ed35ece368ad559ed6e493167c0d69889361a": {
+     "stateDiff": {
+      "0x0000000000000000000000000000000000000000000000000000000000000004": "0x0000000000000000000000001543da6368937d7d377707d8a3663a024fd4ae66",
+      "0xa216b631070bf6f9317435cc754a1c420aa67da33584785a0fc287e179d88794": "0x0000000000000000000000000000000000000000000000000000000000000001"
+     }
+    }
+   },
+   "is": "0x0000000000000000000000000000000000000000000000000000000000000001"
+  },
+  {
+   "id": "reg-db-zero",
+   "says": "with a signer entry but the database unset, registerUser reverts",
+   "call": "0x287ed35ece368ad559ed6e493167c0d69889361a",
+   "data": "0x549349f5000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000a100000000000000000000000000000000000000000000000000000000000000a200000000000000000000000000000000000000000000000000000000000000a300000000000000000000000000000000000000000000000000000000000000a40000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000001bee309330789c959f2809495c53f2e433a625bb4e1dd1a3881dabef5b1ade594c4495a86227c2e207682231d10d6c897aa7232f15ad7852c4ac4a34c0c00694b900000000000000000000000000000000000000000000000000000000000000b4",
+   "from": "0x000000000000000000000000000000000000beef",
+   "override": {
+    "0x287ed35ece368ad559ed6e493167c0d69889361a": {
+     "stateDiff": {
+      "0xa216b631070bf6f9317435cc754a1c420aa67da33584785a0fc287e179d88794": "0x0000000000000000000000000000000000000000000000000000000000000001"
+     }
+    }
+   },
+   "reverts": true
+  },
+  {
+   "id": "no-1271",
+   "says": "the code has no ERC-1271 selector, so a signer with real code is not asked",
+   "selector": "0x287ed35ece368ad559ed6e493167c0d69889361a",
+   "fn": "isValidSignature(bytes32,bytes)",
+   "absent": true
+  },
+  {
+   "id": "no-1271-legacy",
+   "says": "the code has no legacy isValidSignature selector",
+   "bytecode": "0x287ed35ece368ad559ed6e493167c0d69889361a",
+   "has": "20c13b0b",
+   "absent": true
+  },
+  {
+   "id": "owner",
+   "says": "the owner is 0x570ae8d640c882f1320e5cade5bc8b6224188aef",
+   "call": "0x287ed35ece368ad559ed6e493167c0d69889361a",
+   "fn": "owner()(address)",
+   "is": "0x570ae8d640c882f1320e5cade5bc8b6224188aef"
+  },
+  {
+   "id": "owner-admin",
+   "says": "the owner is an admin on this contract",
+   "call": "0x287ed35ece368ad559ed6e493167c0d69889361a",
+   "fn": "admins(address)(uint256)",
+   "args": [
+    "0x570ae8d640c882f1320e5cade5bc8b6224188aef"
+   ],
+   "is": 1
+  },
+  {
+   "id": "owner-code",
+   "says": "the owner account has no code",
+   "code": "0x570ae8d640c882f1320e5cade5bc8b6224188aef",
+   "is": "empty"
+  },
+  {
+   "id": "owner-nonce",
+   "says": "the owner has sent 110 transactions, so its key is live",
+   "nonce": "0x570ae8d640c882f1320e5cade5bc8b6224188aef",
+   "is": 110
+  },
+  {
+   "id": "impl-db",
+   "says": "the implementation's database address is zero at the block",
+   "call": "0x287ed35ece368ad559ed6e493167c0d69889361a",
+   "fn": "db()(address)",
+   "is": "0x0000000000000000000000000000000000000000"
+  },
+  {
+   "id": "impl-slot4",
+   "says": "storage slot 4, the database address, is zero",
+   "storage": "0x287ed35ece368ad559ed6e493167c0d69889361a",
+   "slot": "0x4",
+   "is": 0
+  },
+  {
+   "id": "impl-eth",
+   "says": "the implementation holds 0 ETH at the block",
+   "call": "0xca11bde05977b3631167028862be2a173976ca11",
+   "fn": "getEthBalance(address)(uint256)",
+   "args": [
+    "0x287ed35ece368ad559ed6e493167c0d69889361a"
+   ],
+   "is": 0
+  },
+  {
+   "id": "setdb-sel",
+   "says": "the contract exposes setDB(address)",
+   "selector": "0x287ed35ece368ad559ed6e493167c0d69889361a",
+   "fn": "setDB(address)"
+  },
+  {
+   "id": "setdb-slot4",
+   "says": "setDB writes the database address to storage slot 4",
+   "bytecode": "0x287ed35ece368ad559ed6e493167c0d69889361a",
+   "has": "600480546001600160a01b0319166001600160a01b039290921691909117905556"
+  },
+  {
+   "id": "setdb-owner-ok",
+   "says": "the owner can call setDB at the block",
+   "call": "0x287ed35ece368ad559ed6e493167c0d69889361a",
+   "data": "0x654018820000000000000000000000001543da6368937d7d377707d8a3663a024fd4ae66",
+   "from": "0x570ae8d640c882f1320e5cade5bc8b6224188aef",
+   "is": "0x"
+  },
+  {
+   "id": "setdb-nonowner",
+   "says": "a caller that is not the owner or an admin is refused",
+   "call": "0x287ed35ece368ad559ed6e493167c0d69889361a",
+   "data": "0x654018820000000000000000000000001543da6368937d7d377707d8a3663a024fd4ae66",
+   "from": "0x1111111111111111111111111111111111111111",
+   "reverts_with": "only Admin"
+  },
+  {
+   "id": "setbifrost-sel",
+   "says": "the contract exposes setBifrostAddr(address,uint256)",
+   "selector": "0x287ed35ece368ad559ed6e493167c0d69889361a",
+   "fn": "setBifrostAddr(address,uint256)"
+  },
+  {
+   "id": "setbifrost-slot5",
+   "says": "setBifrostAddr writes the signer mapping in storage slot 5",
+   "bytecode": "0x287ed35ece368ad559ed6e493167c0d69889361a",
+   "has": "6001600160a01b0390911660009081526005602052604090205556"
+  },
+  {
+   "id": "setbifrost-owner-ok",
+   "says": "the owner can call setBifrostAddr at the block",
+   "call": "0x287ed35ece368ad559ed6e493167c0d69889361a",
+   "data": "0xd715bb57000000000000000000000000f39fd6e51aad88f6f4ce6ab8827279cfffb922660000000000000000000000000000000000000000000000000000000000000001",
+   "from": "0x570ae8d640c882f1320e5cade5bc8b6224188aef",
+   "is": "0x"
+  },
+  {
+   "id": "setbifrost-nonowner",
+   "says": "a caller that is not the owner or an admin is refused",
+   "call": "0x287ed35ece368ad559ed6e493167c0d69889361a",
+   "data": "0xd715bb57000000000000000000000000f39fd6e51aad88f6f4ce6ab8827279cfffb922660000000000000000000000000000000000000000000000000000000000000001",
+   "from": "0x1111111111111111111111111111111111111111",
+   "reverts_with": "only Admin"
+  },
+  {
+   "id": "proxy-slot3",
+   "says": "the proxy's implementation slot 3 holds this address",
+   "storage": "0xab6af9a773f9cba6b15db625ac51daa2f1a894e7",
+   "slot": "0x3",
+   "is": "0x000000000000000000000000287ed35ece368ad559ed6e493167c0d69889361a"
+  },
+  {
+   "id": "proxy-delegatecall",
+   "says": "the proxy reads slot 3 and delegatecalls it",
+   "bytecode": "0xab6af9a773f9cba6b15db625ac51daa2f1a894e7",
+   "has": "6003546001600160a01b03163660008037600080366000845af4"
+  },
+  {
+   "id": "proxy-db",
+   "says": "the proxy's database is 0x1543da6368937d7d377707d8a3663a024fd4ae66",
+   "call": "0xab6af9a773f9cba6b15db625ac51daa2f1a894e7",
+   "fn": "db()(address)",
+   "is": "0x1543da6368937d7d377707d8a3663a024fd4ae66"
+  },
+  {
+   "id": "proxy-owner",
+   "says": "the proxy's owner is 0x9f29f2f4d2b243c11c094ae98f84775fb6659037",
+   "call": "0xab6af9a773f9cba6b15db625ac51daa2f1a894e7",
+   "fn": "owner()(address)",
+   "is": "0x9f29f2f4d2b243c11c094ae98f84775fb6659037"
+  },
+  {
+   "id": "proxy-reg-ok",
+   "says": "with a signer entry, registerUser on the proxy returns true against its database",
+   "call": "0xab6af9a773f9cba6b15db625ac51daa2f1a894e7",
+   "data": "0x549349f5000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000a100000000000000000000000000000000000000000000000000000000000000a200000000000000000000000000000000000000000000000000000000000000a300000000000000000000000000000000000000000000000000000000000000a40000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000001bee309330789c959f2809495c53f2e433a625bb4e1dd1a3881dabef5b1ade594c4495a86227c2e207682231d10d6c897aa7232f15ad7852c4ac4a34c0c00694b900000000000000000000000000000000000000000000000000000000000000b4",
+   "from": "0x000000000000000000000000000000000000beef",
+   "override": {
+    "0xab6af9a773f9cba6b15db625ac51daa2f1a894e7": {
+     "stateDiff": {
+      "0xa216b631070bf6f9317435cc754a1c420aa67da33584785a0fc287e179d88794": "0x0000000000000000000000000000000000000000000000000000000000000001"
+     }
+    }
+   },
+   "is": "0x0000000000000000000000000000000000000000000000000000000000000001"
+  }
+ ]
+}
