@@ -1,0 +1,86 @@
+[
+ {
+  "id": "name",
+  "says": "the contract is named Guardian",
+  "status": "ok",
+  "found": "Guardian.sol lines 1311-1311: contract Guardian is AccessControl {"
+ },
+ {
+  "id": "rrec",
+  "says": "reservedMint requires the ECDSA recovery to equal the stored reserved signer",
+  "status": "ok",
+  "found": "Guardian.sol lines 1399-1399: _msgHash.recover(_signature) == reservedMintSigner,"
+ },
+ {
+  "id": "wrec",
+  "says": "whitelistMint requires the ECDSA recovery to equal the stored whitelist signer",
+  "status": "ok",
+  "found": "Guardian.sol lines 1448-1448: _msgHash.recover(_signature) == whitelistMintSigner,"
+ },
+ {
+  "id": "rset",
+  "says": "updateReservedMintSigner requires the admin role and replaces the reserved signer",
+  "status": "ok",
+  "found": "Guardian.sol lines 1472-1480: function updateReservedMintSigner(address _signer) public { require( hasRole(ADMIN_ROLE, _msgSender()), \"Guardian Contra"
+ },
+ {
+  "id": "wset",
+  "says": "updateWhitelistMintSigner requires the admin role and replaces the whitelist signer",
+  "status": "ok",
+  "found": "Guardian.sol lines 1485-1493: function updateWhitelistMintSigner(address _signer) public { require( hasRole(ADMIN_ROLE, _msgSender()), \"Guardian Contr"
+ },
+ {
+  "id": "rsig",
+  "says": "the reserved signer",
+  "status": "ok",
+  "found": "0x43bc83f8dbb2967b2a420541dc61977ae5c09831"
+ },
+ {
+  "id": "wsig",
+  "says": "the whitelist signer",
+  "status": "ok",
+  "found": "0x329b50515c84cf91c60a982c4e6c0495cacc7b90"
+ },
+ {
+  "id": "rcode",
+  "says": "the reserved signer account has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "wcode",
+  "says": "the whitelist signer account has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "rnon",
+  "says": "the reserved signer account has sent no transaction",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "wnon",
+  "says": "the whitelist signer account has sent no transaction",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "sale",
+  "says": "the whitelist sale flag reads true",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "wmin",
+  "says": "the whitelist minted count",
+  "status": "ok",
+  "found": "164"
+ },
+ {
+  "id": "wcap",
+  "says": "the whitelist supply cap",
+  "status": "ok",
+  "found": "989"
+ }
+]

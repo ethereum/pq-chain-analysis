@@ -1,0 +1,150 @@
+{
+ "cold_read": {
+  "what_is_wrong": "buyPixels only accepts a signature from txSigner via ECDSA.recover; if that EOA is moved to code, buyPixels reverts",
+  "how_bad": "notice only; liveness of a purchase path, nothing held ($0)",
+  "whose_money": "buyers' USDC is pulled to a vault; the contract holds none",
+  "what_can_the_team_do": "an ADMIN_ROLE holder calls updateTxSigner first"
+ },
+ "parts": [
+  {
+   "part": "what-1",
+   "holds": true,
+   "why": "PayBase.sol 50-51 read in full: ECDSA.recover then != txSigner revert",
+   "checks": []
+  },
+  {
+   "part": "what-2",
+   "holds": true,
+   "why": "txSigner read, no code, nonce 45 at the block",
+   "checks": []
+  },
+  {
+   "part": "what-3",
+   "holds": true,
+   "why": "updateTxSigner onlyRole(ADMIN_ROLE) in source; constructor grants role to deployer; but whether any account still holds the role was not read",
+   "checks": []
+  },
+  {
+   "part": "evidence-1",
+   "holds": true,
+   "why": "source line 50-51",
+   "checks": []
+  },
+  {
+   "part": "title",
+   "holds": true,
+   "why": "buyPixels, stored signer in source",
+   "checks": []
+  },
+  {
+   "part": "justification",
+   "holds": true,
+   "why": "matches the source lines 50-51 and 59 read in full",
+   "checks": []
+  },
+  {
+   "part": "severity",
+   "holds": true,
+   "why": "INFORMATIONAL notice, breaks only on migration",
+   "checks": []
+  },
+  {
+   "part": "pattern",
+   "holds": true,
+   "why": "PQ-17 signer notice fits a stored signer compare",
+   "checks": []
+  },
+  {
+   "part": "action",
+   "holds": true,
+   "why": "updateTxSigner exists; holder of role unverified",
+   "checks": []
+  },
+  {
+   "part": "whose",
+   "holds": true,
+   "why": "$0 held",
+   "checks": []
+  },
+  {
+   "part": "facts",
+   "holds": true,
+   "why": "name PayBase in source",
+   "checks": []
+  }
+ ],
+ "attempts": {
+  "erc1271": {
+   "result": "tried-holds",
+   "note": "selector 1626ba7e absent from the runtime code; source has no isValidSignature",
+   "checks": [
+    "no-1271"
+   ]
+  },
+  "unused-implementation": {
+   "result": "does-not-apply",
+   "note": "not a proxy, constructor-initialized, signer set at the address"
+  },
+  "key-state": {
+   "result": "tried-holds",
+   "note": "txSigner nonzero, no code, nonce 45, is the one compared",
+   "checks": [
+    "no-1271"
+   ]
+  },
+  "setter": {
+   "result": "could-not-check",
+   "note": "no read shows an account currently holds ADMIN_ROLE (needs RoleGranted/RoleRevoked logs from the unknown deploy block); a wide scan is refused",
+   "checks": []
+  },
+  "path-closed": {
+   "result": "does-not-apply",
+   "note": "buyPixels has no pause or end condition in the source"
+  },
+  "direct-path": {
+   "result": "does-not-apply",
+   "note": "no other function moves USDC to the vault"
+  },
+  "rechecked-later": {
+   "result": "does-not-apply",
+   "note": "signature checked in the same call"
+  },
+  "taken-back": {
+   "result": "does-not-apply",
+   "note": "a notice, not a PQ-15 rating"
+  },
+  "wrong-code": {
+   "result": "does-not-apply",
+   "note": "verified source, not a proxy"
+  },
+  "value-whose": {
+   "result": "does-not-apply",
+   "note": "the address holds $0 ETH and no tokens; balances not claimed elsewhere"
+  },
+  "children": {
+   "result": "does-not-apply",
+   "note": "no deployments or calls beyond USDC transferFrom"
+  },
+  "gas": {
+   "result": "does-not-apply",
+   "note": "not a gas finding"
+  },
+  "breaks-by-itself": {
+   "result": "does-not-apply",
+   "note": "ECDSA.recover compared with a stored EOA; no fixed gas, nothing fails unless the signer gets code"
+  }
+ },
+ "verdict": "unsure",
+ "objections": [
+  "action/what-3: no read shows who currently holds ADMIN_ROLE, so the fix path is unproven"
+ ],
+ "checks": [
+  {
+   "id": "no-1271",
+   "bytecode": "0x1344ed9fd1fdc87ebabea1185672bb786bc8e28e",
+   "has": "1626ba7e",
+   "absent": true,
+   "says": "ERC-1271 selector absent from the code"
+  }
+ ]
+}
