@@ -271,7 +271,8 @@ reviews:
     today), the title no longer says deployments fail while a report signer has code, and the action rotates the
     live EOA key and drops the dead membership. The author agent recorded the row''s take step under reader-80 to
     make the same-day addition claimable - a mechanical step, no committed file changed. Refuter''s disagreements
-    all answered by the rework; reader settled from the sheet with the disagreement kept as refute-before-edit.json.'
+    all answered by the rework; reader settled from the sheet with the disagreement kept as refute-before-edit.json.
+    The card waits in held/ until the row this copy was added from is on main; it files once this pull request merges.'
 - who: "reader-80"
   date: 2026-12-15
   by: ai-assisted
