@@ -1,0 +1,29 @@
+{
+ "cold_read": {"what_is_wrong": "A removal has no card; step skipped.", "how_bad": "A removal has no card; step skipped.", "whose_money": "A removal has no card; step skipped.", "what_can_the_team_do": "A removal has no card; step skipped."},
+ "parts": [
+  {"part": "disproof", "holds": true, "why": "EIP712Allowlisting.sol lines 23-58: the only recoveries gate elderRitual, initiateRitual and acolyteRitual against sigKey. At the block minted() (_currentIndex, slot 0x0d) is 538 and activePhase is 3; elder (381) and initiate (441) caps are below it, _currentIndex only grows, and no code calls updatePhase/setMaxSupply/addPhase, so those phases are closed for good. ritualPhase (RiteOfTheGuardian.sol 140-151) does exactly what acolyteRitual does for phase 2 (same cost, same canMint cap and per-wallet aux counter, same bounty, same isLive gate in Mintable._mint) without a signature. Losing the signer key therefore stops nothing still possible.", "checks": ["idx", "phase", "nphases", "ritual", "isLive-gate", "prevphase"]}
+ ],
+ "attempts": {
+  "recoveries-seen": {"result": "tried-holds", "note": "dossier scan is empty and use is empty: no traced recoveries or replays listed; row txs over 90d is 0. Even if recoveries existed, the direct ritualPhase path covers the only open signed phase.", "checks": ["ritual"]},
+  "unnamed-call": {"result": "tried-holds", "note": "Verified source read in full for recover/ecrecover/isValidSignature: only digest.recover in EIP712Allowlisting.sol lines 36 and 56, both checked against sigKey; scan.codes empty.", "checks": ["rec1", "rec2"]},
+  "other-contract": {"result": "tried-holds", "note": "dossier dependents is empty; the contract verifies its own signatures and calls only the BRAINZ token, the elders NFT (unused, phase closed) and the treasury transfer.", "checks": ["rec1"]},
+  "proxies": {"result": "tried-holds", "note": "dossier scan.implementation_of is empty and copies is empty: no proxy in the study's table points at this address; it is not a proxy itself (facts.proxy_of null) and holds its own state."},
+  "disproof-read": {"result": "tried-holds", "note": "Re-read at block 26438999: slot 0x0d = 538 (_currentIndex; minted() returns it, 537 tokens since ids start at 1), slot 0x22 activePhase = 3, slot 0x21 phases length = 4, phase 0 cap 381, phase 1 cap 441, phase 2 cost 0.02 ETH cap 891 maxPerWallet 3, sigKey 0x4f48..., isLive 1.", "checks": ["idx", "phase", "nphases", "cap0", "cap1", "cap2"]},
+  "reopened": {"result": "tried-holds", "note": "The owner can move activePhase (nextPhase/previousPhase), toggle isLive and replace sigKey, but nothing lowers _currentIndex or raises phase caps: updatePhase and setMaxSupply are internal and never called, addPhase is a library function never called. Any phase that reopens via activePhase is equally open to ritualPhase without a signature.", "checks": ["prevphase", "ritual", "idx"]}
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {"id": "idx", "storage": "0xe27b0fa434a98effcf3b7cbd045f04c1eb897153", "slot": "0x0d", "is": "0x000000000000000000000000000000000000000000000000000000000000021a", "says": "the token index (minted()) is 538, above the elder and initiate caps"},
+  {"id": "phase", "storage": "0xe27b0fa434a98effcf3b7cbd045f04c1eb897153", "slot": "0x22", "is": "0x0000000000000000000000000000000000000000000000000000000000000003", "says": "the active phase is 3"},
+  {"id": "nphases", "storage": "0xe27b0fa434a98effcf3b7cbd045f04c1eb897153", "slot": "0x21", "is": "0x0000000000000000000000000000000000000000000000000000000000000004", "says": "four phases exist, as pushed in the constructor"},
+  {"id": "cap0", "storage": "0xe27b0fa434a98effcf3b7cbd045f04c1eb897153", "slot": "0x3a6357012c1a3ae0a17d304c9920310382d968ebcc4b1771f41c6b304205b570", "is": "0x0000000000000000000000000000017d00000000000000200000000000000000", "says": "elder phase cap 381"},
+  {"id": "cap1", "storage": "0xe27b0fa434a98effcf3b7cbd045f04c1eb897153", "slot": "0x3a6357012c1a3ae0a17d304c9920310382d968ebcc4b1771f41c6b304205b571", "is": "0x00000000000009c400000000000001b900000000000000020000000000000001", "says": "initiate phase cap 441"},
+  {"id": "cap2", "storage": "0xe27b0fa434a98effcf3b7cbd045f04c1eb897153", "slot": "0x3a6357012c1a3ae0a17d304c9920310382d968ebcc4b1771f41c6b304205b572", "is": "0x00470de4df820000000000000000037b00000000000000030000000000000002", "says": "acolyte phase cost 0.02 ETH, cap 891, 3 per wallet"},
+  {"id": "ritual", "source": "0xe27b0fa434a98effcf3b7cbd045f04c1eb897153", "file": "contracts/RiteOfTheGuardian.sol", "lines": [140, 150], "has": "markGuardian(phase,quantity);", "says": "ritualPhase mints any active phase with the same steps as acolyteRitual and no signature"},
+  {"id": "isLive-gate", "source": "0xe27b0fa434a98effcf3b7cbd045f04c1eb897153", "file": "contracts/Mintable.sol", "lines": [32, 35], "has": "if (!isLive) {", "says": "both mint paths share the same isLive gate in _mint"},
+  {"id": "prevphase", "source": "0xe27b0fa434a98effcf3b7cbd045f04c1eb897153", "file": "contracts/Phaseable.sol", "lines": [39, 45], "has": "phaseables.revertPhase();", "says": "the owner can only move the active phase index, not caps or the token index"},
+  {"id": "rec1", "source": "0xe27b0fa434a98effcf3b7cbd045f04c1eb897153", "file": "contracts/EIP712Allowlisting.sol", "line": 36, "has": "isValid(digest.recover(sig),recip);", "says": "allowlist recovery, compared with sigKey"},
+  {"id": "rec2", "source": "0xe27b0fa434a98effcf3b7cbd045f04c1eb897153", "file": "contracts/EIP712Allowlisting.sol", "line": 56, "has": "isValid(digest.recover(sig),recip);", "says": "elder claim recovery, compared with sigKey"}
+ ]
+}

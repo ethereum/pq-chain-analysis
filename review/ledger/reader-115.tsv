@@ -66,7 +66,7 @@ at	key	who	step	outcome	detail
 2026-12-15T07:11:27Z	rotate-signer-before-migrating|0xdddef78a89392b0415bb48c112fdac442e4788f8	reader-115	take		
 2026-12-15T07:11:27Z	rotate-signer-before-migrating|0xddfe73fa2c6b2b4435eb7d368eb58c4f19aed07c	reader-115	take		
 2026-12-15T07:11:27Z	rotate-signer-before-migrating|0xde16030c20f0b7dd2a149d338cf0ff7fafa2dcf7	reader-115	take		
-2026-12-15T07:12:23Z	rotate-signer-before-migrating|0xdd05d7adff6462809d6860dde3d483f945da5942	r-dd05d7ad	refuter	unsure	a check cannot settle it
+2026-12-15T07:12:23Z	rotate-signer-before-migrating|0xdd05d7adff6462809d6860dde3d483f945da5942	r-dd05d7ad	refuter	question	a check cannot settle it
 2026-12-15T07:13:19Z	rotate-signer-before-migrating|0xdc0897529568b142d8a7a82cf6893948b7f47123	r-dc089752	refuter	agree	
 2026-12-15T07:13:41Z	rotate-signer-before-migrating|0xdbc5ba9714fcf7ab7338ad94c761255b541aff8c	r-dbc5ba97	refuter	agree	
 2026-12-15T07:13:41Z	rotate-signer-before-migrating|0xdd4282ae813325bb3159d00388f2b30831e99108	r-dd4282ae	refuter	agree	
@@ -225,3 +225,22 @@ at	key	who	step	outcome	detail
 2026-12-15T07:47:59Z	rotate-signer-before-migrating|0xe2e72333683079226b9139e147ab3924de61c8ab	reader-115	file	removed	triage/eip-8151-rotate-signer-before-migrating.md
 2026-12-15T07:47:59Z	rotate-signer-before-migrating|0xe33f3eca30e821e458e25828deaad133003a471a	reader-115	file	re-rated	findings/gem721mintv2-e33f3eca-rotate-signer-before-migrating.md
 2026-12-15T07:48:14Z	rotate-signer-before-migrating|0xdd05d7adff6462809d6860dde3d483f945da5942	reader-115	reader	question	Not settled here; released unsettled.
+2026-12-15T07:52:56Z	rotate-signer-before-migrating|0xe8a9d2704dac0c11fcc96372d4f6a3f79e6917db	reader-115	take		
+2026-12-15T07:52:56Z	rotate-signer-before-migrating|0xe8e0a026be04b27eeeee130678bef299a6f116ed	reader-115	take		
+2026-12-15T07:52:56Z	rotate-signer-before-migrating|0xe8f7348d9ba67d21c0d67b4b77c5be97dccc2c40	reader-115	take		
+2026-12-15T07:52:56Z	rotate-signer-before-migrating|0xe95236fe93cc33da0b37d57f1ad0dfbd441d6a22	reader-115	take		
+2026-12-15T07:54:41Z	rotate-signer-before-migrating|0xe427199d43366f1ae552e612ab388c317306fd5c	r-e427199d-2	refuter	agree	
+2026-12-15T07:54:44Z	rotate-signer-before-migrating|0xe720f76c5e14f33f9d47f1fde0e3e7a4362dd0cf	r-e720f76c	refuter	agree	
+2026-12-15T07:54:52Z	rotate-signer-before-migrating|0xe67b39f92844ce0fea3958198e64db8f58f141cd	r-e67b39f9	refuter	agree	
+2026-12-15T07:54:58Z	rotate-signer-before-migrating|0xe6b0c4f8766abf8f77ad00c27fb00cef81ccc9af	r-e6b0c4f8	refuter	disagree	disproof: 'the only signed function here, withdraw/withdrawTo' is false; permit (ERC20.sol 124-158, selector d505accf in the code) also recovers a signer. The removal should keep its conclusion and say permit is the second signed function, which approves nothing with a zero supply
+2026-12-15T07:54:59Z	rotate-signer-before-migrating|0xe8f7348d9ba67d21c0d67b4b77c5be97dccc2c40	a-e8f7348d	author	finding	confirmed INFORMATIONAL PQ-17 as ticketpayment-e8f7348d-fixed-signer
+2026-12-15T07:55:03Z	rotate-signer-before-migrating|0xe8a9d2704dac0c11fcc96372d4f6a3f79e6917db	a-e8a9d270	author	not-affected	not-affected
+2026-12-15T07:55:38Z	rotate-signer-before-migrating|0xe27b0fa434a98effcf3b7cbd045f04c1eb897153	r-e27b0fa4-3	refuter	agree	
+2026-12-15T07:55:39Z	rotate-signer-before-migrating|0xe95236fe93cc33da0b37d57f1ad0dfbd441d6a22	a-e95236fe	author	not-affected	not-affected
+2026-12-15T07:55:41Z	rotate-signer-before-migrating|0xe88bd78d1dab2a63df6e41bc44e738a373c3805e	r-e88bd78d	refuter	agree	
+2026-12-15T07:55:41Z	rotate-signer-before-migrating|0xe8e0a026be04b27eeeee130678bef299a6f116ed	a-e8e0a026	author	not-affected	not-affected
+2026-12-15T07:57:21Z	rotate-signer-before-migrating|0xe6b0c4f8766abf8f77ad00c27fb00cef81ccc9af	reader-115	author	not-affected	not-affected
+2026-12-15T07:59:58Z	rotate-signer-before-migrating|0xe27b0fa434a98effcf3b7cbd045f04c1eb897153	reader-115	reader	removed	RiteOfTheGuardian: the allowlist signature (one stored key, plain ECDSA) gates elderRitual, initiateRitual and acolyteRitual. At block 26438999 the elder (cap 381) and initiate (cap 441) phases are sold out for good (537 minted, caps fixed in the constructor), and the one open signed phase, acolyte, can be minted by anyone through the public ritualPhase(q, 2) at the same price, cap and wallet limit, so a signing key that moves to real code stops no mint still possible. Not affected. The author's card was answered by its first refuter, who showed ritualPhase; I rewrote the draft as a removal with that disproof, and two fresh refuters agreed.
+2026-12-15T07:59:59Z	rotate-signer-before-migrating|0xe427199d43366f1ae552e612ab388c317306fd5c	reader-115	reader	removed	Peggy implementation, never initialized here: initializer flags, checkpoint, power threshold, owner and event nonce are zero at block 26438999, so updateValset and submitBatch cannot pass. Retired: Injective's proxy 0xf955c57f upgraded to it at block 15083866 and now runs 0x100dcb8b; the proxy carries its own cards. Not in use here, so not affected; the author's open question is answered by that Upgraded log. Two fresh refuters agreed.
+2026-12-15T08:00:00Z	rotate-signer-before-migrating|0xe67b39f92844ce0fea3958198e64db8f58f141cd	reader-115	reader	re-rated	BEAR NFT: in the whitelist phase mintBEAR accepts a pass only from the one stored signer, replaceable only by the owner with changeSigner, no ERC-1271 path. PQ-17 migration notice, re-rated LOW to INFORMATIONAL: it breaks only if the signer's account takes real code. Dormant at the block: sale off, nothing minted, signer unset; the owner, a live account without code, can set one. The refuter agreed on every part; no corrections.
+2026-12-15T08:00:15Z	rotate-signer-before-migrating|0xec7f768eff185fa04043d6f29dd098a05dd8a332	reader-115	add		EIP-1967 proxy whose implementation slot holds FeeCampaign 0xe8a9d270 at block 26438999, initialized with its own adminVerifier; the implementation's initializers are disabled, this proxy is the copy in use.

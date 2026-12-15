@@ -1,0 +1,56 @@
+[
+ {
+  "id": "slot0",
+  "says": "the Initializable flags are unset: initialize never ran at this address",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "checkpoint",
+  "says": "no validator set checkpoint is stored",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "owner",
+  "says": "no owner was set",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000"
+ },
+ {
+  "id": "eventnonce",
+  "says": "no initialize, deposit, batch or valset update ever ran here",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "ckpt-require",
+  "says": "updateValset requires the supplied set to hash to the stored checkpoint",
+  "status": "ok",
+  "found": "Peggy.sol lines 1380-1381: makeCheckpoint(_currentValset, state_peggyId) == state_lastValsetCheckpoint,"
+ },
+ {
+  "id": "ecrecover-line",
+  "says": "signatures are checked inline by ecrecover",
+  "status": "ok",
+  "found": "Peggy.sol lines 1259-1259: return _signer == ecrecover(messageDigest, _v, _r, _s);"
+ },
+ {
+  "id": "upgraded-log",
+  "says": "Injective's Peggy proxy was upgraded to this address at block 15083866",
+  "status": "ok",
+  "found": "1 logs in blocks 15,083,866 to 15,083,866, the last in block 15,083,866"
+ },
+ {
+  "id": "proxy-impl",
+  "says": "the proxy now runs another implementation",
+  "status": "ok",
+  "found": "0x000000000000000000000000100dcb8b78c608d148cb207ac3875935dfe6abdc"
+ },
+ {
+  "id": "eth",
+  "says": "this address holds no ETH",
+  "status": "ok",
+  "found": "0"
+ }
+]

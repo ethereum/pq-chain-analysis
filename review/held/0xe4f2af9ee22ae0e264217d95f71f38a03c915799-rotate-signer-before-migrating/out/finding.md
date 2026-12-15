@@ -173,7 +173,22 @@ sources:
   verdict: reported
   rating: LOW
   pattern: PQ-17
-reviews: []
+reviews:
+- who: r-e4f2af9e, the row's refuter
+  date: 2026-12-15
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection
+- who: reader-115, the reader who settled the row
+  date: 2026-12-15
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 're-rated: VACPrivateSavingBook: distrubute sends USDT only when a plain ecrecover result equals the one
+    stored signer, no ERC-1271 path. PQ-17 migration notice, re-rated LOW to INFORMATIONAL: it breaks only if the
+    signer''s account takes real code, and the admin (live, 148 transactions) can install a new signer with updateSigner.
+    Dormant at the block: it holds no USDT; the admin''s withdraw moves funds without a signature, so nothing is
+    locked. The refuter agreed on every part; no corrections.'
 related: []
 ---
 
@@ -191,7 +206,7 @@ This savings book sends USDT to its cash-flow contract when an operator presents
 
 ### Mechanism
 
-distrubute (onlyRole(OPERATOR_ROLE), lines 2376-2397) hashes cashFlow, amount, expiry, the per-recipient nonce and this address, applies the Ethereum signed-message prefix, recovers it with OpenZeppelin ECDSA (ecrecover with all gas forwarded, line 936) and requires the result to equal the stored signer (lines 2382-2387). It then approves and deposits USDT into the cash-flow contract. updateSigner (lines 2298-2302, DEFAULT_ADMIN_ROLE) calls _updateSigner (lines 2349-2352), which stores a new signer only if that address has no code at all (line 2273), so a replacement signer must be an account with neither real code nor an EIP-7702 delegation. At the block the signer 0x8f10...85de has no code and nonce 0; it is also the second OPERATOR_ROLE member. The single DEFAULT_ADMIN_ROLE member 0xab21...003e has no code and nonce 148. withdraw (lines 2314-2332, admin only) sends ETH or any ERC-20 without a signature.
+distrubute (onlyRole(OPERATOR_ROLE), lines 2376-2397) hashes cashFlow, amount, expiry, the per-recipient nonce and this address, applies the Ethereum signed-message prefix, recovers it with OpenZeppelin ECDSA (ecrecover with all gas forwarded, line 936) and requires the result to equal the stored signer (lines 2382-2387). It then approves and deposits USDT into the cash-flow contract. updateSigner (lines 2298-2302, DEFAULT_ADMIN_ROLE) calls _updateSigner (lines 2349-2352), which stores a new signer only if that address has no code at all (line 2273), so a replacement signer must be an account with neither real code nor an EIP-7702 delegation. At the block the signer 0x8f10...85de has no code and nonce 0. The single DEFAULT_ADMIN_ROLE member 0xab21...003e has no code and nonce 148. withdraw (lines 2314-2332, admin only) sends ETH or any ERC-20 without a signature.
 
 ### Checks
 

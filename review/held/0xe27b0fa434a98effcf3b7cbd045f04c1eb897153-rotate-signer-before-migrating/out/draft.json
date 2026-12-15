@@ -1,0 +1,186 @@
+{
+ "verdict": "not-affected",
+ "issue": "rotate-signer-before-migrating",
+ "disproof": {
+  "text": "RiteOfTheGuardian's signed mints lose nothing a buyer needs. Its allowlist signature (one stored key, plain ECDSA) gates elderRitual, initiateRitual and acolyteRitual. At block 26438999 the active phase is 3 and 537 tokens are minted, so the elder (cap 381) and initiate (cap 441) phases are sold out for good: phases are written only in the constructor and the token index never goes down. The one signed phase still open, acolyte, can be minted by anyone through the public ritualPhase(quantity, 2), which has no signature, charges the same phase cost (0.02 ETH) and mints under the same cap, since canMint admits any phase up to the active one. A signing key that moves to real code therefore stops no mint that is still possible, so the contract is not affected.",
+  "checks": [
+   "sig",
+   "match",
+   "acolyte",
+   "live",
+   "phase",
+   "minted",
+   "start",
+   "cap0",
+   "cap1",
+   "capcheck",
+   "ritual-phase",
+   "ritual-phase-mint",
+   "phase-gate",
+   "acolyte-phase"
+  ]
+ },
+ "mechanism": "acolyteRitual (RiteOfTheGuardian.sol lines 127-138) runs the requiresAllowSig modifier (EIP712Allowlisting.sol lines 27-38): it recovers the EIP-712 digest with OpenZeppelin ECDSA (plain ecrecover, line 152 of ECDSA.sol) and isValid requires the result to equal sigKey (line 24). elderRitual uses requiresClaimSig with the same check. setSigningAddress (EIP712Listable.sol lines 37-39) is onlyOwner and replaces sigKey. At the block sigKey is 0x4f48d073704e884f47595294536a0d6b4ea383d7, an account with no code; the owner 0x1c98e6519c578d64ca46505a9b0c440abaf429d4 has no code and nonce 114, so it can act. Minting is live (isLive slot 32 = 1), the active phase is 3, and _currentIndex (slot 13) is 538 from a start of 1. canMint (RitualBindings.sol line 150) reverts when minted plus quantity exceeds the phase's highestSupply: elder 381 and initiate 441 are exhausted for good because the phases are written only in the constructor and _currentIndex never decreases; the acolyte phase (cap 891, 0.02 ETH) is still open under the signature. The public ritualPhase(quantity, phase) (lines 140-151) has no signature modifier and mints any phase up to the active one at that phase's cost (RitualBindings.sol line 145), so the open acolyte phase has an unsigned path on the same terms. An eth_call of ritualPhase(1, 2) with 0.02 ETH from an arbitrary address at block 26438999 succeeds.",
+ "ruled_out": [
+  "an ERC-1271 or code-size path for a signer with code: isValid compares the ECDSA result with sigKey and nothing else (EIP712Allowlisting.sol lines 23-26).",
+  "a proxy: the tool found the EIP-1967, EIP-1822 and beacon slots empty; the contract runs its own code.",
+  "a dead setter: the owner is an account with no code and a nonce of 114 at the block.",
+  "a rated issue: the recovery goes through Solidity's ecrecover with all gas forwarded, so no gas amount is fixed in the code.",
+  "the owner reopening a signed-only phase: elder and initiate caps are fixed in the constructor and already reached; previousPhase only lowers the active phase, which ritualPhase still admits."
+ ],
+ "questions": [],
+ "checks": [
+  {
+   "id": "sig",
+   "source": "0xe27b0fa434a98effcf3b7cbd045f04c1eb897153",
+   "file": "contracts/EIP712Allowlisting.sol",
+   "line": 36,
+   "has": "isValid(digest.recover(sig),recip);",
+   "says": "the allowlist signature is recovered with ECDSA"
+  },
+  {
+   "id": "match",
+   "source": "0xe27b0fa434a98effcf3b7cbd045f04c1eb897153",
+   "file": "contracts/EIP712Allowlisting.sol",
+   "line": 24,
+   "has": "require(recovery == sigKey, invalid);",
+   "says": "the recovered address must equal the stored signing key"
+  },
+  {
+   "id": "acolyte",
+   "source": "0xe27b0fa434a98effcf3b7cbd045f04c1eb897153",
+   "file": "contracts/RiteOfTheGuardian.sol",
+   "lines": [
+    127,
+    128
+   ],
+   "has": "requiresAllowSig(sigil,msg.sender)",
+   "says": "the acolyte mint requires the allowlist signature"
+  },
+  {
+   "id": "setter",
+   "source": "0xe27b0fa434a98effcf3b7cbd045f04c1eb897153",
+   "file": "contracts/EIP712Listable.sol",
+   "lines": [
+    37,
+    38
+   ],
+   "has": "function setSigningAddress(address _sigKey) public onlyOwner {",
+   "says": "the owner can replace the signing key"
+  },
+  {
+   "id": "signer",
+   "call": "0xe27b0fa434a98effcf3b7cbd045f04c1eb897153",
+   "fn": "getSigningAddress()(address)",
+   "is": "0x4f48d073704e884f47595294536a0d6b4ea383d7",
+   "says": "the stored signing key at the block"
+  },
+  {
+   "id": "signer-eoa",
+   "code": "0x4f48d073704e884f47595294536a0d6b4ea383d7",
+   "is": "empty",
+   "says": "the signing key's account has no code at the block"
+  },
+  {
+   "id": "owner",
+   "call": "0xe27b0fa434a98effcf3b7cbd045f04c1eb897153",
+   "fn": "owner()(address)",
+   "is": "0x1c98e6519c578d64ca46505a9b0c440abaf429d4",
+   "says": "the owner who can call setSigningAddress"
+  },
+  {
+   "id": "owner-eoa",
+   "nonce": "0x1c98e6519c578d64ca46505a9b0c440abaf429d4",
+   "min": 114,
+   "says": "the owner is a live account that has sent transactions"
+  },
+  {
+   "id": "live",
+   "storage": "0xe27b0fa434a98effcf3b7cbd045f04c1eb897153",
+   "slot": "0x20",
+   "is": "0x0000000000000000000000000000000000000000000000000000000000000001",
+   "says": "isLive is true: minting is open"
+  },
+  {
+   "id": "phase",
+   "storage": "0xe27b0fa434a98effcf3b7cbd045f04c1eb897153",
+   "slot": "0x22",
+   "is": "0x0000000000000000000000000000000000000000000000000000000000000003",
+   "says": "the active phase is 3, so phases 0 to 3 can mint"
+  },
+  {
+   "id": "minted",
+   "storage": "0xe27b0fa434a98effcf3b7cbd045f04c1eb897153",
+   "slot": "0x0d",
+   "is": "0x000000000000000000000000000000000000000000000000000000000000021a",
+   "says": "the next token id is 538"
+  },
+  {
+   "id": "start",
+   "source": "0xe27b0fa434a98effcf3b7cbd045f04c1eb897153",
+   "file": "contracts/SetPackable.sol",
+   "lines": [
+    386,
+    387
+   ],
+   "has": "return 1;",
+   "says": "token ids start at 1, so 537 have been minted"
+  },
+  {
+   "id": "cap0",
+   "storage": "0xe27b0fa434a98effcf3b7cbd045f04c1eb897153",
+   "slot": "0x3a6357012c1a3ae0a17d304c9920310382d968ebcc4b1771f41c6b304205b570",
+   "is": "0x0000000000000000000000000000017d00000000000000200000000000000000",
+   "says": "the elder phase is capped at 381 tokens"
+  },
+  {
+   "id": "cap1",
+   "storage": "0xe27b0fa434a98effcf3b7cbd045f04c1eb897153",
+   "slot": "0x3a6357012c1a3ae0a17d304c9920310382d968ebcc4b1771f41c6b304205b571",
+   "is": "0x00000000000009c400000000000001b900000000000000020000000000000001",
+   "says": "the initiate phase is capped at 441 tokens"
+  },
+  {
+   "id": "capcheck",
+   "source": "0xe27b0fa434a98effcf3b7cbd045f04c1eb897153",
+   "file": "contracts/RitualBindings.sol",
+   "line": 150,
+   "has": "if (requestedSupply > requestedPhase.highestSupply) {",
+   "says": "a phase refuses mints past its cap"
+  },
+  {
+   "id": "ritual-phase",
+   "source": "0xe27b0fa434a98effcf3b7cbd045f04c1eb897153",
+   "file": "contracts/RiteOfTheGuardian.sol",
+   "line": 140,
+   "has": "function ritualPhase(uint256 quantity, uint256 phase) external payable {",
+   "says": "ritualPhase is public, takes any phase, and has no signature modifier"
+  },
+  {
+   "id": "ritual-phase-mint",
+   "source": "0xe27b0fa434a98effcf3b7cbd045f04c1eb897153",
+   "file": "contracts/RiteOfTheGuardian.sol",
+   "lines": [
+    142,
+    146
+   ],
+   "has": "phasedMint(phase, quantity, false);",
+   "says": "ritualPhase charges the chosen phase's cost and mints in that phase"
+  },
+  {
+   "id": "phase-gate",
+   "source": "0xe27b0fa434a98effcf3b7cbd045f04c1eb897153",
+   "file": "contracts/RitualBindings.sol",
+   "line": 145,
+   "has": "if (phase > activePhase) {",
+   "says": "canMint lets any phase up to the active one mint"
+  },
+  {
+   "id": "acolyte-phase",
+   "storage": "0xe27b0fa434a98effcf3b7cbd045f04c1eb897153",
+   "slot": "0x3a6357012c1a3ae0a17d304c9920310382d968ebcc4b1771f41c6b304205b572",
+   "is": "0x00470de4df820000000000000000037b00000000000000030000000000000002",
+   "says": "the acolyte phase costs 0.02 ETH, is capped at 891 tokens, 3 per wallet"
+  }
+ ]
+}

@@ -1,0 +1,62 @@
+[
+ {
+  "id": "ritual-phase",
+  "says": "ritualPhase is public, takes any phase, and has no signature modifier",
+  "status": "ok",
+  "found": "contracts/RiteOfTheGuardian.sol lines 140-140: function ritualPhase(uint256 quantity, uint256 phase) external payable {"
+ },
+ {
+  "id": "ritual-phase-mint",
+  "says": "ritualPhase charges the chosen phase's cost and mints in that phase",
+  "status": "ok",
+  "found": "contracts/RiteOfTheGuardian.sol lines 142-146: Phase memory phased = findPhase(phase); giveCharunHisCoin(phased.cost, quantity); phasedMint(phase, quantity, false);"
+ },
+ {
+  "id": "phase-gate",
+  "says": "canMint lets any phase up to the active one mint",
+  "status": "ok",
+  "found": "contracts/RitualBindings.sol lines 145-145: if (phase > activePhase) {"
+ },
+ {
+  "id": "active-phase",
+  "says": "the active phase is 3, above the acolyte phase 2",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000003"
+ },
+ {
+  "id": "acolyte-phase",
+  "says": "the acolyte phase costs 0.02 ETH, is capped at 891 tokens, 3 per wallet",
+  "status": "ok",
+  "found": "0x00470de4df820000000000000000037b00000000000000030000000000000002"
+ },
+ {
+  "id": "ritual-selector",
+  "says": "ritualPhase is in the runtime code",
+  "status": "ok",
+  "found": "0xd04c406b present"
+ },
+ {
+  "id": "no-1271",
+  "says": "the ERC-1271 selector is not in the code",
+  "status": "ok",
+  "found": "absent in 18,803 bytes"
+ },
+ {
+  "id": "signer-nonce",
+  "says": "the signing key's account has sent transactions",
+  "status": "ok",
+  "found": "10"
+ },
+ {
+  "id": "owner-code",
+  "says": "the owner is an account with no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "eth-balance",
+  "says": "the contract holds no ETH",
+  "status": "ok",
+  "found": "0"
+ }
+]
