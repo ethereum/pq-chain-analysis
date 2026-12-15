@@ -108,8 +108,8 @@ rotate-signer-before-migrating|0x4b12309f7d86895c996619323c02ea133d275c28	4	4951
 rotate-signer-before-migrating|0xfa14244c3b1995bd359d0ab91238dea6600a3845	4	49516	settled	reader-125	re-rated	2026-12-15T19:21:55Z	Rated INFORMATIONAL: breaks only if a validator moves its account to code, and the validator-set owner can replace it; refuter agreed.
 rotate-signer-before-migrating|0x3189c6e12b43429e7cb7203a34ae9e5e4e5dc7f5	4	49517	settled	reader-125	moved	2026-12-15T19:22:25Z	Moved to signed-shortcut-lost, INFORMATIONAL: the Safe's one owner can still act on chain with approveHash or by sending the transaction itself; refuter agreed.
 rotate-signer-before-migrating|0x88a07de49b1e97fdfeacf76b42463453d48c17cd	4	49518	settled	reader-125	removed	2026-12-15T19:22:44Z	Not affected: the code this proxy runs recovers no signature. Two refuters agreed.
-rotate-signer-before-migrating|0x62e4790f5c7ea5d327f20108dc698b7bb2d023e9	4	49519	authored	reader-125			
-rotate-signer-before-migrating|0xec8978ee9442c56f369f5825bd3c235b790074e6	4	49520	taken	reader-125			
-rotate-signer-before-migrating|0xc33f8610941be56fb0d84e25894c0d928cc97dde	4	49521	taken	reader-125			
-rotate-signer-before-migrating|0x7b41dd5deb55c2579bcc05ccccdbdcaf2f7d21c9	4	49522	taken	reader-125			
-rotate-signer-before-migrating|0xa5725d976cd13af882bc4e7f415b70f9eab079c4	4	49523	taken	reader-125			
+rotate-signer-before-migrating|0x62e4790f5c7ea5d327f20108dc698b7bb2d023e9	4	49519	settled	reader-125	re-rated	2026-12-15T19:35:07Z	Rated INFORMATIONAL and dormant: the target now trusts another forwarder, and the role-holding Safe can restore this one and replace an executor; refuter agreed.
+rotate-signer-before-migrating|0xec8978ee9442c56f369f5825bd3c235b790074e6	4	49520	refuted	reader-125			
+rotate-signer-before-migrating|0xc33f8610941be56fb0d84e25894c0d928cc97dde	4	49521	refuted	reader-125			
+rotate-signer-before-migrating|0x7b41dd5deb55c2579bcc05ccccdbdcaf2f7d21c9	4	49522	refuted	reader-125			
+rotate-signer-before-migrating|0xa5725d976cd13af882bc4e7f415b70f9eab079c4	4	49523	refuted	reader-125			

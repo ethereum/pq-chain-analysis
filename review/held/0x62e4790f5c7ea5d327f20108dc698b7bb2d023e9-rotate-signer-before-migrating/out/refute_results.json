@@ -1,0 +1,62 @@
+[
+ {
+  "id": "impl",
+  "says": "the proxy runs the cited ERC2771ForwarderAccount implementation",
+  "status": "ok",
+  "found": "0x000000000000000000000000101deab893c3eef3e705e771edc2a0245addec73"
+ },
+ {
+  "id": "no-1271",
+  "says": "the ERC-1271 selector is not in the implementation code",
+  "status": "ok",
+  "found": "absent in 5,547 bytes"
+ },
+ {
+  "id": "not-trusted",
+  "says": "the target no longer trusts this account as its forwarder",
+  "status": "ok",
+  "found": "False"
+ },
+ {
+  "id": "tgt-impl",
+  "says": "the target's current implementation",
+  "status": "ok",
+  "found": "0x000000000000000000000000f9482f494d5883e2bd1052f91ced7e808880f089"
+ },
+ {
+  "id": "imm",
+  "says": "the new forwarder is written into the target implementation's code, so restoring this one needs an upgrade",
+  "status": "ok",
+  "found": "present in 22,109 bytes"
+ },
+ {
+  "id": "tgt-upg-safe",
+  "says": "the Safe holds the role that upgrades the target, with a 4-day delay",
+  "status": "ok",
+  "found": "True, 345600"
+ },
+ {
+  "id": "ep-validate",
+  "says": "the EntryPoint may still call validateUserOp on the proxy",
+  "status": "ok",
+  "found": "True, 0"
+ },
+ {
+  "id": "owners",
+  "says": "the Safe has four owners",
+  "status": "ok",
+  "found": "('0x4d68cf31d613070b18e406afd6a42719a62a0785', '0x2557fe0959934f3814c6ee72ab46e6687b81b8ca', '0x312c023dbe836cabb0d647f8d39cc067cd98f157', '0xc52707295a2f9762915ede36a3b7592d42dedd0f')"
+ },
+ {
+  "id": "deposit",
+  "says": "the account's deposit sits in the EntryPoint, not at this address",
+  "status": "ok",
+  "found": "3835160821601022"
+ },
+ {
+  "id": "direct1",
+  "says": "an executor may not call the target's forwardNewPolicy directly",
+  "status": "ok",
+  "found": "False, 0"
+ }
+]

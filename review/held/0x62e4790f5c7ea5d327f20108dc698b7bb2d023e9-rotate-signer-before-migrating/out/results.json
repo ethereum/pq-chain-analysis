@@ -1,0 +1,200 @@
+[
+ {
+  "id": "ecdsa",
+  "says": "the signer of the user operation is recovered with ECDSA only",
+  "status": "ok",
+  "found": "contracts/ERC2771ForwarderAccount.sol lines 84-84: return ECDSA.recover(hash, userop.signature);"
+ },
+ {
+  "id": "auth",
+  "says": "the recovered signer must be the named executor and have the called target registered",
+  "status": "ok",
+  "found": "contracts/ERC2771ForwarderAccount.sol lines 113-113: return signer == expectedSigner && $.targets[signer] == ERC2771Context(target);"
+ },
+ {
+  "id": "validate",
+  "says": "validation fails when the recovered signer is not authorized",
+  "status": "ok",
+  "found": "contracts/ERC2771ForwarderAccount.sol lines 143-146: address signer = _getSigner(userOp, userOpHash); if (!_isAuthorized(signer, expectedSigner, call.target)) { return SIG_V"
+ },
+ {
+  "id": "forward",
+  "says": "the call goes to the target with the executor appended as its ERC-2771 sender",
+  "status": "ok",
+  "found": "contracts/ERC2771ForwarderAccount.sol lines 166-166: Address.functionCallWithValue(call.target, abi.encodePacked(call.data, expectedSigner), call.value);"
+ },
+ {
+  "id": "add",
+  "says": "addExecutor and removeExecutor set or clear an executor's target",
+  "status": "ok",
+  "found": "contracts/ERC2771ForwarderAccount.sol lines 121-135: function addExecutor(address executor, ERC2771Context target) external { ERC2771ForwarderAccountStorage storage $ = _get"
+ },
+ {
+  "id": "gate",
+  "says": "the proxy asks its access manager before running any function not on its pass-through list",
+  "status": "ok",
+  "found": "contracts/AccessManagedProxyBase.sol lines 65-65: (immediate, ) = ACCESS_MANAGER().canCall(msg.sender, address(this), selector);"
+ },
+ {
+  "id": "am",
+  "says": "the proxy's access manager is set",
+  "status": "ok",
+  "found": "0x367a03acd2f4df96871b891c0bad32b9f2f3a9d4"
+ },
+ {
+  "id": "role",
+  "says": "addExecutor on this proxy needs a restricted role, not the public one",
+  "status": "ok",
+  "found": "10132117073579952576"
+ },
+ {
+  "id": "unauth",
+  "says": "an address without the role cannot add an executor",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted', 'data': '0x068ca9d8000000000000000000000000000000000000000000000000000000000000dead'})"
+ },
+ {
+  "id": "team",
+  "says": "the verified source names Ensuro as its author",
+  "status": "ok",
+  "found": "contracts/ERC2771ForwarderAccount.sol lines 26-26: * @author Ensuro"
+ },
+ {
+  "id": "holder",
+  "says": "the Safe holds the role that gates addExecutor, with an 18-hour execution delay",
+  "status": "ok",
+  "found": "True, 64800"
+ },
+ {
+  "id": "former",
+  "says": "the other account granted that role no longer holds it",
+  "status": "ok",
+  "found": "False, 0"
+ },
+ {
+  "id": "safe",
+  "says": "the role holder is a Safe 1.4.1",
+  "status": "ok",
+  "found": "1.4.1"
+ },
+ {
+  "id": "safe-owners",
+  "says": "the Safe needs 3 owner signatures",
+  "status": "ok",
+  "found": "3"
+ },
+ {
+  "id": "safe-live",
+  "says": "the Safe has executed 45 transactions",
+  "status": "ok",
+  "found": "45"
+ },
+ {
+  "id": "reg1",
+  "says": "executor 0x4f7f106b88688b0808ed3cc15aa88e3966856f44 is registered with the lending target",
+  "status": "ok",
+  "found": "0x0000000000000000000000005fe11f30647899dca35f9f2f62b8c51856ae33e6"
+ },
+ {
+  "id": "eoa1",
+  "says": "executor 0x4f7f106b88688b0808ed3cc15aa88e3966856f44 has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "reg2",
+  "says": "executor 0x5cfe7c8da0ed3842eeea0db8ae4410cb6d17281f is registered with the lending target",
+  "status": "ok",
+  "found": "0x0000000000000000000000005fe11f30647899dca35f9f2f62b8c51856ae33e6"
+ },
+ {
+  "id": "eoa2",
+  "says": "executor 0x5cfe7c8da0ed3842eeea0db8ae4410cb6d17281f has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "reg3",
+  "says": "executor 0xaddb2bd553dfe42903066ed770bfa366ef03af5e is registered with the lending target",
+  "status": "ok",
+  "found": "0x0000000000000000000000005fe11f30647899dca35f9f2f62b8c51856ae33e6"
+ },
+ {
+  "id": "eoa3",
+  "says": "executor 0xaddb2bd553dfe42903066ed770bfa366ef03af5e has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "reg4",
+  "says": "executor 0x8d1ad53a4c554eea3dcb1f7e9b3c85ab41cbaca5 is registered with the lending target",
+  "status": "ok",
+  "found": "0x0000000000000000000000005fe11f30647899dca35f9f2f62b8c51856ae33e6"
+ },
+ {
+  "id": "eoa4",
+  "says": "executor 0x8d1ad53a4c554eea3dcb1f7e9b3c85ab41cbaca5 has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "reg5",
+  "says": "executor 0x3ca2c6c83d0e0146bc8a879112b87e5ac479dd53 is registered with the lending target",
+  "status": "ok",
+  "found": "0x0000000000000000000000005fe11f30647899dca35f9f2f62b8c51856ae33e6"
+ },
+ {
+  "id": "eoa5",
+  "says": "executor 0x3ca2c6c83d0e0146bc8a879112b87e5ac479dd53 has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "tf-old",
+  "says": "the lending target trusted this account as its forwarder when the executors were added",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "tf",
+  "says": "at the block the lending target trusts another forwarder",
+  "status": "ok",
+  "found": "0x7529abff0f8665a4e7fcd532d0f528090435d10e"
+ },
+ {
+  "id": "fwd-role",
+  "says": "this account may not call the target's forwardNewPolicy at the block",
+  "status": "ok",
+  "found": "False, 0"
+ },
+ {
+  "id": "direct1",
+  "says": "an executor may not call forwardNewPolicy on the target directly",
+  "status": "ok",
+  "found": "False, 0"
+ },
+ {
+  "id": "direct5",
+  "says": "an executor may not call forwardNewPolicy on the target directly",
+  "status": "ok",
+  "found": "False, 0"
+ },
+ {
+  "id": "safe-admin",
+  "says": "the Safe holds the access manager's admin role, which grants roles, with a 4-day delay",
+  "status": "ok",
+  "found": "True, 345600"
+ },
+ {
+  "id": "safe-upg",
+  "says": "the Safe holds the role that upgrades this account and the target",
+  "status": "ok",
+  "found": "True, 345600"
+ },
+ {
+  "id": "tgt-upg",
+  "says": "upgrading the target needs that role",
+  "status": "ok",
+  "found": "1024083993081396914"
+ }
+]
