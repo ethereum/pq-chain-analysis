@@ -2,9 +2,9 @@
 id: crosschainvaultapp-7c71a87b-sgn-message-unlock
 format: 2
 title: Cross-chain vault releases locked tokens on forgeable Celer messages
-status: candidate
-severity: MEDIUM
-justification: Forged SGN signatures unlock the vault's tokens to any address; the owner is renounced, so users must move out.
+status: confirmed
+severity: HIGH
+justification: Forged SGN signatures release the vault's tokens; the app cannot change, and users exit only while its operator allows.
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -13,7 +13,7 @@ block: 26620000
 contract:
   address: "0x7c71a87b3e4d5f02281815c137de90baa44cd0c6"
   name: "CrossChainVaultApp"
-  project:
+  project: illuminex
   label:
   code: verified
   code_url: https://etherscan.io/address/0x7c71a87b3e4d5f02281815c137de90baa44cd0c6#code
@@ -23,14 +23,14 @@ contract:
   upgradeable: "no"
   admin: "0x000000000000000000000000000000000000dead"
 value:
-  usd: 0
-  whose:
-  basis: held
+  usd: 161549
+  whose: users
+  basis: escrow
 activity:
   txs_90d:
   last:
 impact: funds-loss
-action: Tell depositors to bridge their tokens back out; the owner is renounced, so the app's bus and allowed senders cannot change.
+action: Tell depositors to bridge their tokens back out while the operator lets them; nobody can change the app's bus or senders.
 evidence_level: source
 primitive: ecrecover
 checks:
@@ -164,12 +164,109 @@ checks:
   has: "000000000000000000000000000000000000000000000000000000030e289fd2"
   says: "in that block the vault unlocked 13,124.41 USDT for the app"
   for: [evidence-3]
+- id: project-path
+  source: "0x7c71a87b3e4d5f02281815c137de90baa44cd0c6"
+  file: contracts/illuminex/chainvault/CrossChainVaultApp.sol
+  line: 159
+  has: "function lockAndMint(address to, uint64 chainId, address token, uint256 amount, bytes memory message) public payable {"
+  says: "the verified source sits under contracts/illuminex/"
+  for: [project]
+- id: lock-user
+  source: "0x0e10307df6f69298642b462a7c42fed19828298c"
+  file: contracts/illuminex/op/MultichainEndpoint.sol
+  line: 178
+  has: "IERC20(token).safeTransferFrom(msg.sender, address(this), amount);"
+  says: "a user's proxyPass takes the user's own tokens"
+  for: [whose, notes]
+- id: lock-and-mint
+  source: "0x7c71a87b3e4d5f02281815c137de90baa44cd0c6"
+  file: contracts/illuminex/chainvault/CrossChainVaultApp.sol
+  line: 165
+  has: "amount = vault.lock(token, amount);"
+  says: "the app locks those tokens in the vault"
+  for: [whose, notes]
+- id: vault-lock
+  source: "0xee6c6d360216f270bf9dacf85bed79c772cb9f4c"
+  file: contracts/illuminex/chainvault/CrossChainVault.sol
+  line: 62
+  has: "lockedAssets[msg.sender][asset] += amountAfterFee;"
+  says: "the vault books them as locked for the app"
+  for: [whose, notes]
+- id: fallback
+  source: "0x7c71a87b3e4d5f02281815c137de90baa44cd0c6"
+  file: contracts/illuminex/chainvault/CrossChainVaultApp.sol
+  line: 100
+  has: "status = endpoint.executeMessageWithTransferFallback("
+  says: "a reverted delivery falls back to the endpoint's fallback, and a revert there reverts the release"
+  for: [justification, notes]
+- id: wrapper-setter
+  source: "0x0e10307df6f69298642b462a7c42fed19828298c"
+  file: contracts/illuminex/op/MultichainEndpoint.sol
+  line: 96
+  has: "function setNativeWrapper(address _wrapper) public onlyOwner {"
+  says: "the endpoint's owner can set the native wrapper to any token"
+  for: [justification, action, notes]
+- id: wrapper-withdraw
+  source: "0x0e10307df6f69298642b462a7c42fed19828298c"
+  file: contracts/illuminex/op/MultichainEndpoint.sol
+  line: 254
+  has: "IWROSE(_token).withdraw(_amount);"
+  says: "a payout of the wrapper token calls withdraw on it"
+  for: [justification, action, notes]
+- id: fallback-pays
+  source: "0x0e10307df6f69298642b462a7c42fed19828298c"
+  file: contracts/illuminex/op/MultichainEndpoint.sol
+  line: 228
+  has: "_transferTokensTo(sender, _token, _amount);"
+  says: "the fallback pays through the same transfer, so it reverts the same way"
+  for: [justification, notes]
+- id: wrapper-now
+  call: "0x0e10307df6f69298642b462a7c42fed19828298c"
+  fn: nativeWrapper()(address)
+  is: "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2"
+  says: "the wrapper is WETH today"
+  for: [notes]
+- id: usdt-no-withdraw
+  selector: "0xdac17f958d2ee523a2206206994597c13d831ec7"
+  fn: withdraw(uint256)
+  absent: true
+  says: "USDT has no withdraw, so setting it as wrapper makes USDT payouts revert"
+  for: [justification, notes]
+- id: endpoint-owner
+  call: "0x0e10307df6f69298642b462a7c42fed19828298c"
+  fn: owner()(address)
+  is: "0x381869396aa346a1daa1ec8628eb1e70cdd06355"
+  says: "the endpoint's owner"
+  for: [justification, action, notes]
+- id: owner-key
+  code: "0x381869396aa346a1daa1ec8628eb1e70cdd06355"
+  is: empty
+  says: "the endpoint owner is a key, presumed live"
+  for: [notes]
+- id: bus-admin
+  storage: "0x4066d196a423b2b3b8b054f4f40efb47a74e200c"
+  slot: "0xb53127684a568b3173ae13b9f8a6016e243e63b6e8ee1178d6a717850b5d6103"
+  is: "0x000000000000000000000000520d812604e7b2ce71819fdbfe9ac40e56327f8f"
+  says: "the MessageBus's proxy admin"
+  for: [notes]
+- id: bus-admin-owner
+  call: "0x520d812604e7b2ce71819fdbfe9ac40e56327f8f"
+  fn: owner()(address)
+  is: "0x0000000000000000000000000000000000000000"
+  says: "that admin has no owner, so the bus cannot be upgraded"
+  for: [notes]
 sources:
 - who: "misilva73:be0f9cfd-4db2-4f1f-9a15-9b1349508c67"
   date: 2026-12-15
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-15
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim holds: the bus verifies SGN ECDSA signatures, the app checks only the passed sender, unlocks what the message names from the vault's locked balance and pays the named address; the locked balances, the endpoint owner's wrapper lever, the renounced app owner and the bus admin's zero owner all read as stated at the block. No other card covers this address."
+  claims: "8ca47f40c650c7baeea410eaaf361462e4868e0b488c935f78431e240852ce50"
 related: [messagebus-4066d196-signer-quorum, bridge-5427fefa-signer-quorum]
 ---
 
@@ -180,36 +277,31 @@ This app takes Celer messages from the MessageBus, which accepts them on ECDSA s
 ## Evidence
 
 - [executeMessage](https://etherscan.io/address/0x7c71a87b3e4d5f02281815c137de90baa44cd0c6#code) checks only the sender the bus passes, then unlocks the token and amount the message names.
-- [The vault](https://etherscan.io/address/0xee6c6d360216f270bf9dacf85bed79c772cb9f4c#code) holds 103,572 USDT, 14,094 USDC and 29.4 WETH locked for this app.
+- [The vault](https://etherscan.io/address/0xee6c6d360216f270bf9dacf85bed79c772cb9f4c#code) holds 103,572 USDT, 14,094 USDC and 29.4 WETH, about $161,549, locked for this app.
 - [A message-only execution](https://etherscan.io/tx/0xf6505219887f066e790adae306606c156e63ba363de124d2df86979a8a46decb) through the bus unlocked 13,124 USDT from the vault.
 
 ## Reviewer notes
 
 ### Mechanism
 
-MessageBus 0x4066d196 verifies the SGN signatures through Bridge 0x5427fefa (ECDSA, over two thirds of power) and calls executeMessage(srcContract, srcChainId, message, executor) here. The app requires allowedSenders[srcContract][srcChainId] (line 83), decodes (lockData, data), and for BurnAndUnlock calls vault.unlock(token, amount) (line 136); the vault 0xee6c6d36 releases up to lockedAssets[app][token] (line 70). The app sends the tokens to endpoint 0x0e10307d (line 88) and calls executeMessageWithTransfer; a Receive command pays dstAddress from the message (line 270), and on a revert the fallback pays the preprocessed sender. A message-only call needs no transfer the Bridge recorded, so the signatures are the only guard.
+MessageBus 0x4066d196 verifies the SGN signatures through Bridge 0x5427fefa (ECDSA, over two thirds of power) and calls executeMessage(srcContract, srcChainId, message, executor) here. The app requires allowedSenders[srcContract][srcChainId] (line 83), decodes (lockData, data), and for BurnAndUnlock calls vault.unlock(token, amount) (line 136); the vault 0xee6c6d36 releases up to lockedAssets[app][token] (line 70). The app sends the tokens to endpoint 0x0e10307d (line 88) and calls executeMessageWithTransfer; a Receive command pays dstAddress from the message (line 270), and on a revert the fallback pays the preprocessed sender. A message-only call needs no recorded transfer: the signatures are the only guard.
 
 ### Checks
 
-- eth_getCode at block 26,620,000: 14,684 bytes
-- EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone
-- not a proxy: no DELEGATECALL opcode and no upgradeTo, upgradeToAndCall or upgrade selector
+- Not a proxy: proxy slots empty, no DELEGATECALL, no upgrade selector
 - owner() at block 26,620,000: 0x000000000000000000000000000000000000dead
-- Sourcify/Blockscout/Routescan for 0x7c71a87b3e4d5f02281815c137de90baa44cd0c6: verified, name CrossChainVaultApp
-- value at block 26,620,000: 0.00 ETH + 1 priced token = $0
-- Found for #2719 from MessageBus's Executed logs, blocks 24,020,000 to 26,620,000 (50,000-block windows, this emitter only): 13 executions, 11 message-only, all to this app and all successful; the other 2 carried transfers. No bus log in the last 600,000 blocks.
+- Verified as CrossChainVaultApp; the app itself holds $0
+- Found for #2719 from MessageBus's Executed logs, blocks 24,020,000 to 26,620,000: 13 executions, 11 message-only, all to this app and all successful; the other 2 carried transfers. No bus log in the last 600,000 blocks.
 - Allowed senders (SetAuthorisedSender logs since creation at block 19,084,168): one per chain for 23294, 23295, 97, 5, 421613 and 56; each chain is set once (line 69) and the owner is 0x…dead, so none can change.
 - No setMessageBus selector: the bus is fixed at construction.
-- Vault owner 0x38186939 can change allowed assets and fees, not locked balances. 100,000 USD0 sits in the vault unlocked and not allowed; not counted.
-- Rated MEDIUM like the Celer Bridge and pegged bridge cards: depositors can bridge their tokens back while the SGN runs; nobody can change the app.
+- 100,000 USD0 sits in the vault unlocked; not counted.
+- Value: what the vault holds locked for the app, priced on chain (WETH 1,494.19): about $161,549 escrow. Depositors lock their own tokens through the endpoint's proxyPass, lockAndMint and the vault's lock.
+- Exit: depositors leave from Sapphire through the app 0xf1b7f2a9 there (proxyPass, then burnAndUnlock), which calls PrivateWrapperFactory 0xb539f1d0 functions guarded by whenNotPaused; its owner is 0x38186939, read on Sapphire, so not a check here. On Ethereum, the endpoint owner 0x38186939 (a key, nonce 0, presumed live) can set the native wrapper to USDT or USDC: the payout and its fallback then call withdraw, revert, and the release reverts. The vault owner's allowed assets do not gate unlock.
+- MessageBus: its EIP-1967 admin is a ProxyAdmin whose owner() is zero, so the bus cannot be upgraded either.
+- Rated HIGH by the #2719 ruling: users cannot exit alone while one operator can pause or block them, and nobody can change the app. CRITICAL was considered; it does not apply while users can still move.
 
 ### History
 
 - 2026-12-15: scaffolded by tools/new_finding.py at block 26620000.
 - 2026-12-15: written for #2719 from MessageBus's Executed logs; three questions left open.
-
-### Questions
-
-- Who runs this app? Its verified sources sit under contracts/illuminex/, but no check names the team yet.
-- Value: the app itself holds $0; the vault 0xee6c6d36 holds about $220,000 locked for it. Should the card use basis escrow with that amount?
-- Rating: the app can never change bus or senders (owner renounced). Does users bridging out count as a fix (MEDIUM), or is it HIGH as an owner nobody can reach?
+- 2026-12-15: checked for #2735: project from the source path, value $161,549 escrow (was $0 held), re-rated MEDIUM to HIGH at step 2: users exit only while operator 0x38186939 does not pause or block them.
