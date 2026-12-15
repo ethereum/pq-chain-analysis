@@ -1,0 +1,110 @@
+[
+ {
+  "id": "ecdsa",
+  "says": "mint recovers the signer with ECDSA",
+  "status": "ok",
+  "found": "contracts/EDCXNFT.sol lines 65-65: address recoveredSigner = ethSignedHash.recover(signature);"
+ },
+ {
+  "id": "compare",
+  "says": "the recovered address must equal the stored signer",
+  "status": "ok",
+  "found": "contracts/EDCXNFT.sol lines 66-66: require(recoveredSigner == signer, \"Invalid signature\");"
+ },
+ {
+  "id": "mint-to-caller",
+  "says": "the token is minted to the caller",
+  "status": "ok",
+  "found": "contracts/EDCXNFT.sol lines 72-72: _safeMint(msg.sender, tokenId);"
+ },
+ {
+  "id": "platform",
+  "says": "the source calls the signer the platform signing address",
+  "status": "ok",
+  "found": "contracts/EDCXNFT.sol lines 23-23: /// @notice \u5e73\u53f0\u7b7e\u540d\u5730\u5740\uff08\u7528\u4e8e\u9a8c\u8bc1\u94f8\u9020\u6388\u6743\uff09"
+ },
+ {
+  "id": "rotate",
+  "says": "setSigner writes the stored signer",
+  "status": "ok",
+  "found": "contracts/EDCXNFT.sol lines 82-85: function setSigner(address newSigner) external onlyOwner { require(newSigner != address(0), \"Invalid signer\"); address o"
+ },
+ {
+  "id": "builtin-ecrecover",
+  "says": "recovery uses the builtin ecrecover with no fixed gas",
+  "status": "ok",
+  "found": "@openzeppelin/contracts/utils/cryptography/ECDSA.sol lines 190-190: address signer = ecrecover(hash, v, r, s);"
+ },
+ {
+  "id": "no-1271",
+  "says": "the ERC-1271 selector is not in the code",
+  "status": "ok",
+  "found": "absent in 6,495 bytes"
+ },
+ {
+  "id": "no-other-mint",
+  "says": "no direct mint(address,uint256)",
+  "status": "ok",
+  "found": "0x40c10f19 absent"
+ },
+ {
+  "id": "mint-selector",
+  "says": "the signed mint runs at this address",
+  "status": "ok",
+  "found": "0x38678c05 present"
+ },
+ {
+  "id": "rotate-selector",
+  "says": "setSigner runs at this address",
+  "status": "ok",
+  "found": "0x6c19e783 present"
+ },
+ {
+  "id": "signer",
+  "says": "the stored signer",
+  "status": "ok",
+  "found": "0xd6f812c3971f510878a8d476de92bf8e3b65866b"
+ },
+ {
+  "id": "signer-eoa",
+  "says": "the signer has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "owner",
+  "says": "the owner",
+  "status": "ok",
+  "found": "0x9d46b73efcbd97629bb8933385455d3a19afb423"
+ },
+ {
+  "id": "owner-eoa",
+  "says": "the owner has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "owner-nonce",
+  "says": "the owner key has sent transactions",
+  "status": "ok",
+  "found": "3"
+ },
+ {
+  "id": "owner-can-call",
+  "says": "setSigner from the owner succeeds",
+  "status": "ok",
+  "found": "0x"
+ },
+ {
+  "id": "other-cannot-call",
+  "says": "setSigner is owner-only",
+  "status": "ok",
+  "found": "reverted (eth_call: {'data': '0x118cdaa70000000000000000000000000000000000000000000000000000000000000002', 'code': 3, 'message': 'execution reverted'})"
+ },
+ {
+  "id": "eth-zero",
+  "says": "the address holds no ETH",
+  "status": "ok",
+  "found": "0"
+ }
+]

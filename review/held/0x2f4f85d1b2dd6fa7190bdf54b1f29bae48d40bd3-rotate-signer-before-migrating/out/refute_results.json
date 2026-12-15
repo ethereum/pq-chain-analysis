@@ -1,0 +1,56 @@
+[
+ {
+  "id": "impl-init",
+  "says": "initializers are disabled at the implementation",
+  "status": "ok",
+  "found": "0x00000000000000000000000000000000000000000000000000000000000000ff"
+ },
+ {
+  "id": "no-reinit",
+  "says": "nobody can initialize the implementation with an owner",
+  "status": "ok",
+  "found": "reverted (eth_call: {'message': 'execution reverted: Initializable: contract is already initialized', 'data': '0x08c379a00000000000000000000000000000000000000000000000000)"
+ },
+ {
+  "id": "impl-owner",
+  "says": "the implementation has no owner",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000"
+ },
+ {
+  "id": "no-pending",
+  "says": "no pending owner can accept ownership",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000"
+ },
+ {
+  "id": "no-transfer",
+  "says": "ownership cannot be set by an outsider",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted: Ownable: caller is not the owner', 'data': '0x08c379a00000000000000000000000000000000000000000000000000000)"
+ },
+ {
+  "id": "no-upgrade",
+  "says": "the implementation cannot be upgraded directly",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted: Function must be called through delegatecall', 'data': '0x08c379a00000000000000000000000000000000000000000)"
+ },
+ {
+  "id": "impl-eth",
+  "says": "the implementation holds no ETH",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "proxy-slot",
+  "says": "the proxy runs this code",
+  "status": "ok",
+  "found": "0x0000000000000000000000002f4f85d1b2dd6fa7190bdf54b1f29bae48d40bd3"
+ },
+ {
+  "id": "proxy-owner",
+  "says": "the proxy has its own owner, in its own state",
+  "status": "ok",
+  "found": "0x2b8e0f0f525dbe75633bbeeb1f377a80495d9546"
+ }
+]

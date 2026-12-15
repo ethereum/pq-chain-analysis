@@ -1,0 +1,80 @@
+[
+ {
+  "id": "paused",
+  "says": "minting is paused at the block",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "owner",
+  "says": "the owner at the block",
+  "status": "ok",
+  "found": "0x2aa1eccb2dcb0c1ffd44abc6c92fcdd4d26fdc10"
+ },
+ {
+  "id": "owner-eoa",
+  "says": "the owner is an externally owned account",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "owner-nonce",
+  "says": "the owner key has sent transactions",
+  "status": "ok",
+  "found": "15"
+ },
+ {
+  "id": "unpause-owner",
+  "says": "the owner can unpause",
+  "status": "ok",
+  "found": "0x"
+ },
+ {
+  "id": "add-owner",
+  "says": "the owner can add a signer",
+  "status": "ok",
+  "found": "0x"
+ },
+ {
+  "id": "remove-owner",
+  "says": "the owner can remove a signer",
+  "status": "ok",
+  "found": "0x"
+ },
+ {
+  "id": "add-other",
+  "says": "no one else can add a signer",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted: Ownable: caller is not the owner', 'data': '0x08c379a00000000000000000000000000000000000000000000000000000)"
+ },
+ {
+  "id": "mint-paused",
+  "says": "mint is closed by the pause at the block",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted: Pausable: paused', 'data': '0x08c379a000000000000000000000000000000000000000000000000000000000000000200000)"
+ },
+ {
+  "id": "mint-ok",
+  "says": "with the pause lifted and the test key listed, mint accepts that key's ECDSA signature",
+  "status": "ok",
+  "found": "0x"
+ },
+ {
+  "id": "mint-bad",
+  "says": "with the pause lifted, the same signature from an unlisted key is refused",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted: Invalid signature', 'data': '0x08c379a00000000000000000000000000000000000000000000000000000000000000020000)"
+ },
+ {
+  "id": "no1271",
+  "says": "the code never asks a signer through ERC-1271",
+  "status": "ok",
+  "found": "0x1626ba7e absent"
+ },
+ {
+  "id": "allgas",
+  "says": "the recovery STATICCALL forwards all gas",
+  "status": "ok",
+  "found": "present in 16,583 bytes"
+ }
+]

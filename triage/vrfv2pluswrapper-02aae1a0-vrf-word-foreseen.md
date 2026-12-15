@@ -1,0 +1,103 @@
+---
+id: vrfv2pluswrapper-02aae1a0-vrf-word-foreseen
+format: 2
+title: Chainlink's VRF v2.5 wrapper relays words a quantum attacker can compute early
+status: candidate
+severity: LOW
+justification: The wrapper only relays the coordinator's word and holds no game funds; its owner can disable it
+category: quantum-exposure
+pattern: PQ-11
+study:
+as_of: 2026-12-14
+block: 26630000
+contract:
+  address: "0x02aae1a04f9828517b3007f83f6181900cad910c"
+  name: "VRFV2PlusWrapper"
+  project: chainlink
+  label:
+  code: verified
+  code_url: https://etherscan.io/address/0x02aae1a04f9828517b3007f83f6181900cad910c#code
+  proxy_of:
+  copies: 1
+  family:
+  upgradeable: "no"
+  admin: "0xcc4b5b07316be81ed6edb44ca61e4cab28a1950d"
+value:
+  usd: 35775
+  whose: users
+  basis: held
+activity:
+  txs_90d:
+  last:
+impact: liveness
+action: Disable the wrapper and move direct-payment users to a post-quantum relay when the key is no longer safe
+evidence_level: source
+checks:
+- id: relay
+  source: '0x02aae1a04f9828517b3007f83f6181900cad910c'
+  file: VRFV2PlusWrapper.sol
+  line: 629
+  has: "bool success = _callWithExactGas(callback.callbackGasLimit, callbackAddress, resp);"
+  says: the wrapper forwards the coordinator's word to the paying consumer's callback and nothing more
+  for:
+  - what
+  - evidence-1
+  - justification
+- id: disable
+  source: '0x02aae1a04f9828517b3007f83f6181900cad910c'
+  file: VRFV2PlusWrapper.sol
+  line: 611
+  has: "function disable() external onlyOwner {"
+  says: the owner can disable new requests; existing ones still fulfil
+  for:
+  - action
+  - evidence-2
+- id: team
+  ref: "https://github.com/smartcontractkit/chainlink/blob/697e469e41e640c8c71214461426174340527b4b/contracts/src/v0.8/vrf/dev/VRFV2PlusWrapper.sol"
+  says: the wrapper's own source in Chainlink's repository
+  for:
+  - project
+- id: whose
+  source: '0x02aae1a04f9828517b3007f83f6181900cad910c'
+  file: VRFV2PlusWrapper.sol
+  line: 575
+  has: "function withdraw(address _recipient) external onlyOwner {"
+  says: the LINK it holds is request revenue and float the owner sweeps out
+  for:
+  - whose
+sources:
+- who: "skylenet:T-01a27777-2771-7316-8485-a7b96d02c1e2"
+  date: 2026-12-15
+  by: ai-assisted
+  verdict: reported
+reviews: []
+related: [vrfcoordinatorv2-5-d7f86b4b-vrf-secp256k1]
+---
+
+## What happens
+
+The wrapper lets consumers buy Chainlink VRF v2.5 randomness per request without a subscription: it takes the payment, requests from the coordinator, and forwards the word to the payer's callback. A quantum attacker with an oracle key learns each word before the wrapper relays it.
+
+## Evidence
+
+- fulfillRandomWords forwards the word to the consumer's rawFulfillRandomWords and stops there. [VRFV2PlusWrapper.sol](https://etherscan.io/address/0x02aae1a04f9828517b3007f83f6181900cad910c#code).
+- The owner can disable new requests without touching fulfilled ones. [VRFV2PlusWrapper.sol](https://etherscan.io/address/0x02aae1a04f9828517b3007f83f6181900cad910c#code).
+
+## Reviewer notes
+
+### Mechanism
+
+requestRandomWordsInNative (line 538) takes the payer's ETH, records the callback and requests from the coordinator; fulfillRandomWords (line 618) looks up the callback, deletes it and relays the word with exact gas (line 629), emitting WrapperFulfillmentFailed if the consumer reverts. The wrapper adds no check of its own on the word: what a foreseen word takes is decided by each consumer contract behind it. Its 35,775 USD at the block is request float and revenue the owner sweeps (withdraw, line 575; withdrawNative, line 589). The owner 0xcc4b5b07... is the same address that owns the v2.5 coordinator.
+
+### Checks
+
+- eth_getCode at block 26,630,000: 14,693 bytes
+- EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone
+- not a proxy: no DELEGATECALL opcode and no upgradeTo, upgradeToAndCall or upgrade selector
+- owner() at block 26,630,000: 0xcc4b5b07316be81ed6edb44ca61e4cab28a1950d
+- Sourcify/Blockscout/Routescan for 0x02aae1a04f9828517b3007f83f6181900cad910c: verified, name VRFV2PlusWrapper
+- value at block 26,630,000: 24.79 ETH + 1 priced token = $35,775
+
+### History
+
+- 2026-12-15: scaffolded by tools/new_finding.py at block 26630000.

@@ -1,0 +1,88 @@
+{
+ "verdict": "not-affected",
+ "disproof": {
+  "text": "This address is implementation code only: its initializers are disabled (slot 0 holds 0xff) and its owner, admin and address manager are zero, so no key is set or can be set here. The code is in use through the EIP-1967 proxy 0xcca294918af4849450a7a4f67c0b4c3e834bd457, which points at this address and has its own owner, admin and address manager; that proxy is the address to review.",
+  "checks": [
+   "impl-init",
+   "impl-owner",
+   "impl-admin",
+   "impl-am",
+   "impl-eth",
+   "impl-taiko",
+   "proxy-slot",
+   "proxy-init",
+   "proxy-owner",
+   "proxy-admin",
+   "proxy-am"
+  ]
+ },
+ "questions": null,
+ "results": [
+  {
+   "id": "impl-init",
+   "says": "the implementation's initializers are disabled (OpenZeppelin _initialized = 255), so it can never be initialized with an owner or keys",
+   "status": "ok",
+   "found": "0x00000000000000000000000000000000000000000000000000000000000000ff"
+  },
+  {
+   "id": "impl-owner",
+   "says": "the implementation has no owner",
+   "status": "ok",
+   "found": "0x0000000000000000000000000000000000000000"
+  },
+  {
+   "id": "impl-admin",
+   "says": "the implementation has no admin",
+   "status": "ok",
+   "found": "0x0000000000000000000000000000000000000000"
+  },
+  {
+   "id": "impl-am",
+   "says": "the implementation has no address manager set",
+   "status": "ok",
+   "found": "0x0000000000000000000000000000000000000000"
+  },
+  {
+   "id": "impl-eth",
+   "says": "the implementation holds no ETH",
+   "status": "ok",
+   "found": "0"
+  },
+  {
+   "id": "impl-taiko",
+   "says": "the implementation holds no TAIKO",
+   "status": "ok",
+   "found": "0"
+  },
+  {
+   "id": "proxy-slot",
+   "says": "the EIP-1967 proxy 0xcca2...d457 runs this code",
+   "status": "ok",
+   "found": "0x0000000000000000000000002f4f85d1b2dd6fa7190bdf54b1f29bae48d40bd3"
+  },
+  {
+   "id": "proxy-init",
+   "says": "the proxy is initialized",
+   "status": "ok",
+   "found": "0x0000000000000000000000000000000000000000000000000000000000000001"
+  },
+  {
+   "id": "proxy-owner",
+   "says": "the proxy has its own owner",
+   "status": "ok",
+   "found": "0x2b8e0f0f525dbe75633bbeeb1f377a80495d9546"
+  },
+  {
+   "id": "proxy-admin",
+   "says": "the proxy has its own admin",
+   "status": "ok",
+   "found": "0x1045d1dd8d5ee1a905c2b0b611f3141df04059c2"
+  },
+  {
+   "id": "proxy-am",
+   "says": "the proxy has its own address manager",
+   "status": "ok",
+   "found": "0x579f40d0be111b823962043702cabe6aaa290780"
+  }
+ ]
+}

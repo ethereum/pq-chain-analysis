@@ -1,0 +1,12 @@
+{
+ "verdict": "accept",
+ "class": "",
+ "reason": "mint (contracts/EDCXNFT.sol:65-66) requires the ECDSA-recovered address to equal the stored signer, a codeless key; the codeless owner can replace it with setSigner (lines 82-87).",
+ "notes": [
+  "The signer's nonce reads 0 at the block, matching 'never sent a transaction', but no check in the card backs that sentence; a nonce check would close it.",
+  "mint has no pause, cap or window guard beyond per-nonce replay protection, so the signed path is live; the card implies this but does not say it outright."
+ ],
+ "claims": "213531efd6f26e66f9b26a50fddab799782af3809959f42a60d9020ce3d5b7a3",
+ "model": "another model, from --prepare",
+ "at": "2026-12-15T04:23:20Z"
+}
