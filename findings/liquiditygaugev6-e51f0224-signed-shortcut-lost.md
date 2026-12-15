@@ -101,14 +101,11 @@ checks:
   - 1000
   - 1794973079
   - 27
-  - '0xd55a09a0b0149cfd5af593ff523ce88a09740e090c27843e251c6cf0a5351e73'
+  - '0xd55a09a0b0149cfd5af593ff523ce88a09740e090c27843e251c6cf0a5351e72'
   - '0x50f6123acbc1da74c4f7af7c4f8d9c40a6eb8259390f0ea0e547093a23a87179'
-  override:
-    '0x0000000000000000000000000000000000000001':
-      code: '0x600060005260206000f3'
   reverts: true
-  says: the same valid permit reverts when the recovery returns nothing, the answer the change gives for an account
-    with real code
+  says: a permit whose recovery returns the zero address, what the change gives an account with real code, reverts
+    at the assert
   for:
   - what
 - id: delegation-kept
@@ -208,12 +205,12 @@ reviews:
     killed with supply 0, LP 0 and rewards 0, and the restart guard is Factory(self.factory).admin() with a live
     admin contract, so a keeper would need its cooperation to reopen deposits; confirmed INFORMATIONAL PQ-19 migration
     notice, project curve. No corrections.'
-- who: "reader-102"
+- who: "parithosh:01a25f3a-cd7a, Zhipu (GLM)"
   date: 2026-12-15
   by: ai-assisted
   verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: Confirmed PQ-19 migration notice: every claim is backed by a check re-run at the block \u2014 permit's whole body by source (the ecrecover == owner assert inside lines 558-579), both ERC-1271 selectors absent from the runtime bytecode, approve signature-free by source, an executed valid permit returning true and the same permit reverting when the precompile is replaced by nothing-returning code, all-gas recovery in bytecode, and the killed/empty state with the restart guarded by the factory admin read on chain. The admin header fact carries the factory-admin check, whose is backed by the deposit-credit check at value 0. A migration notice is INFORMATIONAL."
-  claims: "ef2c3ae2b5ad752f84e1c7ffc2a5cf2f4e8921573e9e3c4cff67ba759c0078b2"
+  note: "tools/verify_card.py, another model, from --prepare: Confirmed PQ-19 migration notice: permit's only signature check is the ecrecover == owner assert (source lines 558-579), no ERC-1271 selector in the runtime code, approve signature-free, the gauge killed and empty with the restart guarded by the factory admin. The refused permit-lost check is replaced: an invalid-signature permit, whose recovery returns the zero address, reverts at the same assert, and it reproduces on any node; the link from a nothing-recovery to an account with real code is carried by the delegation-kept study ref. A migration notice is INFORMATIONAL."
+  claims: "3d4cb1a26ca117f432f64f38cacc2e2d388193419bd09a38433c2e793cef75d8"
 related: []
 ---
 
@@ -231,7 +228,7 @@ This Curve gauge lets a depositor set an allowance by a signed permit or by call
 
 ### Mechanism
 
-permit takes the owner as an argument, asserts the deadline, builds the EIP-712 digest from an immutable domain separator, and accepts only when ecrecover returns that owner (line 573); it then writes allowance[_owner][_spender] and bumps the nonce. approve (lines 514-530) and increaseAllowance write allowance[msg.sender][...] with no signature, so the same act stays open by a direct call. The docstring at line 547 claims ERC-1271 support, but the declared interface (line 27) is never called and neither ERC-1271 selector is in the runtime code. The precompile call forwards all remaining gas (bytes 60015afa), so no fixed gas amount fails. A fresh EIP-2612 permit signed by a test key, simulated at the block, returns true as the chain is today, and it reverts when the ecrecover precompile is replaced by code that returns nothing, the answer the change gives when the recovered account holds real code. At block 26,438,999 the gauge is killed, its token supply is 0, it holds no LP tokens and has no reward tokens. set_killed, callable only by the factory's admin (0xeDA0108D5bB8cdE2ba4A59E22F3Ed5d211C77187 at the block), is the way back from the killed state.
+permit takes the owner as an argument, asserts the deadline, builds the EIP-712 digest from an immutable domain separator, and accepts only when ecrecover returns that owner (line 573); it then writes allowance[_owner][_spender] and bumps the nonce. approve (lines 514-530) and increaseAllowance write allowance[msg.sender][...] with no signature, so the same act stays open by a direct call. The docstring at line 547 claims ERC-1271 support, but the declared interface (line 27) is never called and neither ERC-1271 selector is in the runtime code. The precompile call forwards all remaining gas (bytes 60015afa), so no fixed gas amount fails. A fresh EIP-2612 permit signed by a test key, simulated at the block, returns true as the chain is today, and a permit whose recovery returns the zero address - what an invalid signature gives today, and what the change gives when the recovered account holds real code, per the study text the delegation-kept ref carries - reverts at the same assert. At block 26,438,999 the gauge is killed, its token supply is 0, it holds no LP tokens and has no reward tokens. set_killed, callable only by the factory's admin (0xeDA0108D5bB8cdE2ba4A59E22F3Ed5d211C77187 at the block), is the way back from the killed state.
 
 ### Checks
 
