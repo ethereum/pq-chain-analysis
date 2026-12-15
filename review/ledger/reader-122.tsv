@@ -131,3 +131,95 @@ at	key	who	step	outcome	detail
 2026-12-15T12:56:04Z	signed-shortcut-lost|0xbe2bf06ca273df0e091572cca808bd2e0b431ef1	reader-122	file	removed	findings/sweeperstokenv2-be2bf06c-signed-shortcut-lost.md
 2026-12-15T12:56:04Z	signed-shortcut-lost|0xbe9e59365ff39aa1043ab6cfde94b4c7609bb589	reader-122	file	re-rated	findings/kongbucks-be9e5936-signed-shortcut-lost.md
 2026-12-15T12:56:16Z	signed-shortcut-lost|0xc95efc5203ce255db12193119c73d13bcbc0b45b	reader-122	add		Transparent proxy whose EIP-1967 implementation slot points at SweepersTokenV2 0xbe2bf06c (removed: implementation never used alone); initialized, 671 tokens, owner 0x9d0717fa, minter 0x07e409ec, admin 0x02ff8270
+2026-12-15T12:56:41Z	signed-shortcut-lost|0xbe4ce09ec7ae29175497c80cb57445a9da9aa6e7	r-be4ce09e-2	refuter	agree	
+2026-12-15T12:56:50Z	signed-shortcut-lost|0xbe4ce09ec7ae29175497c80cb57445a9da9aa6e7	reader-122	reader	removed	VotesERC20LockableV1 master copy: initializers disabled (slot 0 = 0xff), setUp/initialize revert, owner zero, supply 0, no reinitializer; no clones found in 30,000 blocks after deployment. Two refuters agree
+2026-12-15T12:57:02Z	signed-shortcut-lost|0xbf79cc7dbbc25cbd79138c0bd4819627229f3ab7	reader-122	take		
+2026-12-15T12:57:02Z	signed-shortcut-lost|0xbfafbfed999933ca9f0a15f4c8519c3e564cdb03	reader-122	take		
+2026-12-15T12:59:27Z	signed-shortcut-lost|0xbf79cc7dbbc25cbd79138c0bd4819627229f3ab7	a-bf79cc7d	author	not-affected	not-affected
+2026-12-15T12:59:43Z	signed-shortcut-lost|0xbfafbfed999933ca9f0a15f4c8519c3e564cdb03	a-bfafbfed	author	finding	confirmed INFORMATIONAL PQ-19 as fcstoken-bfafbfed-signed-shortcut-lost
+2026-12-15T13:01:47Z	signed-shortcut-lost|0xbfafbfed999933ca9f0a15f4c8519c3e564cdb03	r-bfafbfed	refuter	agree	
+2026-12-15T13:01:59Z	signed-shortcut-lost|0xbf79cc7dbbc25cbd79138c0bd4819627229f3ab7	r-bf79cc7d	refuter	disagree	disproof: not a removal. The constructor's owner 0xf6e2..., a live account without code, can mint at this address today without initialize(); zero supply with a live minter is a dormant PQ-19 notice (INFORMATIONAL), as for frxeth-d1738eb7 and peggedtoken-00b7d5c9. The card should say: delegateBySig recovers the holder with ecrecover beside a direct delegate; no token exists here yet, and the owner can mint.
+2026-12-15T13:01:59Z	signed-shortcut-lost|0xbfafbfed999933ca9f0a15f4c8519c3e564cdb03	reader-122	reader	re-rated	FcsToken: five ERC865 pre-signed functions, ECDSA only, each with a direct twin, fee paid in the same call; in use (500M supply, live deployer holds ~499.98M); runtime selectors and storage match the recovered source: INFORMATIONAL notice, refuter agrees
+2026-12-15T13:03:56Z	signed-shortcut-lost|0xbf79cc7dbbc25cbd79138c0bd4819627229f3ab7	a-bf79cc7d	author	finding	confirmed INFORMATIONAL PQ-19 as trusttoken-bf79cc7d-signed-shortcut-lost
+2026-12-15T13:06:00Z	signed-shortcut-lost|0xbf79cc7dbbc25cbd79138c0bd4819627229f3ab7	r-bf79cc7d-2	refuter	disagree	evidence-3: the owner does not 'still send transactions': its nonce is 2,244 at block 15,438,999 (2022) and unchanged at the pinned block; say 'an account without code' (presumed live) instead; action: there are no holders (supply 0); address the owner/team instead, e.g. leave this copy unminted, or tell any holders it mints to delegate by direct call once their accounts run real code
+2026-12-15T13:06:18Z	signed-shortcut-lost|0xbf79cc7dbbc25cbd79138c0bd4819627229f3ab7	a-bf79cc7d	author	finding	confirmed INFORMATIONAL PQ-19 as trusttoken-bf79cc7d-signed-shortcut-lost
+2026-12-15T13:08:29Z	signed-shortcut-lost|0xbf79cc7dbbc25cbd79138c0bd4819627229f3ab7	r-bf79cc7d-3	refuter	agree	
+2026-12-15T13:08:40Z	signed-shortcut-lost|0xbf79cc7dbbc25cbd79138c0bd4819627229f3ab7	reader-122	reader	re-rated	TrustToken copy not run by the TRU proxy: supply 0, but the constructor-set owner (no code) can still mint (simulated), so dormant; delegateBySig ECDSA only with direct delegate twin: INFORMATIONAL notice. Author first proposed removal; redrafted after two refuter objections; third refuter agrees
+2026-12-15T13:10:14Z	signed-shortcut-lost|0xbf79cc7dbbc25cbd79138c0bd4819627229f3ab7	reader-122	reopen		card check did not accept the drafted card; settling as a question
+2026-12-15T13:10:16Z	signed-shortcut-lost|0xbf79cc7dbbc25cbd79138c0bd4819627229f3ab7	reader-122	reader	question	for the lead: TrustToken copy, never run by the TRU proxy 0x4c19596f (which went from 0x4b4e straight to 0x0955 at block 11,820,489); supply 0, holds nothing, no dependents. Author first: not affected, unused implementation. Two refuters and the redrafted card: dormant INFORMATIONAL notice, because the owner set by the constructor (slot 5, an account without code) can still mint here (simulated) and delegateBySig is ECDSA only. The card check did not accept the drafted card. Lead to rule between removal and a dormant notice; the TRU proxy 0x4c19596f has no row.
+2026-12-15T13:10:24Z	signed-shortcut-lost|0xc0b3799d31875cbae5450528663a3d205d62ac0f	reader-122	take		
+2026-12-15T13:10:24Z	signed-shortcut-lost|0xc10808d59e597ea7336896691762efbced1ddd82	reader-122	take		
+2026-12-15T13:12:03Z	signed-shortcut-lost|0xc10808d59e597ea7336896691762efbced1ddd82	a-c10808d5	author	finding	confirmed INFORMATIONAL PQ-19 as usdtstyletoken-c10808d5-signed-shortcut-lost
+2026-12-15T13:13:09Z	signed-shortcut-lost|0xc0b3799d31875cbae5450528663a3d205d62ac0f	a-c0b3799d	author	not-affected	not-affected
+2026-12-15T13:13:22Z	signed-shortcut-lost|0xc10808d59e597ea7336896691762efbced1ddd82	r-c10808d5	refuter	agree	
+2026-12-15T13:13:56Z	signed-shortcut-lost|0xc10808d59e597ea7336896691762efbced1ddd82	reader-122	reader	re-rated	USDTStyleToken (on-chain 'USD Token'): OZ ERC20Permit ECDSA only, direct approve stays; 100M supply held by its owner (no code); card names no Tether project: INFORMATIONAL notice, refuter agrees
+2026-12-15T13:14:57Z	signed-shortcut-lost|0xc0b3799d31875cbae5450528663a3d205d62ac0f	r-c0b3799d	refuter	agree	
+2026-12-15T13:16:02Z	signed-shortcut-lost|0xc0b3799d31875cbae5450528663a3d205d62ac0f	r-c0b3799d-2	refuter	agree	
+2026-12-15T13:16:10Z	signed-shortcut-lost|0xc0b3799d31875cbae5450528663a3d205d62ac0f	reader-122	reader	removed	Retired Sturdy ATokenForCollateral implementation: revision 1 initialized as placeholder 'sToken', no underlying, supply 0; only the pool mints and none of its 11 aToken proxies runs it (8 run 0x603036fc, 3 run 0x8a128385). Proxies 0xe134e3fb, 0x1593bf90, 0x07306524 have no row: lead. Two refuters agree
+2026-12-15T13:16:16Z	signed-shortcut-lost|0xc19a8f1ac0a759d957397f152c5a0c728a537875	reader-122	take		
+2026-12-15T13:16:16Z	signed-shortcut-lost|0xc248d1ea863fdd815df60248f1358dee6e771ec7	reader-122	take		
+2026-12-15T13:17:36Z	signed-shortcut-lost|0xc19a8f1ac0a759d957397f152c5a0c728a537875	a-c19a8f1a	author	not-affected	not-affected
+2026-12-15T13:17:45Z	signed-shortcut-lost|0xc248d1ea863fdd815df60248f1358dee6e771ec7	a-c248d1ea	author	finding	candidate INFORMATIONAL PQ-19 as tether-usd-coin-wrapped-c248d1ea-signed-shortcut-lost
+2026-12-15T13:19:30Z	signed-shortcut-lost|0xc248d1ea863fdd815df60248f1358dee6e771ec7	r-c248d1ea	refuter	agree	
+2026-12-15T13:19:45Z	signed-shortcut-lost|0xc19a8f1ac0a759d957397f152c5a0c728a537875	r-c19a8f1a	refuter	agree	
+2026-12-15T13:20:03Z	signed-shortcut-lost|0xc248d1ea863fdd815df60248f1358dee6e771ec7	a-c248d1ea	author	finding	confirmed INFORMATIONAL PQ-19 as tether-usd-coin-wrapped-c248d1ea-signed-shortcut-lost
+2026-12-15T13:21:05Z	signed-shortcut-lost|0xc19a8f1ac0a759d957397f152c5a0c728a537875	r-c19a8f1a-2	refuter	agree	
+2026-12-15T13:21:08Z	signed-shortcut-lost|0xc248d1ea863fdd815df60248f1358dee6e771ec7	r-c248d1ea-2	refuter	agree	
+2026-12-15T13:21:15Z	signed-shortcut-lost|0xc19a8f1ac0a759d957397f152c5a0c728a537875	reader-122	reader	removed	Token_v5 UUPS implementation: initializers disabled, supply 0, no roles, upgradeToAndCall refused outside a proxy; run by proxy 0xffbef7b0 (dopawing WING, supply 1e30), which gets its own row. Two refuters agree
+2026-12-15T13:21:21Z	signed-shortcut-lost|0xc248d1ea863fdd815df60248f1358dee6e771ec7	reader-122	reader	re-rated	OZ v5 permit token (on-chain 'Tether USD Coin Wrapped'), ECDSA-only permit, direct approve; 1e9 supply held by accounts other than the owner (largest ~74%); card revised to close the holders question; refuter agrees: INFORMATIONAL notice
+2026-12-15T13:23:54Z	signed-shortcut-lost|0xc2743b0b901edaa8ccd1a09914449a797e1079f1	reader-122	take		
+2026-12-15T13:23:54Z	signed-shortcut-lost|0xc2dc257f6533fa18954e12f8aadcf498d6c569cb	reader-122	take		
+2026-12-15T13:25:08Z	signed-shortcut-lost|0xc2743b0b901edaa8ccd1a09914449a797e1079f1	a-c2743b0b	author	not-affected	not-affected
+2026-12-15T13:25:11Z	signed-shortcut-lost|0xc2dc257f6533fa18954e12f8aadcf498d6c569cb	a-c2dc257f	author	not-affected	not-affected
+2026-12-15T13:26:11Z	signed-shortcut-lost|0xc2743b0b901edaa8ccd1a09914449a797e1079f1	r-c2743b0b	refuter	agree	
+2026-12-15T13:26:27Z	signed-shortcut-lost|0xc2dc257f6533fa18954e12f8aadcf498d6c569cb	r-c2dc257f	refuter	agree	
+2026-12-15T13:27:05Z	signed-shortcut-lost|0xc2743b0b901edaa8ccd1a09914449a797e1079f1	r-c2743b0b-2	refuter	agree	
+2026-12-15T13:27:14Z	signed-shortcut-lost|0xc2743b0b901edaa8ccd1a09914449a797e1079f1	reader-122	reader	removed	FxMintTicket721 has no signed path: no permit, nonces, DOMAIN_SEPARATOR or isValidSignature selector and no call to the ecrecover precompile; solmate ERC20 is compiled in only for SafeTransferLib. Uninitialized implementation (owner, genArt721 zero, supply 0). Two refuters agree
+2026-12-15T13:27:20Z	signed-shortcut-lost|0xc33223b685117679097a54aa85d07f35b8a01878	reader-122	take		
+2026-12-15T13:27:20Z	signed-shortcut-lost|0xc34e7ff8c4a87ba000bcd46d59d1fdc1ded2f1f6	reader-122	take		
+2026-12-15T13:27:24Z	signed-shortcut-lost|0xc2dc257f6533fa18954e12f8aadcf498d6c569cb	r-c2dc257f-2	refuter	agree	
+2026-12-15T13:27:46Z	signed-shortcut-lost|0xc2dc257f6533fa18954e12f8aadcf498d6c569cb	reader-122	reader	removed	Next Pro Vista UUPS implementation: initializers disabled, supply 0, owner zero, upgradeToAndCall proxy-only; run by proxy 0xed5a617f (381,654,729 NPV), which gets its own row. Two refuters agree
+2026-12-15T13:29:49Z	signed-shortcut-lost|0xc34e7ff8c4a87ba000bcd46d59d1fdc1ded2f1f6	a-c34e7ff8	author	finding	confirmed INFORMATIONAL PQ-19 as ringsubmitter-c34e7ff8-signed-shortcut-lost
+2026-12-15T13:29:59Z	signed-shortcut-lost|0xc33223b685117679097a54aa85d07f35b8a01878	a-c33223b6	author	finding	confirmed INFORMATIONAL PQ-19 as nftfactoryerc721-c33223b6-signed-shortcut-lost
+2026-12-15T13:31:42Z	signed-shortcut-lost|0xc33223b685117679097a54aa85d07f35b8a01878	r-c33223b6	refuter	agree	
+2026-12-15T13:31:53Z	signed-shortcut-lost|0xc33223b685117679097a54aa85d07f35b8a01878	reader-122	reader	re-rated	NFTFactoryERC721: ECDSA-only relay reaches only pause/unpause (pauser role); pause blocks all transfers, so in scope; pausers can call directly; 61 of 10,800 minted, minting open: INFORMATIONAL notice, refuter agrees
+2026-12-15T13:31:55Z	signed-shortcut-lost|0xc34e7ff8c4a87ba000bcd46d59d1fdc1ded2f1f6	r-c34e7ff8	refuter	agree	
+2026-12-15T13:32:44Z	signed-shortcut-lost|0xc34e7ff8c4a87ba000bcd46d59d1fdc1ded2f1f6	reader-122	reader	re-rated	Loopring v2 RingSubmitter: order signatures ECDSA only, checked in the same submitRings call; unsigned order registry and order book paths remain; never settled a ring but still authorized by the live trade delegate: dormant INFORMATIONAL notice, refuter agrees
+2026-12-15T13:33:58Z	signed-shortcut-lost|0xc36af40cd880a7e91e2f69a9f10fa79925f96a54	reader-122	take		
+2026-12-15T13:33:58Z	signed-shortcut-lost|0xc49d81bfaee0d46f68e49b8e98b65f0e4af4d381	reader-122	take		
+2026-12-15T13:35:38Z	signed-shortcut-lost|0xc49d81bfaee0d46f68e49b8e98b65f0e4af4d381	a-c49d81bf	author	not-affected	not-affected
+2026-12-15T13:36:08Z	signed-shortcut-lost|0xc36af40cd880a7e91e2f69a9f10fa79925f96a54	a-c36af40c	author	not-affected	not-affected
+2026-12-15T13:36:59Z	signed-shortcut-lost|0xc49d81bfaee0d46f68e49b8e98b65f0e4af4d381	r-c49d81bf	refuter	agree	
+2026-12-15T13:37:37Z	signed-shortcut-lost|0xc36af40cd880a7e91e2f69a9f10fa79925f96a54	r-c36af40c	refuter	agree	
+2026-12-15T13:38:21Z	signed-shortcut-lost|0xc49d81bfaee0d46f68e49b8e98b65f0e4af4d381	r-c49d81bf-2	refuter	agree	
+2026-12-15T13:38:30Z	signed-shortcut-lost|0xc49d81bfaee0d46f68e49b8e98b65f0e4af4d381	reader-122	reader	removed	Retired RipioCoin implementation, never initialized here (slot 0 zero, no name, supply 0); the Ripio proxy 0xed025a9f ran it until block 25,926,933 and now runs RipioCoinV2 0x7174a7c1 (card ripiocoinv2-ed025a9f); no upgrade path in this code. Two refuters agree
+2026-12-15T13:38:37Z	signed-shortcut-lost|0xc4d6a78a265e656af202ef265863828b8053f016	reader-122	take		
+2026-12-15T13:38:37Z	signed-shortcut-lost|0xc5488e76eb5d4a1ac3155a8cb475c4d1e3d2dff6	reader-122	take		
+2026-12-15T13:39:29Z	signed-shortcut-lost|0xc36af40cd880a7e91e2f69a9f10fa79925f96a54	r-c36af40c-2	refuter	agree	
+2026-12-15T13:39:38Z	signed-shortcut-lost|0xc36af40cd880a7e91e2f69a9f10fa79925f96a54	reader-122	reader	removed	Retired implementation of Element's fork of the 0x BasicERC721Orders feature: Element's proxy 0x20f780a9 routed its fills here only from block 15,794,019 to 17,073,071 and now routes them to 0x2ae128cc (its own row); the 0x Exchange Proxy routes none; a direct call can move nothing (per-order fill needs delegatecall, no approvals to this address). Two refuters agree
+2026-12-15T13:39:52Z	signed-shortcut-lost|0xc5488e76eb5d4a1ac3155a8cb475c4d1e3d2dff6	a-c5488e76	author	not-affected	not-affected
+2026-12-15T13:39:54Z	signed-shortcut-lost|0xc4d6a78a265e656af202ef265863828b8053f016	a-c4d6a78a	author	not-affected	not-affected
+2026-12-15T13:40:51Z	signed-shortcut-lost|0xc5488e76eb5d4a1ac3155a8cb475c4d1e3d2dff6	r-c5488e76	refuter	agree	
+2026-12-15T13:41:01Z	signed-shortcut-lost|0xc4d6a78a265e656af202ef265863828b8053f016	r-c4d6a78a	refuter	agree	
+2026-12-15T13:41:55Z	signed-shortcut-lost|0xc5488e76eb5d4a1ac3155a8cb475c4d1e3d2dff6	r-c5488e76-2	refuter	agree	
+2026-12-15T13:42:04Z	signed-shortcut-lost|0xc5488e76eb5d4a1ac3155a8cb475c4d1e3d2dff6	reader-122	reader	removed	SdaBondStakeDepository (bond44.sol) inherits only Ownable; the file's only ecrecover is in an abstract ERC20Permit it does not inherit; runtime has no permit, nonces or ERC-1271 selector, no call to precompile 0x01, and no function takes a signature. Two refuters agree
+2026-12-15T13:42:11Z	signed-shortcut-lost|0xc618fd993bfb9d43bf055b7a2cc00e0361178c64	reader-122	take		
+2026-12-15T13:42:11Z	signed-shortcut-lost|0xc6493007b7955a27c441800e512c086511f9d709	reader-122	take		
+2026-12-15T13:42:32Z	signed-shortcut-lost|0xc4d6a78a265e656af202ef265863828b8053f016	r-c4d6a78a-2	refuter	agree	
+2026-12-15T13:42:47Z	signed-shortcut-lost|0xbe4ce09ec7ae29175497c80cb57445a9da9aa6e7	reader-122	file	removed	findings/voteserc20lockablev1-be4ce09e-signed-shortcut-lost.md
+2026-12-15T13:42:47Z	signed-shortcut-lost|0xbfafbfed999933ca9f0a15f4c8519c3e564cdb03	reader-122	file	re-rated	findings/fcstoken-bfafbfed-signed-shortcut-lost.md
+2026-12-15T13:42:47Z	signed-shortcut-lost|0xc0b3799d31875cbae5450528663a3d205d62ac0f	reader-122	file	removed	findings/atokenforcollateral-c0b3799d-signed-shortcut-lost.md
+2026-12-15T13:42:47Z	signed-shortcut-lost|0xc10808d59e597ea7336896691762efbced1ddd82	reader-122	file	re-rated	findings/usdtstyletoken-c10808d5-signed-shortcut-lost.md
+2026-12-15T13:42:47Z	signed-shortcut-lost|0xc19a8f1ac0a759d957397f152c5a0c728a537875	reader-122	file	removed	findings/token-v5-c19a8f1a-signed-shortcut-lost.md
+2026-12-15T13:42:47Z	signed-shortcut-lost|0xc248d1ea863fdd815df60248f1358dee6e771ec7	reader-122	file	re-rated	findings/tether-usd-coin-wrapped-c248d1ea-signed-shortcut-lost.md
+2026-12-15T13:42:47Z	signed-shortcut-lost|0xc2743b0b901edaa8ccd1a09914449a797e1079f1	reader-122	file	removed	
+2026-12-15T13:42:47Z	signed-shortcut-lost|0xc2dc257f6533fa18954e12f8aadcf498d6c569cb	reader-122	file	removed	findings/nextprovista-c2dc257f-signed-shortcut-lost.md
+2026-12-15T13:42:47Z	signed-shortcut-lost|0xc33223b685117679097a54aa85d07f35b8a01878	reader-122	file	re-rated	findings/nftfactoryerc721-c33223b6-signed-shortcut-lost.md
+2026-12-15T13:42:47Z	signed-shortcut-lost|0xc34e7ff8c4a87ba000bcd46d59d1fdc1ded2f1f6	reader-122	file	re-rated	findings/ringsubmitter-c34e7ff8-signed-shortcut-lost.md
+2026-12-15T13:42:47Z	signed-shortcut-lost|0xc36af40cd880a7e91e2f69a9f10fa79925f96a54	reader-122	file	removed	findings/basicerc721ordersfeature-c36af40c-signed-shortcut-lost.md
+2026-12-15T13:42:47Z	signed-shortcut-lost|0xc49d81bfaee0d46f68e49b8e98b65f0e4af4d381	reader-122	file	removed	findings/ripiocoin-c49d81bf-signed-shortcut-lost.md
+2026-12-15T13:42:47Z	signed-shortcut-lost|0xc5488e76eb5d4a1ac3155a8cb475c4d1e3d2dff6	reader-122	file	removed	
+2026-12-15T13:43:09Z	signed-shortcut-lost|0xc4d6a78a265e656af202ef265863828b8053f016	reader-122	reader	removed	Retired dCULT implementation, never initialized here (slot 0, owner, supply, poolLength zero); the dCULT proxy 0x2d77b594 ran it until block 14,230,524 and now runs 0x07885ac3 (its own card; proxy owner zero). Two refuters agree
+2026-12-15T13:43:12Z	signed-shortcut-lost|0xc4d6a78a265e656af202ef265863828b8053f016	reader-122	file	removed	findings/dcult-c4d6a78a-signed-shortcut-lost.md
+2026-12-15T13:43:24Z	signed-shortcut-lost|0xffbef7b0cd76a1ce9cfbceebe59cf3b1deaa80dc	reader-122	add		UUPS proxy whose EIP-1967 implementation slot points at Token_v5 0xc19a8f1a (removed: implementation never used alone); initialized, dopawing WING, supply 1e30 base units
+2026-12-15T13:43:26Z	signed-shortcut-lost|0xed5a617f1f513dcaa7e81279ef9c5c450a8466ec	reader-122	add		UUPS proxy whose EIP-1967 implementation slot points at Next Pro Vista 0xc2dc257f (removed: implementation never used alone); supply 381,654,729 NPV, owner 0x46cAAb92, has permit and delegateBySig
