@@ -1,0 +1,59 @@
+{
+ "cold_read": {
+  "what_is_wrong": "The uBTC bridge proxy accepts mints and burns only with ECDSA signatures of a threshold of its executor set; an executor whose account gets real code can no longer sign.",
+  "how_bad": "A notice (INFORMATIONAL): nothing breaks unless an executor migrates; no token is registered, so the bridge is dormant until the admin adds one.",
+  "whose_money": "None today: the proxy holds $0 and its uBTC token has no supply.",
+  "what_can_the_team_do": "Have the current executors sign a new executor set with updateExecutors at least 1.5 days before an executor moves to real code; the admin can also upgrade."
+ },
+ "parts": [
+  {"part": "what-1", "holds": true, "why": "AtomicMintContract.sol 68-90 and 132-146: executeMint/executeBurn call _checkMultiSignatures (Permissions.sol 245-301: ecrecover per executor, membership, threshold); getActiveExecutors gives 3 executors, threshold 2", "checks": ["r-exec", "r-ecdsa"]},
+  {"part": "what-2", "holds": true, "why": "Permissions.sol 300 requires signer == ecrecover(...); no code-size branch nor ERC-1271 call; under the change a coded account's signature reverts, a 7702 delegation still recovers; the other two still meet threshold 2", "checks": ["r-ecdsa", "r-no1271"]},
+  {"part": "what-3", "holds": true, "why": "getSupportedTokens is empty at the block; _tokenFrom (ReqHelpers.sol 168) reverts on an unset index; addToken/createToken are onlyAdmin, admin is an EOA with nonce 237", "checks": ["r-tokens", "r-admin-code", "r-admin-nonce"]},
+  {"part": "evidence-1", "holds": true, "why": "Same lines as what-1; threshold 2 read on chain", "checks": ["r-exec", "r-ecdsa"]},
+  {"part": "evidence-2", "holds": true, "why": "Permissions.sol 180-212: updateExecutors checked by _checkMultiSignatures of the current set, activeSince bounded by 36 hours and 5 days (lines 187-188); _authorizeUpgrade is onlyAdmin (AtomicMintContract.sol 27)", "checks": ["r-delay", "r-delay5"]},
+  {"part": "title", "holds": true, "why": "BRIDGE_CHANNEL is \"uBTC Bridge\" (ReqHelpers.sol 46); token 0x160025ea symbol uBTC, minter this proxy", "checks": ["r-symbol"]},
+  {"part": "justification", "holds": true, "why": "Nothing fails with nobody migrating: ecrecover via Solidity with all gas forwarded, no fixed gas; a new set can be signed in advance", "checks": ["r-ecdsa"]},
+  {"part": "severity", "holds": true, "why": "Migration notice: breaks only if an executor moves its own account to code; INFORMATIONAL by the rubric", "checks": []},
+  {"part": "pattern", "holds": true, "why": "PQ-17 rotate-signer-before-migrating: a stored signer set checked with ecrecover, rotatable", "checks": []},
+  {"part": "action", "holds": true, "why": "The old set stays valid until the new set's activeSince (> now + 36h), so rotation must be signed 1.5 days ahead; addressed to the team, which holds the threshold", "checks": ["r-delay"]},
+  {"part": "whose", "holds": true, "why": "Holds $0 and the uBTC token has zero supply; nothing to describe", "checks": ["r-eth"]},
+  {"part": "facts", "holds": true, "why": "getAdmin() returns 0x000039dd…e1e1 through the proxy; it is an EOA with 237 transactions", "checks": ["r-admin", "r-admin-code"]}
+ ],
+ "attempts": {
+  "erc1271": {"result": "tried-holds", "note": "No isValidSignature selector in the implementation's code; __checkSignature has only ecrecover", "checks": ["r-no1271"]},
+  "unused-implementation": {"result": "does-not-apply", "note": "The card is about the EIP-1967 proxy 0xcbabb568 that is initialized (executors set); the implementation is not the card's address"},
+  "key-state": {"result": "tried-holds", "note": "All three executors have no code at the block; two have nonce 0, presumed live keys per the rules; the code checks exactly these stored addresses", "checks": ["r-exec", "r-e1", "r-e2", "r-e3"]},
+  "setter": {"result": "tried-holds", "note": "updateExecutors installs a new set (lines 196-211) under current-set signatures; the admin that can upgrade is a live EOA", "checks": ["r-delay", "r-admin-code", "r-admin-nonce"]},
+  "path-closed": {"result": "tried-holds", "note": "No token registered, but the live admin can addToken/createToken, so the path is dormant, not closed; the card states the dormancy", "checks": ["r-tokens", "r-admin-nonce"]},
+  "direct-path": {"result": "tried-holds", "note": "mint happens only in executeMint after _checkMultiSignatures; no admin mint function in AtomicMintContract.sol", "checks": ["r-mintpath"]},
+  "rechecked-later": {"result": "tried-holds", "note": "With no token registered every executeMint/executeBurn reverts in _tokenFrom, so no signed request is pending that a migration could void", "checks": ["r-tokens"]},
+  "taken-back": {"result": "does-not-apply", "note": "The card is a notice, not a rated PQ-15 finding"},
+  "wrong-code": {"result": "tried-holds", "note": "The proxy's EIP-1967 slot names 0x18bc68fc, whose verified source is the one read", "checks": ["r-impl"]},
+  "value-whose": {"result": "tried-holds", "note": "The proxy holds 0 ETH and the token it mints has 0 supply; one copy only (copies_at_block lists only this proxy)", "checks": ["r-eth", "r-supply"]},
+  "children": {"result": "tried-holds", "note": "The child token MintableERC20 only mints/burns for its minter, this proxy; the signature check is here", "checks": ["r-minter"]},
+  "gas": {"result": "does-not-apply", "note": "Not a gas finding; ecrecover is called by Solidity with all gas forwarded"},
+  "breaks-by-itself": {"result": "tried-holds", "note": "No fixed gas and no coded executor today; nothing fails with nobody migrating", "checks": ["r-e1", "r-e2", "r-e3"]}
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {"id": "r-exec", "call": "0xcbabb5687a96bd5b5dd99243c47fc1b65ac5675a", "fn": "getActiveExecutors()(address[],uint256,uint256,uint256)", "is": [["0xf860b08ca3ee77c6c9ef5a08aa7636aa37963153", "0x8f3c6735152074e4ce2b31bba8b48f128998d76d", "0xc7f261b3660ce3d052f27a55f8c81dc67d841ed2"], 2, 1, 0], "says": "three executors, threshold two"},
+  {"id": "r-ecdsa", "source": "0x18bc68fc6037bf46c197f4ea44e0c0fb5177e773", "file": "contracts/Permissions.sol", "line": 300, "has": "require(signer == ecrecover(digest, v, r, s), \"Invalid signature\");", "says": "each executor's signature is recovered with ecrecover only"},
+  {"id": "r-no1271", "bytecode": "0x18bc68fc6037bf46c197f4ea44e0c0fb5177e773", "has": "1626ba7e", "absent": true, "says": "no ERC-1271 selector in the implementation"},
+  {"id": "r-tokens", "call": "0xcbabb5687a96bd5b5dd99243c47fc1b65ac5675a", "fn": "getSupportedTokens()(address[],uint8[],uint8[])", "is": [[], [], []], "says": "no token registered"},
+  {"id": "r-admin", "call": "0xcbabb5687a96bd5b5dd99243c47fc1b65ac5675a", "fn": "getAdmin()(address)", "is": "0x000039ddcf1f63cf3555e62a8d32a11bd1e7e1e1", "says": "the admin"},
+  {"id": "r-admin-code", "code": "0x000039ddcf1f63cf3555e62a8d32a11bd1e7e1e1", "is": "empty", "says": "the admin is an EOA"},
+  {"id": "r-admin-nonce", "nonce": "0x000039ddcf1f63cf3555e62a8d32a11bd1e7e1e1", "is": 237, "says": "the admin has sent transactions"},
+  {"id": "r-delay", "source": "0x18bc68fc6037bf46c197f4ea44e0c0fb5177e773", "file": "contracts/Permissions.sol", "line": 187, "has": "require(activeSince > block.timestamp + 36 hours", "says": "a new set is active no sooner than 36 hours later"},
+  {"id": "r-delay5", "source": "0x18bc68fc6037bf46c197f4ea44e0c0fb5177e773", "file": "contracts/Permissions.sol", "line": 188, "has": "require(activeSince < block.timestamp + 5 days", "says": "and within 5 days"},
+  {"id": "r-symbol", "call": "0x160025ea66a26eca9ea4042b22f618381fcb86cb", "fn": "symbol()(string)", "is": "uBTC", "says": "the bridge's token is uBTC"},
+  {"id": "r-minter", "call": "0x160025ea66a26eca9ea4042b22f618381fcb86cb", "fn": "minter()(address)", "is": "0xcbabb5687a96bd5b5dd99243c47fc1b65ac5675a", "says": "the token's minter is this proxy"},
+  {"id": "r-supply", "call": "0x160025ea66a26eca9ea4042b22f618381fcb86cb", "fn": "totalSupply()(uint256)", "is": 0, "says": "uBTC has no supply"},
+  {"id": "r-eth", "call": "0xca11bde05977b3631167028862be2a173976ca11", "fn": "getEthBalance(address)(uint256)", "args": ["0xcbabb5687a96bd5b5dd99243c47fc1b65ac5675a"], "is": 0, "says": "the proxy holds no ETH"},
+  {"id": "r-impl", "storage": "0xcbabb5687a96bd5b5dd99243c47fc1b65ac5675a", "slot": "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc", "is": "0x00000000000000000000000018bc68fc6037bf46c197f4ea44e0c0fb5177e773", "says": "the proxy runs 0x18bc68fc"},
+  {"id": "r-mintpath", "source": "0x18bc68fc6037bf46c197f4ea44e0c0fb5177e773", "file": "contracts/mint/AtomicMintContract.sol", "line": 73, "has": "_checkMultiSignatures(digest, r, yParityAndS, executors, exeIndex);", "says": "executeMint checks the executors' signatures before minting"},
+  {"id": "r-e1", "code": "0xf860b08ca3ee77c6c9ef5a08aa7636aa37963153", "is": "empty", "says": "executor 1 has no code"},
+  {"id": "r-e2", "code": "0x8f3c6735152074e4ce2b31bba8b48f128998d76d", "is": "empty", "says": "executor 2 has no code"},
+  {"id": "r-e3", "code": "0xc7f261b3660ce3d052f27a55f8c81dc67d841ed2", "is": "empty", "says": "executor 3 has no code"}
+ ]
+}

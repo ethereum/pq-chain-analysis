@@ -1,0 +1,40 @@
+{
+ "verdict": "finding",
+ "pattern": "PQ-17",
+ "issue": "rotate-signer-before-migrating",
+ "severity": "INFORMATIONAL",
+ "impact": "liveness",
+ "evidence_level": "source",
+ "title": "EDCX NFT minting stops if its platform signer moves to real code",
+ "justification": {"text": "Nothing breaks unless the platform signer moves to real code, and the owner can replace that key first.", "checks": ["ecdsa", "compare", "rotate", "owner", "owner-eoa"]},
+ "whose": null,
+ "action": {"text": "Replace the minting signer with setSigner before moving the signer's account to real code.", "checks": ["rotate", "owner", "platform"]},
+ "what": [
+  {"text": "EDCX NFT mints a token to the caller only with a signature from the platform's stored signer key, recovered with ECDSA.", "checks": ["ecdsa", "compare", "platform", "signer"]},
+  {"text": "If that key's account moves to real code, every mint fails; an EIP-7702 delegation keeps working.", "checks": ["ecdsa", "compare"]},
+  {"text": "The owner can replace the key.", "checks": ["rotate", "owner"]}
+ ],
+ "evidence": [
+  {"text": "[mint](https://etherscan.io/address/0x2fec7febed2868fe005ba616f2a3f9154fc16e85#code) recovers the signature with ECDSA and requires the result to equal the stored signer.", "checks": ["ecdsa", "compare"]},
+  {"text": "[setSigner](https://etherscan.io/address/0x2fec7febed2868fe005ba616f2a3f9154fc16e85#code) lets the owner, an account without code, install a new signer.", "checks": ["rotate", "owner", "owner-eoa"]}
+ ],
+ "mechanism": "mint (EDCXNFT.sol, lines 49-76) hashes tokenId, tokenURI, msg.sender and a nonce, recovers the signer with OpenZeppelin ECDSA.recover (line 65) and requires it to equal the stored signer (line 66), then marks the nonce used and mints to the caller. There is no other mint path and no ERC-1271 branch. setSigner (lines 82-87, onlyOwner) replaces the stored signer with any non-zero address. At the block the signer is 0xd6f812c3971f510878a8d476de92bf8e3b65866b, an account without code that has never sent a transaction (it signs off-chain for the platform backend, per the comments at lines 15 and 23), and the owner is 0x9d46b73efcbd97629bb8933385455d3a19afb423, an account without code.",
+ "ruled_out": [
+  "an ERC-1271 path for a signer with code: mint uses ECDSA.recover only (line 65), no SignatureChecker.",
+  "a path that breaks without anyone migrating: setSigner is a direct owner call with no signature, and no gas amount is fixed for the recovery.",
+  "an owner mint without a signature: the contract has none; minting needs the signer.",
+  "copies: the row names 3 addresses with this code, but copies_at_block.tsv lists none for this address; they were not checked and need rows of their own.",
+  "a changed signer: signer() returns the same address at deployment block 25,409,830 and at the block, and the owner's nonce is 3 at both."
+ ],
+ "questions": [],
+ "checks": [
+  {"id": "ecdsa", "source": "0x2fec7febed2868fe005ba616f2a3f9154fc16e85", "file": "contracts/EDCXNFT.sol", "line": 65, "has": "address recoveredSigner = ethSignedHash.recover(signature);", "says": "mint recovers the signer with ECDSA"},
+  {"id": "compare", "source": "0x2fec7febed2868fe005ba616f2a3f9154fc16e85", "file": "contracts/EDCXNFT.sol", "line": 66, "has": "require(recoveredSigner == signer, \"Invalid signature\");", "says": "the recovered address must equal the stored signer"},
+  {"id": "rotate", "source": "0x2fec7febed2868fe005ba616f2a3f9154fc16e85", "file": "contracts/EDCXNFT.sol", "lines": [82, 85], "has": "function setSigner(address newSigner) external onlyOwner {", "says": "the owner can replace the stored signer"},
+  {"id": "platform", "source": "0x2fec7febed2868fe005ba616f2a3f9154fc16e85", "file": "contracts/EDCXNFT.sol", "line": 23, "has": "平台签名地址", "says": "the source describes the signer as the platform's signing address"},
+  {"id": "signer", "call": "0x2fec7febed2868fe005ba616f2a3f9154fc16e85", "fn": "signer()(address)", "is": "0xd6f812c3971f510878a8d476de92bf8e3b65866b", "says": "the stored signer at the block"},
+  {"id": "signer-eoa", "code": "0xd6f812c3971f510878a8d476de92bf8e3b65866b", "is": "empty", "says": "the signer's account has no code at the block"},
+  {"id": "owner", "call": "0x2fec7febed2868fe005ba616f2a3f9154fc16e85", "fn": "owner()(address)", "is": "0x9d46b73efcbd97629bb8933385455d3a19afb423", "says": "the owner that can call setSigner"},
+  {"id": "owner-eoa", "code": "0x9d46b73efcbd97629bb8933385455d3a19afb423", "is": "empty", "says": "the owner's account has no code at the block"}
+ ]
+}

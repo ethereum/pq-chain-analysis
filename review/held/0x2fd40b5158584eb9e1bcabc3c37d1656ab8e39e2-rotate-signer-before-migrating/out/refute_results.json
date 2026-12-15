@@ -1,0 +1,68 @@
+[
+ {
+  "id": "no-1271",
+  "says": "the ERC-1271 selector is not in the code",
+  "status": "ok",
+  "found": "absent in 12,449 bytes"
+ },
+ {
+  "id": "role-line",
+  "says": "buyTokens requires the recovered address to hold SIGNER_ROLE",
+  "status": "ok",
+  "found": "contracts/transactors/store/ERC721ATransactor.sol lines 72-72: require(hasRole(SIGNER_ROLE, signer), \"!signer\");"
+ },
+ {
+  "id": "zero-revert",
+  "says": "a zero recovery is turned into an InvalidSignature error, which recover reverts on",
+  "status": "ok",
+  "found": "@openzeppelin/contracts/utils/cryptography/ECDSA.sol lines 158-158: if (signer == address(0)) {"
+ },
+ {
+  "id": "paused",
+  "says": "the store is paused at the block",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "unpause-line",
+  "says": "configurators can lift the pause",
+  "status": "ok",
+  "found": "contracts/transactors/BaseTransactor.sol lines 83-83: function unpause() external onlyRole(CONFIGURATOR_ROLE) {"
+ },
+ {
+  "id": "addnft-line",
+  "says": "configurators can allow NFTs again",
+  "status": "ok",
+  "found": "contracts/transactors/store/ERC721ATransactor.sol lines 106-106: function addNFT(address[] calldata nftList) external onlyRole(CONFIGURATOR_ROLE) {"
+ },
+ {
+  "id": "cfg-count",
+  "says": "two configurators",
+  "status": "ok",
+  "found": "2"
+ },
+ {
+  "id": "cfg1-live",
+  "says": "the second configurator has sent transactions",
+  "status": "ok",
+  "found": "48"
+ },
+ {
+  "id": "signer-nocode",
+  "says": "the signer account has no code at the block",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "signer-nonce",
+  "says": "the signer has never sent a transaction, so it is presumed live",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "multisig",
+  "says": "sale proceeds go to the admin Safe",
+  "status": "ok",
+  "found": "0x0cd04045962b2d7377313fe2a5553a6e8b6afd3a"
+ }
+]

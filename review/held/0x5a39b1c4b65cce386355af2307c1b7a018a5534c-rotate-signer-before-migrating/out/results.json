@@ -1,0 +1,128 @@
+[
+ {
+  "id": "recover",
+  "says": "the cancel approval is recovered with ECDSA and must come from the owner",
+  "status": "ok",
+  "found": "contracts/LibesEntryV2.sol lines 73-73: require(messageHash.recover(signature) == owner(), 'INVALID SIGNATURE');"
+ },
+ {
+  "id": "cancel",
+  "says": "cancel runs the owner signature check",
+  "status": "ok",
+  "found": "contracts/LibesEntryV2.sol lines 171-171: ) external verifySignature(nonce, _entryId, signature) {"
+ },
+ {
+  "id": "finished",
+  "says": "cancel works only while the entry's tournament has not ended",
+  "status": "ok",
+  "found": "contracts/LibesEntryV2.sol lines 176-176: require(tournaments[entryer[_entryId]._TournamentId].status != true, 'THE TOURNAMENT IS FINISHED YET');"
+ },
+ {
+  "id": "admincancel",
+  "says": "adminCancel unlocks tokens for the owner or an operator without a signature",
+  "status": "ok",
+  "found": "contracts/LibesEntryV2.sol lines 188-193: function adminCancel( uint256[] memory _listToken ) external operatorOrOwner { // Unlock nft for user NFTEntry(nftEntryA"
+ },
+ {
+  "id": "transfer",
+  "says": "the owner can hand ownership to another address",
+  "status": "ok",
+  "found": "contracts/interfaces/OwnerUpgradeable.sol lines 74-74: function transferOwnership(address newOwner) public virtual onlyOwner {"
+ },
+ {
+  "id": "owner",
+  "says": "the owner whose signature cancel requires",
+  "status": "ok",
+  "found": "0xf7a89bedad38780ad784bd1e0dbdf520382992f9"
+ },
+ {
+  "id": "ownerkey",
+  "says": "the owner account has no code at the block",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "ownernonce",
+  "says": "the owner key has sent 65 transactions, so it is in use",
+  "status": "ok",
+  "found": "65"
+ },
+ {
+  "id": "count",
+  "says": "the entry counter is 6",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000006"
+ },
+ {
+  "id": "e1",
+  "says": "entry 1 is in tournament 1",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000001"
+ },
+ {
+  "id": "e2",
+  "says": "entry 2 is in tournament 1",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000001"
+ },
+ {
+  "id": "e3",
+  "says": "entry 3 is in tournament 1",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000001"
+ },
+ {
+  "id": "e4",
+  "says": "entry 4 is in tournament 1",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000001"
+ },
+ {
+  "id": "e5",
+  "says": "entry 5 is in tournament 2",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000002"
+ },
+ {
+  "id": "e6",
+  "says": "entry 6 is in tournament 23",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000017"
+ },
+ {
+  "id": "t1",
+  "says": "tournament 1 has ended",
+  "status": "ok",
+  "found": "1, Libes  League season4 \u3010DAY1\u3011, True"
+ },
+ {
+  "id": "t2",
+  "says": "tournament 2 has ended",
+  "status": "ok",
+  "found": "2, Libes  League season4 \u3010DAY2\u3011, True"
+ },
+ {
+  "id": "t23",
+  "says": "tournament 23 has ended",
+  "status": "ok",
+  "found": "23, test03221, True"
+ },
+ {
+  "id": "t30",
+  "says": "tournament 30 is still open",
+  "status": "ok",
+  "found": "30, Libes League season12\u3010DAY4\u3011, False"
+ },
+ {
+  "id": "forwarder",
+  "says": "only a trusted forwarder can add an entry",
+  "status": "ok",
+  "found": "contracts/LibesEntryV2.sol lines 115-115: require(isTrustedForwarder(msg.sender) == true, \"YOU ARE NOT THE ENTRYER\");"
+ },
+ {
+  "id": "nft",
+  "says": "the NFT contract lets this proxy lock and unlock its tokens",
+  "status": "ok",
+  "found": "0x5a39b1c4b65cce386355af2307c1b7a018a5534c"
+ }
+]

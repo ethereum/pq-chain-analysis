@@ -1,0 +1,11 @@
+{
+ "verdict": "accept",
+ "class": "",
+ "reason": "cancel (LibesEntryV2.sol 171) needs an ECDSA approval from owner() (line 73); owner 0xf7a8... has no code and can call transferOwnership (OwnerUpgradeable.sol 74).",
+ "notes": [
+  "The node shows tournaments 22, 24 and 30 still open and 1, 2 and 23 ended. Every entry is in an ended tournament, so the signed path is dormant. A trusted forwarder could still reopen it."
+ ],
+ "claims": "0f5d8f389487eb69cf76574600053ed6c03a7ac86564b40d35189513871af0f0",
+ "model": "another model, from --prepare",
+ "at": "2026-12-15T04:26:45Z"
+}

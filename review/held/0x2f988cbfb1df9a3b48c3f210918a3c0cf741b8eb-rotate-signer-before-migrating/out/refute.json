@@ -1,0 +1,57 @@
+{
+ "cold_read": {
+  "what_is_wrong": "SpaceKidMint's OG mint (mintByOg) needs an ECDSA signature by one stored signer key; if that key's account takes real code, the signature no longer recovers and OG mints stop.",
+  "how_bad": "INFORMATIONAL notice: it breaks only if the signer moves its account to code; the proxy admin can upgrade first.",
+  "whose_money": "Nobody's held funds: the address holds $0; what is lost is the ability to mint SpaceKid NFTs through the OG path.",
+  "what_can_the_team_do": "Have the proxy admin upgrade the implementation to a new signer (or a signer setter) before the signer key's account takes code."
+ },
+ "parts": [
+  {"part": "what-1", "holds": true, "why": "SpaceKidMint.sol 66-69: mintByOg calls _verifySignature(signer, msg.sender, ogIds, count, signature) before minting; 210-213 recover with OZ ECDSA and require equality with the stored signer; slot 0 holds the signer (Ownable and ReentrancyGuard use namespaced slots, slot 1 is spaceKid); SpaceKid accepts mint from this proxy at the block", "checks": ["signer-slot", "token-slot", "minter", "recover-line"]},
+  {"part": "what-2", "holds": true, "why": "Under the change ecrecover returns nothing for a coded signer, OZ ECDSA.recover then reverts (ECDSA.sol 167), so the require fails; signer is written only at line 46 in initialize, which has the initializer modifier; no setSigner selector; the proxy's upgradeTo/upgradeToAndCall are admin-only", "checks": ["recover-revert", "init-once", "no-setsigner", "upgrade"]},
+  {"part": "evidence-1", "holds": true, "why": "SpaceKidMint.sol 212-213 recover then require(_signer == owner) where owner is the signer argument from line 69", "checks": ["recover-line"]},
+  {"part": "evidence-2", "holds": true, "why": "signer = _signer appears only in initialize (line 46); proxy admin 0x3e2c… is an EOA that has sent transactions", "checks": ["init-once", "upgrade", "admin-slot", "admin-eoa", "admin-live"]},
+  {"part": "title", "holds": true, "why": "The signed OG mint stops if the signer key's account takes code; that is what the title says", "checks": ["recover-line"]},
+  {"part": "justification", "holds": true, "why": "The signer key has no code and nonce 0, so nothing breaks unless it migrates; the admin is a live EOA that can upgrade", "checks": ["signer-eoa", "admin-eoa", "admin-live"]},
+  {"part": "severity", "holds": true, "why": "INFORMATIONAL: nothing fails under the change with nobody migrating (signer is a codeless key; no fixed gas in the path), and nothing is held", "checks": ["signer-eoa", "no-gas-cap", "eth-zero"]},
+  {"part": "pattern", "holds": true, "why": "PQ-17: one stored signing key that only its holder's migration would break; not a voucher rechecked later", "checks": ["signer-slot"]},
+  {"part": "action", "holds": true, "why": "No setter exists, so an upgrade by the live proxy admin is the only way to change the signer", "checks": ["no-setsigner", "upgrade", "admin-live"]},
+  {"part": "whose", "holds": true, "why": "value.usd is 0 (no ETH), so whose may stay empty", "checks": ["eth-zero"]}
+ ],
+ "attempts": {
+  "erc1271": {"result": "tried-holds", "note": "OZ ECDSA.recover only; no ERC-1271 selector in the implementation code and no code-size branch in _verifySignature", "checks": ["no-1271", "recover-line"]},
+  "unused-implementation": {"result": "does-not-apply", "note": "the card's address is the EIP-1967 proxy, initialized (signer and spaceKid set in its storage), not the implementation"},
+  "key-state": {"result": "tried-holds", "note": "slot 0 is the signer 0xabbd…, set, with no code and nonce 0 (presumed live); it is the address the code compares against", "checks": ["signer-slot", "signer-eoa", "signer-nonce"]},
+  "setter": {"result": "tried-holds", "note": "no signer setter; upgradeTo is ifAdmin and the admin is a live EOA", "checks": ["no-setsigner", "upgrade", "admin-slot", "admin-eoa", "admin-live"]},
+  "path-closed": {"result": "tried-holds", "note": "mintByOg has no stage, time or pause guard; only signature and unused ogIds; SpaceKid accepts a mint from this proxy at the block", "checks": ["minter", "recover-line"]},
+  "direct-path": {"result": "tried-holds", "note": "mintByStage needs an owner-set whitelist and a registered stage; no user can mint as an OG without the signature", "checks": ["whitelist-gate"]},
+  "rechecked-later": {"result": "tried-holds", "note": "the signature is checked once at mint time by the user who submits it; no other party holds a voucher that the contract settles later against the signer's will (the signer can refuse to sign anyway)", "checks": ["recover-line"]},
+  "taken-back": {"result": "does-not-apply", "note": "the card is a notice, not a rated PQ-15 finding"},
+  "wrong-code": {"result": "tried-holds", "note": "the EIP-1967 implementation slot at the block points at 0xd1b1…, whose verified source the card cites", "checks": ["impl-slot"]},
+  "value-whose": {"result": "tried-holds", "note": "the proxy holds 0 ETH; no copies of this code are listed in copies_at_block", "checks": ["eth-zero"]},
+  "children": {"result": "does-not-apply", "note": "the signature check is in this contract's own implementation; SpaceKid only mints"},
+  "gas": {"result": "does-not-apply", "note": "not a gas finding"},
+  "breaks-by-itself": {"result": "tried-holds", "note": "the signer is a codeless key, so ecrecover still recovers it; the recovery is reached through the caller's gas with no fixed amount", "checks": ["signer-eoa", "no-gas-cap"]}
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {"id": "no-1271", "bytecode": "0xd1b11a9cd85d5ebc0ab06f6566d81acb595a50da", "has": "1626ba7e", "absent": true, "says": "the ERC-1271 selector is not in the implementation code"},
+  {"id": "recover-line", "source": "0xd1b11a9cd85d5ebc0ab06f6566d81acb595a50da", "file": "contracts/SpaceKidMint.sol", "lines": [212, 213], "has": "require(_signer == owner, 'INVALID SIGNATURE');", "says": "the recovered address must equal the signer passed in"},
+  {"id": "recover-revert", "source": "0xd1b11a9cd85d5ebc0ab06f6566d81acb595a50da", "file": "@openzeppelin/contracts/utils/cryptography/ECDSA.sol", "line": 167, "has": "revert ECDSAInvalidSignature();", "says": "OZ recover reverts when recovery yields nothing"},
+  {"id": "init-once", "source": "0xd1b11a9cd85d5ebc0ab06f6566d81acb595a50da", "file": "contracts/SpaceKidMint.sol", "lines": [44, 46], "has": "signer = _signer;", "says": "signer is written in initialize, guarded by initializer"},
+  {"id": "no-setsigner", "selector": "0xd1b11a9cd85d5ebc0ab06f6566d81acb595a50da", "fn": "setSigner(address)", "absent": true, "says": "no setSigner function"},
+  {"id": "upgrade", "source": "0x2f988cbfb1df9a3b48c3f210918a3c0cf741b8eb", "file": "contracts/upgradableProxy/BaseAdminUpgradeabilityProxy.sol", "line": 72, "has": "function upgradeTo(address newImplementation) external ifAdmin {", "says": "the proxy admin can upgrade"},
+  {"id": "admin-slot", "storage": "0x2f988cbfb1df9a3b48c3f210918a3c0cf741b8eb", "slot": "0xb53127684a568b3173ae13b9f8a6016e243e63b6e8ee1178d6a717850b5d6103", "is": "0x0000000000000000000000003e2c352789767246e9f929af7de13032f6fe7927", "says": "the proxy admin"},
+  {"id": "admin-eoa", "code": "0x3e2c352789767246e9f929af7de13032f6fe7927", "is": "empty", "says": "the admin is a plain account"},
+  {"id": "admin-live", "nonce": "0x3e2c352789767246e9f929af7de13032f6fe7927", "min": 1, "says": "the admin has sent transactions"},
+  {"id": "impl-slot", "storage": "0x2f988cbfb1df9a3b48c3f210918a3c0cf741b8eb", "slot": "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc", "is": "0x000000000000000000000000d1b11a9cd85d5ebc0ab06f6566d81acb595a50da", "says": "the implementation is the cited SpaceKidMint"},
+  {"id": "signer-slot", "storage": "0x2f988cbfb1df9a3b48c3f210918a3c0cf741b8eb", "slot": "0x0", "is": "0x000000000000000000000000abbdd90058f3d204a0393db85a9b2d2e30f8eaaf", "says": "the stored signer"},
+  {"id": "token-slot", "storage": "0x2f988cbfb1df9a3b48c3f210918a3c0cf741b8eb", "slot": "0x1", "is": "0x000000000000000000000000765a6c65df8f2e8dc0ac15c57bea48d2a57e33c3", "says": "slot 1 is spaceKid, confirming signer sits at slot 0"},
+  {"id": "signer-eoa", "code": "0xabbdd90058f3d204a0393db85a9b2d2e30f8eaaf", "is": "empty", "says": "the signer has no code today"},
+  {"id": "signer-nonce", "nonce": "0xabbdd90058f3d204a0393db85a9b2d2e30f8eaaf", "is": 0, "says": "the signer key has never sent a transaction (presumed live)"},
+  {"id": "minter", "call": "0x765a6c65df8f2e8dc0ac15c57bea48d2a57e33c3", "from": "0x2f988cbfb1df9a3b48c3f210918a3c0cf741b8eb", "data": "0x40c10f19000000000000000000000000000000000000000000000000000000000000dead0000000000000000000000000000000000000000000000000000000000000064", "is": "0x", "says": "SpaceKid accepts a mint of the next id from this proxy"},
+  {"id": "whitelist-gate", "source": "0xd1b11a9cd85d5ebc0ab06f6566d81acb595a50da", "file": "contracts/SpaceKidMint.sol", "lines": [94, 95], "has": "require(userWhitelistCount > 0, 'NOT WHITELISTED');", "says": "the unsigned mint needs an owner-set whitelist"},
+  {"id": "no-gas-cap", "source": "0xd1b11a9cd85d5ebc0ab06f6566d81acb595a50da", "file": "contracts/SpaceKidMint.sol", "line": 204, "has": "try spaceKid.mint(to, spaceKid.totalSupply()) {", "says": "no fixed gas amount in the mint path"},
+  {"id": "eth-zero", "call": "0xcA11bde05977b3631167028862bE2a173976CA11", "fn": "getEthBalance(address)(uint256)", "args": ["0x2f988cbfb1df9a3b48c3f210918a3c0cf741b8eb"], "is": "0", "says": "the proxy holds no ETH"}
+ ]
+}
