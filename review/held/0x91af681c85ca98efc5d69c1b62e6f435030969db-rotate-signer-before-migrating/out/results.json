@@ -1,0 +1,140 @@
+[
+ {
+  "id": "entry",
+  "says": "deployments enter through newTokenization, which passes the report to the fee check before deploying",
+  "status": "ok",
+  "found": "contracts/sto/factory/STOFactoryManagedUpgradeable.sol lines 86-92: function newTokenization( TokenizationConfig calldata config, OffchainReport calldata offchainReport, PermitStruct calld"
+ },
+ {
+  "id": "recover",
+  "says": "the fee report's signer is recovered with ecrecover",
+  "status": "ok",
+  "found": "contracts/sto/factory/STOFactoryUpgradeable.sol lines 275-275: signer = ECDSAUpgradeable.recover(hash, offchainReport.signature);"
+ },
+ {
+  "id": "role-check",
+  "says": "the recovered signer must hold the factory's offchain reporter role, or the call reverts",
+  "status": "ok",
+  "found": "contracts/sto/factory/STOFactoryManagedUpgradeable.sol lines 148-151: signer = super._validateOffchainReport(offchainReport); if (!hasRole(Roles.FACTORY_OFFCHAIN_REPORTER_ROLE, signer)) { re"
+ },
+ {
+  "id": "nonce-use",
+  "says": "the recovered signer's report nonce is consumed right after the fee check passes",
+  "status": "ok",
+  "found": "contracts/sto/factory/STOFactoryUpgradeable.sol lines 223-224: (uint256 amountToPay, address signer) = getFees(offchainReport); _useNonce(signer);"
+ },
+ {
+  "id": "ecdsa-zero",
+  "says": "when the recovery yields no address, the library reports an invalid signature and recover reverts",
+  "status": "ok",
+  "found": "lib/openzeppelin-contracts-upgradeable/contracts/utils/cryptography/ECDSAUpgradeable.sol lines 139-142: address signer = ecrecover(hash, v, r, s); if (signer == address(0)) { return (address(0), RecoverError.InvalidSignature"
+ },
+ {
+  "id": "member-count",
+  "says": "two keys hold the factory's offchain reporter role",
+  "status": "ok",
+  "found": "2"
+ },
+ {
+  "id": "member-safe",
+  "says": "the first reporter key is the Safe's address",
+  "status": "ok",
+  "found": "0xfa7578ce42858d0b93fcd490d59231c0c05c84de"
+ },
+ {
+  "id": "member-eoa",
+  "says": "the second reporter key is the signer account without code",
+  "status": "ok",
+  "found": "0xb8912c444df799e3cf405417734cae16a86d3114"
+ },
+ {
+  "id": "safe-code",
+  "says": "the first reporter key's account holds real code at the block",
+  "status": "ok",
+  "found": "contract, 171 bytes"
+ },
+ {
+  "id": "safe-mastercopy",
+  "says": "the account answers the Safe proxy's masterCopy selector, so it is a Safe proxy",
+  "status": "ok",
+  "found": "present in 171 bytes"
+ },
+ {
+  "id": "eoa-empty",
+  "says": "the second reporter key's account has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "safe-reports",
+  "says": "the Safe key's report nonce is 4 at the block",
+  "status": "ok",
+  "found": "4"
+ },
+ {
+  "id": "eoa-reports",
+  "says": "the other key's report nonce is 37 at the block",
+  "status": "ok",
+  "found": "37"
+ },
+ {
+  "id": "zero-role",
+  "says": "the zero address holds no reporter role, so an empty recovery fails the role check too",
+  "status": "ok",
+  "found": "False"
+ },
+ {
+  "id": "admin-count",
+  "says": "one account holds the default admin role, which administers every role here",
+  "status": "ok",
+  "found": "1"
+ },
+ {
+  "id": "admin-member",
+  "says": "that sole admin is the same Safe",
+  "status": "ok",
+  "found": "0xfa7578ce42858d0b93fcd490d59231c0c05c84de"
+ },
+ {
+  "id": "role-admin",
+  "says": "the reporter role's admin role is the default admin role",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "grant",
+  "says": "the admin role can grant the reporter role to a new key at any time",
+  "status": "ok",
+  "found": "lib/openzeppelin-contracts-upgradeable/contracts/access/AccessControlUpgradeable.sol lines 151-151: function grantRole(bytes32 role, address account) public virtual override onlyRole(getRoleAdmin(role)) {"
+ },
+ {
+  "id": "stos",
+  "says": "the factory had deployed 58 tokenizations at the block",
+  "status": "ok",
+  "found": "58"
+ },
+ {
+  "id": "paused",
+  "says": "the factory is not paused at the block",
+  "status": "ok",
+  "found": "False"
+ },
+ {
+  "id": "tx",
+  "says": "a real newTokenization call to this factory succeeded",
+  "status": "ok",
+  "found": "block 26,422,205, to 0x91af681c85ca98efc5d69c1b62e6f435030969db, succeeded"
+ },
+ {
+  "id": "impl-at-tx",
+  "says": "this implementation was already running when that deployment succeeded",
+  "status": "ok",
+  "found": "0x000000000000000000000000bb0b08a9bf9b31185c5b925b1e32baf2d29e1b69"
+ },
+ {
+  "id": "team",
+  "says": "the code's own comments name Brickken as the operator running its admin through a Safe multisig",
+  "status": "ok",
+  "found": "contracts/sto/helpers/Roles.sol lines 8-8: // can also perform some special actions. Brickken operates through Gnosis Safe multisig for every"
+ }
+]

@@ -1,0 +1,56 @@
+[
+ {
+  "id": "is-code",
+  "says": "the address holds contract code (the SmartSavings implementation)",
+  "status": "ok",
+  "found": "contract, 7,777 bytes"
+ },
+ {
+  "id": "owner-zero",
+  "says": "the owner is unset at the block",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000"
+ },
+ {
+  "id": "signer-zero",
+  "says": "the stored signer is unset at the block",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000"
+ },
+ {
+  "id": "ownable-slot-zero",
+  "says": "the Ownable storage slot holds no owner",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "compare",
+  "says": "a deposit signature counts only if the recovered address equals the stored signer",
+  "status": "ok",
+  "found": "contracts/smart-savings/SmartSavings.sol lines 238-238: return ECDSA.recover(hash, _signature) == signer;"
+ },
+ {
+  "id": "zero-revert",
+  "says": "a recovery that yields the zero address is an error, so it never matches a zero signer",
+  "status": "ok",
+  "found": "@openzeppelin/contracts/utils/cryptography/ECDSA.sol lines 143-144: if (signer == address(0)) { return (address(0), RecoverError.InvalidSignature, bytes32(0));"
+ },
+ {
+  "id": "setsigner",
+  "says": "only the owner can change the signer",
+  "status": "ok",
+  "found": "contracts/smart-savings/SmartSavings.sol lines 264-267: function setSigner(address _signer) public onlyOwner { signer = _signer; emit SignerChanged(_signer); }"
+ },
+ {
+  "id": "eth-zero",
+  "says": "the address holds no ETH at the block",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "proxy-moved",
+  "says": "the proxy that once ran this code now runs another implementation",
+  "status": "ok",
+  "found": "0x0000000000000000000000004ed8b9889f4f9d47fd04fe0987a26bf6df0e5ac6"
+ }
+]
