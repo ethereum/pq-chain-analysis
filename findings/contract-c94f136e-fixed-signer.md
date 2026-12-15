@@ -39,10 +39,11 @@ checks:
   fn: owner()(address)
   is: '0x0000000000000000000000000000000000000000'
   override:
-    '0x0000000000000000000000000000000000000001':
-      code: '0x00'
-  says: when the recovery returns nothing, as it does under EIP-8151 for an owner with real code, owner() returns
-    zero
+    '0xc94f136ea308af6248110276f38bd08b255ac7f9':
+      stateDiff:
+        '0x0000000000000000000000000000000000000000000000000000000000000000': '0x0000000000000000000000000000000000000000000000000000000000000000'
+  says: 'with the stored v zeroed the recovery returns nothing, as under EIP-8151 for an owner with code: owner()
+    reads zero'
   for:
   - action
   - evidence-2
@@ -106,10 +107,10 @@ checks:
   from: '0x1111111111111111111111111111111111111111'
   is: 0x
   override:
-    '0x0000000000000000000000000000000000000001':
-      code: '0x00'
-  says: when the recovery returns nothing, the same withdrawal with an invalid signature succeeds for any caller
-    that names itself
+    '0xc94f136ea308af6248110276f38bd08b255ac7f9':
+      stateDiff:
+        '0x0000000000000000000000000000000000000000000000000000000000000000': '0x0000000000000000000000000000000000000000000000000000000000000000'
+  says: with the stored v zeroed (owner reads zero), a withdrawal with a signature that recovers nothing succeeds
   for:
   - action
   - evidence-1
@@ -212,20 +213,20 @@ reviews:
   date: 2026-12-15
   by: ai-assisted
   verdict: confirmed
-  note: agree, no objection
-- who: reader-106, the reader who settled the row
+  note: agree, no objection (the card was edited after this answer)
+- who: reader-106, the reader who settled the row (also its author)
   date: 2026-12-15
   by: ai-assisted
   verdict: confirmed
   rating: INFORMATIONAL
   note: 'moved: Moved to fixed-signer, PQ-17 INFORMATIONAL: the owner key is fixed in storage and no direct path
-    skips its signature; refuter agrees.'
+    skips its signature; refuter agrees. EIP-8151 checks now zero the stored v rather than override the precompile.'
 - who: "reader-106"
   date: 2026-12-15
   by: ai-assisted
   verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: owner() recovers a stored signature (owner-stub reads zero), pass-stub lets any self-named caller withdraw, and the only two SSTOREs write the used-message map (slot 3)"
-  claims: "a53f2dbb671085c2edb4b628e580917c1f31dd9f1b99c24b5a68bb4606ed11a4"
+  note: "tools/verify_card.py, another model, from --prepare: owner-stub and pass-stub pass; zeroing slot 0 (v, read only by owner() at 0x6ab) makes ecrecover return empty, the same output EIP-8151 gives for an owner with code"
+  claims: "0cbab2eaf442cbfb1d5e5013a12ca5f428c30822e14155502c0c42d595f62444"
 related: []
 ---
 
