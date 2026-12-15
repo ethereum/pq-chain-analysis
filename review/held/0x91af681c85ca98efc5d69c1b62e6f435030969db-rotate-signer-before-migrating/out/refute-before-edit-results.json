@@ -1,0 +1,80 @@
+[
+ {
+  "id": "no-1271",
+  "says": "the ERC-1271 isValidSignature selector is not in the running implementation's code",
+  "status": "ok",
+  "found": "absent in 13,796 bytes"
+ },
+ {
+  "id": "old-no-1271",
+  "says": "the previous implementation (which the proxy ran before 0xbb0b08a9...) also had no ERC-1271 path, so no earlier flow accepted Safe signatures either",
+  "status": "ok",
+  "found": "absent in 19,383 bytes"
+ },
+ {
+  "id": "safe-code",
+  "says": "reporter role member 0 is a 171-byte contract (a Gnosis Safe proxy, singleton 0xd9db270c1b5e3bd161e8c8503c55ceabee709552), not an account whose signing key anyone can hold",
+  "status": "ok",
+  "found": "contract, 171 bytes"
+ },
+ {
+  "id": "safe-acct-nonce",
+  "says": "the Safe's address has never sent a transaction: its nonce 1 is the EIP-161 creation nonce of the contract itself, so no key holder has ever demonstrated control of it",
+  "status": "ok",
+  "found": "1"
+ },
+ {
+  "id": "slot-safe-now",
+  "says": "nonces[Safe] read at its raw storage slot (slot 261 of the current layout, verified against the author's nonces() figure of 4) at the pinned block",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000004"
+ },
+ {
+  "id": "slot-safe-22m",
+  "says": "the same slot held 2 while the previous implementation 0xf48a4248... ran: part of the Safe's 4 predates the current code and is inherited storage",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000002"
+ },
+ {
+  "id": "slot-safe-23m",
+  "says": "already 4 at block 23,000,000 with the current implementation installed and still 4 at the pinned block: the current code has consumed no Safe nonce across that whole era",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000004"
+ },
+ {
+  "id": "slot-eoa-22m",
+  "says": "the live reporter's nonce slot was 0 before the current implementation: all 37 of its reports were consumed by the current code, confirming the slot's meaning under this implementation",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "role-admin",
+  "says": "the reporter role is administered by the default admin role, whose sole member is the Safe (the author's admin-member), so a fresh key can be granted at any time",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "not-paused",
+  "says": "the factory is not paused at the block, so the deployment path is open",
+  "status": "ok",
+  "found": "False"
+ },
+ {
+  "id": "impl-slot",
+  "says": "the proxy's implementation at the block is the verified source the card cites and I read",
+  "status": "ok",
+  "found": "0x000000000000000000000000bb0b08a9bf9b31185c5b925b1e32baf2d29e1b69"
+ },
+ {
+  "id": "tx-ok",
+  "says": "the cited deployment succeeded; decoding its calldata locally (EIP-712 domain OffchainReport/1.0, verifyingContract the proxy), the report's signature recovers to 0xb8912c444df799e3cf405417734cae16a86d3114, the second role member, with report nonce field 35",
+  "status": "ok",
+  "found": "block 26,422,205, to 0x91af681c85ca98efc5d69c1b62e6f435030969db, succeeded"
+ },
+ {
+  "id": "entry-src",
+  "says": "the only deployment entry passes the report to the fee check; there is no signature-free path, so the notice's premise (a trusted signature is required) stands",
+  "status": "ok",
+  "found": "contracts/sto/factory/STOFactoryManagedUpgradeable.sol lines 86-92: function newTokenization( TokenizationConfig calldata config, OffchainReport calldata offchainReport, PermitStruct calld"
+ }
+]
