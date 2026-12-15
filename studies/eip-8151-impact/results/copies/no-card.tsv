@@ -2,6 +2,9 @@ family	address	why
 04cf3c8fd6db8947cf769ef8d03763ac	0x0bea12e1ad35505dc1e23127653805c7aab197bf	the study lists it as a copy (direct, flagged_addresses) but its parent card's address runs the code through a proxy or delegate, which tools/copies.py cannot read (it reads own code and EIP-1167 targets); a hand reading
 04cf3c8fd6db8947cf769ef8d03763ac	0x2579358bb6f2339b2b059f0e7a501831828b0a3f	the study lists it as a copy (constant delegate, flagged_addresses) but its parent card's address runs the code through a proxy or delegate, which tools/copies.py cannot read (it reads own code and EIP-1167 targets); a hand reading
 0675208310e19f313b26dd32db48d319	0x95dd2d11d85ebe7fcfad4f06d1cd45220ab2c48d	check cbtx gives FAIL: block 8,595,652, to 0x442c5fda097715dd2dd3a026157dbc76 here, and the card's what rest on it
+0xfc1ea81db44e2de921b958dc92da921a18968ff3f3465bd475fb86dd1af03986	0x39c19890608ed7d8ea0663b7d41fdbcaeac0ab0a	check maxsupply gives FAIL: 20 here, and the card's justification, what rest on it
+0xfc1ea81db44e2de921b958dc92da921a18968ff3f3465bd475fb86dd1af03986	0x7a57a03f679e4c82276f58f7ef137e664ce17af6	check maxsupply gives FAIL: 20 here, and the card's justification, what rest on it
+0xfc1ea81db44e2de921b958dc92da921a18968ff3f3465bd475fb86dd1af03986	0xc06c071e540aeb90e2757364b6ad3705e5368761	check maxsupply gives FAIL: 20 here, and the card's justification, what rest on it
 1aad1a8a5155e2016b363631b90865e6	0xf4061630645f15bd1122614bcd71403c1f53a10f	check ntok gives FAIL: 0x0000000000000000000000000000000000000000000000000000 here, and the card's what rest on it
 1ab8a524d80fff349ff9eb286a2362cb	0x0f09c13aa657af7a9f2374380b8dc56bf791e2b7	admin None, the card '0x0bbab60c495413c870f8cabf09436bee9fe3542f'
 1b2c32515b31c3ed06bd9188714e765e	0x00f9e356469f5d4f1cf01ad792bf61727fd76c9e	check ncos gives FAIL: 0x0000000000000000000000000000000000000000000000000000 here, and the card's what rest on it
