@@ -2,7 +2,7 @@
 id: safeproxy-9f1b8ef5-wallet-owner-keys
 format: 2
 title: "A Safe whose ECDSA owner keys a quantum computer could forge"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "3 of 5 owners move the funds, 4 of them ECDSA keys; the owners can swap them for post-quantum signers."
 category: quantum-exposure
@@ -63,22 +63,29 @@ checks:
   is: "0x0000000000000000000000000000000000000000000000000000000000000001"
   says: "Daimo's P256Verifier, the fallback, also returns 1 for it"
   for: [notes]
+- id: signer-key
+  call: "0x1d31f259ee307358a26dfb23eb365939e8641195"
+  fn: "getSigner(uint256,uint256,uint176)(address)"
+  args: ["0xc9fc267a7c411f3575de13003a90ae42e5c09a3ed37733aa4ad7c1f7d8f4eaae", "0x4bff5074687c51a3231d613d595c89b9798395c17d55a513b1454871073e7c5b", "0x000000000000000000000100c2b78104907f722dabac4c69f826a522b2754de4"]
+  is: "0xd78e316fc2f4e98655fbfc7e5234389c38e68a3b"
+  says: "the Safe signer factory derives this owner from that P-256 public key and its two verifiers"
+  for: [what, evidence-2]
 - id: p256-precompile-first
-  source: "0x1d31f259ee307358a26dfb23eb365939e8641195"
+  source: "0x4e27b51350e6c2083ee19011120f50dafec5ca50"
   file: "contracts/libraries/P256.sol"
   line: 156
   has: "success = verifySignatureAllowMalleability(IP256Verifier(precompileVerifier), message, r, s, x, y);"
   says: "the signer tries the precompile word first"
   for: [what, evidence-2]
 - id: p256-fallback
-  source: "0x1d31f259ee307358a26dfb23eb365939e8641195"
+  source: "0x4e27b51350e6c2083ee19011120f50dafec5ca50"
   file: "contracts/libraries/P256.sol"
   line: 165
   has: "success = verifySignatureAllowMalleability(IP256Verifier(fallbackVerifier), message, r, s, x, y);"
   says: "and the fallback verifier when that fails"
   for: [what, evidence-2]
 - id: webauthn
-  source: "0x1d31f259ee307358a26dfb23eb365939e8641195"
+  source: "0x4e27b51350e6c2083ee19011120f50dafec5ca50"
   file: "contracts/SafeWebAuthnSignerSingleton.sol"
   line: 21
   has: "success = WebAuthn.verifySignature(message, signature, WebAuthn.USER_VERIFICATION, x, y, verifiers);"
@@ -97,21 +104,21 @@ checks:
   line: 57
   has: "function addOwnerWithThreshold(address owner, uint256 _threshold) public override authorized {"
   says: "the owners can add an owner and set the threshold"
-  for: [justification, action]
+  for: [justification, action, evidence-3]
 - id: remove-owner
   source: "0xff51a5898e281db6dfc7855790607438df2ca44b"
   file: "contracts/base/OwnerManager.sol"
   line: 73
   has: "function removeOwner(address prevOwner, address owner, uint256 _threshold) public override authorized {"
   says: "and remove one"
-  for: [justification, action]
+  for: [justification, action, evidence-3]
 - id: self-only
   source: "0xff51a5898e281db6dfc7855790607438df2ca44b"
   file: "contracts/common/SelfAuthorized.sol"
   line: 12
   has: "if (msg.sender != address(this)) revertWithError(\"GS031\");"
   says: "both run only as the Safe calling itself, which takes the owners' threshold"
-  for: [justification]
+  for: [justification, evidence-3]
 - id: singleton
   storage: "0x9f1b8ef5b87e96585640be814b9abd18bb34ec19"
   slot: "0x0"
@@ -137,7 +144,7 @@ checks:
   line: 336
   has: "currentOwner = ecrecover(dataHash, uint8(v), r, s);"
   says: "an EOA owner approves with a signature checked by ecrecover"
-  for: [what, justification]
+  for: [what, justification, evidence-3]
 - id: eoa-1
   code: "0xb6e3f570c22072f85f3fe63fe60ee0adb17f1978"
   is: "empty"
@@ -163,7 +170,13 @@ sources:
   date: 2026-12-15
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a27920-bd92-773c-b9e2-2c0699a66576, DeepSeek"
+  date: 2026-12-15
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim holds: 5 owners at threshold 3, four accounts without code approved through ecrecover and one the signer factory's proxy for a P-256 key with the 0x100 precompile first and Daimo's verifier as fallback; both verifiers answer 1 for the same valid signature. The owners add and remove owners only through the Safe calling itself, so the fix is their own migration: MEDIUM. PQ-12 is the wallet-owner pattern and quantum-exposure its category. No other card covers this address."
+  claims: "a099b7bdd3bf496625fe3596bf86af7de74c98d2434fffa74de6c0ca3a54e767"
 related: [p256verifier-c2b78104-p256-verifier]
 ---
 
@@ -174,7 +187,7 @@ This Safe runs a transaction once 3 of its 5 owners approve. 4 owners are ECDSA 
 ## Evidence
 
 - The [Safe](https://etherscan.io/address/0x9f1b8ef5b87e96585640be814b9abd18bb34ec19) needs 3 of 5 owners; 4 are accounts without code and one is a passkey signer.
-- Owner 0xd78e316f is a [passkey signer](https://etherscan.io/address/0x1d31f259ee307358a26dfb23eb365939e8641195#code) checked as P-256; it tries the 0x100 precompile, then Daimo's verifier.
+- Owner 0xd78e316f is a [passkey signer](https://etherscan.io/address/0x4e27b51350e6c2083ee19011120f50dafec5ca50#code) checked as P-256; it tries the 0x100 precompile, then Daimo's verifier.
 - The [singleton](https://etherscan.io/address/0xff51a5898e281db6dfc7855790607438df2ca44b#code) checks EOA owners with ecrecover and adds or removes owners only by the owners' threshold.
 
 ## Reviewer notes
