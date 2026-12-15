@@ -1,0 +1,50 @@
+[
+ {
+  "id": "impl-slot",
+  "says": "the proxy's EIP-1967 implementation slot names this address",
+  "status": "ok",
+  "found": "0x000000000000000000000000101deab893c3eef3e705e771edc2a0245addec73"
+ },
+ {
+  "id": "proxy-deposit",
+  "says": "the proxy holds an EntryPoint deposit: it is the account in use",
+  "status": "ok",
+  "found": "3835160821601022"
+ },
+ {
+  "id": "proxy-created",
+  "says": "the same deployer created the proxy one block after this implementation",
+  "status": "ok",
+  "found": "block 24,720,796, to None, succeeded"
+ },
+ {
+  "id": "deployed",
+  "says": "this address was deployed in block 24,720,795",
+  "status": "ok",
+  "found": "block 24,720,795, to None, succeeded"
+ },
+ {
+  "id": "uuid",
+  "says": "proxiableUUID answers here, which UUPS allows only outside a delegate call: this is implementation code",
+  "status": "ok",
+  "found": "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc"
+ },
+ {
+  "id": "eth",
+  "says": "the implementation holds no ETH",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "deposit",
+  "says": "the implementation has no EntryPoint deposit to pay for user operations",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "ep-nonce",
+  "says": "no user operation with nonce key 0 ever ran with the implementation as sender",
+  "status": "ok",
+  "found": "0"
+ }
+]

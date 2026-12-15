@@ -1,0 +1,171 @@
+{
+ "parts": [
+  {
+   "part": "disproof",
+   "holds": true,
+   "why": "line 435 deposit path ends at the live Lido, which reverts NON_EMPTY_DATA and whose locator names another DSM; line 358 pause path reaches only retired router 0xae2d...7de5, whose Lido has zero supply and which has no STAKING_ROUTER_ROLE on the live curated registry (the live router has); the module holds 0 ETH",
+   "checks": [
+    "dsm-lido",
+    "lido-locator",
+    "locator-dsm",
+    "locator-router",
+    "lido-revert",
+    "old-router",
+    "old-router-lido",
+    "old-lido-supply",
+    "nor-old-router-no-role",
+    "nor-live-router-role",
+    "dsm-eth"
+   ]
+  }
+ ],
+ "attempts": {
+  "recoveries-seen": {
+   "result": "tried-holds",
+   "note": "the dossier lists no traces or replays (row built from the node, which proves nothing alone); any deposit recovery is reverted by Lido, and a pause only flips status in the retired router, which has no role on the live registry",
+   "checks": [
+    "lido-revert",
+    "nor-old-router-no-role"
+   ]
+  },
+  "unnamed-call": {
+   "result": "tried-holds",
+   "note": "recovery goes through ECDSA.recover in the module's own verified source (lines 351, 453); the dossier's facts report no DELEGATECALL; the only external targets are the immutable LIDO and STAKING_ROUTER, both read",
+   "checks": [
+    "dsm-lido",
+    "old-router"
+   ]
+  },
+  "other-contract": {
+   "result": "tried-holds",
+   "note": "the dossier lists no dependents; Lido's locator names another deposit security module, so Lido does not rely on this one",
+   "checks": [
+    "locator-dsm"
+   ]
+  },
+  "proxies": {
+   "result": "tried-holds",
+   "note": "scan.implementation_of is empty and copies is empty: no proxy in the study's table points at this address; facts say it is not a proxy itself"
+  },
+  "disproof-read": {
+   "result": "tried-holds",
+   "note": "re-read at block 26438999: LIDO(), STAKING_ROUTER(), locator DSM and router, old router's Lido and its zero supply all as the author says",
+   "checks": [
+    "dsm-lido",
+    "old-router",
+    "locator-dsm",
+    "locator-router",
+    "old-lido-supply"
+   ]
+  },
+  "reopened": {
+   "result": "tried-holds",
+   "note": "LIDO and STAKING_ROUTER are immutable in this module; reopening would need the Lido DAO to upgrade Lido back to a deposit(uint256,uint256,bytes) that trusts this module and to grant the retired router a role on the live registry, a deliberate rewiring rather than a path anyone can open; the live router alone holds STAKING_ROUTER_ROLE",
+   "checks": [
+    "nor-old-router-no-role",
+    "nor-live-router-role",
+    "lido-revert"
+   ]
+  }
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {
+   "id": "dsm-lido",
+   "call": "0x0dca6e1cc2c3816f1c880c9861e6c2478dd0e052",
+   "fn": "LIDO()(address)",
+   "is": "0xae7ab96520DE3A18E5e111B5EaAb095312D7fE84",
+   "says": "the module's Lido is the live Lido proxy"
+  },
+  {
+   "id": "lido-locator",
+   "call": "0xae7ab96520de3a18e5e111b5eaab095312d7fe84",
+   "fn": "getLidoLocator()(address)",
+   "is": "0xC1d0b3DE6792Bf6b4b37EccdcC24e45978Cfd2Eb",
+   "says": "the live Lido uses this locator"
+  },
+  {
+   "id": "locator-dsm",
+   "call": "0xc1d0b3de6792bf6b4b37eccdcc24e45978cfd2eb",
+   "fn": "depositSecurityModule()(address)",
+   "is": "0x39BB5d491e98A44D1bfe8047A737a81E296a63E0",
+   "says": "the locator names another deposit security module"
+  },
+  {
+   "id": "locator-router",
+   "call": "0xc1d0b3de6792bf6b4b37eccdcc24e45978cfd2eb",
+   "fn": "stakingRouter()(address)",
+   "is": "0xFdDf38947aFB03C621C71b06C9C70bce73f12999",
+   "says": "the locator names another staking router"
+  },
+  {
+   "id": "lido-revert",
+   "call": "0xae7ab96520de3a18e5e111b5eaab095312d7fe84",
+   "fn": "deposit(uint256,uint256,bytes)()",
+   "args": [
+    1,
+    1,
+    "0x1234"
+   ],
+   "from": "0x0dca6e1cc2c3816f1c880c9861e6c2478dd0e052",
+   "reverts_with": "NON_EMPTY_DATA",
+   "says": "a deposit from this module reverts at Lido"
+  },
+  {
+   "id": "old-router",
+   "call": "0x0dca6e1cc2c3816f1c880c9861e6c2478dd0e052",
+   "fn": "STAKING_ROUTER()(address)",
+   "is": "0xaE2D1ef2061389e106726CFD158eBd6f5DE07De5",
+   "says": "the module pauses through router 0xae2d...7de5"
+  },
+  {
+   "id": "old-router-lido",
+   "call": "0xae2d1ef2061389e106726cfd158ebd6f5de07de5",
+   "fn": "getLido()(address)",
+   "is": "0xE5418393B2D9D36e94b7a8906Fb2e4E9dce9DEd3",
+   "says": "that router serves another Lido"
+  },
+  {
+   "id": "old-lido-supply",
+   "call": "0xe5418393b2d9d36e94b7a8906fb2e4e9dce9ded3",
+   "fn": "totalSupply()(uint256)",
+   "is": 0,
+   "says": "that Lido has zero supply"
+  },
+  {
+   "id": "nor-old-router-no-role",
+   "call": "0x55032650b14df07b85bF18A3a3eC8E0Af2e028d5",
+   "fn": "canPerform(address,bytes32,uint256[])(bool)",
+   "args": [
+    "0xae2d1ef2061389e106726cfd158ebd6f5de07de5",
+    "0xbb75b874360e0bfd87f964eadd8276d8efb7c942134fc329b513032d0803e0c6",
+    []
+   ],
+   "is": false,
+   "says": "the retired router has no STAKING_ROUTER_ROLE on the live curated registry"
+  },
+  {
+   "id": "nor-live-router-role",
+   "call": "0x55032650b14df07b85bF18A3a3eC8E0Af2e028d5",
+   "fn": "canPerform(address,bytes32,uint256[])(bool)",
+   "args": [
+    "0xfddf38947afb03c621c71b06c9c70bce73f12999",
+    "0xbb75b874360e0bfd87f964eadd8276d8efb7c942134fc329b513032d0803e0c6",
+    []
+   ],
+   "is": true,
+   "says": "the live router holds that role"
+  },
+  {
+   "id": "dsm-eth",
+   "call": "0xcA11bde05977b3631167028862bE2a173976CA11",
+   "fn": "getEthBalance(address)(uint256)",
+   "args": [
+    "0x0dca6e1cc2c3816f1c880c9861e6c2478dd0e052"
+   ],
+   "is": 0,
+   "says": "the module holds no ETH"
+  }
+ ]
+}

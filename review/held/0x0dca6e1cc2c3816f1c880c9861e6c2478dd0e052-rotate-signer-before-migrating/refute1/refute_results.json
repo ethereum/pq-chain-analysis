@@ -1,0 +1,68 @@
+[
+ {
+  "id": "dsm-lido",
+  "says": "the module's Lido is the live Lido proxy",
+  "status": "ok",
+  "found": "0xae7ab96520de3a18e5e111b5eaab095312d7fe84"
+ },
+ {
+  "id": "lido-locator",
+  "says": "the live Lido uses this locator",
+  "status": "ok",
+  "found": "0xc1d0b3de6792bf6b4b37eccdcc24e45978cfd2eb"
+ },
+ {
+  "id": "locator-dsm",
+  "says": "the locator names another deposit security module",
+  "status": "ok",
+  "found": "0x39bb5d491e98a44d1bfe8047a737a81e296a63e0"
+ },
+ {
+  "id": "locator-router",
+  "says": "the locator names another staking router",
+  "status": "ok",
+  "found": "0xfddf38947afb03c621c71b06c9c70bce73f12999"
+ },
+ {
+  "id": "lido-revert",
+  "says": "a deposit from this module reverts at Lido",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted: NON_EMPTY_DATA', 'data': '0x08c379a00000000000000000000000000000000000000000000000000000000000000020000000)"
+ },
+ {
+  "id": "old-router",
+  "says": "the module pauses through router 0xae2d...7de5",
+  "status": "ok",
+  "found": "0xae2d1ef2061389e106726cfd158ebd6f5de07de5"
+ },
+ {
+  "id": "old-router-lido",
+  "says": "that router serves another Lido",
+  "status": "ok",
+  "found": "0xe5418393b2d9d36e94b7a8906fb2e4e9dce9ded3"
+ },
+ {
+  "id": "old-lido-supply",
+  "says": "that Lido has zero supply",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "nor-old-router-no-role",
+  "says": "the retired router has no STAKING_ROUTER_ROLE on the live curated registry",
+  "status": "ok",
+  "found": "False"
+ },
+ {
+  "id": "nor-live-router-role",
+  "says": "the live router holds that role",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "dsm-eth",
+  "says": "the module holds no ETH",
+  "status": "ok",
+  "found": "0"
+ }
+]

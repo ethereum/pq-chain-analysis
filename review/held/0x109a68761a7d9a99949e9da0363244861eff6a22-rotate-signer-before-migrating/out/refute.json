@@ -1,0 +1,56 @@
+{
+ "cold_read": {
+  "what_is_wrong": "buy accepts a purchase only with an ecrecover signature from an OPERATOR_ROLE holder; if that operator account takes real code, its signatures stop recovering and buys fail.",
+  "how_bad": "A migration notice (INFORMATIONAL): nothing breaks unless the operator moves its own account to code.",
+  "whose_money": "None held: the contract holds $0; buyers' payments pass through to treasuries.",
+  "what_can_the_team_do": "The admin grants OPERATOR_ROLE to another key with grantRole before the operator migrates."
+ },
+ "parts": [
+  {"part": "what-1", "holds": true, "why": "buy (line 3000) requires _verifySignature, which recovers with ecrecover (2654) and requires hasRole(OPERATOR_ROLE) (2662); no ERC-1271 selector in code. buyOnBehalf is an operator-only call, not a buyer payment path", "checks": ["c-ecdsa", "c-role", "c-buycall", "c-no1271", "c-onbehalf"]},
+  {"part": "what-2", "holds": true, "why": "the only acceptance is ecrecover==operator; under the change a recovered account with real code gives nothing, a 7702 delegation still recovers", "checks": ["c-ecdsa", "c-role"]},
+  {"part": "what-3", "holds": true, "why": "saleNFTParams for 0xf14c… names holder 0x2762…, which holds 0 of the NFTs at the block; the card does not claim the path is closed for good (setNftHolderAddress and setSale can reopen it)", "checks": ["c-holder-bal", "c-setholder"]},
+  {"part": "evidence-1", "holds": true, "why": "same lines as what-1", "checks": ["c-ecdsa", "c-role"]},
+  {"part": "evidence-2", "holds": true, "why": "0x39b0… holds OPERATOR_ROLE, has no code and has sent 617 transactions (live)", "checks": ["c-sig-role", "c-sig-eoa", "c-sig-nonce"]},
+  {"part": "evidence-3", "holds": true, "why": "operator role's admin is DEFAULT_ADMIN_ROLE; 0x329a… holds it, has no code, nonce 176 (live)", "checks": ["c-roleadmin", "c-admin", "c-admin-eoa", "c-admin-nonce"]},
+  {"part": "title", "holds": true, "why": "names the contract and the operator-key rotation, no amounts", "checks": []},
+  {"part": "justification", "holds": true, "why": "nothing fails until the operator migrates; the live admin can grant the role to another key", "checks": ["c-admin", "c-admin-nonce"]},
+  {"part": "severity", "holds": true, "why": "breaks only if a key holder migrates its own account: INFORMATIONAL notice", "checks": []},
+  {"part": "pattern", "holds": true, "why": "PQ-17: a stored, replaceable signing key (OPERATOR_ROLE via grantRole)", "checks": []},
+  {"part": "action", "holds": true, "why": "grantRole is gated by the role admin, which the live EOA admin holds", "checks": ["c-roleadmin", "c-admin"]},
+  {"part": "whose", "holds": true, "why": "the address holds 0 ETH; $0 value leaves whose free", "checks": ["c-eth"]}
+ ],
+ "attempts": {
+  "erc1271": {"result": "tried-holds", "note": "no ERC-1271 selector; _verifySignature has no code-size branch", "checks": ["c-no1271"]},
+  "unused-implementation": {"result": "does-not-apply", "note": "not a proxy (no delegatecall, EIP-1967 slots empty); the address itself was called by buyers (buy tx 0x4f7b…)"},
+  "key-state": {"result": "tried-holds", "note": "the operator that signed holds OPERATOR_ROLE and has no code", "checks": ["c-sig-role", "c-sig-eoa"]},
+  "setter": {"result": "tried-holds", "note": "grantRole is onlyRole(getRoleAdmin(role)); role admin is 0x00, held by a live EOA", "checks": ["c-roleadmin", "c-admin", "c-admin-nonce"]},
+  "path-closed": {"result": "tried-holds", "note": "the used sale's holder has 0 NFTs, but an NFT admin can set a new holder (setNftHolderAddress) and an operator can set new sales (setSale): not closed for good; the card states the dormancy", "checks": ["c-holder-bal", "c-setholder"]},
+  "direct-path": {"result": "tried-holds", "note": "buyOnBehalf is operator-only and takes no payment from a buyer; buyers have no unsigned path", "checks": ["c-onbehalf"]},
+  "rechecked-later": {"result": "does-not-apply", "note": "the signature is checked once at buy time with a nonce and deadline; nobody holds a signature checked later"},
+  "taken-back": {"result": "does-not-apply", "note": "this is a notice, not a PQ-15 rated finding"},
+  "wrong-code": {"result": "tried-holds", "note": "verified source at this address holds the cited lines", "checks": ["c-ecdsa"]},
+  "value-whose": {"result": "tried-holds", "note": "0 ETH held at the block", "checks": ["c-eth"]},
+  "children": {"result": "does-not-apply", "note": "the signature is checked in this contract; it deploys nothing"},
+  "gas": {"result": "does-not-apply", "note": "not a gas finding; Solidity ecrecover forwards all gas"},
+  "breaks-by-itself": {"result": "tried-holds", "note": "the operator is an account without code, so its signatures still recover under the change; ecrecover is a high-level call with no fixed gas", "checks": ["c-sig-eoa", "c-ecdsa"]}
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {"id": "c-ecdsa", "source": "0x109a68761a7d9a99949e9da0363244861eff6a22", "file": "SixthSocietyNFTSaleWithSig.sol", "line": 2654, "has": "address recoveredAddress = ecrecover(", "says": "_verifySignature recovers with ecrecover"},
+  {"id": "c-role", "source": "0x109a68761a7d9a99949e9da0363244861eff6a22", "file": "SixthSocietyNFTSaleWithSig.sol", "line": 2662, "has": "!hasRole(OPERATOR_ROLE, recoveredAddress)", "says": "only an operator's signature counts"},
+  {"id": "c-buycall", "source": "0x109a68761a7d9a99949e9da0363244861eff6a22", "file": "SixthSocietyNFTSaleWithSig.sol", "line": 3000, "has": "_verifySignature(nftAddr, _msgSender(), buyNFTWithSig),", "says": "buy requires the signature"},
+  {"id": "c-no1271", "bytecode": "0x109a68761a7d9a99949e9da0363244861eff6a22", "has": "1626ba7e", "absent": true, "says": "no ERC-1271 selector"},
+  {"id": "c-onbehalf", "source": "0x109a68761a7d9a99949e9da0363244861eff6a22", "file": "SixthSocietyNFTSaleWithSig.sol", "lines": [3141, 3147], "has": "onlyRole(OPERATOR_ROLE)", "says": "buyOnBehalf is operator-only"},
+  {"id": "c-setholder", "source": "0x109a68761a7d9a99949e9da0363244861eff6a22", "file": "SixthSocietyNFTSaleWithSig.sol", "lines": [2482, 2485], "has": "onlyAdminWithExistSale(_nftAddr)", "says": "an NFT admin can set a new sale holder"},
+  {"id": "c-holder-bal", "call": "0xf14c9b81cc4ba8569d4ff125951c349e5f828ae0", "fn": "balanceOf(address)(uint256)", "args": ["0x2762f8c63241dc58f055da75ddf51f4a27df86a3"], "is": 0, "says": "the sale holder holds none of the NFTs"},
+  {"id": "c-sig-role", "call": "0x109a68761a7d9a99949e9da0363244861eff6a22", "fn": "hasRole(bytes32,address)(bool)", "args": ["0x97667070c54ef182b0f5858b034beac1b6f3089aa2d3188bb1e8929f4fa9b929", "0x39b0b692e72519b745064938c850df8029847af2"], "is": true, "says": "0x39b0… holds OPERATOR_ROLE"},
+  {"id": "c-sig-eoa", "code": "0x39b0b692e72519b745064938c850df8029847af2", "is": "empty", "says": "the operator has no code"},
+  {"id": "c-sig-nonce", "nonce": "0x39b0b692e72519b745064938c850df8029847af2", "min": 617, "says": "the operator has sent transactions"},
+  {"id": "c-roleadmin", "call": "0x109a68761a7d9a99949e9da0363244861eff6a22", "fn": "getRoleAdmin(bytes32)(bytes32)", "args": ["0x97667070c54ef182b0f5858b034beac1b6f3089aa2d3188bb1e8929f4fa9b929"], "is": "0x0000000000000000000000000000000000000000000000000000000000000000", "says": "OPERATOR_ROLE is administered by DEFAULT_ADMIN_ROLE"},
+  {"id": "c-admin", "call": "0x109a68761a7d9a99949e9da0363244861eff6a22", "fn": "hasRole(bytes32,address)(bool)", "args": ["0x0000000000000000000000000000000000000000000000000000000000000000", "0x329a8a9e8c4d69a288db0f831da9acd9518142bf"], "is": true, "says": "0x329a… is the default admin"},
+  {"id": "c-admin-eoa", "code": "0x329a8a9e8c4d69a288db0f831da9acd9518142bf", "is": "empty", "says": "the admin has no code"},
+  {"id": "c-admin-nonce", "nonce": "0x329a8a9e8c4d69a288db0f831da9acd9518142bf", "min": 176, "says": "the admin has sent transactions"},
+  {"id": "c-eth", "call": "0xcA11bde05977b3631167028862bE2a173976CA11", "fn": "getEthBalance(address)(uint256)", "args": ["0x109a68761a7d9a99949e9da0363244861eff6a22"], "is": 0, "says": "the contract holds no ETH"}
+ ]
+}

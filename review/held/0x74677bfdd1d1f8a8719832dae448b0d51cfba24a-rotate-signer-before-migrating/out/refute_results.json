@@ -1,0 +1,122 @@
+[
+ {
+  "id": "recover",
+  "says": "the voucher signer is recovered with ECDSA",
+  "status": "ok",
+  "found": "contracts/mint-voucher/MintVoucherVerification.sol lines 94-94: address recoveredSigner = ECDSA.recover(digest, signature);"
+ },
+ {
+  "id": "role-revert",
+  "says": "a recovered address without SIGNER_ROLE reverts",
+  "status": "ok",
+  "found": "contracts/mint-voucher/MintVoucherVerification.sol lines 97-97: revert InvalidSignature();"
+ },
+ {
+  "id": "plain-ecrecover",
+  "says": "recovery is a plain ecrecover",
+  "status": "ok",
+  "found": "@openzeppelin/contracts/utils/cryptography/ECDSA.sol lines 152-152: address signer = ecrecover(hash, v, r, s);"
+ },
+ {
+  "id": "no-1271",
+  "says": "the ERC-1271 selector is not in the implementation code",
+  "status": "ok",
+  "found": "absent in 16,050 bytes"
+ },
+ {
+  "id": "renounce",
+  "says": "a role holder can renounce its own role alone",
+  "status": "ok",
+  "found": "@openzeppelin/contracts/access/AccessControl.sol lines 180-180: require(account == _msgSender(), \"AccessControl: can only renounce roles for self\");"
+ },
+ {
+  "id": "grant-admin",
+  "says": "the owner can grant DEFAULT_ADMIN_ROLE",
+  "status": "ok",
+  "found": "contracts/platform/nft/common/Helper.sol lines 60-60: function grantAdminRole(address account) external onlyOwner {"
+ },
+ {
+  "id": "expiry-per-voucher",
+  "says": "expiry is a voucher field, not a contract-wide window",
+  "status": "ok",
+  "found": "contracts/mint-voucher/MintVoucher.sol lines 37-37: if (voucher.expiry < block.timestamp) {"
+ },
+ {
+  "id": "admin-mint",
+  "says": "the unsigned mint is admin or owner only",
+  "status": "ok",
+  "found": "contracts/platform/nft/SignatureERC721.sol lines 51-51: function adminMintMultiple(address to, uint256 quantity) external adminOrOwnerOnly {"
+ },
+ {
+  "id": "roleadmin",
+  "says": "SIGNER_ROLE is administered by DEFAULT_ADMIN_ROLE",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "admin-holds",
+  "says": "an admin exists",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "signer-role",
+  "says": "0x04145f87 holds SIGNER_ROLE",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "signer-nocode",
+  "says": "the signer has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "owner",
+  "says": "the owner",
+  "status": "ok",
+  "found": "0x28a07e90f8fa8a8cf33cc46a32396f32e6bd798f"
+ },
+ {
+  "id": "owner-nocode",
+  "says": "the owner is a key without code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "owner-nonce",
+  "says": "the owner key is live",
+  "status": "ok",
+  "found": "110"
+ },
+ {
+  "id": "c-name",
+  "says": "the collection's name",
+  "status": "ok",
+  "found": "Wabi Sabi Pass"
+ },
+ {
+  "id": "c-supply",
+  "says": "17 minted: this clone is initialized and used",
+  "status": "ok",
+  "found": "17"
+ },
+ {
+  "id": "c-maxsupply",
+  "says": "supply is not capped in practice",
+  "status": "ok",
+  "found": "340282366920938463463374607431768211455"
+ },
+ {
+  "id": "clone-target",
+  "says": "the clone delegates to 0x07d2bf02",
+  "status": "ok",
+  "found": "present in 45 bytes"
+ },
+ {
+  "id": "eth0",
+  "says": "the address holds no ETH",
+  "status": "ok",
+  "found": "0"
+ }
+]

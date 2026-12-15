@@ -1,0 +1,12 @@
+{
+ "verdict": "accept",
+ "class": "",
+ "reason": "registerWithOrder requires ECDSA.recover == orderSigner (IDRegistrar.sol:623), unsigned register is off (flag true, line 486), and admin can replace signer (line 378).",
+ "notes": [
+  "Node at the block: orderSigner nonce 0 and no code, proxy ETH balance 0, admin nonce 173, matching the notes.",
+  "Signed path is live: not paused, signer set; only ECDSA.recover is used (lines 623, 781), no ERC-1271."
+ ],
+ "claims": "c0f94d6e26ba2f4f876e413ccf47b1da42b728449405b8836c26d86fcb4d2142",
+ "model": "another model, from --prepare",
+ "at": "2026-12-15T15:34:29Z"
+}

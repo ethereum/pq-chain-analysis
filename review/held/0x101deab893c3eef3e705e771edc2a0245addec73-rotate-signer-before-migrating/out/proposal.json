@@ -1,0 +1,67 @@
+{
+ "verdict": "not-affected",
+ "disproof": {
+  "text": "This address is the implementation code behind the proxy 0x62e4790f5c7ea5d327f20108dc698b7bb2d023e9, whose EIP-1967 slot points here and which holds an EntryPoint deposit. The implementation answers proxiableUUID directly (it is not a proxy), holds no ETH, has no EntryPoint deposit and has used no nonce of key 0, so it is not an account in use on its own. The signer check runs at the proxy, which needs its own row.",
+  "checks": [
+   "impl-slot",
+   "proxy-deposit",
+   "proxy-created",
+   "uuid",
+   "eth",
+   "deposit",
+   "ep-nonce",
+   "deployed"
+  ]
+ },
+ "questions": null,
+ "results": [
+  {
+   "id": "impl-slot",
+   "says": "the proxy's EIP-1967 implementation slot names this address",
+   "status": "ok",
+   "found": "0x000000000000000000000000101deab893c3eef3e705e771edc2a0245addec73"
+  },
+  {
+   "id": "proxy-deposit",
+   "says": "the proxy holds an EntryPoint deposit: it is the account in use",
+   "status": "ok",
+   "found": "3835160821601022"
+  },
+  {
+   "id": "proxy-created",
+   "says": "the same deployer created the proxy one block after this implementation",
+   "status": "ok",
+   "found": "block 24,720,796, to None, succeeded"
+  },
+  {
+   "id": "deployed",
+   "says": "this address was deployed in block 24,720,795",
+   "status": "ok",
+   "found": "block 24,720,795, to None, succeeded"
+  },
+  {
+   "id": "uuid",
+   "says": "proxiableUUID answers here, which UUPS allows only outside a delegate call: this is implementation code",
+   "status": "ok",
+   "found": "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc"
+  },
+  {
+   "id": "eth",
+   "says": "the implementation holds no ETH",
+   "status": "ok",
+   "found": "0"
+  },
+  {
+   "id": "deposit",
+   "says": "the implementation has no EntryPoint deposit to pay for user operations",
+   "status": "ok",
+   "found": "0"
+  },
+  {
+   "id": "ep-nonce",
+   "says": "no user operation with nonce key 0 ever ran with the implementation as sender",
+   "status": "ok",
+   "found": "0"
+  }
+ ]
+}

@@ -1,0 +1,62 @@
+[
+ {
+  "id": "lido-is-mainnet",
+  "says": "the module's immutable Lido is mainnet Lido",
+  "status": "ok",
+  "found": "0xae7ab96520de3a18e5e111b5eaab095312d7fe84"
+ },
+ {
+  "id": "dep-reverts",
+  "says": "Lido rejects the module's deposit call even with its real maxDeposits and empty calldata",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted: NON_EMPTY_DATA', 'data': '0x08c379a00000000000000000000000000000000000000000000000000000000000000020000000)"
+ },
+ {
+  "id": "locator-dsm",
+  "says": "Lido's locator names another DSM",
+  "status": "ok",
+  "found": "0x39bb5d491e98a44d1bfe8047a737a81e296a63e0"
+ },
+ {
+  "id": "live-router",
+  "says": "Lido's live router is another one",
+  "status": "ok",
+  "found": "0xfddf38947afb03c621c71b06c9c70bce73f12999"
+ },
+ {
+  "id": "router",
+  "says": "the module's router",
+  "status": "ok",
+  "found": "0xae2d1ef2061389e106726cfd158ebd6f5de07de5"
+ },
+ {
+  "id": "old-router-lido",
+  "says": "that router serves another Lido",
+  "status": "ok",
+  "found": "0xe5418393b2d9d36e94b7a8906fb2e4e9dce9ded3"
+ },
+ {
+  "id": "old-lido-supply",
+  "says": "that Lido has no supply",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "pause-role",
+  "says": "the module may still pause on the abandoned router",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "mod-active",
+  "says": "module 1 is active on the abandoned router, so a signed pause would execute there",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "eth",
+  "says": "the module holds no ETH",
+  "status": "ok",
+  "found": "0"
+ }
+]

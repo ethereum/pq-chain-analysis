@@ -1,0 +1,230 @@
+{
+ "cold_read": {
+  "what_is_wrong": "removal proposal: no card",
+  "how_bad": "removal proposal: no card",
+  "whose_money": "removal proposal: no card",
+  "what_can_the_team_do": "removal proposal: no card"
+ },
+ "parts": [
+  {
+   "part": "disproof",
+   "holds": true,
+   "why": "At block 26438999 the Initializable version is 2^64-1 and initialize reverts with InvalidInitialization; roles are granted only in initialize and grantRole needs DEFAULT_ADMIN_ROLE, which nobody holds; no upgrade function: no account can hold PERMIT_SIGNER_ROLE, so userWithdraw accepts no permit here",
+   "checks": [
+    "initslot",
+    "init-reverts",
+    "grants",
+    "grant-reverts",
+    "no-upgrade",
+    "recover"
+   ]
+  },
+  {
+   "part": "what-1",
+   "holds": true,
+   "why": "WithdrawalManager.sol lines 98-100: constructor calls _disableInitializers; the Initializable slot reads 0xffffffffffffffff at the block and eip712Domain returns empty name and version, which only initialize (line 119) sets",
+   "checks": [
+    "ctor",
+    "initslot",
+    "domain"
+   ]
+  },
+  {
+   "part": "what-2",
+   "holds": true,
+   "why": "Roles are granted only at lines 121-124 inside initialize; grantRole needs the role's admin (DEFAULT_ADMIN_ROLE, getRoleAdmin returns 0x00) which nobody can hold; initialize reverts with InvalidInitialization; userWithdraw (lines 180-186) needs hasRole(PERMIT_SIGNER_ROLE, signer)",
+   "checks": [
+    "grants",
+    "roleadmin",
+    "init-reverts",
+    "grant-reverts",
+    "recover"
+   ]
+  },
+  {
+   "part": "what-3",
+   "holds": true,
+   "why": "The address is not a proxy (no upgradeTo/upgradeToAndCall selectors) and holds no ETH; its code cannot be replaced, so nothing reopens the path here",
+   "checks": [
+    "no-upgrade",
+    "no-upgrade-call",
+    "eth"
+   ]
+  }
+ ],
+ "attempts": {
+  "recoveries-seen": {
+   "result": "tried-holds",
+   "note": "dossier scan is empty (row built from the node, which proves nothing); the address cannot accept any permit since no account holds PERMIT_SIGNER_ROLE: initialize reverts, so no role was ever granted",
+   "checks": [
+    "init-reverts",
+    "initslot"
+   ]
+  },
+  "unnamed-call": {
+   "result": "tried-holds",
+   "note": "verified source has a single recovery, ECDSA.recover in userWithdraw; no isValidSignature selector in the code; the only external calls are token transfers and ETH payouts",
+   "checks": [
+    "no-1271",
+    "recover"
+   ]
+  },
+  "other-contract": {
+   "result": "tried-holds",
+   "note": "dossier dependents is empty; no proxy in the study's table points here; this address checks its own signature only through hasRole on its own uninitialized role storage",
+   "checks": [
+    "recover"
+   ]
+  },
+  "proxies": {
+   "result": "tried-holds",
+   "note": "dossier scan.implementation_of is empty: no proxy in the study's table points at this address; any proxy running this code is its own row with its own state, and this implementation address is not used alone",
+   "checks": []
+  },
+  "disproof-read": {
+   "result": "tried-holds",
+   "note": "I re-read at block 26438999 the Initializable slot (0xff..ff) and eip712Domain (empty name/version), and called initialize, which reverts",
+   "checks": [
+    "initslot",
+    "domain",
+    "init-reverts"
+   ]
+  },
+  "reopened": {
+   "result": "tried-holds",
+   "note": "No upgrade function, initialize reverts with InvalidInitialization (0xf92ee8a9), grantRole reverts for a caller without DEFAULT_ADMIN_ROLE, and that role is granted only in initialize; nothing can grant PERMIT_SIGNER_ROLE here",
+   "checks": [
+    "init-reverts",
+    "grant-reverts",
+    "no-upgrade",
+    "no-upgrade-call",
+    "grants"
+   ]
+  }
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {
+   "id": "ctor",
+   "source": "0x1107b96914861f5f51e801ccdafaf973806f217d",
+   "file": "project/contracts/WithdrawalManager.sol",
+   "lines": [
+    98,
+    100
+   ],
+   "has": "_disableInitializers();",
+   "says": "the constructor disables initializers"
+  },
+  {
+   "id": "initslot",
+   "storage": "0x1107b96914861f5f51e801ccdafaf973806f217d",
+   "slot": "0xf0c57e16840df040f15088dc2f81fe391c3923bec73e23a9662efc9c229c6a00",
+   "is": "0x000000000000000000000000000000000000000000000000ffffffffffffffff",
+   "says": "the initialized version is 2^64-1"
+  },
+  {
+   "id": "domain",
+   "call": "0x1107b96914861f5f51e801ccdafaf973806f217d",
+   "fn": "eip712Domain()(bytes1,string,string,uint256,address,bytes32,uint256[])",
+   "is": [
+    "0x0f",
+    "",
+    "",
+    1,
+    "0x1107b96914861f5f51e801ccdafaf973806f217d",
+    "0x0000000000000000000000000000000000000000000000000000000000000000",
+    []
+   ],
+   "says": "the EIP-712 name and version are empty"
+  },
+  {
+   "id": "grants",
+   "source": "0x1107b96914861f5f51e801ccdafaf973806f217d",
+   "file": "project/contracts/WithdrawalManager.sol",
+   "lines": [
+    106,
+    125
+   ],
+   "has": "_grantRole(DEFAULT_ADMIN_ROLE, defaultAdmin);",
+   "says": "roles, the default admin included, are granted inside initialize"
+  },
+  {
+   "id": "recover",
+   "source": "0x1107b96914861f5f51e801ccdafaf973806f217d",
+   "file": "project/contracts/WithdrawalManager.sol",
+   "lines": [
+    180,
+    186
+   ],
+   "has": "if (!hasRole(PERMIT_SIGNER_ROLE, signer)) {",
+   "says": "userWithdraw accepts only a PERMIT_SIGNER_ROLE holder's permit"
+  },
+  {
+   "id": "roleadmin",
+   "call": "0x1107b96914861f5f51e801ccdafaf973806f217d",
+   "fn": "getRoleAdmin(bytes32)(bytes32)",
+   "args": [
+    "0x24a3818a7acb4b0eabcb40e14b621200302d36230167d1d515c4059076de54ec"
+   ],
+   "is": "0x0000000000000000000000000000000000000000000000000000000000000000",
+   "says": "the admin of PERMIT_SIGNER_ROLE is DEFAULT_ADMIN_ROLE"
+  },
+  {
+   "id": "init-reverts",
+   "call": "0x1107b96914861f5f51e801ccdafaf973806f217d",
+   "fn": "initialize(address,address,address,address)()",
+   "args": [
+    "0x0000000000000000000000000000000000000001",
+    "0x0000000000000000000000000000000000000001",
+    "0x0000000000000000000000000000000000000001",
+    "0x0000000000000000000000000000000000000001"
+   ],
+   "reverts_with": "0xf92ee8a9",
+   "says": "initialize cannot run at this address"
+  },
+  {
+   "id": "grant-reverts",
+   "call": "0x1107b96914861f5f51e801ccdafaf973806f217d",
+   "fn": "grantRole(bytes32,address)()",
+   "args": [
+    "0x24a3818a7acb4b0eabcb40e14b621200302d36230167d1d515c4059076de54ec",
+    "0x0000000000000000000000000000000000000001"
+   ],
+   "from": "0x0000000000000000000000000000000000000001",
+   "reverts": true,
+   "says": "grantRole is refused to a caller without the role admin"
+  },
+  {
+   "id": "no-upgrade",
+   "selector": "0x1107b96914861f5f51e801ccdafaf973806f217d",
+   "fn": "upgradeToAndCall(address,bytes)",
+   "absent": true,
+   "says": "the code has no upgrade function"
+  },
+  {
+   "id": "no-upgrade-call",
+   "selector": "0x1107b96914861f5f51e801ccdafaf973806f217d",
+   "fn": "upgradeTo(address)",
+   "absent": true,
+   "says": "the code has no upgradeTo function"
+  },
+  {
+   "id": "no-1271",
+   "bytecode": "0x1107b96914861f5f51e801ccdafaf973806f217d",
+   "has": "1626ba7e",
+   "absent": true,
+   "says": "the ERC-1271 selector is not in the code"
+  },
+  {
+   "id": "eth",
+   "call": "0xcA11bde05977b3631167028862bE2a173976CA11",
+   "fn": "getEthBalance(address)(uint256)",
+   "args": [
+    "0x1107b96914861f5f51e801ccdafaf973806f217d"
+   ],
+   "is": 0,
+   "says": "the address holds no ETH"
+  }
+ ]
+}

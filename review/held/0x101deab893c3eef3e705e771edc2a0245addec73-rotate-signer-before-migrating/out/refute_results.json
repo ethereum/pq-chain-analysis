@@ -1,0 +1,62 @@
+[
+ {
+  "id": "impl-slot",
+  "says": "the proxy's EIP-1967 slot names this address",
+  "status": "ok",
+  "found": "0x000000000000000000000000101deab893c3eef3e705e771edc2a0245addec73"
+ },
+ {
+  "id": "impl-own-slot",
+  "says": "this address is not itself a proxy",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "uuid-impl",
+  "says": "proxiableUUID answers here: implementation code outside a delegate call",
+  "status": "ok",
+  "found": "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc"
+ },
+ {
+  "id": "uuid-proxy",
+  "says": "through the proxy it reverts UUPSUnauthorizedCallContext: the proxy delegates to this code",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted', 'data': '0xe07c8dba'})"
+ },
+ {
+  "id": "upgrade-blocked",
+  "says": "the delegate-call path cannot run at the implementation itself",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted', 'data': '0xe07c8dba'})"
+ },
+ {
+  "id": "proxy-deposit",
+  "says": "the proxy holds an EntryPoint deposit",
+  "status": "ok",
+  "found": "3835160821601022"
+ },
+ {
+  "id": "eth",
+  "says": "the implementation holds no ETH",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "deposit",
+  "says": "no EntryPoint deposit for the implementation",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "ep-nonce",
+  "says": "no user operation with key 0 ran with the implementation as sender",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "recover-line",
+  "says": "the ECDSA recovery and authorisation run in this code's _validateSignature",
+  "status": "ok",
+  "found": "contracts/ERC2771ForwarderAccount.sol lines 143-144: address signer = _getSigner(userOp, userOpHash); if (!_isAuthorized(signer, expectedSigner, call.target)) {"
+ }
+]

@@ -1,0 +1,104 @@
+[
+ {
+  "id": "ecdsa",
+  "says": "registerWithOrder recovers the order signature with ECDSA and requires the stored order signer",
+  "status": "ok",
+  "found": "src/IDRegistrar.sol lines 623-623: if (ECDSA.recover(digest, signature) != orderSigner) revert InvalidOrderSignature();"
+ },
+ {
+  "id": "onlyorder",
+  "says": "the unsigned register path reverts while registerOnlyWithOrder is set",
+  "status": "ok",
+  "found": "src/IDRegistrar.sol lines 486-486: if (registerOnlyWithOrder) revert RegisterDisabled();"
+ },
+ {
+  "id": "flag",
+  "says": "at the block only signed orders register names",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "paused",
+  "says": "the registrar is not paused at the block",
+  "status": "ok",
+  "found": "False"
+ },
+ {
+  "id": "label",
+  "says": "names are registered under eth.xid",
+  "status": "ok",
+  "found": "eth.xid"
+ },
+ {
+  "id": "signer",
+  "says": "the stored order signer at the block",
+  "status": "ok",
+  "found": "0xace8a67561465cddf3c0ccc6475e56c428362f7e"
+ },
+ {
+  "id": "signercode",
+  "says": "the order signer has no code at the block",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "setter",
+  "says": "the admin role can replace the order signer",
+  "status": "ok",
+  "found": "src/IDRegistrar.sol lines 378-381: function setOrderSigner(address _orderSigner) public onlyRole(DEFAULT_ADMIN_ROLE) { address oldSigner = orderSigner; ord"
+ },
+ {
+  "id": "flagsetter",
+  "says": "the admin role can reopen unsigned registration",
+  "status": "ok",
+  "found": "src/IDRegistrar.sol lines 388-390: function setRegisterOnlyWithOrder(bool _registerOnlyWithOrder) public onlyRole(DEFAULT_ADMIN_ROLE) { registerOnlyWithOrd"
+ },
+ {
+  "id": "admin",
+  "says": "0xf8e0...b4ef holds the default admin role at the block",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "adminlive",
+  "says": "the admin account has sent transactions",
+  "status": "ok",
+  "found": "173"
+ },
+ {
+  "id": "totalbal",
+  "says": "no referrer balance is owed at the block",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "ownerwd",
+  "says": "the admin withdraws what is not owed to referrers",
+  "status": "ok",
+  "found": "src/IDRegistrar.sol lines 357-357: function withdrawOwnerBalance(uint256 amount) external onlyRole(DEFAULT_ADMIN_ROLE) {"
+ },
+ {
+  "id": "tokenbal",
+  "says": "the registrar holds 3.499516 of its payment token",
+  "status": "ok",
+  "found": "3499516"
+ },
+ {
+  "id": "tokenname",
+  "says": "the payment token is named Mock USDC",
+  "status": "ok",
+  "found": "Mock USDC"
+ },
+ {
+  "id": "paytoken",
+  "says": "the payment token stored by the registrar",
+  "status": "ok",
+  "found": "0x00000000000000000000000097ce28f5f432eb442020aab045a979920d2162b6"
+ },
+ {
+  "id": "admincode",
+  "says": "the admin is an account with no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ }
+]

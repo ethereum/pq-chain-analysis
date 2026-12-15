@@ -1,0 +1,365 @@
+{
+ "cold_read": {
+  "what_is_wrong": "Addresses are whitelisted by a backend signer's ECDSA signature; if that signer's account takes real code, whitelistUser stops accepting its signatures.",
+  "how_bad": "INFORMATIONAL notice: it breaks only if the signer migrates; nothing is held and existing holders keep transferring.",
+  "whose_money": "Not stated: the address holds $0 and the card gives no owner of the money; the token balances of users are not at stake.",
+  "what_can_the_team_do": "Replace the signer with updateBackendSigner first; the card presents the owner as able to call it directly, which the owner contract cannot do as deployed."
+ },
+ "parts": [
+  {
+   "part": "what-1",
+   "holds": true,
+   "why": "opLend.sol lines 91-109: transfer and transferFrom require both addresses whitelisted (bridging in via _credit also whitelists the receiver)",
+   "checks": [
+    "gate"
+   ]
+  },
+  {
+   "part": "what-2",
+   "holds": true,
+   "why": "opLend.sol lines 50-71: whitelistUser is public, recovers with ecrecover and compares with backendSigner (slot 10 = 0x4996...85fd, no code, nonce 0)",
+   "checks": [
+    "slot",
+    "signercode",
+    "compare"
+   ]
+  },
+  {
+   "part": "what-3",
+   "holds": true,
+   "why": "line 64 is an equality, so a code-holding signer fails while a 7702 delegation still recovers; mint (lines 32-36) whitelists the receiver, and the owner diamond's facet 0xa6cC builds mint calls",
+   "checks": [
+    "compare",
+    "mintpath",
+    "mint-a6cc"
+   ]
+  },
+  {
+   "part": "evidence-1",
+   "holds": true,
+   "why": "opLend.sol line 88 ecrecover, line 64 equality with backendSigner",
+   "checks": [
+    "recover",
+    "compare"
+   ]
+  },
+  {
+   "part": "evidence-2",
+   "holds": false,
+   "why": "updateBackendSigner is onlyOwner, but the owner diamond has no route to call it on the token: its own updateBackendSigner(address) (facet 0xAC3F...) only writes the diamond's storage slot ...3ac4 and makes no call; no other facet carries the selector outside embedded creation code. A diamondCut by the diamond's owner (a 2-of-3 Safe) is needed first",
+   "checks": [
+    "owner",
+    "facet-route",
+    "facet-store",
+    "noset-a0dc",
+    "noset-a6cc",
+    "noset-ffe1",
+    "diamond-owner",
+    "safe-threshold"
+   ]
+  },
+  {
+   "part": "title",
+   "holds": true,
+   "why": "the signer of the whitelist is the key at stake",
+   "checks": [
+    "slot"
+   ]
+  },
+  {
+   "part": "justification",
+   "holds": false,
+   "why": "'the owner can replace the signer first' is true only after the owner diamond is upgraded with a facet that calls the token",
+   "checks": [
+    "facet-route",
+    "facet-store"
+   ]
+  },
+  {
+   "part": "severity",
+   "holds": true,
+   "why": "a notice: nothing fails unless the signer moves to code; INFORMATIONAL stands",
+   "checks": [
+    "signercode"
+   ]
+  },
+  {
+   "part": "pattern",
+   "holds": true,
+   "why": "one stored key, replaceable by a setter: PQ-17",
+   "checks": [
+    "compare"
+   ]
+  },
+  {
+   "part": "action",
+   "holds": false,
+   "why": "calling updateBackendSigner on the owner diamond changes only the diamond's own signer; the team must first add a diamond facet (its 2-of-3 Safe) that calls the token's updateBackendSigner, then rotate",
+   "checks": [
+    "facet-route",
+    "facet-store",
+    "diamond-owner"
+   ]
+  },
+  {
+   "part": "whose",
+   "holds": true,
+   "why": "the address holds no ETH; value.usd 0, so whose may stay empty",
+   "checks": [
+    "eth"
+   ]
+  }
+ ],
+ "attempts": {
+  "erc1271": {
+   "result": "tried-holds",
+   "note": "no isValidSignature selector in the token's code; only ecrecover equality (line 64)",
+   "checks": [
+    "no-1271"
+   ]
+  },
+  "unused-implementation": {
+   "result": "does-not-apply",
+   "note": "not a proxy (facts_log: no DELEGATECALL, EIP-1967 slots empty); the token has a supply of 354,176,763,497 units itself"
+  },
+  "key-state": {
+   "result": "tried-holds",
+   "note": "slot 10 holds 0x4996...85fd, an account with no code (nonce 0, presumed live); it is what line 64 compares",
+   "checks": [
+    "slot",
+    "signercode"
+   ]
+  },
+  "setter": {
+   "result": "refutes",
+   "note": "updateBackendSigner is onlyOwner, and the owner diamond has no facet that calls it on the token; its own updateBackendSigner only writes diamond storage. It needs a diamondCut by the diamond's owner, a 2-of-3 Safe, before the signer can be replaced",
+   "checks": [
+    "facet-route",
+    "facet-store",
+    "noset-a0dc",
+    "noset-a6cc",
+    "noset-ffe1",
+    "diamond-owner",
+    "safe-threshold"
+   ]
+  },
+  "path-closed": {
+   "result": "tried-holds",
+   "note": "whitelistUser has no pause or window; only a used nonce stops a call; the signer is set and non-zero",
+   "checks": [
+    "whitelist",
+    "slot"
+   ]
+  },
+  "direct-path": {
+   "result": "tried-holds",
+   "note": "mint (onlyOwner) whitelists the receiver, and the owner diamond's facet 0xa6cC does call mint; bridged-in receivers are also whitelisted by _credit",
+   "checks": [
+    "mintpath",
+    "mint-a6cc",
+    "credit"
+   ]
+  },
+  "rechecked-later": {
+   "result": "does-not-apply",
+   "note": "the signature is consumed in the same call (whitelistUser) and never checked again later"
+  },
+  "taken-back": {
+   "result": "does-not-apply",
+   "note": "a notice, not a rated PQ-15 finding"
+  },
+  "wrong-code": {
+   "result": "tried-holds",
+   "note": "verified source LendOperation at this address; lines cited match",
+   "checks": [
+    "recover"
+   ]
+  },
+  "value-whose": {
+   "result": "tried-holds",
+   "note": "the address holds 0 ETH; card says $0 for this address",
+   "checks": [
+    "eth"
+   ]
+  },
+  "children": {
+   "result": "does-not-apply",
+   "note": "the token deploys nothing and calls no verifier; its signature check is in its own code (the owner diamond's own signature paths are a separate contract)"
+  },
+  "gas": {
+   "result": "does-not-apply",
+   "note": "no gas finding: Solidity ecrecover forwards all available gas"
+  },
+  "breaks-by-itself": {
+   "result": "tried-holds",
+   "note": "the signer has no code, so ecrecover still returns it under the change; the call forwards all gas, so the higher price only costs the sender",
+   "checks": [
+    "signercode",
+    "recover"
+   ]
+  }
+ },
+ "verdict": "disagree",
+ "objections": [
+  "evidence-2/action/justification: the owner diamond cannot call the token's updateBackendSigner; its own updateBackendSigner only writes its storage. The card should say the diamond's owner (a 2-of-3 Safe) must add a facet by diamondCut that calls the token's updateBackendSigner, then rotate the signer"
+ ],
+ "checks": [
+  {
+   "id": "gate",
+   "source": "0x10dab7fd24a298513d985c5305493733b4c1262d",
+   "file": "src/opLend.sol",
+   "lines": [
+    91,
+    97
+   ],
+   "has": "require(whitelisted[to] == true, \"Destination address is not whitelisted\");",
+   "says": "transfer requires both addresses whitelisted"
+  },
+  {
+   "id": "compare",
+   "source": "0x10dab7fd24a298513d985c5305493733b4c1262d",
+   "file": "src/opLend.sol",
+   "line": 64,
+   "has": "bool isValid = recovered == backendSigner;",
+   "says": "recovered address compared with stored signer"
+  },
+  {
+   "id": "recover",
+   "source": "0x10dab7fd24a298513d985c5305493733b4c1262d",
+   "file": "src/opLend.sol",
+   "line": 88,
+   "has": "return ecrecover(ethSignedMessageHash, v, r, s);",
+   "says": "ecrecover precompile"
+  },
+  {
+   "id": "whitelist",
+   "source": "0x10dab7fd24a298513d985c5305493733b4c1262d",
+   "file": "src/opLend.sol",
+   "lines": [
+    50,
+    54
+   ],
+   "has": "whitelisted[user] = true;",
+   "says": "public whitelistUser"
+  },
+  {
+   "id": "credit",
+   "source": "0x10dab7fd24a298513d985c5305493733b4c1262d",
+   "file": "src/opLend.sol",
+   "line": 174,
+   "has": "whitelisted[_to] = true;",
+   "says": "bridged-in receivers are whitelisted"
+  },
+  {
+   "id": "slot",
+   "storage": "0x10dab7fd24a298513d985c5305493733b4c1262d",
+   "slot": "0xa",
+   "is": "0x000000000000000000000000499603a70dc410c50a435d0cd40c656bef4685fd",
+   "says": "backendSigner"
+  },
+  {
+   "id": "signercode",
+   "code": "0x499603a70dc410c50a435d0cd40c656bef4685fd",
+   "is": "empty",
+   "says": "signer has no code"
+  },
+  {
+   "id": "no-1271",
+   "bytecode": "0x10dab7fd24a298513d985c5305493733b4c1262d",
+   "has": "1626ba7e",
+   "absent": true,
+   "says": "no ERC-1271 selector in the token"
+  },
+  {
+   "id": "eth",
+   "call": "0xcA11bde05977b3631167028862bE2a173976CA11",
+   "fn": "getEthBalance(address)(uint256)",
+   "args": [
+    "0x10dab7fd24a298513d985c5305493733b4c1262d"
+   ],
+   "is": "0",
+   "says": "no ETH held"
+  },
+  {
+   "id": "owner",
+   "call": "0x10dab7fd24a298513d985c5305493733b4c1262d",
+   "fn": "owner()(address)",
+   "is": "0x38207c4961fcf6af22a47cea9109120a4b31823f",
+   "says": "the token's owner"
+  },
+  {
+   "id": "ownerdiamond",
+   "selector": "0x38207c4961fcf6af22a47cea9109120a4b31823f",
+   "fn": "diamondCut((address,uint8,bytes4[])[],address,bytes)",
+   "says": "the owner is an EIP-2535 diamond (diamondCut in its code)"
+  },
+  {
+   "id": "facet-route",
+   "call": "0x38207c4961fcf6af22a47cea9109120a4b31823f",
+   "fn": "facetAddress(bytes4)(address)",
+   "args": [
+    "0x898cdb86"
+   ],
+   "is": "0xAC3FC66A4BfA086B9f888cDb6e5f46bA7459E517",
+   "says": "the diamond's updateBackendSigner runs facet 0xAC3F"
+  },
+  {
+   "id": "facet-store",
+   "bytecode": "0xAC3FC66A4BfA086B9f888cDb6e5f46bA7459E517",
+   "has": "7f59e0e729f2834cb0c17527364da274fd4616a74109d139d3cbf722794f6d3ac45416177f59e0e729f2834cb0c17527364da274fd4616a74109d139d3cbf722794f6d3ac4555f80f3",
+   "says": "its updateBackendSigner handler loads, masks and stores the diamond's own slot ...3ac4 and returns, with no call"
+  },
+  {
+   "id": "noset-a0dc",
+   "bytecode": "0xa0Dc88318eCa43cc2a0c3c2f46a8FF7860fC8D4c",
+   "has": "898cdb86",
+   "absent": true,
+   "says": "facet has no updateBackendSigner selector"
+  },
+  {
+   "id": "noset-a6cc",
+   "bytecode": "0xa6cC8C4271Fa70985d11BDb09d52EdFd19790B25",
+   "has": "898cdb86",
+   "absent": true,
+   "says": "facet has no updateBackendSigner selector"
+  },
+  {
+   "id": "noset-ffe1",
+   "bytecode": "0xffE1278BA1a6770c8513f296FfD0541EdC5f38C2",
+   "has": "898cdb86",
+   "absent": true,
+   "says": "ownership facet has no updateBackendSigner selector"
+  },
+  {
+   "id": "diamond-owner",
+   "call": "0x38207c4961fcf6af22a47cea9109120a4b31823f",
+   "fn": "owner()(address)",
+   "is": "0xC11f4C91a201461a22EEE735E7EF6f07cdecEcbF",
+   "says": "the diamond's owner"
+  },
+  {
+   "id": "safe-threshold",
+   "call": "0xC11f4C91a201461a22EEE735E7EF6f07cdecEcbF",
+   "fn": "getThreshold()(uint256)",
+   "is": "2",
+   "says": "the diamond's owner is a Safe with threshold 2"
+  },
+  {
+   "id": "mint-a6cc",
+   "bytecode": "0xa6cC8C4271Fa70985d11BDb09d52EdFd19790B25",
+   "has": "7f40c10f19",
+   "says": "the owner diamond's investment facet builds mint(address,uint256) calls"
+  },
+  {
+   "id": "mintpath",
+   "source": "0x10dab7fd24a298513d985c5305493733b4c1262d",
+   "file": "src/opLend.sol",
+   "lines": [
+    32,
+    36
+   ],
+   "has": "whitelisted[to] = true;",
+   "says": "owner mint whitelists the receiver"
+  }
+ ]
+}

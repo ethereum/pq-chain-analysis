@@ -1,0 +1,47 @@
+{
+ "verdict": "not-affected",
+ "issue": "rotate-signer-before-migrating",
+ "disproof": {
+  "text": "EnvoyEscrow at this address is upgradeable implementation code whose initializers are disabled, so it can never be set up here. Nothing is held here. Not used on its own, so not affected here.",
+  "checks": [
+   "locked",
+   "lock-slot",
+   "initializer",
+   "code"
+  ]
+ },
+ "questions": [],
+ "checks": [
+  {
+   "id": "locked",
+   "storage": "0x1693b12ab77dd5f35d41229d367805977c1d144f",
+   "slot": "0xf0c57e16840df040f15088dc2f81fe391c3923bec73e23a9662efc9c229c6a00",
+   "is": 18446744073709551615,
+   "says": "OpenZeppelin 5 Initializable holds its highest version here: the initializers are disabled"
+  },
+  {
+   "id": "lock-slot",
+   "source": "0x1693b12ab77dd5f35d41229d367805977c1d144f",
+   "file": "@openzeppelin/contracts-upgradeable/proxy/utils/Initializable.sol",
+   "line": 77,
+   "has": "f0c57e16840df040f15088dc2f81fe391c3923bec73e23a9662efc9c229c6a00",
+   "says": "Initializable keeps its version in that slot"
+  },
+  {
+   "id": "initializer",
+   "source": "0x1693b12ab77dd5f35d41229d367805977c1d144f",
+   "file": "@openzeppelin/contracts-upgradeable/proxy/utils/Initializable.sol",
+   "line": 21,
+   "has": "function initiali",
+   "says": "the code is set up through an initializer"
+  },
+  {
+   "id": "code",
+   "code": "0x1693b12ab77dd5f35d41229d367805977c1d144f",
+   "is": "contract",
+   "says": "the address holds contract code"
+  }
+ ],
+ "copy_in_use": null,
+ "copies_in_use": []
+}

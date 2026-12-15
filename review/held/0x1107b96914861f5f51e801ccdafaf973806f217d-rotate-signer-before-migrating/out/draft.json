@@ -1,0 +1,17 @@
+{
+ "verdict": "not-affected",
+ "disproof": {"text": "This address is WithdrawalManager implementation code that was never initialized: its constructor disables initializers (the initialized version is 2^64-1 at the block) and its EIP-712 name, set only by initialize, is empty. Roles are granted only inside initialize, so no account holds PERMIT_SIGNER_ROLE or DEFAULT_ADMIN_ROLE here, and userWithdraw cannot accept any permit at this address; nothing can open it again. The code is in use only where proxies run it with their own state.", "checks": ["ctor", "initslot", "domain", "grants", "recover", "notproxy"]},
+ "ruled_out": [
+  "A finding at this address: userWithdraw recovers the permit signer with ECDSA and requires PERMIT_SIGNER_ROLE (lines 180-186), but that role is granted only in initialize (line 124), which can no longer run (initialized version 2^64-1).",
+  "grantRole as another way in: its admin role is DEFAULT_ADMIN_ROLE, granted only in initialize (line 121), so nobody here can call it.",
+  "Copies: the study's family table counts 9 addresses with this code (8 besides this one); no proxy or copy is listed in this row's dossier and none could be named without log scans. Proxies that run this code with their own roles would each need their own row."
+ ],
+ "checks": [
+  {"id": "ctor", "source": "0x1107b96914861f5f51e801ccdafaf973806f217d", "file": "project/contracts/WithdrawalManager.sol", "lines": [98, 100], "has": "_disableInitializers();", "says": "the constructor disables initializers at this address"},
+  {"id": "initslot", "storage": "0x1107b96914861f5f51e801ccdafaf973806f217d", "slot": "0xf0c57e16840df040f15088dc2f81fe391c3923bec73e23a9662efc9c229c6a00", "is": "0x000000000000000000000000000000000000000000000000ffffffffffffffff", "says": "the Initializable version is 2^64-1: initializers are disabled and initialize can never run here"},
+  {"id": "domain", "call": "0x1107b96914861f5f51e801ccdafaf973806f217d", "fn": "eip712Domain()(bytes1,string,string,uint256,address,bytes32,uint256[])", "is": ["0x0f", "", "", 1, "0x1107b96914861f5f51e801ccdafaf973806f217d", "0x0000000000000000000000000000000000000000000000000000000000000000", []], "says": "the EIP-712 name and version that initialize sets are empty: initialize never ran"},
+  {"id": "grants", "source": "0x1107b96914861f5f51e801ccdafaf973806f217d", "file": "project/contracts/WithdrawalManager.sol", "lines": [121, 124], "has": "_grantRole(PERMIT_SIGNER_ROLE, permitSigner);", "says": "roles, the permit signer and the role admin included, are granted only inside initialize"},
+  {"id": "recover", "source": "0x1107b96914861f5f51e801ccdafaf973806f217d", "file": "project/contracts/WithdrawalManager.sol", "lines": [180, 186], "has": "if (!hasRole(PERMIT_SIGNER_ROLE, signer)) {", "says": "userWithdraw accepts a permit only from a holder of PERMIT_SIGNER_ROLE"},
+  {"id": "notproxy", "code": "0x1107b96914861f5f51e801ccdafaf973806f217d", "is": "contract", "bytes": 7303, "says": "the address holds the 7,303-byte WithdrawalManager code itself"}
+ ]
+}

@@ -1,0 +1,56 @@
+[
+ {
+  "id": "direct-revert-again",
+  "says": "the signed mint cannot run at this address",
+  "status": "ok",
+  "found": "reverted (eth_call: {'message': 'execution reverted: Function must be called through delegatecall', 'data': '0x08c379a0000000000000000000000000000000000000000000000000000)"
+ },
+ {
+  "id": "upgrade-revert-again",
+  "says": "even the owner cannot change the code here",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted: Function must be called through delegatecall', 'data': '0x08c379a00000000000000000000000000000000000000000)"
+ },
+ {
+  "id": "onlyproxy-active",
+  "says": "only a proxy whose implementation slot names this address can run onlyProxy functions",
+  "status": "ok",
+  "found": "@openzeppelin/contracts-upgradeable/proxy/utils/UUPSUpgradeable.sol lines 40-40: require(_getImplementation() == __self, \"Function must be called through active proxy\");"
+ },
+ {
+  "id": "supply-zero",
+  "says": "nothing was minted here",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "first-upgraded-log",
+  "says": "the Daily Cargo proxy first pointed to this address",
+  "status": "ok",
+  "found": "1 logs in blocks 16,049,241 to 16,051,240, the last in block 16,049,255"
+ },
+ {
+  "id": "proxy-now-elsewhere",
+  "says": "the Daily Cargo proxy runs other code now",
+  "status": "ok",
+  "found": "0x00000000000000000000000027427a8f21a499b766a51a4b6efa547d943fe6fd"
+ },
+ {
+  "id": "other-proxy-elsewhere",
+  "says": "the deployer's other proxy does not point here",
+  "status": "ok",
+  "found": "0x0000000000000000000000008af8ebfab011a67c70501f91521c0662125c3c63"
+ },
+ {
+  "id": "deployer-nonce",
+  "says": "the deployer created at most 20 contracts by CREATE, all read",
+  "status": "ok",
+  "found": "20"
+ },
+ {
+  "id": "proxy-owner",
+  "says": "who could re-point the proxy",
+  "status": "ok",
+  "found": "0x40543d76fb35c60ff578b648d723e14ccab8b390"
+ }
+]

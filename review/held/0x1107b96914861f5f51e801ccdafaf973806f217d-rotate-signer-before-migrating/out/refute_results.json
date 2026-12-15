@@ -1,0 +1,74 @@
+[
+ {
+  "id": "ctor",
+  "says": "the constructor disables initializers",
+  "status": "ok",
+  "found": "project/contracts/WithdrawalManager.sol lines 98-100: constructor() { _disableInitializers(); }"
+ },
+ {
+  "id": "initslot",
+  "says": "the initialized version is 2^64-1",
+  "status": "ok",
+  "found": "0x000000000000000000000000000000000000000000000000ffffffffffffffff"
+ },
+ {
+  "id": "domain",
+  "says": "the EIP-712 name and version are empty",
+  "status": "ok",
+  "found": "0x0f, , , 1, 0x1107b96914861f5f51e801ccdafaf973806f217d, 0x0000000000000000000000000000000000000000000000000000000000000000, ()"
+ },
+ {
+  "id": "grants",
+  "says": "roles, the default admin included, are granted inside initialize",
+  "status": "ok",
+  "found": "project/contracts/WithdrawalManager.sol lines 106-125: function initialize( address defaultAdmin, address recoveryAdmin, address admin, address permitSigner ) external initial"
+ },
+ {
+  "id": "recover",
+  "says": "userWithdraw accepts only a PERMIT_SIGNER_ROLE holder's permit",
+  "status": "ok",
+  "found": "project/contracts/WithdrawalManager.sol lines 180-186: address signer = ECDSA.recover( hashWithdrawalPermit(withdrawalRequestId, msg.sender, tokenAddress, amount, deadline), s"
+ },
+ {
+  "id": "roleadmin",
+  "says": "the admin of PERMIT_SIGNER_ROLE is DEFAULT_ADMIN_ROLE",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "init-reverts",
+  "says": "initialize cannot run at this address",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted', 'data': '0xf92ee8a9'})"
+ },
+ {
+  "id": "grant-reverts",
+  "says": "grantRole is refused to a caller without the role admin",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted', 'data': '0xe2517d3f000000)"
+ },
+ {
+  "id": "no-upgrade",
+  "says": "the code has no upgrade function",
+  "status": "ok",
+  "found": "0x4f1ef286 absent"
+ },
+ {
+  "id": "no-upgrade-call",
+  "says": "the code has no upgradeTo function",
+  "status": "ok",
+  "found": "0x3659cfe6 absent"
+ },
+ {
+  "id": "no-1271",
+  "says": "the ERC-1271 selector is not in the code",
+  "status": "ok",
+  "found": "absent in 7,303 bytes"
+ },
+ {
+  "id": "eth",
+  "says": "the address holds no ETH",
+  "status": "ok",
+  "found": "0"
+ }
+]

@@ -1,0 +1,68 @@
+[
+ {
+  "id": "owner-zero",
+  "says": "the owner is the zero address at the block",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000"
+ },
+ {
+  "id": "slot-owner",
+  "says": "the Ownable _owner slot is empty",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "trading-on",
+  "says": "trading is already active",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "swap-on",
+  "says": "swap is already enabled",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "recover",
+  "says": "the recovered address is compared with owner()",
+  "status": "ok",
+  "found": "CHADorMILF.sol lines 644-645: address sender = ecrecover(digest, v, r, s); require(sender == owner(), \"Invalid signature\");"
+ },
+ {
+  "id": "sets-flags",
+  "says": "on a match the signed function only sets tradingActive and swapEnabled to true",
+  "status": "ok",
+  "found": "CHADorMILF.sol lines 644-649: address sender = ecrecover(digest, v, r, s); require(sender == owner(), \"Invalid signature\"); tradingActive = true; swap"
+ },
+ {
+  "id": "onlyowner",
+  "says": "owner functions require the caller to be the owner",
+  "status": "ok",
+  "found": "CHADorMILF.sol lines 42-45: modifier onlyOwner() { require(owner() == _msgSender(), \"Ownable: caller is not the owner\"); _; }"
+ },
+ {
+  "id": "transfer-owner",
+  "says": "only the owner can hand ownership over",
+  "status": "ok",
+  "found": "CHADorMILF.sol lines 51-54: function transferOwnership(address newOwner) public virtual onlyOwner { require(newOwner != address(0), \"Ownable: new ow"
+ },
+ {
+  "id": "renounce",
+  "says": "renounceOwnership sets the owner to zero",
+  "status": "ok",
+  "found": "CHADorMILF.sol lines 47-49: function renounceOwnership() public virtual onlyOwner { _transferOwnership(address(0)); }"
+ },
+ {
+  "id": "swap-setter",
+  "says": "swapEnabled can be turned off only by the owner",
+  "status": "ok",
+  "found": "CHADorMILF.sol lines 664-666: function updateSwapEnabled(bool enabled) external onlyOwner { swapEnabled = enabled; }"
+ },
+ {
+  "id": "open-direct",
+  "says": "the other writer of tradingActive also only sets it true, and only for the owner",
+  "status": "ok",
+  "found": "CHADorMILF.sol lines 612-615: function openTrading() external onlyOwner { tradingActive = true; swapEnabled = true; }"
+ }
+]

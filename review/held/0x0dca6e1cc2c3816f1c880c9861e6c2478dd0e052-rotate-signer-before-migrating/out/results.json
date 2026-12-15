@@ -1,0 +1,74 @@
+[
+ {
+  "id": "deposit-call",
+  "says": "depositBufferedEther ends by calling Lido's deposit(uint256,uint256,bytes)",
+  "status": "ok",
+  "found": "contracts/0.8.9/DepositSecurityModule.sol lines 435-435: LIDO.deposit(maxDepositsPerBlock, stakingModuleId, depositCalldata);"
+ },
+ {
+  "id": "lido-deposit-reverts",
+  "says": "a deposit call from this module reverts at Lido",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted: NON_EMPTY_DATA', 'data': '0x08c379a00000000000000000000000000000000000000000000000000000000000000020000000)"
+ },
+ {
+  "id": "lido-no-selector",
+  "says": "Lido's current implementation has no deposit(uint256,uint256,bytes)",
+  "status": "ok",
+  "found": "0xaa0b7db7 absent"
+ },
+ {
+  "id": "lido-impl",
+  "says": "Lido's proxy runs that implementation at the block",
+  "status": "ok",
+  "found": "0x028271e30a695c0527a0c50ca30603fed004cdb0"
+ },
+ {
+  "id": "locator",
+  "says": "Lido's locator names another deposit security module",
+  "status": "ok",
+  "found": "0x39bb5d491e98a44d1bfe8047a737a81e296a63e0"
+ },
+ {
+  "id": "live-router",
+  "says": "Lido's locator names a staking router other than this module's",
+  "status": "ok",
+  "found": "0xfddf38947afb03c621c71b06c9c70bce73f12999"
+ },
+ {
+  "id": "router",
+  "says": "this module pauses through router 0xae2d...7de5",
+  "status": "ok",
+  "found": "0xae2d1ef2061389e106726cfd158ebd6f5de07de5"
+ },
+ {
+  "id": "pause-call",
+  "says": "a pause acts only on the module's own STAKING_ROUTER",
+  "status": "ok",
+  "found": "contracts/0.8.9/DepositSecurityModule.sol lines 358-358: STAKING_ROUTER.pauseStakingModule(stakingModuleId);"
+ },
+ {
+  "id": "old-router-lido",
+  "says": "that router serves a Lido other than the live one",
+  "status": "ok",
+  "found": "0xe5418393b2d9d36e94b7a8906fb2e4e9dce9ded3"
+ },
+ {
+  "id": "old-lido-supply",
+  "says": "that Lido has zero supply",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "old-lido-pooled",
+  "says": "that Lido pools no ether",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "eth",
+  "says": "the module holds no ETH",
+  "status": "ok",
+  "found": "0"
+ }
+]

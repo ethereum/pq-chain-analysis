@@ -1,0 +1,50 @@
+[
+ {
+  "id": "setup-gs200",
+  "says": "setup with a fresh owner reverts GS200 at the block: nobody can install owners here",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted: GS200', 'data': '0x08c379a00000000000000000000000000000000000000000000000000000000000000020000000000000000)"
+ },
+ {
+  "id": "module-gs104",
+  "says": "execTransactionFromModule from an arbitrary caller reverts GS104: no module path",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted: GS104', 'data': '0x08c379a00000000000000000000000000000000000000000000000000000000000000020000000000000000)"
+ },
+ {
+  "id": "sig-gs026",
+  "says": "a validly built ECDSA signature of a non-owner is rejected GS026 by checkSignatures",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted: GS026', 'data': '0x08c379a00000000000000000000000000000000000000000000000000000000000000020000000000000000)"
+ },
+ {
+  "id": "owners-empty",
+  "says": "owners[0x1], the head of the owner list, is unset: no owners at the block",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "thr-1",
+  "says": "threshold 1, set by the constructor",
+  "status": "ok",
+  "found": "1"
+ },
+ {
+  "id": "proxy-slot0",
+  "says": "the Safe proxy 0x3189\u2026 runs this code with its own state (its own row)",
+  "status": "ok",
+  "found": "0x0000000000000000000000000f32883dd425225fe8a262c92f11b9eb77cbc5e5"
+ },
+ {
+  "id": "proxy-owners",
+  "says": "the proxy has its own owner 0x398c\u2026, which this address does not have",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "eth0",
+  "says": "holds no ETH",
+  "status": "ok",
+  "found": "0"
+ }
+]

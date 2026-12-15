@@ -1,0 +1,12 @@
+{
+ "verdict": "accept",
+ "class": "",
+ "reason": "verifySignature (MintVoucherVerification.sol 94-96) needs an ECDSA signer holding SIGNER_ROLE; grantRole/revokeRole under DEFAULT_ADMIN_ROLE and the live owner's grantAdminRole rotate it",
+ "notes": [
+  "Re-read at the block: maxSupply is the uint128 maximum, the signer's nonce is 0, and 0x4b227e2e has code, so the path is live and the notes hold.",
+  "The note that both roles were granted in the creation transaction was not re-read; it is incidental."
+ ],
+ "claims": "fc6fbeba7fe50daa4263dd23127b1fd8d6ff7ad9cf148158ec22056aca4f0c92",
+ "model": "another model, from --prepare",
+ "at": "2026-12-15T15:35:00Z"
+}

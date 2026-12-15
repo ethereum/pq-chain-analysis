@@ -1,0 +1,217 @@
+{
+ "verdict": "finding",
+ "pattern": "PQ-17",
+ "issue": "rotate-signer-before-migrating",
+ "severity": "INFORMATIONAL",
+ "impact": "liveness",
+ "evidence_level": "source",
+ "title": "Name registrar stops taking orders if its order signer moves to real code",
+ "justification": {
+  "text": "Breaks only if the order signer moves to real code; the admin can set a new signer first.",
+  "checks": [
+   "ecdsa",
+   "setter",
+   "admin"
+  ]
+ },
+ "whose": {
+  "value": "operator",
+  "checks": [
+   "totalbal",
+   "ownerwd",
+   "tokenbal"
+  ]
+ },
+ "action": {
+  "text": "Set a new order signer with setOrderSigner before moving the current signer's account to real code.",
+  "checks": [
+   "setter",
+   "admin",
+   "admincode"
+  ]
+ },
+ "what": [
+  {
+   "text": "This registrar sells eth.xid names. At the block it registers them only with orders signed by one stored key, checked with ECDSA.",
+   "checks": [
+    "label",
+    "ecdsa",
+    "onlyorder",
+    "flag",
+    "signer",
+    "paused"
+   ]
+  },
+  {
+   "text": "If that key's account moves to real code, registration stops until the admin sets a new signer or reopens unsigned registration. An EIP-7702 delegation keeps working.",
+   "checks": [
+    "ecdsa",
+    "setter",
+    "flagsetter",
+    "admin"
+   ]
+  }
+ ],
+ "evidence": [
+  {
+   "text": "[registerWithOrder](https://etherscan.io/address/0x090323ae9bd72e85bfbea346bd9c9f24bbee9af8#code) recovers the order signature with ECDSA and compares it with the stored order signer.",
+   "checks": [
+    "ecdsa",
+    "signer"
+   ]
+  },
+  {
+   "text": "[setOrderSigner](https://etherscan.io/address/0x090323ae9bd72e85bfbea346bd9c9f24bbee9af8#code) lets the [admin](https://etherscan.io/address/0xf8e03bd4436371e0e2f7c02e529b2172fe72b4ef) replace that key; unsigned registration is switched off.",
+   "checks": [
+    "setter",
+    "admin",
+    "flag",
+    "onlyorder"
+   ]
+  }
+ ],
+ "mechanism": "The proxy runs IDRegistrar (EIP-1967 slot). registerWithOrder (lines 577-691) requires orderSigner to be set, builds an EIP-712 digest of the order, marks it used and requires ECDSA.recover(digest, signature) == orderSigner (line 623), then takes payment and registers the name in the IDRegistry. register (line 472) is the unsigned path, but it reverts while registerOnlyWithOrder is true (line 486), which it is at the block. setOrderSigner (line 378) and setRegisterOnlyWithOrder (line 388) are DEFAULT_ADMIN_ROLE only; 0xf8e0...b4ef holds that role at the block and is an EOA with 173 transactions. The order signer 0xace8...2f7e has no code and nonce 0. The payment token at storage slot 7 is 0x97ce...62b6, named Mock USDC; the proxy holds 3,499,516 units (6 decimals) of it and no ETH; totalBalance (referrer balances) is 0, so the balance is the operator's, withdrawable by withdrawOwnerBalance.",
+ "ruled_out": [
+  "an ERC-1271 path for a signer with code: registerWithOrder and verifyOrder call only ECDSA.recover (lines 623, 781).",
+  "a direct path: register is the unsigned path, disabled while registerOnlyWithOrder is true; the admin can turn it back on (line 388).",
+  "the user's USDC permit inside registerWithOrder is the token's own signature check, wrapped in try/catch (lines 638-642), and is not this contract's key.",
+  "the admin was read from the RoleGranted log of the deployment transaction 0x561b38377fbc90acbec0cc99a3ace17801eba227e0f632bc73f1fb0f28d2c329 (block 24,586,981) and confirmed with hasRole at the block."
+ ],
+ "questions": [],
+ "checks": [
+  {
+   "id": "ecdsa",
+   "source": "0x090323ae9bd72e85bfbea346bd9c9f24bbee9af8",
+   "file": "src/IDRegistrar.sol",
+   "line": 623,
+   "has": "if (ECDSA.recover(digest, signature) != orderSigner) revert InvalidOrderSignature();",
+   "says": "registerWithOrder recovers the order signature with ECDSA and requires the stored order signer"
+  },
+  {
+   "id": "onlyorder",
+   "source": "0x090323ae9bd72e85bfbea346bd9c9f24bbee9af8",
+   "file": "src/IDRegistrar.sol",
+   "line": 486,
+   "has": "if (registerOnlyWithOrder) revert RegisterDisabled();",
+   "says": "the unsigned register path reverts while registerOnlyWithOrder is set"
+  },
+  {
+   "id": "flag",
+   "call": "0xec8554c3ff5b986a6f631c402d281e27a7a42b5c",
+   "fn": "registerOnlyWithOrder()(bool)",
+   "is": true,
+   "says": "at the block only signed orders register names"
+  },
+  {
+   "id": "paused",
+   "call": "0xec8554c3ff5b986a6f631c402d281e27a7a42b5c",
+   "fn": "paused()(bool)",
+   "is": false,
+   "says": "the registrar is not paused at the block"
+  },
+  {
+   "id": "label",
+   "call": "0xec8554c3ff5b986a6f631c402d281e27a7a42b5c",
+   "fn": "parentLabel()(string)",
+   "is": "eth.xid",
+   "says": "names are registered under eth.xid"
+  },
+  {
+   "id": "signer",
+   "call": "0xec8554c3ff5b986a6f631c402d281e27a7a42b5c",
+   "fn": "orderSigner()(address)",
+   "is": "0xace8a67561465cddf3c0ccc6475e56c428362f7e",
+   "says": "the stored order signer at the block"
+  },
+  {
+   "id": "signercode",
+   "code": "0xace8a67561465cddf3c0ccc6475e56c428362f7e",
+   "is": "empty",
+   "says": "the order signer has no code at the block"
+  },
+  {
+   "id": "setter",
+   "source": "0x090323ae9bd72e85bfbea346bd9c9f24bbee9af8",
+   "file": "src/IDRegistrar.sol",
+   "lines": [
+    378,
+    381
+   ],
+   "has": "function setOrderSigner(address _orderSigner) public onlyRole(DEFAULT_ADMIN_ROLE) {",
+   "says": "the admin role can replace the order signer"
+  },
+  {
+   "id": "flagsetter",
+   "source": "0x090323ae9bd72e85bfbea346bd9c9f24bbee9af8",
+   "file": "src/IDRegistrar.sol",
+   "lines": [
+    388,
+    390
+   ],
+   "has": "function setRegisterOnlyWithOrder(bool _registerOnlyWithOrder) public onlyRole(DEFAULT_ADMIN_ROLE) {",
+   "says": "the admin role can reopen unsigned registration"
+  },
+  {
+   "id": "admin",
+   "call": "0xec8554c3ff5b986a6f631c402d281e27a7a42b5c",
+   "fn": "hasRole(bytes32,address)(bool)",
+   "args": [
+    "0x0000000000000000000000000000000000000000000000000000000000000000",
+    "0xf8e03bd4436371e0e2f7c02e529b2172fe72b4ef"
+   ],
+   "is": true,
+   "says": "0xf8e0...b4ef holds the default admin role at the block"
+  },
+  {
+   "id": "adminlive",
+   "nonce": "0xf8e03bd4436371e0e2f7c02e529b2172fe72b4ef",
+   "min": 173,
+   "says": "the admin account has sent transactions"
+  },
+  {
+   "id": "totalbal",
+   "call": "0xec8554c3ff5b986a6f631c402d281e27a7a42b5c",
+   "fn": "totalBalance()(uint256)",
+   "is": 0,
+   "says": "no referrer balance is owed at the block"
+  },
+  {
+   "id": "ownerwd",
+   "source": "0x090323ae9bd72e85bfbea346bd9c9f24bbee9af8",
+   "file": "src/IDRegistrar.sol",
+   "line": 357,
+   "has": "function withdrawOwnerBalance(uint256 amount) external onlyRole(DEFAULT_ADMIN_ROLE) {",
+   "says": "the admin withdraws what is not owed to referrers"
+  },
+  {
+   "id": "tokenbal",
+   "call": "0x97ce28f5f432eb442020aab045a979920d2162b6",
+   "fn": "balanceOf(address)(uint256)",
+   "args": [
+    "0xec8554c3ff5b986a6f631c402d281e27a7a42b5c"
+   ],
+   "is": 3499516,
+   "says": "the registrar holds 3.499516 of its payment token"
+  },
+  {
+   "id": "tokenname",
+   "call": "0x97ce28f5f432eb442020aab045a979920d2162b6",
+   "fn": "name()(string)",
+   "is": "Mock USDC",
+   "says": "the payment token is named Mock USDC"
+  },
+  {
+   "id": "paytoken",
+   "storage": "0xec8554c3ff5b986a6f631c402d281e27a7a42b5c",
+   "slot": 7,
+   "is": "0x00000000000000000000000097ce28f5f432eb442020aab045a979920d2162b6",
+   "says": "the payment token stored by the registrar"
+  },
+  {
+   "id": "admincode",
+   "code": "0xf8e03bd4436371e0e2f7c02e529b2172fe72b4ef",
+   "is": "empty",
+   "says": "the admin is an account with no code"
+  }
+ ]
+}

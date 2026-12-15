@@ -1,0 +1,59 @@
+{
+ "cold_read": {
+  "what_is_wrong": "Wabi Sabi Pass mints only against an ECDSA voucher from a holder of the signer role; if that signer's account takes real code, the recovery fails and voucher mints stop.",
+  "how_bad": "INFORMATIONAL: it breaks only if the signer key itself moves to code; nothing is locked.",
+  "whose_money": "Nobody's: the contract holds $0, and payments are forwarded to recipients during the mint.",
+  "what_can_the_team_do": "Grant the signer role to a new key and revoke the old one before the signer migrates; the owner can make itself an admin to do so."
+ },
+ "parts": [
+  {"part": "what-1", "holds": true, "why": "SignatureERC721.sol line 43 mintWithVoucher -> MintVoucher.sol _mintWithVoucher -> MintVoucherVerification.sol lines 94-97: ECDSA.recover then hasRole(SIGNER_ROLE) or revert; name() is Wabi Sabi Pass", "checks": ["recover", "role-revert", "c-name"]},
+  {"part": "what-2", "holds": true, "why": "ECDSA.recover is a plain ecrecover (ECDSA.sol line 152) with no ERC-1271 branch; under the change it returns nothing for an account with code, so hasRole fails. 'new vouchers' is narrow: vouchers already issued but unredeemed also stop, but the sentence is not false", "checks": ["plain-ecrecover", "no-1271", "signer-role", "signer-nocode"]},
+  {"part": "evidence-1", "holds": true, "why": "verifySignature lines 94-97 recover and require SIGNER_ROLE", "checks": ["recover", "role-revert"]},
+  {"part": "evidence-2", "holds": true, "why": "SIGNER_ROLE admin is DEFAULT_ADMIN_ROLE; grantAdminRole is onlyOwner; owner is a live codeless key", "checks": ["roleadmin", "grant-admin", "owner", "owner-nocode", "owner-nonce"]},
+  {"part": "title", "holds": true, "why": "matches the code path read", "checks": ["recover", "role-revert"]},
+  {"part": "justification", "holds": true, "why": "only the signer's own migration breaks it; owner can grant itself admin and rotate", "checks": ["grant-admin", "owner-nonce", "roleadmin"]},
+  {"part": "severity", "holds": true, "why": "notice: nothing fails with nobody migrating (no fixed gas, full-gas ecrecover); no third party holds a voucher it already paid for, since payment happens in the same mint tx, and the signer can renounce its role alone", "checks": ["plain-ecrecover", "renounce"]},
+  {"part": "pattern", "holds": true, "why": "PQ-17: trusts a signer key set, refuses a migrated signer until replaced", "checks": ["role-revert"]},
+  {"part": "action", "holds": true, "why": "grantRole/revokeRole require getRoleAdmin(SIGNER_ROLE)=DEFAULT_ADMIN_ROLE, which an existing admin holds and the live owner can grant itself", "checks": ["roleadmin", "grant-admin", "admin-holds"]},
+  {"part": "whose", "holds": true, "why": "the address holds 0 ETH; value_usd 0", "checks": ["eth0"]}
+ ],
+ "attempts": {
+  "erc1271": {"result": "tried-holds", "note": "no isValidSignature/SignatureChecker in the verified source; the 1271 selector is absent from the implementation's code; recovery is plain ecrecover", "checks": ["no-1271", "plain-ecrecover"]},
+  "unused-implementation": {"result": "tried-holds", "note": "this address is the EIP-1167 clone with its own state (17 minted), not the implementation", "checks": ["clone-target", "c-supply"]},
+  "key-state": {"result": "tried-holds", "note": "0x04145f87 holds SIGNER_ROLE and has no code at the block", "checks": ["signer-role", "signer-nocode"]},
+  "setter": {"result": "tried-holds", "note": "SIGNER_ROLE is administered by DEFAULT_ADMIN_ROLE, held by 0x4b227e2e; the owner (live EOA, nonce 110) can grantAdminRole to itself", "checks": ["roleadmin", "admin-holds", "grant-admin", "owner", "owner-nocode", "owner-nonce"]},
+  "path-closed": {"result": "tried-holds", "note": "maxSupply is 2^128-1 with 17 minted; no pause; expiry is per voucher, so the signer can issue new vouchers", "checks": ["c-maxsupply", "c-supply", "expiry-per-voucher"]},
+  "direct-path": {"result": "tried-holds", "note": "adminMintMultiple lets only admin/owner mint without a signature; a buyer has no unsigned path. The card claims no direct path", "checks": ["admin-mint"]},
+  "rechecked-later": {"result": "tried-holds", "note": "the buyer pays inside the same mint transaction, so nobody has acted on an unredeemed voucher; the signer can already void its vouchers alone by renouncing SIGNER_ROLE", "checks": ["renounce"]},
+  "taken-back": {"result": "does-not-apply", "note": "the card is a notice (PQ-17), not a rated PQ-15 finding"},
+  "wrong-code": {"result": "tried-holds", "note": "the clone's code hard-codes 0x07d2bf02 as its target; the verified source read is that implementation's", "checks": ["clone-target"]},
+  "value-whose": {"result": "tried-holds", "note": "0 ETH at this address; payments are forwarded with sendValue to voucher recipients", "checks": ["eth0"]},
+  "children": {"result": "does-not-apply", "note": "the recovery is in this code (MintVoucherVerification inherited); it deploys and calls no verifier"},
+  "gas": {"result": "does-not-apply", "note": "not a gas finding"},
+  "breaks-by-itself": {"result": "tried-holds", "note": "Solidity ecrecover forwards all gas, no fixed gas amount on the path; nothing fails unless the signer's account gets code", "checks": ["plain-ecrecover"]}
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {"id": "recover", "source": "0x74677bfdd1d1f8a8719832dae448b0d51cfba24a", "file": "contracts/mint-voucher/MintVoucherVerification.sol", "line": 94, "has": "ECDSA.recover(digest, signature)", "says": "the voucher signer is recovered with ECDSA"},
+  {"id": "role-revert", "source": "0x74677bfdd1d1f8a8719832dae448b0d51cfba24a", "file": "contracts/mint-voucher/MintVoucherVerification.sol", "line": 97, "has": "revert InvalidSignature();", "says": "a recovered address without SIGNER_ROLE reverts"},
+  {"id": "plain-ecrecover", "source": "0x74677bfdd1d1f8a8719832dae448b0d51cfba24a", "file": "@openzeppelin/contracts/utils/cryptography/ECDSA.sol", "line": 152, "has": "ecrecover(hash, v, r, s)", "says": "recovery is a plain ecrecover"},
+  {"id": "no-1271", "bytecode": "0x07d2bf02c760b7606edd5df3d71c7ab1fd6972f6", "has": "1626ba7e", "absent": true, "says": "the ERC-1271 selector is not in the implementation code"},
+  {"id": "renounce", "source": "0x74677bfdd1d1f8a8719832dae448b0d51cfba24a", "file": "@openzeppelin/contracts/access/AccessControl.sol", "line": 180, "has": "require(account == _msgSender()", "says": "a role holder can renounce its own role alone"},
+  {"id": "grant-admin", "source": "0x74677bfdd1d1f8a8719832dae448b0d51cfba24a", "file": "contracts/platform/nft/common/Helper.sol", "line": 60, "has": "function grantAdminRole(address account) external onlyOwner {", "says": "the owner can grant DEFAULT_ADMIN_ROLE"},
+  {"id": "expiry-per-voucher", "source": "0x74677bfdd1d1f8a8719832dae448b0d51cfba24a", "file": "contracts/mint-voucher/MintVoucher.sol", "line": 37, "has": "if (voucher.expiry < block.timestamp)", "says": "expiry is a voucher field, not a contract-wide window"},
+  {"id": "admin-mint", "source": "0x74677bfdd1d1f8a8719832dae448b0d51cfba24a", "file": "contracts/platform/nft/SignatureERC721.sol", "line": 51, "has": "adminOrOwnerOnly", "says": "the unsigned mint is admin or owner only"},
+  {"id": "roleadmin", "call": "0x74677bfdd1d1f8a8719832dae448b0d51cfba24a", "fn": "getRoleAdmin(bytes32)(bytes32)", "args": ["0xe2f4eaae4a9751e85a3e4a7b9587827a877f29914755229b07a7b2da98285f70"], "is": "0x0000000000000000000000000000000000000000000000000000000000000000", "says": "SIGNER_ROLE is administered by DEFAULT_ADMIN_ROLE"},
+  {"id": "admin-holds", "call": "0x74677bfdd1d1f8a8719832dae448b0d51cfba24a", "fn": "hasRole(bytes32,address)(bool)", "args": ["0x0000000000000000000000000000000000000000000000000000000000000000", "0x4b227e2eb3f39d4ee23938c430821d80dc15a2d5"], "is": true, "says": "an admin exists"},
+  {"id": "signer-role", "call": "0x74677bfdd1d1f8a8719832dae448b0d51cfba24a", "fn": "hasRole(bytes32,address)(bool)", "args": ["0xe2f4eaae4a9751e85a3e4a7b9587827a877f29914755229b07a7b2da98285f70", "0x04145f87661c39f5cec77681a8379b3c4cb4f0b5"], "is": true, "says": "0x04145f87 holds SIGNER_ROLE"},
+  {"id": "signer-nocode", "code": "0x04145f87661c39f5cec77681a8379b3c4cb4f0b5", "is": "empty", "says": "the signer has no code"},
+  {"id": "owner", "call": "0x74677bfdd1d1f8a8719832dae448b0d51cfba24a", "fn": "owner()(address)", "is": "0x28a07e90f8fa8a8cf33cc46a32396f32e6bd798f", "says": "the owner"},
+  {"id": "owner-nocode", "code": "0x28a07e90f8fa8a8cf33cc46a32396f32e6bd798f", "is": "empty", "says": "the owner is a key without code"},
+  {"id": "owner-nonce", "nonce": "0x28a07e90f8fa8a8cf33cc46a32396f32e6bd798f", "min": 110, "says": "the owner key is live"},
+  {"id": "c-name", "call": "0x74677bfdd1d1f8a8719832dae448b0d51cfba24a", "fn": "name()(string)", "is": "Wabi Sabi Pass", "says": "the collection's name"},
+  {"id": "c-supply", "call": "0x74677bfdd1d1f8a8719832dae448b0d51cfba24a", "fn": "currentSupply()(uint128)", "is": 17, "says": "17 minted: this clone is initialized and used"},
+  {"id": "c-maxsupply", "call": "0x74677bfdd1d1f8a8719832dae448b0d51cfba24a", "fn": "maxSupply()(uint128)", "is": 340282366920938463463374607431768211455, "says": "supply is not capped in practice"},
+  {"id": "clone-target", "bytecode": "0x74677bfdd1d1f8a8719832dae448b0d51cfba24a", "has": "07d2bf02c760b7606edd5df3d71c7ab1fd6972f6", "says": "the clone delegates to 0x07d2bf02"},
+  {"id": "eth0", "call": "0xcA11bde05977b3631167028862bE2a173976CA11", "fn": "getEthBalance(address)(uint256)", "args": ["0x74677bfdd1d1f8a8719832dae448b0d51cfba24a"], "is": 0, "says": "the address holds no ETH"}
+ ]
+}

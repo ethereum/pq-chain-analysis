@@ -1,0 +1,25 @@
+{
+ "verdict": "not-affected",
+ "disproof": {
+  "text": "The only signed function, openTradingWithPermit, compares the recovered address with owner() and on a match only sets tradingActive and swapEnabled to true. At block 26,438,999 owner() is the zero address (ownership renounced) and both flags already read true. transferOwnership and every other owner function, including updateSwapEnabled, require the caller to be the owner, so no key can be installed again and nothing can turn the flags off. No function in the code writes tradingActive except the two that set it true. The signed path therefore cannot change any state, and no key holder exists whose migration could break anything.",
+  "checks": ["owner-zero", "slot-owner", "trading-on", "swap-on", "recover", "sets-flags", "onlyowner", "transfer-owner", "renounce", "swap-setter", "open-direct"]
+ },
+ "ruled_out": [
+  "a live signer: owner() returns the zero address at the block and the owner slot (slot 5) is zero; transferOwnership is onlyOwner, so nobody can set a new owner.",
+  "a state the signed path could still open: tradingActive and swapEnabled both read true at the block; the code writes tradingActive only at lines 613 and 647 (both to true), and swapEnabled otherwise only through the onlyOwner updateSwapEnabled.",
+  "a proxy or copies running this code with their own state: the tool found no proxy slots, no DELEGATECALL and no copies."
+ ],
+ "checks": [
+  {"id": "owner-zero", "call": "0x10b62bc4af529575c962f36335cb9a86a0c78fdd", "fn": "owner()(address)", "is": "0x0000000000000000000000000000000000000000", "says": "the owner is the zero address at the block"},
+  {"id": "slot-owner", "storage": "0x10b62bc4af529575c962f36335cb9a86a0c78fdd", "slot": "0x5", "is": "0x0000000000000000000000000000000000000000000000000000000000000000", "says": "the Ownable _owner slot is empty"},
+  {"id": "trading-on", "call": "0x10b62bc4af529575c962f36335cb9a86a0c78fdd", "fn": "tradingActive()(bool)", "is": "true", "says": "trading is already active"},
+  {"id": "swap-on", "call": "0x10b62bc4af529575c962f36335cb9a86a0c78fdd", "fn": "swapEnabled()(bool)", "is": "true", "says": "swap is already enabled"},
+  {"id": "recover", "source": "0x10b62bc4af529575c962f36335cb9a86a0c78fdd", "file": "CHADorMILF.sol", "lines": [644, 645], "has": "require(sender == owner(), \"Invalid signature\");", "says": "the recovered address is compared with owner()"},
+  {"id": "sets-flags", "source": "0x10b62bc4af529575c962f36335cb9a86a0c78fdd", "file": "CHADorMILF.sol", "lines": [644, 649], "has": "tradingActive = true;", "says": "on a match the signed function only sets tradingActive and swapEnabled to true"},
+  {"id": "onlyowner", "source": "0x10b62bc4af529575c962f36335cb9a86a0c78fdd", "file": "CHADorMILF.sol", "lines": [42, 45], "has": "require(owner() == _msgSender(), \"Ownable: caller is not the owner\");", "says": "owner functions require the caller to be the owner"},
+  {"id": "transfer-owner", "source": "0x10b62bc4af529575c962f36335cb9a86a0c78fdd", "file": "CHADorMILF.sol", "lines": [51, 54], "has": "function transferOwnership(address newOwner) public virtual onlyOwner {", "says": "only the owner can hand ownership over"},
+  {"id": "renounce", "source": "0x10b62bc4af529575c962f36335cb9a86a0c78fdd", "file": "CHADorMILF.sol", "lines": [47, 49], "has": "_transferOwnership(address(0));", "says": "renounceOwnership sets the owner to zero"},
+  {"id": "swap-setter", "source": "0x10b62bc4af529575c962f36335cb9a86a0c78fdd", "file": "CHADorMILF.sol", "lines": [664, 666], "has": "function updateSwapEnabled(bool enabled) external onlyOwner {", "says": "swapEnabled can be turned off only by the owner"},
+  {"id": "open-direct", "source": "0x10b62bc4af529575c962f36335cb9a86a0c78fdd", "file": "CHADorMILF.sol", "lines": [612, 615], "has": "function openTrading() external onlyOwner {", "says": "the other writer of tradingActive also only sets it true, and only for the owner"}
+ ]
+}

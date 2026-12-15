@@ -1,0 +1,29 @@
+{
+ "cold_read": {"what_is_wrong": "removal: no card to read", "how_bad": "removal: no card to read", "whose_money": "removal: no card to read", "what_can_the_team_do": "removal: no card to read"},
+ "parts": [
+  {"part": "disproof", "holds": true, "why": "the only signed function getDailyCargo (DailyCargo.sol line 136) is onlyProxy and reverts here; upgradeTo is onlyProxy too; no proxy found pointing here (the Daily Cargo proxy runs 0x27427a8f…, the deployer's other proxy runs 0x8af8ebfa…)", "checks": ["direct-revert-again", "upgrade-revert-again", "onlyproxy-active", "proxy-now-elsewhere", "other-proxy-elsewhere"]},
+  {"part": "what-1", "holds": true, "why": "DailyCargo.sol line 226 is the only recover; it is reached only from getDailyCargo (line 136), which is onlyProxy; UUPSUpgradeable.sol lines 38-40 require address(this) != __self and the caller proxy's EIP-1967 slot == __self, and the direct call reverts at the pinned block", "checks": ["direct-revert-again", "onlyproxy-active"]},
+  {"part": "facts", "holds": true, "why": "this address was the first implementation of the Daily Cargo proxy (Upgraded log at block 16,049,255), which now points to 0x27427a8f…; the owner-deployer's other proxy (nonce 1) points to 0x8af8ebfa…, not here", "checks": ["first-upgraded-log", "proxy-now-elsewhere", "other-proxy-elsewhere"]}
+ ],
+ "attempts": {
+  "recoveries-seen": {"result": "does-not-apply", "note": "the dossier has no scan or replays for this row; a direct call reverts before any recovery (direct-revert-again)"},
+  "unnamed-call": {"result": "tried-holds", "note": "the only recovery is ECDSA.recover at DailyCargo.sol line 226, behind onlyProxy; no other call of that shape in DailyCargo.sol", "checks": ["direct-revert-again"]},
+  "other-contract": {"result": "does-not-apply", "note": "dossier dependents is empty; no contract verifies a signature on this address's behalf: its only signed function cannot run here"},
+  "proxies": {"result": "tried-holds", "note": "onlyProxy needs a proxy whose EIP-1967 slot names this address. Its deployer and owner 0xdda089b7 has nonce 20; of its CREATE addresses only nonces 1 and 4 are EIP-1967 proxies, pointing to 0x8af8ebfa… and 0x27427a8f…. The Daily Cargo proxy pointed here first (Upgraded at 16,049,255) and now runs other code. Proxies deployed by others cannot be enumerated without a wide log scan; the dossier has none (copies and dependents empty)", "checks": ["deployer-nonce", "proxy-now-elsewhere", "other-proxy-elsewhere", "first-upgraded-log"]},
+  "disproof-read": {"result": "tried-holds", "note": "re-read at block 26,438,999: the direct call reverts with the onlyProxy reason, the implementation slot here is empty and totalSupply is 0", "checks": ["direct-revert-again", "supply-zero"]},
+  "reopened": {"result": "tried-holds", "note": "only the Daily Cargo proxy's owner (0x40543d76…) could re-point that proxy here; then the code runs at the proxy, which is the address in use with its own card, not this one. upgradeTo here is onlyProxy and reverts", "checks": ["proxy-owner", "upgrade-revert-again"]}
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {"id": "direct-revert-again", "call": "0x10453962b2f5675bc715f5329f5a0291a3f8f8af", "fn": "getDailyCargo(bytes)()", "args": ["0x"], "reverts_with": "Function must be called through delegatecall", "says": "the signed mint cannot run at this address"},
+  {"id": "upgrade-revert-again", "call": "0x10453962b2f5675bc715f5329f5a0291a3f8f8af", "fn": "upgradeTo(address)()", "args": ["0x0000000000000000000000000000000000000001"], "from": "0xdda089b7a30b3f2aa819acbef6e96cc4627e1a4a", "reverts_with": "Function must be called through delegatecall", "says": "even the owner cannot change the code here"},
+  {"id": "onlyproxy-active", "source": "0x10453962b2f5675bc715f5329f5a0291a3f8f8af", "file": "@openzeppelin/contracts-upgradeable/proxy/utils/UUPSUpgradeable.sol", "line": 40, "has": "Function must be called through active proxy", "says": "only a proxy whose implementation slot names this address can run onlyProxy functions"},
+  {"id": "supply-zero", "call": "0x10453962b2f5675bc715f5329f5a0291a3f8f8af", "fn": "totalSupply()(uint256)", "is": "0", "says": "nothing was minted here"},
+  {"id": "first-upgraded-log", "logs": "0xca6d7604ae55ba1ba864c26692a91979f25cdb96", "topic": "0xbc7cd75a20ee27fd9adebab32041f755214dbc6bffa90cc0225b39da2e5c2d3b", "from": 16049241, "to": 16051240, "has": "10453962b2f5675bc715f5329f5a0291a3f8f8af", "says": "the Daily Cargo proxy first pointed to this address"},
+  {"id": "proxy-now-elsewhere", "storage": "0xca6d7604ae55ba1ba864c26692a91979f25cdb96", "slot": "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc", "is": "0x00000000000000000000000027427a8f21a499b766a51a4b6efa547d943fe6fd", "says": "the Daily Cargo proxy runs other code now"},
+  {"id": "other-proxy-elsewhere", "storage": "0x83591cd85e6d4b60e6888f88f588509d13a63e44", "slot": "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc", "is": "0x0000000000000000000000008af8ebfab011a67c70501f91521c0662125c3c63", "says": "the deployer's other proxy does not point here"},
+  {"id": "deployer-nonce", "nonce": "0xdda089b7a30b3f2aa819acbef6e96cc4627e1a4a", "is": 20, "says": "the deployer created at most 20 contracts by CREATE, all read"},
+  {"id": "proxy-owner", "call": "0xca6d7604ae55ba1ba864c26692a91979f25cdb96", "fn": "owner()(address)", "is": "0x40543d76fb35c60ff578b648d723e14ccab8b390", "says": "who could re-point the proxy"}
+ ]
+}

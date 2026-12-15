@@ -1,0 +1,12 @@
+{
+ "verdict": "accept",
+ "class": "",
+ "reason": "mint (BabyMallows.sol:47) requires ECDSA.recover to equal signer, fixed at line 20 with no setter (slot 12 unchanged); mint reverts CLOSED and owner can reopen via setSale",
+ "notes": [
+  "Other guards read at the block: totalSupply 259 of maxSupply 2776, loveContract set (slot 13), so only mintState closes the path.",
+  "The EIP-7702 delegation sentence rests on the category rule, not a card check."
+ ],
+ "claims": "13784bc9c156db160e4b0481a9bc725e96020f8a091c4e06526624dd6815b024",
+ "model": "another model, from --prepare",
+ "at": "2026-12-15T15:17:00Z"
+}
