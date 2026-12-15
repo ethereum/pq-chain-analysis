@@ -598,3 +598,9 @@ at	key	who	step	outcome	detail
 2026-12-15T19:00:00Z	rotate-signer-before-migrating|0x1ed7e48746041814b46559d7b9b22426ee700e78	reader-125	file	removed	findings/specialtier1exploringshipmint-1ed7e487-rotate-signer-before-migrating.md
 2026-12-15T19:00:00Z	rotate-signer-before-migrating|0x1fb0c4deac032df07021ddcdc0f09740ce53047d	reader-125	file	removed	findings/1fb0c4de-rotate-signer-before-migrating.md
 2026-12-15T19:00:00Z	rotate-signer-before-migrating|0x1fe164132a01281d2261e77f5f603c04b78f5359	reader-125	file	removed	findings/foreignbridge-1fe16413-rotate-signer-before-migrating.md
+2026-12-15T19:00:43Z	rotate-signer-before-migrating|0x201c55b23bd84e8900c8d3dee52bfcaa2d24254f	r-201c55b2-2	refuter	agree	
+2026-12-15T19:01:02Z	rotate-signer-before-migrating|0x201c55b23bd84e8900c8d3dee52bfcaa2d24254f	reader-125	reader	removed	Not used on its own; its proxy 0x95d7ae27 runs it. Two refuters agreed.
+2026-12-15T19:01:06Z	rotate-signer-before-migrating|0x20674efc6039cd6fd5b3f0c225a66b3f6b61ce59	r-20674efc-2	refuter	agree	
+2026-12-15T19:01:21Z	rotate-signer-before-migrating|0x20674efc6039cd6fd5b3f0c225a66b3f6b61ce59	reader-125	reader	removed	Not used on its own; its proxy 0x77acf9c5 runs it. Two refuters agreed.
+2026-12-15T19:01:24Z	rotate-signer-before-migrating|0x201c55b23bd84e8900c8d3dee52bfcaa2d24254f	reader-125	file	removed	findings/201c55b2-rotate-signer-before-migrating.md
+2026-12-15T19:01:24Z	rotate-signer-before-migrating|0x20674efc6039cd6fd5b3f0c225a66b3f6b61ce59	reader-125	file	removed	findings/20674efc-rotate-signer-before-migrating.md
