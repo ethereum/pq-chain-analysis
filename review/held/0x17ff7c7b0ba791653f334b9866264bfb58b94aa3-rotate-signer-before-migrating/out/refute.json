@@ -1,0 +1,59 @@
+{
+ "cold_read": {
+  "what_is_wrong": "Each withdrawal of USDC from this wrapped token needs a signature from the token owner, checked with ECDSA; if the owner's account takes real code, those signatures stop counting.",
+  "how_bad": "Informational: nothing breaks unless the owner moves its own account to real code, and the supply is zero at the block.",
+  "whose_money": "The holders' USDC, though the card says the address holds $0 and the supply is zero.",
+  "what_can_the_team_do": "Transfer ownership to a key that stays a plain account before moving the owner's account to code."
+ },
+ "parts": [
+  {"part": "what-1", "holds": true, "why": "DepositWithdrawToken.sol 154-160 withdraw calls _assertWithdrawSignature, 222-243 recovers with ecrecover and reverts unless the result is owner(); underlying() is USDC", "checks": ["c-withdraw", "c-match", "c-underlying"]},
+  {"part": "what-2", "holds": true, "why": "with a coded owner, ecrecover returns nothing under the change, so line 243 reverts; withdrawToFundAdminOnly (191-201) burns and pays with no signature for a System_FundAdmin caller. No holder of that role was found among the addresses I read, but the authority's setUserRole lets one be named, so the path exists", "checks": ["c-match", "c-fundadmin", "c-setuserrole"]},
+  {"part": "what-3", "holds": true, "why": "totalSupply() is 0 at the block", "checks": ["c-supply"]},
+  {"part": "evidence-1", "holds": true, "why": "line 243 compares the recovered address with owner()", "checks": ["c-match"]},
+  {"part": "evidence-2", "holds": true, "why": "OwnableUpgradeable line 74 transferOwnership onlyOwner; the owner has no code and has sent 123 transactions", "checks": ["c-transfer", "c-owner", "c-owner-code", "c-owner-nonce"]},
+  {"part": "title", "holds": true, "why": "the owner is the only key accepted; 'hand over its key' is loose wording for transferring ownership, but it does not mislead about the issue", "checks": ["c-match", "c-transfer"]},
+  {"part": "justification", "holds": true, "why": "the owner is a plain account, so nothing breaks unless it migrates; transferOwnership is open to it", "checks": ["c-owner-code", "c-transfer"]},
+  {"part": "severity", "holds": true, "why": "PQ-17 notice: the break needs the key holder to move its own account to code; INFORMATIONAL", "checks": ["c-owner-code"]},
+  {"part": "pattern", "holds": true, "why": "a single replaceable signing key (owner) is trusted; it can be rotated by transferOwnership, which is PQ-17", "checks": ["c-match", "c-transfer"]},
+  {"part": "action", "holds": true, "why": "transferOwnership by the live owner rotates the key withdrawals need; the owner can also upgrade (_authorizeUpgrade calls _checkOwner)", "checks": ["c-transfer", "c-upgrade", "c-owner-nonce"]},
+  {"part": "whose", "holds": true, "why": "the address holds no ETH and no USDC; with value 0 the field may stay empty", "checks": ["c-eth", "c-usdc"]},
+  {"part": "facts", "holds": true, "why": "name() on chain is 'Hashnote Wrapped USD Coin', which names the project", "checks": ["c-name"]}
+ ],
+ "attempts": {
+  "erc1271": {"result": "tried-holds", "note": "no isValidSignature call in the implementation; only ecrecover then equality with owner()", "checks": ["c-no1271", "c-match"]},
+  "unused-implementation": {"result": "does-not-apply", "note": "the address is the EIP-1967 proxy itself, initialised with an owner and USDC as underlying", "checks": ["c-implslot", "c-owner"]},
+  "key-state": {"result": "tried-holds", "note": "owner() is set, has no code and a nonce of 123, and it is the address line 243 compares with", "checks": ["c-owner", "c-owner-code", "c-owner-nonce", "c-match"]},
+  "setter": {"result": "tried-holds", "note": "transferOwnership is onlyOwner and the owner is a live plain account", "checks": ["c-transfer", "c-owner-nonce"]},
+  "path-closed": {"result": "tried-holds", "note": "the supply is zero, but deposit is open to permitted callers and the owner can sign withdrawals again; the card states the zero supply", "checks": ["c-supply", "c-deposit"]},
+  "direct-path": {"result": "tried-holds", "note": "the card says a fund admin can withdraw without a signature; withdrawToFundAdminOnly does that", "checks": ["c-fundadmin"]},
+  "rechecked-later": {"result": "tried-holds", "note": "a withdraw signature only lets a holder burn its own tokens for USDC; if it is voided the holder keeps its tokens and the fund-admin path still pays, so nobody loses by relying on it; the supply is zero anyway", "checks": ["c-withdraw", "c-fundadmin", "c-supply"]},
+  "taken-back": {"result": "does-not-apply", "note": "the card is a notice, not a rated PQ-15 finding"},
+  "wrong-code": {"result": "tried-holds", "note": "the EIP-1967 slot points at 0x3c3c…1530, whose verified source the card cites", "checks": ["c-implslot"]},
+  "value-whose": {"result": "tried-holds", "note": "0 ETH and 0 USDC at this address; $0 is this address alone", "checks": ["c-eth", "c-usdc"]},
+  "children": {"result": "does-not-apply", "note": "the check is in the token's own code; it deploys nothing and the only external calls are the authority (permissions) and USDC"},
+  "gas": {"result": "does-not-apply", "note": "not a gas finding; the ecrecover is a plain Solidity call with no fixed gas", "checks": ["c-recover"]},
+  "breaks-by-itself": {"result": "tried-holds", "note": "the owner is a plain account, so EIP-8151 alone changes nothing; the ecrecover call has no gas cap, so 6,100 gas is paid from the transaction's gas", "checks": ["c-owner-code", "c-recover"]}
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {"id": "c-withdraw", "source": "0x3c3ceed5b57e97e1a1ecaa173130485aad2f1530", "file": "src/core/coins/DepositWithdrawToken.sol", "lines": [154, 160], "has": "_assertWithdrawSignature(msg.sender, _amount, _v, _r, _s);", "says": "withdraw needs the owner's signature"},
+  {"id": "c-recover", "source": "0x3c3ceed5b57e97e1a1ecaa173130485aad2f1530", "file": "src/core/coins/DepositWithdrawToken.sol", "line": 226, "has": "address recoveredAddress = ecrecover(", "says": "plain ecrecover, no gas argument"},
+  {"id": "c-match", "source": "0x3c3ceed5b57e97e1a1ecaa173130485aad2f1530", "file": "src/core/coins/DepositWithdrawToken.sol", "line": 243, "has": "recoveredAddress != owner()) revert InvalidSignature();", "says": "the recovered address must be owner()"},
+  {"id": "c-fundadmin", "source": "0x3c3ceed5b57e97e1a1ecaa173130485aad2f1530", "file": "src/core/coins/DepositWithdrawToken.sol", "lines": [191, 201], "has": "return _withdrawTo(_from, _recipient, _amount);", "says": "a fund admin withdraws for a holder without a signature"},
+  {"id": "c-deposit", "source": "0x3c3ceed5b57e97e1a1ecaa173130485aad2f1530", "file": "src/core/coins/DepositWithdrawToken.sol", "lines": [90, 94], "has": "return _depositFor(msg.sender, msg.sender, _amount);", "says": "deposits remain open to permitted callers"},
+  {"id": "c-transfer", "source": "0x3c3ceed5b57e97e1a1ecaa173130485aad2f1530", "file": "lib/openzeppelin-contracts-upgradeable/contracts/access/OwnableUpgradeable.sol", "line": 74, "has": "function transferOwnership(address newOwner) public virtual onlyOwner {", "says": "the owner names a new owner"},
+  {"id": "c-upgrade", "source": "0x3c3ceed5b57e97e1a1ecaa173130485aad2f1530", "file": "src/core/coins/PermissionedToken.sol", "lines": [76, 78], "has": "_checkOwner();", "says": "upgrades are authorised by the owner"},
+  {"id": "c-owner", "call": "0x17ff7c7b0ba791653f334b9866264bfb58b94aa3", "fn": "owner()(address)", "is": "0x0e4e519691021d930072ff13c503a50626e31a8e", "says": "the owner"},
+  {"id": "c-owner-code", "code": "0x0e4e519691021d930072ff13c503a50626e31a8e", "is": "empty", "says": "the owner is a plain account"},
+  {"id": "c-owner-nonce", "nonce": "0x0e4e519691021d930072ff13c503a50626e31a8e", "min": 100, "says": "the owner key is live"},
+  {"id": "c-supply", "call": "0x17ff7c7b0ba791653f334b9866264bfb58b94aa3", "fn": "totalSupply()(uint256)", "is": "0", "says": "no wrapped tokens exist"},
+  {"id": "c-underlying", "call": "0x17ff7c7b0ba791653f334b9866264bfb58b94aa3", "fn": "underlying()(address)", "is": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48", "says": "the underlying is USDC"},
+  {"id": "c-name", "call": "0x17ff7c7b0ba791653f334b9866264bfb58b94aa3", "fn": "name()(string)", "is": "Hashnote Wrapped USD Coin", "says": "the token names Hashnote"},
+  {"id": "c-eth", "call": "0xcA11bde05977b3631167028862bE2a173976CA11", "fn": "getEthBalance(address)(uint256)", "args": ["0x17ff7c7b0ba791653f334b9866264bfb58b94aa3"], "is": "0", "says": "no ETH held"},
+  {"id": "c-usdc", "call": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48", "fn": "balanceOf(address)(uint256)", "args": ["0x17ff7c7b0ba791653f334b9866264bfb58b94aa3"], "is": "0", "says": "no USDC held"},
+  {"id": "c-implslot", "storage": "0x17ff7c7b0ba791653f334b9866264bfb58b94aa3", "slot": "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc", "is": "0x0000000000000000000000003c3ceed5b57e97e1a1ecaa173130485aad2f1530", "says": "the proxy runs the cited implementation"},
+  {"id": "c-no1271", "bytecode": "0x3c3ceed5b57e97e1a1ecaa173130485aad2f1530", "has": "1626ba7e", "absent": true, "says": "no ERC-1271 call in the implementation"},
+  {"id": "c-setuserrole", "selector": "0x352f80e8f63871649cf23a68cd28907a5582b0ab", "fn": "setUserRole(address,uint8,bool)", "says": "the authority's implementation can grant roles such as fund admin"}
+ ]
+}

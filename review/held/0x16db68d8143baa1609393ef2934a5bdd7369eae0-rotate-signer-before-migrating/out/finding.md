@@ -145,7 +145,13 @@ sources:
   verdict: reported
   rating: LOW
   pattern: PQ-17
-reviews: []
+reviews:
+- who: "skylenet:T-01a279ee-a373-77c4-ba6b-41a00411e77f, Anthropic Claude"
+  date: 2026-12-15
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: validClaim (lines 1734-1738) checks only ecrecover against claimSignerAddress, settable by the owner EOA (lines 1765-1767); signer unset, balances 0, callers false as the card says"
+  claims: "9d9447debd8432839030bdb7f51d506340bee0cfe71dad2c6d2ac1aaf3db42b0"
 related: []
 ---
 

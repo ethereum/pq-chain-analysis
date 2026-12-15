@@ -1,0 +1,12 @@
+{
+ "verdict": "accept",
+ "class": "",
+ "reason": "enableTradingWithPermit (Sasuke.sol:672-673) recovers owner() via ecrecover; enableTrading (640-643) sets the same flags directly; trading off and owner a live EOA at block",
+ "notes": [
+  "Signed path is live: TradingisActive false, owner has no code and nonce 61; no ERC-1271 selector in code.",
+  "The sources entry carries PQ-17 from the study; the card's reasoning for PQ-19 is sound."
+ ],
+ "claims": "764dc5c7e07dd0238313628e913a766ece6228457e16dacf2e2cf313a800319a",
+ "model": "another model, from --prepare",
+ "at": "2026-12-15T17:30:23Z"
+}

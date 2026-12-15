@@ -1,0 +1,134 @@
+[
+ {
+  "id": "gate-src",
+  "says": "contribute runs the whitelist signature check",
+  "status": "ok",
+  "found": "GamerTokenSale.sol lines 1233-1242: function contribute( address _contributor, uint256 _contributionLimitUnits, uint256 _payloadExpiration, bytes _sig ) ext"
+ },
+ {
+  "id": "ecdsa-src",
+  "says": "the recovered signer must equal the stored whitelistAdmin",
+  "status": "ok",
+  "found": "GamerTokenSale.sol lines 617-617: return !invalidHash[_rawHash] && whitelistAdmin == hash.recover(_sig);"
+ },
+ {
+  "id": "rotate-src",
+  "says": "changeAdmin (onlyOwner) replaces the whitelist admin",
+  "status": "ok",
+  "found": "GamerTokenSale.sol lines 583-590: function changeAdmin(address _admin) external onlyOwner validAdmin(_admin) { emit AdminUpdated(_admin); whitelistAdmin ="
+ },
+ {
+  "id": "invalidate-src",
+  "says": "the whitelist admin can void any signed payload without migrating",
+  "status": "ok",
+  "found": "GamerTokenSale.sol lines 594-596: function invalidateHash(bytes32 _hash) external onlyAdmin { invalidHash[_hash] = true; }"
+ },
+ {
+  "id": "extra-src",
+  "says": "extra tokens need a prior contribution",
+  "status": "ok",
+  "found": "GamerTokenSale.sol lines 1311-1311: require(unitContributions[_contributor] != 0, \"Address didn't contribute to sale\");"
+ },
+ {
+  "id": "admin-slot",
+  "says": "slot 1 holds the whitelist admin key",
+  "status": "ok",
+  "found": "0x00000000000000000000000038a61bdebaa1f312d6a7765165ef2c05d4957152"
+ },
+ {
+  "id": "owner-slot",
+  "says": "slot 0 holds the owner",
+  "status": "ok",
+  "found": "0x0000000000000000000000008ee3624e366518aca5b86520e3cf38b8aa121f98"
+ },
+ {
+  "id": "impl-slot",
+  "says": "no EIP-1967 implementation slot",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "no-1271",
+  "says": "the ERC-1271 selector is not in the code",
+  "status": "ok",
+  "found": "absent in 8,827 bytes"
+ },
+ {
+  "id": "key-nocode",
+  "says": "the whitelist key has no code today",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "key-nonce",
+  "says": "the whitelist key has never sent a transaction",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "owner",
+  "says": "the owner that can call changeAdmin",
+  "status": "ok",
+  "found": "0x8ee3624e366518aca5b86520e3cf38b8aa121f98"
+ },
+ {
+  "id": "owner-nocode",
+  "says": "the owner is an account without code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "owner-nonce",
+  "says": "the owner has sent 25 transactions",
+  "status": "ok",
+  "found": "25"
+ },
+ {
+  "id": "units",
+  "says": "nobody has contributed",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "gtx",
+  "says": "the sale holds 849,000,000 GTX",
+  "status": "ok",
+  "found": "849000000000000000000000000"
+ },
+ {
+  "id": "endtime",
+  "says": "no end time is set",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "vault-active",
+  "says": "the sale's vault is Active and takes deposits",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "vault-owner",
+  "says": "the vault is owned by this sale",
+  "status": "ok",
+  "found": "0x18555052a491d3590bb77a06a6e95124d6ad8837"
+ },
+ {
+  "id": "feed-rate",
+  "says": "the price feed returns a nonzero rate",
+  "status": "ok",
+  "found": "4014389745298390"
+ },
+ {
+  "id": "open",
+  "says": "a contribute call passes the state check and stops at the signature check",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted: The provided hash is not whitelisted', 'data': '0x08c379a0000000000000000000000000000000000000000000000000)"
+ },
+ {
+  "id": "gate-passes",
+  "says": "with the stored key replaced by a key that signs the payload, contribute passes the signature gate and stops only because no ETH was sent",
+  "status": "ok",
+  "found": "reverted (eth_call: {'message': 'execution reverted: No contribution permitted (contributor or sale has reached cap)', 'data': '0x08c379a000000000000000000000000000000000)"
+ }
+]

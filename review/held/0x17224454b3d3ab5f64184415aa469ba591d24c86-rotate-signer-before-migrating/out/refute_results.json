@@ -1,0 +1,98 @@
+[
+ {
+  "id": "direct",
+  "says": "enableTrading is owner-only and sets the trading flags",
+  "status": "ok",
+  "found": "Sasuke.sol lines 640-643: function enableTrading() external onlyOwner { TradingisActive = true; swapEnabled = true; }"
+ },
+ {
+  "id": "permit-sets",
+  "says": "the signed path sets the same flags",
+  "status": "ok",
+  "found": "Sasuke.sol lines 675-676: TradingisActive = true; swapEnabled = true;"
+ },
+ {
+  "id": "only-owner",
+  "says": "onlyOwner checks the caller, not a signature",
+  "status": "ok",
+  "found": "Sasuke.sol lines 35-35: require(owner() == _msgSender(), \"Ownable: caller is not the owner\");"
+ },
+ {
+  "id": "permit-ext",
+  "says": "the signed path is external with no caller check",
+  "status": "ok",
+  "found": "Sasuke.sol lines 645-645: function enableTradingWithPermit(uint8 v, bytes32 r, bytes32 s) external {"
+ },
+ {
+  "id": "recover-line",
+  "says": "a bare ecrecover is compared with owner()",
+  "status": "ok",
+  "found": "Sasuke.sol lines 672-673: address sender = ecrecover(digest, v, r, s); require(sender == owner(), \"Invalid signature\");"
+ },
+ {
+  "id": "trading-off",
+  "says": "trading is off",
+  "status": "ok",
+  "found": "False"
+ },
+ {
+  "id": "swap-off",
+  "says": "swap is off",
+  "status": "ok",
+  "found": "False"
+ },
+ {
+  "id": "owner",
+  "says": "the owner",
+  "status": "ok",
+  "found": "0xfef83de96bb0ae14d6f25bf05d11536207fb2904"
+ },
+ {
+  "id": "owner-eoa",
+  "says": "the owner has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "owner-nonce",
+  "says": "the owner key is live",
+  "status": "ok",
+  "found": "61"
+ },
+ {
+  "id": "owner-bal",
+  "says": "the owner holds the supply",
+  "status": "ok",
+  "found": "1000000000000000000000000000"
+ },
+ {
+  "id": "supply",
+  "says": "total supply",
+  "status": "ok",
+  "found": "1000000000000000000000000000"
+ },
+ {
+  "id": "no-1271",
+  "says": "no ERC-1271",
+  "status": "ok",
+  "found": "0x1626ba7e absent"
+ },
+ {
+  "id": "no-1271-legacy",
+  "says": "no legacy ERC-1271",
+  "status": "ok",
+  "found": "0x20c13b0b absent"
+ },
+ {
+  "id": "code-here",
+  "says": "the address has code",
+  "status": "ok",
+  "found": "contract, 11,198 bytes"
+ },
+ {
+  "id": "eth-zero",
+  "says": "the contract holds no ETH",
+  "status": "ok",
+  "found": "0"
+ }
+]

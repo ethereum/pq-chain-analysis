@@ -144,7 +144,13 @@ sources:
   verdict: reported
   rating: LOW
   pattern: PQ-17
-reviews: []
+reviews:
+- who: "skylenet:T-01a279ee-a373-77c4-ba6b-41a00411e77f, Anthropic Claude"
+  date: 2026-12-15
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: TRACE.sol:446-448 compares ECDSA.recover with ownerOf(tokenId), no ERC-1271; dormant path (totalSupply 0) reopenable by live owner via mint (176) and transferToken (225)"
+  claims: "b9e06ececb71a1bc14a5a9c4a94b0d1ae75b1a13fd4102b2d94b162c3ce09ef2"
 related: []
 ---
 

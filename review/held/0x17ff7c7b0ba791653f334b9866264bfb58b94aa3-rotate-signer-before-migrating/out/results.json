@@ -1,0 +1,68 @@
+[
+ {
+  "id": "withdraw",
+  "says": "withdraw requires the withdraw signature check before releasing underlying",
+  "status": "ok",
+  "found": "src/core/coins/DepositWithdrawToken.sol lines 154-160: function withdraw(uint256 _amount, uint8 _v, bytes32 _r, bytes32 _s) external virtual nonReentrant returns (uint256) { _"
+ },
+ {
+  "id": "recover",
+  "says": "the withdraw signature is recovered with ecrecover",
+  "status": "ok",
+  "found": "src/core/coins/DepositWithdrawToken.sol lines 226-226: address recoveredAddress = ecrecover("
+ },
+ {
+  "id": "match",
+  "says": "the recovered address must be the owner",
+  "status": "ok",
+  "found": "src/core/coins/DepositWithdrawToken.sol lines 243-243: if (recoveredAddress == address(0) || recoveredAddress != owner()) revert InvalidSignature();"
+ },
+ {
+  "id": "fundadmin",
+  "says": "a System_FundAdmin can withdraw for a holder without a signature",
+  "status": "ok",
+  "found": "src/core/coins/DepositWithdrawToken.sol lines 191-201: function withdrawToFundAdminOnly(address _from, address _recipient, uint256 _amount) external virtual nonReentrant retur"
+ },
+ {
+  "id": "transfer",
+  "says": "the owner can name a new owner",
+  "status": "ok",
+  "found": "lib/openzeppelin-contracts-upgradeable/contracts/access/OwnableUpgradeable.sol lines 74-74: function transferOwnership(address newOwner) public virtual onlyOwner {"
+ },
+ {
+  "id": "owner",
+  "says": "the owner whose signature withdrawals need",
+  "status": "ok",
+  "found": "0x0e4e519691021d930072ff13c503a50626e31a8e"
+ },
+ {
+  "id": "owner-code",
+  "says": "the owner is a plain account at the block",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "supply",
+  "says": "no wrapped tokens exist at the block",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "underlying",
+  "says": "the underlying token is USDC",
+  "status": "ok",
+  "found": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+ },
+ {
+  "id": "usdc-held",
+  "says": "the token holds no USDC at the block",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "name",
+  "says": "the token names Hashnote on chain",
+  "status": "ok",
+  "found": "Hashnote Wrapped USD Coin"
+ }
+]

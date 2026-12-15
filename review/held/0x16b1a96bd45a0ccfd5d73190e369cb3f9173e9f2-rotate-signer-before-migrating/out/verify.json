@@ -1,0 +1,12 @@
+{
+ "verdict": "accept",
+ "class": "",
+ "reason": "TRACE.sol:446-448 compares ECDSA.recover with ownerOf(tokenId), no ERC-1271; dormant path (totalSupply 0) reopenable by live owner via mint (176) and transferToken (225)",
+ "notes": [
+  "Notes facts without checks (Molteni/MLTN, VERSION 3.6.0, owner code 0xef0100... 7702 delegation, clone of 0x1a10...9fba) re-read on the node at the block and hold.",
+  "The compared key is the stored token holder, not a fixed operator key; PQ-17 fits but the holder-as-signer reading is close to PQ-16/21."
+ ],
+ "claims": "b9e06ececb71a1bc14a5a9c4a94b0d1ae75b1a13fd4102b2d94b162c3ce09ef2",
+ "model": "another model, from --prepare",
+ "at": "2026-12-15T17:22:18Z"
+}

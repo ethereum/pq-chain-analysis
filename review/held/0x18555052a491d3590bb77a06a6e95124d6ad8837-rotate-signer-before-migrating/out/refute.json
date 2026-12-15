@@ -1,0 +1,411 @@
+{
+ "cold_read": {
+  "what_is_wrong": "The GTX sale accepts a contribution only with an ECDSA signature from one stored whitelist key; if that key's account takes real code, contributions are refused.",
+  "how_bad": "Informational: it breaks only if the key holder moves its own account to code, and the owner can replace the key first.",
+  "whose_money": "The card shows $0 held and does not say whose; from the code, the 849 million unsold GTX return to the team's wallet if the sale ends with no contribution, so they are the operator's.",
+  "what_can_the_team_do": "The owner calls changeAdmin to replace the whitelist admin before that key's account moves to real code."
+ },
+ "parts": [
+  {
+   "part": "what-1",
+   "holds": true,
+   "why": "GamerTokenSale.sol 1233-1242: contribute carries isWhitelisted(keccak256(contributor, limit, expiration), sig); line 617 compares the ECDSA-recovered address with the stored whitelistAdmin (slot 1 = 0x38a6...7152)",
+   "checks": [
+    "gate-src",
+    "ecdsa-src",
+    "admin-slot"
+   ]
+  },
+  {
+   "part": "what-2",
+   "holds": true,
+   "why": "totalContributedUnits is 0, the sale holds 849e24 GTX, SALE_ENDED has no start time, the vault is Active and owned by the sale; with a valid signature of the stored key (overridden to a key I hold) contribute passes the gate and stops only at the zero-value check",
+   "checks": [
+    "units",
+    "gtx",
+    "endtime",
+    "vault-active",
+    "vault-owner",
+    "gate-passes"
+   ]
+  },
+  {
+   "part": "what-3",
+   "holds": true,
+   "why": "Line 617 requires whitelistAdmin == ecrecover result; under the change ecrecover returns nothing for an account with real code, so the equality fails and isWhitelisted reverts; no ERC-1271 or other branch exists; a 7702 delegation still recovers",
+   "checks": [
+    "ecdsa-src",
+    "no-1271"
+   ]
+  },
+  {
+   "part": "evidence-1",
+   "holds": true,
+   "why": "checkWhitelisted, line 617, compares whitelistAdmin with hash.recover(_sig)",
+   "checks": [
+    "ecdsa-src",
+    "admin-slot"
+   ]
+  },
+  {
+   "part": "evidence-2",
+   "holds": true,
+   "why": "changeAdmin (lines 583-590) is onlyOwner and sets whitelistAdmin to any nonzero address; owner() is 0x8ee3...1f98, an EOA with no code and 25 transactions",
+   "checks": [
+    "rotate-src",
+    "owner",
+    "owner-nocode",
+    "owner-nonce"
+   ]
+  },
+  {
+   "part": "title",
+   "holds": true,
+   "why": "The sale's contributions stop if the whitelist signer's account takes real code; no amounts or codes in it",
+   "checks": [
+    "ecdsa-src",
+    "gate-src"
+   ]
+  },
+  {
+   "part": "justification",
+   "holds": true,
+   "why": "Nothing fails with nobody migrating (the key has no code today); the live owner can replace the key with changeAdmin",
+   "checks": [
+    "key-nocode",
+    "rotate-src",
+    "owner-nonce"
+   ]
+  },
+  {
+   "part": "severity",
+   "holds": true,
+   "why": "PQ-17 notice: breaks only if the key holder migrates; INFORMATIONAL by the rubric",
+   "checks": [
+    "key-nocode"
+   ]
+  },
+  {
+   "part": "pattern",
+   "holds": true,
+   "why": "One stored key, replaceable by a function; no signature held by another party that is checked later and relied on (nobody has contributed, and the admin can already void any payload with invalidateHash)",
+   "checks": [
+    "units",
+    "invalidate-src"
+   ]
+  },
+  {
+   "part": "action",
+   "holds": true,
+   "why": "changeAdmin onlyOwner with a live EOA owner does exactly what the action says",
+   "checks": [
+    "rotate-src",
+    "owner",
+    "owner-nonce"
+   ]
+  },
+  {
+   "part": "whose",
+   "holds": true,
+   "why": "value.usd is 0 (GTX unpriced), so whose may stay empty; the card makes no claim about whose",
+   "checks": [
+    "gtx"
+   ]
+  },
+  {
+   "part": "facts",
+   "holds": true,
+   "why": "Not a proxy (no 1967 slot), owner 0x8ee3...1f98 as stated, upgradeable no",
+   "checks": [
+    "owner",
+    "impl-slot"
+   ]
+  }
+ ],
+ "attempts": {
+  "erc1271": {
+   "result": "tried-holds",
+   "note": "No isValidSignature selector in the runtime code and no code-size branch in checkWhitelisted (line 617)",
+   "checks": [
+    "no-1271",
+    "ecdsa-src"
+   ]
+  },
+  "unused-implementation": {
+   "result": "does-not-apply",
+   "note": "Not a proxy implementation: the address is the sale itself, holds the GTX and owns its vault",
+   "checks": [
+    "vault-owner",
+    "impl-slot"
+   ]
+  },
+  "key-state": {
+   "result": "tried-holds",
+   "note": "Slot 1 (whitelistAdmin, the address the code compares) is 0x38a6...7152, nonzero, without code, nonce 0 (never sent a transaction: presumed live)",
+   "checks": [
+    "admin-slot",
+    "key-nocode",
+    "key-nonce"
+   ]
+  },
+  "setter": {
+   "result": "tried-holds",
+   "note": "changeAdmin is onlyOwner and writes whitelistAdmin; the owner is a live EOA with 25 transactions and no code",
+   "checks": [
+    "rotate-src",
+    "owner",
+    "owner-nocode",
+    "owner-nonce"
+   ]
+  },
+  "path-closed": {
+   "result": "tried-holds",
+   "note": "Sale state machine moves to saleInProgress on call; with the stored key overridden to a key I hold and a payload signed by it, contribute passes checkAllowed and the signature gate and reverts only at the zero-value check; vault Active; price feed returns a nonzero rate",
+   "checks": [
+    "gate-passes",
+    "open",
+    "vault-active",
+    "feed-rate",
+    "endtime"
+   ]
+  },
+  "direct-path": {
+   "result": "tried-holds",
+   "note": "contribute is the only way in and carries isWhitelisted; allocateExtraTokens needs a prior contribution; no unsigned contribute path",
+   "checks": [
+    "gate-src",
+    "extra-src"
+   ]
+  },
+  "rechecked-later": {
+   "result": "tried-holds",
+   "note": "Nobody has contributed, so no party has acted on a whitelist payload; the admin can already void any payload with invalidateHash without migrating",
+   "checks": [
+    "units",
+    "invalidate-src"
+   ]
+  },
+  "taken-back": {
+   "result": "does-not-apply",
+   "note": "The card is a notice (PQ-17), not a rated PQ-15 finding"
+  },
+  "wrong-code": {
+   "result": "tried-holds",
+   "note": "The verified source read is this address's own; the slot read through it matches the source's layout (owner slot 0, whitelistAdmin slot 1) and calls answer per the source",
+   "checks": [
+    "ecdsa-src",
+    "admin-slot",
+    "owner-slot"
+   ]
+  },
+  "value-whose": {
+   "result": "tried-holds",
+   "note": "The card states $0 for this address (GTX unpriced) and no whose; the 849,000,000 GTX are this address's own balance, not summed over copies",
+   "checks": [
+    "gtx"
+   ]
+  },
+  "children": {
+   "result": "tried-holds",
+   "note": "The sale deploys Token, Vault and DisbursementHandler, whose source is in the same file and has no ecrecover; the only signature check is Whitelistable's, here",
+   "checks": [
+    "ecdsa-src"
+   ]
+  },
+  "gas": {
+   "result": "does-not-apply",
+   "note": "Not a gas finding; Solidity's ecrecover forwards all gas"
+  },
+  "breaks-by-itself": {
+   "result": "tried-holds",
+   "note": "The whitelist key has no code today, so EIP-8151 alone does not change its recovery; the high-level ecrecover forwards all gas, so the 6,100-gas price does not break it",
+   "checks": [
+    "key-nocode",
+    "ecdsa-src"
+   ]
+  }
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {
+   "id": "gate-src",
+   "source": "0x18555052a491d3590bb77a06a6e95124d6ad8837",
+   "file": "GamerTokenSale.sol",
+   "lines": [
+    1233,
+    1242
+   ],
+   "has": "isWhitelisted(keccak256(",
+   "says": "contribute runs the whitelist signature check"
+  },
+  {
+   "id": "ecdsa-src",
+   "source": "0x18555052a491d3590bb77a06a6e95124d6ad8837",
+   "file": "GamerTokenSale.sol",
+   "line": 617,
+   "has": "whitelistAdmin == hash.recover(_sig)",
+   "says": "the recovered signer must equal the stored whitelistAdmin"
+  },
+  {
+   "id": "rotate-src",
+   "source": "0x18555052a491d3590bb77a06a6e95124d6ad8837",
+   "file": "GamerTokenSale.sol",
+   "lines": [
+    583,
+    590
+   ],
+   "has": "whitelistAdmin = _admin;",
+   "says": "changeAdmin (onlyOwner) replaces the whitelist admin"
+  },
+  {
+   "id": "invalidate-src",
+   "source": "0x18555052a491d3590bb77a06a6e95124d6ad8837",
+   "file": "GamerTokenSale.sol",
+   "lines": [
+    594,
+    596
+   ],
+   "has": "invalidHash[_hash] = true;",
+   "says": "the whitelist admin can void any signed payload without migrating"
+  },
+  {
+   "id": "extra-src",
+   "source": "0x18555052a491d3590bb77a06a6e95124d6ad8837",
+   "file": "GamerTokenSale.sol",
+   "line": 1311,
+   "has": "Address didn't contribute to sale",
+   "says": "extra tokens need a prior contribution"
+  },
+  {
+   "id": "admin-slot",
+   "storage": "0x18555052a491d3590bb77a06a6e95124d6ad8837",
+   "slot": "0x1",
+   "is": "0x00000000000000000000000038a61bdebaa1f312d6a7765165ef2c05d4957152",
+   "says": "slot 1 holds the whitelist admin key"
+  },
+  {
+   "id": "owner-slot",
+   "storage": "0x18555052a491d3590bb77a06a6e95124d6ad8837",
+   "slot": "0x0",
+   "is": "0x0000000000000000000000008ee3624e366518aca5b86520e3cf38b8aa121f98",
+   "says": "slot 0 holds the owner"
+  },
+  {
+   "id": "impl-slot",
+   "storage": "0x18555052a491d3590bb77a06a6e95124d6ad8837",
+   "slot": "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc",
+   "is": "0x0000000000000000000000000000000000000000000000000000000000000000",
+   "says": "no EIP-1967 implementation slot"
+  },
+  {
+   "id": "no-1271",
+   "bytecode": "0x18555052a491d3590bb77a06a6e95124d6ad8837",
+   "has": "1626ba7e",
+   "absent": true,
+   "says": "the ERC-1271 selector is not in the code"
+  },
+  {
+   "id": "key-nocode",
+   "code": "0x38a61bdebaa1f312d6a7765165ef2c05d4957152",
+   "is": "empty",
+   "says": "the whitelist key has no code today"
+  },
+  {
+   "id": "key-nonce",
+   "nonce": "0x38a61bdebaa1f312d6a7765165ef2c05d4957152",
+   "is": 0,
+   "says": "the whitelist key has never sent a transaction"
+  },
+  {
+   "id": "owner",
+   "call": "0x18555052a491d3590bb77a06a6e95124d6ad8837",
+   "fn": "owner()(address)",
+   "is": "0x8eE3624E366518ACA5B86520E3CF38b8aa121F98",
+   "says": "the owner that can call changeAdmin"
+  },
+  {
+   "id": "owner-nocode",
+   "code": "0x8ee3624e366518aca5b86520e3cf38b8aa121f98",
+   "is": "empty",
+   "says": "the owner is an account without code"
+  },
+  {
+   "id": "owner-nonce",
+   "nonce": "0x8ee3624e366518aca5b86520e3cf38b8aa121f98",
+   "is": 25,
+   "says": "the owner has sent 25 transactions"
+  },
+  {
+   "id": "units",
+   "call": "0x18555052a491d3590bb77a06a6e95124d6ad8837",
+   "fn": "totalContributedUnits()(uint256)",
+   "is": "0",
+   "says": "nobody has contributed"
+  },
+  {
+   "id": "gtx",
+   "call": "0xce4f1eb5aef60c595bbd36d66f92e3761d2870a4",
+   "fn": "balanceOf(address)(uint256)",
+   "args": [
+    "0x18555052a491d3590bb77a06a6e95124d6ad8837"
+   ],
+   "is": "849000000000000000000000000",
+   "says": "the sale holds 849,000,000 GTX"
+  },
+  {
+   "id": "endtime",
+   "call": "0x18555052a491d3590bb77a06a6e95124d6ad8837",
+   "fn": "getStateStartTime(bytes32)(uint256)",
+   "args": [
+    "0x73616c65456e6465640000000000000000000000000000000000000000000000"
+   ],
+   "is": "0",
+   "says": "no end time is set"
+  },
+  {
+   "id": "vault-active",
+   "call": "0x594b50117d7e452949cd2aa28e8e9dceda287796",
+   "fn": "state()(uint8)",
+   "is": "0",
+   "says": "the sale's vault is Active and takes deposits"
+  },
+  {
+   "id": "vault-owner",
+   "call": "0x594b50117d7e452949cd2aa28e8e9dceda287796",
+   "fn": "owner()(address)",
+   "is": "0x18555052a491d3590Bb77A06A6e95124D6ad8837",
+   "says": "the vault is owned by this sale"
+  },
+  {
+   "id": "feed-rate",
+   "call": "0x54bf24e1070784d7f0760095932b47ce55eb3a91",
+   "fn": "getRate()(uint256)",
+   "is": "4014389745298390",
+   "says": "the price feed returns a nonzero rate"
+  },
+  {
+   "id": "open",
+   "call": "0x18555052a491d3590bb77a06a6e95124d6ad8837",
+   "from": "0x000000000000000000000000000000000000dEaD",
+   "data": "0x58bafdbc000000000000000000000000000000000000000000000000000000000000dead00000000000000000000000000000000000000000000000000000000000003e800000000000000000000000000000000000000000000000000000002540be3ff00000000000000000000000000000000000000000000000000000000000000800000000000000000000000000000000000000000000000000000000000000041111111111111111111111111111111111111111111111111111111111111111122222222222222222222222222222222222222222222222222222222222222221b00000000000000000000000000000000000000000000000000000000000000",
+   "reverts_with": "The provided hash is not whitelisted",
+   "says": "a contribute call passes the state check and stops at the signature check"
+  },
+  {
+   "id": "gate-passes",
+   "call": "0x18555052a491d3590bb77a06a6e95124d6ad8837",
+   "from": "0x7E5F4552091A69125d5DfCb7b8C2659029395Bdf",
+   "data": "0x58bafdbc0000000000000000000000007e5f4552091a69125d5dfcb7b8c2659029395bdf00000000000000000000000000000000000000000000000000000000000003e800000000000000000000000000000000000000000000000000000002540be3ff000000000000000000000000000000000000000000000000000000000000008000000000000000000000000000000000000000000000000000000000000000413b3f540a1991ae0f8a6c953b2cf10a9e8365bd1fd06a3827f876263a41f1ae3c6c89b6307698b476979edad300532e51b00e1ba904fbe3fa0ac5b53612134b3d1b00000000000000000000000000000000000000000000000000000000000000",
+   "override": {
+    "0x18555052a491d3590bb77a06a6e95124d6ad8837": {
+     "stateDiff": {
+      "0x0000000000000000000000000000000000000000000000000000000000000001": "0x0000000000000000000000007e5f4552091a69125d5dfcb7b8c2659029395bdf"
+     }
+    }
+   },
+   "reverts_with": "No contribution permitted (contributor or sale has reached cap)",
+   "says": "with the stored key replaced by a key that signs the payload, contribute passes the signature gate and stops only because no ETH was sent"
+  }
+ ]
+}

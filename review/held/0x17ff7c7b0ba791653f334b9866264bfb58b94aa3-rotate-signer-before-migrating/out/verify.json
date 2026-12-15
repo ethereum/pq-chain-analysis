@@ -1,0 +1,12 @@
+{
+ "verdict": "accept",
+ "class": "",
+ "reason": "withdraw/withdrawTo need an ecrecover signature equal to owner() (DepositWithdrawToken.sol:226,243), no ERC-1271; owner is a codeless key that can call transferOwnership",
+ "notes": [
+  "totalSupply 0 and no USDC held at the block, so the signed path is dormant; the card states this.",
+  "Who holds System_FundAdmin was not read; the card only claims the code path exists."
+ ],
+ "claims": "f77bc2454be6c980b42c68744de4910d710a04bf09b7b884c0f369b8cf15ebd2",
+ "model": "another model, from --prepare",
+ "at": "2026-12-15T17:39:02Z"
+}
