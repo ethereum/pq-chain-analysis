@@ -2,7 +2,7 @@
 id: contract-9c59896e-paymaster-signer
 format: 2
 title: Paymaster's gas deposit open to forged sponsorships from one fixed ECDSA key
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: One exposed ECDSA key fixed in the code spends the deposit; only a new deployment fixes it, so MEDIUM.
 category: quantum-exposure
@@ -89,6 +89,12 @@ checks:
   is: '0x5FF137D4b0FDCD49DcA30c7CF57E578a026d2789'
   says: 'the paymaster serves EntryPoint v0.6'
   for: [evidence-3, notes]
+- id: owner
+  call: '0x9c59896e1d819e4879dd32c64c0e8f51c59b8bd2'
+  fn: 'owner()(address)'
+  is: '0x05574b6f03d912c6870c3eabca4ed3f876582768'
+  says: 'the owner, who can withdraw the deposit but not change the signer'
+  for: [notes]
 - id: deposit
   call: '0x5ff137d4b0fdcd49dca30c7cf57e578a026d2789'
   fn: 'balanceOf(address)(uint256)'
@@ -101,7 +107,13 @@ sources:
   date: 2026-12-15
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-15
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The published sponsorship validates and the one-byte change fails, the signature recovers the constant signer in the runtime code, no setter exists, and the EntryPoint v0.6 deposit reads 1.3286 ETH as stated. No other card covers this address."
+  claims: "87f2688da4b2731030bd4ee78104a76033f9371f9d438cd8dba768bfe7814b9c"
 related: [verifyingpaymaster-278decfb-paymaster-signer]
 ---
 
@@ -127,6 +139,7 @@ Unverified code with the eth-infinitism v0.6 VerifyingPaymaster interface (getHa
 - sponsors-real and refuses-flipped: built from signature-tx's handleOps input, with the userOpHash from getUserOpHash at block 24,425,800 and maxCost 0.001 ETH.
 - published-signer: getHash called at block 24,425,800 on that operation, EIP-191 digest and paymasterAndData[84:] passed to ecrecover.
 - Ruled out: an ERC-1271 path for the signer, which has no code.
+- Read for #2748: heimdall 0.9.2 lists the selectors of eth-infinitism's v0.6 VerifyingPaymaster and nothing else; the runtime code has two SSTOREs (senderNonce and owner), so no call can change the signer. sponsors-real returns an empty context, so no postOp runs: a forged sponsorship spends only the deposit, as gas paid to the bundle's beneficiary.
 - Value: value.usd counts what the address holds; the deposit sits in the EntryPoint (check `deposit`), the owner's sponsorship money.
 - eth_getCode at block 26,632,000: 5,533 bytes
 - EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone
@@ -138,7 +151,5 @@ Unverified code with the eth-infinitism v0.6 VerifyingPaymaster interface (getHa
 ### History
 
 - 2026-12-15: scaffolded by tools/new_finding.py at block 26632000.
+- 2026-12-15: confirmed for #2748: selectors and storage writes read, question closed; MEDIUM kept, as for the other fixed-signer paymasters.
 
-### Questions
-
-- The code is not verified, and nobody has decompiled it: the comparison with verifyingSigner is shown by the two calls, not read in code.
