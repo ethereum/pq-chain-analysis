@@ -2,7 +2,7 @@
 id: rollupprocessor-737901be-proof-signatures
 format: 2
 title: "A quantum attacker can withdraw Aztec 2.0 users' notes to any address"
-status: candidate
+status: confirmed
 severity: "HIGH"
 justification: "Users' Grumpkin keys are public; a forged signature in an honest proof withdraws their notes, and nobody can change it."
 category: "quantum-exposure"
@@ -24,7 +24,7 @@ contract:
   admin:
 value:
   usd: 50
-  whose:
+  whose: users
   basis: held
 activity:
   txs_90d:
@@ -72,6 +72,17 @@ checks:
   ref: 'https://github.com/AztecProtocol/aztec-2.0/blob/7cc9f98acf4d4609da1ca0d8a3060b50cb434c6c/barretenberg/src/aztec/rollup/proofs/account/account.cpp#L107-L109'
   says: 'an account proof makes the new account public key its public inputs, posted with the rollup'
   for: [what, evidence-3, justification]
+- id: 'note-encrypted'
+  ref: 'https://github.com/AztecProtocol/aztec-2.0/blob/7cc9f98acf4d4609da1ca0d8a3060b50cb434c6c/sdk/src/proofs/join_split_proof_creator/join_split_tx_factory.ts#L148-L156'
+  says: 'the client encrypts each output note with an ephemeral key and posts the result as the rollup''s viewing keys'
+  for: [what, notes]
+- id: 'withdraw-balance'
+  source: '0x737901bea3eeb88459df9ef1be8ff3ae1b42a2ba'
+  file: 'contracts/RollupProcessor.sol'
+  lines: [647, 660]
+  has: 'IERC20(assetAddress).transfer(receiverAddress, withdrawValue);'
+  says: 'a withdrawal pays out of the tokens this contract holds'
+  for: [whose, notes]
 - id: 'owner-zero'
   call: '0x737901bea3eeb88459df9ef1be8ff3ae1b42a2ba'
   fn: 'owner()(address)'
@@ -108,7 +119,13 @@ sources:
   date: 2026-12-15
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a27964-ffe6-74f6-82ea-ff154a3bdd79, DeepSeek"
+  date: 2026-12-15
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the escape hatch takes rollups from anyone on a cycle, the join-split circuit checks the account's Schnorr signature over the proof's output owner, and owner() is zero with no pause or upgrade."
+  claims: "2e6a17b0fda94ea2e59278dfae26d0d5d079a22f1df4cab9a221356f5bad79d3"
 related:
 - rollupprocessorv3-ff1f2b4a-proof-signatures
 ---
@@ -127,7 +144,7 @@ Aztec 2.0 pays a withdrawal to the address a verified rollup names. The proof ch
 
 ### Mechanism
 
-The same issue as the Aztec Connect card, on the earlier Aztec 2.0 rollup. escapeHatch (lines 347-356) takes a rollup from any caller while getEscapeHatchStatus() says the window is open, which recurs on a fixed block cycle; processRollup needs a listed provider (line 369). processRollupProof verifies the rollup proof (lines 395-396, staticcall at line 457) and, for each transaction with a public output, pays it to the output owner read from the proof (lines 611-616). Inside the proof the join-split circuit derives the account key from its private key, picks the account key or a registered signing key (lines 100-105) and verifies a Schnorr signature over the notes and the output owner (line 137); output_owner is a public input (line 181). The account circuit sets the new account public key as public inputs (lines 108-109), which the rollup carries on chain. A quantum attacker derives the key, signs a withdrawal of the user's notes to its own address and submits it in the next escape window; the honest proof verifies. owner() is zero, so setVerifier (line 101, onlyOwner) and the provider list cannot change, and the code has no pause function.
+The same issue as the Aztec Connect card, on the earlier Aztec 2.0 rollup. escapeHatch (lines 347-356) takes a rollup from any caller while getEscapeHatchStatus() says the window is open, which recurs on a fixed block cycle; processRollup needs a listed provider (line 369). processRollupProof verifies the rollup proof (lines 395-396, staticcall at line 457) and, for each transaction with a public output, pays it to the output owner read from the proof (lines 611-616). Inside the proof the join-split circuit derives the account key from its private key, picks the account key or a registered signing key (lines 100-105) and verifies a Schnorr signature over the notes and the output owner (line 137); output_owner is a public input (line 181). The account circuit sets the new account public key as public inputs (lines 108-109), which the rollup carries on chain. The note data is not on chain in the clear: the client encrypts each output note with an ephemeral key and the rollup carries the result as its viewing keys (sdk/src/proofs/join_split_proof_creator/join_split_tx_factory.ts lines 148-156), so the account key a quantum attacker derives reads the notes it spends. The tokens the contract holds are those notes, and a withdrawal pays out of its own balance (lines 647-660). A quantum attacker derives the key, signs a withdrawal of the user's notes to its own address and submits it in the next escape window; the honest proof verifies. owner() is zero, so setVerifier (line 101, onlyOwner) and the provider list cannot change, and the code has no pause function.
 
 ### Checks
 
@@ -137,7 +154,8 @@ The same issue as the Aztec Connect card, on the earlier Aztec 2.0 rollup. escap
 - owner() and admin() at block 26,438,999: no answer
 - Sourcify/Blockscout/Routescan for 0x737901bea3eeb88459df9ef1be8ff3ae1b42a2ba: verified, name RollupProcessor
 - value at block 26,438,999: 0.00 ETH + 2 priced tokens = $50
-- owner() zero, paused() false, getEscapeHatchStatus() (false, 3961) and verifier() 0x48cb7ba0 at the block.
+- owner() zero, paused() false, getEscapeHatchStatus() (false, 3961) and verifier() 0x48cb7ba0 at the block; the window recurs on a fixed block cycle (line 171).
+- The note data is posted as the rollup's viewing keys, encrypted with an ephemeral key (join_split_tx_factory.ts lines 148-156); a withdrawal pays out of the contract's own balance (lines 647-660).
 - pause() (0x8456cb59) is absent from the runtime code; Pausable is imported but _pause is never called.
 - Circuit: AztecProtocol/aztec-2.0 at 7cc9f98a (head of master); no tag ties it to verifier 0x48cb7ba0.
 - Ruled out of this card: deposits are approved with secp256k1 ECDSA by the input owner (signatures argument), a different issue.
