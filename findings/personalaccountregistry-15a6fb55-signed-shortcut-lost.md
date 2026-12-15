@@ -147,7 +147,7 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: isValidAccountSignature (PersonalAccountRegistry.sol:386-389) gates on ecrecover of an owner; executeAccountTransaction/addAccountOwner use _verifySender (423-455) with no signature"
   claims: "c4a72bc344a191592ed7a4509a6923a72d9aa2ec94d03fb2ed5fd7ad60160b4a"
-related: []
+related: [gateway-54d7fdc2-signed-shortcut-lost]
 ---
 
 ## What happens
