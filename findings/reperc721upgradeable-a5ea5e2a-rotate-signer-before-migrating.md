@@ -173,7 +173,26 @@ sources:
   verdict: reported
   rating: LOW
   pattern: PQ-17
-reviews: []
+reviews:
+- who: r-a5ea5e2a, the row's refuter
+  date: 2026-12-15
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection
+- who: reader-109, the reader who settled the row
+  date: 2026-12-15
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 'kept: REP FLEX NFT proxy (REPERC721Upgradeable): every mint path recovers an ECDSA signature and requires
+    the signer role, held by one account without code; PQ-17 migration notice, INFORMATIONAL, fixed by the admin''s
+    addSigner then removeSigner. Refuter agreed with no objections.'
+- who: "reader-109"
+  date: 2026-12-15
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Mints recover with ECDSA.recover and require SIGNER_ROLE (src/REPERC721Upgradeable.sol:503-504, 549-550); addSigner/removeSigner rotate it; roles, pause and supply read true at the block."
+  claims: "7c5dfbb6c75112f74d6bc2009322426b091d3eee1a76ce3b701d2149a0de081c"
 related: []
 ---
 

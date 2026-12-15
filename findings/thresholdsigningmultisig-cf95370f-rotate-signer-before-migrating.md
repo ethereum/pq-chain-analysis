@@ -193,7 +193,26 @@ sources:
   verdict: reported
   rating: LOW
   pattern: PQ-17
-reviews: []
+reviews:
+- who: r-cf95370f, the row's refuter
+  date: 2026-12-15
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection
+- who: reader-109, the reader who settled the row
+  date: 2026-12-15
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 'kept: ThresholdSigningMultisig proxy: execute needs ECDSA signatures from two of three stored signers,
+    all accounts without code; PQ-17 migration notice, INFORMATIONAL, fixed by the live owner''s replaceSigner.
+    The signed call has never run (nonce 1 since deployment). Refuter agreed with no objections.'
+- who: "reader-109"
+  date: 2026-12-15
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: isValidSignature (lines 139-142) accepts only ecrecover results from stored signers; replaceSigner (line 221) is onlyOwner; node reads give 3 code-less signers, threshold 2, nonce 1."
+  claims: "bdc6964af91e17ec8d8b96ba87d999ab6c09dcbd9a3312219e0830ab5b1fab68"
 related: []
 ---
 

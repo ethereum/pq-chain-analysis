@@ -158,7 +158,26 @@ sources:
   verdict: reported
   rating: LOW
   pattern: PQ-17
-reviews: []
+reviews:
+- who: r-d45c8075, the row's refuter
+  date: 2026-12-15
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection
+- who: reader-109, the reader who settled the row
+  date: 2026-12-15
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 'kept: Odd Orcs whitelist mint: passes recover with ECDSA to one stored designatedSigner, a key without
+    code; PQ-17 migration notice, INFORMATIONAL. The sale is dormant (window ended 2023-01-19, 2,222 of 2,222 minted)
+    and the live owner can reopen it and replace the signer with setDesignatedSigner. Refuter agreed with no objections.'
+- who: "reader-109"
+  date: 2026-12-15
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: whitelistSaleMint requires ECDSA recover to equal designatedSigner (OddOrcsMint.sol:150, OddOrcsWhitelist.sol:54); owner setters at 209-245 replace the key and reopen window and cap."
+  claims: "ab2ac3b4ddee36416960472fed881b0cdf4c03ec94a153f9b18cde3f1152a94b"
 related: []
 ---
 
