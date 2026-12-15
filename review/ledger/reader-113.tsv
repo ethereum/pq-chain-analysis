@@ -95,3 +95,101 @@ at	key	who	step	outcome	detail
 2026-12-15T06:48:27Z	rotate-signer-before-migrating|0x8a5d3649127a9216702ff5492c9771939b3b07c8	reader-113	file	kept	findings/circlesofzav-8a5d3649-rotate-signer-before-migrating.md
 2026-12-15T06:48:27Z	rotate-signer-before-migrating|0x8a8a4ebe56378b48f321aeb4931fe61209c87885	reader-113	file	kept	findings/distributor-8a8a4ebe-rotate-signer-before-migrating.md
 2026-12-15T06:48:27Z	rotate-signer-before-migrating|0x8b51538396e5f79b3607720c63e7bc6dee1495b3	reader-113	file	kept	findings/functionscoordinator-8b515383-rotate-signer-before-migrating.md
+2026-12-15T06:49:09Z	rotate-signer-before-migrating|0x8c213e9ad5846237095f2a5a38c247e97c47081e	a-8c213e9a	author	not-affected	not-affected
+2026-12-15T06:50:01Z	rotate-signer-before-migrating|0x8b9c3f7e9cd022d90ce80070355ce17c460e3c11	a-8b9c3f7e	author	finding	confirmed INFORMATIONAL PQ-17 as averageapepunks-8b9c3f7e-fixed-signer
+2026-12-15T06:53:46Z	rotate-signer-before-migrating|0x8c213e9ad5846237095f2a5a38c247e97c47081e	r-8c213e9a	refuter	agree	
+2026-12-15T06:54:35Z	rotate-signer-before-migrating|0x8b9c3f7e9cd022d90ce80070355ce17c460e3c11	r-8b9c3f7e	refuter	disagree	impact: withdraw (line 2027, receiver.transfer) is the minter's only ETH exit and a 2,300-gas transfer, so impact must be funds-locked, not liveness; justification and what-3: they show only that the minter lacks role 0x00; the card should say no account holds it or can get it (the deployer is the minter, no grant of 0x00 at creation, no grant path in the source) and carry those checks
+2026-12-15T06:55:40Z	rotate-signer-before-migrating|0x8b9c3f7e9cd022d90ce80070355ce17c460e3c11	a-8b9c3f7e	author	finding	confirmed INFORMATIONAL PQ-17 as averageapepunks-8b9c3f7e-fixed-signer
+2026-12-15T06:57:46Z	rotate-signer-before-migrating|0x8c213e9ad5846237095f2a5a38c247e97c47081e	r2-8c213e9a	refuter	agree	
+2026-12-15T06:58:06Z	rotate-signer-before-migrating|0x8c213e9ad5846237095f2a5a38c247e97c47081e	reader-113	reader	removed	Not in use: a retired, never-initialized Vip3SBT implementation; its only proxy runs other code and has its own card, and no account holds a role here. Two refuters agree.
+2026-12-15T06:58:07Z	rotate-signer-before-migrating|0x8b9c3f7e9cd022d90ce80070355ce17c460e3c11	reader-113	reader	moved	Moved to fixed-signer, PQ-17 INFORMATIONAL: the minter role cannot be granted to a new key, since no account holds or can get its admin role. Refuter's objections applied: funds-locked (the minter's only ETH exit is a 2,300-gas transfer), and the admin-role claim is backed by creation-block logs and a reverting grant.
+2026-12-15T06:58:15Z	rotate-signer-before-migrating|0x8c81ebcc3f3da0f393608f15e48e606aca6ed0e2	reader-113	take		
+2026-12-15T06:58:15Z	rotate-signer-before-migrating|0x8caeab04c108078d479da6966e515981d26036d1	reader-113	take		
+2026-12-15T07:05:36Z	rotate-signer-before-migrating|0x8c81ebcc3f3da0f393608f15e48e606aca6ed0e2	a-8c81ebcc	author	not-affected	not-affected
+2026-12-15T07:05:47Z	rotate-signer-before-migrating|0x8caeab04c108078d479da6966e515981d26036d1	a-8caeab04	author	finding	confirmed INFORMATIONAL PQ-17 as mintedtokencappedcrowdsaleext-8caeab04-rotate-signer-before-migrating
+2026-12-15T07:09:28Z	rotate-signer-before-migrating|0x8c81ebcc3f3da0f393608f15e48e606aca6ed0e2	r-8c81ebcc	refuter	agree	
+2026-12-15T07:09:50Z	rotate-signer-before-migrating|0x8caeab04c108078d479da6966e515981d26036d1	r-8caeab04	refuter	disagree	what-2: drop 'only a signature recovering nothing passes'; the card must not say any signature passes, and no check isolates the comparison (every call reverts on halted first; solc ^0.4.11 predates the ecrecover malformed-input fix).; what-2: 'the owner can unhalt it' understates reopening; say the sale ended in February 2018 and the owner would have to set lastCrowdsale and a new end time, a new pricing strategy (the current price is 0), a sane finalize agent, mint rights on the token and unha
+2026-12-15T07:10:27Z	rotate-signer-before-migrating|0x8cedd7ba7d33975ecc25c08af7d3cae911dc337c	reader-113	take		
+2026-12-15T07:11:29Z	rotate-signer-before-migrating|0x8caeab04c108078d479da6966e515981d26036d1	a-8caeab04	author	finding	confirmed INFORMATIONAL PQ-17 as mintedtokencappedcrowdsaleext-8caeab04-rotate-signer-before-migrating
+2026-12-15T07:15:10Z	rotate-signer-before-migrating|0x8cedd7ba7d33975ecc25c08af7d3cae911dc337c	a-8cedd7ba	author	not-affected	not-affected
+2026-12-15T07:16:43Z	rotate-signer-before-migrating|0x8c81ebcc3f3da0f393608f15e48e606aca6ed0e2	r2-8c81ebcc	refuter	agree	
+2026-12-15T07:17:08Z	rotate-signer-before-migrating|0x8c81ebcc3f3da0f393608f15e48e606aca6ed0e2	reader-113	reader	removed	Not in use: a retired, locked GORJSAccessPass implementation with a zero signer and no admin; its only proxy runs other code and has its own card. Two refuters agree.
+2026-12-15T07:17:09Z	rotate-signer-before-migrating|0x8caeab04c108078d479da6966e515981d26036d1	reader-113	reader	kept	Refuter's objections applied: no claim about what a signature would do, and the card names every owner step reopening takes, each backed. Dormant, ECDSA-only, owner can replace the signer; PQ-17 INFORMATIONAL.
+2026-12-15T07:17:42Z	rotate-signer-before-migrating|0x8d0b0f8c1598e8a8cd4dc091b3d855fb90157605	reader-113	take		
+2026-12-15T07:19:59Z	rotate-signer-before-migrating|0x8cedd7ba7d33975ecc25c08af7d3cae911dc337c	r-8cedd7ba	refuter	agree	
+2026-12-15T07:23:33Z	rotate-signer-before-migrating|0x8d0b0f8c1598e8a8cd4dc091b3d855fb90157605	a-8d0b0f8c	author	finding	confirmed INFORMATIONAL PQ-17 as minterverify-8d0b0f8c-rotate-signer-before-migrating
+2026-12-15T07:23:56Z	rotate-signer-before-migrating|0x8df668aee477671318c03c80f8911aa870422eee	reader-113	take		
+2026-12-15T07:27:24Z	rotate-signer-before-migrating|0x8cedd7ba7d33975ecc25c08af7d3cae911dc337c	r2-8cedd7ba	refuter	agree	
+2026-12-15T07:27:30Z	rotate-signer-before-migrating|0x8d0b0f8c1598e8a8cd4dc091b3d855fb90157605	r-8d0b0f8c	refuter	disagree	what-2: it names only the NFT admin's grant as a reopening route; it should also say the owner can point the minter at another NFT with setNFT, and that the NFT's admin is the same key as this minter's owner
+2026-12-15T07:28:41Z	rotate-signer-before-migrating|0x8df668aee477671318c03c80f8911aa870422eee	a-8df668ae	author	not-affected	not-affected
+2026-12-15T07:29:07Z	rotate-signer-before-migrating|0xc09caab96952c15ef63ebb7a2a79ee4c76936090	reader-113	add		The proxy in use for the VaultImpl implementation 0x8df668ae: its EIP-1967 slot points there at block 26438999 and isActivated() is true; the implementation itself runs nowhere.
+2026-12-15T07:29:23Z	rotate-signer-before-migrating|0x8d0b0f8c1598e8a8cd4dc091b3d855fb90157605	reader-113	author	finding	confirmed INFORMATIONAL PQ-17 as minterverify-8d0b0f8c-rotate-signer-before-migrating
+2026-12-15T07:29:24Z	rotate-signer-before-migrating|0x8d0b0f8c1598e8a8cd4dc091b3d855fb90157605	reader-113	reader	kept	Refuter's objection applied: both reopening routes named (the owner, who is also the NFT's admin, can grant the minter role or point setNFT elsewhere). Dormant, ECDSA-only, owner can replace the signer; PQ-17 INFORMATIONAL.
+2026-12-15T07:29:29Z	rotate-signer-before-migrating|0x8cedd7ba7d33975ecc25c08af7d3cae911dc337c	reader-113	reader	removed	Not in use: a locked NativeRouter implementation with zero owner and signer; its only proxy runs other code, which has its own row. Two refuters agree.
+2026-12-15T07:29:46Z	rotate-signer-before-migrating|0x8d0b0f8c1598e8a8cd4dc091b3d855fb90157605	reader-113	reopen		Settled before the reopening wording was saved; applying it now.
+2026-12-15T07:29:47Z	rotate-signer-before-migrating|0x8d0b0f8c1598e8a8cd4dc091b3d855fb90157605	reader-113	author	finding	confirmed INFORMATIONAL PQ-17 as minterverify-8d0b0f8c-rotate-signer-before-migrating
+2026-12-15T07:29:48Z	rotate-signer-before-migrating|0x8d0b0f8c1598e8a8cd4dc091b3d855fb90157605	reader-113	reader	kept	Refuter's objection applied: both reopening routes named (the owner, who is also the NFT's admin, can grant the minter role or point setNFT elsewhere). Dormant, ECDSA-only, owner can replace the signer; PQ-17 INFORMATIONAL.
+2026-12-15T07:31:58Z	rotate-signer-before-migrating|0x8df668aee477671318c03c80f8911aa870422eee	r-8df668ae	refuter	agree	
+2026-12-15T07:39:18Z	rotate-signer-before-migrating|0x8e4247bbefba0e302a1808ae15873539c1b095cf	reader-113	take		
+2026-12-15T07:42:02Z	rotate-signer-before-migrating|0x8df668aee477671318c03c80f8911aa870422eee	r2-8df668ae	refuter	agree	
+2026-12-15T07:44:28Z	rotate-signer-before-migrating|0x8e4247bbefba0e302a1808ae15873539c1b095cf	a-8e4247bb	author	not-affected	not-affected
+2026-12-15T07:45:00Z	rotate-signer-before-migrating|0x8df668aee477671318c03c80f8911aa870422eee	reader-113	reader	removed	Not in use: a VaultImpl implementation that runs on its own nowhere (governance_() always reverts here, every setter and the signed withdraw revert); its proxy 0xc09caab9 has its own row. Two refuters agree.
+2026-12-15T07:45:17Z	rotate-signer-before-migrating|0xc9210d6437f5da0bcbe252138c001979fc8719d2	reader-113	add		The UUPS proxy in use (CLOSM Mandelbrot) for the logic contract 0x8e4247bb; its mintWithSignature is ECDSA-only against SIGNER_ROLE, and the logic contract itself is never initialized.
+2026-12-15T07:46:26Z	rotate-signer-before-migrating|0x8ea384f9316abbdae698f2bb6850d23f5fb13277	reader-113	take		
+2026-12-15T07:48:25Z	rotate-signer-before-migrating|0x8e4247bbefba0e302a1808ae15873539c1b095cf	r-8e4247bb	refuter	agree	
+2026-12-15T07:52:20Z	rotate-signer-before-migrating|0x8ea384f9316abbdae698f2bb6850d23f5fb13277	a-8ea384f9	author	not-affected	not-affected
+2026-12-15T07:53:48Z	rotate-signer-before-migrating|0x8eff1fb4c8614afedf0594eca1942f62abc389ed	reader-113	take		
+2026-12-15T07:55:32Z	rotate-signer-before-migrating|0x8ea384f9316abbdae698f2bb6850d23f5fb13277	r-8ea384f9	refuter	agree	
+2026-12-15T07:56:48Z	rotate-signer-before-migrating|0x8e4247bbefba0e302a1808ae15873539c1b095cf	r2-8e4247bb	refuter	agree	
+2026-12-15T07:58:29Z	rotate-signer-before-migrating|0x8eff1fb4c8614afedf0594eca1942f62abc389ed	a-8eff1fb4	author	finding	confirmed INFORMATIONAL PQ-17 as nftave721-v02-8eff1fb4-rotate-signer-before-migrating
+2026-12-15T07:58:52Z	rotate-signer-before-migrating|0x8e4247bbefba0e302a1808ae15873539c1b095cf	reader-113	reader	removed	Not in use: the never-initialized logic contract of proxy 0xc9210d64, which has its own row; every route to a signer here reverts. Two refuters agree.
+2026-12-15T08:00:47Z	rotate-signer-before-migrating|0x8ea384f9316abbdae698f2bb6850d23f5fb13277	r2-8ea384f9	refuter	agree	
+2026-12-15T08:02:48Z	rotate-signer-before-migrating|0x8eff1fb4c8614afedf0594eca1942f62abc389ed	r-8eff1fb4	refuter	agree	
+2026-12-15T08:03:08Z	rotate-signer-before-migrating|0x8ea384f9316abbdae698f2bb6850d23f5fb13277	reader-113	reader	removed	Not in use: a retired, never-initialized WasabiShortPool implementation with a zero owner; its proxy runs other code and has its own row, and every route to a signer here reverts. Two refuters agree.
+2026-12-15T08:03:09Z	rotate-signer-before-migrating|0x8eff1fb4c8614afedf0594eca1942f62abc389ed	reader-113	reader	kept	Refuter agrees: ECDSA-only signed mint, open but never used; the signer can rotate itself with changeSigner, a caller check that survives migration, and no account holds the default admin role. PQ-17 INFORMATIONAL.
+2026-12-15T08:03:14Z	rotate-signer-before-migrating|0x8f2fb5edc0b3318252ba26434c0813f639ef1c94	reader-113	take		
+2026-12-15T08:03:14Z	rotate-signer-before-migrating|0x8f9f5cc7c7949886e09846204f9798afbc47ec5e	reader-113	take		
+2026-12-15T08:08:56Z	rotate-signer-before-migrating|0x8f9f5cc7c7949886e09846204f9798afbc47ec5e	a-8f9f5cc7	author	not-affected	not-affected
+2026-12-15T08:10:55Z	rotate-signer-before-migrating|0x8f2fb5edc0b3318252ba26434c0813f639ef1c94	a-8f2fb5ed	author	finding	confirmed INFORMATIONAL PQ-17 as exchangev1-8f2fb5ed-rotate-signer-before-migrating
+2026-12-15T08:11:24Z	rotate-signer-before-migrating|0xca4ba356474cbe13cceff570cf9fc1bab15f11e4	reader-113	add		The proxy in use for the ESASXVestingV3 implementation 0x8f9f5cc7: its EIP-1967 slot points there at block 26438999, with a price supplier set and discounted supply above zero; the implementation itself runs nowhere.
+2026-12-15T08:13:20Z	rotate-signer-before-migrating|0x8f2fb5edc0b3318252ba26434c0813f639ef1c94	r-8f2fb5ed	refuter	agree	
+2026-12-15T08:13:45Z	rotate-signer-before-migrating|0x8f9f5cc7c7949886e09846204f9798afbc47ec5e	r-8f9f5cc7	refuter	agree	
+2026-12-15T08:16:05Z	rotate-signer-before-migrating|0x8f2fb5edc0b3318252ba26434c0813f639ef1c94	reader-113	reader	kept	Refuter agrees: ECDSA-only buyer-fee check, dormant (the state contract no longer lists this exchange as operator; its owner can add it back), and the owner can replace the fee signer; PQ-17 INFORMATIONAL.
+2026-12-15T08:16:22Z	rotate-signer-before-migrating|0x8fd2531a16224ace1b36b2f58578a1c121dff7ab	reader-113	take		
+2026-12-15T08:20:00Z	rotate-signer-before-migrating|0x8f9f5cc7c7949886e09846204f9798afbc47ec5e	r2-8f9f5cc7	refuter	agree	
+2026-12-15T08:21:02Z	rotate-signer-before-migrating|0x8fd2531a16224ace1b36b2f58578a1c121dff7ab	a-8fd2531a	author	finding	confirmed INFORMATIONAL PQ-17 as nodeclone-8fd2531a-rotate-signer-before-migrating
+2026-12-15T08:21:23Z	rotate-signer-before-migrating|0x8f9f5cc7c7949886e09846204f9798afbc47ec5e	reader-113	reader	removed	Not in use: the ESASXVestingV3 implementation, run only by proxy 0xca4ba356, which has its own row; here owner and oracle are zero and every reopening attempt reverts. Two refuters agree.
+2026-12-15T08:21:35Z	rotate-signer-before-migrating|0x9074664f323f6d83d86ebdae391c532ac48bf703	reader-113	take		
+2026-12-15T08:21:35Z	rotate-signer-before-migrating|0x908e465d2b084ab7d746298acc3588f9f9feac15	reader-113	take		
+2026-12-15T08:24:10Z	rotate-signer-before-migrating|0x8fd2531a16224ace1b36b2f58578a1c121dff7ab	r-8fd2531a	refuter	disagree	title: 'must hand over ownership before its account takes real code' overstates it; onlyOwner checks msg.sender only, so transferOwnership (and removeLimits) still succeed from the owner once it has code; the title should say the owner should hand over ownership, or start trading, before migrating, and the notes that rotation stays open afterwards by a direct call
+2026-12-15T08:27:58Z	rotate-signer-before-migrating|0x908e465d2b084ab7d746298acc3588f9f9feac15	a-908e465d	author	finding	confirmed INFORMATIONAL PQ-17 as managedvalidator-908e465d-rotate-signer-before-migrating
+2026-12-15T08:28:00Z	rotate-signer-before-migrating|0x9074664f323f6d83d86ebdae391c532ac48bf703	a-9074664f	author	not-affected	not-affected
+2026-12-15T08:28:33Z	rotate-signer-before-migrating|0x8fd2531a16224ace1b36b2f58578a1c121dff7ab	reader-113	author	finding	confirmed INFORMATIONAL PQ-17 as nodeclone-8fd2531a-rotate-signer-before-migrating
+2026-12-15T08:28:34Z	rotate-signer-before-migrating|0x8fd2531a16224ace1b36b2f58578a1c121dff7ab	reader-113	reader	kept	Refuter's title objection applied (the owner can still rotate after migrating, since onlyOwner checks only the caller). PQ-17 holds, not PQ-19: no owner call sets the trading flag directly. INFORMATIONAL.
+2026-12-15T08:28:41Z	rotate-signer-before-migrating|0x9cec48145df20cf2d65e6d50b7e5a1df75b4b826	reader-113	add		The proxy in use for the IDOServiceImmutable implementation 0x9074664f: its EIP-1967 slot points there at block 26438999, with an owner, a registry (verifier set) and 99 participants; the implementation itself was never set up.
+2026-12-15T08:32:22Z	rotate-signer-before-migrating|0x9074664f323f6d83d86ebdae391c532ac48bf703	r-9074664f	refuter	agree	
+2026-12-15T08:32:53Z	rotate-signer-before-migrating|0x908e465d2b084ab7d746298acc3588f9f9feac15	r-908e465d	refuter	agree	
+2026-12-15T08:33:32Z	rotate-signer-before-migrating|0x908e465d2b084ab7d746298acc3588f9f9feac15	reader-113	author	finding	confirmed INFORMATIONAL PQ-17 as managedvalidator-908e465d-rotate-signer-before-migrating
+2026-12-15T08:33:33Z	rotate-signer-before-migrating|0x908e465d2b084ab7d746298acc3588f9f9feac15	reader-113	reader	kept	Refuter agrees: dormant (no validators stored), anyone can install a set signed by 9 of the directory's 12 keys (quorum now backed by the source line that counts them); the owner has no other way in. PQ-17 INFORMATIONAL.
+2026-12-15T08:33:53Z	rotate-signer-before-migrating|0x90b88ac26e3da160ebca34764e48ca8c759143e1	reader-113	take		
+2026-12-15T08:35:14Z	rotate-signer-before-migrating|0x90e2bc3ddbcd0432c8c98c552d33fdddea35c2dc	reader-113	take		
+2026-12-15T08:37:06Z	rotate-signer-before-migrating|0x9074664f323f6d83d86ebdae391c532ac48bf703	r2-9074664f	refuter	agree	
+2026-12-15T08:38:03Z	rotate-signer-before-migrating|0x90b88ac26e3da160ebca34764e48ca8c759143e1	a-90b88ac2	author	not-affected	not-affected
+2026-12-15T08:39:20Z	rotate-signer-before-migrating|0x90e2bc3ddbcd0432c8c98c552d33fdddea35c2dc	a-90e2bc3d	author	not-affected	not-affected
+2026-12-15T08:39:46Z	rotate-signer-before-migrating|0x9074664f323f6d83d86ebdae391c532ac48bf703	reader-113	reader	removed	Not in use: IDOServiceImmutable implementation code never set up as a sale; initialize reverts here and the proxy 0x9cec4814, which runs it, has its own row. Two refuters agree.
+2026-12-15T08:39:50Z	rotate-signer-before-migrating|0xc095a0ca737daf76679a3b372e82e25b6587f608	reader-113	add		The proxy in use for the bare UUPS implementation 0x90b88ac2: its EIP-1967 slot points there at block 26438999, with owner 0xb353391a; the implementation's owner is zero and its initializers are disabled.
+2026-12-15T08:41:37Z	rotate-signer-before-migrating|0x8b9c3f7e9cd022d90ce80070355ce17c460e3c11	reader-113	file	moved	findings/averageapepunks-8b9c3f7e-fixed-signer.md
+2026-12-15T08:41:37Z	rotate-signer-before-migrating|0x8c213e9ad5846237095f2a5a38c247e97c47081e	reader-113	file	removed	findings/vip3sbt-8c213e9a-rotate-signer-before-migrating.md
+2026-12-15T08:41:37Z	rotate-signer-before-migrating|0x8c81ebcc3f3da0f393608f15e48e606aca6ed0e2	reader-113	file	removed	findings/gorjsaccesspass-8c81ebcc-rotate-signer-before-migrating.md
+2026-12-15T08:41:37Z	rotate-signer-before-migrating|0x8caeab04c108078d479da6966e515981d26036d1	reader-113	file	kept	findings/mintedtokencappedcrowdsaleext-8caeab04-rotate-signer-before-migrating.md
+2026-12-15T08:41:37Z	rotate-signer-before-migrating|0x8cedd7ba7d33975ecc25c08af7d3cae911dc337c	reader-113	file	removed	triage/eip-8151-rotate-signer-before-migrating.md
+2026-12-15T08:41:37Z	rotate-signer-before-migrating|0x8d0b0f8c1598e8a8cd4dc091b3d855fb90157605	reader-113	file	kept	findings/minterverify-8d0b0f8c-rotate-signer-before-migrating.md
+2026-12-15T08:41:37Z	rotate-signer-before-migrating|0x8df668aee477671318c03c80f8911aa870422eee	reader-113	file	removed	triage/eip-8151-rotate-signer-before-migrating.md
+2026-12-15T08:41:37Z	rotate-signer-before-migrating|0x8e4247bbefba0e302a1808ae15873539c1b095cf	reader-113	file	removed	findings/8e4247bb-rotate-signer-before-migrating.md
+2026-12-15T08:41:37Z	rotate-signer-before-migrating|0x8ea384f9316abbdae698f2bb6850d23f5fb13277	reader-113	file	removed	findings/wasabishortpool-8ea384f9-rotate-signer-before-migrating.md
+2026-12-15T08:41:37Z	rotate-signer-before-migrating|0x8eff1fb4c8614afedf0594eca1942f62abc389ed	reader-113	file	kept	findings/nftave721-v02-8eff1fb4-rotate-signer-before-migrating.md
+2026-12-15T08:41:37Z	rotate-signer-before-migrating|0x8f2fb5edc0b3318252ba26434c0813f639ef1c94	reader-113	file	kept	findings/exchangev1-8f2fb5ed-rotate-signer-before-migrating.md
+2026-12-15T08:41:37Z	rotate-signer-before-migrating|0x8f9f5cc7c7949886e09846204f9798afbc47ec5e	reader-113	file	removed	findings/esasxvestingv3-8f9f5cc7-rotate-signer-before-migrating.md
+2026-12-15T08:41:37Z	rotate-signer-before-migrating|0x8fd2531a16224ace1b36b2f58578a1c121dff7ab	reader-113	file	kept	findings/nodeclone-8fd2531a-rotate-signer-before-migrating.md
+2026-12-15T08:41:37Z	rotate-signer-before-migrating|0x9074664f323f6d83d86ebdae391c532ac48bf703	reader-113	file	removed	triage/eip-8151-rotate-signer-before-migrating.md
+2026-12-15T08:41:37Z	rotate-signer-before-migrating|0x908e465d2b084ab7d746298acc3588f9f9feac15	reader-113	file	kept	findings/managedvalidator-908e465d-rotate-signer-before-migrating.md
