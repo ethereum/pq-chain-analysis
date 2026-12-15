@@ -1,0 +1,161 @@
+{
+ "verdict": "finding",
+ "pattern": "PQ-17",
+ "issue": "signer-upgrade-only",
+ "severity": "INFORMATIONAL",
+ "impact": "liveness",
+ "evidence_level": "source",
+ "title": "SpaceKid signed mint stops if its signer's account takes real code",
+ "justification": {
+  "text": "Breaks only if the signer moves its account to real code; the proxy admin can first upgrade to a new signer.",
+  "checks": [
+   "recover",
+   "compare",
+   "slot",
+   "upgrade",
+   "admin",
+   "adminlive"
+  ]
+ },
+ "whose": null,
+ "action": {
+  "text": "Upgrade the implementation to set a new signer before the signer key's account takes real code.",
+  "checks": [
+   "upgrade",
+   "admin",
+   "adminlive",
+   "onlywrite"
+  ]
+ },
+ "what": [
+  {
+   "text": "SpaceKidMint mints SpaceKid NFTs through mintByOg when one stored signer key has signed the caller's request with ECDSA.",
+   "checks": [
+    "mintbyog",
+    "recover",
+    "compare",
+    "slot",
+    "minter"
+   ]
+  },
+  {
+   "text": "If that key's account takes real code, the mint is refused; an EIP-7702 delegation keeps working. No function replaces the key; only a proxy upgrade does.",
+   "checks": [
+    "recover",
+    "compare",
+    "onlywrite",
+    "nosetter",
+    "upgrade"
+   ]
+  }
+ ],
+ "evidence": [
+  {
+   "text": "[_verifySignature](https://etherscan.io/address/0xd1b11a9cd85d5ebc0ab06f6566d81acb595a50da#code) recovers the signature with ECDSA and requires it to equal the stored signer.",
+   "checks": [
+    "recover",
+    "compare"
+   ]
+  },
+  {
+   "text": "The signer is set only in [initialize](https://etherscan.io/address/0xd1b11a9cd85d5ebc0ab06f6566d81acb595a50da#code); the [proxy](https://etherscan.io/address/0x2f988cbfb1df9a3b48c3f210918a3c0cf741b8eb#code) admin can upgrade the code.",
+   "checks": [
+    "onlywrite",
+    "upgrade",
+    "admin"
+   ]
+  }
+ ],
+ "mechanism": "The address is an admin upgradeability proxy running SpaceKidMint. mintByOg (lines 66-83) calls _verifySignature (lines 210-214) with the stored signer: it hashes (sender, ogIds, count), recovers with OpenZeppelin ECDSA (ecrecover, no ERC-1271 branch) and requires the result to equal the signer, then mints count NFTs on SpaceKid. The signer sits in slot 0 of the proxy (0xabbdd900..., no code, nonce 0 at the block) and is written only in initialize (line 46); the implementation has no setter. mintByOg has no stage or time guard, and SpaceKid accepts a mint call from this proxy at the block, so the path is open. Only the proxy admin (an EOA with nonce 5) can replace the signer, by upgradeTo or upgradeToAndCall to new code.",
+ "ruled_out": [
+  "A setter for the signer: none in SpaceKidMint.sol; the only write is line 46 in initialize, guarded by initializer; setSigner(address) selector is absent from the implementation.",
+  "ERC-1271 for a signer with code: OpenZeppelin ECDSA.recover calls ecrecover only (ECDSA.sol line 142).",
+  "A closed path: mintByOg has no time or stage check, and SpaceKid.mint called from this proxy does not revert at the block; the whitelist stages 0-3 ended in September 2024, but they need no signature.",
+  "A rated issue: the code gives the precompile all gas through Solidity's ecrecover, and nothing here checks again a signature another party acted on.",
+  "Copies: copies_at_block lists only this address for this code; the implementation 0xd1b11a9c... is not initialized on its own as far as read (owner() has no answer there)."
+ ],
+ "questions": [],
+ "checks": [
+  {
+   "id": "mintbyog",
+   "source": "0xd1b11a9cd85d5ebc0ab06f6566d81acb595a50da",
+   "file": "contracts/SpaceKidMint.sol",
+   "lines": [
+    66,
+    69
+   ],
+   "has": "_verifySignature(signer, user, ogIds, count, signature);",
+   "says": "mintByOg checks a signature by the stored signer before minting"
+  },
+  {
+   "id": "recover",
+   "source": "0xd1b11a9cd85d5ebc0ab06f6566d81acb595a50da",
+   "file": "contracts/SpaceKidMint.sol",
+   "line": 212,
+   "has": "MessageHashUtils.toEthSignedMessageHash(messageHash).recover(signature);",
+   "says": "the signature is recovered with ECDSA"
+  },
+  {
+   "id": "compare",
+   "source": "0xd1b11a9cd85d5ebc0ab06f6566d81acb595a50da",
+   "file": "contracts/SpaceKidMint.sol",
+   "line": 213,
+   "has": "require(_signer == owner, 'INVALID SIGNATURE');",
+   "says": "the recovered address must equal the stored signer, else the mint reverts"
+  },
+  {
+   "id": "onlywrite",
+   "source": "0xd1b11a9cd85d5ebc0ab06f6566d81acb595a50da",
+   "file": "contracts/SpaceKidMint.sol",
+   "lines": [
+    40,
+    48
+   ],
+   "has": "signer = _signer;",
+   "says": "the signer is written in initialize, which runs once"
+  },
+  {
+   "id": "nosetter",
+   "selector": "0xd1b11a9cd85d5ebc0ab06f6566d81acb595a50da",
+   "fn": "setSigner(address)",
+   "absent": true,
+   "says": "the implementation has no setSigner function"
+  },
+  {
+   "id": "slot",
+   "storage": "0x2f988cbfb1df9a3b48c3f210918a3c0cf741b8eb",
+   "slot": "0x0",
+   "is": "0x000000000000000000000000abbdd90058f3d204a0393db85a9b2d2e30f8eaaf",
+   "says": "the proxy's stored signer at the block"
+  },
+  {
+   "id": "minter",
+   "call": "0x765a6c65df8f2e8dc0ac15c57bea48d2a57e33c3",
+   "from": "0x2f988cbfb1df9a3b48c3f210918a3c0cf741b8eb",
+   "data": "0x40c10f19000000000000000000000000000000000000000000000000000000000000dead0000000000000000000000000000000000000000000000000000000000000064",
+   "is": "0x",
+   "says": "SpaceKid accepts a mint call from this proxy at the block"
+  },
+  {
+   "id": "upgrade",
+   "source": "0x2f988cbfb1df9a3b48c3f210918a3c0cf741b8eb",
+   "file": "contracts/upgradableProxy/BaseAdminUpgradeabilityProxy.sol",
+   "line": 72,
+   "has": "function upgradeTo(address newImplementation) external ifAdmin {",
+   "says": "the proxy admin can replace the implementation"
+  },
+  {
+   "id": "admin",
+   "storage": "0x2f988cbfb1df9a3b48c3f210918a3c0cf741b8eb",
+   "slot": "0xb53127684a568b3173ae13b9f8a6016e243e63b6e8ee1178d6a717850b5d6103",
+   "is": "0x0000000000000000000000003e2c352789767246e9f929af7de13032f6fe7927",
+   "says": "the proxy admin at the block"
+  },
+  {
+   "id": "adminlive",
+   "nonce": "0x3e2c352789767246e9f929af7de13032f6fe7927",
+   "min": 1,
+   "says": "the proxy admin is an account that has sent transactions"
+  }
+ ]
+}

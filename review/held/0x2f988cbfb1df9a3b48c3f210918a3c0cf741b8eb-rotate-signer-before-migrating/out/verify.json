@@ -1,0 +1,12 @@
+{
+ "verdict": "accept",
+ "class": "",
+ "reason": "mintByOg requires an ECDSA recovery equal to the signer (SpaceKidMint.sol:69,212-213), set only in initialize (line 46); slot 0 and the proxy admin read as stated.",
+ "notes": [
+  "The signer 0xabbdd900... has no code and nonce 0 at the block, and SpaceKid totalSupply is 100, so the minter check's mint(0xdead,100) is the exact next mint; the path is open.",
+  "bulkMint is an owner-only mint and does not replace the users' signed path."
+ ],
+ "claims": "aa5b89d1e2bdfce6b20eb31d108c82d7ac11dbb2ddaa724d64c93a7620c39d71",
+ "model": "another model, from --prepare",
+ "at": "2026-12-15T04:17:42Z"
+}

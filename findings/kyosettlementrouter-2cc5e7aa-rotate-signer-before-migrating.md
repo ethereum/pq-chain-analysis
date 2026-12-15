@@ -128,7 +128,24 @@ sources:
   verdict: reported
   rating: LOW
   pattern: PQ-17
-reviews: []
+reviews:
+- who: reader-109, the reader who settled the row (also its author)
+  date: 2026-12-15
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 're-rated: KyoSettlementRouter isValidSignature accepts ECDSA from the owner (with an ERC-1271 fallback)
+    or from a listed identity signer (no fallback); INFORMATIONAL notice. Corrections: the refuter was unsure only
+    whether any identity signer is listed; a public explorer''s log index shows no IdentitySignerSet event through
+    the block, so none is listed and the path for listed signers is dormant until the owner adds one; the card claims
+    nothing about the list, so both open questions were dropped. The action now says an owner moving to code must
+    answer isValidSignature, as the refuter noted, instead of transferring ownership'
+- who: "reader-109"
+  date: 2026-12-15
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: isValidSignature (KyoSettlementRouter.sol:281-296) accepts an ecrecover result equal to owner or identitySigners, with ERC-1271 only for the owner; setIdentitySigner (275) lets the owner rotate."
+  claims: "68ffbcc0edd3896a222e583b648c12913508988650e3d345d579382189ad304b"
 related: []
 ---
 
