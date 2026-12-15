@@ -1,0 +1,156 @@
+{
+ "verdict": "finding",
+ "pattern": "PQ-17",
+ "issue": "rotate-signer-before-migrating",
+ "severity": "INFORMATIONAL",
+ "impact": "liveness",
+ "evidence_level": "source",
+ "title": "Claim key signatures stop counting once its account takes real code",
+ "justification": {
+  "text": "Claims signed by the stored key stop counting if its account takes real code.",
+  "checks": [
+   "ecdsa",
+   "claim",
+   "signer",
+   "signercode"
+  ]
+ },
+ "whose": null,
+ "action": {
+  "text": "Stop relying on the stored key for claims before its account takes real code.",
+  "checks": [
+   "ecdsa",
+   "signer",
+   "signercode"
+  ]
+ },
+ "what": [
+  {
+   "text": "claimFromForeign requires a signature that ECDSA recovers to the stored signer address.",
+   "checks": [
+    "ecdsa",
+    "claim"
+   ]
+  },
+  {
+   "text": "That signer's account holds no code and has sent 44 transactions.",
+   "checks": [
+    "signer",
+    "signercode",
+    "signernonce"
+   ]
+  }
+ ],
+ "evidence": [
+  {
+   "text": "[check](https://etherscan.io/address/0x3e6aea7bf4eff3dbab596c19101a336063c5ea54#code) compares the ECDSA-recovered address with signerAddress.",
+   "checks": [
+    "ecdsa"
+   ]
+  }
+ ],
+ "facts": {
+  "name": {
+   "value": "ForeignSwap",
+   "checks": [
+    "name"
+   ]
+  },
+  "proxy_of": {
+   "value": "0x3e6aea7bf4eff3dbab596c19101a336063c5ea54",
+   "checks": [
+    "implslot"
+   ]
+  },
+  "upgradeable": {
+   "value": "yes",
+   "checks": [
+    "upgrade"
+   ]
+  },
+  "admin": {
+   "value": "0x8541e85fe86c6340682cfe135d6fce3cb5bddc65",
+   "checks": [
+    "adminslot"
+   ]
+  }
+ },
+ "mechanism": "ecdsa and claim show claimFromForeign requires check(), which compares the recovered address with signerAddress. signer, signercode and signernonce read the current signer.",
+ "ruled_out": [
+  "ERC-1271 for a signer with code: the ecdsa check covers the whole check function and it has no such branch."
+ ],
+ "questions": [],
+ "checks": [
+  {
+   "id": "name",
+   "source": "0x3e6aea7bf4eff3dbab596c19101a336063c5ea54",
+   "file": "/home/imkrish/axion/axion-contracts-old/contracts/ForeignSwap.sol",
+   "line": 17,
+   "has": "contract ForeignSwap is IForeignSwap, Initializable, AccessControlUpgradeable {",
+   "says": "the contract is named ForeignSwap"
+  },
+  {
+   "id": "ecdsa",
+   "source": "0x3e6aea7bf4eff3dbab596c19101a336063c5ea54",
+   "file": "/home/imkrish/axion/axion-contracts-old/contracts/ForeignSwap.sol",
+   "lines": [
+    153,
+    160
+   ],
+   "has": "return ECDSAUpgradeable.recover(messageHash, signature) == signerAddress;",
+   "says": "check recovers the signature with ECDSA and compares it with signerAddress"
+  },
+  {
+   "id": "claim",
+   "source": "0x3e6aea7bf4eff3dbab596c19101a336063c5ea54",
+   "file": "/home/imkrish/axion/axion-contracts-old/contracts/ForeignSwap.sol",
+   "lines": [
+    187,
+    190
+   ],
+   "has": "check(amount, signature),",
+   "says": "claimFromForeign requires check to pass"
+  },
+  {
+   "id": "signer",
+   "call": "0x12e54c7408ac4d8885070ed7b379fe615e71c2d1",
+   "fn": "signerAddress()(address)",
+   "is": "0x849d89FfA8F91fF433A3A1D23865d15C8495Cc7B",
+   "says": "the stored signer address"
+  },
+  {
+   "id": "signercode",
+   "code": "0x849d89ffa8f91ff433a3a1d23865d15c8495cc7b",
+   "is": "empty",
+   "says": "the signer's account holds no code"
+  },
+  {
+   "id": "signernonce",
+   "nonce": "0x849d89ffa8f91ff433a3a1d23865d15c8495cc7b",
+   "is": 44,
+   "says": "the signer has sent 44 transactions"
+  },
+  {
+   "id": "implslot",
+   "storage": "0x12e54c7408ac4d8885070ed7b379fe615e71c2d1",
+   "slot": "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc",
+   "is": "0x0000000000000000000000003e6aea7bf4eff3dbab596c19101a336063c5ea54",
+   "says": "the proxy's implementation slot names the implementation"
+  },
+  {
+   "id": "adminslot",
+   "storage": "0x12e54c7408ac4d8885070ed7b379fe615e71c2d1",
+   "slot": "0xb53127684a568b3173ae13b9f8a6016e243e63b6e8ee1178d6a717850b5d6103",
+   "is": "0x0000000000000000000000008541e85fe86c6340682cfe135d6fce3cb5bddc65",
+   "says": "the proxy's admin slot names its admin"
+  },
+  {
+   "id": "upgrade",
+   "source": "0x12e54c7408ac4d8885070ed7b379fe615e71c2d1",
+   "file": "contracts/proxy/AdminUpgradeabilityProxy.sol",
+   "line": 88,
+   "has": "function upgradeTo(address newImplementation) external ifAdmin {",
+   "says": "the proxy's upgradeTo is restricted by ifAdmin"
+  }
+ ]
+}
