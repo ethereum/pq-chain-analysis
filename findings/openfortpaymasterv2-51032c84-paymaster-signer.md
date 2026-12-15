@@ -2,7 +2,7 @@
 id: openfortpaymasterv2-51032c84-paymaster-signer
 format: 2
 title: Openfort paymaster's gas deposit open to a quantum-forged owner signature
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: The owner's exposed ECDSA key signs sponsorships, and only a new deployment can change that, so MEDIUM.
 category: quantum-exposure
@@ -87,6 +87,27 @@ checks:
   is: '1043162864213748980'
   says: 'the owner''s share of the deposit, which a sponsorship naming the owner as depositor spends: all of it'
   for: [what, whose, notes]
+- id: depositor-check
+  source: '0x51032c841e823bb487c33c9f1773b18c8d0e5209'
+  file: 'contracts/paymaster/OpenfortPaymasterV2.sol'
+  line: 126
+  has: 'if (strategy.depositor != owner() && requiredPreFund > depositorBalances[strategy.depositor]) {'
+  says: 'a sponsorship naming the owner as depositor skips the balance check'
+  for: [notes]
+- id: erc20-from-sender
+  source: '0x51032c841e823bb487c33c9f1773b18c8d0e5209'
+  file: 'contracts/paymaster/OpenfortPaymasterV2.sol'
+  line: 167
+  has: 'IERC20(strategy.erc20Token).safeTransferFrom(sender, strategy.depositor, actualTokenCost);'
+  says: 'the ERC-20 modes pull tokens only from the operation''s own sender'
+  for: [notes]
+- id: owner-withdraw
+  source: '0x51032c841e823bb487c33c9f1773b18c8d0e5209'
+  file: 'contracts/paymaster/OpenfortPaymasterV2.sol'
+  line: 211
+  has: 'function withdrawTo(address payable _withdrawAddress, uint256 _amount) public override onlyOwner {'
+  says: 'the owner withdraws its share directly'
+  for: [notes]
 - id: entrypoint
   call: '0x51032c841e823bb487c33c9f1773b18c8d0e5209'
   fn: 'entryPoint()(address)'
@@ -105,7 +126,13 @@ sources:
   date: 2026-12-15
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-15
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Line 122 sponsors only when ECDSA.recover returns owner(); the owner is a keyed account that has signed sponsorships, the code has no upgrade or ERC-1271 path, and the deposit is all the owner's share. The PQ-17 card at this address covers a migrating signer, a different issue."
+  claims: "78bcfd8a12e925ba7f9ef3caf6d36c76eb78d69785d1afb48e261e20b2ead188"
 related: [openfortpaymasterv2-51032c84-rotate-signer-before-migrating]
 ---
 
@@ -129,6 +156,7 @@ _validatePaymasterUserOp (OpenfortPaymasterV2.sol line 110) hashes the operation
 
 - Found by ranking paymasters by EntryPoint.balanceOf at the block (issue 2727); its only card is the rotate-signer notice. It sponsored 13 operations at EntryPoint v0.6 between blocks 26,416,000 and 26,632,000, the latest in signature-tx at block 26,486,434 (Routescan UserOperationEvent logs).
 - published-signer: signature-tx's handleOps input decoded, getHash called at block 26,486,433 with the strategy from paymasterAndData[20:212], EIP-191 digest and paymasterAndData[212:] passed to ecrecover.
+- Read for #2748: postOp's ERC-20 modes pull tokens from the operation's own sender (line 167), whose account must sign the operation, so a forged sponsorship spends only the deposit, as gas paid to the bundle's beneficiary. After the owner moves its account to post-quantum keys, its old ECDSA key still signs sponsorships here.
 - Value: value.usd counts what the address holds; the deposit sits in the EntryPoint (check `deposit`), all of it the owner's share (check `owner-share`).
 - eth_getCode at block 26,632,000: 11,437 bytes
 - EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone
@@ -140,3 +168,4 @@ _validatePaymasterUserOp (OpenfortPaymasterV2.sol line 110) hashes the operation
 ### History
 
 - 2026-12-15: scaffolded by tools/new_finding.py at block 26632000.
+- 2026-12-15: confirmed for #2748: payout path and postOp read; MEDIUM kept.
