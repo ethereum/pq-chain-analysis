@@ -82,7 +82,7 @@ checks:
   is: 44
   says: the signer has sent 44 transactions
   for:
-  - what
+  - notes
 - id: implslot
   storage: '0x12e54c7408ac4d8885070ed7b379fe615e71c2d1'
   slot: '0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc'
@@ -105,6 +105,30 @@ checks:
   says: the proxy's upgradeTo is restricted by ifAdmin
   for:
   - upgradeable
+- id: capline
+  source: '0x3e6aea7bf4eff3dbab596c19101a336063c5ea54'
+  file: /home/imkrish/axion/axion-contracts-old/contracts/ForeignSwap.sol
+  lines:
+  - 184
+  - 185
+  has: 'require(finalClaimedAmount <= FINAL_MAX_CLAIMABLE_AMOUNT, "CLAIM: Cannot claim any more.");'
+  says: claimFromForeign requires the running total to stay within the cap
+  for:
+  - what
+- id: claimed
+  call: '0x12e54c7408ac4d8885070ed7b379fe615e71c2d1'
+  fn: finalClaimedAmount()(uint256)
+  is: 915574089628485870000000000
+  says: the running total of claimed amounts
+  for:
+  - what
+- id: cap
+  call: '0x12e54c7408ac4d8885070ed7b379fe615e71c2d1'
+  fn: FINAL_MAX_CLAIMABLE_AMOUNT()(uint256)
+  is: 10000000000000000000000000000
+  says: the cap
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -113,13 +137,32 @@ sources:
   verdict: reported
   rating: LOW
   pattern: PQ-17
-reviews: []
+reviews:
+- who: r-0x12e54c74, the row's refuter
+  date: 2026-12-15
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection (the card was edited after this answer)
+- who: reader-108, the reader who settled the row
+  date: 2026-12-15
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 're-rated: PQ-17 INFORMATIONAL: Claims signed by the stored key stop counting if its account takes real
+    code.; the refuter was agree, with no objections. The wording the refuter or reviewer remarked on was fixed
+    by the author after that answer and the reviewer accepts it later, so no new refuter was run.'
+- who: "reader-108"
+  date: 2026-12-15
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: check() (ForeignSwap.sol:153-160) is ECDSA-only against signerAddress, claimFromForeign requires it (187-190); signer has no code; cap read 9.2e26 of 1e28"
+  claims: "8b0d5a666ddb0685c73af3804b4a062f7f9757e0da126cea706fe74c0dc95a88"
 related: []
 ---
 
 ## What happens
 
-claimFromForeign requires a signature that ECDSA recovers to the stored signer address. That signer's account holds no code and has sent 44 transactions.
+claimFromForeign requires a signature that ECDSA recovers to the stored signer address. The signer's account holds no code. finalClaimedAmount reads 915574089628485870000000000 of a cap of 10000000000000000000000000000.
 
 ## Evidence
 
@@ -129,7 +172,7 @@ claimFromForeign requires a signature that ECDSA recovers to the stored signer a
 
 ### Mechanism
 
-ecdsa and claim show claimFromForeign requires check(), which compares the recovered address with signerAddress. signer, signercode and signernonce read the current signer.
+ecdsa and claim show claimFromForeign requires check(), which compares the recovered address with signerAddress. signer, signercode and signernonce read the current signer. capline, claimed and cap read the cap guard.
 
 ### Checks
 
