@@ -1,0 +1,11 @@
+key	wave	ord	state	who	outcome	settled_at	reason
+signed-shortcut-lost|0x8f3e9fe901ac29c3dca871c4b7c295f71a12c433	4	22798	settled	reader-121	re-rated	2026-12-15T16:11:53Z	Anomic Cash is an ERC-20 token with a 3,000,000 ANC supply that its own address does not hold; a holder sets an allowance with an ERC-2612 permit or a direct approve. The permit recovers the signer with ECDSA and requires it to equal the holder named in the call, with no ERC-1271 fallback, so a holder whose account takes real code loses permit while approve still works: a migration notice, PQ-19, INFORMATIONAL, which replaces the study's LOW because the holder acts first and nothing is locked. The fix is a notice: set allowances with approve before moving the account to real code. Corrections I made to the author's draft: none to its claims; the refuter agreed without objection, and I kept its re-run checks as they stand. Ruled out: not a proxy (EIP-1967 slots empty), not an implementation others run, no other signature recovery in the source (claimMiningReward checks a ZK proof and reverts because mixer is unset), no fixed gas on the recovery (STATICCALL 0x01 with GAS).
+signed-shortcut-lost|0x8f70b274847418618d66e651437d5fb24d0f605b	4	22799	taken	reader-121			
+signed-shortcut-lost|0x8f812a2871a1c19ecb93a80f77ffdacd3e5cf61a	4	22800	taken	reader-121			
+signed-shortcut-lost|0x8fb0719f8a730094eb5829ba37382932961237a4	4	22801	taken	reader-121			
+signed-shortcut-lost|0x900d1c03b15f623d2c0ec1008a6c2813fed10da0	4	22804	taken	reader-121			
+signed-shortcut-lost|0x90390b630afe8f86dcb9199ba847736ffd450ec1	4	22805	taken	reader-121			
+signed-shortcut-lost|0x907cd03049a83b6ebf3315a13bb4e2a0c8f42dcb	4	22806	taken	reader-121			
+signed-shortcut-lost|0x90dbcead4673383935a0d1d07e0b67235d6bf348	4	22808	taken	reader-121			
+signed-shortcut-lost|0x911b2e51dfd752545bd74e990d01d9920e33f508	4	22809	taken	reader-121			
+signed-shortcut-lost|0x9139fd518ab676343305d5a01a1a5c12deb79dce	4	22810	taken	reader-121			
