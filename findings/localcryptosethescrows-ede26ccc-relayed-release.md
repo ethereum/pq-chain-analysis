@@ -2,7 +2,7 @@
 id: localcryptosethescrows-ede26ccc-relayed-release
 format: 2
 title: A forged seller signature pays a LocalCryptos escrow to the buyer
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: Relayed releases trust ecrecover alone; the contract is fixed, but the operator can route new trades to
   a replacement.
@@ -88,12 +88,57 @@ checks:
   says: the seller funds the escrow with ether when the trade opens
   for:
   - whose
+- id: gas-guard
+  source: '0xede26ccc85ae521d06b5ef2604952a421c9124b6'
+  file: LocalCryptosETHEscrows.sol
+  line: 699
+  has: 'if(tx.gasprice > _maximumGasPrice) {'
+  says: the only check before recovery is a gas-price cap the signer chooses
+  for:
+  - notes
+- id: exists-guard
+  source: '0xede26ccc85ae521d06b5ef2604952a421c9124b6'
+  file: LocalCryptosETHEscrows.sol
+  line: 526
+  has: 'if (!_escrow.exists) return false;'
+  says: doRelease only requires the escrow to exist
+  for:
+  - notes
+- id: held-eth
+  call: '0xca11bde05977b3631167028862be2a173976ca11'
+  fn: getEthBalance(address)(uint256)
+  args:
+  - '0xede26ccc85ae521d06b5ef2604952a421c9124b6'
+  is: '3418968700000000000'
+  says: the escrow's ether balance at the block
+  for:
+  - evidence-3
+- id: no-upgrade
+  selector: '0xede26ccc85ae521d06b5ef2604952a421c9124b6'
+  fn: upgradeTo(address)
+  absent: true
+  says: the escrow has no upgrade function, so a fix is a new escrow
+  for:
+  - action
+- id: no-upgrade-call
+  selector: '0xede26ccc85ae521d06b5ef2604952a421c9124b6'
+  fn: upgradeToAndCall(address,bytes)
+  absent: true
+  says: nor an upgrade-and-call function
+  for:
+  - action
 sources:
 - who: "skylenet:T-01a27920-caf1-757b-8283-e4c749a5da78"
   date: 2026-12-15
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-15
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: relay and batchRelay are public. getRelayedSender is a plain ecrecover, and a seller's INSTRUCTION_RELEASE runs doRelease, which pays the buyer. The only guards are a gas-price cap the signer chooses and the escrow existing; there is no deadline, pause or dispute state. The ether balance is read at the block. The contract has no upgrade function, so PQ-1 MEDIUM fits. The other cards here are migration notices."
+  claims: "0f567da9fd9cb3f83e9f7af91fbd53083b7eb0cd4bb31fbd262c4db37d03b995"
 related:
 - localcryptosethescrows-ede26ccc-signed-shortcut-lost
 - localcoinswapv2escrow-3bae89b2-relayer-signer
@@ -123,7 +168,10 @@ relay (LocalCryptosETHEscrows.sol, line 432) recovers the instruction's sender w
 - Read: one verified source file from Sourcify, LocalCryptosETHEscrows.sol; the lines above are from it.
 - Not read here: how many trades are open at the block, and whether the trade's buyer is the only party that can submit the relay (it is permissionless).
 
+- Guards on the relayed release: a gas-price cap the signer chooses and the escrow existing. No deadline, pause, dispute state stands in the way; the arbitrator's resolveDispute is a separate path.
+
 ### History
 
 - 2026-12-15: scaffolded by tools/new_finding.py at block 26630000.
 - 2026-12-15: filed as a candidate by skylenet's agent, from the prediction-market and escrow-arbitration discover pass (#2837).
+- 2026-12-15: checked and confirmed by parithosh:01a257b2-46d3 (#2867), with the release path's guards added to the notes.
