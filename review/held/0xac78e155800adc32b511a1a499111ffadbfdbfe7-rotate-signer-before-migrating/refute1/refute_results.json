@@ -1,0 +1,62 @@
+[
+ {
+  "id": "impl-slot",
+  "says": "the proxy runs implementation 0x2a42a876",
+  "status": "ok",
+  "found": "0x0000000000000000000000002a42a8768e1160f61efe53e7900bd4231feab70b"
+ },
+ {
+  "id": "signer-zero",
+  "says": "the stored signer is unset",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000"
+ },
+ {
+  "id": "owner",
+  "says": "the owner at the block",
+  "status": "ok",
+  "found": "0x3dbf55dffc10ae14ee0467394ca00ad970793ab5"
+ },
+ {
+  "id": "owner-live",
+  "says": "the owner has sent transactions",
+  "status": "ok",
+  "found": "165"
+ },
+ {
+  "id": "hash-sig",
+  "says": "the signature is part of the hash it signs",
+  "status": "ok",
+  "found": "project:/contracts/DigiNationNFTStake.sol lines 126-126: bytes32 message = keccak256(abi.encodePacked(_msgSender(), _stakingToken, _tokenId, _orderId, _reduceDays, _time, _sig))"
+ },
+ {
+  "id": "recover-sig",
+  "says": "the same signature is recovered and compared with the stored signer",
+  "status": "ok",
+  "found": "project:/contracts/DigiNationNFTStake.sol lines 127-127: require(message.recover(_sig) == _msgSigner, \"Signature verification failed\");"
+ },
+ {
+  "id": "mem-copy",
+  "says": "the stake is copied to memory",
+  "status": "ok",
+  "found": "project:/contracts/DigiNationNFTStake.sol lines 129-129: StakedTokenData memory tokenData = _stakedTokens[_stakingToken][_tokenId];"
+ },
+ {
+  "id": "mem-write",
+  "says": "the reduced days go only to the memory copy",
+  "status": "ok",
+  "found": "project:/contracts/DigiNationNFTStake.sol lines 136-136: tokenData.stakingDays = _newStakingDays;"
+ },
+ {
+  "id": "recover-reverts",
+  "says": "a zero recovery reverts",
+  "status": "ok",
+  "found": "@openzeppelin/contracts-upgradeable/utils/cryptography/ECDSAUpgradeable.sol lines 26-27: } else if (error == RecoverError.InvalidSignature) { revert(\"ECDSA: invalid signature\");"
+ },
+ {
+  "id": "setter",
+  "says": "only the owner can set the signer",
+  "status": "ok",
+  "found": "project:/contracts/DigiNationNFTStake.sol lines 62-63: function setMsgSigner(address newMsgSigner) public onlyOwner { require(newMsgSigner != address(0), \"msgSigner can't be a"
+ }
+]

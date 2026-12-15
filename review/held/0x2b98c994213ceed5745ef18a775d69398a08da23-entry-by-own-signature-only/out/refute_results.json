@@ -1,0 +1,92 @@
+[
+ {
+  "id": "impl-slot",
+  "says": "the proxy runs the CyanPrivateSales implementation",
+  "status": "ok",
+  "found": "0x000000000000000000000000a300c891157803e72370d15a30ccedffc7153142"
+ },
+ {
+  "id": "admin-slot",
+  "says": "the proxy's admin is the ProxyAdmin contract",
+  "status": "ok",
+  "found": "0x000000000000000000000000891222addfaf54ab043152e651d7908433941374"
+ },
+ {
+  "id": "pa-upgrade",
+  "says": "the ProxyAdmin can upgrade a proxy",
+  "status": "ok",
+  "found": "0x99a88ec4 present"
+ },
+ {
+  "id": "pa-owner",
+  "says": "the ProxyAdmin's owner",
+  "status": "ok",
+  "found": "0xdf57686394c637e38c05e595df31c58d25d8e50c"
+ },
+ {
+  "id": "pa-owner-nonce",
+  "says": "the ProxyAdmin's owner has sent many transactions, so it is live",
+  "status": "ok",
+  "found": "981"
+ },
+ {
+  "id": "src-seller",
+  "says": "the recovered address must be the seller named in the sale",
+  "status": "ok",
+  "found": "contracts/main/CyanPrivateSales.sol lines 293-293: if (signedHash.recover(signature) != item.sellerAddress) {"
+ },
+ {
+  "id": "src-buy",
+  "says": "buy verifies the seller's signature before moving the item",
+  "status": "ok",
+  "found": "contracts/main/CyanPrivateSales.sol lines 128-130: verifySellerSignature(item, signature); transferItem(item, item.sellerAddress, mainAddress);"
+ },
+ {
+  "id": "src-move",
+  "says": "the item moves from seller to buyer in the same call",
+  "status": "ok",
+  "found": "contracts/main/CyanPrivateSales.sol lines 130-130: transferItem(item, item.sellerAddress, mainAddress);"
+ },
+ {
+  "id": "src-team",
+  "says": "the author line names the Cyan team's domain",
+  "status": "ok",
+  "found": "contracts/main/CyanPrivateSales.sol lines 28-28: /// @author Bulgantamir Gankhuyag - <bulgaa@usecyan.com>"
+ },
+ {
+  "id": "no-1271",
+  "says": "no ERC-1271 isValidSignature selector in the implementation",
+  "status": "ok",
+  "found": "absent in 10,557 bytes"
+ },
+ {
+  "id": "eth-open",
+  "says": "ETH sales are open at the block",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "eth-bal",
+  "says": "the proxy holds no ETH",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "cyan-signer",
+  "says": "the Cyan collection signer stored at slot 204",
+  "status": "ok",
+  "found": "0x0000000000000000000000004477332adc9545c48a4e5a10e1a202cf224fae93"
+ },
+ {
+  "id": "cyan-signer-nocode",
+  "says": "the collection signer has no code, so activation alone does not stop sales",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "factory-code",
+  "says": "the wallet factory buy calls has code",
+  "status": "ok",
+  "found": "contract, 2,112 bytes"
+ }
+]

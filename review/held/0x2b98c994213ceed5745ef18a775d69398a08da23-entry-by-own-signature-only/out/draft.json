@@ -1,0 +1,41 @@
+{
+ "verdict": "finding",
+ "pattern": "PQ-21",
+ "issue": "entry-by-own-signature-only",
+ "severity": "INFORMATIONAL",
+ "impact": "liveness",
+ "evidence_level": "source",
+ "title": "Cyan private sales refuse sellers whose accounts take real code",
+ "justification": {"text": "Breaks only if a seller moves its account to real code; the items move seller to buyer, so nothing is held here.", "checks": ["seller-recover", "item-move"]},
+ "whose": null,
+ "action": {"text": "Tell sellers to finish private sales before their accounts take real code; an upgrade can add an ERC-1271 path.", "checks": ["seller-recover", "no-1271", "proxyadmin-owner"]},
+ "what": [
+  {"text": "Cyan's private sales contract completes a sale only with the seller's ECDSA signature of the offer, recovered to the seller's own address.", "checks": ["seller-recover", "buy-gate", "team"]},
+  {"text": "A seller whose account takes real code can no longer sell here; an EIP-7702 delegation keeps working. Items move straight from seller to buyer.", "checks": ["seller-recover", "no-1271", "no-1271-legacy", "item-move", "eth-open"]}
+ ],
+ "evidence": [
+  {"text": "[verifySellerSignature](https://etherscan.io/address/0xa300c891157803e72370d15a30ccedffc7153142#code) recovers the offer's signature with ECDSA and requires the seller named in the sale; buy always calls it.", "checks": ["seller-recover", "buy-gate"]},
+  {"text": "[The contract's code](https://etherscan.io/address/0xa300c891157803e72370d15a30ccedffc7153142#code) has no ERC-1271 check, so a seller with real code has no other way to sign.", "checks": ["no-1271", "no-1271-legacy"]}
+ ],
+ "facts": {"project": {"value": "cyan", "checks": ["team"]}},
+ "mechanism": "buy (CyanPrivateSales.sol 97-151) calls verifySellerSignature on line 128 before transferItem moves the item. verifySellerSignature (274-304) hashes the offer (buyer, dates, price, currency, token, collection signature) with the eth_sign prefix and, on line 293, reverts unless OpenZeppelin ECDSA recover returns item.sellerAddress. Under EIP-8151 the precompile returns nothing for an account with real code, so recover reverts and the seller's offers cannot be filled. transferItem moves the item from the seller (or the seller's Cyan wallet, line 183) to the buyer, and payment goes from buyer to seller, in the same call; the contract escrows nothing. cancelSignature (197-208) also requires the seller's signature, but an offer of a seller with real code cannot be filled anyway. The proxy is upgradeable through its ProxyAdmin 0x8912...1374, owned by the EOA 0xdf57...e50c at the block. ETH is a supported currency, so the sale path is open.",
+ "ruled_out": [
+  "an ERC-1271 or code-size path for a seller with code: neither isValidSignature selector (0x1626ba7e, 0x20c13b0b) is in the implementation's bytecode.",
+  "a direct listing or sale by the seller's own call: the contract has no such function; CYAN_ROLE only lifts the buyer check (lines 119-126), not the seller's signature.",
+  "a break with nobody migrating: OpenZeppelin ECDSA calls the precompile with all gas forwarded; no fixed gas amount.",
+  "the collection signature from the stored cyanSigner (line 301) is a separate signer notice already on its own card for this address.",
+  "the path being closed: the proxy is initialized and ETH is a supported currency at the block.",
+  "copies: none listed in the dossier; whether other proxies run this implementation was not checked further."
+ ],
+ "questions": [],
+ "checks": [
+  {"id": "seller-recover", "source": "0xa300c891157803e72370d15a30ccedffc7153142", "file": "contracts/main/CyanPrivateSales.sol", "line": 293, "has": "if (signedHash.recover(signature) != item.sellerAddress) {", "says": "the offer's signature is recovered with ECDSA and must equal the seller named in the sale"},
+  {"id": "buy-gate", "source": "0xa300c891157803e72370d15a30ccedffc7153142", "file": "contracts/main/CyanPrivateSales.sol", "line": 128, "has": "verifySellerSignature(item, signature);", "says": "buy checks the seller's signature before moving the item"},
+  {"id": "item-move", "source": "0xa300c891157803e72370d15a30ccedffc7153142", "file": "contracts/main/CyanPrivateSales.sol", "line": 130, "has": "transferItem(item, item.sellerAddress, mainAddress);", "says": "the item moves from the seller to the buyer within the sale"},
+  {"id": "no-1271", "bytecode": "0xa300c891157803e72370d15a30ccedffc7153142", "has": "1626ba7e", "absent": true, "says": "the code holds no ERC-1271 isValidSignature selector"},
+  {"id": "no-1271-legacy", "bytecode": "0xa300c891157803e72370d15a30ccedffc7153142", "has": "20c13b0b", "absent": true, "says": "the code holds no legacy isValidSignature selector"},
+  {"id": "eth-open", "call": "0x2b98c994213ceed5745ef18a775d69398a08da23", "fn": "supportedCurrency(address)(bool)", "args": ["0x0000000000000000000000000000000000000000"], "is": true, "says": "ETH is a supported currency at the block, so sales are open"},
+  {"id": "proxyadmin-owner", "call": "0x891222addfaf54ab043152e651d7908433941374", "fn": "owner()(address)", "is": "0xdF57686394c637e38c05e595DF31c58D25d8e50C", "says": "the proxy's admin contract is owned by a live account that can upgrade it"},
+  {"id": "team", "source": "0xa300c891157803e72370d15a30ccedffc7153142", "file": "contracts/main/CyanPrivateSales.sol", "line": 28, "has": "/// @author Bulgantamir Gankhuyag - <bulgaa@usecyan.com>", "says": "the author line names the Cyan team's own domain, usecyan.com"}
+ ]
+}
