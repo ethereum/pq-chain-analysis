@@ -1,10 +1,10 @@
 ---
 id: safel2-8c0cd438-passkey-owner
 format: 2
-title: "A Safe owned by passkeys a quantum computer could forge"
-status: candidate
+title: "A Safe owned by a passkey a quantum computer could forge"
+status: confirmed
 severity: MEDIUM
-justification: "One P-256 passkey moves the funds; its owners can add a post-quantum signer and remove the passkey."
+justification: "One P-256 passkey moves the funds; its owners can add a post-quantum signer, drop the passkey and the guardian."
 category: classical-exposure
 pattern: PQ-9
 study:
@@ -32,7 +32,7 @@ activity:
 impact: funds-loss
 action: "Add a post-quantum signer contract as owner and remove the passkey owner, and replace the recovery guardian key."
 evidence_level: source
-primitive: sw_p256
+primitive: p256
 checks:
 - id: owners
   call: "0x8c0cd4384473ec09ff71b0a4ce3db5e0d9865873"
@@ -57,22 +57,29 @@ checks:
   is: "0x0000000000000000000000000000000000000000000000000000000000000001"
   says: "the FCLP256Verifier 0xa86e0054, which answers first, returns 1 for a valid P-256 signature at the block"
   for: [evidence-2, notes]
+- id: signer-key
+  call: "0x1d31f259ee307358a26dfb23eb365939e8641195"
+  fn: "getSigner(uint256,uint256,uint176)(address)"
+  args: ["0x561dc8736954154bfb3c38eb7b20ecd9271b721a6ab60bf327e715b289b62bed", "0x72fb72693c024a4ba2ae099c1ea049bf5176f6820ad65d55074523ffd867a05f", "0x000000000000000000000000a86e0054c51e4894d88762a017ecc5e5235f5dba"]
+  is: "0x12e895d4939a738e47c7191ef1626c0f0117064e"
+  says: "the Safe signer factory derives this owner from that P-256 public key and the FCL verifier"
+  for: [what, evidence-2]
 - id: p256-precompile-first
-  source: "0x1d31f259ee307358a26dfb23eb365939e8641195"
+  source: "0x4e27b51350e6c2083ee19011120f50dafec5ca50"
   file: "contracts/libraries/P256.sol"
   line: 156
   has: "success = verifySignatureAllowMalleability(IP256Verifier(precompileVerifier), message, r, s, x, y);"
   says: "the signer tries the precompile word first"
   for: [what, evidence-2]
 - id: p256-fallback
-  source: "0x1d31f259ee307358a26dfb23eb365939e8641195"
+  source: "0x4e27b51350e6c2083ee19011120f50dafec5ca50"
   file: "contracts/libraries/P256.sol"
   line: 165
   has: "success = verifySignatureAllowMalleability(IP256Verifier(fallbackVerifier), message, r, s, x, y);"
   says: "and the fallback verifier when that fails"
   for: [what, evidence-2]
 - id: webauthn
-  source: "0x1d31f259ee307358a26dfb23eb365939e8641195"
+  source: "0x4e27b51350e6c2083ee19011120f50dafec5ca50"
   file: "contracts/SafeWebAuthnSignerSingleton.sol"
   line: 21
   has: "success = WebAuthn.verifySignature(message, signature, WebAuthn.USER_VERIFICATION, x, y, verifiers);"
@@ -138,46 +145,59 @@ checks:
   args: ["0x8c0cd4384473ec09ff71b0a4ce3db5e0d9865873"]
   is: ["0xe0205f879bb97909b2c5b0e6d7393e408b290cdf"]
   says: "the recovery module lists one guardian, 0xe0205f87"
-  for: [what, action, notes]
+  for: [what, action, notes, evidence-3]
 - id: guardian-threshold
   call: "0x088f6cfd8bb1ddb1bb069ccb3fc1a98927d233f2"
   fn: "threshold(address)(uint256)"
   args: ["0x8c0cd4384473ec09ff71b0a4ce3db5e0d9865873"]
   is: "1"
   says: "one guardian approval is enough"
-  for: [what, action, notes]
+  for: [what, action, notes, evidence-3]
 - id: guardian-eoa
   code: "0xe0205f879bb97909b2c5b0e6d7393e408b290cdf"
   is: "empty"
   says: "the guardian has no code: an ECDSA key"
-  for: [what, action]
+  for: [what, action, evidence-3]
+- id: guardian-set
+  source: "0x088f6cfd8bb1ddb1bb069ccb3fc1a98927d233f2"
+  file: "candide-contracts/contracts/modules/social_recovery/storage/GuardianStorage.sol"
+  line: 69
+  has: "function revokeGuardianWithThreshold(address _prevGuardian, address _guardian, uint256 _threshold) external onlyWhenModuleIsEnabled() {"
+  says: "the Safe itself revokes a guardian and sets a new one, so its owners can drop that key"
+  for: [action, justification]
 - id: guardian-confirm
   source: "0x088f6cfd8bb1ddb1bb069ccb3fc1a98927d233f2"
   file: "candide-contracts/contracts/modules/social_recovery/SocialRecoveryModule.sol"
   line: 129
   has: "require(isGuardian(_wallet, msg.sender), \"SM: sender not a guardian\");"
   says: "the guardian confirms a recovery from its own account"
-  for: [notes]
+  for: [notes, evidence-3]
 - id: guardian-period
   source: "0x088f6cfd8bb1ddb1bb069ccb3fc1a98927d233f2"
   file: "candide-contracts/contracts/modules/social_recovery/SocialRecoveryModule.sol"
   line: 228
   has: "require(uint64(block.timestamp) >= request.executeAfter, \"SM: recovery period still pending\");"
   says: "a recovery is finalised after its recovery period"
-  for: [notes]
+  for: [notes, evidence-3]
 - id: guardian-swap
   source: "0x088f6cfd8bb1ddb1bb069ccb3fc1a98927d233f2"
   file: "candide-contracts/contracts/modules/social_recovery/SocialRecoveryModule.sol"
   line: 237
   has: "bool success = safe.execTransactionFromModule({"
   says: "finalising removes the Safe's owners through the module"
-  for: [what, notes]
+  for: [what, notes, evidence-3]
 sources:
 - who: "casparschwa:T-01a26d95-246f-7196-9e3e-daa632da0b73"
   date: 2026-12-15
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a27920-bd92-773c-b9e2-2c0699a66576, DeepSeek"
+  date: 2026-12-15
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim holds: one owner, the signer factory's proxy for a P-256 key and the FCL verifier 0xa86e0054, at threshold 1; the SocialRecoveryModule lists one guardian without code at threshold 1, and finalizeRecovery removes the owners and installs new ones. The Safe itself revokes a guardian, so the owners can drop that key, and the fix is their own migration: MEDIUM. PQ-9 fits a passkey-only wallet and classical-exposure its category. No other card covers this address."
+  claims: "e4b6064d5e9087c84bb2b3aa5cd788a12cc040457cd59d21c514ec558cccc0aa"
 related: [fclp256verifier-a86e0054-p256-verifier]
 ---
 
@@ -188,7 +208,7 @@ This Safe has one owner, a passkey checked as a P-256 signature, and runs any tr
 ## Evidence
 
 - The [Safe](https://etherscan.io/address/0x8c0cd4384473ec09ff71b0a4ce3db5e0d9865873) has one owner, a passkey signer, and needs only its approval.
-- The owner is a [passkey signer](https://etherscan.io/address/0x1d31f259ee307358a26dfb23eb365939e8641195#code) checked as P-256; it uses the FCL verifier 0xa86e0054 only.
+- The owner is a [passkey signer](https://etherscan.io/address/0x4e27b51350e6c2083ee19011120f50dafec5ca50#code) checked as P-256; it uses the FCL verifier 0xa86e0054 only.
 - Its [recovery module](https://etherscan.io/address/0x088f6cfd8bb1ddb1bb069ccb3fc1a98927d233f2#code) lets one guardian, an account without code, replace the owners after a waiting period.
 
 ## Reviewer notes

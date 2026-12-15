@@ -2,9 +2,9 @@
 id: safe-51892e63-passkey-owner
 format: 2
 title: "A Safe owned by passkeys a quantum computer could forge"
-status: candidate
+status: confirmed
 severity: MEDIUM
-justification: "One P-256 passkey moves the funds; its owners can add a post-quantum signer and remove the passkey."
+justification: "One P-256 passkey moves the funds; its owners can add a post-quantum signer and drop the passkey and the Delay key."
 category: classical-exposure
 pattern: PQ-9
 study:
@@ -32,7 +32,7 @@ activity:
 impact: funds-loss
 action: "Add a post-quantum signer contract as owner and remove the passkey owner, and remove the Delay module or its key."
 evidence_level: source
-primitive: sw_p256
+primitive: p256
 checks:
 - id: owners
   call: "0x51892e63f59fe46f9857813311efafac67db61e1"
@@ -62,22 +62,48 @@ checks:
   is: "0x0000000000000000000000000000000000000000000000000000000000000001"
   says: "Daimo's P256Verifier, which answers first, returns 1 for a valid P-256 signature at the block"
   for: [evidence-2, notes]
+- id: signer-key-1
+  call: "0x1d31f259ee307358a26dfb23eb365939e8641195"
+  fn: "getSigner(uint256,uint256,uint176)(address)"
+  args: ["0x14472939233e2cae2ad369c649fb2cddd9f1a245781d653141c00a88eb7fb160", "0x5430bdd1bfd9ba42861693ed8bb01ce27d78ceb41af512e40d50288a85cd817c", "0x000000000000000000000000c2b78104907f722dabac4c69f826a522b2754de4"]
+  is: "0x8868665c9873e2b024989f3cf4b2eee76a1e3748"
+  says: "the Safe signer factory derives this owner from that P-256 public key and Daimo's verifier"
+  for: [what, evidence-2]
+- id: signer-key-2
+  call: "0x1d31f259ee307358a26dfb23eb365939e8641195"
+  fn: "getSigner(uint256,uint256,uint176)(address)"
+  args: ["0x098bb2b2deedbecc091e875cc05c52f1d2de6274ff975e577aa00b16f732dc94", "0x9cf16bb5164c4c4b78d1c4789c93c07fd837dab3e522722bda2bfb97b8ba35f4", "0x000000000000000000000000c2b78104907f722dabac4c69f826a522b2754de4"]
+  is: "0xbab31e1c40a0a74c56733d59af96d69f611a71a1"
+  says: "the Safe signer factory derives this owner too from a P-256 public key and Daimo's verifier"
+  for: [what, evidence-2]
+- id: delay-avatar
+  call: "0x79ab2ade21a0f49a63f2520fcc0ee999ab2c549c"
+  fn: "avatar()(address)"
+  is: "0x51892e63f59fe46f9857813311efafac67db61e1"
+  says: "the Delay module acts on this Safe, so a queued transaction it runs is the Safe's own call"
+  for: [what, notes, action, evidence-3]
+- id: delay-owner
+  call: "0x79ab2ade21a0f49a63f2520fcc0ee999ab2c549c"
+  fn: "owner()(address)"
+  is: "0x51892e63f59fe46f9857813311efafac67db61e1"
+  says: "the Safe is the Delay module's owner, so only it can skip a queued transaction"
+  for: [notes, action]
 - id: p256-precompile-first
-  source: "0x1d31f259ee307358a26dfb23eb365939e8641195"
+  source: "0x4e27b51350e6c2083ee19011120f50dafec5ca50"
   file: "contracts/libraries/P256.sol"
   line: 156
   has: "success = verifySignatureAllowMalleability(IP256Verifier(precompileVerifier), message, r, s, x, y);"
   says: "the signer tries the precompile word first"
   for: [what, evidence-2]
 - id: p256-fallback
-  source: "0x1d31f259ee307358a26dfb23eb365939e8641195"
+  source: "0x4e27b51350e6c2083ee19011120f50dafec5ca50"
   file: "contracts/libraries/P256.sol"
   line: 165
   has: "success = verifySignatureAllowMalleability(IP256Verifier(fallbackVerifier), message, r, s, x, y);"
   says: "and the fallback verifier when that fails"
   for: [what, evidence-2]
 - id: webauthn
-  source: "0x1d31f259ee307358a26dfb23eb365939e8641195"
+  source: "0x4e27b51350e6c2083ee19011120f50dafec5ca50"
   file: "contracts/SafeWebAuthnSignerSingleton.sol"
   line: 21
   has: "success = WebAuthn.verifySignature(message, signature, WebAuthn.USER_VERIFICATION, x, y, verifiers);"
@@ -123,7 +149,7 @@ checks:
   args: ["0x0000000000000000000000000000000000000001", 10]
   is: [["0x79ab2ade21a0f49a63f2520fcc0ee999ab2c549c"], "0x0000000000000000000000000000000000000001"]
   says: "enabled modules: 0x79ab2ade"
-  for: [notes]
+  for: [notes, evidence-3]
 - id: guard
   storage: "0x51892e63f59fe46f9857813311efafac67db61e1"
   slot: "0x4a204f620c8c5ccdca3fd54d003badd85ba500436a431f0cbda4f558c93c34c8"
@@ -136,32 +162,39 @@ checks:
   args: ["0x0000000000000000000000000000000000000001", 10]
   is: [["0xfef7a367cf1bdf406fb14dc18006e40be0be962e"], "0x0000000000000000000000000000000000000001"]
   says: "the Delay module has its own module 0xfef7a367"
-  for: [what, notes]
+  for: [what, notes, evidence-3]
 - id: delay-key
   code: "0xfef7a367cf1bdf406fb14dc18006e40be0be962e"
   is: "empty"
   says: "0xfef7a367 has no code: a plain account"
-  for: [what, notes]
+  for: [what, notes, evidence-3]
 - id: delay-cooldown
   call: "0x79ab2ade21a0f49a63f2520fcc0ee999ab2c549c"
   fn: "txCooldown()(uint256)"
   is: "7776000"
   says: "a queued transaction waits 90 days"
-  for: [what, notes]
+  for: [what, notes, evidence-3]
+- id: disable-module
+  source: "0x41675c099f32341bf84bfc5382af534df5c7461a"
+  file: "contracts/base/ModuleManager.sol"
+  line: 63
+  has: "function disableModule(address prevModule, address module) public authorized {"
+  says: "the Safe itself disables a module, so its owners can drop the Delay key"
+  for: [action, justification]
 - id: delay-queue
   source: "0x79ab2ade21a0f49a63f2520fcc0ee999ab2c549c"
   file: "contracts/Delay.sol"
   line: 135
   has: ") public override moduleOnly returns (bool success) {"
   says: "that module queues Safe transactions"
-  for: [notes]
+  for: [notes, evidence-3]
 - id: delay-run
   source: "0x79ab2ade21a0f49a63f2520fcc0ee999ab2c549c"
   file: "contracts/Delay.sol"
   line: 187
   has: "block.timestamp - txCreationTimestamp >= txCooldown,"
   says: "anyone runs a queued one after the cooldown"
-  for: [notes]
+  for: [notes, evidence-3]
 - id: delay-skip
   source: "0x79ab2ade21a0f49a63f2520fcc0ee999ab2c549c"
   file: "contracts/Delay.sol"
@@ -174,7 +207,13 @@ sources:
   date: 2026-12-15
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a27920-bd92-773c-b9e2-2c0699a66576, DeepSeek"
+  date: 2026-12-15
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim holds: 2 owners at threshold 1, each the signer factory's proxy for a P-256 key and Daimo's verifier; the Zodiac Delay module's avatar and owner are this Safe, its only module is an account without code, and anyone runs a queued transaction after the 90-day cooldown unless the Safe skips it. The owners can add a post-quantum signer, and the Safe itself disables the module, so the fix is theirs: MEDIUM. PQ-9 fits a passkey-only wallet and classical-exposure its category. No other card covers this address."
+  claims: "c5c382333f8bcdda8490a38023a11a9f3721b31eced397e5294fba58df16663f"
 related: [p256verifier-c2b78104-p256-verifier]
 ---
 
@@ -185,7 +224,7 @@ This Safe runs a transaction that either of its 2 owners approves, and every own
 ## Evidence
 
 - The [Safe](https://etherscan.io/address/0x51892e63f59fe46f9857813311efafac67db61e1) needs 1 of 2 owners, and both are passkey signers.
-- Each owner is a [passkey signer](https://etherscan.io/address/0x1d31f259ee307358a26dfb23eb365939e8641195#code) checked as P-256; it uses Daimo's verifier only.
+- Each owner is a [passkey signer](https://etherscan.io/address/0x4e27b51350e6c2083ee19011120f50dafec5ca50#code) checked as P-256; it uses Daimo's verifier only.
 - Its [Delay module](https://etherscan.io/address/0x79ab2ade21a0f49a63f2520fcc0ee999ab2c549c#code) lets a module account without code queue Safe transactions that run after 90 days.
 
 ## Reviewer notes
