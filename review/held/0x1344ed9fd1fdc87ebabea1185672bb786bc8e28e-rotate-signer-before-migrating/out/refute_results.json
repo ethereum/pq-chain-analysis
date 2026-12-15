@@ -1,8 +1,0 @@
-[
- {
-  "id": "no-1271",
-  "says": "ERC-1271 selector absent from the code",
-  "status": "ok",
-  "found": "absent in 3,965 bytes"
- }
-]

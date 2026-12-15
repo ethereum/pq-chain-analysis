@@ -99,6 +99,25 @@ checks:
   - evidence-2
   - justification
   - what
+- id: valid-sig
+  call: '0xccd0abdd65a4cdbd65f1861174296e659f1b4eaa'
+  fn: verify((address,address,uint256,uint256,uint48,bytes,bytes))(bool)
+  args:
+  - - '0x4a62316623ad457F02cDC5D997deD67a383EC569'
+    - '0x000000000000000000000000000000000000dEaD'
+    - '0'
+    - '300000'
+    - '281474976710655'
+    - 0x
+    - '0xa44f6b936a73b6b7270f2fa67511c79ff61607ba2c36d01ab7f0911a939360fa4a11c1b487f922e45719f1f32f68fc225f3710ff2b219b3100dcc599244cdb501c'
+  override:
+    '0x000000000000000000000000000000000000dead':
+      code: '0x600160005260206000f3'
+  is: true
+  says: with the target's trust stubbed, a signature over the reported EIP-712 domain and the signer's nonce is accepted
+  for:
+  - notes
+  - what
 - id: eth-zero
   call: '0xca11bde05977b3631167028862be2a173976ca11'
   fn: getEthBalance(address)(uint256)
@@ -148,6 +167,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All 8 checks re-ran clean at the block: the unverified code is matched to OZ v5.0.0's ERC2771Forwarder by type hash and error selectors against the reference source, the from-match guard is proven live by the stubbed-trust wrong-signer revert and the refuter's fresh keyless-signer request that passes, and the name rests on the contract's own EIP-712 domain string."
   claims: "168da2226c5688eb5322cfbe6cd6a4e2884614158aa5afd7a6ec39b0b7927189"
+- who: "skylenet:T-01a27777-1e25-742d-b384-380ca954f808, deepseek"
+  date: 2026-12-15
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the corrected card holds: the separator in the code is the reported domain's and a signature over it and the signer's nonce passes verify (valid-sig), while a mismatch is refused (revert-signer)"
+  claims: "f18f522aa3018c96e8c85d4399d4a10ae57f7823edb566242556344d7037a35c"
 related: []
 ---
 
@@ -165,7 +190,7 @@ The relayer forwards a signed call, recovering its signer and refusing the reque
 
 ### Mechanism
 
-verify and execute (entry points in the code: sel-verify, sel-execute) build the request's EIP-712 digest from the forward-request type hash in the code (th-forward), the request's fields and the signer's current nonce (read from storage), recover the signature and compare it with the request's from; a mismatch reverts the invalid-signer error, naming the recovered address and the from. That guard is executed live (revert-signer), with the target's trust stubbed, because a target that does not trust the relayer is refused first (the same request without the stub reverts with the untrustful-target error). The reference implementation this code matches (ref-oz) reads the same way. verify returns whether the target trusts the relayer, the deadline is not past and the signer matches. The code has no ERC-1271 path (no-1271). The chain reports the domain as name TrustedForwarder, version 1, chain id 1, verifying contract itself (domain-name); the cached domain separator in the code is not the value those fields build, so no passing signature was constructed off chain - the mismatched-signature refusal does not depend on it. At the block the relayer holds no ether (eth-zero); the study's tables record no transaction calling it in the 90 days before the block.
+verify and execute (entry points in the code: sel-verify, sel-execute) build the request's EIP-712 digest from the forward-request type hash in the code (th-forward), the request's fields and the signer's current nonce (read from storage), recover the signature and compare it with the request's from; a mismatch reverts the invalid-signer error, naming the recovered address and the from. That guard is executed live (revert-signer), with the target's trust stubbed, because a target that does not trust the relayer is refused first (the same request without the stub reverts with the untrustful-target error). The reference implementation this code matches (ref-oz) reads the same way. verify returns whether the target trusts the relayer, the deadline is not past and the signer matches. The code has no ERC-1271 path (no-1271). The chain reports the domain as name TrustedForwarder, version 1, chain id 1, verifying contract itself (domain-name); the separator in the code is that domain's, and a signature over it and the signer's nonce is accepted (valid-sig), so the digest is built off chain like any EIP-712 one. At the block the relayer holds no ether (eth-zero); the study's tables record no transaction calling it in the 90 days before the block.
 
 ### Checks
 
@@ -174,7 +199,7 @@ verify and execute (entry points in the code: sel-verify, sel-execute) build the
 - Ruled out: a recovery in recent use: the study's trace window shows no recovery by this code, and no transaction called the address in the 90 days before the block.
 - Ruled out: a proxy or an upgrade: the tool read no delegation and no proxy; the address runs its own 6,692-byte code (code-runs).
 - Ruled out: the row's 28 addresses: the study groups similar relayer code into one family; only this address's code was read, and whether the others run identical code was not checked - each copy is its own row.
-- Ruled out: a passing signature: with the request fields known and the type hash confirmed in the code, the relayer's digest could still not be rebuilt off chain (its cached domain separator does not match the domain the chain reports); every request was therefore checked with a deliberately mismatched signature, which the guard refuses the same way.
+- Ruled out: a digest that cannot be built off chain: the code holds the separator of the domain the chain reports, and a signature over it and the signer's nonce is accepted (valid-sig); the mismatch refusal (revert-signer) names the recovered address and the from.
 
 ### Questions
 
@@ -185,3 +210,4 @@ verify and execute (entry points in the code: sel-verify, sel-execute) build the
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-15: reviewed again and rewritten from checks that were re-run.
+- 2026-12-15: a second reading corrected the note that the code's domain separator did not match the reported domain: it does, and a signature over it is accepted (valid-sig).
