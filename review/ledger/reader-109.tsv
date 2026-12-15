@@ -23,7 +23,7 @@ at	key	who	step	outcome	detail
 2026-12-15T01:59:05Z	rotate-signer-before-migrating|0x16901ed1f9e98b70b154787cf034308909379d28	reader-109	reader	re-rated	PermissionedDeployer: deploys only with a signature from a key on its stored signer list, checked with ecrecover and no ERC-1271 path. PQ-17 migration notice, re-rated LOW to INFORMATIONAL: it breaks only if a signer's account takes real code, and its owner, a live 2-of-3 Safe, can add or remove signer keys first. The refuter agreed on every part; no corrections. Project and whose left empty (no team named in the source; it holds nothing).
 2026-12-15T01:59:29Z	rotate-signer-before-migrating|0x528e046acfb52bd3f9c400e7a5c79a8a2c2863d0	reader-109	add		The EIP-1967 proxy that runs the code of 0x17dfb091 (its implementation slot names it at block 26,438,999); 0x17dfb091 itself was never set up and is not in use.
 2026-12-15T01:59:46Z	rotate-signer-before-migrating|0x16d2eb2c9a41d0bcca0317fd4f3b99cc651f2e98	r-16d2eb2c	refuter	unsure	pattern / direct-path: PQ-19 needs the target to keep a direct call; no target of this forwarder is known, so whether the act stays open by a direct call is not established (needs a Forwarded log or the relayer's transactions to name a target and read its _msgSender/onlyForwarder code).
-2026-12-15T01:59:50Z	rotate-signer-before-migrating|0x17499e408a2dd437c79056082a60a4f40a86b0f1	a-17499e40	author	finding	confirmed INFORMATIONAL PQ-17 as fantastic12-17499e40-rotate-signer-before-migrating
+2026-12-15T01:59:50Z	rotate-signer-before-migrating|0x17499e408a2dd437c79056082a60a4f40a86b0f1	a-17499e40	author	question	a check cannot settle it
 2026-12-15T01:59:55Z	rotate-signer-before-migrating|0x185353b4dcc5a9270ca201cd3f2104a1991a6fa1	r-185353b4	refuter	agree	
 2026-12-15T01:59:56Z	rotate-signer-before-migrating|0x188247d40ca842b213731cdec9dad7f39e4d60e9	a-188247d4	author	not-affected	not-affected
 2026-12-15T02:01:43Z	rotate-signer-before-migrating|0x17dfb09194ab77dcf318839cfdd01f587a73a77e	r-17dfb091	refuter	agree	
@@ -50,7 +50,7 @@ at	key	who	step	outcome	detail
 2026-12-15T02:06:36Z	rotate-signer-before-migrating|0x16d2eb2c9a41d0bcca0317fd4f3b99cc651f2e98	reader-109	reader	moved	MpcForwarder, an ERC-2771 forwarder proxy: the owner or a relayer submits a request that the user named in it (req.from) signed with ECDSA, and no ERC-1271 path. Moved from PQ-17 to PQ-19: the recovered address is the requesting user, not a stored key; the roles only gate who submits. INFORMATIONAL migration notice. The refuter was unsure whether the targets accept the same call directly (PQ-19) or only through the forwarder (PQ-16 or PQ-21), which the author had already left as the card's open question: which contracts trust this forwarder is not known without its logs. Kept a candidate with that question; no corrections.
 2026-12-15T02:08:40Z	rotate-signer-before-migrating|0x18bc68fc6037bf46c197f4ea44e0c0fb5177e773	r-18bc68fc	refuter	agree	
 2026-12-15T02:08:44Z	rotate-signer-before-migrating|0x191690573e43e1e714c20e8f7a06f33fe1fa2356	r-19169057	refuter	agree	
-2026-12-15T02:09:14Z	rotate-signer-before-migrating|0x17499e408a2dd437c79056082a60a4f40a86b0f1	r-17499e40	refuter	disagree	justification: 'until a new key is added' is wrong; addMembers needs the sole member's signature, so after migration no key can be added and signed actions stop for good (only rageQuit remains); say so
+2026-12-15T02:09:14Z	rotate-signer-before-migrating|0x17499e408a2dd437c79056082a60a4f40a86b0f1	r-17499e40	refuter	unsure	a check cannot settle it
 2026-12-15T02:10:31Z	rotate-signer-before-migrating|0x17499e408a2dd437c79056082a60a4f40a86b0f1	reader-109	reader	question	Not settled here; released unsettled.
 2026-12-15T02:10:34Z	rotate-signer-before-migrating|0x19aa68cddfad3907bf73e1942c9c44bc013d2d28	a-19aa68cd	author	not-affected	not-affected
 2026-12-15T02:11:35Z	rotate-signer-before-migrating|0x19efdfec23bd90bcc83b7c915956aaf6ff0cb69f	reader-109	take		
@@ -183,7 +183,7 @@ at	key	who	step	outcome	detail
 2026-12-15T02:40:19Z	rotate-signer-before-migrating|0x1d8af11be0faa91fedb7dc42504d8054874fc85c	reader-109	reader	removed	Not in use here: implementation code (bytecode only) never initialized at its own address (slot 0 and owner zero, no ETH at the block), so its owner-filled signer list is empty. Its code runs at the EIP-1967 proxy 0xf1bc368d19d1f535f0352a591d31cf7fe4a8931d, which is initialized and gets its own row. Two fresh refuters agreed; no corrections.
 2026-12-15T02:40:21Z	rotate-signer-before-migrating|0x1f5bc012d9259c4a91e21116eb2e7f089343812a	reader-109	take		
 2026-12-15T02:41:35Z	rotate-signer-before-migrating|0x1dd917f10e1d96ac99f619d87f0be9f57050ce32	r-1dd917f1-2	refuter	agree	
-2026-12-15T02:41:49Z	rotate-signer-before-migrating|0x1e78f810d03d108e533864de2afb27849c8caa83	a-1e78f810	author	finding	confirmed INFORMATIONAL PQ-17 as nftstaking-1e78f810-rotate-signer-before-migrating
+2026-12-15T02:41:49Z	rotate-signer-before-migrating|0x1e78f810d03d108e533864de2afb27849c8caa83	a-1e78f810	author	question	a check cannot settle it
 2026-12-15T02:41:54Z	rotate-signer-before-migrating|0x1dd917f10e1d96ac99f619d87f0be9f57050ce32	reader-109	reader	removed	Not affected: SeedSale checks its whitelisted signer only inside buy, and buying needs the sale window, which ended on 2020-12-08; setTime, the only writer of the window, refuses once the sale has started, and the contract is not a proxy and cannot be upgraded. The path is closed for good. Two fresh refuters agreed; no corrections.
 2026-12-15T02:42:14Z	rotate-signer-before-migrating|0x1f5bc012d9259c4a91e21116eb2e7f089343812a	a-1f5bc012	author	not-affected	not-affected
 2026-12-15T02:42:42Z	rotate-signer-before-migrating|0x2015dbe728c1c52be92929f7042bf45e9182da27	reader-109	take		
@@ -213,7 +213,7 @@ at	key	who	step	outcome	detail
 2026-12-15T02:49:29Z	rotate-signer-before-migrating|0x2174a48b0a2056cf83703f9a75ab90403e070534	reader-109	take		
 2026-12-15T02:49:29Z	rotate-signer-before-migrating|0x218ddbad1b1d4640347bffb4a197aeac8ef0b390	reader-109	take		
 2026-12-15T02:50:26Z	rotate-signer-before-migrating|0x1f5bc012d9259c4a91e21116eb2e7f089343812a	r-1f5bc012-4	refuter	agree	
-2026-12-15T02:50:46Z	rotate-signer-before-migrating|0x1e78f810d03d108e533864de2afb27849c8caa83	r-1e78f810	refuter	agree	
+2026-12-15T02:50:46Z	rotate-signer-before-migrating|0x1e78f810d03d108e533864de2afb27849c8caa83	r-1e78f810	refuter	unsure	a check cannot settle it
 2026-12-15T02:50:47Z	rotate-signer-before-migrating|0x213af0d42a686aa2be5f6aff225df74fbe762997	r-213af0d4	refuter	agree	
 2026-12-15T02:51:00Z	rotate-signer-before-migrating|0x1f5bc012d9259c4a91e21116eb2e7f089343812a	reader-109	reader	removed	Not in use here: PredicateRegistry implementation code never initialized at its own address (initializer slot and owner zero, no attesters, no ETH at the block). Correction after the first refuter's objection: the disproof had said no owner can add an attester, but initialize is still open to any caller; it now says running it only makes a separate registry, and the code has no upgrade function that reaches the proxy. Its code runs at the ERC-1967 proxy 0xeb734b6cd13790ab2b2fb43400bd6635d9ba0299, which gets its own row. Two fresh refuters agreed with the corrected removal.
 2026-12-15T02:51:13Z	rotate-signer-before-migrating|0x1e78f810d03d108e533864de2afb27849c8caa83	reader-109	reader	question	Not settled here; released unsettled.
@@ -395,7 +395,7 @@ at	key	who	step	outcome	detail
 2026-12-15T03:44:38Z	rotate-signer-before-migrating|0x2a096e1e324f52844a4bdca9008011b15fa1f9ed	reader-109	take		
 2026-12-15T03:44:38Z	rotate-signer-before-migrating|0x2a42a8768e1160f61efe53e7900bd4231feab70b	reader-109	take		
 2026-12-15T03:45:07Z	rotate-signer-before-migrating|0x293549697bae5515d650c9fcbd68d46901c0e0a9	r-29354969	refuter	agree	
-2026-12-15T03:45:09Z	rotate-signer-before-migrating|0x284a0514f7a7e000030d3023c289f2c1326468c5	a-284a0514	author	finding	confirmed INFORMATIONAL PQ-17 as fcebridge-284a0514-rotate-signer-before-migrating
+2026-12-15T03:45:09Z	rotate-signer-before-migrating|0x284a0514f7a7e000030d3023c289f2c1326468c5	a-284a0514	author	question	a check cannot settle it
 2026-12-15T03:45:40Z	rotate-signer-before-migrating|0x28f0634c3f99abca688d074b1628adc7028bcfc6	r-28f0634c	refuter	agree	
 2026-12-15T03:46:06Z	rotate-signer-before-migrating|0x2952ccba7ef0c9a11b4560fabda062499bbabf9f	r-2952ccba	refuter	agree	
 2026-12-15T03:46:08Z	rotate-signer-before-migrating|0x28f0634c3f99abca688d074b1628adc7028bcfc6	reader-109	reader	re-rated	refuter agrees: RWAX ogAirdrop mints only on the stored verifier's ECDSA signature; the live owner can replace it with setVerifier; claims open below the cap; INFORMATIONAL notice
@@ -425,7 +425,7 @@ at	key	who	step	outcome	detail
 2026-12-15T03:48:17Z	rotate-signer-before-migrating|0x28f0634c3f99abca688d074b1628adc7028bcfc6	reader-109	file	re-rated	findings/rwax-28f0634c-rotate-signer-before-migrating.md
 2026-12-15T03:48:17Z	rotate-signer-before-migrating|0x293549697bae5515d650c9fcbd68d46901c0e0a9	reader-109	file	removed	findings/reperc721upgradeable-29354969-rotate-signer-before-migrating.md
 2026-12-15T03:48:17Z	rotate-signer-before-migrating|0x2952ccba7ef0c9a11b4560fabda062499bbabf9f	reader-109	file	re-rated	findings/qgastoken-2952ccba-rotate-signer-before-migrating.md
-2026-12-15T03:48:26Z	rotate-signer-before-migrating|0x284a0514f7a7e000030d3023c289f2c1326468c5	r-284a0514	refuter	agree	
+2026-12-15T03:48:26Z	rotate-signer-before-migrating|0x284a0514f7a7e000030d3023c289f2c1326468c5	r-284a0514	refuter	unsure	a check cannot settle it
 2026-12-15T03:48:36Z	rotate-signer-before-migrating|0x2a096e1e324f52844a4bdca9008011b15fa1f9ed	r-2a096e1e	refuter	agree	
 2026-12-15T03:48:39Z	rotate-signer-before-migrating|0x2a42a8768e1160f61efe53e7900bd4231feab70b	r-2a42a876	refuter	agree	
 2026-12-15T03:48:41Z	rotate-signer-before-migrating|0x29dd35a1e4d53c74c69ddc4cf6174bded047d969	r-29dd35a1	refuter	agree	
@@ -453,7 +453,7 @@ at	key	who	step	outcome	detail
 2026-12-15T03:52:40Z	rotate-signer-before-migrating|0x284a0514f7a7e000030d3023c289f2c1326468c5	reader-109	requeue		the card check found one sentence unbacked; adding the refuter's route check
 2026-12-15T03:52:40Z	rotate-signer-before-migrating|0x284a0514f7a7e000030d3023c289f2c1326468c5	reader-109	take		
 2026-12-15T03:52:40Z	rotate-signer-before-migrating|0x2a42a8768e1160f61efe53e7900bd4231feab70b	reader-109	reader	removed	two fresh refuters agree: uninitialized staking implementation behind proxy 0xac78e155, which has its own row; anyone could initialize it, but only as an unused copy of their own
-2026-12-15T03:52:41Z	rotate-signer-before-migrating|0x284a0514f7a7e000030d3023c289f2c1326468c5	reader-109	author	finding	confirmed INFORMATIONAL PQ-17 as fcebridge-284a0514-rotate-signer-before-migrating
+2026-12-15T03:52:41Z	rotate-signer-before-migrating|0x284a0514f7a7e000030d3023c289f2c1326468c5	reader-109	author	question	a check cannot settle it
 2026-12-15T03:52:53Z	rotate-signer-before-migrating|0x23fc5247ddc138dd2012c13b292e36b98fc694a8	reader-109	reader	removed	reopened from question: a public explorer's log index lists no event from this address through the block, so no minter was ever set and nothing minted here; corrected the disproof to say so and that a minter set now would make a new, empty token; two fresh refuters agree. The proxy 0xe64f6809 runs this code and has its own row
 2026-12-15T03:52:55Z	rotate-signer-before-migrating|0x2ae367ac148a4b25acb61ed5cdb0f64d51e0ba00	r-2ae367ac	refuter	agree	
 2026-12-15T03:53:11Z	rotate-signer-before-migrating|0x2ae367ac148a4b25acb61ed5cdb0f64d51e0ba00	reader-109	reader	re-rated	refuter agrees: Dreamster mint accepts only an ECDSA signature by the stored owner; the owner, an account with no code holding ADMIN_ROLE, can move to a new key with transferOwnership; the operator's signature-free mint stays open; INFORMATIONAL notice
@@ -481,7 +481,7 @@ at	key	who	step	outcome	detail
 2026-12-15T03:56:42Z	rotate-signer-before-migrating|0x2c172b6fdec5ca1e2fd30ad35b785ffac03970e2	r-2c172b6f	refuter	agree	
 2026-12-15T03:56:46Z	entry-by-own-signature-only|0x2b98c994213ceed5745ef18a775d69398a08da23	reader-109	add		second issue: each sale also checks the seller's own ECDSA signature (line 293), a separate notice for sellers
 2026-12-15T03:56:51Z	rotate-signer-before-migrating|0x2b22c83037774ade8e21c6da25922cd9f237b33f	r-2b22c830	refuter	agree	
-2026-12-15T03:56:55Z	rotate-signer-before-migrating|0x284a0514f7a7e000030d3023c289f2c1326468c5	r-284a0514-b	refuter	agree	
+2026-12-15T03:56:55Z	rotate-signer-before-migrating|0x284a0514f7a7e000030d3023c289f2c1326468c5	r-284a0514-b	refuter	unsure	a check cannot settle it
 2026-12-15T03:57:02Z	rotate-signer-before-migrating|0x2c904cf2ad71801e25aec7147bb8866bee1069e5	reader-109	take		
 2026-12-15T03:57:02Z	rotate-signer-before-migrating|0x2cb3b3b73d8eda9a2a8b829eaf5fd8ee6ded5322	reader-109	take		
 2026-12-15T03:57:02Z	rotate-signer-before-migrating|0x2cc5e7aaedbd450340049f387d2655954ac3f8f7	reader-109	take		
@@ -573,7 +573,7 @@ at	key	who	step	outcome	detail
 2026-12-15T04:13:31Z	rotate-signer-before-migrating|0xcca294918af4849450a7a4f67c0b4c3e834bd457	reader-109	add		proxy in use: its EIP-1967 slot points at 0x2f4f85d1, own owner, admin and address manager
 2026-12-15T04:13:55Z	rotate-signer-before-migrating|0x284a0514f7a7e000030d3023c289f2c1326468c5	reader-109	requeue		taken back for further reads before filing
 2026-12-15T04:13:55Z	rotate-signer-before-migrating|0x284a0514f7a7e000030d3023c289f2c1326468c5	reader-109	take		
-2026-12-15T04:14:07Z	rotate-signer-before-migrating|0x2e76e0b3bb0a71ec913e12a99e5b8cc2f71207fd	a-2e76e0b3	author	finding	confirmed INFORMATIONAL PQ-17 as fiasprivatevestingproxy-2e76e0b3-rotate-signer-before-migrating
+2026-12-15T04:14:07Z	rotate-signer-before-migrating|0x2e76e0b3bb0a71ec913e12a99e5b8cc2f71207fd	a-2e76e0b3	author	question	a check cannot settle it
 2026-12-15T04:14:10Z	rotate-signer-before-migrating|0x2cc5e7aaedbd450340049f387d2655954ac3f8f7	reader-109	file	re-rated	findings/kyosettlementrouter-2cc5e7aa-rotate-signer-before-migrating.md
 2026-12-15T04:14:11Z	rotate-signer-before-migrating|0x2d32897c631154432f5cc4e08e5608f81ef16bf2	reader-109	file	moved	findings/lostchilds-2d32897c-fixed-signer.md
 2026-12-15T04:14:11Z	rotate-signer-before-migrating|0x2d4e8121aee68679054018037832947a3e0bcf8a	reader-109	file	re-rated	findings/presaledop-2d4e8121-rotate-signer-before-migrating.md
