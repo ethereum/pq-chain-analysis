@@ -1,0 +1,68 @@
+[
+ {
+  "id": "ladder-immutable",
+  "says": "the ladder is an immutable, fixed at deployment",
+  "status": "ok",
+  "found": "DuelArena.sol lines 41-41: SeasonLadder public immutable ladder;"
+ },
+ {
+  "id": "recover-then-ladder",
+  "says": "after the resolver signature matches, submitResult calls applyResult on the ladder",
+  "status": "ok",
+  "found": "DuelArena.sol lines 92-95: if (ECDSA.recover(_hashTypedDataV4(structHash), signature) != resolver) revert BadResolver(); usedNonce[d.nonce] = true;"
+ },
+ {
+  "id": "setresolver",
+  "says": "the owner can replace only the resolver; no function sets the ladder",
+  "status": "ok",
+  "found": "DuelArena.sol lines 68-71: function setResolver(address resolver_) external onlyOwner { resolver = resolver_; emit ResolverUpdated(resolver_); }"
+ },
+ {
+  "id": "ladder-at",
+  "says": "the ladder is the token contract 0xbdfb\u2026f1b4",
+  "status": "ok",
+  "found": "0xbdfb9d28270207c017631cd6d937d58af718f1b4"
+ },
+ {
+  "id": "resolver-at",
+  "says": "the resolver is set to the same token contract",
+  "status": "ok",
+  "found": "0xbdfb9d28270207c017631cd6d937d58af718f1b4"
+ },
+ {
+  "id": "ladder-code",
+  "says": "the ladder and resolver address holds real code (1,365 bytes)",
+  "status": "ok",
+  "found": "contract, 1,365 bytes"
+ },
+ {
+  "id": "ladder-token-name",
+  "says": "the ladder address is an ERC-20 token named DUEL",
+  "status": "ok",
+  "found": "DUEL"
+ },
+ {
+  "id": "ladder-call",
+  "says": "the token's name is uPEGDuel",
+  "status": "ok",
+  "found": "uPEGDuel"
+ },
+ {
+  "id": "no-applyresult",
+  "says": "the token's code has no applyResult function",
+  "status": "ok",
+  "found": "0x0823ef6b absent"
+ },
+ {
+  "id": "applyresult-reverts",
+  "says": "applyResult sent by DuelArena to the ladder reverts, so every submitResult reverts",
+  "status": "ok",
+  "found": "reverted (eth_call: {'data': '0x', 'code': 3, 'message': 'execution reverted'})"
+ },
+ {
+  "id": "owner-eoa",
+  "says": "the owner is an account without code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ }
+]

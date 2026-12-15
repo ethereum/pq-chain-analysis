@@ -1,0 +1,68 @@
+[
+ {
+  "id": "ecdsa",
+  "says": "each signature is recovered with ecrecover and the recovered address must be a listed signer",
+  "status": "ok",
+  "found": "MultiSig.sol lines 108-110: address signer = ecrecover(transactionHash, v[i], r[i], s[i]); uint8 cosignaturesNeeded = signers[signer]; require(cosig"
+ },
+ {
+  "id": "setter",
+  "says": "setSigner can be called by the contract or directly by a signer whose value is 1",
+  "status": "ok",
+  "found": "MultiSig.sol lines 128-130: function setSigner(address signer, uint8 cosignaturesNeeded) public { require(address(this) == msg.sender || signers[msg"
+ },
+ {
+  "id": "nocode",
+  "says": "a signer can only be set or removed if its account has no code",
+  "status": "ok",
+  "found": "MultiSig.sol lines 134-134: require(!Address.isContract(signer));"
+ },
+ {
+  "id": "iscontract",
+  "says": "isContract is true for any account whose code hash is not the empty hash",
+  "status": "ok",
+  "found": "Address.sol lines 34-35: assembly { codehash := extcodehash(account) } return (codehash != accountHash && codehash != 0x0);"
+ },
+ {
+  "id": "count",
+  "says": "the multisig has one signer",
+  "status": "ok",
+  "found": "1"
+ },
+ {
+  "id": "level",
+  "says": "0x29fe...d06d is a signer that signs alone",
+  "status": "ok",
+  "found": "1"
+ },
+ {
+  "id": "signer-eoa",
+  "says": "the signer account has no code at the block",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "signer-live",
+  "says": "the signer key has sent 26 transactions",
+  "status": "ok",
+  "found": "26"
+ },
+ {
+  "id": "seq",
+  "says": "the sequence number is still the start value (address shifted by 64 bits) plus one",
+  "status": "ok",
+  "found": "2593385657861585822036293226625868765976276991635688343789920845825"
+ },
+ {
+  "id": "seqinit",
+  "says": "the sequence number starts at the address shifted by 64 bits",
+  "status": "ok",
+  "found": "MultiSig.sol lines 32-32: sequenceNumber = uint256(address(this)) << 64; // 64 bits should be more than enough sequence numbers"
+ },
+ {
+  "id": "seqinc",
+  "says": "every successful execute raises the sequence number",
+  "status": "ok",
+  "found": "MultiSig.sol lines 54-54: sequenceNumber = nextSequenceNumber(); // ok to increment here already, will be rolled back in case of failure and saves"
+ }
+]

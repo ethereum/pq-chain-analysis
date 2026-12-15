@@ -1,0 +1,12 @@
+{
+ "verdict": "accept",
+ "class": "",
+ "reason": "claimAlbum (MetamorphicGG.sol:255-259) requires recover == backendSigner; owner-only setBackendSigner (365-367) replaces it; owner is a live EOA and totalSupply 0 of 10",
+ "notes": [
+  "backendSigner 0xABCD747b... read on the node at the block: no code, nonce 0, as the notes say, though no card check backs that sentence",
+  "claimAlbum has no time or pause guard, so the path is live"
+ ],
+ "claims": "10747a304f0409fa69ab6daffd95a9b76ffa3c19c3b600f1bcef407d40b61244",
+ "model": "another model, from --prepare",
+ "at": "2026-12-15T18:01:34Z"
+}

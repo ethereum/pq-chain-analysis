@@ -1,0 +1,56 @@
+[
+ {
+  "id": "owner",
+  "says": "no owner at the block",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000"
+ },
+ {
+  "id": "minted",
+  "says": "no edition was ever minted here",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "eth",
+  "says": "the address holds no ETH",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "addop-owner",
+  "says": "adding operators is owner-only",
+  "status": "ok",
+  "found": "contracts/Access/OwnableOperatorControl.sol lines 24-24: function addOperators(address[] calldata operators) external onlyOwner {"
+ },
+ {
+  "id": "op-check",
+  "says": "the recovered signer must be a stored operator",
+  "status": "ok",
+  "found": "contracts/Access/OwnerOperatorControlWithSignature.sol lines 16-16: require(isOperator(recoverSigner(message, v, r, s)), 'Wrong Signature');"
+ },
+ {
+  "id": "mint-sig",
+  "says": "mint needs an operator signature",
+  "status": "ok",
+  "found": "contracts/EditionsRegistry.sol lines 103-103: requireOperatorSignature(message, v, r, s);"
+ },
+ {
+  "id": "no-1271",
+  "says": "no ERC-1271 selector in the code",
+  "status": "ok",
+  "found": "absent in 15,666 bytes"
+ },
+ {
+  "id": "proxy-now",
+  "says": "the proxy runs another implementation at the block",
+  "status": "ok",
+  "found": "0x000000000000000000000000331d1793b29866659ef9ab6635028c176c58ce06"
+ },
+ {
+  "id": "proxy-first",
+  "says": "the proxy first ran this address's code, which it has since replaced",
+  "status": "ok",
+  "found": "0x00000000000000000000000017c8a0072884439c40d51c45f761cbe7cf161248"
+ }
+]

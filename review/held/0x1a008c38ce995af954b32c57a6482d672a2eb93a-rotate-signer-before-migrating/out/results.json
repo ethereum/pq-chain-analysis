@@ -1,0 +1,50 @@
+[
+ {
+  "id": "admin-zero",
+  "says": "the admin is unset",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000"
+ },
+ {
+  "id": "approval-zero",
+  "says": "the approval key is unset",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000"
+ },
+ {
+  "id": "no-token",
+  "says": "no token 0 exists at this address",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted: ERC721: invalid token ID', 'data': '0x08c379a0000000000000000000000000000000000000000000000000000000000000)"
+ },
+ {
+  "id": "eth-zero",
+  "says": "the address holds no ETH",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "compare",
+  "says": "the recovered address is compared with the stored approval key",
+  "status": "ok",
+  "found": "contracts/FlashMillionaireRegistry.sol lines 207-207: recoverSigner(hash, signature) == approvalAddress,"
+ },
+ {
+  "id": "setter",
+  "says": "only the admin can replace the approval key",
+  "status": "ok",
+  "found": "contracts/FlashMillionaireRegistry.sol lines 279-281: function setApprovalAddress(address newApprovalAddress) external onlyAdmin { approvalAddress = newApprovalAddress; }"
+ },
+ {
+  "id": "proxy-impl",
+  "says": "the proxy runs this code with its own state",
+  "status": "ok",
+  "found": "0x0000000000000000000000001a008c38ce995af954b32c57a6482d672a2eb93a"
+ },
+ {
+  "id": "proxy-key",
+  "says": "the proxy has its own approval key",
+  "status": "ok",
+  "found": "0x0f2459046323955ea7a72d9460271dee59ef5e54"
+ }
+]

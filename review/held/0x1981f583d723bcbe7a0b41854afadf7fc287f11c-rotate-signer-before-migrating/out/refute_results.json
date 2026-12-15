@@ -1,0 +1,98 @@
+[
+ {
+  "id": "recover",
+  "says": "the voucher signature is recovered with ECDSA",
+  "status": "ok",
+  "found": "stake/stake.sol lines 308-308: address signer = hash.recover(signature);"
+ },
+ {
+  "id": "compare",
+  "says": "the recovered address must equal withdrawSigner",
+  "status": "ok",
+  "found": "stake/stake.sol lines 310-310: require(signer == withdrawSigner, \"Invalid signature\");"
+ },
+ {
+  "id": "transfer",
+  "says": "a valid voucher pays YGIO",
+  "status": "ok",
+  "found": "stake/stake.sol lines 295-295: ygio.safeTransfer(account, amount);"
+ },
+ {
+  "id": "ecrecover",
+  "says": "recovery uses the ecrecover builtin with no fixed gas",
+  "status": "ok",
+  "found": "@openzeppelin/contracts/utils/cryptography/ECDSA.sol lines 152-152: address signer = ecrecover(hash, v, r, s);"
+ },
+ {
+  "id": "setter",
+  "says": "the owner can replace the signer",
+  "status": "ok",
+  "found": "stake/stake.sol lines 84-86: function setWithdrawSigner(address _withdrawSigner) external onlyOwner { withdrawSigner = _withdrawSigner; }"
+ },
+ {
+  "id": "owner",
+  "says": "the owner",
+  "status": "ok",
+  "found": "0x7393f2ee1ae4f239aa7534292e46c4d534beb0d4"
+ },
+ {
+  "id": "ownercode",
+  "says": "the owner has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "ownernonce",
+  "says": "the owner has sent transactions",
+  "status": "ok",
+  "found": "7"
+ },
+ {
+  "id": "signer",
+  "says": "the stored withdraw signer",
+  "status": "ok",
+  "found": "0x5ab85b15e0ed0009a8aa606cb07809230fc16eaa"
+ },
+ {
+  "id": "signercode",
+  "says": "the signer has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "ygio-is",
+  "says": "the YGIO token the contract pays",
+  "status": "ok",
+  "found": "0x19c996c4e4596aadda9b7756b34bba614376fdd4"
+ },
+ {
+  "id": "ygiobal",
+  "says": "the contract holds 90,659 YGIO",
+  "status": "ok",
+  "found": "90659000000000000000000"
+ },
+ {
+  "id": "ygmebal",
+  "says": "the contract holds 5,077 staked YGME",
+  "status": "ok",
+  "found": "5077"
+ },
+ {
+  "id": "paused",
+  "says": "not paused",
+  "status": "ok",
+  "found": "False"
+ },
+ {
+  "id": "no-1271",
+  "says": "no ERC-1271 selector in the code",
+  "status": "ok",
+  "found": "absent in 17,941 bytes"
+ },
+ {
+  "id": "code-here",
+  "says": "the address runs code of its own",
+  "status": "ok",
+  "found": "contract, 17,941 bytes"
+ }
+]

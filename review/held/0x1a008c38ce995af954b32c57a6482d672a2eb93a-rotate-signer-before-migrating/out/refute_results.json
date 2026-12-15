@@ -1,0 +1,56 @@
+[
+ {
+  "id": "admin-zero",
+  "says": "the implementation has no admin",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000"
+ },
+ {
+  "id": "eth-zero",
+  "says": "it holds no ETH",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "no-token",
+  "says": "no token 0 exists here",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted: ERC721: invalid token ID', 'data': '0x08c379a0000000000000000000000000000000000000000000000000000000000000)"
+ },
+ {
+  "id": "proxy-impl",
+  "says": "the proxy runs this code",
+  "status": "ok",
+  "found": "0x0000000000000000000000001a008c38ce995af954b32c57a6482d672a2eb93a"
+ },
+ {
+  "id": "proxy-key",
+  "says": "the proxy has its own approval key",
+  "status": "ok",
+  "found": "0x0f2459046323955ea7a72d9460271dee59ef5e54"
+ },
+ {
+  "id": "compare",
+  "says": "the recovered address is compared here with the stored key",
+  "status": "ok",
+  "found": "contracts/FlashMillionaireRegistry.sol lines 207-207: recoverSigner(hash, signature) == approvalAddress,"
+ },
+ {
+  "id": "ecrecover-line",
+  "says": "the recovery is a direct ecrecover",
+  "status": "ok",
+  "found": "contracts/FlashMillionaireRegistry.sol lines 250-250: return ecrecover(_uriHash, v, r, s);"
+ },
+ {
+  "id": "only-admin",
+  "says": "the setters need the admin",
+  "status": "ok",
+  "found": "contracts/FlashMillionaireRegistry.sol lines 339-339: require(msg.sender == admin, \"Only Admin can call this function.\");"
+ },
+ {
+  "id": "no-1271",
+  "says": "the ERC-1271 selector is not in the code",
+  "status": "ok",
+  "found": "absent in 12,847 bytes"
+ }
+]

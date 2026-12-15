@@ -6,44 +6,50 @@
   "found": "0x00000000000000000000000011ba2230f2275e9dedf3a3147249e9bcb6acadb4"
  },
  {
-  "id": "no-owner",
+  "id": "proxy-admin-slot",
+  "says": "the proxy's upgrade admin is a separate ProxyAdmin contract",
+  "status": "ok",
+  "found": "0x000000000000000000000000ddac7e8b536e6c1f4acfe7d64488fcb47a6560b0"
+ },
+ {
+  "id": "proxy-owner",
+  "says": "the proxy has its own owner",
+  "status": "ok",
+  "found": "0x92545caf654109b354ff5bcc7b5a4343f77bf269"
+ },
+ {
+  "id": "proxy-indexers",
+  "says": "the proxy has two indexers",
+  "status": "ok",
+  "found": "2"
+ },
+ {
+  "id": "impl-no-owner",
   "says": "no owner at this address",
   "status": "ok",
   "found": "0x0000000000000000000000000000000000000000"
  },
  {
-  "id": "no-admin",
-  "says": "no admin role member at this address",
-  "status": "ok",
-  "found": "0"
- },
- {
-  "id": "no-indexer",
+  "id": "impl-no-indexer",
   "says": "no indexer at this address",
   "status": "ok",
   "found": "0"
  },
  {
-  "id": "no-eth",
+  "id": "impl-no-eth",
   "says": "this address holds no ETH",
   "status": "ok",
   "found": "0"
  },
  {
-  "id": "proxy-indexers",
-  "says": "the proxy holds the live indexer state",
-  "status": "ok",
-  "found": "2"
- },
- {
-  "id": "no-upgrade-to",
-  "says": "the implementation has no upgradeTo",
+  "id": "no-upgradeto",
+  "says": "no UUPS upgradeTo in this code",
   "status": "ok",
   "found": "0x3659cfe6 absent"
  },
  {
-  "id": "no-upgrade-call",
-  "says": "the implementation has no upgradeToAndCall",
+  "id": "no-upgradetoandcall",
+  "says": "no UUPS upgradeToAndCall in this code",
   "status": "ok",
   "found": "0x4f1ef286 absent"
  }

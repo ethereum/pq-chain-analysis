@@ -1,0 +1,55 @@
+{
+ "cold_read": {
+  "what_is_wrong": "YGIO reward withdrawals are paid only against an ECDSA voucher from one stored withdraw signer; if that signer's account takes real code, its vouchers stop verifying.",
+  "how_bad": "INFORMATIONAL: it breaks only if the signer key holder moves its account to code, and the owner can set a new signer.",
+  "whose_money": "The card shows $0 held in priced assets and names 90,659 YGIO held as the reward pool; it does not say outright whose that YGIO is.",
+  "what_can_the_team_do": "Call setWithdrawSigner (owner only) with a new signer before moving the current signer's account to real code."
+ },
+ "parts": [
+  {"part": "what-1", "holds": true, "why": "stake.sol 274-311: withdrawERC20 verifies keccak(data) as an eth-signed hash, recovers it and requires it to equal withdrawSigner, then pays ygio (0x19c9..fdd4, the ygio() immutable) to the caller; line 295 is the only YGIO transfer in the contract. YGIO balance read 90,659e18.", "checks": ["recover", "compare", "transfer", "ygio-is", "ygiobal"]},
+  {"part": "what-2", "holds": true, "why": "Recovery uses the ecrecover builtin (ECDSA.sol 152); under the change a signer with real code recovers nothing and line 310 reverts; setWithdrawSigner (84-86) is onlyOwner and the owner is a live EOA (nonce 7). A 7702 delegation still recovers per the study.", "checks": ["compare", "ecrecover", "setter", "owner", "ownercode", "ownernonce"]},
+  {"part": "evidence-1", "holds": true, "why": "Lines 308 and 310 of stake.sol say exactly this.", "checks": ["recover", "compare"]},
+  {"part": "evidence-2", "holds": true, "why": "setWithdrawSigner is onlyOwner and writes withdrawSigner; owner 0x7393.. has no code and has sent 7 transactions.", "checks": ["setter", "owner", "ownercode", "ownernonce"]},
+  {"part": "title", "holds": true, "why": "Only YGIO reward payouts depend on the signer; NFT unStake (171-224) needs no signature, so 'stops paying YGIO' is the right scope.", "checks": ["transfer"]},
+  {"part": "justification", "holds": true, "why": "Nothing here breaks without the signer migrating; the owner setter is live.", "checks": ["setter", "owner", "ownercode"]},
+  {"part": "severity", "holds": true, "why": "A migration notice: the change breaks nothing by itself; outstanding vouchers can already be voided by the team's owner via setWithdrawSigner, so migrating adds nothing for voucher holders.", "checks": ["setter", "owner"]},
+  {"part": "pattern", "holds": true, "why": "PQ-17 stored replaceable signer key, rotate before migrating.", "checks": ["setter", "signer"]},
+  {"part": "action", "holds": true, "why": "setWithdrawSigner exists and is callable by a live EOA owner.", "checks": ["setter", "owner", "ownercode", "ownernonce"]},
+  {"part": "whose", "holds": true, "why": "value.usd is 0 (YGIO unpriced); the card makes no ownership claim the code contradicts.", "checks": ["ygiobal"]}
+ ],
+ "attempts": {
+  "erc1271": {"result": "tried-holds", "note": "No ERC-1271 selector in the runtime code; _verifySignature only compares the ecrecover result.", "checks": ["no-1271", "compare"]},
+  "unused-implementation": {"result": "does-not-apply", "note": "Not a proxy implementation: the address itself holds 5,077 staked YGME NFTs and 90,659 YGIO, and its owner is set.", "checks": ["ygmebal", "owner"]},
+  "key-state": {"result": "tried-holds", "note": "withdrawSigner (read through the owner-only getter) is 0x5ab8..6eaa, has no code, and is exactly what line 310 compares.", "checks": ["signer", "signercode", "compare"]},
+  "setter": {"result": "tried-holds", "note": "setWithdrawSigner writes withdrawSigner under onlyOwner; the owner is an EOA with nonce 7, not zero or dead.", "checks": ["setter", "owner", "ownercode", "ownernonce"]},
+  "path-closed": {"result": "tried-holds", "note": "withdrawERC20 has no pause guard and the contract is not paused anyway; the signer is set, so vouchers can still be redeemed.", "checks": ["paused", "signer"]},
+  "direct-path": {"result": "tried-holds", "note": "Line 295 is the only YGIO transfer; no owner sweep exists, so the voucher path is the only way YGIO leaves. The card claims no direct path.", "checks": ["transfer"]},
+  "rechecked-later": {"result": "tried-holds", "note": "Users hold vouchers checked later, but the team's owner can already void all of them by setWithdrawSigner without any migration; the vouchers pay from the contract's reward pool, not from user deposits. A notice is right.", "checks": ["setter", "owner"]},
+  "taken-back": {"result": "does-not-apply", "note": "The card is a notice, not a rated PQ-15 finding."},
+  "wrong-code": {"result": "tried-holds", "note": "Verified source of this address; ygio() returns the token the balance check reads.", "checks": ["ygio-is", "code-here"]},
+  "value-whose": {"result": "tried-holds", "note": "90,659 YGIO is this address's own balance (one copy); value.usd 0 because YGIO is unpriced.", "checks": ["ygiobal"]},
+  "children": {"result": "does-not-apply", "note": "The contract deploys nothing; recovery happens in its own _verifySignature."},
+  "gas": {"result": "does-not-apply", "note": "Not a gas finding; ecrecover is called through the builtin with all gas (ECDSA.sol 152)."},
+  "breaks-by-itself": {"result": "tried-holds", "note": "The builtin ecrecover forwards all gas, no fixed gas amount; the signer is an EOA with no code, so nothing fails under the change alone.", "checks": ["ecrecover", "signercode"]}
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {"id": "recover", "source": "0x1981f583d723bcbe7a0b41854afadf7fc287f11c", "file": "stake/stake.sol", "line": 308, "has": "address signer = hash.recover(signature);", "says": "the voucher signature is recovered with ECDSA"},
+  {"id": "compare", "source": "0x1981f583d723bcbe7a0b41854afadf7fc287f11c", "file": "stake/stake.sol", "line": 310, "has": "require(signer == withdrawSigner, \"Invalid signature\");", "says": "the recovered address must equal withdrawSigner"},
+  {"id": "transfer", "source": "0x1981f583d723bcbe7a0b41854afadf7fc287f11c", "file": "stake/stake.sol", "line": 295, "has": "ygio.safeTransfer(account, amount);", "says": "a valid voucher pays YGIO"},
+  {"id": "ecrecover", "source": "0x1981f583d723bcbe7a0b41854afadf7fc287f11c", "file": "@openzeppelin/contracts/utils/cryptography/ECDSA.sol", "line": 152, "has": "address signer = ecrecover(hash, v, r, s);", "says": "recovery uses the ecrecover builtin with no fixed gas"},
+  {"id": "setter", "source": "0x1981f583d723bcbe7a0b41854afadf7fc287f11c", "file": "stake/stake.sol", "lines": [84, 86], "has": "function setWithdrawSigner(address _withdrawSigner) external onlyOwner {", "says": "the owner can replace the signer"},
+  {"id": "owner", "call": "0x1981f583d723bcbe7a0b41854afadf7fc287f11c", "fn": "owner()(address)", "is": "0x7393f2ee1ae4f239aa7534292e46c4d534beb0d4", "says": "the owner"},
+  {"id": "ownercode", "code": "0x7393f2ee1ae4f239aa7534292e46c4d534beb0d4", "is": "empty", "says": "the owner has no code"},
+  {"id": "ownernonce", "nonce": "0x7393f2ee1ae4f239aa7534292e46c4d534beb0d4", "is": 7, "says": "the owner has sent transactions"},
+  {"id": "signer", "call": "0x1981f583d723bcbe7a0b41854afadf7fc287f11c", "fn": "getWithdrawSigner()(address)", "from": "0x7393f2ee1ae4f239aa7534292e46c4d534beb0d4", "is": "0x5ab85b15e0ed0009a8aa606cb07809230fc16eaa", "says": "the stored withdraw signer"},
+  {"id": "signercode", "code": "0x5ab85b15e0ed0009a8aa606cb07809230fc16eaa", "is": "empty", "says": "the signer has no code"},
+  {"id": "ygio-is", "call": "0x1981f583d723bcbe7a0b41854afadf7fc287f11c", "fn": "ygio()(address)", "is": "0x19c996c4e4596aadda9b7756b34bba614376fdd4", "says": "the YGIO token the contract pays"},
+  {"id": "ygiobal", "call": "0x19c996c4e4596aadda9b7756b34bba614376fdd4", "fn": "balanceOf(address)(uint256)", "args": ["0x1981f583d723bcbe7a0b41854afadf7fc287f11c"], "is": "90659000000000000000000", "says": "the contract holds 90,659 YGIO"},
+  {"id": "ygmebal", "call": "0x1b489201d974d37ddd2faf6756106a7651914a63", "fn": "balanceOf(address)(uint256)", "args": ["0x1981f583d723bcbe7a0b41854afadf7fc287f11c"], "is": "5077", "says": "the contract holds 5,077 staked YGME"},
+  {"id": "paused", "call": "0x1981f583d723bcbe7a0b41854afadf7fc287f11c", "fn": "paused()(bool)", "is": "false", "says": "not paused"},
+  {"id": "no-1271", "bytecode": "0x1981f583d723bcbe7a0b41854afadf7fc287f11c", "has": "1626ba7e", "absent": true, "says": "no ERC-1271 selector in the code"},
+  {"id": "code-here", "code": "0x1981f583d723bcbe7a0b41854afadf7fc287f11c", "is": "contract", "says": "the address runs code of its own"}
+ ]
+}

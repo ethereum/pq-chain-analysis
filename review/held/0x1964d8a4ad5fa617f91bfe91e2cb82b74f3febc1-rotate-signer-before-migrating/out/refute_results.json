@@ -1,0 +1,44 @@
+[
+ {
+  "id": "ladder-at",
+  "says": "the ladder is the DUEL token contract",
+  "status": "ok",
+  "found": "0xbdfb9d28270207c017631cd6d937d58af718f1b4"
+ },
+ {
+  "id": "ladder-imm",
+  "says": "the ladder is fixed at deployment",
+  "status": "ok",
+  "found": "DuelArena.sol lines 41-41: SeasonLadder public immutable ladder;"
+ },
+ {
+  "id": "no-applyresult",
+  "says": "the token has no applyResult",
+  "status": "ok",
+  "found": "0x0823ef6b absent"
+ },
+ {
+  "id": "applyresult-reverts",
+  "says": "applyResult from DuelArena to the token reverts",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted', 'data': '0x'})"
+ },
+ {
+  "id": "unknown-reverts",
+  "says": "the token has no fallback: unknown calldata reverts",
+  "status": "ok",
+  "found": "reverted (eth_call: {'message': 'execution reverted', 'data': '0x', 'code': 3})"
+ },
+ {
+  "id": "tok-1967-empty",
+  "says": "the token is not an EIP-1967 proxy",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "arena-no-setladder",
+  "says": "DuelArena has no ladder setter",
+  "status": "ok",
+  "found": "0x66d98ddb absent"
+ }
+]

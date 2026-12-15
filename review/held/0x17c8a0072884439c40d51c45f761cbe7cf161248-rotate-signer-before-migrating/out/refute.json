@@ -1,0 +1,27 @@
+{
+ "cold_read": {"what_is_wrong": "removal: no card", "how_bad": "removal: no card", "whose_money": "removal: no card", "what_can_the_team_do": "removal: no card"},
+ "parts": [
+  {"part": "disproof", "holds": true, "why": "At block 26438999 owner() is zero, currentId() is 0, the address holds 0 ETH; mint (EditionsRegistry.sol 93-122) is the one path that calls requireOperatorSignature, which needs isOperator(recovered); addOperators is onlyOwner (OwnableOperatorControl.sol 24). The deployer's proxy 0x8373fb8e started on this implementation at block 12444411 and runs 0x331d1793 at the block, so nothing uses this address on its own and no key holder relies on it.", "checks": ["owner", "minted", "eth", "addop-owner", "op-check", "mint-sig", "proxy-now", "proxy-first"]}
+ ],
+ "attempts": {
+  "recoveries-seen": {"result": "tried-holds", "note": "the dossier has no scan or replays (row built from the node, so that proves nothing); currentId() is 0 at the block, so no mint, the only state-changing signed path, ever succeeded here", "checks": ["minted"]},
+  "unnamed-call": {"result": "tried-holds", "note": "the verified source has no delegatecall and its only ecrecover is in OwnerOperatorControlWithSignature.recoverSigner, which mint uses; no ERC-1271 call either", "checks": ["op-check", "no-1271"]},
+  "other-contract": {"result": "tried-holds", "note": "the dossier lists no dependents; the one proxy the deployer made points to another implementation at the block", "checks": ["proxy-now"]},
+  "proxies": {"result": "tried-holds", "note": "scan.implementation_of is empty in the dossier, so no proxy in the study's table points here; the deployer's proxy pointed here when created (block 12444411) and runs 0x331d1793b29866659ef9ab6635028c176c58ce06 at the block", "checks": ["proxy-first", "proxy-now"]},
+  "disproof-read": {"result": "tried-holds", "note": "owner(), currentId() and the proxy's EIP-1967 slot re-read at 26438999 give what the author says", "checks": ["owner", "minted", "proxy-now"]},
+  "reopened": {"result": "tried-holds", "note": "operators can only be added through the owner-only addOperators and owner() is zero at the block; there is no key at this address today whose holder's migration could break anything", "checks": ["owner", "addop-owner"]}
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {"id": "owner", "call": "0x17c8a0072884439c40d51c45f761cbe7cf161248", "fn": "owner()(address)", "is": "0x0000000000000000000000000000000000000000", "says": "no owner at the block"},
+  {"id": "minted", "call": "0x17c8a0072884439c40d51c45f761cbe7cf161248", "fn": "currentId()(uint256)", "is": "0", "says": "no edition was ever minted here"},
+  {"id": "eth", "call": "0xcA11bde05977b3631167028862bE2a173976CA11", "fn": "getEthBalance(address)(uint256)", "args": ["0x17c8a0072884439c40d51c45f761cbe7cf161248"], "is": "0", "says": "the address holds no ETH"},
+  {"id": "addop-owner", "source": "0x17c8a0072884439c40d51c45f761cbe7cf161248", "file": "contracts/Access/OwnableOperatorControl.sol", "line": 24, "has": "function addOperators(address[] calldata operators) external onlyOwner {", "says": "adding operators is owner-only"},
+  {"id": "op-check", "source": "0x17c8a0072884439c40d51c45f761cbe7cf161248", "file": "contracts/Access/OwnerOperatorControlWithSignature.sol", "line": 16, "has": "require(isOperator(recoverSigner(message, v, r, s)), 'Wrong Signature');", "says": "the recovered signer must be a stored operator"},
+  {"id": "mint-sig", "source": "0x17c8a0072884439c40d51c45f761cbe7cf161248", "file": "contracts/EditionsRegistry.sol", "line": 103, "has": "requireOperatorSignature(message, v, r, s);", "says": "mint needs an operator signature"},
+  {"id": "no-1271", "bytecode": "0x17c8a0072884439c40d51c45f761cbe7cf161248", "has": "1626ba7e", "absent": true, "says": "no ERC-1271 selector in the code"},
+  {"id": "proxy-now", "storage": "0x8373fb8e59e63e26175279e8c27ed89aa8c5eb7f", "slot": "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc", "is": "0x000000000000000000000000331d1793b29866659ef9ab6635028c176c58ce06", "says": "the proxy runs another implementation at the block"},
+  {"id": "proxy-first", "storage": "0x8373fb8e59e63e26175279e8c27ed89aa8c5eb7f", "slot": "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc", "at": 12444411, "is": "0x00000000000000000000000017c8a0072884439c40d51c45f761cbe7cf161248", "says": "the proxy first ran this address's code, which it has since replaced"}
+ ]
+}

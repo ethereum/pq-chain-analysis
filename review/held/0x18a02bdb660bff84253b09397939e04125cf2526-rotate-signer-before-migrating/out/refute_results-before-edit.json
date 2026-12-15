@@ -1,0 +1,68 @@
+[
+ {
+  "id": "ecr",
+  "says": "signatures are recovered with a bare ecrecover",
+  "status": "ok",
+  "found": "MultiSig.sol lines 108-108: address signer = ecrecover(transactionHash, v[i], r[i], s[i]);"
+ },
+ {
+  "id": "direct",
+  "says": "setSigner accepts a direct call from a level-1 signer, with no signature",
+  "status": "ok",
+  "found": "MultiSig.sol lines 129-129: require(address(this) == msg.sender || signers[msg.sender] == 1, \"not authorized\");"
+ },
+ {
+  "id": "nocode",
+  "says": "only an address with no code can be set or removed",
+  "status": "ok",
+  "found": "MultiSig.sol lines 134-134: require(!Address.isContract(signer));"
+ },
+ {
+  "id": "no-1271",
+  "says": "the ERC-1271 selector is not in the code",
+  "status": "ok",
+  "found": "absent in 5,320 bytes"
+ },
+ {
+  "id": "sel-setsigner",
+  "says": "the setSigner function is in the code that runs",
+  "status": "ok",
+  "found": "0x0f43d678 present"
+ },
+ {
+  "id": "count",
+  "says": "one signer",
+  "status": "ok",
+  "found": "1"
+ },
+ {
+  "id": "level",
+  "says": "0x29fe...d06d is a signer that signs alone",
+  "status": "ok",
+  "found": "1"
+ },
+ {
+  "id": "signer-eoa",
+  "says": "the signer has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "signer-live",
+  "says": "the signer key is live",
+  "status": "ok",
+  "found": "26"
+ },
+ {
+  "id": "seq",
+  "says": "no signed call has run",
+  "status": "ok",
+  "found": "2593385657861585822036293226625868765976276991635688343789920845825"
+ },
+ {
+  "id": "eth",
+  "says": "it holds no ETH",
+  "status": "ok",
+  "found": "0"
+ }
+]

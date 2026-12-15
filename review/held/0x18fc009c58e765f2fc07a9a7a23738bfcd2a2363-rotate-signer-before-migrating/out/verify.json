@@ -1,0 +1,12 @@
+{
+ "verdict": "accept",
+ "class": "",
+ "reason": "bid needs ecrecover to equal signerAddress (Sale.sol:538,554,560), no ERC-1271 or unsigned rate path; signer has no code; owner (no code) can setSigner (548)",
+ "notes": [
+  "The notes' claim that no LotChange or Bid log was ever emitted has no check; lots 0-3, 10, 100 are closed and signer/owner nonces 16,851 and 616 match the node.",
+  "Unpriced ERC-1155 holdings and the full owner set remain open questions, as the card says."
+ ],
+ "claims": "ab320c430ca63daac65632560f9262d51b2644c0079f2276e44720fc6771b42c",
+ "model": "another model, from --prepare",
+ "at": "2026-12-15T18:01:46Z"
+}
