@@ -1,0 +1,104 @@
+[
+ {
+  "id": "name",
+  "says": "the proxy names itself Eternal Token Auth Manager (ethereum)",
+  "status": "ok",
+  "found": "Eternal Token Auth Manager (ethereum)"
+ },
+ {
+  "id": "ecrecover",
+  "says": "the recovery calls precompile 1 with all gas and looks the recovered address up in mapping slot 0x38",
+  "status": "ok",
+  "found": "present in 9,537 bytes"
+ },
+ {
+  "id": "sel-toc",
+  "says": "the dispatcher matches selector 0x006e1093, transferOrClaim(address,uint256,uint256,uint256,address,uint256,bytes)",
+  "status": "ok",
+  "found": "present in 9,537 bytes"
+ },
+ {
+  "id": "toc-site",
+  "says": "transferOrClaim calls the recovery helper and then the signer require",
+  "status": "ok",
+  "found": "present in 9,537 bytes"
+ },
+ {
+  "id": "second-site",
+  "says": "a second function calls the same recovery helper and signer require",
+  "status": "ok",
+  "found": "present in 9,537 bytes"
+ },
+ {
+  "id": "invalid-signer",
+  "says": "the require reverts with NftManager: invalid signer",
+  "status": "ok",
+  "found": "present in 9,537 bytes"
+ },
+ {
+  "id": "no-1271",
+  "says": "no ERC-1271 selector in the code",
+  "status": "ok",
+  "found": "absent in 9,537 bytes"
+ },
+ {
+  "id": "add-signer",
+  "says": "addSigner reverts unless the caller is the governor in slot 0x33",
+  "status": "ok",
+  "found": "present in 9,537 bytes"
+ },
+ {
+  "id": "delete-signer",
+  "says": "deleteSigner clears the signer's entry in mapping slot 0x38",
+  "status": "ok",
+  "found": "present in 9,537 bytes"
+ },
+ {
+  "id": "sel-add",
+  "says": "addSigner's selector is in the code",
+  "status": "ok",
+  "found": "0xeb12d61e present"
+ },
+ {
+  "id": "sel-delete",
+  "says": "deleteSigner's selector is in the code",
+  "status": "ok",
+  "found": "0x54c4633e present"
+ },
+ {
+  "id": "governor",
+  "says": "the governor is 0x78da3529",
+  "status": "ok",
+  "found": "0x78da352911b6fdea29b12bd44ff28f1d462dd925"
+ },
+ {
+  "id": "governor-eoa",
+  "says": "the governor account has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "signer-listed",
+  "says": "the signer-list entry (mapping slot 0x38) of 0x269bc057 is set",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000001"
+ },
+ {
+  "id": "signer-added",
+  "says": "one AddSigner event names 0x269bc057",
+  "status": "ok",
+  "found": "1 logs in blocks 20,089,003 to 20,090,002, the last in block 20,089,503"
+ },
+ {
+  "id": "signer-code",
+  "says": "the listed signer has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "signer-nonce",
+  "says": "the listed signer has sent no transaction",
+  "status": "ok",
+  "found": "0"
+ }
+]

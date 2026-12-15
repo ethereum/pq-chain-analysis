@@ -1,0 +1,74 @@
+[
+ {
+  "id": "set-empty",
+  "says": "the signer set the claim checks (length at slot 0x70) is empty through the proxy",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "refused",
+  "says": "a well-formed ECDSA signature from a key outside the set is refused by the signer-set check",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted: SignatureChecker: Invalid signature', 'data': '0x08c379a00000000000000000000000000000000000000000000000000)"
+ },
+ {
+  "id": "set-ref",
+  "says": "the implementation passes slot 0x70 as the signer set to its signature check (the only reference to that slot)",
+  "status": "ok",
+  "found": "present in 7,847 bytes"
+ },
+ {
+  "id": "impl-now",
+  "says": "the proxy runs the reward-pool implementation at the block",
+  "status": "ok",
+  "found": "0x0000000000000000000000001bb7b8b572e9ec8f3fa0bc2021861c1159be8d71"
+ },
+ {
+  "id": "impl-deploy",
+  "says": "the proxy ran the same implementation from its deployment block",
+  "status": "ok",
+  "found": "0x0000000000000000000000001bb7b8b572e9ec8f3fa0bc2021861c1159be8d71"
+ },
+ {
+  "id": "born",
+  "says": "the proxy had no code one block before 17,931,879",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "admin-now",
+  "says": "the proxy's upgrade admin is the dead address at the block",
+  "status": "ok",
+  "found": "0x000000000000000000000000000000000000000000000000000000000000dead"
+ },
+ {
+  "id": "admin-deploy",
+  "says": "the upgrade admin has been the dead address since deployment",
+  "status": "ok",
+  "found": "0x000000000000000000000000000000000000000000000000000000000000dead"
+ },
+ {
+  "id": "dead-code",
+  "says": "the dead address holds no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "dead-nonce",
+  "says": "the dead address has never sent a transaction",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "ifadmin",
+  "says": "only the admin reaches the proxy's upgrade functions",
+  "status": "ok",
+  "found": "@openzeppelin/contracts/proxy/transparent/TransparentUpgradeableProxy.sol lines 85-85: if (msg.sender == _getAdmin()) {"
+ },
+ {
+  "id": "inited",
+  "says": "initialize cannot run again",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted: Initializable: contract is already initialized', 'data': '0x08c379a000000000000000000000000000000000000000)"
+ }
+]

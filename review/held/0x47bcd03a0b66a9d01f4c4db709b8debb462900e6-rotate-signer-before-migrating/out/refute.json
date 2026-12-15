@@ -1,0 +1,288 @@
+{
+ "cold_read": {
+  "what_is_wrong": "the signature checker accepts only signatures recovered to its one stored operator; if that account takes real code its signatures stop counting",
+  "how_bad": "INFORMATIONAL notice: breaks only if the operator migrates",
+  "whose_money": "none held ($0); the checker gates calls of contracts the token lists",
+  "what_can_the_team_do": "the owner replaces the operator with setoperators before the operator migrates"
+ },
+ "parts": [
+  {
+   "part": "what-1",
+   "holds": true,
+   "why": "the implementation reads the token at slot 0xc9, requires the caller to be listed (41042d7a), demands one signature per stored operator and compares each recovered address with the operator at the same index",
+   "checks": [
+    "token-slot",
+    "listed",
+    "len-two",
+    "len-none"
+   ]
+  },
+  {
+   "part": "what-2",
+   "holds": true,
+   "why": "operators(1) reverts, so one operator; the only comparison is ecrecover against it, with no code-size or ERC-1271 branch",
+   "checks": [
+    "op-code",
+    "no-1271"
+   ]
+  },
+  {
+   "part": "evidence-1",
+   "holds": true,
+   "why": "ecrecover call and equality against the stored operator are in the bytecode; length mismatch reverts",
+   "checks": [
+    "len-two",
+    "no-1271"
+   ]
+  },
+  {
+   "part": "evidence-2",
+   "holds": true,
+   "why": "one operator with no code; setoperators succeeds from the owner and reverts for others",
+   "checks": [
+    "op-code",
+    "set-owner",
+    "set-other"
+   ]
+  },
+  {
+   "part": "title",
+   "holds": true,
+   "why": "one operator key whose migration stops the check; the owner can rotate it",
+   "checks": [
+    "set-owner"
+   ]
+  },
+  {
+   "part": "justification",
+   "holds": true,
+   "why": "nothing fails with nobody migrating (all gas forwarded); a live EOA owner can replace the operator",
+   "checks": [
+    "ecr-gas",
+    "owner-nonce"
+   ]
+  },
+  {
+   "part": "severity",
+   "holds": true,
+   "why": "a migration notice is INFORMATIONAL; nothing breaks by itself",
+   "checks": [
+    "ecr-gas"
+   ]
+  },
+  {
+   "part": "pattern",
+   "holds": true,
+   "why": "recovered address compared with a stored operator; no direct-call alternative for the signed check: PQ-17",
+   "checks": [
+    "no-1271"
+   ]
+  },
+  {
+   "part": "action",
+   "holds": true,
+   "why": "setoperators is owner-only and works for the live owner",
+   "checks": [
+    "set-owner",
+    "set-other",
+    "owner-nonce"
+   ]
+  },
+  {
+   "part": "whose",
+   "holds": true,
+   "why": "value is $0, whose may stay empty",
+   "checks": [
+    "eth"
+   ]
+  }
+ ],
+ "attempts": {
+  "erc1271": {
+   "result": "tried-holds",
+   "note": "no ERC-1271 selector; the EXTCODESIZE uses are the initializer and the OpenZeppelin upgrade/Address helpers, not the signature path",
+   "checks": [
+    "no-1271"
+   ]
+  },
+  "unused-implementation": {
+   "result": "does-not-apply",
+   "note": "the card is about the proxy, initialized with an owner, an operator and a token, not the implementation"
+  },
+  "key-state": {
+   "result": "tried-holds",
+   "note": "the stored operator is set, has no code, and is the key compared",
+   "checks": [
+    "op-code",
+    "op-nonce",
+    "set-owner"
+   ]
+  },
+  "setter": {
+   "result": "tried-holds",
+   "note": "setoperators succeeds from the owner, a live account, and reverts for others",
+   "checks": [
+    "set-owner",
+    "set-other",
+    "owner-nonce"
+   ]
+  },
+  "path-closed": {
+   "result": "tried-holds",
+   "note": "the token lists a caller and the check runs end to end; the owner can set operators, so not closed for good",
+   "checks": [
+    "listed",
+    "len-two"
+   ]
+  },
+  "direct-path": {
+   "result": "tried-holds",
+   "note": "the check takes only signatures; no function lets the operator approve by a direct call",
+   "checks": [
+    "no-1271"
+   ]
+  },
+  "rechecked-later": {
+   "result": "tried-holds",
+   "note": "the view check stores nothing; the owner alone can replace the operator at any time, voiding any outstanding signature without migrating, so no PQ-15",
+   "checks": [
+    "set-owner"
+   ]
+  },
+  "taken-back": {
+   "result": "does-not-apply",
+   "note": "the card is a notice, not a PQ-15 finding"
+  },
+  "wrong-code": {
+   "result": "tried-holds",
+   "note": "the EIP-1967 slot of this proxy names the implementation whose bytecode the card cites",
+   "checks": [
+    "impl-slot"
+   ]
+  },
+  "value-whose": {
+   "result": "tried-holds",
+   "note": "the proxy holds no ETH; card says $0",
+   "checks": [
+    "eth"
+   ]
+  },
+  "children": {
+   "result": "tried-holds",
+   "note": "the only external calls are the token listing check (staticcall) and the ecrecover precompile; the recovery is here",
+   "checks": [
+    "ecr-gas"
+   ]
+  },
+  "gas": {
+   "result": "does-not-apply",
+   "note": "not a gas finding"
+  },
+  "breaks-by-itself": {
+   "result": "tried-holds",
+   "note": "ecrecover gets all remaining gas, no fixed amount; the operator has no code",
+   "checks": [
+    "ecr-gas",
+    "op-code"
+   ]
+  }
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {
+   "id": "impl-slot",
+   "storage": "0x47bcd03a0b66a9d01f4c4db709b8debb462900e6",
+   "slot": "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc",
+   "is": "0x0000000000000000000000001fb0c4deac032df07021ddcdc0f09740ce53047d",
+   "says": "the proxy runs the implementation whose bytecode was read"
+  },
+  {
+   "id": "no-1271",
+   "bytecode": "0x1fb0c4deac032df07021ddcdc0f09740ce53047d",
+   "has": "1626ba7e",
+   "absent": true,
+   "says": "the ERC-1271 selector is not in the implementation"
+  },
+  {
+   "id": "ecr-gas",
+   "bytecode": "0x1fb0c4deac032df07021ddcdc0f09740ce53047d",
+   "has": "60019060a0016020604051602081039080840390855afa",
+   "says": "ecrecover (address 1) is called with all remaining gas, no fixed amount"
+  },
+  {
+   "id": "len-two",
+   "call": "0x47bcd03a0b66a9d01f4c4db709b8debb462900e6",
+   "data": "0x69a52786000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000001a00000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000c00000000000000000000000000000000000000000000000000000000000000041b552b5ed3495fea1bc0613f107664cde81f4d17f51b8b9afc6bbbad3fb46ef776b650ee4b7fd7a60dd2c2816ddb83b11afbc1cae9e791506e2686de864ad27bb1b000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000041b552b5ed3495fea1bc0613f107664cde81f4d17f51b8b9afc6bbbad3fb46ef776b650ee4b7fd7a60dd2c2816ddb83b11afbc1cae9e791506e2686de864ad27bb1b0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000021234000000000000000000000000000000000000000000000000000000000000",
+   "from": "0x9e611aba892e76ce0daf52f807dce0e34d77f160",
+   "reverts_with": "FluffyOffchain: INVALID SIGNATURES LENGTH",
+   "says": "two signatures for one operator are refused: one signature per stored operator"
+  },
+  {
+   "id": "len-none",
+   "call": "0x47bcd03a0b66a9d01f4c4db709b8debb462900e6",
+   "data": "0x69a5278600000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000060000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000021234000000000000000000000000000000000000000000000000000000000000",
+   "from": "0x9e611aba892e76ce0daf52f807dce0e34d77f160",
+   "reverts_with": "FluffyOffchain: MUST PROVIDE SIGNATURES",
+   "says": "no signatures is refused"
+  },
+  {
+   "id": "token-slot",
+   "storage": "0x47bcd03a0b66a9d01f4c4db709b8debb462900e6",
+   "slot": "0xc9",
+   "is": "0x000000000000000000000000c2a2e9b87b37938d934fd51cfec0c5fd5cb14c31",
+   "says": "the checker consults the FLUFFY TOKEN"
+  },
+  {
+   "id": "listed",
+   "call": "0xc2a2e9b87b37938d934fd51cfec0c5fd5cb14c31",
+   "data": "0x41042d7a0000000000000000000000009e611aba892e76ce0daf52f807dce0e34d77f160",
+   "is": "0x0000000000000000000000000000000000000000000000000000000000000001",
+   "says": "the token lists the caller used in the checks"
+  },
+  {
+   "id": "op-nonce",
+   "nonce": "0x0dba393497f75cc8bfecbfc1df539c5811bc1d7e",
+   "is": 0,
+   "says": "the operator key has never sent a transaction; presumed live"
+  },
+  {
+   "id": "op-code",
+   "code": "0x0dba393497f75cc8bfecbfc1df539c5811bc1d7e",
+   "is": "empty",
+   "says": "the operator account has no code"
+  },
+  {
+   "id": "set-owner",
+   "call": "0x47bcd03a0b66a9d01f4c4db709b8debb462900e6",
+   "data": "0xf8e0788300000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000001000000000000000000000000f39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+   "from": "0x1bf444f9260739ce2de30cd94a4a46ce8b1bef83",
+   "is": "0x",
+   "says": "the owner can replace the operator list"
+  },
+  {
+   "id": "set-other",
+   "call": "0x47bcd03a0b66a9d01f4c4db709b8debb462900e6",
+   "data": "0xf8e0788300000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000001000000000000000000000000f39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+   "from": "0x0dba393497f75cc8bfecbfc1df539c5811bc1d7e",
+   "reverts_with": "Ownable: caller is not the owner",
+   "says": "only the owner can"
+  },
+  {
+   "id": "owner-nonce",
+   "nonce": "0x1bf444f9260739ce2de30cd94a4a46ce8b1bef83",
+   "min": 173,
+   "says": "the owner key is in use"
+  },
+  {
+   "id": "eth",
+   "call": "0xcA11bde05977b3631167028862bE2a173976CA11",
+   "fn": "getEthBalance(address)(uint256)",
+   "args": [
+    "0x47bcd03a0b66a9d01f4c4db709b8debb462900e6"
+   ],
+   "is": "0",
+   "says": "the proxy holds no ETH"
+  }
+ ]
+}

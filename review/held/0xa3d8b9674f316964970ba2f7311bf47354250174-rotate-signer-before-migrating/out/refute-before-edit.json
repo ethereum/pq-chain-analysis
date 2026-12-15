@@ -1,0 +1,305 @@
+{
+ "cold_read": {
+  "what_is_wrong": "The contract pays USDC on orders that an approved sender submits with a signature from a listed oracle key; if that oracle's account takes real code, its signatures stop being accepted.",
+  "how_bad": "A notice (INFORMATIONAL): nothing breaks unless the oracle holder moves its own account to code.",
+  "whose_money": "The card says it holds no USDC or ETH; whose money a future order would pay out is not stated, which is acceptable at $0.",
+  "what_can_the_team_do": "The administrator adds a new oracle key with setOracleAddress and removes the old one before the oracle migrates."
+ },
+ "parts": [
+  {
+   "part": "what-1",
+   "holds": true,
+   "why": "Implementation 0x1e826d60, function 0x1956c245: whenNotPaused (slot 0x65), caller flagged in mapping 0xcc ('only mpc'), recipient non-zero, expiry, hash over the 'FAST' tag, USDC (slot 0xc9), chain id (slot 0xca) and this address, eth-signed-message, ECDSA recover, oracle mapping 0xcd, order id once (mapping 0xcb), then safeTransfer of the token in slot 0xc9, which is USDC.",
+   "checks": [
+    "usdc-slot",
+    "not-paused-gate",
+    "not-paused"
+   ]
+  },
+  {
+   "part": "what-2",
+   "holds": true,
+   "why": "The recovered address is only looked up in mapping 0xcd; no ERC-1271 or code-size branch exists, so an oracle with real code recovers nothing usable; a 7702 delegation still recovers. The oracle has no code and is flagged.",
+   "checks": [
+    "no-1271",
+    "oracle-empty"
+   ]
+  },
+  {
+   "part": "what-3",
+   "holds": true,
+   "why": "The named sender 0x22a8f85e is flagged, has nonce 0 and no code, so it has never called the order function; the proxy holds no USDC or ETH. 'Its approved sender' reads as the only one, which no read can establish (see objections).",
+   "checks": [
+    "sender-nonce0",
+    "sender-nocode"
+   ]
+  },
+  {
+   "part": "evidence-1",
+   "holds": true,
+   "why": "Revert string 'not oracle address' at 0x6f6 after the 0xcd lookup of the ECDSA result.",
+   "checks": []
+  },
+  {
+   "part": "evidence-2",
+   "holds": true,
+   "why": "0x111772c9 = setOracleAddress(address,bool); it requires caller == slot 0xce and writes mapping 0xcd for any address and flag, so it can add and remove.",
+   "checks": [
+    "set-oracle-write",
+    "admin-slot"
+   ]
+  },
+  {
+   "part": "evidence-3",
+   "holds": true,
+   "why": "Storage reads of 0xcd and 0xcc mappings for the two keys, and the two setter logs, match.",
+   "checks": []
+  },
+  {
+   "part": "title",
+   "holds": true,
+   "why": "USDC order contract, oracle keys, replace before migrating: matches the code.",
+   "checks": []
+  },
+  {
+   "part": "justification",
+   "holds": true,
+   "why": "Orders stop for a code-holding oracle; administrator 0x14e5 is live (delegated account, nonce 81) and can add an oracle.",
+   "checks": [
+    "admin-nonce"
+   ]
+  },
+  {
+   "part": "severity",
+   "holds": true,
+   "why": "Breaks only if the oracle holder migrates its account; ecrecover is called with all gas, so the gas change breaks nothing by itself: INFORMATIONAL.",
+   "checks": [
+    "ecrecover-allgas"
+   ]
+  },
+  {
+   "part": "pattern",
+   "holds": true,
+   "why": "PQ-17: a contract trusting a listed key that its holder could move to code; rotation exists.",
+   "checks": []
+  },
+  {
+   "part": "action",
+   "holds": true,
+   "why": "setOracleAddress is admin-only; the administrator (slot 0xce) is 0x14e5, a live account with nonce 81.",
+   "checks": [
+    "admin-slot",
+    "admin-nonce",
+    "set-oracle-write"
+   ]
+  },
+  {
+   "part": "whose",
+   "holds": true,
+   "why": "value.usd is 0 at the block; nothing to attribute.",
+   "checks": []
+  }
+ ],
+ "attempts": {
+  "erc1271": {
+   "result": "tried-holds",
+   "note": "No ERC-1271 selector in the implementation; the only STATICCALL is the ecrecover precompile and the result goes straight to mapping 0xcd.",
+   "checks": [
+    "no-1271"
+   ]
+  },
+  "unused-implementation": {
+   "result": "does-not-apply",
+   "note": "The card is about the proxy 0xa3d8, which holds the state (oracle and sender mappings, USDC slot, administrator) and runs implementation 0x1e826d60 at the block."
+  },
+  "key-state": {
+   "result": "tried-holds",
+   "note": "Oracle 0x3884350c has no code and nonce 0, and is flagged in the mapping the code reads (0xcd); the code compares the recovered address with that mapping.",
+   "checks": [
+    "oracle-empty",
+    "oracle-nonce0"
+   ]
+  },
+  "setter": {
+   "result": "tried-holds",
+   "note": "setOracleAddress writes mapping 0xcd after checking caller == slot 0xce; slot 0xce holds 0x14e5, which has sent 81 transactions.",
+   "checks": [
+    "set-oracle-write",
+    "admin-slot",
+    "admin-nonce"
+   ]
+  },
+  "path-closed": {
+   "result": "tried-holds",
+   "note": "Not paused; the pause is lifted by the administrator; the sender and oracle are flagged and the administrator can add more, so the path is dormant but reopenable, as the card states.",
+   "checks": [
+    "not-paused",
+    "not-paused-gate"
+   ]
+  },
+  "direct-path": {
+   "result": "tried-holds",
+   "note": "The only other value exit, 0x41f4a959(address,address,uint256), is gated by slot 0x97 (the administrator account); a user cannot get an order paid without the oracle signature. The card claims no direct path.",
+   "checks": [
+    "withdraw-gate"
+   ]
+  },
+  "rechecked-later": {
+   "result": "does-not-apply",
+   "note": "The oracle signature is checked once, at submission, by the order function; no other party holds it for a later on-chain check, and the approved sender has never submitted one."
+  },
+  "taken-back": {
+   "result": "does-not-apply",
+   "note": "The card is a notice, not a rated PQ-15 finding."
+  },
+  "wrong-code": {
+   "result": "tried-holds",
+   "note": "The EIP-1967 implementation slot of the proxy at the block is 0x1e826d60, the code the card cites.",
+   "checks": [
+    "impl-slot"
+   ]
+  },
+  "value-whose": {
+   "result": "tried-holds",
+   "note": "The proxy itself holds 0 USDC and 0 ETH (author's checks); no copies.",
+   "checks": [
+    "proxy-usdc0",
+    "proxy-eth0"
+   ]
+  },
+  "children": {
+   "result": "does-not-apply",
+   "note": "The implementation has no CREATE and makes no call other than the ecrecover precompile and USDC (and ETH sends in the admin withdraw)."
+  },
+  "gas": {
+   "result": "does-not-apply",
+   "note": "Not a gas finding; ecrecover is called with all remaining gas.",
+   "checks": [
+    "ecrecover-allgas"
+   ]
+  },
+  "breaks-by-itself": {
+   "result": "tried-holds",
+   "note": "The precompile is called with GAS (all remaining) and the oracle has no code, so under the change alone the path works unchanged.",
+   "checks": [
+    "ecrecover-allgas",
+    "oracle-empty"
+   ]
+  }
+ },
+ "verdict": "unsure",
+ "objections": [
+  "what-3: 'Its approved sender' implies the only approved sender; mappings cannot be enumerated and the node allows log reads of at most 10,000 blocks, so no read shows that no other sender (or oracle) was flagged later. The card should say 'The approved sender 0x22a8f85e' / 'one approved sender' or back the exclusiveness with a check."
+ ],
+ "checks": [
+  {
+   "id": "no-1271",
+   "bytecode": "0x1e826d60876f78331a1c7f3401244a96e761cad6",
+   "has": "1626ba7e",
+   "absent": true,
+   "says": "the ERC-1271 selector is not in the implementation"
+  },
+  {
+   "id": "ecrecover-allgas",
+   "bytecode": "0x1e826d60876f78331a1c7f3401244a96e761cad6",
+   "has": "80840390855afa",
+   "says": "the ecrecover STATICCALL passes all remaining gas"
+  },
+  {
+   "id": "set-oracle-write",
+   "bytecode": "0x1e826d60876f78331a1c7f3401244a96e761cad6",
+   "has": "5b6001600160a01b038216600081815260cd60209081526040918290208054",
+   "says": "setOracleAddress writes the oracle mapping at slot 0xcd for the given address"
+  },
+  {
+   "id": "not-paused-gate",
+   "bytecode": "0x1e826d60876f78331a1c7f3401244a96e761cad6",
+   "has": "5b60655460ff161561084257",
+   "says": "the order function requires the pause flag in slot 0x65 to be clear"
+  },
+  {
+   "id": "withdraw-gate",
+   "bytecode": "0x1e826d60876f78331a1c7f3401244a96e761cad6",
+   "has": "5b6097546001600160a01b0316331461084257",
+   "says": "the withdraw function requires the caller to be the account in slot 0x97"
+  },
+  {
+   "id": "not-paused",
+   "call": "0xa3d8b9674f316964970ba2f7311bf47354250174",
+   "fn": "paused()(bool)",
+   "is": false,
+   "says": "the proxy is not paused"
+  },
+  {
+   "id": "usdc-slot",
+   "call": "0xa3d8b9674f316964970ba2f7311bf47354250174",
+   "fn": "USDC_ADDRESS()(address)",
+   "is": "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48",
+   "says": "the token the order function pays is USDC"
+  },
+  {
+   "id": "admin-slot",
+   "storage": "0xa3d8b9674f316964970ba2f7311bf47354250174",
+   "slot": "0xce",
+   "is": "0x00000000000000000000000014e515f7a72adbb56f3e3f5ea13830e624d37d82",
+   "says": "the administrator that setOracleAddress checks is 0x14e515f7"
+  },
+  {
+   "id": "admin-nonce",
+   "nonce": "0x14e515f7a72adbb56f3e3f5ea13830e624d37d82",
+   "min": 81,
+   "says": "the administrator has sent transactions"
+  },
+  {
+   "id": "oracle-empty",
+   "code": "0x3884350ce7e5f6dc2b2aa57d456f133b59c124a0",
+   "is": "empty",
+   "says": "the oracle account has no code"
+  },
+  {
+   "id": "oracle-nonce0",
+   "nonce": "0x3884350ce7e5f6dc2b2aa57d456f133b59c124a0",
+   "is": 0,
+   "says": "the oracle key has never sent a transaction"
+  },
+  {
+   "id": "sender-nonce0",
+   "nonce": "0x22a8f85edfaa46664ae97c79ff22cf2a1f97216e",
+   "is": 0,
+   "says": "the named approved sender has never sent a transaction"
+  },
+  {
+   "id": "sender-nocode",
+   "code": "0x22a8f85edfaa46664ae97c79ff22cf2a1f97216e",
+   "is": "empty",
+   "says": "the named approved sender has no code, so it cannot have called through a contract"
+  },
+  {
+   "id": "impl-slot",
+   "storage": "0xa3d8b9674f316964970ba2f7311bf47354250174",
+   "slot": "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc",
+   "is": "0x0000000000000000000000001e826d60876f78331a1c7f3401244a96e761cad6",
+   "says": "the proxy runs implementation 0x1e826d60 at the block"
+  },
+  {
+   "id": "proxy-usdc0",
+   "call": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+   "fn": "balanceOf(address)(uint256)",
+   "args": [
+    "0xa3d8b9674f316964970ba2f7311bf47354250174"
+   ],
+   "is": 0,
+   "says": "the proxy holds no USDC"
+  },
+  {
+   "id": "proxy-eth0",
+   "call": "0xca11bde05977b3631167028862be2a173976ca11",
+   "fn": "getEthBalance(address)(uint256)",
+   "args": [
+    "0xa3d8b9674f316964970ba2f7311bf47354250174"
+   ],
+   "is": 0,
+   "says": "the proxy holds no ETH"
+  }
+ ]
+}

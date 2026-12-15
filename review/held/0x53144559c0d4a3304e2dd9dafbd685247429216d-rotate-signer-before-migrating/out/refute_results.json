@@ -1,0 +1,110 @@
+[
+ {
+  "id": "impl-slot",
+  "says": "the proxy's EIP-1967 implementation slot holds 0xe801b59e",
+  "status": "ok",
+  "found": "0x000000000000000000000000e801b59eb9f6dddd58f35772afdd89e499ec5b0a"
+ },
+ {
+  "id": "cur-no-legacy1271",
+  "says": "the running implementation lacks the legacy isValidSignature(bytes,bytes) selector",
+  "status": "ok",
+  "found": "absent in 16,065 bytes"
+ },
+ {
+  "id": "cur-no-sbound",
+  "says": "the running implementation lacks the ECDSA s upper-bound constant",
+  "status": "ok",
+  "found": "absent in 16,065 bytes"
+ },
+ {
+  "id": "cur-no-ethmsg",
+  "says": "the running implementation lacks the eth-signed-message prefix",
+  "status": "ok",
+  "found": "absent in 16,065 bytes"
+ },
+ {
+  "id": "mgr-empty",
+  "says": "the manager has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "mgr-nonce",
+  "says": "the manager sends its own transactions",
+  "status": "ok",
+  "found": "355"
+ },
+ {
+  "id": "exec-onlymgr",
+  "says": "executeTrade, the delegatecall path, is gated by the manager as caller",
+  "status": "ok",
+  "found": "contracts/TreasuryManager.sol lines 260-261: function executeTrade(Trade calldata trade, uint8 dexId) external onlyManager returns (uint256 amountSold, uint256 amoun"
+ },
+ {
+  "id": "td-delegate",
+  "says": "trades delegatecall the TradingModule's implementation",
+  "status": "ok",
+  "found": "contracts/utils/TradeHandler.sol lines 36-37: (bool success, bytes memory result) = nProxy(payable(address(tradingModule))).getImplementation() .delegatecall(abi.enco"
+ },
+ {
+  "id": "tm-addr",
+  "says": "the TradingModule proxy the treasury uses",
+  "status": "ok",
+  "found": "0x594734c7e06c3d483466adbce401c6bd269746c8"
+ },
+ {
+  "id": "tm-impl",
+  "says": "the TradingModule implementation that the delegatecall runs",
+  "status": "ok",
+  "found": "0x179a2d2408bfbc21b72d59c4a74e5010f07dc823"
+ },
+ {
+  "id": "tm-no1271",
+  "says": "the TradingModule implementation lacks the ERC-1271 selector",
+  "status": "ok",
+  "found": "absent in 20,089 bytes"
+ },
+ {
+  "id": "tm-no-legacy1271",
+  "says": "the TradingModule implementation lacks the legacy isValidSignature selector",
+  "status": "ok",
+  "found": "absent in 20,089 bytes"
+ },
+ {
+  "id": "tm-no-sbound",
+  "says": "the TradingModule implementation lacks the ECDSA s upper-bound constant",
+  "status": "ok",
+  "found": "absent in 20,089 bytes"
+ },
+ {
+  "id": "tm-no-ethmsg",
+  "says": "the TradingModule implementation lacks the eth-signed-message prefix",
+  "status": "ok",
+  "found": "absent in 20,089 bytes"
+ },
+ {
+  "id": "old-legacy1271",
+  "says": "the earlier implementation answered legacy isValidSignature(bytes,bytes)",
+  "status": "ok",
+  "found": "present in 13,135 bytes"
+ },
+ {
+  "id": "old-sbound",
+  "says": "the earlier implementation recovered ECDSA signatures",
+  "status": "ok",
+  "found": "present in 13,135 bytes"
+ },
+ {
+  "id": "owner",
+  "says": "the owner who alone can upgrade or set the manager",
+  "status": "ok",
+  "found": "0x02479bfc7dce53a02e26fe7baea45a0852cb0909"
+ },
+ {
+  "id": "owner-code",
+  "says": "the owner is a contract",
+  "status": "ok",
+  "found": "contract, 170 bytes"
+ }
+]

@@ -1,0 +1,116 @@
+[
+ {
+  "id": "only-mpc",
+  "says": "the order function requires the caller to be flagged in the approved-sender mapping",
+  "status": "ok",
+  "found": "present in 6,504 bytes"
+ },
+ {
+  "id": "ecrecover",
+  "says": "the code calls the ecrecover precompile with all remaining gas",
+  "status": "ok",
+  "found": "present in 6,504 bytes"
+ },
+ {
+  "id": "oracle-check",
+  "says": "the recovered address is looked up in the oracle mapping and the order reverts if it is not flagged",
+  "status": "ok",
+  "found": "present in 6,504 bytes"
+ },
+ {
+  "id": "oracle-msg",
+  "says": "the revert reason is 'not oracle address'",
+  "status": "ok",
+  "found": "present in 6,504 bytes"
+ },
+ {
+  "id": "usdc-transfer",
+  "says": "after the checks the code sends the token stored in slot 0xc9 with transfer",
+  "status": "ok",
+  "found": "present in 6,504 bytes"
+ },
+ {
+  "id": "set-oracle",
+  "says": "setOracleAddress checks that the caller is the administrator in slot 0xce before writing the oracle mapping",
+  "status": "ok",
+  "found": "present in 6,504 bytes"
+ },
+ {
+  "id": "set-oracle-sel",
+  "says": "the implementation has setOracleAddress",
+  "status": "ok",
+  "found": "0x111772c9 present"
+ },
+ {
+  "id": "admin",
+  "says": "the administrator at the block is 0x14e515f7",
+  "status": "ok",
+  "found": "0x14e515f7a72adbb56f3e3f5ea13830e624d37d82"
+ },
+ {
+  "id": "admin-live",
+  "says": "the administrator is an account with an EIP-7702 delegation, so it can still send transactions",
+  "status": "ok",
+  "found": "delegation, 23 bytes, delegated to 0x80296ff8d1ed46f8e3c7992664d13b833504c2bb"
+ },
+ {
+  "id": "usdc-zero",
+  "says": "the proxy holds no USDC",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "eth-zero",
+  "says": "the proxy holds no ETH",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "oracle-set",
+  "says": "0x3884350c is flagged in the oracle mapping (slot 0xcd)",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000001"
+ },
+ {
+  "id": "oracle-not-sender",
+  "says": "0x3884350c is not an approved sender (slot 0xcc)",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "sender-set",
+  "says": "0x22a8f85e is flagged in the approved-sender mapping (slot 0xcc)",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000001"
+ },
+ {
+  "id": "sender-not-oracle",
+  "says": "0x22a8f85e is not an oracle (slot 0xcd)",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "oracle-code",
+  "says": "the oracle account has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "sender-nonce",
+  "says": "the approved sender has never sent a transaction",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "oracle-log",
+  "says": "setOracleAddress flagged 0x3884350c at block 18,570,215",
+  "status": "ok",
+  "found": "1 logs in blocks 18,570,000 to 18,570,999, the last in block 18,570,215"
+ },
+ {
+  "id": "sender-log",
+  "says": "the sender setter flagged 0x22a8f85e at block 18,570,214",
+  "status": "ok",
+  "found": "1 logs in blocks 18,570,000 to 18,570,999, the last in block 18,570,214"
+ }
+]

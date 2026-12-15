@@ -678,3 +678,41 @@ at	key	who	step	outcome	detail
 2026-12-15T19:47:25Z	rotate-signer-before-migrating|0xc33f8610941be56fb0d84e25894c0d928cc97dde	reader-125	file	re-rated	findings/contract-c33f8610-rotate-signer-before-migrating.md
 2026-12-15T19:47:25Z	rotate-signer-before-migrating|0xec8978ee9442c56f369f5825bd3c235b790074e6	reader-125	file	re-rated	findings/withdrawalmanager-ec8978ee-rotate-signer-before-migrating.md
 2026-12-15T19:47:25Z	rotate-signer-before-migrating|0xfa14244c3b1995bd359d0ab91238dea6600a3845	reader-125	file	re-rated	findings/eternalstorageproxy-fa14244c-rotate-signer-before-migrating.md
+2026-12-15T19:48:28Z	rotate-signer-before-migrating|0x9eb5d23979c9827e1f4baa119bd54f9af88f3ad3	a-9eb5d239	author	finding	confirmed INFORMATIONAL PQ-17 as marketplace-9eb5d239-rotate-signer-before-migrating
+2026-12-15T19:49:29Z	rotate-signer-before-migrating|0x9a1f43090307034dbfbe2ba20320ce815ff046d4	a-9a1f4309	author	finding	confirmed INFORMATIONAL PQ-17 as keymanager-9a1f4309-rotate-signer-before-migrating
+2026-12-15T19:49:49Z	rotate-signer-before-migrating|0x9eb5d23979c9827e1f4baa119bd54f9af88f3ad3	r-9eb5d239	refuter	agree	
+2026-12-15T19:50:52Z	rotate-signer-before-migrating|0xf2a487ffb95bb9f3e316fb0cc6fc922aca0b587b	a-f2a487ff	author	finding	candidate INFORMATIONAL PQ-17 as contract-f2a487ff-rotate-signer-before-migrating
+2026-12-15T19:51:03Z	rotate-signer-before-migrating|0x9eb5d23979c9827e1f4baa119bd54f9af88f3ad3	reader-125	reader	re-rated	Rated INFORMATIONAL: breaks only if the signer moves its account to code, and the owner can replace it with setSigner; refuter agreed.
+2026-12-15T19:51:27Z	rotate-signer-before-migrating|0xa894659b312ad43ba3e48f36d928fa73da8c83be	a-a894659b	author	not-affected	not-affected
+2026-12-15T19:52:28Z	rotate-signer-before-migrating|0xf2a487ffb95bb9f3e316fb0cc6fc922aca0b587b	a-f2a487ff	author	finding	candidate INFORMATIONAL PQ-17 as contract-f2a487ff-rotate-signer-before-migrating
+2026-12-15T19:53:58Z	rotate-signer-before-migrating|0x9a1f43090307034dbfbe2ba20320ce815ff046d4	r-9a1f4309	refuter	agree	
+2026-12-15T19:54:11Z	rotate-signer-before-migrating|0x9a1f43090307034dbfbe2ba20320ce815ff046d4	reader-125	reader	re-rated	Rated INFORMATIONAL: breaks only if a locksmith moves its account to code, and the owner multisig can add another with addLocksmith; refuter agreed.
+2026-12-15T19:55:07Z	rotate-signer-before-migrating|0xa894659b312ad43ba3e48f36d928fa73da8c83be	r-a894659b	refuter	agree	
+2026-12-15T19:56:08Z	rotate-signer-before-migrating|0xf2a487ffb95bb9f3e316fb0cc6fc922aca0b587b	r-f2a487ff	refuter	agree	
+2026-12-15T19:56:26Z	rotate-signer-before-migrating|0xf2a487ffb95bb9f3e316fb0cc6fc922aca0b587b	reader-125	reader	re-rated	Rated INFORMATIONAL: breaks only if the one listed signer moves its account to code, and the governor can replace it with addSigner/deleteSigner; stays a candidate on unverified code; refuter agreed.
+2026-12-15T19:59:28Z	rotate-signer-before-migrating|0x47bcd03a0b66a9d01f4c4db709b8debb462900e6	reader-125	take		
+2026-12-15T19:59:28Z	rotate-signer-before-migrating|0x53144559c0d4a3304e2dd9dafbd685247429216d	reader-125	take		
+2026-12-15T19:59:28Z	rotate-signer-before-migrating|0xa3d8b9674f316964970ba2f7311bf47354250174	reader-125	take		
+2026-12-15T19:59:28Z	rotate-signer-before-migrating|0xbedbf2d05237af8595039760d14fec731c78ac62	reader-125	take		
+2026-12-15T19:59:46Z	rotate-signer-before-migrating|0xa894659b312ad43ba3e48f36d928fa73da8c83be	r-a894659b-2	refuter	agree	
+2026-12-15T20:00:17Z	rotate-signer-before-migrating|0xa894659b312ad43ba3e48f36d928fa73da8c83be	reader-125	reader	removed	Not affected: the signer set its claim checks is empty and no code can fill it, and the upgrade admin is a dead address. Two refuters agreed.
+2026-12-15T20:03:44Z	rotate-signer-before-migrating|0x53144559c0d4a3304e2dd9dafbd685247429216d	a-53144559	author	not-affected	not-affected
+2026-12-15T20:06:47Z	rotate-signer-before-migrating|0x47bcd03a0b66a9d01f4c4db709b8debb462900e6	a-47bcd03a	author	finding	candidate INFORMATIONAL PQ-17 as contract-47bcd03a-rotate-signer-before-migrating
+2026-12-15T20:07:07Z	rotate-signer-before-migrating|0xa3d8b9674f316964970ba2f7311bf47354250174	a-a3d8b967	author	finding	candidate INFORMATIONAL PQ-17 as contract-a3d8b967-rotate-signer-before-migrating
+2026-12-15T20:07:08Z	rotate-signer-before-migrating|0x53144559c0d4a3304e2dd9dafbd685247429216d	r-53144559	refuter	agree	
+2026-12-15T20:08:03Z	rotate-signer-before-migrating|0xbedbf2d05237af8595039760d14fec731c78ac62	a-bedbf2d0	author	finding	candidate INFORMATIONAL PQ-17 as eternalstorageproxy-bedbf2d0-rotate-signer-before-migrating
+2026-12-15T20:09:43Z	rotate-signer-before-migrating|0xa3d8b9674f316964970ba2f7311bf47354250174	a-a3d8b967	author	finding	candidate INFORMATIONAL PQ-17 as contract-a3d8b967-rotate-signer-before-migrating
+2026-12-15T20:10:48Z	rotate-signer-before-migrating|0x47bcd03a0b66a9d01f4c4db709b8debb462900e6	r-47bcd03a	refuter	agree	
+2026-12-15T20:11:39Z	rotate-signer-before-migrating|0x53144559c0d4a3304e2dd9dafbd685247429216d	r-53144559-2	refuter	agree	
+2026-12-15T20:11:42Z	rotate-signer-before-migrating|0xbedbf2d05237af8595039760d14fec731c78ac62	r-bedbf2d0	refuter	agree	
+2026-12-15T20:12:04Z	rotate-signer-before-migrating|0x53144559c0d4a3304e2dd9dafbd685247429216d	reader-125	reader	removed	Not affected: the code this proxy runs, and the trading module it calls, check no signature; the manager acts by calling. Two refuters agreed.
+2026-12-15T20:12:05Z	rotate-signer-before-migrating|0x47bcd03a0b66a9d01f4c4db709b8debb462900e6	reader-125	reader	re-rated	Rated INFORMATIONAL: breaks only if the operator moves its account to code, and the owner can replace it with setoperators; stays a candidate on unverified code; refuter agreed.
+2026-12-15T20:12:06Z	rotate-signer-before-migrating|0xbedbf2d05237af8595039760d14fec731c78ac62	reader-125	reader	re-rated	Rated INFORMATIONAL, dormant: nothing has been set up here and no validator contract is set, so the signed path does not run today; a dormant notice, not a removal, as the lead ruled for a proxy in this state. Refuter agreed.
+2026-12-15T20:13:02Z	rotate-signer-before-migrating|0x77acf9c55106e20fa41f418e2453cdae7ba62f2f	reader-125	take		
+2026-12-15T20:13:02Z	rotate-signer-before-migrating|0x95d7ae279fb63dbd008747243afb09da3e007c43	reader-125	take		
+2026-12-15T20:16:59Z	rotate-signer-before-migrating|0xa3d8b9674f316964970ba2f7311bf47354250174	r-a3d8b967	refuter	unsure	what-3: 'Its approved sender' implies the only approved sender; mappings cannot be enumerated and the node allows log reads of at most 10,000 blocks, so no read shows that no other sender (or oracle) was flagged later. The card should say 'The approved sender 0x22a8f85e' / 'one approved sender' or back the exclusiveness with a check.
+2026-12-15T20:17:47Z	rotate-signer-before-migrating|0x77acf9c55106e20fa41f418e2453cdae7ba62f2f	a-77acf9c5	author	finding	candidate INFORMATIONAL PQ-17 as contract-77acf9c5-rotate-signer-before-migrating
+2026-12-15T20:21:19Z	rotate-signer-before-migrating|0x95d7ae279fb63dbd008747243afb09da3e007c43	a-95d7ae27	author	finding	candidate INFORMATIONAL PQ-17 as contract-95d7ae27-rotate-signer-before-migrating
+2026-12-15T20:22:24Z	rotate-signer-before-migrating|0xa3d8b9674f316964970ba2f7311bf47354250174	reader-125	author	finding	candidate INFORMATIONAL PQ-17 as contract-a3d8b967-rotate-signer-before-migrating
+2026-12-15T20:22:38Z	rotate-signer-before-migrating|0xa3d8b9674f316964970ba2f7311bf47354250174	reader-125	author	finding	candidate INFORMATIONAL PQ-17 as contract-a3d8b967-rotate-signer-before-migrating
+2026-12-15T20:22:39Z	rotate-signer-before-migrating|0xa3d8b9674f316964970ba2f7311bf47354250174	reader-125	reader	re-rated	Rated INFORMATIONAL: breaks only if an oracle moves its account to code, and the administrator can add another with setOracleAddress; stays a candidate on unverified code. On the refuter's point, the card now names an approved sender rather than the only one.

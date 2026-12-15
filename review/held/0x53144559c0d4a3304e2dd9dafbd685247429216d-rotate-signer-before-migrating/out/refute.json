@@ -1,0 +1,58 @@
+{
+ "cold_read": {
+  "what_is_wrong": "The author proposes removal: the code running at this proxy checks no signature, so nothing breaks when the manager key's account takes code.",
+  "how_bad": "Not affected, if the removal holds.",
+  "whose_money": "The treasury tokens the proxy holds (Notional's own); none is gated by a signature.",
+  "what_can_the_team_do": "Nothing is needed; the owner sets the manager by a direct call."
+ },
+ "parts": [
+  {"part": "disproof", "holds": true, "why": "The running implementation 0xe801b59e and the TradingModule implementation 0x179a2d24 it delegatecalls hold no ERC-1271 selector (either form) and no ECDSA constants; every manager function is a msg.sender check, so the manager key taking code changes nothing", "checks": ["impl-slot", "cur-no-legacy1271", "cur-no-sbound", "tm-impl", "tm-no-sbound", "tm-no-legacy1271", "exec-onlymgr"]},
+  {"part": "what-1", "holds": true, "why": "The EIP-1967 slot and getImplementation both give 0xe801b59e at the block; TreasuryManager.sol has no ecrecover, no isValidSignature; its runtime code holds neither the ERC-1271 selector, the legacy isValidSignature(bytes,bytes) selector 0x20c13b0b, nor the ECDSA s-bound or eth-signed-message constants", "checks": ["impl-slot", "cur-no-legacy1271", "cur-no-sbound", "cur-no-ethmsg"]},
+  {"part": "what-2", "holds": true, "why": "Manager functions use onlyManager (msg.sender == manager, lines 96-99), executeTrade included (lines 260-261); the manager 0x74591541 has no code and has sent 355 transactions, so it calls directly and a caller check keeps working once it has code", "checks": ["mgr-empty", "exec-onlymgr", "mgr-nonce"]},
+  {"part": "what-3", "holds": true, "why": "The earlier implementation 0x1eb506b0 holds the legacy isValidSignature(bytes,bytes) selector and the ECDSA constants, so it did check signatures; it no longer runs here, and only the owner (a contract, 0x02479bfc) can upgrade through _authorizeUpgrade", "checks": ["old-legacy1271", "old-sbound", "owner", "owner-code"]},
+  {"part": "delegatecall-path", "holds": true, "why": "From the reader's note: executeTrade and _buyAndBurnNote delegatecall the TradingModule implementation (TradeHandler.sol lines 36-37). TRADING_MODULE at the proxy is 0x594734c7, whose implementation is 0x179a2d24; that code, which would run in this proxy, holds no ERC-1271 selector (either form) and no ECDSA s-bound or eth-signed-message constant, and the path is reachable only by the manager's direct call", "checks": ["tm-addr", "tm-impl", "td-delegate", "tm-no1271", "tm-no-legacy1271", "tm-no-sbound", "tm-no-ethmsg"]}
+ ],
+ "attempts": {
+  "erc1271": {"result": "tried-holds", "note": "Neither the current implementation nor the TradingModule implementation it delegatecalls holds 0x1626ba7e or the legacy 0x20c13b0b", "checks": ["cur-no-legacy1271", "tm-no1271", "tm-no-legacy1271"]},
+  "unused-implementation": {"result": "does-not-apply", "note": "The address is the proxy that holds the treasury; it is not an implementation"},
+  "key-state": {"result": "tried-holds", "note": "The manager is set, has no code and sends transactions directly; it is checked only as msg.sender", "checks": ["mgr-empty", "mgr-nonce"]},
+  "setter": {"result": "tried-holds", "note": "setManager is onlyOwner and writes manager directly; the owner is a contract at the block", "checks": ["owner", "owner-code"]},
+  "path-closed": {"result": "tried-holds", "note": "The old signature path (legacy isValidSignature in 0x1eb506b0) is gone from the running code; only an owner upgrade, a new code change, could bring one back", "checks": ["impl-slot", "old-legacy1271"]},
+  "direct-path": {"result": "tried-holds", "note": "Every manager act is a direct call gated by msg.sender == manager", "checks": ["exec-onlymgr"]},
+  "rechecked-later": {"result": "does-not-apply", "note": "No signature is stored or checked later by the running code"},
+  "taken-back": {"result": "does-not-apply", "note": "Not a rated signature finding"},
+  "wrong-code": {"result": "tried-holds", "note": "The removal judges 0xe801b59e, the code in the proxy's EIP-1967 slot at the block, plus the TradingModule code it delegatecalls", "checks": ["impl-slot", "tm-impl"]},
+  "value-whose": {"result": "does-not-apply", "note": "A removal states no value"},
+  "children": {"result": "tried-holds", "note": "The one delegatecall goes to the TradingModule implementation 0x179a2d24, which has no signature recovery constants or ERC-1271 selectors; other calls go to Notional, Balancer, sNOTE and strategy vaults by direct calls from this proxy, where it is the caller, not a signer", "checks": ["tm-impl", "tm-no-sbound", "tm-no-legacy1271"]},
+  "gas": {"result": "does-not-apply", "note": "No recovery in the running code, so no gas amount for it"},
+  "breaks-by-itself": {"result": "tried-holds", "note": "No ecrecover in the running code or the delegatecalled TradingModule, so nothing here changes under EIP-8151 alone", "checks": ["cur-no-sbound", "tm-no-sbound"]},
+  "recoveries-seen": {"result": "tried-holds", "note": "The dossier has no scan, window or replay data for this row (built from the node); the running code holds no recovery constants, so no recovery is expected", "checks": ["cur-no-sbound"]},
+  "unnamed-call": {"result": "tried-holds", "note": "The only delegatecall in TreasuryManager is TradeHandler's to the TradingModule implementation, read and checked", "checks": ["td-delegate", "tm-impl", "tm-no-sbound"]},
+  "other-contract": {"result": "tried-holds", "note": "With no isValidSignature in either form, no other contract can ask this one to vouch for a signature; Notional and the vaults authorise it as a caller", "checks": ["cur-no-legacy1271", "tm-no1271"]},
+  "proxies": {"result": "tried-holds", "note": "scan.implementation_of is empty: no proxy in the study's table points at this address, and the dossier lists no copies or dependents"},
+  "disproof-read": {"result": "tried-holds", "note": "Implementation read from the EIP-1967 slot at block 26438999 agrees with getImplementation", "checks": ["impl-slot"]},
+  "reopened": {"result": "tried-holds", "note": "Only the owner contract can upgrade back to signature-checking code; that is a new code change, not a reopening of a path in the running code", "checks": ["owner", "owner-code"]}
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {"id": "impl-slot", "storage": "0x53144559c0d4a3304e2dd9dafbd685247429216d", "slot": "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc", "is": "0x000000000000000000000000e801b59eb9f6dddd58f35772afdd89e499ec5b0a", "says": "the proxy's EIP-1967 implementation slot holds 0xe801b59e"},
+  {"id": "cur-no-legacy1271", "bytecode": "0xe801b59eb9f6dddd58f35772afdd89e499ec5b0a", "has": "20c13b0b", "absent": true, "says": "the running implementation lacks the legacy isValidSignature(bytes,bytes) selector"},
+  {"id": "cur-no-sbound", "bytecode": "0xe801b59eb9f6dddd58f35772afdd89e499ec5b0a", "has": "5d576e7357a4501ddfe92f46681b20a0", "absent": true, "says": "the running implementation lacks the ECDSA s upper-bound constant"},
+  {"id": "cur-no-ethmsg", "bytecode": "0xe801b59eb9f6dddd58f35772afdd89e499ec5b0a", "has": "19457468657265756d", "absent": true, "says": "the running implementation lacks the eth-signed-message prefix"},
+  {"id": "mgr-empty", "code": "0x745915418d8b70f39ce9e61a965cbb0c87f9f7ed", "is": "empty", "says": "the manager has no code"},
+  {"id": "mgr-nonce", "nonce": "0x745915418d8b70f39ce9e61a965cbb0c87f9f7ed", "min": 1, "says": "the manager sends its own transactions"},
+  {"id": "exec-onlymgr", "source": "0xe801b59eb9f6dddd58f35772afdd89e499ec5b0a", "file": "contracts/TreasuryManager.sol", "lines": [260, 261], "has": "external onlyManager returns (uint256 amountSold, uint256 amountBought)", "says": "executeTrade, the delegatecall path, is gated by the manager as caller"},
+  {"id": "td-delegate", "source": "0xe801b59eb9f6dddd58f35772afdd89e499ec5b0a", "file": "contracts/utils/TradeHandler.sol", "lines": [36, 37], "has": "delegatecall(abi.encodeWithSelector(ITradingModule.executeTrade.selector, dexId, trade))", "says": "trades delegatecall the TradingModule's implementation"},
+  {"id": "tm-addr", "call": "0x53144559c0d4a3304e2dd9dafbd685247429216d", "fn": "TRADING_MODULE()(address)", "is": "0x594734c7e06c3d483466adbce401c6bd269746c8", "says": "the TradingModule proxy the treasury uses"},
+  {"id": "tm-impl", "call": "0x594734c7e06c3d483466adbce401c6bd269746c8", "fn": "getImplementation()(address)", "is": "0x179a2d2408bfbc21b72d59c4a74e5010f07dc823", "says": "the TradingModule implementation that the delegatecall runs"},
+  {"id": "tm-no1271", "bytecode": "0x179a2d2408bfbc21b72d59c4a74e5010f07dc823", "has": "1626ba7e", "absent": true, "says": "the TradingModule implementation lacks the ERC-1271 selector"},
+  {"id": "tm-no-legacy1271", "bytecode": "0x179a2d2408bfbc21b72d59c4a74e5010f07dc823", "has": "20c13b0b", "absent": true, "says": "the TradingModule implementation lacks the legacy isValidSignature selector"},
+  {"id": "tm-no-sbound", "bytecode": "0x179a2d2408bfbc21b72d59c4a74e5010f07dc823", "has": "5d576e7357a4501ddfe92f46681b20a0", "absent": true, "says": "the TradingModule implementation lacks the ECDSA s upper-bound constant"},
+  {"id": "tm-no-ethmsg", "bytecode": "0x179a2d2408bfbc21b72d59c4a74e5010f07dc823", "has": "19457468657265756d", "absent": true, "says": "the TradingModule implementation lacks the eth-signed-message prefix"},
+  {"id": "old-legacy1271", "bytecode": "0x1eb506b0b73c12510ab6dbc6897e282c946c83c2", "has": "20c13b0b", "says": "the earlier implementation answered legacy isValidSignature(bytes,bytes)"},
+  {"id": "old-sbound", "bytecode": "0x1eb506b0b73c12510ab6dbc6897e282c946c83c2", "has": "5d576e7357a4501ddfe92f46681b20a0", "says": "the earlier implementation recovered ECDSA signatures"},
+  {"id": "owner", "call": "0x53144559c0d4a3304e2dd9dafbd685247429216d", "fn": "owner()(address)", "is": "0x02479bfc7dce53a02e26fe7baea45a0852cb0909", "says": "the owner who alone can upgrade or set the manager"},
+  {"id": "owner-code", "code": "0x02479bfc7dce53a02e26fe7baea45a0852cb0909", "is": "contract", "says": "the owner is a contract"}
+ ]
+}

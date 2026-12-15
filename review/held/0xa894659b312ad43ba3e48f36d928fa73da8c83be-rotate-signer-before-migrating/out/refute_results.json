@@ -1,0 +1,50 @@
+[
+ {
+  "id": "set-empty",
+  "says": "the signer set's length is zero through the proxy",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "set-ref",
+  "says": "the claim passes slot 0x70 to the signature check routine at 0x115f",
+  "status": "ok",
+  "found": "present in 7,847 bytes"
+ },
+ {
+  "id": "no-1271",
+  "says": "the implementation has no ERC-1271 selector",
+  "status": "ok",
+  "found": "absent in 7,847 bytes"
+ },
+ {
+  "id": "inited-slot",
+  "says": "the proxy is initialized and not initializing",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000001"
+ },
+ {
+  "id": "admin-dead",
+  "says": "the upgrade admin is the dead address",
+  "status": "ok",
+  "found": "0x000000000000000000000000000000000000000000000000000000000000dead"
+ },
+ {
+  "id": "impl-now",
+  "says": "the proxy runs the reward-pool implementation",
+  "status": "ok",
+  "found": "0x0000000000000000000000001bb7b8b572e9ec8f3fa0bc2021861c1159be8d71"
+ },
+ {
+  "id": "init-reverts",
+  "says": "initialize cannot run again",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted: Initializable: contract is already initialized', 'data': '0x08c379a000000000000000000000000000000000000000)"
+ },
+ {
+  "id": "refused",
+  "says": "a signature from a key outside the set is refused",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted: SignatureChecker: Invalid signature', 'data': '0x08c379a00000000000000000000000000000000000000000000000000)"
+ }
+]

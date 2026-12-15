@@ -1,0 +1,12 @@
+{
+ "verdict": "accept",
+ "class": "",
+ "reason": "Bytecode checks show both signed paths require ecrecover to a slot-0x38 signer with no ERC-1271; 0x269bc057 is listed and codeless, and the EOA governor can rotate it",
+ "notes": [
+  "The one-signer claim holds: the governor's nonce was already 7 at block 20,090,002 and is 7 at the block, so no later addSigner was sent.",
+  "The card does not label the path live or dormant; the upgradeable proxy and live governor mean it is not closed for good."
+ ],
+ "claims": "d7f3d296833db8e844eaa5d46d2df6eb23379af61776f939261162b66411247e",
+ "model": "another model, from --prepare",
+ "at": "2026-12-15T19:58:14Z"
+}

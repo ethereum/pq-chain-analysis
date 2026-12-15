@@ -1,0 +1,74 @@
+[
+ {
+  "id": "set-empty",
+  "says": "the signer set the claim checks is empty",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "set-ref",
+  "says": "the claim passes slot 0x70 to the signature check at 0x115f",
+  "status": "ok",
+  "found": "present in 7,847 bytes"
+ },
+ {
+  "id": "no-1271",
+  "says": "the ERC-1271 selector is not in the implementation",
+  "status": "ok",
+  "found": "absent in 7,847 bytes"
+ },
+ {
+  "id": "refused",
+  "says": "a well-formed signature from a key outside the set is refused",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted: SignatureChecker: Invalid signature', 'data': '0x08c379a00000000000000000000000000000000000000000000000000)"
+ },
+ {
+  "id": "init-flag",
+  "says": "the proxy is initialized (version 1, not initializing)",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000001"
+ },
+ {
+  "id": "inited",
+  "says": "initialize cannot run again, even from the owner",
+  "status": "ok",
+  "found": "reverted (eth_call: {'data': '0x08c379a00000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000002e49)"
+ },
+ {
+  "id": "impl-now",
+  "says": "the proxy runs the reward-pool implementation at the block",
+  "status": "ok",
+  "found": "0x0000000000000000000000001bb7b8b572e9ec8f3fa0bc2021861c1159be8d71"
+ },
+ {
+  "id": "impl-deploy",
+  "says": "the same implementation from the deployment block",
+  "status": "ok",
+  "found": "0x0000000000000000000000001bb7b8b572e9ec8f3fa0bc2021861c1159be8d71"
+ },
+ {
+  "id": "admin-now",
+  "says": "the upgrade admin is the dead address",
+  "status": "ok",
+  "found": "0x000000000000000000000000000000000000000000000000000000000000dead"
+ },
+ {
+  "id": "admin-deploy",
+  "says": "the admin was the dead address from deployment",
+  "status": "ok",
+  "found": "0x000000000000000000000000000000000000000000000000000000000000dead"
+ },
+ {
+  "id": "dead-code",
+  "says": "the dead address holds no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "dead-nonce",
+  "says": "the dead address has never sent a transaction",
+  "status": "ok",
+  "found": "0"
+ }
+]

@@ -1,0 +1,12 @@
+{
+ "verdict": "accept",
+ "class": "",
+ "reason": "pay and secondarySale require _verifySignature (Marketplace.sol:253-260) to match _signer, which onlyOwner setSigner (230-232) replaces; owner 0xa2cf\u2026 has no code, nonce 8",
+ "notes": [
+  "Owner no-code and signer nonce 0 read on the node at the block; no ERC-1271, pause or direct path in the source.",
+  "The card's owner-eoa check reads only the nonce; a code check of the owner would back 'an account without code' directly."
+ ],
+ "claims": "143b29831464219e5a583b9f28100bf1586b12ecdcabc7f15f763602ea14d30a",
+ "model": "another model, from --prepare",
+ "at": "2026-12-15T19:52:07Z"
+}

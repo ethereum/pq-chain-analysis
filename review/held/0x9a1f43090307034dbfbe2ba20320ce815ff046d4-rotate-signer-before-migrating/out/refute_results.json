@@ -1,0 +1,98 @@
+[
+ {
+  "id": "k-recover",
+  "says": "transfer recovers the transfer code's signer with ECDSA",
+  "status": "ok",
+  "found": "contracts/KeyManager.sol lines 63-63: address signer = ECDSAUpgradeable.recover(hash, transferCode);"
+ },
+ {
+  "id": "k-gate",
+  "says": "transfer reverts unless the signer is a listed locksmith",
+  "status": "ok",
+  "found": "contracts/KeyManager.sol lines 65-67: if (!locksmiths[signer]) { revert NOT_AUTHORIZED(signer); }"
+ },
+ {
+  "id": "k-lend",
+  "says": "a valid code lends the key to the caller",
+  "status": "ok",
+  "found": "contracts/KeyManager.sol lines 69-69: return IPublicLockForKeyManager(lock).lendKey(owner, msg.sender, token);"
+ },
+ {
+  "id": "k-add",
+  "says": "only the owner adds a locksmith",
+  "status": "ok",
+  "found": "contracts/KeyManager.sol lines 75-77: function addLocksmith(address _locksmith) public onlyOwner { locksmiths[_locksmith] = true; emit LocksmithAdded(_locksmi"
+ },
+ {
+  "id": "k-remove",
+  "says": "only the owner removes a locksmith",
+  "status": "ok",
+  "found": "contracts/KeyManager.sol lines 83-85: function removeLocksmith(address _locksmith) public onlyOwner { locksmiths[_locksmith] = false; emit LocksmithRemoved(_l"
+ },
+ {
+  "id": "oz-ecrecover",
+  "says": "the library recovers with plain ecrecover, no fixed gas",
+  "status": "ok",
+  "found": "@openzeppelin/contracts-upgradeable/utils/cryptography/ECDSAUpgradeable.sol lines 157-157: address signer = ecrecover(hash, v, r, s);"
+ },
+ {
+  "id": "no-1271",
+  "says": "the implementation never calls ERC-1271 isValidSignature",
+  "status": "ok",
+  "found": "absent in 3,128 bytes"
+ },
+ {
+  "id": "team",
+  "says": "the source names Unlock Protocol",
+  "status": "ok",
+  "found": "contracts/KeyManager.sol lines 17-17: /// @custom:security-contact hello@unlock-protocol.com"
+ },
+ {
+  "id": "impl-slot",
+  "says": "the proxy runs implementation 0x1d135f35",
+  "status": "ok",
+  "found": "0x0000000000000000000000001d135f35fbae00f943b893627ee6440658c91ed9"
+ },
+ {
+  "id": "owner",
+  "says": "the owner of the KeyManager",
+  "status": "ok",
+  "found": "0xa39b44c4affbb56b76a1bf1d19eb93a5dfc2eba9"
+ },
+ {
+  "id": "owner-required",
+  "says": "the owner multisig needs 4 confirmations",
+  "status": "ok",
+  "found": "4"
+ },
+ {
+  "id": "ls1",
+  "says": "0x22c0 is a listed locksmith",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "ls1code",
+  "says": "locksmith 0x22c0 has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "ls2",
+  "says": "0x9030 is a listed locksmith",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "ls2code",
+  "says": "locksmith 0x9030 has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "eth0",
+  "says": "the proxy holds no ETH",
+  "status": "ok",
+  "found": "0"
+ }
+]

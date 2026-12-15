@@ -1,0 +1,62 @@
+[
+ {
+  "id": "impl",
+  "says": "the proxy runs the Marketplace implementation",
+  "status": "ok",
+  "found": "0x0000000000000000000000001c919d9155417669d7a55aa7eedfb8529df48e50"
+ },
+ {
+  "id": "no-1271",
+  "says": "the ERC-1271 selector is not in the implementation code",
+  "status": "ok",
+  "found": "absent in 10,088 bytes"
+ },
+ {
+  "id": "verify-line",
+  "says": "a voucher not signed by the stored signer reverts",
+  "status": "ok",
+  "found": "contracts/Marketplace.sol lines 253-260: function _verifySignature(bytes32 voucherHash, bytes calldata signature) internal view { bytes32 digest = _hashTypedData"
+ },
+ {
+  "id": "pay-line",
+  "says": "pay checks the voucher in the same call that moves the payment",
+  "status": "ok",
+  "found": "contracts/Marketplace.sol lines 131-136: function pay(PaymentVoucher calldata voucher, bytes calldata signature) external payable { _verifyNotExpiredVoucher(vouc"
+ },
+ {
+  "id": "setter-line",
+  "says": "the owner replaces the signer",
+  "status": "ok",
+  "found": "contracts/Marketplace.sol lines 230-232: function setSigner(address signer) external onlyOwner { _setSigner(signer); }"
+ },
+ {
+  "id": "signer-set",
+  "says": "a signer is set",
+  "status": "ok",
+  "found": "0xe8ec7f4fec023dab50fe2ddd95610ca3d7df158d"
+ },
+ {
+  "id": "signer-nocode",
+  "says": "the signer account has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "owner-nocode",
+  "says": "the owner is an account without code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "treasury",
+  "says": "the treasury is set, so the paths are open",
+  "status": "ok",
+  "found": "0x94a0a368a665b4d5d7cd13d438bc440cc92366eb"
+ },
+ {
+  "id": "eth-balance",
+  "says": "the proxy holds no ETH",
+  "status": "ok",
+  "found": "0"
+ }
+]

@@ -1,0 +1,50 @@
+[
+ {
+  "id": "verify",
+  "says": "the voucher signer is recovered with ECDSA and must equal the stored _signer, else the call reverts",
+  "status": "ok",
+  "found": "contracts/Marketplace.sol lines 253-260: function _verifySignature(bytes32 voucherHash, bytes calldata signature) internal view { bytes32 digest = _hashTypedData"
+ },
+ {
+  "id": "pay",
+  "says": "pay checks the voucher signature",
+  "status": "ok",
+  "found": "contracts/Marketplace.sol lines 131-136: function pay(PaymentVoucher calldata voucher, bytes calldata signature) external payable { _verifyNotExpiredVoucher(vouc"
+ },
+ {
+  "id": "sale",
+  "says": "secondarySale checks the voucher signature",
+  "status": "ok",
+  "found": "contracts/Marketplace.sol lines 170-178: function secondarySale( SecondarySaleVoucher calldata voucher, bytes calldata signature ) external payable { _verifyNotE"
+ },
+ {
+  "id": "setsigner",
+  "says": "the owner can replace the stored signer",
+  "status": "ok",
+  "found": "contracts/Marketplace.sol lines 230-232: function setSigner(address signer) external onlyOwner { _setSigner(signer); }"
+ },
+ {
+  "id": "signer",
+  "says": "a signer key is set at the block",
+  "status": "ok",
+  "found": "0xe8ec7f4fec023dab50fe2ddd95610ca3d7df158d"
+ },
+ {
+  "id": "signer-eoa",
+  "says": "the signer account has no code today",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "owner",
+  "says": "the owner at the block",
+  "status": "ok",
+  "found": "0xa2cfbb335c44af246c07bfbd888577299749b6f0"
+ },
+ {
+  "id": "owner-eoa",
+  "says": "the owner account has sent transactions, so it is a live key",
+  "status": "ok",
+  "found": "8"
+ }
+]

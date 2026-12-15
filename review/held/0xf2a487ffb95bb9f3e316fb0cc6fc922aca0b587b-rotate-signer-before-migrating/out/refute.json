@@ -1,0 +1,58 @@
+{
+ "cold_read": {
+  "what_is_wrong": "The auth manager accepts its signed requests (transferOrClaim and one more) only from a listed signer recovered by ecrecover; if that signer's account takes real code, it stops counting.",
+  "how_bad": "INFORMATIONAL notice: nothing breaks unless the signer's account takes real code, and the governor can replace the signer first.",
+  "whose_money": "The card shows $0 held and does not say whose money moves through the signed requests; for a notice at $0 this is acceptable but the card does not let a reader say what a stopped signer would block beyond the two requests.",
+  "what_can_the_team_do": "The governor adds a new signer with addSigner and removes the old one with deleteSigner before the signer's account takes code."
+ },
+ "parts": [
+  {"part": "what-1", "holds": true, "why": "Implementation bytecode: transferOrClaim (0x006e1093, entry 0x0237) builds an EIP-712 digest, calls the recovery helper at 0x233e and then the require at 0x217a ('NftManager: invalid signer'); a second function (entry 0x1629, 0x120 bytes of calldata) calls the same helper and require at 0x1713-0x171f. The helper STATICCALLs precompile 1 with all gas and reads mapping slot 0x38 of the recovered address.", "checks": ["ecrecover", "toc-site", "second-site", "invalid-signer"]},
+  {"part": "what-2", "holds": true, "why": "Slot keccak(signer,0x38) is 1 at the block; the signer has no code and nonce 0. The only AddSigner log is at block 20,089,503, sent by the governor at its nonce 6; the governor's nonce is still 7 at the block, so no later addSigner was sent and 0x269bc057 is the only listed signer (the deploy transaction emitted only Upgraded and AdminChanged). No ERC-1271 selector; the code's EXTCODESIZE uses are the initializer guard, an NFT safeTransferFrom and SafeERC20, none on the signer.", "checks": ["signer-listed", "signer-code", "no-1271", "gov-nonce-then", "gov-nonce-now"]},
+  {"part": "what-3", "holds": true, "why": "addSigner (0x14da) and deleteSigner (0x09f1) both revert to 0x01dc unless CALLER equals the governor in slot 0x33; the governor is 0x78da3529, an account with no code that has sent transactions (nonce 7), so it is live.", "checks": ["add-signer", "delete-signer", "governor", "gov-nonce-now"]},
+  {"part": "evidence-1", "holds": true, "why": "The linked implementation bytecode holds the ecrecover call, the slot 0x38 lookup and the governor-gated setters as read above.", "checks": ["ecrecover", "add-signer", "delete-signer"]},
+  {"part": "evidence-2", "holds": true, "why": "Tx 0x90b34438 emitted AddSigner(0x269bc057) from the proxy, sent by the governor; the slot 0x38 entry is still 1 at the block.", "checks": ["signer-listed"]},
+  {"part": "title", "holds": true, "why": "Signers of the auth manager must be replaced before their accounts take code; matches what-1 to what-3.", "checks": []},
+  {"part": "justification", "holds": true, "why": "Breaks only on migration of the signer key (no code today, no fixed gas: the precompile call passes GAS), and the live governor can swap the signer.", "checks": ["ecrecover", "signer-code", "governor"]},
+  {"part": "severity", "holds": true, "why": "A notice: the change breaks nothing by itself here; INFORMATIONAL by the protocol-change rubric.", "checks": []},
+  {"part": "pattern", "holds": true, "why": "PQ-17: a trusted signer key its holder must rotate before migrating; the signer is the operator's own key, checked at submission, and the governor can already void it with deleteSigner without migrating.", "checks": []},
+  {"part": "action", "holds": true, "why": "addSigner(new) then deleteSigner(old) by the governor does exactly the rotation; both selectors dispatch and both are governor-gated.", "checks": ["add-signer", "delete-signer"]},
+  {"part": "whose", "holds": true, "why": "The proxy holds 0 ETH and no priced tokens at the block; value is $0 so whose may stay empty.", "checks": ["eth-zero"]},
+  {"part": "facts", "holds": true, "why": "EIP-1967 admin slot is ProxyAdmin 0x8c5edf4e whose owner is the governor EOA: upgradeable yes.", "checks": ["admin-slot", "admin-owner"]}
+ ],
+ "attempts": {
+  "erc1271": {"result": "tried-holds", "note": "No isValidSignature selector, and no EXTCODESIZE on the recovered signer; the only signer test is the slot 0x38 lookup after the precompile call.", "checks": ["no-1271", "ecrecover"]},
+  "unused-implementation": {"result": "tried-holds", "note": "The card is about the proxy, which is initialized (governor set in slot 0x33, a signer listed), not the implementation.", "checks": ["governor", "signer-listed"]},
+  "key-state": {"result": "tried-holds", "note": "The signer is set in the mapping the require reads, has no code and nonce 0; governor nonce unchanged since the AddSigner transaction shows it is the only signer.", "checks": ["signer-listed", "signer-code", "gov-nonce-then", "gov-nonce-now"]},
+  "setter": {"result": "tried-holds", "note": "addSigner and deleteSigner are gated on the governor in slot 0x33, a live EOA.", "checks": ["add-signer", "delete-signer", "governor", "gov-nonce-now"]},
+  "path-closed": {"result": "tried-holds", "note": "No pause flag guards the two signed entries in the code read; the signer is listed and the governor can add others, so the path is open.", "checks": ["signer-listed", "toc-site"]},
+  "direct-path": {"result": "does-not-apply", "note": "The card claims no direct path; both signed entries call the signer require unconditionally, and a direct path would not change a notice."},
+  "rechecked-later": {"result": "tried-holds", "note": "The signer is the operator's own key and the operator's governor can already void any outstanding signature with deleteSigner, so migrating adds nothing for a holder of a signature.", "checks": ["delete-signer"]},
+  "taken-back": {"result": "does-not-apply", "note": "The card is a notice, not a rated PQ-15 finding."},
+  "wrong-code": {"result": "tried-holds", "note": "The EIP-1967 implementation slot of the proxy names 0x1cd10f5b, whose bytecode the checks read, and the proxy answers name() as Eternal Token Auth Manager (ethereum).", "checks": ["impl-slot", "name"]},
+  "value-whose": {"result": "tried-holds", "note": "0 ETH at the proxy; the card states $0 for this address alone.", "checks": ["eth-zero"]},
+  "children": {"result": "does-not-apply", "note": "The recovery and signer lookup are in this implementation's own code; it deploys nothing (no CREATE in a signer path)."},
+  "gas": {"result": "does-not-apply", "note": "A notice, not a gas finding; the precompile call passes all gas (GAS STATICCALL).", "checks": ["ecrecover"]},
+  "breaks-by-itself": {"result": "tried-holds", "note": "The signer has no code, so the change leaves its recovery intact, and the precompile call forwards all gas, so the higher cost cannot exhaust a fixed budget.", "checks": ["signer-code", "ecrecover"]}
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {"id": "name", "call": "0xf2a487ffb95bb9f3e316fb0cc6fc922aca0b587b", "fn": "name()(string)", "is": "Eternal Token Auth Manager (ethereum)", "says": "the proxy names itself"},
+  {"id": "impl-slot", "storage": "0xf2a487ffb95bb9f3e316fb0cc6fc922aca0b587b", "slot": "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc", "is": "0x0000000000000000000000001cd10f5b654613d48410014e946946794e865ecc", "says": "the proxy runs implementation 0x1cd10f5b"},
+  {"id": "admin-slot", "storage": "0xf2a487ffb95bb9f3e316fb0cc6fc922aca0b587b", "slot": "0xb53127684a568b3173ae13b9f8a6016e243e63b6e8ee1178d6a717850b5d6103", "is": "0x0000000000000000000000008c5edf4e12945b3d4108470873af6c81b732bd6d", "says": "the proxy admin is 0x8c5edf4e"},
+  {"id": "admin-owner", "call": "0x8c5edf4e12945b3d4108470873af6c81b732bd6d", "fn": "owner()(address)", "is": "0x78dA352911b6Fdea29B12bd44Ff28f1d462DD925", "says": "the proxy admin is owned by the governor EOA"},
+  {"id": "ecrecover", "bytecode": "0x1cd10f5b654613d48410014e946946794e865ecc", "has": "60015afa156109bf57516001600160a01b031660009081526038602052604090205460ff169056", "says": "precompile 1 is called with all gas and the recovered address is looked up in mapping slot 0x38"},
+  {"id": "toc-site", "bytecode": "0x1cd10f5b654613d48410014e946946794e865ecc", "has": "5b61233e565b61217a56", "says": "transferOrClaim calls the recovery helper then the signer require"},
+  {"id": "second-site", "bytecode": "0x1cd10f5b654613d48410014e946946794e865ecc", "has": "61233e565b6117209061217a56", "says": "a second function calls the same helper and require"},
+  {"id": "invalid-signer", "bytecode": "0x1cd10f5b654613d48410014e946946794e865ecc", "has": "4e66744d616e616765723a20696e76616c6964207369676e6572", "says": "the require reverts with NftManager: invalid signer"},
+  {"id": "no-1271", "bytecode": "0x1cd10f5b654613d48410014e946946794e865ecc", "has": "1626ba7e", "absent": true, "says": "no ERC-1271 selector in the code"},
+  {"id": "add-signer", "bytecode": "0x1cd10f5b654613d48410014e946946794e865ecc", "has": "5b6033546001600160a01b0390811633036101dc57", "says": "addSigner reverts unless the caller is the governor in slot 0x33"},
+  {"id": "delete-signer", "bytecode": "0x1cd10f5b654613d48410014e946946794e865ecc", "has": "5b808252603860205260408220805460ff19169055", "says": "deleteSigner clears the entry in mapping slot 0x38"},
+  {"id": "governor", "call": "0xf2a487ffb95bb9f3e316fb0cc6fc922aca0b587b", "fn": "governor()(address)", "is": "0x78dA352911b6Fdea29B12bd44Ff28f1d462DD925", "says": "the governor is 0x78da3529"},
+  {"id": "gov-nonce-then", "nonce": "0x78da352911b6fdea29b12bd44ff28f1d462dd925", "is": 7, "at": 20089503, "says": "after the AddSigner transaction the governor had sent 7 transactions"},
+  {"id": "gov-nonce-now", "nonce": "0x78da352911b6fdea29b12bd44ff28f1d462dd925", "is": 7, "says": "the governor has sent no transaction since, so no further addSigner"},
+  {"id": "signer-listed", "storage": "0xf2a487ffb95bb9f3e316fb0cc6fc922aca0b587b", "slot": "0x00afa205fa5171172d40b28e95a5933bb740d056236cd3923d94aa791d49e9c0", "is": "0x0000000000000000000000000000000000000000000000000000000000000001", "says": "0x269bc057 is a listed signer"},
+  {"id": "signer-code", "code": "0x269bc057d349f9cca452a115a7dc962a3f6ef427", "is": "empty", "says": "the listed signer has no code"},
+  {"id": "eth-zero", "call": "0xcA11bde05977b3631167028862bE2a173976CA11", "fn": "getEthBalance(address)(uint256)", "args": ["0xf2a487ffb95bb9f3e316fb0cc6fc922aca0b587b"], "is": "0", "says": "the proxy holds no ETH"}
+ ]
+}

@@ -1,0 +1,56 @@
+{
+ "cold_read": {
+  "what_is_wrong": "The bridge only takes a withdrawal signature from a validator whose own address the signature recovers to; a validator that moves its account to real code could no longer submit one.",
+  "how_bad": "Informational notice: nothing breaks unless a validator migrates, and this bridge has never been set up, so it has no validators today.",
+  "whose_money": "None today: the proxy holds no ETH or priced tokens; what is at stake is the liveness of withdrawals once it is used.",
+  "what_can_the_team_do": "Set the bridge up with validators that can be replaced before relying on it."
+ },
+ "parts": [
+  {"part": "what-1", "holds": true, "why": "ForeignBridge.sol line 520 submitSignature is onlyValidator; line 523 requires msg.sender to equal the address recovered by a plain ecrecover (line 137); the proxy delegates to this code (slot 8, implementation())", "checks": ["impl", "fbsubmit", "fbrecover", "fbecrecover"]},
+  {"part": "what-2", "holds": true, "why": "isInitialized() is false and validatorContract() is zero at the block; ETH balance is 0. The proxy is at version 1 and its only upgrade set this implementation, whose isInitialized flag is written true only by its setup", "checks": ["init", "vc", "eth", "version"]},
+  {"part": "what-3", "holds": true, "why": "line 523 compares the recovered address with msg.sender and there is no other path (no ERC-1271 selector in the code); under the change ecrecover returns nothing for an account with real code, while a delegation still recovers", "checks": ["fbrecover", "no-1271"]},
+  {"part": "evidence-1", "holds": true, "why": "lines 520 and 523 of the verified ForeignBridge source say exactly this", "checks": ["fbsubmit", "fbrecover"]},
+  {"part": "evidence-2", "holds": true, "why": "read through the proxy at the block: isInitialized false, validatorContract zero", "checks": ["init", "vc"]},
+  {"part": "evidence-3", "holds": true, "why": "the transaction calls upgradeTo(1, 0x1fe16413...) on the proxy, block 11,050,945, mined 2020-10-14; version slot is 1", "checks": ["upgtx", "version", "impl"]},
+  {"part": "title", "holds": true, "why": "states the dormancy and the migration consequence for validators; no amounts or codes", "checks": ["init", "fbrecover"]},
+  {"part": "justification", "holds": true, "why": "a notice: breaks only if a validator migrates; no validator contract is set", "checks": ["vc", "init"]},
+  {"part": "severity", "holds": true, "why": "INFORMATIONAL: the loss needs a key holder to move its own account to code; nothing fails with nobody acting (every call to submitSignature reverts today anyway)", "checks": ["submit-reverts"]},
+  {"part": "pattern", "holds": true, "why": "the recovered address must be the caller, who must be in the stored validator set (onlyValidator); the act has no direct-call alternative; a signer set of operators is PQ-17", "checks": ["fbsubmit", "fbrecover"]},
+  {"part": "action", "holds": true, "why": "the proxy owner is a live account (nonce 789) and the bridge is unset; choosing replaceable validators before use is what avoids the lock", "checks": ["ownerlive", "init", "vc"]},
+  {"part": "whose", "holds": true, "why": "value is 0, so whose may stay empty", "checks": ["eth"]},
+  {"part": "facts", "holds": true, "why": "proxy_of is the slot-8 implementation; upgradeable yes via upgradeTo by the upgradeability owner 0x5b878ba9, an account with no code that has sent 789 transactions", "checks": ["impl", "owner", "ownerlive"]}
+ ],
+ "attempts": {
+  "erc1271": {"result": "tried-holds", "note": "submitSignature has one check, msg.sender == ecrecover result; the ERC-1271 selector is absent from the implementation code", "checks": ["no-1271", "fbrecover"]},
+  "unused-implementation": {"result": "tried-holds", "note": "this address is the proxy users call, not the implementation; its setup was never done, which the lead rules a dormant notice, and the card states the dormancy", "checks": ["impl", "init"]},
+  "key-state": {"result": "tried-holds", "note": "no validator key exists yet; the card says so plainly and speaks of future validators", "checks": ["vc"]},
+  "setter": {"result": "tried-holds", "note": "the card names no function; the proxy owner who can upgrade is a live account with no code", "checks": ["owner", "ownerlive"]},
+  "path-closed": {"result": "tried-holds", "note": "the path is dormant, not closed for good: the proxy has a live upgradeability owner and the bridge is not set up", "checks": ["ownerlive", "init"]},
+  "direct-path": {"result": "tried-holds", "note": "no unsigned way to submit a withdrawal signature; deposit() is a different act (relaying deposits)", "checks": ["fbsubmit", "fbrecover"]},
+  "rechecked-later": {"result": "does-not-apply", "note": "the signature is checked in the same call its signer submits; nobody else holds or acted on a signature here, and none exist (never set up)"},
+  "taken-back": {"result": "does-not-apply", "note": "a notice, not a rated PQ-15 finding"},
+  "wrong-code": {"result": "tried-holds", "note": "implementation() and slot 8 both name 0x1fe16413, whose verified source is the one cited", "checks": ["impl", "slot8"]},
+  "value-whose": {"result": "tried-holds", "note": "the proxy holds 0 ETH and $0 priced tokens; no copies", "checks": ["eth"]},
+  "children": {"result": "tried-holds", "note": "the recovery is in the implementation itself (line 137), called from line 523", "checks": ["fbecrecover"]},
+  "gas": {"result": "does-not-apply", "note": "a notice, not a gas finding; the ecrecover is a plain Solidity call with no fixed gas"},
+  "breaks-by-itself": {"result": "tried-holds", "note": "nothing works today to break: submitSignature reverts at the block for want of a validator contract, and no fixed gas is in the path", "checks": ["submit-reverts", "vc"]}
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {"id": "impl", "call": "0xbedbf2d05237af8595039760d14fec731c78ac62", "fn": "implementation()(address)", "is": "0x1fe164132a01281d2261e77f5f603c04b78f5359", "says": "the proxy runs ForeignBridge 0x1fe16413"},
+  {"id": "slot8", "storage": "0xbedbf2d05237af8595039760d14fec731c78ac62", "slot": "0x8", "is": "0x0000000000000000000000001fe164132a01281d2261e77f5f603c04b78f5359", "says": "the implementation slot holds ForeignBridge"},
+  {"id": "version", "storage": "0xbedbf2d05237af8595039760d14fec731c78ac62", "slot": "0x7", "is": "0x0000000000000000000000000000000000000000000000000000000000000001", "says": "one upgrade"},
+  {"id": "upgtx", "tx": "0xfdd5fb104582e0d11e2abedcbbbe8aaa34d0420e1da482b0067154ecff74f172", "to": "0xbedbf2d05237af8595039760d14fec731c78ac62", "ok": true, "says": "the upgrade to ForeignBridge succeeded"},
+  {"id": "init", "call": "0xbedbf2d05237af8595039760d14fec731c78ac62", "fn": "isInitialized()(bool)", "is": false, "says": "never set up"},
+  {"id": "vc", "call": "0xbedbf2d05237af8595039760d14fec731c78ac62", "fn": "validatorContract()(address)", "is": "0x0000000000000000000000000000000000000000", "says": "no validator contract"},
+  {"id": "eth", "call": "0xca11bde05977b3631167028862be2a173976ca11", "fn": "getEthBalance(address)(uint256)", "args": ["0xbedbf2d05237af8595039760d14fec731c78ac62"], "is": 0, "says": "the proxy holds no ETH"},
+  {"id": "owner", "call": "0xbedbf2d05237af8595039760d14fec731c78ac62", "fn": "upgradeabilityOwner()(address)", "is": "0x5b878ba97bae92fc0aa6133edbf2f58d52350d65", "says": "the upgradeability owner"},
+  {"id": "ownerlive", "nonce": "0x5b878ba97bae92fc0aa6133edbf2f58d52350d65", "min": 789, "says": "the owner has sent transactions"},
+  {"id": "fbsubmit", "source": "0x1fe164132a01281d2261e77f5f603c04b78f5359", "file": "ForeignBridge.sol", "line": 520, "has": "function submitSignature(bytes signature, bytes message) external onlyValidator {", "says": "validators submit withdrawal signatures"},
+  {"id": "fbrecover", "source": "0x1fe164132a01281d2261e77f5f603c04b78f5359", "file": "ForeignBridge.sol", "line": 523, "has": "require(msg.sender == Message.recoverAddressFromSignedMessage(signature, message));", "says": "the signature must recover to the sender"},
+  {"id": "fbecrecover", "source": "0x1fe164132a01281d2261e77f5f603c04b78f5359", "file": "ForeignBridge.sol", "line": 137, "has": "return ecrecover(hashMessage(message), uint8(v), r, s);", "says": "plain ecrecover"},
+  {"id": "no-1271", "bytecode": "0x1fe164132a01281d2261e77f5f603c04b78f5359", "has": "1626ba7e", "absent": true, "says": "no ERC-1271 selector in the implementation"},
+  {"id": "submit-reverts", "call": "0xbedbf2d05237af8595039760d14fec731c78ac62", "fn": "submitSignature(bytes,bytes)()", "args": ["0x", "0x"], "reverts": true, "says": "submitSignature reverts at the block"}
+ ]
+}

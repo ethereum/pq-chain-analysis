@@ -1,0 +1,38 @@
+{
+ "verdict": "finding",
+ "pattern": "PQ-17",
+ "issue": "rotate-signer-before-migrating",
+ "severity": "INFORMATIONAL",
+ "impact": "liveness",
+ "evidence_level": "source",
+ "title": "Marketplace payments stop if its voucher signer moves to real code",
+ "justification": {"text": "Breaks only if the voucher signer moves its account to real code; the owner can set a new signer first.", "checks": ["verify", "setsigner", "owner", "owner-eoa"]},
+ "whose": null,
+ "action": {"text": "Set a new voucher signer with setSigner before moving the current signer's account to real code.", "checks": ["setsigner", "owner", "owner-eoa"]},
+ "what": [
+  {"text": "This marketplace takes payments and secondary name sales only with a voucher that one stored signer key signs with ECDSA.", "checks": ["pay", "sale", "verify", "signer"]},
+  {"text": "If that signer's account moves to real code, every voucher is refused until the owner sets a new signer; an EIP-7702 delegation keeps working.", "checks": ["verify", "setsigner"]}
+ ],
+ "evidence": [
+  {"text": "[_verifySignature](https://etherscan.io/address/0x1c919d9155417669d7a55aa7eedfb8529df48e50#code) recovers the voucher signer with ECDSA and reverts unless it equals the stored signer.", "checks": ["verify"]},
+  {"text": "[setSigner](https://etherscan.io/address/0x1c919d9155417669d7a55aa7eedfb8529df48e50#code) lets the owner, an account without code, replace the signer.", "checks": ["setsigner", "owner", "owner-eoa"]}
+ ],
+ "mechanism": "pay (Marketplace.sol lines 131-136) and secondarySale (lines 170-178) call _verifySignature on the EIP-712 hash of the voucher. _verifySignature (lines 253-260) recovers the signer with ECDSAUpgradeable.recover, which calls ecrecover, and reverts with InvalidSigner unless it equals the stored _signer. Both functions also require msg.sender to equal voucher.buyer. setSigner (lines 230-232) is onlyOwner and writes _signer; the owner 0xa2cfbb335c44af246c07bfbd888577299749b6f0 has no code and nonce 8 at the block. The signer 0xe8ec7f4fec023dab50fe2ddd95610ca3d7df158d has no code and nonce 0: it signs off chain. The proxy is UUPS; _authorizeUpgrade is onlyOwner (line 251).",
+ "ruled_out": [
+  "an ERC-1271 path for a signer with code: _verifySignature has none (lines 253-260).",
+  "a direct path without a voucher: pay and secondarySale are the only payment functions and both check the signature.",
+  "a signature another party holds and loses by (PQ-15): a buyer holding a voucher pays nothing until its own call succeeds, so a refused voucher reverts without loss.",
+  "a fixed gas amount: the recovery is a plain ecrecover through the OpenZeppelin library with all gas forwarded."
+ ],
+ "questions": [],
+ "checks": [
+  {"id": "verify", "source": "0x1c919d9155417669d7a55aa7eedfb8529df48e50", "file": "contracts/Marketplace.sol", "lines": [253, 260], "has": "address signatureSigner = digest.recover(signature);", "says": "the voucher signer is recovered with ECDSA and must equal the stored _signer, else the call reverts"},
+  {"id": "pay", "source": "0x1c919d9155417669d7a55aa7eedfb8529df48e50", "file": "contracts/Marketplace.sol", "lines": [131, 136], "has": "_verifySignature(_hash(voucher), signature);", "says": "pay checks the voucher signature"},
+  {"id": "sale", "source": "0x1c919d9155417669d7a55aa7eedfb8529df48e50", "file": "contracts/Marketplace.sol", "lines": [170, 178], "has": "_verifySignature(_hash(voucher), signature);", "says": "secondarySale checks the voucher signature"},
+  {"id": "setsigner", "source": "0x1c919d9155417669d7a55aa7eedfb8529df48e50", "file": "contracts/Marketplace.sol", "lines": [230, 232], "has": "function setSigner(address signer) external onlyOwner {", "says": "the owner can replace the stored signer"},
+  {"id": "signer", "call": "0x9eb5d23979c9827e1f4baa119bd54f9af88f3ad3", "fn": "getSigner()(address)", "is": "0xe8ec7f4fec023dab50fe2ddd95610ca3d7df158d", "says": "a signer key is set at the block"},
+  {"id": "signer-eoa", "code": "0xe8ec7f4fec023dab50fe2ddd95610ca3d7df158d", "is": "empty", "says": "the signer account has no code today"},
+  {"id": "owner", "call": "0x9eb5d23979c9827e1f4baa119bd54f9af88f3ad3", "fn": "owner()(address)", "is": "0xa2cfbb335c44af246c07bfbd888577299749b6f0", "says": "the owner at the block"},
+  {"id": "owner-eoa", "nonce": "0xa2cfbb335c44af246c07bfbd888577299749b6f0", "min": 1, "says": "the owner account has sent transactions, so it is a live key"}
+ ]
+}
