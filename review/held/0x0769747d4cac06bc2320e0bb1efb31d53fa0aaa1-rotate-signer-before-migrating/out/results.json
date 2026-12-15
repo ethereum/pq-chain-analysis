@@ -1,0 +1,80 @@
+[
+ {
+  "id": "name",
+  "says": "the contract is named MoverNFT1v2",
+  "status": "ok",
+  "found": "MoverNFT1v2.sol lines 2247-2247: contract MoverNFT1v2 is Initializable, ContextUpgradeable, AccessControlEnumerableUpgradeable, ERC721EnumerableUpgradeab"
+ },
+ {
+  "id": "claim",
+  "says": "claimNFTToAddress takes a receiver and a signature",
+  "status": "ok",
+  "found": "MoverNFT1v2.sol lines 2379-2379: function claimNFTToAddress(address receiver, bytes memory sig) public {"
+ },
+ {
+  "id": "ecdsa",
+  "says": "the recovered signer must equal the stored key",
+  "status": "ok",
+  "found": "MoverNFT1v2.sol lines 2383-2385: bytes32 message = prefixed(keccak256(abi.encodePacked(receiver))); address signer = recoverSigner(message, sig); require"
+ },
+ {
+  "id": "recover",
+  "says": "the recovery function returns ecrecover's result",
+  "status": "ok",
+  "found": "MoverNFT1v2.sol lines 2459-2476: function recoverSigner(bytes32 message, bytes memory sig) internal pure returns (address) { uint8 v; bytes32 r; bytes32 "
+ },
+ {
+  "id": "init",
+  "says": "initialize stores the key",
+  "status": "ok",
+  "found": "MoverNFT1v2.sol lines 2253-2256: function initialize(string memory name, string memory symbol, string memory baseTokenURI, address custodian, address erc"
+ },
+ {
+  "id": "upgrade",
+  "says": "the proxy's upgradeTo is for the admin",
+  "status": "ok",
+  "found": "AdminUpgradeabilityProxy.sol lines 405-405: function upgradeTo(address newImplementation) external ifAdmin {"
+ },
+ {
+  "id": "implslot",
+  "says": "the implementation slot holds the implementation address",
+  "status": "ok",
+  "found": "0x000000000000000000000000cf55b32955abece275cd67406e1da6815b33da71"
+ },
+ {
+  "id": "adminslot",
+  "says": "the admin slot holds the admin address",
+  "status": "ok",
+  "found": "0x0000000000000000000000009d2efa062ab5b3cef05ec569fa5f6d8044c03466"
+ },
+ {
+  "id": "key",
+  "says": "the storage slot holding the stored key reads this address",
+  "status": "ok",
+  "found": "0x0000000000000000000000004c18d1af4261dbb9e497e3dd883024e5eb51272b"
+ },
+ {
+  "id": "keycode",
+  "says": "the stored key's account holds no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "keynonce",
+  "says": "the stored key's account has sent transactions",
+  "status": "ok",
+  "found": "1102"
+ },
+ {
+  "id": "limit",
+  "says": "the claim limit",
+  "status": "ok",
+  "found": "5341"
+ },
+ {
+  "id": "claimed",
+  "says": "the claims so far",
+  "status": "ok",
+  "found": "75"
+ }
+]
