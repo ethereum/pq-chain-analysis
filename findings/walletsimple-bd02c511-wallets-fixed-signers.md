@@ -2,7 +2,7 @@
 id: walletsimple-bd02c511-wallets-fixed-signers
 format: 2
 title: "BitGo-style wallet locks its funds if all three signers move to real code"
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: "A migrated signer still approves by calling directly; funds lock only once all three signers have real code."
 category: migration-notice
@@ -53,6 +53,7 @@ checks:
   - evidence-1
   - justification
   - what
+  - whose
 - id: ecdsa
   source: '0xbd02c51150a4ab6ce97b9de2025644594f3e75b8'
   file: WalletSimple.sol
@@ -134,6 +135,16 @@ checks:
   says: "signer 3 has no code"
   for:
   - what
+- id: eth
+  call: '0xca11bde05977b3631167028862be2a173976ca11'
+  fn: getEthBalance(address)(uint256)
+  args:
+  - '0xbd02c51150a4ab6ce97b9de2025644594f3e75b8'
+  is: '41863249672343938052200'
+  says: 'the wallet holds 41,863.25 ETH'
+  for:
+  - what
+  - whose
 - id: no-1271
   bytecode: '0xbd02c51150a4ab6ce97b9de2025644594f3e75b8'
   has: 1626ba7e
@@ -147,7 +158,13 @@ sources:
   date: 2026-12-14
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a276df-d452-771e-bde1-4696fb9d7fed, DeepSeek"
+  date: 2026-12-15
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: 0xbd02c51150a4ab6ce97b9de2025644594f3e75b8 runs WalletSimple with its three signers fixed in the constructor (signers(0..2) return them, there is no fourth, none has code and no function changes them) and holds 41,863.25 ETH; a payout needs a signer as caller and a second signer's ecrecover signature, so it locks only once all three signers take real code. PQ-17 and INFORMATIONAL fit a migration notice, and the card for this address under PQ-12 is a different issue."
+  claims: "df6b71a60e252f80b29cdaa8e53f69dbbb577db5084346f31e64fa1779866f35"
 related: []
 ---
 
@@ -181,3 +198,4 @@ sendMultiSig and sendMultiSigToken (lines 121-176) carry onlySigner (lines 85-88
 
 - 2026-12-14: scaffolded by tools/new_finding.py at block 26606609.
 - 2026-12-14: found by a gap check of BitGo-style wallets that carry a quantum-exposure card and no EIP-8151 card; two readings of the verified source (one model family) agreed.
+- 2026-12-15: reviewed and confirmed by a second reader of another model family, from the prepared evidence; every check re-run at the block.

@@ -2,7 +2,7 @@
 id: walletsimple-367c42a6-wallets-fixed-signers
 format: 2
 title: "BitGo-style wallet clone locks its funds if all three signers move to real code"
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: "A migrated signer still approves by calling directly; funds lock only once all three signers have real code."
 category: migration-notice
@@ -51,6 +51,7 @@ checks:
   - evidence-1
   - justification
   - what
+  - whose
 - id: ecdsa
   source: '0xe8e847cf573fc8ed75621660a36affd18c543d7e'
   file: FlattenedWalletSimple.sol
@@ -111,6 +112,72 @@ checks:
   - evidence-2
   - justification
   - what
+- id: signer-1
+  call: '0x367c42a6f261ec54ffbecf5f41c226be12a3dca0'
+  fn: isSigner(address)(bool)
+  args:
+  - '0x9d9d15cce83601f5e03ddc94dc00961a0d279c57'
+  is: true
+  says: signer 1 of the three that init stored
+  for:
+  - action
+  - what
+- id: s1-code
+  code: '0x9d9d15cce83601f5e03ddc94dc00961a0d279c57'
+  is: empty
+  says: signer 1 has no code at the block
+  for:
+  - what
+- id: signer-2
+  call: '0x367c42a6f261ec54ffbecf5f41c226be12a3dca0'
+  fn: isSigner(address)(bool)
+  args:
+  - '0x0e4d24afbdc8d7286a94eebc70732071b0ad75bb'
+  is: true
+  says: signer 2 of the three that init stored
+  for:
+  - action
+  - what
+- id: s2-code
+  code: '0x0e4d24afbdc8d7286a94eebc70732071b0ad75bb'
+  is: empty
+  says: signer 2 has no code at the block
+  for:
+  - what
+- id: signer-3
+  call: '0x367c42a6f261ec54ffbecf5f41c226be12a3dca0'
+  fn: isSigner(address)(bool)
+  args:
+  - '0xc08fb884576cc89957e9058ef11587c468c2952f'
+  is: true
+  says: signer 3 of the three that init stored
+  for:
+  - action
+  - what
+- id: s3-code
+  code: '0xc08fb884576cc89957e9058ef11587c468c2952f'
+  is: empty
+  says: signer 3 has no code at the block
+  for:
+  - what
+- id: eth
+  call: '0xca11bde05977b3631167028862be2a173976ca11'
+  fn: getEthBalance(address)(uint256)
+  args:
+  - '0x367c42a6f261ec54ffbecf5f41c226be12a3dca0'
+  is: '2223619548221000000000'
+  says: 'the wallet holds 2,223.62 ETH'
+  for:
+  - what
+  - whose
+- id: creation
+  tx: '0x5ee2f2330e2988daa3e21cd1c1f60f3102782482fb74b97528e0a91f4062bf8a'
+  to: '0x9a0d63911620f7fc15c3c020edbe4d7267ea3e4d'
+  ok: true
+  says: the creation transaction called the factory that made this clone
+  for:
+  - evidence-3
+  - what
 - id: no-1271
   bytecode: '0xe8e847cf573fc8ed75621660a36affd18c543d7e'
   has: 1626ba7e
@@ -124,7 +191,13 @@ sources:
   date: 2026-12-14
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a276df-d452-771e-bde1-4696fb9d7fed, DeepSeek"
+  date: 2026-12-15
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: 0x367c42a6f261ec54ffbecf5f41c226be12a3dca0 is a 45-byte clone of WalletSimple 0xe8e847cf573fc8ed75621660a36affd18c543d7e and holds 2,223.62 ETH; only a signer can call its transfers and a second signer must be recovered with ecrecover, init stored exactly three signers (isSigner true for each, none with code) and cannot run again, so it locks only once all three signers take real code. PQ-17 and INFORMATIONAL fit a migration notice, and the card for this address under PQ-12 is a different issue."
+  claims: "78c38397b0268be83ec4b4bef2587d34bd37df371ad9e6dc0425831a36ac43b7"
 related: []
 ---
 
@@ -136,6 +209,7 @@ This BitGo-style wallet clone pays out when one of three fixed signers calls dir
 
 - [The wallet code](https://etherscan.io/address/0xe8e847cf573fc8ed75621660a36affd18c543d7e#code) requires the caller to be a signer, recovers a second, different signer with ecrecover, and has no ERC-1271 path.
 - [This wallet](https://etherscan.io/address/0x367c42a6f261ec54ffbecf5f41c226be12a3dca0#code) runs that code and refuses a second init, so its three signers cannot change.
+- [The creation transaction](https://etherscan.io/tx/0x5ee2f2330e2988daa3e21cd1c1f60f3102782482fb74b97528e0a91f4062bf8a) passed the three signers to the factory's createWallet, which calls init with them.
 
 ## Reviewer notes
 
@@ -155,9 +229,10 @@ EIP-1167 clone of the verified WalletSimple at 0xe8e847cf573fc8ed75621660a36affd
 - Ruled out: a signer replacement: init is the only writer of the signer mapping and reverts 'Contract already initialized'.
 - Ruled out: an ERC-1271 path for a signer with code: no isValidSignature selector in the wallet code.
 - Ruled out: a payout without a recovered signature: batchTransfer is internal; every transfer function runs verifyMultiSig.
-- Not established: which three signers init stored; the mapping cannot be enumerated, so whether any signer already has code is not read.
+- The three signers: read from the createWallet calldata of the creation transaction, which the factory passes to init; isSigner answers true for each, and none has code at the block.
 
 ### History
 
 - 2026-12-14: scaffolded by tools/new_finding.py at block 26606609.
 - 2026-12-14: found by a gap check of BitGo-style wallets that carry a quantum-exposure card and no EIP-8151 card; two readings of the verified source (one model family) agreed.
+- 2026-12-15: reviewed and confirmed by a second reader of another model family, from the prepared evidence; every check re-run at the block.
