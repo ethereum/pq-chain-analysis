@@ -887,6 +887,3 @@ at	key	who	step	outcome	detail
 2026-12-15T08:46:01Z	signed-shortcut-lost|0x6cfd58c2503fc46c1c4e97678a740d70c90ca808	reader-90	file	kept	findings/contract-6cfd58c2-signed-shortcut-lost.md
 2026-12-15T08:46:01Z	signed-shortcut-lost|0xc945b6ef209d097ea823e3377b24bd9291367409	reader-90	file	kept	findings/syrupbar-c945b6ef-signed-shortcut-lost.md
 2026-12-15T08:46:01Z	signed-shortcut-lost|0xf057d77ba8ca6dc51427c1dfd66ddba0664fed54	reader-90	file	kept	findings/vegetadelegator-f057d77b-signed-shortcut-lost.md
-2026-12-15T08:59:34Z	signed-shortcut-lost|0x52f0e40a026b490af5c2b64e552b7d11b2a93cde	r-52f0e40a-4	refuter	agree	disproof: the clause 'before the signature is used' reads stronger than the reads show: the owner is read before the recovery, but the InvalidPosition refusal itself sits in the order validation after the recovery and after the position manager's permit; the removal's conclusion is unchanged, so the clause should just say the contract refuses an owner whose account holds code.
-2026-12-15T09:00:39Z	signed-shortcut-lost|0x52f0e40a026b490af5c2b64e552b7d11b2a93cde	r-52f0e40a-5	refuter	agree	
-2026-12-15T09:25:40Z	signed-shortcut-lost|0x52f0e40a026b490af5c2b64e552b7d11b2a93cde	reader-90	file	removed	triage/eip-8151-signed-shortcut-lost.md
