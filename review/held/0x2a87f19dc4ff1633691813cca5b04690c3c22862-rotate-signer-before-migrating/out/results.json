@@ -1,0 +1,170 @@
+[
+ {
+  "id": "buy",
+  "says": "buy checks the permit signature against the ADMIN_ROLE unique role account",
+  "status": "ok",
+  "found": "contracts/art-token/ArtToken.sol lines 109-109: _requireValidSignature(uniqueRoleAccount(ADMIN_ROLE), structHash, params.deadline, params.signature);"
+ },
+ {
+  "id": "recover",
+  "says": "the signature is recovered with ECDSA and must equal the signer",
+  "status": "ok",
+  "found": "contracts/utils/EIP712.sol lines 59-62: address recovered = ECDSA.recover(digest, signature); if (recovered != signer) { revert EIP712InvalidSignature();"
+ },
+ {
+  "id": "ecrecover",
+  "says": "the signer is recovered with the ecrecover precompile, and an empty result is an invalid signature",
+  "status": "ok",
+  "found": "@openzeppelin/contracts/utils/cryptography/ECDSA.sol lines 142-145: address signer = ecrecover(hash, v, r, s); if (signer == address(0)) { return (address(0), RecoverError.InvalidSignature"
+ },
+ {
+  "id": "invalid",
+  "says": "an invalid recovery reverts the call",
+  "status": "ok",
+  "found": "@openzeppelin/contracts/utils/cryptography/ECDSA.sol lines 166-167: } else if (error == RecoverError.InvalidSignature) { revert ECDSAInvalidSignature();"
+ },
+ {
+  "id": "stored",
+  "says": "the signer is read from the stored unique role mapping",
+  "status": "ok",
+  "found": "contracts/utils/role-system/RoleSystem.sol lines 115-115: account = $._uniqueRoles[uniqueRole];"
+ },
+ {
+  "id": "role-storage",
+  "says": "the unique role account is kept in contract storage",
+  "status": "ok",
+  "found": "contracts/utils/role-system/RoleSystemStorage.sol lines 18-18: mapping(bytes32 role => address account) _uniqueRoles;"
+ },
+ {
+  "id": "unset-revert",
+  "says": "uniqueRoleAccount reverts while the unique role account is unset",
+  "status": "ok",
+  "found": "contracts/utils/role-system/RoleSystem.sol lines 117-118: if (account == address(0)) { revert RoleSystemZeroAddress();"
+ },
+ {
+  "id": "unset",
+  "says": "the ADMIN_ROLE signer is unset at the block",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted', 'data': '0x9e66d53d'})"
+ },
+ {
+  "id": "uninit",
+  "says": "the contract's initializer has not been called at the block",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "init",
+  "says": "initialize sets the token name and symbol",
+  "status": "ok",
+  "found": "contracts/art-token/ArtToken.sol lines 74-76: function initialize() external { _initialize(\"DigitalOriginal\", \"DO\"); }"
+ },
+ {
+  "id": "init-base",
+  "says": "the initializer only sets the ERC721 name and symbol",
+  "status": "ok",
+  "found": "contracts/art-token/ArtTokenBase.sol lines 20-22: function _initialize(string memory _name, string memory _symbol) internal initializer { __ERC721_init(_name, _symbol); }"
+ },
+ {
+  "id": "supply",
+  "says": "no NFT has been minted at the block",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "main",
+  "says": "MAIN is the account that can set the admin role",
+  "status": "ok",
+  "found": "0x445458607007b26db4f80dcf0f26bd6e1a4af8a5"
+ },
+ {
+  "id": "main-version",
+  "says": "the main account is a Gnosis Safe 1.3.0",
+  "status": "ok",
+  "found": "1.3.0"
+ },
+ {
+  "id": "main-threshold",
+  "says": "the Safe needs 2 of its owners to execute a transaction",
+  "status": "ok",
+  "found": "2"
+ },
+ {
+  "id": "main-owners",
+  "says": "the Safe has three owners",
+  "status": "ok",
+  "found": "('0x11aeb2f71da312fc538df8edd26834500747d17e', '0x1faffb49be6edbaeb5a83e7ee783e14241f4544d', '0xd0d79b245de9130a46d3f6a20af5d8b3fac9d848')"
+ },
+ {
+  "id": "main-nonce",
+  "says": "the Safe's transaction nonce is 16, so it is live",
+  "status": "ok",
+  "found": "16"
+ },
+ {
+  "id": "owner1-code",
+  "says": "this Safe owner has no code, so an ECDSA key controls it",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "owner2-code",
+  "says": "this Safe owner has no code, so an ECDSA key controls it",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "owner3-code",
+  "says": "this Safe owner has no code, so an ECDSA key controls it",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "no-1271",
+  "says": "the contract has no ERC-1271 signature check",
+  "status": "ok",
+  "found": "0x1626ba7e absent"
+ },
+ {
+  "id": "no-1271-legacy",
+  "says": "the contract has no legacy ERC-1271 signature check",
+  "status": "ok",
+  "found": "0x20c13b0b absent"
+ },
+ {
+  "id": "mint",
+  "says": "mint uses the canMint modifier",
+  "status": "ok",
+  "found": "contracts/art-token/ArtToken.sol lines 84-84: function mint(address to, uint256 tokenId, string memory _tokenURI) external canMint {"
+ },
+ {
+  "id": "mint-guard",
+  "says": "only the auction house can mint",
+  "status": "ok",
+  "found": "contracts/art-token/ArtToken.sol lines 50-56: modifier canMint() { if (msg.sender != address(AUCTION_HOUSE)) { revert ArtTokenUnauthorizedAccount(msg.sender); } _; }"
+ },
+ {
+  "id": "constructor",
+  "says": "the contract is deployed directly with a constructor, not as an implementation",
+  "status": "ok",
+  "found": "contracts/art-token/ArtToken.sol lines 63-63: constructor(address main, address auctionHouse, address usdc) RoleSystem(main) {"
+ },
+ {
+  "id": "setter",
+  "says": "transferUniqueRole sets the unique role account and only MAIN can call it",
+  "status": "ok",
+  "found": "contracts/utils/role-system/RoleSystem.sol lines 99-104: function transferUniqueRole(bytes32 uniqueRole, address to) external onlyMain { RoleSystemStorage.Layout storage $ = Rol"
+ },
+ {
+  "id": "only-main",
+  "says": "only the immutable main account can call transferUniqueRole",
+  "status": "ok",
+  "found": "contracts/utils/role-system/RoleSystem.sol lines 32-38: modifier onlyMain() { if (msg.sender != MAIN) { revert RoleSystemNotMain(); } _; }"
+ },
+ {
+  "id": "eip",
+  "says": "ecrecover returns nothing for an account with real code; an EIP-7702 delegation still recovers",
+  "status": "skip",
+  "found": "a written record, not re-run"
+ }
+]

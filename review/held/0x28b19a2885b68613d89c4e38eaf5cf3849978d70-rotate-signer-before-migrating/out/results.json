@@ -1,0 +1,146 @@
+[
+ {
+  "id": "recover",
+  "says": "isMessageSignedByPresaleAddress recovers with ECDSA and compares with the stored presale signer",
+  "status": "ok",
+  "found": "src/contracts/HyperMintERC721.sol lines 180-180: return presaleAddress == ecrecover(keccak256(abi.encodePacked(\"\\x19Ethereum Signed Message:\\n32\", hash)), _v, _r, _s);"
+ },
+ {
+  "id": "message",
+  "says": "the signed message binds this contract and the buyer address",
+  "status": "ok",
+  "found": "src/contracts/HyperMintERC721.sol lines 179-179: bytes32 hash = keccak256(abi.encodePacked(address(this), _address));"
+ },
+ {
+  "id": "buy-presale",
+  "says": "buyPresale rejects a purchase unless the signature matches the stored signer",
+  "status": "ok",
+  "found": "src/contracts/HyperMintERC721.sol lines 173-173: require(isMessageSignedByPresaleAddress(msg.sender, _v, _r, _s), \"Not authorised\");"
+ },
+ {
+  "id": "no-1271",
+  "says": "the code holds no ERC-1271 isValidSignature selector",
+  "status": "ok",
+  "found": "absent in 12,963 bytes"
+ },
+ {
+  "id": "no-1271-legacy",
+  "says": "the code holds no legacy isValidSignature selector",
+  "status": "ok",
+  "found": "absent in 12,963 bytes"
+ },
+ {
+  "id": "presale-slot",
+  "says": "the stored presale signer is 0x8ea95bdc5cdddc0b7ebad841f0c1f2ca6168b6a9",
+  "status": "ok",
+  "found": "0x0000000000000000000000008ea95bdc5cdddc0b7ebad841f0c1f2ca6168b6a9"
+ },
+ {
+  "id": "signer-code",
+  "says": "the presale signer account has no code at the block",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "allowbuy",
+  "says": "buying is switched off at the block",
+  "status": "ok",
+  "found": "False"
+ },
+ {
+  "id": "supply",
+  "says": "3 tokens are minted at the block",
+  "status": "ok",
+  "found": "3"
+ },
+ {
+  "id": "total-supply",
+  "says": "the supply cap is 3, so the sale is full",
+  "status": "ok",
+  "found": "3"
+ },
+ {
+  "id": "guard-buy",
+  "says": "buyPresale requires buying to be switched on",
+  "status": "ok",
+  "found": "src/contracts/HyperMintERC721.sol lines 171-171: require(allowBuy, \"Buy disabled\");"
+ },
+ {
+  "id": "guard-supply",
+  "says": "a purchase above the remaining supply reverts",
+  "status": "ok",
+  "found": "src/contracts/HyperMintERC721.sol lines 136-136: require(supply + amount <= totalSupply, \"Not enough supply\");"
+ },
+ {
+  "id": "presale-date",
+  "says": "the presale start date is unset",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "sale-close",
+  "says": "no sale close date is set",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "owner",
+  "says": "the owner who can call the setters",
+  "status": "ok",
+  "found": "0xc6b0562605d35ee710138402b878ffe6f2e23807"
+ },
+ {
+  "id": "owner-eoa",
+  "says": "the owner account has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "owner-nonce",
+  "says": "the owner has sent at least 579 transactions, so its key is live",
+  "status": "ok",
+  "found": "579"
+ },
+ {
+  "id": "set-allowbuy",
+  "says": "the owner can switch buying back on",
+  "status": "ok",
+  "found": "src/contracts/HyperMintERC721.sol lines 113-115: function setAllowBuy(bool _allowBuy) public onlyOwner { allowBuy = _allowBuy; }"
+ },
+ {
+  "id": "set-data",
+  "says": "only the owner can set a new price and supply cap",
+  "status": "ok",
+  "found": "src/contracts/HyperMintERC721.sol lines 100-106: function setTokenData(uint256 _price, uint256 _supply, uint256 _maxPerAddress) public onlyOwner { require(supply <= _sup"
+ },
+ {
+  "id": "supply-floor",
+  "says": "setTokenData requires the new cap to be at least the current supply",
+  "status": "ok",
+  "found": "src/contracts/HyperMintERC721.sol lines 101-101: require(supply <= _supply, \"Supply too low\");"
+ },
+ {
+  "id": "raise-supply",
+  "says": "setTokenData writes the supply cap",
+  "status": "ok",
+  "found": "src/contracts/HyperMintERC721.sol lines 100-106: function setTokenData(uint256 _price, uint256 _supply, uint256 _maxPerAddress) public onlyOwner { require(supply <= _sup"
+ },
+ {
+  "id": "setter",
+  "says": "only the owner can call setCustomerAddresses",
+  "status": "ok",
+  "found": "src/contracts/HyperMintERC721.sol lines 108-108: function setCustomerAddresses(address _customerAddress, address _presaleAddress) public onlyOwner {"
+ },
+ {
+  "id": "setter-write",
+  "says": "setCustomerAddresses overwrites the stored presale signer",
+  "status": "ok",
+  "found": "src/contracts/HyperMintERC721.sol lines 110-110: presaleAddress = _presaleAddress;"
+ },
+ {
+  "id": "customer-owner",
+  "says": "the customer address can make itself the owner",
+  "status": "ok",
+  "found": "src/contracts/HyperMintERC721.sol lines 183-186: function transferContractOwnership() public { require(msg.sender == customerAddress, \"Not authorised\"); _transferOwnersh"
+ }
+]

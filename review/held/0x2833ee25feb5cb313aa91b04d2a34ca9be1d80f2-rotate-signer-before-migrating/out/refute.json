@@ -1,0 +1,76 @@
+{
+ "cold_read": {
+  "what_is_wrong": "No card: the author proposes not-affected because this address is an uninitialized implementation never used on its own, while proxy 0xf98adf5a runs its code with the live state.",
+  "how_bad": "Not rated: the author's position is that there is nothing to report at this address; the proxy carries the live signer key and has its own row.",
+  "whose_money": "The address holds 0 ETH and no token supply; the proxy's 4 tokens and owner/signer belong to the proxy's own state.",
+  "what_can_the_team_do": "The proxy's owner can rotate the proxy's signer key; the implementation's own initializer is open but only starts a new empty token for whoever calls it."
+ },
+ "parts": [
+  {
+   "part": "disproof",
+   "holds": true,
+   "why": "At block 26,438,999 this address's own storage is uninitialized (slot 0, owner slot 0x33, minter slot 0xc9 and signer slot 0xca are all zero; name empty; totalSupply 0; 0 ETH); the only runner of its code is proxy 0xf98adf5a, whose EIP-1967 slot points here and whose own state is initialized with an owner, a signer key and 4 tokens and has its own row; the only signed entry point reverts 'VIMMinter only' because the minter is zero, and updateSignerAddress reverts not owner. The open initializer only lets a caller start a fresh empty token at this address with their own keys; it cannot touch the proxy's state.",
+   "checks": ["impl-code", "impl-slot0", "impl-owner", "impl-minter-slot", "impl-signer", "impl-store-slot", "impl-supply", "impl-name", "impl-eth", "impl-init-open", "impl-init-zero-reverts", "impl-update-reverts", "impl-signed-reverts", "impl-recover", "impl-signer-compare", "impl-update-store", "update-signer-selector", "signer-getter-selector", "proxy-impl", "proxy-slot0", "proxy-owner", "proxy-signer", "proxy-supply", "proxy-name", "proxy-init-reverts"]
+  }
+ ],
+ "attempts": {
+  "recoveries-seen": {
+   "result": "tried-holds",
+   "note": "The dossier has no scan, traces or replays (scan is empty), and the address has no calls on record. The code has one ecrecover site, inside the signed entry point that reverts 'VIMMinter only' at the minter check before any recovery, so no real recovery can be seen here at the block.",
+   "checks": ["impl-recover", "impl-signed-reverts"]
+  },
+  "unnamed-call": {
+   "result": "tried-holds",
+   "note": "The dossier's scan is empty, so I disassembled the 12,005-byte code: no DELEGATECALL opcode, four STATICCALLs (three to slot 0xcc selector a342fbc3 and one to the ecrecover precompile in the signed path) and one CALL (the ERC-721 onERC721Received callback). The only recovery call is the known precompile call in the minter-gated path, which reverts here.",
+   "checks": ["impl-code", "impl-recover", "impl-signed-reverts"]
+  },
+  "other-contract": {
+   "result": "does-not-apply",
+   "note": "The dossier lists no dependents, and the only contract that runs this code is proxy 0xf98adf5a by delegatecall with its own storage (its EIP-1967 slot points here and it has its own row); no contract calls this address to check a signature on its behalf."
+  },
+  "proxies": {
+   "result": "tried-holds",
+   "note": "Proxy 0xf98adf5a runs this code with its own storage: its EIP-1967 implementation slot names this address and its own state is initialized with owner, signer and 4 tokens. Per review/README step 5 that copy in use was added as its own row (rotate-signer-before-migrating|0xf98adf5a48efefab29b73fec3e6f76c586169b95, in review/added/reader-126.jsonl), so this address's row is still the unused implementation and the removal holds.",
+   "checks": ["proxy-impl", "proxy-slot0", "proxy-owner", "proxy-signer", "proxy-supply", "proxy-name"]
+  },
+  "disproof-read": {
+   "result": "tried-holds",
+   "note": "I re-read every fact at block 26,438,999: implementation slot 0 is 0, owner/minter/signer/store slots are zero, name is empty, totalSupply is 0, ETH is 0; initialize succeeds from an arbitrary caller on the implementation and reverts 'Initializable: contract is already initialized' on the proxy; updateSignerAddress reverts 'Ownable: caller is not the owner' and the signed entry point reverts 'VIMMinter only'; the proxy's EIP-1967 slot points here and its own state has owner, signer and 4 tokens.",
+   "checks": ["impl-slot0", "impl-owner", "impl-minter-slot", "impl-signer", "impl-store-slot", "impl-supply", "impl-name", "impl-eth", "impl-init-open", "impl-update-reverts", "impl-signed-reverts", "proxy-impl", "proxy-slot0", "proxy-owner", "proxy-signer", "proxy-supply", "proxy-name", "proxy-init-reverts"]
+  },
+  "reopened": {
+   "result": "tried-holds",
+   "note": "The initializer is indeed open: initialize(address,address,address,address) succeeds from 0x9999... at the block, so anyone can set this address up; the bytecode shows that sets the caller as owner and minter and writes the signer/store slots from the arguments, starting a fresh empty 'Test VIM' ERC-721 here with zero supply and zero ETH. It cannot touch the proxy's storage (a direct call uses this address's own storage), and the stored-signer path does not run here at the block: the signed entry point reverts 'VIMMinter only' because minter slot 0xc9 is zero, and updateSignerAddress reverts not owner because owner slot 0x33 is zero. A new deployment with the caller's own keys is not this address in use; the live signer key and its rotation belong to the proxy, which has its own row.",
+   "checks": ["impl-init-open", "impl-supply", "impl-eth", "impl-signed-reverts", "impl-update-reverts", "proxy-impl", "proxy-signer", "proxy-supply"]
+  }
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {"id": "impl-code", "code": "0x2833ee25feb5cb313aa91b04d2a34ca9be1d80f2", "is": "contract", "bytes": 12005, "says": "this address holds 12,005 bytes of contract code, not a delegation"},
+  {"id": "impl-slot0", "storage": "0x2833ee25feb5cb313aa91b04d2a34ca9be1d80f2", "slot": "0x0", "is": 0, "says": "the initializer version in this address's own storage is 0: it has never been initialized"},
+  {"id": "impl-owner", "call": "0x2833ee25feb5cb313aa91b04d2a34ca9be1d80f2", "fn": "owner()(address)", "is": "0x0000000000000000000000000000000000000000", "says": "no owner is set in this address's own storage"},
+  {"id": "impl-minter-slot", "storage": "0x2833ee25feb5cb313aa91b04d2a34ca9be1d80f2", "slot": "0xc9", "is": 0, "says": "the minter slot is zero, so the signed entry point reverts here"},
+  {"id": "impl-signer", "call": "0x2833ee25feb5cb313aa91b04d2a34ca9be1d80f2", "fn": "signerAddress()(address)", "is": "0x0000000000000000000000000000000000000000", "says": "no signer key is set in this address's own storage"},
+  {"id": "impl-store-slot", "storage": "0x2833ee25feb5cb313aa91b04d2a34ca9be1d80f2", "slot": "0xcb", "is": 0, "says": "the store address slot is zero here, so the store-only functions revert"},
+  {"id": "impl-supply", "call": "0x2833ee25feb5cb313aa91b04d2a34ca9be1d80f2", "fn": "totalSupply()(uint256)", "is": 0, "says": "no token supply exists at this address"},
+  {"id": "impl-name", "call": "0x2833ee25feb5cb313aa91b04d2a34ca9be1d80f2", "fn": "name()(string)", "is": "", "says": "the token name is empty: the initializer has not run here"},
+  {"id": "impl-eth", "call": "0xcA11bde05977b3631167028862bE2a173976CA11", "fn": "getEthBalance(address)(uint256)", "args": ["0x2833ee25feb5cb313aa91b04d2a34ca9be1d80f2"], "is": 0, "says": "this address holds no ETH"},
+  {"id": "impl-init-open", "call": "0x2833ee25feb5cb313aa91b04d2a34ca9be1d80f2", "data": "0xf8c8765e0000000000000000000000001111111111111111111111111111111111111111000000000000000000000000222222222222222222222222222222222222222200000000000000000000000033333333333333333333333333333333333333330000000000000000000000004444444444444444444444444444444444444444", "from": "0x9999999999999999999999999999999999999999", "is": "0x", "says": "initialize succeeds from an arbitrary caller on this address at the block"},
+  {"id": "impl-init-zero-reverts", "call": "0x2833ee25feb5cb313aa91b04d2a34ca9be1d80f2", "data": "0xf8c8765e0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000", "from": "0x9999999999999999999999999999999999999999", "reverts_with": "Invalid zero address", "says": "initialize executes its zero-address checks on this address"},
+  {"id": "impl-update-reverts", "call": "0x2833ee25feb5cb313aa91b04d2a34ca9be1d80f2", "data": "0x8fa2a9f00000000000000000000000001111111111111111111111111111111111111111", "from": "0x9999999999999999999999999999999999999999", "reverts_with": "Ownable: caller is not the owner", "says": "updateSignerAddress is owner-only and no owner is set here"},
+  {"id": "impl-signed-reverts", "call": "0x2833ee25feb5cb313aa91b04d2a34ca9be1d80f2", "data": "0x462c640d00000000000000000000000000000000000000000000000000000000000000c00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000111111111111111111111111111111111111111100000000000000000000000000000000000000000000000000000000000000e000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000", "from": "0x9999999999999999999999999999999999999999", "reverts_with": "VIMMinter only", "says": "the signed entry point reverts at this address because its minter is zero"},
+  {"id": "impl-recover", "bytecode": "0x2833ee25feb5cb313aa91b04d2a34ca9be1d80f2", "has": "60019060a0016020604051602081039080840390855afa", "says": "the signature is recovered with a STATICCALL to the ecrecover precompile"},
+  {"id": "impl-signer-compare", "bytecode": "0x2833ee25feb5cb313aa91b04d2a34ca9be1d80f2", "has": "60ca549091506001600160a01b03808316911614610bf4", "says": "the recovered signer is compared with the address stored in slot 0xca"},
+  {"id": "impl-update-store", "bytecode": "0x2833ee25feb5cb313aa91b04d2a34ca9be1d80f2", "has": "5b60ca80546001600160a01b0319166001600160a01b038316908117909155", "says": "updateSignerAddress stores the new signer key in slot 0xca"},
+  {"id": "update-signer-selector", "selector": "0x2833ee25feb5cb313aa91b04d2a34ca9be1d80f2", "fn": "updateSignerAddress(address)", "says": "the code has a function that replaces the stored signer"},
+  {"id": "signer-getter-selector", "selector": "0x2833ee25feb5cb313aa91b04d2a34ca9be1d80f2", "fn": "signerAddress()", "says": "the code has a getter for the stored signer"},
+  {"id": "proxy-impl", "storage": "0xf98adf5a48efefab29b73fec3e6f76c586169b95", "slot": "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc", "is": "0x0000000000000000000000002833ee25feb5cb313aa91b04d2a34ca9be1d80f2", "says": "the proxy's EIP-1967 implementation slot names this address"},
+  {"id": "proxy-slot0", "storage": "0xf98adf5a48efefab29b73fec3e6f76c586169b95", "slot": "0x0", "is": 1, "says": "the proxy's own initializer version is 1: it is initialized"},
+  {"id": "proxy-owner", "call": "0xf98adf5a48efefab29b73fec3e6f76c586169b95", "fn": "owner()(address)", "is": "0x11a545dc75c613d45f299fe6ef185faeb80116e3", "says": "the proxy's own storage has an owner set"},
+  {"id": "proxy-signer", "call": "0xf98adf5a48efefab29b73fec3e6f76c586169b95", "fn": "signerAddress()(address)", "is": "0xe5322d155a021ea0fcb16c8ad84e2692720e1e7e", "says": "the proxy's own storage has a signer key set"},
+  {"id": "proxy-supply", "call": "0xf98adf5a48efefab29b73fec3e6f76c586169b95", "fn": "totalSupply()(uint256)", "is": 4, "says": "the proxy has 4 tokens: it is the address in use"},
+  {"id": "proxy-name", "call": "0xf98adf5a48efefab29b73fec3e6f76c586169b95", "fn": "name()(string)", "is": "Test VIM", "says": "the proxy's token name is set: the initializer ran there"},
+  {"id": "proxy-init-reverts", "call": "0xf98adf5a48efefab29b73fec3e6f76c586169b95", "data": "0xf8c8765e0000000000000000000000001111111111111111111111111111111111111111000000000000000000000000222222222222222222222222222222222222222200000000000000000000000033333333333333333333333333333333333333330000000000000000000000004444444444444444444444444444444444444444", "from": "0x9999999999999999999999999999999999999999", "reverts_with": "Initializable: contract is already initialized", "says": "the proxy is already initialized, so the open initializer cannot set its state"}
+ ]
+}

@@ -1,0 +1,170 @@
+[
+ {
+  "id": "impl-slot2",
+  "says": "the Initializable flag in slot 2 is 0: the implementation was never initialized",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "impl-signers-empty",
+  "says": "the upload signer set array length in slot 3 is 0: no signer is set here",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "impl-contentstore",
+  "says": "contentStore is the zero address: initialize has not run here",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000"
+ },
+ {
+  "id": "impl-manager-count",
+  "says": "no account holds the manager role at the implementation",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "impl-init-open",
+  "says": "initialize(address,address,address) succeeds from an arbitrary address at the block",
+  "status": "ok",
+  "found": "0x"
+ },
+ {
+  "id": "impl-code",
+  "says": "the address holds the 17,506-byte AlbaCodeStore contract code",
+  "status": "ok",
+  "found": "contract, 17,506 bytes"
+ },
+ {
+  "id": "impl-eth",
+  "says": "the implementation holds 0 ETH at the block",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "proxy-impl",
+  "says": "the EIP-1967 implementation slot of the proxy names this address",
+  "status": "ok",
+  "found": "0x0000000000000000000000002945789507265d2b08319b3e4aa87a1c71d96645"
+ },
+ {
+  "id": "proxy-slot2",
+  "says": "the proxy's initializer flag in slot 2 is 1: its state is initialized",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000001"
+ },
+ {
+  "id": "proxy-signer-count",
+  "says": "the proxy's upload signer set array has one member",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000001"
+ },
+ {
+  "id": "proxy-signer",
+  "says": "the proxy's one upload signer is 0x1111d837c42338293bd456ee096506d155a60621",
+  "status": "ok",
+  "found": "0x0000000000000000000000001111d837c42338293bd456ee096506d155a60621"
+ },
+ {
+  "id": "proxy-manager",
+  "says": "the proxy's manager role is held by 0x86efa9310e6f91bf2e97d7bdf29b0378eb173dff",
+  "status": "ok",
+  "found": "0x86efa9310e6f91bf2e97d7bdf29b0378eb173dff"
+ },
+ {
+  "id": "proxy-init-reverts",
+  "says": "the same initialize call on the proxy reverts as already initialized",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted: Initializable: contract is already initialized', 'data': '0x08c379a000000000000000000000000000000000000000)"
+ },
+ {
+  "id": "proxy-eth",
+  "says": "the proxy holds 0 ETH at the block",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "signer-code",
+  "says": "the proxy's upload signer is an account without code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "manager-nonce",
+  "says": "the proxy's manager is an account that has sent 175 transactions",
+  "status": "ok",
+  "found": "175"
+ },
+ {
+  "id": "upload-path",
+  "says": "both public upload functions call validateUploadSignature",
+  "status": "ok",
+  "found": "src/storage/AlbaCodeStore.sol lines 117-146: function addCollectionScript( bytes16 uuid, bytes calldata script, uint256 wrappedBufferSize, bytes calldata signature )"
+ },
+ {
+  "id": "validate-sig",
+  "says": "validateUploadSignature requires a signature valid for the upload signer set",
+  "status": "ok",
+  "found": "src/storage/AlbaCodeStore.sol lines 148-151: function validateUploadSignature(bytes16 uuid, bytes calldata signature) internal view { bytes32 message = ECDSA.toEthSi"
+ },
+ {
+  "id": "ecdsa-recover",
+  "says": "the recovered ECDSA signer must be in the upload signers set",
+  "status": "ok",
+  "found": "lib/ethier/contracts/crypto/SignatureChecker.sol lines 78-78: return signers.contains(ECDSA.recover(message, signature));"
+ },
+ {
+  "id": "ecdsa-call",
+  "says": "the recovery uses the ecrecover builtin with all gas, no fixed gas cap",
+  "status": "ok",
+  "found": "lib/openzeppelin-contracts/contracts/utils/cryptography/ECDSA.sol lines 152-152: address signer = ecrecover(hash, v, r, s);"
+ },
+ {
+  "id": "ecdsa-revert",
+  "says": "a zero recovered signer is treated as an invalid signature",
+  "status": "ok",
+  "found": "lib/openzeppelin-contracts/contracts/utils/cryptography/ECDSA.sol lines 152-155: address signer = ecrecover(hash, v, r, s); if (signer == address(0)) { return (address(0), RecoverError.InvalidSignature"
+ },
+ {
+  "id": "ecdsa-throw",
+  "says": "an invalid recovery reverts the upload call",
+  "status": "ok",
+  "found": "lib/openzeppelin-contracts/contracts/utils/cryptography/ECDSA.sol lines 27-27: revert(\"ECDSA: invalid signature\");"
+ },
+ {
+  "id": "init-roles",
+  "says": "initialize grants the default admin and manager roles to its manager argument",
+  "status": "ok",
+  "found": "src/storage/AlbaCodeStore.sol lines 66-67: _setupRole(DEFAULT_ADMIN_ROLE, manager); _setupRole(MANAGER_ROLE, manager);"
+ },
+ {
+  "id": "change-signers",
+  "says": "changeSigners can be called only with the manager role",
+  "status": "ok",
+  "found": "src/storage/AlbaCodeStore.sol lines 189-192: function changeSigners( address[] calldata delSigners, address[] calldata addSigners ) external onlyRole(MANAGER_ROLE) {"
+ },
+ {
+  "id": "change-add",
+  "says": "changeSigners adds addresses to the upload signers set",
+  "status": "ok",
+  "found": "src/storage/AlbaCodeStore.sol lines 193-198: for (uint256 idx; idx < delSigners.length; ++idx) { uploadSigners.remove(delSigners[idx]); } for (uint256 idx; idx < add"
+ },
+ {
+  "id": "no-1271",
+  "says": "the code holds no ERC-1271 isValidSignature selector",
+  "status": "ok",
+  "found": "absent in 17,506 bytes"
+ },
+ {
+  "id": "no-1271-legacy",
+  "says": "the code holds no legacy isValidSignature selector",
+  "status": "ok",
+  "found": "absent in 17,506 bytes"
+ },
+ {
+  "id": "name-source",
+  "says": "the verified source declares the AlbaCodeStore contract",
+  "status": "ok",
+  "found": "src/storage/AlbaCodeStore.sol lines 22-22: contract AlbaCodeStore is AccessControlEnumerable, Initializable, IAlbaCodeStore, IContractScript {"
+ }
+]

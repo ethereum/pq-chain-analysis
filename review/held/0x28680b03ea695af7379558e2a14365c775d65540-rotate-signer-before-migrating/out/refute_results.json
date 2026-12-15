@@ -1,0 +1,194 @@
+[
+ {
+  "id": "impl-contract",
+  "says": "the address holds 18,454 bytes of contract code, not a delegation or an empty address",
+  "status": "ok",
+  "found": "contract, 18,454 bytes"
+ },
+ {
+  "id": "init-reverts",
+  "says": "initialize reverts at this address",
+  "status": "ok",
+  "found": "reverted (eth_call: {'data': '0x', 'code': 3, 'message': 'execution reverted'})"
+ },
+ {
+  "id": "slot0-zero",
+  "says": "storage slot 0, the user signing key, is zero",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "slot1-zero",
+  "says": "storage slot 1, the action nonce, is zero",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "get-key-zero",
+  "says": "the wallet reports no user signing key",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000"
+ },
+ {
+  "id": "get-nonce-zero",
+  "says": "the wallet reports action nonce zero",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "version-1014",
+  "says": "the implementation reports version 1014",
+  "status": "ok",
+  "found": "1014"
+ },
+ {
+  "id": "balances-zero",
+  "says": "the wallet reports zero Dai, USDC, Ether and dToken underlying balances",
+  "status": "ok",
+  "found": "0, 0, 0, 0, 0, 0"
+ },
+ {
+  "id": "eth-zero",
+  "says": "the address holds no Ether",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "get-impl",
+  "says": "the implementation's beacon reads 0x5eE0..., not this address",
+  "status": "ok",
+  "found": "0x5ee0f1936519cd300bc3fc1b808da5f8527ade1d"
+ },
+ {
+  "id": "staging-beacon-slot",
+  "says": "the staging beacon names 0x5eE0..., not this address",
+  "status": "ok",
+  "found": "0x0000000000000000000000005ee0f1936519cd300bc3fc1b808da5f8527ade1d"
+ },
+ {
+  "id": "main-beacon-slot",
+  "says": "the main beacon names 0xe8ae..., not this address",
+  "status": "ok",
+  "found": "0x000000000000000000000000e8ae73226ec718b63dc30f41533a025ec07d8047"
+ },
+ {
+  "id": "proto-beacon-slot",
+  "says": "the prototype factory beacon names 0x55d568..., not this address",
+  "status": "ok",
+  "found": "0x00000000000000000000000055d568af5cee6a69898b280b691b7e91c31f9fff"
+ },
+ {
+  "id": "keyring-beacon-slot",
+  "says": "the keyring beacon names another implementation, not this address",
+  "status": "ok",
+  "found": "0x00000000000000000000000000000000ea0007cdab60e07437e59e9cc41c2e49"
+ },
+ {
+  "id": "v15-version",
+  "says": "the implementation the staging beacon selects reports version 1015",
+  "status": "ok",
+  "found": "1015"
+ },
+ {
+  "id": "v17-version",
+  "says": "the implementation the main beacon selects reports version 17",
+  "status": "ok",
+  "found": "17"
+ },
+ {
+  "id": "v17-beacon-bytecode",
+  "says": "the version 17 implementation's code contains the main beacon address",
+  "status": "ok",
+  "found": "present in 16,022 bytes"
+ },
+ {
+  "id": "sample-wallet-impl",
+  "says": "a staging factory wallet reports the v15 staging implementation at the block",
+  "status": "ok",
+  "found": "0x5ee0f1936519cd300bc3fc1b808da5f8527ade1d"
+ },
+ {
+  "id": "sample-wallet-version",
+  "says": "a staging factory wallet runs version 1015 at the block",
+  "status": "ok",
+  "found": "1015"
+ },
+ {
+  "id": "sample-wallet-beacon",
+  "says": "the staging factory wallet's proxy code reads the staging beacon 0xb45d...",
+  "status": "ok",
+  "found": "present in 373 bytes"
+ },
+ {
+  "id": "dharma-key-can-set",
+  "says": "an eth_call from the Dharma signing key can set a user key here at the block",
+  "status": "ok",
+  "found": "0x"
+ },
+ {
+  "id": "manager-can-recover",
+  "says": "an eth_call from the account recovery manager can set a user key here at the block",
+  "status": "ok",
+  "found": "0x"
+ },
+ {
+  "id": "outsider-set-reverts",
+  "says": "an outsider cannot set a user key here without the Dharma signature",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted: Invalid action - invalid Dharma signature.', 'data': '0x08c379a0000000000000000000000000000000000000000000)"
+ },
+ {
+  "id": "source-impl-name",
+  "says": "the verified source names this contract the V14 staging implementation",
+  "status": "ok",
+  "found": "DharmaSmartWalletImplementationV14Staging.sol lines 416-416: contract DharmaSmartWalletImplementationV14Staging is"
+ },
+ {
+  "id": "source-init-fn",
+  "says": "initialize is the initializer that sets the user signing key",
+  "status": "ok",
+  "found": "DharmaSmartWalletImplementationV14Staging.sol lines 528-528: function initialize(address userSigningKey) external {"
+ },
+ {
+  "id": "source-init-guard",
+  "says": "the initializer reverts once the address has contract code",
+  "status": "ok",
+  "found": "DharmaSmartWalletImplementationV14Staging.sol lines 530-530: assembly { if extcodesize(address) { revert(0, 0) } }"
+ },
+ {
+  "id": "source-key-nonzero",
+  "says": "setting the user signing key rejects zero",
+  "status": "ok",
+  "found": "DharmaSmartWalletImplementationV14Staging.sol lines 1565-1573: function _setUserSigningKey(address userSigningKey) internal { // Ensure that a user signing key is set on this smart wa"
+ },
+ {
+  "id": "source-setkey",
+  "says": "setUserSigningKey can install a new user signing key after validating signatures",
+  "status": "ok",
+  "found": "DharmaSmartWalletImplementationV14Staging.sol lines 702-714: function setUserSigningKey( address userSigningKey, uint256 minimumActionGas, bytes calldata userSignature, bytes callda"
+ },
+ {
+  "id": "source-recover-guard",
+  "says": "recover can install a key only when called by the account recovery manager",
+  "status": "ok",
+  "found": "DharmaSmartWalletImplementationV14Staging.sol lines 905-905: if (msg.sender != _ACCOUNT_RECOVERY_MANAGER) {"
+ },
+ {
+  "id": "source-beacon-addr",
+  "says": "getImplementation reads the staging upgrade beacon",
+  "status": "ok",
+  "found": "DharmaSmartWalletImplementationV14Staging.sol lines 1217-1217: 0x0000000000b45D6593312ac9fdE193F3D0633644"
+ },
+ {
+  "id": "source-nonce-inc",
+  "says": "an accepted action increments the action nonce",
+  "status": "ok",
+  "found": "DharmaSmartWalletImplementationV14Staging.sol lines 1796-1796: _nonce++;"
+ },
+ {
+  "id": "source-ecdsa",
+  "says": "the ECDSA library recovers through the ecrecover precompile",
+  "status": "ok",
+  "found": "DharmaSmartWalletImplementationV14Staging.sol lines 367-367: return ecrecover(hash, v, r, s);"
+ }
+]

@@ -1,0 +1,379 @@
+{
+ "cold_read": {
+  "what_is_wrong": "ArtToken's buy function checks an ECDSA signature against the ADMIN_ROLE unique role account, which is unset at the block; once set, a signer whose account takes real code cannot sign and buy reverts until MAIN replaces that signer.",
+  "how_bad": "INFORMATIONAL migration notice: the contract is dormant (ADMIN_ROLE unset, uninitialized, no supply, no value), and the live 2-of-3 Safe MAIN can set or replace the signer with transferUniqueRole.",
+  "whose_money": "No funds are at stake: the contract holds $0 and no NFT has been minted; the affected function is buy (liveness) for future buyers.",
+  "what_can_the_team_do": "MAIN, the 2-of-3 Safe, can call transferUniqueRole(ADMIN_ROLE, newSigner) to set or replace the admin signer before that signer's account takes real code."
+ },
+ "parts": [
+  {
+   "part": "what-1",
+   "holds": true,
+   "why": "ArtToken.sol line 109 passes uniqueRoleAccount(ADMIN_ROLE) to _requireValidSignature; EIP712.sol lines 59-62 recover the digest with ECDSA and revert unless recovered == signer; the account is stored in RoleSystemStorage._uniqueRoles.",
+   "checks": ["buy", "recover", "stored", "role-storage"]
+  },
+  {
+   "part": "what-2",
+   "holds": true,
+   "why": "At block 26,438,999 uniqueRoleAccount(ADMIN_ROLE) reverts with RoleSystemZeroAddress (0x9e66d53d), so buy reverts at line 109; the OpenZeppelin Initializable slot is 0 (name and symbol are empty) and totalSupply() is 0.",
+   "checks": ["unset", "unset-revert", "uninit", "supply", "buy"]
+  },
+  {
+   "part": "what-3",
+   "holds": true,
+   "why": "MAIN() is the canonical Safe 1.3.0 at 0x445458607007b26db4f80dcf0f26bd6e1a4af8a5 with threshold 2, three code-less owners and nonce 16; transferUniqueRole is onlyMain and writes _uniqueRoles. ECDSA.recover reverts ECDSAInvalidSignature when ecrecover returns address(0), which EIP-8151 makes it do for an account with real code.",
+   "checks": ["main", "main-version", "main-threshold", "main-owners", "main-nonce", "owner1-code", "owner2-code", "owner3-code", "setter", "only-main", "ecrecover", "invalid", "eip"]
+  },
+  {
+   "part": "evidence-1",
+   "holds": true,
+   "why": "EIP712.sol lines 59-62 recover with ECDSA and compare the result to the signer passed at ArtToken.sol line 109, which is uniqueRoleAccount(ADMIN_ROLE), read from storage at RoleSystem.sol line 115.",
+   "checks": ["buy", "recover", "stored", "role-storage"]
+  },
+  {
+   "part": "evidence-2",
+   "holds": true,
+   "why": "uniqueRoleAccount(ADMIN_ROLE) reverts RoleSystemZeroAddress at the block; transferUniqueRole is guarded by onlyMain (msg.sender == MAIN), and MAIN() is the 2-of-3 Safe with three code-less owners and nonce 16.",
+   "checks": ["unset", "main", "main-threshold", "main-owners", "main-nonce", "setter", "only-main"]
+  },
+  {
+   "part": "evidence-3",
+   "holds": true,
+   "why": "The study's pinned EIP-8151 text makes ecrecover return empty for an account with real code while an EIP-7702 delegation still recovers; OZ ECDSA turns the empty result into an ECDSAInvalidSignature revert.",
+   "checks": ["eip", "ecrecover", "invalid"]
+  },
+  {
+   "part": "title",
+   "holds": true,
+   "why": "66 characters: names ArtToken's admin signer and the needed replacement before it takes real code, with no address, amount or pattern code; it matches the stored ADMIN_ROLE signer and transferUniqueRole.",
+   "checks": ["buy", "setter"]
+  },
+  {
+   "part": "justification",
+   "holds": true,
+   "why": "113 characters: states the admin key is unset, that once set a signer moving to real code stops buy (ecrecover empty then ECDSA revert), and that MAIN can replace it via transferUniqueRole.",
+   "checks": ["unset", "ecrecover", "invalid", "setter", "only-main", "main"]
+  },
+  {
+   "part": "severity",
+   "holds": true,
+   "why": "PQ-17 is a migration-notice pattern; AGENTS.md rates a migration notice INFORMATIONAL, and impact is liveness because buy stops for future buyers while nothing is held or locked.",
+   "checks": ["ecrecover", "unset"]
+  },
+  {
+   "part": "pattern",
+   "holds": true,
+   "why": "PQ-17: the recovered ECDSA signer is compared with a stored unique-role account (ADMIN_ROLE) that transferUniqueRole can replace, and no ERC-1271 path exists.",
+   "checks": ["buy", "recover", "stored", "setter", "no-1271", "no-1271-legacy"]
+  },
+  {
+   "part": "action",
+   "holds": true,
+   "why": "transferUniqueRole is onlyMain and writes _uniqueRoles[uniqueRole] = to; MAIN() is the live 2-of-3 Safe with three code-less owners and nonce 16, so the team can replace the admin signer before its account takes real code.",
+   "checks": ["setter", "only-main", "main", "main-threshold", "main-owners", "main-nonce"]
+  },
+  {
+   "part": "facts",
+   "holds": true,
+   "why": "The author states admin = 0x445458607007b26db4f80dcf0f26bd6e1a4af8a5; MAIN() returns that Safe, and only MAIN can grant or revoke roles or transfer unique roles, so it is who can reconfigure the contract.",
+   "checks": ["main", "setter", "only-main"]
+  }
+ ],
+ "attempts": {
+  "erc1271": {
+   "result": "tried-holds",
+   "note": "No ERC-1271 selector (0x1626ba7e or 0x20c13b0b) is in the runtime code, and EIP712._requireValidSignature calls ECDSA.recover directly with no call to the signer, so a signer with code is not asked another way.",
+   "checks": ["no-1271", "no-1271-legacy", "recover"]
+  },
+  "unused-implementation": {
+   "result": "does-not-apply",
+   "note": "This is a direct deployment with a constructor that set MAIN, AUCTION_HOUSE and USDC; the dossier has proxy_of null and no proxy points here, so it is not implementation code used only behind proxies.",
+   "checks": ["main", "constructor"]
+  },
+  "key-state": {
+   "result": "tried-holds",
+   "note": "The key is indeed unset at the block (uniqueRoleAccount(ADMIN_ROLE) reverts RoleSystemZeroAddress), as the card states; MAIN, a live 2-of-3 Safe, can set it with transferUniqueRole, so the dormant contract stays a notice.",
+   "checks": ["unset", "main", "setter", "only-main"]
+  },
+  "setter": {
+   "result": "tried-holds",
+   "note": "transferUniqueRole sets $._uniqueRoles[uniqueRole] = to and is guarded by onlyMain; MAIN is the live Safe 1.3.0 with threshold 2, three code-less owners and nonce 16, so it can be called.",
+   "checks": ["setter", "only-main", "main", "main-threshold", "main-owners", "main-nonce", "owner1-code", "owner2-code", "owner3-code"]
+  },
+  "path-closed": {
+   "result": "tried-holds",
+   "note": "The path is dormant, not closed: MAIN can set ADMIN_ROLE again with transferUniqueRole (onlyMain), and the card states the dormancy and the live setter.",
+   "checks": ["setter", "only-main", "main", "unset"]
+  },
+  "direct-path": {
+   "result": "tried-holds",
+   "note": "buy unconditionally calls _requireValidSignature(uniqueRoleAccount(ADMIN_ROLE), ...), and mint is restricted to AUCTION_HOUSE by canMint; there is no direct call that mints without the signature.",
+   "checks": ["buy", "mint", "mint-guard"]
+  },
+  "rechecked-later": {
+   "result": "does-not-apply",
+   "note": "The admin signature is checked in buy in the same call that uses it (payment and mint); no party relies on it before a later on-chain check, so this is PQ-17, not PQ-15.",
+   "checks": ["buy"]
+  },
+  "taken-back": {
+   "result": "does-not-apply",
+   "note": "This is a PQ-17 migration notice, not a rated PQ-15 signature-rechecked finding, so the take-back question does not apply.",
+   "checks": []
+  },
+  "wrong-code": {
+   "result": "tried-holds",
+   "note": "The runtime code contains the buy selector 0x0650c3df and the transferUniqueRole selector 0x7e9e71ca, and the verified source for this address has ArtToken.buy passing uniqueRoleAccount(ADMIN_ROLE) to ECDSA.recover.",
+   "checks": ["buy-selector", "setter-selector", "buy", "recover", "stored"]
+  },
+  "value-whose": {
+   "result": "does-not-apply",
+   "note": "The card states no whose (its value is $0) and repeats the tool's $0; the ETH and USDC balances of this address at the block are both 0.",
+   "checks": ["eth-balance", "usdc-balance"]
+  },
+  "children": {
+   "result": "tried-holds",
+   "note": "The signature check is EIP712._requireValidSignature (internal) and the internal OZ ECDSA.recover library, both compiled into this address's verified source; no external contract performs the check.",
+   "checks": ["recover", "ecdsa-internal"]
+  },
+  "gas": {
+   "result": "does-not-apply",
+   "note": "This is a PQ-17 migration notice, not a gas finding; the source calls the Solidity ecrecover builtin with no gas operand, so no fixed gas amount is present.",
+   "checks": ["ecrecover"]
+  },
+  "breaks-by-itself": {
+   "result": "tried-holds",
+   "note": "Nothing fails on activation with nobody migrating: ADMIN_ROLE is unset so buy already reverts, and the ecrecover builtin has no fixed gas cap; the dossier has no replays or fixed-gas evidence.",
+   "checks": ["unset", "ecrecover"]
+  }
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {
+   "id": "buy",
+   "source": "0x2a87f19dc4ff1633691813cca5b04690c3c22862",
+   "file": "contracts/art-token/ArtToken.sol",
+   "line": 109,
+   "has": "_requireValidSignature(uniqueRoleAccount(ADMIN_ROLE), structHash, params.deadline, params.signature);",
+   "says": "buy checks the permit signature against the ADMIN_ROLE unique role account"
+  },
+  {
+   "id": "recover",
+   "source": "0x2a87f19dc4ff1633691813cca5b04690c3c22862",
+   "file": "contracts/utils/EIP712.sol",
+   "lines": [59, 62],
+   "has": "address recovered = ECDSA.recover(digest, signature); if (recovered != signer)",
+   "says": "the signature is recovered with ECDSA and must equal the signer"
+  },
+  {
+   "id": "ecrecover",
+   "source": "0x2a87f19dc4ff1633691813cca5b04690c3c22862",
+   "file": "@openzeppelin/contracts/utils/cryptography/ECDSA.sol",
+   "lines": [142, 145],
+   "has": "address signer = ecrecover(hash, v, r, s); if (signer == address(0))",
+   "says": "the signer is recovered with the ecrecover builtin, and an empty result is invalid"
+  },
+  {
+   "id": "invalid",
+   "source": "0x2a87f19dc4ff1633691813cca5b04690c3c22862",
+   "file": "@openzeppelin/contracts/utils/cryptography/ECDSA.sol",
+   "lines": [166, 167],
+   "has": "else if (error == RecoverError.InvalidSignature) { revert ECDSAInvalidSignature();",
+   "says": "an invalid recovery reverts the call"
+  },
+  {
+   "id": "stored",
+   "source": "0x2a87f19dc4ff1633691813cca5b04690c3c22862",
+   "file": "contracts/utils/role-system/RoleSystem.sol",
+   "line": 115,
+   "has": "account = $._uniqueRoles[uniqueRole];",
+   "says": "the signer is read from the stored unique role mapping"
+  },
+  {
+   "id": "role-storage",
+   "source": "0x2a87f19dc4ff1633691813cca5b04690c3c22862",
+   "file": "contracts/utils/role-system/RoleSystemStorage.sol",
+   "line": 18,
+   "has": "mapping(bytes32 role => address account) _uniqueRoles;",
+   "says": "the unique role account is kept in contract storage"
+  },
+  {
+   "id": "unset-revert",
+   "source": "0x2a87f19dc4ff1633691813cca5b04690c3c22862",
+   "file": "contracts/utils/role-system/RoleSystem.sol",
+   "lines": [117, 118],
+   "has": "if (account == address(0)) { revert RoleSystemZeroAddress();",
+   "says": "uniqueRoleAccount reverts while the unique role account is unset"
+  },
+  {
+   "id": "unset",
+   "call": "0x2a87f19dc4ff1633691813cca5b04690c3c22862",
+   "fn": "uniqueRoleAccount(bytes32)(address)",
+   "args": ["0xa49807205ce4d355092ef5a8a18f56e8913cf4a201fbe287825b095693c21775"],
+   "reverts_with": "0x9e66d53d",
+   "says": "the ADMIN_ROLE unique role account is unset at the block"
+  },
+  {
+   "id": "uninit",
+   "storage": "0x2a87f19dc4ff1633691813cca5b04690c3c22862",
+   "slot": "0xf0c57e16840df040f15088dc2f81fe391c3923bec73e23a9662efc9c229c6a00",
+   "is": 0,
+   "says": "the OpenZeppelin Initializable slot is 0, so initialize() has not been called"
+  },
+  {
+   "id": "supply",
+   "call": "0x2a87f19dc4ff1633691813cca5b04690c3c22862",
+   "fn": "totalSupply()(uint256)",
+   "is": 0,
+   "says": "no NFT has been minted at the block"
+  },
+  {
+   "id": "main",
+   "call": "0x2a87f19dc4ff1633691813cca5b04690c3c22862",
+   "fn": "MAIN()(address)",
+   "is": "0x445458607007b26db4f80dcf0f26bd6e1a4af8a5",
+   "says": "MAIN is the account that can set the admin role"
+  },
+  {
+   "id": "main-version",
+   "call": "0x445458607007b26db4f80dcf0f26bd6e1a4af8a5",
+   "fn": "VERSION()(string)",
+   "is": "1.3.0",
+   "says": "the main account is a Gnosis Safe 1.3.0"
+  },
+  {
+   "id": "main-threshold",
+   "call": "0x445458607007b26db4f80dcf0f26bd6e1a4af8a5",
+   "fn": "getThreshold()(uint256)",
+   "is": 2,
+   "says": "the Safe needs 2 of its owners to execute a transaction"
+  },
+  {
+   "id": "main-owners",
+   "call": "0x445458607007b26db4f80dcf0f26bd6e1a4af8a5",
+   "fn": "getOwners()(address[])",
+   "is": ["0x11aeb2f71da312fc538df8edd26834500747d17e", "0x1faffb49be6edbaeb5a83e7ee783e14241f4544d", "0xd0d79b245de9130a46d3f6a20af5d8b3fac9d848"],
+   "says": "the Safe has three owners"
+  },
+  {
+   "id": "main-nonce",
+   "call": "0x445458607007b26db4f80dcf0f26bd6e1a4af8a5",
+   "fn": "nonce()(uint256)",
+   "is": 16,
+   "says": "the Safe's transaction nonce is 16, so it is live"
+  },
+  {
+   "id": "owner1-code",
+   "code": "0x11aeb2f71da312fc538df8edd26834500747d17e",
+   "is": "empty",
+   "says": "this Safe owner has no code, so an ECDSA key controls it"
+  },
+  {
+   "id": "owner2-code",
+   "code": "0x1faffb49be6edbaeb5a83e7ee783e14241f4544d",
+   "is": "empty",
+   "says": "this Safe owner has no code, so an ECDSA key controls it"
+  },
+  {
+   "id": "owner3-code",
+   "code": "0xd0d79b245de9130a46d3f6a20af5d8b3fac9d848",
+   "is": "empty",
+   "says": "this Safe owner has no code, so an ECDSA key controls it"
+  },
+  {
+   "id": "setter",
+   "source": "0x2a87f19dc4ff1633691813cca5b04690c3c22862",
+   "file": "contracts/utils/role-system/RoleSystem.sol",
+   "lines": [99, 104],
+   "has": "function transferUniqueRole(bytes32 uniqueRole, address to) external onlyMain",
+   "says": "transferUniqueRole sets the unique role account and only MAIN can call it"
+  },
+  {
+   "id": "only-main",
+   "source": "0x2a87f19dc4ff1633691813cca5b04690c3c22862",
+   "file": "contracts/utils/role-system/RoleSystem.sol",
+   "lines": [32, 38],
+   "has": "if (msg.sender != MAIN) { revert RoleSystemNotMain(); }",
+   "says": "only the immutable main account can call transferUniqueRole"
+  },
+  {
+   "id": "no-1271",
+   "selector": "0x2a87f19dc4ff1633691813cca5b04690c3c22862",
+   "fn": "isValidSignature(bytes32,bytes)",
+   "absent": true,
+   "says": "the contract has no ERC-1271 signature check"
+  },
+  {
+   "id": "no-1271-legacy",
+   "selector": "0x2a87f19dc4ff1633691813cca5b04690c3c22862",
+   "fn": "isValidSignature(bytes,bytes)",
+   "absent": true,
+   "says": "the contract has no legacy ERC-1271 signature check"
+  },
+  {
+   "id": "mint",
+   "source": "0x2a87f19dc4ff1633691813cca5b04690c3c22862",
+   "file": "contracts/art-token/ArtToken.sol",
+   "line": 84,
+   "has": "function mint(address to, uint256 tokenId, string memory _tokenURI) external canMint",
+   "says": "mint uses the canMint modifier"
+  },
+  {
+   "id": "mint-guard",
+   "source": "0x2a87f19dc4ff1633691813cca5b04690c3c22862",
+   "file": "contracts/art-token/ArtToken.sol",
+   "lines": [50, 56],
+   "has": "if (msg.sender != address(AUCTION_HOUSE)) { revert ArtTokenUnauthorizedAccount(msg.sender); }",
+   "says": "only the auction house can mint"
+  },
+  {
+   "id": "constructor",
+   "source": "0x2a87f19dc4ff1633691813cca5b04690c3c22862",
+   "file": "contracts/art-token/ArtToken.sol",
+   "line": 63,
+   "has": "constructor(address main, address auctionHouse, address usdc) RoleSystem(main)",
+   "says": "the contract is deployed directly with a constructor, not as an implementation"
+  },
+  {
+   "id": "ecdsa-internal",
+   "source": "0x2a87f19dc4ff1633691813cca5b04690c3c22862",
+   "file": "@openzeppelin/contracts/utils/cryptography/ECDSA.sol",
+   "line": 89,
+   "has": "function recover(bytes32 hash, bytes memory signature) internal pure returns (address)",
+   "says": "ECDSA.recover is an internal library function compiled into this contract"
+  },
+  {
+   "id": "buy-selector",
+   "bytecode": "0x2a87f19dc4ff1633691813cca5b04690c3c22862",
+   "has": "0650c3df",
+   "says": "the runtime code contains the buy function selector"
+  },
+  {
+   "id": "setter-selector",
+   "bytecode": "0x2a87f19dc4ff1633691813cca5b04690c3c22862",
+   "has": "7e9e71ca",
+   "says": "the runtime code contains the transferUniqueRole selector"
+  },
+  {
+   "id": "eip",
+   "ref": "https://github.com/ethereum/EIPs/blob/8194528a2ee9a4893a398a5871c470ab0ac3b09a/EIPS/eip-8151.md",
+   "says": "ecrecover returns nothing for an account with real code; an EIP-7702 delegation still recovers"
+  },
+  {
+   "id": "eth-balance",
+   "call": "0xca11bde05977b3631167028862be2a173976ca11",
+   "fn": "getEthBalance(address)(uint256)",
+   "args": ["0x2a87f19dc4ff1633691813cca5b04690c3c22862"],
+   "is": 0,
+   "says": "the contract holds 0 ETH at the block"
+  },
+  {
+   "id": "usdc-balance",
+   "call": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+   "fn": "balanceOf(address)(uint256)",
+   "args": ["0x2a87f19dc4ff1633691813cca5b04690c3c22862"],
+   "is": 0,
+   "says": "the contract holds 0 USDC at the block"
+  }
+ ]
+}

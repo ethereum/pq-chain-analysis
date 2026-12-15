@@ -1,0 +1,152 @@
+[
+ {
+  "id": "impl-code",
+  "says": "this address holds 12,005 bytes of contract code",
+  "status": "ok",
+  "found": "contract, 12,005 bytes"
+ },
+ {
+  "id": "impl-initializer",
+  "says": "the code has the initializer selector",
+  "status": "ok",
+  "found": "0xf8c8765e present"
+ },
+ {
+  "id": "impl-slot0",
+  "says": "the initializer version in this address's own storage is 0: it has never been initialized",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "impl-owner",
+  "says": "no owner is set in this address's own storage",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000"
+ },
+ {
+  "id": "impl-minter-slot",
+  "says": "the minter slot is zero, so the signed entry point reverts here",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "impl-signer",
+  "says": "no signer key is set in this address's own storage",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000"
+ },
+ {
+  "id": "impl-supply",
+  "says": "no token supply exists at this address",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "impl-name",
+  "says": "the token name is empty: the initializer has not run here",
+  "status": "ok",
+  "found": ""
+ },
+ {
+  "id": "impl-eth",
+  "says": "this address holds no ETH",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "impl-init-open",
+  "says": "initialize succeeds from an arbitrary caller on this address at the block",
+  "status": "ok",
+  "found": "0x"
+ },
+ {
+  "id": "impl-init-zero-reverts",
+  "says": "initialize executes its zero-address checks on this address",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted: Invalid zero address', 'data': '0x08c379a00000000000000000000000000000000000000000000000000000000000000020)"
+ },
+ {
+  "id": "impl-update-reverts",
+  "says": "updateSignerAddress is owner-only and no owner is set here",
+  "status": "ok",
+  "found": "reverted (eth_call: {'message': 'execution reverted: Ownable: caller is not the owner', 'data': '0x08c379a0000000000000000000000000000000000000000000000000000000000000002)"
+ },
+ {
+  "id": "impl-signed-reverts",
+  "says": "the signed entry point reverts at this address because its minter is zero",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted: VIMMinter only', 'data': '0x08c379a00000000000000000000000000000000000000000000000000000000000000020000000)"
+ },
+ {
+  "id": "impl-recover",
+  "says": "the signature is recovered with a STATICCALL to the ecrecover precompile (address 1), forwarding all gas",
+  "status": "ok",
+  "found": "present in 12,005 bytes"
+ },
+ {
+  "id": "impl-signer-compare",
+  "says": "the recovered signer is compared with the address stored in slot 0xca, and a mismatch reverts",
+  "status": "ok",
+  "found": "present in 12,005 bytes"
+ },
+ {
+  "id": "impl-update-store",
+  "says": "updateSignerAddress stores the new signer key in slot 0xca",
+  "status": "ok",
+  "found": "present in 12,005 bytes"
+ },
+ {
+  "id": "update-signer-selector",
+  "says": "the code has a function that replaces the stored signer",
+  "status": "ok",
+  "found": "0x8fa2a9f0 present"
+ },
+ {
+  "id": "signer-getter-selector",
+  "says": "the code has a getter for the stored signer",
+  "status": "ok",
+  "found": "0x5b7633d0 present"
+ },
+ {
+  "id": "proxy-impl",
+  "says": "proxy 0xf98adf5a... has this address in its EIP-1967 implementation slot",
+  "status": "ok",
+  "found": "0x0000000000000000000000002833ee25feb5cb313aa91b04d2a34ca9be1d80f2"
+ },
+ {
+  "id": "proxy-slot0",
+  "says": "the proxy's own initializer version is 1: it is initialized",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000001"
+ },
+ {
+  "id": "proxy-owner",
+  "says": "the proxy's own storage has an owner set",
+  "status": "ok",
+  "found": "0x11a545dc75c613d45f299fe6ef185faeb80116e3"
+ },
+ {
+  "id": "proxy-signer",
+  "says": "the proxy's own storage has a signer key set",
+  "status": "ok",
+  "found": "0xe5322d155a021ea0fcb16c8ad84e2692720e1e7e"
+ },
+ {
+  "id": "proxy-supply",
+  "says": "the proxy has 4 tokens: it is the address in use",
+  "status": "ok",
+  "found": "4"
+ },
+ {
+  "id": "proxy-name",
+  "says": "the proxy's token name is set: the initializer ran there",
+  "status": "ok",
+  "found": "Test VIM"
+ },
+ {
+  "id": "proxy-init-reverts",
+  "says": "the proxy is already initialized, so the open initializer cannot set its state",
+  "status": "ok",
+  "found": "reverted (eth_call: {'message': 'execution reverted: Initializable: contract is already initialized', 'data': '0x08c379a00000000000000000000000000000000000000000000000000)"
+ }
+]
