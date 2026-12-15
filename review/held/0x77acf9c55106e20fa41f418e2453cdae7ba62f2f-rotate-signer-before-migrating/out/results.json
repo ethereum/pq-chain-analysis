@@ -1,0 +1,74 @@
+[
+ {
+  "id": "prefix",
+  "says": "the signed hash is wrapped in the Ethereum signed-message prefix",
+  "status": "ok",
+  "found": "present in 10,173 bytes"
+ },
+ {
+  "id": "recover",
+  "says": "the signature is recovered by the ecrecover precompile (address 1) with all remaining gas",
+  "status": "ok",
+  "found": "present in 10,173 bytes"
+ },
+ {
+  "id": "compare",
+  "says": "the recovered address is compared with storage slot 1 and the call reverts with Invalid signature when they differ",
+  "status": "ok",
+  "found": "present in 10,173 bytes"
+ },
+ {
+  "id": "compare2",
+  "says": "the second signed entry point makes the same comparison with slot 1",
+  "status": "ok",
+  "found": "present in 10,173 bytes"
+ },
+ {
+  "id": "no1271",
+  "says": "the code never asks a signer through ERC-1271",
+  "status": "ok",
+  "found": "absent in 10,173 bytes"
+ },
+ {
+  "id": "setter",
+  "says": "the code has setSigner",
+  "status": "ok",
+  "found": "0x6c19e783 present"
+ },
+ {
+  "id": "store",
+  "says": "setSigner writes the new address into slot 1, the trusted signer",
+  "status": "ok",
+  "found": "present in 10,173 bytes"
+ },
+ {
+  "id": "onlyowner",
+  "says": "setSigner first runs the owner check (msg.sender against the owner) and refuses the zero address",
+  "status": "ok",
+  "found": "present in 10,173 bytes"
+ },
+ {
+  "id": "signer",
+  "says": "the trusted signer at the block",
+  "status": "ok",
+  "found": "0x9ef4df48a429c462e8959953c6a16cae95ae0d6c"
+ },
+ {
+  "id": "owner",
+  "says": "the owner at the block is the same address",
+  "status": "ok",
+  "found": "0x9ef4df48a429c462e8959953c6a16cae95ae0d6c"
+ },
+ {
+  "id": "eoa",
+  "says": "the signer and owner has no code at the block",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "sent",
+  "says": "the signer and owner has sent 44 transactions",
+  "status": "ok",
+  "found": "44"
+ }
+]

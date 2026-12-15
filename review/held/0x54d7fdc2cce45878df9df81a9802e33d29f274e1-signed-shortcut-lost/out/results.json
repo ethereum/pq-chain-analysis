@@ -1,0 +1,56 @@
+[
+ {
+  "id": "rec",
+  "says": "delegateBatch recovers the sender from the signature over the batch",
+  "status": "ok",
+  "found": "src/gateway/Gateway.sol lines 180-187: address sender = _hashPrimaryTypedData( _hashTypedData( account, nonce, to, data ) ).recoverAddress(senderSignature);"
+ },
+ {
+  "id": "rec2",
+  "says": "delegateBatchWithGasPrice recovers the sender the same way",
+  "status": "ok",
+  "found": "src/gateway/Gateway.sol lines 228-236: address sender = _hashPrimaryTypedData( _hashTypedData( account, nonce, to, data, tx.gasprice ) ).recoverAddress(senderS"
+ },
+ {
+  "id": "ecr",
+  "says": "recoverAddress is a plain ecrecover with no code check",
+  "status": "ok",
+  "found": "src/common/libs/SignatureLib.sol lines 39-39: result = ecrecover(messageHash, v, r, s);"
+ },
+ {
+  "id": "owner",
+  "says": "a sender other than the account must be an owner of it in one of the two registries",
+  "status": "ok",
+  "found": "src/gateway/Gateway.sol lines 379-385: if (account != sender) { require( personalAccountRegistry.verifyAccountOwner(account, sender) || externalAccountRegistry"
+ },
+ {
+  "id": "send",
+  "says": "_sendBatch calls each target of the batch with the account and sender appended",
+  "status": "ok",
+  "found": "src/gateway/Gateway.sol lines 389-396: for (uint256 i = 0; i < data.length; i++) { require( to[i] != address(0), \"Gateway: cannot send to 0x0\" ); // solhint-di"
+ },
+ {
+  "id": "direct",
+  "says": "sendBatchFromAccount is a public function taking an account and a batch, with no signature",
+  "status": "ok",
+  "found": "src/gateway/Gateway.sol lines 137-142: function sendBatchFromAccount( address account, address[] memory to, bytes[] memory data ) public"
+ },
+ {
+  "id": "direct2",
+  "says": "sendBatchFromAccount passes the caller as the sender to the same _sendBatch",
+  "status": "ok",
+  "found": "src/gateway/Gateway.sol lines 144-149: _sendBatch( account, msg.sender, to, data );"
+ },
+ {
+  "id": "preg",
+  "says": "the gateway checks owners in PersonalAccountRegistry 0x15a6fb55",
+  "status": "ok",
+  "found": "0x15a6fb5580d88ca7efce51f89c58f428f6719fcd"
+ },
+ {
+  "id": "init",
+  "says": "initialize has run, so the registries cannot be set again",
+  "status": "ok",
+  "found": "True"
+ }
+]

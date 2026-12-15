@@ -1,0 +1,196 @@
+{
+ "verdict": "finding",
+ "pattern": "PQ-17",
+ "issue": "rotate-signer-before-migrating",
+ "severity": "INFORMATIONAL",
+ "impact": "liveness",
+ "evidence_level": "bytecode",
+ "used_decompiled": true,
+ "title": "Staking contract's withdrawal signer must be replaced before it takes real code",
+ "justification": {
+  "text": "Withdrawals stop if the stored signer moves to real code; the owner can replace that key first.",
+  "checks": [
+   "ecrecover",
+   "signer-compare",
+   "wrong-signer",
+   "set-signer-owner",
+   "owner"
+  ]
+ },
+ "whose": null,
+ "action": {
+  "text": "Replace the signer with setSigner before the signer's account moves to real code.",
+  "checks": [
+   "set-signer-owner",
+   "set-signer-other",
+   "owner"
+  ]
+ },
+ "what": [
+  {
+   "text": "This staking contract pays withdrawals only on a signature from one stored signer key, which the owner can replace.",
+   "checks": [
+    "ecrecover",
+    "signer-compare",
+    "signer",
+    "wrong-signer",
+    "set-signer-owner",
+    "set-signer-other"
+   ]
+  },
+  {
+   "text": "If that key's account takes real code, withdrawals fail; an EIP-7702 delegation keeps working.",
+   "checks": [
+    "ecrecover",
+    "signer-compare",
+    "signer-eoa"
+   ]
+  },
+  {
+   "text": "It is dormant: its staking token is itself, stake reverts and no credential exists.",
+   "checks": [
+    "clh-self",
+    "stake-reverts",
+    "note-supply"
+   ]
+  }
+ ],
+ "evidence": [
+  {
+   "text": "The [contract's code](https://etherscan.io/address/0x201c55b23bd84e8900c8d3dee52bfcaa2d24254f#code) recovers the signer with ecrecover and compares it with the stored signer, else it reverts with \"signer error\".",
+   "checks": [
+    "ecrecover",
+    "signer-compare",
+    "wrong-signer"
+   ]
+  }
+ ],
+ "mechanism": "Unverified implementation behind an EIP-1967 proxy, read through the proxy. The withdrawal functions (selectors 0x05e1c27a, 0xe5c61c39, and withdraw 0xfe55892d) hash their arguments with the Ethereum Signed Message prefix, call the ecrecover precompile with all gas (GAS STATICCALL), and compare the result with the address in storage slot 0x97 (signer() returns it); a mismatch reverts with 'signer error'. A call with zero amount, empty arrays and a signature by an unrelated key reaches that check and reverts 'signer error'. setSigner (0x6c19e783) is owner-only (OpenZeppelin Ownable, slot 0x33) and writes slot 0x97. The owner is an account with no code that has sent 20 transactions. The signer has no code and nonce 0. Slot 0x99 (CLH()) holds the proxy's own address, so stake's token transfer calls the proxy itself, which has no such function, and stake reverts with 'SafeERC20: low-level call failed'. The staking credential NFT (note(), 'CLH Staking Credential') has total supply 0. Initialize is already done. The proxy admin contract is owned by the same owner, so an upgrade could change this code.",
+ "ruled_out": [
+  "an ERC-1271 path for a signer with code: the final ERC-1271 selector 0x1626ba7e does not appear in the implementation's code, and the recovered address is compared with the stored signer directly.",
+  "a fixed gas amount for the recovery: the precompile call passes GAS, all remaining gas.",
+  "a closed path: the signature check is reachable today (a call reverts with 'signer error'), and the proxy admin's owner, an account that has sent transactions, can upgrade the code.",
+  "the fourth recipe's set-aside: this row was added by a reader as the address in use, so it is reviewed here."
+ ],
+ "questions": [
+  "Which tokens, besides ETH (0 at the block), has this address ever received? No transfer log was read; the card makes no claim that it holds nothing."
+ ],
+ "checks": [
+  {
+   "id": "ecrecover",
+   "bytecode": "0x201c55b23bd84e8900c8d3dee52bfcaa2d24254f",
+   "has": "6000600187878787604051600081526020016040526040516127069493929190614",
+   "says": "the code calls the ecrecover precompile (address 1) with the hash, v, r and s"
+  },
+  {
+   "id": "signer-compare",
+   "bytecode": "0x201c55b23bd84e8900c8d3dee52bfcaa2d24254f",
+   "has": "609760009054906101000a900473ffffffffffffffffffffffffffffffffffffffff1673ffffffffffffffffffffffffffffffffffffffff1614",
+   "says": "the code compares an address with the one stored in slot 0x97, the signer"
+  },
+  {
+   "id": "signer",
+   "call": "0x95d7ae279fb63dbd008747243afb09da3e007c43",
+   "fn": "signer()(address)",
+   "is": "0x7e8bd9cc054dd516003d09f4e64d92cefea67c12",
+   "says": "the stored signer at the block"
+  },
+  {
+   "id": "signer-slot",
+   "storage": "0x95d7ae279fb63dbd008747243afb09da3e007c43",
+   "slot": "0x97",
+   "is": "0x0000000000000000000000007e8bd9cc054dd516003d09f4e64d92cefea67c12",
+   "says": "slot 0x97 holds the signer"
+  },
+  {
+   "id": "signer-eoa",
+   "code": "0x7e8bd9cc054dd516003d09f4e64d92cefea67c12",
+   "is": "empty",
+   "says": "the signer's account has no code at the block"
+  },
+  {
+   "id": "wrong-signer",
+   "call": "0x95d7ae279fb63dbd008747243afb09da3e007c43",
+   "from": "0x0000000000000000000000000000000000000002",
+   "data": "0x05e1c27a00000000000000000000000000000000000000000000000000000000000000c000000000000000000000000000000000000000000000000000000000000000e00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000041f16ea9a3478698f695fd1401bfe27e9e4a7e8e3da94aa72b021125e31fa899cc573c48ea3fe1d4ab61a9db10c19032026e3ed2dbccba5a178235ac27f94504311c00000000000000000000000000000000000000000000000000000000000000",
+   "reverts_with": "signer error",
+   "says": "a withdrawal signed by a key other than the stored signer is refused at the signer check"
+  },
+  {
+   "id": "owner",
+   "call": "0x95d7ae279fb63dbd008747243afb09da3e007c43",
+   "fn": "owner()(address)",
+   "is": "0x3b5594344a687e03984080b11d1e22239cac7bb2",
+   "says": "the owner at the block"
+  },
+  {
+   "id": "owner-live",
+   "nonce": "0x3b5594344a687e03984080b11d1e22239cac7bb2",
+   "is": 20,
+   "says": "the owner's account has sent transactions"
+  },
+  {
+   "id": "set-signer-owner",
+   "call": "0x95d7ae279fb63dbd008747243afb09da3e007c43",
+   "from": "0x3b5594344a687e03984080b11d1e22239cac7bb2",
+   "data": "0x6c19e7830000000000000000000000000000000000000000000000000000000000000001",
+   "is": "0x",
+   "says": "the owner can call setSigner to install a new signer"
+  },
+  {
+   "id": "set-signer-other",
+   "call": "0x95d7ae279fb63dbd008747243afb09da3e007c43",
+   "from": "0x0000000000000000000000000000000000000002",
+   "fn": "setSigner(address)()",
+   "args": [
+    "0x0000000000000000000000000000000000000001"
+   ],
+   "reverts_with": "Ownable: caller is not the owner",
+   "says": "only the owner can replace the signer"
+  },
+  {
+   "id": "clh-self",
+   "call": "0x95d7ae279fb63dbd008747243afb09da3e007c43",
+   "fn": "CLH()(address)",
+   "is": "0x95d7ae279fb63dbd008747243afb09da3e007c43",
+   "says": "the staking token is set to this address itself"
+  },
+  {
+   "id": "stake-reverts",
+   "call": "0x95d7ae279fb63dbd008747243afb09da3e007c43",
+   "from": "0x0000000000000000000000000000000000000002",
+   "fn": "stake(uint256,uint256,bool)()",
+   "args": [
+    1,
+    1,
+    false
+   ],
+   "reverts_with": "SafeERC20: low-level call failed",
+   "says": "a stake call reverts at the token transfer"
+  },
+  {
+   "id": "note-supply",
+   "call": "0xf1e78b211ae3b532650aab15ce5976f950cbb991",
+   "fn": "totalSupply()(uint256)",
+   "is": 0,
+   "says": "the staking credential (note()) has no tokens issued"
+  },
+  {
+   "id": "note",
+   "call": "0x95d7ae279fb63dbd008747243afb09da3e007c43",
+   "fn": "note()(address)",
+   "is": "0xf1e78b211ae3b532650aab15ce5976f950cbb991",
+   "says": "note() names the staking credential contract"
+  },
+  {
+   "id": "eth",
+   "call": "0xca11bde05977b3631167028862be2a173976ca11",
+   "fn": "getEthBalance(address)(uint256)",
+   "args": [
+    "0x95d7ae279fb63dbd008747243afb09da3e007c43"
+   ],
+   "is": 0,
+   "says": "the address holds no ETH"
+  }
+ ]
+}

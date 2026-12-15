@@ -1,0 +1,12 @@
+{
+ "verdict": "accept",
+ "class": "",
+ "reason": "mint requires ECDSA.recover == mintAuthority (lines 1569, 1662-1663), no ERC-1271 path; updateMintAuthority (1498-1508) lets owner or key rotate; node reads match",
+ "notes": [
+  "The mint authority's nonce 0 in the notes has no check of its own; the node returns 0 at the block.",
+  "The signed mint path is live but has never been used: nextN is 0 and the tLTC supply is 0."
+ ],
+ "claims": "1ad89a3a681c375848ea3de0a50266383c05cf3239f209239a699099bf878638",
+ "model": "another model, from --prepare",
+ "at": "2026-12-15T20:34:38Z"
+}

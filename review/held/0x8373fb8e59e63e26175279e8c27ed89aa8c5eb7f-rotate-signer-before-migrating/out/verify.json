@@ -1,0 +1,12 @@
+{
+ "verdict": "accept",
+ "class": "",
+ "reason": "mint requires ecrecover of a stored operator (OwnerOperatorControlWithSignature.sol:16, 30-39) with no ERC-1271 path; owner EOA can rotate operators; not paused at block",
+ "notes": [
+  "The proxy-admin ownership in the notes has no check; the node confirms 0x365b...a36a owner() is 0x7c2f...9b0c at the block.",
+  "currentId only increases (mint and the one-time owner batch), so 53 at 14,995,634 and at the block means no mint since."
+ ],
+ "claims": "7e57cbd788ea615ada2a53ddc9cea0c2a3259c0c3c3ef7d8c79140302f954752",
+ "model": "another model, from --prepare",
+ "at": "2026-12-15T20:38:15Z"
+}

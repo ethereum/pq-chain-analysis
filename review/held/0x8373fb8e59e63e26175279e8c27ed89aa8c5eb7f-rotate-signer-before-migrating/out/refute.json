@@ -1,0 +1,294 @@
+{
+  "cold_read": {
+    "what_is_wrong": "Minting a new edition needs an operator's ECDSA signature; if that operator account takes real code, its signatures stop recovering and mints fail.",
+    "how_bad": "A migration notice: nothing breaks unless an operator key moves to code; minting, unused since June 2022 but not paused, would stop (liveness).",
+    "whose_money": "None held: the address holds $0; what is at stake is users' ability to mint.",
+    "what_can_the_team_do": "The owner adds a new operator with addOperators and removes the old one before an operator migrates."
+  },
+  "parts": [
+    {
+      "part": "what-1",
+      "holds": true,
+      "why": "EditionsRegistry.sol lines 95-105: mint hashes (msg.sender, data) and calls requireOperatorSignature, which requires isOperator(ecrecover(...)); the shortened sentence still says this",
+      "checks": [
+        "impl"
+      ]
+    },
+    {
+      "part": "what-2",
+      "holds": true,
+      "why": "Under the change ecrecover returns nothing for an account with code, i.e. address(0); address(0) can never be an operator (_addOperator rejects it) and is not one at the block; no ERC-1271 or code-size branch exists",
+      "checks": [
+        "zero-not-op",
+        "add-zero",
+        "no-1271"
+      ]
+    },
+    {
+      "part": "what-3",
+      "holds": true,
+      "why": "paused() is false at the block; currentId was 52 at block 14,995,633 and 53 at 14,995,634 (June 2022) and at the pinned block, and every mint path increments currentId, so no edition has been minted since",
+      "checks": [
+        "minted-before",
+        "minted-since"
+      ]
+    },
+    {
+      "part": "evidence-1",
+      "holds": true,
+      "why": "requireOperatorSignature line 16 requires isOperator(recoverSigner(...))",
+      "checks": [
+        "impl"
+      ]
+    },
+    {
+      "part": "evidence-2",
+      "holds": true,
+      "why": "OwnableOperatorControl.sol lines 24-34 are onlyOwner; owner is a code-less key with nonce 63",
+      "checks": [
+        "owner-live",
+        "remove-sel"
+      ]
+    },
+    {
+      "part": "title",
+      "holds": true,
+      "why": "The proxy's mint path depends on a stored operator; the current operator 0x654f3de2 is a code-less key",
+      "checks": [
+        "op-set",
+        "op-eoa"
+      ]
+    },
+    {
+      "part": "justification",
+      "holds": true,
+      "why": "Owner is a live key and can add an operator before migration",
+      "checks": [
+        "owner-live"
+      ]
+    },
+    {
+      "part": "severity",
+      "holds": true,
+      "why": "Nothing breaks unless an operator key moves to code: INFORMATIONAL",
+      "checks": [
+        "op-eoa"
+      ]
+    },
+    {
+      "part": "pattern",
+      "holds": true,
+      "why": "Trusts a set of signing keys, replaceable by the owner: PQ-17",
+      "checks": []
+    },
+    {
+      "part": "action",
+      "holds": true,
+      "why": "addOperators/removeOperators are onlyOwner and the owner key is live",
+      "checks": [
+        "owner-live",
+        "remove-sel"
+      ]
+    },
+    {
+      "part": "whose",
+      "holds": true,
+      "why": "The proxy holds 0 ETH and mint is not payable (receive reverts)",
+      "checks": [
+        "eth",
+        "no-value"
+      ]
+    },
+    {
+      "part": "facts",
+      "holds": true,
+      "why": "project wallkanda: contractURI() on chain names stendhal-labs/wallkanda-contracts (author's team call); proxy_of 0x331d1793 matches the EIP-1967 slot",
+      "checks": [
+        "impl"
+      ]
+    }
+  ],
+  "attempts": {
+    "erc1271": {
+      "result": "tried-holds",
+      "note": "no isValidSignature selector and no code-size branch in the implementation; recoverSigner is a bare ecrecover",
+      "checks": [
+        "no-1271"
+      ]
+    },
+    "unused-implementation": {
+      "result": "does-not-apply",
+      "note": "the address is the proxy in use (53 editions minted through it), not the implementation"
+    },
+    "key-state": {
+      "result": "tried-holds",
+      "note": "operator 0x654f3de2 (added at deployment) is an operator at the block and has no code; the owner is not an operator",
+      "checks": [
+        "op-set",
+        "op-eoa"
+      ]
+    },
+    "setter": {
+      "result": "tried-holds",
+      "note": "addOperators/removeOperators are onlyOwner; owner is a code-less key with 63 transactions",
+      "checks": [
+        "owner-live",
+        "remove-sel"
+      ]
+    },
+    "path-closed": {
+      "result": "tried-holds",
+      "note": "not paused and an operator is set, so the signed mint path is open; it is unused since June 2022 (dormant, not closed)",
+      "checks": [
+        "op-set",
+        "minted-since"
+      ]
+    },
+    "direct-path": {
+      "result": "tried-holds",
+      "note": "mint is the only user path that creates an edition and it always needs the signature; safeMintBatchForArtistsAndTransfer is onlyOwner and one-time per upgrade, not a user mint",
+      "checks": [
+        "impl"
+      ]
+    },
+    "rechecked-later": {
+      "result": "tried-holds",
+      "note": "a mint signature carries no payment (mint not payable, receive reverts) and the owner can already void it by removeOperators, so nothing relied on is lost",
+      "checks": [
+        "no-value",
+        "remove-sel"
+      ]
+    },
+    "taken-back": {
+      "result": "does-not-apply",
+      "note": "the card is a notice, not a rated PQ-15 finding"
+    },
+    "wrong-code": {
+      "result": "tried-holds",
+      "note": "EIP-1967 implementation slot at the block is 0x331d1793, the verified EditionsRegistry the card cites",
+      "checks": [
+        "impl"
+      ]
+    },
+    "value-whose": {
+      "result": "tried-holds",
+      "note": "0 ETH at the address; $0 shown",
+      "checks": [
+        "eth"
+      ]
+    },
+    "children": {
+      "result": "does-not-apply",
+      "note": "the check is in the implementation this proxy delegates to; it deploys nothing and calls no verifier"
+    },
+    "gas": {
+      "result": "does-not-apply",
+      "note": "not a gas finding; ecrecover is a Solidity builtin with all gas forwarded"
+    },
+    "breaks-by-itself": {
+      "result": "tried-holds",
+      "note": "no fixed gas amount; the operator is a code-less key, so recovery still returns it under the change",
+      "checks": [
+        "op-eoa"
+      ]
+    }
+  },
+  "verdict": "agree",
+  "objections": [],
+  "checks": [
+    {
+      "id": "impl",
+      "storage": "0x8373fb8e59e63e26175279e8c27ed89aa8c5eb7f",
+      "slot": "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc",
+      "is": "0x000000000000000000000000331d1793b29866659ef9ab6635028c176c58ce06",
+      "says": "the proxy runs implementation 0x331d1793"
+    },
+    {
+      "id": "no-1271",
+      "bytecode": "0x331d1793b29866659ef9ab6635028c176c58ce06",
+      "has": "1626ba7e",
+      "absent": true,
+      "says": "the ERC-1271 selector is not in the implementation"
+    },
+    {
+      "id": "op-set",
+      "call": "0x8373fb8e59e63e26175279e8c27ed89aa8c5eb7f",
+      "fn": "isOperator(address)(bool)",
+      "args": [
+        "0x654f3de2fe56de6f575adff812d1d665386c0de1"
+      ],
+      "is": true,
+      "says": "0x654f3de2 is an operator"
+    },
+    {
+      "id": "op-eoa",
+      "code": "0x654f3de2fe56de6f575adff812d1d665386c0de1",
+      "is": "empty",
+      "says": "the operator account has no code"
+    },
+    {
+      "id": "zero-not-op",
+      "call": "0x8373fb8e59e63e26175279e8c27ed89aa8c5eb7f",
+      "fn": "isOperator(address)(bool)",
+      "args": [
+        "0x0000000000000000000000000000000000000000"
+      ],
+      "is": false,
+      "says": "a failed recovery (zero address) is not an operator"
+    },
+    {
+      "id": "add-zero",
+      "source": "0x331d1793b29866659ef9ab6635028c176c58ce06",
+      "file": "contracts/Access/OwnableOperatorControl.sol",
+      "line": 37,
+      "has": "require(operator != address(0)",
+      "says": "the zero address can never be added as operator"
+    },
+    {
+      "id": "owner-live",
+      "nonce": "0x7c2fd19ae183407230f929794ce4d50ce6569b0c",
+      "min": 63,
+      "says": "the owner key has sent transactions"
+    },
+    {
+      "id": "remove-sel",
+      "selector": "0x331d1793b29866659ef9ab6635028c176c58ce06",
+      "fn": "removeOperators(address[])",
+      "says": "removeOperators exists in the implementation"
+    },
+    {
+      "id": "eth",
+      "call": "0xcA11bde05977b3631167028862bE2a173976CA11",
+      "fn": "getEthBalance(address)(uint256)",
+      "args": [
+        "0x8373fb8e59e63e26175279e8c27ed89aa8c5eb7f"
+      ],
+      "is": 0,
+      "says": "the proxy holds no ETH"
+    },
+    {
+      "id": "no-value",
+      "source": "0x331d1793b29866659ef9ab6635028c176c58ce06",
+      "file": "contracts/EditionsRegistry.sol",
+      "line": 63,
+      "has": "revert('No value accepted');",
+      "says": "the contract refuses ETH"
+    },
+    {
+      "id": "minted-before",
+      "call": "0x8373fb8e59e63e26175279e8c27ed89aa8c5eb7f",
+      "fn": "currentId()(uint256)",
+      "is": 52,
+      "at": 14995633,
+      "says": "52 editions before block 14,995,634"
+    },
+    {
+      "id": "minted-since",
+      "call": "0x8373fb8e59e63e26175279e8c27ed89aa8c5eb7f",
+      "fn": "currentId()(uint256)",
+      "is": 53,
+      "at": 14995634,
+      "says": "the 53rd and last edition was minted at block 14,995,634 (June 2022)"
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+ "verdict": "accept",
+ "class": "",
+ "reason": "addOwner (CrescentWallet.sol:74-85) skips the owner signature and trusts DKIMVerifier's RSA modexp check against DKIMManager keys; keys are registered at the block",
+ "notes": [
+  "DKIMManager holds live keys at the block (20210112._domainkey.gmail.com 2048-bit, s110527._domainkey.163.com 1024-bit); the card could say the path is live",
+  "another issue for the reader"
+ ],
+ "claims": "546153dc5746963a7ee4e6cabc2eabbf6f5ddcc85330b66885b52965a1ffbdef",
+ "model": "another model, from --prepare",
+ "at": "2026-12-15T20:46:06Z"
+}

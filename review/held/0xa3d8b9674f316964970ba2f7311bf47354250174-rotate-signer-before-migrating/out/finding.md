@@ -178,7 +178,13 @@ sources:
   verdict: reported
   rating: LOW
   pattern: PQ-17
-reviews: []
+reviews:
+- who: "skylenet:T-01a279ee-a373-77c4-ba6b-41a00411e77f, Anthropic Claude"
+  date: 2026-12-15
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Bytecode checks show order 0x1956c245 needs an oracle flagged in mapping 0xcd via ecrecover; setOracleAddress is admin-gated; node shows 0x3884350c flagged, admin 0x14e515f7."
+  claims: "8ea6733dbe803681fccc8f3133fe19e19a1a3d96a515c295ddbe9ee928132b7f"
 related: []
 ---
 

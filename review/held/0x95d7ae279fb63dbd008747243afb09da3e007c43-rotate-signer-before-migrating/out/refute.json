@@ -1,0 +1,343 @@
+{
+ "cold_read": {
+  "what_is_wrong": "Withdrawals from this staking proxy need a signature from one stored signer key; if that key's account takes real code, withdrawals are refused.",
+  "how_bad": "A notice (INFORMATIONAL): nothing breaks unless the signer migrates, and the contract is dormant and holds nothing.",
+  "whose_money": "Nobody's today: it holds $0 and no staking credential has been issued.",
+  "what_can_the_team_do": "The owner replaces the signer with setSigner before the signer's account moves to real code."
+ },
+ "parts": [
+  {
+   "part": "what-1",
+   "holds": true,
+   "why": "Every function that pays out (withdraw 0xfe55892d and the three other bytes-taking functions) is gated by a signature recovered at 0x2717 and compared with slot 0x97 (signer()); setSigner is owner-only, the owner is a live EOA (nonce 20) and my call from the owner succeeds",
+   "checks": [
+    "no-1271",
+    "signer-mine",
+    "setsigner-owner-mine"
+   ]
+  },
+  {
+   "part": "what-2",
+   "holds": true,
+   "why": "The recovery is a plain ecrecover staticcall forwarding all gas; the result is compared with the stored signer and a mismatch reverts with 'signer error'. No ERC-1271 or code-size branch on the signer (the only EXTCODESIZE uses are the initializer's and Address.functionCall's). The signer is an EOA today, so a 7702 delegation still recovers",
+   "checks": [
+    "no-1271",
+    "gas-all",
+    "signer-eoa-mine",
+    "wrong-signer-mine"
+   ]
+  },
+  {
+   "part": "what-3",
+   "holds": true,
+   "why": "CLH() is the proxy itself, stake reverts at SafeERC20, the credential NFT has supply 0, and withdraw reverts with 'ERC721: invalid token ID' before any signature check; initialize is closed, so only an upgrade by the ProxyAdmin (owned by the same owner) could restart it",
+   "checks": [
+    "clh-self-mine",
+    "note-supply-mine",
+    "withdraw-needs-note",
+    "init-closed",
+    "proxyadmin-owner"
+   ]
+  },
+  {
+   "part": "evidence-1",
+   "holds": true,
+   "why": "The linked implementation is the one in the EIP-1967 slot; its code calls ecrecover, compares with slot 0x97 and reverts 'signer error' on a mismatch",
+   "checks": [
+    "impl-slot",
+    "wrong-signer-mine"
+   ]
+  },
+  {
+   "part": "title",
+   "holds": true,
+   "why": "The signer is the withdrawal signer and must be replaced before its account takes real code",
+   "checks": [
+    "wrong-signer-mine"
+   ]
+  },
+  {
+   "part": "justification",
+   "holds": true,
+   "why": "Withdrawals stop on a migrated signer; the live owner can replace it first",
+   "checks": [
+    "setsigner-owner-mine",
+    "owner-nonce-mine"
+   ]
+  },
+  {
+   "part": "severity",
+   "holds": true,
+   "why": "Breaks only if the key holder moves its account to code: INFORMATIONAL notice; nothing fails under the change alone (gas forwarded, signer an EOA)",
+   "checks": [
+    "gas-all",
+    "signer-eoa-mine"
+   ]
+  },
+  {
+   "part": "pattern",
+   "holds": true,
+   "why": "One stored ECDSA signer compared with ecrecover: PQ-17 (rotate signer before migrating)",
+   "checks": [
+    "no-1271"
+   ]
+  },
+  {
+   "part": "action",
+   "holds": true,
+   "why": "setSigner accepts any new nonzero address different from the current one, from the owner only; the owner is a live EOA",
+   "checks": [
+    "setsigner-owner-mine",
+    "setsigner-other-mine",
+    "owner-nonce-mine"
+   ]
+  },
+  {
+   "part": "whose",
+   "holds": true,
+   "why": "value.usd is 0 (no ETH; the staking token is the proxy itself), so whose may stay empty",
+   "checks": [
+    "eth-mine",
+    "clh-self-mine"
+   ]
+  }
+ ],
+ "attempts": {
+  "erc1271": {
+   "result": "tried-holds",
+   "note": "No isValidSignature selector in the implementation; the only EXTCODESIZE uses are Initializable's isContract(this) and Address.functionCall, not on the signer",
+   "checks": [
+    "no-1271"
+   ]
+  },
+  "unused-implementation": {
+   "result": "tried-holds",
+   "note": "The card is about the proxy, which runs the implementation from its EIP-1967 slot and is initialized with its own owner and signer",
+   "checks": [
+    "impl-slot",
+    "init-closed",
+    "signer-mine"
+   ]
+  },
+  "key-state": {
+   "result": "tried-holds",
+   "note": "signer() is set, matches the compared slot 0x97, and has no code at the block (never sent a transaction: presumed live)",
+   "checks": [
+    "signer-mine",
+    "signer-eoa-mine"
+   ]
+  },
+  "setter": {
+   "result": "tried-holds",
+   "note": "setSigner from the owner succeeds in a call; from anyone else it reverts with the Ownable error; the owner is an EOA that has sent 20 transactions",
+   "checks": [
+    "setsigner-owner-mine",
+    "setsigner-other-mine",
+    "owner-nonce-mine"
+   ]
+  },
+  "path-closed": {
+   "result": "tried-holds",
+   "note": "Dormant, not closed for good: no credential exists and stake reverts, but the ProxyAdmin owned by the live owner can upgrade the code; the card states the dormancy",
+   "checks": [
+    "note-supply-mine",
+    "withdraw-needs-note",
+    "proxyadmin-owner"
+   ]
+  },
+  "direct-path": {
+   "result": "tried-holds",
+   "note": "withdraw needs a credential NFT and a signer signature; the card claims no direct path. transferProfit and stake only pull the staking token in and revert",
+   "checks": [
+    "withdraw-needs-note",
+    "transfer-profit-reverts"
+   ]
+  },
+  "rechecked-later": {
+   "result": "tried-holds",
+   "note": "No credential exists, so nobody holds a withdrawal signature that the contract would check later; the notice stands",
+   "checks": [
+    "note-supply-mine"
+   ]
+  },
+  "taken-back": {
+   "result": "does-not-apply",
+   "note": "The card is a notice, not a rated PQ-15 finding"
+  },
+  "wrong-code": {
+   "result": "tried-holds",
+   "note": "The card's evidence links the implementation in the proxy's EIP-1967 slot, and the behaviour was read through the proxy",
+   "checks": [
+    "impl-slot",
+    "wrong-signer-mine"
+   ]
+  },
+  "value-whose": {
+   "result": "tried-holds",
+   "note": "No ETH, and the staking token is the proxy itself; the card shows $0 and no copies",
+   "checks": [
+    "eth-mine",
+    "clh-self-mine"
+   ]
+  },
+  "children": {
+   "result": "does-not-apply",
+   "note": "The recovery and the comparison are in this proxy's implementation (staticcall at 0x2717), not in a contract it deploys or calls"
+  },
+  "gas": {
+   "result": "does-not-apply",
+   "note": "Not a gas finding; the recovery forwards all remaining gas (GAS STATICCALL)"
+  },
+  "breaks-by-itself": {
+   "result": "tried-holds",
+   "note": "The ecrecover staticcall forwards all gas, and the signer is an EOA, so nothing fails under the change with nobody migrating",
+   "checks": [
+    "gas-all",
+    "signer-eoa-mine"
+   ]
+  }
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {
+   "id": "no-1271",
+   "bytecode": "0x201c55b23bd84e8900c8d3dee52bfcaa2d24254f",
+   "has": "1626ba7e",
+   "absent": true,
+   "says": "the ERC-1271 selector is not in the implementation"
+  },
+  {
+   "id": "gas-all",
+   "bytecode": "0x201c55b23bd84e8900c8d3dee52bfcaa2d24254f",
+   "has": "5b6020604051602081039080840390855afa15801561272857",
+   "says": "the ecrecover staticcall forwards all remaining gas (GAS STATICCALL)"
+  },
+  {
+   "id": "impl-slot",
+   "storage": "0x95d7ae279fb63dbd008747243afb09da3e007c43",
+   "slot": "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc",
+   "is": "0x000000000000000000000000201c55b23bd84e8900c8d3dee52bfcaa2d24254f",
+   "says": "the proxy runs implementation 0x201c55b2"
+  },
+  {
+   "id": "signer-mine",
+   "call": "0x95d7ae279fb63dbd008747243afb09da3e007c43",
+   "fn": "signer()(address)",
+   "is": "0x7e8bd9cc054dd516003d09f4e64d92cefea67c12",
+   "says": "the stored signer"
+  },
+  {
+   "id": "signer-eoa-mine",
+   "code": "0x7e8bd9cc054dd516003d09f4e64d92cefea67c12",
+   "is": "empty",
+   "says": "the signer has no code at the block"
+  },
+  {
+   "id": "owner-nonce-mine",
+   "nonce": "0x3b5594344a687e03984080b11d1e22239cac7bb2",
+   "min": 1,
+   "says": "the owner has sent transactions"
+  },
+  {
+   "id": "setsigner-owner-mine",
+   "call": "0x95d7ae279fb63dbd008747243afb09da3e007c43",
+   "from": "0x3b5594344a687e03984080b11d1e22239cac7bb2",
+   "fn": "setSigner(address)()",
+   "args": [
+    "0x0000000000000000000000000000000000000003"
+   ],
+   "says": "the owner can install a new signer",
+   "is": []
+  },
+  {
+   "id": "setsigner-other-mine",
+   "call": "0x95d7ae279fb63dbd008747243afb09da3e007c43",
+   "from": "0x0000000000000000000000000000000000000003",
+   "fn": "setSigner(address)()",
+   "args": [
+    "0x0000000000000000000000000000000000000004"
+   ],
+   "reverts_with": "Ownable: caller is not the owner",
+   "says": "only the owner can replace the signer"
+  },
+  {
+   "id": "wrong-signer-mine",
+   "call": "0x95d7ae279fb63dbd008747243afb09da3e007c43",
+   "from": "0x0000000000000000000000000000000000000002",
+   "data": "0xe5c61c39000000000000000000000000000000000000000000000000000000000000008000000000000000000000000000000000000000000000000000000000000000a0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000041f16ea9a3478698f695fd1401bfe27e9e4a7e8e3da94aa72b021125e31fa899cc573c48ea3fe1d4ab61a9db10c19032026e3ed2dbccba5a178235ac27f94504311c00000000000000000000000000000000000000000000000000000000000000",
+   "reverts_with": "signer error",
+   "says": "a second signed function also refuses a signature not from the stored signer"
+  },
+  {
+   "id": "clh-self-mine",
+   "call": "0x95d7ae279fb63dbd008747243afb09da3e007c43",
+   "fn": "CLH()(address)",
+   "is": "0x95d7ae279fb63dbd008747243afb09da3e007c43",
+   "says": "the staking token is the proxy itself"
+  },
+  {
+   "id": "note-supply-mine",
+   "call": "0xf1e78b211ae3b532650aab15ce5976f950cbb991",
+   "fn": "totalSupply()(uint256)",
+   "is": 0,
+   "says": "no staking credential exists"
+  },
+  {
+   "id": "withdraw-needs-note",
+   "call": "0x95d7ae279fb63dbd008747243afb09da3e007c43",
+   "from": "0x0000000000000000000000000000000000000002",
+   "fn": "withdraw(uint256,uint256,uint256,bytes)()",
+   "args": [
+    1,
+    1,
+    1,
+    "0xf16ea9a3478698f695fd1401bfe27e9e4a7e8e3da94aa72b021125e31fa899cc573c48ea3fe1d4ab61a9db10c19032026e3ed2dbccba5a178235ac27f94504311c"
+   ],
+   "reverts_with": "ERC721: invalid token ID",
+   "says": "withdraw needs an existing credential token"
+  },
+  {
+   "id": "init-closed",
+   "call": "0x95d7ae279fb63dbd008747243afb09da3e007c43",
+   "from": "0x0000000000000000000000000000000000000002",
+   "fn": "initialize(address,address,address,address)()",
+   "args": [
+    "0x0000000000000000000000000000000000000002",
+    "0x0000000000000000000000000000000000000002",
+    "0x0000000000000000000000000000000000000002",
+    "0x0000000000000000000000000000000000000002"
+   ],
+   "reverts_with": "Initializable: contract is already initialized",
+   "says": "the proxy is initialized; CLH cannot be reset this way"
+  },
+  {
+   "id": "proxyadmin-owner",
+   "call": "0xa46c4b96345c2162430f14b56d87631fc5f3c8a7",
+   "fn": "owner()(address)",
+   "is": "0x3b5594344a687e03984080b11d1e22239cac7bb2",
+   "says": "the proxy's admin contract is owned by the same live owner, who could upgrade"
+  },
+  {
+   "id": "transfer-profit-reverts",
+   "call": "0x95d7ae279fb63dbd008747243afb09da3e007c43",
+   "from": "0x0000000000000000000000000000000000000002",
+   "fn": "transferProfit(uint256)()",
+   "args": [
+    1
+   ],
+   "reverts_with": "SafeERC20: low-level call failed",
+   "says": "transferProfit only moves the staking token, which is the proxy itself, and reverts"
+  },
+  {
+   "id": "eth-mine",
+   "call": "0xca11bde05977b3631167028862be2a173976ca11",
+   "fn": "getEthBalance(address)(uint256)",
+   "args": [
+    "0x95d7ae279fb63dbd008747243afb09da3e007c43"
+   ],
+   "is": 0,
+   "says": "the proxy holds no ETH"
+  }
+ ]
+}

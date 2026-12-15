@@ -1,0 +1,218 @@
+{
+ "verdict": "finding",
+ "pattern": "PQ-17",
+ "issue": "rotate-signer-before-migrating",
+ "severity": "INFORMATIONAL",
+ "impact": "liveness",
+ "evidence_level": "source",
+ "title": "Wallkanda edition minting stops if its operator key moves to real code",
+ "justification": {
+  "text": "Minting works until an operator account takes real code; the owner can add a new operator first.",
+  "checks": [
+   "ecdsa",
+   "mint-sig",
+   "add",
+   "owner",
+   "owner-eoa"
+  ]
+ },
+ "whose": null,
+ "action": {
+  "text": "Add a new operator key with addOperators and remove the old one before an operator account moves to real code.",
+  "checks": [
+   "add",
+   "remove",
+   "owner",
+   "owner-eoa"
+  ]
+ },
+ "what": [
+  {
+   "text": "This NFT editions contract mints a new edition when an operator key has signed the user's address and data, checked with ECDSA.",
+   "checks": [
+    "mint-sig",
+    "ecdsa",
+    "recover"
+   ]
+  },
+  {
+   "text": "If an operator account moves to real code, the mints it signs fail; an EIP-7702 delegation keeps working.",
+   "checks": [
+    "ecdsa",
+    "recover"
+   ]
+  },
+  {
+   "text": "Minting is not paused; no edition has been minted since June 2022.",
+   "checks": [
+    "paused",
+    "minted",
+    "minted-before",
+    "minted-since"
+   ]
+  }
+ ],
+ "evidence": [
+  {
+   "text": "[requireOperatorSignature](https://etherscan.io/address/0x331d1793b29866659ef9ab6635028c176c58ce06#code) accepts a mint when the address ecrecover returns is a stored operator.",
+   "checks": [
+    "ecdsa",
+    "recover",
+    "mint-sig"
+   ]
+  },
+  {
+   "text": "[addOperators and removeOperators](https://etherscan.io/address/0x331d1793b29866659ef9ab6635028c176c58ce06#code) let the owner, a key without code, change the operators.",
+   "checks": [
+    "add",
+    "remove",
+    "owner",
+    "owner-eoa"
+   ]
+  }
+ ],
+ "facts": {
+  "project": {
+   "value": "wallkanda",
+   "checks": [
+    "team"
+   ]
+  }
+ },
+ "mechanism": "The proxy runs EditionsRegistry. mint (EditionsRegistry.sol lines 95-124) builds keccak256(abi.encode(msg.sender, data)) and calls requireOperatorSignature (OwnerOperatorControlWithSignature.sol line 16), which requires isOperator of the address recoverSigner returns; recoverSigner calls ecrecover on the eth_sign hash (line 31). There is no ERC-1271 branch. Operators are a mapping set by addOperators and cleared by removeOperators (OwnableOperatorControl.sol lines 24-34), both onlyOwner. At the block the owner is 0x7c2fd19ae183407230f929794ce4d50ce6569b0c, an account with no code and nonce 63, which also owns the proxy admin. The contract is not paused and currentId is 53, the same as at block 24,000,000, so no edition was minted through mint in that span.",
+ "ruled_out": [
+  "an ERC-1271 path for an operator with code: requireOperatorSignature and recoverSigner have none (OwnerOperatorControlWithSignature.sol lines 16-31).",
+  "a rated break at activation: the recovery is a plain ecrecover with all gas forwarded, no fixed gas amount; no replay is listed for this row.",
+  "a direct path for users: the owner's safeMintBatchForArtistsAndTransfer mints without a signature but is owner-only and one use per upgrade (EditionsRegistry.sol lines 185-192); users have no unsigned mint.",
+  "who holds the operator keys: they are set through OperatorAdded events, which this review cannot list; the owner key is not an operator at the block."
+ ],
+ "questions": [],
+ "checks": [
+  {
+   "id": "mint-sig",
+   "source": "0x331d1793b29866659ef9ab6635028c176c58ce06",
+   "file": "contracts/EditionsRegistry.sol",
+   "lines": [
+    104,
+    105
+   ],
+   "has": "requireOperatorSignature(message, v, r, s);",
+   "says": "mint requires an operator signature over the sender and data"
+  },
+  {
+   "id": "ecdsa",
+   "source": "0x331d1793b29866659ef9ab6635028c176c58ce06",
+   "file": "contracts/Access/OwnerOperatorControlWithSignature.sol",
+   "line": 16,
+   "has": "require(isOperator(recoverSigner(message, v, r, s)), 'Wrong Signature');",
+   "says": "the recovered address must be a stored operator"
+  },
+  {
+   "id": "recover",
+   "source": "0x331d1793b29866659ef9ab6635028c176c58ce06",
+   "file": "contracts/Access/OwnerOperatorControlWithSignature.sol",
+   "lines": [
+    30,
+    39
+   ],
+   "has": "ecrecover(",
+   "says": "recoverSigner uses ecrecover on the signed-message hash"
+  },
+  {
+   "id": "add",
+   "source": "0x331d1793b29866659ef9ab6635028c176c58ce06",
+   "file": "contracts/Access/OwnableOperatorControl.sol",
+   "lines": [
+    24,
+    28
+   ],
+   "has": "function addOperators(address[] calldata operators) external onlyOwner {",
+   "says": "the owner can add operators"
+  },
+  {
+   "id": "remove",
+   "source": "0x331d1793b29866659ef9ab6635028c176c58ce06",
+   "file": "contracts/Access/OwnableOperatorControl.sol",
+   "lines": [
+    30,
+    34
+   ],
+   "has": "_operators[operators[i]] = false;",
+   "says": "the owner can remove operators"
+  },
+  {
+   "id": "owner",
+   "call": "0x8373fb8e59e63e26175279e8c27ed89aa8c5eb7f",
+   "fn": "owner()(address)",
+   "is": "0x7c2fd19ae183407230f929794ce4d50ce6569b0c",
+   "says": "the owner at the block"
+  },
+  {
+   "id": "owner-eoa",
+   "code": "0x7c2fd19ae183407230f929794ce4d50ce6569b0c",
+   "is": "empty",
+   "says": "the owner is an account without code"
+  },
+  {
+   "id": "owner-nonce",
+   "nonce": "0x7c2fd19ae183407230f929794ce4d50ce6569b0c",
+   "min": 63,
+   "says": "the owner key has sent transactions"
+  },
+  {
+   "id": "paused",
+   "call": "0x8373fb8e59e63e26175279e8c27ed89aa8c5eb7f",
+   "fn": "paused()(bool)",
+   "is": false,
+   "says": "minting is not paused"
+  },
+  {
+   "id": "minted",
+   "call": "0x8373fb8e59e63e26175279e8c27ed89aa8c5eb7f",
+   "fn": "currentId()(uint256)",
+   "is": 53,
+   "says": "53 editions have been created"
+  },
+  {
+   "id": "minted-earlier",
+   "call": "0x8373fb8e59e63e26175279e8c27ed89aa8c5eb7f",
+   "fn": "currentId()(uint256)",
+   "is": 53,
+   "at": 24000000,
+   "says": "the count was already 53 at block 24,000,000"
+  },
+  {
+   "id": "owner-not-op",
+   "call": "0x8373fb8e59e63e26175279e8c27ed89aa8c5eb7f",
+   "fn": "isOperator(address)(bool)",
+   "args": [
+    "0x7c2fd19ae183407230f929794ce4d50ce6569b0c"
+   ],
+   "is": false,
+   "says": "the owner key is not itself an operator"
+  },
+  {
+   "id": "team",
+   "call": "0x8373fb8e59e63e26175279e8c27ed89aa8c5eb7f",
+   "fn": "contractURI()(string)",
+   "is": "https://raw.githubusercontent.com/stendhal-labs/wallkanda-contracts/main/contracts-metadata/mainnet.json",
+   "says": "the contract's own metadata link names the Wallkanda contracts"
+  },
+  {
+   "id": "minted-before",
+   "call": "0x8373fb8e59e63e26175279e8c27ed89aa8c5eb7f",
+   "fn": "currentId()(uint256)",
+   "is": 52,
+   "at": 14995633,
+   "says": "52 editions before block 14,995,634"
+  },
+  {
+   "id": "minted-since",
+   "call": "0x8373fb8e59e63e26175279e8c27ed89aa8c5eb7f",
+   "fn": "currentId()(uint256)",
+   "is": 53,
+   "at": 14995634,
+   "says": "the 53rd and last edition was created at block 14,995,634 (2022-06-20); it is still 53 at the block"
+  }
+ ]
+}

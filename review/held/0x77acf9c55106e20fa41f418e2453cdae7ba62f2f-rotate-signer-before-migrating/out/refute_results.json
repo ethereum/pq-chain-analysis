@@ -1,0 +1,110 @@
+[
+ {
+  "id": "impl",
+  "says": "the proxy runs implementation 0x20674efc",
+  "status": "ok",
+  "found": "0x00000000000000000000000020674efc6039cd6fd5b3f0c225a66b3f6b61ce59"
+ },
+ {
+  "id": "slot1",
+  "says": "slot 1, the trusted signer, holds 0x9ef4\u20260d6c",
+  "status": "ok",
+  "found": "0x0000000000000000000000009ef4df48a429c462e8959953c6a16cae95ae0d6c"
+ },
+ {
+  "id": "owner",
+  "says": "the owner is the same account",
+  "status": "ok",
+  "found": "0x9ef4df48a429c462e8959953c6a16cae95ae0d6c"
+ },
+ {
+  "id": "eoa",
+  "says": "the signer has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "nonce",
+  "says": "the signer and owner is a live key",
+  "status": "ok",
+  "found": "44"
+ },
+ {
+  "id": "prefix",
+  "says": "the hash is wrapped in the eth_sign prefix",
+  "status": "ok",
+  "found": "present in 10,173 bytes"
+ },
+ {
+  "id": "recover",
+  "says": "ecrecover precompile called with all remaining gas",
+  "status": "ok",
+  "found": "present in 10,173 bytes"
+ },
+ {
+  "id": "ecdsa-err",
+  "says": "a zero recovery reverts with ECDSAInvalidSignature",
+  "status": "ok",
+  "found": "present in 10,173 bytes"
+ },
+ {
+  "id": "cmp1",
+  "says": "first signed path compares the recovered address with slot 1",
+  "status": "ok",
+  "found": "present in 10,173 bytes"
+ },
+ {
+  "id": "cmp2",
+  "says": "second signed path makes the same comparison",
+  "status": "ok",
+  "found": "present in 10,173 bytes"
+ },
+ {
+  "id": "no1271",
+  "says": "no ERC-1271 call",
+  "status": "ok",
+  "found": "absent in 10,173 bytes"
+ },
+ {
+  "id": "setter",
+  "says": "setSigner exists",
+  "status": "ok",
+  "found": "0x6c19e783 present"
+ },
+ {
+  "id": "store",
+  "says": "setSigner writes slot 1",
+  "status": "ok",
+  "found": "present in 10,173 bytes"
+ },
+ {
+  "id": "onlyowner",
+  "says": "the owner check compares CALLER with the Ownable storage slot",
+  "status": "ok",
+  "found": "present in 10,173 bytes"
+ },
+ {
+  "id": "router",
+  "says": "the signed path calls the router at slot 0",
+  "status": "ok",
+  "found": "present in 10,173 bytes"
+ },
+ {
+  "id": "router-code",
+  "says": "the router in slot 0 has code",
+  "status": "ok",
+  "found": "contract, 2,227 bytes"
+ },
+ {
+  "id": "guard",
+  "says": "the signed paths start with a reentrancy guard, not a pause",
+  "status": "ok",
+  "found": "present in 10,173 bytes"
+ },
+ {
+  "id": "bal",
+  "says": "the proxy holds 0.00001 ETH",
+  "status": "ok",
+  "found": "10000000000000"
+ }
+]

@@ -1,0 +1,12 @@
+{
+ "verdict": "accept",
+ "class": "",
+ "reason": "Bytecode checks show order 0x1956c245 needs an oracle flagged in mapping 0xcd via ecrecover; setOracleAddress is admin-gated; node shows 0x3884350c flagged, admin 0x14e515f7.",
+ "notes": [
+  "Node at block: paused() is false, slot 0xc9 holds USDC (0xa0b8...eb48) and slot 0xce the administrator, so the path is live but dormant (sender nonce 0).",
+  "Open questions (oracle history, withdrawDust, unpriced tokens) keep it a candidate; the card does not claim the proxy holds nothing beyond USDC and ETH."
+ ],
+ "claims": "8ea6733dbe803681fccc8f3133fe19e19a1a3d96a515c295ddbe9ee928132b7f",
+ "model": "another model, from --prepare",
+ "at": "2026-12-15T20:24:27Z"
+}

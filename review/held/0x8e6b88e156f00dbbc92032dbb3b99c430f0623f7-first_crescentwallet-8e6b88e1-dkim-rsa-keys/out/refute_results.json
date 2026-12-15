@@ -1,0 +1,74 @@
+[
+ {
+  "id": "gmailkey",
+  "says": "DKIMManager holds a 256-byte (2048-bit) RSA modulus for 20210112._domainkey.gmail.com",
+  "status": "ok",
+  "found": "0x00000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000100abc27154130b1d9463d56bc83121c0a516370eb684fc4885891e88300943abd1809eb572"
+ },
+ {
+  "id": "initialized",
+  "says": "the proxy is initialized (Initializable flag set, wallet nonce 0)",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000001"
+ },
+ {
+  "id": "autoupdate-off",
+  "says": "auto-update is off: the controller's owner cannot switch this wallet's code",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "impl",
+  "says": "the proxy runs CrescentWallet 0x14f8d1de",
+  "status": "ok",
+  "found": "0x14f8d1dec1c3a2f814b718bb0569668a5625c83d"
+ },
+ {
+  "id": "ep-slot",
+  "says": "the wallet's EntryPoint is the proxy's admin",
+  "status": "ok",
+  "found": "0x000000000000000000000000dd6c867f9267977fea8d33e375190f2044cb346e"
+ },
+ {
+  "id": "verifier-slot",
+  "says": "dkimVerifier is 0xe69307f1, set only in initialize",
+  "status": "ok",
+  "found": "0x000000000000000000000000e69307f1d9dabe82dd78d39aec547d140c44a126"
+ },
+ {
+  "id": "onlyep",
+  "says": "addOwner is the only owner-adding function and is reachable only through the EntryPoint",
+  "status": "ok",
+  "found": "contracts/core/CrescentWallet.sol lines 74-77: function addOwner( address owner, VerifierInfo calldata info ) external onlyEntryPoint {"
+ },
+ {
+  "id": "emptykey-reverts",
+  "says": "a cleared key stops addOwner",
+  "status": "ok",
+  "found": "contracts/core/CrescentWallet.sol lines 79-79: require(modulus.length != 0, \"Not find modulus!\");"
+ },
+ {
+  "id": "upgrade-needs-owner",
+  "says": "any user operation other than addOwner, an upgrade included, needs an owner's signature",
+  "status": "ok",
+  "found": "contracts/core/CrescentWallet.sol lines 169-173: if (!isAddOwner) { bytes32 hash = requestId.toEthSignedMessageHash(); address signatureAddress = hash.recover(userOp.sig"
+ },
+ {
+  "id": "eth0",
+  "says": "the wallet holds no ETH",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "deposit0",
+  "says": "the wallet has no EntryPoint deposit",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "e-input",
+  "says": "the verifier runs PKCS#1 SHA-256 RSA verification against the registered modulus",
+  "status": "ok",
+  "found": "contracts/verify/DKIMVerifier.sol lines 69-71: function sha256Verify(bytes32 base, bytes memory rb, bytes memory e, bytes memory modulus) public view returns (bool) { "
+ }
+]

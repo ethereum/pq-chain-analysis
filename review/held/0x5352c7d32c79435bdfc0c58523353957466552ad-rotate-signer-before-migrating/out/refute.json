@@ -1,0 +1,53 @@
+{
+ "cold_read": {
+  "what_is_wrong": "The tLTC gateway mints only on an ECDSA signature from one stored mint authority key; if that key's account gets real code, its signatures stop recovering and minting stops.",
+  "how_bad": "A notice: it breaks only if the key holder moves its own account to real code; nothing has ever been minted here.",
+  "whose_money": "None at stake today: the gateway holds $0 and tLTC supply is 0.",
+  "what_can_the_team_do": "Call updateMintAuthority (owner or the key itself) to set a new key before migrating the old one."
+ },
+ "parts": [
+  {"part": "what-1", "holds": true, "why": "mint (lines 1549-1612) calls verifySignature, which recovers with ECDSA.recover (ecrecover, line 134) and compares with mintAuthority (1663); token.owner() is this gateway, so only it mints tLTC", "checks": ["recover", "compare", "tokenowner"]},
+  {"part": "what-2", "holds": true, "why": "no ERC-1271 or code-size branch on the signature path; a failed comparison reverts mint (line 1569); a delegation still recovers under the change", "checks": ["no-1271", "compare"]},
+  {"part": "what-3", "holds": true, "why": "totalSupply 0 and nextN 0 at the block; updateMintAuthority is guarded by onlyOwnerOrMintAuthority (line 1445) and stores the new key (1498-1508); owner and key are codeless accounts, the key presumed live though it has sent no transaction", "checks": ["supply0", "nextn0", "setter", "guard", "authnonce"]},
+  {"part": "evidence-1", "holds": true, "why": "lines 1662-1663 and 1569 say exactly this", "checks": ["recover", "compare"]},
+  {"part": "evidence-2", "holds": true, "why": "guard at line 1445; mintAuthority 0xabe4... and owner 0x77c1... have no code at the block", "checks": ["guard", "authempty"]},
+  {"part": "title", "holds": true, "why": "states the contract, the key and the effect; no amounts or codes", "checks": []},
+  {"part": "justification", "holds": true, "why": "breaks only on the key holder's own migration; the setter is open to owner or key", "checks": ["setter", "guard"]},
+  {"part": "severity", "holds": true, "why": "INFORMATIONAL: a migration notice, nothing fails with nobody acting; no outstanding mint (nextN 0) and the key can already void any voucher by rotating itself", "checks": ["nextn0"]},
+  {"part": "pattern", "holds": true, "why": "PQ-17: one stored signing key checked by ecrecover, replaceable", "checks": []},
+  {"part": "action", "holds": true, "why": "updateMintAuthority is callable by the owner or the key and only rejects address zero", "checks": ["setter", "guard"]},
+  {"part": "whose", "holds": true, "why": "value is $0; nothing held to describe", "checks": ["eth0"]}
+ ],
+ "attempts": {
+  "erc1271": {"result": "tried-holds", "note": "the ERC-1271 selector is absent from the runtime code; ECDSA.recover is plain ecrecover", "checks": ["no-1271"]},
+  "unused-implementation": {"result": "tried-holds", "note": "not a proxy target in any study table (scan empty); the address itself is initialized: owner and mintAuthority set, and the token's owner is this address", "checks": ["tokenowner", "authority"]},
+  "key-state": {"result": "tried-holds", "note": "mintAuthority at the block is 0xabe4f6ed..., an account with no code, and it is the address verifySignature compares with", "checks": ["authority", "authempty", "compare"]},
+  "setter": {"result": "tried-holds", "note": "updateMintAuthority stores the new key and is callable by the owner (a live codeless account, no pending owner) or the key", "checks": ["setter", "guard", "pending0"]},
+  "path-closed": {"result": "tried-holds", "note": "dormant (no mint ever, nextN 0) but open: no pause or phase guards mint, the card states the dormancy", "checks": ["nextn0", "supply0"]},
+  "direct-path": {"result": "tried-holds", "note": "the token is owned by this gateway; the only other gateway mint is the burn fee, which needs tLTC to burn and supply is 0", "checks": ["tokenowner", "supply0"]},
+  "rechecked-later": {"result": "tried-holds", "note": "no mint has happened (nextN 0); any unspent voucher can already be voided by the key or owner rotating mintAuthority, so migration adds nothing", "checks": ["nextn0", "guard"]},
+  "taken-back": {"result": "does-not-apply", "note": "the card is a notice, not a rated PQ-15 finding"},
+  "wrong-code": {"result": "tried-holds", "note": "the verified source at this address is TornomyTokenGateway and its lines match the card; the card's reads are of this address, not the sibling 0x14f8b348", "checks": ["recover", "authority"]},
+  "value-whose": {"result": "tried-holds", "note": "the gateway holds 0 ETH and supply of tLTC is 0; $0 is this address alone", "checks": ["eth0", "supply0"]},
+  "children": {"result": "does-not-apply", "note": "the gateway deploys nothing; the signature check is in this contract"},
+  "gas": {"result": "does-not-apply", "note": "not a gas finding; ecrecover is called with the caller's gas"},
+  "breaks-by-itself": {"result": "tried-holds", "note": "the recovery uses Solidity's ecrecover with all remaining gas, no fixed amount; with a codeless key nothing fails without migration", "checks": ["recover", "authempty"]}
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {"id": "no-1271", "bytecode": "0x5352c7d32c79435bdfc0c58523353957466552ad", "has": "1626ba7e", "absent": true, "says": "the ERC-1271 selector is not in the code"},
+  {"id": "recover", "source": "0x5352c7d32c79435bdfc0c58523353957466552ad", "file": "TornomyTokenGateway.sol", "line": 1662, "has": "address signer = ECDSA.recover(ethSignedMessageHash, _sig);", "says": "the mint signature is recovered with ECDSA"},
+  {"id": "compare", "source": "0x5352c7d32c79435bdfc0c58523353957466552ad", "file": "TornomyTokenGateway.sol", "line": 1663, "has": "return mintAuthority == signer;", "says": "the signer must be the stored mint authority"},
+  {"id": "setter", "source": "0x5352c7d32c79435bdfc0c58523353957466552ad", "file": "TornomyTokenGateway.sol", "lines": [1498, 1508], "has": "mintAuthority = _nextMintAuthority;", "says": "updateMintAuthority stores a new key"},
+  {"id": "guard", "source": "0x5352c7d32c79435bdfc0c58523353957466552ad", "file": "TornomyTokenGateway.sol", "line": 1445, "has": "msg.sender == mintAuthority || msg.sender == owner(),", "says": "owner or mint authority may rotate"},
+  {"id": "authority", "call": "0x5352c7d32c79435bdfc0c58523353957466552ad", "fn": "mintAuthority()(address)", "is": "0xabe4f6edd17810a0ebd10cebebe55b570f8d0fa8", "says": "the mint authority at the block"},
+  {"id": "authempty", "code": "0xabe4f6edd17810a0ebd10cebebe55b570f8d0fa8", "is": "empty", "says": "the mint authority has no code"},
+  {"id": "authnonce", "nonce": "0xabe4f6edd17810a0ebd10cebebe55b570f8d0fa8", "is": 0, "says": "the mint authority has sent no transaction (presumed live)"},
+  {"id": "pending0", "call": "0x5352c7d32c79435bdfc0c58523353957466552ad", "fn": "pendingOwner()(address)", "is": "0x0000000000000000000000000000000000000000", "says": "no ownership transfer is pending"},
+  {"id": "tokenowner", "call": "0xf2645964c1701d62d960010fc6d036ae3c37d0ba", "fn": "owner()(address)", "is": "0x5352c7d32c79435bdfc0c58523353957466552ad", "says": "the gateway owns tLTC"},
+  {"id": "supply0", "call": "0xf2645964c1701d62d960010fc6d036ae3c37d0ba", "fn": "totalSupply()(uint256)", "is": "0", "says": "no tLTC exists"},
+  {"id": "nextn0", "call": "0x5352c7d32c79435bdfc0c58523353957466552ad", "fn": "nextN()(uint256)", "is": "0", "says": "no mint or burn recorded"},
+  {"id": "eth0", "call": "0xca11bde05977b3631167028862be2a173976ca11", "fn": "getEthBalance(address)(uint256)", "args": ["0x5352c7d32c79435bdfc0c58523353957466552ad"], "is": "0", "says": "the gateway holds no ETH"}
+ ]
+}
