@@ -109,3 +109,25 @@ at	key	who	step	outcome	detail
 2026-12-15T12:37:29Z	signed-shortcut-lost|0xbbab78b3c29cc9964a71c11706c27990646acf28	reader-122	file	re-rated	findings/token-bbab78b3-signed-shortcut-lost.md
 2026-12-15T12:37:29Z	signed-shortcut-lost|0xbc3dba92c9bdbc6f6dac4881e596d82d1887aa69	reader-122	file	re-rated	findings/paelin-bc3dba92-signed-shortcut-lost.md
 2026-12-15T12:37:29Z	signed-shortcut-lost|0xbc71df779f870a66c3c62953d140f274b65ab8ca	reader-122	file	re-rated	findings/nft-bc71df77-signed-shortcut-lost.md
+2026-12-15T12:46:23Z	signed-shortcut-lost|0xbd4458cfa154ea9ade45baf4da6136cbc3a70f9f	reader-122	take		
+2026-12-15T12:46:23Z	signed-shortcut-lost|0xbe2bf06ca273df0e091572cca808bd2e0b431ef1	reader-122	take		
+2026-12-15T12:47:52Z	signed-shortcut-lost|0xbe2bf06ca273df0e091572cca808bd2e0b431ef1	a-be2bf06c	author	not-affected	not-affected
+2026-12-15T12:47:54Z	signed-shortcut-lost|0xbd4458cfa154ea9ade45baf4da6136cbc3a70f9f	a-bd4458cf	author	finding	confirmed INFORMATIONAL PQ-19 as depositadapter-bd4458cf-signed-shortcut-lost
+2026-12-15T12:49:21Z	signed-shortcut-lost|0xbe2bf06ca273df0e091572cca808bd2e0b431ef1	r-be2bf06c	refuter	agree	
+2026-12-15T12:50:06Z	signed-shortcut-lost|0xbd4458cfa154ea9ade45baf4da6136cbc3a70f9f	r-bd4458cf	refuter	disagree	what-1/action: the card should state that all shares (2.0019e25 of 2.0019e25) are held by the VaultCraft vault 0x59fd900ca80bf914374aafb1d16ab12ae1234f77, a contract that cannot sign a permit, so no current holder uses permit and the notice concerns only future direct depositors (deposits stay open). 'Tell share holders' should be rewritten accordingly.
+2026-12-15T12:50:51Z	signed-shortcut-lost|0xbd4458cfa154ea9ade45baf4da6136cbc3a70f9f	a-bd4458cf	author	finding	confirmed INFORMATIONAL PQ-19 as depositadapter-bd4458cf-signed-shortcut-lost
+2026-12-15T12:51:12Z	signed-shortcut-lost|0xbe2bf06ca273df0e091572cca808bd2e0b431ef1	r-be2bf06c-2	refuter	agree	
+2026-12-15T12:51:22Z	signed-shortcut-lost|0xbe2bf06ca273df0e091572cca808bd2e0b431ef1	reader-122	reader	removed	Never-initialized SweepersTokenV2 implementation (slot 0 is 0, owner/minter zero, supply 0); no upgrade, delegatecall or selfdestruct path; run only by transparent proxy 0xc95efc52 (671 tokens), which needs its own row. Two refuters agree
+2026-12-15T12:51:31Z	signed-shortcut-lost|0xbe4ce09ec7ae29175497c80cb57445a9da9aa6e7	reader-122	take		
+2026-12-15T12:51:31Z	signed-shortcut-lost|0xbe9e59365ff39aa1043ab6cfde94b4c7609bb589	reader-122	take		
+2026-12-15T12:52:12Z	signed-shortcut-lost|0xbd4458cfa154ea9ade45baf4da6136cbc3a70f9f	r-bd4458cf-2	refuter	agree	
+2026-12-15T12:52:22Z	signed-shortcut-lost|0xbd4458cfa154ea9ade45baf4da6136cbc3a70f9f	reader-122	reader	re-rated	Live VaultCraft adapter: ECDSA-only share permit, direct approve stays; only holder is vault 0x59fd900c (a contract), so the notice is for direct depositors (deposits open). Card revised after the first refuter's objection; second refuter agrees
+2026-12-15T12:52:52Z	signed-shortcut-lost|0xbe4ce09ec7ae29175497c80cb57445a9da9aa6e7	a-be4ce09e	author	not-affected	not-affected
+2026-12-15T12:53:07Z	signed-shortcut-lost|0xbe9e59365ff39aa1043ab6cfde94b4c7609bb589	a-be9e5936	author	finding	confirmed INFORMATIONAL PQ-19 as kongbucks-be9e5936-signed-shortcut-lost
+2026-12-15T12:54:29Z	signed-shortcut-lost|0xbe4ce09ec7ae29175497c80cb57445a9da9aa6e7	r-be4ce09e	refuter	agree	
+2026-12-15T12:54:29Z	signed-shortcut-lost|0xbe9e59365ff39aa1043ab6cfde94b4c7609bb589	r-be9e5936	refuter	agree	
+2026-12-15T12:54:39Z	signed-shortcut-lost|0xbe9e59365ff39aa1043ab6cfde94b4c7609bb589	reader-122	reader	re-rated	Kongbucks: ECDSA-only permit, direct approve stays; in use (69 KB deposited); PoW mint open; deposited 0xBitcoin has no exit for anyone, unpriced, so $0 with whose empty: INFORMATIONAL notice, refuter agrees
+2026-12-15T12:56:04Z	signed-shortcut-lost|0xbd4458cfa154ea9ade45baf4da6136cbc3a70f9f	reader-122	file	re-rated	findings/depositadapter-bd4458cf-signed-shortcut-lost.md
+2026-12-15T12:56:04Z	signed-shortcut-lost|0xbe2bf06ca273df0e091572cca808bd2e0b431ef1	reader-122	file	removed	findings/sweeperstokenv2-be2bf06c-signed-shortcut-lost.md
+2026-12-15T12:56:04Z	signed-shortcut-lost|0xbe9e59365ff39aa1043ab6cfde94b4c7609bb589	reader-122	file	re-rated	findings/kongbucks-be9e5936-signed-shortcut-lost.md
+2026-12-15T12:56:16Z	signed-shortcut-lost|0xc95efc5203ce255db12193119c73d13bcbc0b45b	reader-122	add		Transparent proxy whose EIP-1967 implementation slot points at SweepersTokenV2 0xbe2bf06c (removed: implementation never used alone); initialized, 671 tokens, owner 0x9d0717fa, minter 0x07e409ec, admin 0x02ff8270
