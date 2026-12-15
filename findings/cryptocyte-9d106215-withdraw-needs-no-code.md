@@ -2,7 +2,7 @@
 id: cryptocyte-9d106215-withdraw-needs-no-code
 format: 2
 title: Holders whose accounts take code cannot move CryptoCyte tokens
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only once a holder's account takes code, which already locks its tokens; the admin can whitelist it
   after.
@@ -140,12 +140,54 @@ checks:
   says: the proxy's initial owner no longer holds the admin role
   for:
   - notes
+- id: admin-granted
+  logs: '0x9d106215616d7282a1f65ea615517ddf9ad9a3ed'
+  topic: '0x2f8788117e7eff1d82e926ec794901d17c78024a50270940304540a733656f0d'
+  topics:
+  - '0x0000000000000000000000000000000000000000000000000000000000000000'
+  - '0x000000000000000000000000a52dd3de0dd55035c13b1e0b4d85104b2fe0991a'
+  from: 23356111
+  to: 23356111
+  count: 1
+  says: DEFAULT_ADMIN_ROLE was granted to 0xa52dd3de at block 23,356,111
+  for:
+  - notes
+- id: admin-holds
+  call: '0x9d106215616d7282a1f65ea615517ddf9ad9a3ed'
+  fn: hasRole(bytes32,address)(bool)
+  args:
+  - '0x0000000000000000000000000000000000000000000000000000000000000000'
+  - '0xa52dd3de0dd55035c13b1e0b4d85104b2fe0991a'
+  is: true
+  says: 0xa52dd3de holds DEFAULT_ADMIN_ROLE at the block
+  for:
+  - notes
+  - justification
+- id: admin-eoa
+  code: '0xa52dd3de0dd55035c13b1e0b4d85104b2fe0991a'
+  is: empty
+  says: the admin is an account without code
+  for:
+  - notes
+- id: admin-live
+  nonce: '0xa52dd3de0dd55035c13b1e0b4d85104b2fe0991a'
+  min: 52
+  says: the admin key has sent at least 52 transactions
+  for:
+  - notes
+  - justification
 sources:
 - who: casparschwa:T-01a268eb-ba10-75f8-b695-d88751bb149e (Claude)
   date: 2026-12-15
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-15
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: _update refuses any sender or recipient with code unless whitelisted, on every transfer, burn included, and no other path moves a holder's own tokens. addContractToWhitelist requires the address to already have code. The admin who can whitelist (0xa52dd3de) holds DEFAULT_ADMIN_ROLE and is a live key. Holders exist at the block. INFORMATIONAL PQ-26 fits, since it breaks only if a holder moves its account to code. The PQ-19 permit card is a different issue."
+  claims: "944e9619db3103376d3ea8c3e89cb5ee093651822c50dc0f95f810dc1a65802c"
 related:
 - cryptocyte-9d106215-signed-shortcut-lost
 ---
@@ -174,11 +216,9 @@ _update (CryptoCyte.sol lines 5850-5868) runs on every transfer: a sender with c
 - Sourcify/Blockscout/Routescan for 0x7ff43e65ec3817302f326ebadaa0d067b97d7bb5: verified, name CryptoCyte
 - value at block 26,438,999: 0.00 ETH + 0 priced tokens = $0
 - A transfer of 0 to 0x…dead from WETH (code) reverts at the gate; from 0x0072819b (no code) it succeeds.
+- DEFAULT_ADMIN_ROLE at this proxy: granted to 0xa52dd3de at block 23,356,111; 0xa52dd3de holds it at the block, has no code and has sent 52 transactions, so it can whitelist a migrated holder.
 
 ### History
 
 - 2026-12-15: scaffolded by tools/new_finding.py at block 26438999.
-
-### Questions
-
-- Who holds DEFAULT_ADMIN_ROLE at this proxy, the role that can whitelist a migrated holder, is not established; the initial owner 0x9e4311e0 no longer does, and only logs show the holder.
+- 2026-12-15: checked and confirmed by parithosh:01a257b2-46d3 (#2867); the open question on the admin is answered by the checks above.
