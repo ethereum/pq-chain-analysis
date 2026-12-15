@@ -1,0 +1,15 @@
+at	key	who	step	outcome	detail
+2026-12-15T15:57:12Z	signed-shortcut-lost|0x8f3e9fe901ac29c3dca871c4b7c295f71a12c433	reader-121	take		
+2026-12-15T15:57:12Z	signed-shortcut-lost|0x8f70b274847418618d66e651437d5fb24d0f605b	reader-121	take		
+2026-12-15T15:57:12Z	signed-shortcut-lost|0x8f812a2871a1c19ecb93a80f77ffdacd3e5cf61a	reader-121	take		
+2026-12-15T15:57:12Z	signed-shortcut-lost|0x8fb0719f8a730094eb5829ba37382932961237a4	reader-121	take		
+2026-12-15T15:57:12Z	signed-shortcut-lost|0x900d1c03b15f623d2c0ec1008a6c2813fed10da0	reader-121	take		
+2026-12-15T15:57:12Z	signed-shortcut-lost|0x90390b630afe8f86dcb9199ba847736ffd450ec1	reader-121	take		
+2026-12-15T15:57:12Z	signed-shortcut-lost|0x907cd03049a83b6ebf3315a13bb4e2a0c8f42dcb	reader-121	take		
+2026-12-15T15:57:12Z	signed-shortcut-lost|0x90dbcead4673383935a0d1d07e0b67235d6bf348	reader-121	take		
+2026-12-15T15:57:12Z	signed-shortcut-lost|0x911b2e51dfd752545bd74e990d01d9920e33f508	reader-121	take		
+2026-12-15T15:57:12Z	signed-shortcut-lost|0x9139fd518ab676343305d5a01a1a5c12deb79dce	reader-121	take		
+2026-12-15T16:02:34Z	signed-shortcut-lost|0x8f3e9fe901ac29c3dca871c4b7c295f71a12c433	a-8f3e9fe9	author	finding	confirmed INFORMATIONAL PQ-19 as anomiccash-8f3e9fe9-signed-shortcut-lost
+2026-12-15T16:11:29Z	signed-shortcut-lost|0x8f3e9fe901ac29c3dca871c4b7c295f71a12c433	r-8f3e9fe9	refuter	agree	
+2026-12-15T16:11:53Z	signed-shortcut-lost|0x8f3e9fe901ac29c3dca871c4b7c295f71a12c433	reader-121	reader	re-rated	Anomic Cash is an ERC-20 token with a 3,000,000 ANC supply that its own address does not hold; a holder sets an allowance with an ERC-2612 permit or a direct approve. The permit recovers the signer with ECDSA and requires it to equal the holder named in the call, with no ERC-1271 fallback, so a holder whose account takes real code loses permit while approve still works: a migration notice, PQ-19, INFORMATIONAL, which replaces the study's LOW because the holder acts first and nothing is locked. The fix is a notice: set allowances with approve before moving the account to real code. Corrections I made to the author's draft: none to its claims; the refuter agreed without objection, and I kept its re-run checks as they stand. Ruled out: not a proxy (EIP-1967 slots empty), not an implementation others run, no other signature recovery in the source (claimMiningReward checks a ZK proof and reverts because mixer is unset), no fixed gas on the recovery (STATICCALL 0x01 with GAS).
+2026-12-15T16:12:35Z	signed-shortcut-lost|0x8f3e9fe901ac29c3dca871c4b7c295f71a12c433	reader-121	file	re-rated	findings/anomiccash-8f3e9fe9-signed-shortcut-lost.md
