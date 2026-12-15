@@ -1,0 +1,117 @@
+---
+id: contract-4239987b-point-sum-collection-ids
+format: 2
+title: Positions can share one ID once BN254 discrete logs fall
+status: candidate
+severity: CRITICAL
+justification: Point-sum position IDs with open conditions and no admin; the same issue as the carded Conditional Tokens.
+category: classical-exposure
+pattern: PQ-30
+study:
+as_of: 2026-12-15
+block: 26638000
+contract:
+  address: "0x4239987bb8c9f7334ae7c16344dda2b2b75a6671"
+  name:
+  project:
+  label:
+  code: bytecode
+  code_url: https://etherscan.io/address/0x4239987bb8c9f7334ae7c16344dda2b2b75a6671#code
+  proxy_of:
+  copies: 1
+  family:
+  upgradeable: "no"
+  admin:
+value:
+  usd: 0
+  whose: users
+  basis: held
+activity:
+  txs_90d:
+  last:
+impact: funds-loss
+action: Tell holders to redeem and move to a contract whose collection IDs are plain hashes; this one has no admin to change it.
+evidence_level: bytecode
+checks:
+- id: curve-prime
+  bytecode: "0x4239987bb8c9f7334ae7c16344dda2b2b75a6671"
+  has: "30644e72e131a029b85045b68181585d97816a916871ca8d3c208c16d87cfd47"
+  says: "the code holds the BN254 field prime, so its arithmetic is on that curve"
+  for: [what, evidence-1]
+- id: collection-id
+  call: "0x4239987bb8c9f7334ae7c16344dda2b2b75a6671"
+  data: "0x856296f7000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000001"
+  is: "0x4ad84e9455a54b73698ceeb1445d5de7b998fd4a33c2f298813ffc6e54948414"
+  says: "getCollectionId of condition 1, index set 1 returns the same BN254 point sum as Gnosis's Conditional Tokens"
+  for: [what, evidence-1, notes]
+- id: get-collection-id
+  selector: "0x4239987bb8c9f7334ae7c16344dda2b2b75a6671"
+  fn: getCollectionId(bytes32,bytes32,uint256)
+  says: "the contract exposes the point-sum collection-ID function"
+  for: [evidence-2, notes]
+- id: get-position-id
+  selector: "0x4239987bb8c9f7334ae7c16344dda2b2b75a6671"
+  fn: getPositionId(address,bytes32)
+  says: "the contract exposes the position-ID function that hashes collateral and collection ID"
+  for: [evidence-2, notes]
+- id: split
+  selector: "0x4239987bb8c9f7334ae7c16344dda2b2b75a6671"
+  fn: splitPosition(address,bytes32,bytes32,uint256[],uint256)
+  says: "the contract exposes the position split function"
+  for: [evidence-2, notes]
+- id: merge
+  selector: "0x4239987bb8c9f7334ae7c16344dda2b2b75a6671"
+  fn: mergePositions(address,bytes32,bytes32,uint256[],uint256)
+  says: "the contract exposes the position merge function"
+  for: [evidence-2, notes]
+- id: redeem
+  selector: "0x4239987bb8c9f7334ae7c16344dda2b2b75a6671"
+  fn: redeemPositions(address,bytes32,bytes32,uint256[])
+  says: "the contract exposes the position redemption function"
+  for: [evidence-2, notes]
+- id: open-conditions
+  call: "0x4239987bb8c9f7334ae7c16344dda2b2b75a6671"
+  from: "0x0000000000000000000000000000000000001234"
+  data: "0xd96ee7540000000000000000000000000000000000000000000000000000000000001234828c99df9caf25520d0783aed90efe0e8fab5421c1ea80dab6868a7eab4281f20000000000000000000000000000000000000000000000000000000000000002"
+  is: "0x"
+  says: "prepareCondition succeeds from an arbitrary account, so anyone can prepare a condition"
+  for: [evidence-3, notes, justification]
+- id: no-owner
+  call: "0x4239987bb8c9f7334ae7c16344dda2b2b75a6671"
+  fn: owner()(address)
+  reverts: true
+  says: "the contract has no owner function: nobody can change or pause it"
+  for: [evidence-3, justification, action]
+sources:
+- who: "skylenet:T-01a27b6e-b17b-771d-9f67-589638c8d5bb"
+  date: 2026-12-15
+  by: ai-assisted
+  verdict: reported
+reviews: []
+related: [conditionaltokens-c59b0e4d-point-sum-collection-ids, conditionaltokens-7a2e8c2e-point-sum-collection-ids, conditionaltokens-51949a17-point-sum-collection-ids, conditionaltokens-e915126e-point-sum-collection-ids]
+---
+
+## What happens
+
+This contract implements the Conditional Tokens interface and names outcome positions by adding BN254 curve points. Anyone can prepare a condition. Whoever can take discrete logarithms on the curve can give two different positions one name and redeem a deposit twice.
+
+## Evidence
+
+- Its [code](https://etherscan.io/address/0x4239987bb8c9f7334ae7c16344dda2b2b75a6671#code) holds the BN254 field prime and its `getCollectionId` returns the same point sum as Gnosis's Conditional Tokens.
+- Its [`getPositionId`, `splitPosition`, `mergePositions` and `redeemPositions`](https://etherscan.io/address/0x4239987bb8c9f7334ae7c16344dda2b2b75a6671#code) selectors match Conditional Tokens' interface.
+- [`prepareCondition`](https://etherscan.io/address/0x4239987bb8c9f7334ae7c16344dda2b2b75a6671#code) succeeds from an arbitrary account, and the contract has no owner function.
+
+## Reviewer notes
+
+### Mechanism
+
+Unverified code, read from its runtime bytecode. `getCollectionId` (selector 0x856296f7) returns the same BN254 point sum as Gnosis's Conditional Tokens for condition 1 and index set 1, and the code holds the BN254 field prime. Its selectors match Conditional Tokens' position, split, merge and redeem functions. `prepareCondition` succeeds from an arbitrary account, so an attacker can prepare the conditions it needs and choose their oracles. A position token depends only on the collateral and the point-sum collection ID, so two nesting paths with equal sums share one ERC-1155 token; with the discrete logarithms of many hashed points, two prepared chains with equal sums split one deposit into a shared token and redeem it along both paths out of the pooled collateral.
+
+### Checks
+
+- Bytecode at block 26,638,000: 20,879 bytes; EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone; no DELEGATECALL opcode and no upgrade selector; owner() and admin() no answer; value $0.
+- `getCollectionId`, `getPositionId`, `splitPosition`, `mergePositions` and `redeemPositions` selectors are present; `prepareCondition` succeeds from an arbitrary account.
+
+### History
+
+- 2026-12-15: scaffolded by tools/new_finding.py at block 26638000; mechanism read from the runtime bytecode; same mechanism and rating as the Gnosis deployment.
