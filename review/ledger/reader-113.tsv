@@ -485,3 +485,67 @@ at	key	who	step	outcome	detail
 2026-12-15T15:46:12Z	rotate-signer-before-migrating|0xa01454c9102052a00dd9b7a5a2edba159e93e385	reader-113	file	removed	findings/xescrowfactory-a01454c9-rotate-signer-before-migrating.md
 2026-12-15T15:46:12Z	rotate-signer-before-migrating|0xd64430085ca6b1563fb10c67c120d14a643df876	reader-113	file	moved	findings/vesting-d6443008-signer-upgrade-only.md
 2026-12-15T15:46:12Z	rotate-signer-before-migrating|0xef0b536bb0d1e697d8139e6fddd84579c1301144	reader-113	file	kept	findings/phygital-v1-4-ef0b536b-rotate-signer-before-migrating.md
+2026-12-15T15:55:52Z	rotate-signer-before-migrating|0xa0ede416ac5fa661f5f8b8bc18f0d440af4ff873	a-a0ede416	author	not-affected	not-affected
+2026-12-15T15:56:21Z	rotate-signer-before-migrating|0xa0735e6095288207691def61e713e19b219338bb	r2-a0735e60	refuter	agree	
+2026-12-15T15:57:20Z	rotate-signer-before-migrating|0xa0d828a754961ff78e733701eb98d22084db242c	a-a0d828a7	author	not-affected	not-affected
+2026-12-15T15:59:26Z	rotate-signer-before-migrating|0xa0735e6095288207691def61e713e19b219338bb	reader-113	reader	removed	not affected: EnstoolsMarketplace implementation never initialized; proxy 0x3a2082ae runs 0x6cc74f92 (own card); open initialize is a new use; two refuters agree
+2026-12-15T15:59:28Z	rotate-signer-before-migrating|0xa10fb482873638af1e9034b1c29e16d1812f0c50	reader-113	take		
+2026-12-15T16:03:46Z	rotate-signer-before-migrating|0xa0ede416ac5fa661f5f8b8bc18f0d440af4ff873	r-a0ede416	refuter	agree	
+2026-12-15T16:04:22Z	rotate-signer-before-migrating|0xa0d828a754961ff78e733701eb98d22084db242c	r-a0d828a7	refuter	agree	
+2026-12-15T16:04:58Z	rotate-signer-before-migrating|0xa10fb482873638af1e9034b1c29e16d1812f0c50	a-a10fb482	author	finding	confirmed INFORMATIONAL PQ-17 as niftyforwarder-a10fb482-rotate-signer-before-migrating
+2026-12-15T16:08:31Z	rotate-signer-before-migrating|0xa0d828a754961ff78e733701eb98d22084db242c	r2-a0d828a7	refuter	agree	
+2026-12-15T16:10:24Z	rotate-signer-before-migrating|0xa10fb482873638af1e9034b1c29e16d1812f0c50	r-a10fb482	refuter	disagree	title: the SIGNER role is a set that cannot be listed and no check shows 0x53232f…a391 is its only holder; say the relay refuses a signer key's requests once that key's account moves to real code, not that the relay stops forwarding
+2026-12-15T16:10:37Z	rotate-signer-before-migrating|0xa0ede416ac5fa661f5f8b8bc18f0d440af4ff873	r2-a0ede416	refuter	agree	
+2026-12-15T16:11:02Z	rotate-signer-before-migrating|0xa0d828a754961ff78e733701eb98d22084db242c	reader-113	reader	removed	not affected: FxBridgeLogicETH implementation never set up (checkpoint zero, no tokens); proxy 0x6f1d09fe runs 0xb075d02a; open init is a new use; two refuters agree
+2026-12-15T16:11:03Z	rotate-signer-before-migrating|0xa0ede416ac5fa661f5f8b8bc18f0d440af4ff873	reader-113	reader	removed	not affected: retired SpiceLending implementation, initializers disabled, no roles; beacon points to 0x1515ea51 (own row); two refuters agree
+2026-12-15T16:11:21Z	rotate-signer-before-migrating|0xa10fb482873638af1e9034b1c29e16d1812f0c50	reader-113	author	finding	confirmed INFORMATIONAL PQ-17 as niftyforwarder-a10fb482-rotate-signer-before-migrating
+2026-12-15T16:11:22Z	rotate-signer-before-migrating|0xa10fb482873638af1e9034b1c29e16d1812f0c50	reader-113	reader	kept	PQ-17 notice; relay live; refuter's title objection applied: names signer 0x5323 rather than implying it is the only SIGNER
+2026-12-15T16:11:27Z	rotate-signer-before-migrating|0xa148fccc6e42f127721a44ced43bf971adb15d6a	reader-113	take		
+2026-12-15T16:11:27Z	rotate-signer-before-migrating|0xa193be02399028d7428458762fe216ef15d636fa	reader-113	take		
+2026-12-15T16:17:50Z	rotate-signer-before-migrating|0xa148fccc6e42f127721a44ced43bf971adb15d6a	a-a148fccc	author	finding	confirmed INFORMATIONAL PQ-17 as payload-a148fccc-rotate-signer-before-migrating
+2026-12-15T16:17:52Z	rotate-signer-before-migrating|0xa193be02399028d7428458762fe216ef15d636fa	a-a193be02	author	finding	confirmed INFORMATIONAL PQ-17 as crosstowernft721v2-a193be02-rotate-signer-before-migrating
+2026-12-15T16:18:36Z	rotate-signer-before-migrating|0xa1cac442be6673c49f8e74ffc7c4fd746f3cbd0d	reader-113	take		
+2026-12-15T16:55:06Z	rotate-signer-before-migrating|0xa193be02399028d7428458762fe216ef15d636fa	r-a193be02	refuter	agree	
+2026-12-15T16:57:53Z	rotate-signer-before-migrating|0xa148fccc6e42f127721a44ced43bf971adb15d6a	r-a148fccc	refuter	disagree	what-2: redeem is not open but dormant: the card holder it pulls from holds no card (ids 0-11,999 read, the transfer reverts); the card should say redeem is dormant and reopens if the owner points it at a stocked holder with setPullFromAddress
+2026-12-15T16:57:58Z	rotate-signer-before-migrating|0xa1cac442be6673c49f8e74ffc7c4fd746f3cbd0d	a-a1cac442	author	finding	confirmed INFORMATIONAL PQ-19 as resolver-a1cac442-signed-shortcut-lost
+2026-12-15T16:58:24Z	rotate-signer-before-migrating|0xa193be02399028d7428458762fe216ef15d636fa	reader-113	reader	kept	PQ-17 notice; transferOwnership writes slot 15, the owner the signature check reads; transfer proxy's mint is another party, so not PQ-19; refuter agreed
+2026-12-15T16:59:16Z	rotate-signer-before-migrating|0xa148fccc6e42f127721a44ced43bf971adb15d6a	reader-113	author	finding	confirmed INFORMATIONAL PQ-17 as payload-a148fccc-rotate-signer-before-migrating
+2026-12-15T16:59:17Z	rotate-signer-before-migrating|0xa148fccc6e42f127721a44ced43bf971adb15d6a	reader-113	reader	kept	PQ-17 notice; refuter's objection applied: redeem is dormant (card holder holds none of ids 0-11,999) and the owner can repoint it with setPullFromAddress
+2026-12-15T17:02:54Z	rotate-signer-before-migrating|0xa1cac442be6673c49f8e74ffc7c4fd746f3cbd0d	r-a1cac442	refuter	agree	
+2026-12-15T17:03:22Z	rotate-signer-before-migrating|0xa1cac442be6673c49f8e74ffc7c4fd746f3cbd0d	reader-113	reader	moved	PQ-19: legacy Unstoppable Domains resolver; each signed record write has a direct counterpart the owner keeps after migrating; refuter agreed
+2026-12-15T17:03:27Z	rotate-signer-before-migrating|0xa217c6b70f2f2d5bbd6f809621b3fdffc92fac07	reader-113	take		
+2026-12-15T17:03:27Z	rotate-signer-before-migrating|0xa23d758a45cdcee8ec69585ccff0f47e41edbf52	reader-113	take		
+2026-12-15T17:09:58Z	rotate-signer-before-migrating|0xa23d758a45cdcee8ec69585ccff0f47e41edbf52	a-a23d758a	author	not-affected	not-affected
+2026-12-15T17:11:56Z	rotate-signer-before-migrating|0xa217c6b70f2f2d5bbd6f809621b3fdffc92fac07	a-a217c6b7	author	finding	candidate INFORMATIONAL PQ-17 as rtfktlinker-a217c6b7-rotate-signer-before-migrating
+2026-12-15T17:12:33Z	rotate-signer-before-migrating|0xc9a1fffe5aa11e7927436b4bacd5ac048cc69ba8	reader-113	add		LiquidityPool ERC-1967 proxy in use running implementation 0xa23d758a; its maintainer 0x6228ab40 is checked on the signed swap paths
+2026-12-15T17:12:34Z	rotate-signer-before-migrating|0xa2a786ff9148f7c88ee93372db8cbe9e94585c74	reader-113	take		
+2026-12-15T17:16:06Z	rotate-signer-before-migrating|0xa23d758a45cdcee8ec69585ccff0f47e41edbf52	r-a23d758a	refuter	agree	
+2026-12-15T17:17:57Z	rotate-signer-before-migrating|0xa2a786ff9148f7c88ee93372db8cbe9e94585c74	a-a2a786ff	author	finding	confirmed INFORMATIONAL PQ-17 as unifiedrouterv2-a2a786ff-rotate-signer-before-migrating
+2026-12-15T17:18:25Z	rotate-signer-before-migrating|0xa217c6b70f2f2d5bbd6f809621b3fdffc92fac07	r-a217c6b7	refuter	disagree	what-1: 'only with a signature of one stored signer key' is false: forceLinking lets any authorized owner link a tag without a signature once the collection is approved; the card should say holders link with the signer's signature and authorized owners can also link directly; what-3 (open question, not a fault): other approved collections cannot be enumerated; CloneX, Egg, Space Drip #1.2 and MNLTHRVLD read unapproved at the block, and this could be added as checks
+2026-12-15T17:19:11Z	rotate-signer-before-migrating|0xa217c6b70f2f2d5bbd6f809621b3fdffc92fac07	reader-113	reader	kept	PQ-17 candidate (open: other approved collections; who holds the signer key); refuter's objection applied: authorized owners can also link directly with forceLinking
+2026-12-15T17:19:39Z	rotate-signer-before-migrating|0xa217c6b70f2f2d5bbd6f809621b3fdffc92fac07	reader-113	reopen		settled before the corrected card was accepted; resubmit
+2026-12-15T17:20:01Z	rotate-signer-before-migrating|0xa217c6b70f2f2d5bbd6f809621b3fdffc92fac07	reader-113	author	finding	candidate INFORMATIONAL PQ-17 as rtfktlinker-a217c6b7-rotate-signer-before-migrating
+2026-12-15T17:20:02Z	rotate-signer-before-migrating|0xa217c6b70f2f2d5bbd6f809621b3fdffc92fac07	reader-113	reader	kept	PQ-17 candidate (open: other approved collections; who holds the signer key); refuter's objection applied: authorized owners can also link directly with forceLinking
+2026-12-15T17:23:49Z	rotate-signer-before-migrating|0xa23d758a45cdcee8ec69585ccff0f47e41edbf52	r2-a23d758a	refuter	agree	
+2026-12-15T17:25:15Z	rotate-signer-before-migrating|0xa2a786ff9148f7c88ee93372db8cbe9e94585c74	r-a2a786ff	refuter	agree	
+2026-12-15T17:25:41Z	rotate-signer-before-migrating|0xa23d758a45cdcee8ec69585ccff0f47e41edbf52	reader-113	reader	removed	not affected: LiquidityPool implementation locked, no maintainer or role members; proxy 0xc9a1fffe added as its own row; two refuters agree
+2026-12-15T17:25:42Z	rotate-signer-before-migrating|0xa2a786ff9148f7c88ee93372db8cbe9e94585c74	reader-113	reader	kept	PQ-17 notice; router paused (dormant), admin can unpause and grant accountant to a new key; refuter agreed
+2026-12-15T17:25:47Z	rotate-signer-before-migrating|0xa2c912fea685d92adeacd8c2be135a86aedc69cc	reader-113	take		
+2026-12-15T17:25:47Z	rotate-signer-before-migrating|0xa312f78d56f088ca8f0ae2b451679f005e723590	reader-113	take		
+2026-12-15T17:30:37Z	rotate-signer-before-migrating|0xa2c912fea685d92adeacd8c2be135a86aedc69cc	a-a2c912fe	author	not-affected	not-affected
+2026-12-15T17:31:39Z	rotate-signer-before-migrating|0xa312f78d56f088ca8f0ae2b451679f005e723590	a-a312f78d	author	finding	candidate INFORMATIONAL PQ-17 as junglearena-a312f78d-fixed-signer
+2026-12-15T17:32:36Z	rotate-signer-before-migrating|0xa2a786ff9148f7c88ee93372db8cbe9e94585c74	reader-113	reopen		fix RouterV2 line numbers in the reviewer notes
+2026-12-15T17:32:37Z	rotate-signer-before-migrating|0xa2a786ff9148f7c88ee93372db8cbe9e94585c74	reader-113	author	finding	confirmed INFORMATIONAL PQ-17 as unifiedrouterv2-a2a786ff-rotate-signer-before-migrating
+2026-12-15T17:32:38Z	rotate-signer-before-migrating|0xa2a786ff9148f7c88ee93372db8cbe9e94585c74	reader-113	reader	kept	PQ-17 notice; router paused (dormant), admin can unpause and grant accountant to a new key; refuter agreed; reviewer-note line numbers fixed after verifier
+2026-12-15T17:35:06Z	rotate-signer-before-migrating|0xa312f78d56f088ca8f0ae2b451679f005e723590	r-a312f78d	refuter	agree	
+2026-12-15T17:35:40Z	rotate-signer-before-migrating|0xa2c912fea685d92adeacd8c2be135a86aedc69cc	r-a2c912fe	refuter	agree	
+2026-12-15T17:37:33Z	rotate-signer-before-migrating|0xa0735e6095288207691def61e713e19b219338bb	reader-113	file	removed	findings/enstoolsmarketplace-a0735e60-rotate-signer-before-migrating.md
+2026-12-15T17:37:33Z	rotate-signer-before-migrating|0xa0d828a754961ff78e733701eb98d22084db242c	reader-113	file	removed	findings/fxbridgelogiceth-a0d828a7-rotate-signer-before-migrating.md
+2026-12-15T17:37:33Z	rotate-signer-before-migrating|0xa0ede416ac5fa661f5f8b8bc18f0d440af4ff873	reader-113	file	removed	findings/spicelending-a0ede416-rotate-signer-before-migrating.md
+2026-12-15T17:37:33Z	rotate-signer-before-migrating|0xa10fb482873638af1e9034b1c29e16d1812f0c50	reader-113	file	kept	findings/niftyforwarder-a10fb482-rotate-signer-before-migrating.md
+2026-12-15T17:37:33Z	rotate-signer-before-migrating|0xa148fccc6e42f127721a44ced43bf971adb15d6a	reader-113	file	kept	findings/payload-a148fccc-rotate-signer-before-migrating.md
+2026-12-15T17:37:33Z	rotate-signer-before-migrating|0xa193be02399028d7428458762fe216ef15d636fa	reader-113	file	kept	findings/crosstowernft721v2-a193be02-rotate-signer-before-migrating.md
+2026-12-15T17:37:33Z	rotate-signer-before-migrating|0xa1cac442be6673c49f8e74ffc7c4fd746f3cbd0d	reader-113	file	moved	findings/resolver-a1cac442-signed-shortcut-lost.md
+2026-12-15T17:37:33Z	rotate-signer-before-migrating|0xa217c6b70f2f2d5bbd6f809621b3fdffc92fac07	reader-113	file	kept	findings/rtfktlinker-a217c6b7-rotate-signer-before-migrating.md
+2026-12-15T17:37:33Z	rotate-signer-before-migrating|0xa23d758a45cdcee8ec69585ccff0f47e41edbf52	reader-113	file	removed	findings/a23d758a-rotate-signer-before-migrating.md
+2026-12-15T17:37:33Z	rotate-signer-before-migrating|0xa2a786ff9148f7c88ee93372db8cbe9e94585c74	reader-113	file	kept	findings/unifiedrouterv2-a2a786ff-rotate-signer-before-migrating.md
