@@ -1,0 +1,15 @@
+at	key	who	step	outcome	detail
+2026-12-15T13:55:25Z	rotate-signer-before-migrating|0x07d2bf02c760b7606edd5df3d71c7ab1fd6972f6	reader-125	take		
+2026-12-15T13:55:25Z	rotate-signer-before-migrating|0x07e82b06ca71455b828c18e351e3e0432fd78f93	reader-125	take		
+2026-12-15T13:55:25Z	rotate-signer-before-migrating|0x080c3ed3114b10cc8f041131ab08311ade776098	reader-125	take		
+2026-12-15T13:55:25Z	rotate-signer-before-migrating|0x0842b09e3ae281d20a63b43f6084ecc3d55688af	reader-125	take		
+2026-12-15T13:56:45Z	rotate-signer-before-migrating|0x080c3ed3114b10cc8f041131ab08311ade776098	reader-125	release		
+2026-12-15T13:56:57Z	rotate-signer-before-migrating|0x08b0fe0d231c2974b2495176e52fe375f630a0dc	reader-125	take		
+2026-12-15T13:56:57Z	rotate-signer-before-migrating|0x090323ae9bd72e85bfbea346bd9c9f24bbee9af8	reader-125	take		
+2026-12-15T13:58:22Z	rotate-signer-before-migrating|0x0842b09e3ae281d20a63b43f6084ecc3d55688af	a-0842b09e	author	not-affected	not-affected
+2026-12-15T13:58:26Z	rotate-signer-before-migrating|0x07d2bf02c760b7606edd5df3d71c7ab1fd6972f6	a-07d2bf02	author	not-affected	not-affected
+2026-12-15T13:59:02Z	rotate-signer-before-migrating|0x07e82b06ca71455b828c18e351e3e0432fd78f93	a-07e82b06	author	finding	confirmed INFORMATIONAL PQ-17 as break-07e82b06-rotate-signer-before-migrating
+2026-12-15T13:59:09Z	rotate-signer-before-migrating|0x090323ae9bd72e85bfbea346bd9c9f24bbee9af8	a-090323ae	author	not-affected	not-affected
+2026-12-15T14:00:09Z	rotate-signer-before-migrating|0x08b0fe0d231c2974b2495176e52fe375f630a0dc	a-08b0fe0d	author	finding	confirmed INFORMATIONAL PQ-17 as withdrawal-08b0fe0d-rotate-signer-before-migrating
+2026-12-15T14:01:25Z	rotate-signer-before-migrating|0xec8554c3ff5b986a6f631c402d281e27a7a42b5c	reader-125	add		the EIP-1967 proxy whose implementation slot names 0x090323ae at block 26438999; its orderSigner is set
+2026-12-15T14:01:26Z	rotate-signer-before-migrating|0x74677bfdd1d1f8a8719832dae448b0d51cfba24a	reader-125	add		the clone that delegatecalls 0x07d2bf02 with the largest supply (17) at block 26438999; all five clones hold 0 ETH
