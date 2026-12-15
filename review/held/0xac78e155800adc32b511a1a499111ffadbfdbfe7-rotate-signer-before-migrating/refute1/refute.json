@@ -1,0 +1,28 @@
+{
+ "cold_read": {"what_is_wrong": "removal proposed: no card to read", "how_bad": "removal proposed: no card to read", "whose_money": "removal proposed: no card to read", "what_can_the_team_do": "removal proposed: no card to read"},
+ "parts": [
+  {"part": "disproof", "holds": true, "why": "DigiNationNFTStake.sol line 126 hashes _sig into the message and line 127 recovers that same _sig against it: a key holder would need a signature that is a fixed point of its own hash, so no key can sign. _msgSigner reads zero at the block and OZ 4.4 recover reverts on a zero recovery, so nothing passes today or under EIP-8151. Line 129 copies the stake to memory and line 136 writes only that copy, so even a passing call changes no stake; withdraw (91-109) needs no signature. The only signature check in the contract is this one. Nuance: the owner could set the signer to an address that a crafted signature recovers to for one chosen order, but no key stands behind such an address and the call still changes nothing, so there is no signer to warn before migrating.", "checks": ["impl-slot", "signer-zero", "hash-sig", "recover-sig", "mem-copy", "mem-write", "recover-reverts"]}
+ ],
+ "attempts": {
+  "recoveries-seen": {"result": "tried-holds", "note": "the dossier has no scan, window or replays (row added in review); the signer has been zero at the block and recover reverts on zero, so no recovery can pass at this state", "checks": ["signer-zero", "recover-reverts"]},
+  "unnamed-call": {"result": "tried-holds", "note": "the verified implementation has one recovery (line 127, OZ ECDSA) and no delegatecall or other external call besides ERC-721 transfers and the owner's ETH transfer", "checks": ["recover-sig"]},
+  "other-contract": {"result": "tried-holds", "note": "the dossier lists no dependents; the contract checks its own signature at line 127 and no function exposes a verification for others", "checks": ["recover-sig"]},
+  "proxies": {"result": "tried-holds", "note": "copies_at_block lists only this proxy for implementation 0x2a42a876; its EIP-1967 slot points there at the block, and the row is the proxy itself", "checks": ["impl-slot"]},
+  "disproof-read": {"result": "tried-holds", "note": "re-read at block 26438999: _msgSigner is zero, the owner is 0x3dbf55df with nonce 165, the source lines say what the author says", "checks": ["signer-zero", "owner", "owner-live", "hash-sig", "mem-write"]},
+  "reopened": {"result": "tried-holds", "note": "the owner can set a signer (setMsgSigner), but the circular hash leaves no key able to sign; a keyless address made from a crafted signature passes one order yet line 136 writes only memory, so nothing of value or migration follows. An implementation upgrade by the proxy admin would be new code, not this finding", "checks": ["hash-sig", "recover-sig", "mem-write", "setter"]}
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {"id": "impl-slot", "storage": "0xac78e155800adc32b511a1a499111ffadbfdbfe7", "slot": "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc", "is": "0x0000000000000000000000002a42a8768e1160f61efe53e7900bd4231feab70b", "says": "the proxy runs implementation 0x2a42a876"},
+  {"id": "signer-zero", "call": "0xac78e155800adc32b511a1a499111ffadbfdbfe7", "fn": "_msgSigner()(address)", "is": "0x0000000000000000000000000000000000000000", "says": "the stored signer is unset"},
+  {"id": "owner", "call": "0xac78e155800adc32b511a1a499111ffadbfdbfe7", "fn": "owner()(address)", "is": "0x3dbf55dffc10ae14ee0467394ca00ad970793ab5", "says": "the owner at the block"},
+  {"id": "owner-live", "nonce": "0x3dbf55dffc10ae14ee0467394ca00ad970793ab5", "is": 165, "says": "the owner has sent transactions"},
+  {"id": "hash-sig", "source": "0x2a42a8768e1160f61efe53e7900bd4231feab70b", "file": "project:/contracts/DigiNationNFTStake.sol", "line": 126, "has": "_reduceDays, _time, _sig));", "says": "the signature is part of the hash it signs"},
+  {"id": "recover-sig", "source": "0x2a42a8768e1160f61efe53e7900bd4231feab70b", "file": "project:/contracts/DigiNationNFTStake.sol", "line": 127, "has": "message.recover(_sig) == _msgSigner", "says": "the same signature is recovered and compared with the stored signer"},
+  {"id": "mem-copy", "source": "0x2a42a8768e1160f61efe53e7900bd4231feab70b", "file": "project:/contracts/DigiNationNFTStake.sol", "line": 129, "has": "StakedTokenData memory tokenData", "says": "the stake is copied to memory"},
+  {"id": "mem-write", "source": "0x2a42a8768e1160f61efe53e7900bd4231feab70b", "file": "project:/contracts/DigiNationNFTStake.sol", "line": 136, "has": "tokenData.stakingDays = _newStakingDays;", "says": "the reduced days go only to the memory copy"},
+  {"id": "recover-reverts", "source": "0x2a42a8768e1160f61efe53e7900bd4231feab70b", "file": "@openzeppelin/contracts-upgradeable/utils/cryptography/ECDSAUpgradeable.sol", "lines": [26, 27], "has": "revert(\"ECDSA: invalid signature\");", "says": "a zero recovery reverts"},
+  {"id": "setter", "source": "0x2a42a8768e1160f61efe53e7900bd4231feab70b", "file": "project:/contracts/DigiNationNFTStake.sol", "lines": [62, 63], "has": "function setMsgSigner(address newMsgSigner) public onlyOwner {", "says": "only the owner can set the signer"}
+ ]
+}

@@ -1,0 +1,50 @@
+[
+ {
+  "id": "seller-recover",
+  "says": "the offer's signature is recovered with ECDSA and must equal the seller named in the sale",
+  "status": "ok",
+  "found": "contracts/main/CyanPrivateSales.sol lines 293-293: if (signedHash.recover(signature) != item.sellerAddress) {"
+ },
+ {
+  "id": "buy-gate",
+  "says": "buy checks the seller's signature before moving the item",
+  "status": "ok",
+  "found": "contracts/main/CyanPrivateSales.sol lines 128-128: verifySellerSignature(item, signature);"
+ },
+ {
+  "id": "item-move",
+  "says": "the item moves from the seller to the buyer within the sale",
+  "status": "ok",
+  "found": "contracts/main/CyanPrivateSales.sol lines 130-130: transferItem(item, item.sellerAddress, mainAddress);"
+ },
+ {
+  "id": "no-1271",
+  "says": "the code holds no ERC-1271 isValidSignature selector",
+  "status": "ok",
+  "found": "absent in 10,557 bytes"
+ },
+ {
+  "id": "no-1271-legacy",
+  "says": "the code holds no legacy isValidSignature selector",
+  "status": "ok",
+  "found": "absent in 10,557 bytes"
+ },
+ {
+  "id": "eth-open",
+  "says": "ETH is a supported currency at the block, so sales are open",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "proxyadmin-owner",
+  "says": "the proxy's admin contract is owned by a live account that can upgrade it",
+  "status": "ok",
+  "found": "0xdf57686394c637e38c05e595df31c58d25d8e50c"
+ },
+ {
+  "id": "team",
+  "says": "the author line names the Cyan team's own domain, usecyan.com",
+  "status": "ok",
+  "found": "contracts/main/CyanPrivateSales.sol lines 28-28: /// @author Bulgantamir Gankhuyag - <bulgaa@usecyan.com>"
+ }
+]
