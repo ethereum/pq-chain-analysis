@@ -141,7 +141,13 @@ sources:
   date: 2026-12-15
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2781b-9496-77ed-8ad4-3c8820201e5c, Claude"
+  date: 2026-12-15
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every check re-ran ok at the block: castVoteBySig and the token's delegateBySig recover with ECDSA only, the quorum reads 1,000,000 ENS, the top delegate holds 14.5% of it, and the escrow is the timelock's ENS."
+  claims: "816ecd91030ee2bb6e7a909cf9018b3571532d2c2c1f8cea92ad5ffd3e47c459"
 related:
 - ensgovernor-323a7639-signed-shortcut-lost
 - ensgovernor-323a7639-sender-gas-limits
@@ -163,7 +169,7 @@ The governor is a standalone OpenZeppelin Governor (no proxy) with GovernorVotes
 
 A proposal passes with more for than against and quorum reached; the quorum at the block is 1,000,000 ENS (quorumval) and proposing needs 100,000 ENS (pthresh). The largest delegations at the block were 144,876 and 118,107 votes (top1-top2; found by a DelegateVotesChanged scan of the token over the 2.63M blocks to the pinned block, then read back at the block). Delegation is spread thin: the top delegate is 14.5% of the quorum, so forging the top ten or so delegate keys reaches it.
 
-The escrow is the timelock's ENS (treasury check), 8,704,326.60 ENS. The timelock also held 4,499.79 ETH at the block; no check kind reads an ETH balance, so the escrow's dollar total is left open: the registry prices ENS by no feed, and the ETH feed would put the ETH alone near 1.7 billion dollars at its price at the block.
+The escrow is the timelock's ENS (treasury check), 8,704,326.60 ENS. The timelock also held 4,499.79 ETH at the block; no check kind reads an ETH balance, so the escrow's dollar total is left open: the registry prices ENS by no feed, and the ETH feed would put the ETH alone near 6.5 million dollars at its price at the block.
 
 ### Checks
 

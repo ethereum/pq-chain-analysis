@@ -23,7 +23,7 @@ contract:
   upgradeable:
   admin: "0x1a9c8182c09f50c8318d769245bea52c32be35bc"
 value:
-  usd: 263501401750
+  usd: 1029302350
   whose: operator
   basis: escrow
 activity:
@@ -147,7 +147,7 @@ checks:
   call: "0x553303d460ee0afb37edff9be42922d8ff63220e"
   data: "0xfeaf968c"
   is: "0x0000000000000000000000000000000000000000000000070000000000007097000000000000000000000000000000000000000000000000000000001764f3cb000000000000000000000000000000000000000000000000000000006b201dd7000000000000000000000000000000000000000000000000000000006b201de30000000000000000000000000000000000000000000000070000000000007097"
-  says: the UNI / USD feed answers 1004.77946624 at the block, which prices the escrow
+  says: the UNI / USD feed answers 3.92491979 at the block, which prices the escrow
   for:
   - notes
 - id: qvotes
@@ -205,7 +205,13 @@ sources:
   date: 2026-12-15
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2781b-9496-77ed-8ad4-3c8820201e5c, Claude"
+  date: 2026-12-15
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every check re-ran ok at the block: the signed vote and the token's signed delegation recover with ecrecover only, the quorum arithmetic holds (top3 38,989,788 under 40M, top4 46,997,378 over), and the escrow is the timelock's UNI at the feed's 3.92491979."
+  claims: "705a542df039229778c3d8bfddcb81fede7a86ee57a19e627b6da88892b460a7"
 related:
 - governorbravodelegator-408ed635-signed-shortcut-lost
 ---
@@ -228,7 +234,7 @@ The second signature path is the token: delegateBySig (Uni.sol 442-451) recovers
 
 A proposal passes with 40,000,000 votes for (qvotes) plus a proposer with 1,000,000 votes (pthresh). The largest delegations at the block were 15,001,041, 14,986,054, 9,002,693 and 8,007,590 votes (top1-top4; found by a DelegateVotesChanged scan of the token over the 2.63M blocks to the pinned block, then read back at the block). The three largest fall just short of the quorum; the four largest cross it, so forging four delegate keys plus one proposer key passes any proposal.
 
-The escrow is the timelock's UNI (treasury), priced by the registry's UNI / USD feed (uniprice): 262,247,996.31 UNI at 1004.77946624. The timelock also held 0.24 ETH, left out as immaterial.
+The escrow is the timelock's UNI (treasury), priced by the registry's UNI / USD feed (uniprice): 262,247,996.31 UNI at 3.92491979 is 1,029,302,350 dollars. The timelock also held 0.24 ETH, left out as immaterial.
 
 ### Checks
 
@@ -240,7 +246,6 @@ The escrow is the timelock's UNI (treasury), priced by the registry's UNI / USD 
 ### Questions
 
 - Who can upgrade the delegator's implementation (the EIP-1967-style slot the scaffold read as empty is not the delegator's storage layout): if the timelock controls it, the forged-delegation attacker controls the fix too.
-- Who can upgrade the delegator's implementation: if the timelock controls it, the forged-delegation attacker controls the fix too.
 - The UNI treasury's USD uses the registry's feed; no other pot the governor could reach was priced.
 
 ### History
