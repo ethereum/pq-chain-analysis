@@ -138,7 +138,26 @@ sources:
   verdict: reported
   rating: LOW
   pattern: PQ-17
-reviews: []
+reviews:
+- who: r-e77c9554, the row's refuter
+  date: 2026-12-15
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection
+- who: reader-109, the reader who settled the row
+  date: 2026-12-15
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 'kept: ElderSettlements (EthernalElves proxy): unstaking the 253 staked NFTs needs a signature from one
+    stored validator key without code; PQ-17 migration notice, INFORMATIONAL, impact liveness because the live admin
+    can replace the validator with setValidator. Refuter agreed with no objections.'
+- who: "reader-109"
+  date: 2026-12-15
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: unstake needs a validator ecrecover signature (Settlements.sol:90,176-177) and the live admin (nonce 748) can replace it via setValidator (141-144); stated state re-read."
+  claims: "b8018b30d2a11d41f6631c420bbdb7cdd2aa282fc4bf57edd0f226277075a8a2"
 related: []
 ---
 

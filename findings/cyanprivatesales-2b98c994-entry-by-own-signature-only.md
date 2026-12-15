@@ -107,7 +107,27 @@ sources:
   date: 2026-11-19
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: r-2b98c994, the row's refuter
+  date: 2026-12-15
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection
+- who: reader-109, the reader who settled the row
+  date: 2026-12-15
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 'kept: Cyan private sales: buy fills an offer only if the seller''s ECDSA signature recovers to the seller''s
+    own address, with no ERC-1271 path, so a seller whose account takes real code cannot sell there; PQ-21 notice,
+    INFORMATIONAL, fixed by an upgrade from the live ProxyAdmin owner. Refuter agreed with no objections; the collection-signer
+    issue is a separate card on this address.'
+- who: "reader-109"
+  date: 2026-12-15
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: buy (CyanPrivateSales.sol:128) always calls verifySellerSignature, which requires ECDSA recover to equal item.sellerAddress (line 293); no ERC-1271 or direct-call sale path exists."
+  claims: "5a685842af3f6242514d3d75bfc639b65cb7caf9071b2f462ef2944ed44955ee"
 related: []
 ---
 
