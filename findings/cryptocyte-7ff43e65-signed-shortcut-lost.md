@@ -1,11 +1,10 @@
 ---
 id: cryptocyte-7ff43e65-signed-shortcut-lost
 format: 2
-title: CryptoCyte holders whose accounts take code lose permit and transfers
+title: CryptoCyte holders whose accounts take real code lose permit
 status: confirmed
 severity: INFORMATIONAL
-justification: Breaks only if a holder moves its account to code; permit then stops and transfers need the admin's
-  whitelist.
+justification: Only permit stops for a holder whose account takes real code; a direct approve call still works.
 category: migration-notice
 pattern: PQ-19
 study: eip-8151-impact
@@ -23,8 +22,8 @@ value:
   basis: held
 activity:
   txs_90d: 1
-impact: funds-locked
-action: Tell holders to move their tokens before their accounts take code, or whitelist those accounts first.
+impact: liveness
+action: Tell holders that permit stops once their account takes real code; a direct approve call keeps working.
 evidence_level: source
 checks:
 - id: permit-ecdsa
@@ -36,6 +35,7 @@ checks:
   has: address signer = ECDSA.recover(hash, v, r, s);
   says: permit recovers the signer with ECDSA and compares it with owner
   for:
+  - action
   - evidence-1
   - justification
   - what
@@ -48,7 +48,9 @@ checks:
   has: _approve(owner, spender, value);
   says: approve sets the caller's own allowance with no signature
   for:
+  - action
   - evidence-2
+  - justification
   - what
 - id: mint-fn
   source: '0x7ff43e65ec3817302f326ebadaa0d067b97d7bb5'
@@ -95,44 +97,6 @@ checks:
   says: this address holds no ETH
   for:
   - what
-- id: gate-from
-  source: '0x7ff43e65ec3817302f326ebadaa0d067b97d7bb5'
-  file: CryptoCyte.sol
-  line: 5861
-  has: sender contract not whitelisted
-  says: a sender with code must be on the admin's contract whitelist
-  for:
-  - action
-  - justification
-  - what
-- id: gate-to
-  source: '0x7ff43e65ec3817302f326ebadaa0d067b97d7bb5'
-  file: CryptoCyte.sol
-  line: 5866
-  has: recipient contract not whitelisted
-  says: a recipient with code must be on the admin's contract whitelist
-  for:
-  - action
-  - what
-- id: is-code
-  source: '0x7ff43e65ec3817302f326ebadaa0d067b97d7bb5'
-  file: CryptoCyte.sol
-  line: 5876
-  has: return account.code.length > 0;
-  says: any account with code counts, a delegated account included
-  for:
-  - justification
-  - what
-- id: wl-admin
-  source: '0x7ff43e65ec3817302f326ebadaa0d067b97d7bb5'
-  file: CryptoCyte.sol
-  line: 5807
-  has: function addContractToWhitelist(address contractAddress) external onlyRole(DEFAULT_ADMIN_ROLE)
-  says: only the admin role adds an account to the contract whitelist
-  for:
-  - action
-  - justification
-  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -150,30 +114,26 @@ reviews:
     tell holders to move tokens before migrating or have the admin whitelist the account (addContractToWhitelist,
     which accepts only an address that already has co (the card was edited after this answer)'
 - who: reader-95, the reader who settled the row
-  date: 2026-12-14
+  date: 2026-12-15
   by: ai-assisted
   verdict: confirmed
   rating: INFORMATIONAL
-  note: 're-rated: CryptoCyte implementation, initialized once at its own address: permit is ECDSA only; transfers
-    from or to any account with code need the admin role''s whitelist; supply is zero, but the initial owner 0x06cd2a24
-    still holds MINTER_ROLE, so the token can be used here. Re-rated from LOW to INFORMATIONAL (PQ-19), a migration
-    notice; confirmed. Proposed as a removal first; the first refuter disagreed (the minter role is live), and per
-    the coordinator''s ruling the row became a dormant notice. The fresh refuter disagreed: the card said approve
-    still works, but a holder with code cannot move tokens unless whitelisted. Correction by the reader: title,
-    what, justification and action now say permit stops and transfers need the whitelist; impact funds-locked; four
-    source checks added.'
+  note: 're-rated: CryptoCyte implementation, initialized at its own address with a live minter: permit is ECDSA
+    only, beside approve for the caller. Re-rated from LOW to INFORMATIONAL (PQ-19), a migration notice; confirmed.
+    Reopened after filing: the merged card folded the transfer gate into PQ-19; per the coordinator''s ruling it
+    now covers only the lost permit, impact liveness, and the gate is filed as its own PQ-26 triage entry.'
 - who: "reader-95"
-  date: 2026-12-14
+  date: 2026-12-15
   by: ai-assisted
   verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: permit recovers with ECDSA only (permit-ecdsa); a sender or recipient with code needs the admin whitelist (gate-from, gate-to, is-code, wl-admin); supply 0 and the minter role is live (impl-supply, minter-live, mint-fn)"
-  claims: "5cf65473bef961399f34a138db033d928aab51e116a16ea10ca086c535d88878"
+  note: "tools/verify_card.py, another model, from --prepare: permit recovers with ECDSA and must equal the owner (permit-ecdsa); approve direct (approve-direct); supply 0 and a live minter (impl-supply, minter-live)"
+  claims: "0a87c8fd899a469f406ba05a948b3d98b5e925b5abad715c6106672648bd7f48"
 related: []
 ---
 
 ## What happens
 
-This CryptoCyte token lets a holder approve a spender with an ECDSA-signed permit or a direct approve call. A holder whose account takes real code loses permit, and its tokens move only if the admin whitelists it. It has no supply and no ETH, but its minter can still mint here.
+This CryptoCyte token lets a holder approve a spender with an ECDSA-signed permit or a direct approve call. A holder whose account takes real code loses permit; a direct approve call keeps working. It has no supply and no ETH, but its minter can still mint here.
 
 ## Evidence
 
@@ -185,7 +145,7 @@ This CryptoCyte token lets a holder approve a spender with an ECDSA-signed permi
 
 ### Mechanism
 
-CryptoCyte is an OpenZeppelin v5 upgradeable ERC-20 (UUPS) with permit. permit (lines 4730-4753) recovers the signer with ECDSA.recover and requires it to equal owner, then approves; approve (line 698) sets the caller's own allowance with no signature. initialize (line 5678) grants every role, MINTER_ROLE included, to initialOwner, and no constructor locks it. At the block this address's Initializable slot reads 1, so initialize ran here, and 0x06cd2a24a126c3dc0fbe8798d43049c8b03a2a0c holds MINTER_ROLE. totalSupply is 0 and it holds no ETH, so the token is dormant here, but that minter can mint (line 5763) and holders could then use permit. _update (lines 5860-5867) also requires any sender or recipient with code, a delegated account included (line 5876), to be on the contract whitelist that only the admin role fills (line 5807).
+CryptoCyte is an OpenZeppelin v5 upgradeable ERC-20 (UUPS) with permit. permit (lines 4730-4753) recovers the signer with ECDSA.recover and requires it to equal owner, then approves; approve (line 698) sets the caller's own allowance with no signature. initialize (line 5678) grants every role, MINTER_ROLE included, to initialOwner, and no constructor locks it. At the block this address's Initializable slot reads 1, so initialize ran here, and 0x06cd2a24a126c3dc0fbe8798d43049c8b03a2a0c holds MINTER_ROLE. totalSupply is 0 and it holds no ETH, so the token is dormant here, but that minter can mint (line 5763) and holders could then use permit. _update (lines 5860-5867) also requires any sender or recipient with code, a delegated account included (line 5876), to be on the contract whitelist that only the admin role fills (line 5807). A separate root issue, filed on its own row: _update (lines 5860-5876) refuses transfers from or to any account with code unless the admin role whitelists it.
 
 ### Checks
 
@@ -197,4 +157,4 @@ CryptoCyte is an OpenZeppelin v5 upgradeable ERC-20 (UUPS) with permit. permit (
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
-- 2026-12-14: reviewed again and rewritten from checks that were re-run.
+- 2026-12-15: reviewed again and rewritten from checks that were re-run.
