@@ -2,7 +2,7 @@
 id: cryptoartvault-69927b03-rotate-signer-before-migrating
 format: 2
 title: NFT vault fast unlocks need an authority signer that must stay key-only
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: "Breaks only if the signer's account takes real code; the owner can set another and the slow unlock stays open."
 category: migration-notice
@@ -98,13 +98,74 @@ checks:
   is: false
   says: "the vault is not paused at the block"
   for: [what, notes]
-- id: no-fast-unlock
+- id: guards
+  source: "0x14b12dec45b3f13a9f256f089557f76b36f787b4"
+  file: "src/CryptoartVault.sol"
+  lines: [285, 288]
+  has: "onlyAfterLockupPeriod(tokenId)"
+  says: "unlock also needs the vault unpaused, the NFT locked and its lockup period over"
+  for: [notes]
+- id: deadline
+  source: "0x14b12dec45b3f13a9f256f089557f76b36f787b4"
+  file: "src/CryptoartVault.sol"
+  line: 627
+  has: "if (block.timestamp > deadline) {"
+  says: "the unlock signature carries a deadline"
+  for: [notes]
+- id: pause-owner
+  source: "0x14b12dec45b3f13a9f256f089557f76b36f787b4"
+  file: "src/CryptoartVault.sol"
+  line: 576
+  has: "function pause() external onlyOwner {"
+  says: "only the owner pauses, which stops the slow unlock too"
+  for: [notes]
+- id: nft
+  call: "0x69927b032b0502f6edba5320b80bd6b50a81e654"
+  fn: "cryptoartNFT()(address)"
+  is: "0x7553a5ced41c29fa4833ebe65ec9da6e2a9efdf0"
+  says: "the vault keeps Cryptoart NFTs"
+  for: [what]
+- id: nfts-held
+  call: "0x7553a5ced41c29fa4833ebe65ec9da6e2a9efdf0"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x69927b032b0502f6edba5320b80bd6b50a81e654"]
+  is: 28
+  says: "the vault holds 28 Cryptoart NFTs at the block"
+  for: [what]
+- id: owner-live
+  nonce: "0x9e216302cba270b58b03cc5ceab1e9ddd6e64d3a"
+  min: 35
+  says: "the owner key has sent 35 transactions"
+  for: [justification, action]
+- id: owner-key
+  code: "0x9e216302cba270b58b03cc5ceab1e9ddd6e64d3a"
+  is: empty
+  says: "the owner is an account without code"
+  for: [justification, action]
+- id: deployed
+  logs: "0x69927b032b0502f6edba5320b80bd6b50a81e654"
+  topic: "0xbc7cd75a20ee27fd9adebab32041f755214dbc6bffa90cc0225b39da2e5c2d3b"
+  from: 25140495
+  to: 25140495
+  count: 1
+  says: "the proxy was deployed at block 25,140,495 on earlier code"
+  for: [notes]
+- id: upgraded
+  logs: "0x69927b032b0502f6edba5320b80bd6b50a81e654"
+  topic: "0xbc7cd75a20ee27fd9adebab32041f755214dbc6bffa90cc0225b39da2e5c2d3b"
+  topics: ["0x00000000000000000000000014b12dec45b3f13a9f256f089557f76b36f787b4"]
+  from: 26546289
+  to: 26546289
+  count: 1
+  says: "it was upgraded to this code at block 26,546,289"
+  for: [notes]
+- id: fast-used
   logs: "0x69927b032b0502f6edba5320b80bd6b50a81e654"
   topic: "0x82991468520b1fdab37898e2969b0f0af3b7e0356a92d5b6a6c359d989dc0d67"
-  from: 26546289
-  to: 26590000
-  count: 0
-  says: "no NFTUnlocked event since the proxy was set up at block 26,546,289"
+  from: 25362400
+  to: 25364399
+  count: 5
+  says: "fast unlocks ran under the earlier code (five in these 2,000 blocks)"
   for: [notes]
 sources:
 - who: "skylenet:T-01a261d8-c4b5-75e2-b49c-bb2352083599 (DeepSeek)"
@@ -119,13 +180,19 @@ sources:
   date: 2026-12-11
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-15
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The proxy runs CryptoartVault 0x14b12dec. unlock pays the NFT only when ECDSA.recover returns the stored authoritySigner, an EIP-7702-delegated account that still recovers. Its other guards (pause, lock, lockup, secret, deadline, nonce) do not stand in for the signature. The signature-free commit/reveal unlock stays open. The owner, a live key, replaces the signer with updateAuthoritySigner. The vault holds 28 NFTs. PQ-17 INFORMATIONAL fits a migration notice."
+  claims: "9ac78b12b614f4d2d7ddf30769c2af1646548eecdb9b6d060e98e9481a332f2c"
 related: []
 ---
 
 ## What happens
 
-This vault releases a locked NFT in one transaction on its authority signer's ECDSA signature. The signer is an EIP-7702 account, which still recovers; if it takes real code instead, the fast unlock stops until the owner sets another signer. The signature-free slow unlock stays open.
+This vault releases a locked NFT in one transaction on its authority signer's ECDSA signature. The signer is an EIP-7702 account, which still recovers; if it takes real code, the fast unlock stops until the owner sets another signer. The slow unlock needs no signature. It holds 28 locked NFTs.
 
 ## Evidence
 
@@ -142,11 +209,12 @@ The proxy (EIP-1967, admin 0xebcc9c9d) runs the verified CryptoartVault 0x14b12d
 ### Checks
 
 - Header facts at block 26,590,000.
-- Moved here from the implementation's entry (14b12dec, removed in the same pull request): the implementation is a bare copy with its initializer disabled and no owner. This proxy was found by skylenet's second reader of #1565 (comment 7606898987): its implementation slot was set at block 26,546,289 (tx 0x6f160feb...), and the signer called resetLockTimestamp at block 26,572,202 and the owner emergencyUnlockAndRetrieval at 26,572,234.
-- The proxy's own logs from 26,546,289 to the block hold the setup event, one LockTimestampReset and one EmergencyUnlockAndRetrieval, and no NFTUnlocked event: the signed fast unlock has not run here.
-- The vault holds no ETH or priced token; the NFTs it keeps are not priced.
+- Moved here from the implementation's entry (14b12dec, removed in the same pull request): the implementation is a bare copy with its initializer disabled and no owner. This proxy was deployed at block 25,140,495 on earlier code and upgraded to 14b12dec at block 26,546,289; the fast unlock was used under the earlier code in 2025.
+- Guards on the fast unlock: the vault unpaused (only the owner pauses, which stops the slow path too), the NFT locked, its lockup period over, the secret, the signature's deadline and the recipient's nonce. None stands in for the signature.
+- The vault holds no ETH or priced token; it holds 28 Cryptoart NFTs, which are not priced.
 - No other proxy of this code was searched here; skylenet's reader found none from 26,478,000 to 26,590,000 in the trace and storage-diff tables.
 
 ### History
 
 - 2026-12-11: scaffolded by tools/new_finding.py at block 26590000, moved from the implementation entry (#1542, #1565).
+- 2026-12-15: checked and confirmed by parithosh:01a257b2-46d3 (#2898), with the corrections below. The proxy was described as set up at block 26,546,289; that block is its upgrade, and a logs check over 43,711 blocks that the node cannot answer was replaced by narrow ones.
