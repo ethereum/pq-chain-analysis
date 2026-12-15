@@ -1,0 +1,68 @@
+[
+ {
+  "id": "recover",
+  "says": "the signature is recovered with ecrecover and compared with the stored validator",
+  "status": "ok",
+  "found": "contracts/Elders/Settlements.sol lines 176-177: address signer = ecrecover(_hash, v, r, s); return signer == validator;"
+ },
+ {
+  "id": "unstake",
+  "says": "unstake returns a staked NFT only with a validator signature",
+  "status": "ok",
+  "found": "contracts/Elders/Settlements.sol lines 90-94: require(_isSignedByValidator(encodeSentinelForSignature(_id[index], owner, authCodes[index]),signatures[index]), \"incorr"
+ },
+ {
+  "id": "stake",
+  "says": "stake moves the player's NFT into the contract and records the player",
+  "status": "ok",
+  "found": "contracts/Elders/Settlements.sol lines 76-77: _transfer(msg.sender, address(this), _id[i]); landOwner[_id[i]] = msg.sender;"
+ },
+ {
+  "id": "setvalidator",
+  "says": "setValidator, gated by onlyOwner, replaces the validator",
+  "status": "ok",
+  "found": "contracts/Elders/Settlements.sol lines 141-144: function setValidator(address _validator) public { onlyOwner(); validator = _validator; }"
+ },
+ {
+  "id": "team",
+  "says": "the verified source names the EthernalElves game",
+  "status": "ok",
+  "found": "contracts/Elders/Settlements.sol lines 12-12: function name() external pure returns (string memory) { return \"EthernalElves: Elven Settlement\"; }"
+ },
+ {
+  "id": "validator",
+  "says": "the stored validator at the block",
+  "status": "ok",
+  "found": "0x5a5f094437df669a2ec79a99589bb0e7aa9c26bb"
+ },
+ {
+  "id": "validatorcode",
+  "says": "the validator account has no code at the block, so its signatures recover today",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "admin",
+  "says": "the admin who can call setValidator",
+  "status": "ok",
+  "found": "0xe7af77629e7eced41c7b7490ca9c4788f7c385e5"
+ },
+ {
+  "id": "adminlive",
+  "says": "the admin account has sent transactions and is presumed live",
+  "status": "ok",
+  "found": "748"
+ },
+ {
+  "id": "held",
+  "says": "the contract holds 253 Settlement NFTs",
+  "status": "ok",
+  "found": "253"
+ },
+ {
+  "id": "staked1",
+  "says": "token 1 is staked for a player, so the held NFTs are players' own",
+  "status": "ok",
+  "found": "0xccb6d1e4acec2373077cb4a6151b1506f873a1a5"
+ }
+]

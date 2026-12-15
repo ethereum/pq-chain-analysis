@@ -1,0 +1,80 @@
+[
+ {
+  "id": "recover",
+  "says": "the pass is recovered with ECDSA only",
+  "status": "ok",
+  "found": "contracts/utils/OddOrcsWhitelist.sol lines 54-54: return ECDSAUpgradeable.recover(digest, _whitelist.signature);"
+ },
+ {
+  "id": "compare",
+  "says": "whitelistSaleMint requires the recovered address to be the stored designatedSigner",
+  "status": "ok",
+  "found": "contracts/OddOrcsMint.sol lines 150-150: require(getSigner(_whitelist) == designatedSigner, \"!Signer\");"
+ },
+ {
+  "id": "setter",
+  "says": "the owner can replace the signer key",
+  "status": "ok",
+  "found": "contracts/OddOrcsMint.sol lines 209-212: function setDesignatedSigner(address _signer) external onlyOwner { require(_signer != address(0), \"Invalid Address Provi"
+ },
+ {
+  "id": "reopen",
+  "says": "the owner can set a new window, limit, remaining count and price for the whitelist sale",
+  "status": "ok",
+  "found": "contracts/OddOrcsMint.sol lines 239-245: function setWhitelistSaleConditions(list calldata _whitelistSale) external onlyOwner { whitelistSale.startTime = _whitel"
+ },
+ {
+  "id": "raisecap",
+  "says": "the owner can raise the supply cap above the current supply",
+  "status": "ok",
+  "found": "contracts/OddOrcsMint.sol lines 214-217: function setMaxSupply(uint256 _supply) external onlyOwner { require(totalSupply() < _supply, \"Total Supply Exceeding\"); "
+ },
+ {
+  "id": "window",
+  "says": "the whitelist mint runs only inside its stored window",
+  "status": "ok",
+  "found": "contracts/OddOrcsMint.sol lines 153-156: require( block.timestamp > whitelistSale.startTime && block.timestamp <= whitelistSale.endTime, \"WhitelistSale: Not acti"
+ },
+ {
+  "id": "wl-state",
+  "says": "the whitelist window ended at 1674136800, 2023-01-19",
+  "status": "ok",
+  "found": "1674050400, 1674136800, 2, 1561, 5000000000000000"
+ },
+ {
+  "id": "supply",
+  "says": "2,222 tokens are minted",
+  "status": "ok",
+  "found": "2222"
+ },
+ {
+  "id": "maxsupply",
+  "says": "the supply cap is 2,222, reached",
+  "status": "ok",
+  "found": "2222"
+ },
+ {
+  "id": "signer",
+  "says": "the stored signer key at the block",
+  "status": "ok",
+  "found": "0xbbb435c83f73ccced4777e1bb1a365ae1035debb"
+ },
+ {
+  "id": "signer-code",
+  "says": "the signer account has no code yet",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "owner",
+  "says": "the owner who can call the setters",
+  "status": "ok",
+  "found": "0x9d4f454d2333c17c2abf1dca2797a36eb72e21ac"
+ },
+ {
+  "id": "owner-live",
+  "says": "the owner has sent transactions, so it is a live key",
+  "status": "ok",
+  "found": "56"
+ }
+]

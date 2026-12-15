@@ -1,0 +1,44 @@
+{
+ "verdict": "finding",
+ "pattern": "PQ-17",
+ "issue": "rotate-signer-before-migrating",
+ "severity": "INFORMATIONAL",
+ "impact": "liveness",
+ "evidence_level": "source",
+ "title": "Odd Orc whitelist mint refuses passes if its signer moves to real code",
+ "justification": {"text": "Breaks only if the signer key's account moves to real code; the owner can replace the key first.", "checks": ["recover", "compare", "setter", "owner", "owner-live"]},
+ "whose": null,
+ "action": {"text": "Replace the whitelist signer with setDesignatedSigner before that key's account moves to real code.", "checks": ["setter", "owner", "owner-live"]},
+ "what": [
+  {"text": "This NFT sale mints to whitelisted buyers only with a pass that one stored key signs, checked with ECDSA.", "checks": ["recover", "compare", "signer"]},
+  {"text": "If that key's account takes real code, every pass fails; an EIP-7702 delegation keeps working.", "checks": ["recover", "compare", "signer-code"]},
+  {"text": "The sale ended in January 2023 and its supply cap is reached, but the owner can reopen it.", "checks": ["window", "wl-state", "supply", "maxsupply", "reopen", "raisecap", "owner", "owner-live"]}
+ ],
+ "evidence": [
+  {"text": "[whitelistSaleMint](https://etherscan.io/address/0x2a096e1e324f52844a4bdca9008011b15fa1f9ed#code) requires the ECDSA signer of the pass to equal the stored designatedSigner.", "checks": ["recover", "compare", "signer"]},
+  {"text": "The [owner](https://etherscan.io/address/0x9d4f454d2333c17c2abf1dca2797a36eb72e21ac) can replace that key with setDesignatedSigner and reset the sale's window and cap.", "checks": ["setter", "owner", "owner-live", "reopen", "raisecap"]}
+ ],
+ "mechanism": "The proxy runs OddOrcsMint. whitelistSaleMint (OddOrcsMint.sol lines 146-168) calls getSigner, which hashes the pass (userAddress, listType) as EIP-712 typed data and recovers it with ECDSAUpgradeable.recover (OddOrcsWhitelist.sol line 54); line 150 requires the result to equal designatedSigner. The pass must name the caller and listType 1, the sale window must be open, and checkSupply must leave room under maxSupply. setDesignatedSigner (lines 209-212, onlyOwner) replaces the key; setWhitelistSaleConditions (239-245) and setMaxSupply (214-217) reopen the window and the cap. At the block the window ended at 1674136800 (2023-01-19), totalSupply equals maxSupply (2,222), the contract is not paused, and the owner is an account with 56 transactions and no code.",
+ "ruled_out": [
+  "an ERC-1271 path for a signer with code: getSigner only recovers with ECDSA (OddOrcsWhitelist.sol lines 27-55), and line 150 compares the address.",
+  "path closed for good: the window and cap are past, but the owner (nonce 56, no code) can reset them with setWhitelistSaleConditions and setMaxSupply, so the path is dormant, not closed.",
+  "a direct path: publicMint and the owner's airdrop mint without a signature, but they are separate sales under their own conditions; the whitelist sale itself needs the pass.",
+  "the key already has code: the designated signer has no code and has sent no transaction at the block, so it is presumed live as an off-chain signing key."
+ ],
+ "questions": [],
+ "checks": [
+  {"id": "recover", "source": "0x2a096e1e324f52844a4bdca9008011b15fa1f9ed", "file": "contracts/utils/OddOrcsWhitelist.sol", "line": 54, "has": "return ECDSAUpgradeable.recover(digest, _whitelist.signature);", "says": "the pass is recovered with ECDSA only"},
+  {"id": "compare", "source": "0x2a096e1e324f52844a4bdca9008011b15fa1f9ed", "file": "contracts/OddOrcsMint.sol", "line": 150, "has": "require(getSigner(_whitelist) == designatedSigner, \"!Signer\");", "says": "whitelistSaleMint requires the recovered address to be the stored designatedSigner"},
+  {"id": "setter", "source": "0x2a096e1e324f52844a4bdca9008011b15fa1f9ed", "file": "contracts/OddOrcsMint.sol", "lines": [209, 212], "has": "function setDesignatedSigner(address _signer) external onlyOwner", "says": "the owner can replace the signer key"},
+  {"id": "reopen", "source": "0x2a096e1e324f52844a4bdca9008011b15fa1f9ed", "file": "contracts/OddOrcsMint.sol", "lines": [239, 245], "has": "function setWhitelistSaleConditions(list calldata _whitelistSale) external onlyOwner", "says": "the owner can set a new window, limit, remaining count and price for the whitelist sale"},
+  {"id": "raisecap", "source": "0x2a096e1e324f52844a4bdca9008011b15fa1f9ed", "file": "contracts/OddOrcsMint.sol", "lines": [214, 217], "has": "function setMaxSupply(uint256 _supply) external onlyOwner", "says": "the owner can raise the supply cap above the current supply"},
+  {"id": "window", "source": "0x2a096e1e324f52844a4bdca9008011b15fa1f9ed", "file": "contracts/OddOrcsMint.sol", "lines": [153, 156], "has": "block.timestamp > whitelistSale.startTime && block.timestamp <= whitelistSale.endTime", "says": "the whitelist mint runs only inside its stored window"},
+  {"id": "wl-state", "call": "0xd45c8075102828bd00cae96547defc851bf04f0c", "fn": "whitelistSale()(uint256,uint256,uint256,uint256,uint256)", "is": [1674050400, 1674136800, 2, 1561, 5000000000000000], "says": "the whitelist window ended at 1674136800, 2023-01-19"},
+  {"id": "supply", "call": "0xd45c8075102828bd00cae96547defc851bf04f0c", "fn": "totalSupply()(uint256)", "is": 2222, "says": "2,222 tokens are minted"},
+  {"id": "maxsupply", "call": "0xd45c8075102828bd00cae96547defc851bf04f0c", "fn": "maxSupply()(uint256)", "is": 2222, "says": "the supply cap is 2,222, reached"},
+  {"id": "signer", "call": "0xd45c8075102828bd00cae96547defc851bf04f0c", "fn": "designatedSigner()(address)", "is": "0xbbb435c83f73ccced4777e1bb1a365ae1035debb", "says": "the stored signer key at the block"},
+  {"id": "signer-code", "code": "0xbbb435c83f73ccced4777e1bb1a365ae1035debb", "is": "empty", "says": "the signer account has no code yet"},
+  {"id": "owner", "call": "0xd45c8075102828bd00cae96547defc851bf04f0c", "fn": "owner()(address)", "is": "0x9d4f454d2333c17c2abf1dca2797a36eb72e21ac", "says": "the owner who can call the setters"},
+  {"id": "owner-live", "nonce": "0x9d4f454d2333c17c2abf1dca2797a36eb72e21ac", "min": 56, "says": "the owner has sent transactions, so it is a live key"}
+ ]
+}

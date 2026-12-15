@@ -1,0 +1,110 @@
+[
+ {
+  "id": "ecdsa",
+  "says": "each signature is recovered with ecrecover and must come from a stored signer",
+  "status": "ok",
+  "found": "contracts/contracts/coordination/ThresholdSigningMultisig.sol lines 139-142: address recovered = ecrecover(hash, v, r, s); if (!isSigner[recovered]) { return INVALID_SIGNATURE; }"
+ },
+ {
+  "id": "execute",
+  "says": "execute runs a call only when the signers' signatures are valid",
+  "status": "ok",
+  "found": "contracts/contracts/coordination/ThresholdSigningMultisig.sol lines 111-115: bytes32 _hash = getUnsignedTransactionHash(msg.sender, destination, value, data, nonce); require(isValidSignature(_hash,"
+ },
+ {
+  "id": "no-zero",
+  "says": "the zero address, which a failed recovery returns, cannot be added as a signer",
+  "status": "ok",
+  "found": "contracts/contracts/coordination/ThresholdSigningMultisig.sol lines 187-187: require(newSigner != address(0) && !isSigner[newSigner], \"Invalid signer\");"
+ },
+ {
+  "id": "replace",
+  "says": "the owner replaces a signer by removing it and adding a new one",
+  "status": "ok",
+  "found": "contracts/contracts/coordination/ThresholdSigningMultisig.sol lines 221-226: function replaceSigner(address oldSigner, address newSigner) public onlyOwner { require(isSigner[oldSigner] && !isSigner"
+ },
+ {
+  "id": "owner",
+  "says": "the multisig's owner at the block",
+  "status": "ok",
+  "found": "0x3b42d26e19ff860bc4debb920dd8caa53f93c600"
+ },
+ {
+  "id": "owner-code",
+  "says": "the owner is an account that has sent transactions",
+  "status": "ok",
+  "found": "6"
+ },
+ {
+  "id": "threshold",
+  "says": "two signatures are required",
+  "status": "ok",
+  "found": "2"
+ },
+ {
+  "id": "signer0",
+  "says": "first stored signer",
+  "status": "ok",
+  "found": "0x006199cb13fadf073039cf6ffa6a11a36b2949b9"
+ },
+ {
+  "id": "signer1",
+  "says": "second stored signer",
+  "status": "ok",
+  "found": "0x18f0e852fdcecc2081ae442b333d382a29f736cb"
+ },
+ {
+  "id": "signer2",
+  "says": "third stored signer",
+  "status": "ok",
+  "found": "0x721d12849c059b521a417354d5bcc4bb12857e70"
+ },
+ {
+  "id": "signer-count",
+  "says": "there is no fourth signer",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted', 'data': '0x'})"
+ },
+ {
+  "id": "s0-code",
+  "says": "the first signer holds no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "s1-code",
+  "says": "the second signer holds no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "s2-code",
+  "says": "the third signer holds no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "nonce",
+  "says": "the nonce is still at its initial value",
+  "status": "ok",
+  "found": "1"
+ },
+ {
+  "id": "nonce-init",
+  "says": "initialize sets the nonce to 1",
+  "status": "ok",
+  "found": "contracts/contracts/coordination/ThresholdSigningMultisig.sol lines 66-66: nonce = 1;"
+ },
+ {
+  "id": "nonce-inc",
+  "says": "each execute raises the nonce",
+  "status": "ok",
+  "found": "contracts/contracts/coordination/ThresholdSigningMultisig.sol lines 114-114: nonce++;"
+ },
+ {
+  "id": "erc1271",
+  "says": "the signature check is a public ERC-1271 function",
+  "status": "ok",
+  "found": "contracts/contracts/coordination/ThresholdSigningMultisig.sol lines 124-127: function isValidSignature( bytes32 hash, bytes memory signature ) public view override returns (bytes4) {"
+ }
+]

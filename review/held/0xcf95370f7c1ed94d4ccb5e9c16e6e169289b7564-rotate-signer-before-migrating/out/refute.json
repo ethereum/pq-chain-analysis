@@ -1,0 +1,57 @@
+{
+ "cold_read": {
+  "what_is_wrong": "The multisig accepts a call only with ECDSA signatures from two of its three stored signers; a signer whose account moves to real code no longer counts.",
+  "how_bad": "A notice: nothing breaks unless signers move their accounts to code; it holds $0.",
+  "whose_money": "None held ($0); the card does not say what the multisig controls elsewhere.",
+  "what_can_the_team_do": "The owner replaces a signer with replaceSigner before that signer's account moves to code."
+ },
+ "parts": [
+  {"part": "what-1", "holds": true, "why": "Implementation lines 105-151: execute requires isValidSignature == MAGICVALUE; isValidSignature recovers threshold (2) signatures with ecrecover, each from isSigner and strictly increasing; three signers stored, no fourth. The cache path (lines 130-134) only holds hashes first accepted by the same rule (saveSignature, line 294).", "checks": ["ecrecover-line", "is-signer-line", "threshold-2", "signers-3"]},
+  {"part": "what-2", "holds": true, "why": "Only ecrecover decides; no code-size branch and no ERC-1271 call to a signer. Under the change a signer with real code recovers nothing (zero), and zero is not a signer; a 7702 delegation still recovers.", "checks": ["ecrecover-line", "zero-not-signer"]},
+  {"part": "what-3", "holds": true, "why": "nonce is 1 at the block, as initialize set it and as it was at deployment (block 24584670); each execute raises it (line 114).", "checks": ["nonce-1", "nonce-1-at-deploy"]},
+  {"part": "evidence-1", "holds": true, "why": "Lines 139-142 of the verified implementation.", "checks": ["ecrecover-line", "is-signer-line"]},
+  {"part": "evidence-2", "holds": true, "why": "replaceSigner is onlyOwner, needs no signer signature; an eth_call from the owner at the block succeeds and one from another account reverts.", "checks": ["replace-by-owner", "replace-by-other"]},
+  {"part": "title", "holds": true, "why": "Signers must be replaced before two of them move to code, or execute stops.", "checks": ["threshold-2", "signers-3"]},
+  {"part": "justification", "holds": true, "why": "Threshold 2 of 3: one migrated signer leaves two that still meet it; two migrated leave one. The owner is a live EOA (nonce 6) and can call replaceSigner today.", "checks": ["threshold-2", "signers-3", "owner", "owner-nonce", "replace-by-owner"]},
+  {"part": "severity", "holds": true, "why": "Nothing fails with nobody migrating: no fixed gas around ecrecover, the sender sets the gas. Only a signer moving its own account to code breaks it: INFORMATIONAL.", "checks": ["ecrecover-line"]},
+  {"part": "pattern", "holds": true, "why": "PQ-17: trusts a set of signing keys; an account moved to code is refused until replaced.", "checks": ["ecrecover-line"]},
+  {"part": "action", "holds": true, "why": "replaceSigner works for the owner at the block (3 signers > threshold 2, so removeSigner's guard passes).", "checks": ["replace-by-owner"]},
+  {"part": "whose", "holds": true, "why": "The proxy holds 0 ETH; value is $0, so whose may stay empty.", "checks": ["eth-zero"]},
+  {"part": "facts", "holds": true, "why": "The address is the EIP-1967 proxy whose implementation slot points at 0x27238199; the owner read through the proxy matches.", "checks": ["impl-slot", "owner"]}
+ ],
+ "attempts": {
+  "erc1271": {"result": "tried-holds", "note": "isValidSignature only calls ecrecover and isSigner; it never asks a signer through ERC-1271 or a code-size branch. The cache path only replays what the same rule accepted earlier.", "checks": ["ecrecover-line", "is-signer-line"]},
+  "unused-implementation": {"result": "does-not-apply", "note": "The address is the initialized proxy (owner set, three signers), not the implementation."},
+  "key-state": {"result": "tried-holds", "note": "The three stored signers are EOAs with no code; the zero address is not a signer.", "checks": ["s0-empty", "s1-empty", "s2-empty", "zero-not-signer"]},
+  "setter": {"result": "tried-holds", "note": "replaceSigner from the owner succeeds at the block; from anyone else it reverts.", "checks": ["replace-by-owner", "replace-by-other"]},
+  "path-closed": {"result": "tried-holds", "note": "Nothing pauses execute; the signers are set and the owner is live, so the path is open, if never used.", "checks": ["owner-nonce", "signers-3"]},
+  "direct-path": {"result": "tried-holds", "note": "No function lets the owner or anyone run the arbitrary call without signatures; the card claims no direct path.", "checks": ["is-signer-line"]},
+  "rechecked-later": {"result": "tried-holds", "note": "execute acts on the signatures at once and raises the nonce; saved signatures are stored as a hash and later accepted without a new recovery, so a signer migrating voids nothing already acted on.", "checks": ["nonce-1"]},
+  "taken-back": {"result": "does-not-apply", "note": "The card is a notice, not a rated PQ-15 finding."},
+  "wrong-code": {"result": "tried-holds", "note": "The EIP-1967 implementation slot of this address points at the cited verified code.", "checks": ["impl-slot"]},
+  "value-whose": {"result": "tried-holds", "note": "The address holds 0 ETH; the card says $0 and no copies.", "checks": ["eth-zero"]},
+  "children": {"result": "does-not-apply", "note": "The multisig deploys nothing; the signature check is in its own code."},
+  "gas": {"result": "does-not-apply", "note": "Not a gas finding; ecrecover is the Solidity builtin with the caller's gas."},
+  "breaks-by-itself": {"result": "tried-holds", "note": "No fixed gas amount around the recovery; nothing fails under the change unless a signer moves its account to code.", "checks": ["ecrecover-line"]}
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {"id": "ecrecover-line", "source": "0x27238199f8b9445989eb567fe91f721c4d2351a6", "file": "contracts/contracts/coordination/ThresholdSigningMultisig.sol", "line": 139, "has": "address recovered = ecrecover(hash, v, r, s);", "says": "each signature is recovered with the ecrecover builtin"},
+  {"id": "is-signer-line", "source": "0x27238199f8b9445989eb567fe91f721c4d2351a6", "file": "contracts/contracts/coordination/ThresholdSigningMultisig.sol", "line": 140, "has": "if (!isSigner[recovered]) {", "says": "the recovered address must be a stored signer"},
+  {"id": "threshold-2", "call": "0xcf95370f7c1ed94d4ccb5e9c16e6e169289b7564", "fn": "threshold()(uint16)", "is": 2, "says": "two signatures are required"},
+  {"id": "signers-3", "call": "0xcf95370f7c1ed94d4ccb5e9c16e6e169289b7564", "fn": "signers(uint256)(address)", "args": [3], "reverts": true, "says": "there is no fourth signer"},
+  {"id": "zero-not-signer", "call": "0xcf95370f7c1ed94d4ccb5e9c16e6e169289b7564", "fn": "isSigner(address)(bool)", "args": ["0x0000000000000000000000000000000000000000"], "is": false, "says": "a failed recovery does not match a signer"},
+  {"id": "nonce-1", "call": "0xcf95370f7c1ed94d4ccb5e9c16e6e169289b7564", "fn": "nonce()(uint256)", "is": 1, "says": "execute has never run"},
+  {"id": "nonce-1-at-deploy", "call": "0xcf95370f7c1ed94d4ccb5e9c16e6e169289b7564", "fn": "nonce()(uint256)", "is": 1, "at": 24584670, "says": "the nonce was already 1 at the block the proxy appeared"},
+  {"id": "owner", "call": "0xcf95370f7c1ed94d4ccb5e9c16e6e169289b7564", "fn": "owner()(address)", "is": "0x3b42d26e19ff860bc4debb920dd8caa53f93c600", "says": "the multisig's owner"},
+  {"id": "owner-nonce", "nonce": "0x3b42d26e19ff860bc4debb920dd8caa53f93c600", "is": 6, "says": "the owner has sent transactions"},
+  {"id": "replace-by-owner", "call": "0xcf95370f7c1ed94d4ccb5e9c16e6e169289b7564", "data": "0xe3d9109f000000000000000000000000006199cb13fadf073039cf6ffa6a11a36b2949b90000000000000000000000000000000000000000000000000000000000000001", "from": "0x3b42d26e19ff860bc4debb920dd8caa53f93c600", "is": "0x", "says": "the owner can replace a signer at the block"},
+  {"id": "replace-by-other", "call": "0xcf95370f7c1ed94d4ccb5e9c16e6e169289b7564", "data": "0xe3d9109f000000000000000000000000006199cb13fadf073039cf6ffa6a11a36b2949b90000000000000000000000000000000000000000000000000000000000000001", "from": "0x0000000000000000000000000000000000000002", "reverts": true, "says": "nobody else can"},
+  {"id": "s0-empty", "code": "0x006199cb13fadf073039cf6ffa6a11a36b2949b9", "is": "empty", "says": "first signer has no code"},
+  {"id": "s1-empty", "code": "0x18f0e852fdcecc2081ae442b333d382a29f736cb", "is": "empty", "says": "second signer has no code"},
+  {"id": "s2-empty", "code": "0x721d12849c059b521a417354d5bcc4bb12857e70", "is": "empty", "says": "third signer has no code"},
+  {"id": "impl-slot", "storage": "0xcf95370f7c1ed94d4ccb5e9c16e6e169289b7564", "slot": "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc", "is": "0x00000000000000000000000027238199f8b9445989eb567fe91f721c4d2351a6", "says": "the proxy runs the cited implementation"},
+  {"id": "eth-zero", "call": "0xcA11bde05977b3631167028862bE2a173976CA11", "fn": "getEthBalance(address)(uint256)", "args": ["0xcf95370f7c1ed94d4ccb5e9c16e6e169289b7564"], "is": 0, "says": "the multisig holds no ETH"}
+ ]
+}

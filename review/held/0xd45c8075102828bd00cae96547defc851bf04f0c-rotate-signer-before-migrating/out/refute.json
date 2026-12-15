@@ -1,0 +1,60 @@
+{
+ "cold_read": {
+  "what_is_wrong": "The whitelist mint of this NFT sale accepts only passes signed by one stored key, checked with ECDSA; if that key's account takes real code, every pass is refused.",
+  "how_bad": "A notice: it breaks only if the signer key's holder moves its account to real code, and the sale is over with its cap reached, though the owner can reopen it.",
+  "whose_money": "Nobody's at the block: the address holds $0; a reopened sale would take buyers' mint payments.",
+  "what_can_the_team_do": "The owner replaces the whitelist signer with setDesignatedSigner before the key's account moves to real code."
+ },
+ "parts": [
+  {"part": "what-1", "holds": true, "why": "OddOrcsMint.sol line 150 requires getSigner(_whitelist) == designatedSigner; OddOrcsWhitelist.sol line 54 recovers with ECDSAUpgradeable.recover over an EIP-712 digest; no other signer path", "checks": ["t-recover", "t-compare", "t-signer", "t-no1271"]},
+  {"part": "what-2", "holds": true, "why": "Under the change ecrecover returns nothing for a signer with real code, so recover reverts (zero address is InvalidSignature) or cannot equal designatedSigner; no ERC-1271 or code-size branch exists; a 7702 delegation still recovers", "checks": ["t-recover", "t-compare", "t-no1271", "t-signer-code"]},
+  {"part": "what-3", "holds": true, "why": "whitelistSale endTime 1674136800 is 2023-01-19 14:00 UTC; totalSupply 2222 equals maxSupply 2222 and ownerRemainingTokens is 0, so checkSupply fails; not paused; the owner, a live EOA (nonce 56, no code), can call setWhitelistSaleConditions and setMaxSupply (requires totalSupply < new cap, possible)", "checks": ["t-wl", "t-supply", "t-max", "t-ownercap", "t-paused", "t-owner", "t-owner-live", "t-owner-eoa", "t-reopen", "t-raisecap"]},
+  {"part": "evidence-1", "holds": true, "why": "Line 150 of the verified implementation, as stated", "checks": ["t-compare"]},
+  {"part": "evidence-2", "holds": true, "why": "setDesignatedSigner (lines 209-212), setMaxSupply (214-217), setWhitelistSaleConditions (239-245) are onlyOwner; owner 0x9d4f... is a live EOA", "checks": ["t-setter", "t-reopen", "t-raisecap", "t-owner", "t-owner-live"]},
+  {"part": "title", "holds": true, "why": "Matches the code: whitelist passes refused if the signer account has real code", "checks": ["t-compare"]},
+  {"part": "justification", "holds": true, "why": "Breaks only by the key holder's migration; the owner can replace the key", "checks": ["t-setter", "t-owner-live"]},
+  {"part": "severity", "holds": true, "why": "INFORMATIONAL: a migration notice; nothing breaks with nobody acting (no fixed gas, a single recovery, no later re-check of held signatures)", "checks": []},
+  {"part": "pattern", "holds": true, "why": "PQ-17: one trusted signer key the operator must rotate before its account migrates", "checks": []},
+  {"part": "action", "holds": true, "why": "setDesignatedSigner takes any non-zero address and the owner can call it", "checks": ["t-setter", "t-owner", "t-owner-live"]},
+  {"part": "whose", "holds": true, "why": "Holds 0 ETH; value_usd 0, so whose may stay empty", "checks": ["t-eth"]},
+  {"part": "facts", "holds": true, "why": "Proxy of 0x2a096e1e (EIP-1967 slot), upgradeable through ProxyAdmin 0x175f... whose owner is the same live EOA", "checks": ["t-impl", "t-admin-owner"]}
+ ],
+ "attempts": {
+  "erc1271": {"result": "tried-holds", "note": "No isValidSignature selector in the implementation; the only check is recover then ==", "checks": ["t-no1271", "t-compare"]},
+  "unused-implementation": {"result": "does-not-apply", "note": "The address is the proxy in use; its EIP-1967 slot points at the implementation and it holds the token state (totalSupply 2222)", "checks": ["t-impl", "t-supply"]},
+  "key-state": {"result": "tried-holds", "note": "designatedSigner is 0xbbb4...ebb, a set, codeless account; nonce 0 but a key that never sent a transaction is presumed live", "checks": ["t-signer", "t-signer-code"]},
+  "setter": {"result": "tried-holds", "note": "setDesignatedSigner sets the key; owner is a live EOA with no code", "checks": ["t-setter", "t-owner", "t-owner-live", "t-owner-eoa"]},
+  "path-closed": {"result": "tried-holds", "note": "Window over and cap reached, but the live owner can reset window and remaining count and raise maxSupply; the card states the dormancy", "checks": ["t-wl", "t-supply", "t-max", "t-reopen", "t-raisecap", "t-owner-live"]},
+  "direct-path": {"result": "does-not-apply", "note": "The card claims no direct path; publicMint is a separate sale with its own window, not the whitelist act"},
+  "rechecked-later": {"result": "tried-holds", "note": "A pass is checked once at mint and not stored or re-checked; buyers relying on a pass lose no held funds, the sale is over", "checks": ["t-compare"]},
+  "taken-back": {"result": "does-not-apply", "note": "The card is a notice, not a rated PQ-15 finding"},
+  "wrong-code": {"result": "tried-holds", "note": "The source read is that of the implementation in the proxy's EIP-1967 slot at the block", "checks": ["t-impl", "t-compare"]},
+  "value-whose": {"result": "tried-holds", "note": "0 ETH at the address; one copy only (copies table lists this proxy alone)", "checks": ["t-eth"]},
+  "children": {"result": "does-not-apply", "note": "The check is in this implementation's own code; it deploys nothing and calls no verifier"},
+  "gas": {"result": "does-not-apply", "note": "Not a gas finding; recover runs with the caller's gas, no fixed amount"},
+  "breaks-by-itself": {"result": "tried-holds", "note": "Single ecrecover with forwarded gas; nothing stored is re-verified; fails only if the signer account gets real code", "checks": ["t-recover", "t-signer-code"]}
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {"id": "t-recover", "source": "0x2a096e1e324f52844a4bdca9008011b15fa1f9ed", "file": "contracts/utils/OddOrcsWhitelist.sol", "line": 54, "has": "return ECDSAUpgradeable.recover(digest, _whitelist.signature);", "says": "the pass is recovered with ECDSA"},
+  {"id": "t-compare", "source": "0x2a096e1e324f52844a4bdca9008011b15fa1f9ed", "file": "contracts/OddOrcsMint.sol", "line": 150, "has": "require(getSigner(_whitelist) == designatedSigner, \"!Signer\");", "says": "the recovered address must be the stored signer"},
+  {"id": "t-no1271", "bytecode": "0x2a096e1e324f52844a4bdca9008011b15fa1f9ed", "has": "1626ba7e", "absent": true, "says": "no ERC-1271 selector in the implementation"},
+  {"id": "t-signer", "call": "0xd45c8075102828bd00cae96547defc851bf04f0c", "fn": "designatedSigner()(address)", "is": "0xbbb435c83f73ccced4777e1bb1a365ae1035debb", "says": "the stored signer"},
+  {"id": "t-signer-code", "code": "0xbbb435c83f73ccced4777e1bb1a365ae1035debb", "is": "empty", "says": "the signer has no code"},
+  {"id": "t-wl", "call": "0xd45c8075102828bd00cae96547defc851bf04f0c", "fn": "whitelistSale()(uint256,uint256,uint256,uint256,uint256)", "is": [1674050400, 1674136800, 2, 1561, 5000000000000000], "says": "whitelist window ended 2023-01-19"},
+  {"id": "t-supply", "call": "0xd45c8075102828bd00cae96547defc851bf04f0c", "fn": "totalSupply()(uint256)", "is": 2222, "says": "2222 minted"},
+  {"id": "t-max", "call": "0xd45c8075102828bd00cae96547defc851bf04f0c", "fn": "maxSupply()(uint256)", "is": 2222, "says": "cap 2222, reached"},
+  {"id": "t-ownercap", "call": "0xd45c8075102828bd00cae96547defc851bf04f0c", "fn": "ownerRemainingTokens()(uint256)", "is": 0, "says": "no owner reserve left"},
+  {"id": "t-paused", "call": "0xd45c8075102828bd00cae96547defc851bf04f0c", "fn": "paused()(bool)", "is": false, "says": "not paused"},
+  {"id": "t-owner", "call": "0xd45c8075102828bd00cae96547defc851bf04f0c", "fn": "owner()(address)", "is": "0x9d4f454d2333c17c2abf1dca2797a36eb72e21ac", "says": "the owner"},
+  {"id": "t-owner-live", "nonce": "0x9d4f454d2333c17c2abf1dca2797a36eb72e21ac", "min": 56, "says": "the owner has sent transactions"},
+  {"id": "t-owner-eoa", "code": "0x9d4f454d2333c17c2abf1dca2797a36eb72e21ac", "is": "empty", "says": "the owner is a key without code"},
+  {"id": "t-setter", "source": "0x2a096e1e324f52844a4bdca9008011b15fa1f9ed", "file": "contracts/OddOrcsMint.sol", "lines": [209, 212], "has": "designatedSigner = _signer;", "says": "setDesignatedSigner replaces the key"},
+  {"id": "t-reopen", "source": "0x2a096e1e324f52844a4bdca9008011b15fa1f9ed", "file": "contracts/OddOrcsMint.sol", "lines": [239, 245], "has": "function setWhitelistSaleConditions(list calldata _whitelistSale) external onlyOwner", "says": "the owner can reset the window"},
+  {"id": "t-raisecap", "source": "0x2a096e1e324f52844a4bdca9008011b15fa1f9ed", "file": "contracts/OddOrcsMint.sol", "lines": [214, 217], "has": "maxSupply = _supply;", "says": "the owner can raise the cap"},
+  {"id": "t-impl", "storage": "0xd45c8075102828bd00cae96547defc851bf04f0c", "slot": "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc", "is": "0x0000000000000000000000002a096e1e324f52844a4bdca9008011b15fa1f9ed", "says": "the proxy runs 0x2a096e1e"},
+  {"id": "t-admin-owner", "call": "0x175f344ab38dbb03106adb2af1e2abc7bf77a2ce", "fn": "owner()(address)", "is": "0x9d4f454d2333c17c2abf1dca2797a36eb72e21ac", "says": "the ProxyAdmin is owned by the same live key"},
+  {"id": "t-eth", "call": "0xcA11bde05977b3631167028862bE2a173976CA11", "fn": "getEthBalance(address)(uint256)", "args": ["0xd45c8075102828bd00cae96547defc851bf04f0c"], "is": 0, "says": "the address holds no ETH"}
+ ]
+}
