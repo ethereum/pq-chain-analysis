@@ -349,3 +349,46 @@ at	key	who	step	outcome	detail
 2026-12-14T23:09:44Z	signed-shortcut-lost|0xb9e7dc325642eb7bf58beac473b178a3eb07d37b	reader-106	file	moved	findings/exchange-b9e7dc32-entry-by-own-signature-only.md
 2026-12-14T23:09:44Z	signed-shortcut-lost|0xbb49cff629f9c956464211b59a438e8748edc3b4	reader-106	file	kept	findings/contract-bb49cff6-signed-shortcut-lost.md
 2026-12-14T23:09:44Z	signed-shortcut-lost|0xbb68703200fd365ee8f8d12f3dce6cde8a89d983	reader-106	file	kept	findings/contract-bb687032-signed-shortcut-lost.md
+2026-12-14T23:11:35Z	signed-shortcut-lost|0xbe18428a15f95cff7b5dd2a75e259e2101c18061	r-be18428a	refuter	agree	
+2026-12-14T23:13:35Z	signed-shortcut-lost|0xbf2c05997fb1a3f82950326adf0e2b16419a4358	a-bf2c0599	author	finding	candidate INFORMATIONAL PQ-19 as contract-bf2c0599-signed-shortcut-lost
+2026-12-14T23:13:46Z	signed-shortcut-lost|0xc022e75e6b69f5283dae373fa16cefbbec027360	a-c022e75e	author	finding	confirmed INFORMATIONAL PQ-19 as aloeblend-c022e75e-signed-shortcut-lost
+2026-12-14T23:14:01Z	signed-shortcut-lost|0xbe18428a15f95cff7b5dd2a75e259e2101c18061	reader-106	reader	kept	Refuter agrees: ECDSA-only permit, live path, direct approve remains; PQ-19 INFORMATIONAL.
+2026-12-14T23:15:51Z	signed-shortcut-lost|0xc022e75e6b69f5283dae373fa16cefbbec027360	r-c022e75e	refuter	agree	
+2026-12-14T23:16:14Z	signed-shortcut-lost|0xbf2c05997fb1a3f82950326adf0e2b16419a4358	r-bf2c0599	refuter	agree	
+2026-12-14T23:16:32Z	signed-shortcut-lost|0xc022e75e6b69f5283dae373fa16cefbbec027360	reader-106	reader	kept	Refuter agrees: ECDSA-only permit, live path, direct approve remains; PQ-19 INFORMATIONAL.
+2026-12-14T23:16:36Z	signed-shortcut-lost|0xbf2c05997fb1a3f82950326adf0e2b16419a4358	reader-106	reader	kept	Refuter agrees: ECDSA-only permit, live path, direct approve remains; PQ-19 INFORMATIONAL.
+2026-12-14T23:16:43Z	signed-shortcut-lost|0xc0dbe0666070f18e4ecfbed7bb2cfeefa4857ce3	reader-106	take		
+2026-12-14T23:23:55Z	signed-shortcut-lost|0xc0dbe0666070f18e4ecfbed7bb2cfeefa4857ce3	a-c0dbe066	author	finding	confirmed INFORMATIONAL PQ-19 as contract-c0dbe066-signed-shortcut-lost
+2026-12-14T23:24:17Z	signed-shortcut-lost|0xc1d0e99d92e8f32d28255b8e546f7fe6f03d410f	reader-106	take		
+2026-12-14T23:24:17Z	signed-shortcut-lost|0xc1e8bd89726d145aab0471ab6c3528c411626d96	reader-106	take		
+2026-12-14T23:28:32Z	signed-shortcut-lost|0xc1d0e99d92e8f32d28255b8e546f7fe6f03d410f	a-c1d0e99d	author	finding	confirmed INFORMATIONAL PQ-19 as grokshitvault-c1d0e99d-signed-shortcut-lost
+2026-12-14T23:28:38Z	signed-shortcut-lost|0xc0dbe0666070f18e4ecfbed7bb2cfeefa4857ce3	r-c0dbe066	refuter	disagree	pattern: PQ-21, not PQ-19: no function places an order on chain, so a maker has no direct call for the act it loses; 'taking orders' is the taker's act (as WeiDex and Ethen were filed).; impact: funds-locked, not liveness: a migrated maker's only ETH exit is withdraw's 2,300-gas transfer, which reverts to code needing more; What happens should say ETH locks unless the new code accepts a 2,300-gas transfer.; justification and what-3: 'withdrawing stays open' holds for tokens only, not ETH, for an
+2026-12-14T23:30:24Z	signed-shortcut-lost|0xc1e8bd89726d145aab0471ab6c3528c411626d96	a-c1e8bd89	author	finding	candidate INFORMATIONAL PQ-19 as contract-c1e8bd89-signed-shortcut-lost
+2026-12-14T23:33:07Z	signed-shortcut-lost|0xc0dbe0666070f18e4ecfbed7bb2cfeefa4857ce3	reader-106	author	finding	confirmed INFORMATIONAL PQ-21 as contract-c0dbe066-entry-by-own-signature-only
+2026-12-14T23:34:19Z	signed-shortcut-lost|0xc1d0e99d92e8f32d28255b8e546f7fe6f03d410f	r-c1d0e99d	refuter	agree	
+2026-12-14T23:35:23Z	signed-shortcut-lost|0xc1e8bd89726d145aab0471ab6c3528c411626d96	r-c1e8bd89	refuter	agree	
+2026-12-14T23:35:58Z	signed-shortcut-lost|0xc0dbe0666070f18e4ecfbed7bb2cfeefa4857ce3	reader-106	author	finding	confirmed INFORMATIONAL PQ-21 as contract-c0dbe066-entry-by-own-signature-only
+2026-12-14T23:36:02Z	signed-shortcut-lost|0xc0dbe0666070f18e4ecfbed7bb2cfeefa4857ce3	reader-106	reader	moved	Moved to entry-by-own-signature-only, PQ-21 INFORMATIONAL, after the refuter's objections: no on-chain order path, and a migrated maker's ETH leaves only by a 2,300-gas transfer (funds-locked).
+2026-12-14T23:36:10Z	signed-shortcut-lost|0xc1d0e99d92e8f32d28255b8e546f7fe6f03d410f	reader-106	reader	kept	Refuter agrees: ECDSA-only signed path, live, direct path remains; PQ-19 INFORMATIONAL.
+2026-12-14T23:36:15Z	signed-shortcut-lost|0xc1e8bd89726d145aab0471ab6c3528c411626d96	reader-106	reader	kept	Refuter agrees: ECDSA-only signed path, live, direct path remains; PQ-19 INFORMATIONAL.
+2026-12-14T23:38:31Z	signed-shortcut-lost|0xc1e8bd89726d145aab0471ab6c3528c411626d96	reader-106	reopen		Verifier note: unbacked wording or whose set while value is 0; correcting.
+2026-12-14T23:38:34Z	signed-shortcut-lost|0xc1e8bd89726d145aab0471ab6c3528c411626d96	reader-106	author	finding	candidate INFORMATIONAL PQ-19 as contract-c1e8bd89-signed-shortcut-lost
+2026-12-14T23:38:35Z	signed-shortcut-lost|0xc1e8bd89726d145aab0471ab6c3528c411626d96	reader-106	reader	kept	Refuter agrees: ECDSA-only signed path, live, direct path remains; PQ-19 INFORMATIONAL. Corrected after the verifier's note.
+2026-12-14T23:38:42Z	signed-shortcut-lost|0xc1d0e99d92e8f32d28255b8e546f7fe6f03d410f	reader-106	reopen		Verifier note: unbacked wording or whose set while value is 0; correcting.
+2026-12-14T23:38:42Z	signed-shortcut-lost|0xc1d0e99d92e8f32d28255b8e546f7fe6f03d410f	reader-106	author	finding	confirmed INFORMATIONAL PQ-19 as grokshitvault-c1d0e99d-signed-shortcut-lost
+2026-12-14T23:38:43Z	signed-shortcut-lost|0xc1d0e99d92e8f32d28255b8e546f7fe6f03d410f	reader-106	reader	kept	Refuter agrees: ECDSA-only signed path, live, direct path remains; PQ-19 INFORMATIONAL. Corrected after the verifier's note.
+2026-12-14T23:38:57Z	signed-shortcut-lost|0xc23baf1bbd6fb7942da64ea42f662007ebe504cf	reader-106	take		
+2026-12-14T23:43:16Z	signed-shortcut-lost|0xc23baf1bbd6fb7942da64ea42f662007ebe504cf	a-c23baf1b	author	finding	confirmed INFORMATIONAL PQ-17 as kyodepository-c23baf1b-rotate-signer-before-migrating
+2026-12-14T23:43:39Z	signed-shortcut-lost|0xc2c0c018b15d89f4d280d57aafd71a1826b1c4af	reader-106	take		
+2026-12-14T23:43:39Z	signed-shortcut-lost|0xc396e955425ffccdbfbe61759aa40f6b4aa8491e	reader-106	take		
+2026-12-14T23:46:54Z	signed-shortcut-lost|0xc23baf1bbd6fb7942da64ea42f662007ebe504cf	r-c23baf1b	refuter	agree	
+2026-12-14T23:47:23Z	signed-shortcut-lost|0xc23baf1bbd6fb7942da64ea42f662007ebe504cf	reader-106	reader	moved	Moved to rotate-signer-before-migrating, PQ-17 INFORMATIONAL: deposits and withdrawals need the stored settlement signer's ECDSA signature, and that signer is the owner's own account; refuter agrees.
+2026-12-14T23:48:25Z	signed-shortcut-lost|0xc2c0c018b15d89f4d280d57aafd71a1826b1c4af	a-c2c0c018	author	finding	candidate INFORMATIONAL PQ-19 as contract-c2c0c018-signed-shortcut-lost
+2026-12-14T23:48:40Z	signed-shortcut-lost|0xc396e955425ffccdbfbe61759aa40f6b4aa8491e	a-c396e955	author	finding	candidate INFORMATIONAL PQ-19 as contract-c396e955-signed-shortcut-lost
+2026-12-14T23:49:27Z	signed-shortcut-lost|0xbe18428a15f95cff7b5dd2a75e259e2101c18061	reader-106	file	kept	findings/contract-be18428a-signed-shortcut-lost.md
+2026-12-14T23:49:27Z	signed-shortcut-lost|0xbf2c05997fb1a3f82950326adf0e2b16419a4358	reader-106	file	kept	findings/contract-bf2c0599-signed-shortcut-lost.md
+2026-12-14T23:49:27Z	signed-shortcut-lost|0xc022e75e6b69f5283dae373fa16cefbbec027360	reader-106	file	kept	findings/aloeblend-c022e75e-signed-shortcut-lost.md
+2026-12-14T23:49:27Z	signed-shortcut-lost|0xc0dbe0666070f18e4ecfbed7bb2cfeefa4857ce3	reader-106	file	moved	findings/contract-c0dbe066-entry-by-own-signature-only.md
+2026-12-14T23:49:27Z	signed-shortcut-lost|0xc1d0e99d92e8f32d28255b8e546f7fe6f03d410f	reader-106	file	kept	findings/grokshitvault-c1d0e99d-signed-shortcut-lost.md
+2026-12-14T23:49:27Z	signed-shortcut-lost|0xc1e8bd89726d145aab0471ab6c3528c411626d96	reader-106	file	kept	findings/contract-c1e8bd89-signed-shortcut-lost.md
+2026-12-14T23:49:27Z	signed-shortcut-lost|0xc23baf1bbd6fb7942da64ea42f662007ebe504cf	reader-106	file	moved	findings/kyodepository-c23baf1b-rotate-signer-before-migrating.md

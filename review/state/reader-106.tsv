@@ -58,6 +58,12 @@ signed-shortcut-lost|0xb983e01458529665007ff7e0cddecdb74b967eb6	4	9881	settled	r
 signed-shortcut-lost|0xb9e7dc325642eb7bf58beac473b178a3eb07d37b	4	9882	settled	reader-106	moved	2026-12-14T22:47:53Z	Moved to entry-by-own-signature-only, PQ-21 INFORMATIONAL: a seller lists only by an ECDSA-signed order that fillOrder checks, with no direct path; refuter agrees.
 signed-shortcut-lost|0xbb49cff629f9c956464211b59a438e8748edc3b4	4	9883	settled	reader-106	kept	2026-12-14T23:03:34Z	Refuter agrees: ECDSA-only permit, dormant path anyone can reopen by adding liquidity, direct approve remains; symbol() check backs the title. PQ-19 INFORMATIONAL.
 signed-shortcut-lost|0xbb68703200fd365ee8f8d12f3dce6cde8a89d983	4	9884	settled	reader-106	kept	2026-12-14T23:03:10Z	Refuter agrees: ECDSA-only permit, live path, direct approve remains; PQ-19 INFORMATIONAL.
-signed-shortcut-lost|0xbe18428a15f95cff7b5dd2a75e259e2101c18061	4	9885	authored	reader-106			
-signed-shortcut-lost|0xbf2c05997fb1a3f82950326adf0e2b16419a4358	4	9886	taken	reader-106			
-signed-shortcut-lost|0xc022e75e6b69f5283dae373fa16cefbbec027360	4	9887	taken	reader-106			
+signed-shortcut-lost|0xbe18428a15f95cff7b5dd2a75e259e2101c18061	4	9885	settled	reader-106	kept	2026-12-14T23:14:01Z	Refuter agrees: ECDSA-only permit, live path, direct approve remains; PQ-19 INFORMATIONAL.
+signed-shortcut-lost|0xbf2c05997fb1a3f82950326adf0e2b16419a4358	4	9886	settled	reader-106	kept	2026-12-14T23:16:36Z	Refuter agrees: ECDSA-only permit, live path, direct approve remains; PQ-19 INFORMATIONAL.
+signed-shortcut-lost|0xc022e75e6b69f5283dae373fa16cefbbec027360	4	9887	settled	reader-106	kept	2026-12-14T23:16:32Z	Refuter agrees: ECDSA-only permit, live path, direct approve remains; PQ-19 INFORMATIONAL.
+signed-shortcut-lost|0xc0dbe0666070f18e4ecfbed7bb2cfeefa4857ce3	4	9888	settled	reader-106	moved	2026-12-14T23:36:02Z	Moved to entry-by-own-signature-only, PQ-21 INFORMATIONAL, after the refuter's objections: no on-chain order path, and a migrated maker's ETH leaves only by a 2,300-gas transfer (funds-locked).
+signed-shortcut-lost|0xc1d0e99d92e8f32d28255b8e546f7fe6f03d410f	4	9889	settled	reader-106	kept	2026-12-14T23:38:43Z	Refuter agrees: ECDSA-only signed path, live, direct path remains; PQ-19 INFORMATIONAL. Corrected after the verifier's note.
+signed-shortcut-lost|0xc1e8bd89726d145aab0471ab6c3528c411626d96	4	9890	settled	reader-106	kept	2026-12-14T23:38:35Z	Refuter agrees: ECDSA-only signed path, live, direct path remains; PQ-19 INFORMATIONAL. Corrected after the verifier's note.
+signed-shortcut-lost|0xc23baf1bbd6fb7942da64ea42f662007ebe504cf	4	9891	settled	reader-106	moved	2026-12-14T23:47:23Z	Moved to rotate-signer-before-migrating, PQ-17 INFORMATIONAL: deposits and withdrawals need the stored settlement signer's ECDSA signature, and that signer is the owner's own account; refuter agrees.
+signed-shortcut-lost|0xc2c0c018b15d89f4d280d57aafd71a1826b1c4af	4	9892	authored	reader-106			
+signed-shortcut-lost|0xc396e955425ffccdbfbe61759aa40f6b4aa8491e	4	9893	authored	reader-106			
