@@ -2,7 +2,7 @@
 id: dssvestmintable-fc0465c1-trusted-forwarder-ecdsa-only
 format: 2
 title: A forged relayed request can move a vesting award to another account
-status: candidate
+status: confirmed
 severity: HIGH
 justification: Its forwarder is fixed and accepts ECDSA only, and the clone cannot be upgraded, so award holders stay exposed.
 category: quantum-exposure
@@ -30,7 +30,7 @@ activity:
   txs_90d: null
   last: null
 impact: funds-loss
-action: Deploy a vesting contract whose forwarder accepts post-quantum account signatures, and move the awards to it.
+action: Deploy a vesting contract whose forwarder accepts post-quantum account signatures, and re-create the awards there.
 evidence_level: source
 primitive: ecrecover
 checks:
@@ -96,19 +96,57 @@ checks:
   says: the vested token is the GSN-relayed token 0x4769734b
   for:
   - notes
+- id: awards
+  call: '0xfc0465c1452564d225725f9e362481e788671399'
+  fn: ids()(uint256)
+  is: 5
+  says: five awards were created in this clone
+  for:
+  - what
+  - notes
+- id: award-open
+  call: '0xfc0465c1452564d225725f9e362481e788671399'
+  fn: valid(uint256)(bool)
+  args:
+  - 5
+  is: true
+  says: award 5 is not fully paid at the block
+  for:
+  - what
+- id: mint-allowance
+  call: '0x4769734b013ce356515b3bf68335482c0ad33d75'
+  fn: mintingAllowance(address)(uint256)
+  args:
+  - '0xfc0465c1452564d225725f9e362481e788671399'
+  is: 1382619249679639802926
+  says: the gem still lets this clone mint more than its awards have left
+  for:
+  - notes
 sources:
 - who: casparschwa:T-01a268eb-ba10-75f8-b695-d88751bb149e (Claude)
   date: 2026-12-15
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a27845-2200-7671-9db0-680f57e4bd19, DeepSeek"
+  date: 2026-12-15
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The GSN forwarder recovers the ECDSA signer and appends it; move hands an award to any address, five awards exist and award 5 is not fully paid."
+  claims: "cec55a04edfe0a26bb25350edc5190898446f48a4d790b9af05ad773b759d689"
+- who: "skylenet:T-01a27845-2200-7671-9db0-680f57e4bd19, DeepSeek"
+  date: 2026-12-15
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The GSN forwarder recovers the ECDSA signer and appends it; move hands an award to any address, five awards exist and award 5 is not fully paid."
+  claims: "dd9f18c85fb333851b362cc8b42460c7591b05f12be14d40d00aa61bb7476844"
 related:
 - forwarder-aa3e82b4-signed-shortcut-lost
 ---
 
 ## What happens
 
-This vesting contract lets an award's user move the award to another address, and takes that user as the sender its trusted forwarder appends. The forwarder accepts ECDSA only, so whoever forges a user's key can move the user's award to themselves. The forwarder is fixed in the code.
+This vesting contract lets an award's user move the award to another address, and takes that user as the sender its forwarder appends. Five awards exist and four are not fully paid at the block. The forwarder accepts ECDSA only, so a forged key can take an award. The forwarder is fixed in the code.
 
 ## Evidence
 
@@ -121,22 +159,21 @@ This vesting contract lets an award's user move the award to another address, an
 
 A relayer calls execute on the GSN forwarder, which requires the ECDSA signer to equal req.from (Forwarder.sol line 139) and appends it (line 67). The clone runs DssVestMintable, whose _msgSender comes from ERC2771Context with an immutable forwarder. move (DssVest.sol line 492) requires awards[_id].usr == _msgSender() and hands the award to _dst; vest then pays it out by minting the gem. Wards, also read through _msgSender (line 161), create awards.
 
+At the block the clone has created five awards (ids() = 5) and award 5 is not fully paid (valid(5) is true), so the path is live. The gem still lets this clone mint more than the awards have left, so vesting pays out. A forged key of an award's user moves that award to itself and mints what is left.
+
 ### Checks
 
+- Header facts: this address alone, at block 26,438,999.
 - eth_getCode at block 26,438,999: 45 bytes
 - EIP-1167 clone of 0xde2b84fcae56a0bebc94b1daced90c3b9043161b (fixed in the code)
 - the clone's target: no DELEGATECALL opcode and no upgradeTo, upgradeToAndCall or upgrade selector
 - owner() and admin() at block 26,438,999: no answer
 - Sourcify/Blockscout/Routescan for 0xfc0465c1452564d225725f9e362481e788671399: not verified
 - Sourcify/Blockscout/Routescan for 0xde2b84fcae56a0bebc94b1daced90c3b9043161b: verified, name DssVestMintable
-- value at block 26,438,999: 0.00 ETH + 0 priced tokens = $0
-- Read: isTrustedForwarder(GSN forwarder) true at the block, gem(). The scaffold reads the clone's target as fixed and not upgradeable.
+- value at block 26,438,999: 0.00 ETH + 0 priced tokens = $0; the clone mints its gem rather than holding it
+- Read: isTrustedForwarder(GSN forwarder) true at the block, gem(), ids(), awards 1 to 5 with their users, totals and paid amounts, valid(5), and the clone's minting allowance on the gem. Ruled out: an upgrade path (a fixed clone), a setter for the forwarder (immutable), and a pause.
 
 ### History
 
 - 2026-12-15: scaffolded by tools/new_finding.py at block 26438999.
-
-### Questions
-
-- Which awards exist, and who their users and the wards are, was not read (ids() did not answer as called).
-- Whether this contract can still mint the gem was not read.
+- 2026-12-15: read again for confirmation; the awards and the minting allowance read, the path stated live, the action corrected to re-creating the awards rather than moving them.
