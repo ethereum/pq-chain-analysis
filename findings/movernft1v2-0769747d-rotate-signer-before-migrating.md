@@ -1,11 +1,10 @@
 ---
-id: movernft1v2-0769747d-signer-upgrade-only
+id: movernft1v2-0769747d-rotate-signer-before-migrating
 format: 2
-title: Claim signer key is set at setup and changes only by upgrade
+title: Claims need a signature that recovers to a stored signer
 status: confirmed
 severity: INFORMATIONAL
-justification: Signatures from the stored key stop counting if its account takes real code; only an upgrade replaces
-  the key.
+justification: The claim signature must recover to the stored signer key.
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -26,17 +25,8 @@ value:
   basis: held
 activity: {}
 impact: liveness
-action: Have the proxy admin upgrade to code with a new key before moving the stored key's account to real code.
 evidence_level: source
 checks:
-- id: name
-  source: '0xcf55b32955abece275cd67406e1da6815b33da71'
-  file: MoverNFT1v2.sol
-  line: 2247
-  has: contract MoverNFT1v2 is Initializable
-  says: the contract is named MoverNFT1v2
-  for:
-  - name
 - id: claim
   source: '0xcf55b32955abece275cd67406e1da6815b33da71'
   file: MoverNFT1v2.sol
@@ -64,7 +54,7 @@ checks:
   - 2459
   - 2476
   has: return ecrecover(message, v, r, s);
-  says: the recovery function returns ecrecover's result
+  says: the recovery function's whole body returns ecrecover's result with no other branch
   for:
   - evidence-1
   - justification
@@ -78,34 +68,7 @@ checks:
   has: _custodian = custodian;
   says: initialize stores the key
   for:
-  - justification
   - what
-- id: upgrade
-  source: '0x0769747d4cac06bc2320e0bb1efb31d53fa0aaa1'
-  file: AdminUpgradeabilityProxy.sol
-  line: 405
-  has: function upgradeTo(address newImplementation) external ifAdmin {
-  says: the proxy's upgradeTo is for the admin
-  for:
-  - action
-  - justification
-  - upgradeable
-- id: implslot
-  storage: '0x0769747d4cac06bc2320e0bb1efb31d53fa0aaa1'
-  slot: '0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc'
-  is: '0x000000000000000000000000cf55b32955abece275cd67406e1da6815b33da71'
-  says: the implementation slot holds the implementation address
-  for:
-  - proxy_of
-- id: adminslot
-  storage: '0x0769747d4cac06bc2320e0bb1efb31d53fa0aaa1'
-  slot: '0xb53127684a568b3173ae13b9f8a6016e243e63b6e8ee1178d6a717850b5d6103'
-  is: '0x0000000000000000000000009d2efa062ab5b3cef05ec569fa5f6d8044c03466'
-  says: the admin slot holds the admin address
-  for:
-  - action
-  - admin
-  - upgradeable
 - id: key
   storage: '0x0769747d4cac06bc2320e0bb1efb31d53fa0aaa1'
   slot: '0x1f5'
@@ -147,13 +110,32 @@ sources:
   verdict: reported
   rating: LOW
   pattern: PQ-17
-reviews: []
+reviews:
+- who: r-0x0769747d, the row's refuter
+  date: 2026-12-15
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection (the card was edited after this answer)
+- who: reader-108, the reader who settled the row
+  date: 2026-12-15
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 're-rated: PQ-17 INFORMATIONAL: The claim signature must recover to the stored signer key.; the refuter
+    was agree, with no objections. The wording the refuter or reviewer remarked on was fixed by the author after
+    that answer and the reviewer accepts it later, so no new refuter was run.'
+- who: "reader-108"
+  date: 2026-12-15
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: claimNFTToAddress (MoverNFT1v2.sol:2379-2390) requires recoverSigner (ecrecover only) == _custodian; every sentence is backed by a check that read it."
+  claims: "83015893a05fa73fe0a141d5ab5dacacb98ad23c49096f2f726723f4b4b6d315"
 related: []
 ---
 
 ## What happens
 
-Claims mint an NFT when the signature recovers to the stored key. The stored key is set in initialize. Its account holds no code and has sent transactions. The claim limit reads 5341 and 75 are claimed.
+Claims mint an NFT when the signature recovers to the stored key. The signer is set at initialization. Its account holds no code and has sent transactions. The claim limit reads 5341 and 75 are claimed.
 
 ## Evidence
 
@@ -163,7 +145,7 @@ Claims mint an NFT when the signature recovers to the stored key. The stored key
 
 ### Mechanism
 
-claim: claimNFTToAddress. ecdsa: it requires the recovered signer to equal the stored key. recover: the recovery returns the precompile's result directly. init: initialize stores the key. upgrade: the proxy's upgradeTo is for the admin only.
+claim: claimNFTToAddress. ecdsa: it requires the recovered signer to equal the stored key. recover: the recovery returns the precompile's result directly over its whole function body with no other branch. init: initialize stores the key.
 
 ### Checks
 

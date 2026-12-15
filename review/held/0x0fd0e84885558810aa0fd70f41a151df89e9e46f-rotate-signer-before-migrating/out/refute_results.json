@@ -1,0 +1,26 @@
+[
+ {
+  "id": "adm",
+  "says": "an account holds ADMIN_ROLE",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "rsup",
+  "says": "no reserved mint yet",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "wrec",
+  "says": "whitelist recovery compared directly",
+  "status": "ok",
+  "found": "Guardian.sol lines 1448-1448: _msgHash.recover(_signature) == whitelistMintSigner,"
+ },
+ {
+  "id": "rrec",
+  "says": "reserved recovery compared directly",
+  "status": "ok",
+  "found": "Guardian.sol lines 1399-1399: _msgHash.recover(_signature) == reservedMintSigner,"
+ }
+]
