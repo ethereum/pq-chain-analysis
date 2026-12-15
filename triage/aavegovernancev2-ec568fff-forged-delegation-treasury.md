@@ -23,7 +23,7 @@ contract:
   upgradeable: "no"
   admin: "0x79426a1c24b2978d90d7a5070a46c65b07bc4299"
 value:
-  usd: 12456455732
+  usd: 48658030
   whose: operator
   basis: escrow
 activity:
@@ -122,7 +122,7 @@ checks:
   call: "0x547a514d5e3769680ce22b2361c10ea13619e8a9"
   data: "0xfeaf968c"
   is: "0x0000000000000000000000000000000000000000000000050000000000006ccb000000000000000000000000000000000000000000000000000000020bf43c6c000000000000000000000000000000000000000000000000000000006b201a19000000000000000000000000000000000000000000000000000000006b201a2f0000000000000000000000000000000000000000000000050000000000006ccb"
-  says: the AAVE / USD feed answers 22503.6549632 at the block, which prices the escrow
+  says: the AAVE / USD feed answers 87.9049022 at the block, which prices the escrow
   for:
   - notes
 sources:
@@ -130,7 +130,13 @@ sources:
   date: 2026-12-15
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2781b-9496-77ed-8ad4-3c8820201e5c, Claude"
+  date: 2026-12-15
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every check re-ran ok at the block: submitVoteBySignature and the token's metaDelegate recover with ECDSA only, the long executor is the authorized path with a seven-day delay, and the reserve's controller answers to the governance executor stack."
+  claims: "89d20b0fb9a8c752c73918175bd89600bc10a10c02cadb5dbb116db4aeb679b8"
 related:
 - aavegovernancev2-ec568fff-signed-shortcut-lost
 ---
@@ -151,7 +157,7 @@ submitVoteBySignature (AaveGovernanceV2.sol 1125-1142) rebuilds the EIP-712 dige
 
 The second signature path is the token: the AAVE proxy 0x7fc66500 runs AaveTokenV3 (implementation 0x5d4aa78b), whose metaDelegate (BaseDelegation.sol 173-194) recovers the holder with ECDSA.recover and moves both VOTING and PROPOSITION power to the delegatee the signature names, so forged holder keys build any delegation without holding the tokens.
 
-The escrow is the ecosystem reserve (0x25F2226B, implementation AaveEcosystemReserveV2): 553,530.34 AAVE (reservebal). Its funds move only through the reserve controller (fundsadmin), which answers to the governance executor stack (ctrlowner), so the same AAVE voting power steers the release; the governance v2's long executor is the authorized path on this contract. The escrow's dollar figure prices the reserve at the registry's AAVE / USD feed (aaveprice): 553,530.34 AAVE at 22503.6549632 is 12,456,455,732 dollars. The protocol collector's aTokens were not priced here and are on top of this figure.
+The escrow is the ecosystem reserve (0x25F2226B, implementation AaveEcosystemReserveV2): 553,530.34 AAVE (reservebal). Its funds move only through the reserve controller (fundsadmin), which answers to the governance executor stack (ctrlowner), so the same AAVE voting power steers the release; the governance v2's long executor is the authorized path on this contract. The escrow's dollar figure prices the reserve at the registry's AAVE / USD feed (aaveprice): 553,530.34 AAVE at 87.9049022 is 48,658,030 dollars. The protocol collector's aTokens were not priced here and are on top of this figure.
 
 ### Checks
 
