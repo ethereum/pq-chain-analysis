@@ -1,0 +1,53 @@
+at	key	who	step	outcome	detail
+2026-12-15T01:22:44Z	rotate-signer-before-migrating|0x30035e0df9306b833e8187b6a523a2da61549641	reader-110	take		
+2026-12-15T01:22:44Z	rotate-signer-before-migrating|0x3068256d70e7ad5001e1a3f6c9e3dfa2ccc023f6	reader-110	take		
+2026-12-15T01:22:44Z	rotate-signer-before-migrating|0x30e39b55126b09ea02fac4d8e2e5063b54412107	reader-110	take		
+2026-12-15T01:22:44Z	rotate-signer-before-migrating|0x31521cb1fa647af02f1d295764da1a8f6de20032	reader-110	take		
+2026-12-15T01:22:44Z	rotate-signer-before-migrating|0x31e543bc797dc00897477fe83964abfd4b5082c0	reader-110	take		
+2026-12-15T01:22:44Z	rotate-signer-before-migrating|0x31f04057a204ad373aea66770a670fa4ddd3f80f	reader-110	take		
+2026-12-15T01:22:44Z	rotate-signer-before-migrating|0x3237899b1b942031e0d34194ea93a09de32709e9	reader-110	take		
+2026-12-15T01:22:44Z	rotate-signer-before-migrating|0x3258e41cdd5d7b2cc34562f18e17564e30bf109d	reader-110	take		
+2026-12-15T01:27:06Z	rotate-signer-before-migrating|0x30035e0df9306b833e8187b6a523a2da61549641	a-30035e0d	author	not-affected	not-affected
+2026-12-15T01:27:12Z	rotate-signer-before-migrating|0x3068256d70e7ad5001e1a3f6c9e3dfa2ccc023f6	a-3068256d	author	not-affected	not-affected
+2026-12-15T01:27:17Z	rotate-signer-before-migrating|0x3237899b1b942031e0d34194ea93a09de32709e9	a-3237899b	author	finding	confirmed INFORMATIONAL PQ-17 as shopeth-3237899b-rotate-signer-before-migrating
+2026-12-15T01:27:23Z	rotate-signer-before-migrating|0x31521cb1fa647af02f1d295764da1a8f6de20032	a-31521cb1	author	not-affected	not-affected
+2026-12-15T01:27:28Z	rotate-signer-before-migrating|0x31e543bc797dc00897477fe83964abfd4b5082c0	a-31e543bc	author	finding	confirmed INFORMATIONAL PQ-17 as blocklisttestcontractblur-31e543bc-rotate-signer-before-migrating
+2026-12-15T01:27:41Z	rotate-signer-before-migrating|0x3258e41cdd5d7b2cc34562f18e17564e30bf109d	a-3258e41c	author	not-affected	not-affected
+2026-12-15T01:27:56Z	rotate-signer-before-migrating|0x31f04057a204ad373aea66770a670fa4ddd3f80f	a-31f04057	author	not-affected	not-affected
+2026-12-15T01:28:15Z	rotate-signer-before-migrating|0x30035e0df9306b833e8187b6a523a2da61549641	r-30035e0d	refuter	agree	
+2026-12-15T01:28:33Z	rotate-signer-before-migrating|0x3068256d70e7ad5001e1a3f6c9e3dfa2ccc023f6	r-3068256d	refuter	agree	
+2026-12-15T01:28:53Z	rotate-signer-before-migrating|0x30e39b55126b09ea02fac4d8e2e5063b54412107	a-30e39b55	author	finding	candidate INFORMATIONAL PQ-17 as contract-30e39b55-rotate-signer-before-migrating
+2026-12-15T01:29:00Z	rotate-signer-before-migrating|0x3068256d70e7ad5001e1a3f6c9e3dfa2ccc023f6	a-3068256d	author	not-affected	not-affected
+2026-12-15T01:29:06Z	rotate-signer-before-migrating|0x3237899b1b942031e0d34194ea93a09de32709e9	r-3237899b	refuter	disagree	what-1: ETH and USDT orders already revert today (the immutable VRF subscription no longer exists, InvalidSubscription), so only orders paid in another ERC-20 still take payment; the card should say so instead of presenting order payment as live.
+2026-12-15T01:29:12Z	rotate-signer-before-migrating|0x31521cb1fa647af02f1d295764da1a8f6de20032	r-31521cb1	refuter	agree	
+2026-12-15T01:29:18Z	rotate-signer-before-migrating|0x31e543bc797dc00897477fe83964abfd4b5082c0	r-31e543bc	refuter	agree	
+2026-12-15T01:29:25Z	rotate-signer-before-migrating|0x31f04057a204ad373aea66770a670fa4ddd3f80f	r-31f04057	refuter	agree	
+2026-12-15T01:29:25Z	rotate-signer-before-migrating|0x3258e41cdd5d7b2cc34562f18e17564e30bf109d	r-3258e41c	refuter	agree	
+2026-12-15T01:29:36Z	rotate-signer-before-migrating|0x30035e0df9306b833e8187b6a523a2da61549641	r-30035e0d-2	refuter	agree	
+2026-12-15T01:30:28Z	rotate-signer-before-migrating|0x3258e41cdd5d7b2cc34562f18e17564e30bf109d	a-3258e41c	author	not-affected	not-affected
+2026-12-15T01:30:41Z	rotate-signer-before-migrating|0x30035e0df9306b833e8187b6a523a2da61549641	reader-110	reader	removed	NFTCollection implementation, never initialized: initializers disabled, platformWallet, platformAuthority and owner zero, so no signature passes and no key can be set. No proxy runs it (no Upgraded event names it); two refuters agree.
+2026-12-15T01:30:44Z	rotate-signer-before-migrating|0x31e543bc797dc00897477fe83964abfd4b5082c0	reader-110	reader	re-rated	LOW to INFORMATIONAL (migration notice): presaleMint trusts one stored ECDSA key the owner replaces with setPresaleSignerAddress; presale off but reopenable by the live owner. Refuter agrees.
+2026-12-15T01:30:48Z	rotate-signer-before-migrating|0x3237899b1b942031e0d34194ea93a09de32709e9	a-3237899b	author	finding	confirmed INFORMATIONAL PQ-17 as shopeth-3237899b-rotate-signer-before-migrating
+2026-12-15T01:31:37Z	rotate-signer-before-migrating|0x3237899b1b942031e0d34194ea93a09de32709e9	reader-110	reader	re-rated	LOW to INFORMATIONAL (migration notice): processOrder takes payment only on an ECDSA signature from the owner-managed signer list. Refuter's objection resolved: ETH and USDT orders already revert (fixed VRF subscription gone), so the card now says only other ERC-20 orders take payment, with two checks.
+2026-12-15T01:31:38Z	rotate-signer-before-migrating|0x30e39b55126b09ea02fac4d8e2e5063b54412107	r-30e39b55	refuter	agree	
+2026-12-15T01:32:12Z	rotate-signer-before-migrating|0x31521cb1fa647af02f1d295764da1a8f6de20032	r-31521cb1-2	refuter	agree	
+2026-12-15T01:32:22Z	rotate-signer-before-migrating|0x31f04057a204ad373aea66770a670fa4ddd3f80f	r-31f04057-2	refuter	agree	
+2026-12-15T01:32:25Z	rotate-signer-before-migrating|0x3068256d70e7ad5001e1a3f6c9e3dfa2ccc023f6	r-3068256d	refuter	agree	
+2026-12-15T01:32:56Z	rotate-signer-before-migrating|0x31521cb1fa647af02f1d295764da1a8f6de20032	reader-110	reader	removed	PerseusBridge implementation, never initialized: owner, admin, signer and token zero, so no claim can pass. Retired: its proxy 0x9a9ab412 runs 0xf94913e9 at the block (that proxy is its own row). Two refuters agree.
+2026-12-15T01:32:59Z	rotate-signer-before-migrating|0x31f04057a204ad373aea66770a670fa4ddd3f80f	reader-110	reader	removed	MintManager implementation, never initialized: owner and initializer zero, no platform executor. Retired: proxy 0x1bf97928 runs 0xf97379ec at the block and has its own card. Two refuters agree.
+2026-12-15T01:33:05Z	rotate-signer-before-migrating|0x30e39b55126b09ea02fac4d8e2e5063b54412107	reader-110	reader	re-rated	LOW to INFORMATIONAL (migration notice), a candidate on bytecode evidence: USDT payment and withdrawals check one stored ECDSA key (authAddr) the live owner replaces with setAuthAddr. Refuter agrees.
+2026-12-15T01:33:57Z	rotate-signer-before-migrating|0x3068256d70e7ad5001e1a3f6c9e3dfa2ccc023f6	r-3068256d-2	refuter	agree	
+2026-12-15T01:34:14Z	rotate-signer-before-migrating|0x3068256d70e7ad5001e1a3f6c9e3dfa2ccc023f6	reader-110	reader	removed	Bridge implementation, never initialized: isInitialized false, owner and validatorContract zero, 0 ETH. The copy in use is proxy 0x89d42d87 (slot 8 names this address; initialized, validatorContract 0x875c563b), added as its own row. Two refuters agree.
+2026-12-15T01:34:16Z	rotate-signer-before-migrating|0x89d42d875251b4ef16af1b88ce55f930e38b5fe1	reader-110	add		Proxy in use running 0x3068256d's bridge code (slot 8), initialized with validator contract 0x875c563b at block 26438999
+2026-12-15T01:34:55Z	rotate-signer-before-migrating|0x3258e41cdd5d7b2cc34562f18e17564e30bf109d	r-3258e41c	refuter	disagree	what-3/proxies: removing this implementation is right, but the proxy 0x365ad5d6b327cef7f02d862217852af5868ae27c (initialized, live designatedSigner 0x79bf...) has no row anywhere; settle this removed and add a row for the proxy (README step 5), do not rely on 'that proxy is its own row'
+2026-12-15T01:35:57Z	rotate-signer-before-migrating|0x3258e41cdd5d7b2cc34562f18e17564e30bf109d	r-3258e41c-2	refuter	agree	
+2026-12-15T01:36:06Z	rotate-signer-before-migrating|0x3258e41cdd5d7b2cc34562f18e17564e30bf109d	reader-110	reader	removed	YetiMigrator implementation, never initialized: owner, designatedSigner and token zero, holds nothing. The copy in use is proxy 0x365ad5d6 (EIP-1967 slot names this address; initialized, designatedSigner 0x79bf6ab2), added as its own row, which answers the first refuter's objection. Second refuter agrees.
+2026-12-15T01:36:08Z	rotate-signer-before-migrating|0x365ad5d6b327cef7f02d862217852af5868ae27c	reader-110	add		Proxy in use running 0x3258e41c's YetiMigrator code (EIP-1967 slot), initialized with designatedSigner 0x79bf6ab2 at block 26438999
+2026-12-15T01:36:26Z	rotate-signer-before-migrating|0x30035e0df9306b833e8187b6a523a2da61549641	reader-110	file	removed	findings/30035e0d-rotate-signer-before-migrating.md
+2026-12-15T01:36:26Z	rotate-signer-before-migrating|0x3068256d70e7ad5001e1a3f6c9e3dfa2ccc023f6	reader-110	file	removed	triage/eip-8151-rotate-signer-before-migrating.md
+2026-12-15T01:36:26Z	rotate-signer-before-migrating|0x30e39b55126b09ea02fac4d8e2e5063b54412107	reader-110	file	re-rated	findings/contract-30e39b55-rotate-signer-before-migrating.md
+2026-12-15T01:36:26Z	rotate-signer-before-migrating|0x31521cb1fa647af02f1d295764da1a8f6de20032	reader-110	file	removed	findings/perseusbridge-31521cb1-rotate-signer-before-migrating.md
+2026-12-15T01:36:26Z	rotate-signer-before-migrating|0x31e543bc797dc00897477fe83964abfd4b5082c0	reader-110	file	re-rated	findings/blocklisttestcontractblur-31e543bc-rotate-signer-before-migrating.md
+2026-12-15T01:36:26Z	rotate-signer-before-migrating|0x31f04057a204ad373aea66770a670fa4ddd3f80f	reader-110	file	removed	findings/mintmanager-31f04057-rotate-signer-before-migrating.md
+2026-12-15T01:36:26Z	rotate-signer-before-migrating|0x3237899b1b942031e0d34194ea93a09de32709e9	reader-110	file	re-rated	findings/shopeth-3237899b-rotate-signer-before-migrating.md
+2026-12-15T01:36:26Z	rotate-signer-before-migrating|0x3258e41cdd5d7b2cc34562f18e17564e30bf109d	reader-110	file	removed	findings/yetimigrator-3258e41c-rotate-signer-before-migrating.md
