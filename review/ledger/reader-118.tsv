@@ -1,0 +1,118 @@
+at	key	who	step	outcome	detail
+2026-12-15T09:13:48Z	signed-shortcut-lost|0x2f5885a892cff774df6051e70bac6ce552dc7e2a	reader-118	take		
+2026-12-15T09:13:48Z	signed-shortcut-lost|0x2f88f633d66d9a813c124c6c254c3cdac2299506	reader-118	take		
+2026-12-15T09:13:48Z	signed-shortcut-lost|0x2fbe354ba5ed4d4f2af551a8976925d251de873c	reader-118	take		
+2026-12-15T09:13:48Z	signed-shortcut-lost|0x301e55f77ea0922a30f22faf9f32b10ab14c70ef	reader-118	take		
+2026-12-15T09:25:59Z	signed-shortcut-lost|0x31cac54bafd2a1e567a81c0a118dac3a771684fa	reader-118	author	finding	confirmed INFORMATIONAL PQ-19 as parasite-31cac54b-signed-shortcut-lost
+2026-12-15T09:26:03Z	signed-shortcut-lost|0x31cac54bafd2a1e567a81c0a118dac3a771684fa	reader-118	reader	trusted	Written by the shortcut recipe: INFORMATIONAL (PQ-19), PARASITE holders whose accounts take real code lose permit. The reasoning is that of the reviewed cards of this shape; this contract's facts were read here and all 12 checks hold. No agent read this contract.
+2026-12-15T09:27:11Z	signed-shortcut-lost|0x2f88f633d66d9a813c124c6c254c3cdac2299506	a-2f88f633	author	not-affected	not-affected
+2026-12-15T09:27:12Z	signed-shortcut-lost|0x301e55f77ea0922a30f22faf9f32b10ab14c70ef	a-301e55f7	author	not-affected	not-affected
+2026-12-15T09:27:24Z	signed-shortcut-lost|0x4f03b26031198d5b69cdd3b1f6756ed14090c94d	reader-118	add		proxy in use running the CoverCharts implementation 0x2f88f633 (implementation() returns it); initialized with its own owner and domain separator, holds tokens at 26438999
+2026-12-15T09:27:49Z	signed-shortcut-lost|0x2fbe354ba5ed4d4f2af551a8976925d251de873c	a-2fbe354b	author	finding	confirmed INFORMATIONAL PQ-21 as exchange-2fbe354b-entry-by-own-signature-only
+2026-12-15T09:28:15Z	signed-shortcut-lost|0x301e55f77ea0922a30f22faf9f32b10ab14c70ef	r-301e55f7	refuter	agree	
+2026-12-15T09:28:21Z	signed-shortcut-lost|0x2f88f633d66d9a813c124c6c254c3cdac2299506	r-2f88f633	refuter	agree	
+2026-12-15T09:28:23Z	signed-shortcut-lost|0x31f00911726034c76d532a4ded26b9df176b0165	reader-118	author	not-affected	not-affected
+2026-12-15T09:28:24Z	signed-shortcut-lost|0x31f00911726034c76d532a4ded26b9df176b0165	reader-118	reader	removed	Removed by the locked recipe: eUSDte at this address is upgradeable implementation code whose initializers are disabled, so it can never be set up here: no token exists and no owner is set at this address. Nothing is held here. Not used on its own, so not affected here. The study's scan lists nothing that runs this code at the block. All 6 checks hold. No agent read this contract.
+2026-12-15T09:28:25Z	signed-shortcut-lost|0x34ff9ccb09b59c882e71c3244aaf55628b2452cd	reader-118	author	not-affected	not-affected
+2026-12-15T09:28:27Z	signed-shortcut-lost|0x34ff9ccb09b59c882e71c3244aaf55628b2452cd	reader-118	reader	removed	Removed by the locked recipe: Tomi at this address is upgradeable implementation code whose initializers are disabled, so it can never be set up here: no token exists and no owner is set at this address. Nothing is held here. Not used on its own, so not affected here. The study's scan lists nothing that runs this code at the block. All 7 checks hold. No agent read this contract.
+2026-12-15T09:28:30Z	signed-shortcut-lost|0x38566072e3e6831440729e3d7ecd5949aaf5e7c2	reader-118	author	not-affected	not-affected
+2026-12-15T09:28:31Z	signed-shortcut-lost|0x38566072e3e6831440729e3d7ecd5949aaf5e7c2	reader-118	reader	removed	Removed by the locked recipe: USDh at this address is upgradeable implementation code whose initializers are disabled, so it can never be set up here: no token exists at this address. Nothing is held here. Not used on its own, so not affected here. The study's scan lists nothing that runs this code at the block. All 5 checks hold. No agent read this contract.
+2026-12-15T09:28:31Z	signed-shortcut-lost|0x38f94bf4d2d4f4a8e9f35606071da7a51e92d26a	reader-118	author	not-affected	not-affected
+2026-12-15T09:28:33Z	signed-shortcut-lost|0x38f94bf4d2d4f4a8e9f35606071da7a51e92d26a	reader-118	reader	removed	Removed by the locked recipe: IDRP at this address is upgradeable implementation code whose initializers are disabled, so it can never be set up here: no token exists at this address. Nothing is held here. Not used on its own, so not affected here. The study's scan lists nothing that runs this code at the block. All 5 checks hold. No agent read this contract.
+2026-12-15T09:28:44Z	signed-shortcut-lost|0x2f5885a892cff774df6051e70bac6ce552dc7e2a	a-2f5885a8	author	finding	candidate INFORMATIONAL PQ-19 as erc2771forwarder-2f5885a8-signed-shortcut-lost
+2026-12-15T09:28:47Z	signed-shortcut-lost|0x4229acecbe00e93d93d235d0e107534b4f71ed37	reader-118	author	not-affected	not-affected
+2026-12-15T09:28:50Z	signed-shortcut-lost|0x4229acecbe00e93d93d235d0e107534b4f71ed37	reader-118	reader	removed	Removed by the locked recipe: NONOS_NOX_MAINNET_V2_2 at this address is upgradeable implementation code whose initializers are disabled, so it can never be set up here: no token exists at this address. Nothing is held here. Not used on its own, so not affected here. The study's scan lists nothing that runs this code at the block. All 5 checks hold. No agent read this contract.
+2026-12-15T09:29:23Z	signed-shortcut-lost|0x304633c6f92252a7111d18f1cff6b445b7cc7a31	reader-118	take		
+2026-12-15T09:29:23Z	signed-shortcut-lost|0x30c0420d0221cfec35c7e3a215caf5c4e61198f7	reader-118	take		
+2026-12-15T09:29:23Z	signed-shortcut-lost|0x3133b4f4dcffc083724435784fefad510fa659c6	reader-118	take		
+2026-12-15T09:29:23Z	signed-shortcut-lost|0x319121f8f39669599221a883bb6d7d0feef0e69c	reader-118	take		
+2026-12-15T09:29:36Z	signed-shortcut-lost|0x2fbe354ba5ed4d4f2af551a8976925d251de873c	r-2fbe354b	refuter	disagree	impact: should be funds-locked, not liveness. A maker's ETH leaves only by msg.sender.send (2,300 gas, line 116) and its other path, a signed order, needs its own signature (AGENTS.md, migration notices; precedent Coinchangex and BitEye).; what-3 and justification: 'withdrawing stays open' / 'withdrawing need no signature' hide that ETH cannot reach code whose receive needs more than 2,300 gas; say so, and add 'unless the new code accepts a 2,300-gas transfer' to the action.
+2026-12-15T09:30:11Z	signed-shortcut-lost|0x2f88f633d66d9a813c124c6c254c3cdac2299506	r-2f88f633-2	refuter	agree	
+2026-12-15T09:30:15Z	signed-shortcut-lost|0x2fbe354ba5ed4d4f2af551a8976925d251de873c	a-2fbe354b	author	finding	confirmed INFORMATIONAL PQ-21 as exchange-2fbe354b-entry-by-own-signature-only
+2026-12-15T09:30:19Z	signed-shortcut-lost|0x2f88f633d66d9a813c124c6c254c3cdac2299506	reader-118	reader	removed	not affected: CoverCharts implementation never initialized (owner, supply, domain separator zero); in use only behind proxy 0x4f03b260, added as its own row; two refuters agree
+2026-12-15T09:30:37Z	signed-shortcut-lost|0x2f5885a892cff774df6051e70bac6ce552dc7e2a	r-2f5885a8	refuter	agree	
+2026-12-15T09:30:56Z	signed-shortcut-lost|0x2f5885a892cff774df6051e70bac6ce552dc7e2a	reader-118	reader	re-rated	PQ-19 notice, INFORMATIONAL, candidate (open question: which targets trust the forwarder); ERC2771Forwarder proxy (Keyring Network), execute recovers req.from, targets still accept direct calls; path live; refuter agrees
+2026-12-15T09:31:09Z	signed-shortcut-lost|0x301e55f77ea0922a30f22faf9f32b10ab14c70ef	r-301e55f7-2	refuter	agree	
+2026-12-15T09:31:18Z	signed-shortcut-lost|0x301e55f77ea0922a30f22faf9f32b10ab14c70ef	reader-118	reader	removed	not affected: IPOR PlasmaVaultVotesPlugin run by delegatecall; at its own address no balances can exist, vote supply empty, holds nothing; no filed vault points at it; two refuters agree
+2026-12-15T09:31:20Z	signed-shortcut-lost|0x319121f8f39669599221a883bb6d7d0feef0e69c	a-319121f8	author	finding	confirmed INFORMATIONAL PQ-19 as multistrategyvault-319121f8-signed-shortcut-lost
+2026-12-15T09:31:24Z	signed-shortcut-lost|0x304633c6f92252a7111d18f1cff6b445b7cc7a31	a-304633c6	author	finding	confirmed INFORMATIONAL PQ-19 as lfcnft-304633c6-signed-shortcut-lost
+2026-12-15T09:31:38Z	signed-shortcut-lost|0x30c0420d0221cfec35c7e3a215caf5c4e61198f7	a-30c0420d	author	finding	confirmed INFORMATIONAL PQ-19 as nounstoken-30c0420d-signed-shortcut-lost
+2026-12-15T09:32:12Z	signed-shortcut-lost|0x319121f8f39669599221a883bb6d7d0feef0e69c	r-319121f8	refuter	agree	
+2026-12-15T09:32:20Z	signed-shortcut-lost|0x319121f8f39669599221a883bb6d7d0feef0e69c	reader-118	reader	re-rated	PQ-19 notice, INFORMATIONAL (was LOW); MultiStrategyVault initialized at this address, permit recovers the owner with no ERC-1271 path, approve stays; not paused, no shares yet; refuter agrees
+2026-12-15T09:32:22Z	signed-shortcut-lost|0x304633c6f92252a7111d18f1cff6b445b7cc7a31	r-304633c6	refuter	agree	
+2026-12-15T09:32:30Z	signed-shortcut-lost|0x304633c6f92252a7111d18f1cff6b445b7cc7a31	reader-118	reader	re-rated	PQ-19 notice, INFORMATIONAL (was LOW); LFC NFT, executeMetaTransaction recovers the named user, every relayed act also callable directly, no ERC-1271; relay live; refuter agrees
+2026-12-15T09:32:30Z	signed-shortcut-lost|0x30c0420d0221cfec35c7e3a215caf5c4e61198f7	r-30c0420d	refuter	agree	
+2026-12-15T09:32:38Z	signed-shortcut-lost|0x30c0420d0221cfec35c7e3a215caf5c4e61198f7	reader-118	reader	re-rated	PQ-19 notice, INFORMATIONAL (was LOW); NounsToken copy in use (12 tokens), delegateBySig recovers with ecrecover only, delegate() stays; path live; refuter agrees
+2026-12-15T09:32:43Z	signed-shortcut-lost|0x31a9e1840f968da9ff29e71f2fe3c8493e6bc550	reader-118	take		
+2026-12-15T09:32:43Z	signed-shortcut-lost|0x3273a36d715679937a72466ed68f5b4bc6d38598	reader-118	take		
+2026-12-15T09:32:43Z	signed-shortcut-lost|0x330adbac6f135871756d9514da3ebe4eb9e2f832	reader-118	take		
+2026-12-15T09:32:43Z	signed-shortcut-lost|0x344e45750340e458ed3f168aaada7e722d2d2071	reader-118	take		
+2026-12-15T09:32:55Z	signed-shortcut-lost|0x3133b4f4dcffc083724435784fefad510fa659c6	a-3133b4f4	author	finding	confirmed INFORMATIONAL PQ-19 as governorbravodelegator-3133b4f4-signed-shortcut-lost
+2026-12-15T09:33:54Z	signed-shortcut-lost|0x344e45750340e458ed3f168aaada7e722d2d2071	a-344e4575	author	not-affected	not-affected
+2026-12-15T09:33:58Z	signed-shortcut-lost|0x2fbe354ba5ed4d4f2af551a8976925d251de873c	r-2fbe354b-2	refuter	disagree	justification and impact: ETH does not leave only by a 2,300-gas send. A migrated maker can call trade as taker (no own signature) against an order signed by another EOA it controls that buys ETH for 0 of a token, at zero fee, and that EOA withdraws. impact should be liveness, not funds-locked, and the justification should drop 'its ETH then leaves only by a 2,300-gas send' (e.g. 'Only a maker that moves to real code loses its signed orders; its deposits still leave').
+2026-12-15T09:34:11Z	signed-shortcut-lost|0x2fbe354ba5ed4d4f2af551a8976925d251de873c	reader-118	reader	question	for the lead: PQ-21 INFORMATIONAL holds, but the impact is disputed. Refuter 1: a migrated maker's ETH leaves only by a 2,300-gas send (line 116) and every other own path needs its signature, so funds-locked (AGENTS.md, migration notices). Refuter 2: the maker can still call trade as taker (no own signature) against an order signed by another account it controls, then withdraw from that account (shown by eth_call with overrides), so liveness. Does a route through a second account the holder controls count as an exit? The exchange holds 0 ETH at the block.
+2026-12-15T09:34:16Z	signed-shortcut-lost|0x330adbac6f135871756d9514da3ebe4eb9e2f832	a-330adbac	author	finding	confirmed INFORMATIONAL PQ-19 as collateral-330adbac-signed-shortcut-lost
+2026-12-15T09:34:50Z	signed-shortcut-lost|0x344e45750340e458ed3f168aaada7e722d2d2071	r-344e4575	refuter	agree	
+2026-12-15T09:34:52Z	signed-shortcut-lost|0x3273a36d715679937a72466ed68f5b4bc6d38598	a-3273a36d	author	finding	confirmed INFORMATIONAL PQ-19 as cnc-3273a36d-signed-shortcut-lost
+2026-12-15T09:34:55Z	signed-shortcut-lost|0x3133b4f4dcffc083724435784fefad510fa659c6	r-3133b4f4	refuter	agree	
+2026-12-15T09:35:01Z	signed-shortcut-lost|0x31a9e1840f968da9ff29e71f2fe3c8493e6bc550	a-31a9e184	author	not-affected	not-affected
+2026-12-15T09:35:11Z	signed-shortcut-lost|0x3133b4f4dcffc083724435784fefad510fa659c6	reader-118	reader	re-rated	PQ-19 notice, INFORMATIONAL (was LOW); Ooki GovernorBravo proxy, castVoteBySig ecrecover only, castVote stays; voting dormant (no open proposal), any staker above threshold can reopen; refuter agrees
+2026-12-15T09:35:16Z	signed-shortcut-lost|0x330adbac6f135871756d9514da3ebe4eb9e2f832	r-330adbac	refuter	agree	
+2026-12-15T09:35:25Z	signed-shortcut-lost|0x330adbac6f135871756d9514da3ebe4eb9e2f832	reader-118	reader	re-rated	PQ-19 notice, INFORMATIONAL (was LOW); Tarot Collateral pool in use (shares outstanding), permit ecrecover only, approve stays; path live; refuter agrees
+2026-12-15T09:35:50Z	signed-shortcut-lost|0x344e45750340e458ed3f168aaada7e722d2d2071	r-344e4575-2	refuter	agree	
+2026-12-15T09:35:58Z	signed-shortcut-lost|0x344e45750340e458ed3f168aaada7e722d2d2071	reader-118	reader	removed	not affected: Bitswap LP token base with no supply and no way to mint (internal _mint never called, no mint selector, no owner); no balance can exist, permit guards nothing; two refuters agree
+2026-12-15T09:36:05Z	signed-shortcut-lost|0x347aec0dabb6d2ffd8bb735b2b79b334107ea535	reader-118	take		
+2026-12-15T09:36:05Z	signed-shortcut-lost|0x34b3131310a6b83ffb0c699b6cc3a537ab51d907	reader-118	take		
+2026-12-15T09:36:05Z	signed-shortcut-lost|0x351ffac2a1a4e378f7f21b71cd675ee028105fd4	reader-118	take		
+2026-12-15T09:36:05Z	signed-shortcut-lost|0x354b8dbfa2704939127ebdb66c3882d22c791e8b	reader-118	take		
+2026-12-15T09:36:14Z	signed-shortcut-lost|0x3273a36d715679937a72466ed68f5b4bc6d38598	r-3273a36d	refuter	agree	
+2026-12-15T09:36:21Z	signed-shortcut-lost|0x31a9e1840f968da9ff29e71f2fe3c8493e6bc550	r-31a9e184	refuter	disagree	disproof: zero supply and no minter make the path dormant, not closed: the live owner (nonce 550) can call addMinter at the block, so this in-use token should be a PQ-19 INFORMATIONAL notice that states the dormancy (no token yet, no minter; the owner can add one), like peggedtoken-00b7d5c9 and frxeth-d1738eb7
+2026-12-15T09:36:57Z	signed-shortcut-lost|0x3273a36d715679937a72466ed68f5b4bc6d38598	reader-118	reader	re-rated	PQ-19 notice, INFORMATIONAL (was LOW); CNC token, permit and batchPermit recover the holder with ECDSA only, approve and transfer stay; supply held by the token and its owner; refuter agrees
+2026-12-15T09:37:24Z	signed-shortcut-lost|0x31a9e1840f968da9ff29e71f2fe3c8493e6bc550	a-31a9e184	author	finding	confirmed INFORMATIONAL PQ-19 as skillsettoken-31a9e184-signed-shortcut-lost
+2026-12-15T09:37:26Z	signed-shortcut-lost|0x347aec0dabb6d2ffd8bb735b2b79b334107ea535	a-347aec0d	author	not-affected	not-affected
+2026-12-15T09:37:43Z	signed-shortcut-lost|0x9eabed51bf7956680044f07ea21402814f89c246	reader-118	add		UUPS proxy in use (Csigma USD) running implementation 0x347aec0d (EIP-1967 slot); initialized at 26438999
+2026-12-15T09:37:54Z	signed-shortcut-lost|0x34b3131310a6b83ffb0c699b6cc3a537ab51d907	a-34b31313	author	finding	confirmed INFORMATIONAL PQ-19 as veglyde-34b31313-signed-shortcut-lost
+2026-12-15T09:38:01Z	signed-shortcut-lost|0x351ffac2a1a4e378f7f21b71cd675ee028105fd4	a-351ffac2	author	not-affected	not-affected
+2026-12-15T09:38:10Z	signed-shortcut-lost|0x354b8dbfa2704939127ebdb66c3882d22c791e8b	a-354b8dbf	author	finding	confirmed INFORMATIONAL PQ-19 as curvetwocryptooptimized-354b8dbf-signed-shortcut-lost
+2026-12-15T09:38:14Z	signed-shortcut-lost|0xa424366bcf639628b400d7c0e0607c6b2e2b4e68	reader-118	add		proxy in use (SY Concrete CornuniBTC Vault, supply > 0) running PendleConcreteUniBTCSY implementation 0x351ffac2 (EIP-1967 slot) at 26438999
+2026-12-15T09:38:31Z	signed-shortcut-lost|0x31a9e1840f968da9ff29e71f2fe3c8493e6bc550	r-31a9e184-2	refuter	agree	
+2026-12-15T09:38:31Z	signed-shortcut-lost|0x347aec0dabb6d2ffd8bb735b2b79b334107ea535	r-347aec0d	refuter	agree	
+2026-12-15T09:38:45Z	signed-shortcut-lost|0x31a9e1840f968da9ff29e71f2fe3c8493e6bc550	reader-118	reader	re-rated	PQ-19 notice, INFORMATIONAL (was LOW); SkillsetToken, permit ecrecover only, approve stays; dormant (supply 0, no minter), the live owner can reopen with addMinter; redrafted after refuter 1 objected to a removal; refuter 2 agrees
+2026-12-15T09:39:03Z	signed-shortcut-lost|0x354b8dbfa2704939127ebdb66c3882d22c791e8b	r-354b8dbf	refuter	agree	
+2026-12-15T09:39:07Z	signed-shortcut-lost|0x351ffac2a1a4e378f7f21b71cd675ee028105fd4	r-351ffac2	refuter	agree	
+2026-12-15T09:39:11Z	signed-shortcut-lost|0x354b8dbfa2704939127ebdb66c3882d22c791e8b	reader-118	reader	re-rated	PQ-19 notice, INFORMATIONAL (was LOW); Curve twocrypto pool crvUSD/stETH, Vyper permit ecrecover only (line 1406), approve stays; no LP yet, deposits open; refuter agrees
+2026-12-15T09:39:16Z	signed-shortcut-lost|0x34b3131310a6b83ffb0c699b6cc3a537ab51d907	r-34b31313	refuter	agree	
+2026-12-15T09:39:16Z	signed-shortcut-lost|0x356881ae812145e6b3cea915f8382ff617ae55b7	reader-118	take		
+2026-12-15T09:39:16Z	signed-shortcut-lost|0x35bd16536de0cd484f65b7e96676b0d2aa32b673	reader-118	take		
+2026-12-15T09:39:16Z	signed-shortcut-lost|0x360d9ee600ab7ae3bbf101df54dae9f62e13ff13	reader-118	take		
+2026-12-15T09:39:16Z	signed-shortcut-lost|0x36261d34533ce08a5ad25804dadbc55c9c746bd2	reader-118	take		
+2026-12-15T09:39:32Z	signed-shortcut-lost|0x347aec0dabb6d2ffd8bb735b2b79b334107ea535	r-347aec0d-2	refuter	agree	
+2026-12-15T09:40:00Z	signed-shortcut-lost|0x347aec0dabb6d2ffd8bb735b2b79b334107ea535	reader-118	reader	removed	not affected: CsigmaUSD implementation with initializers disabled (slot 0 0xff), no state, upgrade proxy-only; in use only behind proxy 0x9eabed51, added as its own row; two refuters agree
+2026-12-15T09:40:02Z	signed-shortcut-lost|0x34b3131310a6b83ffb0c699b6cc3a537ab51d907	reader-118	reader	re-rated	PQ-19 notice, INFORMATIONAL (was LOW); veGlyde initialized standalone token, permit ecrecover only, its own approve override stays; whole supply in the staking contract, none circulates; refuter agrees
+2026-12-15T09:40:44Z	signed-shortcut-lost|0x351ffac2a1a4e378f7f21b71cd675ee028105fd4	r-351ffac2-2	refuter	agree	
+2026-12-15T09:40:52Z	signed-shortcut-lost|0x351ffac2a1a4e378f7f21b71cd675ee028105fd4	reader-118	reader	removed	not affected: PendleConcreteUniBTCSY implementation, initializers disabled, no owner, no shares; in use only behind proxy 0xa424366b, added as its own row; two refuters agree
+2026-12-15T09:40:52Z	signed-shortcut-lost|0x36261d34533ce08a5ad25804dadbc55c9c746bd2	a-36261d34	author	not-affected	not-affected
+2026-12-15T09:41:17Z	signed-shortcut-lost|0x360d9ee600ab7ae3bbf101df54dae9f62e13ff13	a-360d9ee6	author	finding	candidate INFORMATIONAL PQ-17 as vendor-360d9ee6-rotate-signer-before-migrating
+2026-12-15T09:41:18Z	signed-shortcut-lost|0x2f5885a892cff774df6051e70bac6ce552dc7e2a	reader-118	file	re-rated	findings/erc2771forwarder-2f5885a8-signed-shortcut-lost.md
+2026-12-15T09:41:18Z	signed-shortcut-lost|0x2f88f633d66d9a813c124c6c254c3cdac2299506	reader-118	file	removed	findings/covercharts-2f88f633-signed-shortcut-lost.md
+2026-12-15T09:41:18Z	signed-shortcut-lost|0x301e55f77ea0922a30f22faf9f32b10ab14c70ef	reader-118	file	removed	findings/plasmavaultvotesplugin-301e55f7-signed-shortcut-lost.md
+2026-12-15T09:41:18Z	signed-shortcut-lost|0x304633c6f92252a7111d18f1cff6b445b7cc7a31	reader-118	file	re-rated	findings/lfcnft-304633c6-signed-shortcut-lost.md
+2026-12-15T09:41:18Z	signed-shortcut-lost|0x30c0420d0221cfec35c7e3a215caf5c4e61198f7	reader-118	file	re-rated	findings/nounstoken-30c0420d-signed-shortcut-lost.md
+2026-12-15T09:41:18Z	signed-shortcut-lost|0x3133b4f4dcffc083724435784fefad510fa659c6	reader-118	file	re-rated	findings/governorbravodelegator-3133b4f4-signed-shortcut-lost.md
+2026-12-15T09:41:18Z	signed-shortcut-lost|0x319121f8f39669599221a883bb6d7d0feef0e69c	reader-118	file	re-rated	findings/multistrategyvault-319121f8-signed-shortcut-lost.md
+2026-12-15T09:41:18Z	signed-shortcut-lost|0x31a9e1840f968da9ff29e71f2fe3c8493e6bc550	reader-118	file	re-rated	findings/skillsettoken-31a9e184-signed-shortcut-lost.md
+2026-12-15T09:41:18Z	signed-shortcut-lost|0x31f00911726034c76d532a4ded26b9df176b0165	reader-118	file	removed	findings/eusdte-31f00911-signed-shortcut-lost.md
+2026-12-15T09:41:18Z	signed-shortcut-lost|0x3273a36d715679937a72466ed68f5b4bc6d38598	reader-118	file	re-rated	findings/cnc-3273a36d-signed-shortcut-lost.md
+2026-12-15T09:41:18Z	signed-shortcut-lost|0x330adbac6f135871756d9514da3ebe4eb9e2f832	reader-118	file	re-rated	findings/collateral-330adbac-signed-shortcut-lost.md
+2026-12-15T09:41:18Z	signed-shortcut-lost|0x344e45750340e458ed3f168aaada7e722d2d2071	reader-118	file	removed	findings/bitswaperc20-344e4575-signed-shortcut-lost.md
+2026-12-15T09:41:18Z	signed-shortcut-lost|0x347aec0dabb6d2ffd8bb735b2b79b334107ea535	reader-118	file	removed	findings/csigmausd-347aec0d-signed-shortcut-lost.md
+2026-12-15T09:41:18Z	signed-shortcut-lost|0x34b3131310a6b83ffb0c699b6cc3a537ab51d907	reader-118	file	re-rated	findings/veglyde-34b31313-signed-shortcut-lost.md
+2026-12-15T09:41:18Z	signed-shortcut-lost|0x34ff9ccb09b59c882e71c3244aaf55628b2452cd	reader-118	file	removed	findings/tomi-34ff9ccb-signed-shortcut-lost.md
+2026-12-15T09:41:18Z	signed-shortcut-lost|0x351ffac2a1a4e378f7f21b71cd675ee028105fd4	reader-118	file	removed	findings/pendleconcreteunibtcsy-351ffac2-signed-shortcut-lost.md
+2026-12-15T09:41:18Z	signed-shortcut-lost|0x354b8dbfa2704939127ebdb66c3882d22c791e8b	reader-118	file	re-rated	findings/curvetwocryptooptimized-354b8dbf-signed-shortcut-lost.md
+2026-12-15T09:41:18Z	signed-shortcut-lost|0x38566072e3e6831440729e3d7ecd5949aaf5e7c2	reader-118	file	removed	findings/usdh-38566072-signed-shortcut-lost.md
+2026-12-15T09:41:18Z	signed-shortcut-lost|0x38f94bf4d2d4f4a8e9f35606071da7a51e92d26a	reader-118	file	removed	findings/idrp-38f94bf4-signed-shortcut-lost.md
+2026-12-15T09:41:18Z	signed-shortcut-lost|0x4229acecbe00e93d93d235d0e107534b4f71ed37	reader-118	file	removed	findings/nonos-nox-mainnet-v2-2-4229acec-signed-shortcut-lost.md
+2026-12-15T09:41:25Z	signed-shortcut-lost|0x35bd16536de0cd484f65b7e96676b0d2aa32b673	a-35bd1653	author	finding	confirmed INFORMATIONAL PQ-19 as savingsdai-35bd1653-signed-shortcut-lost
+2026-12-15T09:41:53Z	signed-shortcut-lost|0x356881ae812145e6b3cea915f8382ff617ae55b7	a-356881ae	author	not-affected	not-affected
+2026-12-15T09:42:28Z	signed-shortcut-lost|0x31cac54bafd2a1e567a81c0a118dac3a771684fa	reader-118	file	trusted	findings/parasite-31cac54b-signed-shortcut-lost.md
