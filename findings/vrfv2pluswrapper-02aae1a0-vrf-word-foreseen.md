@@ -2,7 +2,7 @@
 id: vrfv2pluswrapper-02aae1a0-vrf-word-foreseen
 format: 2
 title: Chainlink's VRF v2.5 wrapper relays words a quantum attacker can compute early
-status: candidate
+status: confirmed
 severity: LOW
 justification: The wrapper only relays the coordinator's word and holds no game funds; its owner can disable it
 category: quantum-exposure
@@ -24,7 +24,7 @@ contract:
   admin: "0xcc4b5b07316be81ed6edb44ca61e4cab28a1950d"
 value:
   usd: 35775
-  whose: users
+  whose: operator
   basis: held
 activity:
   txs_90d:
@@ -70,7 +70,13 @@ sources:
   date: 2026-12-15
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25f3a-cd7a, Zhipu (GLM)"
+  date: 2026-12-15
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim is backed by a re-run check: the wrapper forwards the coordinator's word to the paying consumer's callback and adds no check of its own, and the owner can disable new requests while fulfilled ones still land. The relay path is live and the owner is one known operator, so LOW fits the rubric. I corrected whose from users to operator before checking: the only outflows are the owner-only withdraw and withdrawNative sweeps and there is no refund path, so the held fees and float are the operator's, which is what the whose check's source line shows. Header facts re-read clean."
+  claims: "ecfda442a22fc8eb547769d8a3be6c3aec48e710456748cb0a5c49be23d09ba9"
 related: [vrfcoordinatorv2-5-d7f86b4b-vrf-secp256k1]
 ---
 
