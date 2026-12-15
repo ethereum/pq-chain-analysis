@@ -1,0 +1,71 @@
+at	key	who	step	outcome	detail
+2026-12-15T07:02:03Z	rotate-signer-before-migrating|0xff3d9db147f85cd11684d08bed3b70f1b55e71aa	reader-116	take		
+2026-12-15T07:02:03Z	rotate-signer-before-migrating|0xff9c7cff0ad4a3c9b2675e2dd52a9d63de61bb65	reader-116	take		
+2026-12-15T07:02:03Z	rotate-signer-before-migrating|0xffba7fb7d845e01a1563522499ac8c5be40c3461	reader-116	take		
+2026-12-15T07:02:03Z	rotate-signer-before-migrating|0xfff89883ececde272485db1aa68f555698df1188	reader-116	take		
+2026-12-15T07:02:03Z	signed-shortcut-lost|0x0000000000da9e0e8c2a40510f991cef596ab682	reader-116	take		
+2026-12-15T07:02:03Z	signed-shortcut-lost|0x0085d2a95873fbc951e28a8ae1d2f26bc60670dd	reader-116	take		
+2026-12-15T07:02:03Z	signed-shortcut-lost|0x009d515115a162f3852406fa22700e9a8188a17f	reader-116	take		
+2026-12-15T07:02:03Z	signed-shortcut-lost|0x01045aca5400c3f0e7e7f570de22a7662f867982	reader-116	take		
+2026-12-15T07:02:03Z	signed-shortcut-lost|0x011890a0728d323f7fe2d0cbf6f4a0ed28db65eb	reader-116	take		
+2026-12-15T07:02:03Z	signed-shortcut-lost|0x01ab14a18b71ade2990a8127fe53de0df05d5be4	reader-116	take		
+2026-12-15T07:02:03Z	signed-shortcut-lost|0x021530a5aa52e8c68d7de4ce8302e2e525de035f	reader-116	take		
+2026-12-15T07:02:03Z	signed-shortcut-lost|0x0236c16f06aafdbea5b5edc8c326a479db090eb2	reader-116	take		
+2026-12-15T07:02:03Z	signed-shortcut-lost|0x029f34900ce877c708434960db988d9b2f4a98a0	reader-116	take		
+2026-12-15T07:02:03Z	signed-shortcut-lost|0x02b76509ae8295365aaf0b87a023c83e616653b3	reader-116	take		
+2026-12-15T07:02:03Z	signed-shortcut-lost|0x03101e1c4e7457243162837f9842edbcc41abdaf	reader-116	take		
+2026-12-15T07:02:03Z	signed-shortcut-lost|0x0384e7a82b7a9cf1788a782fdccc775bfc8c8105	reader-116	take		
+2026-12-15T07:02:03Z	signed-shortcut-lost|0x039b8f6c4ab5d61f6f656730ef95abe9875e4567	reader-116	take		
+2026-12-15T07:02:03Z	signed-shortcut-lost|0x03eed7f6e2e7f07eb42ed2d60e615d63f437b819	reader-116	take		
+2026-12-15T07:02:03Z	signed-shortcut-lost|0x04230463b2553e559e3588ec970460a1d305d145	reader-116	take		
+2026-12-15T07:02:03Z	signed-shortcut-lost|0x0471981fc0761f5190ba6aea4631808170a4ddc1	reader-116	take		
+2026-12-15T07:02:03Z	signed-shortcut-lost|0x049251da2dfad845268fc4473596adf5dfa55664	reader-116	take		
+2026-12-15T07:02:03Z	signed-shortcut-lost|0x04aa5fa8e4d88fff27c3ae2d39b037c18b0809f1	reader-116	take		
+2026-12-15T07:02:03Z	signed-shortcut-lost|0x04f40fcb8e11d2ed4ff40613dda83503fdeb2e3e	reader-116	take		
+2026-12-15T07:02:03Z	signed-shortcut-lost|0x0507f18db8a80459e68a67fea3ddd950200f59dc	reader-116	take		
+2026-12-15T07:02:03Z	signed-shortcut-lost|0x051e05cc8173bf7b06e3918df7026db98932cc78	reader-116	take		
+2026-12-15T07:56:34Z	signed-shortcut-lost|0x0000000000da9e0e8c2a40510f991cef596ab682	a-00000000	author	finding	confirmed INFORMATIONAL PQ-19 as frxeth-00000000-signed-shortcut-lost
+2026-12-15T07:57:46Z	signed-shortcut-lost|0x011890a0728d323f7fe2d0cbf6f4a0ed28db65eb	a-011890a0	author	finding	confirmed INFORMATIONAL PQ-19 as geefitoken-011890a0-signed-shortcut-lost
+2026-12-15T07:58:54Z	signed-shortcut-lost|0x021530a5aa52e8c68d7de4ce8302e2e525de035f	a-021530a5	author	finding	confirmed INFORMATIONAL PQ-19 as noamaptoken-021530a5-signed-shortcut-lost
+2026-12-15T07:59:36Z	signed-shortcut-lost|0x029f34900ce877c708434960db988d9b2f4a98a0	a-029f3490	author	finding	confirmed INFORMATIONAL PQ-19 as permittoken-029f3490-signed-shortcut-lost
+2026-12-15T08:00:36Z	signed-shortcut-lost|0x04230463b2553e559e3588ec970460a1d305d145	a-04230463	author	finding	confirmed INFORMATIONAL PQ-19 as bossexchange-04230463-signed-shortcut-lost
+2026-12-15T08:03:50Z	signed-shortcut-lost|0x0085d2a95873fbc951e28a8ae1d2f26bc60670dd	a-0085d2a9	author	finding	confirmed INFORMATIONAL PQ-19 as dob-0085d2a9-signed-shortcut-lost
+2026-12-15T08:05:31Z	signed-shortcut-lost|0x01045aca5400c3f0e7e7f570de22a7662f867982	a-01045aca	author	finding	confirmed INFORMATIONAL PQ-19 as henlodao-01045aca-signed-shortcut-lost
+2026-12-15T08:06:21Z	signed-shortcut-lost|0x04aa5fa8e4d88fff27c3ae2d39b037c18b0809f1	a-04aa5fa8	author	finding	confirmed INFORMATIONAL PQ-19 as wrappedtoken-04aa5fa8-signed-shortcut-lost
+2026-12-15T08:07:36Z	rotate-signer-before-migrating|0xff3d9db147f85cd11684d08bed3b70f1b55e71aa	a-ff3d9db1	author	finding	confirmed INFORMATIONAL PQ-19 as boost-ff3d9db1-signed-shortcut-lost
+2026-12-15T08:09:56Z	rotate-signer-before-migrating|0xff9c7cff0ad4a3c9b2675e2dd52a9d63de61bb65	a-ff9c7cff	author	finding	confirmed INFORMATIONAL PQ-17 as tradeexecutor-ff9c7cff-rotate-signer-before-migrating
+2026-12-15T08:12:10Z	signed-shortcut-lost|0x0000000000da9e0e8c2a40510f991cef596ab682	r-00000000	refuter	agree	
+2026-12-15T08:12:23Z	signed-shortcut-lost|0x0085d2a95873fbc951e28a8ae1d2f26bc60670dd	r-0085d2a9	refuter	agree	
+2026-12-15T08:13:41Z	signed-shortcut-lost|0x011890a0728d323f7fe2d0cbf6f4a0ed28db65eb	r-011890a0	refuter	agree	
+2026-12-15T08:14:00Z	signed-shortcut-lost|0x021530a5aa52e8c68d7de4ce8302e2e525de035f	r-021530a5	refuter	agree	
+2026-12-15T08:15:12Z	signed-shortcut-lost|0x029f34900ce877c708434960db988d9b2f4a98a0	r-029f3490	refuter	agree	
+2026-12-15T08:16:00Z	signed-shortcut-lost|0x04230463b2553e559e3588ec970460a1d305d145	r-04230463	refuter	agree	
+2026-12-15T08:17:29Z	signed-shortcut-lost|0x01045aca5400c3f0e7e7f570de22a7662f867982	r-01045aca	refuter	agree	
+2026-12-15T08:17:45Z	signed-shortcut-lost|0x04aa5fa8e4d88fff27c3ae2d39b037c18b0809f1	r-04aa5fa8	refuter	agree	
+2026-12-15T08:19:09Z	rotate-signer-before-migrating|0xff3d9db147f85cd11684d08bed3b70f1b55e71aa	r-ff3d9db1	refuter	agree	
+2026-12-15T08:19:35Z	rotate-signer-before-migrating|0xff9c7cff0ad4a3c9b2675e2dd52a9d63de61bb65	r-ff9c7cff	refuter	agree	
+2026-12-15T08:20:09Z	signed-shortcut-lost|0x0000000000da9e0e8c2a40510f991cef596ab682	reader-116	reader	re-rated	frxETH at this address is a plain ERC-20 set up at its own address (supply 0 at the block); its permit recovers the holder with ECDSA only and approve is the direct twin, so a holder that moves its own account to real code loses only permit: PQ-19 migration notice, INFORMATIONAL (was LOW), impact liveness. Action: move holders to approve before migrating. Refuter agreed; no corrections.
+2026-12-15T08:20:09Z	signed-shortcut-lost|0x0085d2a95873fbc951e28a8ae1d2f26bc60670dd	reader-116	reader	re-rated	Proxy running the DOB token; delegateBySig recovers the holder with ecrecover and delegate() is the direct twin, live with no pause; only the proxy admin can change it by an upgrade. PQ-19 migration notice, INFORMATIONAL (was LOW), impact liveness. Refuter agreed; no corrections.
+2026-12-15T08:20:10Z	signed-shortcut-lost|0x01045aca5400c3f0e7e7f570de22a7662f867982	reader-116	reader	re-rated	Henlo DAO, a GovernorAlpha copy: castVoteBySig counts an ECDSA-signed ballot and castVote is the direct twin. The path is dormant (its one proposal's vote has ended) and any holder above the fixed threshold can open a new vote. PQ-19 migration notice, INFORMATIONAL (was LOW), impact liveness. Refuter agreed; no corrections.
+2026-12-15T08:20:10Z	signed-shortcut-lost|0x011890a0728d323f7fe2d0cbf6f4a0ed28db65eb	reader-116	reader	re-rated	GeefiToken, a plain ERC-20 (supply 1e27) with OpenZeppelin permit checked by ECDSA only and approve as the direct twin; no owner, pause or upgrade, so the path is live. PQ-19 migration notice, INFORMATIONAL (was LOW), impact liveness. Refuter agreed; no corrections.
+2026-12-15T08:20:11Z	signed-shortcut-lost|0x021530a5aa52e8c68d7de4ce8302e2e525de035f	reader-116	reader	re-rated	NFT contract with a relayed meta-transaction path checked by ecrecover against the named user; every relayed act stays open by a direct call, and the path is live at the block. PQ-19 migration notice, INFORMATIONAL (was LOW), impact liveness. Refuter agreed; no corrections.
+2026-12-15T08:20:11Z	signed-shortcut-lost|0x029f34900ce877c708434960db988d9b2f4a98a0	reader-116	reader	re-rated	Token set up at its own address (1,000,000 supply), permit checked by ecrecover against the holder, approve as the direct twin, no owner or pause, so permit is live. PQ-19 migration notice, INFORMATIONAL (was LOW), impact liveness. Refuter agreed; no corrections.
+2026-12-15T08:20:12Z	signed-shortcut-lost|0x04230463b2553e559e3588ec970460a1d305d145	reader-116	reader	re-rated	BossExchange fills an order its maker posted on chain or signed with ECDSA; order() is the direct twin, both fees are 0 and can only be lowered, so the path is live. PQ-19 migration notice, INFORMATIONAL (was LOW), impact liveness. Refuter agreed; no corrections.
+2026-12-15T08:20:12Z	signed-shortcut-lost|0x04aa5fa8e4d88fff27c3ae2d39b037c18b0809f1	reader-116	reader	re-rated	WrappedToken, set up in its own constructor: permit checked by ecrecover against the holder, approve as the direct twin; the pause covers only transfers and is off at the block. PQ-19 migration notice, INFORMATIONAL (was LOW), impact liveness. Refuter agreed; no corrections.
+2026-12-15T08:20:13Z	rotate-signer-before-migrating|0xff3d9db147f85cd11684d08bed3b70f1b55e71aa	reader-116	reader	moved	BOOST token: activateTradingWithPermit checks an ECDSA signature against owner(), and the owner's direct activateTrading sets the same flags, so this is a signed shortcut (PQ-19), not a signer to rotate: moved from rotate-signer-before-migrating, INFORMATIONAL (was LOW), impact liveness. Trading is still off at the block and the owner is a key with no code. Refuter agreed; no corrections.
+2026-12-15T08:20:13Z	rotate-signer-before-migrating|0xff9c7cff0ad4a3c9b2675e2dd52a9d63de61bb65	reader-116	reader	re-rated	TradeExecutor: buys and sells require the stored backendSigner's ECDSA signature, and the owner (the same account) replaces it with setBackendSigner. The account holds an EIP-7702 delegation, which still signs. Trading is open at the block. PQ-17 migration notice, INFORMATIONAL (was LOW), impact liveness. Refuter agreed; no corrections.
+2026-12-15T08:22:48Z	signed-shortcut-lost|0x0000000000da9e0e8c2a40510f991cef596ab682	reader-116	reopen		card check: a note cited wrong lines for the owner's functions; corrected
+2026-12-15T08:22:48Z	signed-shortcut-lost|0x0000000000da9e0e8c2a40510f991cef596ab682	reader-116	reader	re-rated	frxETH at this address is a plain ERC-20 set up at its own address (supply 0 at the block); its permit recovers the holder with ECDSA only and approve is the direct twin, so a holder that moves its own account to real code loses only permit: PQ-19 migration notice, INFORMATIONAL (was LOW), impact liveness. Action: move holders to approve before migrating. Refuter agreed; no corrections. Reader correction after the card check: the note's line range for the owner's and timelock's functions in ERC20PermitPermissionedMint.sol was wrong (98-131 in a 103-line file) and now reads 62-95.
+2026-12-15T08:22:57Z	signed-shortcut-lost|0x0000000000da9e0e8c2a40510f991cef596ab682	reader-116	reopen		the submit of the correction had not run; reopened to run it
+2026-12-15T08:22:57Z	signed-shortcut-lost|0x0000000000da9e0e8c2a40510f991cef596ab682	reader-116	author	finding	confirmed INFORMATIONAL PQ-19 as frxeth-00000000-signed-shortcut-lost
+2026-12-15T08:23:04Z	signed-shortcut-lost|0x0000000000da9e0e8c2a40510f991cef596ab682	reader-116	reader	re-rated	frxETH at this address is a plain ERC-20 set up at its own address (supply 0 at the block); its permit recovers the holder with ECDSA only and approve is the direct twin, so a holder that moves its own account to real code loses only permit: PQ-19 migration notice, INFORMATIONAL (was LOW), impact liveness. Action: move holders to approve before migrating. Refuter agreed; no corrections. Reader correction after the card check: the note's line range for the owner's and timelock's functions in ERC20PermitPermissionedMint.sol was wrong (98-131 in a 103-line file) and now reads 62-95; the refuter's answer is kept as refute-before-edit.json.
+2026-12-15T08:23:35Z	rotate-signer-before-migrating|0xff3d9db147f85cd11684d08bed3b70f1b55e71aa	reader-116	file	moved	findings/boost-ff3d9db1-signed-shortcut-lost.md
+2026-12-15T08:23:35Z	rotate-signer-before-migrating|0xff9c7cff0ad4a3c9b2675e2dd52a9d63de61bb65	reader-116	file	re-rated	findings/tradeexecutor-ff9c7cff-rotate-signer-before-migrating.md
+2026-12-15T08:23:35Z	signed-shortcut-lost|0x0000000000da9e0e8c2a40510f991cef596ab682	reader-116	file	re-rated	findings/frxeth-0000000000da-signed-shortcut-lost.md
+2026-12-15T08:23:35Z	signed-shortcut-lost|0x0085d2a95873fbc951e28a8ae1d2f26bc60670dd	reader-116	file	re-rated	findings/dob-0085d2a9-signed-shortcut-lost.md
+2026-12-15T08:23:35Z	signed-shortcut-lost|0x01045aca5400c3f0e7e7f570de22a7662f867982	reader-116	file	re-rated	findings/henlodao-01045aca-signed-shortcut-lost.md
+2026-12-15T08:23:35Z	signed-shortcut-lost|0x011890a0728d323f7fe2d0cbf6f4a0ed28db65eb	reader-116	file	re-rated	findings/geefitoken-011890a0-signed-shortcut-lost.md
+2026-12-15T08:23:35Z	signed-shortcut-lost|0x021530a5aa52e8c68d7de4ce8302e2e525de035f	reader-116	file	re-rated	findings/noamaptoken-021530a5-signed-shortcut-lost.md
+2026-12-15T08:23:35Z	signed-shortcut-lost|0x029f34900ce877c708434960db988d9b2f4a98a0	reader-116	file	re-rated	findings/permittoken-029f3490-signed-shortcut-lost.md
+2026-12-15T08:23:35Z	signed-shortcut-lost|0x04230463b2553e559e3588ec970460a1d305d145	reader-116	file	re-rated	findings/bossexchange-04230463-signed-shortcut-lost.md
+2026-12-15T08:23:35Z	signed-shortcut-lost|0x04aa5fa8e4d88fff27c3ae2d39b037c18b0809f1	reader-116	file	re-rated	findings/wrappedtoken-04aa5fa8-signed-shortcut-lost.md
