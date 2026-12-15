@@ -97,7 +97,28 @@ sources:
   verdict: reported
   rating: LOW
   pattern: PQ-20
-reviews: []
+reviews:
+- who: r-0xed05fb84, the row's refuter
+  date: 2026-12-14
+  by: ai-assisted
+  verdict: refuted
+  note: 'disagree: impact: should be funds-locked, not liveness, per patterns.md PQ-20 (accounts that run this logic
+    hold value)'
+- who: reader-107, the reader who settled the row
+  date: 2026-12-14
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 're-rated: PQ-20 INFORMATIONAL: with the delegation given, the account''s code pays out only when the signature
+    recovers to the account itself, shown by a differential on an account given only this delegation; the first
+    refuter''s one objection was the impact label (funds-locked vs liveness): the delegating accounts'' holdings
+    were not read, so the card keeps liveness.'
+- who: "reader-107"
+  date: 2026-12-15
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: claimETH/claimERC20 (StealthReceiver.sol:250-253, 279-282) revert unless recovered signer == address(this); diff-own/diff-other and absent 0x1626ba7e confirm."
+  claims: "c48596fda55921ec32e081e3884f682cc85d34b69915ab615c925bdbdd300f91"
 related: []
 ---
 
