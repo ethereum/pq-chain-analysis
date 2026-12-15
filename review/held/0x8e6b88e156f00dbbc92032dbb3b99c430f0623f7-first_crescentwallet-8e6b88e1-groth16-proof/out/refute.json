@@ -1,0 +1,379 @@
+{
+ "cold_read": {
+  "what_is_wrong": "The wallet adds an owner when a BN254 Groth16 proof plus an email's RSA signature is accepted, so a forged proof adds an attacker as owner, who then moves the wallet's funds.",
+  "how_bad": "MEDIUM: the check can be replaced, but only by a proxy upgrade that a wallet owner signs.",
+  "whose_money": "Nobody's today: the wallet holds $0, so the card leaves whose empty.",
+  "what_can_the_team_do": "Stop sending funds to the wallet; the proof check changes only by a proxy upgrade an owner signs."
+ },
+ "parts": [
+  {
+   "part": "what-1",
+   "holds": true,
+   "why": "CrescentWallet.sol 74-85: addOwner (EntryPoint only) reads the modulus from the DKIM registry, requires DKIMVerifier.verifier, then pushes the owner; DKIMVerifier.sol 31 checks the Groth16 proof (pairing precompile 8, verifier.sol 111) and 43 the RSA signature.",
+   "checks": [
+    "modulus-required",
+    "addowner-nosig"
+   ]
+  },
+  {
+   "part": "what-2",
+   "holds": true,
+   "why": "CrescentWallet.sol 169-172: every operation but addOwner must recover a stored owner; execFromEntryPoint (109-110) then calls any target with value. EntryPoint.sol 160 calls the wallet with the validated op's callData.",
+   "checks": [
+    "ep-exec"
+   ]
+  },
+  {
+   "part": "what-3",
+   "holds": true,
+   "why": "addOwner's only gates are onlyEntryPoint, a non-empty modulus for info.ds and the verifier's answer; validation skips the owner signature for selector 0x350bddaa (CrescentWallet.sol 164-169). A modulus is registered (gmail's 20210112 selector), so the path is open.",
+   "checks": [
+    "addowner-nosig",
+    "modulus-set"
+   ]
+  },
+  {
+   "part": "evidence-1",
+   "holds": true,
+   "why": "dkimVerifier is written only in initialize (line 57) and read at line 80; slot 3 holds 0xe69307f1.",
+   "checks": [
+    "verifier-slot"
+   ]
+  },
+  {
+   "part": "evidence-2",
+   "holds": true,
+   "why": "DKIMVerifier.sol line 31 (Groth16, before) and line 43 (RSA, after); verifier.sol line 111 staticcalls precompile 8.",
+   "checks": []
+  },
+  {
+   "part": "evidence-3",
+   "holds": true,
+   "why": "upgradeDelegate requires msg.sender == admin (EntryPoint 0xdd6c867f), other operations need a stored owner's signature, and allOwner (slot 1) is empty at the block.",
+   "checks": [
+    "upgrade-admin",
+    "ep-exec",
+    "owners-empty"
+   ]
+  },
+  {
+   "part": "title",
+   "holds": true,
+   "why": "The wallet does add owners on an accepted BN254 Groth16 proof (lines 80-84).",
+   "checks": []
+  },
+  {
+   "part": "justification",
+   "holds": true,
+   "why": "addOwner requires only the verifier's answer (line 80), and validation skips the owner signature for it (164-169), so a forged proof adds an owner. dkimVerifier has no setter (written in initialize, line 57). upgradeDelegate answers only the EntryPoint (proxy 33-35), which runs a user operation that must recover a stored owner (169-172). So replacing the check takes an owner-signed upgrade.",
+   "checks": [
+    "addowner-nosig",
+    "upgrade-admin",
+    "ep-exec"
+   ]
+  },
+  {
+   "part": "severity",
+   "holds": true,
+   "why": "MEDIUM fits: the fix is a contract upgrade signed by an owner the user adds through the email path. The other lever, the live registry owner 0xfdac4435 emptying the modulus with upgradeDKIM, only makes addOwner revert ('Not find modulus!'). This wallet has no owner, so that leaves users locked out of its only way to get one, which is also MEDIUM. Not LOW and not HIGH.",
+   "checks": [
+    "addowner-nosig",
+    "owners-empty",
+    "mgr-owner",
+    "mgr-owner-live",
+    "mgr-setter",
+    "modulus-required",
+    "eth-zero",
+    "deposit-zero"
+   ]
+  },
+  {
+   "part": "pattern",
+   "holds": true,
+   "why": "A Groth16 verifier over BN254 (pairing precompile 8) is PQ-7, category classical-exposure. The RSA DKIM check is a separate PQ-10 issue, not this card.",
+   "checks": []
+  },
+  {
+   "part": "action",
+   "holds": true,
+   "why": "Stopping deposits is sound. The verifier itself changes only through upgradeDelegate, which needs an owner-signed user operation (proxy 33-35, wallet 169-172).",
+   "checks": [
+    "upgrade-admin",
+    "addowner-nosig"
+   ]
+  },
+  {
+   "part": "whose",
+   "holds": true,
+   "why": "$0 held: no ETH and no EntryPoint deposit, so leaving whose empty is allowed.",
+   "checks": [
+    "eth-zero",
+    "deposit-zero"
+   ]
+  },
+  {
+   "part": "facts",
+   "holds": true,
+   "why": "The implementation slot is 0x14f8d1de, auto-update is off, and the controller points at the same code. The admin and entryPoint are both 0xdd6c867f. The notes now name nonce() as the user-operation counter, which is 0. The account nonce is 1, a contract's starting value.",
+   "checks": [
+    "impl-slot",
+    "auto-off",
+    "ctrl-impl",
+    "wallet-nonce",
+    "acct-nonce"
+   ]
+  }
+ ],
+ "attempts": {
+  "erc1271": {
+   "result": "does-not-apply",
+   "note": "The card is about the BN254 proof check in addOwner, not an ECDSA signer; isValidSignature only matters to other contracts and does not touch the proof path."
+  },
+  "unused-implementation": {
+   "result": "tried-holds",
+   "note": "The address is the initialized proxy (slot 0 = 1) with its own verifier, registry and EntryPoint set, not bare implementation code.",
+   "checks": [
+    "init-slot",
+    "verifier-slot",
+    "impl-slot"
+   ]
+  },
+  "key-state": {
+   "result": "tried-holds",
+   "note": "The verifier the wallet reads is 0xe69307f1, the DKIMVerifier the card cites, and a registered modulus exists for the RSA half.",
+   "checks": [
+    "verifier-slot",
+    "modulus-set"
+   ]
+  },
+  "setter": {
+   "result": "tried-holds",
+   "note": "The card now says the upgrade is signed by an owner and no longer claims nobody can ever sign it. addOwner needs no owner signature, so an owner can be added and can then sign upgradeDelegate through the EntryPoint.",
+   "checks": [
+    "addowner-nosig",
+    "upgrade-admin",
+    "ep-exec"
+   ]
+  },
+  "path-closed": {
+   "result": "tried-holds",
+   "note": "The path is open: gmail's 20210112 selector has a 256-byte modulus registered, and the registry owner can add more.",
+   "checks": [
+    "modulus-set",
+    "mgr-owner-live"
+   ]
+  },
+  "direct-path": {
+   "result": "tried-holds",
+   "note": "addOwner, execFromEntryPoint and upgradeDelegate all require msg.sender to be the EntryPoint or admin (0xdd6c867f), so no direct call adds an owner without the proof.",
+   "checks": [
+    "upgrade-admin",
+    "addowner-nosig"
+   ]
+  },
+  "rechecked-later": {
+   "result": "does-not-apply",
+   "note": "This is a classical-exposure proof finding, not a signature someone else holds (PQ-15)."
+  },
+  "taken-back": {
+   "result": "does-not-apply",
+   "note": "Not a PQ-15 finding."
+  },
+  "wrong-code": {
+   "result": "tried-holds",
+   "note": "The EIP-1967 implementation is 0x14f8d1de, auto-update is off, and the controller's implementation is also 0x14f8d1de, so the code the card cites runs here.",
+   "checks": [
+    "impl-slot",
+    "auto-off",
+    "ctrl-impl"
+   ]
+  },
+  "value-whose": {
+   "result": "tried-holds",
+   "note": "No ETH, and the wallet's EntryPoint deposit is 0; $0 is right and whose may stay empty.",
+   "checks": [
+    "eth-zero",
+    "deposit-zero"
+   ]
+  },
+  "children": {
+   "result": "tried-holds",
+   "note": "The proof check is in DKIMVerifier 0xe69307f1, which the card names and links; the wallet holds its address in slot 3.",
+   "checks": [
+    "verifier-slot"
+   ]
+  },
+  "gas": {
+   "result": "does-not-apply",
+   "note": "Not a gas finding."
+  },
+  "breaks-by-itself": {
+   "result": "does-not-apply",
+   "note": "Not a notice; the finding does not depend on EIP-8151."
+  }
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {
+   "id": "owners-empty",
+   "storage": "0x8e6b88e156f00dbbc92032dbb3b99c430f0623f7",
+   "slot": "0x1",
+   "is": "0",
+   "says": "allOwner has no entries"
+  },
+  {
+   "id": "init-slot",
+   "storage": "0x8e6b88e156f00dbbc92032dbb3b99c430f0623f7",
+   "slot": "0x0",
+   "is": "1",
+   "says": "the proxy is initialized and its user-operation nonce (packed above) is 0"
+  },
+  {
+   "id": "verifier-slot",
+   "storage": "0x8e6b88e156f00dbbc92032dbb3b99c430f0623f7",
+   "slot": "0x3",
+   "is": "0x000000000000000000000000e69307f1d9dabe82dd78d39aec547d140c44a126",
+   "says": "dkimVerifier is DKIMVerifier 0xe69307f1"
+  },
+  {
+   "id": "mgr-slot",
+   "storage": "0x8e6b88e156f00dbbc92032dbb3b99c430f0623f7",
+   "slot": "0x4",
+   "is": "0x00000000000000000000000050c18f1e36174e8bc852bc7a240c968ac11fba07",
+   "says": "the wallet's DKIM registry is 0x50c18f1e"
+  },
+  {
+   "id": "impl-slot",
+   "storage": "0x8e6b88e156f00dbbc92032dbb3b99c430f0623f7",
+   "slot": "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc",
+   "is": "0x00000000000000000000000014f8d1dec1c3a2f814b718bb0569668a5625c83d",
+   "says": "the implementation is CrescentWallet 0x14f8d1de"
+  },
+  {
+   "id": "auto-off",
+   "call": "0x8e6b88e156f00dbbc92032dbb3b99c430f0623f7",
+   "fn": "getAutoUpdateImplementation()(bool)",
+   "is": "false",
+   "says": "the proxy uses its own implementation slot"
+  },
+  {
+   "id": "ctrl-impl",
+   "call": "0x41c58a6ebef5769c53f1384dc99f48f220f2bd3f",
+   "fn": "getImplementation()(address)",
+   "is": "0x14f8d1dec1c3a2f814b718bb0569668a5625c83d",
+   "says": "the controller points at the same implementation"
+  },
+  {
+   "id": "wallet-nonce",
+   "call": "0x8e6b88e156f00dbbc92032dbb3b99c430f0623f7",
+   "fn": "nonce()(uint256)",
+   "is": "0",
+   "says": "the wallet's user-operation nonce is 0"
+  },
+  {
+   "id": "acct-nonce",
+   "nonce": "0x8e6b88e156f00dbbc92032dbb3b99c430f0623f7",
+   "is": 1,
+   "says": "the account nonce is 1, a contract's starting value"
+  },
+  {
+   "id": "addowner-nosig",
+   "source": "0x14f8d1dec1c3a2f814b718bb0569668a5625c83d",
+   "file": "contracts/core/CrescentWallet.sol",
+   "lines": [
+    164,
+    169
+   ],
+   "has": "bool isAddOwner = bytes4(userOp.callData) == 0x350bddaa;",
+   "says": "validation skips the owner signature for addOwner"
+  },
+  {
+   "id": "modulus-required",
+   "source": "0x14f8d1dec1c3a2f814b718bb0569668a5625c83d",
+   "file": "contracts/core/CrescentWallet.sol",
+   "lines": [
+    78,
+    79
+   ],
+   "has": "require(modulus.length != 0, \"Not find modulus!\");",
+   "says": "addOwner reverts when the registry has no modulus for the name"
+  },
+  {
+   "id": "modulus-set",
+   "call": "0x50c18f1e36174e8bc852bc7a240c968ac11fba07",
+   "fn": "dkim(bytes)(bytes)",
+   "args": [
+    "0x32303231303131322e5f646f6d61696e6b65792e676d61696c2e636f6d"
+   ],
+   "is": "0xabc27154130b1d9463d56bc83121c0a516370eb684fc4885891e88300943abd1809eb572d2d0d0c81343d46f3ed5fcb9470b2c43d0e07cd7bbac89b0c5a6d67d6c49d4b4a6a3f0f311d38738935088ffe7c3b31d986bbe47d844bc17864500269f58e43b8e8a230fe9da51af98f49edfe0150fe5f2697678bc919364a1540a7a1cb40554c878d20d3eca9c4b1a88d0f6ad5b03bf28ac254007f84c917e61d20707c954701d27da03f1c9fd36322e9ff1072d2230842c5798b26568978d005b5c19e0f669119b1da4bb33a69314ffaa9387f6b9c471df57320b16eee7408355f53e778264203341143895f8c22968315721fd756c6a12d3ca010508b23d7817d3",
+   "says": "a modulus is registered for 20210112._domainkey.gmail.com"
+  },
+  {
+   "id": "mgr-owner",
+   "call": "0x50c18f1e36174e8bc852bc7a240c968ac11fba07",
+   "fn": "owner()(address)",
+   "is": "0xfdac4435e163d98d6acaf2fc428c93356b8b29f9",
+   "says": "the DKIM registry's owner"
+  },
+  {
+   "id": "mgr-owner-live",
+   "nonce": "0xfdac4435e163d98d6acaf2fc428c93356b8b29f9",
+   "min": 23,
+   "says": "the registry owner has sent 23 transactions"
+  },
+  {
+   "id": "mgr-owner-eoa",
+   "code": "0xfdac4435e163d98d6acaf2fc428c93356b8b29f9",
+   "is": "empty",
+   "says": "the registry owner is a key, not a contract"
+  },
+  {
+   "id": "mgr-setter",
+   "source": "0x50c18f1e36174e8bc852bc7a240c968ac11fba07",
+   "file": "contracts/core/DKIMManager.sol",
+   "lines": [
+    12,
+    13
+   ],
+   "has": "function upgradeDKIM(bytes memory name, bytes memory _dkim) public onlyOwner {",
+   "says": "the owner can set or empty any modulus"
+  },
+  {
+   "id": "upgrade-admin",
+   "source": "0x8e6b88e156f00dbbc92032dbb3b99c430f0623f7",
+   "file": "contracts/core/CrescentWalletProxy.sol",
+   "lines": [
+    33,
+    35
+   ],
+   "has": "require(msg.sender == _getAdmin());",
+   "says": "upgradeDelegate only answers the admin (the EntryPoint)"
+  },
+  {
+   "id": "ep-exec",
+   "source": "0xdd6c867f9267977fea8d33e375190f2044cb346e",
+   "file": "contracts/EntryPoint.sol",
+   "line": 160,
+   "has": "address(op.getSender()).call{gas : op.callGas}(op.callData);",
+   "says": "the EntryPoint executes the validated op's callData on the wallet"
+  },
+  {
+   "id": "eth-zero",
+   "call": "0xcA11bde05977b3631167028862bE2a173976CA11",
+   "fn": "getEthBalance(address)(uint256)",
+   "args": [
+    "0x8e6b88e156f00dbbc92032dbb3b99c430f0623f7"
+   ],
+   "is": "0",
+   "says": "the wallet holds no ETH"
+  },
+  {
+   "id": "deposit-zero",
+   "call": "0x8e6b88e156f00dbbc92032dbb3b99c430f0623f7",
+   "fn": "getDeposit()(uint256)",
+   "is": "0",
+   "says": "the wallet has no EntryPoint deposit"
+  }
+ ]
+}
