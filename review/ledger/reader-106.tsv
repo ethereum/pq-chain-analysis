@@ -557,3 +557,39 @@ at	key	who	step	outcome	detail
 2026-12-15T02:19:36Z	signed-shortcut-lost|0xe76227d70b8aa5b35a06e509030d398e4ff51e65	reader-106	file	kept	findings/taxtoken-e76227d7-signed-shortcut-lost.md
 2026-12-15T02:19:36Z	signed-shortcut-lost|0xf0ca5b85fcfb6b06c9c02f7b1a5b84550956ab77	reader-106	file	moved	findings/contract-f0ca5b85-fixed-signer.md
 2026-12-15T02:20:39Z	signed-shortcut-lost|0xf3c45f36f1b5f264dd0b72e0ac8d3a51d0c1c25e	reader-106	file	kept	findings/diveth-f3c45f36-signed-shortcut-lost.md
+2026-12-15T02:21:16Z	signed-shortcut-lost|0xf5ae5851288365cab81283716575ea6685fd0545	a-f5ae5851	author	not-affected	not-affected
+2026-12-15T02:23:48Z	signed-shortcut-lost|0xf46d2efa0757a17862fee9a8d7ea6dd15f046bbb	a-f46d2efa	author	not-affected	not-affected
+2026-12-15T02:24:36Z	signed-shortcut-lost|0xf89da81a58bc0e6db8d03dc656716d177a0176f8	reader-106	take		
+2026-12-15T02:26:13Z	signed-shortcut-lost|0xf5ae5851288365cab81283716575ea6685fd0545	r-f5ae5851	refuter	agree	
+2026-12-15T02:28:41Z	signed-shortcut-lost|0xf89da81a58bc0e6db8d03dc656716d177a0176f8	a-f89da81a	author	finding	candidate INFORMATIONAL PQ-19 as contract-f89da81a-signed-shortcut-lost
+2026-12-15T02:30:19Z	signed-shortcut-lost|0xf46d2efa0757a17862fee9a8d7ea6dd15f046bbb	r-f46d2efa	refuter	agree	
+2026-12-15T02:31:58Z	signed-shortcut-lost|0xf5ae5851288365cab81283716575ea6685fd0545	r2-f5ae5851	refuter	agree	
+2026-12-15T02:33:47Z	signed-shortcut-lost|0xf89da81a58bc0e6db8d03dc656716d177a0176f8	r-f89da81a	refuter	agree	
+2026-12-15T02:36:18Z	signed-shortcut-lost|0xf46d2efa0757a17862fee9a8d7ea6dd15f046bbb	r2-f46d2efa	refuter	disagree	disproof: the outcome (nobody holds or can get the pool token) holds, but a totalSupply of 0 does not show it here because no code ever writes that slot; the disproof should rest on the creation code, which writes no balance and emits no Transfer, and on transfer and transferFrom only moving balances, and say that this is a reading of unverified bytecode with the initialize, mint, burn, skim and sync calls checked
+2026-12-15T02:36:39Z	signed-shortcut-lost|0xf5ae5851288365cab81283716575ea6685fd0545	reader-106	reader	removed	Not affected: AaveSaverReceiver recovers no signature (no ecrecover call, no DFSProxy callProxy selector, no ERC-1271); two refuters agree.
+2026-12-15T02:36:39Z	signed-shortcut-lost|0xf89da81a58bc0e6db8d03dc656716d177a0176f8	reader-106	reader	kept	Refuter agrees: ECDSA-only permit, dormant while two contracts hold the supply, reopens for any key that receives tokens; direct approve remains. PQ-19 INFORMATIONAL.
+2026-12-15T02:37:29Z	signed-shortcut-lost|0xf46d2efa0757a17862fee9a8d7ea6dd15f046bbb	reader-106	author	not-affected	not-affected
+2026-12-15T02:37:49Z	sender-gas-limits|0xbee3211ab312a8d065c4fef0247448e17a8da000	reader-106	take		
+2026-12-15T02:37:49Z	signed-shortcut-lost|0xfc1bbe75c631175c43c6864b61c176a243fd8863	reader-106	take		
+2026-12-15T02:37:49Z	signed-shortcut-lost|0xfc85db895e070017ab9c84cb65b911d56b729ee9	reader-106	take		
+2026-12-15T02:41:57Z	signed-shortcut-lost|0xf46d2efa0757a17862fee9a8d7ea6dd15f046bbb	r2-f46d2efa	refuter	agree	
+2026-12-15T02:45:39Z	signed-shortcut-lost|0xfc1bbe75c631175c43c6864b61c176a243fd8863	a-fc1bbe75	author	finding	candidate INFORMATIONAL PQ-19 as contract-fc1bbe75-signed-shortcut-lost
+2026-12-15T02:47:39Z	sender-gas-limits|0xbee3211ab312a8d065c4fef0247448e17a8da000	a-bee3211a	author	finding	confirmed LOW PQ-18 as contract-bee3211a-sender-gas-limits
+2026-12-15T02:47:55Z	signed-shortcut-lost|0xf46d2efa0757a17862fee9a8d7ea6dd15f046bbb	reader-106	reader	removed	Not affected: nobody holds or can get the pool token its permit signs for (no mint at creation, supply-related functions leave supply at 0, transfers only move existing balances); two refuters agree.
+2026-12-15T02:51:46Z	sender-gas-limits|0xbee3211ab312a8d065c4fef0247448e17a8da000	r-bee3211a	refuter	agree	
+2026-12-15T02:52:28Z	signed-shortcut-lost|0xfc1bbe75c631175c43c6864b61c176a243fd8863	r-fc1bbe75	refuter	disagree	what-3: 'anyone can reopen it by adding liquidity' omits that the slot-5 owner 0x9bac1cd658b6c1f2680bbdf5a8f3e36d5e045618 (live 7702-delegated EOA) can call initialize at any time to repoint token0/token1, which stops mint; the card should say mint stays open only while that owner does not repoint the tokens; facts: upgradeable should be config-only with admin 0x9bac1cd658b6c1f2680bbdf5a8f3e36d5e045618 (initialize succeeds from it, FORBIDDEN from others), backed by a check naming upgradeable and
+2026-12-15T02:52:53Z	signed-shortcut-lost|0xfc85db895e070017ab9c84cb65b911d56b729ee9	a-fc85db89	author	finding	candidate INFORMATIONAL PQ-19 as contract-fc85db89-signed-shortcut-lost
+2026-12-15T02:53:15Z	sender-gas-limits|0xbee3211ab312a8d065c4fef0247448e17a8da000	reader-106	reader	kept	Refuter agrees: the replay record shows the transaction fails under EIP-8151 at its own gas limit and passes with 300,000 more; the recovery gets all remaining gas, so the sender's gas limit is the cause. PQ-18 LOW.
+2026-12-15T02:55:13Z	signed-shortcut-lost|0xfc1bbe75c631175c43c6864b61c176a243fd8863	reader-106	author	finding	candidate INFORMATIONAL PQ-19 as contract-fc1bbe75-signed-shortcut-lost
+2026-12-15T02:57:44Z	signed-shortcut-lost|0xfc85db895e070017ab9c84cb65b911d56b729ee9	r-fc85db89	refuter	agree	
+2026-12-15T02:58:04Z	signed-shortcut-lost|0xfc1bbe75c631175c43c6864b61c176a243fd8863	reader-106	reader	kept	Refuter's objections applied: the stored admin can repoint the tokens through initialize and stop mint, now stated, and the contract is config-only with that admin. ECDSA-only permit, dormant path, direct approve remains; PQ-19 INFORMATIONAL.
+2026-12-15T02:58:05Z	signed-shortcut-lost|0xfc85db895e070017ab9c84cb65b911d56b729ee9	reader-106	reader	kept	Refuter agrees: ECDSA-only permit, live path with no pause, direct approve remains; PQ-19 INFORMATIONAL.
+2026-12-15T02:59:27Z	signed-shortcut-lost|0xfc1bbe75c631175c43c6864b61c176a243fd8863	reader-106	reopen		Verifier note: the factory check's says misdescribed what it returns; correcting.
+2026-12-15T02:59:31Z	signed-shortcut-lost|0xfc1bbe75c631175c43c6864b61c176a243fd8863	reader-106	author	finding	candidate INFORMATIONAL PQ-19 as contract-fc1bbe75-signed-shortcut-lost
+2026-12-15T02:59:32Z	signed-shortcut-lost|0xfc1bbe75c631175c43c6864b61c176a243fd8863	reader-106	reader	kept	Refuter's objections applied: the stored admin can repoint the tokens through initialize and stop mint, now stated, and the contract is config-only with that admin. ECDSA-only permit, dormant path, direct approve remains; PQ-19 INFORMATIONAL.
+2026-12-15T03:01:15Z	sender-gas-limits|0xbee3211ab312a8d065c4fef0247448e17a8da000	reader-106	file	kept	findings/contract-bee3211a-sender-gas-limits.md
+2026-12-15T03:01:15Z	signed-shortcut-lost|0xf46d2efa0757a17862fee9a8d7ea6dd15f046bbb	reader-106	file	removed	findings/f46d2efa-signed-shortcut-lost.md
+2026-12-15T03:01:15Z	signed-shortcut-lost|0xf5ae5851288365cab81283716575ea6685fd0545	reader-106	file	removed	
+2026-12-15T03:01:15Z	signed-shortcut-lost|0xf89da81a58bc0e6db8d03dc656716d177a0176f8	reader-106	file	kept	findings/contract-f89da81a-signed-shortcut-lost.md
+2026-12-15T03:01:15Z	signed-shortcut-lost|0xfc1bbe75c631175c43c6864b61c176a243fd8863	reader-106	file	kept	findings/contract-fc1bbe75-signed-shortcut-lost.md
+2026-12-15T03:01:15Z	signed-shortcut-lost|0xfc85db895e070017ab9c84cb65b911d56b729ee9	reader-106	file	kept	findings/contract-fc85db89-signed-shortcut-lost.md
