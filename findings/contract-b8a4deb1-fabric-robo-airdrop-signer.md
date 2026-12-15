@@ -1,11 +1,11 @@
 ---
 id: contract-b8a4deb1-fabric-robo-airdrop-signer
 format: 2
-title: Fabric ROBO airdrop trusts an ECDSA signer key a quantum attacker could recover
+title: Token airdrop trusts one ECDSA signer key to approve every claim
 status: candidate
 severity: LOW
-justification: Claims rely on one ECDSA signer key; LOW as it held 0 ROBO and is dormant; Fabric Protocol can
-  rotate the signer.
+justification: A forged signer key pays out any of its token sent here; it holds none now, and its owner can close
+  the path.
 category: quantum-exposure
 pattern: PQ-4
 study: top-callers-classification
@@ -13,9 +13,8 @@ as_of: 2026-11-18
 block: 26438999
 contract:
   address: '0xb8a4deb1c30404555ffeaf30e65b24339abbc2d8'
-  project: fabric-protocol
-  code: decompiled
-  code_url: code/0x30cea3e33584cd9572c67c5efc419281ad53c2dbc89aa955e527c65c1698900b.sol
+  code: bytecode
+  code_url: https://etherscan.io/address/0xb8a4deb1c30404555ffeaf30e65b24339abbc2d8#code
   copies: 1
   upgradeable: 'no'
   admin: '0x1e63183fb2123f0674582a5a2d251e72de0bd8bf'
@@ -25,65 +24,144 @@ value:
 activity:
   txs_90d: 0
 impact: funds-loss
-action: Before refunding or reusing it, require the Merkle proof alone or verify a post-quantum signer instead of
-  the ECDSA key.
+action: Keep the token out of this contract, or set its trusted signer to an address whose key nobody holds.
 evidence_level: bytecode
 checks:
-- id: b1
+- id: recover
   bytecode: '0xb8a4deb1c30404555ffeaf30e65b24339abbc2d8'
-  has: 60015afa
-  says: the runtime code calls the ecrecover precompile
+  has: 82805260015afa
+  says: the code calls the ecrecover precompile (address 1) with all remaining gas
   for:
   - evidence-1
   - justification
   - what
-- id: s-claim
-  selector: '0xb8a4deb1c30404555ffeaf30e65b24339abbc2d8'
-  fn: claim(bytes32,uint256,address,bytes32[],bytes)
-  says: the claim function is in the code
+- id: compare
+  bytecode: '0xb8a4deb1c30404555ffeaf30e65b24339abbc2d8'
+  has: 5b8580600154169116036106d557
+  says: the recovered address is compared with the address in storage slot 1 and the claim jumps to a revert when
+    they differ
+  for:
+  - evidence-1
+  - justification
+  - what
+- id: reject
+  bytecode: '0xb8a4deb1c30404555ffeaf30e65b24339abbc2d8'
+  has: 5b8587517f8baa579f
+  says: the mismatch branch reverts with InvalidSignature()
+  for:
+  - evidence-1
+- id: no-1271
+  bytecode: '0xb8a4deb1c30404555ffeaf30e65b24339abbc2d8'
+  has: 1626ba7e
+  absent: true
+  says: the code never asks a signer through ERC-1271
+  for:
+  - evidence-1
+- id: no-1271-shifted
+  bytecode: '0xb8a4deb1c30404555ffeaf30e65b24339abbc2d8'
+  has: 0b135d3f
+  absent: true
+  says: nor through the shifted form of the ERC-1271 selector
+  for:
+  - evidence-1
+- id: message
+  bytecode: '0xb8a4deb1c30404555ffeaf30e65b24339abbc2d8'
+  has: 3360601b81528560348401528c60548401527fffffffffffffffffffffffffffffffffffffffff0000000000000000000000008960601b166074840152466088840152
+  says: the signed message packs the caller, two numbers, the recipient and the chain id
+  for:
+  - what
+- id: root
+  bytecode: '0xb8a4deb1c30404555ffeaf30e65b24339abbc2d8'
+  has: 7ff44be381119d4505a0a8d929f8fdfe6b6362922485ced85f278889ea8734f30e
+  says: the Merkle root is a constant in the code
+  for:
+  - what
+- id: leaf
+  bytecode: '0xb8a4deb1c30404555ffeaf30e65b24339abbc2d8'
+  has: 3582526024358782015286815261051d
+  says: the leaf is abi.encode of the first two calldata words only, hashed in the code the claim shares; the caller
+    is not in it
+  for:
+  - what
+- id: claimed-by-caller
+  bytecode: '0xb8a4deb1c30404555ffeaf30e65b24339abbc2d8'
+  has: 335f5260209d8e5260ff8a5f20541661072957
+  says: the already-claimed flag is read from mapping slot 2 keyed by the caller
+  for:
+  - what
+- id: token-transfer
+  bytecode: '0xb8a4deb1c30404555ffeaf30e65b24339abbc2d8'
+  has: 7f00000000000000000000000032b4d049fe4c888d2b92eecaf729f44df6b1f36e165af1
+  says: the claim calls transfer on the token fixed in the code
+  for:
+  - justification
+  - what
+- id: setter
+  bytecode: '0xb8a4deb1c30404555ffeaf30e65b24339abbc2d8'
+  has: 610eb8565b73ffffffffffffffffffffffffffffffffffffffff80921692831561085d575050600154827fffffffffffffffffffffffff0000000000000000000000000000000000000000821617600155
+  says: updateTrustedSigner passes the owner check and writes a nonzero address into slot 1
   for:
   - action
-  - evidence-1
+  - evidence-2
   - justification
-  - what
-- id: s-signer
-  selector: '0xb8a4deb1c30404555ffeaf30e65b24339abbc2d8'
-  fn: trustedSigner()
-  says: the code exposes a trusted signer address
+- id: only-owner
+  bytecode: '0xb8a4deb1c30404555ffeaf30e65b24339abbc2d8'
+  has: 5b73ffffffffffffffffffffffffffffffffffffffff5f54163303610ed857
+  says: the owner check compares the caller with storage slot 0
   for:
   - evidence-2
-  - what
-- id: s-update
+- id: sel-setter
   selector: '0xb8a4deb1c30404555ffeaf30e65b24339abbc2d8'
   fn: updateTrustedSigner(address)
-  says: the code has a function to replace the signer
+  says: the code exposes updateTrustedSigner
+  for:
+  - evidence-2
+- id: sel-withdraw
+  selector: '0xb8a4deb1c30404555ffeaf30e65b24339abbc2d8'
+  fn: withdrawRemainingTokens(address)
+  says: the code exposes withdrawRemainingTokens
+  for:
+  - evidence-2
+- id: sel-emergency
+  selector: '0xb8a4deb1c30404555ffeaf30e65b24339abbc2d8'
+  fn: emergencyWithdraw(address,address)
+  says: the code exposes emergencyWithdraw for any token
+  for:
+  - evidence-2
+- id: signer
+  call: '0xb8a4deb1c30404555ffeaf30e65b24339abbc2d8'
+  fn: trustedSigner()(address)
+  is: '0x10f0ccfdcf78a4cbbe7580e0427c23b7c8abcf19'
+  says: the stored signer at the block
+  for:
+  - what
+- id: signer-code
+  code: '0x10f0ccfdcf78a4cbbe7580e0427c23b7c8abcf19'
+  is: empty
+  says: the signer account has no code, so its key signs claims today
+  for:
+  - what
+- id: owner
+  call: '0xb8a4deb1c30404555ffeaf30e65b24339abbc2d8'
+  fn: owner()(address)
+  is: '0x1e63183fb2123f0674582a5a2d251e72de0bd8bf'
+  says: the owner at the block, who can replace the signer and withdraw tokens
   for:
   - action
-  - evidence-3
+  - evidence-2
   - justification
-- id: held-robo
+- id: balance
   call: '0x32b4d049fe4c888d2b92eecaf729f44df6b1f36e'
   fn: balanceOf(address)(uint256)
   args:
   - '0xb8a4deb1c30404555ffeaf30e65b24339abbc2d8'
   is: 0
-  says: The contract holds 0 ROBO at the block
+  says: the contract holds none of the token the claim pays, so a claim's transfer cannot pay at the block
   for:
-  - what
+  - action
+  - evidence-2
   - justification
-  - notes
-- id: s-withdraw
-  selector: '0xb8a4deb1c30404555ffeaf30e65b24339abbc2d8'
-  fn: withdrawRemainingTokens(address)
-  says: the code has an owner-gated function that sends out its ROBO
-  for:
-  - notes
-- id: s-emergency
-  selector: '0xb8a4deb1c30404555ffeaf30e65b24339abbc2d8'
-  fn: emergencyWithdraw(address,address)
-  says: the code has an owner-gated function that sends out any token
-  for:
-  - notes
+  - what
 sources:
 - study: top-callers-classification
   who: hand classification (Claude Opus agents reading verified source and bytecode)
@@ -98,38 +176,52 @@ sources:
   verdict: confirmed
   rating: LOW
 reviews:
-- who: "CPerezz:01a257fe, Claude (Anthropic)"
-  date: 2026-12-11
+- who: r-b8a4deb1, the row's refuter
+  date: 2026-12-14
   by: ai-assisted
   verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: claim (0x877634db), trustedSigner and owner-only updateTrustedSigner are in the code (checks b1, s-claim, s-signer, s-update ok); balanceOf is 0 ROBO and the card limits it ('other tokens not read')."
-  claims: "fe30c271faf68deec0cce3408cfd9a19c3fc363742f007121f8aa7065b3cc389"
+  note: agree, no objection (the card was edited after this answer)
+- who: reader-103, the reader who settled the row
+  date: 2026-12-14
+  by: ai-assisted
+  verdict: confirmed
+  rating: LOW
+  note: 'kept: Kept at LOW PQ-4 (candidate): Airdrop claims trust one signer key the owner can replace; dormant
+    at the block (the contract holds 0 of its token). The refuter agreed; after its answer (kept as refute-before-edit.json)
+    the row''s issue was set to the existing card''s id so it files over the first-study candidate at the same block;
+    the card check accepted.'
+- who: "reader-103"
+  date: 2026-12-14
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Bytecode checks show ecrecover against slot-1 signer with no ERC-1271, owner-only setter; node reads give an EOA signer and 0 token balance, so the path is dormant as stated"
+  claims: "46d291cd22d68a75f53ac7d4d33bba3addb46dfbecd0c5077f753848f6f55e61"
 related: []
 ---
 
 ## What happens
 
-This contract pays out ROBO airdrop claims and checks a signature from a trusted signer key with ecrecover. A quantum attacker who recovers that key could co-sign claims, but the contract held 0 ROBO at the block, so there is nothing to claim; other tokens were not read.
+This contract pays out a token airdrop: a claim needs a Merkle proof against a fixed list and an ECDSA signature from one stored signer key. A quantum attacker who forges that key could pay out all of the token it holds; it holds none at the block, so claims are dormant until some is sent.
 
 ## Evidence
 
-- [claim](https://etherscan.io/address/0xb8a4deb1c30404555ffeaf30e65b24339abbc2d8#code) is in the code, and the code calls the ecrecover precompile.
-- [trustedSigner](https://etherscan.io/address/0xb8a4deb1c30404555ffeaf30e65b24339abbc2d8#code) holds the single key whose signatures claims are checked against.
-- [updateTrustedSigner](https://etherscan.io/address/0xb8a4deb1c30404555ffeaf30e65b24339abbc2d8#code) lets the owner replace the signer.
+- The [code](https://etherscan.io/address/0xb8a4deb1c30404555ffeaf30e65b24339abbc2d8#code) (unverified) recovers the claim signature with ECDSA, requires the stored signer, and has no ERC-1271 path.
+- It holds 0 of the [token](https://etherscan.io/token/0x32b4d049fe4c888d2b92eecaf729f44df6b1f36e?a=0xb8a4deb1c30404555ffeaf30e65b24339abbc2d8) it pays; the owner can replace the signer and withdraw.
 
 ## Reviewer notes
 
 ### Mechanism
 
-Unverified bytecode. claim(bytes32,uint256,address,bytes32[],bytes) (0x877634db) checks a Merkle proof against merkleRoot(), hashes an "\x19Ethereum Signed Message:\n32"-prefixed message and recovers the signer with a staticcall to precompile 0x01 (bytes 60015afa at offset 4288). It compares the result with trustedSigner(), then transfers token() (ROBO) to the claimant. updateTrustedSigner(address) is owner-only; the owner is a 3-of-5 Safe. Besides the signer, the owner can also move tokens out: withdrawRemainingTokens(address) sends the contract's ROBO and emergencyWithdraw(address,address) any token (decompiled: both require the caller to equal owner()). Kev reads a ROBO balance of 0, no allowance from the Safe or deployer, and no ETH; the rest was withdrawn to the owner Safe. Other tokens were not read. The fix is a new deployment with a new signer or the Merkle proof alone. Without source, whether claim requires both the proof and the signature is not established.
+The claim function (selector 0x877634db; args: a number, an amount, a recipient, a proof, a signature) takes a reentrancy lock, requires a nonzero recipient and that the caller has not claimed, then hashes abi.encodePacked(caller, number, amount, recipient, chainid) with the eth_sign prefix, recovers it with ECDSA (65-byte signatures, low s) through the precompile and reverts with InvalidSignature unless it equals slot 1 (trustedSigner). The Merkle leaf is keccak256(abi.encode(number, amount)), checked against a root fixed in the code; the caller is not in the leaf and claimed is keyed by caller. It then marks the caller, transfers the amount of the token fixed in the code to the recipient, and emits Claimed. updateTrustedSigner (owner only, nonzero) replaces slot 1; withdrawRemainingTokens and emergencyWithdraw (owner only) send a token balance out. No pause, deadline or cap: the token balance is the only limit.
 
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999.
-- Ruled out: Nothing to drain: ROBO balance is zero and no allowance lets the contract pull more (per kev's reads).
-- Ruled out: Not upgradeable; only the signer is configurable.
+- Ruled out: an ERC-1271 path for a signer with real code: neither 0x1626ba7e nor its shifted form is in the code.
+- Ruled out: a proxy: the code has no delegatecall and the address runs it itself, with its own owner and signer set.
+- Ruled out: under EIP-8151, claims would also stop if the signer key holder moved to real code (an EIP-7702 delegation keeps working); that is a migration notice, not this card.
 
 ### History
 
 - 2026-11-04: reported by study top-callers-classification.
-- 2026-11-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-14: reviewed again and rewritten from checks that were re-run.
