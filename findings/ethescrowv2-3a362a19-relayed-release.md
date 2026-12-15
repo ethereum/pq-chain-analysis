@@ -2,7 +2,7 @@
 id: ethescrowv2-3a362a19-relayed-release
 format: 2
 title: A forged seller signature pays this ETH escrow out to the buyer
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: Relayed releases trust ecrecover alone; the contract is fixed, but the operator can route new trades to
   a replacement.
@@ -88,12 +88,79 @@ checks:
   says: the seller funds the escrow with ether when the trade opens
   for:
   - whose
+- id: pause-guard
+  source: '0x3a362a1966ff5aab35298e1565bda2c9fb124e41'
+  file: contracts/ETHEscrowV2.sol
+  line: 225
+  has: 'if (pauseSettlement) revert PausedSettlement();'
+  says: relay stops while settlement is paused
+  for:
+  - notes
+- id: pause-setter
+  source: '0x3a362a1966ff5aab35298e1565bda2c9fb124e41'
+  file: contracts/ETHEscrowV2.sol
+  line: 404
+  has: 'function setPauseSettlement(bool p) external onlyOwner {'
+  says: only the owner pauses settlement
+  for:
+  - notes
+- id: pause-off
+  call: '0x3a362a1966ff5aab35298e1565bda2c9fb124e41'
+  fn: pauseSettlement()(bool)
+  is: false
+  says: settlement is not paused at the block
+  for:
+  - notes
+- id: stuck-delay
+  source: '0x3a362a1966ff5aab35298e1565bda2c9fb124e41'
+  file: contracts/ETHEscrowV2.sol
+  line: 346
+  has: 'if (block.timestamp < e.fundedAt + stuckDelaySeconds) revert StuckNotReady();'
+  says: the owner can claim an escrow only after its stuck delay
+  for:
+  - notes
+- id: stuck-days
+  call: '0x3a362a1966ff5aab35298e1565bda2c9fb124e41'
+  fn: stuckDelaySeconds()(uint256)
+  is: 15552000
+  says: the stuck delay is 180 days
+  for:
+  - notes
+- id: held-eth
+  call: '0xca11bde05977b3631167028862be2a173976ca11'
+  fn: getEthBalance(address)(uint256)
+  args:
+  - '0x3a362a1966ff5aab35298e1565bda2c9fb124e41'
+  is: '14849266190000000000'
+  says: the escrow's ether balance at the block
+  for:
+  - evidence-3
+- id: no-upgrade
+  selector: '0x3a362a1966ff5aab35298e1565bda2c9fb124e41'
+  fn: upgradeTo(address)
+  absent: true
+  says: the escrow has no upgrade function, so a fix is a new escrow
+  for:
+  - action
+- id: no-upgrade-call
+  selector: '0x3a362a1966ff5aab35298e1565bda2c9fb124e41'
+  fn: upgradeToAndCall(address,bytes)
+  absent: true
+  says: nor an upgrade-and-call function
+  for:
+  - action
 sources:
 - who: "skylenet:T-01a27920-caf1-757b-8283-e4c749a5da78"
   date: 2026-12-15
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-15
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: relay recovers the instruction signer with ECDSA only and, for the seller's RELEASE_ESCROW, pays the escrowed ether to the buyer. The other guards are the signer-chosen deadline and gas cap, the used-signature flag, the escrow being active, and the owner's settlement pause, which is off. A dispute does not block a release. The ether balance is read at the block. The contract has no upgrade function, so PQ-1 MEDIUM fits. The PQ-16/17/19 cards here are migration notices, not this forgery issue."
+  claims: "f92e7e1273f5d3c6f4065607252818ffbedb541702bc1f0ae46ce624ce8e0f7b"
 related:
 - ethescrowv2-3a362a19-signed-shortcut-lost
 - localcoinswapv2escrow-3bae89b2-relayer-signer
@@ -123,7 +190,10 @@ relay (contracts/ETHEscrowV2.sol, line 212) builds the trade hash from tradeID, 
 - Read: 22 verified source files from Sourcify; the lines above are from contracts/ETHEscrowV2.sol as verified.
 - Not read here: how many trades are open at the block, and whether the trade's buyer is the only party that can submit the relay (it is permissionless).
 
+- Guards on the relayed release (read at the block): a deadline and a gas-price cap the signer chooses, a used-signature flag, the escrow being active, and the owner's settlement pause, which is off and would stop every settlement, not only forged ones. A dispute does not block a release, and the owner's claimStuck reaches an escrow only after 180 days.
+
 ### History
 
 - 2026-12-15: scaffolded by tools/new_finding.py at block 26630000.
 - 2026-12-15: filed as a candidate by skylenet's agent, from the prediction-market and escrow-arbitration discover pass (#2837).
+- 2026-12-15: checked and confirmed by parithosh:01a257b2-46d3 (#2867), with the release path's guards added to the notes.
