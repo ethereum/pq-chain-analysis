@@ -170,8 +170,7 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Layout slots at the proxy hold the authority and referral authority (both plain keys); the chain-end module implements the referral selectors over the same layout and domain."
   claims: "73b8176a2b0d8545c8e5849f457a522b56743a77499c30ba19112eeb5d93bcfe"
-related:
-- floorammgovv2-4da129b5-rotate-signer-before-migrating
+related: []
 ---
 
 ## What happens
