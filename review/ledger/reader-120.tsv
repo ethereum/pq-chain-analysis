@@ -592,3 +592,90 @@ at	key	who	step	outcome	detail
 2026-12-15T21:27:14Z	signed-shortcut-lost|0x8e516a4357d217405313e40b18357b82bb460917	reader-120	file	removed	findings/governorbravodelegate-8e516a43-signed-shortcut-lost.md
 2026-12-15T21:27:14Z	signed-shortcut-lost|0x8f04b93bc4902bbbfe4981704d6007c32fc7f86e	reader-120	file	re-rated	findings/beyondfaces-8f04b93b-signed-shortcut-lost.md
 2026-12-15T21:27:14Z	signed-shortcut-lost|0x8f2d57550be166ba2583d0d81d99b47463687fb5	reader-120	file	re-rated	findings/wisqo-8f2d5755-signed-shortcut-lost.md
+2026-12-15T22:07:04Z	signed-shortcut-lost|0x20f780a973856b93f63670377900c1d2a50a77c4	reader-120	take		
+2026-12-15T22:07:04Z	signed-shortcut-lost|0x3fc8e6024d84e3f24a3b413de14c8bb0119770aa	reader-120	take		
+2026-12-15T22:07:04Z	signed-shortcut-lost|0x6a1de3d20b9e9dd7a97f03a22a1d709f527aebc6	reader-120	take		
+2026-12-15T22:07:04Z	signed-shortcut-lost|0x8e870d67f660d95d5be530380d0ec0bd388289e1	reader-120	take		
+2026-12-15T22:07:04Z	signed-shortcut-lost|0x92d7fdd4c4a8bf8441e0bd36bf4511b77babf1a4	reader-120	take		
+2026-12-15T22:07:04Z	signed-shortcut-lost|0x9ec33c87a2dd63cfc744b64bcde2822d67f9cdaa	reader-120	take		
+2026-12-15T22:07:04Z	signed-shortcut-lost|0xb4e008a61b5a7a7d0e1aebd639f704d24821bb2f	reader-120	take		
+2026-12-15T22:07:04Z	signed-shortcut-lost|0xb7c00000bcdeef966b20b3d884b98e64d2b06b4f	reader-120	take		
+2026-12-15T22:07:04Z	signed-shortcut-lost|0xc05712f3037de545661ca8c373e954cd691000a5	reader-120	take		
+2026-12-15T22:07:04Z	signed-shortcut-lost|0xc19cf84de96bec5bfe0c89de278ddc1f47d5e40c	reader-120	take		
+2026-12-15T22:07:04Z	signed-shortcut-lost|0xc8c8871e3afd9e069479ca25040c29715aced9a1	reader-120	take		
+2026-12-15T22:07:04Z	signed-shortcut-lost|0xd0934c1964249d85e898ace619cfbd7bdbe6b38b	reader-120	take		
+2026-12-15T22:07:04Z	signed-shortcut-lost|0xdaa79260e7dcbee9c581b2a1f18dff64902853ae	reader-120	take		
+2026-12-15T22:07:04Z	signed-shortcut-lost|0xed4ed7c8358d6c72a43cbe633dabef22695a4430	reader-120	take		
+2026-12-15T22:07:04Z	signed-shortcut-lost|0xf54b7461161b5b0e6a2fd4ef7168269d817e335e	reader-120	take		
+2026-12-15T22:12:01Z	signed-shortcut-lost|0xd0934c1964249d85e898ace619cfbd7bdbe6b38b	a-d0934c19	author	finding	confirmed INFORMATIONAL PQ-19 as poolv2-d0934c19-signed-shortcut-lost
+2026-12-15T22:13:44Z	signed-shortcut-lost|0xc19cf84de96bec5bfe0c89de278ddc1f47d5e40c	a-c19cf84d	author	finding	candidate INFORMATIONAL PQ-19 as contract-c19cf84d-signed-shortcut-lost
+2026-12-15T22:15:43Z	signed-shortcut-lost|0xf54b7461161b5b0e6a2fd4ef7168269d817e335e	a-f54b7461	author	finding	candidate INFORMATIONAL PQ-19 as contract-f54b7461-signed-shortcut-lost
+2026-12-15T22:18:15Z	signed-shortcut-lost|0xd0934c1964249d85e898ace619cfbd7bdbe6b38b	r-d0934c19	refuter	agree	
+2026-12-15T22:18:33Z	signed-shortcut-lost|0xdaa79260e7dcbee9c581b2a1f18dff64902853ae	a-daa79260	author	finding	confirmed INFORMATIONAL PQ-19 as lextoken-daa79260-signed-shortcut-lost
+2026-12-15T22:18:43Z	signed-shortcut-lost|0xc19cf84de96bec5bfe0c89de278ddc1f47d5e40c	r-c19cf84d	refuter	agree	
+2026-12-15T22:18:49Z	signed-shortcut-lost|0xf54b7461161b5b0e6a2fd4ef7168269d817e335e	r-f54b7461	refuter	agree	
+2026-12-15T22:19:19Z	signed-shortcut-lost|0xd0934c1964249d85e898ace619cfbd7bdbe6b38b	reader-120	reader	kept	Added row: Toki USDC Pool proxy (lpUSDC, supply 846,975,371), running the sunset PoolV2 0x4e85c5b4: permit accepts only the holder's ECDSA signature (no ERC-1271); approve stays open; the sunset disables only bridge functions. PQ-19 INFORMATIONAL. Refuter agrees; no corrections.
+2026-12-15T22:19:20Z	signed-shortcut-lost|0xc19cf84de96bec5bfe0c89de278ddc1f47d5e40c	reader-120	reader	kept	Added row: USDU proxy (supply 25e18) running the unverified implementation 0x79bfcbde: ERC-2612 permit via the ecrecover precompile only (no ERC-1271, all gas), shown by test calls; approve stays open. PQ-19 INFORMATIONAL, a candidate (bytecode evidence). Refuter agrees; no corrections.
+2026-12-15T22:19:22Z	signed-shortcut-lost|0xf54b7461161b5b0e6a2fd4ef7168269d817e335e	reader-120	reader	kept	Added row: Mock USDT proxy (supply 1e12) running the unverified implementation 0x76630618: both permit forms accept only an ECDSA signer equal to the owner (no ERC-1271), shown by test calls; approve stays open. PQ-19 INFORMATIONAL, a candidate (bytecode evidence). Refuter agrees; no corrections.
+2026-12-15T22:21:21Z	signed-shortcut-lost|0xdaa79260e7dcbee9c581b2a1f18dff64902853ae	r-daa79260	refuter	agree	
+2026-12-15T22:21:45Z	signed-shortcut-lost|0xed4ed7c8358d6c72a43cbe633dabef22695a4430	a-ed4ed7c8	author	finding	candidate INFORMATIONAL PQ-19 as contract-ed4ed7c8-signed-shortcut-lost
+2026-12-15T22:22:55Z	signed-shortcut-lost|0x8e870d67f660d95d5be530380d0ec0bd388289e1	a-8e870d67	author	not-affected	not-affected
+2026-12-15T22:23:28Z	signed-shortcut-lost|0x3fc8e6024d84e3f24a3b413de14c8bb0119770aa	a-3fc8e602	author	finding	candidate INFORMATIONAL PQ-19 as contract-3fc8e602-signed-shortcut-lost
+2026-12-15T22:23:45Z	signed-shortcut-lost|0xdaa79260e7dcbee9c581b2a1f18dff64902853ae	reader-120	reader	kept	Added row: LexToken clone (1,001 tokens, in use) of template 0x7c830859: permit accepts only a signature recovering to the holder, no ERC-1271 (LexToken.sol 164-165); approve stays open (133-134). PQ-19 INFORMATIONAL. Refuter agrees; no corrections.
+2026-12-15T22:25:25Z	signed-shortcut-lost|0x3fc8e6024d84e3f24a3b413de14c8bb0119770aa	r-3fc8e602	refuter	agree	
+2026-12-15T22:25:43Z	signed-shortcut-lost|0xed4ed7c8358d6c72a43cbe633dabef22695a4430	r-ed4ed7c8	refuter	agree	
+2026-12-15T22:26:32Z	signed-shortcut-lost|0x8e870d67f660d95d5be530380d0ec0bd388289e1	r-8e870d67	refuter	agree	
+2026-12-15T22:28:09Z	signed-shortcut-lost|0x6a1de3d20b9e9dd7a97f03a22a1d709f527aebc6	a-6a1de3d2	author	finding	confirmed INFORMATIONAL PQ-19 as erc2771forwarder-6a1de3d2-signed-shortcut-lost
+2026-12-15T22:28:29Z	signed-shortcut-lost|0x3fc8e6024d84e3f24a3b413de14c8bb0119770aa	reader-120	reader	kept	Added row: NFT DAO Governor Alpha (unverified): castVoteBySig recovers the voter with ecrecover only, all gas, no ERC-1271; castVote counts the caller. PQ-19 INFORMATIONAL, a candidate (bytecode evidence). Refuter agrees; no corrections.
+2026-12-15T22:28:30Z	signed-shortcut-lost|0xed4ed7c8358d6c72a43cbe633dabef22695a4430	reader-120	reader	kept	Added row: Staked ThUSD vault proxy, unverified implementation: permit reverts ERC2612InvalidSigner for another key, no ERC-1271; approve stays open; not paused. PQ-19 INFORMATIONAL, a candidate (bytecode evidence). Refuter agrees; no corrections.
+2026-12-15T22:30:22Z	signed-shortcut-lost|0xb7c00000bcdeef966b20b3d884b98e64d2b06b4f	a-b7c00000	author	finding	confirmed INFORMATIONAL PQ-19 as xbtc-b7c00000-signed-shortcut-lost
+2026-12-15T22:30:31Z	signed-shortcut-lost|0x6a1de3d20b9e9dd7a97f03a22a1d709f527aebc6	r-6a1de3d2	refuter	agree	
+2026-12-15T22:30:43Z	signed-shortcut-lost|0x92d7fdd4c4a8bf8441e0bd36bf4511b77babf1a4	a-92d7fdd4	author	finding	confirmed INFORMATIONAL PQ-19 as roycoliquidityprovidertranche-92d7fdd4-signed-shortcut-lost
+2026-12-15T22:31:20Z	signed-shortcut-lost|0x8e870d67f660d95d5be530380d0ec0bd388289e1	r-8e870d67-2	refuter	agree	
+2026-12-15T22:31:42Z	signed-shortcut-lost|0x8e870d67f660d95d5be530380d0ec0bd388289e1	reader-120	reader	removed	Not affected: USDP proxy runs implementation 0xf459ff5e, whose every signed path (permit, transfer/receive/cancelAuthorization, bytes and v,r,s forms, batch) checks with OpenZeppelin 4.9 SignatureChecker, falling back to the holder's ERC-1271 answer (SignatureChecker.sol 24-29, 43-45; EIP2612.sol 93; EIP3009.sol 336, 378). Stand-in holder code at block 26438999: permit succeeds when it accepts, reverts InvalidSignature when it refuses. Author and two refuters agree.
+2026-12-15T22:31:43Z	signed-shortcut-lost|0x6a1de3d20b9e9dd7a97f03a22a1d709f527aebc6	reader-120	reader	kept	Added row: ERC2771Forwarder accepts only a signer equal to request.from (line 207), no ERC-1271; trusted by DistributorAA 0xe9a2bcf5, which is also callable directly (tx 0x2ce1645c). PQ-19 INFORMATIONAL. Refuter agrees; no corrections.
+2026-12-15T22:33:34Z	signed-shortcut-lost|0xb4e008a61b5a7a7d0e1aebd639f704d24821bb2f	a-b4e008a6	author	finding	confirmed INFORMATIONAL PQ-19 as dreusd-b4e008a6-signed-shortcut-lost
+2026-12-15T22:33:34Z	signed-shortcut-lost|0xc05712f3037de545661ca8c373e954cd691000a5	a-c05712f3	author	finding	confirmed INFORMATIONAL PQ-19 as tauknchf-c05712f3-signed-shortcut-lost
+2026-12-15T22:33:42Z	signed-shortcut-lost|0x92d7fdd4c4a8bf8441e0bd36bf4511b77babf1a4	r-92d7fdd4	refuter	agree	
+2026-12-15T22:33:50Z	signed-shortcut-lost|0xb7c00000bcdeef966b20b3d884b98e64d2b06b4f	r-b7c00000	refuter	agree	
+2026-12-15T22:34:18Z	signed-shortcut-lost|0xb7c00000bcdeef966b20b3d884b98e64d2b06b4f	reader-120	reader	kept	Added row: xBTC proxy: permit checks only deadline, nonce and an ECDSA signer equal to the owner, no ERC-1271; approve stays open; supply 0, not paused. PQ-19 INFORMATIONAL. Refuter agrees; no corrections.
+2026-12-15T22:34:19Z	signed-shortcut-lost|0x92d7fdd4c4a8bf8441e0bd36bf4511b77babf1a4	reader-120	reader	kept	Added row: Royco liquidity provider tranche proxy: permit ECDSA only, no isValidSignature; approve needs no signature or kernel check; 0 shares in supply. PQ-19 INFORMATIONAL. Refuter agrees; no corrections.
+2026-12-15T22:36:14Z	signed-shortcut-lost|0xb4e008a61b5a7a7d0e1aebd639f704d24821bb2f	r-b4e008a6	refuter	agree	
+2026-12-15T22:36:15Z	signed-shortcut-lost|0xc8c8871e3afd9e069479ca25040c29715aced9a1	a-c8c8871e	author	finding	confirmed INFORMATIONAL PQ-19 as redao-c8c8871e-signed-shortcut-lost
+2026-12-15T22:36:47Z	signed-shortcut-lost|0xc05712f3037de545661ca8c373e954cd691000a5	r-c05712f3	refuter	agree	
+2026-12-15T22:39:49Z	signed-shortcut-lost|0x20f780a973856b93f63670377900c1d2a50a77c4	a-20f780a9	author	finding	confirmed INFORMATIONAL PQ-19 as elementex-20f780a9-signed-shortcut-lost
+2026-12-15T22:40:08Z	signed-shortcut-lost|0xb4e008a61b5a7a7d0e1aebd639f704d24821bb2f	reader-120	reader	kept	Added row: dreUSD proxy (implementation 0x8738078a): permit uses ECDSA.recover only, no ERC-1271; approve stays open; freeze and sanctions checks sit in _update, not on approvals. PQ-19 INFORMATIONAL. Refuter agrees; no corrections.
+2026-12-15T22:40:09Z	signed-shortcut-lost|0xc05712f3037de545661ca8c373e954cd691000a5	reader-120	reader	kept	Added row: KCHF proxy (TauknCHF implementation): permit ECDSA only (draft-ERC20PermitUpgradeable 71-72), no ERC-1271; approve stays open (ERC20Upgradeable 141-145); supply 0. PQ-19 INFORMATIONAL. Refuter agrees; no corrections.
+2026-12-15T22:42:03Z	signed-shortcut-lost|0x9ec33c87a2dd63cfc744b64bcde2822d67f9cdaa	a-9ec33c87	author	finding	confirmed INFORMATIONAL PQ-19 as hedge-9ec33c87-signed-shortcut-lost
+2026-12-15T22:44:22Z	signed-shortcut-lost|0xc8c8871e3afd9e069479ca25040c29715aced9a1	r-c8c8871e	refuter	agree	
+2026-12-15T22:45:19Z	signed-shortcut-lost|0x20f780a973856b93f63670377900c1d2a50a77c4	r-20f780a9	refuter	agree	
+2026-12-15T22:45:43Z	signed-shortcut-lost|0xc8c8871e3afd9e069479ca25040c29715aced9a1	reader-120	reader	kept	Added row: REDAO token proxy (300M supply): permit and delegateBySig check ECDSA only, no ERC-1271; approve and delegate stay open; pause stops only transfers. PQ-19 INFORMATIONAL. Refuter agrees; no corrections.
+2026-12-15T22:45:44Z	signed-shortcut-lost|0x20f780a973856b93f63670377900c1d2a50a77c4	reader-120	reader	kept	Added row: Element exchange proxy: ECDSA-typed NFT orders accept only ecrecover == maker; ERC-1271 types and on-chain pre-sign cover standard ERC721/ERC1155 orders, but fillBasicERC721Order is ECDSA-only (line 547), so a maker with real code loses that shortcut. PQ-19 INFORMATIONAL. Refuter tested the not-affected case and agrees the notice holds; no corrections.
+2026-12-15T22:47:36Z	signed-shortcut-lost|0x9ec33c87a2dd63cfc744b64bcde2822d67f9cdaa	r-9ec33c87	refuter	agree	
+2026-12-15T22:47:51Z	signed-shortcut-lost|0x9ec33c87a2dd63cfc744b64bcde2822d67f9cdaa	reader-120	reader	kept	Added row: HEDGE Compass proxy running Hedge 0x8da0df02: permit checks only an ECDSA signer equal to the owner, no ERC-1271; approve stays open; not paused. PQ-19 INFORMATIONAL. Refuter agrees; no corrections.
+2026-12-15T22:52:53Z	signed-shortcut-lost|0x20f780a973856b93f63670377900c1d2a50a77c4	reader-120	reopen		Reopened to rest the card on the ECDSA-only basic ERC721 order path (refuter's checks) before filing.
+2026-12-15T22:52:53Z	signed-shortcut-lost|0x20f780a973856b93f63670377900c1d2a50a77c4	a-20f780a9	author	finding	confirmed INFORMATIONAL PQ-19 as elementex-20f780a9-signed-shortcut-lost
+2026-12-15T22:53:03Z	signed-shortcut-lost|0x20f780a973856b93f63670377900c1d2a50a77c4	reader-120	reader	kept	Added row: Element exchange proxy: ECDSA-typed NFT orders accept only ecrecover == maker (NFTOrders.sol 445); basic ERC721 orders (feature 0x2ae128cc, line 547) are ECDSA-only; standard orders keep pre-sign and ERC-1271 types. PQ-19 INFORMATIONAL. Refuter agrees; corrected after refutation: the card now rests on the basic-order path, with the refuter's two checks added.
+2026-12-15T22:54:32Z	signed-shortcut-lost|0x20f780a973856b93f63670377900c1d2a50a77c4	reader-120	file	kept	findings/elementex-20f780a9-signed-shortcut-lost.md
+2026-12-15T22:54:32Z	signed-shortcut-lost|0x3fc8e6024d84e3f24a3b413de14c8bb0119770aa	reader-120	file	kept	findings/contract-3fc8e602-signed-shortcut-lost.md
+2026-12-15T22:54:32Z	signed-shortcut-lost|0x6a1de3d20b9e9dd7a97f03a22a1d709f527aebc6	reader-120	file	kept	findings/erc2771forwarder-6a1de3d2-signed-shortcut-lost.md
+2026-12-15T22:54:32Z	signed-shortcut-lost|0x8e870d67f660d95d5be530380d0ec0bd388289e1	reader-120	file	removed	
+2026-12-15T22:54:32Z	signed-shortcut-lost|0x92d7fdd4c4a8bf8441e0bd36bf4511b77babf1a4	reader-120	file	kept	findings/roycoliquidityprovidertranche-92d7fdd4-signed-shortcut-lost.md
+2026-12-15T22:54:32Z	signed-shortcut-lost|0x9ec33c87a2dd63cfc744b64bcde2822d67f9cdaa	reader-120	file	kept	findings/hedge-9ec33c87-signed-shortcut-lost.md
+2026-12-15T22:54:32Z	signed-shortcut-lost|0xb4e008a61b5a7a7d0e1aebd639f704d24821bb2f	reader-120	file	kept	findings/dreusd-b4e008a6-signed-shortcut-lost.md
+2026-12-15T22:54:32Z	signed-shortcut-lost|0xb7c00000bcdeef966b20b3d884b98e64d2b06b4f	reader-120	file	kept	findings/xbtc-b7c00000-signed-shortcut-lost.md
+2026-12-15T22:54:32Z	signed-shortcut-lost|0xc05712f3037de545661ca8c373e954cd691000a5	reader-120	file	kept	findings/tauknchf-c05712f3-signed-shortcut-lost.md
+2026-12-15T22:54:32Z	signed-shortcut-lost|0xc19cf84de96bec5bfe0c89de278ddc1f47d5e40c	reader-120	file	kept	findings/contract-c19cf84d-signed-shortcut-lost.md
+2026-12-15T22:54:32Z	signed-shortcut-lost|0xc8c8871e3afd9e069479ca25040c29715aced9a1	reader-120	file	kept	findings/redao-c8c8871e-signed-shortcut-lost.md
+2026-12-15T22:54:32Z	signed-shortcut-lost|0xd0934c1964249d85e898ace619cfbd7bdbe6b38b	reader-120	file	kept	findings/poolv2-d0934c19-signed-shortcut-lost.md
+2026-12-15T22:54:32Z	signed-shortcut-lost|0xdaa79260e7dcbee9c581b2a1f18dff64902853ae	reader-120	file	kept	findings/lextoken-daa79260-signed-shortcut-lost.md
+2026-12-15T22:54:32Z	signed-shortcut-lost|0xed4ed7c8358d6c72a43cbe633dabef22695a4430	reader-120	file	kept	findings/contract-ed4ed7c8-signed-shortcut-lost.md
+2026-12-15T22:54:32Z	signed-shortcut-lost|0xf54b7461161b5b0e6a2fd4ef7168269d817e335e	reader-120	file	kept	findings/contract-f54b7461-signed-shortcut-lost.md
+2026-12-15T23:08:05Z	signed-shortcut-lost|0xd0934c1964249d85e898ace619cfbd7bdbe6b38b	reader-120	reopen		Reopened: the gate needs value.whose on a confirmed card that holds value.; deleted findings/poolv2-d0934c19-signed-shortcut-lost.md
+2026-12-15T23:08:07Z	signed-shortcut-lost|0x20f780a973856b93f63670377900c1d2a50a77c4	reader-120	reopen		Reopened: the gate needs value.whose on a confirmed card that holds value.; deleted findings/elementex-20f780a9-signed-shortcut-lost.md
+2026-12-15T23:08:07Z	signed-shortcut-lost|0xd0934c1964249d85e898ace619cfbd7bdbe6b38b	a-d0934c19	author	finding	confirmed INFORMATIONAL PQ-19 as poolv2-d0934c19-signed-shortcut-lost
+2026-12-15T23:08:08Z	signed-shortcut-lost|0x20f780a973856b93f63670377900c1d2a50a77c4	a-20f780a9	author	finding	candidate INFORMATIONAL PQ-19 as elementex-20f780a9-signed-shortcut-lost
+2026-12-15T23:08:21Z	signed-shortcut-lost|0xd0934c1964249d85e898ace619cfbd7bdbe6b38b	reader-120	reader	kept	Added row: Toki USDC Pool proxy (lpUSDC), sunset PoolV2 0x4e85c5b4: permit accepts only the holder's ECDSA signature (no ERC-1271); approve stays open. PQ-19 INFORMATIONAL. Refuter agrees. Added after refutation: whose = users (pool holds 927.28 USDC against 927.28 USDC of LP liquidity; treasury holds no LP).
+2026-12-15T23:08:22Z	signed-shortcut-lost|0x20f780a973856b93f63670377900c1d2a50a77c4	reader-120	reader	kept	Added row: Element exchange proxy: ECDSA-typed NFT orders accept only ecrecover == maker (NFTOrders.sol 445); basic ERC721 orders (feature 0x2ae128cc, line 547) are ECDSA-only; standard orders keep pre-sign and ERC-1271 types. PQ-19 INFORMATIONAL. Refuter agrees; corrected after refutation: the card rests on the basic-order path with the refuter's two checks; kept a candidate with an open question on whose the 0.01 ETH held is.
+2026-12-15T23:08:55Z	signed-shortcut-lost|0x20f780a973856b93f63670377900c1d2a50a77c4	reader-120	file	kept	findings/elementex-20f780a9-signed-shortcut-lost.md
+2026-12-15T23:08:55Z	signed-shortcut-lost|0xd0934c1964249d85e898ace619cfbd7bdbe6b38b	reader-120	file	kept	findings/poolv2-d0934c19-signed-shortcut-lost.md
