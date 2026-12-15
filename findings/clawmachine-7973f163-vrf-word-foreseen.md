@@ -2,7 +2,7 @@
 id: clawmachine-7973f163-vrf-word-foreseen
 format: 2
 title: ClawMachine picks each play's prize NFT on a foreseen Chainlink word
-status: candidate
+status: confirmed
 severity: LOW
 justification: A recovered oracle key learns each play's prize before it pays out; the owner can change key hash and subscription
 category: quantum-exposure
@@ -74,7 +74,13 @@ sources:
   date: 2026-12-15
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25f3a-cd7a, Zhipu (GLM)"
+  date: 2026-12-15
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim is backed by a re-run check at the block: the word hashed with the request picks the prize from the tier pool, the prize NFT leaves the pool to the player in the same callback, the owner can change the proving key and subscription by settings, and a play deposits the player's NFT and burns the fee before the word arrives. The word is fixed by key and request, so a recovered key learns each play's prize before it pays, prediction not choice. LOW fits the rubric: one known operator changes a setting to a post-quantum key. The contract holds 0 ETH and 0 priced tokens at the block and the card says so plainly, naming the NFT pool as the stake the scaffold does not price. Header facts re-read clean."
+  claims: "d762fe7640af598f3ed5b104e69162bda7af2f5cf2f82e7e3adb38efb48c4e20"
 related: [vrfcoordinatorv2-5-d7f86b4b-vrf-secp256k1]
 ---
 
@@ -107,6 +113,4 @@ play deposits the NFT and burns the fee (lines 125-131), then requests the word 
 
 - 2026-12-15: scaffolded by tools/new_finding.py at block 26630000.
 
-### Questions
-
-- Which team runs ClawMachine (Nibbles NFTs, Claw Coins)? The verified source names no operator.
+- 2026-12-15: confirmed; the operator question closed - the verified source names no operator; the owner address read at the block is the outreach lead, and the finding does not rest on who holds it.

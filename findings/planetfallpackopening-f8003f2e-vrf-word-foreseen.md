@@ -2,7 +2,7 @@
 id: planetfallpackopening-f8003f2e-vrf-word-foreseen
 format: 2
 title: Planetfall pack openings use a Chainlink word a quantum attacker learns early
-status: candidate
+status: confirmed
 severity: LOW
 justification: A recovered oracle key learns each pack opening's word before it lands; the owner can change key and subscription
 category: quantum-exposure
@@ -74,7 +74,13 @@ sources:
   date: 2026-12-15
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25f3a-cd7a, Zhipu (GLM)"
+  date: 2026-12-15
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim is backed by a re-run check at the block: the v2 coordinator is fixed at construction, each opening's word is stored and seeds the off-chain pack distribution, the owner can change the proving key and subscription by settings, and the verified source names the Parallel Planetfall collection it opens packs for. The word is fixed by key and request, so a recovered key learns each opening's result before it lands. LOW fits the rubric: one known operator changes a setting to a post-quantum key. The contract holds nothing at the block, so whose stays empty. Header facts re-read clean."
+  claims: "0b3179b10626cd29d09e090d175ae4b1d59ae84e7f2a4ee117bf7b0719f3952e"
 related: [vrfcoordinatorv2-271682de-vrf-secp256k1]
 ---
 

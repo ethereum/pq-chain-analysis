@@ -2,7 +2,7 @@
 id: blokyzmint-86ffb798-vrf-word-foreseen
 format: 2
 title: Blokyz raffle allocations ride a Chainlink seed a quantum attacker learns early
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: The coordinator is pinned in code, so the fix is a new raffle; a foreseen seed splits NFTs and refunds early
 category: quantum-exposure
@@ -60,13 +60,27 @@ checks:
   has: "if (refundTotal > totalEntries * entryPrice) revert InvalidAllocation();"
   says: the refund reserve it holds is raffle entrants' entry money
   for:
+  - what
   - whose
+  - evidence-3
 sources:
 - who: "skylenet:T-01a27777-2771-7316-8485-a7b96d02c1e2"
   date: 2026-12-15
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25f3a-cd7a, Zhipu (GLM)"
+  date: 2026-12-15
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim is backed by a re-run check at the block: requests revert unless the coordinator is the one pinned at construction and nothing rewrites it, the coordinator's word is stored as the raffle seed that the pre-committed allocation is computed from, and the refund reserve it holds is capped by entrants' own entry payments. The seed is fixed by key and request, so the attacker predicts the allocation, not chooses it. MEDIUM fits the rubric: the coordinator is pinned in code, so the fix is a redeployed raffle that users move to. Header facts re-read clean."
+  claims: "c239c05bc1326366c8cc4017b92d52e673c1d541bf764565ac023a3365553475"
+- who: "parithosh:01a25f3a-cd7a, Zhipu (GLM)"
+  date: 2026-12-15
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim is backed by a re-run check at the block: requests revert unless the coordinator is the one pinned at construction and nothing rewrites it, the coordinator's word is stored as the raffle seed that the pre-committed allocation is computed from, and the refund reserve it holds is capped by entrants' own entry payments. The seed is fixed by key and request, so the attacker predicts the allocation, not chooses it. MEDIUM fits the rubric: the coordinator is pinned in code, so the fix is a redeployed raffle that users move to. Header facts re-read clean."
+  claims: "fdc2c228efe5a65ce1ca712513dd69c7f6b9bace18c5ad1ec6b6cb891af8b090"
 related: [vrfcoordinatorv2-5-d7f86b4b-vrf-secp256k1]
 ---
 
@@ -99,6 +113,4 @@ requestRevealSeed (line ~460) and the raffle seed request share _requestRandomWo
 
 - 2026-12-15: scaffolded by tools/new_finding.py at block 26630000.
 
-### Questions
-
-- Which team runs Blokyz? The verified source names no operator.
+- 2026-12-15: confirmed; the operator question closed - the verified source names no operator; the owner address read at the block is the outreach lead, and the finding does not rest on who holds it.

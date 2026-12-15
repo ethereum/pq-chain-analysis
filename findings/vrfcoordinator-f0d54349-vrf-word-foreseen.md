@@ -2,7 +2,7 @@
 id: vrfcoordinator-f0d54349-vrf-word-foreseen
 format: 2
 title: Chainlink's VRF v1 coordinator verifies oracle randomness over secp256k1
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: ECVRF proofs rest on secp256k1 keys; the fix is a post-quantum VRF coordinator consumers move to
 category: quantum-exposure
@@ -147,7 +147,13 @@ sources:
   date: 2026-12-15
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25f3a-cd7a, Zhipu (GLM)"
+  date: 2026-12-15
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim is backed by a re-run check at the block: fulfillRandomnessRequest is public with no oracle-only guard, the proof's scalar multiplication is checked through ecrecover, four service agreements are read with two live oracles and one placeholder, the v2 deregistration selector is absent and the verified source defines no other way to remove a key, and a request was served within the 96 days to the block, so the signed path is live. The word is a function of key and request, so a recovered key predicts, not chooses. MEDIUM fits the rubric: the fix is a post-quantum coordinator that consumers move to. Header facts re-read clean."
+  claims: "e6a37a9445c2f45cc56479e1f9bce997d90e1ba437c953ea1b043ef90a2f1551"
 related: [vrfcoordinatorv2-271682de-vrf-secp256k1, vrfcoordinatorv2-5-d7f86b4b-vrf-secp256k1]
 ---
 
@@ -180,6 +186,7 @@ onTokenTransfer decodes (keyHash, seed) from the LINK payment and randomnessRequ
 
 - 2026-12-15: scaffolded by tools/new_finding.py at block 26630000.
 
-### Questions
+### History
 
-- Who runs the v1 oracles behind the four keys today, and does Chainlink still operate them? (survey note: the last request is about three months old)
+- 2026-12-15: scaffolded by tools/new_finding.py at block 26630000.
+- 2026-12-15: confirmed; the operator question closed - the finding does not rest on who holds the keys: registration commits a key to serve, a request was served within the 96 days to the block, and the source names Chainlink's node as the serving party.

@@ -2,7 +2,7 @@
 id: fwa-b276f62d-vrf-word-foreseen
 format: 2
 title: FWA allocates listings on a Chainlink VRF word a quantum attacker learns early
-status: candidate
+status: confirmed
 severity: LOW
 justification: A recovered oracle key learns each allocation word early; the owner can re-point the coordinator by a setting
 category: quantum-exposure
@@ -74,7 +74,13 @@ sources:
   date: 2026-12-15
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25f3a-cd7a, Zhipu (GLM)"
+  date: 2026-12-15
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim is backed by a re-run check at the block: fulfillment is accepted only from the configured coordinator, the word's weighted target selects the listing the buyer's fee settles against, the owner re-points the coordinator by the VRF_COORDINATOR setting, and the held ETH is buyers' escrowed acquisition fees. The word is fixed by key and request, so a recovered key predicts, not chooses. LOW fits the rubric: the fix is one known operator changing a setting to a post-quantum coordinator. Header facts re-read clean."
+  claims: "9dcd092cf71575d1e0e5bd4cc1fe54c99a0c5aed9c0912249a695e1c3c10143e"
 related: [vrfcoordinatorv2-5-d7f86b4b-vrf-secp256k1]
 ---
 
@@ -107,6 +113,4 @@ rawFulfillRandomWords (line 1479) accepts the word only from s_vrfCoordinator; f
 
 - 2026-12-15: scaffolded by tools/new_finding.py at block 26630000.
 
-### Questions
-
-- Which team runs FWA? The verified source names no operator.
+- 2026-12-15: confirmed; the operator question closed - the verified source names no operator; the owner address read at the block is the outreach lead, and the finding does not rest on who holds it.

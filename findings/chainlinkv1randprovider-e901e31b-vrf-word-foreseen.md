@@ -2,7 +2,7 @@
 id: chainlinkv1randprovider-e901e31b-vrf-word-foreseen
 format: 2
 title: Art Gobblers' reveal seed comes from Chainlink VRF v1 over secp256k1
-status: candidate
+status: confirmed
 severity: LOW
 justification: A recovered v1 oracle key foresees gobbler reveals; the Art Gobblers owner can upgrade to another provider
 category: quantum-exposure
@@ -80,7 +80,13 @@ sources:
   date: 2026-12-15
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25f3a-cd7a, Zhipu (GLM)"
+  date: 2026-12-15
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim is backed by a re-run check at the block: the provider pays the v1 coordinator's 2 LINK fee against its fixed key hash, forwards the fulfilled word only to ArtGobblers.acceptRandomSeed, ArtGobblers stores that word as the seed that drives every gobbler reveal's rarity, and the Art Gobblers owner can swap the whole randomness provider. The word is fixed by key and request, so a recovered key foresees reveals, not chooses them. LOW fits the rubric: one known operator changes a setting (upgradeRandProvider) to a post-quantum provider. Header facts re-read clean."
+  claims: "831fbfadf9991de6d9c6cd580e31458ec7fe345e47a33e664671720caad1e533"
 related: [vrfcoordinator-f0d54349-vrf-word-foreseen]
 ---
 
