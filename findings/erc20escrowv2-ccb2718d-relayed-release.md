@@ -2,7 +2,7 @@
 id: erc20escrowv2-ccb2718d-relayed-release
 format: 2
 title: A forged seller signature releases this escrow's tokens to the buyer
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: Relayed releases trust ecrecover alone; the contract is fixed, but the operator can route new trades to
   a replacement.
@@ -88,12 +88,97 @@ checks:
   says: the trade's tokens are pulled from the paying party into the contract
   for:
   - whose
+- id: pause-guard
+  source: '0xccb2718d633ed28bdf0639134380e2f5b05162b5'
+  file: contracts/ERC20EscrowV2.sol
+  line: 258
+  has: 'if (pauseSettlement) revert PausedSettlement();'
+  says: relay stops while settlement is paused
+  for:
+  - notes
+- id: pause-setter
+  source: '0xccb2718d633ed28bdf0639134380e2f5b05162b5'
+  file: contracts/ERC20EscrowV2.sol
+  line: 442
+  has: 'function setPauseSettlement(bool p) external onlyOwner {'
+  says: only the owner pauses settlement
+  for:
+  - notes
+- id: pause-off
+  call: '0xccb2718d633ed28bdf0639134380e2f5b05162b5'
+  fn: pauseSettlement()(bool)
+  is: false
+  says: settlement is not paused at the block
+  for:
+  - notes
+- id: stuck-delay
+  source: '0xccb2718d633ed28bdf0639134380e2f5b05162b5'
+  file: contracts/ERC20EscrowV2.sol
+  line: 383
+  has: 'if (block.timestamp < e.fundedAt + stuckDelaySeconds) revert StuckNotReady();'
+  says: the owner can claim an escrow only after its stuck delay
+  for:
+  - notes
+- id: stuck-days
+  call: '0xccb2718d633ed28bdf0639134380e2f5b05162b5'
+  fn: stuckDelaySeconds()(uint256)
+  is: 15552000
+  says: the stuck delay is 180 days
+  for:
+  - notes
+- id: held-usdt
+  call: '0xdac17f958d2ee523a2206206994597c13d831ec7'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0xccb2718d633ed28bdf0639134380e2f5b05162b5'
+  is: '107747816879'
+  says: the escrow holds 107,747.82 USDT
+  for:
+  - evidence-3
+- id: held-usdc
+  call: '0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0xccb2718d633ed28bdf0639134380e2f5b05162b5'
+  is: '35044244885'
+  says: the escrow holds 35,044.24 USDC
+  for:
+  - evidence-3
+- id: held-dai
+  call: '0x6b175474e89094c44da98b954eedeac495271d0f'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0xccb2718d633ed28bdf0639134380e2f5b05162b5'
+  is: '145301939185085552000'
+  says: the escrow holds 145.30 DAI
+  for:
+  - evidence-3
+- id: no-upgrade
+  selector: '0xccb2718d633ed28bdf0639134380e2f5b05162b5'
+  fn: upgradeTo(address)
+  absent: true
+  says: the escrow has no upgrade function, so a fix is a new escrow
+  for:
+  - action
+- id: no-upgrade-call
+  selector: '0xccb2718d633ed28bdf0639134380e2f5b05162b5'
+  fn: upgradeToAndCall(address,bytes)
+  absent: true
+  says: nor an upgrade-and-call function
+  for:
+  - action
 sources:
 - who: "skylenet:T-01a27920-caf1-757b-8283-e4c749a5da78"
   date: 2026-12-15
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-15
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: relay recovers the instruction signer with ECDSA.recover only (no ERC-1271) and, when it is the trade's seller with RELEASE_ESCROW, pays the escrow to the buyer. The other guards on that path are the signer-chosen deadline and gas cap, the used-signature flag, the escrow being active, and the owner's settlement pause, which is off. A dispute does not block a release. Holdings are backed by USDT, USDC and DAI balance reads. The contract has no upgrade function, so PQ-1 MEDIUM fits a fixed contract whose operator can move new trades to a replacement. The PQ-16/17/19 cards at this address are migration notices, not this forgery issue."
+  claims: "d824e1c5e0d19711b883f1afc0519d3f3cdc54302bbc93d433e300529ff4cd27"
 related:
 - erc20escrowv2-ccb2718d-signed-shortcut-lost
 - localcoinswapv2escrow-3bae89b2-relayer-signer
@@ -123,7 +208,10 @@ relay (contracts/ERC20EscrowV2.sol, line 244) builds the trade hash from tradeID
 - Read: 19 verified source files from Sourcify; the lines above are from contracts/ERC20EscrowV2.sol as verified.
 - Not read here: how many trades are open at the block, and whether the trade's buyer is the only party that can submit the relay (it is permissionless).
 
+- Guards on the relayed release (read at the block): a deadline and a gas-price cap the signer chooses, a used-signature flag, the escrow being active, and the owner's settlement pause, which is off and would stop every settlement, not only forged ones. A dispute does not block a release, and the owner's claimStuck reaches an escrow only after 180 days.
+
 ### History
 
 - 2026-12-15: scaffolded by tools/new_finding.py at block 26630000.
 - 2026-12-15: filed as a candidate by skylenet's agent, from the prediction-market and escrow-arbitration discover pass (#2837).
+- 2026-12-15: checked and confirmed by parithosh:01a257b2-46d3 (#2867), with the release path's guards added to the notes.
