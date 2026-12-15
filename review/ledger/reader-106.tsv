@@ -392,3 +392,55 @@ at	key	who	step	outcome	detail
 2026-12-14T23:49:27Z	signed-shortcut-lost|0xc1d0e99d92e8f32d28255b8e546f7fe6f03d410f	reader-106	file	kept	findings/grokshitvault-c1d0e99d-signed-shortcut-lost.md
 2026-12-14T23:49:27Z	signed-shortcut-lost|0xc1e8bd89726d145aab0471ab6c3528c411626d96	reader-106	file	kept	findings/contract-c1e8bd89-signed-shortcut-lost.md
 2026-12-14T23:49:27Z	signed-shortcut-lost|0xc23baf1bbd6fb7942da64ea42f662007ebe504cf	reader-106	file	moved	findings/kyodepository-c23baf1b-rotate-signer-before-migrating.md
+2026-12-14T23:49:46Z	signed-shortcut-lost|0xc41b04051f281ca34387f784b7e3ced822154960	reader-106	take		
+2026-12-14T23:50:56Z	signed-shortcut-lost|0xc2c0c018b15d89f4d280d57aafd71a1826b1c4af	r-c2c0c018	refuter	disagree	what-3: 'Permit is live' is wrong for what it gates: the only units are the 1,000 burned at the zero address, so nobody can use permit to approve anything today; the card should say the path is dormant and that anyone can reopen it by sending WETH and USDT to the pair and calling mint, which then gives them units they can permit.
+2026-12-14T23:51:01Z	signed-shortcut-lost|0xc396e955425ffccdbfbe61759aa40f6b4aa8491e	r-c396e955	refuter	agree	
+2026-12-14T23:54:27Z	signed-shortcut-lost|0xc41b04051f281ca34387f784b7e3ced822154960	a-c41b0405	author	finding	candidate INFORMATIONAL PQ-19 as contract-c41b0405-signed-shortcut-lost
+2026-12-14T23:55:01Z	signed-shortcut-lost|0xc2c0c018b15d89f4d280d57aafd71a1826b1c4af	reader-106	author	finding	candidate INFORMATIONAL PQ-19 as contract-c2c0c018-signed-shortcut-lost
+2026-12-14T23:55:02Z	signed-shortcut-lost|0xc2c0c018b15d89f4d280d57aafd71a1826b1c4af	reader-106	reader	kept	Refuter's objection applied: permit is dormant, not live, since all units sit at the zero address; anyone who adds liquidity reopens it. PQ-19 INFORMATIONAL.
+2026-12-14T23:55:03Z	signed-shortcut-lost|0xc396e955425ffccdbfbe61759aa40f6b4aa8491e	reader-106	reader	kept	Refuter agrees: ECDSA-only permit, dormant path anyone can reopen by adding liquidity, direct approve remains; PQ-19 INFORMATIONAL.
+2026-12-14T23:55:38Z	signed-shortcut-lost|0xc2c0c018b15d89f4d280d57aafd71a1826b1c4af	reader-106	reopen		Settled before the dormant wording was saved; applying it now.
+2026-12-14T23:55:42Z	signed-shortcut-lost|0xc2c0c018b15d89f4d280d57aafd71a1826b1c4af	reader-106	author	finding	candidate INFORMATIONAL PQ-19 as contract-c2c0c018-signed-shortcut-lost
+2026-12-14T23:55:43Z	signed-shortcut-lost|0xc2c0c018b15d89f4d280d57aafd71a1826b1c4af	reader-106	reader	kept	Refuter's objection applied: permit is dormant, not live, since all units sit at the zero address; anyone who adds liquidity reopens it. PQ-19 INFORMATIONAL.
+2026-12-14T23:58:33Z	signed-shortcut-lost|0xc41b04051f281ca34387f784b7e3ced822154960	r-c41b0405	refuter	agree	
+2026-12-14T23:58:51Z	signed-shortcut-lost|0xc41b04051f281ca34387f784b7e3ced822154960	reader-106	reader	kept	Refuter agrees: ECDSA-only permit, live path, no owner function touches permit, direct approve remains; PQ-19 INFORMATIONAL.
+2026-12-14T23:58:58Z	signed-shortcut-lost|0xc6ab376463447285ae0ae055c6e7cb619042a0a2	reader-106	take		
+2026-12-14T23:58:58Z	signed-shortcut-lost|0xc8238c8ebb10f774bbd3cf53349bf2fa75a3a677	reader-106	take		
+2026-12-15T00:00:06Z	signed-shortcut-lost|0xc94f136ea308af6248110276f38bd08b255ac7f9	reader-106	take		
+2026-12-15T00:01:09Z	signed-shortcut-lost|0xc6ab376463447285ae0ae055c6e7cb619042a0a2	a-c6ab3764	author	not-affected	not-affected
+2026-12-15T00:02:05Z	signed-shortcut-lost|0xc8238c8ebb10f774bbd3cf53349bf2fa75a3a677	a-c8238c8e	author	finding	confirmed INFORMATIONAL PQ-19 as curvetwocryptooptimized-c8238c8e-signed-shortcut-lost
+2026-12-15T00:06:14Z	signed-shortcut-lost|0xc94f136ea308af6248110276f38bd08b255ac7f9	a-c94f136e	author	finding	candidate INFORMATIONAL PQ-17 as contract-c94f136e-fixed-signer
+2026-12-15T00:08:24Z	signed-shortcut-lost|0xc6ab376463447285ae0ae055c6e7cb619042a0a2	r-c6ab3764	refuter	agree	
+2026-12-15T00:10:00Z	signed-shortcut-lost|0xc8238c8ebb10f774bbd3cf53349bf2fa75a3a677	r-c8238c8e	refuter	agree	what-3 (holds; stronger backing): the addtx check shows only a successful call to the pool; check reopen-call (add_liquidity with only the depositor's token balances and allowances overridden) mints 1326213740504572753121 LP at the block and should back the reopen claim
+2026-12-15T00:10:28Z	signed-shortcut-lost|0xc94f136ea308af6248110276f38bd08b255ac7f9	r-c94f136e	refuter	agree	
+2026-12-15T00:10:52Z	signed-shortcut-lost|0xc94f136ea308af6248110276f38bd08b255ac7f9	reader-106	reader	moved	Moved to fixed-signer, PQ-17 INFORMATIONAL: the owner key is fixed in storage and no direct path skips its signature; refuter agrees.
+2026-12-15T00:11:14Z	signed-shortcut-lost|0xc8238c8ebb10f774bbd3cf53349bf2fa75a3a677	reader-106	author	finding	confirmed INFORMATIONAL PQ-19 as curvetwocryptooptimized-c8238c8e-signed-shortcut-lost
+2026-12-15T00:11:15Z	signed-shortcut-lost|0xc8238c8ebb10f774bbd3cf53349bf2fa75a3a677	reader-106	reader	kept	Refuter agrees; its add_liquidity call check now backs the reopen claim. ECDSA-only permit, dormant path anyone can reopen, direct approve remains; PQ-19 INFORMATIONAL.
+2026-12-15T00:13:14Z	signed-shortcut-lost|0xc6ab376463447285ae0ae055c6e7cb619042a0a2	r2-c6ab3764	refuter	agree	
+2026-12-15T00:13:33Z	signed-shortcut-lost|0xc6ab376463447285ae0ae055c6e7cb619042a0a2	reader-106	reader	removed	Not affected: AaveImport recovers no signature (no call to ecrecover, no DFSProxy callProxy selector or revert text); two refuters agree.
+2026-12-15T00:13:34Z	signed-shortcut-lost|0xcb62c62c4e9ec27e4c47f7716d67116a4b16c767	reader-106	take		
+2026-12-15T00:13:34Z	signed-shortcut-lost|0xcd6ca2f0d0c182c5049d9a1f65cde51a706ae142	reader-106	take		
+2026-12-15T00:13:34Z	signed-shortcut-lost|0xcd8661bd750ddeb38524390c91ea8a88f6f62337	reader-106	take		
+2026-12-15T00:15:02Z	signed-shortcut-lost|0xcd6ca2f0d0c182c5049d9a1f65cde51a706ae142	a-cd6ca2f0	author	not-affected	not-affected
+2026-12-15T00:18:10Z	signed-shortcut-lost|0xcb62c62c4e9ec27e4c47f7716d67116a4b16c767	a-cb62c62c	author	finding	candidate INFORMATIONAL PQ-19 as contract-cb62c62c-signed-shortcut-lost
+2026-12-15T00:19:05Z	signed-shortcut-lost|0xcd8661bd750ddeb38524390c91ea8a88f6f62337	a-cd8661bd	author	finding	candidate INFORMATIONAL PQ-19 as contract-cd8661bd-signed-shortcut-lost
+2026-12-15T00:20:43Z	signed-shortcut-lost|0xcd6ca2f0d0c182c5049d9a1f65cde51a706ae142	r-cd6ca2f0	refuter	agree	
+2026-12-15T00:22:43Z	signed-shortcut-lost|0xcb62c62c4e9ec27e4c47f7716d67116a4b16c767	r-cb62c62c	refuter	agree	
+2026-12-15T00:23:14Z	signed-shortcut-lost|0xcd8661bd750ddeb38524390c91ea8a88f6f62337	r-cd8661bd	refuter	agree	
+2026-12-15T00:23:35Z	signed-shortcut-lost|0xcb62c62c4e9ec27e4c47f7716d67116a4b16c767	reader-106	reader	kept	Refuter agrees: ECDSA-only permit, live path, direct approve remains; the four extra functions cannot stop or redirect permit or approve. PQ-19 INFORMATIONAL.
+2026-12-15T00:24:20Z	signed-shortcut-lost|0xcd8661bd750ddeb38524390c91ea8a88f6f62337	reader-106	author	finding	candidate INFORMATIONAL PQ-19 as contract-cd8661bd-signed-shortcut-lost
+2026-12-15T00:24:21Z	signed-shortcut-lost|0xcd8661bd750ddeb38524390c91ea8a88f6f62337	reader-106	reader	kept	Refuter agrees; its deposit-and-mint call check now backs the reopen claim. ECDSA-only permit, dormant path, direct approve remains; PQ-19 INFORMATIONAL.
+2026-12-15T00:26:34Z	signed-shortcut-lost|0xcd6ca2f0d0c182c5049d9a1f65cde51a706ae142	r2-cd6ca2f0	refuter	agree	
+2026-12-15T00:26:51Z	signed-shortcut-lost|0xcd6ca2f0d0c182c5049d9a1f65cde51a706ae142	reader-106	reader	removed	Not affected: LidoLevEthStrategy has no signed path (no permit, nonces or ERC-1271 selector, no ecrecover in its own code); two refuters agree.
+2026-12-15T00:26:52Z	signed-shortcut-lost|0xce80f41109e4faa246b112005a038f4acb0c164a	reader-106	take		
+2026-12-15T00:26:52Z	signed-shortcut-lost|0xcf934e168ae989bc226df117bb83b5248c3e9cf7	reader-106	take		
+2026-12-15T00:26:52Z	signed-shortcut-lost|0xd184d63431bae0e2927bbb90a81a62686606fb6a	reader-106	take		
+2026-12-15T00:27:50Z	signed-shortcut-lost|0xc2c0c018b15d89f4d280d57aafd71a1826b1c4af	reader-106	file	kept	findings/contract-c2c0c018-signed-shortcut-lost.md
+2026-12-15T00:27:50Z	signed-shortcut-lost|0xc396e955425ffccdbfbe61759aa40f6b4aa8491e	reader-106	file	kept	findings/contract-c396e955-signed-shortcut-lost.md
+2026-12-15T00:27:50Z	signed-shortcut-lost|0xc41b04051f281ca34387f784b7e3ced822154960	reader-106	file	kept	findings/contract-c41b0405-signed-shortcut-lost.md
+2026-12-15T00:27:50Z	signed-shortcut-lost|0xc6ab376463447285ae0ae055c6e7cb619042a0a2	reader-106	file	removed	
+2026-12-15T00:27:50Z	signed-shortcut-lost|0xc8238c8ebb10f774bbd3cf53349bf2fa75a3a677	reader-106	file	kept	findings/curvetwocryptooptimized-c8238c8e-signed-shortcut-lost.md
+2026-12-15T00:27:50Z	signed-shortcut-lost|0xc94f136ea308af6248110276f38bd08b255ac7f9	reader-106	file	moved	findings/contract-c94f136e-fixed-signer.md
+2026-12-15T00:27:50Z	signed-shortcut-lost|0xcb62c62c4e9ec27e4c47f7716d67116a4b16c767	reader-106	file	kept	findings/contract-cb62c62c-signed-shortcut-lost.md
+2026-12-15T00:27:50Z	signed-shortcut-lost|0xcd6ca2f0d0c182c5049d9a1f65cde51a706ae142	reader-106	file	removed	
+2026-12-15T00:27:50Z	signed-shortcut-lost|0xcd8661bd750ddeb38524390c91ea8a88f6f62337	reader-106	file	kept	findings/contract-cd8661bd-signed-shortcut-lost.md
