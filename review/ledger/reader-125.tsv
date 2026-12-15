@@ -399,3 +399,26 @@ at	key	who	step	outcome	detail
 2026-12-15T17:31:56Z	rotate-signer-before-migrating|0x17e9d98c3f3301e7869d2d6fbdd37dc6e605f245	r-17e9d98c-2	refuter	agree	
 2026-12-15T17:38:38Z	rotate-signer-before-migrating|0x17c8a0072884439c40d51c45f761cbe7cf161248	r-17c8a007-3	refuter	agree	
 2026-12-15T17:39:04Z	rotate-signer-before-migrating|0x17e9d98c3f3301e7869d2d6fbdd37dc6e605f245	reader-125	reader	removed	SimpleSettlement bare UUPS implementation: its constructor locked the initializer and owner() is zero at block 26,438,999, so no bid passes the owner signature check and no owner-only function (setters, token map, upgrades) can be called; the withdraw path needs a token mapping only the owner writes. Not in use at this address; holds no ETH. Its only proxy, 0x1e3f3cfbbfdc6366bbc67ccfd20cdd8ccf442c19, now runs 0x57c53c27bae797338b7e4e03f0beb6154afa0680 and has its own row. Removed on the author's disproof with two refuters agreeing. Correction: owner() decodes to the zero address (the scaffold read no answer).
+2026-12-15T17:39:36Z	rotate-signer-before-migrating|0x1210481b1a49c6f8e991c72fc7ff82d4bd2e4b0d	reader-125	file	re-rated	findings/masonbase-1210481b-rotate-signer-before-migrating.md
+2026-12-15T17:39:36Z	rotate-signer-before-migrating|0x124e3cadf5a398f5bc1b57d7a4abe966cbfc88ee	reader-125	file	removed	findings/yokai-124e3cad-rotate-signer-before-migrating.md
+2026-12-15T17:39:36Z	rotate-signer-before-migrating|0x129a1663b8a538e8627e9e2a40321c1fa739ac6f	reader-125	file	removed	findings/kitv1-129a1663-rotate-signer-before-migrating.md
+2026-12-15T17:39:36Z	rotate-signer-before-migrating|0x12cb0dbe38d4e8bdb2cd38ef1f9906914d728b32	reader-125	file	removed	findings/cozybears-12cb0dbe-rotate-signer-before-migrating.md
+2026-12-15T17:39:36Z	rotate-signer-before-migrating|0x12e605457b49957f945e4873a7d460c9eef8b5d3	reader-125	file	re-rated	findings/multisigpoolv5-12e60545-rotate-signer-before-migrating.md
+2026-12-15T17:39:36Z	rotate-signer-before-migrating|0x12fbf44662db95e8b9e40053766cef0c1c9cea14	reader-125	file	re-rated	findings/rewards-12fbf446-rotate-signer-before-migrating.md
+2026-12-15T17:39:36Z	rotate-signer-before-migrating|0x13b4e6316af63773b24482301bb7f2305d82a847	reader-125	file	re-rated	findings/cavegamepouchclaim-13b4e631-rotate-signer-before-migrating.md
+2026-12-15T17:39:36Z	rotate-signer-before-migrating|0x14cee3b75444d82e25ae32601748ab53be661512	reader-125	file	re-rated	findings/aspectabuildersachievement-14cee3b7-rotate-signer-before-migrating.md
+2026-12-15T17:39:36Z	rotate-signer-before-migrating|0x14e8f381303d0e849094b212d614240dbe7c73da	reader-125	file	removed	findings/shibadogearmy-v1-5-14e8f381-rotate-signer-before-migrating.md
+2026-12-15T17:39:36Z	rotate-signer-before-migrating|0x14f8b3488d07118ca6885568a61797a9c93593c0	reader-125	file	re-rated	findings/tornomytokengateway-14f8b348-rotate-signer-before-migrating.md
+2026-12-15T17:39:36Z	rotate-signer-before-migrating|0x151c1a89471ebe9b39dc1fb3f625b7f6252d82e5	reader-125	file	removed	findings/tokenboxtoken-151c1a89-rotate-signer-before-migrating.md
+2026-12-15T17:39:36Z	rotate-signer-before-migrating|0x15a6fb5580d88ca7efce51f89c58f428f6719fcd	reader-125	file	moved	findings/personalaccountregistry-15a6fb55-signed-shortcut-lost.md
+2026-12-15T17:39:36Z	rotate-signer-before-migrating|0x15dde7151f3e5c38beb219dd081b67839c10e4a5	reader-125	file	removed	findings/questseason2implementationv1-15dde715-rotate-signer-before-migrating.md
+2026-12-15T17:39:36Z	rotate-signer-before-migrating|0x164d322b2377c0fddb73cd32f24e972a7d9c72f9	reader-125	file	re-rated	findings/multisigcontrol-164d322b-rotate-signer-before-migrating.md
+2026-12-15T17:39:36Z	rotate-signer-before-migrating|0x16b1a96bd45a0ccfd5d73190e369cb3f9173e9f2	reader-125	file	re-rated	findings/trace-16b1a96b-rotate-signer-before-migrating.md
+2026-12-15T17:39:36Z	rotate-signer-before-migrating|0x16db68d8143baa1609393ef2934a5bdd7369eae0	reader-125	file	re-rated	findings/fundrequestcontract-16db68d8-rotate-signer-before-migrating.md
+2026-12-15T17:39:36Z	rotate-signer-before-migrating|0x17224454b3d3ab5f64184415aa469ba591d24c86	reader-125	file	moved	findings/sasuke-17224454-signed-shortcut-lost.md
+2026-12-15T17:39:36Z	rotate-signer-before-migrating|0x17e9d98c3f3301e7869d2d6fbdd37dc6e605f245	reader-125	file	removed	findings/simplesettlement-17e9d98c-rotate-signer-before-migrating.md
+2026-12-15T17:39:36Z	rotate-signer-before-migrating|0x17ff7c7b0ba791653f334b9866264bfb58b94aa3	reader-125	file	re-rated	findings/wrappedtoken-17ff7c7b-rotate-signer-before-migrating.md
+2026-12-15T17:39:36Z	rotate-signer-before-migrating|0x18555052a491d3590bb77a06a6e95124d6ad8837	reader-125	file	re-rated	findings/gamertokensale-18555052-rotate-signer-before-migrating.md
+2026-12-15T17:39:36Z	rotate-signer-before-migrating|0x4b12309f7d86895c996619323c02ea133d275c28	reader-125	file	re-rated	findings/contract-4b12309f-rotate-signer-before-migrating.md
+2026-12-15T17:39:36Z	rotate-signer-before-migrating|0x56506677d3182bb53bdfa15fb75883ba04f2b49b	reader-125	file	moved	findings/diamond-56506677-signer-upgrade-only.md
+2026-12-15T17:39:36Z	rotate-signer-before-migrating|0x71534e930c7c16f1e374a21386ed378e15f2788b	reader-125	file	re-rated	findings/contract-71534e93-rotate-signer-before-migrating.md
