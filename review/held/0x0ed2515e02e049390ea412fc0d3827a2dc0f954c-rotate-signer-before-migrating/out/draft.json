@@ -1,0 +1,165 @@
+{
+ "verdict": "finding",
+ "pattern": "PQ-17",
+ "issue": "rotate-signer-before-migrating",
+ "severity": "INFORMATIONAL",
+ "impact": "liveness",
+ "evidence_level": "source",
+ "title": "Red envelope claims stop if the signer key's account moves to real code",
+ "justification": {
+  "text": "Nothing breaks unless the signer's account moves to real code, and the owner can replace the signer first.",
+  "checks": [
+   "cmp",
+   "setter",
+   "owner"
+  ]
+ },
+ "whose": {
+  "value": "users",
+  "checks": [
+   "deposit",
+   "return"
+  ]
+ },
+ "action": {
+  "text": "Replace the signer with setSigner before the signer's account moves to real code.",
+  "checks": [
+   "setter",
+   "owner"
+  ]
+ },
+ "what": [
+  {
+   "text": "Claimants open its ETH envelopes with a password and an ECDSA signature from one stored signer key.",
+   "checks": [
+    "open",
+    "cmp",
+    "signer"
+   ]
+  },
+  {
+   "text": "If that key's account moves to real code, claims fail until the owner sets a new signer; an EIP-7702 delegation still works.",
+   "checks": [
+    "cmp",
+    "setter",
+    "owner"
+   ]
+  },
+  {
+   "text": "Creators reclaim their ETH after a day unsigned. It holds no ETH now.",
+   "checks": [
+    "return",
+    "eth"
+   ]
+  }
+ ],
+ "evidence": [
+  {
+   "text": "[openEnvelope](https://etherscan.io/address/0x0ed2515e02e049390ea412fc0d3827a2dc0f954c#code) requires that the signature recovers to the stored signer.",
+   "checks": [
+    "open",
+    "cmp"
+   ]
+  },
+  {
+   "text": "[setSigner](https://etherscan.io/address/0x0ed2515e02e049390ea412fc0d3827a2dc0f954c#code) lets the owner, an account with no code, replace the signer.",
+   "checks": [
+    "setter",
+    "owner",
+    "ownercode"
+   ]
+  }
+ ],
+ "mechanism": "openEnvelope (RedEnvelope.sol line 46) calls recover(signature, unhashedPassword) (IEnvelope.sol lines 201-208), which hashes (msg.sender, password) as an eth_signed message, recovers it with OpenZeppelin ECDSA 4.4.1 (plain ecrecover, all gas forwarded) and compares the result with signer_ (storage slot 2, set to 0xfd4e...7c39, an account with no code and nonce 0). setSigner (lines 197-199, onlyOwner) replaces signer_; the owner 0xa66b...1ed8 has no code and nonce 10. returnEnvelope (RedEnvelope.sol lines 11-20) returns an envelope's balance to its creator after 86,400 seconds with no signature.",
+ "ruled_out": [
+  "an ERC-1271 path for a signer with code: recover compares the ecrecover result with signer_ only (IEnvelope.sol lines 201-217).",
+  "a fixed gas amount: OpenZeppelin ECDSA calls ecrecover with all gas (ECDSA.sol line 173).",
+  "an unset signer: slot 2 holds 0xfd4ec0090fc665f013e4c5bc6b05822034397c39.",
+  "a dead owner: owner() is 0xa66b1193a21be7ff7a5fd50f11a890401a5f1ed8, an account with no code and 10 transactions sent."
+ ],
+ "questions": [],
+ "checks": [
+  {
+   "id": "open",
+   "source": "0x0ed2515e02e049390ea412fc0d3827a2dc0f954c",
+   "file": "contracts/RedEnvelope.sol",
+   "line": 46,
+   "has": "require(recover(signature, unhashedPassword), \"signature does not seem to be provided by signer\");",
+   "says": "openEnvelope requires the signature check to pass before paying out"
+  },
+  {
+   "id": "cmp",
+   "source": "0x0ed2515e02e049390ea412fc0d3827a2dc0f954c",
+   "file": "contracts/IEnvelope.sol",
+   "lines": [
+    206,
+    207
+   ],
+   "has": "return (addr == signer_);",
+   "says": "the recovered address must equal the stored signer"
+  },
+  {
+   "id": "setter",
+   "source": "0x0ed2515e02e049390ea412fc0d3827a2dc0f954c",
+   "file": "contracts/IEnvelope.sol",
+   "lines": [
+    197,
+    199
+   ],
+   "has": "function setSigner(address signer) public onlyOwner {",
+   "says": "the owner can replace the stored signer"
+  },
+  {
+   "id": "owner",
+   "call": "0x0ed2515e02e049390ea412fc0d3827a2dc0f954c",
+   "fn": "owner()(address)",
+   "is": "0xa66b1193a21be7ff7a5fd50f11a890401a5f1ed8",
+   "says": "the owner that can call setSigner"
+  },
+  {
+   "id": "ownercode",
+   "code": "0xa66b1193a21be7ff7a5fd50f11a890401a5f1ed8",
+   "is": "empty",
+   "says": "the owner is an account with no code"
+  },
+  {
+   "id": "signer",
+   "storage": "0x0ed2515e02e049390ea412fc0d3827a2dc0f954c",
+   "slot": "0x2",
+   "is": "0x000000000000000000000000fd4ec0090fc665f013e4c5bc6b05822034397c39",
+   "says": "signer_ (slot 2, after Ownable and ReentrancyGuard) is set"
+  },
+  {
+   "id": "deposit",
+   "source": "0x0ed2515e02e049390ea412fc0d3827a2dc0f954c",
+   "file": "contracts/RedEnvelope.sol",
+   "lines": [
+    37,
+    42
+   ],
+   "has": "envelope.balance = msg.value;",
+   "says": "an envelope holds the ETH its creator deposited"
+  },
+  {
+   "id": "return",
+   "source": "0x0ed2515e02e049390ea412fc0d3827a2dc0f954c",
+   "file": "contracts/RedEnvelope.sol",
+   "lines": [
+    11,
+    19
+   ],
+   "has": "require(block.timestamp - env.timestamp > 86400, \"Need to wait for 1 day for the return!\");",
+   "says": "the creator takes back an envelope's ETH after a day without a signature"
+  },
+  {
+   "id": "eth",
+   "call": "0xca11bde05977b3631167028862be2a173976ca11",
+   "fn": "getEthBalance(address)(uint256)",
+   "args": [
+    "0x0ed2515e02e049390ea412fc0d3827a2dc0f954c"
+   ],
+   "is": "0",
+   "says": "the contract holds no ETH at the block"
+  }
+ ]
+}

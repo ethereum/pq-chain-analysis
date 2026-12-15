@@ -1,0 +1,135 @@
+{
+ "cold_read": {
+  "what_is_wrong": "removal proposal: no card to read",
+  "how_bad": "removal proposal: no card to read",
+  "whose_money": "removal proposal: no card to read",
+  "what_can_the_team_do": "removal proposal: no card to read"
+ },
+ "parts": [
+  {
+   "part": "disproof",
+   "holds": true,
+   "why": "nothing in use runs this code at the block, so it does not reopen the row",
+   "checks": [
+    "nothing in use runs this code at the block, so it does not reopen the row",
+    "owner-zero",
+    "oracle-zero",
+    "supply-zero",
+    "recover-line",
+    "other-impl",
+    "other-impl-code",
+    "not-paused"
+   ]
+  }
+ ],
+ "attempts": {
+  "recoveries-seen": {
+   "result": "tried-holds",
+   "note": "the dossier has no scan, window or replays (row built from the node); totalSupply is 0 and claimNonce-bearing claims mint, so no claim ever succeeded here",
+   "checks": [
+    "supply-zero"
+   ]
+  },
+  "unnamed-call": {
+   "result": "tried-holds",
+   "note": "read the verified source: the only recovery is ecrecover in verify(); no delegatecall; facts_log says no DELEGATECALL opcode",
+   "checks": [
+    "recover-line"
+   ]
+  },
+  "other-contract": {
+   "result": "tried-holds",
+   "note": "dossier dependents is empty and no other contract checks signatures for this one; the oracle key is zero here",
+   "checks": [
+    "oracle-zero"
+   ]
+  },
+  "proxies": {
+   "result": "tried-holds",
+   "note": "scan.implementation_of is empty: no proxy in the study's table points here; the one known proxy 0x88a07de4 now runs 0x4cd13c34, other code",
+   "checks": [
+    "other-impl",
+    "other-impl-code"
+   ]
+  },
+  "disproof-read": {
+   "result": "tried-holds",
+   "note": "re-read owner, oracle key, supply and slot 0 at block 26438999 myself: all zero",
+   "checks": [
+    "owner-zero",
+    "oracle-zero",
+    "supply-zero",
+    "nothing in use runs this code at the block, so it does not reopen the row"
+   ]
+  },
+  "reopened": {
+   "result": "tried-holds",
+   "note": "nothing in use runs this code at the block, so it does not reopen the row",
+   "checks": [
+    "owner-zero",
+    "nothing in use runs this code at the block, so it does not reopen the row"
+   ]
+  }
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {
+   "id": "nothing in use runs this code at the block, so it does not reopen the row",
+   "storage": "0x0f739382e5528cd613d595ade8eb5e9609b0574b",
+   "slot": "0x0",
+   "is": "0x0000000000000000000000000000000000000000000000000000000000000000",
+   "says": "nothing in use runs this code at the block, so it does not reopen the row"
+  },
+  {
+   "id": "not-paused",
+   "call": "0x0f739382e5528cd613d595ade8eb5e9609b0574b",
+   "fn": "pauseClaim()(bool)",
+   "is": false,
+   "says": "claims are not paused, the read is of plain unset state"
+  },
+  {
+   "id": "owner-zero",
+   "call": "0x0f739382e5528cd613d595ade8eb5e9609b0574b",
+   "fn": "owner()(address)",
+   "is": "0x0000000000000000000000000000000000000000",
+   "says": "no owner, so no owner-only setter can run"
+  },
+  {
+   "id": "oracle-zero",
+   "call": "0x0f739382e5528cd613d595ade8eb5e9609b0574b",
+   "fn": "oracleVerification()(address)",
+   "is": "0x0000000000000000000000000000000000000000",
+   "says": "no signing key is set"
+  },
+  {
+   "id": "supply-zero",
+   "call": "0x0f739382e5528cd613d595ade8eb5e9609b0574b",
+   "fn": "totalSupply()(uint256)",
+   "is": 0,
+   "says": "nothing was ever minted here"
+  },
+  {
+   "id": "recover-line",
+   "source": "0x0f739382e5528cd613d595ade8eb5e9609b0574b",
+   "file": "contracts/YohToken.sol",
+   "line": 178,
+   "has": "return ecrecover(_ethSignedMessageHash, v, r, s);",
+   "says": "the one recovery in the code"
+  },
+  {
+   "id": "other-impl",
+   "storage": "0x88a07de49b1e97fdfeacf76b42463453d48c17cd",
+   "slot": "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc",
+   "is": "0x0000000000000000000000004cd13c34ad0c5802b25c8e4a0d51d2953eb65d52",
+   "says": "the Yoh Token proxy runs another implementation"
+  },
+  {
+   "id": "other-impl-code",
+   "code": "0x4cd13c34ad0c5802b25c8e4a0d51d2953eb65d52",
+   "is": "contract",
+   "bytes": 8333,
+   "says": "that implementation is other code (8,333 bytes against 12,730)"
+  }
+ ]
+}

@@ -1,0 +1,86 @@
+[
+ {
+  "id": "ecdsa",
+  "says": "the gateway response's signer is recovered with ECDSA",
+  "status": "ok",
+  "found": "mainnet/0x9AcF316290AaA62edafdDDaC48B124032C36EB3c/contracts/SignatureVerifier.sol lines 27-27: address signer = ECDSA.recover(makeSignatureHash(address(this), expires, request, result), sig);"
+ },
+ {
+  "id": "ecrecover",
+  "says": "the recovery calls the ecrecover precompile, which EIP-8151 changes",
+  "status": "ok",
+  "found": "@openzeppelin/contracts/utils/cryptography/ECDSA.sol lines 142-142: address signer = ecrecover(hash, v, r, s);"
+ },
+ {
+  "id": "allow",
+  "says": "resolveWithProof accepts the answer only if the recovered signer is on the stored list",
+  "status": "ok",
+  "found": "mainnet/0x9AcF316290AaA62edafdDDaC48B124032C36EB3c/contracts/OffChainResolver.sol lines 98-101: (address signer, bytes memory result) = SignatureVerifier.verify(extraData, response); require( signers[signer], \"Signat"
+ },
+ {
+  "id": "rotate",
+  "says": "the owner can add keys to the signer list",
+  "status": "ok",
+  "found": "mainnet/0x9AcF316290AaA62edafdDDaC48B124032C36EB3c/contracts/OffChainResolver.sol lines 128-131: function setSigners(address[] calldata _signers) external onlyOwner { for(uint i = 0; i < _signers.length; i++) { signer"
+ },
+ {
+  "id": "remove",
+  "says": "the owner can remove a key from the signer list",
+  "status": "ok",
+  "found": "mainnet/0x9AcF316290AaA62edafdDDaC48B124032C36EB3c/contracts/OffChainResolver.sol lines 140-141: function removeSigner(address _signer) external onlyOwner { signers[_signer] = false;"
+ },
+ {
+  "id": "owner",
+  "says": "the owner at the block",
+  "status": "ok",
+  "found": "0xc2a442dc163daecd8eb36fd060389d9a358ebb64"
+ },
+ {
+  "id": "owner-live",
+  "says": "the owner account has sent 6 transactions: a live key",
+  "status": "ok",
+  "found": "6"
+ },
+ {
+  "id": "signer-1",
+  "says": "the first gateway key is on the signer list at the block",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "signer-2",
+  "says": "the second gateway key is on the signer list at the block",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "signer-1-code",
+  "says": "the first gateway key has no code at the block",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "signer-2-code",
+  "says": "the second gateway key has no code at the block",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "url",
+  "says": "the resolver points clients to an off-chain gateway",
+  "status": "ok",
+  "found": "https://payfra.me/resolver/{sender}/{data}.json"
+ },
+ {
+  "id": "deploy",
+  "says": "the creation transaction of this resolver succeeded",
+  "status": "ok",
+  "found": "block 19,496,327, to None, succeeded"
+ },
+ {
+  "id": "newsigners",
+  "says": "the NewSigners log of the creation block lists the gateway keys",
+  "status": "ok",
+  "found": "1 logs in blocks 19,496,327 to 19,496,327, the last in block 19,496,327"
+ }
+]

@@ -1,0 +1,74 @@
+{
+ "verdict": "not-affected",
+ "disproof": {
+  "text": "This address is retired YohToken implementation code, not in use. Nothing is set here: its owner, oracle key and NFT address are zero, its supply is 0 and it holds no ETH, so no key here is trusted. The one proxy that ran it, the Yoh Token proxy 0x88a07de49b1e97fdfeacf76b42463453d48c17cd, runs another implementation at the block.",
+  "checks": [
+   "owner",
+   "oracle",
+   "yokai",
+   "supply",
+   "eth",
+   "recover",
+   "setter",
+   "proxy-now",
+   "proxy-once"
+  ]
+ },
+ "questions": null,
+ "results": [
+  {
+   "id": "owner",
+   "says": "no owner is set at this address",
+   "status": "ok",
+   "found": "0x0000000000000000000000000000000000000000"
+  },
+  {
+   "id": "oracle",
+   "says": "no oracle signing key is set at this address",
+   "status": "ok",
+   "found": "0x0000000000000000000000000000000000000000"
+  },
+  {
+   "id": "yokai",
+   "says": "no NFT collection is set, so nothing can have been staked here",
+   "status": "ok",
+   "found": "0x0000000000000000000000000000000000000000"
+  },
+  {
+   "id": "supply",
+   "says": "no YOH token is in circulation at this address",
+   "status": "ok",
+   "found": "0"
+  },
+  {
+   "id": "eth",
+   "says": "the address holds no ETH",
+   "status": "ok",
+   "found": "0"
+  },
+  {
+   "id": "recover",
+   "says": "the recovered address is compared with the stored oracleVerification key",
+   "status": "ok",
+   "found": "/contracts/YohToken.sol lines 148-148: require(verify(_message, _signature) == oracleVerification, string(abi.encodePacked(\"claimAll: wrong message! \", _messag"
+  },
+  {
+   "id": "setter",
+   "says": "only the owner can set the oracle key",
+   "status": "ok",
+   "found": "/contracts/YohToken.sol lines 65-67: function setOracleVerification(address _oracleVerification) public onlyOwner { oracleVerification = _oracleVerification;"
+  },
+  {
+   "id": "proxy-now",
+   "says": "the Yoh Token proxy runs another implementation at the block",
+   "status": "ok",
+   "found": "0x0000000000000000000000004cd13c34ad0c5802b25c8e4a0d51d2953eb65d52"
+  },
+  {
+   "id": "proxy-once",
+   "says": "the Yoh Token proxy was upgraded to this address once, at block 14,597,099",
+   "status": "ok",
+   "found": "1 logs in blocks 14,597,099 to 14,597,099, the last in block 14,597,099"
+  }
+ ]
+}

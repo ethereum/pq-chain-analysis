@@ -1,0 +1,110 @@
+[
+ {
+  "id": "c-verify",
+  "says": "the gateway signature is recovered with OZ ECDSA",
+  "status": "ok",
+  "found": "mainnet/0x9AcF316290AaA62edafdDDaC48B124032C36EB3c/contracts/SignatureVerifier.sol lines 27-27: address signer = ECDSA.recover(makeSignatureHash(address(this), expires, request, result), sig);"
+ },
+ {
+  "id": "c-require",
+  "says": "resolveWithProof requires the recovered signer to be listed",
+  "status": "ok",
+  "found": "mainnet/0x9AcF316290AaA62edafdDDaC48B124032C36EB3c/contracts/OffChainResolver.sol lines 97-101: function resolveWithProof(bytes calldata response, bytes calldata extraData) external view returns(bytes memory) { (addr"
+ },
+ {
+  "id": "c-ecrecover",
+  "says": "the recovery uses the precompile",
+  "status": "ok",
+  "found": "@openzeppelin/contracts/utils/cryptography/ECDSA.sol lines 142-142: address signer = ecrecover(hash, v, r, s);"
+ },
+ {
+  "id": "c-zero",
+  "says": "an empty recovery is an error, which recover turns into a revert",
+  "status": "ok",
+  "found": "@openzeppelin/contracts/utils/cryptography/ECDSA.sol lines 143-144: if (signer == address(0)) { return (address(0), RecoverError.InvalidSignature, bytes32(0));"
+ },
+ {
+  "id": "no-1271",
+  "says": "no ERC-1271 selector in the code",
+  "status": "ok",
+  "found": "absent in 7,840 bytes"
+ },
+ {
+  "id": "c-set",
+  "says": "setSigners (onlyOwner) adds keys",
+  "status": "ok",
+  "found": "mainnet/0x9AcF316290AaA62edafdDDaC48B124032C36EB3c/contracts/OffChainResolver.sol lines 128-130: function setSigners(address[] calldata _signers) external onlyOwner { for(uint i = 0; i < _signers.length; i++) { signer"
+ },
+ {
+  "id": "c-remove",
+  "says": "removeSigner (onlyOwner) removes a key",
+  "status": "ok",
+  "found": "mainnet/0x9AcF316290AaA62edafdDDaC48B124032C36EB3c/contracts/OffChainResolver.sol lines 140-141: function removeSigner(address _signer) external onlyOwner { signers[_signer] = false;"
+ },
+ {
+  "id": "c-offchain",
+  "says": "resolve always defers to the gateway",
+  "status": "ok",
+  "found": "mainnet/0x9AcF316290AaA62edafdDDaC48B124032C36EB3c/contracts/OffChainResolver.sol lines 85-85: revert OffchainLookup("
+ },
+ {
+  "id": "c-owner",
+  "says": "the owner at the block",
+  "status": "ok",
+  "found": "0xc2a442dc163daecd8eb36fd060389d9a358ebb64"
+ },
+ {
+  "id": "c-owner-nonce",
+  "says": "the owner has sent transactions",
+  "status": "ok",
+  "found": "6"
+ },
+ {
+  "id": "c-owner-code",
+  "says": "the owner is a plain key",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "c-s1",
+  "says": "key 1 listed",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "c-s2",
+  "says": "key 2 listed",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "c-s1-code",
+  "says": "key 1 has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "c-s2-code",
+  "says": "key 2 has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "c-deploy",
+  "says": "the creation succeeded",
+  "status": "ok",
+  "found": "block 19,496,327, to None, succeeded"
+ },
+ {
+  "id": "c-log-2",
+  "says": "the deployment's NewSigners log also lists the second key",
+  "status": "ok",
+  "found": "1 logs in blocks 19,496,327 to 19,496,327, the last in block 19,496,327"
+ },
+ {
+  "id": "c-eth",
+  "says": "holds no ETH",
+  "status": "ok",
+  "found": "0"
+ }
+]

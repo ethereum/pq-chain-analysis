@@ -1,0 +1,74 @@
+[
+ {
+  "id": "whitelist",
+  "says": "the whitelist check requires the recovered address to equal the stored signer",
+  "status": "ok",
+  "found": "contracts/lib/712/EIP712Whitelist.sol lines 62-62: require(eip712Signer == _recoverSigner(_signature), \"EIP712: Invalid Signature\");"
+ },
+ {
+  "id": "recover",
+  "says": "the signer is recovered with ECDSA",
+  "status": "ok",
+  "found": "contracts/lib/712/EIP712Whitelist.sol lines 85-85: return digest.recover(_signature);"
+ },
+ {
+  "id": "mint",
+  "says": "whitelistMint mints after the whitelist signature check",
+  "status": "ok",
+  "found": "contracts/sharkz/SharkzSoulBadge.sol lines 211-217: function whitelistMint(bytes calldata _signature, address soulContract, uint256 soulTokenId) external checkWhitelist(_si"
+ },
+ {
+  "id": "runmint",
+  "says": "minting requires a mint mode above zero",
+  "status": "ok",
+  "found": "contracts/sharkz/SharkzSoulBadge.sol lines 166-166: require(mintMode > 0, 'Minting disabled');"
+ },
+ {
+  "id": "mintmode",
+  "says": "minting is disabled at the block",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "setmode",
+  "says": "an admin can change the mint mode",
+  "status": "ok",
+  "found": "contracts/sharkz/SharkzSoulBadge.sol lines 134-134: function setMintMode(uint256 _mode) external virtual onlyAdmin {"
+ },
+ {
+  "id": "setsigner",
+  "says": "an admin can replace the stored signer",
+  "status": "ok",
+  "found": "contracts/lib/712/EIP712Whitelist.sol lines 55-56: function setSigner(address _addr) public onlyAdmin { eip712Signer = _addr;"
+ },
+ {
+  "id": "admin",
+  "says": "0x1ddf55d5... is an admin at the block",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "admincode",
+  "says": "the admin is an account without code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "signer",
+  "says": "the stored signer is set at the block",
+  "status": "ok",
+  "found": "0x836909ce423fcc0020092fe7050d992fdf45c37e"
+ },
+ {
+  "id": "signercode",
+  "says": "the signer account has no code at the block",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "team",
+  "says": "the verified source names Sharkz Entertainment as creator",
+  "status": "ok",
+  "found": "contracts/sharkz/SharkzSoulBadge.sol lines 15-15: * Creator: Sharkz Entertainment"
+ }
+]

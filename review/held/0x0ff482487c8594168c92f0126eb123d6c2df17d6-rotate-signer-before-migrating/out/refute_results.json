@@ -1,0 +1,74 @@
+[
+ {
+  "id": "req",
+  "says": "the recovered signer must equal oracleSigner",
+  "status": "ok",
+  "found": "contracts/ArtblocksOracle.sol lines 164-164: require(_signer == oracleSigner, ERR_UNAUTHORIZED);"
+ },
+ {
+  "id": "upd",
+  "says": "setProjectInfo requires the oracle signature",
+  "status": "ok",
+  "found": "contracts/ArtblocksOracle.sol lines 184-184: _requireOracleSignature(_msg.structHash(), _signature, _signatureKind);"
+ },
+ {
+  "id": "ecr",
+  "says": "recovery is plain ecrecover",
+  "status": "ok",
+  "found": "@openzeppelin/contracts/utils/cryptography/ECDSA.sol lines 170-170: address signer = ecrecover(hash, v, r, s);"
+ },
+ {
+  "id": "ext",
+  "says": "the EXTERNAL kind is always rejected",
+  "status": "ok",
+  "found": "contracts/SignatureChecker.sol lines 36-36: revert(\"SignatureChecker: no signature given\");"
+ },
+ {
+  "id": "no1271",
+  "says": "the ERC-1271 selector is not in the code",
+  "status": "ok",
+  "found": "absent in 12,699 bytes"
+ },
+ {
+  "id": "setter",
+  "says": "setOracleSigner is onlyOwner and replaces the signer",
+  "status": "ok",
+  "found": "contracts/ArtblocksOracle.sol lines 148-149: function setOracleSigner(address _oracleSigner) external onlyOwner { oracleSigner = _oracleSigner;"
+ },
+ {
+  "id": "owner",
+  "says": "the owner is set",
+  "status": "ok",
+  "found": "0xd6d87eeb421eeeb50bff52f6ab35350c48b876ed"
+ },
+ {
+  "id": "ownercode",
+  "says": "the owner has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "ownernonce",
+  "says": "the owner has sent transactions",
+  "status": "ok",
+  "found": "84"
+ },
+ {
+  "id": "signer",
+  "says": "the oracle signer is set",
+  "status": "ok",
+  "found": "0x936a504dd1189b7a7f4f81534105a84d22dea06c"
+ },
+ {
+  "id": "signercode",
+  "says": "the oracle signer has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "eth",
+  "says": "the oracle holds no ETH",
+  "status": "ok",
+  "found": "0"
+ }
+]

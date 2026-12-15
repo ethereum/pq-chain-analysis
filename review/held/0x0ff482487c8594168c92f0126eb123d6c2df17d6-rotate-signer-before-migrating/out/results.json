@@ -1,0 +1,56 @@
+[
+ {
+  "id": "require",
+  "says": "the recovered signer must equal the stored oracleSigner",
+  "status": "ok",
+  "found": "contracts/ArtblocksOracle.sol lines 164-164: require(_signer == oracleSigner, ERR_UNAUTHORIZED);"
+ },
+ {
+  "id": "ecdsa",
+  "says": "the signer is recovered with ECDSA, with no ERC-1271 branch",
+  "status": "ok",
+  "found": "contracts/SignatureChecker.sol lines 38-38: return ECDSA.recover(_hash, _signature);"
+ },
+ {
+  "id": "update",
+  "says": "updateTrait requires the oracle signature before recording memberships",
+  "status": "ok",
+  "found": "contracts/ArtblocksOracle.sol lines 264-264: _requireOracleSignature(_structHash, _signature, _signatureKind);"
+ },
+ {
+  "id": "setter",
+  "says": "the owner can replace the oracle signer",
+  "status": "ok",
+  "found": "contracts/ArtblocksOracle.sol lines 148-151: function setOracleSigner(address _oracleSigner) external onlyOwner { oracleSigner = _oracleSigner; emit OracleSignerChan"
+ },
+ {
+  "id": "owner",
+  "says": "the owner is set at the block",
+  "status": "ok",
+  "found": "0xd6d87eeb421eeeb50bff52f6ab35350c48b876ed"
+ },
+ {
+  "id": "ownercode",
+  "says": "the owner is an account with no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "ownernonce",
+  "says": "the owner has sent transactions",
+  "status": "ok",
+  "found": "84"
+ },
+ {
+  "id": "signer",
+  "says": "the oracle signer is set at the block",
+  "status": "ok",
+  "found": "0x936a504dd1189b7a7f4f81534105a84d22dea06c"
+ },
+ {
+  "id": "signercode",
+  "says": "the oracle signer has no code yet",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ }
+]

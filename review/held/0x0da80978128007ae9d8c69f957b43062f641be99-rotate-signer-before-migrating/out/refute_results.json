@@ -1,0 +1,56 @@
+[
+ {
+  "id": "proxy-slot8",
+  "says": "the proxy's implementation slot names this address",
+  "status": "ok",
+  "found": "0x0000000000000000000000000da80978128007ae9d8c69f957b43062f641be99"
+ },
+ {
+  "id": "impl-uninit",
+  "says": "the implementation was never initialized",
+  "status": "ok",
+  "found": "False"
+ },
+ {
+  "id": "impl-novalidators",
+  "says": "no validator contract is set here",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000"
+ },
+ {
+  "id": "impl-reqsig-reverts",
+  "says": "asking the empty validator contract reverts, as executeSignatures does first",
+  "status": "ok",
+  "found": "reverted (eth_call: {'message': 'execution reverted', 'data': '0x', 'code': 3})"
+ },
+ {
+  "id": "impl-eth",
+  "says": "the implementation holds no ETH",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "impl-feemgr-zero",
+  "says": "no fee manager is set, so no delegatecall target here",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000"
+ },
+ {
+  "id": "token-owner",
+  "says": "the bridged token is owned by the proxy, not this address",
+  "status": "ok",
+  "found": "0xfa14244c3b1995bd359d0ab91238dea6600a3845"
+ },
+ {
+  "id": "mint-from-impl-reverts",
+  "says": "this address cannot mint the bridged token",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted', 'data': '0x'})"
+ },
+ {
+  "id": "impl-init-open",
+  "says": "anyone can initialize the implementation with validators of its choice",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000001"
+ }
+]

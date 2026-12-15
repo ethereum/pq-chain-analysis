@@ -1,0 +1,42 @@
+{
+ "verdict": "finding",
+ "pattern": "PQ-17",
+ "issue": "rotate-signer-before-migrating",
+ "severity": "INFORMATIONAL",
+ "impact": "liveness",
+ "evidence_level": "source",
+ "title": "Trait oracle stops taking updates if its signer's account takes real code",
+ "justification": {"text": "Breaks only if the signer's account takes real code; the owner can replace the signer first.", "checks": ["require", "setter", "owner"]},
+ "whose": null,
+ "action": {"text": "Replace the oracle signer with setOracleSigner before that key's account takes real code.", "checks": ["setter", "owner"]},
+ "what": [
+  {"text": "This oracle records NFT traits and accepts new traits and updates only with an ECDSA signature from one stored oracle signer.", "checks": ["require", "ecdsa", "update"]},
+  {"text": "If that signer's account takes real code, its signatures stop counting and no update is accepted; an EIP-7702 delegation keeps working.", "checks": ["require", "ecdsa"]}
+ ],
+ "evidence": [
+  {"text": "[_requireOracleSignature](https://etherscan.io/address/0x0ff482487c8594168c92f0126eb123d6c2df17d6#code) recovers the signer with ECDSA and requires it to equal the stored oracleSigner.", "checks": ["require", "ecdsa"]},
+  {"text": "[setOracleSigner](https://etherscan.io/address/0x0ff482487c8594168c92f0126eb123d6c2df17d6#code) lets the owner, an account with no code, replace the signer.", "checks": ["setter", "owner", "ownercode"]}
+ ],
+ "mechanism": "setProjectInfo, setFeatureInfo and updateTrait (ArtblocksOracle.sol lines 179-326) each call _requireOracleSignature first (lines 153-165), which recovers the signer through SignatureChecker.recover (SignatureChecker.sol lines 22-39, OpenZeppelin ECDSA.recover, ecrecover at ECDSA.sol line 170) and requires it to equal the stored oracleSigner. The signature kind EXTERNAL reverts, so ECDSA is the only accepted proof. setOracleSigner (lines 148-151) is onlyOwner. At the block oracleSigner is 0x936a504dd1189b7a7f4f81534105a84d22dea06c (no code, nonce 0, a key that only signs off-chain) and owner is 0xd6d87eeb421eeeb50bff52f6ab35350c48b876ed (no code, nonce 84). The read path hasTrait does not check signatures and keeps working.",
+ "ruled_out": [
+  "an ERC-1271 path for a signer with code: SignatureChecker.recover has none, and the EXTERNAL kind reverts (SignatureChecker.sol lines 29-38).",
+  "a fixed gas amount: ecrecover is called through Solidity's builtin, which forwards all gas (ECDSA.sol line 170).",
+  "an unset key or dead owner: oracleSigner and owner are both set to accounts without code at the block.",
+  "a direct owner write of trait data: no function writes traits without the oracle signature.",
+  "a renounced owner: owner() returns a live account with 84 transactions sent."
+ ],
+ "questions": [
+  "Which team runs this oracle, and does any contract or market still read hasTrait from it? The dossier lists no dependents and no calls in the last 90 days, and the trait entries tried (project 0, 1 and 23) are empty."
+ ],
+ "checks": [
+  {"id": "require", "source": "0x0ff482487c8594168c92f0126eb123d6c2df17d6", "file": "contracts/ArtblocksOracle.sol", "line": 164, "has": "require(_signer == oracleSigner, ERR_UNAUTHORIZED);", "says": "the recovered signer must equal the stored oracleSigner"},
+  {"id": "ecdsa", "source": "0x0ff482487c8594168c92f0126eb123d6c2df17d6", "file": "contracts/SignatureChecker.sol", "line": 38, "has": "return ECDSA.recover(_hash, _signature);", "says": "the signer is recovered with ECDSA, with no ERC-1271 branch"},
+  {"id": "update", "source": "0x0ff482487c8594168c92f0126eb123d6c2df17d6", "file": "contracts/ArtblocksOracle.sol", "line": 264, "has": "_requireOracleSignature(_structHash, _signature, _signatureKind);", "says": "updateTrait requires the oracle signature before recording memberships"},
+  {"id": "setter", "source": "0x0ff482487c8594168c92f0126eb123d6c2df17d6", "file": "contracts/ArtblocksOracle.sol", "lines": [148, 151], "has": "function setOracleSigner(address _oracleSigner) external onlyOwner {", "says": "the owner can replace the oracle signer"},
+  {"id": "owner", "call": "0x0ff482487c8594168c92f0126eb123d6c2df17d6", "fn": "owner()(address)", "is": "0xd6d87eeb421eeeb50bff52f6ab35350c48b876ed", "says": "the owner is set at the block"},
+  {"id": "ownercode", "code": "0xd6d87eeb421eeeb50bff52f6ab35350c48b876ed", "is": "empty", "says": "the owner is an account with no code"},
+  {"id": "ownernonce", "nonce": "0xd6d87eeb421eeeb50bff52f6ab35350c48b876ed", "is": 84, "says": "the owner has sent transactions"},
+  {"id": "signer", "call": "0x0ff482487c8594168c92f0126eb123d6c2df17d6", "fn": "oracleSigner()(address)", "is": "0x936a504dd1189b7a7f4f81534105a84d22dea06c", "says": "the oracle signer is set at the block"},
+  {"id": "signercode", "code": "0x936a504dd1189b7a7f4f81534105a84d22dea06c", "is": "empty", "says": "the oracle signer has no code yet"}
+ ]
+}

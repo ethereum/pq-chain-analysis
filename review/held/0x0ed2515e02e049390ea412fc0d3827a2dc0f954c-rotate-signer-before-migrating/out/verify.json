@@ -1,0 +1,12 @@
+{
+ "verdict": "accept",
+ "class": "",
+ "reason": "openEnvelope (RedEnvelope.sol:46) requires recover()==signer_ (IEnvelope.sol:206-207); onlyOwner setSigner (197-199) and live owner EOA (nonce 10) can rotate it",
+ "notes": [
+  "Node at block 26438999: signer 0xfd4e...7c39 has no code and nonce 0; owner has no code and nonce 10, matching the Reviewer notes, though the card has no checks for these nonces.",
+  "No ERC-1271, pause flag or other guard on openEnvelope; returnEnvelope pays the creator after 86,400 s without a signature."
+ ],
+ "claims": "255df464abe132a2c67714b21a7e84729c7b13d4fa73843410ee2585d4312d8d",
+ "model": "another model, from --prepare",
+ "at": "2026-12-15T14:55:54Z"
+}

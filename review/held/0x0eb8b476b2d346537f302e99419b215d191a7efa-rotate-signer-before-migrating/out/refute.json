@@ -1,0 +1,58 @@
+{
+ "cold_read": {
+  "what_is_wrong": "The ENS off-chain resolver accepts gateway answers only when signed with ECDSA by a listed signer key; if a listed key's account takes real code, its answers are refused.",
+  "how_bad": "A notice (INFORMATIONAL): it breaks only if a gateway key holder migrates its account to code; name resolution through this resolver then stops.",
+  "whose_money": "None: the resolver holds nothing; what is at stake is name resolution for the names that use it.",
+  "what_can_the_team_do": "The owner adds a new signing key with setSigners and the gateway signs with it before a listed key's account moves to code."
+ },
+ "parts": [
+  {"part": "what-1", "holds": true, "why": "OffChainResolver.sol 97-102: resolveWithProof calls SignatureVerifier.verify, which recovers with OZ ECDSA.recover (SignatureVerifier.sol 27), and requires signers[signer]; url() points to an off-chain gateway", "checks": ["c-verify", "c-require", "c-ecrecover"]},
+  {"part": "what-2", "holds": true, "why": "OZ ECDSA.recover calls ecrecover (line 142) and reverts on address(0) (lines 143-145), so an empty recovery under EIP-8151 makes resolveWithProof revert; there is no ERC-1271 path in the code; a 7702 delegation still recovers by the change's rule", "checks": ["c-ecrecover", "c-zero", "no-1271"]},
+  {"part": "what-3", "holds": true, "why": "setSigners (128-133) and removeSigner (140-143) are onlyOwner and write the signers map; owner is an EOA with 6 transactions", "checks": ["c-set", "c-remove", "c-owner", "c-owner-nonce", "c-owner-code"]},
+  {"part": "evidence-1", "holds": true, "why": "same lines as what-1", "checks": ["c-verify", "c-require"]},
+  {"part": "evidence-2", "holds": true, "why": "creation tx succeeded and its NewSigners log lists both 0xb9e7... and 0xfbf1...; setters at 128-143", "checks": ["c-deploy", "c-log-2", "c-set", "c-remove"]},
+  {"part": "title", "holds": true, "why": "an off-chain ENS resolver (OffchainLookup, resolveWithProof) that refuses answers from a signer whose account has code", "checks": ["c-require"]},
+  {"part": "justification", "holds": true, "why": "nothing breaks without a key holder migrating; the live owner EOA can add and remove keys", "checks": ["c-set", "c-remove", "c-owner", "c-owner-nonce"]},
+  {"part": "severity", "holds": true, "why": "PQ-17 migration notice with a live owner setter: INFORMATIONAL; no fixed gas (resolveWithProof is a view called by clients via eth_call)", "checks": ["c-set", "c-owner-nonce"]},
+  {"part": "pattern", "holds": true, "why": "recovered address compared with a stored, owner-replaceable set of keys: PQ-17", "checks": ["c-require", "c-set"]},
+  {"part": "action", "holds": true, "why": "setSigners adds keys; the owner is live; both listed keys are on the list and have no code at the block", "checks": ["c-set", "c-owner", "c-owner-nonce", "c-s1", "c-s2", "c-s1-code", "c-s2-code"]},
+  {"part": "whose", "holds": true, "why": "value 0: the resolver holds no ETH", "checks": ["c-eth"]}
+ ],
+ "attempts": {
+  "erc1271": {"result": "tried-holds", "note": "no isValidSignature selector in the runtime code; only ECDSA.recover in SignatureVerifier.verify", "checks": ["no-1271", "c-verify"]},
+  "unused-implementation": {"result": "does-not-apply", "note": "not a proxy implementation: no delegatecall, EIP-1967 slots empty (dossier facts_log); its own state is initialized: url, owner and signers set"},
+  "key-state": {"result": "tried-holds", "note": "both listed keys are true in signers and have no code at the block; the recovered signer is what is compared", "checks": ["c-s1", "c-s2", "c-s1-code", "c-s2-code", "c-require"]},
+  "setter": {"result": "tried-holds", "note": "setSigners/removeSigner write signers[] under onlyOwner; owner is a live EOA (nonce 6, no code)", "checks": ["c-set", "c-remove", "c-owner", "c-owner-nonce", "c-owner-code"]},
+  "path-closed": {"result": "tried-holds", "note": "resolveWithProof has no pause or flag; only expiry of each signature, which the gateway sets per answer; signers are listed at the block", "checks": ["c-require", "c-s1"]},
+  "direct-path": {"result": "tried-holds", "note": "the card claims no direct path; there is none: resolve() always reverts with OffchainLookup and results only come through resolveWithProof", "checks": ["c-offchain"]},
+  "rechecked-later": {"result": "does-not-apply", "note": "answers are checked in a view call at lookup time and never stored or acted on later on chain; a signer's migration voids no answer another party relies on on chain"},
+  "taken-back": {"result": "does-not-apply", "note": "the card is a notice, not a rated PQ-15 finding"},
+  "wrong-code": {"result": "tried-holds", "note": "verified source is for this address (dossier sources keyed by it); the source check reads it", "checks": ["c-verify"]},
+  "value-whose": {"result": "tried-holds", "note": "holds 0 ETH; card says $0", "checks": ["c-eth"]},
+  "children": {"result": "does-not-apply", "note": "the contract deploys nothing and calls no other contract; the check is in its own code"},
+  "gas": {"result": "does-not-apply", "note": "not a gas finding; no gas amount in the code"},
+  "breaks-by-itself": {"result": "tried-holds", "note": "with nobody migrating, listed keys have no code so recovery is unchanged; resolveWithProof is a view called via eth_call by clients with no fixed gas", "checks": ["c-s1-code", "c-s2-code", "c-verify"]}
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {"id": "c-verify", "source": "0x0eb8b476b2d346537f302e99419b215d191a7efa", "file": "mainnet/0x9AcF316290AaA62edafdDDaC48B124032C36EB3c/contracts/SignatureVerifier.sol", "line": 27, "has": "ECDSA.recover(", "says": "the gateway signature is recovered with OZ ECDSA"},
+  {"id": "c-require", "source": "0x0eb8b476b2d346537f302e99419b215d191a7efa", "file": "mainnet/0x9AcF316290AaA62edafdDDaC48B124032C36EB3c/contracts/OffChainResolver.sol", "lines": [97, 101], "has": "signers[signer],", "says": "resolveWithProof requires the recovered signer to be listed"},
+  {"id": "c-ecrecover", "source": "0x0eb8b476b2d346537f302e99419b215d191a7efa", "file": "@openzeppelin/contracts/utils/cryptography/ECDSA.sol", "line": 142, "has": "ecrecover(hash, v, r, s)", "says": "the recovery uses the precompile"},
+  {"id": "c-zero", "source": "0x0eb8b476b2d346537f302e99419b215d191a7efa", "file": "@openzeppelin/contracts/utils/cryptography/ECDSA.sol", "lines": [143, 144], "has": "RecoverError.InvalidSignature", "says": "an empty recovery is an error, which recover turns into a revert"},
+  {"id": "no-1271", "bytecode": "0x0eb8b476b2d346537f302e99419b215d191a7efa", "has": "1626ba7e", "absent": true, "says": "no ERC-1271 selector in the code"},
+  {"id": "c-set", "source": "0x0eb8b476b2d346537f302e99419b215d191a7efa", "file": "mainnet/0x9AcF316290AaA62edafdDDaC48B124032C36EB3c/contracts/OffChainResolver.sol", "lines": [128, 130], "has": "signers[_signers[i]] = true;", "says": "setSigners (onlyOwner) adds keys"},
+  {"id": "c-remove", "source": "0x0eb8b476b2d346537f302e99419b215d191a7efa", "file": "mainnet/0x9AcF316290AaA62edafdDDaC48B124032C36EB3c/contracts/OffChainResolver.sol", "lines": [140, 141], "has": "signers[_signer] = false;", "says": "removeSigner (onlyOwner) removes a key"},
+  {"id": "c-offchain", "source": "0x0eb8b476b2d346537f302e99419b215d191a7efa", "file": "mainnet/0x9AcF316290AaA62edafdDDaC48B124032C36EB3c/contracts/OffChainResolver.sol", "line": 85, "has": "revert OffchainLookup(", "says": "resolve always defers to the gateway"},
+  {"id": "c-owner", "call": "0x0eb8b476b2d346537f302e99419b215d191a7efa", "fn": "owner()(address)", "args": [], "is": "0xc2a442dc163daecd8eb36fd060389d9a358ebb64", "says": "the owner at the block"},
+  {"id": "c-owner-nonce", "nonce": "0xc2a442dc163daecd8eb36fd060389d9a358ebb64", "min": 6, "says": "the owner has sent transactions"},
+  {"id": "c-owner-code", "code": "0xc2a442dc163daecd8eb36fd060389d9a358ebb64", "is": "empty", "says": "the owner is a plain key"},
+  {"id": "c-s1", "call": "0x0eb8b476b2d346537f302e99419b215d191a7efa", "fn": "signers(address)(bool)", "args": ["0xb9e7de28c2e6c8f3c29fc0e061485a34c5864614"], "is": true, "says": "key 1 listed"},
+  {"id": "c-s2", "call": "0x0eb8b476b2d346537f302e99419b215d191a7efa", "fn": "signers(address)(bool)", "args": ["0xfbf1c84653574103358ab8b04ea70470146f8f7f"], "is": true, "says": "key 2 listed"},
+  {"id": "c-s1-code", "code": "0xb9e7de28c2e6c8f3c29fc0e061485a34c5864614", "is": "empty", "says": "key 1 has no code"},
+  {"id": "c-s2-code", "code": "0xfbf1c84653574103358ab8b04ea70470146f8f7f", "is": "empty", "says": "key 2 has no code"},
+  {"id": "c-deploy", "tx": "0xd844d4b63bf514aed7de6151682a8d255d856b9808551167802f28cb18e8fc51", "ok": true, "says": "the creation succeeded"},
+  {"id": "c-log-2", "logs": "0x0eb8b476b2d346537f302e99419b215d191a7efa", "topic": "0xab0b9cc3a46b568cb08d985497cde8ab7e18892d01f58db7dc7f0d2af859b2d7", "from": 19496327, "to": 19496327, "count": 1, "has": "fbf1c84653574103358ab8b04ea70470146f8f7f", "says": "the deployment's NewSigners log also lists the second key"},
+  {"id": "c-eth", "call": "0xcA11bde05977b3631167028862bE2a173976CA11", "fn": "getEthBalance(address)(uint256)", "args": ["0x0eb8b476b2d346537f302e99419b215d191a7efa"], "is": 0, "says": "holds no ETH"}
+ ]
+}

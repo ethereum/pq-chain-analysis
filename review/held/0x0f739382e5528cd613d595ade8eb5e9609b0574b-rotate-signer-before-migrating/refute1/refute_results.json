@@ -1,0 +1,50 @@
+[
+ {
+  "id": "nothing in use runs this code at the block, so it does not reopen the row",
+  "says": "nothing in use runs this code at the block, so it does not reopen the row",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "not-paused",
+  "says": "claims are not paused, the read is of plain unset state",
+  "status": "ok",
+  "found": "False"
+ },
+ {
+  "id": "owner-zero",
+  "says": "no owner, so no owner-only setter can run",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000"
+ },
+ {
+  "id": "oracle-zero",
+  "says": "no signing key is set",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000"
+ },
+ {
+  "id": "supply-zero",
+  "says": "nothing was ever minted here",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "recover-line",
+  "says": "the one recovery in the code",
+  "status": "ok",
+  "found": "/contracts/YohToken.sol lines 178-178: return ecrecover(_ethSignedMessageHash, v, r, s);"
+ },
+ {
+  "id": "other-impl",
+  "says": "the Yoh Token proxy runs another implementation",
+  "status": "ok",
+  "found": "0x0000000000000000000000004cd13c34ad0c5802b25c8e4a0d51d2953eb65d52"
+ },
+ {
+  "id": "other-impl-code",
+  "says": "that implementation is other code (8,333 bytes against 12,730)",
+  "status": "ok",
+  "found": "contract, 8,333 bytes"
+ }
+]

@@ -1,0 +1,12 @@
+{
+ "verdict": "accept",
+ "class": "",
+ "reason": "resolveWithProof requires an ECDSA-recovered signer on the owner-managed list (OffChainResolver.sol:97-143, SignatureVerifier.sol:27); node confirms both keys listed, codeless",
+ "notes": [
+  "Node at block 26438999: signer keys have nonce 0 and no code; owner has nonce 6 and no code, and sent the creation tx of this address.",
+  "Signer-nonce, owner-code and deployer sentences in notes have no checks in the card; all hold on the node."
+ ],
+ "claims": "4dfb4beb22ce65d99ca22e0ff6f1a72e353bbffd5e38bee524c8713699f852cb",
+ "model": "another model, from --prepare",
+ "at": "2026-12-15T14:42:48Z"
+}

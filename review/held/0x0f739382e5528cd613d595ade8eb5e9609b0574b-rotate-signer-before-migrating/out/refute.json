@@ -1,0 +1,42 @@
+{
+ "cold_read": {"what_is_wrong": "A removal has no card: step skipped.", "how_bad": "A removal has no card: step skipped.", "whose_money": "A removal has no card: step skipped.", "what_can_the_team_do": "A removal has no card: step skipped."},
+ "parts": [
+  {"part": "disproof", "holds": true, "why": "YohToken.sol lines 123 and 148 compare the recovered address with oracleVerification, which is zero here; supply is 0, the address holds no ETH, no NFT collection is set, and the only proxy known to have run this code now points at 0x4cd13c34ad0c5802b25c8e4a0d51d2953eb65d52, whose code differs. No key at this address is trusted by anyone.", "checks": ["oracle-zero", "owner-zero", "supply-zero", "eth-zero", "yokai-zero", "proxy-now", "proxy-once", "other-code", "recover-line"]}
+ ],
+ "attempts": {
+  "recoveries-seen": {"result": "tried-holds", "note": "the dossier has no scan, so no traces or replays list a recovery here; supply 0 shows no claim ever minted at this address", "checks": ["supply-zero"]},
+  "unnamed-call": {"result": "tried-holds", "note": "the verified source has one ecrecover (verify, line 178) and no delegatecall; the only external calls are to yokaiAddress (zero) and boostAddress", "checks": ["recover-line"]},
+  "other-contract": {"result": "tried-holds", "note": "the dossier lists no dependents; the Yoh Token proxy that once used this code now delegates to other code", "checks": ["proxy-now", "other-code"]},
+  "proxies": {"result": "tried-holds", "note": "scan.implementation_of is empty (the dossier has no scan); the one proxy upgraded to this address (log at block 14,597,099) runs 0x4cd13c34... at the block, whose code hash differs", "checks": ["proxy-once", "proxy-now", "other-code"]},
+  "disproof-read": {"result": "tried-holds", "note": "re-read at block 26,438,999: oracleVerification, owner and yokaiAddress are zero, totalSupply 0, ETH 0", "checks": ["oracle-zero", "owner-zero", "supply-zero", "eth-zero", "yokai-zero"]},
+  "reopened": {"result": "tried-holds", "note": "the oracle key can be changed only through setOracleVerification (onlyOwner); any key set at this address would guard a token with no supply, holders or NFTs, which no proxy or contract uses, so no user relies on it", "checks": ["setter-line", "supply-zero", "proxy-now"]},
+  "erc1271": {"result": "does-not-apply", "note": "a removal; the code has no isValidSignature call either", "checks": ["no-1271"]},
+  "unused-implementation": {"result": "does-not-apply", "note": "a removal; it is itself the claim that this is unused implementation code"},
+  "key-state": {"result": "does-not-apply", "note": "a removal; the key is unset (zero)", "checks": ["oracle-zero"]},
+  "setter": {"result": "does-not-apply", "note": "a removal"},
+  "path-closed": {"result": "does-not-apply", "note": "a removal"},
+  "direct-path": {"result": "does-not-apply", "note": "a removal"},
+  "rechecked-later": {"result": "does-not-apply", "note": "a removal; no signature was ever acted on here (supply 0)"},
+  "taken-back": {"result": "does-not-apply", "note": "a removal"},
+  "wrong-code": {"result": "does-not-apply", "note": "a removal; the source read is this address's verified source"},
+  "value-whose": {"result": "does-not-apply", "note": "a removal; the address holds nothing"},
+  "children": {"result": "does-not-apply", "note": "the contract deploys nothing"},
+  "gas": {"result": "does-not-apply", "note": "not a gas finding"},
+  "breaks-by-itself": {"result": "does-not-apply", "note": "a removal; no key is set, so nothing here is relied on"}
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {"id": "oracle-zero", "call": "0x0f739382e5528cd613d595ade8eb5e9609b0574b", "fn": "oracleVerification()(address)", "is": "0x0000000000000000000000000000000000000000", "says": "no oracle key is set here"},
+  {"id": "owner-zero", "call": "0x0f739382e5528cd613d595ade8eb5e9609b0574b", "fn": "owner()(address)", "is": "0x0000000000000000000000000000000000000000", "says": "no owner is set here"},
+  {"id": "yokai-zero", "call": "0x0f739382e5528cd613d595ade8eb5e9609b0574b", "fn": "yokaiAddress()(address)", "is": "0x0000000000000000000000000000000000000000", "says": "no NFT collection is set, so nothing is staked here"},
+  {"id": "supply-zero", "call": "0x0f739382e5528cd613d595ade8eb5e9609b0574b", "fn": "totalSupply()(uint256)", "is": 0, "says": "no YOH was ever minted at this address and none is held"},
+  {"id": "eth-zero", "call": "0xcA11bde05977b3631167028862bE2a173976CA11", "fn": "getEthBalance(address)(uint256)", "args": ["0x0f739382e5528cd613d595ade8eb5e9609b0574b"], "is": 0, "says": "the address holds no ETH"},
+  {"id": "proxy-now", "storage": "0x88a07de49b1e97fdfeacf76b42463453d48c17cd", "slot": "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc", "is": "0x0000000000000000000000004cd13c34ad0c5802b25c8e4a0d51d2953eb65d52", "says": "the Yoh Token proxy runs another implementation at the block"},
+  {"id": "proxy-once", "logs": "0x88a07de49b1e97fdfeacf76b42463453d48c17cd", "topic": "0xbc7cd75a20ee27fd9adebab32041f755214dbc6bffa90cc0225b39da2e5c2d3b", "topics": ["0x0000000000000000000000000f739382e5528cd613d595ade8eb5e9609b0574b"], "from": 14597099, "to": 14597099, "count": 1, "says": "the proxy was upgraded to this address at block 14,597,099"},
+  {"id": "other-code", "code": "0x4cd13c34ad0c5802b25c8e4a0d51d2953eb65d52", "is": "contract", "bytes": 8333, "says": "the proxy's current implementation is 8,333 bytes of code, not this address's 12,730"},
+  {"id": "recover-line", "source": "0x0f739382e5528cd613d595ade8eb5e9609b0574b", "file": "contracts/YohToken.sol", "line": 178, "has": "return ecrecover(_ethSignedMessageHash, v, r, s);", "says": "the one recovery in the code"},
+  {"id": "setter-line", "source": "0x0f739382e5528cd613d595ade8eb5e9609b0574b", "file": "contracts/YohToken.sol", "line": 65, "has": "function setOracleVerification(address _oracleVerification) public onlyOwner {", "says": "only the owner sets the oracle key"},
+  {"id": "no-1271", "bytecode": "0x0f739382e5528cd613d595ade8eb5e9609b0574b", "has": "1626ba7e", "absent": true, "says": "no ERC-1271 selector in the code"}
+ ]
+}

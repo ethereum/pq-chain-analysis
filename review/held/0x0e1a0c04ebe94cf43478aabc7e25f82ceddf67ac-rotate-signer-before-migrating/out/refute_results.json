@@ -1,0 +1,128 @@
+[
+ {
+  "id": "r-whitelist",
+  "says": "the recovered address must equal the stored signer",
+  "status": "ok",
+  "found": "contracts/lib/712/EIP712Whitelist.sol lines 62-62: require(eip712Signer == _recoverSigner(_signature), \"EIP712: Invalid Signature\");"
+ },
+ {
+  "id": "r-recover",
+  "says": "OZ ECDSA recovery",
+  "status": "ok",
+  "found": "contracts/lib/712/EIP712Whitelist.sol lines 85-85: return digest.recover(_signature);"
+ },
+ {
+  "id": "r-ecrecover",
+  "says": "the builtin ecrecover, zero result rejected",
+  "status": "ok",
+  "found": "@openzeppelin/contracts/utils/cryptography/ECDSA.sol lines 171-173: address signer = ecrecover(hash, v, r, s); if (signer == address(0)) { return (address(0), RecoverError.InvalidSignature"
+ },
+ {
+  "id": "r-mint",
+  "says": "whitelistMint is gated by the signature check",
+  "status": "ok",
+  "found": "contracts/sharkz/SharkzSoulBadge.sol lines 211-217: function whitelistMint(bytes calldata _signature, address soulContract, uint256 soulTokenId) external checkWhitelist(_si"
+ },
+ {
+  "id": "r-publicmint",
+  "says": "publicMint mints without a signature",
+  "status": "ok",
+  "found": "contracts/sharkz/SharkzSoulBadge.sol lines 192-207: function publicMint(address soulContract, uint256 soulTokenId) external callerIsUser() callerIsSoulOwner(soulContract, s"
+ },
+ {
+  "id": "r-runmint",
+  "says": "minting needs mintMode above zero",
+  "status": "ok",
+  "found": "contracts/sharkz/SharkzSoulBadge.sol lines 166-166: require(mintMode > 0, 'Minting disabled');"
+ },
+ {
+  "id": "r-setmode",
+  "says": "an admin sets the mint mode",
+  "status": "ok",
+  "found": "contracts/sharkz/SharkzSoulBadge.sol lines 134-134: function setMintMode(uint256 _mode) external virtual onlyAdmin {"
+ },
+ {
+  "id": "r-setsigner",
+  "says": "setSigner replaces the stored signer, onlyAdmin",
+  "status": "ok",
+  "found": "contracts/lib/712/EIP712Whitelist.sol lines 55-56: function setSigner(address _addr) public onlyAdmin { eip712Signer = _addr;"
+ },
+ {
+  "id": "r-mintmode",
+  "says": "minting is off at the block",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "r-minted",
+  "says": "1033 badges minted",
+  "status": "ok",
+  "found": "1033"
+ },
+ {
+  "id": "r-supply",
+  "says": "supply cap 10000, not reached",
+  "status": "ok",
+  "found": "10000"
+ },
+ {
+  "id": "r-signer",
+  "says": "the stored signer",
+  "status": "ok",
+  "found": "0x836909ce423fcc0020092fe7050d992fdf45c37e"
+ },
+ {
+  "id": "r-signercode",
+  "says": "the signer has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "r-signernonce",
+  "says": "the signer key has sent transactions",
+  "status": "ok",
+  "found": "87"
+ },
+ {
+  "id": "r-signer-not-admin",
+  "says": "the signer is not an admin",
+  "status": "ok",
+  "found": "False"
+ },
+ {
+  "id": "r-admin",
+  "says": "0x1ddf55d5 is an admin",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "r-admincode",
+  "says": "the admin has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "r-adminnonce",
+  "says": "the admin key has sent transactions",
+  "status": "ok",
+  "found": "36"
+ },
+ {
+  "id": "r-no-1271",
+  "says": "no ERC-1271 call",
+  "status": "ok",
+  "found": "absent in 9,700 bytes"
+ },
+ {
+  "id": "r-eth",
+  "says": "the address holds no ETH",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "r-team",
+  "says": "the source names the team",
+  "status": "ok",
+  "found": "contracts/sharkz/SharkzSoulBadge.sol lines 15-15: * Creator: Sharkz Entertainment"
+ }
+]

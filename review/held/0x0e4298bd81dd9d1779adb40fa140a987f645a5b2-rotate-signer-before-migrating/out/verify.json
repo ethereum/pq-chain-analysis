@@ -1,0 +1,12 @@
+{
+ "verdict": "accept",
+ "class": "",
+ "reason": "unLockTokenVL needs the caller's own ecrecover signature (NativeBridge.sol:328-334,437,446); the owner, a live key, replaces validators via add/removeValidator (198-223)",
+ "notes": [
+  "unLockTokenVL has no whenNotPaused modifier, so the not-paused fact does not gate this path; it is live with 3 codeless validators and threshold 2.",
+  "The owner's withdraw, rescueTokenVL and rescueTokenCCIP (737-756) move funds out without validator signatures, which is consistent with impact liveness."
+ ],
+ "claims": "23cec9e14d7c059470ac01080e269371af85bf1d46de240f99c6c995c2d35901",
+ "model": "another model, from --prepare",
+ "at": "2026-12-15T14:44:56Z"
+}

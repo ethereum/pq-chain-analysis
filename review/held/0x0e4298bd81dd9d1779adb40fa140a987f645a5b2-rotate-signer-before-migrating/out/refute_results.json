@@ -1,0 +1,128 @@
+[
+ {
+  "id": "k-unlock",
+  "says": "unLockTokenVL needs the validator caller's own signature",
+  "status": "ok",
+  "found": "contracts/NativeBridge.sol lines 328-334: require(_isValidator(msg.sender), \"Not validator\"); require(!signatures[payload.txKey][msg.sender], \"Already signed\"); r"
+ },
+ {
+  "id": "k-compare",
+  "says": "the recovered address must equal the caller",
+  "status": "ok",
+  "found": "contracts/NativeBridge.sol lines 446-446: return recoverSigner(txKey, signature) == signer;"
+ },
+ {
+  "id": "k-ecrecover",
+  "says": "plain ecrecover, no fixed gas",
+  "status": "ok",
+  "found": "contracts/NativeBridge.sol lines 437-437: return ecrecover(ethSignedMessageHash, v, r, s);"
+ },
+ {
+  "id": "k-exec",
+  "says": "at the threshold ETH is paid",
+  "status": "ok",
+  "found": "contracts/NativeBridge.sol lines 367-386: if (signatureCount[payload.txKey] >= threshold) { _execute(payload.txKey); } } function _execute(bytes32 txKey) internal"
+ },
+ {
+  "id": "k-add",
+  "says": "owner adds validators",
+  "status": "ok",
+  "found": "contracts/NativeBridge.sol lines 198-198: function addValidator(address validator) external onlyOwner {"
+ },
+ {
+  "id": "k-remove",
+  "says": "owner removes validators",
+  "status": "ok",
+  "found": "contracts/NativeBridge.sol lines 210-210: function removeValidator(address validator) external onlyOwner {"
+ },
+ {
+  "id": "k-recalc",
+  "says": "threshold reset to two thirds rounded up",
+  "status": "ok",
+  "found": "contracts/NativeBridge.sol lines 192-192: threshold = (validators.length * 2 + 2) / 3;"
+ },
+ {
+  "id": "k-withdraw",
+  "says": "only the owner has a direct ETH exit",
+  "status": "ok",
+  "found": "contracts/NativeBridge.sol lines 753-753: function withdraw(address payable to, uint256 amount) external onlyOwner {"
+ },
+ {
+  "id": "k-distribute",
+  "says": "distributeFee pays the recovered signers themselves",
+  "status": "ok",
+  "found": "contracts/NativeBridge.sol lines 502-502: (bool success, ) = payable(signer).call{value: feePerValidator}(\"\");"
+ },
+ {
+  "id": "k-no1271",
+  "says": "no ERC-1271 selector in the code",
+  "status": "ok",
+  "found": "absent in 18,904 bytes"
+ },
+ {
+  "id": "k-code",
+  "says": "the address has its own 18,904-byte code",
+  "status": "ok",
+  "found": "contract, 18,904 bytes"
+ },
+ {
+  "id": "k-owner",
+  "says": "the owner",
+  "status": "ok",
+  "found": "0x2f7e48cac0e3ab2ae287847a5499beb077165d9d"
+ },
+ {
+  "id": "k-owner-live",
+  "says": "owner key is live",
+  "status": "ok",
+  "found": "20"
+ },
+ {
+  "id": "k-v1-live",
+  "says": "second validator key is live",
+  "status": "ok",
+  "found": "110"
+ },
+ {
+  "id": "k-threshold",
+  "says": "two signatures release a transfer",
+  "status": "ok",
+  "found": "2"
+ },
+ {
+  "id": "k-validators",
+  "says": "three validators",
+  "status": "ok",
+  "found": "('0x2f7e48cac0e3ab2ae287847a5499beb077165d9d', '0xbda83db19c92f5cd38095a241a3636ea58ee4b45', '0x0cf4499912cde9d833a0876653e41ff1a045ff25')"
+ },
+ {
+  "id": "k-c1",
+  "says": "second validator has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "k-c2",
+  "says": "third validator has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "k-eth",
+  "says": "no ETH held",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "k-usdc",
+  "says": "0.008 USDC held",
+  "status": "ok",
+  "found": "8000"
+ },
+ {
+  "id": "k-paused",
+  "says": "not paused",
+  "status": "ok",
+  "found": "False"
+ }
+]

@@ -1,0 +1,50 @@
+[
+ {
+  "id": "impl-uninit",
+  "says": "the implementation was never initialized",
+  "status": "ok",
+  "found": "False"
+ },
+ {
+  "id": "impl-novalidators",
+  "says": "no validator contract is set at the implementation",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000"
+ },
+ {
+  "id": "impl-noeth",
+  "says": "the implementation holds no ETH",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "proxy-slot8",
+  "says": "the proxy runs this code",
+  "status": "ok",
+  "found": "0x0000000000000000000000000da80978128007ae9d8c69f957b43062f641be99"
+ },
+ {
+  "id": "proxy-validators",
+  "says": "the proxy trusts its own validator contract",
+  "status": "ok",
+  "found": "0xd3718f2bf7a74dcb7511bdb58f6988533e3da7ba"
+ },
+ {
+  "id": "no-1271",
+  "says": "the ERC-1271 selector is not in the code",
+  "status": "ok",
+  "found": "absent in 13,623 bytes"
+ },
+ {
+  "id": "anyone-can-init",
+  "says": "any sender can initialize the implementation with validators of its choice",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000001"
+ },
+ {
+  "id": "token-owner-proxy",
+  "says": "only the proxy can mint the bridged token, not the implementation",
+  "status": "ok",
+  "found": "0xfa14244c3b1995bd359d0ab91238dea6600a3845"
+ }
+]

@@ -1,0 +1,62 @@
+{
+ "cold_read": {
+  "what_is_wrong": "Whitelist minting of the Sharkz badge needs an ECDSA signature from one stored signer key; if that signer's account takes real code, its signatures stop counting.",
+  "how_bad": "Informational: it breaks only if the signer migrates; minting is off today and an admin can replace the signer.",
+  "whose_money": "None at stake: the address holds $0; what is lost is the whitelist mint.",
+  "what_can_the_team_do": "An admin replaces the signer with setSigner before the signer's account takes code and before minting is turned back on."
+ },
+ "parts": [
+  {"part": "what-1", "holds": true, "why": "SharkzSoulBadge.sol 211-218: whitelistMint runs checkWhitelist, which (EIP712Whitelist.sol 62, 85) requires the ECDSA-recovered address of the caller's Minter digest to equal eip712Signer", "checks": ["r-whitelist", "r-recover", "r-mint"]},
+  {"part": "what-2", "holds": true, "why": "mintMode is 0 at the block and _runMint requires mintMode > 0; setMintMode and setSigner are onlyAdmin, and admin 0x1ddf55d5 is an account without code that has sent 36 transactions", "checks": ["r-mintmode", "r-runmint", "r-setmode", "r-setsigner", "r-admin", "r-admincode", "r-adminnonce"]},
+  {"part": "what-3", "holds": true, "why": "OZ ECDSA.tryRecover (lines 171-173) returns InvalidSignature when ecrecover gives zero, and recover reverts; no ERC-1271 or code-size branch exists, so a signer with code fails under the change while a 7702-delegated one still recovers", "checks": ["r-ecrecover", "r-no-1271", "r-signer", "r-signercode"]},
+  {"part": "evidence-1", "holds": true, "why": "same lines as what-1 and the mintMode read", "checks": ["r-mint", "r-whitelist", "r-mintmode"]},
+  {"part": "evidence-2", "holds": true, "why": "setSigner is onlyAdmin (EIP712Whitelist.sol 55-56); isAdmin(0x1ddf55d5) is true and that account has no code", "checks": ["r-setsigner", "r-admin", "r-admincode"]},
+  {"part": "title", "holds": true, "why": "the stored signer key is the one the whitelist trusts; replacing it before it takes code is what avoids the break", "checks": ["r-signer", "r-whitelist"]},
+  {"part": "justification", "holds": true, "why": "breaks only on the signer's own migration; a live admin can replace it; mintMode is 0", "checks": ["r-setsigner", "r-admin", "r-adminnonce", "r-mintmode"]},
+  {"part": "severity", "holds": true, "why": "a migration notice is INFORMATIONAL by the rules; nothing breaks with nobody acting (no fixed gas, ecrecover gets all gas via the builtin)", "checks": ["r-ecrecover"]},
+  {"part": "pattern", "holds": true, "why": "one stored trusted signer key that a setter replaces: PQ-17, not PQ-16 (the signer is not the caller) nor PQ-15 (the signature is not checked later against a party that acted on it)", "checks": ["r-signer", "r-setsigner"]},
+  {"part": "action", "holds": true, "why": "setSigner replaces eip712Signer and a live admin can call it; the signer itself is not an admin, and the action is addressed to the team, which is correct", "checks": ["r-setsigner", "r-admin", "r-signer-not-admin"]},
+  {"part": "whose", "holds": true, "why": "value is $0 at the block, so whose may stay empty", "checks": ["r-eth"]},
+  {"part": "facts", "holds": true, "why": "SharkzSoulBadge.sol line 15 names Sharkz Entertainment as creator", "checks": ["r-team"]}
+ ],
+ "attempts": {
+  "erc1271": {"result": "tried-holds", "note": "no isValidSignature selector in the runtime code; only OZ ECDSA.recover is used", "checks": ["r-no-1271", "r-recover"]},
+  "unused-implementation": {"result": "does-not-apply", "note": "not a proxy target: the address keeps its own state (1033 badges minted, signer and admins set) and is used directly"},
+  "key-state": {"result": "tried-holds", "note": "eip712Signer is 0x836909ce, set, without code, and has sent 87 transactions; it is the address the modifier compares with", "checks": ["r-signer", "r-signercode", "r-signernonce", "r-whitelist"]},
+  "setter": {"result": "tried-holds", "note": "setSigner writes eip712Signer and is onlyAdmin; admin 0x1ddf55d5 is listed, has no code and has sent transactions", "checks": ["r-setsigner", "r-admin", "r-admincode", "r-adminnonce"]},
+  "path-closed": {"result": "tried-holds", "note": "mintMode is 0 but setMintMode is onlyAdmin with a live admin; 1033 of 10000 minted, so supply is left; the card states the dormancy", "checks": ["r-mintmode", "r-setmode", "r-minted", "r-supply"]},
+  "direct-path": {"result": "tried-holds", "note": "publicMint (lines 192-208) mints without a signature for a soul owner when mintMode > 0; the card does not claim there is no other path, and a notice stays INFORMATIONAL either way", "checks": ["r-publicmint"]},
+  "rechecked-later": {"result": "does-not-apply", "note": "a whitelist signature is checked when the holder mints, not later against a party that already acted on it; nothing of value rides on it"},
+  "taken-back": {"result": "does-not-apply", "note": "the card is a notice, not a rated PQ-15 finding"},
+  "wrong-code": {"result": "tried-holds", "note": "the verified source of this address is the code read; the source checks run against this address", "checks": ["r-whitelist", "r-mint"]},
+  "value-whose": {"result": "tried-holds", "note": "the address holds 0 ETH at the block; the card shows $0 for this address only", "checks": ["r-eth"]},
+  "children": {"result": "does-not-apply", "note": "the signature is checked in this contract's own modifier; it deploys nothing"},
+  "gas": {"result": "does-not-apply", "note": "not a gas finding; ecrecover is the Solidity builtin with all remaining gas"},
+  "breaks-by-itself": {"result": "tried-holds", "note": "no fixed gas around the recovery and the signer has no code at the block, so nothing fails under the change with nobody migrating", "checks": ["r-ecrecover", "r-signercode"]}
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {"id": "r-whitelist", "source": "0x0e1a0c04ebe94cf43478aabc7e25f82ceddf67ac", "file": "contracts/lib/712/EIP712Whitelist.sol", "line": 62, "has": "require(eip712Signer == _recoverSigner(_signature)", "says": "the recovered address must equal the stored signer"},
+  {"id": "r-recover", "source": "0x0e1a0c04ebe94cf43478aabc7e25f82ceddf67ac", "file": "contracts/lib/712/EIP712Whitelist.sol", "line": 85, "has": "return digest.recover(_signature);", "says": "OZ ECDSA recovery"},
+  {"id": "r-ecrecover", "source": "0x0e1a0c04ebe94cf43478aabc7e25f82ceddf67ac", "file": "@openzeppelin/contracts/utils/cryptography/ECDSA.sol", "lines": [171, 173], "has": "address signer = ecrecover(hash, v, r, s);", "says": "the builtin ecrecover, zero result rejected"},
+  {"id": "r-mint", "source": "0x0e1a0c04ebe94cf43478aabc7e25f82ceddf67ac", "file": "contracts/sharkz/SharkzSoulBadge.sol", "lines": [211, 217], "has": "checkWhitelist(_signature)", "says": "whitelistMint is gated by the signature check"},
+  {"id": "r-publicmint", "source": "0x0e1a0c04ebe94cf43478aabc7e25f82ceddf67ac", "file": "contracts/sharkz/SharkzSoulBadge.sol", "lines": [192, 207], "has": "_runMint(soulContract, soulTokenId);", "says": "publicMint mints without a signature"},
+  {"id": "r-runmint", "source": "0x0e1a0c04ebe94cf43478aabc7e25f82ceddf67ac", "file": "contracts/sharkz/SharkzSoulBadge.sol", "line": 166, "has": "require(mintMode > 0, 'Minting disabled');", "says": "minting needs mintMode above zero"},
+  {"id": "r-setmode", "source": "0x0e1a0c04ebe94cf43478aabc7e25f82ceddf67ac", "file": "contracts/sharkz/SharkzSoulBadge.sol", "line": 134, "has": "function setMintMode(uint256 _mode) external virtual onlyAdmin", "says": "an admin sets the mint mode"},
+  {"id": "r-setsigner", "source": "0x0e1a0c04ebe94cf43478aabc7e25f82ceddf67ac", "file": "contracts/lib/712/EIP712Whitelist.sol", "lines": [55, 56], "has": "eip712Signer = _addr;", "says": "setSigner replaces the stored signer, onlyAdmin"},
+  {"id": "r-mintmode", "call": "0x0e1a0c04ebe94cf43478aabc7e25f82ceddf67ac", "fn": "mintMode()(uint256)", "args": [], "is": "0", "says": "minting is off at the block"},
+  {"id": "r-minted", "call": "0x0e1a0c04ebe94cf43478aabc7e25f82ceddf67ac", "fn": "tokenMinted()(uint256)", "args": [], "is": "1033", "says": "1033 badges minted"},
+  {"id": "r-supply", "call": "0x0e1a0c04ebe94cf43478aabc7e25f82ceddf67ac", "fn": "mintSupply()(uint256)", "args": [], "is": "10000", "says": "supply cap 10000, not reached"},
+  {"id": "r-signer", "call": "0x0e1a0c04ebe94cf43478aabc7e25f82ceddf67ac", "fn": "eip712Signer()(address)", "args": [], "is": "0x836909ce423fcc0020092fe7050d992fdf45c37e", "says": "the stored signer"},
+  {"id": "r-signercode", "code": "0x836909ce423fcc0020092fe7050d992fdf45c37e", "is": "empty", "says": "the signer has no code"},
+  {"id": "r-signernonce", "nonce": "0x836909ce423fcc0020092fe7050d992fdf45c37e", "is": 87, "says": "the signer key has sent transactions"},
+  {"id": "r-signer-not-admin", "call": "0x0e1a0c04ebe94cf43478aabc7e25f82ceddf67ac", "fn": "isAdmin(address)(bool)", "args": ["0x836909ce423fcc0020092fe7050d992fdf45c37e"], "is": "false", "says": "the signer is not an admin"},
+  {"id": "r-admin", "call": "0x0e1a0c04ebe94cf43478aabc7e25f82ceddf67ac", "fn": "isAdmin(address)(bool)", "args": ["0x1ddf55d54c58fe239525bc3a3f65dc245a016c5b"], "is": "true", "says": "0x1ddf55d5 is an admin"},
+  {"id": "r-admincode", "code": "0x1ddf55d54c58fe239525bc3a3f65dc245a016c5b", "is": "empty", "says": "the admin has no code"},
+  {"id": "r-adminnonce", "nonce": "0x1ddf55d54c58fe239525bc3a3f65dc245a016c5b", "is": 36, "says": "the admin key has sent transactions"},
+  {"id": "r-no-1271", "bytecode": "0x0e1a0c04ebe94cf43478aabc7e25f82ceddf67ac", "has": "1626ba7e", "absent": true, "says": "no ERC-1271 call"},
+  {"id": "r-eth", "call": "0xcA11bde05977b3631167028862bE2a173976CA11", "fn": "getEthBalance(address)(uint256)", "args": ["0x0e1a0c04ebe94cf43478aabc7e25f82ceddf67ac"], "is": "0", "says": "the address holds no ETH"},
+  {"id": "r-team", "source": "0x0e1a0c04ebe94cf43478aabc7e25f82ceddf67ac", "file": "contracts/sharkz/SharkzSoulBadge.sol", "line": 15, "has": "Creator: Sharkz Entertainment", "says": "the source names the team"}
+ ]
+}

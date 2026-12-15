@@ -1,0 +1,54 @@
+{
+ "cold_read": {
+  "what_is_wrong": "The controller's list sales (OG, Genesis, WL) accept a pass only if ECDSA recovers it to one stored signer; if that signer's account takes real code, recovery fails and list sales stop.",
+  "how_bad": "A notice: nothing breaks unless the signer migrates; the sales ended in 2023 and the supply is fully minted, so only a reopened sale would be affected.",
+  "whose_money": "None at stake: the address holds $0; at most list buyers of a reopened sale would be turned away.",
+  "what_can_the_team_do": "The owner sets a new signer with setDesignatedSigner before the current signer's account takes code."
+ },
+ "parts": [
+  {"part": "what-1", "holds": true, "why": "WhiteListSigner.sol line 58 recovers the EIP-712 pass with ECDSAUpgradeable.recover; IAMSLOTHMintController.sol lines 143, 175, 208 require it to equal designatedSigner (0xa4cc..., no code). publicMint (line 232) needs no pass, but it is not a list sale, so the sentence about listed buyers holds", "checks": ["og-compare", "public-no-pass", "signer-nonce"]},
+  {"part": "what-2", "holds": true, "why": "OG and Genesis windows end 1682436600 (2023-04-25) like WL; PB ended 1691076600 (2023-08-03); checkSupply (line 60) reverts with maxSupply 2769 = totalSupply and ownerReserve = ownerMinted = 1892; not paused, and the owner can raise maxSupply and reset the windows", "checks": ["og-window", "gen-window", "reserve", "owner-minted", "not-paused", "checksupply"]},
+  {"part": "what-3", "holds": true, "why": "every list mint requires getSigner == designatedSigner, and only ECDSA is used; setDesignatedSigner (owner) replaces it", "checks": ["no-1271", "og-compare"]},
+  {"part": "evidence-1", "holds": true, "why": "lines 58 of WhiteListSigner.sol and 208 of the controller say so", "checks": []},
+  {"part": "evidence-2", "holds": true, "why": "owner() is 0x6866..., no code, 39 txs; setDesignatedSigner is onlyOwner and only refuses the zero address", "checks": []},
+  {"part": "title", "holds": true, "why": "the mint signer is what must be replaced before its account takes code", "checks": []},
+  {"part": "justification", "holds": true, "why": "nothing fails under the change alone (no fixed gas, no other recovery); the owner is a live EOA", "checks": []},
+  {"part": "severity", "holds": true, "why": "PQ-17 notice: breaks only if the key holder migrates, so INFORMATIONAL", "checks": []},
+  {"part": "pattern", "holds": true, "why": "one stored replaceable signer, recovered with ECDSA only: rotate-signer-before-migrating", "checks": []},
+  {"part": "action", "holds": true, "why": "setDesignatedSigner lines 304-307 do exactly that; the owner is live; the ProxyAdmin is owned by the same EOA", "checks": ["proxyadmin-owner"]},
+  {"part": "whose", "holds": true, "why": "value is $0, so whose may stay empty; the card states none", "checks": ["eth-zero"]},
+  {"part": "facts", "holds": true, "why": "proxy to 0x62cf...; upgradeable yes (EIP-1967 admin is a ProxyAdmin owned by the owner EOA); $0 held", "checks": ["proxyadmin-owner", "eth-zero"]}
+ ],
+ "attempts": {
+  "erc1271": {"result": "tried-holds", "note": "the implementation has no isValidSignature selector; getSigner uses ECDSAUpgradeable.recover only", "checks": ["no-1271"]},
+  "unused-implementation": {"result": "does-not-apply", "note": "the address is the TransparentUpgradeableProxy itself, initialized (owner, signer, sale state set) and registered as the NFT's controller"},
+  "key-state": {"result": "tried-holds", "note": "designatedSigner is 0xa4cc419d..., an account with no code and nonce 0 (never sent a tx, presumed live), and it is the address the code compares", "checks": ["signer-nonce", "og-compare"]},
+  "setter": {"result": "tried-holds", "note": "setDesignatedSigner is onlyOwner, sets designatedSigner, rejects only zero; the owner is a live EOA with 39 txs", "checks": ["og-compare"]},
+  "path-closed": {"result": "tried-holds", "note": "all four windows ended in 2023 and the cap is reached, but the contract is not paused and the live owner can raise maxSupply and set new list windows; the card states the dormancy and that the owner can reopen", "checks": ["og-window", "gen-window", "not-paused", "checksupply", "reserve", "owner-minted"]},
+  "direct-path": {"result": "tried-holds", "note": "publicMint mints without a pass, but the card does not claim list buyers have no other path; for a notice it does not change the rating", "checks": ["public-no-pass"]},
+  "rechecked-later": {"result": "tried-holds", "note": "each pass is checked once at mint, expires 5 minutes after its nonce and is then marked used; nothing a buyer holds is checked later", "checks": ["og-compare"]},
+  "taken-back": {"result": "does-not-apply", "note": "this is a notice, not a rated PQ-15 finding"},
+  "wrong-code": {"result": "tried-holds", "note": "the EIP-1967 implementation at the block is 0x62cfdb6d..., whose verified source the card cites", "checks": ["impl-slot"]},
+  "value-whose": {"result": "tried-holds", "note": "the proxy holds 0 ETH; card says $0 for this address only", "checks": ["eth-zero"]},
+  "children": {"result": "does-not-apply", "note": "the signature is checked in this controller; the NFT only checks that the caller is a controller"},
+  "gas": {"result": "does-not-apply", "note": "not a gas finding; the recovery is via Solidity ecrecover with all gas forwarded"},
+  "breaks-by-itself": {"result": "tried-holds", "note": "no fixed gas amount and no other recovery; with the signer an account without code, ecrecover is unchanged under EIP-8151", "checks": ["no-1271", "signer-nonce"]}
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {"id": "no-1271", "bytecode": "0x62cfdb6dd41189bdbc93fe0ecc2dfb136b844e46", "has": "1626ba7e", "absent": true, "says": "the implementation's code holds no ERC-1271 selector"},
+  {"id": "og-compare", "source": "0x62cfdb6dd41189bdbc93fe0ecc2dfb136b844e46", "file": "contracts/IAMSLOTHMintController.sol", "line": 143, "has": "require(getSigner(_whitelist) == designatedSigner, \"!Signer\");", "says": "the OG mint also requires the stored signer"},
+  {"id": "public-no-pass", "source": "0x62cfdb6dd41189bdbc93fe0ecc2dfb136b844e46", "file": "contracts/IAMSLOTHMintController.sol", "line": 232, "has": "function publicMint(address _to, uint256 _amount)", "says": "the public sale takes no pass"},
+  {"id": "checksupply", "source": "0x62cfdb6dd41189bdbc93fe0ecc2dfb136b844e46", "file": "contracts/IAMSLOTHMintController.sol", "line": 60, "has": "require(_amount + IAmSloth.totalSupply() <= (maxSupply - ownerReserve) + ownerMinted, \"Sold out\");", "says": "the supply guard of every sale"},
+  {"id": "og-window", "call": "0x0ef1a6895db08bc3621c377993ac068693169256", "fn": "OG()(uint256,uint256,uint256,uint256,uint256)", "is": [1682431200, 1682436600, 5, 1000, 39000000000000000], "says": "the OG window ended on 2023-04-25"},
+  {"id": "gen-window", "call": "0x0ef1a6895db08bc3621c377993ac068693169256", "fn": "Genesis()(uint256,uint256,uint256,uint256,uint256)", "is": [1682431200, 1682436600, 3, 1000, 39000000000000000], "says": "the Genesis window ended on 2023-04-25"},
+  {"id": "reserve", "call": "0x0ef1a6895db08bc3621c377993ac068693169256", "fn": "ownerReserve()(uint256)", "is": 1892, "says": "owner reserve"},
+  {"id": "owner-minted", "call": "0x0ef1a6895db08bc3621c377993ac068693169256", "fn": "ownerMinted()(uint256)", "is": 1892, "says": "the owner reserve is fully minted"},
+  {"id": "not-paused", "call": "0x0ef1a6895db08bc3621c377993ac068693169256", "fn": "paused()(bool)", "is": false, "says": "the controller is not paused"},
+  {"id": "signer-nonce", "nonce": "0xa4cc419db3f709b2e2f3f9eb06b6cec14dedddc6", "is": 0, "says": "the signer has never sent a transaction"},
+  {"id": "proxyadmin-owner", "call": "0xa5cde8d63c40aecb968b16cea1a921bdf9876c52", "fn": "owner()(address)", "is": "0x68669fbc8c551a639a5d64ba571808589cf52094", "says": "the proxy's admin is owned by the same owner EOA"},
+  {"id": "impl-slot", "storage": "0x0ef1a6895db08bc3621c377993ac068693169256", "slot": "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc", "is": "0x00000000000000000000000062cfdb6dd41189bdbc93fe0ecc2dfb136b844e46", "says": "the implementation at the block is the cited code"},
+  {"id": "eth-zero", "call": "0xcA11bde05977b3631167028862bE2a173976CA11", "fn": "getEthBalance(address)(uint256)", "args": ["0x0ef1a6895db08bc3621c377993ac068693169256"], "is": 0, "says": "the proxy holds no ETH"}
+ ]
+}

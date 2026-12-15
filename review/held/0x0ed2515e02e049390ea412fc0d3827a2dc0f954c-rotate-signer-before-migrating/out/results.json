@@ -1,0 +1,56 @@
+[
+ {
+  "id": "open",
+  "says": "openEnvelope requires the signature check to pass before paying out",
+  "status": "ok",
+  "found": "contracts/RedEnvelope.sol lines 46-46: require(recover(signature, unhashedPassword), \"signature does not seem to be provided by signer\");"
+ },
+ {
+  "id": "cmp",
+  "says": "the recovered address must equal the stored signer",
+  "status": "ok",
+  "found": "contracts/IEnvelope.sol lines 206-207: address addr = keccak256(abi.encode(msg.sender, unhashedPassword)).toEthSignedMessageHash().recover(signature); return ("
+ },
+ {
+  "id": "setter",
+  "says": "the owner can replace the stored signer",
+  "status": "ok",
+  "found": "contracts/IEnvelope.sol lines 197-199: function setSigner(address signer) public onlyOwner { signer_ = signer; }"
+ },
+ {
+  "id": "owner",
+  "says": "the owner that can call setSigner",
+  "status": "ok",
+  "found": "0xa66b1193a21be7ff7a5fd50f11a890401a5f1ed8"
+ },
+ {
+  "id": "ownercode",
+  "says": "the owner is an account with no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "signer",
+  "says": "signer_ (slot 2, after Ownable and ReentrancyGuard) is set",
+  "status": "ok",
+  "found": "0x000000000000000000000000fd4ec0090fc665f013e4c5bc6b05822034397c39"
+ },
+ {
+  "id": "deposit",
+  "says": "an envelope holds the ETH its creator deposited",
+  "status": "ok",
+  "found": "contracts/RedEnvelope.sol lines 37-42: envelope.creator = msg.sender; envelope.timestamp = block.timestamp; for (uint i=0; i < hashedPassword.length; i++) { en"
+ },
+ {
+  "id": "return",
+  "says": "the creator takes back an envelope's ETH after a day without a signature",
+  "status": "ok",
+  "found": "contracts/RedEnvelope.sol lines 11-19: function returnEnvelope(uint64 envelopeID) public nonReentrant { Envelope storage env = idToEnvelopes[envelopeID]; requi"
+ },
+ {
+  "id": "eth",
+  "says": "the contract holds no ETH at the block",
+  "status": "ok",
+  "found": "0"
+ }
+]

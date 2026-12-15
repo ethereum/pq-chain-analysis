@@ -1,0 +1,45 @@
+{
+ "verdict": "finding",
+ "pattern": "PQ-17",
+ "issue": "rotate-signer-before-migrating",
+ "severity": "INFORMATIONAL",
+ "impact": "liveness",
+ "evidence_level": "source",
+ "title": "Sharkz badge whitelist signer must rotate its key before moving to real code",
+ "justification": {"text": "Breaks only if the signer moves to real code; an admin can replace the signer, and minting is off today.", "checks": ["whitelist", "signercode", "setsigner", "admin", "mintmode", "runmint"]},
+ "whose": null,
+ "action": {"text": "Replace the signer with setSigner before its account moves to real code, and before minting is turned back on.", "checks": ["setsigner", "admin", "signer"]},
+ "what": [
+  {"text": "Holders mint this Sharkz badge with whitelistMint when the stored signer has signed for them with ECDSA.", "checks": ["mint", "whitelist", "recover", "signer"]},
+  {"text": "Minting is off at this block; an admin can turn it on and replace the signer.", "checks": ["mintmode", "runmint", "setmode", "setsigner", "admin"]},
+  {"text": "If the signer's account takes real code, its signatures stop counting; an EIP-7702 delegation still works.", "checks": ["whitelist", "recover", "signercode"]}
+ ],
+ "evidence": [
+  {"text": "[whitelistMint](https://etherscan.io/address/0x0e1a0c04ebe94cf43478aabc7e25f82ceddf67ac#code) mints only when the signature recovers to the stored signer; minting is off at this block.", "checks": ["mint", "whitelist", "recover", "mintmode", "runmint"]},
+  {"text": "[setSigner](https://etherscan.io/address/0x0e1a0c04ebe94cf43478aabc7e25f82ceddf67ac#code) lets any admin replace the signer; an admin account without code is listed at this block.", "checks": ["setsigner", "admin", "admincode"]}
+ ],
+ "facts": {"project": {"value": "sharkz-entertainment", "checks": ["team"]}},
+ "mechanism": "whitelistMint (SharkzSoulBadge.sol, lines 211-217) runs the checkWhitelist modifier (EIP712Whitelist.sol, lines 61-64), which requires eip712Signer to equal the address OpenZeppelin ECDSA recovers from an EIP-712 digest of the caller (lines 72-86). The mint itself (_runMint, line 166) requires mintMode > 0; mintMode is 0 at the block, so the signed path is dormant. setMintMode (line 134) and setSigner (EIP712Whitelist.sol, lines 55-59) are onlyAdmin. The signer 0x836909ce... is the deployer (SetSigner in the creation transaction 0x99a24a92...), is an account without code, and is no longer an admin; 0x1ddf55d5... was added as admin (AdminCreated, tx 0x213c7947...) and is an admin at the block, an account without code that has sent 36 transactions.",
+ "ruled_out": [
+  "an ERC-1271 or code-size path for a signer with code: checkWhitelist compares only the ECDSA-recovered address (EIP712Whitelist.sol lines 61-64, 85).",
+  "path closed for good: minting is off (mintMode 0) but a live admin account can call setMintMode and setSigner.",
+  "direct paths: publicMint (when mintMode > 0) and ownerMint (admin) mint without the signer's signature, so the signer is a whitelist shortcut, not the only way to mint.",
+  "a failure under EIP-8151 with nobody migrating: the recovery uses OpenZeppelin ECDSA with all gas forwarded; no fixed gas amount.",
+  "the row's other three copies were not read; this card covers this address only."
+ ],
+ "questions": [],
+ "checks": [
+  {"id": "whitelist", "source": "0x0e1a0c04ebe94cf43478aabc7e25f82ceddf67ac", "file": "contracts/lib/712/EIP712Whitelist.sol", "line": 62, "has": "require(eip712Signer == _recoverSigner(_signature), \"EIP712: Invalid Signature\");", "says": "the whitelist check requires the recovered address to equal the stored signer"},
+  {"id": "recover", "source": "0x0e1a0c04ebe94cf43478aabc7e25f82ceddf67ac", "file": "contracts/lib/712/EIP712Whitelist.sol", "line": 85, "has": "return digest.recover(_signature);", "says": "the signer is recovered with ECDSA"},
+  {"id": "mint", "source": "0x0e1a0c04ebe94cf43478aabc7e25f82ceddf67ac", "file": "contracts/sharkz/SharkzSoulBadge.sol", "lines": [211, 217], "has": "checkWhitelist(_signature)", "says": "whitelistMint mints after the whitelist signature check"},
+  {"id": "runmint", "source": "0x0e1a0c04ebe94cf43478aabc7e25f82ceddf67ac", "file": "contracts/sharkz/SharkzSoulBadge.sol", "line": 166, "has": "require(mintMode > 0, 'Minting disabled');", "says": "minting requires a mint mode above zero"},
+  {"id": "mintmode", "call": "0x0e1a0c04ebe94cf43478aabc7e25f82ceddf67ac", "fn": "mintMode()(uint256)", "args": [], "is": "0", "says": "minting is disabled at the block"},
+  {"id": "setmode", "source": "0x0e1a0c04ebe94cf43478aabc7e25f82ceddf67ac", "file": "contracts/sharkz/SharkzSoulBadge.sol", "line": 134, "has": "function setMintMode(uint256 _mode) external virtual onlyAdmin", "says": "an admin can change the mint mode"},
+  {"id": "setsigner", "source": "0x0e1a0c04ebe94cf43478aabc7e25f82ceddf67ac", "file": "contracts/lib/712/EIP712Whitelist.sol", "lines": [55, 56], "has": "function setSigner(address _addr) public onlyAdmin {", "says": "an admin can replace the stored signer"},
+  {"id": "admin", "call": "0x0e1a0c04ebe94cf43478aabc7e25f82ceddf67ac", "fn": "isAdmin(address)(bool)", "args": ["0x1ddf55d54c58fe239525bc3a3f65dc245a016c5b"], "is": "true", "says": "0x1ddf55d5... is an admin at the block"},
+  {"id": "admincode", "code": "0x1ddf55d54c58fe239525bc3a3f65dc245a016c5b", "is": "empty", "says": "the admin is an account without code"},
+  {"id": "signer", "call": "0x0e1a0c04ebe94cf43478aabc7e25f82ceddf67ac", "fn": "eip712Signer()(address)", "args": [], "is": "0x836909ce423fcc0020092fe7050d992fdf45c37e", "says": "the stored signer is set at the block"},
+  {"id": "signercode", "code": "0x836909ce423fcc0020092fe7050d992fdf45c37e", "is": "empty", "says": "the signer account has no code at the block"},
+  {"id": "team", "source": "0x0e1a0c04ebe94cf43478aabc7e25f82ceddf67ac", "file": "contracts/sharkz/SharkzSoulBadge.sol", "line": 15, "has": "Creator: Sharkz Entertainment", "says": "the verified source names Sharkz Entertainment as creator"}
+ ]
+}

@@ -1,0 +1,392 @@
+{
+ "cold_read": {
+  "what_is_wrong": "The bridge releases ETH only when validators (2 of 3) each submit their own ECDSA signature; a validator whose account gets real code can no longer sign.",
+  "how_bad": "INFORMATIONAL: nothing breaks unless a validator moves its own account to code.",
+  "whose_money": "The bridge holds no ETH and a dust amount of USDC at the block; nobody's money is at stake today.",
+  "what_can_the_team_do": "The owner replaces that validator (removeValidator, addValidator) before its account moves to code."
+ },
+ "parts": [
+  {
+   "part": "what-1",
+   "holds": true,
+   "why": "NativeBridge.sol 328-334 requires a validator caller whose own signature of payload.txKey recovers to msg.sender; 367-368 executes at threshold; 386 sends data.amount ETH; threshold() is 2 and getValidators() returns three addresses. The signed message is the transfer's key, and later signers must match the stored payload (345-353).",
+   "checks": [
+    "k-unlock",
+    "k-compare",
+    "k-exec",
+    "k-threshold",
+    "k-validators"
+   ]
+  },
+  {
+   "part": "what-2",
+   "holds": true,
+   "why": "Line 446 compares ecrecover's result with the caller and there is no other branch and no ERC-1271 call; under EIP-8151 a coded account recovers to nothing, a 7702 delegation still recovers.",
+   "checks": [
+    "k-compare",
+    "k-no1271"
+   ]
+  },
+  {
+   "part": "what-3",
+   "holds": true,
+   "why": "Multicall3 getEthBalance is 0; USDC balanceOf is 8000 (6 decimals = 0.008); paused() is false.",
+   "checks": [
+    "k-eth",
+    "k-usdc",
+    "k-paused"
+   ]
+  },
+  {
+   "part": "evidence-1",
+   "holds": true,
+   "why": "Same lines 328-334 and 367-386 of the verified source.",
+   "checks": [
+    "k-unlock",
+    "k-exec"
+   ]
+  },
+  {
+   "part": "evidence-2",
+   "holds": true,
+   "why": "addValidator (198) and removeValidator (210) are onlyOwner and both call _updateThreshold, which sets (n*2+2)/3 (line 192), i.e. two thirds rounded up.",
+   "checks": [
+    "k-add",
+    "k-remove",
+    "k-recalc",
+    "k-owner"
+   ]
+  },
+  {
+   "part": "title",
+   "holds": true,
+   "why": "Matches the mechanism: a validator with code fails the ecrecover comparison until the owner replaces it.",
+   "checks": [
+    "k-compare"
+   ]
+  },
+  {
+   "part": "justification",
+   "holds": true,
+   "why": "Validators have no code at the block, so nothing breaks by itself; the owner is live (nonce 20) and holds add/remove.",
+   "checks": [
+    "k-c1",
+    "k-c2",
+    "k-owner",
+    "k-owner-live",
+    "k-add",
+    "k-remove"
+   ]
+  },
+  {
+   "part": "severity",
+   "holds": true,
+   "why": "No fixed gas and no signature held by another party that is rechecked to that party's loss; breaks only on a holder's own migration, so INFORMATIONAL.",
+   "checks": [
+    "k-compare"
+   ]
+  },
+  {
+   "part": "pattern",
+   "holds": true,
+   "why": "PQ-17: a trusted signer set the owner can rotate.",
+   "checks": [
+    "k-add",
+    "k-remove"
+   ]
+  },
+  {
+   "part": "action",
+   "holds": true,
+   "why": "The live owner can call removeValidator then addValidator; with 3 -> 2 -> 3 validators the threshold stays 2.",
+   "checks": [
+    "k-add",
+    "k-remove",
+    "k-owner",
+    "k-owner-live"
+   ]
+  },
+  {
+   "part": "whose",
+   "holds": true,
+   "why": "value is $0 (no ETH, 0.008 USDC), so whose may stay empty.",
+   "checks": [
+    "k-eth",
+    "k-usdc"
+   ]
+  }
+ ],
+ "attempts": {
+  "erc1271": {
+   "result": "tried-holds",
+   "note": "No isValidSignature selector in the runtime code; line 446 is the only comparison.",
+   "checks": [
+    "k-no1271",
+    "k-compare"
+   ]
+  },
+  "unused-implementation": {
+   "result": "does-not-apply",
+   "note": "Standalone contract, not a proxy target (dossier: no proxy, scan.implementation_of empty); it has its own owner, validators and threshold set at the block."
+  },
+  "key-state": {
+   "result": "tried-holds",
+   "note": "The three validators are set, have no code; the second has sent 110 transactions; the code checks msg.sender against the recovered address.",
+   "checks": [
+    "k-validators",
+    "k-c1",
+    "k-c2",
+    "k-v1-live"
+   ]
+  },
+  "setter": {
+   "result": "tried-holds",
+   "note": "addValidator/removeValidator are onlyOwner and do what the card says; owner is a live EOA with nonce 20.",
+   "checks": [
+    "k-add",
+    "k-remove",
+    "k-owner",
+    "k-owner-live"
+   ]
+  },
+  "path-closed": {
+   "result": "tried-holds",
+   "note": "Not paused (and unLockTokenVL has no pause guard); threshold 2 with 3 validators; lockTokenVL can bring ETH in, so the path is open.",
+   "checks": [
+    "k-paused",
+    "k-threshold"
+   ]
+  },
+  "direct-path": {
+   "result": "tried-holds",
+   "note": "The owner can also move ETH directly with withdraw(to, amount), but a validator other than the owner cannot; the card claims no direct path, and this does not change a notice.",
+   "checks": [
+    "k-withdraw"
+   ]
+  },
+  "rechecked-later": {
+   "result": "tried-holds",
+   "note": "Each validator submits its own signature in its own call (msg.sender == recovered). distributeFee rechecks published signatures later, but only to pay the signers themselves, so a migrating signer only forgoes its own fee: no other party relies on it.",
+   "checks": [
+    "k-unlock",
+    "k-distribute"
+   ]
+  },
+  "taken-back": {
+   "result": "does-not-apply",
+   "note": "The card is a notice, not a rated PQ-15 finding."
+  },
+  "wrong-code": {
+   "result": "tried-holds",
+   "note": "The verified source is this address's own (not a proxy); the cited lines read as the card says.",
+   "checks": [
+    "k-compare",
+    "k-code"
+   ]
+  },
+  "value-whose": {
+   "result": "tried-holds",
+   "note": "ETH 0 and 8000 USDC units at this address alone (no copies); $0.",
+   "checks": [
+    "k-eth",
+    "k-usdc"
+   ]
+  },
+  "children": {
+   "result": "tried-holds",
+   "note": "The recovery is in this contract's own recoverSigner (437); the external calls are to the CCIP router and the price feed, unrelated to signatures.",
+   "checks": [
+    "k-ecrecover"
+   ]
+  },
+  "gas": {
+   "result": "does-not-apply",
+   "note": "Not a gas finding; ecrecover is called by Solidity with all remaining gas."
+  },
+  "breaks-by-itself": {
+   "result": "tried-holds",
+   "note": "Validators have no code, no fixed gas around the recovery (line 437 plain ecrecover), so nothing fails with nobody migrating.",
+   "checks": [
+    "k-ecrecover",
+    "k-c1",
+    "k-c2"
+   ]
+  }
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {
+   "id": "k-unlock",
+   "source": "0x0e4298bd81dd9d1779adb40fa140a987f645a5b2",
+   "file": "contracts/NativeBridge.sol",
+   "lines": [
+    328,
+    334
+   ],
+   "has": "_verifySignature(payload.txKey, signature, msg.sender)",
+   "says": "unLockTokenVL needs the validator caller's own signature"
+  },
+  {
+   "id": "k-compare",
+   "source": "0x0e4298bd81dd9d1779adb40fa140a987f645a5b2",
+   "file": "contracts/NativeBridge.sol",
+   "line": 446,
+   "has": "return recoverSigner(txKey, signature) == signer;",
+   "says": "the recovered address must equal the caller"
+  },
+  {
+   "id": "k-ecrecover",
+   "source": "0x0e4298bd81dd9d1779adb40fa140a987f645a5b2",
+   "file": "contracts/NativeBridge.sol",
+   "line": 437,
+   "has": "return ecrecover(ethSignedMessageHash, v, r, s);",
+   "says": "plain ecrecover, no fixed gas"
+  },
+  {
+   "id": "k-exec",
+   "source": "0x0e4298bd81dd9d1779adb40fa140a987f645a5b2",
+   "file": "contracts/NativeBridge.sol",
+   "lines": [
+    367,
+    386
+   ],
+   "has": "payable(recipientAddr).call{value: data.amount}(\"\")",
+   "says": "at the threshold ETH is paid"
+  },
+  {
+   "id": "k-add",
+   "source": "0x0e4298bd81dd9d1779adb40fa140a987f645a5b2",
+   "file": "contracts/NativeBridge.sol",
+   "line": 198,
+   "has": "function addValidator(address validator) external onlyOwner {",
+   "says": "owner adds validators"
+  },
+  {
+   "id": "k-remove",
+   "source": "0x0e4298bd81dd9d1779adb40fa140a987f645a5b2",
+   "file": "contracts/NativeBridge.sol",
+   "line": 210,
+   "has": "function removeValidator(address validator) external onlyOwner {",
+   "says": "owner removes validators"
+  },
+  {
+   "id": "k-recalc",
+   "source": "0x0e4298bd81dd9d1779adb40fa140a987f645a5b2",
+   "file": "contracts/NativeBridge.sol",
+   "line": 192,
+   "has": "threshold = (validators.length * 2 + 2) / 3;",
+   "says": "threshold reset to two thirds rounded up"
+  },
+  {
+   "id": "k-withdraw",
+   "source": "0x0e4298bd81dd9d1779adb40fa140a987f645a5b2",
+   "file": "contracts/NativeBridge.sol",
+   "line": 753,
+   "has": "function withdraw(address payable to, uint256 amount) external onlyOwner {",
+   "says": "only the owner has a direct ETH exit"
+  },
+  {
+   "id": "k-distribute",
+   "source": "0x0e4298bd81dd9d1779adb40fa140a987f645a5b2",
+   "file": "contracts/NativeBridge.sol",
+   "line": 502,
+   "has": "payable(signer).call{value: feePerValidator}",
+   "says": "distributeFee pays the recovered signers themselves"
+  },
+  {
+   "id": "k-no1271",
+   "bytecode": "0x0e4298bd81dd9d1779adb40fa140a987f645a5b2",
+   "has": "1626ba7e",
+   "absent": true,
+   "says": "no ERC-1271 selector in the code"
+  },
+  {
+   "id": "k-code",
+   "code": "0x0e4298bd81dd9d1779adb40fa140a987f645a5b2",
+   "is": "contract",
+   "bytes": 18904,
+   "says": "the address has its own 18,904-byte code"
+  },
+  {
+   "id": "k-owner",
+   "call": "0x0e4298bd81dd9d1779adb40fa140a987f645a5b2",
+   "fn": "owner()(address)",
+   "args": [],
+   "is": "0x2f7e48cac0e3ab2ae287847a5499beb077165d9d",
+   "says": "the owner"
+  },
+  {
+   "id": "k-owner-live",
+   "nonce": "0x2f7e48cac0e3ab2ae287847a5499beb077165d9d",
+   "min": 20,
+   "says": "owner key is live"
+  },
+  {
+   "id": "k-v1-live",
+   "nonce": "0xbda83db19c92f5cd38095a241a3636ea58ee4b45",
+   "min": 110,
+   "says": "second validator key is live"
+  },
+  {
+   "id": "k-threshold",
+   "call": "0x0e4298bd81dd9d1779adb40fa140a987f645a5b2",
+   "fn": "threshold()(uint256)",
+   "args": [],
+   "is": "2",
+   "says": "two signatures release a transfer"
+  },
+  {
+   "id": "k-validators",
+   "call": "0x0e4298bd81dd9d1779adb40fa140a987f645a5b2",
+   "fn": "getValidators()(address[])",
+   "args": [],
+   "is": [
+    "0x2f7e48cac0e3ab2ae287847a5499beb077165d9d",
+    "0xbda83db19c92f5cd38095a241a3636ea58ee4b45",
+    "0x0cf4499912cde9d833a0876653e41ff1a045ff25"
+   ],
+   "says": "three validators"
+  },
+  {
+   "id": "k-c1",
+   "code": "0xbda83db19c92f5cd38095a241a3636ea58ee4b45",
+   "is": "empty",
+   "says": "second validator has no code"
+  },
+  {
+   "id": "k-c2",
+   "code": "0x0cf4499912cde9d833a0876653e41ff1a045ff25",
+   "is": "empty",
+   "says": "third validator has no code"
+  },
+  {
+   "id": "k-eth",
+   "call": "0xcA11bde05977b3631167028862bE2a173976CA11",
+   "fn": "getEthBalance(address)(uint256)",
+   "args": [
+    "0x0e4298bd81dd9d1779adb40fa140a987f645a5b2"
+   ],
+   "is": "0",
+   "says": "no ETH held"
+  },
+  {
+   "id": "k-usdc",
+   "call": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+   "fn": "balanceOf(address)(uint256)",
+   "args": [
+    "0x0e4298bd81dd9d1779adb40fa140a987f645a5b2"
+   ],
+   "is": "8000",
+   "says": "0.008 USDC held"
+  },
+  {
+   "id": "k-paused",
+   "call": "0x0e4298bd81dd9d1779adb40fa140a987f645a5b2",
+   "fn": "paused()(bool)",
+   "args": [],
+   "is": "false",
+   "says": "not paused"
+  }
+ ]
+}
