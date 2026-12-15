@@ -120,6 +120,27 @@ def reopened_keeps_refutation():
     assert not any((S.out_dir(key) / f).exists() for f in ("refute.json", "refute-before-edit.json")), "a redo's old refutation survived submit"
 
 
+def refuter_cannot_overwrite_the_draft():
+    """While a refuter judges an accepted draft, submit refuses to replace it; a reader's --correct may (README)."""
+    key = row("selftest-refuter-submit")
+    submit(key, REMOVAL)
+    kept = (S.out_dir(key) / "draft.json").read_text()
+    (S.out_dir(key) / "refuter-draft.json").write_text(json.dumps(dict(REMOVAL, disproof=dict(REMOVAL["disproof"], text=REMOVAL["disproof"]["text"] + " The refuter's."))))
+    try:
+        run(S.main, key, "--who", "r-selftest", "--draft", str(S.out_dir(key) / "refuter-draft.json"))
+    except SystemExit as e:
+        assert "review.refute" in str(e), f"the refusal does not name review.refute: {e}"
+    else:
+        raise AssertionError("submit let a refuter replace the accepted draft")
+    assert (S.out_dir(key) / "draft.json").read_text() == kept, "the refused submit changed draft.json"
+    answer(key, "disagree")
+    corrected = dict(REMOVAL, disproof=dict(REMOVAL["disproof"], text=REMOVAL["disproof"]["text"] + " Corrected."))
+    (S.out_dir(key) / "refute.json").rename(S.out_dir(key) / "refute-before-edit.json")
+    (S.out_dir(key) / "draft.json").write_text(json.dumps(corrected))
+    run(S.main, key, "--who", WHO, "--correct")
+    assert json.loads((S.out_dir(key) / "draft.json").read_text()) == corrected, "the reader's --correct was not accepted"
+
+
 def finding_draft(issue: str, pattern: str, **extra) -> dict:
     text = lambda t: {"text": t, "checks": ["src"]}
     return {"verdict": "finding", "pattern": pattern, "issue": issue, "severity": "INFORMATIONAL",
@@ -538,7 +559,7 @@ def recipes_file_zero_value_without_whose():
 def main():
     scratch()
     failed = []
-    for test in (settled_before_second_refuter, reopened_keeps_refutation, submit_keeps_related, submit_reads_verification_live,
+    for test in (settled_before_second_refuter, reopened_keeps_refutation, refuter_cannot_overwrite_the_draft, submit_keeps_related, submit_reads_verification_live,
                  clean_leaves_no_pointer, submit_needs_the_row_held, covered_by_a_filed_card, file_keeps_a_card_it_never_filed,
                  file_keeps_a_card_it_just_wrote, removal_by_recipe, locked_requires_clone_coverage, set_aside_unreviewed, trusted_needs_a_card_recipe, copy_question,
                  redone_recipe_needs_a_new_stamp, recipes_defer_unestablished_ownership, recipes_file_zero_value_without_whose,

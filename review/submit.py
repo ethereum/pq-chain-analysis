@@ -12,7 +12,9 @@ Reads work/out/<address>-<issue>/draft.json (see AUTHOR.md for its fields). In t
 Any problem is printed and nothing is accepted. Without problems: finding.md, card.md (what a reader sees) and
 results.json are written next to the draft and the row moves to `authored`. A draft whose verdict is `not-affected`
 or `question` writes proposal.json instead. --dry checks without accepting. A refuter's answer to the card being
-corrected (refute.json, unless the row was sent back since) is kept as refute-before-edit.json.
+corrected (refute.json, unless the row was sent back since) is kept as refute-before-edit.json. Once an author's draft is
+accepted, only a reader replaces it, with --correct, until the row is settled, reopened or sent back: a refuter answers
+with review.refute.
 """
 
 import argparse
@@ -336,7 +338,13 @@ def main():
     ap.add_argument("--who", default=os.environ.get("REVIEW_WHO", "author"))
     ap.add_argument("--draft", type=Path)
     ap.add_argument("--dry", action="store_true")
+    ap.add_argument("--correct", action="store_true", help="a reader corrects the accepted draft a refuter is judging")
     args = ap.parse_args()
+    last = R.db().execute("SELECT step FROM ledger WHERE key = ? AND step IN ('author', 'reader', 'reopen', 'requeue') "
+                          "ORDER BY at DESC, rowid DESC", (args.key,)).fetchone()
+    if last == ("author",) and not args.correct:
+        sys.exit(f"{args.key} has an accepted draft that its refuter judges: a refuter answers with review.refute, never "
+                 "review.submit; a reader correcting that draft adds --correct")
     os.environ["ETH_RPC_URL"] = f"{GATEWAY}/{args.who}"
     out = out_dir(args.key)
     path = args.draft or out / "draft.json"
