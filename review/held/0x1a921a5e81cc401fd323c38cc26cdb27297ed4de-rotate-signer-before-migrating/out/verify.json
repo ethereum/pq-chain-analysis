@@ -1,0 +1,12 @@
+{
+ "verdict": "accept",
+ "class": "",
+ "reason": "whitelistMint compares an ecrecover result with the stored whitelistSigner (frooties.sol:80-84,184), and the admin can replace it with setGovernance (151-154); the path is live at the block",
+ "notes": [
+  "whitelistTimestamp 1651845600 and price 0.05 ETH were read at the block; the notes' 'whitelist start time has passed' has no check of its own",
+  "The public mint offers the same act today, but the admin can reopen a whitelist-only phase with seTimestamp, so the notice stands"
+ ],
+ "claims": "2796eff13dc454608bec39cacd8ae1e41dafd7aa31f391717eee19c94489b8cc",
+ "model": "another model, from --prepare",
+ "at": "2026-12-15T18:17:14Z"
+}

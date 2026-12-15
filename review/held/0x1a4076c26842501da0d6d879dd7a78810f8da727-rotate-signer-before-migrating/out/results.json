@@ -1,0 +1,86 @@
+[
+ {
+  "id": "recover",
+  "says": "the coupon signer is recovered with the ecrecover precompile",
+  "status": "ok",
+  "found": "contracts/lib/FunctionLib.sol lines 114-114: address signer = ecrecover(digest, coupon.v, coupon.r, coupon.s);"
+ },
+ {
+  "id": "compare",
+  "says": "a mint coupon whose recovered address differs from the signer reverts",
+  "status": "ok",
+  "found": "contracts/lib/FunctionLib.sol lines 25-26: if (_isVerifiedCoupon(digest, coupon) != signer) revert ITimeout.InvalidCoupon();"
+ },
+ {
+  "id": "claim-compare",
+  "says": "claims are checked against the same stored signer",
+  "status": "ok",
+  "found": "contracts/Timeout.sol lines 704-704: FunctionLib.verifyCouponForClaim(WhiteListSigner, coupon, couponClaim);"
+ },
+ {
+  "id": "written",
+  "says": "the signer is written at deployment",
+  "status": "ok",
+  "found": "contracts/Timeout.sol lines 67-67: address private WhiteListSigner = 0x99A7130dc775dB71E5252dE59F0f156DF1B96d89;"
+ },
+ {
+  "id": "signer-slot",
+  "says": "the stored signer at the block is 0x99a7...6d89",
+  "status": "ok",
+  "found": "0x00000000000000000000000099a7130dc775db71e5252de59f0f156df1b96d89"
+ },
+ {
+  "id": "no-1271",
+  "says": "the code holds no ERC-1271 isValidSignature selector",
+  "status": "ok",
+  "found": "absent in 21,417 bytes"
+ },
+ {
+  "id": "no-1271-legacy",
+  "says": "the code holds no legacy isValidSignature selector",
+  "status": "ok",
+  "found": "absent in 21,417 bytes"
+ },
+ {
+  "id": "phase",
+  "says": "the sale is in its first phase, before any signed phase",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "phase-enum",
+  "says": "phase 0 is Phase01; the signed mints need Phase02 and Phase03",
+  "status": "ok",
+  "found": "contracts/lib/DataLibrarry.sol lines 31-37: enum SalePhase { Phase01, Phase02, Phase03, Phase04, Phase05 }"
+ },
+ {
+  "id": "supply",
+  "says": "no token exists",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "set-phase",
+  "says": "the owner sets the sale phase",
+  "status": "ok",
+  "found": "contracts/Timeout.sol lines 180-185: function setPhase(DataLibrarry.SalePhase _phase) external onlyOwner { phase = _phase; emit updatePhase(_phase);"
+ },
+ {
+  "id": "owner",
+  "says": "the owner is the same address as the signer",
+  "status": "ok",
+  "found": "0x99a7130dc775db71e5252de59f0f156df1b96d89"
+ },
+ {
+  "id": "owner-code",
+  "says": "the signer and owner is an account without code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "owner-nonce",
+  "says": "the owner has sent 218 transactions: a live key",
+  "status": "ok",
+  "found": "218"
+ }
+]

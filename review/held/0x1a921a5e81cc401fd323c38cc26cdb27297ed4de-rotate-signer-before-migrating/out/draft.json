@@ -1,0 +1,46 @@
+{
+ "verdict": "finding",
+ "pattern": "PQ-17",
+ "issue": "rotate-signer-before-migrating",
+ "severity": "INFORMATIONAL",
+ "impact": "liveness",
+ "evidence_level": "source",
+ "title": "Frooties whitelist mint stops if its signer's account takes real code",
+ "justification": {"text": "Breaks only if the whitelist signer moves to real code; the admin can replace that key first.", "checks": ["compare", "rotate", "owner", "admin", "admin-code", "admin-nonce"]},
+ "whose": null,
+ "action": {"text": "Replace the whitelist signer with setGovernance before that signer's account moves to real code.", "checks": ["rotate", "owner", "admin"]},
+ "what": [
+  {"text": "Frooties lets buyers mint when a stored whitelist signer signs their address with ECDSA.", "checks": ["compare", "recover", "signer"]},
+  {"text": "If that signer's account takes real code, its signatures stop counting; an EIP-7702 delegation keeps working.", "checks": ["compare", "recover", "signer-code"]},
+  {"text": "Public minting is open at the block at the same price, so buyers can still mint directly.", "checks": ["public", "pubts", "now", "supply", "salesupply"]}
+ ],
+ "evidence": [
+  {"text": "[whitelistMint](https://etherscan.io/address/0x1a921a5e81cc401fd323c38cc26cdb27297ed4de#code) recovers the signature with ecrecover and requires it to match the stored whitelistSigner.", "checks": ["compare", "recover"]},
+  {"text": "[setGovernance](https://etherscan.io/address/0x1a921a5e81cc401fd323c38cc26cdb27297ed4de#code) lets the admin, an account without code, replace the whitelist signer.", "checks": ["rotate", "owner", "admin", "admin-code"]}
+ ],
+ "facts": {},
+ "mechanism": "whitelistMint (lines 75-84) hashes msg.sender and the contract address with the eth_sign prefix, recovers the signer through recoverSigner (lines 162-186, a raw ecrecover) and requires it to equal the stored whitelistSigner (line 81). Under EIP-8151 ecrecover returns nothing for a signer with real code, so the comparison fails. setGovernance (lines 151-154), guarded by onlyOwner (msg.sender == admin, lines 41-43), replaces admin and whitelistSigner together. At the block the admin 0x0e61...80dd has no code and nonce 777; the signer 0x1f97...d903 has no code. The public mint (lines 66-69) is open since publicTimestamp has passed, with the same price and mintChecks; totalSupply is 24 of a sale supply of 1,061. The admin can move the start times with seTimestamp and so reopen a whitelist-only window.",
+ "ruled_out": [
+  "an ERC-1271 path for a signer with code: recoverSigner calls only ecrecover (lines 162-186).",
+  "a fixed gas amount: the recovery uses Solidity's ecrecover builtin, which forwards all gas (line 184).",
+  "a closed path: the whitelist start time has passed and 1,037 sale tokens remain, so whitelistMint is reachable at the block; the public mint offers the same act today.",
+  "the admin path: onlyOwner compares msg.sender, not a signature, so the admin moving to real code does not affect it."
+ ],
+ "questions": [],
+ "checks": [
+  {"id": "compare", "source": "0x1a921a5e81cc401fd323c38cc26cdb27297ed4de", "file": "contracts/frooties.sol", "lines": [80, 81], "has": "require(signer == whitelistSigner, \"Signer does not match\");", "says": "whitelistMint recovers the signer and requires it to equal the stored whitelistSigner"},
+  {"id": "recover", "source": "0x1a921a5e81cc401fd323c38cc26cdb27297ed4de", "file": "contracts/frooties.sol", "line": 184, "has": "return ecrecover(hash, v, r, s);", "says": "recoverSigner uses ecrecover"},
+  {"id": "rotate", "source": "0x1a921a5e81cc401fd323c38cc26cdb27297ed4de", "file": "contracts/frooties.sol", "lines": [151, 154], "has": "whitelistSigner = newWhitelistSigner;", "says": "setGovernance, admin-only, replaces the whitelist signer"},
+  {"id": "owner", "source": "0x1a921a5e81cc401fd323c38cc26cdb27297ed4de", "file": "contracts/frooties.sol", "line": 42, "has": "require(msg.sender == admin, \"Only owner\");", "says": "onlyOwner admits only the stored admin"},
+  {"id": "admin", "call": "0x1a921a5e81cc401fd323c38cc26cdb27297ed4de", "fn": "admin()(address)", "is": "0x0e61a8fb14f6ac999646212d30b2192cd02080dd", "says": "the admin at the block"},
+  {"id": "admin-code", "code": "0x0e61a8fb14f6ac999646212d30b2192cd02080dd", "is": "empty", "says": "the admin is an account without code"},
+  {"id": "admin-nonce", "nonce": "0x0e61a8fb14f6ac999646212d30b2192cd02080dd", "min": 777, "says": "the admin has sent 777 transactions"},
+  {"id": "signer", "call": "0x1a921a5e81cc401fd323c38cc26cdb27297ed4de", "fn": "whitelistSigner()(address)", "is": "0x1f979d06b999d058a6a950452260beacf2f9d903", "says": "the whitelist signer at the block"},
+  {"id": "signer-code", "code": "0x1f979d06b999d058a6a950452260beacf2f9d903", "is": "empty", "says": "the whitelist signer has no code today"},
+  {"id": "public", "source": "0x1a921a5e81cc401fd323c38cc26cdb27297ed4de", "file": "contracts/frooties.sol", "lines": [66, 67], "has": "require(block.timestamp >= publicTimestamp, \"Public mint not active\");", "says": "mint needs no signature once publicTimestamp has passed, with the same mintChecks"},
+  {"id": "pubts", "call": "0x1a921a5e81cc401fd323c38cc26cdb27297ed4de", "fn": "publicTimestamp()(uint256)", "is": "1651863600", "says": "public mint start time"},
+  {"id": "now", "call": "0xca11bde05977b3631167028862be2a173976ca11", "fn": "getCurrentBlockTimestamp()(uint256)", "is": "1794969479", "says": "the block's timestamp is past the public mint start"},
+  {"id": "supply", "call": "0x1a921a5e81cc401fd323c38cc26cdb27297ed4de", "fn": "totalSupply()(uint256)", "is": "24", "says": "24 tokens minted"},
+  {"id": "salesupply", "call": "0x1a921a5e81cc401fd323c38cc26cdb27297ed4de", "fn": "saleSupply()(uint256)", "is": "1061", "says": "sale supply is 1,061, so minting is still possible"}
+ ]
+}

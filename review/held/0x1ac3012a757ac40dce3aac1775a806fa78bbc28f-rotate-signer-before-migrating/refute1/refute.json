@@ -1,0 +1,25 @@
+{
+ "cold_read": {"what_is_wrong": "removal: no card", "how_bad": "removal: no card", "whose_money": "removal: no card", "what_can_the_team_do": "removal: no card"},
+ "parts": [
+  {"part": "disproof", "holds": true, "why": "Pool.sol and ProverClaimLib.sol hold no ecrecover, ECDSA or isValidSignature call; the prover claim is a SHA-256 Merkle membership proof against OUTBOX.getRootData (ProverClaimLib 97-113); registerPortal is onlyOwner (Pool.sol 120). Disassembly of the code at 26438999: no STATICCALL/CALL has PUSH1 0x01 within 12 opcodes before it; the one precompile STATICCALL (0x2d63) is set up by PUSH1 0x02 at 0x2d48; the 25th STATICCALL byte (0x3a02) lies in the trailing metadata, not code", "checks": ["noecrec-static", "noecrec-call", "nogas", "sha256-pre", "merkle", "outbox"]}
+ ],
+ "attempts": {
+  "recoveries-seen": {"result": "tried-holds", "note": "the dossier's scan and use are empty (row added in review, built from the node), so they show nothing either way; the code itself has no call to precompile 1 by STATICCALL, CALL or DELEGATECALL with a constant target", "checks": ["noecrec-static", "noecrec-call"]},
+  "unnamed-call": {"result": "tried-holds", "note": "every CALL/STATICCALL in the disassembly is preceded by GAS with a target from immutables, storage or arguments (portal, subsidy manager, fee store, rollup, outbox) except 0x2d63, whose target is PUSH1 0x02 (SHA-256); no DELEGATECALL opcode exists in the code", "checks": ["noecrec-static", "noecrec-call", "sha256-pre"]},
+  "other-contract": {"result": "tried-holds", "note": "Pool forwards opaque processData to the registered portal (processWithdrawal), which may check signatures of its own; that is the portal's code and row. Pool's own acceptance of claims rests on Outbox Merkle membership and rollup getHasSubmitted, not on any signature", "checks": ["merkle", "outbox"]},
+  "proxies": {"result": "tried-holds", "note": "scan.implementation_of is empty: no proxy in the study's table points at this address; Pool holds immutables (ROLLUP, OUTBOX) and is used directly", "checks": ["rollup"]},
+  "disproof-read": {"result": "tried-holds", "note": "the byte-sequence reads are of the runtime code at block 26438999 and say what the author says", "checks": ["noecrec-static", "nogas"]},
+  "reopened": {"result": "does-not-apply", "note": "the author calls nothing closed or unset; the code has no signature path at all, and Pool is not upgradeable (no proxy slots, immutables only), so no setter can add one"}
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {"id": "noecrec-static", "bytecode": "0x1ac3012a757ac40dce3aac1775a806fa78bbc28f", "has": "60015afa", "absent": true, "says": "no PUSH1 0x01 GAS STATICCALL"},
+  {"id": "noecrec-call", "bytecode": "0x1ac3012a757ac40dce3aac1775a806fa78bbc28f", "has": "60015af1", "absent": true, "says": "no PUSH1 0x01 GAS CALL"},
+  {"id": "nogas", "bytecode": "0x1ac3012a757ac40dce3aac1775a806fa78bbc28f", "has": "610bb8", "absent": true, "says": "no 3,000-gas constant"},
+  {"id": "sha256-pre", "bytecode": "0x1ac3012a757ac40dce3aac1775a806fa78bbc28f", "has": "60028360405161", "says": "the precompile call's target is PUSH1 0x02, SHA-256"},
+  {"id": "merkle", "source": "0x1ac3012a757ac40dce3aac1775a806fa78bbc28f", "file": "src/periphery/ProverClaimLib.sol", "lines": [111, 113], "has": "MerkleLib.verifyMembership(", "says": "prover claims are checked by Merkle membership"},
+  {"id": "outbox", "call": "0x1ac3012a757ac40dce3aac1775a806fa78bbc28f", "fn": "OUTBOX()(address)", "is": "0xc9698B7AdEf9ee63F3Bf5cFF38086e4E836579f0", "says": "the outbox whose root the Pool reads"},
+  {"id": "rollup", "call": "0x1ac3012a757ac40dce3aac1775a806fa78bbc28f", "fn": "ROLLUP()(address)", "is": "0xAe2001f7e21d5EcABf6234E9FDd1E76F50F74962", "says": "Pool is initialized with its own immutable rollup, used on its own"}
+ ]
+}

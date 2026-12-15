@@ -463,3 +463,36 @@ at	key	who	step	outcome	detail
 2026-12-15T18:07:28Z	rotate-signer-before-migrating|0x1a801add97b35b17ba9968986ceacd2cd6e74834	reader-125	take		
 2026-12-15T18:07:28Z	rotate-signer-before-migrating|0x1a921a5e81cc401fd323c38cc26cdb27297ed4de	reader-125	take		
 2026-12-15T18:07:28Z	rotate-signer-before-migrating|0x1ac3012a757ac40dce3aac1775a806fa78bbc28f	reader-125	take		
+2026-12-15T18:09:55Z	rotate-signer-before-migrating|0x1a4076c26842501da0d6d879dd7a78810f8da727	r-1a4076c2	refuter	agree	
+2026-12-15T18:10:08Z	rotate-signer-before-migrating|0x1a801add97b35b17ba9968986ceacd2cd6e74834	a-1a801add	author	finding	candidate INFORMATIONAL PQ-17 as nameflickensresolver-1a801add-rotate-signer-before-migrating
+2026-12-15T18:10:16Z	rotate-signer-before-migrating|0x1a4076c26842501da0d6d879dd7a78810f8da727	reader-125	reader	moved	Timeout (Time Out Origin) checks mint and claim coupons with ecrecover against WhiteListSigner, which is written only where it is declared (Timeout.sol line 67) and no function changes; transferOwnership changes only the owner and the contract is not a proxy. A key no function replaces moves the row to fixed-signer: INFORMATIONAL, PQ-17 (was LOW, rotate-signer-before-migrating). The signer and owner are one account with no code (218 transactions); the sale is in phase 0 with no token minted, so the path is dormant and the owner can open it with setPhase. No ERC-1271 path; holds 0 ETH. Refuter agreed, including on the move; no corrections.
+2026-12-15T18:10:26Z	rotate-signer-before-migrating|0x1a921a5e81cc401fd323c38cc26cdb27297ed4de	a-1a921a5e	author	finding	confirmed INFORMATIONAL PQ-17 as frooties-1a921a5e-rotate-signer-before-migrating
+2026-12-15T18:10:35Z	rotate-signer-before-migrating|0x1a14c41537f3a507c28973b35683e543275f8b09	r-1a14c415	refuter	agree	
+2026-12-15T18:10:57Z	rotate-signer-before-migrating|0x1ac3012a757ac40dce3aac1775a806fa78bbc28f	a-1ac3012a	author	not-affected	not-affected
+2026-12-15T18:11:00Z	rotate-signer-before-migrating|0x1a14c41537f3a507c28973b35683e543275f8b09	reader-125	reader	re-rated	Sales721: purchase accepts a sale only when ECDSA recovers the stored serverAddress, with no ERC-1271 path; the owner (no code, nonce 648, an EIP-7702 delegation) replaces it with setServerAddress. At block 26,438,999 the server key is unset and no sale has ever been created, so the signed path is dormant; the owner can set a key and open sales. A key moving to real code would stop purchases: a migration notice, INFORMATIONAL, PQ-17 (was LOW). Holds no ETH; whose stays empty. No copies in the study's tables. Refuter agreed; no corrections.
+2026-12-15T18:11:17Z	rotate-signer-before-migrating|0x1a801add97b35b17ba9968986ceacd2cd6e74834	reader-125	author	finding	candidate INFORMATIONAL PQ-17 as nameflickensresolver-1a801add-rotate-signer-before-migrating
+2026-12-15T18:12:01Z	rotate-signer-before-migrating|0x1a921a5e81cc401fd323c38cc26cdb27297ed4de	r-1a921a5e	refuter	agree	
+2026-12-15T18:13:22Z	rotate-signer-before-migrating|0x1ac3012a757ac40dce3aac1775a806fa78bbc28f	r-1ac3012a	refuter	agree	
+2026-12-15T18:13:59Z	rotate-signer-before-migrating|0x1a801add97b35b17ba9968986ceacd2cd6e74834	r-1a801add	refuter	agree	
+2026-12-15T18:15:55Z	rotate-signer-before-migrating|0x1a921a5e81cc401fd323c38cc26cdb27297ed4de	reader-125	reader	re-rated	Rated INFORMATIONAL: breaks only if the signer moves its account to code, and the owner can replace the signer; refuter agreed.
+2026-12-15T18:15:56Z	rotate-signer-before-migrating|0x1a801add97b35b17ba9968986ceacd2cd6e74834	reader-125	reader	re-rated	Rated INFORMATIONAL: breaks only if the signer moves its account to code, and the owner can replace the signer; refuter agreed.
+2026-12-15T18:17:20Z	rotate-signer-before-migrating|0x1b9a2b37d76f8fd7dd32a2b96f02dd56a80b67ac	reader-125	take		
+2026-12-15T18:17:20Z	rotate-signer-before-migrating|0x1bb7b8b572e9ec8f3fa0bc2021861c1159be8d71	reader-125	take		
+2026-12-15T18:17:20Z	rotate-signer-before-migrating|0x1bdc79446f6520dee24c4c1d8a0d7755658834d3	reader-125	take		
+2026-12-15T18:17:20Z	rotate-signer-before-migrating|0x1c919d9155417669d7a55aa7eedfb8529df48e50	reader-125	take		
+2026-12-15T18:17:31Z	rotate-signer-before-migrating|0x1ac3012a757ac40dce3aac1775a806fa78bbc28f	r-1ac3012a-2	refuter	agree	
+2026-12-15T18:17:45Z	rotate-signer-before-migrating|0x1ac3012a757ac40dce3aac1775a806fa78bbc28f	reader-125	reader	removed	Not affected: it recovers no signature; prover claims are checked with a SHA-256 Merkle proof against the outbox root. Two refuters agreed.
+2026-12-15T18:18:44Z	rotate-signer-before-migrating|0x1c919d9155417669d7a55aa7eedfb8529df48e50	a-1c919d91	author	not-affected	not-affected
+2026-12-15T18:19:08Z	rotate-signer-before-migrating|0x1b9a2b37d76f8fd7dd32a2b96f02dd56a80b67ac	a-1b9a2b37	author	not-affected	not-affected
+2026-12-15T18:19:23Z	rotate-signer-before-migrating|0x1bdc79446f6520dee24c4c1d8a0d7755658834d3	a-1bdc7944	author	finding	confirmed INFORMATIONAL PQ-17 as web3idoupgradeable-1bdc7944-rotate-signer-before-migrating
+2026-12-15T18:20:18Z	rotate-signer-before-migrating|0x1bb7b8b572e9ec8f3fa0bc2021861c1159be8d71	a-1bb7b8b5	author	not-affected	not-affected
+2026-12-15T18:22:36Z	rotate-signer-before-migrating|0x1c919d9155417669d7a55aa7eedfb8529df48e50	reader-125	author	not-affected	not-affected
+2026-12-15T18:22:37Z	rotate-signer-before-migrating|0x1b9a2b37d76f8fd7dd32a2b96f02dd56a80b67ac	reader-125	author	not-affected	not-affected
+2026-12-15T18:22:37Z	rotate-signer-before-migrating|0x1bb7b8b572e9ec8f3fa0bc2021861c1159be8d71	reader-125	author	not-affected	not-affected
+2026-12-15T18:22:50Z	rotate-signer-before-migrating|0x9eb5d23979c9827e1f4baa119bd54f9af88f3ad3	reader-125	add		The proxy that runs the Marketplace implementation 0x1c919d91 at the block (EIP-1967 slot); it has no row.
+2026-12-15T18:22:51Z	rotate-signer-before-migrating|0xa894659b312ad43ba3e48f36d928fa73da8c83be	reader-125	add		The proxy that runs the reward-pool implementation 0x1bb7b8b5 at the block (EIP-1967 slot); it has no row.
+2026-12-15T18:24:16Z	rotate-signer-before-migrating|0x1b9a2b37d76f8fd7dd32a2b96f02dd56a80b67ac	r-1b9a2b37	refuter	agree	
+2026-12-15T18:24:23Z	rotate-signer-before-migrating|0x1c919d9155417669d7a55aa7eedfb8529df48e50	r-1c919d91	refuter	agree	
+2026-12-15T18:24:52Z	rotate-signer-before-migrating|0x1bdc79446f6520dee24c4c1d8a0d7755658834d3	r-1bdc7944	refuter	agree	
+2026-12-15T18:26:00Z	rotate-signer-before-migrating|0x1bb7b8b572e9ec8f3fa0bc2021861c1159be8d71	r-1bb7b8b5	refuter	agree	
+2026-12-15T18:26:13Z	rotate-signer-before-migrating|0x1bdc79446f6520dee24c4c1d8a0d7755658834d3	reader-125	reader	re-rated	Rated INFORMATIONAL: breaks only if the signer moves its account to code, and the admin role can replace it with setIdoAdmin; refuter agreed.

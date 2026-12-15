@@ -1,0 +1,141 @@
+{
+ "verdict": "finding",
+ "pattern": "PQ-17",
+ "issue": "rotate-signer-before-migrating",
+ "severity": "INFORMATIONAL",
+ "impact": "liveness",
+ "evidence_level": "source",
+ "title": "IDO redemptions stop if the order-signing key moves to real code",
+ "justification": {
+  "text": "Breaks only if the signing key's account takes real code, and the admin can replace that key first.",
+  "checks": [
+   "recover",
+   "setter",
+   "admin-role"
+  ]
+ },
+ "whose": null,
+ "action": {
+  "text": "Replace the idoAdmin key with setIdoAdmin before moving that account to real code.",
+  "checks": [
+   "setter",
+   "admin-role",
+   "offline-key"
+  ]
+ },
+ "what": [
+  {
+   "text": "This IDO sale lets a buyer redeem an order only with an ECDSA signature from the stored idoAdmin key.",
+   "checks": [
+    "recover",
+    "idoadmin"
+   ]
+  },
+  {
+   "text": "The sale is not paused.",
+   "checks": [
+    "paused"
+   ]
+  },
+  {
+   "text": "If that key's account takes real code, every redemption fails; its current EIP-7702 delegation keeps working.",
+   "checks": [
+    "recover",
+    "delegation"
+   ]
+  }
+ ],
+ "evidence": [
+  {
+   "text": "[redeem](https://etherscan.io/address/0x9064c6e1ee2c0f6b1898c64bcbda249581d24815#code) requires the order's admin signature to recover to the stored idoAdmin.",
+   "checks": [
+    "recover"
+   ]
+  },
+  {
+   "text": "[setIdoAdmin](https://etherscan.io/address/0x9064c6e1ee2c0f6b1898c64bcbda249581d24815#code) lets the default admin role replace the key; a live account holds that role.",
+   "checks": [
+    "setter",
+    "admin-role",
+    "admin-eoa"
+   ]
+  }
+ ],
+ "mechanism": "The address is a transparent proxy running Web3IDOUpgradeable. redeem (lines 135-163) checks the deadline, marks the admin signature used, requires userAddress == msg.sender, then at line 149 requires that the order hash (eth-signed) recovers with ECDSA to the stored idoAdmin; only then does it take the buyer's payment and send the IDO token. idoAdmin is set in initialize and by setIdoAdmin (lines 105-107, onlyRole(DEFAULT_ADMIN_ROLE)). At the block idoAdmin is 0xdce5bcf873e10642a74136306fea01e42e7ccebf, an account with an EIP-7702 delegation (still recovers under EIP-8151), and 0xc82612ba855d613eec5c3e42f81bf7133c025d43, an account with no code and nonce 11, holds DEFAULT_ADMIN_ROLE. The source comment calls idoAdmin the system's offline signing address, so the team holds it. The contract is not paused.",
+ "ruled_out": [
+  "an ERC-1271 or code-size path for idoAdmin: redeem compares only the ECDSA recovery with idoAdmin (line 149).",
+  "a key already broken: idoAdmin holds an EIP-7702 delegation, which still recovers, not real code.",
+  "an unused implementation: this is the proxy, whose roles are set (hasRole reads true at the block).",
+  "a direct path for buyers: claim (lines 121-132) settles orders without a signature, but only the MARKETER_ROLE (held by idoAdmin) can call it, not the buyer.",
+  "the buyers' optional permit signatures on the base token are checked by the token, not by this contract; they are a separate issue of the token.",
+  "activity and unpriced token holdings at the block were not read; the card states neither."
+ ],
+ "questions": [],
+ "checks": [
+  {
+   "id": "recover",
+   "source": "0x9064c6e1ee2c0f6b1898c64bcbda249581d24815",
+   "file": "contracts/Web3IDOUpgradeable.sol",
+   "line": 149,
+   "has": "require(idoAdmin == orderSigHash.recover(orderInfo.adminSignature), \"ERROR: invalid admin signature\");",
+   "says": "redeem requires the admin signature to recover with ECDSA to the stored idoAdmin"
+  },
+  {
+   "id": "setter",
+   "source": "0x9064c6e1ee2c0f6b1898c64bcbda249581d24815",
+   "file": "contracts/Web3IDOUpgradeable.sol",
+   "lines": [
+    105,
+    107
+   ],
+   "has": "function setIdoAdmin(address _idoAdmin) external onlyRole(DEFAULT_ADMIN_ROLE) {",
+   "says": "the default admin role can replace idoAdmin"
+  },
+  {
+   "id": "offline-key",
+   "source": "0x9064c6e1ee2c0f6b1898c64bcbda249581d24815",
+   "file": "contracts/Web3IDOUpgradeable.sol",
+   "line": 46,
+   "has": "address public idoAdmin;",
+   "says": "idoAdmin is the system's offline signing address, per the source comment"
+  },
+  {
+   "id": "idoadmin",
+   "call": "0x1bdc79446f6520dee24c4c1d8a0d7755658834d3",
+   "fn": "idoAdmin()(address)",
+   "is": "0xdce5bcf873e10642a74136306fea01e42e7ccebf",
+   "says": "the stored signing key at the block"
+  },
+  {
+   "id": "delegation",
+   "code": "0xdce5bcf873e10642a74136306fea01e42e7ccebf",
+   "is": "delegation",
+   "target": "0x4a8736260498be5f429934d966ebc3de0c4498ea",
+   "says": "the signing key's account holds an EIP-7702 delegation, not real code"
+  },
+  {
+   "id": "admin-role",
+   "call": "0x1bdc79446f6520dee24c4c1d8a0d7755658834d3",
+   "fn": "hasRole(bytes32,address)(bool)",
+   "args": [
+    "0x0000000000000000000000000000000000000000000000000000000000000000",
+    "0xc82612ba855d613eec5c3e42f81bf7133c025d43"
+   ],
+   "is": true,
+   "says": "this account holds the default admin role that can call setIdoAdmin"
+  },
+  {
+   "id": "admin-eoa",
+   "nonce": "0xc82612ba855d613eec5c3e42f81bf7133c025d43",
+   "min": 11,
+   "says": "the admin account has sent transactions"
+  },
+  {
+   "id": "paused",
+   "call": "0x1bdc79446f6520dee24c4c1d8a0d7755658834d3",
+   "fn": "paused()(bool)",
+   "is": false,
+   "says": "the sale is not paused at the block"
+  }
+ ]
+}

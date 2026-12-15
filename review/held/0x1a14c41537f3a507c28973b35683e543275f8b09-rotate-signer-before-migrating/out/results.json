@@ -1,0 +1,50 @@
+[
+ {
+  "id": "ecdsa",
+  "says": "purchase recovers the signature with ECDSA and compares it with the stored server key",
+  "status": "ok",
+  "found": "contracts/Sales721.sol lines 414-414: require(ecrecover(hash, v, r, s) == serverAddress,\"verify server sign failed\") ;"
+ },
+ {
+  "id": "salelookup",
+  "says": "purchase buys from a flash sale",
+  "status": "ok",
+  "found": "contracts/Sales721.sol lines 419-442: FlashSale memory flashSale = _getFlashSaleByID(_saleID); // check the validity require(_amount > 0, \"amount should be > "
+ },
+ {
+  "id": "setter",
+  "says": "the owner replaces the stored server key",
+  "status": "ok",
+  "found": "contracts/Sales721.sol lines 403-405: function setServerAddress(address targetAddress) public onlyOwner{ serverAddress = targetAddress; }"
+ },
+ {
+  "id": "onlyowner",
+  "says": "onlyOwner compares the caller with the owner, with no signature",
+  "status": "ok",
+  "found": "contracts/Dependencies/Ownable.sol lines 43-43: require(owner() == _msgSender(), \"Ownable: caller is not the owner\");"
+ },
+ {
+  "id": "unset",
+  "says": "the server key is unset at the block",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000"
+ },
+ {
+  "id": "counter",
+  "says": "no flash sale or auction has been created",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "owner",
+  "says": "the owner is this account",
+  "status": "ok",
+  "found": "0x81fc6f6e44a2313743bcaa060681d24597adbdfb"
+ },
+ {
+  "id": "ownerlive",
+  "says": "the owner account has sent 648 transactions and is live",
+  "status": "ok",
+  "found": "648"
+ }
+]

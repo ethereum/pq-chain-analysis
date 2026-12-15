@@ -1,0 +1,12 @@
+{
+ "verdict": "accept",
+ "class": "",
+ "reason": "purchase requires ecrecover == serverAddress (Sales721.sol:414); onlyOwner setServerAddress (403-405); owner live with 7702 delegation, key unset and counter 0 read at block",
+ "notes": [
+  "The signed path is dormant: no sale exists and the key is unset, and the card says so.",
+  "The owner's EIP-7702 delegation (0xef0100 code) was confirmed with cast code at the block."
+ ],
+ "claims": "53563a6d2435305a9bb70d557eee547443d42a80ff7b5a0a8301724ee9425eec",
+ "model": "another model, from --prepare",
+ "at": "2026-12-15T18:15:13Z"
+}

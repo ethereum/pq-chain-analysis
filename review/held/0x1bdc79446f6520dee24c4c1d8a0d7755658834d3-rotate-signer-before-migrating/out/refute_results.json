@@ -1,0 +1,86 @@
+[
+ {
+  "id": "recover-line",
+  "says": "redeem compares the recovered signer with the stored idoAdmin",
+  "status": "ok",
+  "found": "contracts/Web3IDOUpgradeable.sol lines 149-149: require(idoAdmin == orderSigHash.recover(orderInfo.adminSignature), \"ERROR: invalid admin signature\");"
+ },
+ {
+  "id": "setter-line",
+  "says": "setIdoAdmin writes the stored key under the default admin role",
+  "status": "ok",
+  "found": "contracts/Web3IDOUpgradeable.sol lines 105-107: function setIdoAdmin(address _idoAdmin) external onlyRole(DEFAULT_ADMIN_ROLE) { idoAdmin = _idoAdmin; }"
+ },
+ {
+  "id": "oz-ecrecover",
+  "says": "recovery uses the ecrecover builtin, no fixed gas",
+  "status": "ok",
+  "found": "@openzeppelin/contracts-upgradeable/utils/cryptography/ECDSAUpgradeable.sol lines 152-152: address signer = ecrecover(hash, v, r, s);"
+ },
+ {
+  "id": "no-1271",
+  "says": "the ERC-1271 selector is not in the implementation code",
+  "status": "ok",
+  "found": "absent in 18,940 bytes"
+ },
+ {
+  "id": "impl-slot",
+  "says": "the proxy runs the implementation whose source the card cites",
+  "status": "ok",
+  "found": "0x0000000000000000000000009064c6e1ee2c0f6b1898c64bcbda249581d24815"
+ },
+ {
+  "id": "idoadmin-now",
+  "says": "the stored signing key",
+  "status": "ok",
+  "found": "0xdce5bcf873e10642a74136306fea01e42e7ccebf"
+ },
+ {
+  "id": "key-delegation",
+  "says": "the key's account holds an EIP-7702 delegation, not real code",
+  "status": "ok",
+  "found": "delegation, 23 bytes, delegated to 0x4a8736260498be5f429934d966ebc3de0c4498ea"
+ },
+ {
+  "id": "key-nonce",
+  "says": "the signing key's account has sent transactions",
+  "status": "ok",
+  "found": "41"
+ },
+ {
+  "id": "not-paused",
+  "says": "redeem is not paused",
+  "status": "ok",
+  "found": "False"
+ },
+ {
+  "id": "admin-role",
+  "says": "this account holds the default admin role",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "admin-no-code",
+  "says": "the admin role holder is a plain account",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "admin-nonce",
+  "says": "the admin role holder has sent transactions",
+  "status": "ok",
+  "found": "11"
+ },
+ {
+  "id": "marketer-role",
+  "says": "the idoAdmin also holds MARKETER_ROLE, which gates claim",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "eth-zero",
+  "says": "the proxy holds no ETH",
+  "status": "ok",
+  "found": "0"
+ }
+]

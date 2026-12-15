@@ -1,0 +1,92 @@
+[
+ {
+  "id": "recover",
+  "says": "the gateway signature is recovered with ECDSA",
+  "status": "ok",
+  "found": "contracts/SignatureVerifier.sol lines 49-49: address signer = ECDSA.recover("
+ },
+ {
+  "id": "expires",
+  "says": "answers expire",
+  "status": "ok",
+  "found": "contracts/SignatureVerifier.sol lines 53-53: require(expires >= block.timestamp, \"SignatureVerifier: Signature expired\");"
+ },
+ {
+  "id": "ecrecover",
+  "says": "recovery uses the ecrecover builtin",
+  "status": "ok",
+  "found": "@openzeppelin/contracts/utils/cryptography/ECDSA.sol lines 152-152: address signer = ecrecover(hash, v, r, s);"
+ },
+ {
+  "id": "allow",
+  "says": "the recovered signer must be listed",
+  "status": "ok",
+  "found": "contracts/NameflickENSResolver.sol lines 387-387: require(signers[signer], \"SignatureVerifier: Invalid sigature\");"
+ },
+ {
+  "id": "fallback",
+  "says": "resolve falls back to the offchain lookup",
+  "status": "ok",
+  "found": "contracts/NameflickENSResolver.sol lines 370-370: revertOffchainLookup(name, data);"
+ },
+ {
+  "id": "no-1271",
+  "says": "the ERC-1271 selector is not in the code",
+  "status": "ok",
+  "found": "absent in 12,972 bytes"
+ },
+ {
+  "id": "sel-proof",
+  "says": "resolveWithProof is in the runtime code",
+  "status": "ok",
+  "found": "0xf4d4d2f8 present"
+ },
+ {
+  "id": "sel-add",
+  "says": "addSigners is in the runtime code",
+  "status": "ok",
+  "found": "0xe8906a2d present"
+ },
+ {
+  "id": "sel-remove",
+  "says": "removeSigners is in the runtime code",
+  "status": "ok",
+  "found": "0x8d361e43 present"
+ },
+ {
+  "id": "owner",
+  "says": "the owner",
+  "status": "ok",
+  "found": "0x4f9e155945009828f6d6b10bad350b5e1c128650"
+ },
+ {
+  "id": "owner-nocode",
+  "says": "the owner has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "owner-nonce",
+  "says": "the owner has sent transactions",
+  "status": "ok",
+  "found": "48"
+ },
+ {
+  "id": "signer-on",
+  "says": "the signer is listed",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "signer-nocode",
+  "says": "the signer has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "eth-zero",
+  "says": "the resolver holds no ETH",
+  "status": "ok",
+  "found": "0"
+ }
+]

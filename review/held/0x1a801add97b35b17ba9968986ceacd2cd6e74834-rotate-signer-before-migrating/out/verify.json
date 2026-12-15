@@ -1,0 +1,12 @@
+{
+ "verdict": "accept",
+ "class": "",
+ "reason": "resolveWithProof (NameflickENSResolver.sol:378-389) requires signers[ECDSA.recover(...)] with no ERC-1271 path; onlyOwner addSigners/removeSigners (165-181) allow rotation; node reads match",
+ "notes": [
+  "The open question on whether any ENS name or client still uses this resolver is fair for a candidate and does not block.",
+  "The signer 0xcbc4\u2026db8b is on and has no code at the block, so the signed path is live; the card states this."
+ ],
+ "claims": "fbb5aef3831db07f616843b4bebe658b5f67b4b298543401f67d065c07016e76",
+ "model": "another model, from --prepare",
+ "at": "2026-12-15T18:17:15Z"
+}

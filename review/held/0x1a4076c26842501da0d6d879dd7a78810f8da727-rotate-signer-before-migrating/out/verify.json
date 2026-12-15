@@ -1,0 +1,12 @@
+{
+ "verdict": "accept",
+ "class": "",
+ "reason": "Mint and claim coupons are bare ecrecover compared with WhiteListSigner (FunctionLib.sol 25, 83, 114), set only at Timeout.sol:67; no 1271; phase 0, supply 0, owner live",
+ "notes": [
+  "Node at block: gameFunds, claimFunds and ETH balance are all 0, as the notes say; the title's name 'Time Out Origin' comes from the constructor (Timeout.sol:100) and has no check of its own.",
+  "Neither unprotected test setter (setIndexMintForTest, setMaxSupplyEvo2) can move value: the contract holds nothing and no token exists."
+ ],
+ "claims": "c946b2482eeea33593995c6f8472386d383cd6a73c7b563c595c52bd167a81c2",
+ "model": "another model, from --prepare",
+ "at": "2026-12-15T18:11:18Z"
+}

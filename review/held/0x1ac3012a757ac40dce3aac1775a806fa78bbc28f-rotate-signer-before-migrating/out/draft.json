@@ -1,0 +1,23 @@
+{
+ "verdict": "not-affected",
+ "disproof": {
+  "text": "This Pool recovers no signature: its code never calls the ecrecover precompile (address 1). Prover claims are checked by a Merkle proof of the message against the rollup outbox's epoch root, hashed with SHA-256 (precompile 2), and the other calls go to the portal, subsidy manager, fee store and rollup interfaces. The bytecode has none of the byte sequences that call precompile 1 with a constant target, and all 24 STATICCALLs in the runtime code read at block 26,438,999 target either an interface address taken from storage, immutables or arguments, or precompile 2 (offset 0x2d48: PUSH1 0x02). Registration is owner-only and no signed message enters any function. The old row's lead (Aztec committee attestations in ValidatorSelectionLib and SignatureLib) is code of the rollup at 0xae2001f7e21d5ecabf6234e9fdd1e76f50f74962, a different address with its own row; this contract only reads its proven checkpoint.",
+  "checks": ["noecrec", "nogasecrec", "sha256", "merkle", "root", "outbox", "register", "rollup", "rollupcode"]
+ },
+ "ruled_out": [
+  "a recovery hidden in an imported library: ProverClaimLib.verify (lines 50-86) uses only portal calls, the outbox root and MerkleLib.verifyMembership; the Aztec SignatureLib and ECDSA files in the verified bundle are compiled only into the rollup, not called from Pool or ProverClaimLib.",
+  "another contract that checks a signature for this one: the portal (owner-registered) and the caller-chosen subsidy manager and fee store are separate addresses; whatever they verify is their own row.",
+  "the 25th STATICCALL byte (0xfa at offset 0x3a02) lies after the INVALID marker at 0x39d8, in the appended metadata, not in reachable code."
+ ],
+ "checks": [
+  {"id": "noecrec", "bytecode": "0x1ac3012a757ac40dce3aac1775a806fa78bbc28f", "has": "60015afa", "absent": true, "says": "no PUSH1 0x01 GAS STATICCALL sequence, the usual compiled call to the ecrecover precompile"},
+  {"id": "nogasecrec", "bytecode": "0x1ac3012a757ac40dce3aac1775a806fa78bbc28f", "has": "610bb8", "absent": true, "says": "no 3,000-gas constant (PUSH2 0x0bb8) for a fixed-gas precompile call"},
+  {"id": "sha256", "bytecode": "0x1ac3012a757ac40dce3aac1775a806fa78bbc28f", "has": "60028360405161", "says": "the one precompile call in the code sets up PUSH1 0x02 as its target: SHA-256, used to hash the outbox message"},
+  {"id": "merkle", "source": "0x1ac3012a757ac40dce3aac1775a806fa78bbc28f", "file": "src/periphery/ProverClaimLib.sol", "lines": [111, 113], "has": "MerkleLib.verifyMembership(", "says": "a prover claim is accepted on a Merkle membership proof of the SHA-256 message hash, not a signature"},
+  {"id": "root", "source": "0x1ac3012a757ac40dce3aac1775a806fa78bbc28f", "file": "src/periphery/ProverClaimLib.sol", "line": 97, "has": "bytes32 epochRoot = _outbox.getRootData(Epoch.wrap(_claim.subsidyContext.epochNumber));", "says": "the Merkle root comes from the rollup outbox"},
+  {"id": "outbox", "call": "0x1ac3012a757ac40dce3aac1775a806fa78bbc28f", "fn": "OUTBOX()(address)", "is": "0xc9698B7AdEf9ee63F3Bf5cFF38086e4E836579f0", "says": "the outbox this Pool reads"},
+  {"id": "register", "source": "0x1ac3012a757ac40dce3aac1775a806fa78bbc28f", "file": "src/periphery/Pool.sol", "line": 120, "has": "function registerPortal(ITippedPortal _portal) external onlyOwner {", "says": "portals are registered by the owner directly, not by a signed message"},
+  {"id": "rollup", "call": "0x1ac3012a757ac40dce3aac1775a806fa78bbc28f", "fn": "ROLLUP()(address)", "is": "0xAe2001f7e21d5EcABf6234E9FDd1E76F50F74962", "says": "the rollup is a separate address"},
+  {"id": "rollupcode", "code": "0xae2001f7e21d5ecabf6234e9fdd1e76f50f74962", "is": "contract", "says": "the rollup is a deployed contract of its own"}
+ ]
+}

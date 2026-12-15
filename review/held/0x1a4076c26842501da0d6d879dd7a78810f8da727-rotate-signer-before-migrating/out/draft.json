@@ -1,0 +1,45 @@
+{
+ "verdict": "finding",
+ "pattern": "PQ-17",
+ "issue": "fixed-signer",
+ "severity": "INFORMATIONAL",
+ "impact": "liveness",
+ "evidence_level": "source",
+ "title": "Time Out Origin's fixed coupon signer must not take real code",
+ "justification": {"text": "Works until the fixed signer takes real code; signed mints and claims then fail and nothing can replace it.", "checks": ["recover", "compare", "written", "no-1271", "no-1271-legacy"]},
+ "whose": null,
+ "action": {"text": "Keep the signer's account free of real code, or deploy a new contract with a replaceable signer before opening sales.", "checks": ["written", "signer-slot", "owner-code"]},
+ "what": [
+  {"text": "Time Out Origin checks mint and claim coupons against one ECDSA signer fixed at deployment.", "checks": ["recover", "compare", "claim-compare", "written", "signer-slot"]},
+  {"text": "Its sale has not started and no token exists; the owner can open the signed phases.", "checks": ["phase", "phase-enum", "supply", "set-phase", "owner", "owner-code", "owner-nonce"]},
+  {"text": "If the signer's account takes real code, coupons fail. An EIP-7702 delegation keeps working.", "checks": ["recover", "no-1271", "no-1271-legacy"]}
+ ],
+ "evidence": [
+  {"text": "[The coupon check](https://etherscan.io/address/0x1a4076c26842501da0d6d879dd7a78810f8da727#code) recovers the signer with ecrecover and compares it with a signer written at deployment.", "checks": ["recover", "compare", "written"]},
+  {"text": "The signer, [0x99a7…6d89](https://etherscan.io/address/0x99a7130dc775db71e5252de59f0f156df1b96d89), is also the owner and is an account without code.", "checks": ["signer-slot", "owner", "owner-code"]}
+ ],
+ "mechanism": "privatesalesmint (Timeout.sol 283-310) and whitelistsalesmint (319-338) call FunctionLib.verifyCoupon with WhiteListSigner; claim (693-715) calls verifyCouponForClaim. Both hash the coupon fields and call _isVerifiedCoupon (FunctionLib.sol 109-116), a bare ecrecover, and revert InvalidCoupon unless the result equals WhiteListSigner (lines 25 and 83). WhiteListSigner is a private storage variable initialised on Timeout.sol line 67 (slot 16 holds 0x99a7...6d89 at the block); no function in the sources writes it again, and the contract is not a proxy. Under EIP-8151 ecrecover returns nothing for an account with real code, so every coupon fails; a delegated account still recovers. At the block phase() is 0 (Phase01) and totalSupply() is 0: premint was never called and no signed phase has run. setPhase (180-186) is onlyOwner and the owner is a live EOA (nonce 218), so the signed phases can be opened.",
+ "ruled_out": [
+  "an ERC-1271 path: neither isValidSignature selector (0x1626ba7e, 0x20c13b0b) is in the runtime code.",
+  "path closed for good: the sale is dormant (Phase01, no supply) but the owner, a live EOA, can call setPhase.",
+  "a replaceable signer: no setter writes WhiteListSigner; only the constructor-time initialiser on line 67 sets it.",
+  "funds stuck behind the signature: claimFunds and gameFunds are 0 and the owner can withdraw both without a signature (withdrawClaimFunds, withdrawGameFunds, lines 151-168)."
+ ],
+ "questions": [],
+ "checks": [
+  {"id": "recover", "source": "0x1a4076c26842501da0d6d879dd7a78810f8da727", "file": "contracts/lib/FunctionLib.sol", "line": 114, "has": "address signer = ecrecover(digest, coupon.v, coupon.r, coupon.s);", "says": "the coupon signer is recovered with the ecrecover precompile"},
+  {"id": "compare", "source": "0x1a4076c26842501da0d6d879dd7a78810f8da727", "file": "contracts/lib/FunctionLib.sol", "lines": [25, 26], "has": "if (_isVerifiedCoupon(digest, coupon) != signer)", "says": "a mint coupon whose recovered address differs from the signer reverts"},
+  {"id": "claim-compare", "source": "0x1a4076c26842501da0d6d879dd7a78810f8da727", "file": "contracts/Timeout.sol", "line": 704, "has": "FunctionLib.verifyCouponForClaim(WhiteListSigner, coupon, couponClaim);", "says": "claims are checked against the same stored signer"},
+  {"id": "written", "source": "0x1a4076c26842501da0d6d879dd7a78810f8da727", "file": "contracts/Timeout.sol", "line": 67, "has": "address private WhiteListSigner = 0x99A7130dc775dB71E5252dE59F0f156DF1B96d89;", "says": "the signer is written at deployment"},
+  {"id": "signer-slot", "storage": "0x1a4076c26842501da0d6d879dd7a78810f8da727", "slot": "0x10", "is": "0x00000000000000000000000099a7130dc775db71e5252de59f0f156df1b96d89", "says": "the stored signer at the block is 0x99a7...6d89"},
+  {"id": "no-1271", "bytecode": "0x1a4076c26842501da0d6d879dd7a78810f8da727", "has": "1626ba7e", "absent": true, "says": "the code holds no ERC-1271 isValidSignature selector"},
+  {"id": "no-1271-legacy", "bytecode": "0x1a4076c26842501da0d6d879dd7a78810f8da727", "has": "20c13b0b", "absent": true, "says": "the code holds no legacy isValidSignature selector"},
+  {"id": "phase", "call": "0x1a4076c26842501da0d6d879dd7a78810f8da727", "fn": "phase()(uint8)", "is": "0", "says": "the sale is in its first phase, before any signed phase"},
+  {"id": "phase-enum", "source": "0x1a4076c26842501da0d6d879dd7a78810f8da727", "file": "contracts/lib/DataLibrarry.sol", "lines": [31, 37], "has": "Phase01,", "says": "phase 0 is Phase01; the signed mints need Phase02 and Phase03"},
+  {"id": "supply", "call": "0x1a4076c26842501da0d6d879dd7a78810f8da727", "fn": "totalSupply()(uint256)", "is": "0", "says": "no token exists"},
+  {"id": "set-phase", "source": "0x1a4076c26842501da0d6d879dd7a78810f8da727", "file": "contracts/Timeout.sol", "lines": [180, 185], "has": "phase = _phase;", "says": "the owner sets the sale phase"},
+  {"id": "owner", "call": "0x1a4076c26842501da0d6d879dd7a78810f8da727", "fn": "owner()(address)", "is": "0x99a7130dc775db71e5252de59f0f156df1b96d89", "says": "the owner is the same address as the signer"},
+  {"id": "owner-code", "code": "0x99a7130dc775db71e5252de59f0f156df1b96d89", "is": "empty", "says": "the signer and owner is an account without code"},
+  {"id": "owner-nonce", "nonce": "0x99a7130dc775db71e5252de59f0f156df1b96d89", "is": 218, "says": "the owner has sent 218 transactions: a live key"}
+ ]
+}

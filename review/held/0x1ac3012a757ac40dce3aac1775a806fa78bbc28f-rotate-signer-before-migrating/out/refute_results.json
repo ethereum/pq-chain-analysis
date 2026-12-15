@@ -1,0 +1,56 @@
+[
+ {
+  "id": "noecrec",
+  "says": "no PUSH1 0x01 GAS STATICCALL, the compiled call to the ecrecover precompile",
+  "status": "ok",
+  "found": "absent in 14,926 bytes"
+ },
+ {
+  "id": "nogas",
+  "says": "no 3,000-gas constant for a fixed-gas precompile call",
+  "status": "ok",
+  "found": "absent in 14,926 bytes"
+ },
+ {
+  "id": "sha256",
+  "says": "the one constant-target precompile call sets up PUSH1 0x02, SHA-256",
+  "status": "ok",
+  "found": "present in 14,926 bytes"
+ },
+ {
+  "id": "no1271",
+  "says": "the ERC-1271 isValidSignature selector is not in the code",
+  "status": "ok",
+  "found": "absent in 14,926 bytes"
+ },
+ {
+  "id": "merkle",
+  "says": "a prover claim is accepted on a Merkle membership proof, not a signature",
+  "status": "ok",
+  "found": "src/periphery/ProverClaimLib.sol lines 111-113: MerkleLib.verifyMembership( _claim.path, Hash.sha256ToField(message), _claim.subsidyContext.messageLeafIndex, epochRoot "
+ },
+ {
+  "id": "register",
+  "says": "portal registration is owner-only, with no signed message",
+  "status": "ok",
+  "found": "src/periphery/Pool.sol lines 120-120: function registerPortal(ITippedPortal _portal) external onlyOwner {"
+ },
+ {
+  "id": "owner",
+  "says": "the Pool's owner at the block",
+  "status": "ok",
+  "found": "0x8c5ee3f90ca6d24ed2e2c1817f0caee89e521601"
+ },
+ {
+  "id": "rollup",
+  "says": "the rollup the Pool reads is another address",
+  "status": "ok",
+  "found": "0xae2001f7e21d5ecabf6234e9fdd1e76f50f74962"
+ },
+ {
+  "id": "rollupcode",
+  "says": "the rollup is a deployed contract of its own",
+  "status": "ok",
+  "found": "contract, 24,054 bytes"
+ }
+]

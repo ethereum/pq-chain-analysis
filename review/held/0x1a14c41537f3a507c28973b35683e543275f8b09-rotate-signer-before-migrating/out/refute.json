@@ -1,0 +1,55 @@
+{
+ "cold_read": {
+  "what_is_wrong": "Flash-sale purchases need a signature from one stored server key; if that key's account takes real code, purchases are refused until the key is replaced.",
+  "how_bad": "A notice (INFORMATIONAL): nothing breaks unless the key holder migrates; the key is unset and no sale exists at the block.",
+  "whose_money": "The card says the address holds $0; it does not say whose money a sale would move (buyers' payments, sellers' NFTs), which is acceptable with value 0.",
+  "what_can_the_team_do": "The owner replaces the server key with setServerAddress before moving that key's account to real code."
+ },
+ "parts": [
+  {"part": "what-1", "holds": true, "why": "Sales721.sol line 414: purchase requires ecrecover(hash,v,r,s) == serverAddress; line 419 reads the flash sale by ID. Auctions (bid, lines 200-237) are a second, unsigned way to sell, but the sentence is about purchases and stays true.", "checks": ["c-ecdsa", "c-salelookup"]},
+  {"part": "what-2", "holds": true, "why": "serverAddress() returns zero and getCurrentSaleID() returns 0 at the block; setServerAddress (lines 403-405) is onlyOwner and the owner account is live (nonce at least 648).", "checks": ["c-unset", "c-counter", "c-setter", "c-onlyowner", "c-owner", "c-ownerlive"]},
+  {"part": "what-3", "holds": true, "why": "The comparison at line 414 is the only check of the server signature; no ERC-1271 selector in the code, so a server key whose account has real code recovers nothing under the change, while a delegation still recovers.", "checks": ["c-ecdsa", "c-no1271"]},
+  {"part": "evidence-1", "holds": true, "why": "Line 414 is exactly that require.", "checks": ["c-ecdsa"]},
+  {"part": "evidence-2", "holds": true, "why": "setServerAddress writes serverAddress with no other condition than onlyOwner (Ownable.sol line 43, a msg.sender comparison).", "checks": ["c-setter", "c-onlyowner"]},
+  {"part": "title", "holds": true, "why": "Matches line 414: purchases depend on the one stored server key.", "checks": ["c-ecdsa"]},
+  {"part": "justification", "holds": true, "why": "Nothing fails unless the key's account takes code; the owner, a live account, can replace the key first.", "checks": ["c-setter", "c-onlyowner", "c-owner", "c-ownerlive"]},
+  {"part": "severity", "holds": true, "why": "A stored key that its holder or the owner can rotate before migrating is a migration notice: INFORMATIONAL.", "checks": ["c-setter", "c-ownerlive"]},
+  {"part": "pattern", "holds": true, "why": "PQ-17: a trusted signer key that must be rotated before migrating; here a single owner-settable server key.", "checks": ["c-ecdsa", "c-setter"]},
+  {"part": "action", "holds": true, "why": "setServerAddress is callable by the live owner without any signature check; the owner account is a delegated EOA, which still sends transactions as msg.sender.", "checks": ["c-setter", "c-onlyowner", "c-owner", "c-ownerlive", "c-owner-code"]},
+  {"part": "whose", "holds": true, "why": "The card states $0 held and leaves whose unset, as allowed when value is 0; the multicall reads 0 ETH.", "checks": ["c-eth"]}
+ ],
+ "attempts": {
+  "erc1271": {"result": "tried-holds", "note": "No isValidSignature selector in the runtime code and no code-size branch on the server key; line 414 is the only check.", "checks": ["c-no1271", "c-ecdsa"]},
+  "unused-implementation": {"result": "does-not-apply", "note": "Not a proxy implementation: the dossier's scan.implementation_of is empty, the address has its own owner set and no proxy points at it."},
+  "key-state": {"result": "tried-holds", "note": "The key is unset at the block, and the card says so and states the dormancy (no sale yet); the key the code checks is serverAddress, the one the card names.", "checks": ["c-unset", "c-counter"]},
+  "setter": {"result": "tried-holds", "note": "setServerAddress replaces serverAddress, gated only by onlyOwner; the owner has sent at least 648 transactions.", "checks": ["c-setter", "c-onlyowner", "c-owner", "c-ownerlive"]},
+  "path-closed": {"result": "tried-holds", "note": "No sale exists and no whitelist member is shown, but the live owner can add a whitelist member (setWhitelist, onlyOwner) who sets a flash sale, and set the key: the path can reopen, so a dormant notice is right.", "checks": ["c-whitelist-setter", "c-ownerlive", "c-counter"]},
+  "direct-path": {"result": "tried-holds", "note": "The flash-sale purchase has no unsigned twin; auctions (bid) sell NFTs without a server signature, but they are a different sale the card does not claim to break.", "checks": ["c-purchase-sig", "c-bid"]},
+  "rechecked-later": {"result": "does-not-apply", "note": "The server signature is checked in the same transaction the buyer sends; nobody holds one that is checked later against funds already committed."},
+  "taken-back": {"result": "does-not-apply", "note": "This is a notice, not a rated PQ-15 finding."},
+  "wrong-code": {"result": "tried-holds", "note": "The verified Sales721 source is the code at this address (not a proxy); the selector of purchase is in its runtime code.", "checks": ["c-sel-purchase", "c-ecdsa"]},
+  "value-whose": {"result": "tried-holds", "note": "The address holds 0 ETH, so $0 is right; copies is 1.", "checks": ["c-eth"]},
+  "children": {"result": "does-not-apply", "note": "Sales721 deploys no contracts and checks the signature itself at line 414."},
+  "gas": {"result": "does-not-apply", "note": "A notice; the recovery is Solidity's built-in ecrecover at line 414 with no gas amount written in the code."},
+  "breaks-by-itself": {"result": "tried-holds", "note": "With the key unset and no sale at the block, nothing here runs a recovery that the change alone breaks; no fixed gas in the source.", "checks": ["c-unset", "c-counter", "c-ecdsa"]}
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {"id": "c-ecdsa", "source": "0x1a14c41537f3a507c28973b35683e543275f8b09", "file": "contracts/Sales721.sol", "line": 414, "has": "require(ecrecover(hash, v, r, s) == serverAddress,\"verify server sign failed\") ;", "says": "purchase compares the recovered address with the stored server key"},
+  {"id": "c-salelookup", "source": "0x1a14c41537f3a507c28973b35683e543275f8b09", "file": "contracts/Sales721.sol", "line": 419, "has": "FlashSale memory flashSale = _getFlashSaleByID(_saleID);", "says": "purchase buys from a flash sale"},
+  {"id": "c-purchase-sig", "source": "0x1a14c41537f3a507c28973b35683e543275f8b09", "file": "contracts/Sales721.sol", "line": 413, "has": "function purchase(uint _saleID, uint _amount,bytes32 hash,uint8 v, bytes32 r, bytes32 s) external payable nonReentrant {", "says": "the only flash-sale purchase function takes a signature"},
+  {"id": "c-bid", "source": "0x1a14c41537f3a507c28973b35683e543275f8b09", "file": "contracts/Sales721.sol", "line": 200, "has": "function bid(uint _saleID, uint _bidPrice) external nonReentrant {", "says": "auction bids take no signature"},
+  {"id": "c-setter", "source": "0x1a14c41537f3a507c28973b35683e543275f8b09", "file": "contracts/Sales721.sol", "lines": [403, 405], "has": "function setServerAddress(address targetAddress) public onlyOwner{", "says": "the owner replaces the server key"},
+  {"id": "c-whitelist-setter", "source": "0x1a14c41537f3a507c28973b35683e543275f8b09", "file": "contracts/Sales721.sol", "line": 96, "has": "function setWhitelist(address _member, bool _status) external onlyOwner {", "says": "the owner can add the members who set flash sales"},
+  {"id": "c-onlyowner", "source": "0x1a14c41537f3a507c28973b35683e543275f8b09", "file": "contracts/Dependencies/Ownable.sol", "line": 43, "has": "require(owner() == _msgSender(), \"Ownable: caller is not the owner\");", "says": "onlyOwner compares the caller with the owner"},
+  {"id": "c-unset", "call": "0x1a14c41537f3a507c28973b35683e543275f8b09", "fn": "serverAddress()(address)", "is": "0x0000000000000000000000000000000000000000", "says": "the server key is unset at the block"},
+  {"id": "c-counter", "call": "0x1a14c41537f3a507c28973b35683e543275f8b09", "fn": "getCurrentSaleID()(uint256)", "is": "0", "says": "no sale has been created"},
+  {"id": "c-owner", "call": "0x1a14c41537f3a507c28973b35683e543275f8b09", "fn": "owner()(address)", "is": "0x81fc6f6e44a2313743bcaa060681d24597adbdfb", "says": "the owner"},
+  {"id": "c-ownerlive", "nonce": "0x81fc6f6e44a2313743bcaa060681d24597adbdfb", "min": 648, "says": "the owner has sent at least 648 transactions"},
+  {"id": "c-owner-code", "code": "0x81fc6f6e44a2313743bcaa060681d24597adbdfb", "is": "delegation", "target": "0x7515a27fcdc852039a1a1d7a512ae2e0e406b698", "says": "the owner is an EOA with an EIP-7702 delegation, which still calls as msg.sender"},
+  {"id": "c-no1271", "bytecode": "0x1a14c41537f3a507c28973b35683e543275f8b09", "has": "1626ba7e", "absent": true, "says": "no ERC-1271 selector in the code"},
+  {"id": "c-sel-purchase", "selector": "0x1a14c41537f3a507c28973b35683e543275f8b09", "fn": "purchase(uint256,uint256,bytes32,uint8,bytes32,bytes32)", "says": "the verified purchase function is in the runtime code"},
+  {"id": "c-eth", "call": "0xcA11bde05977b3631167028862bE2a173976CA11", "fn": "getEthBalance(address)(uint256)", "args": ["0x1a14c41537f3a507c28973b35683e543275f8b09"], "is": "0", "says": "the address holds no ETH"}
+ ]
+}

@@ -1,0 +1,92 @@
+[
+ {
+  "id": "recover",
+  "says": "the coupon signer is recovered with ecrecover, no gas argument",
+  "status": "ok",
+  "found": "contracts/lib/FunctionLib.sol lines 114-114: address signer = ecrecover(digest, coupon.v, coupon.r, coupon.s);"
+ },
+ {
+  "id": "written",
+  "says": "the signer is assigned at its declaration, the only write to it",
+  "status": "ok",
+  "found": "contracts/Timeout.sol lines 67-67: address private WhiteListSigner = 0x99A7130dc775dB71E5252dE59F0f156DF1B96d89;"
+ },
+ {
+  "id": "claim-uses",
+  "says": "claim checks the same fixed signer in the same call",
+  "status": "ok",
+  "found": "contracts/Timeout.sol lines 704-704: FunctionLib.verifyCouponForClaim(WhiteListSigner, coupon, couponClaim);"
+ },
+ {
+  "id": "ownable-write",
+  "says": "an ownership transfer writes only the owner, not the signer",
+  "status": "ok",
+  "found": "lib/openzeppelin-contracts/contracts/access/Ownable.sol lines 80-80: _owner = newOwner;"
+ },
+ {
+  "id": "set-phase",
+  "says": "the owner sets the sale phase",
+  "status": "ok",
+  "found": "contracts/Timeout.sol lines 180-185: function setPhase(DataLibrarry.SalePhase _phase) external onlyOwner { phase = _phase; emit updatePhase(_phase);"
+ },
+ {
+  "id": "slot",
+  "says": "the stored signer is 0x99a7...6d89",
+  "status": "ok",
+  "found": "0x00000000000000000000000099a7130dc775db71e5252de59f0f156df1b96d89"
+ },
+ {
+  "id": "phase",
+  "says": "the sale is in Phase01, before the signed phases",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "supply",
+  "says": "no token exists",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "owner",
+  "says": "the owner is the signer",
+  "status": "ok",
+  "found": "0x99a7130dc775db71e5252de59f0f156df1b96d89"
+ },
+ {
+  "id": "owner-code",
+  "says": "the signer has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "owner-nonce",
+  "says": "the owner key is live",
+  "status": "ok",
+  "found": "218"
+ },
+ {
+  "id": "no-1271",
+  "says": "no ERC-1271 selector",
+  "status": "ok",
+  "found": "absent in 21,417 bytes"
+ },
+ {
+  "id": "no-1271-legacy",
+  "says": "no legacy ERC-1271 selector",
+  "status": "ok",
+  "found": "absent in 21,417 bytes"
+ },
+ {
+  "id": "not-proxy-code",
+  "says": "the address runs its own 21,417-byte contract",
+  "status": "ok",
+  "found": "contract, 21,417 bytes"
+ },
+ {
+  "id": "eth-zero",
+  "says": "the contract holds no ETH",
+  "status": "ok",
+  "found": "0"
+ }
+]

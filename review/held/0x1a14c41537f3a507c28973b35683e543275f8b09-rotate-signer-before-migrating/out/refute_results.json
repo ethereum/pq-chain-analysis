@@ -1,0 +1,92 @@
+[
+ {
+  "id": "c-ecdsa",
+  "says": "purchase compares the recovered address with the stored server key",
+  "status": "ok",
+  "found": "contracts/Sales721.sol lines 414-414: require(ecrecover(hash, v, r, s) == serverAddress,\"verify server sign failed\") ;"
+ },
+ {
+  "id": "c-salelookup",
+  "says": "purchase buys from a flash sale",
+  "status": "ok",
+  "found": "contracts/Sales721.sol lines 419-419: FlashSale memory flashSale = _getFlashSaleByID(_saleID);"
+ },
+ {
+  "id": "c-purchase-sig",
+  "says": "the only flash-sale purchase function takes a signature",
+  "status": "ok",
+  "found": "contracts/Sales721.sol lines 413-413: function purchase(uint _saleID, uint _amount,bytes32 hash,uint8 v, bytes32 r, bytes32 s) external payable nonReentrant {"
+ },
+ {
+  "id": "c-bid",
+  "says": "auction bids take no signature",
+  "status": "ok",
+  "found": "contracts/Sales721.sol lines 200-200: function bid(uint _saleID, uint _bidPrice) external nonReentrant {"
+ },
+ {
+  "id": "c-setter",
+  "says": "the owner replaces the server key",
+  "status": "ok",
+  "found": "contracts/Sales721.sol lines 403-405: function setServerAddress(address targetAddress) public onlyOwner{ serverAddress = targetAddress; }"
+ },
+ {
+  "id": "c-whitelist-setter",
+  "says": "the owner can add the members who set flash sales",
+  "status": "ok",
+  "found": "contracts/Sales721.sol lines 96-96: function setWhitelist(address _member, bool _status) external onlyOwner {"
+ },
+ {
+  "id": "c-onlyowner",
+  "says": "onlyOwner compares the caller with the owner",
+  "status": "ok",
+  "found": "contracts/Dependencies/Ownable.sol lines 43-43: require(owner() == _msgSender(), \"Ownable: caller is not the owner\");"
+ },
+ {
+  "id": "c-unset",
+  "says": "the server key is unset at the block",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000"
+ },
+ {
+  "id": "c-counter",
+  "says": "no sale has been created",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "c-owner",
+  "says": "the owner",
+  "status": "ok",
+  "found": "0x81fc6f6e44a2313743bcaa060681d24597adbdfb"
+ },
+ {
+  "id": "c-ownerlive",
+  "says": "the owner has sent at least 648 transactions",
+  "status": "ok",
+  "found": "648"
+ },
+ {
+  "id": "c-owner-code",
+  "says": "the owner is an EOA with an EIP-7702 delegation, which still calls as msg.sender",
+  "status": "ok",
+  "found": "delegation, 23 bytes, delegated to 0x7515a27fcdc852039a1a1d7a512ae2e0e406b698"
+ },
+ {
+  "id": "c-no1271",
+  "says": "no ERC-1271 selector in the code",
+  "status": "ok",
+  "found": "absent in 17,788 bytes"
+ },
+ {
+  "id": "c-sel-purchase",
+  "says": "the verified purchase function is in the runtime code",
+  "status": "ok",
+  "found": "0x4fd501d8 present"
+ },
+ {
+  "id": "c-eth",
+  "says": "the address holds no ETH",
+  "status": "ok",
+  "found": "0"
+ }
+]

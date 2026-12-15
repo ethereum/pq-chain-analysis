@@ -1,0 +1,56 @@
+[
+ {
+  "id": "noecrec",
+  "says": "no PUSH1 0x01 GAS STATICCALL sequence, the usual compiled call to the ecrecover precompile",
+  "status": "ok",
+  "found": "absent in 14,926 bytes"
+ },
+ {
+  "id": "nogasecrec",
+  "says": "no 3,000-gas constant (PUSH2 0x0bb8) for a fixed-gas precompile call",
+  "status": "ok",
+  "found": "absent in 14,926 bytes"
+ },
+ {
+  "id": "sha256",
+  "says": "the one precompile call in the code sets up PUSH1 0x02 as its target: SHA-256, used to hash the outbox message",
+  "status": "ok",
+  "found": "present in 14,926 bytes"
+ },
+ {
+  "id": "merkle",
+  "says": "a prover claim is accepted on a Merkle membership proof of the SHA-256 message hash, not a signature",
+  "status": "ok",
+  "found": "src/periphery/ProverClaimLib.sol lines 111-113: MerkleLib.verifyMembership( _claim.path, Hash.sha256ToField(message), _claim.subsidyContext.messageLeafIndex, epochRoot "
+ },
+ {
+  "id": "root",
+  "says": "the Merkle root comes from the rollup outbox",
+  "status": "ok",
+  "found": "src/periphery/ProverClaimLib.sol lines 97-97: bytes32 epochRoot = _outbox.getRootData(Epoch.wrap(_claim.subsidyContext.epochNumber));"
+ },
+ {
+  "id": "outbox",
+  "says": "the outbox this Pool reads",
+  "status": "ok",
+  "found": "0xc9698b7adef9ee63f3bf5cff38086e4e836579f0"
+ },
+ {
+  "id": "register",
+  "says": "portals are registered by the owner directly, not by a signed message",
+  "status": "ok",
+  "found": "src/periphery/Pool.sol lines 120-120: function registerPortal(ITippedPortal _portal) external onlyOwner {"
+ },
+ {
+  "id": "rollup",
+  "says": "the rollup is a separate address",
+  "status": "ok",
+  "found": "0xae2001f7e21d5ecabf6234e9fdd1e76f50f74962"
+ },
+ {
+  "id": "rollupcode",
+  "says": "the rollup is a deployed contract of its own",
+  "status": "ok",
+  "found": "contract, 24,054 bytes"
+ }
+]
