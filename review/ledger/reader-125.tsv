@@ -246,3 +246,32 @@ at	key	who	step	outcome	detail
 2026-12-15T15:34:18Z	rotate-signer-before-migrating|0x115e24bb08445951b1e4b5cb24f2356416b7ddb8	reader-125	take		
 2026-12-15T15:34:18Z	rotate-signer-before-migrating|0x11ba2230f2275e9dedf3a3147249e9bcb6acadb4	reader-125	take		
 2026-12-15T15:34:18Z	rotate-signer-before-migrating|0x1210481b1a49c6f8e991c72fc7ff82d4bd2e4b0d	reader-125	take		
+2026-12-15T15:36:16Z	rotate-signer-before-migrating|0x080c3ed3114b10cc8f041131ab08311ade776098	reader-125	file	removed	findings/mintableeditionsfreephasesglobal-080c3ed3-rotate-signer-before-migrating.md
+2026-12-15T15:36:16Z	rotate-signer-before-migrating|0x0cecd986cbc503a9e46cc12dc138e1fd5615f1e1	reader-125	file	removed	findings/rugsupply-0cecd986-rotate-signer-before-migrating.md
+2026-12-15T15:36:16Z	rotate-signer-before-migrating|0x0da80978128007ae9d8c69f957b43062f641be99	reader-125	file	removed	triage/eip-8151-rotate-signer-before-migrating.md
+2026-12-15T15:36:16Z	rotate-signer-before-migrating|0x0dca6e1cc2c3816f1c880c9861e6c2478dd0e052	reader-125	file	removed	findings/depositsecuritymodule-0dca6e1c-rotate-signer-before-migrating.md
+2026-12-15T15:36:16Z	rotate-signer-before-migrating|0x0e1a0c04ebe94cf43478aabc7e25f82ceddf67ac	reader-125	file	re-rated	findings/sharkzsoulbadge-0e1a0c04-rotate-signer-before-migrating.md
+2026-12-15T15:36:16Z	rotate-signer-before-migrating|0x0e4298bd81dd9d1779adb40fa140a987f645a5b2	reader-125	file	re-rated	findings/nativebridge-0e4298bd-rotate-signer-before-migrating.md
+2026-12-15T15:36:16Z	rotate-signer-before-migrating|0x0e74c592fd89d00ee77dbfceb51a298ee28d8c1b	reader-125	file	removed	findings/vaultadapter-0e74c592-rotate-signer-before-migrating.md
+2026-12-15T15:36:16Z	rotate-signer-before-migrating|0x0eb8b476b2d346537f302e99419b215d191a7efa	reader-125	file	re-rated	findings/offchainresolver-0eb8b476-rotate-signer-before-migrating.md
+2026-12-15T15:36:16Z	rotate-signer-before-migrating|0x0ed2515e02e049390ea412fc0d3827a2dc0f954c	reader-125	file	re-rated	findings/redenvelope-0ed2515e-rotate-signer-before-migrating.md
+2026-12-15T15:36:16Z	rotate-signer-before-migrating|0x0ef1a6895db08bc3621c377993ac068693169256	reader-125	file	re-rated	findings/iamslothmintcontroller-0ef1a689-rotate-signer-before-migrating.md
+2026-12-15T15:36:16Z	rotate-signer-before-migrating|0x0f32883dd425225fe8a262c92f11b9eb77cbc5e5	reader-125	file	removed	triage/eip-8151-rotate-signer-before-migrating.md
+2026-12-15T15:36:16Z	rotate-signer-before-migrating|0x0f739382e5528cd613d595ade8eb5e9609b0574b	reader-125	file	removed	findings/yohtoken-0f739382-rotate-signer-before-migrating.md
+2026-12-15T15:36:16Z	rotate-signer-before-migrating|0x0f90ae17c2a88d1263e56b09cfe27349e71a3f78	reader-125	file	removed	findings/kanojohatanoyuinft-0f90ae17-rotate-signer-before-migrating.md
+2026-12-15T15:36:16Z	rotate-signer-before-migrating|0x0ff482487c8594168c92f0126eb123d6c2df17d6	reader-125	file	re-rated	findings/artblocksoracle-0ff48248-rotate-signer-before-migrating.md
+2026-12-15T15:36:16Z	rotate-signer-before-migrating|0x101deab893c3eef3e705e771edc2a0245addec73	reader-125	file	removed	findings/erc2771forwarderaccount-101deab8-rotate-signer-before-migrating.md
+2026-12-15T15:36:16Z	rotate-signer-before-migrating|0x10453962b2f5675bc715f5329f5a0291a3f8f8af	reader-125	file	removed	findings/freenftdailycargo-10453962-rotate-signer-before-migrating.md
+2026-12-15T15:36:16Z	rotate-signer-before-migrating|0x10755dd4c5f31cf7ee841fcc65b94dc24c98c8ba	reader-125	file	moved	findings/babymallows-10755dd4-fixed-signer.md
+2026-12-15T15:36:16Z	rotate-signer-before-migrating|0x109a68761a7d9a99949e9da0363244861eff6a22	reader-125	file	re-rated	findings/sixthsocietynftsalewithsig-109a6876-rotate-signer-before-migrating.md
+2026-12-15T15:36:16Z	rotate-signer-before-migrating|0x10b62bc4af529575c962f36335cb9a86a0c78fdd	reader-125	file	removed	findings/chadormilf-10b62bc4-rotate-signer-before-migrating.md
+2026-12-15T15:36:16Z	rotate-signer-before-migrating|0x10dab7fd24a298513d985c5305493733b4c1262d	reader-125	file	re-rated	findings/lendoperation-10dab7fd-rotate-signer-before-migrating.md
+2026-12-15T15:36:16Z	rotate-signer-before-migrating|0x1107b96914861f5f51e801ccdafaf973806f217d	reader-125	file	removed	findings/withdrawalmanager-1107b969-rotate-signer-before-migrating.md
+2026-12-15T15:36:16Z	rotate-signer-before-migrating|0x1197e1cb3a4e0b5f86438c90079054bdc956a487	reader-125	file	removed	findings/multisigcommitter-1197e1cb-rotate-signer-before-migrating.md
+2026-12-15T15:36:16Z	rotate-signer-before-migrating|0x133555cced47db7294951344d054d066185bcf49	reader-125	file	removed	findings/magicfarmstaking-133555cc-rotate-signer-before-migrating.md
+2026-12-15T15:36:16Z	rotate-signer-before-migrating|0x1693b12ab77dd5f35d41229d367805977c1d144f	reader-125	file	removed	findings/envoyescrow-1693b12a-rotate-signer-before-migrating.md
+2026-12-15T15:36:16Z	rotate-signer-before-migrating|0x1c64868bc4f23f4b8ace51767a376695da7bcd13	reader-125	file	removed	findings/restakingoperator-1c64868b-rotate-signer-before-migrating.md
+2026-12-15T15:36:16Z	rotate-signer-before-migrating|0x1f9913f30240e0e2f3f67c898aee933a23029e48	reader-125	file	removed	findings/mkgenesisv1-1f9913f3-rotate-signer-before-migrating.md
+2026-12-15T15:36:16Z	rotate-signer-before-migrating|0x62e1f5b76addff5d3b3f00c4b3bf83be5fa9a937	reader-125	file	re-rated	findings/marketplace-62e1f5b7-rotate-signer-before-migrating.md
+2026-12-15T15:36:16Z	rotate-signer-before-migrating|0x74677bfdd1d1f8a8719832dae448b0d51cfba24a	reader-125	file	re-rated	findings/signatureerc721-74677bfd-rotate-signer-before-migrating.md
+2026-12-15T15:36:16Z	rotate-signer-before-migrating|0xec8554c3ff5b986a6f631c402d281e27a7a42b5c	reader-125	file	re-rated	findings/idregistrar-ec8554c3-rotate-signer-before-migrating.md
