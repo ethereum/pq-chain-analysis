@@ -666,3 +666,15 @@ at	key	who	step	outcome	detail
 2026-12-15T19:44:42Z	rotate-signer-before-migrating|0x9eb5d23979c9827e1f4baa119bd54f9af88f3ad3	reader-125	take		
 2026-12-15T19:44:42Z	rotate-signer-before-migrating|0xa894659b312ad43ba3e48f36d928fa73da8c83be	reader-125	take		
 2026-12-15T19:44:42Z	rotate-signer-before-migrating|0xf2a487ffb95bb9f3e316fb0cc6fc922aca0b587b	reader-125	take		
+2026-12-15T19:47:25Z	rotate-signer-before-migrating|0x20c5c94eee7f2690075bddfd6bd493b8136a83e7	reader-125	file	re-rated	findings/feralfilevault-20c5c94e-rotate-signer-before-migrating.md
+2026-12-15T19:47:25Z	rotate-signer-before-migrating|0x20e7efc18f4d03670edc2fd86b840ab2d01e030d	reader-125	file	re-rated	findings/fxbridgelogic-20e7efc1-rotate-signer-before-migrating.md
+2026-12-15T19:47:25Z	rotate-signer-before-migrating|0x2140cf34d891d97d543360f3da67dc4087e70a47	reader-125	file	re-rated	findings/bridgeminter-2140cf34-rotate-signer-before-migrating.md
+2026-12-15T19:47:25Z	rotate-signer-before-migrating|0x218e0c6d33039e1f6684524895921ebdc08d9b15	reader-125	file	removed	triage/eip-8151-rotate-signer-before-migrating.md
+2026-12-15T19:47:25Z	rotate-signer-before-migrating|0x3189c6e12b43429e7cb7203a34ae9e5e4e5dc7f5	reader-125	file	moved	findings/gnosissafeproxy-3189c6e1-signed-shortcut-lost.md
+2026-12-15T19:47:25Z	rotate-signer-before-migrating|0x62e4790f5c7ea5d327f20108dc698b7bb2d023e9	reader-125	file	re-rated	findings/erc2771forwarderaccount-62e4790f-rotate-signer-before-migrating.md
+2026-12-15T19:47:25Z	rotate-signer-before-migrating|0x7b41dd5deb55c2579bcc05ccccdbdcaf2f7d21c9	reader-125	file	moved	findings/kitv1-7b41dd5d-signer-upgrade-only.md
+2026-12-15T19:47:25Z	rotate-signer-before-migrating|0x88a07de49b1e97fdfeacf76b42463453d48c17cd	reader-125	file	removed	
+2026-12-15T19:47:25Z	rotate-signer-before-migrating|0xa5725d976cd13af882bc4e7f415b70f9eab079c4	reader-125	file	re-rated	findings/flashmillionaireregistry-a5725d97-rotate-signer-before-migrating.md
+2026-12-15T19:47:25Z	rotate-signer-before-migrating|0xc33f8610941be56fb0d84e25894c0d928cc97dde	reader-125	file	re-rated	findings/contract-c33f8610-rotate-signer-before-migrating.md
+2026-12-15T19:47:25Z	rotate-signer-before-migrating|0xec8978ee9442c56f369f5825bd3c235b790074e6	reader-125	file	re-rated	findings/withdrawalmanager-ec8978ee-rotate-signer-before-migrating.md
+2026-12-15T19:47:25Z	rotate-signer-before-migrating|0xfa14244c3b1995bd359d0ab91238dea6600a3845	reader-125	file	re-rated	findings/eternalstorageproxy-fa14244c-rotate-signer-before-migrating.md
