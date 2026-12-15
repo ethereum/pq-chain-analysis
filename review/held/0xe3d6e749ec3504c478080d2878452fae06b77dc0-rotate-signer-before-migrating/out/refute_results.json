@@ -1,0 +1,104 @@
+[
+ {
+  "id": "claimfn",
+  "says": "claimAirdrop is gated by the sale and the owner-signature modifier",
+  "status": "ok",
+  "found": "TccBuyer3.sol lines 866-866: function claimAirdrop(uint256 quantity, bytes memory signature) external saleIsOn isClaimedAuthorized(quantity, signatur"
+ },
+ {
+  "id": "airdrop-sig",
+  "says": "the recovered signer must be owner()",
+  "status": "ok",
+  "found": "TccBuyer3.sol lines 801-801: require(verifySignature(quantity, signature) == owner(), \"caller not authorized to get airdrop\");"
+ },
+ {
+  "id": "own-recover",
+  "says": "the claim message is recovered with ECDSA",
+  "status": "ok",
+  "found": "TccBuyer3.sol lines 894-897: function verifySignature(uint256 quantity, bytes memory signature) internal view returns(address) { return keccak256(abi"
+ },
+ {
+  "id": "ecrec-zero",
+  "says": "a zero recovery is an error, which recover() turns into a revert",
+  "status": "ok",
+  "found": "TccBuyer3.sol lines 579-581: address signer = ecrecover(hash, v, r, s); if (signer == address(0)) { return (address(0), RecoverError.InvalidSignature"
+ },
+ {
+  "id": "no-1271",
+  "says": "no ERC-1271 call in the code",
+  "status": "ok",
+  "found": "absent in 12,822 bytes"
+ },
+ {
+  "id": "own-saleon",
+  "says": "the sale is on",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "own-count",
+  "says": "6 airdropped NFTs claimed",
+  "status": "ok",
+  "found": "6"
+ },
+ {
+  "id": "own-max",
+  "says": "airdrop cap is 60",
+  "status": "ok",
+  "found": "60"
+ },
+ {
+  "id": "supply-left",
+  "says": "the NFT contracts still have supply for the remaining airdrop",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "mint-owner",
+  "says": "mintByOwner(1, 0xdead) from the owner succeeds: the mint path works and the NFT contracts accept this minter",
+  "status": "ok",
+  "found": "0x"
+ },
+ {
+  "id": "own-owner",
+  "says": "the owner, who signs claims",
+  "status": "ok",
+  "found": "0x7f83eb96b5e7195a44f208ce804624c9ab675ebc"
+ },
+ {
+  "id": "own-code",
+  "says": "the owner has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "own-nonce",
+  "says": "the owner key is live",
+  "status": "ok",
+  "found": "106"
+ },
+ {
+  "id": "own-rotate",
+  "says": "the owner can hand ownership to a new key",
+  "status": "ok",
+  "found": "TccBuyer3.sol lines 90-92: function transferOwnership(address newOwner) public virtual onlyOwner { require(newOwner != address(0), \"Ownable: new ow"
+ },
+ {
+  "id": "own-close",
+  "says": "the owner can switch the sale and claims off",
+  "status": "ok",
+  "found": "TccBuyer3.sol lines 820-820: function deactivateSale() public onlyOwner {"
+ },
+ {
+  "id": "airdrop-supply",
+  "says": "the owner can cap the airdrop without migrating",
+  "status": "ok",
+  "found": "TccBuyer3.sol lines 810-810: function setAirdropSupply(uint256 newMaxAirdrop) public onlyOwner {"
+ },
+ {
+  "id": "eth-zero",
+  "says": "the address holds no ETH",
+  "status": "ok",
+  "found": "0"
+ }
+]

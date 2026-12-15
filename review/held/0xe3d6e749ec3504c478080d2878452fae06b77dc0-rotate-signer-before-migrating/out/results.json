@@ -1,0 +1,68 @@
+[
+ {
+  "id": "claim",
+  "says": "claimAirdrop's modifier requires the recovered signer to be the owner",
+  "status": "ok",
+  "found": "TccBuyer3.sol lines 801-801: require(verifySignature(quantity, signature) == owner(), \"caller not authorized to get airdrop\");"
+ },
+ {
+  "id": "recover",
+  "says": "the claim signature over this address, the caller and the quantity is recovered with ECDSA",
+  "status": "ok",
+  "found": "TccBuyer3.sol lines 894-897: function verifySignature(uint256 quantity, bytes memory signature) internal view returns(address) { return keccak256(abi"
+ },
+ {
+  "id": "rotate",
+  "says": "the owner can hand ownership, and so the claim signer role, to a new key",
+  "status": "ok",
+  "found": "TccBuyer3.sol lines 90-92: function transferOwnership(address newOwner) public virtual onlyOwner { require(newOwner != address(0), \"Ownable: new ow"
+ },
+ {
+  "id": "close",
+  "says": "the owner can switch the sale, and with it claimAirdrop, off",
+  "status": "ok",
+  "found": "TccBuyer3.sol lines 820-820: function deactivateSale() public onlyOwner {"
+ },
+ {
+  "id": "direct",
+  "says": "the owner can mint to any recipient by a direct call",
+  "status": "ok",
+  "found": "TccBuyer3.sol lines 860-860: function mintByOwner(uint256 quantity, address recipient) external onlyOwner {"
+ },
+ {
+  "id": "saleon",
+  "says": "the sale, which gates claimAirdrop, is on at the block",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "count",
+  "says": "6 airdropped NFTs have been claimed",
+  "status": "ok",
+  "found": "6"
+ },
+ {
+  "id": "max",
+  "says": "the airdrop cap is 60",
+  "status": "ok",
+  "found": "60"
+ },
+ {
+  "id": "owner",
+  "says": "the owner, who signs claims, at the block",
+  "status": "ok",
+  "found": "0x7f83eb96b5e7195a44f208ce804624c9ab675ebc"
+ },
+ {
+  "id": "ownercode",
+  "says": "the owner account has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "ownernonce",
+  "says": "the owner has sent 106 transactions, so the key is live",
+  "status": "ok",
+  "found": "106"
+ }
+]

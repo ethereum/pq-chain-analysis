@@ -1,0 +1,49 @@
+{
+ "cold_read": {
+  "what_is_wrong": "A 1INCH airdrop pays only to a receiver that a listed account signs for with ECDSA; a listed account that takes real code can no longer claim.",
+  "how_bad": "INFORMATIONAL: only a holder that migrates before claiming loses its claim; the contract is empty, so nothing is claimable now anyway.",
+  "whose_money": "The listed accounts' 1INCH allocations; the contract holds nothing at the block.",
+  "what_can_the_team_do": "Users claim before migrating; the card says the owner can send a stranded allocation with rescueFunds, which the code does not support (rescueFunds pays only the owner)."
+ },
+ "parts": [
+  {"part": "what-1", "holds": true, "why": "SignatureMerkleDrop128.sol lines 35-43: the account is recovered from a signature over the receiver, (account, amount) must be a Merkle leaf, and token() (1INCH) is sent to the receiver", "checks": []},
+  {"part": "what-2", "holds": true, "why": "lines 36-40: the recovered address is the leaf's account, with no ERC-1271 or code branch; under EIP-8151 recovery fails for an account with real code, and an EIP-7702 delegation still recovers", "checks": ["no-1271"]},
+  {"part": "what-3", "holds": true, "why": "the 1INCH balance and the ETH balance at the block are both 0 (author's bal and eth checks), so safeTransfer at line 43 fails until someone refills it", "checks": []},
+  {"part": "evidence-1", "holds": true, "why": "lines 36-41 recover and verify the leaf; rescueFunds is onlyOwner (line 107), and a call from another address reverts with the Ownable message", "checks": []},
+  {"part": "title", "holds": true, "why": "listed accounts claim with their own signature, which stops recovering once the account has real code", "checks": []},
+  {"part": "justification", "holds": false, "why": "'the owner can still send that allocation by hand' is not backed: rescueFunds pays only msg.sender (lines 109, 111), the contract holds no 1INCH, and the owner Safe holds no 1INCH at the block; nothing in this contract lets the owner pay a listed account", "checks": ["rescue-to-owner", "owner-no-1inch"]},
+  {"part": "severity", "holds": true, "why": "INFORMATIONAL: it breaks only if a listed account moves to real code (a migration notice)", "checks": []},
+  {"part": "pattern", "holds": true, "why": "PQ-16: the recovered address must be the user named in the Merkle leaf, and it releases that user's own allocation; there is no stored key to rotate, so the row's old PQ-17 was wrong and PQ-16 is right", "checks": []},
+  {"part": "action", "holds": false, "why": "'the owner can send a stranded one with rescueFunds' is false: rescueFunds transfers only to msg.sender, the owner (lines 109, 111), and the contract holds no 1INCH to rescue. Only the first half (claim before migrating) holds", "checks": ["rescue-to-owner", "owner-no-1inch"]},
+  {"part": "whose", "holds": true, "why": "value is 0; the allocations would be users' rights", "checks": []}
+ ],
+ "attempts": {
+  "erc1271": {"result": "tried-holds", "note": "claim has no isValidSignature call and no code-size branch; the ERC-1271 selector is absent from the runtime code", "checks": ["no-1271"]},
+  "unused-implementation": {"result": "does-not-apply", "note": "not a proxy target: immutables are set in the constructor, owner() is set, and index 0 is already claimed"},
+  "key-state": {"result": "tried-holds", "note": "the key is each listed account in the Merkle tree (depth 8); index 0 is claimed, so the tree holds real accounts", "checks": ["claimed-0"]},
+  "setter": {"result": "refutes", "note": "the card names rescueFunds as how the owner sends a stranded allocation, but rescueFunds pays only msg.sender, and neither the contract nor the owner Safe holds 1INCH", "checks": ["rescue-to-owner", "owner-no-1inch"]},
+  "path-closed": {"result": "tried-holds", "note": "the contract holds no 1INCH, so claims fail now, but anyone can refill it and the Merkle root is immutable, so the path can reopen; the card states that claims fail until someone refills it. The owner is a live 3-of-4 Safe (nonce 36)", "checks": ["bal-zero", "owner-safe-live"]},
+  "direct-path": {"result": "tried-holds", "note": "the only function that pays the token besides claim is rescueFunds, which pays the owner only; no direct claim exists", "checks": ["rescue-to-owner"]},
+  "rechecked-later": {"result": "does-not-apply", "note": "the signature is checked in the same call that uses it; nobody else holds it and acts on it"},
+  "taken-back": {"result": "does-not-apply", "note": "not a rated PQ-15 finding"},
+  "wrong-code": {"result": "tried-holds", "note": "the verified source matches the address; the token() and owner checks read this address, and claim's recover line is in its source", "checks": ["recover-line"]},
+  "value-whose": {"result": "tried-holds", "note": "the contract holds 0 1INCH and 0 ETH; it has no copies", "checks": ["bal-zero"]},
+  "children": {"result": "does-not-apply", "note": "the contract deploys nothing and calls only the 1INCH token"},
+  "gas": {"result": "does-not-apply", "note": "not a gas finding; ECDSA.recover is called without a fixed gas amount"},
+  "breaks-by-itself": {"result": "tried-holds", "note": "the recovery runs within the transaction's own gas, with no fixed stipend (the 60000 constant only sizes the ETH cashback), so nothing fails with nobody migrating", "checks": ["recover-line"]}
+ },
+ "verdict": "disagree",
+ "objections": [
+  "action: rescueFunds sends only to the owner (msg.sender), and neither the contract nor the owner Safe holds any 1INCH, so the owner cannot 'send a stranded allocation with rescueFunds'; the action should only say to claim before moving the listed account to real code",
+  "justification: 'the owner can still send that allocation by hand' is not backed by this contract (rescueFunds pays only the owner, and nothing is held); it should say the account loses its claim, and the contract is empty now"
+ ],
+ "checks": [
+  {"id": "no-1271", "bytecode": "0xe45007175249c645f28a8fff3eaeeceaada550cf", "has": "1626ba7e", "absent": true, "says": "the ERC-1271 selector is not in the runtime code"},
+  {"id": "rescue-to-owner", "source": "0xe45007175249c645f28a8fff3eaeeceaada550cf", "file": "contracts/SignatureMerkleDrop128.sol", "line": 111, "has": "IERC20(token_).safeTransfer(msg.sender, amount);", "says": "rescueFunds pays tokens only to the caller, the owner"},
+  {"id": "owner-no-1inch", "call": "0x111111111117dc0aa78b770fa6a738034120c302", "fn": "balanceOf(address)(uint256)", "args": ["0x9f8102b1bb05785bad2874f2c7b1aaea4c6d976a"], "is": 0, "says": "the owner Safe holds no 1INCH at the block"},
+  {"id": "bal-zero", "call": "0x111111111117dc0aa78b770fa6a738034120c302", "fn": "balanceOf(address)(uint256)", "args": ["0xe45007175249c645f28a8fff3eaeeceaada550cf"], "is": 0, "says": "the drop holds no 1INCH"},
+  {"id": "owner-safe-live", "call": "0x9f8102b1bb05785bad2874f2c7b1aaea4c6d976a", "fn": "nonce()(uint256)", "is": 36, "says": "the owner is a Safe that has executed 36 transactions"},
+  {"id": "claimed-0", "call": "0xe45007175249c645f28a8fff3eaeeceaada550cf", "fn": "isClaimed(uint256)(bool)", "args": ["0"], "is": true, "says": "the tree's index 0 has been claimed"},
+  {"id": "recover-line", "source": "0xe45007175249c645f28a8fff3eaeeceaada550cf", "file": "contracts/SignatureMerkleDrop128.sol", "line": 37, "has": "address account = ECDSA.recover(signedHash, signature);", "says": "claim recovers the signer with OpenZeppelin ECDSA, without a fixed gas amount"}
+ ]
+}
