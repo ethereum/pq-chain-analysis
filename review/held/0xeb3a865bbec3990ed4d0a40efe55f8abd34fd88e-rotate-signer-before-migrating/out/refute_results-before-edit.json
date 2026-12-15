@@ -1,0 +1,62 @@
+[
+ {
+  "id": "signer-slot",
+  "says": "the stored randomizer key",
+  "status": "ok",
+  "found": "0x0000000000000000000000002d07c0820f8702f49b59ffc559af97fd9c616058"
+ },
+ {
+  "id": "signer-eoa",
+  "says": "the randomizer account has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "index-slot",
+  "says": "currentRevealedIndex is 39",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000027"
+ },
+ {
+  "id": "last-reveal",
+  "says": "token 38's reveal window ended 2023-02-28",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000063fe5faf"
+ },
+ {
+  "id": "next-unrevealed",
+  "says": "token 39 was never revealed",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "now",
+  "says": "the block is in 2026, years after the last reveal window",
+  "status": "ok",
+  "found": "1794969479"
+ },
+ {
+  "id": "rotate-ok",
+  "says": "the owner can call configure_contract at the block",
+  "status": "ok",
+  "found": "0x"
+ },
+ {
+  "id": "no-1271",
+  "says": "no ERC-1271 selector in the code",
+  "status": "ok",
+  "found": "absent in 17,102 bytes"
+ },
+ {
+  "id": "eth",
+  "says": "the extension holds no ETH",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "coll-eth",
+  "says": "the collection holds no ETH",
+  "status": "ok",
+  "found": "0"
+ }
+]

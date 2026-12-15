@@ -1,0 +1,26 @@
+{
+ "cold_read": {},
+ "parts": [
+  {"part": "disproof", "holds": true, "why": "PropsERC721AClaim.sol: every signed path (mintWithSignature, mintTo, setFeeManager, setFeeRecipient) requires recoveredAddress == signatureVerifier, which is zero at block 26438999, and OZ recover reverts on a zero result; initialize was never run (OZ flag slot 0, ERC721A initializable facet and ERC721A _currentIndex all 0, no role members), so no key holder exists here and nothing was ever minted", "checks": ["sv0", "init0", "facet0", "idx0", "admins0", "cadmin0", "producer0"]}
+ ],
+ "attempts": {
+  "recoveries-seen": {"result": "tried-holds", "note": "the dossier's scan and use are empty (no traces or replays); ERC721A _currentIndex is 0, so no mint, signed or not, ever succeeded here", "checks": ["idx0"]},
+  "unnamed-call": {"result": "tried-holds", "note": "the verified source is the code that runs; its only recovery is ECDSAUpgradeable.recover against signatureVerifier and it has no ERC-1271 call; DELEGATECALL is Multicall's self-call", "checks": ["no1271"]},
+  "other-contract": {"result": "tried-holds", "note": "the dossier lists no dependents; the source calls out only to the fee manager, the sanctions list and the fee recipients, none of which checks a signature for it", "checks": ["no1271"]},
+  "proxies": {"result": "tried-holds", "note": "the dossier's scan.implementation_of is empty: no proxy in the study's table points at this address; this address itself has no EIP-1967 slot and is not a clone (dossier facts_log). Any proxy or clone found later is its own row"},
+  "disproof-read": {"result": "tried-holds", "note": "re-read at block 26438999: signatureVerifier() is zero and the default admin, CONTRACT_ADMIN and PRODUCER roles have no members, so setSignatureVerifier (CONTRACT_ADMIN via _hasMinRole) cannot be called", "checks": ["sv0", "admins0", "cadmin0", "producer0"]},
+  "reopened": {"result": "tried-holds", "note": "initialize is not locked (no constructor disabling it, both initializer flags 0), so anyone could initialize this address and set a signer, but that caller would configure a fresh instance with its own new key; no key holder exists today who could lose anything by migrating, and setSignatureVerifier needs a role nobody holds", "checks": ["init0", "facet0", "cadmin0"]}
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {"id": "sv0", "call": "0xf03bde615d054dfc1d564a72ad6b38d75d7d9358", "fn": "signatureVerifier()(address)", "is": "0x0000000000000000000000000000000000000000", "says": "the signer the signed paths compare with is unset"},
+  {"id": "init0", "storage": "0xf03bde615d054dfc1d564a72ad6b38d75d7d9358", "slot": "0x0", "is": "0x0000000000000000000000000000000000000000000000000000000000000000", "says": "the OZ Initializable flag is 0: initialize never ran"},
+  {"id": "facet0", "storage": "0xf03bde615d054dfc1d564a72ad6b38d75d7d9358", "slot": "0xee151c8401928dc223602bb187aff91b9a56c7cae5476ef1b3287b085a16c85f", "is": "0x0000000000000000000000000000000000000000000000000000000000000000", "says": "the ERC721A initializable facet flag is 0"},
+  {"id": "idx0", "storage": "0xf03bde615d054dfc1d564a72ad6b38d75d7d9358", "slot": "0x2569078dfb4b0305704d3008e7403993ae9601b85f7ae5e742de3de8f8011c40", "is": "0x0000000000000000000000000000000000000000000000000000000000000000", "says": "ERC721A _currentIndex is 0: no token was ever minted at this address"},
+  {"id": "admins0", "call": "0xf03bde615d054dfc1d564a72ad6b38d75d7d9358", "fn": "getRoleMemberCount(bytes32)(uint256)", "args": ["0x0000000000000000000000000000000000000000000000000000000000000000"], "is": "0", "says": "no default admin"},
+  {"id": "cadmin0", "call": "0xf03bde615d054dfc1d564a72ad6b38d75d7d9358", "fn": "getRoleMemberCount(bytes32)(uint256)", "args": ["0x2ce8d04a9c35987429af538825cd2438cc5c5bb5dc427955f84daaa3ea105016"], "is": "0", "says": "no CONTRACT_ADMIN_ROLE member, so nobody can call setSignatureVerifier"},
+  {"id": "producer0", "call": "0xf03bde615d054dfc1d564a72ad6b38d75d7d9358", "fn": "getRoleMemberCount(bytes32)(uint256)", "args": ["0x8eb467f061ca67f42a2d2ca4a346fc9fb645efc0ba75056ee9f71c3a0ccc10a8"], "is": "0", "says": "no PRODUCER_ROLE member"},
+  {"id": "no1271", "bytecode": "0xf03bde615d054dfc1d564a72ad6b38d75d7d9358", "has": "1626ba7e", "absent": true, "says": "the ERC-1271 selector is not in the code"}
+ ]
+}

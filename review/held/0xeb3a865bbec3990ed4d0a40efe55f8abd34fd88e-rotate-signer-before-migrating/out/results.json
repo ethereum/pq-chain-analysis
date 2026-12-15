@@ -1,0 +1,146 @@
+[
+ {
+  "id": "ecdsa",
+  "says": "_rollDice recovers the signature with ECDSA and reverts unless it equals the stored randomizer address",
+  "status": "ok",
+  "found": "contracts/ARTBYJARTHURDRAWINGS_EXTENSION.sol lines 119-133: if ( ECDSA.recover( ECDSA.toEthSignedMessageHash( keccak256( abi.encodePacked( token_ids_to_reveal, currentRevealedIndex"
+ },
+ {
+  "id": "mint-src",
+  "says": "mint requires the token to have been revealed",
+  "status": "ok",
+  "found": "contracts/ARTBYJARTHURDRAWINGS_EXTENSION.sol lines 166-177: function mint(uint256 tokenId) external payable { if (msg.value != nftPriceWei) { revert InvalidEth(); } if (tokens[toke"
+ },
+ {
+  "id": "rotate-src",
+  "says": "configure_contract, guarded by adminRequired, rewrites the randomizer address",
+  "status": "ok",
+  "found": "contracts/ARTBYJARTHURDRAWINGS_EXTENSION.sol lines 71-92: function configure_contract( address creator, address owner, address artist, uint256 artist_percentage, address randomiz"
+ },
+ {
+  "id": "admin-src",
+  "says": "adminRequired admits the owner or an approved admin",
+  "status": "ok",
+  "found": "@manifoldxyz/libraries-solidity/contracts/access/AdminControl.sol lines 30-30: require(owner() == msg.sender || _admins.contains(msg.sender), \"AdminControl: Must be owner or admin\");"
+ },
+ {
+  "id": "giveaway-src",
+  "says": "giveaway lets the owner or an admin mint a token without a signature",
+  "status": "ok",
+  "found": "contracts/ARTBYJARTHURDRAWINGS_EXTENSION.sol lines 159-164: function giveaway( address receiver, uint256 tokenId ) external adminRequired { _mintToken(receiver, tokenId); }"
+ },
+ {
+  "id": "signer-slot",
+  "says": "the stored randomizer address at the block",
+  "status": "ok",
+  "found": "0x0000000000000000000000002d07c0820f8702f49b59ffc559af97fd9c616058"
+ },
+ {
+  "id": "signer-eoa",
+  "says": "the randomizer account holds no code at the block",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "signer-nonce",
+  "says": "the randomizer key signs off chain and has sent no transaction",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "owner",
+  "says": "the owner at the block",
+  "status": "ok",
+  "found": "0x33c9903c72752a85e2ff4b4fffaee33d4be6a3b5"
+ },
+ {
+  "id": "owner-nonce",
+  "says": "the owner is a key that has sent transactions",
+  "status": "ok",
+  "found": "32"
+ },
+ {
+  "id": "admins",
+  "says": "one approved admin besides the owner",
+  "status": "ok",
+  "found": "('0xb8045a2563348a78e74beb66ca2c88a06b821ea2',)"
+ },
+ {
+  "id": "rotate-ok",
+  "says": "the owner's configure_contract call, rewriting the same settings, passes at the block with no return data",
+  "status": "ok",
+  "found": "0x"
+ },
+ {
+  "id": "rotate-guard",
+  "says": "other callers cannot replace the key",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted: AdminControl: Must be owner or admin', 'data': '0x08c379a0000000000000000000000000000000000000000000000000)"
+ },
+ {
+  "id": "mismatch",
+  "says": "rollDiceAdmin from the owner with another key's signature reverts InvalidSignature",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted', 'data': '0x8baa579f'})"
+ },
+ {
+  "id": "positive",
+  "says": "with the randomizer slot pointed at a test key, that key's signature reveals a token",
+  "status": "ok",
+  "found": "0x"
+ },
+ {
+  "id": "erc1271",
+  "says": "the code has no ERC-1271 isValidSignature selector to ask a signer with code",
+  "status": "ok",
+  "found": "absent in 17,102 bytes"
+ },
+ {
+  "id": "wired",
+  "says": "the ArtbyJArthurDrawings collection registers this extension",
+  "status": "ok",
+  "found": "('0xeb3a865bbec3990ed4d0a40efe55f8abd34fd88e',)"
+ },
+ {
+  "id": "collection-name",
+  "says": "the collection's on-chain name",
+  "status": "ok",
+  "found": "ArtbyJArthurDrawings"
+ },
+ {
+  "id": "eth",
+  "says": "the extension holds no ETH",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "price",
+  "says": "a mint costs 0.1 ETH",
+  "status": "ok",
+  "found": "100000000000000000"
+ },
+ {
+  "id": "index",
+  "says": "the stored reveal index is 39",
+  "status": "ok",
+  "found": "39"
+ },
+ {
+  "id": "last-reveal",
+  "says": "token 38's reveal deadline is 2023-02-28",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000063fe5faf"
+ },
+ {
+  "id": "next-unrevealed",
+  "says": "token 39 was never revealed",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "now",
+  "says": "the block is in 2026, years after the last reveal window",
+  "status": "ok",
+  "found": "1794969479"
+ }
+]

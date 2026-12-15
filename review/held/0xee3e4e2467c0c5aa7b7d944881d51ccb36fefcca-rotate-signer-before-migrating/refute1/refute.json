@@ -1,0 +1,24 @@
+{
+ "cold_read": {"what_is_wrong": "removal: no card", "how_bad": "removal: no card", "whose_money": "removal: no card", "what_can_the_team_do": "removal: no card"},
+ "parts": [
+  {"part": "disproof", "holds": true, "why": "AlgoryCrowdsale.sol 492-498: buyWithSignedAddress is the only ecrecover; it ends in investInternal, which (808-810) requires PreFunding or Funding; getState (784) returns Finalized first when finalized is true; finalized is written only at 724 (= true), no assembly; read at the block: getState 6, finalized true", "checks": ["state", "fin", "getstate", "onlywrite", "invest", "recover"]}
+ ],
+ "attempts": {
+  "recoveries-seen": {"result": "tried-holds", "note": "the dossier's scan and use are empty (a row added in review); no traces or replays list a recovery by this address", "checks": ["state"]},
+  "unnamed-call": {"result": "tried-holds", "note": "verified source has a single ecrecover (line 496), no assembly and no delegatecall; facts_log says no DELEGATECALL opcode", "checks": ["recover"]},
+  "other-contract": {"result": "tried-holds", "note": "dossier dependents is empty; the only signature check is this contract's own ecrecover in buyWithSignedAddress", "checks": ["recover"]},
+  "proxies": {"result": "tried-holds", "note": "dossier scan.implementation_of is empty (scan is empty) and copies is empty: no proxy in the study's table points at this address"},
+  "disproof-read": {"result": "tried-holds", "note": "I re-read getState()=6 and finalized()=true at block 26438999 myself", "checks": ["state", "fin"]},
+  "reopened": {"result": "tried-holds", "note": "setRequireSignedAddress (483-486) can set a signer again, but finalized is only ever set to true (724) and getState returns Finalized whenever it is true (784), so investInternal reverts on every signed purchase", "checks": ["onlywrite", "getstate", "invest"]}
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {"id": "state", "call": "0xee3e4e2467c0c5aa7b7d944881d51ccb36fefcca", "fn": "getState()(uint8)", "is": "6", "says": "the sale is Finalized at the block"},
+  {"id": "fin", "call": "0xee3e4e2467c0c5aa7b7d944881d51ccb36fefcca", "fn": "finalized()(bool)", "is": "true", "says": "finalized is true at the block"},
+  {"id": "getstate", "source": "0xee3e4e2467c0c5aa7b7d944881d51ccb36fefcca", "file": "AlgoryCrowdsale.sol", "line": 784, "has": "if(finalized) return State.Finalized;", "says": "getState returns Finalized whenever finalized is true"},
+  {"id": "onlywrite", "source": "0xee3e4e2467c0c5aa7b7d944881d51ccb36fefcca", "file": "AlgoryCrowdsale.sol", "lines": [721, 725], "has": "finalized = true;", "says": "finalize is the only write to finalized, and it sets true"},
+  {"id": "invest", "source": "0xee3e4e2467c0c5aa7b7d944881d51ccb36fefcca", "file": "AlgoryCrowdsale.sol", "lines": [808, 810], "has": "require(state == State.PreFunding || state == State.Funding);", "says": "every purchase needs PreFunding or Funding"},
+  {"id": "recover", "source": "0xee3e4e2467c0c5aa7b7d944881d51ccb36fefcca", "file": "AlgoryCrowdsale.sol", "lines": [492, 499], "has": "investInternal(msg.sender, customerId);", "says": "the signed purchase recovers and then calls investInternal"}
+ ]
+}

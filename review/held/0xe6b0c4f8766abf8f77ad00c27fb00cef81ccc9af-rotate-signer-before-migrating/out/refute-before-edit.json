@@ -1,0 +1,35 @@
+{
+ "cold_read": {
+  "what_is_wrong": "A removal: the author says this address is a locked, unused implementation where no signature can pass.",
+  "how_bad": "A removal has no card; nothing to rate if the disproof holds.",
+  "whose_money": "Nobody's at this address: no ETH, no token supply.",
+  "what_can_the_team_do": "Nothing needed at this address; any proxy running this code would be its own row."
+ },
+ "parts": [
+  {"part": "disproof", "holds": false, "why": "The conclusion holds (owner() is zero, initialize reverts, no ETH, supply 0, USYC slot points to 0xbf0f2f3a whose code does not hold this address), but the sentence 'The only signed function here, withdraw/withdrawTo' is false: ERC20.sol lines 124-158 define permit, which recovers a signer named in the call, and its selector d505accf is in the runtime code. With a zero supply a permit approves nothing, so it does not reopen the removal, but the disproof must say so", "checks": ["permit-src", "permit-sel", "supply", "usyc-slot", "bf-no-self"]}
+ ],
+ "attempts": {
+  "recoveries-seen": {"result": "does-not-apply", "note": "the dossier's scan is empty (no scan.window, scan.recovered or replays): no recoveries by this address are recorded"},
+  "unnamed-call": {"result": "tried-holds", "note": "the only delegate-call is the UUPS upgrade path, which reverts on the implementation itself (onlyProxy); the only recoveries are the ecrecover calls in permit and _assertWithdrawSignature, both named; no ERC-1271 selector", "checks": ["onlyproxy", "no-1271"]},
+  "other-contract": {"result": "tried-holds", "note": "the dossier lists no dependents; the USYC proxy's code and its current implementation 0xbf0f2f3a do not hold this address", "checks": ["px-no-self", "bf-no-self"]},
+  "proxies": {"result": "tried-holds", "note": "the dossier's scan.implementation_of is empty; the one Upgraded event the reader found naming this address is from USYC 0x136471a3 at block 22976690, and at block 26438999 its EIP-1967 slot holds 0xbf0f2f3a, whose code differs (11,927 bytes vs 15,934) and does not embed this address; USYC was upgraded away", "checks": ["usyc-slot", "bf-no-self", "px-no-self"]},
+  "disproof-read": {"result": "tried-holds", "note": "re-read at block 26438999: owner() is zero, the init flag is set and initialize reverts, totalSupply is 0, the USYC slot is 0xbf0f2f3a", "checks": ["owner", "init", "supply", "usyc-slot"]},
+  "reopened": {"result": "tried-holds", "note": "nobody can set an owner here: initialize reverts as already initialized and owner() is zero, so transferOwnership and upgrades (onlyOwner, onlyProxy) cannot be called; a proxy upgraded back to this code would be its own row", "checks": ["init", "owner", "onlyproxy"]}
+ },
+ "verdict": "disagree",
+ "objections": [
+  "disproof: 'the only signed function here, withdraw/withdrawTo' is false; permit (ERC20.sol 124-158, selector d505accf in the code) also recovers a signer. The removal should keep its conclusion and say permit is the second signed function, which approves nothing with a zero supply"
+ ],
+ "checks": [
+  {"id": "permit-src", "source": "0xe6b0c4f8766abf8f77ad00c27fb00cef81ccc9af", "file": "src/core/coins/ERC20.sol", "line": 124, "has": "function permit(address owner, address spender, uint256 value, uint256 deadline, uint8 v, bytes32 r, bytes32 s)", "says": "the token code defines permit, a signed function"},
+  {"id": "permit-sel", "selector": "0xe6b0c4f8766abf8f77ad00c27fb00cef81ccc9af", "fn": "permit(address,address,uint256,uint256,uint8,bytes32,bytes32)", "says": "permit is in the runtime code at this address"},
+  {"id": "supply", "call": "0xe6b0c4f8766abf8f77ad00c27fb00cef81ccc9af", "fn": "totalSupply()(uint256)", "args": [], "is": "0", "says": "no tokens exist here, so a permit approves nothing"},
+  {"id": "owner", "call": "0xe6b0c4f8766abf8f77ad00c27fb00cef81ccc9af", "fn": "owner()(address)", "args": [], "is": "0x0000000000000000000000000000000000000000", "says": "the implementation has no owner"},
+  {"id": "init", "call": "0xe6b0c4f8766abf8f77ad00c27fb00cef81ccc9af", "fn": "initialize(string,string,uint8,address,address,address,address)", "args": ["a", "b", 6, "0x0000000000000000000000000000000000000001", "0x0000000000000000000000000000000000000001", "0x0000000000000000000000000000000000000001", "0x0000000000000000000000000000000000000001"], "reverts_with": "Initializable: contract is already initialized", "says": "nobody can initialize it and set an owner"},
+  {"id": "onlyproxy", "source": "0xe6b0c4f8766abf8f77ad00c27fb00cef81ccc9af", "file": "lib/openzeppelin-contracts/contracts/proxy/utils/UUPSUpgradeable.sol", "line": 33, "has": "require(address(this) != __self, \"Function must be called through delegatecall\");", "says": "the upgrade path reverts on the implementation itself"},
+  {"id": "no-1271", "bytecode": "0xe6b0c4f8766abf8f77ad00c27fb00cef81ccc9af", "has": "1626ba7e", "absent": true, "says": "no ERC-1271 selector in the code"},
+  {"id": "usyc-slot", "storage": "0x136471a34f6ef19fe571effc1ca711fdb8e49f2b", "slot": "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc", "is": "0x000000000000000000000000bf0f2f3aad6b99893d80c550fbacec915545eb92", "says": "the USYC proxy runs 0xbf0f2f3a at the block, not this address"},
+  {"id": "bf-no-self", "bytecode": "0xbf0f2f3aad6b99893d80c550fbacec915545eb92", "has": "e6b0c4f8766abf8f77ad00c27fb00cef81ccc9af", "absent": true, "says": "USYC's current implementation does not embed or call this address"},
+  {"id": "px-no-self", "bytecode": "0x136471a34f6ef19fe571effc1ca711fdb8e49f2b", "has": "e6b0c4f8766abf8f77ad00c27fb00cef81ccc9af", "absent": true, "says": "the USYC proxy's own code does not hold this address"}
+ ]
+}

@@ -1,0 +1,28 @@
+{
+ "verdict": "not-affected",
+ "pattern": "PQ-17",
+ "issue": "rotate-signer-before-migrating",
+ "disproof": {
+  "text": "This address is EnigmaNFT1155 implementation code that was never initialized: its constructor marked it initialized (slot 0 is 1) so initialize reverts, owner() is the zero address, and newItemId is 0, so it never minted. The signed mint compares the recovered address with owner(), and no stored key exists to rotate: the owner-only setters (transferOwnership, setTransferGatekeeper) need a zero owner as caller, and nothing can set an owner. The key the old card speaks of does not exist here. The study's table records no proxy or copy running this code (proxies_here 0, run_by_proxy 0); I could not confirm that without log scans, see questions.",
+  "checks": ["owner-zero", "never-minted", "init-flag", "init-reverts", "ctor", "init-guard", "compare-owner", "only-owner"]
+ },
+ "mechanism": "mint (EnigmaNFT1155.sol, line 49) calls verifySign (lines 28-40), which requires owner() == ecrecover(prefixed hash of this address and the URI). owner() reads OwnableUpgradeable's _owner, set only by __Ownable_init inside initialize or by transferOwnership (onlyOwner). The constructor carries the initializer modifier (line 20), which sets _initialized in slot 0, so initialize reverts with 'Initializable: contract is already initialized' and the owner stays zero for good.",
+ "ruled_out": [
+  "an owner set another way: transferOwnership and renounceOwnership are onlyOwner (OwnableUpgradeable.sol line 49), and owner() is zero at the block.",
+  "use at this address: newItemId is 0 (initialize would have set it to 1 and each mint adds 1), so no token was ever minted here.",
+  "a proxy: the scaffold found the EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty and no DELEGATECALL; this address runs its own code."
+ ],
+ "questions": [
+  "Do any proxies delegate to 0xe95236fe93cc33da0b37d57f1ad0dfbd441d6a22 (EIP-1967 Upgraded events naming it, or TransparentUpgradeableProxy deployments by the same deployer)? The study's runs table lists none (proxies_here 0, run_by_proxy 0), but I could not read logs; each proxy in use would be its own row with its own owner."
+ ],
+ "checks": [
+  {"id": "owner-zero", "call": "0xe95236fe93cc33da0b37d57f1ad0dfbd441d6a22", "fn": "owner()(address)", "is": "0x0000000000000000000000000000000000000000", "says": "the owner the signed mint compares with is the zero address"},
+  {"id": "never-minted", "call": "0xe95236fe93cc33da0b37d57f1ad0dfbd441d6a22", "fn": "newItemId()(uint256)", "is": 0, "says": "the token counter was never set by initialize nor raised by a mint"},
+  {"id": "init-flag", "storage": "0xe95236fe93cc33da0b37d57f1ad0dfbd441d6a22", "slot": 0, "is": 1, "says": "Initializable's _initialized flag is set (by the constructor)"},
+  {"id": "init-reverts", "call": "0xe95236fe93cc33da0b37d57f1ad0dfbd441d6a22", "fn": "initialize(string,string,string)()", "args": ["a", "b", "c"], "reverts_with": "Initializable: contract is already initialized", "says": "nobody can initialize this address and become its owner"},
+  {"id": "ctor", "source": "0xe95236fe93cc33da0b37d57f1ad0dfbd441d6a22", "file": "contracts/ERC1155/EnigmaNFT1155.sol", "line": 20, "has": "constructor() initializer {}", "says": "the constructor locks initialization of the implementation"},
+  {"id": "init-guard", "source": "0xe95236fe93cc33da0b37d57f1ad0dfbd441d6a22", "file": "@openzeppelin/contracts-upgradeable/proxy/Initializable.sol", "line": 36, "has": "!_initialized, \"Initializable: contract is already initialized\"", "says": "initialize is refused once _initialized is set"},
+  {"id": "compare-owner", "source": "0xe95236fe93cc33da0b37d57f1ad0dfbd441d6a22", "file": "contracts/ERC1155/EnigmaNFT1155.sol", "lines": [30, 38], "has": "owner() ==", "says": "the recovered address is compared with owner(), not with a separate stored signer"},
+  {"id": "only-owner", "source": "0xe95236fe93cc33da0b37d57f1ad0dfbd441d6a22", "file": "@openzeppelin/contracts-upgradeable/access/OwnableUpgradeable.sol", "line": 49, "has": "require(owner() == _msgSender(), \"Ownable: caller is not the owner\");", "says": "owner-only functions need the zero owner as caller, which no account is"}
+ ]
+}

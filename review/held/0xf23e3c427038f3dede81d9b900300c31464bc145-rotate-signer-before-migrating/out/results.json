@@ -1,0 +1,92 @@
+[
+ {
+  "id": "ecdsa",
+  "says": "the signer is recovered with ECDSA",
+  "status": "ok",
+  "found": "src/Redeem.sol lines 99-99: address signer = ECDSA.recover(structHash, _v, _r, _s);"
+ },
+ {
+  "id": "role",
+  "says": "the recovered signer must hold the redeem signer role or the admin role on the factory",
+  "status": "ok",
+  "found": "src/Redeem.sol lines 101-107: if ( IAccessControl(factory).hasRole(REDEEM_SIGNER_ROLE, signer) == false && IAccessControl(factory).hasRole(SUPER_ADMIN"
+ },
+ {
+  "id": "forward",
+  "says": "after the check the redemption is passed to the project's sale",
+  "status": "ok",
+  "found": "src/Redeem.sol lines 61-61: ISaleCallee(info.sale).redeem(_receiver, _amount, _option);"
+ },
+ {
+  "id": "factory",
+  "says": "the factory whose roles decide the signer",
+  "status": "ok",
+  "found": "0xddfd84290166b373f34440fef99c05e498f71a84"
+ },
+ {
+  "id": "sale",
+  "says": "the project's sale accepts a redeem call from this contract at the block",
+  "status": "ok",
+  "found": "0x"
+ },
+ {
+  "id": "saleredeem",
+  "says": "the sale names this contract as its redeem address",
+  "status": "ok",
+  "found": "0xf23e3c427038f3dede81d9b900300c31464bc145"
+ },
+ {
+  "id": "roleadmin",
+  "says": "the admin role governs the redeem signer role",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "admin",
+  "says": "0xd67b\u2026e924 holds the factory's admin role",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "adminlive",
+  "says": "the admin account has sent 249 transactions",
+  "status": "ok",
+  "found": "249"
+ },
+ {
+  "id": "grant",
+  "says": "the admin can grant the redeem signer role to a new key",
+  "status": "ok",
+  "found": "0x"
+ },
+ {
+  "id": "revoke",
+  "says": "the admin can revoke the redeem signer role from the current key",
+  "status": "ok",
+  "found": "0x"
+ },
+ {
+  "id": "grantother",
+  "says": "an account without the admin role cannot grant the role",
+  "status": "ok",
+  "found": "reverted (eth_call: {'data': '0x08c379a000000000000000000000000000000000000000000000000000)"
+ },
+ {
+  "id": "signer",
+  "says": "0x69cd\u202627b0 holds the redeem signer role",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "signereoa",
+  "says": "the redeem signer has no code yet",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "granted",
+  "says": "the redeem signer role was granted to 0x69cd\u202627b0 when the factory was deployed",
+  "status": "ok",
+  "found": "1 logs in blocks 23,917,521 to 23,917,521, the last in block 23,917,521"
+ }
+]

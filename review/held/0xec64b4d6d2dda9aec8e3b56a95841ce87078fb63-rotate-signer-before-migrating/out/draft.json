@@ -1,0 +1,44 @@
+{
+ "verdict": "finding",
+ "pattern": "PQ-17",
+ "issue": "rotate-signer-before-migrating",
+ "severity": "INFORMATIONAL",
+ "impact": "liveness",
+ "evidence_level": "source",
+ "title": "Tsubasa NFT sale refuses private mints if its validator moves to real code",
+ "justification": {"text": "Breaks only if the validator moves to real code; the owner can replace the validator first.", "checks": ["ecdsa", "setvalidator", "owner", "ownernonce"]},
+ "whose": null,
+ "action": {"text": "Replace the validator with setValidator before moving the validator's account to real code.", "checks": ["setvalidator", "owner"]},
+ "what": [
+  {"text": "This sale mints Tsubasa NFTs in a private round only for buyers who hold an ECDSA signature from one stored validator key.", "checks": ["mod", "ecdsa", "validator", "minter"]},
+  {"text": "If that key's account takes real code, private mints fail; an EIP-7702 delegation keeps working.", "checks": ["ecdsa"]},
+  {"text": "Both sales ended in March 2023; the owner can open them again.", "checks": ["privend", "pubend", "settime", "owner", "ownernonce"]}
+ ],
+ "evidence": [
+  {"text": "The [verified source](https://etherscan.io/address/0xec64b4d6d2dda9aec8e3b56a95841ce87078fb63#code) compares the recovered signer with the stored validator; setValidator lets the owner replace it.", "checks": ["ecdsa", "setvalidator"]},
+  {"text": "The [owner](https://etherscan.io/address/0x034ce369305bea51a39e8ebf455d0bd81110c78f) is an account without code that has sent 264 transactions and can set new sale times.", "checks": ["owner", "ownercode", "ownernonce", "settime"]}
+ ],
+ "facts": {"label": null},
+ "mechanism": "privateMint (lines 119-132) runs the verified modifier, which calls _verifySignature (lines 218-232): it recovers the signer of the eth-signed hash of (this contract, msg.sender, amount) with OpenZeppelin ECDSA.recover and requires it to equal the private validator in storage slot 10 (0x2e3c...a347, an account with no code and nonce 0). The modifiers before it require a first private mint for the caller and an open private sale window. On a match, _mint calls the NFT 0xd285...253f mint(msg.sender, id); this sale holds the NFT's MINTER_ROLE and the NFT is not paused at the block. setValidator (lines 197-199, onlyOwner) replaces the key; setPrivateSaleTime (lines 156-162, onlyOwner) reopens the window. The owner 0x034c...c78f is an account without code with nonce 264, and it is also the NFT's admin.",
+ "ruled_out": [
+  "an ERC-1271 path for a validator with code: _verifySignature only compares the ECDSA result (lines 218-232).",
+  "path closed for good: the private sale ended 2023-03-02 and the public sale 2023-03-15 (slots 7 and 9), but the owner is a live account without code that can call setPrivateSaleTime, and the sale still holds the NFT's MINTER_ROLE.",
+  "a direct path for the same act: publicMint (lines 137-141) needs no signature but is a separate round at another price, also closed at the block; it does not replace the validator's approval of private mints.",
+  "a proxy or copies: not a proxy (dossier facts); the dossier lists no copies or dependents.",
+  "funds at stake: the contract holds 0 ETH at the block; sale proceeds go to the owner by withdraw. Other tokens were not listed, so the card makes no claim about holdings."
+ ],
+ "questions": [],
+ "checks": [
+  {"id": "ecdsa", "source": "0xec64b4d6d2dda9aec8e3b56a95841ce87078fb63", "file": "src/sales/TsubasaNFTSales.sol", "lines": [222, 231], "has": "validator ==", "says": "the signer recovered with ECDSA must equal the stored validator"},
+  {"id": "mod", "source": "0xec64b4d6d2dda9aec8e3b56a95841ce87078fb63", "file": "src/sales/TsubasaNFTSales.sol", "line": 127, "has": "verified(_mintAmount, _signature)", "says": "privateMint requires the validator's signature"},
+  {"id": "setvalidator", "source": "0xec64b4d6d2dda9aec8e3b56a95841ce87078fb63", "file": "src/sales/TsubasaNFTSales.sol", "lines": [197, 199], "has": "function setValidator(address _validator) external onlyOwner", "says": "the owner can replace the validator"},
+  {"id": "settime", "source": "0xec64b4d6d2dda9aec8e3b56a95841ce87078fb63", "file": "src/sales/TsubasaNFTSales.sol", "lines": [156, 161], "has": "privateSaleStartAt = _startAt;", "says": "setPrivateSaleTime (onlyOwner) sets new private sale times"},
+  {"id": "validator", "storage": "0xec64b4d6d2dda9aec8e3b56a95841ce87078fb63", "slot": "0xa", "is": "0x0000000000000000000000002e3c464d581374643e945c7a4c2915f975aea347", "says": "the stored validator key is set"},
+  {"id": "privend", "call": "0xec64b4d6d2dda9aec8e3b56a95841ce87078fb63", "fn": "privateSaleEndAt()(uint256)", "is": 1677758400, "says": "the private sale ended on 2023-03-02"},
+  {"id": "pubend", "call": "0xec64b4d6d2dda9aec8e3b56a95841ce87078fb63", "fn": "publicSaleEndAt()(uint256)", "is": 1678849200, "says": "the public sale ended on 2023-03-15"},
+  {"id": "owner", "call": "0xec64b4d6d2dda9aec8e3b56a95841ce87078fb63", "fn": "owner()(address)", "is": "0x034ce369305bea51a39e8ebf455d0bd81110c78f", "says": "the owner that can call setValidator and setPrivateSaleTime"},
+  {"id": "ownercode", "code": "0x034ce369305bea51a39e8ebf455d0bd81110c78f", "is": "empty", "says": "the owner has no code"},
+  {"id": "ownernonce", "nonce": "0x034ce369305bea51a39e8ebf455d0bd81110c78f", "is": 264, "says": "the owner has sent 264 transactions"},
+  {"id": "minter", "call": "0xd28530884947ac0d2f9ea77cfb90fe826286253f", "fn": "hasRole(bytes32,address)(bool)", "args": ["0x9f2df0fed2c77648de5860a4cc508cd0818c85b8b8a1ab4ceeef8d981c8956a6", "0xec64b4d6d2dda9aec8e3b56a95841ce87078fb63"], "is": true, "says": "the sale still holds the NFT's MINTER_ROLE"}
+ ]
+}

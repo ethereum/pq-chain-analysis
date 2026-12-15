@@ -1,0 +1,50 @@
+[
+ {
+  "id": "sv",
+  "says": "the signer the signed paths compare with is unset",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000"
+ },
+ {
+  "id": "init",
+  "says": "the Initializable flag (slot 0) is 0: initialize was never called at this address",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "admins",
+  "says": "no account holds the default admin role",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "maxsupply",
+  "says": "the maximum supply was never set, so no mint can pass here",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "cmp",
+  "says": "the recovered address must equal the stored signer",
+  "status": "ok",
+  "found": "contracts/adhoc/PropsERC721AClaim/PropsERC721AClaim.sol lines 384-384: if (recoveredAddress != signatureVerifier) revert InvalidSignature();"
+ },
+ {
+  "id": "set",
+  "says": "the signer is set by initialize",
+  "status": "ok",
+  "found": "contracts/adhoc/PropsERC721AClaim/PropsERC721AClaim.sol lines 130-130: signatureVerifier = args._sigVerifier;"
+ },
+ {
+  "id": "zero",
+  "says": "a recovery that yields zero is an error, which recover turns into a revert",
+  "status": "ok",
+  "found": "@openzeppelin/contracts-upgradeable/utils/cryptography/ECDSAUpgradeable.sol lines 140-141: if (signer == address(0)) { return (address(0), RecoverError.InvalidSignature);"
+ },
+ {
+  "id": "eth",
+  "says": "the address holds no ETH",
+  "status": "ok",
+  "found": "0"
+ }
+]

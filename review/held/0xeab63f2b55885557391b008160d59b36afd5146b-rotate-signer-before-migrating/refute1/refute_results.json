@@ -1,0 +1,86 @@
+[
+ {
+  "id": "init",
+  "says": "the Initializable flag is unset: __Bridge_init never ran here",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "owner",
+  "says": "no owner",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000"
+ },
+ {
+  "id": "signers",
+  "says": "getSigners() is empty",
+  "status": "ok",
+  "found": "0x00000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "threshold",
+  "says": "threshold never set",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "eth",
+  "says": "holds no ETH",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "initializer-line",
+  "says": "the signer set is only set by the initializer or by the owner",
+  "status": "ok",
+  "found": "contracts/bridge/Bridge.sol lines 26-31: function __Bridge_init( address[] calldata signers_, uint256 signaturesThreshold_ ) external initializer { __Signers_ini"
+ },
+ {
+  "id": "recover",
+  "says": "the contract recovers the signers itself",
+  "status": "ok",
+  "found": "contracts/utils/Signers.sol lines 42-50: function _checkSignatures(bytes32 signHash_, bytes[] calldata signatures_) internal view { address[] memory signers_ = n"
+ },
+ {
+  "id": "onlyproxy",
+  "says": "the upgrade (delegatecall) path reverts when called on the implementation itself",
+  "status": "ok",
+  "found": "@openzeppelin/contracts/proxy/utils/UUPSUpgradeable.sol lines 32-35: modifier onlyProxy() { require(address(this) != __self, \"Function must be called through delegatecall\"); require(_getImp"
+ },
+ {
+  "id": "p1-slot",
+  "says": "the deployer's first Bridge proxy runs 0x568aa6c2..., not this address",
+  "status": "ok",
+  "found": "0x000000000000000000000000568aa6c21ccf558c47f2a01b60cc6d549ced2f59"
+ },
+ {
+  "id": "p2-slot",
+  "says": "the deployer's second Bridge proxy runs 0x3f2e4e5a..., not this address",
+  "status": "ok",
+  "found": "0x0000000000000000000000003f2e4e5a70f2a424d7c4e4e0323c878c77c20537"
+ },
+ {
+  "id": "p1-created",
+  "says": "creation of proxy 0xe5f565b9... (initial implementation 0x4bab9667...)",
+  "status": "ok",
+  "found": "block 22,816,967, to None, succeeded"
+ },
+ {
+  "id": "p1-upgraded",
+  "says": "proxy 0xe5f565b9... was set to 0x4bab9667... at creation and upgraded to 0x568aa6c2... two blocks later",
+  "status": "ok",
+  "found": "3 logs in blocks 22,816,967 to 22,816,969, the last in block 22,816,969"
+ },
+ {
+  "id": "p2-created",
+  "says": "proxy 0x44e37608... was created pointing at 0x8f9b55d1...",
+  "status": "ok",
+  "found": "1 logs in blocks 22,902,214 to 22,902,214, the last in block 22,902,214"
+ },
+ {
+  "id": "p2-upgraded",
+  "says": "proxy 0x44e37608... was upgraded to 0x3f2e4e5a...",
+  "status": "ok",
+  "found": "1 logs in blocks 23,568,677 to 23,568,677, the last in block 23,568,677"
+ }
+]

@@ -1,0 +1,56 @@
+[
+ {
+  "id": "init",
+  "says": "the Initializable flags (_initialized, _initializing, slot 0 by the compiler's storage layout) are unset: the initializer never ran at this address",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "signer-slot",
+  "says": "signerAddress (slot 467 by the compiler's storage layout) is unset",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "owner",
+  "says": "the contract has no owner",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000"
+ },
+ {
+  "id": "admins",
+  "says": "no account holds DEFAULT_ADMIN_ROLE",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "supply",
+  "says": "no token was ever minted here",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "presale",
+  "says": "the signed presale and partner mints are closed (both start and end times are 0)",
+  "status": "ok",
+  "found": "False"
+ },
+ {
+  "id": "eth",
+  "says": "the address holds no ETH",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "set-only",
+  "says": "the signer is written here, inside the initializer; no other line of the source writes signerAddress",
+  "status": "ok",
+  "found": "contracts/PropertyNFT.sol lines 115-115: signerAddress = _signerAddress;"
+ },
+ {
+  "id": "init-fn",
+  "says": "__PropertyNFT_init is the one-time initializer that sets the owner, admins, sale times and signer",
+  "status": "ok",
+  "found": "contracts/PropertyNFT.sol lines 88-99: function __PropertyNFT_init( string memory _notRevealedUri, address _owner, address _treasury, uint256 _privateSaleStart"
+ }
+]

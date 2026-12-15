@@ -1,0 +1,48 @@
+{
+ "cold_read": {
+  "what_is_wrong": "Reward claims are authorised by vouchers that one stored signer key signs; if that key's account takes real code, every claim fails.",
+  "how_bad": "A notice (INFORMATIONAL): nothing breaks unless the signer migrates, and the owner can swap the signer first.",
+  "whose_money": "None today: the contract holds $0 and no reward token is set; once funded, the reward tokens the operator deposits for claimants.",
+  "what_can_the_team_do": "The owner calls setSigner with a new key before the signer's account moves to real code."
+ },
+ "parts": [
+  {"part": "what-1", "holds": true, "why": "MERewards.sol 38-54: claim recovers the voucher signer with ECDSA.recover, requires it to equal the stored signer, then safeTransfers ERC20Token to the beneficiary; signer is one address in slot 2", "checks": ["setsigner", "ecdsa-zero"]},
+  {"part": "what-2", "holds": true, "why": "OZ ECDSA.tryRecover lines 171-173 turns an empty ecrecover result into InvalidSignature and recover reverts, so claim reverts; a 7702 delegation still recovers; the signer has no code at the block", "checks": ["ecdsa-zero", "signer-code"]},
+  {"part": "what-3", "holds": true, "why": "ERC20Token() is zero at the block; setERC20Token is onlyOwner and the owner is a live EOA", "checks": ["token-unset", "owner-eoa"]},
+  {"part": "evidence-1", "holds": true, "why": "line 40 compares the recovered address with the stored signer; lines 34-36 let the owner replace it", "checks": ["setsigner"]},
+  {"part": "title", "holds": true, "why": "the signer is the only key claims trust; replacing it is the remedy", "checks": ["setsigner"]},
+  {"part": "justification", "holds": true, "why": "claims stop when recover reverts; setSigner is onlyOwner with a live EOA owner", "checks": ["setsigner", "owner-eoa"]},
+  {"part": "severity", "holds": true, "why": "nothing fails under the change unless the signer migrates; no fixed gas, no code-holding signer; owner can rotate: a notice, INFORMATIONAL", "checks": ["signer-code", "no-1271"]},
+  {"part": "pattern", "holds": true, "why": "one stored, replaceable ECDSA signer key: PQ-17 rotate before migrating", "checks": ["setsigner"]},
+  {"part": "action", "holds": true, "why": "setSigner (lines 34-36) writes the signer slot, callable by the owner, an EOA that has sent 46 transactions", "checks": ["setsigner", "owner-eoa"]},
+  {"part": "whose", "holds": true, "why": "the address holds 0 ETH and no priced tokens; with $0 held whose may stay empty", "checks": ["eth-zero"]}
+ ],
+ "attempts": {
+  "erc1271": {"result": "tried-holds", "note": "no isValidSignature selector in the runtime code and no code-size branch in MERewards.sol; recover is the only path", "checks": ["no-1271"]},
+  "unused-implementation": {"result": "does-not-apply", "note": "not a proxy target: the dossier lists no proxies, copies or dependents; the address has its own owner, signer and constructor-set state"},
+  "key-state": {"result": "tried-holds", "note": "slot 2 (after ReentrancyGuard _status and Ownable _owner) holds 0x194e...bff9, which has no code at the block and is the key line 40 compares against", "checks": ["signer-code", "setsigner"]},
+  "setter": {"result": "tried-holds", "note": "setSigner writes signer, onlyOwner; owner is an EOA with nonce >= 46, not zero or dead", "checks": ["setsigner", "owner-eoa"]},
+  "path-closed": {"result": "tried-holds", "note": "claims cannot pay now (ERC20Token is zero, so safeTransfer to a non-contract reverts), but the live owner can set a token; the card states this dormancy in what-3", "checks": ["token-unset", "non-contract", "owner-eoa"]},
+  "direct-path": {"result": "tried-holds", "note": "the contract has only claim, setSigner, setERC20Token and Ownable functions; no unsigned claim or withdraw path exists, and the card claims none", "checks": ["no-withdraw"]},
+  "rechecked-later": {"result": "tried-holds", "note": "no voucher can be redeemed at the block: no token is set and the address holds nothing; payouts depend on the operator funding it, and the operator's owner can void every voucher with setSigner or setERC20Token without any migration, so no holder relies on the signature against the operator", "checks": ["token-unset", "eth-zero", "setsigner"]},
+  "taken-back": {"result": "does-not-apply", "note": "the card is a notice (PQ-17), not a rated PQ-15 signature finding"},
+  "wrong-code": {"result": "tried-holds", "note": "the card's lines match the verified MERewards.sol of this address, not a proxy (no implementation in the dossier)", "checks": ["setsigner"]},
+  "value-whose": {"result": "tried-holds", "note": "0 ETH at the block; copies is 1 and nothing is counted across copies", "checks": ["eth-zero"]},
+  "children": {"result": "does-not-apply", "note": "MERewards deploys no contracts and verifies signatures itself; its only external call is the token transfer"},
+  "gas": {"result": "does-not-apply", "note": "not a gas finding; ecrecover is called with all gas forwarded by Solidity"},
+  "breaks-by-itself": {"result": "tried-holds", "note": "the signer has no code, ecrecover is called without a fixed gas amount, so under EIP-8151 alone claims still recover", "checks": ["signer-code", "ecdsa-zero"]}
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {"id": "no-1271", "bytecode": "0xe96b033fc6043c4ec13ad1a35a36ceb5729b4972", "has": "1626ba7e", "absent": true, "says": "the ERC-1271 selector is not in the runtime code"},
+  {"id": "no-withdraw", "selector": "0xe96b033fc6043c4ec13ad1a35a36ceb5729b4972", "fn": "withdraw()", "absent": true, "says": "there is no withdraw() function"},
+  {"id": "setsigner", "source": "0xe96b033fc6043c4ec13ad1a35a36ceb5729b4972", "file": "contracts/MERewards/MERewards.sol", "lines": [34, 40], "has": "require(signer == _signer, \"Signature invalid or unauthorized\");", "says": "setSigner is onlyOwner and claim compares the recovered address with the stored signer"},
+  {"id": "ecdsa-zero", "source": "0xe96b033fc6043c4ec13ad1a35a36ceb5729b4972", "file": "@openzeppelin/contracts/utils/cryptography/ECDSA.sol", "lines": [171, 172], "has": "if (signer == address(0)) {", "says": "an empty ecrecover result is an invalid signature, so recover reverts"},
+  {"id": "non-contract", "source": "0xe96b033fc6043c4ec13ad1a35a36ceb5729b4972", "file": "@openzeppelin/contracts/utils/Address.sol", "line": 135, "has": "require(isContract(target), \"Address: call to non-contract\");", "says": "a token transfer to the zero token address reverts"},
+  {"id": "token-unset", "call": "0xe96b033fc6043c4ec13ad1a35a36ceb5729b4972", "fn": "ERC20Token()(address)", "args": [], "is": "0x0000000000000000000000000000000000000000", "says": "no reward token is set"},
+  {"id": "signer-code", "code": "0x194ea7ce80b510d6b872b1d221c6230ebf83bff9", "is": "empty", "says": "the signer account has no code"},
+  {"id": "owner-eoa", "code": "0x53a804c4bdbb29ae1dfadac32aa2b37ad1093601", "is": "empty", "says": "the owner is an EOA"},
+  {"id": "eth-zero", "call": "0xcA11bde05977b3631167028862bE2a173976CA11", "fn": "getEthBalance(address)(uint256)", "args": ["0xe96b033fc6043c4ec13ad1a35a36ceb5729b4972"], "is": "0", "says": "the contract holds no ETH"}
+ ]
+}

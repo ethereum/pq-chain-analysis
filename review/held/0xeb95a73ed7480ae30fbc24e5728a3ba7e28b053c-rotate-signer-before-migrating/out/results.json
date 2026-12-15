@@ -1,0 +1,62 @@
+[
+ {
+  "id": "ecdsa",
+  "says": "the whitelist signature is recovered with ECDSA and must equal the stored signing key",
+  "status": "ok",
+  "found": "contracts/mason/utils/EIP712Common.sol lines 132-133: address recoveredAddress = digest.recover(signature); if(recoveredAddress != signingKey) revert InvalidSignature();"
+ },
+ {
+  "id": "wl-mint",
+  "says": "whitelistMint requires the signature check and an active whitelist",
+  "status": "ok",
+  "found": "contracts/hannah_grey.sol lines 47-47: function whitelistMint(uint256 _count, bytes calldata _signature) external requiresWhitelist(_signature) noContracts req"
+ },
+ {
+  "id": "setter",
+  "says": "the owner alone replaces the signing key",
+  "status": "ok",
+  "found": "contracts/mason/utils/EIP712Common.sol lines 79-81: function setSigningAddress(address newSigningKey) public onlyOwner { signingKey = newSigningKey; }"
+ },
+ {
+  "id": "owner",
+  "says": "the owner that can set the signing key",
+  "status": "ok",
+  "found": "0xb77973fb8fdc505a9099eb5c13590be6144e9c22"
+ },
+ {
+  "id": "owner-eoa",
+  "says": "the owner is an account without code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "key",
+  "says": "the stored signing key is set",
+  "status": "ok",
+  "found": "0x000000000000000000000000d05f9d82c76076d0af50d14ad7273984d25fa9e4"
+ },
+ {
+  "id": "key-eoa",
+  "says": "the signing key's account has no code at the block",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "wl-active",
+  "says": "the whitelist mint is open",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "minted",
+  "says": "22 tokens are minted",
+  "status": "ok",
+  "found": "22"
+ },
+ {
+  "id": "max",
+  "says": "the supply cap is 500",
+  "status": "ok",
+  "found": "500"
+ }
+]

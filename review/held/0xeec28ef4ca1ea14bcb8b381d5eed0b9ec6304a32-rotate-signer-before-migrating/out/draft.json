@@ -1,0 +1,16 @@
+{
+ "verdict": "not-affected",
+ "disproof": {"text": "This address is an upgrade implementation that was never initialized: its initializer is commented out, owner() and mintSigWallet() are zero and mintSale() is false. Only the owner can set mintSale, and the zero owner cannot call, so the signed mint here reverts before any recovery, for good. No proxy pointing here was found.", "checks": ["init-commented", "init-end", "owner-zero", "signer-zero", "sale-off", "sale-guard", "sale-setter", "only-owner", "init-slot"]},
+ "questions": ["Which proxy, if any, runs this implementation? The EIP-1967 implementation slots of the nine other MekaApesGame addresses in the registry are empty at block 26,438,999, and no row names a proxy of this address; finding one needs logs (an Upgraded event naming this address). If a proxy runs it, that proxy needs its own row."],
+ "checks": [
+  {"id": "init-commented", "source": "0xeec28ef4ca1ea14bcb8b381d5eed0b9ec6304a32", "file": "contracts/MekaApesGame.sol", "line": 237, "has": "/*", "says": "the initialize function, the only place that sets the owner and mintSigWallet, is inside a comment block"},
+  {"id": "init-end", "source": "0xeec28ef4ca1ea14bcb8b381d5eed0b9ec6304a32", "file": "contracts/MekaApesGame.sol", "line": 326, "has": "*/", "says": "the comment block around initialize, initialize_v2 and initialize_v3 ends here"},
+  {"id": "owner-zero", "call": "0xeec28ef4ca1ea14bcb8b381d5eed0b9ec6304a32", "fn": "owner()(address)", "is": "0x0000000000000000000000000000000000000000", "says": "nobody owns this address at the block"},
+  {"id": "signer-zero", "call": "0xeec28ef4ca1ea14bcb8b381d5eed0b9ec6304a32", "fn": "mintSigWallet()(address)", "is": "0x0000000000000000000000000000000000000000", "says": "the mint signer is unset at this address"},
+  {"id": "sale-off", "call": "0xeec28ef4ca1ea14bcb8b381d5eed0b9ec6304a32", "fn": "mintSale()(bool)", "is": false, "says": "the mint sale is closed at this address"},
+  {"id": "sale-guard", "source": "0xeec28ef4ca1ea14bcb8b381d5eed0b9ec6304a32", "file": "contracts/MekaApesGame.sol", "lines": [733, 734], "has": "require(mintSale, \"E00\");", "says": "mint reverts before it checks the signature when mintSale is false"},
+  {"id": "sale-setter", "source": "0xeec28ef4ca1ea14bcb8b381d5eed0b9ec6304a32", "file": "contracts/MekaApesGame.sol", "line": 348, "has": "function changeMintSale(bool mintSale_) external onlyOwner {", "says": "only the owner can open the sale"},
+  {"id": "only-owner", "source": "0xeec28ef4ca1ea14bcb8b381d5eed0b9ec6304a32", "file": "@openzeppelin/contracts-upgradeable/access/OwnableUpgradeable.sol", "line": 49, "has": "require(owner() == _msgSender()", "says": "owner-only functions need the caller to be the owner, which a zero owner never is"},
+  {"id": "init-slot", "storage": "0xeec28ef4ca1ea14bcb8b381d5eed0b9ec6304a32", "slot": "0x0", "is": "0x0000000000000000000000000000000000000000000000000000000000000000", "says": "the Initializable flags and the owner slot area are zero: this address was never initialized"}
+ ]
+}

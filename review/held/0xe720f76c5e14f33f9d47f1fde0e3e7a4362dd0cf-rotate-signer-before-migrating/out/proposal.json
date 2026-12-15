@@ -1,0 +1,76 @@
+{
+ "verdict": "not-affected",
+ "disproof": {
+  "text": "No stored key gates anything here. relaySwapRouter, the only path that reads the signer list, requires the caller to be the diamond owner, and relaySig passes when that owner sends no signatures (its loop runs zero times and 0 == 0), so a signer moving to real code blocks nothing. verifySigs compares against signers the caller supplies (the stored-set check is commented out). At this address the facet is also unused on its own: its diamond owner slot and its signer list are empty at the block, so nobody but the zero address can call relaySwapRouter or setSigner.",
+  "checks": [
+   "owner-only",
+   "owner-read",
+   "loop",
+   "count",
+   "nostored",
+   "ownerslot",
+   "ownercall",
+   "signerlen",
+   "setsigner"
+  ]
+ },
+ "questions": [
+  "Which Plexus diamond (if any) routes relaySwapRouter to this facet? No dossier lead names one and logs cannot be read here; the disproof above does not depend on it, since the owner can pass an empty signature list in any diamond."
+ ],
+ "results": [
+  {
+   "id": "owner-read",
+   "says": "relaySwapRouter reads the diamond owner",
+   "status": "ok",
+   "found": "contracts/Facets/SwapFacet.sol lines 95-95: address owner = LibDiamond.contractOwner();"
+  },
+  {
+   "id": "owner-only",
+   "says": "only the diamond owner can call relaySwapRouter",
+   "status": "ok",
+   "found": "contracts/Facets/SwapFacet.sol lines 97-97: require(msg.sender == owner);"
+  },
+  {
+   "id": "setsigner",
+   "says": "setSigner is callable by the diamond owner only",
+   "status": "ok",
+   "found": "contracts/Facets/SwapFacet.sol lines 82-82: require(msg.sender == LibDiamond.contractOwner());"
+  },
+  {
+   "id": "loop",
+   "says": "relaySig loops once per signature the caller passes",
+   "status": "ok",
+   "found": "contracts/Helpers/VerifySigEIP712.sol lines 43-43: for (uint256 i = 0; i < signature.length; i++) {"
+  },
+  {
+   "id": "count",
+   "says": "relaySig passes when the matches equal the number passed, so an empty list passes",
+   "status": "ok",
+   "found": "contracts/Helpers/VerifySigEIP712.sol lines 62-62: if (CheckCount == signature.length) return true;"
+  },
+  {
+   "id": "nostored",
+   "says": "verifySigs does not compare the caller's signer set with a stored one",
+   "status": "ok",
+   "found": "contracts/Helpers/Signers.sol lines 24-24: // require(ssHash == h, \"Mismatch current signers\");"
+  },
+  {
+   "id": "ownerslot",
+   "says": "the diamond owner (diamond storage position + 4) is unset at this address",
+   "status": "ok",
+   "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+  },
+  {
+   "id": "ownercall",
+   "says": "the facet's own diamond owner is the zero address",
+   "status": "ok",
+   "found": "0x0000000000000000000000000000000000000000"
+  },
+  {
+   "id": "signerlen",
+   "says": "the signer list at this address is empty",
+   "status": "ok",
+   "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+  }
+ ]
+}

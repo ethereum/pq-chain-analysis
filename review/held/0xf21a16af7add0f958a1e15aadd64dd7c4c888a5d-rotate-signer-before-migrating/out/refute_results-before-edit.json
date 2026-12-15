@@ -1,0 +1,146 @@
+[
+ {
+  "id": "ol-recover",
+  "says": "the order signature is recovered with ECDSA",
+  "status": "ok",
+  "found": "contracts/lib/OrderLib.sol lines 66-66: address signer = ECDSA.recover(orderHash, signature);"
+ },
+ {
+  "id": "ol-match",
+  "says": "the recovered address must equal the expected signer",
+  "status": "ok",
+  "found": "contracts/lib/OrderLib.sol lines 69-69: if (signer != expectedSigner) revert InvalidSignature();"
+ },
+ {
+  "id": "mint-verify",
+  "says": "mint verifies against the config's trusted signer",
+  "status": "ok",
+  "found": "contracts/AegisMintingJUSD.sol lines 280-280: order.verify(getDomainSeparator(), aegisConfig.trustedSigner(), signature);"
+ },
+ {
+  "id": "redeem-verify",
+  "says": "requestRedeem verifies against the trusted signer",
+  "status": "ok",
+  "found": "contracts/AegisMintingJUSD.sol lines 319-319: order.verify(getDomainSeparator(), aegisConfig.trustedSigner(), signature);"
+ },
+ {
+  "id": "income-verify",
+  "says": "depositIncome verifies against the trusted signer",
+  "status": "ok",
+  "found": "contracts/AegisMintingJUSD.sol lines 473-473: order.verify(getDomainSeparator(), aegisConfig.trustedSigner(), signature);"
+ },
+ {
+  "id": "ecrecover-line",
+  "says": "recovery is a plain ecrecover with no fixed gas",
+  "status": "ok",
+  "found": "@openzeppelin/contracts/utils/cryptography/ECDSA.sol lines 142-142: address signer = ecrecover(hash, v, r, s);"
+ },
+ {
+  "id": "user-coll",
+  "says": "mint takes collateral from the user's wallet",
+  "status": "ok",
+  "found": "contracts/AegisMintingJUSD.sol lines 284-284: IERC20(order.collateralAsset).safeTransferFrom(order.userWallet, address(this), order.collateralAmount);"
+ },
+ {
+  "id": "no-1271",
+  "says": "the minter's code has no ERC-1271 selector",
+  "status": "ok",
+  "found": "absent in 22,023 bytes"
+ },
+ {
+  "id": "cfg-slot",
+  "says": "the minter's aegisConfig is 0x90cc\u2026db00",
+  "status": "ok",
+  "found": "0x00000000000000000000000090ccf2c4b3dee7aeac9af5950a7c60f89af1db00"
+ },
+ {
+  "id": "rewards-zero",
+  "says": "aegisRewards is unset, so depositIncome reverts before verification today",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000"
+ },
+ {
+  "id": "signer-slot2",
+  "says": "config slot 2 holds the trusted signer",
+  "status": "ok",
+  "found": "0x000000000000000000000001b28c97e348c3078fc1f6fcc61b79c8a0da35008e"
+ },
+ {
+  "id": "signer-eoa",
+  "says": "the trusted signer has no code at the block",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "set-writes-slot2",
+  "says": "setTrustedSigner's body stores the new address into the low 160 bits of slot 2",
+  "status": "ok",
+  "found": "present in 2,216 bytes"
+ },
+ {
+  "id": "set-by-owner",
+  "says": "the config owner can call setTrustedSigner",
+  "status": "ok",
+  "found": "0x"
+ },
+ {
+  "id": "set-by-other",
+  "says": "anyone else is refused",
+  "status": "ok",
+  "found": "reverted (eth_call: {'data': '0x118cdaa7000000000000000000000000000000000000000000000000000000000000beef', 'code': 3, 'message': 'execution reverted'})"
+ },
+ {
+  "id": "safe-threshold",
+  "says": "the config owner is a Safe with threshold 3",
+  "status": "ok",
+  "found": "3"
+ },
+ {
+  "id": "supply-zero",
+  "says": "JUSD has no supply at the block",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "mint-unpaused",
+  "says": "mint is not paused",
+  "status": "ok",
+  "found": "False"
+ },
+ {
+  "id": "redeem-unpaused",
+  "says": "redeem is not paused",
+  "status": "ok",
+  "found": "False"
+ },
+ {
+  "id": "eth-zero",
+  "says": "the minter holds no ETH",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "pcm-set",
+  "says": "a pre-collateralized minter is set",
+  "status": "ok",
+  "found": "0xcdf49608fd0edb5aec881f8e7619a9a2e76cfee0"
+ },
+ {
+  "id": "pcm-limit-off",
+  "says": "no limit applies to pre-collateralized mints",
+  "status": "ok",
+  "found": "0, 0, 0, 0"
+ },
+ {
+  "id": "pcm-mints",
+  "says": "the pre-collateralized minter mints JUSD with no signature",
+  "status": "ok",
+  "found": "0x"
+ },
+ {
+  "id": "pcm-other-reverts",
+  "says": "anyone else is refused (NotAuthorized)",
+  "status": "ok",
+  "found": "reverted (eth_call: {'message': 'execution reverted', 'data': '0xea8e4eb5', 'code': 3})"
+ }
+]

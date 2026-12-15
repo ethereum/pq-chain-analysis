@@ -1,0 +1,29 @@
+{
+ "cold_read": {"what_is_wrong": "removal proposed: no card to read", "how_bad": "removal: no card", "whose_money": "removal: no card", "what_can_the_team_do": "removal: no card"},
+ "parts": [
+  {"part": "disproof", "holds": true, "why": "FeeCampaign.sol line 38: the constructor only calls _disableInitializers; slot 0 is 0xff and initialize reverts, so adminVerifier (slot 301) stays zero and no DEFAULT_ADMIN_ROLE was ever granted (only initialize line 47 grants it); the proxy 0xec7f...a332 runs this code through its EIP-1967 slot with its own adminVerifier 0x3c9c...148a, and it has its own row of review/", "checks": ["ctor-only", "slot0", "verifier-zero", "proxy-impl", "proxy-verifier", "proxy-code"]}
+ ],
+ "attempts": {
+  "recoveries-seen": {"result": "tried-holds", "note": "the dossier's scan and use are empty (row added in review); at this address adminVerifier is zero and OZ ECDSA.recover reverts on a zero signer (ECDSA.sol lines 140-141), so no signature can match here", "checks": ["verifier-zero", "ecdsa-zero"]},
+  "unnamed-call": {"result": "does-not-apply", "note": "verified source: the only recovery is ECDSA.recover in _validateSigAdminForCreateCampaign (lines 111-114); no delegatecall except the UUPS upgrade path, which needs the proxy context and an admin"},
+  "other-contract": {"result": "tried-holds", "note": "the dossier lists no dependents; the only contract that runs this code is the proxy, which delegatecalls it with its own state and is filed as its own row", "checks": ["proxy-impl"]},
+  "proxies": {"result": "tried-holds", "note": "the proxy 0xec7f768eff185fa04043d6f29dd098a05dd8a332 runs this code with its own adminVerifier; it has its own row rotate-signer-before-migrating|0xec7f...a332 in review/ (tools/find.py), so the code in use is covered there, not at the implementation", "checks": ["proxy-impl", "proxy-verifier", "proxy-code"]},
+  "disproof-read": {"result": "tried-holds", "note": "re-read at block 26438999: slot 0 is 0xff, slot 0x12d is zero, initialize reverts with already initialized", "checks": ["slot0", "verifier-zero", "init-reverts"]},
+  "reopened": {"result": "tried-holds", "note": "setAdminVerifier and _authorizeUpgrade need DEFAULT_ADMIN_ROLE, which only initialize grants and initialize is disabled; grantRole needs that same role; upgradeTo on the implementation reverts (onlyProxy)", "checks": ["init-reverts", "no-direct-upgrade", "setter-admin", "no-admin-proxyverifier"]}
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {"id": "ctor-only", "source": "0xe8a9d2704dac0c11fcc96372d4f6a3f79e6917db", "file": "contracts/FeeCampaign.sol", "lines": [37, 39], "has": "_disableInitializers();", "says": "the constructor only disables initializers and grants no role"},
+  {"id": "slot0", "storage": "0xe8a9d2704dac0c11fcc96372d4f6a3f79e6917db", "slot": "0x0", "is": "0x00000000000000000000000000000000000000000000000000000000000000ff", "says": "initializers are disabled for good at the implementation"},
+  {"id": "verifier-zero", "storage": "0xe8a9d2704dac0c11fcc96372d4f6a3f79e6917db", "slot": "0x12d", "is": "0x0000000000000000000000000000000000000000000000000000000000000000", "says": "adminVerifier is unset at the implementation"},
+  {"id": "init-reverts", "call": "0xe8a9d2704dac0c11fcc96372d4f6a3f79e6917db", "fn": "initialize(address)", "args": ["0x0000000000000000000000000000000000000001"], "reverts_with": "Initializable: contract is already initialized", "says": "nobody can initialize the implementation"},
+  {"id": "ecdsa-zero", "source": "0xe8a9d2704dac0c11fcc96372d4f6a3f79e6917db", "file": "@openzeppelin/contracts/utils/cryptography/ECDSA.sol", "lines": [140, 141], "has": "RecoverError.InvalidSignature", "says": "recover never returns the zero address, so it cannot equal a zero adminVerifier"},
+  {"id": "setter-admin", "source": "0xe8a9d2704dac0c11fcc96372d4f6a3f79e6917db", "file": "contracts/FeeCampaign.sol", "line": 50, "has": "function setAdminVerifier(address _adminVerifier) external onlyAdmin", "says": "only an admin can set the verifier"},
+  {"id": "no-admin-proxyverifier", "call": "0xe8a9d2704dac0c11fcc96372d4f6a3f79e6917db", "fn": "hasRole(bytes32,address)(bool)", "args": ["0x0000000000000000000000000000000000000000000000000000000000000000", "0x3c9c16022f210d28a72e9fdf4ee8e2a4281b148a"], "is": false, "says": "the proxy's verifier holds no admin role at the implementation"},
+  {"id": "no-direct-upgrade", "call": "0xe8a9d2704dac0c11fcc96372d4f6a3f79e6917db", "fn": "upgradeTo(address)", "args": ["0x0000000000000000000000000000000000000001"], "reverts_with": "Function must be called through delegatecall", "says": "the implementation cannot be upgraded directly"},
+  {"id": "proxy-impl", "storage": "0xec7f768eff185fa04043d6f29dd098a05dd8a332", "slot": "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc", "is": "0x000000000000000000000000e8a9d2704dac0c11fcc96372d4f6a3f79e6917db", "says": "the proxy runs this code"},
+  {"id": "proxy-verifier", "storage": "0xec7f768eff185fa04043d6f29dd098a05dd8a332", "slot": "0x12d", "is": "0x0000000000000000000000003c9c16022f210d28a72e9fdf4ee8e2a4281b148a", "says": "the proxy has its own verifier set"},
+  {"id": "proxy-code", "code": "0xec7f768eff185fa04043d6f29dd098a05dd8a332", "is": "contract", "says": "the proxy is a deployed contract"}
+ ]
+}

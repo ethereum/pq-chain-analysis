@@ -1,0 +1,62 @@
+[
+ {
+  "id": "r-ecdsa",
+  "says": "the recovered address must equal the stored owner; no other signer branch",
+  "status": "ok",
+  "found": "SandStorm.sol lines 890-890: require(owner == ecrecover(keccak256(abi.encodePacked(\"\\x19Ethereum Signed Message:\\n32\", hash)), sign.v, sign.r, sign.s"
+ },
+ {
+  "id": "r-mint",
+  "says": "mint, external with no other guard than a fresh nonce, always calls verifySign",
+  "status": "ok",
+  "found": "SandStorm.sol lines 893-899: function mint(string memory uri, uint256 supply, uint256 fee, Sign memory sign) external { require(!usedNonce[sign.nonce"
+ },
+ {
+  "id": "r-rotate",
+  "says": "transferOwnership, gated only by msg.sender == owner, writes the new owner",
+  "status": "ok",
+  "found": "SandStorm.sol lines 873-878: function transferOwnership(address newOwner) external onlyOwner returns(bool){ require(newOwner != address(0), \"Ownable:"
+ },
+ {
+  "id": "r-no-1271",
+  "says": "no ERC-1271 isValidSignature selector in the code",
+  "status": "ok",
+  "found": "absent in 10,434 bytes"
+ },
+ {
+  "id": "r-owner-slot",
+  "says": "slot 12 (owner) holds the EOA the signature is compared with",
+  "status": "ok",
+  "found": "0x00000000000000000000000025a40857ceddf982d419a3b15615206d8ebb3bbc"
+ },
+ {
+  "id": "r-owner-code",
+  "says": "the owner has no code at the block",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "r-owner-nonce",
+  "says": "the owner key has sent transactions, so it is live",
+  "status": "ok",
+  "found": "15"
+ },
+ {
+  "id": "r-next-id",
+  "says": "newItemId is 67: ids 1-66 minted",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000043"
+ },
+ {
+  "id": "r-path-open",
+  "says": "a fresh-nonce mint reaches the owner signature check; nothing else closes the path",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted: Owner sign verification failed', 'data': '0x08c379a0000000000000000000000000000000000000000000000000000000)"
+ },
+ {
+  "id": "r-pragma",
+  "says": "built-in ecrecover of solc 0.8 forwards all remaining gas, so the 6,100-gas price does not break it",
+  "status": "ok",
+  "found": "SandStorm.sol lines 2-2: pragma solidity ^0.8.4;"
+ }
+]

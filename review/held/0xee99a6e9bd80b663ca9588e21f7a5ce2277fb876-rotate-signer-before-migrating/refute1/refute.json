@@ -1,0 +1,27 @@
+{
+ "parts": [
+  {"part": "disproof", "holds": true, "why": "Slot 2 (Initializable) is 0xff from the constructor's _disableInitializers (line 65); owner, churnApprover are zero and quorumCount is 0 here, so nothing can be registered or set at this address. The proxy 0xe20c...6806761 stores this address in its EIP-1967 implementation slot and carries its own approver and quorum; it is the copy in use and has its own row.", "checks": ["init", "owner0", "approver0", "quorum0", "implslot", "pquorum", "papprover"]}
+ ],
+ "attempts": {
+  "recoveries-seen": {"result": "tried-holds", "note": "the dossier's scan is empty (a row added in review); no recovery at this address is listed, and with zero quorums and no churn approver no signed call can succeed here", "checks": ["quorum0", "approver0"]},
+  "unnamed-call": {"result": "tried-holds", "note": "the only signature check in the source is checkSignature_EIP1271 at line 702; the other external signed hand-off (registerOperatorToAVS, line 503) is reached only after orderedBytesArrayToBitmap against quorumCount, which is 0 here", "checks": ["churncall", "quorum0"]},
+  "other-contract": {"result": "tried-holds", "note": "the operator signature forwarded to the service manager only follows a registration, which needs a quorum; this address has none and no owner can create one (createQuorum is onlyOwner, owner zero)", "checks": ["quorum0", "owner0"]},
+  "proxies": {"result": "tried-holds", "note": "the proxy 0xe20c2ae4f43ebd3c5f87e0918156be3a90806761 runs this code with its own state (one quorum, approver 0xd866...2113); its Upgraded(address) log at block 21500166 names this address; it is covered by its own added row (review/added/reader-115.jsonl), so this implementation address itself is not in use", "checks": ["implslot", "upgradedlog", "pquorum", "papprover"]},
+  "disproof-read": {"result": "tried-holds", "note": "I re-read slot 2, owner(), churnApprover(), quorumCount() and the proxy's implementation slot myself at block 26438999; each says what the author says", "checks": ["init", "owner0", "implslot"]},
+  "reopened": {"result": "tried-holds", "note": "initialize is an initializer and initializers are disabled (0xff); setChurnApprover and createQuorum are onlyOwner and the owner is zero, so nothing can reopen the path at this address", "checks": ["init", "owner0", "disabled"]}
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {"id": "disabled", "source": "0xee99a6e9bd80b663ca9588e21f7a5ce2277fb876", "file": "lib/eigenlayer-middleware/src/RegistryCoordinator.sol", "line": 65, "has": "_disableInitializers();", "says": "the constructor disables initializers"},
+  {"id": "init", "storage": "0xee99a6e9bd80b663ca9588e21f7a5ce2277fb876", "slot": "0x2", "is": "0x00000000000000000000000000000000000000000000000000000000000000ff", "says": "initializers are disabled at this address"},
+  {"id": "owner0", "call": "0xee99a6e9bd80b663ca9588e21f7a5ce2277fb876", "fn": "owner()(address)", "is": "0x0000000000000000000000000000000000000000", "says": "no owner at this address"},
+  {"id": "approver0", "call": "0xee99a6e9bd80b663ca9588e21f7a5ce2277fb876", "fn": "churnApprover()(address)", "is": "0x0000000000000000000000000000000000000000", "says": "no churn approver at this address"},
+  {"id": "quorum0", "call": "0xee99a6e9bd80b663ca9588e21f7a5ce2277fb876", "fn": "quorumCount()(uint8)", "is": "0", "says": "no quorum exists at this address"},
+  {"id": "churncall", "source": "0xee99a6e9bd80b663ca9588e21f7a5ce2277fb876", "file": "lib/eigenlayer-middleware/src/RegistryCoordinator.sol", "line": 702, "has": "EIP1271SignatureUtils.checkSignature_EIP1271(", "says": "the churn approver's signature is the only one this code checks itself"},
+  {"id": "implslot", "storage": "0xe20c2ae4f43ebd3c5f87e0918156be3a90806761", "slot": "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc", "is": "0x000000000000000000000000ee99a6e9bd80b663ca9588e21f7a5ce2277fb876", "says": "the proxy's EIP-1967 implementation slot holds this address"},
+  {"id": "upgradedlog", "logs": "0xe20c2ae4f43ebd3c5f87e0918156be3a90806761", "topic": "0xbc7cd75a20ee27fd9adebab32041f755214dbc6bffa90cc0225b39da2e5c2d3b", "from": 21500166, "to": 21500166, "count": 1, "has": "ee99a6e9bd80b663ca9588e21f7a5ce2277fb876", "says": "the proxy was upgraded to this address at block 21500166"},
+  {"id": "pquorum", "call": "0xe20c2ae4f43ebd3c5f87e0918156be3a90806761", "fn": "quorumCount()(uint8)", "is": "1", "says": "the proxy in use has one quorum"},
+  {"id": "papprover", "call": "0xe20c2ae4f43ebd3c5f87e0918156be3a90806761", "fn": "churnApprover()(address)", "is": "0xd866A497d06C9eD73d4ba5d2A89c01456c792113", "says": "the proxy in use has its own churn approver"}
+ ]
+}

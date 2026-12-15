@@ -1,0 +1,146 @@
+{
+ "cold_read": {
+  "what_is_wrong": "removal: no card to read",
+  "how_bad": "removal: no card to read",
+  "whose_money": "removal: no card to read",
+  "what_can_the_team_do": "removal: no card to read"
+ },
+ "parts": [
+  {
+   "part": "disproof",
+   "holds": true,
+   "why": "SwapFacet.sol 80-99: setSigner and relaySwapRouter both require msg.sender == LibDiamond.contractOwner(); relaySwapRouter is the only caller of relaySig, the only reader of signerList besides viewSigner VerifySigEIP712.sol 43-62: the loop runs signature.length times and passes when CheckCount == signature.length, so the owner passing an empty list (or only leading signers) passes without any migrated signer Signers.sol 101-105: verifySigs is a view over caller-supplied signers; the ssHash comparison is commented out, and ssHash is zero with no setter anywhere in the source Read myself at 26438999: diamond storage slot keccak('diamond.standard.diamond.storage')+4 (contractOwner) is zero and the signerList length slot is zero; the Ownable owner() 0xb612... gates no function of the facet (no onlyOwner use)",
+   "checks": [
+    "r-owner-only",
+    "r-setsigner",
+    "r-loop",
+    "r-count",
+    "r-nostored",
+    "r-sshash",
+    "r-ownerslot",
+    "r-signerlen",
+    "r-no1271"
+   ]
+  }
+ ],
+ "attempts": {
+  "recoveries-seen": {
+   "result": "tried-holds",
+   "note": "the dossier's scan is empty: no traces, windows or replays list a recovery by this address",
+   "checks": [
+    "r-signerlen"
+   ]
+  },
+  "unnamed-call": {
+   "result": "tried-holds",
+   "note": "the verified source holds only OpenZeppelin ECDSA.recover (Signers.sol 41, VerifySigEIP712.sol 57); the only delegatecalls are in LibDiamond.diamondCut init and Address.functionDelegateCall, neither reachable from any external function of SwapFacet",
+   "checks": [
+    "r-loop"
+   ]
+  },
+  "other-contract": {
+   "result": "tried-holds",
+   "note": "no isValidSignature or external verifier is called; the dossier lists no dependents",
+   "checks": [
+    "r-no1271"
+   ]
+  },
+  "proxies": {
+   "result": "tried-holds",
+   "note": "the dossier's scan.implementation_of is empty, so no proxy in the study's table points here; a Plexus diamond that routes to this facet through DiamondCut cannot be ruled out without a log scan, but the disproof holds in any diamond: relaySwapRouter is owner-only and the owner may pass an empty signature list",
+   "checks": [
+    "r-owner-only",
+    "r-count"
+   ]
+  },
+  "disproof-read": {
+   "result": "tried-holds",
+   "note": "I recomputed both slots (keccak('diamond.standard.diamond.storage')+4 = ...1320, keccak('diamond.standard.sig.storage') = 0x8ec2...4239) and read them at 26438999: both zero",
+   "checks": [
+    "r-ownerslot",
+    "r-signerlen"
+   ]
+  },
+  "reopened": {
+   "result": "tried-holds",
+   "note": "setSigner can only be called by contractOwner, which is zero here; even in a diamond where an owner sets signers, the signed check never binds the owner, who calls relaySwapRouter itself",
+   "checks": [
+    "r-setsigner",
+    "r-count"
+   ]
+  }
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {
+   "id": "r-owner-only",
+   "source": "0xe720f76c5e14f33f9d47f1fde0e3e7a4362dd0cf",
+   "file": "contracts/Facets/SwapFacet.sol",
+   "line": 97,
+   "has": "require(msg.sender == owner);",
+   "says": "relaySwapRouter is callable by the diamond owner only"
+  },
+  {
+   "id": "r-setsigner",
+   "source": "0xe720f76c5e14f33f9d47f1fde0e3e7a4362dd0cf",
+   "file": "contracts/Facets/SwapFacet.sol",
+   "line": 82,
+   "has": "require(msg.sender == LibDiamond.contractOwner());",
+   "says": "setSigner is callable by the diamond owner only"
+  },
+  {
+   "id": "r-loop",
+   "source": "0xe720f76c5e14f33f9d47f1fde0e3e7a4362dd0cf",
+   "file": "contracts/Helpers/VerifySigEIP712.sol",
+   "line": 43,
+   "has": "for (uint256 i = 0; i < signature.length; i++) {",
+   "says": "relaySig recovers once per signature the caller passes"
+  },
+  {
+   "id": "r-count",
+   "source": "0xe720f76c5e14f33f9d47f1fde0e3e7a4362dd0cf",
+   "file": "contracts/Helpers/VerifySigEIP712.sol",
+   "line": 62,
+   "has": "if (CheckCount == signature.length) return true;",
+   "says": "an empty signature list passes relaySig"
+  },
+  {
+   "id": "r-nostored",
+   "source": "0xe720f76c5e14f33f9d47f1fde0e3e7a4362dd0cf",
+   "file": "contracts/Helpers/Signers.sol",
+   "line": 24,
+   "has": "// require(ssHash == h, \"Mismatch current signers\");",
+   "says": "verifySigs does not compare against a stored signer set"
+  },
+  {
+   "id": "r-sshash",
+   "call": "0xe720f76c5e14f33f9d47f1fde0e3e7a4362dd0cf",
+   "fn": "ssHash()(bytes32)",
+   "args": [],
+   "is": "0x0000000000000000000000000000000000000000000000000000000000000000",
+   "says": "no signer-set hash is stored"
+  },
+  {
+   "id": "r-ownerslot",
+   "storage": "0xe720f76c5e14f33f9d47f1fde0e3e7a4362dd0cf",
+   "slot": "0xc8fcad8db84d3cc18b4c41d551ea0ee66dd599cde068d998e57d5e09332c1320",
+   "is": "0x0000000000000000000000000000000000000000000000000000000000000000",
+   "says": "the diamond contractOwner at this address is zero"
+  },
+  {
+   "id": "r-signerlen",
+   "storage": "0xe720f76c5e14f33f9d47f1fde0e3e7a4362dd0cf",
+   "slot": "0x8ec2c27450c5d1efc995f67ff23d10639d0488011697803310e3cf8813714239",
+   "is": "0x0000000000000000000000000000000000000000000000000000000000000000",
+   "says": "the signer list at this address is empty"
+  },
+  {
+   "id": "r-no1271",
+   "bytecode": "0xe720f76c5e14f33f9d47f1fde0e3e7a4362dd0cf",
+   "has": "1626ba7e",
+   "absent": true,
+   "says": "the ERC-1271 selector is not in the code"
+  }
+ ]
+}

@@ -1,0 +1,80 @@
+[
+ {
+  "id": "proxy-upgraded-event",
+  "says": "the proxy emitted Upgraded naming this address at block 14763578",
+  "status": "ok",
+  "found": "1 logs in blocks 14,763,578 to 14,763,578, the last in block 14,763,578"
+ },
+ {
+  "id": "proxy-was-here",
+  "says": "the proxy pointed at this code at block 14763578",
+  "status": "ok",
+  "found": "0x000000000000000000000000e95236fe93cc33da0b37d57f1ad0dfbd441d6a22"
+ },
+ {
+  "id": "proxy-moved",
+  "says": "at the pinned block the proxy points at another implementation",
+  "status": "ok",
+  "found": "0x000000000000000000000000346c4d0308f41ea0057cfe766fbbd09562a33b1f"
+ },
+ {
+  "id": "new-impl-differs",
+  "says": "the proxy's current implementation is 19591 bytes, not this 15210-byte code",
+  "status": "ok",
+  "found": "contract, 19,591 bytes"
+ },
+ {
+  "id": "self-code",
+  "says": "this address's code is 15210 bytes",
+  "status": "ok",
+  "found": "contract, 15,210 bytes"
+ },
+ {
+  "id": "proxy-no-ref",
+  "says": "the proxy's code does not hard-code this address",
+  "status": "ok",
+  "found": "absent in 2,091 bytes"
+ },
+ {
+  "id": "new-impl-no-ref",
+  "says": "the current implementation does not hard-code this address",
+  "status": "ok",
+  "found": "absent in 19,591 bytes"
+ },
+ {
+  "id": "owner-zero",
+  "says": "owner() is the zero address",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000"
+ },
+ {
+  "id": "never-minted",
+  "says": "no token was ever minted here",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "init-flag",
+  "says": "_initialized is set",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000001"
+ },
+ {
+  "id": "init-reverts",
+  "says": "nobody can initialize this address",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted: Initializable: contract is already initialized', 'data': '0x08c379a000000000000000000000000000000000000000)"
+ },
+ {
+  "id": "compare-owner",
+  "says": "the recovered address is compared with owner()",
+  "status": "ok",
+  "found": "contracts/ERC1155/EnigmaNFT1155.sol lines 30-38: require( owner() == ecrecover( keccak256(abi.encodePacked(\"\\x19Ethereum Signed Message:\\n32\", hash)), sign_.v, sign_.r, "
+ },
+ {
+  "id": "only-owner",
+  "says": "owner-only functions need owner() as caller",
+  "status": "ok",
+  "found": "@openzeppelin/contracts-upgradeable/access/OwnableUpgradeable.sol lines 49-49: require(owner() == _msgSender(), \"Ownable: caller is not the owner\");"
+ }
+]

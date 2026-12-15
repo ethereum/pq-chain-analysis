@@ -1,0 +1,146 @@
+[
+ {
+  "id": "sale-uses-sc",
+  "says": "deposit checks the authorizer through SignatureChecker",
+  "status": "ok",
+  "found": "contracts/Sale.sol lines 365-365: !SignatureChecker.isValidSignatureNow("
+ },
+ {
+  "id": "sc-fallback",
+  "says": "when ECDSA does not match, the signer is asked through ERC-1271",
+  "status": "ok",
+  "found": "@openzeppelin/contracts/utils/cryptography/SignatureChecker.sol lines 22-26: function isValidSignatureNow(address signer, bytes32 hash, bytes memory signature) internal view returns (bool) { (addre"
+ },
+ {
+  "id": "sc-full",
+  "says": "ERC-1271 receives the hash and the full signature",
+  "status": "ok",
+  "found": "@openzeppelin/contracts/utils/cryptography/SignatureChecker.sol lines 41-42: (bool success, bytes memory result) = signer.staticcall( abi.encodeCall(IERC1271.isValidSignature, (hash, signature))"
+ },
+ {
+  "id": "isvalid-in-code",
+  "says": "the runtime code builds the ERC-1271 selector 0x1626ba7e as 0x0b135d3f shifted left",
+  "status": "ok",
+  "found": "present in 11,003 bytes"
+ },
+ {
+  "id": "sel-deposit",
+  "says": "the verified deposit function is in the runtime code",
+  "status": "ok",
+  "found": "0x114dae53 present"
+ },
+ {
+  "id": "sel-claim",
+  "says": "the verified claim function is in the runtime code",
+  "status": "ok",
+  "found": "0x3986e850 present"
+ },
+ {
+  "id": "sel-refund",
+  "says": "the verified refund function is in the runtime code",
+  "status": "ok",
+  "found": "0xf0d93c66 present"
+ },
+ {
+  "id": "dep-window",
+  "says": "deposit reverts after the deposit end date",
+  "status": "ok",
+  "found": "contracts/Sale.sol lines 355-358: if ( block.timestamp < depositStartDate || block.timestamp > depositEndDate ) revert DepositClosed();"
+ },
+ {
+  "id": "dep-end-imm",
+  "says": "the deposit end date is fixed at deployment",
+  "status": "ok",
+  "found": "contracts/Sale.sol lines 180-180: uint32 public immutable depositEndDate;"
+ },
+ {
+  "id": "dep-end",
+  "says": "the deposit window ended in September 2024",
+  "status": "ok",
+  "found": "1727298000"
+ },
+ {
+  "id": "now",
+  "says": "the block's time is after the deposit end date",
+  "status": "ok",
+  "found": "1794969479"
+ },
+ {
+  "id": "total-dep",
+  "says": "nobody ever deposited",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "dep-raise",
+  "says": "deposit raises the total with every deposit",
+  "status": "ok",
+  "found": "contracts/Sale.sol lines 413-413: totalDepositedAmount = totalDepositedAmount + _transferredAmount;"
+ },
+ {
+  "id": "dep-write",
+  "says": "deposit is where a deposit is recorded",
+  "status": "ok",
+  "found": "contracts/Sale.sol lines 426-426: deposits[msg.sender] = _balance;"
+ },
+ {
+  "id": "claim-nodep",
+  "says": "claim reverts for a caller with no deposit",
+  "status": "ok",
+  "found": "contracts/Sale.sol lines 488-488: if (_depositedAmount == 0) revert NothingToTransfer();"
+ },
+ {
+  "id": "refund-nodep",
+  "says": "refund reverts for a caller with no deposit",
+  "status": "ok",
+  "found": "contracts/Sale.sol lines 604-604: if (_depositedAmount == 0) revert NothingToTransfer();"
+ },
+ {
+  "id": "auth",
+  "says": "the key the code checks",
+  "status": "ok",
+  "found": "0xccdbbb6273684dd9421bb992222282f6def8ca9c"
+ },
+ {
+  "id": "auth-nocode",
+  "says": "the authorizer has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "owner",
+  "says": "the owner who can call the setters",
+  "status": "ok",
+  "found": "0x462a647318d8dc1f0b5217b14cdcc90957305a1d"
+ },
+ {
+  "id": "owner-live",
+  "says": "the owner has sent transactions",
+  "status": "ok",
+  "found": "35"
+ },
+ {
+  "id": "token-unset",
+  "says": "the claim was never configured",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000"
+ },
+ {
+  "id": "claim-unset",
+  "says": "no claim window set",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "refund-unset",
+  "says": "no refund window set",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "usdt-bal",
+  "says": "the sale holds no currency token",
+  "status": "ok",
+  "found": "0"
+ }
+]

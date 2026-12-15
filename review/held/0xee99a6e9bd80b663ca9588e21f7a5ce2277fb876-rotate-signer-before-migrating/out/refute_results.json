@@ -1,0 +1,74 @@
+[
+ {
+  "id": "r-init",
+  "says": "initializers are disabled at this address",
+  "status": "ok",
+  "found": "0x00000000000000000000000000000000000000000000000000000000000000ff"
+ },
+ {
+  "id": "r-owner",
+  "says": "no owner at this address",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000"
+ },
+ {
+  "id": "r-approver",
+  "says": "no churn approver at this address",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000"
+ },
+ {
+  "id": "r-quorum",
+  "says": "no quorum at this address",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "r-setter-owner",
+  "says": "only the owner can set the churn approver",
+  "status": "ok",
+  "found": "lib/eigenlayer-middleware/src/RegistryCoordinator.sol lines 423-423: function setChurnApprover(address _churnApprover) external onlyOwner {"
+ },
+ {
+  "id": "r-quorum-guard",
+  "says": "a quorum must exist",
+  "status": "ok",
+  "found": "lib/eigenlayer-middleware/src/RegistryCoordinator.sol lines 532-532: quorumNumber < quorumCount,"
+ },
+ {
+  "id": "r-proxyadmin",
+  "says": "the proxy's EIP-1967 admin",
+  "status": "ok",
+  "found": "0x0000000000000000000000007140e8e3997d46c828764c21f4857c1a499f64d6"
+ },
+ {
+  "id": "r-proxyimpl",
+  "says": "the proxy runs this address's code",
+  "status": "ok",
+  "found": "0xee99a6e9bd80b663ca9588e21f7a5ce2277fb876"
+ },
+ {
+  "id": "r-proxyapprover",
+  "says": "the proxy has its own churn approver",
+  "status": "ok",
+  "found": "0xd866a497d06c9ed73d4ba5d2a89c01456c792113"
+ },
+ {
+  "id": "r-branch",
+  "says": "the check branches on the signer's code",
+  "status": "ok",
+  "found": "lib/eigenlayer-contracts/src/contracts/libraries/EIP1271SignatureUtils.sol lines 29-29: if (signer.code.length > 0) {"
+ },
+ {
+  "id": "r-1271",
+  "says": "a signer with code is asked through ERC-1271",
+  "status": "ok",
+  "found": "lib/eigenlayer-contracts/src/contracts/libraries/EIP1271SignatureUtils.sol lines 31-31: IERC1271(signer).isValidSignature(digestHash, signature) == EIP1271_MAGICVALUE,"
+ },
+ {
+  "id": "r-1271-bytecode",
+  "says": "PUSH4 0x0b135d3f PUSH1 0xe1 SHL builds the ERC-1271 selector 0x1626ba7e in the runtime code",
+  "status": "ok",
+  "found": "present in 22,538 bytes"
+ }
+]

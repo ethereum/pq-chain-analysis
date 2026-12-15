@@ -1,0 +1,12 @@
+{
+ "verdict": "accept",
+ "class": "",
+ "reason": "distrubute requires recover(signature)==signer (VACPrivateSavingBook.sol:2382-2387), no ERC-1271; admin EOA (nonce 148) can call updateSigner (2298) and withdraw (2314)",
+ "notes": [
+  "The signer's nonce 0 and lack of code in the Reviewer notes have no check (node: nonce 0, no code); OPERATOR_ROLE has 2 members at the block.",
+  "The dormant state is shown only by the zero USDT balance and zero distributions; the card could say outright that the path is dormant until it is funded."
+ ],
+ "claims": "3beb26046fb46f28c521e4746c5110cc65744bf3655e8d7890a3326dc58e0166",
+ "model": "another model, from --prepare",
+ "at": "2026-12-15T08:05:16Z"
+}

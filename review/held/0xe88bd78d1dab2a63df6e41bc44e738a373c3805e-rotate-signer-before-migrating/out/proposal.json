@@ -1,0 +1,102 @@
+{
+ "verdict": "not-affected",
+ "disproof": {
+  "text": "The signed mint can never pass here. It accepts a signature only if it recovers to whitelistSigner, which at the block is the placeholder 0xCcCC\u2026cccC written in the source's declaration (the same placeholder the source uses as the domain's verifyingContract). No function of this contract sets whitelistSigner (the only owner functions are flipContractSaleState and setPaused), the code is not upgradeable, and the setter selectors of the sister token (setWLSignerAddress) and the common names are absent from the code. Nobody can produce a key for a chosen address, so no live key signs for this contract and none can be installed: the path is closed for good. A call with the sale forced open and a valid signature from another key reverts with 'Invalid Message Signer.'. The sale flag is also off and the address holds no ETH.",
+  "checks": [
+   "signer",
+   "slot3",
+   "decl",
+   "cmp",
+   "domain",
+   "owner-fns",
+   "no-setwl",
+   "no-setwhitelist",
+   "no-setsigner",
+   "eip1967",
+   "forced",
+   "live",
+   "eth"
+  ]
+ },
+ "questions": [],
+ "results": [
+  {
+   "id": "signer",
+   "says": "the stored signer is the placeholder address 0xCcCC\u2026cccC",
+   "status": "ok",
+   "found": "0xcccccccccccccccccccccccccccccccccccccccc"
+  },
+  {
+   "id": "slot3",
+   "says": "slot 3 packs whitelistSigner (the placeholder) and friendsMintLive (false)",
+   "status": "ok",
+   "found": "0x0000000000000000000000cccccccccccccccccccccccccccccccccccccccc00"
+  },
+  {
+   "id": "decl",
+   "says": "the signer is initialised to the placeholder in its declaration",
+   "status": "ok",
+   "found": "ETHWalkersMiamiFriendsMint.sol lines 19-19: address public whitelistSigner = 0xCcCCccccCCCCcCCCCCCcCcCccCcCCCcCcccccccC;"
+  },
+  {
+   "id": "cmp",
+   "says": "the mint requires the recovered address to equal whitelistSigner",
+   "status": "ok",
+   "found": "ETHWalkersMiamiFriendsMint.sol lines 45-46: address claimSigner = ECDSA.recover(digest, signature); require(claimSigner == whitelistSigner, \"Invalid Message Signer."
+  },
+  {
+   "id": "domain",
+   "says": "the same placeholder stands in the EIP-712 domain's verifyingContract: a template value",
+   "status": "ok",
+   "found": "ETHWalkersMiamiFriendsMint.sol lines 32-32: address(0xCcCCccccCCCCcCCCCCCcCcCccCcCCCcCcccccccC)"
+  },
+  {
+   "id": "owner-fns",
+   "says": "the contract's own owner functions are flipContractSaleState and setPaused; neither touches whitelistSigner",
+   "status": "ok",
+   "found": "ETHWalkersMiamiFriendsMint.sol lines 52-59: function flipContractSaleState() public onlyOwner { friendsMintLive = !friendsMintLive; } function setPaused(bool _pause"
+  },
+  {
+   "id": "no-setwl",
+   "says": "the sister token's signer setter is not in this code",
+   "status": "ok",
+   "found": "0xd4e994a1 absent"
+  },
+  {
+   "id": "no-setwhitelist",
+   "says": "no setWhitelistSigner in this code",
+   "status": "ok",
+   "found": "0xd3381438 absent"
+  },
+  {
+   "id": "no-setsigner",
+   "says": "no setSigner in this code",
+   "status": "ok",
+   "found": "0x6c19e783 absent"
+  },
+  {
+   "id": "eip1967",
+   "says": "the address is not a proxy, so its code cannot be swapped",
+   "status": "ok",
+   "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+  },
+  {
+   "id": "forced",
+   "says": "with the sale forced open, a valid signature from another key is refused at the signer comparison",
+   "status": "ok",
+   "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted: Invalid Message Signer.', 'data': '0x08c379a00000000000000000000000000000000000000000000000000000000000000)"
+  },
+  {
+   "id": "live",
+   "says": "the signed mint is switched off at the block",
+   "status": "ok",
+   "found": "False"
+  },
+  {
+   "id": "eth",
+   "says": "the address holds no ETH",
+   "status": "ok",
+   "found": "0"
+  }
+ ]
+}

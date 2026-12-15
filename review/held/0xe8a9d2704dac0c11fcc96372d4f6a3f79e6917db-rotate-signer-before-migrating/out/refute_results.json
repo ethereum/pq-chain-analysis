@@ -1,0 +1,68 @@
+[
+ {
+  "id": "impl-init",
+  "says": "the implementation's initializers are disabled for good",
+  "status": "ok",
+  "found": "0x00000000000000000000000000000000000000000000000000000000000000ff"
+ },
+ {
+  "id": "impl-verifier",
+  "says": "adminVerifier is unset at the implementation",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "impl-no-1967",
+  "says": "the implementation is not itself a proxy to other code",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "impl-upgrade-reverts",
+  "says": "the implementation cannot be upgraded directly",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted: Function must be called through delegatecall', 'data': '0x08c379a00000000000000000000000000000000000000000)"
+ },
+ {
+  "id": "ctor",
+  "says": "the constructor disables initialization",
+  "status": "ok",
+  "found": "contracts/FeeCampaign.sol lines 38-38: _disableInitializers();"
+ },
+ {
+  "id": "only-grant",
+  "says": "the admin role is granted inside initialize",
+  "status": "ok",
+  "found": "contracts/FeeCampaign.sol lines 47-47: _grantRole(DEFAULT_ADMIN_ROLE, _msgSender());"
+ },
+ {
+  "id": "ecdsa-zero",
+  "says": "recover rejects a zero signer, so it never equals an unset adminVerifier",
+  "status": "ok",
+  "found": "@openzeppelin/contracts/utils/cryptography/ECDSA.sol lines 140-140: if (signer == address(0)) {"
+ },
+ {
+  "id": "no-1271",
+  "says": "no ERC-1271 selector in the code",
+  "status": "ok",
+  "found": "absent in 9,027 bytes"
+ },
+ {
+  "id": "proxy-impl",
+  "says": "the proxy runs this code",
+  "status": "ok",
+  "found": "0x000000000000000000000000e8a9d2704dac0c11fcc96372d4f6a3f79e6917db"
+ },
+ {
+  "id": "proxy-verifier",
+  "says": "the proxy has its own adminVerifier set",
+  "status": "ok",
+  "found": "0x0000000000000000000000003c9c16022f210d28a72e9fdf4ee8e2a4281b148a"
+ },
+ {
+  "id": "proxy-code",
+  "says": "the proxy is a deployed contract",
+  "status": "ok",
+  "found": "contract, 708 bytes"
+ }
+]

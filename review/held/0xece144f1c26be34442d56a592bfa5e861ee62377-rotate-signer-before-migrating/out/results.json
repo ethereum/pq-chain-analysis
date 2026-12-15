@@ -1,0 +1,74 @@
+[
+ {
+  "id": "disabled-src",
+  "says": "the constructor disables initializers at this address",
+  "status": "ok",
+  "found": "contracts/on-ramp/SecuritizeOnRamp.sol lines 55-55: _disableInitializers();"
+ },
+ {
+  "id": "init-slot",
+  "says": "the initializer version is type(uint64).max: initialize can never run here",
+  "status": "ok",
+  "found": "0x000000000000000000000000000000000000000000000000ffffffffffffffff"
+ },
+ {
+  "id": "init-only-proxy",
+  "says": "initialize runs only once and only through a proxy",
+  "status": "ok",
+  "found": "contracts/on-ramp/SecuritizeOnRamp.sol lines 64-64: ) public virtual override initializer onlyProxy {"
+ },
+ {
+  "id": "dstoken-set",
+  "says": "dsToken is set in initialize",
+  "status": "ok",
+  "found": "contracts/on-ramp/SecuritizeOnRamp.sol lines 67-67: dsToken = IDSServiceConsumer(_dsToken);"
+ },
+ {
+  "id": "dstoken-zero",
+  "says": "dsToken is unset at this address",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000"
+ },
+ {
+  "id": "zero-no-code",
+  "says": "a call to dsToken at address zero reverts: it has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "recover",
+  "says": "the signed path recovers the signer with ECDSA",
+  "status": "ok",
+  "found": "contracts/on-ramp/SecuritizeOnRamp.sol lines 167-167: address signer = ECDSA.recover(digest, signature);"
+ },
+ {
+  "id": "trust-call",
+  "says": "the signer's role is looked up through dsToken right after the recovery",
+  "status": "ok",
+  "found": "contracts/on-ramp/SecuritizeOnRamp.sol lines 170-170: IDSTrustService trustService = IDSTrustService(dsToken.getDSService(dsToken.TRUST_SERVICE()));"
+ },
+ {
+  "id": "eth",
+  "says": "the address holds no ETH",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "p368-impl",
+  "says": "this SecuritizeOnRamp proxy runs another implementation",
+  "status": "ok",
+  "found": "0x00000000000000000000000017f8735dcc157795ec2e2b3a0974ab5a0827cebe"
+ },
+ {
+  "id": "pc793-impl",
+  "says": "this SecuritizeOnRamp proxy runs another implementation",
+  "status": "ok",
+  "found": "0x000000000000000000000000e179bbe57979434e6fe2c62f948a980862f03171"
+ },
+ {
+  "id": "p533-impl",
+  "says": "the ExternalAssetProviderOnRamp proxy runs another implementation",
+  "status": "ok",
+  "found": "0x000000000000000000000000fa2f80b6284efab99d14027a7b16a70e42b0433a"
+ }
+]

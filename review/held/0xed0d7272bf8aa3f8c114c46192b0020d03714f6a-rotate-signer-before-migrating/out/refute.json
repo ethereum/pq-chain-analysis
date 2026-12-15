@@ -1,0 +1,283 @@
+{
+ "cold_read": {
+  "what_is_wrong": "Mints need an ECDSA signature by the owner key; if the owner account gets real code, no mint verifies",
+  "how_bad": "Informational: only a migration by the owner breaks it, and only minting stops",
+  "whose_money": "None held ($0); the collection's minting service",
+  "what_can_the_team_do": "Have the owner transfer ownership to a key that keeps signing before migrating"
+ },
+ "parts": [
+  {
+   "part": "what-1",
+   "holds": true,
+   "why": "SandStorm extends ERC1155 (l.846); mint (l.893-899) is external, any caller, and verifySign (l.888-891) checks an ECDSA signature by the stored owner over this, caller, uri, nonce",
+   "checks": [
+    "r-ecdsa",
+    "r-mint"
+   ]
+  },
+  {
+   "part": "what-2",
+   "holds": true,
+   "why": "ecrecover is the only check and compares with owner; under the change it returns nothing for a code account, so the require fails for every mint; a 7702 delegation still recovers",
+   "checks": [
+    "r-ecdsa",
+    "r-no-1271",
+    "r-mint"
+   ]
+  },
+  {
+   "part": "what-3",
+   "holds": true,
+   "why": "storage layout: ERC165 slot 0, ERC1155 slots 1-10, newItemId slot 11 = 0x43 = 67, owner slot 12 matches owner(); mint is the only caller of _mint and increments after minting, so ids 1-66 exist",
+   "checks": [
+    "r-next-id",
+    "r-owner-slot"
+   ]
+  },
+  {
+   "part": "evidence-1",
+   "holds": true,
+   "why": "line 890 and mint lines 893-899; _mintBatch is never called, so no other mint path",
+   "checks": [
+    "r-ecdsa",
+    "r-mint"
+   ]
+  },
+  {
+   "part": "evidence-2",
+   "holds": true,
+   "why": "owner() and slot 12 give the EOA, empty code, nonce 15; transferOwnership l.873-878 is onlyOwner via msg.sender",
+   "checks": [
+    "r-owner-slot",
+    "r-owner-code",
+    "r-owner-nonce",
+    "r-rotate"
+   ]
+  },
+  {
+   "part": "title",
+   "holds": true,
+   "why": "minting is the only signed path and stops when the owner has code",
+   "checks": [
+    "r-ecdsa",
+    "r-mint"
+   ]
+  },
+  {
+   "part": "justification",
+   "holds": true,
+   "why": "breaks only if the owner migrates; the owner can hand over ownership first",
+   "checks": [
+    "r-rotate",
+    "r-owner-nonce"
+   ]
+  },
+  {
+   "part": "severity",
+   "holds": true,
+   "why": "nothing fails with nobody migrating (gas forwarded in full, path open, holds $0), so INFORMATIONAL notice",
+   "checks": [
+    "r-pragma",
+    "r-path-open"
+   ]
+  },
+  {
+   "part": "pattern",
+   "holds": true,
+   "why": "PQ-17: one stored signing key replaceable by its holder",
+   "checks": [
+    "r-rotate",
+    "r-ecdsa"
+   ]
+  },
+  {
+   "part": "action",
+   "holds": true,
+   "why": "transferOwnership by the live owner EOA to a non-zero key that keeps signing restores minting",
+   "checks": [
+    "r-rotate",
+    "r-owner-code",
+    "r-owner-nonce"
+   ]
+  },
+  {
+   "part": "whose",
+   "holds": true,
+   "why": "value_usd is 0 (dossier facts), so whose may stay empty",
+   "checks": []
+  }
+ ],
+ "attempts": {
+  "erc1271": {
+   "result": "tried-holds",
+   "note": "no isValidSignature selector and verifySign has a single ecrecover comparison",
+   "checks": [
+    "r-no-1271",
+    "r-ecdsa"
+   ]
+  },
+  "unused-implementation": {
+   "result": "does-not-apply",
+   "note": "not a proxy or clone target (dossier facts, implementation null); the address itself was used: 66 ids minted"
+  },
+  "key-state": {
+   "result": "tried-holds",
+   "note": "the checked key is the stored owner, an EOA with no code and nonce 15",
+   "checks": [
+    "r-owner-slot",
+    "r-owner-code",
+    "r-owner-nonce"
+   ]
+  },
+  "setter": {
+   "result": "tried-holds",
+   "note": "transferOwnership writes owner and only needs msg.sender == owner, a live EOA",
+   "checks": [
+    "r-rotate",
+    "r-owner-nonce"
+   ]
+  },
+  "path-closed": {
+   "result": "tried-holds",
+   "note": "a fresh-nonce mint at the block reaches the signature check; no pause or cap",
+   "checks": [
+    "r-path-open"
+   ]
+  },
+  "direct-path": {
+   "result": "tried-holds",
+   "note": "mint is the only caller of _mint; no owner-only or signature-free mint",
+   "checks": [
+    "r-mint"
+   ]
+  },
+  "rechecked-later": {
+   "result": "tried-holds",
+   "note": "a signature is used once at mint time and burnt by nonce; no later on-chain recheck of a held signature",
+   "checks": [
+    "r-mint"
+   ]
+  },
+  "taken-back": {
+   "result": "does-not-apply",
+   "note": "the card is a notice, not a rated PQ-15 finding"
+  },
+  "wrong-code": {
+   "result": "tried-holds",
+   "note": "verified source matches on-chain layout: slots 11 and 12 hold newItemId and owner as the source orders them",
+   "checks": [
+    "r-owner-slot",
+    "r-next-id"
+   ]
+  },
+  "value-whose": {
+   "result": "tried-holds",
+   "note": "$0 held (dossier facts: 0 ETH, 0 tokens); no copies; whose empty is allowed at 0",
+   "checks": [
+    "r-path-open"
+   ]
+  },
+  "children": {
+   "result": "tried-holds",
+   "note": "SandStorm deploys and calls no other contract for the signature; verification is inline at line 890",
+   "checks": [
+    "r-ecdsa"
+   ]
+  },
+  "gas": {
+   "result": "does-not-apply",
+   "note": "not a gas finding"
+  },
+  "breaks-by-itself": {
+   "result": "tried-holds",
+   "note": "solc 0.8 built-in ecrecover forwards all gas, and the owner has no code, so nothing fails without a migration",
+   "checks": [
+    "r-pragma",
+    "r-owner-code"
+   ]
+  }
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {
+   "id": "r-ecdsa",
+   "source": "0xed0d7272bf8aa3f8c114c46192b0020d03714f6a",
+   "file": "SandStorm.sol",
+   "line": 890,
+   "has": "require(owner == ecrecover(",
+   "says": "the recovered address must equal the stored owner; no other signer branch"
+  },
+  {
+   "id": "r-mint",
+   "source": "0xed0d7272bf8aa3f8c114c46192b0020d03714f6a",
+   "file": "SandStorm.sol",
+   "lines": [
+    893,
+    899
+   ],
+   "has": "verifySign(uri, _msgSender(), sign);",
+   "says": "mint, external with no other guard than a fresh nonce, always calls verifySign"
+  },
+  {
+   "id": "r-rotate",
+   "source": "0xed0d7272bf8aa3f8c114c46192b0020d03714f6a",
+   "file": "SandStorm.sol",
+   "lines": [
+    873,
+    878
+   ],
+   "has": "owner = newOwner;",
+   "says": "transferOwnership, gated only by msg.sender == owner, writes the new owner"
+  },
+  {
+   "id": "r-no-1271",
+   "bytecode": "0xed0d7272bf8aa3f8c114c46192b0020d03714f6a",
+   "has": "1626ba7e",
+   "absent": true,
+   "says": "no ERC-1271 isValidSignature selector in the code"
+  },
+  {
+   "id": "r-owner-slot",
+   "storage": "0xed0d7272bf8aa3f8c114c46192b0020d03714f6a",
+   "slot": 12,
+   "is": "0x00000000000000000000000025a40857ceddf982d419a3b15615206d8ebb3bbc",
+   "says": "slot 12 (owner) holds the EOA the signature is compared with"
+  },
+  {
+   "id": "r-owner-code",
+   "code": "0x25a40857ceddf982d419a3b15615206d8ebb3bbc",
+   "is": "empty",
+   "says": "the owner has no code at the block"
+  },
+  {
+   "id": "r-owner-nonce",
+   "nonce": "0x25a40857ceddf982d419a3b15615206d8ebb3bbc",
+   "is": 15,
+   "says": "the owner key has sent transactions, so it is live"
+  },
+  {
+   "id": "r-next-id",
+   "storage": "0xed0d7272bf8aa3f8c114c46192b0020d03714f6a",
+   "slot": 11,
+   "is": "0x0000000000000000000000000000000000000000000000000000000000000043",
+   "says": "newItemId is 67: ids 1-66 minted"
+  },
+  {
+   "id": "r-path-open",
+   "call": "0xed0d7272bf8aa3f8c114c46192b0020d03714f6a",
+   "data": "0xc3c7945500000000000000000000000000000000000000000000000000000000000000e000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001b00000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000e5f4c8f74300000000000000000000000000000000000000000000000000000000000000017800000000000000000000000000000000000000000000000000000000000000",
+   "from": "0x1111111111111111111111111111111111111111",
+   "reverts_with": "Owner sign verification failed",
+   "says": "a fresh-nonce mint reaches the owner signature check; nothing else closes the path"
+  },
+  {
+   "id": "r-pragma",
+   "source": "0xed0d7272bf8aa3f8c114c46192b0020d03714f6a",
+   "file": "SandStorm.sol",
+   "line": 2,
+   "has": "pragma solidity ^0.8.4;",
+   "says": "built-in ecrecover of solc 0.8 forwards all remaining gas, so the 6,100-gas price does not break it"
+  }
+ ]
+}

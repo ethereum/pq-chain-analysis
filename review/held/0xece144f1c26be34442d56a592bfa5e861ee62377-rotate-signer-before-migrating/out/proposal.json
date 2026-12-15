@@ -1,0 +1,97 @@
+{
+ "verdict": "not-affected",
+ "disproof": {
+  "text": "This address is uninitialized SecuritizeOnRamp implementation code. Its constructor disables initializers (line 55; the version slot reads type(uint64).max) and initialize is also onlyProxy (line 64), so dsToken, set only there (line 67), is zero at block 26438999. executePreApprovedTransaction asks dsToken for the trust service right after the recovery (line 170), and address zero has no code, so the signed path reverts here for every signer; the address holds no ETH. The code is not in use on its own. EIP-1967 slot reads of the SecuritizeOnRamp proxies with cards (0x368e7478ff8c88c9002c32e1f576fabe2e9ddf7b, 0xc793b33120e5b74b601b00af8fe2d30167ceb923) and of the ExternalAssetProviderOnRamp proxy 0x533ed3be7ce9d4b1304bb0525e021f9d881249e7 show other implementations; which proxy, if any, runs this code is an open question.",
+  "checks": [
+   "disabled-src",
+   "init-slot",
+   "init-only-proxy",
+   "dstoken-set",
+   "dstoken-zero",
+   "zero-no-code",
+   "recover",
+   "trust-call",
+   "eth",
+   "p368-impl",
+   "pc793-impl",
+   "p533-impl"
+  ]
+ },
+ "questions": [
+  "Which proxy, if any, has 0xece144f1c26be34442d56a592bfa5e861ee62377 as its implementation at block 26438999 (Upgraded(address) logs naming it as topic 1), and which other address runs the same code (the row counts 2 copies)? No proxy known to the registry points here; each one found is a row of its own."
+ ],
+ "results": [
+  {
+   "id": "disabled-src",
+   "says": "the constructor disables initializers at this address",
+   "status": "ok",
+   "found": "contracts/on-ramp/SecuritizeOnRamp.sol lines 55-55: _disableInitializers();"
+  },
+  {
+   "id": "init-slot",
+   "says": "the initializer version is type(uint64).max: initialize can never run here",
+   "status": "ok",
+   "found": "0x000000000000000000000000000000000000000000000000ffffffffffffffff"
+  },
+  {
+   "id": "init-only-proxy",
+   "says": "initialize runs only once and only through a proxy",
+   "status": "ok",
+   "found": "contracts/on-ramp/SecuritizeOnRamp.sol lines 64-64: ) public virtual override initializer onlyProxy {"
+  },
+  {
+   "id": "dstoken-set",
+   "says": "dsToken is set in initialize",
+   "status": "ok",
+   "found": "contracts/on-ramp/SecuritizeOnRamp.sol lines 67-67: dsToken = IDSServiceConsumer(_dsToken);"
+  },
+  {
+   "id": "dstoken-zero",
+   "says": "dsToken is unset at this address",
+   "status": "ok",
+   "found": "0x0000000000000000000000000000000000000000"
+  },
+  {
+   "id": "zero-no-code",
+   "says": "a call to dsToken at address zero reverts: it has no code",
+   "status": "ok",
+   "found": "empty, 0 bytes"
+  },
+  {
+   "id": "recover",
+   "says": "the signed path recovers the signer with ECDSA",
+   "status": "ok",
+   "found": "contracts/on-ramp/SecuritizeOnRamp.sol lines 167-167: address signer = ECDSA.recover(digest, signature);"
+  },
+  {
+   "id": "trust-call",
+   "says": "the signer's role is looked up through dsToken right after the recovery",
+   "status": "ok",
+   "found": "contracts/on-ramp/SecuritizeOnRamp.sol lines 170-170: IDSTrustService trustService = IDSTrustService(dsToken.getDSService(dsToken.TRUST_SERVICE()));"
+  },
+  {
+   "id": "eth",
+   "says": "the address holds no ETH",
+   "status": "ok",
+   "found": "0"
+  },
+  {
+   "id": "p368-impl",
+   "says": "this SecuritizeOnRamp proxy runs another implementation",
+   "status": "ok",
+   "found": "0x00000000000000000000000017f8735dcc157795ec2e2b3a0974ab5a0827cebe"
+  },
+  {
+   "id": "pc793-impl",
+   "says": "this SecuritizeOnRamp proxy runs another implementation",
+   "status": "ok",
+   "found": "0x000000000000000000000000e179bbe57979434e6fe2c62f948a980862f03171"
+  },
+  {
+   "id": "p533-impl",
+   "says": "the ExternalAssetProviderOnRamp proxy runs another implementation",
+   "status": "ok",
+   "found": "0x000000000000000000000000fa2f80b6284efab99d14027a7b16a70e42b0433a"
+  }
+ ]
+}

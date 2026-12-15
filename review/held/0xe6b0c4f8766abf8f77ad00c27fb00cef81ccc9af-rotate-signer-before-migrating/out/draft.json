@@ -1,0 +1,128 @@
+{
+ "verdict": "not-affected",
+ "disproof": {
+  "text": "This address is the locked implementation of ShortDurationYieldCoin, not a token in use: its constructor ran the initializer, so initialize reverts as already initialized, and owner() is the zero address. The signed withdraw/withdrawTo requires the recovered signer to equal owner() and rejects a zero recovery, so no signature can ever pass at this address. Its other signed function, permit, approves nothing here because no tokens exist. Nobody can set an owner: transferOwnership is onlyOwner, and upgradeTo/upgradeToAndCall are onlyProxy and revert on the implementation itself. It holds no ETH and has no token supply. It is a retired implementation: the USYC proxy 0x136471a3 upgraded to it at block 22976690 and at block 26438999 points to another implementation (EIP-1967 slot read).",
+  "checks": [
+   "owner",
+   "init",
+   "initslot",
+   "sig",
+   "ctor",
+   "xfer",
+   "onlyproxy",
+   "supply",
+   "eth",
+   "usyc",
+   "permit-src",
+   "permit-sel"
+  ]
+ },
+ "questions": [],
+ "ruled_out": [
+  "The ERC-2612 permit in the token base contract compares the recovered address with the holder; that is a different root issue, and at this address there are no balances (totalSupply 0)."
+ ],
+ "checks": [
+  {
+   "id": "owner",
+   "call": "0xe6b0c4f8766abf8f77ad00c27fb00cef81ccc9af",
+   "fn": "owner()(address)",
+   "args": [],
+   "is": "0x0000000000000000000000000000000000000000",
+   "says": "the implementation has no owner"
+  },
+  {
+   "id": "init",
+   "call": "0xe6b0c4f8766abf8f77ad00c27fb00cef81ccc9af",
+   "fn": "initialize(string,string,uint8,address,address,address,address)",
+   "args": [
+    "a",
+    "b",
+    6,
+    "0x0000000000000000000000000000000000000001",
+    "0x0000000000000000000000000000000000000001",
+    "0x0000000000000000000000000000000000000001",
+    "0x0000000000000000000000000000000000000001"
+   ],
+   "reverts_with": "Initializable: contract is already initialized",
+   "says": "nobody can initialize the implementation and set an owner"
+  },
+  {
+   "id": "initslot",
+   "storage": "0xe6b0c4f8766abf8f77ad00c27fb00cef81ccc9af",
+   "slot": "0x6",
+   "is": "0x0000000000000000000000000000000000000000000000000000000000000001",
+   "says": "the Initializable flag is set"
+  },
+  {
+   "id": "ctor",
+   "source": "0xe6b0c4f8766abf8f77ad00c27fb00cef81ccc9af",
+   "file": "src/core/coins/ShortDurationYieldCoin.sol",
+   "line": 119,
+   "has": "constructor(address _authority) ERC20() initializer {",
+   "says": "the constructor locks the implementation's initializer"
+  },
+  {
+   "id": "sig",
+   "source": "0xe6b0c4f8766abf8f77ad00c27fb00cef81ccc9af",
+   "file": "src/core/coins/ShortDurationYieldCoin.sol",
+   "line": 455,
+   "has": "if (recoveredAddress == address(0) || recoveredAddress != owner()) revert InvalidSignature();",
+   "says": "a withdrawal signature must recover to owner() and never to zero"
+  },
+  {
+   "id": "xfer",
+   "source": "0xe6b0c4f8766abf8f77ad00c27fb00cef81ccc9af",
+   "file": "lib/openzeppelin-contracts-upgradeable/contracts/access/OwnableUpgradeable.sol",
+   "line": 74,
+   "has": "function transferOwnership(address newOwner) public virtual onlyOwner {",
+   "says": "only the owner can name a new owner"
+  },
+  {
+   "id": "onlyproxy",
+   "source": "0xe6b0c4f8766abf8f77ad00c27fb00cef81ccc9af",
+   "file": "lib/openzeppelin-contracts/contracts/proxy/utils/UUPSUpgradeable.sol",
+   "line": 33,
+   "has": "require(address(this) != __self, \"Function must be called through delegatecall\");",
+   "says": "upgrades revert when called on the implementation itself"
+  },
+  {
+   "id": "supply",
+   "call": "0xe6b0c4f8766abf8f77ad00c27fb00cef81ccc9af",
+   "fn": "totalSupply()(uint256)",
+   "args": [],
+   "is": "0",
+   "says": "no tokens exist at this address"
+  },
+  {
+   "id": "eth",
+   "call": "0xcA11bde05977b3631167028862bE2a173976CA11",
+   "fn": "getEthBalance(address)(uint256)",
+   "args": [
+    "0xe6b0c4f8766abf8f77ad00c27fb00cef81ccc9af"
+   ],
+   "is": "0",
+   "says": "the address holds no ETH"
+  },
+  {
+   "id": "usyc",
+   "storage": "0x136471a34f6ef19fe571effc1ca711fdb8e49f2b",
+   "slot": "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc",
+   "is": "0x000000000000000000000000bf0f2f3aad6b99893d80c550fbacec915545eb92",
+   "says": "the USYC proxy runs another implementation, not this one"
+  },
+  {
+   "id": "permit-src",
+   "source": "0xe6b0c4f8766abf8f77ad00c27fb00cef81ccc9af",
+   "file": "src/core/coins/ERC20.sol",
+   "line": 124,
+   "has": "function permit(address owner, address spender, uint256 value, uint256 deadline, uint8 v, bytes32 r, bytes32 s)",
+   "says": "the token code defines permit, a signed function"
+  },
+  {
+   "id": "permit-sel",
+   "selector": "0xe6b0c4f8766abf8f77ad00c27fb00cef81ccc9af",
+   "fn": "permit(address,address,uint256,uint256,uint8,bytes32,bytes32)",
+   "says": "permit is in the runtime code at this address"
+  }
+ ]
+}

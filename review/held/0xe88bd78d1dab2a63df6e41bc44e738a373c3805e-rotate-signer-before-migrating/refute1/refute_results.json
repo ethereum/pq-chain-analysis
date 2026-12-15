@@ -1,0 +1,86 @@
+[
+ {
+  "id": "cmp",
+  "says": "the mint requires the recovered address to equal whitelistSigner",
+  "status": "ok",
+  "found": "ETHWalkersMiamiFriendsMint.sol lines 45-46: address claimSigner = ECDSA.recover(digest, signature); require(claimSigner == whitelistSigner, \"Invalid Message Signer."
+ },
+ {
+  "id": "slot3",
+  "says": "slot 3 holds the placeholder signer and the sale flag off",
+  "status": "ok",
+  "found": "0x0000000000000000000000cccccccccccccccccccccccccccccccccccccccc00"
+ },
+ {
+  "id": "owner-fns",
+  "says": "the only owner functions of the contract flip the sale and pause",
+  "status": "ok",
+  "found": "ETHWalkersMiamiFriendsMint.sol lines 52-59: function flipContractSaleState() public onlyOwner { friendsMintLive = !friendsMintLive; } function setPaused(bool _pause"
+ },
+ {
+  "id": "no-setwl",
+  "says": "the sister token's signer setter is not here",
+  "status": "ok",
+  "found": "0xd4e994a1 absent"
+ },
+ {
+  "id": "no-setwhitelist",
+  "says": "no setWhitelistSigner",
+  "status": "ok",
+  "found": "0xd3381438 absent"
+ },
+ {
+  "id": "no-setsigner",
+  "says": "no setSigner",
+  "status": "ok",
+  "found": "0x6c19e783 absent"
+ },
+ {
+  "id": "eip1967",
+  "says": "not an EIP-1967 proxy",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "cccc-nonce",
+  "says": "the placeholder address has never sent a transaction",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "cccc-code",
+  "says": "the placeholder address has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "owner",
+  "says": "the owner is a live address, whose powers are only the sale flag, pause and ownership",
+  "status": "ok",
+  "found": "0xf5616caba2d9f71c0fe46e6523470cc2f7506148"
+ },
+ {
+  "id": "ewalk",
+  "says": "the only called contract is the fixed ETHWalkersMiami token",
+  "status": "ok",
+  "found": "0x000000000000000000000000d56814b97396c658373a8032c5572957d123a49e"
+ },
+ {
+  "id": "forced",
+  "says": "with the sale forced open, another key's valid signature is refused at the signer comparison",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted: Invalid Message Signer.', 'data': '0x08c379a00000000000000000000000000000000000000000000000000000000000000)"
+ },
+ {
+  "id": "live",
+  "says": "the signed mint is off",
+  "status": "ok",
+  "found": "False"
+ },
+ {
+  "id": "eth",
+  "says": "the address holds no ETH",
+  "status": "ok",
+  "found": "0"
+ }
+]

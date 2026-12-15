@@ -1,0 +1,56 @@
+[
+ {
+  "id": "init",
+  "says": "the Initializable flag in slot 0 is unset: __Bridge_init never ran at this address",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "owner",
+  "says": "the owner of this address is the zero address",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000"
+ },
+ {
+  "id": "signers",
+  "says": "getSigners() returns an empty list: the stored signer set at this address is empty",
+  "status": "ok",
+  "found": "0x00000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "threshold",
+  "says": "the signature threshold at this address was never set",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "self",
+  "says": "the runtime code embeds its own address, the UUPS marker of code meant to run behind a proxy",
+  "status": "ok",
+  "found": "present in 15,670 bytes"
+ },
+ {
+  "id": "uups",
+  "says": "Bridge is a UUPS implementation whose setup runs through the initializer __Bridge_init",
+  "status": "ok",
+  "found": "contracts/bridge/Bridge.sol lines 16-33: contract Bridge is IBridge, UUPSUpgradeable, Signers, Hashes, ERC20Handler, ERC721Handler, ERC1155Handler, NativeHandler"
+ },
+ {
+  "id": "notproxy",
+  "says": "the address is not itself a proxy: its EIP-1967 implementation slot is empty",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "recover",
+  "says": "withdrawals recover ECDSA signers and compare them with the stored signer set",
+  "status": "ok",
+  "found": "contracts/utils/Signers.sol lines 42-50: function _checkSignatures(bytes32 signHash_, bytes[] calldata signatures_) internal view { address[] memory signers_ = n"
+ },
+ {
+  "id": "eth",
+  "says": "the address holds no ETH",
+  "status": "ok",
+  "found": "0"
+ }
+]

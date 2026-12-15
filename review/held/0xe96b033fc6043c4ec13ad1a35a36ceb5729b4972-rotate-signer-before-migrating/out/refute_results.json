@@ -1,0 +1,56 @@
+[
+ {
+  "id": "no-1271",
+  "says": "the ERC-1271 selector is not in the runtime code",
+  "status": "ok",
+  "found": "absent in 8,094 bytes"
+ },
+ {
+  "id": "no-withdraw",
+  "says": "there is no withdraw() function",
+  "status": "ok",
+  "found": "0x3ccfd60b absent"
+ },
+ {
+  "id": "setsigner",
+  "says": "setSigner is onlyOwner and claim compares the recovered address with the stored signer",
+  "status": "ok",
+  "found": "contracts/MERewards/MERewards.sol lines 34-40: function setSigner(address payable _signer) external onlyOwner { signer = _signer; } function claim(Voucher calldata vou"
+ },
+ {
+  "id": "ecdsa-zero",
+  "says": "an empty ecrecover result is an invalid signature, so recover reverts",
+  "status": "ok",
+  "found": "@openzeppelin/contracts/utils/cryptography/ECDSA.sol lines 171-172: address signer = ecrecover(hash, v, r, s); if (signer == address(0)) {"
+ },
+ {
+  "id": "non-contract",
+  "says": "a token transfer to the zero token address reverts",
+  "status": "ok",
+  "found": "@openzeppelin/contracts/utils/Address.sol lines 135-135: require(isContract(target), \"Address: call to non-contract\");"
+ },
+ {
+  "id": "token-unset",
+  "says": "no reward token is set",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000"
+ },
+ {
+  "id": "signer-code",
+  "says": "the signer account has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "owner-eoa",
+  "says": "the owner is an EOA",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "eth-zero",
+  "says": "the contract holds no ETH",
+  "status": "ok",
+  "found": "0"
+ }
+]

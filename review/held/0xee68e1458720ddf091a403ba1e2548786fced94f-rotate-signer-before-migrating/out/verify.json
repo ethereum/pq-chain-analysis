@@ -1,0 +1,12 @@
+{
+ "verdict": "accept",
+ "class": "",
+ "reason": "claim (Bread.sol:30-42) mints only if ECDSA.recover matches stored signer (line 51, no ERC-1271); owner-only setSigner (26-28) replaces it; slots 5/6 show claiming open, signer set",
+ "notes": [
+  "Signer nonce 0 in the notes has no check of its own; the node returns 0 at block 26438999.",
+  "Owner can also mint via setAllowedMinter/mint, but that does not replace users' voucher claims (PQ-17 service-stop rule)."
+ ],
+ "claims": "6cfe4252df5c5ba987bb179a8477dd72c9f2145979fea8caa955f9d0df3b6253",
+ "model": "another model, from --prepare",
+ "at": "2026-12-15T08:27:43Z"
+}

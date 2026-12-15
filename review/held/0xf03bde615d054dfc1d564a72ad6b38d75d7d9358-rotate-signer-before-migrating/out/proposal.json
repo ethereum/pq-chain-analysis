@@ -1,0 +1,68 @@
+{
+ "verdict": "not-affected",
+ "disproof": {
+  "text": "This address is PropsERC721AClaim implementation code that was never initialized: its initializer flag is 0, it has no admin, its maximum supply is 0 and its signer is unset (zero). The signed mint paths compare the recovered address with that zero signer, and ECDSA recovery reverts on a zero result, so no signature is accepted here and no key holder can lose anything by migrating. No proxy or clone running this code was found (no EIP-1967 slot here, no copies in the study's tables); proxies that use it would be rows of their own.",
+  "checks": [
+   "sv",
+   "init",
+   "admins",
+   "maxsupply",
+   "cmp",
+   "set",
+   "zero"
+  ]
+ },
+ "questions": [
+  "Which proxies or EIP-1167 clones run this implementation (Props deployments)? None could be found without a wide log or code scan; each one in use would be its own row."
+ ],
+ "results": [
+  {
+   "id": "sv",
+   "says": "the signer the signed paths compare with is unset",
+   "status": "ok",
+   "found": "0x0000000000000000000000000000000000000000"
+  },
+  {
+   "id": "init",
+   "says": "the Initializable flag (slot 0) is 0: initialize was never called at this address",
+   "status": "ok",
+   "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+  },
+  {
+   "id": "admins",
+   "says": "no account holds the default admin role",
+   "status": "ok",
+   "found": "0"
+  },
+  {
+   "id": "maxsupply",
+   "says": "the maximum supply was never set, so no mint can pass here",
+   "status": "ok",
+   "found": "0"
+  },
+  {
+   "id": "cmp",
+   "says": "the recovered address must equal the stored signer",
+   "status": "ok",
+   "found": "contracts/adhoc/PropsERC721AClaim/PropsERC721AClaim.sol lines 384-384: if (recoveredAddress != signatureVerifier) revert InvalidSignature();"
+  },
+  {
+   "id": "set",
+   "says": "the signer is set by initialize",
+   "status": "ok",
+   "found": "contracts/adhoc/PropsERC721AClaim/PropsERC721AClaim.sol lines 130-130: signatureVerifier = args._sigVerifier;"
+  },
+  {
+   "id": "zero",
+   "says": "a recovery that yields zero is an error, which recover turns into a revert",
+   "status": "ok",
+   "found": "@openzeppelin/contracts-upgradeable/utils/cryptography/ECDSAUpgradeable.sol lines 140-141: if (signer == address(0)) { return (address(0), RecoverError.InvalidSignature);"
+  },
+  {
+   "id": "eth",
+   "says": "the address holds no ETH",
+   "status": "ok",
+   "found": "0"
+  }
+ ]
+}

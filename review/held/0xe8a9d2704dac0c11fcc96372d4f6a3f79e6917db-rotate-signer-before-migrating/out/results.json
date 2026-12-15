@@ -1,0 +1,50 @@
+[
+ {
+  "id": "disabled",
+  "says": "the implementation's initializers are disabled for good (_initialized is 255)",
+  "status": "ok",
+  "found": "0x00000000000000000000000000000000000000000000000000000000000000ff"
+ },
+ {
+  "id": "ctor",
+  "says": "the constructor disables initialization of the implementation itself",
+  "status": "ok",
+  "found": "contracts/FeeCampaign.sol lines 38-38: _disableInitializers();"
+ },
+ {
+  "id": "init-reverts",
+  "says": "nobody can initialize the implementation, so nobody can set its signer or take its admin role",
+  "status": "ok",
+  "found": "reverted (eth_call: {'data': '0x08c379a00000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000002e49)"
+ },
+ {
+  "id": "verifier-unset",
+  "says": "adminVerifier (slot 301) is unset at the implementation",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "cmp",
+  "says": "the signed deposit compares the recovered address with the stored adminVerifier",
+  "status": "ok",
+  "found": "contracts/FeeCampaign.sol lines 114-114: return recoverAdmin == adminVerifier;"
+ },
+ {
+  "id": "proxy-impl",
+  "says": "the proxy 0xec7f\u2026a332 runs this code through its EIP-1967 implementation slot",
+  "status": "ok",
+  "found": "0x000000000000000000000000e8a9d2704dac0c11fcc96372d4f6a3f79e6917db"
+ },
+ {
+  "id": "proxy-init",
+  "says": "the proxy is initialized",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000001"
+ },
+ {
+  "id": "proxy-verifier",
+  "says": "the proxy has its own adminVerifier set, so the code is in use there",
+  "status": "ok",
+  "found": "0x0000000000000000000000003c9c16022f210d28a72e9fdf4ee8e2a4281b148a"
+ }
+]

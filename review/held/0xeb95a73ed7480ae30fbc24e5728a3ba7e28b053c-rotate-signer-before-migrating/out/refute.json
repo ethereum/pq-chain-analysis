@@ -1,0 +1,49 @@
+{
+ "cold_read": {
+  "what_is_wrong": "The NFT's open whitelist mint accepts a minter only with an ECDSA signature from one stored signing key; if that key's account takes real code, whitelist mints fail until the owner replaces the key.",
+  "how_bad": "INFORMATIONAL notice: nothing breaks unless the key holder moves its account to code, and the owner can set a new key first.",
+  "whose_money": "None held ($0); what is at stake is whitelisted users' ability to mint.",
+  "what_can_the_team_do": "The owner calls setSigningAddress with a new key before the current key's account takes real code."
+ },
+ "parts": [
+  {"part": "what-1", "holds": true, "why": "hannah_grey.sol line 47: whitelistMint is gated by requiresWhitelist and requireActiveWhitelist; EIP712Common.sol 121-135 recovers with ECDSA and compares to signingKey; whitelistIsActive true, totalSupply 22, MAX_SUPPLY 500, MAX_PER_WALLET 1 at the block so the path is open; no burn is exposed so totalSupply equals minted", "checks": ["wl-guard", "per-wallet", "owner-slot"]},
+  {"part": "what-2", "holds": true, "why": "recover returns the account's address only while it has no code (a 7702 delegation still recovers); then recoveredAddress != signingKey reverts; setSigningAddress (onlyOwner, lines 79-81) replaces the key; owner is a codeless account with nonce 16", "checks": ["no-1271", "owner-live"]},
+  {"part": "evidence-1", "holds": true, "why": "EIP712Common.sol lines 132-133 recover and compare to signingKey", "checks": []},
+  {"part": "evidence-2", "holds": true, "why": "setSigningAddress is onlyOwner; owner() is 0xb779..., code empty, nonce 16 (live)", "checks": ["owner-live"]},
+  {"part": "title", "holds": true, "why": "Whitelist mint is the only signed path and it stops if the key's account takes code", "checks": []},
+  {"part": "justification", "holds": true, "why": "Nothing fails with nobody migrating (ecrecover forwards all gas, no fixed gas); the live owner can rotate the key", "checks": ["owner-live"]},
+  {"part": "severity", "holds": true, "why": "PQ-17 is a migration notice: INFORMATIONAL", "checks": []},
+  {"part": "pattern", "holds": true, "why": "One stored, owner-replaceable signer key: PQ-17", "checks": []},
+  {"part": "action", "holds": true, "why": "setSigningAddress(address) onlyOwner sets signingKey; owner is live", "checks": ["owner-live"]},
+  {"part": "whose", "holds": true, "why": "value is $0 so whose may stay empty; the contract takes no ETH in whitelistMint (not payable)", "checks": []}
+ ],
+ "attempts": {
+  "erc1271": {"result": "tried-holds", "note": "No isValidSignature selector in the runtime code; the only verification is ECDSA recover compared to signingKey", "checks": ["no-1271"]},
+  "unused-implementation": {"result": "does-not-apply", "note": "Not a proxy or clone (no DELEGATECALL, EIP-1967 slots empty); the address itself has state: 22 tokens minted and whitelist active"},
+  "key-state": {"result": "tried-holds", "note": "Slot 9 is signingKey by layout (ERC721A uses slots 0-7, slot 8 packs _owner and the two Toggleable bools, signingKey cannot fit so takes slot 9); slot 8 holds the owner as expected; key 0xd05f... has no code and nonce 10", "checks": ["owner-slot", "key-live"]},
+  "setter": {"result": "tried-holds", "note": "setSigningAddress (EIP712Common.sol 79-81) assigns signingKey, onlyOwner; owner is a live codeless account", "checks": ["owner-live"]},
+  "path-closed": {"result": "tried-holds", "note": "whitelistIsActive true, 22 < 500 minted, MAX_PER_WALLET 1 so a new wallet can mint one; the path is open", "checks": ["wl-guard", "per-wallet"]},
+  "direct-path": {"result": "tried-holds", "note": "No public sale function exists in hannah_grey.sol; only ownerMint (owner only) mints without a signature; the card claims no direct path for users", "checks": ["no-public-mint"]},
+  "rechecked-later": {"result": "does-not-apply", "note": "The signature is checked at mint time only; no later on-chain check of an already-acted-on signature"},
+  "taken-back": {"result": "does-not-apply", "note": "Not a rated PQ-15 finding"},
+  "wrong-code": {"result": "tried-holds", "note": "Verified source for this address is HannahGrey; the card's lines match the dossier source", "checks": ["wl-src"]},
+  "value-whose": {"result": "tried-holds", "note": "ETH balance 0 at the block; card says $0", "checks": ["eth-zero"]},
+  "children": {"result": "does-not-apply", "note": "The contract deploys nothing and calls no other contract for the check"},
+  "gas": {"result": "does-not-apply", "note": "Not a gas finding; Solidity ecrecover forwards all gas"},
+  "breaks-by-itself": {"result": "tried-holds", "note": "The only recovery is OZ ECDSA tryRecover via ecrecover with no gas cap, compared to an EOA key; nothing fails without migration", "checks": ["ecdsa-src"]}
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {"id": "no-1271", "bytecode": "0xeb95a73ed7480ae30fbc24e5728a3ba7e28b053c", "has": "1626ba7e", "absent": true, "says": "the ERC-1271 selector is not in the code"},
+  {"id": "wl-guard", "call": "0xeb95a73ed7480ae30fbc24e5728a3ba7e28b053c", "fn": "whitelistIsActive()(bool)", "is": true, "says": "the whitelist mint is open"},
+  {"id": "per-wallet", "call": "0xeb95a73ed7480ae30fbc24e5728a3ba7e28b053c", "fn": "MAX_PER_WALLET()(uint256)", "is": 1, "says": "a new wallet may mint one token"},
+  {"id": "owner-slot", "storage": "0xeb95a73ed7480ae30fbc24e5728a3ba7e28b053c", "slot": "0x8", "is": "0x000000000000000000000100b77973fb8fdc505a9099eb5c13590be6144e9c22", "says": "slot 8 packs the owner and whitelistIsActive, so signingKey is in slot 9"},
+  {"id": "owner-live", "nonce": "0xb77973fb8fdc505a9099eb5c13590be6144e9c22", "min": 1, "says": "the owner has sent transactions"},
+  {"id": "key-live", "nonce": "0xd05f9d82c76076d0af50d14ad7273984d25fa9e4", "min": 1, "says": "the signing key's account has sent transactions"},
+  {"id": "no-public-mint", "selector": "0xeb95a73ed7480ae30fbc24e5728a3ba7e28b053c", "fn": "mint(uint256)", "absent": true, "says": "no public mint function"},
+  {"id": "wl-src", "source": "0xeb95a73ed7480ae30fbc24e5728a3ba7e28b053c", "file": "contracts/hannah_grey.sol", "line": 31, "has": "contract HannahGrey is ERC721A", "says": "the verified source at this address is HannahGrey"},
+  {"id": "ecdsa-src", "source": "0xeb95a73ed7480ae30fbc24e5728a3ba7e28b053c", "file": "@openzeppelin/contracts/utils/cryptography/ECDSA.sol", "line": 169, "has": "address signer = ecrecover(hash, v, r, s);", "says": "recovery is the plain ecrecover builtin"},
+  {"id": "eth-zero", "call": "0xcA11bde05977b3631167028862bE2a173976CA11", "fn": "getEthBalance(address)(uint256)", "args": ["0xeb95a73ed7480ae30fbc24e5728a3ba7e28b053c"], "is": 0, "says": "the contract holds no ETH"}
+ ]
+}

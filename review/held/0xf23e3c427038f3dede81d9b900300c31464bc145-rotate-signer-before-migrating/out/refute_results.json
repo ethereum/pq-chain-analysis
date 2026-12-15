@@ -1,0 +1,116 @@
+[
+ {
+  "id": "c-ecdsa",
+  "says": "the signer is recovered with ECDSA",
+  "status": "ok",
+  "found": "src/Redeem.sol lines 99-99: address signer = ECDSA.recover(structHash, _v, _r, _s);"
+ },
+ {
+  "id": "c-role",
+  "says": "the recovered signer must hold the redeem signer or admin role on the factory",
+  "status": "ok",
+  "found": "src/Redeem.sol lines 101-107: if ( IAccessControl(factory).hasRole(REDEEM_SIGNER_ROLE, signer) == false && IAccessControl(factory).hasRole(SUPER_ADMIN"
+ },
+ {
+  "id": "c-forward",
+  "says": "the redemption is forwarded to the sale in the same call",
+  "status": "ok",
+  "found": "src/Redeem.sol lines 61-61: ISaleCallee(info.sale).redeem(_receiver, _amount, _option);"
+ },
+ {
+  "id": "c-ecrecover",
+  "says": "recovery is the ecrecover precompile, with no fixed gas",
+  "status": "ok",
+  "found": "lib/openzeppelin-contracts/contracts/utils/cryptography/ECDSA.sol lines 152-152: address signer = ecrecover(hash, v, r, s);"
+ },
+ {
+  "id": "c-no1271",
+  "says": "the ERC-1271 selector is not in the code",
+  "status": "ok",
+  "found": "absent in 2,916 bytes"
+ },
+ {
+  "id": "c-factory",
+  "says": "the factory whose roles decide the signer",
+  "status": "ok",
+  "found": "0xddfd84290166b373f34440fef99c05e498f71a84"
+ },
+ {
+  "id": "c-sale",
+  "says": "the sale accepts redeem from this contract at the block",
+  "status": "ok",
+  "found": "0x"
+ },
+ {
+  "id": "c-saleredeem",
+  "says": "the sale names this contract as its redeem address",
+  "status": "ok",
+  "found": "0xf23e3c427038f3dede81d9b900300c31464bc145"
+ },
+ {
+  "id": "c-direct-dead",
+  "says": "the sale refuses redeem from another caller",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted', 'data': '0x9d7b369d'})"
+ },
+ {
+  "id": "c-direct-admin",
+  "says": "the sale refuses redeem from the factory admin too",
+  "status": "ok",
+  "found": "reverted (eth_call: {'message': 'execution reverted', 'data': '0x9d7b369d', 'code': 3})"
+ },
+ {
+  "id": "c-roleadmin",
+  "says": "the admin role governs the redeem signer role",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "c-admin",
+  "says": "0xd67b...e924 holds the admin role",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "c-adminlive",
+  "says": "the admin account has sent transactions",
+  "status": "ok",
+  "found": "249"
+ },
+ {
+  "id": "c-grant",
+  "says": "the admin can grant the redeem signer role",
+  "status": "ok",
+  "found": "0x"
+ },
+ {
+  "id": "c-revoke",
+  "says": "the admin can revoke the current signer",
+  "status": "ok",
+  "found": "0x"
+ },
+ {
+  "id": "c-grantother",
+  "says": "another account cannot grant the role",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted: AccessControl: account 0x0)"
+ },
+ {
+  "id": "c-signer",
+  "says": "0x69cd...27b0 holds the redeem signer role",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "c-signereoa",
+  "says": "the signer has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "c-eth",
+  "says": "the address holds no ETH",
+  "status": "ok",
+  "found": "0"
+ }
+]

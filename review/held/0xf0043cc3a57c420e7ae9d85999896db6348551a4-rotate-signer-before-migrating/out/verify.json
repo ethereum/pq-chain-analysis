@@ -1,0 +1,12 @@
+{
+ "verdict": "accept",
+ "class": "",
+ "reason": "claim recovers via ECDSA and compares to stored signer (FSushiAirdrops.sol:70-71); onlyOwner updateSigner (33-36) rotates it; owner EOA live (nonce 324); list empty, path dormant",
+ "notes": [
+  "Node at block: fSushi() is 0x8c04...31a8 and its mintersLocked() is false, backing the minter notes; no ERC-1271 or code branch in claim.",
+  "Signer and owner are one EOA, so the owner must rotate the signer before migrating that same account."
+ ],
+ "claims": "f2247a1eb702b82cbf82d4254b2f45ae1912e03276876c0ff1c72072baabc897",
+ "model": "another model, from --prepare",
+ "at": "2026-12-15T08:32:42Z"
+}

@@ -1,0 +1,62 @@
+[
+ {
+  "id": "disabled",
+  "says": "the constructor disables initializers",
+  "status": "ok",
+  "found": "lib/eigenlayer-middleware/src/RegistryCoordinator.sol lines 65-65: _disableInitializers();"
+ },
+ {
+  "id": "init",
+  "says": "initializers are disabled at this address",
+  "status": "ok",
+  "found": "0x00000000000000000000000000000000000000000000000000000000000000ff"
+ },
+ {
+  "id": "owner0",
+  "says": "no owner at this address",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000"
+ },
+ {
+  "id": "approver0",
+  "says": "no churn approver at this address",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000"
+ },
+ {
+  "id": "quorum0",
+  "says": "no quorum exists at this address",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "churncall",
+  "says": "the churn approver's signature is the only one this code checks itself",
+  "status": "ok",
+  "found": "lib/eigenlayer-middleware/src/RegistryCoordinator.sol lines 702-702: EIP1271SignatureUtils.checkSignature_EIP1271("
+ },
+ {
+  "id": "implslot",
+  "says": "the proxy's EIP-1967 implementation slot holds this address",
+  "status": "ok",
+  "found": "0x000000000000000000000000ee99a6e9bd80b663ca9588e21f7a5ce2277fb876"
+ },
+ {
+  "id": "upgradedlog",
+  "says": "the proxy was upgraded to this address at block 21500166",
+  "status": "ok",
+  "found": "1 logs in blocks 21,500,166 to 21,500,166, the last in block 21,500,166"
+ },
+ {
+  "id": "pquorum",
+  "says": "the proxy in use has one quorum",
+  "status": "ok",
+  "found": "1"
+ },
+ {
+  "id": "papprover",
+  "says": "the proxy in use has its own churn approver",
+  "status": "ok",
+  "found": "0xd866a497d06c9ed73d4ba5d2a89c01456c792113"
+ }
+]

@@ -1,0 +1,30 @@
+{
+ "cold_read": {"what_is_wrong": "removal: no card", "how_bad": "removal: no card", "whose_money": "removal: no card", "what_can_the_team_do": "removal: no card"},
+ "parts": [
+  {"part": "disproof", "holds": true, "why": "at block 26438999 the address is a never-initialized UUPS implementation (Initializable slot 0, owner slot 0x33 and threshold slot 0x65 all zero, getSigners() empty, EIP-1967 slot empty, own address embedded); Signers.sol 166-190 compares recovered addresses with that empty set, so no stored key exists for anyone to rotate, and the address holds no ETH", "checks": ["init", "owner-slot", "threshold-slot", "signers", "self", "notproxy"]},
+  {"part": "what-1", "holds": true, "why": "Bridge.sol 26-33: setup only through __Bridge_init (initializer); slot 0 (Initializable) is 0, owner() is zero, owner slot 0x33 is 0, getSigners() is empty and signaturesThreshold() is 0 at the block, so no signer key is stored here", "checks": ["init", "owner", "signers", "threshold"]},
+  {"part": "what-2", "holds": true, "why": "Signers.sol 182-190: recovered addresses must be in _signers, which is empty; nobody holds a key here to rotate. The code embeds its own address (UUPS self-check) and its EIP-1967 slot is empty, so it is a bare implementation", "checks": ["self", "notproxy", "signers"]}
+ ],
+ "attempts": {
+  "recoveries-seen": {"result": "tried-holds", "note": "the dossier's scan is empty (row added in review: no traces, recoveries or replays listed), and no signer was ever stored here for a recovery to match", "checks": ["signers"]},
+  "unnamed-call": {"result": "tried-holds", "note": "the only delegate-call in the verified source is ERC1967Upgrade's upgradeToAndCall, behind onlyProxy (UUPSUpgradeable.sol 66-79), which reverts when called on the implementation itself; recoveries are ECDSA.recover in Signers.sol 186 only", "checks": ["onlyproxy"]},
+  "other-contract": {"result": "tried-holds", "note": "the dossier lists no dependents, and the address holds no ETH; no other contract is known to check signatures for it", "checks": ["eth"]},
+  "proxies": {"result": "tried-holds", "note": "the dossier's scan.implementation_of is empty: no proxy in the study's table points at this address. The other addresses of its code family are copies with their own rows, not proxies of this one"},
+  "disproof-read": {"result": "tried-holds", "note": "I re-read at block 26438999: slot 0 = 0, slot 0x33 (OwnableUpgradeable _owner) = 0, owner() = 0, signaturesThreshold() = 0, getSigners() = [], storage slot 101 (signaturesThreshold) = 0", "checks": ["init", "owner-slot", "threshold-slot", "signers"]},
+  "reopened": {"result": "tried-holds", "note": "anyone could still call __Bridge_init here and set their own owner and signers, but that is a new deployment of their own with keys chosen now, not an existing signer that must rotate; it holds nothing and nothing runs on it today. upgradeTo/upgradeToAndCall are onlyProxy, so the implementation itself cannot be upgraded or destroyed this way", "checks": ["init", "onlyproxy", "eth"]}
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {"id": "init", "storage": "0xeab63f2b55885557391b008160d59b36afd5146b", "slot": "0x0", "is": "0x0000000000000000000000000000000000000000000000000000000000000000", "says": "the Initializable flag is unset"},
+  {"id": "owner", "call": "0xeab63f2b55885557391b008160d59b36afd5146b", "fn": "owner()(address)", "is": "0x0000000000000000000000000000000000000000", "says": "no owner"},
+  {"id": "owner-slot", "storage": "0xeab63f2b55885557391b008160d59b36afd5146b", "slot": "0x33", "is": "0x0000000000000000000000000000000000000000000000000000000000000000", "says": "the OwnableUpgradeable owner slot is empty"},
+  {"id": "threshold-slot", "storage": "0xeab63f2b55885557391b008160d59b36afd5146b", "slot": "0x65", "is": "0x0000000000000000000000000000000000000000000000000000000000000000", "says": "the threshold slot is empty"},
+  {"id": "signers", "call": "0xeab63f2b55885557391b008160d59b36afd5146b", "data": "0x94cf795e", "is": "0x00000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000000", "says": "getSigners() is empty"},
+  {"id": "threshold", "call": "0xeab63f2b55885557391b008160d59b36afd5146b", "fn": "signaturesThreshold()(uint256)", "is": "0", "says": "threshold never set"},
+  {"id": "self", "bytecode": "0xeab63f2b55885557391b008160d59b36afd5146b", "has": "eab63f2b55885557391b008160d59b36afd5146b", "says": "the code embeds its own address (UUPS __self)"},
+  {"id": "notproxy", "storage": "0xeab63f2b55885557391b008160d59b36afd5146b", "slot": "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc", "is": "0x0000000000000000000000000000000000000000000000000000000000000000", "says": "the address is not itself a proxy"},
+  {"id": "onlyproxy", "source": "0xeab63f2b55885557391b008160d59b36afd5146b", "file": "@openzeppelin/contracts/proxy/utils/UUPSUpgradeable.sol", "line": 66, "has": "function upgradeTo(address newImplementation) external virtual onlyProxy", "says": "upgrades only run through a proxy"},
+  {"id": "eth", "call": "0xcA11bde05977b3631167028862bE2a173976CA11", "fn": "getEthBalance(address)(uint256)", "args": ["0xeab63f2b55885557391b008160d59b36afd5146b"], "is": "0", "says": "holds no ETH"}
+ ]
+}

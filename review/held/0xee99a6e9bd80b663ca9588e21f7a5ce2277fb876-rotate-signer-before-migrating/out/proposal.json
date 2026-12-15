@@ -1,0 +1,116 @@
+{
+ "verdict": "not-affected",
+ "disproof": {
+  "text": "This address is implementation code, not in use on its own: its constructor disables initializers (slot 2 holds 0xff), and its owner, churn approver and ejector are zero with no quorum, so nobody can set a key or register here. The code runs behind the proxy 0xe20c2ae4f43ebd3c5f87e0918156be3a90806761, whose implementation() answers this address to its admin 0x7140e8e3997d46c828764c21f4857c1a499f64d6 (found through the serviceManager immutable's registryCoordinator()); that proxy has its own churn approver and one quorum. In the code itself the only signature check, the churn approver's, asks a signer that has code through ERC-1271 and recovers with ECDSA only for an account without code.",
+  "checks": [
+   "disabled",
+   "init",
+   "owner",
+   "approver",
+   "ejector",
+   "quorums",
+   "sm",
+   "smrc",
+   "proxyimpl",
+   "proxyapprover",
+   "proxyquorum",
+   "churncall",
+   "codebranch",
+   "erc1271",
+   "ecdsa"
+  ]
+ },
+ "questions": null,
+ "results": [
+  {
+   "id": "disabled",
+   "says": "the constructor disables initializers at this address",
+   "status": "ok",
+   "found": "lib/eigenlayer-middleware/src/RegistryCoordinator.sol lines 65-65: _disableInitializers();"
+  },
+  {
+   "id": "init",
+   "says": "the Initializable flag is 0xff: initializers are disabled, the address was never initialized",
+   "status": "ok",
+   "found": "0x00000000000000000000000000000000000000000000000000000000000000ff"
+  },
+  {
+   "id": "owner",
+   "says": "no owner at this address, so nobody can call setChurnApprover here",
+   "status": "ok",
+   "found": "0x0000000000000000000000000000000000000000"
+  },
+  {
+   "id": "approver",
+   "says": "the churn approver key is unset at this address",
+   "status": "ok",
+   "found": "0x0000000000000000000000000000000000000000"
+  },
+  {
+   "id": "ejector",
+   "says": "no ejector at this address",
+   "status": "ok",
+   "found": "0x0000000000000000000000000000000000000000"
+  },
+  {
+   "id": "quorums",
+   "says": "no quorum exists at this address, so no operator can register here",
+   "status": "ok",
+   "found": "0"
+  },
+  {
+   "id": "sm",
+   "says": "the service manager set as an immutable in this code",
+   "status": "ok",
+   "found": "0x3dcb1a8d35c421dba316d0e2d71a9a7d1e22bf24"
+  },
+  {
+   "id": "smrc",
+   "says": "that service manager names 0xe20c...6806761 as its registry coordinator",
+   "status": "ok",
+   "found": "0xe20c2ae4f43ebd3c5f87e0918156be3a90806761"
+  },
+  {
+   "id": "proxyimpl",
+   "says": "the transparent proxy, asked by its admin, runs this address's code",
+   "status": "ok",
+   "found": "0xee99a6e9bd80b663ca9588e21f7a5ce2277fb876"
+  },
+  {
+   "id": "proxyapprover",
+   "says": "the proxy in use has its own churn approver",
+   "status": "ok",
+   "found": "0xd866a497d06c9ed73d4ba5d2a89c01456c792113"
+  },
+  {
+   "id": "proxyquorum",
+   "says": "the proxy in use has one quorum",
+   "status": "ok",
+   "found": "1"
+  },
+  {
+   "id": "churncall",
+   "says": "the churn approver's signature is checked through the ERC-1271 helper",
+   "status": "ok",
+   "found": "lib/eigenlayer-middleware/src/RegistryCoordinator.sol lines 702-702: EIP1271SignatureUtils.checkSignature_EIP1271("
+  },
+  {
+   "id": "codebranch",
+   "says": "the helper branches on whether the signer has code",
+   "status": "ok",
+   "found": "lib/eigenlayer-contracts/src/contracts/libraries/EIP1271SignatureUtils.sol lines 29-29: if (signer.code.length > 0) {"
+  },
+  {
+   "id": "erc1271",
+   "says": "a signer with code is asked through ERC-1271",
+   "status": "ok",
+   "found": "lib/eigenlayer-contracts/src/contracts/libraries/EIP1271SignatureUtils.sol lines 31-31: IERC1271(signer).isValidSignature(digestHash, signature) == EIP1271_MAGICVALUE,"
+  },
+  {
+   "id": "ecdsa",
+   "says": "ECDSA recovery is used only for a signer without code",
+   "status": "ok",
+   "found": "lib/eigenlayer-contracts/src/contracts/libraries/EIP1271SignatureUtils.sol lines 36-36: ECDSA.recover(digestHash, signature) == signer,"
+  }
+ ]
+}

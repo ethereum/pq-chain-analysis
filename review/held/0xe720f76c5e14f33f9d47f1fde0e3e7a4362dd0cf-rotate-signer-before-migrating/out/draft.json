@@ -1,0 +1,18 @@
+{
+ "verdict": "not-affected",
+ "pattern": "PQ-17",
+ "issue": "rotate-signer-before-migrating",
+ "disproof": {"text": "No stored key gates anything here. relaySwapRouter, the only path that reads the signer list, requires the caller to be the diamond owner, and relaySig passes when that owner sends no signatures (its loop runs zero times and 0 == 0), so a signer moving to real code blocks nothing. verifySigs compares against signers the caller supplies (the stored-set check is commented out). At this address the facet is also unused on its own: its diamond owner slot and its signer list are empty at the block, so nobody but the zero address can call relaySwapRouter or setSigner.", "checks": ["owner-only", "owner-read", "loop", "count", "nostored", "ownerslot", "ownercall", "signerlen", "setsigner"]},
+ "questions": ["Which Plexus diamond (if any) routes relaySwapRouter to this facet? No dossier lead names one and logs cannot be read here; the disproof above does not depend on it, since the owner can pass an empty signature list in any diamond."],
+ "checks": [
+  {"id": "owner-read", "source": "0xe720f76c5e14f33f9d47f1fde0e3e7a4362dd0cf", "file": "contracts/Facets/SwapFacet.sol", "line": 95, "has": "address owner = LibDiamond.contractOwner();", "says": "relaySwapRouter reads the diamond owner"},
+  {"id": "owner-only", "source": "0xe720f76c5e14f33f9d47f1fde0e3e7a4362dd0cf", "file": "contracts/Facets/SwapFacet.sol", "line": 97, "has": "require(msg.sender == owner);", "says": "only the diamond owner can call relaySwapRouter"},
+  {"id": "setsigner", "source": "0xe720f76c5e14f33f9d47f1fde0e3e7a4362dd0cf", "file": "contracts/Facets/SwapFacet.sol", "line": 82, "has": "require(msg.sender == LibDiamond.contractOwner());", "says": "setSigner is callable by the diamond owner only"},
+  {"id": "loop", "source": "0xe720f76c5e14f33f9d47f1fde0e3e7a4362dd0cf", "file": "contracts/Helpers/VerifySigEIP712.sol", "line": 43, "has": "for (uint256 i = 0; i < signature.length; i++) {", "says": "relaySig loops once per signature the caller passes"},
+  {"id": "count", "source": "0xe720f76c5e14f33f9d47f1fde0e3e7a4362dd0cf", "file": "contracts/Helpers/VerifySigEIP712.sol", "line": 62, "has": "if (CheckCount == signature.length) return true;", "says": "relaySig passes when the matches equal the number passed, so an empty list passes"},
+  {"id": "nostored", "source": "0xe720f76c5e14f33f9d47f1fde0e3e7a4362dd0cf", "file": "contracts/Helpers/Signers.sol", "line": 24, "has": "// require(ssHash == h, \"Mismatch current signers\");", "says": "verifySigs does not compare the caller's signer set with a stored one"},
+  {"id": "ownerslot", "storage": "0xe720f76c5e14f33f9d47f1fde0e3e7a4362dd0cf", "slot": "0xc8fcad8db84d3cc18b4c41d551ea0ee66dd599cde068d998e57d5e09332c1320", "is": "0x0000000000000000000000000000000000000000000000000000000000000000", "says": "the diamond owner (diamond storage position + 4) is unset at this address"},
+  {"id": "ownercall", "call": "0xe720f76c5e14f33f9d47f1fde0e3e7a4362dd0cf", "fn": "contractOwnerAddress()(address)", "args": [], "is": "0x0000000000000000000000000000000000000000", "says": "the facet's own diamond owner is the zero address"},
+  {"id": "signerlen", "storage": "0xe720f76c5e14f33f9d47f1fde0e3e7a4362dd0cf", "slot": "0x8ec2c27450c5d1efc995f67ff23d10639d0488011697803310e3cf8813714239", "is": "0x0000000000000000000000000000000000000000000000000000000000000000", "says": "the signer list at this address is empty"}
+ ]
+}

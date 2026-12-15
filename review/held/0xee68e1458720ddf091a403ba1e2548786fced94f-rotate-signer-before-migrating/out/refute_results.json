@@ -1,0 +1,110 @@
+[
+ {
+  "id": "verify-line",
+  "says": "the check is a bare ECDSA recovery against the stored signer",
+  "status": "ok",
+  "found": "contracts/HypnoDucks/Bread.sol lines 51-51: return _signer == ECDSA.recover(ECDSA.toEthSignedMessageHash(_hash), _signature);"
+ },
+ {
+  "id": "claim-lines",
+  "says": "claim mints after the voucher verifies",
+  "status": "ok",
+  "found": "contracts/HypnoDucks/Bread.sol lines 38-41: require(_verifySignature(signer, hash, _voucher), \"Invalid voucher\"); voucherId[_address]++; _mint(_address, _amount);"
+ },
+ {
+  "id": "set-signer-lines",
+  "says": "setSigner replaces the signer, owner only",
+  "status": "ok",
+  "found": "contracts/HypnoDucks/Bread.sol lines 26-28: function setSigner(address _signer) public onlyOwner { signer = _signer; }"
+ },
+ {
+  "id": "toggle-lines",
+  "says": "the owner can pause or reopen claiming",
+  "status": "ok",
+  "found": "contracts/HypnoDucks/Bread.sol lines 72-74: function toggleClaiming() public onlyOwner { claimPaused = !claimPaused; }"
+ },
+ {
+  "id": "mint-line",
+  "says": "the direct mint is only for owner-approved minters",
+  "status": "ok",
+  "found": "contracts/HypnoDucks/Bread.sol lines 55-55: require(allowedMinter[msg.sender], \"Address does not have permission to mint\");"
+ },
+ {
+  "id": "team-line",
+  "says": "the source names the Hypnoduckz project",
+  "status": "ok",
+  "found": "contracts/HypnoDucks/Bread.sol lines 2-2: // A Hypnoduckz Project - BREAD IS A UTILITY TOKEN FOR THE HYPNODUCKZ ECOSYSTEM."
+ },
+ {
+  "id": "no-1271",
+  "says": "no ERC-1271 selector in the runtime code",
+  "status": "ok",
+  "found": "absent in 7,839 bytes"
+ },
+ {
+  "id": "set-signer-selector",
+  "says": "setSigner(address) selector is in the runtime code",
+  "status": "ok",
+  "found": "present in 7,839 bytes"
+ },
+ {
+  "id": "signer-slot",
+  "says": "the stored signer",
+  "status": "ok",
+  "found": "0x0000000000000000000000009a936666ba976722ddb109ba4eab82de2a253bf2"
+ },
+ {
+  "id": "paused-slot",
+  "says": "owner in slot 5 with claimPaused byte 0: claiming open",
+  "status": "ok",
+  "found": "0x0000000000000000000000006f719e51a3df14071be66f89b30731d624ceff81"
+ },
+ {
+  "id": "signer-code",
+  "says": "the signer has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "signer-nonce",
+  "says": "the signer never sent a transaction: presumed live",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "owner-call",
+  "says": "the owner",
+  "status": "ok",
+  "found": "0x6f719e51a3df14071be66f89b30731d624ceff81"
+ },
+ {
+  "id": "owner-code",
+  "says": "the owner has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "owner-nonce",
+  "says": "the owner has sent transactions",
+  "status": "ok",
+  "found": "94"
+ },
+ {
+  "id": "supply",
+  "says": "BREAD has been minted at this address",
+  "status": "ok",
+  "found": "6605000000000000000000"
+ },
+ {
+  "id": "eth-bal",
+  "says": "no ETH held",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "self-bal",
+  "says": "none of its own token held",
+  "status": "ok",
+  "found": "0"
+ }
+]

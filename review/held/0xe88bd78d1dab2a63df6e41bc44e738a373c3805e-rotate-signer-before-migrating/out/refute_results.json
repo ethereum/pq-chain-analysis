@@ -1,0 +1,62 @@
+[
+ {
+  "id": "signer",
+  "says": "the stored signer is the placeholder",
+  "status": "ok",
+  "found": "0xcccccccccccccccccccccccccccccccccccccccc"
+ },
+ {
+  "id": "c-nocode",
+  "says": "the placeholder address has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "c-nonce",
+  "says": "the placeholder address has never sent a transaction",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "sel-wl",
+  "says": "the getter is in the dispatcher",
+  "status": "ok",
+  "found": "0xef81b4d4 present"
+ },
+ {
+  "id": "sel-flip",
+  "says": "the sale toggle is in the dispatcher",
+  "status": "ok",
+  "found": "0x933c0b45 present"
+ },
+ {
+  "id": "sel-paused",
+  "says": "the pause setter is in the dispatcher",
+  "status": "ok",
+  "found": "0x16c38b3c present"
+ },
+ {
+  "id": "no-setwl",
+  "says": "the sister token's signer setter is absent",
+  "status": "ok",
+  "found": "0xd4e994a1 absent"
+ },
+ {
+  "id": "no-setsigner",
+  "says": "no setWhitelistSigner",
+  "status": "ok",
+  "found": "0xd3381438 absent"
+ },
+ {
+  "id": "eip1967",
+  "says": "not an EIP-1967 proxy",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "forced",
+  "says": "with the sale forced open, another key's signature is refused",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted: Invalid Message Signer.', 'data': '0x08c379a00000000000000000000000000000000000000000000000000000000000000)"
+ }
+]

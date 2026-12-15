@@ -1,0 +1,68 @@
+[
+ {
+  "id": "ecdsa",
+  "says": "the signer recovered with ECDSA must equal the stored validator",
+  "status": "ok",
+  "found": "src/sales/TsubasaNFTSales.sol lines 222-231: return validator == ECDSA.recover( ECDSA.toEthSignedMessageHash( keccak256( abi.encode(address(this), msg.sender, _mintA"
+ },
+ {
+  "id": "mod",
+  "says": "privateMint requires the validator's signature",
+  "status": "ok",
+  "found": "src/sales/TsubasaNFTSales.sol lines 127-127: verified(_mintAmount, _signature)"
+ },
+ {
+  "id": "setvalidator",
+  "says": "the owner can replace the validator",
+  "status": "ok",
+  "found": "src/sales/TsubasaNFTSales.sol lines 197-199: function setValidator(address _validator) external onlyOwner { validator = _validator; }"
+ },
+ {
+  "id": "settime",
+  "says": "setPrivateSaleTime (onlyOwner) sets new private sale times",
+  "status": "ok",
+  "found": "src/sales/TsubasaNFTSales.sol lines 156-161: function setPrivateSaleTime( uint256 _startAt, uint256 _endAt ) external onlyOwner { privateSaleStartAt = _startAt; priv"
+ },
+ {
+  "id": "validator",
+  "says": "the stored validator key is set",
+  "status": "ok",
+  "found": "0x0000000000000000000000002e3c464d581374643e945c7a4c2915f975aea347"
+ },
+ {
+  "id": "privend",
+  "says": "the private sale ended on 2023-03-02",
+  "status": "ok",
+  "found": "1677758400"
+ },
+ {
+  "id": "pubend",
+  "says": "the public sale ended on 2023-03-15",
+  "status": "ok",
+  "found": "1678849200"
+ },
+ {
+  "id": "owner",
+  "says": "the owner that can call setValidator and setPrivateSaleTime",
+  "status": "ok",
+  "found": "0x034ce369305bea51a39e8ebf455d0bd81110c78f"
+ },
+ {
+  "id": "ownercode",
+  "says": "the owner has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "ownernonce",
+  "says": "the owner has sent 264 transactions",
+  "status": "ok",
+  "found": "264"
+ },
+ {
+  "id": "minter",
+  "says": "the sale still holds the NFT's MINTER_ROLE",
+  "status": "ok",
+  "found": "True"
+ }
+]

@@ -1,0 +1,50 @@
+[
+ {
+  "id": "sv0",
+  "says": "the signer the signed paths compare with is unset",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000"
+ },
+ {
+  "id": "init0",
+  "says": "the OZ Initializable flag is 0: initialize never ran",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "facet0",
+  "says": "the ERC721A initializable facet flag is 0",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "idx0",
+  "says": "ERC721A _currentIndex is 0: no token was ever minted at this address",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "admins0",
+  "says": "no default admin",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "cadmin0",
+  "says": "no CONTRACT_ADMIN_ROLE member, so nobody can call setSignatureVerifier",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "producer0",
+  "says": "no PRODUCER_ROLE member",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "no1271",
+  "says": "the ERC-1271 selector is not in the code",
+  "status": "ok",
+  "found": "absent in 23,440 bytes"
+ }
+]

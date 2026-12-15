@@ -1,0 +1,12 @@
+{
+ "verdict": "accept",
+ "class": "",
+ "reason": "_verifySignature (src/sales/TsubasaNFTSales.sol:222-231) needs ECDSA from the stored validator; owner-only setValidator (197-199) and setPrivateSaleTime; node reads match at the block",
+ "notes": [
+  "Notes facts re-read: validator 0x2e3c..a347 has no code and nonce 0, NFT not paused, owner holds the NFT's admin role, balance 0; 477 sold of a 99,999 series cap, so the supply guard is open.",
+  "Only ETH was read for holdings; the card makes no claim about other tokens."
+ ],
+ "claims": "e25a1c23f72be9eacf5000465a987763b1aedcbc22d3934e87919f90d93c99b8",
+ "model": "another model, from --prepare",
+ "at": "2026-12-15T08:24:28Z"
+}

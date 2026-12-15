@@ -1,0 +1,62 @@
+[
+ {
+  "id": "owner-zero",
+  "says": "nobody owns this address",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000"
+ },
+ {
+  "id": "signer-zero",
+  "says": "the mint signer is unset",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000"
+ },
+ {
+  "id": "sale-off",
+  "says": "the mint sale is closed",
+  "status": "ok",
+  "found": "False"
+ },
+ {
+  "id": "sale-guard",
+  "says": "mint reverts before the signature check when the sale is closed",
+  "status": "ok",
+  "found": "contracts/MekaApesGame.sol lines 733-734: function mint(uint256 amount, bool toStake, MintSignature memory sig) external payable { require(mintSale, \"E00\");"
+ },
+ {
+  "id": "sale-setter",
+  "says": "only the owner opens the sale",
+  "status": "ok",
+  "found": "contracts/MekaApesGame.sol lines 348-348: function changeMintSale(bool mintSale_) external onlyOwner {"
+ },
+ {
+  "id": "init-commented",
+  "says": "initialize is inside a comment block",
+  "status": "ok",
+  "found": "contracts/MekaApesGame.sol lines 237-237: /*"
+ },
+ {
+  "id": "ecrecover-line",
+  "says": "the recovered address is compared with mintSigWallet",
+  "status": "ok",
+  "found": "contracts/MekaApesGame.sol lines 722-723: address signer = ecrecover(signedMessageHash, sig._v, sig._r, sig._s); return signer == mintSigWallet;"
+ },
+ {
+  "id": "proxy-moved",
+  "says": "the proxy that once ran this code now points to another implementation",
+  "status": "ok",
+  "found": "0x000000000000000000000000f6a03dcd27a4e3a2e2173e8521667f75da05f2b0"
+ },
+ {
+  "id": "upgraded-1",
+  "says": "the proxy was upgraded to this address at block 14237868",
+  "status": "ok",
+  "found": "1 logs in blocks 14,237,868 to 14,237,868, the last in block 14,237,868"
+ },
+ {
+  "id": "upgraded-2",
+  "says": "and again at block 14242594",
+  "status": "ok",
+  "found": "1 logs in blocks 14,242,594 to 14,242,594, the last in block 14,242,594"
+ }
+]

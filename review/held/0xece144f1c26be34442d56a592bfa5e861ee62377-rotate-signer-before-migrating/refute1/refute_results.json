@@ -1,0 +1,50 @@
+[
+ {
+  "id": "dstoken-zero",
+  "says": "dsToken is unset at this address",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000"
+ },
+ {
+  "id": "zero-no-code",
+  "says": "the call to dsToken at address zero cannot return the trust service",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "init-slot",
+  "says": "initializers are disabled for good at this address",
+  "status": "ok",
+  "found": "0x000000000000000000000000000000000000000000000000ffffffffffffffff"
+ },
+ {
+  "id": "recover-local",
+  "says": "the contract recovers the signer itself",
+  "status": "ok",
+  "found": "contracts/on-ramp/SecuritizeOnRamp.sol lines 167-167: address signer = ECDSA.recover(digest, signature);"
+ },
+ {
+  "id": "upgrade-direct-reverts",
+  "says": "upgradeToAndCall is onlyProxy: a direct call at this address reverts",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted', 'data': '0xe07c8dba'})"
+ },
+ {
+  "id": "p5f94-upgraded-here",
+  "says": "the proxy was upgraded to this code at block 25538266",
+  "status": "ok",
+  "found": "1 logs in blocks 25,538,266 to 25,538,266, the last in block 25,538,266"
+ },
+ {
+  "id": "p5f94-now-elsewhere",
+  "says": "at the pinned block that proxy runs another implementation",
+  "status": "ok",
+  "found": "0x000000000000000000000000893f3f74121275a375f9b0983905f390e17e7ff7"
+ },
+ {
+  "id": "other-impl-size",
+  "says": "the proxy's current implementation is other code (this address has 14,236 bytes)",
+  "status": "ok",
+  "found": "contract, 14,349 bytes"
+ }
+]

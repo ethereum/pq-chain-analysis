@@ -1,0 +1,66 @@
+{
+ "cold_read": {
+  "what_is_wrong": "The JUSD minter accepts mint, redeem and income orders only when ECDSA recovers the order signature to the config's trusted signer; if that signer's account takes real code, those orders stop.",
+  "how_bad": "A migration notice (INFORMATIONAL): nothing breaks unless the signer's holder migrates without rotating first.",
+  "whose_money": "Users' collateral for mints and their JUSD for redeems; the contract holds $0 and JUSD has no supply at the block.",
+  "what_can_the_team_do": "Have the config owner (a 3-of-5 Safe) call setTrustedSigner with a new key before the current signer's account takes code."
+ },
+ "parts": [
+  {"part": "what-1", "holds": true, "why": "AegisMintingJUSD.sol lines 280, 319 and 473 call order.verify with aegisConfig.trustedSigner(); OrderLib.sol line 66 recovers with ECDSA.recover and line 69 reverts unless it equals the expected signer. Income orders additionally revert today before verification because aegisRewards is zero (line 467), which the card does not say but does not contradict.", "checks": ["mint-verify", "redeem-verify", "income-verify", "ol-recover", "ol-match", "cfg-slot", "rewards-zero"]},
+  {"part": "what-2", "holds": true, "why": "OZ ECDSA.recover uses ecrecover (ECDSA.sol line 142) with no ERC-1271 or code-size branch, so a signer account with real code no longer matches and orders revert; a 7702 delegation still recovers. setTrustedSigner (0x56a1c701) is onlyOwner, rejects zero, and writes the low 160 bits of config slot 2, the slot that holds the signer.", "checks": ["ecrecover-line", "no-1271", "set-writes-slot2", "signer-slot2", "set-by-owner", "set-by-other"]},
+  {"part": "what-3", "holds": true, "why": "JUSD totalSupply is 0 at the block and its minter is this contract.", "checks": ["supply-zero"]},
+  {"part": "evidence-1", "holds": true, "why": "OrderLib.verify lines 66 and 69 as cited; AegisMintingJUSD line 280 passes aegisConfig.trustedSigner().", "checks": ["ol-recover", "ol-match", "mint-verify"]},
+  {"part": "evidence-2", "holds": true, "why": "setTrustedSigner succeeds from the config owner 0x4fe7…03c8, reverts OwnableUnauthorizedAccount for others; the owner is a Safe with threshold 3 and five owners.", "checks": ["set-by-owner", "set-by-other", "safe-threshold"]},
+  {"part": "title", "holds": false, "why": "'JUSD mints … stop' is too broad: mintPreCollateralized (AegisMintingJUSD.sol lines 967-972) mints JUSD with no signature for the preCollateralizedMinter, set at the block to the Safe 0xcdf4…fee0, with no limit configured; an eth_call from it minting 1 JUSD succeeds. Only signed mint, redeem and income orders stop.", "checks": ["pcm-set", "pcm-limit-off", "pcm-mints", "pcm-other-reverts"]},
+  {"part": "justification", "holds": true, "why": "Nothing fails under EIP-8151 alone (no fixed gas on the recovery: OZ ecrecover call), and the config owner can replace the key via setTrustedSigner.", "checks": ["ecrecover-line", "set-by-owner", "set-writes-slot2"]},
+  {"part": "severity", "holds": true, "why": "Breaks only if the trusted signer's holder moves its account to code: a migration notice, INFORMATIONAL.", "checks": ["signer-eoa"]},
+  {"part": "pattern", "holds": true, "why": "The recovered address is compared with a stored, replaceable key (config slot 2): PQ-17. No direct path lets the user do the signed act without the signer.", "checks": ["cfg-slot", "signer-slot2"]},
+  {"part": "action", "holds": true, "why": "setTrustedSigner by the config owner replaces the key; the call from the owner succeeds and the code stores the new address in slot 2.", "checks": ["set-by-owner", "set-writes-slot2"]},
+  {"part": "whose", "holds": true, "why": "Mint orders pull collateral from order.userWallet (line 284) and redeem locks the user's JUSD (line 336): users' money; the address holds $0.", "checks": ["user-coll"]}
+ ],
+ "attempts": {
+  "erc1271": {"result": "tried-holds", "note": "No isValidSignature selector in the minter's runtime code; OrderLib.verify only calls ECDSA.recover.", "checks": ["no-1271", "ol-recover"]},
+  "unused-implementation": {"result": "does-not-apply", "note": "Not a proxy implementation: the address holds its own state (aegisConfig set, it is JUSD's minter)."},
+  "key-state": {"result": "tried-holds", "note": "The config the minter reads is 0x90cc…db00; its trustedSigner 0xb28c…008e has no code and nonce 796.", "checks": ["cfg-slot", "signer-slot2", "signer-eoa"]},
+  "setter": {"result": "tried-holds", "note": "setTrustedSigner writes slot 2 and its owner, a live Safe, can call it.", "checks": ["set-writes-slot2", "set-by-owner", "set-by-other"]},
+  "path-closed": {"result": "tried-holds", "note": "mintPaused and redeemPaused are false at the block; mint limits are off (periodDuration 0). Dormant (0 txs, no supply) but open.", "checks": ["mint-unpaused", "redeem-unpaused"]},
+  "direct-path": {"result": "refutes", "note": "Minting JUSD stays possible without any signature for the preCollateralizedMinter Safe (mintPreCollateralized, unlimited at the block); the user's collateral-backed order has no signature-free path, so the notice stands but the title's 'mints stop' is wrong.", "checks": ["pcm-set", "pcm-limit-off", "pcm-mints", "pcm-other-reverts"]},
+  "rechecked-later": {"result": "tried-holds", "note": "Each order signature is checked in the same call that uses it (mint, requestRedeem, depositIncome); approveRedeemRequest does not recheck it. Not PQ-15.", "checks": ["mint-verify", "redeem-verify"]},
+  "taken-back": {"result": "does-not-apply", "note": "The card is a notice, not a rated PQ-15 finding."},
+  "wrong-code": {"result": "tried-holds", "note": "The verified source cited is this address's own; the minter is not a proxy and is JUSD's minter.", "checks": ["supply-zero", "ol-recover"]},
+  "value-whose": {"result": "tried-holds", "note": "Holds 0 ETH; card says $0, users; no copies counted.", "checks": ["eth-zero", "user-coll"]},
+  "children": {"result": "does-not-apply", "note": "The signature is verified in this contract's own code (inlined OrderLib); the config only supplies the stored key."},
+  "gas": {"result": "does-not-apply", "note": "Not a gas finding."},
+  "breaks-by-itself": {"result": "tried-holds", "note": "OZ ECDSA.recover calls ecrecover with all remaining gas; no fixed gas amount, and the signer has no code, so nothing fails at activation.", "checks": ["ecrecover-line", "signer-eoa"]}
+ },
+ "verdict": "disagree",
+ "objections": [
+  "title: 'JUSD mints and redeems stop' is wrong for mints: the preCollateralizedMinter Safe still mints JUSD without a signature; say 'signed JUSD mint and redeem orders stop'"
+ ],
+ "checks": [
+  {"id": "ol-recover", "source": "0xf21a16af7add0f958a1e15aadd64dd7c4c888a5d", "file": "contracts/lib/OrderLib.sol", "line": 66, "has": "address signer = ECDSA.recover(orderHash, signature);", "says": "the order signature is recovered with ECDSA"},
+  {"id": "ol-match", "source": "0xf21a16af7add0f958a1e15aadd64dd7c4c888a5d", "file": "contracts/lib/OrderLib.sol", "line": 69, "has": "if (signer != expectedSigner) revert InvalidSignature();", "says": "the recovered address must equal the expected signer"},
+  {"id": "mint-verify", "source": "0xf21a16af7add0f958a1e15aadd64dd7c4c888a5d", "file": "contracts/AegisMintingJUSD.sol", "line": 280, "has": "order.verify(getDomainSeparator(), aegisConfig.trustedSigner(), signature);", "says": "mint verifies against the config's trusted signer"},
+  {"id": "redeem-verify", "source": "0xf21a16af7add0f958a1e15aadd64dd7c4c888a5d", "file": "contracts/AegisMintingJUSD.sol", "line": 319, "has": "order.verify(getDomainSeparator(), aegisConfig.trustedSigner(), signature);", "says": "requestRedeem verifies against the trusted signer"},
+  {"id": "income-verify", "source": "0xf21a16af7add0f958a1e15aadd64dd7c4c888a5d", "file": "contracts/AegisMintingJUSD.sol", "line": 473, "has": "order.verify(getDomainSeparator(), aegisConfig.trustedSigner(), signature);", "says": "depositIncome verifies against the trusted signer"},
+  {"id": "ecrecover-line", "source": "0xf21a16af7add0f958a1e15aadd64dd7c4c888a5d", "file": "@openzeppelin/contracts/utils/cryptography/ECDSA.sol", "line": 142, "has": "address signer = ecrecover(hash, v, r, s);", "says": "recovery is a plain ecrecover with no fixed gas"},
+  {"id": "user-coll", "source": "0xf21a16af7add0f958a1e15aadd64dd7c4c888a5d", "file": "contracts/AegisMintingJUSD.sol", "line": 284, "has": "safeTransferFrom(order.userWallet, address(this), order.collateralAmount);", "says": "mint takes collateral from the user's wallet"},
+  {"id": "no-1271", "bytecode": "0xf21a16af7add0f958a1e15aadd64dd7c4c888a5d", "has": "1626ba7e", "absent": true, "says": "the minter's code has no ERC-1271 selector"},
+  {"id": "cfg-slot", "storage": "0xf21a16af7add0f958a1e15aadd64dd7c4c888a5d", "slot": "0x5", "is": "0x00000000000000000000000090ccf2c4b3dee7aeac9af5950a7c60f89af1db00", "says": "the minter's aegisConfig is 0x90cc…db00"},
+  {"id": "rewards-zero", "call": "0xf21a16af7add0f958a1e15aadd64dd7c4c888a5d", "fn": "aegisRewards()(address)", "is": "0x0000000000000000000000000000000000000000", "says": "aegisRewards is unset, so depositIncome reverts before verification today"},
+  {"id": "signer-slot2", "storage": "0x90ccf2c4b3dee7aeac9af5950a7c60f89af1db00", "slot": "0x2", "is": "0x000000000000000000000001b28c97e348c3078fc1f6fcc61b79c8a0da35008e", "says": "config slot 2 holds the trusted signer"},
+  {"id": "signer-eoa", "code": "0xb28c97e348c3078fc1f6fcc61b79c8a0da35008e", "is": "empty", "says": "the trusted signer has no code at the block"},
+  {"id": "set-writes-slot2", "bytecode": "0x90ccf2c4b3dee7aeac9af5950a7c60f89af1db00", "has": "600280546001600160a01b03191682179055", "says": "setTrustedSigner's body stores the new address into the low 160 bits of slot 2"},
+  {"id": "set-by-owner", "call": "0x90ccf2c4b3dee7aeac9af5950a7c60f89af1db00", "data": "0x56a1c701000000000000000000000000000000000000000000000000000000000000dead", "from": "0x4fe78ef65bd8edded480efab030ba680646503c8", "is": "0x", "says": "the config owner can call setTrustedSigner"},
+  {"id": "set-by-other", "call": "0x90ccf2c4b3dee7aeac9af5950a7c60f89af1db00", "data": "0x56a1c701000000000000000000000000000000000000000000000000000000000000dead", "from": "0x000000000000000000000000000000000000beef", "reverts_with": "0x118cdaa7", "says": "anyone else is refused"},
+  {"id": "safe-threshold", "call": "0x4fe78ef65bd8edded480efab030ba680646503c8", "fn": "getThreshold()(uint256)", "is": "3", "says": "the config owner is a Safe with threshold 3"},
+  {"id": "supply-zero", "call": "0x2332e3fdecb44695bad61428cacbd717c8646cf9", "fn": "totalSupply()(uint256)", "is": "0", "says": "JUSD has no supply at the block"},
+  {"id": "mint-unpaused", "call": "0xf21a16af7add0f958a1e15aadd64dd7c4c888a5d", "fn": "mintPaused()(bool)", "is": false, "says": "mint is not paused"},
+  {"id": "redeem-unpaused", "call": "0xf21a16af7add0f958a1e15aadd64dd7c4c888a5d", "fn": "redeemPaused()(bool)", "is": false, "says": "redeem is not paused"},
+  {"id": "eth-zero", "call": "0xcA11bde05977b3631167028862bE2a173976CA11", "fn": "getEthBalance(address)(uint256)", "args": ["0xf21a16af7add0f958a1e15aadd64dd7c4c888a5d"], "is": "0", "says": "the minter holds no ETH"},
+  {"id": "pcm-set", "call": "0xf21a16af7add0f958a1e15aadd64dd7c4c888a5d", "fn": "preCollateralizedMinter()(address)", "is": "0xcdf49608fd0edb5aec881f8e7619a9a2e76cfee0", "says": "a pre-collateralized minter is set"},
+  {"id": "pcm-limit-off", "call": "0xf21a16af7add0f958a1e15aadd64dd7c4c888a5d", "fn": "preCollateralizedMintLimit()(uint32,uint32,uint256,uint256)", "is": ["0", "0", "0", "0"], "says": "no limit applies to pre-collateralized mints"},
+  {"id": "pcm-mints", "call": "0xf21a16af7add0f958a1e15aadd64dd7c4c888a5d", "data": "0x9cbc1a0a000000000000000000000000000000000000000000000000000000000000dead0000000000000000000000000000000000000000000000000de0b6b3a7640000", "from": "0xcdf49608fd0edb5aec881f8e7619a9a2e76cfee0", "is": "0x", "says": "the pre-collateralized minter mints JUSD with no signature"},
+  {"id": "pcm-other-reverts", "call": "0xf21a16af7add0f958a1e15aadd64dd7c4c888a5d", "data": "0x9cbc1a0a000000000000000000000000000000000000000000000000000000000000dead0000000000000000000000000000000000000000000000000de0b6b3a7640000", "from": "0x000000000000000000000000000000000000beef", "reverts_with": "0xea8e4eb5", "says": "anyone else is refused (NotAuthorized)"}
+ ]
+}

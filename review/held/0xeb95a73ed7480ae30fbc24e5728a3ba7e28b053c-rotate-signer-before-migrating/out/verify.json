@@ -1,0 +1,12 @@
+{
+ "verdict": "accept",
+ "class": "",
+ "reason": "whitelistMint (hannah_grey.sol:47) requires ECDSA recovery equal to signingKey (EIP712Common.sol:132-133), replaceable only by owner via setSigningAddress; whitelist active, 22/500",
+ "notes": [
+  "Notes' saleIsActive false, MAX_PER_WALLET 1 and nonces 10/16 were re-read on the node and hold, though the card has no check for them.",
+  "ownerMint is an owner-only path and does not replace the signed whitelist mint for users (PQ-17 service stop)."
+ ],
+ "claims": "de189a421954e5b5a6f65379d106417b3fa48433a48ca75159958ccdcd63d6e7",
+ "model": "another model, from --prepare",
+ "at": "2026-12-15T08:24:16Z"
+}

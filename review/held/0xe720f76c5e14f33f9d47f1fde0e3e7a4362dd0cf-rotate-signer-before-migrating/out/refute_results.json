@@ -1,0 +1,56 @@
+[
+ {
+  "id": "owner-only",
+  "says": "only the diamond owner can call relaySwapRouter",
+  "status": "ok",
+  "found": "contracts/Facets/SwapFacet.sol lines 97-97: require(msg.sender == owner);"
+ },
+ {
+  "id": "setsigner",
+  "says": "setSigner is owner-only",
+  "status": "ok",
+  "found": "contracts/Facets/SwapFacet.sol lines 82-82: require(msg.sender == LibDiamond.contractOwner());"
+ },
+ {
+  "id": "loop",
+  "says": "relaySig loops only over the signatures passed",
+  "status": "ok",
+  "found": "contracts/Helpers/VerifySigEIP712.sol lines 43-43: for (uint256 i = 0; i < signature.length; i++) {"
+ },
+ {
+  "id": "count",
+  "says": "an empty signature list passes",
+  "status": "ok",
+  "found": "contracts/Helpers/VerifySigEIP712.sol lines 62-62: if (CheckCount == signature.length) return true;"
+ },
+ {
+  "id": "nostored",
+  "says": "verifySigs does not compare with a stored set",
+  "status": "ok",
+  "found": "contracts/Helpers/Signers.sol lines 24-24: // require(ssHash == h, \"Mismatch current signers\");"
+ },
+ {
+  "id": "ownerslot",
+  "says": "the diamond owner is unset at this address",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "signerlen",
+  "says": "the signer list is empty at this address",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "ownercall",
+  "says": "the facet's diamond owner is the zero address",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000"
+ },
+ {
+  "id": "no-diamondcut",
+  "says": "the facet exposes no diamondCut that could delegate-call or set an owner",
+  "status": "ok",
+  "found": "0x1f931c1c absent"
+ }
+]

@@ -1,0 +1,16 @@
+{
+ "verdict": "not-affected",
+ "disproof": {"text": "0xe8a9…17db is FeeCampaign implementation code that is never used on its own: its constructor disabled initializers (slot 0 is 0xff, initialize reverts), so adminVerifier (slot 301) is zero and no admin role was ever granted; the code is in use only behind the EIP-1967 proxy 0xec7f768eff185fa04043d6f29dd098a05dd8a332, whose implementation slot names this address and whose own adminVerifier is 0x3c9c16022f210d28a72e9fdf4ee8e2a4281b148a. That proxy is the address to file, as its own row.", "checks": ["disabled", "ctor", "init-reverts", "verifier-unset", "cmp", "proxy-impl", "proxy-init", "proxy-verifier"]},
+ "ruled_out": ["The proxy 0xec7f768eff185fa04043d6f29dd098a05dd8a332 was found in the registry's copies-at-block table (EIP-1967 slot) and confirmed by reading its implementation slot at the block; other proxies would need event logs, which this review cannot read."],
+ "questions": [],
+ "checks": [
+  {"id": "disabled", "storage": "0xe8a9d2704dac0c11fcc96372d4f6a3f79e6917db", "slot": "0x0", "is": "0x00000000000000000000000000000000000000000000000000000000000000ff", "says": "the implementation's initializers are disabled for good (_initialized is 255)"},
+  {"id": "ctor", "source": "0xe8a9d2704dac0c11fcc96372d4f6a3f79e6917db", "file": "contracts/FeeCampaign.sol", "line": 38, "has": "_disableInitializers();", "says": "the constructor disables initialization of the implementation itself"},
+  {"id": "init-reverts", "call": "0xe8a9d2704dac0c11fcc96372d4f6a3f79e6917db", "fn": "initialize(address)", "args": ["0x0000000000000000000000000000000000000001"], "reverts_with": "Initializable: contract is already initialized", "says": "nobody can initialize the implementation, so nobody can set its signer or take its admin role"},
+  {"id": "verifier-unset", "storage": "0xe8a9d2704dac0c11fcc96372d4f6a3f79e6917db", "slot": "0x12d", "is": "0x0000000000000000000000000000000000000000000000000000000000000000", "says": "adminVerifier (slot 301) is unset at the implementation"},
+  {"id": "cmp", "source": "0xe8a9d2704dac0c11fcc96372d4f6a3f79e6917db", "file": "contracts/FeeCampaign.sol", "line": 114, "has": "return recoverAdmin == adminVerifier;", "says": "the signed deposit compares the recovered address with the stored adminVerifier"},
+  {"id": "proxy-impl", "storage": "0xec7f768eff185fa04043d6f29dd098a05dd8a332", "slot": "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc", "is": "0x000000000000000000000000e8a9d2704dac0c11fcc96372d4f6a3f79e6917db", "says": "the proxy 0xec7f…a332 runs this code through its EIP-1967 implementation slot"},
+  {"id": "proxy-init", "storage": "0xec7f768eff185fa04043d6f29dd098a05dd8a332", "slot": "0x0", "is": "0x0000000000000000000000000000000000000000000000000000000000000001", "says": "the proxy is initialized"},
+  {"id": "proxy-verifier", "storage": "0xec7f768eff185fa04043d6f29dd098a05dd8a332", "slot": "0x12d", "is": "0x0000000000000000000000003c9c16022f210d28a72e9fdf4ee8e2a4281b148a", "says": "the proxy has its own adminVerifier set, so the code is in use there"}
+ ]
+}

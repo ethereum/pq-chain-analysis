@@ -1,0 +1,170 @@
+{
+ "cold_read": {
+  "what_is_wrong": "removal: no card to read",
+  "how_bad": "removal: no card",
+  "whose_money": "removal: no card",
+  "what_can_the_team_do": "removal: no card"
+ },
+ "parts": [
+  {
+   "part": "disproof",
+   "holds": true,
+   "why": "mint (line 73) is the only signed path and checks _signer (getSigner = owner = 0xdb2e...6753, an EOA) with OZ 4.8.0 SignatureChecker (lines 30-40): ECDSA first, then isValidSignature(hash, signature) with the full signature. Under EIP-8151 a migrated signer's ECDSA always fails and ERC-1271 decides (ruling on #1030). I reran the stub calls: code answering only calldata of 0xe4 bytes (97-byte signature) lets mint pass; without it, Invalid signature. setSigner cannot route any signer around this checker.",
+   "checks": [
+    "my-sig-line",
+    "my-1271-line",
+    "my-signer",
+    "my-owner",
+    "my-signer-code",
+    "my-stub-accepts",
+    "my-no-stub-reverts"
+   ]
+  }
+ ],
+ "attempts": {
+  "recoveries-seen": {
+   "result": "does-not-apply",
+   "note": "the dossier's scan is empty (a row added in review, no traces); the removal rests on the ERC-1271 fallback, not on absence of recoveries"
+  },
+  "unnamed-call": {
+   "result": "tried-holds",
+   "note": "verified source: the only recovery is ECDSA.tryRecover inside SignatureChecker; no delegatecall or other call of the recovery's shape in PleoSynthGen1 or its imports; the ERC-1271 selector appears once in the runtime code",
+   "checks": [
+    "my-1271-in-code"
+   ]
+  },
+  "other-contract": {
+   "result": "tried-holds",
+   "note": "the dossier lists no dependents; the signature is checked here, in mint's modifier, not by another contract",
+   "checks": [
+    "my-sig-line"
+   ]
+  },
+  "proxies": {
+   "result": "tried-holds",
+   "note": "dossier scan.implementation_of is empty and copies is empty: no proxy in the study's table points at this address"
+  },
+  "disproof-read": {
+   "result": "tried-holds",
+   "note": "I reran the deciding override calls at block 26438999 myself; the stub accepts only the full-length signature, so ERC-1271 receives it whole",
+   "checks": [
+    "my-stub-accepts",
+    "my-no-stub-reverts"
+   ]
+  },
+  "reopened": {
+   "result": "tried-holds",
+   "note": "setSigner (owner only, line 142-145) can change _signer, but any new signer goes through the same SignatureChecker, so a signer with code is still asked through ERC-1271; nothing reopens an ECDSA-only path",
+   "checks": [
+    "my-sig-line"
+   ]
+  },
+  "erc1271": {
+   "result": "tried-holds",
+   "note": "this is the removal's basis: the ERC-1271 fallback gets the full signature",
+   "checks": [
+    "my-1271-line",
+    "my-stub-accepts"
+   ]
+  },
+  "key-state": {
+   "result": "tried-holds",
+   "note": "the signer the code checks is 0xdb2e...6753, a code-less EOA with nonce 11 at the block",
+   "checks": [
+    "my-signer",
+    "my-signer-code",
+    "my-signer-nonce"
+   ]
+  }
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {
+   "id": "my-sig-line",
+   "source": "0xea1d771467c3fda796a0a9b7a35cd3cb72d7631f",
+   "file": "contracts/PleoSynth/PleoSynthGen1.sol",
+   "line": 53,
+   "has": "SignatureChecker.isValidSignatureNow(_signer, message, signature)",
+   "says": "mint's check verifies the stored signer through SignatureChecker"
+  },
+  {
+   "id": "my-1271-line",
+   "source": "0xea1d771467c3fda796a0a9b7a35cd3cb72d7631f",
+   "file": "@openzeppelin/contracts/utils/cryptography/SignatureChecker.sol",
+   "lines": [
+    35,
+    37
+   ],
+   "has": "abi.encodeWithSelector(IERC1271.isValidSignature.selector, hash, signature)",
+   "says": "ERC-1271 receives the full signature"
+  },
+  {
+   "id": "my-1271-in-code",
+   "bytecode": "0xea1d771467c3fda796a0a9b7a35cd3cb72d7631f",
+   "has": "1626ba7e",
+   "says": "the ERC-1271 selector is in the runtime code"
+  },
+  {
+   "id": "my-signer",
+   "call": "0xea1d771467c3fda796a0a9b7a35cd3cb72d7631f",
+   "fn": "getSigner()(address)",
+   "args": [],
+   "is": "0xdb2eef68080468c1d7dd7d8256ed46505f066753",
+   "says": "the stored signer"
+  },
+  {
+   "id": "my-owner",
+   "call": "0xea1d771467c3fda796a0a9b7a35cd3cb72d7631f",
+   "fn": "owner()(address)",
+   "args": [],
+   "is": "0xdb2eef68080468c1d7dd7d8256ed46505f066753",
+   "says": "the owner is the signer"
+  },
+  {
+   "id": "my-signer-code",
+   "code": "0xdb2eef68080468c1d7dd7d8256ed46505f066753",
+   "is": "empty",
+   "says": "the signer has no code at the block"
+  },
+  {
+   "id": "my-signer-nonce",
+   "nonce": "0xdb2eef68080468c1d7dd7d8256ed46505f066753",
+   "min": 11,
+   "says": "the signer key has sent transactions"
+  },
+  {
+   "id": "my-stub-accepts",
+   "call": "0xea1d771467c3fda796a0a9b7a35cd3cb72d7631f",
+   "data": "0xdb7fd408000000000000000000000000000000000000000000000000000000003b9ac9ff00000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000061111111111111111111111111111111111111111111111111111111111111111122222222222222222222222222222222222222222222222222222222222222221b333333333333333333333333333333333333333333333333333333333333333300000000000000000000000000000000000000000000000000000000000000",
+   "from": "0x000000000000000000000000000000000000beef",
+   "override": {
+    "0xdb2eef68080468c1d7dd7d8256ed46505f066753": {
+     "code": "0x3660e414601157600060005260206000f35b631626ba7e60e01b60005260206000f3"
+    },
+    "0xea1d771467c3fda796a0a9b7a35cd3cb72d7631f": {
+     "stateDiff": {
+      "0x000000000000000000000000000000000000000000000000000000000000000a": "0x0000000000000000000000000000000000000000000000000000000000000000"
+     }
+    }
+   },
+   "is": "0x",
+   "says": "a signer with code that accepts only a full 97-byte signature authorises mint"
+  },
+  {
+   "id": "my-no-stub-reverts",
+   "call": "0xea1d771467c3fda796a0a9b7a35cd3cb72d7631f",
+   "data": "0xdb7fd408000000000000000000000000000000000000000000000000000000003b9ac9ff00000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000061111111111111111111111111111111111111111111111111111111111111111122222222222222222222222222222222222222222222222222222222222222221b333333333333333333333333333333333333333333333333333333333333333300000000000000000000000000000000000000000000000000000000000000",
+   "from": "0x000000000000000000000000000000000000beef",
+   "override": {
+    "0xea1d771467c3fda796a0a9b7a35cd3cb72d7631f": {
+     "stateDiff": {
+      "0x000000000000000000000000000000000000000000000000000000000000000a": "0x0000000000000000000000000000000000000000000000000000000000000000"
+     }
+    }
+   },
+   "reverts_with": "Invalid signature",
+   "says": "without the stub the same call is refused"
+  }
+ ]
+}

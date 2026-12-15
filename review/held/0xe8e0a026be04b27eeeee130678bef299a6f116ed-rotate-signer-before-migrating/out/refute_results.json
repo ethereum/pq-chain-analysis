@@ -1,0 +1,68 @@
+[
+ {
+  "id": "init",
+  "says": "the Initializable flags are unset",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "signer",
+  "says": "the signer slot is unset",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "owner",
+  "says": "no owner",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000"
+ },
+ {
+  "id": "admins",
+  "says": "nobody holds the admin role that moves the sale times",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "presale-start",
+  "says": "presale start is 0",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "public-start",
+  "says": "public sale start is 0, so the presale window is empty",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "presale-closed",
+  "says": "the signed mints are closed",
+  "status": "ok",
+  "found": "False"
+ },
+ {
+  "id": "supply",
+  "says": "nothing was ever minted",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "eth",
+  "says": "holds no ETH",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "no-1271",
+  "says": "no ERC-1271 path",
+  "status": "ok",
+  "found": "absent in 20,684 bytes"
+ },
+ {
+  "id": "set-only",
+  "says": "the signer is written only in the initializer",
+  "status": "ok",
+  "found": "contracts/PropertyNFT.sol lines 115-115: signerAddress = _signerAddress;"
+ }
+]

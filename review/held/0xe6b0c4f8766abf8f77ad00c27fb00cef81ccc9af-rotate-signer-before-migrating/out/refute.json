@@ -1,0 +1,25 @@
+{
+ "cold_read": {"what_is_wrong": "Removal: no card to read cold (step skipped as REFUTER.md says).", "how_bad": "Removal: no card to read cold (step skipped).", "whose_money": "Removal: no card to read cold (step skipped).", "what_can_the_team_do": "Removal: no card to read cold (step skipped)."},
+ "parts": [
+  {"part": "disproof", "holds": true, "why": "ShortDurationYieldCoin.sol line 455 requires the withdraw signer to equal owner() and be non-zero; owner() is zero at block 26438999; the only _transferOwnership calls reachable are initialize (locked by the constructor's initializer, line 119; a call reverts 'already initialized') and onlyOwner transferOwnership/renounceOwnership; upgradeTo/upgradeToAndCall are onlyProxy and revert here. The USYC proxy's Upgraded log at block 22976690 names this address, and its EIP-1967 slot now holds 0xbf0f2f3a. The permit path is the separate PQ-19 issue and does not involve the owner key.", "checks": ["owner0", "initlock", "upg-direct", "upg-log", "usyc-now"]}
+ ],
+ "attempts": {
+  "recoveries-seen": {"result": "tried-holds", "note": "The dossier's scan is empty (a row added in review) and use is empty: no traces or replays show a recovery at this address; the ETH balance and supply are zero.", "checks": ["supply0"]},
+  "unnamed-call": {"result": "tried-holds", "note": "Verified source has ecrecover only at ShortDurationYieldCoin.sol 438 (owner) and ERC20.sol 133 (permit); the only delegatecall is the UUPS upgrade path, which is onlyProxy and reverts at this address.", "checks": ["upg-direct"]},
+  "other-contract": {"result": "tried-holds", "note": "No ERC-1271 call in the code; the authority contract answers role queries (canCall, doesUserHaveRole), not signatures, so no other contract checks the owner signature for this one.", "checks": ["no-1271"]},
+  "proxies": {"result": "tried-holds", "note": "The dossier's scan.implementation_of is empty (the scan holds no leads for this row). The one proxy known to have used this code, USYC 0x136471a3 (Upgraded log at block 22976690), now points to 0xbf0f2f3a.", "checks": ["upg-log", "usyc-now"]},
+  "disproof-read": {"result": "tried-holds", "note": "Re-read at block 26438999: owner() is zero, initialize reverts already initialized, the proxy slot holds 0xbf0f2f3a, the source line 455 says what the author quotes.", "checks": ["owner0", "initlock", "usyc-now"]},
+  "reopened": {"result": "tried-holds", "note": "Nobody can set an owner: initialize is locked, transferOwnership needs msg.sender == address(0), upgradeTo reverts outside a proxy. A fund admin of the authority could set a minter, teller and underlying here, but that reopens only the permit (PQ-19) path, never the owner-signed withdraw this PQ-17 row is about.", "checks": ["initlock", "upg-direct", "owner0"]}
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {"id": "owner0", "call": "0xe6b0c4f8766abf8f77ad00c27fb00cef81ccc9af", "fn": "owner()(address)", "args": [], "is": "0x0000000000000000000000000000000000000000", "says": "the implementation has no owner, so no withdraw signature can match"},
+  {"id": "initlock", "call": "0xe6b0c4f8766abf8f77ad00c27fb00cef81ccc9af", "fn": "initialize(string,string,uint8,address,address,address,address)", "args": ["a", "b", 6, "0x0000000000000000000000000000000000000002", "0x0000000000000000000000000000000000000002", "0x0000000000000000000000000000000000000002", "0x0000000000000000000000000000000000000002"], "reverts_with": "Initializable: contract is already initialized", "says": "nobody can initialize it and name an owner"},
+  {"id": "upg-direct", "call": "0xe6b0c4f8766abf8f77ad00c27fb00cef81ccc9af", "fn": "upgradeTo(address)", "args": ["0x0000000000000000000000000000000000000002"], "reverts_with": "Function must be called through delegatecall", "says": "the upgrade path reverts on the implementation itself"},
+  {"id": "upg-log", "logs": "0x136471a34f6ef19fe571effc1ca711fdb8e49f2b", "topic": "0xbc7cd75a20ee27fd9adebab32041f755214dbc6bffa90cc0225b39da2e5c2d3b", "from": 22976690, "to": 22976690, "has": "e6b0c4f8766abf8f77ad00c27fb00cef81ccc9af", "says": "the USYC proxy upgraded to this code at block 22976690"},
+  {"id": "usyc-now", "storage": "0x136471a34f6ef19fe571effc1ca711fdb8e49f2b", "slot": "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc", "is": "0x000000000000000000000000bf0f2f3aad6b99893d80c550fbacec915545eb92", "says": "the USYC proxy now runs another implementation"},
+  {"id": "supply0", "call": "0xe6b0c4f8766abf8f77ad00c27fb00cef81ccc9af", "fn": "totalSupply()(uint256)", "args": [], "is": "0", "says": "no tokens exist at this address"},
+  {"id": "no-1271", "bytecode": "0xe6b0c4f8766abf8f77ad00c27fb00cef81ccc9af", "has": "1626ba7e", "absent": true, "says": "the ERC-1271 selector is not in the code"}
+ ]
+}

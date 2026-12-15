@@ -1,0 +1,28 @@
+{
+ "cold_read": {"what_is_wrong": "A removal has no card; this step is skipped.", "how_bad": "A removal has no card; this step is skipped.", "whose_money": "A removal has no card; this step is skipped.", "what_can_the_team_do": "A removal has no card; this step is skipped."},
+ "parts": [
+  {"part": "disproof", "holds": true, "why": "AlgoryCrowdsale.sol 492-499: buyWithSignedAddress ends in investInternal, which at 808-810 requires PreFunding or Funding; getState at 784 returns Finalized when finalized is true; the only write to finalized is line 724 (finalized = true), the declaration at 601 aside. At block 26438999 getState() is 6 and finalized() is true, so every signed purchase reverts whatever signer the owner sets.", "checks": ["state", "finalized", "getstate", "setonce", "invest"]}
+ ],
+ "attempts": {
+  "recoveries-seen": {"result": "tried-holds", "note": "The dossier's scan is empty and the row shows 0 transactions in 90 days; no recoveries are listed. Any past recovery would not matter anyway: the sale is finalized at the block, so the path cannot run again.", "checks": ["state"]},
+  "unnamed-call": {"result": "tried-holds", "note": "The verified source has exactly one ecrecover (line 496, in buyWithSignedAddress) and no delegatecall or low-level call; the only external calls are to the pricing strategy, the finalize agent, the token and a send to the multisig. The deployed code carries the buyWithSignedAddress selector, matching the source.", "checks": ["recover", "sel"]},
+  "other-contract": {"result": "tried-holds", "note": "The dossier lists no dependents, and the contract's only signature check is its own ecrecover at line 496 compared with signerAddress; no other contract verifies a signature on its behalf.", "checks": ["recover"]},
+  "proxies": {"result": "tried-holds", "note": "The dossier's scan is empty, so scan.implementation_of is empty: no proxy in the study's table points at this address; copies are empty too. The address itself holds its state (getState reads 6 through it).", "checks": ["code"]},
+  "disproof-read": {"result": "tried-holds", "note": "Re-read at block 26438999 through the gateway: getState() 6 (Finalized), finalized() true, requiredSignedAddress() false, signerAddress() zero, paused() false, owner() 0xfa79...60f0. They say what the author says.", "checks": ["state", "finalized", "required", "signer"]},
+  "reopened": {"result": "tried-holds", "note": "The live owner can still call setRequireSignedAddress (line 483) and set a signer, but investInternal requires PreFunding or Funding (line 810) and getState returns Finalized first whenever finalized is true (line 784); finalized is only ever set to true (line 724). No upgrade path exists (not a proxy, no delegatecall). Nothing reopens the signed purchase.", "checks": ["getstate", "setonce", "invest", "finalized"]}
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {"id": "state", "call": "0xee3e4e2467c0c5aa7b7d944881d51ccb36fefcca", "fn": "getState()(uint8)", "is": "6", "says": "the sale is in state 6, Finalized"},
+  {"id": "finalized", "call": "0xee3e4e2467c0c5aa7b7d944881d51ccb36fefcca", "fn": "finalized()(bool)", "is": "true", "says": "the sale has been finalized"},
+  {"id": "required", "call": "0xee3e4e2467c0c5aa7b7d944881d51ccb36fefcca", "fn": "requiredSignedAddress()(bool)", "is": "false", "says": "signed purchases are switched off"},
+  {"id": "signer", "call": "0xee3e4e2467c0c5aa7b7d944881d51ccb36fefcca", "fn": "signerAddress()(address)", "is": "0x0000000000000000000000000000000000000000", "says": "no signer is set"},
+  {"id": "getstate", "source": "0xee3e4e2467c0c5aa7b7d944881d51ccb36fefcca", "file": "AlgoryCrowdsale.sol", "line": 784, "has": "if(finalized) return State.Finalized;", "says": "getState returns Finalized whenever finalized is true"},
+  {"id": "setonce", "source": "0xee3e4e2467c0c5aa7b7d944881d51ccb36fefcca", "file": "AlgoryCrowdsale.sol", "lines": [721, 725], "has": "finalized = true;", "says": "finalize sets finalized to true, the only write"},
+  {"id": "invest", "source": "0xee3e4e2467c0c5aa7b7d944881d51ccb36fefcca", "file": "AlgoryCrowdsale.sol", "lines": [808, 810], "has": "require(state == State.PreFunding || state == State.Funding);", "says": "every purchase needs PreFunding or Funding"},
+  {"id": "recover", "source": "0xee3e4e2467c0c5aa7b7d944881d51ccb36fefcca", "file": "AlgoryCrowdsale.sol", "lines": [492, 499], "has": "assert(ecrecover(hash, v, r, s) == signerAddress);", "says": "the one recovery compares with signerAddress, then invests"},
+  {"id": "sel", "selector": "0xee3e4e2467c0c5aa7b7d944881d51ccb36fefcca", "fn": "buyWithSignedAddress(uint128,uint8,bytes32,bytes32)", "says": "the signed purchase is in the deployed code"},
+  {"id": "code", "code": "0xee3e4e2467c0c5aa7b7d944881d51ccb36fefcca", "is": "contract", "says": "the address runs its own code"}
+ ]
+}

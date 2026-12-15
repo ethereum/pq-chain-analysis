@@ -1,0 +1,104 @@
+[
+ {
+  "id": "recover",
+  "says": "the order signature is recovered with ECDSA",
+  "status": "ok",
+  "found": "contracts/lib/OrderLib.sol lines 66-66: address signer = ECDSA.recover(orderHash, signature);"
+ },
+ {
+  "id": "match",
+  "says": "the recovered address must equal the expected signer",
+  "status": "ok",
+  "found": "contracts/lib/OrderLib.sol lines 69-69: if (signer != expectedSigner) revert InvalidSignature();"
+ },
+ {
+  "id": "mintsig",
+  "says": "mint checks the order against the config's trusted signer",
+  "status": "ok",
+  "found": "contracts/AegisMintingJUSD.sol lines 280-280: order.verify(getDomainSeparator(), aegisConfig.trustedSigner(), signature);"
+ },
+ {
+  "id": "redeemsig",
+  "says": "requestRedeem checks the order against the config's trusted signer",
+  "status": "ok",
+  "found": "contracts/AegisMintingJUSD.sol lines 319-319: order.verify(getDomainSeparator(), aegisConfig.trustedSigner(), signature);"
+ },
+ {
+  "id": "incomesig",
+  "says": "depositIncome checks the order against the config's trusted signer",
+  "status": "ok",
+  "found": "contracts/AegisMintingJUSD.sol lines 473-473: order.verify(getDomainSeparator(), aegisConfig.trustedSigner(), signature);"
+ },
+ {
+  "id": "usercoll",
+  "says": "mint takes collateral from the user's wallet",
+  "status": "ok",
+  "found": "contracts/AegisMintingJUSD.sol lines 284-284: IERC20(order.collateralAsset).safeTransferFrom(order.userWallet, address(this), order.collateralAmount);"
+ },
+ {
+  "id": "config",
+  "says": "the config contract the minting contract reads",
+  "status": "ok",
+  "found": "0x90ccf2c4b3dee7aeac9af5950a7c60f89af1db00"
+ },
+ {
+  "id": "signer",
+  "says": "the trusted signer at the block",
+  "status": "ok",
+  "found": "0xb28c97e348c3078fc1f6fcc61b79c8a0da35008e"
+ },
+ {
+  "id": "signereoa",
+  "says": "the trusted signer has no code at the block",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "setsel",
+  "says": "the config code has setTrustedSigner",
+  "status": "ok",
+  "found": "0x56a1c701 present"
+ },
+ {
+  "id": "setowner",
+  "says": "setTrustedSigner succeeds when the config owner calls it",
+  "status": "ok",
+  "found": "0x"
+ },
+ {
+  "id": "setother",
+  "says": "setTrustedSigner reverts OwnableUnauthorizedAccount for anyone else",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted', 'data': '0x118cdaa7000000000000000000000000000000000000000000000000000000000000beef'})"
+ },
+ {
+  "id": "cfgowner",
+  "says": "the config owner",
+  "status": "ok",
+  "found": "0x4fe78ef65bd8edded480efab030ba680646503c8"
+ },
+ {
+  "id": "safe",
+  "says": "the owner is a Safe with threshold 3",
+  "status": "ok",
+  "found": "3"
+ },
+ {
+  "id": "safeowners",
+  "says": "the Safe has five owners",
+  "status": "ok",
+  "found": "('0xa09a1319ace58b466d71377b958248265420cf6c', '0x9bd53dda93630ba2856cbbd376e3ed04d3d23d21', '0x0b241d2f1a060feae6968f7ced3221d4ab29d865', '0x89caffdd8f3ca008aaeaa69ba85332ca85d18d3e', '0x7eff43566b8c"
+ },
+ {
+  "id": "minter",
+  "says": "this contract is the JUSD token's minter",
+  "status": "ok",
+  "found": "0xf21a16af7add0f958a1e15aadd64dd7c4c888a5d"
+ },
+ {
+  "id": "supply",
+  "says": "the JUSD token it mints has no supply at the block",
+  "status": "ok",
+  "found": "0"
+ }
+]

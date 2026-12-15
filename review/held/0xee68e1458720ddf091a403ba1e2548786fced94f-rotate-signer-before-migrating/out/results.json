@@ -1,0 +1,80 @@
+[
+ {
+  "id": "claim-sig",
+  "says": "claim requires the voucher to verify against the stored signer",
+  "status": "ok",
+  "found": "contracts/HypnoDucks/Bread.sol lines 38-38: require(_verifySignature(signer, hash, _voucher), \"Invalid voucher\");"
+ },
+ {
+  "id": "claim-mint",
+  "says": "claim mints the voucher's amount to the caller named in it",
+  "status": "ok",
+  "found": "contracts/HypnoDucks/Bread.sol lines 30-42: function claim(uint256 _voucherId, address _address, uint256 _amount, bytes calldata _voucher) external { require(!claim"
+ },
+ {
+  "id": "verify",
+  "says": "the check is an ECDSA recovery compared with the stored signer, with no ERC-1271 path",
+  "status": "ok",
+  "found": "contracts/HypnoDucks/Bread.sol lines 51-51: return _signer == ECDSA.recover(ECDSA.toEthSignedMessageHash(_hash), _signature);"
+ },
+ {
+  "id": "set-signer",
+  "says": "the owner can replace the signer",
+  "status": "ok",
+  "found": "contracts/HypnoDucks/Bread.sol lines 26-28: function setSigner(address _signer) public onlyOwner { signer = _signer; }"
+ },
+ {
+  "id": "owner",
+  "says": "the owner at the block",
+  "status": "ok",
+  "found": "0x6f719e51a3df14071be66f89b30731d624ceff81"
+ },
+ {
+  "id": "owner-code",
+  "says": "the owner is an account without code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "owner-nonce",
+  "says": "the owner has sent transactions",
+  "status": "ok",
+  "found": "94"
+ },
+ {
+  "id": "signer-slot",
+  "says": "the stored signer is 0x9a93...3bf2",
+  "status": "ok",
+  "found": "0x0000000000000000000000009a936666ba976722ddb109ba4eab82de2a253bf2"
+ },
+ {
+  "id": "paused-slot",
+  "says": "slot 5 holds the owner with claimPaused packed at byte 20 as 0: claiming is open",
+  "status": "ok",
+  "found": "0x0000000000000000000000006f719e51a3df14071be66f89b30731d624ceff81"
+ },
+ {
+  "id": "signer-code",
+  "says": "the signer has no code at the block",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "eth",
+  "says": "the contract holds no ETH",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "self-bal",
+  "says": "the contract holds none of its own token",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "team",
+  "says": "the verified source names the Hypnoduckz project",
+  "status": "ok",
+  "found": "contracts/HypnoDucks/Bread.sol lines 2-2: // A Hypnoduckz Project - BREAD IS A UTILITY TOKEN FOR THE HYPNODUCKZ ECOSYSTEM."
+ }
+]
