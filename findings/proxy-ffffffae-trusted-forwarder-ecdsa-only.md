@@ -1,8 +1,8 @@
 ---
 id: proxy-ffffffae-trusted-forwarder-ecdsa-only
 format: 2
-title: A forged relayed request can act as any Synthetix account owner
-status: candidate
+title: Synthetix core trusts an ECDSA-only relayed caller as account owner
+status: confirmed
 severity: MEDIUM
 justification: 'Fixable: the owner can upgrade the core to trust a forwarder that accepts post-quantum signatures.'
 category: quantum-exposure
@@ -135,45 +135,69 @@ checks:
   says: the core holds no sUSD at the block
   for:
   - what
+- id: withdraw-off
+  call: '0xffffffaeff0b96ea8e4f94b2253f31abdd875847'
+  fn: withdraw(uint128,address,uint256)
+  args:
+  - 1
+  - '0xC011a73ee8576Fb46F5E1c5751cA3B9Fe0af2a6F'
+  - 0
+  from: '0xE2C5658cC5C448B48141168f3e475dF8f65A1e3e'
+  reverts_with: '0x7e023fb7'
+  says: withdraw reverts as unavailable even when the forwarder calls it
+  for:
+  - what
+  - justification
 sources:
 - who: casparschwa:T-01a268eb-ba10-75f8-b695-d88751bb149e (Claude)
   date: 2026-12-15
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a27845-2200-7671-9db0-680f57e4bd19, DeepSeek"
+  date: 2026-12-15
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The core reads the relayed caller for account permissions, but withdraw reverts as unavailable at the block, and the card now says the path is dormant."
+  claims: "af98f23d80c8579d40f670483acb4f9d37fe00c3232ea7324751b37faab57952"
+- who: "skylenet:T-01a27845-2200-7671-9db0-680f57e4bd19, DeepSeek"
+  date: 2026-12-15
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The core reads the relayed caller for account permissions, but withdraw reverts as unavailable at the block, and the card now says the path is dormant."
+  claims: "0487acf0d274c7675c3cf15042462b4228ca0d69768b53c529ba8840857038b5"
 related:
 - trustedmulticallforwarder-e2c5658c-signed-shortcut-lost
 ---
 
 ## What happens
 
-Synthetix's core takes the address its fixed trusted forwarder appends as the caller, so a relayed request can withdraw an account's collateral or change its permissions. The forwarder accepts ECDSA only. At the block the core holds no SNX and no sUSD.
+Synthetix's core takes the address its fixed forwarder appends as the caller, so a relayed request speaks for that user in account permission checks. The withdraw feature allows nobody at the block, so the path is dormant; the owner can open it or upgrade the core.
 
 ## Evidence
 
 - [The forwarder](https://etherscan.io/address/0xe2c5658cc5c448b48141168f3e475df8f65a1e3e#code) accepts a request only when the ECDSA signer is the named user, and has no ERC-1271 path.
-- [The collateral module](https://etherscan.io/address/0x24a3074e41b534480b210e6198f40d9d98f23dba#code) pays a withdrawal to the relayed caller after its permission check.
+- [The collateral module](https://etherscan.io/address/0x24a3074e41b534480b210e6198f40d9d98f23dba#code) pays a withdrawal to the relayed caller; its feature flag allows nobody at the block.
 
 ## Reviewer notes
 
 ### Mechanism
 
-The TrustedMulticallForwarder requires the ECDSA signer to equal request.from (ERC2771Forwarder.sol line 207), appends it (line 284) and calls the core. The core's modules read the caller with ERC2771Context, whose forwarder is a constant (line 9). Account permissions are checked against that caller (Account.sol line 223), and withdraw pays it (CollateralModule.sol line 106). The router routes upgradeTo to UpgradeModule, guarded by onlyOwner. At the block the core holds no SNX and no sUSD; the collateral configurations read in selection had deposits disabled.
+The TrustedMulticallForwarder requires the ECDSA signer to equal request.from (ERC2771Forwarder.sol line 207), appends it (line 284) and calls the core. The core's modules read the caller with ERC2771Context, whose forwarder is a constant (line 9). Account permissions are checked against that caller (Account.sol line 223), and withdraw pays it (CollateralModule.sol line 106) after the account's WITHDRAW permission. The router routes upgradeTo to UpgradeModule, guarded by onlyOwner.
+
+The withdraw path is dormant at the block: CollateralModule.withdraw first calls FeatureFlag.ensureAccessToFeature("withdraw"), which tests msg.sender, and a call from the forwarder reverts FeatureUnavailable("withdraw"), as does one from another address. getFeatureFlagAllowAll read false for deposit, withdraw, mintUsd, burnUsd, delegateCollateral, migrateDelegation, claimRewards, createAccount, createPool, registerMarket, depositMarketUsd, withdrawMarketUsd, liquidate, liquidateToTreasury, liquidateVault and associateDebt. The owner can set a flag with setFeatureFlagAllowAll or add permissioned addresses, and can upgrade.
 
 ### Checks
 
+- Header facts: this address alone, at block 26,438,999.
 - eth_getCode at block 26,438,999: 344 bytes
-- EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone
-- not a proxy: a DELEGATECALL opcode or an upgrade selector is present; upgradeable left empty
+- EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; the core proxy keeps its implementation in its own ProxyStorage slot, which is why the tool read no proxy; `upgradeable: yes` is backed by the UpgradeModule check
 - owner() at block 26,438,999: 0xeb3107117fead7de89cd14d463d340a2e6917769
 - Sourcify/Blockscout/Routescan for 0xffffffaeff0b96ea8e4f94b2253f31abdd875847: verified, name Proxy
 - value at block 26,438,999: 0.00 ETH + 0 priced tokens = $0
-- Read: isTrustedForwarder and getTrustedForwarder at the block, owner (scaffold), SNX and sUSD balances. Most of the forwarder's traffic is the unsigned aggregate path, which passes the real caller; the exposure is the signed execute path.
+- Read: isTrustedForwarder and getTrustedForwarder at the block, owner (scaffold), SNX and sUSD balances, the withdraw feature flag and a withdraw call from the forwarder. Most of the forwarder's traffic is the unsigned aggregate path, which passes the real caller; the exposure is the signed execute path.
 
 ### History
 
 - 2026-12-15: scaffolded by tools/new_finding.py at block 26438999.
-
-### Questions
-
-- Whether any account holds collateral or debt that a forged owner could move through other modules (rewards, pools) was not read.
+- 2026-12-15: read again for confirmation; the withdraw feature flag read, the path stated dormant, the notes' "not a proxy" sentence replaced (the core proxy's slot is its own, not EIP-1967).
