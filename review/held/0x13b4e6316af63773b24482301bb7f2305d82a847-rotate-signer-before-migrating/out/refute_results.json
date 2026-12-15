@@ -1,0 +1,38 @@
+[
+ {
+  "id": "impl-slot",
+  "says": "the proxy runs the verified CaveGamePouchClaim implementation",
+  "status": "ok",
+  "found": "0x000000000000000000000000a0dd2000f3adfa6e13d93aa91d7ede0bfced5966"
+ },
+ {
+  "id": "no-1271",
+  "says": "the ERC-1271 selector is not in the implementation code",
+  "status": "ok",
+  "found": "absent in 3,870 bytes"
+ },
+ {
+  "id": "setsigner-sel",
+  "says": "setSigner is in the running code",
+  "status": "ok",
+  "found": "0x6c19e783 present"
+ },
+ {
+  "id": "claim-sel",
+  "says": "claim is the signed entry point, gated only by pause",
+  "status": "ok",
+  "found": "/contracts/aux/CaveGamePouchClaim.sol lines 49-49: function claim(bytes memory signature, uint128 amount) external whenNotPaused {"
+ },
+ {
+  "id": "owner-eoa",
+  "says": "the owner is a plain account that can call setSigner",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "proxyadmin-owner",
+  "says": "the proxy admin is owned by the same live account",
+  "status": "ok",
+  "found": "0x25025e203f892f50c357bc0703eaf258879a8def"
+ }
+]

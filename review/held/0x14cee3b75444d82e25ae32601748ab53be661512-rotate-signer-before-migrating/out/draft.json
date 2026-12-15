@@ -1,0 +1,168 @@
+{
+ "verdict": "finding",
+ "pattern": "PQ-17",
+ "issue": "rotate-signer-before-migrating",
+ "severity": "INFORMATIONAL",
+ "impact": "liveness",
+ "evidence_level": "source",
+ "title": "Aspecta achievement NFT stops minting if its owner moves to real code",
+ "justification": {
+  "text": "Nothing breaks unless the owner's account takes real code, and the owner can hand ownership to a new key.",
+  "checks": [
+   "recover",
+   "transfer",
+   "owner",
+   "owner-eoa"
+  ]
+ },
+ "whose": null,
+ "action": {
+  "text": "Transfer ownership to a new signing key with transferOwnership before moving the owner's account to real code.",
+  "checks": [
+   "transfer",
+   "checkowner",
+   "owner"
+  ]
+ },
+ "what": [
+  {
+   "text": "This NFT contract mints an achievement to anyone who presents a claim signed with ECDSA by the contract's owner.",
+   "checks": [
+    "claim",
+    "mint",
+    "recover"
+   ]
+  },
+  {
+   "text": "If the owner's account takes real code, new claims are refused until ownership moves to another key; an EIP-7702 delegation keeps working.",
+   "checks": [
+    "recover",
+    "transfer"
+   ]
+  }
+ ],
+ "evidence": [
+  {
+   "text": "[_verifyClaiming](https://etherscan.io/address/0x14cee3b75444d82e25ae32601748ab53be661512#code) recovers the claim's signer with ECDSA and refuses any claim not signed by owner().",
+   "checks": [
+    "recover"
+   ]
+  },
+  {
+   "text": "[transferOwnership](https://etherscan.io/address/0x14cee3b75444d82e25ae32601748ab53be661512#code) lets the owner name a new owner, whose key then signs claims.",
+   "checks": [
+    "transfer",
+    "checkowner"
+   ]
+  }
+ ],
+ "facts": {
+  "project": {
+   "value": "aspecta",
+   "checks": [
+    "team"
+   ]
+  }
+ },
+ "mechanism": "claim (line 2535) calls _verifyClaiming (line 2539), which checks the deadline, marks the packed signature used, builds an EIP-712 digest of recipient, identifier, data and deadline, and reverts with InvalidSignature unless ECDSA.recover of the digest equals owner() (line 2585). On success claim mints the next token id to the recipient (line 2542). There is no ERC-1271 branch. Ownable.transferOwnership (line 2427) is onlyOwner, which compares owner() with msg.sender (line 2407, _msgSender returns msg.sender at line 1850), so an owner whose account has code can still call it. At block 26,438,999 owner() is 0xd70ced3de8aafe99b5202ed4f6ba24c4029b39d8, an account with no code and nonce 38. Token ids 0 to 16 exist and 17 does not.",
+ "ruled_out": [
+  "a direct mint by the owner without a signature: the only call to _mint is in claim (line 2542), after _verifyClaiming.",
+  "an ERC-1271 path for an owner with code: _verifyClaiming compares only the ECDSA-recovered address with owner() (line 2585).",
+  "a stale or unset key: owner() at the block is an account with no code and nonce 38.",
+  "the trusted forwarder: setTrustedForwarder only stores an address; _msgSender is not overridden and the forwarder plays no part in claim.",
+  "a fixed gas amount: the source recovers through Solidity's builtin ecrecover (line 229) and writes no gas amount for it."
+ ],
+ "questions": [],
+ "checks": [
+  {
+   "id": "claim",
+   "source": "0x14cee3b75444d82e25ae32601748ab53be661512",
+   "file": "AspectaBuildersAchievement.sol",
+   "lines": [
+    2535,
+    2539
+   ],
+   "has": "_verifyClaiming(request);",
+   "says": "claim verifies the signed claiming request first"
+  },
+  {
+   "id": "mint",
+   "source": "0x14cee3b75444d82e25ae32601748ab53be661512",
+   "file": "AspectaBuildersAchievement.sol",
+   "line": 2542,
+   "has": "_mint(request.data.recipient, newItemId);",
+   "says": "claim then mints the next token to the recipient"
+  },
+  {
+   "id": "recover",
+   "source": "0x14cee3b75444d82e25ae32601748ab53be661512",
+   "file": "AspectaBuildersAchievement.sol",
+   "line": 2585,
+   "has": "if (ECDSA.recover(digest, signature.v, signature.r, signature.s) != owner()) {",
+   "says": "the claim's signer is recovered with ECDSA and must equal the owner"
+  },
+  {
+   "id": "transfer",
+   "source": "0x14cee3b75444d82e25ae32601748ab53be661512",
+   "file": "AspectaBuildersAchievement.sol",
+   "line": 2427,
+   "has": "function transferOwnership(address newOwner) public virtual onlyOwner {",
+   "says": "the owner can name a new owner"
+  },
+  {
+   "id": "checkowner",
+   "source": "0x14cee3b75444d82e25ae32601748ab53be661512",
+   "file": "AspectaBuildersAchievement.sol",
+   "line": 2407,
+   "has": "if (owner() != _msgSender()) {",
+   "says": "onlyOwner compares the caller with the owner, without a signature"
+  },
+  {
+   "id": "owner",
+   "call": "0x14cee3b75444d82e25ae32601748ab53be661512",
+   "fn": "owner()(address)",
+   "is": "0xd70ced3de8aafe99b5202ed4f6ba24c4029b39d8",
+   "says": "the owner at the block"
+  },
+  {
+   "id": "owner-eoa",
+   "code": "0xd70ced3de8aafe99b5202ed4f6ba24c4029b39d8",
+   "is": "empty",
+   "says": "the owner's account has no code at the block"
+  },
+  {
+   "id": "owner-nonce",
+   "nonce": "0xd70ced3de8aafe99b5202ed4f6ba24c4029b39d8",
+   "is": 38,
+   "says": "the owner key has sent 38 transactions"
+  },
+  {
+   "id": "minted",
+   "call": "0x14cee3b75444d82e25ae32601748ab53be661512",
+   "fn": "ownerOf(uint256)(address)",
+   "args": [
+    16
+   ],
+   "is": "0xe9d93b62f6cd0ad8a55be1cbf199c90fb8da182c",
+   "says": "token 16 exists"
+  },
+  {
+   "id": "not-minted",
+   "call": "0x14cee3b75444d82e25ae32601748ab53be661512",
+   "fn": "ownerOf(uint256)(address)",
+   "args": [
+    17
+   ],
+   "reverts": true,
+   "says": "token 17 does not exist"
+  },
+  {
+   "id": "team",
+   "source": "0x14cee3b75444d82e25ae32601748ab53be661512",
+   "file": "AspectaBuildersAchievement.sol",
+   "line": 2500,
+   "has": "ERC721(\"Aspecta Builders Achievement\", \"ASP\")",
+   "says": "the verified source names the collection after Aspecta"
+  }
+ ]
+}

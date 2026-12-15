@@ -1,0 +1,32 @@
+[
+ {
+  "id": "ecrecover",
+  "says": "mintWhitelist is the function that recovers a signature and compares it with cSigner",
+  "status": "ok",
+  "found": "contracts/Yokai.sol lines 126-154: function mintWhitelist( bytes32 r, bytes32 s, uint8 v, uint256 maxAmount, uint256 n ) public payable isCorrectPayment(wh"
+ },
+ {
+  "id": "window",
+  "says": "mintWhitelist's modifier requires the block time to be no later than whitelistEndTime",
+  "status": "ok",
+  "found": "contracts/Yokai.sol lines 92-98: modifier checkWhitelistTime() { require( block.timestamp >= whitelistStartTime && block.timestamp <= whitelistEndTime, \""
+ },
+ {
+  "id": "endtime-immutable",
+  "says": "the whitelist end time is immutable, set at deployment with no setter",
+  "status": "ok",
+  "found": "contracts/Yokai.sol lines 31-31: uint256 public immutable whitelistEndTime = 1662256800; // 2022-09-04 10:00:00 GMT+8"
+ },
+ {
+  "id": "endtime",
+  "says": "the whitelist window ended at 1662256800 (2022-09-04)",
+  "status": "ok",
+  "found": "1662256800"
+ },
+ {
+  "id": "now",
+  "says": "the block time at the pinned block is long past the whitelist end",
+  "status": "ok",
+  "found": "1794969479"
+ }
+]

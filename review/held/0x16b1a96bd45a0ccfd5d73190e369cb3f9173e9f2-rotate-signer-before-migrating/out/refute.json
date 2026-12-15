@@ -1,0 +1,52 @@
+{
+ "cold_read": {
+  "what_is_wrong": "Adding a verified story to a token needs the ECDSA signature of the token's holder; a holder whose account takes real code can no longer sign one until the token moves.",
+  "how_bad": "INFORMATIONAL: only a holder's own migration breaks it, nothing is locked or taken, and no token exists yet.",
+  "whose_money": "None: the address holds $0 and no token has been minted.",
+  "what_can_the_team_do": "Move the token with transferToken to an address without real code before (or after) its holder takes code."
+ },
+ "parts": [
+  {"part": "what-1", "holds": true, "why": "totalSupply() is 0 and ownerOf(1) reverts at the block; mint is onlyRoleOrOwner(ADMIN_ROLE) (TRACE.sol 176) and the owner is a live account (nonce 624)", "checks": ["supply", "mint", "owner-nonce"]},
+  {"part": "what-2", "holds": true, "why": "_addVerifiedStory (TRACE.sol 431-452): with a registry set (it is) the sender must be a registered agent; the recovered signer must equal ownerOf(tokenId); no other path", "checks": ["recover", "no-1271"]},
+  {"part": "what-3", "holds": true, "why": "ECDSA.recover is the only check; under the change it returns nothing for an account with code and recover reverts; a 7702 delegation still recovers. After transferToken/transferFrom a new holder signs", "checks": ["recover", "no-1271", "transfer"]},
+  {"part": "evidence-1", "holds": true, "why": "TRACE.sol 446-448; the ERC-1271 selector is absent from the implementation code", "checks": ["recover", "no-1271"]},
+  {"part": "evidence-2", "holds": true, "why": "mint and transferToken are onlyRoleOrOwner(ADMIN_ROLE); owner() is 0x9e9e…75ee", "checks": ["mint", "transfer", "owner"]},
+  {"part": "title", "holds": true, "why": "Stories need the holder's ECDSA signature only", "checks": ["recover"]},
+  {"part": "justification", "holds": true, "why": "Breaks only on holder migration; the token can be moved by the admin or by its holder with transferFrom", "checks": ["transfer", "transferfrom"]},
+  {"part": "severity", "holds": true, "why": "Notice: nothing breaks with nobody migrating; ECDSA.recover uses no fixed gas; nothing is locked (no tokens, $0)", "checks": ["eth"]},
+  {"part": "pattern", "holds": true, "why": "PQ-17: one key (the holder) trusted, replaceable by moving the token", "checks": ["recover", "transfer"]},
+  {"part": "action", "holds": true, "why": "transferToken (TRACE.sol 225-226) lets the owner/admin move any token; owner is live", "checks": ["transfer", "owner", "owner-nonce"]},
+  {"part": "whose", "holds": true, "why": "value is 0: the clone holds no ETH", "checks": ["eth"]},
+  {"part": "facts", "holds": true, "why": "The address is an EIP-1167 clone of the implementation with no upgrade function (no upgradeTo/upgradeToAndCall selector): upgradeable no", "checks": ["clone", "no-uups"]}
+ ],
+ "attempts": {
+  "erc1271": {"result": "tried-holds", "note": "no isValidSignature path: selector 1626ba7e absent from the implementation; only ECDSA.recover in _addVerifiedStory", "checks": ["no-1271", "recover"]},
+  "unused-implementation": {"result": "does-not-apply", "note": "the address is an initialized clone with its own owner and registry, not the implementation", "checks": ["clone", "owner"]},
+  "key-state": {"result": "tried-holds", "note": "the key is the token holder; no token exists yet, which the card states", "checks": ["supply"]},
+  "setter": {"result": "tried-holds", "note": "transferToken calls _transfer and is callable by a live owner", "checks": ["transfer", "owner-nonce"]},
+  "path-closed": {"result": "tried-holds", "note": "no tokens yet but the live owner can mint at any time, as the card says", "checks": ["mint", "owner-nonce"]},
+  "direct-path": {"result": "tried-holds", "note": "no function adds a verified Story without the holder's signature; addStory is a pure stub", "checks": ["recover"]},
+  "rechecked-later": {"result": "tried-holds", "note": "the signature is checked once at submission and marked used; nothing re-checks it later on chain", "checks": ["recover"]},
+  "taken-back": {"result": "does-not-apply", "note": "the card is a notice, not a PQ-15 rating"},
+  "wrong-code": {"result": "tried-holds", "note": "the clone's code delegates to 0x1a10…9fba, whose verified source the card cites", "checks": ["clone"]},
+  "value-whose": {"result": "tried-holds", "note": "the address holds 0 ETH; copies not counted", "checks": ["eth"]},
+  "children": {"result": "does-not-apply", "note": "the signature check is in this code; the registry only gates the agent"},
+  "gas": {"result": "does-not-apply", "note": "not a gas finding; OZ ECDSA.recover forwards all gas"},
+  "breaks-by-itself": {"result": "tried-holds", "note": "recovery only for the holder; no fixed gas amount around ecrecover in the OZ library; nothing fails without migration", "checks": ["recover"]}
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {"id": "no-1271", "bytecode": "0x1a102edcfbcf077762945651efc820fca9929fba", "has": "1626ba7e", "absent": true, "says": "the ERC-1271 selector is not in the implementation code"},
+  {"id": "no-uups", "bytecode": "0x1a102edcfbcf077762945651efc820fca9929fba", "has": "4f1ef286", "absent": true, "says": "no upgradeToAndCall selector in the implementation"},
+  {"id": "clone", "code": "0x16b1a96bd45a0ccfd5d73190e369cb3f9173e9f2", "bytes": 45, "is": "contract", "says": "the address is a 45-byte EIP-1167 clone"},
+  {"id": "recover", "source": "0x1a102edcfbcf077762945651efc820fca9929fba", "file": "src/erc-721/trace/TRACE.sol", "lines": [446, 448], "has": "if (tokenOwner != ECDSA.recover(digest, signature)) revert InvalidSignature();", "says": "the recovered signer must be the token holder"},
+  {"id": "mint", "source": "0x1a102edcfbcf077762945651efc820fca9929fba", "file": "src/erc-721/trace/TRACE.sol", "line": 176, "has": "function mint(address recipient, string calldata uri) external onlyRoleOrOwner(ADMIN_ROLE) {", "says": "owner or admin mints"},
+  {"id": "transfer", "source": "0x1a102edcfbcf077762945651efc820fca9929fba", "file": "src/erc-721/trace/TRACE.sol", "lines": [225, 226], "has": "_transfer(from, to, tokenId);", "says": "transferToken moves any token"},
+  {"id": "transferfrom", "bytecode": "0x1a102edcfbcf077762945651efc820fca9929fba", "has": "23b872dd", "says": "holders can move their token themselves"},
+  {"id": "supply", "call": "0x16b1a96bd45a0ccfd5d73190e369cb3f9173e9f2", "fn": "totalSupply()(uint256)", "is": 0, "says": "no token minted"},
+  {"id": "owner", "call": "0x16b1a96bd45a0ccfd5d73190e369cb3f9173e9f2", "fn": "owner()(address)", "is": "0x9e9EbA7a3B39B913EE88E3eeD761e8509b5475Ee", "says": "the owner"},
+  {"id": "owner-nonce", "nonce": "0x9e9eba7a3b39b913ee88e3eed761e8509b5475ee", "min": 624, "says": "the owner sends transactions"},
+  {"id": "eth", "call": "0xcA11bde05977b3631167028862bE2a173976CA11", "fn": "getEthBalance(address)(uint256)", "args": ["0x16b1a96bd45a0ccfd5d73190e369cb3f9173e9f2"], "is": 0, "says": "the clone holds no ETH"}
+ ]
+}

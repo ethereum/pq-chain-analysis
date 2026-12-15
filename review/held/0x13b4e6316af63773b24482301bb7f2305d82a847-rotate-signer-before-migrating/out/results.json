@@ -1,0 +1,74 @@
+[
+ {
+  "id": "recover",
+  "says": "claim recovers the signer with ECDSA and requires it to equal the stored signer",
+  "status": "ok",
+  "found": "/contracts/aux/CaveGamePouchClaim.sol lines 53-56: require( messageHash.toEthSignedMessageHash().recover(signature) == signer, \"THAT SIGNATURE IS A FAKE\" );"
+ },
+ {
+  "id": "once",
+  "says": "each wallet claims once",
+  "status": "ok",
+  "found": "/contracts/aux/CaveGamePouchClaim.sol lines 50-50: require(!claimed[_msgSender()], \"CANNOT CLAIM POUCH TWICE\");"
+ },
+ {
+  "id": "server",
+  "says": "the signer is the team's signing server",
+  "status": "ok",
+  "found": "/contracts/aux/CaveGamePouchClaim.sol lines 29-29: * @param _signer the address of the server signing the messages"
+ },
+ {
+  "id": "setter",
+  "says": "the owner replaces the signer",
+  "status": "ok",
+  "found": "/contracts/aux/CaveGamePouchClaim.sol lines 77-79: function setSigner(address _signer) external onlyOwner { signer = _signer; }"
+ },
+ {
+  "id": "signer",
+  "says": "the stored signer at the block",
+  "status": "ok",
+  "found": "0x78720dde0b4b5c6fa2b1d95c2bd31267ca14d3a7"
+ },
+ {
+  "id": "signercode",
+  "says": "the signer's account has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "owner",
+  "says": "the owner that can call setSigner",
+  "status": "ok",
+  "found": "0x25025e203f892f50c357bc0703eaf258879a8def"
+ },
+ {
+  "id": "ownernonce",
+  "says": "the owner is a live account that has sent transactions",
+  "status": "ok",
+  "found": "708"
+ },
+ {
+  "id": "paused",
+  "says": "claims are not paused",
+  "status": "ok",
+  "found": "False"
+ },
+ {
+  "id": "controller",
+  "says": "WoolPouch lets this proxy mint",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "mint",
+  "says": "a pouch mint from this proxy succeeds at the block",
+  "status": "ok",
+  "found": "0x"
+ },
+ {
+  "id": "team",
+  "says": "the verified source names Wolf Game",
+  "status": "ok",
+  "found": "/contracts/token/WoolPouch.sol lines 312-312: '\",\"description\": \"Sellers: before listing, claim any unlocked WOOL in your Pouch on the Wolf Game site.<br /><br />Buye"
+ }
+]

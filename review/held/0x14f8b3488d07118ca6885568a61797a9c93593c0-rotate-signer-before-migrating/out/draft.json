@@ -1,0 +1,48 @@
+{
+ "verdict": "finding",
+ "pattern": "PQ-17",
+ "issue": "rotate-signer-before-migrating",
+ "severity": "INFORMATIONAL",
+ "impact": "liveness",
+ "evidence_level": "source",
+ "title": "tDOGE gateway stops minting if its mint key moves to real code",
+ "justification": {"text": "Breaks only if the mint key's account moves to real code; the owner or the key can set a new key first.", "checks": ["compare", "setter", "guard", "owner"]},
+ "whose": null,
+ "action": {"text": "Replace the mint authority with updateMintAuthority before moving that key's account to real code.", "checks": ["setter", "guard", "owner"]},
+ "what": [
+  {"text": "This gateway mints tDOGE when a request carries an ECDSA signature from one stored mint authority key.", "checks": ["recover", "compare", "mintcall", "mints", "tokenowner", "symbol"]},
+  {"text": "If that key's account moves to real code, mint requests fail; an EIP-7702 delegation keeps working, and the owner or the key itself can set a new key.", "checks": ["recover", "compare", "setter", "guard", "owner"]}
+ ],
+ "evidence": [
+  {"text": "[verifySignature](https://etherscan.io/address/0x14f8b3488d07118ca6885568a61797a9c93593c0#code) recovers the signer with ecrecover and compares it with the stored mintAuthority; mint reverts otherwise.", "checks": ["recover", "compare", "mintcall"]},
+  {"text": "[updateMintAuthority](https://etherscan.io/address/0x14f8b3488d07118ca6885568a61797a9c93593c0#code) lets the owner or the mint authority replace the key; both are accounts without code.", "checks": ["setter", "guard", "authority", "authcode", "owner", "ownercode"]}
+ ],
+ "mechanism": "mint hashes symbol, recipient, amount, caller and nHash, rejects a spent hash, and calls verifySignature (line 1569). verifySignature (lines 1655-1664) wraps the hash as an eth_sign message, recovers it with the ECDSA library (65-byte signature, low s, v 27/28, then ecrecover, line 134) and returns mintAuthority == signer. On success it marks the hash spent and mints the amount minus the fee to the recipient and the fee to feeRecipient through the tDOGE token, whose owner is this gateway (token mint is onlyOwner, line 1330). updateMintAuthority (lines 1498-1510) is guarded by onlyOwnerOrMintAuthority (line 1445): the owner (an account with 36 transactions and no code) or the current authority (no code, nonce 0) can set any non-zero new key. At the block the gateway's counter nextN is 4 (four mints and burns ever), it holds no ETH and no tDOGE, and tDOGE's supply is about 24.98 tokens.",
+ "ruled_out": [
+  "an ERC-1271 or code-size path for an authority with code: verifySignature has none (lines 1655-1664).",
+  "a rated rechecked-signature issue: the mint authority can already void unredeemed mint signatures without migrating, by setting a new key through updateMintAuthority, so migrating adds nothing.",
+  "a fixed gas amount: the ECDSA library calls ecrecover through Solidity, which forwards all gas (line 134).",
+  "a direct mint without a signature: token.mint is onlyOwner and the owner is the gateway; the gateway mints only in mint (signed) and burn (the fee). The gateway owner can move token ownership with transferTokenOwnership, which is an owner path to new minting code.",
+  "the two other addresses said to run this code: not reviewed here; the dossier lists no copies."
+ ],
+ "questions": [],
+ "checks": [
+  {"id": "recover", "source": "0x14f8b3488d07118ca6885568a61797a9c93593c0", "file": "TornomyTokenGateway.sol", "line": 1662, "has": "address signer = ECDSA.recover(ethSignedMessageHash, _sig);", "says": "the mint signature is recovered with ECDSA"},
+  {"id": "compare", "source": "0x14f8b3488d07118ca6885568a61797a9c93593c0", "file": "TornomyTokenGateway.sol", "line": 1663, "has": "return mintAuthority == signer;", "says": "the recovered address must equal the stored mint authority"},
+  {"id": "mintcall", "source": "0x14f8b3488d07118ca6885568a61797a9c93593c0", "file": "TornomyTokenGateway.sol", "line": 1569, "has": "if (!verifySignature(signedMessageHash, _sig)) {", "says": "mint reverts when the signature check fails"},
+  {"id": "mints", "source": "0x14f8b3488d07118ca6885568a61797a9c93593c0", "file": "TornomyTokenGateway.sol", "line": 1598, "has": "token.mint(_recipient, receivedAmount);", "says": "a valid request mints tokens to the recipient"},
+  {"id": "setter", "source": "0x14f8b3488d07118ca6885568a61797a9c93593c0", "file": "TornomyTokenGateway.sol", "lines": [1498, 1508], "has": "mintAuthority = _nextMintAuthority;", "says": "updateMintAuthority stores a new mint authority"},
+  {"id": "guard", "source": "0x14f8b3488d07118ca6885568a61797a9c93593c0", "file": "TornomyTokenGateway.sol", "line": 1445, "has": "msg.sender == mintAuthority || msg.sender == owner(),", "says": "the owner or the current mint authority may call updateMintAuthority"},
+  {"id": "authority", "call": "0x14f8b3488d07118ca6885568a61797a9c93593c0", "fn": "mintAuthority()(address)", "is": "0xabe4f6edd17810a0ebd10cebebe55b570f8d0fa8", "says": "the mint authority at the block"},
+  {"id": "authcode", "code": "0xabe4f6edd17810a0ebd10cebebe55b570f8d0fa8", "is": "empty", "says": "the mint authority has no code at the block"},
+  {"id": "owner", "call": "0x14f8b3488d07118ca6885568a61797a9c93593c0", "fn": "owner()(address)", "is": "0x77c102a83f13d0f9824a1e3831c01756862940f8", "says": "the owner at the block"},
+  {"id": "ownercode", "code": "0x77c102a83f13d0f9824a1e3831c01756862940f8", "is": "empty", "says": "the owner has no code at the block"},
+  {"id": "ownernonce", "nonce": "0x77c102a83f13d0f9824a1e3831c01756862940f8", "is": 36, "says": "the owner has sent 36 transactions"},
+  {"id": "tokenowner", "call": "0x7e17c0247dfece6fa0f36396df4b46680c175156", "fn": "owner()(address)", "is": "0x14f8b3488d07118ca6885568a61797a9c93593c0", "says": "the gateway owns the token, so it is the one that mints it"},
+  {"id": "symbol", "call": "0x7e17c0247dfece6fa0f36396df4b46680c175156", "fn": "symbol()(string)", "is": "tDOGE", "says": "the token is tDOGE"},
+  {"id": "supply", "call": "0x7e17c0247dfece6fa0f36396df4b46680c175156", "fn": "totalSupply()(uint256)", "is": "24977738750000000000", "says": "about 24.98 tDOGE exist"},
+  {"id": "nextn", "call": "0x14f8b3488d07118ca6885568a61797a9c93593c0", "fn": "nextN()(uint256)", "is": "4", "says": "four mints and burns have been recorded"},
+  {"id": "eth", "call": "0xca11bde05977b3631167028862be2a173976ca11", "fn": "getEthBalance(address)(uint256)", "args": ["0x14f8b3488d07118ca6885568a61797a9c93593c0"], "is": "0", "says": "the gateway holds no ETH"},
+  {"id": "tdogebal", "call": "0x7e17c0247dfece6fa0f36396df4b46680c175156", "fn": "balanceOf(address)(uint256)", "args": ["0x14f8b3488d07118ca6885568a61797a9c93593c0"], "is": "0", "says": "the gateway holds no tDOGE"}
+ ]
+}

@@ -1,0 +1,44 @@
+[
+ {
+  "id": "sel-allowlist",
+  "says": "the signed function runs at this address",
+  "status": "ok",
+  "found": "0x0b97b705 present"
+ },
+ {
+  "id": "signer",
+  "says": "the stored allowlist signer",
+  "status": "ok",
+  "found": "0x5c0a83276d1f4953d985243559683f68ca9b7790"
+ },
+ {
+  "id": "minted-index",
+  "says": "_currentIndex, the minted count, is 444",
+  "status": "ok",
+  "found": "0x00000000000000000000000000000000000000000000000000000000000001bc"
+ },
+ {
+  "id": "cap",
+  "says": "the cap equals the minted count",
+  "status": "ok",
+  "found": "444"
+ },
+ {
+  "id": "sold-out",
+  "says": "an allowlist mint reverts on the cap before the signature is read",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted: max supply', 'data': '0x08c379a000000000000000000000000000000000000000000000000000000000000000200000000000)"
+ },
+ {
+  "id": "burnsupply-lower",
+  "says": "burnSupply can only lower the cap",
+  "status": "ok",
+  "found": "CozyBears.sol lines 1678-1678: require(newSupply < MAX_SUPPLY, \"newSupply too high\");"
+ },
+ {
+  "id": "burnsupply-above-minted",
+  "says": "and must stay above the minted count, which already equals the cap",
+  "status": "ok",
+  "found": "CozyBears.sol lines 1679-1679: require(newSupply > _totalMinted(), \"newSupply too low\");"
+ }
+]

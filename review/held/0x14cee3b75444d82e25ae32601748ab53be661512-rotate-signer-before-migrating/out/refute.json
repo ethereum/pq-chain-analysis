@@ -1,0 +1,56 @@
+{
+ "cold_read": {
+  "what_is_wrong": "Claims to mint the achievement NFT must carry an ECDSA signature by the contract's owner; if the owner's account takes real code, recovery fails and claims are refused.",
+  "how_bad": "INFORMATIONAL notice: nothing breaks unless the owner migrates; then minting stops until ownership moves.",
+  "whose_money": "None: the contract holds $0; at stake is only the ability to mint new achievement NFTs.",
+  "what_can_the_team_do": "Transfer ownership to a new signing key with transferOwnership before the owner's account takes real code."
+ },
+ "parts": [
+  {"part": "what-1", "holds": true, "why": "claim (2535-2549) calls _verifyClaiming, then _mint to request.data.recipient; anyone may call claim; the signer must be owner() (2585)", "checks": ["c-claim", "c-mint", "c-recover"]},
+  {"part": "what-2", "holds": true, "why": "ECDSA.tryRecover uses the ecrecover precompile (229) and maps a zero result to InvalidSignature, so recover reverts; no ERC-1271 or code branch; after transferOwnership the new owner's key signs; a 7702 delegation still recovers", "checks": ["c-ecrecover", "c-zero", "no-1271", "c-recover"]},
+  {"part": "evidence-1", "holds": true, "why": "line 2585 compares ECDSA.recover of the EIP-712 digest with owner() and reverts otherwise", "checks": ["c-recover"]},
+  {"part": "evidence-2", "holds": true, "why": "transferOwnership (2427) is onlyOwner, which compares msg.sender (Context._msgSender, no ERC-2771 override) with owner, so an owner with code can still call it", "checks": ["c-transfer", "c-checkowner", "c-msgsender"]},
+  {"part": "title", "holds": true, "why": "minting through claim stops if the owner's account takes code; the owner is an EOA today", "checks": ["c-recover", "owner", "owner-eoa"]},
+  {"part": "justification", "holds": true, "why": "owner is an EOA with 38 transactions, so live; it can hand ownership to a new key by a plain call", "checks": ["owner", "owner-eoa", "owner-nonce", "c-transfer"]},
+  {"part": "severity", "holds": true, "why": "breaks only if the key holder moves its own account to code: INFORMATIONAL per the protocol-change rubric", "checks": ["owner-eoa"]},
+  {"part": "pattern", "holds": true, "why": "PQ-17: one stored signing key (owner) that a function can replace", "checks": ["c-recover", "c-transfer"]},
+  {"part": "action", "holds": true, "why": "transferOwnership by the live owner replaces the key that claims must be signed by", "checks": ["c-transfer", "owner"]},
+  {"part": "whose", "holds": true, "why": "the address holds 0 ETH; value is $0 so whose may stay empty", "checks": ["eth-zero"]},
+  {"part": "facts", "holds": true, "why": "project aspecta: the verified source names the collection Aspecta Builders Achievement (2500)", "checks": ["c-team"]}
+ ],
+ "attempts": {
+  "erc1271": {"result": "tried-holds", "note": "no isValidSignature selector in the runtime code and no code-size branch in _verifyClaiming", "checks": ["no-1271", "c-recover"]},
+  "unused-implementation": {"result": "does-not-apply", "note": "not a proxy target: the address is used itself; it has minted tokens 0-16 to holders", "checks": ["minted"]},
+  "key-state": {"result": "tried-holds", "note": "owner() is 0xd70c...39d8, an EOA with nonce 38, and it is the key compared at line 2585", "checks": ["owner", "owner-eoa", "owner-nonce"]},
+  "setter": {"result": "tried-holds", "note": "transferOwnership is onlyOwner via msg.sender (no forwarder override), owner is live and nonzero", "checks": ["c-transfer", "c-checkowner", "c-msgsender", "owner"]},
+  "path-closed": {"result": "tried-holds", "note": "claim has no pause or supply cap; only a deadline per request, 0 meaning no expiry; no pause selector in code", "checks": ["c-claim", "no-pause"]},
+  "direct-path": {"result": "tried-holds", "note": "the card claims no direct path; _mint is reached only through claim, which needs the signature", "checks": ["c-mint", "c-claim"]},
+  "rechecked-later": {"result": "tried-holds", "note": "unredeemed claims are free achievement vouchers nobody paid for, and the owner can void them without migrating by transferOwnership; nothing is relied on", "checks": ["c-transfer"]},
+  "taken-back": {"result": "does-not-apply", "note": "the card is a notice, not a rated PQ-15 finding"},
+  "wrong-code": {"result": "tried-holds", "note": "the verified source matches the address; owner() and ownerOf read through it as the source says", "checks": ["owner", "minted"]},
+  "value-whose": {"result": "tried-holds", "note": "the address holds 0 ETH; copies 1", "checks": ["eth-zero"]},
+  "children": {"result": "does-not-apply", "note": "the contract deploys nothing and calls no other contract for verification; recovery is in-line ECDSA"},
+  "gas": {"result": "does-not-apply", "note": "not a gas finding; the precompile is reached through ECDSA.recover with the caller's full gas"},
+  "breaks-by-itself": {"result": "tried-holds", "note": "the only signer is owner(), an EOA without code, so its recovery still succeeds under the change with nobody migrating; no fixed gas amount", "checks": ["owner-eoa", "c-recover"]}
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {"id": "c-claim", "source": "0x14cee3b75444d82e25ae32601748ab53be661512", "file": "AspectaBuildersAchievement.sol", "lines": [2535, 2539], "has": "_verifyClaiming(request);", "says": "claim verifies the signed request first"},
+  {"id": "c-mint", "source": "0x14cee3b75444d82e25ae32601748ab53be661512", "file": "AspectaBuildersAchievement.sol", "line": 2542, "has": "_mint(request.data.recipient, newItemId);", "says": "claim mints to the recipient"},
+  {"id": "c-recover", "source": "0x14cee3b75444d82e25ae32601748ab53be661512", "file": "AspectaBuildersAchievement.sol", "line": 2585, "has": "if (ECDSA.recover(digest, signature.v, signature.r, signature.s) != owner()) {", "says": "the recovered signer must equal owner()"},
+  {"id": "c-ecrecover", "source": "0x14cee3b75444d82e25ae32601748ab53be661512", "file": "AspectaBuildersAchievement.sol", "line": 229, "has": "address signer = ecrecover(hash, v, r, s);", "says": "ECDSA.tryRecover calls the ecrecover precompile"},
+  {"id": "c-zero", "source": "0x14cee3b75444d82e25ae32601748ab53be661512", "file": "AspectaBuildersAchievement.sol", "lines": [230, 231], "has": "RecoverError.InvalidSignature", "says": "an empty recovery is an InvalidSignature error, so recover reverts"},
+  {"id": "c-transfer", "source": "0x14cee3b75444d82e25ae32601748ab53be661512", "file": "AspectaBuildersAchievement.sol", "line": 2427, "has": "function transferOwnership(address newOwner) public virtual onlyOwner {", "says": "the owner can name a new owner"},
+  {"id": "c-checkowner", "source": "0x14cee3b75444d82e25ae32601748ab53be661512", "file": "AspectaBuildersAchievement.sol", "line": 2407, "has": "if (owner() != _msgSender()) {", "says": "onlyOwner compares the caller with the owner"},
+  {"id": "c-msgsender", "source": "0x14cee3b75444d82e25ae32601748ab53be661512", "file": "AspectaBuildersAchievement.sol", "line": 1850, "has": "return msg.sender;", "says": "_msgSender is msg.sender, no ERC-2771 override"},
+  {"id": "c-team", "source": "0x14cee3b75444d82e25ae32601748ab53be661512", "file": "AspectaBuildersAchievement.sol", "line": 2500, "has": "ERC721(\"Aspecta Builders Achievement\", \"ASP\")", "says": "the collection is named after Aspecta"},
+  {"id": "no-1271", "bytecode": "0x14cee3b75444d82e25ae32601748ab53be661512", "has": "1626ba7e", "absent": true, "says": "no ERC-1271 selector in the code"},
+  {"id": "no-pause", "selector": "0x14cee3b75444d82e25ae32601748ab53be661512", "fn": "paused()", "absent": true, "says": "the contract has no paused() function"},
+  {"id": "owner", "call": "0x14cee3b75444d82e25ae32601748ab53be661512", "fn": "owner()(address)", "is": "0xd70ced3de8aafe99b5202ed4f6ba24c4029b39d8", "says": "the owner at the block"},
+  {"id": "owner-eoa", "code": "0xd70ced3de8aafe99b5202ed4f6ba24c4029b39d8", "is": "empty", "says": "the owner has no code"},
+  {"id": "owner-nonce", "nonce": "0xd70ced3de8aafe99b5202ed4f6ba24c4029b39d8", "is": 38, "says": "the owner key is live"},
+  {"id": "minted", "call": "0x14cee3b75444d82e25ae32601748ab53be661512", "fn": "ownerOf(uint256)(address)", "args": [16], "is": "0xe9d93b62f6cd0ad8a55be1cbf199c90fb8da182c", "says": "token 16 was minted"},
+  {"id": "eth-zero", "call": "0xcA11bde05977b3631167028862bE2a173976CA11", "fn": "getEthBalance(address)(uint256)", "args": ["0x14cee3b75444d82e25ae32601748ab53be661512"], "is": 0, "says": "the address holds no ETH"}
+ ]
+}

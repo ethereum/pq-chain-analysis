@@ -1,0 +1,86 @@
+[
+ {
+  "id": "r-init-flag",
+  "says": "initializers are disabled at this address",
+  "status": "ok",
+  "found": "0x00000000000000000000000000000000000000000000000000000000000000ff"
+ },
+ {
+  "id": "r-init-reverts",
+  "says": "initialize cannot run here",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted: Initializable: contract is already initialized', 'data': '0x08c379a000000000000000000000000000000000000000)"
+ },
+ {
+  "id": "r-signer-zero",
+  "says": "the _signer slot is zero",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "r-counter-zero",
+  "says": "the token id counter is zero: nothing was ever minted here",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "r-owner-zero",
+  "says": "no owner",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000"
+ },
+ {
+  "id": "r-max-zero",
+  "says": "max supply is zero",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "r-eth",
+  "says": "the address holds no ETH",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "r-signer-write",
+  "says": "the signer is written in initialize",
+  "status": "ok",
+  "found": "contracts/KitV1.sol lines 92-92: _signer = config.signer;"
+ },
+ {
+  "id": "r-supply-require",
+  "says": "safeMint needs tokenId below maxSupply",
+  "status": "ok",
+  "found": "contracts/KitV1.sol lines 161-161: require(tokenId < maxSupply, \"Exceed the max supply\");"
+ },
+ {
+  "id": "r-sig-line",
+  "says": "the only recovery, compared with the stored signer",
+  "status": "ok",
+  "found": "contracts/KitV1.sol lines 125-125: return hash.toEthSignedMessageHash().recover(signature) == account;"
+ },
+ {
+  "id": "r-no-1271",
+  "says": "no ERC-1271 selector in the code",
+  "status": "ok",
+  "found": "absent in 11,820 bytes"
+ },
+ {
+  "id": "r-no-upgrade",
+  "says": "no upgradeTo selector",
+  "status": "ok",
+  "found": "absent in 11,820 bytes"
+ },
+ {
+  "id": "r-no-upgrade2",
+  "says": "no upgradeToAndCall selector",
+  "status": "ok",
+  "found": "absent in 11,820 bytes"
+ },
+ {
+  "id": "r-proxy-impl",
+  "says": "a proxy with its own storage runs this code",
+  "status": "ok",
+  "found": "0x000000000000000000000000129a1663b8a538e8627e9e2a40321c1fa739ac6f"
+ }
+]

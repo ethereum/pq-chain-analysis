@@ -1,0 +1,21 @@
+{
+ "verdict": "not-affected",
+ "disproof": {"text": "This address is uninitialized implementation code: its constructor locked initialize, and owner and signerAddress are both zero at the block. Both signed mints require a recovered address that is nonzero and equal to signerAddress, so no signature can pass, and with a zero owner nobody can call updateSignerAddress, launchFreeMint or transferOwnership to reopen it. It has no upgrade function and holds no ETH. Any proxy that runs this code keeps its own state and is its own row.", "checks": ["ctor", "init-locked", "slot0", "owner", "pending", "signer", "cmp-mint", "cmp-free", "setter", "setter-call", "freemint-off", "freemint-call", "no-upgrade", "no-upgrade2", "eth"]},
+ "checks": [
+  {"id": "ctor", "source": "0x14e8f381303d0e849094b212d614240dbe7c73da", "file": "contracts/ShibaDogeArmy_V1_5.sol", "line": 115, "has": "constructor() initializer {}", "says": "the constructor marks this address as initialized, so initialize cannot run here"},
+  {"id": "init-locked", "call": "0x14e8f381303d0e849094b212d614240dbe7c73da", "fn": "initialize(string,string,string,address,address)", "args": ["a", "b", "c", "0x0000000000000000000000000000000000000001", "0x0000000000000000000000000000000000000001"], "reverts_with": "Initializable: contract is already initialized", "says": "initialize cannot be called at this address"},
+  {"id": "slot0", "storage": "0x14e8f381303d0e849094b212d614240dbe7c73da", "slot": "0x0", "is": "0x0000000000000000000000000000000000000000000000000000000000000001", "says": "the initialized flag is set (by the constructor)"},
+  {"id": "owner", "call": "0x14e8f381303d0e849094b212d614240dbe7c73da", "fn": "owner()(address)", "is": "0x0000000000000000000000000000000000000000", "says": "the owner is the zero address"},
+  {"id": "pending", "call": "0x14e8f381303d0e849094b212d614240dbe7c73da", "fn": "pendingOwner()(address)", "is": "0x0000000000000000000000000000000000000000", "says": "no pending owner can accept ownership"},
+  {"id": "signer", "call": "0x14e8f381303d0e849094b212d614240dbe7c73da", "fn": "signerAddress()(address)", "is": "0x0000000000000000000000000000000000000000", "says": "the signer key is unset"},
+  {"id": "cmp-mint", "source": "0x14e8f381303d0e849094b212d614240dbe7c73da", "file": "contracts/ShibaDogeArmy_V1_5.sol", "lines": [390, 392], "has": "receivedAddress != address(0) &&", "says": "mintNFT's check needs a nonzero recovered address equal to signerAddress"},
+  {"id": "cmp-free", "source": "0x14e8f381303d0e849094b212d614240dbe7c73da", "file": "contracts/ShibaDogeArmy_V1_5.sol", "lines": [409, 411], "has": "receivedAddress == signerAddress);", "says": "freeMint's check needs a nonzero recovered address equal to signerAddress"},
+  {"id": "setter", "source": "0x14e8f381303d0e849094b212d614240dbe7c73da", "file": "contracts/ShibaDogeArmy_V1_5.sol", "line": 416, "has": "function updateSignerAddress(address _signer) public onlyOwner {", "says": "only the owner can set the signer"},
+  {"id": "setter-call", "call": "0x14e8f381303d0e849094b212d614240dbe7c73da", "fn": "updateSignerAddress(address)", "args": ["0x0000000000000000000000000000000000000001"], "from": "0x000000000000000000000000000000000000dEaD", "reverts_with": "Ownable: caller is not the owner", "says": "a non-owner cannot set the signer"},
+  {"id": "freemint-off", "call": "0x14e8f381303d0e849094b212d614240dbe7c73da", "fn": "freeMintEnabled()(bool)", "is": "false", "says": "the free mint is not enabled"},
+  {"id": "freemint-call", "call": "0x14e8f381303d0e849094b212d614240dbe7c73da", "fn": "freeMint(uint256,bytes)", "args": ["99999999999", "0x"], "reverts_with": "Free mint not enabled", "says": "freeMint reverts before any signature is read"},
+  {"id": "no-upgrade", "selector": "0x14e8f381303d0e849094b212d614240dbe7c73da", "fn": "upgradeTo(address)", "absent": true, "says": "the code has no upgradeTo function"},
+  {"id": "no-upgrade2", "selector": "0x14e8f381303d0e849094b212d614240dbe7c73da", "fn": "upgradeToAndCall(address,bytes)", "absent": true, "says": "the code has no upgradeToAndCall function"},
+  {"id": "eth", "call": "0xcA11bde05977b3631167028862bE2a173976CA11", "fn": "getEthBalance(address)(uint256)", "args": ["0x14e8f381303d0e849094b212d614240dbe7c73da"], "is": "0", "says": "the address holds no ETH"}
+ ]
+}

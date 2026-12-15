@@ -1,0 +1,68 @@
+[
+ {
+  "id": "no-1271",
+  "says": "the ERC-1271 selector is not in the implementation code",
+  "status": "ok",
+  "found": "absent in 22,595 bytes"
+ },
+ {
+  "id": "no-uups",
+  "says": "no upgradeToAndCall selector in the implementation",
+  "status": "ok",
+  "found": "absent in 22,595 bytes"
+ },
+ {
+  "id": "clone",
+  "says": "the address is a 45-byte EIP-1167 clone",
+  "status": "ok",
+  "found": "contract, 45 bytes"
+ },
+ {
+  "id": "recover",
+  "says": "the recovered signer must be the token holder",
+  "status": "ok",
+  "found": "src/erc-721/trace/TRACE.sol lines 446-448: address tokenOwner = ownerOf(tokenId); bytes32 digest = _hashTypedDataV4(verifiedStoryHash); if (tokenOwner != ECDSA.rec"
+ },
+ {
+  "id": "mint",
+  "says": "owner or admin mints",
+  "status": "ok",
+  "found": "src/erc-721/trace/TRACE.sol lines 176-176: function mint(address recipient, string calldata uri) external onlyRoleOrOwner(ADMIN_ROLE) {"
+ },
+ {
+  "id": "transfer",
+  "says": "transferToken moves any token",
+  "status": "ok",
+  "found": "src/erc-721/trace/TRACE.sol lines 225-226: function transferToken(address from, address to, uint256 tokenId) external onlyRoleOrOwner(ADMIN_ROLE) { _transfer(from,"
+ },
+ {
+  "id": "transferfrom",
+  "says": "holders can move their token themselves",
+  "status": "ok",
+  "found": "present in 22,595 bytes"
+ },
+ {
+  "id": "supply",
+  "says": "no token minted",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "owner",
+  "says": "the owner",
+  "status": "ok",
+  "found": "0x9e9eba7a3b39b913ee88e3eed761e8509b5475ee"
+ },
+ {
+  "id": "owner-nonce",
+  "says": "the owner sends transactions",
+  "status": "ok",
+  "found": "624"
+ },
+ {
+  "id": "eth",
+  "says": "the clone holds no ETH",
+  "status": "ok",
+  "found": "0"
+ }
+]

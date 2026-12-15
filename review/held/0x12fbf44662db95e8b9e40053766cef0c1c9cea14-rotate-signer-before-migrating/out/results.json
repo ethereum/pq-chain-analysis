@@ -1,0 +1,110 @@
+[
+ {
+  "id": "recover",
+  "says": "the signature is recovered with ECDSA",
+  "status": "ok",
+  "found": "contracts/Rewards.sol lines 327-327: address signer = ECDSA.recover(signedHash, signature);"
+ },
+ {
+  "id": "match",
+  "says": "the recovered address must be a whitelisted signer",
+  "status": "ok",
+  "found": "contracts/Rewards.sol lines 330-330: if (whitelistSigners[signer] && !usedSignatures[signature]) {"
+ },
+ {
+  "id": "withdraw",
+  "says": "a withdrawal checks the signature first",
+  "status": "ok",
+  "found": "contracts/Rewards.sol lines 185-185: signatureCheck(questId, _msgSender(), tokenAddress, tokenIds, amounts, nonce, expiration, \"withdrawERC20\", signature);"
+ },
+ {
+  "id": "deposit",
+  "says": "a deposit checks the signature first",
+  "status": "ok",
+  "found": "contracts/Rewards.sol lines 89-89: signatureCheck(questId, _msgSender(), tokenAddress, tokenIds, amounts, nonce, expiration, \"depositERC20\", signature);"
+ },
+ {
+  "id": "rotate",
+  "says": "a manager adds a signer",
+  "status": "ok",
+  "found": "contracts/Rewards.sol lines 289-291: function addWhitelistSigner(address _signer) external onlyRole(MANAGER_ROLE) { _addWhitelistSigner(_signer); }"
+ },
+ {
+  "id": "remove",
+  "says": "a manager removes a signer",
+  "status": "ok",
+  "found": "contracts/Rewards.sol lines 293-295: function removeWhitelistSigner(address signer) external onlyRole(MANAGER_ROLE) { _removeWhitelistSigner(signer); }"
+ },
+ {
+  "id": "grant",
+  "says": "every signer added also gets the manager role",
+  "status": "ok",
+  "found": "contracts/Rewards.sol lines 301-301: _grantRole(MANAGER_ROLE, _signer);"
+ },
+ {
+  "id": "s1",
+  "says": "0x5719...3e4a is a signer",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "s2",
+  "says": "0x902c...c1af is a signer",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "s3",
+  "says": "0x4d1e...6d5c is a signer",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "m1",
+  "says": "0x5719...3e4a holds the manager role",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "m2",
+  "says": "0x902c...c1af holds the manager role",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "m3",
+  "says": "0x4d1e...6d5c holds the manager role",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "c1",
+  "says": "this signer has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "c2",
+  "says": "this signer has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "c3",
+  "says": "this signer is a Safe 1.3.0, a contract with real code",
+  "status": "ok",
+  "found": "1.3.0"
+ },
+ {
+  "id": "paused",
+  "says": "the contract is not paused at the block",
+  "status": "ok",
+  "found": "False"
+ },
+ {
+  "id": "added",
+  "says": "the constructor whitelisted three signers at deployment",
+  "status": "ok",
+  "found": "3 logs in blocks 20,403,473 to 20,403,473, the last in block 20,403,473"
+ }
+]

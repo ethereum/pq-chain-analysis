@@ -1,0 +1,17 @@
+{
+ "verdict": "not-affected",
+ "disproof": {
+  "text": "CozyBears' only signed path, allowlistMint, is closed for good. It first requires total minted plus amount to be at most MAX_SUPPLY. At block 26,438,999, 444 tokens exist against a MAX_SUPPLY of 444, and a call of allowlistMint for one token reverts with 'max supply' before any signature is read. The only setter of MAX_SUPPLY, burnSupply, can only lower it, below its current value and above the minted count, so it can no longer be called successfully at all. The minted count never decreases, and a zero amount reverts in _mint (MintZeroQuantity). No function and no key can reopen the path, so the stored allowlist signer (0x5c0a…7790) no longer gates anything, and a move of that key to real code breaks nothing.",
+  "checks": ["sold-out-call", "supply", "cap", "compliance", "modifier-first", "burnsupply", "zero-qty", "minted-monotonic"]
+ },
+ "checks": [
+  {"id": "sold-out-call", "call": "0x12cb0dbe38d4e8bdb2cd38ef1f9906914d728b32", "fn": "allowlistMint(uint64,bytes)()", "args": [1, "0x"], "reverts_with": "max supply", "says": "an allowlist mint of one token reverts on the supply cap at the block, before the signature is checked"},
+  {"id": "supply", "call": "0x12cb0dbe38d4e8bdb2cd38ef1f9906914d728b32", "fn": "totalSupply()(uint256)", "is": "444", "says": "444 tokens exist at the block"},
+  {"id": "cap", "call": "0x12cb0dbe38d4e8bdb2cd38ef1f9906914d728b32", "fn": "MAX_SUPPLY()(uint256)", "is": "444", "says": "the supply cap is 444 at the block"},
+  {"id": "compliance", "source": "0x12cb0dbe38d4e8bdb2cd38ef1f9906914d728b32", "file": "CozyBears.sol", "line": 1618, "has": "require(_totalMinted() + amount <= MAX_SUPPLY, \"max supply\");", "says": "every mint through mintCompliance must stay within MAX_SUPPLY"},
+  {"id": "modifier-first", "source": "0x12cb0dbe38d4e8bdb2cd38ef1f9906914d728b32", "file": "CozyBears.sol", "line": 1631, "has": "function allowlistMint(uint64 amount, bytes calldata _signature) external payable mintCompliance(amount) {", "says": "allowlistMint, the function that recovers the allowlist signer, runs the supply cap check"},
+  {"id": "burnsupply", "source": "0x12cb0dbe38d4e8bdb2cd38ef1f9906914d728b32", "file": "CozyBears.sol", "lines": [1677, 1681], "has": "require(newSupply < MAX_SUPPLY, \"newSupply too high\");", "says": "burnSupply, the only setter of MAX_SUPPLY, only lowers it and must stay above the minted count"},
+  {"id": "zero-qty", "source": "0x12cb0dbe38d4e8bdb2cd38ef1f9906914d728b32", "file": "CozyBears.sol", "line": 1310, "has": "if (quantity == 0) revert MintZeroQuantity();", "says": "a mint of zero tokens reverts"},
+  {"id": "minted-monotonic", "source": "0x12cb0dbe38d4e8bdb2cd38ef1f9906914d728b32", "file": "CozyBears.sol", "lines": [1051, 1056], "has": "return _currentIndex - _startTokenId();", "says": "the minted count is the token index, which burns do not lower"}
+ ]
+}

@@ -1,0 +1,26 @@
+{
+ "cold_read": {"what_is_wrong": "removal: no card to read", "how_bad": "removal: no card to read", "whose_money": "removal: no card to read", "what_can_the_team_do": "removal: no card to read"},
+ "parts": [
+  {"part": "disproof", "holds": true, "why": "Yokai.sol line 141 is the only ecrecover; mintWhitelist is gated by checkWhitelistTime (lines 92-98) on immutable whitelistEndTime 1662256800 (line 31), far before the block time 1794969479. A call to mintWhitelist at the block also reverts earlier, in canMint: getMaxSupply underflows (publicSaleEndTime 1762256800 has passed and lastPublicSoldTime, set only in the now-closed publicMint, stays 1662256800), so no setter (setSignerAddress, setBaseURI, setGoldenTicketMerkleRoot) can reopen the path", "checks": ["one-ecrecover", "window", "endtime", "now", "mint-reverts", "last-sold"]}
+ ],
+ "attempts": {
+  "recoveries-seen": {"result": "tried-holds", "note": "the dossier has no scan traces or replays; at the block any call to mintWhitelist reverts before reaching ecrecover, so no recovery can happen", "checks": ["mint-reverts"]},
+  "unnamed-call": {"result": "tried-holds", "note": "the verified source has one ecrecover (Yokai.sol 141) and no isValidSignature; the only delegatecall is OpenZeppelin Address.functionDelegateCall, which Yokai never uses", "checks": ["one-ecrecover", "no-1271"]},
+  "other-contract": {"result": "tried-holds", "note": "the dossier lists no dependents, and the source checks the signature itself with ecrecover against cSigner; no other contract verifies for it", "checks": ["one-ecrecover"]},
+  "proxies": {"result": "tried-holds", "note": "scan.implementation_of is empty (no proxy in the study's table points here), copies is empty, and the address is not a proxy (EIP-1967 slot empty)", "checks": ["no-impl-slot"]},
+  "disproof-read": {"result": "tried-holds", "note": "whitelistEndTime reads 1662256800 and the block time 1794969479 at block 26438999; the call to mintWhitelist reverts at that block", "checks": ["endtime", "now", "mint-reverts"]},
+  "reopened": {"result": "tried-holds", "note": "the window ends are immutable with no setter; the owner can only change cSigner, the base URI, the golden-ticket root and withdraw; lastPublicSoldTime and MAX_SUPPLY change only in publicMint, whose window (immutable publicSaleEndTime 1762256800) has also closed", "checks": ["window", "endtime", "last-sold", "mint-reverts"]}
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {"id": "one-ecrecover", "source": "0x124e3cadf5a398f5bc1b57d7a4abe966cbfc88ee", "file": "contracts/Yokai.sol", "lines": [140, 154], "has": "ecrecover(", "says": "mintWhitelist recovers the signer and compares it with cSigner"},
+  {"id": "window", "source": "0x124e3cadf5a398f5bc1b57d7a4abe966cbfc88ee", "file": "contracts/Yokai.sol", "lines": [92, 98], "has": "block.timestamp <= whitelistEndTime", "says": "the whitelist modifier requires the block time to be no later than whitelistEndTime"},
+  {"id": "endtime", "call": "0x124e3cadf5a398f5bc1b57d7a4abe966cbfc88ee", "fn": "whitelistEndTime()(uint256)", "is": "1662256800", "says": "the whitelist window ended in 2022"},
+  {"id": "now", "call": "0xcA11bde05977b3631167028862bE2a173976CA11", "fn": "getCurrentBlockTimestamp()(uint256)", "is": "1794969479", "says": "the block time is long past the window"},
+  {"id": "last-sold", "call": "0x124e3cadf5a398f5bc1b57d7a4abe966cbfc88ee", "fn": "lastPublicSoldTime()(uint256)", "is": "1662256800", "says": "no public sale ever moved lastPublicSoldTime, so getMaxSupply underflows after the sale end"},
+  {"id": "mint-reverts", "call": "0x124e3cadf5a398f5bc1b57d7a4abe966cbfc88ee", "data": "0xd77f1e0811111111111111111111111111111111111111111111111111111111111111112222222222222222222222222222222222222222222222222222222222222222000000000000000000000000000000000000000000000000000000000000001b00000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000", "reverts_with": "0x4e487b710000000000000000000000000000000000000000000000000000000000000011", "says": "mintWhitelist reverts at the block before any signature is recovered"},
+  {"id": "no-1271", "bytecode": "0x124e3cadf5a398f5bc1b57d7a4abe966cbfc88ee", "has": "1626ba7e", "absent": true, "says": "the ERC-1271 selector is not in the code"},
+  {"id": "no-impl-slot", "storage": "0x124e3cadf5a398f5bc1b57d7a4abe966cbfc88ee", "slot": "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc", "is": "0x0000000000000000000000000000000000000000000000000000000000000000", "says": "the address is not an EIP-1967 proxy"}
+ ]
+}

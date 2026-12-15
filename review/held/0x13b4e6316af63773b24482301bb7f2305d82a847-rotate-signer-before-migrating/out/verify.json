@@ -1,0 +1,12 @@
+{
+ "verdict": "accept",
+ "class": "",
+ "reason": "claim (CaveGamePouchClaim.sol:49-62) requires recover == stored signer, an EOA at the block; setSigner (77-79) lets the live owner rotate it; not paused and WoolPouch controller set",
+ "notes": [
+  "The note that the owner also owns the proxy admin has no check; the node confirms ProxyAdmin.owner() is 0x25025e20 at the block, and that owner has no code.",
+  "No ERC-1271 or direct mint path exists in the contract, so nothing else replaces the signed claim."
+ ],
+ "claims": "e13ddc3f483860b454d757b42da469a682ecb3a5b92a149223e2536f62343926",
+ "model": "another model, from --prepare",
+ "at": "2026-12-15T17:03:19Z"
+}

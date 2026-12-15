@@ -1,0 +1,86 @@
+[
+ {
+  "id": "ecrec",
+  "says": "a STATICCALL to precompile 1 (ecrecover) forwarding all remaining gas",
+  "status": "ok",
+  "found": "present in 10,081 bytes"
+ },
+ {
+  "id": "cmp",
+  "says": "the recovered address is compared with storage slot 1 and a mismatch reverts with InvalidSignature (0x8baa579f)",
+  "status": "ok",
+  "found": "present in 10,081 bytes"
+ },
+ {
+  "id": "no1271",
+  "says": "the implementation never asks a signer through ERC-1271",
+  "status": "ok",
+  "found": "0x1626ba7e absent"
+ },
+ {
+  "id": "signer",
+  "says": "the stored signer",
+  "status": "ok",
+  "found": "0x50bf024684b02223fc07e7be03c1036ffec55543"
+ },
+ {
+  "id": "signereoa",
+  "says": "the signer is a plain key account with no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "usdt",
+  "says": "the token paid out is USDT",
+  "status": "ok",
+  "found": "0xdac17f958d2ee523a2206206994597c13d831ec7"
+ },
+ {
+  "id": "sigbad",
+  "says": "a claim signed by a key that is not the signer reverts with InvalidSignature",
+  "status": "ok",
+  "found": "reverted (eth_call: {'message': 'execution reverted', 'data': '0x8baa579f', 'code': 3})"
+ },
+ {
+  "id": "sigok",
+  "says": "with the signer slot set to a test key and 1 USDT given to the proxy, the same claim signed by that key pays out",
+  "status": "ok",
+  "found": "0x"
+ },
+ {
+  "id": "paused",
+  "says": "claims are not paused",
+  "status": "ok",
+  "found": "False"
+ },
+ {
+  "id": "usdtbal",
+  "says": "the proxy holds no USDT",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "ethbal",
+  "says": "the proxy holds no ETH",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "admin",
+  "says": "the signer address holds the default admin role",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "rotate",
+  "says": "the admin can replace the signer with setSigner",
+  "status": "ok",
+  "found": "0x"
+ },
+ {
+  "id": "rotateguard",
+  "says": "an address without the admin role cannot call setSigner (AccessControlUnauthorizedAccount)",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted', 'data': '0xe2517d3f00000000000000000000000011111111111111111111111111111111111111110000000000000000000000)"
+ }
+]

@@ -1,0 +1,44 @@
+[
+ {
+  "id": "slot-index",
+  "says": "_currentIndex is 444 at the block",
+  "status": "ok",
+  "found": "0x00000000000000000000000000000000000000000000000000000000000001bc"
+ },
+ {
+  "id": "slot-burn",
+  "says": "_burnCounter is 0, so minted count equals totalSupply 444",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "slot-cap",
+  "says": "MAX_SUPPLY storage slot holds 444",
+  "status": "ok",
+  "found": "0x00000000000000000000000000000000000000000000000000000000000001bc"
+ },
+ {
+  "id": "one-reverts",
+  "says": "a one-token allowlist mint reverts on the cap",
+  "status": "ok",
+  "found": "reverted (eth_call: {'message': 'execution reverted: max supply', 'data': '0x08c379a00000000000000000000000000000000000000000000000000000000000000020000000000000000000000)"
+ },
+ {
+  "id": "max-u64-reverts",
+  "says": "the largest uint64 amount does not wrap the cap check",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted: max supply', 'data': '0x08c379a000000000000000000000000000000000000000000000000000000000000000200000000000)"
+ },
+ {
+  "id": "burn-supply-fails",
+  "says": "the owner cannot change the cap any more",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted: newSupply too low', 'data': '0x08c379a00000000000000000000000000000000000000000000000000000000000000020000)"
+ },
+ {
+  "id": "only-recover",
+  "says": "the recovery sits inside allowlistMint",
+  "status": "ok",
+  "found": "CozyBears.sol lines 1639-1639: ).recover(_signature),"
+ }
+]

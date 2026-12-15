@@ -1,0 +1,287 @@
+{
+ "cold_read": {
+  "what_is_wrong": "a removal: no card to read",
+  "how_bad": "a removal: no card to read",
+  "whose_money": "a removal: no card to read",
+  "what_can_the_team_do": "a removal: no card to read"
+ },
+ "parts": [
+  {
+   "part": "disproof",
+   "holds": true,
+   "why": "constructor locks initializers (slot 0 = 255, initialize reverts, no reinitializer or upgrade entry); _signer (slot 358 by my own layout), owner and maxSupply are zero, recover never returns zero and safeMint needs tokenId < 0; counter 0 shows nothing ever minted. The proxies running this code keep their own state and are their own rows",
+   "checks": [
+    "init-flag",
+    "init-reverts",
+    "signer-zero",
+    "owner-zero",
+    "maxsupply-zero",
+    "counter-zero",
+    "zero-recover-reverts",
+    "no-upgrade-to",
+    "proxy-1",
+    "proxy-2"
+   ]
+  }
+ ],
+ "attempts": {
+  "erc1271": {
+   "result": "does-not-apply",
+   "note": "removal: the signed path cannot succeed here at all; also no isValidSignature selector in the code",
+   "checks": [
+    "no-1271"
+   ]
+  },
+  "unused-implementation": {
+   "result": "tried-holds",
+   "note": "this is exactly the author's claim: locked, never initialized implementation",
+   "checks": [
+    "init-flag",
+    "counter-zero"
+   ]
+  },
+  "key-state": {
+   "result": "tried-holds",
+   "note": "the checked key _signer (slot 358) is zero",
+   "checks": [
+    "signer-zero"
+   ]
+  },
+  "setter": {
+   "result": "tried-holds",
+   "note": "no setter for _signer; owner is zero so every onlyOwner function is dead",
+   "checks": [
+    "owner-zero",
+    "signer-only-write"
+   ]
+  },
+  "path-closed": {
+   "result": "tried-holds",
+   "note": "initialize reverts, no reinitializer, no upgrade function, signer and maxSupply zero",
+   "checks": [
+    "init-reverts",
+    "maxsupply-zero",
+    "no-upgrade-to"
+   ]
+  },
+  "direct-path": {
+   "result": "does-not-apply",
+   "note": "airdrop is the only direct mint and needs the zero owner; nothing to do at this address"
+  },
+  "rechecked-later": {
+   "result": "does-not-apply",
+   "note": "no signature was ever accepted here (counter zero), nothing is checked later",
+   "checks": [
+    "counter-zero"
+   ]
+  },
+  "taken-back": {
+   "result": "does-not-apply",
+   "note": "not a PQ-15 finding"
+  },
+  "wrong-code": {
+   "result": "tried-holds",
+   "note": "the verified KitV1 source is this address's own source and matches the storage reads",
+   "checks": [
+    "supply-require"
+   ]
+  },
+  "value-whose": {
+   "result": "tried-holds",
+   "note": "the address holds 0 ETH",
+   "checks": [
+    "eth-zero"
+   ]
+  },
+  "children": {
+   "result": "does-not-apply",
+   "note": "KitV1 deploys nothing and calls only saleSplitter (zero) in a path that cannot run"
+  },
+  "gas": {
+   "result": "does-not-apply",
+   "note": "not a gas finding; no fixed-gas call to the precompile"
+  },
+  "breaks-by-itself": {
+   "result": "does-not-apply",
+   "note": "nothing here runs today, so nothing can break under the change"
+  },
+  "recoveries-seen": {
+   "result": "tried-holds",
+   "note": "scan is empty (no leads, proves nothing), but the token counter is zero: safeMint, the only recovery, never succeeded here",
+   "checks": [
+    "counter-zero"
+   ]
+  },
+  "unnamed-call": {
+   "result": "tried-holds",
+   "note": "the only recovery is ECDSA.recover in _verifySigner; no delegatecall in the source; no upgrade selector",
+   "checks": [
+    "sig-check",
+    "no-upgrade-to"
+   ]
+  },
+  "other-contract": {
+   "result": "tried-holds",
+   "note": "the dossier lists no dependents; the proxies use the code with their own state, not this address's signer",
+   "checks": [
+    "proxy-1"
+   ]
+  },
+  "proxies": {
+   "result": "tried-holds",
+   "note": "proxies 0x7b41dd5d..., 0x39c19890..., 0x7a57a03f..., 0xc06c071e... run this code with their own storage; per the rules each copy in use is its own finding, so the implementation is not affected. Lead for the lead: only 0x7b41... is a row; 0x39c1..., 0x7a57..., 0xc06c... should be checked as rows",
+   "checks": [
+    "proxy-1",
+    "proxy-2"
+   ]
+  },
+  "disproof-read": {
+   "result": "tried-holds",
+   "note": "I recomputed the storage layout myself; slot 358 is _signer and slot 0 holds 255, both at block 26438999",
+   "checks": [
+    "signer-zero",
+    "init-flag"
+   ]
+  },
+  "reopened": {
+   "result": "tried-holds",
+   "note": "initializers disabled at 255 and KitV1 has no reinitializer; owner zero; no upgrade entry",
+   "checks": [
+    "init-flag",
+    "owner-zero",
+    "no-upgrade-to",
+    "no-upgrade-to-and-call"
+   ]
+  }
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {
+   "id": "init-flag",
+   "storage": "0x129a1663b8a538e8627e9e2a40321c1fa739ac6f",
+   "slot": 0,
+   "is": 255,
+   "says": "initializers are disabled at this address"
+  },
+  {
+   "id": "init-reverts",
+   "call": "0x129a1663b8a538e8627e9e2a40321c1fa739ac6f",
+   "from": "0x0000000000000000000000000000000000000001",
+   "data": "0xc985527a0000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000016000000000000000000000000000000000000000000000000000000000000001a000000000000000000000000000000000000000000000000000000000000001e000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000161000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001620000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000016300000000000000000000000000000000000000000000000000000000000000",
+   "reverts_with": "Initializable: contract is already initialized",
+   "says": "initialize cannot be called here"
+  },
+  {
+   "id": "signer-zero",
+   "storage": "0x129a1663b8a538e8627e9e2a40321c1fa739ac6f",
+   "slot": 358,
+   "is": 0,
+   "says": "_signer is zero"
+  },
+  {
+   "id": "counter-zero",
+   "storage": "0x129a1663b8a538e8627e9e2a40321c1fa739ac6f",
+   "slot": 360,
+   "is": 0,
+   "says": "_tokenIdCounter is zero: no token was ever minted here"
+  },
+  {
+   "id": "owner-zero",
+   "call": "0x129a1663b8a538e8627e9e2a40321c1fa739ac6f",
+   "fn": "owner()(address)",
+   "is": "0x0000000000000000000000000000000000000000",
+   "says": "no owner"
+  },
+  {
+   "id": "maxsupply-zero",
+   "call": "0x129a1663b8a538e8627e9e2a40321c1fa739ac6f",
+   "fn": "maxSupply()(uint256)",
+   "is": 0,
+   "says": "max supply is zero"
+  },
+  {
+   "id": "eth-zero",
+   "call": "0xcA11bde05977b3631167028862bE2a173976CA11",
+   "fn": "getEthBalance(address)(uint256)",
+   "args": [
+    "0x129a1663b8a538e8627e9e2a40321c1fa739ac6f"
+   ],
+   "is": 0,
+   "says": "the address holds no ETH"
+  },
+  {
+   "id": "signer-only-write",
+   "source": "0x129a1663b8a538e8627e9e2a40321c1fa739ac6f",
+   "file": "contracts/KitV1.sol",
+   "lines": [
+    80,
+    92
+   ],
+   "has": "_signer = config.signer;",
+   "says": "the signer is set only in initialize"
+  },
+  {
+   "id": "supply-require",
+   "source": "0x129a1663b8a538e8627e9e2a40321c1fa739ac6f",
+   "file": "contracts/KitV1.sol",
+   "line": 161,
+   "has": "require(tokenId < maxSupply, \"Exceed the max supply\");",
+   "says": "safeMint needs tokenId below maxSupply"
+  },
+  {
+   "id": "sig-check",
+   "source": "0x129a1663b8a538e8627e9e2a40321c1fa739ac6f",
+   "file": "contracts/KitV1.sol",
+   "line": 125,
+   "has": "hash.toEthSignedMessageHash().recover(signature) == account;",
+   "says": "the only recovery compares with the stored signer"
+  },
+  {
+   "id": "zero-recover-reverts",
+   "source": "0x129a1663b8a538e8627e9e2a40321c1fa739ac6f",
+   "file": "@openzeppelin/contracts-upgradeable/utils/cryptography/ECDSAUpgradeable.sol",
+   "lines": [
+    171,
+    173
+   ],
+   "has": "return (address(0), RecoverError.InvalidSignature);",
+   "says": "recover never returns the zero address"
+  },
+  {
+   "id": "no-upgrade-to",
+   "bytecode": "0x129a1663b8a538e8627e9e2a40321c1fa739ac6f",
+   "has": "3659cfe6",
+   "absent": true,
+   "says": "no upgradeTo in the code"
+  },
+  {
+   "id": "no-upgrade-to-and-call",
+   "bytecode": "0x129a1663b8a538e8627e9e2a40321c1fa739ac6f",
+   "has": "4f1ef286",
+   "absent": true,
+   "says": "no upgradeToAndCall in the code"
+  },
+  {
+   "id": "no-1271",
+   "bytecode": "0x129a1663b8a538e8627e9e2a40321c1fa739ac6f",
+   "has": "1626ba7e",
+   "absent": true,
+   "says": "no ERC-1271 selector in the code"
+  },
+  {
+   "id": "proxy-1",
+   "storage": "0x39c19890608ed7d8ea0663b7d41fdbcaeac0ab0a",
+   "slot": "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc",
+   "is": "0x000000000000000000000000129a1663b8a538e8627e9e2a40321c1fa739ac6f",
+   "says": "a proxy runs this code with its own state"
+  },
+  {
+   "id": "proxy-2",
+   "storage": "0x7b41dd5deb55c2579bcc05ccccdbdcaf2f7d21c9",
+   "slot": "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc",
+   "is": "0x000000000000000000000000129a1663b8a538e8627e9e2a40321c1fa739ac6f",
+   "says": "a second proxy runs this code with its own state"
+  }
+ ]
+}

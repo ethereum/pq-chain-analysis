@@ -1,0 +1,12 @@
+{
+ "verdict": "accept",
+ "class": "",
+ "reason": "isValidAccountSignature (PersonalAccountRegistry.sol:386-389) gates on ecrecover of an owner; executeAccountTransaction/addAccountOwner use _verifySender (423-455) with no signature",
+ "notes": [
+  "Registry nonce 1 at the block confirms no account deployed via CREATE2; the Gateway's own recovery is a separate row.",
+  "No pause or end flag in the registry; the signed path stays live for counterfactual accounts."
+ ],
+ "claims": "c4a72bc344a191592ed7a4509a6923a72d9aa2ec94d03fb2ed5fd7ad60160b4a",
+ "model": "another model, from --prepare",
+ "at": "2026-12-15T17:12:56Z"
+}

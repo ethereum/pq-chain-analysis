@@ -1,0 +1,55 @@
+{
+ "cold_read": {
+  "what_is_wrong": "Deposits and withdrawals of this quest reward vault need a signature from a whitelisted signer; a signer that moves its account to real code no longer counts.",
+  "how_bad": "A notice: nothing breaks unless a signer migrates, and a signer can add a replacement key first.",
+  "whose_money": "Not stated beyond $0 held in ETH and priced tokens; the card does not say whose rewards sit in the vault.",
+  "what_can_the_team_do": "Add a new signer with addWhitelistSigner and remove the old one before a signer moves to real code."
+ },
+ "parts": [
+  {"part": "what-1", "holds": true, "why": "Rewards.sol: every deposit and withdraw function calls signatureCheck (lines 89, 113, 138, 159, 185, 210, 235, 256), which requires _verifySignature (line 278); it recovers with ECDSA.recover (327) and needs whitelistSigners[signer] (330).", "checks": ["req", "ecr"]},
+  {"part": "what-2", "holds": true, "why": "The three addresses whitelisted at deployment are signers at the block; two have no code, the third is a Safe proxy with code. Whether more signers were added later is left to the key-state attempt.", "checks": ["n5719", "safe-code"]},
+  {"part": "what-3", "holds": true, "why": "Recovery is the ecrecover precompile (ECDSA.sol line 139) with no ERC-1271 or code branch, so under EIP-8151 a coded signer recovers nothing and a 7702-delegated one still recovers.", "checks": ["ecr", "no-1271"]},
+  {"part": "evidence-1", "holds": true, "why": "Lines 327 and 330 of Rewards.sol recover with ECDSA and accept a whitelisted signer whose signature is unused.", "checks": ["ecr"]},
+  {"part": "evidence-2", "holds": true, "why": "addWhitelistSigner/removeWhitelistSigner are onlyRole(MANAGER_ROLE) (289-295) and _addWhitelistSigner grants MANAGER_ROLE to every signer (301); the role is checked on msg.sender, so even a migrated signer can still call it.", "checks": ["grant", "sel-add"]},
+  {"part": "title", "holds": true, "why": "Payouts (withdraw*) need a signer signature; if the signers move to real code no signature recovers to a whitelisted signer, so the vault stops paying.", "checks": ["req"]},
+  {"part": "justification", "holds": true, "why": "Nothing fails unless a signer migrates; any signer holds MANAGER_ROLE and can add a replacement key.", "checks": ["grant"]},
+  {"part": "severity", "holds": true, "why": "A key holder losing use only by moving its own account to code is a migration notice, INFORMATIONAL; no fixed gas and no later on-chain recheck of a held signature.", "checks": ["ecr", "req"]},
+  {"part": "pattern", "holds": true, "why": "The recovered address is compared with a stored, replaceable signer set (whitelistSigners); no direct path releases rewards without a signature: PQ-17.", "checks": ["req"]},
+  {"part": "action", "holds": true, "why": "addWhitelistSigner then removeWhitelistSigner, callable by any signer since every signer holds MANAGER_ROLE.", "checks": ["grant", "sel-add"]},
+  {"part": "whose", "holds": true, "why": "The address holds $0 in ETH and priced tokens; with value 0 the field may stay empty.", "checks": ["eth0"]}
+ ],
+ "attempts": {
+  "erc1271": {"result": "tried-holds", "note": "No isValidSignature selector in the runtime code and no code-size branch in _verifySignature (lines 313-336).", "checks": ["no-1271"]},
+  "unused-implementation": {"result": "does-not-apply", "note": "The address was deployed directly by 0x902c at nonce 0 with its own constructor state; it is not a proxy and has no DELEGATECALL (dossier facts)."},
+  "key-state": {"result": "could-not-check", "note": "The three named keys hold (two codeless EOAs, 0x5719 never sent a transaction and is presumed live; the Safe already has code, nonce() 0). But 'three signers' rests only on the deployment-block logs. Only managers can add signers: 0x5719 (nonce 0) and the Safe (Safe nonce 0, no modules) never acted, while 0x902c sent two transactions after deploying (nonce 3; its CREATE addresses at nonces 1 and 2 have no code), which could be addWhitelistSigner calls. Needed: 0x902c's transactions at nonces 1-2, or WhitelistSignerAdded logs from 20403473 to 26438999 (the gateway refuses ranges over 2,000 blocks).", "checks": ["n5719", "n902c", "safe-nonce", "c-n1", "c-n2"]},
+  "setter": {"result": "tried-holds", "note": "addWhitelistSigner is onlyRole(MANAGER_ROLE) and each signer holds MANAGER_ROLE; the selector is in the code.", "checks": ["grant", "sel-add"]},
+  "path-closed": {"result": "tried-holds", "note": "Not paused at the block; the two EOA signers are live, so the signed path is open.", "checks": ["not-paused", "n5719"]},
+  "direct-path": {"result": "tried-holds", "note": "Every function that moves tokens in or out calls signatureCheck, which requires a valid signature (line 278); no other transfer function exists.", "checks": ["req"]},
+  "rechecked-later": {"result": "does-not-apply", "note": "The signature is checked in the same call that uses it and is then marked used (lines 330-331); no later on-chain recheck."},
+  "taken-back": {"result": "does-not-apply", "note": "The card is a notice, not a rated PQ-15 finding."},
+  "wrong-code": {"result": "tried-holds", "note": "The verified source is for this address (Rewards); its addWhitelistSigner selector is in the runtime code.", "checks": ["sel-add"]},
+  "value-whose": {"result": "tried-holds", "note": "0 ETH at the block; copies 1, so nothing counted across copies.", "checks": ["eth0"]},
+  "children": {"result": "does-not-apply", "note": "Recovery is inline via OpenZeppelin ECDSA (the ecrecover precompile); no other contract verifies on its behalf."},
+  "gas": {"result": "does-not-apply", "note": "Not a gas finding."},
+  "breaks-by-itself": {"result": "tried-holds", "note": "ecrecover is called with all remaining gas (ECDSA.sol line 139), with no fixed gas amount; 0 transactions in 90 days, so there is no tight real transaction.", "checks": ["ecr"]}
+ },
+ "verdict": "unsure",
+ "objections": [
+  "what-2: 'three signers' is backed only by the deployment logs; 0x902c sent two later transactions that could have added signers. Check those, or say 'the three signers whitelisted at deployment'."
+ ],
+ "checks": [
+  {"id": "no-1271", "bytecode": "0x12fbf44662db95e8b9e40053766cef0c1c9cea14", "has": "1626ba7e", "absent": true, "says": "the ERC-1271 selector is not in the code"},
+  {"id": "sel-add", "selector": "0x12fbf44662db95e8b9e40053766cef0c1c9cea14", "fn": "addWhitelistSigner(address)", "says": "addWhitelistSigner is in the runtime code"},
+  {"id": "ecr", "source": "0x12fbf44662db95e8b9e40053766cef0c1c9cea14", "file": "@openzeppelin/contracts/utils/cryptography/ECDSA.sol", "line": 139, "has": "address signer = ecrecover(hash, v, r, s);", "says": "recovery is the plain ecrecover precompile with all gas"},
+  {"id": "req", "source": "0x12fbf44662db95e8b9e40053766cef0c1c9cea14", "file": "contracts/Rewards.sol", "line": 278, "has": "require(_verifySignature(", "says": "signatureCheck reverts unless the signature verifies"},
+  {"id": "grant", "source": "0x12fbf44662db95e8b9e40053766cef0c1c9cea14", "file": "contracts/Rewards.sol", "line": 301, "has": "_grantRole(MANAGER_ROLE, _signer);", "says": "every signer added gets the manager role"},
+  {"id": "n5719", "nonce": "0x571924bedd3a110c86d7d28b97922b2ad83c3e4a", "is": 0, "says": "this signer has never sent a transaction"},
+  {"id": "n902c", "nonce": "0x902c2ba9e697a7e3a71dac588b57eb6f37b2c1af", "is": 3, "says": "the deployer signer sent three transactions"},
+  {"id": "safe-code", "code": "0x4d1e1099c9f332647ac8fea8463d85e847cd6d5c", "is": "contract", "says": "the third signer has real code"},
+  {"id": "safe-nonce", "call": "0x4d1e1099c9f332647ac8fea8463d85e847cd6d5c", "fn": "nonce()(uint256)", "is": 0, "says": "the Safe has executed no transaction"},
+  {"id": "c-n1", "code": "0xfbc38a477525eddbd286eb8f3f22d705f5d60176", "is": "empty", "says": "0x902c's nonce-1 transaction deployed no contract"},
+  {"id": "c-n2", "code": "0x89d197a626ec881be1249e86de9cb7f993589c3e", "is": "empty", "says": "0x902c's nonce-2 transaction deployed no contract"},
+  {"id": "not-paused", "call": "0x12fbf44662db95e8b9e40053766cef0c1c9cea14", "fn": "paused()(bool)", "is": false, "says": "the contract is not paused"},
+  {"id": "eth0", "call": "0xcA11bde05977b3631167028862bE2a173976CA11", "fn": "getEthBalance(address)(uint256)", "args": ["0x12fbf44662db95e8b9e40053766cef0c1c9cea14"], "is": 0, "says": "the vault holds no ETH"}
+ ]
+}

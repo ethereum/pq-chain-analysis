@@ -1,0 +1,59 @@
+{
+ "cold_read": {
+  "what_is_wrong": "Whitelist mints need an ECDSA signature from one stored signing key; if that key's account takes real code, the recovery fails and whitelist mints stop.",
+  "how_bad": "INFORMATIONAL notice: nothing breaks unless the key holder migrates; both sales are off and nothing is minted.",
+  "whose_money": "None held: the contract holds $0 and forwards sale proceeds to its payment splitter.",
+  "what_can_the_team_do": "The owner replaces the signing key with setSigningAddress before the key's account moves to code."
+ },
+ "parts": [
+  {"part": "what-1", "holds": true, "why": "MasonBase.sol line 69: whitelistMint carries requiresWhitelist; EIP712Common.sol lines 121-135 recover the EIP-712 digest and revert unless it equals signingKey; lines 79-81 let the owner set signingKey", "checks": ["wl", "rec", "cmp", "setter"]},
+  {"part": "what-2", "holds": true, "why": "The only acceptance test is recovered == signingKey (line 133); no ERC-1271 or code branch, so under EIP-8151 a key with real code recovers nothing and the mint reverts; a 7702 delegation still recovers", "checks": ["cmp", "no-1271"]},
+  {"part": "what-3", "holds": true, "why": "whitelistIsActive and saleIsActive are false and totalSupply is 0 at the block", "checks": ["wloff", "saleoff", "supply"]},
+  {"part": "evidence-1", "holds": true, "why": "Same lines as what-1: digest.recover then InvalidSignature unless equal to signingKey", "checks": ["rec", "cmp"]},
+  {"part": "evidence-2", "holds": true, "why": "setSigningAddress is onlyOwner; owner() is 0xb66d...89bb, an account without code that has sent 4 transactions", "checks": ["setter", "owner", "ownercode", "ownernonce"]},
+  {"part": "title", "holds": true, "why": "The whitelist signer is the one stored key; rotation before migrating is the remedy", "checks": ["cmp", "setter"]},
+  {"part": "justification", "holds": true, "why": "Whitelist mints depend only on the key's ECDSA signature; the live owner can replace the key", "checks": ["cmp", "setter", "owner"]},
+  {"part": "severity", "holds": true, "why": "Breaks only if the key holder moves its account to code; recovery forwards all gas (ECDSA.sol line 25: gas()), so no fixed gas budget breaks by itself: INFORMATIONAL", "checks": ["gasall"]},
+  {"part": "pattern", "holds": true, "why": "One stored signing key replaceable by a function: PQ-17 notice", "checks": ["setter"]},
+  {"part": "action", "holds": true, "why": "setSigningAddress replaces the key; owner is live (code empty, nonce 4)", "checks": ["setter", "ownercode", "ownernonce"]},
+  {"part": "whose", "holds": true, "why": "value is $0; nothing held for whose to describe", "checks": []}
+ ],
+ "attempts": {
+  "erc1271": {"result": "tried-holds", "note": "No ERC-1271 selector in the runtime code; the modifier only compares the recovered address with signingKey", "checks": ["no-1271", "cmp"]},
+  "unused-implementation": {"result": "does-not-apply", "note": "Not a proxy implementation: the address is the NFT contract itself with its own owner, key and state"},
+  "key-state": {"result": "tried-holds", "note": "Slot 9 holds signing key 0xd05f...a9e4, an account without code that has sent 10 transactions; zeroing slot 9 gives NoSigningKey, so it is the key the code checks", "checks": ["keyval", "keycode", "keyzero"]},
+  "setter": {"result": "tried-holds", "note": "setSigningAddress assigns signingKey, onlyOwner; owner is a live account without code", "checks": ["setter", "owner", "ownercode", "ownernonce"]},
+  "path-closed": {"result": "tried-holds", "note": "Whitelist sale is off but flipWhitelistState (onlyOwner) can reopen it and the live owner exists; the card states the dormancy", "checks": ["wloff", "flip", "ownernonce"]},
+  "direct-path": {"result": "tried-holds", "note": "A public mint without signature exists (MasonBase.sol line 60) but needs saleIsActive and the public price; the card claims no direct path, and for a notice this does not change the rating", "checks": ["pubmint", "saleoff"]},
+  "rechecked-later": {"result": "does-not-apply", "note": "The whitelist signature is checked at mint time by the buyer's own call; no other party's state relies on a held signature (totalSupply 0, nothing minted)"},
+  "taken-back": {"result": "does-not-apply", "note": "Not a rated PQ-15 finding"},
+  "wrong-code": {"result": "tried-holds", "note": "Verified source is for this address (not a proxy); the selector-level reads (checkWhitelist revert InvalidSignature) match the source", "checks": ["keysig"]},
+  "value-whose": {"result": "tried-holds", "note": "ETH balance is 0 at the block; no copies", "checks": ["eth"]},
+  "children": {"result": "does-not-apply", "note": "The deployed PaymentSplitter checks no signatures; the signature check is in this contract's modifier"},
+  "gas": {"result": "does-not-apply", "note": "Not a gas finding; the recovery forwards gas() to the precompile"},
+  "breaks-by-itself": {"result": "tried-holds", "note": "Recovery staticcall forwards all remaining gas, so the higher precompile price breaks nothing by itself; the key has no code at the block", "checks": ["gasall", "keycode"]}
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {"id": "wl", "source": "0x1210481b1a49c6f8e991c72fc7ff82d4bd2e4b0d", "file": "contracts/MasonBase.sol", "line": 69, "has": "requiresWhitelist(_signature)", "says": "whitelistMint is gated by the signature modifier"},
+  {"id": "rec", "source": "0x1210481b1a49c6f8e991c72fc7ff82d4bd2e4b0d", "file": "contracts/mason/utils/EIP712Common.sol", "line": 132, "has": "digest.recover(signature)", "says": "the whitelist signature is recovered with ECDSA"},
+  {"id": "cmp", "source": "0x1210481b1a49c6f8e991c72fc7ff82d4bd2e4b0d", "file": "contracts/mason/utils/EIP712Common.sol", "line": 133, "has": "if(recoveredAddress != signingKey) revert InvalidSignature();", "says": "only the stored key's recovery is accepted"},
+  {"id": "setter", "source": "0x1210481b1a49c6f8e991c72fc7ff82d4bd2e4b0d", "file": "contracts/mason/utils/EIP712Common.sol", "lines": [79, 81], "has": "signingKey = newSigningKey;", "says": "the owner replaces the signing key"},
+  {"id": "flip", "source": "0x1210481b1a49c6f8e991c72fc7ff82d4bd2e4b0d", "file": "contracts/mason/utils/Toggleable.sol", "line": 15, "has": "function flipWhitelistState() external onlyOwner", "says": "the owner can reopen the whitelist sale"},
+  {"id": "pubmint", "source": "0x1210481b1a49c6f8e991c72fc7ff82d4bd2e4b0d", "file": "contracts/MasonBase.sol", "line": 60, "has": "function mint(uint256 _count) external payable noContracts requireActiveSale", "says": "a public mint without signature exists, gated by the sale flag"},
+  {"id": "gasall", "source": "0x1210481b1a49c6f8e991c72fc7ff82d4bd2e4b0d", "file": "contracts/mason/utils/ECDSA.sol", "line": 25, "has": "gas(), // Amount of gas left for the transaction.", "says": "the recovery forwards all remaining gas"},
+  {"id": "no-1271", "bytecode": "0x1210481b1a49c6f8e991c72fc7ff82d4bd2e4b0d", "has": "1626ba7e", "absent": true, "says": "no ERC-1271 selector in the code"},
+  {"id": "owner", "call": "0x1210481b1a49c6f8e991c72fc7ff82d4bd2e4b0d", "fn": "owner()(address)", "is": "0xb66d49b0c77dc222028458a27a1eee40749089bb", "says": "the owner at the block"},
+  {"id": "ownercode", "code": "0xb66d49b0c77dc222028458a27a1eee40749089bb", "is": "empty", "says": "the owner has no code"},
+  {"id": "ownernonce", "nonce": "0xb66d49b0c77dc222028458a27a1eee40749089bb", "min": 1, "says": "the owner has sent transactions"},
+  {"id": "keyval", "storage": "0x1210481b1a49c6f8e991c72fc7ff82d4bd2e4b0d", "slot": "0x9", "is": "0x000000000000000000000000d05f9d82c76076d0af50d14ad7273984d25fa9e4", "says": "the signing key at the block"},
+  {"id": "keycode", "code": "0xd05f9d82c76076d0af50d14ad7273984d25fa9e4", "is": "empty", "says": "the signing key's account has no code"},
+  {"id": "keysig", "call": "0x1210481b1a49c6f8e991c72fc7ff82d4bd2e4b0d", "fn": "checkWhitelist(bytes)(bool)", "args": ["0x000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000011b"], "reverts_with": "0x8baa579f", "says": "a junk signature fails with InvalidSignature: a key is set and the code matches the source"},
+  {"id": "keyzero", "call": "0x1210481b1a49c6f8e991c72fc7ff82d4bd2e4b0d", "fn": "checkWhitelist(bytes)(bool)", "args": ["0x000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000011b"], "override": {"0x1210481b1a49c6f8e991c72fc7ff82d4bd2e4b0d": {"stateDiff": {"0x0000000000000000000000000000000000000000000000000000000000000009": "0x0000000000000000000000000000000000000000000000000000000000000000"}}}, "reverts_with": "0xeac1e662", "says": "slot 9 is the signing key the check reads"},
+  {"id": "wloff", "call": "0x1210481b1a49c6f8e991c72fc7ff82d4bd2e4b0d", "fn": "whitelistIsActive()(bool)", "is": false, "says": "the whitelist sale is off"},
+  {"id": "saleoff", "call": "0x1210481b1a49c6f8e991c72fc7ff82d4bd2e4b0d", "fn": "saleIsActive()(bool)", "is": false, "says": "the public sale is off"},
+  {"id": "supply", "call": "0x1210481b1a49c6f8e991c72fc7ff82d4bd2e4b0d", "fn": "totalSupply()(uint256)", "is": 0, "says": "nothing minted"},
+  {"id": "eth", "call": "0xcA11bde05977b3631167028862bE2a173976CA11", "fn": "getEthBalance(address)(uint256)", "args": ["0x1210481b1a49c6f8e991c72fc7ff82d4bd2e4b0d"], "is": 0, "says": "the contract holds no ETH"}
+ ]
+}

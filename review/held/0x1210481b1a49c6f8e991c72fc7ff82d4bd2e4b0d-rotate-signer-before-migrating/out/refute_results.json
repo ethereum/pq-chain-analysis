@@ -1,0 +1,116 @@
+[
+ {
+  "id": "wl",
+  "says": "whitelistMint is gated by the signature modifier",
+  "status": "ok",
+  "found": "contracts/MasonBase.sol lines 69-69: function whitelistMint(uint256 _count, bytes calldata _signature) external payable requiresWhitelist(_signature) require"
+ },
+ {
+  "id": "rec",
+  "says": "the whitelist signature is recovered with ECDSA",
+  "status": "ok",
+  "found": "contracts/mason/utils/EIP712Common.sol lines 132-132: address recoveredAddress = digest.recover(signature);"
+ },
+ {
+  "id": "cmp",
+  "says": "only the stored key's recovery is accepted",
+  "status": "ok",
+  "found": "contracts/mason/utils/EIP712Common.sol lines 133-133: if(recoveredAddress != signingKey) revert InvalidSignature();"
+ },
+ {
+  "id": "setter",
+  "says": "the owner replaces the signing key",
+  "status": "ok",
+  "found": "contracts/mason/utils/EIP712Common.sol lines 79-81: function setSigningAddress(address newSigningKey) public onlyOwner { signingKey = newSigningKey; }"
+ },
+ {
+  "id": "flip",
+  "says": "the owner can reopen the whitelist sale",
+  "status": "ok",
+  "found": "contracts/mason/utils/Toggleable.sol lines 15-15: function flipWhitelistState() external onlyOwner {"
+ },
+ {
+  "id": "pubmint",
+  "says": "a public mint without signature exists, gated by the sale flag",
+  "status": "ok",
+  "found": "contracts/MasonBase.sol lines 60-60: function mint(uint256 _count) external payable noContracts requireActiveSale {"
+ },
+ {
+  "id": "gasall",
+  "says": "the recovery forwards all remaining gas",
+  "status": "ok",
+  "found": "contracts/mason/utils/ECDSA.sol lines 25-25: gas(), // Amount of gas left for the transaction."
+ },
+ {
+  "id": "no-1271",
+  "says": "no ERC-1271 selector in the code",
+  "status": "ok",
+  "found": "absent in 11,278 bytes"
+ },
+ {
+  "id": "owner",
+  "says": "the owner at the block",
+  "status": "ok",
+  "found": "0xb66d49b0c77dc222028458a27a1eee40749089bb"
+ },
+ {
+  "id": "ownercode",
+  "says": "the owner has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "ownernonce",
+  "says": "the owner has sent transactions",
+  "status": "ok",
+  "found": "4"
+ },
+ {
+  "id": "keyval",
+  "says": "the signing key at the block",
+  "status": "ok",
+  "found": "0x000000000000000000000000d05f9d82c76076d0af50d14ad7273984d25fa9e4"
+ },
+ {
+  "id": "keycode",
+  "says": "the signing key's account has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "keysig",
+  "says": "a junk signature fails with InvalidSignature: a key is set and the code matches the source",
+  "status": "ok",
+  "found": "reverted (eth_call: {'message': 'execution reverted', 'data': '0x8baa579f', 'code': 3})"
+ },
+ {
+  "id": "keyzero",
+  "says": "slot 9 is the signing key the check reads",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted', 'data': '0xeac1e662'})"
+ },
+ {
+  "id": "wloff",
+  "says": "the whitelist sale is off",
+  "status": "ok",
+  "found": "False"
+ },
+ {
+  "id": "saleoff",
+  "says": "the public sale is off",
+  "status": "ok",
+  "found": "False"
+ },
+ {
+  "id": "supply",
+  "says": "nothing minted",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "eth",
+  "says": "the contract holds no ETH",
+  "status": "ok",
+  "found": "0"
+ }
+]

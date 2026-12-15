@@ -1,0 +1,44 @@
+[
+ {
+  "id": "owner",
+  "says": "the address has no owner",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000"
+ },
+ {
+  "id": "signer-slot",
+  "says": "the signer field (keccak256(\"quirkies.quest.season2.storage\") + 6) is unset",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "cmp",
+  "says": "batchUnstake compares the recovered address with the stored signer",
+  "status": "ok",
+  "found": "src/QuestSeason2ImplementationV1.sol lines 235-235: if (hash.toEthSignedMessageHash().recover(signatures[i]) != QuestSeason2Storage.layout().signer) {"
+ },
+ {
+  "id": "setter",
+  "says": "only the owner can set the signer",
+  "status": "ok",
+  "found": "src/QuestSeason2ImplementationV1.sol lines 401-403: function setSigner(address signer_) external onlyOwner { QuestSeason2Storage.layout().signer = signer_; }"
+ },
+ {
+  "id": "item-refuses",
+  "says": "the Item contract this code calls refuses a claim sent from this address",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted: I\\x16\\x11\\x10', 'data': '0)"
+ },
+ {
+  "id": "quirkies-refuses",
+  "says": "the Quirkies contract this code calls refuses setStaked from this address",
+  "status": "ok",
+  "found": "reverted (eth_call: {'message': 'execution reverted', 'data': '0x698228ec', 'code': 3})"
+ },
+ {
+  "id": "proxy-moved",
+  "says": "the proxy that once ran this code now runs another implementation",
+  "status": "ok",
+  "found": "0x0000000000000000000000000cc25e291735179cba35be3e84330b10c1bfca7d"
+ }
+]

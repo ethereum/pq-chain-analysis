@@ -1,0 +1,74 @@
+[
+ {
+  "id": "no-1271",
+  "says": "the ERC-1271 selector is not in the gateway's code",
+  "status": "ok",
+  "found": "absent in 16,985 bytes"
+ },
+ {
+  "id": "upd-sel",
+  "says": "updateMintAuthority is in the runtime code",
+  "status": "ok",
+  "found": "0x0130a33b present"
+ },
+ {
+  "id": "verify-sel",
+  "says": "verifySignature is in the runtime code",
+  "status": "ok",
+  "found": "0xdaca6f78 present"
+ },
+ {
+  "id": "ecrec",
+  "says": "ECDSA.recover is a plain ecrecover, no code branch, no fixed gas",
+  "status": "ok",
+  "found": "TornomyTokenGateway.sol lines 134-134: return ecrecover(hash, v, r, s);"
+ },
+ {
+  "id": "token-mint-src",
+  "says": "the token's mint is owner-only",
+  "status": "ok",
+  "found": "TornomyTokenGateway.sol lines 1330-1330: function mint(address _to, uint256 _amount) public onlyOwner {"
+ },
+ {
+  "id": "token",
+  "says": "the gateway's token is the tDOGE contract",
+  "status": "ok",
+  "found": "0x7e17c0247dfece6fa0f36396df4b46680c175156"
+ },
+ {
+  "id": "tokenowner",
+  "says": "the gateway owns the token",
+  "status": "ok",
+  "found": "0x14f8b3488d07118ca6885568a61797a9c93593c0"
+ },
+ {
+  "id": "pending",
+  "says": "no ownership transfer pending",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000"
+ },
+ {
+  "id": "authcode",
+  "says": "the mint authority has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "authnonce",
+  "says": "the mint authority has never sent a transaction (presumed live)",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "ownercode",
+  "says": "the owner has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "tdogebal",
+  "says": "the gateway holds no tDOGE",
+  "status": "ok",
+  "found": "0"
+ }
+]

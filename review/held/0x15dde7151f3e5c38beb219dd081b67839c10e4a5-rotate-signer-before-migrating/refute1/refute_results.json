@@ -1,0 +1,50 @@
+[
+ {
+  "id": "owner-zero",
+  "says": "the address has no owner",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000"
+ },
+ {
+  "id": "signer-zero",
+  "says": "the signer field is unset",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "no-eth",
+  "says": "the address holds no ETH",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "quirkies-refuses",
+  "says": "Quirkies refuses setStaked from this address",
+  "status": "ok",
+  "found": "reverted (eth_call: {'data': '0x698228ec', 'code': 3, 'message': 'execution reverted'})"
+ },
+ {
+  "id": "quirklings-refuses",
+  "says": "Quirklings refuses setStaked from this address",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted', 'data': '0x698228ec'})"
+ },
+ {
+  "id": "item-refuses",
+  "says": "Item refuses claim from this address",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted: I\\x16\\x11\\x10', 'data': '0)"
+ },
+ {
+  "id": "proxy-moved",
+  "says": "the proxy runs another implementation",
+  "status": "ok",
+  "found": "0x0000000000000000000000000cc25e291735179cba35be3e84330b10c1bfca7d"
+ },
+ {
+  "id": "other-impl-code",
+  "says": "the proxy's current implementation is a deployed contract at another address",
+  "status": "ok",
+  "found": "contract, 15,280 bytes"
+ }
+]

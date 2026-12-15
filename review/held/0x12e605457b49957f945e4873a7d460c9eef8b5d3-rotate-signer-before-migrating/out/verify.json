@@ -1,0 +1,12 @@
+{
+ "verdict": "accept",
+ "class": "",
+ "reason": "withdrawETH/withdrawErc20/factTransferErc20 check stored signers by ECDSA.recover (lines 215, 260, 306); changeSigners (89-96) is gated to a 3-of-5 Safe, read at the block",
+ "notes": [
+  "Node confirmed unchecked notes: Safe VERSION 1.3.0, all five owners have no code, signer nonces 0, 0, 1.",
+  "Only the first two signers must be distinct (line 208); the card's 'two of three' wording is fine."
+ ],
+ "claims": "0dc0ff6c6d3eedb0ebdf5f6bdac4d5b90e666867c191e52f4f670e4dd7a5d018",
+ "model": "another model, from --prepare",
+ "at": "2026-12-15T16:21:40Z"
+}

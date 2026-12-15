@@ -1,0 +1,44 @@
+{
+ "verdict": "finding",
+ "pattern": "PQ-17",
+ "issue": "rotate-signer-before-migrating",
+ "severity": "INFORMATIONAL",
+ "impact": "liveness",
+ "evidence_level": "source",
+ "title": "Verified stories stop for a token holder whose account takes real code",
+ "justification": {"text": "Breaks only if a holder moves its account to real code; the token can move to a new address first.", "checks": ["recover", "owner-of", "transfer", "admin-mod", "owner"]},
+ "whose": null,
+ "action": {"text": "Move a token to an address without real code, with transferToken, before its holder's account takes real code.", "checks": ["transfer", "admin-mod", "owner", "owner-live"]},
+ "what": [
+  {"text": "This collection has no tokens yet; its owner can mint them.", "checks": ["supply", "no-token", "mint", "admin-mod", "owner", "owner-live"]},
+  {"text": "A registered agent adds a verified story to a token only with the ECDSA signature of the token's holder.", "checks": ["recover", "owner-of", "agent", "registry"]},
+  {"text": "If the holder's account takes real code, its signature stops counting until the token moves; an EIP-7702 delegation keeps working.", "checks": ["recover", "transfer"]}
+ ],
+ "evidence": [
+  {"text": "[addVerifiedStory](https://etherscan.io/address/0x1a102edcfbcf077762945651efc820fca9929fba#code) checks the token holder's ECDSA signature and has no ERC-1271 path.", "checks": ["recover", "owner-of"]},
+  {"text": "The [owner](https://etherscan.io/address/0x9e9eba7a3b39b913ee88e3eed761e8509b5475ee) can mint tokens and move any token to another address with transferToken.", "checks": ["mint", "transfer", "admin-mod", "owner"]}
+ ],
+ "mechanism": "The address is a minimal clone of the TRACE implementation 0x1a10...9fba (version 3.6.0), initialized as the collection Molteni (MLTN). addVerifiedStory loops over _addVerifiedStory (TRACE.sol, lines 431-452): when tracersRegistry is set (it is, 0xdfe0...0d25), the caller must be a registered agent; the story hash is marked used; the EIP-712 digest is recovered with OpenZeppelin ECDSA.recover and must equal ownerOf(tokenId), else InvalidSignature. The trusted key per token is its current holder, which changes when the token moves: by an ERC-721 transfer from the holder, or by transferToken (lines 225-228), which the owner or an ADMIN_ROLE holder calls without the holder's consent. At the block totalSupply is 0 and ownerOf(1) reverts, so no verified story can be added today; the owner 0x9e9e...75ee (nonce 624, an EOA with an EIP-7702 delegation) can mint at any time (lines 176-182), which reopens the path.",
+ "ruled_out": [
+  "an ERC-1271 path for a holder with code: _addVerifiedStory calls ECDSA.recover only (line 448).",
+  "another way to add a verified story: addStory reverts, and addCreatorStory (admin only) emits a creator story, not a verified one.",
+  "the old rule's reading that addVerifiedStory, setRole or revokeAllRoles replace a signer key: the key is the token holder, which changes only when the token moves.",
+  "the path being closed for good: no token exists at the block, but the owner is a live account that can mint.",
+  "a fixed gas amount or a rated issue: the recovery goes through OpenZeppelin ECDSA with all gas; the dossier lists no replay for this address.",
+  "own-signature-only-exit: nothing of the holder is released through this path; the holder keeps the token and can move it."
+ ],
+ "questions": [],
+ "checks": [
+  {"id": "recover", "source": "0x1a102edcfbcf077762945651efc820fca9929fba", "file": "src/erc-721/trace/TRACE.sol", "line": 448, "has": "if (tokenOwner != ECDSA.recover(digest, signature)) revert InvalidSignature();", "says": "the recovered address must equal the token holder"},
+  {"id": "owner-of", "source": "0x1a102edcfbcf077762945651efc820fca9929fba", "file": "src/erc-721/trace/TRACE.sol", "line": 446, "has": "address tokenOwner = ownerOf(tokenId);", "says": "the address compared is the token's current holder"},
+  {"id": "agent", "source": "0x1a102edcfbcf077762945651efc820fca9929fba", "file": "src/erc-721/trace/TRACE.sol", "lines": [436, 439], "has": "if (!isRegisteredAgent) revert Unauthorized();", "says": "with a registry set, only a registered agent may submit a verified story"},
+  {"id": "registry", "call": "0x16b1a96bd45a0ccfd5d73190e369cb3f9173e9f2", "fn": "tracersRegistry()(address)", "is": "0xdFE07d3dA805d645a2ec2A83EC5F25763f7C0D25", "says": "the agent registry is set at the block"},
+  {"id": "supply", "call": "0x16b1a96bd45a0ccfd5d73190e369cb3f9173e9f2", "fn": "totalSupply()(uint256)", "is": 0, "says": "no token has been minted"},
+  {"id": "no-token", "call": "0x16b1a96bd45a0ccfd5d73190e369cb3f9173e9f2", "fn": "ownerOf(uint256)(address)", "args": [1], "reverts": true, "says": "token 1 does not exist, so no holder can sign today"},
+  {"id": "mint", "source": "0x1a102edcfbcf077762945651efc820fca9929fba", "file": "src/erc-721/trace/TRACE.sol", "lines": [176, 180], "has": "function mint(address recipient, string calldata uri) external onlyRoleOrOwner(ADMIN_ROLE) {", "says": "the owner or an admin can mint a token"},
+  {"id": "transfer", "source": "0x1a102edcfbcf077762945651efc820fca9929fba", "file": "src/erc-721/trace/TRACE.sol", "lines": [225, 226], "has": "_transfer(from, to, tokenId);", "says": "transferToken moves a token from any holder to another address"},
+  {"id": "admin-mod", "source": "0x1a102edcfbcf077762945651efc820fca9929fba", "file": "dependencies/tl-sol-tools-3.1.4/src/upgradeable/access/OwnableAccessControlUpgradeable.sol", "lines": [76, 79], "has": "if (!hasRole(role, msg.sender) && owner() != msg.sender) {", "says": "the owner or a holder of the role may call mint and transferToken"},
+  {"id": "owner", "call": "0x16b1a96bd45a0ccfd5d73190e369cb3f9173e9f2", "fn": "owner()(address)", "is": "0x9e9EbA7a3B39B913EE88E3eeD761e8509b5475Ee", "says": "the owner at the block"},
+  {"id": "owner-live", "nonce": "0x9e9eba7a3b39b913ee88e3eed761e8509b5475ee", "min": 624, "says": "the owner is a live account that sends transactions"}
+ ]
+}

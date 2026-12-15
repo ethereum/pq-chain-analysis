@@ -1,0 +1,62 @@
+[
+ {
+  "id": "impl-slot",
+  "says": "the proxy runs 0x0b502e1f",
+  "status": "ok",
+  "found": "0x0000000000000000000000000b502e1f8c7a342e09ff360e610f622b433b9028"
+ },
+ {
+  "id": "settle-status",
+  "says": "after the signature check settleEpoch requires the current epoch status 1 (closed)",
+  "status": "ok",
+  "found": "present in 19,456 bytes"
+ },
+ {
+  "id": "close-body",
+  "says": "selector 0x7148d425, bot/owner-gated, sets the open epoch's status to 1",
+  "status": "ok",
+  "found": "present in 19,456 bytes"
+ },
+ {
+  "id": "epoch-status",
+  "says": "epoch 1 is open",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "owner-nonce",
+  "says": "the owner/signer EOA is in active use",
+  "status": "ok",
+  "found": "1070"
+ },
+ {
+  "id": "no-1271",
+  "says": "no ERC-1271 selector",
+  "status": "ok",
+  "found": "absent in 19,456 bytes"
+ },
+ {
+  "id": "setter-body",
+  "says": "setTradingPnlSigner runs the owner check and refuses zero",
+  "status": "ok",
+  "found": "present in 19,456 bytes"
+ },
+ {
+  "id": "settled-write",
+  "says": "the only write of epoch status 2, in settleEpoch's body",
+  "status": "ok",
+  "found": "present in 19,456 bytes"
+ },
+ {
+  "id": "supply",
+  "says": "5e18 shares, all the owner's",
+  "status": "ok",
+  "found": "5000000000000000000"
+ },
+ {
+  "id": "recover-gas",
+  "says": "the recovery call forwards all remaining gas",
+  "status": "ok",
+  "found": "present in 19,456 bytes"
+ }
+]

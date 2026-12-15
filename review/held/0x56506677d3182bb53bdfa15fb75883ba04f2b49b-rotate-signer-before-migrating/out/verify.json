@@ -1,0 +1,12 @@
+{
+ "verdict": "accept",
+ "class": "",
+ "reason": "checkSignature (LaunchPadProjectFacet.sol:111-116) compares ecrecover with the factory's signer; node confirms ended sale, missing getter and admin-cuttable factory",
+ "notes": [
+  "Node at the block: totalTokensSold 1000e18, totalTokensClaimed 0, 2 investors, which matches the sold-token note.",
+  "whenSaleInProgress also calls the factory's getSuperChargerHeadstartByTier, so a reopening cut must restore that lookup too."
+ ],
+ "claims": "5af8b0a737839b06e2d9c081b8c50f4a6abb3bc2b24c2bc44e5c37a36438ea93",
+ "model": "another model, from --prepare",
+ "at": "2026-12-15T16:08:56Z"
+}

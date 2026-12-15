@@ -1,0 +1,48 @@
+{
+ "verdict": "finding",
+ "pattern": "PQ-17",
+ "issue": "rotate-signer-before-migrating",
+ "severity": "INFORMATIONAL",
+ "impact": "liveness",
+ "evidence_level": "source",
+ "title": "Pool withdrawal signers must be replaced before moving to real code",
+ "justification": {"text": "Works until two signers move to real code; a 3-of-5 Safe can replace the signer set first.", "checks": ["recover-eth", "two", "rotate", "safe", "threshold", "owners", "s0code", "s1code", "s2code"]},
+ "whose": null,
+ "action": {"text": "Replace a signer key through the Safe with changeSigners before that signer's account moves to real code.", "checks": ["rotate", "safe"]},
+ "what": [
+  {"text": "This pool pays out ETH, tokens and fast withdrawals when two of its three stored signers sign with ECDSA.", "checks": ["recover-eth", "recover-erc20", "recover-fast", "two", "s0", "s1", "s2"]},
+  {"text": "A signer whose account moves to real code stops counting; an EIP-7702 delegation keeps working.", "checks": ["recover-eth", "allowed"]},
+  {"text": "At the block it holds no ETH and no USDT.", "checks": ["eth", "usdt"]}
+ ],
+ "evidence": [
+  {"text": "[withdrawETH](https://etherscan.io/address/0x12e605457b49957f945e4873a7d460c9eef8b5d3#code) recovers each signature with ECDSA and requires the signer to be in the stored list.", "checks": ["recover-eth", "allowed"]},
+  {"text": "[changeSigners](https://etherscan.io/address/0x12e605457b49957f945e4873a7d460c9eef8b5d3#code) replaces the three signers; only a 3-of-5 Safe may call it.", "checks": ["rotate", "safe", "threshold"]}
+ ],
+ "mechanism": "withdrawETH (lines 198-229), withdrawErc20 (242-271) and factTransferErc20 (286-325) build an operation hash, recover each signature with OpenZeppelin ECDSA.recover (ecrecover), require it to equal the claimed signer and isAllowedSigner (336-344) to find it in the stored signers array. At least two signatures with distinct first two signers are required (lines 206-208). changeSigners (89-96) replaces the three signers and may be called only by the immutable SAFE_ADDRESS, a Safe 1.3.0 with threshold 3 of 5 owners, all of them accounts without code at the block. The three signers have no code at the block (nonces 0, 0 and 1).",
+ "ruled_out": [
+  "an ERC-1271 path for signers with code: the withdraw functions use ECDSA.recover only (lines 215, 260, 306) and no isValidSignature call.",
+  "a direct path without signatures: no owner or Safe function moves ETH or tokens out; changeSigners only sets the signer list (lines 89-96).",
+  "a break under EIP-8151 alone: the recovery goes through Solidity's ecrecover with all gas, no fixed gas amount.",
+  "an unused implementation: the address is not a proxy; its constructor set the signers and the Safe, which read back at the block."
+ ],
+ "questions": [],
+ "checks": [
+  {"id": "recover-eth", "source": "0x12e605457b49957f945e4873a7d460c9eef8b5d3", "file": "contracts/core/MultiSigPoolV5.sol", "line": 215, "has": "address signer = ECDSA.recover(operationHash, signatures[index]);", "says": "withdrawETH recovers each signature with ECDSA"},
+  {"id": "allowed", "source": "0x12e605457b49957f945e4873a7d460c9eef8b5d3", "file": "contracts/core/MultiSigPoolV5.sol", "line": 217, "has": "require(isAllowedSigner(signer), \"not allowed signer\");", "says": "the recovered address must be one of the stored signers"},
+  {"id": "recover-erc20", "source": "0x12e605457b49957f945e4873a7d460c9eef8b5d3", "file": "contracts/core/MultiSigPoolV5.sol", "line": 260, "has": "address signer = ECDSA.recover(operationHash, signatures[index]);", "says": "withdrawErc20 recovers each signature with ECDSA"},
+  {"id": "recover-fast", "source": "0x12e605457b49957f945e4873a7d460c9eef8b5d3", "file": "contracts/core/MultiSigPoolV5.sol", "line": 306, "has": "address signer = ECDSA.recover(operationHash, signatures[index]);", "says": "factTransferErc20 recovers each signature with ECDSA"},
+  {"id": "two", "source": "0x12e605457b49957f945e4873a7d460c9eef8b5d3", "file": "contracts/core/MultiSigPoolV5.sol", "lines": [206, 208], "has": "require(allSigners[0] != allSigners[1],\"can not be same signer\");", "says": "a withdrawal needs at least two signatures from two different signers"},
+  {"id": "rotate", "source": "0x12e605457b49957f945e4873a7d460c9eef8b5d3", "file": "contracts/core/MultiSigPoolV5.sol", "lines": [89, 96], "has": "require(msg.sender == SAFE_ADDRESS, \"caller is not the SAFE_ADDRESS\");", "says": "changeSigners replaces the signer list and only SAFE_ADDRESS may call it"},
+  {"id": "safe", "call": "0x12e605457b49957f945e4873a7d460c9eef8b5d3", "fn": "SAFE_ADDRESS()(address)", "is": "0xbe310053134c0ebba9ba8f084a5e6e289fc7fe0c", "says": "the Safe that may replace the signers"},
+  {"id": "threshold", "call": "0xbe310053134c0ebba9ba8f084a5e6e289fc7fe0c", "fn": "getThreshold()(uint256)", "is": 3, "says": "the Safe needs 3 owner confirmations"},
+  {"id": "owners", "call": "0xbe310053134c0ebba9ba8f084a5e6e289fc7fe0c", "fn": "getOwners()(address[])", "is": ["0xa52bb0bebfadeda9dfffa3ba5ebfe86d9f6db321", "0xba430e784fe11adbc20fa1a99193eed87acd68c7", "0xc7f81b58ec3937d11bf4ba74c04ff69e944423f2", "0x86141432ba8f0ecf4d1180c728236674445b3a02", "0x27f05308f4b80242d3dca1d5e9c3ae976098e9c8"], "says": "the Safe has five owners"},
+  {"id": "s0", "call": "0x12e605457b49957f945e4873a7d460c9eef8b5d3", "fn": "signers(uint256)(address)", "args": [0], "is": "0xf86aa0c8d9ba9c58382458c2c9920f5de7bcd750", "says": "first stored signer"},
+  {"id": "s1", "call": "0x12e605457b49957f945e4873a7d460c9eef8b5d3", "fn": "signers(uint256)(address)", "args": [1], "is": "0x150e44fbc63e41e11ce64b781de20a100d5a3a30", "says": "second stored signer"},
+  {"id": "s2", "call": "0x12e605457b49957f945e4873a7d460c9eef8b5d3", "fn": "signers(uint256)(address)", "args": [2], "is": "0x61b08bcd54d86c678c753c39842da59bd47457ea", "says": "third stored signer"},
+  {"id": "s0code", "code": "0xf86aa0c8d9ba9c58382458c2c9920f5de7bcd750", "is": "empty", "says": "the first signer has no code"},
+  {"id": "s1code", "code": "0x150e44fbc63e41e11ce64b781de20a100d5a3a30", "is": "empty", "says": "the second signer has no code"},
+  {"id": "s2code", "code": "0x61b08bcd54d86c678c753c39842da59bd47457ea", "is": "empty", "says": "the third signer has no code"},
+  {"id": "eth", "call": "0xca11bde05977b3631167028862be2a173976ca11", "fn": "getEthBalance(address)(uint256)", "args": ["0x12e605457b49957f945e4873a7d460c9eef8b5d3"], "is": 0, "says": "the pool holds no ETH"},
+  {"id": "usdt", "call": "0xdac17f958d2ee523a2206206994597c13d831ec7", "fn": "balanceOf(address)(uint256)", "args": ["0x12e605457b49957f945e4873a7d460c9eef8b5d3"], "is": 0, "says": "the pool holds no USDT"}
+ ]
+}

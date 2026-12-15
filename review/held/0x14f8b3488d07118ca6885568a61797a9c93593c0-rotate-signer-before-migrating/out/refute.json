@@ -1,0 +1,51 @@
+{
+ "cold_read": {
+  "what_is_wrong": "The gateway mints tDOGE only on an ECDSA signature from one stored mint authority key; if that key's account takes real code, ecrecover fails and minting stops.",
+  "how_bad": "INFORMATIONAL notice: it breaks only if the key holder migrates its own account to code; the key can be replaced first.",
+  "whose_money": "The address holds nothing ($0); what is at stake is the minting service for tDOGE holders bridging in (liveness).",
+  "what_can_the_team_do": "Call updateMintAuthority (owner or current mint authority) to set a new key before moving the key's account to code."
+ },
+ "parts": [
+  {"part": "what-1", "holds": true, "why": "mint (lines 1549-1609) requires verifySignature, which recovers with ECDSA.recover (raw ecrecover at line 134) and compares with mintAuthority (1662-1663); it then calls token.mint; the gateway owns the tDOGE token, so it is the minter", "checks": ["ecrec", "token", "tokenowner"]},
+  {"part": "what-2", "holds": true, "why": "no ERC-1271 or code branch: the only acceptance is mintAuthority == ecrecover result; updateMintAuthority is guarded by onlyOwnerOrMintAuthority (line 1445) and both owner and authority are codeless keys at the block", "checks": ["no-1271", "upd-sel", "authcode", "ownercode"]},
+  {"part": "evidence-1", "holds": true, "why": "lines 1662-1663 and 1569 say exactly this; verifySignature selector is in the runtime code", "checks": ["verify-sel", "ecrec"]},
+  {"part": "evidence-2", "holds": true, "why": "updateMintAuthority lines 1498-1508 store the new key behind onlyOwnerOrMintAuthority; owner and authority have no code; no pending owner transfer", "checks": ["upd-sel", "authcode", "ownercode", "pending"]},
+  {"part": "title", "holds": true, "why": "the gateway is the token's owner and the token is tDOGE; minting is the only signed path", "checks": ["tokenowner"]},
+  {"part": "justification", "holds": true, "why": "nothing breaks with nobody migrating (no fixed gas on ecrecover, solidity forwards all gas); owner or key can set a new key", "checks": ["ecrec", "upd-sel"]},
+  {"part": "severity", "holds": true, "why": "PQ-17 migration notice: breaks only if the key holder moves its own account to code -> INFORMATIONAL", "checks": []},
+  {"part": "pattern", "holds": true, "why": "one stored signing key that a function replaces: PQ-17 (rotate signer before migrating)", "checks": ["upd-sel"]},
+  {"part": "action", "holds": true, "why": "updateMintAuthority is callable by the owner (36 txs, codeless) or by the key itself (codeless, nonce 0, presumed live)", "checks": ["upd-sel", "authnonce", "ownercode"]},
+  {"part": "whose", "holds": true, "why": "value.usd is 0 (no ETH, no tDOGE held), so whose may stay empty", "checks": []}
+ ],
+ "attempts": {
+  "erc1271": {"result": "tried-holds", "note": "no isValidSignature selector in the runtime code; the source has no code-size branch on the signer", "checks": ["no-1271"]},
+  "unused-implementation": {"result": "tried-holds", "note": "the address is the initialized gateway itself (not a proxy implementation): it owns the tDOGE token and has a token, owner and mint authority set", "checks": ["tokenowner", "token"]},
+  "key-state": {"result": "tried-holds", "note": "mintAuthority is a nonzero codeless account and is the address the code compares with", "checks": ["authcode", "ecrec"]},
+  "setter": {"result": "tried-holds", "note": "updateMintAuthority exists in the runtime code and stores the new key; owner and authority are live codeless accounts", "checks": ["upd-sel", "ownercode", "authcode"]},
+  "path-closed": {"result": "tried-holds", "note": "mint has no pause, window or cap; the gateway still owns the token, so the signed path is open", "checks": ["tokenowner"]},
+  "direct-path": {"result": "tried-holds", "note": "the gateway has no unsigned mint; TornomyERC20.mint is onlyOwner and its owner is the gateway", "checks": ["tokenowner", "token-mint-src"]},
+  "rechecked-later": {"result": "does-not-apply", "note": "a mint signature is used once by the recipient's caller; a signer that migrates voids only unspent mint approvals it issued for its own service, which the PQ-17 rule treats as a notice; no channel/voucher state relied on later"},
+  "taken-back": {"result": "does-not-apply", "note": "the card is a notice, not a rated PQ-15 finding"},
+  "wrong-code": {"result": "tried-holds", "note": "the verified source is TornomyTokenGateway at this address and its selectors are in the runtime code here", "checks": ["verify-sel", "upd-sel"]},
+  "value-whose": {"result": "tried-holds", "note": "the gateway holds no tDOGE (and no ETH per the author's check); value 0 counted for this address only", "checks": ["tdogebal"]},
+  "children": {"result": "does-not-apply", "note": "the signature check is in this contract (verifySignature); the token only mints on the gateway's call"},
+  "gas": {"result": "does-not-apply", "note": "not a gas finding; ecrecover is called by solidity with all remaining gas"},
+  "breaks-by-itself": {"result": "tried-holds", "note": "the mint key has no code, so under EIP-8151 alone ecrecover still returns it; the call forwards all gas (no fixed amount)", "checks": ["authcode", "ecrec"]}
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {"id": "no-1271", "bytecode": "0x14f8b3488d07118ca6885568a61797a9c93593c0", "has": "1626ba7e", "absent": true, "says": "the ERC-1271 selector is not in the gateway's code"},
+  {"id": "upd-sel", "selector": "0x14f8b3488d07118ca6885568a61797a9c93593c0", "fn": "updateMintAuthority(address)", "says": "updateMintAuthority is in the runtime code"},
+  {"id": "verify-sel", "selector": "0x14f8b3488d07118ca6885568a61797a9c93593c0", "fn": "verifySignature(bytes32,bytes)", "says": "verifySignature is in the runtime code"},
+  {"id": "ecrec", "source": "0x14f8b3488d07118ca6885568a61797a9c93593c0", "file": "TornomyTokenGateway.sol", "line": 134, "has": "return ecrecover(hash, v, r, s);", "says": "ECDSA.recover is a plain ecrecover, no code branch, no fixed gas"},
+  {"id": "token-mint-src", "source": "0x14f8b3488d07118ca6885568a61797a9c93593c0", "file": "TornomyTokenGateway.sol", "line": 1330, "has": "function mint(address _to, uint256 _amount) public onlyOwner {", "says": "the token's mint is owner-only"},
+  {"id": "token", "call": "0x14f8b3488d07118ca6885568a61797a9c93593c0", "fn": "token()(address)", "is": "0x7e17c0247dfece6fa0f36396df4b46680c175156", "says": "the gateway's token is the tDOGE contract"},
+  {"id": "tokenowner", "call": "0x7e17c0247dfece6fa0f36396df4b46680c175156", "fn": "owner()(address)", "is": "0x14f8b3488d07118ca6885568a61797a9c93593c0", "says": "the gateway owns the token"},
+  {"id": "pending", "call": "0x14f8b3488d07118ca6885568a61797a9c93593c0", "fn": "pendingOwner()(address)", "is": "0x0000000000000000000000000000000000000000", "says": "no ownership transfer pending"},
+  {"id": "authcode", "code": "0xabe4f6edd17810a0ebd10cebebe55b570f8d0fa8", "is": "empty", "says": "the mint authority has no code"},
+  {"id": "authnonce", "nonce": "0xabe4f6edd17810a0ebd10cebebe55b570f8d0fa8", "is": 0, "says": "the mint authority has never sent a transaction (presumed live)"},
+  {"id": "ownercode", "code": "0x77c102a83f13d0f9824a1e3831c01756862940f8", "is": "empty", "says": "the owner has no code"},
+  {"id": "tdogebal", "call": "0x7e17c0247dfece6fa0f36396df4b46680c175156", "fn": "balanceOf(address)(uint256)", "args": ["0x14f8b3488d07118ca6885568a61797a9c93593c0"], "is": "0", "says": "the gateway holds no tDOGE"}
+ ]
+}

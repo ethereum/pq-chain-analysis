@@ -1,0 +1,56 @@
+[
+ {
+  "id": "rec",
+  "says": "isValidAccountSignature recovers the signer with ECDSA and checks it as an account owner",
+  "status": "ok",
+  "found": "src/personal/PersonalAccountRegistry.sol lines 386-389: return _verifyAccountOwner( account, messageHash.recoverAddress(signature) );"
+ },
+ {
+  "id": "ecr",
+  "says": "recoverAddress is a plain ecrecover",
+  "status": "ok",
+  "found": "src/common/libs/SignatureLib.sol lines 39-39: result = ecrecover(messageHash, v, r, s);"
+ },
+ {
+  "id": "owner",
+  "says": "the recovered address counts only as a current stored owner, or the salt owner before any owner is stored",
+  "status": "ok",
+  "found": "src/personal/PersonalAccountRegistry.sol lines 498-502: if (accounts[account].owners[owner].added) { result = accounts[account].owners[owner].removedAtBlockNumber == 0; } else "
+ },
+ {
+  "id": "impl1271",
+  "says": "the account's ERC-1271 answer is the registry's verdict",
+  "status": "ok",
+  "found": "src/common/account/AccountImplementationV1.sol lines 73-73: return AccountRegistry(registry).isValidAccountSignature(address(this), messageHash, signature)"
+ },
+ {
+  "id": "direct",
+  "says": "executeAccountTransaction runs a call from the account for its owner, authorised by the sender",
+  "status": "ok",
+  "found": "src/personal/PersonalAccountRegistry.sol lines 213-231: function executeAccountTransaction( address account, address to, uint256 value, bytes calldata data ) external { _verify"
+ },
+ {
+  "id": "sender",
+  "says": "_verifySender accepts the calling owner (msg.sender or the Gateway's sender), with no signature",
+  "status": "ok",
+  "found": "src/personal/PersonalAccountRegistry.sol lines 423-428: address sender = _getContextSender(); if (accounts[account].owners[sender].added) { require( accounts[account].owners[se"
+ },
+ {
+  "id": "add",
+  "says": "a current owner adds another owner key with addAccountOwner",
+  "status": "ok",
+  "found": "src/personal/PersonalAccountRegistry.sol lines 147-166: function addAccountOwner( address account, address owner ) external { _verifySender(account); require( owner != address("
+ },
+ {
+  "id": "deploy",
+  "says": "accounts are deployed by this contract with CREATE2, which raises its nonce",
+  "status": "ok",
+  "found": "src/common/account/AccountController.sol lines 153-153: address account = address(new Account{salt: salt}("
+ },
+ {
+  "id": "nonce",
+  "says": "the registry's nonce is still 1: it has created no account",
+  "status": "ok",
+  "found": "1"
+ }
+]

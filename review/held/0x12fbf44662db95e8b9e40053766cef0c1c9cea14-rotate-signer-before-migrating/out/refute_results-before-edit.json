@@ -1,0 +1,80 @@
+[
+ {
+  "id": "no-1271",
+  "says": "the ERC-1271 selector is not in the code",
+  "status": "ok",
+  "found": "absent in 20,727 bytes"
+ },
+ {
+  "id": "sel-add",
+  "says": "addWhitelistSigner is in the runtime code",
+  "status": "ok",
+  "found": "0x5c5245f7 present"
+ },
+ {
+  "id": "ecr",
+  "says": "recovery is the plain ecrecover precompile with all gas",
+  "status": "ok",
+  "found": "@openzeppelin/contracts/utils/cryptography/ECDSA.sol lines 139-139: address signer = ecrecover(hash, v, r, s);"
+ },
+ {
+  "id": "req",
+  "says": "signatureCheck reverts unless the signature verifies",
+  "status": "ok",
+  "found": "contracts/Rewards.sol lines 278-278: require(_verifySignature(questId, wallet, tokenAddress, tokenIds, amounts, nonce, expiration, functionName, signature), "
+ },
+ {
+  "id": "grant",
+  "says": "every signer added gets the manager role",
+  "status": "ok",
+  "found": "contracts/Rewards.sol lines 301-301: _grantRole(MANAGER_ROLE, _signer);"
+ },
+ {
+  "id": "n5719",
+  "says": "this signer has never sent a transaction",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "n902c",
+  "says": "the deployer signer sent three transactions",
+  "status": "ok",
+  "found": "3"
+ },
+ {
+  "id": "safe-code",
+  "says": "the third signer has real code",
+  "status": "ok",
+  "found": "contract, 171 bytes"
+ },
+ {
+  "id": "safe-nonce",
+  "says": "the Safe has executed no transaction",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "c-n1",
+  "says": "0x902c's nonce-1 transaction deployed no contract",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "c-n2",
+  "says": "0x902c's nonce-2 transaction deployed no contract",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "not-paused",
+  "says": "the contract is not paused",
+  "status": "ok",
+  "found": "False"
+ },
+ {
+  "id": "eth0",
+  "says": "the vault holds no ETH",
+  "status": "ok",
+  "found": "0"
+ }
+]

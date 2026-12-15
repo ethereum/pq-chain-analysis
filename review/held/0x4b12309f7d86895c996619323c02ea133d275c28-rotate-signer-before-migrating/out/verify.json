@@ -1,0 +1,12 @@
+{
+ "verdict": "accept",
+ "class": "",
+ "reason": "Bytecode checks show settleEpoch recovers via ecrecover and requires slot 1 (no ERC-1271); owner-only setTradingPnlSigner can rotate; owner, signer, bot are one EOA at the block.",
+ "notes": [
+  "Node at the block confirms the notes: paused() false, owner nonce 1,070, USDb totalSupply 15e18, epoch slot 0x0b = 1, getFeeReceiver() is the same account.",
+  "Unverified code with little use: the lane may want to weigh the PQ-17 not-reviewed exception, though the vault holds 15 USDb and a pending deposit."
+ ],
+ "claims": "a3063c959a299bb3ad3d140f97ad68138e5b9c8f577abe371874b89253c1c3ca",
+ "model": "another model, from --prepare",
+ "at": "2026-12-15T15:50:13Z"
+}

@@ -1,0 +1,12 @@
+{
+ "verdict": "accept",
+ "class": "",
+ "reason": "Bytecode checks show ecrecover compared with stored signer (slot 1, an EOA); setSigner runs for the admin-role signer and reverts for others; 0 USDT/ETH, not paused.",
+ "notes": [
+  "The notes' queueWithdrawal/executeWithdrawal names have no check; the implementation has unnamed selectors that could be them (0x6e5737fe, 0x7213c5a0), so a selector check would back it.",
+  "Evidence-2 links the proxy's code page, but setSigner is in the unverified implementation."
+ ],
+ "claims": "1bc19e8337cbd95de815e548da0e648bc3b079544e4c5e6ec3921d67650a6da0",
+ "model": "another model, from --prepare",
+ "at": "2026-12-15T15:50:12Z"
+}

@@ -1,0 +1,168 @@
+{
+ "cold_read": {
+  "what_is_wrong": "Removal proposed: no card. The author says the only signed path (mintWhitelist) is closed for good.",
+  "how_bad": "n/a (removal)",
+  "whose_money": "n/a (removal); the address holds 0 ETH and no priced tokens",
+  "what_can_the_team_do": "n/a (removal)"
+ },
+ "parts": [
+  {
+   "part": "what-1",
+   "holds": true,
+   "why": "Yokai.sol: ecrecover appears only at line 141 inside mintWhitelist (lines 126-154); no ecrecover or ECDSA in ERC721A.sol or the OpenZeppelin files; mintWhitelist carries checkWhitelistTime (lines 92-98)",
+   "checks": [
+    "window-src",
+    "ecrecover-src"
+   ]
+  },
+  {
+   "part": "what-2",
+   "holds": true,
+   "why": "whitelistEndTime is immutable (line 31) and read on chain as 1662256800, the block time is 1794969479; no proxy slots, no upgrade selector; setSignerAddress only changes cSigner, not the window. A call to mintWhitelist at the block reverts (it panics in canMint before even reaching the window check)",
+   "checks": [
+    "endtime",
+    "now",
+    "endtime-immutable",
+    "push-endtime",
+    "no-upgrade",
+    "mint-reverts"
+   ]
+  },
+  {
+   "part": "disproof",
+   "holds": true,
+   "why": "the only signed path, mintWhitelist, is gated by an immutable window that ended 2022-09-04 (1662256800 < 1794969479); no setter or upgrade reopens it, and the call reverts at the block",
+   "checks": [
+    "endtime",
+    "now",
+    "endtime-immutable",
+    "no-upgrade",
+    "mint-reverts"
+   ]
+  }
+ ],
+ "attempts": {
+  "recoveries-seen": {
+   "result": "tried-holds",
+   "note": "dossier scan is empty (row added from the node, no leads); the time guard makes any recovery after 2022-09-04 impossible, and a call at the block reverts",
+   "checks": [
+    "mint-reverts",
+    "now",
+    "endtime"
+   ]
+  },
+  "unnamed-call": {
+   "result": "tried-holds",
+   "note": "the verified source has a single ecrecover and no delegatecall used by Yokai (Address.functionDelegateCall is library code not called); facts_log says no DELEGATECALL opcode; no upgradeTo selector",
+   "checks": [
+    "no-upgrade",
+    "ecrecover-src"
+   ]
+  },
+  "other-contract": {
+   "result": "tried-holds",
+   "note": "dossier dependents is empty; mintWhitelist checks the signature itself against cSigner; no external verifier call in Yokai.sol",
+   "checks": [
+    "ecrecover-src"
+   ]
+  },
+  "proxies": {
+   "result": "tried-holds",
+   "note": "scan.implementation_of is empty and copies is empty: no proxy in the study's table points at this address; Yokai holds its own state and is not a proxy",
+   "checks": []
+  },
+  "disproof-read": {
+   "result": "tried-holds",
+   "note": "whitelistEndTime() and the block timestamp were re-read at block 26438999 and the immutable constant is in the runtime code",
+   "checks": [
+    "endtime",
+    "now",
+    "push-endtime"
+   ]
+  },
+  "reopened": {
+   "result": "tried-holds",
+   "note": "the window bounds are immutables with no setter; the owner (0x4ce5...e485) can only set cSigner, base URI, merkle root and withdraw; no upgrade path",
+   "checks": [
+    "endtime-immutable",
+    "push-endtime",
+    "no-upgrade"
+   ]
+  }
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {
+   "id": "ecrecover-src",
+   "source": "0x124e3cadf5a398f5bc1b57d7a4abe966cbfc88ee",
+   "file": "contracts/Yokai.sol",
+   "lines": [
+    126,
+    154
+   ],
+   "has": "ecrecover(",
+   "says": "the only ecrecover is in mintWhitelist"
+  },
+  {
+   "id": "window-src",
+   "source": "0x124e3cadf5a398f5bc1b57d7a4abe966cbfc88ee",
+   "file": "contracts/Yokai.sol",
+   "lines": [
+    92,
+    98
+   ],
+   "has": "block.timestamp <= whitelistEndTime",
+   "says": "the whitelist window guard"
+  },
+  {
+   "id": "endtime-immutable",
+   "source": "0x124e3cadf5a398f5bc1b57d7a4abe966cbfc88ee",
+   "file": "contracts/Yokai.sol",
+   "line": 31,
+   "has": "uint256 public immutable whitelistEndTime = 1662256800;",
+   "says": "the end time is an immutable"
+  },
+  {
+   "id": "endtime",
+   "call": "0x124e3cadf5a398f5bc1b57d7a4abe966cbfc88ee",
+   "fn": "whitelistEndTime()(uint256)",
+   "is": "1662256800",
+   "says": "the window ended 2022-09-04"
+  },
+  {
+   "id": "now",
+   "call": "0xcA11bde05977b3631167028862bE2a173976CA11",
+   "fn": "getCurrentBlockTimestamp()(uint256)",
+   "is": "1794969479",
+   "says": "the block time is past the window"
+  },
+  {
+   "id": "push-endtime",
+   "bytecode": "0x124e3cadf5a398f5bc1b57d7a4abe966cbfc88ee",
+   "has": "00000000631406a0",
+   "says": "the end time 1662256800 is embedded as an immutable in the runtime code"
+  },
+  {
+   "id": "no-upgrade",
+   "selector": "0x124e3cadf5a398f5bc1b57d7a4abe966cbfc88ee",
+   "fn": "upgradeTo(address)",
+   "absent": true,
+   "says": "no upgrade function"
+  },
+  {
+   "id": "mint-reverts",
+   "call": "0x124e3cadf5a398f5bc1b57d7a4abe966cbfc88ee",
+   "fn": "mintWhitelist(bytes32,bytes32,uint8,uint256,uint256)()",
+   "args": [
+    "0x0000000000000000000000000000000000000000000000000000000000000000",
+    "0x0000000000000000000000000000000000000000000000000000000000000000",
+    0,
+    0,
+    0
+   ],
+   "reverts": true,
+   "says": "mintWhitelist reverts at the block"
+  }
+ ]
+}

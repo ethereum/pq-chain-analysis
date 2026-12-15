@@ -1,0 +1,12 @@
+{
+ "verdict": "accept",
+ "class": "",
+ "reason": "verify_signatures (MultisigControl.sol:211-219) counts only ecrecover results in signers; add/remove_signer rotate keys by quorum; 13 signers, threshold 667 read at the block",
+ "notes": [
+  "The claim that all 13 signers have no code rests on an explorer survey; only two signers are checked on chain.",
+  "is_valid_signer(0) read false at block 26438999, as the notes state."
+ ],
+ "claims": "ab22628f36578baea53de30b2a9db0e5b0063f4151ce9a77790007cde8a9cf67",
+ "model": "another model, from --prepare",
+ "at": "2026-12-15T17:16:20Z"
+}

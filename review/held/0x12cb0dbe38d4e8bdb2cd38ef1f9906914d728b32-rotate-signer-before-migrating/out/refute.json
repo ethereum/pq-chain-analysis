@@ -1,0 +1,25 @@
+{
+ "cold_read": {"what_is_wrong": "removal: no card to read", "how_bad": "removal: no card", "whose_money": "removal: no card", "what_can_the_team_do": "removal: no card"},
+ "parts": [
+  {"part": "disproof", "holds": true, "why": "CozyBears.sol 1631-1648: allowlistMint is the only function that calls recover; its modifier mintCompliance (1616-1622) first requires _totalMinted()+amount <= MAX_SUPPLY. Storage at the block: _currentIndex (slot 0) = 444, _burnCounter (slot 1) = 0, MAX_SUPPLY (slot 12) = 444. amount is uint64, so 444+amount cannot wrap in uint256; amount 0 reverts in _mint (MintZeroQuantity). MAX_SUPPLY is written only by burnSupply (1677-1681), which needs newSupply < 444 and > 444, impossible; _currentIndex only grows (_mint line 1341). No delegatecall reachable, not a proxy, no upgrade path.", "checks": ["slot-index", "slot-burn", "slot-cap", "max-u64-reverts", "one-reverts", "burn-supply-fails", "only-recover"]}
+ ],
+ "attempts": {
+  "recoveries-seen": {"result": "does-not-apply", "note": "dossier scan is empty (row built from the node); no traces or replays list a recovery by this address"},
+  "unnamed-call": {"result": "tried-holds", "note": "source read: the only recovery is ECDSA.recover in allowlistMint; Address.functionDelegateCall is an unused library helper; no call to an unnamed target in CozyBears", "checks": ["only-recover"]},
+  "other-contract": {"result": "tried-holds", "note": "dossier dependents is empty and the contract checks the signature itself at line 1639; no other contract verifies on its behalf", "checks": ["only-recover"]},
+  "proxies": {"result": "tried-holds", "note": "scan.implementation_of is empty: no proxy in the study's table points at this address; copies list is empty; the contract has its own constructor-initialized state and is used directly"},
+  "disproof-read": {"result": "tried-holds", "note": "read the raw storage at block 26438999: minted index 444, burn counter 0, cap 444; allowlistMint reverts 'max supply' for 1 and for 2^64-1", "checks": ["slot-index", "slot-cap", "one-reverts", "max-u64-reverts"]},
+  "reopened": {"result": "tried-holds", "note": "the owner (live key 0x6046...9b23) calling burnSupply(443) reverts 'newSupply too low'; burnSupply is the only writer of MAX_SUPPLY; setAllowListSigner changes only the signer, not the cap; no upgrade path", "checks": ["burn-supply-fails"]}
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {"id": "slot-index", "storage": "0x12cb0dbe38d4e8bdb2cd38ef1f9906914d728b32", "slot": "0x0", "is": "0x00000000000000000000000000000000000000000000000000000000000001bc", "says": "_currentIndex is 444 at the block"},
+  {"id": "slot-burn", "storage": "0x12cb0dbe38d4e8bdb2cd38ef1f9906914d728b32", "slot": "0x1", "is": "0x0000000000000000000000000000000000000000000000000000000000000000", "says": "_burnCounter is 0, so minted count equals totalSupply 444"},
+  {"id": "slot-cap", "storage": "0x12cb0dbe38d4e8bdb2cd38ef1f9906914d728b32", "slot": "0xc", "is": "0x00000000000000000000000000000000000000000000000000000000000001bc", "says": "MAX_SUPPLY storage slot holds 444"},
+  {"id": "one-reverts", "call": "0x12cb0dbe38d4e8bdb2cd38ef1f9906914d728b32", "fn": "allowlistMint(uint64,bytes)()", "args": [1, "0x"], "reverts_with": "max supply", "says": "a one-token allowlist mint reverts on the cap"},
+  {"id": "max-u64-reverts", "call": "0x12cb0dbe38d4e8bdb2cd38ef1f9906914d728b32", "fn": "allowlistMint(uint64,bytes)()", "args": [18446744073709551615, "0x"], "reverts_with": "max supply", "says": "the largest uint64 amount does not wrap the cap check"},
+  {"id": "burn-supply-fails", "call": "0x12cb0dbe38d4e8bdb2cd38ef1f9906914d728b32", "fn": "burnSupply(uint256)()", "args": [443], "from": "0x604667fc8f9df40e2808abe167a20362b1e79b23", "reverts_with": "newSupply too low", "says": "the owner cannot change the cap any more"},
+  {"id": "only-recover", "source": "0x12cb0dbe38d4e8bdb2cd38ef1f9906914d728b32", "file": "CozyBears.sol", "line": 1639, "has": ").recover(_signature),", "says": "the recovery sits inside allowlistMint"}
+ ]
+}

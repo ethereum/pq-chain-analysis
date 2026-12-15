@@ -1,0 +1,15 @@
+{
+ "verdict": "not-affected",
+ "disproof": {"text": "The only signature check (ecrecover in invest, line 291) runs behind icoIsActive, which requires now to fall between startDate and startDate + duration. Both are compile-time constants (1510658471 and 14 days, lines 220 and 222), so the window ended on 2017-11-28 and no function can move it; the block's timestamp at 26,438,999 is 1794969479, far past it. changeSigner can replace the signer, but nothing can reopen invest, so a signer moving to real code breaks nothing. The other signer-gated functions (investInBTC, wireInvestInUSD) check msg.sender directly, not a signature, and are behind the same closed window.", "checks": ["ecrecover", "window", "start-const", "duration-const", "start-call", "duration-call", "now", "btc-gate", "direct-caller"]},
+ "checks": [
+  {"id": "ecrecover", "source": "0x151c1a89471ebe9b39dc1fb3f625b7f6252d82e5", "file": "TokenboxToken.sol", "line": 291, "has": "require(ecrecover(hash, v, r, s) == signer);", "says": "invest recovers the signer of the price hash; this is the only ecrecover in the source"},
+  {"id": "window", "source": "0x151c1a89471ebe9b39dc1fb3f625b7f6252d82e5", "file": "TokenboxToken.sol", "lines": [266, 267], "has": "require(now >= startDate && now < startDate + duration);", "says": "icoIsActive allows calls only between startDate and startDate + duration"},
+  {"id": "start-const", "source": "0x151c1a89471ebe9b39dc1fb3f625b7f6252d82e5", "file": "TokenboxToken.sol", "line": 220, "has": "uint256 constant public startDate = 1510658471;", "says": "startDate is a compile-time constant no function can change"},
+  {"id": "duration-const", "source": "0x151c1a89471ebe9b39dc1fb3f625b7f6252d82e5", "file": "TokenboxToken.sol", "line": 222, "has": "uint256 constant public duration = 14 days;", "says": "duration is a compile-time constant of 14 days"},
+  {"id": "start-call", "call": "0x151c1a89471ebe9b39dc1fb3f625b7f6252d82e5", "fn": "startDate()(uint256)", "args": [], "is": "1510658471", "says": "the deployed code returns startDate 1510658471 (2017-11-14)"},
+  {"id": "duration-call", "call": "0x151c1a89471ebe9b39dc1fb3f625b7f6252d82e5", "fn": "duration()(uint256)", "args": [], "is": "1209600", "says": "the deployed code returns a duration of 1,209,600 seconds (14 days)"},
+  {"id": "now", "call": "0xcA11bde05977b3631167028862bE2a173976CA11", "fn": "getCurrentBlockTimestamp()(uint256)", "args": [], "is": "1794969479", "says": "the timestamp at the block is 1794969479, long after startDate + duration (1511868071)"},
+  {"id": "btc-gate", "source": "0x151c1a89471ebe9b39dc1fb3f625b7f6252d82e5", "file": "TokenboxToken.sol", "lines": [316, 319], "has": "icoIsActive", "says": "investInBTC sits behind the same closed window"},
+  {"id": "direct-caller", "source": "0x151c1a89471ebe9b39dc1fb3f625b7f6252d82e5", "file": "TokenboxToken.sol", "line": 277, "has": "require((msg.sender == owner) || (msg.sender == signer));", "says": "the other signer-gated functions check the caller directly, not a signature"}
+ ]
+}

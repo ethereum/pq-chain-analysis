@@ -1,0 +1,46 @@
+{
+ "cold_read": {
+  "what_is_wrong": "WOOL Pouch claims are authorised only by an ECDSA signature from one stored signer key; if that key's account takes real code, every claim is refused.",
+  "how_bad": "A migration notice: nothing breaks unless the signer's account moves to real code, and the owner can replace the signer first.",
+  "whose_money": "No funds are held ($0); what is at stake is users' ability to claim pouches.",
+  "what_can_the_team_do": "The owner calls setSigner with a new key before the signing server's account moves to real code."
+ },
+ "parts": [
+  {"part": "what-1", "holds": true, "why": "CaveGamePouchClaim.sol line 50 lets each sender claim once, lines 51-56 recover the signer of abi.encode(sender, amount) and compare it with the stored signer, line 59 mints a pouch; line 29 calls the signer the server signing the messages; the proxy runs this implementation (EIP-1967 slot) and is a WoolPouch controller", "checks": ["impl-slot", "claim-sel"]},
+  {"part": "what-2", "holds": true, "why": "paused() is false at the block and WoolPouch lets this proxy mint; the only check is recover(...) == signer, with no ERC-1271 or code branch (the 1271 selector is absent from the implementation), so a signer with code fails and a 7702 delegation still recovers; setSigner is the owner's fix", "checks": ["no-1271", "setsigner-sel"]},
+  {"part": "evidence-1", "holds": true, "why": "lines 53-56 and 77-79 of the verified implementation say exactly this", "checks": ["setsigner-sel"]},
+  {"part": "evidence-2", "holds": true, "why": "signer() returns 0x78720dde... whose code is empty; owner() returns 0x25025e20..., an account with no code and nonce >= 708", "checks": ["owner-eoa"]},
+  {"part": "title", "holds": true, "why": "claims are the only signed path and all of them check the one stored signer", "checks": []},
+  {"part": "justification", "holds": true, "why": "nothing fails under EIP-8151 alone while the signer has no code; the owner is a live EOA that can call setSigner", "checks": ["owner-eoa"]},
+  {"part": "severity", "holds": true, "why": "INFORMATIONAL is the rule for a migration notice; it breaks only if the key holder moves to code", "checks": []},
+  {"part": "pattern", "holds": true, "why": "PQ-17: one stored key replaceable by a setter", "checks": []},
+  {"part": "action", "holds": true, "why": "setSigner is onlyOwner and the owner is a live EOA; the proxy admin is also owned by the same account, so an upgrade is another route", "checks": ["proxyadmin-owner", "owner-eoa"]},
+  {"part": "whose", "holds": true, "why": "value is $0; nothing is held, so whose may be empty", "checks": []},
+  {"part": "facts", "holds": true, "why": "project wolf-game: WoolPouch.sol line 312 in the same verified bundle names the Wolf Game site", "checks": []}
+ ],
+ "attempts": {
+  "erc1271": {"result": "tried-holds", "note": "claim only compares ECDSA.recover with signer; the ERC-1271 selector is not in the implementation code", "checks": ["no-1271"]},
+  "unused-implementation": {"result": "does-not-apply", "note": "the address is the EIP-1967 proxy users call, with its own initialised state (signer, owner set)"},
+  "key-state": {"result": "tried-holds", "note": "signer() is a nonzero account with no code, and it is the variable claim compares with", "checks": ["impl-slot"]},
+  "setter": {"result": "tried-holds", "note": "setSigner (onlyOwner) writes signer and its selector is in the running code; owner is a live EOA with no code", "checks": ["setsigner-sel", "owner-eoa"]},
+  "path-closed": {"result": "tried-holds", "note": "paused() is false and WoolPouch.controllers(proxy) is true at the block, so claims are open (author's checks paused, controller, mint)", "checks": ["impl-slot"]},
+  "direct-path": {"result": "tried-holds", "note": "the contract has no other mint path: only claim calls woolPouch, and setPaused/setSigner do not mint", "checks": ["claim-sel"]},
+  "rechecked-later": {"result": "does-not-apply", "note": "a signed claim is used at once by the claimer; nothing is checked later on chain against a held signature with money relying on it"},
+  "taken-back": {"result": "does-not-apply", "note": "this is a notice, not a rated PQ-15 finding"},
+  "wrong-code": {"result": "tried-holds", "note": "the EIP-1967 implementation slot holds 0xa0dd2000..., the verified CaveGamePouchClaim the card links", "checks": ["impl-slot"]},
+  "value-whose": {"result": "does-not-apply", "note": "the address holds $0 per the dossier facts; the card claims nothing else"},
+  "children": {"result": "does-not-apply", "note": "the signature check is in this contract; WoolPouch only checks the controller role"},
+  "gas": {"result": "does-not-apply", "note": "not a gas finding; claim passes no fixed gas to the precompile (OZ ECDSA uses ecrecover with all gas)"},
+  "breaks-by-itself": {"result": "tried-holds", "note": "the signer has no code, so EIP-8151 alone changes nothing; recovery runs in a user transaction with the sender's own gas limit, no fixed budget", "checks": ["claim-sel"]}
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {"id": "impl-slot", "storage": "0x13b4e6316af63773b24482301bb7f2305d82a847", "slot": "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc", "is": "0x000000000000000000000000a0dd2000f3adfa6e13d93aa91d7ede0bfced5966", "says": "the proxy runs the verified CaveGamePouchClaim implementation"},
+  {"id": "no-1271", "bytecode": "0xa0dd2000f3adfa6e13d93aa91d7ede0bfced5966", "has": "1626ba7e", "absent": true, "says": "the ERC-1271 selector is not in the implementation code"},
+  {"id": "setsigner-sel", "selector": "0xa0dd2000f3adfa6e13d93aa91d7ede0bfced5966", "fn": "setSigner(address)", "says": "setSigner is in the running code"},
+  {"id": "claim-sel", "source": "0xa0dd2000f3adfa6e13d93aa91d7ede0bfced5966", "file": "contracts/aux/CaveGamePouchClaim.sol", "line": 49, "has": "function claim(bytes memory signature, uint128 amount) external whenNotPaused {", "says": "claim is the signed entry point, gated only by pause"},
+  {"id": "owner-eoa", "code": "0x25025e203f892f50c357bc0703eaf258879a8def", "is": "empty", "says": "the owner is a plain account that can call setSigner"},
+  {"id": "proxyadmin-owner", "call": "0x6c5175cd6b0f2adc08e5550bc3ac76069d63ce66", "fn": "owner()(address)", "is": "0x25025E203f892F50c357BC0703eAF258879a8DEF", "says": "the proxy admin is owned by the same live account"}
+ ]
+}

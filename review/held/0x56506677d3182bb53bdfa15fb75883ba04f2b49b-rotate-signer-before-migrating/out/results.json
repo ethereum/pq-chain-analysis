@@ -1,0 +1,164 @@
+[
+ {
+  "id": "facet-sig",
+  "says": "the diamond routes checkSignature to LaunchPadProjectFacet",
+  "status": "ok",
+  "found": "0x0c463fbecdcef78853059092df2daa824ba1c78c"
+ },
+ {
+  "id": "facet-buy",
+  "says": "the diamond routes buyTokensWithSupercharger to LaunchPadProjectFacet",
+  "status": "ok",
+  "found": "0x0c463fbecdcef78853059092df2daa824ba1c78c"
+ },
+ {
+  "id": "sig-path",
+  "says": "checkSignature asks the factory for the signer before recovering",
+  "status": "ok",
+  "found": "contracts/launchpad/facets/LaunchPadProjectFacet.sol lines 111-116: function checkSignature(address wallet, uint256 tier, uint256 nonce, uint256 deadline, bytes memory signature) public vi"
+ },
+ {
+  "id": "buy-gate",
+  "says": "the signed purchase is gated by the sale window",
+  "status": "ok",
+  "found": "contracts/launchpad/facets/LaunchPadProjectFacet.sol lines 41-52: function buyTokensWithSupercharger( ILaunchPadProject.BuyTokenInput memory input ) external payable override whenNotPaus"
+ },
+ {
+  "id": "window",
+  "says": "the window closes at start plus duration",
+  "status": "ok",
+  "found": "contracts/launchpad/facets/LaunchPadProjectFacet.sol lines 355-364: modifier whenSaleInProgress(uint256 tier) { LibLaunchPadProjectStorage.DiamondStorage storage ds = LibLaunchPadProjectSt"
+ },
+ {
+  "id": "factory",
+  "says": "the diamond's stored factory",
+  "status": "ok",
+  "found": "0xb8d8701589ce9cecbcedc8dbdadff30e987ee0e8"
+ },
+ {
+  "id": "no-getter",
+  "says": "the factory has no facet for getSignerAddress",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000"
+ },
+ {
+  "id": "sig-reverts",
+  "says": "checkSignature through the diamond reverts at the factory call, before any recovery",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted: Diamond: Function does not exist', 'data': '0x08c379a00000000000000000000000000000000000000000000000000000)"
+ },
+ {
+  "id": "ended",
+  "says": "the sale has ended and its owner cannot extend it (EXTEND_DURATION_ERROR: Cannot extend duration after sale has ended)",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted', 'data': '0x6e6c8a6500000000000000000000000000000000000000000000000000000000000000200000000000000000000000)"
+ },
+ {
+  "id": "extend-src",
+  "says": "extendDuration only works before the end",
+  "status": "ok",
+  "found": "contracts/launchpad/facets/LaunchPadProjectAdminFacet.sol lines 116-121: function extendDuration(uint256 durationIncrease) external override onlyRole(LibLaunchPadProjectStorage.LAUNCHPAD_OWNER_"
+ },
+ {
+  "id": "start-src",
+  "says": "updateStartTimestamp is gated by beforeSaleStart",
+  "status": "ok",
+  "found": "contracts/launchpad/facets/LaunchPadProjectAdminFacet.sol lines 106-106: function updateStartTimestamp(uint256 newStartTimestamp) external override beforeSaleStart onlyRole(LibLaunchPadProjectS"
+ },
+ {
+  "id": "start-gate",
+  "says": "beforeSaleStart refuses once the sale has started",
+  "status": "ok",
+  "found": "contracts/launchpad/facets/LaunchPadProjectAdminFacet.sol lines 218-222: modifier beforeSaleStart() { LibLaunchPadProjectStorage.DiamondStorage storage ds = LibLaunchPadProjectStorage.diamondSt"
+ },
+ {
+  "id": "diamond-owner",
+  "says": "this diamond's diamondCut owner is the factory contract",
+  "status": "ok",
+  "found": "0x000000000000000000000000b8d8701589ce9cecbcedc8dbdadff30e987ee0e8"
+ },
+ {
+  "id": "ecdsa",
+  "says": "recoverSigner recovers the voucher's signer with ecrecover",
+  "status": "ok",
+  "found": "contracts/launchpad/facets/LaunchPadProjectFacet.sol lines 261-272: function recoverSigner(bytes32 message, bytes memory signature) public pure returns (address) { require(signature.length"
+ },
+ {
+  "id": "supercharger",
+  "says": "the signed early purchase is switched on",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "factory-cut-facet",
+  "says": "the launchpad routes diamondCut to DiamondCutAdminFacet",
+  "status": "ok",
+  "found": "0x52c48588b57cc89969df052a01e3e17e8701828b"
+ },
+ {
+  "id": "factory-cut",
+  "says": "the launchpad's diamondCut is open to holders of its admin role",
+  "status": "ok",
+  "found": "contracts/common/diamonds/facets/DiamondCutAdminFacet.sol lines 21-27: function diamondCut(IDiamondCut.FacetCut[] calldata _diamondCut, address _init, bytes calldata _calldata) external onlyA"
+ },
+ {
+  "id": "admin-member",
+  "says": "a holder of the launchpad's admin role",
+  "status": "ok",
+  "found": "0x2b9d5c7f2ead1a221d771fb6bb5e35df04d60ab0"
+ },
+ {
+  "id": "safe-threshold",
+  "says": "that admin is a Safe that needs three signatures",
+  "status": "ok",
+  "found": "3"
+ },
+ {
+  "id": "safe-owners",
+  "says": "the Safe has five owners",
+  "status": "ok",
+  "found": "('0xa1198aa72fbc54441585425c7beb8b266ddfb951', '0xf86807f86fd668a7665be5e3c0495e67ab8d4cbf', '0x9bd4923b9a0b21b8160b77cd008deee31157d9b1', '0xa99c602037f8e85a44bbe88f3c0ee3af60345b9b', '0x4db09171350b"
+ },
+ {
+  "id": "safe-nonce",
+  "says": "the Safe has executed 1,449 transactions: it is in use",
+  "status": "ok",
+  "found": "1449"
+ },
+ {
+  "id": "diamond-cut-facet",
+  "says": "this sale routes diamondCut to DiamondCutFacet",
+  "status": "ok",
+  "found": "0xe2e237da290076922067123b7823986005ab6f76"
+ },
+ {
+  "id": "diamond-cut",
+  "says": "this sale's diamondCut is open only to its owner, which is the launchpad",
+  "status": "ok",
+  "found": "contracts/common/diamonds/facets/DiamondCutFacet.sol lines 22-25: function diamondCut(FacetCut[] calldata _diamondCut, address _init, bytes calldata _calldata) external override { LibDia"
+ },
+ {
+  "id": "usdt",
+  "says": "the sale holds 1 USDT",
+  "status": "ok",
+  "found": "1000000"
+ },
+ {
+  "id": "eth",
+  "says": "the sale holds 0.0019 ETH",
+  "status": "ok",
+  "found": "1927294733474411"
+ },
+ {
+  "id": "sold-token",
+  "says": "the sale holds the 1,000 tokens it sold, for its buyers to claim",
+  "status": "ok",
+  "found": "1000000000000000000000"
+ },
+ {
+  "id": "diamond-name",
+  "says": "the verified code at this address is the Diamond contract",
+  "status": "ok",
+  "found": "contracts/common/diamonds/Diamond.sol lines 14-14: contract Diamond {"
+ }
+]

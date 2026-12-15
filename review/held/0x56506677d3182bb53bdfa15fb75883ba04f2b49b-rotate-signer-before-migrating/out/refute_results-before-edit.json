@@ -1,0 +1,104 @@
+[
+ {
+  "id": "no-1271",
+  "says": "the facet that runs checkSignature has no ERC-1271 selector",
+  "status": "ok",
+  "found": "absent in 15,325 bytes"
+ },
+ {
+  "id": "ecdsa-compare",
+  "says": "the recovered address must equal the factory's signer",
+  "status": "ok",
+  "found": "contracts/launchpad/facets/LaunchPadProjectFacet.sol lines 111-117: function checkSignature(address wallet, uint256 tier, uint256 nonce, uint256 deadline, bytes memory signature) public vi"
+ },
+ {
+  "id": "facet-routes-sig",
+  "says": "the diamond routes checkSignature to the facet",
+  "status": "ok",
+  "found": "0x0c463fbecdcef78853059092df2daa824ba1c78c"
+ },
+ {
+  "id": "buy-direct-tier6",
+  "says": "the unsigned purchase runs only in the public tier 6",
+  "status": "ok",
+  "found": "contracts/launchpad/facets/LaunchPadProjectFacet.sol lines 22-22: function buyTokens(uint256 tokenAmount) external payable override whenNotPaused whenSaleInProgress(6) nonReentrant {"
+ },
+ {
+  "id": "ended2",
+  "says": "the sale has ended and cannot be extended",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted', 'data': '0x6e6c8a6500000000000000000000000000000000000000000000000000000000000000200000000000000000000000)"
+ },
+ {
+  "id": "no-getter2",
+  "says": "the factory serves no getSignerAddress",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000"
+ },
+ {
+  "id": "no-setter",
+  "says": "the factory serves no setSignerAddress(address)",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000"
+ },
+ {
+  "id": "no-headstart",
+  "says": "the factory serves no getSuperChargerHeadstartByTier, which the sale window needs",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000"
+ },
+ {
+  "id": "factory-init",
+  "says": "the factory's diamondCut runs arbitrary init code as the factory",
+  "status": "ok",
+  "found": "contracts/common/diamonds/libraries/LibDiamond.sol lines 187-187: (bool success, bytes memory error) = _init.delegatecall(_calldata);"
+ },
+ {
+  "id": "admin-count",
+  "says": "four accounts hold the factory's admin role",
+  "status": "ok",
+  "found": "4"
+ },
+ {
+  "id": "sold",
+  "says": "1,000 tokens were sold, above the 500 soft cap",
+  "status": "ok",
+  "found": "1000000000000000000000"
+ },
+ {
+  "id": "claimed",
+  "says": "none has been claimed",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "stub-body",
+  "says": "the header's LaunchpadImplementation is an ABI stub with empty bodies",
+  "status": "ok",
+  "found": "contracts/launchpad/LaunchpadImplementation.sol lines 74-74: function checkSignature(address wallet, uint256 tier, uint256 nonce, uint256 deadline, bytes memory signature) external "
+ },
+ {
+  "id": "diamond-no-1967",
+  "says": "the diamond's runtime never reads the EIP-1967 implementation slot",
+  "status": "ok",
+  "found": "absent in 209 bytes"
+ },
+ {
+  "id": "diamond-dispatch",
+  "says": "the diamond dispatches by selector to facets",
+  "status": "ok",
+  "found": "contracts/common/diamonds/Diamond.sol lines 38-38: require(facet != address(0), \"Diamond: Function does not exist\");"
+ },
+ {
+  "id": "impl-slot",
+  "says": "the EIP-1967 slot names the stub",
+  "status": "ok",
+  "found": "0x0000000000000000000000009c1e6d460426a5e5355b337f67b5e4ffe916765e"
+ },
+ {
+  "id": "set-impl-facet",
+  "says": "setImplementation(address) is served by a separate facet, not by LaunchPadProjectFacet",
+  "status": "ok",
+  "found": "0xf5edc9bfa693b5917eb2096f0dec5434f503e47d"
+ }
+]

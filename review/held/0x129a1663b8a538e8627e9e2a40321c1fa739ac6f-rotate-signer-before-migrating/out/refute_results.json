@@ -1,0 +1,98 @@
+[
+ {
+  "id": "init-flag",
+  "says": "initializers are disabled at this address",
+  "status": "ok",
+  "found": "0x00000000000000000000000000000000000000000000000000000000000000ff"
+ },
+ {
+  "id": "init-reverts",
+  "says": "initialize cannot be called here",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted: Initializable: contract is already initialized', 'data': '0x08c379a000000000000000000000000000000000000000)"
+ },
+ {
+  "id": "signer-zero",
+  "says": "_signer is zero",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "counter-zero",
+  "says": "_tokenIdCounter is zero: no token was ever minted here",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "owner-zero",
+  "says": "no owner",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000"
+ },
+ {
+  "id": "maxsupply-zero",
+  "says": "max supply is zero",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "eth-zero",
+  "says": "the address holds no ETH",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "signer-only-write",
+  "says": "the signer is set only in initialize",
+  "status": "ok",
+  "found": "contracts/KitV1.sol lines 80-92: function initialize(Config memory config) public initializer { __ERC721_init_unchained(config.name, config.symbol); __ER"
+ },
+ {
+  "id": "supply-require",
+  "says": "safeMint needs tokenId below maxSupply",
+  "status": "ok",
+  "found": "contracts/KitV1.sol lines 161-161: require(tokenId < maxSupply, \"Exceed the max supply\");"
+ },
+ {
+  "id": "sig-check",
+  "says": "the only recovery compares with the stored signer",
+  "status": "ok",
+  "found": "contracts/KitV1.sol lines 125-125: return hash.toEthSignedMessageHash().recover(signature) == account;"
+ },
+ {
+  "id": "zero-recover-reverts",
+  "says": "recover never returns the zero address",
+  "status": "ok",
+  "found": "@openzeppelin/contracts-upgradeable/utils/cryptography/ECDSAUpgradeable.sol lines 171-173: address signer = ecrecover(hash, v, r, s); if (signer == address(0)) { return (address(0), RecoverError.InvalidSignature"
+ },
+ {
+  "id": "no-upgrade-to",
+  "says": "no upgradeTo in the code",
+  "status": "ok",
+  "found": "absent in 11,820 bytes"
+ },
+ {
+  "id": "no-upgrade-to-and-call",
+  "says": "no upgradeToAndCall in the code",
+  "status": "ok",
+  "found": "absent in 11,820 bytes"
+ },
+ {
+  "id": "no-1271",
+  "says": "no ERC-1271 selector in the code",
+  "status": "ok",
+  "found": "absent in 11,820 bytes"
+ },
+ {
+  "id": "proxy-1",
+  "says": "a proxy runs this code with its own state",
+  "status": "ok",
+  "found": "0x000000000000000000000000129a1663b8a538e8627e9e2a40321c1fa739ac6f"
+ },
+ {
+  "id": "proxy-2",
+  "says": "a second proxy runs this code with its own state",
+  "status": "ok",
+  "found": "0x000000000000000000000000129a1663b8a538e8627e9e2a40321c1fa739ac6f"
+ }
+]
