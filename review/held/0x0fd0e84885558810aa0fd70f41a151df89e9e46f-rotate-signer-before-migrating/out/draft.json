@@ -1,0 +1,40 @@
+{
+ "verdict": "finding",
+ "pattern": "PQ-17",
+ "issue": "rotate-signer-before-migrating",
+ "severity": "INFORMATIONAL",
+ "impact": "liveness",
+ "evidence_level": "source",
+ "title": "Mint signing keys must be replaced before their accounts take real code",
+ "justification": {"text": "Signatures are accepted only from two stored keys; an admin-role holder can replace each one.", "checks": ["rrec", "wrec", "rset", "wset"]},
+ "whose": null,
+ "action": {"text": "Replace each mint signer key with its update function before that key's account takes real code.", "checks": ["rset", "wset"]},
+ "what": [
+  {"text": "Each mint function recovers its signature with ECDSA and requires the stored reserved or whitelist signer.", "checks": ["rrec", "wrec"]},
+  {"text": "Both signers read as accounts with no code and no sent transactions; the whitelist sale flag reads true. An admin-role holder can replace either key.", "checks": ["rcode", "wcode", "rnon", "wnon", "sale", "rset", "wset"]}
+ ],
+ "evidence": [
+  {"text": "[whitelistMint](https://etherscan.io/address/0x0fd0e84885558810aa0fd70f41a151df89e9e46f#code) requires the ECDSA recovery to equal the stored whitelist signer.", "checks": ["wrec"]},
+  {"text": "[reservedMint](https://etherscan.io/address/0x0fd0e84885558810aa0fd70f41a151df89e9e46f#code) requires the ECDSA recovery to equal the stored reserved signer.", "checks": ["rrec"]}
+ ],
+ "facts": {"name": {"value": "Guardian", "checks": ["name"]}},
+ "mechanism": "rrec and wrec: each mint function recovers with ECDSA and compares to a stored signer. rset and wset: the update functions require the admin role. rsig and wsig read the current signers; rcode, wcode, rnon and wnon read those accounts.",
+ "ruled_out": ["sale: the whitelist sale flag reads true, so the whitelist path is not switched off by that flag; wmin and wcap read its minted count and cap."],
+ "questions": [],
+ "checks": [
+  {"id": "name", "source": "0x0fd0e84885558810aa0fd70f41a151df89e9e46f", "file": "Guardian.sol", "line": 1311, "has": "contract Guardian is AccessControl {", "says": "the contract is named Guardian"},
+  {"id": "rrec", "source": "0x0fd0e84885558810aa0fd70f41a151df89e9e46f", "file": "Guardian.sol", "line": 1399, "has": "_msgHash.recover(_signature) == reservedMintSigner,", "says": "reservedMint requires the ECDSA recovery to equal the stored reserved signer"},
+  {"id": "wrec", "source": "0x0fd0e84885558810aa0fd70f41a151df89e9e46f", "file": "Guardian.sol", "line": 1448, "has": "_msgHash.recover(_signature) == whitelistMintSigner,", "says": "whitelistMint requires the ECDSA recovery to equal the stored whitelist signer"},
+  {"id": "rset", "source": "0x0fd0e84885558810aa0fd70f41a151df89e9e46f", "file": "Guardian.sol", "lines": [1472, 1480], "has": "function updateReservedMintSigner(address _signer) public {", "says": "updateReservedMintSigner requires the admin role and replaces the reserved signer"},
+  {"id": "wset", "source": "0x0fd0e84885558810aa0fd70f41a151df89e9e46f", "file": "Guardian.sol", "lines": [1485, 1493], "has": "function updateWhitelistMintSigner(address _signer) public {", "says": "updateWhitelistMintSigner requires the admin role and replaces the whitelist signer"},
+  {"id": "rsig", "call": "0x0fd0e84885558810aa0fd70f41a151df89e9e46f", "fn": "getReservedMintSignerAddress()(address)", "is": "0x43bc83F8dbB2967b2a420541dC61977Ae5C09831", "says": "the reserved signer"},
+  {"id": "wsig", "call": "0x0fd0e84885558810aa0fd70f41a151df89e9e46f", "fn": "getWhitelistMintSignerAddress()(address)", "is": "0x329B50515c84cf91C60a982C4e6c0495CACc7b90", "says": "the whitelist signer"},
+  {"id": "rcode", "code": "0x43bc83f8dbb2967b2a420541dc61977ae5c09831", "is": "empty", "says": "the reserved signer account has no code"},
+  {"id": "wcode", "code": "0x329b50515c84cf91c60a982c4e6c0495cacc7b90", "is": "empty", "says": "the whitelist signer account has no code"},
+  {"id": "rnon", "nonce": "0x43bc83f8dbb2967b2a420541dc61977ae5c09831", "is": 0, "says": "the reserved signer account has sent no transaction"},
+  {"id": "wnon", "nonce": "0x329b50515c84cf91c60a982c4e6c0495cacc7b90", "is": 0, "says": "the whitelist signer account has sent no transaction"},
+  {"id": "sale", "call": "0x0fd0e84885558810aa0fd70f41a151df89e9e46f", "fn": "getIsWhitelistSaleActive()(bool)", "is": "true", "says": "the whitelist sale flag reads true"},
+  {"id": "wmin", "call": "0x0fd0e84885558810aa0fd70f41a151df89e9e46f", "fn": "getWhitelistMintedSupply()(uint256)", "is": "164", "says": "the whitelist minted count"},
+  {"id": "wcap", "call": "0x0fd0e84885558810aa0fd70f41a151df89e9e46f", "fn": "getTotalWhitelistSupply()(uint256)", "is": "989", "says": "the whitelist supply cap"}
+ ]
+}
