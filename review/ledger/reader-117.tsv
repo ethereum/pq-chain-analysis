@@ -679,3 +679,206 @@ at	key	who	step	outcome	detail
 2026-12-15T10:25:10Z	signed-shortcut-lost|0x2354579380cad0518c6518e5ee2a66d30d0149be	r-0x23545793	refuter	agree	
 2026-12-15T10:25:25Z	signed-shortcut-lost|0x2354579380cad0518c6518e5ee2a66d30d0149be	reader-117	reader	re-rated	PQ-19 INFORMATIONAL: Permit needs an ecrecover match with the owner; the holder's own approve call still works.; the refuter was agree, with no objections.
 2026-12-15T10:26:33Z	signed-shortcut-lost|0x2354579380cad0518c6518e5ee2a66d30d0149be	reader-117	file	re-rated	findings/curvetwocryptooptimized-23545793-signed-shortcut-lost.md
+2026-12-15T10:32:24Z	signed-shortcut-lost|0x1e45b6408c370dfd2a6f27d9a0980034a88b3d7f	reader-117	take		
+2026-12-15T10:32:24Z	signed-shortcut-lost|0x5c63e61c5e110f1cae6addb4f51022b7674f62b0	reader-117	take		
+2026-12-15T10:32:24Z	signed-shortcut-lost|0x83a2945af2ae315b12504c375141068a656e30d8	reader-117	take		
+2026-12-15T10:32:24Z	signed-shortcut-lost|0xa15a573c28e262954143558d22f6ce3b779359cc	reader-117	take		
+2026-12-15T10:32:24Z	signed-shortcut-lost|0xb51cc6ce2bf6c74ac8eb4ac6306e6a29332cf575	reader-117	take		
+2026-12-15T10:32:24Z	signed-shortcut-lost|0xb73600a4205590b01c6e5173e6d8dd34fa0187f4	reader-117	take		
+2026-12-15T10:32:24Z	signed-shortcut-lost|0xb78b7dacf3b02fec0a88f50e51f5bc8478822db9	reader-117	take		
+2026-12-15T10:36:13Z	signed-shortcut-lost|0xb51cc6ce2bf6c74ac8eb4ac6306e6a29332cf575	a-0xb51cc6ce	author	not-affected	not-affected
+2026-12-15T10:36:22Z	signed-shortcut-lost|0xb51cc6ce2bf6c74ac8eb4ac6306e6a29332cf575	a-0xb51cc6ce	author	not-affected	not-affected
+2026-12-15T10:36:41Z	signed-shortcut-lost|0x1e45b6408c370dfd2a6f27d9a0980034a88b3d7f	a-0x1e45b640	author	finding	confirmed INFORMATIONAL PQ-19 as l1token-1e45b640-signed-shortcut-lost
+2026-12-15T10:36:43Z	signed-shortcut-lost|0x5c63e61c5e110f1cae6addb4f51022b7674f62b0	a-0x5c63e61c	author	finding	confirmed INFORMATIONAL PQ-19 as l1token-5c63e61c-signed-shortcut-lost
+2026-12-15T10:36:43Z	signed-shortcut-lost|0xb78b7dacf3b02fec0a88f50e51f5bc8478822db9	a-0xb78b7dac	author	finding	confirmed INFORMATIONAL PQ-19 as l1token-b78b7dac-signed-shortcut-lost
+2026-12-15T10:36:52Z	signed-shortcut-lost|0x83a2945af2ae315b12504c375141068a656e30d8	a-0x83a2945a	author	finding	confirmed INFORMATIONAL PQ-19 as baskettoken-83a2945a-signed-shortcut-lost
+2026-12-15T10:36:53Z	signed-shortcut-lost|0xb73600a4205590b01c6e5173e6d8dd34fa0187f4	a-0xb73600a4	author	finding	confirmed INFORMATIONAL PQ-19 as zeenden-b73600a4-signed-shortcut-lost
+2026-12-15T10:37:30Z	signed-shortcut-lost|0xa15a573c28e262954143558d22f6ce3b779359cc	a-0xa15a573c	author	finding	candidate INFORMATIONAL PQ-19 as contract-a15a573c-signed-shortcut-lost
+2026-12-15T10:38:05Z	signed-shortcut-lost|0xb51cc6ce2bf6c74ac8eb4ac6306e6a29332cf575	r-0xb51cc6ce	refuter	agree	
+2026-12-15T10:38:09Z	signed-shortcut-lost|0x1e45b6408c370dfd2a6f27d9a0980034a88b3d7f	r-0x1e45b640	refuter	agree	
+2026-12-15T10:38:13Z	signed-shortcut-lost|0x5c63e61c5e110f1cae6addb4f51022b7674f62b0	r-0x5c63e61c	refuter	agree	evidence-2 (wording): the link and check cite the base approve; the one that runs is L1Token.approve, which calls it
+2026-12-15T10:38:31Z	signed-shortcut-lost|0xb73600a4205590b01c6e5173e6d8dd34fa0187f4	r-0xb73600a4	refuter	disagree	what-1: 'recovers' has no ecrecover( check; add ECDSA.sol line 148 check (ecr)
+2026-12-15T10:38:36Z	signed-shortcut-lost|0x83a2945af2ae315b12504c375141068a656e30d8	r-0x83a2945a	refuter	agree	
+2026-12-15T10:38:44Z	signed-shortcut-lost|0x1e45b6408c370dfd2a6f27d9a0980034a88b3d7f	reader-117	reader	re-rated	PQ-19 INFORMATIONAL: Permit recovers the owner with ECDSA and has no ERC-1271 selector; the holder's direct approve call remains.; the refuter was agree, with no objections.
+2026-12-15T10:38:47Z	signed-shortcut-lost|0x83a2945af2ae315b12504c375141068a656e30d8	r-0x83a2945a	refuter	agree	
+2026-12-15T10:38:58Z	signed-shortcut-lost|0x5c63e61c5e110f1cae6addb4f51022b7674f62b0	a-0x5c63e61c	author	finding	confirmed INFORMATIONAL PQ-19 as l1token-5c63e61c-signed-shortcut-lost
+2026-12-15T10:39:01Z	signed-shortcut-lost|0x83a2945af2ae315b12504c375141068a656e30d8	reader-117	reader	re-rated	PQ-19 INFORMATIONAL: Permit recovers the owner with ECDSA and no ERC-1271 selector; the holder's direct approve call remains.; the refuter was agree, with no objections.
+2026-12-15T10:39:08Z	signed-shortcut-lost|0xb73600a4205590b01c6e5173e6d8dd34fa0187f4	a-0xb73600a4	author	finding	confirmed INFORMATIONAL PQ-19 as zeenden-b73600a4-signed-shortcut-lost
+2026-12-15T10:39:12Z	signed-shortcut-lost|0xb78b7dacf3b02fec0a88f50e51f5bc8478822db9	r-0xb78b7dac	refuter	agree	what-2/approve-hdr: the check cites the base ERC20Upgradeable approve; the most derived is L1Token.approve (src/L1Token.sol 182-186, plain super.approve), wording only
+2026-12-15T10:39:26Z	signed-shortcut-lost|0xa15a573c28e262954143558d22f6ce3b779359cc	r-0xa15a573c	refuter	agree	wording (minor): header says unnamed while name() reads ChiliCoin; card does not use a wrong name, so no change required; Questions: the upgradeability question can be answered (UUPS selectors in the implementation, owner() 0x335c...), but the card may stay a candidate
+2026-12-15T10:39:35Z	signed-shortcut-lost|0xb51cc6ce2bf6c74ac8eb4ac6306e6a29332cf575	r2-0xb51cc6ce	refuter	agree	wording: the check on line 984 shows the ecrecover call, not the 65-byte length guard; the whole-function check isv-fn covers it
+2026-12-15T10:39:59Z	signed-shortcut-lost|0xa15a573c28e262954143558d22f6ce3b779359cc	reader-117	reader	re-rated	PQ-19 INFORMATIONAL: A permit signature is not passed to an owner's ERC-1271 code; the holder's direct approve call stays open. (candidate); the refuter was agree, with these remarks the reader accepted as wording or stated limits: wording (minor): header says unnamed while name() reads ChiliCoin; card does not use a wrong name, so no change required; Questions: the upgradeability question can be answered (UUPS selectors in the implementation, owner() 0x335c...), but the card may stay a .
+2026-12-15T10:40:02Z	signed-shortcut-lost|0x5c63e61c5e110f1cae6addb4f51022b7674f62b0	r-0x5c63e61c	refuter	agree	
+2026-12-15T10:40:07Z	signed-shortcut-lost|0xb51cc6ce2bf6c74ac8eb4ac6306e6a29332cf575	reader-117	reader	removed	Not affected: The proxy at this address holds the implementation 0x1fb7947904d80704c6f56689ef082bd9a26dbddb in its EIP-1967 slot. Its permit calls _isValidSignature, which tries ecrecover for a 65-byte signature, then, when the owner has code, asks the owner through isValidSignature with the full signature and accepts the magic value. A permit owner whose account takes real code is still ask; two refuters agreed with no objections.
+2026-12-15T10:40:08Z	signed-shortcut-lost|0xb78b7dacf3b02fec0a88f50e51f5bc8478822db9	a-0xb78b7dac	author	finding	confirmed INFORMATIONAL PQ-19 as l1token-b78b7dac-signed-shortcut-lost
+2026-12-15T10:40:39Z	signed-shortcut-lost|0x1e45b6408c370dfd2a6f27d9a0980034a88b3d7f	reader-117	reopen		Reviewer: the direct approve cites the base function; the L1Token override runs
+2026-12-15T10:40:39Z	signed-shortcut-lost|0x5c63e61c5e110f1cae6addb4f51022b7674f62b0	reader-117	reader	re-rated	PQ-19 INFORMATIONAL: Permit recovers the owner with ECDSA and no ERC-1271 selector; the holder's direct approve call remains.; the refuter was agree, with no objections.
+2026-12-15T10:40:41Z	signed-shortcut-lost|0xb73600a4205590b01c6e5173e6d8dd34fa0187f4	r-0xb73600a4	refuter	agree	
+2026-12-15T10:40:51Z	signed-shortcut-lost|0x1e45b6408c370dfd2a6f27d9a0980034a88b3d7f	a-0x1e45b640	author	finding	confirmed INFORMATIONAL PQ-19 as l1token-1e45b640-signed-shortcut-lost
+2026-12-15T10:41:02Z	signed-shortcut-lost|0x83a2945af2ae315b12504c375141068a656e30d8	reader-117	reopen		Reviewer: recovers with ECDSA has no ecrecover( check
+2026-12-15T10:41:03Z	signed-shortcut-lost|0xb73600a4205590b01c6e5173e6d8dd34fa0187f4	reader-117	reader	re-rated	PQ-19 INFORMATIONAL: Signed approvals and delegations stop for holders whose accounts take real code; their direct calls remain.; the refuter was agree, with no objections.
+2026-12-15T10:41:51Z	signed-shortcut-lost|0x83a2945af2ae315b12504c375141068a656e30d8	a-0x83a2945a	author	finding	confirmed INFORMATIONAL PQ-19 as baskettoken-83a2945a-signed-shortcut-lost
+2026-12-15T10:42:54Z	signed-shortcut-lost|0xb78b7dacf3b02fec0a88f50e51f5bc8478822db9	r-0xb78b7dac	refuter	agree	
+2026-12-15T10:42:58Z	signed-shortcut-lost|0x5c63e61c5e110f1cae6addb4f51022b7674f62b0	reader-117	reopen		Reviewer: recovers with ECDSA has no ecrecover( check
+2026-12-15T10:43:09Z	signed-shortcut-lost|0x83a2945af2ae315b12504c375141068a656e30d8	r-0x83a2945a	refuter	agree	
+2026-12-15T10:43:10Z	signed-shortcut-lost|0x5c63e61c5e110f1cae6addb4f51022b7674f62b0	a-0x5c63e61c	author	finding	confirmed INFORMATIONAL PQ-19 as l1token-5c63e61c-signed-shortcut-lost
+2026-12-15T10:43:12Z	signed-shortcut-lost|0x1e45b6408c370dfd2a6f27d9a0980034a88b3d7f	r-0x1e45b640	refuter	agree	
+2026-12-15T10:43:28Z	signed-shortcut-lost|0xb78b7dacf3b02fec0a88f50e51f5bc8478822db9	reader-117	reader	re-rated	PQ-19 INFORMATIONAL: A holder whose account takes real code loses permit; the holder's direct approve call still works.; the refuter was agree, with no objections.
+2026-12-15T10:43:33Z	signed-shortcut-lost|0x83a2945af2ae315b12504c375141068a656e30d8	reader-117	reader	re-rated	PQ-19 INFORMATIONAL: Permit recovers the owner with ECDSA and no ERC-1271 selector; the holder's direct approve call remains.; the refuter was agree, with no objections.
+2026-12-15T10:44:12Z	signed-shortcut-lost|0x1e45b6408c370dfd2a6f27d9a0980034a88b3d7f	reader-117	reader	re-rated	PQ-19 INFORMATIONAL: Permit recovers the owner with ECDSA and has no ERC-1271 selector; the holder's direct approve call remains.; the refuter was agree, with no objections.
+2026-12-15T10:44:19Z	signed-shortcut-lost|0x5c63e61c5e110f1cae6addb4f51022b7674f62b0	r-0x5c63e61c	refuter	agree	
+2026-12-15T10:44:26Z	signed-shortcut-lost|0x5c63e61c5e110f1cae6addb4f51022b7674f62b0	r-0x5c63e61c	refuter	agree	
+2026-12-15T10:44:49Z	signed-shortcut-lost|0x5c63e61c5e110f1cae6addb4f51022b7674f62b0	reader-117	reader	re-rated	PQ-19 INFORMATIONAL: Permit recovers the owner with ECDSA and no ERC-1271 selector; the holder's direct approve call remains.; the refuter was agree, with no objections.
+2026-12-15T10:45:40Z	signed-shortcut-lost|0xb78b7dacf3b02fec0a88f50e51f5bc8478822db9	reader-117	reopen		Reviewer: recovers with ECDSA has no ecrecover( check
+2026-12-15T10:45:56Z	signed-shortcut-lost|0xb78b7dacf3b02fec0a88f50e51f5bc8478822db9	a-0xb78b7dac	author	finding	confirmed INFORMATIONAL PQ-19 as l1token-b78b7dac-signed-shortcut-lost
+2026-12-15T10:46:07Z	signed-shortcut-lost|0x5c63e61c5e110f1cae6addb4f51022b7674f62b0	reader-117	reopen		Reviewer: for the caller has no check on the owner = _msgSender() line
+2026-12-15T10:46:17Z	signed-shortcut-lost|0x5c63e61c5e110f1cae6addb4f51022b7674f62b0	a-0x5c63e61c	author	finding	confirmed INFORMATIONAL PQ-19 as l1token-5c63e61c-signed-shortcut-lost
+2026-12-15T10:46:17Z	signed-shortcut-lost|0xb78b7dacf3b02fec0a88f50e51f5bc8478822db9	a-0xb78b7dac	author	finding	confirmed INFORMATIONAL PQ-19 as l1token-b78b7dac-signed-shortcut-lost
+2026-12-15T10:46:32Z	signed-shortcut-lost|0x5c63e61c5e110f1cae6addb4f51022b7674f62b0	reader-117	reader	re-rated	PQ-19 INFORMATIONAL: Permit recovers the owner with ECDSA and no ERC-1271 selector; the holder's direct approve call remains.; the refuter was agree, with no objections. The wording the refuter or reviewer remarked on was fixed by the author after that answer and the reviewer accepts it later, so no new refuter was run.
+2026-12-15T10:46:32Z	signed-shortcut-lost|0xb78b7dacf3b02fec0a88f50e51f5bc8478822db9	reader-117	reader	re-rated	PQ-19 INFORMATIONAL: A holder whose account takes real code loses permit; the holder's direct approve call still works.; the refuter was agree, with no objections. The wording the refuter or reviewer remarked on was fixed by the author after that answer and the reviewer accepts it later, so no new refuter was run.
+2026-12-15T10:49:44Z	signed-shortcut-lost|0x2a79d2e1affb8d7a650a603f8619ee57165c0cd4	reader-117	take		
+2026-12-15T10:49:44Z	signed-shortcut-lost|0x334cd6acc94a6f11639f007f8c2e4b62140a7764	reader-117	take		
+2026-12-15T10:49:44Z	signed-shortcut-lost|0x371c6778d8b52ff46dc2329abe6c7933b8ebf34b	reader-117	take		
+2026-12-15T10:49:44Z	signed-shortcut-lost|0x3e352d95b709072035e488e15863ec716ca20240	reader-117	take		
+2026-12-15T10:49:44Z	signed-shortcut-lost|0x4871b0b3db133de4da63c861b48b27797f461715	reader-117	take		
+2026-12-15T10:49:44Z	signed-shortcut-lost|0x598f3bb0a88739c33c398993bd5e66466ec4b766	reader-117	take		
+2026-12-15T10:49:44Z	signed-shortcut-lost|0x5a814915db804d1d4020f0882437a20f80544254	reader-117	take		
+2026-12-15T10:49:44Z	signed-shortcut-lost|0x72bfffeaea5a153e2e7a5882096d39fcd2705cca	reader-117	take		
+2026-12-15T10:49:44Z	signed-shortcut-lost|0x773d08183b710d1c0c2fbd84555346d699cfcb14	reader-117	take		
+2026-12-15T10:49:44Z	signed-shortcut-lost|0x9a0bc595064f8e5578f65a641b6b4e5492bdfef0	reader-117	take		
+2026-12-15T10:49:44Z	signed-shortcut-lost|0x9f53da1e245207e163e71dfc45dafab2d01770d0	reader-117	take		
+2026-12-15T10:49:44Z	signed-shortcut-lost|0xb720279a6fc982721771427aa3b6b3a135f81de3	reader-117	take		
+2026-12-15T10:49:44Z	signed-shortcut-lost|0xbf13e99292bc7cdfa67068c5c3beba977593d3e5	reader-117	take		
+2026-12-15T10:49:44Z	signed-shortcut-lost|0xcf3840d24ae8a06b0c4b5b9ee41f8032d4031c8c	reader-117	take		
+2026-12-15T10:49:44Z	signed-shortcut-lost|0xe687f870e0f14ebd6ac54e89ddd3e64375e6de9c	reader-117	take		
+2026-12-15T10:49:44Z	signed-shortcut-lost|0xeaa87097991a874eee2c66b8a09c3dc90e45f6f0	reader-117	take		
+2026-12-15T10:49:44Z	signed-shortcut-lost|0xf31e6624a0271f0c675c72ea52ebe7d50c624d3b	reader-117	take		
+2026-12-15T10:55:11Z	signed-shortcut-lost|0x773d08183b710d1c0c2fbd84555346d699cfcb14	a-0x773d0818	author	finding	confirmed INFORMATIONAL PQ-19 as midr-773d0818-signed-shortcut-lost
+2026-12-15T10:55:34Z	signed-shortcut-lost|0xf31e6624a0271f0c675c72ea52ebe7d50c624d3b	a-0xf31e6624	author	finding	confirmed INFORMATIONAL PQ-19 as midr-f31e6624-signed-shortcut-lost
+2026-12-15T10:55:37Z	signed-shortcut-lost|0x334cd6acc94a6f11639f007f8c2e4b62140a7764	a-0x334cd6ac	author	finding	confirmed INFORMATIONAL PQ-19 as decentralizedautonomoustrust-334cd6ac-signed-shortcut-lost
+2026-12-15T10:56:08Z	signed-shortcut-lost|0xe687f870e0f14ebd6ac54e89ddd3e64375e6de9c	a-0xe687f870	author	finding	candidate INFORMATIONAL PQ-19 as contract-e687f870-signed-shortcut-lost
+2026-12-15T10:56:10Z	signed-shortcut-lost|0x371c6778d8b52ff46dc2329abe6c7933b8ebf34b	a-0x371c6778	author	finding	confirmed INFORMATIONAL PQ-19 as roycoseniortranche-371c6778-signed-shortcut-lost
+2026-12-15T10:56:31Z	signed-shortcut-lost|0x5a814915db804d1d4020f0882437a20f80544254	a-0x5a814915	author	finding	candidate INFORMATIONAL PQ-19 as contract-5a814915-signed-shortcut-lost
+2026-12-15T10:56:34Z	signed-shortcut-lost|0x4871b0b3db133de4da63c861b48b27797f461715	a-0x4871b0b3	author	finding	confirmed INFORMATIONAL PQ-19 as meowmeme-4871b0b3-signed-shortcut-lost
+2026-12-15T10:56:38Z	signed-shortcut-lost|0xeaa87097991a874eee2c66b8a09c3dc90e45f6f0	a-0xeaa87097	author	finding	confirmed INFORMATIONAL PQ-19 as governorbravodelegator-eaa87097-signed-shortcut-lost
+2026-12-15T10:56:40Z	signed-shortcut-lost|0x3e352d95b709072035e488e15863ec716ca20240	a-0x3e352d95	author	finding	confirmed INFORMATIONAL PQ-19 as governorproxy-3e352d95-signed-shortcut-lost
+2026-12-15T10:56:44Z	signed-shortcut-lost|0xbf13e99292bc7cdfa67068c5c3beba977593d3e5	a-0xbf13e992	author	finding	confirmed INFORMATIONAL PQ-19 as metapassusd-bf13e992-signed-shortcut-lost
+2026-12-15T10:56:45Z	signed-shortcut-lost|0xcf3840d24ae8a06b0c4b5b9ee41f8032d4031c8c	a-0xcf3840d2	author	finding	candidate INFORMATIONAL PQ-19 as contract-cf3840d2-signed-shortcut-lost
+2026-12-15T10:56:46Z	signed-shortcut-lost|0x9f53da1e245207e163e71dfc45dafab2d01770d0	a-0x9f53da1e	author	finding	confirmed INFORMATIONAL PQ-19 as baskettoken-9f53da1e-signed-shortcut-lost
+2026-12-15T10:56:58Z	signed-shortcut-lost|0x72bfffeaea5a153e2e7a5882096d39fcd2705cca	a-0x72bfffea	author	finding	candidate INFORMATIONAL PQ-19 as contract-72bfffea-signed-shortcut-lost
+2026-12-15T10:57:00Z	signed-shortcut-lost|0x773d08183b710d1c0c2fbd84555346d699cfcb14	r-0x773d0818	refuter	agree	
+2026-12-15T10:57:08Z	signed-shortcut-lost|0x773d08183b710d1c0c2fbd84555346d699cfcb14	r-0x773d0818	refuter	agree	
+2026-12-15T10:57:29Z	signed-shortcut-lost|0x2a79d2e1affb8d7a650a603f8619ee57165c0cd4	a-0x2a79d2e1	author	finding	confirmed INFORMATIONAL PQ-19 as baskettoken-2a79d2e1-signed-shortcut-lost
+2026-12-15T10:57:36Z	signed-shortcut-lost|0xf31e6624a0271f0c675c72ea52ebe7d50c624d3b	r-0xf31e6624	refuter	disagree	what-3: approve is gated by whenNotPaused and notBlacklisted(sender and spender), permit is not; the card should say the direct approve works while the token is not paused (paused() reads false) and the holder is not blacklisted
+2026-12-15T10:57:40Z	signed-shortcut-lost|0x334cd6acc94a6f11639f007f8c2e4b62140a7764	r-0x334cd6ac	refuter	agree	
+2026-12-15T10:57:41Z	signed-shortcut-lost|0x773d08183b710d1c0c2fbd84555346d699cfcb14	reader-117	reader	re-rated	PQ-19 INFORMATIONAL: A holder whose account takes real code loses permit; the direct approve call still works.; the refuter was agree, with no objections.
+2026-12-15T10:57:57Z	signed-shortcut-lost|0x72bfffeaea5a153e2e7a5882096d39fcd2705cca	a-0x72bfffea	author	finding	candidate INFORMATIONAL PQ-19 as contract-72bfffea-signed-shortcut-lost
+2026-12-15T10:58:07Z	signed-shortcut-lost|0x334cd6acc94a6f11639f007f8c2e4b62140a7764	reader-117	reader	re-rated	PQ-19 INFORMATIONAL: A holder keeps the direct approve call but loses the signed permit once its account takes real code.; the refuter was agree, with no objections.
+2026-12-15T10:58:07Z	signed-shortcut-lost|0xe687f870e0f14ebd6ac54e89ddd3e64375e6de9c	r-0xe687f870	refuter	agree	
+2026-12-15T10:58:10Z	signed-shortcut-lost|0x371c6778d8b52ff46dc2329abe6c7933b8ebf34b	r-0x371c6778	refuter	agree	
+2026-12-15T10:58:15Z	signed-shortcut-lost|0x9a0bc595064f8e5578f65a641b6b4e5492bdfef0	a-0x9a0bc595	author	finding	confirmed INFORMATIONAL PQ-19 as midr-9a0bc595-signed-shortcut-lost
+2026-12-15T10:58:15Z	signed-shortcut-lost|0xb720279a6fc982721771427aa3b6b3a135f81de3	a-0xb720279a	author	not-affected	not-affected
+2026-12-15T10:58:27Z	signed-shortcut-lost|0x5a814915db804d1d4020f0882437a20f80544254	a-0x5a814915	author	finding	candidate INFORMATIONAL PQ-19 as contract-5a814915-signed-shortcut-lost
+2026-12-15T10:58:27Z	signed-shortcut-lost|0xeaa87097991a874eee2c66b8a09c3dc90e45f6f0	r-0xeaa87097	refuter	agree	
+2026-12-15T10:58:53Z	signed-shortcut-lost|0x598f3bb0a88739c33c398993bd5e66466ec4b766	a-0x598f3bb0	author	finding	candidate INFORMATIONAL PQ-19 as contract-598f3bb0-signed-shortcut-lost
+2026-12-15T10:58:57Z	signed-shortcut-lost|0x3e352d95b709072035e488e15863ec716ca20240	r-0x3e352d95	refuter	agree	none: every sentence has a check; minor: card makes no state claim, so nothing there to back
+2026-12-15T10:58:57Z	signed-shortcut-lost|0x773d08183b710d1c0c2fbd84555346d699cfcb14	reader-117	reopen		Same code as f31e6624: approve has whenNotPaused/notBlacklisted modifiers; stating them as reads
+2026-12-15T10:59:00Z	signed-shortcut-lost|0xcf3840d24ae8a06b0c4b5b9ee41f8032d4031c8c	r-0xcf3840d2	refuter	agree	
+2026-12-15T10:59:04Z	signed-shortcut-lost|0x371c6778d8b52ff46dc2329abe6c7933b8ebf34b	reader-117	reader	re-rated	PQ-19 INFORMATIONAL: Permit recovers with ecrecover only; the holder's direct approve call needs no signature.; the refuter was agree, with no objections.
+2026-12-15T10:59:05Z	signed-shortcut-lost|0xe687f870e0f14ebd6ac54e89ddd3e64375e6de9c	reader-117	reader	re-rated	PQ-19 INFORMATIONAL: Permit asks no ERC-1271 of owners with code; the direct approve call stays. (candidate); the refuter was agree, with no objections.
+2026-12-15T10:59:05Z	signed-shortcut-lost|0xeaa87097991a874eee2c66b8a09c3dc90e45f6f0	reader-117	reader	re-rated	PQ-19 INFORMATIONAL: A signed vote has a direct twin, castVote, so a voter loses only the off-chain signature.; the refuter was agree, with no objections.
+2026-12-15T10:59:08Z	signed-shortcut-lost|0xf31e6624a0271f0c675c72ea52ebe7d50c624d3b	a-0xf31e6624	author	finding	confirmed INFORMATIONAL PQ-19 as midr-f31e6624-signed-shortcut-lost
+2026-12-15T10:59:13Z	signed-shortcut-lost|0x3e352d95b709072035e488e15863ec716ca20240	r-0x3e352d95	refuter	agree	none: every sentence has a check; minor: card makes no state claim, so nothing there to back
+2026-12-15T10:59:13Z	signed-shortcut-lost|0x773d08183b710d1c0c2fbd84555346d699cfcb14	a-0x773d0818	author	finding	confirmed INFORMATIONAL PQ-19 as midr-773d0818-signed-shortcut-lost
+2026-12-15T10:59:44Z	signed-shortcut-lost|0x3e352d95b709072035e488e15863ec716ca20240	reader-117	reader	re-rated	PQ-19 INFORMATIONAL: A signed vote recovers with ecrecover only; the holder's direct castVote call still votes.; the refuter was agree, with no objections.
+2026-12-15T10:59:50Z	signed-shortcut-lost|0xcf3840d24ae8a06b0c4b5b9ee41f8032d4031c8c	reader-117	reader	re-rated	PQ-19 INFORMATIONAL: A permit signature is not passed to an owner's ERC-1271 code; the holder's direct approve call stays open. (candidate); the refuter was agree, with no objections.
+2026-12-15T11:00:21Z	signed-shortcut-lost|0x4871b0b3db133de4da63c861b48b27797f461715	r-0x4871b0b3	refuter	agree	
+2026-12-15T11:00:22Z	signed-shortcut-lost|0xbf13e99292bc7cdfa67068c5c3beba977593d3e5	r-0xbf13e992	refuter	agree	
+2026-12-15T11:00:23Z	signed-shortcut-lost|0x72bfffeaea5a153e2e7a5882096d39fcd2705cca	r-0x72bfffea	refuter	agree	
+2026-12-15T11:00:43Z	signed-shortcut-lost|0x4871b0b3db133de4da63c861b48b27797f461715	reader-117	reader	re-rated	PQ-19 INFORMATIONAL: Permit recovers the owner with ecrecover and has no ERC-1271 selector; the holder's direct approve call remains.; the refuter was agree, with no objections.
+2026-12-15T11:00:43Z	signed-shortcut-lost|0xbf13e99292bc7cdfa67068c5c3beba977593d3e5	reader-117	reader	re-rated	PQ-19 INFORMATIONAL: A holder whose account takes real code loses permit; the holder's own approve call remains.; the refuter was agree, with no objections.
+2026-12-15T11:00:44Z	signed-shortcut-lost|0x72bfffeaea5a153e2e7a5882096d39fcd2705cca	reader-117	reader	re-rated	PQ-19 INFORMATIONAL: A holder whose account takes real code loses permit; the holder's direct approve call still works. (candidate); the refuter was agree, with no objections.
+2026-12-15T11:00:46Z	signed-shortcut-lost|0x9f53da1e245207e163e71dfc45dafab2d01770d0	r-0x9f53da1e	refuter	agree	
+2026-12-15T11:00:46Z	signed-shortcut-lost|0xb720279a6fc982721771427aa3b6b3a135f81de3	r-0xb720279a	refuter	agree	
+2026-12-15T11:00:49Z	signed-shortcut-lost|0x5a814915db804d1d4020f0882437a20f80544254	r-0x5a814915	refuter	disagree	evidence-1: 'token proxy' has no check; add a slot check showing implementation 0x2560fded and a name/totalSupply read (DogeTaiwan, 1e30)
+2026-12-15T11:00:54Z	signed-shortcut-lost|0xb720279a6fc982721771427aa3b6b3a135f81de3	r-0xb720279a	refuter	agree	
+2026-12-15T11:01:16Z	signed-shortcut-lost|0x9f53da1e245207e163e71dfc45dafab2d01770d0	reader-117	reader	re-rated	PQ-19 INFORMATIONAL: Permit recovers the owner with ecrecover and the code has no 1626ba7e selector; the holder's direct approve remains.; the refuter was agree, with no objections.
+2026-12-15T11:01:45Z	signed-shortcut-lost|0x5a814915db804d1d4020f0882437a20f80544254	a-0x5a814915	author	finding	candidate INFORMATIONAL PQ-19 as contract-5a814915-signed-shortcut-lost
+2026-12-15T11:01:58Z	signed-shortcut-lost|0x9a0bc595064f8e5578f65a641b6b4e5492bdfef0	a-0x9a0bc595	author	finding	confirmed INFORMATIONAL PQ-19 as midr-9a0bc595-signed-shortcut-lost
+2026-12-15T11:02:31Z	signed-shortcut-lost|0xb720279a6fc982721771427aa3b6b3a135f81de3	r2-0xb720279a	refuter	disagree	wording what-2: 'the only caller of isValidSignatureNow in its source' is not backed by a check over the whole source; say 'the order check calls isValidSignatureNow' instead
+2026-12-15T11:02:49Z	signed-shortcut-lost|0x598f3bb0a88739c33c398993bd5e66466ec4b766	r-0x598f3bb0	refuter	agree	wording: the approve check's holder balance (1e24) is not a check on the card; it does not affect approve
+2026-12-15T11:02:49Z	signed-shortcut-lost|0xbf13e99292bc7cdfa67068c5c3beba977593d3e5	reader-117	reopen		Reviewer: the paused() read named in the notes has no check
+2026-12-15T11:02:58Z	signed-shortcut-lost|0x598f3bb0a88739c33c398993bd5e66466ec4b766	r-0x598f3bb0	refuter	agree	wording: the approve check's holder balance (1e24) is not a check on the card; it does not affect approve
+2026-12-15T11:03:14Z	signed-shortcut-lost|0xbf13e99292bc7cdfa67068c5c3beba977593d3e5	a-0xbf13e992	author	finding	confirmed INFORMATIONAL PQ-19 as metapassusd-bf13e992-signed-shortcut-lost
+2026-12-15T11:03:25Z	signed-shortcut-lost|0x5a814915db804d1d4020f0882437a20f80544254	r-0x5a814915	refuter	agree	
+2026-12-15T11:03:54Z	signed-shortcut-lost|0x5a814915db804d1d4020f0882437a20f80544254	reader-117	reader	re-rated	PQ-19 INFORMATIONAL: A permit signature is not passed to an owner's ERC-1271 code; the holder's direct approve call still works. (candidate); the refuter was agree, with no objections.
+2026-12-15T11:04:05Z	signed-shortcut-lost|0xb720279a6fc982721771427aa3b6b3a135f81de3	a-0xb720279a	author	not-affected	not-affected
+2026-12-15T11:04:12Z	signed-shortcut-lost|0x2a79d2e1affb8d7a650a603f8619ee57165c0cd4	r-0x2a79d2e1	refuter	agree	
+2026-12-15T11:04:12Z	signed-shortcut-lost|0x773d08183b710d1c0c2fbd84555346d699cfcb14	r-0x773d0818	refuter	disagree	what-2: 'reverts while paused or for a blacklisted holder or spender' has no check over the modifier bodies (whenNotPaused, notBlacklisted); add source checks of lines 465-468 and 614-620
+2026-12-15T11:04:16Z	signed-shortcut-lost|0xf31e6624a0271f0c675c72ea52ebe7d50c624d3b	r-0xf31e6624	refuter	disagree	what-3 (wording/checks): the sentence says approve reverts for a blacklisted holder or spender, but the card's approveguard check only has 'whenNotPaused'; add checks with notBlacklisted(_msgSender()) and notBlacklisted(spender) in lines 860-866 and the modifier bodies (465-468, 614-618) that show the reverts
+2026-12-15T11:04:22Z	signed-shortcut-lost|0x773d08183b710d1c0c2fbd84555346d699cfcb14	r-0x773d0818	refuter	disagree	what-2: 'reverts while paused or for a blacklisted holder or spender' has no check over the modifier bodies (whenNotPaused, notBlacklisted); add source checks of lines 465-468 and 614-620
+2026-12-15T11:04:35Z	signed-shortcut-lost|0xf31e6624a0271f0c675c72ea52ebe7d50c624d3b	r-0xf31e6624	refuter	disagree	what-3 (wording/checks): the sentence says approve reverts for a blacklisted holder or spender, but the card's approveguard check only has 'whenNotPaused'; add checks with notBlacklisted(_msgSender()) and notBlacklisted(spender) in lines 860-866 and the modifier bodies (465-468, 614-618) that show the reverts
+2026-12-15T11:04:51Z	signed-shortcut-lost|0x9a0bc595064f8e5578f65a641b6b4e5492bdfef0	r-0x9a0bc595	refuter	agree	
+2026-12-15T11:05:01Z	signed-shortcut-lost|0x598f3bb0a88739c33c398993bd5e66466ec4b766	a-0x598f3bb0	author	finding	candidate INFORMATIONAL PQ-19 as contract-598f3bb0-signed-shortcut-lost
+2026-12-15T11:05:01Z	signed-shortcut-lost|0xbf13e99292bc7cdfa67068c5c3beba977593d3e5	r-0xbf13e992	refuter	agree	
+2026-12-15T11:05:12Z	signed-shortcut-lost|0x9a0bc595064f8e5578f65a641b6b4e5492bdfef0	reader-117	reader	re-rated	PQ-19 INFORMATIONAL: A holder whose account takes real code loses permit but the direct approve call still works.; the refuter was agree, with no objections.
+2026-12-15T11:05:16Z	signed-shortcut-lost|0xbf13e99292bc7cdfa67068c5c3beba977593d3e5	r-0xbf13e992	refuter	agree	
+2026-12-15T11:05:17Z	signed-shortcut-lost|0xf31e6624a0271f0c675c72ea52ebe7d50c624d3b	a-0xf31e6624	author	finding	confirmed INFORMATIONAL PQ-19 as midr-f31e6624-signed-shortcut-lost
+2026-12-15T11:05:18Z	signed-shortcut-lost|0x2a79d2e1affb8d7a650a603f8619ee57165c0cd4	reader-117	reader	re-rated	PQ-19 INFORMATIONAL: A holder whose account takes real code loses permit; the direct approve call stays open.; the refuter was agree, with no objections.
+2026-12-15T11:05:19Z	signed-shortcut-lost|0x773d08183b710d1c0c2fbd84555346d699cfcb14	a-0x773d0818	author	finding	confirmed INFORMATIONAL PQ-19 as midr-773d0818-signed-shortcut-lost
+2026-12-15T11:05:37Z	signed-shortcut-lost|0xbf13e99292bc7cdfa67068c5c3beba977593d3e5	reader-117	reader	re-rated	PQ-19 INFORMATIONAL: A holder whose account takes real code loses permit; the holder's own approve call remains.; the refuter was agree, with no objections.
+2026-12-15T11:05:53Z	signed-shortcut-lost|0xb720279a6fc982721771427aa3b6b3a135f81de3	r-0xb720279a	refuter	agree	
+2026-12-15T11:05:59Z	signed-shortcut-lost|0xb720279a6fc982721771427aa3b6b3a135f81de3	r-0xb720279a	refuter	agree	
+2026-12-15T11:07:00Z	signed-shortcut-lost|0x2a79d2e1affb8d7a650a603f8619ee57165c0cd4	reader-117	reopen		Reviewer rejected: unproven; author to add the missing checks
+2026-12-15T11:07:00Z	signed-shortcut-lost|0x9a0bc595064f8e5578f65a641b6b4e5492bdfef0	reader-117	reopen		Reviewer rejected: unproven; author to add the missing checks
+2026-12-15T11:07:02Z	signed-shortcut-lost|0xf31e6624a0271f0c675c72ea52ebe7d50c624d3b	r-0xf31e6624	refuter	agree	
+2026-12-15T11:07:08Z	signed-shortcut-lost|0x773d08183b710d1c0c2fbd84555346d699cfcb14	r-0x773d0818	refuter	agree	
+2026-12-15T11:07:09Z	signed-shortcut-lost|0xf31e6624a0271f0c675c72ea52ebe7d50c624d3b	r-0xf31e6624	refuter	agree	
+2026-12-15T11:07:12Z	signed-shortcut-lost|0x598f3bb0a88739c33c398993bd5e66466ec4b766	r-0x598f3bb0	refuter	disagree	title/justification: 'stop'/'loses permit' for code holders has no check (no ecrecover evidence in bytecode, no replay); the card's checks show permit works with code at the owner today; what-2/evidence-1: 'changes neither result' contradicts the title; reword to state only what is read, or add the check that shows the code uses ecrecover; action: approve-call shows only a true return, not the allowance set
+2026-12-15T11:07:16Z	signed-shortcut-lost|0x2a79d2e1affb8d7a650a603f8619ee57165c0cd4	a-0x2a79d2e1	author	finding	confirmed INFORMATIONAL PQ-19 as baskettoken-2a79d2e1-signed-shortcut-lost
+2026-12-15T11:07:16Z	signed-shortcut-lost|0x598f3bb0a88739c33c398993bd5e66466ec4b766	r-0x598f3bb0	refuter	disagree	title/justification: 'stop'/'loses permit' for code holders has no check (no ecrecover evidence in bytecode, no replay); the card's checks show permit works with code at the owner today; what-2/evidence-1: 'changes neither result' contradicts the title; reword to state only what is read, or add the check that shows the code uses ecrecover; action: approve-call shows only a true return, not the allowance set
+2026-12-15T11:07:18Z	signed-shortcut-lost|0xf31e6624a0271f0c675c72ea52ebe7d50c624d3b	reader-117	reader	re-rated	PQ-19 INFORMATIONAL: A holder whose account takes real code loses permit; the holder's direct approve call still works.; the refuter was agree, with no objections.
+2026-12-15T11:07:20Z	signed-shortcut-lost|0x9a0bc595064f8e5578f65a641b6b4e5492bdfef0	a-0x9a0bc595	author	finding	confirmed INFORMATIONAL PQ-19 as midr-9a0bc595-signed-shortcut-lost
+2026-12-15T11:07:23Z	signed-shortcut-lost|0xb720279a6fc982721771427aa3b6b3a135f81de3	r2-0xb720279a	refuter	agree	
+2026-12-15T11:07:59Z	signed-shortcut-lost|0xb720279a6fc982721771427aa3b6b3a135f81de3	reader-117	reader	removed	Not affected: The proxy 0xb720279a6fc982721771427aa3b6b3a135f81de3 holds 0x22803e7f576984f0020827678245ea9f2a3f4e07 in its EIP-1967 implementation slot, and its ETH balance reads 0. The order check calls isValidSignatureNow with the maker, the typed hash and the full signature. That function tries ECDSA recovery first, then asks the maker through ERC-1271 with the same hash and signature.; two refuters agreed with no objections.
+2026-12-15T11:08:00Z	signed-shortcut-lost|0x773d08183b710d1c0c2fbd84555346d699cfcb14	reader-117	reader	re-rated	PQ-19 INFORMATIONAL: A holder whose account takes real code loses permit; the direct approve call still works.; the refuter was agree, with no objections.
+2026-12-15T11:08:50Z	signed-shortcut-lost|0x2a79d2e1affb8d7a650a603f8619ee57165c0cd4	r-0x2a79d2e1	refuter	agree	
+2026-12-15T11:08:54Z	signed-shortcut-lost|0x9a0bc595064f8e5578f65a641b6b4e5492bdfef0	r-0x9a0bc595	refuter	agree	
+2026-12-15T11:09:07Z	signed-shortcut-lost|0xbf13e99292bc7cdfa67068c5c3beba977593d3e5	reader-117	reopen		Reviewer rejected: no _msgSender() check
+2026-12-15T11:09:10Z	signed-shortcut-lost|0x2a79d2e1affb8d7a650a603f8619ee57165c0cd4	reader-117	reader	re-rated	PQ-19 INFORMATIONAL: A holder whose account takes real code loses permit; the direct approve call stays open.; the refuter was agree, with no objections.
+2026-12-15T11:09:10Z	signed-shortcut-lost|0x9a0bc595064f8e5578f65a641b6b4e5492bdfef0	reader-117	reader	re-rated	PQ-19 INFORMATIONAL: A holder whose account takes real code loses permit but the direct approve call still works.; the refuter was agree, with no objections.
+2026-12-15T11:09:14Z	signed-shortcut-lost|0xbf13e99292bc7cdfa67068c5c3beba977593d3e5	a-0xbf13e992	author	finding	confirmed INFORMATIONAL PQ-19 as metapassusd-bf13e992-signed-shortcut-lost
+2026-12-15T11:09:34Z	signed-shortcut-lost|0x598f3bb0a88739c33c398993bd5e66466ec4b766	a-0x598f3bb0	author	finding	candidate INFORMATIONAL PQ-19 as contract-598f3bb0-signed-shortcut-lost
+2026-12-15T11:10:58Z	signed-shortcut-lost|0x2a79d2e1affb8d7a650a603f8619ee57165c0cd4	reader-117	reopen		Reviewer rejected: permit2 is a second signed approve path, neither covered nor cited
+2026-12-15T11:11:00Z	signed-shortcut-lost|0xbf13e99292bc7cdfa67068c5c3beba977593d3e5	r-0xbf13e992	refuter	agree	
+2026-12-15T11:11:04Z	signed-shortcut-lost|0x2a79d2e1affb8d7a650a603f8619ee57165c0cd4	a-0x2a79d2e1	author	finding	confirmed INFORMATIONAL PQ-19 as baskettoken-2a79d2e1-signed-shortcut-lost
+2026-12-15T11:11:06Z	signed-shortcut-lost|0xbf13e99292bc7cdfa67068c5c3beba977593d3e5	r-0xbf13e992	refuter	agree	
+2026-12-15T11:11:08Z	signed-shortcut-lost|0x598f3bb0a88739c33c398993bd5e66466ec4b766	r-0x598f3bb0	refuter	unsure	breaks-by-itself could not be checked: needs EIP-8151 fork replay
+2026-12-15T11:11:20Z	signed-shortcut-lost|0xbf13e99292bc7cdfa67068c5c3beba977593d3e5	reader-117	reader	re-rated	PQ-19 INFORMATIONAL: A holder whose account takes real code loses permit; the holder's own approve call remains.; the refuter was agree, with no objections.
+2026-12-15T11:12:01Z	signed-shortcut-lost|0x598f3bb0a88739c33c398993bd5e66466ec4b766	reader-117	reader	re-rated	PQ-19 INFORMATIONAL: Permit takes a bare signature: a stub returning the ERC-1271 magic value at the owner changes nothing. (candidate); the refuter was unsure, with these remarks the reader accepted as wording or stated limits: breaks-by-itself could not be checked: needs EIP-8151 fork replay.
+2026-12-15T11:12:10Z	signed-shortcut-lost|0x2a79d2e1affb8d7a650a603f8619ee57165c0cd4	r-0x2a79d2e1	refuter	agree	
+2026-12-15T11:12:41Z	signed-shortcut-lost|0x2a79d2e1affb8d7a650a603f8619ee57165c0cd4	reader-117	reader	re-rated	PQ-19 INFORMATIONAL: A holder whose account takes real code loses permit; the direct approve call stays open.; the refuter was agree, with no objections.
+2026-12-15T11:14:35Z	signed-shortcut-lost|0x1e45b6408c370dfd2a6f27d9a0980034a88b3d7f	reader-117	file	re-rated	findings/l1token-1e45b640-signed-shortcut-lost.md
+2026-12-15T11:14:35Z	signed-shortcut-lost|0x2a79d2e1affb8d7a650a603f8619ee57165c0cd4	reader-117	file	re-rated	findings/baskettoken-2a79d2e1-signed-shortcut-lost.md
+2026-12-15T11:14:35Z	signed-shortcut-lost|0x334cd6acc94a6f11639f007f8c2e4b62140a7764	reader-117	file	re-rated	findings/decentralizedautonomoustrust-334cd6ac-signed-shortcut-lost.md
+2026-12-15T11:14:35Z	signed-shortcut-lost|0x371c6778d8b52ff46dc2329abe6c7933b8ebf34b	reader-117	file	re-rated	findings/roycoseniortranche-371c6778-signed-shortcut-lost.md
+2026-12-15T11:14:35Z	signed-shortcut-lost|0x3e352d95b709072035e488e15863ec716ca20240	reader-117	file	re-rated	findings/governorproxy-3e352d95-signed-shortcut-lost.md
+2026-12-15T11:14:35Z	signed-shortcut-lost|0x4871b0b3db133de4da63c861b48b27797f461715	reader-117	file	re-rated	findings/meowmeme-4871b0b3-signed-shortcut-lost.md
+2026-12-15T11:14:35Z	signed-shortcut-lost|0x598f3bb0a88739c33c398993bd5e66466ec4b766	reader-117	file	re-rated	findings/contract-598f3bb0-signed-shortcut-lost.md
+2026-12-15T11:14:35Z	signed-shortcut-lost|0x5a814915db804d1d4020f0882437a20f80544254	reader-117	file	re-rated	findings/contract-5a814915-signed-shortcut-lost.md
+2026-12-15T11:14:35Z	signed-shortcut-lost|0x5c63e61c5e110f1cae6addb4f51022b7674f62b0	reader-117	file	re-rated	findings/l1token-5c63e61c-signed-shortcut-lost.md
+2026-12-15T11:14:35Z	signed-shortcut-lost|0x72bfffeaea5a153e2e7a5882096d39fcd2705cca	reader-117	file	re-rated	findings/contract-72bfffea-signed-shortcut-lost.md
+2026-12-15T11:14:35Z	signed-shortcut-lost|0x773d08183b710d1c0c2fbd84555346d699cfcb14	reader-117	file	re-rated	findings/midr-773d0818-signed-shortcut-lost.md
+2026-12-15T11:14:35Z	signed-shortcut-lost|0x83a2945af2ae315b12504c375141068a656e30d8	reader-117	file	re-rated	findings/baskettoken-83a2945a-signed-shortcut-lost.md
+2026-12-15T11:14:35Z	signed-shortcut-lost|0x9a0bc595064f8e5578f65a641b6b4e5492bdfef0	reader-117	file	re-rated	findings/midr-9a0bc595-signed-shortcut-lost.md
+2026-12-15T11:14:35Z	signed-shortcut-lost|0x9f53da1e245207e163e71dfc45dafab2d01770d0	reader-117	file	re-rated	findings/baskettoken-9f53da1e-signed-shortcut-lost.md
+2026-12-15T11:14:35Z	signed-shortcut-lost|0xa15a573c28e262954143558d22f6ce3b779359cc	reader-117	file	re-rated	findings/contract-a15a573c-signed-shortcut-lost.md
+2026-12-15T11:14:35Z	signed-shortcut-lost|0xb51cc6ce2bf6c74ac8eb4ac6306e6a29332cf575	reader-117	file	removed	
+2026-12-15T11:14:35Z	signed-shortcut-lost|0xb720279a6fc982721771427aa3b6b3a135f81de3	reader-117	file	removed	
+2026-12-15T11:14:35Z	signed-shortcut-lost|0xb73600a4205590b01c6e5173e6d8dd34fa0187f4	reader-117	file	re-rated	findings/zeenden-b73600a4-signed-shortcut-lost.md
+2026-12-15T11:14:35Z	signed-shortcut-lost|0xb78b7dacf3b02fec0a88f50e51f5bc8478822db9	reader-117	file	re-rated	findings/l1token-b78b7dac-signed-shortcut-lost.md
+2026-12-15T11:14:35Z	signed-shortcut-lost|0xbf13e99292bc7cdfa67068c5c3beba977593d3e5	reader-117	file	re-rated	findings/metapassusd-bf13e992-signed-shortcut-lost.md
+2026-12-15T11:14:35Z	signed-shortcut-lost|0xcf3840d24ae8a06b0c4b5b9ee41f8032d4031c8c	reader-117	file	re-rated	findings/contract-cf3840d2-signed-shortcut-lost.md
+2026-12-15T11:14:35Z	signed-shortcut-lost|0xe687f870e0f14ebd6ac54e89ddd3e64375e6de9c	reader-117	file	re-rated	findings/contract-e687f870-signed-shortcut-lost.md
+2026-12-15T11:14:35Z	signed-shortcut-lost|0xeaa87097991a874eee2c66b8a09c3dc90e45f6f0	reader-117	file	re-rated	findings/governorbravodelegator-eaa87097-signed-shortcut-lost.md
+2026-12-15T11:14:35Z	signed-shortcut-lost|0xf31e6624a0271f0c675c72ea52ebe7d50c624d3b	reader-117	file	re-rated	findings/midr-f31e6624-signed-shortcut-lost.md
