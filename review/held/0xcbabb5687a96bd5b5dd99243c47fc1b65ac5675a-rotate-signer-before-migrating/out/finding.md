@@ -1,0 +1,241 @@
+---
+id: atomicmintcontract-cbabb568-rotate-signer-before-migrating
+format: 2
+title: uBTC bridge executors must rotate their keys before moving to real code
+status: confirmed
+severity: INFORMATIONAL
+justification: Nothing breaks unless executors move to real code; they can sign in a new executor set first.
+category: migration-notice
+pattern: PQ-17
+study: eip-8151-impact
+as_of: 2026-11-18
+block: 26438999
+contract:
+  address: '0xcbabb5687a96bd5b5dd99243c47fc1b65ac5675a'
+  name: AtomicMintContract
+  code: verified
+  code_url: https://etherscan.io/address/0x18bc68fc6037bf46c197f4ea44e0c0fb5177e773#code
+  proxy_of: '0x18bc68fc6037bf46c197f4ea44e0c0fb5177e773'
+  copies: 1
+  upgradeable: 'yes'
+  admin: '0x000039ddcf1f63cf3555e62a8d32a11bd1e7e1e1'
+value:
+  usd: 0
+  basis: held
+activity: {}
+impact: liveness
+action: Replace any executor key with updateExecutors at least 1.5 days before moving that executor's account to
+  real code.
+evidence_level: source
+checks:
+- id: ecdsa
+  source: '0x18bc68fc6037bf46c197f4ea44e0c0fb5177e773'
+  file: contracts/Permissions.sol
+  line: 300
+  has: require(signer == ecrecover(digest, v, r, s), "Invalid signature");
+  says: each executor's signature is recovered with ecrecover and must match the executor named
+  for:
+  - evidence-1
+  - justification
+  - what
+- id: threshold
+  source: '0x18bc68fc6037bf46c197f4ea44e0c0fb5177e773'
+  file: contracts/Permissions.sol
+  line: 265
+  has: require(executors.length >= $._exeThresholdForIndex[exeIndex], "Does not meet threshold");
+  says: at least the threshold of executors must sign
+  for:
+  - evidence-1
+  - what
+- id: member
+  source: '0x18bc68fc6037bf46c197f4ea44e0c0fb5177e773'
+  file: contracts/Permissions.sol
+  line: 290
+  has: require(isExecutor, "Non-executor");
+  says: each signer must be in the stored executor set
+  for:
+  - evidence-1
+  - what
+- id: execmint
+  source: '0x18bc68fc6037bf46c197f4ea44e0c0fb5177e773'
+  file: contracts/mint/AtomicMintContract.sol
+  lines:
+  - 73
+  - 84
+  has: MintableERC20(tokenAddr).mint(recipient, amount);
+  says: executeMint checks the executors' signatures and then mints
+  for:
+  - what
+- id: executors
+  call: '0xcbabb5687a96bd5b5dd99243c47fc1b65ac5675a'
+  fn: getActiveExecutors()(address[],uint256,uint256,uint256)
+  is:
+  - - '0xf860b08ca3ee77c6c9ef5a08aa7636aa37963153'
+    - '0x8f3c6735152074e4ce2b31bba8b48f128998d76d'
+    - '0xc7f261b3660ce3d052f27a55f8c81dc67d841ed2'
+  - 2
+  - 1
+  - 0
+  says: three executors, threshold two, at index 0
+  for:
+  - evidence-1
+  - what
+- id: exe1
+  code: '0xf860b08ca3ee77c6c9ef5a08aa7636aa37963153'
+  is: empty
+  says: executor 1 has no code
+  for:
+  - notes
+- id: exe2
+  code: '0x8f3c6735152074e4ce2b31bba8b48f128998d76d'
+  is: empty
+  says: executor 2 has no code
+  for:
+  - notes
+- id: exe3
+  code: '0xc7f261b3660ce3d052f27a55f8c81dc67d841ed2'
+  is: empty
+  says: executor 3 has no code
+  for:
+  - notes
+- id: rotate
+  source: '0x18bc68fc6037bf46c197f4ea44e0c0fb5177e773'
+  file: contracts/Permissions.sol
+  lines:
+  - 180
+  - 212
+  has: _checkMultiSignatures(digest, r, yParityAndS, executors, exeIndex);
+  says: updateExecutors installs a new executor set signed by the current executors
+  for:
+  - action
+  - evidence-2
+  - justification
+- id: delay
+  source: '0x18bc68fc6037bf46c197f4ea44e0c0fb5177e773'
+  file: contracts/Permissions.sol
+  line: 187
+  has: require(activeSince > block.timestamp + 36 hours
+  says: a new set takes effect no sooner than 36 hours later
+  for:
+  - action
+  - evidence-2
+- id: upgrade
+  source: '0x18bc68fc6037bf46c197f4ea44e0c0fb5177e773'
+  file: contracts/mint/AtomicMintContract.sol
+  line: 27
+  has: function _authorizeUpgrade(address newImplementation) internal override onlyAdmin {}
+  says: the admin can upgrade the code
+  for:
+  - admin
+  - evidence-2
+- id: admin
+  call: '0xcbabb5687a96bd5b5dd99243c47fc1b65ac5675a'
+  fn: getAdmin()(address)
+  is: '0x000039ddcf1f63cf3555e62a8d32a11bd1e7e1e1'
+  says: the admin at the block
+  for:
+  - admin
+  - evidence-2
+  - what
+- id: admin-nonce
+  nonce: '0x000039ddcf1f63cf3555e62a8d32a11bd1e7e1e1'
+  is: 237
+  says: the admin has sent transactions
+  for:
+  - what
+- id: tokens
+  call: '0xcbabb5687a96bd5b5dd99243c47fc1b65ac5675a'
+  fn: getSupportedTokens()(address[],uint8[],uint8[])
+  is:
+  - []
+  - []
+  - []
+  says: no token is registered at the block
+  for:
+  - what
+- id: tokenreq
+  source: '0x18bc68fc6037bf46c197f4ea44e0c0fb5177e773'
+  file: contracts/ReqHelpers.sol
+  line: 168
+  has: require(tokenAddr != address(0), "Invalid tokenIndex");
+  says: a request for an unregistered token reverts
+  for:
+  - what
+- id: addtoken
+  source: '0x18bc68fc6037bf46c197f4ea44e0c0fb5177e773'
+  file: contracts/mint/AtomicMintContract.sol
+  line: 29
+  has: function addToken(uint8 tokenIndex, address tokenAddr) external onlyAdmin {
+  says: the admin can register a token
+  for:
+  - what
+- id: impl
+  storage: '0xcbabb5687a96bd5b5dd99243c47fc1b65ac5675a'
+  slot: '0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc'
+  is: '0x00000000000000000000000018bc68fc6037bf46c197f4ea44e0c0fb5177e773'
+  says: the proxy runs the implementation 0x18bc68fc
+  for:
+  - notes
+- id: eth
+  call: '0xca11bde05977b3631167028862be2a173976ca11'
+  fn: getEthBalance(address)(uint256)
+  args:
+  - '0xcbabb5687a96bd5b5dd99243c47fc1b65ac5675a'
+  is: 0
+  says: the proxy holds no ETH
+  for:
+  - notes
+- id: ubtc-supply
+  call: '0x160025ea66a26eca9ea4042b22f618381fcb86cb'
+  fn: totalSupply()(uint256)
+  is: 0
+  says: the uBTC token it created has no supply
+  for:
+  - notes
+- id: ubtc-minter
+  call: '0x160025ea66a26eca9ea4042b22f618381fcb86cb'
+  fn: minter()(address)
+  is: '0xcbabb5687a96bd5b5dd99243c47fc1b65ac5675a'
+  says: the uBTC token's minter is this proxy
+  for:
+  - notes
+sources:
+- study: eip-8151-impact
+  who: Claude (families read, judged from bytecode or placed by measured rules)
+  date: 2026-11-19
+  by: ai-assisted
+  verdict: reported
+  rating: LOW
+  pattern: PQ-17
+reviews: []
+related: []
+---
+
+## What happens
+
+This bridge mints and burns tokens when two of its three executors sign a request with ECDSA. An executor whose account takes real code stops counting; an EIP-7702 delegation keeps working. No token is registered, so nothing can be minted or burned until the admin adds one.
+
+## Evidence
+
+- [The verified code](https://etherscan.io/address/0x18bc68fc6037bf46c197f4ea44e0c0fb5177e773#code) recovers each executor's signature with ECDSA and needs the threshold, two at the block.
+- [updateExecutors](https://etherscan.io/address/0x18bc68fc6037bf46c197f4ea44e0c0fb5177e773#code) installs a set signed by the current executors, active 1.5 to 5 days later; the admin can also upgrade.
+
+## Reviewer notes
+
+### Mechanism
+
+The proxy runs AtomicMintContract (its EIP-1967 slot names 0x18bc68fc). executeMint and executeBurn (AtomicMintContract.sol lines 68-90, 132-146) call _checkMultiSignatures (Permissions.sol 245-261): __checkExecutorsForIndex requires at least the threshold of distinct listed executors of the active index (lines 263-292), and __checkSignature requires signer == ecrecover(digest, v, r, s) for each (line 300). The active set at the block is index 0: three executors, threshold 2, all without code. updateExecutors (lines 180-212) installs a new set signed by the current threshold, effective 36 hours to 5 days later. _authorizeUpgrade is onlyAdmin (line 27); the admin is an account without code that has sent 237 transactions. Execution reads the token from the request's index and reverts when none is registered (ReqHelpers.sol line 168); getSupportedTokens is empty at the block, and addToken is onlyAdmin.
+
+### Checks
+
+- Header facts: this address alone, at block 26,438,999.
+- Ruled out: an ERC-1271 or code-size path for executors with code: __checkSignature has none (Permissions.sol lines 294-301).
+- Ruled out: a fixed gas amount: the recovery is Solidity's ecrecover with no gas argument (line 300).
+- Ruled out: unused implementation: this address is the initialized proxy (admin and executors set); the implementation 0x18bc68fc is its code.
+- Ruled out: the proxy's own verified bundle carries a ReqHelpers with chain 0x0d and channel 'pumpBTC Bridge'; the code that runs is the implementation's (chain 0x00, 'uBTC Bridge').
+- Ruled out: the uBTC token this proxy created (0x160025ea66a26eca9ea4042b22f618381fcb86cb) names it as minter but has zero supply and is not registered; the proxy holds no ETH.
+
+### History
+
+- 2026-11-19: reported by study eip-8151-impact.
+- 2026-12-15: reviewed again and rewritten from checks that were re-run.

@@ -1,0 +1,110 @@
+[
+ {
+  "id": "r-exec",
+  "says": "three executors, threshold two",
+  "status": "ok",
+  "found": "('0xf860b08ca3ee77c6c9ef5a08aa7636aa37963153', '0x8f3c6735152074e4ce2b31bba8b48f128998d76d', '0xc7f261b3660ce3d052f27a55f8c81dc67d841ed2'), 2, 1, 0"
+ },
+ {
+  "id": "r-ecdsa",
+  "says": "each executor's signature is recovered with ecrecover only",
+  "status": "ok",
+  "found": "contracts/Permissions.sol lines 300-300: require(signer == ecrecover(digest, v, r, s), \"Invalid signature\");"
+ },
+ {
+  "id": "r-no1271",
+  "says": "no ERC-1271 selector in the implementation",
+  "status": "ok",
+  "found": "absent in 20,722 bytes"
+ },
+ {
+  "id": "r-tokens",
+  "says": "no token registered",
+  "status": "ok",
+  "found": "(), (), ()"
+ },
+ {
+  "id": "r-admin",
+  "says": "the admin",
+  "status": "ok",
+  "found": "0x000039ddcf1f63cf3555e62a8d32a11bd1e7e1e1"
+ },
+ {
+  "id": "r-admin-code",
+  "says": "the admin is an EOA",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "r-admin-nonce",
+  "says": "the admin has sent transactions",
+  "status": "ok",
+  "found": "237"
+ },
+ {
+  "id": "r-delay",
+  "says": "a new set is active no sooner than 36 hours later",
+  "status": "ok",
+  "found": "contracts/Permissions.sol lines 187-187: require(activeSince > block.timestamp + 36 hours, \"The activeSince should be after 1.5 days from now\");"
+ },
+ {
+  "id": "r-delay5",
+  "says": "and within 5 days",
+  "status": "ok",
+  "found": "contracts/Permissions.sol lines 188-188: require(activeSince < block.timestamp + 5 days, \"The activeSince should be within 5 days from now\");"
+ },
+ {
+  "id": "r-symbol",
+  "says": "the bridge's token is uBTC",
+  "status": "ok",
+  "found": "uBTC"
+ },
+ {
+  "id": "r-minter",
+  "says": "the token's minter is this proxy",
+  "status": "ok",
+  "found": "0xcbabb5687a96bd5b5dd99243c47fc1b65ac5675a"
+ },
+ {
+  "id": "r-supply",
+  "says": "uBTC has no supply",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "r-eth",
+  "says": "the proxy holds no ETH",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "r-impl",
+  "says": "the proxy runs 0x18bc68fc",
+  "status": "ok",
+  "found": "0x00000000000000000000000018bc68fc6037bf46c197f4ea44e0c0fb5177e773"
+ },
+ {
+  "id": "r-mintpath",
+  "says": "executeMint checks the executors' signatures before minting",
+  "status": "ok",
+  "found": "contracts/mint/AtomicMintContract.sol lines 73-73: _checkMultiSignatures(digest, r, yParityAndS, executors, exeIndex);"
+ },
+ {
+  "id": "r-e1",
+  "says": "executor 1 has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "r-e2",
+  "says": "executor 2 has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "r-e3",
+  "says": "executor 3 has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ }
+]

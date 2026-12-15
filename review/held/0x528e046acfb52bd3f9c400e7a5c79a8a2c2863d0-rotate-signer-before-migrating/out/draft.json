@@ -1,0 +1,189 @@
+{
+ "verdict": "finding",
+ "pattern": "PQ-17",
+ "issue": "rotate-signer-before-migrating",
+ "severity": "INFORMATIONAL",
+ "impact": "liveness",
+ "evidence_level": "bytecode",
+ "used_decompiled": false,
+ "title": "Ghost mint signers must be replaced before they move to real code",
+ "justification": {
+  "text": "Works until a listed signer moves to real code; the owner can then add a new signer key.",
+  "checks": [
+   "mint-ok",
+   "add-owner",
+   "remove-owner"
+  ]
+ },
+ "whose": null,
+ "action": {
+  "text": "Add a new signer with addSigner and remove the old one before moving any signer's account to real code.",
+  "checks": [
+   "add-owner",
+   "remove-owner"
+  ]
+ },
+ "what": [
+  {
+   "text": "Ghost mints a token to the caller only with an ECDSA signature from an address on its signer list. Minting is paused at this block; its owner can resume it.",
+   "checks": [
+    "mint-ok",
+    "mint-bad",
+    "paused",
+    "mint-paused",
+    "unpause-owner"
+   ]
+  },
+  {
+   "text": "A signer whose account moves to real code stops counting; an EIP-7702 delegation keeps working.",
+   "checks": [
+    "mint-bad",
+    "no1271"
+   ]
+  }
+ ],
+ "evidence": [
+  {
+   "text": "[mint](https://etherscan.io/address/0x528e046acfb52bd3f9c400e7a5c79a8a2c2863d0#code) refuses a signature that does not recover a listed signer, and the code has no ERC-1271 path.",
+   "checks": [
+    "mint-bad",
+    "mint-ok",
+    "no1271",
+    "allgas"
+   ]
+  },
+  {
+   "text": "Minting is [paused](https://etherscan.io/address/0x528e046acfb52bd3f9c400e7a5c79a8a2c2863d0#readProxyContract); the owner, an externally owned account, can unpause it and add or remove signers.",
+   "checks": [
+    "paused",
+    "unpause-owner",
+    "add-owner",
+    "add-other",
+    "owner",
+    "owner-eoa",
+    "owner-nonce"
+   ]
+  }
+ ],
+ "mechanism": "The proxy delegates to the unverified implementation 0x17dfb091. mint(uint256,bytes) (selector 0xdb7fd408, code at 0x1bce) checks the reentrancy guard and the pause flag (slot 0x97), checks the mint capacity, then hashes (tokenId, chainid, the caller's nonce from mapping slot 0x161, this address, the caller) as an Ethereum signed message, recovers it with OpenZeppelin ECDSA (STATICCALL to precompile 1 with all gas, 0x3573) and requires the recovered address to be true in mapping slot 0x160 ('Invalid signature'). It then bumps the nonce and mints. addSigner (0xeb12d61e, 0x1daf) and removeSigner (0x0e316ab7, 0x0b53) set and clear that mapping behind onlyOwner (slot 0xfb). A simulated call with the pause cleared and a test key listed mints; the same call without the key listed reverts.",
+ "ruled_out": [
+  "an ERC-1271 path for signers with code: the selector 0x1626ba7e is absent from the implementation, and the recovered address is only looked up in the signer mapping.",
+  "a fixed gas amount: the recovery's STATICCALL forwards GAS (0x5afa at 0x3573), so no gas finding.",
+  "the implementation 0x17dfb091 itself: never set up and not in use; its row was settled as removed, and this proxy is the copy in use (copies table lists only this proxy).",
+  "another mint path: the selectors list no other mint function; the owner cannot mint without a signature.",
+  "a dead owner: the owner is an externally owned account with nonce 15 at the block, and simulated owner calls to unpause, addSigner and removeSigner succeed."
+ ],
+ "questions": [],
+ "checks": [
+  {
+   "id": "paused",
+   "call": "0x528e046acfb52bd3f9c400e7a5c79a8a2c2863d0",
+   "fn": "paused()(bool)",
+   "is": true,
+   "says": "minting is paused at the block"
+  },
+  {
+   "id": "owner",
+   "call": "0x528e046acfb52bd3f9c400e7a5c79a8a2c2863d0",
+   "fn": "owner()(address)",
+   "is": "0x2aA1EcCb2dcB0c1fFD44aBc6C92FCDD4d26Fdc10",
+   "says": "the owner at the block"
+  },
+  {
+   "id": "owner-eoa",
+   "code": "0x2aa1eccb2dcb0c1ffd44abc6c92fcdd4d26fdc10",
+   "is": "empty",
+   "says": "the owner is an externally owned account"
+  },
+  {
+   "id": "owner-nonce",
+   "nonce": "0x2aa1eccb2dcb0c1ffd44abc6c92fcdd4d26fdc10",
+   "min": 15,
+   "says": "the owner key has sent transactions"
+  },
+  {
+   "id": "unpause-owner",
+   "call": "0x528e046acfb52bd3f9c400e7a5c79a8a2c2863d0",
+   "from": "0x2aa1eccb2dcb0c1ffd44abc6c92fcdd4d26fdc10",
+   "data": "0x3f4ba83a",
+   "is": "0x",
+   "says": "the owner can unpause"
+  },
+  {
+   "id": "add-owner",
+   "call": "0x528e046acfb52bd3f9c400e7a5c79a8a2c2863d0",
+   "from": "0x2aa1eccb2dcb0c1ffd44abc6c92fcdd4d26fdc10",
+   "data": "0xeb12d61e00000000000000000000000000000000000000000000000000000000000a11ce",
+   "is": "0x",
+   "says": "the owner can add a signer"
+  },
+  {
+   "id": "remove-owner",
+   "call": "0x528e046acfb52bd3f9c400e7a5c79a8a2c2863d0",
+   "from": "0x2aa1eccb2dcb0c1ffd44abc6c92fcdd4d26fdc10",
+   "data": "0x0e316ab700000000000000000000000000000000000000000000000000000000000a11ce",
+   "is": "0x",
+   "says": "the owner can remove a signer"
+  },
+  {
+   "id": "add-other",
+   "call": "0x528e046acfb52bd3f9c400e7a5c79a8a2c2863d0",
+   "from": "0x00000000000000000000000000000000000a11ce",
+   "data": "0xeb12d61e00000000000000000000000000000000000000000000000000000000000a11ce",
+   "reverts_with": "Ownable: caller is not the owner",
+   "says": "no one else can add a signer"
+  },
+  {
+   "id": "mint-paused",
+   "call": "0x528e046acfb52bd3f9c400e7a5c79a8a2c2863d0",
+   "from": "0x00000000000000000000000000000000000a11ce",
+   "data": "0xdb7fd408000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000041aee066351ee86d9bed3753c9277cffc14bff9e766529701c89b56ed5218844b94bf60717f32c2f7f3af54e1985816876ef1d1236e0f3f1bc541bea9939cc8f701c00000000000000000000000000000000000000000000000000000000000000",
+   "reverts_with": "Pausable: paused",
+   "says": "mint is closed by the pause at the block"
+  },
+  {
+   "id": "mint-ok",
+   "call": "0x528e046acfb52bd3f9c400e7a5c79a8a2c2863d0",
+   "from": "0x00000000000000000000000000000000000a11ce",
+   "data": "0xdb7fd408000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000041aee066351ee86d9bed3753c9277cffc14bff9e766529701c89b56ed5218844b94bf60717f32c2f7f3af54e1985816876ef1d1236e0f3f1bc541bea9939cc8f701c00000000000000000000000000000000000000000000000000000000000000",
+   "override": {
+    "0x528e046acfb52bd3f9c400e7a5c79a8a2c2863d0": {
+     "stateDiff": {
+      "0x0000000000000000000000000000000000000000000000000000000000000097": "0x0000000000000000000000000000000000000000000000000000000000000000",
+      "0x02b6c18c7f5b944be16940a7a42f031f3312149abb4be3a87879d94fdedd8a7c": "0x0000000000000000000000000000000000000000000000000000000000000001"
+     }
+    }
+   },
+   "is": "0x",
+   "says": "with the pause lifted and the test key listed, mint accepts that key's ECDSA signature"
+  },
+  {
+   "id": "mint-bad",
+   "call": "0x528e046acfb52bd3f9c400e7a5c79a8a2c2863d0",
+   "from": "0x00000000000000000000000000000000000a11ce",
+   "data": "0xdb7fd408000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000041aee066351ee86d9bed3753c9277cffc14bff9e766529701c89b56ed5218844b94bf60717f32c2f7f3af54e1985816876ef1d1236e0f3f1bc541bea9939cc8f701c00000000000000000000000000000000000000000000000000000000000000",
+   "override": {
+    "0x528e046acfb52bd3f9c400e7a5c79a8a2c2863d0": {
+     "stateDiff": {
+      "0x0000000000000000000000000000000000000000000000000000000000000097": "0x0000000000000000000000000000000000000000000000000000000000000000"
+     }
+    }
+   },
+   "reverts_with": "Invalid signature",
+   "says": "with the pause lifted, the same signature from an unlisted key is refused"
+  },
+  {
+   "id": "no1271",
+   "selector": "0x17dfb09194ab77dcf318839cfdd01f587a73a77e",
+   "fn": "isValidSignature(bytes32,bytes)",
+   "absent": true,
+   "says": "the code never asks a signer through ERC-1271"
+  },
+  {
+   "id": "allgas",
+   "bytecode": "0x17dfb09194ab77dcf318839cfdd01f587a73a77e",
+   "has": "5afa",
+   "says": "the recovery STATICCALL forwards all gas"
+  }
+ ]
+}
