@@ -286,3 +286,4 @@ at	key	who	step	outcome	detail
 2026-12-15T18:38:00Z	signed-shortcut-lost|0x5a70325b6d8a3470353711672fac9d280214db6f	reader-119	file	re-rated	findings/ethstrategy-5a70325b-signed-shortcut-lost.md
 2026-12-15T18:38:00Z	signed-shortcut-lost|0x5a95a74728eecc9b6f163eadcc7858f1ee7034c9	reader-119	file	re-rated	findings/credusdtupgradeable-5a95a747-signed-shortcut-lost.md
 2026-12-15T18:38:00Z	signed-shortcut-lost|0x5ab94081655555cc48653d7956d02c6402f32b99	reader-119	file	removed	findings/taikotoken-5ab94081-signed-shortcut-lost.md
+2026-12-15T20:51:31Z	signed-shortcut-lost|0xecaba11748f4614cf977c13e09b9aee6c3825956	reader-119	add		The token proxy in use that runs White 0x5e54e3f5aa090a6b26ef59698e48912b0eb1e133: its EIP-1967 implementation slot reads that address at block 26,438,999. The implementation's permit checks ECDSA only; approve is the direct twin.
