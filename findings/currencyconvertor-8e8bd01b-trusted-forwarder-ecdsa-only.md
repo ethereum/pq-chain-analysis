@@ -2,7 +2,7 @@
 id: currencyconvertor-8e8bd01b-trusted-forwarder-ecdsa-only
 format: 2
 title: A forged relayed deposit can send a user's approved tokens to another account
-status: candidate
+status: confirmed
 severity: LOW
 justification: Only users' allowances are exposed, and the owner can pause deposits, which stops the forged path.
 category: quantum-exposure
@@ -24,7 +24,7 @@ contract:
   admin: '0x54af6a1dbacfa9dddd72a7dd1b4f38d81ae099c2'
 value:
   usd: 828
-  whose: null
+  whose: users
   basis: held
 activity:
   txs_90d: null
@@ -122,19 +122,48 @@ checks:
   for:
   - justification
   - action
+- id: not-paused
+  call: '0x8e8bd01b5a9eb272cc3892a2e40e64a716aa2a40'
+  fn: paused()(bool)
+  is: false
+  says: deposits are not paused at the block
+  for:
+  - what
+  - justification
+- id: weth-held
+  call: '0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0x8e8bd01b5a9eb272cc3892a2e40e64a716aa2a40'
+  is: 458949689380434694
+  says: the converter holds WETH at the block
+  for:
+  - whose
 sources:
 - who: casparschwa:T-01a268eb-ba10-75f8-b695-d88751bb149e (Claude)
   date: 2026-12-15
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a27845-2200-7671-9db0-680f57e4bd19, DeepSeek"
+  date: 2026-12-15
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The forwarder recovers the ECDSA signer and appends it; the converter pulls the sender's allowance, deposits are live, and the owner can pause."
+  claims: "b2900bebd727595256db83734dd9f947546dbb6ba0032e34f654c46a8c1491d8"
+- who: "skylenet:T-01a27845-2200-7671-9db0-680f57e4bd19, DeepSeek"
+  date: 2026-12-15
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The forwarder recovers the ECDSA signer and appends it; the converter pulls the sender's allowance, deposits are live, and the owner can pause."
+  claims: "9d6aa8487e0e1d967f74bac729579bd4a092eb9fc692e3d0aa218d8b8e55c874"
 related:
 - biconomyforwarder-84a0856b-signed-shortcut-lost
 ---
 
 ## What happens
 
-This converter pulls a user's approved tokens from the sender its trusted forwarder appends, swaps them and deposits the result to a Starkware account the request names. The forwarder accepts ECDSA only, so whoever forges a user's key can send that user's approved tokens to an account they choose.
+This converter pulls a user's approved tokens from the sender its forwarder appends, swaps them and deposits the result to a Starkware account the request names. Deposits are live at the block. The forwarder accepts ECDSA only, so a forged key can send a user's approved tokens elsewhere.
 
 ## Evidence
 
@@ -145,23 +174,23 @@ This converter pulls a user's approved tokens from the sender its trusted forwar
 
 ### Mechanism
 
-A relayer calls the Biconomy forwarder, which requires the ECDSA signer to equal req.from (BiconomyForwarder.sol line 241), appends req.from (line 132) and calls the converter. depositERC20 takes sender = _msgSender() (line 172), pulls tokenFrom from that sender with safeTransferFrom (line 180), swaps through the exchange proxy and deposits the USDC to the starkKey and positionId given in the call (lines 191-192). deposit and depositEth do the same with ETH or USDC. The forwarder is set in the constructor and has no setter. The owner can pause all three (lines 88-100, whenNotPaused).
+A relayer calls the Biconomy forwarder, which requires the ECDSA signer to equal req.from (BiconomyForwarder.sol line 241), appends req.from (line 132) and calls the converter. depositERC20 takes sender = _msgSender() (line 172), pulls tokenFrom from that sender with safeTransferFrom (line 180), swaps through the exchange proxy and deposits the USDC to the starkKey and positionId given in the call (lines 191-192). deposit and depositEth do the same with USDC and ETH. The forwarder is set in the constructor and has no setter. The owner can pause all three (lines 88-100, whenNotPaused).
+
+What a forged request can move is the allowance its user granted this converter, not the tokens the converter holds: deposit and depositERC20 pull from the sender, and a relayed call carries no ETH, so depositEth cannot be used against a user's balance.
 
 ### Checks
 
+- Header facts: this address alone, at block 26,438,999.
 - eth_getCode at block 26,438,999: 5,594 bytes
 - EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone
 - not a proxy: no DELEGATECALL opcode and no upgradeTo, upgradeToAndCall or upgrade selector
 - owner() at block 26,438,999: 0x54af6a1dbacfa9dddd72a7dd1b4f38d81ae099c2
+- paused() at block 26,438,999: false, so the deposit path is live
 - Sourcify/Blockscout/Routescan for 0x8e8bd01b5a9eb272cc3892a2e40e64a716aa2a40: verified, name CurrencyConvertor
-- value at block 26,438,999: 0.00 ETH + 2 priced tokens = $828
-- Read: isTrustedForwarder(Biconomy forwarder) true at the block, the forwarder's source and code. What a forged request moves is users' allowances to this contract, which were not read.
+- value at block 26,438,999: 0.00 ETH + 2 priced tokens = $828; the WETH is what is left of users' ETH deposits, and the converter has no function that sweeps it, so `whose` is users
+- Read: isTrustedForwarder(Biconomy forwarder) true at the block, the forwarder's source and code, the deposit functions. The amount users have approved was not read and no claim rests on it.
 
 ### History
 
 - 2026-12-15: scaffolded by tools/new_finding.py at block 26438999.
-
-### Questions
-
-- Whether deposits are paused at the block, and how much users have approved to this contract, were not read.
-- Whose are the tokens the contract itself holds (scaffold value) is not established.
+- 2026-12-15: read again for confirmation; deposits stated live from paused(), `whose` set to users and backed by the WETH balance.
