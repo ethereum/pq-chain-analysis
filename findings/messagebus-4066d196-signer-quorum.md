@@ -2,7 +2,7 @@
 id: messagebus-4066d196-signer-quorum
 format: 2
 title: Celer's MessageBus trusts keys a quantum computer could forge
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: A forged SGN signer set delivers any message to the apps; the bus cannot switch its verifier.
 category: quantum-exposure
@@ -210,6 +210,35 @@ checks:
   says: Celer's own IM docs list this address as the MessageBus on Ethereum
   for:
   - project
+- id: vaultapp-bus
+  call: "0x7c71a87b3e4d5f02281815c137de90baa44cd0c6"
+  fn: messageBus()(address)
+  is: "0x4066d196a423b2b3b8b054f4f40efb47a74e200c"
+  says: "a cross-chain vault app takes messages from this bus"
+  for: [what, notes]
+- id: vaultapp-unlock
+  source: "0x7c71a87b3e4d5f02281815c137de90baa44cd0c6"
+  file: contracts/illuminex/chainvault/CrossChainVaultApp.sol
+  line: 136
+  has: "vault.unlock(srcAddress, amount);"
+  says: "a message-only BurnAndUnlock unlocks the token and amount the message names"
+  for: [what, justification]
+- id: vaultapp-locked
+  call: "0xee6c6d360216f270bf9dacf85bed79c772cb9f4c"
+  fn: lockedAssets(address,address)(uint256)
+  args: ["0x7c71a87b3e4d5f02281815c137de90baa44cd0c6", "0xdac17f958d2ee523a2206206994597c13d831ec7"]
+  is: 103572722114
+  says: "its vault holds 103,572.72 USDT locked for it"
+  for: [what, notes]
+- id: vaultapp-executed
+  logs: "0x4066d196a423b2b3b8b054f4f40efb47a74e200c"
+  topic: "0xa635eb05143f74743822bbd96428928de4c8ee8cc578299749be9425c17bb34d"
+  from: 24570183
+  to: 24570183
+  topics: ["0x0000000000000000000000007c71a87b3e4d5f02281815c137de90baa44cd0c6"]
+  min: 1
+  says: "the bus executed message-only messages to that app"
+  for: [notes]
 sources:
 - who: "skylenet:T-01a2745a-9d12-759f-8d6d-741ffcc26b7a"
   date: 2026-12-14
@@ -222,7 +251,20 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: executeMessage verifies through Bridge 0x5427fefa's verifySigs (MessageBusReceiver 225) and calls the receiver the message names; the proxy admin has no owner, so the verifier stays"
   claims: "ac3dfc85ef0bcff3bbac8083262cc9345bbcba2177486736655ea179849ddcbf"
+- who: "misilva73:be0f9cfd-4db2-4f1f-9a15-9b1349508c67, Claude"
+  date: 2026-12-15
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, claude-sonnet-5-5: MessageBusReceiver.sol:225 verifies via Bridge.verifySigs (ECDSA quorum, Signers.sol:100-106), no function can change the verifier, and the signed path is live: no pause flag, vault app endpoint set, executions succeeded."
+  claims: "48ec6db3188abddf7fabecf441effae89af496caa0d5fcb58cb815771e4dbdc8"
+- who: "misilva73:be0f9cfd-4db2-4f1f-9a15-9b1349508c67, Claude"
+  date: 2026-12-15
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, claude-sonnet-5-5: MessageBusReceiver.sol:225 verifies via Bridge ECDSA quorum (Signers.sol:100-106); no owner or admin path changes the verifier, no pause on the bus, vault app executions succeeded (status 1)."
+  claims: "48729c670418367c1b05fd655757a99b0e4af4547c497f82f6c4868f0edfd704"
 related:
+- crosschainvaultapp-7c71a87b-sgn-message-unlock
 - bridge-5427fefa-signer-quorum
 - peggedtokenbridge-16365b45-signer-quorum
 - peggedtokenbridgev2-52e4f244-signer-quorum
@@ -230,7 +272,7 @@ related:
 
 ## What happens
 
-Celer's MessageBus hands a message to the app it names once the SGN's weighted signer set signs it, and passes a sender the message chooses. A quantum attacker who derives enough signer keys makes any app trust a forged message, so Celer's NFT bridge releases or mints an NFT.
+Celer's MessageBus hands a message to the app it names once the SGN's weighted signer set signs it, and passes a sender the message chooses. A quantum attacker who derives enough signer keys makes apps trust forged messages: a vault app unlocks its tokens and Celer's NFT bridge moves NFTs.
 
 ## Evidence
 
@@ -255,11 +297,10 @@ executeMessage(_message, _route, _sigs, _signers, _powers) computes a message id
 - value at the block: 1e-07 WETH and no other priced token; the tool's $0 is its holdings, and the escrow basis is what a forged message can release in the apps
 - Rated MEDIUM: the bus cannot switch the verifier it calls, so the fix is a new bus that the apps point at, not a setting here
 
+- #2719: Executed logs, blocks 24,020,000 to 26,620,000: 13 executions, 11 message-only, all to vault app 0x7c71a87b, which unlocks tokens from vault 0xee6c6d36 (103,572.72 USDT and more locked for it): its own entry.
+
 ### History
 
 - 2026-12-14: scaffolded by tools/new_finding.py at block 26620000 and written from the checks above.
 - 2026-12-14: checked for #2633: every claim holds at the block; kept a candidate: no app found that releases or mints value on a forged message-only message.
-
-### Questions
-
-- Which app on Ethereum releases or mints value on a message-only message from this bus? Celer's NFT bridge is the one found, and it holds nothing; messages with a transfer need a transfer the Bridge already recorded, which the Bridge's card covers. This decides whether a forged message here loses funds.
+- 2026-12-15: question answered for #2719: a vault app releases value on message-only messages; confirmed, MEDIUM kept.
