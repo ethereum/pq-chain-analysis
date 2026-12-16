@@ -198,11 +198,24 @@ checks:
   says: only USDT can be given a migration status, so the other tokens' deposits were not gated
   for:
   - notes
+- id: team-source-matic
+  source: '0xa0c68c638235ee32657e8f720a23cec1bfc77c77'
+  file: RootChainManagerProxy.sol
+  line: 62
+  has: keccak256("matic.network.proxy.implementation")
+  says: the proxy's verified source names the Matic network proxy slot
+  for: [project]
+- id: team-source-polygon
+  source: '0xf0235dca8fb0d3999685724dcbb9dd00c5d62dfa'
+  file: ITokenPredicate.sol
+  line: 28
+  has: unused for polygon predicates
+  says: the implementation's verified source names polygon predicates
+  for: [project]
 - id: project
   ref: https://github.com/maticnetwork/pos-portal/blob/af782fb942993e6621cbc2a258d2a23a1b5ae2a8/scripts/pinning/pinned-contracts.json
   says: the team's own repository pins this address as the PoS bridge's root entry point (RootChainManagerProxy)
-  for:
-  - project
+  for: [project]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -238,6 +251,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim holds at block 26,438,999: the proxy delegates to the verified RootChainManager implementation (implementation() and the storage owner slot agree), its relayed executeMetaTransaction recovers the user's EIP-712 signature with ecrecover and requires it to equal the named user, with no ERC-1271 acceptance in the 23,689-byte code, and a fresh valid relayed call executed end to end at the block; the direct depositFor and exit read no signature, and only the proxy owner (a code-bearing contract that has sent a transaction) can replace the implementation. A user loses only the gasless relayed paths by moving its own account to real code, so PQ-19 migration-notice INFORMATIONAL fits, with the deposited tokens ($36,650 priced) named as users' funds on the deposit-locks check. Nothing voids it: no other card covers this contract, the USDT-only migration gate is read from source and state, and the two open questions (relayed-path usage, the proxy owner's operators) are leads that keep the card a candidate."
   claims: "9ae907bd1174c5af7e27208591db9c4fdeea133891ff9bb5e41bcbf0caa71b50"
+- who: "skylenet:T-01a27c65-fe75-7002-b991-21a8a5b6612c, claude"
+  date: 2026-12-16
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Project polygon is backed by the verified proxy source's matic.network slot and Polygon's pinned-contracts file; the relayed-path and direct-call checks all hold at the block."
+  claims: "37bf4c4c284f83988582ca6e5b147290ec995a6863b6c03dc7c24b64a2296051"
 related: []
 ---
 
