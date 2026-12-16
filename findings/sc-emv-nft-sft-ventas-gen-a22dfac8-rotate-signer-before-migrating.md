@@ -1,5 +1,5 @@
 ---
-id: contract-a22dfac8-rotate-signer-before-migrating
+id: sc-emv-nft-sft-ventas-gen-a22dfac8-rotate-signer-before-migrating
 format: 2
 title: Token-sale purchases stop once the signing bot account takes real code
 status: candidate
@@ -13,6 +13,7 @@ as_of: 2026-11-18
 block: 26438999
 contract:
   address: '0xa22dfac8a773b8bda538da17b447c17d3ff60226'
+  name: sc_emv_nft_sft_ventas_gen
   code: verified
   code_url: https://etherscan.io/address/0xa22dfac8a773b8bda538da17b447c17d3ff60226#code
   copies: 1
@@ -142,6 +143,14 @@ checks:
   says: no ERC-1271 interface for a signer with code
   for:
   - notes
+- id: name-line
+  source: '0xa22dfac8a773b8bda538da17b447c17d3ff60226'
+  file: src/SC_EMV_NFT_SFT_Ventas_Gen.sol
+  line: 53
+  has: contract SC_EMV_NFT_SFT_Ventas_Gen
+  says: the verified source declares the contract with this name
+  for:
+  - name
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -153,31 +162,30 @@ reviews:
   date: 2026-12-16
   by: ai-assisted
   verdict: confirmed
-  note: agree, no objection
+  note: agree, no objection (the card was edited after this answer)
 - who: reader-88, the reader who settled the row
   date: 2026-12-16
   by: ai-assisted
   verdict: confirmed
   rating: INFORMATIONAL
   note: 're-rated: SC_EMV_NFT_SFT_Ventas_Gen shop (sibling of the 0x883156d1 card filed in batch 11): buyNft requires
-    a ticket whose ecrecover recovery equals the single stored bot address in slot 9 (set by the owner''s ponerClavePublicaDelBot
+    a ticket whose ecrecover recovery equals the single stored bot address in slot 9 (set by the owner ponerClavePublicaDelBot
     — the owner''s setter transaction at block 26,210,435 installed the current key; non-owner reverts ''Solo owner'',
     zero address ''Clave publica invalida''), correcting the old note''s claim that the trusted signer is the owner.
-    Re-rated LOW to INFORMATIONAL: PQ-17 migration notice, dormant — the purchase path is paused at the block (slot
-    2 high byte, owner-liftable via reanudarTienda, so not closed for good); once unpaused, purchases revert when
-    the bot account takes real code (OZ tryRecover maps the empty precompile return to InvalidSignature; an EIP-7702
-    delegation keeps working). The signature is checked in the same call that uses it (sigNonce blocks replay);
-    the single precompile call forwards all gas (no PQ-14); no ERC-1271 selector; /bin/bash held; no recovery observed
-    in the trace window and two 90-day calls untraced (not established, stated). Card stays a candidate (bytecode
-    evidence); the refuter noted the linked Etherscan page shows verified source (SC_EMV_NFT_SFT_Ventas_Gen, solc
-    0.8.24) while the dossier cached verified:false — recorded here for the confirm reader, with the two cosmetic
-    check observations. Author and refuter agree (18 re-run checks); no correction to the draft.'
+    Re-rated LOW to INFORMATIONAL: PQ-17 migration notice, dormant — the purchase path is paused at the block (owner-liftable
+    via reanudarTienda, so not closed for good); once unpaused, purchases revert when the bot account takes real
+    code (OZ tryRecover maps the empty precompile return to InvalidSignature; an EIP-7702 delegation keeps working).
+    The signature is checked in the same call that uses it (sigNonce blocks replay); the single precompile call
+    forwards all gas (no PQ-14); no ERC-1271 selector; 0 USD held; no recovery observed in the trace window and
+    two 90-day calls untraced (stated). Card stays a candidate; the header states the tool-read contract name, backed
+    by a source check of the verified declaration line (the source was verified after the dossier was built). Author
+    and refuter agree (18 re-run checks); no sentence changed by the re-settles.'
 - who: "reader-88"
   date: 2026-12-16
   by: ai-assisted
   verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: Every claim settled by the verified source and node reads at 26438999: buyNft needs the bot signature (slot 9, owner-only setter), paused entry reverts, no duplicate; PQ-17 fits."
-  claims: "8eddd5ad69d266141f00321a735d3b0c446a01cbff42635198ec210713a6ef5d"
+  note: "tools/verify_card.py, another model, from --prepare: Every claim settled by source and node: buyNft (0xc6055bc7) requires recovery to the stored bot (slot 9, owner-only setter), path paused at the block, bot and owner hold no code; no duplicate."
+  claims: "529ff7aa6a32f26923434d6a5848b2627d421070b2c406b4777567e5ed8189e0"
 related: []
 ---
 
