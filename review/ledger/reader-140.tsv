@@ -1,0 +1,372 @@
+at	key	who	step	outcome	detail
+2026-12-16T11:21:01Z	signed-shortcut-lost|0xe9d5bab3d6dfbde74dc8f5d7a26587b5165be123	reader-140	take		
+2026-12-16T11:21:01Z	signed-shortcut-lost|0xea99c58645f897ac8bf530538e36e6d651ff8bf7	reader-140	take		
+2026-12-16T11:21:01Z	signed-shortcut-lost|0xeb5de3da3f9605652cd4ea9496d1d8480957c7da	reader-140	take		
+2026-12-16T11:23:59Z	signed-shortcut-lost|0xe9d5bab3d6dfbde74dc8f5d7a26587b5165be123	reader-140	author	finding	confirmed INFORMATIONAL PQ-19 as gov-e9d5bab3-signed-shortcut-lost
+2026-12-16T11:24:20Z	signed-shortcut-lost|0xeb5de3da3f9605652cd4ea9496d1d8480957c7da	reader-140	author	finding	candidate INFORMATIONAL PQ-19 as curvetwocryptooptimized-eb5de3da-signed-shortcut-lost
+2026-12-16T11:25:19Z	signed-shortcut-lost|0xea99c58645f897ac8bf530538e36e6d651ff8bf7	reader-140	author	finding	confirmed INFORMATIONAL PQ-19 as diplomat-ea99c586-signed-shortcut-lost
+2026-12-16T11:25:56Z	signed-shortcut-lost|0xe9d5bab3d6dfbde74dc8f5d7a26587b5165be123	r-e9d5bab3	refuter	agree	
+2026-12-16T11:26:41Z	signed-shortcut-lost|0xea99c58645f897ac8bf530538e36e6d651ff8bf7	r-ea99c586	refuter	agree	
+2026-12-16T11:27:13Z	signed-shortcut-lost|0xeb5de3da3f9605652cd4ea9496d1d8480957c7da	r-eb5de3da	refuter	unsure	use: whether this empty factory-deployed pool is in use at its own address is not settled; totalSupply is 0
+2026-12-16T11:28:38Z	signed-shortcut-lost|0xeb5de3da3f9605652cd4ea9496d1d8480957c7da	reader-140	author	finding	confirmed INFORMATIONAL PQ-19 as curvetwocryptooptimized-eb5de3da-signed-shortcut-lost
+2026-12-16T11:28:42Z	signed-shortcut-lost|0xeb5de3da3f9605652cd4ea9496d1d8480957c7da	r-eb5de3da-2	refuter	agree	
+2026-12-16T11:29:05Z	signed-shortcut-lost|0xe9d5bab3d6dfbde74dc8f5d7a26587b5165be123	reader-140	reader	re-rated	re-rated: Gov token WENODE: delegateBySig (Gov.sol 152) recovers the signer with ecrecover (156) and delegates that signer's votes (160); delegate (139) delegates the caller's own votes, so a holder whose account takes real code loses only the signed delegation. No ERC-1271 selector in the code. Supply 1e27 at this address, not a proxy. INFORMATIONAL PQ-19 notice, not LOW. Same shape as the reviewed Gov card gov-da8a1f5e. Draft written by the reader from the verified source and reads at the block; the refuter agreed with no objection.
+2026-12-16T11:29:06Z	signed-shortcut-lost|0xea99c58645f897ac8bf530538e36e6d651ff8bf7	reader-140	reader	re-rated	re-rated: Diplomat: the relay executeMetaTransaction recovers the signer with ecrecover and requires it to be the named user (EIP712MetaTransaction.sol 68-70), so a user whose account takes real code loses only the relay; createElection (Diplomat.sol 66) and payElection (81) are public direct calls, and nothing locks. No election exists on it at the block (getElections empty) and it holds no ETH; an idle deployed contract is filed like any other. INFORMATIONAL PQ-19 notice, not LOW. Same shape as the reviewed card diplomat-42b7f5d4. Draft written by the reader; the refuter agreed with no objection.
+2026-12-16T11:29:07Z	signed-shortcut-lost|0xeb5de3da3f9605652cd4ea9496d1d8480957c7da	reader-140	reader	re-rated	re-rated: Curve two-crypto pool USDCMAPU (USDC/MAPI), deployed by the Curve factory's deploy_pool on 2025-07-08 for use at its own address: permit (vy 1366) recovers the holder with ecrecover (1406) and approve (1352) sets the caller's allowance, so a holder whose account takes real code loses only permit. No ERC-1271 selector. LP supply and recorded balances are 0 and it holds no USDC: no liquidity yet. The first draft left that as an open question and the refuter was unsure about use; the reader resolved it: a factory pool is used at its own address, not an implementation, and an idle address is filed like any other, so the question was dropped and a fresh refuter agreed. INFORMATIONAL PQ-19 notice, not LOW.
+2026-12-16T11:29:19Z	signed-shortcut-lost|0xec64a9808842a16f02d73ded928d1b91e0ea0774	reader-140	take		
+2026-12-16T11:29:19Z	signed-shortcut-lost|0xecc3e5b01f6d0aec2384ae24b583cb7b4d3ef5ef	reader-140	take		
+2026-12-16T11:29:19Z	signed-shortcut-lost|0xecebad30194ba89a9f894284ac655d429ac7d848	reader-140	take		
+2026-12-16T11:29:19Z	signed-shortcut-lost|0xed6348dd0684232f6e34337646cdbaa9a64d1fa1	reader-140	take		
+2026-12-16T11:29:19Z	signed-shortcut-lost|0xed9031a1300d721cf859ee2ba1f0fb33dc9928a2	reader-140	take		
+2026-12-16T11:29:19Z	signed-shortcut-lost|0xedd7868662f1ae17c53ddaea63469b4c1292ea7c	reader-140	take		
+2026-12-16T11:29:19Z	signed-shortcut-lost|0xee0178eabb933a5eda6309ac1d1678a0670103e3	reader-140	take		
+2026-12-16T11:29:19Z	signed-shortcut-lost|0xee7391c8a24e256ef73108caaf8d806d501e649c	reader-140	take		
+2026-12-16T11:33:17Z	signed-shortcut-lost|0xecc3e5b01f6d0aec2384ae24b583cb7b4d3ef5ef	reader-140	author	not-affected	not-affected
+2026-12-16T11:33:20Z	signed-shortcut-lost|0xee0178eabb933a5eda6309ac1d1678a0670103e3	reader-140	author	not-affected	not-affected
+2026-12-16T11:33:38Z	signed-shortcut-lost|0xecc3e5b01f6d0aec2384ae24b583cb7b4d3ef5ef	r-ecc3e5b0	refuter	agree	
+2026-12-16T11:33:41Z	signed-shortcut-lost|0xee0178eabb933a5eda6309ac1d1678a0670103e3	r-ee0178ea	refuter	agree	
+2026-12-16T11:33:57Z	signed-shortcut-lost|0xecc3e5b01f6d0aec2384ae24b583cb7b4d3ef5ef	r-ecc3e5b0-2	refuter	agree	
+2026-12-16T11:34:01Z	signed-shortcut-lost|0xee0178eabb933a5eda6309ac1d1678a0670103e3	r-ee0178ea-2	refuter	agree	
+2026-12-16T11:34:07Z	signed-shortcut-lost|0xecc3e5b01f6d0aec2384ae24b583cb7b4d3ef5ef	reader-140	reader	removed	Not affected here: 0xecc3e5b0 is the DPAIToken UUPS implementation. Its constructor calls _disableInitializers (DPAIToken.sol 41), the Initializable slot reads version 255, initialize reverts with InvalidInitialization, owner() is zero, totalSupply() is 0 and the symbol is empty, so no token exists here and it can never be set up at its own address. The study's runs table and the dossier list no proxy or clone running its code; one that turns up would be its own row. Removal draft written by the reader; two refuters agreed with no objections.
+2026-12-16T11:34:08Z	signed-shortcut-lost|0xee0178eabb933a5eda6309ac1d1678a0670103e3	reader-140	reader	removed	Not affected here: 0xee0178ea is the Membership (Protocol Guild Membership) UUPS implementation. Its constructor calls _disableInitializers (Membership.sol 48), the Initializable slot reads version 255, initialize reverts with InvalidInitialization, and name and symbol are empty, so it was never set up here and can never be. The study's runs table and the dossier list no proxy or clone running its code; one that turns up would be its own row. Removal draft written by the reader; two refuters agreed with no objections.
+2026-12-16T11:34:31Z	signed-shortcut-lost|0xec64a9808842a16f02d73ded928d1b91e0ea0774	reader-140	author	finding	confirmed INFORMATIONAL PQ-19 as curvetwocryptooptimized-ec64a980-signed-shortcut-lost
+2026-12-16T11:34:48Z	signed-shortcut-lost|0xecebad30194ba89a9f894284ac655d429ac7d848	reader-140	author	finding	confirmed INFORMATIONAL PQ-19 as curvetwocryptooptimized-ecebad30-signed-shortcut-lost
+2026-12-16T11:35:27Z	signed-shortcut-lost|0xec64a9808842a16f02d73ded928d1b91e0ea0774	r-ec64a980	refuter	agree	
+2026-12-16T11:35:40Z	signed-shortcut-lost|0xec64a9808842a16f02d73ded928d1b91e0ea0774	r-ec64a980	refuter	agree	
+2026-12-16T11:35:40Z	signed-shortcut-lost|0xecebad30194ba89a9f894284ac655d429ac7d848	r-ecebad30	refuter	agree	
+2026-12-16T11:35:40Z	signed-shortcut-lost|0xecebad30194ba89a9f894284ac655d429ac7d848	r-ecebad30	refuter	agree	
+2026-12-16T11:35:41Z	signed-shortcut-lost|0xec64a9808842a16f02d73ded928d1b91e0ea0774	r-ec64a980	refuter	agree	
+2026-12-16T11:35:41Z	signed-shortcut-lost|0xecebad30194ba89a9f894284ac655d429ac7d848	r-ecebad30	refuter	agree	
+2026-12-16T11:35:42Z	signed-shortcut-lost|0xec64a9808842a16f02d73ded928d1b91e0ea0774	r-ec64a980	refuter	agree	
+2026-12-16T11:35:42Z	signed-shortcut-lost|0xecebad30194ba89a9f894284ac655d429ac7d848	r-ecebad30	refuter	agree	
+2026-12-16T11:35:43Z	signed-shortcut-lost|0xec64a9808842a16f02d73ded928d1b91e0ea0774	r-ec64a980	refuter	agree	
+2026-12-16T11:35:43Z	signed-shortcut-lost|0xec64a9808842a16f02d73ded928d1b91e0ea0774	r-ec64a980	refuter	agree	
+2026-12-16T11:35:43Z	signed-shortcut-lost|0xecebad30194ba89a9f894284ac655d429ac7d848	r-ecebad30	refuter	agree	
+2026-12-16T11:35:44Z	signed-shortcut-lost|0xec64a9808842a16f02d73ded928d1b91e0ea0774	r-ec64a980	refuter	agree	
+2026-12-16T11:35:44Z	signed-shortcut-lost|0xecebad30194ba89a9f894284ac655d429ac7d848	r-ecebad30	refuter	agree	
+2026-12-16T11:35:45Z	signed-shortcut-lost|0xec64a9808842a16f02d73ded928d1b91e0ea0774	r-ec64a980	refuter	agree	
+2026-12-16T11:35:45Z	signed-shortcut-lost|0xecebad30194ba89a9f894284ac655d429ac7d848	r-ecebad30	refuter	agree	
+2026-12-16T11:35:46Z	signed-shortcut-lost|0xec64a9808842a16f02d73ded928d1b91e0ea0774	r-ec64a980	refuter	agree	
+2026-12-16T11:35:46Z	signed-shortcut-lost|0xecebad30194ba89a9f894284ac655d429ac7d848	r-ecebad30	refuter	agree	
+2026-12-16T11:35:47Z	signed-shortcut-lost|0xec64a9808842a16f02d73ded928d1b91e0ea0774	r-ec64a980	refuter	agree	
+2026-12-16T11:35:47Z	signed-shortcut-lost|0xecebad30194ba89a9f894284ac655d429ac7d848	r-ecebad30	refuter	agree	
+2026-12-16T11:35:48Z	signed-shortcut-lost|0xec64a9808842a16f02d73ded928d1b91e0ea0774	r-ec64a980	refuter	agree	
+2026-12-16T11:35:48Z	signed-shortcut-lost|0xecebad30194ba89a9f894284ac655d429ac7d848	r-ecebad30	refuter	agree	
+2026-12-16T11:35:49Z	signed-shortcut-lost|0xec64a9808842a16f02d73ded928d1b91e0ea0774	r-ec64a980	refuter	agree	
+2026-12-16T11:35:49Z	signed-shortcut-lost|0xecebad30194ba89a9f894284ac655d429ac7d848	r-ecebad30	refuter	agree	
+2026-12-16T11:35:49Z	signed-shortcut-lost|0xecebad30194ba89a9f894284ac655d429ac7d848	r-ecebad30	refuter	agree	
+2026-12-16T11:35:50Z	signed-shortcut-lost|0xec64a9808842a16f02d73ded928d1b91e0ea0774	r-ec64a980	refuter	agree	
+2026-12-16T11:35:50Z	signed-shortcut-lost|0xecebad30194ba89a9f894284ac655d429ac7d848	r-ecebad30	refuter	agree	
+2026-12-16T11:35:51Z	signed-shortcut-lost|0xec64a9808842a16f02d73ded928d1b91e0ea0774	r-ec64a980	refuter	agree	
+2026-12-16T11:35:51Z	signed-shortcut-lost|0xecebad30194ba89a9f894284ac655d429ac7d848	r-ecebad30	refuter	agree	
+2026-12-16T11:35:52Z	signed-shortcut-lost|0xec64a9808842a16f02d73ded928d1b91e0ea0774	r-ec64a980	refuter	agree	
+2026-12-16T11:35:52Z	signed-shortcut-lost|0xec64a9808842a16f02d73ded928d1b91e0ea0774	r-ec64a980	refuter	agree	
+2026-12-16T11:35:52Z	signed-shortcut-lost|0xecebad30194ba89a9f894284ac655d429ac7d848	r-ecebad30	refuter	agree	
+2026-12-16T11:35:53Z	signed-shortcut-lost|0xec64a9808842a16f02d73ded928d1b91e0ea0774	r-ec64a980	refuter	agree	
+2026-12-16T11:35:53Z	signed-shortcut-lost|0xecebad30194ba89a9f894284ac655d429ac7d848	r-ecebad30	refuter	agree	
+2026-12-16T11:35:54Z	signed-shortcut-lost|0xec64a9808842a16f02d73ded928d1b91e0ea0774	r-ec64a980	refuter	agree	
+2026-12-16T11:35:54Z	signed-shortcut-lost|0xecebad30194ba89a9f894284ac655d429ac7d848	r-ecebad30	refuter	agree	
+2026-12-16T11:35:55Z	signed-shortcut-lost|0xec64a9808842a16f02d73ded928d1b91e0ea0774	r-ec64a980	refuter	agree	
+2026-12-16T11:35:55Z	signed-shortcut-lost|0xecebad30194ba89a9f894284ac655d429ac7d848	r-ecebad30	refuter	agree	
+2026-12-16T11:35:55Z	signed-shortcut-lost|0xecebad30194ba89a9f894284ac655d429ac7d848	r-ecebad30	refuter	agree	
+2026-12-16T11:35:56Z	signed-shortcut-lost|0xec64a9808842a16f02d73ded928d1b91e0ea0774	r-ec64a980	refuter	agree	
+2026-12-16T11:35:56Z	signed-shortcut-lost|0xecebad30194ba89a9f894284ac655d429ac7d848	r-ecebad30	refuter	agree	
+2026-12-16T11:35:57Z	signed-shortcut-lost|0xec64a9808842a16f02d73ded928d1b91e0ea0774	r-ec64a980	refuter	agree	
+2026-12-16T11:35:57Z	signed-shortcut-lost|0xecebad30194ba89a9f894284ac655d429ac7d848	r-ecebad30	refuter	agree	
+2026-12-16T11:35:58Z	signed-shortcut-lost|0xec64a9808842a16f02d73ded928d1b91e0ea0774	r-ec64a980	refuter	agree	
+2026-12-16T11:35:58Z	signed-shortcut-lost|0xec64a9808842a16f02d73ded928d1b91e0ea0774	r-ec64a980	refuter	agree	
+2026-12-16T11:35:58Z	signed-shortcut-lost|0xecebad30194ba89a9f894284ac655d429ac7d848	r-ecebad30	refuter	agree	
+2026-12-16T11:35:59Z	signed-shortcut-lost|0xec64a9808842a16f02d73ded928d1b91e0ea0774	r-ec64a980	refuter	agree	
+2026-12-16T11:35:59Z	signed-shortcut-lost|0xecebad30194ba89a9f894284ac655d429ac7d848	r-ecebad30	refuter	agree	
+2026-12-16T11:36:00Z	signed-shortcut-lost|0xec64a9808842a16f02d73ded928d1b91e0ea0774	r-ec64a980	refuter	agree	
+2026-12-16T11:36:00Z	signed-shortcut-lost|0xecebad30194ba89a9f894284ac655d429ac7d848	r-ecebad30	refuter	agree	
+2026-12-16T11:36:00Z	signed-shortcut-lost|0xecebad30194ba89a9f894284ac655d429ac7d848	r-ecebad30	refuter	agree	
+2026-12-16T11:36:01Z	signed-shortcut-lost|0xec64a9808842a16f02d73ded928d1b91e0ea0774	r-ec64a980	refuter	agree	
+2026-12-16T11:36:01Z	signed-shortcut-lost|0xecebad30194ba89a9f894284ac655d429ac7d848	r-ecebad30	refuter	agree	
+2026-12-16T11:36:02Z	signed-shortcut-lost|0xec64a9808842a16f02d73ded928d1b91e0ea0774	r-ec64a980	refuter	agree	
+2026-12-16T11:36:02Z	signed-shortcut-lost|0xecebad30194ba89a9f894284ac655d429ac7d848	r-ecebad30	refuter	agree	
+2026-12-16T11:36:03Z	signed-shortcut-lost|0xec64a9808842a16f02d73ded928d1b91e0ea0774	r-ec64a980	refuter	agree	
+2026-12-16T11:36:03Z	signed-shortcut-lost|0xecebad30194ba89a9f894284ac655d429ac7d848	r-ecebad30	refuter	agree	
+2026-12-16T11:36:04Z	signed-shortcut-lost|0xec64a9808842a16f02d73ded928d1b91e0ea0774	r-ec64a980	refuter	agree	
+2026-12-16T11:36:04Z	signed-shortcut-lost|0xecebad30194ba89a9f894284ac655d429ac7d848	r-ecebad30	refuter	agree	
+2026-12-16T11:36:05Z	signed-shortcut-lost|0xec64a9808842a16f02d73ded928d1b91e0ea0774	r-ec64a980	refuter	agree	
+2026-12-16T11:36:05Z	signed-shortcut-lost|0xec64a9808842a16f02d73ded928d1b91e0ea0774	r-ec64a980	refuter	agree	
+2026-12-16T11:36:05Z	signed-shortcut-lost|0xecebad30194ba89a9f894284ac655d429ac7d848	r-ecebad30	refuter	agree	
+2026-12-16T11:36:06Z	signed-shortcut-lost|0xec64a9808842a16f02d73ded928d1b91e0ea0774	r-ec64a980	refuter	agree	
+2026-12-16T11:36:06Z	signed-shortcut-lost|0xecebad30194ba89a9f894284ac655d429ac7d848	r-ecebad30	refuter	agree	
+2026-12-16T11:36:07Z	signed-shortcut-lost|0xec64a9808842a16f02d73ded928d1b91e0ea0774	r-ec64a980	refuter	agree	
+2026-12-16T11:36:07Z	signed-shortcut-lost|0xecebad30194ba89a9f894284ac655d429ac7d848	r-ecebad30	refuter	agree	
+2026-12-16T11:36:07Z	signed-shortcut-lost|0xecebad30194ba89a9f894284ac655d429ac7d848	r-ecebad30	refuter	agree	
+2026-12-16T11:36:08Z	signed-shortcut-lost|0xec64a9808842a16f02d73ded928d1b91e0ea0774	r-ec64a980	refuter	agree	
+2026-12-16T11:36:08Z	signed-shortcut-lost|0xecebad30194ba89a9f894284ac655d429ac7d848	r-ecebad30	refuter	agree	
+2026-12-16T11:36:09Z	signed-shortcut-lost|0xec64a9808842a16f02d73ded928d1b91e0ea0774	r-ec64a980	refuter	agree	
+2026-12-16T11:36:09Z	signed-shortcut-lost|0xecebad30194ba89a9f894284ac655d429ac7d848	r-ecebad30	refuter	agree	
+2026-12-16T11:36:10Z	signed-shortcut-lost|0xec64a9808842a16f02d73ded928d1b91e0ea0774	r-ec64a980	refuter	agree	
+2026-12-16T11:36:10Z	signed-shortcut-lost|0xec64a9808842a16f02d73ded928d1b91e0ea0774	r-ec64a980	refuter	agree	
+2026-12-16T11:36:10Z	signed-shortcut-lost|0xecebad30194ba89a9f894284ac655d429ac7d848	r-ecebad30	refuter	agree	
+2026-12-16T11:36:11Z	signed-shortcut-lost|0xec64a9808842a16f02d73ded928d1b91e0ea0774	r-ec64a980	refuter	agree	
+2026-12-16T11:36:11Z	signed-shortcut-lost|0xecebad30194ba89a9f894284ac655d429ac7d848	r-ecebad30	refuter	agree	
+2026-12-16T11:36:12Z	signed-shortcut-lost|0xec64a9808842a16f02d73ded928d1b91e0ea0774	r-ec64a980	refuter	agree	
+2026-12-16T11:36:12Z	signed-shortcut-lost|0xecebad30194ba89a9f894284ac655d429ac7d848	r-ecebad30	refuter	agree	
+2026-12-16T11:36:13Z	signed-shortcut-lost|0xec64a9808842a16f02d73ded928d1b91e0ea0774	r-ec64a980	refuter	agree	
+2026-12-16T11:36:13Z	signed-shortcut-lost|0xecebad30194ba89a9f894284ac655d429ac7d848	r-ecebad30	refuter	agree	
+2026-12-16T11:36:14Z	signed-shortcut-lost|0xec64a9808842a16f02d73ded928d1b91e0ea0774	r-ec64a980	refuter	agree	
+2026-12-16T11:36:14Z	signed-shortcut-lost|0xecebad30194ba89a9f894284ac655d429ac7d848	r-ecebad30	refuter	agree	
+2026-12-16T11:36:15Z	signed-shortcut-lost|0xec64a9808842a16f02d73ded928d1b91e0ea0774	r-ec64a980	refuter	agree	
+2026-12-16T11:36:15Z	signed-shortcut-lost|0xecebad30194ba89a9f894284ac655d429ac7d848	r-ecebad30	refuter	agree	
+2026-12-16T11:36:15Z	signed-shortcut-lost|0xecebad30194ba89a9f894284ac655d429ac7d848	r-ecebad30	refuter	agree	
+2026-12-16T11:36:16Z	signed-shortcut-lost|0xec64a9808842a16f02d73ded928d1b91e0ea0774	r-ec64a980	refuter	agree	
+2026-12-16T11:36:16Z	signed-shortcut-lost|0xecebad30194ba89a9f894284ac655d429ac7d848	r-ecebad30	refuter	agree	
+2026-12-16T11:36:17Z	signed-shortcut-lost|0xec64a9808842a16f02d73ded928d1b91e0ea0774	r-ec64a980	refuter	agree	
+2026-12-16T11:36:17Z	signed-shortcut-lost|0xec64a9808842a16f02d73ded928d1b91e0ea0774	r-ec64a980	refuter	agree	
+2026-12-16T11:36:17Z	signed-shortcut-lost|0xecebad30194ba89a9f894284ac655d429ac7d848	r-ecebad30	refuter	agree	
+2026-12-16T11:36:18Z	signed-shortcut-lost|0xec64a9808842a16f02d73ded928d1b91e0ea0774	r-ec64a980	refuter	agree	
+2026-12-16T11:36:18Z	signed-shortcut-lost|0xecebad30194ba89a9f894284ac655d429ac7d848	r-ecebad30	refuter	agree	
+2026-12-16T11:36:19Z	signed-shortcut-lost|0xec64a9808842a16f02d73ded928d1b91e0ea0774	r-ec64a980	refuter	agree	
+2026-12-16T11:36:19Z	signed-shortcut-lost|0xecebad30194ba89a9f894284ac655d429ac7d848	r-ecebad30	refuter	agree	
+2026-12-16T11:36:20Z	signed-shortcut-lost|0xec64a9808842a16f02d73ded928d1b91e0ea0774	r-ec64a980	refuter	agree	
+2026-12-16T11:36:20Z	signed-shortcut-lost|0xecebad30194ba89a9f894284ac655d429ac7d848	r-ecebad30	refuter	agree	
+2026-12-16T11:36:21Z	signed-shortcut-lost|0xec64a9808842a16f02d73ded928d1b91e0ea0774	r-ec64a980	refuter	agree	
+2026-12-16T11:36:21Z	signed-shortcut-lost|0xecebad30194ba89a9f894284ac655d429ac7d848	r-ecebad30	refuter	agree	
+2026-12-16T11:36:21Z	signed-shortcut-lost|0xecebad30194ba89a9f894284ac655d429ac7d848	r-ecebad30	refuter	agree	
+2026-12-16T11:36:22Z	signed-shortcut-lost|0xec64a9808842a16f02d73ded928d1b91e0ea0774	r-ec64a980	refuter	agree	
+2026-12-16T11:36:22Z	signed-shortcut-lost|0xecebad30194ba89a9f894284ac655d429ac7d848	r-ecebad30	refuter	agree	
+2026-12-16T11:36:23Z	signed-shortcut-lost|0xec64a9808842a16f02d73ded928d1b91e0ea0774	r-ec64a980	refuter	agree	
+2026-12-16T11:36:23Z	signed-shortcut-lost|0xecebad30194ba89a9f894284ac655d429ac7d848	r-ecebad30	refuter	agree	
+2026-12-16T11:36:24Z	signed-shortcut-lost|0xec64a9808842a16f02d73ded928d1b91e0ea0774	r-ec64a980	refuter	agree	
+2026-12-16T11:36:24Z	signed-shortcut-lost|0xec64a9808842a16f02d73ded928d1b91e0ea0774	r-ec64a980	refuter	agree	
+2026-12-16T11:36:24Z	signed-shortcut-lost|0xecebad30194ba89a9f894284ac655d429ac7d848	r-ecebad30	refuter	agree	
+2026-12-16T11:36:25Z	signed-shortcut-lost|0xec64a9808842a16f02d73ded928d1b91e0ea0774	r-ec64a980	refuter	agree	
+2026-12-16T11:36:25Z	signed-shortcut-lost|0xecebad30194ba89a9f894284ac655d429ac7d848	r-ecebad30	refuter	agree	
+2026-12-16T11:36:26Z	signed-shortcut-lost|0xec64a9808842a16f02d73ded928d1b91e0ea0774	r-ec64a980	refuter	agree	
+2026-12-16T11:36:26Z	signed-shortcut-lost|0xecebad30194ba89a9f894284ac655d429ac7d848	r-ecebad30	refuter	agree	
+2026-12-16T11:36:26Z	signed-shortcut-lost|0xecebad30194ba89a9f894284ac655d429ac7d848	r-ecebad30	refuter	agree	
+2026-12-16T11:36:27Z	signed-shortcut-lost|0xec64a9808842a16f02d73ded928d1b91e0ea0774	r-ec64a980	refuter	agree	
+2026-12-16T11:36:27Z	signed-shortcut-lost|0xecebad30194ba89a9f894284ac655d429ac7d848	r-ecebad30	refuter	agree	
+2026-12-16T11:36:28Z	signed-shortcut-lost|0xec64a9808842a16f02d73ded928d1b91e0ea0774	r-ec64a980	refuter	agree	
+2026-12-16T11:36:28Z	signed-shortcut-lost|0xecebad30194ba89a9f894284ac655d429ac7d848	r-ecebad30	refuter	agree	
+2026-12-16T11:36:29Z	signed-shortcut-lost|0xec64a9808842a16f02d73ded928d1b91e0ea0774	r-ec64a980	refuter	agree	
+2026-12-16T11:36:29Z	signed-shortcut-lost|0xecebad30194ba89a9f894284ac655d429ac7d848	r-ecebad30	refuter	agree	
+2026-12-16T11:36:30Z	signed-shortcut-lost|0xec64a9808842a16f02d73ded928d1b91e0ea0774	r-ec64a980	refuter	agree	
+2026-12-16T11:36:30Z	signed-shortcut-lost|0xecebad30194ba89a9f894284ac655d429ac7d848	r-ecebad30	refuter	agree	
+2026-12-16T11:36:31Z	signed-shortcut-lost|0xec64a9808842a16f02d73ded928d1b91e0ea0774	r-ec64a980	refuter	agree	
+2026-12-16T11:36:31Z	signed-shortcut-lost|0xec64a9808842a16f02d73ded928d1b91e0ea0774	r-ec64a980	refuter	agree	
+2026-12-16T11:36:31Z	signed-shortcut-lost|0xecebad30194ba89a9f894284ac655d429ac7d848	r-ecebad30	refuter	agree	
+2026-12-16T11:36:32Z	signed-shortcut-lost|0xec64a9808842a16f02d73ded928d1b91e0ea0774	r-ec64a980	refuter	agree	
+2026-12-16T11:36:32Z	signed-shortcut-lost|0xecebad30194ba89a9f894284ac655d429ac7d848	r-ecebad30	refuter	agree	
+2026-12-16T11:36:33Z	signed-shortcut-lost|0xec64a9808842a16f02d73ded928d1b91e0ea0774	r-ec64a980	refuter	agree	
+2026-12-16T11:36:33Z	signed-shortcut-lost|0xecebad30194ba89a9f894284ac655d429ac7d848	r-ecebad30	refuter	agree	
+2026-12-16T11:36:33Z	signed-shortcut-lost|0xecebad30194ba89a9f894284ac655d429ac7d848	r-ecebad30	refuter	agree	
+2026-12-16T11:36:34Z	signed-shortcut-lost|0xec64a9808842a16f02d73ded928d1b91e0ea0774	r-ec64a980	refuter	agree	
+2026-12-16T11:36:34Z	signed-shortcut-lost|0xecebad30194ba89a9f894284ac655d429ac7d848	r-ecebad30	refuter	agree	
+2026-12-16T11:36:35Z	signed-shortcut-lost|0xec64a9808842a16f02d73ded928d1b91e0ea0774	r-ec64a980	refuter	agree	
+2026-12-16T11:36:35Z	signed-shortcut-lost|0xec64a9808842a16f02d73ded928d1b91e0ea0774	r-ec64a980	refuter	agree	
+2026-12-16T11:36:35Z	signed-shortcut-lost|0xecebad30194ba89a9f894284ac655d429ac7d848	r-ecebad30	refuter	agree	
+2026-12-16T11:36:36Z	signed-shortcut-lost|0xec64a9808842a16f02d73ded928d1b91e0ea0774	r-ec64a980	refuter	agree	
+2026-12-16T11:36:36Z	signed-shortcut-lost|0xecebad30194ba89a9f894284ac655d429ac7d848	r-ecebad30	refuter	agree	
+2026-12-16T11:36:37Z	signed-shortcut-lost|0xec64a9808842a16f02d73ded928d1b91e0ea0774	r-ec64a980	refuter	agree	
+2026-12-16T11:36:37Z	signed-shortcut-lost|0xecebad30194ba89a9f894284ac655d429ac7d848	r-ecebad30	refuter	agree	
+2026-12-16T11:36:38Z	signed-shortcut-lost|0xec64a9808842a16f02d73ded928d1b91e0ea0774	r-ec64a980	refuter	agree	
+2026-12-16T11:36:38Z	signed-shortcut-lost|0xecebad30194ba89a9f894284ac655d429ac7d848	r-ecebad30	refuter	agree	
+2026-12-16T11:36:39Z	signed-shortcut-lost|0xec64a9808842a16f02d73ded928d1b91e0ea0774	r-ec64a980	refuter	agree	
+2026-12-16T11:36:39Z	signed-shortcut-lost|0xecebad30194ba89a9f894284ac655d429ac7d848	r-ecebad30	refuter	agree	
+2026-12-16T11:36:39Z	signed-shortcut-lost|0xecebad30194ba89a9f894284ac655d429ac7d848	r-ecebad30	refuter	agree	
+2026-12-16T11:36:40Z	signed-shortcut-lost|0xec64a9808842a16f02d73ded928d1b91e0ea0774	r-ec64a980	refuter	agree	
+2026-12-16T11:36:40Z	signed-shortcut-lost|0xecebad30194ba89a9f894284ac655d429ac7d848	r-ecebad30	refuter	agree	
+2026-12-16T11:36:41Z	signed-shortcut-lost|0xec64a9808842a16f02d73ded928d1b91e0ea0774	r-ec64a980	refuter	agree	
+2026-12-16T11:36:41Z	signed-shortcut-lost|0xec64a9808842a16f02d73ded928d1b91e0ea0774	r-ec64a980	refuter	agree	
+2026-12-16T11:36:41Z	signed-shortcut-lost|0xecebad30194ba89a9f894284ac655d429ac7d848	r-ecebad30	refuter	agree	
+2026-12-16T11:36:42Z	signed-shortcut-lost|0xec64a9808842a16f02d73ded928d1b91e0ea0774	r-ec64a980	refuter	agree	
+2026-12-16T11:36:42Z	signed-shortcut-lost|0xecebad30194ba89a9f894284ac655d429ac7d848	r-ecebad30	refuter	agree	
+2026-12-16T11:36:43Z	signed-shortcut-lost|0xec64a9808842a16f02d73ded928d1b91e0ea0774	r-ec64a980	refuter	agree	
+2026-12-16T11:36:43Z	signed-shortcut-lost|0xecebad30194ba89a9f894284ac655d429ac7d848	r-ecebad30	refuter	agree	
+2026-12-16T11:36:44Z	signed-shortcut-lost|0xec64a9808842a16f02d73ded928d1b91e0ea0774	r-ec64a980	refuter	agree	
+2026-12-16T11:36:44Z	signed-shortcut-lost|0xecebad30194ba89a9f894284ac655d429ac7d848	r-ecebad30	refuter	agree	
+2026-12-16T11:36:44Z	signed-shortcut-lost|0xecebad30194ba89a9f894284ac655d429ac7d848	r-ecebad30	refuter	agree	
+2026-12-16T11:36:45Z	signed-shortcut-lost|0xec64a9808842a16f02d73ded928d1b91e0ea0774	r-ec64a980	refuter	agree	
+2026-12-16T11:36:45Z	signed-shortcut-lost|0xecebad30194ba89a9f894284ac655d429ac7d848	r-ecebad30	refuter	agree	
+2026-12-16T11:36:46Z	signed-shortcut-lost|0xec64a9808842a16f02d73ded928d1b91e0ea0774	r-ec64a980	refuter	agree	
+2026-12-16T11:36:46Z	signed-shortcut-lost|0xec64a9808842a16f02d73ded928d1b91e0ea0774	r-ec64a980	refuter	agree	
+2026-12-16T11:36:46Z	signed-shortcut-lost|0xecebad30194ba89a9f894284ac655d429ac7d848	r-ecebad30	refuter	agree	
+2026-12-16T11:36:47Z	signed-shortcut-lost|0xec64a9808842a16f02d73ded928d1b91e0ea0774	r-ec64a980	refuter	agree	
+2026-12-16T11:36:47Z	signed-shortcut-lost|0xecebad30194ba89a9f894284ac655d429ac7d848	r-ecebad30	refuter	agree	
+2026-12-16T11:36:48Z	signed-shortcut-lost|0xec64a9808842a16f02d73ded928d1b91e0ea0774	r-ec64a980	refuter	agree	
+2026-12-16T11:36:48Z	signed-shortcut-lost|0xecebad30194ba89a9f894284ac655d429ac7d848	r-ecebad30	refuter	agree	
+2026-12-16T11:36:49Z	signed-shortcut-lost|0xec64a9808842a16f02d73ded928d1b91e0ea0774	r-ec64a980	refuter	agree	
+2026-12-16T11:36:49Z	signed-shortcut-lost|0xecebad30194ba89a9f894284ac655d429ac7d848	r-ecebad30	refuter	agree	
+2026-12-16T11:36:49Z	signed-shortcut-lost|0xecebad30194ba89a9f894284ac655d429ac7d848	r-ecebad30	refuter	agree	
+2026-12-16T11:36:50Z	signed-shortcut-lost|0xec64a9808842a16f02d73ded928d1b91e0ea0774	r-ec64a980	refuter	agree	
+2026-12-16T11:36:50Z	signed-shortcut-lost|0xecebad30194ba89a9f894284ac655d429ac7d848	r-ecebad30	refuter	agree	
+2026-12-16T11:36:51Z	signed-shortcut-lost|0xec64a9808842a16f02d73ded928d1b91e0ea0774	r-ec64a980	refuter	agree	
+2026-12-16T11:36:51Z	signed-shortcut-lost|0xecebad30194ba89a9f894284ac655d429ac7d848	r-ecebad30	refuter	agree	
+2026-12-16T11:36:52Z	signed-shortcut-lost|0xec64a9808842a16f02d73ded928d1b91e0ea0774	r-ec64a980	refuter	agree	
+2026-12-16T11:36:52Z	signed-shortcut-lost|0xec64a9808842a16f02d73ded928d1b91e0ea0774	r-ec64a980	refuter	agree	
+2026-12-16T11:36:52Z	signed-shortcut-lost|0xecebad30194ba89a9f894284ac655d429ac7d848	r-ecebad30	refuter	agree	
+2026-12-16T11:36:53Z	signed-shortcut-lost|0xec64a9808842a16f02d73ded928d1b91e0ea0774	r-ec64a980	refuter	agree	
+2026-12-16T11:36:53Z	signed-shortcut-lost|0xecebad30194ba89a9f894284ac655d429ac7d848	r-ecebad30	refuter	agree	
+2026-12-16T11:36:54Z	signed-shortcut-lost|0xec64a9808842a16f02d73ded928d1b91e0ea0774	r-ec64a980	refuter	agree	
+2026-12-16T11:36:54Z	signed-shortcut-lost|0xecebad30194ba89a9f894284ac655d429ac7d848	r-ecebad30	refuter	agree	
+2026-12-16T11:36:54Z	signed-shortcut-lost|0xecebad30194ba89a9f894284ac655d429ac7d848	r-ecebad30	refuter	agree	
+2026-12-16T11:36:55Z	signed-shortcut-lost|0xec64a9808842a16f02d73ded928d1b91e0ea0774	r-ec64a980	refuter	agree	
+2026-12-16T11:36:55Z	signed-shortcut-lost|0xecebad30194ba89a9f894284ac655d429ac7d848	r-ecebad30	refuter	agree	
+2026-12-16T11:36:56Z	signed-shortcut-lost|0xec64a9808842a16f02d73ded928d1b91e0ea0774	r-ec64a980	refuter	agree	
+2026-12-16T11:36:56Z	signed-shortcut-lost|0xec64a9808842a16f02d73ded928d1b91e0ea0774	r-ec64a980	refuter	agree	
+2026-12-16T11:36:56Z	signed-shortcut-lost|0xecebad30194ba89a9f894284ac655d429ac7d848	r-ecebad30	refuter	agree	
+2026-12-16T11:36:57Z	signed-shortcut-lost|0xec64a9808842a16f02d73ded928d1b91e0ea0774	r-ec64a980	refuter	agree	
+2026-12-16T11:36:57Z	signed-shortcut-lost|0xecebad30194ba89a9f894284ac655d429ac7d848	r-ecebad30	refuter	agree	
+2026-12-16T11:36:58Z	signed-shortcut-lost|0xec64a9808842a16f02d73ded928d1b91e0ea0774	r-ec64a980	refuter	agree	
+2026-12-16T11:36:58Z	signed-shortcut-lost|0xecebad30194ba89a9f894284ac655d429ac7d848	r-ecebad30	refuter	agree	
+2026-12-16T11:36:58Z	signed-shortcut-lost|0xecebad30194ba89a9f894284ac655d429ac7d848	r-ecebad30	refuter	agree	
+2026-12-16T11:36:59Z	signed-shortcut-lost|0xec64a9808842a16f02d73ded928d1b91e0ea0774	r-ec64a980	refuter	agree	
+2026-12-16T11:36:59Z	signed-shortcut-lost|0xecebad30194ba89a9f894284ac655d429ac7d848	r-ecebad30	refuter	agree	
+2026-12-16T11:37:00Z	signed-shortcut-lost|0xec64a9808842a16f02d73ded928d1b91e0ea0774	r-ec64a980	refuter	agree	
+2026-12-16T11:37:00Z	signed-shortcut-lost|0xecebad30194ba89a9f894284ac655d429ac7d848	r-ecebad30	refuter	agree	
+2026-12-16T11:37:01Z	signed-shortcut-lost|0xec64a9808842a16f02d73ded928d1b91e0ea0774	r-ec64a980	refuter	agree	
+2026-12-16T11:37:01Z	signed-shortcut-lost|0xecebad30194ba89a9f894284ac655d429ac7d848	r-ecebad30	refuter	agree	
+2026-12-16T11:37:02Z	signed-shortcut-lost|0xec64a9808842a16f02d73ded928d1b91e0ea0774	r-ec64a980	refuter	agree	
+2026-12-16T11:37:02Z	signed-shortcut-lost|0xec64a9808842a16f02d73ded928d1b91e0ea0774	r-ec64a980	refuter	agree	
+2026-12-16T11:37:02Z	signed-shortcut-lost|0xecebad30194ba89a9f894284ac655d429ac7d848	r-ecebad30	refuter	agree	
+2026-12-16T11:37:03Z	signed-shortcut-lost|0xec64a9808842a16f02d73ded928d1b91e0ea0774	r-ec64a980	refuter	agree	
+2026-12-16T11:37:03Z	signed-shortcut-lost|0xecebad30194ba89a9f894284ac655d429ac7d848	r-ecebad30	refuter	agree	
+2026-12-16T11:37:04Z	signed-shortcut-lost|0xec64a9808842a16f02d73ded928d1b91e0ea0774	r-ec64a980	refuter	agree	
+2026-12-16T11:37:04Z	signed-shortcut-lost|0xecebad30194ba89a9f894284ac655d429ac7d848	r-ecebad30	refuter	agree	
+2026-12-16T11:37:05Z	signed-shortcut-lost|0xec64a9808842a16f02d73ded928d1b91e0ea0774	r-ec64a980	refuter	agree	
+2026-12-16T11:37:05Z	signed-shortcut-lost|0xecebad30194ba89a9f894284ac655d429ac7d848	r-ecebad30	refuter	agree	
+2026-12-16T11:37:05Z	signed-shortcut-lost|0xecebad30194ba89a9f894284ac655d429ac7d848	r-ecebad30	refuter	agree	
+2026-12-16T11:37:06Z	signed-shortcut-lost|0xec64a9808842a16f02d73ded928d1b91e0ea0774	r-ec64a980	refuter	agree	
+2026-12-16T11:37:06Z	signed-shortcut-lost|0xecebad30194ba89a9f894284ac655d429ac7d848	r-ecebad30	refuter	agree	
+2026-12-16T11:37:07Z	signed-shortcut-lost|0xec64a9808842a16f02d73ded928d1b91e0ea0774	r-ec64a980	refuter	agree	
+2026-12-16T11:37:07Z	signed-shortcut-lost|0xec64a9808842a16f02d73ded928d1b91e0ea0774	r-ec64a980	refuter	agree	
+2026-12-16T11:37:07Z	signed-shortcut-lost|0xecebad30194ba89a9f894284ac655d429ac7d848	r-ecebad30	refuter	agree	
+2026-12-16T11:37:08Z	signed-shortcut-lost|0xec64a9808842a16f02d73ded928d1b91e0ea0774	r-ec64a980	refuter	agree	
+2026-12-16T11:37:08Z	signed-shortcut-lost|0xecebad30194ba89a9f894284ac655d429ac7d848	r-ecebad30	refuter	agree	
+2026-12-16T11:37:09Z	signed-shortcut-lost|0xec64a9808842a16f02d73ded928d1b91e0ea0774	r-ec64a980	refuter	agree	
+2026-12-16T11:37:09Z	signed-shortcut-lost|0xecebad30194ba89a9f894284ac655d429ac7d848	r-ecebad30	refuter	agree	
+2026-12-16T11:37:10Z	signed-shortcut-lost|0xec64a9808842a16f02d73ded928d1b91e0ea0774	r-ec64a980	refuter	agree	
+2026-12-16T11:37:10Z	signed-shortcut-lost|0xecebad30194ba89a9f894284ac655d429ac7d848	r-ecebad30	refuter	agree	
+2026-12-16T11:37:10Z	signed-shortcut-lost|0xecebad30194ba89a9f894284ac655d429ac7d848	r-ecebad30	refuter	agree	
+2026-12-16T11:37:11Z	signed-shortcut-lost|0xec64a9808842a16f02d73ded928d1b91e0ea0774	r-ec64a980	refuter	agree	
+2026-12-16T11:37:11Z	signed-shortcut-lost|0xecebad30194ba89a9f894284ac655d429ac7d848	r-ecebad30	refuter	agree	
+2026-12-16T11:37:12Z	signed-shortcut-lost|0xec64a9808842a16f02d73ded928d1b91e0ea0774	r-ec64a980	refuter	agree	
+2026-12-16T11:37:12Z	signed-shortcut-lost|0xecebad30194ba89a9f894284ac655d429ac7d848	r-ecebad30	refuter	agree	
+2026-12-16T11:37:13Z	signed-shortcut-lost|0xec64a9808842a16f02d73ded928d1b91e0ea0774	r-ec64a980	refuter	agree	
+2026-12-16T11:37:13Z	signed-shortcut-lost|0xec64a9808842a16f02d73ded928d1b91e0ea0774	r-ec64a980	refuter	agree	
+2026-12-16T11:37:13Z	signed-shortcut-lost|0xecebad30194ba89a9f894284ac655d429ac7d848	r-ecebad30	refuter	agree	
+2026-12-16T11:37:14Z	signed-shortcut-lost|0xecebad30194ba89a9f894284ac655d429ac7d848	r-ecebad30	refuter	agree	
+2026-12-16T11:37:15Z	signed-shortcut-lost|0xec64a9808842a16f02d73ded928d1b91e0ea0774	r-ec64a980	refuter	agree	
+2026-12-16T11:37:15Z	signed-shortcut-lost|0xecebad30194ba89a9f894284ac655d429ac7d848	r-ecebad30	refuter	agree	
+2026-12-16T11:37:16Z	signed-shortcut-lost|0xec64a9808842a16f02d73ded928d1b91e0ea0774	r-ec64a980	refuter	agree	
+2026-12-16T11:37:16Z	signed-shortcut-lost|0xecebad30194ba89a9f894284ac655d429ac7d848	r-ecebad30	refuter	agree	
+2026-12-16T11:37:17Z	signed-shortcut-lost|0xec64a9808842a16f02d73ded928d1b91e0ea0774	r-ec64a980	refuter	agree	
+2026-12-16T11:37:17Z	signed-shortcut-lost|0xecebad30194ba89a9f894284ac655d429ac7d848	r-ecebad30	refuter	agree	
+2026-12-16T11:37:18Z	signed-shortcut-lost|0xec64a9808842a16f02d73ded928d1b91e0ea0774	r-ec64a980	refuter	agree	
+2026-12-16T11:37:18Z	signed-shortcut-lost|0xec64a9808842a16f02d73ded928d1b91e0ea0774	r-ec64a980	refuter	agree	
+2026-12-16T11:37:18Z	signed-shortcut-lost|0xecebad30194ba89a9f894284ac655d429ac7d848	r-ecebad30	refuter	agree	
+2026-12-16T11:37:19Z	signed-shortcut-lost|0xec64a9808842a16f02d73ded928d1b91e0ea0774	r-ec64a980	refuter	agree	
+2026-12-16T11:37:19Z	signed-shortcut-lost|0xecebad30194ba89a9f894284ac655d429ac7d848	r-ecebad30	refuter	agree	
+2026-12-16T11:37:20Z	signed-shortcut-lost|0xec64a9808842a16f02d73ded928d1b91e0ea0774	r-ec64a980	refuter	agree	
+2026-12-16T11:37:20Z	signed-shortcut-lost|0xecebad30194ba89a9f894284ac655d429ac7d848	r-ecebad30	refuter	agree	
+2026-12-16T11:37:21Z	signed-shortcut-lost|0xec64a9808842a16f02d73ded928d1b91e0ea0774	r-ec64a980	refuter	agree	
+2026-12-16T11:37:21Z	signed-shortcut-lost|0xecebad30194ba89a9f894284ac655d429ac7d848	r-ecebad30	refuter	agree	
+2026-12-16T11:37:22Z	signed-shortcut-lost|0xec64a9808842a16f02d73ded928d1b91e0ea0774	r-ec64a980	refuter	agree	
+2026-12-16T11:37:22Z	signed-shortcut-lost|0xecebad30194ba89a9f894284ac655d429ac7d848	r-ecebad30	refuter	agree	
+2026-12-16T11:37:22Z	signed-shortcut-lost|0xecebad30194ba89a9f894284ac655d429ac7d848	r-ecebad30	refuter	agree	
+2026-12-16T11:37:23Z	signed-shortcut-lost|0xec64a9808842a16f02d73ded928d1b91e0ea0774	r-ec64a980	refuter	agree	
+2026-12-16T11:37:23Z	signed-shortcut-lost|0xecebad30194ba89a9f894284ac655d429ac7d848	r-ecebad30	refuter	agree	
+2026-12-16T11:37:24Z	signed-shortcut-lost|0xec64a9808842a16f02d73ded928d1b91e0ea0774	r-ec64a980	refuter	agree	
+2026-12-16T11:37:24Z	signed-shortcut-lost|0xecebad30194ba89a9f894284ac655d429ac7d848	r-ecebad30	refuter	agree	
+2026-12-16T11:37:25Z	signed-shortcut-lost|0xec64a9808842a16f02d73ded928d1b91e0ea0774	r-ec64a980	refuter	agree	
+2026-12-16T11:37:25Z	signed-shortcut-lost|0xec64a9808842a16f02d73ded928d1b91e0ea0774	r-ec64a980	refuter	agree	
+2026-12-16T11:37:25Z	signed-shortcut-lost|0xecebad30194ba89a9f894284ac655d429ac7d848	r-ecebad30	refuter	agree	
+2026-12-16T11:37:26Z	signed-shortcut-lost|0xec64a9808842a16f02d73ded928d1b91e0ea0774	r-ec64a980	refuter	agree	
+2026-12-16T11:37:26Z	signed-shortcut-lost|0xecebad30194ba89a9f894284ac655d429ac7d848	r-ecebad30	refuter	agree	
+2026-12-16T11:37:27Z	signed-shortcut-lost|0xec64a9808842a16f02d73ded928d1b91e0ea0774	r-ec64a980	refuter	agree	
+2026-12-16T11:37:27Z	signed-shortcut-lost|0xecebad30194ba89a9f894284ac655d429ac7d848	r-ecebad30	refuter	agree	
+2026-12-16T11:37:28Z	signed-shortcut-lost|0xec64a9808842a16f02d73ded928d1b91e0ea0774	r-ec64a980	refuter	agree	
+2026-12-16T11:37:28Z	signed-shortcut-lost|0xecebad30194ba89a9f894284ac655d429ac7d848	r-ecebad30	refuter	agree	
+2026-12-16T11:37:29Z	signed-shortcut-lost|0xec64a9808842a16f02d73ded928d1b91e0ea0774	r-ec64a980	refuter	agree	
+2026-12-16T11:37:29Z	signed-shortcut-lost|0xecebad30194ba89a9f894284ac655d429ac7d848	r-ecebad30	refuter	agree	
+2026-12-16T11:37:30Z	signed-shortcut-lost|0xec64a9808842a16f02d73ded928d1b91e0ea0774	r-ec64a980	refuter	agree	
+2026-12-16T11:37:30Z	signed-shortcut-lost|0xecebad30194ba89a9f894284ac655d429ac7d848	r-ecebad30	refuter	agree	
+2026-12-16T11:37:31Z	signed-shortcut-lost|0xec64a9808842a16f02d73ded928d1b91e0ea0774	r-ec64a980	refuter	agree	
+2026-12-16T11:37:31Z	signed-shortcut-lost|0xecebad30194ba89a9f894284ac655d429ac7d848	r-ecebad30	refuter	agree	
+2026-12-16T11:37:31Z	signed-shortcut-lost|0xecebad30194ba89a9f894284ac655d429ac7d848	r-ecebad30	refuter	agree	
+2026-12-16T11:37:32Z	signed-shortcut-lost|0xec64a9808842a16f02d73ded928d1b91e0ea0774	r-ec64a980	refuter	agree	
+2026-12-16T11:37:32Z	signed-shortcut-lost|0xecebad30194ba89a9f894284ac655d429ac7d848	r-ecebad30	refuter	agree	
+2026-12-16T11:37:33Z	signed-shortcut-lost|0xec64a9808842a16f02d73ded928d1b91e0ea0774	r-ec64a980	refuter	agree	
+2026-12-16T11:37:33Z	signed-shortcut-lost|0xecebad30194ba89a9f894284ac655d429ac7d848	r-ecebad30	refuter	agree	
+2026-12-16T11:37:34Z	signed-shortcut-lost|0xec64a9808842a16f02d73ded928d1b91e0ea0774	r-ec64a980	refuter	agree	
+2026-12-16T11:37:34Z	signed-shortcut-lost|0xecebad30194ba89a9f894284ac655d429ac7d848	r-ecebad30	refuter	agree	
+2026-12-16T11:37:35Z	signed-shortcut-lost|0xec64a9808842a16f02d73ded928d1b91e0ea0774	r-ec64a980	refuter	agree	
+2026-12-16T11:37:35Z	signed-shortcut-lost|0xecebad30194ba89a9f894284ac655d429ac7d848	r-ecebad30	refuter	agree	
+2026-12-16T11:37:36Z	signed-shortcut-lost|0xec64a9808842a16f02d73ded928d1b91e0ea0774	r-ec64a980	refuter	agree	
+2026-12-16T11:37:36Z	signed-shortcut-lost|0xecebad30194ba89a9f894284ac655d429ac7d848	r-ecebad30	refuter	agree	
+2026-12-16T11:37:37Z	signed-shortcut-lost|0xec64a9808842a16f02d73ded928d1b91e0ea0774	r-ec64a980	refuter	agree	
+2026-12-16T11:37:37Z	signed-shortcut-lost|0xecebad30194ba89a9f894284ac655d429ac7d848	r-ecebad30	refuter	agree	
+2026-12-16T11:37:38Z	signed-shortcut-lost|0xec64a9808842a16f02d73ded928d1b91e0ea0774	r-ec64a980	refuter	agree	
+2026-12-16T11:37:38Z	signed-shortcut-lost|0xecebad30194ba89a9f894284ac655d429ac7d848	r-ecebad30	refuter	agree	
+2026-12-16T11:37:39Z	signed-shortcut-lost|0xec64a9808842a16f02d73ded928d1b91e0ea0774	r-ec64a980	refuter	agree	
+2026-12-16T11:37:39Z	signed-shortcut-lost|0xecebad30194ba89a9f894284ac655d429ac7d848	r-ecebad30	refuter	agree	
+2026-12-16T11:37:40Z	signed-shortcut-lost|0xec64a9808842a16f02d73ded928d1b91e0ea0774	r-ec64a980	refuter	agree	
+2026-12-16T11:37:40Z	signed-shortcut-lost|0xecebad30194ba89a9f894284ac655d429ac7d848	r-ecebad30	refuter	agree	
+2026-12-16T11:37:41Z	signed-shortcut-lost|0xec64a9808842a16f02d73ded928d1b91e0ea0774	r-ec64a980	refuter	agree	
+2026-12-16T11:37:41Z	signed-shortcut-lost|0xec64a9808842a16f02d73ded928d1b91e0ea0774	r-ec64a980	refuter	agree	
+2026-12-16T11:37:41Z	signed-shortcut-lost|0xecebad30194ba89a9f894284ac655d429ac7d848	r-ecebad30	refuter	agree	
+2026-12-16T11:37:42Z	signed-shortcut-lost|0xec64a9808842a16f02d73ded928d1b91e0ea0774	r-ec64a980	refuter	agree	
+2026-12-16T11:37:42Z	signed-shortcut-lost|0xecebad30194ba89a9f894284ac655d429ac7d848	r-ecebad30	refuter	agree	
+2026-12-16T11:37:43Z	signed-shortcut-lost|0xec64a9808842a16f02d73ded928d1b91e0ea0774	r-ec64a980	refuter	agree	
+2026-12-16T11:37:43Z	signed-shortcut-lost|0xecebad30194ba89a9f894284ac655d429ac7d848	r-ecebad30	refuter	agree	
+2026-12-16T11:37:44Z	signed-shortcut-lost|0xecebad30194ba89a9f894284ac655d429ac7d848	r-ecebad30	refuter	agree	
+2026-12-16T11:37:45Z	signed-shortcut-lost|0xec64a9808842a16f02d73ded928d1b91e0ea0774	r-ec64a980	refuter	agree	
+2026-12-16T11:37:45Z	signed-shortcut-lost|0xecebad30194ba89a9f894284ac655d429ac7d848	r-ecebad30	refuter	agree	
+2026-12-16T11:37:46Z	signed-shortcut-lost|0xec64a9808842a16f02d73ded928d1b91e0ea0774	r-ec64a980	refuter	agree	
+2026-12-16T11:37:47Z	signed-shortcut-lost|0xec64a9808842a16f02d73ded928d1b91e0ea0774	r-ec64a980	refuter	agree	
+2026-12-16T11:37:47Z	signed-shortcut-lost|0xecebad30194ba89a9f894284ac655d429ac7d848	r-ecebad30	refuter	agree	
+2026-12-16T11:37:48Z	signed-shortcut-lost|0xec64a9808842a16f02d73ded928d1b91e0ea0774	r-ec64a980	refuter	agree	
+2026-12-16T11:37:48Z	signed-shortcut-lost|0xecebad30194ba89a9f894284ac655d429ac7d848	r-ecebad30	refuter	agree	
+2026-12-16T11:37:49Z	signed-shortcut-lost|0xec64a9808842a16f02d73ded928d1b91e0ea0774	r-ec64a980	refuter	agree	
+2026-12-16T11:37:49Z	signed-shortcut-lost|0xecebad30194ba89a9f894284ac655d429ac7d848	r-ecebad30	refuter	agree	
+2026-12-16T11:37:50Z	signed-shortcut-lost|0xecebad30194ba89a9f894284ac655d429ac7d848	r-ecebad30	refuter	agree	
+2026-12-16T11:37:51Z	signed-shortcut-lost|0xec64a9808842a16f02d73ded928d1b91e0ea0774	r-ec64a980	refuter	agree	
+2026-12-16T11:37:51Z	signed-shortcut-lost|0xecebad30194ba89a9f894284ac655d429ac7d848	r-ecebad30	refuter	agree	
+2026-12-16T11:37:52Z	signed-shortcut-lost|0xec64a9808842a16f02d73ded928d1b91e0ea0774	r-ec64a980	refuter	agree	
+2026-12-16T11:37:52Z	signed-shortcut-lost|0xecebad30194ba89a9f894284ac655d429ac7d848	r-ecebad30	refuter	agree	
+2026-12-16T11:37:53Z	signed-shortcut-lost|0xec64a9808842a16f02d73ded928d1b91e0ea0774	r-ec64a980	refuter	agree	
+2026-12-16T11:37:54Z	signed-shortcut-lost|0xecebad30194ba89a9f894284ac655d429ac7d848	r-ecebad30	refuter	agree	
+2026-12-16T11:37:55Z	signed-shortcut-lost|0xec64a9808842a16f02d73ded928d1b91e0ea0774	r-ec64a980	refuter	agree	
+2026-12-16T11:37:57Z	signed-shortcut-lost|0xecebad30194ba89a9f894284ac655d429ac7d848	r-ecebad30	refuter	agree	
+2026-12-16T11:37:58Z	signed-shortcut-lost|0xec64a9808842a16f02d73ded928d1b91e0ea0774	r-ec64a980	refuter	agree	
+2026-12-16T11:37:59Z	signed-shortcut-lost|0xecebad30194ba89a9f894284ac655d429ac7d848	r-ecebad30	refuter	agree	
+2026-12-16T11:38:01Z	signed-shortcut-lost|0xec64a9808842a16f02d73ded928d1b91e0ea0774	r-ec64a980	refuter	agree	
+2026-12-16T11:38:04Z	signed-shortcut-lost|0xecebad30194ba89a9f894284ac655d429ac7d848	r-ecebad30	refuter	agree	
+2026-12-16T11:38:05Z	signed-shortcut-lost|0xec64a9808842a16f02d73ded928d1b91e0ea0774	r-ec64a980	refuter	agree	
+2026-12-16T11:40:22Z	signed-shortcut-lost|0xecebad30194ba89a9f894284ac655d429ac7d848	r-ecebad30	refuter	agree	
+2026-12-16T11:43:05Z	signed-shortcut-lost|0xec64a9808842a16f02d73ded928d1b91e0ea0774	r-ec64a980	refuter	agree	
+2026-12-16T11:43:08Z	signed-shortcut-lost|0xec64a9808842a16f02d73ded928d1b91e0ea0774	r-ec64a980	refuter	agree	
+2026-12-16T11:43:08Z	signed-shortcut-lost|0xecebad30194ba89a9f894284ac655d429ac7d848	r-ecebad30	refuter	agree	
+2026-12-16T11:43:08Z	signed-shortcut-lost|0xecebad30194ba89a9f894284ac655d429ac7d848	r-ecebad30	refuter	agree	
+2026-12-16T11:43:09Z	signed-shortcut-lost|0xec64a9808842a16f02d73ded928d1b91e0ea0774	r-ec64a980	refuter	agree	
+2026-12-16T11:43:09Z	signed-shortcut-lost|0xecebad30194ba89a9f894284ac655d429ac7d848	r-ecebad30	refuter	agree	
+2026-12-16T11:43:10Z	signed-shortcut-lost|0xec64a9808842a16f02d73ded928d1b91e0ea0774	r-ec64a980	refuter	agree	
+2026-12-16T11:43:10Z	signed-shortcut-lost|0xecebad30194ba89a9f894284ac655d429ac7d848	r-ecebad30	refuter	agree	
+2026-12-16T11:43:11Z	signed-shortcut-lost|0xec64a9808842a16f02d73ded928d1b91e0ea0774	r-ec64a980	refuter	agree	
+2026-12-16T11:43:30Z	signed-shortcut-lost|0xec64a9808842a16f02d73ded928d1b91e0ea0774	reader-140	reader	re-rated	re-rated: Curve two-crypto pool JPYCUSDC, deployed by the Curve factory for use at its own address: permit recovers the holder with ecrecover and approve sets the caller's allowance, so a holder whose account takes real code loses only permit. No ERC-1271 selector. LP supply is 0: no liquidity yet; an idle address is filed like any other. INFORMATIONAL PQ-19 notice, not LOW. Same shape as the reviewed Curve cards. Draft written by the reader from this address's verified source; the refuter agreed with no objection.
+2026-12-16T11:43:38Z	signed-shortcut-lost|0xecebad30194ba89a9f894284ac655d429ac7d848	reader-140	reader	re-rated	re-rated: Curve two-crypto pool RLPUSDC, deployed by the Curve factory for use at its own address: permit recovers the holder with ecrecover and approve sets the caller's allowance, so a holder whose account takes real code loses only permit. No ERC-1271 selector. LP supply is 0: no liquidity yet; an idle address is filed like any other. INFORMATIONAL PQ-19 notice, not LOW. Same shape as the reviewed Curve cards. Draft written by the reader from this address's verified source; the refuter agreed with no objection.
+2026-12-16T11:43:54Z	signed-shortcut-lost|0xeea6bbc4c5362028e30d947e8711f4cca0d88c8d	reader-140	author	not-affected	not-affected
+2026-12-16T11:43:55Z	signed-shortcut-lost|0xeea6bbc4c5362028e30d947e8711f4cca0d88c8d	reader-140	reader	removed	Removed by the locked recipe: eUSDte at this address is upgradeable implementation code whose initializers are disabled, so it can never be set up here: no token exists and no owner is set at this address. Nothing is held here. Not used on its own, so not affected here. The study's scan lists nothing that runs this code at the block. All 6 checks hold. No agent read this contract.
+2026-12-16T11:43:57Z	signed-shortcut-lost|0xf7c74aa01aa1a3e9ade35110c9544d2171091221	reader-140	author	not-affected	not-affected
+2026-12-16T11:43:57Z	signed-shortcut-lost|0xf7c74aa01aa1a3e9ade35110c9544d2171091221	reader-140	reader	removed	Removed by the locked recipe: WrappedUsdPlus at this address is upgradeable implementation code whose initializers are disabled, so it can never be set up here: no token exists and no owner is set at this address. Nothing is held here. Not used on its own, so not affected here. The study's scan lists nothing that runs this code at the block. All 6 checks hold. No agent read this contract.
+2026-12-16T11:44:34Z	signed-shortcut-lost|0xed9031a1300d721cf859ee2ba1f0fb33dc9928a2	reader-140	author	not-affected	not-affected
+2026-12-16T11:44:49Z	signed-shortcut-lost|0xed9031a1300d721cf859ee2ba1f0fb33dc9928a2	r-ed9031a1	refuter	agree	
+2026-12-16T11:44:49Z	signed-shortcut-lost|0xed9031a1300d721cf859ee2ba1f0fb33dc9928a2	r-ed9031a1-2	refuter	agree	
+2026-12-16T11:44:50Z	signed-shortcut-lost|0xed9031a1300d721cf859ee2ba1f0fb33dc9928a2	reader-140	reader	removed	Not affected: 0xed9031a1 is the Balancer EclpLPOracle, which prices a pool's LP token. The old row came from the permit of BalancerPoolToken.sol, which is compiled with the oracle's sources but is the pool token's code: the permit selector 0xd505accf is absent from this address's runtime code, and EclpLPOracle and LPOracleBase recover no signature. This agrees with the earlier bulk removal (D-025: no call to the ecrecover precompile). Removal draft written by the reader; two refuters agreed with no objections.
+2026-12-16T11:45:23Z	signed-shortcut-lost|0xe9d5bab3d6dfbde74dc8f5d7a26587b5165be123	reader-140	file	re-rated	findings/gov-e9d5bab3-signed-shortcut-lost.md
+2026-12-16T11:45:23Z	signed-shortcut-lost|0xea99c58645f897ac8bf530538e36e6d651ff8bf7	reader-140	file	re-rated	findings/diplomat-ea99c586-signed-shortcut-lost.md
+2026-12-16T11:45:23Z	signed-shortcut-lost|0xeb5de3da3f9605652cd4ea9496d1d8480957c7da	reader-140	file	re-rated	findings/curvetwocryptooptimized-eb5de3da-signed-shortcut-lost.md
+2026-12-16T11:45:23Z	signed-shortcut-lost|0xec64a9808842a16f02d73ded928d1b91e0ea0774	reader-140	file	re-rated	findings/curvetwocryptooptimized-ec64a980-signed-shortcut-lost.md
+2026-12-16T11:45:23Z	signed-shortcut-lost|0xecc3e5b01f6d0aec2384ae24b583cb7b4d3ef5ef	reader-140	file	removed	findings/dpaitoken-ecc3e5b0-signed-shortcut-lost.md
+2026-12-16T11:45:23Z	signed-shortcut-lost|0xecebad30194ba89a9f894284ac655d429ac7d848	reader-140	file	re-rated	findings/curvetwocryptooptimized-ecebad30-signed-shortcut-lost.md
+2026-12-16T11:45:23Z	signed-shortcut-lost|0xed9031a1300d721cf859ee2ba1f0fb33dc9928a2	reader-140	file	removed	
+2026-12-16T11:45:23Z	signed-shortcut-lost|0xee0178eabb933a5eda6309ac1d1678a0670103e3	reader-140	file	removed	findings/membership-ee0178ea-signed-shortcut-lost.md
+2026-12-16T11:45:23Z	signed-shortcut-lost|0xeea6bbc4c5362028e30d947e8711f4cca0d88c8d	reader-140	file	removed	findings/eusdte-eea6bbc4-signed-shortcut-lost.md
+2026-12-16T11:45:23Z	signed-shortcut-lost|0xf7c74aa01aa1a3e9ade35110c9544d2171091221	reader-140	file	removed	findings/wrappedusdplus-f7c74aa0-signed-shortcut-lost.md
