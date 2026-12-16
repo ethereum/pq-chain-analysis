@@ -2,7 +2,7 @@
 id: librecoregateway-2096d120-eas-credential-attester
 format: 2
 title: Cross-chain fund transfers trust credentials from forgeable attester keys
-status: candidate
+status: confirmed
 severity: LOW
 justification: A forged attester key issues any investor a credential; one Safe admin decides who the attesters are.
 category: quantum-exposure
@@ -29,8 +29,8 @@ value:
 activity:
   txs_90d:
   last:
-impact:
-action: Plan to issue investor credentials from post-quantum keys, and keep the attester list to accounts you can rotate fast.
+impact: liveness
+action: Plan to issue investor credentials from post-quantum keys; rotating attester keys does not remove this exposure.
 evidence_level: source
 checks:
 - id: credential-gate
@@ -100,19 +100,60 @@ checks:
   is: true
   says: "this account holds the attester role at the block"
   for: [justification, action, notes]
+- id: caller-id
+  source: "0xcbf5bc14b0ccb505f61ff6139467baf1987d1045"
+  file: "src/gateway/LibreCoreGateway.sol"
+  lines: [86, 89]
+  has: "getIdFromWallet(msg.sender)"
+  says: "the bridge order is for the caller's own investor id"
+  for: [what]
+- id: pulls-caller
+  source: "0xcbf5bc14b0ccb505f61ff6139467baf1987d1045"
+  file: "src/gateway/LibreCoreGateway.sol"
+  lines: [110, 111]
+  has: "token.transferFrom(msg.sender, address(this), transferDetails.amount);"
+  says: "the gateway pulls the shares from the caller via an allowance"
+  for: [what]
+- id: receiver
+  source: "0xcbf5bc14b0ccb505f61ff6139467baf1987d1045"
+  file: "src/gateway/LibreCoreGateway.sol"
+  lines: [101, 105]
+  has: "isValidCrossChainAddress"
+  says: "the destination address must be registered for the same investor"
+  for: [what]
+- id: unlock-roles
+  source: "0xcbf5bc14b0ccb505f61ff6139467baf1987d1045"
+  file: "src/gateway/LibreCoreGateway.sol"
+  lines: [130, 131]
+  has: "_checkRoleHasAccess(_senderRole);"
+  says: "the inbound unlock checks a gateway role, not a credential"
+  for: [notes]
+- id: unlock-receiver
+  source: "0xcbf5bc14b0ccb505f61ff6139467baf1987d1045"
+  file: "src/gateway/LibreCoreGateway.sol"
+  lines: [145, 149]
+  has: "getIdFromWallet(receiver)"
+  says: "the inbound unlock pays a wallet the registry registers for the same investor"
+  for: [notes]
 sources:
 - who: "casparschwa:T-01a26d95-246f-7196-9e3e-daa632da0b73"
   date: 2026-12-16
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "parithosh:01a25f3a-cd7a, Zhipu (GLM)"
+  date: 2026-12-16
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every claim holds"
+  claims: "76d9062e4069841eaef0d63d2184818d8a93d5a06b86322130a44c733d17cabe"
 related: []
 ---
 
 ## What happens
 
-This gateway moves fund shares to other chains only for investors whose credential the investor registry accepts. Credentials come from attester keys, so whoever forges one can let any investor bridge shares.
+This gateway bridges fund shares to other chains only for a wallet of a credentialed investor, pulling the caller's own shares to a cross-chain address of the same investor. A forged attester key credentials any investor id, but that only passes the gate: the bridged shares are the caller's own.
 
 ## Evidence
 
@@ -122,7 +163,7 @@ This gateway moves fund shares to other chains only for investors whose credenti
 
 ### Mechanism
 
-lockAndBridge (LibreCoreGateway.sol line 74) calls investorRegistry.checkCredentialInstrumentForCrossChain (line 92), which accepts an EAS credential the attester role issued. The role registry's default admin, one Safe, grants and revokes the attester role (getRoleAdmin is the default admin role); three accounts hold it at the block. Rated LOW: one known operator changes who may attest.
+lockAndBridge (LibreCoreGateway.sol line 74) calls investorRegistry.checkCredentialInstrumentForCrossChain (line 92), which accepts an EAS credential the attester role issued, then pulls the shares from the caller via an allowance (line 111). The inbound unlock checks a gateway role, not a credential (line 131), and pays a wallet the registry registers for the same investor (line 145). The role registry's default admin, one Safe, grants and revokes the attester role (getRoleAdmin is the default admin role); three accounts hold it at the block. Rated LOW: one known operator changes who may attest.
 
 ### Checks
 
@@ -137,7 +178,4 @@ lockAndBridge (LibreCoreGateway.sol line 74) calls investorRegistry.checkCredent
 ### History
 
 - 2026-12-16: scaffolded by tools/new_finding.py at block 26639000.
-
-### Questions
-
-- impact: what a forged credential lets an investor take or move here; left for the confirmer.
+- 2026-12-16: impact answered and confirmed by parithosh:01a25f3a-cd7a (Zhipu GLM) at block 26639000: a forged credential only passes the gate, since the gateway pulls the caller's own shares to a receiver registered for the same investor; the other same-code instances are to be covered as copies of this card (task #3054).
