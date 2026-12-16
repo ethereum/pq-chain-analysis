@@ -1,0 +1,59 @@
+{
+ "parts": [
+  {
+   "part": "disproof",
+   "holds": true,
+   "why": "Every read re-runs at block 26,438,999: 0x8447... holds 4,942-byte implementation code, its slots 0, 0x33, 0x68, 0x69 and 0x6b are zero, initialize(address,address) succeeds from an unprivileged caller, its EIP-1967 slot is empty and it holds 0 ETH; the EIP-1967 proxy 0x98da... has 2,112 bytes, its implementation slot names this address, slot 0 = 1 and owner/signer/admin are set, and it has its own row. The disproof's text matches these reads.",
+   "checks": ["impl-code", "impl-slot0", "impl-owner", "impl-signer", "impl-admin", "impl-domain", "impl-eip1967", "impl-eth", "init-open", "proxy-code", "proxy-impl", "proxy-init", "proxy-owner", "proxy-signer", "proxy-admin", "proxy-domain"]
+  }
+ ],
+ "attempts": {
+  "recoveries-seen": {
+   "result": "does-not-apply",
+   "note": "The dossier's scan and use are empty: no traces, recovered addresses or replays are on record for this row, and this address is an uninitialized implementation with all storage zero at the block."
+  },
+  "unnamed-call": {
+   "result": "does-not-apply",
+   "note": "The dossier has no scan.codes; the disassembly has no DELEGATECALL or CALLCODE, and its only recovery call is the STATICCALL to 0x01 in the signed-withdraw check (result compared with stored slot 0x68), which is the known shape running at the proxy, not an unnamed target."
+  },
+  "other-contract": {
+   "result": "does-not-apply",
+   "note": "The dossier's dependents list is empty; the only contract running this code is the EIP-1967 proxy 0x98da1cc6ba8ab99afb969e238f63e13a49de8fcb, which delegates to it and has its own row. No other contract checks a signature on this one's behalf."
+  },
+  "proxies": {
+   "result": "tried-holds",
+   "note": "The study's copies_at_block names one runner, proxy 0x98da1cc6ba8ab99afb969e238f63e13a49de8fcb (EIP-1967 slot points here; slot 0 = 1, owner/signer/admin set). That proxy is the copy in use and already has its own row (rotate-signer-before-migrating|0x98da..., added by reader-129, state todo), so this address is only the implementation never used alone and the removal holds.",
+   "checks": ["proxy-code", "proxy-impl", "proxy-init", "proxy-owner", "proxy-signer", "proxy-admin", "proxy-domain"]
+  },
+  "disproof-read": {
+   "result": "tried-holds",
+   "note": "Re-ran every read of the disproof at block 26,438,999: code 4,942 bytes; slots 0, 0x33, 0x68, 0x69, 0x6b zero; initialize(1,2) from 0x3 returns 0x; ETH 0; EIP-1967 slot of this address empty; proxy 0x98da... has 2,112 bytes, points here, slot 0 = 1, owner/signer/admin/domain set.",
+   "checks": ["impl-code", "impl-slot0", "impl-owner", "impl-signer", "impl-admin", "impl-domain", "impl-eip1967", "impl-eth", "init-open", "proxy-code", "proxy-impl", "proxy-init", "proxy-owner", "proxy-signer", "proxy-admin", "proxy-domain"]
+  },
+  "reopened": {
+   "result": "tried-holds",
+   "note": "initialize(address,address) is indeed open to anyone (init-open succeeds from 0x3), as the disproof says, but this is the implementation behind the live proxy 0x98da..., which is the copy in use and has its own row. Calling initialize here would only start a fresh contract at this implementation address with the caller's own keys; no key is set and nothing is held here today, and the proxy is not armed by it, so the finding is not present at this address.",
+   "checks": ["init-open", "impl-slot0", "impl-owner", "impl-signer", "impl-admin"]
+  }
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {"id": "impl-code", "code": "0x8447e6a36acb3e2bdebc5bfc88c11d2fb4bc1944", "is": "contract", "bytes": 4942, "says": "the implementation address holds 4,942 bytes of contract code"},
+  {"id": "impl-slot0", "storage": "0x8447e6a36acb3e2bdebc5bfc88c11d2fb4bc1944", "slot": "0x0", "is": "0x0", "says": "the initializer flag in slot 0 is zero at the block"},
+  {"id": "impl-owner", "storage": "0x8447e6a36acb3e2bdebc5bfc88c11d2fb4bc1944", "slot": "0x33", "is": "0x0", "says": "the owner slot 0x33 is zero at the block"},
+  {"id": "impl-signer", "storage": "0x8447e6a36acb3e2bdebc5bfc88c11d2fb4bc1944", "slot": "0x68", "is": "0x0", "says": "the signer slot 0x68 is zero at the block"},
+  {"id": "impl-admin", "storage": "0x8447e6a36acb3e2bdebc5bfc88c11d2fb4bc1944", "slot": "0x69", "is": "0x0", "says": "the admin slot 0x69 is zero at the block"},
+  {"id": "impl-domain", "storage": "0x8447e6a36acb3e2bdebc5bfc88c11d2fb4bc1944", "slot": "0x6b", "is": "0x0", "says": "the domain separator slot 0x6b is zero at the block"},
+  {"id": "impl-eip1967", "storage": "0x8447e6a36acb3e2bdebc5bfc88c11d2fb4bc1944", "slot": "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc", "is": "0x0", "says": "this address is not itself an EIP-1967 proxy"},
+  {"id": "impl-eth", "call": "0xca11bde05977b3631167028862be2a173976ca11", "fn": "getEthBalance(address)(uint256)", "args": ["0x8447e6a36acb3e2bdebc5bfc88c11d2fb4bc1944"], "is": "0", "says": "the implementation address holds no ETH at the block"},
+  {"id": "init-open", "call": "0x8447e6a36acb3e2bdebc5bfc88c11d2fb4bc1944", "data": "0x485cc95500000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000002", "from": "0x0000000000000000000000000000000000000003", "is": "0x", "says": "initialize(address,address) still succeeds from an unprivileged caller"},
+  {"id": "proxy-code", "code": "0x98da1cc6ba8ab99afb969e238f63e13a49de8fcb", "is": "contract", "bytes": 2112, "says": "the proxy address holds 2,112 bytes of contract code"},
+  {"id": "proxy-impl", "storage": "0x98da1cc6ba8ab99afb969e238f63e13a49de8fcb", "slot": "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc", "is": "0x8447e6a36acb3e2bdebc5bfc88c11d2fb4bc1944", "says": "the proxy's EIP-1967 implementation slot points at this address"},
+  {"id": "proxy-init", "storage": "0x98da1cc6ba8ab99afb969e238f63e13a49de8fcb", "slot": "0x0", "is": "0x1", "says": "the proxy's initializer flag is set, so the proxy was initialized"},
+  {"id": "proxy-owner", "storage": "0x98da1cc6ba8ab99afb969e238f63e13a49de8fcb", "slot": "0x33", "is": "0x300b7755fc0f49cc7ce8a68b6446a01929009bbc", "says": "the proxy's owner slot holds 0x300b7755fc0f49cc7ce8a68b6446a01929009bbc"},
+  {"id": "proxy-signer", "storage": "0x98da1cc6ba8ab99afb969e238f63e13a49de8fcb", "slot": "0x68", "is": "0x8b26edb4048fcc1b15e9fef3ee7e9757b98c985a", "says": "the proxy's signer slot holds 0x8b26edb4048fcc1b15e9fef3ee7e9757b98c985a"},
+  {"id": "proxy-admin", "storage": "0x98da1cc6ba8ab99afb969e238f63e13a49de8fcb", "slot": "0x69", "is": "0x9487e4d57c777769df4495aa9795ee7c6b54f9d2", "says": "the proxy's admin slot holds 0x9487e4d57c777769df4495aa9795ee7c6b54f9d2"},
+  {"id": "proxy-domain", "storage": "0x98da1cc6ba8ab99afb969e238f63e13a49de8fcb", "slot": "0x6b", "is": "0x6985fdd2665ce5cf8186f57f4d4a846ba12a79dd89a5c84a60a50e1874bc976a", "says": "the proxy's EIP-712 domain separator slot is set"}
+ ]
+}

@@ -1,0 +1,70 @@
+{
+ "cold_read": {
+  "what_is_wrong": "The author proposes not-affected: 0x8447e6a3 is the implementation behind the proxy 0x98da1cc6, its own storage was never initialized and it holds no ETH; the proxy is the copy in use and belongs in its own row.",
+  "how_bad": "No finding at this address; the old LOW PQ-17 notice about a stored signer belongs to the proxy that runs the code with initialized state, which has its own row.",
+  "whose_money": "Nothing at this address: 0 ETH and no priced tokens; the proxy is the address users call and its own row covers what it holds.",
+  "what_can_the_team_do": "The proxy's admin can call setAuthorizer to rotate the proxy's signer before that signer account takes code; the implementation itself has no owner or signer and anyone can only initialize a fresh instance there."
+ },
+ "parts": [
+  {
+   "part": "disproof",
+   "holds": true,
+   "why": "Re-read at block 26,438,999: 0x8447e6a3 is the EIP-1967 implementation of proxy 0x98da1cc6 (4,942 bytes; the proxy's implementation slot names it). Its own slots 0, 0x33, 0x68 and 0x69 are all zero, owner() returns zero, an unprivileged initialize(address,address) call returns 0x (the same call on the proxy reverts 'Initializable: contract is already initialized'), and it holds 0 ETH. The proxy's slot 0 is 1 and slots 0x33, 0x68, 0x69 and 0x6b hold exactly the owner, signer, admin and domain separator the author states; the proxy already has its own row rotate-signer-before-migrating|0x98da1cc6ba8ab99afb969e238f63e13a49de8fcb (added in review, state todo). The code family's other direct copy, 0x5ede4ae6 (same deployer 0x300b7755 at nonce 5, same code with different immutables), is also uninitialized (slot 0 and owner zero) and holds 0 ETH, so the proxy is the only copy in use. Per AGENTS.md an implementation never used alone is not affected there; the copy in use is its own finding. The row also records 0 transactions in 90 days and the dossier has no scan or replay lead.",
+   "checks": ["impl-code", "never-init", "no-owner", "no-signer", "no-admin", "init-open", "eth-balance", "proxy-code", "proxy-impl", "proxy-init", "proxy-owner", "proxy-signer", "proxy-admin", "proxy-domain", "proxy-init-reverts", "sibling-uninit", "sibling-owner", "sibling-eth"]
+  }
+ ],
+ "attempts": {
+  "recoveries-seen": {
+   "result": "does-not-apply",
+   "note": "The dossier's scan is empty (no scan.window, scan.recovered or replays) and the row records 0 transactions in the 90 days before the block; nothing in the dossier shows any recovery executed by this address.",
+   "checks": []
+  },
+  "unnamed-call": {
+   "result": "does-not-apply",
+   "note": "The dossier's scan is empty so there is no scan.codes; the study's runs table gives run_by_delegate 0 and run_by_7702 0 for this address, and the implementation's disassembly has no DELEGATECALL (the proxy's code has the delegatecall). Its ecrecover call is the named precompile 0x01.",
+   "checks": []
+  },
+  "other-contract": {
+   "result": "does-not-apply",
+   "note": "The dossier's dependents list is empty and the scan has no leads; the only contract that runs this code is the proxy 0x98da1cc6, which delegates to it and is covered by the proxies attempt and its own row. No other contract calls this implementation.",
+   "checks": []
+  },
+  "proxies": {
+   "result": "tried-holds",
+   "note": "The proxy 0x98da1cc6 does run this code with its own state: its EIP-1967 implementation slot names 0x8447e6a3 at the block, its slot 0 is 1 and its owner/signer/admin slots are set. It already has its own row rotate-signer-before-migrating|0x98da1cc6ba8ab99afb969e238f63e13a49de8fcb (review/added/reader-129.jsonl, state todo). The family's other direct copy, 0x5ede4ae6 (same deployer 0x300b7755 at nonce 5, same code with different immutables), is uninitialized and holds 0 ETH. So the implementation is not used alone; per AGENTS.md an implementation never used alone is not affected there and each copy in use is its own finding, so the removal survives.",
+   "checks": ["proxy-impl", "proxy-init", "sibling-uninit", "sibling-owner", "sibling-eth"]
+  },
+  "disproof-read": {
+   "result": "tried-holds",
+   "note": "Re-read through the gateway at block 26,438,999: 0x8447e6a3 holds 4,942 bytes of contract code; slots 0, 0x33, 0x68 and 0x69 are zero; initialize(address,address) from 0x03 returns 0x on the implementation and reverts 'Initializable: contract is already initialized' on the proxy; its ETH balance is 0; the proxy 0x98da1cc6 holds 2,112 bytes, its EIP-1967 slot names 0x8447e6a3, and slots 0, 0x33, 0x68, 0x69 and 0x6b read 1, 0x300b7755fc0f49cc7ce8a68b6446a01929009bbc, 0x8b26edb4048fcc1b15e9fef3ee7e9757b98c985a, 0x9487e4d57c777769df4495aa9795ee7c6b54f9d2 and 0x6985fdd2665ce5cf8186f57f4d4a846ba12a79dd89a5c84a60a50e1874bc976a, exactly as the author states.",
+   "checks": ["impl-code", "never-init", "no-owner", "no-signer", "no-admin", "init-open", "eth-balance", "proxy-code", "proxy-impl", "proxy-init", "proxy-owner", "proxy-signer", "proxy-admin", "proxy-domain", "proxy-init-reverts"]
+  },
+  "reopened": {
+   "result": "tried-holds",
+   "note": "The initializer is open: an unprivileged initialize(address,address) call succeeds on 0x8447e6a3 and the code writes owner slot 0x33 to the caller, slots 0x69 and 0x68 to the two arguments and the domain separator to slot 0x6b, so the empty state is not permanent and anyone could seed a fresh standalone instance here. That does not make this address the copy in use: it is the implementation of the initialized proxy 0x98da1cc6, which has its own row; at the block 0x8447e6a3 has never been used alone (0 tx in 90 days, no state, no ETH), and the lead's 2026-12-15 rule keeps a bare implementation never used alone not affected there while an uninitialized proxy users call is a dormant notice. The other direct copy 0x5ede4ae6 is likewise uninitialized. The finding stays on the proxy's row.",
+   "checks": ["init-open"]
+  }
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {"id": "impl-code", "code": "0x8447e6a36acb3e2bdebc5bfc88c11d2fb4bc1944", "is": "contract", "bytes": 4942, "says": "0x8447e6a3 holds the 4,942-byte implementation code at the block"},
+  {"id": "never-init", "storage": "0x8447e6a36acb3e2bdebc5bfc88c11d2fb4bc1944", "slot": "0x0", "is": "0x0", "says": "the implementation's slot 0 initializer flag is zero"},
+  {"id": "no-owner", "storage": "0x8447e6a36acb3e2bdebc5bfc88c11d2fb4bc1944", "slot": "0x33", "is": "0x0", "says": "the implementation's owner slot 0x33 is zero"},
+  {"id": "no-signer", "storage": "0x8447e6a36acb3e2bdebc5bfc88c11d2fb4bc1944", "slot": "0x68", "is": "0x0", "says": "the implementation's signer slot 0x68 is zero"},
+  {"id": "no-admin", "storage": "0x8447e6a36acb3e2bdebc5bfc88c11d2fb4bc1944", "slot": "0x69", "is": "0x0", "says": "the implementation's admin slot 0x69 is zero"},
+  {"id": "init-open", "call": "0x8447e6a36acb3e2bdebc5bfc88c11d2fb4bc1944", "data": "0x485cc95500000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000002", "from": "0x0000000000000000000000000000000000000003", "is": "0x", "says": "an unprivileged initialize(address,address) call returns 0x on the implementation"},
+  {"id": "eth-balance", "call": "0xca11bde05977b3631167028862be2a173976ca11", "fn": "getEthBalance(address)(uint256)", "args": ["0x8447e6a36acb3e2bdebc5bfc88c11d2fb4bc1944"], "is": "0", "says": "the implementation holds 0 ETH at the block"},
+  {"id": "proxy-code", "code": "0x98da1cc6ba8ab99afb969e238f63e13a49de8fcb", "is": "contract", "bytes": 2112, "says": "the proxy holds the 2,112-byte proxy code at the block"},
+  {"id": "proxy-impl", "storage": "0x98da1cc6ba8ab99afb969e238f63e13a49de8fcb", "slot": "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc", "is": "0x8447e6a36acb3e2bdebc5bfc88c11d2fb4bc1944", "says": "the proxy's EIP-1967 implementation slot points at this address"},
+  {"id": "proxy-init", "storage": "0x98da1cc6ba8ab99afb969e238f63e13a49de8fcb", "slot": "0x0", "is": "0x1", "says": "the proxy's initializer flag is set"},
+  {"id": "proxy-owner", "storage": "0x98da1cc6ba8ab99afb969e238f63e13a49de8fcb", "slot": "0x33", "is": "0x300b7755fc0f49cc7ce8a68b6446a01929009bbc", "says": "the proxy's owner slot 0x33 holds 0x300b7755fc0f49cc7ce8a68b6446a01929009bbc"},
+  {"id": "proxy-signer", "storage": "0x98da1cc6ba8ab99afb969e238f63e13a49de8fcb", "slot": "0x68", "is": "0x8b26edb4048fcc1b15e9fef3ee7e9757b98c985a", "says": "the proxy's signer slot 0x68 holds 0x8b26edb4048fcc1b15e9fef3ee7e9757b98c985a"},
+  {"id": "proxy-admin", "storage": "0x98da1cc6ba8ab99afb969e238f63e13a49de8fcb", "slot": "0x69", "is": "0x9487e4d57c777769df4495aa9795ee7c6b54f9d2", "says": "the proxy's admin slot 0x69 holds 0x9487e4d57c777769df4495aa9795ee7c6b54f9d2"},
+  {"id": "proxy-domain", "storage": "0x98da1cc6ba8ab99afb969e238f63e13a49de8fcb", "slot": "0x6b", "is": "0x6985fdd2665ce5cf8186f57f4d4a846ba12a79dd89a5c84a60a50e1874bc976a", "says": "the proxy's EIP-712 domain separator slot 0x6b is set"},
+  {"id": "proxy-init-reverts", "call": "0x98da1cc6ba8ab99afb969e238f63e13a49de8fcb", "data": "0x485cc95500000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000002", "from": "0x0000000000000000000000000000000000000003", "reverts_with": "Initializable: contract is already initialized", "says": "initialize reverts as already initialized on the proxy"},
+  {"id": "sibling-uninit", "storage": "0x5ede4ae674529d6e432fd6cce165c06bcd940d35", "slot": "0x0", "is": "0x0", "says": "the family's other direct copy, 0x5ede4ae6, has initializer flag zero"},
+  {"id": "sibling-owner", "storage": "0x5ede4ae674529d6e432fd6cce165c06bcd940d35", "slot": "0x33", "is": "0x0", "says": "the other direct copy's owner slot is zero"},
+  {"id": "sibling-eth", "call": "0xca11bde05977b3631167028862be2a173976ca11", "fn": "getEthBalance(address)(uint256)", "args": ["0x5ede4ae674529d6e432fd6cce165c06bcd940d35"], "is": "0", "says": "the other direct copy holds 0 ETH at the block"}
+ ]
+}
