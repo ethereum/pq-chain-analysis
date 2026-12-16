@@ -168,7 +168,23 @@ sources:
   rating: LOW
   pattern: PQ-17
 reviews:
-- who: "skylenet:T-01a27b38-52d7-7086-b386-c2f34d4b720a, DeepSeek"
+- who: r-a14b7684, the row's refuter
+  date: 2026-12-16
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection
+- who: reader-130, the reader who settled the row
+  date: 2026-12-16
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 're-rated: Re-rated INFORMATIONAL (PQ-17, migration-notice): CryptoCareMinter''s mintTo verifies an ECDSA
+    signature with ecrecover against the stored minterAddress, which updateMinter (owner-only) replaces; no ERC-1271
+    selector is in the code. At block 26,438,999 minterAddress and tokenContract are zero, paused is false, it holds
+    0 ETH, and the owner (code-less live EOA, nonce 57) can set the minter, so the signed path is dormant. A minter
+    account taking real code stops recovering until replaced, a 7702 delegation keeps working. Refuter agreed; no
+    correction.'
+- who: "reader-130"
   date: 2026-12-16
   by: ai-assisted
   verdict: confirmed
