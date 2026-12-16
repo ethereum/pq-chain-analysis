@@ -1,0 +1,134 @@
+[
+ {
+  "id": "mint",
+  "says": "mint takes the signature and checks the whitelist first",
+  "status": "ok",
+  "found": "contracts/SportsIconLionesses.sol lines 29-41: function mint( bytes calldata signature, uint256 salt, uint16 whitelistIndex, uint8 amount ) public onlyWhitelisted(sign"
+ },
+ {
+  "id": "recover",
+  "says": "the whitelist check recovers the signature with OpenZeppelin ECDSA",
+  "status": "ok",
+  "found": "contracts/EIP712Whitelisting.sol lines 63-63: address recoveredAddress = digest.recover(signature);"
+ },
+ {
+  "id": "ecrecover",
+  "says": "ECDSA.recover calls the ecrecover precompile",
+  "status": "ok",
+  "found": "@openzeppelin/contracts/utils/cryptography/ECDSA.sol lines 157-157: address signer = ecrecover(hash, v, r, s);"
+ },
+ {
+  "id": "ecdsa-zero",
+  "says": "no address returned by ecrecover is treated as an invalid signature",
+  "status": "ok",
+  "found": "@openzeppelin/contracts/utils/cryptography/ECDSA.sol lines 157-160: address signer = ecrecover(hash, v, r, s); if (signer == address(0)) { return (address(0), RecoverError.InvalidSignature"
+ },
+ {
+  "id": "match",
+  "says": "the recovered address must equal the stored whitelist signer or the call reverts",
+  "status": "ok",
+  "found": "contracts/EIP712Whitelisting.sol lines 63-66: address recoveredAddress = digest.recover(signature); if (recoveredAddress != whitelistSigner) { revert InvalidSignature"
+ },
+ {
+  "id": "fixed",
+  "says": "the constructor sets the whitelist signer from its argument",
+  "status": "ok",
+  "found": "contracts/EIP712Whitelisting.sol lines 24-37: constructor(address _whitelistSigner) { domainSeparator = keccak256( abi.encode( keccak256( \"EIP712Domain(string name,st"
+ },
+ {
+  "id": "no-1271",
+  "says": "the runtime code holds no ERC-1271 isValidSignature selector",
+  "status": "ok",
+  "found": "absent in 6,722 bytes"
+ },
+ {
+  "id": "no-1271-legacy",
+  "says": "the runtime code holds no legacy ERC-1271 selector",
+  "status": "ok",
+  "found": "absent in 6,722 bytes"
+ },
+ {
+  "id": "signer-slot",
+  "says": "slot 9 holds the whitelist signer 0x6b07fc78b0cac7d66b89a58124f147c8c38a13bd",
+  "status": "ok",
+  "found": "0x0000000000000000000000006b07fc78b0cac7d66b89a58124f147c8c38a13bd"
+ },
+ {
+  "id": "owner-slot",
+  "says": "slot 8 holds the owner, confirming the layout before the signer slot",
+  "status": "ok",
+  "found": "0x0000000000000000000000005f2b564a2ad0f01a3cd80713f1ec6290272e550a"
+ },
+ {
+  "id": "signer-code",
+  "says": "the whitelist signer account has no code at the block",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "signer-nonce",
+  "says": "the whitelist signer account has never sent a transaction",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "total-supply",
+  "says": "299 tokens are minted at the block",
+  "status": "ok",
+  "found": "299"
+ },
+ {
+  "id": "max-supply",
+  "says": "the collection cap is 1,000 tokens",
+  "status": "ok",
+  "found": "1000"
+ },
+ {
+  "id": "index-free",
+  "says": "whitelist index 0 is unused at the block",
+  "status": "ok",
+  "found": "False"
+ },
+ {
+  "id": "mint-test",
+  "says": "with the signer slot set to a test key, a mint signed by it succeeds",
+  "status": "ok",
+  "found": ""
+ },
+ {
+  "id": "mint-other",
+  "says": "the same signature against the stored signer reverts InvalidSignature",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted', 'data': '0x8baa579f'})"
+ },
+ {
+  "id": "owner",
+  "says": "the owner at the block is 0x5f2b564a2ad0f01a3cd80713f1ec6290272e550a",
+  "status": "ok",
+  "found": "0x5f2b564a2ad0f01a3cd80713f1ec6290272e550a"
+ },
+ {
+  "id": "owner-code",
+  "says": "the owner account has no code at the block",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "owner-nonce",
+  "says": "the owner account has sent transactions",
+  "status": "ok",
+  "found": "43"
+ },
+ {
+  "id": "set-base-uri",
+  "says": "the contract's only owner function sets the metadata base URI",
+  "status": "ok",
+  "found": "contracts/SportsIconLionesses.sol lines 43-45: function setBaseURI(string memory baseURI_) external onlyOwner { baseURI = baseURI_; }"
+ },
+ {
+  "id": "ownable",
+  "says": "Ownable's setters only transfer or renounce ownership",
+  "status": "ok",
+  "found": "@openzeppelin/contracts/access/Ownable.sol lines 61-73: function renounceOwnership() public virtual onlyOwner { _transferOwnership(address(0)); } /** * @dev Transfers ownership"
+ }
+]
