@@ -1,0 +1,86 @@
+[
+ {
+  "id": "code",
+  "says": "the address holds 18,903 bytes of contract code at the block",
+  "status": "ok",
+  "found": "contract, 18,903 bytes"
+ },
+ {
+  "id": "init-slot",
+  "says": "Initializable's version slot is zero: the initializer has never run and is not disabled",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "owner",
+  "says": "owner() is the zero address at the block: no signer is set yet",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000"
+ },
+ {
+  "id": "address-provider",
+  "says": "addressProvider() is the zero address at the block: the pool was never set up",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000"
+ },
+ {
+  "id": "init-open",
+  "says": "initialize(address) from an arbitrary caller succeeds at the block with a stub address provider: the initializer is open",
+  "status": "ok",
+  "found": "0x"
+ },
+ {
+  "id": "recover",
+  "says": "the signature check recovers an ECDSA signer and requires it to equal owner()",
+  "status": "ok",
+  "found": "contracts/BaseWasabiPool.sol lines 204-210: function _validateSignature(bytes32 _structHash, IWasabiPerps.Signature calldata _signature) internal view { bytes32 typ"
+ },
+ {
+  "id": "init-fn",
+  "says": "the contract is set up by a public initializer",
+  "status": "ok",
+  "found": "contracts/WasabiShortPool.sol lines 15-15: function initialize(IAddressProvider _addressProvider) public initializer {"
+ },
+ {
+  "id": "init-sets-owner",
+  "says": "the initializer makes its caller the owner, the signer the pool checks",
+  "status": "ok",
+  "found": "contracts/BaseWasabiPool.sol lines 40-48: function __BaseWasabiPool_init(bool _isLongPool, IAddressProvider _addressProvider) public onlyInitializing { __Ownable_"
+ },
+ {
+  "id": "transfer-owner",
+  "says": "the owner can replace itself as signer with transferOwnership",
+  "status": "ok",
+  "found": "@openzeppelin/contracts-upgradeable/access/OwnableUpgradeable.sol lines 102-107: function transferOwnership(address newOwner) public virtual onlyOwner { if (newOwner == address(0)) { revert OwnableInva"
+ },
+ {
+  "id": "init-slot-src",
+  "says": "Initializable keeps its version in the slot read as zero",
+  "status": "ok",
+  "found": "@openzeppelin/contracts-upgradeable/proxy/utils/Initializable.sol lines 77-77: bytes32 private constant INITIALIZABLE_STORAGE = 0xf0c57e16840df040f15088dc2f81fe391c3923bec73e23a9662efc9c229c6a00;"
+ },
+ {
+  "id": "no-1271",
+  "says": "the runtime code has no ERC-1271 isValidSignature selector",
+  "status": "ok",
+  "found": "absent in 18,903 bytes"
+ },
+ {
+  "id": "no-eth",
+  "says": "the address holds no ETH at the block",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "not-proxy",
+  "says": "the EIP-1967 implementation slot is zero: this address is not a proxy",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "proxy-impl",
+  "says": "the known Wasabi pool proxy points at another implementation, not this address",
+  "status": "ok",
+  "found": "0x00000000000000000000000061d0df7c0978d04071c6f1e94beba96e075ebe12"
+ }
+]

@@ -1,0 +1,86 @@
+[
+ {
+  "id": "code",
+  "says": "the address holds the 18,903-byte WasabiShortPool contract code",
+  "status": "ok",
+  "found": "contract, 18,903 bytes"
+ },
+ {
+  "id": "recover",
+  "says": "the signature check recovers a signer with ecrecover and requires it to equal owner()",
+  "status": "ok",
+  "found": "contracts/BaseWasabiPool.sol lines 204-210: function _validateSignature(bytes32 _structHash, IWasabiPerps.Signature calldata _signature) internal view { bytes32 typ"
+ },
+ {
+  "id": "owner",
+  "says": "no owner key is set at the block",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000"
+ },
+ {
+  "id": "initialized",
+  "says": "the initializer version is zero: the contract was never initialized",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "address-provider",
+  "says": "the address provider set during initialization is unset at the block",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000"
+ },
+ {
+  "id": "init-fn",
+  "says": "the contract is set up by a public initializer",
+  "status": "ok",
+  "found": "contracts/WasabiShortPool.sol lines 15-15: function initialize(IAddressProvider _addressProvider) public initializer {"
+ },
+ {
+  "id": "init-sets",
+  "says": "initialization sets the owner to the caller",
+  "status": "ok",
+  "found": "contracts/BaseWasabiPool.sol lines 40-48: function __BaseWasabiPool_init(bool _isLongPool, IAddressProvider _addressProvider) public onlyInitializing { __Ownable_"
+ },
+ {
+  "id": "initialize-open",
+  "says": "the initializer is still open: a call with an address provider contract succeeds and would set up a new owner and empty pool",
+  "status": "ok",
+  "found": "0x"
+ },
+ {
+  "id": "no-eth",
+  "says": "the address holds no ETH at the block",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "not-proxy",
+  "says": "this address is not itself a proxy: its EIP-1967 implementation slot is empty",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "no-1271",
+  "says": "the code has no ERC-1271 isValidSignature selector",
+  "status": "ok",
+  "found": "absent in 18,903 bytes"
+ },
+ {
+  "id": "proxy-impl",
+  "says": "the known Wasabi pool proxy points at another implementation, not this address",
+  "status": "ok",
+  "found": "0x00000000000000000000000061d0df7c0978d04071c6f1e94beba96e075ebe12"
+ },
+ {
+  "id": "uuys",
+  "says": "the contract is a UUPS-upgradeable implementation built on OpenZeppelin upgradeable base contracts",
+  "status": "ok",
+  "found": "contracts/BaseWasabiPool.sol lines 18-18: abstract contract BaseWasabiPool is IWasabiPerps, UUPSUpgradeable, OwnableUpgradeable, ReentrancyGuardUpgradeable, EIP71"
+ },
+ {
+  "id": "init-for-proxy",
+  "says": "the source documents initialize as the initializer for a proxy",
+  "status": "ok",
+  "found": "contracts/WasabiShortPool.sol lines 13-13: /// @dev initializer for proxy"
+ }
+]

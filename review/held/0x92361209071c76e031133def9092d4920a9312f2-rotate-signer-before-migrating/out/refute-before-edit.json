@@ -1,0 +1,165 @@
+{
+ "cold_read": {
+  "what_is_wrong": "A removal, no card: the author says this uninitialized WasabiShortPool is not in use here, so not affected.",
+  "how_bad": "Not applicable: the row proposes not-affected rather than a card.",
+  "whose_money": "Nothing is held at the block (0 ETH, $0); the question is whether the signed path can still be opened.",
+  "what_can_the_team_do": "Not applicable: the row proposes removal; the refutation is that initialize is open."
+ },
+ "parts": [
+  {
+   "part": "disproof",
+   "holds": false,
+   "why": "The disproof says the code is not in use here, so not affected. But the Initializable version slot is zero and initialize(address) succeeds from an arbitrary caller with a stub address provider; it calls __Ownable_init(msg.sender), so the caller becomes owner, the stored signer that BaseWasabiPool._validateSignature requires ecrecover(...) to equal. The owner can replace itself with transferOwnership. The path is dormant, not closed for good: the row is an INFORMATIONAL PQ-17 migration notice that states the dormancy (as settled for other uninitialized contracts with open initializers), not a removal.",
+   "checks": ["init-slot", "init-open", "init-fn", "init-sets-owner", "recover", "transfer-owner", "owner", "address-provider"]
+  }
+ ],
+ "attempts": {
+  "recoveries-seen": {
+   "result": "does-not-apply",
+   "note": "The dossier's scan and use blocks are empty (no scan.window, scan.recovered or replays) and the row records 0 transactions in 90 days. The Initializable version slot is 0, so the contract was never set up and no signature recovery is on record.",
+   "checks": ["init-slot"]
+  },
+  "unnamed-call": {
+   "result": "tried-holds",
+   "note": "I read the verified source: the only signature recovery is a direct ecrecover call in BaseWasabiPool._validateSignature (line 206); no call of the recovery's shape goes to another contract. The only delegatecall is UUPSUpgradeable.upgradeToAndCall through Address.functionDelegateCall, which is onlyOwner and dead while owner() is zero (after initialize it is the owner's own upgrade power). The dossier's scan has no codes block.",
+   "checks": ["recover", "owner"]
+  },
+  "other-contract": {
+   "result": "does-not-apply",
+   "note": "The dossier's dependents and scan blocks are empty, and _validateSignature is internal to this contract with no external function that checks a signature on another contract's behalf. The known Wasabi pool proxy 0x0fdc7b5ce282763d5372a44b01db65e14830d8ff points at another implementation 0x61d0df7c0978d04071c6f1e94beba96e075ebe12 at the block, not this address.",
+   "checks": ["proxy-impl", "recover"]
+  },
+  "proxies": {
+   "result": "tried-holds",
+   "note": "The dossier's scan.implementation_of is empty (scan is {}) and the study's runs table row for this address lists proxies_here 0, copies_direct 0, copies_same_deployer 0, run_by_proxy 0, run_by_delegate 0 and run_by_7702 0. The known Wasabi pool proxy's EIP-1967 implementation slot at the block is 0x61d0df7c0978d04071c6f1e94beba96e075ebe12, not this address. No proxy or clone runs this code at the block; per REFUTER.md the attempt holds on the empty implementation_of alone, and the proxy slot read is included.",
+   "checks": ["proxy-impl", "not-proxy"]
+  },
+  "disproof-read": {
+   "result": "tried-holds",
+   "note": "Every read behind the disproof is at block 26,438,999 and says what the author reports: 18,903 bytes of code; owner() and addressProvider() are zero; the Initializable slot is 0; initialize succeeds from an arbitrary caller with a stub provider; 0 ETH; the EIP-1967 slot is zero; no ERC-1271 selector; the known proxy points at 0x61d0. The error is the conclusion drawn from these reads, not the reads themselves.",
+   "checks": ["code", "owner", "address-provider", "init-slot", "init-open", "no-eth", "not-proxy", "no-1271", "proxy-impl"]
+  },
+  "reopened": {
+   "result": "refutes",
+   "note": "What the author calls unset (the owner) can be set by anyone: the Initializable slot is 0 and initialize(address) succeeds from an arbitrary caller, then __Ownable_init(msg.sender) makes the caller owner. _validateSignature compares ecrecover(...) with owner(), and transferOwnership lets the owner replace itself. The path is dormant, not closed for good; the finding applies to the owner set by initialize, so the row should stay an INFORMATIONAL PQ-17 notice stating the dormancy.",
+   "checks": ["init-slot", "init-open", "init-fn", "init-sets-owner", "recover", "transfer-owner"]
+  }
+ },
+ "verdict": "disagree",
+ "objections": [
+  "disproof: the address is not 'not in use': the Initializable version slot is 0 and initialize(address) succeeds from an arbitrary caller, making the caller the owner whose ECDSA signature _validateSignature checks, so the path is dormant, not closed for good (reopened).",
+  "disproof: keep the row as an INFORMATIONAL PQ-17 migration notice stating the pool is uninitialized (owner and addressProvider zero), anyone can call initialize and become the owner, the owner can replace itself with transferOwnership, and an owner whose account takes real code stops recovering until replaced (an EIP-7702 delegation keeps working)."
+ ],
+ "checks": [
+  {
+   "id": "code",
+   "code": "0x92361209071c76e031133def9092d4920a9312f2",
+   "is": "contract",
+   "bytes": 18903,
+   "says": "the address holds 18,903 bytes of contract code at the block"
+  },
+  {
+   "id": "init-slot",
+   "storage": "0x92361209071c76e031133def9092d4920a9312f2",
+   "slot": "0xf0c57e16840df040f15088dc2f81fe391c3923bec73e23a9662efc9c229c6a00",
+   "is": 0,
+   "says": "Initializable's version slot is zero: the initializer has never run and is not disabled"
+  },
+  {
+   "id": "owner",
+   "call": "0x92361209071c76e031133def9092d4920a9312f2",
+   "fn": "owner()(address)",
+   "is": "0x0000000000000000000000000000000000000000",
+   "says": "owner() is the zero address at the block: no signer is set yet"
+  },
+  {
+   "id": "address-provider",
+   "call": "0x92361209071c76e031133def9092d4920a9312f2",
+   "fn": "addressProvider()(address)",
+   "is": "0x0000000000000000000000000000000000000000",
+   "says": "addressProvider() is the zero address at the block: the pool was never set up"
+  },
+  {
+   "id": "init-open",
+   "call": "0x92361209071c76e031133def9092d4920a9312f2",
+   "data": "0xc4d66de8000000000000000000000000000000000000000000000000000000000000beef",
+   "from": "0x0000000000000000000000000000000000000001",
+   "is": "0x",
+   "override": {
+    "0x000000000000000000000000000000000000beef": {
+     "code": "0x73c02aaa39b223fe8d0a0e5c4f27ead9083c756cc260005260206000f3"
+    }
+   },
+   "says": "initialize(address) from an arbitrary caller succeeds at the block with a stub address provider: the initializer is open"
+  },
+  {
+   "id": "recover",
+   "source": "0x92361209071c76e031133def9092d4920a9312f2",
+   "file": "contracts/BaseWasabiPool.sol",
+   "lines": [204, 210],
+   "has": "address signer = ecrecover(typedDataHash, _signature.v, _signature.r, _signature.s); if (owner() != signer)",
+   "says": "the signature check recovers an ECDSA signer and requires it to equal owner()"
+  },
+  {
+   "id": "init-fn",
+   "source": "0x92361209071c76e031133def9092d4920a9312f2",
+   "file": "contracts/WasabiShortPool.sol",
+   "line": 15,
+   "has": "function initialize(IAddressProvider _addressProvider) public initializer",
+   "says": "the contract is set up by a public initializer"
+  },
+  {
+   "id": "init-sets-owner",
+   "source": "0x92361209071c76e031133def9092d4920a9312f2",
+   "file": "contracts/BaseWasabiPool.sol",
+   "lines": [40, 48],
+   "has": "__Ownable_init(msg.sender);",
+   "says": "the initializer makes its caller the owner, the signer the pool checks"
+  },
+  {
+   "id": "transfer-owner",
+   "source": "0x92361209071c76e031133def9092d4920a9312f2",
+   "file": "@openzeppelin/contracts-upgradeable/access/OwnableUpgradeable.sol",
+   "lines": [102, 107],
+   "has": "function transferOwnership(address newOwner) public virtual onlyOwner",
+   "says": "the owner can replace itself as signer with transferOwnership"
+  },
+  {
+   "id": "init-slot-src",
+   "source": "0x92361209071c76e031133def9092d4920a9312f2",
+   "file": "@openzeppelin/contracts-upgradeable/proxy/utils/Initializable.sol",
+   "line": 77,
+   "has": "INITIALIZABLE_STORAGE = 0xf0c57e16840df040f15088dc2f81fe391c3923bec73e23a9662efc9c229c6a00",
+   "says": "Initializable keeps its version in the slot read as zero"
+  },
+  {
+   "id": "no-1271",
+   "bytecode": "0x92361209071c76e031133def9092d4920a9312f2",
+   "has": "0x1626ba7e",
+   "absent": true,
+   "says": "the runtime code has no ERC-1271 isValidSignature selector"
+  },
+  {
+   "id": "no-eth",
+   "call": "0xca11bde05977b3631167028862be2a173976ca11",
+   "fn": "getEthBalance(address)(uint256)",
+   "args": ["0x92361209071c76e031133def9092d4920a9312f2"],
+   "is": 0,
+   "says": "the address holds no ETH at the block"
+  },
+  {
+   "id": "not-proxy",
+   "storage": "0x92361209071c76e031133def9092d4920a9312f2",
+   "slot": "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc",
+   "is": "0x0000000000000000000000000000000000000000000000000000000000000000",
+   "says": "the EIP-1967 implementation slot is zero: this address is not a proxy"
+  },
+  {
+   "id": "proxy-impl",
+   "storage": "0x0fdc7b5ce282763d5372a44b01db65e14830d8ff",
+   "slot": "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc",
+   "is": "0x00000000000000000000000061d0df7c0978d04071c6f1e94beba96e075ebe12",
+   "says": "the known Wasabi pool proxy points at another implementation, not this address"
+  }
+ ]
+}

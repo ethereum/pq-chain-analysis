@@ -1,0 +1,78 @@
+{
+ "parts": [
+  {
+   "part": "disproof",
+   "holds": true,
+   "why": "At block 26438999 the address is an 18,903-byte WasabiShortPool implementation, not a proxy (EIP-1967 implementation, admin and beacon, EIP-1822 and ZeppelinOS slots zero; code is not an EIP-1167 clone), never initialized (Initializable slot zero, owner() and addressProvider() zero, 0 ETH), its only signature check is the inline ecrecover compared with owner() (BaseWasabiPool.sol lines 204-210) and the code has no ERC-1271 selector. initialize is open and only lets a caller start a fresh empty pool in this address's own storage (a stub addressProvider call succeeds). The study's runs table shows no proxy, copy, delegate or 7702 account running this code at the block, and the known Wasabi pool proxy 0x0fdc7b5ce282763d5372a44b01db65e14830d8ff runs 0x61d0df7c0978d04071c6f1e94beba96e075ebe12. Implementation code never used on its own: not affected here.",
+   "checks": [
+    "code", "impl-slot", "admin-slot", "beacon-slot", "eip1822-slot", "zeppelin-slot",
+    "init-slot", "owner-slot", "owner", "address-provider", "eth-balance", "no-1271",
+    "src-ecrecover", "src-init", "src-init-comment", "src-inherit", "src-init-sets",
+    "src-init-slot", "initialize-open", "proxy-known-impl"
+   ]
+  }
+ ],
+ "attempts": {
+  "recoveries-seen": {
+   "result": "does-not-apply",
+   "note": "The dossier for this row (added in review, no study leads) has empty scan, use and signers blocks: no scan.window, scan.recovered or replays. The row records 0 transactions in the 90 days to the block, and the address was never initialized (owner zero), so no real recovery is on record for this address."
+  },
+  "unnamed-call": {
+   "result": "tried-holds",
+   "note": "The dossier scan has no codes leads. The only ecrecover is the inline call at BaseWasabiPool.sol line 206, not a call to an unnamed target; the only delegate-call is UUPS upgradeToAndCall, which reverts UUPSUnauthorizedCallContext when called directly on this implementation.",
+   "checks": ["src-ecrecover", "upgrade-reverts", "src-uups-onlyproxy"]
+  },
+  "other-contract": {
+   "result": "does-not-apply",
+   "note": "The dossier's dependents list is empty, and the signature check is inline ecrecover in this contract (BaseWasabiPool.sol lines 204-210), not a call to another contract that checks signatures on its behalf."
+  },
+  "proxies": {
+   "result": "tried-holds",
+   "note": "The dossier's scan has no implementation_of (row added in review, no study leads), and review/data/runs.tsv lists proxies_here 0, copies_direct 0, copies_same_deployer 0, run_by_proxy 0, run_by_delegate 0 and run_by_7702 0 for this address. The known Wasabi pool proxy 0x0fdc7b5ce282763d5372a44b01db65e14830d8ff has implementation 0x61d0df7c0978d04071c6f1e94beba96e075ebe12 in its EIP-1967 slot at the block, not this address.",
+   "checks": ["proxy-known-impl"]
+  },
+  "disproof-read": {
+   "result": "tried-holds",
+   "note": "Re-read every deciding fact at block 26438999 through the gateway: 18,903 bytes of contract code, EIP-1967 implementation, admin and beacon slots zero, EIP-1822 and ZeppelinOS slots zero, Initializable slot zero, owner() and addressProvider() zero, ETH balance 0, no 0x1626ba7e in the bytecode, initialize succeeds against a stub addressProvider returning WETH, and the verified source lines say what the author cites. Every read matches the disproof and is at the pinned block.",
+   "checks": [
+    "code", "impl-slot", "admin-slot", "beacon-slot", "eip1822-slot", "zeppelin-slot",
+    "init-slot", "owner-slot", "owner", "address-provider", "eth-balance", "no-1271",
+    "src-ecrecover", "src-init", "src-init-comment", "src-inherit", "src-init-sets",
+    "src-init-slot", "initialize-open"
+   ]
+  },
+  "reopened": {
+   "result": "tried-holds",
+   "note": "The author already states initialize is open; a call only makes the caller owner of a fresh empty pool in this address's own storage (stub addressProvider call succeeds). No other path sets owner or addressProvider: transferOwnership and renounceOwnership revert OwnableUnauthorizedAccount with owner zero, __BaseWasabiPool_init reverts NotInitializing outside initialize, and upgradeToAndCall reverts UUPSUnauthorizedCallContext on this implementation. The address has no proxy or copy and holds 0 ETH, so no existing key holder or user is affected; the open initializer starts a new deployment with the caller's own keys, and the finding does not apply here.",
+   "checks": ["initialize-open", "transfer-reverts", "init-parent-reverts", "upgrade-reverts", "owner", "init-slot"]
+  }
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {"id": "code", "code": "0x92361209071c76e031133def9092d4920a9312f2", "is": "contract", "bytes": 18903, "says": "the address holds the 18,903-byte WasabiShortPool contract code"},
+  {"id": "impl-slot", "storage": "0x92361209071c76e031133def9092d4920a9312f2", "slot": "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc", "is": "0x0000000000000000000000000000000000000000000000000000000000000000", "says": "the EIP-1967 implementation slot is empty: not a proxy"},
+  {"id": "admin-slot", "storage": "0x92361209071c76e031133def9092d4920a9312f2", "slot": "0xb53127684a568b3173ae13b9f8a6016e243e63b6e8ee1178d6a717850b5d6103", "is": "0x0000000000000000000000000000000000000000000000000000000000000000", "says": "the EIP-1967 admin slot is empty"},
+  {"id": "beacon-slot", "storage": "0x92361209071c76e031133def9092d4920a9312f2", "slot": "0xa3f0ad74e5423aebfd80d3ef4346578335a9a72aeaee59ff6cb3582b35133d50", "is": "0x0000000000000000000000000000000000000000000000000000000000000000", "says": "the EIP-1967 beacon slot is empty"},
+  {"id": "eip1822-slot", "storage": "0x92361209071c76e031133def9092d4920a9312f2", "slot": "0xc5f16f0fcc639fa48a6947836d9850f504798523bf8c9a3a87d5876cf622bcf7", "is": "0x0000000000000000000000000000000000000000000000000000000000000000", "says": "the EIP-1822 PROXIABLE slot is empty"},
+  {"id": "zeppelin-slot", "storage": "0x92361209071c76e031133def9092d4920a9312f2", "slot": "0x7050c9e0f4ca769c69bd3a8ef740bc37934f8e2c036e5a723fd8ee048ed3f8c3", "is": "0x0000000000000000000000000000000000000000000000000000000000000000", "says": "the ZeppelinOS implementation slot is empty"},
+  {"id": "init-slot", "storage": "0x92361209071c76e031133def9092d4920a9312f2", "slot": "0xf0c57e16840df040f15088dc2f81fe391c3923bec73e23a9662efc9c229c6a00", "is": 0, "says": "the OpenZeppelin 5 Initializable version slot is zero: the contract was never initialized"},
+  {"id": "owner-slot", "storage": "0x92361209071c76e031133def9092d4920a9312f2", "slot": "0x9016d09d72d40fdae2fd8ceac6b6234c7706214fd39c1cd1e609a0528c199300", "is": "0x0000000000000000000000000000000000000000000000000000000000000000", "says": "the Ownable storage slot is empty: no owner is stored"},
+  {"id": "owner", "call": "0x92361209071c76e031133def9092d4920a9312f2", "fn": "owner()(address)", "is": "0x0000000000000000000000000000000000000000", "says": "owner() returns the zero address: no signer key is set"},
+  {"id": "address-provider", "call": "0x92361209071c76e031133def9092d4920a9312f2", "fn": "addressProvider()(address)", "is": "0x0000000000000000000000000000000000000000", "says": "addressProvider() returns the zero address: never configured"},
+  {"id": "eth-balance", "call": "0xcA11bde05977b3631167028862bE2a173976CA11", "fn": "getEthBalance(address)(uint256)", "args": ["0x92361209071c76e031133def9092d4920a9312f2"], "is": 0, "says": "the address holds no ETH at the block"},
+  {"id": "no-1271", "bytecode": "0x92361209071c76e031133def9092d4920a9312f2", "has": "0x1626ba7e", "absent": true, "says": "the ERC-1271 isValidSignature selector is absent from the code"},
+  {"id": "src-ecrecover", "source": "0x92361209071c76e031133def9092d4920a9312f2", "file": "contracts/BaseWasabiPool.sol", "lines": [204, 210], "has": "address signer = ecrecover(typedDataHash, _signature.v, _signature.r, _signature.s); if (owner() != signer)", "says": "the only signature check recovers with ecrecover and requires the signer to equal owner()"},
+  {"id": "src-init", "source": "0x92361209071c76e031133def9092d4920a9312f2", "file": "contracts/WasabiShortPool.sol", "line": 15, "has": "function initialize(IAddressProvider _addressProvider) public initializer", "says": "the contract is set up by a public initializer"},
+  {"id": "src-init-comment", "source": "0x92361209071c76e031133def9092d4920a9312f2", "file": "contracts/WasabiShortPool.sol", "line": 13, "has": "/// @dev initializer for proxy", "says": "the source documents initialize as the initializer for a proxy"},
+  {"id": "src-inherit", "source": "0x92361209071c76e031133def9092d4920a9312f2", "file": "contracts/BaseWasabiPool.sol", "line": 18, "has": "abstract contract BaseWasabiPool is IWasabiPerps, UUPSUpgradeable, OwnableUpgradeable, ReentrancyGuardUpgradeable, EIP712Upgradeable {", "says": "the implementation is built on the OpenZeppelin upgradeable base contracts"},
+  {"id": "src-init-sets", "source": "0x92361209071c76e031133def9092d4920a9312f2", "file": "contracts/BaseWasabiPool.sol", "lines": [40, 48], "has": "__Ownable_init(msg.sender);", "says": "initialization sets the owner to the caller"},
+  {"id": "src-init-slot", "source": "0x92361209071c76e031133def9092d4920a9312f2", "file": "@openzeppelin/contracts-upgradeable/proxy/utils/Initializable.sol", "line": 77, "has": "bytes32 private constant INITIALIZABLE_STORAGE = 0xf0c57e16840df040f15088dc2f81fe391c3923bec73e23a9662efc9c229c6a00;", "says": "Initializable keeps its version in the slot read above"},
+  {"id": "src-uups-onlyproxy", "source": "0x92361209071c76e031133def9092d4920a9312f2", "file": "@openzeppelin/contracts-upgradeable/proxy/utils/UUPSUpgradeable.sol", "line": 92, "has": "function upgradeToAndCall(address newImplementation, bytes memory data) public payable virtual onlyProxy {", "says": "upgradeToAndCall is gated by onlyProxy and cannot upgrade this implementation directly"},
+  {"id": "initialize-open", "call": "0x92361209071c76e031133def9092d4920a9312f2", "data": "0xc4d66de8000000000000000000000000000000000000000000000000000000000000beef", "from": "0x0000000000000000000000000000000000000001", "is": "0x", "override": {"0x000000000000000000000000000000000000beef": {"code": "0x73c02aaa39b223fe8d0a0e5c4f27ead9083c756cc260005260206000f3"}}, "says": "initialize is still open: a call from an arbitrary sender with a stub address provider succeeds"},
+  {"id": "transfer-reverts", "call": "0x92361209071c76e031133def9092d4920a9312f2", "fn": "transferOwnership(address)", "args": ["0x0000000000000000000000000000000000000002"], "from": "0x0000000000000000000000000000000000000002", "reverts_with": "0x118cdaa7", "says": "transferOwnership cannot be called with owner zero"},
+  {"id": "init-parent-reverts", "call": "0x92361209071c76e031133def9092d4920a9312f2", "fn": "__BaseWasabiPool_init(bool,address)", "args": [false, "0x0000000000000000000000000000000000000001"], "from": "0x0000000000000000000000000000000000000002", "reverts_with": "0xd7e6bcf8", "says": "the parent initializer cannot be called directly outside initialize"},
+  {"id": "upgrade-reverts", "call": "0x92361209071c76e031133def9092d4920a9312f2", "fn": "upgradeToAndCall(address,bytes)", "args": ["0x0000000000000000000000000000000000000001", "0x"], "from": "0x0000000000000000000000000000000000000002", "reverts_with": "0xe07c8dba", "says": "upgradeToAndCall reverts when called directly on the implementation"},
+  {"id": "proxy-known-impl", "storage": "0x0fdc7b5ce282763d5372a44b01db65e14830d8ff", "slot": "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc", "is": "0x00000000000000000000000061d0df7c0978d04071c6f1e94beba96e075ebe12", "says": "the known Wasabi pool proxy runs another implementation, not this address"}
+ ]
+}

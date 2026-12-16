@@ -1,0 +1,104 @@
+[
+ {
+  "id": "code",
+  "says": "the address holds 18,903 bytes of WasabiShortPool contract code",
+  "status": "ok",
+  "found": "contract, 18,903 bytes"
+ },
+ {
+  "id": "owner-zero",
+  "says": "owner() is the zero address at the block",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000"
+ },
+ {
+  "id": "owner-slot",
+  "says": "the Ownable storage slot is zero: no owner is stored",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "init-slot",
+  "says": "the OpenZeppelin 5 Initializable version is zero: never initialized",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "address-provider",
+  "says": "addressProvider() is the zero address at the block",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000"
+ },
+ {
+  "id": "init-open",
+  "says": "initialize(address) succeeds from an arbitrary sender with a mock address provider",
+  "status": "ok",
+  "found": "0x"
+ },
+ {
+  "id": "no-eth",
+  "says": "the address holds 0 ETH at the block",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "not-proxy",
+  "says": "the EIP-1967 implementation slot is empty: not a proxy",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "no-1271",
+  "says": "the ERC-1271 isValidSignature selector is absent from the code",
+  "status": "ok",
+  "found": "absent in 18,903 bytes"
+ },
+ {
+  "id": "proxy-impl",
+  "says": "the known Wasabi pool proxy points at implementation 0x61d0df7c, not this address",
+  "status": "ok",
+  "found": "0x00000000000000000000000061d0df7c0978d04071c6f1e94beba96e075ebe12"
+ },
+ {
+  "id": "recover-source",
+  "says": "the signature check recovers with ecrecover and requires it to equal owner()",
+  "status": "ok",
+  "found": "contracts/BaseWasabiPool.sol lines 204-210: function _validateSignature(bytes32 _structHash, IWasabiPerps.Signature calldata _signature) internal view { bytes32 typ"
+ },
+ {
+  "id": "sig-internal",
+  "says": "the signature check is an internal function, not an external validator",
+  "status": "ok",
+  "found": "contracts/BaseWasabiPool.sol lines 204-204: function _validateSignature(bytes32 _structHash, IWasabiPerps.Signature calldata _signature) internal view {"
+ },
+ {
+  "id": "init-fn",
+  "says": "the contract is set up by a public initializer",
+  "status": "ok",
+  "found": "contracts/WasabiShortPool.sol lines 15-15: function initialize(IAddressProvider _addressProvider) public initializer {"
+ },
+ {
+  "id": "init-sets",
+  "says": "initialization sets the owner to the caller",
+  "status": "ok",
+  "found": "contracts/BaseWasabiPool.sol lines 41-41: __Ownable_init(msg.sender);"
+ },
+ {
+  "id": "uups",
+  "says": "the contract is UUPS-upgradeable implementation code",
+  "status": "ok",
+  "found": "contracts/BaseWasabiPool.sol lines 18-18: abstract contract BaseWasabiPool is IWasabiPerps, UUPSUpgradeable, OwnableUpgradeable, ReentrancyGuardUpgradeable, EIP71"
+ },
+ {
+  "id": "init-for-proxy",
+  "says": "the source documents initialize as the initializer for a proxy",
+  "status": "ok",
+  "found": "contracts/WasabiShortPool.sol lines 13-13: /// @dev initializer for proxy"
+ },
+ {
+  "id": "upgrade-reverts",
+  "says": "upgradeToAndCall reverts on the implementation itself (onlyProxy)",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted', 'data': '0xe07c8dba'})"
+ }
+]
