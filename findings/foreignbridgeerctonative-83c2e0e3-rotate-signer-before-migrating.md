@@ -210,7 +210,28 @@ sources:
   rating: LOW
   pattern: PQ-17
 reviews:
-- who: "skylenet:T-01a27b38-4910-70d0-b5e6-5c055c5838f0, DeepSeek"
+- who: r-83c2e0e3, the row's refuter
+  date: 2026-12-16
+  by: ai-assisted
+  verdict: refuted
+  note: 'disagree: disproof: the signed path is dormant, not closed: initialize is callable by anyone at block 26,438,999
+    and sets the validator contract and owner, after which executeSignatures checks ECDSA validator signatures;
+    the card should be an INFORMATIONAL PQ-17 migration notice stating the uninitialized state, not a removal. (the
+    card was edited after this answer)'
+- who: reader-129, the reader who settled the row (also its author)
+  date: 2026-12-16
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 'kept: ForeignBridgeErcToNative 0x83c2e0e3: the author read it as not affected (uninitialized, validator
+    contract zero, executeSignatures reverts) and the refuter objected: initialize is callable by anyone while uninitialized
+    (onlyRelevantSender passes with no upgradeabilityOwner function, ForeignBridgeErcToNative.sol lines 364-370,
+    1219-1230) and sets the validator contract and owner (1243, 1254-1256), so the signed path is dormant, not closed.
+    Reader rewrote the draft as a PQ-17 INFORMATIONAL dormant notice (candidate, source): executeSignatures (line
+    744) checks each ecrecover signature (244) against the validator contract''s isValidator (245). No proxy or
+    copy runs this code; 0 calls in 90 days; no ETH. Refuter answer kept as refute-before-edit.json; card check
+    accepted.'
+- who: "reader-129"
   date: 2026-12-16
   by: ai-assisted
   verdict: confirmed

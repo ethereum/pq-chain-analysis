@@ -176,7 +176,24 @@ sources:
   rating: LOW
   pattern: PQ-17
 reviews:
-- who: "skylenet:T-01a27b38-4910-70d0-b5e6-5c055c5838f0, DeepSeek"
+- who: r-82ef9429, the row's refuter
+  date: 2026-12-16
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection
+- who: reader-129, the reader who settled the row
+  date: 2026-12-16
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 'moved: SignatureController 0x82ef9429: moved from rotate-signer-before-migrating to signed-shortcut-lost
+    (PQ-19, INFORMATIONAL, candidate, source). It stores no signer to rotate: _validate (SignatureController.sol
+    lines 1325-1338) recovers the signer with ECDSA and requires Registry.isApprovedOrOwner (lines 1329-1335, 845-849),
+    and the Registry 0xd1e5b0ff (.crypto) lists this contract as a controller. Every relayed action has a direct
+    Registry counterpart (transferFrom 789-794, burn 962-966, mintChild 1141-1143, resolveTo 1226-1228), so nothing
+    locks; a signer account taking real code loses only the relay. No ERC-1271 selectors. Refuter agreed; card check
+    accepted.'
+- who: "reader-129"
   date: 2026-12-16
   by: ai-assisted
   verdict: confirmed

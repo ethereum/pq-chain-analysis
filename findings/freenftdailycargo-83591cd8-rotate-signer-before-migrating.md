@@ -319,7 +319,25 @@ sources:
   rating: LOW
   pattern: PQ-17
 reviews:
-- who: "skylenet:T-01a27b38-4910-70d0-b5e6-5c055c5838f0, DeepSeek"
+- who: r-83591cd8, the row's refuter
+  date: 2026-12-16
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection (the card was edited after this answer)
+- who: reader-129, the reader who settled the row (also its author)
+  date: 2026-12-16
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 'kept: Daily Cargo proxy 0x83591cd8 (implementation 0x8af8ebfa): author and refuter read it as not affected
+    because it was never initialized (owner, name, symbol and signer zero, no tokens, no ETH), but under the lead''s
+    2026-12-15 ruling an uninitialized proxy anyone can set up is a dormant notice, not a removal: it is the address
+    users call and its path is not closed for good. Reader rewrote the draft as PQ-17 INFORMATIONAL (candidate,
+    source): initialize() is public (DailyCargo.sol line 44) and sets the caller as owner, setSignerAddress (line
+    502) is owner-only, and getDailyCargo (line 147) requires an ECDSA recovery equal to signerAddress (line 226)
+    with OpenZeppelin recover reverting on zero, so once set up a signer account taking real code stops claims until
+    the owner sets a new signer. Refuter answer kept as refute-before-edit.json; card check accepted.'
+- who: "reader-129"
   date: 2026-12-16
   by: ai-assisted
   verdict: confirmed

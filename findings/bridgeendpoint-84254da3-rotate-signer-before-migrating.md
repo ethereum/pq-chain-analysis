@@ -600,7 +600,29 @@ sources:
   rating: LOW
   pattern: PQ-17
 reviews:
-- who: "skylenet:T-01a27b38-4910-70d0-b5e6-5c055c5838f0, DeepSeek"
+- who: r-84254da3, the row's refuter
+  date: 2026-12-16
+  by: ai-assisted
+  verdict: refuted
+  note: 'disagree: what-2: ''an EIP-7702 delegation does'' says an EIP-7702 delegation stops counting; under EIP-8151
+    a 7702 delegation still recovers and keeps working, so the card should say ''an EIP-7702 delegation keeps working''.;
+    what-3 and justification: the signed path is dormant at the block, not live: the registry''s multisig owner
+    has not approved this endpoint (isApproved(0x8425...)=false; only 0xB1c3... holds APPROVED_ROLE), so transferToUnwrap
+    reverts ALX#400 at registry.setOrderValidatedBy; ''The path fai (the card was edited after this answer)'
+- who: reader-129, the reader who settled the row (also its author)
+  date: 2026-12-16
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 'kept: BridgeEndpoint 0x84254da3: transferToUnwrap (BridgeEndpoint.sol lines 191-205) calls _validateOrder
+    (308-337), requiring registry.requiredValidators() proofs (4) whose signers hold VALIDATOR_ROLE (324-327) and
+    equal ECDSA.recover(orderHash, signature) (328-332); the registry owner, a 3-of-6 multisig 0x65df..., can grantValidators/revokeValidators/setRequiredValidators
+    (BridgeRegistry.sol lines 161-171, 97-107). PQ-17 INFORMATIONAL dormant notice (candidate, source). Corrections
+    after the refuter: the 7702 sentence now says a delegation still works; the card states the path is dormant
+    at the block (the multisig owner has not approved the endpoint: isApproved false, only 0xB1c3... holds APPROVED_ROLE,
+    so setOrderValidatedBy reverts ALX#400; the owner can grant APPROVED_ROLE to restart it); evidence-2 and action
+    now say the owner must approve the endpoint. Refuter answer kept as refute-before-edit.json; card check accepted.'
+- who: "reader-129"
   date: 2026-12-16
   by: ai-assisted
   verdict: confirmed

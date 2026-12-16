@@ -197,7 +197,23 @@ sources:
   rating: LOW
   pattern: PQ-17
 reviews:
-- who: "skylenet:T-01a27b38-4910-70d0-b5e6-5c055c5838f0, DeepSeek"
+- who: r-83960386, the row's refuter
+  date: 2026-12-16
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection
+- who: reader-129, the reader who settled the row
+  date: 2026-12-16
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 'kept: MagicFarmStaking proxy 0x83960386 (implementation 0xba06e621): stakeSig (MagicFarmStaking.sol lines
+    2658-2674) requires verifySignature (lines 2893-2906), which recovers the signer with ECDSA and compares it
+    with owner() (line 2905); the owner 0xd1f016cd is a codeless EOA (nonce 24) that can call onlyOwner transferOwnership
+    (lines 622-634) to replace the key. PQ-17 INFORMATIONAL migration notice (candidate, source): breaks only if
+    the owner account takes real code; direct stake and unstake need no signature. The farm counts six participants
+    and holds MNRY. Refuter agreed; card check accepted.'
+- who: "reader-129"
   date: 2026-12-16
   by: ai-assisted
   verdict: confirmed
