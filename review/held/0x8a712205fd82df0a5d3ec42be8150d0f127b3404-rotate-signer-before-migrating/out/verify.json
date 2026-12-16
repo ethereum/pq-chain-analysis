@@ -1,0 +1,11 @@
+{
+ "verdict": "accept",
+ "class": "",
+ "reason": "Every claim holds: mintProducts recovers the batch signature with ECDSA and requires makers[signer]; at the block totalSupply is 0 so line 173 divides by zero and mintProducts reverts; deposit is open; enableVaults/enableMakers/disableMakers are onlyOwner and the live owner with a 7702 delegation can call them; no ERC-1271 path; checks all re-ran green at block 26,438,999. Candidate PQ-17 dormant notice with the maker list as an open question.",
+ "notes": [
+  "Reader corrected the card after the refuter: the mint path is dormant (totalSupply 0, division by zero), and the enabled maker keys remain an open question."
+ ],
+ "claims": "10681d69c90cbafd5d0a091604476268223b2defab32fe674420069b53f1f108",
+ "model": "another model, from --prepare",
+ "at": "2026-12-16T11:11:24Z"
+}

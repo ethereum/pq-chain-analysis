@@ -1,0 +1,371 @@
+{
+ "cold_read": {
+  "what_is_wrong": "The automator's mintProducts trusts a maker key stored in its makers mapping; if a maker account takes real code, its signature stops recovering and minting reverts.",
+  "how_bad": "INFORMATIONAL migration notice: the owner can replace the maker key with enableMakers and disableMakers, and the automator holds no shares, crvUSD or scrvUSD.",
+  "whose_money": "The card says the automator holds no shares, crvUSD or scrvUSD and $0; no users' or operator's funds are at stake here.",
+  "what_can_the_team_do": "Enable a replacement maker key and disable the old one with enableMakers and disableMakers before the maker's account takes real code."
+ },
+ "parts": [
+  {
+   "part": "what-1",
+   "holds": false,
+   "why": "At the block totalSupply() is 0 and mintProducts divides by totalSupply at line 173; a state-override call with a maker enabled and a valid signature reverts with division by zero (Panic 0x12), so the automator does not mint products when a signature recovers to an enabled maker. The card should state that minting reverts today (dormant), not that the automator mints products.",
+   "checks": ["divzero", "supply", "divzero-src"]
+  },
+  {
+   "part": "what-2",
+   "holds": true,
+   "why": "Under EIP-8151 an account with real code recovers no address; OpenZeppelin tryRecover returns address(0), makers(0) is false and require(makers[signer]) reverts; a 7702 delegation still recovers. Minting also already reverts today because totalSupply is zero.",
+   "checks": ["ozzero", "makers0", "recover"]
+  },
+  {
+   "part": "what-3",
+   "holds": true,
+   "why": "The owner 0xCc19... is live (7702 delegation, nonce 2593) and eth_calls from it to enableMakers and disableMakers succeed; totalSupply, totalCollateral, crvUSD and scrvUSD balances are 0. The sentence states the empty balances but not that minting reverts today.",
+   "checks": ["owner", "owner-code", "owner-nonce", "owner-enable", "owner-disable", "supply", "collateral", "crvusd", "scrvusd"]
+  },
+  {
+   "part": "evidence-1",
+   "holds": true,
+   "why": "CrvUSDAutomator.sol line 168 XORs hashes of each maker and makerSignature; lines 171-172 recover the batch signature with OpenZeppelin ECDSA.tryRecover and require the recovered address in makers.",
+   "checks": ["digest", "recover"]
+  },
+  {
+   "part": "evidence-2",
+   "holds": true,
+   "why": "enableMakers and disableMakers (lines 246-258) are onlyOwner and set makers entries true/false; Ownable line 51 compares owner() with _msgSender(); the owner is 0xCc19... with delegation code and nonce 2593; calls from it succeed and a non-owner call reverts.",
+   "checks": ["enable-src", "disable-src", "onlyowner-src", "owner", "owner-code", "owner-nonce", "owner-enable", "owner-disable", "nonowner-enable"]
+  },
+  {
+   "part": "evidence-3",
+   "holds": true,
+   "why": "At the block totalSupply() is 0, crvUSD balanceOf is 0 and scrvUSD balanceOf is 0 for the automator.",
+   "checks": ["supply", "crvusd", "scrvusd"]
+  },
+  {
+   "part": "title",
+   "holds": true,
+   "why": "The conditional is right: under EIP-8151 a maker account with real code recovers nothing and mintProducts reverts; the title is 67 characters and names the contract and the effect.",
+   "checks": ["ozzero", "makers0", "recover"]
+  },
+  {
+   "part": "justification",
+   "holds": false,
+   "why": "'Works until a maker moves its account to real code' is false at the block: totalSupply is 0 and mintProducts divides by it at line 173, so every call reverts with division by zero even with an enabled maker. The card should say the path is dormant now and how it can be reopened, then a maker with real code breaks it.",
+   "checks": ["divzero", "supply", "divzero-src"]
+  },
+  {
+   "part": "severity",
+   "holds": true,
+   "why": "Pattern PQ-17 is a migration notice and always INFORMATIONAL; the card rates it INFORMATIONAL, which fits the pattern's category.",
+   "checks": []
+  },
+  {
+   "part": "pattern",
+   "holds": true,
+   "why": "The recovered address is compared with the stored makers mapping (lines 171-172), which onlyOwner enableMakers and disableMakers replace; no direct mint path and no ERC-1271 path, so PQ-17.",
+   "checks": ["recover", "enable-src", "no1271"]
+  },
+  {
+   "part": "action",
+   "holds": true,
+   "why": "enableMakers and disableMakers are onlyOwner and eth_calls from the live owner 0xCc19... succeed, so the owner can enable a replacement maker key and disable the old one; the action starts with a verb.",
+   "checks": ["owner-enable", "owner-disable", "owner-nonce", "owner-code", "enable-src", "disable-src"]
+  }
+ ],
+ "attempts": {
+  "erc1271": {
+   "result": "tried-holds",
+   "note": "No ERC-1271 path: both isValidSignature selectors are absent from the runtime code and the only check is OpenZeppelin ECDSA.tryRecover over ecrecover; a signer with code is never asked another way.",
+   "checks": ["no1271", "no1271-legacy", "recover"]
+  },
+  "unused-implementation": {
+   "result": "does-not-apply",
+   "note": "The address is not implementation code behind proxies or clones: the dossier facts show proxy_of null, no EIP-1967/1822/beacon slots and no delegatecall/upgrade selector; the owner's transaction 0x4792...9e22 created it directly and it has owner set.",
+   "checks": ["creation"]
+  },
+  "key-state": {
+   "result": "could-not-check",
+   "note": "The card names no maker address and the makers mapping cannot be enumerated through the gateway (no wide log scan); whether any maker is enabled at the block, or whether an enabled maker has code, was not checked. It would need the maker keys or a MakersEnabled log scan.",
+   "checks": []
+  },
+  "setter": {
+   "result": "tried-holds",
+   "note": "enableMakers and disableMakers are onlyOwner (lines 246-258) and the live owner 0xCc19... can call both: an eth_call from the owner returns success while a call from a non-owner reverts Ownable.",
+   "checks": ["enable-src", "disable-src", "onlyowner-src", "owner-enable", "owner-disable", "nonowner-enable"]
+  },
+  "path-closed": {
+   "result": "tried-holds",
+   "note": "The path is dormant but not closed for good: the live owner can call enableMakers and enableVaults (eth_calls succeed) and anyone can call deposit (line 108) to create shares, so the guards can be reopened.",
+   "checks": ["owner-enable", "deposit-open", "enable-vaults", "owner-code", "owner-nonce"]
+  },
+  "direct-path": {
+   "result": "tried-holds",
+   "note": "No direct path mints products without the signature: mintProducts is the only function that calls IVault.mint and it requires the recovered signer in makers; burnProducts, deposit, withdraw and claimRedemptions do not mint products.",
+   "checks": ["mintcall", "recover"]
+  },
+  "rechecked-later": {
+   "result": "does-not-apply",
+   "note": "The outer batch signature is recovered and checked inside the same mintProducts call that uses it (lines 171-172); it is not a signature another party holds and the contract rechecks later, so this is a notice, not PQ-15.",
+   "checks": ["recover"]
+  },
+  "taken-back": {
+   "result": "does-not-apply",
+   "note": "This is a migration notice, not a rated PQ-15 signature finding; no other party holds a signature checked later and no take-back question applies.",
+   "checks": []
+  },
+  "wrong-code": {
+   "result": "tried-holds",
+   "note": "The address runs the verified CrvUSDAutomator source (contract, 14,471 bytes, no proxy) whose lines 168-172 contain the digest and ECDSA maker check the card describes, and the enableMakers selector is in the bytecode.",
+   "checks": ["code", "recover", "enable-src"]
+  },
+  "value-whose": {
+   "result": "tried-holds",
+   "note": "The card states $0 and no whose; totalSupply, totalCollateral, crvUSD and scrvUSD balances and the ETH balance are all 0 at the block, so there is no value whose ownership the card misstates.",
+   "checks": ["supply", "collateral", "crvusd", "scrvusd", "eth0"]
+  },
+  "children": {
+   "result": "does-not-apply",
+   "note": "The signature check the card describes is in this contract's own mintProducts (lines 168-172), not in a deployed or called contract; the vault call does not perform the outer maker check.",
+   "checks": ["recover"]
+  },
+  "gas": {
+   "result": "does-not-apply",
+   "note": "This is not a fixed-gas finding: the only recovery is OpenZeppelin ECDSA.tryRecover's Solidity ecrecover builtin (ECDSA.sol line 139) with no gas stipend, so the change's gas increase does not make a call fail by itself.",
+   "checks": ["ozzero"]
+  },
+  "breaks-by-itself": {
+   "result": "does-not-apply",
+   "note": "No replay is in the dossier (scan is empty) and no fixed or tight gas amount exists; moreover mintProducts already reverts at the block with division by zero because totalSupply is 0, so EIP-8151 alone adds no new failure.",
+   "checks": ["divzero", "supply", "ozzero"]
+  }
+ },
+ "verdict": "disagree",
+ "objections": [
+  "what-1: minting is dormant at the block, not live: totalSupply() is 0 and mintProducts divides by totalSupply at line 173, so every call reverts with division by zero (Panic 0x12) even with an enabled maker and a valid signature; the card should say minting reverts today and that a deposit (open to anyone) creates shares and the live owner can enable vaults and makers.",
+  "justification: 'Works until a maker moves its account to real code' is false at the block for the same reason; the card should say the path is dormant now and can be reopened, then a maker with real code breaks it.",
+  "key-state: the card names no maker address and the makers mapping could not be enumerated through the gateway; whether any maker is enabled (or has code) at the block is open."
+ ],
+ "checks": [
+  {
+   "id": "supply",
+   "call": "0x8a712205fd82df0a5d3ec42be8150d0f127b3404",
+   "fn": "totalSupply()(uint256)",
+   "is": 0,
+   "says": "the automator has no shares outstanding at the block"
+  },
+  {
+   "id": "collateral",
+   "call": "0x8a712205fd82df0a5d3ec42be8150d0f127b3404",
+   "fn": "totalCollateral()(uint256)",
+   "is": 0,
+   "says": "totalCollateral is zero at the block"
+  },
+  {
+   "id": "crvusd",
+   "call": "0xf939e0a03fb07f59a73314e73794be0e57ac1b4e",
+   "fn": "balanceOf(address)(uint256)",
+   "args": ["0x8a712205fd82df0a5d3ec42be8150d0f127b3404"],
+   "is": 0,
+   "says": "the automator holds no crvUSD at the block"
+  },
+  {
+   "id": "scrvusd",
+   "call": "0x0655977feb2f289a4ab78af67bab0d17aab84367",
+   "fn": "balanceOf(address)(uint256)",
+   "args": ["0x8a712205fd82df0a5d3ec42be8150d0f127b3404"],
+   "is": 0,
+   "says": "the automator holds no scrvUSD at the block"
+  },
+  {
+   "id": "eth0",
+   "call": "0xca11bde05977b3631167028862be2a173976ca11",
+   "fn": "getEthBalance(address)(uint256)",
+   "args": ["0x8a712205fd82df0a5d3ec42be8150d0f127b3404"],
+   "is": 0,
+   "says": "the automator holds no ETH at the block"
+  },
+  {
+   "id": "divzero",
+   "call": "0x8a712205fd82df0a5d3ec42be8150d0f127b3404",
+   "data": "0x1149ac030000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000041e82ed51b2b3964a6779171ee6589b1b2f5b5ebb77c1555626205d4619cb8df271a3f5c43f6b0ea3c76d852252d8a19539aa3ca2cb9fb66af3ac4dee7e846b4321c00000000000000000000000000000000000000000000000000000000000000",
+   "override": {
+    "0x8a712205fd82df0a5d3ec42be8150d0f127b3404": {
+     "stateDiff": {
+      "0x97de1e47b72f3681cfabddddef3e13a8b59ce5dd6ae1a2ee4cb8c1c9f590855c": "0x0000000000000000000000000000000000000000000000000000000000000001"
+     }
+    }
+   },
+   "reverts_with": "0x4e487b71",
+   "says": "with a maker enabled by state override and a valid batch signature, mintProducts still reverts division by zero at the block"
+  },
+  {
+   "id": "divzero-src",
+   "source": "0x8a712205fd82df0a5d3ec42be8150d0f127b3404",
+   "file": "contracts/vaults/CrvUSDAutomator.sol",
+   "line": 173,
+   "has": "totalPendingRedemptions * totalCollateral / totalSupply()",
+   "says": "mintProducts divides by totalSupply at line 173, which reverts when totalSupply is zero"
+  },
+  {
+   "id": "deposit-open",
+   "source": "0x8a712205fd82df0a5d3ec42be8150d0f127b3404",
+   "file": "contracts/vaults/CrvUSDAutomator.sol",
+   "line": 108,
+   "has": "function deposit(uint256 amount) external nonReentrant",
+   "says": "deposit is open to any caller and creates shares"
+  },
+  {
+   "id": "recover",
+   "source": "0x8a712205fd82df0a5d3ec42be8150d0f127b3404",
+   "file": "contracts/vaults/CrvUSDAutomator.sol",
+   "lines": [171, 172],
+   "has": "(address signer, ) = signatures.toEthSignedMessageHash().tryRecover(signature); require(makers[signer], \"Automator: invalid maker\");",
+   "says": "the batch signature is recovered with ECDSA and the recovered address must be an enabled maker"
+  },
+  {
+   "id": "digest",
+   "source": "0x8a712205fd82df0a5d3ec42be8150d0f127b3404",
+   "file": "contracts/vaults/CrvUSDAutomator.sol",
+   "line": 168,
+   "has": "signatures = signatures ^ keccak256(abi.encodePacked(products[i].mintParams.maker, products[i].mintParams.makerSignature));",
+   "says": "the signed digest is the XOR of each product's maker and maker signature hashes"
+  },
+  {
+   "id": "mintcall",
+   "source": "0x8a712205fd82df0a5d3ec42be8150d0f127b3404",
+   "file": "contracts/vaults/CrvUSDAutomator.sol",
+   "lines": [161, 165],
+   "has": "IVault(products[i].vault).mint(",
+   "says": "mintProducts calls mint on each product's vault"
+  },
+  {
+   "id": "vault",
+   "source": "0x8a712205fd82df0a5d3ec42be8150d0f127b3404",
+   "file": "contracts/vaults/CrvUSDAutomator.sol",
+   "line": 160,
+   "has": "require(vaults[products[i].vault], \"Automator: invalid vault\");",
+   "says": "every product's vault must be owner-enabled"
+  },
+  {
+   "id": "ozzero",
+   "source": "0x8a712205fd82df0a5d3ec42be8150d0f127b3404",
+   "file": "@openzeppelin/contracts/utils/cryptography/ECDSA.sol",
+   "lines": [139, 142],
+   "has": "address signer = ecrecover(hash, v, r, s); if (signer == address(0)) { return (address(0), RecoverError.InvalidSignature); }",
+   "says": "a recovery that returns nothing gives the zero address in OpenZeppelin ECDSA"
+  },
+  {
+   "id": "makers0",
+   "call": "0x8a712205fd82df0a5d3ec42be8150d0f127b3404",
+   "fn": "makers(address)(bool)",
+   "args": ["0x0000000000000000000000000000000000000000"],
+   "is": false,
+   "says": "the zero address is not an enabled maker at the block"
+  },
+  {
+   "id": "no1271",
+   "selector": "0x8a712205fd82df0a5d3ec42be8150d0f127b3404",
+   "fn": "isValidSignature(bytes32,bytes)",
+   "absent": true,
+   "says": "the ERC-1271 isValidSignature selector is absent from the runtime code"
+  },
+  {
+   "id": "no1271-legacy",
+   "selector": "0x8a712205fd82df0a5d3ec42be8150d0f127b3404",
+   "fn": "isValidSignature(bytes,bytes)",
+   "absent": true,
+   "says": "the legacy ERC-1271 isValidSignature selector is absent from the runtime code"
+  },
+  {
+   "id": "enable-src",
+   "source": "0x8a712205fd82df0a5d3ec42be8150d0f127b3404",
+   "file": "contracts/vaults/CrvUSDAutomator.sol",
+   "lines": [246, 251],
+   "has": "function enableMakers(address[] calldata makers_) external onlyOwner",
+   "says": "enableMakers is owner-only and adds maker keys"
+  },
+  {
+   "id": "disable-src",
+   "source": "0x8a712205fd82df0a5d3ec42be8150d0f127b3404",
+   "file": "contracts/vaults/CrvUSDAutomator.sol",
+   "lines": [253, 258],
+   "has": "function disableMakers(address[] calldata makers_) external onlyOwner",
+   "says": "disableMakers is owner-only and removes maker keys"
+  },
+  {
+   "id": "enable-vaults",
+   "source": "0x8a712205fd82df0a5d3ec42be8150d0f127b3404",
+   "file": "contracts/vaults/CrvUSDAutomator.sol",
+   "lines": [230, 236],
+   "has": "function enableVaults(address[] calldata vaults_) external onlyOwner",
+   "says": "enableVaults is owner-only and enables product vaults"
+  },
+  {
+   "id": "onlyowner-src",
+   "source": "0x8a712205fd82df0a5d3ec42be8150d0f127b3404",
+   "file": "@openzeppelin/contracts/access/Ownable.sol",
+   "line": 51,
+   "has": "require(owner() == _msgSender(), \"Ownable: caller is not the owner\");",
+   "says": "only the owner passes the onlyOwner check"
+  },
+  {
+   "id": "owner",
+   "call": "0x8a712205fd82df0a5d3ec42be8150d0f127b3404",
+   "fn": "owner()(address)",
+   "is": "0xcc19e60c86c396929e76a6a488848c9596de22bd",
+   "says": "the owner at the block is 0xCc19...22bd"
+  },
+  {
+   "id": "owner-code",
+   "code": "0xcc19e60c86c396929e76a6a488848c9596de22bd",
+   "is": "delegation",
+   "bytes": 23,
+   "target": "0x63c0c19a282a1b52b07dd5a65b58948a07dae32b",
+   "says": "the owner holds an EIP-7702 delegation, not real code"
+  },
+  {
+   "id": "owner-nonce",
+   "nonce": "0xcc19e60c86c396929e76a6a488848c9596de22bd",
+   "is": 2593,
+   "says": "the owner has nonce 2593 at the block"
+  },
+  {
+   "id": "owner-enable",
+   "call": "0x8a712205fd82df0a5d3ec42be8150d0f127b3404",
+   "data": "0x7222d0b200000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000dead",
+   "from": "0xcc19e60c86c396929e76a6a488848c9596de22bd",
+   "is": "0x",
+   "says": "an enableMakers call from the owner succeeds at the block"
+  },
+  {
+   "id": "owner-disable",
+   "call": "0x8a712205fd82df0a5d3ec42be8150d0f127b3404",
+   "data": "0xd8d462f900000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000dead",
+   "from": "0xcc19e60c86c396929e76a6a488848c9596de22bd",
+   "is": "0x",
+   "says": "a disableMakers call from the owner succeeds at the block"
+  },
+  {
+   "id": "nonowner-enable",
+   "call": "0x8a712205fd82df0a5d3ec42be8150d0f127b3404",
+   "data": "0x7222d0b200000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000dead",
+   "from": "0x000000000000000000000000000000000000dead",
+   "reverts_with": "Ownable: caller is not the owner",
+   "says": "a non-owner call to enableMakers reverts with the Ownable reason"
+  },
+  {
+   "id": "creation",
+   "tx": "0x4792a5ba6b0ea1a421ca61f96f94f0db025cbc21254aac0bdf0217c225079e22",
+   "ok": true,
+   "says": "the owner's contract-creation transaction succeeded at block 21,462,602"
+  },
+  {
+   "id": "code",
+   "code": "0x8a712205fd82df0a5d3ec42be8150d0f127b3404",
+   "is": "contract",
+   "bytes": 14471,
+   "says": "the address runs a 14,471-byte contract, not a proxy or clone"
+  }
+ ]
+}
