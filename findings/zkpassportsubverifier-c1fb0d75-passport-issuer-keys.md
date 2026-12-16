@@ -2,7 +2,7 @@
 id: zkpassportsubverifier-c1fb0d75-passport-issuer-keys
 format: 2
 title: Passport proof checks accept issuer signatures a quantum attacker could forge
-status: candidate
+status: confirmed
 severity: LOW
 justification: Forged issuer signatures pass its checks; one operator sets which issuer keys are trusted.
 category: classical-exposure
@@ -29,7 +29,7 @@ value:
 activity:
   txs_90d:
   last:
-impact:
+impact: liveness
 action: Plan to trust only post-quantum issuer certificates in the registry root once passport issuers adopt them.
 evidence_level: source
 checks:
@@ -72,13 +72,19 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "parithosh:01a25f3a-cd7a, Zhipu (GLM)"
+  date: 2026-12-16
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the certificate root must be valid in the certificate registry before the proof verifies, so a forged issuer signature passes; only the root verifier calls it"
+  claims: "a7829a5c307b868c25ceb6c6e59988cf0192f5a1e98396bb7494b46007872f57"
 related: []
 ---
 
 ## What happens
 
-This contract checks ZKPassport proofs for the root verifier. It requires the proof's certificate root to be valid in the certificate registry, then verifies the proof. A proof about a document signed with a forged issuer key passes both checks.
+This contract checks ZKPassport proofs for the root verifier. It requires the proof's certificate root to be valid in the certificate registry, then verifies the proof. A forged-issuer-key proof passes both checks, so apps built on the root verifier accept it; nothing is held here.
 
 ## Evidence
 
@@ -89,7 +95,7 @@ This contract checks ZKPassport proofs for the root verifier. It requires the pr
 
 ### Mechanism
 
-verify(rootRegistry, params) is callable only by the root verifier. It checks the certificate and circuit roots with isRootValid, then calls the Honk proof verifier listed for the proof's verification key (a BN254 pairing check, carded separately). Rated LOW: one operator, the certificate registry's oracle, changes the trusted keys. The oracle is the account that posts certificate roots; a quantum attacker who factors or forges an issuer key needs no oracle action.
+verify(rootRegistry, params) is callable only by the root verifier. It checks the certificate and circuit roots with isRootValid, then calls the Honk proof verifier listed for the proof's verification key (a BN254 pairing check, carded separately). Rated LOW: one operator, the certificate registry's oracle, changes the trusted keys. The oracle is the account that posts certificate roots; a quantum attacker who factors or forges an issuer key needs no oracle action. Impact liveness: the check gates app decisions through the root verifier; the contract holds no funds and nothing can be taken through it.
 
 ### Checks
 
@@ -103,7 +109,4 @@ verify(rootRegistry, params) is callable only by the root verifier. It checks th
 ### History
 
 - 2026-12-16: scaffolded by tools/new_finding.py at block 26639000.
-
-### Questions
-
-- impact: what a forged document lets an app built on this do; left for the confirmer.
+- 2026-12-16: impact set to liveness and the impact question resolved by the confirmer (parithosh:01a25f3a-cd7a, Zhipu (GLM)); nothing is held at the block and the check gates app decisions only.

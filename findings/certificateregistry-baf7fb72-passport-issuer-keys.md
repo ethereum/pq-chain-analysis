@@ -2,7 +2,7 @@
 id: certificateregistry-baf7fb72-passport-issuer-keys
 format: 2
 title: Passport issuer roots trust RSA and ECDSA keys a quantum attacker could forge
-status: candidate
+status: confirmed
 severity: LOW
 justification: Forged issuer signatures pass its checks; one operator sets which issuer keys are trusted.
 category: classical-exposure
@@ -29,7 +29,7 @@ value:
 activity:
   txs_90d:
   last:
-impact:
+impact: liveness
 action: Plan to trust only post-quantum issuer certificates in the registry root once passport issuers adopt them.
 evidence_level: source
 checks:
@@ -81,19 +81,32 @@ checks:
   has: "// Copyright © 2025 ZKPassport"
   says: "the source names ZKPassport"
   for: [project]
+- id: roots-posted
+  logs: "0xbaf7fb72b8d1024f67f3e636db84c9639059e05d"
+  topic: "0xfbb39be4ca604678a03f274b4aa5d67f6462fede75234a602a07742560095986"
+  from: 26000000
+  min: 1
+  says: "the oracle posted certificate roots in the 90 days to the block: the registry is in use"
+  for: [notes]
 sources:
 - who: "casparschwa:T-01a26d95-246f-7196-9e3e-daa632da0b73"
   date: 2026-12-16
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "parithosh:01a25f3a-cd7a, Zhipu (GLM)"
+  date: 2026-12-16
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: only the oracle may post an issuer root and 12 RootUpdated events in the 90 days to the block show the registry in use; a forged issuer key passes root-valid"
+  claims: "94a0692364e360fe61e33fca5c68756e7473b6ac06f96aefcfc5ace73dcf1c29"
 related: []
 ---
 
 ## What happens
 
-This registry keeps the root of the passport and ID-card issuer certificates that ZKPassport proofs must chain to. Only its oracle posts a new root. Whoever factors or forges an issuer's key can sign a document for anyone, and a proof about it passes against these roots.
+This registry keeps the root of the passport and ID-card issuer certificates that ZKPassport proofs must chain to. Only its oracle posts a new root. Whoever forges an issuer's key can sign a document for anyone and a proof about it passes; nothing is held here.
 
 ## Evidence
 
@@ -104,7 +117,7 @@ This registry keeps the root of the passport and ID-card issuer certificates tha
 
 ### Mechanism
 
-The root registry's registry id 1 is this contract. Its oracle posts Merkle roots of the country signing certificates (RSA and ECDSA keys) that passport and ID-card issuers use; the admin can replace the oracle. ZKPassport proofs show inside a Noir circuit that a document's signature chains to a certificate under a valid root, and the sub-verifier checks the root here. An issuer signature is an outside issuer's signature, so the pattern applies whether it is checked on chain or inside the proof; the proof itself (a BN254 Honk verifier, carded separately) is a pairing check whose setup a quantum computer also breaks. Rated LOW: one operator, the oracle, changes the trusted keys. The oracle is the account that posts certificate roots; a quantum attacker who factors or forges an issuer key needs no oracle action.
+The root registry's registry id 1 is this contract. Its oracle posts Merkle roots of the country signing certificates (RSA and ECDSA keys) that passport and ID-card issuers use; the admin can replace the oracle. ZKPassport proofs show inside a Noir circuit that a document's signature chains to a certificate under a valid root, and the sub-verifier checks the root here. An issuer signature is an outside issuer's signature, so the pattern applies whether it is checked on chain or inside the proof; the proof itself (a BN254 Honk verifier, carded separately) is a pairing check whose setup a quantum computer also breaks. Rated LOW: one operator, the oracle, changes the trusted keys. The oracle is the account that posts certificate roots; a quantum attacker who factors or forges an issuer key needs no oracle action. The oracle posted roots through the 90 days to the card block (RootUpdated events), so the registry is in use. Impact liveness: the roots gate what apps accept from ZKPassport proofs; the contract holds no funds and nothing can be taken through it.
 
 ### Checks
 
@@ -114,11 +127,9 @@ The root registry's registry id 1 is this contract. Its oracle posts Merkle root
 - admin() at block 26,639,000: 0x9cf1e6240f7e38c95eef14707395f5366687b502
 - Sourcify/Blockscout/Routescan for 0xbaf7fb72b8d1024f67f3e636db84c9639059e05d: verified, name CertificateRegistry
 - value at block 26,639,000: 0.00 ETH + 0 priced tokens = $0
+- eth_getLogs RootUpdated from block 26,000,000 to 26,639,000: at least one event
 
 ### History
 
 - 2026-12-16: scaffolded by tools/new_finding.py at block 26639000.
-
-### Questions
-
-- impact: what a forged document lets an app built on this do; left for the confirmer.
+- 2026-12-16: confirmer (parithosh:01a25f3a-cd7a, Zhipu (GLM)) read RootUpdated logs for the 90 days to the card block: the oracle posted roots. Impact set to liveness; the registry holds no funds and gates app decisions only.
