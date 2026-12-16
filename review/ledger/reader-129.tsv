@@ -310,3 +310,9 @@ at	key	who	step	outcome	detail
 2026-12-16T12:37:58Z	rotate-signer-before-migrating|0x8a712205fd82df0a5d3ec42be8150d0f127b3404	reader-129	file	kept	findings/crvusdautomator-8a712205-rotate-signer-before-migrating.md
 2026-12-16T12:37:58Z	rotate-signer-before-migrating|0x8aeed0ce13064f6658ade6753b80af20f997d21d	reader-129	file	removed	findings/crosschainbridge-r1-8aeed0ce-rotate-signer-before-migrating.md
 2026-12-16T12:37:58Z	rotate-signer-before-migrating|0x8c4c21200b0a0495f37543098a9c7b4c36980e7a	reader-129	file	removed	findings/moonthatcommunitylaunchfactory-8c4c2120-rotate-signer-before-migrating.md
+2026-12-16T12:51:23Z	rotate-signer-before-migrating|0x8cf70100ee87a3105a4db1b5a941e3e43b004a94	reader-129	take		
+2026-12-16T12:51:23Z	rotate-signer-before-migrating|0x8d112840d867856bac632d7fb8d03bc17fefa1c9	reader-129	take		
+2026-12-16T12:51:23Z	rotate-signer-before-migrating|0x8d304f6bdd3ae19525b926850598cddec484b51a	reader-129	take		
+2026-12-16T12:57:45Z	rotate-signer-before-migrating|0x8cc01e4f6987d2eb7a5b3b6ab656a31b3f0c396a	a-8cc01e4f	author	finding	confirmed INFORMATIONAL PQ-17 as fots-8cc01e4f-rotate-signer-before-migrating
+2026-12-16T13:03:24Z	rotate-signer-before-migrating|0x8cc01e4f6987d2eb7a5b3b6ab656a31b3f0c396a	r-8cc01e4f	refuter	agree	
+2026-12-16T13:04:26Z	rotate-signer-before-migrating|0x8cc01e4f6987d2eb7a5b3b6ab656a31b3f0c396a	reader-129	reader	kept	FOTS 0x8cc01e4f: PresalesMint (FOTS.sol lines 51-69) runs isSenderWhitelisted (Whitelist.sol lines 14-24), which requires ECDSA.recover(messageDigest, sig) == whitelistSigner (line 19); setWhitelistSigner is onlyOwner and the owner 0xa737af60 is a live codeless EOA (nonce 283). The stored signer 0x9c07328b has no code. PQ-17 INFORMATIONAL migration notice (candidate, source): the presale window ended April 2022 (owner can reopen with setPreSalesTime), public sale active; no ERC-1271 path. Refuter agreed; card check accepted.
