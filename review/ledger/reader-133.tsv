@@ -1,0 +1,137 @@
+at	key	who	step	outcome	detail
+2026-12-16T03:04:14Z	signed-shortcut-lost|0x028d623ddf774667a2976945c02d83e20d7297b8	reader-133	author	not-affected	not-affected
+2026-12-16T03:04:14Z	signed-shortcut-lost|0x028d623ddf774667a2976945c02d83e20d7297b8	reader-133	reader	removed	Removed by the locked recipe: Token at this address is upgradeable implementation code whose initializers are disabled, so it can never be set up here: no token exists at this address. Nothing is held here. Not used on its own, so not affected here. The study's scan lists nothing that runs this code at the block. All 6 checks hold. No agent read this contract.
+2026-12-16T03:04:15Z	signed-shortcut-lost|0x032b7cc608c4855c89bd0a38c3c1a43c6e049c96	reader-133	author	not-affected	not-affected
+2026-12-16T03:04:16Z	signed-shortcut-lost|0x032b7cc608c4855c89bd0a38c3c1a43c6e049c96	reader-133	reader	removed	Removed by the locked recipe: PrincipalToken at this address is upgradeable implementation code whose initializers are disabled, so it can never be set up here: no token exists at this address. Nothing is held here. Not used on its own, so not affected here. The study's scan lists nothing that runs this code at the block. All 5 checks hold. No agent read this contract.
+2026-12-16T03:05:31Z	signed-shortcut-lost|0x0458c078fcf527da293ec9e813a0dcaf9f949eb1	reader-133	author	not-affected	not-affected
+2026-12-16T03:05:31Z	signed-shortcut-lost|0x0458c078fcf527da293ec9e813a0dcaf9f949eb1	reader-133	reader	removed	Removed by the locked recipe: PrincipalToken at this address is upgradeable implementation code whose initializers are disabled, so it can never be set up here: no token exists at this address. Nothing is held here. Not used on its own, so not affected here. The study's scan lists nothing that runs this code at the block. All 5 checks hold. No agent read this contract.
+2026-12-16T03:05:32Z	signed-shortcut-lost|0x01f2acf2914860331c1cb1a9acecda7475e06af8	reader-133	take		
+2026-12-16T03:05:32Z	signed-shortcut-lost|0x023b43b7f2e2c109091b951639b1e86139e962de	reader-133	take		
+2026-12-16T03:05:32Z	signed-shortcut-lost|0x02578bdd4cc437d12ba6c9d4fc0eec2c28b2af07	reader-133	take		
+2026-12-16T03:05:32Z	signed-shortcut-lost|0x02b846285c17c069a05f8eab77a427d7250a398a	reader-133	take		
+2026-12-16T03:05:32Z	signed-shortcut-lost|0x0310fa27a547aeeeb53349094d47b4f8f40cd0d3	reader-133	take		
+2026-12-16T03:05:32Z	signed-shortcut-lost|0x034de129dddc9ce1102c08146000c4de63eff454	reader-133	take		
+2026-12-16T03:05:32Z	signed-shortcut-lost|0x03685dea424b34307b5207018297996091a4711e	reader-133	take		
+2026-12-16T03:05:32Z	signed-shortcut-lost|0x039f74d067dd2f367c55519e3c31ee75e7021397	reader-133	take		
+2026-12-16T03:05:32Z	signed-shortcut-lost|0x03bd8e1d20d0474a4e44fff85d651ce0aec5b81c	reader-133	take		
+2026-12-16T03:05:32Z	signed-shortcut-lost|0x0475218304309831b48647760df408c0decc5b8e	reader-133	take		
+2026-12-16T03:05:32Z	signed-shortcut-lost|0x04f439c341221da7ae086b6f585e4cd7a7e54622	reader-133	take		
+2026-12-16T03:05:32Z	signed-shortcut-lost|0x050b174994feadb8342abe5134afe48e9f25bc2b	reader-133	take		
+2026-12-16T03:09:19Z	signed-shortcut-lost|0x05cd2975232d5502c1a7ca503741cf0db67c948e	reader-133	author	not-affected	not-affected
+2026-12-16T03:09:20Z	signed-shortcut-lost|0x05cd2975232d5502c1a7ca503741cf0db67c948e	reader-133	reader	removed	Removed by the locked recipe: Vault at this address is upgradeable implementation code whose initializers are disabled, so it can never be set up here: no token exists and no owner is set at this address. Nothing is held here. Not used on its own, so not affected here. The study's scan lists nothing that runs this code at the block. All 6 checks hold. No agent read this contract.
+2026-12-16T03:17:11Z	signed-shortcut-lost|0x072072317469ebb6c340a47e41561c9c3b782bd9	reader-133	author	not-affected	not-affected
+2026-12-16T03:17:12Z	signed-shortcut-lost|0x072072317469ebb6c340a47e41561c9c3b782bd9	reader-133	reader	removed	Removed by the locked recipe: StakedLBTC at this address is upgradeable implementation code whose initializers are disabled, so it can never be set up here: no token exists and no owner is set at this address. Nothing is held here. Not used on its own, so not affected here. The study's scan lists nothing that runs this code at the block. All 6 checks hold. No agent read this contract.
+2026-12-16T03:17:13Z	signed-shortcut-lost|0x06bc2c9491b83bdda1fec132ebf3d3a21c4c88a3	reader-133	author	not-affected	not-affected
+2026-12-16T03:17:14Z	signed-shortcut-lost|0x06bc2c9491b83bdda1fec132ebf3d3a21c4c88a3	reader-133	reader	removed	Removed by the locked recipe: UniwarTokenImpl at this address is upgradeable implementation code whose initializers are disabled, so it can never be set up here: no token exists and no owner is set at this address. Nothing is held here. Not used on its own, so not affected here. The study's scan lists nothing that runs this code at the block. All 7 checks hold. No agent read this contract.
+2026-12-16T03:17:21Z	signed-shortcut-lost|0x01f2acf2914860331c1cb1a9acecda7475e06af8	a-01f2acf2	author	finding	confirmed INFORMATIONAL PQ-19 as mesh-01f2acf2-signed-shortcut-lost
+2026-12-16T03:20:15Z	signed-shortcut-lost|0x051e873b29d9e1051ad6ef37fedd93459b642ac6	reader-133	take		
+2026-12-16T03:20:15Z	signed-shortcut-lost|0x0533281fca4360bd97bc3b4d3832741979e95ae6	reader-133	take		
+2026-12-16T03:20:15Z	signed-shortcut-lost|0x05597e12991b87d6c1f428941552e86e7907e4e4	reader-133	take		
+2026-12-16T03:20:15Z	signed-shortcut-lost|0x0575b0b8ac37ade745297f625507cab7e6704326	reader-133	take		
+2026-12-16T03:20:15Z	signed-shortcut-lost|0x05851ccbb39e3f9193d67b40b1f864293dc0f5dd	reader-133	take		
+2026-12-16T03:20:15Z	signed-shortcut-lost|0x0598317f3760ddfc726bac4017681661a0dca2b8	reader-133	take		
+2026-12-16T03:20:15Z	signed-shortcut-lost|0x05b143213bc0bb7e6bb5a9afd9ca10df3cc8b4b6	reader-133	take		
+2026-12-16T03:20:15Z	signed-shortcut-lost|0x0626fd0bd0f6ad1ec3bddc11d7f995fcdce4e49b	reader-133	take		
+2026-12-16T03:20:15Z	signed-shortcut-lost|0x070641ee3c21841f0a83a005dabe2b9646376c51	reader-133	take		
+2026-12-16T03:20:15Z	signed-shortcut-lost|0x07627534cfc019bea6569697c95fdb9136231350	reader-133	take		
+2026-12-16T03:20:15Z	signed-shortcut-lost|0x079e9a3342839842c83b4891b4c519c037e25074	reader-133	take		
+2026-12-16T03:20:15Z	signed-shortcut-lost|0x07b71e8c22bfab36a58695aecc05df184991bcbb	reader-133	take		
+2026-12-16T03:20:15Z	signed-shortcut-lost|0x07e91188ce8625bfe25cb4eba8ca6a69d56b8ef7	reader-133	take		
+2026-12-16T03:20:15Z	signed-shortcut-lost|0x080653d09792d926968136448b63bbd06a24436f	reader-133	take		
+2026-12-16T03:20:15Z	signed-shortcut-lost|0x081e363a1383a112e20b4b16d362e96d2b725fda	reader-133	take		
+2026-12-16T03:20:15Z	signed-shortcut-lost|0x0831b4ccf7331b08c61af4ce92ccd6cd16efa652	reader-133	take		
+2026-12-16T03:20:15Z	signed-shortcut-lost|0x08403c04fd7163e59a71dd237a4ea33d8a9f821b	reader-133	take		
+2026-12-16T03:20:15Z	signed-shortcut-lost|0x0885b67f75c209673000d9b332a0424d65451bd9	reader-133	take		
+2026-12-16T03:20:15Z	signed-shortcut-lost|0x08957c298c1232e7fcf383f974dd92e7d9f6496e	reader-133	take		
+2026-12-16T03:20:15Z	signed-shortcut-lost|0x08bd40dfd32fe3d935ea5a7f4cf4817f16c4eaf5	reader-133	take		
+2026-12-16T03:20:15Z	signed-shortcut-lost|0x09247eff67ef1d6312aae5d4812f6fb9ff6516bb	reader-133	take		
+2026-12-16T03:20:15Z	signed-shortcut-lost|0x096bf55e52bcf1ba555be7b2486da9e4fa321f63	reader-133	take		
+2026-12-16T03:20:15Z	signed-shortcut-lost|0x0a463139c26874b494e6d0323fc06decdaa32595	reader-133	take		
+2026-12-16T03:20:15Z	signed-shortcut-lost|0x0a6a24d2200c23898efe2018ac724932aeac3ee2	reader-133	take		
+2026-12-16T03:20:15Z	signed-shortcut-lost|0x0a812e697e5bda767c8aa11613bb411fe77d7a73	reader-133	take		
+2026-12-16T03:20:15Z	signed-shortcut-lost|0x0ab8d52e2f554e5605de8968af4bd4686dfd90cb	reader-133	take		
+2026-12-16T03:20:15Z	signed-shortcut-lost|0x0ad606130393592be1ace97c95dc2a4a2d9c260b	reader-133	take		
+2026-12-16T03:20:15Z	signed-shortcut-lost|0x0ae6c19f8094302ed875df80701e808496f358ed	reader-133	take		
+2026-12-16T03:20:15Z	signed-shortcut-lost|0x0b2a2352ecf200bbe455404b4fdb889d06b2b09a	reader-133	take		
+2026-12-16T03:20:15Z	signed-shortcut-lost|0x0b458235d021d664caf86bcdd12bf11bc9ab1153	reader-133	take		
+2026-12-16T03:20:15Z	signed-shortcut-lost|0x0b6b83a105fd8e35399094b605391ab48b223dac	reader-133	take		
+2026-12-16T03:20:15Z	signed-shortcut-lost|0x0bbd247cfd96379295d612932284e29f9e85ae6b	reader-133	take		
+2026-12-16T03:20:15Z	signed-shortcut-lost|0x0c069a332581a9a327bbb2611753bfefe89ba2cd	reader-133	take		
+2026-12-16T03:20:15Z	signed-shortcut-lost|0x0c112895bee8c38fb66612025d45bb8dfb72a60a	reader-133	take		
+2026-12-16T03:23:44Z	signed-shortcut-lost|0x01f2acf2914860331c1cb1a9acecda7475e06af8	r-01f2acf2	refuter	agree	
+2026-12-16T03:24:49Z	signed-shortcut-lost|0x01f2acf2914860331c1cb1a9acecda7475e06af8	reader-133	reader	re-rated	MESH is a token whose transferProxy and approveProxy accept the holder's ECDSA signature (ecrecover == _from, no ERC-1271 path) beside direct transfer and approve; a holder whose account takes real code loses the signed calls while approve stays open. Re-rated INFORMATIONAL (PQ-19, migration-notice) from the study's LOW: nothing locks, approveProxy works now, and the owner can call enableTransfer. At block 26,438,999 transferEnabled is false for non-exempt holders and the owner is a live EOA (nonce 12,474). Fix: tell holders whose accounts take real code to call approve directly and transfer once enabled. Refuter agreed; no corrections.
+2026-12-16T03:26:23Z	signed-shortcut-lost|0x0fedcbfebc293ad8048726b0f887e6c1126effa6	reader-133	author	not-affected	not-affected
+2026-12-16T03:26:24Z	signed-shortcut-lost|0x0fedcbfebc293ad8048726b0f887e6c1126effa6	reader-133	reader	removed	Removed by the locked recipe: TreehouseToken at this address is upgradeable implementation code whose initializers are disabled, so it can never be set up here: no token exists and no owner is set at this address. Nothing is held here. Not used on its own, so not affected here. The study's scan lists nothing that runs this code at the block. All 6 checks hold. No agent read this contract.
+2026-12-16T03:27:47Z	signed-shortcut-lost|0x023b43b7f2e2c109091b951639b1e86139e962de	a-023b43b7	author	not-affected	not-affected
+2026-12-16T03:30:15Z	signed-shortcut-lost|0x0c60e403bf7c556dee3ccb14582ddddb455998e3	reader-133	take		
+2026-12-16T03:30:15Z	signed-shortcut-lost|0x0c748c98f58f9cd7636aee688f6caa397d7c0c7b	reader-133	take		
+2026-12-16T03:30:15Z	signed-shortcut-lost|0x0d87d71463ae0afba0add192a207112a6d89626f	reader-133	take		
+2026-12-16T03:30:15Z	signed-shortcut-lost|0x0eb9ec8c46a1424c0a2ee429b8b42ffec20d4eff	reader-133	take		
+2026-12-16T03:30:15Z	signed-shortcut-lost|0x0eda0dda3ec81da2bcaa1e69158f9b5d53815fd6	reader-133	take		
+2026-12-16T03:30:15Z	signed-shortcut-lost|0x0f0ece8a54c26f258d95f9ee5578110707aecebc	reader-133	take		
+2026-12-16T03:30:15Z	signed-shortcut-lost|0x0fa609622a8be8534678e7e8caf92bde06a21a77	reader-133	take		
+2026-12-16T03:30:15Z	signed-shortcut-lost|0x0fc6223e45c2abde2fb973924060317d6e238409	reader-133	take		
+2026-12-16T03:30:15Z	signed-shortcut-lost|0x10462091cb40f33eeb18541723b0ae4474c0c8ae	reader-133	take		
+2026-12-16T03:30:15Z	signed-shortcut-lost|0x1057c3ae99810208ef519e0ff817b316fa1da83e	reader-133	take		
+2026-12-16T03:30:15Z	signed-shortcut-lost|0x1084e570650ff63c6a724bd2bd06572f33c17f96	reader-133	take		
+2026-12-16T03:30:15Z	signed-shortcut-lost|0x10bd33a5e70c2198ec6d84775c58cf50d30c7eef	reader-133	take		
+2026-12-16T03:30:15Z	signed-shortcut-lost|0x10d8d55f6b437f1b1acc385c5f750eee9d59687f	reader-133	take		
+2026-12-16T03:30:15Z	signed-shortcut-lost|0x10fc81dda8eb6675c3c6a8cd7e797f54ecd6e5aa	reader-133	take		
+2026-12-16T03:30:15Z	signed-shortcut-lost|0x1146cb9f7d8633c5f2ed62ff74ab81cb488780dc	reader-133	take		
+2026-12-16T03:30:15Z	signed-shortcut-lost|0x117eadcd5842cb175ee4ccbdd98256e2dda45162	reader-133	take		
+2026-12-16T03:30:15Z	signed-shortcut-lost|0x11af7ef06b61c774b6757f988724b235541d6bf6	reader-133	take		
+2026-12-16T03:30:15Z	signed-shortcut-lost|0x1204990d6b3d5b6d2adc6cb8d4c9b6f03dbd969a	reader-133	take		
+2026-12-16T03:30:15Z	signed-shortcut-lost|0x12405761445aa80bbb78c875a1d49cc8c8e0b90e	reader-133	take		
+2026-12-16T03:30:15Z	signed-shortcut-lost|0x1270e2e6e39132d614a09ef167bc949d5e223151	reader-133	take		
+2026-12-16T03:30:15Z	signed-shortcut-lost|0x12a860db0b8928da0c0b64b5ce51a524c3a40e13	reader-133	take		
+2026-12-16T03:30:15Z	signed-shortcut-lost|0x12b8243118dd9a2b114c008f7418f51728f935c5	reader-133	take		
+2026-12-16T03:30:15Z	signed-shortcut-lost|0x12e83390aff33394d31ec7d6876f5ffcca9d8002	reader-133	take		
+2026-12-16T03:34:42Z	signed-shortcut-lost|0x02578bdd4cc437d12ba6c9d4fc0eec2c28b2af07	a-02578bdd	author	not-affected	not-affected
+2026-12-16T03:39:39Z	signed-shortcut-lost|0x138c7597d634fdbd6bdd6f454c3df2b08d843f1f	reader-133	author	finding	confirmed INFORMATIONAL PQ-19 as privatetradeprotocol-token-138c7597-signed-shortcut-lost
+2026-12-16T03:39:40Z	signed-shortcut-lost|0x130dccf29517a861e59f528ed4d122015446eac8	reader-133	take		
+2026-12-16T03:39:40Z	signed-shortcut-lost|0x134838b4ab4e5614612cae76b4e5afc7e9760aa7	reader-133	take		
+2026-12-16T03:39:40Z	signed-shortcut-lost|0x138c7597d634fdbd6bdd6f454c3df2b08d843f1f	reader-133	reader	trusted	Written by the shortcut recipe: INFORMATIONAL (PQ-19), P2P holders whose accounts take real code lose permit. The reasoning is that of the reviewed cards of this shape; this contract's facts were read here and all 12 checks hold. No agent read this contract.
+2026-12-16T03:39:40Z	signed-shortcut-lost|0x13b72aefb9e7f0055fa5170f90f8da6b83dc23b1	reader-133	take		
+2026-12-16T03:39:40Z	signed-shortcut-lost|0x1434609c480d57aa54e61002e4b33c30af9aab10	reader-133	take		
+2026-12-16T03:39:40Z	signed-shortcut-lost|0x145ef24e0bfabd6a4caa7357f72797338a44fddb	reader-133	take		
+2026-12-16T03:39:40Z	signed-shortcut-lost|0x148d76797bf7f543c2fc55d66b0399bedc445f29	reader-133	take		
+2026-12-16T03:39:40Z	signed-shortcut-lost|0x14d1658207ea41b7346d4e293abc79ead42ac9ff	reader-133	take		
+2026-12-16T03:39:40Z	signed-shortcut-lost|0x14ea96fdcd1d58f089803e7ab8c5656775426542	reader-133	take		
+2026-12-16T03:39:40Z	signed-shortcut-lost|0x151f9b5903f49996208eee6134c94ab76cbf79d7	reader-133	take		
+2026-12-16T03:39:40Z	signed-shortcut-lost|0x1578da82a22f758fe4094dd7513e783c62a50c62	reader-133	take		
+2026-12-16T03:39:40Z	signed-shortcut-lost|0x158ed87d7e529cfe274f3036ade49975fb10f030	reader-133	take		
+2026-12-16T03:39:40Z	signed-shortcut-lost|0x15b5e4d4330cea114141f3089f13ff8130369e64	reader-133	take		
+2026-12-16T03:39:40Z	signed-shortcut-lost|0x15d83c8459bfd00d3771ea8a6578883bec28c5d0	reader-133	take		
+2026-12-16T03:39:40Z	signed-shortcut-lost|0x1633012a2cb27efbc2944f2e43b9197bc3964359	reader-133	take		
+2026-12-16T03:39:40Z	signed-shortcut-lost|0x16d3f65b708883df042d98e1c7a49b32a33e2a14	reader-133	take		
+2026-12-16T03:39:40Z	signed-shortcut-lost|0x1737d9401829d66f8a873ddf97941346f03d9578	reader-133	take		
+2026-12-16T03:39:40Z	signed-shortcut-lost|0x17897f6a1b5fc57e531bb2f0073b65b26bb3c3fb	reader-133	take		
+2026-12-16T03:39:40Z	signed-shortcut-lost|0x17b00548003683c423eecce4371b4ba56eed962b	reader-133	take		
+2026-12-16T03:39:40Z	signed-shortcut-lost|0x17d0c34c2a2993a36e5fef0f2382c366bb7682be	reader-133	take		
+2026-12-16T03:39:40Z	signed-shortcut-lost|0x17f8c5ec8bc37255ee2d5088abc93238648296ce	reader-133	take		
+2026-12-16T03:39:40Z	signed-shortcut-lost|0x1915a8de08a92b846df7c845e140e4b0714820bd	reader-133	take		
+2026-12-16T03:39:40Z	signed-shortcut-lost|0x19445125529bc6cffc63fbc27defd7d6c00d2f69	reader-133	take		
+2026-12-16T03:39:40Z	signed-shortcut-lost|0x199fcb871a2e89d597dbec5314fbe63580d667a8	reader-133	take		
+2026-12-16T03:45:24Z	signed-shortcut-lost|0x023b43b7f2e2c109091b951639b1e86139e962de	r-023b43b7	refuter	agree	
+2026-12-16T03:46:22Z	signed-shortcut-lost|0x02578bdd4cc437d12ba6c9d4fc0eec2c28b2af07	r-02578bdd	refuter	agree	proxies: the proxy 0x0726d9d0e86da9be70985c8d8b2ab1ff42ece521 is the in-use copy (vlRSR, totalSupply 1e18) and has no row in review/work/state.db yet; settling this row removed must add signed-shortcut-lost|0x0726d9d0e86da9be70985c8d8b2ab1ff42ece521 as its own row (review/README.md loop step 5).
+2026-12-16T03:48:00Z	signed-shortcut-lost|0x0726d9d0e86da9be70985c8d8b2ab1ff42ece521	reader-133	add		the account in use that runs the locked StakingVault implementation 0x02578bdd4cc437d12ba6c9d4fc0eec2c28b2af07: its EIP-1967 implementation slot names it, read at block 26,438,999
+2026-12-16T03:48:03Z	signed-shortcut-lost|0x034de129dddc9ce1102c08146000c4de63eff454	a-034de129	author	not-affected	not-affected
+2026-12-16T03:53:13Z	signed-shortcut-lost|0x034de129dddc9ce1102c08146000c4de63eff454	r-034de129	refuter	agree	
+2026-12-16T03:57:41Z	signed-shortcut-lost|0x02578bdd4cc437d12ba6c9d4fc0eec2c28b2af07	r-02578bdd-2	refuter	agree	
+2026-12-16T03:58:06Z	signed-shortcut-lost|0x023b43b7f2e2c109091b951639b1e86139e962de	r-023b43b7-2	refuter	agree	
+2026-12-16T03:58:56Z	signed-shortcut-lost|0x023b43b7f2e2c109091b951639b1e86139e962de	reader-133	reader	removed	Not affected: this address runs the LiquidityLib library, whose own code recovers no signature and compares no recovered address; permitLiquidity (La.Exchange.sol lines 3427-3431) only forwards the caller's v, r, s to the pair's permit (UniswapV2ERC20.permit, lines 358-368, a separate contract). Direct calls revert by the compiler's library guard and the runtime code has no ecrecover call shape. The earlier removal stands. Two refuters agreed; no corrections.
+2026-12-16T03:58:57Z	signed-shortcut-lost|0x02578bdd4cc437d12ba6c9d4fc0eec2c28b2af07	reader-133	reader	removed	Not affected: StakingVault at this address is upgradeable implementation code whose OpenZeppelin 5 initializers are permanently disabled (Initializable slot 2^64-1; initialize() reverts with InvalidInitialization), with no supply, no asset, no default admin member and no ETH; its code runs at the proxy 0x0726d9d0e86da9be70985c8d8b2ab1ff42ece521 (EIP-1967 slot names this address). Not in use on its own. The first refuter's objection (add a row for the proxy in use) is resolved: added signed-shortcut-lost|0x0726d9d0e86da9be70985c8d8b2ab1ff42ece521 as its own row. Two refuters agreed; no draft correction.
+2026-12-16T04:02:38Z	signed-shortcut-lost|0x034de129dddc9ce1102c08146000c4de63eff454	r-034de129-2	refuter	agree	
+2026-12-16T04:03:28Z	signed-shortcut-lost|0x034de129dddc9ce1102c08146000c4de63eff454	reader-133	reader	removed	Not affected: UniversalBarterDepository inherits only Ownable; the sole ecrecover in its verified source is in the separate ERC20Permit contract it does not inherit, its deposit and redeem act on msg.sender directly, and the deployed code has no permit selector and no ecrecover call shape. The earlier removal stands. Two refuters agreed; no corrections.
+2026-12-16T04:03:30Z	signed-shortcut-lost|0x01f2acf2914860331c1cb1a9acecda7475e06af8	reader-133	file	re-rated	findings/mesh-01f2acf2-signed-shortcut-lost.md
+2026-12-16T04:03:30Z	signed-shortcut-lost|0x023b43b7f2e2c109091b951639b1e86139e962de	reader-133	file	removed	
+2026-12-16T04:03:30Z	signed-shortcut-lost|0x02578bdd4cc437d12ba6c9d4fc0eec2c28b2af07	reader-133	file	removed	findings/02578bdd-signed-shortcut-lost.md
+2026-12-16T04:03:30Z	signed-shortcut-lost|0x028d623ddf774667a2976945c02d83e20d7297b8	reader-133	file	removed	findings/token-028d623d-signed-shortcut-lost.md
+2026-12-16T04:03:30Z	signed-shortcut-lost|0x032b7cc608c4855c89bd0a38c3c1a43c6e049c96	reader-133	file	removed	findings/032b7cc6-signed-shortcut-lost.md
+2026-12-16T04:03:30Z	signed-shortcut-lost|0x034de129dddc9ce1102c08146000c4de63eff454	reader-133	file	removed	
+2026-12-16T04:03:30Z	signed-shortcut-lost|0x0458c078fcf527da293ec9e813a0dcaf9f949eb1	reader-133	file	removed	findings/principaltoken-0458c078-signed-shortcut-lost.md
+2026-12-16T04:03:30Z	signed-shortcut-lost|0x05cd2975232d5502c1a7ca503741cf0db67c948e	reader-133	file	removed	findings/vault-05cd2975-signed-shortcut-lost.md
+2026-12-16T04:03:30Z	signed-shortcut-lost|0x06bc2c9491b83bdda1fec132ebf3d3a21c4c88a3	reader-133	file	removed	findings/uniwartokenimpl-06bc2c94-signed-shortcut-lost.md
+2026-12-16T04:03:30Z	signed-shortcut-lost|0x072072317469ebb6c340a47e41561c9c3b782bd9	reader-133	file	removed	findings/stakedlbtc-07207231-signed-shortcut-lost.md
+2026-12-16T04:03:30Z	signed-shortcut-lost|0x0fedcbfebc293ad8048726b0f887e6c1126effa6	reader-133	file	removed	findings/treehousetoken-0fedcbfe-signed-shortcut-lost.md
+2026-12-16T04:03:30Z	signed-shortcut-lost|0x138c7597d634fdbd6bdd6f454c3df2b08d843f1f	reader-133	file	trusted	findings/privatetradeprotocol-token-138c7597-signed-shortcut-lost.md
