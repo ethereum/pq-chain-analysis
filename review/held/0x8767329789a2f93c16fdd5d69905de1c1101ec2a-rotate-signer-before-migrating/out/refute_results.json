@@ -1,0 +1,200 @@
+[
+ {
+  "id": "impl-slot",
+  "says": "the proxy's EIP-1967 implementation slot is BrawlerUpgradeable 0xd0a6\u202616c8",
+  "status": "ok",
+  "found": "0x000000000000000000000000d0a6ff6bd9861c6dd9928f9f9093dba165b616c8"
+ },
+ {
+  "id": "proxy-name",
+  "says": "the proxy answers name() = Street Brawlers, so it is initialized",
+  "status": "ok",
+  "found": "Street Brawlers"
+ },
+ {
+  "id": "signer-slot",
+  "says": "proxy storage slot 406 (_signer) holds 0x395f\u2026ba3d",
+  "status": "ok",
+  "found": "0x000000000000000000000000395f467a7feca8d5cc96d6af098cadbd5642ba3d"
+ },
+ {
+  "id": "signer-code",
+  "says": "the stored signer account has no code at the block",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "signer-nonce",
+  "says": "the stored signer has never sent a transaction",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "recover-line",
+  "says": "ECDSA.tryRecover recovers the signer through the ecrecover precompile",
+  "status": "ok",
+  "found": "BrawlerUpgradeable.sol lines 3613-3613: address signer = ecrecover(hash, v, r, s);"
+ },
+ {
+  "id": "ecdsa-revert",
+  "says": "a failed recovery reverts with ECDSA: invalid signature",
+  "status": "ok",
+  "found": "BrawlerUpgradeable.sol lines 3488-3488: revert(\"ECDSA: invalid signature\");"
+ },
+ {
+  "id": "create-nft-line",
+  "says": "createNft requires the recovered address to equal _signer",
+  "status": "ok",
+  "found": "BrawlerUpgradeable.sol lines 3976-3978: bytes32 message = keccak256(abi.encodePacked(_network,_claimName,owner_,amount_,nftId_,source_,info_)); bytes32 msgHash "
+ },
+ {
+  "id": "create-nfts-line",
+  "says": "createNfts requires the recovered address to equal _signer",
+  "status": "ok",
+  "found": "BrawlerUpgradeable.sol lines 4009-4011: bytes32 message = keccak256(abi.encodePacked(_network,_claimName,msg.sender,packId_,string(output))); bytes32 msgHash = "
+ },
+ {
+  "id": "init-write",
+  "says": "__NFTUpgradeable_init writes _signer",
+  "status": "ok",
+  "found": "BrawlerUpgradeable.sol lines 3851-3851: _signer = signer_;"
+ },
+ {
+  "id": "init-once",
+  "says": "initialize is protected by the initializer modifier",
+  "status": "ok",
+  "found": "BrawlerUpgradeable.sol lines 3952-3952: initializer public {"
+ },
+ {
+  "id": "init-call",
+  "says": "initialize passes signer_ to the helper that writes _signer",
+  "status": "ok",
+  "found": "BrawlerUpgradeable.sol lines 3951-3953: function initialize(string memory network_,string memory name_, string memory symbol_,uint256 minPrice_, address tokenAd"
+ },
+ {
+  "id": "init-locked",
+  "says": "initialize reverts now, so the stored signer cannot be set again",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted: Initializable: contract is already initialized', 'data': '0x08c379a000000000000000000000000000000000000000)"
+ },
+ {
+  "id": "authorize-src",
+  "says": "only DEFAULT_ADMIN_ROLE can authorize an upgrade",
+  "status": "ok",
+  "found": "BrawlerUpgradeable.sol lines 3859-3859: function _authorizeUpgrade(address) internal override onlyRole(DEFAULT_ADMIN_ROLE) {}"
+ },
+ {
+  "id": "upgrade-src",
+  "says": "upgradeTo calls the authorization hook before changing the implementation",
+  "status": "ok",
+  "found": "BrawlerUpgradeable.sol lines 1753-1755: function upgradeTo(address newImplementation) external virtual onlyProxy { _authorizeUpgrade(newImplementation); _upgrad"
+ },
+ {
+  "id": "upgrade-fn",
+  "says": "the implementation's runtime code has the upgradeTo selector",
+  "status": "ok",
+  "found": "0x3659cfe6 present"
+ },
+ {
+  "id": "admin-role",
+  "says": "0x88bc\u20265492 holds DEFAULT_ADMIN_ROLE at the block",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "withdraw-addr",
+  "says": "0x88bc\u20265492 is the withdraw address and passes the admin-only getter",
+  "status": "ok",
+  "found": "0x88bcb49826fcb01e15373378f706307f214d5492"
+ },
+ {
+  "id": "admin-nonce",
+  "says": "the admin account has sent transactions, so it is live",
+  "status": "ok",
+  "found": "46"
+ },
+ {
+  "id": "admin-code",
+  "says": "the admin account has no code at the block",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "upgrade-allowed",
+  "says": "upgradeTo called by the admin through the proxy succeeds",
+  "status": "ok",
+  "found": "0x"
+ },
+ {
+  "id": "upgrade-denied",
+  "says": "upgradeTo from an account without the role reverts",
+  "status": "ok",
+  "found": "reverted (eth_call: {'data': '0x08c379a00000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000009441)"
+ },
+ {
+  "id": "no-1271",
+  "says": "the runtime code holds no ERC-1271 selector",
+  "status": "ok",
+  "found": "absent in 19,451 bytes"
+ },
+ {
+  "id": "paused-false",
+  "says": "the contract is not paused",
+  "status": "ok",
+  "found": "False"
+ },
+ {
+  "id": "minprice-zero",
+  "says": "minPrice is 0, so createNft accepts amount 0",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "next-token-id",
+  "says": "nextTokenId is 1, so no token has been minted",
+  "status": "ok",
+  "found": "1"
+ },
+ {
+  "id": "supply-zero",
+  "says": "totalSupply is 0",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "mint-dummy-revert",
+  "says": "a dummy signature reaches the recovery and reverts there, not at another guard",
+  "status": "ok",
+  "found": "reverted (eth_call: {'message': 'execution reverted: ECDSA: invalid signature', 'data': '0x08c379a000000000000000000000000000000000000000000000000000000000000000200000000)"
+ },
+ {
+  "id": "mint-real-reverts",
+  "says": "a signature for another key is rejected against the stored signer",
+  "status": "ok",
+  "found": "reverted (eth_call: {'message': 'execution reverted: SIGNER_INVALID', 'data': '0x08c379a0000000000000000000000000000000000000000000000000000000000000002000000000000000000)"
+ },
+ {
+  "id": "mint-override-ok",
+  "says": "createNft succeeds when slot 406 holds the key that signed the message",
+  "status": "ok",
+  "found": "0x"
+ },
+ {
+  "id": "mint-override-wrong",
+  "says": "the same signature is rejected when slot 406 holds another address",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted: SIGNER_INVALID', 'data': '0x08c379a00000000000000000000000000000000000000000000000000000000000000020000000)"
+ },
+ {
+  "id": "eth-balance",
+  "says": "the proxy holds 0 ETH at the block",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "usdt-balance",
+  "says": "the proxy holds 0 USDT at the block",
+  "status": "ok",
+  "found": "0"
+ }
+]

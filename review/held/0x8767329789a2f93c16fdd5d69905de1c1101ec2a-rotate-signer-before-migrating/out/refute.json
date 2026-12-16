@@ -1,0 +1,544 @@
+{
+ "cold_read": {
+  "what_is_wrong": "createNft and createNfts in the Brawler proxy only accept a signature recovered with ecrecover from the stored _signer key; if that account holds real code, recovery fails and minting reverts.",
+  "how_bad": "INFORMATIONAL: a migration notice. Nothing breaks today; minting stops only if the signer's account takes real code, and an admin upgrade can replace the key before that.",
+  "whose_money": "No user or operator money is at stake: the contract holds $0, and createNft sends the caller's token payment straight to the withdraw address.",
+  "what_can_the_team_do": "The DEFAULT_ADMIN_ROLE holder 0x88bc…5492 can call upgradeTo through the proxy to install an implementation that replaces the stored signer key."
+ },
+ "parts": [
+  {
+   "part": "what-1",
+   "holds": true,
+   "why": "BrawlerUpgradeable.sol lines 3976-3978 and 4009-4011 build the signed hash and require msgHash.recover(signature_) == _signer; ECDSA.recover at line 3613 calls the ecrecover precompile, and _signer is proxy slot 406.",
+   "checks": [
+    "recover-line",
+    "create-nft-line",
+    "create-nfts-line",
+    "signer-slot"
+   ]
+  },
+  {
+   "part": "what-2",
+   "holds": true,
+   "why": "Under EIP-8151 ecrecover returns nothing for an account with real code, so ECDSA._throwError reverts (line 3488) and both functions revert at the require; only DEFAULT_ADMIN_ROLE (0x88bc…5492) can authorize upgradeTo, which succeeds from that account; a 7702 delegation still recovers by the change's definition.",
+   "checks": [
+    "ecdsa-revert",
+    "authorize-src",
+    "upgrade-allowed",
+    "upgrade-denied",
+    "admin-role"
+   ]
+  },
+  {
+   "part": "evidence-1",
+   "holds": true,
+   "why": "The implementation's verified source at line 3613 uses ecrecover and lines 3978 and 4011 require the recovered address to equal _signer in createNft and createNfts; the proxy's EIP-1967 slot points to this implementation.",
+   "checks": [
+    "impl-slot",
+    "recover-line",
+    "create-nft-line",
+    "create-nfts-line"
+   ]
+  },
+  {
+   "part": "evidence-2",
+   "holds": true,
+   "why": "Slot 406 holds 0x395f467a7feca8d5cc96d6af098cadbd5642ba3d, which has no code and nonce 0; _signer is written only at line 3851 inside __NFTUpgradeable_init, called from the initializer-guarded initialize (line 3952), which reverts now; no setter exists in the source.",
+   "checks": [
+    "signer-slot",
+    "signer-code",
+    "signer-nonce",
+    "init-write",
+    "init-once",
+    "init-call",
+    "init-locked"
+   ]
+  },
+  {
+   "part": "evidence-3",
+   "holds": true,
+   "why": "hasRole(DEFAULT_ADMIN_ROLE, 0x88bc…) is true, getWithdrawAddress from that account returns 0x88bc…5492, its nonce is 46 and it has no code; upgradeTo called from it through the proxy returns success while another account reverts with missing role.",
+   "checks": [
+    "admin-role",
+    "withdraw-addr",
+    "admin-nonce",
+    "admin-code",
+    "upgrade-allowed",
+    "upgrade-denied"
+   ]
+  },
+  {
+   "part": "title",
+   "holds": true,
+   "why": "createNft and createNfts are the only functions that call _mint (lines 3984 and 4025), and both revert when the stored signer's signature cannot be recovered; the title names that effect.",
+   "checks": [
+    "create-nft-line",
+    "create-nfts-line"
+   ]
+  },
+  {
+   "part": "justification",
+   "holds": true,
+   "why": "The signer account has no code at the block and the live admin 0x88bc…5492 can upgrade first, so the issue breaks only on migration and is INFORMATIONAL.",
+   "checks": [
+    "signer-code",
+    "admin-role",
+    "upgrade-allowed"
+   ]
+  },
+  {
+   "part": "severity",
+   "holds": true,
+   "why": "Pattern PQ-17 is a migration-notice, which AGENTS.md says is always INFORMATIONAL; the signer has no code today and the admin can replace the key before migration.",
+   "checks": [
+    "signer-code",
+    "admin-role"
+   ]
+  },
+  {
+   "part": "pattern",
+   "holds": true,
+   "why": "The recovered address is compared with the stored _signer (lines 3978 and 4011), and no direct unsigned mint path exists, so this is PQ-17 (a stored key) rather than PQ-19.",
+   "checks": [
+    "create-nft-line",
+    "create-nfts-line"
+   ]
+  },
+  {
+   "part": "action",
+   "holds": true,
+   "why": "_authorizeUpgrade is onlyRole(DEFAULT_ADMIN_ROLE) at line 3859 and upgradeTo calls it at line 1754; hasRole(0, 0x88bc…) is true and an eth_call of upgradeTo from that account through the proxy succeeds.",
+   "checks": [
+    "authorize-src",
+    "upgrade-src",
+    "upgrade-fn",
+    "admin-role",
+    "upgrade-allowed",
+    "signer-slot"
+   ]
+  },
+  {
+   "part": "whose",
+   "holds": true,
+   "why": "No whose is stated for a $0 holding; the proxy holds 0 ETH (Multicall3) and 0 USDT at the block, and the dossier's tool facts record value_usd 0.",
+   "checks": [
+    "eth-balance",
+    "usdt-balance"
+   ]
+  },
+  {
+   "part": "facts",
+   "holds": true,
+   "why": "The tool's header facts match the chain: the EIP-1967 implementation slot is 0xd0a6…16c8, upgradeTo from the admin succeeds so the proxy is upgradeable, and the proxy holds no ETH or USDT.",
+   "checks": [
+    "impl-slot",
+    "upgrade-allowed",
+    "eth-balance",
+    "usdt-balance"
+   ]
+  }
+ ],
+ "attempts": {
+  "erc1271": {
+   "result": "tried-holds",
+   "note": "ECDSA.recover only calls the ecrecover precompile (line 3613); the runtime bytecode has neither ERC-1271 selector (0x1626ba7e nor 0x630b135d3f60e11b), so a contract signer gets no alternate path.",
+   "checks": [
+    "no-1271",
+    "recover-line"
+   ]
+  },
+  "unused-implementation": {
+   "result": "does-not-apply",
+   "note": "0x8767…1ec2a is the EIP-1967 proxy, not implementation code: its implementation slot holds 0xd0a6…16c8 and its own storage is initialized (name 'Street Brawlers', signer at slot 406, admin role set).",
+   "checks": [
+    "impl-slot",
+    "proxy-name",
+    "signer-slot"
+   ]
+  },
+  "key-state": {
+   "result": "tried-holds",
+   "note": "Slot 406 holds 0x395f…ba3d with empty code and nonce 0; createNft with a signature for a key written into slot 406 succeeds, and the same signature reverts SIGNER_INVALID against the real signer.",
+   "checks": [
+    "signer-slot",
+    "signer-code",
+    "signer-nonce",
+    "mint-override-ok",
+    "mint-real-reverts"
+   ]
+  },
+  "setter": {
+   "result": "tried-holds",
+   "note": "No function writes _signer except initialize, which reverts now; the admin 0x88bc…5492 calls upgradeTo through the proxy successfully (eth_call returns 0x) while a non-holder reverts with missing role, so an upgrade can replace the key.",
+   "checks": [
+    "authorize-src",
+    "upgrade-allowed",
+    "upgrade-denied",
+    "admin-role",
+    "init-locked"
+   ]
+  },
+  "path-closed": {
+   "result": "tried-holds",
+   "note": "The contract is not paused, minPrice is 0, nextTokenId is 1 and totalSupply is 0; a dummy-signature createNft reverts only at the ECDSA check and a valid signature with slot 406 overridden succeeds, so the signed path is open.",
+   "checks": [
+    "paused-false",
+    "minprice-zero",
+    "next-token-id",
+    "supply-zero",
+    "mint-dummy-revert",
+    "mint-override-ok"
+   ]
+  },
+  "direct-path": {
+   "result": "does-not-apply",
+   "note": "Both mint functions require the signer's signature before _mint (lines 3978/3984 and 4011/4025); there is no unsigned mint entry point in the implementation.",
+   "checks": [
+    "create-nft-line",
+    "create-nfts-line"
+   ]
+  },
+  "rechecked-later": {
+   "result": "does-not-apply",
+   "note": "The signature is checked in the same call that mints (createNft and createNfts); nothing stores a signature or checks one later on chain.",
+   "checks": [
+    "create-nft-line",
+    "create-nfts-line"
+   ]
+  },
+  "taken-back": {
+   "result": "does-not-apply",
+   "note": "This is a PQ-17 migration notice, not a rated PQ-15 signature finding, so no third party relies on a stored signature and there is no take-back question."
+  },
+  "wrong-code": {
+   "result": "does-not-apply",
+   "note": "The proxy's implementation slot at the block is 0xd0a6…16c8, the verified BrawlerUpgradeable, and the proxy storage matches its layout (name 'Street Brawlers', network 'ETH', claim 'claim-brawler', signer 0x395f…ba3d).",
+   "checks": [
+    "impl-slot",
+    "proxy-name",
+    "signer-slot"
+   ]
+  },
+  "value-whose": {
+   "result": "does-not-apply",
+   "note": "The card states $0 for this address and names no whose; the proxy holds 0 ETH and 0 USDT at the block and the dossier's tool facts record value_usd 0.",
+   "checks": [
+    "eth-balance",
+    "usdt-balance"
+   ]
+  },
+  "children": {
+   "result": "does-not-apply",
+   "note": "The recovery is in this implementation's own inlined ECDSA library (line 3613); the external calls are the token transferFrom and the UUPS proxiableUUID check, neither verifying the signature.",
+   "checks": [
+    "recover-line"
+   ]
+  },
+  "gas": {
+   "result": "does-not-apply",
+   "note": "The card is a PQ-17 migration notice, not a gas finding; the recovery path is in user-called functions with caller-supplied gas and no fixed stipend."
+  },
+  "breaks-by-itself": {
+   "result": "does-not-apply",
+   "note": "The dossier's scan is empty (no replays), the functions take caller-supplied gas, and the source has no fixed gas amount on the recovery path, so nothing fails under EIP-8151 with nobody migrating."
+  }
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {
+   "id": "impl-slot",
+   "storage": "0x8767329789a2f93c16fdd5d69905de1c1101ec2a",
+   "slot": "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc",
+   "is": "0xd0a6ff6bd9861c6dd9928f9f9093dba165b616c8",
+   "says": "the proxy's EIP-1967 implementation slot is BrawlerUpgradeable 0xd0a6…16c8"
+  },
+  {
+   "id": "proxy-name",
+   "call": "0x8767329789a2f93c16fdd5d69905de1c1101ec2a",
+   "fn": "name()(string)",
+   "is": "Street Brawlers",
+   "says": "the proxy answers name() = Street Brawlers, so it is initialized"
+  },
+  {
+   "id": "signer-slot",
+   "storage": "0x8767329789a2f93c16fdd5d69905de1c1101ec2a",
+   "slot": "0x196",
+   "is": "0x395f467a7feca8d5cc96d6af098cadbd5642ba3d",
+   "says": "proxy storage slot 406 (_signer) holds 0x395f…ba3d"
+  },
+  {
+   "id": "signer-code",
+   "code": "0x395f467a7feca8d5cc96d6af098cadbd5642ba3d",
+   "is": "empty",
+   "says": "the stored signer account has no code at the block"
+  },
+  {
+   "id": "signer-nonce",
+   "nonce": "0x395f467a7feca8d5cc96d6af098cadbd5642ba3d",
+   "is": 0,
+   "says": "the stored signer has never sent a transaction"
+  },
+  {
+   "id": "recover-line",
+   "source": "0xd0a6ff6bd9861c6dd9928f9f9093dba165b616c8",
+   "file": "BrawlerUpgradeable.sol",
+   "line": 3613,
+   "has": "address signer = ecrecover(hash, v, r, s);",
+   "says": "ECDSA.tryRecover recovers the signer through the ecrecover precompile"
+  },
+  {
+   "id": "ecdsa-revert",
+   "source": "0xd0a6ff6bd9861c6dd9928f9f9093dba165b616c8",
+   "file": "BrawlerUpgradeable.sol",
+   "line": 3488,
+   "has": "revert(\"ECDSA: invalid signature\");",
+   "says": "a failed recovery reverts with ECDSA: invalid signature"
+  },
+  {
+   "id": "create-nft-line",
+   "source": "0xd0a6ff6bd9861c6dd9928f9f9093dba165b616c8",
+   "file": "BrawlerUpgradeable.sol",
+   "lines": [
+    3976,
+    3978
+   ],
+   "has": "require(msgHash.recover(signature_) == _signer , \"SIGNER_INVALID\");",
+   "says": "createNft requires the recovered address to equal _signer"
+  },
+  {
+   "id": "create-nfts-line",
+   "source": "0xd0a6ff6bd9861c6dd9928f9f9093dba165b616c8",
+   "file": "BrawlerUpgradeable.sol",
+   "lines": [
+    4009,
+    4011
+   ],
+   "has": "require(msgHash.recover(signature_) == _signer , \"SIGNER_INVALID\");",
+   "says": "createNfts requires the recovered address to equal _signer"
+  },
+  {
+   "id": "init-write",
+   "source": "0xd0a6ff6bd9861c6dd9928f9f9093dba165b616c8",
+   "file": "BrawlerUpgradeable.sol",
+   "line": 3851,
+   "has": "_signer = signer_;",
+   "says": "__NFTUpgradeable_init writes _signer"
+  },
+  {
+   "id": "init-once",
+   "source": "0xd0a6ff6bd9861c6dd9928f9f9093dba165b616c8",
+   "file": "BrawlerUpgradeable.sol",
+   "line": 3952,
+   "has": "initializer public {",
+   "says": "initialize is protected by the initializer modifier"
+  },
+  {
+   "id": "init-call",
+   "source": "0xd0a6ff6bd9861c6dd9928f9f9093dba165b616c8",
+   "file": "BrawlerUpgradeable.sol",
+   "lines": [
+    3951,
+    3953
+   ],
+   "has": "__NFTUpgradeable_init(name_,symbol_,minPrice_,tokenAddress_,signer_);",
+   "says": "initialize passes signer_ to the helper that writes _signer"
+  },
+  {
+   "id": "init-locked",
+   "call": "0x8767329789a2f93c16fdd5d69905de1c1101ec2a",
+   "fn": "initialize(string,string,string,uint256,address,address,address)",
+   "args": [
+    "",
+    "",
+    "",
+    0,
+    "0x0000000000000000000000000000000000000000",
+    "0x0000000000000000000000000000000000000000",
+    "0x0000000000000000000000000000000000000000"
+   ],
+   "reverts_with": "Initializable: contract is already initialized",
+   "says": "initialize reverts now, so the stored signer cannot be set again"
+  },
+  {
+   "id": "authorize-src",
+   "source": "0xd0a6ff6bd9861c6dd9928f9f9093dba165b616c8",
+   "file": "BrawlerUpgradeable.sol",
+   "line": 3859,
+   "has": "function _authorizeUpgrade(address) internal override onlyRole(DEFAULT_ADMIN_ROLE) {}",
+   "says": "only DEFAULT_ADMIN_ROLE can authorize an upgrade"
+  },
+  {
+   "id": "upgrade-src",
+   "source": "0xd0a6ff6bd9861c6dd9928f9f9093dba165b616c8",
+   "file": "BrawlerUpgradeable.sol",
+   "lines": [
+    1753,
+    1755
+   ],
+   "has": "_authorizeUpgrade(newImplementation);",
+   "says": "upgradeTo calls the authorization hook before changing the implementation"
+  },
+  {
+   "id": "upgrade-fn",
+   "selector": "0xd0a6ff6bd9861c6dd9928f9f9093dba165b616c8",
+   "fn": "upgradeTo(address)",
+   "says": "the implementation's runtime code has the upgradeTo selector"
+  },
+  {
+   "id": "admin-role",
+   "call": "0x8767329789a2f93c16fdd5d69905de1c1101ec2a",
+   "fn": "hasRole(bytes32,address)(bool)",
+   "args": [
+    "0x0000000000000000000000000000000000000000000000000000000000000000",
+    "0x88bcb49826fcb01e15373378f706307f214d5492"
+   ],
+   "is": true,
+   "says": "0x88bc…5492 holds DEFAULT_ADMIN_ROLE at the block"
+  },
+  {
+   "id": "withdraw-addr",
+   "call": "0x8767329789a2f93c16fdd5d69905de1c1101ec2a",
+   "fn": "getWithdrawAddress()(address)",
+   "from": "0x88bcb49826fcb01e15373378f706307f214d5492",
+   "is": "0x88bcb49826fcb01e15373378f706307f214d5492",
+   "says": "0x88bc…5492 is the withdraw address and passes the admin-only getter"
+  },
+  {
+   "id": "admin-nonce",
+   "nonce": "0x88bcb49826fcb01e15373378f706307f214d5492",
+   "min": 1,
+   "says": "the admin account has sent transactions, so it is live"
+  },
+  {
+   "id": "admin-code",
+   "code": "0x88bcb49826fcb01e15373378f706307f214d5492",
+   "is": "empty",
+   "says": "the admin account has no code at the block"
+  },
+  {
+   "id": "upgrade-allowed",
+   "call": "0x8767329789a2f93c16fdd5d69905de1c1101ec2a",
+   "data": "0x3659cfe6000000000000000000000000d0a6ff6bd9861c6dd9928f9f9093dba165b616c8",
+   "from": "0x88bcb49826fcb01e15373378f706307f214d5492",
+   "is": "0x",
+   "says": "upgradeTo called by the admin through the proxy succeeds"
+  },
+  {
+   "id": "upgrade-denied",
+   "call": "0x8767329789a2f93c16fdd5d69905de1c1101ec2a",
+   "data": "0x3659cfe6000000000000000000000000d0a6ff6bd9861c6dd9928f9f9093dba165b616c8",
+   "from": "0x000000000000000000000000000000000000dead",
+   "reverts_with": "missing role",
+   "says": "upgradeTo from an account without the role reverts"
+  },
+  {
+   "id": "no-1271",
+   "bytecode": "0xd0a6ff6bd9861c6dd9928f9f9093dba165b616c8",
+   "has": "1626ba7e",
+   "absent": true,
+   "says": "the runtime code holds no ERC-1271 selector"
+  },
+  {
+   "id": "paused-false",
+   "call": "0x8767329789a2f93c16fdd5d69905de1c1101ec2a",
+   "fn": "paused()(bool)",
+   "is": false,
+   "says": "the contract is not paused"
+  },
+  {
+   "id": "minprice-zero",
+   "call": "0x8767329789a2f93c16fdd5d69905de1c1101ec2a",
+   "fn": "minPrice()(uint256)",
+   "is": 0,
+   "says": "minPrice is 0, so createNft accepts amount 0"
+  },
+  {
+   "id": "next-token-id",
+   "call": "0x8767329789a2f93c16fdd5d69905de1c1101ec2a",
+   "fn": "nextTokenId()(uint256)",
+   "is": 1,
+   "says": "nextTokenId is 1, so no token has been minted"
+  },
+  {
+   "id": "supply-zero",
+   "call": "0x8767329789a2f93c16fdd5d69905de1c1101ec2a",
+   "fn": "totalSupply()(uint256)",
+   "is": 0,
+   "says": "totalSupply is 0"
+  },
+  {
+   "id": "mint-dummy-revert",
+   "call": "0x8767329789a2f93c16fdd5d69905de1c1101ec2a",
+   "fn": "createNft(address,uint256,uint256,string,string,bytes)",
+   "args": [
+    "0x000000000000000000000000000000000000dead",
+    0,
+    1,
+    "",
+    "",
+    "0x0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+   ],
+   "reverts_with": "ECDSA: invalid signature",
+   "says": "a dummy signature reaches the recovery and reverts there, not at another guard"
+  },
+  {
+   "id": "mint-real-reverts",
+   "call": "0x8767329789a2f93c16fdd5d69905de1c1101ec2a",
+   "data": "0x7991110f000000000000000000000000000000000000000000000000000000000000dead0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000c00000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000014000000000000000000000000000000000000000000000000000000000000000017300000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000169000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000041e50a6b85c80faf30f0cf6d51310cf0d42597bb4da32049bfc9288c5feb3eda577928c5539f5e501257588f9891ec123bd08de8971578693a47a8c6a088513d981c00000000000000000000000000000000000000000000000000000000000000",
+   "from": "0x000000000000000000000000000000000000beef",
+   "reverts_with": "SIGNER_INVALID",
+   "says": "a signature for another key is rejected against the stored signer"
+  },
+  {
+   "id": "mint-override-ok",
+   "call": "0x8767329789a2f93c16fdd5d69905de1c1101ec2a",
+   "data": "0x7991110f000000000000000000000000000000000000000000000000000000000000dead0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000c00000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000014000000000000000000000000000000000000000000000000000000000000000017300000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000169000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000041e50a6b85c80faf30f0cf6d51310cf0d42597bb4da32049bfc9288c5feb3eda577928c5539f5e501257588f9891ec123bd08de8971578693a47a8c6a088513d981c00000000000000000000000000000000000000000000000000000000000000",
+   "from": "0x000000000000000000000000000000000000beef",
+   "override": {
+    "0x8767329789a2f93c16fdd5d69905de1c1101ec2a": {
+     "stateDiff": {
+      "0x0000000000000000000000000000000000000000000000000000000000000196": "0x000000000000000000000000f39fd6e51aad88f6f4ce6ab8827279cfffb92266"
+     }
+    }
+   },
+   "is": "0x",
+   "says": "createNft succeeds when slot 406 holds the key that signed the message"
+  },
+  {
+   "id": "mint-override-wrong",
+   "call": "0x8767329789a2f93c16fdd5d69905de1c1101ec2a",
+   "data": "0x7991110f000000000000000000000000000000000000000000000000000000000000dead0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000c00000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000014000000000000000000000000000000000000000000000000000000000000000017300000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000169000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000041e50a6b85c80faf30f0cf6d51310cf0d42597bb4da32049bfc9288c5feb3eda577928c5539f5e501257588f9891ec123bd08de8971578693a47a8c6a088513d981c00000000000000000000000000000000000000000000000000000000000000",
+   "from": "0x000000000000000000000000000000000000beef",
+   "override": {
+    "0x8767329789a2f93c16fdd5d69905de1c1101ec2a": {
+     "stateDiff": {
+      "0x0000000000000000000000000000000000000000000000000000000000000196": "0x0000000000000000000000000000000000000000000000000000000000001234"
+     }
+    }
+   },
+   "reverts_with": "SIGNER_INVALID",
+   "says": "the same signature is rejected when slot 406 holds another address"
+  },
+  {
+   "id": "eth-balance",
+   "call": "0xca11bde05977b3631167028862be2a173976ca11",
+   "fn": "getEthBalance(address)(uint256)",
+   "args": [
+    "0x8767329789a2f93c16fdd5d69905de1c1101ec2a"
+   ],
+   "is": 0,
+   "says": "the proxy holds 0 ETH at the block"
+  },
+  {
+   "id": "usdt-balance",
+   "call": "0xdac17f958d2ee523a2206206994597c13d831ec7",
+   "fn": "balanceOf(address)(uint256)",
+   "args": [
+    "0x8767329789a2f93c16fdd5d69905de1c1101ec2a"
+   ],
+   "is": 0,
+   "says": "the proxy holds 0 USDT at the block"
+  }
+ ]
+}
