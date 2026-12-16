@@ -1,0 +1,294 @@
+{
+ "parts": [
+  {
+   "part": "disproof",
+   "holds": true,
+   "why": "Every read re-run at block 26,438,999 confirms the disproof: 0x9120... holds 8,657 bytes of implementation code, its EIP-1967 slot is zero, upgradeToAndCall and upgradeToWithSig revert UUPSUnauthorizedCallContext, its OpenZeppelin 5 Initializable slot is uint64.max and initialize reverts InvalidInitialization, adminCount/adminNonce/minApprovals/relationship are zero, its EIP-712 name and version are empty, and it holds 0 ETH. The proxy 0xf4b306... has its EIP-1967 implementation slot pointing here and is initialized with 6 admins, minApprovals 3, relationship 0xf4b112... and the RelationshipStorageV2Upgradable domain, so it is the copy in use and needs its own row. The code is unverified.",
+   "checks": [
+    "code-here",
+    "impl-slot-zero",
+    "upgrade-reverts",
+    "upgrade-sig-reverts",
+    "init-slot-max",
+    "init-slot-const",
+    "init-reverts",
+    "admin-count-zero",
+    "admin-nonce-zero",
+    "min-approvals-zero",
+    "relationship-zero",
+    "eip712-impl-empty",
+    "eth-bal-zero",
+    "version",
+    "proxy-code",
+    "proxy-impl-slot",
+    "proxy-admin-count",
+    "proxy-min-approvals",
+    "proxy-relationship",
+    "proxy-eip712"
+   ]
+  }
+ ],
+ "attempts": {
+  "recoveries-seen": {
+   "result": "does-not-apply",
+   "note": "The dossier has no scan block at all (scan is {}), so there are no scan.window, scan.recovered or replay entries, and the row records 0 transactions in 90 days with no last activity. The code does contain ecrecover calls, but the removal does not rest on the code lacking recovery: it rests on this address being the uninitialized implementation. No real recovery by this address is recorded in the dossier.",
+   "checks": []
+  },
+  "unnamed-call": {
+   "result": "tried-holds",
+   "note": "Read the bytecode: it has ecrecover in addAdmin/removeAdmin/upgradeToWithSig and a delegatecall in upgradeToAndCall. On this address upgradeToAndCall and upgradeToWithSig both revert UUPSUnauthorizedCallContext (onlyProxy), and with minApprovals 0 addAdmin/removeAdmin require no signature at all; the dossier's scan is empty (no scan.codes). No unnamed call or delegatecall makes this address an instance in use.",
+   "checks": [
+    "upgrade-reverts",
+    "upgrade-sig-reverts",
+    "min-approvals-zero"
+   ]
+  },
+  "other-contract": {
+   "result": "tried-holds",
+   "note": "The dossier's dependents is empty and this implementation's relationship() is zero, so no contract is configured that checks a signature on its behalf. The only contract using this code is the proxy 0xf4b306..., which delegatecalls it and is covered under proxies.",
+   "checks": [
+    "relationship-zero",
+    "proxy-impl-slot"
+   ]
+  },
+  "proxies": {
+   "result": "tried-holds",
+   "note": "The dossier's scan has no implementation_of entries. Chain reads show the proxy 0xf4b306... is a 225-byte ERC-1967 proxy whose implementation slot points to this address, with its own initialized state: adminCount 6, minApprovals 3, relationship 0xf4b112..., domain RelationshipStorageV2Upgradable. The disproof names it as the copy in use needing its own row, and the reader has added a row for it. The implementation address itself is uninitialized.",
+   "checks": [
+    "proxy-code",
+    "proxy-impl-slot",
+    "proxy-admin-count",
+    "proxy-min-approvals",
+    "proxy-relationship",
+    "proxy-eip712"
+   ]
+  },
+  "disproof-read": {
+   "result": "tried-holds",
+   "note": "Re-ran every deciding read at the pinned block 26,438,999: the code is 8,657 bytes; the EIP-1967 implementation slot is zero; upgradeToAndCall and upgradeToWithSig revert 0xe07c8dba; the Initializable slot is type(uint64).max and its constant is in the bytecode; initialize reverts 0xf92ee8a9; adminCount, adminNonce, minApprovals and relationship are zero; the EIP-712 name and version are empty; ETH is 0; the proxy 0xf4b306... is 225 bytes with its implementation slot pointing here and state adminCount 6, minApprovals 3, relationship 0xf4b112..., domain RelationshipStorageV2Upgradable. Every read says what the disproof says, at the pinned block.",
+   "checks": [
+    "code-here",
+    "impl-slot-zero",
+    "upgrade-reverts",
+    "upgrade-sig-reverts",
+    "init-slot-max",
+    "init-slot-const",
+    "init-reverts",
+    "admin-count-zero",
+    "admin-nonce-zero",
+    "min-approvals-zero",
+    "relationship-zero",
+    "eip712-impl-empty",
+    "eth-bal-zero",
+    "version",
+    "proxy-code",
+    "proxy-impl-slot",
+    "proxy-admin-count",
+    "proxy-min-approvals",
+    "proxy-relationship",
+    "proxy-eip712"
+   ]
+  },
+  "reopened": {
+   "result": "tried-holds",
+   "note": "Tried to reopen the unset admin state: an empty-signature addAdmin call succeeds on this address because minApprovals is 0; a Multicall3 simulation shows addAdmin(0xaa,[]) then adminCount()=1 and hasRole(ADMIN_ROLE,0xaa)=true, and removeAdmin(0xaa,[]) returns adminCount to 0. But initialize is disabled (Initializable slot max, initialize reverts), so minApprovals can never be raised; with minApprovals 0 zero signatures are enough for addAdmin/removeAdmin, upgradeToWithSig reverts onlyProxy, and relationship is zero so 0x65223727 reverts. No signature from any stored key is ever required here, so the migration notice does not apply; the address holds 0 ETH and no contract depends on it.",
+   "checks": [
+    "min-approvals-zero",
+    "init-reverts",
+    "init-slot-max",
+    "admin-count-zero",
+    "addadmin-empty-sigs",
+    "reopen-sim"
+   ]
+  }
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {
+   "id": "code-here",
+   "code": "0x9120db61a59d25f6165887759e5b69bb818738b4",
+   "is": "contract",
+   "bytes": 8657,
+   "says": "the address holds 8,657 bytes of contract code at the block"
+  },
+  {
+   "id": "impl-slot-zero",
+   "storage": "0x9120db61a59d25f6165887759e5b69bb818738b4",
+   "slot": "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc",
+   "is": "0x0",
+   "says": "the EIP-1967 implementation slot at this address is zero, so it is not a proxy"
+  },
+  {
+   "id": "upgrade-reverts",
+   "call": "0x9120db61a59d25f6165887759e5b69bb818738b4",
+   "fn": "upgradeToAndCall(address,bytes)",
+   "args": [
+    "0x0000000000000000000000000000000000000001",
+    "0x"
+   ],
+   "reverts_with": "0xe07c8dba",
+   "says": "upgradeToAndCall reverts UUPSUnauthorizedCallContext on this address"
+  },
+  {
+   "id": "upgrade-sig-reverts",
+   "call": "0x9120db61a59d25f6165887759e5b69bb818738b4",
+   "fn": "upgradeToWithSig(address,bytes[])",
+   "args": [
+    "0x0000000000000000000000000000000000000001",
+    []
+   ],
+   "reverts_with": "0xe07c8dba",
+   "says": "upgradeToWithSig also reverts UUPSUnauthorizedCallContext on this address"
+  },
+  {
+   "id": "init-slot-max",
+   "storage": "0x9120db61a59d25f6165887759e5b69bb818738b4",
+   "slot": "0xf0c57e16840df040f15088dc2f81fe391c3923bec73e23a9662efc9c229c6a00",
+   "is": "0x000000000000000000000000000000000000000000000000ffffffffffffffff",
+   "says": "the OpenZeppelin 5 Initializable slot holds type(uint64).max, so initializers are disabled"
+  },
+  {
+   "id": "init-slot-const",
+   "bytecode": "0x9120db61a59d25f6165887759e5b69bb818738b4",
+   "has": "f0c57e16840df040f15088dc2f81fe391c3923bec73e23a9662efc9c229c6a00",
+   "says": "the runtime code carries the OpenZeppelin 5 Initializable storage slot constant"
+  },
+  {
+   "id": "init-reverts",
+   "call": "0x9120db61a59d25f6165887759e5b69bb818738b4",
+   "fn": "initialize(address,address[],uint256)",
+   "args": [
+    "0x0000000000000000000000000000000000000001",
+    [
+     "0x0000000000000000000000000000000000000002"
+    ],
+    1
+   ],
+   "reverts_with": "0xf92ee8a9",
+   "says": "initialize reverts InvalidInitialization, so this address cannot be set up"
+  },
+  {
+   "id": "admin-count-zero",
+   "call": "0x9120db61a59d25f6165887759e5b69bb818738b4",
+   "fn": "adminCount()(uint256)",
+   "is": 0,
+   "says": "no admin is stored at this address at the block"
+  },
+  {
+   "id": "admin-nonce-zero",
+   "call": "0x9120db61a59d25f6165887759e5b69bb818738b4",
+   "fn": "adminNonce()(uint256)",
+   "is": 0,
+   "says": "the admin nonce is zero at this address"
+  },
+  {
+   "id": "min-approvals-zero",
+   "call": "0x9120db61a59d25f6165887759e5b69bb818738b4",
+   "fn": "minApprovals()(uint256)",
+   "is": 0,
+   "says": "the approval threshold is zero at this address"
+  },
+  {
+   "id": "relationship-zero",
+   "call": "0x9120db61a59d25f6165887759e5b69bb818738b4",
+   "fn": "relationship()(address)",
+   "is": "0x0000000000000000000000000000000000000000",
+   "says": "the relationship address is unset at this address"
+  },
+  {
+   "id": "eip712-impl-empty",
+   "call": "0x9120db61a59d25f6165887759e5b69bb818738b4",
+   "fn": "eip712Domain()(bytes1,string,string,uint256,address,bytes32)",
+   "is": [
+    "0x0f",
+    "",
+    "",
+    1,
+    "0x9120db61a59d25f6165887759e5b69bb818738b4",
+    "0x0000000000000000000000000000000000000000000000000000000000000000"
+   ],
+   "says": "the implementation's EIP-712 name and version are empty, as on an uninitialized contract"
+  },
+  {
+   "id": "eth-bal-zero",
+   "call": "0xca11bde05977b3631167028862be2a173976ca11",
+   "fn": "getEthBalance(address)(uint256)",
+   "args": [
+    "0x9120db61a59d25f6165887759e5b69bb818738b4"
+   ],
+   "is": 0,
+   "says": "the address holds 0 ETH at the block"
+  },
+  {
+   "id": "version",
+   "call": "0x9120db61a59d25f6165887759e5b69bb818738b4",
+   "fn": "UPGRADE_INTERFACE_VERSION()(string)",
+   "is": "5.0.0",
+   "says": "the code answers with the OpenZeppelin 5 UUPS interface version"
+  },
+  {
+   "id": "proxy-code",
+   "code": "0xf4b306fa2a554111be655c9368626da92ba776d9",
+   "is": "contract",
+   "bytes": 225,
+   "says": "the proxy 0xf4b306... holds its 225-byte ERC-1967 proxy code"
+  },
+  {
+   "id": "proxy-impl-slot",
+   "storage": "0xf4b306fa2a554111be655c9368626da92ba776d9",
+   "slot": "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc",
+   "is": "0x0000000000000000000000009120db61a59d25f6165887759e5b69bb818738b4",
+   "says": "the proxy's EIP-1967 implementation slot points to this address"
+  },
+  {
+   "id": "proxy-admin-count",
+   "call": "0xf4b306fa2a554111be655c9368626da92ba776d9",
+   "fn": "adminCount()(uint256)",
+   "is": 6,
+   "says": "the proxy has six admins"
+  },
+  {
+   "id": "proxy-min-approvals",
+   "call": "0xf4b306fa2a554111be655c9368626da92ba776d9",
+   "fn": "minApprovals()(uint256)",
+   "is": 3,
+   "says": "the proxy requires three approvals"
+  },
+  {
+   "id": "proxy-relationship",
+   "call": "0xf4b306fa2a554111be655c9368626da92ba776d9",
+   "fn": "relationship()(address)",
+   "is": "0xf4b11279fed4f6236db5e1146d299352cf659a5a",
+   "says": "the proxy's relationship address is set to 0xf4b112...a5a"
+  },
+  {
+   "id": "proxy-eip712",
+   "call": "0xf4b306fa2a554111be655c9368626da92ba776d9",
+   "fn": "eip712Domain()(bytes1,string,string,uint256,address,bytes32)",
+   "is": [
+    "0x0f",
+    "RelationshipStorageV2Upgradable",
+    "1",
+    1,
+    "0xf4b306fa2a554111be655c9368626da92ba776d9",
+    "0x0000000000000000000000000000000000000000000000000000000000000000"
+   ],
+   "says": "the proxy is initialized with the RelationshipStorageV2Upgradable domain"
+  },
+  {
+   "id": "addadmin-empty-sigs",
+   "call": "0x9120db61a59d25f6165887759e5b69bb818738b4",
+   "data": "0x75b2cb5400000000000000000000000000000000000000000000000000000000000000aa00000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000000",
+   "is": "0x",
+   "says": "addAdmin accepts an empty signature array on this address"
+  },
+  {
+   "id": "reopen-sim",
+   "call": "0xca11bde05977b3631167028862be2a173976ca11",
+   "data": "0x82ad56cb000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000030000000000000000000000000000000000000000000000000000000000000060000000000000000000000000000000000000000000000000000000000000016000000000000000000000000000000000000000000000000000000000000002000000000000000000000000009120db61a59d25f6165887759e5b69bb818738b400000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000060000000000000000000000000000000000000000000000000000000000000006475b2cb5400000000000000000000000000000000000000000000000000000000000000aa00000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000009120db61a59d25f6165887759e5b69bb818738b40000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000000042b7832b3000000000000000000000000000000000000000000000000000000000000000000000000000000009120db61a59d25f6165887759e5b69bb818738b400000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000060000000000000000000000000000000000000000000000000000000000000004491d14854a49807205ce4d355092ef5a8a18f56e8913cf4a201fbe287825b095693c2177500000000000000000000000000000000000000000000000000000000000000aa0000000000000000000000000000000000000000000000000000000000000000",
+   "is": "0x00000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000003000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000000c0000000000000000000000000000000000000000000000000000000000000014000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000001",
+   "says": "addAdmin(0xaa,[]) then adminCount() returns 1 and hasRole(ADMIN_ROLE,0xaa) returns true"
+  }
+ ]
+}

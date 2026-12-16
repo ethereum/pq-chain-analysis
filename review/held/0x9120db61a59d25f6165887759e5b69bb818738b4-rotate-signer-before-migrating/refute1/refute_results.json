@@ -1,0 +1,116 @@
+[
+ {
+  "id": "code-impl",
+  "says": "the address holds the 8,657-byte implementation code",
+  "status": "ok",
+  "found": "contract, 8,657 bytes"
+ },
+ {
+  "id": "impl-slot-zero",
+  "says": "the EIP-1967 implementation slot at this address is zero, so it is not a proxy",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "init-slot-max",
+  "says": "the OpenZeppelin 5 Initializable slot holds type(uint64).max, disabling initialization",
+  "status": "ok",
+  "found": "0x000000000000000000000000000000000000000000000000ffffffffffffffff"
+ },
+ {
+  "id": "init-reverts",
+  "says": "initialize reverts InvalidInitialization at this address",
+  "status": "ok",
+  "found": "reverted (eth_call: {'message': 'execution reverted', 'data': '0xf92ee8a9', 'code': 3})"
+ },
+ {
+  "id": "upgrade-reverts",
+  "says": "upgradeToAndCall reverts UUPSUnauthorizedCallContext on a direct call",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted', 'data': '0xe07c8dba'})"
+ },
+ {
+  "id": "upgrade-sig-reverts",
+  "says": "upgradeToWithSig reverts UUPSUnauthorizedCallContext on a direct call",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted', 'data': '0xe07c8dba'})"
+ },
+ {
+  "id": "admin-count-zero",
+  "says": "adminCount is zero at this address",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "admin-nonce-zero",
+  "says": "adminNonce is zero at this address",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "min-approvals-zero",
+  "says": "minApprovals is zero at this address",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "relationship-zero",
+  "says": "the relationship address is unset at this address",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000"
+ },
+ {
+  "id": "eip712-empty",
+  "says": "the implementation's EIP-712 name and version are empty",
+  "status": "ok",
+  "found": "0x0f, , , 1, 0x9120db61a59d25f6165887759e5b69bb818738b4, 0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "eth-zero",
+  "says": "the address holds 0 ETH at the block",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "grant-role-reverts",
+  "says": "grantRole reverts AccessControlUnauthorizedAccount: no role admin exists here",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted', 'data': '0xe2517d3f00000000000000000000000000000000000000000000000000000000000000000000000000000000000000)"
+ },
+ {
+  "id": "proxy-impl-slot",
+  "says": "the proxy's EIP-1967 implementation slot points to this address",
+  "status": "ok",
+  "found": "0x0000000000000000000000009120db61a59d25f6165887759e5b69bb818738b4"
+ },
+ {
+  "id": "proxy-init-slot",
+  "says": "the proxy's Initializable slot is 1, so the proxy is initialized",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000001"
+ },
+ {
+  "id": "proxy-admin-count",
+  "says": "the proxy has six admins",
+  "status": "ok",
+  "found": "6"
+ },
+ {
+  "id": "proxy-min-approvals",
+  "says": "the proxy requires three approvals",
+  "status": "ok",
+  "found": "3"
+ },
+ {
+  "id": "proxy-relationship",
+  "says": "the proxy's relationship address is set",
+  "status": "ok",
+  "found": "0xf4b11279fed4f6236db5e1146d299352cf659a5a"
+ },
+ {
+  "id": "proxy-eip712",
+  "says": "the proxy is initialized with the RelationshipStorageV2Upgradable EIP-712 domain",
+  "status": "ok",
+  "found": "0x0f, RelationshipStorageV2Upgradable, 1, 1, 0xf4b306fa2a554111be655c9368626da92ba776d9, 0x0000000000000000000000000000000000000000000000000000000000000000"
+ }
+]
