@@ -1,0 +1,36 @@
+{
+ "verdict": "finding",
+ "pattern": "PQ-17",
+ "issue": "rotate-signer-before-migrating",
+ "severity": "INFORMATIONAL",
+ "impact": "liveness",
+ "evidence_level": "source",
+ "title": "Automated swaps stop for session keys whose accounts take real code",
+ "justification": {"text": "Breaks only if a session key's account moves to real code; its user can revoke that session and set a new key.", "checks": ["recover", "revoke", "create"]},
+ "whose": null,
+ "action": {"text": "Revoke the session and create one with a new session key before that key's account moves to real code.", "checks": ["revoke", "create"]},
+ "what": [
+  {"text": "This contract lets an authorized keeper swap a user's tokens within the user's limits, if the session key the user chose signs the swap with ECDSA.", "checks": ["keeper", "recover", "pull"]},
+  {"text": "If that key's account takes real code, its swaps stop; an EIP-7702 delegation keeps working.", "checks": ["recover"]}
+ ],
+ "evidence": [
+  {"text": "[_validateAndPrepare](https://etherscan.io/address/0xe5e0f024d8edc1f890e245be302402610c34da33#code) recovers the signer with ECDSA and requires it to equal the session's stored key.", "checks": ["recover"]},
+  {"text": "[revokeSession and createSession](https://etherscan.io/address/0xe5e0f024d8edc1f890e245be302402610c34da33#code) let the user end a session and open one with another key.", "checks": ["revoke", "create"]}
+ ],
+ "mechanism": "executeSwap, executeMultiHopSwap and executeSwapToETH (onlyKeeper, notPaused) call _validateAndPrepare (lines 341-402): it builds the EIP-712 digest, recovers the signer with OpenZeppelin ECDSA.recover (line 374) and requires it to equal session.sessionKey (line 375), then pulls amountIn from session.user with transferFrom (line 400). The session key is stored by createSession (lines 296-328), called by the user, who becomes session.user; revokeSession (lines 330-336) lets that user deactivate it. A user whose session key moves to real code ends that session and creates a new one with another key. The contract is not paused at the block.",
+ "ruled_out": [
+  "an ERC-1271 path for a session key with code: _validateAndPrepare uses only ECDSA.recover (lines 374-375).",
+  "a rated issue: the recovery goes through the ecrecover precompile with all gas forwarded by OpenZeppelin's ECDSA, no fixed gas amount; no signature that another party already acted on is checked later.",
+  "a paused signed path: paused() is false at the block.",
+  "keepers are checked by msg.sender (line 150), not by signature, so they are not affected."
+ ],
+ "questions": [],
+ "checks": [
+  {"id": "recover", "source": "0xe5e0f024d8edc1f890e245be302402610c34da33", "file": "src/PolicyExecutor.sol", "lines": [374, 375], "has": "require(signer == session.sessionKey, \"Invalid signature\");", "says": "the swap signature is recovered with ECDSA and must equal the session's stored key"},
+  {"id": "pull", "source": "0xe5e0f024d8edc1f890e245be302402610c34da33", "file": "src/PolicyExecutor.sol", "line": 400, "has": "IERC20(tokenIn).safeTransferFrom(session.user, address(this), amountIn);", "says": "the swap pulls the tokens from the session's user"},
+  {"id": "keeper", "source": "0xe5e0f024d8edc1f890e245be302402610c34da33", "file": "src/PolicyExecutor.sol", "line": 418, "has": "external nonReentrant notPaused onlyKeeper returns (uint256 amountOut)", "says": "only an authorized keeper can execute a swap, when the contract is not paused"},
+  {"id": "revoke", "source": "0xe5e0f024d8edc1f890e245be302402610c34da33", "file": "src/PolicyExecutor.sol", "lines": [330, 334], "has": "session.active = false;", "says": "the session's user can deactivate it"},
+  {"id": "create", "source": "0xe5e0f024d8edc1f890e245be302402610c34da33", "file": "src/PolicyExecutor.sol", "lines": [311, 313], "has": "sessionKey: sessionKey,", "says": "createSession stores a session key the caller chooses, with the caller as its user"},
+  {"id": "paused", "call": "0xe5e0f024d8edc1f890e245be302402610c34da33", "fn": "paused()(bool)", "is": false, "says": "the contract is not paused at the block"}
+ ]
+}

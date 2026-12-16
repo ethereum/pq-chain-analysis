@@ -1,0 +1,62 @@
+{
+ "cold_read": {
+  "what_is_wrong": "Signed mints of the CH Beck NFT accept only signatures recovering to the config contract's owner or admin key; if such a key's account takes real code, its signatures stop counting.",
+  "how_bad": "INFORMATIONAL notice: it breaks only if a signing key migrates; signed mints stop only when both keys have.",
+  "whose_money": "None: the token holds $0 and the mint is not payable.",
+  "what_can_the_team_do": "The config owner sets a new admin key (setAdmin), or the token owner points the token to a new config, before migrating."
+ },
+ "parts": [
+  {"part": "what-1", "holds": true, "why": "TokenContract.sol lines 21-27: mint hashes (this, tokenId, msg.sender), recovers with ECDSA, then _safeMint to msg.sender", "checks": ["mint-recover"]},
+  {"part": "what-2", "holds": true, "why": "Config bytecode at 0x3ab compares the address with slot 0 (owner) else slot 1 (admin); calls give true for both keys, false for another; token slot 7 is this config", "checks": ["cfg-cmp", "v-owner", "v-admin", "v-other", "cfg-slot"]},
+  {"part": "what-3", "holds": true, "why": "OZ ECDSA line 171 uses the ecrecover precompile and reverts on address(0); no ERC-1271 or code-size branch in token or config; a 7702 delegation still recovers under the change", "checks": ["ecrecover-line", "tok-no-1271", "cfg-no-1271"]},
+  {"part": "evidence-1", "holds": true, "why": "TokenContract.sol lines 23-24 as quoted", "checks": ["mint-recover", "mint-validate"]},
+  {"part": "title", "holds": true, "why": "name() is CH Beck; the signing keys are the config's owner and admin, both EOAs today", "checks": ["owner-eoa", "admin-eoa"]},
+  {"part": "justification", "holds": true, "why": "Either key alone validates, so signed mints stop only when both migrate; setAdmin from the owner succeeds and writes slot 1 (bytecode 0x707-0x74a)", "checks": ["v-owner", "v-admin", "setadmin-owner"]},
+  {"part": "severity", "holds": true, "why": "Nothing breaks unless a key holder moves to code: a migration notice, INFORMATIONAL", "checks": ["owner-eoa", "admin-eoa"]},
+  {"part": "pattern", "holds": true, "why": "Trusts a set of signing keys checked by ecrecover; PQ-17 fits", "checks": ["mint-recover"]},
+  {"part": "action", "holds": true, "why": "setAdmin is owner-only and works from the live owner EOA (nonce 434); setConfigContract is onlyOwner on the token, whose owner is the same EOA", "checks": ["setadmin-owner", "setconfig-src", "tok-owner", "owner-nonce"]},
+  {"part": "whose", "holds": true, "why": "Value is $0 (ETH balance 0), so whose may stay empty", "checks": ["eth-bal"]},
+  {"part": "facts", "holds": true, "why": "Not a proxy, verified TokenContract, owner 0xed9a2c62, $0 held; consistent with the dossier facts", "checks": ["tok-owner", "eth-bal"]}
+ ],
+ "attempts": {
+  "erc1271": {"result": "tried-holds", "note": "ERC-1271 selector absent from both token and config code; the config only compares addresses", "checks": ["tok-no-1271", "cfg-no-1271", "cfg-cmp"]},
+  "unused-implementation": {"result": "does-not-apply", "note": "Not a proxy implementation: the address is the NFT itself with its own owner and config in storage"},
+  "key-state": {"result": "tried-holds", "note": "Both keys are set, have no code, are live (nonces 434 and 169) and are the ones the config compares with", "checks": ["owner-eoa", "admin-eoa", "owner-nonce", "admin-nonce", "v-owner", "v-admin"]},
+  "setter": {"result": "tried-holds", "note": "setAdmin from the owner succeeds and stores slot 1; it reverts from others; the owner is a live EOA", "checks": ["setadmin-owner", "owner-nonce", "setconfig-src"]},
+  "path-closed": {"result": "tried-holds", "note": "mint has no cap, window or pause other than transfers being enabled, which the config reports true; contract not destroyable now", "checks": ["enabled"]},
+  "direct-path": {"result": "tried-holds", "note": "adminMint lets approved minters (owner, admin) mint without a signature, but a user cannot mint to itself without one; the card does not claim no direct path", "checks": ["canmint-owner", "canmint-other"]},
+  "rechecked-later": {"result": "tried-holds", "note": "Mint vouchers are free (mint not payable) and the owner can already void any outstanding one by setAdmin or setConfigContract without migrating, so migrating adds nothing: a notice", "checks": ["setadmin-owner", "setconfig-src"]},
+  "taken-back": {"result": "does-not-apply", "note": "This is a notice, not a rated PQ-15 finding"},
+  "wrong-code": {"result": "tried-holds", "note": "The cited lines are in the verified source at this address and the validate selector is in its runtime code", "checks": ["mint-recover", "tok-has-validate"]},
+  "value-whose": {"result": "tried-holds", "note": "ETH balance 0 at the block; $0 is this address alone (copies: 1)", "checks": ["eth-bal"]},
+  "children": {"result": "tried-holds", "note": "The key comparison is in the config contract, which the card names and checks; the recovery is in this contract", "checks": ["cfg-slot", "cfg-cmp"]},
+  "gas": {"result": "does-not-apply", "note": "Not a gas finding"},
+  "breaks-by-itself": {"result": "tried-holds", "note": "Solidity's ecrecover builtin forwards all gas; no fixed gas amount; the config call forwards all gas; with EOA keys nothing fails unless one migrates", "checks": ["ecrecover-line", "owner-eoa", "admin-eoa"]}
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {"id": "mint-recover", "source": "0xe629a1ce48087ec4a2a64eb3c00892bfb83c4bf6", "file": "contracts/TokenContract.sol", "line": 23, "has": "ECDSA.recover(generatedHash, signature)", "says": "mint recovers the signer with ECDSA"},
+  {"id": "mint-validate", "source": "0xe629a1ce48087ec4a2a64eb3c00892bfb83c4bf6", "file": "contracts/TokenContract.sol", "line": 24, "has": "validateRecoveredSignatureAddress(recoveredAddress)", "says": "the config contract validates the recovered address"},
+  {"id": "setconfig-src", "source": "0xe629a1ce48087ec4a2a64eb3c00892bfb83c4bf6", "file": "contracts/TokenContract.sol", "line": 35, "has": "function setConfigContract(address configContract) external onlyOwner", "says": "the token owner can replace the config"},
+  {"id": "ecrecover-line", "source": "0xe629a1ce48087ec4a2a64eb3c00892bfb83c4bf6", "file": "@openzeppelin/contracts/utils/cryptography/ECDSA.sol", "line": 171, "has": "address signer = ecrecover(hash, v, r, s);", "says": "the library uses the ecrecover precompile"},
+  {"id": "tok-no-1271", "bytecode": "0xe629a1ce48087ec4a2a64eb3c00892bfb83c4bf6", "has": "1626ba7e", "absent": true, "says": "no ERC-1271 selector in the token"},
+  {"id": "cfg-no-1271", "bytecode": "0x6ea2fa1df5eed83a5117e7ec0d892018022aa61d", "has": "1626ba7e", "absent": true, "says": "no ERC-1271 selector in the config"},
+  {"id": "tok-has-validate", "bytecode": "0xe629a1ce48087ec4a2a64eb3c00892bfb83c4bf6", "has": "15bbda62", "says": "the token's code calls the config's validate function"},
+  {"id": "cfg-cmp", "bytecode": "0x6ea2fa1df5eed83a5117e7ec0d892018022aa61d", "has": "8273ffffffffffffffffffffffffffffffffffffffff16148061043b5750600160009054906101000a900473ffffffffffffffffffffffffffffffffffffffff", "says": "the config compares with slot 0, else slot 1"},
+  {"id": "cfg-slot", "storage": "0xe629a1ce48087ec4a2a64eb3c00892bfb83c4bf6", "slot": "0x7", "is": "0x0000000000000000000000006ea2fa1df5eed83a5117e7ec0d892018022aa61d", "says": "the token's config is 0x6ea2fa1d"},
+  {"id": "v-owner", "call": "0x6ea2fa1df5eed83a5117e7ec0d892018022aa61d", "fn": "validateRecoveredSignatureAddress(address)(bool)", "args": ["0xed9a2c6272c05e4a9ecea1c21d93b1d960d0d1df"], "is": true, "says": "the owner key validates"},
+  {"id": "v-admin", "call": "0x6ea2fa1df5eed83a5117e7ec0d892018022aa61d", "fn": "validateRecoveredSignatureAddress(address)(bool)", "args": ["0xae65da767edb4e3a9bd4921d3e8bcd8762db5b15"], "is": true, "says": "the admin key validates"},
+  {"id": "v-other", "call": "0x6ea2fa1df5eed83a5117e7ec0d892018022aa61d", "fn": "validateRecoveredSignatureAddress(address)(bool)", "args": ["0x0000000000000000000000000000000000000001"], "is": false, "says": "another address is refused"},
+  {"id": "owner-eoa", "code": "0xed9a2c6272c05e4a9ecea1c21d93b1d960d0d1df", "is": "empty", "says": "the owner key has no code"},
+  {"id": "admin-eoa", "code": "0xae65da767edb4e3a9bd4921d3e8bcd8762db5b15", "is": "empty", "says": "the admin key has no code"},
+  {"id": "owner-nonce", "nonce": "0xed9a2c6272c05e4a9ecea1c21d93b1d960d0d1df", "min": 434, "says": "the owner key is live"},
+  {"id": "admin-nonce", "nonce": "0xae65da767edb4e3a9bd4921d3e8bcd8762db5b15", "min": 169, "says": "the admin key is live"},
+  {"id": "tok-owner", "call": "0xe629a1ce48087ec4a2a64eb3c00892bfb83c4bf6", "fn": "owner()(address)", "is": "0xed9a2c6272c05e4a9ecea1c21d93b1d960d0d1df", "says": "the token's owner is the config owner"},
+  {"id": "setadmin-owner", "call": "0x6ea2fa1df5eed83a5117e7ec0d892018022aa61d", "data": "0x704b6c020000000000000000000000000000000000000000000000000000000000000001", "from": "0xed9a2c6272c05e4a9ecea1c21d93b1d960d0d1df", "is": "0x", "says": "setAdmin succeeds from the owner"},
+  {"id": "enabled", "call": "0x6ea2fa1df5eed83a5117e7ec0d892018022aa61d", "fn": "getIsEnabled(address)(bool)", "args": ["0xe629a1ce48087ec4a2a64eb3c00892bfb83c4bf6"], "is": true, "says": "mints and transfers are enabled"},
+  {"id": "canmint-owner", "call": "0x6ea2fa1df5eed83a5117e7ec0d892018022aa61d", "fn": "canMint(address)(bool)", "args": ["0xed9a2c6272c05e4a9ecea1c21d93b1d960d0d1df"], "is": true, "says": "the owner may adminMint"},
+  {"id": "canmint-other", "call": "0x6ea2fa1df5eed83a5117e7ec0d892018022aa61d", "fn": "canMint(address)(bool)", "args": ["0x0000000000000000000000000000000000000001"], "is": false, "says": "an ordinary caller may not adminMint"},
+  {"id": "eth-bal", "call": "0xcA11bde05977b3631167028862bE2a173976CA11", "fn": "getEthBalance(address)(uint256)", "args": ["0xe629a1ce48087ec4a2a64eb3c00892bfb83c4bf6"], "is": 0, "says": "the token holds no ETH"}
+ ]
+}

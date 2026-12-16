@@ -1,0 +1,38 @@
+[
+ {
+  "id": "recover",
+  "says": "the swap signature is recovered with ECDSA and must equal the session's stored key",
+  "status": "ok",
+  "found": "src/PolicyExecutor.sol lines 374-375: address signer = digest.recover(signature); require(signer == session.sessionKey, \"Invalid signature\");"
+ },
+ {
+  "id": "pull",
+  "says": "the swap pulls the tokens from the session's user",
+  "status": "ok",
+  "found": "src/PolicyExecutor.sol lines 400-400: IERC20(tokenIn).safeTransferFrom(session.user, address(this), amountIn);"
+ },
+ {
+  "id": "keeper",
+  "says": "only an authorized keeper can execute a swap, when the contract is not paused",
+  "status": "ok",
+  "found": "src/PolicyExecutor.sol lines 418-418: ) external nonReentrant notPaused onlyKeeper returns (uint256 amountOut) {"
+ },
+ {
+  "id": "revoke",
+  "says": "the session's user can deactivate it",
+  "status": "ok",
+  "found": "src/PolicyExecutor.sol lines 330-334: function revokeSession(bytes32 sessionId) external { Session storage session = sessions[sessionId]; require(session.user"
+ },
+ {
+  "id": "create",
+  "says": "createSession stores a session key the caller chooses, with the caller as its user",
+  "status": "ok",
+  "found": "src/PolicyExecutor.sol lines 311-313: sessions[sessionId] = Session({ user: msg.sender, sessionKey: sessionKey,"
+ },
+ {
+  "id": "paused",
+  "says": "the contract is not paused at the block",
+  "status": "ok",
+  "found": "False"
+ }
+]
