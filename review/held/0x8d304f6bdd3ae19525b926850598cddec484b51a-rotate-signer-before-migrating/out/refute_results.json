@@ -1,0 +1,140 @@
+[
+ {
+  "id": "owner-zero",
+  "says": "owner() at block 26,438,999 is the zero address",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000"
+ },
+ {
+  "id": "manager-zero",
+  "says": "manager(), the signer isValidSignature compares against, is the zero address",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000"
+ },
+ {
+  "id": "pending-zero",
+  "says": "pendingOwner() is the zero address, so claimOwnership cannot be called by a transaction",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000"
+ },
+ {
+  "id": "slot3-init",
+  "says": "slot 3 has pendingOwner 0 in its low 20 bytes and the Initializable _initialized flag set at byte 20 (bit 160)",
+  "status": "ok",
+  "found": "0x0000000000000000000000010000000000000000000000000000000000000000"
+ },
+ {
+  "id": "init-reverts",
+  "says": "initialize reverts as already initialized, so owner and manager cannot be set",
+  "status": "ok",
+  "found": "reverted (eth_call: {'data': '0x08c379a00000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000002e49)"
+ },
+ {
+  "id": "setmanager-reverts",
+  "says": "setManager reverts for a caller other than the zero owner",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted: Ownable: caller is not the owner', 'data': '0x08c379a00000000000000000000000000000000000000000000000000000)"
+ },
+ {
+  "id": "transfer-reverts",
+  "says": "transferOwnership reverts for a caller other than the zero owner",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted: Ownable: caller is not the owner', 'data': '0x08c379a00000000000000000000000000000000000000000000000000000)"
+ },
+ {
+  "id": "claim-reverts",
+  "says": "claimOwnership reverts for a caller other than the zero pendingOwner",
+  "status": "ok",
+  "found": "reverted (eth_call: {'data': '0x08c379a0000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000204f)"
+ },
+ {
+  "id": "upgrade-reverts",
+  "says": "upgradeTo reverts because this address is not a proxy",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted: Function must be called through delegatecall', 'data': '0x08c379a00000000000000000000000000000000000000000)"
+ },
+ {
+  "id": "impl-slot-zero",
+  "says": "the EIP-1967 implementation slot is empty, so this address is not a proxy",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "code-bytes",
+  "says": "the address holds the 16,472-byte TreasuryManager contract code",
+  "status": "ok",
+  "found": "contract, 16,472 bytes"
+ },
+ {
+  "id": "isig-reverts",
+  "says": "isValidSignature on a well-formed order reverts at price oracle not defined because priceOracles is empty; no signature can be accepted",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted: price oracle not defined', 'data': '0x08c379a0000000000000000000000000000000000000000000000000000000000000)"
+ },
+ {
+  "id": "source-manager",
+  "says": "isValidSignature checks signatures against the stored manager",
+  "status": "ok",
+  "found": "TreasuryManager.sol lines 294-294: return _isValidSignature(data, signature, manager);"
+ },
+ {
+  "id": "source-compare",
+  "says": "only an ECDSA recovery equal to the signer returns the magic value",
+  "status": "ok",
+  "found": "EIP1271Wallet.sol lines 237-251: (address recovered, ECDSA.RecoverError error) = ECDSA.tryRecover( keccak256( abi.encodePacked( \"\\x19Ethereum Signed Mess"
+ },
+ {
+  "id": "source-ecdsa-zero",
+  "says": "a recovery of the zero address is an error, so a zero manager can never match",
+  "status": "ok",
+  "found": "ECDSA.sol lines 169-174: address signer = ecrecover(hash, v, r, s); if (signer == address(0)) { return (address(0), RecoverError.InvalidSignature"
+ },
+ {
+  "id": "source-setmanager",
+  "says": "setManager, the writer of manager, is restricted to the owner",
+  "status": "ok",
+  "found": "TreasuryManager.sol lines 158-161: function setManager(address newManager) external onlyOwner { emit ManagementTransferred(manager, newManager); manager = "
+ },
+ {
+  "id": "source-onlyowner",
+  "says": "owner-only functions require the caller to equal the zero owner",
+  "status": "ok",
+  "found": "BoringOwnable.sol lines 54-57: modifier onlyOwner() { require(msg.sender == owner, \"Ownable: caller is not the owner\"); _; }"
+ },
+ {
+  "id": "source-claim",
+  "says": "claimOwnership requires the caller to equal the zero pendingOwner",
+  "status": "ok",
+  "found": "BoringOwnable.sol lines 41-51: function claimOwnership() external { address _pendingOwner = pendingOwner; // Checks require(msg.sender == _pendingOwner"
+ },
+ {
+  "id": "source-upgrade",
+  "says": "upgradeTo only runs through a delegatecall from a proxy",
+  "status": "ok",
+  "found": "UUPSUpgradeable.sol lines 32-36: modifier onlyProxy() { require(address(this) != __self, \"Function must be called through delegatecall\"); require(_getImp"
+ },
+ {
+  "id": "source-init-lock",
+  "says": "the initializer modifier reverts once the initialized flag is set",
+  "status": "ok",
+  "found": "Initializable.sol lines 49-59: modifier initializer() { // If the contract is initializing we ignore whether _initialized is set in order to support mu"
+ },
+ {
+  "id": "source-ctor-init",
+  "says": "the constructor carries the one-time initializer modifier",
+  "status": "ok",
+  "found": "TreasuryManager.sol lines 83-83: ) EIP1271Wallet(_weth) initializer {"
+ },
+ {
+  "id": "source-ecdsa-recover",
+  "says": "the only ecrecover call is in ECDSA.tryRecover",
+  "status": "ok",
+  "found": "ECDSA.sol lines 169-169: address signer = ecrecover(hash, v, r, s);"
+ },
+ {
+  "id": "source-isig-local",
+  "says": "_isValidSignature recovers the signature locally with ECDSA.tryRecover",
+  "status": "ok",
+  "found": "EIP1271Wallet.sol lines 237-245: (address recovered, ECDSA.RecoverError error) = ECDSA.tryRecover( keccak256( abi.encodePacked( \"\\x19Ethereum Signed Mess"
+ }
+]

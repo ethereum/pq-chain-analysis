@@ -1,0 +1,320 @@
+{
+ "parts": [
+  {
+   "part": "disproof",
+   "holds": true,
+   "why": "The disproof holds at block 26,438,999. The code is TreasuryManager (verified, 16,472 bytes) and the address is not a proxy: the EIP-1967 implementation slot is zero and upgradeTo reverts 'Function must be called through delegatecall'. owner(), manager() and pendingOwner() are the zero address; slot 3 has pendingOwner 0 in its low 20 bytes and the Initializable _initialized flag set at bit 160, so initialize() reverts 'Initializable: contract is already initialized'. setManager, transferOwnership and claimOwnership revert for any transaction sender, and upgradeTo reverts, so no key can be set. isValidSignature passes manager=0 to _isValidSignature, which on a well-formed order reverts even earlier in _validateOrder ('price oracle not defined', priceOracles is empty), and ECDSA.tryRecover never returns NoError for the zero address, so no signature can be accepted. The address holds 0 ETH and has no signer key to rotate.",
+   "checks": [
+    "owner-zero",
+    "manager-zero",
+    "pending-zero",
+    "slot3-init",
+    "init-reverts",
+    "setmanager-reverts",
+    "transfer-reverts",
+    "claim-reverts",
+    "upgrade-reverts",
+    "impl-slot-zero",
+    "code-bytes",
+    "isig-reverts",
+    "source-manager",
+    "source-compare",
+    "source-ecdsa-zero",
+    "source-setmanager",
+    "source-onlyowner",
+    "source-claim",
+    "source-upgrade",
+    "source-init-lock",
+    "source-ctor-init"
+   ]
+  }
+ ],
+ "attempts": {
+  "recoveries-seen": {
+   "result": "does-not-apply",
+   "note": "The dossier's scan is empty ({}): it has no scan.window, no scan.recovered and no replays, and the row has txs 0 in 90 days, use {}, rec14 null and last_active null. There is no trace or replay on record showing a recovery by this address.",
+   "checks": []
+  },
+  "unnamed-call": {
+   "result": "tried-holds",
+   "note": "The dossier's scan has no codes. Reading the source, the only recovery is ECDSA.tryRecover -> ecrecover at ECDSA.sol:169, reached only from EIP1271Wallet._isValidSignature (EIP1271Wallet.sol:237-245), itself called only by TreasuryManager.isValidSignature (TreasuryManager.sol:294). The only delegatecall is Address.functionDelegateCall, used by ERC1967Upgrade._upgradeToAndCallUUPS and reachable only through upgradeTo/upgradeToAndCall, which revert in onlyProxy here.",
+   "checks": [
+    "source-ecdsa-recover",
+    "source-isig-local",
+    "source-upgrade"
+   ]
+  },
+  "other-contract": {
+   "result": "tried-holds",
+   "note": "The signature check is in this address's own code: EIP1271Wallet._isValidSignature calls ECDSA.tryRecover locally and no external validator is called; the dossier's dependents list is empty, and with manager zero (and _validateOrder reverting on empty priceOracles) no other contract can obtain a valid signature from this address.",
+   "checks": [
+    "source-isig-local",
+    "isig-reverts"
+   ]
+  },
+  "proxies": {
+   "result": "tried-holds",
+   "note": "The dossier's scan is {} so scan.implementation_of is empty, and the study's table has no proxy or copy at this address: copies_at_block.tsv.gz lists 0x8d304f6bdd3ae19525b926850598cddec484b51a with proxies_here 0, copies_direct 0, copies_same_deployer 0, run_by_proxy 0, run_by_delegate 0 and run_by_7702 0, and the dossier's copies list is empty. No proxy in the study's table points at this address, so per REFUTER.md no check is needed.",
+   "checks": []
+  },
+  "disproof-read": {
+   "result": "tried-holds",
+   "note": "Re-ran the deciding reads at block 26,438,999 through the gateway: owner()=0, manager()=0, pendingOwner()=0; initialize reverts already initialized; setManager reverts not owner; upgradeTo reverts delegatecall; EIP-1967 implementation slot zero; code 16,472 bytes; every source line the author cites matches the verified source (TreasuryManager.sol:83,158-161,294; EIP1271Wallet.sol:237-251; ECDSA.sol:169-174; BoringOwnable.sol:41-51,54-57; UUPSUpgradeable.sol:32-36; Initializable.sol:49-59).",
+   "checks": [
+    "owner-zero",
+    "manager-zero",
+    "pending-zero",
+    "init-reverts",
+    "setmanager-reverts",
+    "upgrade-reverts",
+    "impl-slot-zero",
+    "code-bytes",
+    "source-manager",
+    "source-compare",
+    "source-ecdsa-zero",
+    "source-setmanager",
+    "source-onlyowner",
+    "source-claim",
+    "source-upgrade",
+    "source-init-lock",
+    "source-ctor-init"
+   ]
+  },
+  "reopened": {
+   "result": "tried-holds",
+   "note": "No function can set owner, pendingOwner or manager again. initialize reverts because slot 3 has _initialized=1 (bit 160) and the address has code (not a constructor); transferOwnership and setManager revert because owner is zero; claimOwnership reverts because pendingOwner is zero; upgradeTo/upgradeToAndCall revert in onlyProxy because the EIP-1967 implementation slot is zero, and _upgradeBeaconToAndCall is never called.",
+   "checks": [
+    "slot3-init",
+    "init-reverts",
+    "owner-zero",
+    "pending-zero",
+    "transfer-reverts",
+    "setmanager-reverts",
+    "claim-reverts",
+    "upgrade-reverts",
+    "impl-slot-zero"
+   ]
+  }
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {
+   "id": "owner-zero",
+   "call": "0x8d304f6bdd3ae19525b926850598cddec484b51a",
+   "fn": "owner()(address)",
+   "is": "0x0000000000000000000000000000000000000000",
+   "says": "owner() at block 26,438,999 is the zero address"
+  },
+  {
+   "id": "manager-zero",
+   "call": "0x8d304f6bdd3ae19525b926850598cddec484b51a",
+   "fn": "manager()(address)",
+   "is": "0x0000000000000000000000000000000000000000",
+   "says": "manager(), the signer isValidSignature compares against, is the zero address"
+  },
+  {
+   "id": "pending-zero",
+   "call": "0x8d304f6bdd3ae19525b926850598cddec484b51a",
+   "fn": "pendingOwner()(address)",
+   "is": "0x0000000000000000000000000000000000000000",
+   "says": "pendingOwner() is the zero address, so claimOwnership cannot be called by a transaction"
+  },
+  {
+   "id": "slot3-init",
+   "storage": "0x8d304f6bdd3ae19525b926850598cddec484b51a",
+   "slot": "0x3",
+   "is": "0x0000000000000000000000010000000000000000000000000000000000000000",
+   "says": "slot 3 has pendingOwner 0 in its low 20 bytes and the Initializable _initialized flag set at byte 20 (bit 160)"
+  },
+  {
+   "id": "init-reverts",
+   "call": "0x8d304f6bdd3ae19525b926850598cddec484b51a",
+   "fn": "initialize(address,address,uint32)",
+   "args": [
+    "0x0000000000000000000000000000000000000001",
+    "0x0000000000000000000000000000000000000002",
+    0
+   ],
+   "from": "0x0000000000000000000000000000000000000003",
+   "reverts_with": "Initializable: contract is already initialized",
+   "says": "initialize reverts as already initialized, so owner and manager cannot be set"
+  },
+  {
+   "id": "setmanager-reverts",
+   "call": "0x8d304f6bdd3ae19525b926850598cddec484b51a",
+   "fn": "setManager(address)",
+   "args": [
+    "0x0000000000000000000000000000000000000002"
+   ],
+   "from": "0x0000000000000000000000000000000000000001",
+   "reverts_with": "Ownable: caller is not the owner",
+   "says": "setManager reverts for a caller other than the zero owner"
+  },
+  {
+   "id": "transfer-reverts",
+   "call": "0x8d304f6bdd3ae19525b926850598cddec484b51a",
+   "fn": "transferOwnership(address,bool,bool)",
+   "args": [
+    "0x0000000000000000000000000000000000000002",
+    true,
+    false
+   ],
+   "from": "0x0000000000000000000000000000000000000001",
+   "reverts_with": "Ownable: caller is not the owner",
+   "says": "transferOwnership reverts for a caller other than the zero owner"
+  },
+  {
+   "id": "claim-reverts",
+   "call": "0x8d304f6bdd3ae19525b926850598cddec484b51a",
+   "fn": "claimOwnership()",
+   "from": "0x0000000000000000000000000000000000000001",
+   "reverts_with": "Ownable: caller != pending owner",
+   "says": "claimOwnership reverts for a caller other than the zero pendingOwner"
+  },
+  {
+   "id": "upgrade-reverts",
+   "call": "0x8d304f6bdd3ae19525b926850598cddec484b51a",
+   "fn": "upgradeTo(address)",
+   "args": [
+    "0x0000000000000000000000000000000000000002"
+   ],
+   "from": "0x0000000000000000000000000000000000000001",
+   "reverts_with": "Function must be called through delegatecall",
+   "says": "upgradeTo reverts because this address is not a proxy"
+  },
+  {
+   "id": "impl-slot-zero",
+   "storage": "0x8d304f6bdd3ae19525b926850598cddec484b51a",
+   "slot": "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc",
+   "is": "0x0000000000000000000000000000000000000000",
+   "says": "the EIP-1967 implementation slot is empty, so this address is not a proxy"
+  },
+  {
+   "id": "code-bytes",
+   "code": "0x8d304f6bdd3ae19525b926850598cddec484b51a",
+   "is": "contract",
+   "bytes": 16472,
+   "says": "the address holds the 16,472-byte TreasuryManager contract code"
+  },
+  {
+   "id": "isig-reverts",
+   "call": "0x8d304f6bdd3ae19525b926850598cddec484b51a",
+   "data": "0x20c13b0b0000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000032000000000000000000000000000000000000000000000000000000000000002b4000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000111111111111111111111111111111111111111100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c02aaa39b223fe8d0a0e5c4f27ead9083c756cc20000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000041000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+   "reverts_with": "price oracle not defined",
+   "says": "isValidSignature on a well-formed order reverts at price oracle not defined because priceOracles is empty; no signature can be accepted"
+  },
+  {
+   "id": "source-manager",
+   "source": "0x8d304f6bdd3ae19525b926850598cddec484b51a",
+   "file": "TreasuryManager.sol",
+   "line": 294,
+   "has": "return _isValidSignature(data, signature, manager);",
+   "says": "isValidSignature checks signatures against the stored manager"
+  },
+  {
+   "id": "source-compare",
+   "source": "0x8d304f6bdd3ae19525b926850598cddec484b51a",
+   "file": "EIP1271Wallet.sol",
+   "lines": [
+    237,
+    251
+   ],
+   "has": "error == ECDSA.RecoverError.NoError && recovered == signer",
+   "says": "only an ECDSA recovery equal to the signer returns the magic value"
+  },
+  {
+   "id": "source-ecdsa-zero",
+   "source": "0x8d304f6bdd3ae19525b926850598cddec484b51a",
+   "file": "ECDSA.sol",
+   "lines": [
+    169,
+    174
+   ],
+   "has": "if (signer == address(0)) { return (address(0), RecoverError.InvalidSignature); }",
+   "says": "a recovery of the zero address is an error, so a zero manager can never match"
+  },
+  {
+   "id": "source-setmanager",
+   "source": "0x8d304f6bdd3ae19525b926850598cddec484b51a",
+   "file": "TreasuryManager.sol",
+   "lines": [
+    158,
+    161
+   ],
+   "has": "function setManager(address newManager) external onlyOwner",
+   "says": "setManager, the writer of manager, is restricted to the owner"
+  },
+  {
+   "id": "source-onlyowner",
+   "source": "0x8d304f6bdd3ae19525b926850598cddec484b51a",
+   "file": "BoringOwnable.sol",
+   "lines": [
+    54,
+    57
+   ],
+   "has": "require(msg.sender == owner, \"Ownable: caller is not the owner\")",
+   "says": "owner-only functions require the caller to equal the zero owner"
+  },
+  {
+   "id": "source-claim",
+   "source": "0x8d304f6bdd3ae19525b926850598cddec484b51a",
+   "file": "BoringOwnable.sol",
+   "lines": [
+    41,
+    51
+   ],
+   "has": "require(msg.sender == _pendingOwner, \"Ownable: caller != pending owner\")",
+   "says": "claimOwnership requires the caller to equal the zero pendingOwner"
+  },
+  {
+   "id": "source-upgrade",
+   "source": "0x8d304f6bdd3ae19525b926850598cddec484b51a",
+   "file": "UUPSUpgradeable.sol",
+   "lines": [
+    32,
+    36
+   ],
+   "has": "require(address(this) != __self, \"Function must be called through delegatecall\")",
+   "says": "upgradeTo only runs through a delegatecall from a proxy"
+  },
+  {
+   "id": "source-init-lock",
+   "source": "0x8d304f6bdd3ae19525b926850598cddec484b51a",
+   "file": "Initializable.sol",
+   "lines": [
+    49,
+    59
+   ],
+   "has": "require(_initializing ? _isConstructor() : !_initialized, \"Initializable: contract is already initialized\")",
+   "says": "the initializer modifier reverts once the initialized flag is set"
+  },
+  {
+   "id": "source-ctor-init",
+   "source": "0x8d304f6bdd3ae19525b926850598cddec484b51a",
+   "file": "TreasuryManager.sol",
+   "line": 83,
+   "has": ") EIP1271Wallet(_weth) initializer {",
+   "says": "the constructor carries the one-time initializer modifier"
+  },
+  {
+   "id": "source-ecdsa-recover",
+   "source": "0x8d304f6bdd3ae19525b926850598cddec484b51a",
+   "file": "ECDSA.sol",
+   "line": 169,
+   "has": "address signer = ecrecover(hash, v, r, s);",
+   "says": "the only ecrecover call is in ECDSA.tryRecover"
+  },
+  {
+   "id": "source-isig-local",
+   "source": "0x8d304f6bdd3ae19525b926850598cddec484b51a",
+   "file": "EIP1271Wallet.sol",
+   "lines": [
+    237,
+    245
+   ],
+   "has": "ECDSA.tryRecover(",
+   "says": "_isValidSignature recovers the signature locally with ECDSA.tryRecover"
+  }
+ ]
+}

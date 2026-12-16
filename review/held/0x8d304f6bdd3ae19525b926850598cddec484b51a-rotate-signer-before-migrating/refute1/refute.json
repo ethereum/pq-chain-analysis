@@ -1,0 +1,378 @@
+{
+ "parts": [
+  {
+   "part": "disproof",
+   "holds": true,
+   "why": "Every fact of the disproof re-reads true at the pinned block: owner(), manager() and pendingOwner() return address(0); slot 3 holds pendingOwner=0 with _initialized=true (1<<160), so the constructor's initializer locked initialize(), which reverts 'Initializable: contract is already initialized'; setManager and transferOwnership revert 'Ownable: caller is not the owner'; claimOwnership reverts 'Ownable: caller != pending owner'; upgradeTo reverts 'Function must be called through delegatecall' and the EIP-1967 slot is zero. isValidSignature passes manager=0 to _isValidSignature, whose ECDSA.tryRecover rejects a zero recovery, and _validateOrder reverts 'price oracle not defined' because priceOracles is empty and onlyOwner can set it. manager is written only by initialize and setManager, both unreachable, so no signer key exists or can be set, and the address holds no ETH, has no proxy, no copies and no recorded calls.",
+   "checks": [
+    "owner-zero",
+    "manager-zero",
+    "pending-zero",
+    "init-reverts",
+    "init-locked-slot",
+    "setmanager-reverts",
+    "claim-reverts",
+    "transfer-reverts",
+    "upgrade-reverts",
+    "impl-slot-zero",
+    "src-ctor-init",
+    "src-init-lock",
+    "src-manager",
+    "src-compare",
+    "src-ecdsa-zero",
+    "src-oracle-required",
+    "isvalid-reverts"
+   ]
+  }
+ ],
+ "attempts": {
+  "recoveries-seen": {
+   "result": "tried-holds",
+   "note": "The dossier's scan is {} and use is {}: it lists no scan.window, scan.recovered or replay entries, so no recovery by this address is on record. The only ecrecover path is isValidSignature, which reverts in _validateOrder ('price oracle not defined') before ECDSA.tryRecover because priceOracles is empty and onlyOwner (zero) can never set it; a call with a 692-byte well-formed order shows that revert.",
+   "checks": [
+    "isvalid-reverts",
+    "src-oracle-required"
+   ]
+  },
+  "unnamed-call": {
+   "result": "tried-holds",
+   "note": "The dossier's scan has no codes entries. In the verified source the only ecrecover is ECDSA.tryRecover (ECDSA.sol line 169), reached only from _isValidSignature; the only delegatecall is Address.functionDelegateCall (Address.sol line 191), reached only by the UUPS upgrade path, and upgradeTo reverts here ('Function must be called through delegatecall'). No unnamed recovery-shaped target exists.",
+   "checks": [
+    "src-ecrecover",
+    "src-delegatecall",
+    "upgrade-reverts"
+   ]
+  },
+  "other-contract": {
+   "result": "tried-holds",
+   "note": "The dossier lists no dependents (dependents: []). Any contract calling isValidSignature on this address gets a revert ('price oracle not defined') for well-formed order data because priceOracles is empty and setPriceOracle is onlyOwner (zero); no signature can be validated on this contract's behalf.",
+   "checks": [
+    "isvalid-reverts",
+    "src-oracle-required",
+    "src-setoracle-onlyowner"
+   ]
+  },
+  "proxies": {
+   "result": "tried-holds",
+   "note": "The dossier's scan is {} so scan.implementation_of is empty and no proxy in the study's table points at this address; copies is [] and review/data/copies_at_block.tsv.gz has no row for this address or its code hash. The address's own EIP-1967 implementation, admin and beacon slots are zero and its code hash matches the TreasuryManager runtime, so it is not itself a proxy either.",
+   "checks": [
+    "impl-slot-zero",
+    "admin-slot-zero",
+    "beacon-slot-zero",
+    "code-16472"
+   ]
+  },
+  "disproof-read": {
+   "result": "tried-holds",
+   "note": "Re-read every fact of the disproof at the pinned block on the gateway: owner(), manager() and pendingOwner() are 0x0; initialize() reverts 'Initializable: contract is already initialized'; setManager and transferOwnership revert 'Ownable: caller is not the owner'; claimOwnership reverts 'Ownable: caller != pending owner'; upgradeTo reverts 'Function must be called through delegatecall'; storage slot 3 = 1<<160 shows _initialized=true with pendingOwner=0; source lines confirm the constructor initializer, onlyOwner gates, manager passed to _isValidSignature, and ECDSA.tryRecover's zero-address rejection. The author's reads are accurate and at the pinned block.",
+   "checks": [
+    "owner-zero",
+    "manager-zero",
+    "pending-zero",
+    "init-reverts",
+    "init-locked-slot",
+    "setmanager-reverts",
+    "claim-reverts",
+    "transfer-reverts",
+    "upgrade-reverts",
+    "impl-slot-zero",
+    "src-ctor-init",
+    "src-init-lock",
+    "src-setmanager",
+    "src-onlyowner",
+    "src-claim",
+    "src-upgrade",
+    "src-manager",
+    "src-compare",
+    "src-ecdsa-zero"
+   ]
+  },
+  "reopened": {
+   "result": "tried-holds",
+   "note": "Nothing can set owner or manager again: initialize() is permanently locked by the constructor's initializer (_initialized=true in slot 3, call reverts), and the only other writers are setManager and transferOwnership (onlyOwner, owner is 0) and claimOwnership (requires msg.sender == pendingOwner, which is 0); upgradeTo requires a delegatecall from a proxy pointing at this address and reverts here. No real transaction sender can be address(0), and no other function in the verified source writes owner or manager.",
+   "checks": [
+    "init-reverts",
+    "init-locked-slot",
+    "setmanager-reverts",
+    "transfer-reverts",
+    "claim-reverts",
+    "upgrade-reverts",
+    "src-ctor-init",
+    "src-init-lock",
+    "src-onlyowner",
+    "src-claim",
+    "src-setmanager"
+   ]
+  }
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {
+   "id": "owner-zero",
+   "call": "0x8d304f6bdd3ae19525b926850598cddec484b51a",
+   "fn": "owner()(address)",
+   "is": "0x0000000000000000000000000000000000000000",
+   "says": "owner() at the pinned block returns the zero address"
+  },
+  {
+   "id": "manager-zero",
+   "call": "0x8d304f6bdd3ae19525b926850598cddec484b51a",
+   "fn": "manager()(address)",
+   "is": "0x0000000000000000000000000000000000000000",
+   "says": "the stored manager, the signer isValidSignature compares against, is the zero address"
+  },
+  {
+   "id": "pending-zero",
+   "call": "0x8d304f6bdd3ae19525b926850598cddec484b51a",
+   "fn": "pendingOwner()(address)",
+   "is": "0x0000000000000000000000000000000000000000",
+   "says": "pendingOwner is the zero address, so claimOwnership cannot be called by any real sender"
+  },
+  {
+   "id": "init-reverts",
+   "call": "0x8d304f6bdd3ae19525b926850598cddec484b51a",
+   "fn": "initialize(address,address,uint32)",
+   "args": [
+    "0x0000000000000000000000000000000000000001",
+    "0x0000000000000000000000000000000000000002",
+    0
+   ],
+   "from": "0x0000000000000000000000000000000000000003",
+   "reverts_with": "Initializable: contract is already initialized",
+   "says": "initialize reverts as already initialized, so owner and manager cannot be set through it"
+  },
+  {
+   "id": "init-locked-slot",
+   "storage": "0x8d304f6bdd3ae19525b926850598cddec484b51a",
+   "slot": "0x3",
+   "is": "0x0000000000000000000000010000000000000000000000000000000000000000",
+   "says": "storage slot 3 packs pendingOwner=0 with _initialized=true (1<<160), so the initializer flag is set for good"
+  },
+  {
+   "id": "setmanager-reverts",
+   "call": "0x8d304f6bdd3ae19525b926850598cddec484b51a",
+   "fn": "setManager(address)",
+   "args": [
+    "0x0000000000000000000000000000000000000002"
+   ],
+   "from": "0x0000000000000000000000000000000000000001",
+   "reverts_with": "Ownable: caller is not the owner",
+   "says": "setManager reverts for a caller other than the zero owner"
+  },
+  {
+   "id": "claim-reverts",
+   "call": "0x8d304f6bdd3ae19525b926850598cddec484b51a",
+   "fn": "claimOwnership()",
+   "from": "0x0000000000000000000000000000000000000001",
+   "reverts_with": "Ownable: caller != pending owner",
+   "says": "claimOwnership reverts because the pending owner is zero"
+  },
+  {
+   "id": "transfer-reverts",
+   "call": "0x8d304f6bdd3ae19525b926850598cddec484b51a",
+   "fn": "transferOwnership(address,bool,bool)",
+   "args": [
+    "0x0000000000000000000000000000000000000002",
+    true,
+    false
+   ],
+   "from": "0x0000000000000000000000000000000000000001",
+   "reverts_with": "Ownable: caller is not the owner",
+   "says": "transferOwnership reverts for a caller other than the zero owner"
+  },
+  {
+   "id": "upgrade-reverts",
+   "call": "0x8d304f6bdd3ae19525b926850598cddec484b51a",
+   "fn": "upgradeTo(address)",
+   "args": [
+    "0x0000000000000000000000000000000000000002"
+   ],
+   "from": "0x0000000000000000000000000000000000000001",
+   "reverts_with": "Function must be called through delegatecall",
+   "says": "upgradeTo reverts on a direct call because the address is not a proxy"
+  },
+  {
+   "id": "impl-slot-zero",
+   "storage": "0x8d304f6bdd3ae19525b926850598cddec484b51a",
+   "slot": "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc",
+   "is": "0x0000000000000000000000000000000000000000",
+   "says": "the EIP-1967 implementation slot is empty, so this address is not a proxy"
+  },
+  {
+   "id": "admin-slot-zero",
+   "storage": "0x8d304f6bdd3ae19525b926850598cddec484b51a",
+   "slot": "0xb53127684a568b3173ae13b9f8a6016e243e63b6e8ee1178d6a717850b5d6103",
+   "is": "0x0000000000000000000000000000000000000000",
+   "says": "the EIP-1967 admin slot is empty"
+  },
+  {
+   "id": "beacon-slot-zero",
+   "storage": "0x8d304f6bdd3ae19525b926850598cddec484b51a",
+   "slot": "0xa3f0ad74e5423aebfd80d3ef4346578335a9a72aeaee59ff6cb3582b35133d50",
+   "is": "0x0000000000000000000000000000000000000000",
+   "says": "the EIP-1967 beacon slot is empty"
+  },
+  {
+   "id": "code-16472",
+   "code": "0x8d304f6bdd3ae19525b926850598cddec484b51a",
+   "is": "contract",
+   "bytes": 16472,
+   "says": "the address holds the 16,472-byte TreasuryManager contract code"
+  },
+  {
+   "id": "src-ctor-init",
+   "source": "0x8d304f6bdd3ae19525b926850598cddec484b51a",
+   "file": "TreasuryManager.sol",
+   "line": 83,
+   "has": ") EIP1271Wallet(_weth) initializer {",
+   "says": "the constructor carries the one-time initializer modifier"
+  },
+  {
+   "id": "src-init-lock",
+   "source": "0x8d304f6bdd3ae19525b926850598cddec484b51a",
+   "file": "Initializable.sol",
+   "lines": [
+    49,
+    59
+   ],
+   "has": "require(_initializing ? _isConstructor() : !_initialized, \"Initializable: contract is already initialized\")",
+   "says": "the initializer modifier reverts once the initialized flag is set"
+  },
+  {
+   "id": "src-init-writes",
+   "source": "0x8d304f6bdd3ae19525b926850598cddec484b51a",
+   "file": "TreasuryManager.sol",
+   "lines": [
+    101,
+    111
+   ],
+   "has": "owner = _owner; manager = _manager;",
+   "says": "initialize is the only place that sets owner and manager from arguments"
+  },
+  {
+   "id": "src-setmanager",
+   "source": "0x8d304f6bdd3ae19525b926850598cddec484b51a",
+   "file": "TreasuryManager.sol",
+   "lines": [
+    158,
+    161
+   ],
+   "has": "function setManager(address newManager) external onlyOwner",
+   "says": "setManager, the only other writer of manager, is restricted to the owner"
+  },
+  {
+   "id": "src-onlyowner",
+   "source": "0x8d304f6bdd3ae19525b926850598cddec484b51a",
+   "file": "BoringOwnable.sol",
+   "lines": [
+    54,
+    57
+   ],
+   "has": "require(msg.sender == owner, \"Ownable: caller is not the owner\")",
+   "says": "onlyOwner requires the caller to equal the zero owner"
+  },
+  {
+   "id": "src-claim",
+   "source": "0x8d304f6bdd3ae19525b926850598cddec484b51a",
+   "file": "BoringOwnable.sol",
+   "lines": [
+    41,
+    51
+   ],
+   "has": "require(msg.sender == _pendingOwner, \"Ownable: caller != pending owner\")",
+   "says": "claimOwnership requires the caller to equal the zero pendingOwner"
+  },
+  {
+   "id": "src-upgrade",
+   "source": "0x8d304f6bdd3ae19525b926850598cddec484b51a",
+   "file": "UUPSUpgradeable.sol",
+   "lines": [
+    32,
+    36
+   ],
+   "has": "require(address(this) != __self, \"Function must be called through delegatecall\")",
+   "says": "upgradeTo only runs through a delegatecall from an active proxy"
+  },
+  {
+   "id": "src-manager",
+   "source": "0x8d304f6bdd3ae19525b926850598cddec484b51a",
+   "file": "TreasuryManager.sol",
+   "line": 294,
+   "has": "return _isValidSignature(data, signature, manager);",
+   "says": "isValidSignature checks signatures against the stored manager"
+  },
+  {
+   "id": "src-compare",
+   "source": "0x8d304f6bdd3ae19525b926850598cddec484b51a",
+   "file": "EIP1271Wallet.sol",
+   "lines": [
+    237,
+    251
+   ],
+   "has": "error == ECDSA.RecoverError.NoError && recovered == signer",
+   "says": "only an ECDSA recovery equal to the stored signer returns the magic value"
+  },
+  {
+   "id": "src-ecdsa-zero",
+   "source": "0x8d304f6bdd3ae19525b926850598cddec484b51a",
+   "file": "ECDSA.sol",
+   "lines": [
+    169,
+    174
+   ],
+   "has": "if (signer == address(0)) { return (address(0), RecoverError.InvalidSignature); }",
+   "says": "a recovery of the zero address is an error, so a zero manager can never match"
+  },
+  {
+   "id": "src-ecrecover",
+   "source": "0x8d304f6bdd3ae19525b926850598cddec484b51a",
+   "file": "ECDSA.sol",
+   "line": 169,
+   "has": "address signer = ecrecover(hash, v, r, s);",
+   "says": "the only ecrecover call in the verified source is ECDSA.tryRecover"
+  },
+  {
+   "id": "src-delegatecall",
+   "source": "0x8d304f6bdd3ae19525b926850598cddec484b51a",
+   "file": "Address.sol",
+   "line": 191,
+   "has": "target.delegatecall(data)",
+   "says": "the only delegatecall in the verified source is Address.functionDelegateCall"
+  },
+  {
+   "id": "src-oracle-required",
+   "source": "0x8d304f6bdd3ae19525b926850598cddec484b51a",
+   "file": "EIP1271Wallet.sol",
+   "lines": [
+    189,
+    192
+   ],
+   "has": "require(priceOracle != address(0), \"price oracle not defined\")",
+   "says": "_validateOrder reverts unless a price oracle is set for the maker token"
+  },
+  {
+   "id": "src-setoracle-onlyowner",
+   "source": "0x8d304f6bdd3ae19525b926850598cddec484b51a",
+   "file": "TreasuryManager.sol",
+   "lines": [
+    123,
+    129
+   ],
+   "has": "function setPriceOracle(address tokenAddress, address oracleAddress) external onlyOwner",
+   "says": "setPriceOracle, which writes priceOracles, is restricted to the zero owner"
+  },
+  {
+   "id": "isvalid-reverts",
+   "call": "0x8d304f6bdd3ae19525b926850598cddec484b51a",
+   "fn": "isValidSignature(bytes,bytes)",
+   "args": [
+    "0x000000000000000000000000000000000000000000000000000000000000000000000000111111111111111111111111111111111111111111111111111111111111111100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c02aaa39b223fe8d0a0e5c4f27ead9083c756cc2000000000000000000000000",
+    "0x"
+   ],
+   "from": "0x0000000000000000000000000000000000000009",
+   "reverts_with": "price oracle not defined",
+   "says": "a well-formed 0x order passed to isValidSignature reverts in _validateOrder because priceOracles is empty"
+  }
+ ]
+}
