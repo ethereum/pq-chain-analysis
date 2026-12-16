@@ -1,0 +1,207 @@
+---
+id: contract-4080eba7-claim-signer
+format: 2
+title: EisaLife bonus vault pays any signed claim on one forgeable ECDSA key
+status: candidate
+severity: MEDIUM
+justification: One ECDSA key signs every claim and the vault is not upgradeable, so the fix is a redeploy.
+category: quantum-exposure
+pattern: PQ-4
+study:
+as_of: 2026-12-15
+block: 26638000
+contract:
+  address: "0x4080eba7392e3a1824b5a4eba09d7307a5c51b2d"
+  name: EisaLifeBonusClaimVault
+  project:
+  label:
+  code: bytecode
+  code_url: https://etherscan.io/address/0x4080eba7392e3a1824b5a4eba09d7307a5c51b2d#code
+  proxy_of:
+  copies: 1
+  family:
+  upgradeable: "no"
+  admin: "0x88f2d3031de86b8c09ea7209e32cc04eba5d88b8"
+value:
+  usd: 30853
+  whose: operator
+  basis: held
+activity:
+  txs_90d:
+  last:
+impact: funds-loss
+action: Redeploy a vault that verifies claims with a post-quantum scheme, and move the assets out with withdrawAsset.
+evidence_level: bytecode
+checks:
+- id: name
+  bytecode: "0x4080eba7392e3a1824b5a4eba09d7307a5c51b2d"
+  has: "456973614c696665426f6e7573436c61696d5661756c74"
+  says: the EIP-712 domain name in the code is EisaLifeBonusClaimVault
+  for: [name, what]
+- id: sig-claim
+  bytecode: "0x4080eba7392e3a1824b5a4eba09d7307a5c51b2d"
+  has: 63f573dd41
+  says: the batch claim function is in the code
+  for: [what]
+- id: no1271
+  bytecode: "0x4080eba7392e3a1824b5a4eba09d7307a5c51b2d"
+  has: "1626ba7e"
+  absent: true
+  says: the code never asks ERC-1271 isValidSignature, so a signer in the list is an ECDSA key
+  for: [justification, action, evidence-1]
+- id: set-signer
+  bytecode: "0x4080eba7392e3a1824b5a4eba09d7307a5c51b2d"
+  has: 6331cb6105
+  says: the function that sets an entry of the signer list is in the code
+  for: [evidence-3]
+- id: signer
+  call: "0x4080eba7392e3a1824b5a4eba09d7307a5c51b2d"
+  fn: authorizedSigner(address)(bool)
+  args: ["0x88f2d3031de86b8c09ea7209e32cc04eba5d88b8"]
+  is: "true"
+  says: 0x88f2d303 is an authorized signer at the block
+  for: [what, notes]
+- id: tx
+  tx: "0xfd19381b3f3f160f88a0131d4d970c84958843e5339686bb2c7ea0d047d364d8"
+  to: "0x4080eba7392e3a1824b5a4eba09d7307a5c51b2d"
+  ok: true
+  says: a real batch claim to this vault succeeded
+  for: [evidence-1]
+- id: replay-code
+  replay: "0xfd19381b3f3f160f88a0131d4d970c84958843e5339686bb2c7ea0d047d364d8"
+  run: eip8151_signer_code
+  ok: false
+  says: under EIP-8151 with real code at the signer the claim reverts, so the check is an ECDSA recovery
+  for: [evidence-1, justification]
+- id: forged
+  call: "0x4080eba7392e3a1824b5a4eba09d7307a5c51b2d"
+  data: "0xf573dd41000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000001690da5c3f2ec2607e6989d5b686ce472b6816c0fc39c499b32addd775a5dfa5f000000000000000000000000000000000000000000000000000000000000beef000000000000000000000000dac17f958d2ee523a2206206994597c13d831ec70000000000000000000000000000000000000000000000000000000433e004d30000000000000000000000000000000000000000000000000000007fffffffff000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000041dac90de407d0150b61f7b0808b6afa42b92defd9561e44e354584c08ac8342b376f765605f396fc673295d92ba0f53cf87b83186fb7125309316508c4ae936db1c00000000000000000000000000000000000000000000000000000000000000"
+  from: "0x000000000000000000000000000000000000beef"
+  override:
+    "0x4080eba7392e3a1824b5a4eba09d7307a5c51b2d":
+      stateDiff:
+        "0x2a5ec4c46611b59e3a019355b89f7b10ed655746db11b9c60234ca624fd7842a": "0x0000000000000000000000000000000000000000000000000000000000000001"
+  is: ""
+  says: with a test key added to the signer list, its signed claim of all the USDT to a new address succeeds
+  for: [what, evidence-2, justification]
+- id: unsigned
+  call: "0x4080eba7392e3a1824b5a4eba09d7307a5c51b2d"
+  data: "0xf573dd41000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000001690da5c3f2ec2607e6989d5b686ce472b6816c0fc39c499b32addd775a5dfa5f000000000000000000000000000000000000000000000000000000000000beef000000000000000000000000dac17f958d2ee523a2206206994597c13d831ec70000000000000000000000000000000000000000000000000000000433e004d30000000000000000000000000000000000000000000000000000007fffffffff000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000041dac90de407d0150b61f7b0808b6afa42b92defd9561e44e354584c08ac8342b376f765605f396fc673295d92ba0f53cf87b83186fb7125309316508c4ae936db1c00000000000000000000000000000000000000000000000000000000000000"
+  from: "0x000000000000000000000000000000000000beef"
+  reverts_with: "0x8baa579f"
+  says: the same claim without that key in the list reverts InvalidSignature
+  for: [evidence-2]
+- id: usdt-supported
+  call: "0x4080eba7392e3a1824b5a4eba09d7307a5c51b2d"
+  fn: supportedAsset(address)(bool)
+  args: ["0xdac17f958d2ee523a2206206994597c13d831ec7"]
+  is: "true"
+  says: USDT is a supported claim asset
+  for: [notes]
+- id: usdt-paused
+  call: "0x4080eba7392e3a1824b5a4eba09d7307a5c51b2d"
+  fn: assetPaused(address)(bool)
+  args: ["0xdac17f958d2ee523a2206206994597c13d831ec7"]
+  is: "false"
+  says: USDT claims are not paused
+  for: [notes]
+- id: paused
+  call: "0x4080eba7392e3a1824b5a4eba09d7307a5c51b2d"
+  fn: paused()(bool)
+  is: "false"
+  says: the vault is not paused
+  for: [notes]
+- id: owner
+  call: "0x4080eba7392e3a1824b5a4eba09d7307a5c51b2d"
+  fn: owner()(address)
+  is: "0x88f2d3031de86b8c09ea7209e32cc04eba5d88b8"
+  says: the owner is 0x88f2d303, the same key as the signer
+  for: [evidence-3, action]
+- id: owner-code
+  code: "0x88f2d3031de86b8c09ea7209e32cc04eba5d88b8"
+  is: empty
+  says: the owner is a plain account
+  for: [evidence-3]
+- id: owner-nonce
+  nonce: "0x88f2d3031de86b8c09ea7209e32cc04eba5d88b8"
+  min: 1
+  says: the owner account sends transactions
+  for: [evidence-3]
+- id: set-owner
+  call: "0x4080eba7392e3a1824b5a4eba09d7307a5c51b2d"
+  data: "0x31cb6105000000000000000000000000000000000000000000000000000000000000dead0000000000000000000000000000000000000000000000000000000000000001"
+  from: "0x88f2d3031de86b8c09ea7209e32cc04eba5d88b8"
+  is: "0x"
+  says: the owner can add a signer at the block
+  for: [evidence-3]
+- id: set-other
+  call: "0x4080eba7392e3a1824b5a4eba09d7307a5c51b2d"
+  data: "0x31cb6105000000000000000000000000000000000000000000000000000000000000dead0000000000000000000000000000000000000000000000000000000000000001"
+  from: "0x000000000000000000000000000000000000beef"
+  reverts_with: "0x118cdaa7000000000000000000000000000000000000000000000000000000000000beef"
+  says: another account cannot change the signer list
+  for: [evidence-3]
+- id: wd-owner
+  call: "0x4080eba7392e3a1824b5a4eba09d7307a5c51b2d"
+  data: "0x8b75330b000000000000000000000000dac17f958d2ee523a2206206994597c13d831ec7000000000000000000000000000000000000000000000000000000000000000100000000000000000000000088f2d3031de86b8c09ea7209e32cc04eba5d88b8"
+  from: "0x88f2d3031de86b8c09ea7209e32cc04eba5d88b8"
+  is: "0x"
+  says: the owner can withdraw USDT without a signature
+  for: [whose, action]
+- id: wd-other
+  call: "0x4080eba7392e3a1824b5a4eba09d7307a5c51b2d"
+  data: "0x8b75330b000000000000000000000000dac17f958d2ee523a2206206994597c13d831ec7000000000000000000000000000000000000000000000000000000000000000100000000000000000000000088f2d3031de86b8c09ea7209e32cc04eba5d88b8"
+  from: "0x000000000000000000000000000000000000beef"
+  reverts_with: "0x118cdaa7000000000000000000000000000000000000000000000000000000000000beef"
+  says: another account cannot withdraw
+  for: [whose]
+- id: eth
+  call: "0xca11bde05977b3631167028862be2a173976ca11"
+  fn: getEthBalance(address)(uint256)
+  args: ["0x4080eba7392e3a1824b5a4eba09d7307a5c51b2d"]
+  is: "9052928671917110950"
+  says: the vault holds 9.05 ETH
+  for: [what]
+- id: usdt
+  call: "0xdac17f958d2ee523a2206206994597c13d831ec7"
+  fn: balanceOf(address)(uint256)
+  args: ["0x4080eba7392e3a1824b5a4eba09d7307a5c51b2d"]
+  is: "18050188499"
+  says: the vault holds 18,050.19 USDT
+  for: [what, evidence-2]
+sources:
+- who: "skylenet:T-01a27bc1-147e-7026-9855-a57cf0c7ae15 (Anthropic Claude), discover task #2957"
+  date: 2026-12-16
+  by: ai-assisted
+  verdict: reported
+reviews: []
+related:
+- contract-4080eba7-rotate-signer-before-migrating
+---
+
+## What happens
+
+This EisaLife bonus vault pays the asset and amount named in a claim to its recipient when a key in its signer list signs the claim, checked with ECDSA only. It holds 9.05 ETH and 18,050 USDT. A quantum attacker who recovers the signer key can sign claims to fresh addresses for what it holds.
+
+## Evidence
+
+- [A real claim](https://etherscan.io/tx/0xfd19381b3f3f160f88a0131d4d970c84958843e5339686bb2c7ea0d047d364d8) succeeded; replayed under EIP-8151 with real code at the signer it reverts, and the code never asks ERC-1271.
+- On [this contract](https://etherscan.io/address/0x4080eba7392e3a1824b5a4eba09d7307a5c51b2d), with a test key added to the signer list, a claim of all 18,050.19 USDT to a new address succeeds; without it, it reverts.
+- The owner, a [plain account](https://etherscan.io/address/0x88f2d3031de86b8c09ea7209e32cc04eba5d88b8) that is also the signer, can add or remove ECDSA signers or withdraw; the vault cannot be upgraded.
+
+## Reviewer notes
+
+### Mechanism
+
+Unverified code (8,457 bytes), not a proxy. Batch claim 0xf573dd41 takes an array of (claimId, recipient, asset, amount, deadline) and an array of signatures. For each it requires the caller to be the recipient, the deadline not passed, an unused claim id, a supported and unpaused asset and the vault not paused, then hashes the claim under CLAIM_AUTHORIZATION_TYPEHASH and the domain EisaLifeBonusClaimVault version 1, recovers it with ecrecover and requires the recovered address in authorizedSigner (mapping slot 7). Recovering the real claim's first signature from that hash gives 0x88f2d303, the owner. Selector 0x31cb6105 (owner only) sets a signer entry; withdrawAsset (0x8b75330b, owner only) sends any asset out.
+
+### Checks
+
+- Block 26,638,000: owner() and the signer 0x88f2d303 (no code, nonce 2591); pendingOwner zero; paused() false; USDT supported and not paused.
+- A claim built with private key 1 (address 0x7e5f4552) for 18,050,188,499 USDT units to 0x…beef, sent from 0x…beef, succeeds with slot keccak(0x7e5f4552, 7) set to 1, and reverts 0x8baa579f without it.
+- withdrawAsset(USDT, 1, owner) and the signer setter succeed from the owner and revert OwnableUnauthorizedAccount from 0x…beef.
+- whose operator: the owner can withdraw every asset without a claimant's consent.
+
+### History
+
+- 2026-12-16: filed under discover task #2957; the existing card covers only the migration notice.
