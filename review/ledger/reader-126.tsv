@@ -313,3 +313,5 @@ at	key	who	step	outcome	detail
 2026-12-16T06:00:13Z	rotate-signer-before-migrating|0x2d4eba7c029078a70b82ae87d42fd97e48784a96	r-2d4eba7c	refuter	agree	
 2026-12-16T06:00:35Z	rotate-signer-before-migrating|0x2d4eba7c029078a70b82ae87d42fd97e48784a96	reader-126	reader	moved	The row moves from rotate-signer-before-migrating to fixed-signer (PQ-17) because the presale signer is written only in the constructor and the contract is not a proxy, so no function or upgrade can replace it. The study filed the row LOW; a migration notice is INFORMATIONAL, and the refuter agreed on every part: no setter, initializer or upgrade exists, the signer has no code, and there is no ERC-1271 path. The presale is off at the block but the live owner can reopen it with setOnlyWhitelisted. No correction to the draft.
 2026-12-16T06:00:36Z	rotate-signer-before-migrating|0x2d5f9b768e1d5772690ef4e61a210ef10b21e306	reader-126	take		
+2026-12-16T06:24:29Z	rotate-signer-before-migrating|0x2d5f9b768e1d5772690ef4e61a210ef10b21e306	a-2d5f9b76	author	not-affected	not-affected
+2026-12-16T06:58:59Z	rotate-signer-before-migrating|0x2d5f9b768e1d5772690ef4e61a210ef10b21e306	r-2d5f9b76	refuter	agree	
