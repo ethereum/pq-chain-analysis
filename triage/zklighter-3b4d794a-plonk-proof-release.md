@@ -194,7 +194,7 @@ related:
 
 ## What happens
 
-This contract holds the collateral of Lighter's exchange. A validator posts each batch with a PLONK proof on the BLS12-381 pairing curve; once it passes, the batch's withdrawals are credited and paid from the escrow. Anyone who can forge such a proof and holds a validator key can withdraw what it holds.
+This contract holds the collateral of Lighter's exchange. A validator posts each batch with a PLONK proof on the BLS12-381 pairing curve; once it passes, its withdrawals are paid from the escrow. Anyone who can forge such a proof and holds a validator key can withdraw what it holds.
 
 ## Evidence
 
