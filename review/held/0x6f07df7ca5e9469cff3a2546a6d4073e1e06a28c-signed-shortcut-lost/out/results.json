@@ -1,0 +1,122 @@
+[
+ {
+  "id": "ecdsa",
+  "says": "verify accepts only when ecrecover of the typed hash equals the user named in the call",
+  "status": "ok",
+  "found": "contracts/common/NativeMetaTransaction.sol lines 78-78: signer == ecrecover(toTypedMessageHash(hashMetaTransaction(metaTx)), sigV, sigR, sigS);"
+ },
+ {
+  "id": "relay",
+  "says": "executeMetaTransaction calls the token itself with the signer's address appended",
+  "status": "ok",
+  "found": "contracts/common/NativeMetaTransaction.sol lines 47-47: address(this).call(abi.encodePacked(functionSignature, userAddress));"
+ },
+ {
+  "id": "msgsender",
+  "says": "the sender is msg.sender unless the call comes from the token itself, then the appended address",
+  "status": "ok",
+  "found": "contracts/common/ContextMixin.sol lines 5-13: if (msg.sender == address(this)) { bytes memory array = msg.data; uint256 index = msg.data.length; assembly { // Load th"
+ },
+ {
+  "id": "override",
+  "says": "_msgSender, used by the transfer, approval, burn and role checks, is that relay-aware sender",
+  "status": "ok",
+  "found": "contracts/child/ChildMintableERC1155.sol lines 142-142: return ContextMixin.msgSender();"
+ },
+ {
+  "id": "direct-src",
+  "says": "setApprovalForAll acts on the caller with no signature",
+  "status": "ok",
+  "found": "contracts/lib/ERC1155Upgradeable.sol lines 152-152: _operatorApprovals[_msgSender()][operator] = approved;"
+ },
+ {
+  "id": "transfer-src",
+  "says": "safeTransferFrom lets the holder or its operator move tokens by a direct call",
+  "status": "ok",
+  "found": "contracts/lib/ERC1155Upgradeable.sol lines 181-181: from == _msgSender() || isApprovedForAll(from, _msgSender()),"
+ },
+ {
+  "id": "exec-ok",
+  "says": "a valid relayed setApprovalForAll signed by a fresh key is accepted at the block",
+  "status": "ok",
+  "found": "0x00000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "exec-wrong",
+  "says": "the same signature naming another user is refused",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted: Signer and signature do not match', 'data': '0x08c379a0000000000000000000000000000000000000000000000000000)"
+ },
+ {
+  "id": "exec-code",
+  "says": "the relayed call is accepted today with ERC-1271-answering code at the signer, so the token never asks the account",
+  "status": "ok",
+  "found": "0x00000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "direct-approve",
+  "says": "an account that has code sets an approval by calling the token directly",
+  "status": "ok",
+  "found": ""
+ },
+ {
+  "id": "mc-code",
+  "says": "the caller used for the direct call has contract code",
+  "status": "ok",
+  "found": "contract, 3,808 bytes"
+ },
+ {
+  "id": "init-slot",
+  "says": "the initializer's flag in slot 0 is unset: initialize has never run here",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "init-src",
+  "says": "initialize grants the admin and depositor roles",
+  "status": "ok",
+  "found": "contracts/child/ChildMintableERC1155.sol lines 43-44: _setupRole(DEFAULT_ADMIN_ROLE, owner_); _setupRole(DEPOSITOR_ROLE, childChainManager);"
+ },
+ {
+  "id": "admin-count",
+  "says": "no account holds the admin role",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "depositor-count",
+  "says": "no account holds the depositor role",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "mint-revert",
+  "says": "mint is refused to an account without the admin role",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted: ', 'data': '0x08c379a00000)"
+ },
+ {
+  "id": "init-open",
+  "says": "initialize can still be called at the block by any account",
+  "status": "ok",
+  "found": ""
+ },
+ {
+  "id": "name",
+  "says": "the collection has no name: it was never set up",
+  "status": "ok",
+  "found": ""
+ },
+ {
+  "id": "eth",
+  "says": "the token holds no ETH",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "eip",
+  "says": "the change keeps a recovery for an EIP-7702 delegation and drops it for real code",
+  "status": "skip",
+  "found": "a written record, not re-run"
+ }
+]

@@ -1,0 +1,92 @@
+[
+ {
+  "id": "ecdsa",
+  "says": "the relayed call is accepted only when ecrecover returns the named user",
+  "status": "ok",
+  "found": "contracts/common/NativeMetaTransaction.sol lines 78-78: signer == ecrecover(toTypedMessageHash(hashMetaTransaction(metaTx)), sigV, sigR, sigS);"
+ },
+ {
+  "id": "relay",
+  "says": "the token calls itself with the user appended",
+  "status": "ok",
+  "found": "contracts/common/NativeMetaTransaction.sol lines 47-47: address(this).call(abi.encodePacked(functionSignature, userAddress));"
+ },
+ {
+  "id": "no-1271",
+  "says": "the ERC-1271 selector is not in the code",
+  "status": "ok",
+  "found": "absent in 24,554 bytes"
+ },
+ {
+  "id": "no-delegatecall",
+  "says": "no GAS DELEGATECALL sequence: the address runs its own code, not a proxy",
+  "status": "ok",
+  "found": "absent in 24,554 bytes"
+ },
+ {
+  "id": "gas-forward",
+  "says": "the precompile staticcall takes all remaining gas (GAS STATICCALL), no fixed amount",
+  "status": "ok",
+  "found": "present in 24,554 bytes"
+ },
+ {
+  "id": "direct-src",
+  "says": "setApprovalForAll acts on the caller with no signature",
+  "status": "ok",
+  "found": "contracts/lib/ERC1155Upgradeable.sol lines 152-152: _operatorApprovals[_msgSender()][operator] = approved;"
+ },
+ {
+  "id": "direct-approve",
+  "says": "a contract account sets an approval by a direct call",
+  "status": "ok",
+  "found": ""
+ },
+ {
+  "id": "exec-ok",
+  "says": "a fresh key's relayed setApprovalForAll is accepted at the block",
+  "status": "ok",
+  "found": "0x00000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "init-slot",
+  "says": "the initializer flag is unset",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "init-comment",
+  "says": "initialize is meant to run at the deployed address itself",
+  "status": "ok",
+  "found": "contracts/child/ChildMintableERC1155.sol lines 25-25: * @notice This function replace the constructor and should be called once after contact creation"
+ },
+ {
+  "id": "admin-count",
+  "says": "no admin",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "depositor-count",
+  "says": "no depositor",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "mint-revert",
+  "says": "mint refused without the admin role",
+  "status": "ok",
+  "found": "reverted (eth_call: {'message': 'execution reverted', 'data': '0x08c379a000000000000000000)"
+ },
+ {
+  "id": "init-open",
+  "says": "any account can still initialize",
+  "status": "ok",
+  "found": ""
+ },
+ {
+  "id": "eth",
+  "says": "no ETH held",
+  "status": "ok",
+  "found": "0"
+ }
+]

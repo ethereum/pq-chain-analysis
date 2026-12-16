@@ -1,0 +1,55 @@
+{
+ "cold_read": {
+  "what_is_wrong": "The token runs a relayed call only when an ECDSA signature recovers to the named user; an account with real code loses that relayed path, direct calls stay. It was never initialized.",
+  "how_bad": "A migration notice (INFORMATIONAL): nothing breaks unless a user moves its account to real code, and then only the relayed shortcut is lost.",
+  "whose_money": "Nobody's today: it holds $0 and, never set up, no tokens have been minted; any tokens later would be the users' own.",
+  "what_can_the_team_do": "The card leaves it empty; no team or admin is named, and only the user's own step (call the token directly) is implied by what-3."
+ },
+ "parts": [
+  {"part": "what-1", "holds": true, "why": "NativeMetaTransaction.sol lines 167-223: executeMetaTransaction requires ecrecover of the typed hash to equal userAddress, then calls the token with userAddress appended; ContextMixin makes that the sender. No isValidSignature selector is in the runtime code.", "checks": ["ecdsa", "relay", "no-1271"]},
+  {"part": "what-2", "holds": true, "why": "Initializer slot 0 is zero, both role counts are zero, mint reverts for a non-admin; deposit and mintBatch need roles too and grantRole needs the admin role nobody holds. initialize is public with only the initializer guard.", "checks": ["init-slot", "admin-count", "depositor-count", "mint-revert", "init-open"]},
+  {"part": "what-3", "holds": true, "why": "setApprovalForAll, safeTransferFrom, burn and withdraw act on _msgSender(), which is msg.sender for a direct call; a call from a contract (Multicall3) succeeds.", "checks": ["direct-src", "direct-approve"]},
+  {"part": "evidence-1", "holds": true, "why": "Same lines as what-1; a wrong userAddress makes the require fail with 'Signer and signature do not match' (line 182-183).", "checks": ["ecdsa", "relay"]},
+  {"part": "evidence-2", "holds": true, "why": "ERC1155Upgradeable.sol line 152 sets the caller's approval; line 181 lets holder or operator transfer; the direct call from a contract is accepted.", "checks": ["direct-src", "direct-approve"]},
+  {"part": "evidence-3", "holds": true, "why": "Slot 0 unset, no role members, mint refused, and initialize succeeds from an arbitrary account at the block.", "checks": ["init-slot", "admin-count", "mint-revert", "init-open"]},
+  {"part": "title", "holds": true, "why": "Uninitialized (slot 0 zero) ERC-1155 whose relayed calls rest on ecrecover only; accounts with real code lose them under EIP-8151.", "checks": ["init-slot", "ecdsa"]},
+  {"part": "justification", "holds": true, "why": "Only the relayed path depends on the signature; the same acts are open by direct call, and nothing fails unless the user moves to real code.", "checks": ["ecdsa", "direct-approve"]},
+  {"part": "severity", "holds": true, "why": "A per-user shortcut lost only when that user migrates is a migration notice: INFORMATIONAL by AGENTS.md; no fixed gas (ecrecover is a GAS STATICCALL), so nothing breaks by itself.", "checks": ["no-1271", "gas-forward"]},
+  {"part": "pattern", "holds": true, "why": "PQ-19: recovered address must equal the named user, beside direct functions for the same acts.", "checks": ["ecdsa", "direct-src"]},
+  {"part": "whose", "holds": true, "why": "The address holds no ETH and no tokens were ever minted; any balance in the token would be users' own, never the operator's.", "checks": ["eth"]}
+ ],
+ "attempts": {
+  "erc1271": {"result": "tried-holds", "note": "No isValidSignature selector in the runtime code and no code-size branch in verify(); the only acceptance is signer == ecrecover(...).", "checks": ["no-1271", "ecdsa"]},
+  "unused-implementation": {"result": "tried-holds", "note": "Weighed hard. The dossier lists no implementation_of, copies or dependents, and the brief's index of logs, traces and code found no proxy, clone or embedding; the address is not a proxy (no DELEGATECALL). Its source says initialize is to be called once after contract creation, i.e. at its own address, and anyone still can. With nothing running this code elsewhere it is not an implementation never used alone nor a retired copy; an idle address that holds nothing is filed like any other (README, owner 2026-12-07), and the card states it was never set up.", "checks": ["init-comment", "init-open", "no-delegatecall"]},
+  "key-state": {"result": "tried-holds", "note": "The key checked is the user named in each call, not a stored key; a fresh key's relayed call is accepted at the block.", "checks": ["exec-ok"]},
+  "setter": {"result": "tried-holds", "note": "The only function the card names as opening the token is initialize, and any account can call it at the block.", "checks": ["init-open"]},
+  "path-closed": {"result": "tried-holds", "note": "The relayed path is open today (a fresh key's executeMetaTransaction succeeds) and initialize can still be called by anyone, so the path is not closed for good.", "checks": ["exec-ok", "init-open"]},
+  "direct-path": {"result": "tried-holds", "note": "A contract caller sets an approval by a direct call; source lines show transfer and approval use the caller.", "checks": ["direct-approve", "direct-src"]},
+  "rechecked-later": {"result": "does-not-apply", "note": "The signature is consumed at once in executeMetaTransaction (nonce bumped, call run); no stored signature is re-checked later."},
+  "taken-back": {"result": "does-not-apply", "note": "Not a rated PQ-15 finding; this is a notice and nothing is relied on later."},
+  "wrong-code": {"result": "tried-holds", "note": "The verified source at this very address (no proxy) contains the cited lines.", "checks": ["ecdsa", "no-delegatecall"]},
+  "value-whose": {"result": "tried-holds", "note": "No ETH at the address and no copies; $0 is this address alone.", "checks": ["eth"]},
+  "children": {"result": "does-not-apply", "note": "The contract deploys nothing; the signature check and the relayed call are in this code (calls only itself)."},
+  "gas": {"result": "does-not-apply", "note": "Not a gas finding; the ecrecover staticcall forwards all gas."},
+  "breaks-by-itself": {"result": "tried-holds", "note": "ecrecover is called with GAS STATICCALL (all gas forwarded) and the relayed call forwards gas too; an EOA's recovery still works under EIP-8151, so nothing fails with nobody migrating.", "checks": ["gas-forward"]}
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {"id": "ecdsa", "source": "0x6f07df7ca5e9469cff3a2546a6d4073e1e06a28c", "file": "contracts/common/NativeMetaTransaction.sol", "line": 78, "has": "signer == ecrecover(toTypedMessageHash(hashMetaTransaction(metaTx)), sigV, sigR, sigS);", "says": "the relayed call is accepted only when ecrecover returns the named user"},
+  {"id": "relay", "source": "0x6f07df7ca5e9469cff3a2546a6d4073e1e06a28c", "file": "contracts/common/NativeMetaTransaction.sol", "line": 47, "has": "address(this).call(abi.encodePacked(functionSignature, userAddress));", "says": "the token calls itself with the user appended"},
+  {"id": "no-1271", "bytecode": "0x6f07df7ca5e9469cff3a2546a6d4073e1e06a28c", "has": "1626ba7e", "absent": true, "says": "the ERC-1271 selector is not in the code"},
+  {"id": "no-delegatecall", "bytecode": "0x6f07df7ca5e9469cff3a2546a6d4073e1e06a28c", "has": "5af4", "absent": true, "says": "no GAS DELEGATECALL sequence: the address runs its own code, not a proxy"},
+  {"id": "gas-forward", "bytecode": "0x6f07df7ca5e9469cff3a2546a6d4073e1e06a28c", "has": "5afa", "says": "the precompile staticcall takes all remaining gas (GAS STATICCALL), no fixed amount"},
+  {"id": "direct-src", "source": "0x6f07df7ca5e9469cff3a2546a6d4073e1e06a28c", "file": "contracts/lib/ERC1155Upgradeable.sol", "line": 152, "has": "_operatorApprovals[_msgSender()][operator] = approved;", "says": "setApprovalForAll acts on the caller with no signature"},
+  {"id": "direct-approve", "call": "0x6f07df7ca5e9469cff3a2546a6d4073e1e06a28c", "fn": "setApprovalForAll(address,bool)()", "args": ["0x1111111111111111111111111111111111111111", true], "from": "0xca11bde05977b3631167028862be2a173976ca11", "is": null, "says": "a contract account sets an approval by a direct call"},
+  {"id": "exec-ok", "call": "0x6f07df7ca5e9469cff3a2546a6d4073e1e06a28c", "data": "0x0c53c51c000000000000000000000000a20943fc405b912e10c0462a48bc7d442fda5a8500000000000000000000000000000000000000000000000000000000000000a063c7cdf066d447bc49af9a72ff0234f216f4840d7a314b997112f6008c67281554f3b3825947e8929e9dcb0f564ce1ab79dd22925a388592e426ca1b5660b674000000000000000000000000000000000000000000000000000000000000001c0000000000000000000000000000000000000000000000000000000000000044a22cb4650000000000000000000000001111111111111111111111111111111111111111000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000", "is": "0x00000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000000", "says": "a fresh key's relayed setApprovalForAll is accepted at the block"},
+  {"id": "init-slot", "storage": "0x6f07df7ca5e9469cff3a2546a6d4073e1e06a28c", "slot": "0x0", "is": "0x0", "says": "the initializer flag is unset"},
+  {"id": "init-comment", "source": "0x6f07df7ca5e9469cff3a2546a6d4073e1e06a28c", "file": "contracts/child/ChildMintableERC1155.sol", "line": 25, "has": "should be called  once after contact creation", "says": "initialize is meant to run at the deployed address itself"},
+  {"id": "admin-count", "call": "0x6f07df7ca5e9469cff3a2546a6d4073e1e06a28c", "fn": "getRoleMemberCount(bytes32)(uint256)", "args": ["0x0000000000000000000000000000000000000000000000000000000000000000"], "is": 0, "says": "no admin"},
+  {"id": "depositor-count", "call": "0x6f07df7ca5e9469cff3a2546a6d4073e1e06a28c", "fn": "getRoleMemberCount(bytes32)(uint256)", "args": ["0x8f4f2da22e8ac8f11e15f9fc141cddbb5deea8800186560abb6e68c5496619a9"], "is": 0, "says": "no depositor"},
+  {"id": "mint-revert", "call": "0x6f07df7ca5e9469cff3a2546a6d4073e1e06a28c", "fn": "mint(address,uint256,uint256,bytes)()", "args": ["0x3333333333333333333333333333333333333333", 1, 1, "0x"], "from": "0x3333333333333333333333333333333333333333", "reverts": true, "says": "mint refused without the admin role"},
+  {"id": "init-open", "call": "0x6f07df7ca5e9469cff3a2546a6d4073e1e06a28c", "fn": "initialize(string,string,address,address)()", "args": ["x", "x", "0x3333333333333333333333333333333333333333", "0x3333333333333333333333333333333333333333"], "from": "0x3333333333333333333333333333333333333333", "is": null, "says": "any account can still initialize"},
+  {"id": "eth", "call": "0xca11bde05977b3631167028862be2a173976ca11", "fn": "getEthBalance(address)(uint256)", "args": ["0x6f07df7ca5e9469cff3a2546a6d4073e1e06a28c"], "is": 0, "says": "no ETH held"}
+ ]
+}
