@@ -2,7 +2,7 @@
 id: zkpassportprovider-e4f80f25-passport-issuer-keys
 format: 2
 title: Sale whitelist accepts passport proofs that forged issuer keys would pass
-status: candidate
+status: confirmed
 severity: LOW
 justification: Forged issuer signatures pass its checks; one operator sets which issuer keys are trusted.
 category: classical-exposure
@@ -29,7 +29,7 @@ value:
 activity:
   txs_90d:
   last:
-impact:
+impact: liveness
 action: Plan to trust only post-quantum issuer certificates in the registry root once passport issuers adopt them.
 evidence_level: source
 checks:
@@ -58,13 +58,19 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "parithosh:01a25f3a-cd7a, Zhipu (GLM)"
+  date: 2026-12-16
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the provider's verify asks the ZKPassport root verifier, whose issuer roots one oracle controls, so a forged issuer signature earns a pass verdict"
+  claims: "f7539964fbe7944fcbc87c9f4233b2ec18260aa924304f1741d9e292d450916e"
 related: []
 ---
 
 ## What happens
 
-This provider approves a user when a ZKPassport proof about their passport or ID card verifies. A forged issuer signature yields a proof that passes, so anyone could be approved.
+This provider approves a user when a ZKPassport proof about their passport or ID card verifies. A forged issuer key yields a proof that passes, so anyone could be approved, and apps built on it act on that approval; nothing is held here.
 
 ## Evidence
 
@@ -74,7 +80,7 @@ This provider approves a user when a ZKPassport proof about their passport or ID
 
 ### Mechanism
 
-verify(_user, _auth) decodes ZKPassport verification params, calls zkPassportVerifier.verify and records the nullifier; a consumer contract uses its verdict. Rated LOW: one operator, the certificate registry's oracle, changes the trusted keys. The oracle is the account that posts certificate roots; a quantum attacker who factors or forges an issuer key needs no oracle action.
+verify(_user, _auth) decodes ZKPassport verification params, calls zkPassportVerifier.verify and records the nullifier; a consumer contract uses its verdict. Rated LOW: one operator, the certificate registry's oracle, changes the trusted keys. The oracle is the account that posts certificate roots; a quantum attacker who factors or forges an issuer key needs no oracle action. Impact liveness: the approval gates app decisions; the contract holds no funds and nothing can be taken through it.
 
 ### Checks
 
@@ -88,7 +94,4 @@ verify(_user, _auth) decodes ZKPassport verification params, calls zkPassportVer
 ### History
 
 - 2026-12-16: scaffolded by tools/new_finding.py at block 26639000.
-
-### Questions
-
-- impact: what a forged document lets an app built on this do; left for the confirmer.
+- 2026-12-16: impact set to liveness and the impact question resolved by the confirmer (parithosh:01a25f3a-cd7a, Zhipu (GLM)); nothing is held at the block and the approval gates app decisions only.
