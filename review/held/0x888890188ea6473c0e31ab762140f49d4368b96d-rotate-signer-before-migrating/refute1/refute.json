@@ -1,0 +1,180 @@
+{
+ "parts": [
+  {
+   "part": "disproof",
+   "holds": true,
+   "why": "ERC721Permit.permit (lines 50-76) compares the recovered address with ownerOf(tokenId); an owner with code goes to ERC-1271 isValidSignature and ecrecover runs only when the owner has no code, so EIP-8151 changes nothing on this path. The stored owner is the admin, checked by msg.sender in onlyOwner, and is never a signer; selfPermit only forwards to another token's permit; ecrecover passes GAS; token 1 is owned by a codeless account and owner() is the same address.",
+   "checks": ["permit-owner", "permit-1271", "permit-ecrecover", "iscontract-extcodesize", "ecrecover-gas", "owner-admin", "set-owner", "approve-direct", "selfpermit-forward", "total-supply", "token-by-index", "position-owner", "owner-code", "owner-call", "erc1271-selector"]
+  }
+ ],
+ "attempts": {
+  "recoveries-seen": {
+   "result": "does-not-apply",
+   "note": "The dossier's scan and use blocks are empty (no scan.window, scan.recovered or replays), so no real recovery by this address is on record; the only ecrecover in the verified source is permit's comparison with ownerOf(tokenId).",
+   "checks": ["permit-ecrecover"]
+  },
+  "unnamed-call": {
+   "result": "does-not-apply",
+   "note": "scan.codes is empty; the verified source has one recovery-shaped call, ecrecover at ERC721Permit.sol:70, and the only delegatecall is Multicall's address(this).delegatecall to itself, not an unnamed contract.",
+   "checks": ["permit-ecrecover", "multicall-self"]
+  },
+  "other-contract": {
+   "result": "does-not-apply",
+   "note": "dossier dependents is empty and no contract in the verified source checks a signature for this one; permit does its own check and selfPermit only forwards to the token the caller names.",
+   "checks": ["permit-1271", "selfpermit-forward"]
+  },
+  "proxies": {
+   "result": "tried-holds",
+   "note": "dossier scan.implementation_of is empty and the dossier lists no proxy or copy; both EIP-1967 slots are zero at the block and the verified code runs at the address itself.",
+   "checks": ["impl-slot", "admin-slot"]
+  },
+  "disproof-read": {
+   "result": "tried-holds",
+   "note": "Every read the disproof rests on holds at block 26438999: permit uses ownerOf(tokenId), branches on isContract to ERC-1271, and calls ecrecover only when the owner has no code; owner() is the msg.sender admin; totalSupply 1 with token 1 owned by a codeless account; ecrecover passes GAS.",
+   "checks": ["permit-owner", "permit-1271", "permit-ecrecover", "owner-admin", "set-owner", "total-supply", "token-by-index", "position-owner", "owner-code", "owner-call", "ecrecover-gas"]
+  },
+  "reopened": {
+   "result": "does-not-apply",
+   "note": "The disproof names nothing closed or unset that could reopen: the recovery is in code with no stored signer variable, setOwner only changes the admin owner that onlyOwner checks by msg.sender, and no upgrade function exists.",
+   "checks": ["owner-admin", "set-owner", "permit-owner"]
+  }
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {
+   "id": "permit-owner",
+   "source": "0x888890188ea6473c0e31ab762140f49d4368b96d",
+   "file": "contracts/periphery/base/ERC721Permit.sol",
+   "lines": [64, 65],
+   "has": "address owner = ownerOf(tokenId); require(spender != owner, \"ACO\"); // approval to current owner",
+   "says": "permit compares the signer with the token's current owner, ownerOf(tokenId)"
+  },
+  {
+   "id": "permit-1271",
+   "source": "0x888890188ea6473c0e31ab762140f49d4368b96d",
+   "file": "contracts/periphery/base/ERC721Permit.sol",
+   "lines": [67, 68],
+   "has": "if (Address.isContract(owner)) { require(IERC1271(owner).isValidSignature(digest, abi.encodePacked(r, s, v)) == 0x1626ba7e, \"UA\"); // unauthorized",
+   "says": "an owner with code is checked through ERC-1271, not ecrecover"
+  },
+  {
+   "id": "permit-ecrecover",
+   "source": "0x888890188ea6473c0e31ab762140f49d4368b96d",
+   "file": "contracts/periphery/base/ERC721Permit.sol",
+   "lines": [70, 72],
+   "has": "address recoveredAddress = ecrecover(digest, v, r, s); require(recoveredAddress != address(0), \"IS\"); // invalid signature require(recoveredAddress == owner, \"UA\"); // unauthorized",
+   "says": "ecrecover runs only in the else branch and must recover owner"
+  },
+  {
+   "id": "iscontract-extcodesize",
+   "source": "0x888890188ea6473c0e31ab762140f49d4368b96d",
+   "file": "@openzeppelin/contracts/utils/Address.sol",
+   "line": 33,
+   "has": "assembly { size := extcodesize(account) }",
+   "says": "isContract tests extcodesize, true for any account holding code"
+  },
+  {
+   "id": "ecrecover-gas",
+   "bytecode": "0x888890188ea6473c0e31ab762140f49d4368b96d",
+   "has": "6020604051602081039080840390855afa",
+   "says": "the compiled ecrecover call passes GAS to the precompile"
+  },
+  {
+   "id": "erc1271-selector",
+   "bytecode": "0x888890188ea6473c0e31ab762140f49d4368b96d",
+   "has": "1626ba7e",
+   "says": "the runtime code holds the ERC-1271 selector"
+  },
+  {
+   "id": "owner-admin",
+   "source": "0x888890188ea6473c0e31ab762140f49d4368b96d",
+   "file": "contracts/periphery/NonfungiblePositionManager.sol",
+   "lines": [84, 87],
+   "has": "modifier onlyOwner() { require(msg.sender == owner); _; }",
+   "says": "the stored owner gates admin functions by msg.sender, not by a signature"
+  },
+  {
+   "id": "set-owner",
+   "source": "0x888890188ea6473c0e31ab762140f49d4368b96d",
+   "file": "contracts/periphery/NonfungiblePositionManager.sol",
+   "line": 456,
+   "has": "function setOwner(address _owner) external override onlyOwner {",
+   "says": "setOwner replaces the admin owner and is onlyOwner"
+  },
+  {
+   "id": "approve-direct",
+   "source": "0x888890188ea6473c0e31ab762140f49d4368b96d",
+   "file": "@openzeppelin/contracts/token/ERC721/ERC721.sol",
+   "lines": [188, 197],
+   "has": "function approve(address to, uint256 tokenId) public virtual override",
+   "says": "the token owner can approve a spender directly without a signature"
+  },
+  {
+   "id": "selfpermit-forward",
+   "source": "0x888890188ea6473c0e31ab762140f49d4368b96d",
+   "file": "contracts/periphery/base/SelfPermit.sol",
+   "line": 21,
+   "has": "IERC20Permit(token).permit(msg.sender, address(this), value, deadline, v, r, s);",
+   "says": "selfPermit forwards to the token contract named by the caller"
+  },
+  {
+   "id": "multicall-self",
+   "source": "0x888890188ea6473c0e31ab762140f49d4368b96d",
+   "file": "contracts/periphery/base/Multicall.sol",
+   "line": 14,
+   "has": "address(this).delegatecall(data[i])",
+   "says": "the only delegatecall is to this contract itself"
+  },
+  {
+   "id": "total-supply",
+   "call": "0x888890188ea6473c0e31ab762140f49d4368b96d",
+   "fn": "totalSupply()(uint256)",
+   "is": 1,
+   "says": "the contract has one position token at the block"
+  },
+  {
+   "id": "token-by-index",
+   "call": "0x888890188ea6473c0e31ab762140f49d4368b96d",
+   "fn": "tokenByIndex(uint256)(uint256)",
+   "args": [0],
+   "is": 1,
+   "says": "the one position token has id 1"
+  },
+  {
+   "id": "position-owner",
+   "call": "0x888890188ea6473c0e31ab762140f49d4368b96d",
+   "fn": "ownerOf(uint256)(address)",
+   "args": [1],
+   "is": "0x888888b9160Dc86bB7e40460F7c5DbAcECE50210",
+   "says": "token 1 is owned by 0x888888b9160Dc86bB7e40460F7c5DbAcECE50210"
+  },
+  {
+   "id": "owner-code",
+   "code": "0x888888b9160dc86bb7e40460f7c5dbacece50210",
+   "is": "empty",
+   "says": "the token owner has no code at the block"
+  },
+  {
+   "id": "owner-call",
+   "call": "0x888890188ea6473c0e31ab762140f49d4368b96d",
+   "fn": "owner()(address)",
+   "is": "0x888888b9160Dc86bB7e40460F7c5DbAcECE50210",
+   "says": "the stored admin owner is the same address as the token owner"
+  },
+  {
+   "id": "impl-slot",
+   "storage": "0x888890188ea6473c0e31ab762140f49d4368b96d",
+   "slot": "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc",
+   "is": 0,
+   "says": "the EIP-1967 implementation slot is empty: the address is not a proxy"
+  },
+  {
+   "id": "admin-slot",
+   "storage": "0x888890188ea6473c0e31ab762140f49d4368b96d",
+   "slot": "0xb53127684a568b3173ae13b9f8a6016e243e63b6e8ee1178d6a717850b5d6103",
+   "is": 0,
+   "says": "the EIP-1967 admin slot is empty: the address is not a proxy"
+  }
+ ]
+}
