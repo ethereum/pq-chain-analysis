@@ -1,0 +1,140 @@
+[
+ {
+  "id": "code",
+  "says": "the address holds the 13,057-byte SalesManager contract code",
+  "status": "ok",
+  "found": "contract, 13,057 bytes"
+ },
+ {
+  "id": "impl",
+  "says": "the code is a UUPS implementation contract",
+  "status": "ok",
+  "found": "contracts/implementations/SalesManager.sol lines 15-15: contract SalesManager is ISalesManager, PausableUpgradeable, UUPSUpgradeable {"
+ },
+ {
+  "id": "notproxy",
+  "says": "the EIP-1967 implementation slot is zero, so this address is not a proxy",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "uups",
+  "says": "the UUPS upgrade entry point is in the runtime code",
+  "status": "ok",
+  "found": "0x4f1ef286 present"
+ },
+ {
+  "id": "ecdsa",
+  "says": "each signature is recovered with a bare ecrecover",
+  "status": "ok",
+  "found": "contracts/implementations/libraries/SigRecovery.sol lines 45-45: recoveredAddress = ecrecover(hashOfMessage, v, r, s);"
+ },
+ {
+  "id": "role",
+  "says": "a signature counts only if the recovered address holds the back-end role",
+  "status": "ok",
+  "found": "contracts/implementations/SalesManager.sol lines 82-82: if (!AccessManager.hasRole(LibIMPT.IMPT_BACKEND_ROLE, recoveredAddress)) {"
+ },
+ {
+  "id": "purchase",
+  "says": "purchases call the signature check",
+  "status": "ok",
+  "found": "contracts/implementations/SalesManager.sol lines 184-184: _verifyPurchaseSignature(_authorisationParams);"
+ },
+ {
+  "id": "no1271",
+  "says": "the runtime code has no ERC-1271 selector",
+  "status": "ok",
+  "found": "absent in 13,057 bytes"
+ },
+ {
+  "id": "init",
+  "says": "the contract is set up by a public initializer",
+  "status": "ok",
+  "found": "contracts/implementations/SalesManager.sol lines 35-35: function initialize(ConstructorParams memory _params) public initializer {"
+ },
+ {
+  "id": "init-set",
+  "says": "the initializer sets the access manager from its parameter",
+  "status": "ok",
+  "found": "contracts/implementations/SalesManager.sol lines 51-51: AccessManager = _params.AccessManager;"
+ },
+ {
+  "id": "initflag",
+  "says": "the initializer flag is the first storage variable",
+  "status": "ok",
+  "found": "@openzeppelin/contracts-upgradeable/proxy/utils/Initializable.sol lines 63-63: uint8 private _initialized;"
+ },
+ {
+  "id": "initwrite",
+  "says": "the initializer sets that flag when it runs",
+  "status": "ok",
+  "found": "@openzeppelin/contracts-upgradeable/proxy/utils/Initializable.sol lines 90-90: _initialized = 1;"
+ },
+ {
+  "id": "slot0",
+  "says": "the initializer flag is zero: the contract was never initialized",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "am-zero",
+  "says": "the access manager is unset at the block",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000"
+ },
+ {
+  "id": "impt-zero",
+  "says": "the platform token address is unset at the block",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000"
+ },
+ {
+  "id": "usdc-zero",
+  "says": "the USDC address is unset at the block",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000"
+ },
+ {
+  "id": "weth-zero",
+  "says": "the WETH address is unset at the block",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000"
+ },
+ {
+  "id": "nft-zero",
+  "says": "the carbon credit NFT address is unset at the block",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000"
+ },
+ {
+  "id": "soul-zero",
+  "says": "the soulbound token address is unset at the block",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000"
+ },
+ {
+  "id": "treasury-zero",
+  "says": "the treasury address is unset at the block",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000"
+ },
+ {
+  "id": "eth-zero",
+  "says": "the contract holds no ETH at the block",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "purchase-reverts",
+  "says": "a purchase call on this address reverts at the block",
+  "status": "ok",
+  "found": "reverted (eth_call: {'message': 'execution reverted', 'data': '0x', 'code': 3})"
+ },
+ {
+  "id": "init-open",
+  "says": "the public initializer succeeds from an arbitrary caller at the block",
+  "status": "ok",
+  "found": "0x"
+ }
+]
