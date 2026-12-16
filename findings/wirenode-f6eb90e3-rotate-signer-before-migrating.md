@@ -154,7 +154,28 @@ sources:
   verdict: reported
   rating: LOW
   pattern: PQ-17
-reviews: []
+reviews:
+- who: r-f6eb90e3, the row's refuter
+  date: 2026-12-16
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection
+- who: reader-132, the reader who settled the row
+  date: 2026-12-16
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 're-rated: WireNode''s allowlist mint accepts a pass only when its signature recovers to the stored owner
+    (line 2429); no ERC-1271 path. transferOwnership replaces the owner (and voids every pass it issued), so it
+    breaks only if the owner migrates unprepared: a migration notice, PQ-17 INFORMATIONAL (was LOW). whitelistMint
+    has no on/off flag, so the signed path is open; nothing is minted, public mint is off, it holds 0 ETH. The refuter
+    agreed; no corrections.'
+- who: "reader-132"
+  date: 2026-12-16
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: isValidAccessMessage returns owner == ecrecover (WireNode.sol:2407,2429); transferOwnership (101-107) rotates; owner codeless, 16 txs; ids 1,2 exist, 0 minted"
+  claims: "9755e68ad2df5853b8cbbd286dba5b1ba4b948a26f577c3ec102d6cdf227d188"
 related: []
 ---
 
