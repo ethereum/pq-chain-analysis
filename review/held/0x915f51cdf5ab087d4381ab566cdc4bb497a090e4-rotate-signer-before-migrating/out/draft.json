@@ -1,0 +1,287 @@
+{
+ "verdict": "finding",
+ "pattern": "PQ-17",
+ "issue": "rotate-signer-before-migrating",
+ "severity": "INFORMATIONAL",
+ "impact": "liveness",
+ "evidence_level": "source",
+ "title": "Origamasks signed minting stops if its signer moves to real code",
+ "justification": {
+  "text": "Nothing breaks unless the signing account takes real code, and the owner can replace the key first.",
+  "checks": ["recover", "signer-compare", "ecdsa-empty", "ecdsa-revert", "setter", "onlyowner", "owner", "owner-nonce"]
+ },
+ "whose": null,
+ "action": {
+  "text": "Replace the signing key with setSignerAddress before that signer's account takes real code.",
+  "checks": ["setter", "onlyowner", "owner", "owner-code", "owner-nonce", "setter-reverts"]
+ },
+ "what": [
+  {
+   "text": "Origamasks sale mints need a signature from its stored signer key, which the owner can replace.",
+   "checks": ["recover", "signer-compare", "vip-sig", "buddy-sig", "wait-sig", "public-sig", "setter", "onlyowner", "owner", "owner-code", "owner-nonce"]
+  },
+  {
+   "text": "If that signer's account takes real code, signed mints fail until the owner replaces it; an EIP-7702 delegation keeps working.",
+   "checks": ["recover", "signer-compare", "ecdsa-empty", "ecdsa-revert", "signer", "signer-code", "signer-nonce", "setter", "owner"]
+  },
+  {
+   "text": "The sale is closed at this block; the owner can reopen it.",
+   "checks": ["state", "state-enum", "state-guard", "setstate", "owner", "owner-code", "owner-nonce", "mint-reverts"]
+  }
+ ],
+ "evidence": [
+  {
+   "text": "The [verified source](https://etherscan.io/address/0x915f51cdf5ab087d4381ab566cdc4bb497a090e4#code) recovers each mint signature with ECDSA and compares it to the stored signer.",
+   "checks": ["recover", "signer-compare", "vip-sig", "buddy-sig", "wait-sig", "public-sig"]
+  },
+  {
+   "text": "The [owner](https://etherscan.io/address/0x4fb7c9c32017c49cf598a6f9ade7038ef5f6d8dd) can replace the key with setSignerAddress and reopen the Closed sale with setSaleState.",
+   "checks": ["setter", "onlyowner", "owner", "owner-code", "owner-nonce", "state", "state-enum", "setstate", "state-guard"]
+  },
+  {
+   "text": "The [signer](https://etherscan.io/address/0x12367227acba32e16febb990a7a35e61c08664d5) has no code and has never sent a transaction; the contract has no ERC-1271 check.",
+   "checks": ["signer", "signer-code", "signer-nonce", "no-1271"]
+  }
+ ],
+ "mechanism": "verifySignature (src/Origamasks.sol, lines 370-382) rebuilds an Ethereum-signed message from msg.sender and the stage name, recovers it with OpenZeppelin ECDSA.recover (line 381) and compares the result with signerAddress (line 60, compared at line 375). The four sale mints VIPMint (line 147), buddyListMint (178), waitListMint (211) and publicMint (245) each call it behind isSaleState (lines 389-393). signerAddress is written by the constructor (line 118) and setSignerAddress (lines 848-851, onlyOwner); the owner is an EOA with nonce 509. Under EIP-8151 a recovery to an account with real code returns nothing, and OpenZeppelin turns that into revert(\"ECDSA: invalid signature\") (ECDSA.sol lines 152-155 and 27), so the signed mints revert. At block 26,438,999 saleState is 0 (Closed), so all four revert on the state check before the signature; the owner can reopen them with setSaleState (lines 398-401). There is no ERC-1271 branch.",
+ "ruled_out": [
+  "an ERC-1271 path for a signer with real code: verifySignature only returns ECDSA.recover (lines 370-382), and isValidSignature(bytes32,bytes) is absent from the runtime code.",
+  "the path closed for good: the sale is Closed at the block (saleState 0), but setSaleState is onlyOwner and the owner is an EOA with nonce 509; totalSupply 257 is below maxSupply 4,800, so the cap does not block a reopen; VIP cap 50 and publicMintPrice 0 are owner settings too.",
+  "a direct path for buyers on the same terms: reserve() and batchMints() mint without a signature but are onlyOwner, so no buyer can use them.",
+  "something failing with nobody migrating: the recovery forwards all gas, the study's scan records no fixed gas amount, and the dossier lists no replay of this contract.",
+  "another recovery site or a copy: the verified source has one .recover(, this address is not a proxy or a delegation, and the code family has one address.",
+  "the old note's lead that grantRole and revokeRole replace the signer: they manage roles only (DISMISS_ROLE), not signerAddress; signerAddress is written only by the constructor and setSignerAddress.",
+  "the key unset or already a contract: signerAddress() is 0x12367227acba32e16febb990a7a35e61c08664d5, an account with no code and nonce 0.",
+  "a relay gate that closes the path: isSaleState requires msg.sender == tx.origin (line 390), which a buyer's own transaction satisfies; under EIP-8141 an account with code sends its own frame transaction.",
+  "not in use: the contract has minted 257 tokens, and the live owner can reopen the sale; it is not an uninitialized implementation or a retired copy; the row's study data records no calls in the last 90 days."
+ ],
+ "questions": [],
+ "checks": [
+  {
+   "id": "recover",
+   "source": "0x915f51cdf5ab087d4381ab566cdc4bb497a090e4",
+   "file": "src/Origamasks.sol",
+   "line": 381,
+   "has": ").recover(signature_);",
+   "says": "the mint signature is recovered with ECDSA, with no ERC-1271 branch"
+  },
+  {
+   "id": "signer-compare",
+   "source": "0x915f51cdf5ab087d4381ab566cdc4bb497a090e4",
+   "file": "src/Origamasks.sol",
+   "lines": [375, 381],
+   "has": "signerAddress ==",
+   "says": "the recovered address must equal the stored signerAddress"
+  },
+  {
+   "id": "vip-sig",
+   "source": "0x915f51cdf5ab087d4381ab566cdc4bb497a090e4",
+   "file": "src/Origamasks.sol",
+   "line": 147,
+   "has": "verifySignature(signature_, \"VIP\")",
+   "says": "the VIP mint needs the stored signer's signature"
+  },
+  {
+   "id": "buddy-sig",
+   "source": "0x915f51cdf5ab087d4381ab566cdc4bb497a090e4",
+   "file": "src/Origamasks.sol",
+   "line": 178,
+   "has": "verifySignature(signature_, \"BuddyList\")",
+   "says": "the buddy-list mint needs the stored signer's signature"
+  },
+  {
+   "id": "wait-sig",
+   "source": "0x915f51cdf5ab087d4381ab566cdc4bb497a090e4",
+   "file": "src/Origamasks.sol",
+   "line": 211,
+   "has": "verifySignature(signature_, \"WaitList\")",
+   "says": "the wait-list mint needs the stored signer's signature"
+  },
+  {
+   "id": "public-sig",
+   "source": "0x915f51cdf5ab087d4381ab566cdc4bb497a090e4",
+   "file": "src/Origamasks.sol",
+   "line": 245,
+   "has": "verifySignature(signature_, \"Public\")",
+   "says": "the public mint needs the stored signer's signature"
+  },
+  {
+   "id": "setter",
+   "source": "0x915f51cdf5ab087d4381ab566cdc4bb497a090e4",
+   "file": "src/Origamasks.sol",
+   "lines": [848, 851],
+   "has": "function setSignerAddress(address signerAddress_) public onlyOwner {",
+   "says": "the owner replaces the stored signer with setSignerAddress"
+  },
+  {
+   "id": "onlyowner",
+   "source": "0x915f51cdf5ab087d4381ab566cdc4bb497a090e4",
+   "file": "@openzeppelin/contracts/access/Ownable.sol",
+   "lines": [50, 52],
+   "has": "require(owner() == _msgSender(), \"Ownable: caller is not the owner\");",
+   "says": "onlyOwner compares the caller with the stored owner"
+  },
+  {
+   "id": "owner",
+   "call": "0x915f51cdf5ab087d4381ab566cdc4bb497a090e4",
+   "fn": "owner()(address)",
+   "is": "0x4fb7c9c32017c49cf598a6f9ade7038ef5f6d8dd",
+   "says": "the owner at the block"
+  },
+  {
+   "id": "owner-code",
+   "code": "0x4fb7c9c32017c49cf598a6f9ade7038ef5f6d8dd",
+   "is": "empty",
+   "says": "the owner is an account, not a contract"
+  },
+  {
+   "id": "owner-nonce",
+   "nonce": "0x4fb7c9c32017c49cf598a6f9ade7038ef5f6d8dd",
+   "min": 1,
+   "says": "the owner key has sent transactions, so it is live"
+  },
+  {
+   "id": "signer",
+   "call": "0x915f51cdf5ab087d4381ab566cdc4bb497a090e4",
+   "fn": "signerAddress()(address)",
+   "is": "0x12367227acba32e16febb990a7a35e61c08664d5",
+   "says": "the stored signer at the block"
+  },
+  {
+   "id": "signer-code",
+   "code": "0x12367227acba32e16febb990a7a35e61c08664d5",
+   "is": "empty",
+   "says": "the signer account has no code, so its signatures recover today"
+  },
+  {
+   "id": "signer-nonce",
+   "nonce": "0x12367227acba32e16febb990a7a35e61c08664d5",
+   "is": 0,
+   "says": "the signer key has never sent a transaction; it is presumed live"
+  },
+  {
+   "id": "setter-reverts",
+   "call": "0x915f51cdf5ab087d4381ab566cdc4bb497a090e4",
+   "fn": "setSignerAddress(address)",
+   "args": ["0x0000000000000000000000000000000000000001"],
+   "from": "0x12367227acba32e16febb990a7a35e61c08664d5",
+   "reverts_with": "Ownable: caller is not the owner",
+   "says": "the signer itself cannot rotate the key; only the owner can"
+  },
+  {
+   "id": "state",
+   "call": "0x915f51cdf5ab087d4381ab566cdc4bb497a090e4",
+   "fn": "saleState()(uint8)",
+   "is": 0,
+   "says": "the sale state at the block is 0"
+  },
+  {
+   "id": "state-enum",
+   "source": "0x915f51cdf5ab087d4381ab566cdc4bb497a090e4",
+   "file": "src/Origamasks.sol",
+   "lines": [62, 70],
+   "has": "Closed,",
+   "says": "Closed is the first sale state, value 0"
+  },
+  {
+   "id": "state-guard",
+   "source": "0x915f51cdf5ab087d4381ab566cdc4bb497a090e4",
+   "file": "src/Origamasks.sol",
+   "line": 391,
+   "has": "if (saleState != saleState_) revert InvalidSaleState();",
+   "says": "each signed mint needs its own sale state"
+  },
+  {
+   "id": "mint-reverts",
+   "call": "0x915f51cdf5ab087d4381ab566cdc4bb497a090e4",
+   "fn": "VIPMint(bytes,uint256)",
+   "args": ["0x", 1],
+   "from": "0x12367227acba32e16febb990a7a35e61c08664d5",
+   "reverts_with": "0x3482502f",
+   "says": "at the block a signed mint reverts on the sale state"
+  },
+  {
+   "id": "setstate",
+   "source": "0x915f51cdf5ab087d4381ab566cdc4bb497a090e4",
+   "file": "src/Origamasks.sol",
+   "lines": [398, 401],
+   "has": "function setSaleState(uint256 saleState_) external onlyOwner {",
+   "says": "the owner sets any sale state, so the signed stages can reopen"
+  },
+  {
+   "id": "ecdsa-empty",
+   "source": "0x915f51cdf5ab087d4381ab566cdc4bb497a090e4",
+   "file": "@openzeppelin/contracts/utils/cryptography/ECDSA.sol",
+   "lines": [152, 155],
+   "has": "if (signer == address(0))",
+   "says": "a recovery that yields no address becomes an error"
+  },
+  {
+   "id": "ecdsa-revert",
+   "source": "0x915f51cdf5ab087d4381ab566cdc4bb497a090e4",
+   "file": "@openzeppelin/contracts/utils/cryptography/ECDSA.sol",
+   "line": 27,
+   "has": "revert(\"ECDSA: invalid signature\");",
+   "says": "that error reverts the mint"
+  },
+  {
+   "id": "no-1271",
+   "selector": "0x915f51cdf5ab087d4381ab566cdc4bb497a090e4",
+   "fn": "isValidSignature(bytes32,bytes)",
+   "absent": true,
+   "says": "the contract has no ERC-1271 check for a signer with real code"
+  },
+  {
+   "id": "supply",
+   "call": "0x915f51cdf5ab087d4381ab566cdc4bb497a090e4",
+   "fn": "totalSupply()(uint256)",
+   "is": 257,
+   "says": "the tokens minted at the block"
+  },
+  {
+   "id": "max-supply",
+   "call": "0x915f51cdf5ab087d4381ab566cdc4bb497a090e4",
+   "fn": "maxSupply()(uint256)",
+   "is": 4800,
+   "says": "the sale cap at the block"
+  },
+  {
+   "id": "vip-supply",
+   "call": "0x915f51cdf5ab087d4381ab566cdc4bb497a090e4",
+   "fn": "vipSupply()(uint256)",
+   "is": 50,
+   "says": "the VIP cap at the block, below the minted supply"
+  },
+  {
+   "id": "public-price",
+   "call": "0x915f51cdf5ab087d4381ab566cdc4bb497a090e4",
+   "fn": "publicMintPrice()(uint256)",
+   "is": 0,
+   "says": "the public mint price is unset at the block"
+  },
+  {
+   "id": "reserve-nosig",
+   "source": "0x915f51cdf5ab087d4381ab566cdc4bb497a090e4",
+   "file": "src/Origamasks.sol",
+   "lines": [265, 268],
+   "has": "external onlyOwner isSaleState(SaleState.Reserve)",
+   "says": "reserve mints without a signature, only for the owner in Reserve"
+  },
+  {
+   "id": "airdrop-nosig",
+   "source": "0x915f51cdf5ab087d4381ab566cdc4bb497a090e4",
+   "file": "src/Origamasks.sol",
+   "lines": [346, 350],
+   "has": "external onlyOwner nonReentrant isSaleState(SaleState.Finished)",
+   "says": "batchMints mints without a signature, only for the owner in Finished"
+  },
+  {
+   "id": "dismiss-role",
+   "source": "0x915f51cdf5ab087d4381ab566cdc4bb497a090e4",
+   "file": "src/Origamasks.sol",
+   "lines": [592, 594],
+   "has": "onlyRole(DISMISS_ROLE)",
+   "says": "the DISMISS role only controls dismissFromFieldTrip, not the signer"
+  }
+ ]
+}

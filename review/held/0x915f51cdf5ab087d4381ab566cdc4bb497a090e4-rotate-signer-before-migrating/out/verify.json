@@ -1,0 +1,11 @@
+{
+ "verdict": "accept",
+ "class": "",
+ "reason": "Every claim holds from the re-run checks at block 26,438,999: verifySignature (Origamasks.sol 370-382) recovers with ECDSA.recover (381) and compares with the stored signerAddress (60, 375); the four signed mints (147, 178, 211, 245) call it behind isSaleState (389-393). setSignerAddress (848-851) is onlyOwner behind owner 0x4fb7c9c3... (no code, live); signerAddress 0x12367227... has no code and nonce 0. saleState is 0 (Closed) but the owner can reopen with setSaleState (398-401); no ERC-1271 selector; recovery forwards all gas. Pattern PQ-17 migration notice INFORMATIONAL fits; no other finding for this address.",
+ "notes": [
+  "Header facts match; no duplicate; no cited transactions."
+ ],
+ "claims": "9d3bf2f272ba187bd466d3266fc02b0ba40629377c41a063135109aeb4d048b6",
+ "model": "another model, from --prepare",
+ "at": "2026-12-16T18:54:22Z"
+}

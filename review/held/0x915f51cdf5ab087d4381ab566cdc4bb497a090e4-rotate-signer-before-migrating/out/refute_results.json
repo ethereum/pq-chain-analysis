@@ -1,0 +1,212 @@
+[
+ {
+  "id": "code-contract",
+  "says": "the address runs 23,694 bytes of contract code, not a proxy or clone",
+  "status": "ok",
+  "found": "contract, 23,694 bytes"
+ },
+ {
+  "id": "supply-read",
+  "says": "the contract holds its own minted supply of 257 tokens at the block",
+  "status": "ok",
+  "found": "257"
+ },
+ {
+  "id": "owner-read",
+  "says": "owner() at the block is 0x4fb7c9c32017c49cf598a6f9ade7038ef5f6d8dd",
+  "status": "ok",
+  "found": "0x4fb7c9c32017c49cf598a6f9ade7038ef5f6d8dd"
+ },
+ {
+  "id": "owner-eoa",
+  "says": "the owner account has no code at the block, so it is an EOA",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "owner-nonce",
+  "says": "the owner key has sent transactions, so it is live",
+  "status": "ok",
+  "found": "509"
+ },
+ {
+  "id": "signer-read",
+  "says": "signerAddress() at the block is 0x12367227acba32e16febb990a7a35e61c08664d5",
+  "status": "ok",
+  "found": "0x12367227acba32e16febb990a7a35e61c08664d5"
+ },
+ {
+  "id": "signer-eoa",
+  "says": "the stored signer account has no code at the block",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "signer-nonce",
+  "says": "the signer account has never sent a transaction",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "state-read",
+  "says": "saleState() at the block is 0, the Closed state",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "state-enum",
+  "says": "Closed is the first value of the SaleState enum, so its value is 0",
+  "status": "ok",
+  "found": "src/Origamasks.sol lines 62-70: enum SaleState { Closed, VIP, BuddyList, WaitList, Public, Finished, Reserve }"
+ },
+ {
+  "id": "verify-src",
+  "says": "verifySignature compares the recovered address with signerAddress",
+  "status": "ok",
+  "found": "src/Origamasks.sol lines 375-381: signerAddress == keccak256( abi.encodePacked( \"\\x19Ethereum Signed Message:\\n32\", bytes32(abi.encodePacked(msg.sender, s"
+ },
+ {
+  "id": "recover-src",
+  "says": "the comparison uses ECDSA recover on the supplied signature",
+  "status": "ok",
+  "found": "src/Origamasks.sol lines 381-381: ).recover(signature_);"
+ },
+ {
+  "id": "ecdsa-empty",
+  "says": "an ecrecover that yields no address becomes an invalid signature error",
+  "status": "ok",
+  "found": "@openzeppelin/contracts/utils/cryptography/ECDSA.sol lines 152-155: address signer = ecrecover(hash, v, r, s); if (signer == address(0)) { return (address(0), RecoverError.InvalidSignature"
+ },
+ {
+  "id": "ecdsa-revert",
+  "says": "an invalid recovery reverts the mint call",
+  "status": "ok",
+  "found": "@openzeppelin/contracts/utils/cryptography/ECDSA.sol lines 27-27: revert(\"ECDSA: invalid signature\");"
+ },
+ {
+  "id": "vip-src",
+  "says": "VIPMint needs the stored signer's signature",
+  "status": "ok",
+  "found": "src/Origamasks.sol lines 147-147: if (!verifySignature(signature_, \"VIP\")) revert InvalidSignature();"
+ },
+ {
+  "id": "buddy-src",
+  "says": "buddyListMint needs the stored signer's signature",
+  "status": "ok",
+  "found": "src/Origamasks.sol lines 178-178: if (!verifySignature(signature_, \"BuddyList\"))"
+ },
+ {
+  "id": "wait-src",
+  "says": "waitListMint needs the stored signer's signature",
+  "status": "ok",
+  "found": "src/Origamasks.sol lines 211-211: if (!verifySignature(signature_, \"WaitList\")) revert InvalidSignature();"
+ },
+ {
+  "id": "public-src",
+  "says": "publicMint needs the stored signer's signature",
+  "status": "ok",
+  "found": "src/Origamasks.sol lines 245-245: if (!verifySignature(signature_, \"Public\")) revert InvalidSignature();"
+ },
+ {
+  "id": "reserve-src",
+  "says": "reserve is onlyOwner and needs no signature",
+  "status": "ok",
+  "found": "src/Origamasks.sol lines 265-268: function reserve(uint256[] memory tokenIds, address receiver_) external onlyOwner isSaleState(SaleState.Reserve)"
+ },
+ {
+  "id": "batch-src",
+  "says": "batchMints is onlyOwner and needs no signature",
+  "status": "ok",
+  "found": "src/Origamasks.sol lines 346-350: function batchMints(address[] memory tos_) external onlyOwner nonReentrant isSaleState(SaleState.Finished)"
+ },
+ {
+  "id": "setter-src",
+  "says": "setSignerAddress is onlyOwner and replaces the stored signer",
+  "status": "ok",
+  "found": "src/Origamasks.sol lines 848-851: function setSignerAddress(address signerAddress_) public onlyOwner { if (signerAddress_ == address(0)) revert ZeroAddres"
+ },
+ {
+  "id": "setstate-src",
+  "says": "setSaleState is onlyOwner and sets any sale state",
+  "status": "ok",
+  "found": "src/Origamasks.sol lines 398-401: function setSaleState(uint256 saleState_) external onlyOwner { saleState = SaleState(saleState_); emit SaleStateChanged("
+ },
+ {
+  "id": "state-guard",
+  "says": "each signed mint requires its matching sale state",
+  "status": "ok",
+  "found": "src/Origamasks.sol lines 391-391: if (saleState != saleState_) revert InvalidSaleState();"
+ },
+ {
+  "id": "onlyowner-src",
+  "says": "onlyOwner compares the caller with the stored owner",
+  "status": "ok",
+  "found": "@openzeppelin/contracts/access/Ownable.sol lines 50-52: function _checkOwner() internal view virtual { require(owner() == _msgSender(), \"Ownable: caller is not the owner\"); }"
+ },
+ {
+  "id": "signer-cannot-set",
+  "says": "the signer cannot call setSignerAddress; it reverts Ownable",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted: Ownable: caller is not the owner', 'data': '0x08c379a00000000000000000000000000000000000000000000000000000)"
+ },
+ {
+  "id": "owner-can-set",
+  "says": "setSignerAddress called by the owner succeeds at the block",
+  "status": "ok",
+  "found": "0x"
+ },
+ {
+  "id": "owner-can-reopen",
+  "says": "setSaleState(1) called by the owner succeeds, so the sale can reopen",
+  "status": "ok",
+  "found": "0x"
+ },
+ {
+  "id": "no-1271",
+  "says": "the ERC-1271 selector is absent from the runtime code",
+  "status": "ok",
+  "found": "0x1626ba7e absent"
+ },
+ {
+  "id": "sel-signer",
+  "says": "the runtime code carries the signerAddress selector",
+  "status": "ok",
+  "found": "0x5b7633d0 present"
+ },
+ {
+  "id": "sel-setter",
+  "says": "the runtime code carries the setSignerAddress selector",
+  "status": "ok",
+  "found": "0x046dc166 present"
+ },
+ {
+  "id": "sel-state",
+  "says": "the runtime code carries the setSaleState selector",
+  "status": "ok",
+  "found": "0x084c4088 present"
+ },
+ {
+  "id": "sel-sale",
+  "says": "the runtime code carries the saleState selector",
+  "status": "ok",
+  "found": "0x603f4d52 present"
+ },
+ {
+  "id": "eth-balance",
+  "says": "the contract's ETH balance at the block is 0",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "link-balance",
+  "says": "the contract's LINK balance at the block is 0",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "weth-balance",
+  "says": "the contract's WETH balance at the block is 0",
+  "status": "ok",
+  "found": "0"
+ }
+]
