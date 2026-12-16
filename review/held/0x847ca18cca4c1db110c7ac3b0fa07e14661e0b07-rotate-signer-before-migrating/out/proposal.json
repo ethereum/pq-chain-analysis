@@ -1,0 +1,186 @@
+{
+ "verdict": "not-affected",
+ "disproof": {
+  "text": "This address is the Dharma smart wallet version 9 implementation contract, not a wallet in use. Its stored user signing key (storage slot 0) is unset and its action nonce (slot 1) is 0, so no signed action has ever been accepted here. The initializer that sets a key reverts now that the address has code, so the address cannot be set up again; apart from actions validated by the code's signature checks, only the account recovery manager's recover can set a key, and a key set there would at most start an empty wallet at this address. The Dharma upgrade beacon 0x000000000026750c571ce882b17016557279adaa names version 17 (0xe8ae73226ec718b63dc30f41533a025ec07d8047), not this code, and the study's run table lists no proxy, delegatecall, clone or EIP-7702 account running it and no other copy. It holds no ETH and none of Dai, USDC, Sai, cSAI, cDAI, cUSDC, dDai or dUSDC, the tokens the code handles.",
+  "checks": [
+   "contract",
+   "source-name",
+   "version",
+   "key-zero",
+   "key-decl",
+   "nonce-zero",
+   "nonce-decl",
+   "init-reverts",
+   "init-guard",
+   "recover-guard",
+   "recover-sets-key",
+   "recover-reverts",
+   "manager-const",
+   "beacon-name",
+   "beacon-slot",
+   "beacon-version",
+   "eth-zero",
+   "dai-zero",
+   "usdc-zero",
+   "sai-zero",
+   "csai-zero",
+   "cdai-zero",
+   "cusdc-zero",
+   "ddai-zero",
+   "dusdc-zero"
+  ]
+ },
+ "questions": [],
+ "results": [
+  {
+   "id": "contract",
+   "says": "the address holds the 24,189-byte verified contract code",
+   "status": "ok",
+   "found": "contract, 24,189 bytes"
+  },
+  {
+   "id": "source-name",
+   "says": "the verified source declares the contract DharmaSmartWalletImplementationV9",
+   "status": "ok",
+   "found": "DharmaSmartWalletImplementationV9.sol lines 428-428: contract DharmaSmartWalletImplementationV9 is"
+  },
+  {
+   "id": "version",
+   "says": "the code reports smart wallet version 9",
+   "status": "ok",
+   "found": "9"
+  },
+  {
+   "id": "key-zero",
+   "says": "the stored user signing key in slot 0 is unset",
+   "status": "ok",
+   "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+  },
+  {
+   "id": "key-decl",
+   "says": "the user signing key is the state variable in storage slot 0",
+   "status": "ok",
+   "found": "DharmaSmartWalletImplementationV9.sol lines 440-440: // The user signing key associated with this account is in storage slot 0."
+  },
+  {
+   "id": "nonce-zero",
+   "says": "the action nonce in slot 1 is 0: no signed action has ever been accepted here",
+   "status": "ok",
+   "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+  },
+  {
+   "id": "nonce-decl",
+   "says": "the action nonce is the state variable in storage slot 1",
+   "status": "ok",
+   "found": "DharmaSmartWalletImplementationV9.sol lines 444-444: // The nonce associated with this account is in storage slot 1. Every time a"
+  },
+  {
+   "id": "init-reverts",
+   "says": "initialize reverts now that the address has code, so it can never set a key here",
+   "status": "ok",
+   "found": "reverted (eth_call: {'message': 'execution reverted', 'data': '0x', 'code': 3})"
+  },
+  {
+   "id": "init-guard",
+   "says": "initialize is only callable during contract creation",
+   "status": "ok",
+   "found": "DharmaSmartWalletImplementationV9.sol lines 554-554: assembly { if extcodesize(address) { revert(0, 0) } }"
+  },
+  {
+   "id": "recover-guard",
+   "says": "only the account recovery manager can call recover",
+   "status": "ok",
+   "found": "DharmaSmartWalletImplementationV9.sol lines 1343-1347: function recover(address newUserSigningKey) external { // Only the Account Recovery Manager contract may call this funct"
+  },
+  {
+   "id": "recover-sets-key",
+   "says": "recover sets a new user signing key",
+   "status": "ok",
+   "found": "DharmaSmartWalletImplementationV9.sol lines 1353-1353: _setUserSigningKey(newUserSigningKey);"
+  },
+  {
+   "id": "recover-reverts",
+   "says": "recover reverts for any caller other than the account recovery manager",
+   "status": "ok",
+   "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted: Only the account recovery manager may call this function.', 'data': '0x08c379a0000000000000000000000000000)"
+  },
+  {
+   "id": "manager-const",
+   "says": "the account recovery manager is the hard-coded address 0x0000000000DfEd903aD76996FC07BF89C0127B1E",
+   "status": "ok",
+   "found": "DharmaSmartWalletImplementationV9.sol lines 468-470: address internal constant _ACCOUNT_RECOVERY_MANAGER = address( 0x0000000000DfEd903aD76996FC07BF89C0127B1E );"
+  },
+  {
+   "id": "beacon-name",
+   "says": "the beacon's code names it DharmaUpgradeBeacon",
+   "status": "ok",
+   "found": "present in 110 bytes"
+  },
+  {
+   "id": "beacon-slot",
+   "says": "the Dharma upgrade beacon's slot 0 names implementation 0xe8ae73226ec718b63dc30f41533a025ec07d8047 at the block, not this address",
+   "status": "ok",
+   "found": "0x000000000000000000000000e8ae73226ec718b63dc30f41533a025ec07d8047"
+  },
+  {
+   "id": "beacon-version",
+   "says": "the implementation the beacon names reports version 17, not this version 9 code",
+   "status": "ok",
+   "found": "17"
+  },
+  {
+   "id": "eth-zero",
+   "says": "the address holds no ETH at the block",
+   "status": "ok",
+   "found": "0"
+  },
+  {
+   "id": "dai-zero",
+   "says": "the address holds no Dai",
+   "status": "ok",
+   "found": "0"
+  },
+  {
+   "id": "usdc-zero",
+   "says": "the address holds no USDC",
+   "status": "ok",
+   "found": "0"
+  },
+  {
+   "id": "sai-zero",
+   "says": "the address holds no Sai",
+   "status": "ok",
+   "found": "0"
+  },
+  {
+   "id": "csai-zero",
+   "says": "the address holds no cSAI",
+   "status": "ok",
+   "found": "0"
+  },
+  {
+   "id": "cdai-zero",
+   "says": "the address holds no cDAI",
+   "status": "ok",
+   "found": "0"
+  },
+  {
+   "id": "cusdc-zero",
+   "says": "the address holds no cUSDC",
+   "status": "ok",
+   "found": "0"
+  },
+  {
+   "id": "ddai-zero",
+   "says": "the address holds no dDai",
+   "status": "ok",
+   "found": "0"
+  },
+  {
+   "id": "dusdc-zero",
+   "says": "the address holds no dUSDC",
+   "status": "ok",
+   "found": "0"
+  }
+ ]
+}

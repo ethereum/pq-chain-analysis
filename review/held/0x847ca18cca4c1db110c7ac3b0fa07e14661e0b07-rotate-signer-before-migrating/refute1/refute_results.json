@@ -1,0 +1,158 @@
+[
+ {
+  "id": "code-size",
+  "says": "the address holds the 24,189-byte verified contract code",
+  "status": "ok",
+  "found": "contract, 24,189 bytes"
+ },
+ {
+  "id": "version",
+  "says": "the code reports smart wallet version 9",
+  "status": "ok",
+  "found": "9"
+ },
+ {
+  "id": "key-zero",
+  "says": "storage slot 0, the stored user signing key, is zero",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "nonce-zero",
+  "says": "storage slot 1, the action nonce, is zero",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "key-decl",
+  "says": "the source declares the user signing key in slot 0",
+  "status": "ok",
+  "found": "DharmaSmartWalletImplementationV9.sol lines 440-440: // The user signing key associated with this account is in storage slot 0."
+ },
+ {
+  "id": "nonce-decl",
+  "says": "the source declares the action nonce in slot 1",
+  "status": "ok",
+  "found": "DharmaSmartWalletImplementationV9.sol lines 444-444: // The nonce associated with this account is in storage slot 1. Every time a"
+ },
+ {
+  "id": "init-reverts",
+  "says": "initialize reverts now that the address has code",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted', 'data': '0x'})"
+ },
+ {
+  "id": "init-guard",
+  "says": "initialize is only callable during contract creation",
+  "status": "ok",
+  "found": "DharmaSmartWalletImplementationV9.sol lines 554-554: assembly { if extcodesize(address) { revert(0, 0) } }"
+ },
+ {
+  "id": "recover-reverts",
+  "says": "recover reverts for a caller other than the account recovery manager",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted: Only the account recovery manager may call this function.', 'data': '0x08c379a0000000000000000000000000000)"
+ },
+ {
+  "id": "recover-guard",
+  "says": "only the account recovery manager can call recover",
+  "status": "ok",
+  "found": "DharmaSmartWalletImplementationV9.sol lines 1343-1347: function recover(address newUserSigningKey) external { // Only the Account Recovery Manager contract may call this funct"
+ },
+ {
+  "id": "manager-const",
+  "says": "the account recovery manager is the hard-coded address 0x0000000000DfEd903aD76996FC07BF89C0127B1E",
+  "status": "ok",
+  "found": "DharmaSmartWalletImplementationV9.sol lines 468-470: address internal constant _ACCOUNT_RECOVERY_MANAGER = address( 0x0000000000DfEd903aD76996FC07BF89C0127B1E );"
+ },
+ {
+  "id": "recover-sets-key",
+  "says": "recover sets a new user signing key",
+  "status": "ok",
+  "found": "DharmaSmartWalletImplementationV9.sol lines 1353-1353: _setUserSigningKey(newUserSigningKey);"
+ },
+ {
+  "id": "beacon-slot",
+  "says": "the Dharma upgrade beacon names implementation 0xe8ae73226ec718b63dc30f41533a025ec07d8047, not this address",
+  "status": "ok",
+  "found": "0x000000000000000000000000e8ae73226ec718b63dc30f41533a025ec07d8047"
+ },
+ {
+  "id": "beacon-version",
+  "says": "the implementation the beacon names reports version 17, not this version 9 code",
+  "status": "ok",
+  "found": "17"
+ },
+ {
+  "id": "eth-zero",
+  "says": "the address holds no ETH at the block",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "dai-zero",
+  "says": "the address holds no Dai",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "usdc-zero",
+  "says": "the address holds no USDC",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "sai-zero",
+  "says": "the address holds no Sai",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "csai-zero",
+  "says": "the address holds no cSAI",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "cdai-zero",
+  "says": "the address holds no cDAI",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "cusdc-zero",
+  "says": "the address holds no cUSDC",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "ddai-zero",
+  "says": "the address holds no dDai",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "dusdc-zero",
+  "says": "the address holds no dUSDC",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "ecrecover-direct",
+  "says": "ECDSA.recover calls the ecrecover precompile directly",
+  "status": "ok",
+  "found": "DharmaSmartWalletImplementationV9.sol lines 381-381: return ecrecover(hash, v, r, s);"
+ },
+ {
+  "id": "sig-check",
+  "says": "_validateUserSignature validates the stored user signing key itself, by ecrecover or ERC-1271",
+  "status": "ok",
+  "found": "DharmaSmartWalletImplementationV9.sol lines 2575-2592: function _validateUserSignature( bytes32 messageHash, ActionType action, bytes memory arguments, address userSigningKey,"
+ },
+ {
+  "id": "setter",
+  "says": "setUserSigningKey validates signatures before setting the key",
+  "status": "ok",
+  "found": "DharmaSmartWalletImplementationV9.sol lines 1035-1052: function setUserSigningKey( address userSigningKey, uint256 minimumActionGas, bytes calldata userSignature, bytes callda"
+ }
+]
