@@ -33,8 +33,7 @@ checks:
   line: 101
   has: string.concat("Napier Yield Token ", tokenName, "@", _toDateString(maturity))
   says: the verified source builds the token's name from the Napier prefix
-  for:
-  - project
+  for: [project]
 - id: name
   call: '0xa754393650a7cce57a1025d370885a3d0eb7d88e'
   fn: name()(string)
@@ -181,6 +180,12 @@ reviews:
   by: ai-assisted
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim holds at block 26,438,999: permit recovers the holder's signature with the ecrecover precompile and requires it to equal the holder, guarded only by the signed deadline, with neither isValidSignature selector, no owner and no upgrade function in the verified code, while approve sets the caller's own allowance with no signature; the supply (18,980,745,490,620,110,899 wei, none at the zero address) is held two years past the 30 December 2024 maturity, which neither path checks. PQ-19 fits by the decision order (a signed shortcut beside a direct same-act call) and the holder loses only by moving its own account to real code, so migration-notice INFORMATIONAL is right. Nothing voids it: no other card covers this contract, the refuter's independent execution of a fresh permit past maturity and a direct approve matches the card, and the node answers matched every check."
+  claims: "b8da27e9d8c4ebdc3b172f7e2321dd35e6ab85dd046a6f523f626edd9742714f"
+- who: "skylenet:T-01a27c65-fe75-7002-b991-21a8a5b6612c, claude"
+  date: 2026-12-16
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Project napier-finance is named by the verified source and on-chain name 'Napier Yield Token'; permit's ecrecover/owner check, deadline-only guard and direct approve path all hold at the block."
   claims: "b8da27e9d8c4ebdc3b172f7e2321dd35e6ab85dd046a6f523f626edd9742714f"
 related: []
 ---
