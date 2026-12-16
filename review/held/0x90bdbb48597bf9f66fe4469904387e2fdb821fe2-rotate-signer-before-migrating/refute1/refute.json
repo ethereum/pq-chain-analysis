@@ -1,0 +1,94 @@
+{
+ "parts": [
+  {
+   "part": "disproof",
+   "holds": true,
+   "why": "Re-read Heart.sol, Initializable.sol, ECDSA.sol and the chain at block 26,438,999: the constructor carries the initializer modifier (line 198) and slot 0 is 0x1, so initialize reverts as already initialized; owner(), heartGarden() and the stored signer at slot 0x7a are zero; isValidSignature (lines 709-712) returns the magic value only when the ECDSA recovery equals signer, and ECDSA.recover reverts on a zero recovery; the only signer writes are in keeper-only bondAssetBySig (lines 590 and 607), which sets signer to the contributor for the call and clears it before returning, while setHeartConfigParam writes tradeSlippage and minAmounts only; the controller's Heart proxy 0x51e6775b7be2ea1d20ca02cfeeb04453366e72c8 runs a different implementation 0xb0d57b1ee0c852092e7c2dcae4dbb108262776a9 at the block and the study's runs table lists no proxy, copy, delegate or 7702 account running this code; the address holds 0 ETH and 0 BABL/WETH/DAI. No stored signer key exists here and nothing can set one persistently, so the removal is correct.",
+   "checks": [
+    "code-heart",
+    "slot0",
+    "init-reverts",
+    "owner-zero",
+    "heartgarden-zero",
+    "signer-zero",
+    "sig-invalid",
+    "eth-zero",
+    "babl-zero",
+    "weth-zero",
+    "dai-zero",
+    "source-ctor",
+    "source-init-flag",
+    "source-init-require",
+    "source-isvalid",
+    "source-ecdsa-zero",
+    "source-signer-set",
+    "source-signer-clear",
+    "source-keeper",
+    "source-setconfig",
+    "controller-heart",
+    "proxy-impl",
+    "proxy-impl-then",
+    "controller-immutable"
+   ]
+  }
+ ],
+ "attempts": {
+  "recoveries-seen": {
+   "result": "does-not-apply",
+   "note": "The dossier's scan and use are empty: no traces, recovered signers or replays are listed for this address, and the row records 0 transactions in the 90 days to the block; there is no record of a real recovery by this address."
+  },
+  "unnamed-call": {
+   "result": "does-not-apply",
+   "note": "The dossier has no scan.codes; verified Heart.sol has a single recovery site, ECDSA.recover inside isValidSignature (lines 709-712), a named call to the ecrecover precompile, and the runtime bytecode disassembles with no DELEGATECALL, so there is no unnamed recovery target or delegate-call.",
+   "checks": ["source-isvalid"]
+  },
+  "other-contract": {
+   "result": "tried-holds",
+   "note": "No dependent is listed for this address and the controller's live Heart proxy 0x51e6775b7be2ea1d20ca02cfeeb04453366e72c8 points to a different implementation 0xb0d57b1ee0c852092e7c2dcae4dbb108262776a9 at the block; even if another contract called isValidSignature here, signer slot 0x7a is zero and a valid signature returns no magic value.",
+   "checks": ["signer-zero", "sig-invalid", "proxy-impl"]
+  },
+  "proxies": {
+   "result": "tried-holds",
+   "note": "The dossier's scan.implementation_of is empty and the study's runs.tsv row for this address has proxies_here 0, copies_direct 0, copies_same_deployer 0, run_by_proxy 0, run_by_delegate 0 and run_by_7702 0; the controller's Heart proxy points to 0xb0d57b1ee0c852092e7c2dcae4dbb108262776a9 at the block.",
+   "checks": ["proxy-impl", "controller-heart"]
+  },
+  "disproof-read": {
+   "result": "tried-holds",
+   "note": "Re-ran every deciding read at the pinned block 26,438,999: slot 0 = 0x1, initialize reverts as already initialized, owner() and heartGarden() are 0, signer slot 0x7a is 0, isValidSignature returns 0x00000000 for a valid signature, the Heart proxy implementation is 0xb0d57b1ee0c852092e7c2dcae4dbb108262776a9 and ETH balance is 0; each read says what the author says.",
+   "checks": ["slot0", "init-reverts", "owner-zero", "heartgarden-zero", "signer-zero", "sig-invalid", "proxy-impl", "eth-zero"]
+  },
+  "reopened": {
+   "result": "tried-holds",
+   "note": "initialize is the only path to owner and reverts because the constructor set the initialized flag; signer is written only in keeper-only bondAssetBySig, which sets it to _contributor and clears it at line 607 before returning, and a revert reverts the write; setHeartConfigParam writes tradeSlippage and minAmounts only, so nobody can set signer persistently.",
+   "checks": ["slot0", "init-reverts", "owner-zero", "source-signer-set", "source-signer-clear", "source-keeper", "source-setconfig"]
+  }
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {"id": "code-heart", "code": "0x90bdbb48597bf9f66fe4469904387e2fdb821fe2", "is": "contract", "bytes": 24559, "says": "the address holds the 24,559-byte HeartV7 contract code at the block"},
+  {"id": "slot0", "storage": "0x90bdbb48597bf9f66fe4469904387e2fdb821fe2", "slot": "0x0", "is": "0x1", "says": "the Initializable flags in slot 0 hold initialized true and initializing false"},
+  {"id": "init-reverts", "call": "0x90bdbb48597bf9f66fe4469904387e2fdb821fe2", "fn": "initialize(uint256[])", "args": [[1000000000000000000]], "from": "0x0000000000000000000000000000000000000001", "reverts_with": "Initializable: contract is already initialized", "says": "initialize reverts as already initialized, so owner and settings cannot be set here"},
+  {"id": "owner-zero", "call": "0x90bdbb48597bf9f66fe4469904387e2fdb821fe2", "fn": "owner()(address)", "is": "0x0000000000000000000000000000000000000000", "says": "owner() is the zero address at the block"},
+  {"id": "heartgarden-zero", "call": "0x90bdbb48597bf9f66fe4469904387e2fdb821fe2", "fn": "heartGarden()(address)", "is": "0x0000000000000000000000000000000000000000", "says": "heartGarden() is the zero address at the block"},
+  {"id": "signer-zero", "storage": "0x90bdbb48597bf9f66fe4469904387e2fdb821fe2", "slot": "0x7a", "is": "0x0", "says": "the private EIP-1271 signer slot 0x7a is zero at the block"},
+  {"id": "sig-invalid", "call": "0x90bdbb48597bf9f66fe4469904387e2fdb821fe2", "fn": "isValidSignature(bytes32,bytes)(bytes4)", "args": ["0x0000000000000000000000000000000000000000000000000000000000000001", "0x6673ffad2147741f04772b6f921f0ba6af0c1e77fc439e65c36dedf4092e88984c1a971652e0ada880120ef8025e709fff2080c4a39aae068d12eed009b68c891c"], "is": "0x00000000", "says": "a valid ECDSA signature from another address returns no magic value because signer is zero"},
+  {"id": "eth-zero", "call": "0xcA11bde05977b3631167028862bE2a173976CA11", "fn": "getEthBalance(address)(uint256)", "args": ["0x90bdbb48597bf9f66fe4469904387e2fdb821fe2"], "is": 0, "says": "the address holds 0 ETH at the block"},
+  {"id": "babl-zero", "call": "0xF4Dc48D260C93ad6a96c5Ce563E70CA578987c74", "fn": "balanceOf(address)(uint256)", "args": ["0x90bdbb48597bf9f66fe4469904387e2fdb821fe2"], "is": 0, "says": "the address holds 0 BABL at the block"},
+  {"id": "weth-zero", "call": "0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2", "fn": "balanceOf(address)(uint256)", "args": ["0x90bdbb48597bf9f66fe4469904387e2fdb821fe2"], "is": 0, "says": "the address holds 0 WETH at the block"},
+  {"id": "dai-zero", "call": "0x6B175474E89094C44Da98b954EedeAC495271d0F", "fn": "balanceOf(address)(uint256)", "args": ["0x90bdbb48597bf9f66fe4469904387e2fdb821fe2"], "is": 0, "says": "the address holds 0 DAI at the block"},
+  {"id": "source-ctor", "source": "0x90bdbb48597bf9f66fe4469904387e2fdb821fe2", "file": "contracts/Heart.sol", "line": 198, "has": "constructor(IBabController _controller, IGovernor _governor) initializer {", "says": "the constructor carries the one-time initializer modifier"},
+  {"id": "source-init-flag", "source": "0x90bdbb48597bf9f66fe4469904387e2fdb821fe2", "file": "@openzeppelin/contracts-upgradeable/proxy/Initializable.sol", "line": 41, "has": "_initialized = true;", "says": "the initializer modifier sets the initialized flag when it runs in the constructor"},
+  {"id": "source-init-require", "source": "0x90bdbb48597bf9f66fe4469904387e2fdb821fe2", "file": "@openzeppelin/contracts-upgradeable/proxy/Initializable.sol", "line": 36, "has": "require(_initializing || _isConstructor() || !_initialized, \"Initializable: contract is already initialized\");", "says": "once the flag is set, the initializer modifier reverts outside the constructor"},
+  {"id": "source-isvalid", "source": "0x90bdbb48597bf9f66fe4469904387e2fdb821fe2", "file": "contracts/Heart.sol", "lines": [709, 712], "has": "return recovered == signer && recovered != address(0) ? this.isValidSignature.selector : bytes4(0);", "says": "isValidSignature returns the magic value only when the ECDSA recovery equals the stored signer"},
+  {"id": "source-ecdsa-zero", "source": "0x90bdbb48597bf9f66fe4469904387e2fdb821fe2", "file": "@openzeppelin/contracts/cryptography/ECDSA.sol", "line": 68, "has": "require(signer != address(0), \"ECDSA: invalid signature\");", "says": "a recovery of the zero address reverts, so a zero signer can never match"},
+  {"id": "source-signer-set", "source": "0x90bdbb48597bf9f66fe4469904387e2fdb821fe2", "file": "contracts/Heart.sol", "line": 590, "has": "signer = _contributor;", "says": "bondAssetBySig sets signer to the contributor before calling the garden"},
+  {"id": "source-signer-clear", "source": "0x90bdbb48597bf9f66fe4469904387e2fdb821fe2", "file": "contracts/Heart.sol", "line": 607, "has": "signer = address(0);", "says": "bondAssetBySig clears signer before it returns"},
+  {"id": "source-keeper", "source": "0x90bdbb48597bf9f66fe4469904387e2fdb821fe2", "file": "contracts/Heart.sol", "line": 566, "has": "_onlyKeeper();", "says": "bondAssetBySig is restricted to a keeper of the controller"},
+  {"id": "source-setconfig", "source": "0x90bdbb48597bf9f66fe4469904387e2fdb821fe2", "file": "contracts/Heart.sol", "lines": [400, 410], "has": "minAmounts[_addressParam] = _param;", "says": "setHeartConfigParam writes tradeSlippage and minAmounts, not signer"},
+  {"id": "controller-heart", "call": "0xd4a5b5fcb561daf3adf86f8477555b92fba43b5f", "fn": "heart()(address)", "is": "0x51e6775b7be2ea1d20ca02cfeeb04453366e72c8", "says": "the BabController's Heart is the proxy 0x51e6775b7be2ea1d20ca02cfeeb04453366e72c8"},
+  {"id": "proxy-impl", "storage": "0x51e6775b7be2ea1d20ca02cfeeb04453366e72c8", "slot": "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc", "is": "0x000000000000000000000000b0d57b1ee0c852092e7c2dcae4dbb108262776a9", "says": "the Heart proxy runs a different implementation at the block"},
+  {"id": "proxy-impl-then", "storage": "0x51e6775b7be2ea1d20ca02cfeeb04453366e72c8", "slot": "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc", "at": 15021969, "is": "0x00000000000000000000000090bdbb48597bf9f66fe4469904387e2fdb821fe2", "says": "the Heart proxy pointed to this address at block 15,021,969"},
+  {"id": "controller-immutable", "bytecode": "0x90bdbb48597bf9f66fe4469904387e2fdb821fe2", "has": "000000000000000000000000d4a5b5fcb561daf3adf86f8477555b92fba43b5f", "says": "the runtime code embeds the BabController address as an immutable"}
+ ]
+}

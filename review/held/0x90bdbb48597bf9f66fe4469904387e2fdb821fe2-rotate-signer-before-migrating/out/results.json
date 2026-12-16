@@ -1,0 +1,146 @@
+[
+ {
+  "id": "code",
+  "says": "the address holds the 24,559-byte HeartV7 contract code at the block",
+  "status": "ok",
+  "found": "contract, 24,559 bytes"
+ },
+ {
+  "id": "init-slot",
+  "says": "the Initializable flags in slot 0 hold _initialized true (set by the constructor) and _initializing false",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000001"
+ },
+ {
+  "id": "init-reverts",
+  "says": "initialize reverts as already initialized, so owner and the initial settings cannot be set here",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted: Initializable: contract is already initialized', 'data': '0x08c379a000000000000000000000000000000000000000)"
+ },
+ {
+  "id": "owner-zero",
+  "says": "owner() is the zero address at the block",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000"
+ },
+ {
+  "id": "heartgarden-zero",
+  "says": "heartGarden() is the zero address at the block",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000"
+ },
+ {
+  "id": "signer-zero",
+  "says": "the private EIP-1271 signer slot (0x7a, read by isValidSignature in the runtime code) is zero at the block",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "sig-invalid",
+  "says": "a valid ECDSA signature from another address returns no magic value because signer is zero",
+  "status": "ok",
+  "found": "0x00000000"
+ },
+ {
+  "id": "eth-zero",
+  "says": "the address holds 0 ETH at the block",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "babl-zero",
+  "says": "the address holds 0 BABL at the block",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "weth-zero",
+  "says": "the address holds 0 WETH at the block",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "dai-zero",
+  "says": "the address holds 0 DAI at the block",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "source-ctor",
+  "says": "the constructor carries the one-time initializer modifier",
+  "status": "ok",
+  "found": "contracts/Heart.sol lines 198-198: constructor(IBabController _controller, IGovernor _governor) initializer {"
+ },
+ {
+  "id": "source-init-flag",
+  "says": "the initializer modifier sets the initialized flag when it runs in the constructor",
+  "status": "ok",
+  "found": "@openzeppelin/contracts-upgradeable/proxy/Initializable.sol lines 41-41: _initialized = true;"
+ },
+ {
+  "id": "source-init-require",
+  "says": "once the flag is set, the initializer modifier reverts outside the constructor",
+  "status": "ok",
+  "found": "@openzeppelin/contracts-upgradeable/proxy/Initializable.sol lines 36-36: require(_initializing || _isConstructor() || !_initialized, \"Initializable: contract is already initialized\");"
+ },
+ {
+  "id": "source-isvalid",
+  "says": "isValidSignature returns the magic value only when the ECDSA recovery equals the stored signer",
+  "status": "ok",
+  "found": "contracts/Heart.sol lines 709-712: function isValidSignature(bytes32 _hash, bytes memory _signature) public view override returns (bytes4 magicValue) { add"
+ },
+ {
+  "id": "source-ecdsa-zero",
+  "says": "a recovery of the zero address reverts, so a zero signer can never match",
+  "status": "ok",
+  "found": "@openzeppelin/contracts/cryptography/ECDSA.sol lines 68-68: require(signer != address(0), \"ECDSA: invalid signature\");"
+ },
+ {
+  "id": "source-signer-set",
+  "says": "bondAssetBySig sets signer to the contributor before calling the garden",
+  "status": "ok",
+  "found": "contracts/Heart.sol lines 590-590: signer = _contributor;"
+ },
+ {
+  "id": "source-signer-clear",
+  "says": "bondAssetBySig clears signer before it returns",
+  "status": "ok",
+  "found": "contracts/Heart.sol lines 607-607: signer = address(0);"
+ },
+ {
+  "id": "source-keeper",
+  "says": "bondAssetBySig is restricted to a keeper of the controller",
+  "status": "ok",
+  "found": "contracts/Heart.sol lines 566-566: _onlyKeeper();"
+ },
+ {
+  "id": "source-setconfig",
+  "says": "setHeartConfigParam writes tradeSlippage and minAmounts, not signer",
+  "status": "ok",
+  "found": "contracts/Heart.sol lines 400-410: function setHeartConfigParam( uint8 _index, uint256 _param, address _addressParam ) external override { controller.onlyG"
+ },
+ {
+  "id": "controller-heart",
+  "says": "the BabController's Heart is the proxy 0x51e6775b7be2ea1d20ca02cfeeb04453366e72c8",
+  "status": "ok",
+  "found": "0x51e6775b7be2ea1d20ca02cfeeb04453366e72c8"
+ },
+ {
+  "id": "proxy-impl",
+  "says": "the Heart proxy runs a different implementation at the block",
+  "status": "ok",
+  "found": "0x000000000000000000000000b0d57b1ee0c852092e7c2dcae4dbb108262776a9"
+ },
+ {
+  "id": "proxy-impl-then",
+  "says": "the Heart proxy pointed to this address at block 15,021,969: it is a retired implementation",
+  "status": "ok",
+  "found": "0x00000000000000000000000090bdbb48597bf9f66fe4469904387e2fdb821fe2"
+ },
+ {
+  "id": "controller-immutable",
+  "says": "the runtime code embeds the BabController 0xd4a5b5fcb561daf3adf86f8477555b92fba43b5f as an immutable",
+  "status": "ok",
+  "found": "present in 24,559 bytes"
+ }
+]
