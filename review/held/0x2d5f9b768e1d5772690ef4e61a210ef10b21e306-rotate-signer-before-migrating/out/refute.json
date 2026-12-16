@@ -1,0 +1,276 @@
+{
+ "parts": [
+  {
+   "part": "disproof",
+   "holds": true,
+   "why": "All decisive reads re-run at block 26,438,999 agree: the address holds 23,729 bytes of AvsGovernance code, its OpenZeppelin initializer slot and EIP-1967 implementation slot are zero, avsName is empty, treasury and handler are zero, the operator limit and active operators are 0, getIsAllowlisted is false and the allowlistSigner storage word is zero, and it holds no ETH. initialize is open but starts only a fresh empty contract at an address with no proxy pointing at it and nothing relying on it; no role exists to set the signer or open the allowlist.",
+   "checks": [
+    "code",
+    "init-slot",
+    "impl-slot",
+    "name",
+    "treasury",
+    "handler",
+    "limit",
+    "active",
+    "allowlisted",
+    "signer-slot",
+    "eth",
+    "init-open"
+   ]
+  }
+ ],
+ "attempts": {
+  "recoveries-seen": {
+   "result": "does-not-apply",
+   "note": "The dossier's scan block is empty (no traces or replays), the row has 0 transactions in 90 days, and the only ECDSA recovery is inside _verifyAuthToken, which is skipped while getIsAllowlisted() is false and compares with a zero allowlistSigner; no real recovery can be attributed to this address.",
+   "checks": [
+    "allowlisted",
+    "signer-slot"
+   ]
+  },
+  "unnamed-call": {
+   "result": "tried-holds",
+   "note": "The only delegatecall is the fallback to the constant extension address 0xc434be4ef6763ac4678606c120e7610122297690 (AvsGovernanceExtension); its verified source has no ecrecover or recover call and its setters are role-gated, and the dossier's scan lists no unnamed call.",
+   "checks": [
+    "ext-in-code",
+    "src-recover"
+   ]
+  },
+  "other-contract": {
+   "result": "tried-holds",
+   "note": "No other contract checks a signature on this one's behalf: the code has no ERC-1271 selector, the only recovery is internal to _verifyAuthToken, and no proxy or dependent relies on this uninitialized implementation.",
+   "checks": [
+    "no-1271"
+   ]
+  },
+  "proxies": {
+   "result": "tried-holds",
+   "note": "The dossier's scan.implementation_of is empty, so no proxy in the study's table points at this address; the study's runs table gives proxies_here 0 and run_by_proxy 0 for this address in both its families, and the address's own EIP-1967 implementation slot is zero. The family's 3 delegate runners belong to the AvsGovernance BeaconProxy family whose implementation is the different address 0xc4c93ad215064c193511d292674639a3eb349d15; copies of the code exist at other addresses and belong to their own rows.",
+   "checks": [
+    "impl-slot"
+   ]
+  },
+  "disproof-read": {
+   "result": "tried-holds",
+   "note": "Every read the disproof rests on was re-run at block 26,438,999 and gives what the author states: code contract 23,729 bytes; initializer slot 0; implementation slot 0; avsName empty; treasury and handler zero; limit 0; active operators 0; getIsAllowlisted false; signer storage word 0; ETH 0; initialize succeeds from 0xdead.",
+   "checks": [
+    "code",
+    "init-slot",
+    "impl-slot",
+    "name",
+    "treasury",
+    "handler",
+    "limit",
+    "active",
+    "allowlisted",
+    "signer-slot",
+    "eth",
+    "init-open"
+   ]
+  },
+  "reopened": {
+   "result": "tried-holds",
+   "note": "initialize is open and succeeds from an arbitrary caller, but it only starts a fresh contract at an address that holds no ETH, has no proxy pointing at it and that nothing relies on; at the block no role exists, so setAllowlistSigner, setIsAllowlisted and grantRole all revert for an arbitrary caller. Initializing cannot revive the old deployment or expose anyone's funds.",
+   "checks": [
+    "init-open",
+    "set-signer-reverts",
+    "set-allowlisted-reverts",
+    "grant-role-reverts"
+   ]
+  }
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {
+   "id": "code",
+   "code": "0x2d5f9b768e1d5772690ef4e61a210ef10b21e306",
+   "is": "contract",
+   "bytes": 23729,
+   "says": "the address holds the 23,729-byte AvsGovernance code"
+  },
+  {
+   "id": "init-slot",
+   "storage": "0x2d5f9b768e1d5772690ef4e61a210ef10b21e306",
+   "slot": "0xf0c57e16840df040f15088dc2f81fe391c3923bec73e23a9662efc9c229c6a00",
+   "is": 0,
+   "says": "the OpenZeppelin initializer slot is zero, so initialize has never run at this address"
+  },
+  {
+   "id": "impl-slot",
+   "storage": "0x2d5f9b768e1d5772690ef4e61a210ef10b21e306",
+   "slot": "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc",
+   "is": 0,
+   "says": "the EIP-1967 implementation slot is zero, so this address is not a proxy"
+  },
+  {
+   "id": "limit",
+   "call": "0x2d5f9b768e1d5772690ef4e61a210ef10b21e306",
+   "fn": "getNumOfOperatorsLimit()(uint256)",
+   "is": 0,
+   "says": "getNumOfOperatorsLimit() is 0, not the 100 that initialize sets"
+  },
+  {
+   "id": "name",
+   "call": "0x2d5f9b768e1d5772690ef4e61a210ef10b21e306",
+   "fn": "avsName()(string)",
+   "is": "",
+   "says": "avsName() is empty, so initialize never set the name"
+  },
+  {
+   "id": "treasury",
+   "call": "0x2d5f9b768e1d5772690ef4e61a210ef10b21e306",
+   "fn": "avsTreasury()(address)",
+   "is": "0x0000000000000000000000000000000000000000",
+   "says": "avsTreasury() is the zero address"
+  },
+  {
+   "id": "handler",
+   "call": "0x2d5f9b768e1d5772690ef4e61a210ef10b21e306",
+   "fn": "getL1MessageHandler()(address)",
+   "is": "0x0000000000000000000000000000000000000000",
+   "says": "getL1MessageHandler() is the zero address"
+  },
+  {
+   "id": "active",
+   "call": "0x2d5f9b768e1d5772690ef4e61a210ef10b21e306",
+   "fn": "numOfActiveOperators()(uint256)",
+   "is": 0,
+   "says": "numOfActiveOperators() is 0"
+  },
+  {
+   "id": "allowlisted",
+   "call": "0x2d5f9b768e1d5772690ef4e61a210ef10b21e306",
+   "fn": "getIsAllowlisted()(bool)",
+   "is": false,
+   "says": "getIsAllowlisted() is false, so _verifyAuthToken skips the signature check"
+  },
+  {
+   "id": "signer-slot",
+   "storage": "0x2d5f9b768e1d5772690ef4e61a210ef10b21e306",
+   "slot": "0x3e2bfe19d7b287e1320a5adb4ca1cb62f90c30e328e073ba40443179d690e11f",
+   "is": 0,
+   "says": "the storage word holding isAllowlisted and allowlistSigner is zero"
+  },
+  {
+   "id": "eth",
+   "call": "0xca11bde05977b3631167028862be2a173976ca11",
+   "fn": "getEthBalance(address)(uint256)",
+   "args": [
+    "0x2d5f9b768e1d5772690ef4e61a210ef10b21e306"
+   ],
+   "is": 0,
+   "says": "the address holds no ETH at the block"
+  },
+  {
+   "id": "init-open",
+   "call": "0x2d5f9b768e1d5772690ef4e61a210ef10b21e306",
+   "data": "0xfab57b8f0000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000003000000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000050000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000000700000000000000000000000000000000000000000000000000000000000000080000000000000000000000000000000000000000000000000000000000000140000000000000000000000000000000000000000000000000000000000000000900000000000000000000000000000000000000000000000000000000000000047465737400000000000000000000000000000000000000000000000000000000",
+   "from": "0x000000000000000000000000000000000000dead",
+   "is": "0x",
+   "says": "initialize succeeds from an arbitrary caller at the block: the initializer is open"
+  },
+  {
+   "id": "src-init",
+   "source": "0x2d5f9b768e1d5772690ef4e61a210ef10b21e306",
+   "file": "lib/contracts/src/NetworkManagement/L1/AvsGovernance.sol",
+   "lines": [
+    82,
+    84
+   ],
+   "has": "function initialize(InitializationParams calldata _initializationParams) public virtual initializer {",
+   "says": "initialize is public and guarded by the initializer modifier"
+  },
+  {
+   "id": "src-signer",
+   "source": "0x2d5f9b768e1d5772690ef4e61a210ef10b21e306",
+   "file": "lib/contracts/src/NetworkManagement/L1/AvsGovernance.sol",
+   "line": 110,
+   "has": "_sd.allowlistSigner = _initializationParams.allowlistSigner;",
+   "says": "initialize sets the stored allowlist signer"
+  },
+  {
+   "id": "src-limit",
+   "source": "0x2d5f9b768e1d5772690ef4e61a210ef10b21e306",
+   "file": "lib/contracts/src/NetworkManagement/L1/AvsGovernance.sol",
+   "line": 113,
+   "has": "_sd.numOfOperatorsLimit = 100;",
+   "says": "initialize sets the operator limit to 100"
+  },
+  {
+   "id": "src-verify",
+   "source": "0x2d5f9b768e1d5772690ef4e61a210ef10b21e306",
+   "file": "lib/contracts/src/NetworkManagement/L1/AvsGovernance.sol",
+   "lines": [
+    541,
+    548
+   ],
+   "has": "if (!_authToken.verifyAuthTokenForAddress(address(this), msg.sender, _sd.allowlistSigner)) {",
+   "says": "the signature check compares the recovered address with the stored allowlistSigner inside if (_sd.isAllowlisted)"
+  },
+  {
+   "id": "src-recover",
+   "source": "0x2d5f9b768e1d5772690ef4e61a210ef10b21e306",
+   "file": "lib/contracts/src/NetworkManagement/Common/SignedAuthTokenLibrary.sol",
+   "line": 36,
+   "has": "return hash.toEthSignedMessageHash().recover(token);",
+   "says": "the auth token signer is recovered with ECDSA"
+  },
+  {
+   "id": "src-compare",
+   "source": "0x2d5f9b768e1d5772690ef4e61a210ef10b21e306",
+   "file": "lib/contracts/src/NetworkManagement/Common/SignedAuthTokenLibrary.sol",
+   "line": 28,
+   "has": "return getAddress(_avsGovernanceAddress, _address, _authToken) == _signer;",
+   "says": "the recovered address is compared with the stored signer"
+  },
+  {
+   "id": "set-signer-reverts",
+   "call": "0x2d5f9b768e1d5772690ef4e61a210ef10b21e306",
+   "fn": "setAllowlistSigner(address)",
+   "args": [
+    "0x000000000000000000000000000000000000dead"
+   ],
+   "from": "0x000000000000000000000000000000000000beef",
+   "reverts_with": "0xe2517d3f",
+   "says": "setAllowlistSigner reverts for an arbitrary caller: no role exists to set the signer"
+  },
+  {
+   "id": "set-allowlisted-reverts",
+   "call": "0x2d5f9b768e1d5772690ef4e61a210ef10b21e306",
+   "fn": "setIsAllowlisted(bool)",
+   "args": [
+    true
+   ],
+   "from": "0x000000000000000000000000000000000000beef",
+   "reverts_with": "0xe2517d3f",
+   "says": "setIsAllowlisted reverts for an arbitrary caller: no role can open the allowlist"
+  },
+  {
+   "id": "grant-role-reverts",
+   "call": "0x2d5f9b768e1d5772690ef4e61a210ef10b21e306",
+   "fn": "grantRole(bytes32,address)",
+   "args": [
+    "0x0000000000000000000000000000000000000000000000000000000000000000",
+    "0x000000000000000000000000000000000000beef"
+   ],
+   "from": "0x000000000000000000000000000000000000beef",
+   "reverts_with": "0xe2517d3f",
+   "says": "grantRole reverts for an arbitrary caller: no account holds a role admin"
+  },
+  {
+   "id": "no-1271",
+   "bytecode": "0x2d5f9b768e1d5772690ef4e61a210ef10b21e306",
+   "has": "1626ba7e",
+   "absent": true,
+   "says": "the ERC-1271 selector is absent from the code"
+  },
+  {
+   "id": "ext-in-code",
+   "bytecode": "0x2d5f9b768e1d5772690ef4e61a210ef10b21e306",
+   "has": "c434be4ef6763ac4678606c120e7610122297690",
+   "says": "the fallback delegatecall target is the constant extension address in the code"
+  }
+ ]
+}
