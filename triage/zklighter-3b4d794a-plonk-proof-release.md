@@ -1,0 +1,224 @@
+---
+id: zklighter-3b4d794a-plonk-proof-release
+format: 2
+title: Lighter exchange escrow pays withdrawals on forgeable BLS12-381 pairing proofs
+status: candidate
+severity: MEDIUM
+justification: A false batch proof credits withdrawals of what the escrow holds; the fix is a new proof system and an upgrade.
+category: classical-exposure
+pattern: PQ-7
+study:
+as_of: 2026-12-16
+block: 26641000
+contract:
+  address: "0x3b4d794a66304f130a4db8f2551b0070dfcf5ca7"
+  name: "ZkLighter"
+  project: lighter
+  label:
+  code: verified
+  code_url: https://etherscan.io/address/0x3b4d794a66304f130a4db8f2551b0070dfcf5ca7#code
+  proxy_of: "0xabe5f0ea56cb91a7f6e18fe6905520c7935c250a"
+  copies: 1
+  family:
+  upgradeable: "yes"
+  admin: "0x94da8a995d0d82ef0fe7e509c6d76c22603b6f67"
+value:
+  usd: 517420689
+  whose: users
+  basis: held
+activity:
+  txs_90d:
+  last:
+impact: funds-loss
+action: Move batch and exit proofs to a post-quantum proof system, then upgrade the verifiers through the gatekeeper.
+evidence_level: source
+checks:
+- id: project
+  source: '0xabe5f0ea56cb91a7f6e18fe6905520c7935c250a'
+  file: ZkLighter.sol
+  line: 17
+  has: /// @author zkLighter Team
+  says: the implementation's verified source names the zkLighter team
+  for: [project]
+- id: target
+  call: '0x3b4d794a66304f130a4db8f2551b0070dfcf5ca7'
+  fn: getTarget()(address)
+  is: '0xabe5f0ea56cb91a7f6e18fe6905520c7935c250a'
+  says: the proxy runs implementation 0xabe5f0ea
+  for: [notes]
+- id: verify-src
+  source: '0xabe5f0ea56cb91a7f6e18fe6905520c7935c250a'
+  file: ZkLighter.sol
+  line: 396
+  has: bool success = verifier.Verify(proof, inputs);
+  says: verifyBatch accepts a batch's new state on the stored verifier's answer
+  for: [what, evidence-1]
+- id: verify-validator
+  source: '0xabe5f0ea56cb91a7f6e18fe6905520c7935c250a'
+  file: ZkLighter.sol
+  line: 384
+  has: _requireActiveValidator();
+  says: only an active validator may call verifyBatch
+  for: [what, notes]
+- id: execute-credit
+  source: '0xabe5f0ea56cb91a7f6e18fe6905520c7935c250a'
+  file: ZkLighter.sol
+  line: 444
+  has: increaseBalanceToWithdraw(accountIndexToCredit, _tx.assetIndex, _tx.baseAmount);
+  says: an executed batch's withdrawals are credited to accounts' pending balances
+  for: [what, evidence-1]
+- id: pay
+  source: '0xabe5f0ea56cb91a7f6e18fe6905520c7935c250a'
+  file: ZkLighter.sol
+  line: 581
+  has: SafeERC20.safeTransfer(_token, _to, _amount);
+  says: a pending balance is paid out of the escrow's tokens
+  for: [what, evidence-1]
+- id: deposit
+  source: '0xabe5f0ea56cb91a7f6e18fe6905520c7935c250a'
+  file: AdditionalZkLighter.sol
+  line: 104
+  has: SafeERC20.safeTransferFrom(_token, msg.sender, address(this), totalAmount);
+  says: users' deposits are pulled into the escrow
+  for: [whose, what]
+- id: verifier-slot
+  storage: '0x3b4d794a66304f130a4db8f2551b0070dfcf5ca7'
+  slot: 4
+  is: '0x000000000000000000000000ac3ce44b6ff4e402858c99d5699ff63131572baa'
+  says: storage slot 4 holds the batch verifier 0xac3ce44b
+  for: [what, evidence-2]
+- id: verifier-target
+  call: '0xac3ce44b6ff4e402858c99d5699ff63131572baa'
+  fn: getTarget()(address)
+  is: '0xc3c3fcb808df22f817261d1f1e60250e0bf79b6c'
+  says: the batch verifier runs implementation 0xc3c3fcb8
+  for: [what, evidence-2]
+- id: verifier-curve
+  source: '0xc3c3fcb808df22f817261d1f1e60250e0bf79b6c'
+  file: ZkLighterVerifier.sol
+  line: 25
+  has: /// @dev gnark Plonk verifier over BLS12-381.
+  says: the batch verifier is a PLONK verifier over BLS12-381
+  for: [what, evidence-2, justification]
+- id: verifier-pairing
+  source: '0xc3c3fcb808df22f817261d1f1e60250e0bf79b6c'
+  file: ZkLighterVerifier.sol
+  line: 932
+  has: l_success := staticcall(gas(), BLS12_PAIR, mPtr, 0x300, mPtr, 0x20)
+  says: it ends in a BLS12-381 pairing check
+  for: [what, evidence-2]
+- id: desert-src
+  source: '0xabe5f0ea56cb91a7f6e18fe6905520c7935c250a'
+  file: ZkLighter.sol
+  line: 234
+  has: bool success = desertVerifier.Verify(proof, inputs);
+  says: the forced exit in desert mode also rests on a proof
+  for: [notes]
+- id: desert-slot
+  storage: '0x3b4d794a66304f130a4db8f2551b0070dfcf5ca7'
+  slot: 5
+  is: '0x0000000000000000000000008f9e35d7d6daee0b0abfe3d3a384f8db3071f68c'
+  says: storage slot 5 holds the desert verifier 0x8f9e35d7
+  for: [notes]
+- id: desert-pairing
+  source: '0x8f9e35d7d6daee0b0abfe3d3a384f8db3071f68c'
+  file: DesertVerifier.sol
+  line: 199
+  has: uint8 private constant BLS12_PAIR = 0x0f;
+  says: the desert verifier uses the BLS12-381 pairing precompile too
+  for: [notes]
+- id: desert-off
+  call: '0x3b4d794a66304f130a4db8f2551b0070dfcf5ca7'
+  fn: desertMode()(bool)
+  is: false
+  says: desert mode is not active
+  for: [notes]
+- id: verify-tx
+  tx: '0xb3ae25e4884bc0f06862305701758ef31b0996d705350abba346169cbf6deefa'
+  to: '0x3b4d794a66304f130a4db8f2551b0070dfcf5ca7'
+  ok: true
+  says: a validator verified a batch in the 1,000 blocks to the block
+  for: [what, notes]
+- id: validator
+  call: '0xa464da0b43f80ee3ffc4795cbbfc78472b5c81a1'
+  data: '0x40550a1c000000000000000000000000750bdb90ac72a78308d21eac78999bbae31cd63d'
+  is: '0x'
+  says: that transaction's sender is an active validator (the call returns without reverting)
+  for: [notes]
+- id: validator-key
+  code: '0x750bdb90ac72a78308d21eac78999bbae31cd63d'
+  is: empty
+  says: the validator is a key, not a contract
+  for: [notes]
+- id: usdc-held
+  call: '0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48'
+  fn: balanceOf(address)(uint256)
+  args: ['0x3b4d794a66304f130a4db8f2551b0070dfcf5ca7']
+  is: 484406589990127
+  says: USDC held by the escrow, in raw token units
+  for: [notes]
+- id: master
+  call: '0x3b4d794a66304f130a4db8f2551b0070dfcf5ca7'
+  fn: getMaster()(address)
+  is: '0x94da8a995d0d82ef0fe7e509c6d76c22603b6f67'
+  says: the proxy's master is the upgrade gatekeeper
+  for: [action, justification, notes]
+- id: gk-master
+  call: '0x94da8a995d0d82ef0fe7e509c6d76c22603b6f67'
+  fn: getMaster()(address)
+  is: '0x97a90ec950b6bcd9b190b566525b2bb92a2c03a2'
+  says: the gatekeeper's master is 0x97a90ec9
+  for: [action, justification, notes]
+- id: threshold
+  call: '0x97a90ec950b6bcd9b190b566525b2bb92a2c03a2'
+  fn: getThreshold()(uint256)
+  is: 3
+  says: that Safe needs 3 signatures
+  for: [justification, notes]
+- id: notice
+  call: '0x94da8a995d0d82ef0fe7e509c6d76c22603b6f67'
+  fn: approvedUpgradeNoticePeriod()(uint256)
+  is: 1814400
+  says: upgrades wait three weeks unless the council cuts the notice
+  for: [notes]
+sources:
+- who: "skylenet:T-01a27d94-5486-7730-b069-e2b069b5ca4b"
+  date: 2026-12-16
+  by: ai-assisted
+  verdict: reported
+reviews: []
+related:
+- zklighterverifier-ac3ce44b-plonk-bn254-verifier
+- contract-3b4d794a-blob-kzg-opening
+---
+
+## What happens
+
+This contract holds the collateral of Lighter's exchange. A validator posts each batch with a PLONK proof on the BLS12-381 pairing curve; once it passes, the batch's withdrawals are credited and paid from the escrow. Anyone who can forge such a proof and holds a validator key can withdraw what it holds.
+
+## Evidence
+
+- The [implementation](https://etherscan.io/address/0xabe5f0ea56cb91a7f6e18fe6905520c7935c250a#code) accepts a batch on its verifier's answer, credits its withdrawals and pays them out.
+- The batch [verifier](https://etherscan.io/address/0xc3c3fcb808df22f817261d1f1e60250e0bf79b6c#code) is a gnark PLONK verifier over BLS12-381.
+
+## Reviewer notes
+
+### Mechanism
+
+Proxy 0x3b4d794a runs ZkLighter 0xabe5f0ea. An active validator commits a batch, then verifyBatch checks its commitment with the verifier in slot 4 (proxy 0xac3ce44b, implementation 0xc3c3fcb8: gnark PLONK over BLS12-381, pairing precompile 0x0f). executeBatches credits the batch's withdraw logs to pending balances, which withdrawPendingBalance pays out. With a forged proof a batch can credit any account; the active validator 0x750bdb90, a key, verified a batch at the block. The forced exit (performDesert, after a priority request expires) checks a proof with the desert verifier 0x8f9e35d7, also PLONK over BLS12-381, so no exit avoids the pairing. Fix: an upgrade of the proxy and verifiers through gatekeeper 0x94da8a99, whose master is a 3-signature Safe, with a three-week notice the council can cut; a new proof system comes first: MEDIUM. The verifier card still describes a BN254 implementation read at an earlier block.
+
+### Checks
+
+- eth_getCode at block 26,641,000: 1,367 bytes
+- EIP-1967 implementation slot at block 26,641,000: 0xabe5f0ea56cb91a7f6e18fe6905520c7935c250a
+- EIP-1967 admin slot at block 26,641,000: 0x94da8a995d0d82ef0fe7e509c6d76c22603b6f67
+- Sourcify/Blockscout/Routescan for 0x3b4d794a66304f130a4db8f2551b0070dfcf5ca7: verified, name Proxy
+- Sourcify/Blockscout/Routescan for 0xabe5f0ea56cb91a7f6e18fe6905520c7935c250a: verified, name ZkLighter
+- value at block 26,641,000: 18,149.84 ETH + 9 priced tokens = $517,420,689
+- isActiveValidator (0x40550a1c) returns empty for a validator and reverts otherwise, as the blob card reads it.
+- Both verifiers' verified source was read: gnark PLONK over BLS12-381, calling precompiles 0x0c and 0x0f.
+
+### History
+
+- 2026-12-16: scaffolded by tools/new_finding.py at block 26641000.
+- 2026-12-16: judgment written for #3056; proposed MEDIUM, as the lead ruled for verifier setters in #2599.
