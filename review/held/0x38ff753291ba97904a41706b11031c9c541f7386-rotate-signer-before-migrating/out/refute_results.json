@@ -1,0 +1,80 @@
+[
+ {
+  "id": "no-1271",
+  "says": "the ERC-1271 selector is not in the runtime code",
+  "status": "ok",
+  "found": "absent in 21,788 bytes"
+ },
+ {
+  "id": "ecrecover-line",
+  "says": "the score signature is recovered with ecrecover",
+  "status": "ok",
+  "found": "contracts/Scorekeeper.sol lines 92-92: address signer = ecrecover(digest, v, r, s);"
+ },
+ {
+  "id": "match-line",
+  "says": "the recovered address must equal scoreSigner",
+  "status": "ok",
+  "found": "contracts/Scorekeeper.sol lines 94-95: require(signer == scoreSigner, \"InvalidSignature\"); require(signer != address(0), \"ECDSAInvalidSignature\");"
+ },
+ {
+  "id": "save-only-here",
+  "says": "saveScore is internal and called from recordHighScore after the checks",
+  "status": "ok",
+  "found": "contracts/Scorekeeper.sol lines 100-104: saveScore(record); } function saveScore(UserData memory record) internal virtual { scores[record.rollerId] = record;"
+ },
+ {
+  "id": "holder-line",
+  "says": "only the Roller's holder records its score",
+  "status": "ok",
+  "found": "contracts/RetroRollers.sol lines 347-347: require(ownerOf(record.rollerId) == msg.sender, \"NotOwner\");"
+ },
+ {
+  "id": "setter-line",
+  "says": "setScoreSignerAddress replaces the signer",
+  "status": "ok",
+  "found": "contracts/RetroRollers.sol lines 282-283: function setScoreSignerAddress(address _scoreSigner) external onlyOperator { scoreSigner = _scoreSigner;"
+ },
+ {
+  "id": "operator-line",
+  "says": "onlyOperator admits the owner",
+  "status": "ok",
+  "found": "contracts/RetroRollers.sol lines 86-86: if(!(hasRole(OPERATOR_ROLE, msg.sender)||owner()==msg.sender)) revert CallerIsNotOperator();"
+ },
+ {
+  "id": "owner",
+  "says": "the owner at the block",
+  "status": "ok",
+  "found": "0x053dd6e48a503275b9e6c16c272ee96bbd5aee6d"
+ },
+ {
+  "id": "owner-eoa",
+  "says": "the owner has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "owner-nonce",
+  "says": "the owner has sent transactions",
+  "status": "ok",
+  "found": "28"
+ },
+ {
+  "id": "signer-zero",
+  "says": "no score signer is set",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000"
+ },
+ {
+  "id": "rolltoken-zero",
+  "says": "no roll token is set",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000"
+ },
+ {
+  "id": "supply-zero",
+  "says": "no Roller exists",
+  "status": "ok",
+  "found": "0"
+ }
+]

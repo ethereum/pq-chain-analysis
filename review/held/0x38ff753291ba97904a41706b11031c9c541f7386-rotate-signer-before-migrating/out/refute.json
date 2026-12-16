@@ -1,0 +1,53 @@
+{
+ "cold_read": {
+  "what_is_wrong": "Recording a Roller high score needs an ECDSA signature from the stored score signer; if that signer's account takes real code, its signatures stop counting until the signer is replaced.",
+  "how_bad": "A notice (INFORMATIONAL): nothing breaks unless the signer migrates, and today no signer, roll token or Roller exists, so the feature is dormant.",
+  "whose_money": "None at stake: the contract holds $0 and a failed recording reverts the whole call, including the ROLL fee transfer.",
+  "what_can_the_team_do": "The owner or an operator sets a score signer with setScoreSignerAddress, and replaces it before that account moves to real code."
+ },
+ "parts": [
+  {"part": "what-1", "holds": true, "why": "RetroRollers.sol 346-348 requires ownerOf(rollerId)==msg.sender, then Scorekeeper.sol 92-95 recovers with ecrecover and requires signer == scoreSigner and non-zero; saveScore is only called at line 100", "checks": ["ecrecover-line", "match-line", "holder-line", "save-only-here"]},
+  {"part": "what-2", "holds": true, "why": "The only test is ecrecover equality (Scorekeeper.sol 92-94); no isValidSignature or code-size branch exists, so under EIP-8151 a signer with real code fails and a 7702-delegated one still recovers", "checks": ["match-line", "no-1271"]},
+  {"part": "what-3", "holds": true, "why": "scoreSigner, rollToken are zero and totalSupply is 0 at the block; owner is a live EOA (nonce 28) that passes onlyOperator and can call setScoreSignerAddress, setRollTokenAddress and ownerMint", "checks": ["signer-zero", "rolltoken-zero", "supply-zero", "owner", "owner-eoa", "owner-nonce", "setter-line", "operator-line"]},
+  {"part": "evidence-1", "holds": true, "why": "Scorekeeper.sol 92-95 as cited", "checks": ["ecrecover-line", "match-line"]},
+  {"part": "evidence-2", "holds": true, "why": "RetroRollers.sol 282-283 with onlyOperator (line 86: OPERATOR_ROLE or owner); scoreSigner is zero at the block", "checks": ["setter-line", "operator-line", "signer-zero"]},
+  {"part": "title", "holds": true, "why": "High-score recording stops if the score signer's account takes real code; that is the only effect", "checks": ["match-line"]},
+  {"part": "justification", "holds": true, "why": "Breaks only on signer migration; the live owner can set a new signer; none is set now", "checks": ["signer-zero", "owner", "owner-nonce", "setter-line"]},
+  {"part": "severity", "holds": true, "why": "Nothing fails with nobody migrating (no fixed gas on the ecrecover, no value held); a migration notice is INFORMATIONAL, and the card states the dormancy", "checks": ["match-line", "signer-zero"]},
+  {"part": "pattern", "holds": true, "why": "PQ-17: one stored, replaceable signing key checked by ecrecover", "checks": ["setter-line", "match-line"]},
+  {"part": "action", "holds": true, "why": "setScoreSignerAddress replaces the key; the owner (live EOA) can call it", "checks": ["setter-line", "operator-line", "owner", "owner-eoa", "owner-nonce"]},
+  {"part": "whose", "holds": true, "why": "The address holds nothing ($0) and recordHighScore moves only the caller's ROLL fee in a call that reverts as a whole on a bad signature; no one's funds are at stake", "checks": ["match-line"]}
+ ],
+ "attempts": {
+  "erc1271": {"result": "tried-holds", "note": "No isValidSignature or code-size branch in any source file; selector 1626ba7e is not in the runtime code", "checks": ["no-1271"]},
+  "unused-implementation": {"result": "does-not-apply", "note": "Not a proxy implementation: no proxy slots, no delegatecall per facts; it is the NFT contract itself with its own owner"},
+  "key-state": {"result": "tried-holds", "note": "The key is unset (zero) at the block, and the card says so in what-3 and the justification; the checked key is scoreSigner, the one the card names", "checks": ["signer-zero"]},
+  "setter": {"result": "tried-holds", "note": "setScoreSignerAddress writes scoreSigner under onlyOperator; owner is a live EOA with nonce 28", "checks": ["setter-line", "operator-line", "owner", "owner-eoa", "owner-nonce"]},
+  "path-closed": {"result": "tried-holds", "note": "Dormant, not closed: the live owner can set the signer and roll token and ownerMint Rollers; the card states the dormancy", "checks": ["owner", "owner-nonce", "setter-line", "supply-zero"]},
+  "direct-path": {"result": "tried-holds", "note": "saveScore is internal and called only from recordHighScore after the signature check; no unsigned path writes scores", "checks": ["save-only-here"]},
+  "rechecked-later": {"result": "does-not-apply", "note": "No signature is held by another party: no signer has ever been set and no Roller exists, and a signature is checked once at recording"},
+  "taken-back": {"result": "does-not-apply", "note": "Not a rated PQ-15 finding; it is a notice"},
+  "wrong-code": {"result": "tried-holds", "note": "The verified source names RetroRollers with Scorekeeper; the selectors read (scoreSigner, rollToken, totalSupply, owner) answer at this address", "checks": ["signer-zero", "rolltoken-zero"]},
+  "value-whose": {"result": "tried-holds", "note": "No copies; $0 held at this address per the dossier facts; nothing at stake", "checks": ["supply-zero"]},
+  "children": {"result": "does-not-apply", "note": "The ecrecover is in this contract's own code (Scorekeeper is inherited, not called); it deploys nothing"},
+  "gas": {"result": "does-not-apply", "note": "Not a gas finding; the ecrecover is a plain Solidity call forwarding all gas"},
+  "breaks-by-itself": {"result": "tried-holds", "note": "No fixed gas around ecrecover (Solidity builtin forwards all gas), no signer set; nothing fails under EIP-8151 with nobody migrating", "checks": ["ecrecover-line", "signer-zero"]}
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {"id": "no-1271", "bytecode": "0x38ff753291ba97904a41706b11031c9c541f7386", "has": "1626ba7e", "absent": true, "says": "the ERC-1271 selector is not in the runtime code"},
+  {"id": "ecrecover-line", "source": "0x38ff753291ba97904a41706b11031c9c541f7386", "file": "contracts/Scorekeeper.sol", "line": 92, "has": "address signer = ecrecover(digest, v, r, s);", "says": "the score signature is recovered with ecrecover"},
+  {"id": "match-line", "source": "0x38ff753291ba97904a41706b11031c9c541f7386", "file": "contracts/Scorekeeper.sol", "lines": [94, 95], "has": "require(signer == scoreSigner, \"InvalidSignature\");", "says": "the recovered address must equal scoreSigner"},
+  {"id": "save-only-here", "source": "0x38ff753291ba97904a41706b11031c9c541f7386", "file": "contracts/Scorekeeper.sol", "lines": [100, 104], "has": "function saveScore(UserData memory record) internal virtual {", "says": "saveScore is internal and called from recordHighScore after the checks"},
+  {"id": "holder-line", "source": "0x38ff753291ba97904a41706b11031c9c541f7386", "file": "contracts/RetroRollers.sol", "line": 347, "has": "require(ownerOf(record.rollerId) == msg.sender, \"NotOwner\");", "says": "only the Roller's holder records its score"},
+  {"id": "setter-line", "source": "0x38ff753291ba97904a41706b11031c9c541f7386", "file": "contracts/RetroRollers.sol", "lines": [282, 283], "has": "scoreSigner = _scoreSigner;", "says": "setScoreSignerAddress replaces the signer"},
+  {"id": "operator-line", "source": "0x38ff753291ba97904a41706b11031c9c541f7386", "file": "contracts/RetroRollers.sol", "line": 86, "has": "owner()==msg.sender", "says": "onlyOperator admits the owner"},
+  {"id": "owner", "call": "0x38ff753291ba97904a41706b11031c9c541f7386", "fn": "owner()(address)", "is": "0x053dd6e48a503275b9e6c16c272ee96bbd5aee6d", "says": "the owner at the block"},
+  {"id": "owner-eoa", "code": "0x053dd6e48a503275b9e6c16c272ee96bbd5aee6d", "is": "empty", "says": "the owner has no code"},
+  {"id": "owner-nonce", "nonce": "0x053dd6e48a503275b9e6c16c272ee96bbd5aee6d", "min": 28, "says": "the owner has sent transactions"},
+  {"id": "signer-zero", "call": "0x38ff753291ba97904a41706b11031c9c541f7386", "fn": "scoreSigner()(address)", "is": "0x0000000000000000000000000000000000000000", "says": "no score signer is set"},
+  {"id": "rolltoken-zero", "call": "0x38ff753291ba97904a41706b11031c9c541f7386", "fn": "rollToken()(address)", "is": "0x0000000000000000000000000000000000000000", "says": "no roll token is set"},
+  {"id": "supply-zero", "call": "0x38ff753291ba97904a41706b11031c9c541f7386", "fn": "totalSupply()(uint256)", "is": "0", "says": "no Roller exists"}
+ ]
+}

@@ -1,0 +1,50 @@
+[
+ {
+  "id": "permit",
+  "says": "the signed call recovers the signer with ecrecover",
+  "status": "ok",
+  "found": "Bettensor.sol lines 677-677: address sender = ecrecover(digest, v, r, s);"
+ },
+ {
+  "id": "guard",
+  "says": "the recovered address must be the owner, and the call then sets tradingActive and swapEnabled",
+  "status": "ok",
+  "found": "Bettensor.sol lines 678-681: require(sender == owner(), \"Invalid signature\"); tradingActive = true; swapEnabled = true;"
+ },
+ {
+  "id": "direct",
+  "says": "the owner sets the same two flags by a direct call",
+  "status": "ok",
+  "found": "Bettensor.sol lines 645-648: function enableTrading() external onlyOwner { tradingActive = true; swapEnabled = true; }"
+ },
+ {
+  "id": "swapset",
+  "says": "the owner sets swapEnabled directly",
+  "status": "ok",
+  "found": "Bettensor.sol lines 738-740: function updateSwapEnabled(bool enabled) external onlyOwner { swapEnabled = enabled; }"
+ },
+ {
+  "id": "owner",
+  "says": "the owner at the block",
+  "status": "ok",
+  "found": "0xa3e9ff68fa4991c37d49b3dbf3dc71bd8df806f5"
+ },
+ {
+  "id": "ownercode",
+  "says": "the owner account has no code at the block",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "trading",
+  "says": "trading is on at the block",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "swap",
+  "says": "swaps are on at the block",
+  "status": "ok",
+  "found": "True"
+ }
+]

@@ -1,0 +1,42 @@
+{
+ "verdict": "finding",
+ "pattern": "PQ-17",
+ "issue": "rotate-signer-before-migrating",
+ "severity": "INFORMATIONAL",
+ "impact": "liveness",
+ "evidence_level": "source",
+ "title": "Signed mints stop if this NFT's owner moves its account to real code",
+ "justification": {"text": "Nothing breaks unless the owner moves to real code, and the owner can hand ownership to a new key first.", "checks": ["signer", "setowner", "canset", "owner", "ownercode"]},
+ "whose": null,
+ "action": {"text": "Hand ownership to a new key with setOwner before moving the owner's account to real code.", "checks": ["setowner", "canset", "owner", "ownercode"]},
+ "what": [
+  {"text": "This NFT contract mints tokens on requests signed with ECDSA, and accepts only its owner as signer.", "checks": ["ecdsa", "verify", "signer"]},
+  {"text": "If the owner's account moves to real code, signed mints stop; an EIP-7702 delegation keeps working.", "checks": ["ecdsa", "signer", "ownercode"]},
+  {"text": "No token is set up for minting yet: a signed request for token 0 reverts.", "checks": ["next", "invalid"]}
+ ],
+ "evidence": [
+  {"text": "[mintWithSignature](https://etherscan.io/address/0x3816100e571cd145d82cfe3ff0e6f7af392e38b5#code) recovers the request's signer with ECDSA and accepts it only if it is the owner.", "checks": ["ecdsa", "verify", "signer"]},
+  {"text": "The [owner](https://etherscan.io/address/0x44988fd0c8d026afe4b1594e55dfa141a804bcc0), an account without code, can name a new owner with setOwner.", "checks": ["owner", "ownercode", "setowner", "canset"]}
+ ],
+ "mechanism": "mintWithSignature (AltNFT lines 69-118) requires quantity > 0 and a tokenId below nextTokenIdToMint (or type(uint256).max for the next id), then _processRequest calls verify: _recoverAddress recovers the EIP-712 request hash with the ECDSA library (no ERC-1271 branch), and success needs the uid unused and _canSignMintRequest(signer), which AltNFT overrides to signer == owner(). It then checks the validity window, a nonzero recipient, collects the price and, through verifyClaim, caps the receiver's balance at maxClaimableCount. No pause flag or role guards the path. setOwner (Ownable lines 38-43) is gated by _canSetOwner, msg.sender == owner(). At the block nextTokenIdToMint is 0 and maxClaimableCount(0) is 0, so a request for id 0 reverts 'invalid id' and a new-id request would fail the cap; anyone can call lazyMint (_canLazyMint returns true) to set up ids with a cap of 1, which reopens the signed path.",
+ "ruled_out": [
+  "ERC-1271 or a code-size branch for the owner: verify only compares the ECDSA-recovered address with owner() (SignatureMintERC1155 lines 29-30, AltNFT line 153).",
+  "a closed path: the contract is dormant (no ids set up) but not closed for good; lazyMint is open to anyone and the owner is a live account with no code (nonce 6).",
+  "a direct path for the same act: claim mints lazy-minted ids for free without a signature, but nothing lets the owner have a buyer mint on the owner's signed price, URI and royalty terms without signing, so this stays a stored-key notice.",
+  "value: the address holds 0 ETH and no priced tokens; whose money is at stake is not established, so whose is left empty."
+ ],
+ "questions": [],
+ "checks": [
+  {"id": "ecdsa", "source": "0x3816100e571cd145d82cfe3ff0e6f7af392e38b5", "file": "@thirdweb-dev/contracts/extension/SignatureMintERC1155.sol", "line": 54, "has": "return _hashTypedDataV4(keccak256(_encodeRequest(_req))).recover(_signature);", "says": "the mint request's signer is recovered with ECDSA"},
+  {"id": "verify", "source": "0x3816100e571cd145d82cfe3ff0e6f7af392e38b5", "file": "@thirdweb-dev/contracts/extension/SignatureMintERC1155.sol", "lines": [29, 30], "has": "success = !minted[_req.uid] && _canSignMintRequest(signer);", "says": "a request is accepted only when its recovered signer may sign mint requests"},
+  {"id": "signer", "source": "0x3816100e571cd145d82cfe3ff0e6f7af392e38b5", "file": "contracts/AltNFT.sol", "line": 153, "has": "return _signer == owner();", "says": "only the owner may sign mint requests"},
+  {"id": "setowner", "source": "0x3816100e571cd145d82cfe3ff0e6f7af392e38b5", "file": "@thirdweb-dev/contracts/extension/Ownable.sol", "lines": [38, 43], "has": "function setOwner(address _newOwner) external override {", "says": "setOwner installs a new owner when _canSetOwner allows it"},
+  {"id": "canset", "source": "0x3816100e571cd145d82cfe3ff0e6f7af392e38b5", "file": "@thirdweb-dev/contracts/base/ERC1155LazyMint.sol", "lines": [286, 288], "has": "return msg.sender == owner();", "says": "only the current owner can set a new owner"},
+  {"id": "owner", "call": "0x3816100e571cd145d82cfe3ff0e6f7af392e38b5", "fn": "owner()(address)", "is": "0x44988fd0c8d026afe4b1594e55dfa141a804bcc0", "says": "the owner, who signs mint requests, at the block"},
+  {"id": "ownercode", "code": "0x44988fd0c8d026afe4b1594e55dfa141a804bcc0", "is": "empty", "says": "the owner's account holds no code at the block"},
+  {"id": "ownernonce", "nonce": "0x44988fd0c8d026afe4b1594e55dfa141a804bcc0", "is": 6, "says": "the owner account has sent 6 transactions, a live key"},
+  {"id": "next", "call": "0x3816100e571cd145d82cfe3ff0e6f7af392e38b5", "fn": "nextTokenIdToMint()(uint256)", "is": "0", "says": "no token id has been set up for minting"},
+  {"id": "maxcount", "call": "0x3816100e571cd145d82cfe3ff0e6f7af392e38b5", "fn": "maxClaimableCount(uint256)(uint256)", "args": ["0"], "is": "0", "says": "token 0 has no claim cap set, so a new-id signed mint would fail verifyClaim"},
+  {"id": "invalid", "call": "0x3816100e571cd145d82cfe3ff0e6f7af392e38b5", "data": "0x98a6e993000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000001e000000000000000000000000044988fd0c8d026afe4b1594e55dfa141a804bcc00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000044988fd0c8d026afe4b1594e55dfa141a804bcc00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000018000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffffffffffffffffffffffffffffff000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000", "reverts_with": "invalid id", "says": "a signed mint request for token 0 reverts with invalid id before the signature is checked"}
+ ]
+}
