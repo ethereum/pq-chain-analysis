@@ -1,0 +1,128 @@
+[
+ {
+  "id": "ecdsa",
+  "says": "verifyTypedDataHash recovers the waitlist voucher signer with ECDSA",
+  "status": "ok",
+  "found": "contracts/Minter.sol lines 248-248: address signer = ECDSA.recover(digest, _signature);"
+ },
+ {
+  "id": "ecrecover",
+  "says": "ECDSA.recover calls the ecrecover precompile",
+  "status": "ok",
+  "found": "@openzeppelin/contracts/utils/cryptography/ECDSA.sol lines 152-152: address signer = ecrecover(hash, v, r, s);"
+ },
+ {
+  "id": "signerrole",
+  "says": "the recovered account must hold the stored signer role",
+  "status": "ok",
+  "found": "contracts/Minter.sol lines 250-250: return hasRole(SIGNER_ROLE, signer);"
+ },
+ {
+  "id": "private",
+  "says": "privateMint requires the waitlist voucher signature",
+  "status": "ok",
+  "found": "contracts/Minter.sol lines 159-159: require(verifyTypedDataHash(domainSeparator, _waitlist, _signature), \"bad sig\");"
+ },
+ {
+  "id": "private2",
+  "says": "privateMintERC20 uses the same waitlist voucher signature check",
+  "status": "ok",
+  "found": "contracts/Minter.sol lines 214-214: require(verifyTypedDataHash(domainSeparator, _waitlist, _signature), \"bad sig\");"
+ },
+ {
+  "id": "addsigner",
+  "says": "addSigner lets the admin grant the signer role to a new account",
+  "status": "ok",
+  "found": "contracts/Minter.sol lines 97-99: function addSigner(address _signer) external onlyRole(DEFAULT_ADMIN_ROLE) { _grantRole(SIGNER_ROLE, _signer); }"
+ },
+ {
+  "id": "setstage",
+  "says": "setStage lets the admin change the sale stage",
+  "status": "ok",
+  "found": "contracts/Minter.sol lines 126-129: function setStage(Stage _stage) public onlyRole(DEFAULT_ADMIN_ROLE) { stage = _stage; emit ChangeStage(_stage); }"
+ },
+ {
+  "id": "admin",
+  "says": "0x1c4feaca0468d2d1dc00472d14b2f93b68af4ad8 holds the admin role at the block",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "admincode",
+  "says": "the admin account has no code at the block",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "adminnonce",
+  "says": "the admin account has sent 101 transactions",
+  "status": "ok",
+  "found": "101"
+ },
+ {
+  "id": "signer",
+  "says": "0x9939e067aa953211962a9a48469951449e714b26 holds the signer role at the block",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "signercode",
+  "says": "the signer account has no code at the block",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "signernonce",
+  "says": "the signer account has never sent a transaction",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "stage",
+  "says": "the sale stage is CLOSED at the block",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "paused",
+  "says": "the contract is not paused at the block",
+  "status": "ok",
+  "found": "False"
+ },
+ {
+  "id": "erc20addr",
+  "says": "the ERC-20 token address is zero at the block",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000"
+ },
+ {
+  "id": "ethbal",
+  "says": "the contract holds no ETH at the block",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "tokensupply",
+  "says": "the token this minter mints has no supply at the block",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "noproxy",
+  "says": "the EIP-1967 implementation slot is empty, so this address is not a proxy",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "mintercode",
+  "says": "the address holds 12,227 bytes of contract code at the block",
+  "status": "ok",
+  "found": "contract, 12,227 bytes"
+ },
+ {
+  "id": "eip8151",
+  "says": "the EIP-8151 specification keeps recovering an EIP-7702 delegation indicator",
+  "status": "skip",
+  "found": "a written record, not re-run"
+ }
+]

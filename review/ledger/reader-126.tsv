@@ -300,3 +300,9 @@ at	key	who	step	outcome	detail
 2026-12-16T04:43:14Z	rotate-signer-before-migrating|0x2b9a1388694b9fb721df9ca7ab2e3caa0448b1f4	reader-126	file	re-rated	findings/investmentplatformchild-2b9a1388-rotate-signer-before-migrating.md
 2026-12-16T04:43:14Z	rotate-signer-before-migrating|0x2bf3a72ce029412f24145238f8cedfe5d46e0354	reader-126	file	re-rated	findings/collectibleds-2bf3a72c-rotate-signer-before-migrating.md
 2026-12-16T04:43:14Z	rotate-signer-before-migrating|0x2c47390b827708cfbb1f7460e8168925bfa8987d	reader-126	file	re-rated	findings/foxgame-2c47390b-rotate-signer-before-migrating.md
+2026-12-16T04:57:34Z	rotate-signer-before-migrating|0x2d16c3377e78f7df956d5d2eb297aca3ce28675b	reader-126	take		
+2026-12-16T04:57:34Z	rotate-signer-before-migrating|0x2d38968c159f86ccf44894e2889c86a3d09e8eb8	reader-126	take		
+2026-12-16T05:17:03Z	rotate-signer-before-migrating|0x2d16c3377e78f7df956d5d2eb297aca3ce28675b	a-2d16c337	author	finding	confirmed INFORMATIONAL PQ-17 as minter-2d16c337-rotate-signer-before-migrating
+2026-12-16T05:37:11Z	rotate-signer-before-migrating|0x2d16c3377e78f7df956d5d2eb297aca3ce28675b	r-2d16c337	refuter	agree	
+2026-12-16T05:39:00Z	rotate-signer-before-migrating|0x2d16c3377e78f7df956d5d2eb297aca3ce28675b	reader-126	reader	re-rated	Minter's private-mint waitlist check trusts an ECDSA key holding the signer role, and the live admin can add a signer and reopen the stage. The study filed the row LOW; a notice that breaks only when that key holder moves its own account to real code is INFORMATIONAL under PQ-17, and the refuter agreed on every part. The stage is closed at the block and the admin can reopen it, so the card states the dormancy. No correction to the draft.
+2026-12-16T05:45:04Z	rotate-signer-before-migrating|0x2d38968c159f86ccf44894e2889c86a3d09e8eb8	a-2d38968c	author	finding	confirmed INFORMATIONAL PQ-17 as sectokenclaim-2d38968c-rotate-signer-before-migrating

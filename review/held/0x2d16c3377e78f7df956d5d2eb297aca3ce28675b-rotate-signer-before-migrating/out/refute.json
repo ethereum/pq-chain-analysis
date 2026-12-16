@@ -1,0 +1,347 @@
+{
+  "cold_read": {
+    "what_is_wrong": "Private minting checks a waitlist voucher's ECDSA signer against the contract's stored signer role; a signer account that takes real code would make vouchers it signed stop passing until the admin adds a new signer.",
+    "how_bad": "INFORMATIONAL migration notice: it only breaks if a signer moves its account to real code, and the live admin can add a new signer first; the sale is closed at the block and this address holds $0.",
+    "whose_money": "No money is held at this address ($0); the exposure is to the private-mint service and to users holding waitlist vouchers signed by the affected signer.",
+    "what_can_the_team_do": "The admin can call addSigner to grant SIGNER_ROLE to a new account before any current signer account takes real code; the same admin can reopen the sale with setStage."
+  },
+  "parts": [
+    {
+      "part": "what-1",
+      "holds": true,
+      "why": "Minter.sol privateMint line 159 requires verifyTypedDataHash(domainSeparator, _waitlist, _signature); that function lines 246-250 recovers the signer with ECDSA.recover and returns hasRole(SIGNER_ROLE, signer). privateMintERC20 line 214 uses the same check.",
+      "checks": ["private-mint", "private-mint-erc20", "ecdsa", "ecrecover", "signer-role"]
+    },
+    {
+      "part": "what-2",
+      "holds": true,
+      "why": "Under EIP-8151 ecrecover returns nothing when the recovered account has real code, so ECDSA.recover reverts and that signer's vouchers fail; addSigner can grant SIGNER_ROLE to a replacement signer and the admin is live, while a 7702 delegation still recovers per the EIP-8151 specification.",
+      "checks": ["ecdsa", "ecrecover", "signer-role", "add-signer", "admin-role", "admin-code", "admin-nonce"]
+    },
+    {
+      "part": "what-3",
+      "holds": true,
+      "why": "stage() is 0 (CLOSED) and paused() is false at the block; the admin 0x1c4f... holds DEFAULT_ADMIN_ROLE, has no code and nonce 101, and setStage is onlyRole(DEFAULT_ADMIN_ROLE); the token and heterosis contracts both grant MINTER_ROLE to this Minter.",
+      "checks": ["stage", "paused", "admin-role", "admin-code", "admin-nonce", "set-stage", "token-addr", "heterosis-addr", "token-minter", "heterosis-minter"]
+    },
+    {
+      "part": "evidence-1",
+      "holds": true,
+      "why": "The verified source at this address has ECDSA.recover at Minter.sol line 248 and hasRole(SIGNER_ROLE, signer) at line 250, with ecrecover at ECDSA.sol line 152; the address holds 12,227 bytes of contract code.",
+      "checks": ["minter-code", "ecdsa", "ecrecover", "signer-role"]
+    },
+    {
+      "part": "evidence-2",
+      "holds": true,
+      "why": "addSigner at Minter.sol lines 97-99 calls _grantRole(SIGNER_ROLE, _signer) and is onlyRole(DEFAULT_ADMIN_ROLE); the admin 0x1c4f... holds DEFAULT_ADMIN_ROLE, has no code and nonce 101, and setStage is also onlyRole(DEFAULT_ADMIN_ROLE).",
+      "checks": ["add-signer", "set-stage", "admin-role", "admin-code", "admin-nonce"]
+    },
+    {
+      "part": "evidence-3",
+      "holds": true,
+      "why": "hasRole(SIGNER_ROLE, 0x9939...) is true at the block, the account has no code, and its nonce is 0 (never sent a transaction).",
+      "checks": ["signer-role-holder", "signer-code", "signer-nonce"]
+    },
+    {
+      "part": "title",
+      "holds": true,
+      "why": "The stored signer key is checked through ECDSA.recover and hasRole(SIGNER_ROLE, signer); if its account takes real code its vouchers fail until a replacement signer is added, and addSigner is available to the live admin.",
+      "checks": ["ecdsa", "signer-role", "add-signer", "admin-role"]
+    },
+    {
+      "part": "justification",
+      "holds": true,
+      "why": "Nothing fails under EIP-8151 alone: the recovery uses no fixed gas, the signer account has no code and the sale is closed at the stage guard; a signer with real code fails ecrecover, and the live admin can add a new signer first with addSigner.",
+      "checks": ["ecdsa", "ecrecover", "signer-code", "stage", "add-signer", "admin-role"]
+    },
+    {
+      "part": "severity",
+      "holds": true,
+      "why": "PQ-17 is in category migration-notice, which AGENTS.md rates INFORMATIONAL; the card's justification says it only breaks if a signer moves its account to real code.",
+      "checks": []
+    },
+    {
+      "part": "pattern",
+      "holds": true,
+      "why": "The recovered address is compared with stored role membership (SIGNER_ROLE in AccessControl) replaceable by the admin via addSigner; the voucher signature is checked in the same call that uses it and there is no public direct path, so Choosing between patterns step 3 gives PQ-17 rather than PQ-15 or PQ-19.",
+      "checks": ["signer-role", "add-signer", "private-mint", "only-minter-role"]
+    },
+    {
+      "part": "action",
+      "holds": true,
+      "why": "addSigner is onlyRole(DEFAULT_ADMIN_ROLE) and grants SIGNER_ROLE to the new account; the admin 0x1c4f... holds DEFAULT_ADMIN_ROLE, has no code and nonce 101, so it can add a replacement signer before the current signer account takes real code.",
+      "checks": ["add-signer", "admin-role", "admin-code", "admin-nonce", "signer-role-holder", "signer-code"]
+    }
+  ],
+  "attempts": {
+    "erc1271": {
+      "result": "tried-holds",
+      "note": "No ERC-1271 path exists: Minter.sol has no isValidSignature call or code-size branch; the only signature check is verifyTypedDataHash -> ECDSA.recover -> hasRole(SIGNER_ROLE, signer), and the ERC-1271 selector 0x1626ba7e is absent from the runtime code.",
+      "checks": ["no-1271", "ecdsa", "signer-role"]
+    },
+    "unused-implementation": {
+      "result": "does-not-apply",
+      "note": "The address is not implementation code behind proxies or clones: the dossier's scan.implementation_of is empty, the EIP-1967 implementation slot is zero, and this address runs its own Minter state with the admin and signer roles read here.",
+      "checks": ["noproxy", "minter-code"]
+    },
+    "key-state": {
+      "result": "tried-holds",
+      "note": "The signer key is set and is the one the code checks: hasRole(SIGNER_ROLE, 0x9939...) is true at the block, the account has no code and nonce 0, and verifyTypedDataHash returns hasRole(SIGNER_ROLE, recovered).",
+      "checks": ["signer-role-holder", "signer-code", "signer-nonce", "signer-role"]
+    },
+    "setter": {
+      "result": "tried-holds",
+      "note": "addSigner at Minter.sol lines 97-99 grants SIGNER_ROLE to its argument, and the admin 0x1c4f... holds DEFAULT_ADMIN_ROLE, has no code and nonce 101; setStage at lines 126-129 sets the stage for the same role.",
+      "checks": ["add-signer", "set-stage", "admin-role", "admin-code", "admin-nonce"]
+    },
+    "path-closed": {
+      "result": "tried-holds",
+      "note": "The sale is closed (stage() = 0) and not paused, but the live admin holds DEFAULT_ADMIN_ROLE and setStage can set PRIVATE or PUBLIC; the token and heterosis contracts both grant MINTER_ROLE to this Minter, so reopening is not blocked.",
+      "checks": ["stage", "paused", "admin-role", "admin-code", "admin-nonce", "set-stage", "token-addr", "heterosis-addr", "token-minter", "heterosis-minter"]
+    },
+    "direct-path": {
+      "result": "tried-holds",
+      "note": "No public direct private-mint path: privateMint and privateMintERC20 require verifyTypedDataHash(...), and the signatureless minterPrivateMint is restricted to onlyRole(MINTER_ROLE); the signer 0x9939... does not hold MINTER_ROLE.",
+      "checks": ["private-mint", "private-mint-erc20", "only-minter-role", "signer-not-minter"]
+    },
+    "rechecked-later": {
+      "result": "does-not-apply",
+      "note": "The waitlist voucher is checked inside privateMint in the same call that redeems it (line 159, and line 214 in privateMintERC20); the contract keeps no earlier on-chain verification or counterparty reliance, so this is not a later recheck under PQ-15.",
+      "checks": ["private-mint", "private-mint-erc20"]
+    },
+    "taken-back": {
+      "result": "does-not-apply",
+      "note": "This is a PQ-17 migration notice, not a rated PQ-15 signature finding, so the taken-back condition for PQ-15 does not apply to this card.",
+      "checks": []
+    },
+    "wrong-code": {
+      "result": "tried-holds",
+      "note": "The verified source at this address is contracts/Minter.sol with the ECDSA.recover and hasRole(SIGNER_ROLE, signer) lines, and eth_getCode returns 12,227 bytes of contract code; the code the card describes is the code that runs here.",
+      "checks": ["minter-code", "ecdsa", "signer-role", "private-mint"]
+    },
+    "value-whose": {
+      "result": "tried-holds",
+      "note": "The card's $0 is this address alone: Multicall3 getEthBalance is 0, the token this minter mints has totalSupply 0 and balanceOf(this) 0, and the dossier's value_usd is 0; the four copies are not counted.",
+      "checks": ["eth-bal", "token-supply", "token-bal"]
+    },
+    "children": {
+      "result": "tried-holds",
+      "note": "The recovery and signer-role comparison are in Minter.sol itself (verifyTypedDataHash lines 246-250); the token and heterosis calls happen after the signature check and do not verify it, so the code that matters is here.",
+      "checks": ["ecdsa", "ecrecover", "signer-role"]
+    },
+    "gas": {
+      "result": "does-not-apply",
+      "note": "The card is a PQ-17 migration notice, not a gas finding; it claims no fixed or capped gas, and Minter.sol passes no gas limit to ECDSA.recover or ecrecover.",
+      "checks": ["ecdsa", "ecrecover"]
+    },
+    "breaks-by-itself": {
+      "result": "tried-holds",
+      "note": "Nothing fails under EIP-8151 alone: the only recovery is ECDSA.recover at line 248 with no gas operand, the signer account has no code at the block, the sale is closed at the stage guard, and the dossier has no replay or transaction in 90 days.",
+      "checks": ["ecdsa", "ecrecover", "signer-code", "stage", "paused"]
+    }
+  },
+  "verdict": "agree",
+  "objections": [],
+  "checks": [
+    {
+      "id": "ecdsa",
+      "source": "0x2d16c3377e78f7df956d5d2eb297aca3ce28675b",
+      "file": "contracts/Minter.sol",
+      "line": 248,
+      "has": "address signer = ECDSA.recover(digest, _signature);",
+      "says": "verifyTypedDataHash recovers the voucher signer with ECDSA"
+    },
+    {
+      "id": "ecrecover",
+      "source": "0x2d16c3377e78f7df956d5d2eb297aca3ce28675b",
+      "file": "@openzeppelin/contracts/utils/cryptography/ECDSA.sol",
+      "line": 152,
+      "has": "address signer = ecrecover(hash, v, r, s);",
+      "says": "ECDSA.recover calls the ecrecover precompile"
+    },
+    {
+      "id": "signer-role",
+      "source": "0x2d16c3377e78f7df956d5d2eb297aca3ce28675b",
+      "file": "contracts/Minter.sol",
+      "line": 250,
+      "has": "return hasRole(SIGNER_ROLE, signer);",
+      "says": "the recovered account must hold SIGNER_ROLE"
+    },
+    {
+      "id": "private-mint",
+      "source": "0x2d16c3377e78f7df956d5d2eb297aca3ce28675b",
+      "file": "contracts/Minter.sol",
+      "line": 159,
+      "has": "require(verifyTypedDataHash(domainSeparator, _waitlist, _signature), \"bad sig\");",
+      "says": "privateMint requires the waitlist voucher signature"
+    },
+    {
+      "id": "private-mint-erc20",
+      "source": "0x2d16c3377e78f7df956d5d2eb297aca3ce28675b",
+      "file": "contracts/Minter.sol",
+      "line": 214,
+      "has": "require(verifyTypedDataHash(domainSeparator, _waitlist, _signature), \"bad sig\");",
+      "says": "privateMintERC20 uses the same voucher signature check"
+    },
+    {
+      "id": "add-signer",
+      "source": "0x2d16c3377e78f7df956d5d2eb297aca3ce28675b",
+      "file": "contracts/Minter.sol",
+      "lines": [97, 99],
+      "has": "function addSigner(address _signer) external onlyRole(DEFAULT_ADMIN_ROLE) { _grantRole(SIGNER_ROLE, _signer); }",
+      "says": "addSigner grants SIGNER_ROLE to a new account"
+    },
+    {
+      "id": "set-stage",
+      "source": "0x2d16c3377e78f7df956d5d2eb297aca3ce28675b",
+      "file": "contracts/Minter.sol",
+      "lines": [126, 129],
+      "has": "function setStage(Stage _stage) public onlyRole(DEFAULT_ADMIN_ROLE) { stage = _stage; emit ChangeStage(_stage); }",
+      "says": "setStage changes the sale stage for the admin role"
+    },
+    {
+      "id": "admin-role",
+      "call": "0x2d16c3377e78f7df956d5d2eb297aca3ce28675b",
+      "fn": "hasRole(bytes32,address)(bool)",
+      "args": ["0x0000000000000000000000000000000000000000000000000000000000000000", "0x1c4feaca0468d2d1dc00472d14b2f93b68af4ad8"],
+      "is": true,
+      "says": "0x1c4f... holds DEFAULT_ADMIN_ROLE"
+    },
+    {
+      "id": "admin-code",
+      "code": "0x1c4feaca0468d2d1dc00472d14b2f93b68af4ad8",
+      "is": "empty",
+      "says": "the admin account has no code"
+    },
+    {
+      "id": "admin-nonce",
+      "nonce": "0x1c4feaca0468d2d1dc00472d14b2f93b68af4ad8",
+      "is": 101,
+      "says": "the admin account has sent 101 transactions"
+    },
+    {
+      "id": "signer-role-holder",
+      "call": "0x2d16c3377e78f7df956d5d2eb297aca3ce28675b",
+      "fn": "hasRole(bytes32,address)(bool)",
+      "args": ["0xe2f4eaae4a9751e85a3e4a7b9587827a877f29914755229b07a7b2da98285f70", "0x9939e067aa953211962a9a48469951449e714b26"],
+      "is": true,
+      "says": "0x9939... holds SIGNER_ROLE"
+    },
+    {
+      "id": "signer-code",
+      "code": "0x9939e067aa953211962a9a48469951449e714b26",
+      "is": "empty",
+      "says": "the signer account has no code"
+    },
+    {
+      "id": "signer-nonce",
+      "nonce": "0x9939e067aa953211962a9a48469951449e714b26",
+      "is": 0,
+      "says": "the signer account has never sent a transaction"
+    },
+    {
+      "id": "stage",
+      "call": "0x2d16c3377e78f7df956d5d2eb297aca3ce28675b",
+      "fn": "stage()(uint8)",
+      "is": 0,
+      "says": "the sale stage is CLOSED (0)"
+    },
+    {
+      "id": "paused",
+      "call": "0x2d16c3377e78f7df956d5d2eb297aca3ce28675b",
+      "fn": "paused()(bool)",
+      "is": false,
+      "says": "the contract is not paused"
+    },
+    {
+      "id": "noproxy",
+      "storage": "0x2d16c3377e78f7df956d5d2eb297aca3ce28675b",
+      "slot": "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc",
+      "is": 0,
+      "says": "the EIP-1967 implementation slot is empty"
+    },
+    {
+      "id": "minter-code",
+      "code": "0x2d16c3377e78f7df956d5d2eb297aca3ce28675b",
+      "is": "contract",
+      "bytes": 12227,
+      "says": "the address holds 12,227 bytes of contract code"
+    },
+    {
+      "id": "no-1271",
+      "selector": "0x2d16c3377e78f7df956d5d2eb297aca3ce28675b",
+      "fn": "isValidSignature(bytes32,bytes)(bytes4)",
+      "absent": true,
+      "says": "the ERC-1271 selector is absent from the runtime code"
+    },
+    {
+      "id": "eth-bal",
+      "call": "0xca11bde05977b3631167028862be2a173976ca11",
+      "fn": "getEthBalance(address)(uint256)",
+      "args": ["0x2d16c3377e78f7df956d5d2eb297aca3ce28675b"],
+      "is": 0,
+      "says": "the contract holds no ETH"
+    },
+    {
+      "id": "token-addr",
+      "call": "0x2d16c3377e78f7df956d5d2eb297aca3ce28675b",
+      "fn": "tokenAddress()(address)",
+      "is": "0xea1231fafc6180b249deab8faedec2620dc37bea",
+      "says": "the token this minter mints is 0xea1231..."
+    },
+    {
+      "id": "heterosis-addr",
+      "call": "0x2d16c3377e78f7df956d5d2eb297aca3ce28675b",
+      "fn": "heterosisContract()(address)",
+      "is": "0x1cf5651d4e0cd47afb45fecd8dea87b458d3df4d",
+      "says": "the heterosis contract is 0x1cf565..."
+    },
+    {
+      "id": "token-supply",
+      "call": "0xea1231fafc6180b249deab8faedec2620dc37bea",
+      "fn": "totalSupply()(uint256)",
+      "is": 0,
+      "says": "the token this minter mints has no supply"
+    },
+    {
+      "id": "token-bal",
+      "call": "0xea1231fafc6180b249deab8faedec2620dc37bea",
+      "fn": "balanceOf(address)(uint256)",
+      "args": ["0x2d16c3377e78f7df956d5d2eb297aca3ce28675b"],
+      "is": 0,
+      "says": "the minter holds none of the token it mints"
+    },
+    {
+      "id": "token-minter",
+      "call": "0xea1231fafc6180b249deab8faedec2620dc37bea",
+      "fn": "hasRole(bytes32,address)(bool)",
+      "args": ["0x9f2df0fed2c77648de5860a4cc508cd0818c85b8b8a1ab4ceeef8d981c8956a6", "0x2d16c3377e78f7df956d5d2eb297aca3ce28675b"],
+      "is": true,
+      "says": "the token grants MINTER_ROLE to this minter"
+    },
+    {
+      "id": "heterosis-minter",
+      "call": "0x1cf5651d4e0cd47afb45fecd8dea87b458d3df4d",
+      "fn": "hasRole(bytes32,address)(bool)",
+      "args": ["0x9f2df0fed2c77648de5860a4cc508cd0818c85b8b8a1ab4ceeef8d981c8956a6", "0x2d16c3377e78f7df956d5d2eb297aca3ce28675b"],
+      "is": true,
+      "says": "the heterosis contract grants MINTER_ROLE to this minter"
+    },
+    {
+      "id": "only-minter-role",
+      "source": "0x2d16c3377e78f7df956d5d2eb297aca3ce28675b",
+      "file": "contracts/Minter.sol",
+      "line": 175,
+      "has": "onlyRole(MINTER_ROLE) whenNotPaused passingStage(Stage.PRIVATE)",
+      "says": "minterPrivateMint is restricted to MINTER_ROLE"
+    },
+    {
+      "id": "signer-not-minter",
+      "call": "0x2d16c3377e78f7df956d5d2eb297aca3ce28675b",
+      "fn": "hasRole(bytes32,address)(bool)",
+      "args": ["0x9f2df0fed2c77648de5860a4cc508cd0818c85b8b8a1ab4ceeef8d981c8956a6", "0x9939e067aa953211962a9a48469951449e714b26"],
+      "is": false,
+      "says": "the signer account does not hold MINTER_ROLE"
+    }
+  ]
+}
