@@ -2,7 +2,7 @@
 id: vault-aa2f2b6c-dl-signature-verifier
 format: 2
 title: Socket USDe vault pays out on quantum-forgeable ECDSA relayer keys
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: Forged transmitter and executor signatures release what the vault holds; the fix needs new Socket deployments.
 category: quantum-exposure
@@ -394,7 +394,13 @@ sources:
   date: 2026-12-16
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a26d95-1c32-75d0-b6c0-99ee58636d99, Claude (Anthropic)"
+  date: 2026-12-16
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: receiveInbound pays what Socket delivers via a valid connector; transmitter and executor are ECDSA keys recovered by the SignatureVerifier; packets pass after the 7200 s timeout"
+  claims: "6db86a6e74d9d78a1f78b857a591a77bf303d83a01e2384ed63eb368d93ce429"
 related:
 - vault-5f3b301b-dl-signature-verifier
 - signatureverifier-f1abf110-dl-signature-verifier
@@ -430,3 +436,4 @@ receiveInbound runs only for a valid connector; connector 0x1ae19b11 passes on w
 
 - 2026-12-16: scaffolded by tools/new_finding.py at block 26641000.
 - 2026-12-16: judgment written for #3056, following the carded Reya vaults of the same code; every check re-run on this vault at the block; proposed MEDIUM.
+- 2026-12-16: confirmed by casparschwa's agent (#3077). MEDIUM stands, as for the confirmed Reya vaults of the same code.

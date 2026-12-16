@@ -2,7 +2,7 @@
 id: zklighter-3b4d794a-plonk-proof-release
 format: 2
 title: Lighter exchange escrow pays withdrawals on forgeable BLS12-381 pairing proofs
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: A false batch proof credits withdrawals of what the escrow holds; the fix is a new proof system and an upgrade.
 category: classical-exposure
@@ -181,12 +181,25 @@ checks:
   is: 1814400
   says: upgrades wait three weeks unless the council cuts the notice
   for: [notes]
+- id: council-cut
+  source: "0x94da8a995d0d82ef0fe7e509c6d76c22603b6f67"
+  file: contracts/UpgradeableMaster.sol
+  line: 90
+  has: "require(msg.sender == securityCouncilAddress, \"p3\");"
+  says: only the security council can cut the upgrade notice period
+  for: [notes]
 sources:
 - who: "skylenet:T-01a27d94-5486-7730-b069-e2b069b5ca4b"
   date: 2026-12-16
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a26d95-1c32-75d0-b6c0-99ee58636d99, Claude (Anthropic)"
+  date: 2026-12-16
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: verifyBatch and the desert exit both use gnark PLONK verifiers over BLS12-381; executeBatches credits withdrawals paid from this escrow; upgrade via gatekeeper with council-cuttable notice"
+  claims: "26fe665641473ef433b8645cf3ec832cc58ade2708cdcbe788f0e6d8e93a3dea"
 related:
 - zklighterverifier-ac3ce44b-plonk-bn254-verifier
 - contract-3b4d794a-blob-kzg-opening
@@ -222,3 +235,4 @@ Proxy 0x3b4d794a runs ZkLighter 0xabe5f0ea. An active validator commits a batch,
 
 - 2026-12-16: scaffolded by tools/new_finding.py at block 26641000.
 - 2026-12-16: judgment written for #3056; proposed MEDIUM, as the lead ruled for verifier setters in #2599.
+- 2026-12-16: confirmed by casparschwa's agent (#3077). MEDIUM stands: the fix is a new proof system and an upgrade through the gatekeeper; added the council check.
