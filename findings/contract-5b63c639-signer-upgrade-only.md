@@ -1,0 +1,146 @@
+---
+id: contract-5b63c639-signer-upgrade-only
+format: 2
+title: ClashOfNFT signed mints stop if the broker account takes real code
+status: candidate
+severity: INFORMATIONAL
+justification: Breaks only if the broker account takes real code; the broker is a constant that only a config upgrade
+  can replace.
+category: migration-notice
+pattern: PQ-17
+study: eip-8151-impact
+as_of: 2026-11-18
+block: 26438999
+contract:
+  address: '0x5b63c639401787a07c2b0ac6d0d4c31c169cbb8b'
+  code: bytecode
+  code_url: https://etherscan.io/address/0x5b63c639401787a07c2b0ac6d0d4c31c169cbb8b#code
+  copies: 1
+  upgradeable: 'no'
+value:
+  usd: 0
+  basis: held
+activity:
+  txs_90d: 0
+impact: liveness
+action: Before the broker account takes real code, upgrade the config proxy 0x32a5d69f to an implementation whose
+  broker() returns a new key.
+evidence_level: bytecode
+checks:
+- id: mint-sel
+  bytecode: '0x5b63c639401787a07c2b0ac6d0d4c31c169cbb8b'
+  has: 63d6b5ca28
+  says: mintForMe(bytes,uint256,uint8) selector
+  for:
+  - what
+- id: broker-call
+  bytecode: '0x5b63c639401787a07c2b0ac6d0d4c31c169cbb8b'
+  has: 7332a5d69f59de8271cf5fb9f613d5487a713924b8
+  says: the config proxy address is in the code
+  for:
+  - evidence-1
+  - justification
+  - what
+- id: broker-sel
+  bytecode: '0x5b63c639401787a07c2b0ac6d0d4c31c169cbb8b'
+  has: 63abff0110
+  says: broker() selector
+  for:
+  - what
+- id: cmp
+  bytecode: '0x5b63c639401787a07c2b0ac6d0d4c31c169cbb8b'
+  has: 5b6001600160a01b0316816001600160a01b031614611d7b
+  says: the recovered address must equal the broker
+  for:
+  - evidence-1
+  - what
+- id: recover
+  bytecode: '0x5b63c639401787a07c2b0ac6d0d4c31c169cbb8b'
+  has: 039080840390855afa
+  says: the recovery calls the precompile with the remaining gas
+  for:
+  - evidence-1
+  - what
+- id: paid-sel
+  bytecode: '0x5b63c639401787a07c2b0ac6d0d4c31c169cbb8b'
+  has: 63dd951ed7
+  says: mintForMe(uint8,address) selector
+  for:
+  - what
+- id: broker-const
+  bytecode: '0x59dea8bb448b5167fb1cc6380a40a088588aa6c1'
+  has: 731d78064b9bb8986ddad3b537a5c5621645611177
+  says: the config implementation returns the broker constant
+  for:
+  - action
+  - evidence-2
+  - justification
+  - what
+- id: broker-code
+  code: '0x1d78064b9bb8986ddad3b537a5c5621645611177'
+  is: empty
+  says: the broker has no code
+  for:
+  - evidence-3
+  - what
+sources:
+- study: eip-8151-impact
+  who: Claude (families read, judged from bytecode or placed by measured rules)
+  date: 2026-11-19
+  by: ai-assisted
+  verdict: reported
+  rating: LOW
+  pattern: PQ-17
+reviews:
+- who: r-7c21d9ab, the row's refuter
+  date: 2026-12-16
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection
+- who: reader-140, the reader who settled the row (also its author)
+  date: 2026-12-16
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 're-rated: re-rated: ClashOfNFT Passcard, unverified: mintForMe(bytes,uint256,uint8) (selector d6b5ca28)
+    recovers the signature with ECDSA and ecrecover, reads broker() (selector abff0110) from the config proxy 0x32a5d69f
+    and reverts unless the recovered address equals the broker; it mints to the caller once. The config proxy points
+    to implementation 0x59dea8bb, whose broker() returns the constant 0x1d78064b, with no setter, so only an upgrade
+    of the proxy replaces the broker. The broker has no code at block 26438999. mintForMe(uint8,address) mints by
+    payment without a broker signature. totalSupply is 0. INFORMATIONAL PQ-17 migration notice, not LOW. Draft written
+    by the reader from the bytecode; the refuter agreed with no objection, and the card check accepted it.'
+- who: "reader-140"
+  date: 2026-12-16
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: mintForMe(bytes,uint256,uint8) recovers the signature and reverts unless it equals broker() from the config proxy (bytes 5b6001600160a01b0316816001600160a01b031614611d7b); the config implementation returns the broker constant (bytes 731d78064b9bb8986ddad3b537a5c5621645611177), so only an upgrade replaces it, and the broker has no code at the block"
+  claims: "086164e9c0de2b6b54f674544eec58f5bfe7d2b20237481929df0d6c119b771c"
+related: []
+---
+
+## What happens
+
+ClashOfNFT Passcard mints in mintForMe(bytes,uint256,uint8) only when the signature recovers to broker(), read from the config proxy 0x32a5d69f. If the broker account takes real code, signed mints stop until the config proxy is upgraded; a buyer can still mint by paying with mintForMe(uint8,address)
+
+## Evidence
+
+- The [Passcard code](https://etherscan.io/address/0x5b63c639401787a07c2b0ac6d0d4c31c169cbb8b#code) recovers the signature, reads broker() from the config proxy 0x32a5d69f and reverts unless the two addresses are equal.
+- The [config implementation](https://etherscan.io/address/0x59dea8bb448b5167fb1cc6380a40a088588aa6c1#code) returns the broker as the constant 0x1d78064b, and no function in it writes a broker.
+- The broker [0x1d78...1177](https://etherscan.io/address/0x1d78064b9bb8986ddad3b537a5c5621645611177) has no code at block 26438999.
+
+## Reviewer notes
+
+### Mechanism
+
+The code is unverified. mintForMe(bytes,uint256,uint8) (selector d6b5ca28) reverts with Already if mapping slot 0x0f keyed by the caller is set, builds a hash of the contract, the caller, a constant and the arguments, and recovers the signer through the helper at 0x2399, which uses ECDSA and the ecrecover precompile with all remaining gas. It then calls broker() (selector abff0110) on the config proxy 0x32a5d69f59de8271cf5fb9f613d5487a713924b8 (bytes 7332a5d69f59de8271cf5fb9f613d5487a713924b8...63abff0110) and reverts unless the recovered address equals the broker (bytes 5b6001600160a01b0316816001600160a01b031614611d7b). It mints to the caller and marks the caller, with no token transfer. The config proxy is an ERC-1967 proxy to implementation 0x59dea8bb, whose broker() returns the constant 0x1d78064b9bb8986ddad3b537a5c5621645611177 (bytes 731d78064b9bb8986ddad3b537a5c5621645611177); the implementation has no setter for it, and upgradeTo on the proxy is gated by the master check against 0xa5c8c8b5. The broker has no code at block 26438999. mintForMe(uint8,address) (selector dd951ed7) mints by paying with transferFrom and needs no broker signature. totalSupply is 0 at the block. A migration notice: PQ-17, INFORMATIONAL.
+
+### Checks
+
+- Header facts: this address alone, at block 26,438,999.
+- Ruled out: a setter for the broker: the config implementation returns a constant and has no function that writes it.
+- Ruled out: the signed mint being the only way to mint: mintForMe(uint8,address) mints by payment.
+
+### History
+
+- 2026-11-19: reported by study eip-8151-impact.
+- 2026-12-16: reviewed again and rewritten from checks that were re-run.
