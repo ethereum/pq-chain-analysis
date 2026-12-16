@@ -521,3 +521,8 @@ at	key	who	step	outcome	detail
 2026-12-16T00:57:30Z	signed-shortcut-lost|0xed1f798fc58099ee9b61eb86b985fc4daf83711c	reader-102	file	kept	findings/tether-ed1f798f-signed-shortcut-lost.md
 2026-12-16T00:57:30Z	signed-shortcut-lost|0xed46408e8f904ff2b132a9bae3aec5f009165cc6	reader-102	file	kept	findings/easymoney-ed46408e-signed-shortcut-lost.md
 2026-12-16T00:57:30Z	signed-shortcut-lost|0xed708e4ea54a525142db0a991c5b0112727541a0	reader-102	file	kept	findings/liquiditygaugev6-ed708e4e-signed-shortcut-lost.md
+2026-12-16T01:14:19Z	signed-shortcut-lost|0xeef48df5f1c509cd9730774b4e8a4464626ef8d5	reader-102	take		
+2026-12-16T01:41:23Z	signed-shortcut-lost|0xeef48df5f1c509cd9730774b4e8a4464626ef8d5	a-eef48df5	author	finding	confirmed INFORMATIONAL PQ-19 as liquiditygaugev6-eef48df5-signed-shortcut-lost
+2026-12-16T01:53:10Z	signed-shortcut-lost|0xeef48df5f1c509cd9730774b4e8a4464626ef8d5	r-eef48df5	refuter	agree	
+2026-12-16T01:54:01Z	signed-shortcut-lost|0xeef48df5f1c509cd9730774b4e8a4464626ef8d5	reader-102	reader	kept	kept: author and refuter agree — permit's only signature check is the ecrecover==owner equality at line 573 (zero-owner guard at 558, so an empty recovery can never pass), the code holds neither ERC-1271 selector despite the docstring's claim of support, approve sets the caller's own allowance with no signature, and the executed precompile trio (owner recovered, flipped bit empty, neighbouring bit wrong signer) plus a simulated accepted permit and a code-account approve back it; supply is 0 at the block, so nothing is locked: a migration notice. No objections from the refuter.
+2026-12-16T01:54:05Z	signed-shortcut-lost|0xeef48df5f1c509cd9730774b4e8a4464626ef8d5	reader-102	file	kept	findings/liquiditygaugev6-eef48df5-signed-shortcut-lost.md
