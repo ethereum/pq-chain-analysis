@@ -1,0 +1,80 @@
+[
+ {
+  "id": "name",
+  "says": "the code names itself MetaWealth Moderator",
+  "status": "ok",
+  "found": "MetaWealth Moderator"
+ },
+ {
+  "id": "proxy-slot",
+  "says": "the proxy's EIP-1967 implementation slot names this address",
+  "status": "ok",
+  "found": "0x000000000000000000000000395206ae0ce607f9e4ce1e8e305ba1a364ed99ca"
+ },
+ {
+  "id": "init-here",
+  "says": "the initializer version at this address is 0: never initialized",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "init-proxy",
+  "says": "the same slot at the proxy is 1: the proxy was initialized",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000001"
+ },
+ {
+  "id": "domain-here",
+  "says": "no signing domain was ever set at this address",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "domain-proxy",
+  "says": "the proxy has its signing domain set",
+  "status": "ok",
+  "found": "0x89bc23cb03e440dcf9fb06f0cf8b85624f8372b1548a6d5a60055eaa69810774"
+ },
+ {
+  "id": "currency-here",
+  "says": "no default currency is set at this address",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000"
+ },
+ {
+  "id": "currency-proxy",
+  "says": "the proxy has a default currency set",
+  "status": "ok",
+  "found": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+ },
+ {
+  "id": "treasury-here",
+  "says": "no treasury is set at this address",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000"
+ },
+ {
+  "id": "treasury-proxy",
+  "says": "the proxy has a treasury set",
+  "status": "ok",
+  "found": "0x4c72c051f8a9ca0f813c07b08f073fc219f26779"
+ },
+ {
+  "id": "initialize-open-here",
+  "says": "initialize still succeeds at this address: it was never set up here",
+  "status": "ok",
+  "found": "0x"
+ },
+ {
+  "id": "initialize-closed-proxy",
+  "says": "the proxy refuses initialize: it is the instance in use",
+  "status": "ok",
+  "found": "reverted (eth_call: {'message': 'execution reverted: Initializable: contract is already initialized', 'data': '0x08c379a00000000000000000000000000000000000000000000000000)"
+ },
+ {
+  "id": "eth-here",
+  "says": "this address holds no ETH",
+  "status": "ok",
+  "found": "0"
+ }
+]
