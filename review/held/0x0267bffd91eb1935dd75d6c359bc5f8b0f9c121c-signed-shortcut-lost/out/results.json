@@ -1,0 +1,62 @@
+[
+ {
+  "id": "relay-verify",
+  "says": "verify() compares the address ecrecover returns with the user named in the call",
+  "status": "ok",
+  "found": "/contracts/common/meta-transactions/NativeMetaTransaction.sol lines 92-99: return signer == ecrecover( toTypedMessageHash(hashMetaTransaction(metaTx)), sigV, sigR, sigS );"
+ },
+ {
+  "id": "relay-call",
+  "says": "the relayed call goes to the contract itself with no ETH attached",
+  "status": "ok",
+  "found": "/contracts/common/meta-transactions/NativeMetaTransaction.sol lines 56-58: (bool success, bytes memory returnData) = address(this).call( abi.encodePacked(functionSignature, userAddress) );"
+ },
+ {
+  "id": "mint-price",
+  "says": "the mint requires the ETH sent with the call to cover the price",
+  "status": "ok",
+  "found": "/contracts/Akairo.sol lines 69-71: require(int256(msg.value) >= (int256(amount) - free) * int256(mintPriceInWei()), \"incorrect value sent\"); } else { requi"
+ },
+ {
+  "id": "relay-valid-sig",
+  "says": "a relayed mint with a valid signature passes the signature check and fails at the inner call",
+  "status": "ok",
+  "found": "reverted (eth_call: {'message': 'execution reverted: Function call not successful', 'data': '0x08c379a00000000000000000000000000000000000000000000000000000000000000020000)"
+ },
+ {
+  "id": "relay-mint",
+  "says": "the calldata the relay hands over, a mint of one with no ETH, fails the price check",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted: incorrect value sent', 'data': '0x08c379a00000000000000000000000000000000000000000000000000000000000000020)"
+ },
+ {
+  "id": "sale-on",
+  "says": "the sale flag is on at the block",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "sold-out",
+  "says": "all 111 tokens of the 111 cap are minted at the block",
+  "status": "ok",
+  "found": "111"
+ },
+ {
+  "id": "cap",
+  "says": "the supply cap is 111, a constant in the code",
+  "status": "ok",
+  "found": "/contracts/ERC721Tradeable.sol lines 35-35: uint256 internal constant MAX_SUPPLY = 111;"
+ },
+ {
+  "id": "transfer-direct",
+  "says": "transferFrom guards on ownership or approval, with no signature",
+  "status": "ok",
+  "found": "@openzeppelin/contracts/token/ERC721/ERC721.sol lines 156-156: require(_isApprovedOrOwner(_msgSender(), tokenId), \"ERC721: caller is not token owner nor approved\");"
+ },
+ {
+  "id": "approve-direct",
+  "says": "setApprovalForAll acts for the calling account, with no signature",
+  "status": "ok",
+  "found": "@openzeppelin/contracts/token/ERC721/ERC721.sol lines 136-138: function setApprovalForAll(address operator, bool approved) public virtual override { _setApprovalForAll(_msgSender(), o"
+ }
+]

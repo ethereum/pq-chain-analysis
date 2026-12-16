@@ -1,0 +1,221 @@
+{
+  "cold_read": {
+    "what_is_wrong": "Permit-based operator approval dies for a holder whose account takes real code: permit recovers the signer with ECDSA and requires it to equal the owner named in the call, and under EIP-8151 ecrecover returns nothing for such an account, so every permit by that owner reverts; the direct setApprovalForAll call remains.",
+    "how_bad": "INFORMATIONAL by the migration-notice rubric: it breaks only if the holder moves its own account to code, nothing is locked, and a direct call keeps the same act open.",
+    "whose_money": "Nobody's funds: the contract holds $0 (no ETH, no priced tokens); what is lost is a signed convenience path, not money.",
+    "what_can_the_team_do": "Tell holders that permit stops once their account takes real code and that a direct setApprovalForAll call still works; no funds are at risk and no code change is needed."
+  },
+  "parts": [
+    {
+      "part": "what-1",
+      "holds": true,
+      "why": "PositionManager.sol line 37 mints to `account` (PrimitiveManager.sol line 71 passes msg.sender); ERC1155Permit.sol lines 26-45 set the named owner's approval on a matching signature and ERC1155.sol lines 102-105 do the same by direct call.",
+      "checks": ["mint", "permit-guards", "direct"]
+    },
+    {
+      "part": "what-2",
+      "holds": true,
+      "why": "The study's change makes ecrecover return nothing for an account with real code (an EIP-7702 delegation still recovers), so `signer != owner` at ERC1155Permit.sol line 41 reverts the permit; no ERC-1271 branch exists, and setApprovalForAll needs no signature, so only a holder moving its own account to code triggers the loss.",
+      "checks": ["match-owner", "no-1271", "no-1271-legacy", "direct"]
+    },
+    {
+      "part": "evidence-1",
+      "holds": true,
+      "why": "Matches the verified source: ERC1155Permit.sol line 39 recovers the signature with ECDSA and line 41 reverts unless the signer equals the owner named in the call.",
+      "checks": ["permit-guards", "match-owner"]
+    },
+    {
+      "part": "evidence-2",
+      "holds": true,
+      "why": "ERC1155.sol lines 102-105: setApprovalForAll writes the caller's own operator approval with no signature and no permission.",
+      "checks": ["direct", "set-selector"]
+    },
+    {
+      "part": "title",
+      "holds": true,
+      "why": "'Check before you migrate' is 22 characters and tells the affected holder what to do before acting, which is exactly the card's content for a migration notice.",
+      "checks": []
+    },
+    {
+      "part": "justification",
+      "holds": true,
+      "why": "'A holder loses only the signed way, and only by moving its account to real code; the direct call still works' is what the code shows (ECDSA-only permit beside a plain setApprovalForAll) and the level follows the migration-notice rubric.",
+      "checks": ["permit-guards", "direct"]
+    },
+    {
+      "part": "severity",
+      "holds": true,
+      "why": "PQ-19 is category migration-notice; the rubric rates a change that breaks only if the key holder moves its own account to code as INFORMATIONAL, and nothing here fails with nobody acting.",
+      "checks": []
+    },
+    {
+      "part": "pattern",
+      "holds": true,
+      "why": "patterns.md PQ-19 in words: a signed shortcut stops working for an account with real code while the direct call still works; permit beside setApprovalForAll is exactly that shape.",
+      "checks": ["permit-guards", "direct"]
+    },
+    {
+      "part": "action",
+      "holds": true,
+      "why": "The action states the real behavior: permit stops once the account takes code (ERC1155Permit.sol line 41) and a direct setApprovalForAll keeps working (ERC1155.sol lines 102-105); it starts with a verb and fits the length.",
+      "checks": ["direct"]
+    },
+    {
+      "part": "whose",
+      "holds": true,
+      "why": "The card leaves whose empty; value.usd is 0 and the rules allow that when the address holds nothing, and my balance read finds 0 ETH at the address with no priced tokens in the dossier.",
+      "checks": ["eth-balance"]
+    },
+    {
+      "part": "facts",
+      "holds": true,
+      "why": "The header facts match the dossier read at block 26,438,999: name PrimitiveManager, verified code, $0 held, 13 transactions in 90 days, upgradeability not established.",
+      "checks": ["code-at-address", "eth-balance"]
+    }
+  ],
+  "attempts": {
+    "erc1271": {
+      "result": "tried-holds",
+      "note": "permit takes only (v,r,s) and the runtime code holds neither the ERC-1271 isValidSignature selector 0x1626ba7e nor the legacy 0x20c13b0b; ERC1155Permit.sol has no code-size branch, so a code account's signature cannot pass, which is what the card says.",
+      "checks": ["no-1271", "no-1271-legacy"]
+    },
+    "unused-implementation": {
+      "result": "does-not-apply",
+      "note": "The dossier's scan.implementation_of is null, copies is empty and the address was called 13 times in 90 days: it runs on its own and is not implementation code behind proxies or clones."
+    },
+    "key-state": {
+      "result": "does-not-apply",
+      "note": "permit compares the recovered signer with the owner argument of the call (ERC1155Permit.sol line 41), not a stored key; there is no owner or signer key here to be unset, dead, or already a contract."
+    },
+    "setter": {
+      "result": "tried-holds",
+      "note": "The direct function the card names exists in the deployed code and writes the caller's own approval with no permission gate (ERC1155.sol lines 102-105); any owner, including a code account, can call it for itself.",
+      "checks": ["set-selector", "direct"]
+    },
+    "path-closed": {
+      "result": "tried-holds",
+      "note": "permit is live: its only gates are a deadline and the owner's nonce (ERC1155Permit.sol lines 27-45), there is no pause or disable anywhere in it, and the permit selector is present in the runtime code.",
+      "checks": ["permit-selector", "permit-guards"]
+    },
+    "direct-path": {
+      "result": "tried-holds",
+      "note": "Where the card says a direct call exists, one does: public setApprovalForAll(operator, approved) at ERC1155.sol lines 102-105, no signature, sets the caller's own operator approval.",
+      "checks": ["direct", "set-selector"]
+    },
+    "rechecked-later": {
+      "result": "does-not-apply",
+      "note": "The signature is verified inside permit in the same transaction and the approval is written then; nothing holds a signature for a later on-chain check, so no party relies on one the signer could void by migrating."
+    },
+    "taken-back": {
+      "result": "does-not-apply",
+      "note": "This is a PQ-19 migration notice, not a rated PQ-15 finding; no other party holds and acted on a signature this contract checks later."
+    },
+    "wrong-code": {
+      "result": "tried-holds",
+      "note": "A contract of 18,714 bytes runs at the address, matching the dossier's code read, and the card's cited lines come from that address's verified sources (ERC1155Permit.sol, ERC1155.sol, PositionManager.sol), which my source checks re-read.",
+      "checks": ["code-at-address", "permit-guards", "direct"]
+    },
+    "value-whose": {
+      "result": "tried-holds",
+      "note": "The card shows $0 with whose empty, allowed when the address holds nothing; my read finds 0 ETH at the address and the dossier reads no priced tokens and one copy, so nothing is miscounted.",
+      "checks": ["eth-balance"]
+    },
+    "children": {
+      "result": "does-not-apply",
+      "note": "The approval logic is in this contract's own runtime code (ERC1155Permit and ERC1155 are bases compiled into the deployed PrimitiveManager); the Engine contracts it calls never check these signatures and it deploys nothing (dependents empty, one code in scan)."
+    },
+    "gas": {
+      "result": "does-not-apply",
+      "note": "Not a gas finding: the card claims no fixed gas amount and nothing about the recovery cost change; the card is only about the signed path failing for code accounts."
+    },
+    "breaks-by-itself": {
+      "result": "does-not-apply",
+      "note": "Permit fails only when the owner's own account takes real code; with nobody acting nothing here fails. The card carries no replay and no fixed-gas claim, so no rated finding is hiding under the notice."
+    }
+  },
+  "verdict": "agree",
+  "objections": [],
+  "checks": [
+    {
+      "id": "code-at-address",
+      "code": "0x54522da62a15225c95b01bd61ff58b866c50471f",
+      "is": "contract",
+      "bytes": 18714,
+      "says": "a contract of 18,714 bytes runs at this address, matching the dossier's code read"
+    },
+    {
+      "id": "permit-selector",
+      "selector": "0x54522da62a15225c95b01bd61ff58b866c50471f",
+      "fn": "permit(address,address,bool,uint256,uint8,bytes32,bytes32)",
+      "says": "the deployed code has the permit function"
+    },
+    {
+      "id": "set-selector",
+      "selector": "0x54522da62a15225c95b01bd61ff58b866c50471f",
+      "fn": "setApprovalForAll(address,bool)",
+      "says": "the deployed code has the direct setApprovalForAll"
+    },
+    {
+      "id": "no-1271",
+      "bytecode": "0x54522da62a15225c95b01bd61ff58b866c50471f",
+      "has": "1626ba7e",
+      "absent": true,
+      "says": "the ERC-1271 isValidSignature selector is not in the runtime code, plain or shifted"
+    },
+    {
+      "id": "no-1271-legacy",
+      "bytecode": "0x54522da62a15225c95b01bd61ff58b866c50471f",
+      "has": "20c13b0b",
+      "absent": true,
+      "says": "the legacy isValidSignature selector is not in the runtime code"
+    },
+    {
+      "id": "permit-guards",
+      "source": "0x54522da62a15225c95b01bd61ff58b866c50471f",
+      "file": "ERC1155Permit.sol",
+      "lines": [26, 45],
+      "has": "address signer = ECDSA.recover(hash, v, r, s);",
+      "says": "permit's only gates are a deadline, the owner's nonce and the ECDSA recovery; nothing pauses or disables it"
+    },
+    {
+      "id": "match-owner",
+      "source": "0x54522da62a15225c95b01bd61ff58b866c50471f",
+      "file": "ERC1155Permit.sol",
+      "line": 41,
+      "has": "if (signer != owner) revert InvalidSigError();",
+      "says": "the recovered address must equal the owner named in the call"
+    },
+    {
+      "id": "set-write",
+      "source": "0x54522da62a15225c95b01bd61ff58b866c50471f",
+      "file": "ERC1155Permit.sol",
+      "line": 44,
+      "has": "_setApprovalForAll(owner, operator, approved);",
+      "says": "a matching signature grants the operator approval over the owner's tokens"
+    },
+    {
+      "id": "direct",
+      "source": "0x54522da62a15225c95b01bd61ff58b866c50471f",
+      "file": "ERC1155.sol",
+      "lines": [102, 105],
+      "has": "_operatorApprovals[_msgSender()][operator] = approved;",
+      "says": "setApprovalForAll writes the caller's own operator approval with no signature"
+    },
+    {
+      "id": "mint",
+      "source": "0x54522da62a15225c95b01bd61ff58b866c50471f",
+      "file": "PositionManager.sol",
+      "line": 37,
+      "has": "_mint(account, uint256(poolId), amount, _empty);",
+      "says": "position tokens are minted to accounts, the owners whose approvals permit governs"
+    },
+    {
+      "id": "eth-balance",
+      "call": "0xcA11bde05977b3631167028862bE2a173976CA11",
+      "fn": "getEthBalance(address)(uint256)",
+      "args": ["0x54522da62a15225c95b01bd61ff58b866c50471f"],
+      "is": 0,
+      "says": "the address holds no ETH"
+    }
+  ]
+}

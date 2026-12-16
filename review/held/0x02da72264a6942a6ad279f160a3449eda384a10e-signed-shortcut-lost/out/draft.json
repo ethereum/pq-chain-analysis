@@ -1,0 +1,42 @@
+{
+ "verdict": "finding",
+ "pattern": "PQ-19",
+ "issue": "signed-shortcut-lost",
+ "severity": "INFORMATIONAL",
+ "impact": "liveness",
+ "evidence_level": "source",
+ "title": "Stablecoin permit fails for holders whose accounts take real code",
+ "justification": {"text": "A way of signing is lost for holders whose accounts take real code; approve by direct call remains, nothing is locked.", "checks": ["permit", "approve"]},
+ "whose": null,
+ "action": {"text": "Tell holders that a permit call fails once their account takes real code; approve by direct call still works.", "checks": ["permit", "approve"]},
+ "what": [
+  {"text": "A holder sets a spender allowance by signed permit or by calling approve.", "checks": ["permit", "approve"]},
+  {"text": "Permit recovers the holder's address with ecrecover, which returns nothing for accounts with real code, so those holders cannot use permit; approve still works.", "checks": ["permit", "signercheck", "approve"]},
+  {"text": "Nothing is minted at the block (supply 0); the owner can mint.", "checks": ["supply", "mint", "owner"]}
+ ],
+ "evidence": [
+  {"text": "The [permit function](https://etherscan.io/address/0x5680d0dba7a8f8ad218d8290d9890809c308174f#code) recovers the holder's address with ecrecover and requires it to equal the holder argument.", "checks": ["permit", "signercheck"]},
+  {"text": "approve sets an allowance for the calling account with no signature ([verified source](https://etherscan.io/address/0x5680d0dba7a8f8ad218d8290d9890809c308174f#code)).", "checks": ["approve"]},
+  {"text": "At the block [totalSupply](https://etherscan.io/address/0x02da72264a6942a6ad279f160a3449eda384a10e#readContract) reads 0 and the token is not paused.", "checks": ["supply", "paused"]}
+ ],
+ "facts": {},
+ "mechanism": "initialize() names the token and sets the caller as owner and auto owner; the code is OpenZeppelin's upgradeable ERC20 with permit, behind an upgradeable proxy. permit(owner, spender, value, deadline, v, r, s) checks the deadline, hashes the permit struct with the stored domain, recovers the signer with ecrecover and requires the recovered address to equal the owner argument, then sets the approval. There is no ERC-1271 branch, so a holder whose account takes real code recovers nothing and the permit call reverts; an EIP-7702 delegation still recovers. approve(spender, amount) sets the allowance for the caller with no signature, gated only by the pause and freeze checks. mint() is owner-only; autoMint and autoBurn run only for the auto owner against a sequence counter and a per-mint limit. At block 26,438,999 the supply is 0, the bridge sequence is 0, the auto-mint limit is 0, the token is not paused, and owner and auto owner are 0x98a85524370afF7226E541F24702ec05456Df2e3; the proxy's admin slot holds 0x0a74a3405a4451cbfc219c29923aeb227e4dca56. The study's row covers 11 addresses with this code; the facts and state reads here are this address's own.",
+ "ruled_out": [
+  "An ERC-1271 path for holders whose accounts hold code: permit compares the recovered address with the holder argument and reverts otherwise; no isValidSignature check exists in the verified source.",
+  "A second signed path: the only signature recovery in the verified source is the permit one; no other function takes v, r, s.",
+  "The implementation in use alone: its constructor disables initializers, and the row's address is the proxy that points at it."
+ ],
+ "questions": [
+  "Which of the 11 addresses that run this code are in use: the dossier lists no copies and the study's 13 transactions in 90 days covered the 11 addresses together."
+ ],
+ "checks": [
+  {"id": "permit", "source": "0x5680d0dba7a8f8ad218d8290d9890809c308174f", "file": "draft-ERC20PermitUpgradeable.sol", "line": 71, "has": "address signer = ECDSAUpgradeable.recover(hash, v, r, s);", "says": "permit recovers the signer with ecrecover"},
+  {"id": "signercheck", "source": "0x5680d0dba7a8f8ad218d8290d9890809c308174f", "file": "draft-ERC20PermitUpgradeable.sol", "line": 72, "has": "require(signer == owner, \"ERC20Permit: invalid signature\");", "says": "permit requires the recovered address to equal the holder argument"},
+  {"id": "approve", "source": "0x5680d0dba7a8f8ad218d8290d9890809c308174f", "file": "ERC20Upgradeable.sol", "lines": [141, 142], "has": "function approve(address spender, uint256 amount) public virtual override returns (bool)", "says": "approve sets the allowance for the caller, with no signature"},
+  {"id": "supply", "call": "0x02da72264a6942a6ad279f160a3449eda384a10e", "fn": "totalSupply()(uint256)", "is": 0, "says": "no token exists at the block"},
+  {"id": "mint", "source": "0x5680d0dba7a8f8ad218d8290d9890809c308174f", "file": "Stablecoin.sol", "line": 99, "has": "function mint(uint256 amount) external onlyOwner returns (bool)", "says": "minting is owner-only"},
+  {"id": "owner", "call": "0x02da72264a6942a6ad279f160a3449eda384a10e", "fn": "owner()(address)", "is": "0x98a85524370aff7226e541f24702ec05456df2e3", "says": "the owner that can mint and pause"},
+  {"id": "paused", "call": "0x02da72264a6942a6ad279f160a3449eda384a10e", "fn": "paused()(bool)", "is": false, "says": "the token is not paused at the block"},
+  {"id": "bridge", "call": "0x02da72264a6942a6ad279f160a3449eda384a10e", "fn": "nonce()(uint256)", "is": 0, "says": "the bridge mint and burn sequence is still 0"}
+ ]
+}

@@ -1,0 +1,122 @@
+[
+ {
+  "id": "permit-def",
+  "says": "permit is the signed path: it takes the holder, the spender, the value and a signature",
+  "status": "ok",
+  "found": "@openzeppelin/contracts/token/ERC20/extensions/draft-ERC20Permit.sol lines 49-49: function permit("
+ },
+ {
+  "id": "permit-recover",
+  "says": "permit recovers the signer from the signature with ECDSA",
+  "status": "ok",
+  "found": "@openzeppelin/contracts/token/ERC20/extensions/draft-ERC20Permit.sol lines 64-64: address signer = ECDSA.recover(hash, v, r, s);"
+ },
+ {
+  "id": "match",
+  "says": "the recovered address must equal the holder named in the call, or permit reverts",
+  "status": "ok",
+  "found": "@openzeppelin/contracts/token/ERC20/extensions/draft-ERC20Permit.sol lines 65-65: require(signer == owner, \"ERC20Permit: invalid signature\");"
+ },
+ {
+  "id": "ecdsa-call",
+  "says": "the recovery is the ecrecover precompile",
+  "status": "ok",
+  "found": "@openzeppelin/contracts/utils/cryptography/ECDSA.sol lines 157-157: address signer = ecrecover(hash, v, r, s);"
+ },
+ {
+  "id": "ecdsa-zero",
+  "says": "a recovery that returns no address is treated as an invalid signature, so permit reverts",
+  "status": "ok",
+  "found": "@openzeppelin/contracts/utils/cryptography/ECDSA.sol lines 158-160: if (signer == address(0)) { return (address(0), RecoverError.InvalidSignature); }"
+ },
+ {
+  "id": "approve-def",
+  "says": "approve is the direct path to the same allowance",
+  "status": "ok",
+  "found": "@openzeppelin/contracts/token/ERC20/ERC20.sol lines 136-136: function approve(address spender, uint256 amount) public virtual override returns (bool) {"
+ },
+ {
+  "id": "approve-caller",
+  "says": "approve sets the caller's own allowance, with no signature",
+  "status": "ok",
+  "found": "@openzeppelin/contracts/token/ERC20/ERC20.sol lines 137-137: address owner = _msgSender();"
+ },
+ {
+  "id": "no-1271",
+  "says": "the runtime code holds no ERC-1271 isValidSignature selector, in plain or compiled two-step form",
+  "status": "ok",
+  "found": "absent in 7,230 bytes"
+ },
+ {
+  "id": "no-1271-legacy",
+  "says": "the runtime code holds no legacy isValidSignature(bytes,bytes) selector",
+  "status": "ok",
+  "found": "absent in 7,230 bytes"
+ },
+ {
+  "id": "no-1271-shifted",
+  "says": "the compiled two-step form of the ERC-1271 selector constant is not in the runtime code either",
+  "status": "ok",
+  "found": "absent in 7,230 bytes"
+ },
+ {
+  "id": "permit-fn",
+  "says": "the deployed code has the permit function",
+  "status": "ok",
+  "found": "0xd505accf present"
+ },
+ {
+  "id": "approve-fn",
+  "says": "the deployed code has approve",
+  "status": "ok",
+  "found": "0x095ea7b3 present"
+ },
+ {
+  "id": "supply",
+  "says": "no SPR exists at this address at the block",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "name",
+  "says": "the token's name is Spiral",
+  "status": "ok",
+  "found": "Spiral"
+ },
+ {
+  "id": "symbol",
+  "says": "the token's symbol is SPR",
+  "status": "ok",
+  "found": "SPR"
+ },
+ {
+  "id": "governance",
+  "says": "the governance key is 0xf57fe26b1986BD8c69EFd65A806377E523aCE6ed",
+  "status": "ok",
+  "found": "0xf57fe26b1986bd8c69efd65a806377e523ace6ed"
+ },
+ {
+  "id": "gov-code",
+  "says": "the governance key is an account with no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "gov-nonce",
+  "says": "the governance key has sent 23 transactions, so it is a live key",
+  "status": "ok",
+  "found": "23"
+ },
+ {
+  "id": "set-vault",
+  "says": "only governance can name a vault",
+  "status": "ok",
+  "found": "Contracts/Token/Spiral.sol lines 44-46: function setVault(address _vault, bool _status) external { require(msg.sender == governance, \"!governance\"); isVault[_va"
+ },
+ {
+  "id": "mint-gated",
+  "says": "only a named vault can mint",
+  "status": "ok",
+  "found": "Contracts/Token/Spiral.sol lines 13-15: function mint(address account_, uint256 amount_) external { require(isVault[msg.sender], \"!vault\"); _mint(account_, amou"
+ }
+]

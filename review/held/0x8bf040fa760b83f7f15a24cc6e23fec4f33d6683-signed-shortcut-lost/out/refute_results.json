@@ -1,0 +1,104 @@
+[
+ {
+  "id": "proxy-slot",
+  "says": "the proxy's EIP-1967 implementation slot names this address as the code that runs",
+  "status": "ok",
+  "found": "0x0000000000000000000000008bf040fa760b83f7f15a24cc6e23fec4f33d6683"
+ },
+ {
+  "id": "impl-code",
+  "says": "the address holds the strategy's 17,917-byte runtime code, not an empty account or a delegation",
+  "status": "ok",
+  "found": "contract, 17,917 bytes"
+ },
+ {
+  "id": "impl-name",
+  "says": "the implementation's own token name is empty: it was never initialized",
+  "status": "ok",
+  "found": ""
+ },
+ {
+  "id": "impl-supply",
+  "says": "no token supply exists at this address for a holder to permit against",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "impl-owner",
+  "says": "the implementation's owner is unset",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000"
+ },
+ {
+  "id": "impl-collection",
+  "says": "the implementation's NFT collection is unset",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000"
+ },
+ {
+  "id": "impl-init",
+  "says": "initialize reverts InvalidInitialization (0xf92ee8a9) with the author's arguments: initializers were disabled in the constructor",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted', 'data': '0xf92ee8a9'})"
+ },
+ {
+  "id": "impl-init-2",
+  "says": "initialize reverts InvalidInitialization with entirely different arguments too: the revert is the disabled-initializer guard, not the arguments",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted', 'data': '0xf92ee8a9'})"
+ },
+ {
+  "id": "impl-upgrade",
+  "says": "the sole UUPS entrypoint reverts UpgradesDisabled (0x0e5daa94) on the implementation itself",
+  "status": "ok",
+  "found": "reverted (eth_call: {'message': 'execution reverted', 'data': '0x0e5daa94', 'code': 3})"
+ },
+ {
+  "id": "proxy-name",
+  "says": "the proxy is the initialized token",
+  "status": "ok",
+  "found": "NotAnArtistStrategy"
+ },
+ {
+  "id": "proxy-supply",
+  "says": "the proxy's token has a minted non-zero supply: the copy in use is the proxy",
+  "status": "ok",
+  "found": "1000000000000000000000000000"
+ },
+ {
+  "id": "eth-balance",
+  "says": "the implementation address holds 0 ETH",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "permit-src",
+  "says": "the signed approval the study flagged is the ERC20 permit in this code",
+  "status": "ok",
+  "found": "lib/solady/src/tokens/ERC20.sol lines 389-390: function permit( address owner,"
+ },
+ {
+  "id": "approve-src",
+  "says": "the direct unsigned path for the same act exists in the code",
+  "status": "ok",
+  "found": "lib/solady/src/tokens/ERC20.sol lines 186-186: function approve(address spender, uint256 amount) public virtual returns (bool) {"
+ },
+ {
+  "id": "precompile-src",
+  "says": "the only recovery-shaped call targets the fixed ecrecover precompile 0x01, a target the scanner can name",
+  "status": "ok",
+  "found": "lib/solady/src/tokens/ERC20.sol lines 448-448: let t := staticcall(gas(), 1, 0x00, 0x80, 0x20, 0x20)"
+ },
+ {
+  "id": "upgrade-src",
+  "says": "the override makes the sole upgrade entrypoint revert unconditionally",
+  "status": "ok",
+  "found": "src/strategies/ImmutableNFTStrategy.sol lines 16-16: revert UpgradesDisabled();"
+ },
+ {
+  "id": "disable-src",
+  "says": "the constructor disables all initializers on the implementation, permanently",
+  "status": "ok",
+  "found": "src/strategies/BaseStrategy.sol lines 173-173: _disableInitializers();"
+ }
+]

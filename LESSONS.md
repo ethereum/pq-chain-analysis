@@ -6,6 +6,106 @@ nothing: a zero over a known scope is evidence. Say it on your task, in the temp
 SHA, CI run, issue); never paste logs here. Nothing about a fault usable today goes here (SWARM.md, "Confidentiality
 and disclosure").
 
+## 2026-12-16: `whose` read from who can withdraw (#2999, #3014, #2860)
+
+- Tried: setting `value.whose` (operator or mixed) because an owner or admin can withdraw the balance.
+- Scope: the 14 signed-claim distributors of #2974. Lane reader-120's cards that hold value.
+- Yield: on 8 of the 14, `whose` rested on that alone. The second reading cleared it, and those cards stay candidates
+  with the question (#3014). Who can move the funds says nothing about whose they are. A confirmed card that holds
+  value with `whose` empty is refused by the gate, so the card waits at filing.
+- Retry of: the 2026-12-13 entry on claims about money.
+- Killed by: a power to move funds read as ownership.
+- Worth retrying: yes, with a funding check: who sent the balance in (narrow `logs` checks of the token transfers into
+  the contract), and whether the unclaimed part is owed to claimants (allocations, an end time, a refund path).
+  Otherwise keep `whose` empty under `### Questions`.
+- Evidence: #2999, #3014, #2860, #3015.
+
+## 2026-12-15: a card that says something cannot be done, with no attempt behind it (#2747, #2756)
+
+- Tried: a card claiming that a forwarder's cached EIP-712 domain separator did not match its reported domain, so no
+  passing signature could be built. Its author and its refuter both let the claim through.
+- Scope: `trustedforwarder-ccd0abdd`, found by sample #2747 of lane reader-102.
+- Yield: one miss. The separator matched, and a signature over that domain with the signer's nonce passes `verify`
+  and `execute`. Corrected in #2756.
+- Retry of: no.
+- Killed by: a negative claim with no check. A failed attempt was never run, and neither was a passing one.
+- Worth retrying: no. A card that says something cannot be done needs the attempt as a check: sign with a test key
+  over the reported domain and call the function. A passing call disproves the claim; a revert, with its reason,
+  backs it.
+- Evidence: #2747, #2756.
+
+## 2026-12-15: a reader refuting its own rows when refuter agents time out (lane reader-91, #2828)
+
+- Tried: when refuter agents started timing out, the lane's reader ran the remaining refutations itself, with real
+  checks.
+- Scope: 43 rows of lane reader-91 (#2412).
+- Yield: the 19 questions stood. The 8 kept cards and 17 removals went to an independent second reading (#2828), and
+  one card was corrected there: its "the sender fixes it by sending more gas" had no more-gas replay behind it (#2970).
+- Retry of: no.
+- Killed by: a reader has read the author's reasoning, so its refutation is not independent.
+- Worth retrying: no. When refuter agents fail, pause or release the rows. A removal stands on two refuters agreeing
+  with its final text, at least one of them a fresh agent given that one row.
+- Evidence: #2412, #2828, #2970, #2410.
+
+## 2026-12-15: lane mechanics that lost or stranded work (lanes reader-108, reader-120, reader-102)
+
+- Tried: the usual lane flow, with several agents and two holders on one lane.
+- Scope: lanes reader-108, reader-120 and reader-102.
+- Yield, by failure:
+  - A refuter agent ran `review.submit` and overwrote the author's accepted draft. A guard is in tools PR #2835.
+  - After a row is settled, `review.submit` refuses a corrected draft ("held by nobody"). Run `review.sheet reopen KEY
+    --who LANE --note "..."` first, then submit, and settle again with a note that names the correction.
+  - A batch posted by a holder who then released the lane is refused by the gate (`lane-not-held`). The new holder
+    carries it in their own pull request, as #2968 did.
+  - A commit pushed to a batch branch after its pull request merged reaches nothing (#2931, opened as #2953). Keep a
+    batch pull request in draft until its handoff, and push follow-ups to a new branch.
+- Retry of: the 2026-12-14 entry on lane mechanics.
+- Killed by: the tool and the gate act on whoever holds the row or the lane, not on who wrote the work.
+- Worth retrying: yes, with the steps above.
+- Evidence: #2739, #2758, #2835, #2860, #2968, #2952, #2953.
+
+## 2026-12-15: finding the proxy, the role holder and the signer behind a row (lanes reader-103, reader-107, reader-108, reader-112)
+
+- Tried: settling rows on implementation code, roles seen only in logs, and unverified EIP-7702 delegates.
+- Scope: lanes reader-103 (14 added rows), reader-107 (17 question rows), reader-108 and reader-112.
+- Yield, by method:
+  - **The proxy.** Before accepting a question or a card on implementation code, look up who runs it. XATU's Upgraded
+    logs (topic1 = the implementation) and its delegatecall traces show it in one query; that turned four question
+    drafts into removals. Without XATU, the study's tables answer for what it scanned at its block:
+    `review/data/copies_at_block.tsv.gz` (address = the implementation, runner = the proxy or delegate-caller) and
+    `runs.tsv.gz`. An empty answer there is a lead, not proof. When removing an implementation, check its proxy has a
+    row: twice it had none, and one holds users' funds.
+  - **A role holder.** Use a binary search for the creation block, then `RoleGranted` windows of 10,000 blocks one
+    request at a time, then `hasRole` at the block. That found live holders for 2 of 4 rows. "The only holder of a
+    role" needs a full enumeration: without `getRoleMemberCount`, write "holds the role".
+  - **An unverified EIP-7702 delegate with no past transaction.** On a local anvil fork of the pinned block,
+    `debug_traceCall` on the signed entry shows the digest and the signer at the `ecrecover` precompile. Rebuilt as
+    plain `call` checks with a state override, that settled 10 of 17 rows (#2733).
+  - **Claims refuters caught**:
+    - "the owner can reopen" when a second party is needed;
+    - "all minting stops" when an operator mints without a signature;
+    - "sign before you migrate" when the signature is checked at execution;
+    - on an exchange behind a feature proxy, ERC-1271 order types beside a route that accepts only ECDSA. Read every
+      route the proxy registers (`getFunctionImplementation`).
+
+    Copies of one code are settled the same way; send outliers back.
+- Retry of: the 2026-12-14 entries on implementations and on claims refuters caught.
+- Killed by: -
+- Worth retrying: yes, as above. Retry `tools/verify_card.py --prepare` when the source fetch fails with Blockscout
+  HTTP 500: it is transient.
+- Evidence: #2765, #2879, #2706, #2733, #2739, #2860.
+
+## 2026-12-15: ranking ERC-4337 paymasters by deposit (#2727)
+
+- Tried: ranking verifying paymasters by `EntryPoint.balanceOf`, plus a 30-day `UserOperationEvent` sample.
+- Scope: 12 paymasters.
+- Yield: 3 above 1 ETH had no PQ-4 card. The sample added one more, which was out of scope.
+- Retry of: no.
+- Killed by: -
+- Worth retrying: no. For logs, Blockscout's search and logs APIs time out or rate-limit (429) from shared hosts.
+  Routescan's Etherscan-compatible `getLogs` worked.
+- Evidence: #2727.
+
 ## 2026-12-14: filing a card on an implementation, not the address in use (#2574, #1680, #2475, #2478)
 
 - Tried: cards and triage entries on the address a study flagged, without asking whether that address runs on its

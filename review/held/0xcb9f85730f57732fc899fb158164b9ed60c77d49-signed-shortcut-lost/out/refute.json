@@ -1,0 +1,256 @@
+{
+  "cold_read": {
+    "what_is_wrong": "stkLYRA's permit and its signed delegation (delegateBySig, delegateByTypeBySig) verify the holder only by ECDSA ecrecover, so a holder whose account takes real code can no longer use those signed paths; approve and delegate by direct call remain open.",
+    "how_bad": "A migration notice: nothing breaks unless a holder itself moves its account to real code, the direct calls survive, and nothing locks - INFORMATIONAL, liveness.",
+    "whose_money": "Users': the about 256.4M LYRA staked in the proxy by its holders (redeemable stkLYRA); no funds move through the lost signature itself.",
+    "what_can_the_team_do": "Tell stkLYRA holders to call approve and delegate directly before their accounts take real code; the permit and signed-delegation shortcuts stop for them."
+  },
+  "parts": [
+    {
+      "part": "what-1",
+      "holds": true,
+      "why": "VirtualAAVEStakedToken.sol lines 328-353: permit requires owner == ecrecover(digest, v, r, s) then approves the spender for the owner; lines 453-463: delegateBySig recovers the signatory by ecrecover and delegates for it - anyone can submit either.",
+      "checks": ["permit", "delegate-sig"]
+    },
+    {
+      "part": "what-2",
+      "holds": true,
+      "why": "Both signed paths gate on ecrecover only (permit line 349 compares to owner; delegateBySig line 459 requires a non-zero signatory) and the code offers no other way, so under EIP-8151 an owner account with real code recovers to nothing and the call reverts INVALID_SIGNATURE; an EIP-7702 delegation still recovers, as the study states.",
+      "checks": ["permit", "delegate-sig", "no1271"]
+    },
+    {
+      "part": "what-3",
+      "holds": true,
+      "why": "ERC20.sol lines 136-138 approve acts for _msgSender() with no signature; VirtualGovernancePowerDelegationERC20.sol lines 39-42 delegate acts for msg.sender; both are public and unguarded - no pause or auth anywhere in the chain I read.",
+      "checks": ["approve", "delegate"]
+    },
+    {
+      "part": "evidence-1",
+      "holds": true,
+      "why": "permit's check at line 349 is exactly the ecrecover-equals-owner require; approve at ERC20.sol lines 136-138 does the same act for the caller with no signature.",
+      "checks": ["permit", "approve"]
+    },
+    {
+      "part": "evidence-2",
+      "holds": true,
+      "why": "delegateBySig (lines 453-463) recovers the signatory and delegates for it; delegate (lines 39-42) does the same act for the caller.",
+      "checks": ["delegate-sig", "delegate"]
+    },
+    {
+      "part": "evidence-3",
+      "holds": true,
+      "why": "The proxy's EIP-1967 slot names 0x213062749d906f7a15156399f8dee230c28ea39a, whose verified source I read; LYRA balanceOf at the proxy and stkLYRA totalSupply both read 256,402,873.046 (256402873046351527453548266), pulled in from stakers.",
+      "checks": ["impl", "held", "supply", "stake"]
+    },
+    {
+      "part": "title",
+      "holds": true,
+      "why": "Names the token and the lost signed paths for accounts that take real code; no amounts, addresses or pattern codes."
+    },
+    {
+      "part": "justification",
+      "holds": true,
+      "why": "Only a holder that moves its own account to code loses the signed paths, and approve and delegate stay open to it - matches what-2 and what-3 and fits INFORMATIONAL."
+    },
+    {
+      "part": "severity",
+      "holds": true,
+      "why": "INFORMATIONAL is the rating for a migration notice; patterns.md PQ-19 (category migration-notice) says exactly this shape: signed shortcut lost, direct call kept, nothing locked."
+    },
+    {
+      "part": "pattern",
+      "holds": true,
+      "why": "PQ-19's detection - a function whose recovered address must equal a named user, next to a direct function for the same act - is permit/delegateBySig next to approve/delegate."
+    },
+    {
+      "part": "action",
+      "holds": true,
+      "why": "The direct functions it points to exist and are open to anyone: approve (ERC20.sol 136-138) and delegate (VirtualGovernancePowerDelegationERC20.sol 39-42); telling holders to use them before migrating is the right step.",
+      "checks": ["approve", "delegate"]
+    },
+    {
+      "part": "whose",
+      "holds": true,
+      "why": "users: stake (line 132) pulls each staker's LYRA into the proxy and the proxy's LYRA balance equals the stkLYRA supply, deposits the holders take back by redeem.",
+      "checks": ["stake", "held", "supply"]
+    },
+    {
+      "part": "facts",
+      "holds": true,
+      "why": "project lyra: the implementation's verified source names Lyra as author (LyraSafetyModule.sol line 13).",
+      "checks": ["team"]
+    }
+  ],
+  "attempts": {
+    "erc1271": {
+      "result": "tried-holds",
+      "note": "No second path: the implementation has no isValidSignature (selector 0x1626ba7e absent from its code) and no code-size branch; permit and both delegate-by-sig functions gate on ecrecover alone.",
+      "checks": ["no1271"]
+    },
+    "unused-implementation": {
+      "result": "does-not-apply",
+      "note": "The card is about the proxy 0xcb9f8573... itself, which is in use - it holds 256.4M LYRA with an equal stkLYRA supply - and its EIP-1967 slot names the implementation whose source the card quotes."
+    },
+    "key-state": {
+      "result": "does-not-apply",
+      "note": "The card names no protocol key: the signed paths verify each holder's own signature at call time, and the only admin key (proxy admin 0xa02a1f97..., a contract) governs upgrades, not signatures."
+    },
+    "setter": {
+      "result": "tried-holds",
+      "note": "The direct functions the card names exist and act for the caller with no guard: approve at ERC20.sol lines 136-138 and delegate at VirtualGovernancePowerDelegationERC20.sol lines 39-42.",
+      "checks": ["approve", "delegate"]
+    },
+    "path-closed": {
+      "result": "tried-holds",
+      "note": "The signed path is live at the block: DOMAIN_SEPARATOR is set and non-zero and nonces are per-owner state; nothing in the code pauses or disables permit or delegateBySig.",
+      "checks": ["domain"]
+    },
+    "direct-path": {
+      "result": "tried-holds",
+      "note": "Where the card says a direct call exists, it does: approve and delegate act on the caller with no signature and no authorisation.",
+      "checks": ["approve", "delegate"]
+    },
+    "rechecked-later": {
+      "result": "does-not-apply",
+      "note": "The signature is verified and the act completed inside the same call (permit line 349 then _approve; delegateBySig then _delegateByType); no voucher or channel state is checked later on chain."
+    },
+    "taken-back": {
+      "result": "does-not-apply",
+      "note": "This is the PQ-19 migration notice, not a rated PQ-15 signature finding."
+    },
+    "wrong-code": {
+      "result": "tried-holds",
+      "note": "The proxy's EIP-1967 implementation slot reads 0x213062749d906f7a15156399f8dee230c28ea39a, the verified source the card quotes (permit, delegateBySig and the direct calls are all in it).",
+      "checks": ["impl"]
+    },
+    "value-whose": {
+      "result": "tried-holds",
+      "note": "The proxy holds 256,402,873.046 LYRA (balanceOf on the LYRA token) exactly equal to its stkLYRA totalSupply, pulled in from stakers (stake line 132): deposits users take back - users, basis held, one address, no copies.",
+      "checks": ["held", "supply", "stake"]
+    },
+    "children": {
+      "result": "does-not-apply",
+      "note": "The ecrecover checks sit in this contract's own code; it deploys nothing and calls no signature-verifying contract."
+    },
+    "gas": {
+      "result": "does-not-apply",
+      "note": "Not a gas finding: no gas amount is fixed anywhere in the code."
+    },
+    "breaks-by-itself": {
+      "result": "does-not-apply",
+      "note": "The signed paths fail only when the recovered owner's account has code; with nobody migrated, ecrecover behaves as before and nothing here fails, and no gas constant is in the code. The dossier's scan is empty, so no replay run exists for this address to cite."
+    },
+    "recoveries-seen": {
+      "result": "does-not-apply",
+      "note": "Removal attempt: this is a finding, not a removal."
+    },
+    "unnamed-call": {
+      "result": "does-not-apply",
+      "note": "Removal attempt: this is a finding, not a removal."
+    },
+    "other-contract": {
+      "result": "does-not-apply",
+      "note": "Removal attempt: this is a finding, not a removal."
+    },
+    "proxies": {
+      "result": "does-not-apply",
+      "note": "Removal attempt: this is a finding, not a removal; the card's address is itself the live proxy, not unused implementation code."
+    },
+    "disproof-read": {
+      "result": "does-not-apply",
+      "note": "Removal attempt: no disproof is claimed; this is a finding."
+    },
+    "reopened": {
+      "result": "does-not-apply",
+      "note": "Removal attempt: this is a finding, not a removal."
+    }
+  },
+  "verdict": "agree",
+  "objections": [],
+  "checks": [
+    {
+      "id": "impl",
+      "storage": "0xcb9f85730f57732fc899fb158164b9ed60c77d49",
+      "slot": "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc",
+      "is": "0x000000000000000000000000213062749d906f7a15156399f8dee230c28ea39a",
+      "says": "the proxy's EIP-1967 implementation slot names 0x213062749d906f7a15156399f8dee230c28ea39a, the code the card quotes"
+    },
+    {
+      "id": "permit",
+      "source": "0x213062749d906f7a15156399f8dee230c28ea39a",
+      "file": "contracts/stakedToken/virtual-aave/VirtualAAVEStakedToken.sol",
+      "line": 349,
+      "has": "require(owner == ecrecover(digest, v, r, s), \"INVALID_SIGNATURE\");",
+      "says": "permit approves only when the owner equals the ECDSA-recovered address"
+    },
+    {
+      "id": "delegate-sig",
+      "source": "0x213062749d906f7a15156399f8dee230c28ea39a",
+      "file": "contracts/stakedToken/virtual-aave/VirtualAAVEStakedToken.sol",
+      "lines": [456, 461],
+      "has": "_delegateByType(signatory, delegatee, DelegationType.VOTING_POWER);",
+      "says": "delegateBySig recovers the signatory by ecrecover (line 458) and delegates for it"
+    },
+    {
+      "id": "approve",
+      "source": "0x213062749d906f7a15156399f8dee230c28ea39a",
+      "file": "@aave/aave-token/contracts/open-zeppelin/ERC20.sol",
+      "lines": [136, 138],
+      "has": "_approve(_msgSender(), spender, amount);",
+      "says": "approve sets the caller's allowance with no signature"
+    },
+    {
+      "id": "delegate",
+      "source": "0x213062749d906f7a15156399f8dee230c28ea39a",
+      "file": "contracts/stakedToken/virtual-aave/VirtualGovernancePowerDelegationERC20.sol",
+      "lines": [39, 42],
+      "has": "_delegateByType(msg.sender, delegatee, DelegationType.VOTING_POWER);",
+      "says": "delegate delegates the caller's powers with no signature"
+    },
+    {
+      "id": "no1271",
+      "selector": "0x213062749d906f7a15156399f8dee230c28ea39a",
+      "fn": "isValidSignature(bytes32,bytes)(bytes4)",
+      "absent": true,
+      "says": "the implementation has no ERC-1271 isValidSignature"
+    },
+    {
+      "id": "domain",
+      "call": "0xcb9f85730f57732fc899fb158164b9ed60c77d49",
+      "fn": "DOMAIN_SEPARATOR()(bytes32)",
+      "is": "0x341932776686d230f8e31fdc540cd17acce44fd5ef0fe79c37ff0aea1add360b",
+      "says": "the EIP-712 domain is set at the block, so the signed path is live"
+    },
+    {
+      "id": "held",
+      "call": "0x01ba67aac7f75f647d94220cc98fb30fcc5105bf",
+      "fn": "balanceOf(address)(uint256)",
+      "args": ["0xcb9f85730f57732fc899fb158164b9ed60c77d49"],
+      "is": "256402873046351527453548266",
+      "says": "the proxy holds 256,402,873.046 LYRA (18 decimals)"
+    },
+    {
+      "id": "supply",
+      "call": "0xcb9f85730f57732fc899fb158164b9ed60c77d49",
+      "fn": "totalSupply()(uint256)",
+      "is": "256402873046351527453548266",
+      "says": "the stkLYRA supply equals the LYRA held, one staked position"
+    },
+    {
+      "id": "stake",
+      "source": "0x213062749d906f7a15156399f8dee230c28ea39a",
+      "file": "contracts/stakedToken/virtual-aave/VirtualAAVEStakedToken.sol",
+      "line": 132,
+      "has": "IERC20(STAKED_TOKEN).safeTransferFrom(msg.sender, address(this), amount);",
+      "says": "staking pulls the staker's LYRA into the proxy: holders' deposits"
+    },
+    {
+      "id": "team",
+      "source": "0x213062749d906f7a15156399f8dee230c28ea39a",
+      "file": "contracts/stakedToken/LyraSafetyModule.sol",
+      "line": 13,
+      "has": "@author Lyra",
+      "says": "the verified source names Lyra as the author (project lyra)"
+    }
+  ]
+}

@@ -1,0 +1,59 @@
+{
+ "cold_read": {
+  "what_is_wrong": "The token takes a holder's approval by ECDSA-signed permit: permit recovers the signer with the precompile and requires it to equal the holder named in the call. Under EIP-8151 a holder whose account takes real code recovers nothing, so permit stops for that holder; a direct approve call keeps working.",
+  "how_bad": "INFORMATIONAL migration notice: the loss happens only if the holder itself moves its own account to code, and the same act stays open by a direct call.",
+  "whose_money": "No money sits in the contract; what is at stake is each holder's signed (gasless) allowance path, never pooled funds.",
+  "what_can_the_team_do": "Notify holders that permit stops once their account takes real code; the direct approve call keeps working."
+ },
+ "parts": [
+  {"part": "what-1", "holds": true, "why": "permit is in the implementation (ERC20PermitUpgradeable.sol:47, selector d505accf) and approve is a direct call of the holder (ERC20Upgradeable.sol:143, selector 095ea7b3); both selectors are in the runtime code of 0x7106003c, the implementation this proxy runs", "checks": ["permit-sel", "approve-sel"]},
+  {"part": "what-2", "holds": true, "why": "permit recovers with ECDSA (line 64) and reverts unless the signer equals the holder (line 65), so a holder with real code recovers nothing and permit fails; no ERC-1271 or legacy isValidSignature selector exists in the code; per the study's change an EIP-7702 delegation still recovers, so permit keeps working there", "checks": ["no-1271", "no-1271-legacy"]},
+  {"part": "what-3", "holds": true, "why": "the separator is keccak256(abi.encode(TYPE_HASH, name, version, block.chainid, address(this))) (EIP712Upgradeable.sol:89); the name and version are written only by the onlyInitializing init (lines 71-74) and the chain ID is read live; the card names those varying inputs and its own domain check read them at the block, folding in the token's own address too", "checks": []},
+  {"part": "evidence-1", "holds": true, "why": "lines 64-65 of ERC20PermitUpgradeable.sol recover and require signer == owner; the only recovery call in the source tree is this one; no isValidSignature selector in the 7,759-byte runtime code", "checks": ["no-1271", "no-1271-legacy"]},
+  {"part": "evidence-2", "holds": true, "why": "ERC20Upgradeable.sol:143 approve takes no signature and sets the caller's own allowance; the runtime code holds its selector", "checks": ["approve-src", "approve-sel"]},
+  {"part": "title", "holds": true, "why": "57 characters, names what is wrong (permit lost) and for whom (plsCYPH holders), with no amounts, addresses or pattern codes"},
+  {"part": "justification", "holds": true, "why": "matches the migration-notice rubric: the break needs the holder to move its own account to code and the direct call survives; 110 characters", "checks": ["approve-src"]},
+  {"part": "severity", "holds": true, "why": "PQ-19's category is migration-notice (patterns.md 378-390), and the INFORMATIONAL row covers a break that needs a key holder to move its own account to code"},
+  {"part": "pattern", "holds": true, "why": "patterns.md's routing puts a key holder's loss beside a direct call for the same act (approve beside a permit) in PQ-19, and a signature checked in the same call that uses it is not PQ-15", "checks": ["permit-sel", "approve-src"]},
+  {"part": "action", "holds": true, "why": "notification is the only thing the team can do: no code change restores ECDSA recovery for coded accounts and none is needed since approve stays open; starts with a verb, 103 characters", "checks": ["approve-src"]},
+  {"part": "impact", "holds": true, "why": "liveness: the signed path dies for a migrated holder while the direct call stays open; PQ-19 says nothing is locked"},
+  {"part": "evidence-level", "holds": true, "why": "source: the implementation 0x7106003c is verified on Etherscan and every code claim cites its file and line"},
+  {"part": "whose", "holds": true, "why": "empty, as allowed at value 0: the proxy holds 0 ETH and none of its own token, matching the card's $0", "checks": ["eth-balance", "self-balance"]}
+ ],
+ "attempts": {
+  "erc1271": {"result": "tried-holds", "note": "no signer-with-code fallback: the ERC-1271 selector 1626ba7e and the legacy 20c13b0b are absent from the runtime code, and the only recovery in the source tree is ECDSA.recover at ERC20PermitUpgradeable.sol:64", "checks": ["no-1271", "no-1271-legacy"]},
+  "unused-implementation": {"result": "does-not-apply", "note": "the address is the copy in use itself: an ERC1967 proxy (163 bytes) whose implementation slot names 0x7106003c, with a supply of 1,222,480.77 plsCYPH read at the block; nothing here is unused implementation code", "checks": ["impl-slot"]},
+  "key-state": {"result": "does-not-apply", "note": "the card names no stored key; permit compares the recovered address with the holder named in the call (line 65), so each holder is its own key and no key can be unset or stale"},
+  "setter": {"result": "does-not-apply", "note": "the card names no setter and its action needs none; the domain's name and version are written only by the onlyInitializing __EIP712_init_unchained and have no setter"},
+  "path-closed": {"result": "tried-holds", "note": "the signed path is open at the block: permit executes its real body and reverts with its own ERC2612ExpiredSignature on deadline 0, not an uninitialized or paused error; there is no pause selector and the domain reads live", "checks": ["permit-live", "no-pause"]},
+  "direct-path": {"result": "tried-holds", "note": "the card says a direct call exists and it does: approve(address,uint256) at ERC20Upgradeable.sol:143 sets the caller's own allowance with no signature, beside permit for the same act", "checks": ["approve-src", "approve-sel"]},
+  "rechecked-later": {"result": "does-not-apply", "note": "permit consumes the signature in the same call that grants the allowance; no other party holds a signature to check later, and the dossier lists no dependents"},
+  "taken-back": {"result": "does-not-apply", "note": "applies only to rated PQ-15 findings; this row is a PQ-19 notice and the permit signature is checked in the call that uses it"},
+  "wrong-code": {"result": "tried-holds", "note": "the code the card cites is what runs here: the proxy's EIP-1967 implementation slot reads 0x7106003caba9a49d8098b67b49d8b95c3ff66126 at the block, the verified PlsCYPHToken whose source holds the cited permit, EIP712, ERC20 and ECDSA files", "checks": ["impl-slot", "permit-sel"]},
+  "value-whose": {"result": "tried-holds", "note": "the card states no whose and shows $0; the proxy holds 0 ETH (Multicall3 getEthBalance) and 0 of its own token (balanceOf on itself), matching the dossier's facts", "checks": ["eth-balance", "self-balance"]},
+  "children": {"result": "does-not-apply", "note": "permit, approve and the domain all run in the implementation this proxy delegatecalls; the token calls no other contract on the signature path"},
+  "gas": {"result": "does-not-apply", "note": "not a gas finding; the row's root issue is signed-shortcut-lost (PQ-19)"},
+  "breaks-by-itself": {"result": "tried-holds", "note": "nothing fails with nobody migrating: for an EOA holder the recovery is a plain ecrecover(hash, v, r, s) with the caller's own gas (ECDSA.sol:190) and no fixed gas budget sits anywhere in the token; the loss needs the holder's account to take code, which is what the card says", "checks": ["ecrecover-src"]},
+  "recoveries-seen": {"result": "does-not-apply", "note": "the row is a finding, not a removal"},
+  "unnamed-call": {"result": "does-not-apply", "note": "the row is a finding, not a removal"},
+  "other-contract": {"result": "does-not-apply", "note": "the row is a finding, not a removal"},
+  "proxies": {"result": "does-not-apply", "note": "the row is a finding, not a removal; and this address is itself a proxy, not implementation code"},
+  "disproof-read": {"result": "does-not-apply", "note": "the row is a finding, not a removal"},
+  "reopened": {"result": "does-not-apply", "note": "the row is a finding, not a removal"}
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {"id": "impl-slot", "storage": "0xf3fb046dd0b62eb0ef8b811280ccda8aa252b35e", "slot": "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc", "is": "0x0000000000000000000000007106003caba9a49d8098b67b49d8b95c3ff66126", "says": "the proxy's EIP-1967 implementation slot names the verified PlsCYPHToken the card cites"},
+  {"id": "no-1271", "bytecode": "0x7106003caba9a49d8098b67b49d8b95c3ff66126", "has": "1626ba7e", "absent": true, "says": "the ERC-1271 isValidSignature selector is not in the runtime code"},
+  {"id": "no-1271-legacy", "bytecode": "0x7106003caba9a49d8098b67b49d8b95c3ff66126", "has": "20c13b0b", "absent": true, "says": "the legacy isValidSignature selector is not in the runtime code"},
+  {"id": "permit-sel", "selector": "0x7106003caba9a49d8098b67b49d8b95c3ff66126", "fn": "permit(address,address,uint256,uint256,uint8,bytes32,bytes32)", "says": "the permit selector is in the implementation's runtime code"},
+  {"id": "approve-sel", "selector": "0x7106003caba9a49d8098b67b49d8b95c3ff66126", "fn": "approve(address,uint256)", "says": "the approve selector is in the implementation's runtime code"},
+  {"id": "no-pause", "selector": "0x7106003caba9a49d8098b67b49d8b95c3ff66126", "fn": "pause()", "absent": true, "says": "no pause selector in the implementation's runtime code"},
+  {"id": "permit-live", "call": "0xf3fb046dd0b62eb0ef8b811280ccda8aa252b35e", "fn": "permit(address,address,uint256,uint256,uint8,bytes32,bytes32)", "args": ["0x0000000000000000000000000000000000000001", "0x0000000000000000000000000000000000000002", 1, 0, 0, "0x0000000000000000000000000000000000000000000000000000000000000000", "0x0000000000000000000000000000000000000000000000000000000000000000"], "reverts": true, "says": "permit executes its real body at the block: it reverts with the permit's own expired-deadline error, not uninitialized or paused"},
+  {"id": "approve-src", "source": "0x7106003caba9a49d8098b67b49d8b95c3ff66126", "file": "lib/openzeppelin-contracts-upgradeable/contracts/token/ERC20/ERC20Upgradeable.sol", "line": 143, "has": "function approve(address spender, uint256 value)", "says": "approve is a plain direct call that sets the caller's own allowance with no signature"},
+  {"id": "ecrecover-src", "source": "0x7106003caba9a49d8098b67b49d8b95c3ff66126", "file": "lib/openzeppelin-contracts/contracts/utils/cryptography/ECDSA.sol", "line": 190, "has": "address signer = ecrecover(hash, v, r, s);", "says": "the recovery is the ecrecover precompile with the caller's own gas, no fixed budget"},
+  {"id": "eth-balance", "call": "0xcA11bde05977b3631167028862bE2a173976CA11", "fn": "getEthBalance(address)(uint256)", "args": ["0xf3fb046dd0b62eb0ef8b811280ccda8aa252b35e"], "is": 0, "says": "the proxy holds no ETH"},
+  {"id": "self-balance", "call": "0xf3fb046dd0b62eb0ef8b811280ccda8aa252b35e", "fn": "balanceOf(address)(uint256)", "args": ["0xf3fb046dd0b62eb0ef8b811280ccda8aa252b35e"], "is": 0, "says": "the token holds none of itself"}
+ ]
+}

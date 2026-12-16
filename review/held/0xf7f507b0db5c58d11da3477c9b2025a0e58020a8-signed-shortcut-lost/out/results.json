@@ -1,0 +1,50 @@
+[
+ {
+  "id": "permit-recover",
+  "says": "permit recovers the signature with the ecrecover precompile",
+  "status": "ok",
+  "found": "UniswapV3xPYT.sol lines 130-130: address recoveredAddress = ecrecover("
+ },
+ {
+  "id": "permit-owner",
+  "says": "permit accepts only when the recovered address equals the owner argument the caller names, and reverts otherwise",
+  "status": "ok",
+  "found": "UniswapV3xPYT.sol lines 154-154: require(recoveredAddress != address(0) && recoveredAddress == owner, \"INVALID_SIGNER\");"
+ },
+ {
+  "id": "permit-allowance",
+  "says": "on a match, permit sets that holder's allowance for the spender",
+  "status": "ok",
+  "found": "UniswapV3xPYT.sol lines 156-156: allowance[recoveredAddress][spender] = value;"
+ },
+ {
+  "id": "approve-direct",
+  "says": "approve sets the caller's own allowance with no signature",
+  "status": "ok",
+  "found": "UniswapV3xPYT.sol lines 69-69: allowance[msg.sender][spender] = amount;"
+ },
+ {
+  "id": "no-1271",
+  "says": "the runtime code holds no ERC-1271 isValidSignature selector",
+  "status": "ok",
+  "found": "0x20c13b0b absent"
+ },
+ {
+  "id": "supply",
+  "says": "the token had no supply at the block",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "asset-holding",
+  "says": "the vault held none of its asset (the pop-USDC PYT) at the block",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "team",
+  "says": "the token's on-chain name names the Timeless team",
+  "status": "ok",
+  "found": "Timeless Popcorn USD Coin Vault xPYT"
+ }
+]

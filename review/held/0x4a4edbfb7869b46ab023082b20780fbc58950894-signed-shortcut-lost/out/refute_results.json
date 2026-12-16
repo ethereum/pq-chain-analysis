@@ -1,0 +1,80 @@
+[
+ {
+  "id": "code",
+  "says": "the address holds 4,436 bytes of code at the block, keccak 0x71525f8b1ae6840d413840a4142bf0afff028335b1c7140589ac20eb6f9f9575, the code every check here reads",
+  "status": "ok",
+  "found": "contract, 4,436 bytes"
+ },
+ {
+  "id": "no-1271",
+  "says": "the ERC-1271 isValidSignature selector is not in the code",
+  "status": "ok",
+  "found": "absent in 4,436 bytes"
+ },
+ {
+  "id": "vcheck",
+  "says": "the wrapper requires (v & 0xff) to be 27 or 28 and reverts Error(v) otherwise",
+  "status": "ok",
+  "found": "present in 4,436 bytes"
+ },
+ {
+  "id": "ysub",
+  "says": "the helper masks both operands with 0xff and subtracts, computing v minus 27",
+  "status": "ok",
+  "found": "present in 4,436 bytes"
+ },
+ {
+  "id": "ecrecover-call",
+  "says": "the code's only call-family instruction: the recovery call with a SUB feeding its arguments",
+  "status": "ok",
+  "found": "present in 4,436 bytes"
+ },
+ {
+  "id": "nonce0",
+  "says": "the permit counter is 0 at the block, the nonce hashed into the checked digest",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "ds",
+  "says": "the token's signing domain, which my bytecode run confirms is the domain of the digest the permit builds",
+  "status": "ok",
+  "found": "0x55075b179f2fab16e9937effc1add0686fcea5d9328be77cf2ef05b3f8747dc3"
+ },
+ {
+  "id": "supply0",
+  "says": "no holder exists at the block",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "sig-valid-v27",
+  "says": "asked directly, the precompile returns the holder for the digest the permit builds, with v = 27: the signature is valid",
+  "status": "ok",
+  "found": "0x000000000000000000000000c435f3f2152841b8cc2d98496bb18277c0628396"
+ },
+ {
+  "id": "sig-empty-v0",
+  "says": "the same digest and r, s with v = 0 - the value the wrapper passes - return nothing",
+  "status": "ok",
+  "found": "0x"
+ },
+ {
+  "id": "permit-v27",
+  "says": "the permit reverts for a v = 27 signature that the precompile itself accepts and that returns the holder",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted: sig0', 'data': '0x08c379a000000000000000000000000000000000000000000000000000000000000000200000000000000000)"
+ },
+ {
+  "id": "permit-v28",
+  "says": "the same call with v = 28 reverts the same way",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted: sig0', 'data': '0x08c379a000000000000000000000000000000000000000000000000000000000000000200000000000000000)"
+ },
+ {
+  "id": "approve-works",
+  "says": "a plain approve succeeds at the block with no signature: the direct path the card cites works",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000001"
+ }
+]

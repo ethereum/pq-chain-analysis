@@ -1,0 +1,62 @@
+[
+ {
+  "id": "symbol",
+  "says": "the address is the SY-sfPEPE share token the card describes",
+  "status": "ok",
+  "found": "SY-sfPEPE"
+ },
+ {
+  "id": "supply",
+  "says": "no shares are outstanding at the block",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "paused",
+  "says": "token transfers are not paused at the block",
+  "status": "ok",
+  "found": "False"
+ },
+ {
+  "id": "permit-body",
+  "says": "permit is defined in this contract",
+  "status": "ok",
+  "found": "contracts/pendle/contracts/core/erc20/PendleERC20Permit.sol lines 34-34: function permit("
+ },
+ {
+  "id": "recover",
+  "says": "permit recovers the signer with plain ECDSA",
+  "status": "ok",
+  "found": "contracts/pendle/contracts/core/erc20/PendleERC20Permit.sol lines 49-49: address signer = ECDSA.recover(hash, v, r, s);"
+ },
+ {
+  "id": "match",
+  "says": "the recovered address must equal the holder named in the call",
+  "status": "ok",
+  "found": "contracts/pendle/contracts/core/erc20/PendleERC20Permit.sol lines 50-50: require(signer == owner, \"ERC20Permit: invalid signature\");"
+ },
+ {
+  "id": "approve-body",
+  "says": "approve sets the caller's own allowance without a signature",
+  "status": "ok",
+  "found": "contracts/pendle/contracts/core/erc20/PendleERC20.sol lines 129-131: function approve(address spender, uint256 amount) external virtual override returns (bool) { address owner = _msgSender("
+ },
+ {
+  "id": "no-1271",
+  "says": "the ERC-1271 isValidSignature selector is not in the runtime code",
+  "status": "ok",
+  "found": "absent in 16,830 bytes"
+ },
+ {
+  "id": "no-1271-legacy",
+  "says": "the legacy isValidSignature selector is not in the runtime code",
+  "status": "ok",
+  "found": "absent in 16,830 bytes"
+ },
+ {
+  "id": "code-match",
+  "says": "16,830 bytes of runtime code, matching the dossier's scan of this address",
+  "status": "ok",
+  "found": "contract, 16,830 bytes"
+ }
+]

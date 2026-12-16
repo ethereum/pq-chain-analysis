@@ -1,0 +1,56 @@
+[
+ {
+  "id": "proxy-slot",
+  "says": "the EIP-1967 slot points at the verified implementation the card cites",
+  "status": "ok",
+  "found": "0x0000000000000000000000005680d0dba7a8f8ad218d8290d9890809c308174f"
+ },
+ {
+  "id": "owner-eoa",
+  "says": "the owner that can mint and pause is a plain EOA, not a contract",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "supply-0",
+  "says": "no token exists at the block",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "not-paused",
+  "says": "the token is not paused at the block",
+  "status": "ok",
+  "found": "False"
+ },
+ {
+  "id": "bridge-0",
+  "says": "the bridge mint and burn sequence is still 0",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "eth-0",
+  "says": "the proxy holds no ETH",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "permit-src",
+  "says": "permit recovers the holder with ecrecover and requires it to equal the holder argument",
+  "status": "ok",
+  "found": "lib/openzeppelin-contracts-upgradeable/contracts/token/ERC20/extensions/draft-ERC20PermitUpgradeable.sol lines 71-72: address signer = ECDSAUpgradeable.recover(hash, v, r, s); require(signer == owner, \"ERC20Permit: invalid signature\");"
+ },
+ {
+  "id": "approve-src",
+  "says": "approve sets the allowance for the caller with no signature",
+  "status": "ok",
+  "found": "lib/openzeppelin-contracts-upgradeable/contracts/token/ERC20/ERC20Upgradeable.sol lines 141-142: function approve(address spender, uint256 amount) public virtual override returns (bool) { address owner = _msgSender();"
+ },
+ {
+  "id": "no-1271",
+  "says": "the ERC-1271 isValidSignature selector is not in the runtime code",
+  "status": "ok",
+  "found": "absent in 9,617 bytes"
+ }
+]

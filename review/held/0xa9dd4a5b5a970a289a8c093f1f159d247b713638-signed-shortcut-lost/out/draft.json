@@ -1,0 +1,52 @@
+{
+ "verdict": "finding",
+ "pattern": "PQ-19",
+ "issue": "signed-shortcut-lost",
+ "severity": "INFORMATIONAL",
+ "impact": "liveness",
+ "evidence_level": "bytecode",
+ "title": "Metal token holders lose the signed permit when the account takes real code",
+ "justification": {
+  "text": "Permit dies for a holder whose account takes real code; direct approve stays, nothing locks: a migration notice.",
+  "checks": ["ec-call", "erc1271-absent", "approve-selector", "eip"]
+ },
+ "what": [
+  {"text": "Metal (MTL) is a token whose holder can set an allowance by signed permit or direct approve.", "checks": ["token-code", "name-call", "symbol-call", "permit-selector", "approve-selector", "permit-ok"]},
+  {"text": "Permit reverts unless the recovered signer equals the owner argument; an account taking real code loses permit, keeps approve.", "checks": ["permit-selector", "permit-mismatch", "permit-ok", "ec-call", "eip", "approve-selector"]},
+  {"text": "An EIP-7702 delegation still recovers, so only real code breaks the path.", "checks": ["eip", "ec-call"]}
+ ],
+ "evidence": [
+  {"text": "[permit](https://etherscan.io/address/0xa9dd4a5b5a970a289a8c093f1f159d247b713638#code) recovers the signature and reverts with an invalid-signer error unless the signer equals the owner argument.", "checks": ["permit-selector", "permit-mismatch", "permit-ok"]},
+  {"text": "[The recovery call](https://etherscan.io/address/0xa9dd4a5b5a970a289a8c093f1f159d247b713638#code) forwards all remaining gas, not a fixed amount, so the cost rise cannot stop it for lack of gas.", "checks": ["ec-call"]},
+  {"text": "The whole 78,588,888 MTL supply sits in the [owner account](https://etherscan.io/address/0x55accb849ea8385ecb223e94995ed1bca8074426), which has no code today.", "checks": ["supply", "owner-balance", "owner-call", "owner-eoa"]}
+ ],
+ "facts": {
+  "name": {"value": "Metal", "checks": ["name-call"]}
+ },
+ "mechanism": "Permit (selector 0xd505accf) reads owner, spender, value, deadline, v, r and s, checks the deadline, reads the owner's nonce, and hashes the EIP-712 permit typehash (0x6e71edae...) with the stored domain separator. The digest is recovered by the code's only staticcall to the ecrecover precompile (address 1), which takes GAS (all remaining), not a constant. The recovered address is masked and compared with the owner argument; a mismatch reverts with ERC2612InvalidSigner (0x4b800e46), shown by a call at the block with a fresh key's signature and a different owner argument. The same call with the owner argument equal to the recovered signer succeeds at the block (nonce 0, zero balance), so the signed path is open. The final ERC-1271 selector 0x1626ba7e is absent, plain and in the shifted PUSH4 0x0b135d3f / PUSH1 0xe1 / SHL compiled form, so the check never asks the account itself. approve (0x095ea7b3) takes no signature. The code makes no other external calls. owner() is 0x55accb849ea8385ecb223e94995ed1bca8074426, an address with no code, holding the whole 78,588,888 MTL supply (balanceOf equals totalSupply). A further function (selector 0x86d1a69f) reads a stored timestamp and a one-year-in-seconds constant; it recovers no signature. Under the change the recovery returns nothing for a real-code owner, so permit reverts for that account; a 7702 delegation still recovers.",
+ "ruled_out": [
+  "ERC-1271: the final selector 0x1626ba7e is absent from the code, plain and in the shifted compiled form; a signer with code is never asked for its own validity.",
+  "A fixed gas amount on the recovery (the PQ-14 shape): the recovery call takes GAS (all remaining) and the code has no other staticcall, so nothing fails on activation day for a caller that has not migrated.",
+  "A signature checked later (the PQ-15 shape): the signature is checked and spent in the same call, so no party holds a permit signature before it is used.",
+  "An unused token: it has 78,588,888 MTL outstanding, all in the owner account; the study's count of 13 calls in 90 days and this row's own read of 0 disagree, so the card states no activity.",
+  "A second address runs this same code (the row's family data); this card is about this address alone, read at the block.",
+  "A proxy or a delegate: no proxy was read for this address and the code makes no external calls, so nothing runs or checks this elsewhere."
+ ],
+ "questions": [],
+ "checks": [
+  {"id": "token-code", "code": "0xa9dd4a5b5a970a289a8c093f1f159d247b713638", "is": "contract", "bytes": 8934, "says": "the address runs this contract code at the block"},
+  {"id": "name-call", "call": "0xa9dd4a5b5a970a289a8c093f1f159d247b713638", "fn": "name()(string)", "is": "Metal", "says": "the token's name is Metal"},
+  {"id": "symbol-call", "call": "0xa9dd4a5b5a970a289a8c093f1f159d247b713638", "fn": "symbol()(string)", "is": "MTL", "says": "the token's symbol is MTL"},
+  {"id": "supply", "call": "0xa9dd4a5b5a970a289a8c093f1f159d247b713638", "fn": "totalSupply()(uint256)", "is": "7858888800000000", "says": "the token has 78,588,888 MTL outstanding"},
+  {"id": "owner-call", "call": "0xa9dd4a5b5a970a289a8c093f1f159d247b713638", "fn": "owner()(address)", "is": "0x55accb849ea8385ecb223e94995ed1bca8074426", "says": "the token's owner account is 0x55accb849ea8385ecb223e94995ed1bca8074426"},
+  {"id": "owner-balance", "call": "0xa9dd4a5b5a970a289a8c093f1f159d247b713638", "fn": "balanceOf(address)(uint256)", "args": ["0x55accb849ea8385ecb223e94995ed1bca8074426"], "is": "7858888800000000", "says": "the owner account holds the whole 78,588,888 MTL supply"},
+  {"id": "owner-eoa", "code": "0x55accb849ea8385ecb223e94995ed1bca8074426", "is": "empty", "says": "the owner account has no code today"},
+  {"id": "permit-selector", "selector": "0xa9dd4a5b5a970a289a8c093f1f159d247b713638", "fn": "permit(address,address,uint256,uint256,uint8,bytes32,bytes32)", "says": "permit, the signed allowance path, is in the code"},
+  {"id": "approve-selector", "selector": "0xa9dd4a5b5a970a289a8c093f1f159d247b713638", "fn": "approve(address,uint256)", "says": "approve, the direct allowance path, is in the code"},
+  {"id": "erc1271-absent", "selector": "0xa9dd4a5b5a970a289a8c093f1f159d247b713638", "fn": "isValidSignature(bytes,bytes)", "absent": true, "says": "the code never asks an account to validate a signature itself (the ERC-1271 selector is absent, plain or shifted)"},
+  {"id": "ec-call", "bytecode": "0xa9dd4a5b5a970a289a8c093f1f159d247b713638", "has": "0x600060018888888860405160008152602001604052604051611508949392919061223c565b6020604051602081039080840390855afa", "says": "permit's signature check is a staticcall to the ecrecover precompile (address 1) with all remaining gas, not a fixed amount"},
+  {"id": "permit-mismatch", "call": "0xa9dd4a5b5a970a289a8c093f1f159d247b713638", "fn": "permit(address,address,uint256,uint256,uint8,bytes32,bytes32)", "args": ["0x0000000000000000000000000000000000000042", "0x1111111111111111111111111111111111111111", 100000000, 99999999999, 27, "0x4265ce819464c43df23fb0695f467e7db9537b0fd7fa7fce50a18712f20b73f2", "0x4f727caff2a4cb087983d961d3b280a9730fa9b276b1f05aa05b6a27f8fd0238"], "reverts_with": "0x4b800e46", "says": "a signature recovering an address other than the owner argument reverts as an invalid signer"},
+  {"id": "permit-ok", "call": "0xa9dd4a5b5a970a289a8c093f1f159d247b713638", "fn": "permit(address,address,uint256,uint256,uint8,bytes32,bytes32)()", "args": ["0x469e0e3b8083fe311fa37e1952e046936b18b89e", "0x1111111111111111111111111111111111111111", 100000000, 99999999999, 27, "0xc38da5b0ab914dca13716cf54d7a460c2d64ab37f711b4bd6f8792be4c574270", "0x714b61351b744fb453ea22799160a155e4a8cc852b76bba9bb686c290457ae3f"], "is": "0x", "says": "the same call succeeds when the signer equals the owner argument, an account without code: the signed path is open at the block"},
+  {"id": "eip", "ref": "https://github.com/ethereum/EIPs/blob/8194528a2ee9a4893a398a5871c470ab0ac3b09a/EIPS/eip-8151.md", "says": "the change: ecrecover returns nothing for an account with real code; a 7702 delegation still recovers"}
+ ]
+}
