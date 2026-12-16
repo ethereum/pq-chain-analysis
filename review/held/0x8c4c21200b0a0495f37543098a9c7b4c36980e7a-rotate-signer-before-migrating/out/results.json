@@ -1,0 +1,182 @@
+[
+ {
+  "id": "create",
+  "says": "createProxy is the function that creates a launch proxy",
+  "status": "ok",
+  "found": "contracts/launch/MoonThatCommunityLaunchFactory.sol lines 41-41: function createProxy("
+ },
+ {
+  "id": "create-sig",
+  "says": "createProxy checks the oracle's signed message before cloning",
+  "status": "ok",
+  "found": "contracts/launch/MoonThatCommunityLaunchFactory.sol lines 57-62: checkValidSignedMessage( derivedMessageHash, messageHash_, messageSignature_, messageTimestamp_ );"
+ },
+ {
+  "id": "clone",
+  "says": "createProxy clones a new launch proxy",
+  "status": "ok",
+  "found": "contracts/launch/MoonThatCommunityLaunchFactory.sol lines 73-73: proxy = Clones.clone(_singleton);"
+ },
+ {
+  "id": "msg-check",
+  "says": "checkValidSignedMessage validates the signature first",
+  "status": "ok",
+  "found": "contracts/lib/OracleSigned.sol lines 31-40: function checkValidSignedMessage( bytes32 derivedMessageHash_, bytes32 providedMessageHash_, bytes memory messageSignatu"
+ },
+ {
+  "id": "oracle-stored",
+  "says": "the trusted oracle address is kept in storage",
+  "status": "ok",
+  "found": "contracts/lib/OracleSigned.sol lines 16-16: address private _oracle;"
+ },
+ {
+  "id": "oracle-check",
+  "says": "the signature is checked against the stored oracle with SignatureChecker",
+  "status": "ok",
+  "found": "contracts/lib/OracleSigned.sol lines 98-104: return ( SignatureChecker.isValidSignatureNow( _oracle, signedMessageHash, messageSignature_ ) );"
+ },
+ {
+  "id": "revert",
+  "says": "a failed oracle signature check reverts, so no proxy is created",
+  "status": "ok",
+  "found": "contracts/lib/OracleSigned.sol lines 111-113: if (!_isValidSignature(messageHash_, messageSignature_)) { revert InvalidOracleSignature(); }"
+ },
+ {
+  "id": "sigcheck-ecdsa",
+  "says": "SignatureChecker tries ECDSA recovery first",
+  "status": "ok",
+  "found": "@openzeppelin/contracts/utils/cryptography/SignatureChecker.sol lines 22-26: function isValidSignatureNow(address signer, bytes32 hash, bytes memory signature) internal view returns (bool) { (addre"
+ },
+ {
+  "id": "sigcheck-1271",
+  "says": "after ECDSA it asks the signer through ERC-1271 with the full signature",
+  "status": "ok",
+  "found": "@openzeppelin/contracts/utils/cryptography/SignatureChecker.sol lines 41-46: (bool success, bytes memory result) = signer.staticcall( abi.encodeCall(IERC1271.isValidSignature, (hash, signature)) );"
+ },
+ {
+  "id": "sigcheck-magic",
+  "says": "the ERC-1271 answer must be the magic selector",
+  "status": "ok",
+  "found": "@openzeppelin/contracts/utils/cryptography/SignatureChecker.sol lines 44-46: return (success && result.length >= 32 && abi.decode(result, (bytes32)) == bytes32(IERC1271.isValidSignature.selector));"
+ },
+ {
+  "id": "ecdsa-recover",
+  "says": "the recovery calls ecrecover directly with all gas",
+  "status": "ok",
+  "found": "@openzeppelin/contracts/utils/cryptography/ECDSA.sol lines 142-142: address signer = ecrecover(hash, v, r, s);"
+ },
+ {
+  "id": "ecdsa-zero",
+  "says": "a zero recovery, what EIP-8151 returns for real code, is an error",
+  "status": "ok",
+  "found": "@openzeppelin/contracts/utils/cryptography/ECDSA.sol lines 142-145: address signer = ecrecover(hash, v, r, s); if (signer == address(0)) { return (address(0), RecoverError.InvalidSignature"
+ },
+ {
+  "id": "oracle-write",
+  "says": "_setOracle writes the stored oracle address",
+  "status": "ok",
+  "found": "contracts/lib/OracleSigned.sol lines 60-60: _oracle = newOracle_;"
+ },
+ {
+  "id": "set-oracle",
+  "says": "a platform admin replaces the oracle with setOracle",
+  "status": "ok",
+  "found": "contracts/launch/MoonThatCommunityLaunchFactory.sol lines 111-113: function setOracle(address oracle_) external onlyPlatformAdmin { _setOracle(oracle_); }"
+ },
+ {
+  "id": "only-platform",
+  "says": "onlyPlatformAdmin checks the PLATFORM_ADMIN_ROLE",
+  "status": "ok",
+  "found": "contracts/lib/AuthorityModel.sol lines 26-29: modifier onlyPlatformAdmin() { _checkRole(PLATFORM_ADMIN_ROLE); _; }"
+ },
+ {
+  "id": "eip8151",
+  "says": "ecrecover returns nothing for an account with real code; an EIP-7702 delegation still recovers",
+  "status": "skip",
+  "found": "a written record, not re-run"
+ },
+ {
+  "id": "oracle",
+  "says": "the oracle set at the block",
+  "status": "ok",
+  "found": "0xdfe71f2ed588e0e585081f7f1a858e2d106cef98"
+ },
+ {
+  "id": "oracle-code",
+  "says": "the oracle account has no code at the block",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "oracle-nonce",
+  "says": "the oracle has never sent a transaction",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "paused",
+  "says": "the factory is not paused at the block",
+  "status": "ok",
+  "found": "False"
+ },
+ {
+  "id": "decommissioned",
+  "says": "the factory is not decommissioned at the block",
+  "status": "ok",
+  "found": "False"
+ },
+ {
+  "id": "factory-nonce",
+  "says": "the factory has created 15 launch proxies",
+  "status": "ok",
+  "found": "16"
+ },
+ {
+  "id": "admin",
+  "says": "the default admin at the block",
+  "status": "ok",
+  "found": "0x5a5f5f188d6ad8e7868923100eb95c2122841434"
+ },
+ {
+  "id": "owner",
+  "says": "owner() returns the same default admin",
+  "status": "ok",
+  "found": "0x5a5f5f188d6ad8e7868923100eb95c2122841434"
+ },
+ {
+  "id": "admin-code",
+  "says": "the default admin is a contract at the block",
+  "status": "ok",
+  "found": "contract, 171 bytes"
+ },
+ {
+  "id": "default-role",
+  "says": "the default admin holds DEFAULT_ADMIN_ROLE",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "grant-role",
+  "says": "the default admin can grant itself PLATFORM_ADMIN_ROLE at the block",
+  "status": "ok",
+  "found": ""
+ },
+ {
+  "id": "setoracle-direct",
+  "says": "setOracle from the default admin reverts until it grants itself the platform-admin role",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted', 'data': '0xe2517d3f0000000000000000000000005a5f5f188d6ad8e7868923100eb95c21228414345246556c0ab216b5b325ad)"
+ },
+ {
+  "id": "erc1271-full-sig",
+  "says": "with ERC-1271 stub code at the oracle that accepts only a 100-byte signature, createProxy with a 100-byte signature succeeds: the full signature reaches ERC-1271",
+  "status": "ok",
+  "found": "0x000000000000000000000000a06f1111284487e92d778b84e7d679d4fcd1e10b"
+ },
+ {
+  "id": "erc1271-short-sig",
+  "says": "the same call with a 64-byte signature reverts: the ERC-1271 call gets the signature bytes themselves",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted', 'data': '0x2f58c7cd'})"
+ }
+]

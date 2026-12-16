@@ -1,0 +1,169 @@
+{
+ "cold_read": {
+  "what_is_wrong": "The launch factory creates launch proxies only when a signature from its stored oracle validates; if the oracle's account takes real code that does not answer ERC-1271, ECDSA recovery returns nothing and launches stop.",
+  "how_bad": "INFORMATIONAL migration notice: nothing breaks today and the factory holds no funds; launches stop only if the oracle key holder migrates its account to real code without ERC-1271.",
+  "whose_money": "No money is held here ($0); the loss is the factory's launch service for users, not funds.",
+  "what_can_the_team_do": "A platform admin can replace the oracle with setOracle, or the oracle can make its new code answer ERC-1271, before the oracle's account takes real code."
+ },
+ "parts": [
+  {
+   "part": "what-1",
+   "holds": true,
+   "why": "createProxy is the only function that clones a launch proxy (line 73) and it calls checkValidSignedMessage (lines 57-62), which checks SignatureChecker.isValidSignatureNow(_oracle, ...) (OracleSigned lines 99-104); SignatureChecker tries ECDSA.tryRecover first and then asks the signer through ERC-1271 (SignatureChecker lines 22-27, 41-46).",
+   "checks": ["create", "create-sig", "clone", "oracle-used", "sigcheck-ecdsa", "sigcheck-1271"]
+  },
+  {
+   "part": "what-2",
+   "holds": true,
+   "why": "Under EIP-8151 ecrecover returns nothing for an account with real code, ECDSA.tryRecover maps address(0) to InvalidSignature (ECDSA lines 142-145), and only the ERC-1271 staticcall with the magic selector can still pass (SignatureChecker lines 41-46); otherwise _checkValidSignature reverts InvalidOracleSignature (OracleSigned lines 111-113), so createProxy reverts until setOracle (onlyPlatformAdmin, default admin can grant itself the role) changes _oracle; an EIP-7702 delegation still recovers.",
+   "checks": ["ecdsa-zero", "sigcheck-1271", "sigcheck-magic", "revert-invalid", "set-oracle", "default-role", "grant-role", "oracle-code"]
+  },
+  {
+   "part": "evidence-1",
+   "holds": true,
+   "why": "createProxy calls checkValidSignedMessage before Clones.clone, and that function validates the signature against the stored _oracle through SignatureChecker.",
+   "checks": ["create", "create-sig", "oracle-used"]
+  },
+  {
+   "part": "evidence-2",
+   "holds": true,
+   "why": "SignatureChecker.isValidSignatureNow runs ECDSA.tryRecover first, then staticcalls the signer with abi.encodeCall(IERC1271.isValidSignature, (hash, signature)) and requires the magic selector.",
+   "checks": ["sigcheck-ecdsa", "sigcheck-1271", "sigcheck-magic"]
+  },
+  {
+   "part": "evidence-3",
+   "holds": true,
+   "why": "paused() and isDecommissioned() are false at the block, oracle() has no code, and setOracle is onlyPlatformAdmin while the default admin holds DEFAULT_ADMIN_ROLE and can grant itself PLATFORM_ADMIN_ROLE (the default admin is a live Safe, threshold 2, nonce 4).",
+   "checks": ["paused", "decommissioned", "oracle-code", "set-oracle", "default-role", "grant-role"]
+  },
+  {
+   "part": "title",
+   "holds": true,
+   "why": "The factory's stored oracle is checked by ECDSA first; once its account has real code, only an ERC-1271 answer from its new code keeps the signature valid (ECDSA lines 142-145, SignatureChecker lines 41-46).",
+   "checks": ["oracle-used", "ecdsa-zero", "sigcheck-1271"]
+  },
+  {
+   "part": "justification",
+   "holds": true,
+   "why": "Launches revert when the oracle's account has real code that fails ERC-1271 (OracleSigned lines 111-113), and the default admin Safe can grant itself PLATFORM_ADMIN_ROLE and call setOracle to replace it before that.",
+   "checks": ["ecdsa-zero", "sigcheck-1271", "set-oracle", "default-role", "grant-role"]
+  },
+  {
+   "part": "severity",
+   "holds": true,
+   "why": "The break needs the oracle key holder to move its own account to real code, so under AGENTS.md this is a migration notice at INFORMATIONAL whatever it would stop; nothing fails with nobody migrating.",
+   "checks": ["oracle-code", "ecdsa-recover"]
+  },
+  {
+   "part": "pattern",
+   "holds": true,
+   "why": "The recovered address is compared with one stored key _oracle that a callable function (setOracle) replaces; there is no direct call creating a proxy and the signature is checked in the same call that uses it, so PQ-17 applies rather than PQ-15, PQ-16 or PQ-19.",
+   "checks": ["oracle-stored", "oracle-used", "set-oracle", "create-sig"]
+  },
+  {
+   "part": "action",
+   "holds": true,
+   "why": "setOracle is onlyPlatformAdmin and writes _oracle through _setOracle, the default admin Safe can grant itself PLATFORM_ADMIN_ROLE, and SignatureChecker asks the oracle's new code through ERC-1271 with the full signature and accepts its magic selector.",
+   "checks": ["set-oracle", "oracle-write", "only-platform", "default-role", "grant-role", "sigcheck-1271"]
+  }
+ ],
+ "attempts": {
+  "erc1271": {
+   "result": "tried-holds",
+   "note": "The checker does ask the oracle's account through ERC-1271 after ECDSA fails (SignatureChecker lines 22-27, 41-46), but only an answer with the magic selector counts; the card already states this and limits the break to new code that does not answer ERC-1271, so the fallback does not refute it.",
+   "checks": ["sigcheck-ecdsa", "sigcheck-1271", "sigcheck-magic"]
+  },
+  "unused-implementation": {
+   "result": "does-not-apply",
+   "note": "This is not an implementation behind proxies or clones: the address is the factory itself (proxy_of null, upgradeable no), its own storage holds the oracle, and it has created 15 launch proxies (nonce 16).",
+   "checks": ["addr-code", "factory-nonce"]
+  },
+  "key-state": {
+   "result": "tried-holds",
+   "note": "oracle() at the block is 0xDfe71f2ed588E0e585081f7F1A858e2d106CEF98, a non-zero account with empty code and nonce 0, and that is the stored _oracle the signature check compares against.",
+   "checks": ["oracle", "oracle-code", "oracle-nonce", "oracle-used"]
+  },
+  "setter": {
+   "result": "tried-holds",
+   "note": "setOracle is onlyPlatformAdmin and _setOracle writes _oracle (reverting only for zero); the default admin Safe holds DEFAULT_ADMIN_ROLE, can grant itself PLATFORM_ADMIN_ROLE, and is live (threshold 2, nonce 4), so the setter can be called.",
+   "checks": ["set-oracle", "oracle-write", "only-platform", "default-role", "grant-role", "admin-code", "admin-safe-threshold", "admin-safe-nonce"]
+  },
+  "path-closed": {
+   "result": "tried-holds",
+   "note": "The factory is neither paused nor decommissioned at the block and the oracle is set, so createProxy is open; a platform admin could also unpause.",
+   "checks": ["paused", "decommissioned", "oracle"]
+  },
+  "direct-path": {
+   "result": "tried-holds",
+   "note": "createProxy is the only function that clones a proxy and it always runs checkValidSignedMessage first; a call without a valid oracle signature reverts with InvalidOracleSignature.",
+   "checks": ["create-sig", "clone", "create-revert"]
+  },
+  "rechecked-later": {
+   "result": "does-not-apply",
+   "note": "The signature is checked in the same call that creates the proxy; the message hash binds msg.sender, the factory address, coinId, deployerUserId and timestamp, and no later on-chain step re-checks it.",
+   "checks": ["create-sig", "msg-binding"]
+  },
+  "taken-back": {
+   "result": "does-not-apply",
+   "note": "This card is a migration notice, not a rated PQ-15 finding where another party relies on an earlier signature; there is nothing for the signer to take back."
+  },
+  "wrong-code": {
+   "result": "tried-holds",
+   "note": "The verified MoonThatCommunityLaunchFactory source runs at this address (10,554 bytes of code, not a proxy), and the cited OracleSigned and OpenZeppelin files are its inherited code.",
+   "checks": ["addr-code", "create"]
+  },
+  "value-whose": {
+   "result": "tried-holds",
+   "note": "The factory holds 0 ETH at the block (the dossier also reads no priced tokens and one copy), so the card's $0 figure is right and it states no whose claim.",
+   "checks": ["eth-balance"]
+  },
+  "children": {
+   "result": "does-not-apply",
+   "note": "The oracle check is in this contract's own inherited OracleSigned code, not in the launch proxies it clones; the clones never check the oracle signature.",
+   "checks": ["oracle-used"]
+  },
+  "gas": {
+   "result": "does-not-apply",
+   "note": "This is not a gas finding: the recovery is a plain Solidity ecrecover call forwarding all gas, with no fixed gas amount in the code.",
+   "checks": ["ecdsa-recover"]
+  },
+  "breaks-by-itself": {
+   "result": "tried-holds",
+   "note": "The oracle has no code at the block, so ecrecover still recovers it under EIP-8151; the recovery forwards all gas (ECDSA.sol line 142) and the dossier lists no replay, so nothing fails on activation day with nobody migrating.",
+   "checks": ["oracle-code", "ecdsa-recover"]
+  }
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {"id": "create", "source": "0x8c4c21200b0a0495f37543098a9c7b4c36980e7a", "file": "contracts/launch/MoonThatCommunityLaunchFactory.sol", "line": 41, "has": "function createProxy(", "says": "createProxy is the function that creates a launch proxy"},
+  {"id": "create-sig", "source": "0x8c4c21200b0a0495f37543098a9c7b4c36980e7a", "file": "contracts/launch/MoonThatCommunityLaunchFactory.sol", "lines": [57, 62], "has": "checkValidSignedMessage( derivedMessageHash, messageHash_, messageSignature_, messageTimestamp_ );", "says": "createProxy checks the oracle's signed message before cloning"},
+  {"id": "clone", "source": "0x8c4c21200b0a0495f37543098a9c7b4c36980e7a", "file": "contracts/launch/MoonThatCommunityLaunchFactory.sol", "line": 73, "has": "proxy = Clones.clone(_singleton);", "says": "createProxy clones the launch proxy after the signature check"},
+  {"id": "msg-binding", "source": "0x8c4c21200b0a0495f37543098a9c7b4c36980e7a", "file": "contracts/launch/MoonThatCommunityLaunchFactory.sol", "lines": [164, 172], "has": "msg.sender, // The address of the deployer (msg.sender)", "says": "the signed message hash binds the caller and the factory address"},
+  {"id": "oracle-stored", "source": "0x8c4c21200b0a0495f37543098a9c7b4c36980e7a", "file": "contracts/lib/OracleSigned.sol", "line": 16, "has": "address private _oracle;", "says": "the trusted oracle is one address kept in storage"},
+  {"id": "oracle-used", "source": "0x8c4c21200b0a0495f37543098a9c7b4c36980e7a", "file": "contracts/lib/OracleSigned.sol", "lines": [98, 104], "has": "SignatureChecker.isValidSignatureNow( _oracle, signedMessageHash, messageSignature_", "says": "the signature is checked against the stored oracle with SignatureChecker"},
+  {"id": "revert-invalid", "source": "0x8c4c21200b0a0495f37543098a9c7b4c36980e7a", "file": "contracts/lib/OracleSigned.sol", "lines": [111, 113], "has": "if (!_isValidSignature(messageHash_, messageSignature_)) { revert InvalidOracleSignature(); }", "says": "a failed oracle signature check reverts, so no proxy is created"},
+  {"id": "sigcheck-ecdsa", "source": "0x8c4c21200b0a0495f37543098a9c7b4c36980e7a", "file": "@openzeppelin/contracts/utils/cryptography/SignatureChecker.sol", "lines": [22, 26], "has": "(address recovered, ECDSA.RecoverError error, ) = ECDSA.tryRecover(hash, signature);", "says": "SignatureChecker tries ECDSA recovery first"},
+  {"id": "sigcheck-1271", "source": "0x8c4c21200b0a0495f37543098a9c7b4c36980e7a", "file": "@openzeppelin/contracts/utils/cryptography/SignatureChecker.sol", "lines": [41, 46], "has": "abi.encodeCall(IERC1271.isValidSignature, (hash, signature))", "says": "then it asks the signer through ERC-1271 with the full signature"},
+  {"id": "sigcheck-magic", "source": "0x8c4c21200b0a0495f37543098a9c7b4c36980e7a", "file": "@openzeppelin/contracts/utils/cryptography/SignatureChecker.sol", "lines": [44, 46], "has": "abi.decode(result, (bytes32)) == bytes32(IERC1271.isValidSignature.selector)", "says": "the ERC-1271 answer must be the magic selector"},
+  {"id": "ecdsa-recover", "source": "0x8c4c21200b0a0495f37543098a9c7b4c36980e7a", "file": "@openzeppelin/contracts/utils/cryptography/ECDSA.sol", "line": 142, "has": "address signer = ecrecover(hash, v, r, s);", "says": "recovery is a direct ecrecover call forwarding all gas"},
+  {"id": "ecdsa-zero", "source": "0x8c4c21200b0a0495f37543098a9c7b4c36980e7a", "file": "@openzeppelin/contracts/utils/cryptography/ECDSA.sol", "lines": [142, 145], "has": "if (signer == address(0)) { return (address(0), RecoverError.InvalidSignature, bytes32(0)); }", "says": "a zero recovery is an invalid signature, leaving only ERC-1271"},
+  {"id": "oracle", "call": "0x8c4c21200b0a0495f37543098a9c7b4c36980e7a", "fn": "oracle()(address)", "is": "0xdfe71f2ed588e0e585081f7f1a858e2d106cef98", "says": "the oracle stored at the block"},
+  {"id": "oracle-code", "code": "0xdfe71f2ed588e0e585081f7f1a858e2d106cef98", "is": "empty", "says": "the oracle account has no code at the block"},
+  {"id": "oracle-nonce", "nonce": "0xdfe71f2ed588e0e585081f7f1a858e2d106cef98", "is": 0, "says": "the oracle account has never sent a transaction"},
+  {"id": "paused", "call": "0x8c4c21200b0a0495f37543098a9c7b4c36980e7a", "fn": "paused()(bool)", "is": false, "says": "the factory is not paused at the block"},
+  {"id": "decommissioned", "call": "0x8c4c21200b0a0495f37543098a9c7b4c36980e7a", "fn": "isDecommissioned()(bool)", "is": false, "says": "the factory is not decommissioned at the block"},
+  {"id": "factory-nonce", "nonce": "0x8c4c21200b0a0495f37543098a9c7b4c36980e7a", "is": 16, "says": "the factory has created 15 launch proxies"},
+  {"id": "addr-code", "code": "0x8c4c21200b0a0495f37543098a9c7b4c36980e7a", "is": "contract", "bytes": 10554, "says": "the factory's 10,554 bytes of code run at this address"},
+  {"id": "set-oracle", "source": "0x8c4c21200b0a0495f37543098a9c7b4c36980e7a", "file": "contracts/launch/MoonThatCommunityLaunchFactory.sol", "lines": [111, 113], "has": "function setOracle(address oracle_) external onlyPlatformAdmin { _setOracle(oracle_); }", "says": "setOracle replaces the stored oracle, only for a platform admin"},
+  {"id": "oracle-write", "source": "0x8c4c21200b0a0495f37543098a9c7b4c36980e7a", "file": "contracts/lib/OracleSigned.sol", "line": 60, "has": "_oracle = newOracle_;", "says": "_setOracle writes the stored oracle address"},
+  {"id": "only-platform", "source": "0x8c4c21200b0a0495f37543098a9c7b4c36980e7a", "file": "contracts/lib/AuthorityModel.sol", "lines": [26, 29], "has": "_checkRole(PLATFORM_ADMIN_ROLE);", "says": "onlyPlatformAdmin checks the PLATFORM_ADMIN_ROLE"},
+  {"id": "default-role", "call": "0x8c4c21200b0a0495f37543098a9c7b4c36980e7a", "fn": "hasRole(bytes32,address)(bool)", "args": ["0x0000000000000000000000000000000000000000000000000000000000000000", "0x5a5f5f188d6ad8e7868923100eb95c2122841434"], "is": true, "says": "the default admin holds DEFAULT_ADMIN_ROLE"},
+  {"id": "grant-role", "call": "0x8c4c21200b0a0495f37543098a9c7b4c36980e7a", "fn": "grantRole(bytes32,address)()", "args": ["0x5246556c0ab216b5b325ad7c539bfbd1a07c768773cdf810fecd3c3375c27407", "0x5a5f5f188d6ad8e7868923100eb95c2122841434"], "from": "0x5a5f5f188d6ad8e7868923100eb95c2122841434", "is": "", "says": "the default admin can grant itself PLATFORM_ADMIN_ROLE"},
+  {"id": "admin-code", "code": "0x5a5f5f188d6ad8e7868923100eb95c2122841434", "is": "contract", "bytes": 171, "says": "the default admin is a 171-byte contract at the block"},
+  {"id": "admin-safe-threshold", "call": "0x5a5f5f188d6ad8e7868923100eb95c2122841434", "fn": "getThreshold()(uint256)", "is": 2, "says": "the default admin Safe has a threshold of 2"},
+  {"id": "admin-safe-nonce", "call": "0x5a5f5f188d6ad8e7868923100eb95c2122841434", "fn": "nonce()(uint256)", "is": 4, "says": "the default admin Safe has executed 4 transactions"},
+  {"id": "eth-balance", "call": "0xcA11bde05977b3631167028862bE2a173976CA11", "fn": "getEthBalance(address)(uint256)", "args": ["0x8c4c21200b0a0495f37543098a9c7b4c36980e7a"], "is": 0, "says": "the factory holds no ETH at the block"},
+  {"id": "create-revert", "call": "0x8c4c21200b0a0495f37543098a9c7b4c36980e7a", "fn": "createProxy(string,string,bytes32,bytes32,uint256,bytes32,bytes)", "args": ["", "", "0x0000000000000000000000000000000000000000000000000000000000000000", "0x0000000000000000000000000000000000000000000000000000000000000000", 0, "0x0000000000000000000000000000000000000000000000000000000000000000", "0x"], "from": "0x000000000000000000000000000000000000dead", "reverts_with": "0x2f58c7cd", "says": "createProxy without a valid oracle signature reverts with InvalidOracleSignature"}
+ ]
+}
