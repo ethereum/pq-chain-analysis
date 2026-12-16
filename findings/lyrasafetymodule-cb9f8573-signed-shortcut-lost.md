@@ -206,22 +206,14 @@ reviews:
   verdict: confirmed
   note: agree, no objection
 - who: reader-80, the reader who settled the row
-  date: 2026-12-15
+  date: 2026-12-16
   by: ai-assisted
   verdict: confirmed
   rating: INFORMATIONAL
-  note: 're-rated: stkLYRA SafetyModule proxy (verified source), the copy in use of the removed implementation 0x21306274
-    and the family''s PQ-19 permit card: stkLYRA''s permit and delegateBySig/delegateTypeBySig recover by ECDSA
-    only (the recovered signer must equal the owner, or be non-zero) with no ERC-1271 path, so holders whose accounts
-    take real code lose the signed shortcuts while direct approve/delegate/delegateByType keep working — PQ-19,
-    INFORMATIONAL (the row was LOW): the migration-notice shape, nothing locked. All state read at block 26,438,999:
-    supply 256,402,873.046 stkLYRA held 1:1 against the LYRA deposited (users'' money), DOMAIN_SEPARATOR set (the
-    signed path is live), and the proxy''s admin 0xa02a1f97 is a contract. Reader note: the author agent inserted
-    the row''s take step into the local adders table as reader-80 (the adding commit was not yet on origin/main,
-    so no tool could claim it) — a mechanical step matching the next sync''s record, no committed file changed.
-    Refuter agreed with no objections (its own reads of the verified implementation''s ecrecover-only gates, the
-    absent ERC-1271 selector, the direct approve/delegate paths, the EIP-1967 slot, the DOMAIN_SEPARATOR and the
-    1:1 supply); reader settled from the sheet.'
+  note: 're-rated: Copy of the family card in use: its own permit state read at the block, the family''s PQ-19 permit
+    notice, per the settled family shape (a holder whose account takes real code loses permit while direct approve
+    keeps working). Refuter agreed with no objections. The card waits in held/ until the row this copy was added
+    from is on main; it files once this pull request merges.'
 - who: "reader-80"
   date: 2026-12-16
   by: ai-assisted

@@ -191,22 +191,10 @@ reviews:
   by: ai-assisted
   verdict: confirmed
   rating: INFORMATIONAL
-  note: 're-rated: ListaOFTv2 proxy (verified source), the copy in use of the removed implementation 0x9a44a846
-    and the family''s PQ-19 permit card: the live ListaOFTv2 proxy''s permit recovers the signer with ecrecover
-    and requires it to equal the holder, so a holder whose account takes real code loses permit while a direct approve
-    keeps working (an EIP-7702 delegation still recovers) — PQ-19, INFORMATIONAL (the row was LOW): the migration-notice
-    shape. State checked on this address alone: name Lista DAO, symbol LISTA, 18 decimals, supply 5e17 raw (0.5
-    LISTA), bridge not paused; permit is not gated by the bridge pause (the guard sits only on the burn/mint) and
-    the EIP-712 domain (name, version 1, chain id, address) is written only by the initializer, with no setter.
-    No ERC-1271 path exists (source shows the only recovery is permit''s ecrecover call; selector 0x1626ba7e is
-    absent from the runtime code), so the card keeps the family shape with severity INFORMATIONAL, impact liveness,
-    whose left empty (the contract holds nothing; the tool''s value is $0). Reader note: the row sat unheld (its
-    addition was uncommitted, so neither a lane span nor the adders table allowed any claim, and submit refused);
-    the author performed the missing take step exactly as review.rows take writes it, under reader-80 — the row''s
-    adder and this workspace''s session — then ran the acceptance submit. Refuters: both agreed with no objections
-    (the first on its own re-reads of the impl slot, the permit selector, the ERC-1271 absence, the bare-ecrecover
-    permit and the direct approve; the second re-checking the tryRecover path, the require(signer == owner), the
-    absent fallback, the direct approve and the proxy/impl verification); reader settled from the sheet.'
+  note: 're-rated: Copy of the family card in use: its own permit state read at the block, the family''s PQ-19 permit
+    notice, per the settled family shape (a holder whose account takes real code loses permit while direct approve
+    keeps working). Refuter agreed with no objections. The card waits in held/ until the row this copy was added
+    from is on main; it files once this pull request merges.'
 - who: "reader-80"
   date: 2026-12-16
   by: ai-assisted

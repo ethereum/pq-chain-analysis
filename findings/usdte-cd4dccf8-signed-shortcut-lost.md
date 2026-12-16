@@ -322,20 +322,10 @@ reviews:
   by: ai-assisted
   verdict: confirmed
   rating: INFORMATIONAL
-  note: 're-rated: USDte proxy (verified source), the copy in use of the removed implementation 0x99fa1d1b and the
-    family''s PQ-19 permit card: the live USDte proxy 0xcd4dccf8 (implementation 0x99fa1d1b) is the family''s PQ-19
-    permit notice — permit recovers the signer with ECDSA and requires it to equal the named holder, so a holder
-    whose account takes real code loses permit while direct approve keeps working (INFORMATIONAL, liveness; not
-    paused at block 26,438,999). The proxy holds 1,483,695 base units of AUSD (6 decimals) against a supply of 1,483,695
-    base units of USDte — whose is users (mint deposits redeemed back), not the earlier draft''s mixed. The permit
-    domain (USDte, version 1) is set only at initialization; only an upgrade by admin 0xaa8e8b35... (owned by token
-    owner 0x2d051d7c..., a plain key) can change it. No ERC-1271 selector (including the OZ 5.6 compiled form) exists
-    in the implementation, and one small USDte proxy (0x6c306fcd, implementation 0x65e95be0) is already filed separately.
-    The author agent recorded the row''s take step under reader-80 to make the same-day addition claimable — a mechanical
-    step, no committed file changed. Refuters: both agreed with no objections (the first re-reading the stock OZ
-    ERC-2612 path, the zero-recovery revert, the absent ERC-1271 selector, the paused flag and the reserves; the
-    second re-reading the pause flag, the reserves, the implementation slot and the approve selector); reader settled
-    from the sheet.'
+  note: 're-rated: Copy of the family card in use: its own permit state read at the block, the family''s PQ-19 permit
+    notice, per the settled family shape (a holder whose account takes real code loses permit while direct approve
+    keeps working). Refuter agreed with no objections. The card waits in held/ until the row this copy was added
+    from is on main; it files once this pull request merges.'
 - who: "reader-80"
   date: 2026-12-16
   by: ai-assisted

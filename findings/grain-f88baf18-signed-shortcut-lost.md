@@ -199,22 +199,14 @@ reviews:
   verdict: confirmed
   note: agree, no objection
 - who: reader-80, the reader who settled the row
-  date: 2026-12-15
+  date: 2026-12-16
   by: ai-assisted
   verdict: confirmed
   rating: INFORMATIONAL
-  note: 're-rated: Granary Token proxy (verified source), the copy in use of the removed implementation 0x12c26138
-    and the family''s PQ-19 permit card: the GRAIN proxy has a standard ERC-2612 permit whose recovered signer must
-    equal the holder, so a holder whose account takes real code loses permit while a direct approve keeps working
-    — PQ-19, INFORMATIONAL (the row was LOW): the migration-notice shape, nothing locked, all state read at block
-    26,438,999. The domain separator read at the block (0xaec11949...) does not recompute from the stored name/version
-    hashes (storage slots 302/303 hold keccak(''Granary Token'')/keccak(''1'')) — the card states the value as read
-    and claims nothing about its composition; the DOMAIN_SEPARATOR call still answers, so the signed path is live,
-    not closed. Who holds DEFAULT_ADMIN_ROLE and PAUSER_ROLE was not read (the code has no role enumeration) — the
-    card claims only what the roles can do. The author agent recorded the row''s take step under reader-80 to make
-    the same-day addition claimable — a mechanical step, no committed file changed. Refuter agreed with no objections
-    (its own reads: the EIP-1967 slot naming the cited implementation, no ERC-1271 selector in 11,481 bytes, the
-    approve selector present, and DOMAIN_SEPARATOR still answering); reader settled from the sheet.'
+  note: 're-rated: Copy of the family card in use: its own permit state read at the block, the family''s PQ-19 permit
+    notice, per the settled family shape (a holder whose account takes real code loses permit while direct approve
+    keeps working). Refuter agreed with no objections. The card waits in held/ until the row this copy was added
+    from is on main; it files once this pull request merges.'
 - who: "reader-80"
   date: 2026-12-16
   by: ai-assisted

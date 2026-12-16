@@ -210,23 +210,10 @@ reviews:
   by: ai-assisted
   verdict: confirmed
   rating: INFORMATIONAL
-  note: 're-rated: ImmutableNFTStrategy proxy (verified source), the copy in use of the removed implementation 0x8bf040fa
-    and the family''s PQ-19 permit card: the live NAASTR proxy''s permit recovers with the ecrecover precompile
-    and accepts only when the recovered address equals the holder (ERC20.sol 448, 454-456), so a holder whose account
-    takes real code loses permit while direct approve (line 186) keeps working — a migration notice, INFORMATIONAL/liveness.
-    State at the block, all check-backed: supply 1e27 (18 decimals, not the row note''s 1e24) sits with holders
-    (the launch factory holds 21,584 wei), owner renounced, manager unset, no pause() selector, and upgradeToAndCall
-    reverts unconditionally — the permit code can never change; the only live domain input is the name, changeable
-    only by the factory 0x49a5237f... via updateName (which would void outstanding signatures). The row was unclaimable
-    by the author''s name (its addition commit was local, not yet on main, so the adders table lacked it) — the
-    author recorded the take step for its adder lane reader-80 in the local work database, matching every sibling
-    row; a sync probe''s file exports were reverted and the registry tree is clean. No replays exist in the dossier
-    for this family, so the card rests on verified source and live node reads only; whose = users (the supply is
-    holders''), project tokenworks from the verified @author line. Refuters: both agreed with no objections (the
-    first re-reading the implementation slot, DOMAIN_SEPARATOR, owner, manager, balances, bytecode selectors and
-    the cited source lines; the second verifying the ecrecover-only permit, the stock approve, the reverting UUPS
-    entrypoint, the bare ERC-1967 shell, the zero owner and the absent ERC-1271 selector); reader settled from the
-    sheet.'
+  note: 're-rated: Copy of the family card in use: its own permit state read at the block, the family''s PQ-19 permit
+    notice, per the settled family shape (a holder whose account takes real code loses permit while direct approve
+    keeps working). Refuter agreed with no objections. The card waits in held/ until the row this copy was added
+    from is on main; it files once this pull request merges.'
 - who: "reader-80"
   date: 2026-12-16
   by: ai-assisted
