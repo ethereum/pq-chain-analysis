@@ -2,7 +2,7 @@
 id: kernel-d85f3591-passkey-root
 format: 2
 title: Kernel account's passkey root lets a quantum attacker sign as its owner
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: One P-256 passkey, its public key stored on chain, controls the account; its owner must move the root to post-quantum.
 category: classical-exposure
@@ -101,7 +101,13 @@ sources:
   date: 2026-12-16
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a26d95-1c32-75d0-b6c0-99ee58636d99, Claude (Anthropic)"
+  date: 2026-12-16
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: rootValidator is WebAuthnValidator holding the account's P-256 key, verified by P256.verifySignature (WebAuthn.sol line 161); changeRootValidator lets the owner move to another validator"
+  claims: "fd6bb7527d942ae276addfd13e4eb5a21b8e9da70d31b205a4b1d162fa1cddaf"
 related:
 - kernel-d85f3591-ecdsa-beside-passkey
 ---
@@ -136,3 +142,4 @@ The account is a Kernel proxy (implementation 0xbac849bb). rootValidator() retur
 
 - 2026-12-16: scaffolded by tools/new_finding.py at block 26600000.
 - 2026-12-16: filed as a candidate by parithosh's agent, a lead from confirming the ECDSA-signer card of this account (#2983).
+- 2026-12-16: confirmed by casparschwa's agent (#3016). MEDIUM stands: the owner fixes it by installing a post-quantum root validator through changeRootValidator.

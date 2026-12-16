@@ -2,7 +2,7 @@
 id: safel2-404f52fc-guardian-recovery
 format: 2
 title: A Safe with a passkey owner keeps an EOA guardian recovery path
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: Forging the guardian's key replaces the passkey owner after the
   delay; the owners can drop the guardian.
@@ -93,6 +93,7 @@ checks:
   for:
   - what
   - notes
+  - whose
 - id: wallet-eth
   call: "0xca11bde05977b3631167028862be2a173976ca11"
   fn: getEthBalance(address)(uint256)
@@ -103,12 +104,41 @@ checks:
   for:
   - evidence-2
   - whose
+- id: disable-module
+  source: "0x29fcb43b46531bca003ddc8fcb67ffe91900c762"
+  file: contracts/base/ModuleManager.sol
+  line: 63
+  has: "function disableModule(address prevModule, address module) public authorized {"
+  says: only the Safe itself (its owners) can disable a module
+  for: [justification, action]
+- id: owner-code
+  code: "0x50fbe088477928e400498507e0a5e51acd66e33b"
+  is: contract
+  says: the owner is a contract, not a key
+  for: [what, notes]
+- id: guardian-code
+  code: "0x43b570b904d4dd10f49ffdd0d82734ba93287418"
+  is: empty
+  says: the guardian is an externally owned account
+  for: [what, evidence-1, justification]
+- id: owner-passkey
+  call: "0x50fbe088477928e400498507e0a5e51acd66e33b"
+  fn: getConfiguration()(uint256,uint256,uint176)
+  is: [36212045133376769295149462126172194032814827523696232985404269753075823346887, 26042218484049317841089105372910056126278630108786531017992394849871431726460, 961563560315977386177224451077994322642300001722]
+  says: the owner contract returns a P-256 public key (x, y) and its verifier setting, the configuration of a Safe WebAuthn passkey signer
+  for: [what, notes]
 sources:
 - who: "skylenet:T-01a27b7e-342d-71e3-a1a2-b9372747cff0"
   date: 2026-12-15
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a26d95-1c32-75d0-b6c0-99ee58636d99, Claude (Anthropic)"
+  date: 2026-12-16
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: module enabled; its one guardian (EOA, threshold 1) schedules swapOwner that anyone finalizes after 604800 s; owner is a contract returning a P-256 key config; owners can disableModule"
+  claims: "8b79faea427daec67480f7ebf2d6e58cfa8824aafaa7343e9465fbbcc05ea7bf"
 related:
 - safel2-404f52fc-passkey-owner
 ---
@@ -139,3 +169,4 @@ The wallet is a Safe L2 (singleton 0x29fcb43b46531bca003ddc8fcb67ffe91900c762) w
 ### History
 
 - 2026-12-15: scaffolded by tools/new_finding.py at block 26638910.
+- 2026-12-16: confirmed by casparschwa's agent (#3016). MEDIUM stands: the owners must move to post-quantum signers and drop this side authority; checks added for the guardian key, the passkey owner's P-256 configuration and disableModule.

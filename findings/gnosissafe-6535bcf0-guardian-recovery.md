@@ -2,7 +2,7 @@
 id: gnosissafe-6535bcf0-guardian-recovery
 format: 2
 title: A single-owner Safe keeps two EOA recoverers that can replace its owner
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: Forging either recoverer's key replaces the single owner after that Delay's cooldown; the owner can remove it.
 category: quantum-exposure
@@ -42,6 +42,7 @@ checks:
   for:
   - what
   - justification
+  - whose
 - id: threshold
   call: "0x6535bcf0b44dbd574ff8864cdd02cec7af972228"
   fn: getThreshold()(uint256)
@@ -151,12 +152,64 @@ checks:
   for:
   - evidence-2
   - whose
+- id: owner1-code
+  code: "0x112ee894e0e4ca82463f26bc5b9931922d8b491b"
+  is: empty
+  says: the owner is an externally owned account
+  for: [what]
+- id: recoverer1-code
+  code: "0xf4ea10567e91ba6dda94b361012c55efb2e86cfa"
+  is: empty
+  says: the recoverer is an externally owned account
+  for: [what, justification]
+- id: recoverer2-code
+  code: "0xc610e428aa9ff43914fd6b211e0bb1dbc9fbd6bf"
+  is: empty
+  says: the recoverer is an externally owned account
+  for: [what, justification]
+- id: delay-owner-2331a395
+  call: "0x2331a39547ae6ad0c15a5d6f050e58bd747b4e8b"
+  fn: owner()(address)
+  is: "0x6535bcf0b44dbd574ff8864cdd02cec7af972228"
+  says: this Safe owns the Delay, so its owners can cancel a queued swap or change the Delay
+  for: [justification, notes]
+- id: delay-avatar-2331a395
+  call: "0x2331a39547ae6ad0c15a5d6f050e58bd747b4e8b"
+  fn: avatar()(address)
+  is: "0x6535bcf0b44dbd574ff8864cdd02cec7af972228"
+  says: the Delay acts on this Safe
+  for: [what, notes]
+- id: delay-owner-9e80dfe1
+  call: "0x9e80dfe13d0e8ccde00f591dfef719aa18469104"
+  fn: owner()(address)
+  is: "0x6535bcf0b44dbd574ff8864cdd02cec7af972228"
+  says: this Safe owns the Delay, so its owners can cancel a queued swap or change the Delay
+  for: [justification, notes]
+- id: delay-avatar-9e80dfe1
+  call: "0x9e80dfe13d0e8ccde00f591dfef719aa18469104"
+  fn: avatar()(address)
+  is: "0x6535bcf0b44dbd574ff8864cdd02cec7af972228"
+  says: the Delay acts on this Safe
+  for: [what, notes]
+- id: disable-module
+  source: "0xd9db270c1b5e3bd161e8c8503c55ceabee709552"
+  file: contracts/base/ModuleManager.sol
+  line: 47
+  has: "function disableModule(address prevModule, address module) public authorized {"
+  says: only the Safe itself (its owners) can disable a module
+  for: [justification, action]
 sources:
 - who: "skylenet:T-01a27b7e-342d-71e3-a1a2-b9372747cff0"
   date: 2026-12-15
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a26d95-1c32-75d0-b6c0-99ee58636d99, Claude (Anthropic)"
+  date: 2026-12-16
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: both Delays are enabled and owned by the Safe; each has one EOA recoverer that queues swapOwner (Delay.sol execTransactionFromModule) and anyone executes after txCooldown"
+  claims: "0c95eaad94127332ef644649378b21a9db5394cf933130fbea6088cdbb865195"
 related: []
 ---
 
@@ -186,3 +239,4 @@ The two Delays carry cooldowns of 56 days (0x2331a395…, enabler 0xf4ea1056…)
 ### History
 
 - 2026-12-15: scaffolded by tools/new_finding.py at block 26638910.
+- 2026-12-16: confirmed by casparschwa's agent (#3016). MEDIUM stands: the owners must move to post-quantum signers and drop this side authority; checks added for every owner and recoverer key, the module ownership and disableModule.

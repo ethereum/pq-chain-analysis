@@ -2,7 +2,7 @@
 id: gnosissafe-802d5534-guardian-recovery
 format: 2
 title: A single-owner Safe's three EOA recoverers can each replace its owner
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: Forging any recoverer's key replaces the single owner after the Delay's cooldown; the owner can remove it.
 category: quantum-exposure
@@ -42,6 +42,7 @@ checks:
   for:
   - what
   - justification
+  - whose
 - id: threshold
   call: "0x802d55345d6a87b3ae155b8d5c805ac79bd5c201"
   fn: getThreshold()(uint256)
@@ -183,12 +184,81 @@ checks:
   for:
   - evidence-2
   - whose
+- id: owner1-code
+  code: "0xe9bd9be319d4c18e6f5542a862bf0d7bd227001f"
+  is: empty
+  says: the owner is an externally owned account
+  for: [what]
+- id: recoverer1-code
+  code: "0x99b36419c48b5af70c4bcbd8751ba73f49942374"
+  is: empty
+  says: the recoverer is an externally owned account
+  for: [what, justification]
+- id: recoverer2-code
+  code: "0x6813029b0d826b4c1430522b6aafeafbf42e47f8"
+  is: empty
+  says: the recoverer is an externally owned account
+  for: [what, justification]
+- id: recoverer3-code
+  code: "0x0ce05ae1a8d21314ea15069d1e84e723a6ce626f"
+  is: empty
+  says: the recoverer is an externally owned account
+  for: [what, justification]
+- id: delay-owner-0e1512ec
+  call: "0x0e1512ec88821e81eb6bdf99b5f6710e53f37729"
+  fn: owner()(address)
+  is: "0x802d55345d6a87b3ae155b8d5c805ac79bd5c201"
+  says: this Safe owns the Delay, so its owners can cancel a queued swap or change the Delay
+  for: [justification, notes]
+- id: delay-avatar-0e1512ec
+  call: "0x0e1512ec88821e81eb6bdf99b5f6710e53f37729"
+  fn: avatar()(address)
+  is: "0x802d55345d6a87b3ae155b8d5c805ac79bd5c201"
+  says: the Delay acts on this Safe
+  for: [what, notes]
+- id: delay-owner-1ea235dd
+  call: "0x1ea235dd6fad4779990ffeb4dc61b2b65cc41293"
+  fn: owner()(address)
+  is: "0x802d55345d6a87b3ae155b8d5c805ac79bd5c201"
+  says: this Safe owns the Delay, so its owners can cancel a queued swap or change the Delay
+  for: [justification, notes]
+- id: delay-avatar-1ea235dd
+  call: "0x1ea235dd6fad4779990ffeb4dc61b2b65cc41293"
+  fn: avatar()(address)
+  is: "0x802d55345d6a87b3ae155b8d5c805ac79bd5c201"
+  says: the Delay acts on this Safe
+  for: [what, notes]
+- id: delay-owner-f69ec444
+  call: "0xf69ec4445bfa2f7f36c037200d31efdf32607a37"
+  fn: owner()(address)
+  is: "0x802d55345d6a87b3ae155b8d5c805ac79bd5c201"
+  says: this Safe owns the Delay, so its owners can cancel a queued swap or change the Delay
+  for: [justification, notes]
+- id: delay-avatar-f69ec444
+  call: "0xf69ec4445bfa2f7f36c037200d31efdf32607a37"
+  fn: avatar()(address)
+  is: "0x802d55345d6a87b3ae155b8d5c805ac79bd5c201"
+  says: the Delay acts on this Safe
+  for: [what, notes]
+- id: disable-module
+  source: "0xd9db270c1b5e3bd161e8c8503c55ceabee709552"
+  file: contracts/base/ModuleManager.sol
+  line: 47
+  has: "function disableModule(address prevModule, address module) public authorized {"
+  says: only the Safe itself (its owners) can disable a module
+  for: [justification, action]
 sources:
 - who: "skylenet:T-01a27b7e-342d-71e3-a1a2-b9372747cff0"
   date: 2026-12-15
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a26d95-1c32-75d0-b6c0-99ee58636d99, Claude (Anthropic)"
+  date: 2026-12-16
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: three Delays enabled and owned by the Safe, each with one EOA recoverer (2-day cooldown the fastest); queue then executeNextTx swaps the single EOA owner"
+  claims: "81e7bcddda4afbf77d47d6d135d4c94b7820decef243981e121352dfc9657b1e"
 related: []
 ---
 
@@ -218,3 +288,4 @@ The three Delays carry cooldowns of 56 days (0x0e1512ecâ€¦, enabler 0x99b36419â€
 ### History
 
 - 2026-12-15: scaffolded by tools/new_finding.py at block 26638910.
+- 2026-12-16: confirmed by casparschwa's agent (#3016). MEDIUM stands: the owners must move to post-quantum signers and drop this side authority; checks added for every owner and recoverer key, the module ownership and disableModule.
