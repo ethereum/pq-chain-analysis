@@ -787,3 +787,36 @@ at	key	who	step	outcome	detail
 2026-12-16T19:06:02Z	rotate-signer-before-migrating|0xa4278af4fc6bf6469eb480f675379f7ea1768cea	reader-143	reopen		Reopened: the contract holds nothing, so it settles normally.
 2026-12-16T19:06:03Z	rotate-signer-before-migrating|0xa4278af4fc6bf6469eb480f675379f7ea1768cea	reader-143	reader	re-rated	PQ-17 notice, a candidate (callers and key holder not established): MetaWealth Moderator proxy whitelist check accepts the verifier key in slot 0x99; admins can setWhitelistVerifier. Holds nothing. LOW -> INFORMATIONAL. Refuter agrees.
 2026-12-16T19:06:38Z	rotate-signer-before-migrating|0xa4278af4fc6bf6469eb480f675379f7ea1768cea	reader-143	file	re-rated	findings/contract-a4278af4-rotate-signer-before-migrating.md
+2026-12-16T19:41:09Z	rotate-signer-before-migrating|0x75a695f13e59ddd19a327c8af98d5a6e379a8105	reader-143	take		
+2026-12-16T19:41:09Z	rotate-signer-before-migrating|0x7b4e28e7273aa8cb64c56ff191ebf43b64f409f9	reader-143	take		
+2026-12-16T19:41:09Z	rotate-signer-before-migrating|0x86ca49d37015a8541642b1b5a90af0115ec61994	reader-143	take		
+2026-12-16T19:41:09Z	rotate-signer-before-migrating|0x970807c13d2259296803258eb6086e1d4eefaf37	reader-143	take		
+2026-12-16T19:41:09Z	rotate-signer-before-migrating|0xbe0de82207db8d49f841f3c9253fb6233ac2d821	reader-143	take		
+2026-12-16T19:41:09Z	rotate-signer-before-migrating|0xc28bbe47c17c987c189475cc65194e7bd3a309de	reader-143	take		
+2026-12-16T19:46:26Z	rotate-signer-before-migrating|0x7b4e28e7273aa8cb64c56ff191ebf43b64f409f9	a-7b4e28e7	author	finding	confirmed INFORMATIONAL PQ-19 as bridgev2-7b4e28e7-signed-shortcut-lost
+2026-12-16T19:50:18Z	rotate-signer-before-migrating|0x86ca49d37015a8541642b1b5a90af0115ec61994	a-86ca49d3	author	finding	confirmed INFORMATIONAL PQ-17 as undeadbridge-86ca49d3-rotate-signer-before-migrating
+2026-12-16T19:50:22Z	rotate-signer-before-migrating|0x75a695f13e59ddd19a327c8af98d5a6e379a8105	a-75a695f1	author	finding	candidate INFORMATIONAL PQ-17 as contract-75a695f1-rotate-signer-before-migrating
+2026-12-16T19:51:46Z	rotate-signer-before-migrating|0x7b4e28e7273aa8cb64c56ff191ebf43b64f409f9	a-7b4e28e7	author	not-affected	not-affected
+2026-12-16T19:54:38Z	rotate-signer-before-migrating|0x7b4e28e7273aa8cb64c56ff191ebf43b64f409f9	r-7b4e28e7	refuter	agree	
+2026-12-16T19:55:58Z	rotate-signer-before-migrating|0x75a695f13e59ddd19a327c8af98d5a6e379a8105	r-75a695f1	refuter	agree	
+2026-12-16T19:56:45Z	rotate-signer-before-migrating|0x86ca49d37015a8541642b1b5a90af0115ec61994	r-86ca49d3	refuter	agree	
+2026-12-16T20:01:05Z	rotate-signer-before-migrating|0xbe0de82207db8d49f841f3c9253fb6233ac2d821	a-be0de822	author	finding	candidate INFORMATIONAL PQ-17 as contract-be0de822-rotate-signer-before-migrating
+2026-12-16T20:01:26Z	rotate-signer-before-migrating|0x86ca49d37015a8541642b1b5a90af0115ec61994	reader-143	reader	re-rated	PQ-17 notice: UndeadBridge proxy swapOut needs master signatures reaching quorum; the MASTER_ADMIN Safe can fire and hire masters. LOW -> INFORMATIONAL. Refuter agrees.
+2026-12-16T20:01:27Z	rotate-signer-before-migrating|0x75a695f13e59ddd19a327c8af98d5a6e379a8105	reader-143	reader	re-rated	PQ-17 notice, a candidate (bytecode only): proxy's signed requests need the relayer in slot 5; the configuration controller can setRelayer. LOW -> INFORMATIONAL. Refuter agrees.
+2026-12-16T20:03:40Z	rotate-signer-before-migrating|0x7b4e28e7273aa8cb64c56ff191ebf43b64f409f9	r-7b4e28e7-2	refuter	agree	
+2026-12-16T20:04:40Z	rotate-signer-before-migrating|0xc28bbe47c17c987c189475cc65194e7bd3a309de	a-c28bbe47	author	finding	confirmed INFORMATIONAL PQ-17 as atomicswapforwarderupgradeable-c28bbe47-rotate-signer-before-migrating
+2026-12-16T20:07:33Z	rotate-signer-before-migrating|0x970807c13d2259296803258eb6086e1d4eefaf37	a-970807c1	author	not-affected	not-affected
+2026-12-16T20:07:53Z	rotate-signer-before-migrating|0x7b4e28e7273aa8cb64c56ff191ebf43b64f409f9	reader-143	reader	removed	Not affected: BridgeV2 proxy checks signed calls with OpenZeppelin SignatureChecker, which passes the full signature to the MPC account's ERC-1271 (state-override calls show it), and the direct twins receiveRequestV2 and changeMPC stay open (the #1030 ruling). Author disproof, two refuters agree.
+2026-12-16T20:09:51Z	rotate-signer-before-migrating|0xc28bbe47c17c987c189475cc65194e7bd3a309de	r-c28bbe47	refuter	agree	
+2026-12-16T20:11:12Z	rotate-signer-before-migrating|0x970807c13d2259296803258eb6086e1d4eefaf37	r-970807c1	refuter	agree	
+2026-12-16T20:11:49Z	rotate-signer-before-migrating|0xbe0de82207db8d49f841f3c9253fb6233ac2d821	r-be0de822	refuter	agree	
+2026-12-16T20:12:05Z	rotate-signer-before-migrating|0xbe0de82207db8d49f841f3c9253fb6233ac2d821	reader-143	reader	re-rated	PQ-17 notice, a candidate (bytecode only; other minter role holders not established): King Floki Wearables voucher mint needs a minter-role ECDSA signature; the admin can grant and revoke the role. LOW -> INFORMATIONAL. Refuter agrees.
+2026-12-16T20:12:06Z	rotate-signer-before-migrating|0xc28bbe47c17c987c189475cc65194e7bd3a309de	reader-143	reader	re-rated	PQ-17 notice: AtomicSwapForwarder proxy executeSwap needs the stored signer; owner can setSigner. LOW -> INFORMATIONAL. Refuter agrees.
+2026-12-16T20:15:18Z	rotate-signer-before-migrating|0x970807c13d2259296803258eb6086e1d4eefaf37	r-970807c1-2	refuter	agree	
+2026-12-16T20:15:33Z	rotate-signer-before-migrating|0x970807c13d2259296803258eb6086e1d4eefaf37	reader-143	reader	removed	Not affected: this merchant-wallet clone runs version 1 (0x60bb683d), which has no signature recovery and no ERC-1271; moving it to another version would be new code. Author disproof, two refuters agree.
+2026-12-16T20:16:35Z	rotate-signer-before-migrating|0x75a695f13e59ddd19a327c8af98d5a6e379a8105	reader-143	file	re-rated	findings/contract-75a695f1-rotate-signer-before-migrating.md
+2026-12-16T20:16:35Z	rotate-signer-before-migrating|0x7b4e28e7273aa8cb64c56ff191ebf43b64f409f9	reader-143	file	removed	
+2026-12-16T20:16:35Z	rotate-signer-before-migrating|0x86ca49d37015a8541642b1b5a90af0115ec61994	reader-143	file	re-rated	findings/undeadbridge-86ca49d3-rotate-signer-before-migrating.md
+2026-12-16T20:16:35Z	rotate-signer-before-migrating|0x970807c13d2259296803258eb6086e1d4eefaf37	reader-143	file	removed	
+2026-12-16T20:16:35Z	rotate-signer-before-migrating|0xbe0de82207db8d49f841f3c9253fb6233ac2d821	reader-143	file	re-rated	findings/contract-be0de822-rotate-signer-before-migrating.md
+2026-12-16T20:16:35Z	rotate-signer-before-migrating|0xc28bbe47c17c987c189475cc65194e7bd3a309de	reader-143	file	re-rated	findings/atomicswapforwarderupgradeable-c28bbe47-rotate-signer-before-migrating.md
