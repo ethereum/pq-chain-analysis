@@ -16,7 +16,8 @@ contract:
   code: verified
   code_url: https://etherscan.io/address/0x129a1663b8a538e8627e9e2a40321c1fa739ac6f#code
   proxy_of: '0x129a1663b8a538e8627e9e2a40321c1fa739ac6f'
-  copies: 1
+  copies: 4
+  family: '0xfc1ea81db44e2de921b958dc92da921a18968ff3f3465bd475fb86dd1af03986'
   upgradeable: 'yes'
   admin: '0x1f695ade5e13b8d7bdc41f5340c090cbfcd4eb47'
 value:
@@ -192,6 +193,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: safeMint checks ECDSA against _signer (KitV1.sol:125,144), set only in initialize (:92, slot 0 = 1); maxSupply 90 and counter 90 make the path dormant until an upgrade"
   claims: "9233d0f740bf88c02379eb1cfcee332d3234db5c5e8a25f269c7aaf9c70cf941"
+- who: "skylenet:T-01a279ee-a373-77c4-ba6b-41a00411e77f, Anthropic Claude"
+  date: 2026-12-15
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: safeMint checks ECDSA against _signer (KitV1.sol:125,144), written only in initialize (:92, slot 0 = 1); maxSupply 90 and counter 90 make it dormant until a ProxyAdmin upgrade"
+  claims: "8e3148a20139029ae162fe524d5f918f003bfcae28cf11433c0df61a0258bb91"
 related: []
 ---
 

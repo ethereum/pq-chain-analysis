@@ -201,7 +201,7 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: verifySignature (TornomyTokenGateway.sol:1660-1664) requires ecrecover to equal mintAuthority with no ERC-1271 path; updateMintAuthority (1498, guard 1445) lets owner or key rotate it."
   claims: "db154e1729ebcb7b5e2af8891a1564272ceabc8955c43f81f5072c5d3503ee49"
-related: []
+related: [tornomytokengateway-5352c7d3-rotate-signer-before-migrating]
 ---
 
 ## What happens
