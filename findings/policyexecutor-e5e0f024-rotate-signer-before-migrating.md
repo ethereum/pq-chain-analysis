@@ -94,7 +94,28 @@ sources:
   verdict: reported
   rating: LOW
   pattern: PQ-17
-reviews: []
+reviews:
+- who: r-e5e0f024, the row's refuter
+  date: 2026-12-16
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection
+- who: reader-132, the reader who settled the row
+  date: 2026-12-16
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 're-rated: PolicyExecutor: a keeper swaps a user''s tokens when the user''s chosen session key signs the
+    swap with ECDSA, with no ERC-1271 path, so that session''s swaps stop if the key''s account takes real code;
+    the user can revoke the session and create one with a new key. The author corrected the old claim, which took
+    the keeper functions for the rotatable signer. PQ-17 migration notice, re-rated from LOW to INFORMATIONAL. The
+    refuter agreed; it noted the action is the session user''s step, which the card''s wording carries. No corrections.'
+- who: "reader-132"
+  date: 2026-12-16
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Lines 374-375 require digest.recover(signature) == session.sessionKey with no ERC-1271 path; revokeSession (330-336) and createSession (311-313) let the user replace the key."
+  claims: "88e713d6b024879d0775bdc2ab2810f5e9f81a375b129b34e01a6697cc3c7c9d"
 related: []
 ---
 

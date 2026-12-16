@@ -130,7 +130,27 @@ sources:
   verdict: reported
   rating: LOW
   pattern: PQ-17
-reviews: []
+reviews:
+- who: r-e629a1ce, the row's refuter
+  date: 2026-12-16
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection
+- who: reader-132, the reader who settled the row
+  date: 2026-12-16
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 're-rated: CH Beck NFT (TokenContract): mint takes an ECDSA signature that its config contract 0x6ea2fa1d
+    accepts only from the config''s owner or its admin key, both live accounts without code; the owner can set a
+    new admin with setAdmin or point the token at a new config. PQ-17 migration notice, re-rated from LOW to INFORMATIONAL;
+    the config''s check rests on bytecode and call checks (no verified source). The refuter agreed; no corrections.'
+- who: "reader-132"
+  date: 2026-12-16
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: mint (TokenContract.sol:23-24) recovers via ECDSA and the config accepts only its owner or admin EOA (slots 0, 1); owner-only setAdmin and setConfigContract allow rotation"
+  claims: "0b01515afd88eb499c098e63d0ea0f356f63dbc974376c0dc46a3712b1cf45ce"
 related: []
 ---
 
