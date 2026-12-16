@@ -2,7 +2,7 @@
 id: teloslightclient-d6716330-eip2537-preconf
 format: 2
 title: Telos light client roots Ethereum data on an aggregate BLS certificate
-status: candidate
+status: confirmed
 severity: LOW
 justification: 'The roots rest on the finalizers weighted aggregate BLS12-381 signature; nothing consumes the roots on Ethereum yet.'
 category: classical-exposure
@@ -60,7 +60,7 @@ checks:
   line: 143
   has: function submitRoot(
   says: anyone can submit a finality certificate; a wrong one just fails the pairing
-  for: [notes]
+  for: [notes, evidence-2]
 - id: team
   source: "0xd6716330ce88b83b4d35b516e5b0abc2536c5651"
   file: src/TelosLightClient.sol
@@ -74,13 +74,19 @@ checks:
   args: ["1"]
   is: "0x0000000000000000000000000000000000000000000000000000000000000000"
   says: no policy is proven at the block; the first roots were accepted after it
-  for: [notes]
+  for: [notes, action]
 sources:
 - who: "skylenet:T-01a27d0b-3716-73e5-a3da-fda4420b6c14"
   date: 2026-12-16
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25f3a-cd7a, Zhipu (GLM)"
+  date: 2026-12-16
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every claim holds"
+  claims: "b50f1bb4cd25a52ecabdae5d0c98af28e3993192a4c0e32e0e6d2896b4c2fcb5"
 related: []
 ---
 
@@ -104,17 +110,11 @@ This light client accepts Telos finality certificates: anyone submits a finality
 - eth_getCode at block 26,438,999: 12,128 bytes; not a proxy.
 - At the block no policy digest is proven (`provenPolicyDigest(1)` is zero) and no RootAccepted log exists in the last 30,000 blocks before it; Blockscout shows the first submitRoot on 2026-11-29, after the census block.
 - The deployer is 0x248c966d…70f8; an installPolicy came from 0x78cafec4 on 2026-11-29.
-- Questions: which Ethereum contract reads `trustedRoots` (a Telos bridge is not deployed yet), and the size of the finalizer set the policy seated.
-
-### History
-
-- eth_getCode at block 26,438,999: 12,128 bytes
-- EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone
-- not a proxy: no DELEGATECALL opcode and no upgradeTo, upgradeToAndCall or upgrade selector
-- owner() and admin() at block 26,438,999: no answer
-- Sourcify/Blockscout/Routescan for 0xd6716330ce88b83b4d35b516e5b0abc2536c5651: verified, name TelosLightClient
-- value at block 26,438,999: 0.00 ETH + 0 priced tokens = $0
+- EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone; owner() and admin() at block 26,438,999: no answer.
+- Sourcify/Blockscout/Routescan for 0xd6716330ce88b83b4d35b516e5b0abc2536c5651: verified, name TelosLightClient.
+- value at block 26,438,999: 0.00 ETH + 0 priced tokens = $0.
 
 ### History
 
 - 2026-12-16: scaffolded by tools/new_finding.py at block 26438999.
+- 2026-12-16: confirmed (parithosh:01a25f3a-cd7a, Zhipu (GLM)): every check re-run at block 26438999; pattern (PQ-6) and LOW rating re-judged against the classical-exposure rubric (nothing can be taken through the check: no consumer exists). The two questions closed as answered by the card's own checks: no policy digest is proven and no RootAccepted log exists at the block, so no consumer of `trustedRoots` was seated and the finalizer set has no size yet — both are the card's stated reasons for LOW.

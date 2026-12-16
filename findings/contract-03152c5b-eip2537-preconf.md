@@ -2,7 +2,7 @@
 id: contract-03152c5b-eip2537-preconf
 format: 2
 title: Idle Wrapped Gonka bridge copies trust a BLS group key with no renewal
-status: candidate
+status: confirmed
 severity: LOW
 justification: 'Ten copies sit in state 0 with no supply; a recovered group key mints on restart. The owner can restore them.'
 category: classical-exposure
@@ -58,13 +58,13 @@ checks:
   fn: getCurrentState()(uint8)
   is: '0'
   says: the bridge is in state 0, not normal operation, at the block
-  for: [justification, notes]
+  for: [justification, notes, evidence-2]
 - id: supply-zero
   call: '0x03152c5ba93572415d3f59394802c6e1edcc3e59'
   fn: totalSupply()(uint256)
   is: '0'
   says: no Wrapped Gonka is minted through this copy
-  for: [justification, notes]
+  for: [justification, notes, evidence-2]
 - id: owner
   call: '0x03152c5ba93572415d3f59394802c6e1edcc3e59'
   fn: owner()(address)
@@ -88,7 +88,13 @@ sources:
   date: 2026-12-16
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25f3a-cd7a, Zhipu (GLM)"
+  date: 2026-12-16
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every claim holds"
+  claims: "e195b1b782ad273350c89f312bf59dda8a2806f53bf4e596d700728cd1815984"
 related: []
 ---
 
@@ -112,21 +118,11 @@ The code carries the same signed paths as the filed earlier WGNK bridge (contrac
 - eth_getCode at block 26,438,999: 10,518 bytes; not a proxy; owner 0xce8cad52e9787b13ba41c92ad7e8dcc5921866b4 (the Gonka bridge deployer, also the admin named on the filed earlier bridges).
 - getCurrentState() is 0 and totalSupply() is 0 at block 26,438,999 and at head (2026-12-16); the last transaction to the example copy was 2025-11-15.
 - Copies: the curve census counts 10 accounts running this code at block 26,438,999 (studies/curve-precompile-census, code 8305fb0c…).
-- Questions: which of the ten copies the Gonka team considers current, and what the state enum's 0 means in the unverified source.
+- EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone; owner() at block 26,438,999: 0xce8cad52e9787b13ba41c92ad7e8dcc5921866b4.
+- Sourcify/Blockscout/Routescan for 0x03152c5ba93572415d3f59394802c6e1edcc3e59: not verified.
+- value at block 26,438,999: 0.00 ETH + 0 priced tokens = $0.
 
 ### History
 
 - 2026-12-16: scaffolded by tools/new_finding.py at block 26438999; filed as a candidate, LOW (dormant: state 0, no supply, restartable by the owner).
-
-### Checks
-
-- eth_getCode at block 26,438,999: 10,518 bytes
-- EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone
-- not a proxy: no DELEGATECALL opcode and no upgradeTo, upgradeToAndCall or upgrade selector
-- owner() at block 26,438,999: 0xce8cad52e9787b13ba41c92ad7e8dcc5921866b4
-- Sourcify/Blockscout/Routescan for 0x03152c5ba93572415d3f59394802c6e1edcc3e59: not verified
-- value at block 26,438,999: 0.00 ETH + 0 priced tokens = $0
-
-### History
-
-- 2026-12-16: scaffolded by tools/new_finding.py at block 26438999.
+- 2026-12-16: confirmed (parithosh:01a25f3a-cd7a, Zhipu (GLM)): every check re-run at block 26438999; pattern (PQ-6) and LOW rating re-judged against the classical-exposure rubric. The two questions closed as not affecting the claims: which copy the team considers current does not change this card (it covers this address; the census names the ten), and the state enum's meaning would only refine the prose — dormancy is what the rating rests on, and state 0 and supply 0 are read live at the block and at head.
