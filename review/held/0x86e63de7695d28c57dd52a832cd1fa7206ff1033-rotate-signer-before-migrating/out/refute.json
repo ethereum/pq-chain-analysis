@@ -1,0 +1,332 @@
+{
+  "cold_read": {
+    "what_is_wrong": "NFTViralERC1155's redeem recovers a mint voucher's signer with ECDSA and requires that address to hold MINTER_ROLE; if the minter's account takes real code, EIP-8151 makes ecrecover return nothing and vouchers stop redeeming.",
+    "how_bad": "INFORMATIONAL migration notice: nothing breaks today and nobody has to migrate; the flow stops only if the minter moves its own account to real code, and the admin can replace the key first.",
+    "whose_money": "No money sits in the contract: it holds $0 and had 0 transactions in 90 days. A buyer's payment in redeem goes to the voucher's payee in the same call, so a failed redeem locks nothing.",
+    "what_can_the_team_do": "Grant MINTER_ROLE to a new key and revoke the old minter key before that account takes real code; the minter role's admin can do both."
+  },
+  "parts": [
+    {
+      "part": "what-1",
+      "holds": true,
+      "why": "NFTViralERC1155.sol line 88: redeem calls ECDSA.recover(_hashVoucher(v), sig), requires hasRole(MINTER_ROLE, signer), and sends totalPrice to v.payee in the same call.",
+      "checks": ["redeem-recover", "redeem-role", "redeem-payee"]
+    },
+    {
+      "part": "what-2",
+      "holds": true,
+      "why": "Line 88 recovers with ECDSA; an account with real code makes the precompile return empty, Solidity's ecrecover output word is zeroed so it reads as address(0), ECDSA.tryRecover returns InvalidSignature and _throwError reverts ECDSAInvalidSignature. getRoleAdmin(MINTER_ROLE) is DEFAULT_ADMIN_ROLE, held by 0x332d, and eth_calls from 0x332d to grantRole and revokeRole succeed.",
+      "checks": ["redeem-recover", "redeem-role", "ecdsa-zero", "ecdsa-revert", "ecrecover-pattern", "minter-role-admin", "key-admin", "grant-sim", "revoke-sim"]
+    },
+    {
+      "part": "what-3",
+      "holds": true,
+      "why": "EIP-8151 returns the recovered address when the account's code is an EIP-7702 delegation indicator; only real code makes ecrecover return empty, so a delegated minter account still recovers to 0x332d and passes hasRole.",
+      "checks": ["eip8151", "redeem-role"]
+    },
+    {
+      "part": "evidence-1",
+      "holds": true,
+      "why": "Source line 88 recovers the voucher signer with ECDSA and requires MINTER_ROLE membership in storage (AccessControl.hasRole); neither isValidSignature selector (0x1626ba7e, 0x20c13b0b) nor the shifted form is in the runtime code, and no source path asks a contract for a signature.",
+      "checks": ["redeem-recover", "redeem-role", "no-1271", "no-1271-legacy", "minter-role-const"]
+    },
+    {
+      "part": "evidence-2",
+      "holds": true,
+      "why": "AccessControl.sol lines 120-122 and 135-137: grantRole and revokeRole are onlyRole(getRoleAdmin(role)); getRoleAdmin(MINTER_ROLE) is DEFAULT_ADMIN_ROLE, which 0x332d holds, so it can grant and revoke the minter role.",
+      "checks": ["grant-role", "revoke-role", "minter-role-admin", "key-admin"]
+    },
+    {
+      "part": "evidence-3",
+      "holds": true,
+      "why": "At block 26438999 hasRole(MINTER_ROLE, 0x332d) and hasRole(DEFAULT_ADMIN_ROLE, 0x332d) are both true, the account's code is empty, and its nonce is 11.",
+      "checks": ["key-minter", "key-admin", "key-code", "key-nonce"]
+    },
+    {
+      "part": "title",
+      "holds": true,
+      "why": "It names the contract and the failure (vouchers stop redeeming) and the trigger (the minter's account takes real code), with no address, amount or pattern code; it is 70 characters.",
+      "checks": []
+    },
+    {
+      "part": "justification",
+      "holds": true,
+      "why": "It states the migration-notice trigger (the minter's account takes real code) and the fix (the admin replaces the key first); 0x332d holds DEFAULT_ADMIN_ROLE and can grant and revoke MINTER_ROLE.",
+      "checks": ["redeem-recover", "key-admin", "grant-sim", "revoke-sim"]
+    },
+    {
+      "part": "severity",
+      "holds": true,
+      "why": "PQ-17 is category migration-notice, which AGENTS.md rates INFORMATIONAL: it breaks only if the key holder moves its own account to real code, and the key can be rotated first.",
+      "checks": ["redeem-recover", "ecdsa-zero", "grant-sim"]
+    },
+    {
+      "part": "pattern",
+      "holds": true,
+      "why": "The recovered signer is compared with stored MINTER_ROLE membership replaceable by grantRole/revokeRole: PQ-17 (stored trusted signer). It is not PQ-15: redeem checks the signature in the same call that takes the buyer's payment, and the signer can revoke its own role without migrating.",
+      "checks": ["redeem-role", "redeem-payee", "grant-role", "revoke-role", "revoke-sim"]
+    },
+    {
+      "part": "action",
+      "holds": true,
+      "why": "0x332d holds DEFAULT_ADMIN_ROLE and MINTER_ROLE; eth_calls from it at the block to grantRole(MINTER_ROLE, 0xbeef) and revokeRole(MINTER_ROLE, 0x332d) both succeed, so it can rotate the key before its account takes real code.",
+      "checks": ["key-admin", "minter-role-admin", "grant-sim", "revoke-sim"]
+    }
+  ],
+  "attempts": {
+    "erc1271": {
+      "result": "tried-holds",
+      "note": "No second path: redeem uses ECDSA.recover and hasRole(MINTER_ROLE, signer); the runtime code holds neither ERC-1271 selector (0x1626ba7e, 0x20c13b0b) nor the shifted form, and no source path calls a contract to check a signature.",
+      "checks": ["no-1271", "no-1271-legacy", "redeem-recover", "redeem-role"]
+    },
+    "unused-implementation": {
+      "result": "does-not-apply",
+      "note": "This address is the deployed contract itself, not implementation code behind a proxy or clone: the EIP-1967 implementation and admin slots are empty, no DELEGATECALL is in the code, the dossier's scan.implementation_of is empty, and constructor-granted roles are set in its own storage (0x332d holds both roles at the block).",
+      "checks": ["code-here", "impl-slot", "admin-slot", "key-minter", "key-admin"]
+    },
+    "key-state": {
+      "result": "tried-holds",
+      "note": "The key is set and is the one the code checks: hasRole(MINTER_ROLE, 0x332d) and hasRole(DEFAULT_ADMIN_ROLE, 0x332d) are true at the block, its code is empty, and its nonce is 11, so it is a live EOA.",
+      "checks": ["key-minter", "key-admin", "key-code", "key-nonce"]
+    },
+    "setter": {
+      "result": "tried-holds",
+      "note": "grantRole and revokeRole are onlyRole(getRoleAdmin(role)); getRoleAdmin(MINTER_ROLE) is DEFAULT_ADMIN_ROLE, held by 0x332d. eth_calls from 0x332d to grantRole(MINTER_ROLE, 0xbeef) and revokeRole(MINTER_ROLE, 0x332d) succeed at the block.",
+      "checks": ["grant-role", "revoke-role", "minter-role-admin", "key-admin", "grant-sim", "revoke-sim"]
+    },
+    "path-closed": {
+      "result": "tried-holds",
+      "note": "The signed path is open: 0x332d holds MINTER_ROLE and is a live EOA (nonce 11), there is no pause function in the runtime code, and redeem's guards (deadline, maxSupply, nonce) are per voucher, so a fresh signed voucher can redeem.",
+      "checks": ["key-minter", "key-code", "key-nonce", "pause-absent", "redeem-recover"]
+    },
+    "direct-path": {
+      "result": "does-not-apply",
+      "note": "A buyer has no unsigned direct path to the same act: mint and mintBatch are onlyRole(MINTER_ROLE), so only the minter itself can mint directly, while redeem requires the voucher signature. The card does not claim a direct call exists.",
+      "checks": ["mint-direct", "redeem-recover"]
+    },
+    "rechecked-later": {
+      "result": "does-not-apply",
+      "note": "Not PQ-15: redeem checks the voucher signature in the same call that takes the buyer's payment and mints the tokens, so no other party has acted on the signature before a later check; and the signer 0x332d can already cancel all its vouchers without migrating by revoking its own MINTER_ROLE (eth_call succeeds) or by withholding signatures.",
+      "checks": ["redeem-recover", "redeem-payee", "revoke-sim", "key-admin"]
+    },
+    "taken-back": {
+      "result": "does-not-apply",
+      "note": "The card is a migration notice, not a rated PQ-15 finding; in any case the signer/admin 0x332d can take back what a voucher holder relies on without migrating by revoking its own MINTER_ROLE (eth_call succeeds).",
+      "checks": ["revoke-sim", "key-admin"]
+    },
+    "wrong-code": {
+      "result": "tried-holds",
+      "note": "The verified source at this address matches the code that runs: 12,452-byte runtime code with hash 0x2d657989c2e17f797be5b361243c3d2c12e86fcda3d6861df542f8252060c72b, no proxy or delegation, and the cited redeem, ECDSA and AccessControl lines are from this address's verified source.",
+      "checks": ["code-here", "redeem-recover", "redeem-role", "grant-role", "revoke-role"]
+    },
+    "value-whose": {
+      "result": "does-not-apply",
+      "note": "The card states $0 and sets no whose; the address holds 0 ETH at the block (Multicall3 getEthBalance 0), the dossier reads 0 priced tokens and copies is 1, so there is no value or whose claim to be wrong.",
+      "checks": ["eth-balance"]
+    },
+    "children": {
+      "result": "does-not-apply",
+      "note": "The signature recovery and role comparison are in this contract's own code (the ECDSA library is inlined); it deploys no contracts, and its only external calls in redeem are the payee payment and the buyer refund after the check.",
+      "checks": ["redeem-recover", "redeem-role", "redeem-payee"]
+    },
+    "gas": {
+      "result": "does-not-apply",
+      "note": "This is not a gas finding (PQ-17, not PQ-14); the recovery is Solidity's ecrecover, which forwards all remaining gas (GAS immediately before STATICCALL), so no fixed gas amount caps it.",
+      "checks": ["ecrecover-pattern"]
+    },
+    "breaks-by-itself": {
+      "result": "tried-holds",
+      "note": "Nothing fails under EIP-8151 with nobody migrating: the only recovery forwards all gas (no fixed cap), the contract holds 0 ETH, and the dossier records no replay or transaction that fails on activation; the change bites only when the signer's account takes real code.",
+      "checks": ["ecrecover-pattern", "eth-balance"]
+    }
+  },
+  "verdict": "agree",
+  "objections": [],
+  "checks": [
+    {
+      "id": "code-here",
+      "code": "0x86e63de7695d28c57dd52a832cd1fa7206ff1033",
+      "is": "contract",
+      "bytes": 12452,
+      "says": "the address runs its own 12,452 bytes of code: not a proxy or delegation"
+    },
+    {
+      "id": "impl-slot",
+      "storage": "0x86e63de7695d28c57dd52a832cd1fa7206ff1033",
+      "slot": "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc",
+      "is": "0x0000000000000000000000000000000000000000000000000000000000000000",
+      "says": "the EIP-1967 implementation slot is empty: the address is not a proxy"
+    },
+    {
+      "id": "admin-slot",
+      "storage": "0x86e63de7695d28c57dd52a832cd1fa7206ff1033",
+      "slot": "0xb53127684a568b3173ae13b9f8a6016e243e63b6e8ee1178d6a717850b5d6103",
+      "is": "0x0000000000000000000000000000000000000000000000000000000000000000",
+      "says": "the EIP-1967 admin slot is empty: the address is not a proxy"
+    },
+    {
+      "id": "no-1271",
+      "bytecode": "0x86e63de7695d28c57dd52a832cd1fa7206ff1033",
+      "has": "1626ba7e",
+      "absent": true,
+      "says": "the runtime code holds no ERC-1271 isValidSignature selector"
+    },
+    {
+      "id": "no-1271-legacy",
+      "bytecode": "0x86e63de7695d28c57dd52a832cd1fa7206ff1033",
+      "has": "20c13b0b",
+      "absent": true,
+      "says": "nor the legacy isValidSignature selector"
+    },
+    {
+      "id": "redeem-recover",
+      "source": "0x86e63de7695d28c57dd52a832cd1fa7206ff1033",
+      "file": "srcsol/NFTViralERC1155.sol",
+      "line": 88,
+      "has": "address signer = ECDSA.recover(_hashVoucher(v), sig);",
+      "says": "redeem recovers the voucher signer with ECDSA"
+    },
+    {
+      "id": "redeem-role",
+      "source": "0x86e63de7695d28c57dd52a832cd1fa7206ff1033",
+      "file": "srcsol/NFTViralERC1155.sol",
+      "line": 88,
+      "has": "require(hasRole(MINTER_ROLE, signer), \"invalid voucher signature\");",
+      "says": "the recovered address must hold MINTER_ROLE"
+    },
+    {
+      "id": "redeem-payee",
+      "source": "0x86e63de7695d28c57dd52a832cd1fa7206ff1033",
+      "file": "srcsol/NFTViralERC1155.sol",
+      "line": 88,
+      "has": "payable(v.payee).call{value: totalPrice}(\"\");",
+      "says": "redeem pays the voucher's price to its payee"
+    },
+    {
+      "id": "minter-role-const",
+      "source": "0x86e63de7695d28c57dd52a832cd1fa7206ff1033",
+      "file": "srcsol/NFTViralERC1155.sol",
+      "line": 46,
+      "has": "bytes32 public constant MINTER_ROLE = keccak256(\"MINTER_ROLE\");",
+      "says": "MINTER_ROLE is the hash of the name MINTER_ROLE"
+    },
+    {
+      "id": "mint-direct",
+      "source": "0x86e63de7695d28c57dd52a832cd1fa7206ff1033",
+      "file": "srcsol/NFTViralERC1155.sol",
+      "line": 68,
+      "has": "function mint(address to, uint256 id, uint256 amount, bytes memory data) external onlyRole(MINTER_ROLE)",
+      "says": "mint is a direct call available only to the minter role"
+    },
+    {
+      "id": "ecdsa-zero",
+      "source": "0x86e63de7695d28c57dd52a832cd1fa7206ff1033",
+      "file": "@openzeppelin/contracts/utils/cryptography/ECDSA.sol",
+      "lines": [190, 193],
+      "has": "address signer = ecrecover(hash, v, r, s); if (signer == address(0)) { return (address(0), RecoverError.InvalidSignature, bytes32(0)); }",
+      "says": "an empty recovery is address(0), treated as an invalid signature"
+    },
+    {
+      "id": "ecdsa-revert",
+      "source": "0x86e63de7695d28c57dd52a832cd1fa7206ff1033",
+      "file": "@openzeppelin/contracts/utils/cryptography/ECDSA.sol",
+      "lines": [276, 277],
+      "has": "else if (error == RecoverError.InvalidSignature) { revert ECDSAInvalidSignature();",
+      "says": "an invalid signature reverts the call"
+    },
+    {
+      "id": "ecrecover-pattern",
+      "bytecode": "0x86e63de7695d28c57dd52a832cd1fa7206ff1033",
+      "has": "604080515f808252602082018084528a905260ff891692820192909252606081018790526080810186905260019060a0016020604051602081039080840390855afa",
+      "says": "ecrecover zeroes its output word and forwards all gas to the precompile"
+    },
+    {
+      "id": "key-minter",
+      "call": "0x86e63de7695d28c57dd52a832cd1fa7206ff1033",
+      "fn": "hasRole(bytes32,address)(bool)",
+      "args": ["0x9f2df0fed2c77648de5860a4cc508cd0818c85b8b8a1ab4ceeef8d981c8956a6", "0x332d95451626910bac3d21a1df84fa6e0e5d06ac"],
+      "is": true,
+      "says": "0x332d9545 holds MINTER_ROLE at the block"
+    },
+    {
+      "id": "key-admin",
+      "call": "0x86e63de7695d28c57dd52a832cd1fa7206ff1033",
+      "fn": "hasRole(bytes32,address)(bool)",
+      "args": ["0x0000000000000000000000000000000000000000000000000000000000000000", "0x332d95451626910bac3d21a1df84fa6e0e5d06ac"],
+      "is": true,
+      "says": "0x332d9545 holds DEFAULT_ADMIN_ROLE at the block"
+    },
+    {
+      "id": "minter-role-admin",
+      "call": "0x86e63de7695d28c57dd52a832cd1fa7206ff1033",
+      "fn": "getRoleAdmin(bytes32)(bytes32)",
+      "args": ["0x9f2df0fed2c77648de5860a4cc508cd0818c85b8b8a1ab4ceeef8d981c8956a6"],
+      "is": "0x0000000000000000000000000000000000000000000000000000000000000000",
+      "says": "DEFAULT_ADMIN_ROLE administers MINTER_ROLE"
+    },
+    {
+      "id": "key-code",
+      "code": "0x332d95451626910bac3d21a1df84fa6e0e5d06ac",
+      "is": "empty",
+      "says": "the minter and admin account has no code at the block"
+    },
+    {
+      "id": "key-nonce",
+      "nonce": "0x332d95451626910bac3d21a1df84fa6e0e5d06ac",
+      "is": 11,
+      "says": "the minter and admin account is a live EOA with nonce 11"
+    },
+    {
+      "id": "grant-role",
+      "source": "0x86e63de7695d28c57dd52a832cd1fa7206ff1033",
+      "file": "@openzeppelin/contracts/access/AccessControl.sol",
+      "lines": [120, 122],
+      "has": "function grantRole(bytes32 role, address account) public virtual onlyRole(getRoleAdmin(role)) { _grantRole(role, account); }",
+      "says": "grantRole lets the role's admin give the minter role"
+    },
+    {
+      "id": "revoke-role",
+      "source": "0x86e63de7695d28c57dd52a832cd1fa7206ff1033",
+      "file": "@openzeppelin/contracts/access/AccessControl.sol",
+      "lines": [135, 137],
+      "has": "function revokeRole(bytes32 role, address account) public virtual onlyRole(getRoleAdmin(role)) { _revokeRole(role, account); }",
+      "says": "revokeRole lets the role's admin take the minter role away"
+    },
+    {
+      "id": "grant-sim",
+      "call": "0x86e63de7695d28c57dd52a832cd1fa7206ff1033",
+      "data": "0x2f2ff15d9f2df0fed2c77648de5860a4cc508cd0818c85b8b8a1ab4ceeef8d981c8956a6000000000000000000000000000000000000000000000000000000000000beef",
+      "from": "0x332d95451626910bac3d21a1df84fa6e0e5d06ac",
+      "is": "0x",
+      "says": "grantRole of MINTER_ROLE from 0x332d9545 succeeds at the block"
+    },
+    {
+      "id": "revoke-sim",
+      "call": "0x86e63de7695d28c57dd52a832cd1fa7206ff1033",
+      "data": "0xd547741f9f2df0fed2c77648de5860a4cc508cd0818c85b8b8a1ab4ceeef8d981c8956a6000000000000000000000000332d95451626910bac3d21a1df84fa6e0e5d06ac",
+      "from": "0x332d95451626910bac3d21a1df84fa6e0e5d06ac",
+      "is": "0x",
+      "says": "revokeRole of MINTER_ROLE from 0x332d9545 succeeds at the block"
+    },
+    {
+      "id": "eth-balance",
+      "call": "0xca11bde05977b3631167028862be2a173976ca11",
+      "fn": "getEthBalance(address)(uint256)",
+      "args": ["0x86e63de7695d28c57dd52a832cd1fa7206ff1033"],
+      "is": 0,
+      "says": "the contract holds 0 ETH at the block"
+    },
+    {
+      "id": "pause-absent",
+      "selector": "0x86e63de7695d28c57dd52a832cd1fa7206ff1033",
+      "fn": "pause()",
+      "absent": true,
+      "says": "the runtime code has no pause function"
+    },
+    {
+      "id": "eip8151",
+      "ref": "https://github.com/ethereum/EIPs/blob/8194528a2ee9a4893a398a5871c470ab0ac3b09a/EIPS/eip-8151.md",
+      "says": "EIP-8151 returns no address for a signer with real code; a 7702 delegation still recovers"
+    }
+  ]
+}

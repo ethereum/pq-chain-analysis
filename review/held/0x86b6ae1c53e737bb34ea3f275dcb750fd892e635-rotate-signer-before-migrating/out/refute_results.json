@@ -1,0 +1,206 @@
+[
+ {
+  "id": "recover",
+  "says": "verify recovers the signature with ECDSA",
+  "status": "ok",
+  "found": "contracts/projectSale/ProjectSale.sol lines 696-696: address signer = ECDSA.recover(digest, _signature);"
+ },
+ {
+  "id": "role",
+  "says": "verify requires the recovered address to hold the signer role",
+  "status": "ok",
+  "found": "contracts/projectSale/ProjectSale.sol lines 697-697: return hasRole(SIGNER, signer);"
+ },
+ {
+  "id": "register",
+  "says": "register requires a valid signer signature",
+  "status": "ok",
+  "found": "contracts/projectSale/ProjectSale.sol lines 348-348: require(verify(msg.sender, _timestamp, _signature), \"ProjectSalePro: Invalid signature\");"
+ },
+ {
+  "id": "deposit",
+  "says": "deposit requires a valid signer signature",
+  "status": "ok",
+  "found": "contracts/projectSale/ProjectSale.sol lines 413-413: require(verify(msg.sender, _timestamp, _signature), \"ProjectSalePro: Invalid signature\");"
+ },
+ {
+  "id": "ecrecover",
+  "says": "ECDSA.recover calls the ecrecover precompile with no gas limit",
+  "status": "ok",
+  "found": "@openzeppelin/contracts/utils/cryptography/ECDSA.sol lines 139-139: address signer = ecrecover(hash, v, r, s);"
+ },
+ {
+  "id": "empty",
+  "says": "an empty recovery result is treated as an invalid signature",
+  "status": "ok",
+  "found": "@openzeppelin/contracts/utils/cryptography/ECDSA.sol lines 140-140: if (signer == address(0)) {"
+ },
+ {
+  "id": "invalid",
+  "says": "an invalid recovery reverts the call",
+  "status": "ok",
+  "found": "@openzeppelin/contracts/utils/cryptography/ECDSA.sol lines 27-27: revert(\"ECDSA: invalid signature\");"
+ },
+ {
+  "id": "grant",
+  "says": "grantRole is gated by the role's admin role",
+  "status": "ok",
+  "found": "@openzeppelin/contracts/access/AccessControl.sol lines 145-145: function grantRole(bytes32 role, address account) public virtual override onlyRole(getRoleAdmin(role)) {"
+ },
+ {
+  "id": "revoke",
+  "says": "revokeRole is gated by the role's admin role",
+  "status": "ok",
+  "found": "@openzeppelin/contracts/access/AccessControl.sol lines 160-160: function revokeRole(bytes32 role, address account) public virtual override onlyRole(getRoleAdmin(role)) {"
+ },
+ {
+  "id": "roleadmin",
+  "says": "the signer role's admin is the default admin role",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "adminrole",
+  "says": "the constructor grants the default admin role to the deployer",
+  "status": "ok",
+  "found": "contracts/projectSale/ProjectSale.sol lines 210-210: _grantRole(DEFAULT_ADMIN_ROLE, msg.sender);"
+ },
+ {
+  "id": "signerrole",
+  "says": "the constructor grants the signer role to the deployer",
+  "status": "ok",
+  "found": "contracts/projectSale/ProjectSale.sol lines 211-211: _grantRole(SIGNER, msg.sender);"
+ },
+ {
+  "id": "times",
+  "says": "updateTimes is admin-only and sets new sale times",
+  "status": "ok",
+  "found": "contracts/projectSale/ProjectSale.sol lines 289-304: function updateTimes(SaleTimes memory _saleTimes) external onlyRole(DEFAULT_ADMIN_ROLE) { require(_saleStatus == SaleSta"
+ },
+ {
+  "id": "status",
+  "says": "updateTimes requires the sale to be not finalized",
+  "status": "ok",
+  "found": "contracts/projectSale/ProjectSale.sol lines 290-290: require(_saleStatus == SaleStatus.NOT_FINALIZED, \"ProjectSale: sale is finalized\");"
+ },
+ {
+  "id": "notfinal",
+  "says": "slot 6 packs sale status 0 (not finalized), fees 0 and the allocation provider",
+  "status": "ok",
+  "found": "0x000000000000008bf3ecc90b9c9456ed2dd0ba15d1c1f4ae9efcb30000000000"
+ },
+ {
+  "id": "cap",
+  "says": "setSaleCap is admin-only and changes the sale cap",
+  "status": "ok",
+  "found": "contracts/projectSale/ProjectSale.sol lines 214-216: function setSaleCap(uint256 _totalSaleValueCap) external onlyRole(DEFAULT_ADMIN_ROLE) { saleDetails.totalSaleValueCap = "
+ },
+ {
+  "id": "saletimes",
+  "says": "the sale rounds ran from 12 to 23 September 2025",
+  "status": "ok",
+  "found": "1757682000, 1758286800, 1758459600, 1758546000, 1758549600, 1758636000"
+ },
+ {
+  "id": "sold",
+  "says": "the total sale value is 199,999,996,000",
+  "status": "ok",
+  "found": "199999996000"
+ },
+ {
+  "id": "capvalue",
+  "says": "the sale cap is 199,999,996,000, equal to the sale value",
+  "status": "ok",
+  "found": "199999996000"
+ },
+ {
+  "id": "participants",
+  "says": "72 addresses registered for the sale",
+  "status": "ok",
+  "found": "72"
+ },
+ {
+  "id": "paused",
+  "says": "the contract is not paused at the block",
+  "status": "ok",
+  "found": "False"
+ },
+ {
+  "id": "team",
+  "says": "the verified source names Finceptor as the contract's author",
+  "status": "ok",
+  "found": "contracts/projectSale/ProjectSale.sol lines 19-19: * @author Finceptor"
+ },
+ {
+  "id": "no-1271",
+  "says": "neither ERC-1271 selector encoding is in the runtime code",
+  "status": "ok",
+  "found": "absent in 16,012 bytes"
+ },
+ {
+  "id": "admin-role",
+  "says": "the deployer holds DEFAULT_ADMIN_ROLE at the block",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "signer-role",
+  "says": "the deployer holds the SIGNER role at the block",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "signer2-role",
+  "says": "a second account holds the SIGNER role at the block",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "admin-code",
+  "says": "the admin/signer account has no code at the block",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "signer2-code",
+  "says": "the second signer account has no code at the block",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "signer-nonce",
+  "says": "the admin/signer account has sent transactions",
+  "status": "ok",
+  "found": "312"
+ },
+ {
+  "id": "eth-zero",
+  "says": "the address holds 0 ETH at the block",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "usdc-zero",
+  "says": "the address holds 0 USDC (its usdToken) at the block",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "code-size",
+  "says": "the address runs 16,012 bytes of contract code, not a delegation",
+  "status": "ok",
+  "found": "contract, 16,012 bytes"
+ },
+ {
+  "id": "adminreg",
+  "says": "adminRegister is admin-only, not a user direct path",
+  "status": "ok",
+  "found": "contracts/projectSale/ProjectSale.sol lines 372-372: function adminRegister(address _user) external onlyRole(DEFAULT_ADMIN_ROLE) whenNotPaused {"
+ },
+ {
+  "id": "typed",
+  "says": "verify binds the signature to the EIP-712 typed data over address and timestamp",
+  "status": "ok",
+  "found": "contracts/projectSale/ProjectSale.sol lines 687-698: bytes32 digest = _hashTypedDataV4( keccak256( abi.encode( keccak256(\"Verify(address address,uint256 timestamp)\"), _addre"
+ }
+]
