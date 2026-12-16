@@ -2,9 +2,9 @@
 id: circleintegrationimplementation-aada05bd-guardian-signatures
 format: 2
 title: Wormhole's CCTP integration redeems transfers on forgeable guardian keys
-status: candidate
+status: confirmed
 severity: MEDIUM
-justification: Forged guardian keys redeem pending transfers without their instructions and upgrade it; the fix needs the guardians.
+justification: Forged guardian keys could upgrade it and spend users' live USDC allowances to it; the fix needs the guardians.
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -29,7 +29,7 @@ value:
 activity:
   txs_90d:
   last:
-impact:
+impact: funds-loss
 action: Move Wormhole's guardians to post-quantum signatures and upgrade the core bridge and this integration to check them.
 evidence_level: source
 checks:
@@ -84,7 +84,6 @@ checks:
   says: the caller must be the mintRecipient named in the VAA, not in the Circle message
   for:
   - what
-  - evidence-2
 - id: pair
   source: '0x37f26277b1927c6bedbd94e5c21c337a706af31c'
   file: src/circle_integration/CircleIntegration.sol
@@ -93,7 +92,6 @@ checks:
   says: the VAA is matched to the Circle message only by source domain, target domain and nonce
   for:
   - what
-  - evidence-2
   - justification
 - id: mint
   source: '0x37f26277b1927c6bedbd94e5c21c337a706af31c'
@@ -103,7 +101,6 @@ checks:
   says: the integration passes the Circle message and attestation to Circle's transmitter
   for:
   - what
-  - evidence-2
 - id: with-caller
   source: '0x37f26277b1927c6bedbd94e5c21c337a706af31c'
   file: src/circle_integration/CircleIntegration.sol
@@ -128,7 +125,6 @@ checks:
   says: the integration redeems through Circle's CCTP V1 MessageTransmitter
   for:
   - what
-  - evidence-2
 - id: t-attest
   source: '0x0a992d191deec32afe36203ad87d7d289a738f81'
   file: MessageTransmitter.sol
@@ -137,7 +133,6 @@ checks:
   says: the transmitter checks Circle's attestation whoever calls it, so no USDC is minted without Circle's attesters
   for:
   - what
-  - evidence-2
 - id: t-caller
   source: '0x0a992d191deec32afe36203ad87d7d289a738f81'
   file: MessageTransmitter.sol
@@ -246,7 +241,7 @@ checks:
   is: '0x0000000000000000000000003c3d457f1522d3540ab3325aa5f1864e34cba9d0'
   says: the core bridge runs implementation 0x3c3d457f
   for:
-  - evidence-3
+  - evidence-2
 - id: ecdsa
   source: '0x3c3d457f1522d3540ab3325aa5f1864e34cba9d0'
   file: contracts/Messages.sol
@@ -255,7 +250,7 @@ checks:
   says: the core bridge recovers each guardian signature with ECDSA
   for:
   - what
-  - evidence-3
+  - evidence-2
   - justification
   - action
 - id: gset
@@ -274,18 +269,201 @@ checks:
   says: a message needs 13 of the 19 guardians
   for:
   - what
-  - evidence-3
+  - evidence-2
 - id: project
   ref: https://github.com/wormhole-foundation/wormhole-sdk-ts/blob/9008e5cd24262c34a5884fbc9c47621901d29691/core/base/src/constants/contracts/circle.ts
   says: Wormhole's own SDK lists this address as the Ethereum Circle integration
   for:
   - project
+- id: appr-1
+  logs: '0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48'
+  topic: '0x8c5be1e5ebec7d5bd14f71427d1e84f3dd0314c0f7b2291e5b200ac8c7c3b925'
+  topics:
+  - '0x0000000000000000000000005e4447a0f16e43f6b4f978cf53a7765e0e071ea2'
+  - '0x000000000000000000000000aada05bd399372f0b0463744c09113c137636f6a'
+  from: 18801584
+  to: 18801584
+  min: 1
+  says: owner 0x5e4447a0 approved this contract to spend its USDC in block 18,801,584
+  for:
+  - what
+  - evidence-3
+  - justification
+- id: allow-1
+  call: '0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48'
+  fn: allowance(address,address)(uint256)
+  args:
+  - '0x5e4447a0f16e43f6b4f978cf53a7765e0e071ea2'
+  - '0xaada05bd399372f0b0463744c09113c137636f6a'
+  is: '9960000000'
+  says: that allowance is still 9,960.00 USDC at the block
+  for:
+  - what
+  - evidence-3
+  - justification
+- id: bal-1
+  call: '0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0x5e4447a0f16e43f6b4f978cf53a7765e0e071ea2'
+  is: '129592095'
+  says: that owner holds 129.59 USDC at the block; the allowance covers all of it
+  for:
+  - what
+  - evidence-3
+  - justification
+- id: appr-2
+  logs: '0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48'
+  topic: '0x8c5be1e5ebec7d5bd14f71427d1e84f3dd0314c0f7b2291e5b200ac8c7c3b925'
+  topics:
+  - '0x000000000000000000000000782bb561e56323c16bf480fb1330fdaf3eb3611a'
+  - '0x000000000000000000000000aada05bd399372f0b0463744c09113c137636f6a'
+  from: 17569263
+  to: 17569263
+  min: 1
+  says: owner 0x782bb561 approved this contract to spend its USDC in block 17,569,263
+  for:
+  - what
+  - evidence-3
+  - justification
+- id: allow-2
+  call: '0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48'
+  fn: allowance(address,address)(uint256)
+  args:
+  - '0x782bb561e56323c16bf480fb1330fdaf3eb3611a'
+  - '0xaada05bd399372f0b0463744c09113c137636f6a'
+  is: '43820000'
+  says: that allowance is still 43.82 USDC at the block
+  for:
+  - what
+  - evidence-3
+  - justification
+- id: bal-2
+  call: '0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0x782bb561e56323c16bf480fb1330fdaf3eb3611a'
+  is: '30810093'
+  says: that owner holds 30.81 USDC at the block; the allowance covers all of it
+  for:
+  - what
+  - evidence-3
+  - justification
+- id: appr-3
+  logs: '0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48'
+  topic: '0x8c5be1e5ebec7d5bd14f71427d1e84f3dd0314c0f7b2291e5b200ac8c7c3b925'
+  topics:
+  - '0x000000000000000000000000e33dd6c56f4031fdf82720bcc2591695068832c4'
+  - '0x000000000000000000000000aada05bd399372f0b0463744c09113c137636f6a'
+  from: 19398441
+  to: 19398441
+  min: 1
+  says: owner 0xe33dd6c5 approved this contract to spend its USDC in block 19,398,441
+  for:
+  - what
+  - evidence-3
+  - justification
+- id: allow-3
+  call: '0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48'
+  fn: allowance(address,address)(uint256)
+  args:
+  - '0xe33dd6c56f4031fdf82720bcc2591695068832c4'
+  - '0xaada05bd399372f0b0463744c09113c137636f6a'
+  is: '4200048154'
+  says: that allowance is still 4,200.05 USDC at the block
+  for:
+  - what
+  - evidence-3
+  - justification
+- id: bal-3
+  call: '0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0xe33dd6c56f4031fdf82720bcc2591695068832c4'
+  is: '13975986'
+  says: that owner holds 13.98 USDC at the block; the allowance covers all of it
+  for:
+  - what
+  - evidence-3
+  - justification
+- id: appr-4
+  logs: '0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48'
+  topic: '0x8c5be1e5ebec7d5bd14f71427d1e84f3dd0314c0f7b2291e5b200ac8c7c3b925'
+  topics:
+  - '0x000000000000000000000000aecc0cfd0e0b2e19ec578252c01e42f2b8a33963'
+  - '0x000000000000000000000000aada05bd399372f0b0463744c09113c137636f6a'
+  from: 17263683
+  to: 17263683
+  min: 1
+  says: owner 0xaecc0cfd approved this contract to spend its USDC in block 17,263,683
+  for:
+  - what
+  - evidence-3
+  - justification
+- id: allow-4
+  call: '0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48'
+  fn: allowance(address,address)(uint256)
+  args:
+  - '0xaecc0cfd0e0b2e19ec578252c01e42f2b8a33963'
+  - '0xaada05bd399372f0b0463744c09113c137636f6a'
+  is: '5946000'
+  says: that allowance is still 5.95 USDC at the block
+  for:
+  - what
+  - evidence-3
+  - justification
+- id: bal-4
+  call: '0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0xaecc0cfd0e0b2e19ec578252c01e42f2b8a33963'
+  is: '10800609'
+  says: that owner holds 10.80 USDC at the block, of which the allowance covers 5.95
+  for:
+  - what
+  - evidence-3
+  - justification
+- id: allow-big
+  call: '0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48'
+  fn: allowance(address,address)(uint256)
+  args:
+  - '0x1d1ac009bf6d9d454b23331db947152d67ab125a'
+  - '0xaada05bd399372f0b0463744c09113c137636f6a'
+  is: '115792089237316195423570985008687907853269984665640564039457584007913129639935'
+  says: one holder with no USDC now still gives an unlimited allowance, which an upgrade could use once USDC arrives
+  for:
+  - notes
+- id: bal-big
+  call: '0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0x1d1ac009bf6d9d454b23331db947152d67ab125a'
+  is: '0'
+  says: that holder has no USDC at the block
+  for:
+  - notes
+- id: pull
+  source: '0x37f26277b1927c6bedbd94e5c21c337a706af31c'
+  file: src/circle_integration/CircleIntegration.sol
+  line: 119
+  has: SafeERC20.safeTransferFrom(IERC20(token), msg.sender, address(this), amount);
+  says: the contract pulls tokens with transferFrom, so users approve it as spender
+  for:
+  - what
+  - evidence-3
+  - justification
 sources:
 - who: "skylenet:T-01a26b1f-e691-7094-b843-f2f6cc3060ec"
   date: 2026-12-12
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-16
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Governance VAA upgrade path is live (lines 139, 193-194, core ecrecover at Messages.sol:93, quorum 13 of set 7's 19 keys); four allowance+balance checks sum to 180.32 USDC."
+  claims: "d61891da16cc48a4a7ff651fd5cf05a45aa8476cb128d8c9d2b53410b3a6f66c"
 related:
 - messagetransmitter-0a992d19-attester-committee
 - wormhole-98f3c9e6-guardian-signatures
@@ -293,13 +471,13 @@ related:
 
 ## What happens
 
-Wormhole's Circle integration redeems USDC transfers on a message 13 of Wormhole's 19 guardians sign with ECDSA, and the same guardians sign upgrades of its code. A quantum attacker with 13 guardian keys can redeem others' pending transfers without their instructions, or replace the code.
+Wormhole's Circle integration redeems USDC transfers on a message 13 of Wormhole's 19 guardians sign with ECDSA, and the same guardians sign upgrades of its code. With 13 guardian keys, an attacker could replace the code and pull USDC users still let it spend.
 
 ## Evidence
 
 - [redeemTokensWithPayload](https://etherscan.io/address/0x37f26277b1927c6bedbd94e5c21c337a706af31c#code) trusts a message the [core bridge](https://etherscan.io/address/0x98f3c9e6e3face36baad05fe09d375ef1464288b) verifies, and upgradeContract replaces the code on such a message.
-- It matches the message to a Circle transfer only by domains and nonce, and requires the caller to be the recipient the message names, before [Circle's transmitter](https://etherscan.io/address/0x0a992d191deec32afe36203ad87d7d289a738f81#code) mints.
 - The core bridge [recovers each guardian signature](https://etherscan.io/address/0x3c3d457f1522d3540ab3325aa5f1864e34cba9d0#code) with ECDSA and needs 13 of the 19 current guardians.
+- Four holders still let it [pull](https://etherscan.io/address/0x37f26277b1927c6bedbd94e5c21c337a706af31c#code) 180.32 USDC they hold at the block; new code from an upgrade could take it.
 
 ## Reviewer notes
 
@@ -313,13 +491,11 @@ redeemTokensWithPayload (158-190) calls verifyWormholeRedeemMessage: evmChain mu
 - Holdings: 0 ETH, 0 USDC. The integration handles only Circle tokens, and V1 burns of USDC are off (burn limit 0), so its outgoing path reverts.
 - No Redeemed event from this address in blocks 26,598,001-26,600,000.
 - Ruled out: guardian forgery minting USDC; the transmitter's attestation check (3406) runs for every caller.
-- Not read: token allowances left to this address, and the contracts that receive redeemed USDC.
+- Allowances: Etherscan's list of USDC Approval logs naming this contract as spender (a lead, not a check) gave 866 owners; their allowance at the block was read one by one, and 20 are still non-zero. The four that hold USDC the allowance covers are checked (appr-, allow-, bal-): 129.59 + 30.81 + 13.98 + 5.95 = 180.32 USDC. A larger allowance with no USDC behind it now (allow-big) is exposed whenever its owner receives USDC. After a forged upgrade the new code can transferFrom all of it.
+- Recipients: a skipped payload mints to the mintRecipient the Circle message names; the latest redeem callers on Etherscan's list (a lead) are accounts without code or with an EIP-7702 delegation, so no recipient contract was found that would strand USDC, and no pending transfer to this contract was shown at the block.
 
 ### History
 
 - 2026-12-12: scaffolded by tools/new_finding.py at block 26600000.
 - 2026-12-12: read for #2178 against verified source and at the block; the mint needs Circle's attesters alone, so the card now covers what guardian keys do here: redeem pending transfers without their instructions and upgrade the code. Basis set to held. Impact left open.
-
-### Questions
-
-- What can a guardian forger take or lock through this contract? Its code can spend any token allowance users left to it after an upgrade, and a skipped payload may strand USDC in a recipient contract; neither the allowances (only a lifetime Approval scan shows them) nor the recipients were read. This decides the impact, and MEDIUM (something taken or locked, fix needs the guardians, as on the MayanSwift and NTT manager cards) against LOW (nothing taken).
+- 2026-12-16: #2981 (parithosh:01a25a43-beea): live USDC allowances read; impact funds-loss, MEDIUM stands.
