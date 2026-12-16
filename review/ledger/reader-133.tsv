@@ -701,3 +701,8 @@ at	key	who	step	outcome	detail
 2026-12-16T20:52:28Z	signed-shortcut-lost|0xaca978300e5ff251904a75af4d1ca6e07dde2be5	reader-133	file	re-rated	findings/btoken-aca97830-signed-shortcut-lost.md
 2026-12-16T20:52:28Z	signed-shortcut-lost|0xb4f5d30d145a0bd70af1b3c9c50f0f318d3494da	reader-133	file	re-rated	findings/golcoin-b4f5d30d-signed-shortcut-lost.md
 2026-12-16T20:52:28Z	signed-shortcut-lost|0xf1232dc21eadaf503d82f1e1361cff2bbf40394d	reader-133	file	re-rated	findings/erc4626hyperdrive-f1232dc2-signed-shortcut-lost.md
+2026-12-16T21:19:39Z	signed-shortcut-lost|0x38ed58a367bec07499a6394f46a95a21e4da2a64	reader-133	take		
+2026-12-16T21:28:59Z	signed-shortcut-lost|0x38ed58a367bec07499a6394f46a95a21e4da2a64	a-38ed58a3	author	finding	candidate INFORMATIONAL PQ-19 as contract-38ed58a3-signed-shortcut-lost
+2026-12-16T21:39:48Z	signed-shortcut-lost|0x38ed58a367bec07499a6394f46a95a21e4da2a64	r-38ed58a3	refuter	agree	
+2026-12-16T21:41:29Z	signed-shortcut-lost|0x38ed58a367bec07499a6394f46a95a21e4da2a64	reader-133	reader	re-rated	Refuter agreed; PQ-19 INFORMATIONAL candidate card from bytecode evidence: 45-byte EIP-1167 clone delegatecalls unverified implementation 0x12b82431 and is in use (name EDEN EARTH DAO NOTE, symbol ednEARTH, decimals 3, totalSupply 760,000,000, owner 0xc7af29a2...); permit 0xd505accf recovers ECDSA against the named holder with all remaining gas and no ERC-1271 path; direct approve 0x095ea7b3 works; a holder whose account takes real code loses permit, EIP-7702 delegation still works. Kept at evidence_level bytecode and status candidate.
+2026-12-16T21:41:46Z	signed-shortcut-lost|0x38ed58a367bec07499a6394f46a95a21e4da2a64	reader-133	file	re-rated	findings/contract-38ed58a3-signed-shortcut-lost.md
