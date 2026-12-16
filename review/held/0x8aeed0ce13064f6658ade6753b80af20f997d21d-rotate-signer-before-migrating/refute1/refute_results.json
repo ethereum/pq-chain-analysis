@@ -1,0 +1,140 @@
+[
+ {
+  "id": "code-here",
+  "says": "the address holds 11,348 bytes of contract code",
+  "status": "ok",
+  "found": "contract, 11,348 bytes"
+ },
+ {
+  "id": "owner-zero",
+  "says": "owner() is the zero address at the block",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000"
+ },
+ {
+  "id": "uninit-slot0",
+  "says": "the Initializable flag in slot 0 is unset",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "init-open",
+  "says": "initialize(address) succeeds from an arbitrary caller",
+  "status": "ok",
+  "found": ""
+ },
+ {
+  "id": "bridges-empty",
+  "says": "getAllBridges() returns no bridge at the block",
+  "status": "ok",
+  "found": "()"
+ },
+ {
+  "id": "paused-false",
+  "says": "paused() is false at the block",
+  "status": "ok",
+  "found": "False"
+ },
+ {
+  "id": "withdraw-reverts",
+  "says": "withdraw reverts at the bridge lookup before any signature check",
+  "status": "ok",
+  "found": "reverted (eth_call: {'message': 'execution reverted: CrossChainBridge: bridge not found', 'data': '0x08c379a00000000000000000000000000000000000000000000000000000000000000)"
+ },
+ {
+  "id": "operator-slot",
+  "says": "the stored operator slot 201 is zero at the block",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "changeop-reverts",
+  "says": "changeOperator reverts for a non-owner caller",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted: Ownable: caller is not the owner', 'data': '0x08c379a00000000000000000000000000000000000000000000000000000)"
+ },
+ {
+  "id": "eth-balance",
+  "says": "the address holds 0 ETH at the block",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "impl-slot-empty",
+  "says": "the EIP-1967 implementation slot is zero at the block",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "admin-slot-empty",
+  "says": "the EIP-1967 admin slot is zero at the block",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "beacon-slot-empty",
+  "says": "the EIP-1967 beacon slot is zero at the block",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "ecrecover-line",
+  "says": "the recovery call is the named ecrecover precompile",
+  "status": "ok",
+  "found": "@openzeppelin/contracts-upgradeable/cryptography/ECDSAUpgradeable.sol lines 67-67: address signer = ecrecover(hash, v, r, s);"
+ },
+ {
+  "id": "ecdsa-zero",
+  "says": "ECDSA recovery reverts on the zero address",
+  "status": "ok",
+  "found": "@openzeppelin/contracts-upgradeable/cryptography/ECDSAUpgradeable.sol lines 68-68: require(signer != address(0), \"ECDSA: invalid signature\");"
+ },
+ {
+  "id": "operator-decl",
+  "says": "the contract stores one operator address",
+  "status": "ok",
+  "found": "/home/ubuntu/stkr/mainnet/stkr-smartcontract/bridge/contracts/upgrades/CrossChainBridge_R1.sol lines 123-123: address private _operator;"
+ },
+ {
+  "id": "recover-cmp",
+  "says": "withdraw compares the recovered address with the stored operator",
+  "status": "ok",
+  "found": "/home/ubuntu/stkr/mainnet/stkr-smartcontract/bridge/contracts/upgrades/CrossChainBridge_R1.sol lines 319-319: require(ECDSAUpgradeable.recover(hash, signature) == _operator, \"CrossChainBridge: bad signature\");"
+ },
+ {
+  "id": "resolve-reverts",
+  "says": "bridge resolution reverts when no bridge is registered",
+  "status": "ok",
+  "found": "/home/ubuntu/stkr/mainnet/stkr-smartcontract/bridge/contracts/upgrades/CrossChainBridge_R1.sol lines 215-215: require(index > 0 && index < _bridges.length, \"CrossChainBridge: bridge not found\");"
+ },
+ {
+  "id": "init-sets",
+  "says": "initialize is the public one-time setup that sets the operator",
+  "status": "ok",
+  "found": "/home/ubuntu/stkr/mainnet/stkr-smartcontract/bridge/contracts/upgrades/CrossChainBridge_R1.sol lines 130-139: function initialize(address operator) public initializer { __Pausable_init(); __ReentrancyGuard_init(); __Ownable_init()"
+ },
+ {
+  "id": "init-owner",
+  "says": "the initializer makes its caller the owner",
+  "status": "ok",
+  "found": "@openzeppelin/contracts-upgradeable/access/OwnableUpgradeable.sol lines 34-34: _owner = msgSender;"
+ },
+ {
+  "id": "change-owner",
+  "says": "changeOperator is owner-only",
+  "status": "ok",
+  "found": "/home/ubuntu/stkr/mainnet/stkr-smartcontract/bridge/contracts/upgrades/CrossChainBridge_R1.sol lines 377-379: function changeOperator(address operator) public onlyOwner { _operator = operator; }"
+ },
+ {
+  "id": "only-owner",
+  "says": "onlyOwner requires the caller to equal owner()",
+  "status": "ok",
+  "found": "@openzeppelin/contracts-upgradeable/access/OwnableUpgradeable.sol lines 49-49: require(owner() == _msgSender(), \"Ownable: caller is not the owner\");"
+ },
+ {
+  "id": "check-sig",
+  "says": "checkSignature returns the recovered address without comparing it",
+  "status": "ok",
+  "found": "/home/ubuntu/stkr/mainnet/stkr-smartcontract/bridge/contracts/upgrades/CrossChainBridge_R1.sol lines 289-289: return ECDSAUpgradeable.recover(hash, signature);"
+ }
+]

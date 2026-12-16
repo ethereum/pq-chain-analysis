@@ -1,0 +1,211 @@
+{
+ "cold_read": {
+  "what_is_wrong": "No card: the author proposes to remove the row as not affected at this address (CrossChainBridge_R1 implementation, never initialized, no proxy or copy runs it).",
+  "how_bad": "Nothing is filed; if the removal were wrong the row should carry an INFORMATIONAL PQ-17 migration notice for an uninitialized implementation anyone could set up.",
+  "whose_money": "None: the address holds 0 ETH and no priced tokens, was never initialized, has no bridge and no calls in 90 days.",
+  "what_can_the_team_do": "Nothing here: there is no owner, no operator and no bridge at this address; initialize is open to anyone and would start a fresh empty bridge with the caller's own owner and operator."
+ },
+ "parts": [
+  {
+   "part": "disproof",
+   "holds": true,
+   "why": "CrossChainBridge_R1 is an OpenZeppelin-upgradeable implementation at 0x8aeed0ce with no proxy, copy, delegate or 7702 runner in the study's runs table (all counts zero), never initialized at the block (slot 0, owner(), operator slot 201, bridge list and balances all zero, paused false), withdraw reverts at the bridge lookup before any recovery, changeOperator is onlyOwner with a zero owner, and the open initialize only creates a fresh empty bridge with the caller's own owner and operator; implementation code not in use is not affected at this address (AGENTS.md), as settled for 0x872796bf, 0x3757307a and 0x88da4af4.",
+   "checks": ["code-here", "owner-zero", "slot0-zero", "slot201-zero", "paused-false", "bridges-empty", "init-open", "change-owner-reverts", "withdraw-reverts", "eth-zero", "operator-decl", "recover-cmp", "resolve-reverts", "only-owner", "ecdsa-zero"]
+  }
+ ],
+ "attempts": {
+  "recoveries-seen": {
+   "result": "does-not-apply",
+   "note": "The dossier's scan is empty (no window, recovered entries or replays), the study's runs row for this address lists no run by proxy, delegate or 7702 account, and the row records 0 transactions in 90 days, so there are no traces or replays to cite."
+  },
+  "unnamed-call": {
+   "result": "does-not-apply",
+   "note": "There is no unnamed recovery call and no delegatecall: the dossier scan.codes is empty, the source's only recoveries are internal calls to OpenZeppelin ECDSAUpgradeable.recover (the ecrecover precompile) in withdraw and checkSignature, and the dossier records no DELEGATECALL opcode or upgrade selector."
+  },
+  "other-contract": {
+   "result": "does-not-apply",
+   "note": "The dossier's dependents list is empty and the study's runs row lists no proxy, delegate or 7702 runner; checkSignature is a public view helper that returns the recovered address without comparing it, and no contract is recorded calling this address."
+  },
+  "proxies": {
+   "result": "tried-holds",
+   "note": "The dossier's scan is empty, so scan.implementation_of is empty; the study's runs row for 0x8aeed0ce13064f6658ade6753b80af20f997d21d lists proxies_here 0, copies_direct 0, copies_same_deployer 0, run_by_proxy 0, run_by_delegate 0 and run_by_7702 0, and copies_at_block has no entry for this address, so no proxy in the study's table points at it and this attempt holds on that alone."
+  },
+  "disproof-read": {
+   "result": "tried-holds",
+   "note": "Re-read every disproof claim through the gateway at block 26,438,999: code is 11,348 bytes, slot 0 is zero, owner() is zero, slot 201 is zero, paused() is false, getAllBridges() is empty, initialize(1) from an arbitrary caller succeeds, changeOperator from a non-owner reverts 'Ownable: caller is not the owner', withdraw reverts 'CrossChainBridge: bridge not found', the ETH balance is 0, and the cited source lines (123, 130-139, 215, 289, 319, 377-379, ECDSA line 68, Ownable lines 34 and 49) match the verified source.",
+   "checks": ["code-here", "owner-zero", "slot0-zero", "slot201-zero", "paused-false", "bridges-empty", "init-open", "change-owner-reverts", "withdraw-reverts", "eth-zero", "operator-decl", "recover-cmp", "resolve-reverts", "only-owner", "ecdsa-zero", "check-sig", "init-decl", "init-sets-operator", "init-owner", "operator-sload"]
+  },
+  "reopened": {
+   "result": "tried-holds",
+   "note": "initialize(address) is indeed open to any caller (eth_call succeeds at the block) and makes the caller owner and sets the operator to the caller's choice in this address's own storage, so the zero owner/operator are not permanent; but it only creates a fresh empty bridge with the caller's own keys: no third party's key, funds or users exist here (0 ETH, never initialized, 0 calls in 90 days, no proxy or copy runs the code), so the finding does not apply to this address; settled removals 0x872796bf, 0x3757307a, 0x1aee9890 and 0x88da4af4 treat an unused implementation's open initializer the same way.",
+   "checks": ["init-open", "init-decl", "init-sets-operator", "init-owner", "slot0-zero", "eth-zero", "recover-cmp"]
+  }
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {
+   "id": "code-here",
+   "code": "0x8aeed0ce13064f6658ade6753b80af20f997d21d",
+   "is": "contract",
+   "bytes": 11348,
+   "says": "the address holds contract code of 11,348 bytes at the block"
+  },
+  {
+   "id": "owner-zero",
+   "call": "0x8aeed0ce13064f6658ade6753b80af20f997d21d",
+   "fn": "owner()(address)",
+   "is": "0x0000000000000000000000000000000000000000",
+   "says": "owner() returns the zero address at the block"
+  },
+  {
+   "id": "slot0-zero",
+   "storage": "0x8aeed0ce13064f6658ade6753b80af20f997d21d",
+   "slot": 0,
+   "is": 0,
+   "says": "the Initializable flag slot 0 is zero: initialize has not run"
+  },
+  {
+   "id": "slot201-zero",
+   "storage": "0x8aeed0ce13064f6658ade6753b80af20f997d21d",
+   "slot": 201,
+   "is": 0,
+   "says": "slot 201, the stored operator, is zero at the block"
+  },
+  {
+   "id": "paused-false",
+   "call": "0x8aeed0ce13064f6658ade6753b80af20f997d21d",
+   "fn": "paused()(bool)",
+   "is": false,
+   "says": "paused() is false at the block"
+  },
+  {
+   "id": "bridges-empty",
+   "call": "0x8aeed0ce13064f6658ade6753b80af20f997d21d",
+   "fn": "getAllBridges()((uint8,uint8,address,address,uint256,uint256)[])",
+   "is": [],
+   "says": "getAllBridges() returns no bridge at the block"
+  },
+  {
+   "id": "init-open",
+   "call": "0x8aeed0ce13064f6658ade6753b80af20f997d21d",
+   "fn": "initialize(address)()",
+   "args": ["0x0000000000000000000000000000000000000001"],
+   "from": "0x0000000000000000000000000000000000000002",
+   "is": "0x",
+   "says": "initialize(operator) succeeds from an arbitrary caller at the block: the setup is open"
+  },
+  {
+   "id": "change-owner-reverts",
+   "call": "0x8aeed0ce13064f6658ade6753b80af20f997d21d",
+   "fn": "changeOperator(address)()",
+   "args": ["0x0000000000000000000000000000000000000001"],
+   "from": "0x0000000000000000000000000000000000000004",
+   "reverts_with": "Ownable: caller is not the owner",
+   "says": "changeOperator reverts for a caller other than the zero owner"
+  },
+  {
+   "id": "withdraw-reverts",
+   "call": "0x8aeed0ce13064f6658ade6753b80af20f997d21d",
+   "fn": "withdraw(address,address,uint256,address,uint256,bytes32,bytes)",
+   "args": ["0x0000000000000000000000000000000000000001", "0x0000000000000000000000000000000000000002", 2, "0x0000000000000000000000000000000000000003", 1, "0x0000000000000000000000000000000000000000000000000000000000000001", "0x"],
+   "from": "0x0000000000000000000000000000000000000004",
+   "reverts_with": "CrossChainBridge: bridge not found",
+   "says": "withdraw reverts at the bridge lookup before any signature check"
+  },
+  {
+   "id": "eth-zero",
+   "call": "0xca11bde05977b3631167028862be2a173976ca11",
+   "fn": "getEthBalance(address)(uint256)",
+   "args": ["0x8aeed0ce13064f6658ade6753b80af20f997d21d"],
+   "is": 0,
+   "says": "the address holds 0 ETH at the block"
+  },
+  {
+   "id": "operator-decl",
+   "source": "0x8aeed0ce13064f6658ade6753b80af20f997d21d",
+   "file": "CrossChainBridge_R1.sol",
+   "line": 123,
+   "has": "address private _operator;",
+   "says": "the contract stores one operator address"
+  },
+  {
+   "id": "recover-cmp",
+   "source": "0x8aeed0ce13064f6658ade6753b80af20f997d21d",
+   "file": "CrossChainBridge_R1.sol",
+   "line": 319,
+   "has": "require(ECDSAUpgradeable.recover(hash, signature) == _operator, \"CrossChainBridge: bad signature\");",
+   "says": "withdraw compares the recovered address with the stored operator"
+  },
+  {
+   "id": "init-decl",
+   "source": "0x8aeed0ce13064f6658ade6753b80af20f997d21d",
+   "file": "CrossChainBridge_R1.sol",
+   "lines": [130, 135],
+   "has": "function initialize(address operator) public initializer",
+   "says": "initialize is public with the initializer modifier and runs the ownable and bridge initializers"
+  },
+  {
+   "id": "init-sets-operator",
+   "source": "0x8aeed0ce13064f6658ade6753b80af20f997d21d",
+   "file": "CrossChainBridge_R1.sol",
+   "lines": [137, 139],
+   "has": "_operator = operator;",
+   "says": "the bridge init stores the caller-chosen operator"
+  },
+  {
+   "id": "change-operator",
+   "source": "0x8aeed0ce13064f6658ade6753b80af20f997d21d",
+   "file": "CrossChainBridge_R1.sol",
+   "lines": [377, 379],
+   "has": "function changeOperator(address operator) public onlyOwner",
+   "says": "changeOperator is owner-only and writes the operator"
+  },
+  {
+   "id": "only-owner",
+   "source": "0x8aeed0ce13064f6658ade6753b80af20f997d21d",
+   "file": "OwnableUpgradeable.sol",
+   "line": 49,
+   "has": "require(owner() == _msgSender(), \"Ownable: caller is not the owner\");",
+   "says": "onlyOwner requires the caller to equal owner()"
+  },
+  {
+   "id": "init-owner",
+   "source": "0x8aeed0ce13064f6658ade6753b80af20f997d21d",
+   "file": "OwnableUpgradeable.sol",
+   "line": 34,
+   "has": "_owner = msgSender;",
+   "says": "__Ownable_init makes the caller the owner"
+  },
+  {
+   "id": "resolve-reverts",
+   "source": "0x8aeed0ce13064f6658ade6753b80af20f997d21d",
+   "file": "CrossChainBridge_R1.sol",
+   "line": 215,
+   "has": "require(index > 0 && index < _bridges.length, \"CrossChainBridge: bridge not found\");",
+   "says": "bridge resolution reverts when no bridge is registered"
+  },
+  {
+   "id": "ecdsa-zero",
+   "source": "0x8aeed0ce13064f6658ade6753b80af20f997d21d",
+   "file": "ECDSAUpgradeable.sol",
+   "line": 68,
+   "has": "require(signer != address(0), \"ECDSA: invalid signature\");",
+   "says": "ECDSA recovery reverts when it recovers the zero address"
+  },
+  {
+   "id": "check-sig",
+   "source": "0x8aeed0ce13064f6658ade6753b80af20f997d21d",
+   "file": "CrossChainBridge_R1.sol",
+   "line": 289,
+   "has": "return ECDSAUpgradeable.recover(hash, signature);",
+   "says": "checkSignature returns the recovered address without comparing it"
+  },
+  {
+   "id": "operator-sload",
+   "bytecode": "0x8aeed0ce13064f6658ade6753b80af20f997d21d",
+   "has": "60c954",
+   "says": "the runtime code loads storage slot 201 (0xc9) with SLOAD"
+  }
+ ]
+}
