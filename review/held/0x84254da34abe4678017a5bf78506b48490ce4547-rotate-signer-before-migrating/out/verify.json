@@ -1,0 +1,11 @@
+{
+ "verdict": "accept",
+ "class": "",
+ "reason": "Every claim holds: _validateOrder requires at least registry.requiredValidators() (4) proofs, each signer holding VALIDATOR_ROLE and equal to ECDSA.recover(orderHash, signature); the registry stores 10 validators and its 3-of-6 multisig owner can grant/revoke them and change the threshold; the path is dormant at the block because the owner has not approved this endpoint (isApproved false, only 0xB1c3 holds APPROVED_ROLE) so setOrderValidatedBy reverts ALX#400, and the owner can grant APPROVED_ROLE to restart it; all checks re-ran green at block 26,438,999.",
+ "notes": [
+  "PQ-17 INFORMATIONAL dormant notice for BridgeEndpoint; reader corrected the 7702 wording and added the dormancy after the refuter's objections."
+ ],
+ "claims": "98bea791e2c6b9bc5d03291b0d6ca0b25db70a76dfce955fbca525b9f890f350",
+ "model": "another model, from --prepare",
+ "at": "2026-12-16T03:26:28Z"
+}
