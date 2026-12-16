@@ -2,7 +2,7 @@
 id: spotvault-2e7df4fa-sp1-proof-release
 format: 2
 title: Derive collateral vault releases funds on forgeable BN254 pairing proofs
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: A false SP1 proof releases what the vault holds; the fix is a new proof system the owner switches to.
 category: classical-exposure
@@ -217,12 +217,25 @@ checks:
   has: 'Bind the proof to Celestia DA: the guest proved (in-circuit) a light-client'
   says: the contract expects the proven program to run a Celestia light-client step
   for: [notes]
+- id: validator-set-comment
+  source: "0x3d35ca539242a2b5f7a08340f8b96006edeb91cb"
+  file: VerifiableApp.sol
+  lines: [104, 105]
+  has: "forging one takes the same ≥⅓ of the"
+  says: the contract's comment says forging a Celestia header takes a third of the anchor's validator set
+  for: [notes]
 sources:
 - who: "skylenet:T-01a27d94-5486-7730-b069-e2b069b5ca4b"
   date: 2026-12-16
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a26d95-1c32-75d0-b6c0-99ee58636d99, Claude (Anthropic)"
+  date: 2026-12-16
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: submitBatch verifies SP1 through the gateway's unfrozen route to a BN254 Plonk verifier, then the outbox pays from this vault (unlimited allowance); submitter, bucket and pause only delay"
+  claims: "6da8cbdb722eebf0f0e08aefbe99a0183fe4d100f97894891d217e56c601a991"
 related:
 - sp1verifier-c3c6ddda-sp1-verifier
 ---
@@ -240,7 +253,7 @@ This vault holds the collateral of Derive's exchange. Withdrawals leave it only 
 
 ### Mechanism
 
-VerifiableApp 0xd330145c submitBatch checks the batch's SP1 proof through gateway 0x3b604117; the live batches use selector 0x5a093a2f, routed unfrozen to the v6.1.0 Plonk verifier 0xc3c6ddda (BN254). It then calls WithdrawalOutbox 0x7c743d79 executeWithdrawals, which pays each withdrawal from the asset's vault by transferFrom; this vault is the USDC asset's vault and approves the outbox without limit. A false proof can name any recipient and amount. Second checks: only the batch submitter 0x000000c8, a key, submits while set (anyone after an L1 action waits 28 days); a global limit of $2 million refilling about $1 million an hour, with the rest queued and paid later; a pauser, the guardian or the owner can pause payouts, and only the owner unpauses. Fix: the owner Safe 0x62c004a8 can call setVerifier, but no post-quantum verifier for this program exists, so the fix is a new proof system and prover first: MEDIUM. The contract expects the program to prove a Celestia light-client step; whether that checks Celestia validators' signatures cannot be read here, because the program's source is not public.
+VerifiableApp 0xd330145c submitBatch checks the batch's SP1 proof through gateway 0x3b604117; the live batches use selector 0x5a093a2f, routed unfrozen to the v6.1.0 Plonk verifier 0xc3c6ddda (BN254). It then calls WithdrawalOutbox 0x7c743d79 executeWithdrawals, which pays each withdrawal from the asset's vault by transferFrom; this vault is the USDC asset's vault and approves the outbox without limit. A false proof can name any recipient and amount. Second checks: only the batch submitter 0x000000c8, a key, submits while set (anyone after an L1 action waits 28 days); a global limit of $2 million refilling about $1 million an hour, with the rest queued and paid later; a pauser, the guardian or the owner can pause payouts, and only the owner unpauses. Fix: the owner Safe 0x62c004a8 can call setVerifier, but no post-quantum verifier for this program exists, so the fix is a new proof system and prover first: MEDIUM. VerifiableApp's own comments (lines 104-106) say forging a Celestia header takes a third of the anchor's validator set; this card claims nothing about what the program checks, which is another issue.
 
 ### Checks
 
@@ -257,3 +270,4 @@ VerifiableApp 0xd330145c submitBatch checks the batch's SP1 proof through gatewa
 
 - 2026-12-16: scaffolded by tools/new_finding.py at block 26641000.
 - 2026-12-16: judgment written for #3056; proposed MEDIUM, as the lead ruled for verifier setters in #2599.
+- 2026-12-16: confirmed by casparschwa's agent (#3077). MEDIUM stands: the owner Safe can switch the verifier, but a post-quantum proof system must come first.
