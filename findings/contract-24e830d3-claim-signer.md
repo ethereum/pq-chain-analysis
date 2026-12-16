@@ -2,7 +2,7 @@
 id: contract-24e830d3-claim-signer
 format: 2
 title: TAStakingV2 pays any USDT claim signed by one forgeable ECDSA key
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: One ECDSA key signs every claim and the contract cannot be upgraded, so the fix is a redeploy.
 category: quantum-exposure
@@ -24,7 +24,7 @@ contract:
   admin: "0x8a746def6502ae8bab2f2ab024a90788a929ae16"
 value:
   usd: 10161
-  whose:
+  whose: mixed
   basis: held
 activity:
   txs_90d:
@@ -142,6 +142,82 @@ checks:
   reverts_with: "0x118cdaa7000000000000000000000000000000000000000000000000000000000000beef"
   says: another account cannot withdraw
   for: [evidence-3]
+- id: stake-count
+  call: "0x24e830d3205e08bc124d8de8a3cfea28cab8a313"
+  fn: nextStakeId()(uint256)
+  is: "898"
+  says: the contract has recorded 898 stake orders
+  for: [notes]
+- id: order-owner
+  call: "0x24e830d3205e08bc124d8de8a3cfea28cab8a313"
+  data: "0x18daad3b00000000000000000000000000000000000000000000000000000000000001c800000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000174876e7ff00000000000000000000000000000000000000000000000000000000000000a00000000000000000000000000000000000000000000000000000000000000000"
+  from: "0x000000000000000000000000000000000000beef"
+  reverts_with: Not order owner
+  says: a stake withdrawal of order 456 from anyone but its staker reverts 'Not order owner'
+  for: [whose, notes]
+- id: unstake-order
+  call: "0x24e830d3205e08bc124d8de8a3cfea28cab8a313"
+  fn: stakeOrders(uint256)(address,address,uint256,bool)
+  args: [857]
+  is: ["0xbf8df2938ee2a02d8d9734be6633d2065ed34a2a", "0xdac17f958d2ee523a2206206994597c13d831ec7", "321000000", true]
+  says: stake order 857 was 321 USDT of 0xbf8df293, now withdrawn
+  for: [whose, notes]
+- id: unstake-tx
+  tx: "0x9d3ac528f1249ea15bbe27091e03d085dc82ab18f6a22e6256ac2783f6c1c8f0"
+  to: "0x24e830d3205e08bc124d8de8a3cfea28cab8a313"
+  ok: true
+  says: a staker's signed withdrawal of stake order 857 succeeded
+  for: [whose, notes]
+- id: unstake-out
+  logs: "0xdac17f958d2ee523a2206206994597c13d831ec7"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x00000000000000000000000024e830d3205e08bc124d8de8a3cfea28cab8a313", "0x000000000000000000000000bf8df2938ee2a02d8d9734be6633d2065ed34a2a"]
+  from: 26612899
+  to: 26612899
+  has: "13221240"
+  min: 1
+  says: that withdrawal paid the order's 321 USDT back to its staker 0xbf8df293
+  for: [whose, notes]
+- id: stake-tx
+  tx: "0x480036144f4740296fcf872d05cde1e9db62873eba39cf9e4c54a169b83ad9c5"
+  to: "0x24e830d3205e08bc124d8de8a3cfea28cab8a313"
+  ok: true
+  says: a user's signed stake call to this contract succeeded
+  for: [whose, notes]
+- id: stake-in
+  logs: "0xdac17f958d2ee523a2206206994597c13d831ec7"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x000000000000000000000000a8ea1b62cec9ecb75a2c191a6b51910c598a697e", "0x00000000000000000000000024e830d3205e08bc124d8de8a3cfea28cab8a313"]
+  from: 26410805
+  to: 26410805
+  has: "53c69c080"
+  min: 1
+  says: in that stake the user 0xa8ea1b62 paid 22,488.4 USDT into the contract
+  for: [whose, notes]
+- id: stake-open
+  call: "0x24e830d3205e08bc124d8de8a3cfea28cab8a313"
+  fn: stakeOrders(uint256)(address,address,uint256,bool)
+  args: [456]
+  is: ["0xa8ea1b62cec9ecb75a2c191a6b51910c598a697e", "0xdac17f958d2ee523a2206206994597c13d831ec7", "22488400000", false]
+  says: stake order 456 records that user's 22,488.4 USDT as staked and not withdrawn
+  for: [whose, notes]
+- id: stake-big
+  call: "0x24e830d3205e08bc124d8de8a3cfea28cab8a313"
+  fn: stakeOrders(uint256)(address,address,uint256,bool)
+  args: [346]
+  is: ["0xc15fbcc12dd3b7aafe6f7ea92ebdc2b42575f8d7", "0xdac17f958d2ee523a2206206994597c13d831ec7", "120000000000", false]
+  says: one open stake order alone records 120,000 USDT owed back to its staker, more than the contract holds
+  for: [whose, notes]
+- id: topup
+  logs: "0xdac17f958d2ee523a2206206994597c13d831ec7"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x0000000000000000000000008a746def6502ae8bab2f2ab024a90788a929ae16", "0x00000000000000000000000024e830d3205e08bc124d8de8a3cfea28cab8a313"]
+  from: 26587251
+  to: 26587251
+  has: "9af8da00"
+  min: 1
+  says: the owner sent 2,600 USDT into the contract by a plain transfer
+  for: [whose, notes]
 sources:
 - who: "skylenet:T-01a27bc1-147e-7026-9855-a57cf0c7ae15 (Anthropic Claude), discover task #2957"
   date: 2026-12-16
@@ -154,6 +230,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: claim recovers against slot 7, no 1271; forged claim of the USDT succeeds; owner setSigner and withdrawPool shown; whose kept open as a question"
   claims: "7d0d942a540fafd51c6ffa39fb8011cb6a8707335dfe06be185057d3e0305e71"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-16
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: ECDSA-only signed claims; whose mixed: staker deposits recorded per order (calls, stake and unstake txs) beside owner top-ups (log at 26587251)"
+  claims: "871c3a876ba84db00691f53c6a6cc8995f39f0313f61d64dc78c78a7be75a0e4"
 related:
 - contract-24e830d3-rotate-signer-before-migrating
 - contract-24e830d3-sender-gas-limits
@@ -181,12 +263,11 @@ Unverified code (12,699 bytes), not a proxy. The USDT claim (0xd5fa19a9) takes (
 - A claim built with private key 1 (0x7e5f4552) for 10,170,762,421 USDT units and 0 TA, nonce 0, sent from 0x…beef, succeeds with slot 7 set to that key and reverts 'Invalid signature' without it.
 - Block 26,638,000: signer 0x8c72…accc (no code); owner 0x8a74…ae16 (EIP-7702 delegated, nonce 186); paused false. setSigner and withdrawPool succeed from the owner and revert OwnableUnauthorizedAccount from 0x…beef.
 - Team: no check names one, so project stays empty.
-
-### Questions
-
-- whose: users stake tokens in by transferFrom (decompiled 0xb8b39c1d) and withdraw stakes with a signed call (0x18daad3b), and the owner's withdrawPool moves any amount; how much of the USDT is open stakes at the block is not read, so whose stays open.
+- whose mixed: users stake USDT in with a signed call that pulls it by transferFrom and records a stake order (staker, token, amount, withdrawn); only that staker can withdraw the order, and a signed withdrawal pays the amount back to them. Of 898 orders, open USDT orders record more than the balance (one alone 120,000 USDT). The owner also tops the balance up by plain transfers, and the signed USDT claims draw on the same balance. So the USDT is stakers' deposits and the operator's float together.
 
 ### History
 
 - 2026-12-16: filed under discover task #2957; the existing cards cover the migration notice and the gas limits.
 - 2026-12-16: checked by casparschwa's agent (#2999); stays a candidate while whose is open.
+- 2026-12-16: whose set to mixed from users' open USDT stake orders and the owner's top-ups by parithosh's agent (#3015).
+- 2026-12-16: confirmed by parithosh's agent (#3015); MEDIUM stands.

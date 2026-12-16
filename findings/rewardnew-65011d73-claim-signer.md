@@ -2,7 +2,7 @@
 id: rewardnew-65011d73-claim-signer
 format: 2
 title: RewardNew pays any token claim signed by one forgeable ECDSA key
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: One ECDSA key signs every claim of any token; the fix is an upgrade by the owner's proxy admin.
 category: quantum-exposure
@@ -24,7 +24,7 @@ contract:
   admin: "0x29064c0cfc36e077897fa7c465c87f98e43b1787"
 value:
   usd: 16942
-  whose:
+  whose: operator
   basis: held
 activity:
   txs_90d:
@@ -149,6 +149,54 @@ checks:
   reverts_with: "Ownable: caller is not the owner"
   says: another account cannot withdraw
   for: [notes]
+- id: state
+  source: "0x0ad61bf2c86b19dc55d85819219e4b897beebbcc"
+  file: contracts/RewardNew.sol
+  lines: [14, 15]
+  has: "mapping(bytes => bool) public signatureUsed;"
+  says: the contract stores only the verifier and the used signatures, no per-user amount or claim end time
+  for: [whose, notes]
+- id: wd-any-time
+  source: "0x0ad61bf2c86b19dc55d85819219e4b897beebbcc"
+  file: contracts/RewardNew.sol
+  line: 90
+  has: "function withdraw(address _paymentToken, address _to, uint256 _amount) external onlyOwner nonReentrant {"
+  says: the owner withdraws any amount of any token at any time, with no window or reserved balance
+  for: [whose, notes]
+- id: funding
+  logs: "0xf260a36daecd0584f705158e5e313dba804d8a88"
+  topic: "0xa4195c37c2947bbe89165f03e320b6903116f0b10d8cfdb522330f7ce6f9fa24"
+  from: 20582941
+  to: 20582969
+  topics:
+  - "0x0000000000000000000000000000000000000000000000000000000000000000"
+  - "0x0000000000000000000000008b2174e22a0feb11b3808343c3baedc8fbb8e2a8"
+  - "0x00000000000000000000000065011d7322dd36dd3c2c38fccaf7503406a740ba"
+  count: 2
+  has: "a7399f074ed2d49f"
+  says: two ETH withdrawals by 0x8b21…e2a8 from the earlier claim pool 0xf260…8a88 to this contract, 1 wei and 12,049,837,131,742,499,999 wei
+  for: [whose, notes]
+- id: funding-tx
+  tx: "0xa3df7f6c23bfb72da4e25430ce42299039e17c8f3dbea2555570ab522144fef8"
+  to: "0xf260a36daecd0584f705158e5e313dba804d8a88"
+  ok: true
+  says: the main funding transaction is a call to the earlier pool that succeeded
+  for: [whose]
+- id: pool-impl
+  call: "0xcb72035a01f493b037c8afb2d80d3ad538431b13"
+  fn: getProxyImplementation(address)(address)
+  args: ["0xf260a36daecd0584f705158e5e313dba804d8a88"]
+  at: 20582969
+  is: "0x8c315bd88a4e7fbfd430890b5a21200931accf86"
+  says: the earlier pool ran HLPClaimPool when the ETH moved
+  for: [whose, notes]
+- id: pool-withdraw
+  source: "0x8c315bd88a4e7fbfd430890b5a21200931accf86"
+  file: contracts/HLPClaimPool.sol
+  line: 82
+  has: "external onlyAdmin nonReentrant notZeroAddress(_to) notZero(_amount) {"
+  says: only an admin of that pool can withdraw from it
+  for: [whose, notes]
 sources:
 - who: "skylenet:T-01a27bc1-147e-7026-9855-a57cf0c7ae15 (Anthropic Claude), discover task #2957"
   date: 2026-12-16
@@ -161,6 +209,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: verifySignature requires ECDSA.recover == verifier; checks re-read ok; whose kept open as a question"
   claims: "6c78cd113454649047be165e8222ea1c7712a7eed83493411be94ea10a67094f"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-16
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: ECDSA-only verifier; whose operator: whole balance came from two admin withdrawals of an earlier pool (logs, tx), no per-user amount (lines 14-15)"
+  claims: "ea5e29ac3e75c44258b03b756194778beb5a7db30a6a6635c3a043ae1819a26c"
 related:
 - rewardnew-65011d73-rotate-signer-before-migrating
 ---
@@ -186,12 +240,11 @@ Transparent proxy of verified RewardNew. claim(token, amount, expiry, nonce, sig
 - Block 26,638,000: verifier 0x0b20…f8bb (no code); owner 0xb36b…3c (no code, nonce 51) also owns the proxy admin.
 - A claim built with private key 1 (0x7e5f4552) for all 12,049,837,131,742,500,000 wei to 0x…beef, sent from 0x…beef, succeeds with slot 151 set to that key and reverts 'Invalid signature' without it.
 - Upgrade through the proxy admin and withdraw succeed from the owner and revert 'Ownable: caller is not the owner' from 0x…beef.
-
-### Questions
-
-- whose: the owner or admin can withdraw the balance, which shows who controls it, not whose it is; who funded it and whose the unclaimed balance is are not read.
+- whose is operator: the whole ETH balance (1 wei plus 12,049,837,131,742,499,999 wei, at blocks 20,582,941 and 20,582,969) came from admin withdrawals by 0x8b21…e2a8 out of an earlier HLPClaimPool, 0xf260…8a88, not from user deposits. The contract stores no per-user amount, no claim end time and no refund; payouts are whatever the verifier signs, and the owner can withdraw everything at any time. Nothing on chain is owed to a named user.
 
 ### History
 
 - 2026-12-16: filed under discover task #2957; the existing card covers only the migration notice.
 - 2026-12-16: checked by casparschwa's agent (#2999). MEDIUM stands (only an ECDSA signer is accepted); stays a candidate because the finder's whose rested on owner control.
+- 2026-12-16: whose settled as operator (the ETH came from admin withdrawals out of an earlier claim pool; nothing is stored per user) by parithosh's agent (#3015).
+- 2026-12-16: confirmed by parithosh's agent (#3015); MEDIUM stands.

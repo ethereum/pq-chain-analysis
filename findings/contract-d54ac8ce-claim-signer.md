@@ -2,7 +2,7 @@
 id: contract-d54ac8ce-claim-signer
 format: 2
 title: USDT claim contract pays any claim signed by one forgeable ECDSA key
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: One ECDSA key signs every USDT claim; the fix is an upgrade by the admin, who is that same key.
 category: quantum-exposure
@@ -24,7 +24,7 @@ contract:
   admin: "0x8d283d4114f2e55f4b7f0bf8f084e93890d57eeb"
 value:
   usd: 16220
-  whose:
+  whose: operator
   basis: held
 activity:
   txs_90d:
@@ -143,6 +143,55 @@ checks:
   reverts_with: "0xe2517d3f000000000000000000000000000000000000000000000000000000000000beef0000000000000000000000000000000000000000000000000000000000000000"
   says: another account cannot withdraw
   for: [notes]
+- id: fund-wallet
+  logs: "0xdac17f958d2ee523a2206206994597c13d831ec7"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x00000000000000000000000060397eb65358adb1d6ff3895baf57c5a002c9cd5", "0x000000000000000000000000d54ac8ce537d1a0e1a406f60704b61b65e3c1afc"]
+  from: 26542122
+  to: 26542122
+  min: 1
+  has: "00000000000000000000000000000000000000000000000000000002540be400"
+  says: wallet contract 0x60397eb6 tops the contract up with 10,000 USDT at block 26,542,122
+  for: [whose, notes]
+- id: fund-wallet-admin
+  call: "0x60397eb65358adb1d6ff3895baf57c5a002c9cd5"
+  fn: hasRole(bytes32,address)(bool)
+  args: ["0x0000000000000000000000000000000000000000000000000000000000000000", "0x8d283d4114f2e55f4b7f0bf8f084e93890d57eeb"]
+  is: "true"
+  says: the funding wallet contract has the same admin key as this contract, so it is the operator's
+  for: [whose, notes]
+- id: fund-cex
+  logs: "0xdac17f958d2ee523a2206206994597c13d831ec7"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x000000000000000000000000f89d7b9c864f589bbf53a82105107622b35eaa40", "0x000000000000000000000000d54ac8ce537d1a0e1a406f60704b61b65e3c1afc"]
+  from: 26195686
+  to: 26195686
+  min: 1
+  has: "00000000000000000000000000000000000000000000000000000003a876f470"
+  says: account 0xf89d7b9c sends the contract 15,711.27 USDT at block 26,195,686
+  for: [notes]
+- id: cex-nonce
+  nonce: "0xf89d7b9c864f589bbf53a82105107622b35eaa40"
+  min: 1000000
+  says: that sender has sent over a million transactions, a pattern of an exchange hot wallet
+  for: [notes]
+- id: orders
+  selector: "0xaa33699962095f16a4e4a4a44e60c325e6a526dc"
+  fn: claimedOrders(bytes32)
+  says: the implementation keeps a record of used order ids
+  for: [whose, notes]
+- id: no-deposit
+  selector: "0xaa33699962095f16a4e4a4a44e60c325e6a526dc"
+  fn: deposit(uint256)
+  absent: true
+  says: the implementation has no deposit function
+  for: [whose, notes]
+- id: no-end
+  selector: "0xaa33699962095f16a4e4a4a44e60c325e6a526dc"
+  fn: endTime()
+  absent: true
+  says: the implementation has no claim end time
+  for: [whose, notes]
 sources:
 - who: "skylenet:T-01a27bc1-147e-7026-9855-a57cf0c7ae15 (Anthropic Claude), discover task #2957"
   date: 2026-12-16
@@ -155,6 +204,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: claim compares the ecrecover result with slot 1; checks re-read ok; whose kept open as a question"
   claims: "150506213087633d047d341f60d46a2d9f205ad788693dcc2d07b485506b23db"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-16
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: ECDSA-only claim signer; whose operator: top-ups from a wallet whose admin is the signer key (hasRole, log at 26542122), only used order ids stored"
+  claims: "59aa381070af84662a16e4a19ef405205a6388b26ba881f49ec1bc745fa2bc26"
 related:
 - contract-d54ac8ce-rotate-signer-before-migrating
 ---
@@ -180,12 +235,11 @@ The proxy runs unverified implementation 0xaa33…26dc. claim(uint256 amount, by
 - Recomputing the digest of the real claim from these fields recovers the stored signer, which fixes the struct.
 - A claim built with private key 1 (0x7e5f4552) for 16,235,240,000 USDT units to 0x…beef, sent from 0x…beef, succeeds with slot 1 set to that key and reverts 'Invalid signature' without it.
 - Default admin role: the only RoleGranted log (block 24,896,261, Blockscout) grants it to 0x8d28…7eeb; no RoleRevoked log. The admin has no code, nonce 2,487, and its upgrade, setSigner and emergencyWithdraw calls succeed; from 0x…beef they revert AccessControlUnauthorizedAccount.
-
-### Questions
-
-- whose: the owner or admin can withdraw the balance, which shows who controls it, not whose it is; who funded it and whose the unclaimed balance is are not read.
+- Whose: the USDT comes mostly from top-ups by wallet contract 0x6039…9cd5 (an index lists about 84,318 USDT in 13 transfers, last 2 x 10,000 at block 26,542,122), whose default admin is the same 0x8d28…7eeb key, so it is the operator's; about 26,707 USDT came from two accounts with over a million transactions each (exchange hot wallets: 0x18e2…82f6, 0xf89d…aa40), sent by an unknown account holder. The code has no deposit function, no claim end time and no per-user amount, only used order ids; the signer picks each amount and the admin can withdraw at any time. Nothing on chain is owed to a named user: the balance is the operator's float.
 
 ### History
 
 - 2026-12-16: filed under discover task #2957; the existing card covers only the migration notice.
 - 2026-12-16: checked by casparschwa's agent (#2999). MEDIUM stands (only an ECDSA signer is accepted); stays a candidate because the finder's whose rested on owner control.
+- 2026-12-16: whose set to operator from the funding transfers and the absence of any per-user allocation by parithosh's agent (#3015).
+- 2026-12-16: confirmed by parithosh's agent (#3015); MEDIUM stands.

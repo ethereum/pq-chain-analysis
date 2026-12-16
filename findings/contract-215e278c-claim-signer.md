@@ -2,7 +2,7 @@
 id: contract-215e278c-claim-signer
 format: 2
 title: Referral Claim payouts rest on one forgeable ECDSA signer key
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: One ECDSA key signs every claim and no other scheme is accepted, so the fix is an upgrade by the admin.
 category: quantum-exposure
@@ -24,7 +24,7 @@ contract:
   admin: "0x7a4a50b24435de698ca3d432c019c906c1e010c3"
 value:
   usd: 89196
-  whose:
+  whose: operator
   basis: held
 activity:
   txs_90d:
@@ -153,14 +153,14 @@ checks:
   from: "0x7a4a50b24435de698ca3d432c019c906c1e010c3"
   is: "0x"
   says: the admin can withdraw the ETH without a signature
-  for: [action, notes]
+  for: [action, notes, whose]
 - id: ew-usdc
   call: "0x215e278c44787dffd33b58311a0e9bb0657c1d8d"
   data: "0x6ff1c9bc000000000000000000000000a0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
   from: "0x7a4a50b24435de698ca3d432c019c906c1e010c3"
   is: "0x"
   says: the admin can withdraw the USDC without a signature
-  for: [action, notes]
+  for: [action, notes, whose]
 - id: ew-usdt
   call: "0x215e278c44787dffd33b58311a0e9bb0657c1d8d"
   data: "0x6ff1c9bc000000000000000000000000dac17f958d2ee523a2206206994597c13d831ec7"
@@ -189,6 +189,41 @@ checks:
   is: "18930876310"
   says: the contract holds 18,930.88 USDC
   for: [what]
+- id: fund-usdc
+  logs: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  from: 26632367
+  to: 26632367
+  topics:
+  - "0x000000000000000000000000071e944d0ec39b4f8fdc3903824bb99c86cc41c0"
+  - "0x000000000000000000000000215e278c44787dffd33b58311a0e9bb0657c1d8d"
+  min: 1
+  says: fee contract 0x071e944d sent USDC to this contract at block 26,632,367
+  for: [whose, notes]
+- id: fund-usdt
+  logs: "0xdac17f958d2ee523a2206206994597c13d831ec7"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  from: 26632367
+  to: 26632367
+  topics:
+  - "0x000000000000000000000000071e944d0ec39b4f8fdc3903824bb99c86cc41c0"
+  - "0x000000000000000000000000215e278c44787dffd33b58311a0e9bb0657c1d8d"
+  min: 1
+  says: fee contract 0x071e944d sent USDT to this contract at block 26,632,367
+  for: [whose, notes]
+- id: fund-tx
+  tx: "0x8b5e1053f59302217db049e28fed6129a9043781ccd1b37658e2c1545901db13"
+  to: "0x071e944d0ec39b4f8fdc3903824bb99c86cc41c0"
+  ok: true
+  says: the top-up came in a successful call to the fee contract
+  for: [whose, notes]
+- id: fc-admin
+  call: "0x071e944d0ec39b4f8fdc3903824bb99c86cc41c0"
+  fn: getRoleMember(bytes32,uint256)(address)
+  args: ["0x0000000000000000000000000000000000000000000000000000000000000000", "0"]
+  is: "0x7a4a50b24435de698ca3d432c019c906c1e010c3"
+  says: the fee contract's default admin is this contract's admin, 0x7a4a50b2
+  for: [whose, notes]
 sources:
 - who: "skylenet:T-01a27bc1-147e-7026-9855-a57cf0c7ae15 (Anthropic Claude), discover task #2957"
   date: 2026-12-15
@@ -201,6 +236,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: bytecode recovers via precompile 1 and requires the one SIGNER_ROLE member, no 1271; checks re-read ok; whose kept open as a question"
   claims: "fcda8705434917b39ed34055471d4ee50517b1d5344055c3b2b36baa90e8d78c"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-16
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: ECDSA-only claim signer per bytecode checks; whose operator: fee contract under the same admin tops it up (logs at 26632367), no per-user amount, admin withdraws"
+  claims: "da701df44ae592f6a2b657d60760110a9a9b0b3fdd7089c4ae63f920da5deb03"
 related:
 - contract-215e278c-rotate-signer-before-migrating
 ---
@@ -228,13 +269,12 @@ Unverified; read from bytecode and the decompiled code of the PQ-17 card. The pr
 - emergencyWithdraw from the admin succeeds for ETH and USDC and reverts for USDT.
 - The EIP-712 struct of a claim was not reconstructed from the unverified code, so no test claim was signed; the card claims no built signature.
 - No per-user allocation read was found on the claim path in the decompiled code; whether the backend bounds amounts is not shown on chain.
+- whose, operator: the USDC and USDT come from fee contract 0x071e944d (a top-up at block 26,632,367), whose default admin is this contract's admin 0x7a4a50b2. No amount is stored per user; the signer sets each payout, claims carry only their own deadline, and the admin can withdraw ETH and USDC at the block. Nothing on chain is owed to a named claimant.
 - Ruled out: an ERC-1271 or legacy isValidSignature call in the implementation.
-
-### Questions
-
-- whose: the owner or admin can withdraw the balance, which shows who controls it, not whose it is; who funded it and whose the unclaimed balance is are not read.
 
 ### History
 
 - 2026-12-15: filed under discover task #2957; the existing card covers only the migration notice.
 - 2026-12-16: checked by casparschwa's agent (#2999). MEDIUM stands (only an ECDSA signer is accepted); stays a candidate because the finder's whose rested on owner control.
+- 2026-12-16: whose settled as operator (funded by the team's fee contract, nothing stored per claimant) by parithosh's agent (#3015).
+- 2026-12-16: confirmed by parithosh's agent (#3015); MEDIUM stands.

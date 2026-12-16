@@ -2,7 +2,7 @@
 id: campaignrewarddistribution-78890d74-claim-signer
 format: 2
 title: Campaign reward claims pay any amount on one forgeable ECDSA signer key
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: One ECDSA key signs every claim; a new signer is still ECDSA, so the fix is an upgrade by the owner Safe.
 category: quantum-exposure
@@ -24,7 +24,7 @@ contract:
   admin: "0xc2c8ede80bb5aeb883077ece496b0c374549d092"
 value:
   usd: 37962
-  whose:
+  whose: operator
   basis: held
 activity:
   txs_90d:
@@ -172,6 +172,65 @@ checks:
   min: 1
   says: a Safe owner has sent transactions
   for: [notes]
+- id: claimedflag
+  source: "0x717d0bf97ce58e14945f5e0320ee98381aeaddaf"
+  file: contracts/CampaignRewardDistribution.sol
+  line: 24
+  has: "mapping(address => mapping(uint256 => bool)) public claimed;"
+  says: per user the contract stores only a claimed flag, no amount owed
+  for: [whose, notes]
+- id: withdrawany
+  source: "0x717d0bf97ce58e14945f5e0320ee98381aeaddaf"
+  file: contracts/CampaignRewardDistribution.sol
+  line: 84
+  has: "IERC20Upgradeable(campaigns[campaignId].rewardToken).safeTransfer(owner(), amount);"
+  says: the owner withdraws any amount to itself with no time or allocation condition
+  for: [whose, notes]
+- id: fundusdc
+  logs: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics:
+  - "0x000000000000000000000000520cf70a2d0b3dfb7386a2bc9f800321f62a5c3a"
+  - "0x00000000000000000000000078890d7471eb527df7c982d899e03795e1f6eac0"
+  from: 22022599
+  to: 22022599
+  min: 1
+  says: the owner Safe sent USDC to the contract at block 22,022,599
+  for: [whose, notes]
+- id: fundldo
+  logs: "0x5a98fcbea516cf06857215779fd812ca3bef1b32"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics:
+  - "0x000000000000000000000000520cf70a2d0b3dfb7386a2bc9f800321f62a5c3a"
+  - "0x00000000000000000000000078890d7471eb527df7c982d899e03795e1f6eac0"
+  from: 22022599
+  to: 22022599
+  min: 1
+  says: in the same block the owner Safe sent LDO, one of the campaign tokens it holds
+  for: [whose, notes]
+- id: fundtx
+  tx: "0xd15c023c033fb48e599f13097dcc1e2ddbd8a7073dfe4500ce51691bdfe5a8f6"
+  to: "0xcca5de1e10c05c50c51ac551d9182cd31aca1889"
+  ok: true
+  says: a transaction of the Safe 0xcca5de1e that topped up the contract succeeded
+  for: [whose, notes]
+- id: fundusdc2
+  logs: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics:
+  - "0x000000000000000000000000cca5de1e10c05c50c51ac551d9182cd31aca1889"
+  - "0x00000000000000000000000078890d7471eb527df7c982d899e03795e1f6eac0"
+  from: 22289665
+  to: 22289665
+  min: 1
+  says: the Safe 0xcca5de1e sent USDC to the contract at block 22,289,665
+  for: [whose, notes]
+- id: teamsafe
+  call: "0xcca5de1e10c05c50c51ac551d9182cd31aca1889"
+  fn: getOwners()(address[])
+  is: ["0x6db55792263d558d9c98b740f8cb5e8a2e02ec05", "0x478615f37fccb0df69c191a8674233f6899d092e", "0x0fa6bf3377cfa276d9d7122c09c187e5e8ef1c59", "0x611f96c83fe0a30b504ee2c6a2cae890e620ba35", "0x445eede2681116dd94c8d5bfab73283b3ef1f6f3", "0x8501cfee1715f5bc771cc65997f2a655f234e9ef"]
+  says: that Safe shares two owners with the owner Safe, so it is a team wallet
+  for: [whose, notes]
 sources:
 - who: "skylenet:T-01a27bc1-147e-7026-9855-a57cf0c7ae15 (Anthropic Claude), discover task #2957"
   date: 2026-12-15
@@ -184,6 +243,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: claim recovers with ECDSA against masterSigner and pays the signed amount; checks re-read ok; whose kept open as a question"
   claims: "7e5ab723fa522000838288c1789ebfdc778ded40ad4c295b531a29ce1b67d39d"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-16
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: claims check one ECDSA signer; whose operator: owner Safe and a co-owned Safe funded it (logs at 22022599, 22289665), only a claimed flag per user (line 24)"
+  claims: "adf64600367c7ba53702150ce6bfe97fb585c0c96919a2237223db0cc3433a11"
 related:
 - campaignrewarddistribution-78890d74-rotate-signer-before-migrating
 ---
@@ -211,12 +276,11 @@ The proxy runs CampaignRewardDistribution 0x717d0bf97ce58e14945f5e0320ee98381aea
 - A claim built with private key 1 (address 0x7e5f4552) for 2,102,441,786 USDC units to 0x…beef succeeds with slot 0x67 (masterSigner) overridden to that address, and reverts "invalid signature" without the override.
 - Value: $37,962 in priced tokens at the block (down from $558,697 at block 26,438,999), including 2,102.44 USDC; only tokens of enabled campaigns can be claimed. Other campaign ids were not enumerated.
 - Ruled out: an ERC-1271 or other scheme on the claim path; only ECDSA recovery against masterSigner.
-
-### Questions
-
-- whose: the owner or admin can withdraw the balance, which shows who controls it, not whose it is; who funded it and whose the unclaimed balance is are not read.
+- whose operator: the team funded it. The owner Safe sent USDC, LDO and other tokens in one transaction at block 22,022,599, and the Safe 0xcca5de1e, which shares two owners with it, sent USDC at block 22,289,665. Per user only a claimed flag is stored, so nothing is owed on chain to a named user, and the owner can withdraw any amount at any time.
 
 ### History
 
 - 2026-12-15: filed under discover task #2957; the existing card covers only the migration notice.
 - 2026-12-16: checked by casparschwa's agent (#2999). MEDIUM stands (only an ECDSA signer is accepted); stays a candidate because the finder's whose rested on owner control.
+- 2026-12-16: whose set to operator from the team's funding transfers, the absence of stored allocations and the ungated owner withdrawal by parithosh's agent (#3015).
+- 2026-12-16: confirmed by parithosh's agent (#3015); MEDIUM stands.
