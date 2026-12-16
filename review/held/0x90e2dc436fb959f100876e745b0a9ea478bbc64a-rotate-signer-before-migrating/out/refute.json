@@ -1,0 +1,196 @@
+{
+ "cold_read": {
+  "what_is_wrong": "AuraClaims checks voucher signatures against one stored signer key with ECDSA; if that signer's account takes real code, claim() can no longer recover it and every claim reverts.",
+  "how_bad": "INFORMATIONAL migration notice, liveness only: claims stop until the owner replaces the signer, and the owner can rotate the stored key first; an EIP-7702 delegation keeps working.",
+  "whose_money": "The contract's 501.7 million AURA claims pool, paid to wallets named in vouchers; the card states no owner for the pool and its priced value is $0.",
+  "what_can_the_team_do": "The owner can call setSigner to replace the stored voucher signer before the current signer's account takes real code."
+ },
+ "parts": [
+  {
+   "part": "what-1",
+   "holds": true,
+   "why": "AuraClaims.sol claim (lines 85-98) builds digest(id,to,amount), checks the signature against the stored signer (line 88) and transfers the token to the named wallet to (line 97); token() is AURA.",
+   "checks": ["ecdsa", "digest", "pay", "token", "symbol", "stored"]
+  },
+  {
+   "part": "what-2",
+   "holds": true,
+   "why": "Line 88 calls ECDSA.recover(digest(id, to, amount), signature) and reverts BadSignature unless it equals signer; ECDSA.sol line 190 uses the ecrecover builtin.",
+   "checks": ["ecdsa", "ecrecover", "stored", "signer-slot"]
+  },
+  {
+   "part": "what-3",
+   "holds": true,
+   "why": "ECDSA.recover rejects a zero recovery (ECDSA.sol lines 190-192), so once the signer's account has real code ecrecover returns nothing and claim reverts; setSigner is onlyOwner and the owner is a live EOA (nonce 12, no code).",
+   "checks": ["ecdsa", "ecrecover", "ecdsa-zero", "signer-code", "setter", "onlyowner", "owner", "owner-code", "owner-nonce"]
+  },
+  {
+   "part": "what-4",
+   "holds": true,
+   "why": "balanceOf at the block is 501723258441314008572956972 with 18 decimals, i.e. 501,723,258.44 AURA of symbol AURA; totalRedeemed() is 0 and ETH balance is 0.",
+   "checks": ["balance", "token", "symbol", "decimals", "total-redeemed", "eth"]
+  },
+  {
+   "part": "evidence-1",
+   "holds": true,
+   "why": "claim source line 88 recovers each voucher signer with ECDSA and requires equality with the stored signer; lines 85-98 pay the token to the named wallet.",
+   "checks": ["ecdsa", "stored", "claim-fn", "pay"]
+  },
+  {
+   "part": "evidence-2",
+   "holds": true,
+   "why": "setSigner (lines 67-71) is onlyOwner and writes signer; owner() is 0xc0f852991c8f43aab761f5131b8967698007d2de with no code and nonce 12.",
+   "checks": ["setter", "onlyowner", "owner", "owner-code", "owner-nonce"]
+  },
+  {
+   "part": "evidence-3",
+   "holds": true,
+   "why": "AURA balanceOf the contract is 501723258441314008572956972 (18 decimals) and totalRedeemed() is 0.",
+   "checks": ["token", "symbol", "decimals", "balance", "total-redeemed"]
+  },
+  {
+   "part": "title",
+   "holds": true,
+   "why": "The title is 77 characters, names AuraClaims and the voucher signer, states the replacement before the account takes real code, and contains no amount, address or pattern code.",
+   "checks": ["ecdsa", "setter", "signer-code"]
+  },
+  {
+   "part": "justification",
+   "holds": true,
+   "why": "Only the signer's migration triggers the failure, and the owner can call setSigner first; the justification is 93 characters and fits an INFORMATIONAL migration notice.",
+   "checks": ["ecdsa", "signer-code", "setter", "owner", "owner-code", "owner-nonce"]
+  },
+  {
+   "part": "severity",
+   "holds": true,
+   "why": "PQ-17 is a migration notice: nothing breaks until the signer account takes real code, and the live owner can replace the stored signer; INFORMATIONAL and liveness match AGENTS.md.",
+   "checks": ["ecdsa", "signer-code", "setter", "owner-code"]
+  },
+  {
+   "part": "pattern",
+   "holds": true,
+   "why": "The recovered address is compared with stored signer (slot 4) and setSigner replaces it; there is no ERC-1271 path, and the owner can already void vouchers with setSigner, so this is PQ-17 rather than PQ-15.",
+   "checks": ["stored", "ecdsa", "setter", "no1271", "no1271legacy", "signer-slot"]
+  },
+  {
+   "part": "action",
+   "holds": true,
+   "why": "setSigner is onlyOwner, the owner is a live EOA (nonce 12, no code), and a new signer restores claims; an EIP-7702 delegation still recovers under EIP-8151.",
+   "checks": ["setter", "onlyowner", "owner", "owner-code", "owner-nonce", "signer", "signer-code", "ecdsa"]
+  },
+  {
+   "part": "whose",
+   "holds": true,
+   "why": "The card states no whose and value.usd is 0 because the held AURA is unpriced; under AGENTS.md whose may stay empty when value.usd is 0.",
+   "checks": ["balance", "eth"]
+  },
+  {
+   "part": "facts",
+   "holds": true,
+   "why": "Header facts match the chain at block 26,438,999: verified AuraClaims source, 4,066-byte contract, EIP-1967 slot zero, upgradeable no, owner 0xc0f852991c8f43aab761f5131b8967698007d2de.",
+   "checks": ["code", "eip1967", "owner"]
+  }
+ ],
+ "attempts": {
+  "erc1271": {
+   "result": "tried-holds",
+   "note": "AuraClaims.sol line 88 compares ECDSA.recover directly with the stored signer; neither isValidSignature selector appears in the runtime code, and there is no code-size or second signature path.",
+   "checks": ["no1271", "no1271legacy", "ecdsa"]
+  },
+  "unused-implementation": {
+   "result": "does-not-apply",
+   "note": "This address is the deployed contract itself, not an implementation behind proxies or clones: it holds the AURA pool, its EIP-1967 slot is zero, and the dossier lists no proxies pointing at it."
+  },
+  "key-state": {
+   "result": "tried-holds",
+   "note": "signer() is 0x8eff61cf1d44c86c0c2594111d758f4e32337ab2 at slot 4, an account with no code and nonce 4, and claim line 88 compares against signer(); it is set, not a contract, and the right key.",
+   "checks": ["signer", "signer-slot", "signer-code", "signer-nonce", "ecdsa"]
+  },
+  "setter": {
+   "result": "tried-holds",
+   "note": "setSigner (lines 67-71) is onlyOwner and writes signer; owner() is 0xc0f852991c8f43aab761f5131b8967698007d2de with no code and nonce 12, and pendingOwner() is zero, so the owner can still call it.",
+   "checks": ["setter", "onlyowner", "owner", "owner-code", "owner-nonce", "pending"]
+  },
+  "path-closed": {
+   "result": "tried-holds",
+   "note": "claim is open at the block: no pause, signer set and live, maxPerVoucher 25,000 AURA and remainingToday 20,000,000 AURA; totalRedeemed 0 is dormancy, not closure, and the live owner can set a new signer.",
+   "checks": ["claim-fn", "claim-sel", "signer-code", "setter", "owner-code", "remaining-today", "max-per-voucher", "total-redeemed"]
+  },
+  "direct-path": {
+   "result": "does-not-apply",
+   "note": "The card does not claim a direct call exists; AuraClaims.sol has no token-moving path without a voucher signature (only claim line 97 transfers token, and setSigner is owner-only).",
+   "checks": ["pay", "ecdsa"]
+  },
+  "rechecked-later": {
+   "result": "tried-holds",
+   "note": "The voucher is checked in the same claim call that pays it (line 88 before line 97), no voucher has been redeemed (totalRedeemed 0), and the owner can already void any outstanding voucher without migrating by calling setSigner (line 67; vouchers signed by the old key stop working), so migrating adds nothing and PQ-15 does not apply.",
+   "checks": ["ecdsa", "pay", "total-redeemed", "setter", "onlyowner", "owner-code", "owner-nonce"]
+  },
+  "taken-back": {
+   "result": "does-not-apply",
+   "note": "The card is an INFORMATIONAL PQ-17 migration notice, not a rated PQ-15 signature finding; in any case the live owner can call setSigner to void vouchers without any migration.",
+   "checks": ["setter", "owner-code", "owner-nonce"]
+  },
+  "wrong-code": {
+   "result": "tried-holds",
+   "note": "The verified source at this address is AuraClaims.sol and the runtime code is a 4,066-byte contract, not a proxy (EIP-1967 slot zero); its claim recovery matches the card.",
+   "checks": ["code", "eip1967", "ecdsa", "claim-fn"]
+  },
+  "value-whose": {
+   "result": "tried-holds",
+   "note": "The contract holds 501,723,258.441314008572956972 AURA (501.7 million, 18 decimals) at the block and 0 ETH; copies is 1, so the amount is not counted across copies; the card states no whose.",
+   "checks": ["balance", "symbol", "decimals", "eth", "token"]
+  },
+  "children": {
+   "result": "tried-holds",
+   "note": "The signature recovery and comparison are in this contract at AuraClaims.sol line 88; the only external call in claim is token.safeTransfer at line 97 to the AURA token, and no child contracts are deployed.",
+   "checks": ["ecdsa", "pay", "claim-fn"]
+  },
+  "gas": {
+   "result": "does-not-apply",
+   "note": "This is a PQ-17 migration notice, not a gas finding; the ecrecover builtin forwards all remaining gas (bytecode STATICCALL GAS), so no fixed gas amount is set.",
+   "checks": ["gasall"]
+  },
+  "breaks-by-itself": {
+   "result": "tried-holds",
+   "note": "Nothing fails under EIP-8151 with nobody migrating: the Solidity ecrecover builtin forwards all remaining gas (bytecode has the GAS STATICCALL sequence), no fixed gas constant exists, the signer has no code at the block, and the dossier lists no replay or call that fails.",
+   "checks": ["gasall", "ecrecover", "signer-code", "total-redeemed"]
+  }
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {"id": "stored", "source": "0x90e2dc436fb959f100876e745b0a9ea478bbc64a", "file": "contracts/AuraClaims.sol", "line": 38, "has": "address public signer;", "says": "the trusted signer is one address kept in contract storage"},
+  {"id": "ecdsa", "source": "0x90e2dc436fb959f100876e745b0a9ea478bbc64a", "file": "contracts/AuraClaims.sol", "line": 88, "has": "if (ECDSA.recover(digest(id, to, amount), signature) != signer) revert BadSignature();", "says": "claim recovers the voucher signer with ECDSA and requires it to equal the stored signer"},
+  {"id": "claim-fn", "source": "0x90e2dc436fb959f100876e745b0a9ea478bbc64a", "file": "contracts/AuraClaims.sol", "lines": [85, 98], "has": "function claim(bytes32 id, address to, uint256 amount, bytes calldata signature) external {", "says": "claim is the external entry point that checks the voucher and pays the named wallet"},
+  {"id": "pay", "source": "0x90e2dc436fb959f100876e745b0a9ea478bbc64a", "file": "contracts/AuraClaims.sol", "line": 97, "has": "token.safeTransfer(to, amount);", "says": "claim pays the voucher amount to the named wallet after the signature check"},
+  {"id": "digest", "source": "0x90e2dc436fb959f100876e745b0a9ea478bbc64a", "file": "contracts/AuraClaims.sol", "lines": [74, 76], "has": "return _hashTypedDataV4(keccak256(abi.encode(VOUCHER_TYPEHASH, id, to, amount)));", "says": "the signed digest covers the voucher id, the wallet and the amount"},
+  {"id": "setter", "source": "0x90e2dc436fb959f100876e745b0a9ea478bbc64a", "file": "contracts/AuraClaims.sol", "lines": [67, 71], "has": "signer = signer_;", "says": "setSigner, gated by onlyOwner, replaces the stored voucher signer"},
+  {"id": "setter-fn", "source": "0x90e2dc436fb959f100876e745b0a9ea478bbc64a", "file": "contracts/AuraClaims.sol", "line": 67, "has": "function setSigner(address signer_) external onlyOwner {", "says": "the signer setter is onlyOwner"},
+  {"id": "onlyowner", "source": "0x90e2dc436fb959f100876e745b0a9ea478bbc64a", "file": "@openzeppelin/contracts/access/Ownable.sol", "lines": [63, 67], "has": "if (owner() != _msgSender()) {", "says": "onlyOwner requires the caller to be owner()"},
+  {"id": "ecrecover", "source": "0x90e2dc436fb959f100876e745b0a9ea478bbc64a", "file": "@openzeppelin/contracts/utils/cryptography/ECDSA.sol", "line": 190, "has": "address signer = ecrecover(hash, v, r, s);", "says": "ECDSA.recover reads the signer through the ecrecover precompile"},
+  {"id": "ecdsa-zero", "source": "0x90e2dc436fb959f100876e745b0a9ea478bbc64a", "file": "@openzeppelin/contracts/utils/cryptography/ECDSA.sol", "lines": [190, 192], "has": "if (signer == address(0)) {", "says": "ECDSA rejects a zero recovery"},
+  {"id": "owner", "call": "0x90e2dc436fb959f100876e745b0a9ea478bbc64a", "fn": "owner()(address)", "is": "0xC0f852991C8f43Aab761F5131b8967698007D2de", "says": "the owner at the block is 0xc0f852991c8f43aab761f5131b8967698007d2de"},
+  {"id": "pending", "call": "0x90e2dc436fb959f100876e745b0a9ea478bbc64a", "fn": "pendingOwner()(address)", "is": "0x0000000000000000000000000000000000000000", "says": "no ownership transfer is pending at the block"},
+  {"id": "owner-code", "code": "0xc0f852991c8f43aab761f5131b8967698007d2de", "is": "empty", "says": "the owner account has no code at the block"},
+  {"id": "owner-nonce", "nonce": "0xc0f852991c8f43aab761f5131b8967698007d2de", "is": 12, "says": "the owner has sent 12 transactions, so its key is live"},
+  {"id": "signer", "call": "0x90e2dc436fb959f100876e745b0a9ea478bbc64a", "fn": "signer()(address)", "is": "0x8eFF61CF1D44c86c0c2594111D758F4e32337ab2", "says": "the stored voucher signer at the block is 0x8eff61cf1d44c86c0c2594111d758f4e32337ab2"},
+  {"id": "signer-slot", "storage": "0x90e2dc436fb959f100876e745b0a9ea478bbc64a", "slot": "0x4", "is": "0x0000000000000000000000008eff61cf1d44c86c0c2594111d758f4e32337ab2", "says": "storage slot 4 holds the signer 0x8eff61cf1d44c86c0c2594111d758f4e32337ab2"},
+  {"id": "signer-code", "code": "0x8eff61cf1d44c86c0c2594111d758f4e32337ab2", "is": "empty", "says": "the signer account has no code at the block, so its vouchers recover today"},
+  {"id": "signer-nonce", "nonce": "0x8eff61cf1d44c86c0c2594111d758f4e32337ab2", "is": 4, "says": "the signer has sent 4 transactions, so its key is live"},
+  {"id": "token", "call": "0x90e2dc436fb959f100876e745b0a9ea478bbc64a", "fn": "token()(address)", "is": "0xd36fdadd0a665Da51AF215e58abb852E976AEd4F", "says": "the claim token is 0xd36fdadd0a665da51af215e58abb852e976aed4f"},
+  {"id": "symbol", "call": "0xd36fdadd0a665da51af215e58abb852e976aed4f", "fn": "symbol()(string)", "is": "AURA", "says": "the token's symbol is AURA"},
+  {"id": "decimals", "call": "0xd36fdadd0a665da51af215e58abb852e976aed4f", "fn": "decimals()(uint8)", "is": 18, "says": "the token has 18 decimals"},
+  {"id": "balance", "call": "0xd36fdadd0a665da51af215e58abb852e976aed4f", "fn": "balanceOf(address)(uint256)", "args": ["0x90e2dc436fb959f100876e745b0a9ea478bbc64a"], "is": 501723258441314008572956972, "says": "the contract holds 501,723,258.44 AURA at the block"},
+  {"id": "total-redeemed", "call": "0x90e2dc436fb959f100876e745b0a9ea478bbc64a", "fn": "totalRedeemed()(uint256)", "is": 0, "says": "no voucher has paid out tokens at the block"},
+  {"id": "eth", "call": "0xca11bde05977b3631167028862be2a173976ca11", "fn": "getEthBalance(address)(uint256)", "args": ["0x90e2dc436fb959f100876e745b0a9ea478bbc64a"], "is": 0, "says": "the contract holds 0 ETH at the block"},
+  {"id": "max-per-voucher", "call": "0x90e2dc436fb959f100876e745b0a9ea478bbc64a", "fn": "maxPerVoucher()(uint256)", "is": 25000000000000000000000, "says": "the per-voucher cap is 25,000 AURA"},
+  {"id": "remaining-today", "call": "0x90e2dc436fb959f100876e745b0a9ea478bbc64a", "fn": "remainingToday()(uint256)", "is": 20000000000000000000000000, "says": "20,000,000 AURA can still be redeemed today"},
+  {"id": "code", "code": "0x90e2dc436fb959f100876e745b0a9ea478bbc64a", "is": "contract", "bytes": 4066, "says": "the address holds a 4,066-byte contract, not a delegation"},
+  {"id": "eip1967", "storage": "0x90e2dc436fb959f100876e745b0a9ea478bbc64a", "slot": "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc", "is": "0x0", "says": "the EIP-1967 implementation slot is zero, so this is not a proxy"},
+  {"id": "no1271", "selector": "0x90e2dc436fb959f100876e745b0a9ea478bbc64a", "fn": "isValidSignature(bytes32,bytes)", "absent": true, "says": "the contract has no ERC-1271 isValidSignature(bytes32,bytes) selector"},
+  {"id": "no1271legacy", "selector": "0x90e2dc436fb959f100876e745b0a9ea478bbc64a", "fn": "isValidSignature(bytes,bytes)", "absent": true, "says": "the contract has no legacy isValidSignature(bytes,bytes) selector"},
+  {"id": "claim-sel", "selector": "0x90e2dc436fb959f100876e745b0a9ea478bbc64a", "fn": "claim(bytes32,address,uint256,bytes)", "says": "the runtime code dispatches claim"},
+  {"id": "gasall", "bytecode": "0x90e2dc436fb959f100876e745b0a9ea478bbc64a", "has": "60019060a0016020604051602081039080840390855afa", "says": "the ecrecover call forwards all remaining gas with GAS STATICCALL"}
+ ]
+}

@@ -1,0 +1,194 @@
+[
+ {
+  "id": "stored",
+  "says": "the trusted signer is one address kept in contract storage",
+  "status": "ok",
+  "found": "contracts/AuraClaims.sol lines 38-38: address public signer;"
+ },
+ {
+  "id": "ecdsa",
+  "says": "claim recovers the voucher signer with ECDSA and requires it to equal the stored signer",
+  "status": "ok",
+  "found": "contracts/AuraClaims.sol lines 88-88: if (ECDSA.recover(digest(id, to, amount), signature) != signer) revert BadSignature();"
+ },
+ {
+  "id": "claim-fn",
+  "says": "claim is the external entry point that checks the voucher and pays the named wallet",
+  "status": "ok",
+  "found": "contracts/AuraClaims.sol lines 85-98: function claim(bytes32 id, address to, uint256 amount, bytes calldata signature) external { if (used[id]) revert Already"
+ },
+ {
+  "id": "pay",
+  "says": "claim pays the voucher amount to the named wallet after the signature check",
+  "status": "ok",
+  "found": "contracts/AuraClaims.sol lines 97-97: token.safeTransfer(to, amount);"
+ },
+ {
+  "id": "digest",
+  "says": "the signed digest covers the voucher id, the wallet and the amount",
+  "status": "ok",
+  "found": "contracts/AuraClaims.sol lines 74-76: function digest(bytes32 id, address to, uint256 amount) public view returns (bytes32) { return _hashTypedDataV4(keccak25"
+ },
+ {
+  "id": "setter",
+  "says": "setSigner, gated by onlyOwner, replaces the stored voucher signer",
+  "status": "ok",
+  "found": "contracts/AuraClaims.sol lines 67-71: function setSigner(address signer_) external onlyOwner { if (signer_ == address(0)) revert ZeroAddress(); signer = signe"
+ },
+ {
+  "id": "setter-fn",
+  "says": "the signer setter is onlyOwner",
+  "status": "ok",
+  "found": "contracts/AuraClaims.sol lines 67-67: function setSigner(address signer_) external onlyOwner {"
+ },
+ {
+  "id": "onlyowner",
+  "says": "onlyOwner requires the caller to be owner()",
+  "status": "ok",
+  "found": "@openzeppelin/contracts/access/Ownable.sol lines 63-67: function _checkOwner() internal view virtual { if (owner() != _msgSender()) { revert OwnableUnauthorizedAccount(_msgSend"
+ },
+ {
+  "id": "ecrecover",
+  "says": "ECDSA.recover reads the signer through the ecrecover precompile",
+  "status": "ok",
+  "found": "@openzeppelin/contracts/utils/cryptography/ECDSA.sol lines 190-190: address signer = ecrecover(hash, v, r, s);"
+ },
+ {
+  "id": "ecdsa-zero",
+  "says": "ECDSA rejects a zero recovery",
+  "status": "ok",
+  "found": "@openzeppelin/contracts/utils/cryptography/ECDSA.sol lines 190-192: address signer = ecrecover(hash, v, r, s); if (signer == address(0)) { return (address(0), RecoverError.InvalidSignature"
+ },
+ {
+  "id": "owner",
+  "says": "the owner at the block is 0xc0f852991c8f43aab761f5131b8967698007d2de",
+  "status": "ok",
+  "found": "0xc0f852991c8f43aab761f5131b8967698007d2de"
+ },
+ {
+  "id": "pending",
+  "says": "no ownership transfer is pending at the block",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000"
+ },
+ {
+  "id": "owner-code",
+  "says": "the owner account has no code at the block",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "owner-nonce",
+  "says": "the owner has sent 12 transactions, so its key is live",
+  "status": "ok",
+  "found": "12"
+ },
+ {
+  "id": "signer",
+  "says": "the stored voucher signer at the block is 0x8eff61cf1d44c86c0c2594111d758f4e32337ab2",
+  "status": "ok",
+  "found": "0x8eff61cf1d44c86c0c2594111d758f4e32337ab2"
+ },
+ {
+  "id": "signer-slot",
+  "says": "storage slot 4 holds the signer 0x8eff61cf1d44c86c0c2594111d758f4e32337ab2",
+  "status": "ok",
+  "found": "0x0000000000000000000000008eff61cf1d44c86c0c2594111d758f4e32337ab2"
+ },
+ {
+  "id": "signer-code",
+  "says": "the signer account has no code at the block, so its vouchers recover today",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "signer-nonce",
+  "says": "the signer has sent 4 transactions, so its key is live",
+  "status": "ok",
+  "found": "4"
+ },
+ {
+  "id": "token",
+  "says": "the claim token is 0xd36fdadd0a665da51af215e58abb852e976aed4f",
+  "status": "ok",
+  "found": "0xd36fdadd0a665da51af215e58abb852e976aed4f"
+ },
+ {
+  "id": "symbol",
+  "says": "the token's symbol is AURA",
+  "status": "ok",
+  "found": "AURA"
+ },
+ {
+  "id": "decimals",
+  "says": "the token has 18 decimals",
+  "status": "ok",
+  "found": "18"
+ },
+ {
+  "id": "balance",
+  "says": "the contract holds 501,723,258.44 AURA at the block",
+  "status": "ok",
+  "found": "501723258441314008572956972"
+ },
+ {
+  "id": "total-redeemed",
+  "says": "no voucher has paid out tokens at the block",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "eth",
+  "says": "the contract holds 0 ETH at the block",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "max-per-voucher",
+  "says": "the per-voucher cap is 25,000 AURA",
+  "status": "ok",
+  "found": "25000000000000000000000"
+ },
+ {
+  "id": "remaining-today",
+  "says": "20,000,000 AURA can still be redeemed today",
+  "status": "ok",
+  "found": "20000000000000000000000000"
+ },
+ {
+  "id": "code",
+  "says": "the address holds a 4,066-byte contract, not a delegation",
+  "status": "ok",
+  "found": "contract, 4,066 bytes"
+ },
+ {
+  "id": "eip1967",
+  "says": "the EIP-1967 implementation slot is zero, so this is not a proxy",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "no1271",
+  "says": "the contract has no ERC-1271 isValidSignature(bytes32,bytes) selector",
+  "status": "ok",
+  "found": "0x1626ba7e absent"
+ },
+ {
+  "id": "no1271legacy",
+  "says": "the contract has no legacy isValidSignature(bytes,bytes) selector",
+  "status": "ok",
+  "found": "0x20c13b0b absent"
+ },
+ {
+  "id": "claim-sel",
+  "says": "the runtime code dispatches claim",
+  "status": "ok",
+  "found": "0x54313918 present"
+ },
+ {
+  "id": "gasall",
+  "says": "the ecrecover call forwards all remaining gas with GAS STATICCALL",
+  "status": "ok",
+  "found": "present in 4,066 bytes"
+ }
+]

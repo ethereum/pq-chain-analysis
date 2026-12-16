@@ -1,0 +1,11 @@
+{
+ "verdict": "accept",
+ "class": "",
+ "reason": "Every claim holds from the re-run checks at block 26,438,999: claim (AuraClaims.sol 85-98) recovers with ECDSA.recover (88) and requires the recovery to equal the stored signer (slot 4, 0x8eff61cf..., an EOA with no code and nonce 4); setSigner (67-71) is onlyOwner behind owner 0xc0f85299... (no code, nonce 12, pendingOwner zero). The contract holds 501,723,258.44 AURA and totalRedeemed is 0; no ERC-1271 selector; ecrecover forwards all gas. Pattern PQ-17 migration notice INFORMATIONAL fits; no other finding for this address.",
+ "notes": [
+  "Header facts match; no duplicate; no cited transactions."
+ ],
+ "claims": "b6d74eee9840760498cdc500cc4e4d256846d8c939d61bb2a236ccc28b8161df",
+ "model": "another model, from --prepare",
+ "at": "2026-12-16T17:48:39Z"
+}
