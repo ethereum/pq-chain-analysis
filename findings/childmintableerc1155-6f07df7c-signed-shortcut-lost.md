@@ -220,7 +220,26 @@ sources:
   verdict: reported
   rating: LOW
   pattern: PQ-19
-reviews: []
+reviews:
+- who: r-6f07df7c, the row's refuter
+  date: 2026-12-16
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection
+- who: reader-136, the reader who settled the row
+  date: 2026-12-16
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 're-rated: PQ-19 notice: ChildMintableERC1155 executeMetaTransaction ECDSA-only, direct calls open; never
+    initialized, initialize open to anyone; standalone (no proxy, clone or embedding found). LOW -> INFORMATIONAL.
+    Refuter agrees.'
+- who: "reader-136"
+  date: 2026-12-16
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: childmintableerc1155-6f07df7c-signed-shortcut-lost: every check holds at the block; the signed path recovers with ECDSA only, the direct call stays open, no ERC-1271 path, so a PQ-19 notice"
+  claims: "eab7bb3e4a830c20fb358d04b18ca6ffdca8d3b05954a12dd27360a280ce414d"
 related: []
 ---
 
