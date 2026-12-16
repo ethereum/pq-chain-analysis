@@ -1,0 +1,565 @@
+{
+ "cold_read": {
+  "what_is_wrong": "The author says this contract is not affected: its only signature check is redeemBounty's isValidMessage (an ECDSA recovery compared with the stored owner), but the payout path is closed for good because the AUC token refuses transfers from this contract and its sale-finished flag can never become true.",
+  "how_bad": "No impact: every payout path reverts at the token transfer, so EIP-8151's ecrecover change, and the owner's account taking code, change nothing this contract can do.",
+  "whose_money": "2,120,000 AUC held by the contract and recorded as escrowedTokens, stuck because the token refuses to transfer from this contract.",
+  "what_can_the_team_do": "Nothing through this contract: the token address is fixed and there is no proxy or setter; the token's sale-finished flag can never be set because the sale's finish() cannot pass."
+ },
+ "parts": [
+  {
+   "part": "disproof",
+   "holds": true,
+   "why": "The disproof re-reads at block 26,438,999. The owner is 0xee03... (no code, nonce 23) and redeemBounty's only signature check is require(owner == ecrecover(...)); redeemBounty and forcedRedeem both reach internalRedeem, which calls AuctusToken(auctusTokenAddress).transfer and reverts because canTransfer(this) is false (tokenSaleIsFinished is false and this contract is neither tokenSaleContract nor preSaleDistributionContract). The flag can only be set by tokenSaleContract 0x29f0... via finish(), whose saleCompletedSuccessfully guard needs weiRaised >= softCap (0 vs 2,000 ETH); the payable fallback that raises weiRaised is closed because endTime 1522504800 has passed (even with tokenSaleHalted cleared), setEndSaleTime and setSoftCap revert, and setTokenSale cannot run again because tokenSaleContract is already set. The token address is never written after deployment and the contract is not a proxy.",
+   "checks": [
+    "owner-call",
+    "owner-code",
+    "owner-nonce",
+    "sig-check",
+    "redeem-src",
+    "rotate-src",
+    "forced-src",
+    "internal-src",
+    "token-decl",
+    "token-call",
+    "tok-finished",
+    "tok-sale",
+    "tok-presale",
+    "can-transfer-src",
+    "internal-transfer-src",
+    "tok-transfer-reverts",
+    "forced-reverts",
+    "forced-override-ok",
+    "set-finished-src",
+    "set-finished-other-reverts",
+    "set-finished-sale-ok",
+    "set-token-sale-src",
+    "finish-src",
+    "sale-success-src",
+    "wei-raised",
+    "soft-cap",
+    "end-time",
+    "start-time",
+    "remaining",
+    "halted",
+    "was-set",
+    "sale-owner",
+    "open-sale-src",
+    "set-end-src",
+    "set-soft-src",
+    "finish-reverts",
+    "set-end-reverts",
+    "set-soft-reverts",
+    "fallback-reverts",
+    "fallback-halt-off-reverts",
+    "auc-bal",
+    "escrowed"
+   ]
+  }
+ ],
+ "attempts": {
+  "recoveries-seen": {
+   "result": "does-not-apply",
+   "note": "The dossier has no scan at all (scan is {}: no window, no recovered list, no replays) and the row records 0 transactions in 90 days; the disproof rests on the permanently closed transfer, not on absence of calls.",
+   "checks": []
+  },
+  "unnamed-call": {
+   "result": "does-not-apply",
+   "note": "The dossier scan has no codes list; the full verified source (89 lines) and the deployed selectors (the 8 functions in the source, no others) show only the ecrecover precompile and the named token transfer call, with no delegatecall.",
+   "checks": [
+    "sig-check",
+    "internal-src"
+   ]
+  },
+  "other-contract": {
+   "result": "does-not-apply",
+   "note": "The signature check is in this contract's own source (isValidMessage compares ecrecover with owner); no contract checks a signature on its behalf, its only external call is the token transfer, and the dossier lists no dependents.",
+   "checks": [
+    "sig-check",
+    "internal-src"
+   ]
+  },
+  "proxies": {
+   "result": "tried-holds",
+   "note": "The dossier's scan is empty, so scan.implementation_of is empty and no proxy or clone in the study's table points at this address; the EIP-1967 implementation slot is zero, the code is the address's own 1,489-byte contract, and it holds the 2,120,000 AUC itself.",
+   "checks": [
+    "impl-slot",
+    "bounty-code",
+    "auc-bal",
+    "escrowed"
+   ]
+  },
+  "disproof-read": {
+   "result": "tried-holds",
+   "note": "Every read in the disproof re-runs at block 26,438,999: the owner and its empty code; the ecrecover comparison; the token address fixed in the declaration; the false sale-finished flag; canTransfer's guard; the token transfer reverting from this contract; forcedRedeem reverting and succeeding once the flag is overridden; setTokenSaleFinished's caller guard; finish's guard and revert; weiRaised 0, softCap 2,000 ETH, endTime and startTime passed; the fallback and both setters reverting.",
+   "checks": [
+    "owner-call",
+    "owner-code",
+    "owner-nonce",
+    "sig-check",
+    "redeem-src",
+    "rotate-src",
+    "forced-src",
+    "internal-src",
+    "token-decl",
+    "token-call",
+    "tok-finished",
+    "tok-sale",
+    "tok-presale",
+    "can-transfer-src",
+    "internal-transfer-src",
+    "tok-transfer-reverts",
+    "forced-reverts",
+    "forced-override-ok",
+    "set-finished-src",
+    "set-finished-other-reverts",
+    "set-finished-sale-ok",
+    "set-token-sale-src",
+    "finish-src",
+    "sale-success-src",
+    "wei-raised",
+    "soft-cap",
+    "end-time",
+    "start-time",
+    "remaining",
+    "halted",
+    "was-set",
+    "sale-owner",
+    "open-sale-src",
+    "set-end-src",
+    "set-soft-src",
+    "finish-reverts",
+    "set-end-reverts",
+    "set-soft-reverts",
+    "fallback-reverts",
+    "fallback-halt-off-reverts",
+    "auc-bal",
+    "escrowed"
+   ]
+  },
+  "reopened": {
+   "result": "tried-holds",
+   "note": "Nothing can reopen the path: setTokenSale cannot run because tokenSaleContract is already set, setTokenSaleFinished requires that contract, finish() reverts because weiRaised is 0 against the 2,000 ETH soft cap while the fallback, setEndSaleTime and setSoftCap all revert at the block; the token address has no setter and this contract is not a proxy.",
+   "checks": [
+    "set-token-sale-src",
+    "set-finished-src",
+    "set-finished-other-reverts",
+    "finish-reverts",
+    "set-end-reverts",
+    "set-soft-reverts",
+    "fallback-reverts",
+    "fallback-halt-off-reverts",
+    "impl-slot",
+    "token-decl"
+   ]
+  }
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {
+   "id": "owner-call",
+   "call": "0x936cf3e904b83b1d939c41475dc5f7c470419a3e",
+   "fn": "owner()(address)",
+   "is": "0xee039c73f00a153963d6ac9a32657fe8922c0632",
+   "says": "the stored owner at the block is 0xee03..."
+  },
+  {
+   "id": "owner-code",
+   "code": "0xee039c73f00a153963d6ac9a32657fe8922c0632",
+   "is": "empty",
+   "says": "the owner account has no code at the block"
+  },
+  {
+   "id": "owner-nonce",
+   "nonce": "0xee039c73f00a153963d6ac9a32657fe8922c0632",
+   "is": 23,
+   "says": "the owner key has sent 23 transactions, so it is live"
+  },
+  {
+   "id": "bounty-code",
+   "code": "0x936cf3e904b83b1d939c41475dc5f7c470419a3e",
+   "is": "contract",
+   "bytes": 1489,
+   "says": "the address runs its own 1,489-byte contract code"
+  },
+  {
+   "id": "impl-slot",
+   "storage": "0x936cf3e904b83b1d939c41475dc5f7c470419a3e",
+   "slot": "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc",
+   "is": 0,
+   "says": "the EIP-1967 implementation slot is empty, so the contract is not a proxy"
+  },
+  {
+   "id": "sig-check",
+   "source": "0x936cf3e904b83b1d939c41475dc5f7c470419a3e",
+   "file": "AuctusBountyDistribution.sol",
+   "lines": [
+    48,
+    51
+   ],
+   "has": "require(owner == ecrecover(keccak256(\"\\x19Ethereum Signed Message:\\n32\", keccak256(this, msg.sender, value, timelimit)), v, r, s));",
+   "says": "isValidMessage compares the ECDSA recovery with the stored owner"
+  },
+  {
+   "id": "redeem-src",
+   "source": "0x936cf3e904b83b1d939c41475dc5f7c470419a3e",
+   "file": "AuctusBountyDistribution.sol",
+   "lines": [
+    64,
+    78
+   ],
+   "has": "isValidMessage(value, timelimit, v, r, s)",
+   "says": "redeemBounty is the only function using the signature check"
+  },
+  {
+   "id": "rotate-src",
+   "source": "0x936cf3e904b83b1d939c41475dc5f7c470419a3e",
+   "file": "AuctusBountyDistribution.sol",
+   "lines": [
+    53,
+    56
+   ],
+   "has": "function transferOwnership(address newOwner) onlyOwner public",
+   "says": "the owner can replace the stored key"
+  },
+  {
+   "id": "forced-src",
+   "source": "0x936cf3e904b83b1d939c41475dc5f7c470419a3e",
+   "file": "AuctusBountyDistribution.sol",
+   "lines": [
+    80,
+    82
+   ],
+   "has": "function forcedRedeem(address to, uint256 value) onlyOwner public",
+   "says": "forcedRedeem is the owner-only payout path"
+  },
+  {
+   "id": "internal-src",
+   "source": "0x936cf3e904b83b1d939c41475dc5f7c470419a3e",
+   "file": "AuctusBountyDistribution.sol",
+   "lines": [
+    84,
+    88
+   ],
+   "has": "assert(AuctusToken(auctusTokenAddress).transfer(to, value));",
+   "says": "internalRedeem pays through the token's transfer"
+  },
+  {
+   "id": "token-decl",
+   "source": "0x936cf3e904b83b1d939c41475dc5f7c470419a3e",
+   "file": "AuctusBountyDistribution.sol",
+   "lines": [
+    31,
+    31
+   ],
+   "has": "address public auctusTokenAddress = 0xfD89de68b246eB3e21B06e9B65450AC28D222488;",
+   "says": "the payout token address is set in the declaration"
+  },
+  {
+   "id": "token-call",
+   "call": "0x936cf3e904b83b1d939c41475dc5f7c470419a3e",
+   "fn": "auctusTokenAddress()(address)",
+   "is": "0xfd89de68b246eb3e21b06e9b65450ac28d222488",
+   "says": "the payout token is fixed at this address"
+  },
+  {
+   "id": "tok-finished",
+   "call": "0xfd89de68b246eb3e21b06e9b65450ac28d222488",
+   "fn": "tokenSaleIsFinished()(bool)",
+   "is": false,
+   "says": "the token's sale-finished flag is false at the block"
+  },
+  {
+   "id": "tok-sale",
+   "call": "0xfd89de68b246eb3e21b06e9b65450ac28d222488",
+   "fn": "tokenSaleContract()(address)",
+   "is": "0x29f01443384c39381040d6b10bba6631868c760a",
+   "says": "the token's sale contract is 0x29f0..."
+  },
+  {
+   "id": "tok-presale",
+   "call": "0xfd89de68b246eb3e21b06e9b65450ac28d222488",
+   "fn": "preSaleDistributionContract()(address)",
+   "is": "0x2ce4fab9f313f1df0978869c5d302768f1bb471d",
+   "says": "the token's pre-sale distribution contract is 0x2ce4..."
+  },
+  {
+   "id": "can-transfer-src",
+   "source": "0xfd89de68b246eb3e21b06e9b65450ac28d222488",
+   "file": "AuctusToken.sol",
+   "lines": [
+    191,
+    193
+   ],
+   "has": "return (tokenSaleIsFinished || from == tokenSaleContract || from == preSaleDistributionContract);",
+   "says": "canTransfer allows only the sale, the pre-sale contract or a finished sale"
+  },
+  {
+   "id": "internal-transfer-src",
+   "source": "0xfd89de68b246eb3e21b06e9b65450ac28d222488",
+   "file": "AuctusToken.sol",
+   "lines": [
+    175,
+    179
+   ],
+   "has": "require(canTransfer(from));",
+   "says": "every transfer checks canTransfer(from)"
+  },
+  {
+   "id": "tok-transfer-reverts",
+   "call": "0xfd89de68b246eb3e21b06e9b65450ac28d222488",
+   "fn": "transfer(address,uint256)(bool)",
+   "args": [
+    "0x000000000000000000000000000000000000dead",
+    1
+   ],
+   "from": "0x936cf3e904b83b1d939c41475dc5f7c470419a3e",
+   "reverts": true,
+   "says": "a token transfer from this contract reverts at the block"
+  },
+  {
+   "id": "forced-reverts",
+   "call": "0x936cf3e904b83b1d939c41475dc5f7c470419a3e",
+   "fn": "forcedRedeem(address,uint256)",
+   "args": [
+    "0x000000000000000000000000000000000000dead",
+    1
+   ],
+   "from": "0xee039c73f00a153963d6ac9a32657fe8922c0632",
+   "reverts": true,
+   "says": "the owner-only payout that skips the signature also reverts at the block"
+  },
+  {
+   "id": "forced-override-ok",
+   "call": "0x936cf3e904b83b1d939c41475dc5f7c470419a3e",
+   "from": "0xee039c73f00a153963d6ac9a32657fe8922c0632",
+   "override": {
+    "0xfd89de68b246eb3e21b06e9b65450ac28d222488": {
+     "stateDiff": {
+      "0x0000000000000000000000000000000000000000000000000000000000000006": "0x0000000000000000000000012ce4fab9f313f1df0978869c5d302768f1bb471d"
+     }
+    }
+   },
+   "is": "0x",
+   "says": "with the sale-finished flag set, forcedRedeem succeeds, so that flag is the only blocker",
+   "data": "0xd5364231000000000000000000000000000000000000000000000000000000000000dead0000000000000000000000000000000000000000000000000000000000000001"
+  },
+  {
+   "id": "set-finished-src",
+   "source": "0xfd89de68b246eb3e21b06e9b65450ac28d222488",
+   "file": "AuctusToken.sol",
+   "lines": [
+    162,
+    165
+   ],
+   "has": "require(msg.sender == tokenSaleContract);",
+   "says": "only the token's sale contract can set the finished flag"
+  },
+  {
+   "id": "set-finished-other-reverts",
+   "call": "0xfd89de68b246eb3e21b06e9b65450ac28d222488",
+   "data": "0xe6197f41",
+   "from": "0x000000000000000000000000000000000000dead",
+   "reverts": true,
+   "says": "any other caller cannot set the finished flag"
+  },
+  {
+   "id": "set-finished-sale-ok",
+   "call": "0xfd89de68b246eb3e21b06e9b65450ac28d222488",
+   "data": "0xe6197f41",
+   "from": "0x29f01443384c39381040d6b10bba6631868c760a",
+   "is": "0x",
+   "says": "the token accepts the setter call from the sale contract"
+  },
+  {
+   "id": "set-token-sale-src",
+   "source": "0xfd89de68b246eb3e21b06e9b65450ac28d222488",
+   "file": "AuctusToken.sol",
+   "lines": [
+    151,
+    160
+   ],
+   "has": "require(tokenSaleContract == address(0));",
+   "says": "the token's sale contract can be set only once and is already set"
+  },
+  {
+   "id": "finish-src",
+   "source": "0x29f01443384c39381040d6b10bba6631868c760a",
+   "file": "AuctusTokenSale.sol",
+   "lines": [
+    156,
+    174
+   ],
+   "has": "token.setTokenSaleFinished();",
+   "says": "the sale contract calls setTokenSaleFinished only in finish()"
+  },
+  {
+   "id": "sale-success-src",
+   "source": "0x29f01443384c39381040d6b10bba6631868c760a",
+   "file": "AuctusTokenSale.sol",
+   "lines": [
+    87,
+    90
+   ],
+   "has": "require(weiRaised >= softCap && (now > endTime || remainingTokens == 0));",
+   "says": "finish() requires weiRaised >= softCap and the sale ended or no tokens remain"
+  },
+  {
+   "id": "wei-raised",
+   "call": "0x29f01443384c39381040d6b10bba6631868c760a",
+   "fn": "weiRaised()(uint256)",
+   "is": 0,
+   "says": "no ETH was raised"
+  },
+  {
+   "id": "soft-cap",
+   "call": "0x29f01443384c39381040d6b10bba6631868c760a",
+   "fn": "softCap()(uint256)",
+   "is": 2000000000000000000000,
+   "says": "the soft cap is 2,000 ETH"
+  },
+  {
+   "id": "end-time",
+   "call": "0x29f01443384c39381040d6b10bba6631868c760a",
+   "fn": "endTime()(uint256)",
+   "is": 1522504800,
+   "says": "the sale end time is 1522504800"
+  },
+  {
+   "id": "start-time",
+   "call": "0x29f01443384c39381040d6b10bba6631868c760a",
+   "fn": "startTime()(uint256)",
+   "is": 1522159200,
+   "says": "the sale start time is 1522159200"
+  },
+  {
+   "id": "remaining",
+   "call": "0x29f01443384c39381040d6b10bba6631868c760a",
+   "fn": "remainingTokens()(uint256)",
+   "is": 48692692442992670031710000,
+   "says": "tokens remain, so the sale did not sell out"
+  },
+  {
+   "id": "halted",
+   "call": "0x29f01443384c39381040d6b10bba6631868c760a",
+   "fn": "tokenSaleHalted()(bool)",
+   "is": true,
+   "says": "the sale is halted"
+  },
+  {
+   "id": "was-set",
+   "call": "0x29f01443384c39381040d6b10bba6631868c760a",
+   "fn": "saleWasSet()(bool)",
+   "is": true,
+   "says": "the sale was set up"
+  },
+  {
+   "id": "sale-owner",
+   "call": "0x29f01443384c39381040d6b10bba6631868c760a",
+   "fn": "owner()(address)",
+   "is": "0xd1b10607921c78d9a00529294c4b99f1bd250e1c",
+   "says": "the sale owner is 0xd1b1..."
+  },
+  {
+   "id": "open-sale-src",
+   "source": "0x29f01443384c39381040d6b10bba6631868c760a",
+   "file": "AuctusTokenSale.sol",
+   "lines": [
+    82,
+    85
+   ],
+   "has": "require(saleWasSet && !tokenSaleHalted && now >= startTime && now <= endTime && remainingTokens > 0);",
+   "says": "the payable fallback that raises weiRaised is allowed only during the sale window"
+  },
+  {
+   "id": "set-end-src",
+   "source": "0x29f01443384c39381040d6b10bba6631868c760a",
+   "file": "AuctusTokenSale.sol",
+   "lines": [
+    111,
+    114
+   ],
+   "has": "require(now < endTime);",
+   "says": "endTime can be changed only before the end time"
+  },
+  {
+   "id": "set-soft-src",
+   "source": "0x29f01443384c39381040d6b10bba6631868c760a",
+   "file": "AuctusTokenSale.sol",
+   "lines": [
+    106,
+    109
+   ],
+   "has": "require(now < startTime);",
+   "says": "the soft cap can be changed only before the start time"
+  },
+  {
+   "id": "finish-reverts",
+   "call": "0x29f01443384c39381040d6b10bba6631868c760a",
+   "fn": "finish()",
+   "from": "0xd1b10607921c78d9a00529294c4b99f1bd250e1c",
+   "reverts": true,
+   "says": "finish() reverts at the block"
+  },
+  {
+   "id": "set-end-reverts",
+   "call": "0x29f01443384c39381040d6b10bba6631868c760a",
+   "fn": "setEndSaleTime(uint256)",
+   "args": [
+    9999999999
+   ],
+   "from": "0xd1b10607921c78d9a00529294c4b99f1bd250e1c",
+   "reverts": true,
+   "says": "the sale owner cannot extend endTime at the block"
+  },
+  {
+   "id": "set-soft-reverts",
+   "call": "0x29f01443384c39381040d6b10bba6631868c760a",
+   "fn": "setSoftCap(uint256)",
+   "args": [
+    1
+   ],
+   "from": "0xd1b10607921c78d9a00529294c4b99f1bd250e1c",
+   "reverts": true,
+   "says": "the sale owner cannot lower the soft cap at the block"
+  },
+  {
+   "id": "fallback-reverts",
+   "call": "0x29f01443384c39381040d6b10bba6631868c760a",
+   "data": "0x",
+   "reverts": true,
+   "says": "the payable fallback is closed at the block"
+  },
+  {
+   "id": "fallback-halt-off-reverts",
+   "call": "0x29f01443384c39381040d6b10bba6631868c760a",
+   "data": "0x",
+   "override": {
+    "0x29f01443384c39381040d6b10bba6631868c760a": {
+     "stateDiff": {
+      "0x000000000000000000000000000000000000000000000000000000000000000a": "0x0000000000000000000000000000000000000000000000000000000000000001"
+     }
+    }
+   },
+   "reverts": true,
+   "says": "the payable fallback still reverts with the sale halt cleared, because the window has ended"
+  },
+  {
+   "id": "auc-bal",
+   "call": "0xfd89de68b246eb3e21b06e9b65450ac28d222488",
+   "fn": "balanceOf(address)(uint256)",
+   "args": [
+    "0x936cf3e904b83b1d939c41475dc5f7c470419a3e"
+   ],
+   "is": 2120000000000000000000000,
+   "says": "the contract holds 2,120,000 AUC"
+  },
+  {
+   "id": "escrowed",
+   "call": "0x936cf3e904b83b1d939c41475dc5f7c470419a3e",
+   "fn": "escrowedTokens()(uint256)",
+   "is": 2120000000000000000000000,
+   "says": "its recorded escrow is 2,120,000 AUC"
+  }
+ ]
+}

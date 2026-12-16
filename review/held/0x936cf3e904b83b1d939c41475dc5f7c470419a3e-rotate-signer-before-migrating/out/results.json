@@ -1,0 +1,284 @@
+[
+ {
+  "id": "owner-call",
+  "says": "the stored owner at the block",
+  "status": "ok",
+  "found": "0xee039c73f00a153963d6ac9a32657fe8922c0632"
+ },
+ {
+  "id": "owner-code",
+  "says": "the owner account has no code at the block",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "owner-nonce",
+  "says": "the owner key has sent 23 transactions, so it is live",
+  "status": "ok",
+  "found": "23"
+ },
+ {
+  "id": "sig-check",
+  "says": "the signature check compares the ECDSA recovery with the stored owner",
+  "status": "ok",
+  "found": "AuctusBountyDistribution.sol lines 48-51: modifier isValidMessage(uint256 value, uint256 timelimit, uint8 v, bytes32 r, bytes32 s) { require(owner == ecrecover(ke"
+ },
+ {
+  "id": "redeem",
+  "says": "redeemBounty is the only function using the signature check and pays through internalRedeem",
+  "status": "ok",
+  "found": "AuctusBountyDistribution.sol lines 64-78: function redeemBounty( uint256 value, uint256 timelimit, uint8 v, bytes32 r, bytes32 s ) isValidMessage(value, timelimit"
+ },
+ {
+  "id": "internal",
+  "says": "internalRedeem sends the payout through the token's transfer",
+  "status": "ok",
+  "found": "AuctusBountyDistribution.sol lines 84-88: function internalRedeem(address to, uint256 value) private { escrowedTokens = escrowedTokens.sub(value); assert(AuctusTo"
+ },
+ {
+  "id": "forced",
+  "says": "forcedRedeem is the owner-only direct payout and also calls internalRedeem",
+  "status": "ok",
+  "found": "AuctusBountyDistribution.sol lines 80-82: function forcedRedeem(address to, uint256 value) onlyOwner public { internalRedeem(to, value); }"
+ },
+ {
+  "id": "token-decl",
+  "says": "the payout token address is fixed in the code",
+  "status": "ok",
+  "found": "AuctusBountyDistribution.sol lines 31-31: address public auctusTokenAddress = 0xfD89de68b246eB3e21B06e9B65450AC28D222488;"
+ },
+ {
+  "id": "rotate-src",
+  "says": "the owner can replace the stored key",
+  "status": "ok",
+  "found": "AuctusBountyDistribution.sol lines 53-56: function transferOwnership(address newOwner) onlyOwner public { require(newOwner != address(0)); owner = newOwner; }"
+ },
+ {
+  "id": "token-addr",
+  "says": "the payout token is fixed at this address",
+  "status": "ok",
+  "found": "0xfd89de68b246eb3e21b06e9b65450ac28d222488"
+ },
+ {
+  "id": "tok-finished",
+  "says": "the token's sale-finished flag is false at the block",
+  "status": "ok",
+  "found": "False"
+ },
+ {
+  "id": "tok-sale",
+  "says": "the token's sale contract",
+  "status": "ok",
+  "found": "0x29f01443384c39381040d6b10bba6631868c760a"
+ },
+ {
+  "id": "tok-presale",
+  "says": "the token's pre-sale distribution contract",
+  "status": "ok",
+  "found": "0x2ce4fab9f313f1df0978869c5d302768f1bb471d"
+ },
+ {
+  "id": "can-transfer",
+  "says": "transfers are allowed only when the sale is finished or from the sale or pre-sale distribution contract",
+  "status": "ok",
+  "found": "AuctusToken.sol lines 191-193: function canTransfer(address from) private view returns (bool) { return (tokenSaleIsFinished || from == tokenSaleContrac"
+ },
+ {
+  "id": "internal-transfer",
+  "says": "every transfer checks canTransfer(from)",
+  "status": "ok",
+  "found": "AuctusToken.sol lines 175-179: function internalTransfer(address from, address to, uint256 value) private { require(canTransfer(from)); balances[from] "
+ },
+ {
+  "id": "tok-transfer-reverts",
+  "says": "a token transfer from this contract reverts at the block",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted', 'data': '0x'})"
+ },
+ {
+  "id": "forced-reverts",
+  "says": "the owner-only payout that skips the signature also reverts at the block",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted', 'data': '0x'})"
+ },
+ {
+  "id": "forced-override-ok",
+  "says": "with the token's sale-finished flag set, forcedRedeem succeeds, so that flag is the only blocker",
+  "status": "ok",
+  "found": "0x"
+ },
+ {
+  "id": "set-finished-src",
+  "says": "only the token's sale contract can set the finished flag",
+  "status": "ok",
+  "found": "AuctusToken.sol lines 162-165: function setTokenSaleFinished() public { require(msg.sender == tokenSaleContract); tokenSaleIsFinished = true; }"
+ },
+ {
+  "id": "set-finished-other-reverts",
+  "says": "any other caller cannot set the finished flag",
+  "status": "ok",
+  "found": "reverted (eth_call: {'message': 'execution reverted', 'data': '0x', 'code': 3})"
+ },
+ {
+  "id": "set-finished-sale-ok",
+  "says": "the token accepts the setter call from the sale contract",
+  "status": "ok",
+  "found": "0x"
+ },
+ {
+  "id": "set-token-sale-src",
+  "says": "the token's sale contract address can be set only once and is already set",
+  "status": "ok",
+  "found": "AuctusToken.sol lines 151-160: function setTokenSale(address tokenSale, address preSaleDistribution, uint256 maximumSupply) onlyOwner public { require("
+ },
+ {
+  "id": "finish-src",
+  "says": "the sale contract calls setTokenSaleFinished only in finish()",
+  "status": "ok",
+  "found": "AuctusTokenSale.sol lines 156-174: function finish() onlyOwner saleCompletedSuccessfully public { //40% of the ethers are unvested uint256 freeEthers = add"
+ },
+ {
+  "id": "sale-success-src",
+  "says": "finish() requires weiRaised >= softCap and the sale ended or no tokens remain",
+  "status": "ok",
+  "found": "AuctusTokenSale.sol lines 87-90: modifier saleCompletedSuccessfully() { require(weiRaised >= softCap && (now > endTime || remainingTokens == 0)); _; }"
+ },
+ {
+  "id": "wei-raised",
+  "says": "no ETH was raised",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "soft-cap",
+  "says": "the soft cap is 2,000 ETH",
+  "status": "ok",
+  "found": "2000000000000000000000"
+ },
+ {
+  "id": "end-time",
+  "says": "the sale end time",
+  "status": "ok",
+  "found": "1522504800"
+ },
+ {
+  "id": "start-time",
+  "says": "the sale start time",
+  "status": "ok",
+  "found": "1522159200"
+ },
+ {
+  "id": "remaining",
+  "says": "tokens remain, so the sale did not sell out",
+  "status": "ok",
+  "found": "48692692442992670031710000"
+ },
+ {
+  "id": "halted",
+  "says": "the sale is halted",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "was-set",
+  "says": "the sale was set up",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "sale-owner",
+  "says": "the sale owner",
+  "status": "ok",
+  "found": "0xd1b10607921c78d9a00529294c4b99f1bd250e1c"
+ },
+ {
+  "id": "open-sale-src",
+  "says": "the payable fallback that raises weiRaised is allowed only during the sale window",
+  "status": "ok",
+  "found": "AuctusTokenSale.sol lines 82-85: modifier openSale() { require(saleWasSet && !tokenSaleHalted && now >= startTime && now <= endTime && remainingTokens > "
+ },
+ {
+  "id": "set-end-src",
+  "says": "endTime can be changed only before the end time",
+  "status": "ok",
+  "found": "AuctusTokenSale.sol lines 111-114: function setEndSaleTime(uint256 endSaleTime) onlyOwner public { require(now < endTime); endTime = endSaleTime; }"
+ },
+ {
+  "id": "set-soft-src",
+  "says": "the soft cap can be changed only before the start time",
+  "status": "ok",
+  "found": "AuctusTokenSale.sol lines 106-109: function setSoftCap(uint256 minimumCap) onlyOwner public { require(now < startTime); softCap = minimumCap; }"
+ },
+ {
+  "id": "finish-reverts",
+  "says": "finish() reverts at the block",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted', 'data': '0x'})"
+ },
+ {
+  "id": "set-end-reverts",
+  "says": "the sale owner cannot extend endTime at the block",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted', 'data': '0x'})"
+ },
+ {
+  "id": "set-soft-reverts",
+  "says": "the sale owner cannot lower the soft cap at the block",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted', 'data': '0x'})"
+ },
+ {
+  "id": "fallback-reverts",
+  "says": "the payable fallback is closed at the block",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted', 'data': '0x'})"
+ },
+ {
+  "id": "fallback-halt-off-reverts",
+  "says": "the payable fallback still reverts with the sale halt cleared, because the sale window has ended",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted', 'data': '0x'})"
+ },
+ {
+  "id": "eth-bal",
+  "says": "the contract holds no ETH",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "auc-bal",
+  "says": "the contract holds 2,120,000 AUC",
+  "status": "ok",
+  "found": "2120000000000000000000000"
+ },
+ {
+  "id": "escrowed",
+  "says": "its recorded escrow is 2,120,000 AUC",
+  "status": "ok",
+  "found": "2120000000000000000000000"
+ },
+ {
+  "id": "tok-symbol",
+  "says": "the token symbol is AUC",
+  "status": "ok",
+  "found": "AUC"
+ },
+ {
+  "id": "tok-decimals",
+  "says": "the token has 18 decimals",
+  "status": "ok",
+  "found": "18"
+ },
+ {
+  "id": "impl-slot",
+  "says": "the EIP-1967 implementation slot is empty, so the contract is not a proxy",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "tok-impl-slot",
+  "says": "the token's EIP-1967 implementation slot is empty, so the token is not a proxy",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ }
+]
