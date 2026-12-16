@@ -1,0 +1,134 @@
+[
+ {
+  "id": "wfs-cmp",
+  "says": "the widget-fee signer in the call must equal the stored widgetFeeSigner",
+  "status": "ok",
+  "found": "contracts/NativeRouter.sol lines 237-237: require(widgetFeeData.signer == widgetFeeSigner, \"Signer is invalid\");"
+ },
+ {
+  "id": "wfs-rec",
+  "says": "the signature is recovered with ECDSA and must recover to that signer",
+  "status": "ok",
+  "found": "contracts/NativeRouter.sol lines 240-241: address recoveredSigner = ECDSAUpgradeable.recover(digest, signature); return widgetFeeData.signer == recoveredSigner;"
+ },
+ {
+  "id": "single-check",
+  "says": "exactInputSingle requires a valid widget-fee signature",
+  "status": "ok",
+  "found": "contracts/NativeRouter.sol lines 82-85: require( verifyWidgetFeeSignature(params.widgetFee, params.widgetFeeSignature), \"widget fee signature is invalid\" );"
+ },
+ {
+  "id": "input-check",
+  "says": "exactInput requires a valid widget-fee signature",
+  "status": "ok",
+  "found": "contracts/NativeRouter.sol lines 130-133: require( verifyWidgetFeeSignature(params.widgetFee, params.widgetFeeSignature), \"widget fee signature is invalid\" );"
+ },
+ {
+  "id": "ecdsa",
+  "says": "recovery calls ecrecover and treats an empty recovery as invalid",
+  "status": "ok",
+  "found": "@openzeppelin/contracts-upgradeable/utils/cryptography/ECDSAUpgradeable.sol lines 152-155: address signer = ecrecover(hash, v, r, s); if (signer == address(0)) { return (address(0), RecoverError.InvalidSignature"
+ },
+ {
+  "id": "ecdsa-throw",
+  "says": "an invalid recovery reverts with ECDSA: invalid signature",
+  "status": "ok",
+  "found": "@openzeppelin/contracts-upgradeable/utils/cryptography/ECDSAUpgradeable.sol lines 27-27: revert(\"ECDSA: invalid signature\");"
+ },
+ {
+  "id": "ecdsa-recover",
+  "says": "recover calls tryRecover and then throws the recovery error",
+  "status": "ok",
+  "found": "@openzeppelin/contracts-upgradeable/utils/cryptography/ECDSAUpgradeable.sol lines 88-92: function recover(bytes32 hash, bytes memory signature) internal pure returns (address) { (address recovered, RecoverErro"
+ },
+ {
+  "id": "set-fn",
+  "says": "setWidgetFeeSigner replaces the stored signer and is restricted to the owner",
+  "status": "ok",
+  "found": "contracts/NativeRouter.sol lines 189-189: function setWidgetFeeSigner(address _widgetFeeSigner) public onlyOwner {"
+ },
+ {
+  "id": "set-write",
+  "says": "setWidgetFeeSigner writes the stored widgetFeeSigner",
+  "status": "ok",
+  "found": "contracts/NativeRouter.sol lines 194-194: widgetFeeSigner = _widgetFeeSigner;"
+ },
+ {
+  "id": "only-owner",
+  "says": "onlyOwner requires the caller to be owner()",
+  "status": "ok",
+  "found": "@openzeppelin/contracts-upgradeable/access/OwnableUpgradeable.sol lines 55-56: function _checkOwner() internal view virtual { require(owner() == _msgSender(), \"Ownable: caller is not the owner\");"
+ },
+ {
+  "id": "signer",
+  "says": "the stored widgetFeeSigner is set at the block",
+  "status": "ok",
+  "found": "0xb863ad417c08a4ab95220c9d1833eac7a9b50592"
+ },
+ {
+  "id": "signer-code",
+  "says": "the stored signer account holds no code at the block",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "owner",
+  "says": "owner() is a live non-zero account at the block",
+  "status": "ok",
+  "found": "0x3765a689117961ac38a7257234c59dac55d29e72"
+ },
+ {
+  "id": "owner-code",
+  "says": "the owner account holds no code at the block",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "owner-nonce",
+  "says": "the owner account has sent transactions, so it is a live key",
+  "status": "ok",
+  "found": "13"
+ },
+ {
+  "id": "code-proxy",
+  "says": "this address holds the 680-byte proxy code",
+  "status": "ok",
+  "found": "contract, 680 bytes"
+ },
+ {
+  "id": "impl-slot",
+  "says": "the EIP-1967 implementation slot points to NativeRouter",
+  "status": "ok",
+  "found": "0x00000000000000000000000095d90e8e8a05f4125e84018b685e95484fab8152"
+ },
+ {
+  "id": "getimpl",
+  "says": "getImplementation() returns the NativeRouter implementation",
+  "status": "ok",
+  "found": "0x95d90e8e8a05f4125e84018b685e95484fab8152"
+ },
+ {
+  "id": "impl-code",
+  "says": "the implementation holds the 15,339-byte NativeRouter code",
+  "status": "ok",
+  "found": "contract, 15,339 bytes"
+ },
+ {
+  "id": "factory",
+  "says": "factory is set, so the proxy is initialized",
+  "status": "ok",
+  "found": "0x227843ecf024ff13d3d986c226200285c2a9c468"
+ },
+ {
+  "id": "weth",
+  "says": "WETH9 is set, so the proxy is initialized",
+  "status": "ok",
+  "found": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2"
+ },
+ {
+  "id": "no-1271",
+  "says": "the implementation runtime code has no ERC-1271 selector",
+  "status": "ok",
+  "found": "absent in 15,339 bytes"
+ }
+]

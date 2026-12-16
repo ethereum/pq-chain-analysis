@@ -1,0 +1,11 @@
+{
+ "verdict": "accept",
+ "class": "",
+ "reason": "Every claim holds from the re-run checks at block 26,438,999: the EIP-1967 proxy at this address runs NativeRouter (implementation 0x95d90e8e...); exactInputSingle (NativeRouter.sol 82-85) and exactInput (130-133) require verifyWidgetFeeSignature (233-242), which requires widgetFeeData.signer == widgetFeeSigner (237) and ECDSAUpgradeable.recover == that signer (240-241), with address(0) treated as invalid. setWidgetFeeSigner (189-196) is onlyOwner behind owner 0x3765a689... (no code, live); widgetFeeSigner is 0xB863aD41... (no code). No ERC-1271 selector in the implementation code. Pattern PQ-17 migration notice INFORMATIONAL fits; no other finding for this address.",
+ "notes": [
+  "Header facts match (proxy_of and upgradeable re-read); no duplicate; no cited transactions."
+ ],
+ "claims": "ace54658a6ca35c0b76074d3f53fe26119237550cc719db837f8dbd2699041a4",
+ "model": "another model, from --prepare",
+ "at": "2026-12-16T18:39:53Z"
+}

@@ -1,0 +1,194 @@
+[
+ {
+  "id": "no-1271",
+  "says": "the implementation runtime code has no ERC-1271 selector in either form",
+  "status": "ok",
+  "found": "absent in 15,339 bytes"
+ },
+ {
+  "id": "wfs-cmp",
+  "says": "the widget-fee signer in the call must equal the stored widgetFeeSigner",
+  "status": "ok",
+  "found": "contracts/NativeRouter.sol lines 237-237: require(widgetFeeData.signer == widgetFeeSigner, \"Signer is invalid\");"
+ },
+ {
+  "id": "wfs-rec",
+  "says": "the signature is recovered with ECDSA and must recover to that signer",
+  "status": "ok",
+  "found": "contracts/NativeRouter.sol lines 240-241: address recoveredSigner = ECDSAUpgradeable.recover(digest, signature); return widgetFeeData.signer == recoveredSigner;"
+ },
+ {
+  "id": "ecdsa",
+  "says": "recovery calls ecrecover and treats an empty recovery as invalid",
+  "status": "ok",
+  "found": "@openzeppelin/contracts-upgradeable/utils/cryptography/ECDSAUpgradeable.sol lines 152-155: address signer = ecrecover(hash, v, r, s); if (signer == address(0)) { return (address(0), RecoverError.InvalidSignature"
+ },
+ {
+  "id": "ecdsa-throw",
+  "says": "an invalid recovery reverts with ECDSA: invalid signature",
+  "status": "ok",
+  "found": "@openzeppelin/contracts-upgradeable/utils/cryptography/ECDSAUpgradeable.sol lines 27-27: revert(\"ECDSA: invalid signature\");"
+ },
+ {
+  "id": "ecdsa-recover",
+  "says": "recover calls tryRecover and then throws the recovery error",
+  "status": "ok",
+  "found": "@openzeppelin/contracts-upgradeable/utils/cryptography/ECDSAUpgradeable.sol lines 88-92: function recover(bytes32 hash, bytes memory signature) internal pure returns (address) { (address recovered, RecoverErro"
+ },
+ {
+  "id": "single-check",
+  "says": "exactInputSingle requires a valid widget-fee signature",
+  "status": "ok",
+  "found": "contracts/NativeRouter.sol lines 82-85: require( verifyWidgetFeeSignature(params.widgetFee, params.widgetFeeSignature), \"widget fee signature is invalid\" );"
+ },
+ {
+  "id": "input-check",
+  "says": "exactInput requires a valid widget-fee signature",
+  "status": "ok",
+  "found": "contracts/NativeRouter.sol lines 130-133: require( verifyWidgetFeeSignature(params.widgetFee, params.widgetFeeSignature), \"widget fee signature is invalid\" );"
+ },
+ {
+  "id": "set-fn",
+  "says": "setWidgetFeeSigner replaces the stored signer and is restricted to the owner",
+  "status": "ok",
+  "found": "contracts/NativeRouter.sol lines 189-189: function setWidgetFeeSigner(address _widgetFeeSigner) public onlyOwner {"
+ },
+ {
+  "id": "set-write",
+  "says": "setWidgetFeeSigner writes the stored widgetFeeSigner",
+  "status": "ok",
+  "found": "contracts/NativeRouter.sol lines 194-194: widgetFeeSigner = _widgetFeeSigner;"
+ },
+ {
+  "id": "only-owner",
+  "says": "onlyOwner requires the caller to be owner()",
+  "status": "ok",
+  "found": "@openzeppelin/contracts-upgradeable/access/OwnableUpgradeable.sol lines 55-56: function _checkOwner() internal view virtual { require(owner() == _msgSender(), \"Ownable: caller is not the owner\");"
+ },
+ {
+  "id": "auth-upgrade",
+  "says": "upgrades are restricted to the owner",
+  "status": "ok",
+  "found": "contracts/NativeRouter.sol lines 59-59: function _authorizeUpgrade(address newImplementation) internal override onlyOwner {}"
+ },
+ {
+  "id": "swap-cb",
+  "says": "swapCallback is the pool callback and only callable by the order buyer",
+  "status": "ok",
+  "found": "contracts/NativeRouter.sol lines 70-70: require(msg.sender == order.buyer, \"callback is not from order buyer\");"
+ },
+ {
+  "id": "signer",
+  "says": "the stored widgetFeeSigner is set at the block",
+  "status": "ok",
+  "found": "0xb863ad417c08a4ab95220c9d1833eac7a9b50592"
+ },
+ {
+  "id": "signer-code",
+  "says": "the stored signer account holds no code at the block",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "owner",
+  "says": "owner() is a live non-zero account at the block",
+  "status": "ok",
+  "found": "0x3765a689117961ac38a7257234c59dac55d29e72"
+ },
+ {
+  "id": "owner-code",
+  "says": "the owner account holds no code at the block",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "owner-nonce",
+  "says": "the owner account has sent transactions, so it is a live key",
+  "status": "ok",
+  "found": "13"
+ },
+ {
+  "id": "owner-set",
+  "says": "an eth_call of setWidgetFeeSigner from the owner succeeds at the block",
+  "status": "ok",
+  "found": ""
+ },
+ {
+  "id": "owner-denied",
+  "says": "setWidgetFeeSigner reverts for a caller that is not the owner",
+  "status": "ok",
+  "found": "reverted (eth_call: {'data': '0x08c379a0000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000204f)"
+ },
+ {
+  "id": "owner-upgrade",
+  "says": "an eth_call of upgradeTo from the owner succeeds, so the proxy is upgradeable",
+  "status": "ok",
+  "found": ""
+ },
+ {
+  "id": "proxy-code",
+  "says": "this address holds the 680-byte proxy code",
+  "status": "ok",
+  "found": "contract, 680 bytes"
+ },
+ {
+  "id": "impl-slot",
+  "says": "the EIP-1967 implementation slot points to NativeRouter",
+  "status": "ok",
+  "found": "0x00000000000000000000000095d90e8e8a05f4125e84018b685e95484fab8152"
+ },
+ {
+  "id": "impl-code",
+  "says": "the implementation holds the 15,339-byte NativeRouter code",
+  "status": "ok",
+  "found": "contract, 15,339 bytes"
+ },
+ {
+  "id": "factory",
+  "says": "factory is set, so the proxy is initialized",
+  "status": "ok",
+  "found": "0x227843ecf024ff13d3d986c226200285c2a9c468"
+ },
+ {
+  "id": "weth",
+  "says": "WETH9 is set, so the proxy is initialized",
+  "status": "ok",
+  "found": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2"
+ },
+ {
+  "id": "ecrecover-gas",
+  "says": "the ecrecover precompile is called with GAS (all gas), not a fixed amount",
+  "status": "ok",
+  "found": "present in 15,339 bytes"
+ },
+ {
+  "id": "no-pause",
+  "says": "the implementation has no paused() selector, so no pause guard closes the swap path",
+  "status": "ok",
+  "found": "absent in 15,339 bytes"
+ },
+ {
+  "id": "eth-balance",
+  "says": "the proxy holds 0 wei at the block",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "weth-bal",
+  "says": "the proxy holds 0 WETH at the block",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "usdt-bal",
+  "says": "the proxy holds 0 USDT at the block",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "usdc-bal",
+  "says": "the proxy holds 0 USDC at the block",
+  "status": "ok",
+  "found": "0"
+ }
+]
