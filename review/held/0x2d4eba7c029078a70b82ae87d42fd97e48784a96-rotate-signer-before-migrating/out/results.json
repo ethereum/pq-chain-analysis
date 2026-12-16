@@ -1,0 +1,158 @@
+[
+ {
+  "id": "recover-sig",
+  "says": "each presale signature is recovered with the ECDSA library",
+  "status": "ok",
+  "found": "FracturedApesNFT.sol lines 705-705: address signer = messageHash.recover(signature);"
+ },
+ {
+  "id": "signer-check",
+  "says": "the recovered address must equal the stored signer",
+  "status": "ok",
+  "found": "FracturedApesNFT.sol lines 707-707: require(signer == _signer, \"Invalid whitelist signature\");"
+ },
+ {
+  "id": "ecrecover",
+  "says": "the ECDSA library recovers through the ecrecover precompile",
+  "status": "ok",
+  "found": "FracturedApesNFT.sol lines 293-293: address signer = ecrecover(hash, v, r, s);"
+ },
+ {
+  "id": "empty-recover",
+  "says": "an empty recovery becomes an invalid-signature error",
+  "status": "ok",
+  "found": "FracturedApesNFT.sol lines 294-296: if (signer == address(0)) { return (address(0), RecoverError.InvalidSignature); }"
+ },
+ {
+  "id": "revert-msg",
+  "says": "recover reverts when the recovery is empty",
+  "status": "ok",
+  "found": "FracturedApesNFT.sol lines 147-147: revert(\"ECDSA: invalid signature\");"
+ },
+ {
+  "id": "presale-mod",
+  "says": "presaleMint applies the whitelist-signature modifier",
+  "status": "ok",
+  "found": "FracturedApesNFT.sol lines 1510-1510: isValidWhitelistSignature(signature)"
+ },
+ {
+  "id": "presale-mode",
+  "says": "presaleMint only runs while onlyWhitelisted is true",
+  "status": "ok",
+  "found": "FracturedApesNFT.sol lines 1513-1513: require(onlyWhitelisted, \"Public mode is active\");"
+ },
+ {
+  "id": "signer-decl",
+  "says": "the signer is an internal storage variable",
+  "status": "ok",
+  "found": "FracturedApesNFT.sol lines 696-696: address internal _signer;"
+ },
+ {
+  "id": "signer-write",
+  "says": "the signer is written in the constructor",
+  "status": "ok",
+  "found": "FracturedApesNFT.sol lines 698-700: constructor(address signer) { _signer = signer; }"
+ },
+ {
+  "id": "signer-ctor",
+  "says": "the contract constructor fixes the signer to 0x61d8...6c60",
+  "status": "ok",
+  "found": "FracturedApesNFT.sol lines 1491-1491: constructor() ERC721(\"FracturedApes\", \"FAPE\") Whitelisted(0x61D81fc1B6979BB9ABe8A0375f3AA43791236c60) {"
+ },
+ {
+  "id": "signer-slot",
+  "says": "storage slot 7 holds the signer at the block",
+  "status": "ok",
+  "found": "0x00000000000000000000000061d81fc1b6979bb9abe8a0375f3aa43791236c60"
+ },
+ {
+  "id": "signer-code",
+  "says": "the signer's account has no code at the block",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "no-1271",
+  "says": "the runtime code has no ERC-1271 selector",
+  "status": "ok",
+  "found": "absent in 12,259 bytes"
+ },
+ {
+  "id": "no-1271-legacy",
+  "says": "the runtime code has no legacy ERC-1271 selector",
+  "status": "ok",
+  "found": "absent in 12,259 bytes"
+ },
+ {
+  "id": "total-supply",
+  "says": "270 NFTs are minted at the block",
+  "status": "ok",
+  "found": "270"
+ },
+ {
+  "id": "max-supply",
+  "says": "the collection cap is 10,000",
+  "status": "ok",
+  "found": "10000"
+ },
+ {
+  "id": "paused",
+  "says": "the contract is not paused at the block",
+  "status": "ok",
+  "found": "False"
+ },
+ {
+  "id": "only-whitelisted",
+  "says": "public mint mode is on and presale mode is off at the block",
+  "status": "ok",
+  "found": "False"
+ },
+ {
+  "id": "owner",
+  "says": "the owner at the block is 0xd5d4...ff08",
+  "status": "ok",
+  "found": "0xd5d436317591659f1c0801ebe5cae27eecc9ff08"
+ },
+ {
+  "id": "owner-live",
+  "says": "the owner account has sent 207 transactions and is live",
+  "status": "ok",
+  "found": "207"
+ },
+ {
+  "id": "owner-code",
+  "says": "the owner is an account without code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "set-whitelisted",
+  "says": "the owner can switch presale mode on or off",
+  "status": "ok",
+  "found": "FracturedApesNFT.sol lines 1614-1616: function setOnlyWhitelisted(bool _state) public onlyOwner { onlyWhitelisted = _state; }"
+ },
+ {
+  "id": "owner-only",
+  "says": "owner-only functions require the owner to call",
+  "status": "ok",
+  "found": "FracturedApesNFT.sol lines 425-427: modifier onlyOwner() { require(owner() == _msgSender(), \"Ownable: caller is not the owner\"); _;"
+ },
+ {
+  "id": "mint-public",
+  "says": "public mint needs no signature and runs when presale mode is off",
+  "status": "ok",
+  "found": "FracturedApesNFT.sol lines 1522-1524: function mint(uint256 _mintAmount) public payable mintCompliance(_mintAmount) { require(!paused, \"The contract is paused"
+ },
+ {
+  "id": "eth-balance",
+  "says": "the contract's ETH balance at the block is 0",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "signer-nonce",
+  "says": "the signer account has never sent a transaction at the block",
+  "status": "ok",
+  "found": "0"
+ }
+]

@@ -1,0 +1,104 @@
+[
+ {
+  "id": "recover",
+  "says": "claim recovers the signer from the signature with ECDSA",
+  "status": "ok",
+  "found": "SECTokenClaim.sol lines 73-73: address recovered = ethHash.recover(signature);"
+ },
+ {
+  "id": "match",
+  "says": "claim accepts only the address stored in signer",
+  "status": "ok",
+  "found": "SECTokenClaim.sol lines 74-74: require(recovered == signer, \"Invalid signature\");"
+ },
+ {
+  "id": "ecrecover",
+  "says": "the recovery calls the ecrecover precompile directly with all gas",
+  "status": "ok",
+  "found": "SECTokenClaim.sol lines 20-20: return ecrecover(hash, v, r, s);"
+ },
+ {
+  "id": "pays",
+  "says": "claim transfers the contract's SEC tokens to the caller",
+  "status": "ok",
+  "found": "SECTokenClaim.sol lines 86-86: require(secToken.transfer(msg.sender, amount), \"Token transfer failed\");"
+ },
+ {
+  "id": "setter",
+  "says": "setSigner is owner-only and replaces the stored signer",
+  "status": "ok",
+  "found": "SECTokenClaim.sol lines 109-113: function setSigner(address newSigner) external onlyOwner { require(newSigner != address(0), \"Invalid address\"); signer ="
+ },
+ {
+  "id": "setter-write",
+  "says": "setSigner writes the new signer into storage",
+  "status": "ok",
+  "found": "SECTokenClaim.sol lines 111-111: signer = newSigner;"
+ },
+ {
+  "id": "onlyowner",
+  "says": "only the stored owner passes the onlyOwner check",
+  "status": "ok",
+  "found": "SECTokenClaim.sol lines 50-53: modifier onlyOwner() { require(msg.sender == owner, \"Not owner\"); _; }"
+ },
+ {
+  "id": "owner",
+  "says": "the owner at the block is 0x87b9195714c3dc48f8ccfb5b70c69ca883a749d2",
+  "status": "ok",
+  "found": "0x87b9195714c3dc48f8ccfb5b70c69ca883a749d2"
+ },
+ {
+  "id": "signer",
+  "says": "the stored signer at the block is 0x87b9195714c3dc48f8ccfb5b70c69ca883a749d2",
+  "status": "ok",
+  "found": "0x87b9195714c3dc48f8ccfb5b70c69ca883a749d2"
+ },
+ {
+  "id": "owner-nonce",
+  "says": "the owner account has sent transactions and is live at the block",
+  "status": "ok",
+  "found": "296"
+ },
+ {
+  "id": "signer-code",
+  "says": "the signer account holds an EIP-7702 delegation that keeps recovering",
+  "status": "ok",
+  "found": "delegation, 23 bytes, delegated to 0x63c0c19a282a1b52b07dd5a65b58948a07dae32b"
+ },
+ {
+  "id": "open",
+  "says": "claims are open at the block",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "token-address",
+  "says": "the token contract the claim pays from is 0x9b81520008cdb9609fe3cc2ca3769a633402ca3e",
+  "status": "ok",
+  "found": "0x9b81520008cdb9609fe3cc2ca3769a633402ca3e"
+ },
+ {
+  "id": "token-symbol",
+  "says": "the token contract's symbol is SEC",
+  "status": "ok",
+  "found": "SEC"
+ },
+ {
+  "id": "token-balance",
+  "says": "the claim contract holds no SEC tokens at the block",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "no-1271",
+  "says": "the runtime code has no ERC-1271 isValidSignature selector",
+  "status": "ok",
+  "found": "absent in 8,779 bytes"
+ },
+ {
+  "id": "no-1271-legacy",
+  "says": "the runtime code has no legacy isValidSignature selector",
+  "status": "ok",
+  "found": "absent in 8,779 bytes"
+ }
+]
