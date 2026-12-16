@@ -1,0 +1,218 @@
+[
+ {
+  "id": "sigfn",
+  "says": "openTradingWithPermit is external and takes an ECDSA signature, with no caller check",
+  "status": "ok",
+  "found": "contracts/ttt.sol lines 603-603: function openTradingWithPermit(uint8 v, bytes32 r, bytes32 s) external {"
+ },
+ {
+  "id": "recover",
+  "says": "the signer is recovered with ecrecover and must equal owner()",
+  "status": "ok",
+  "found": "contracts/ttt.sol lines 630-631: address sender = ecrecover(digest, v, r, s); require(sender == owner(), \"Invalid signature\");"
+ },
+ {
+  "id": "sets",
+  "says": "a valid signature sets tradingActive and swapEnabled to true",
+  "status": "ok",
+  "found": "contracts/ttt.sol lines 633-634: tradingActive = true; swapEnabled = true;"
+ },
+ {
+  "id": "valid",
+  "says": "with the owner slot set to a test key, its signature is accepted",
+  "status": "ok",
+  "found": ""
+ },
+ {
+  "id": "invalid",
+  "says": "the same signature is refused at the block, where the owner is another address",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted: Invalid signature', 'data': '0x08c379a00000000000000000000000000000000000000000000000000000000000000020000)"
+ },
+ {
+  "id": "direct-fn",
+  "says": "enableTrading is the owner-only direct call",
+  "status": "ok",
+  "found": "contracts/ttt.sol lines 591-597: function enableTrading() external onlyOwner { require(!tradingActive,\"trading is already open\"); uniswapRouter.addLiquid"
+ },
+ {
+  "id": "enable-liq",
+  "says": "enableTrading adds liquidity with the contract's ETH balance before setting the flags",
+  "status": "ok",
+  "found": "contracts/ttt.sol lines 593-593: uniswapRouter.addLiquidityETH{value: address(this).balance}(address(this),balanceOf(address(this)),0,0,owner(),block.tim"
+ },
+ {
+  "id": "direct-sets",
+  "says": "enableTrading sets the same two flags",
+  "status": "ok",
+  "found": "contracts/ttt.sol lines 595-596: tradingActive = true; swapEnabled = true;"
+ },
+ {
+  "id": "enable-reverts",
+  "says": "the owner's enableTrading call reverts at the block",
+  "status": "ok",
+  "found": "reverted (eth_call: {'message': 'execution reverted: ds-math-sub-underflow', 'data': '0x08c379a000000000000000000000000000000000000000000000000000000000000000200000000000)"
+ },
+ {
+  "id": "eth-zero",
+  "says": "the contract holds no ETH at the block",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "update-fn",
+  "says": "updateSwapEnabled is owner-only and sets swapEnabled directly",
+  "status": "ok",
+  "found": "contracts/ttt.sol lines 655-657: function updateSwapEnabled(bool enabled) external onlyOwner { swapEnabled = enabled; }"
+ },
+ {
+  "id": "update-works",
+  "says": "the owner's updateSwapEnabled(true) call succeeds at the block",
+  "status": "ok",
+  "found": ""
+ },
+ {
+  "id": "trading-off",
+  "says": "tradingActive reads false at the block",
+  "status": "ok",
+  "found": "False"
+ },
+ {
+  "id": "swap-off",
+  "says": "swapEnabled reads false at the block",
+  "status": "ok",
+  "found": "False"
+ },
+ {
+  "id": "owner",
+  "says": "the owner whose signature the permit accepts at the block",
+  "status": "ok",
+  "found": "0x4ede879ff89348407fa6d14d8d4e0abf70e969ae"
+ },
+ {
+  "id": "owner-slot",
+  "says": "slot 5 holds the owner the signature is compared with",
+  "status": "ok",
+  "found": "0x0000000000000000000000004ede879ff89348407fa6d14d8d4e0abf70e969ae"
+ },
+ {
+  "id": "owner-code",
+  "says": "the owner's account holds an EIP-7702 delegation, not real code",
+  "status": "ok",
+  "found": "delegation, 23 bytes, delegated to 0x08bf3aa11cf3063ae49c9383e74eb72b3329aa24"
+ },
+ {
+  "id": "owner-nonce",
+  "says": "the owner's account has sent 210 transactions",
+  "status": "ok",
+  "found": "210"
+ },
+ {
+  "id": "rotate",
+  "says": "transferOwnership replaces the owner and is owner-only",
+  "status": "ok",
+  "found": "contracts/ttt.sol lines 37-40: function transferOwnership(address newOwner) public virtual onlyOwner { require(newOwner != address(0), \"Ownable: new ow"
+ },
+ {
+  "id": "ownable",
+  "says": "onlyOwner admits only the current owner",
+  "status": "ok",
+  "found": "contracts/ttt.sol lines 28-31: modifier onlyOwner() { require(owner() == _msgSender(), \"Ownable: caller is not the owner\"); _; }"
+ },
+ {
+  "id": "no-1271",
+  "says": "the runtime code has no final ERC-1271 selector",
+  "status": "ok",
+  "found": "0x1626ba7e absent"
+ },
+ {
+  "id": "no-1271-legacy",
+  "says": "the runtime code has no legacy ERC-1271 selector",
+  "status": "ok",
+  "found": "0x20c13b0b absent"
+ },
+ {
+  "id": "limits-off",
+  "says": "limitsInEffect reads false at the block",
+  "status": "ok",
+  "found": "False"
+ },
+ {
+  "id": "limits-src",
+  "says": "_removeLimits sets limitsInEffect to false",
+  "status": "ok",
+  "found": "contracts/ttt.sol lines 651-653: function _removeLimits() private { limitsInEffect = false; }"
+ },
+ {
+  "id": "limits-init",
+  "says": "the constructor calls _removeLimits",
+  "status": "ok",
+  "found": "contracts/ttt.sol lines 579-579: _removeLimits();"
+ },
+ {
+  "id": "limits-use",
+  "says": "the tradingActive check sits inside the limitsInEffect block",
+  "status": "ok",
+  "found": "contracts/ttt.sol lines 765-772: if (limitsInEffect) { if (from != owner() && to != owner() && to != address(0) && to != address(0xdead) && !swapping) { "
+ },
+ {
+  "id": "swap-use",
+  "says": "swapEnabled only gates the swapBack call in _transfer",
+  "status": "ok",
+  "found": "contracts/ttt.sol lines 792-797: if (canSwap && swapEnabled && !swapping && !ammPairs[from] && !isExcludedFromFees[from] && !isExcludedFromFees[to]) {"
+ },
+ {
+  "id": "swapback",
+  "says": "swapBack returns early while tokensForMarket and tokensForDev are zero",
+  "status": "ok",
+  "found": "contracts/ttt.sol lines 696-700: uint256 totalTokensToSwap = tokensForMarket + tokensForDev; bool success; if (contractBalance == 0 || totalTokensToSwap "
+ },
+ {
+  "id": "takefee",
+  "says": "fees are never taken, so the swap buckets stay zero",
+  "status": "ok",
+  "found": "contracts/ttt.sol lines 808-810: uint256 fee = 0; takeFee = false; if (takeFee) {"
+ },
+ {
+  "id": "total-supply",
+  "says": "the total supply is 1e18 base units",
+  "status": "ok",
+  "found": "1000000000000000000"
+ },
+ {
+  "id": "held",
+  "says": "the contract holds the whole 1e18 supply",
+  "status": "ok",
+  "found": "1000000000000000000"
+ },
+ {
+  "id": "pair-bal",
+  "says": "the Uniswap pair holds no tokens",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "pair-reserves",
+  "says": "the Uniswap pair has no reserves",
+  "status": "ok",
+  "found": "0, 0, 0"
+ },
+ {
+  "id": "receive",
+  "says": "the contract can receive ETH",
+  "status": "ok",
+  "found": "contracts/ttt.sol lines 583-583: receive() external payable {}"
+ },
+ {
+  "id": "no-upgrade",
+  "says": "the runtime code has no upgradeTo selector",
+  "status": "ok",
+  "found": "0x3659cfe6 absent"
+ },
+ {
+  "id": "no-upgrade-call",
+  "says": "the runtime code has no upgradeToAndCall selector",
+  "status": "ok",
+  "found": "0x4f1ef286 absent"
+ }
+]
