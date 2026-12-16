@@ -292,7 +292,27 @@ sources:
   verdict: reported
   rating: LOW
   pattern: PQ-17
-reviews: []
+reviews:
+- who: r-2a87f19d, the row's refuter
+  date: 2026-12-15
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection
+- who: reader-126, the reader who settled the row
+  date: 2026-12-15
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 're-rated: ArtToken is a dormant PQ-17 notice: buy checks an ECDSA signature from the stored admin-role
+    key, which is unset at the block, and the live main account (a 2-of-3 Safe) can set it with transferUniqueRole.
+    The study filed the row LOW; a migration notice is INFORMATIONAL, and the refuter agreed on every part, confirming
+    the role is unset, the Safe can reopen it, and there is no ERC-1271 path. No correction to the draft.'
+- who: "reader-126"
+  date: 2026-12-16
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim holds: buy recovers with ECDSA and requires the stored admin key, which is unset at the block, and the main Safe can set it."
+  claims: "3b5d2689bf06d6869618ead17208d823ad4e2d6dcae7fd3866422f219fa33302"
 related: []
 ---
 
@@ -328,4 +348,4 @@ buy (ArtToken.sol:94-109) calls _requireValidSignature(uniqueRoleAccount(ADMIN_R
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
-- 2026-12-15: reviewed again and rewritten from checks that were re-run.
+- 2026-12-16: reviewed again and rewritten from checks that were re-run.

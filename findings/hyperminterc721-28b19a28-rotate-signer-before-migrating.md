@@ -244,7 +244,29 @@ sources:
   verdict: reported
   rating: LOW
   pattern: PQ-17
-reviews: []
+reviews:
+- who: r-28b19a28, the row's refuter
+  date: 2026-12-15
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection
+- who: reader-126, the reader who settled the row
+  date: 2026-12-15
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 're-rated: HyperMintERC721 trusts a stored presale signer for its presale buys, and its owner can replace
+    that key with setCustomerAddresses. The study filed the row LOW; a notice that breaks only when that key holder
+    moves its own account to real code is INFORMATIONAL under PQ-17, and the refuter agreed on every part. The buying
+    path is dormant at the block (buying off, supply reached) but the owner is a live account with a setter that
+    reopens the sale, so the card states the dormancy rather than calling it closed. The recovered key is the presale
+    address rather than the owner key the old note named. No correction to the draft.'
+- who: "reader-126"
+  date: 2026-12-16
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim holds: buyPresale recovers the signature with ECDSA and compares it with the stored presale signer, the owner replaces it, and buying is off at the block."
+  claims: "758017279555339d18889a033cdb7f1660828f3df537e91d6aabd21623e1554d"
 related: []
 ---
 
@@ -278,4 +300,4 @@ buyPresale (HyperMintERC721.sol lines 170-176) requires allowBuy, block.timestam
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
-- 2026-12-15: reviewed again and rewritten from checks that were re-run.
+- 2026-12-16: reviewed again and rewritten from checks that were re-run.

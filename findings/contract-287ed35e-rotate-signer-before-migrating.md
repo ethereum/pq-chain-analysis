@@ -274,7 +274,30 @@ sources:
   verdict: reported
   rating: LOW
   pattern: PQ-17
-reviews: []
+reviews:
+- who: r-287ed35e-5, the row's refuter
+  date: 2026-12-15
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection
+- who: reader-126, the reader who settled the row
+  date: 2026-12-15
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 're-rated: This implementation is a dormant PQ-17 notice: its signer mapping is checked with ECDSA and replaced
+    by an owner-or-admin setter, its database is unset at the block, and its live owner 0x570ae8d640c882f1320e5cade5bc8b6224188aef
+    can set the database and a signer and reopen the path. The study filed the row LOW; a migration notice is INFORMATIONAL.
+    Refuters split on whether an implementation never used alone is not affected, so a fresh refuter was asked to
+    settle it and found the owner path live here, which makes it a dormant notice rather than a locked unused implementation.
+    The proxy 0xab6af9a773f9cba6b15db625ac51daa2f1a894e7 has its own row. The code is unverified, so the card stays
+    a candidate.'
+- who: "reader-126"
+  date: 2026-12-16
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim holds on the bytecode: registerUser recovers with ecrecover and checks the signer mapping, the live owner can set the database and replace a signer, and the path is dormant."
+  claims: "6aae9e8b9b007dcb44f7789fb6f5f7909b7fbc6d50f45dc5b2a636e448119287"
 related: []
 ---
 
@@ -307,4 +330,4 @@ The code is unverified; this is read from the runtime bytecode (disassembled) an
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
-- 2026-12-15: reviewed again and rewritten from checks that were re-run.
+- 2026-12-16: reviewed again and rewritten from checks that were re-run.

@@ -265,7 +265,29 @@ sources:
   verdict: reported
   rating: LOW
   pattern: PQ-17
-reviews: []
+reviews:
+- who: r-29457895-2, the row's refuter
+  date: 2026-12-15
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection
+- who: reader-126, the reader who settled the row
+  date: 2026-12-15
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 're-rated: AlbaCodeStore is a dormant PQ-17 notice: its upload signers are empty at the block, but anyone
+    can call initialize and become manager, and changeSigners then sets the signer keys a signature must recover
+    to. The study filed the row LOW; a migration notice is INFORMATIONAL. The refuter agreed on every part, confirming
+    the implementation is uninitialized while the EIP-1967 proxy 0xa596abad907afd1424c83bfb4475e9aa4bce3d24 is initialized
+    and is the address in use with its own row. The card states the dormancy and names the proxy. No correction
+    to the draft.'
+- who: "reader-126"
+  date: 2026-12-16
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim holds: uploads check ECDSA against the upload signer set, the initializer is open so the path is dormant, and changeSigners replaces the signers."
+  claims: "92475d3b29f2903d8b8d49271f0bad860c050fb3c7c6f93312ab839362cf4b6a"
 related: []
 ---
 
@@ -296,4 +318,4 @@ AlbaCodeStore inherits AccessControlEnumerable and Initializable. Storage layout
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
-- 2026-12-15: reviewed again and rewritten from checks that were re-run.
+- 2026-12-16: reviewed again and rewritten from checks that were re-run.
