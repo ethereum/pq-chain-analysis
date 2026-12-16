@@ -1,0 +1,62 @@
+[
+ {
+  "id": "lock",
+  "says": "Initializable's version at the implementation is 255 (0xff) and nothing else is set in the slot: the initializers are disabled",
+  "status": "ok",
+  "found": "0x00000000000000000000000000000000000000000000000000000000000000ff"
+ },
+ {
+  "id": "src-initializer",
+  "says": "the initializer modifier reverts unless the version is below 1 (or the address holds no code), so a disabled implementation with code can never be set up",
+  "status": "ok",
+  "found": "node_modules/@openzeppelin/contracts-upgradeable/proxy/utils/Initializable.sol lines 84-88: modifier initializer() { bool isTopLevelCall = !_initializing; require( (isTopLevelCall && _initialized < 1) || (!Addres"
+ },
+ {
+  "id": "src-disable",
+  "says": "_disableInitializers is the internal writer that set the version to 255; no external path writes slot 0",
+  "status": "ok",
+  "found": "node_modules/@openzeppelin/contracts-upgradeable/proxy/utils/Initializable.sol lines 145-148: function _disableInitializers() internal virtual { require(!_initializing, \"Initializable: contract is initializing\"); i"
+ },
+ {
+  "id": "no-supply",
+  "says": "no token exists at the implementation address",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "no-owner",
+  "says": "no owner is set at the implementation address",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000"
+ },
+ {
+  "id": "no-eth",
+  "says": "no ETH is held at the implementation address",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "proxy-slot",
+  "says": "the proxy's EIP-1967 implementation slot names this address: it runs this code with its own state",
+  "status": "ok",
+  "found": "0x0000000000000000000000009a44a846dfe98b78ac1fd4060acea09079df743d"
+ },
+ {
+  "id": "role-unset",
+  "says": "no DEFAULT_ADMIN_ROLE is granted at the implementation, so the upgrade path's _authorizeUpgrade cannot pass here",
+  "status": "ok",
+  "found": "False"
+ },
+ {
+  "id": "src-onlyproxy",
+  "says": "upgradeTo/upgradeToAndCall revert when called at the implementation itself, so the code's single delegatecall (the upgrade path) is unreachable here",
+  "status": "ok",
+  "found": "node_modules/@openzeppelin/contracts-upgradeable/proxy/utils/UUPSUpgradeable.sol lines 38-41: modifier onlyProxy() { require(address(this) != __self, \"Function must be called through delegatecall\"); require(_getImp"
+ },
+ {
+  "id": "src-upgrade",
+  "says": "the upgrade authority is the admin role, which is granted only in the disabled initialize",
+  "status": "ok",
+  "found": "contracts/oft/v2/ListaOFTv2.sol lines 199-199: function _authorizeUpgrade(address newImplementation) internal override onlyRole(DEFAULT_ADMIN_ROLE) {}"
+ }
+]

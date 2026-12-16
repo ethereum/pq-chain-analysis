@@ -1,0 +1,68 @@
+[
+ {
+  "id": "impl",
+  "says": "the proxy's EIP-1967 implementation slot names 0x213062749d906f7a15156399f8dee230c28ea39a, the code the card quotes",
+  "status": "ok",
+  "found": "0x000000000000000000000000213062749d906f7a15156399f8dee230c28ea39a"
+ },
+ {
+  "id": "permit",
+  "says": "permit approves only when the owner equals the ECDSA-recovered address",
+  "status": "ok",
+  "found": "contracts/stakedToken/virtual-aave/VirtualAAVEStakedToken.sol lines 349-349: require(owner == ecrecover(digest, v, r, s), \"INVALID_SIGNATURE\");"
+ },
+ {
+  "id": "delegate-sig",
+  "says": "delegateBySig recovers the signatory by ecrecover (line 458) and delegates for it",
+  "status": "ok",
+  "found": "contracts/stakedToken/virtual-aave/VirtualAAVEStakedToken.sol lines 456-461: address signatory = ecrecover(digest, v, r, s); require(signatory != address(0), \"INVALID_SIGNATURE\"); require(nonce == "
+ },
+ {
+  "id": "approve",
+  "says": "approve sets the caller's allowance with no signature",
+  "status": "ok",
+  "found": "@aave/aave-token/contracts/open-zeppelin/ERC20.sol lines 136-138: function approve(address spender, uint256 amount) public virtual override returns (bool) { _approve(_msgSender(), spende"
+ },
+ {
+  "id": "delegate",
+  "says": "delegate delegates the caller's powers with no signature",
+  "status": "ok",
+  "found": "contracts/stakedToken/virtual-aave/VirtualGovernancePowerDelegationERC20.sol lines 39-42: function delegate(address delegatee) external override { _delegateByType(msg.sender, delegatee, DelegationType.VOTING_PO"
+ },
+ {
+  "id": "no1271",
+  "says": "the implementation has no ERC-1271 isValidSignature",
+  "status": "ok",
+  "found": "0x1626ba7e absent"
+ },
+ {
+  "id": "domain",
+  "says": "the EIP-712 domain is set at the block, so the signed path is live",
+  "status": "ok",
+  "found": "0x341932776686d230f8e31fdc540cd17acce44fd5ef0fe79c37ff0aea1add360b"
+ },
+ {
+  "id": "held",
+  "says": "the proxy holds 256,402,873.046 LYRA (18 decimals)",
+  "status": "ok",
+  "found": "256402873046351527453548266"
+ },
+ {
+  "id": "supply",
+  "says": "the stkLYRA supply equals the LYRA held, one staked position",
+  "status": "ok",
+  "found": "256402873046351527453548266"
+ },
+ {
+  "id": "stake",
+  "says": "staking pulls the staker's LYRA into the proxy: holders' deposits",
+  "status": "ok",
+  "found": "contracts/stakedToken/virtual-aave/VirtualAAVEStakedToken.sol lines 132-132: IERC20(STAKED_TOKEN).safeTransferFrom(msg.sender, address(this), amount);"
+ },
+ {
+  "id": "team",
+  "says": "the verified source names Lyra as the author (project lyra)",
+  "status": "ok",
+  "found": "contracts/stakedToken/LyraSafetyModule.sol lines 13-13: * @author Lyra"
+ }
+]

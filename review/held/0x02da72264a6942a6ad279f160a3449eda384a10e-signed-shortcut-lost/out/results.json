@@ -1,0 +1,50 @@
+[
+ {
+  "id": "permit",
+  "says": "permit recovers the signer with ecrecover",
+  "status": "ok",
+  "found": "lib/openzeppelin-contracts-upgradeable/contracts/token/ERC20/extensions/draft-ERC20PermitUpgradeable.sol lines 71-71: address signer = ECDSAUpgradeable.recover(hash, v, r, s);"
+ },
+ {
+  "id": "signercheck",
+  "says": "permit requires the recovered address to equal the holder argument",
+  "status": "ok",
+  "found": "lib/openzeppelin-contracts-upgradeable/contracts/token/ERC20/extensions/draft-ERC20PermitUpgradeable.sol lines 72-72: require(signer == owner, \"ERC20Permit: invalid signature\");"
+ },
+ {
+  "id": "approve",
+  "says": "approve sets the allowance for the caller, with no signature",
+  "status": "ok",
+  "found": "lib/openzeppelin-contracts-upgradeable/contracts/token/ERC20/ERC20Upgradeable.sol lines 141-142: function approve(address spender, uint256 amount) public virtual override returns (bool) { address owner = _msgSender();"
+ },
+ {
+  "id": "supply",
+  "says": "no token exists at the block",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "mint",
+  "says": "minting is owner-only",
+  "status": "ok",
+  "found": "src/Stablecoin.sol lines 99-99: function mint(uint256 amount) external onlyOwner returns (bool) {"
+ },
+ {
+  "id": "owner",
+  "says": "the owner that can mint and pause",
+  "status": "ok",
+  "found": "0x98a85524370aff7226e541f24702ec05456df2e3"
+ },
+ {
+  "id": "paused",
+  "says": "the token is not paused at the block",
+  "status": "ok",
+  "found": "False"
+ },
+ {
+  "id": "bridge",
+  "says": "the bridge mint and burn sequence is still 0",
+  "status": "ok",
+  "found": "0"
+ }
+]

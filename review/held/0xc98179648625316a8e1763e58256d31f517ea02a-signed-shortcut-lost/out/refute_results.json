@@ -1,0 +1,62 @@
+[
+ {
+  "id": "permit-573",
+  "says": "permit accepts the signature only when ECDSA recovery returns the _owner argument",
+  "status": "ok",
+  "found": "LiquidityGaugeV6.vy lines 573-573: assert ecrecover(digest, _v, _r, _s) == _owner # dev: invalid signature"
+ },
+ {
+  "id": "guards-558",
+  "says": "the only guards before the recovery are a non-zero owner and the deadline",
+  "status": "ok",
+  "found": "LiquidityGaugeV6.vy lines 558-559: assert _owner != empty(address) # dev: invalid owner assert block.timestamp <= _deadline # dev: permit expired"
+ },
+ {
+  "id": "approve-514",
+  "says": "approve sets the caller's own allowance by a direct call with no signature",
+  "status": "ok",
+  "found": "LiquidityGaugeV6.vy lines 514-527: def approve(_spender : address, _value : uint256) -> bool: \"\"\" @notice Approve the passed address to transfer the specif"
+ },
+ {
+  "id": "deposit-430",
+  "says": "deposit pulls the depositor's own LP tokens into the gauge",
+  "status": "ok",
+  "found": "LiquidityGaugeV6.vy lines 430-430: ERC20(self.lp_token).transferFrom(msg.sender, self, _value)"
+ },
+ {
+  "id": "no-1271-sel",
+  "says": "the ERC-1271 selector is not in the runtime code, so no second signature path exists",
+  "status": "ok",
+  "found": "0x1626ba7e absent"
+ },
+ {
+  "id": "gas-remaining",
+  "says": "the recovery is a STATICCALL to address 1 with GAS (all remaining gas) as its gas argument, not a fixed amount",
+  "status": "ok",
+  "found": "present in 10,725 bytes"
+ },
+ {
+  "id": "lp-token",
+  "says": "the gauge's own lp_token storage is initialised to the ynRWAx/USD pool's LP token",
+  "status": "ok",
+  "found": "0xf05bc5c38a8f5e3d98c72f11bc59e713f8a32228"
+ },
+ {
+  "id": "lp-bal",
+  "says": "the gauge holds 41,021.818771469182044976 of its pool's LP token at the block",
+  "status": "ok",
+  "found": "41021818771469182044976"
+ },
+ {
+  "id": "not-killed",
+  "says": "the gauge is not killed at the block, so the permit path is open",
+  "status": "ok",
+  "found": "False"
+ },
+ {
+  "id": "version-run",
+  "says": "the code that runs reports the verified source's version",
+  "status": "ok",
+  "found": "v6.1.0"
+ }
+]

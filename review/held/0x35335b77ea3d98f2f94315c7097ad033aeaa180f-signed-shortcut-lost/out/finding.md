@@ -1,0 +1,296 @@
+---
+id: registrationsipa-35335b77-fixed-signer
+format: 2
+title: zkMoney payment clone recovery stops once the key's account takes real code
+status: confirmed
+severity: INFORMATIONAL
+justification: 'A migration notice: nothing breaks until the recovery account itself takes real code; the key has
+  no replacement here.'
+category: migration-notice
+pattern: PQ-17
+study: eip-8151-impact
+as_of: 2026-11-18
+block: 26438999
+contract:
+  address: '0x35335b77ea3d98f2f94315c7097ad033aeaa180f'
+  name: RegistrationSIPA
+  project: zkmoney
+  code: verified
+  code_url: https://etherscan.io/address/0x777a3f233aeb11658ee75605baa8831a4c84b5ea#code
+  proxy_of: '0x777a3f233aeb11658ee75605baa8831a4c84b5ea'
+  copies: 13
+  family: a59945cae4d9073c2486b1b4214399aa
+  upgradeable: 'no'
+value:
+  usd: 0
+  basis: held
+activity:
+  txs_90d: 1
+impact: funds-locked
+action: Tell users to recover any later deposit by signature before the recovery account takes real code; a delegation
+  keeps working.
+evidence_level: source
+checks:
+- id: code-clone
+  code: '0x35335b77ea3d98f2f94315c7097ad033aeaa180f'
+  is: contract
+  bytes: 173
+  says: the address is a deployed clone whose code delegates every call to the implementation it names
+  for:
+  - what
+- id: clone-impl
+  bytecode: '0x35335b77ea3d98f2f94315c7097ad033aeaa180f'
+  has: 777a3f233aeb11658ee75605baa8831a4c84b5ea
+  says: the clone's code carries the implementation address as its one constant
+  for:
+  - proxy_of
+  - upgradeable
+- id: factory-read
+  call: '0x54a4c129dff1f060218252c0edfd40e50baf53e5'
+  fn: cloneImplementation(address)(address)
+  args:
+  - '0x35335b77ea3d98f2f94315c7097ad033aeaa180f'
+  is: '0x777a3f233aeb11658ee75605baa8831a4c84b5ea'
+  says: the team's factory reads the clone's constant back as the implementation address
+  for:
+  - proxy_of
+- id: impl-name
+  source: '0x777a3f233aeb11658ee75605baa8831a4c84b5ea'
+  file: RegistrationSIPA.sol
+  line: 41
+  has: contract RegistrationSIPA is SIPABase {
+  says: the implementation's verified source names the contract RegistrationSIPA
+  for:
+  - name
+- id: aztec-src
+  source: '0x777a3f233aeb11658ee75605baa8831a4c84b5ea'
+  file: SIPABase.sol
+  line: 14
+  has: into the Aztec L2
+  says: the verified source names the Aztec L2 the clone sweeps into
+  for:
+  - project
+- id: team-repo
+  ref: https://github.com/aztec-labs-eng/zkmoney/blob/c46c3413aad4315f1569b60488561371fc3c9869/packages/l1-contracts/solidity/src/periphery/RegistrationSIPA.sol
+  says: the team's own zkMoney repository holds the registration payment-address code
+  for:
+  - project
+- id: holder-ref
+  ref: https://github.com/aztec-labs-eng/zkmoney/blob/c46c3413aad4315f1569b60488561371fc3c9869/packages/front-core/src/engine/registration/registrationDepositSeed.ts
+  says: the team's wallet code sets a registration clone's recovery address from the payer's own legacy account
+  for:
+  - action
+- id: args-struct
+  source: '0x777a3f233aeb11658ee75605baa8831a4c84b5ea'
+  file: SIPABase.sol
+  lines:
+  - 51
+  - 56
+  has: address recoveryAddress;
+  says: the per-clone args baked into the clone's bytecode carry the recovery key
+  for:
+  - justification
+- id: args-read
+  source: '0x777a3f233aeb11658ee75605baa8831a4c84b5ea'
+  file: SIPABase.sol
+  lines:
+  - 213
+  - 218
+  has: Clones.fetchCloneArgs(address(this))
+  says: the key is decoded from the clone's own immutable args, so no function can replace it
+  for:
+  - evidence-1
+  - justification
+  - upgradeable
+  - what
+- id: recov-addr
+  call: '0x35335b77ea3d98f2f94315c7097ad033aeaa180f'
+  fn: recoveryAddress()(address)
+  is: '0x2e58b220c73704ca188675ab36ca1d1d0be0a1b1'
+  says: this clone's recovery key at the block
+  for:
+  - justification
+  - what
+- id: key-code
+  code: '0x2e58b220c73704ca188675ab36ca1d1d0be0a1b1'
+  is: empty
+  says: the recovery key's account holds no code at the block
+  for:
+  - what
+- id: key-nonce
+  nonce: '0x2e58b220c73704ca188675ab36ca1d1d0be0a1b1'
+  is: 0
+  says: the recovery key's account has never sent a transaction, so it is presumed live
+  for:
+  - what
+- id: recover-erc20
+  source: '0x777a3f233aeb11658ee75605baa8831a4c84b5ea'
+  file: SIPABase.sol
+  lines:
+  - 192
+  - 195
+  has: safeTransfer(target, balance)
+  says: the ERC-20 recovery needs a signature recovering the fixed key, then sends the whole balance to the signed
+    target
+  for:
+  - action
+  - evidence-1
+  - what
+- id: recover-eth
+  source: '0x777a3f233aeb11658ee75605baa8831a4c84b5ea'
+  file: SIPABase.sol
+  lines:
+  - 206
+  - 209
+  has: 'target.call{value: balance}'
+  says: the ETH recovery needs the same signature over the fixed key, then sends the whole ETH balance to the signed
+    target
+  for:
+  - evidence-1
+  - what
+- id: sweep-once
+  source: '0x777a3f233aeb11658ee75605baa8831a4c84b5ea'
+  file: SIPABase.sol
+  lines:
+  - 134
+  - 138
+  has: require(!swept
+  says: a non-resweepable clone accepts one sweep and then blocks every further sweep
+  for:
+  - what
+- id: swept-true
+  call: '0x35335b77ea3d98f2f94315c7097ad033aeaa180f'
+  fn: swept()(bool)
+  is: true
+  says: this clone's one sweep has already run at the block
+  for:
+  - what
+- id: resweep-false
+  call: '0x35335b77ea3d98f2f94315c7097ad033aeaa180f'
+  fn: resweepable()(bool)
+  is: false
+  says: this clone is not resweepable
+  for:
+  - what
+- id: deposit-pool
+  call: '0x35335b77ea3d98f2f94315c7097ad033aeaa180f'
+  fn: depositPool()(address)
+  is: '0xef794ef19bb7b19b86e904941e2683ce1188feb8'
+  says: the deposit pool this clone's sweeps settle into
+  for:
+  - what
+- id: allowance-zero
+  call: '0x6b175474e89094c44da98b954eedeac495271d0f'
+  fn: allowance(address,address)(uint256)
+  args:
+  - '0x35335b77ea3d98f2f94315c7097ad033aeaa180f'
+  - '0xef794ef19bb7b19b86e904941e2683ce1188feb8'
+  is: 0
+  says: the clone's token allowance to the deposit pool is spent
+  for:
+  - what
+- id: eth-zero
+  call: '0xca11bde05977b3631167028862be2a173976ca11'
+  fn: getEthBalance(address)(uint256)
+  args:
+  - '0x35335b77ea3d98f2f94315c7097ad033aeaa180f'
+  is: 0
+  says: the address's ETH balance at the block
+  for:
+  - what
+- id: dai-zero
+  call: '0x6b175474e89094c44da98b954eedeac495271d0f'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0x35335b77ea3d98f2f94315c7097ad033aeaa180f'
+  is: 0
+  says: the address's DAI balance at the block
+  for:
+  - what
+- id: funding-log
+  logs: '0x6b175474e89094c44da98b954eedeac495271d0f'
+  topic: '0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef'
+  topics:
+  - '0x00000000000000000000000045e6cfe2a96c74228c2bda854d1e90917831ed64'
+  - '0x00000000000000000000000035335b77ea3d98f2f94315c7097ad033aeaa180f'
+  from: 25946356
+  to: 25946356
+  count: 1
+  has: d02ab486cedc0000
+  says: the payer sent the address 15 DAI in one transfer
+  for:
+  - evidence-2
+  - what
+- id: sweep-pool-log
+  logs: '0x6b175474e89094c44da98b954eedeac495271d0f'
+  topic: '0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef'
+  topics:
+  - '0x00000000000000000000000035335b77ea3d98f2f94315c7097ad033aeaa180f'
+  - '0x000000000000000000000000ef794ef19bb7b19b86e904941e2683ce1188feb8'
+  from: 25946385
+  to: 25946385
+  count: 1
+  has: 91b77e5e5d9a0000
+  says: the sweep sent the remaining 10.5 DAI to the deposit pool
+  for:
+  - evidence-2
+  - what
+- id: sweep-fee-log
+  logs: '0x6b175474e89094c44da98b954eedeac495271d0f'
+  topic: '0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef'
+  topics:
+  - '0x00000000000000000000000035335b77ea3d98f2f94315c7097ad033aeaa180f'
+  - '0x000000000000000000000000078987244486ff338f74db48530afbd3aba60fd5'
+  from: 25946385
+  to: 25946385
+  count: 1
+  has: 3e73362871420000
+  says: the sweep paid a 4.5 DAI fee to the committed beneficiary
+  for:
+  - evidence-2
+  - what
+- id: sweep-tx
+  tx: '0xdfbb5b97046691ff8bc8735b37594795744ab07a7cf6a36a368ee57e5859e3df'
+  ok: true
+  says: the relayer's transaction deployed the clone and swept it, and succeeded
+  for:
+  - evidence-2
+  - what
+sources:
+- study: eip-8151-impact
+  who: Claude (families read, judged from bytecode or placed by measured rules)
+  date: 2026-11-19
+  by: ai-assisted
+  verdict: reported
+reviews: []
+related: []
+---
+
+## What happens
+
+A zkMoney payment clone: a payer funded it with 15 DAI, a relayer swept it into the deposit pool; its one sweep is spent. Only the recovery key's signature can move tokens sent to it later; if that account takes real code, the signature fails and they are stuck; a delegation still works.
+
+## Evidence
+
+- [recoverERC20 and recoverETH](https://etherscan.io/address/0x777a3f233aeb11658ee75605baa8831a4c84b5ea#code) send the whole balance to the signed target, recovering the clone's fixed key.
+- [The relayer swept the 15 DAI here](https://etherscan.io/tx/0xdfbb5b97046691ff8bc8735b37594795744ab07a7cf6a36a368ee57e5859e3df): 10.5 to the pool, 4.5 to the beneficiary.
+
+## Reviewer notes
+
+### Mechanism
+
+This address is an EIP-1167 clone whose 173-byte code carries one constant, the implementation 0x777a3f23 (RegistrationSIPA, verified on Sourcify), and delegates every call to it. The clone's appended immutable args hold (intentHash, recoveryAddress, rollupVersion, resweepable); _args() decodes them from the clone's own code (SIPABase.sol lines 213-218), so the recovery key is fixed at deployment and no function can set another. sweep (lines 131-143) is permissionless: it checks the pool's rollup version, requires !swept and sets it for a non-resweepable clone, requires keccak256(intentData) == the committed intentHash, then _route pays routing.fee to the fee recipient and bridges the rest through the pinned DEPOSIT_POOL. The signed paths are recoverERC20 (lines 184-196) and recoverETH (lines 199-211): anyone calls them with an EIP-191-prefixed signature over keccak256(address(this), chainid, target, token, nonce) (ETH: without token); ECDSA.recover must equal args.recoveryAddress, the nonce burns in usedNonces, and the whole balance then goes to target. No other function moves funds, there is no ERC-1271 branch and no caller check, so under EIP-8151 an account that takes real code (not a 7702 delegation) recovers to nothing and both exits revert. At the block the clone had been funded 15 DAI and swept once (swept true, resweepable false, allowance to the pool 0), holding 0 ETH and 0 DAI; its recovery key 0x2e58b220 has no code and a zero transaction count.
+
+### Checks
+
+- Header facts: this address alone, at block 26,438,999; 13 addresses run this code.
+- Ruled out: An ERC-1271 path for a recovery account with code: the verified source has none; both recovery functions compare ECDSA.recover with the fixed key directly.
+- Ruled out: The row's claimed root issue (a signed shortcut beside a direct call) does not fit: no function acts on the caller, and the recovery act has no direct-call path; the code compares the recovered address with a key fixed in the clone's args, which is the fixed-signer notice (PQ-17).
+- Ruled out: Another exit for later deposits: the sweep is spent (swept true, resweepable false), the DAI allowance to the deposit pool is 0, and the verified source gives the base no other fund-moving function.
+- Ruled out: Thirteen addresses run this implementation as clones; this card is this address alone. The other twelve carry their own args, keys and state and are the reader's rows.
+- Ruled out: A token event shows 4.5 of a token this address never received leaving it in a transaction that did not call it; that token's balanceOf reverts, so the card states only the ETH and DAI balances it can read.
+
+### History
+
+- 2026-11-19: reported by study eip-8151-impact.
+- 2026-12-15: reviewed again and rewritten from checks that were re-run.

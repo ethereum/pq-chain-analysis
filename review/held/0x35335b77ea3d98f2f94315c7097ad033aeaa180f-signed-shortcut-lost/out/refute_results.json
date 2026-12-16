@@ -1,0 +1,128 @@
+[
+ {
+  "id": "clone-code",
+  "says": "the address is a 173-byte clone, the code the card describes",
+  "status": "ok",
+  "found": "contract, 173 bytes"
+ },
+ {
+  "id": "clone-impl-const",
+  "says": "the clone's code carries the implementation 0x777a3f23 as its one constant",
+  "status": "ok",
+  "found": "present in 173 bytes"
+ },
+ {
+  "id": "clone-before-sweep",
+  "says": "the clone did not exist the block before the deploy-and-sweep transaction",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "recov-key-at-block",
+  "says": "the recovery key both recover functions check",
+  "status": "ok",
+  "found": "0x2e58b220c73704ca188675ab36ca1d1d0be0a1b1"
+ },
+ {
+  "id": "key-code-now",
+  "says": "the recovery key's account has no code at the block",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "key-nonce-now",
+  "says": "the recovery key's account has never sent a transaction",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "recover-erc20-src",
+  "says": "the ERC-20 recovery requires ecrecover against the fixed clone arg",
+  "status": "ok",
+  "found": "src/periphery/SIPABase.sol lines 192-195: require(ECDSA.recover(digest, signature) == _args().recoveryAddress, Errors.SIPA__InvalidSignature()); usedNonces[nonce]"
+ },
+ {
+  "id": "recover-eth-src",
+  "says": "the ETH recovery requires the same ecrecover against the fixed clone arg",
+  "status": "ok",
+  "found": "src/periphery/SIPABase.sol lines 206-209: require(ECDSA.recover(digest, signature) == _args().recoveryAddress, Errors.SIPA__InvalidSignature()); usedNonces[nonce]"
+ },
+ {
+  "id": "args-immutable-src",
+  "says": "the recovery address is decoded from the clone's bytecode args, so no function can replace it",
+  "status": "ok",
+  "found": "src/periphery/SIPABase.sol lines 215-218: function _args() internal view returns (Args memory) { require(address(this) != IMPLEMENTATION, Errors.SIPA__NotClone())"
+ },
+ {
+  "id": "swept-now",
+  "says": "the clone's single sweep is already spent at the block",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "resweep-now",
+  "says": "the clone is not resweepable, so the spent-sweep gate is permanent",
+  "status": "ok",
+  "found": "False"
+ },
+ {
+  "id": "allowance-now",
+  "says": "the clone's DAI allowance to the deposit pool is spent, so the pool cannot pull from it",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "eth-balance-now",
+  "says": "the clone holds no ETH at the block",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "dai-balance-now",
+  "says": "the clone holds no DAI at the block",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "usdc-balance-now",
+  "says": "the clone holds no USDC at the block",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "weth-balance-now",
+  "says": "the clone holds no WETH at the block",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "no-1271-code",
+  "says": "the implementation's code has no ERC-1271 isValidSignature selector",
+  "status": "ok",
+  "found": "absent in 5,309 bytes"
+ },
+ {
+  "id": "funding-log2",
+  "says": "the payer sent the clone 15 DAI in one transfer",
+  "status": "ok",
+  "found": "1 logs in blocks 25,946,356 to 25,946,356, the last in block 25,946,356"
+ },
+ {
+  "id": "sweep-pool-log2",
+  "says": "the sweep sent 10.5 DAI to the deposit pool",
+  "status": "ok",
+  "found": "1 logs in blocks 25,946,385 to 25,946,385, the last in block 25,946,385"
+ },
+ {
+  "id": "sweep-fee-log2",
+  "says": "the sweep paid a 4.5 DAI fee to the committed beneficiary",
+  "status": "ok",
+  "found": "1 logs in blocks 25,946,385 to 25,946,385, the last in block 25,946,385"
+ },
+ {
+  "id": "sweep-tx2",
+  "says": "the relayer's deploy-and-sweep transaction succeeded",
+  "status": "ok",
+  "found": "block 25,946,385, to 0xca11bde05977b3631167028862be2a173976ca11, succeeded"
+ }
+]

@@ -1,0 +1,239 @@
+{
+ "cold_read": {
+  "what_is_wrong": "The ERC-20 token at 0xdba9c3de0d41a4247d74ca17b1a098366fcd9314 (name and symbol 'test') lets a holder grant an allowance by an ECDSA-signed ERC-2612 permit or by calling approve directly. The permit path recovers the signer and requires it to equal the holder named in the call, so once EIP-8151 makes ecrecover return empty output for a recovered account with real code, permit stops working for any holder whose account takes code.",
+  "how_bad": "INFORMATIONAL, a migration notice: a signed convenience dies, nothing is taken or locked; the direct approve still works, and a 7702 delegation keeps permit working.",
+  "whose_money": "No funds at the address ($0, no ETH, no tokens); what is at stake is holders' own ability to use the signed path, nobody else's money moves.",
+  "what_can_the_team_do": "Tell holders that permit stops once their account takes real code and that a direct approve call keeps working; nothing in the contract must change for the notice to hold."
+ },
+ "parts": [
+  {
+   "part": "what-1",
+   "holds": true,
+   "why": "Both paths verified by execution at block 26,438,999: a correctly signed permit whose holder is the owner argument succeeded from a third-party caller (author's permit-exec), and approve returned true without any signature (author's approve-exec); the code holds the standard ERC-2612 typehash, the 0xd505accf and 0x095ea7b3 selectors, and the 13,810-byte runtime code is at this address.",
+   "checks": [
+    "code-here"
+   ]
+  },
+  {
+   "part": "what-2",
+   "holds": true,
+   "why": "The check is strict recovery to the holder named in the call: a valid-format signature recovering elsewhere reverts 0x4b800e46(recovered, holder) (author's permit-signer), and an empty recovery - what ecrecover returns post-fork when the recovered account has real code - reverts 0xf645eedf ECDSAInvalidSignature() with no other path tried (permit-empty-recovery). With code at the holder the same permit still succeeds today (author's permit-code-owner), so no codesize branch diverts coded holders. The study pins that a 7702 delegation indicator still recovers (studies/eip-8151-impact/README.md, Setup), so the 7702 clause matches. The direct approve returns true even with real code at the caller (approve-coded-caller).",
+   "checks": [
+    "permit-empty-recovery",
+    "approve-coded-caller",
+    "no-1271"
+   ]
+  },
+  {
+   "part": "evidence-1",
+   "holds": true,
+   "why": "permit-signer shows the revert naming the recovered address and the holder argument, ecrecover-allgas shows the staticcall to precompile 0x01 with all gas in this address's code, and permit-exec shows the signed holder is the owner argument rather than the caller.",
+   "checks": [
+    "ecrecover-allgas"
+   ]
+  },
+  {
+   "part": "evidence-2",
+   "holds": true,
+   "why": "approve-exec succeeded from an unrelated caller with no signature, and approve-coded-caller shows it still returns true with real code placed at the caller's account.",
+   "checks": [
+    "approve-coded-caller"
+   ]
+  },
+  {
+   "part": "title",
+   "holds": true,
+   "why": "67 characters, no addresses or pattern codes; name-fn read name() = 'test' at the pinned block, and holders whose accounts take code lose exactly the permit path while approve stays.",
+   "checks": []
+  },
+  {
+   "part": "justification",
+   "holds": true,
+   "why": "Matches the mechanism: only the signed way is lost, only by the holder's own migration, and the direct call remains (approve-coded-caller).",
+   "checks": [
+    "approve-coded-caller"
+   ]
+  },
+  {
+   "part": "severity",
+   "holds": true,
+   "why": "PQ-19's category is migration-notice and the rubric fixes INFORMATIONAL for notices: it breaks only if a holder moves its own account to code, and nothing is taken or locked (approve-coded-caller shows the direct path open).",
+   "checks": []
+  },
+  {
+   "part": "pattern",
+   "holds": true,
+   "why": "patterns.md PQ-19 detection is 'a function whose recovered address must equal a named user, next to a direct function for the same act': permit-signer shows the comparison against the holder argument (not address(this), so not PQ-20), and approve stands beside it.",
+   "checks": []
+  },
+  {
+   "part": "action",
+   "holds": true,
+   "why": "For a notice the step is to inform, and the direct path it points holders to is verified, including with code at the caller (approve-coded-caller).",
+   "checks": [
+    "approve-coded-caller"
+   ]
+  },
+  {
+   "part": "whose",
+   "holds": true,
+   "why": "value.usd is 0 and the dossier read eth 0.0 and tokens_held 0 at the block, so whose may stay empty (AGENTS.md, 'value.whose'); the card claims $0 for this address only and does not spread the row's value across the family's 2 copies.",
+   "checks": []
+  },
+  {
+   "part": "facts",
+   "holds": true,
+   "why": "The author's stated fact name = 'test' is backed by the name-fn call check at the pinned block; the scaffold's own name field is empty because the code is unverified (dossier verified: false).",
+   "checks": []
+  },
+  {
+   "part": "evidence_level",
+   "holds": true,
+   "why": "dossier verified: false, no source or decompilation in the dossier, so bytecode with the Etherscan code page is the correct level.",
+   "checks": []
+  }
+ ],
+ "attempts": {
+  "erc1271": {
+   "result": "tried-holds",
+   "note": "No ERC-1271 selector in any form in the 13,810-byte code (plain, PUSH4-shifted and legacy all absent; no-1271). Behaviorally there is no second path: a valid-format signature recovering elsewhere reverts 0x4b800e46(recovered, holder) (author's permit-signer), an empty recovery reverts 0xf645eedf ECDSAInvalidSignature() and stops (permit-empty-recovery), and with code at the holder the same permit still succeeds today through plain ECDSA recovery (author's permit-code-owner), which rules out a code-size branch asking the coded signer another way.",
+   "checks": [
+    "no-1271",
+    "permit-empty-recovery"
+   ]
+  },
+  "unused-implementation": {
+   "result": "does-not-apply",
+   "note": "dossier: proxy_of null, implementation_of null, scan.proxy null; the address is used on its own (9 transactions in 90 days, last block 26,307,695) and is the token itself, not implementation code behind anything."
+  },
+  "key-state": {
+   "result": "does-not-apply",
+   "note": "the card names no key; the only signer permit consults is the holder argument, which a signature must recover to (author's permit-signer); no owner or admin key sits on the card's path."
+  },
+  "setter": {
+   "result": "does-not-apply",
+   "note": "the card names no replace, upgrade or exit function; its action is to inform holders, and the direct approve it points to is verified, with code at the caller too (approve-coded-caller)."
+  },
+  "path-closed": {
+   "result": "does-not-apply",
+   "note": "the signed path is live: a correctly signed permit succeeds at the pinned block (author's permit-exec); it breaks only when a holder's own account takes code."
+  },
+  "direct-path": {
+   "result": "tried-holds",
+   "note": "the card says a direct approve exists and keeps working: approve returned true without any signature (author's approve-exec) and still returns true with real code placed at the caller's account (approve-coded-caller), so no code-size or tx-origin guard on the caller breaks the direct path after migration.",
+   "checks": [
+    "approve-coded-caller"
+   ]
+  },
+  "rechecked-later": {
+   "result": "does-not-apply",
+   "note": "permit is checked and consumed in the same transaction that sets the allowance; no party holds a signature whose validity is re-checked on chain later - no voucher, channel or fraud-proof shape here."
+  },
+  "taken-back": {
+   "result": "does-not-apply",
+   "note": "the row is a PQ-19 notice (row.pattern PQ-19, old_sev LOW re-rated to INFORMATIONAL), not a PQ-15 rated signature finding, so this attempt has nothing to apply to."
+  },
+  "wrong-code": {
+   "result": "tried-holds",
+   "note": "all behavioral checks - the author's permit-signer, permit-exec, permit-code-owner and approve-exec, and my permit-empty-recovery and approve-coded-caller - ran against this address at block 26,438,999 and returned what the card says; the address holds 13,810 runtime bytes matching the dossier's code_hash family.",
+   "checks": [
+    "code-here"
+   ]
+  },
+  "value-whose": {
+   "result": "does-not-apply",
+   "note": "dossier facts read at the block: eth 0.0, tokens_held 0, value_usd 0; the card claims $0 for this address and does not count the family's other copy."
+  },
+  "children": {
+   "result": "does-not-apply",
+   "note": "the recovery call (staticcall to precompile 0x01, all gas) is in this address's own code (scan n_ec 1, complete; ecrecover-allgas) and every claim was verified through this address's own entry points; the single delegatecall the scan saw hides no behavior the probes did not exercise end to end."
+  },
+  "gas": {
+   "result": "does-not-apply",
+   "note": "not a gas finding: the card makes no gas claim, scan.ec_gas_const is null, and the recovery forwards all available gas (ecrecover-allgas), so the higher post-fork price cannot strand it."
+  },
+  "breaks-by-itself": {
+   "result": "tried-holds",
+   "note": "with nobody migrating nothing fails: the only ECDSA path is permit (one ecrecover call site in the code), whose recovered address must equal the holder named in the call (author's permit-signer), so it can only break when the holder's account itself has code; the recovery forwards all gas, and an empty recovery reverts cleanly with ECDSAInvalidSignature() rather than letting any unsigned permit through (permit-empty-recovery).",
+   "checks": [
+    "ecrecover-allgas",
+    "permit-empty-recovery"
+   ]
+  },
+  "recoveries-seen": {
+   "result": "does-not-apply",
+   "note": "this is a finding card (row.src 'finding'), not a removal; the dossier shows no recoveries either (scan.recovered [], window null, no family replays), so nothing contradicts the card."
+  },
+  "unnamed-call": {
+   "result": "does-not-apply",
+   "note": "the scanner named the recovery call: a staticcall to precompile 0x01 is in the code (ecrecover-allgas; scan ec_like_unknown 0, target_unknown 0), and the behavioral probes went through permit end to end, including the delegatecalled segment that produces the 0x4b800e46 mismatch error."
+  },
+  "other-contract": {
+   "result": "does-not-apply",
+   "note": "no other contract checks signatures on this one's behalf: the recovery runs inside this address's own call path (n_ec 1 in this code), and the dossier's dependents list is empty."
+  },
+  "proxies": {
+   "result": "tried-holds",
+   "note": "dossier scan.implementation_of is null: no proxy in the study's table points at this address, so on that alone (REFUTER.md) the attempt holds; the address carries its own 13,810-byte token code and serves its own 9 transactions in 90 days.",
+   "checks": [
+    "code-here"
+   ]
+  },
+  "disproof-read": {
+   "result": "does-not-apply",
+   "note": "no removal or disproof is proposed; there is no disproof read to re-examine."
+  },
+  "reopened": {
+   "result": "does-not-apply",
+   "note": "the card calls nothing closed or unset: it reports a live signed path that breaks at the fork only for holders whose accounts take code; 'Upgradeable: not established' reports an unread header field, not a closure claim."
+  }
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {
+   "id": "code-here",
+   "code": "0xdba9c3de0d41a4247d74ca17b1a098366fcd9314",
+   "is": "contract",
+   "bytes": 13810,
+   "says": "the address holds the 13,810-byte runtime code the card describes"
+  },
+  {
+   "id": "no-1271",
+   "bytecode": "0xdba9c3de0d41a4247d74ca17b1a098366fcd9314",
+   "has": "1626ba7e",
+   "absent": true,
+   "says": "the ERC-1271 isValidSignature selector is not in the code"
+  },
+  {
+   "id": "permit-empty-recovery",
+   "call": "0xdba9c3de0d41a4247d74ca17b1a098366fcd9314",
+   "data": "0xd505accf000000000000000000000000000000000000000000000000000000000000dead000000000000000000000000000000000000000000000000000000000000beef00000000000000000000000000000000000000000000000000000000000003e8000000000000000000000000000000000000000000000000000000174876e7ff000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000001",
+   "reverts_with": "0xf645eedf",
+   "says": "an ecrecover that yields empty output - today via v=0, post-fork for a recovered account with real code - reverts with ECDSAInvalidSignature() and no fallback path is tried"
+  },
+  {
+   "id": "ecrecover-allgas",
+   "bytecode": "0xdba9c3de0d41a4247d74ca17b1a098366fcd9314",
+   "has": "60015afa",
+   "says": "the recovery is a staticcall to the ecrecover precompile (address 0x01) with all gas forwarded: no fixed gas limit can strand it"
+  },
+  {
+   "id": "approve-coded-caller",
+   "call": "0xdba9c3de0d41a4247d74ca17b1a098366fcd9314",
+   "fn": "approve(address,uint256)(bool)",
+   "args": [
+    "0x00000000000000000000000000000000000beef0",
+    1000
+   ],
+   "from": "0x1212121212121212121212121212121212121212",
+   "override": {
+    "0x1212121212121212121212121212121212121212": {
+     "code": "0x60006000fd"
+    }
+   },
+   "is": true,
+   "says": "approve still returns true with real code at the caller's account: the direct path survives the holder taking code"
+  }
+ ]
+}

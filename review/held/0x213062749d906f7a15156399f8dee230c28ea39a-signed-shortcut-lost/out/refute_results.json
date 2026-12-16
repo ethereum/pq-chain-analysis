@@ -1,0 +1,56 @@
+[
+ {
+  "id": "impl-slot",
+  "says": "the live stkLYRA proxy's implementation slot points at this address, so the one contract running this code is the proxy the removal names",
+  "status": "ok",
+  "found": "0x000000000000000000000000213062749d906f7a15156399f8dee230c28ea39a"
+ },
+ {
+  "id": "not-a-proxy",
+  "says": "this address's own implementation slot is empty, so it is not itself a proxy",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "impl-domain-separator",
+  "says": "the one-time initialize has never run on this address itself, since a zero domain separator is its uninitialized value",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "impl-supply",
+  "says": "no stake token exists at this address itself: its own total supply is 0",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "impl-no-eth",
+  "says": "this address holds no ETH",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "proxy-symbol",
+  "says": "the proxy answers stkLYRA by running this code against its own storage, so the copy in use is the proxy",
+  "status": "ok",
+  "found": "stkLYRA"
+ },
+ {
+  "id": "proxy-supply",
+  "says": "the stake, about 256.4 million stkLYRA, lives in the proxy's storage, not at this address",
+  "status": "ok",
+  "found": "256402873046351527453548266"
+ },
+ {
+  "id": "init-only-writer",
+  "says": "the only write of DOMAIN_SEPARATOR sits inside the initializer-guarded initialize, so a zero value proves initialize never ran on this address",
+  "status": "ok",
+  "found": "contracts/stakedToken/virtual-aave/VirtualAAVEStakedToken.sol lines 101-109: function initialize(string calldata name, string calldata symbol, uint8 decimals) external initializer { uint256 chainId"
+ },
+ {
+  "id": "signed-path",
+  "says": "the signed shortcut of the row is real in this code as a pure ECDSA permit, so the PQ-19 shape belongs where users call it, the proxy, as the removal says",
+  "status": "ok",
+  "found": "contracts/stakedToken/virtual-aave/VirtualAAVEStakedToken.sol lines 349-349: require(owner == ecrecover(digest, v, r, s), \"INVALID_SIGNATURE\");"
+ }
+]
