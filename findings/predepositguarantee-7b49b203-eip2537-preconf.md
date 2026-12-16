@@ -2,7 +2,7 @@
 id: predepositguarantee-7b49b203-eip2537-preconf
 format: 2
 title: Lido's PredepositGuarantee gates predeposits on the BLS-era deposit format
-status: candidate
+status: confirmed
 severity: LOW
 justification: 'The predeposit path checks a BLS deposit signature; at the post-quantum fork deposits stop being signed. Lido upgrades.'
 category: breaks-at-activation
@@ -39,7 +39,7 @@ checks:
   line: 274
   has: BLS12_381.verifyDepositMessage(
   says: the predeposit path checks the deposit message's BLS12-381 signature
-  for: [what, evidence-1, justification]
+  for: [what, evidence-1, justification, action]
 - id: avoid-burn
   source: "0x85cbc70d06cfd02d176c7e8474636cf9fca414ea"
   file: PredepositGuarantee.sol
@@ -53,7 +53,7 @@ checks:
   line: 159
   has: DEPOSIT_DOMAIN = BLS12_381.computeDepositDomain(_genesisForkVersion);
   says: the signature domain is the consensus layer's BLS deposit domain
-  for: [what, justification]
+  for: [what, justification, evidence-2]
 - id: beacon-proof
   source: "0x85cbc70d06cfd02d176c7e8474636cf9fca414ea"
   file: PredepositGuarantee.sol
@@ -92,7 +92,13 @@ sources:
   date: 2026-12-16
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25f3a-cd7a, Zhipu (GLM)"
+  date: 2026-12-16
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every claim holds"
+  claims: "cf6db9fd54dc8d5424fccd6ef60a8dda3e3686c0d4e4a0d13ebdba4215cb2065"
 related: []
 ---
 
@@ -121,3 +127,4 @@ Lido's stVaults onboard validators with a guarantee here: the 1-ETH predeposit g
 ### History
 
 - 2026-12-16: scaffolded by tools/new_finding.py at block 26438999; filed as a candidate, LOW (the fork breaks the path; a live upgrade path fixes it).
+- 2026-12-16: confirmed (parithosh:01a25f3a-cd7a, Zhipu (GLM)): every check re-run at block 26438999; pattern (PQ-25: a BLS deposit signature and beacon-record checks, not a committee of its own) and LOW rating re-judged against the breaks-at-activation rubric (the proxy admin is a live Lido app proxy, so an upgrade fixes it; impact stays liveness — the contract holds no ETH at the block).
