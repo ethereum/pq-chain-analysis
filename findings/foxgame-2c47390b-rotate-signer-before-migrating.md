@@ -200,7 +200,28 @@ sources:
   verdict: reported
   rating: LOW
   pattern: PQ-17
-reviews: []
+reviews:
+- who: r-2c47390b, the row's refuter
+  date: 2026-12-16
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection
+- who: reader-126, the reader who settled the row
+  date: 2026-12-16
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 're-rated: FoxGame is a dormant PQ-17 notice: it was never initialized, anyone can initialize it and set
+    a signer, and once set a signer whose account takes real code is refused until the owner replaces it with setSignVerifier.
+    The study filed the row LOW; a migration notice is INFORMATIONAL, and the refuter agreed on every part: the
+    dormant state holds at the block, the only check is ECDSA recovery, and it is a standalone deployment. No correction
+    to the draft.'
+- who: "reader-126"
+  date: 2026-12-16
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim holds: the claim recovers with ECDSA against the stored signer, and the contract was never initialized so anyone can set the owner and signer."
+  claims: "aa4e503357315a61a439af794a3d71e66e19333be476ad98304a8a3d434beb60"
 related: []
 ---
 

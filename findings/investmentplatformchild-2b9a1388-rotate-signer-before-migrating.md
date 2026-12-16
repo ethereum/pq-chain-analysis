@@ -183,7 +183,28 @@ sources:
   verdict: reported
   rating: LOW
   pattern: PQ-17
-reviews: []
+reviews:
+- who: r-2b9a1388, the row's refuter
+  date: 2026-12-16
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection
+- who: reader-126, the reader who settled the row
+  date: 2026-12-16
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 're-rated: This initialized clone trusts a stored signer that its admin replaces with setAssignedSigner,
+    and the stored signer is itself an admin. The study filed the row LOW; a notice that breaks only when that key
+    holder moves its own account to real code is INFORMATIONAL under PQ-17, and the refuter agreed on every part,
+    noting that claim would revert until an admin sets the token while contribute''s signature check is live. No
+    correction to the draft.'
+- who: "reader-126"
+  date: 2026-12-16
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim holds: claim and contribute recover the signer with ECDSA and require the stored address, which is an admin that can call setAssignedSigner."
+  claims: "97faf46dd7db81353a05e0e7d2e0357ad27872af46bb8e159b3b9d001c3758f0"
 related: []
 ---
 

@@ -170,7 +170,28 @@ sources:
   verdict: reported
   rating: LOW
   pattern: PQ-17
-reviews: []
+reviews:
+- who: r-2bf3a72c, the row's refuter
+  date: 2026-12-16
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection
+- who: reader-126, the reader who settled the row
+  date: 2026-12-16
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 're-rated: collectibleds mints only when ecrecover returns the stored owner, which can move ownership to
+    a new key with transferOwnership. The study filed the row LOW; a notice that breaks only when that key holder
+    moves its own account to real code is INFORMATIONAL under PQ-17, and the refuter agreed on every part: one mint
+    path checks the signature, the owner has no code, and there is no ERC-1271 path or fixed gas. No correction
+    to the draft.'
+- who: "reader-126"
+  date: 2026-12-16
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim holds: createCollectible recovers the owner's signature with ECDSA, the owner can transfer ownership, and the owner has no code at the block."
+  claims: "6d77bed5e532d336058b5a751ee6c657e38451e41b2b649cd6aacc8561395491"
 related: []
 ---
 

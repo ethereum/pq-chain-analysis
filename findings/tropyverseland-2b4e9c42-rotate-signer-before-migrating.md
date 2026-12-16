@@ -213,7 +213,28 @@ sources:
   verdict: reported
   rating: LOW
   pattern: PQ-17
-reviews: []
+reviews:
+- who: r-2b4e9c42, the row's refuter
+  date: 2026-12-16
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection
+- who: reader-126, the reader who settled the row
+  date: 2026-12-16
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 're-rated: TropyverseLand''s public mint functions trust a stored signer key that the owner replaces with
+    setSignerAddress. The study filed the row LOW; a notice that breaks only when that key holder moves its own
+    account to real code is INFORMATIONAL under PQ-17, and the refuter agreed on every part: the signer currently
+    holds an EIP-7702 delegation which still recovers, the owner is a live account with no code, and there is no
+    ERC-1271 or direct unsigned path. No correction to the draft.'
+- who: "reader-126"
+  date: 2026-12-16
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim holds: both public mints recover the signer with ECDSA and compare with the stored address, the owner replaces it, and the sale is active with no tokens minted."
+  claims: "b3d8fcb6664e9af5c9c27bc652e15e990c3e23fd6fb2f49e10cc5d038acc0404"
 related: []
 ---
 
