@@ -2,7 +2,7 @@
 id: subscriptionbook-1240e05d-eas-credential-attester
 format: 2
 title: Fund subscriptions trust credentials from forgeable attester keys
-status: candidate
+status: confirmed
 severity: LOW
 justification: A forged attester key issues any investor a credential; one Safe admin decides who the attesters are.
 category: quantum-exposure
@@ -29,8 +29,8 @@ value:
 activity:
   txs_90d:
   last:
-impact:
-action: Plan to issue investor credentials from post-quantum keys, and keep the attester list to accounts you can rotate fast.
+impact: liveness
+action: Plan to issue investor credentials from post-quantum keys; rotating attester keys does not remove this exposure.
 evidence_level: source
 checks:
 - id: credential-gate
@@ -87,19 +87,46 @@ checks:
   is: true
   says: "this account holds the attester role at the block"
   for: [justification, action, notes]
+- id: pipeline-caller
+  source: "0xa1ed4a797ffe04a129f2d9152948c6c85bcedbc6"
+  file: "src/OrderPipeline.sol"
+  lines: [395, 399]
+  has: "_checkCorrectInvestor"
+  says: "the pipeline checks the caller is a wallet of the investor"
+  for: [what]
+- id: upfront
+  source: "0xa1ed4a797ffe04a129f2d9152948c6c85bcedbc6"
+  file: "src/OrderPipeline.sol"
+  lines: [204, 205]
+  has: "_token.safeTransferFrom(_sender, address(this), _amount);"
+  says: "the pipeline takes the settlement token from the order's own sender"
+  for: [what]
+- id: beneficiary
+  source: "0xa1ed4a797ffe04a129f2d9152948c6c85bcedbc6"
+  file: "src/OrderPipeline.sol"
+  lines: [253, 255]
+  has: "revert IOrderPipeline_BeneficiaryIsNotInvestor();"
+  says: "the beneficiary must be a wallet of the same investor"
+  for: [what]
 sources:
 - who: "casparschwa:T-01a26d95-246f-7196-9e3e-daa632da0b73"
   date: 2026-12-16
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "parithosh:01a25f3a-cd7a, Zhipu (GLM)"
+  date: 2026-12-16
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every claim holds"
+  claims: "352745dfe53e230c31a57e9796182caebae349acf3b63f5be50eb9dbc1a0add7"
 related: []
 ---
 
 ## What happens
 
-This book takes subscriptions to a fund only from investors whose credential the investor registry accepts. Credentials come from attester keys, so whoever forges one can subscribe as any investor.
+This book takes subscriptions to a fund only from a wallet of a credentialed investor or their dealer, and the settlement token is paid up front. A forged attester key credentials any investor id, but that only passes the gate: the shares are bought with the subscriber's own money.
 
 ## Evidence
 
@@ -109,7 +136,7 @@ This book takes subscriptions to a fund only from investors whose credential the
 
 ### Mechanism
 
-The subscription path calls investorRegistry.checkCredentialInstrument (SubscriptionBook.sol line 306) for the investor and instrument. The registry's credentials come from the attester role. The role registry's default admin, one Safe, grants and revokes the attester role (getRoleAdmin is the default admin role); three accounts hold it at the block. Rated LOW: one known operator changes who may attest.
+The subscription path calls investorRegistry.checkCredentialInstrument (SubscriptionBook.sol line 306) for the investor and instrument. The order pipeline checks the caller is a wallet of the investor (_checkCorrectInvestor, OrderPipeline.sol line 395) or a dealer for it, requires the beneficiary to be a wallet of the same investor (line 253), and takes the settlement token from the order's own sender up front (line 204). The registry's credentials come from the attester role. The role registry's default admin, one Safe, grants and revokes the attester role (getRoleAdmin is the default admin role); three accounts hold it at the block. Rated LOW: one known operator changes who may attest.
 
 ### Checks
 
@@ -124,8 +151,4 @@ The subscription path calls investorRegistry.checkCredentialInstrument (Subscrip
 ### History
 
 - 2026-12-16: scaffolded by tools/new_finding.py at block 26639000.
-
-### Questions
-
-- impact: what a forged credential lets an investor take or move here; left for the confirmer.
-- Eleven more instances run this code (their EIP-1967 implementation slots name it at the block); they are listed on the task, and which of them are in use is open.
+- 2026-12-16: impact answered and confirmed by parithosh:01a25f3a-cd7a (Zhipu GLM) at block 26639000: a forged credential only passes the gate, since the pipeline checks the caller is a wallet of the investor and takes the subscriber's own money up front; the other same-code instances are to be covered as copies of this card (task #3054).

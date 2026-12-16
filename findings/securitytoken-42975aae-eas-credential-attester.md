@@ -2,7 +2,7 @@
 id: securitytoken-42975aae-eas-credential-attester
 format: 2
 title: Fund share transfers trust credentials from forgeable attester keys
-status: candidate
+status: confirmed
 severity: LOW
 justification: A forged attester key issues any investor a credential; one Safe admin decides who the attesters are.
 category: quantum-exposure
@@ -29,8 +29,8 @@ value:
 activity:
   txs_90d:
   last:
-impact:
-action: Plan to issue investor credentials from post-quantum keys, and keep the attester list to accounts you can rotate fast.
+impact: liveness
+action: Plan to issue investor credentials from post-quantum keys; rotating attester keys does not remove this exposure.
 evidence_level: source
 checks:
 - id: credential-gate
@@ -94,19 +94,52 @@ checks:
   is: true
   says: "this account holds the attester role at the block"
   for: [justification, action, notes]
+- id: registered-only
+  source: "0x83fd2337eda0855b64e7194e2f46203927eb3360"
+  file: "src/tokens/SecurityToken.sol"
+  lines: [212, 213]
+  has: "if (fromInvestorId != bytes32(0))"
+  says: "the credential is checked only for a sender the registry has registered"
+  for: [what]
+- id: own-transfer
+  source: "0x83fd2337eda0855b64e7194e2f46203927eb3360"
+  file: "lib/openzeppelin-contracts-upgradeable/contracts/token/ERC20/ERC20Upgradeable.sol"
+  lines: [123, 126]
+  has: "address owner = _msgSender();"
+  says: "a transfer moves the caller's own balance"
+  for: [what]
+- id: allowance
+  source: "0x83fd2337eda0855b64e7194e2f46203927eb3360"
+  file: "lib/openzeppelin-contracts-upgradeable/contracts/token/ERC20/ERC20Upgradeable.sol"
+  lines: [168, 170]
+  has: "_spendAllowance(from, spender, amount);"
+  says: "transferFrom moves within an allowance the holder gave"
+  for: [what]
+- id: supply
+  call: "0x42975aae7a124257e7fda7f5e8382f51449b784a"
+  fn: "totalSupply()(uint256)"
+  is: "172794086067806287537581"
+  says: "the share supply the credential gate governs"
+  for: [notes]
 sources:
 - who: "casparschwa:T-01a26d95-246f-7196-9e3e-daa632da0b73"
   date: 2026-12-16
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "parithosh:01a25f3a-cd7a, Zhipu (GLM)"
+  date: 2026-12-16
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every claim holds"
+  claims: "3a676c9978258e619843735bedf335d59f2aed97339a261947c26cfc4c5c6ca2"
 related: []
 ---
 
 ## What happens
 
-This fund share token moves shares only between investors whose credentials the investor registry accepts. Credentials come from attester keys, so whoever forges one can let any wallet hold and move shares.
+This fund share token checks, on every transfer, the credentials of the sender and recipient that the investor registry has registered. A forged attester key credentials any investor id, but that only passes the gate: a transfer still needs the holder's own signature or an allowance.
 
 ## Evidence
 
@@ -116,7 +149,7 @@ This fund share token moves shares only between investors whose credentials the 
 
 ### Mechanism
 
-_update (SecurityToken.sol line 176) calls investorRegistry.checkCredentialInstrument for the sender (line 214) and the recipient (line 218) on every transfer. The registry's credentials come from the attester role. The role registry's default admin, one Safe, grants and revokes the attester role (getRoleAdmin is the default admin role); three accounts hold it at the block. Rated LOW: one known operator changes who may attest.
+_update (SecurityToken.sol line 176) calls investorRegistry.checkCredentialInstrument for the sender (line 214) and the recipient (line 218) on every transfer, and skips both checks for a wallet the registry has not registered (lines 212-217). The transfer itself moves the caller's own balance (ERC20Upgradeable.sol line 123) or spends an allowance the holder gave (line 168). The registry's credentials come from the attester role. The role registry's default admin, one Safe, grants and revokes the attester role (getRoleAdmin is the default admin role); three accounts hold it at the block. Rated LOW: one known operator changes who may attest.
 
 ### Checks
 
@@ -127,12 +160,9 @@ _update (SecurityToken.sol line 176) calls investorRegistry.checkCredentialInstr
 - Sourcify/Blockscout/Routescan for 0x42975aae7a124257e7fda7f5e8382f51449b784a: verified, name ERC1967Proxy
 - Sourcify/Blockscout/Routescan for 0x83fd2337eda0855b64e7194e2f46203927eb3360: verified, name SecurityToken
 - value at block 26,639,000: 0.00 ETH + 0 priced tokens = $0
+- SecurityToken.totalSupply() at block 26,639,000: 172,794.086067806287537581 shares (18 decimals); the fund's NAV is off-chain, so no on-chain price covers the supply and the card keeps $0
 
 ### History
 
 - 2026-12-16: scaffolded by tools/new_finding.py at block 26639000.
-
-### Questions
-
-- impact: what a forged credential lets an investor take or move here; left for the confirmer.
-- Eleven more instances run this code (their EIP-1967 implementation slots name it at the block); they are listed on the task, and which of them are in use is open.
+- 2026-12-16: impact answered and confirmed by parithosh:01a25f3a-cd7a (Zhipu GLM) at block 26639000: a forged credential only passes the gate, since a transfer still needs the holder's own signature or an allowance; the other same-code instances are to be covered as copies of this card (task #3054).
