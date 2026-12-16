@@ -1,0 +1,68 @@
+{
+ "cold_read": {
+  "what_is_wrong": "The author proposes not-affected: the free-mint zone that alone reads verifiedSigner is closed for good, so the signature check is unreachable.",
+  "how_bad": "Nothing is at stake: the signed path cannot be entered at any block from 26,438,999 on.",
+  "whose_money": "No user or operator money depends on the signed path; the contract holds 0 ETH and no priced tokens.",
+  "what_can_the_team_do": "Nothing needs doing: setVerifiedSigner still works but no reachable code reads verifiedSigner."
+ },
+ "parts": [
+  {
+   "part": "disproof",
+   "holds": true,
+   "why": "Verified source: _freebieZone() is (totalSupply - reservedSupply) < FREE_RESERVE with constant FREE_RESERVE = 1111; mint calls mintFree (the only caller of _validSignature, the only reader of verifiedSigner) only when _freebieZone() is true. At block 26,438,999 totalSupply is 1,159, reservedSupply is 0, so the difference 1,159 is at or above 1,111 and freebiesAvailable() is false. Both counters only ever increase, and reserveTurtles increases both by 1 so the difference never falls; there is no external burn selector and burnUnminted only sets terminated. The zone can never reopen, so the signed path is dead and the notice does not apply.",
+   "checks": ["zone-closed", "supply", "reserved", "free-reserve", "zone-rule", "mint-branch", "mintfree-internal", "signed", "free-reserve-const", "increments", "no-burn", "burnunminted", "setter"]
+  }
+ ],
+ "attempts": {
+  "recoveries-seen": {
+   "result": "does-not-apply",
+   "note": "The dossier's scan and use are empty and it lists no replays or traces, so nothing records a real recovery by this address that would contradict the disproof."
+  },
+  "unnamed-call": {
+   "result": "tried-holds",
+   "note": "The dossier's scan is empty (no scan.codes) and the address is not a proxy; the verified source has a single recovery, ECDSA.recover called from _validSignature, and no delegate-call.",
+   "checks": ["recover-call", "ecrecover"]
+  },
+  "other-contract": {
+   "result": "tried-holds",
+   "note": "_validSignature is internal view and is called only by mintFree (internal, called only from mint); no external function exposes signature checking and dossier dependents is empty, so no other contract checks the signature on this contract's behalf.",
+   "checks": ["signed", "mintfree-internal", "mint-branch"]
+  },
+  "proxies": {
+   "result": "tried-holds",
+   "note": "The dossier's scan.implementation_of is empty, no proxy in the study's tables points at this address (dossier notes) and copies is empty; the EIP-1967 implementation slot is zero and the code at the address is an 11,664-byte contract, not a delegation.",
+   "checks": ["impl-slot", "code-contract"]
+  },
+  "disproof-read": {
+   "result": "tried-holds",
+   "note": "At block 26,438,999 the calls return totalSupply 1,159, reservedSupply 0, FREE_RESERVE 1,111 and freebiesAvailable false, exactly as the author states; the verified source zone expression and mint branch match the quoted lines.",
+   "checks": ["supply", "reserved", "free-reserve", "zone-closed", "zone-rule", "mint-branch"]
+  },
+  "reopened": {
+   "result": "tried-holds",
+   "note": "FREE_RESERVE is a constant; the only writes to totalSupply and reservedSupply are increments (mint adds qt to totalSupply; reserveTurtles adds 1 to each, leaving the difference unchanged); there is no external burn(uint256) selector and burnUnminted only sets terminated; setVerifiedSigner only changes the signer. The difference 1,159 can never fall below 1,111, so no function and no owner action can reopen the free-mint zone.",
+   "checks": ["free-reserve-const", "increments", "no-burn", "burnunminted", "setter", "zone-rule"]
+  }
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {"id": "zone-closed", "call": "0x85808e40c05ec5fb440c8893c1018bc78f0a2fcd", "fn": "freebiesAvailable()(bool)", "is": false, "says": "the free-mint zone is closed at block 26,438,999"},
+  {"id": "supply", "call": "0x85808e40c05ec5fb440c8893c1018bc78f0a2fcd", "fn": "totalSupply()(uint256)", "is": 1159, "says": "totalSupply is 1,159 at block 26,438,999"},
+  {"id": "reserved", "call": "0x85808e40c05ec5fb440c8893c1018bc78f0a2fcd", "fn": "reservedSupply()(uint256)", "is": 0, "says": "reservedSupply is 0 at block 26,438,999"},
+  {"id": "free-reserve", "call": "0x85808e40c05ec5fb440c8893c1018bc78f0a2fcd", "fn": "FREE_RESERVE()(uint256)", "is": 1111, "says": "FREE_RESERVE is 1,111"},
+  {"id": "zone-rule", "source": "0x85808e40c05ec5fb440c8893c1018bc78f0a2fcd", "file": "contracts/TurtleVerse.sol", "lines": [225, 227], "has": "return (totalSupply - reservedSupply) < FREE_RESERVE;", "says": "the free-mint zone is open only while totalSupply minus reservedSupply is below FREE_RESERVE"},
+  {"id": "mint-branch", "source": "0x85808e40c05ec5fb440c8893c1018bc78f0a2fcd", "file": "contracts/TurtleVerse.sol", "lines": [116, 123], "has": "if (_freebieZone()) { mintFree(turtles, signature); } else { mintAtCost(turtles); }", "says": "mint calls the signed path only inside the free-mint zone; otherwise it sells at cost without a signature"},
+  {"id": "mintfree-internal", "source": "0x85808e40c05ec5fb440c8893c1018bc78f0a2fcd", "file": "contracts/TurtleVerse.sol", "lines": [125, 132], "has": "function mintFree(uint256 turtles, bytes calldata signature) internal", "says": "mintFree is internal and its only call site is mint"},
+  {"id": "signed", "source": "0x85808e40c05ec5fb440c8893c1018bc78f0a2fcd", "file": "contracts/TurtleVerse.sol", "lines": [238, 252], "has": "hash.recover(signature) == verifiedSigner", "says": "_validSignature is internal view and compares the recovered address with verifiedSigner"},
+  {"id": "free-reserve-const", "source": "0x85808e40c05ec5fb440c8893c1018bc78f0a2fcd", "file": "contracts/TurtleVerse.sol", "line": 21, "has": "uint256 public constant FREE_RESERVE = 1111;", "says": "FREE_RESERVE is a constant with no setter"},
+  {"id": "increments", "source": "0x85808e40c05ec5fb440c8893c1018bc78f0a2fcd", "file": "contracts/TurtleVerse.sol", "lines": [211, 223], "has": "totalSupply += qt; } function _mintOwner(address to) internal { reservedSupply += 1; totalSupply += 1;", "says": "the only writes to totalSupply and reservedSupply are increments: mint adds to totalSupply and reserveTurtles adds one to each"},
+  {"id": "no-burn", "selector": "0x85808e40c05ec5fb440c8893c1018bc78f0a2fcd", "fn": "burn(uint256)", "absent": true, "says": "the code has no external burn(uint256) function"},
+  {"id": "burnunminted", "source": "0x85808e40c05ec5fb440c8893c1018bc78f0a2fcd", "file": "contracts/TurtleVerse.sol", "lines": [80, 84], "has": "function burnUnminted() external { requireOnlyOwner(); terminated = true;", "says": "burnUnminted only sets the terminated flag and changes no supply counter"},
+  {"id": "setter", "source": "0x85808e40c05ec5fb440c8893c1018bc78f0a2fcd", "file": "contracts/TurtleVerse.sol", "lines": [67, 71], "has": "verifiedSigner = signer;", "says": "the owner can still replace verifiedSigner through setVerifiedSigner"},
+  {"id": "recover-call", "source": "0x85808e40c05ec5fb440c8893c1018bc78f0a2fcd", "file": "contracts/TurtleVerse.sol", "lines": [238, 252], "has": "hash.recover(signature) == verifiedSigner", "says": "the only recovery in the contract is ECDSA.recover inside _validSignature"},
+  {"id": "ecrecover", "source": "0x85808e40c05ec5fb440c8893c1018bc78f0a2fcd", "file": "@openzeppelin/contracts/utils/cryptography/ECDSA.sol", "line": 173, "has": "address signer = ecrecover(hash, v, r, s);", "says": "ECDSA.recover reaches the ecrecover precompile directly, with no unnamed call"},
+  {"id": "impl-slot", "storage": "0x85808e40c05ec5fb440c8893c1018bc78f0a2fcd", "slot": "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc", "is": 0, "says": "the EIP-1967 implementation slot is empty at block 26,438,999"},
+  {"id": "code-contract", "code": "0x85808e40c05ec5fb440c8893c1018bc78f0a2fcd", "is": "contract", "bytes": 11664, "says": "the address runs an 11,664-byte contract, not a delegation"}
+ ]
+}

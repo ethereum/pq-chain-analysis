@@ -1,0 +1,74 @@
+[
+ {
+  "id": "zone",
+  "says": "the free-mint zone is closed at block 26,438,999",
+  "status": "ok",
+  "found": "False"
+ },
+ {
+  "id": "supply",
+  "says": "totalSupply is 1,159 at the block",
+  "status": "ok",
+  "found": "1159"
+ },
+ {
+  "id": "reserved",
+  "says": "reservedSupply is 0 at the block",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "reserve-const",
+  "says": "FREE_RESERVE is 1,111",
+  "status": "ok",
+  "found": "1111"
+ },
+ {
+  "id": "zone-rule",
+  "says": "the free-mint zone is open only while totalSupply minus reservedSupply is below 1,111",
+  "status": "ok",
+  "found": "contracts/TurtleVerse.sol lines 225-227: function _freebieZone() internal view returns (bool) { return (totalSupply - reservedSupply) < FREE_RESERVE; }"
+ },
+ {
+  "id": "mint-branch",
+  "says": "mint calls the signed path only inside the free-mint zone; otherwise it sells at cost without a signature",
+  "status": "ok",
+  "found": "contracts/TurtleVerse.sol lines 116-123: function mint(uint256 turtles, bytes calldata signature) external payable nonReentrant { _notPausedOrTerminated(); if (_"
+ },
+ {
+  "id": "mintfree",
+  "says": "mintFree is internal and its only call site is mint",
+  "status": "ok",
+  "found": "contracts/TurtleVerse.sol lines 125-132: function mintFree(uint256 turtles, bytes calldata signature) internal { require(turtles >= 1 && turtles <= PURCHASE_LIMI"
+ },
+ {
+  "id": "signed",
+  "says": "the recovered address is compared with the stored verifiedSigner",
+  "status": "ok",
+  "found": "contracts/TurtleVerse.sol lines 238-252: function _validSignature(address account, bytes calldata signature) internal view { bytes32 hash = keccak256( abi.encode"
+ },
+ {
+  "id": "increments",
+  "says": "the only writes to totalSupply and reservedSupply are increments: mint adds to totalSupply and reserveTurtles adds one to each",
+  "status": "ok",
+  "found": "contracts/TurtleVerse.sol lines 211-223: function _mintPublic(address to, uint256 qt) internal { for (uint256 t = 0; t < qt; t++) { _safeMint(to, PRIVATE_RESERVE"
+ },
+ {
+  "id": "no-burn",
+  "says": "the code has no external burn function",
+  "status": "ok",
+  "found": "0x42966c68 absent"
+ },
+ {
+  "id": "burnunminted",
+  "says": "burnUnminted only sets the terminated flag and changes no supply counter",
+  "status": "ok",
+  "found": "contracts/TurtleVerse.sol lines 80-84: function burnUnminted() external { requireOnlyOwner(); terminated = true; emit UnmintedTurtlesBurned(); }"
+ },
+ {
+  "id": "setter",
+  "says": "the owner can still replace verifiedSigner through setVerifiedSigner",
+  "status": "ok",
+  "found": "contracts/TurtleVerse.sol lines 67-71: function setVerifiedSigner(address signer) external { requireOnlyOwner(); require(signer != address(0), \"Cannot set zero"
+ }
+]
