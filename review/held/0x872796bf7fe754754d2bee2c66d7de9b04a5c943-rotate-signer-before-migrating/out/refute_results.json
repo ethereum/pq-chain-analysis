@@ -1,0 +1,146 @@
+[
+ {
+  "id": "code-bytes",
+  "says": "the address holds the 10,453-byte ForeignAMB contract code",
+  "status": "ok",
+  "found": "contract, 10,453 bytes"
+ },
+ {
+  "id": "isinit-false",
+  "says": "the initializer flag is false: the contract was never initialized here",
+  "status": "ok",
+  "found": "False"
+ },
+ {
+  "id": "init-slot",
+  "says": "the isInitialized storage slot is zero",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "owner-zero",
+  "says": "no owner is set",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000"
+ },
+ {
+  "id": "val-zero",
+  "says": "no validator contract is set",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000"
+ },
+ {
+  "id": "val-slot",
+  "says": "the stored validator contract slot is zero",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "src-zero",
+  "says": "the source chain id is 0",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "dst-zero",
+  "says": "the destination chain id is 0",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "exec-reverts",
+  "says": "executeSignatures reverts at the block because validatorContract() is the zero address, before any ecrecover",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted', 'data': '0x'})"
+ },
+ {
+  "id": "ecrecover-src",
+  "says": "each validator signature is recovered with ecrecover at the single recovery site",
+  "status": "ok",
+  "found": "ForeignAMB.sol lines 136-136: address recoveredAddress = ecrecover(hash, v, r, s);"
+ },
+ {
+  "id": "exec-src",
+  "says": "executeSignatures is the external relay entry point and runs the signature check against validatorContract()",
+  "status": "ok",
+  "found": "ForeignAMB.sol lines 1484-1485: function executeSignatures(bytes _data, bytes _signatures) external { Message.hasEnoughValidSignatures(_data, _signature"
+ },
+ {
+  "id": "val-src",
+  "says": "validatorContract() reads the stored validator contract address",
+  "status": "ok",
+  "found": "ForeignAMB.sol lines 384-385: function validatorContract() public view returns (IBridgeValidators) { return IBridgeValidators(addressStorage[VALIDATOR"
+ },
+ {
+  "id": "init-src",
+  "says": "initialize is the only function that sets the validator contract, and it requires the contract not to be initialized",
+  "status": "ok",
+  "found": "ForeignAMB.sol lines 917-930: function initialize( uint256 _sourceChainId, uint256 _destinationChainId, address _validatorContract, uint256 _maxGasPer"
+ },
+ {
+  "id": "guard-src",
+  "says": "initialize's onlyRelevantSender guard passes when the contract's self-call to upgradeabilityOwner() fails",
+  "status": "ok",
+  "found": "ForeignAMB.sol lines 435-435: !address(this).call(abi.encodeWithSelector(UPGRADEABILITY_OWNER)) || // covers usage without calling through storage pro"
+ },
+ {
+  "id": "no-upgrade-owner",
+  "says": "this address has no upgradeabilityOwner() function, so the self-call in onlyRelevantSender fails",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted', 'data': '0x'})"
+ },
+ {
+  "id": "init-open",
+  "says": "any caller can initialize this bare implementation, setting a validator contract and owner of their choosing",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "eth-bal",
+  "says": "the address holds 0 ETH at the block",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "version",
+  "says": "this address's code reports ForeignAMB version 5.5.0",
+  "status": "ok",
+  "found": "5, 5, 0"
+ },
+ {
+  "id": "proxy-impl",
+  "says": "the mainnet ForeignAMB proxy's implementation() answers 0x098f51bd, not this address",
+  "status": "ok",
+  "found": "0x098f51bdfb5d6d319dd4fdf06b64773d25bd1316"
+ },
+ {
+  "id": "proxy-slot",
+  "says": "the proxy's implementation slot 8 holds 0x098f51bd at the block",
+  "status": "ok",
+  "found": "0x000000000000000000000000098f51bdfb5d6d319dd4fdf06b64773d25bd1316"
+ },
+ {
+  "id": "proxy-slot-12m",
+  "says": "the proxy ran this implementation at block 12,000,000: this address is a retired implementation",
+  "status": "ok",
+  "found": "0x000000000000000000000000872796bf7fe754754d2bee2c66d7de9b04a5c943"
+ },
+ {
+  "id": "new-version",
+  "says": "the proxy's current implementation is ForeignAMB version 6.2.0",
+  "status": "ok",
+  "found": "6, 2, 0"
+ },
+ {
+  "id": "proxy-mode",
+  "says": "the mainnet ForeignAMB proxy answers the arbitrary-message-bridge mode",
+  "status": "ok",
+  "found": "0x2544fbb9"
+ },
+ {
+  "id": "our-mode",
+  "says": "this implementation answers the same arbitrary-message-bridge mode",
+  "status": "ok",
+  "found": "0x2544fbb9"
+ }
+]

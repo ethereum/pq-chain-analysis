@@ -1,0 +1,318 @@
+{
+ "parts": [
+  {
+   "part": "disproof",
+   "holds": true,
+   "why": "At block 26,438,999 this address is the bare ForeignAMB 5.5.0 implementation: isInitialized() is false (its slot 0x078d... is zero), owner() and validatorContract() are the zero address (both storage slots zero), sourceChainId() and destinationChainId() are 0, and executeSignatures reverts before any ecrecover because validatorContract() is zero. The mainnet ForeignAMB proxy 0x4c36... holds 0x098f... in implementation slot 8 and in implementation() at the block (it held this address only at block 12,000,000), so this address is a retired implementation; the study's runs table and copies data list no proxy, clone, copy or runner for this code, and the address holds 0 ETH. initialize() is open to any caller but only writes a new bridge into this address's own storage with a validator contract and owner the caller chooses; no existing signer, funds or users rely on this address, so it is not in use here.",
+   "checks": [
+    "code-bytes",
+    "isinit-false",
+    "init-slot",
+    "owner-zero",
+    "val-zero",
+    "val-slot",
+    "src-zero",
+    "dst-zero",
+    "exec-reverts",
+    "ecrecover-src",
+    "exec-src",
+    "val-src",
+    "init-src",
+    "guard-src",
+    "no-upgrade-owner",
+    "init-open",
+    "eth-bal",
+    "version",
+    "proxy-impl",
+    "proxy-slot",
+    "proxy-slot-12m",
+    "new-version",
+    "proxy-mode",
+    "our-mode"
+   ]
+  }
+ ],
+ "attempts": {
+  "recoveries-seen": {
+   "result": "tried-holds",
+   "note": "The dossier's scan is empty: it holds no scan.window, scan.recovered, traces or replays, so no recovery by this address is on record. On chain executeSignatures reverts (validatorContract() is zero) and the initializer flag is false, so no signature recovery can run here.",
+   "checks": [
+    "exec-reverts",
+    "isinit-false"
+   ]
+  },
+  "unnamed-call": {
+   "result": "does-not-apply",
+   "note": "The dossier's scan is empty, with no scan.codes entry. The verified source has a single recovery site, a direct ecrecover at ForeignAMB.sol:136 inside hasEnoughValidSignatures, and no delegatecall; the dossier facts log records no DELEGATECALL opcode in the runtime, and the address is not a proxy.",
+   "checks": [
+    "ecrecover-src"
+   ]
+  },
+  "other-contract": {
+   "result": "does-not-apply",
+   "note": "The dossier's dependents list is empty and the runs table lists no runner at the block. The only contract that ever delegatecalled this code is the EternalStorageProxy 0x4c36..., whose slot 8 holds 0x098f... at the block (this address only at block 12,000,000), so no other contract checks a signature through this address.",
+   "checks": [
+    "proxy-slot",
+    "proxy-slot-12m"
+   ]
+  },
+  "proxies": {
+   "result": "tried-holds",
+   "note": "The dossier's scan has no implementation_of and lists no proxy, clone or copy, and the study's runs table gives proxies_here 0, copies_direct 0, copies_same_deployer 0 and run_by_proxy, run_by_delegate and run_by_7702 all 0 for this address. The known mainnet ForeignAMB proxy 0x4c36... holds 0x098f... in slot 8 at the block, so it runs another implementation.",
+   "checks": [
+    "proxy-slot",
+    "proxy-slot-12m"
+   ]
+  },
+  "disproof-read": {
+   "result": "tried-holds",
+   "note": "Re-read at block 26,438,999: code 10,453 bytes; isInitialized false and its storage slot zero; owner, validatorContract and both their slots zero; sourceChainId and destinationChainId 0; executeSignatures reverts; version 5.5.0; ETH balance 0; upgradeabilityOwner() reverts; initialize from 0x...dEaD returns true; proxy implementation() and slot 8 are 0x098f... (version 6.2.0); source lines 136, 384-385, 435, 917-930 and 1484-1485 carry the quoted text.",
+   "checks": [
+    "code-bytes",
+    "isinit-false",
+    "init-slot",
+    "owner-zero",
+    "val-zero",
+    "val-slot",
+    "src-zero",
+    "dst-zero",
+    "exec-reverts",
+    "ecrecover-src",
+    "exec-src",
+    "val-src",
+    "init-src",
+    "guard-src",
+    "no-upgrade-owner",
+    "init-open",
+    "eth-bal",
+    "version",
+    "proxy-impl",
+    "proxy-slot",
+    "proxy-slot-12m",
+    "new-version"
+   ]
+  },
+  "reopened": {
+   "result": "tried-holds",
+   "note": "initialize() is indeed open to any caller: an eth_call from 0x...dEaD with a contract validator returns true, and upgradeabilityOwner() reverts so the onlyRelevantSender guard passes. But initializing only writes a new bridge into this address's own storage with a validator contract and owner the caller chooses; no signer exists here now and no funds or users rely on this address, so no existing trusted key becomes subject to the finding. This matches the settled removal of other unused implementations with open initializers.",
+   "checks": [
+    "init-open",
+    "guard-src",
+    "no-upgrade-owner",
+    "isinit-false"
+   ]
+  }
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {
+   "id": "code-bytes",
+   "code": "0x872796bf7fe754754d2bee2c66d7de9b04a5c943",
+   "is": "contract",
+   "bytes": 10453,
+   "says": "the address holds the 10,453-byte ForeignAMB contract code"
+  },
+  {
+   "id": "isinit-false",
+   "call": "0x872796bf7fe754754d2bee2c66d7de9b04a5c943",
+   "fn": "isInitialized()(bool)",
+   "is": false,
+   "says": "the initializer flag is false: the contract was never initialized here"
+  },
+  {
+   "id": "init-slot",
+   "storage": "0x872796bf7fe754754d2bee2c66d7de9b04a5c943",
+   "slot": "0x078d888f9b66f3f8bfa10909e31f1e16240db73449f0500afdbbe3a70da457cc",
+   "is": "0x0000000000000000000000000000000000000000000000000000000000000000",
+   "says": "the isInitialized storage slot is zero"
+  },
+  {
+   "id": "owner-zero",
+   "call": "0x872796bf7fe754754d2bee2c66d7de9b04a5c943",
+   "fn": "owner()(address)",
+   "is": "0x0000000000000000000000000000000000000000",
+   "says": "no owner is set"
+  },
+  {
+   "id": "val-zero",
+   "call": "0x872796bf7fe754754d2bee2c66d7de9b04a5c943",
+   "fn": "validatorContract()(address)",
+   "is": "0x0000000000000000000000000000000000000000",
+   "says": "no validator contract is set"
+  },
+  {
+   "id": "val-slot",
+   "storage": "0x872796bf7fe754754d2bee2c66d7de9b04a5c943",
+   "slot": "0xab54f3fbbe62c59b7876a9bf9bd5e0c22dbae93f4d8ee0438f7ce62b198eb0e0",
+   "is": "0x0000000000000000000000000000000000000000000000000000000000000000",
+   "says": "the stored validator contract slot is zero"
+  },
+  {
+   "id": "src-zero",
+   "call": "0x872796bf7fe754754d2bee2c66d7de9b04a5c943",
+   "fn": "sourceChainId()(uint256)",
+   "is": 0,
+   "says": "the source chain id is 0"
+  },
+  {
+   "id": "dst-zero",
+   "call": "0x872796bf7fe754754d2bee2c66d7de9b04a5c943",
+   "fn": "destinationChainId()(uint256)",
+   "is": 0,
+   "says": "the destination chain id is 0"
+  },
+  {
+   "id": "exec-reverts",
+   "call": "0x872796bf7fe754754d2bee2c66d7de9b04a5c943",
+   "fn": "executeSignatures(bytes,bytes)",
+   "args": [
+    "0x",
+    "0x"
+   ],
+   "reverts": true,
+   "says": "executeSignatures reverts at the block because validatorContract() is the zero address, before any ecrecover"
+  },
+  {
+   "id": "ecrecover-src",
+   "source": "0x872796bf7fe754754d2bee2c66d7de9b04a5c943",
+   "file": "ForeignAMB.sol",
+   "line": 136,
+   "has": "address recoveredAddress = ecrecover(hash, v, r, s);",
+   "says": "each validator signature is recovered with ecrecover at the single recovery site"
+  },
+  {
+   "id": "exec-src",
+   "source": "0x872796bf7fe754754d2bee2c66d7de9b04a5c943",
+   "file": "ForeignAMB.sol",
+   "lines": [
+    1484,
+    1485
+   ],
+   "has": "function executeSignatures(bytes _data, bytes _signatures) external { Message.hasEnoughValidSignatures(_data, _signatures, validatorContract(), true);",
+   "says": "executeSignatures is the external relay entry point and runs the signature check against validatorContract()"
+  },
+  {
+   "id": "val-src",
+   "source": "0x872796bf7fe754754d2bee2c66d7de9b04a5c943",
+   "file": "ForeignAMB.sol",
+   "lines": [
+    384,
+    385
+   ],
+   "has": "function validatorContract() public view returns (IBridgeValidators) { return IBridgeValidators(addressStorage[VALIDATOR_CONTRACT]);",
+   "says": "validatorContract() reads the stored validator contract address"
+  },
+  {
+   "id": "init-src",
+   "source": "0x872796bf7fe754754d2bee2c66d7de9b04a5c943",
+   "file": "ForeignAMB.sol",
+   "lines": [
+    917,
+    930
+   ],
+   "has": "function initialize( uint256 _sourceChainId, uint256 _destinationChainId, address _validatorContract, uint256 _maxGasPerTx, uint256 _gasPrice, uint256 _requiredBlockConfirmations, address _owner ) external onlyRelevantSender returns (bool) { require(!isInitialized()); require(AddressUtils.isContract(_validatorContract)); _setChainIds(_sourceChainId, _destinationChainId); addressStorage[VALIDATOR_CONTRACT] = _validatorContract;",
+   "says": "initialize is the only function that sets the validator contract, and it requires the contract not to be initialized"
+  },
+  {
+   "id": "guard-src",
+   "source": "0x872796bf7fe754754d2bee2c66d7de9b04a5c943",
+   "file": "ForeignAMB.sol",
+   "line": 435,
+   "has": "!address(this).call(abi.encodeWithSelector(UPGRADEABILITY_OWNER)) ||",
+   "says": "initialize's onlyRelevantSender guard passes when the contract's self-call to upgradeabilityOwner() fails"
+  },
+  {
+   "id": "no-upgrade-owner",
+   "call": "0x872796bf7fe754754d2bee2c66d7de9b04a5c943",
+   "fn": "upgradeabilityOwner()(address)",
+   "reverts": true,
+   "says": "this address has no upgradeabilityOwner() function, so the self-call in onlyRelevantSender fails"
+  },
+  {
+   "id": "init-open",
+   "call": "0x872796bf7fe754754d2bee2c66d7de9b04a5c943",
+   "fn": "initialize(uint256,uint256,address,uint256,uint256,uint256,address)(bool)",
+   "args": [
+    1,
+    2,
+    "0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2",
+    100000,
+    1,
+    1,
+    "0x000000000000000000000000000000000000bEEF"
+   ],
+   "from": "0x000000000000000000000000000000000000dEaD",
+   "is": true,
+   "says": "any caller can initialize this bare implementation, setting a validator contract and owner of their choosing"
+  },
+  {
+   "id": "eth-bal",
+   "call": "0xcA11bde05977b3631167028862bE2a173976CA11",
+   "fn": "getEthBalance(address)(uint256)",
+   "args": [
+    "0x872796bf7fe754754d2bee2c66d7de9b04a5c943"
+   ],
+   "is": 0,
+   "says": "the address holds 0 ETH at the block"
+  },
+  {
+   "id": "version",
+   "call": "0x872796bf7fe754754d2bee2c66d7de9b04a5c943",
+   "fn": "getBridgeInterfacesVersion()(uint64,uint64,uint64)",
+   "is": [
+    5,
+    5,
+    0
+   ],
+   "says": "this address's code reports ForeignAMB version 5.5.0"
+  },
+  {
+   "id": "proxy-impl",
+   "call": "0x4C36d2919e407f0Cc2Ee3c993ccF8ac26d9CE64e",
+   "fn": "implementation()(address)",
+   "is": "0x098f51bdfb5d6d319dd4fdf06b64773d25bd1316",
+   "says": "the mainnet ForeignAMB proxy's implementation() answers 0x098f51bd, not this address"
+  },
+  {
+   "id": "proxy-slot",
+   "storage": "0x4C36d2919e407f0Cc2Ee3c993ccF8ac26d9CE64e",
+   "slot": "0x0000000000000000000000000000000000000000000000000000000000000008",
+   "is": "0x000000000000000000000000098f51bdfb5d6d319dd4fdf06b64773d25bd1316",
+   "says": "the proxy's implementation slot 8 holds 0x098f51bd at the block"
+  },
+  {
+   "id": "proxy-slot-12m",
+   "storage": "0x4C36d2919e407f0Cc2Ee3c993ccF8ac26d9CE64e",
+   "slot": "0x0000000000000000000000000000000000000000000000000000000000000008",
+   "is": "0x000000000000000000000000872796bf7fe754754d2bee2c66d7de9b04a5c943",
+   "at": 12000000,
+   "says": "the proxy ran this implementation at block 12,000,000: this address is a retired implementation"
+  },
+  {
+   "id": "new-version",
+   "call": "0x098f51bdfb5d6d319dd4fdf06b64773d25bd1316",
+   "fn": "getBridgeInterfacesVersion()(uint64,uint64,uint64)",
+   "is": [
+    6,
+    2,
+    0
+   ],
+   "says": "the proxy's current implementation is ForeignAMB version 6.2.0"
+  },
+  {
+   "id": "proxy-mode",
+   "call": "0x4C36d2919e407f0Cc2Ee3c993ccF8ac26d9CE64e",
+   "fn": "getBridgeMode()(bytes4)",
+   "is": "0x2544fbb9",
+   "says": "the mainnet ForeignAMB proxy answers the arbitrary-message-bridge mode"
+  },
+  {
+   "id": "our-mode",
+   "call": "0x872796bf7fe754754d2bee2c66d7de9b04a5c943",
+   "fn": "getBridgeMode()(bytes4)",
+   "is": "0x2544fbb9",
+   "says": "this implementation answers the same arbitrary-message-bridge mode"
+  }
+ ]
+}
