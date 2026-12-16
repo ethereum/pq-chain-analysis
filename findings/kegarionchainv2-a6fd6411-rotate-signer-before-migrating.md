@@ -176,7 +176,24 @@ sources:
   rating: LOW
   pattern: PQ-17
 reviews:
-- who: "skylenet:T-01a27b38-52d7-7086-b386-c2f34d4b720a, DeepSeek"
+- who: r-a6fd6411, the row's refuter
+  date: 2026-12-16
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection
+- who: reader-130, the reader who settled the row
+  date: 2026-12-16
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 're-rated: Re-rated INFORMATIONAL (PQ-17, migration-notice): KegariOnChainV2''s mint and ownerMint both
+    reach _mintCore, which requires _verifySignature: ecrecover of the hash against the stored signer, with no ERC-1271
+    path. At block 26,438,999 signer and owner are the same account 0xa262d68e..., an EIP-7702 delegation (nonce
+    70) that still recovers under EIP-8151; public mint is closed but the owner can call openMint, and ownerMint
+    is callable now (supply 1, one owner mint used). setSigner is onlyOwner and replaces the signer. A signer account
+    taking real code stops recovering until replaced; the fix is to replace the signer key before that account migrates.
+    Refuter agreed; no correction.'
+- who: "reader-130"
   date: 2026-12-16
   by: ai-assisted
   verdict: confirmed
