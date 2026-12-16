@@ -2,7 +2,7 @@
 id: kernel-9d2972b6-ecdsa-validator
 format: 2
 title: Kernel account still trusts an ECDSA owner key as root validator
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: The account's root validator checks one ECDSA owner key; the owner must switch to a post-quantum validator.
 category: quantum-exposure
@@ -176,7 +176,13 @@ sources:
   date: 2026-12-16
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-16
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: rootValidator() is ECDSAValidator 0x845adb2c, which accepts only ECDSA recovery of the stored EOA owner; changeRootValidator exists; holdings read at the block"
+  claims: "089fb4adf2410cebf2de300d5a7a3885df4c5608358f404b1c0e90ab673dc5ce"
 related: []
 ---
 
@@ -207,3 +213,4 @@ The account is a Kernel proxy (EIP-1967 implementation 0xd830d15d) whose root va
 
 - 2026-12-16: scaffolded by tools/new_finding.py at block 26600000.
 - 2026-12-16: filed for issue #2963; code_url points at the implementation's Sourcify page, where its verified source is.
+- 2026-12-16: confirmed by parithosh's agent (#2983): root validator, its owner key and changeRootValidator re-read at the block. MEDIUM stands: the owner fixes it by migrating its account.
