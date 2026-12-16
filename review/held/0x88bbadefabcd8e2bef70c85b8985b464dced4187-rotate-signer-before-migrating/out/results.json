@@ -1,0 +1,140 @@
+[
+ {
+  "id": "impl-slot",
+  "says": "the proxy delegates to the TantinBridge implementation at 0x9e0e9569",
+  "status": "ok",
+  "found": "0x0000000000000000000000009e0e9569ed002c0f847502ba97bbf97d0bd43dd4"
+ },
+ {
+  "id": "deposit-fn",
+  "says": "deposit is the external function that takes the price signature",
+  "status": "ok",
+  "found": "contracts/TantinBridge.sol lines 115-115: function deposit("
+ },
+ {
+  "id": "deposit-price",
+  "says": "deposit requires a valid price signature before it continues",
+  "status": "ok",
+  "found": "contracts/TantinBridge.sol lines 138-141: require( checkPriceSignature(priceSignature, price, priceTimestamp), \"price signature error\" );"
+ },
+ {
+  "id": "price-recover",
+  "says": "checkPriceSignature recovers the price signer with ECDSA",
+  "status": "ok",
+  "found": "contracts/TantinBridge.sol lines 293-295: address recoverAddress = messageHash.toEthSignedMessageHash().recover( signature );"
+ },
+ {
+  "id": "price-compare",
+  "says": "checkPriceSignature accepts only the stored serverAddress",
+  "status": "ok",
+  "found": "contracts/TantinBridge.sol lines 297-297: return recoverAddress == serverAddress;"
+ },
+ {
+  "id": "deposit-sim",
+  "says": "with a test key in slot 3, deposit passes both signature checks and stops at the resource lookup",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted: resourceId not exist', 'data': '0x08c379a00000000000000000000000000000000000000000000000000000000000000020)"
+ },
+ {
+  "id": "server-state",
+  "says": "the stored serverAddress at the block is 0xB73d3e1db1d422B3534fB48298Fe317aa751E097",
+  "status": "ok",
+  "found": "0xb73d3e1db1d422b3534fb48298fe317aa751e097"
+ },
+ {
+  "id": "server-slot",
+  "says": "slot 3 holds serverAddress, the slot the simulation replaces",
+  "status": "ok",
+  "found": "0x000000000000000000000000b73d3e1db1d422b3534fb48298fe317aa751e097"
+ },
+ {
+  "id": "server-code",
+  "says": "serverAddress is an account with no code at the block",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "rotate-fn",
+  "says": "adminSetEnv is the function that sets the server key",
+  "status": "ok",
+  "found": "contracts/TantinBridge.sol lines 50-50: function adminSetEnv("
+ },
+ {
+  "id": "rotate-role",
+  "says": "adminSetEnv requires an ADMIN_ROLE holder",
+  "status": "ok",
+  "found": "contracts/TantinBridge.sol lines 55-55: ) external onlyRole(ADMIN_ROLE) {"
+ },
+ {
+  "id": "rotate-set",
+  "says": "adminSetEnv replaces serverAddress",
+  "status": "ok",
+  "found": "contracts/TantinBridge.sol lines 66-66: serverAddress = serverAddress_;"
+ },
+ {
+  "id": "rotate-sig",
+  "says": "adminSetEnv requires a signature from superAdminAddress",
+  "status": "ok",
+  "found": "contracts/TantinBridge.sol lines 319-319: bool res = recoverAddress == superAdminAddress;"
+ },
+ {
+  "id": "admin-role",
+  "says": "superAdminAddress holds ADMIN_ROLE at the block",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "superadmin-slot",
+  "says": "slot 2 holds superAdminAddress at the block",
+  "status": "ok",
+  "found": "0x0000000000000000000000000be3957e303a37372927d0030ac5c2f6b3525836"
+ },
+ {
+  "id": "superadmin-code",
+  "says": "superAdminAddress is an account with no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "ecdsa-recover",
+  "says": "ECDSA.recover calls ecrecover and treats a zero answer as invalid",
+  "status": "ok",
+  "found": "@openzeppelin/contracts/utils/cryptography/ECDSA.sol lines 142-145: address signer = ecrecover(hash, v, r, s); if (signer == address(0)) { return (address(0), RecoverError.InvalidSignature"
+ },
+ {
+  "id": "ecdsa-throw",
+  "says": "ECDSA.recover reverts when ecrecover returns no address",
+  "status": "ok",
+  "found": "@openzeppelin/contracts/utils/cryptography/ECDSA.sol lines 166-167: } else if (error == RecoverError.InvalidSignature) { revert ECDSAInvalidSignature();"
+ },
+ {
+  "id": "eip",
+  "says": "EIP-8151 returns no address for accounts with real code, not 7702 delegations",
+  "status": "skip",
+  "found": "a written record, not re-run"
+ },
+ {
+  "id": "no-1271",
+  "says": "the implementation bytecode has no ERC-1271 selector",
+  "status": "ok",
+  "found": "0x1626ba7e absent"
+ },
+ {
+  "id": "init-once",
+  "says": "initialize reverts InvalidInitialization, so the keys cannot be reset",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted', 'data': '0xf92ee8a9'})"
+ },
+ {
+  "id": "used",
+  "says": "24 deposits have completed, so the deposit path has been used",
+  "status": "ok",
+  "found": "24"
+ },
+ {
+  "id": "bridge-paused",
+  "says": "the Bridge the deposit calls is not paused at the block",
+  "status": "ok",
+  "found": "False"
+ }
+]

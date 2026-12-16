@@ -1,0 +1,11 @@
+{
+ "verdict": "accept",
+ "class": "",
+ "reason": "Every claim holds: deposit requires checkPriceSignature recovering with ECDSA to serverAddress; adminSetEnv (ADMIN_ROLE plus superAdminAddress signature) replaces serverAddress; both serverAddress and superAdminAddress have no code and superAdminAddress holds ADMIN_ROLE; checks all re-ran green at block 26,438,999. PQ-17 INFORMATIONAL migration notice.",
+ "notes": [
+  "PQ-17 INFORMATIONAL notice for the stored price signer behind the TantinBridge proxy; the admin can replace the key first."
+ ],
+ "claims": "89d27d8844971ebbb8be8c3176a613e9adb7944ef5e2f999666caab0871b038e",
+ "model": "another model, from --prepare",
+ "at": "2026-12-16T09:25:35Z"
+}
