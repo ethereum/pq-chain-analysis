@@ -1,0 +1,24 @@
+{
+ "verdict": "not-affected",
+ "disproof": {
+  "text": "The only signature recovery is the discount check in mintDate, which compares the ECDSA signer with owner(). Every date path (mintDate, mintDonatedDate, reserveDate, releaseDate) requires checkDateAvailability, which returns false for every string because the stored status enum has only Reserved and Minted and the check excludes both. Calls from the live owner to reserveDate, releaseDate and mintDonatedDate revert with \"Date is unavailable\", and mintDate has the same require before minting. The code has no upgrade function, so no mint can succeed and no key can reopen the path; EIP-8151 changes nothing here.",
+  "checks": ["ecdsa", "discount-call", "availability", "status-enum", "mint-gate", "avail-false", "minted-zero", "reserve-reverts", "release-reverts", "donate-reverts", "no-upgrade", "owner", "owner-eoa", "owner-nonce"]
+ },
+ "questions": [],
+ "checks": [
+  {"id": "ecdsa", "source": "0x8831e1cd90a9cec85848fdf3f4dcc3ca168da504", "file": "SaveTheDate.sol", "lines": [2135, 2139], "has": "return (owner() == ECDSA.recover(hash, tokenDate.pass));", "says": "the only signature recovery compares the ECDSA signer with owner()"},
+  {"id": "discount-call", "source": "0x8831e1cd90a9cec85848fdf3f4dcc3ca168da504", "file": "SaveTheDate.sol", "line": 2042, "has": "if (tokenDate.isRandom && !_communityExempt && _validateDiscount(tokenDate)) {", "says": "mintDate calls the discount check only for a random date"},
+  {"id": "availability", "source": "0x8831e1cd90a9cec85848fdf3f4dcc3ca168da504", "file": "SaveTheDate.sol", "lines": [1995, 1996], "has": "return (mintedDates[tokenDate] != DateStatus.Reserved && mintedDates[tokenDate] != DateStatus.Minted);", "says": "checkDateAvailability excludes both enum values of the stored date status"},
+  {"id": "status-enum", "source": "0x8831e1cd90a9cec85848fdf3f4dcc3ca168da504", "file": "SaveTheDate.sol", "lines": [1815, 1818], "has": "enum DateStatus { Reserved, Minted }", "says": "the stored date status enum has only Reserved and Minted"},
+  {"id": "mint-gate", "source": "0x8831e1cd90a9cec85848fdf3f4dcc3ca168da504", "file": "SaveTheDate.sol", "line": 2057, "has": "require(checkDateAvailability(_tokenDate), \"Date is unavailable\");", "says": "mintDate requires checkDateAvailability before minting"},
+  {"id": "avail-false", "call": "0x8831e1cd90a9cec85848fdf3f4dcc3ca168da504", "fn": "checkDateAvailability(string)(bool)", "args": ["20200202"], "is": "false", "says": "checkDateAvailability returns false for a valid date at the block"},
+  {"id": "minted-zero", "call": "0x8831e1cd90a9cec85848fdf3f4dcc3ca168da504", "fn": "mintedDates(string)(uint8)", "args": ["20200202"], "is": "0", "says": "an unset date reads 0, the Reserved enum value"},
+  {"id": "reserve-reverts", "call": "0x8831e1cd90a9cec85848fdf3f4dcc3ca168da504", "fn": "reserveDate((uint256,uint256,uint256,bool,bytes))", "args": [[2020, 2, 2, false, "0x"]], "from": "0x610402fC768F179712aA567d3fb0B2C99C4Dd335", "reverts_with": "Date is unavailable", "says": "reserveDate called by the owner reverts with Date is unavailable"},
+  {"id": "release-reverts", "call": "0x8831e1cd90a9cec85848fdf3f4dcc3ca168da504", "fn": "releaseDate((uint256,uint256,uint256,bool,bytes))", "args": [[2020, 2, 2, false, "0x"]], "from": "0x610402fC768F179712aA567d3fb0B2C99C4Dd335", "reverts_with": "Date is unavailable", "says": "releaseDate called by the owner reverts with Date is unavailable"},
+  {"id": "donate-reverts", "call": "0x8831e1cd90a9cec85848fdf3f4dcc3ca168da504", "fn": "mintDonatedDate((uint256,uint256,uint256,bool,bytes),address)", "args": [[2020, 2, 2, false, "0x"], "0x610402fC768F179712aA567d3fb0B2C99C4Dd335"], "from": "0x610402fC768F179712aA567d3fb0B2C99C4Dd335", "reverts_with": "Date is unavailable", "says": "mintDonatedDate called by the owner reverts with Date is unavailable"},
+  {"id": "no-upgrade", "selector": "0x8831e1cd90a9cec85848fdf3f4dcc3ca168da504", "fn": "upgradeTo(address)", "absent": true, "says": "the runtime code has no upgradeTo selector"},
+  {"id": "owner", "call": "0x8831e1cd90a9cec85848fdf3f4dcc3ca168da504", "fn": "owner()(address)", "is": "0x610402fc768f179712aa567d3fb0b2c99c4dd335", "says": "the owner key that signs discount passes is 0x610402fc768f179712aa567d3fb0b2c99c4dd335"},
+  {"id": "owner-eoa", "code": "0x610402fc768f179712aa567d3fb0b2c99c4dd335", "is": "empty", "says": "the owner account has no code at the block"},
+  {"id": "owner-nonce", "nonce": "0x610402fc768f179712aa567d3fb0b2c99c4dd335", "min": 76, "says": "the owner is a live key that has sent at least 76 transactions"}
+ ]
+}

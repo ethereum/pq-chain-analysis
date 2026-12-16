@@ -1,0 +1,290 @@
+{
+ "cold_read": {
+  "what_is_wrong": "No card: the author proposes not-affected. SaveTheDate's only signature recovery is the discount check in mintDate, and every mint or date path is gated by checkDateAvailability, which can never return true.",
+  "how_bad": "Nothing changes under EIP-8151: the signed discount path can never reach a mint or any state change, before or after the fork.",
+  "whose_money": "None: the contract holds 0 ETH, has never minted a token and holds no tokens.",
+  "what_can_the_team_do": "Nothing relevant: there is no upgrade function and no function can make checkDateAvailability return true."
+ },
+ "parts": [
+  {
+   "part": "disproof",
+   "holds": true,
+   "why": "SaveTheDate.sol lines 2135-2139 show _validateDiscount is the only recovery and compares the signer with owner(); line 2042 shows mintDate is its only call site. checkDateAvailability (lines 1995-1996) requires mintedDates[tokenDate] to differ from both values of the two-member DateStatus enum (lines 1815-1818), so it is always false. Every writer of mintedDates (lines 2061, 2080, 2103, 2124) and every mint/reserve/release path is gated by that require (lines 2057, 2075, 2101, 2123). At block 26438999 checkDateAvailability returns false for valid dates, mintedDates is 0, reserveDate, releaseDate and mintDonatedDate revert with Date is unavailable, and mintDate with the price slot overridden to 0 still reverts with Date is unavailable. There is no upgradeTo selector and the EIP-1967 implementation slot is zero, so no one can reopen the path.",
+   "checks": [
+    "ecdsa",
+    "discount-call",
+    "availability",
+    "status-enum",
+    "mint-gate",
+    "write-mint",
+    "write-donated",
+    "write-reserve",
+    "write-release",
+    "avail-false",
+    "avail-false2",
+    "minted-zero",
+    "reserve-reverts",
+    "release-reverts",
+    "donate-reverts",
+    "mint-reverts",
+    "no-upgrade",
+    "no-proxy-slot"
+   ]
+  }
+ ],
+ "attempts": {
+  "recoveries-seen": {
+   "result": "does-not-apply",
+   "note": "The dossier's scan is empty: it has no scan.window, scan.recovered, scan.families or replays, so there are no traces or replays of recoveries by this address to inspect. The contract has never minted a token (tokenCount is 0), and even a recovery would only feed a discount price into a call that always reverts at the availability require."
+  },
+  "unnamed-call": {
+   "result": "tried-holds",
+   "note": "The verified SaveTheDate.sol was read end to end: its only recovery call is the named ECDSA.recover at line 2139 inside internal _validateDiscount, called only from mintDate at line 2042. There is no other ecrecover, assembly recovery or external signature checker, the dossier's scan.codes is empty, and the deployed runtime code (keccak 0x3b0785d4b822e7e62ba82be77429da119e870cafca3946f560f2403410a2cd19, 14,264 bytes) disassembles with no DELEGATECALL, CALLCODE or SELFDESTRUCT.",
+   "checks": [
+    "ecdsa",
+    "discount-call",
+    "no-1271"
+   ]
+  },
+  "other-contract": {
+   "result": "tried-holds",
+   "note": "The dossier lists no dependents and no copies. The verified source calls no external signature verifier: ECDSA and MerkleProof are internal libraries, and the only external call is Address.sendValue to the donor wallet in withdraw. Any contract calling mintDate still hits the always-false checkDateAvailability require, so no other contract can make the signed path effective.",
+   "checks": [
+    "ecdsa",
+    "mint-gate"
+   ]
+  },
+  "proxies": {
+   "result": "tried-holds",
+   "note": "The dossier's scan.implementation_of is empty, no proxy in the study's table points at this address, and the dossier's copies is empty; the EIP-1967 implementation slot reads zero at the pinned block and the runtime code has no DELEGATECALL.",
+   "checks": [
+    "no-proxy-slot"
+   ]
+  },
+  "disproof-read": {
+   "result": "tried-holds",
+   "note": "Re-read at block 26438999: checkDateAvailability returns false for 19720101 and 20201231, mintedDates(19720101) is 0, reserveDate, releaseDate and mintDonatedDate called by the owner revert with Date is unavailable, and mintDate with the _price slot (13) overridden to 0 still reverts with Date is unavailable. The enum has only Reserved and Minted and the check excludes both, so the deciding reads say what the author says and are at the pinned block.",
+   "checks": [
+    "avail-false",
+    "avail-false2",
+    "minted-zero",
+    "reserve-reverts",
+    "release-reverts",
+    "donate-reverts",
+    "mint-reverts",
+    "status-enum",
+    "availability"
+   ]
+  },
+  "reopened": {
+   "result": "tried-holds",
+   "note": "No upgradeTo selector exists and the EIP-1967 implementation slot is zero, so the code cannot be upgraded. Every write to mintedDates (lines 2061, 2080, 2103, 2124) follows a require(checkDateAvailability) (lines 2057, 2075, 2101, 2123), so no function can set the mapping to a value outside {0,1}; owner setters such as beginPhase, setSuspendedSale and transferOwnership do not touch mintedDates or the check. The path is closed for good, not merely paused.",
+   "checks": [
+    "no-upgrade",
+    "no-proxy-slot",
+    "write-mint",
+    "write-donated",
+    "write-reserve",
+    "write-release"
+   ]
+  }
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {
+   "id": "ecdsa",
+   "source": "0x8831e1cd90a9cec85848fdf3f4dcc3ca168da504",
+   "file": "SaveTheDate.sol",
+   "lines": [2135, 2139],
+   "has": "return (owner() == ECDSA.recover(hash, tokenDate.pass));",
+   "says": "the only signature recovery compares the signer with owner()"
+  },
+  {
+   "id": "discount-call",
+   "source": "0x8831e1cd90a9cec85848fdf3f4dcc3ca168da504",
+   "file": "SaveTheDate.sol",
+   "line": 2042,
+   "has": "if (tokenDate.isRandom && !_communityExempt && _validateDiscount(tokenDate)) {",
+   "says": "mintDate is the only caller of the discount check"
+  },
+  {
+   "id": "availability",
+   "source": "0x8831e1cd90a9cec85848fdf3f4dcc3ca168da504",
+   "file": "SaveTheDate.sol",
+   "lines": [1995, 1996],
+   "has": "return (mintedDates[tokenDate] != DateStatus.Reserved && mintedDates[tokenDate] != DateStatus.Minted);",
+   "says": "checkDateAvailability excludes both enum values"
+  },
+  {
+   "id": "status-enum",
+   "source": "0x8831e1cd90a9cec85848fdf3f4dcc3ca168da504",
+   "file": "SaveTheDate.sol",
+   "lines": [1815, 1818],
+   "has": "enum DateStatus { Reserved, Minted }",
+   "says": "the date status enum has only Reserved and Minted"
+  },
+  {
+   "id": "mint-gate",
+   "source": "0x8831e1cd90a9cec85848fdf3f4dcc3ca168da504",
+   "file": "SaveTheDate.sol",
+   "line": 2057,
+   "has": "require(checkDateAvailability(_tokenDate), \"Date is unavailable\");",
+   "says": "mintDate requires checkDateAvailability before minting"
+  },
+  {
+   "id": "write-mint",
+   "source": "0x8831e1cd90a9cec85848fdf3f4dcc3ca168da504",
+   "file": "SaveTheDate.sol",
+   "lines": [2057, 2061],
+   "has": "require(checkDateAvailability(_tokenDate), \"Date is unavailable\"); uint256 tokenId = nextToken(); _safeMint(_msgSender(), tokenId); _setTokenDateURI(tokenId, _tokenDate); mintedDates[_tokenDate] = DateStatus.Minted;",
+   "says": "mintDate writes Minted only after the availability require"
+  },
+  {
+   "id": "write-donated",
+   "source": "0x8831e1cd90a9cec85848fdf3f4dcc3ca168da504",
+   "file": "SaveTheDate.sol",
+   "lines": [2075, 2080],
+   "has": "require(checkDateAvailability(_tokenDate), \"Date is unavailable\"); uint256 tokenId = nextToken(); _safeMint(recipient, tokenId); _setTokenDateURI(tokenId, _tokenDate); mintedDates[_tokenDate] = DateStatus.Minted;",
+   "says": "mintDonatedDate writes Minted only after the availability require"
+  },
+  {
+   "id": "write-reserve",
+   "source": "0x8831e1cd90a9cec85848fdf3f4dcc3ca168da504",
+   "file": "SaveTheDate.sol",
+   "lines": [2101, 2103],
+   "has": "require(checkDateAvailability(_tokenDate), \"Date is unavailable\"); require(_verifyDate(bookedDate.year, bookedDate.month, bookedDate.day), \"Date is invalid\"); mintedDates[_tokenDate] = DateStatus.Reserved;",
+   "says": "reserveDate writes Reserved only after the availability require"
+  },
+  {
+   "id": "write-release",
+   "source": "0x8831e1cd90a9cec85848fdf3f4dcc3ca168da504",
+   "file": "SaveTheDate.sol",
+   "lines": [2123, 2124],
+   "has": "require(checkDateAvailability(_tokenDate), \"Date is unavailable\"); delete mintedDates[_tokenDate];",
+   "says": "releaseDate deletes only after the availability require"
+  },
+  {
+   "id": "avail-false",
+   "call": "0x8831e1cd90a9cec85848fdf3f4dcc3ca168da504",
+   "fn": "checkDateAvailability(string)(bool)",
+   "args": ["19720101"],
+   "is": false,
+   "says": "checkDateAvailability returns false for a valid date"
+  },
+  {
+   "id": "avail-false2",
+   "call": "0x8831e1cd90a9cec85848fdf3f4dcc3ca168da504",
+   "fn": "checkDateAvailability(string)(bool)",
+   "args": ["20201231"],
+   "is": false,
+   "says": "checkDateAvailability returns false for another valid date"
+  },
+  {
+   "id": "minted-zero",
+   "call": "0x8831e1cd90a9cec85848fdf3f4dcc3ca168da504",
+   "fn": "mintedDates(string)(uint8)",
+   "args": ["19720101"],
+   "is": 0,
+   "says": "an unset date maps to 0, the Reserved enum value"
+  },
+  {
+   "id": "reserve-reverts",
+   "call": "0x8831e1cd90a9cec85848fdf3f4dcc3ca168da504",
+   "fn": "reserveDate((uint256,uint256,uint256,bool,bytes))",
+   "args": [[1972, 1, 1, false, "0x"]],
+   "from": "0x610402fc768f179712aa567d3fb0b2c99c4dd335",
+   "reverts_with": "Date is unavailable",
+   "says": "the owner's reserveDate call reverts Date is unavailable"
+  },
+  {
+   "id": "release-reverts",
+   "call": "0x8831e1cd90a9cec85848fdf3f4dcc3ca168da504",
+   "fn": "releaseDate((uint256,uint256,uint256,bool,bytes))",
+   "args": [[1972, 1, 1, false, "0x"]],
+   "from": "0x610402fc768f179712aa567d3fb0b2c99c4dd335",
+   "reverts_with": "Date is unavailable",
+   "says": "the owner's releaseDate call reverts Date is unavailable"
+  },
+  {
+   "id": "donate-reverts",
+   "call": "0x8831e1cd90a9cec85848fdf3f4dcc3ca168da504",
+   "fn": "mintDonatedDate((uint256,uint256,uint256,bool,bytes),address)",
+   "args": [[1972, 1, 1, false, "0x"], "0x610402fc768f179712aa567d3fb0b2c99c4dd335"],
+   "from": "0x610402fc768f179712aa567d3fb0b2c99c4dd335",
+   "reverts_with": "Date is unavailable",
+   "says": "the owner's mintDonatedDate call reverts Date is unavailable"
+  },
+  {
+   "id": "mint-reverts",
+   "call": "0x8831e1cd90a9cec85848fdf3f4dcc3ca168da504",
+   "fn": "mintDate((uint256,uint256,uint256,bool,bytes),bytes32[])(uint256)",
+   "args": [[2020, 2, 2, false, "0x"], []],
+   "from": "0x0000000000000000000000000000000000001234",
+   "override": {
+    "0x8831e1cd90a9cec85848fdf3f4dcc3ca168da504": {
+     "stateDiff": {
+      "0x000000000000000000000000000000000000000000000000000000000000000d": "0x0000000000000000000000000000000000000000000000000000000000000000"
+     }
+    }
+   },
+   "reverts_with": "Date is unavailable",
+   "says": "mintDate reverts Date is unavailable even with the price slot zeroed"
+  },
+  {
+   "id": "no-upgrade",
+   "selector": "0x8831e1cd90a9cec85848fdf3f4dcc3ca168da504",
+   "fn": "upgradeTo(address)",
+   "absent": true,
+   "says": "the runtime code has no upgradeTo selector"
+  },
+  {
+   "id": "no-1271",
+   "selector": "0x8831e1cd90a9cec85848fdf3f4dcc3ca168da504",
+   "fn": "isValidSignature(bytes32,bytes)",
+   "absent": true,
+   "says": "the runtime code has no ERC-1271 signature check"
+  },
+  {
+   "id": "no-proxy-slot",
+   "storage": "0x8831e1cd90a9cec85848fdf3f4dcc3ca168da504",
+   "slot": "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc",
+   "is": "0x0000000000000000000000000000000000000000000000000000000000000000",
+   "says": "the EIP-1967 implementation slot is zero"
+  },
+  {
+   "id": "owner",
+   "call": "0x8831e1cd90a9cec85848fdf3f4dcc3ca168da504",
+   "fn": "owner()(address)",
+   "is": "0x610402fc768f179712aa567d3fb0b2c99c4dd335",
+   "says": "the owner key is 0x610402fc768f179712aa567d3fb0b2c99c4dd335"
+  },
+  {
+   "id": "owner-eoa",
+   "code": "0x610402fc768f179712aa567d3fb0b2c99c4dd335",
+   "is": "empty",
+   "says": "the owner account has no code at the block"
+  },
+  {
+   "id": "owner-nonce",
+   "nonce": "0x610402fc768f179712aa567d3fb0b2c99c4dd335",
+   "min": 76,
+   "says": "the owner is a live key with at least 76 transactions"
+  },
+  {
+   "id": "token-count",
+   "call": "0x8831e1cd90a9cec85848fdf3f4dcc3ca168da504",
+   "fn": "tokenCount()(uint256)",
+   "is": 0,
+   "says": "no token was ever minted"
+  },
+  {
+   "id": "eth-balance",
+   "call": "0xca11bde05977b3631167028862be2a173976ca11",
+   "fn": "getEthBalance(address)(uint256)",
+   "args": ["0x8831e1cd90a9cec85848fdf3f4dcc3ca168da504"],
+   "is": 0,
+   "says": "the contract holds no ETH at the block"
+  }
+ ]
+}

@@ -1,0 +1,146 @@
+[
+ {
+  "id": "ecdsa",
+  "says": "the only signature recovery compares the signer with owner()",
+  "status": "ok",
+  "found": "SaveTheDate.sol lines 2135-2139: function _validateDiscount(DateToMint calldata tokenDate) internal view returns (bool) { if (tokenDate.pass.length > 0) "
+ },
+ {
+  "id": "discount-call",
+  "says": "mintDate is the only caller of the discount check",
+  "status": "ok",
+  "found": "SaveTheDate.sol lines 2042-2042: if (tokenDate.isRandom && !_communityExempt && _validateDiscount(tokenDate)) {"
+ },
+ {
+  "id": "availability",
+  "says": "checkDateAvailability excludes both enum values",
+  "status": "ok",
+  "found": "SaveTheDate.sol lines 1995-1996: function checkDateAvailability(string memory tokenDate) public view returns (bool) { return (mintedDates[tokenDate] != D"
+ },
+ {
+  "id": "status-enum",
+  "says": "the date status enum has only Reserved and Minted",
+  "status": "ok",
+  "found": "SaveTheDate.sol lines 1815-1818: enum DateStatus { Reserved, Minted }"
+ },
+ {
+  "id": "mint-gate",
+  "says": "mintDate requires checkDateAvailability before minting",
+  "status": "ok",
+  "found": "SaveTheDate.sol lines 2057-2057: require(checkDateAvailability(_tokenDate), \"Date is unavailable\");"
+ },
+ {
+  "id": "write-mint",
+  "says": "mintDate writes Minted only after the availability require",
+  "status": "ok",
+  "found": "SaveTheDate.sol lines 2057-2061: require(checkDateAvailability(_tokenDate), \"Date is unavailable\"); uint256 tokenId = nextToken(); _safeMint(_msgSender()"
+ },
+ {
+  "id": "write-donated",
+  "says": "mintDonatedDate writes Minted only after the availability require",
+  "status": "ok",
+  "found": "SaveTheDate.sol lines 2075-2080: require(checkDateAvailability(_tokenDate), \"Date is unavailable\"); uint256 tokenId = nextToken(); _safeMint(recipient, t"
+ },
+ {
+  "id": "write-reserve",
+  "says": "reserveDate writes Reserved only after the availability require",
+  "status": "ok",
+  "found": "SaveTheDate.sol lines 2101-2103: require(checkDateAvailability(_tokenDate), \"Date is unavailable\"); require(_verifyDate(bookedDate.year, bookedDate.month"
+ },
+ {
+  "id": "write-release",
+  "says": "releaseDate deletes only after the availability require",
+  "status": "ok",
+  "found": "SaveTheDate.sol lines 2123-2124: require(checkDateAvailability(_tokenDate), \"Date is unavailable\"); delete mintedDates[_tokenDate];"
+ },
+ {
+  "id": "avail-false",
+  "says": "checkDateAvailability returns false for a valid date",
+  "status": "ok",
+  "found": "False"
+ },
+ {
+  "id": "avail-false2",
+  "says": "checkDateAvailability returns false for another valid date",
+  "status": "ok",
+  "found": "False"
+ },
+ {
+  "id": "minted-zero",
+  "says": "an unset date maps to 0, the Reserved enum value",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "reserve-reverts",
+  "says": "the owner's reserveDate call reverts Date is unavailable",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted: Date is unavailable', 'data': '0x08c379a000000000000000000000000000000000000000000000000000000000000000200)"
+ },
+ {
+  "id": "release-reverts",
+  "says": "the owner's releaseDate call reverts Date is unavailable",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted: Date is unavailable', 'data': '0x08c379a000000000000000000000000000000000000000000000000000000000000000200)"
+ },
+ {
+  "id": "donate-reverts",
+  "says": "the owner's mintDonatedDate call reverts Date is unavailable",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted: Date is unavailable', 'data': '0x08c379a000000000000000000000000000000000000000000000000000000000000000200)"
+ },
+ {
+  "id": "mint-reverts",
+  "says": "mintDate reverts Date is unavailable even with the price slot zeroed",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted: Date is unavailable', 'data': '0x08c379a000000000000000000000000000000000000000000000000000000000000000200)"
+ },
+ {
+  "id": "no-upgrade",
+  "says": "the runtime code has no upgradeTo selector",
+  "status": "ok",
+  "found": "0x3659cfe6 absent"
+ },
+ {
+  "id": "no-1271",
+  "says": "the runtime code has no ERC-1271 signature check",
+  "status": "ok",
+  "found": "0x1626ba7e absent"
+ },
+ {
+  "id": "no-proxy-slot",
+  "says": "the EIP-1967 implementation slot is zero",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "owner",
+  "says": "the owner key is 0x610402fc768f179712aa567d3fb0b2c99c4dd335",
+  "status": "ok",
+  "found": "0x610402fc768f179712aa567d3fb0b2c99c4dd335"
+ },
+ {
+  "id": "owner-eoa",
+  "says": "the owner account has no code at the block",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "owner-nonce",
+  "says": "the owner is a live key with at least 76 transactions",
+  "status": "ok",
+  "found": "76"
+ },
+ {
+  "id": "token-count",
+  "says": "no token was ever minted",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "eth-balance",
+  "says": "the contract holds no ETH at the block",
+  "status": "ok",
+  "found": "0"
+ }
+]

@@ -1,0 +1,266 @@
+{
+  "parts": [
+    {
+      "part": "disproof",
+      "holds": true,
+      "why": "SaveTheDate.sol lines 2135-2139: _validateDiscount is the only ECDSA.recover and compares owner() with the signer; its only caller is mintDate at 2042, where it only lowers the price. checkDateAvailability (1995-1996) excludes both DateStatus values (1815-1818), so it is false for every string; mintDate (2057), mintDonatedDate (2075), reserveDate (2101) and releaseDate (2123) all require it and revert 'Date is unavailable'. The only writes to mintedDates (2061, 2080, 2103, 2124) sit behind those requires and store only Minted, Reserved or delete; no upgrade selector exists; tokenCount is 0. No mint succeeds before or after EIP-8151 and no key can reopen the path.",
+      "checks": [
+        "disproof-ecdsa",
+        "disproof-discount-call",
+        "disproof-enum",
+        "disproof-availability",
+        "disproof-mint-require",
+        "disproof-mint-order",
+        "disproof-donate-require",
+        "disproof-reserve-require",
+        "disproof-release-require",
+        "disproof-avail-call",
+        "disproof-avail-empty",
+        "disproof-minted-zero",
+        "disproof-reserve-revert",
+        "disproof-release-revert",
+        "disproof-donate-revert",
+        "disproof-no-upgrade",
+        "disproof-no-upgrade2",
+        "disproof-owner",
+        "disproof-owner-eoa",
+        "disproof-owner-nonce",
+        "disproof-token-count"
+      ]
+    }
+  ],
+  "attempts": {
+    "recoveries-seen": {
+      "result": "does-not-apply",
+      "note": "The dossier's scan is empty ({}): there is no scan.window, scan.recovered or replay record for this address, so no real recovery is on record."
+    },
+    "unnamed-call": {
+      "result": "does-not-apply",
+      "note": "The dossier's scan has no scan.codes entries; the source's only recovery is the named ECDSA.recover at SaveTheDate.sol line 2139, and an opcode scan of the 14,264-byte runtime code shows no DELEGATECALL, CALLCODE, CREATE or SELFDESTRUCT."
+    },
+    "other-contract": {
+      "result": "does-not-apply",
+      "note": "The dossier's dependents list is empty; the contract does its own ECDSA.recover inside _validateDiscount and no other contract checks this signature on its behalf."
+    },
+    "proxies": {
+      "result": "tried-holds",
+      "note": "The dossier's scan.implementation_of is empty and copies is empty, so no proxy or clone in the study's table points at this address; the address runs its own 14,264-byte contract code, not a delegation.",
+      "checks": ["disproof-code"]
+    },
+    "disproof-read": {
+      "result": "tried-holds",
+      "note": "Every read behind the disproof was re-run at block 26,438,999: the enum, the availability expression, the four requires, checkDateAvailability false for two strings, mintedDates 0, the three owner reverts, owner() a live EOA with nonce 76, no upgrade selectors, tokenCount 0.",
+      "checks": [
+        "disproof-enum",
+        "disproof-availability",
+        "disproof-mint-require",
+        "disproof-donate-require",
+        "disproof-reserve-require",
+        "disproof-release-require",
+        "disproof-avail-call",
+        "disproof-avail-empty",
+        "disproof-minted-zero",
+        "disproof-reserve-revert",
+        "disproof-release-revert",
+        "disproof-donate-revert",
+        "disproof-owner",
+        "disproof-owner-eoa",
+        "disproof-owner-nonce",
+        "disproof-no-upgrade",
+        "disproof-no-upgrade2",
+        "disproof-token-count"
+      ]
+    },
+    "reopened": {
+      "result": "tried-holds",
+      "note": "No one can set mintedDates to another value: the enum has only Reserved and Minted, every write to mintedDates (2061, 2080, 2103, 2124) follows a require(checkDateAvailability) that is always false, no setter writes the mapping, there is no upgrade selector or DELEGATECALL, tokenCount is 0, and the owner's beginPhase/setSuspendedSale do not affect the availability check.",
+      "checks": [
+        "disproof-enum",
+        "disproof-availability",
+        "disproof-mint-require",
+        "disproof-mint-order",
+        "disproof-donate-require",
+        "disproof-reserve-require",
+        "disproof-release-require",
+        "disproof-no-upgrade",
+        "disproof-no-upgrade2",
+        "disproof-token-count",
+        "disproof-avail-call"
+      ]
+    }
+  },
+  "verdict": "agree",
+  "objections": [],
+  "checks": [
+    {
+      "id": "disproof-code",
+      "code": "0x8831e1cd90a9cec85848fdf3f4dcc3ca168da504",
+      "is": "contract",
+      "bytes": 14264,
+      "says": "the address runs its own 14,264-byte contract code, not a delegation"
+    },
+    {
+      "id": "disproof-ecdsa",
+      "source": "0x8831e1cd90a9cec85848fdf3f4dcc3ca168da504",
+      "file": "SaveTheDate.sol",
+      "lines": [2135, 2139],
+      "has": "return (owner() == ECDSA.recover(hash, tokenDate.pass));",
+      "says": "the only recovery compares ECDSA.recover with owner() in _validateDiscount"
+    },
+    {
+      "id": "disproof-discount-call",
+      "source": "0x8831e1cd90a9cec85848fdf3f4dcc3ca168da504",
+      "file": "SaveTheDate.sol",
+      "line": 2042,
+      "has": "if (tokenDate.isRandom && !_communityExempt && _validateDiscount(tokenDate)) {",
+      "says": "mintDate calls the discount check, and only to pick the price"
+    },
+    {
+      "id": "disproof-enum",
+      "source": "0x8831e1cd90a9cec85848fdf3f4dcc3ca168da504",
+      "file": "SaveTheDate.sol",
+      "lines": [1815, 1818],
+      "has": "enum DateStatus { Reserved, Minted }",
+      "says": "DateStatus has only Reserved and Minted, so stored status is 0 or 1"
+    },
+    {
+      "id": "disproof-availability",
+      "source": "0x8831e1cd90a9cec85848fdf3f4dcc3ca168da504",
+      "file": "SaveTheDate.sol",
+      "lines": [1995, 1996],
+      "has": "return (mintedDates[tokenDate] != DateStatus.Reserved && mintedDates[tokenDate] != DateStatus.Minted);",
+      "says": "checkDateAvailability excludes both enum values, so it is always false"
+    },
+    {
+      "id": "disproof-mint-require",
+      "source": "0x8831e1cd90a9cec85848fdf3f4dcc3ca168da504",
+      "file": "SaveTheDate.sol",
+      "line": 2057,
+      "has": "require(checkDateAvailability(_tokenDate), \"Date is unavailable\");",
+      "says": "mintDate requires an available date before minting"
+    },
+    {
+      "id": "disproof-mint-order",
+      "source": "0x8831e1cd90a9cec85848fdf3f4dcc3ca168da504",
+      "file": "SaveTheDate.sol",
+      "lines": [2057, 2061],
+      "has": "require(checkDateAvailability(_tokenDate), \"Date is unavailable\"); uint256 tokenId = nextToken(); _safeMint(_msgSender(), tokenId); _setTokenDateURI(tokenId, _tokenDate); mintedDates[_tokenDate] = DateStatus.Minted;",
+      "says": "the mint and the Minted write follow the availability require"
+    },
+    {
+      "id": "disproof-donate-require",
+      "source": "0x8831e1cd90a9cec85848fdf3f4dcc3ca168da504",
+      "file": "SaveTheDate.sol",
+      "lines": [2071, 2080],
+      "has": "require(checkDateAvailability(_tokenDate), \"Date is unavailable\"); uint256 tokenId = nextToken(); _safeMint(recipient, tokenId); _setTokenDateURI(tokenId, _tokenDate); mintedDates[_tokenDate] = DateStatus.Minted;",
+      "says": "mintDonatedDate gates its mint and Minted write on availability"
+    },
+    {
+      "id": "disproof-reserve-require",
+      "source": "0x8831e1cd90a9cec85848fdf3f4dcc3ca168da504",
+      "file": "SaveTheDate.sol",
+      "lines": [2099, 2103],
+      "has": "require(checkDateAvailability(_tokenDate), \"Date is unavailable\"); require(_verifyDate(bookedDate.year, bookedDate.month, bookedDate.day), \"Date is invalid\"); mintedDates[_tokenDate] = DateStatus.Reserved;",
+      "says": "reserveDate gates its Reserved write on availability"
+    },
+    {
+      "id": "disproof-release-require",
+      "source": "0x8831e1cd90a9cec85848fdf3f4dcc3ca168da504",
+      "file": "SaveTheDate.sol",
+      "lines": [2121, 2124],
+      "has": "require(checkDateAvailability(_tokenDate), \"Date is unavailable\"); delete mintedDates[_tokenDate];",
+      "says": "releaseDate gates its delete on availability"
+    },
+    {
+      "id": "disproof-avail-call",
+      "call": "0x8831e1cd90a9cec85848fdf3f4dcc3ca168da504",
+      "fn": "checkDateAvailability(string)(bool)",
+      "args": ["20200202"],
+      "is": "false",
+      "says": "checkDateAvailability returns false for an unset date at the block"
+    },
+    {
+      "id": "disproof-avail-empty",
+      "call": "0x8831e1cd90a9cec85848fdf3f4dcc3ca168da504",
+      "fn": "checkDateAvailability(string)(bool)",
+      "args": [""],
+      "is": "false",
+      "says": "checkDateAvailability returns false for the empty string too"
+    },
+    {
+      "id": "disproof-minted-zero",
+      "call": "0x8831e1cd90a9cec85848fdf3f4dcc3ca168da504",
+      "fn": "mintedDates(string)(uint8)",
+      "args": ["20200202"],
+      "is": "0",
+      "says": "an unset date reads 0, the Reserved value"
+    },
+    {
+      "id": "disproof-reserve-revert",
+      "call": "0x8831e1cd90a9cec85848fdf3f4dcc3ca168da504",
+      "fn": "reserveDate((uint256,uint256,uint256,bool,bytes))",
+      "args": [[2020, 2, 2, false, "0x"]],
+      "from": "0x610402fC768F179712aA567d3fb0B2C99C4Dd335",
+      "reverts_with": "Date is unavailable",
+      "says": "the owner's reserveDate call reverts Date is unavailable"
+    },
+    {
+      "id": "disproof-release-revert",
+      "call": "0x8831e1cd90a9cec85848fdf3f4dcc3ca168da504",
+      "fn": "releaseDate((uint256,uint256,uint256,bool,bytes))",
+      "args": [[2020, 2, 2, false, "0x"]],
+      "from": "0x610402fC768F179712aA567d3fb0B2C99C4Dd335",
+      "reverts_with": "Date is unavailable",
+      "says": "the owner's releaseDate call reverts Date is unavailable"
+    },
+    {
+      "id": "disproof-donate-revert",
+      "call": "0x8831e1cd90a9cec85848fdf3f4dcc3ca168da504",
+      "fn": "mintDonatedDate((uint256,uint256,uint256,bool,bytes),address)",
+      "args": [[2020, 2, 2, false, "0x"], "0x610402fC768F179712aA567d3fb0B2C99C4Dd335"],
+      "from": "0x610402fC768F179712aA567d3fb0B2C99C4Dd335",
+      "reverts_with": "Date is unavailable",
+      "says": "the owner's mintDonatedDate call reverts Date is unavailable"
+    },
+    {
+      "id": "disproof-no-upgrade",
+      "selector": "0x8831e1cd90a9cec85848fdf3f4dcc3ca168da504",
+      "fn": "upgradeTo(address)",
+      "absent": true,
+      "says": "the runtime code has no upgradeTo selector"
+    },
+    {
+      "id": "disproof-no-upgrade2",
+      "selector": "0x8831e1cd90a9cec85848fdf3f4dcc3ca168da504",
+      "fn": "upgradeToAndCall(address,bytes)",
+      "absent": true,
+      "says": "the runtime code has no upgradeToAndCall selector"
+    },
+    {
+      "id": "disproof-owner",
+      "call": "0x8831e1cd90a9cec85848fdf3f4dcc3ca168da504",
+      "fn": "owner()(address)",
+      "is": "0x610402fc768f179712aa567d3fb0b2c99c4dd335",
+      "says": "the owner that signs discount passes is 0x6104...d335"
+    },
+    {
+      "id": "disproof-owner-eoa",
+      "code": "0x610402fc768f179712aa567d3fb0b2c99c4dd335",
+      "is": "empty",
+      "says": "the owner account has no code at the block"
+    },
+    {
+      "id": "disproof-owner-nonce",
+      "nonce": "0x610402fc768f179712aa567d3fb0b2c99c4dd335",
+      "min": 76,
+      "says": "the owner is a live key that has sent at least 76 transactions"
+    },
+    {
+      "id": "disproof-token-count",
+      "call": "0x8831e1cd90a9cec85848fdf3f4dcc3ca168da504",
+      "fn": "tokenCount()(uint256)",
+      "is": "0",
+      "says": "tokenCount is 0, so no token was ever minted"
+    }
+  ]
+}
