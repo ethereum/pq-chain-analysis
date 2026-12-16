@@ -1,0 +1,134 @@
+[
+ {
+  "id": "oracle-var",
+  "says": "the oracle key is a storage variable in the contract",
+  "status": "ok",
+  "found": "DHPTSwap.sol lines 743-743: address public oracle;"
+ },
+ {
+  "id": "sig1",
+  "says": "the buy and sell helpers accept only a signature that recovers to the stored oracle key",
+  "status": "ok",
+  "found": "DHPTSwap.sol lines 1115-1115: if (ECDSA.recover(ethHash, signature) == oracle) {"
+ },
+ {
+  "id": "sig2",
+  "says": "the swap helper accepts only a signature that recovers to the stored oracle key",
+  "status": "ok",
+  "found": "DHPTSwap.sol lines 1130-1130: if (ECDSA.recover(ethHash, signature) == oracle) {"
+ },
+ {
+  "id": "entry-buy",
+  "says": "oracleBuyDHPT requires a signature from the stored oracle key",
+  "status": "ok",
+  "found": "DHPTSwap.sol lines 946-946: require(_isOracleSigValid(msg.sender, blockNumber, poolAddress, poolPrice, stableCoinAmount, signature), \"signature inva"
+ },
+ {
+  "id": "entry-sell",
+  "says": "oracleSellDHPT requires a signature from the stored oracle key",
+  "status": "ok",
+  "found": "DHPTSwap.sol lines 986-986: require(_isOracleSigValid(msg.sender, blockNumber, poolAddress, poolPrice, stableCoinAmount, signature), \"signature inva"
+ },
+ {
+  "id": "entry-from",
+  "says": "oracleBuyDHPTFrom requires a signature from the stored oracle key",
+  "status": "ok",
+  "found": "DHPTSwap.sol lines 1021-1021: require(_isOracleSigValid(msg.sender, blockNumber, poolAddress, poolPrice, susdAmount, signature), \"signature invalid\");"
+ },
+ {
+  "id": "entry-swap",
+  "says": "oracleSwapDHPT requires a signature from the stored oracle key",
+  "status": "ok",
+  "found": "DHPTSwap.sol lines 1066-1066: require(_isOracleSwapSigValid(msg.sender, blockNumber, poolAddressA, poolPriceA, poolAmountA, poolAddressB, poolPriceB, "
+ },
+ {
+  "id": "ecrecover",
+  "says": "ECDSA.recover takes the signer from the ecrecover precompile",
+  "status": "ok",
+  "found": "DHPTSwap.sol lines 700-700: address signer = ecrecover(hash, v, r, s);"
+ },
+ {
+  "id": "signer-zero",
+  "says": "an empty recovery result makes the signature check revert",
+  "status": "ok",
+  "found": "DHPTSwap.sol lines 701-701: require(signer != address(0), \"ECDSA: invalid signature\");"
+ },
+ {
+  "id": "spec",
+  "says": "the pinned EIP text returns empty output for an account with real code, except an EIP-7702 delegation",
+  "status": "skip",
+  "found": "a written record, not re-run"
+ },
+ {
+  "id": "setoracle",
+  "says": "setOracle, onlyOwner, replaces the stored oracle key",
+  "status": "ok",
+  "found": "DHPTSwap.sol lines 1207-1212: function setOracle(address _oracle) public onlyOwner { oracle = _oracle; }"
+ },
+ {
+  "id": "enable",
+  "says": "enableBuySell, onlyOwner, sets the oracle buy and sell switches",
+  "status": "ok",
+  "found": "DHPTSwap.sol lines 1247-1255: function enableBuySell(bool _enableBuy, bool _enableSell, bool _enableOracleBuy, bool _enableOracleSell) public onlyOwne"
+ },
+ {
+  "id": "onlyowner",
+  "says": "onlyOwner accepts calls only from the stored owner",
+  "status": "ok",
+  "found": "DHPTSwap.sol lines 608-608: require(_owner == _msgSender(), \"Ownable: caller is not the owner\");"
+ },
+ {
+  "id": "oracle-disabled",
+  "says": "each oracle trade function reverts while its switch is off",
+  "status": "ok",
+  "found": "DHPTSwap.sol lines 1102-1102: require(enableOracle, \"oracle disabled\");"
+ },
+ {
+  "id": "oracle",
+  "says": "the stored oracle key is unset at the block",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000"
+ },
+ {
+  "id": "buy-off",
+  "says": "oracle buying is switched off at the block",
+  "status": "ok",
+  "found": "False"
+ },
+ {
+  "id": "sell-off",
+  "says": "oracle selling is switched off at the block",
+  "status": "ok",
+  "found": "False"
+ },
+ {
+  "id": "owner",
+  "says": "the owner that can call setOracle and enableBuySell",
+  "status": "ok",
+  "found": "0x4f9dfef24e6c5109a7869981f3ffdd865c8546a5"
+ },
+ {
+  "id": "owner-eoa",
+  "says": "the owner account has no code at the block",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "owner-live",
+  "says": "the owner account is live and can send transactions",
+  "status": "ok",
+  "found": "719"
+ },
+ {
+  "id": "no-1271",
+  "says": "the code holds no ERC-1271 isValidSignature selector",
+  "status": "ok",
+  "found": "absent in 19,374 bytes"
+ },
+ {
+  "id": "no-1271-legacy",
+  "says": "the code holds no legacy isValidSignature selector",
+  "status": "ok",
+  "found": "absent in 19,374 bytes"
+ }
+]

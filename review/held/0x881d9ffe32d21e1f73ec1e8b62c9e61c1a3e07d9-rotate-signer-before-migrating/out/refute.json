@@ -1,0 +1,356 @@
+{
+ "cold_read": {
+  "what_is_wrong": "DHPTSwap's four oracle trade functions check an ECDSA signature against a stored oracle key; under EIP-8151, if the oracle account takes real code, ecrecover returns nothing and the signature check reverts, so oracle trades stop working. The oracle key is unset and both oracle switches are off, but the owner can set a key and enable them.",
+  "how_bad": "INFORMATIONAL migration notice: it breaks only if the oracle key holder moves its own account to real code, nothing is locked or lost, and the owner can rotate the key beforehand.",
+  "whose_money": "No one's: the contract holds $0 in ETH and priced tokens at the block, and the oracle signature only gates trades at a signed price rather than holding user funds.",
+  "what_can_the_team_do": "The owner, a live account without code, can call setOracle to install a new oracle key and enableBuySell to turn the oracle switches on or off; keep oracle trades off until the key is set and rotated."
+ },
+ "parts": [
+  {
+   "part": "what-1",
+   "holds": true,
+   "why": "All four oracle entry points (lines 946, 986, 1021, 1066) require _isOracleSigValid or _isOracleSwapSigValid, and lines 1115 and 1130 compare ECDSA.recover of the eth-signed hash with the stored oracle variable (line 743).",
+   "checks": ["oracle-var", "sig-valid", "sig-swap", "entry-buy", "entry-sell", "entry-from", "entry-swap"]
+  },
+  {
+   "part": "what-2",
+   "holds": true,
+   "why": "At block 26,438,999 oracle() is the zero address and enableOracleBuy() and enableOracleSell() are false; setOracle is onlyOwner and writes oracle, enableBuySell is onlyOwner and writes both oracle switches, and owner() is 0x4f9dfef24e6c5109a7869981f3ffdd865c8546a5, an account with no code and nonce 719.",
+   "checks": ["oracle", "buy-off", "sell-off", "setoracle", "enable", "onlyowner", "owner", "owner-eoa", "owner-live"]
+  },
+  {
+   "part": "what-3",
+   "holds": true,
+   "why": "ECDSA.recover calls ecrecover at line 700 and reverts when the recovered address is zero (line 701); under the pinned EIP-8151 spec ecrecover returns empty output for an account with real code (so the check reverts) and still returns the address for a 7702 delegation.",
+   "checks": ["ecrecover", "signer-zero", "spec"]
+  },
+  {
+   "part": "evidence-1",
+   "holds": true,
+   "why": "The verified DHPTSwap.sol requires the signature on all four oracle trade entry points (lines 946, 986, 1021, 1066) and both helpers (lines 1115, 1130) accept only an ECDSA recovery equal to the stored oracle key (line 743).",
+   "checks": ["oracle-var", "sig-valid", "sig-swap", "entry-buy", "entry-sell", "entry-from", "entry-swap"]
+  },
+  {
+   "part": "evidence-2",
+   "holds": true,
+   "why": "setOracle (lines 1207-1212) is onlyOwner and assigns oracle = _oracle; onlyOwner requires _owner == _msgSender() (line 608); owner() is 0x4f9dfef24e6c5109a7869981f3ffdd865c8546a5, whose code is empty and whose nonce is 719 at the block, so it sends transactions and can call setOracle.",
+   "checks": ["setoracle", "onlyowner", "owner", "owner-eoa", "owner-live"]
+  },
+  {
+   "part": "evidence-3",
+   "holds": true,
+   "why": "At block 26,438,999 oracle() returns 0x0000000000000000000000000000000000000000 and both enableOracleBuy() and enableOracleSell() return false.",
+   "checks": ["oracle", "buy-off", "sell-off"]
+  },
+  {
+   "part": "title",
+   "holds": true,
+   "why": "The oracle trade functions accept only signatures recovering to the stored oracle key, and under EIP-8151 ecrecover returns nothing once that account has real code, so the oracle's signatures stop working; the title states that mechanism for DHPTSwap.",
+   "checks": ["sig-valid", "sig-swap", "ecrecover", "signer-zero"]
+  },
+  {
+   "part": "justification",
+   "holds": true,
+   "why": "If the oracle account takes real code its ECDSA signature check fails at ecrecover, and the live owner can call setOracle to replace the key first, which is why this is an INFORMATIONAL migration notice.",
+   "checks": ["ecrecover", "signer-zero", "setoracle", "owner", "owner-eoa", "owner-live"]
+  },
+  {
+   "part": "severity",
+   "holds": true,
+   "why": "Pattern PQ-17 has category migration-notice, which is always INFORMATIONAL; the card rates it INFORMATIONAL and the oracle signature gates trades rather than holding funds.",
+   "checks": ["sig-valid", "setoracle"]
+  },
+  {
+   "part": "pattern",
+   "holds": true,
+   "why": "The recovered address is compared with a stored key (oracle at line 743) that a function can replace (setOracle lines 1207-1212), the stored-key shape of PQ-17; the signature is checked in the same call that uses it and no direct call takes an oracle-signed price, so it is neither PQ-15 nor PQ-19.",
+   "checks": ["oracle-var", "sig-valid", "setoracle", "entry-buy", "direct-buy"]
+  },
+  {
+   "part": "action",
+   "holds": true,
+   "why": "setOracle is onlyOwner and writes oracle, enableBuySell is onlyOwner and writes both oracle switches, and the owner is a live account without code (nonce 719) at the block, so the team can set a new key and keep oracle trades off until then.",
+   "checks": ["setoracle", "enable", "owner", "owner-eoa", "owner-live", "oracle", "buy-off", "sell-off"]
+  }
+ ],
+ "attempts": {
+  "erc1271": {
+   "result": "tried-holds",
+   "note": "No ERC-1271 isValidSignature selector (0x1626ba7e or legacy 0x20c13b0b) is in the runtime code, and the source has no isValidSignature call or code-size branch: both helpers compare only ECDSA.recover's result with the stored oracle.",
+   "checks": ["no-1271", "no-1271-legacy", "sig-valid", "sig-swap"]
+  },
+  "unused-implementation": {
+   "result": "does-not-apply",
+   "note": "The dossier has proxy_of null, no proxy points at this address, copies is empty, the EIP-1967 implementation slot is zero, and owner() is set at this address, so it is initialized and used on its own rather than an unused implementation behind proxies.",
+   "checks": ["impl-slot", "owner", "code-size"]
+  },
+  "key-state": {
+   "result": "tried-holds",
+   "note": "The key really is unset (oracle() is zero) and both oracle switches are false, but the card says exactly that and states the dormancy; the path is not closed because the live owner (no code, nonce 719) can set a new oracle key with setOracle and enable both oracle switches with enableBuySell.",
+   "checks": ["oracle", "buy-off", "sell-off", "setoracle", "enable", "owner", "owner-eoa", "owner-live"]
+  },
+  "setter": {
+   "result": "tried-holds",
+   "note": "setOracle is onlyOwner and assigns oracle = _oracle; onlyOwner requires _owner == _msgSender(); owner() is 0x4f9dfef24e6c5109a7869981f3ffdd865c8546a5, an account with empty code and nonce 719 at the block, so the setter works and its owner can call it.",
+   "checks": ["setoracle", "onlyowner", "owner", "owner-eoa", "owner-live"]
+  },
+  "path-closed": {
+   "result": "tried-holds",
+   "note": "The path is not closed for good: although oracle is zero and both oracle switches are false at the block, the live owner can call setOracle and enableBuySell to reopen it, and the card states that dormancy and reopenability.",
+   "checks": ["oracle", "buy-off", "sell-off", "setoracle", "enable", "owner-live"]
+  },
+  "direct-path": {
+   "result": "tried-holds",
+   "note": "No direct call performs the oracle's signed trade at a signed price: all four oracle entry points require the signature, while the unsigned buyDHPT, sellDHPT and swapDHPT functions compute their price on chain with tokenPriceWithSettle and take no price argument.",
+   "checks": ["entry-buy", "entry-sell", "entry-from", "entry-swap", "direct-buy", "direct-sell", "direct-swap"]
+  },
+  "rechecked-later": {
+   "result": "does-not-apply",
+   "note": "The oracle signature is checked in the same call that uses it by all four oracle entry points, nothing stores a signature or checks it later on chain, and the dossier's scan and use sections are empty; the signature also expires after a 25-block window (oracleBlockBias).",
+   "checks": ["entry-buy", "entry-sell", "entry-from", "entry-swap", "window"]
+  },
+  "taken-back": {
+   "result": "does-not-apply",
+   "note": "The card is a migration notice, not a rated PQ-15 signature finding; no party holds a previously acted-on signature, and each signature is checked in the call that uses it within a 25-block window.",
+   "checks": ["window"]
+  },
+  "wrong-code": {
+   "result": "tried-holds",
+   "note": "The address runs 19,374 bytes of contract code matching the dossier size, its dispatcher contains the selectors of oracle(), owner(), setOracle(address), enableBuySell(bool,bool,bool,bool) and all four oracle trade functions from verified DHPTSwap.sol, and the EIP-1967 implementation slot is zero.",
+   "checks": ["code-size", "impl-slot", "oracle", "owner", "setoracle", "enable", "entry-buy", "entry-sell", "entry-from", "entry-swap"]
+  },
+  "value-whose": {
+   "result": "does-not-apply",
+   "note": "The card states $0 held and names no whose; the address holds 0 ETH at the block (Multicall3 getEthBalance returns 0) and the dossier records no priced tokens and no copies, so there is no amount or owner to misstate.",
+   "checks": ["eth-zero"]
+  },
+  "children": {
+   "result": "does-not-apply",
+   "note": "The ecrecover call (line 700) and the comparison with the stored oracle (lines 1115 and 1130) are in DHPTSwap.sol itself; the contracts it calls (IDHedge, IERC20, addressResolver) do not verify the oracle signature.",
+   "checks": ["ecrecover", "sig-valid", "sig-swap"]
+  },
+  "gas": {
+   "result": "does-not-apply",
+   "note": "This is not a gas finding: ECDSA.recover calls ecrecover directly in Solidity with no fixed gas forwarded (line 700), and the card claims no fixed gas amount.",
+   "checks": ["ecrecover"]
+  },
+  "breaks-by-itself": {
+   "result": "tried-holds",
+   "note": "Nothing fails under EIP-8151 with nobody migrating: ecrecover is called with the call's full gas (no fixed gas amount), the oracle key is unset (zero, no code) and both oracle switches are off at the block, and the card cites no replay.",
+   "checks": ["ecrecover", "oracle", "buy-off", "sell-off"]
+  }
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {
+   "id": "oracle-var",
+   "source": "0x881d9ffe32d21e1f73ec1e8b62c9e61c1a3e07d9",
+   "file": "DHPTSwap.sol",
+   "line": 743,
+   "has": "address public oracle;",
+   "says": "the oracle key is a storage variable in the contract"
+  },
+  {
+   "id": "sig-valid",
+   "source": "0x881d9ffe32d21e1f73ec1e8b62c9e61c1a3e07d9",
+   "file": "DHPTSwap.sol",
+   "line": 1115,
+   "has": "if (ECDSA.recover(ethHash, signature) == oracle) {",
+   "says": "the buy and sell signature helper accepts only a recovery equal to the stored oracle key"
+  },
+  {
+   "id": "sig-swap",
+   "source": "0x881d9ffe32d21e1f73ec1e8b62c9e61c1a3e07d9",
+   "file": "DHPTSwap.sol",
+   "line": 1130,
+   "has": "if (ECDSA.recover(ethHash, signature) == oracle) {",
+   "says": "the swap signature helper accepts only a recovery equal to the stored oracle key"
+  },
+  {
+   "id": "entry-buy",
+   "source": "0x881d9ffe32d21e1f73ec1e8b62c9e61c1a3e07d9",
+   "file": "DHPTSwap.sol",
+   "line": 946,
+   "has": "require(_isOracleSigValid(msg.sender, blockNumber, poolAddress, poolPrice, stableCoinAmount, signature), \"signature invalid\");",
+   "says": "oracleBuyDHPT requires the oracle signature"
+  },
+  {
+   "id": "entry-sell",
+   "source": "0x881d9ffe32d21e1f73ec1e8b62c9e61c1a3e07d9",
+   "file": "DHPTSwap.sol",
+   "line": 986,
+   "has": "require(_isOracleSigValid(msg.sender, blockNumber, poolAddress, poolPrice, stableCoinAmount, signature), \"signature invalid\");",
+   "says": "oracleSellDHPT requires the oracle signature"
+  },
+  {
+   "id": "entry-from",
+   "source": "0x881d9ffe32d21e1f73ec1e8b62c9e61c1a3e07d9",
+   "file": "DHPTSwap.sol",
+   "line": 1021,
+   "has": "require(_isOracleSigValid(msg.sender, blockNumber, poolAddress, poolPrice, susdAmount, signature), \"signature invalid\");",
+   "says": "oracleBuyDHPTFrom requires the oracle signature"
+  },
+  {
+   "id": "entry-swap",
+   "source": "0x881d9ffe32d21e1f73ec1e8b62c9e61c1a3e07d9",
+   "file": "DHPTSwap.sol",
+   "line": 1066,
+   "has": "require(_isOracleSwapSigValid(msg.sender, blockNumber, poolAddressA, poolPriceA, poolAmountA, poolAddressB, poolPriceB, signature), \"signature invalid\");",
+   "says": "oracleSwapDHPT requires the oracle signature"
+  },
+  {
+   "id": "ecrecover",
+   "source": "0x881d9ffe32d21e1f73ec1e8b62c9e61c1a3e07d9",
+   "file": "DHPTSwap.sol",
+   "line": 700,
+   "has": "address signer = ecrecover(hash, v, r, s);",
+   "says": "ECDSA.recover takes the signer from the ecrecover precompile"
+  },
+  {
+   "id": "signer-zero",
+   "source": "0x881d9ffe32d21e1f73ec1e8b62c9e61c1a3e07d9",
+   "file": "DHPTSwap.sol",
+   "line": 701,
+   "has": "require(signer != address(0), \"ECDSA: invalid signature\");",
+   "says": "an empty recovery result makes the signature check revert"
+  },
+  {
+   "id": "setoracle",
+   "source": "0x881d9ffe32d21e1f73ec1e8b62c9e61c1a3e07d9",
+   "file": "DHPTSwap.sol",
+   "lines": [1207, 1212],
+   "has": "function setOracle(address _oracle)",
+   "says": "setOracle, onlyOwner, writes the stored oracle key"
+  },
+  {
+   "id": "onlyowner",
+   "source": "0x881d9ffe32d21e1f73ec1e8b62c9e61c1a3e07d9",
+   "file": "DHPTSwap.sol",
+   "line": 608,
+   "has": "require(_owner == _msgSender(), \"Ownable: caller is not the owner\");",
+   "says": "onlyOwner requires the caller to be the stored owner"
+  },
+  {
+   "id": "enable",
+   "source": "0x881d9ffe32d21e1f73ec1e8b62c9e61c1a3e07d9",
+   "file": "DHPTSwap.sol",
+   "lines": [1247, 1255],
+   "has": "function enableBuySell(bool _enableBuy, bool _enableSell, bool _enableOracleBuy, bool _enableOracleSell)",
+   "says": "enableBuySell, onlyOwner, sets both oracle switches"
+  },
+  {
+   "id": "window",
+   "source": "0x881d9ffe32d21e1f73ec1e8b62c9e61c1a3e07d9",
+   "file": "DHPTSwap.sol",
+   "lines": [1097, 1105],
+   "has": "require(blockNumber.add(oracleBlockBias) > block.number, \"transaction timed out\");",
+   "says": "each oracle signature is valid only inside the oracleBlockBias block window"
+  },
+  {
+   "id": "direct-buy",
+   "source": "0x881d9ffe32d21e1f73ec1e8b62c9e61c1a3e07d9",
+   "file": "DHPTSwap.sol",
+   "line": 864,
+   "has": "uint256 poolPrice = tokenPriceWithSettle(poolAddress);",
+   "says": "the unsigned buyDHPT path computes its price from the pool on chain, not from an oracle-signed price"
+  },
+  {
+   "id": "direct-sell",
+   "source": "0x881d9ffe32d21e1f73ec1e8b62c9e61c1a3e07d9",
+   "file": "DHPTSwap.sol",
+   "line": 823,
+   "has": "uint256 poolPrice = tokenPriceWithSettle(poolAddress);",
+   "says": "the unsigned sellDHPT path computes its price from the pool on chain, not from an oracle-signed price"
+  },
+  {
+   "id": "direct-swap",
+   "source": "0x881d9ffe32d21e1f73ec1e8b62c9e61c1a3e07d9",
+   "file": "DHPTSwap.sol",
+   "line": 901,
+   "has": "uint256 poolPriceA = tokenPriceWithSettle(poolAddressA);",
+   "says": "the unsigned swapDHPT path computes its prices from the pools on chain, not from oracle-signed prices"
+  },
+  {
+   "id": "oracle",
+   "call": "0x881d9ffe32d21e1f73ec1e8b62c9e61c1a3e07d9",
+   "fn": "oracle()(address)",
+   "is": "0x0000000000000000000000000000000000000000",
+   "says": "the stored oracle key is unset at the block"
+  },
+  {
+   "id": "buy-off",
+   "call": "0x881d9ffe32d21e1f73ec1e8b62c9e61c1a3e07d9",
+   "fn": "enableOracleBuy()(bool)",
+   "is": false,
+   "says": "oracle buying is switched off at the block"
+  },
+  {
+   "id": "sell-off",
+   "call": "0x881d9ffe32d21e1f73ec1e8b62c9e61c1a3e07d9",
+   "fn": "enableOracleSell()(bool)",
+   "is": false,
+   "says": "oracle selling is switched off at the block"
+  },
+  {
+   "id": "owner",
+   "call": "0x881d9ffe32d21e1f73ec1e8b62c9e61c1a3e07d9",
+   "fn": "owner()(address)",
+   "is": "0x4f9dfef24e6c5109a7869981f3ffdd865c8546a5",
+   "says": "the owner that can call setOracle and enableBuySell"
+  },
+  {
+   "id": "owner-eoa",
+   "code": "0x4f9dfef24e6c5109a7869981f3ffdd865c8546a5",
+   "is": "empty",
+   "says": "the owner account has no code at the block"
+  },
+  {
+   "id": "owner-live",
+   "nonce": "0x4f9dfef24e6c5109a7869981f3ffdd865c8546a5",
+   "min": 100,
+   "says": "the owner account has sent transactions and can send more"
+  },
+  {
+   "id": "no-1271",
+   "bytecode": "0x881d9ffe32d21e1f73ec1e8b62c9e61c1a3e07d9",
+   "has": "1626ba7e",
+   "absent": true,
+   "says": "the code holds no ERC-1271 isValidSignature selector"
+  },
+  {
+   "id": "no-1271-legacy",
+   "bytecode": "0x881d9ffe32d21e1f73ec1e8b62c9e61c1a3e07d9",
+   "has": "20c13b0b",
+   "absent": true,
+   "says": "the code holds no legacy ERC-1271 isValidSignature selector"
+  },
+  {
+   "id": "code-size",
+   "code": "0x881d9ffe32d21e1f73ec1e8b62c9e61c1a3e07d9",
+   "is": "contract",
+   "bytes": 19374,
+   "says": "the address runs 19,374 bytes of contract code"
+  },
+  {
+   "id": "impl-slot",
+   "storage": "0x881d9ffe32d21e1f73ec1e8b62c9e61c1a3e07d9",
+   "slot": "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc",
+   "is": "0x0",
+   "says": "the EIP-1967 implementation slot is empty"
+  },
+  {
+   "id": "eth-zero",
+   "call": "0xcA11bde05977b3631167028862bE2a173976CA11",
+   "fn": "getEthBalance(address)(uint256)",
+   "args": ["0x881d9ffe32d21e1f73ec1e8b62c9e61c1a3e07d9"],
+   "is": 0,
+   "says": "the contract holds no ETH at the block"
+  },
+  {
+   "id": "spec",
+   "ref": "https://github.com/ethereum/EIPs/blob/8194528a2ee9a4893a398a5871c470ab0ac3b09a/EIPS/eip-8151.md",
+   "says": "the pinned EIP text returns empty output for an account with real code, except an EIP-7702 delegation"
+  }
+ ]
+}
