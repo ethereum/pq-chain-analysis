@@ -2,7 +2,7 @@
 id: conditionaltokens-7e9ec823-point-sum-collection-ids
 format: 2
 title: Market collateral can be redeemed twice once BN254 discrete logs fall
-status: candidate
+status: confirmed
 severity: CRITICAL
 justification: Pooled collateral pays twice once discrete logs fall; immutable, no admin, and holders cannot all move.
 category: classical-exposure
@@ -74,32 +74,56 @@ checks:
   line: 1327
   has: 'require(collateralToken.transferFrom(msg.sender, address(this), amount), "could not receive collateral tokens");'
   says: "splitting from collateral takes the deposit into this contract, which holds every market's collateral together"
-  for: [what, notes]
+  for: [what, notes, whose]
 - id: payout
   source: "0x7e9ec82304c0a39b8e4a35c55a7d4c3cc7b5e33a"
   file: contracts/ConditionalTokens.sol
   line: 1441
   has: 'require(collateralToken.transfer(msg.sender, totalPayout), "could not transfer payout to message sender");'
   says: "redeeming pays out of the contract's own collateral balance"
-  for: [what, evidence-2, justification]
+  for: [what, evidence-2, justification, whose]
 - id: no-owner
   call: "0x7e9ec82304c0a39b8e4a35c55a7d4c3cc7b5e33a"
   fn: owner()(address)
   reverts: true
   says: "the contract has no owner function: nobody can change or pause it"
   for: [justification, action]
+- id: no-impl-slot
+  storage: "0x7e9ec82304c0a39b8e4a35c55a7d4c3cc7b5e33a"
+  slot: "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc"
+  is: 0
+  says: "the EIP-1967 implementation slot is empty: the address runs its own code, not a proxy's"
+  for: [justification, action]
+- id: no-admin-slot
+  storage: "0x7e9ec82304c0a39b8e4a35c55a7d4c3cc7b5e33a"
+  slot: "0xb53127684a568b3173ae13b9f8a6016e243e63b6e8ee1178d6a717850b5d6103"
+  is: 0
+  says: "the EIP-1967 admin slot is empty: no proxy admin"
+  for: [justification, action]
+- id: no-upgrade
+  selector: "0x7e9ec82304c0a39b8e4a35c55a7d4c3cc7b5e33a"
+  fn: upgradeTo(address)
+  absent: true
+  says: "the code has no upgradeTo function, so the ID scheme cannot be replaced in place"
+  for: [justification, action]
 sources:
 - who: "skylenet:T-01a27b6e-b17b-771d-9f67-589638c8d5bb"
   date: 2026-12-15
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a26d95-246f-7196-9e3e-daa632da0b73, Claude (Anthropic)"
+  date: 2026-12-15
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Source lines 475, 497 and 512 show hash-to-BN254, ecAdd sum and path-free position ids; open prepareCondition; no owner, empty 1967 slots, no upgradeTo."
+  claims: "f6eba27d15c3d85fc5c011dbde84b7c6aa24756de1f3cfb419fb35ef0680e1f3"
 related: [conditionaltokens-c59b0e4d-point-sum-collection-ids]
 ---
 
 ## What happens
 
-This contract holds the collateral of every prediction market built on it. It names each outcome position by adding BN254 curve points. Whoever can take discrete logarithms on that curve can give two different positions one name and redeem a single deposit twice, out of everyone's collateral.
+This contract pools the collateral of every prediction market built on it. It names each outcome position by adding BN254 curve points. Whoever can take discrete logarithms on that curve can give two different positions one name and redeem a single deposit twice, out of everyone's collateral.
 
 ## Evidence
 
@@ -122,3 +146,4 @@ Same code as Gnosis's mainnet Conditional Tokens (the related entry), deployed s
 ### History
 
 - 2026-12-15: scaffolded by tools/new_finding.py at block 26638000; judgment written from the verified source; same mechanism and rating as the Gnosis deployment.
+- 2026-12-15: confirmed at block 26,638,000 by a second reader: EIP-1967 slots and upgradeTo checked absent for immutability, deposit and payout lines back whose.

@@ -2,7 +2,7 @@
 id: ics26router-3af13430-proof-signatures
 format: 2
 title: Eureka router trusts Cosmos Hub votes a quantum computer could forge
-status: candidate
+status: confirmed
 severity: HIGH
 justification: Forged Ed25519 votes pass the cosmoshub-0 proof; the router releases escrow, and only the Hub's validators can fix it.
 category: quantum-exposure
@@ -284,12 +284,32 @@ checks:
   has: "https://github.com/cosmos/ibc/blob/"
   says: the verified source names the team's cosmos GitHub org
   for: [project]
+- id: escrow-per-client
+  source: "0x1ae0b1071a99166248a78e55547b36d44f5b0790"
+  file: ICS20Transfer.sol
+  line: 326
+  has: "IEscrow escrow = _getOrCreateEscrow(msg_.destinationClient);"
+  says: the transfer app pays from the escrow of the packet's destination client
+  for: [notes]
+- id: transfer-pause
+  source: "0x1ae0b1071a99166248a78e55547b36d44f5b0790"
+  file: ICS20Transfer.sol
+  line: 113
+  has: "function pause() external restricted {"
+  says: the transfer app has a pause restricted by the AccessManager
+  for: [notes]
 sources:
 - who: "skylenet:T-01a27b6e-aa09-704a-9b45-ffc08555f833, DeepSeek"
   date: 2026-12-15
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a26d95-1c32-75d0-b6c0-99ee58636d99, Claude (Anthropic)"
+  date: 2026-12-15
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: recvPacket verifies with getClient(destClient) (ICS26Router.sol:172), cosmoshub-0 maps to 0x4bb8 whose SP1 program checks Ed25519 votes; all 40 checks re-read ok"
+  claims: "becd01a26e3f5d912455fc2e0064c903d3c987bbb03e5e2c8bb4a587ca86d043"
 related: []
 ---
 
@@ -307,16 +327,17 @@ The Eureka IBC router accepts an incoming packet when the cosmoshub-0 light clie
 
 ### Mechanism
 
-recvPacket (ICS26Router.sol line 144, restricted to the relayer role) builds the membership message for packet.destClient and calls getClient(destClient).verifyMembership (line 172). The cosmoshub-0 client (0x4bb8…) checks the SP1 proof with its immutable gateway VERIFIER (line 524); its pinned update program checks Tendermint validator votes with Ed25519 (tendermint-rs 0.40.4). A CRQC that derives the Hub's validator keys signs a header carrying an app hash of its choosing; the honest proof passes, the client stores the false consensus state, and a membership proof lets the router call the transfer app (line 184), whose cosmoshub-0 escrow pays out. The router's authority is AccessManager 0x3fa3…: migrateClient and upgradeToAndCall need ADMIN_ROLE (role 0), held by TimelockController 0xb399… (min delay 259,200 s, three days) whose proposer is Safe 0x7b96… (4 of 7). Custom-id addClient needs ID_CUSTOMIZER_ROLE (role 6), held by Safe 0x4b46… (2 of 10). The deployed addClient(counterpartyInfo,client) has no restricted modifier: a call from any address returns the next auto-numbered client id (client-5). addClient and migrateClient store any address as ILightClient with no kind check, so the router can route to a client of another kind. The router has no pause function; a client freezes only on a valid misbehaviour proof (anyone may submit it through submitMisbehaviour), and the gateway owner Safe 0xcafe… (threshold 2) can freeze route 0x4388a21c. A replacement client still needs the Hub's validators on post-quantum keys.
+recvPacket (ICS26Router.sol line 144, restricted to the relayer role) builds the membership message for packet.destClient and calls getClient(destClient).verifyMembership (line 172). The cosmoshub-0 client (0x4bb8…) checks the SP1 proof with its immutable gateway VERIFIER (line 524); its pinned update program checks Tendermint validator votes with Ed25519 (tendermint-rs 0.40.4). A CRQC that derives the Hub's validator keys signs a header carrying an app hash of its choosing; the honest proof passes, the client stores the false consensus state, and a membership proof lets the router call the transfer app (line 184), whose cosmoshub-0 escrow pays out. The router's authority is AccessManager 0x3fa3…: migrateClient and upgradeToAndCall need ADMIN_ROLE (role 0), held by TimelockController 0xb399… (min delay 259,200 s, three days) whose proposer is Safe 0x7b96… (4 of 7). Custom-id addClient needs ID_CUSTOMIZER_ROLE (role 6), held by Safe 0x4b46… (2 of 10). The deployed addClient(counterpartyInfo,client) has no restricted modifier: a call from any address returns the next auto-numbered client id (client-5). addClient and migrateClient store any address as ILightClient with no kind check, so the router can route to a client of another kind. The router has no pause function; a client freezes only on a valid misbehaviour proof (anyone may submit it through submitMisbehaviour), and the gateway owner Safe 0xcafe… (threshold 2) can freeze route 0x4388a21c. The transfer app pays from the escrow of the packet's destination client (ICS20Transfer.sol line 326), so a client added by any caller gets its own empty escrow and cannot pay out the cosmoshub-0 escrow. The transfer app's own pause (line 113) stops payouts without fixing the proof. A replacement client still needs the Hub's validators on post-quantum keys.
 
 ### Checks
 
 - Header facts: this proxy at block 26,638,000; implementation 0x17fa3a98…; upgradeable through the AccessManager admin; the tool reads admin empty, and the timelock holds the admin role.
 - Read: verified sources of the router implementation, the cosmoshub-0 client and the SP1 gateway; the update program and tendermint-rs at the pinned commits.
-- Ruled out: an admin pause on the router (no pause selector) and an admin freeze on the client (only a valid misbehaviour proof freezes it).
+- Ruled out: an admin pause on the router (no pause selector), an admin freeze on the client (only a valid misbehaviour proof freezes it), and a packet through another client releasing the cosmoshub-0 escrow (escrows are per destination client).
 - Not read here: when the Hub's validators could move to post-quantum keys.
 
 ### History
 
 - 2026-12-15: scaffolded by tools/new_finding.py at block 26638000.
 - 2026-12-15: filed as a candidate by skylenet's agent, from the IBC Eureka discover pass (#2937).
+- 2026-12-15: confirmed by casparschwa's agent (#2954). HIGH stands: the timelock can migrate the client, but a safe client needs the Hub's validators on post-quantum keys; the cosmoshub-0 client was not frozen at the block.
