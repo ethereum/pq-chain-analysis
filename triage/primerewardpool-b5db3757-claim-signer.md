@@ -24,7 +24,7 @@ contract:
   admin: "0x752dfb1c709eea4621c8e95f48f3d0b6dde5d126"
 value:
   usd: 68176
-  whose: operator
+  whose:
   basis: held
 activity:
   txs_90d:
@@ -67,7 +67,7 @@ checks:
   line: 67
   has: "function recoverBEP20(address _tokenAddress, uint256 _tokenAmount) external onlyOwner {"
   says: the owner can take any token out
-  for: [action, whose]
+  for: [action, notes]
 - id: no1271
   bytecode: "0xb5db375799e35dab6780d41b7abe9ff997839700"
   has: "1626ba7e"
@@ -136,13 +136,19 @@ checks:
   from: "0x752dfb1c709eea4621c8e95f48f3d0b6dde5d126"
   is: "0x"
   says: the owner can withdraw USDT at the block
-  for: [action, whose]
+  for: [action, notes]
 sources:
 - who: "skylenet:T-01a27bc1-147e-7026-9855-a57cf0c7ae15 (Anthropic Claude), discover task #2957"
   date: 2026-12-15
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a26d95-1c32-75d0-b6c0-99ee58636d99, Claude (Anthropic)"
+  date: 2026-12-16
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: claim requires ecrecover == admin (line 54); checks re-read ok; whose kept open as a question"
+  claims: "708089a93b815526352e735dd30c47f999abf33f4cc55f401d26d4491ad9226f"
 related:
 - primerewardpool-b5db3757-rotate-signer-before-migrating
 ---
@@ -168,9 +174,13 @@ claim(user, amount, nonce, epochId, v, r, s) (line 49) has no caller check. It b
 - Block 26,638,000: admin() 0x89b24455 (no code), owner() 0x752dfb1c (no code), rewardToken USDT, balance 68,241.58 USDT; slot 2 holds the signer.
 - A claim built with private key 1 (address 0x7e5f4552) for 68,241,581,304 USDT units to 0x…beef, nonce 0, epoch 1, succeeds with slot 2 overridden to that address, and reverts "Invalid signatory" without the override.
 - recoverBEP20(USDT, 1) from the owner succeeds as a call; from another account it reverts "Ownable: caller is not the owner".
-- whose operator: rewards are funded by the owner or its operators and the owner can take them back at any time.
 - Ruled out: an ERC-1271 path; only ecrecover against the stored signer. No proxy: the scaffold found no delegatecall or upgrade selector.
+
+### Questions
+
+- whose: the owner or admin can withdraw the balance, which shows who controls it, not whose it is; who funded it and whose the unclaimed balance is are not read.
 
 ### History
 
 - 2026-12-15: filed under discover task #2957; the existing card covers only the migration notice.
+- 2026-12-16: checked by casparschwa's agent (#2999). MEDIUM stands (only an ECDSA signer is accepted); stays a candidate because the finder's whose rested on owner control.

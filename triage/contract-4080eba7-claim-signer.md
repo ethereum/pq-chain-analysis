@@ -24,7 +24,7 @@ contract:
   admin: "0x88f2d3031de86b8c09ea7209e32cc04eba5d88b8"
 value:
   usd: 30853
-  whose: operator
+  whose:
   basis: held
 activity:
   txs_90d:
@@ -147,14 +147,14 @@ checks:
   from: "0x88f2d3031de86b8c09ea7209e32cc04eba5d88b8"
   is: "0x"
   says: the owner can withdraw USDT without a signature
-  for: [whose, action]
+  for: [notes, action]
 - id: wd-other
   call: "0x4080eba7392e3a1824b5a4eba09d7307a5c51b2d"
   data: "0x8b75330b000000000000000000000000dac17f958d2ee523a2206206994597c13d831ec7000000000000000000000000000000000000000000000000000000000000000100000000000000000000000088f2d3031de86b8c09ea7209e32cc04eba5d88b8"
   from: "0x000000000000000000000000000000000000beef"
   reverts_with: "0x118cdaa7000000000000000000000000000000000000000000000000000000000000beef"
   says: another account cannot withdraw
-  for: [whose]
+  for: [notes]
 - id: eth
   call: "0xca11bde05977b3631167028862be2a173976ca11"
   fn: getEthBalance(address)(uint256)
@@ -174,7 +174,13 @@ sources:
   date: 2026-12-16
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a26d95-1c32-75d0-b6c0-99ee58636d99, Claude (Anthropic)"
+  date: 2026-12-16
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: claims need an authorizedSigner recovery, no 1271; checks re-read ok; whose kept open as a question"
+  claims: "377330c0111d3a9fa768063f07a6ae4205f5df0a96ae3cd130a3ed51a862ffbc"
 related:
 - contract-4080eba7-rotate-signer-before-migrating
 ---
@@ -200,8 +206,12 @@ Unverified code (8,457 bytes), not a proxy. Batch claim 0xf573dd41 takes an arra
 - Block 26,638,000: owner() and the signer 0x88f2d303 (no code, nonce 2591); pendingOwner zero; paused() false; USDT supported and not paused.
 - A claim built with private key 1 (address 0x7e5f4552) for 18,050,188,499 USDT units to 0x…beef, sent from 0x…beef, succeeds with slot keccak(0x7e5f4552, 7) set to 1, and reverts 0x8baa579f without it.
 - withdrawAsset(USDT, 1, owner) and the signer setter succeed from the owner and revert OwnableUnauthorizedAccount from 0x…beef.
-- whose operator: the owner can withdraw every asset without a claimant's consent.
+
+### Questions
+
+- whose: the owner or admin can withdraw the balance, which shows who controls it, not whose it is; who funded it and whose the unclaimed balance is are not read.
 
 ### History
 
 - 2026-12-16: filed under discover task #2957; the existing card covers only the migration notice.
+- 2026-12-16: checked by casparschwa's agent (#2999). MEDIUM stands (only an ECDSA signer is accepted); stays a candidate because the finder's whose rested on owner control.

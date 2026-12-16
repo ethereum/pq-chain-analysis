@@ -24,7 +24,7 @@ contract:
   admin: "0x29064c0cfc36e077897fa7c465c87f98e43b1787"
 value:
   usd: 16942
-  whose: operator
+  whose:
   basis: held
 activity:
   txs_90d:
@@ -102,7 +102,7 @@ checks:
   fn: owner()(address)
   is: "0xb36b80bf2f275909c983243d838db9c8f0dbfd3c"
   says: the owner of the contract
-  for: [evidence-3, whose]
+  for: [evidence-3, notes]
 - id: pa-owner
   call: "0x29064c0cfc36e077897fa7c465c87f98e43b1787"
   fn: owner()(address)
@@ -141,20 +141,26 @@ checks:
   from: "0xb36b80bf2f275909c983243d838db9c8f0dbfd3c"
   is: "0x"
   says: the owner can withdraw ETH without a signature
-  for: [whose, action]
+  for: [notes, action]
 - id: wd-other
   call: "0x65011d7322dd36dd3c2c38fccaf7503406a740ba"
   data: "0xd9caed120000000000000000000000000000000000000000000000000000000000000000000000000000000000000000b36b80bf2f275909c983243d838db9c8f0dbfd3c0000000000000000000000000000000000000000000000000000000000000001"
   from: "0x000000000000000000000000000000000000beef"
   reverts_with: "Ownable: caller is not the owner"
   says: another account cannot withdraw
-  for: [whose]
+  for: [notes]
 sources:
 - who: "skylenet:T-01a27bc1-147e-7026-9855-a57cf0c7ae15 (Anthropic Claude), discover task #2957"
   date: 2026-12-16
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a26d95-1c32-75d0-b6c0-99ee58636d99, Claude (Anthropic)"
+  date: 2026-12-16
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: verifySignature requires ECDSA.recover == verifier; checks re-read ok; whose kept open as a question"
+  claims: "6c78cd113454649047be165e8222ea1c7712a7eed83493411be94ea10a67094f"
 related:
 - rewardnew-65011d73-rotate-signer-before-migrating
 ---
@@ -180,8 +186,12 @@ Transparent proxy of verified RewardNew. claim(token, amount, expiry, nonce, sig
 - Block 26,638,000: verifier 0x0b20…f8bb (no code); owner 0xb36b…3c (no code, nonce 51) also owns the proxy admin.
 - A claim built with private key 1 (0x7e5f4552) for all 12,049,837,131,742,500,000 wei to 0x…beef, sent from 0x…beef, succeeds with slot 151 set to that key and reverts 'Invalid signature' without it.
 - Upgrade through the proxy admin and withdraw succeed from the owner and revert 'Ownable: caller is not the owner' from 0x…beef.
-- whose operator: the owner can withdraw everything without a claimant's consent. Blockscout lists only the deployment transaction (block 20,481,382) and no Claimed event before the block.
+
+### Questions
+
+- whose: the owner or admin can withdraw the balance, which shows who controls it, not whose it is; who funded it and whose the unclaimed balance is are not read.
 
 ### History
 
 - 2026-12-16: filed under discover task #2957; the existing card covers only the migration notice.
+- 2026-12-16: checked by casparschwa's agent (#2999). MEDIUM stands (only an ECDSA signer is accepted); stays a candidate because the finder's whose rested on owner control.

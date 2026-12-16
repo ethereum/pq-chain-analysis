@@ -147,7 +147,13 @@ sources:
   date: 2026-12-16
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a26d95-1c32-75d0-b6c0-99ee58636d99, Claude (Anthropic)"
+  date: 2026-12-16
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: claim recovers against slot 7, no 1271; forged claim of the USDT succeeds; owner setSigner and withdrawPool shown; whose kept open as a question"
+  claims: "7d0d942a540fafd51c6ffa39fb8011cb6a8707335dfe06be185057d3e0305e71"
 related:
 - contract-24e830d3-rotate-signer-before-migrating
 - contract-24e830d3-sender-gas-limits
@@ -174,12 +180,13 @@ Unverified code (12,699 bytes), not a proxy. The USDT claim (0xd5fa19a9) takes (
 - Recomputing the digest of the real claim at block 26,637,524 from these fields recovers the stored signer, which fixes the struct.
 - A claim built with private key 1 (0x7e5f4552) for 10,170,762,421 USDT units and 0 TA, nonce 0, sent from 0x…beef, succeeds with slot 7 set to that key and reverts 'Invalid signature' without it.
 - Block 26,638,000: signer 0x8c72…accc (no code); owner 0x8a74…ae16 (EIP-7702 delegated, nonce 186); paused false. setSigner and withdrawPool succeed from the owner and revert OwnableUnauthorizedAccount from 0x…beef.
+- Team: no check names one, so project stays empty.
+
+### Questions
+
+- whose: users stake tokens in by transferFrom (decompiled 0xb8b39c1d) and withdraw stakes with a signed call (0x18daad3b), and the owner's withdrawPool moves any amount; how much of the USDT is open stakes at the block is not read, so whose stays open.
 
 ### History
 
 - 2026-12-16: filed under discover task #2957; the existing cards cover the migration notice and the gas limits.
-
-### Questions
-
-- whose: the USDT backs stakes and rewards, and the owner can also withdraw it; whether it is users' or the operator's money is not established.
-- Which team runs it: not shown by the chain.
+- 2026-12-16: checked by casparschwa's agent (#2999); stays a candidate while whose is open.

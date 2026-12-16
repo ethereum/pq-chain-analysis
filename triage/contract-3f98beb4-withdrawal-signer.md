@@ -179,7 +179,13 @@ sources:
   date: 2026-12-15
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a26d95-1c32-75d0-b6c0-99ee58636d99, Claude (Anthropic)"
+  date: 2026-12-16
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: withdraw recovers with ECDSA and requires SIGNER_ROLE; forged withdrawal of all USDT succeeds; no upgrade path; whose kept open as a question"
+  claims: "d93b8e480c1bdf2dfd51f135d4922e60b9e82f9b0ef78b75b7fa282af0d1a087"
 related:
 - contract-3f98beb4-rotate-signer-before-migrating
 ---
@@ -206,12 +212,13 @@ Unverified, 5,581 bytes, not a proxy. withdraw((signature, token, amount, nonce,
 - Signers 0x9f596b41 and 0x68382d68 hold SIGNER_ROLE, no code. Admin 0xa07ae4bd: no code, nonce 66, default admin and fund manager.
 - Forged withdrawal: private key 1 (0x7e5f4552), token USDT, the whole balance, nonce 7, deadline 1,900,000,000, sent from 0x…beef; it succeeds with the role slot for 0x7e5f4552 set and reverts 0x8baa579f without it.
 - Ruled out: an upgrade path (no proxy slots, no DELEGATECALL, no upgradeTo); an ERC-1271 path.
+- Team: no verified source, name or tag names one, so project stays empty.
 
 ### Questions
 
-- Whose money: nothing read shows whether the balances are users' deposits or the operator's float, so whose stays empty.
-- Which team runs it: no verified source, name or tag names one.
+- Whose money: the code has no deposit function (funds arrive by plain transfers) and the fund manager can move them with managerWithdraw; whether they are users' balances or the operator's float is not shown.
 
 ### History
 
 - 2026-12-15: filed under discover task #2957; the existing card covers only the migration notice.
+- 2026-12-16: checked by casparschwa's agent (#2999); stays a candidate while whose is open.
