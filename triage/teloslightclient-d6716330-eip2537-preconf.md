@@ -1,0 +1,113 @@
+---
+id: teloslightclient-d6716330-eip2537-preconf
+format: 2
+title: Telos light client roots Ethereum data on an aggregate BLS certificate
+status: candidate
+severity: LOW
+justification: 'The roots rest on the finalizers weighted aggregate BLS12-381 signature; nothing consumes the roots on Ethereum yet.'
+category: classical-exposure
+pattern: PQ-6
+study:
+as_of: 2026-11-18
+block: 26438999
+contract:
+  address: "0xd6716330ce88b83b4d35b516e5b0abc2536c5651"
+  name: "TelosLightClient"
+  project: telos
+  label:
+  code: verified
+  code_url: https://etherscan.io/address/0xd6716330ce88b83b4d35b516e5b0abc2536c5651#code
+  proxy_of:
+  copies: 1
+  family:
+  upgradeable: "no"
+  admin:
+value:
+  usd: 0
+  whose:
+  basis: held
+activity:
+  txs_90d:
+  last:
+impact: funds-loss
+action: Move Telos finalizers to post-quantum keys before any bridge or oracle reads this client's roots.
+evidence_level: source
+checks:
+- id: aggregate-check
+  source: "0xd6716330ce88b83b4d35b516e5b0abc2536c5651"
+  file: TelosLightClient.sol
+  line: 238
+  has: if (!BLS.pairingCheck(BLS.aggregateG1(msmInput), h, NEG_G1, q.signature)) revert PendingQcRejected();
+  says: the certificate check ends in a BLS12-381 pairing over the aggregate of the finalizers' keys
+  for: [what, evidence-1, justification]
+- id: eip2537-aggregate
+  source: "0xd6716330ce88b83b4d35b516e5b0abc2536c5651"
+  file: TelosLightClient.sol
+  line: 89
+  has: is the 256-byte EIP-2537 aggregate of its strong votes.
+  says: the certificate's signature is the EIP-2537 aggregate of the finalizers' votes
+  for: [what, evidence-1]
+- id: weighted-policy
+  source: "0xd6716330ce88b83b4d35b516e5b0abc2536c5651"
+  file: TelosLightClient.sol
+  line: 45
+  has: policy, and the block is final only if BOTH reach their own threshold
+  says: signers are counted with their weights against the policy's threshold
+  for: [notes]
+- id: permissionless
+  source: "0xd6716330ce88b83b4d35b516e5b0abc2536c5651"
+  file: TelosLightClient.sol
+  line: 143
+  has: function submitRoot(
+  says: anyone can submit a finality certificate; a wrong one just fails the pairing
+  for: [notes]
+- id: no-roots-yet
+  call: "0xd6716330ce88b83b4d35b516e5b0abc2536c5651"
+  fn: provenPolicyDigest(uint32)(bytes32)
+  args: ["1"]
+  is: "0x0000000000000000000000000000000000000000000000000000000000000000"
+  says: no policy is proven at the block; the first roots were accepted after it
+  for: [notes]
+sources:
+- who: "skylenet:T-01a27d0b-3716-73e5-a3da-fda4420b6c14"
+  date: 2026-12-16
+  by: ai-assisted
+  verdict: reported
+reviews: []
+related: []
+---
+
+## What happens
+
+This light client accepts Telos finality certificates: anyone submits a finality digest with the weighted aggregate BLS12-381 signature of the finalizer policy, checked on the EIP-2537 precompiles, and the contract remembers the root. Whatever trusts the roots rests on the finalizers' BLS keys.
+
+## Evidence
+
+- The [certificate check](https://etherscan.io/address/0xd6716330ce88b83b4d35b516e5b0abc2536c5651#code) is the EIP-2537 aggregate of the finalizers' strong votes, verified with a pairing over their aggregated G1 keys.
+- [submitRoot](https://etherscan.io/address/0xd6716330ce88b83b4d35b516e5b0abc2536c5651#code) is permissionless and stores the root when the certificate's threshold is met.
+
+## Reviewer notes
+
+### Mechanism
+
+`submitRoot` (line 143) rebuilds the version-1 digest with sha256 over the certificate's fields, then `verifyFinality` (in SavannaVerifier.sol) counts the policy's signers by weight against the threshold and checks the aggregate with BLS.pairingCheck (line 238) after hashToG2; a transition block also carries a pending policy's own certificate. The contract is not a proxy and has no owner; policies install from a proven digest.
+
+### Checks
+
+- eth_getCode at block 26,438,999: 12,128 bytes; not a proxy.
+- At the block no policy digest is proven (`provenPolicyDigest(1)` is zero) and no RootAccepted log exists in the last 30,000 blocks before it; Blockscout shows the first submitRoot on 2026-11-29, after the census block.
+- The deployer is 0x248c966d…70f8; an installPolicy came from 0x78cafec4 on 2026-11-29.
+- Questions: which Ethereum contract reads `trustedRoots` (a Telos bridge is not deployed yet), and the size of the finalizer set the policy seated.
+
+### History
+
+- eth_getCode at block 26,438,999: 12,128 bytes
+- EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone
+- not a proxy: no DELEGATECALL opcode and no upgradeTo, upgradeToAndCall or upgrade selector
+- owner() and admin() at block 26,438,999: no answer
+- Sourcify/Blockscout/Routescan for 0xd6716330ce88b83b4d35b516e5b0abc2536c5651: verified, name TelosLightClient
+- value at block 26,438,999: 0.00 ETH + 0 priced tokens = $0
+
+### History
+
+- 2026-12-16: scaffolded by tools/new_finding.py at block 26438999.
