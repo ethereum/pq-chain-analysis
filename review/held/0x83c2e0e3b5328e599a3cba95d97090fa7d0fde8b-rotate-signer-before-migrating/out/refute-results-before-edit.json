@@ -1,0 +1,98 @@
+[
+ {
+  "id": "code",
+  "says": "the address holds the 17,357-byte bridge code",
+  "status": "ok",
+  "found": "contract, 17,357 bytes"
+ },
+ {
+  "id": "uninit",
+  "says": "isInitialized() is false at block 26,438,999",
+  "status": "ok",
+  "found": "False"
+ },
+ {
+  "id": "vc",
+  "says": "no validator contract is set",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000"
+ },
+ {
+  "id": "owner",
+  "says": "owner() is the zero address",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000"
+ },
+ {
+  "id": "token",
+  "says": "erc20token() is the zero address",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000"
+ },
+ {
+  "id": "deployed",
+  "says": "deployedAtBlock() is 0: initialize never ran",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "req",
+  "says": "requiredSignatures() reverts on the zero validator contract",
+  "status": "ok",
+  "found": "reverted (eth_call: {'message': 'execution reverted', 'data': '0x', 'code': 3})"
+ },
+ {
+  "id": "exec",
+  "says": "the signed entry point reverts before checking any signature",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted', 'data': '0x'})"
+ },
+ {
+  "id": "eth",
+  "says": "the address holds no ETH",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "init-open",
+  "says": "anyone can call initialize with a validator contract of their choosing at block 26,438,999",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "src-init-guard",
+  "says": "initialize is guarded only by the one-shot initialized flag",
+  "status": "ok",
+  "found": "ForeignBridgeErcToNative.sol lines 1230-1230: require(!isInitialized());"
+ },
+ {
+  "id": "src-init-vc",
+  "says": "initialize writes the validator contract address",
+  "status": "ok",
+  "found": "ForeignBridgeErcToNative.sol lines 1243-1243: addressStorage[VALIDATOR_CONTRACT] = _validatorContract;"
+ },
+ {
+  "id": "src-init-set",
+  "says": "initialize sets the owner and marks the bridge initialized",
+  "status": "ok",
+  "found": "ForeignBridgeErcToNative.sol lines 1254-1256: setOwner(_owner); _setBridgeContractOnOtherSide(_bridgeOnOtherSide); setInitialize();"
+ },
+ {
+  "id": "src-exec",
+  "says": "executeSignatures checks signatures against the validator contract",
+  "status": "ok",
+  "found": "ForeignBridgeErcToNative.sol lines 745-745: Message.hasEnoughValidSignatures(message, signatures, validatorContract(), false);"
+ },
+ {
+  "id": "src-vc",
+  "says": "the validator contract address is read from storage",
+  "status": "ok",
+  "found": "ForeignBridgeErcToNative.sol lines 88-88: return IBridgeValidators(addressStorage[VALIDATOR_CONTRACT]);"
+ },
+ {
+  "id": "src-ecdsa",
+  "says": "each signature is recovered with ecrecover and must be a listed validator",
+  "status": "ok",
+  "found": "ForeignBridgeErcToNative.sol lines 244-245: address recoveredAddress = ecrecover(hash, v, r, s); require(_validatorContract.isValidator(recoveredAddress));"
+ }
+]
