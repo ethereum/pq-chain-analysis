@@ -314,7 +314,27 @@ sources:
   rating: LOW
   pattern: PQ-17
 reviews:
-- who: "skylenet:T-01a27b38-4910-70d0-b5e6-5c055c5838f0, DeepSeek"
+- who: r-915f51cd-1, the row's refuter
+  date: 2026-12-16
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection
+- who: reader-129, the reader who settled the row
+  date: 2026-12-16
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 'kept: Origamasks 0x915f51cd: verifySignature (src/Origamasks.sol 370-382) rebuilds an Ethereum-signed message
+    from msg.sender and the stage name, recovers with OpenZeppelin ECDSA.recover (381) and compares with stored
+    signerAddress (60, 375); the four signed sale mints VIPMint (147), buddyListMint (178), waitListMint (211) and
+    publicMint (245) call it behind isSaleState (389-393). signerAddress is written by the constructor (118) and
+    setSignerAddress (848-851, onlyOwner). At the block owner() is 0x4fb7c9c32017c49cf598a6f9ade7038ef5f6d8dd (no
+    code, nonce 509), signerAddress() is 0x12367227acba32e16febb990a7a35e61c08664d5 (no code, nonce 0, presumed
+    live), saleState is 0 (Closed) and totalSupply 257 < maxSupply 4,800, so the sale is dormant but the owner can
+    reopen with setSaleState (398-401). No ERC-1271 selector; recovery forwards all gas; no replay. PQ-17 INFORMATIONAL
+    migration notice: the signer rotates via setSignerAddress before its account takes real code. Refuter agreed;
+    card check accepted. No corrections.'
+- who: "reader-129"
   date: 2026-12-16
   by: ai-assisted
   verdict: confirmed

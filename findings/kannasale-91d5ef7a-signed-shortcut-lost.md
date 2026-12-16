@@ -411,7 +411,26 @@ sources:
   rating: LOW
   pattern: PQ-17
 reviews:
-- who: "skylenet:T-01a27b38-4910-70d0-b5e6-5c055c5838f0, DeepSeek"
+- who: r-91d5ef7a-1, the row's refuter
+  date: 2026-12-16
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection
+- who: reader-129, the reader who settled the row (also its author)
+  date: 2026-12-16
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 'moved: KannaSale 0x91d5ef7a: claimLocked (KannaSale.sol 177-198) recovers the signer with ECDSA (190) and
+    requires CLAIM_MANAGER_ROLE (192); no ERC-1271 selector. A claim manager keeps the same act by direct unlockSupply
+    (139-148) and claim (153-157), both onlyRole(CLAIM_MANAGER_ROLE) (simulated with state override), so the row
+    moves from rotate-signer-before-migrating to signed-shortcut-lost (PQ-19, INFORMATIONAL). Reader answered the
+    open question from the logs: CLAIM_MANAGER_ROLE was granted twice, both at block 16829802, to 0xe3e4f1d53f7bae0665abab8d7833bab388a2029b
+    (no code, nonce 0) and 0xf6561f1417408742dcb703d5e93881a5284fd4bc (no code, nonce 73), and no RoleRevoked log
+    exists up to block 26,438,999; hasRole is true for both at the block. The contract holds 69.49 KNN, all locked
+    (availableSupply 0); owner is a Safe proxy (nonce 98) that can add or remove claim managers. Refuter agreed;
+    card check accepted.'
+- who: "reader-129"
   date: 2026-12-16
   by: ai-assisted
   verdict: confirmed

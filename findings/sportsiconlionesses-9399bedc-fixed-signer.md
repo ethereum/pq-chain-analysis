@@ -254,7 +254,26 @@ sources:
   rating: LOW
   pattern: PQ-17
 reviews:
-- who: "skylenet:T-01a27b38-4910-70d0-b5e6-5c055c5838f0, DeepSeek"
+- who: r-9399bedc-1, the row's refuter
+  date: 2026-12-16
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection
+- who: reader-129, the reader who settled the row
+  date: 2026-12-16
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 'moved: SportsIconLionesses 0x9399bedc: mint (SportsIconLionesses.sol 29-41) runs onlyWhitelisted (EIP712Whitelisting.sol
+    39-68), which recovers with ECDSA.recover (63; ecrecover precompile ECDSA.sol 157) and requires the recovery
+    to equal whitelistSigner (64-66). whitelistSigner is written only in the constructor (EIP712Whitelisting.sol
+    24-37, slot 9 = 0x6b07fc78b0cac7d66b89a58124f147c8c38a13bd, EOA, no code, nonce 0); no function replaces it
+    and the contract is not a proxy, so the row moves from rotate-signer-before-migrating to fixed-signer (PQ-17,
+    INFORMATIONAL). Neither ERC-1271 selector is in the runtime code. Minting is open: totalSupply 299 of MAX_SUPPLY
+    1,000, index 0 unused, and a simulated mint with the signer succeeds while the same call without the override
+    reverts InvalidSignature. Owner is 0x5f2b564a2ad0f01a3cd80713f1ec6290272e550a (EOA, live); setBaseUri is owner-only
+    and writes only baseURI. Refuter agreed; card check accepted. No corrections.'
+- who: "reader-129"
   date: 2026-12-16
   by: ai-assisted
   verdict: confirmed

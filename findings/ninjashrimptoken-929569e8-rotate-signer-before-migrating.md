@@ -154,7 +154,25 @@ sources:
   rating: LOW
   pattern: PQ-17
 reviews:
-- who: "skylenet:T-01a27b38-4910-70d0-b5e6-5c055c5838f0, DeepSeek"
+- who: r-929569e8-1, the row's refuter
+  date: 2026-12-16
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection
+- who: reader-129, the reader who settled the row
+  date: 2026-12-16
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 'kept: NinjaShrimpToken 0x929569e8: registerForRewards uses withValidSignature (NST.sol 167-188), which
+    requires signingKey != 0, builds an EIP-712 digest over caller, token id and rarity, recovers with OpenZeppelin
+    ECDSA.recover (185; ecrecover precompile ECDSA.sol 157) and requires recoveredAddress == signingKey (186); on
+    success it records rarities[_tokenId] and credits 75 NST (190-197). setSigningAddress (86-88) is onlyOwner;
+    owner() is 0xc14a001cec6fb67aa0dc64eb83d15a691f96fea4 (EOA, nonce 13). At the block signingKey is 0x24e8ce2800a67fcec46cefaf159e628fe29d7b02
+    (no code, live), so the path is enabled. No ERC-1271 path; no fixed gas amount; adminRarityRegistration (199)
+    is owner-only. PQ-17 INFORMATIONAL migration notice: the signing key rotates via setSigningAddress before its
+    account takes real code; a 7702 delegation still works. Refuter agreed; card check accepted. No corrections.'
+- who: "reader-129"
   date: 2026-12-16
   by: ai-assisted
   verdict: confirmed

@@ -253,7 +253,28 @@ sources:
   rating: LOW
   pattern: PQ-17
 reviews:
-- who: "skylenet:T-01a27b38-4910-70d0-b5e6-5c055c5838f0, DeepSeek"
+- who: r-91398728-1, the row's refuter
+  date: 2026-12-16
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection
+- who: reader-129, the reader who settled the row
+  date: 2026-12-16
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 'kept: NativeRouter proxy 0x91398728 (EIP-1967, implementation 0x95d90e8e8a05f4125e84018b685e95484fab8152,
+    upgradeable yes, admin/owner 0x3765a689117961ac38a7257234c59dac55d29e72): exactInputSingle (NativeRouter.sol
+    82-85) and exactInput (130-133) require verifyWidgetFeeSignature (233-242), which requires widgetFeeData.signer
+    == widgetFeeSigner (237) and ECDSAUpgradeable.recover(digest, signature) == that signer (240-241); ECDSAUpgradeable
+    treats address(0) as InvalidSignature (152-155, 27). setWidgetFeeSigner (189-196, onlyOwner OwnableUpgradeable
+    56) replaces the stored signer. At the block widgetFeeSigner() is 0xB863aD417c08A4aB95220C9d1833Eac7a9B50592
+    (no code, nonce 0, presumed live) and owner() is 0x3765a689117961ac38a7257234c59dac55d29e72 (no code, nonce
+    13); the proxy is initialized (factory, WETH9, signer set) and holds 0 ETH. PQ-17 INFORMATIONAL migration notice:
+    the widget-fee signer rotates via setWidgetFeeSigner before its account takes real code; a 7702 delegation still
+    works. No ERC-1271 selector in the implementation; no fixed gas amount; no replay. Refuter agreed; card check
+    accepted. No corrections.'
+- who: "reader-129"
   date: 2026-12-16
   by: ai-assisted
   verdict: confirmed

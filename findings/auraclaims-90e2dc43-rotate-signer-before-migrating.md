@@ -270,7 +270,25 @@ sources:
   rating: LOW
   pattern: PQ-17
 reviews:
-- who: "skylenet:T-01a27b38-4910-70d0-b5e6-5c055c5838f0, DeepSeek"
+- who: r-90e2dc43-1, the row's refuter
+  date: 2026-12-16
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection
+- who: reader-129, the reader who settled the row
+  date: 2026-12-16
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 'kept: AuraClaims 0x90e2dc43: claim (AuraClaims.sol 85-99) recovers each voucher signer with ECDSA.recover(digest(id,to,amount),
+    signature) (88) and requires it to equal the stored signer (38, slot 4); setSigner (67-71) is onlyOwner (Ownable
+    63-67) behind owner 0xc0f852991c8f43aab761f5131b8967698007d2de (no code, nonce 12, pendingOwner zero). At the
+    block signer() is 0x8eff61cf1d44c86c0c2594111d758f4e32337ab2 (no code, nonce 4), token() is AURA 0xd36fdadd0a665da51af215e58abb852e976aed4f,
+    balanceOf(this) is 501,723,258.44 AURA, totalRedeemed 0 and 0 ETH, so the path is dormant (no calls in 90 days)
+    but not closed. PQ-17 INFORMATIONAL migration notice: the signer key holder rotates via setSigner before its
+    account takes real code; a 7702 delegation still works. No ERC-1271 selector; ecrecover forwards all gas. Refuter
+    agreed; card check accepted. No corrections.'
+- who: "reader-129"
   date: 2026-12-16
   by: ai-assisted
   verdict: confirmed
