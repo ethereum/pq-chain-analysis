@@ -129,8 +129,7 @@ checks:
   line: 46
   has: ERC20("Napier Yield Token", "eYT")
   says: the verified source names the token a Napier yield token
-  for:
-  - project
+  for: [project]
 - id: tranche
   call: '0x09bbfaa4ce683eceb137a42b811e7fe2096b3c8a'
   fn: tranche()(address)
@@ -204,6 +203,12 @@ reviews:
   by: ai-assisted
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim holds at block 26,438,999: permit recovers the holder's signature with the ecrecover precompile and requires it to equal the holder, with neither isValidSignature selector in the verified code, no owner and no upgrade path, while approve sets the caller's own allowance with no signature; the supply (39,159,727,851,961,660,181 wei, none at the zero address) is held past the series' December 2024 maturity, and the tranche names this token as its yield token, so the address is in use. PQ-19 fits by the decision order (a signed shortcut beside a direct same-act call) and the holder loses only by moving its own account to real code, so migration-notice INFORMATIONAL is right. Nothing voids it: no other card covers this contract, whose=users rests on the supply, zero-address and transfer checks, and the refuter's independent execution of a fresh permit, a flipped-v revert and a code-bearing approve matches the card."
+  claims: "2d447b957c5a13236ad775773bdeb65bfe32580bcc82503e1eae413248cf74ec"
+- who: "skylenet:T-01a27c65-fe75-7002-b991-21a8a5b6612c, claude"
+  date: 2026-12-16
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Project napier-finance is named by the verified source and on-chain name 'Napier Yield Token'; permit's ecrecover/owner check, its deadline-only liveness and the direct approve path all hold."
   claims: "2d447b957c5a13236ad775773bdeb65bfe32580bcc82503e1eae413248cf74ec"
 related: []
 ---

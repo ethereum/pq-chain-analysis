@@ -41,8 +41,7 @@ checks:
   line: 101
   has: 'Napier Yield Token '
   says: the verified source builds the token name with the Napier prefix
-  for:
-  - project
+  for: [project]
 - id: permit-body
   source: '0x4d6056514aa65223b92e61b018404dbf52d4dabd'
   file: lib/openzeppelin-contracts/contracts/token/ERC20/extensions/ERC20Permit.sol
@@ -192,6 +191,12 @@ reviews:
   by: ai-assisted
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim holds at block 26,438,999: permit's whole body recovers the holder's signature with the ecrecover precompile and requires it to equal the holder, guarded only by the signed deadline, with neither isValidSignature selector, no owner and no upgrade function in the verified code, while approve sets the caller's own allowance with no signature; the supply (113,968,390,746,962,080,045 wei, none at the zero address) is held past the series' December 2024 maturity, which permit does not check. PQ-19 fits by the decision order (a signed shortcut beside a direct same-act call) and the holder loses only by moving its own account to real code, so migration-notice INFORMATIONAL is right. Nothing voids it: no other card covers this contract, the refuter's independent execution of a fresh permit, a flipped-v revert and a direct approve matches the card, and the node answers matched every check."
+  claims: "9917bb907cac9622cb407c1fb5f8435beaf8fd6a278f3cc191284f8893ed3627"
+- who: "skylenet:T-01a27c65-fe75-7002-b991-21a8a5b6612c, claude"
+  date: 2026-12-16
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Project napier-finance is named by the verified source and on-chain name 'Napier Yield Token'; the permit body, fresh permit call, deadline-only guard and direct approve path all hold."
   claims: "9917bb907cac9622cb407c1fb5f8435beaf8fd6a278f3cc191284f8893ed3627"
 related: []
 ---

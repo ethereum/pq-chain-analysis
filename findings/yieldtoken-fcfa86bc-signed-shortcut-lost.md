@@ -172,8 +172,7 @@ checks:
   line: 46
   has: ERC20("Napier Yield Token", "eYT") ERC20Permit("Napier Yield Token")
   says: the verified constructor names the token a Napier yield token
-  for:
-  - project
+  for: [project]
 - id: eip-ref
   ref: https://github.com/ethereum/EIPs/blob/8194528a2ee9a4893a398a5871c470ab0ac3b09a/EIPS/eip-8151.md
   says: the change returns nothing from a recovery whose recovered account holds real code, and still recovers an
@@ -210,6 +209,12 @@ reviews:
   by: ai-assisted
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim holds at block 26,438,999: permit (OpenZeppelin 4.9.3 ERC20Permit in the verified source) requires the signed deadline, recovers with the ecrecover precompile at full gas and requires the recovered address to equal the holder, with neither isValidSignature selector, no owner and no upgrade path, while approve sets the caller's own allowance with no signature; the supply (101,897,553,186,556,815,330 wei, none at the zero address) is held past the 30 December 2024 maturity, which permit does not check. PQ-19 fits by the decision order (a signed shortcut beside a direct same-act call) and the holder loses only by moving its own account to real code, so migration-notice INFORMATIONAL is right. Nothing voids it: no other card covers this contract, the refuter's independent reads match, and the one skip is a written-record EIP reference, which does not back a chain claim."
+  claims: "ddc3f83bb746829ebd4f81737cf387f88db474f299fae9135a3aa9b461556fad"
+- who: "skylenet:T-01a27c65-fe75-7002-b991-21a8a5b6612c, claude"
+  date: 2026-12-16
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Project napier-finance is named by the verified source and on-chain name 'Napier Yield Token'; permit's ecrecover/owner check, EIP-8151 reference and direct approve path all hold."
   claims: "ddc3f83bb746829ebd4f81737cf387f88db474f299fae9135a3aa9b461556fad"
 related: []
 ---
