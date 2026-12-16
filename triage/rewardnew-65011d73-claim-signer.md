@@ -166,7 +166,7 @@ RewardNew pays the caller any token, or ETH, in the amount a claim names, when t
 ## Evidence
 
 - [verifySignature](https://etherscan.io/address/0x0ad61bf2c86b19dc55d85819219e4b897beebbcc#code) recovers each claim signature with ECDSA and accepts only the stored verifier.
-- With a test key as the verifier, a claim of all 12.05 ETH to a new address succeeds; with the real verifier in place, it reverts.
+- On [this contract](https://etherscan.io/address/0x65011d7322dd36dd3c2c38fccaf7503406a740ba), with a test key as the verifier, a claim of all 12.05 ETH to a new address succeeds; with the real verifier in place, it reverts.
 - [The owner](https://etherscan.io/address/0xb36b80bf2f275909c983243d838db9c8f0dbfd3c), a plain account, owns the proxy admin and can upgrade the contract, change the verifier or withdraw.
 
 ## Reviewer notes

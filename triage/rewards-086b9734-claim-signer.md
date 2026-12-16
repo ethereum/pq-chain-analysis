@@ -154,12 +154,12 @@ related:
 
 ## What happens
 
-This Rewards contract pays WETH to the wallet named in a claim when its one stored signer key signs the claim, checked with ECDSA. The claim names the amount. It holds 24.30 WETH and cannot be upgraded or emptied by its owner. A quantum attacker who recovers that key can sign a claim for a fresh wallet of everything it holds.
+This Rewards contract pays WETH to the wallet a claim names, in the amount it names, when its one stored signer key signs it, checked with ECDSA. It holds 24.30 WETH; its owner cannot upgrade it or withdraw. A quantum attacker who recovers that key can sign a claim of all of it for a fresh wallet.
 
 ## Evidence
 
 - The [verified source](https://etherscan.io/address/0x086b9734d33783bbe4fbc8249df4c686aae27054#code) recovers the claim with ECDSA, requires the stored signer, then pays the signed amount to the signed wallet.
-- With a test key stored as signer, a claim of all 24.30 WETH from a new wallet succeeds; without it, it reverts.
+- On [this contract](https://etherscan.io/address/0x086b9734d33783bbe4fbc8249df4c686aae27054), with a test key stored as signer, a claim of all 24.30 WETH from a new wallet succeeds; without it, it reverts.
 - The owner, a 5-of-11 [Safe](https://etherscan.io/address/0x90b6c61b102ea260131ab48377e143d6eb3a9d4b), can only replace the signer with another address; the code has no withdrawal.
 
 ## Reviewer notes

@@ -186,7 +186,7 @@ This EisaLife bonus vault pays the asset and amount named in a claim to its reci
 ## Evidence
 
 - [A real claim](https://etherscan.io/tx/0xfd19381b3f3f160f88a0131d4d970c84958843e5339686bb2c7ea0d047d364d8) succeeded; replayed under EIP-8151 with real code at the signer it reverts, and the code never asks ERC-1271.
-- With a test key added to the signer list, a claim of all 18,050.19 USDT to a new address succeeds; without it, it reverts.
+- On [this contract](https://etherscan.io/address/0x4080eba7392e3a1824b5a4eba09d7307a5c51b2d), with a test key added to the signer list, a claim of all 18,050.19 USDT to a new address succeeds; without it, it reverts.
 - The owner, a [plain account](https://etherscan.io/address/0x88f2d3031de86b8c09ea7209e32cc04eba5d88b8) that is also the signer, can add or remove ECDSA signers or withdraw; the vault cannot be upgraded.
 
 ## Reviewer notes

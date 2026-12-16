@@ -154,7 +154,7 @@ PrimeRewardPool pays USDT to the user named in a claim when its one stored signe
 ## Evidence
 
 - The [verified source](https://etherscan.io/address/0xb5db375799e35dab6780d41b7abe9ff997839700#code) recovers the claim with ecrecover, requires the stored signer, then pays the signed amount to the signed user.
-- With a test key stored as signer, a claim of all 68,241.58 USDT to a new address succeeds; without it, it reverts.
+- On [this contract](https://etherscan.io/address/0xb5db375799e35dab6780d41b7abe9ff997839700), with a test key stored as signer, a claim of all 68,241.58 USDT to a new address succeeds; without it, it reverts.
 - The owner, a [plain account](https://etherscan.io/address/0x752dfb1c709eea4621c8e95f48f3d0b6dde5d126), can swap the signer only for another ECDSA key, or withdraw the USDT; the pool cannot be upgraded.
 
 ## Reviewer notes

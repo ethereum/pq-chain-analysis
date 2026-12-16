@@ -157,12 +157,12 @@ related:
 
 ## What happens
 
-TreasureChest keeps reward balances for sales partners and pays a partner's whole balance to whoever presents a claim for that partner signed by one stored key, checked with ECDSA only. It holds 3.43 ETH and 4,494 USDT. A quantum attacker who recovers that key can sign claims of any partner's rewards to fresh addresses.
+TreasureChest pays a sales partner's whole reward balance to whoever presents a claim for that partner signed by one stored key, checked with ECDSA only. It holds 3.43 ETH and 4,494 USDT. A quantum attacker who recovers that key can sign claims of any partner's rewards to fresh addresses.
 
 ## Evidence
 
 - [claim](https://etherscan.io/address/0xfaefea4f45c8a7af8c8c591ae6b69a19946d0b08#code) recovers each signature with ECDSA and requires the one stored signer; the claim names a partner, not a payee.
-- With a test key as the signer, a claim of one partner's 0.0385 ETH of rewards to a new address succeeds; with the real signer in place, it reverts.
+- On [this contract](https://etherscan.io/address/0xfaefea4f45c8a7af8c8c591ae6b69a19946d0b08), with a test key as the signer, a claim of one partner's 0.0385 ETH of rewards to a new address succeeds; with the real signer in place, it reverts.
 - [The admin](https://etherscan.io/address/0xcbc2c69fb862fa1dd6d349d44ae2a78101642e0e), a plain account, can only swap in another signer key or withdraw; the contract cannot be upgraded.
 
 ## Reviewer notes

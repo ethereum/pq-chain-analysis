@@ -126,13 +126,13 @@ related:
 
 ## What happens
 
-This distributor pays a token claim to the caller when the claim is signed by its one stored signer key, checked with ecrecover and compared with the address in slot 7. It holds about $62,592 in USDT, USDC, stETH, wstETH, TUSD and ezETH. A quantum computer that recovers that key could sign claims in its name.
+This distributor pays a token claim to the caller when its one stored signer key signs it, checked with ecrecover against slot 7. It holds about $62,592 in USDT, USDC, stETH, wstETH, TUSD and ezETH. A quantum computer that recovers that key could sign claims in its name.
 
 ## Evidence
 
 - The [bytecode](https://etherscan.io/address/0x5b3f0568b4499646d6992aa600ae0e8b86b4dbe9#code) recovers the claim with ecrecover and pays only when the recovered address equals the one signer in slot 7; it never asks ERC-1271.
 - updateSigner (0xa7ecd37e) rotates that signer from the owner and reverts for anyone else; the [owner](https://etherscan.io/address/0x66a2d663f73d151e7ef552196de163d8023bc39e) is one plain account.
-- The distributor holds USDT, USDC, stETH, wstETH, TUSD and ezETH at the block.
+- The [distributor](https://etherscan.io/address/0x5b3f0568b4499646d6992aa600ae0e8b86b4dbe9) holds USDT, USDC, stETH, wstETH, TUSD and ezETH at the block.
 
 ## Reviewer notes
 

@@ -145,8 +145,8 @@ TokenDistributor pays USDT to the user a claim names, up to a cumulative amount,
 ## Evidence
 
 - [claim](https://etherscan.io/address/0xab8cba5ee3d625f4c2c13148edc84e0e470d783a#code) recovers each signature with ECDSA and reverts unless it is the one stored signer.
-- With a test key as the signer, a claim of all 8,848.59 USDT to a new address succeeds; with the real signer in place, it reverts.
-- The operator can only swap in another signer key, the owner can withdraw only after the claim window ends, and the contract cannot be upgraded.
+- On [this contract](https://etherscan.io/address/0xab8cba5ee3d625f4c2c13148edc84e0e470d783a), with a test key as the signer, a claim of all 8,848.59 USDT to a new address succeeds; with the real signer in place, it reverts.
+- The [operator](https://etherscan.io/address/0x7a39c61adbd6d4767d858da6ce2ae3253780ea2e) can only swap in another signer key, the owner can withdraw only after the claim window ends, and the contract cannot be upgraded.
 
 ## Reviewer notes
 

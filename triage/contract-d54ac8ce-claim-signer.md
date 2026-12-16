@@ -160,7 +160,7 @@ This contract pays USDT to a caller who presents a claim for an amount and order
 ## Evidence
 
 - [A real claim](https://etherscan.io/tx/0xe57b4075066494759144bd6db7e55a1aaf13744e31a009f535a7d252e559cb34) succeeded; [the code](https://etherscan.io/address/0xd54ac8ce537d1a0e1a406f60704b61b65e3c1afc#code) compares the recovered signer with one stored key and never asks ERC-1271.
-- With a test key as the signer, a claim of all 16,235.24 USDT to a new address succeeds; with the real signer in place, it reverts.
+- On [this contract](https://etherscan.io/address/0xd54ac8ce537d1a0e1a406f60704b61b65e3c1afc), with a test key as the signer, a claim of all 16,235.24 USDT to a new address succeeds; with the real signer in place, it reverts.
 - [The signer key](https://etherscan.io/address/0x8d283d4114f2e55f4b7f0bf8f084e93890d57eeb), a plain account, holds the admin role, which can upgrade the contract, replace the signer or withdraw.
 
 ## Reviewer notes
