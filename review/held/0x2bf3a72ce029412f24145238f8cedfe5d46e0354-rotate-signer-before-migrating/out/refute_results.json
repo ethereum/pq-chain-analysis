@@ -1,0 +1,122 @@
+[
+ {
+  "id": "code",
+  "says": "the address holds its own 9,525-byte runtime code, not a proxy or delegation",
+  "status": "ok",
+  "found": "contract, 9,525 bytes"
+ },
+ {
+  "id": "impl-slot",
+  "says": "the EIP-1967 implementation slot is empty, so the address is not a proxy",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "owner",
+  "says": "the stored owner at the block is 0xda49994e683cc25b5a7c1f82ac3ede10b74f2798",
+  "status": "ok",
+  "found": "0xda49994e683cc25b5a7c1f82ac3ede10b74f2798"
+ },
+ {
+  "id": "owner-code",
+  "says": "the owner account has no code at the block",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "owner-nonce",
+  "says": "the owner is an externally owned account that has sent transactions",
+  "status": "ok",
+  "found": "13"
+ },
+ {
+  "id": "verify-hash",
+  "says": "the signed hash covers this contract, the caller, the token URI and a nonce",
+  "status": "ok",
+  "found": "collectibleds.sol lines 889-890: function verifySign(string memory tokenURI, address caller, Sign memory sign) internal view { bytes32 hash = keccak256(a"
+ },
+ {
+  "id": "verify-owner",
+  "says": "the recovered signer must equal the stored owner, or the call reverts",
+  "status": "ok",
+  "found": "collectibleds.sol lines 891-891: require(owner == ecrecover(keccak256(abi.encodePacked(\"\\x19Ethereum Signed Message:\\n32\", hash)), sign.v, sign.r, sign.s"
+ },
+ {
+  "id": "create",
+  "says": "createCollectible verifies the owner's signature before minting to the caller",
+  "status": "ok",
+  "found": "collectibleds.sol lines 903-908: function createCollectible(string memory tokenURI, uint256 fee, Sign memory sign) public returns (uint256) { require(!us"
+ },
+ {
+  "id": "mint-internal",
+  "says": "the mint helpers are internal, so createCollectible is the external mint path",
+  "status": "ok",
+  "found": "collectibleds.sol lines 747-757: function _safeMint(address to, uint256 tokenId, uint256 fee) internal virtual { _safeMint(to, tokenId, fee, \"\"); } funct"
+ },
+ {
+  "id": "transfer",
+  "says": "transferOwnership lets the owner replace itself with a new non-zero address",
+  "status": "ok",
+  "found": "collectibleds.sol lines 882-887: function transferOwnership(address newOwner) public onlyOwner returns(bool){ require(newOwner != address(0), \"Ownable: n"
+ },
+ {
+  "id": "onlyowner",
+  "says": "onlyOwner requires the caller to be the stored owner",
+  "status": "ok",
+  "found": "collectibleds.sol lines 877-880: modifier onlyOwner() { require(owner == msg.sender, \"Ownable: caller is not the owner\"); _; }"
+ },
+ {
+  "id": "transfer-call",
+  "says": "a call from the current owner to transferOwnership succeeds and returns true",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "supply",
+  "says": "one collectible exists at the block",
+  "status": "ok",
+  "found": "1"
+ },
+ {
+  "id": "token-counter",
+  "says": "the token counter is 2, so exactly one collectible has been minted",
+  "status": "ok",
+  "found": "2"
+ },
+ {
+  "id": "token-owner",
+  "says": "the one minted collectible is held by 0x82ac001d...4435, not by the contract owner",
+  "status": "ok",
+  "found": "0x82ac001dc045e68b27728d7ec8eb619f65dd4435"
+ },
+ {
+  "id": "bad-sig",
+  "says": "an unused nonce reaches signature verification and a zero signature reverts",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted: Owner sign verification failed', 'data': '0x08c379a0000000000000000000000000000000000000000000000000000000)"
+ },
+ {
+  "id": "no-1271",
+  "says": "the ERC-1271 selector is absent from the runtime code",
+  "status": "ok",
+  "found": "0x1626ba7e absent"
+ },
+ {
+  "id": "eth-balance",
+  "says": "the contract holds no ETH at the block",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "transfer-from",
+  "says": "moving a minted collectible needs the token's owner or an approved operator, not the contract owner",
+  "status": "ok",
+  "found": "collectibleds.sol lines 701-705: function transferFrom(address from, address to, uint256 tokenId) public virtual override { require(_isApprovedOrOwner(_m"
+ },
+ {
+  "id": "approved-or-owner",
+  "says": "the token's own owner or approved operator controls transfers of the minted collectible",
+  "status": "ok",
+  "found": "collectibleds.sol lines 741-745: function _isApprovedOrOwner(address spender, uint256 tokenId) internal view virtual returns (bool) { require(_exists(tok"
+ }
+]

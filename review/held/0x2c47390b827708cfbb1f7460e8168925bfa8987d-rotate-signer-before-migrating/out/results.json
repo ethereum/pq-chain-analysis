@@ -1,0 +1,110 @@
+[
+ {
+  "id": "signer-field",
+  "says": "the contract keeps one signer address in storage",
+  "status": "ok",
+  "found": "contracts/FoxGame.sol lines 105-105: address private signVerifier;"
+ },
+ {
+  "id": "ecdsa-recover",
+  "says": "isValidSignature recovers the signature with ECDSA and compares it with the stored signer",
+  "status": "ok",
+  "found": "contracts/FoxGame.sol lines 160-163: function isValidSignature(address recipient, bool membership, uint48 expiration, uint256 seed, bytes memory sig) public "
+ },
+ {
+  "id": "ecrecover-op",
+  "says": "the ECDSA library calls the ecrecover precompile",
+  "status": "ok",
+  "found": "@openzeppelin/contracts-upgradeable/utils/cryptography/ECDSAUpgradeable.sol lines 170-170: address signer = ecrecover(hash, v, r, s);"
+ },
+ {
+  "id": "claim-requires",
+  "says": "the claim function requires a valid signer signature for the caller",
+  "status": "ok",
+  "found": "contracts/FoxGame.sol lines 264-264: require(isValidSignature(msg.sender, membership, expiration, seed, sig), \"invalid signature\");"
+ },
+ {
+  "id": "claim-mint",
+  "says": "the claim function mints the reward token to the caller",
+  "status": "ok",
+  "found": "contracts/FoxGame.sol lines 280-280: foxCarrot.mint(msg.sender, reward);"
+ },
+ {
+  "id": "claim-unstake",
+  "says": "unstaking sends the staked NFT back to the caller",
+  "status": "ok",
+  "found": "contracts/FoxGame.sol lines 317-317: foxNFT.safeTransferFrom(address(this), msg.sender, tokenId, \"\");"
+ },
+ {
+  "id": "set-signer",
+  "says": "only the owner can replace the signer with setSignVerifier",
+  "status": "ok",
+  "found": "contracts/FoxGame.sol lines 565-567: function setSignVerifier(address verifier) external onlyOwner { signVerifier = verifier; }"
+ },
+ {
+  "id": "set-signer-gated",
+  "says": "setSignVerifier reverts for a caller other than the owner",
+  "status": "ok",
+  "found": "reverted (eth_call: {'data': '0x08c379a0000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000204f)"
+ },
+ {
+  "id": "init-public",
+  "says": "initialize is public and guarded only by the initializer modifier",
+  "status": "ok",
+  "found": "contracts/FoxGame.sol lines 129-129: function initialize() public initializer {"
+ },
+ {
+  "id": "init-open",
+  "says": "initialize() succeeds from an arbitrary caller at the block",
+  "status": "ok",
+  "found": "0x"
+ },
+ {
+  "id": "init-flag",
+  "says": "the initializer flag in slot 0 is clear, so the contract was never initialized",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "init-owner",
+  "says": "the initializer passes its caller to the owner setter",
+  "status": "ok",
+  "found": "@openzeppelin/contracts-upgradeable/access/OwnableUpgradeable.sol lines 34-34: _setOwner(_msgSender());"
+ },
+ {
+  "id": "owner-write",
+  "says": "the owner setter stores the new owner in the owner slot",
+  "status": "ok",
+  "found": "@openzeppelin/contracts-upgradeable/access/OwnableUpgradeable.sol lines 74-74: _owner = newOwner;"
+ },
+ {
+  "id": "owner-zero",
+  "says": "owner() returns the zero address: no owner is set",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000"
+ },
+ {
+  "id": "signer-zero",
+  "says": "the signer slot at 0xcd is zero: no signer is set",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "signer-slot-load",
+  "says": "isValidSignature loads the signer from storage slot 0xcd",
+  "status": "ok",
+  "found": "present in 16,884 bytes"
+ },
+ {
+  "id": "signer-slot-store",
+  "says": "setSignVerifier writes the new signer into storage slot 0xcd",
+  "status": "ok",
+  "found": "present in 16,884 bytes"
+ },
+ {
+  "id": "eth-zero",
+  "says": "the contract holds no ETH",
+  "status": "ok",
+  "found": "0"
+ }
+]

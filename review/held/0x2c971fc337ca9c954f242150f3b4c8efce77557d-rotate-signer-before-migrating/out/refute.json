@@ -1,0 +1,368 @@
+{
+ "cold_read": {
+  "what_is_wrong": "Nothing at this address: it is the never-initialized PhalanxV3 implementation; the live contract is the proxy 0x5109827877320bf5e4b2167b493ca0e914b0bf48, which runs this code with its own initialized state.",
+  "how_bad": "Not affected here: this address has no owner, no signer, no funds and no use of its own, and it is not the account in use.",
+  "whose_money": "None at this address; the proxy holds its own owner and signer state and has a row of its own.",
+  "what_can_the_team_do": "Nothing at this address; the signer rotation belongs to the proxy's own row."
+ },
+ "parts": [
+  {
+   "part": "disproof",
+   "holds": true,
+   "why": "The verified PhalanxV3 code is the implementation named by the proxy 0x5109...'s EIP-1967 slot. At block 26,438,999 this address's own storage is empty: initialization flag 0, owner slot 201 zero, admin signer slot 251 zero, owner() zero, 0 ETH; it was never initialized or used alone, and mint reverts here. The proxy's own storage is initialized (slot 0 = 1) with owner 0xf503... and admin signer 0x7d9e..., so the contract in use is the proxy, which already has its own row. The initializer is still open to anyone (eth_call initialize succeeds here, reverts on the proxy), but that would only create a separate empty setup in this address's own storage, touching no proxy state, so it does not make this address affected. Every author check re-ran at the pinned block and says what the author says.",
+   "checks": [
+    "impl-code",
+    "impl-init",
+    "impl-owner-slot",
+    "impl-signer-slot",
+    "impl-owner",
+    "impl-eth",
+    "proxy-code",
+    "proxy-impl",
+    "proxy-init",
+    "proxy-owner-slot",
+    "proxy-owner",
+    "proxy-signer",
+    "src-init",
+    "src-set",
+    "src-mint",
+    "src-check",
+    "init-open",
+    "proxy-init-reverts"
+   ]
+  }
+ ],
+ "attempts": {
+  "recoveries-seen": {
+   "result": "tried-holds",
+   "note": "The dossier's scan and use are empty (the row was added in review, so it lists no trace window or replay), and no recovery can succeed at this address anyway: the admin signer slot is zero and _isValidSignature rejects a zero recovery, so mint reverts (impl-mint-reverts); the initialization flag is 0 and owner() is zero, so no signer was ever set here.",
+   "checks": [
+    "impl-mint-reverts",
+    "impl-signer-slot",
+    "impl-init",
+    "impl-owner"
+   ]
+  },
+  "unnamed-call": {
+   "result": "tried-holds",
+   "note": "The dossier lists no scan.codes. The verified source's only recovery is the named ecrecover in _isValidSignature (PhalanxV3.sol 133-140), compared with _adminSigner, and the implementation's runtime code has no DELEGATECALL opcode and no upgradeTo, upgradeToAndCall or proxiableUUID selector, so no unnamed recovery call or delegate-call hides a path.",
+   "checks": [
+    "src-check",
+    "no-upgrade-to",
+    "no-upgrade-to-and-call",
+    "no-proxiable"
+   ]
+  },
+  "other-contract": {
+   "result": "does-not-apply",
+   "note": "No other contract asks this address to check a signature: _isValidSignature is internal (PhalanxV3.sol 133-137) and is called only by mint, and the dossier lists no dependents. The proxy uses this code by delegatecall (covered under proxies), it does not call this address for a signature check.",
+   "checks": [
+    "src-internal"
+   ]
+  },
+  "proxies": {
+   "result": "tried-holds",
+   "note": "The proxy 0x5109827877320bf5e4b2167b493ca0e914b0bf48 does run this code with its own state: its EIP-1967 implementation slot names this address, its initialization flag is 1, owner() is 0xf503142e585b36b41cb99ec7d35ce6241a088cd4 and slot 251 is 0x7d9e905f3c27d144849626d817e2739d55c68150. The code is in use at the proxy, not at this never-initialized implementation; the proxy already has its own row added in review (rotate-signer-before-migrating|0x5109827877320bf5e4b2167b493ca0e914b0bf48, reader-126), so removing this address drops no finding.",
+   "checks": [
+    "proxy-impl",
+    "proxy-init",
+    "proxy-owner",
+    "proxy-signer",
+    "proxy-name"
+   ]
+  },
+  "disproof-read": {
+   "result": "tried-holds",
+   "note": "All the reads the disproof rests on re-ran at block 26,438,999 and say what the author says: the implementation's slot 0, owner slot 201 and admin signer slot 251 are zero, owner() is the zero address and it holds 0 ETH; the proxy's EIP-1967 slot names this address, its slot 0 is 1, slot 201 is 0xf503142e585b36b41cb99ec7d35ce6241a088cd4, owner() returns it and slot 251 is 0x7d9e905f3c27d144849626d817e2739d55c68150; the quoted source lines match. No read was at latest.",
+   "checks": [
+    "impl-init",
+    "impl-owner-slot",
+    "impl-signer-slot",
+    "impl-owner",
+    "impl-eth",
+    "proxy-impl",
+    "proxy-init",
+    "proxy-owner-slot",
+    "proxy-owner",
+    "proxy-signer",
+    "src-init",
+    "src-init-open",
+    "src-set",
+    "src-mint",
+    "src-check",
+    "src-decl",
+    "src-initvar",
+    "src-owner"
+   ]
+  },
+  "reopened": {
+   "result": "tried-holds",
+   "note": "The initializer is open: eth_call initialize(0xdead) from 0xdead succeeds directly on the implementation, while the same call on the proxy reverts as already initialized. But what can be set is only this address's own storage: a new, separate empty setup (no owner or signer exists here at the block, and it holds 0 ETH), touching no proxy state and no existing user or key. An implementation never initialized or used alone is not affected there; the finding belongs to the proxy's own row. The disproof does not claim the path is closed for good.",
+   "checks": [
+    "init-open",
+    "proxy-init-reverts",
+    "impl-eth",
+    "proxy-owner-slot",
+    "proxy-signer"
+   ]
+  }
+ },
+ "verdict": "agree",
+ "objections": [
+  "disproof: it should say the initializer is still open to anyone at the block (initialize succeeds directly on this address) and that calling it would only create a separate empty setup in this address's own storage, touching no proxy state, rather than make this address in use; as written, 'its public initializer has not been called and the signature check cannot pass here' can read as if the path were closed."
+ ],
+ "checks": [
+  {
+   "id": "impl-code",
+   "code": "0x2c971fc337ca9c954f242150f3b4c8efce77557d",
+   "is": "contract",
+   "bytes": 20828,
+   "says": "the implementation address holds 20,828 bytes of contract code"
+  },
+  {
+   "id": "impl-init",
+   "storage": "0x2c971fc337ca9c954f242150f3b4c8efce77557d",
+   "slot": 0,
+   "is": "0x0",
+   "says": "the initialization flag at this address is 0: it was never initialized"
+  },
+  {
+   "id": "impl-owner-slot",
+   "storage": "0x2c971fc337ca9c954f242150f3b4c8efce77557d",
+   "slot": 201,
+   "is": "0x0",
+   "says": "the owner slot at this address is zero"
+  },
+  {
+   "id": "impl-signer-slot",
+   "storage": "0x2c971fc337ca9c954f242150f3b4c8efce77557d",
+   "slot": 251,
+   "is": "0x0",
+   "says": "the admin signer slot at this address is zero"
+  },
+  {
+   "id": "impl-owner",
+   "call": "0x2c971fc337ca9c954f242150f3b4c8efce77557d",
+   "fn": "owner()(address)",
+   "is": "0x0000000000000000000000000000000000000000",
+   "says": "owner() at this address returns the zero address"
+  },
+  {
+   "id": "impl-eth",
+   "call": "0xcA11bde05977b3631167028862bE2a173976CA11",
+   "fn": "getEthBalance(address)(uint256)",
+   "args": [
+    "0x2c971fc337ca9c954f242150f3b4c8efce77557d"
+   ],
+   "is": 0,
+   "says": "the implementation address holds 0 ETH"
+  },
+  {
+   "id": "impl-1967",
+   "storage": "0x2c971fc337ca9c954f242150f3b4c8efce77557d",
+   "slot": "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc",
+   "is": "0x0",
+   "says": "the implementation is not itself a proxy: its EIP-1967 implementation slot is empty"
+  },
+  {
+   "id": "proxy-code",
+   "code": "0x5109827877320bf5e4b2167b493ca0e914b0bf48",
+   "is": "contract",
+   "bytes": 2141,
+   "says": "the proxy address holds 2,141 bytes of contract code"
+  },
+  {
+   "id": "proxy-impl",
+   "storage": "0x5109827877320bf5e4b2167b493ca0e914b0bf48",
+   "slot": "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc",
+   "is": "0x0000000000000000000000002c971fc337ca9c954f242150f3b4c8efce77557d",
+   "says": "the proxy's EIP-1967 implementation slot names this address"
+  },
+  {
+   "id": "proxy-init",
+   "storage": "0x5109827877320bf5e4b2167b493ca0e914b0bf48",
+   "slot": 0,
+   "is": "0x1",
+   "says": "the proxy's initialization flag is 1: it is initialized"
+  },
+  {
+   "id": "proxy-owner-slot",
+   "storage": "0x5109827877320bf5e4b2167b493ca0e914b0bf48",
+   "slot": 201,
+   "is": "0x000000000000000000000000f503142e585b36b41cb99ec7d35ce6241a088cd4",
+   "says": "the proxy's owner slot holds 0xf503142e585b36b41cb99ec7d35ce6241a088cd4"
+  },
+  {
+   "id": "proxy-owner",
+   "call": "0x5109827877320bf5e4b2167b493ca0e914b0bf48",
+   "fn": "owner()(address)",
+   "is": "0xf503142e585b36b41cb99ec7d35ce6241a088cd4",
+   "says": "owner() on the proxy returns 0xf503142e585b36b41cb99ec7d35ce6241a088cd4"
+  },
+  {
+   "id": "proxy-signer",
+   "storage": "0x5109827877320bf5e4b2167b493ca0e914b0bf48",
+   "slot": 251,
+   "is": "0x0000000000000000000000007d9e905f3c27d144849626d817e2739d55c68150",
+   "says": "the proxy's admin signer slot holds 0x7d9e905f3c27d144849626d817e2739d55c68150"
+  },
+  {
+   "id": "proxy-name",
+   "call": "0x5109827877320bf5e4b2167b493ca0e914b0bf48",
+   "fn": "name()(string)",
+   "is": "Phalanx",
+   "says": "name() through the proxy returns Phalanx, so it runs this contract's code"
+  },
+  {
+   "id": "src-init",
+   "source": "0x2c971fc337ca9c954f242150f3b4c8efce77557d",
+   "file": "contracts/PhalanxV3.sol",
+   "lines": [
+    41,
+    50
+   ],
+   "has": "_adminSigner = adminSigner;",
+   "says": "initialize sets the stored admin signer"
+  },
+  {
+   "id": "src-init-open",
+   "source": "0x2c971fc337ca9c954f242150f3b4c8efce77557d",
+   "file": "contracts/PhalanxV3.sol",
+   "lines": [
+    41,
+    43
+   ],
+   "has": "public initializer",
+   "says": "initialize is public and guarded by the initializer modifier"
+  },
+  {
+   "id": "src-set",
+   "source": "0x2c971fc337ca9c954f242150f3b4c8efce77557d",
+   "file": "contracts/PhalanxV3.sol",
+   "lines": [
+    104,
+    111
+   ],
+   "has": "function setAdminSigner",
+   "says": "setAdminSigner is onlyOwner and replaces the stored admin signer"
+  },
+  {
+   "id": "src-mint",
+   "source": "0x2c971fc337ca9c954f242150f3b4c8efce77557d",
+   "file": "contracts/PhalanxV3.sol",
+   "lines": [
+    65,
+    68
+   ],
+   "has": "require(_isValidSignature(digest, validationSignature), 'Invalid validation signature');",
+   "says": "mint requires the signature check to pass"
+  },
+  {
+   "id": "src-check",
+   "source": "0x2c971fc337ca9c954f242150f3b4c8efce77557d",
+   "file": "contracts/PhalanxV3.sol",
+   "lines": [
+    133,
+    141
+   ],
+   "has": "signer == _adminSigner",
+   "says": "the signature check recovers with ecrecover and compares the result with the stored admin signer"
+  },
+  {
+   "id": "src-internal",
+   "source": "0x2c971fc337ca9c954f242150f3b4c8efce77557d",
+   "file": "contracts/PhalanxV3.sol",
+   "lines": [
+    133,
+    137
+   ],
+   "has": "internal",
+   "says": "the signature check is internal, not an external view another contract could call"
+  },
+  {
+   "id": "src-decl",
+   "source": "0x2c971fc337ca9c954f242150f3b4c8efce77557d",
+   "file": "contracts/PhalanxV3.sol",
+   "line": 37,
+   "has": "address private _adminSigner;",
+   "says": "the admin signer is a stored address variable of this contract"
+  },
+  {
+   "id": "src-initvar",
+   "source": "0x2c971fc337ca9c954f242150f3b4c8efce77557d",
+   "file": "@openzeppelin/contracts-upgradeable/proxy/utils/Initializable.sol",
+   "line": 62,
+   "has": "uint8 private _initialized;",
+   "says": "the initialization flag is a state variable of Initializable"
+  },
+  {
+   "id": "src-owner",
+   "source": "0x2c971fc337ca9c954f242150f3b4c8efce77557d",
+   "file": "@openzeppelin/contracts-upgradeable/access/OwnableUpgradeable.sol",
+   "line": 22,
+   "has": "address private _owner;",
+   "says": "the owner is a state variable of OwnableUpgradeable"
+  },
+  {
+   "id": "init-open",
+   "call": "0x2c971fc337ca9c954f242150f3b4c8efce77557d",
+   "data": "0xc4d66de8000000000000000000000000000000000000000000000000000000000000dead",
+   "from": "0x000000000000000000000000000000000000dEaD",
+   "is": "0x",
+   "says": "initialize(0xdead) called directly on the implementation succeeds at the block"
+  },
+  {
+   "id": "proxy-init-reverts",
+   "call": "0x5109827877320bf5e4b2167b493ca0e914b0bf48",
+   "data": "0xc4d66de8000000000000000000000000000000000000000000000000000000000000dead",
+   "from": "0x000000000000000000000000000000000000dEaD",
+   "reverts_with": "Initializable: contract is already initialized",
+   "says": "the same initialize call on the proxy reverts: the proxy cannot be re-initialized"
+  },
+  {
+   "id": "impl-mint-reverts",
+   "call": "0x2c971fc337ca9c954f242150f3b4c8efce77557d",
+   "data": "0xbb46eebc0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001b0000000000000000000000000000000000000000000000000000000000000000",
+   "from": "0x000000000000000000000000000000000000dEaD",
+   "reverts_with": "ECDSA: invalid signature",
+   "says": "mint on the implementation with a dummy signature reverts: the signed path cannot pass here"
+  },
+  {
+   "id": "impl-setter-reverts",
+   "call": "0x2c971fc337ca9c954f242150f3b4c8efce77557d",
+   "data": "0x183bbe80000000000000000000000000000000000000000000000000000000000000dead",
+   "from": "0x000000000000000000000000000000000000dEaD",
+   "reverts_with": "Ownable: caller is not the owner",
+   "says": "setAdminSigner on the implementation reverts for any caller: the owner is zero"
+  },
+  {
+   "id": "proxy-setter-owner",
+   "call": "0x5109827877320bf5e4b2167b493ca0e914b0bf48",
+   "data": "0x183bbe80000000000000000000000000000000000000000000000000000000000000dead",
+   "from": "0xf503142e585b36b41Cb99eC7D35ce6241A088CD4",
+   "is": "0x",
+   "says": "setAdminSigner on the proxy succeeds from the owner 0xf503..., which can replace the signer"
+  },
+  {
+   "id": "no-upgrade-to",
+   "selector": "0x2c971fc337ca9c954f242150f3b4c8efce77557d",
+   "fn": "upgradeTo(address)",
+   "absent": true,
+   "says": "the implementation code has no upgradeTo selector"
+  },
+  {
+   "id": "no-upgrade-to-and-call",
+   "selector": "0x2c971fc337ca9c954f242150f3b4c8efce77557d",
+   "fn": "upgradeToAndCall(address,bytes)",
+   "absent": true,
+   "says": "the implementation code has no upgradeToAndCall selector"
+  },
+  {
+   "id": "no-proxiable",
+   "selector": "0x2c971fc337ca9c954f242150f3b4c8efce77557d",
+   "fn": "proxiableUUID()",
+   "absent": true,
+   "says": "the implementation code has no UUPS proxiableUUID selector"
+  }
+ ]
+}

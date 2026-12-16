@@ -1,0 +1,31 @@
+{
+ "verdict": "not-affected",
+ "disproof": {
+  "text": "0x2c971fc337ca9c954f242150f3b4c8efce77557d is the implementation behind the proxy 0x5109827877320bf5e4b2167b493ca0e914b0bf48, not an account in use. The verified source compares the address recovered from a mint signature with the stored admin signer and lets the owner replace that signer. At block 26,438,999 this address's initialization flag is 0, its owner slot and admin signer slot are zero (owner() returns the zero address) and it holds 0 ETH, so its public initializer has not been called and the signature check cannot pass here. The code is in use at that proxy, whose EIP-1967 implementation slot names this address and whose storage has initialization flag 1, owner 0xf503142e585b36b41cb99ec7d35ce6241a088cd4 (owner() returns it) and admin signer 0x7d9e905f3c27d144849626d817e2739d55c68150.",
+  "checks": ["impl-code", "impl-init", "impl-owner-slot", "impl-signer-slot", "impl-owner", "impl-eth", "proxy-code", "proxy-impl", "proxy-init", "proxy-owner-slot", "proxy-owner", "proxy-signer", "proxy-name", "src-init", "src-init-open", "src-set", "src-mint", "src-check", "src-decl", "src-initvar", "src-owner"]
+ },
+ "questions": [],
+ "checks": [
+  {"id": "impl-code", "code": "0x2c971fc337ca9c954f242150f3b4c8efce77557d", "is": "contract", "bytes": 20828, "says": "this address is a 20,828-byte contract"},
+  {"id": "impl-init", "storage": "0x2c971fc337ca9c954f242150f3b4c8efce77557d", "slot": 0, "is": "0x0", "says": "the initialization flag at this address is 0: it was never initialized"},
+  {"id": "impl-owner-slot", "storage": "0x2c971fc337ca9c954f242150f3b4c8efce77557d", "slot": 201, "is": "0x0", "says": "the owner slot at this address is zero"},
+  {"id": "impl-signer-slot", "storage": "0x2c971fc337ca9c954f242150f3b4c8efce77557d", "slot": 251, "is": "0x0", "says": "the admin signer slot at this address is zero"},
+  {"id": "impl-owner", "call": "0x2c971fc337ca9c954f242150f3b4c8efce77557d", "fn": "owner()(address)", "is": "0x0000000000000000000000000000000000000000", "says": "owner() at this address returns the zero address"},
+  {"id": "impl-eth", "call": "0xcA11bde05977b3631167028862bE2a173976CA11", "fn": "getEthBalance(address)(uint256)", "args": ["0x2c971fc337ca9c954f242150f3b4c8efce77557d"], "is": 0, "says": "the implementation address holds 0 ETH"},
+  {"id": "proxy-code", "code": "0x5109827877320bf5e4b2167b493ca0e914b0bf48", "is": "contract", "bytes": 2141, "says": "the proxy address is a 2,141-byte contract"},
+  {"id": "proxy-impl", "storage": "0x5109827877320bf5e4b2167b493ca0e914b0bf48", "slot": "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc", "is": "0x0000000000000000000000002c971fc337ca9c954f242150f3b4c8efce77557d", "says": "the proxy's EIP-1967 implementation slot names this address"},
+  {"id": "proxy-init", "storage": "0x5109827877320bf5e4b2167b493ca0e914b0bf48", "slot": 0, "is": "0x1", "says": "the proxy's initialization flag is 1: it is initialized"},
+  {"id": "proxy-owner-slot", "storage": "0x5109827877320bf5e4b2167b493ca0e914b0bf48", "slot": 201, "is": "0x000000000000000000000000f503142e585b36b41cb99ec7d35ce6241a088cd4", "says": "the proxy's owner slot holds 0xf503142e585b36b41cb99ec7d35ce6241a088cd4"},
+  {"id": "proxy-owner", "call": "0x5109827877320bf5e4b2167b493ca0e914b0bf48", "fn": "owner()(address)", "is": "0xf503142e585b36b41cb99ec7d35ce6241a088cd4", "says": "owner() on the proxy returns 0xf503142e585b36b41cb99ec7d35ce6241a088cd4"},
+  {"id": "proxy-signer", "storage": "0x5109827877320bf5e4b2167b493ca0e914b0bf48", "slot": 251, "is": "0x0000000000000000000000007d9e905f3c27d144849626d817e2739d55c68150", "says": "the proxy's admin signer slot holds 0x7d9e905f3c27d144849626d817e2739d55c68150"},
+  {"id": "proxy-name", "call": "0x5109827877320bf5e4b2167b493ca0e914b0bf48", "fn": "name()(string)", "is": "Phalanx", "says": "name() through the proxy returns Phalanx, so it runs this contract's code"},
+  {"id": "src-init", "source": "0x2c971fc337ca9c954f242150f3b4c8efce77557d", "file": "contracts/PhalanxV3.sol", "lines": [41, 50], "has": "_adminSigner = adminSigner;", "says": "initialize sets the stored admin signer"},
+  {"id": "src-init-open", "source": "0x2c971fc337ca9c954f242150f3b4c8efce77557d", "file": "contracts/PhalanxV3.sol", "lines": [41, 43], "has": "public initializer", "says": "initialize is public and guarded by the initializer modifier"},
+  {"id": "src-set", "source": "0x2c971fc337ca9c954f242150f3b4c8efce77557d", "file": "contracts/PhalanxV3.sol", "lines": [104, 111], "has": "function setAdminSigner", "says": "the owner can replace the stored admin signer"},
+  {"id": "src-mint", "source": "0x2c971fc337ca9c954f242150f3b4c8efce77557d", "file": "contracts/PhalanxV3.sol", "lines": [65, 68], "has": "require(_isValidSignature(digest, validationSignature), 'Invalid validation signature');", "says": "mint requires the signature check to pass"},
+  {"id": "src-check", "source": "0x2c971fc337ca9c954f242150f3b4c8efce77557d", "file": "contracts/PhalanxV3.sol", "lines": [133, 141], "has": "signer == _adminSigner", "says": "the signature check recovers with ecrecover and compares the recovered address with the stored admin signer"},
+  {"id": "src-decl", "source": "0x2c971fc337ca9c954f242150f3b4c8efce77557d", "file": "contracts/PhalanxV3.sol", "line": 37, "has": "address private _adminSigner;", "says": "the admin signer is a stored address variable of this contract"},
+  {"id": "src-initvar", "source": "0x2c971fc337ca9c954f242150f3b4c8efce77557d", "file": "@openzeppelin/contracts-upgradeable/proxy/utils/Initializable.sol", "line": 62, "has": "uint8 private _initialized;", "says": "the initialization flag is a state variable of Initializable"},
+  {"id": "src-owner", "source": "0x2c971fc337ca9c954f242150f3b4c8efce77557d", "file": "@openzeppelin/contracts-upgradeable/access/OwnableUpgradeable.sol", "line": 22, "has": "address private _owner;", "says": "the owner is a state variable of OwnableUpgradeable"}
+ ]
+}

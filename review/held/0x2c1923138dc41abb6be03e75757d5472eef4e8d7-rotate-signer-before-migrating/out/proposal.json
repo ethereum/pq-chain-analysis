@@ -1,0 +1,88 @@
+{
+ "verdict": "not-affected",
+ "disproof": {
+  "text": "The signature check in this contract is in signedMint, which calls OpenZeppelin's SignatureChecker.isValidSignatureNow with the stored mintSigner (Minter.sol lines 176-180). That helper first tries ECDSA recovery and accepts the stored signer address; when the recovery does not return it, it calls the signer account itself with IERC1271.isValidSignature and the full signature bytes (SignatureChecker.sol lines 25-33). Under EIP-8151 a signer whose account takes real code makes ecrecover return nothing, so the check falls through to that ERC-1271 call and asks the signer's account; an EIP-7702 delegation still recovers through ecrecover. The contract therefore does not refuse a signer key whose account takes real code: it asks that account through ERC-1271, so the stored key does not have to be rotated before the signer migrates. At the block the stored signer is 0x70C0Fc823F2D03Ba7200D8b1FBD07b4EC215BA45, an account with no code; the signed mint is switched off (signedMintIsActive() is false) and the token's totalMinted() equals its maxSupply() (10,000).",
+  "checks": [
+   "signedmint",
+   "tryrecover",
+   "erc1271",
+   "erc1271-selector",
+   "mintsigner",
+   "signer-code",
+   "setter",
+   "token",
+   "signedstate",
+   "totalminted",
+   "maxsupply"
+  ]
+ },
+ "questions": [],
+ "results": [
+  {
+   "id": "signedmint",
+   "says": "signedMint checks the signature with OpenZeppelin's SignatureChecker against the stored mintSigner",
+   "status": "ok",
+   "found": "src/Minter.sol lines 176-180: bool signatureIsValid = SignatureChecker.isValidSignatureNow( mintSigner, hashTransaction(msg.sender, maxPermitted), sig"
+  },
+  {
+   "id": "tryrecover",
+   "says": "the helper first tries ECDSA recovery and accepts only the stored signer address",
+   "status": "ok",
+   "found": "@openzeppelin/contracts/utils/cryptography/SignatureChecker.sol lines 25-28: (address recovered, ECDSA.RecoverError error) = ECDSA.tryRecover(hash, signature); if (error == ECDSA.RecoverError.NoErr"
+  },
+  {
+   "id": "erc1271",
+   "says": "when ECDSA does not return the signer, the helper calls the signer account through ERC-1271 with the full signature",
+   "status": "ok",
+   "found": "@openzeppelin/contracts/utils/cryptography/SignatureChecker.sol lines 30-33: (bool success, bytes memory result) = signer.staticcall( abi.encodeWithSelector(IERC1271.isValidSignature.selector, hash"
+  },
+  {
+   "id": "erc1271-selector",
+   "says": "the deployed runtime code holds the ERC-1271 isValidSignature selector",
+   "status": "ok",
+   "found": "present in 17,699 bytes"
+  },
+  {
+   "id": "mintsigner",
+   "says": "the stored signer key at the block",
+   "status": "ok",
+   "found": "0x70c0fc823f2d03ba7200d8b1fbd07b4ec215ba45"
+  },
+  {
+   "id": "signer-code",
+   "says": "the stored signer has no code at the block",
+   "status": "ok",
+   "found": "empty, 0 bytes"
+  },
+  {
+   "id": "setter",
+   "says": "the stored signer is replaceable by the admin through setMintSigner",
+   "status": "ok",
+   "found": "src/Minter.sol lines 127-129: function setMintSigner(address signer) public onlyAdmin { mintSigner = signer; }"
+  },
+  {
+   "id": "token",
+   "says": "the token this minter mints at the block",
+   "status": "ok",
+   "found": "0x645670add376f19c3d2c9bdd62dd4190c8fad988"
+  },
+  {
+   "id": "signedstate",
+   "says": "the signed mint is switched off at the block",
+   "status": "ok",
+   "found": "False"
+  },
+  {
+   "id": "totalminted",
+   "says": "the token has minted 10,000 tokens at the block",
+   "status": "ok",
+   "found": "10000"
+  },
+  {
+   "id": "maxsupply",
+   "says": "the token's maximum supply is 10,000 at the block",
+   "status": "ok",
+   "found": "10000"
+  }
+ ]
+}

@@ -1,0 +1,192 @@
+{
+ "verdict": "finding",
+ "pattern": "PQ-17",
+ "issue": "rotate-signer-before-migrating",
+ "severity": "INFORMATIONAL",
+ "impact": "liveness",
+ "evidence_level": "source",
+ "title": "FoxGame's future signer must be rotated before that account takes real code",
+ "justification": {
+  "text": "Nothing runs yet; once initialized, a signer whose account takes real code is refused until the owner replaces its key.",
+  "checks": ["init-open", "init-flag", "owner-zero", "ecdsa-recover", "ecrecover-op", "set-signer"]
+ },
+ "whose": null,
+ "action": {
+  "text": "Set a signer whose account stays free of real code; replace it with setSignVerifier before it moves (EIP-7702 delegations keep working).",
+  "checks": ["init-public", "init-open", "init-owner", "set-signer"]
+ },
+ "what": [
+  {
+   "text": "FoxGame's claim function releases staked NFTs and mints $CARROT only with an ECDSA signature from its stored signer.",
+   "checks": ["claim-requires", "claim-mint", "claim-unstake", "ecdsa-recover", "ecrecover-op", "signer-field"]
+  },
+  {
+   "text": "It was never initialized: owner and signer are unset, and it holds no ETH.",
+   "checks": ["init-flag", "init-open", "owner-zero", "signer-zero", "signer-slot-load", "eth-zero"]
+  },
+  {
+   "text": "Anyone can initialize it, become owner and set a signer; a signer whose account takes real code is refused.",
+   "checks": ["init-public", "init-open", "init-owner", "owner-write", "set-signer", "set-signer-gated", "ecdsa-recover", "ecrecover-op"]
+  }
+ ],
+ "evidence": [
+  {
+   "text": "The [verified source](https://etherscan.io/address/0x2c47390b827708cfbb1f7460e8168925bfa8987d#code) recovers the claim signature with ECDSA and compares it with the stored signer, which only the owner can replace.",
+   "checks": ["claim-requires", "ecdsa-recover", "ecrecover-op", "set-signer", "signer-slot-load", "signer-slot-store"]
+  },
+  {
+   "text": "The [contract](https://etherscan.io/address/0x2c47390b827708cfbb1f7460e8168925bfa8987d#code) was never initialized: owner and signer are unset, initialize succeeds for any caller, and it holds no ETH.",
+   "checks": ["init-flag", "init-open", "owner-zero", "signer-zero", "eth-zero"]
+  }
+ ],
+ "mechanism": "FoxGame keeps one signer address in storage (`address private signVerifier`, FoxGame.sol line 105; slot 0xcd, read by isValidSignature at bytecode 0x1632 and written by setSignVerifier at 0x15ab). claimRewardsAndUnstake (FoxGame.sol lines 263-282) requires isValidSignature(msg.sender, membership, expiration, seed, sig) at line 264 before unstaking NFTs (safeTransferFrom lines 317, 367, 425) and minting the reward token (line 280). isValidSignature (lines 160-163) builds getSigningHash (lines 153-155), applies toEthSignedMessageHash and compares ECDSAUpgradeable.recover(message, sig) with signVerifier (line 162); the library calls the ecrecover precompile (ECDSAUpgradeable.sol line 170). setSignVerifier (lines 565-567) is onlyOwner; the owner lives in slot 51 (OwnableUpgradeable). initialize (lines 129-140) is public with only the initializer modifier: it calls __Ownable_init, making the caller the owner (OwnableUpgradeable lines 33-34 and 72-75), and _pause(); togglePaused (lines 554-560) is onlyOwner. At block 26,438,999 the initializer flag (slot 0), owner slot 51, signer slot 205 and the stake counters are zero; initialize() succeeds from an arbitrary caller, owner() returns 0x0 and the contract holds no ETH. Under EIP-8151 ecrecover returns nothing when the recovered account has real code, so a signer whose account takes real code fails isValidSignature until the owner replaces it with setSignVerifier. An EIP-7702 delegation still recovers.",
+ "ruled_out": [
+  "Not an implementation behind a proxy: the header facts read no proxy, no upgradeable admin and no DELEGATECALL; initialize() succeeds for any caller at the block, so the path is dormant, not closed for good.",
+  "Not an ERC-1271 path for a signer with code: isValidSignature only compares ECDSAUpgradeable.recover with signVerifier (FoxGame.sol lines 160-163); no ERC-1271 call exists.",
+  "Not a fixed-gas recovery: ECDSAUpgradeable.recover calls ecrecover directly (ECDSAUpgradeable.sol line 170); the contract sets no gas stipend.",
+  "Not a signature another party acted on earlier: the caller presents the signature in the same claim and it authorises that claim; the stored key is replaceable by the owner, so this is a rotation notice.",
+  "Not a direct path without the signature: claimRewardsAndUnstake is the only function that unstakes or mints rewards, and line 264 requires the signature unconditionally; stakeTokens only deposits.",
+  "Not in use today: the contract was never initialized, holds no ETH and records no stake; two addresses run this code and this card reads this address's own state."
+ ],
+ "questions": [],
+ "checks": [
+  {
+   "id": "signer-field",
+   "source": "0x2c47390b827708cfbb1f7460e8168925bfa8987d",
+   "file": "contracts/FoxGame.sol",
+   "line": 105,
+   "has": "address private signVerifier;",
+   "says": "the contract keeps one signer address in storage"
+  },
+  {
+   "id": "ecdsa-recover",
+   "source": "0x2c47390b827708cfbb1f7460e8168925bfa8987d",
+   "file": "contracts/FoxGame.sol",
+   "lines": [160, 163],
+   "has": "return ECDSAUpgradeable.recover(message, sig) == signVerifier;",
+   "says": "isValidSignature recovers the signature with ECDSA and compares it with the stored signer"
+  },
+  {
+   "id": "ecrecover-op",
+   "source": "0x2c47390b827708cfbb1f7460e8168925bfa8987d",
+   "file": "@openzeppelin/contracts-upgradeable/utils/cryptography/ECDSAUpgradeable.sol",
+   "line": 170,
+   "has": "address signer = ecrecover(hash, v, r, s);",
+   "says": "the ECDSA library calls the ecrecover precompile"
+  },
+  {
+   "id": "claim-requires",
+   "source": "0x2c47390b827708cfbb1f7460e8168925bfa8987d",
+   "file": "contracts/FoxGame.sol",
+   "line": 264,
+   "has": "require(isValidSignature(msg.sender, membership, expiration, seed, sig), \"invalid signature\");",
+   "says": "the claim function requires a valid signer signature for the caller"
+  },
+  {
+   "id": "claim-mint",
+   "source": "0x2c47390b827708cfbb1f7460e8168925bfa8987d",
+   "file": "contracts/FoxGame.sol",
+   "line": 280,
+   "has": "foxCarrot.mint(msg.sender, reward);",
+   "says": "the claim function mints the reward token to the caller"
+  },
+  {
+   "id": "claim-unstake",
+   "source": "0x2c47390b827708cfbb1f7460e8168925bfa8987d",
+   "file": "contracts/FoxGame.sol",
+   "line": 317,
+   "has": "foxNFT.safeTransferFrom(address(this), msg.sender, tokenId, \"\");",
+   "says": "unstaking sends the staked NFT back to the caller"
+  },
+  {
+   "id": "set-signer",
+   "source": "0x2c47390b827708cfbb1f7460e8168925bfa8987d",
+   "file": "contracts/FoxGame.sol",
+   "lines": [565, 567],
+   "has": "function setSignVerifier(address verifier) external onlyOwner { signVerifier = verifier; }",
+   "says": "only the owner can replace the signer with setSignVerifier"
+  },
+  {
+   "id": "set-signer-gated",
+   "call": "0x2c47390b827708cfbb1f7460e8168925bfa8987d",
+   "fn": "setSignVerifier(address)()",
+   "args": ["0x0000000000000000000000000000000000000001"],
+   "from": "0x000000000000000000000000000000000000dead",
+   "reverts_with": "Ownable: caller is not the owner",
+   "says": "setSignVerifier reverts for a caller other than the owner"
+  },
+  {
+   "id": "init-public",
+   "source": "0x2c47390b827708cfbb1f7460e8168925bfa8987d",
+   "file": "contracts/FoxGame.sol",
+   "line": 129,
+   "has": "function initialize() public initializer {",
+   "says": "initialize is public and guarded only by the initializer modifier"
+  },
+  {
+   "id": "init-open",
+   "call": "0x2c47390b827708cfbb1f7460e8168925bfa8987d",
+   "data": "0x8129fc1c",
+   "from": "0x000000000000000000000000000000000000dead",
+   "is": "0x",
+   "says": "initialize() succeeds from an arbitrary caller at the block"
+  },
+  {
+   "id": "init-flag",
+   "storage": "0x2c47390b827708cfbb1f7460e8168925bfa8987d",
+   "slot": 0,
+   "is": 0,
+   "says": "the initializer flag in slot 0 is clear, so the contract was never initialized"
+  },
+  {
+   "id": "init-owner",
+   "source": "0x2c47390b827708cfbb1f7460e8168925bfa8987d",
+   "file": "@openzeppelin/contracts-upgradeable/access/OwnableUpgradeable.sol",
+   "line": 34,
+   "has": "_setOwner(_msgSender());",
+   "says": "the initializer passes its caller to the owner setter"
+  },
+  {
+   "id": "owner-write",
+   "source": "0x2c47390b827708cfbb1f7460e8168925bfa8987d",
+   "file": "@openzeppelin/contracts-upgradeable/access/OwnableUpgradeable.sol",
+   "line": 74,
+   "has": "_owner = newOwner;",
+   "says": "the owner setter stores the new owner in the owner slot"
+  },
+  {
+   "id": "owner-zero",
+   "call": "0x2c47390b827708cfbb1f7460e8168925bfa8987d",
+   "fn": "owner()(address)",
+   "is": "0x0000000000000000000000000000000000000000",
+   "says": "owner() returns the zero address: no owner is set"
+  },
+  {
+   "id": "signer-zero",
+   "storage": "0x2c47390b827708cfbb1f7460e8168925bfa8987d",
+   "slot": 205,
+   "is": 0,
+   "says": "the signer slot at 0xcd is zero: no signer is set"
+  },
+  {
+   "id": "signer-slot-load",
+   "bytecode": "0x2c47390b827708cfbb1f7460e8168925bfa8987d",
+   "has": "60cd54",
+   "says": "isValidSignature loads the signer from storage slot 0xcd"
+  },
+  {
+   "id": "signer-slot-store",
+   "bytecode": "0x2c47390b827708cfbb1f7460e8168925bfa8987d",
+   "has": "60cd80546001600160a01b031916",
+   "says": "setSignVerifier writes the new signer into storage slot 0xcd"
+  },
+  {
+   "id": "eth-zero",
+   "call": "0xca11bde05977b3631167028862be2a173976ca11",
+   "fn": "getEthBalance(address)(uint256)",
+   "args": ["0x2c47390b827708cfbb1f7460e8168925bfa8987d"],
+   "is": 0,
+   "says": "the contract holds no ETH"
+  }
+ ]
+}

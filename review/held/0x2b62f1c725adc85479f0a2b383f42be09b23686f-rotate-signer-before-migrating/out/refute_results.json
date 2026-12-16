@@ -1,0 +1,122 @@
+[
+ {
+  "id": "code-bytes",
+  "says": "the address holds the 23,165-byte DEXVaultV1 contract code at the pinned block",
+  "status": "ok",
+  "found": "contract, 23,165 bytes"
+ },
+ {
+  "id": "init-zero",
+  "says": "the OpenZeppelin Initializable slot is zero: initialize was never called at this address",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "owner-zero",
+  "says": "owner() returns the zero address",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000"
+ },
+ {
+  "id": "signers-empty",
+  "says": "getSigners() returns an empty list",
+  "status": "ok",
+  "found": "()"
+ },
+ {
+  "id": "isallowed-false",
+  "says": "no address is an allowed signer",
+  "status": "ok",
+  "found": "False"
+ },
+ {
+  "id": "impl-zero",
+  "says": "the EIP-1967 implementation slot is zero: this address is not a proxy",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "beacon-zero",
+  "says": "the EIP-1967 beacon slot is zero",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "uups",
+  "says": "proxiableUUID() returns the EIP-1967 implementation slot, the UUPS implementation marker",
+  "status": "ok",
+  "found": "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc"
+ },
+ {
+  "id": "eth-zero",
+  "says": "the address holds no ETH at the pinned block",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "proxy-used",
+  "says": "the proxy 0xA61a... pointed to this implementation at block 20,433,160",
+  "status": "ok",
+  "found": "0x0000000000000000000000002b62f1c725adc85479f0a2b383f42be09b23686f"
+ },
+ {
+  "id": "proxy-now",
+  "says": "at the pinned block the proxy 0xA61a... points to 0x69af..., not this address",
+  "status": "ok",
+  "found": "0x00000000000000000000000069af6f106354737885e55aa015c1ecd66c1ebe72"
+ },
+ {
+  "id": "init-src",
+  "says": "initialize is public and guarded by the initializer modifier",
+  "status": "ok",
+  "found": "contracts/upgrade/DEXVaultV1.sol lines 112-117: function initialize( address[] memory allowedSigners, address usdt, uint256 _withdrawUSDTLimit, uint256 _withdrawETHLimi"
+ },
+ {
+  "id": "init-call",
+  "says": "initialize with three signers succeeds from an arbitrary address at the pinned block",
+  "status": "ok",
+  "found": ""
+ },
+ {
+  "id": "signers-src",
+  "says": "initialize writes the signer list from its argument",
+  "status": "ok",
+  "found": "contracts/upgrade/DEXVaultV1.sol lines 137-137: signers = allowedSigners;"
+ },
+ {
+  "id": "change-src",
+  "says": "changeSigners replaces the signer list and is onlyOwner",
+  "status": "ok",
+  "found": "contracts/upgrade/DEXVaultV1.sol lines 399-399: function changeSigners(address[] memory allowedSigners) external onlyOwner {"
+ },
+ {
+  "id": "upgrade-src",
+  "says": "the UUPS upgrade path is onlyOwner",
+  "status": "ok",
+  "found": "contracts/upgrade/DEXVaultV1.sol lines 422-422: function _authorizeUpgrade(address) internal override onlyOwner {}"
+ },
+ {
+  "id": "withdraw-src",
+  "says": "each recovered withdrawal signer must be in the stored signer list",
+  "status": "ok",
+  "found": "contracts/upgrade/DEXVaultV1.sol lines 226-230: for (uint8 index = 0; index < allSigners.length; index++) { address signer = ECDSA.recover(operationHash, signatures[ind"
+ },
+ {
+  "id": "change-reverts",
+  "says": "changeSigners reverts with OwnableUnauthorizedAccount for an arbitrary caller because owner is zero",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted', 'data': '0x118cdaa7000000000000000000000000000000000000000000000000000000000000dead'})"
+ },
+ {
+  "id": "withdraw-reverts",
+  "says": "withdrawETH with a valid ECDSA signature matching the named signer reverts 'not allowed signer' because no address is allowed",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted: not allowed signer', 'data': '0x08c379a0000000000000000000000000000000000000000000000000000000000000002000)"
+ },
+ {
+  "id": "deposit-permit-reverts",
+  "says": "depositWithPermit reverts at the token whitelist, which is zero at this never-initialized address, before any permit call",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted: Token not allowed', 'data': '0x08c379a00000000000000000000000000000000000000000000000000000000000000020000)"
+ }
+]

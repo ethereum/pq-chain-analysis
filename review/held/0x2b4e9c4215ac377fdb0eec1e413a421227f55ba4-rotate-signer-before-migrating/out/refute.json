@@ -1,0 +1,313 @@
+{
+ "cold_read": {
+  "what_is_wrong": "Buyers' public mint needs an ECDSA signature that must recover to a stored signer address; under EIP-8151 that recovery returns nothing once the signer's account has real code, so public minting reverts until the owner replaces the signer key.",
+  "how_bad": "Informational: the change breaks nothing with nobody migrating, because the signer account holds an EIP-7702 delegation that still recovers; if the signer moves its account to real code unprepared, public minting stops (liveness) but no funds are at stake.",
+  "whose_money": "Nobody's funds: the contract holds $0 in ETH and priced tokens and no tokens have been minted; what is at stake is buyers' ability to mint, not money.",
+  "what_can_the_team_do": "The owner can call setSignerAddress before the signer's account takes real code to point the contract at a new signer key."
+ },
+ "parts": [
+  {
+   "part": "what-1",
+   "holds": true,
+   "why": "verifySignature (lines 2135-2157) recovers the signer with ECDSA.recover and requires signer == signerAddress; both mint and mintWithCommission call it; setSignerAddress is onlyOwner and the owner is a live EOA.",
+   "checks": ["src-verify", "src-mint", "src-mint2", "src-setter", "owner-live"]
+  },
+  {
+   "part": "what-2",
+   "holds": true,
+   "why": "ECDSA.tryRecover turns an empty ecrecover result into InvalidSignature and _throwError reverts with 'ECDSA: invalid signature', so mint reverts; the signer account's code is a 23-byte EIP-7702 delegation indicator, which still recovers; the owner can set a new key.",
+   "checks": ["src-ecrecover", "src-throw", "signer-delegation", "src-setter"]
+  },
+  {
+   "part": "what-3",
+   "holds": true,
+   "why": "publicSaleActive() is true and totalSupply() is 0 at the block, and mintCompliance checks the active flag and the 2100 supply cap.",
+   "checks": ["sale-active", "supply-zero", "cap", "src-guards"]
+  },
+  {
+   "part": "evidence-1",
+   "holds": true,
+   "why": "verifySignature calls ECDSA.recover and compares the result with signerAddress; both mint and mintWithCommission call verifySignature before minting.",
+   "checks": ["src-verify", "src-mint", "src-mint2"]
+  },
+  {
+   "part": "evidence-2",
+   "holds": true,
+   "why": "setSignerAddress is onlyOwner and writes signerAddress; owner() is 0xba2c54bb9859e3fcfef965bc851a0edee6141f42 with empty code and nonce 78, so the owner can call it.",
+   "checks": ["src-setter", "owner", "owner-eoa", "owner-live"]
+  },
+  {
+   "part": "evidence-3",
+   "holds": true,
+   "why": "getSignerAddress() is 0xabaf95265227261607d3c6ec197756557f3522b1, whose code is a delegation to 0x0727ca41efc85f75cef26ee48f825893b4836786; publicSaleActive() is true and totalSupply() is 0.",
+   "checks": ["signer", "signer-delegation", "sale-active", "supply-zero"]
+  },
+  {
+   "part": "title",
+   "holds": true,
+   "why": "Both public mint functions require verifySignature against the stored signer; once the signer account has real code ECDSA.recover reverts, stopping buyer minting, while adminMint is onlyOwner.",
+   "checks": ["src-verify", "src-mint", "src-mint2", "src-admin"]
+  },
+  {
+   "part": "justification",
+   "holds": true,
+   "why": "The change alone breaks nothing because the signer account is a delegation; only if the signer moves to real code does public minting stop, and setSignerAddress with a live owner lets the team replace the key first.",
+   "checks": ["signer-delegation", "src-setter", "owner"]
+  },
+  {
+   "part": "severity",
+   "holds": true,
+   "why": "A migration-notice whose consequence needs the signer key holder to move its own account to code is INFORMATIONAL; nothing fails under EIP-8151 with nobody migrating and no funds are at stake.",
+   "checks": ["signer-delegation", "src-setter"]
+  },
+  {
+   "part": "pattern",
+   "holds": true,
+   "why": "PQ-17 covers a stored signing key compared with the recovered address and replaceable by a function; verifySignature compares with signerAddress and setSignerAddress writes it.",
+   "checks": ["src-verify", "src-setter"]
+  },
+  {
+   "part": "action",
+   "holds": true,
+   "why": "setSignerAddress is a callable onlyOwner setter (the owner is a live EOA with nonce 78) that changes signerAddress to a new key before the signer account takes real code.",
+   "checks": ["src-setter", "owner", "owner-eoa", "owner-live"]
+  }
+ ],
+ "attempts": {
+  "erc1271": {
+   "result": "tried-holds",
+   "note": "No ERC-1271 path: the runtime code contains neither 0x1626ba7e nor its shifted form, and verifySignature only calls ECDSA.recover, with no code-size branch or second signature path.",
+   "checks": ["no-1271", "src-verify"]
+  },
+  "unused-implementation": {
+   "result": "does-not-apply",
+   "note": "This address is the deployed TropyverseLand contract itself, not an implementation behind proxies or clones: dossier facts show proxy_of null, no DELEGATECALL opcode, copies 1, and it holds the owner, signer and sale state read on chain."
+  },
+  "key-state": {
+   "result": "tried-holds",
+   "note": "The signer key is set to 0xabaf95265227261607d3c6ec197756557f3522b1 (getSignerAddress), the code compares the recovered signer with that stored value, and its code is a 7702 delegation indicator, not real code.",
+   "checks": ["signer", "signer-delegation"]
+  },
+  "setter": {
+   "result": "tried-holds",
+   "note": "setSignerAddress writes signerAddress under onlyOwner, and owner() is 0xba2c54bb9859e3fcfef965bc851a0edee6141f42 with empty code and nonce 78, so a live owner can call it; this is the key verifySignature checks.",
+   "checks": ["src-setter", "owner", "owner-eoa", "owner-live"]
+  },
+  "path-closed": {
+   "result": "tried-holds",
+   "note": "The signed path is open: publicSaleActive() is true, totalSupply() is 0 against MAX_SUPPLY 2100, and the owner can toggle the sale flag, so nothing is closed for good.",
+   "checks": ["sale-active", "supply-zero", "cap", "src-guards"]
+  },
+  "direct-path": {
+   "result": "tried-holds",
+   "note": "Both buyer mint functions call verifySignature; the only mint without a signature is adminMint, which is onlyOwner, so buyers have no direct unsigned path.",
+   "checks": ["src-mint", "src-mint2", "src-admin"]
+  },
+  "rechecked-later": {
+   "result": "does-not-apply",
+   "note": "The signature is presented and checked in the same mint call; no off-chain act is settled by a signature checked later on chain, and getTransferHistory is a view using the same key. This is a notice, not PQ-15."
+  },
+  "taken-back": {
+   "result": "does-not-apply",
+   "note": "This card is a migration notice (PQ-17), not a rated PQ-15 signature finding, so there is no third-party reliance to take back."
+  },
+  "wrong-code": {
+   "result": "tried-holds",
+   "note": "The verified source is TropyverseLand for this address; the runtime bytecode carries the mint and setSignerAddress selectors, and the on-chain owner(), signer, sale flag and supply match the source.",
+   "checks": ["sel-mint", "sel-setter", "owner", "sale-active"]
+  },
+  "value-whose": {
+   "result": "tried-holds",
+   "note": "The card states $0 held; the contract's ETH balance is 0 and the dossier reads 0 priced tokens, so the figure is right and no whose label is needed for a zero value.",
+   "checks": ["eth-zero"]
+  },
+  "children": {
+   "result": "tried-holds",
+   "note": "The signature check lives in this contract's own verifySignature (the ECDSA library is inlined in the same source); the ReferralProgram it deploys only records commission history and does not check signatures.",
+   "checks": ["src-verify"]
+  },
+  "gas": {
+   "result": "does-not-apply",
+   "note": "This is not a gas finding: the card makes no gas-limit claim, and the contract has no fixed gas amount tied to the recovery."
+  },
+  "breaks-by-itself": {
+   "result": "tried-holds",
+   "note": "Nothing fails under EIP-8151 with nobody migrating: the only signer checked is 0xabaf95265227261607d3c6ec197756557f3522b1, whose code is a 23-byte 7702 delegation indicator, which the change still recovers; no fixed or tight gas amount is in the code.",
+   "checks": ["signer-delegation"]
+  },
+  "recoveries-seen": {
+   "result": "does-not-apply",
+   "note": "This row is a finding, not a removal, so there is no disproof about observed recoveries to test."
+  },
+  "unnamed-call": {
+   "result": "does-not-apply",
+   "note": "This row is a finding, not a removal, so there is no disproof about unnamed recovery-shaped calls to test."
+  },
+  "other-contract": {
+   "result": "does-not-apply",
+   "note": "This row is a finding, not a removal, so there is no disproof about another contract checking the signature to test."
+  },
+  "proxies": {
+   "result": "does-not-apply",
+   "note": "This row is a finding, not a removal; the dossier has no implementation_of, no copies and the runtime code has no DELEGATECALL."
+  },
+  "disproof-read": {
+   "result": "does-not-apply",
+   "note": "This row is a finding, not a removal, so there is no disproof read to verify."
+  },
+  "reopened": {
+   "result": "does-not-apply",
+   "note": "This row is a finding, not a removal, so there is no closed-or-unset disproof that could reopen."
+  }
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {
+   "id": "src-verify",
+   "source": "0x2b4e9c4215ac377fdb0eec1e413a421227f55ba4",
+   "file": "contracts/TropyverseLand.sol",
+   "lines": [2151, 2156],
+   "has": "address signer = ECDSA.recover(message, _signature); require( _receiver != address(0) && signer == signerAddress, INVALID_SIGNATURE );",
+   "says": "verifySignature recovers the signer with ECDSA and requires it to equal signerAddress"
+  },
+  {
+   "id": "src-mint",
+   "source": "0x2b4e9c4215ac377fdb0eec1e413a421227f55ba4",
+   "file": "contracts/TropyverseLand.sol",
+   "lines": [2045, 2054],
+   "has": "verifySignature(msg.sender, _assets, msg.value, _nonce, _signature)",
+   "says": "mint calls verifySignature before minting"
+  },
+  {
+   "id": "src-mint2",
+   "source": "0x2b4e9c4215ac377fdb0eec1e413a421227f55ba4",
+   "file": "contracts/TropyverseLand.sol",
+   "lines": [2071, 2082],
+   "has": "verifySignature(msg.sender, _assets, msg.value, _nonce, _signature)",
+   "says": "mintWithCommission calls verifySignature before minting"
+  },
+  {
+   "id": "src-setter",
+   "source": "0x2b4e9c4215ac377fdb0eec1e413a421227f55ba4",
+   "file": "contracts/TropyverseLand.sol",
+   "lines": [1999, 2002],
+   "has": "function setSignerAddress(address _signer) public onlyOwner { require(signerAddress != _signer, SET_SIGNER_ERROR); signerAddress = _signer; }",
+   "says": "setSignerAddress is onlyOwner and writes signerAddress"
+  },
+  {
+   "id": "src-admin",
+   "source": "0x2b4e9c4215ac377fdb0eec1e413a421227f55ba4",
+   "file": "contracts/TropyverseLand.sol",
+   "lines": [2109, 2112],
+   "has": "function adminMint(address _to, string memory _uri) external payable onlyOwner",
+   "says": "the only unsigned mint, adminMint, is onlyOwner"
+  },
+  {
+   "id": "src-ecrecover",
+   "source": "0x2b4e9c4215ac377fdb0eec1e413a421227f55ba4",
+   "file": "contracts/TropyverseLand.sol",
+   "line": 1561,
+   "has": "address signer = ecrecover(hash, v, r, s);",
+   "says": "ECDSA recovery calls the ecrecover precompile"
+  },
+  {
+   "id": "src-throw",
+   "source": "0x2b4e9c4215ac377fdb0eec1e413a421227f55ba4",
+   "file": "contracts/TropyverseLand.sol",
+   "line": 1417,
+   "has": "revert(\"ECDSA: invalid signature\");",
+   "says": "an empty recovery is InvalidSignature and reverts"
+  },
+  {
+   "id": "src-guards",
+   "source": "0x2b4e9c4215ac377fdb0eec1e413a421227f55ba4",
+   "file": "contracts/TropyverseLand.sol",
+   "line": 1866,
+   "has": "require(publicSaleActive == true, PUBLIC_SALE_NOT_ACTIVE);",
+   "says": "mintCompliance requires the public sale to be active"
+  },
+  {
+   "id": "owner",
+   "call": "0x2b4e9c4215ac377fdb0eec1e413a421227f55ba4",
+   "fn": "owner()(address)",
+   "is": "0xba2c54bb9859e3fcfef965bc851a0edee6141f42",
+   "says": "the owner is 0xba2c54bb9859e3fcfef965bc851a0edee6141f42"
+  },
+  {
+   "id": "owner-eoa",
+   "code": "0xba2c54bb9859e3fcfef965bc851a0edee6141f42",
+   "is": "empty",
+   "says": "the owner account has no code"
+  },
+  {
+   "id": "owner-live",
+   "nonce": "0xba2c54bb9859e3fcfef965bc851a0edee6141f42",
+   "min": 1,
+   "says": "the owner has sent transactions"
+  },
+  {
+   "id": "signer",
+   "call": "0x2b4e9c4215ac377fdb0eec1e413a421227f55ba4",
+   "fn": "getSignerAddress()(address)",
+   "from": "0xba2c54bb9859e3fcfef965bc851a0edee6141f42",
+   "is": "0xabaf95265227261607d3c6ec197756557f3522b1",
+   "says": "the stored signer is 0xabaf95265227261607d3c6ec197756557f3522b1"
+  },
+  {
+   "id": "signer-delegation",
+   "code": "0xabaf95265227261607d3c6ec197756557f3522b1",
+   "is": "delegation",
+   "target": "0x0727ca41efc85f75cef26ee48f825893b4836786",
+   "says": "the signer account holds an EIP-7702 delegation, not real code"
+  },
+  {
+   "id": "sale-active",
+   "call": "0x2b4e9c4215ac377fdb0eec1e413a421227f55ba4",
+   "fn": "publicSaleActive()(bool)",
+   "is": true,
+   "says": "the public sale is active"
+  },
+  {
+   "id": "supply-zero",
+   "call": "0x2b4e9c4215ac377fdb0eec1e413a421227f55ba4",
+   "fn": "totalSupply()(uint256)",
+   "is": 0,
+   "says": "no tokens have been minted"
+  },
+  {
+   "id": "cap",
+   "call": "0x2b4e9c4215ac377fdb0eec1e413a421227f55ba4",
+   "fn": "MAX_SUPPLY()(uint256)",
+   "is": 2100,
+   "says": "the supply cap leaves room to mint"
+  },
+  {
+   "id": "no-1271",
+   "bytecode": "0x2b4e9c4215ac377fdb0eec1e413a421227f55ba4",
+   "has": "1626ba7e",
+   "absent": true,
+   "says": "the ERC-1271 selector is absent from the runtime code"
+  },
+  {
+   "id": "eth-zero",
+   "call": "0xcA11bde05977b3631167028862bE2a173976CA11",
+   "fn": "getEthBalance(address)(uint256)",
+   "args": ["0x2b4e9c4215ac377fdb0eec1e413a421227f55ba4"],
+   "is": 0,
+   "says": "the contract holds 0 ETH"
+  },
+  {
+   "id": "sel-mint",
+   "selector": "0x2b4e9c4215ac377fdb0eec1e413a421227f55ba4",
+   "fn": "mint(string[],string,bytes)",
+   "says": "the mint selector is in the runtime code"
+  },
+  {
+   "id": "sel-setter",
+   "selector": "0x2b4e9c4215ac377fdb0eec1e413a421227f55ba4",
+   "fn": "setSignerAddress(address)",
+   "says": "the setSignerAddress selector is in the runtime code"
+  }
+ ]
+}

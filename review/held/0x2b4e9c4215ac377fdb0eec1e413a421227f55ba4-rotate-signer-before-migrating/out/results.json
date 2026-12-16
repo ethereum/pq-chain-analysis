@@ -1,0 +1,110 @@
+[
+ {
+  "id": "ecdsa",
+  "says": "verifySignature recovers the signer address with ECDSA",
+  "status": "ok",
+  "found": "contracts/TropyverseLand.sol lines 2135-2157: function verifySignature( address _receiver, string[] memory _assets, uint256 price, string memory _nonce, bytes calldat"
+ },
+ {
+  "id": "compare",
+  "says": "the recovered address must equal the stored signer address",
+  "status": "ok",
+  "found": "contracts/TropyverseLand.sol lines 2153-2153: _receiver != address(0) && signer == signerAddress,"
+ },
+ {
+  "id": "stored",
+  "says": "the signer address is kept in contract storage",
+  "status": "ok",
+  "found": "contracts/TropyverseLand.sol lines 1827-1827: address signerAddress;"
+ },
+ {
+  "id": "ecrecover",
+  "says": "the recovery uses the ecrecover precompile",
+  "status": "ok",
+  "found": "contracts/TropyverseLand.sol lines 1561-1561: address signer = ecrecover(hash, v, r, s);"
+ },
+ {
+  "id": "empty",
+  "says": "an empty ecrecover result is treated as an invalid signature",
+  "status": "ok",
+  "found": "contracts/TropyverseLand.sol lines 1561-1565: address signer = ecrecover(hash, v, r, s); if (signer == address(0)) { return (address(0), RecoverError.InvalidSignature"
+ },
+ {
+  "id": "throw",
+  "says": "an invalid signature reverts the call",
+  "status": "ok",
+  "found": "contracts/TropyverseLand.sol lines 1413-1418: function _throwError(RecoverError error) private pure { if (error == RecoverError.NoError) { return; // no error: do not"
+ },
+ {
+  "id": "mint",
+  "says": "mint checks the signer's signature before minting",
+  "status": "ok",
+  "found": "contracts/TropyverseLand.sol lines 2045-2054: function mint( string[] memory _assets, string memory _nonce, bytes calldata _signature ) external payable mintComplianc"
+ },
+ {
+  "id": "mint2",
+  "says": "mintWithCommission checks the signer's signature before minting",
+  "status": "ok",
+  "found": "contracts/TropyverseLand.sol lines 2071-2082: function mintWithCommission( string[] memory _assets, address _recruiter, address _agent, string memory _nonce, bytes ca"
+ },
+ {
+  "id": "guards",
+  "says": "minting requires the public sale to be active and supply below the cap",
+  "status": "ok",
+  "found": "contracts/TropyverseLand.sol lines 1863-1880: // this function checks number of minted lands by one wallet address modifier mintCompliance(string[] memory _assets) { "
+ },
+ {
+  "id": "setter",
+  "says": "only the owner can replace the stored signer key",
+  "status": "ok",
+  "found": "contracts/TropyverseLand.sol lines 1999-2002: function setSignerAddress(address _signer) public onlyOwner { require(signerAddress != _signer, SET_SIGNER_ERROR); signe"
+ },
+ {
+  "id": "owner",
+  "says": "the owner that can call setSignerAddress",
+  "status": "ok",
+  "found": "0xba2c54bb9859e3fcfef965bc851a0edee6141f42"
+ },
+ {
+  "id": "owner-code",
+  "says": "the owner is an externally owned account, not a contract",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "owner-nonce",
+  "says": "the owner has sent transactions and is a live account",
+  "status": "ok",
+  "found": "78"
+ },
+ {
+  "id": "signer",
+  "says": "the stored signer key at the block is 0xabaf95265227261607d3c6ec197756557f3522b1",
+  "status": "ok",
+  "found": "0xabaf95265227261607d3c6ec197756557f3522b1"
+ },
+ {
+  "id": "signer-code",
+  "says": "the signer account holds an EIP-7702 delegation, not real code",
+  "status": "ok",
+  "found": "delegation, 23 bytes, delegated to 0x0727ca41efc85f75cef26ee48f825893b4836786"
+ },
+ {
+  "id": "sale",
+  "says": "the public sale is active",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "supply",
+  "says": "no tokens have been minted",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "cap",
+  "says": "the supply cap leaves room to mint",
+  "status": "ok",
+  "found": "2100"
+ }
+]

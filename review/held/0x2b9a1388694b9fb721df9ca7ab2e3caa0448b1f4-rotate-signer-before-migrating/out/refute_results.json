@@ -1,0 +1,98 @@
+[
+ {
+  "id": "clone-code",
+  "says": "the address holds 45 bytes of contract code at the block",
+  "status": "ok",
+  "found": "contract, 45 bytes"
+ },
+ {
+  "id": "clone-target",
+  "says": "the clone code embeds implementation 0xd7411a965b8c5f7195a4281a7d4194442502295b",
+  "status": "ok",
+  "found": "present in 45 bytes"
+ },
+ {
+  "id": "init",
+  "says": "the clone is initialized at the block",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "signer",
+  "says": "the stored signer is 0x01c64afbc2d3074325098c1546dfb5171881b101",
+  "status": "ok",
+  "found": "0x01c64afbc2d3074325098c1546dfb5171881b101"
+ },
+ {
+  "id": "signer-eoa",
+  "says": "the stored signer has no code at the block",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "admin-signer",
+  "says": "the stored signer is an admin of the clone",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "claim-ecdsa",
+  "says": "claim recovers the signer with ECDSA and requires the stored signer",
+  "status": "ok",
+  "found": "contracts/InvestmentPlatformChild.sol lines 71-72: address recovered = ECDSA.recover(digest, signature); require(recovered == assignedSigner, \"Invalid signature\");"
+ },
+ {
+  "id": "contribute-ecdsa",
+  "says": "contribute recovers the signer with ECDSA and requires the stored signer",
+  "status": "ok",
+  "found": "contracts/InvestmentPlatformChild.sol lines 91-92: address recovered = ECDSA.recover(digest, signature); require(recovered == assignedSigner, \"Invalid signature\");"
+ },
+ {
+  "id": "oz-empty",
+  "says": "OpenZeppelin ECDSA treats an empty ecrecover result as an invalid signature",
+  "status": "ok",
+  "found": "@openzeppelin/contracts/utils/cryptography/ECDSA.sol lines 142-145: address signer = ecrecover(hash, v, r, s); if (signer == address(0)) { return (address(0), RecoverError.InvalidSignature"
+ },
+ {
+  "id": "oz-recover",
+  "says": "ECDSA.recover reverts with the error returned by tryRecover",
+  "status": "ok",
+  "found": "@openzeppelin/contracts/utils/cryptography/ECDSA.sol lines 89-93: function recover(bytes32 hash, bytes memory signature) internal pure returns (address) { (address recovered, RecoverErro"
+ },
+ {
+  "id": "rotate",
+  "says": "setAssignedSigner replaces the stored signer and is restricted to admins",
+  "status": "ok",
+  "found": "contracts/InvestmentPlatformChild.sol lines 143-147: function setAssignedSigner( address _assignedSigner ) public onlyAdmin { assignedSigner = _assignedSigner; }"
+ },
+ {
+  "id": "onlyadmin",
+  "says": "the onlyAdmin modifier requires isAdmins[msg.sender]",
+  "status": "ok",
+  "found": "contracts/AdminManager.sol lines 7-9: modifier onlyAdmin() { require(isAdmins[msg.sender], \"Not an admin\"); _;"
+ },
+ {
+  "id": "settoken",
+  "says": "an admin can replace the token with another contract",
+  "status": "ok",
+  "found": "contracts/InvestmentPlatformChild.sol lines 155-159: function setToken( IERC20 _token ) public onlyAdmin { token = _token; }"
+ },
+ {
+  "id": "no-1271",
+  "says": "the ERC-1271 selector is absent from the implementation code",
+  "status": "ok",
+  "found": "absent in 6,078 bytes"
+ },
+ {
+  "id": "eth",
+  "says": "the clone holds no ETH at the block",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "eip",
+  "says": "EIP-8151 at the pinned commit rejects real code but allows a 7702 delegation",
+  "status": "skip",
+  "found": "a written record, not re-run"
+ }
+]
