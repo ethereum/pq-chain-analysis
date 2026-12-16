@@ -2,7 +2,7 @@
 id: blsverifier-c0dd691e-eip2537-preconf
 format: 2
 title: Ditto x Mezo vault moves user funds on an aggregate BLS signature
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: 'A 4-of-5 aggregate BLS12-381 signature over tasks that move the vault; the fix is a new operator stack.'
 category: classical-exposure
@@ -84,7 +84,7 @@ checks:
   args: ["0x944c7f5e08686117a5bf66be56b2b4bae869642c"]
   is: 6537536
   says: the vault buffer holds 6,537,536 raw units (6 decimals) of Spark Savings USDC, about 6.54 tokens
-  for: [notes]
+  for: [notes, evidence-3]
 - id: consumer-upgrade
   call: "0x51ba77cc93977b17672bec1ec381dd65620210c4"
   fn: owner()(address)
@@ -103,7 +103,13 @@ sources:
   date: 2026-12-16
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25f3a-cd7a, Zhipu (GLM)"
+  date: 2026-12-16
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every claim holds"
+  claims: "dfc3d7c4aa92bb31b21469d949a0e23f3c8a61cef56d6962e859b7350129690d"
 related: []
 ---
 
@@ -134,3 +140,4 @@ The Ditto x Mezo vault's tasks need an aggregate BLS12-381 signature: signers pi
 ### History
 
 - 2026-12-16: scaffolded by tools/new_finding.py at block 26438999; filed as a candidate, MEDIUM (exposure rubric: the fix is a new deployment of the operator stack).
+- 2026-12-16: confirmed (parithosh:01a25f3a-cd7a, Zhipu (GLM)): every check re-run at block 26438999; pattern (PQ-6) and MEDIUM rating re-judged against the classical-exposure rubric (a new deployment the vault's users move to; the consumer's proxy admin also gives an upgrade path). The verifier and the whitelist are two contracts of one story; the funds impact is carried here.

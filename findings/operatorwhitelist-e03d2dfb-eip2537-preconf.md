@@ -2,7 +2,7 @@
 id: operatorwhitelist-e03d2dfb-eip2537-preconf
 format: 2
 title: Mezo vault's operator whitelist checks BLS proofs of possession on chain
-status: candidate
+status: confirmed
 severity: LOW
 justification: 'Its five operator BLS keys gate the vault verifier; their secrets follow from the public keys. The fix is a new stack.'
 category: classical-exposure
@@ -39,7 +39,7 @@ checks:
   line: 49
   has: if (!BLS.verifyProofOfPossession(pubkeysG1[i], popsG2[i])) revert InvalidProofOfPossession();
   says: every operator in the genesis set passed an on-chain BLS proof of possession
-  for: [what, evidence-1]
+  for: [what, evidence-1, action]
 - id: pop-rotate
   source: "0xe03d2dfb535662d2835210db5909291c8ccd78f9"
   file: OperatorWhitelist.sol
@@ -77,7 +77,7 @@ checks:
   fn: whitelist()(address)
   is: "0xe03d2dfb535662d2835210db5909291c8ccd78f9"
   says: the vault's BLSVerifier reads its keys from this whitelist
-  for: [justification, notes]
+  for: [justification, notes, evidence-2]
 - id: guardian-2step
   source: "0xe03d2dfb535662d2835210db5909291c8ccd78f9"
   file: OperatorWhitelist.sol
@@ -97,7 +97,13 @@ sources:
   date: 2026-12-16
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25f3a-cd7a, Zhipu (GLM)"
+  date: 2026-12-16
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every claim holds"
+  claims: "fe60a5f492978e90a01a81b26b6314cd01d3333762cc90aa6061e6530343a9fd"
 related: []
 ---
 
@@ -129,3 +135,4 @@ The constructor and the propose-confirm pair (`proposeOperator` line 105, `confi
 ### History
 
 - 2026-12-16: scaffolded by tools/new_finding.py at block 26438999.
+- 2026-12-16: confirmed (parithosh:01a25f3a-cd7a, Zhipu (GLM)): every check re-run at block 26438999; pattern (PQ-6) and LOW rating re-judged against the classical-exposure rubric (the PoP checks guard joining and rotation; through this registry nothing can be taken, and the funds impact is carried by the BLSVerifier card it feeds).

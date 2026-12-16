@@ -2,7 +2,7 @@
 id: luckotto-22fdb74f-eip2537-preconf
 format: 2
 title: Lottery draws settle on drand rounds a quantum attacker can sign early
-status: candidate
+status: confirmed
 severity: LOW
 justification: 'The draw seed is a drand Quicknet BLS signature; whoever derives the beacon key knows every round before it publishes.'
 category: classical-exposure
@@ -39,7 +39,7 @@ checks:
   line: 953
   has: return QuicknetBLS.verifyAndHash(signature, targetRound);
   says: the draw settles on a drand Quicknet round signature, verified and hashed for the seed
-  for: [what, evidence-1, justification]
+  for: [what, evidence-1, justification, action]
 - id: pairing
   source: "0x22fdb74f201401286f386a789235eff5221c32ac"
   file: QuicknetBLS.sol
@@ -60,7 +60,7 @@ checks:
   line: 87
   has: uint128 public bankrollAssets;
   says: the contract keeps a native-ETH bankroll that pays the winners
-  for: [notes]
+  for: [notes, evidence-2]
 - id: balance-zero
   call: "0x22fdb74f201401286f386a789235eff5221c32ac"
   fn: bankrollAssets()(uint128)
@@ -78,7 +78,13 @@ sources:
   date: 2026-12-16
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25f3a-cd7a, Zhipu (GLM)"
+  date: 2026-12-16
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every claim holds"
+  claims: "d56abe3b73afc22b4a24ba77bb45b0c1838dbb601c2e4a0f9408028f2ef68da1"
 related: []
 ---
 
@@ -102,10 +108,10 @@ The round's signature is checked through QuicknetBLS (G1ADD 0x0b, PAIRING 0x0f, 
 - eth_getCode at block 26,438,999: 19,677 bytes; EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone; not a proxy: no DELEGATECALL opcode and no upgrade selector; owner() at block 26,438,999: 0x02b1ad8a992bf581a930ccab660e20e821884001.
 - `bankrollAssets()` is 0 at the block (own call check), so the bankroll was empty when the state was read.
 - A second account ran the same code at the census block: 0xe973e3a9… (Luckotto's second deployment); both share the deployer 0x02b1ad8a.
-- Questions: the bankroll's peak size between blocks, and whether draws actually paid out (the redeem tx shows the bankroll mechanics ran).
 - Sourcify/Blockscout/Routescan for 0x22fdb74f201401286f386a789235eff5221c32ac: verified, name Luckotto
 - value at block 26,438,999: 0.00 ETH + 0 priced tokens = $0
 
 ### History
 
 - 2026-12-16: scaffolded by tools/new_finding.py at block 26438999.
+- 2026-12-16: confirmed (parithosh:01a25f3a-cd7a, Zhipu (GLM)): every check re-run at block 26438999; pattern (PQ-6) and LOW rating re-judged against the classical-exposure rubric. The two questions closed as not affecting the claims: the bankroll is 0 at the block (own call check), so nothing can be taken through the check today whatever its past peak, and the redeem tx already shows the bankroll mechanics ran.

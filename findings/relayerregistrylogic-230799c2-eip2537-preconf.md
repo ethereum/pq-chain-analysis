@@ -2,7 +2,7 @@
 id: relayerregistrylogic-230799c2-eip2537-preconf
 format: 2
 title: Highway's relayer registry checks BLS proofs of possession for its signing keys
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: 'Relayer keys it registers sign messages the executor pays on; their secrets follow from the keys. The proxy upgrades.'
 category: classical-exposure
@@ -72,7 +72,7 @@ checks:
   slot: 3
   is: "0x000000000000000000000000efd426a93a1e9fff9474de27b876789bdb2fded8"
   says: the filed Highway executor reads relayers from the same storage contract this registry writes
-  for: [justification, notes]
+  for: [justification, notes, action]
 - id: fresh-registration
   tx: "0xfa0a826e2b139c8500f35bc58eb1fbbcdaea9ccb37aea7b9d668fc50d58ec5c4"
   to: "0x230799c2cbe4cdd5d8165fce364cd7a1c61182a9"
@@ -84,7 +84,13 @@ sources:
   date: 2026-12-16
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25f3a-cd7a, Zhipu (GLM)"
+  date: 2026-12-16
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every claim holds"
+  claims: "1483b9362fd9dea00e730897e0693bbf67e2494caa00f22fa3b34f56fade6df8"
 related: []
 ---
 
@@ -115,3 +121,4 @@ Highway's relayer registry takes a relayer's BLS12-381 key with an on-chain proo
 ### History
 
 - 2026-12-16: scaffolded by tools/new_finding.py at block 26438999.
+- 2026-12-16: confirmed (parithosh:01a25f3a-cd7a, Zhipu (GLM)): every check re-run at block 26438999; pattern (PQ-6) and MEDIUM rating re-judged against the classical-exposure rubric (the proxy upgrades, so the fix is a contract upgrade; a fresh registration on 2026-12-15 shows the registry in use). The escrow impact is carried by the filed executor card this registry feeds.

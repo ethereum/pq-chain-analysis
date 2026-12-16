@@ -2,7 +2,7 @@
 id: noderegistry-8e534962-eip2537-preconf
 format: 2
 title: Nillion's Covenants node registry checks key proofs on a pairing curve's G1
-status: candidate
+status: confirmed
 severity: LOW
 justification: 'Node master keys are proven by a Schnorr check on BLS12-381 G1; nothing is registered yet, so nothing can be taken.'
 category: classical-exposure
@@ -39,7 +39,7 @@ checks:
   line: 611
   has: 6. `z·P1 == R + c·mpk`             two G1MSM and one G1ADD
   says: the proof of possession is a Schnorr equation on BLS12-381 G1, computed with the EIP-2537 G1 precompiles
-  for: [what, evidence-1, justification]
+  for: [what, evidence-1, justification, action]
 - id: precompiles
   source: "0x8e534962f6151d7991ad5043f54dedf3c6fe4743"
   file: NodeRegistry.sol
@@ -53,7 +53,7 @@ checks:
   line: 299
   has: vault.registerStake(
   says: a passing proof binds the operator and pulls its stake into the vault
-  for: [notes]
+  for: [notes, evidence-2]
 - id: no-nodes
   call: "0x8e534962f6151d7991ad5043f54dedf3c6fe4743"
   fn: nextNodeId()(uint256)
@@ -79,7 +79,13 @@ sources:
   date: 2026-12-16
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25f3a-cd7a, Zhipu (GLM)"
+  date: 2026-12-16
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every claim holds"
+  claims: "84e9fffdb1329b5ff98391f3c838300f76cb23b95c4c285b32f0ee945d01b24b"
 related: []
 ---
 
@@ -104,8 +110,8 @@ Nillion's Covenants registers nodes here: each proves possession of a BLS12-381 
 - State at block 26,438,999: `nextNodeId()` is 1 and the Staking vault (0xacd5…d21b) holds 0 ETH, so no key is registered and no stake is locked.
 - The comment at lines 136-139 says the protocol is being renamed to Covenants while the contract and SDK still carry the `NILLION-DUSK` tag.
 - A second account ran the same code at the census block; not identified. The deployer is 0x3046…4250.
-- Questions: what the first real deployments register, and whether a recovered master key would let an attacker stand in for a node's clients (decrypt or forge shares), not only re-register the key.
 
 ### History
 
 - 2026-12-16: scaffolded by tools/new_finding.py at block 26438999; filed as a candidate, LOW (no registrations at the block).
+- 2026-12-16: confirmed (parithosh:01a25f3a-cd7a, Zhipu (GLM)): every check re-run at block 26438999; pattern (PQ-31, second shape: a key proof over a pairing-curve group with no pairing) and LOW rating re-judged against the classical-exposure rubric. The two questions closed as outside the card's claims: this card claims the registration path (the PoP binds the key and pulls the stake) and rests on no registrations at the block, and any client-side decryption or share-forgery impact of a recovered master key would be a finding of its own once real deployments register.
