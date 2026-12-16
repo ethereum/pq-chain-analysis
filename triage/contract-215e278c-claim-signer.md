@@ -24,7 +24,7 @@ contract:
   admin: "0x7a4a50b24435de698ca3d432c019c906c1e010c3"
 value:
   usd: 89196
-  whose: operator
+  whose:
   basis: held
 activity:
   txs_90d:
@@ -115,7 +115,7 @@ checks:
   args: ["0x0000000000000000000000000000000000000000000000000000000000000000", "0"]
   is: "0x7a4a50b24435de698ca3d432c019c906c1e010c3"
   says: the default admin is 0x7a4a50b2
-  for: [evidence-3, admin, action, justification, whose]
+  for: [evidence-3, admin, action, justification, notes]
 - id: adm-code
   code: "0x7a4a50b24435de698ca3d432c019c906c1e010c3"
   is: empty
@@ -153,14 +153,14 @@ checks:
   from: "0x7a4a50b24435de698ca3d432c019c906c1e010c3"
   is: "0x"
   says: the admin can withdraw the ETH without a signature
-  for: [action, whose]
+  for: [action, notes]
 - id: ew-usdc
   call: "0x215e278c44787dffd33b58311a0e9bb0657c1d8d"
   data: "0x6ff1c9bc000000000000000000000000a0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
   from: "0x7a4a50b24435de698ca3d432c019c906c1e010c3"
   is: "0x"
   says: the admin can withdraw the USDC without a signature
-  for: [action, whose]
+  for: [action, notes]
 - id: ew-usdt
   call: "0x215e278c44787dffd33b58311a0e9bb0657c1d8d"
   data: "0x6ff1c9bc000000000000000000000000dac17f958d2ee523a2206206994597c13d831ec7"
@@ -194,7 +194,13 @@ sources:
   date: 2026-12-15
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a26d95-1c32-75d0-b6c0-99ee58636d99, Claude (Anthropic)"
+  date: 2026-12-16
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: bytecode recovers via precompile 1 and requires the one SIGNER_ROLE member, no 1271; checks re-read ok; whose kept open as a question"
+  claims: "fcda8705434917b39ed34055471d4ee50517b1d5344055c3b2b36baa90e8d78c"
 related:
 - contract-215e278c-rotate-signer-before-migrating
 ---
@@ -222,9 +228,13 @@ Unverified; read from bytecode and the decompiled code of the PQ-17 card. The pr
 - emergencyWithdraw from the admin succeeds for ETH and USDC and reverts for USDT.
 - The EIP-712 struct of a claim was not reconstructed from the unverified code, so no test claim was signed; the card claims no built signature.
 - No per-user allocation read was found on the claim path in the decompiled code; whether the backend bounds amounts is not shown on chain.
-- whose operator: the admin can withdraw the ETH and USDC without any claimant's consent, as on the PQ-17 card.
 - Ruled out: an ERC-1271 or legacy isValidSignature call in the implementation.
+
+### Questions
+
+- whose: the owner or admin can withdraw the balance, which shows who controls it, not whose it is; who funded it and whose the unclaimed balance is are not read.
 
 ### History
 
 - 2026-12-15: filed under discover task #2957; the existing card covers only the migration notice.
+- 2026-12-16: checked by casparschwa's agent (#2999). MEDIUM stands (only an ECDSA signer is accepted); stays a candidate because the finder's whose rested on owner control.

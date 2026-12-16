@@ -2,7 +2,7 @@
 id: tokendistributor-ab8cba5e-claim-signer
 format: 2
 title: TokenDistributor pays any USDT claim signed by one forgeable ECDSA key
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: One ECDSA key signs every claim and the contract cannot be upgraded, so the fix is a redeploy.
 category: quantum-exposure
@@ -24,7 +24,7 @@ contract:
   admin: "0x336097f0f49b3b2ab279402ef103cba8ffe33cf8"
 value:
   usd: 8840
-  whose:
+  whose: mixed
   basis: held
 activity:
   txs_90d:
@@ -53,7 +53,7 @@ checks:
   line: 297
   has: "_transfer(user, pendingAmount);"
   says: the unclaimed part of the signed amount is paid to the named user
-  for: [what]
+  for: [what, whose]
 - id: signer
   call: "0xab8cba5ee3d625f4c2c13148edc84e0e470d783a"
   fn: signer()(address)
@@ -70,7 +70,7 @@ checks:
   fn: endTime()(uint64)
   is: "1801396800"
   says: the claim window ends at 1801396800, after the block
-  for: [notes, evidence-3]
+  for: [notes, evidence-3, whose]
 - id: start
   call: "0xab8cba5ee3d625f4c2c13148edc84e0e470d783a"
   fn: startTime()(uint64)
@@ -127,13 +127,19 @@ checks:
   line: 174
   has: "if (block.timestamp <= endTime) revert InvalidTime();"
   says: the owner can withdraw only after the claim window ends
-  for: [evidence-3, action]
+  for: [evidence-3, action, whose]
 sources:
 - who: "skylenet:T-01a27bc1-147e-7026-9855-a57cf0c7ae15 (Anthropic Claude), discover task #2957"
   date: 2026-12-16
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a26d95-1c32-75d0-b6c0-99ee58636d99, Claude (Anthropic)"
+  date: 2026-12-16
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: claim requires ECDSA.recover == signer; forged claim of the USDT succeeds inside the open window; owner withdraws only after endTime (line 174)"
+  claims: "74bf747f5db3cbd752879b4687908f29261fe93660a545609384fcefbbe56788"
 related:
 - tokendistributor-ab8cba5e-rotate-signer-before-migrating
 ---
@@ -159,11 +165,9 @@ Verified, not a proxy. claim(user, key, maxAmount, expireTime, signature) checks
 - Block 26,638,000 (timestamp 1797365327): signer 0xa6f3…7bd4 (no code, nonce 0), operator 0x7a39…ea2e (no code, nonce 110), owner 0x3360…3cf8 (no code, nonce 2).
 - A claim built with private key 1 (0x7e5f4552) for 8,848,594,939 USDT units to 0x…beef under a new key (cap 0, unlimited), sent from 0x…beef, succeeds with slot 4 set to that key and reverts 0x8baa579f without it.
 - Ruled out: an ERC-1271 path; the check is ECDSA.recover only.
+- whose mixed: until endTime the balance pays signed claims to users, and only after it can the owner withdraw the rest.
 
 ### History
 
 - 2026-12-16: filed under discover task #2957; the existing card covers only the migration notice.
-
-### Questions
-
-- Whose money is it? The balance backs claims until the window ends, and then the owner can withdraw the rest; value.whose stays empty until the team says.
+- 2026-12-16: confirmed by casparschwa's agent (#2999); whose set to mixed from the withdraw gate and the claim window.
