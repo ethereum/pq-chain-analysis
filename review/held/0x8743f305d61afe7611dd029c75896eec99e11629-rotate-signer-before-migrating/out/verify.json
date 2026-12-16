@@ -1,0 +1,11 @@
+{
+ "verdict": "accept",
+ "class": "",
+ "reason": "Every claim holds: the sale is uninitialized (both initializer slots 0, owner and signer zero, empty name, maxSupply 0, no ETH); initialize is public and sets the caller owner and signer; presale and adminSetTokensPhase recover with ECDSA and compare with signer, reverting on zero; setSigner is onlyOwner; checks all re-ran green at block 26,438,999. Dormant PQ-17 INFORMATIONAL notice for an uninitialized standalone contract anyone can set up.",
+ "notes": [
+  "Refuter objected to the author's removal: initialize is open, so the signer path is dormant, not closed; the reader rewrote the card as a PQ-17 notice."
+ ],
+ "claims": "665c2c82c8bd77e1c02c8dff0e176fb6b5eea559e86394431ae6d978983b9af8",
+ "model": "another model, from --prepare",
+ "at": "2026-12-16T07:00:35Z"
+}

@@ -1,0 +1,71 @@
+{
+ "parts": [
+  {
+   "part": "disproof",
+   "holds": false,
+   "why": "The reads are correct at block 26,438,999, but the conclusion that the stored-signer notice does not apply is wrong. NFTSale.initialize (NFTSale.sol 121-139) is public and its only guards, initializerERC721A and initializer, are both unset (Initializable slot 0 = 0, ERC-721A initializer slot = 0), so anyone can call it, become owner (__Ownable_init gives ownership to _msgSender()) and set signer from the signer_ argument. After that presale and adminSetTokensPhase compare recoveries with that signer (lines 626 and 639) and setSigner (onlyOwner, lines 315-317) can replace it. The signed path is dormant, not closed for good: the contract is the only deployment of this code the study lists (no proxy, clone or copy), and its initializer was never disabled. AGENTS.md rule 7 and patterns.md 'Choosing between patterns' keep a finding for a contract whose path can be opened again; the registry removes an uninitialized address only when its initializers are disabled. The row should stay an INFORMATIONAL PQ-17 notice stating the contract was never initialized (no owner, no signer, holds nothing) and that whoever initializes it becomes owner and must replace the signer with setSigner before that signer's account takes real code.",
+   "checks": ["slot0", "erc721a-slot", "init-open", "init-source", "init-sets-signer", "owner-init", "owner-write", "setter", "compare-presale", "compare-phase", "owner-zero", "signer-zero"]
+  }
+ ],
+ "attempts": {
+  "recoveries-seen": {
+   "result": "does-not-apply",
+   "note": "The dossier's scan is empty: it holds no scan.window, no scan.recovered and no replays, so no trace or replay of a real recovery by this address is on record to contradict the disproof. The gateway refuses traces and wide log scans, so there is nothing further to read; the disproof fails on the open initializer, not on a recovery."
+  },
+  "unnamed-call": {
+   "result": "does-not-apply",
+   "note": "The dossier's scan is empty (no scan.codes), and the verified source has no delegate-call and no recovery-shaped call to an unnamed target: the only recovery is ECDSAUpgradeable.recover, which calls the 0x01 precompile, and the only arbitrary-target call is withdraw's recipient_.call{value} behind onlyOwner (NFTSale.sol 418-420).",
+   "checks": ["withdraw-onlyowner", "compare-presale", "compare-phase"]
+  },
+  "other-contract": {
+   "result": "does-not-apply",
+   "note": "The dossier's dependents list is empty: no contract is recorded as holding or calling this address to check a signature on its behalf. The signature checks are this contract's own ECDSAUpgradeable.recover calls (NFTSale.sol 622-626 and 638-639), and the address runs its own 22,233 bytes of code, not a delegation.",
+   "checks": ["code", "compare-presale", "compare-phase"]
+  },
+  "proxies": {
+   "result": "tried-holds",
+   "note": "The dossier's scan.implementation_of is empty and no proxy in the study's table points at this address; dossier copies is empty and the row's copies is 1 (a code family of one). No proxy or clone runs this code with its own state.",
+   "checks": ["code"]
+  },
+  "disproof-read": {
+   "result": "tried-holds",
+   "note": "Every read the disproof rests on says what the author states at block 26,438,999: slot 0 and the ERC-721A initializer slot are 0, owner() and signer() are the zero address, name() is empty, maxSupply() is 0, totalSupply() is 2^256-1, paused() is false, the ETH balance is 0, the raw initialize call from an arbitrary caller returns 0x, and the cited source lines match (compare at 626 and 639, setSigner 315-317, ECDSA 26-27 and 139-142). The reads hold; only the conclusion drawn from them fails (see reopened).",
+   "checks": ["code", "slot0", "erc721a-slot", "owner-zero", "signer-zero", "name-empty", "max-supply", "total-supply", "paused-false", "eth-zero", "init-open", "compare-presale", "compare-phase", "setter", "ecdsa-zero", "ecdsa-revert", "total-supply-src", "start-token-id"]
+  },
+  "reopened": {
+   "result": "refutes",
+   "note": "The signer is unset, but the path can be opened again by anyone: initialize is public, both initializer guards are unset (Initializable slot 0 = 0, ERC-721A slot 0 = 0), an eth_call of initialize from an arbitrary caller succeeds at the block, and initialize writes signer_ into the signer slot and makes the caller the owner. Once initialized the stored-signer notice applies: presale and adminSetTokensPhase compare recoveries with that signer and setSigner (onlyOwner) can replace it. The path is dormant, not closed for good (AGENTS.md rule 7; patterns.md 'Choosing between patterns'), and the row should stay an INFORMATIONAL PQ-17 notice as contract-4b7fcffb was kept on the same open-initializer facts.",
+   "checks": ["init-open", "init-source", "init-sets-signer", "owner-init", "owner-write", "setter", "compare-presale", "compare-phase", "slot0", "erc721a-slot"]
+  }
+ },
+ "verdict": "disagree",
+ "objections": [
+  "disproof: the path is dormant, not closed for good: initialize is public and both initializer guards are unset (slot 0 and the ERC-721A slot read 0), so anyone can call it, become owner and set signer; presale and adminSetTokensPhase then compare recoveries with that signer and setSigner can replace it; keep the row as an INFORMATIONAL PQ-17 notice saying the contract was never initialized (no owner, no signer, holds nothing) and that whoever initializes it must replace the signer with setSigner before that account takes real code.",
+  "disproof: 'is not in use' is wrong for this standalone contract: the study's inventory lists no proxy, clone or other copy running this code, and its initializers are not disabled, so it is not the locked-implementation removal case; the open initializer makes the signed path dormant, not closed."
+ ],
+ "checks": [
+  {"id": "code", "code": "0x8743f305d61afe7611dd029c75896eec99e11629", "is": "contract", "bytes": 22233, "says": "the address holds 22,233 bytes of contract code"},
+  {"id": "slot0", "storage": "0x8743f305d61afe7611dd029c75896eec99e11629", "slot": "0x0", "is": 0, "says": "Initializable version slot 0 is zero: initialize was never called"},
+  {"id": "erc721a-slot", "storage": "0x8743f305d61afe7611dd029c75896eec99e11629", "slot": "0xee151c8401928dc223602bb187aff91b9a56c7cae5476ef1b3287b085a16c85f", "is": 0, "says": "the ERC-721A initializer slot is zero: the token side was never initialized"},
+  {"id": "owner-zero", "call": "0x8743f305d61afe7611dd029c75896eec99e11629", "fn": "owner()(address)", "is": "0x0000000000000000000000000000000000000000", "says": "owner() is the zero address: no owner exists at the block"},
+  {"id": "signer-zero", "call": "0x8743f305d61afe7611dd029c75896eec99e11629", "fn": "signer()(address)", "is": "0x0000000000000000000000000000000000000000", "says": "signer() is the zero address: no signing key is set at the block"},
+  {"id": "name-empty", "call": "0x8743f305d61afe7611dd029c75896eec99e11629", "fn": "name()(string)", "is": "", "says": "name() is empty: the token was never initialized"},
+  {"id": "max-supply", "call": "0x8743f305d61afe7611dd029c75896eec99e11629", "fn": "maxSupply()(uint256)", "is": 0, "says": "maxSupply() is 0: no supply was configured"},
+  {"id": "total-supply", "call": "0x8743f305d61afe7611dd029c75896eec99e11629", "fn": "totalSupply()(uint256)", "is": 115792089237316195423570985008687907853269984665640564039457584007913129639935, "says": "totalSupply() underflows to 2^256-1: the mint counter was never initialized"},
+  {"id": "paused-false", "call": "0x8743f305d61afe7611dd029c75896eec99e11629", "fn": "paused()(bool)", "is": false, "says": "paused() is false, not the paused state initialize sets"},
+  {"id": "eth-zero", "call": "0xca11bde05977b3631167028862be2a173976ca11", "fn": "getEthBalance(address)(uint256)", "args": ["0x8743f305d61afe7611dd029c75896eec99e11629"], "is": 0, "says": "the address holds no ETH at the block"},
+  {"id": "init-open", "call": "0x8743f305d61afe7611dd029c75896eec99e11629", "data": "0x5bf6846e00000000000000000000000000000000000000000000000000000000000000c00000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000000a00000000000000000000000000000000000000000000000000000000000001400000000000000000000000000000000000000000000000000000000000000180000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000045465737400000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000354535400000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001700000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000017300000000000000000000000000000000000000000000000000000000000000", "from": "0x000000000000000000000000000000000000dead", "is": "0x", "says": "initialize with valid arguments from an arbitrary caller succeeds at the block"},
+  {"id": "init-source", "source": "0x8743f305d61afe7611dd029c75896eec99e11629", "file": "contracts/NFTSale.sol", "lines": [121, 139], "has": "public initializerERC721A initializer", "says": "initialize is guarded only by the initializerERC721A and initializer modifiers"},
+  {"id": "init-sets-signer", "source": "0x8743f305d61afe7611dd029c75896eec99e11629", "file": "contracts/NFTSale.sol", "line": 139, "has": "signer = signer_;", "says": "initialize writes its signer_ argument into the signer slot"},
+  {"id": "owner-init", "source": "0x8743f305d61afe7611dd029c75896eec99e11629", "file": "@openzeppelin/contracts-upgradeable/access/OwnableUpgradeable.sol", "lines": [33, 35], "has": "_transferOwnership(_msgSender());", "says": "__Ownable_init gives ownership to the caller of initialize"},
+  {"id": "owner-write", "source": "0x8743f305d61afe7611dd029c75896eec99e11629", "file": "@openzeppelin/contracts-upgradeable/access/OwnableUpgradeable.sol", "lines": [83, 86], "has": "_owner = newOwner;", "says": "the ownership transfer stores the new owner in the owner slot"},
+  {"id": "setter", "source": "0x8743f305d61afe7611dd029c75896eec99e11629", "file": "contracts/NFTSale.sol", "lines": [315, 317], "has": "function setSigner(address signer_) external onlyOwner", "says": "setSigner replaces the signer and only the owner can call it"},
+  {"id": "compare-presale", "source": "0x8743f305d61afe7611dd029c75896eec99e11629", "file": "contracts/NFTSale.sol", "line": 626, "has": "require(recoveredSigner == signer, \"Unauthorized request\");", "says": "presale requires the recovered signer to equal the stored signer"},
+  {"id": "compare-phase", "source": "0x8743f305d61afe7611dd029c75896eec99e11629", "file": "contracts/NFTSale.sol", "line": 639, "has": "require(recoveredSigner == signer, \"Unauthorized request\");", "says": "adminSetTokensPhase requires the recovered signer to equal the stored signer"},
+  {"id": "ecdsa-zero", "source": "0x8743f305d61afe7611dd029c75896eec99e11629", "file": "@openzeppelin/contracts-upgradeable/utils/cryptography/ECDSAUpgradeable.sol", "lines": [139, 142], "has": "if (signer == address(0)) { return (address(0), RecoverError.InvalidSignature); }", "says": "ecrecover returning the zero address is an error, never an accepted signer"},
+  {"id": "ecdsa-revert", "source": "0x8743f305d61afe7611dd029c75896eec99e11629", "file": "@openzeppelin/contracts-upgradeable/utils/cryptography/ECDSAUpgradeable.sol", "lines": [26, 27], "has": "revert(\"ECDSA: invalid signature\");", "says": "the ECDSA library reverts on an invalid signature"},
+  {"id": "total-supply-src", "source": "0x8743f305d61afe7611dd029c75896eec99e11629", "file": "erc721a-upgradeable/contracts/ERC721AUpgradeable.sol", "lines": [150, 170], "has": "_currentIndex - _startTokenId();", "says": "totalSupply subtracts the start token id from the never-written mint counter"},
+  {"id": "start-token-id", "source": "0x8743f305d61afe7611dd029c75896eec99e11629", "file": "contracts/NFTSale.sol", "lines": [602, 604], "has": "return 1;", "says": "the start token id is 1, so an unset counter of 0 underflows totalSupply"},
+  {"id": "withdraw-onlyowner", "source": "0x8743f305d61afe7611dd029c75896eec99e11629", "file": "contracts/NFTSale.sol", "lines": [418, 420], "has": "function withdraw(address recipient_) external onlyOwner", "says": "the only arbitrary-target call is withdraw's recipient_.call, guarded by onlyOwner"}
+ ]
+}
