@@ -61,6 +61,13 @@ checks:
   has: function submitRoot(
   says: anyone can submit a finality certificate; a wrong one just fails the pairing
   for: [notes]
+- id: team
+  source: "0xd6716330ce88b83b4d35b516e5b0abc2536c5651"
+  file: src/TelosLightClient.sol
+  line: 8
+  has: TelosLightClient — verify Telos finality once, then settle many withdrawals
+  says: the header names the TelosLightClient and Telos finality
+  for: [project]
 - id: no-roots-yet
   call: "0xd6716330ce88b83b4d35b516e5b0abc2536c5651"
   fn: provenPolicyDigest(uint32)(bytes32)

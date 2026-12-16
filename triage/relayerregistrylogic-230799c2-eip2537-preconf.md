@@ -54,6 +54,13 @@ checks:
   has: function _verifyPop(bytes calldata blsPublicKey, bytes calldata popSignature) internal view {
   says: the proof of possession is checked in the library over the EIP-2537 precompiles
   for: [what, evidence-1]
+- id: team
+  source: "0xd640787ee67e36ba2d728363e9b8ebfd49f9a1d2"
+  file: src/libraries/BridgeConstants.sol
+  line: 69
+  has: bytes public constant BLS_POP_DOMAIN = "highway:bls-pop:v1";
+  says: the proof-of-possession domain names Highway
+  for: [project]
 - id: storage-tie
   storage: "0x230799c2cbe4cdd5d8165fce364cd7a1c61182a9"
   slot: "0x0000000000000000000000000000000000000000000000000000000000000001"

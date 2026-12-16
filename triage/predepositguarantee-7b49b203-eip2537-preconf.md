@@ -74,6 +74,13 @@ checks:
   reverts: true
   says: a bare call to the proxy reverts, and it holds no ETH at the block
   for: [notes]
+- id: team
+  source: "0x85cbc70d06cfd02d176c7e8474636cf9fca414ea"
+  file: PredepositGuarantee.sol
+  line: 1
+  has: 'SPDX-FileCopyrightText: 2025 Lido'
+  says: the source carries Lido's copyright, and the storage names Lido.Vaults.PredepositGuarantee
+  for: [project]
 - id: proxy-admin
   call: "0x3e40d73eb977dc6a537af587d48316fee66e9c8c"
   fn: implementation()(address)

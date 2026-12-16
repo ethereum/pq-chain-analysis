@@ -71,6 +71,12 @@ checks:
   is: '0xce8cad52e9787b13ba41c92ad7e8dcc5921866b4'
   says: the Gonka deployer owns it and can restore operation
   for: [action, notes]
+- id: gonka-chain
+  call: '0x03152c5ba93572415d3f59394802c6e1edcc3e59'
+  fn: GONKA_CHAIN_ID()(bytes32)
+  is: '0x530b76646a63fcc2dd7083fee24233229d262f11b7890ba3fe4df8d48d506d3f'
+  says: the bridge's chain id constant names the Gonka chain, as the filed WGNK bridges do
+  for: [project]
 - id: name
   call: '0x03152c5ba93572415d3f59394802c6e1edcc3e59'
   data: '0x06fdde03'
