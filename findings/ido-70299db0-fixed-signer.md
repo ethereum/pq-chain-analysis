@@ -1,0 +1,223 @@
+---
+id: ido-70299db0-fixed-signer
+format: 2
+title: Private buys depend on an operator signer set in the constructor
+status: confirmed
+severity: INFORMATIONAL
+justification: The signing key is set in the constructor, so it must stay an account without real code.
+category: migration-notice
+pattern: PQ-17
+study: eip-8151-impact
+as_of: 2026-11-18
+block: 26438999
+contract:
+  address: '0x70299db05a25fe9421a6c6f8b071b9ba5bef93ed'
+  name: IDO
+  code: verified
+  code_url: https://etherscan.io/address/0x70299db05a25fe9421a6c6f8b071b9ba5bef93ed#code
+  copies: 1
+  upgradeable: 'no'
+  admin: '0x84ae5ca286019cd16547a8667f78700cb55e0769'
+value:
+  usd: 0
+  basis: held
+activity:
+  txs_90d: 0
+impact: liveness
+evidence_level: source
+checks:
+- id: name
+  source: '0x70299db05a25fe9421a6c6f8b071b9ba5bef93ed'
+  file: contracts/IDO.sol
+  line: 9
+  has: contract IDO is Ownable, EIP712 {
+  says: the contract is declared as IDO
+  for:
+  - name
+- id: fn-header
+  source: '0x70299db05a25fe9421a6c6f8b071b9ba5bef93ed'
+  file: contracts/IDO.sol
+  line: 96
+  has: function privateBuy(
+  says: the function is named privateBuy
+  for:
+  - what
+- id: recover
+  source: '0x70299db05a25fe9421a6c6f8b071b9ba5bef93ed'
+  file: contracts/IDO.sol
+  line: 112
+  has: address signer = ECDSA.recover(digest, signature);
+  says: the signature is recovered with ECDSA
+  for:
+  - what
+- id: compare
+  source: '0x70299db05a25fe9421a6c6f8b071b9ba5bef93ed'
+  file: contracts/IDO.sol
+  line: 113
+  has: require(signer == operator, "Signature is not valid");
+  says: the recovered address must equal operator
+  for:
+  - evidence-1
+  - what
+- id: declared
+  source: '0x70299db05a25fe9421a6c6f8b071b9ba5bef93ed'
+  file: contracts/IDO.sol
+  line: 49
+  has: address private operator;
+  says: operator is a private address variable
+  for:
+  - justification
+- id: ctor
+  source: '0x70299db05a25fe9421a6c6f8b071b9ba5bef93ed'
+  file: contracts/IDO.sol
+  line: 73
+  has: operator = _operator;
+  says: the constructor assigns operator
+  for:
+  - justification
+  - what
+- id: operator-slot
+  storage: '0x70299db05a25fe9421a6c6f8b071b9ba5bef93ed'
+  slot: '0x14'
+  is: '0x000000000000000000000000ba553b61846382f8783992c65db07c2c792b6de9'
+  says: the storage slot after the release times holds this operator address
+  for:
+  - justification
+  - what
+- id: operator-code
+  code: '0xba553b61846382f8783992c65db07c2c792b6de9'
+  is: empty
+  says: the operator address has no code
+  for:
+  - justification
+  - what
+- id: operator-nonce
+  nonce: '0xba553b61846382f8783992c65db07c2c792b6de9'
+  is: 0
+  says: the operator address has sent no transaction
+  for:
+  - what
+- id: phase-read
+  call: '0x70299db05a25fe9421a6c6f8b071b9ba5bef93ed'
+  fn: isWhitelistPhase()(bool)
+  args: []
+  is: false
+  says: the whitelist phase flag reads false
+  for:
+  - what
+- id: phase-guard
+  source: '0x70299db05a25fe9421a6c6f8b071b9ba5bef93ed'
+  file: contracts/IDO.sol
+  line: 82
+  has: require(isWhitelistPhase,
+  says: the whitelist sale modifier requires that flag
+  for:
+  - what
+- id: buy-body
+  source: '0x70299db05a25fe9421a6c6f8b071b9ba5bef93ed'
+  file: contracts/IDO.sol
+  lines:
+  - 96
+  - 123
+  has: "    function privateBuy(\n        uint256 amount,\n        bytes memory signature\n    ) external isWhitelistSaleOpen\
+    \ onlyEOA {\n        require(\n            amount == WHITELIST_PRICE,\n            \"Invalid amount for whitelist\
+    \ phase\"\n        );\n        require(whitelistCount < WHITELIST_LIMIT, \"Whitelist limit reached\");\n   \
+    \     require(\n            !whitelistPurchased[msg.sender],\n            \"Already purchased in whitelist\"\
+    \n        );\n        bytes32 digest = _hashTypedDataV4(\n            keccak256(abi.encode(_TYPEHASH, msg.sender,\
+    \ amount))\n        );\n        address signer = ECDSA.recover(digest, signature);\n        require(signer ==\
+    \ operator, \"Signature is not valid\");\n\n        whitelistCount++;\n        whitelistPurchased[msg.sender]\
+    \ = true;\n        lockedTokensWhitelist[msg.sender] += amount / WHITELIST_TOEKN_PRICE;\n        lockedTimesWhitelist[msg.sender]\
+    \ = block.timestamp;\n\n        usdtToken.transferFrom(msg.sender, address(this), amount);\n\n        emit Purchase(msg.sender,\
+    \ amount, true);\n    }"
+  says: 'the whole privateBuy body: modifiers, amount, count, per-user and signature requires'
+  for:
+  - what
+- id: flip-header
+  source: '0x70299db05a25fe9421a6c6f8b071b9ba5bef93ed'
+  file: contracts/IDO.sol
+  line: 143
+  has: function flipWhitelistPhase() external onlyOwner {
+  says: flipWhitelistPhase carries onlyOwner
+  for:
+  - what
+- id: flip-body
+  source: '0x70299db05a25fe9421a6c6f8b071b9ba5bef93ed'
+  file: contracts/IDO.sol
+  line: 144
+  has: isWhitelistPhase = !isWhitelistPhase;
+  says: it toggles the whitelist flag
+  for:
+  - what
+- id: owner-read
+  call: '0x70299db05a25fe9421a6c6f8b071b9ba5bef93ed'
+  fn: owner()(address)
+  args: []
+  is: '0x84Ae5ca286019cD16547A8667F78700cb55e0769'
+  says: owner reads this address
+  for:
+  - what
+- id: owner-code
+  code: '0x84ae5ca286019cd16547a8667f78700cb55e0769'
+  is: empty
+  says: the owner address has no code
+  for:
+  - what
+- id: owner-nonce
+  nonce: '0x84ae5ca286019cd16547a8667f78700cb55e0769'
+  is: 9
+  says: the owner address has sent 9 transactions
+  for:
+  - what
+sources:
+- study: eip-8151-impact
+  who: Claude (families read, judged from bytecode or placed by measured rules)
+  date: 2026-11-19
+  by: ai-assisted
+  verdict: reported
+  rating: LOW
+  pattern: PQ-17
+reviews:
+- who: r-0x70299db0, the row's refuter
+  date: 2026-12-16
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection
+- who: reader-128, the reader who settled the row
+  date: 2026-12-16
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 're-rated: PQ-17 INFORMATIONAL: The signing key is set in the constructor, so it must stay an account without
+    real code.; the refuter was agree, with no objections.'
+- who: "reader-128"
+  date: 2026-12-16
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Lines 113 and 73 and slot 0x14 (no code, nonce 0), isWhitelistPhase false, flip onlyOwner and owner EOA (nonce 9) back every sentence."
+  claims: "d2dc15fe8cfee2e4799cfdf9bdde44952364a2558a25ca544211cc0da740177b"
+related: []
+---
+
+## What happens
+
+privateBuy compares an ECDSA-recovered address with the operator address set in the constructor. The operator reads as an address with no code that has sent no transaction. The whitelist flag reads false; flipWhitelistPhase is onlyOwner and toggles it. The owner has no code and nonce 9.
+
+## Evidence
+
+- [Line 113](https://etherscan.io/address/0x70299db05a25fe9421a6c6f8b071b9ba5bef93ed#code) requires the recovered address to equal the operator.
+
+## Reviewer notes
+
+### Mechanism
+
+Checks recover and compare show privateBuy recovering a signer and requiring it to equal operator; checks declared and ctor show where operator is declared and assigned; operator-slot, operator-code and operator-nonce read the operator; phase-read and phase-guard read the whitelist flag and the line that requires it.
+
+### Checks
+
+- Header facts: this address alone, at block 26,438,999.
+- Ruled out: The path to a recovery through privateBuy needs the whitelist phase flag, which phase-read shows false at the block; phase-guard shows the line that requires it.
+
+### History
+
+- 2026-11-19: reported by study eip-8151-impact.
+- 2026-12-16: reviewed again and rewritten from checks that were re-run.

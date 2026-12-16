@@ -1,0 +1,230 @@
+---
+id: contract-ddc38085-rotate-signer-before-migrating
+format: 2
+title: Auction creation stops if the stored signer moves to real code
+status: candidate
+severity: INFORMATIONAL
+justification: Breaks only if the signer's account takes real code; the owner can set a new signer first.
+category: migration-notice
+pattern: PQ-17
+study: eip-8151-impact
+as_of: 2026-11-18
+block: 26438999
+contract:
+  address: '0xddc380852a409592630aa832c45d031051140b11'
+  code: bytecode
+  code_url: https://etherscan.io/address/0xddc380852a409592630aa832c45d031051140b11#code
+  proxy_of: '0x3d134c696dea0a32ebc5ddec4477276597937c97'
+  copies: 1
+  upgradeable: 'yes'
+  admin: '0x30c081dc8f84044f7b8e969933b8114d1d3b5372'
+value:
+  usd: 0
+  basis: held
+activity: {}
+impact: liveness
+action: Set a new signer with setSigner before the current signer's account moves to real code.
+evidence_level: bytecode
+checks:
+- id: ecdsa
+  bytecode: '0x3d134c696dea0a32ebc5ddec4477276597937c97'
+  has: 19457468657265756d205369676e6564204d6573736167653a0a3332
+  says: the running code builds an Ethereum signed-message hash for ECDSA recovery
+  for:
+  - evidence-1
+  - justification
+  - what
+- id: cmp
+  bytecode: '0x3d134c696dea0a32ebc5ddec4477276597937c97'
+  has: 6099546001600160a01b0390811691161461
+  says: the recovered address is compared with the signer stored in slot 0x99
+  for:
+  - evidence-1
+  - justification
+  - what
+- id: no1271
+  selector: '0x3d134c696dea0a32ebc5ddec4477276597937c97'
+  fn: isValidSignature(bytes32,bytes)
+  absent: true
+  says: the running code has no ERC-1271 call
+  for:
+  - notes
+- id: signer
+  call: '0xddc380852a409592630aa832c45d031051140b11'
+  fn: signer()(address)
+  is: '0xaa425b2843ac25fdf4f13648c0e539f1ff40b607'
+  says: the stored signer at the block
+  for:
+  - notes
+- id: slot
+  storage: '0xddc380852a409592630aa832c45d031051140b11'
+  slot: '0x0000000000000000000000000000000000000000000000000000000000000099'
+  is: '0xaa425b2843ac25fdf4f13648c0e539f1ff40b607'
+  says: slot 0x99 holds the signer
+  for:
+  - notes
+- id: signer-eoa
+  code: '0xaa425b2843ac25fdf4f13648c0e539f1ff40b607'
+  is: empty
+  says: the signer has no code at the block
+  for:
+  - notes
+- id: signer-nonce
+  nonce: '0xaa425b2843ac25fdf4f13648c0e539f1ff40b607'
+  is: 0
+  says: the signer has never sent a transaction
+  for:
+  - notes
+- id: create-other
+  call: '0xddc380852a409592630aa832c45d031051140b11'
+  from: '0x0000000000000000000000000000000000000002'
+  data: '0x752d0f7100000000000000000000000000000000000000000000000000000000075bcd1500000000000000000000000000000000000000000000000000000000000000e0000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000002a0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000713fb30000000000000000000000000000000000000000000000000000000000000002c00000000000000000000000000000000000000000000000000000000000000180000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001780000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000041e7c93726a865578504442b1a6827f676e0ed74bdff2be3960d1e253bbcfc44626aa772b878bc912bdbb33a0014ec507c4b3896ea85aa914b74dee9b7ac3e56da1c00000000000000000000000000000000000000000000000000000000000000'
+  reverts_with: invalid signature
+  says: create with a valid ECDSA signature from a key other than the signer reverts
+  for:
+  - evidence-1
+  - justification
+  - what
+- id: create-ok
+  call: '0xddc380852a409592630aa832c45d031051140b11'
+  from: '0x0000000000000000000000000000000000000002'
+  data: '0x752d0f7100000000000000000000000000000000000000000000000000000000075bcd1500000000000000000000000000000000000000000000000000000000000000e0000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000002a0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000713fb30000000000000000000000000000000000000000000000000000000000000002c00000000000000000000000000000000000000000000000000000000000000180000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001780000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000041f6387b8ed03ed51da43b086989ee6a2aca456368dabc9ab0c46486201f7e7d1e2ad77fa9fbf13717487cae1ae1ecc0361b75e7ad96cc61446af6a73cb34e93501b00000000000000000000000000000000000000000000000000000000000000'
+  override:
+    '0xddc380852a409592630aa832c45d031051140b11':
+      stateDiff:
+        '0x0000000000000000000000000000000000000000000000000000000000000099': '0x0000000000000000000000007e5f4552091a69125d5dfcb7b8c2659029395bdf'
+  reverts_with: 'check: amountMax1 > amountMin1'
+  says: with slot 0x99 set to the signing key, create passes the signature check and stops later on pool parameters
+  for:
+  - evidence-1
+  - what
+- id: setter
+  call: '0xddc380852a409592630aa832c45d031051140b11'
+  from: '0xff6b84601f1724dc5fab0f4b90f3e68e9a6f414e'
+  data: '0x6c19e7830000000000000000000000000000000000000000000000000000000000000001'
+  is: 0x
+  says: the owner can call setSigner
+  for:
+  - action
+  - evidence-2
+  - justification
+  - what
+- id: setter-locked
+  call: '0xddc380852a409592630aa832c45d031051140b11'
+  from: '0x0000000000000000000000000000000000000002'
+  data: '0x6c19e7830000000000000000000000000000000000000000000000000000000000000001'
+  reverts_with: 'Ownable: caller is not the owner'
+  says: setSigner refuses callers other than the owner
+  for:
+  - action
+  - evidence-2
+  - what
+- id: owner
+  call: '0xddc380852a409592630aa832c45d031051140b11'
+  fn: owner()(address)
+  is: '0xff6b84601f1724dc5fab0f4b90f3e68e9a6f414e'
+  says: the owner at the block
+  for:
+  - evidence-2
+- id: owner-safe
+  call: '0xff6b84601f1724dc5fab0f4b90f3e68e9a6f414e'
+  fn: getThreshold()(uint256)
+  is: 2
+  says: the owner is a Safe with threshold 2
+  for:
+  - action
+  - evidence-2
+  - justification
+- id: owners
+  call: '0xff6b84601f1724dc5fab0f4b90f3e68e9a6f414e'
+  fn: getOwners()(address[])
+  is:
+  - '0xf683d47b7bf218b0ef407cea6ade6bd078094ffc'
+  - '0x38b1bcc257434e9e5d55371449372ce3e74fec81'
+  - '0x5d55de629586547be37a7786faa24c4b81f5f083'
+  says: the Safe has three owners
+  for:
+  - notes
+- id: count
+  call: '0xddc380852a409592630aa832c45d031051140b11'
+  fn: getPoolCount()(uint256)
+  is: 1
+  says: one pool exists
+  for:
+  - what
+- id: pool0
+  call: '0xddc380852a409592630aa832c45d031051140b11'
+  data: '0xac4afa380000000000000000000000000000000000000000000000000000000000000000'
+  is: '0x000000000000000000000000f60e580611d32d71fcd67a0bd24fbdbcacafa6f3000000000000000000000000146ae546b7a2d676e5ed9e5d92647c8ddb8e2388000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001a784379d99db42000000000000000000000000000000000000000000000000000030f66afea42cd00000000000000000000000000000000000000000000000000004563918244f400000000000000000000000000000000000000000000000000000000000000002a30000000000000000000000000000000000000000000000000000000000656e0c98000000000000000000000000000000000000000000000000000000006570af98000000000000000000000000000000000000000000000000000000006570b6a0'
+  says: pool 0 opened at 1701711000 (2023-12-04) and closed at 1701883800 (2023-12-06)
+  for:
+  - what
+- id: bid-closed
+  call: '0xddc380852a409592630aa832c45d031051140b11'
+  from: '0x0000000000000000000000000000000000000002'
+  data: '0x67b846480000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000713fb30000000000000000000000000000000000000000000000000000000000000000800000000000000000000000000000000000000000000000000000000000000041111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111100000000000000000000000000000000000000000000000000000000000000'
+  reverts_with: this pool is closed
+  says: a signed bid on pool 0 reverts because the pool is closed
+  for:
+  - what
+sources:
+- study: eip-8151-impact
+  who: Claude (families read, judged from bytecode or placed by measured rules)
+  date: 2026-11-19
+  by: ai-assisted
+  verdict: reported
+  rating: LOW
+  pattern: PQ-17
+reviews:
+- who: r-ddc38085, the row's refuter
+  date: 2026-12-15
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection
+- who: reader-115, the reader who settled the row
+  date: 2026-12-15
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 're-rated: Dutch-auction proxy (row added for #2841), now on unverified 0x3d134c69: creating an auction
+    needs an ECDSA signature from the signer in slot 0x99, shown by a state-override call; no ERC-1271 path. PQ-17
+    migration notice, re-rated LOW to INFORMATIONAL: the owner, a 2-of-3 Safe, can replace it with setSigner. Dormant:
+    its one pool closed in 2023. Bytecode evidence, so the card stays a candidate. The refuter agreed; no corrections.'
+- who: "reader-115"
+  date: 2026-12-15
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: create reverts 'invalid signature' for another key and passes with slot 0x99 set to it; setSigner is owner-only (2-of-3 Safe); bid recovers via ECDSA at one compare site"
+  claims: "2d7f968e29fb3ec961d31de8e1922960cb2204956c93c6f6f12ea295cadbc89e"
+related: []
+---
+
+## What happens
+
+Creating an auction here needs an ECDSA signature from one stored signer key, and a signed bid checks the same key. Its one auction closed on 6 December 2023. If the signer's account takes real code, no new auction can open until the owner sets another key; an EIP-7702 delegation keeps working.
+
+## Evidence
+
+- The [running code](https://etherscan.io/address/0x3d134c696dea0a32ebc5ddec4477276597937c97#code) recovers the signer with ECDSA and compares it with the stored signer; create reverts with "invalid signature" for any other key.
+- The owner, a 2-of-3 Safe, can call [setSigner](https://etherscan.io/address/0x3d134c696dea0a32ebc5ddec4477276597937c97#code); other callers are refused.
+
+## Reviewer notes
+
+### Mechanism
+
+The proxy runs unverified code at 0x3d134c69 (a Dutch auction). create (selector 0x752d0f71) and a signed bid (0x67b84648) hash the caller, a request hash, the chain id and an expiry, add the Ethereum signed-message prefix, recover with OpenZeppelin ECDSA (precompile 0x01 with all gas) and require the result to equal storage slot 0x99, which signer() returns. A create call with a valid signature from another key reverts "invalid signature"; with slot 0x99 overridden to that key it passes the check and fails later on pool parameters. setSigner (0x6c19e783) is owner-only and writes the signer; a call from the owner Safe succeeds, one from another address reverts. Pool 0, the only pool, has closeAt 1701883800 (2023-12-06) and a signed bid on it reverts "this pool is closed". The proxy admin is ProxyAdmin 0x30c081dc.
+
+### Checks
+
+- Header facts: this address alone, at block 26,438,999.
+- Ruled out: ERC-1271 for a signer with code: the final ERC-1271 selector is absent from the running code, and the recovered address is compared directly with slot 0x99.
+- Ruled out: Unset or contract signer: signer() is an account with no code at the block, nonce 0 (it signs off chain only), presumed live.
+- Ruled out: Path closed for good: the only pool is closed, but create still accepts the stored signer's signature, so new auctions can open.
+- Ruled out: A rated issue: the recovery forwards all gas (GAS before STATICCALL), no fixed gas amount; nothing here fails with nobody migrating.
+- Ruled out: A bid without signature exists (bid with a whitelist proof, 0x228ff377); the card does not claim bids need the signer, only creation.
+- Ruled out: Old implementation 0xf9b72d23 (removed row) no longer runs here: the EIP-1967 slot names 0x3d134c69.
+
+### History
+
+- 2026-11-19: reported by study eip-8151-impact.
+- 2026-12-15: reviewed again and rewritten from checks that were re-run.

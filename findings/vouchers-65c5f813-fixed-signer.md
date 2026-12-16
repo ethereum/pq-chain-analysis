@@ -1,0 +1,184 @@
+---
+id: vouchers-65c5f813-fixed-signer
+format: 2
+title: Signer set in the constructor stops matching if it takes real code
+status: candidate
+severity: INFORMATIONAL
+justification: The signer is set in the constructor and matched by ECDSA; it stops matching if its account takes
+  real code.
+category: migration-notice
+pattern: PQ-17
+study: eip-8151-impact
+as_of: 2026-11-18
+block: 26438999
+contract:
+  address: '0x65c5f813c18be48e2ce4a1c48b193d40a4e66c63'
+  name: Vouchers
+  code: verified
+  code_url: https://etherscan.io/address/0x65c5f813c18be48e2ce4a1c48b193d40a4e66c63#code
+  copies: 1
+  upgradeable: 'no'
+  admin: '0x42f53a5b32e0091cc6a20dd251c9bf609ab441c6'
+value:
+  usd: 0
+  basis: held
+activity:
+  txs_90d: 0
+impact: liveness
+evidence_level: source
+checks:
+- id: name
+  source: '0x65c5f813c18be48e2ce4a1c48b193d40a4e66c63'
+  file: contracts/vouchers/Vouchers.sol
+  line: 12
+  has: contract Vouchers is ERC1155, Ownable
+  says: the contract's name
+  for:
+  - name
+- id: ctor
+  source: '0x65c5f813c18be48e2ce4a1c48b193d40a4e66c63'
+  file: contracts/vouchers/Vouchers.sol
+  line: 33
+  has: signer = signerRole;
+  says: the signer is assigned in the constructor
+  for:
+  - justification
+  - what
+- id: mdecl
+  source: '0x65c5f813c18be48e2ce4a1c48b193d40a4e66c63'
+  file: contracts/vouchers/Vouchers.sol
+  line: 88
+  has: function batchMintWithSignature(
+  says: the mint function's declaration
+  for:
+  - what
+- id: rdecl
+  source: '0x65c5f813c18be48e2ce4a1c48b193d40a4e66c63'
+  file: contracts/vouchers/Vouchers.sol
+  line: 130
+  has: function batchRedeemWithSignature(
+  says: the redeem function's declaration
+  for:
+  - what
+- id: mrec
+  source: '0x65c5f813c18be48e2ce4a1c48b193d40a4e66c63'
+  file: contracts/vouchers/Vouchers.sol
+  lines:
+  - 120
+  - 123
+  has: ECDSA.recover(typedHash, signature) == signer,
+  says: the mint function requires the recovered address to equal signer
+  for:
+  - evidence-1
+  - justification
+  - what
+- id: rrec
+  source: '0x65c5f813c18be48e2ce4a1c48b193d40a4e66c63'
+  file: contracts/vouchers/Vouchers.sol
+  lines:
+  - 150
+  - 153
+  has: ECDSA.recover(typedHash, signature) == signer,
+  says: the redeem function requires the recovered address to equal signer
+  for:
+  - justification
+  - what
+- id: mdl
+  source: '0x65c5f813c18be48e2ce4a1c48b193d40a4e66c63'
+  file: contracts/vouchers/Vouchers.sol
+  line: 100
+  has: require(block.timestamp <= deadline,
+  says: the mint function requires an unpassed deadline
+  for:
+  - what
+- id: mnonce
+  source: '0x65c5f813c18be48e2ce4a1c48b193d40a4e66c63'
+  file: contracts/vouchers/Vouchers.sol
+  line: 101
+  has: require(!isNonceUsed[nonce],
+  says: the mint function requires an unused nonce
+  for:
+  - what
+- id: rdl
+  source: '0x65c5f813c18be48e2ce4a1c48b193d40a4e66c63'
+  file: contracts/vouchers/Vouchers.sol
+  line: 136
+  has: require(block.timestamp <= deadline,
+  says: the redeem function requires an unpassed deadline
+  for:
+  - what
+- id: signer
+  call: '0x65c5f813c18be48e2ce4a1c48b193d40a4e66c63'
+  fn: signer()(address)
+  is: '0xF40FEa7F6eF9c10f88C287f66dCB27980f7D5B89'
+  says: signer reads 0xF40F...5B89
+  for:
+  - what
+- id: scode
+  code: '0xf40fea7f6ef9c10f88c287f66dcb27980f7d5b89'
+  is: empty
+  says: the signer account holds no code
+  for:
+  - what
+- id: snonce
+  nonce: '0xf40fea7f6ef9c10f88c287f66dcb27980f7d5b89'
+  is: 0
+  says: the signer account has sent no transactions
+  for:
+  - what
+sources:
+- study: eip-8151-impact
+  who: Claude (families read, judged from bytecode or placed by measured rules)
+  date: 2026-11-19
+  by: ai-assisted
+  verdict: reported
+  rating: LOW
+  pattern: PQ-17
+reviews:
+- who: r-0x65c5f813, the row's refuter
+  date: 2026-12-15
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection
+- who: reader-111, the reader who settled the row
+  date: 2026-12-15
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 're-rated: PQ-17 INFORMATIONAL: The signer is set in the constructor and matched by ECDSA; it stops matching
+    if its account takes real code. (candidate); the refuter was agree, with no objections.'
+- who: "reader-111"
+  date: 2026-12-15
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every sentence is backed: ctor line 33, mrec/rrec lines 120-123/150-153, mdl/mnonce/rdl, and signer/scode/snonce reads; the text claims no live state."
+  claims: "28a77b3976162d8c01fcee1be1e1299256c4879bd58e6cb6efb009009dbee6c7"
+related: []
+---
+
+## What happens
+
+batchMintWithSignature and batchRedeemWithSignature compare an ECDSA-recovered address with signer, which the constructor sets. signer reads an account with no code that has sent no transactions. Both functions require an unpassed deadline; the mint one also an unused nonce.
+
+## Evidence
+
+- [batchMintWithSignature](https://etherscan.io/address/0x65c5f813c18be48e2ce4a1c48b193d40a4e66c63#code) requires the ECDSA-recovered address to equal signer.
+
+## Reviewer notes
+
+### Mechanism
+
+mrec and rrec show the comparison in each signed function; ctor shows where signer is set; signer, scode and snonce read that account; mdl, mnonce and rdl show the other requires.
+
+### Checks
+
+- Header facts: this address alone, at block 26,438,999.
+
+### Questions
+
+- Whether the signer can be replaced is not read here.
+
+### History
+
+- 2026-11-19: reported by study eip-8151-impact.
+- 2026-12-15: reviewed again and rewritten from checks that were re-run.
