@@ -1,0 +1,11 @@
+{
+ "verdict": "accept",
+ "class": "",
+ "reason": "Every claim holds from the re-run checks at block 26,438,999: the contract is uninitialized (Initializable slot 0 zero, owner and signer zero, no bond, 0 ETH) and initialize (LiquidityBondLockerV3.sol 167-190) is open, setting signer and making the caller owner; setSigner is owner-only. lockPositionChild (203-281) requires signer != 0 (214) and _verifySignature (386-399) recovers with ECDSA.recover (396) and requires recoveredSigner == signer (398); neither ERC-1271 selector is in the runtime code. No upgrade function and EIP-1967 slot empty; project energi-core backed by a team source check. Pattern PQ-17 migration notice INFORMATIONAL (dormant) fits; no other finding for this address.",
+ "notes": [
+  "Header facts match (upgradeable/admin empty in the tool; source has no upgrade function); no duplicate; no cited transactions."
+ ],
+ "claims": "10725232f9375af1512bdb342ac8adec3a64f27958785de07a4eb7a55934fcea",
+ "model": "another model, from --prepare",
+ "at": "2026-12-16T23:55:04Z"
+}

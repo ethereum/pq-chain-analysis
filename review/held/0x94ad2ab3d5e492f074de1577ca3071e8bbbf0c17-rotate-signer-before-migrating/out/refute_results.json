@@ -1,0 +1,230 @@
+[
+ {
+  "id": "code-size",
+  "says": "the address holds the 14,779-byte LiquidityBondLockerV3 code",
+  "status": "ok",
+  "found": "contract, 14,779 bytes"
+ },
+ {
+  "id": "slot0",
+  "says": "the initializer flag at slot 0 is zero: initialize has never run",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "owner-zero",
+  "says": "no owner is set",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000"
+ },
+ {
+  "id": "signer-zero",
+  "says": "no signer key is set",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000"
+ },
+ {
+  "id": "nonce-zero",
+  "says": "no signed lock has been accepted",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "paused-false",
+  "says": "the contract is not paused",
+  "status": "ok",
+  "found": "False"
+ },
+ {
+  "id": "eth-balance",
+  "says": "the address holds no ETH",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "init-open",
+  "says": "initialize still succeeds from any caller: the initializer is open at the block",
+  "status": "ok",
+  "found": "0x"
+ },
+ {
+  "id": "init-guard",
+  "says": "initialize is guarded by the initializer modifier",
+  "status": "ok",
+  "found": "contracts/LiquidityBondLockerV3.sol lines 174-174: ) external initializer {"
+ },
+ {
+  "id": "init-src",
+  "says": "initialize sets the signer from its argument",
+  "status": "ok",
+  "found": "contracts/LiquidityBondLockerV3.sol lines 183-183: signer = signer_;"
+ },
+ {
+  "id": "init-ownable",
+  "says": "the owner initializer makes the caller the owner",
+  "status": "ok",
+  "found": "@openzeppelin/contracts-upgradeable/access/OwnableUpgradeable.sol lines 34-34: _transferOwnership(_msgSender());"
+ },
+ {
+  "id": "owner-init",
+  "says": "initialize calls the owner initializer",
+  "status": "ok",
+  "found": "contracts/LiquidityBondLockerV3.sol lines 187-187: __Ownable_init();"
+ },
+ {
+  "id": "set-signer",
+  "says": "only the owner can call setSigner to replace the signer",
+  "status": "ok",
+  "found": "contracts/LiquidityBondLockerV3.sol lines 612-612: function setSigner(address _newSigner) external onlyOwner {"
+ },
+ {
+  "id": "set-bond",
+  "says": "setBond, which writes a bond, is owner-only",
+  "status": "ok",
+  "found": "contracts/LiquidityBondLockerV3.sol lines 517-534: function setBond( uint256 _bondId, address _collection, address _token0, address _token1, uint256 _requiredAmount1, uint"
+ },
+ {
+  "id": "set-base-position",
+  "says": "setBasePosition, which writes the base position the lock needs, is owner-only",
+  "status": "ok",
+  "found": "contracts/LiquidityBondLockerV3.sol lines 632-632: function setBasePosition(uint256 _bondId, uint256 _basePosition) external onlyOwner {"
+ },
+ {
+  "id": "req-signer",
+  "says": "the signed lock path requires a signer to be set",
+  "status": "ok",
+  "found": "contracts/LiquidityBondLockerV3.sol lines 214-214: require(signer != address(0), \"LiquidityBondLocker: Signer not set\");"
+ },
+ {
+  "id": "recover-src",
+  "says": "the lock path recovers the signer with ECDSA",
+  "status": "ok",
+  "found": "contracts/LiquidityBondLockerV3.sol lines 396-396: address recoveredSigner = ECDSA.recover(ethSignedMessageHash, _signature);"
+ },
+ {
+  "id": "compare-src",
+  "says": "the recovered address must equal the stored signer",
+  "status": "ok",
+  "found": "contracts/LiquidityBondLockerV3.sol lines 398-398: require(recoveredSigner == signer, \"LiquidityBondLocker: Invalid signature\");"
+ },
+ {
+  "id": "msg-addr",
+  "says": "the signed message binds this contract's address",
+  "status": "ok",
+  "found": "contracts/LiquidityBondLockerV3.sol lines 393-393: abi.encodePacked(basePositions[_bondId], _amount0, _amount1, address(this), nonce, msg.sender)"
+ },
+ {
+  "id": "ecdsa-op",
+  "says": "ECDSA.recover uses the ecrecover opcode, which returns nothing for an account with real code under EIP-8151",
+  "status": "ok",
+  "found": "@openzeppelin/contracts/utils/cryptography/ECDSA.sol lines 148-148: address signer = ecrecover(hash, v, r, s);"
+ },
+ {
+  "id": "no-1271",
+  "says": "the ERC-1271 selector is absent from the runtime code",
+  "status": "ok",
+  "found": "absent in 14,779 bytes"
+ },
+ {
+  "id": "no-1271-legacy",
+  "says": "the legacy ERC-1271 selector is absent from the runtime code",
+  "status": "ok",
+  "found": "0x20c13b0b absent"
+ },
+ {
+  "id": "lock-entry",
+  "says": "lockPositionChild is the signed lock entry point",
+  "status": "ok",
+  "found": "contracts/LiquidityBondLockerV3.sol lines 203-210: function lockPositionChild( uint256 _bondId, uint256 _amount0, uint256 _amount1, bytes memory _signature, bool _isEth, u"
+ },
+ {
+  "id": "lock-verify-1",
+  "says": "the token0<token1 branch verifies the signature",
+  "status": "ok",
+  "found": "contracts/LiquidityBondLockerV3.sol lines 229-229: _verifySignature(_bondId, _amount0, _amount1, _signature);"
+ },
+ {
+  "id": "lock-verify-2",
+  "says": "the other token-order branch verifies the signature",
+  "status": "ok",
+  "found": "contracts/LiquidityBondLockerV3.sol lines 231-231: _verifySignature(_bondId, _amount1, _amount0, _signature);"
+ },
+ {
+  "id": "lock-internal",
+  "says": "_lock is internal and never called",
+  "status": "ok",
+  "found": "contracts/LiquidityBondLockerV3.sol lines 334-334: function _lock(Bond storage _bond, uint256 _amount0, uint256 _amount1, bool _isEth) internal {"
+ },
+ {
+  "id": "unlock-src",
+  "says": "unlockPosition is the reverse action for the bond NFT owner and checks no signature",
+  "status": "ok",
+  "found": "contracts/LiquidityBondLockerV3.sol lines 292-292: require(lpBond.ownerOf(_lpBondTokenId) == _msgSender(), \"LiquidityBondLocker: Not owner\");"
+ },
+ {
+  "id": "verify-src",
+  "says": "the signature check is in this contract's own _verifySignature",
+  "status": "ok",
+  "found": "contracts/LiquidityBondLockerV3.sol lines 386-399: function _verifySignature( uint256 _bondId, uint256 _amount0, uint256 _amount1, bytes memory _signature ) internal view "
+ },
+ {
+  "id": "contract-name",
+  "says": "the verified source at this address declares LiquidityBondLockerV3",
+  "status": "ok",
+  "found": "contracts/LiquidityBondLockerV3.sol lines 28-28: contract LiquidityBondLockerV3 is"
+ },
+ {
+  "id": "team-src",
+  "says": "the verified source names Energi Core as its author",
+  "status": "ok",
+  "found": "contracts/LiquidityBondLockerV3.sol lines 25-25: * @author Energi Core"
+ },
+ {
+  "id": "selector-init",
+  "says": "the initialize selector is in the runtime code",
+  "status": "ok",
+  "found": "0xcc2a9a5b present"
+ },
+ {
+  "id": "selector-lock",
+  "says": "the lockPositionChild selector is in the runtime code",
+  "status": "ok",
+  "found": "0xaa49834e present"
+ },
+ {
+  "id": "selector-set-signer",
+  "says": "the setSigner selector is in the runtime code",
+  "status": "ok",
+  "found": "0x6c19e783 present"
+ },
+ {
+  "id": "impl-slot",
+  "says": "the EIP-1967 implementation slot at this address is empty: it is not a proxy",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "proxy1",
+  "says": "proxy 0xa656327c points at implementation 0x314b6002, not this address",
+  "status": "ok",
+  "found": "0x000000000000000000000000314b600280591d72d6070c5a5793b587fd7f5bfc"
+ },
+ {
+  "id": "proxy2",
+  "says": "proxy 0xff9ce80e points at implementation 0x314b6002, not this address",
+  "status": "ok",
+  "found": "0x000000000000000000000000314b600280591d72d6070c5a5793b587fd7f5bfc"
+ },
+ {
+  "id": "other-code",
+  "says": "the implementation those proxies run has different code, 15,489 bytes",
+  "status": "ok",
+  "found": "contract, 15,489 bytes"
+ },
+ {
+  "id": "lock-call",
+  "says": "the signed function reverts at bondExists because bond 1 does not exist",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted: LiquidityBondLocker: Bond does not exist', 'data': '0x08c379a000000000000000000000000000000000000000000000)"
+ }
+]
