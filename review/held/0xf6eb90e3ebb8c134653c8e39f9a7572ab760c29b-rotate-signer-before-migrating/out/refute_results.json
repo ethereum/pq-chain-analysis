@@ -1,0 +1,92 @@
+[
+ {
+  "id": "no-1271",
+  "says": "the ERC-1271 selector is not in the code",
+  "status": "ok",
+  "found": "absent in 14,199 bytes"
+ },
+ {
+  "id": "sel-wl",
+  "says": "whitelistMint is in the runtime code",
+  "status": "ok",
+  "found": "0x5c36f9dc present"
+ },
+ {
+  "id": "sel-valid",
+  "says": "isValidAccessMessage is in the runtime code",
+  "status": "ok",
+  "found": "0x32624114 present"
+ },
+ {
+  "id": "sel-rotate",
+  "says": "transferOwnership is in the runtime code",
+  "status": "ok",
+  "found": "0xf2fde38b present"
+ },
+ {
+  "id": "src-match",
+  "says": "a pass is valid only when the recovered address is the owner",
+  "status": "ok",
+  "found": "WireNode.sol lines 2429-2429: return owner == recoverd;"
+ },
+ {
+  "id": "src-ecdsa",
+  "says": "the builtin ecrecover recovers the pass signer",
+  "status": "ok",
+  "found": "WireNode.sol lines 2407-2407: address recoverd = ecrecover("
+ },
+ {
+  "id": "src-rotate",
+  "says": "the owner can set a new owner",
+  "status": "ok",
+  "found": "WireNode.sol lines 101-107: function transferOwnership(address newOwner) public onlyOwner { require(newOwner != address(0)); emit OwnershipTransferr"
+ },
+ {
+  "id": "owner",
+  "says": "the stored owner",
+  "status": "ok",
+  "found": "0xf8f90c42dcf5b4d286d675d9dc4c32d473fb7faf"
+ },
+ {
+  "id": "owner-eoa",
+  "says": "the owner has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "owner-nonce",
+  "says": "the owner has sent transactions",
+  "status": "ok",
+  "found": "16"
+ },
+ {
+  "id": "public-off",
+  "says": "public mint is off",
+  "status": "ok",
+  "found": "False"
+ },
+ {
+  "id": "asset1",
+  "says": "id 1 exists, none minted, supply not locked, priced in USD",
+  "status": "ok",
+  "found": "(1, 0, 21, 750000000000000000000000, 1, '0x0000000000000000000000000000000000000000', False, True)"
+ },
+ {
+  "id": "feed",
+  "says": "the price feed is the mainnet ETH/USD aggregator",
+  "status": "ok",
+  "found": "0x5f4ec3df9cbd43714fe2740f5e3616155c5b8419"
+ },
+ {
+  "id": "ethusd",
+  "says": "the USD price converts, so mint does not revert on the feed",
+  "status": "ok",
+  "found": "55415170377836625230"
+ },
+ {
+  "id": "eth",
+  "says": "the contract holds no ETH",
+  "status": "ok",
+  "found": "0"
+ }
+]
