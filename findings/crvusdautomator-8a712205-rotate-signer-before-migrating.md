@@ -377,7 +377,28 @@ sources:
   rating: LOW
   pattern: PQ-17
 reviews:
-- who: "skylenet:T-01a27b38-4910-70d0-b5e6-5c055c5838f0, DeepSeek"
+- who: r-8a712205, the row's refuter
+  date: 2026-12-16
+  by: ai-assisted
+  verdict: refuted
+  note: 'disagree: what-1: minting is dormant at the block, not live: totalSupply() is 0 and mintProducts divides
+    by totalSupply at line 173, so every call reverts with division by zero (Panic 0x12) even with an enabled maker
+    and a valid signature; the card should say minting reverts today and that a deposit (open to anyone) creates
+    shares and the live owner can enable vaults and makers.; justification: ''Works until a maker moves its account
+    to real code'' is false at the block for the same reason; the card should  (the card was edited after this answer)'
+- who: reader-129, the reader who settled the row (also its author)
+  date: 2026-12-16
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 'kept: CrvUSDAutomator 0x8a712205: mintProducts (CrvUSDAutomator.sol lines 150-180) recovers the batch signature
+    with ECDSA.tryRecover (lines 171-172) and requires makers[signer]; enableMakers/disableMakers (lines 246-258)
+    and enableVaults (lines 230-236) are onlyOwner, and the owner 0xCc19e60c is live (7702 delegation, nonce 2,593).
+    PQ-17 INFORMATIONAL candidate (source). Corrections after the refuter: the card now says the path is dormant
+    at the block (totalSupply is 0, so line 173 divides by zero and mintProducts reverts), deposit is open and creates
+    shares, and the enabled maker keys are an open question (makers mapping not enumerable without logs). Refuter
+    answer kept as refute-before-edit.json; card check accepted.'
+- who: "reader-129"
   date: 2026-12-16
   by: ai-assisted
   verdict: confirmed

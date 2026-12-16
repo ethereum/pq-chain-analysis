@@ -255,7 +255,24 @@ sources:
   rating: LOW
   pattern: PQ-17
 reviews:
-- who: "skylenet:T-01a27b38-4910-70d0-b5e6-5c055c5838f0, DeepSeek"
+- who: r-88bbadef, the row's refuter
+  date: 2026-12-16
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection
+- who: reader-129, the reader who settled the row
+  date: 2026-12-16
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 'kept: TantinBridge proxy 0x88bbadef (implementation 0x9e0e9569): deposit (TantinBridge.sol lines 115-141)
+    requires checkPriceSignature (lines 285-298), which recovers with ECDSA and compares with serverAddress (line
+    297); adminSetEnv (lines 50-68) replaces serverAddress when an ADMIN_ROLE holder supplies a superAdminAddress
+    signature (lines 300-325). At the block serverAddress 0xB73d3e1d and superAdminAddress 0x0Be3957E both have
+    no code, and superAdminAddress holds ADMIN_ROLE. PQ-17 INFORMATIONAL migration notice (candidate, source). Refuter
+    agreed; card check accepted. Second issue noted: deposit also requires the caller''s own ECDSA signature over
+    the recipient (checkDepositSignature, lines 272-283), added as its own row.'
+- who: "reader-129"
   date: 2026-12-16
   by: ai-assisted
   verdict: confirmed

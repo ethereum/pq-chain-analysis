@@ -240,7 +240,22 @@ sources:
   rating: LOW
   pattern: PQ-17
 reviews:
-- who: "skylenet:T-01a27b38-4910-70d0-b5e6-5c055c5838f0, DeepSeek"
+- who: r-89e2db17, the row's refuter
+  date: 2026-12-16
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection
+- who: reader-129, the reader who settled the row
+  date: 2026-12-16
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 'moved: HZNToken 0x89e2db17: moved from rotate-signer-before-migrating to fixed-signer (PQ-17, INFORMATIONAL,
+    candidate, source). whitelistMint (HZN.sol lines 67-77) and waitListMint (lines 79-89) run signerIsValid (lines
+    207-216), which recovers with ECDSA and requires signer == SIGNER, an address constant in code (line 44, embedded
+    in the runtime code); no function replaces it. The signer 0x8983B079 has no code and nonce 0; 111 of 1,000 tokens
+    are minted and both start times are past; no ERC-1271 path. Refuter agreed; card check accepted.'
+- who: "reader-129"
   date: 2026-12-16
   by: ai-assisted
   verdict: confirmed

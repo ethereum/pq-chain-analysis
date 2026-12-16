@@ -246,7 +246,22 @@ sources:
   rating: LOW
   pattern: PQ-17
 reviews:
-- who: "skylenet:T-01a27b38-4910-70d0-b5e6-5c055c5838f0, DeepSeek"
+- who: r-8a2300b0, the row's refuter
+  date: 2026-12-16
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection
+- who: reader-129, the reader who settled the row
+  date: 2026-12-16
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 'kept: RandyTheRugger 0x8a2300b0: randyMint (RandyTheRugger.sol line 1757) requires requiresWhitelist (lines
+    583-601), which recovers with ECDSA (line 599) and requires the recovered address to equal the stored whitelistSigningKey
+    (line 600); setWhitelistSigningAddress (lines 579-580) is onlyOwner and the owner 0x2621fea5 is a codeless EOA
+    (nonce 50). The stored key 0x57e288f3 has no code; four tokens exist and none is paused; no ERC-1271 path. PQ-17
+    INFORMATIONAL migration notice (candidate, source). Refuter agreed; card check accepted.'
+- who: "reader-129"
   date: 2026-12-16
   by: ai-assisted
   verdict: confirmed
