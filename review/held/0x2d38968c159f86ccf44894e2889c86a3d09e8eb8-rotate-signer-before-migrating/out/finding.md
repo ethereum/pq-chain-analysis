@@ -193,7 +193,13 @@ sources:
   verdict: reported
   rating: LOW
   pattern: PQ-17
-reviews: []
+reviews:
+- who: "skylenet:T-01a27e06-78af-7382-93cd-ed68ef9b4e08, Claude"
+  date: 2026-12-16
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim holds: SECTokenClaim.sol 73-74 recovers and matches the stored signer; setSigner is owner-only and owner, signer and claimsOpen are read at the block."
+  claims: "32fd1f86fd4980274c7ab184d81d6b1f961e39d8e29d706eeeed06be6d428348"
 related: []
 ---
 

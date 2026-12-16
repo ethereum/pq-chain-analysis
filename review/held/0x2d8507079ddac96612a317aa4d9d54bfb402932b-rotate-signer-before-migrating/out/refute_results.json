@@ -1,0 +1,86 @@
+[
+ {
+  "id": "src-recover",
+  "says": "claim recovers the signer with OpenZeppelin ECDSA",
+  "status": "ok",
+  "found": "src/ETHClaim.sol lines 51-51: address signer = ECDSA.recover(hash, signature);"
+ },
+ {
+  "id": "src-cmp",
+  "says": "the signer must be the stored oracle",
+  "status": "ok",
+  "found": "src/ETHClaim.sol lines 52-52: if (signer != oracle) revert InvalidSignature();"
+ },
+ {
+  "id": "src-pay",
+  "says": "a valid claim pays the recipient",
+  "status": "ok",
+  "found": "src/ETHClaim.sol lines 58-58: vultToken.safeTransfer(recipient, amount);"
+ },
+ {
+  "id": "src-setoracle",
+  "says": "the owner replaces the oracle",
+  "status": "ok",
+  "found": "src/ETHClaim.sol lines 34-37: function setOracle(address _oracle) external onlyOwner { if (_oracle == address(0)) revert ZeroAddress(); oracle = _orac"
+ },
+ {
+  "id": "src-recover20",
+  "says": "recoverERC20 pays only the owner",
+  "status": "ok",
+  "found": "src/ETHClaim.sol lines 68-70: function recoverERC20(address token, uint256 amount) external onlyOwner { IERC20(token).safeTransfer(owner(), amount); }"
+ },
+ {
+  "id": "no-1271",
+  "says": "no ERC-1271 call in the runtime code",
+  "status": "ok",
+  "found": "absent in 6,476 bytes"
+ },
+ {
+  "id": "claim-sel",
+  "says": "the claim function runs at this address",
+  "status": "ok",
+  "found": "0x7337f10c present"
+ },
+ {
+  "id": "oracle",
+  "says": "the stored oracle key",
+  "status": "ok",
+  "found": "0xe3f0322f0ae9c1a8a23007a7b702947460ad382d"
+ },
+ {
+  "id": "oracle-code",
+  "says": "the oracle account has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "owner",
+  "says": "the owner",
+  "status": "ok",
+  "found": "0xb590964de90e21279cd4638088efbbaa8cdaa56f"
+ },
+ {
+  "id": "owner-code",
+  "says": "the owner is an account without code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "owner-nonce",
+  "says": "the owner key has sent 22 transactions",
+  "status": "ok",
+  "found": "22"
+ },
+ {
+  "id": "tok-name",
+  "says": "the payout token is MockTEST",
+  "status": "ok",
+  "found": "MockTEST"
+ },
+ {
+  "id": "bal",
+  "says": "the contract holds 99,999,827 MockTEST",
+  "status": "ok",
+  "found": "99999827000000000000000000"
+ }
+]

@@ -218,7 +218,13 @@ sources:
   verdict: reported
   rating: LOW
   pattern: PQ-17
-reviews: []
+reviews:
+- who: "skylenet:T-01a27e06-78af-7382-93cd-ed68ef9b4e08, Claude"
+  date: 2026-12-16
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim holds: Minter.sol 248-250 recovers the voucher signer and checks SIGNER_ROLE; addSigner and the live admin are read at the block; stage is CLOSED."
+  claims: "179a993c8b4c8f84a1a857f5830299426f3f46805850cf57780f91a613fc5e80"
 related: []
 ---
 

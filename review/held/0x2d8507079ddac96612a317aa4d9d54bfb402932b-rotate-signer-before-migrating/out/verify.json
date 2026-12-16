@@ -1,0 +1,9 @@
+{
+ "verdict": "accept",
+ "class": "",
+ "reason": "Every claim holds: ETHClaim.sol 51-52 recover and match the stored oracle; setOracle and recoverERC20 are owner-only with a live owner; 99,999,827 MockTEST held.",
+ "notes": [],
+ "claims": "24b868c2df268c29b23c6ef468a014eaa65f317e41d866a63a64e7bbea8cd9ab",
+ "model": "another model, from --prepare",
+ "at": "2026-12-16T09:00:58Z"
+}

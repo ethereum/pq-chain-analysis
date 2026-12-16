@@ -1,128 +1,56 @@
 [
  {
-  "id": "code",
-  "says": "the address holds the 23,729-byte AvsGovernance code",
+  "id": "signer-word",
+  "says": "the word holding isAllowlisted and allowlistSigner is zero",
   "status": "ok",
-  "found": "contract, 23,729 bytes"
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
  },
  {
-  "id": "init-slot",
-  "says": "OpenZeppelin 5 Initializable slot is zero: never initialized",
+  "id": "allowlisted-false",
+  "says": "the allowlist check is off, so no signature is recovered",
+  "status": "ok",
+  "found": "False"
+ },
+ {
+  "id": "init-zero",
+  "says": "the address was never initialized",
   "status": "ok",
   "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
  },
  {
   "id": "impl-slot",
-  "says": "EIP-1967 implementation slot is zero: not a proxy",
+  "says": "the address is not an EIP-1967 proxy",
   "status": "ok",
   "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
  },
  {
-  "id": "signer-slot",
-  "says": "the isAllowlisted and allowlistSigner storage word is zero",
+  "id": "ext-addr",
+  "says": "the fallback delegate-calls this extension",
   "status": "ok",
-  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+  "found": "0xc434be4ef6763ac4678606c120e7610122297690"
  },
  {
-  "id": "limit",
-  "says": "operator limit is 0, not the 100 initialize sets",
+  "id": "set-allowlisted-reverts",
+  "says": "an outside caller cannot turn the allowlist on",
   "status": "ok",
-  "found": "0"
+  "found": "reverted (eth_call: {'data': '0xe2517d3f00000000000000000000000000000000000000000000000000)"
  },
  {
-  "id": "name",
-  "says": "avsName is empty, so initialize never set it",
+  "id": "set-signer-reverts",
+  "says": "an outside caller cannot set an allowlist signer",
   "status": "ok",
-  "found": ""
+  "found": "reverted (eth_call: {'data': '0xe2517d3f00000000000000000000000000000000000000000000000000)"
  },
  {
-  "id": "treasury",
-  "says": "avsTreasury is the zero address",
-  "status": "ok",
-  "found": "0x0000000000000000000000000000000000000000"
- },
- {
-  "id": "handler",
-  "says": "the message handler is the zero address",
-  "status": "ok",
-  "found": "0x0000000000000000000000000000000000000000"
- },
- {
-  "id": "active",
-  "says": "no active operators at the block",
-  "status": "ok",
-  "found": "0"
- },
- {
-  "id": "allowlisted",
-  "says": "isAllowlisted is false, so _verifyAuthToken skips the signature check",
+  "id": "no-admin",
+  "says": "no default admin role for an outside account",
   "status": "ok",
   "found": "False"
  },
  {
   "id": "eth",
-  "says": "the address holds no ETH at the block",
+  "says": "the address holds no ETH",
   "status": "ok",
   "found": "0"
- },
- {
-  "id": "init-open",
-  "says": "initialize succeeds from an arbitrary caller at the block",
-  "status": "ok",
-  "found": "0x"
- },
- {
-  "id": "setter-revert",
-  "says": "setAllowlistSigner reverts AccessControlUnauthorizedAccount for an outsider",
-  "status": "ok",
-  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted', 'data': '0xe2517d3f000000000000000000000000000000000000000000000000000000000000beefd8a8b5c700000000000000)"
- },
- {
-  "id": "allowlist-revert",
-  "says": "setIsAllowlisted reverts AccessControlUnauthorizedAccount for an outsider",
-  "status": "ok",
-  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted', 'data': '0xe2517d3f000000000000000000000000000000000000000000000000000000000000beeff168802600000000000000)"
- },
- {
-  "id": "ext-target",
-  "says": "the fallback delegate-call target is the extension implementation",
-  "status": "ok",
-  "found": "0xc434be4ef6763ac4678606c120e7610122297690"
- },
- {
-  "id": "ext-code",
-  "says": "the delegate-call target holds 6,879 bytes of code",
-  "status": "ok",
-  "found": "contract, 6,879 bytes"
- },
- {
-  "id": "ext-no-ecdsa",
-  "says": "the extension code lacks the OZ ECDSA lower-half constant",
-  "status": "ok",
-  "found": "absent in 6,879 bytes"
- },
- {
-  "id": "src-init",
-  "says": "initialize is public and guarded by the initializer modifier",
-  "status": "ok",
-  "found": "lib/contracts/src/NetworkManagement/L1/AvsGovernance.sol lines 82-84: function initialize(InitializationParams calldata _initializationParams) public virtual initializer { _initialize(_initi"
- },
- {
-  "id": "src-signer",
-  "says": "initialize sets the stored allowlist signer",
-  "status": "ok",
-  "found": "lib/contracts/src/NetworkManagement/L1/AvsGovernance.sol lines 110-110: _sd.allowlistSigner = _initializationParams.allowlistSigner;"
- },
- {
-  "id": "src-verify",
-  "says": "the signature check runs only inside the isAllowlisted branch",
-  "status": "ok",
-  "found": "lib/contracts/src/NetworkManagement/L1/AvsGovernance.sol lines 541-548: function _verifyAuthToken(AvsGovernanceStorageData storage _sd, bytes calldata _authToken) internal view { if (_sd.isAll"
- },
- {
-  "id": "src-recover",
-  "says": "the auth token signer is recovered with ECDSA",
-  "status": "ok",
-  "found": "lib/contracts/src/NetworkManagement/Common/SignedAuthTokenLibrary.sol lines 36-36: return hash.toEthSignedMessageHash().recover(token);"
  }
 ]

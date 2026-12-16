@@ -1,0 +1,60 @@
+{
+ "cold_read": {
+  "what_is_wrong": "Minting needs an ECDSA signature from one stored signer key; if that key's account takes real code, no signature verifies and minting stops.",
+  "how_bad": "INFORMATIONAL notice: it breaks only if the signer migrates its own account to code, and the owner can replace the signer first.",
+  "whose_money": "None held: the address holds $0. At stake is the sale's ability to mint (operator's revenue).",
+  "what_can_the_team_do": "The owner calls updateAuthorizedSigner with a new key before the signer's account takes code."
+ },
+ "parts": [
+  {"part": "what-1", "holds": true, "why": "mint (lines 2233-2279) is the only caller of _safeMint/_mint; it reverts unless ECDSA.recover over (this, tokenId) equals authorizedSigner (2244, 2356-2358); maxSupply is 21 on chain", "checks": ["sig-guard", "supply-guard", "max21"]},
+  {"part": "what-2", "holds": true, "why": "OZ v5 ECDSA.tryRecover calls ecrecover and returns InvalidSignature on address(0), and recover reverts; there is no ERC-1271 or code-size branch; a 7702-delegated signer still recovers", "checks": ["ecrec", "no-1271"]},
+  {"part": "what-3", "holds": true, "why": "Every guard of mint read at the block: paused false, mintCount 0 of 21, price 0.223 ETH for every level, membership contract live and answering getHighestMembershipLevel (0 or 1, both <= 3)", "checks": ["paused", "count", "price0", "price3", "member-code", "member-call", "member-call-owner"]},
+  {"part": "evidence-1", "holds": true, "why": "Lines 2244 and 2356-2358", "checks": ["sig-guard"]},
+  {"part": "evidence-2", "holds": true, "why": "updateAuthorizedSigner is onlyOwner and sets authorizedSigner; owner is a codeless account with nonce 14 (it has sent transactions), no pending owner transfer", "checks": ["owner", "owner-eoa", "owner-live", "pending"]},
+  {"part": "title", "holds": true, "why": "Matches the mechanism: signer moving to code stops minting", "checks": ["sig-guard", "ecrec"]},
+  {"part": "justification", "holds": true, "why": "Nothing breaks unless the signer migrates; the live owner can rotate", "checks": ["owner-live", "signer-eoa"]},
+  {"part": "severity", "holds": true, "why": "PQ-17 notice, INFORMATIONAL; no fixed gas on the ecrecover call, so nothing breaks by itself", "checks": ["ecrec"]},
+  {"part": "pattern", "holds": true, "why": "One stored key a function replaces: PQ-17", "checks": ["signer"]},
+  {"part": "action", "holds": true, "why": "updateAuthorizedSigner exists and the owner is live", "checks": ["owner-live"]},
+  {"part": "whose", "holds": true, "why": "Address holds nothing (value 0), so whose may stay empty; the card claims no owner of funds", "checks": []}
+ ],
+ "attempts": {
+  "erc1271": {"result": "tried-holds", "note": "isValidSignature selector absent from the runtime code; the only check is ECDSA.recover == authorizedSigner", "checks": ["no-1271"]},
+  "unused-implementation": {"result": "does-not-apply", "note": "not a proxy target or clone (no implementation in the dossier); the address has its own initialized state (signer, owner, prices)"},
+  "key-state": {"result": "tried-holds", "note": "authorizedSigner is 0x49f2...8ac1, set, without code; it is the variable compared at line 2358", "checks": ["signer", "signer-eoa"]},
+  "setter": {"result": "tried-holds", "note": "updateAuthorizedSigner (onlyOwner) writes authorizedSigner; owner is a codeless account with nonce 14, pendingOwner zero", "checks": ["owner", "owner-eoa", "owner-live", "pending"]},
+  "path-closed": {"result": "tried-holds", "note": "paused false, 0 of 21 minted, price set, membership contract answers; the path is open", "checks": ["paused", "count", "max21", "price0", "member-call"]},
+  "direct-path": {"result": "tried-holds", "note": "_safeMint is called only at line 2278 inside mint, after the signature check at 2244; no other mint function in NFiniTi721", "checks": ["sig-guard", "only-mint"]},
+  "rechecked-later": {"result": "does-not-apply", "note": "a signature is used once at mint by the minter; nobody relies on a held signature checked later against the signer"},
+  "taken-back": {"result": "does-not-apply", "note": "not a rated PQ-15 finding"},
+  "wrong-code": {"result": "tried-holds", "note": "verified source for this address, name NFiniTi721; the ECDSA library is inlined in the same file", "checks": ["sig-guard"]},
+  "value-whose": {"result": "tried-holds", "note": "the card shows $0 for this address only; ETH balance 0", "checks": ["eth0"]},
+  "children": {"result": "does-not-apply", "note": "the signature is checked here; the membership contract only supplies the price level"},
+  "gas": {"result": "does-not-apply", "note": "not a gas finding; ecrecover is called with all gas through Solidity's builtin"},
+  "breaks-by-itself": {"result": "tried-holds", "note": "the signer has no code, ecrecover has no fixed gas, so EIP-8151 alone changes nothing here", "checks": ["signer-eoa", "ecrec"]}
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {"id": "sig-guard", "source": "0x2da7cab8a268613b3ee133dbba907ce62ae01630", "file": "NFiniTi721.sol", "line": 2244, "has": "if (!_isValidSignature(tokenId_, signature_)) {", "says": "mint reverts unless the signature is valid"},
+  {"id": "only-mint", "source": "0x2da7cab8a268613b3ee133dbba907ce62ae01630", "file": "NFiniTi721.sol", "line": 2278, "has": "_safeMint(msg.sender, tokenId_);", "says": "the one mint call, inside mint after the signature check"},
+  {"id": "supply-guard", "source": "0x2da7cab8a268613b3ee133dbba907ce62ae01630", "file": "NFiniTi721.sol", "line": 2267, "has": "if (mintCount >= maxSupply) {", "says": "supply cap on mint"},
+  {"id": "ecrec", "source": "0x2da7cab8a268613b3ee133dbba907ce62ae01630", "file": "NFiniTi721.sol", "line": 2050, "has": "address signer = ecrecover(hash, v, r, s);", "says": "the ECDSA library calls the precompile"},
+  {"id": "no-1271", "bytecode": "0x2da7cab8a268613b3ee133dbba907ce62ae01630", "has": "1626ba7e", "absent": true, "says": "no ERC-1271 call selector in the code"},
+  {"id": "signer", "call": "0x2da7cab8a268613b3ee133dbba907ce62ae01630", "fn": "authorizedSigner()(address)", "is": "0x49f2b1332464189dbfc1e0655b0969e334418ac1", "says": "the stored signer"},
+  {"id": "signer-eoa", "code": "0x49f2b1332464189dbfc1e0655b0969e334418ac1", "is": "empty", "says": "the signer has no code"},
+  {"id": "owner", "call": "0x2da7cab8a268613b3ee133dbba907ce62ae01630", "fn": "owner()(address)", "is": "0xdd8d662e9b077d1fc9fa009c0ffab5d695d00db0", "says": "the owner"},
+  {"id": "owner-eoa", "code": "0xdd8d662e9b077d1fc9fa009c0ffab5d695d00db0", "is": "empty", "says": "the owner is a plain account"},
+  {"id": "owner-live", "nonce": "0xdd8d662e9b077d1fc9fa009c0ffab5d695d00db0", "min": 1, "says": "the owner has sent transactions"},
+  {"id": "pending", "call": "0x2da7cab8a268613b3ee133dbba907ce62ae01630", "fn": "pendingOwner()(address)", "is": "0x0000000000000000000000000000000000000000", "says": "no ownership transfer pending"},
+  {"id": "paused", "call": "0x2da7cab8a268613b3ee133dbba907ce62ae01630", "fn": "paused()(bool)", "is": false, "says": "not paused"},
+  {"id": "count", "call": "0x2da7cab8a268613b3ee133dbba907ce62ae01630", "fn": "mintCount()(uint256)", "is": 0, "says": "nothing minted"},
+  {"id": "max21", "call": "0x2da7cab8a268613b3ee133dbba907ce62ae01630", "fn": "maxSupply()(uint256)", "is": 21, "says": "21-piece cap"},
+  {"id": "price0", "call": "0x2da7cab8a268613b3ee133dbba907ce62ae01630", "fn": "priceFoLevel(uint256)(uint256)", "args": [0], "is": 223000000000000000, "says": "price for non-members is set"},
+  {"id": "price3", "call": "0x2da7cab8a268613b3ee133dbba907ce62ae01630", "fn": "priceFoLevel(uint256)(uint256)", "args": [3], "is": 223000000000000000, "says": "price for top level is set"},
+  {"id": "member-code", "code": "0x0aba46ca3c9f3c1b402c1d7a0594d826d9967983", "is": "contract", "says": "the membership contract mint calls has code"},
+  {"id": "member-call", "call": "0x0aba46ca3c9f3c1b402c1d7a0594d826d9967983", "fn": "getHighestMembershipLevel(address)(uint256)", "args": ["0x000000000000000000000000000000000000dEaD"], "is": 0, "says": "the membership lookup answers for a non-member"},
+  {"id": "member-call-owner", "call": "0x0aba46ca3c9f3c1b402c1d7a0594d826d9967983", "fn": "getHighestMembershipLevel(address)(uint256)", "args": ["0xdd8d662e9b077d1fc9fa009c0ffab5d695d00db0"], "is": 1, "says": "the membership lookup answers a level within 0-3"},
+  {"id": "eth0", "call": "0xcA11bde05977b3631167028862bE2a173976CA11", "fn": "getEthBalance(address)(uint256)", "args": ["0x2da7cab8a268613b3ee133dbba907ce62ae01630"], "is": 0, "says": "the address holds no ETH"}
+ ]
+}

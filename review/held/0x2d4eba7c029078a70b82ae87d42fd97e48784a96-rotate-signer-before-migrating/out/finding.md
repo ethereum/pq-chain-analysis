@@ -264,7 +264,13 @@ sources:
   verdict: reported
   rating: LOW
   pattern: PQ-17
-reviews: []
+reviews:
+- who: "skylenet:T-01a27e06-78af-7382-93cd-ed68ef9b4e08, Claude"
+  date: 2026-12-16
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim holds: lines 705-707 match the recovered signer to _signer, written only in the constructor (slot 7 read); presale is off and the live owner can switch it."
+  claims: "1b224ad56cb4eefd97aaab70e295662739471762ec1845f2946ce1305b7c0313"
 related: []
 ---
 

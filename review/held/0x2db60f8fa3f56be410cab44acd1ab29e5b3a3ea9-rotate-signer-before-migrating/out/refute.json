@@ -1,0 +1,28 @@
+{
+ "cold_read": {"what_is_wrong": "A removal has no card; step 1 skipped", "how_bad": "A removal has no card; step 1 skipped", "whose_money": "A removal has no card; step 1 skipped", "what_can_the_team_do": "A removal has no card; step 1 skipped"},
+ "parts": [
+  {"part": "disproof", "holds": true, "why": "IntegrationVault.sol 151-178 (implementation behind this EIP-1167 clone): extcodesize(strategy) > 0 sends the full _hash and _signature to the strategy's ERC-1271 (or returns 0xffffffff); an EIP-7702 delegated account has 23 bytes of code, so it also takes that branch. ecrecover (CommonLibrary 156, builtin, no fixed gas) runs only for a strategy with no code, which EIP-8151 does not change. rg over all sources finds no other ecrecover/recoverSigner use and no functionDelegateCall; at the block the strategy lacks permission 6 and isValidSignature returns 0xffffffff.", "checks": ["sizebranch", "recover", "builtin", "ivs"]}
+ ],
+ "attempts": {
+  "recoveries-seen": {"result": "tried-holds", "note": "The dossier's scan is empty (no traces, no replays, no recoveries listed). At the block isValidSignature returns 0xffffffff before any recovery because the approved strategy lacks the trusted-strategy permission.", "checks": ["noperm", "ivs"]},
+  "unnamed-call": {"result": "tried-holds", "note": "The clone's only delegatecall goes to the fixed implementation 0x9119...436d. In the implementation source the only ecrecover is CommonLibrary.recoverSigner, used once (IntegrationVault 174); Address.functionDelegateCall is never called by any contract file; externalCall is a validator-gated plain call, not a recovery.", "checks": ["clonetarget", "recover", "builtin"]},
+  "other-contract": {"result": "tried-holds", "note": "dossier dependents is empty. The only outside check is the strategy's own ERC-1271, reached only when the strategy has code; the vault does not ask any contract to recover a key on its behalf.", "checks": ["sizebranch"]},
+  "proxies": {"result": "tried-holds", "note": "The dossier's scan.implementation_of is empty (scan is {}). This address is itself an EIP-1167 clone of the implementation, and the logic that decides the disproof is the same for every clone: recovery only for codeless strategies.", "checks": ["clonetarget", "sizebranch"]},
+  "disproof-read": {"result": "tried-holds", "note": "Re-read at block 26438999: vaultGovernance, nft 324, getApproved(324) = 0xb609...6579 with 2,124 bytes of code, hasPermission(...,6) false, isValidSignature returns 0xffffffff. Source lines match what the author says.", "checks": ["gov", "nft", "approved", "strategycode", "noperm", "ivs"]},
+  "reopened": {"result": "tried-holds", "note": "Protocol governance can grant permission 6 and the NFT owner can approve another strategy, including an EOA. That reopens only the codeless branch: if that EOA later gets real code or a 7702 delegation, extcodesize > 0 routes it to ERC-1271 with the full signature, so EIP-8151 never makes a recovery fail here.", "checks": ["sizebranch", "recover"]}
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {"id": "sizebranch", "source": "0x911938dac57d0c0f91aececf4bd534bdc7ba436d", "file": "contracts/vaults/IntegrationVault.sol", "lines": [163, 173], "has": "return IERC1271(strategy).isValidSignature(_hash, _signature);", "says": "a strategy with code is asked through ERC-1271 with the full signature"},
+  {"id": "recover", "source": "0x911938dac57d0c0f91aececf4bd534bdc7ba436d", "file": "contracts/vaults/IntegrationVault.sol", "lines": [174, 176], "has": "if (CommonLibrary.recoverSigner(_hash, _signature) == strategy) {", "says": "recovery runs only after the code-size branch"},
+  {"id": "builtin", "source": "0x911938dac57d0c0f91aececf4bd534bdc7ba436d", "file": "contracts/libraries/CommonLibrary.sol", "line": 156, "has": "return ecrecover(_ethSignedMessageHash, v, r, s);", "says": "the recovery is the Solidity builtin with no fixed gas"},
+  {"id": "clonetarget", "bytecode": "0x2db60f8fa3f56be410cab44acd1ab29e5b3a3ea9", "has": "73911938dac57d0c0f91aececf4bd534bdc7ba436d5af4", "says": "the clone delegatecalls the fixed implementation 0x9119...436d"},
+  {"id": "gov", "call": "0x2db60f8fa3f56be410cab44acd1ab29e5b3a3ea9", "fn": "vaultGovernance()(address)", "is": "0x0810b657477D1577D7F7070481A4ef67569b8Cb6", "says": "this clone's vault governance"},
+  {"id": "nft", "call": "0x2db60f8fa3f56be410cab44acd1ab29e5b3a3ea9", "fn": "nft()(uint256)", "is": "324", "says": "this clone is vault NFT 324"},
+  {"id": "approved", "call": "0xfd23f971696576331fcf96f80a20b4d3b31ca5b2", "fn": "getApproved(uint256)(address)", "args": ["324"], "is": "0xb609e3d1bE7bD6ee25853AaF8B4e3974d76B6579", "says": "the approved strategy for NFT 324"},
+  {"id": "strategycode", "code": "0xb609e3d1be7bd6ee25853aaf8b4e3974d76b6579", "is": "contract", "says": "the strategy has code"},
+  {"id": "noperm", "call": "0xdc9c17662133fb865e7ba3198b67c53a617b2153", "fn": "hasPermission(address,uint8)(bool)", "args": ["0xb609e3d1bE7bD6ee25853AaF8B4e3974d76B6579", "6"], "is": "false", "says": "the strategy lacks the trusted-strategy permission"},
+  {"id": "ivs", "call": "0x2db60f8fa3f56be410cab44acd1ab29e5b3a3ea9", "fn": "isValidSignature(bytes32,bytes)(bytes4)", "args": ["0x0000000000000000000000000000000000000000000000000000000000000001", "0x111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111b"], "is": "0xffffffff", "says": "the vault rejects a signature at the block"}
+ ]
+}
