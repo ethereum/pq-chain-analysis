@@ -283,7 +283,7 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Card is clear, complete and factually correct."
   claims: "501cbb59a2dc9845c88af272cd682e326de9f1a38950df26bc11809a32d75d0c"
-related: []
+related: [memepegtoken-81609b40-signed-shortcut-lost]
 ---
 
 ## What happens
