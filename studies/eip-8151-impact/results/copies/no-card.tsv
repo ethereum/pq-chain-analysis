@@ -2,6 +2,27 @@ family	address	why
 04cf3c8fd6db8947cf769ef8d03763ac	0x0bea12e1ad35505dc1e23127653805c7aab197bf	the study lists it as a copy (direct, flagged_addresses) but its parent card's address runs the code through a proxy or delegate, which tools/copies.py cannot read (it reads own code and EIP-1167 targets); a hand reading
 04cf3c8fd6db8947cf769ef8d03763ac	0x2579358bb6f2339b2b059f0e7a501831828b0a3f	the study lists it as a copy (constant delegate, flagged_addresses) but its parent card's address runs the code through a proxy or delegate, which tools/copies.py cannot read (it reads own code and EIP-1167 targets); a hand reading
 0675208310e19f313b26dd32db48d319	0x95dd2d11d85ebe7fcfad4f06d1cd45220ab2c48d	check cbtx gives FAIL: block 8,595,652, to 0x442c5fda097715dd2dd3a026157dbc76 here, and the card's what rest on it
+0x14044459af17bc4f0f5aa2f658cb692add77d1302c29fe2aebab005eea9d1162	0x042f85f45fabec4325ead97ea803874db363c7d5	check supply gives FAIL: 16059652060179835778580750 here, and the card's what rest on it
+0x14044459af17bc4f0f5aa2f658cb692add77d1302c29fe2aebab005eea9d1162	0x11457ef2b71087d18651106f23ed59dd8ec0da6c	check supply gives FAIL: 14213463657931536764587 here, and the card's what rest on it
+0x14044459af17bc4f0f5aa2f658cb692add77d1302c29fe2aebab005eea9d1162	0x1f6de4610517936610b0fb6cdc3497a7b06de970	check supply gives FAIL: 17255787064975799587837513 here, and the card's what rest on it
+0x14044459af17bc4f0f5aa2f658cb692add77d1302c29fe2aebab005eea9d1162	0x25631c514960d057d90b0dd03484fc7f0f586cf4	check supply gives FAIL: 44721359549995793928 here, and the card's what rest on it
+0x14044459af17bc4f0f5aa2f658cb692add77d1302c29fe2aebab005eea9d1162	0x35e9c7f45b9cbafa6c294bfcc591aab39cbfa44c	check supply gives FAIL: 14089102612874245906323 here, and the card's what rest on it
+0x14044459af17bc4f0f5aa2f658cb692add77d1302c29fe2aebab005eea9d1162	0x393dd698643f9c04ec6833f906ea82aa07381ff7	check supply gives FAIL: 1000 here, and the card's what rest on it
+0x14044459af17bc4f0f5aa2f658cb692add77d1302c29fe2aebab005eea9d1162	0x50192555ae00e598dcdbd0fc6a041bc695ac5783	check supply gives FAIL: 1000 here, and the card's what rest on it
+0x14044459af17bc4f0f5aa2f658cb692add77d1302c29fe2aebab005eea9d1162	0x570eb9e14e7c3c46827e9c1381baa95dfb821dc9	check supply gives FAIL: 15166571112756593092058 here, and the card's what rest on it
+0x14044459af17bc4f0f5aa2f658cb692add77d1302c29fe2aebab005eea9d1162	0x66ca6dc6c39b5d3324d041080dbc03154272bd49	check supply gives FAIL: 1000 here, and the card's what rest on it
+0x14044459af17bc4f0f5aa2f658cb692add77d1302c29fe2aebab005eea9d1162	0x6d80439437bd0961cbd4fc542d306a802c149c18	check supply gives FAIL: 774596669241483377 here, and the card's what rest on it
+0x14044459af17bc4f0f5aa2f658cb692add77d1302c29fe2aebab005eea9d1162	0x79bcd8d7003ca27bc4d53d07d3df3847336ee670	check supply gives FAIL: 16626636867186378 here, and the card's what rest on it
+0x14044459af17bc4f0f5aa2f658cb692add77d1302c29fe2aebab005eea9d1162	0xa03cb09fcc0260e82578f344e89201f372046034	check supply gives FAIL: 1000 here, and the card's what rest on it
+0x14044459af17bc4f0f5aa2f658cb692add77d1302c29fe2aebab005eea9d1162	0xa36af59353067a60f76f301611dd21b9f135c551	check supply gives FAIL: 14089102612874245885497 here, and the card's what rest on it
+0x14044459af17bc4f0f5aa2f658cb692add77d1302c29fe2aebab005eea9d1162	0xa47b332014b332194616057f0fd82cf1152c74e1	check supply gives FAIL: 14089102612874245885497 here, and the card's what rest on it
+0x14044459af17bc4f0f5aa2f658cb692add77d1302c29fe2aebab005eea9d1162	0xb2924b0a238976d231c361a64a885e61b1006d15	check supply gives FAIL: 107124903783350482 here, and the card's what rest on it
+0x14044459af17bc4f0f5aa2f658cb692add77d1302c29fe2aebab005eea9d1162	0xbab51f7eca2c374a8eb9a577936174d2a36de188	check supply gives FAIL: 15923309814925505587563396 here, and the card's what rest on it
+0x14044459af17bc4f0f5aa2f658cb692add77d1302c29fe2aebab005eea9d1162	0xd1b50f2dcaba4f76d44cc1482ea2d33b6c65cfc1	check supply gives FAIL: 16864814586483430469462809 here, and the card's what rest on it
+0x14044459af17bc4f0f5aa2f658cb692add77d1302c29fe2aebab005eea9d1162	0xe2c6040d3d18c38fc99746e49310ae88ec4f5d51	check supply gives FAIL: 16264258873584028555157345 here, and the card's what rest on it
+0x14044459af17bc4f0f5aa2f658cb692add77d1302c29fe2aebab005eea9d1162	0xe5843f99fc7598290eff65e8ae431932e731e23a	check supply gives FAIL: 19076923659781353304617060 here, and the card's what rest on it
+0x14044459af17bc4f0f5aa2f658cb692add77d1302c29fe2aebab005eea9d1162	0xee9d02cb7b1e983fe56d94bfe115879c0c50f40c	check supply gives FAIL: 14089102612874245889927 here, and the card's what rest on it
+0x14044459af17bc4f0f5aa2f658cb692add77d1302c29fe2aebab005eea9d1162	0xeed7ca84ffc64c4fd863cce5e58eceeb54ac9c83	check supply gives FAIL: 100000000000000 here, and the card's what rest on it
 1aad1a8a5155e2016b363631b90865e6	0xf4061630645f15bd1122614bcd71403c1f53a10f	check ntok gives FAIL: 0x0000000000000000000000000000000000000000000000000000 here, and the card's what rest on it
 1ab8a524d80fff349ff9eb286a2362cb	0x0f09c13aa657af7a9f2374380b8dc56bf791e2b7	admin None, the card '0x0bbab60c495413c870f8cabf09436bee9fe3542f'
 1b2c32515b31c3ed06bd9188714e765e	0x00f9e356469f5d4f1cf01ad792bf61727fd76c9e	check ncos gives FAIL: 0x0000000000000000000000000000000000000000000000000000 here, and the card's what rest on it
