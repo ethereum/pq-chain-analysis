@@ -1,8 +1,8 @@
 ---
-id: kernel-a3f0503f-ecdsa-validator
+id: kernel-b8131309-ecdsa-validator
 format: 2
 title: Kernel account still trusts an ECDSA owner key as root validator
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: The account's root validator checks one ECDSA owner key; the owner must switch to a post-quantum validator.
 category: quantum-exposure
@@ -11,19 +11,19 @@ study:
 as_of: 2026-12-10
 block: 26600000
 contract:
-  address: "0xa3f0503f414c86c4149eae38125636baaa680aba"
+  address: "0xb8131309c6d3be1050e908b76ec123671da943b6"
   name: "Kernel"
   project:
   label:
   code: verified
-  code_url: https://sourcify.dev/#/lookup/0xbac849bb641841b44e965fb01a4bf5f074f84b4d
-  proxy_of: "0xbac849bb641841b44e965fb01a4bf5f074f84b4d"
+  code_url: https://sourcify.dev/#/lookup/0xd830d15d3dc0c269f3dbaa0f3e8626d33cfdabe1
+  proxy_of: "0xd830d15d3dc0c269f3dbaa0f3e8626d33cfdabe1"
   copies: 1
   family:
   upgradeable: "yes"
   admin:
 value:
-  usd: 58314
+  usd: 88071
   whose: users
   basis: held
 activity:
@@ -34,7 +34,7 @@ action: Install a post-quantum validator, change the account's root validator to
 evidence_level: source
 checks:
 - id: root
-  call: '0xa3f0503f414c86c4149eae38125636baaa680aba'
+  call: '0xb8131309c6d3be1050e908b76ec123671da943b6'
   fn: rootValidator()(bytes21)
   is: '0x01845adb2c711129d4f3966735ed98a9f09fc4ce57'
   says: the account's root validator is the ECDSA validator module
@@ -43,7 +43,7 @@ checks:
   - justification
   - what
 - id: installed
-  call: '0xa3f0503f414c86c4149eae38125636baaa680aba'
+  call: '0xb8131309c6d3be1050e908b76ec123671da943b6'
   fn: isModuleInstalled(uint256,address,bytes)(bool)
   args:
   - 1
@@ -55,7 +55,7 @@ checks:
   - evidence-1
   - what
 - id: passkey
-  call: '0xa3f0503f414c86c4149eae38125636baaa680aba'
+  call: '0xb8131309c6d3be1050e908b76ec123671da943b6'
   fn: isModuleInstalled(uint256,address,bytes)(bool)
   args:
   - 1
@@ -69,21 +69,21 @@ checks:
   call: '0x845adb2c711129d4f3966735ed98a9f09fc4ce57'
   fn: ecdsaValidatorStorage(address)(address)
   args:
-  - '0xa3f0503f414c86c4149eae38125636baaa680aba'
-  is: '0x55b86321559451916575675a8a2e3985ff408b2e'
+  - '0xb8131309c6d3be1050e908b76ec123671da943b6'
+  is: '0x8ded7a43ef203501d752f7376d7e58ff501a2c9e'
   says: the module stores this owner for the account
   for:
   - evidence-2
   - whose
 - id: owner-code
-  code: '0x55b86321559451916575675a8a2e3985ff408b2e'
+  code: '0x8ded7a43ef203501d752f7376d7e58ff501a2c9e'
   is: empty
   says: the owner has no code
   for:
   - evidence-2
   - notes
 - id: owner-nonce
-  nonce: '0x55b86321559451916575675a8a2e3985ff408b2e'
+  nonce: '0x8ded7a43ef203501d752f7376d7e58ff501a2c9e'
   min: 1
   says: the owner has sent transactions, so its public key is on chain
   for:
@@ -135,27 +135,27 @@ checks:
   for:
   - action
 - id: change-root
-  source: '0xbac849bb641841b44e965fb01a4bf5f074f84b4d'
+  source: '0xd830d15d3dc0c269f3dbaa0f3e8626d33cfdabe1'
   file: src/Kernel.sol
-  line: 124
+  line: 125
   has: function changeRootValidator(
   says: the Kernel implementation has changeRootValidator
   for:
   - action
   - justification
 - id: upgrade
-  source: '0xbac849bb641841b44e965fb01a4bf5f074f84b4d'
+  source: '0xd830d15d3dc0c269f3dbaa0f3e8626d33cfdabe1'
   file: src/Kernel.sol
-  line: 146
+  line: 147
   has: function upgradeTo(address _newImplementation) external payable onlyEntryPointOrSelfOrRoot {
   says: the account or its root validator can upgrade the implementation
   for:
   - notes
   - justification
 - id: root-guard
-  source: '0xbac849bb641841b44e965fb01a4bf5f074f84b4d'
+  source: '0xd830d15d3dc0c269f3dbaa0f3e8626d33cfdabe1'
   file: src/core/ValidationManager.sol
-  line: 169
+  line: 178
   has: revert RootValidatorCannotBeRemoved();
   says: uninstalling the root validator reverts, so the owner changes root first
   for:
@@ -165,9 +165,9 @@ checks:
   call: '0xca11bde05977b3631167028862be2a173976ca11'
   fn: getEthBalance(address)(uint256)
   args:
-  - '0xa3f0503f414c86c4149eae38125636baaa680aba'
-  is: '500000000000000'
-  says: the account holds 0.0005 ETH; the module holds none
+  - '0xb8131309c6d3be1050e908b76ec123671da943b6'
+  is: '9591094072743473142'
+  says: the account holds 9.59 ETH; the module holds none
   for:
   - evidence-3
   - whose
@@ -176,7 +176,13 @@ sources:
   date: 2026-12-16
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-16
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: rootValidator() is ECDSAValidator 0x845adb2c, which accepts only ECDSA recovery of the stored EOA owner; changeRootValidator exists; holdings read at the block"
+  claims: "f38dbf8317f9ec219824a1b83f17eacd968cee9e8cc974a39aeaf46004c36ebe"
 related: []
 ---
 
@@ -187,23 +193,24 @@ This Kernel account's root validator checks one ECDSA owner key for every operat
 ## Evidence
 
 - The account's root validator is the [ECDSAValidator module](https://etherscan.io/address/0x845adb2c711129d4f3966735ed98a9f09fc4ce57#code), which accepts operations when ECDSA recovers the owner stored for the account.
-- The account stores owner [0x55b8…8B2e](https://etherscan.io/address/0x55b86321559451916575675a8a2e3985ff408b2e), a plain account with no code that has sent transactions.
-- The [Kernel implementation](https://etherscan.io/address/0xbac849bb641841b44e965fb01a4bf5f074f84b4d#code) has changeRootValidator; uninstalling the root validator reverts, so the owner changes root first.
+- The account stores owner [0x8DED…2C9e](https://etherscan.io/address/0x8ded7a43ef203501d752f7376d7e58ff501a2c9e), a plain account with no code that has sent transactions.
+- The [Kernel implementation](https://etherscan.io/address/0xd830d15d3dc0c269f3dbaa0f3e8626d33cfdabe1#code) has changeRootValidator; uninstalling the root validator reverts, so the owner changes root first.
 
 ## Reviewer notes
 
 ### Mechanism
 
-The account is a Kernel proxy (EIP-1967 implementation 0xbac849bb) whose root validator is the ECDSAValidator module 0x845adb2c (rootValidator() returns 0x01845adb2c...). ECDSAValidator.validateUserOp (lines 56-66) loads ecdsaValidatorStorage[msg.sender].owner (line 56) and accepts only when ECDSA.recover on the userOpHash (line 58) or its eth-signed form (line 62) equals the owner; isValidSignatureWithSender (lines 75-84) does the same for ERC-1271 (line 76). The module stores the account's owner (line 29) and deletes it on uninstall (line 35). The Kernel implementation has changeRootValidator (src/Kernel.sol line 124) and upgradeTo (line 146), callable by the account or its root validator; uninstalling the root validator reverts RootValidatorCannotBeRemoved (src/core/ValidationManager.sol line 169), so the account changes root before removing this validator. The account also has two executor modules installed (0x4fd8d57b and ECDSAExecutor 0xec2c96e7); the ECDSAValidator is its only validator.
+The account is a Kernel proxy (EIP-1967 implementation 0xd830d15d) whose root validator is the ECDSAValidator module 0x845adb2c (rootValidator() returns 0x01845adb2c...). ECDSAValidator.validateUserOp (lines 56-66) loads ecdsaValidatorStorage[msg.sender].owner (line 56) and accepts only when ECDSA.recover on the userOpHash (line 58) or its eth-signed form (line 62) equals the owner; isValidSignatureWithSender (lines 75-84) does the same for ERC-1271 (line 76). The module stores the account's owner (line 29) and deletes it on uninstall (line 35). The Kernel implementation has changeRootValidator (src/Kernel.sol line 125) and upgradeTo (line 147), callable by the account or its root validator; uninstalling the root validator reverts RootValidatorCannotBeRemoved (src/core/ValidationManager.sol line 178), so the account changes root before removing this validator.
 
 ### Checks
 
 - Header facts: this address alone, at block 26,600,000.
-- Survey: ModuleInstalled and ModuleUninstalled logs from block 19,000,000 to 26,600,000 leave ECDSAValidator 0x845adb2c installed as the account's validator, with two executor modules; no passkey or post-quantum validator is installed.
-- Upgrade path: the scaffold's question is settled: the implementation has upgradeTo (src/Kernel.sol line 146), callable by the account or its root validator; the proxy admin slot is empty.
+- Survey: ModuleInstalled and ModuleUninstalled logs from block 19,000,000 to 26,600,000 leave ECDSAValidator 0x845adb2c as the account's only installed module; no passkey or post-quantum validator is installed.
+- Upgrade path: the scaffold's question is settled: the implementation has upgradeTo (src/Kernel.sol line 147), callable by the account or its root validator; the proxy admin slot is empty.
 - Team: the verified source names no team, so project stays empty.
 
 ### History
 
 - 2026-12-16: scaffolded by tools/new_finding.py at block 26600000.
 - 2026-12-16: filed for issue #2963; code_url points at the implementation's Sourcify page, where its verified source is.
+- 2026-12-16: confirmed by parithosh's agent (#2983): root validator, its owner key and changeRootValidator re-read at the block. MEDIUM stands: the owner fixes it by migrating its account.
