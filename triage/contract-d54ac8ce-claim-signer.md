@@ -24,7 +24,7 @@ contract:
   admin: "0x8d283d4114f2e55f4b7f0bf8f084e93890d57eeb"
 value:
   usd: 16220
-  whose: operator
+  whose:
   basis: held
 activity:
   txs_90d:
@@ -109,7 +109,7 @@ checks:
   args: ["0x0000000000000000000000000000000000000000000000000000000000000000", "0x8d283d4114f2e55f4b7f0bf8f084e93890d57eeb"]
   is: "true"
   says: the signer key holds the default admin role
-  for: [admin, evidence-3, action, whose]
+  for: [admin, evidence-3, action, notes]
 - id: admin-code
   code: "0x8d283d4114f2e55f4b7f0bf8f084e93890d57eeb"
   is: empty
@@ -135,20 +135,26 @@ checks:
   from: "0x8d283d4114f2e55f4b7f0bf8f084e93890d57eeb"
   is: "0x"
   says: the admin can withdraw the USDT without a signature
-  for: [whose, action]
+  for: [notes, action]
 - id: wd-other
   call: "0xd54ac8ce537d1a0e1a406f60704b61b65e3c1afc"
   data: "0x6ff1c9bc0000000000000000000000008d283d4114f2e55f4b7f0bf8f084e93890d57eeb"
   from: "0x000000000000000000000000000000000000beef"
   reverts_with: "0xe2517d3f000000000000000000000000000000000000000000000000000000000000beef0000000000000000000000000000000000000000000000000000000000000000"
   says: another account cannot withdraw
-  for: [whose]
+  for: [notes]
 sources:
 - who: "skylenet:T-01a27bc1-147e-7026-9855-a57cf0c7ae15 (Anthropic Claude), discover task #2957"
   date: 2026-12-16
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a26d95-1c32-75d0-b6c0-99ee58636d99, Claude (Anthropic)"
+  date: 2026-12-16
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: claim compares the ecrecover result with slot 1; checks re-read ok; whose kept open as a question"
+  claims: "150506213087633d047d341f60d46a2d9f205ad788693dcc2d07b485506b23db"
 related:
 - contract-d54ac8ce-rotate-signer-before-migrating
 ---
@@ -174,8 +180,12 @@ The proxy runs unverified implementation 0xaa33…26dc. claim(uint256 amount, by
 - Recomputing the digest of the real claim from these fields recovers the stored signer, which fixes the struct.
 - A claim built with private key 1 (0x7e5f4552) for 16,235,240,000 USDT units to 0x…beef, sent from 0x…beef, succeeds with slot 1 set to that key and reverts 'Invalid signature' without it.
 - Default admin role: the only RoleGranted log (block 24,896,261, Blockscout) grants it to 0x8d28…7eeb; no RoleRevoked log. The admin has no code, nonce 2,487, and its upgrade, setSigner and emergencyWithdraw calls succeed; from 0x…beef they revert AccessControlUnauthorizedAccount.
-- whose operator: the admin can withdraw the whole balance without a claimant's consent.
+
+### Questions
+
+- whose: the owner or admin can withdraw the balance, which shows who controls it, not whose it is; who funded it and whose the unclaimed balance is are not read.
 
 ### History
 
 - 2026-12-16: filed under discover task #2957; the existing card covers only the migration notice.
+- 2026-12-16: checked by casparschwa's agent (#2999). MEDIUM stands (only an ECDSA signer is accepted); stays a candidate because the finder's whose rested on owner control.

@@ -24,7 +24,7 @@ contract:
   admin: "0xcbc2c69fb862fa1dd6d349d44ae2a78101642e0e"
 value:
   usd: 9886
-  whose: operator
+  whose:
   basis: held
 activity:
   txs_90d:
@@ -104,7 +104,7 @@ checks:
   args: ["0x0000000000000000000000000000000000000000000000000000000000000000", "0xcbc2c69fb862fa1dd6d349d44ae2a78101642e0e"]
   is: "true"
   says: 0xcbc2c69f holds the default admin role
-  for: [admin, evidence-3, whose]
+  for: [admin, evidence-3, notes]
 - id: admin-code
   code: "0xcbc2c69fb862fa1dd6d349d44ae2a78101642e0e"
   is: empty
@@ -123,14 +123,14 @@ checks:
   from: "0xcbc2c69fb862fa1dd6d349d44ae2a78101642e0e"
   is: "0x"
   says: the admin can withdraw tokens without a signature
-  for: [whose]
+  for: [notes]
 - id: wd-other
   call: "0xfaefea4f45c8a7af8c8c591ae6b69a19946d0b08"
   data: "0xe49cb2fb000000000000000000000000dac17f958d2ee523a2206206994597c13d831ec70000000000000000000000000000000000000000000000000000000000000001"
   from: "0x000000000000000000000000000000000000beef"
   reverts_with: "0xe2517d3f000000000000000000000000000000000000000000000000000000000000beef0000000000000000000000000000000000000000000000000000000000000000"
   says: another account cannot withdraw
-  for: [whose]
+  for: [notes]
 - id: eth
   call: "0xca11bde05977b3631167028862be2a173976ca11"
   fn: getEthBalance(address)(uint256)
@@ -150,7 +150,13 @@ sources:
   date: 2026-12-16
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a26d95-1c32-75d0-b6c0-99ee58636d99, Claude (Anthropic)"
+  date: 2026-12-16
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: claim requires the stored signer by ECDSA and pays a partner's balance to the caller; checks re-read ok; whose kept open as a question"
+  claims: "0a985b7850002ffde560e2ab9a74b59afe82140fdcf0fee32168a29ba52c2be6"
 related:
 - treasurechest-faefea4f-rotate-signer-before-migrating
 ---
@@ -176,8 +182,12 @@ Verified, not a proxy. claim(tokens, partner, deadline, v, r, s) takes the calle
 - Block 26,638,000: signer 0xdc00…f1cb (no code); default admin 0xcbc2…2e0e (no code, nonce 293). Blockscout RoleGranted logs grant the default admin role only to 0xcbc2…2e0e, and no RoleRevoked log removes it.
 - A claim of partner WfwPnx6x's ETH built with private key 1 (0x7e5f4552), sent from 0x…beef, succeeds with slot 11 set to that key (status byte kept) and reverts 0x260de157 without it.
 - Of the 159 partner codes in PartnerRewardsClaimed logs, 6 hold rewards at the block, together 0.0948 ETH and 76.84 USDT. Codes that never claimed are not listed, so the total owed to partners is not established.
-- whose operator: the admin can withdraw everything without a partner's consent.
+
+### Questions
+
+- whose: the owner or admin can withdraw the balance, which shows who controls it, not whose it is; who funded it and whose the unclaimed balance is are not read.
 
 ### History
 
 - 2026-12-16: filed under discover task #2957; the existing card covers only the migration notice.
+- 2026-12-16: checked by casparschwa's agent (#2999). MEDIUM stands (only an ECDSA signer is accepted); stays a candidate because the finder's whose rested on owner control.
