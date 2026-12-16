@@ -1,0 +1,128 @@
+[
+ {
+  "id": "code-bytes",
+  "says": "the address holds 14,261 bytes of contract code, not an EIP-7702 delegation",
+  "status": "ok",
+  "found": "contract, 14,261 bytes"
+ },
+ {
+  "id": "slot0",
+  "says": "storage slot 0, the OpenZeppelin Initializable flags, is zero: initialize has never run",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "notary",
+  "says": "the stored transaction notary that claimTokensFor compares with is the zero address",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000"
+ },
+ {
+  "id": "multisig",
+  "says": "the multi-sig wallet is the zero address",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000"
+ },
+ {
+  "id": "owner",
+  "says": "owner() is the zero address: no owner is set",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000"
+ },
+ {
+  "id": "name",
+  "says": "name() is empty: the token was never initialized",
+  "status": "ok",
+  "found": ""
+ },
+ {
+  "id": "supply",
+  "says": "totalSupply() is 0: no tokens exist",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "eth",
+  "says": "the address holds 0 ETH at the block",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "paused",
+  "says": "paused() is false on the uninitialized contract, so claimTokensFor reaches its signature check",
+  "status": "ok",
+  "found": "False"
+ },
+ {
+  "id": "claim-reverts",
+  "says": "a well-formed signature recovering a non-notary address reverts with bad signature",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted: bad signature', 'data': '0x08c379a000000000000000000000000000000000000000000000000000000000000000200000000)"
+ },
+ {
+  "id": "init-open",
+  "says": "initialize succeeds from an arbitrary sender: the initializer is still open",
+  "status": "ok",
+  "found": ""
+ },
+ {
+  "id": "eip1967-impl",
+  "says": "the EIP-1967 implementation slot is zero: the address is not a proxy",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "eip1967-admin",
+  "says": "the EIP-1967 admin slot is zero",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "eip1967-beacon",
+  "says": "the EIP-1967 beacon slot is zero",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "eip1822",
+  "says": "the EIP-1822 PROXIABLE slot is zero",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "src-compare",
+  "says": "claimTokensFor compares the ECDSA recovery with the stored transaction notary",
+  "status": "ok",
+  "found": "/contracts/upgrades/RewardPoolTemplate_R0.sol lines 176-176: require(ECDSAUpgradeable.recover(messageHash, signature) == _transactionNotary, \"bad signature\");"
+ },
+ {
+  "id": "src-recover-zero",
+  "says": "ECDSA recover reverts when the recovered address is zero",
+  "status": "ok",
+  "found": "@openzeppelin/contracts-upgradeable/utils/cryptography/ECDSAUpgradeable.sol lines 80-80: require(signer != address(0), \"ECDSA: invalid signature\");"
+ },
+ {
+  "id": "src-notary-write",
+  "says": "the notary is written in __RewardPool_init",
+  "status": "ok",
+  "found": "/contracts/upgrades/RewardPoolTemplate_R0.sol lines 58-58: _transactionNotary = transactionNotary;"
+ },
+ {
+  "id": "src-init",
+  "says": "initialize is guarded by the initializer modifier and takes the notary as an argument",
+  "status": "ok",
+  "found": "/contracts/upgrades/RewardPoolTemplate_R0.sol lines 47-47: function initialize(string calldata symbol, string calldata name, uint8 decimals_, address transactionNotary, address mu"
+ },
+ {
+  "id": "src-initializer-mod",
+  "says": "the initializer modifier passes only while the contract is uninitialized",
+  "status": "ok",
+  "found": "@openzeppelin/contracts-upgradeable/proxy/utils/Initializable.sol lines 34-34: require(_initializing || !_initialized, \"Initializable: contract is already initialized\");"
+ },
+ {
+  "id": "src-owner-write",
+  "says": "transferOwnership writes _owner, not the notary",
+  "status": "ok",
+  "found": "@openzeppelin/contracts-upgradeable/access/OwnableUpgradeable.sol lines 72-72: _owner = newOwner;"
+ }
+]

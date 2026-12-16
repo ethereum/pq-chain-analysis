@@ -1,0 +1,221 @@
+{
+ "parts": [
+  {
+   "part": "disproof",
+   "holds": false,
+   "why": "Every state read holds at block 26,438,999 (slot 0 zero, notary, owner and multisig zero, name empty, supply 0, 0 ETH, EIP-1967 implementation slot zero, 14,261-byte code), and claimTokensFor does revert while the notary is zero. But the conclusion 'not affected' fails: initialize is open to any caller (eth_call succeeds) and sets _transactionNotary from its argument and the caller as owner; once set, claimTokensFor compares ECDSA recoveries to the stored notary (line 176), and no function replaces it after initialization (the only write is line 58, in __RewardPool_init called only by initialize). A notary whose account takes real code is then refused, so the signed path is dormant, not closed for good; the old owner-rotation claim is indeed wrong, but the row should be a dormant PQ-17 notice (fixed signer once initialized; a new deployment replaces it) stating that the contract is uninitialized and anyone can call initialize to choose the notary and become owner.",
+   "checks": ["init-open", "init-sets-notary", "init-calls-rewardpool", "init-initializer", "init-owner", "compare-notary", "notary-slot", "claim-notary-set", "recover-zero", "slot0", "eip1967"]
+  }
+ ],
+ "attempts": {
+  "recoveries-seen": {
+   "result": "does-not-apply",
+   "note": "The dossier's scan is empty (no scan.window, scan.recovered or families replays), signers and use are empty, and the row records 0 transactions in 90 days; no real recovery by this address is on record. A wide log scan to look for one is refused."
+  },
+  "unnamed-call": {
+   "result": "does-not-apply",
+   "note": "The verified source has a single ECDSAUpgradeable.recover call at RewardPoolTemplate_R0.sol line 176 (library code, inlined) and no delegatecall or external call of a recovery shape; the dossier's scan has no codes block."
+  },
+  "other-contract": {
+   "result": "does-not-apply",
+   "note": "claimTokensFor performs the recovery itself through the ECDSAUpgradeable library at line 176; no other contract checks a signature on this one's behalf, and the dossier lists no dependents."
+  },
+  "proxies": {
+   "result": "tried-holds",
+   "note": "The dossier's scan is empty, so scan.implementation_of is empty and no proxy in the study's table points at this address; the row records copies: 1 and dossier copies is []. Finding a proxy or clone outside the table would need a wide log scan, which is refused; this address itself is not a proxy (its EIP-1967 implementation slot is zero)."
+  },
+  "disproof-read": {
+   "result": "tried-holds",
+   "note": "Re-read at the pinned block 26,438,999: slot 0 is zero, and overriding slot 0 to 1 makes initialize revert 'Initializable: contract is already initialized', so slot 0 holds the Initializable flag; notary, owner and multisig are zero, name is empty, supply is 0, ETH is 0, the EIP-1967 implementation slot is zero and the code is 14,261 bytes; claimTokensFor reverts 'bad signature'. The author's reads do say what it says, but they do not close the path.",
+   "checks": ["slot0", "notary-zero", "owner-zero", "multisig-zero", "name-empty", "supply-zero", "eth-zero", "eip1967", "code", "claim-bad-sig"]
+  },
+  "reopened": {
+   "result": "refutes",
+   "note": "initialize is open to any caller at the block (eth_call from 0x…dEaD succeeds) and writes _transactionNotary from its argument and the caller as owner (RewardPoolTemplate_R0.sol lines 47-58; __Ownable_init sets _owner = msg.sender). Once set, claimTokensFor requires ECDSAUpgradeable.recover(messageHash, signature) == _transactionNotary (line 176): with slot 303 overridden to a fresh EOA notary, claimTokensFor succeeds with that signer's signature, while with the notary zero it reverts. No function writes _transactionNotary after initialize (only line 58, in __RewardPool_init called by initialize), so the notary key is fixed once set. The signed path is dormant, not closed for good: the row should be a dormant PQ-17 notice, not a removal.",
+   "checks": ["init-open", "init-initializer", "init-sets-notary", "init-calls-rewardpool", "init-owner", "compare-notary", "notary-slot", "claim-notary-set", "recover-zero"]
+  }
+ },
+ "verdict": "disagree",
+ "objections": [
+  "disproof: initialize is open to any caller and sets the stored notary, so the notary is not closed for good; once set, claimTokensFor compares ECDSA recoveries to it with no function to replace it, so the row is a dormant PQ-17 notice (fixed signer once initialized), not not-affected.",
+  "disproof: 'no existing key holder, user or funds depend on this address' is a value/activity argument; value and activity never decide a card, and the locked-removal recipe removes only implementations whose initializers are disabled, while initialize here succeeds.",
+  "disproof: the old owner-rotation claim is wrong (transferOwnership writes _owner, not _transactionNotary), but that does not make the contract unaffected; the card should state the notary is set only at initialize and cannot be replaced."
+ ],
+ "checks": [
+  {
+   "id": "init-open",
+   "call": "0x901e5564f95f47bbcdc7536595a4922d56f61fab",
+   "fn": "initialize(string,string,uint8,address,address,address,uint16)()",
+   "args": ["SYM", "NAME", 18, "0x0000000000000000000000000000000000000001", "0x0000000000000000000000000000000000000002", "0x0000000000000000000000000000000000000003", 1],
+   "from": "0x000000000000000000000000000000000000dEaD",
+   "is": "0x",
+   "says": "initialize succeeds from an arbitrary sender at the block: the initializer is open"
+  },
+  {
+   "id": "init-initializer",
+   "source": "0x901e5564f95f47bbcdc7536595a4922d56f61fab",
+   "file": "contracts/upgrades/RewardPoolTemplate_R0.sol",
+   "line": 47,
+   "has": "external initializer",
+   "says": "initialize is guarded by the initializer modifier, so it runs at most once"
+  },
+  {
+   "id": "init-sets-notary",
+   "source": "0x901e5564f95f47bbcdc7536595a4922d56f61fab",
+   "file": "contracts/upgrades/RewardPoolTemplate_R0.sol",
+   "line": 58,
+   "has": "_transactionNotary = transactionNotary;",
+   "says": "initialize's __RewardPool_init writes _transactionNotary from its transactionNotary argument"
+  },
+  {
+   "id": "init-calls-rewardpool",
+   "source": "0x901e5564f95f47bbcdc7536595a4922d56f61fab",
+   "file": "contracts/upgrades/RewardPoolTemplate_R0.sol",
+   "line": 53,
+   "has": "__RewardPool_init(decimals_, transactionNotary, multiSigWallet, rewardToken, claimMode);",
+   "says": "initialize calls __RewardPool_init with its transactionNotary argument"
+  },
+  {
+   "id": "init-owner",
+   "source": "0x901e5564f95f47bbcdc7536595a4922d56f61fab",
+   "file": "contracts/upgrades/RewardPoolTemplate_R0.sol",
+   "line": 51,
+   "has": "__Ownable_init();",
+   "says": "initialize calls __Ownable_init, which sets the caller as owner"
+  },
+  {
+   "id": "owner-init",
+   "source": "0x901e5564f95f47bbcdc7536595a4922d56f61fab",
+   "file": "@openzeppelin/contracts-upgradeable/access/OwnableUpgradeable.sol",
+   "line": 34,
+   "has": "_owner = msgSender;",
+   "says": "__Ownable_init sets _owner to the caller"
+  },
+  {
+   "id": "compare-notary",
+   "source": "0x901e5564f95f47bbcdc7536595a4922d56f61fab",
+   "file": "contracts/upgrades/RewardPoolTemplate_R0.sol",
+   "line": 176,
+   "has": "require(ECDSAUpgradeable.recover(messageHash, signature) == _transactionNotary, \"bad signature\");",
+   "says": "claimTokensFor requires the ECDSA-recovered signer to equal the stored _transactionNotary"
+  },
+  {
+   "id": "recover-zero",
+   "source": "0x901e5564f95f47bbcdc7536595a4922d56f61fab",
+   "file": "@openzeppelin/contracts-upgradeable/utils/cryptography/ECDSAUpgradeable.sol",
+   "line": 80,
+   "has": "require(signer != address(0), \"ECDSA: invalid signature\");",
+   "says": "ECDSAUpgradeable.recover reverts instead of returning the zero address"
+  },
+  {
+   "id": "owner-write",
+   "source": "0x901e5564f95f47bbcdc7536595a4922d56f61fab",
+   "file": "@openzeppelin/contracts-upgradeable/access/OwnableUpgradeable.sol",
+   "line": 72,
+   "has": "_owner = newOwner;",
+   "says": "transferOwnership writes _owner, not _transactionNotary"
+  },
+  {
+   "id": "slot0",
+   "storage": "0x901e5564f95f47bbcdc7536595a4922d56f61fab",
+   "slot": "0x0",
+   "is": "0x0",
+   "says": "the Initializable packed word in slot 0 is zero: initialize has never run"
+  },
+  {
+   "id": "notary-zero",
+   "call": "0x901e5564f95f47bbcdc7536595a4922d56f61fab",
+   "fn": "getTransactionNotary()(address)",
+   "is": "0x0000000000000000000000000000000000000000",
+   "says": "the stored transaction notary is the zero address at the block"
+  },
+  {
+   "id": "owner-zero",
+   "call": "0x901e5564f95f47bbcdc7536595a4922d56f61fab",
+   "fn": "owner()(address)",
+   "is": "0x0000000000000000000000000000000000000000",
+   "says": "owner() is the zero address at the block"
+  },
+  {
+   "id": "multisig-zero",
+   "call": "0x901e5564f95f47bbcdc7536595a4922d56f61fab",
+   "fn": "getMultiSigWallet()(address)",
+   "is": "0x0000000000000000000000000000000000000000",
+   "says": "the multi-sig wallet is the zero address at the block"
+  },
+  {
+   "id": "name-empty",
+   "call": "0x901e5564f95f47bbcdc7536595a4922d56f61fab",
+   "fn": "name()(string)",
+   "is": "",
+   "says": "the token name is empty at the block"
+  },
+  {
+   "id": "supply-zero",
+   "call": "0x901e5564f95f47bbcdc7536595a4922d56f61fab",
+   "fn": "totalSupply()(uint256)",
+   "is": 0,
+   "says": "total supply is zero at the block"
+  },
+  {
+   "id": "eth-zero",
+   "call": "0xcA11bde05977b3631167028862bE2a173976CA11",
+   "fn": "getEthBalance(address)(uint256)",
+   "args": ["0x901e5564f95f47bbcdc7536595a4922d56f61fab"],
+   "is": 0,
+   "says": "the address holds 0 ETH at the block"
+  },
+  {
+   "id": "eip1967",
+   "storage": "0x901e5564f95f47bbcdc7536595a4922d56f61fab",
+   "slot": "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc",
+   "is": "0x0",
+   "says": "the EIP-1967 implementation slot is zero: this address is not a proxy"
+  },
+  {
+   "id": "code",
+   "code": "0x901e5564f95f47bbcdc7536595a4922d56f61fab",
+   "is": "contract",
+   "bytes": 14261,
+   "says": "the address holds the 14,261-byte RewardPoolTemplate_R0 contract code, not a 7702 delegation"
+  },
+  {
+   "id": "claim-bad-sig",
+   "call": "0x901e5564f95f47bbcdc7536595a4922d56f61fab",
+   "fn": "claimTokensFor(uint256,uint256,uint256,address,bytes)",
+   "args": [1, 1, 999999999, "0x000000000000000000000000000000000000dEaD", "0x000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000011b"],
+   "reverts_with": "bad signature",
+   "says": "a well-formed signature recovering a non-notary address reverts with bad signature while the notary is zero"
+  },
+  {
+   "id": "notary-slot",
+   "call": "0x901e5564f95f47bbcdc7536595a4922d56f61fab",
+   "fn": "getTransactionNotary()(address)",
+   "override": {
+    "0x901e5564f95f47bbcdc7536595a4922d56f61fab": {
+     "stateDiff": {
+      "0x000000000000000000000000000000000000000000000000000000000000012f": "0x00000000000000000000000070997970c51812dc3a010c7d01b50e0d17dc79c8"
+     }
+    }
+   },
+   "is": "0x70997970C51812dc3A010C7d01b50e0d17dc79C8",
+   "says": "slot 303 is the stored _transactionNotary: overriding it makes getTransactionNotary() return the overridden address"
+  },
+  {
+   "id": "claim-notary-set",
+   "call": "0x901e5564f95f47bbcdc7536595a4922d56f61fab",
+   "fn": "claimTokensFor(uint256,uint256,uint256,address,bytes)()",
+   "args": [1, 0, 999999999, "0x000000000000000000000000000000000000dEaD", "0x7063a6a3dff20a367d60d0f8112214c9927b01c358279240d9c00523b4e8d0b87551f0c16d5996d1109597142b12df16ebdfafb60489dd856fc0fd92d569f9131b"],
+   "from": "0x0000000000000000000000000000000000000001",
+   "override": {
+    "0x901e5564f95f47bbcdc7536595a4922d56f61fab": {
+     "stateDiff": {
+      "0x000000000000000000000000000000000000000000000000000000000000012f": "0x00000000000000000000000070997970c51812dc3a010c7d01b50e0d17dc79c8"
+     }
+    }
+   },
+   "is": "0x",
+   "says": "with slot 303 overridden to a fresh EOA notary, claimTokensFor accepts that signer's ECDSA signature over the message hash"
+  }
+ ]
+}

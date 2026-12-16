@@ -1,0 +1,128 @@
+[
+ {
+  "id": "init-open",
+  "says": "initialize succeeds from an arbitrary sender at the block: the initializer is open",
+  "status": "ok",
+  "found": ""
+ },
+ {
+  "id": "init-initializer",
+  "says": "initialize is guarded by the initializer modifier, so it runs at most once",
+  "status": "ok",
+  "found": "/contracts/upgrades/RewardPoolTemplate_R0.sol lines 47-47: function initialize(string calldata symbol, string calldata name, uint8 decimals_, address transactionNotary, address mu"
+ },
+ {
+  "id": "init-sets-notary",
+  "says": "initialize's __RewardPool_init writes _transactionNotary from its transactionNotary argument",
+  "status": "ok",
+  "found": "/contracts/upgrades/RewardPoolTemplate_R0.sol lines 58-58: _transactionNotary = transactionNotary;"
+ },
+ {
+  "id": "init-calls-rewardpool",
+  "says": "initialize calls __RewardPool_init with its transactionNotary argument",
+  "status": "ok",
+  "found": "/contracts/upgrades/RewardPoolTemplate_R0.sol lines 53-53: __RewardPool_init(decimals_, transactionNotary, multiSigWallet, rewardToken, claimMode);"
+ },
+ {
+  "id": "init-owner",
+  "says": "initialize calls __Ownable_init, which sets the caller as owner",
+  "status": "ok",
+  "found": "/contracts/upgrades/RewardPoolTemplate_R0.sol lines 51-51: __Ownable_init();"
+ },
+ {
+  "id": "owner-init",
+  "says": "__Ownable_init sets _owner to the caller",
+  "status": "ok",
+  "found": "@openzeppelin/contracts-upgradeable/access/OwnableUpgradeable.sol lines 34-34: _owner = msgSender;"
+ },
+ {
+  "id": "compare-notary",
+  "says": "claimTokensFor requires the ECDSA-recovered signer to equal the stored _transactionNotary",
+  "status": "ok",
+  "found": "/contracts/upgrades/RewardPoolTemplate_R0.sol lines 176-176: require(ECDSAUpgradeable.recover(messageHash, signature) == _transactionNotary, \"bad signature\");"
+ },
+ {
+  "id": "recover-zero",
+  "says": "ECDSAUpgradeable.recover reverts instead of returning the zero address",
+  "status": "ok",
+  "found": "@openzeppelin/contracts-upgradeable/utils/cryptography/ECDSAUpgradeable.sol lines 80-80: require(signer != address(0), \"ECDSA: invalid signature\");"
+ },
+ {
+  "id": "owner-write",
+  "says": "transferOwnership writes _owner, not _transactionNotary",
+  "status": "ok",
+  "found": "@openzeppelin/contracts-upgradeable/access/OwnableUpgradeable.sol lines 72-72: _owner = newOwner;"
+ },
+ {
+  "id": "slot0",
+  "says": "the Initializable packed word in slot 0 is zero: initialize has never run",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "notary-zero",
+  "says": "the stored transaction notary is the zero address at the block",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000"
+ },
+ {
+  "id": "owner-zero",
+  "says": "owner() is the zero address at the block",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000"
+ },
+ {
+  "id": "multisig-zero",
+  "says": "the multi-sig wallet is the zero address at the block",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000"
+ },
+ {
+  "id": "name-empty",
+  "says": "the token name is empty at the block",
+  "status": "ok",
+  "found": ""
+ },
+ {
+  "id": "supply-zero",
+  "says": "total supply is zero at the block",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "eth-zero",
+  "says": "the address holds 0 ETH at the block",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "eip1967",
+  "says": "the EIP-1967 implementation slot is zero: this address is not a proxy",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "code",
+  "says": "the address holds the 14,261-byte RewardPoolTemplate_R0 contract code, not a 7702 delegation",
+  "status": "ok",
+  "found": "contract, 14,261 bytes"
+ },
+ {
+  "id": "claim-bad-sig",
+  "says": "a well-formed signature recovering a non-notary address reverts with bad signature while the notary is zero",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted: bad signature', 'data': '0x08c379a000000000000000000000000000000000000000000000000000000000000000200000000)"
+ },
+ {
+  "id": "notary-slot",
+  "says": "slot 303 is the stored _transactionNotary: overriding it makes getTransactionNotary() return the overridden address",
+  "status": "ok",
+  "found": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8"
+ },
+ {
+  "id": "claim-notary-set",
+  "says": "with slot 303 overridden to a fresh EOA notary, claimTokensFor accepts that signer's ECDSA signature over the message hash",
+  "status": "ok",
+  "found": ""
+ }
+]

@@ -1,0 +1,130 @@
+{
+ "verdict": "not-affected",
+ "disproof": {
+  "text": "Not affected at this address: this is an upgradeable implementation template (RewardPoolTemplate_R0, in the project's contracts/upgrades/ folder, built on OpenZeppelin Initializable, OwnableUpgradeable, ERC20Upgradeable, PausableUpgradeable and ReentrancyGuardUpgradeable), not a proxy and not a standalone contract in use. It was never initialized at its own address: the Initializable flags in storage slot 0 are false, getTransactionNotary(), getMultiSigWallet() and owner() return the zero address, name() is empty, totalSupply() is 0 and the address holds 0 ETH. The only signed function, claimTokensFor, requires ECDSAUpgradeable.recover(messageHash, signature) == _transactionNotary (RewardPoolTemplate_R0.sol line 176). With the notary zero this can never pass: recover reverts when the recovered address is zero (ECDSAUpgradeable.sol line 80), and a well-formed signature that recovers another address reverts with 'bad signature'. The old claim that the owner key can be handed over is wrong: transferOwnership writes _owner (OwnableUpgradeable.sol line 72), which claimTokensFor never reads; _transactionNotary is written only in __RewardPool_init, called from the one-time initialize (RewardPoolTemplate_R0.sol lines 47-58), and no function replaces it after initialization. The setup function initialize is still open: whoever calls it becomes owner and chooses the notary, starting a fresh empty reward pool in this address's own storage. The study's runs table lists no proxy, copy, delegate or 7702 account running this code at the block (proxies_here 0, copies_direct 0, copies_same_deployer 0, run_by_proxy/delegate/7702 0), so it is implementation code never used on its own; initializing it would only start a new instance with the caller's own keys.",
+  "checks": [
+   "uninit",
+   "notary",
+   "multisig",
+   "owner",
+   "name",
+   "supply",
+   "eth",
+   "compare",
+   "recover-zero",
+   "claim-reverts",
+   "owner-write",
+   "notary-write",
+   "init-initializer",
+   "init-once",
+   "code",
+   "eip1967",
+   "init-open"
+  ]
+ },
+ "questions": [],
+ "results": [
+  {
+   "id": "uninit",
+   "says": "the Initializable flag in slot 0 is false, so initialize() has never run",
+   "status": "ok",
+   "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+  },
+  {
+   "id": "notary",
+   "says": "the stored transaction notary, the key claimTokensFor compares against, is the zero address",
+   "status": "ok",
+   "found": "0x0000000000000000000000000000000000000000"
+  },
+  {
+   "id": "multisig",
+   "says": "the multi-sig wallet is unset (zero address)",
+   "status": "ok",
+   "found": "0x0000000000000000000000000000000000000000"
+  },
+  {
+   "id": "owner",
+   "says": "owner() is the zero address, so no owner key exists",
+   "status": "ok",
+   "found": "0x0000000000000000000000000000000000000000"
+  },
+  {
+   "id": "name",
+   "says": "the token name is empty, as on an uninitialized template",
+   "status": "ok",
+   "found": ""
+  },
+  {
+   "id": "supply",
+   "says": "total supply is 0; no tokens exist",
+   "status": "ok",
+   "found": "0"
+  },
+  {
+   "id": "eth",
+   "says": "the address holds 0 ETH at the block",
+   "status": "ok",
+   "found": "0"
+  },
+  {
+   "id": "compare",
+   "says": "claimTokensFor compares the ECDSA-recovered address with the stored transaction notary",
+   "status": "ok",
+   "found": "/contracts/upgrades/RewardPoolTemplate_R0.sol lines 176-176: require(ECDSAUpgradeable.recover(messageHash, signature) == _transactionNotary, \"bad signature\");"
+  },
+  {
+   "id": "recover-zero",
+   "says": "recover reverts instead of returning the zero address",
+   "status": "ok",
+   "found": "@openzeppelin/contracts-upgradeable/utils/cryptography/ECDSAUpgradeable.sol lines 80-80: require(signer != address(0), \"ECDSA: invalid signature\");"
+  },
+  {
+   "id": "claim-reverts",
+   "says": "a well-formed signature recovers a non-notary address and reverts with bad signature",
+   "status": "ok",
+   "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted: bad signature', 'data': '0x08c379a000000000000000000000000000000000000000000000000000000000000000200000000)"
+  },
+  {
+   "id": "owner-write",
+   "says": "transferOwnership writes _owner, which claimTokensFor never reads",
+   "status": "ok",
+   "found": "@openzeppelin/contracts-upgradeable/access/OwnableUpgradeable.sol lines 72-72: _owner = newOwner;"
+  },
+  {
+   "id": "notary-write",
+   "says": "the notary is written only inside __RewardPool_init, called from initialize",
+   "status": "ok",
+   "found": "/contracts/upgrades/RewardPoolTemplate_R0.sol lines 58-58: _transactionNotary = transactionNotary;"
+  },
+  {
+   "id": "init-initializer",
+   "says": "initialize is guarded by the initializer modifier, so it runs at most once",
+   "status": "ok",
+   "found": "/contracts/upgrades/RewardPoolTemplate_R0.sol lines 47-47: function initialize(string calldata symbol, string calldata name, uint8 decimals_, address transactionNotary, address mu"
+  },
+  {
+   "id": "init-once",
+   "says": "the initializer modifier passes only while _initialized is false",
+   "status": "ok",
+   "found": "@openzeppelin/contracts-upgradeable/proxy/utils/Initializable.sol lines 34-34: require(_initializing || !_initialized, \"Initializable: contract is already initialized\");"
+  },
+  {
+   "id": "code",
+   "says": "the address is a plain contract of 14,261 bytes, not a 7702 delegation",
+   "status": "ok",
+   "found": "contract, 14,261 bytes"
+  },
+  {
+   "id": "eip1967",
+   "says": "the EIP-1967 implementation slot is zero; the address is not a proxy",
+   "status": "ok",
+   "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+  },
+  {
+   "id": "init-open",
+   "says": "a simulated initialize call from an arbitrary sender succeeds, so initialize is still open",
+   "status": "ok",
+   "found": ""
+  }
+ ]
+}
