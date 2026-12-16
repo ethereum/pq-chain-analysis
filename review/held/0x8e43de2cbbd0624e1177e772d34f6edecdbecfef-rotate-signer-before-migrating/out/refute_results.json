@@ -1,0 +1,170 @@
+[
+ {
+  "id": "burn-sig",
+  "says": "burn requires the recovered signer to equal the stored signer",
+  "status": "ok",
+  "found": "src/contracts/token/UserRedemption.sol lines 83-83: require(signer == recoverSigner(_hash, signature), \"invalid signer\");"
+ },
+ {
+  "id": "ecrecover",
+  "says": "recoverSigner uses the ecrecover precompile with no other scheme",
+  "status": "ok",
+  "found": "src/contracts/token/UserRedemption.sol lines 163-163: return ecrecover(messageHash, v, r, s);"
+ },
+ {
+  "id": "no-1271",
+  "says": "the runtime code holds no ERC-1271 isValidSignature selector",
+  "status": "ok",
+  "found": "absent in 5,289 bytes"
+ },
+ {
+  "id": "no-1271-legacy",
+  "says": "the runtime code holds no legacy isValidSignature selector",
+  "status": "ok",
+  "found": "absent in 5,289 bytes"
+ },
+ {
+  "id": "signer",
+  "says": "the stored signer at the block is 0x23e3...0830",
+  "status": "ok",
+  "found": "0x23e37184aba67f7f2865c94985d139f183f40830"
+ },
+ {
+  "id": "signer-code",
+  "says": "the signer account has no code at the block",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "signer-nonce",
+  "says": "the signer account has never sent a transaction at the block",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "signer-slot",
+  "says": "storage slot 1 holds the signer address",
+  "status": "ok",
+  "found": "0x00000000000000000000000023e37184aba67f7f2865c94985d139f183f40830"
+ },
+ {
+  "id": "setter",
+  "says": "changeSigner replaces the signer and only the owner can call it",
+  "status": "ok",
+  "found": "src/contracts/token/UserRedemption.sol lines 103-105: function changeSigner(address _signer) external onlyOwner { signer = _signer; }"
+ },
+ {
+  "id": "owner",
+  "says": "the owner at the block is 0x306d...a324",
+  "status": "ok",
+  "found": "0x306d96a3d28910693ae9ee8fb41fe660f98ca324"
+ },
+ {
+  "id": "owner-code",
+  "says": "the owner account has no code at the block",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "owner-nonce",
+  "says": "the owner account has never sent a transaction at the block",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "owner-only",
+  "says": "changeSigner from a non-owner reverts with the Ownable error",
+  "status": "ok",
+  "found": "reverted (eth_call: {'message': 'execution reverted: Ownable: caller is not the owner', 'data': '0x08c379a0000000000000000000000000000000000000000000000000000000000000002)"
+ },
+ {
+  "id": "owner-can",
+  "says": "a simulated changeSigner call from the owner succeeds at the block",
+  "status": "ok",
+  "found": ""
+ },
+ {
+  "id": "token",
+  "says": "the token the contract transfers is 0x5cb1...17b3",
+  "status": "ok",
+  "found": "0x5cb1c8ef02873a4a131ed3e57b414fe07fb217b3"
+ },
+ {
+  "id": "token-code",
+  "says": "the token address has no code at the block",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "token-nonce",
+  "says": "the token address has never sent a transaction at the block",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "immutable-token",
+  "says": "the token address is immutable and cannot be changed",
+  "status": "ok",
+  "found": "src/contracts/token/UserRedemption.sol lines 18-18: IERC20 public immutable token;"
+ },
+ {
+  "id": "burn-reverts",
+  "says": "with the signer slot stubbed to the signing key, burn still reverts at the token call",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted', 'data': '0x'})"
+ },
+ {
+  "id": "burn-stub",
+  "says": "with the signer slot stubbed and the token code stubbed, the same burn succeeds",
+  "status": "ok",
+  "found": ""
+ },
+ {
+  "id": "no-proxy",
+  "says": "the EIP-1967 implementation slot is empty, so this address is not a proxy",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "code-size",
+  "says": "the address runs its own 5,289-byte contract code, not a delegation",
+  "status": "ok",
+  "found": "contract, 5,289 bytes"
+ },
+ {
+  "id": "burn-push",
+  "says": "burn pushes the redemption request and pulls the tokens in after the signature check",
+  "status": "ok",
+  "found": "src/contracts/token/UserRedemption.sol lines 85-89: reqs.push(Req({amount: amount - fee, requester: msg.sender, ipfsHash: _ipfsHash})); token.transferFrom(msg.sender, addre"
+ },
+ {
+  "id": "sel-burn",
+  "says": "the runtime code carries the burn selector",
+  "status": "ok",
+  "found": "0x259944d6 present"
+ },
+ {
+  "id": "sel-change",
+  "says": "the runtime code carries the changeSigner selector",
+  "status": "ok",
+  "found": "0xaad2b723 present"
+ },
+ {
+  "id": "wrong-signer",
+  "says": "a burn with a valid signature of another key reverts with invalid signer",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted: invalid signer', 'data': '0x08c379a00000000000000000000000000000000000000000000000000000000000000020000000)"
+ },
+ {
+  "id": "eth-balance",
+  "says": "the address holds 0 ETH at the block",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "all-gas",
+  "says": "the code contains GAS followed by STATICCALL, forwarding all gas",
+  "status": "ok",
+  "found": "present in 5,289 bytes"
+ }
+]

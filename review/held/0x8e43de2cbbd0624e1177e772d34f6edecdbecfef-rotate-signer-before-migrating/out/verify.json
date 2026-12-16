@@ -1,0 +1,11 @@
+{
+ "verdict": "accept",
+ "class": "",
+ "reason": "Every claim holds: burn requires signer == recoverSigner(_hash, signature) with ecrecover, no ERC-1271 selectors; changeSigner is onlyOwner and the owner is a codeless EOA; the signer has no code; the token it transfers has no code at the block so the path is dormant; checks all re-ran green at block 26,438,999. PQ-17 INFORMATIONAL dormant notice.",
+ "notes": [
+  "PQ-17 INFORMATIONAL dormant notice: the burn path is blocked by the missing token code, and the owner can rotate the signer key."
+ ],
+ "claims": "a58eceddc6fd0163e79d503e21074b8e733040bd60e461d015934b209895a9ce",
+ "model": "another model, from --prepare",
+ "at": "2026-12-16T15:02:17Z"
+}
