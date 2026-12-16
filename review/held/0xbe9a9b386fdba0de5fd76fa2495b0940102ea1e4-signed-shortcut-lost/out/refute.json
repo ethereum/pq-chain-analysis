@@ -1,0 +1,224 @@
+{
+  "cold_read": {
+    "what_is_wrong": "The token's permit recovers the signer with plain ECDSA and requires the recovered address to equal the holder named in the call, with no ERC-1271 or other fallback. Once a holder's account takes real code, ecrecover returns nothing for it, so permit stops for that holder.",
+    "how_bad": "A migration notice only: the holder loses the gasless signed shortcut, nothing is locked or lost, and a direct approve call keeps working. INFORMATIONAL fits the migration-notice rubric.",
+    "whose_money": "Nobody's: the address holds $0 and no shares are outstanding at the block. What is at stake is a convenience, not funds.",
+    "what_can_the_team_do": "Inform holders that permit stops once their account takes real code and that a direct approve call still works; the token is not upgradeable, so no code fix is available."
+  },
+  "parts": [
+    {
+      "part": "what-1",
+      "holds": true,
+      "why": "PendleERC20Permit.sol 34-52: permit recovers with ECDSA and requires signer == owner; PendleERC20.sol 129-132: approve sets _msgSender()'s allowance with no signature. symbol() reads SY-sfPEPE at the block, so this is the token the card names",
+      "checks": ["permit-body", "recover", "match", "approve-body", "symbol"]
+    },
+    {
+      "part": "what-2",
+      "holds": true,
+      "why": "The study's change (README line 26): ecrecover returns the address only for empty code or a 7702 delegation indicator, empty output otherwise. With real code at the owner, ECDSA.recover yields nothing and permit reverts; a 7702 delegation still recovers. permit is the only recovery site in the code (scan n_ec 1)",
+      "checks": ["recover", "match", "no-1271"]
+    },
+    {
+      "part": "what-3",
+      "holds": true,
+      "why": "Re-read at block 26438999: totalSupply() is 0 and paused() is false; transfers are gated only by whenNotPaused (SYBase.sol 170, SYBaseWithRewards.sol 91 override _beforeTokenTransfer)",
+      "checks": ["supply", "paused"]
+    },
+    {
+      "part": "evidence-1",
+      "holds": true,
+      "why": "permit-body, recover and match show the ECDSA path at lines 34, 49, 50; no-1271 and no-1271-legacy show neither isValidSignature selector in the 16,830-byte runtime code, and the verified tree has no other signature ask",
+      "checks": ["permit-body", "recover", "match", "no-1271", "no-1271-legacy"]
+    },
+    {
+      "part": "evidence-2",
+      "holds": true,
+      "why": "approve(spender, amount) external sets the caller's own allowance and emits Approval; no signature involved",
+      "checks": ["approve-body"]
+    },
+    {
+      "part": "title",
+      "holds": true,
+      "why": "Names who loses what (Sophon farming token holders lose permit when their accounts take code), 79 characters, no amounts, addresses or pattern codes"
+    },
+    {
+      "part": "justification",
+      "holds": true,
+      "why": "Accurate and within the migration-notice rubric: only the signed way is lost and only by the holder's own migration; the direct approve survives",
+      "checks": ["recover", "match", "approve-body"]
+    },
+    {
+      "part": "severity",
+      "holds": true,
+      "why": "A migration-notice that bites only when a key holder moves its own account to code is INFORMATIONAL by the rubric; nothing is locked"
+    },
+    {
+      "part": "pattern",
+      "holds": true,
+      "why": "PQ-19 matches exactly: a permit beside a direct call for the same act (patterns.md PQ-19 detection: a recovered address that must equal a named user, next to a direct function for the same act)"
+    },
+    {
+      "part": "action",
+      "holds": true,
+      "why": "Starts with a verb and says what the team can actually do; the token is not upgradeable, so informing users is the available step; the direct approve it points to exists",
+      "checks": ["approve-body"]
+    },
+    {
+      "part": "impact",
+      "holds": true,
+      "why": "liveness: permit dies for a migrated holder; no funds are locked or lost"
+    },
+    {
+      "part": "evidence-level",
+      "holds": true,
+      "why": "source: the verified source of this address backs every code claim, and the runtime code matches it"
+    },
+    {
+      "part": "whose",
+      "holds": true,
+      "why": "The card states no whose and may: value is $0 and no shares are outstanding (totalSupply 0 at the block)",
+      "checks": ["supply"]
+    },
+    {
+      "part": "facts",
+      "holds": true,
+      "why": "project pendle is named by the verified source: PendleERC20.sol line 11 'Pendle's ERC20 implementation' inside the contracts/pendle tree; symbol and supply read at the block match the card",
+      "checks": ["symbol", "supply"]
+    }
+  ],
+  "attempts": {
+    "erc1271": {
+      "result": "tried-holds",
+      "note": "permit's only signature ask is ECDSA.recover plus require(signer == owner) (PendleERC20Permit.sol 49-50); neither the ERC-1271 selector (1626ba7e) nor the legacy one (20c13b0b) is in the 16,830-byte runtime code, and the verified tree holds no isValidSignature at all",
+      "checks": ["no-1271", "no-1271-legacy", "recover", "match"]
+    },
+    "unused-implementation": {
+      "result": "does-not-apply",
+      "note": "no proxy points at this address (dossier scan.implementation_of empty) and it is not a proxy itself (facts.proxy_of null); the constructor-set symbol reads back from this address's own storage at the block, so this code is the used one"
+    },
+    "key-state": {
+      "result": "does-not-apply",
+      "note": "the card names no stored key; permit compares the recovered address with the owner argument, the holder named in the call, which is exactly the account the card says takes code"
+    },
+    "setter": {
+      "result": "does-not-apply",
+      "note": "the card names no key-replacement, upgrade or exit function; its action is to inform users, and facts.upgradeable is no, so no setter is expected"
+    },
+    "path-closed": {
+      "result": "does-not-apply",
+      "note": "permit is live and callable by anyone at the block, transfers are unpaused, and the deposit target sophonFarming (0xEfF8E65aC06D7FE70842A4d54959e8692d6AE064) still has code at the block, so the token can restart; nothing about the signed path is closed for good"
+    },
+    "direct-path": {
+      "result": "tried-holds",
+      "note": "the card says a direct approve exists and it does: approve(spender, amount) sets the caller's allowance with no signature (PendleERC20.sol 129-132), and a code-carrying account can still call it",
+      "checks": ["approve-body"]
+    },
+    "rechecked-later": {
+      "result": "does-not-apply",
+      "note": "permit checks the signature in the same call that spends it; patterns.md's PQ-15 carve-out names permits explicitly, and no voucher or channel state is stored"
+    },
+    "taken-back": {
+      "result": "does-not-apply",
+      "note": "this is a PQ-19 notice, not a rated PQ-15 finding, so the attempt has nothing to attach to"
+    },
+    "wrong-code": {
+      "result": "tried-holds",
+      "note": "the runtime code is 16,830 bytes, matching the dossier's scan of this address, and symbol, totalSupply and paused at block 26438999 return what the verified source predicts",
+      "checks": ["code-match", "symbol", "supply", "paused"]
+    },
+    "value-whose": {
+      "result": "does-not-apply",
+      "note": "the card claims $0 for this address and no whose; the dossier facts read 0 ETH and 0 tokens for this address and totalSupply is 0 at the block, so nothing is counted across the 3 family copies"
+    },
+    "children": {
+      "result": "does-not-apply",
+      "note": "the single recovery site is in this contract's own code (PendleERC20Permit.sol 49); the contracts it calls, SophonFarming and the point manager, play no part in permit"
+    },
+    "gas": {
+      "result": "does-not-apply",
+      "note": "not a gas finding; the scan records no fixed recovery gas constant (ec_gas_const null) and no gas stipend appears in the permit path"
+    },
+    "breaks-by-itself": {
+      "result": "does-not-apply",
+      "note": "under EIP-8151 ecrecover changes only when the recovered account has code; with nobody migrating nothing at the block fails, and no fixed or tight gas amount exists in the code"
+    }
+  },
+  "verdict": "agree",
+  "objections": [],
+  "checks": [
+    {
+      "id": "symbol",
+      "call": "0xbe9a9b386fdba0de5fd76fa2495b0940102ea1e4",
+      "fn": "symbol()(string)",
+      "is": "SY-sfPEPE",
+      "says": "the address is the SY-sfPEPE share token the card describes"
+    },
+    {
+      "id": "supply",
+      "call": "0xbe9a9b386fdba0de5fd76fa2495b0940102ea1e4",
+      "fn": "totalSupply()(uint256)",
+      "is": 0,
+      "says": "no shares are outstanding at the block"
+    },
+    {
+      "id": "paused",
+      "call": "0xbe9a9b386fdba0de5fd76fa2495b0940102ea1e4",
+      "fn": "paused()(bool)",
+      "is": false,
+      "says": "token transfers are not paused at the block"
+    },
+    {
+      "id": "permit-body",
+      "source": "0xbe9a9b386fdba0de5fd76fa2495b0940102ea1e4",
+      "file": "contracts/pendle/contracts/core/erc20/PendleERC20Permit.sol",
+      "line": 34,
+      "has": "function permit(",
+      "says": "permit is defined in this contract"
+    },
+    {
+      "id": "recover",
+      "source": "0xbe9a9b386fdba0de5fd76fa2495b0940102ea1e4",
+      "file": "contracts/pendle/contracts/core/erc20/PendleERC20Permit.sol",
+      "line": 49,
+      "has": "address signer = ECDSA.recover(hash, v, r, s);",
+      "says": "permit recovers the signer with plain ECDSA"
+    },
+    {
+      "id": "match",
+      "source": "0xbe9a9b386fdba0de5fd76fa2495b0940102ea1e4",
+      "file": "contracts/pendle/contracts/core/erc20/PendleERC20Permit.sol",
+      "line": 50,
+      "has": "require(signer == owner, \"ERC20Permit: invalid signature\");",
+      "says": "the recovered address must equal the holder named in the call"
+    },
+    {
+      "id": "approve-body",
+      "source": "0xbe9a9b386fdba0de5fd76fa2495b0940102ea1e4",
+      "file": "contracts/pendle/contracts/core/erc20/PendleERC20.sol",
+      "lines": [129, 131],
+      "has": "address owner = _msgSender();",
+      "says": "approve sets the caller's own allowance without a signature"
+    },
+    {
+      "id": "no-1271",
+      "bytecode": "0xbe9a9b386fdba0de5fd76fa2495b0940102ea1e4",
+      "has": "1626ba7e",
+      "absent": true,
+      "says": "the ERC-1271 isValidSignature selector is not in the runtime code"
+    },
+    {
+      "id": "no-1271-legacy",
+      "bytecode": "0xbe9a9b386fdba0de5fd76fa2495b0940102ea1e4",
+      "has": "20c13b0b",
+      "absent": true,
+      "says": "the legacy isValidSignature selector is not in the runtime code"
+    },
+    {
+      "id": "code-match",
+      "code": "0xbe9a9b386fdba0de5fd76fa2495b0940102ea1e4",
+      "is": "contract",
+      "bytes": 16830,
+      "says": "16,830 bytes of runtime code, matching the dossier's scan of this address"
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+ "verdict": "accept",
+ "class": "",
+ "reason": "permit requires recovered signer==holder via ecrecover (permit lines 71-72, ECDSA:152), no isValidSignature in code or source, direct approve remains; checks ok at block; PQ-19 fits",
+ "notes": [
+  "The only ecrecover in source/ is ECDSAUpgradeable.sol:152; DOMAIN_SEPARATOR is a view with no setter, pause gates only _beforeTokenTransfer (Grain.sol:60-63) \u2014 matching the card's mechanism notes.",
+  "Selector checks put the implementation address in the selector field; the node resolved fn to 0xd505accf/0x095ea7b3 and found both, so the claim they support holds."
+ ],
+ "claims": "d13582fc3b65214ee98f0c9f6e2364c0630790da8c4a4cf12661d0e1232bd265",
+ "model": "another model, from --prepare",
+ "at": "2026-12-15T22:04:45Z"
+}

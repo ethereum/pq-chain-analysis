@@ -1,0 +1,68 @@
+[
+ {
+  "id": "src-130",
+  "says": "permit recovers the signature with the ecrecover precompile",
+  "status": "ok",
+  "found": "UniswapV3xPYT.sol lines 130-130: address recoveredAddress = ecrecover("
+ },
+ {
+  "id": "src-154",
+  "says": "permit accepts only when the recovery equals the owner argument the caller named, and reverts otherwise",
+  "status": "ok",
+  "found": "UniswapV3xPYT.sol lines 154-154: require(recoveredAddress != address(0) && recoveredAddress == owner, \"INVALID_SIGNER\");"
+ },
+ {
+  "id": "src-156",
+  "says": "on a match permit sets that holder's allowance for the spender",
+  "status": "ok",
+  "found": "UniswapV3xPYT.sol lines 156-156: allowance[recoveredAddress][spender] = value;"
+ },
+ {
+  "id": "src-69",
+  "says": "approve sets the caller's own allowance with no signature",
+  "status": "ok",
+  "found": "UniswapV3xPYT.sol lines 69-69: allowance[msg.sender][spender] = amount;"
+ },
+ {
+  "id": "no-1271-32",
+  "says": "the ERC-1271 isValidSignature(bytes32,bytes) selector is not in the runtime code",
+  "status": "ok",
+  "found": "absent in 17,939 bytes"
+ },
+ {
+  "id": "sel-approve",
+  "says": "the approve selector is in the runtime code",
+  "status": "ok",
+  "found": "0x095ea7b3 present"
+ },
+ {
+  "id": "sel-permit",
+  "says": "the EIP-2612 permit selector is in the runtime code",
+  "status": "ok",
+  "found": "0xd505accf present"
+ },
+ {
+  "id": "call-supply",
+  "says": "the token had no supply at block 26,438,999",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "call-asset",
+  "says": "the token's ERC-4626 asset is the token the asset-holding check balances",
+  "status": "ok",
+  "found": "0xc88a6d96fc61b0ed93968315195f5f92b4f08b57"
+ },
+ {
+  "id": "call-balance",
+  "says": "the address held none of its asset at block 26,438,999",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "call-name",
+  "says": "the token's on-chain name names the Timeless team",
+  "status": "ok",
+  "found": "Timeless Popcorn USD Coin Vault xPYT"
+ }
+]

@@ -1,0 +1,42 @@
+{
+ "cold_read": {
+  "what_is_wrong": "Akairo's only signed path, the executeMetaTransaction relay, verifies the holder's signature with a bare ecrecover, so under EIP-8151 a holder whose account takes real code can no longer use it; direct calls remain.",
+  "how_bad": "INFORMATIONAL migration notice: the loss only bites a holder who migrates their own account to code, and the collection is sold out with the relayed mint forwarding no ETH, so the shortcut is already dead weight.",
+  "whose_money": "Nobody's directly: the card says the contract holds $0 and the NFTs belong to holders who act by direct calls, so no funds sit in this contract for anyone to take or lock.",
+  "what_can_the_team_do": "Nothing structural: the card tells holders to call the token's functions directly, since the relayed path forwards no ETH and stops verifying for accounts with real code."
+ },
+ "parts": [
+  {"part": "what-1", "holds": true, "why": "ERC721Tradeable.sol line 35 fixes MAX_SUPPLY = 111; the author's calls read totalSupply() 111 and isSaleActive() true at the block, so sold-out with the sale flag still on is right.", "checks": []},
+  {"part": "what-2", "holds": true, "why": "NativeMetaTransaction.sol lines 41-44 require verify(userAddress, metaTx, ...) and lines 92-99 return signer == ecrecover(...), where signer is the userAddress named in the call.", "checks": []},
+  {"part": "what-3", "holds": true, "why": "verify() has no ERC-1271 or code-size branch (the only ecrecover in the whole bundle is line 94), so a recovered account with real code returns nothing, fails the comparison, and the require at line 43 reverts; ERC721.sol line 156 and lines 136-138 gate transferFrom and setApprovalForAll on _msgSender() with no signature.", "checks": ["direct-transfer"]},
+  {"part": "evidence-1", "holds": true, "why": "It points at executeMetaTransaction's recovery and requirement to match the named user, which is exactly verify() at NativeMetaTransaction.sol lines 92-99 with signer = userAddress.", "checks": []},
+  {"part": "evidence-2", "holds": true, "why": "Line 56 calls address(this).call with no value attached; with MAX_FREE = 0 (ERC721Tradeable.sol line 33) the price branch at Akairo.sol line 71 always fires, and the author's calls observed 'incorrect value sent', so the relayed mint cannot succeed even with a valid signature.", "checks": []},
+  {"part": "title", "holds": true, "why": "'Check before you migrate' is 24 characters, within 20-80, with no amounts, addresses or pattern codes, and states what the notice asks: check before moving your account to code.", "checks": []},
+  {"part": "justification", "holds": true, "why": "117 characters, within 120: the relay checks with ecrecover and an account taking real code stops verifying, while direct calls remain — each half backed by relay-verify and the transfer/approve checks.", "checks": []},
+  {"part": "severity", "holds": true, "why": "INFORMATIONAL is the migration-notice rating: the loss needs the holder to move their own account to code, which any holder can already decline to do, and the card says what to do first.", "checks": []},
+  {"part": "pattern", "holds": true, "why": "patterns.md PQ-19 is 'A signed shortcut that a migrated signer loses', category migration-notice, whose in-words line matches this relayed-call case; the same act stays open by a direct call, so PQ-19 and not a rated pattern.", "checks": []},
+  {"part": "action", "holds": true, "why": "126 characters starting with a verb, and both of its claims hold: line 56 forwards no ETH, and verification stops for accounts with real code under the change.", "checks": []}
+ ],
+ "attempts": {
+  "erc1271": {"result": "tried-holds", "note": "I looked for another way a coded signer is asked: the whole verified bundle has one ecrecover (NativeMetaTransaction.sol line 94), no isValidSignature, no code-size branch, and the ERC-1271 selector is not in the runtime code.", "checks": ["no-1271"]},
+  "unused-implementation": {"result": "does-not-apply", "note": "The dossier reads proxy_of and implementation_of null and no copies; this address is itself the live NFT contract with 13 transactions in 90 days and totalSupply() 111 read on it at the block."},
+  "key-state": {"result": "does-not-apply", "note": "The card names no stored key: the checked signer is the per-call userAddress (nonce and from built from it at NativeMetaTransaction.sol lines 35-39), so nothing can be unset or already a contract."},
+  "setter": {"result": "does-not-apply", "note": "The card names no replace/upgrade/exit function; its action is to call the token's functions directly, and the contract's setters (setPublicSale, setFreePerWallet, setBaseTokenURI) touch nothing on the signed path."},
+  "path-closed": {"result": "tried-holds", "note": "The relay entry point is public and payable with no gating modifier and does not read the sale flag, and the author's relay-valid-sig call shows it executing to the inner call's failure at the block, so the signed path is open and the card's loss is real.", "checks": ["path-open"]},
+  "direct-path": {"result": "tried-holds", "note": "The card says direct calls exist and they do: transferFrom guards on _isApprovedOrOwner(_msgSender(), tokenId) and setApprovalForAll on _msgSender(), neither reading any signature.", "checks": ["direct-transfer"]},
+  "rechecked-later": {"result": "does-not-apply", "note": "The signature is verified and consumed atomically inside executeMetaTransaction (require at lines 41-44, inner call at lines 56-58 of the same frame); nothing stores it for a later on-chain check and no other party holds one."},
+  "taken-back": {"result": "does-not-apply", "note": "This is a PQ-19 migration notice, not a rated PQ-15 finding, so the take-back test has nothing to act on."},
+  "wrong-code": {"result": "does-not-apply", "note": "The card cites files of this address's own verified bundle (the dossier's source list matches, code hash e5024608... read directly from this address, verified), and its one ecrecover is compiled into this runtime code (scan n_ec=1)."},
+  "value-whose": {"result": "does-not-apply", "note": "The card states $0 held and makes no whose claim, which the format allows at $0; the dossier reads 0 ETH, 0 tokens and value_usd 0 at the block."},
+  "children": {"result": "does-not-apply", "note": "The recovery is compiled into this address's own code and the contract calls no external verifier; the ProxyRegistry read in isApprovedForAll (Akairo.sol lines 122-134) is an approval whitelist, not a signature check."},
+  "gas": {"result": "does-not-apply", "note": "Not a gas finding: the code's constants are PRICE, MAX_SUPPLY, MAX_PER_TX and MAX_PER_WALLET, none a gas budget, and the recovery's gas is paid by the voluntary relayer."},
+  "breaks-by-itself": {"result": "does-not-apply", "note": "With nobody migrating nothing fails: ecrecover behaves normally for accounts without code, the relay still runs (the author's relay-valid-sig reverts only at the inner price check, today's behavior), and the dossier lists no replay for this address."}
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {"id": "no-1271", "bytecode": "0x0267bffd91eb1935dd75d6c359bc5f8b0f9c121c", "has": "1626ba7e", "absent": true, "says": "the ERC-1271 isValidSignature selector is not in the runtime code, so a coded signer is never asked another way"},
+  {"id": "path-open", "source": "0x0267bffd91eb1935dd75d6c359bc5f8b0f9c121c", "file": "NativeMetaTransaction.sol", "lines": [28, 34], "has": "public payable returns (bytes memory)", "says": "executeMetaTransaction is public and payable with no gating modifier, so the signed path is open"},
+  {"id": "direct-transfer", "source": "0x0267bffd91eb1935dd75d6c359bc5f8b0f9c121c", "file": "ERC721.sol", "line": 156, "has": "require(_isApprovedOrOwner(_msgSender(), tokenId)", "says": "transferFrom guards on the caller being owner or approved, with no signature, so the direct path exists"}
+ ]
+}

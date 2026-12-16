@@ -1,0 +1,68 @@
+[
+ {
+  "id": "impl-slot",
+  "says": "the proxy's EIP-1967 implementation slot names the verified PlsCYPHToken the card cites",
+  "status": "ok",
+  "found": "0x0000000000000000000000007106003caba9a49d8098b67b49d8b95c3ff66126"
+ },
+ {
+  "id": "no-1271",
+  "says": "the ERC-1271 isValidSignature selector is not in the runtime code",
+  "status": "ok",
+  "found": "absent in 7,759 bytes"
+ },
+ {
+  "id": "no-1271-legacy",
+  "says": "the legacy isValidSignature selector is not in the runtime code",
+  "status": "ok",
+  "found": "absent in 7,759 bytes"
+ },
+ {
+  "id": "permit-sel",
+  "says": "the permit selector is in the implementation's runtime code",
+  "status": "ok",
+  "found": "0xd505accf present"
+ },
+ {
+  "id": "approve-sel",
+  "says": "the approve selector is in the implementation's runtime code",
+  "status": "ok",
+  "found": "0x095ea7b3 present"
+ },
+ {
+  "id": "no-pause",
+  "says": "no pause selector in the implementation's runtime code",
+  "status": "ok",
+  "found": "0x8456cb59 absent"
+ },
+ {
+  "id": "permit-live",
+  "says": "permit executes its real body at the block: it reverts with the permit's own expired-deadline error, not uninitialized or paused",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted: by\\x13\\x02\\x00\\x00\\x00\\x00)"
+ },
+ {
+  "id": "approve-src",
+  "says": "approve is a plain direct call that sets the caller's own allowance with no signature",
+  "status": "ok",
+  "found": "lib/openzeppelin-contracts-upgradeable/contracts/token/ERC20/ERC20Upgradeable.sol lines 143-143: function approve(address spender, uint256 value) public virtual returns (bool) {"
+ },
+ {
+  "id": "ecrecover-src",
+  "says": "the recovery is the ecrecover precompile with the caller's own gas, no fixed budget",
+  "status": "ok",
+  "found": "lib/openzeppelin-contracts/contracts/utils/cryptography/ECDSA.sol lines 190-190: address signer = ecrecover(hash, v, r, s);"
+ },
+ {
+  "id": "eth-balance",
+  "says": "the proxy holds no ETH",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "self-balance",
+  "says": "the token holds none of itself",
+  "status": "ok",
+  "found": "0"
+ }
+]

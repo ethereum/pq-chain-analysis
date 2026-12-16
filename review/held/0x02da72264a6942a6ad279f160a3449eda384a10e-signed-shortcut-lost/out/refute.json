@@ -1,0 +1,51 @@
+{
+ "cold_read": {
+  "what_is_wrong": "The token's signed allowance path (permit) stops working for a holder whose account takes real code, while approve by direct call keeps working.",
+  "how_bad": "Informational: a signing convenience is lost for holders who migrate to code; nothing is locked and no funds can move.",
+  "whose_money": "Nobody's at the block: the address holds $0 and supply is 0, so there are no holders whose money is at stake.",
+  "what_can_the_team_do": "Tell holders that a permit call fails once their account takes real code; approve by direct call still works."
+ },
+ "parts": [
+  {"part": "what-1", "holds": true, "why": "permit (draft-ERC20PermitUpgradeable.sol lines 64-77) sets an allowance from a signature; approve (ERC20Upgradeable.sol lines 141-142) sets it for _msgSender() with none", "checks": ["permit-src", "approve-src"]},
+  {"part": "what-2", "holds": true, "why": "permit's only recovery is ECDSAUpgradeable.recover then require(signer == owner) at lines 71-72, no ERC-1271 branch, so under the change a holder account with real code cannot use it; approve takes the allowance from _msgSender() and the token is not paused at the block", "checks": ["permit-src", "no-1271", "approve-src", "not-paused"]},
+  {"part": "what-3", "holds": true, "why": "totalSupply() reads 0 at the block and the bridge sequence nonce() is 0; mint is onlyOwner (Stablecoin.sol line 99) and owner() 0x98a85524370aff7226e541f24702ec05456df2e3 has empty code, a plain EOA presumed live", "checks": ["supply-0", "bridge-0", "owner-eoa"]},
+  {"part": "evidence-1", "holds": true, "why": "the cited permit lines exist and say this: line 71 recovers with ECDSAUpgradeable.recover, line 72 requires the signer to equal the holder argument", "checks": ["permit-src"]},
+  {"part": "evidence-2", "holds": true, "why": "the cited approve lines exist: lines 141-142 of ERC20Upgradeable.sol approve from _msgSender() with no signature", "checks": ["approve-src"]},
+  {"part": "evidence-3", "holds": true, "why": "my own reads at the block agree: totalSupply() is 0 and paused() is false", "checks": ["supply-0", "not-paused"]},
+  {"part": "title", "holds": true, "why": "66 characters, names what is wrong and for whom, no addresses, amounts or pattern codes, and it is what the code does"},
+  {"part": "justification", "holds": true, "why": "matches the code: one ecrecover path in permit, approve beside it, supply 0 so nothing is locked"},
+  {"part": "severity", "holds": true, "why": "the break needs the holder's own account to take code, which is a migration notice, INFORMATIONAL whatever it would lock; nothing breaks with nobody acting"},
+  {"part": "pattern", "holds": true, "why": "PQ-19's own words: a signed shortcut stops working for an account with real code while the direct call still works; permit beside approve is exactly that"},
+  {"part": "action", "holds": true, "why": "starts with a verb, fits the team, and states what the code shows: permit reverts for an owner account with real code, approve does not"},
+  {"part": "whose", "holds": true, "why": "the card names no whose; the address holds 0 ETH and supply is 0, and whose may stay empty when value is 0", "checks": ["eth-0", "supply-0"]},
+  {"part": "facts", "holds": true, "why": "every header fact I re-read matches: the EIP-1967 slot points at the cited implementation, owner is a live EOA, supply 0, not paused, 0 ETH", "checks": ["proxy-slot", "owner-eoa", "supply-0", "not-paused", "eth-0"]}
+ ],
+ "attempts": {
+  "erc1271": {"result": "tried-holds", "note": "permit's only recovery is ECDSAUpgradeable.recover(hash, v, r, s) at line 71 with require(signer == owner) at line 72; no isValidSignature and no code-size branch anywhere in the implementation's verified source, and the ERC-1271 selector is absent from the runtime code, so the card's claim stands", "checks": ["no-1271"]},
+  "unused-implementation": {"result": "does-not-apply", "note": "the address is an EIP-1967 proxy holding the token's own state (owner, paused, nonce all read from it), not implementation code; the card is about this address and its users"},
+  "key-state": {"result": "does-not-apply", "note": "the card names no stored key: permit's subject is the owner argument of each call, checked as require(signer == owner), so there is no unset, stale or already-contract key to point at"},
+  "setter": {"result": "does-not-apply", "note": "the card names no key-replacement, upgrade or exit function; the setters it mentions (mint, pause) are owner-only and owner() is a plain EOA with no shown death"},
+  "path-closed": {"result": "does-not-apply", "note": "permit is not closed for good: the token is not paused at the block and nothing disables permit; it only reverts for an owner whose account has real code, which is what the card says"},
+  "direct-path": {"result": "tried-holds", "note": "the card says a direct approve exists and it does: approve(address, uint256) at ERC20Upgradeable.sol lines 141-142 sets the allowance for _msgSender() with no signature, and it runs while the token is not paused at the block", "checks": ["approve-src", "not-paused"]},
+  "rechecked-later": {"result": "does-not-apply", "note": "no other party holds a permit signature and acts on it later: the token itself checks the signature inside the same permit call, and no voucher, channel or stored state is built on it"},
+  "taken-back": {"result": "does-not-apply", "note": "this is the PQ-19 notice about a lost shortcut, not a PQ-15 rated signature: once a permit call is done nobody relies on that signature later, so there is nothing for a signer to take back"},
+  "wrong-code": {"result": "tried-holds", "note": "the EIP-1967 slot at the block reads 0x...5680d0dba7a8f8ad218d8290d9890809c308174f, the verified implementation whose source I read (permit, approve, mint exactly as the card says); the proxy's 2,104 bytes are the transparent proxy", "checks": ["proxy-slot"]},
+  "value-whose": {"result": "tried-holds", "note": "the card claims $0 for this address: getEthBalance reads 0, the dossier read 0 ETH and 0 priced tokens, and supply is 0 so no tokens exist anywhere; the card names no whose", "checks": ["eth-0", "supply-0"]},
+  "children": {"result": "does-not-apply", "note": "the recovery sits in this implementation's own permit, not in a contract it deploys or calls; the scan found exactly one ecrecover-shaped call in the code and no delegate-calls"},
+  "gas": {"result": "does-not-apply", "note": "the card makes no gas claim and no fixed gas amount appears in it; the recovery price change is not part of what it says"},
+  "breaks-by-itself": {"result": "tried-holds", "note": "nothing fails with nobody migrating: the only recovery in the code sits inside permit, which runs only when a holder presents a signature, and supply is 0 with the bridge sequence still 0, so no pending state exercises it", "checks": ["supply-0", "bridge-0"]}
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {"id": "proxy-slot", "storage": "0x02da72264a6942a6ad279f160a3449eda384a10e", "slot": "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc", "is": "0x0000000000000000000000005680d0dba7a8f8ad218d8290d9890809c308174f", "says": "the EIP-1967 slot points at the verified implementation the card cites"},
+  {"id": "owner-eoa", "code": "0x98a85524370aff7226e541f24702ec05456df2e3", "is": "empty", "says": "the owner that can mint and pause is a plain EOA, not a contract"},
+  {"id": "supply-0", "call": "0x02da72264a6942a6ad279f160a3449eda384a10e", "fn": "totalSupply()(uint256)", "is": 0, "says": "no token exists at the block"},
+  {"id": "not-paused", "call": "0x02da72264a6942a6ad279f160a3449eda384a10e", "fn": "paused()(bool)", "is": false, "says": "the token is not paused at the block"},
+  {"id": "bridge-0", "call": "0x02da72264a6942a6ad279f160a3449eda384a10e", "fn": "nonce()(uint256)", "is": 0, "says": "the bridge mint and burn sequence is still 0"},
+  {"id": "eth-0", "call": "0xcA11bde05977b3631167028862bE2a173976CA11", "fn": "getEthBalance(address)(uint256)", "args": ["0x02da72264a6942a6ad279f160a3449eda384a10e"], "is": 0, "says": "the proxy holds no ETH"},
+  {"id": "permit-src", "source": "0x5680d0dba7a8f8ad218d8290d9890809c308174f", "file": "draft-ERC20PermitUpgradeable.sol", "lines": [71, 72], "has": "address signer = ECDSAUpgradeable.recover(hash, v, r, s); require(signer == owner, \"ERC20Permit: invalid signature\");", "says": "permit recovers the holder with ecrecover and requires it to equal the holder argument"},
+  {"id": "approve-src", "source": "0x5680d0dba7a8f8ad218d8290d9890809c308174f", "file": "ERC20Upgradeable.sol", "lines": [141, 142], "has": "function approve(address spender, uint256 amount) public virtual override returns (bool) { address owner = _msgSender();", "says": "approve sets the allowance for the caller with no signature"},
+  {"id": "no-1271", "bytecode": "0x5680d0dba7a8f8ad218d8290d9890809c308174f", "has": "1626ba7e", "absent": true, "says": "the ERC-1271 isValidSignature selector is not in the runtime code"}
+ ]
+}

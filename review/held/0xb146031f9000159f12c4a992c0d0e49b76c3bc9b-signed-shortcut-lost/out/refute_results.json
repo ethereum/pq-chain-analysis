@@ -1,0 +1,38 @@
+[
+ {
+  "id": "implslot2",
+  "says": "at the block the card's address is the live proxy whose implementation slot names the verified ImmutableNFTStrategy I read",
+  "status": "ok",
+  "found": "0x0000000000000000000000008bf040fa760b83f7f15a24cc6e23fec4f33d6683"
+ },
+ {
+  "id": "shell",
+  "says": "the proxy's runtime code is the bare ERC-1967 delegatecall shell that loads the implementation slot from its own code and forwards the call, with no dispatcher, admin or upgrade entrypoint of its own",
+  "status": "ok",
+  "found": "present in 121 bytes"
+ },
+ {
+  "id": "no1271",
+  "says": "the ERC-1271 isValidSignature selector is not in the deployed implementation code, so permit never accepts a code account's signature another way",
+  "status": "ok",
+  "found": "absent in 17,917 bytes"
+ },
+ {
+  "id": "permiteq2",
+  "says": "permit's only signature check is the ecrecover precompile result compared with the holder argument, and it reverts InvalidPermit() otherwise",
+  "status": "ok",
+  "found": "lib/solady/src/tokens/ERC20.sol lines 447-457: mstore(0x60, s) let t := staticcall(gas(), 1, 0x00, 0x80, 0x20, 0x20) // If the ecrecover fails, the returndatasize will"
+ },
+ {
+  "id": "approve2",
+  "says": "the direct approve call is stock Solady ERC20 and performs the same allowance-setting act with no signature",
+  "status": "ok",
+  "found": "lib/solady/src/tokens/ERC20.sol lines 186-186: function approve(address spender, uint256 amount) public virtual returns (bool) {"
+ },
+ {
+  "id": "ethdust",
+  "says": "the address holds about 0.000012 ETH of dust and nothing else, so the card's $0 holding is right",
+  "status": "ok",
+  "found": "11976558266220"
+ }
+]

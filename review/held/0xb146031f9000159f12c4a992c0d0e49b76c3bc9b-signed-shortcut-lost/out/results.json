@@ -1,0 +1,116 @@
+[
+ {
+  "id": "implslot",
+  "says": "the implementation slot names 0x8bf040fa760b83f7f15a24cc6e23fec4f33d6683, the verified ImmutableNFTStrategy",
+  "status": "ok",
+  "found": "0x0000000000000000000000008bf040fa760b83f7f15a24cc6e23fec4f33d6683"
+ },
+ {
+  "id": "symbol",
+  "says": "the token's symbol is NAASTR",
+  "status": "ok",
+  "found": "NAASTR"
+ },
+ {
+  "id": "name",
+  "says": "the token's name is NotAnArtistStrategy; the permit domain is built from it",
+  "status": "ok",
+  "found": "NotAnArtistStrategy"
+ },
+ {
+  "id": "tsupply",
+  "says": "the full one-billion supply (18 decimals) exists; the token is live",
+  "status": "ok",
+  "found": "1000000000000000000000000000"
+ },
+ {
+  "id": "factory",
+  "says": "the launch factory is 0x49a5237f2fc2ecc6a245364c5b6e3de0f3b8423a, the only caller of updateName",
+  "status": "ok",
+  "found": "0x49a5237f2fc2ecc6a245364c5b6e3de0f3b8423a"
+ },
+ {
+  "id": "supplyleft",
+  "says": "the launch factory holds only 21,584 wei of its minted 1e27, so the supply sits with holders",
+  "status": "ok",
+  "found": "21584"
+ },
+ {
+  "id": "ownerzero",
+  "says": "ownership is renounced, so no owner-only function can run",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000"
+ },
+ {
+  "id": "managerzero",
+  "says": "no manager is set, so the owner-or-manager functions are unreachable too",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000"
+ },
+ {
+  "id": "ds",
+  "says": "the permit domain separator computes at the block, so the signed path is live",
+  "status": "ok",
+  "found": "0x516b83175b87a15c268a0525c502b2610e9e7ef87e4b3d85e98bc61a9623be88"
+ },
+ {
+  "id": "permitfn",
+  "says": "the deployed bytecode carries the permit function",
+  "status": "ok",
+  "found": "0xd505accf present"
+ },
+ {
+  "id": "nopause",
+  "says": "the deployed bytecode has no pause function; no switch can stop permit",
+  "status": "ok",
+  "found": "0x8456cb59 absent"
+ },
+ {
+  "id": "permitpre",
+  "says": "permit recovers the signature with the ecrecover precompile",
+  "status": "ok",
+  "found": "lib/solady/src/tokens/ERC20.sol lines 448-449: let t := staticcall(gas(), 1, 0x00, 0x80, 0x20, 0x20) // If the ecrecover fails, the returndatasize will be 0x00,"
+ },
+ {
+  "id": "permiteq",
+  "says": "a permit is accepted only when the recovered address equals the holder; it reverts otherwise",
+  "status": "ok",
+  "found": "lib/solady/src/tokens/ERC20.sol lines 454-456: if iszero(eq(mload(returndatasize()), owner)) { mstore(0x00, 0xddafbaef) // `InvalidPermit()`. revert(0x1c, 0x04)"
+ },
+ {
+  "id": "approvecall",
+  "says": "the direct approve call does the same act without a signature",
+  "status": "ok",
+  "found": "lib/solady/src/tokens/ERC20.sol lines 186-186: function approve(address spender, uint256 amount) public virtual returns (bool) {"
+ },
+ {
+  "id": "domainfly",
+  "says": "the domain separator is computed from the token's name, version hash, chain id and its own address on every call, nothing is stored",
+  "status": "ok",
+  "found": "lib/solady/src/tokens/ERC20.sol lines 472-486: function DOMAIN_SEPARATOR() public view virtual returns (bytes32 result) { bytes32 nameHash = _constantNameHash(); // We"
+ },
+ {
+  "id": "updname",
+  "says": "after init only the factory can change the token's name, the one live input to the permit domain",
+  "status": "ok",
+  "found": "src/strategies/BaseStrategy.sol lines 279-281: function updateName(string memory _tokenName) external onlyFactory { tokenName = _tokenName; }"
+ },
+ {
+  "id": "upgdis",
+  "says": "the only upgrade entrypoint reverts unconditionally, so the permit code can never change",
+  "status": "ok",
+  "found": "src/strategies/ImmutableNFTStrategy.sol lines 15-16: function upgradeToAndCall(address, bytes calldata) public payable override { revert UpgradesDisabled();"
+ },
+ {
+  "id": "lastbuy",
+  "says": "the buy-cap clock last reset at block 26,146,202 (launch or an NFT purchase), 292,797 blocks before the read block",
+  "status": "ok",
+  "found": "26146202"
+ },
+ {
+  "id": "team",
+  "says": "the verified source names TokenWorks as the team behind this contract",
+  "status": "ok",
+  "found": "src/strategies/NFTStrategy.sol lines 20-20: /// @author TokenWorks (https://token.works/)"
+ }
+]

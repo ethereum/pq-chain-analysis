@@ -1,0 +1,44 @@
+[
+ {
+  "id": "impl-slot0",
+  "says": "Initializable's version is 255 in the implementation's own slot 0, so its initializers are disabled and cannot run again",
+  "status": "ok",
+  "found": "0x00000000000000000000000000000000000000000000000000000000000000ff"
+ },
+ {
+  "id": "impl-supply",
+  "says": "No token exists at this address: the supply in its own state is 0",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "impl-owner",
+  "says": "No owner is set at this address",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000"
+ },
+ {
+  "id": "impl-eth",
+  "says": "No ETH is held at this address",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "proxy-impl",
+  "says": "The EIP-1967 slot of proxy 0xaabdb19633ee1af7200d8a1fcc20c803130f23ba points at this implementation, so the proxy runs this code with its own state",
+  "status": "ok",
+  "found": "0x0000000000000000000000009a44a846dfe98b78ac1fd4060acea09079df743d"
+ },
+ {
+  "id": "permit-recover",
+  "says": "The code's one ECDSA recovery is permit's, recovered by ECDSAUpgradeable.recover - the path the PQ-19 row is about",
+  "status": "ok",
+  "found": "node_modules/@openzeppelin/contracts-upgradeable/token/ERC20/extensions/ERC20PermitUpgradeable.sol lines 71-71: address signer = ECDSAUpgradeable.recover(hash, v, r, s);"
+ },
+ {
+  "id": "uups-delegatecall",
+  "says": "The delegatecall the scanner saw is the UUPS upgrade path's call to the newImplementation argument, not a signature path",
+  "status": "ok",
+  "found": "node_modules/@openzeppelin/contracts-upgradeable/proxy/ERC1967/ERC1967UpgradeUpgradeable.sol lines 68-68: AddressUpgradeable.functionDelegateCall(newImplementation, data);"
+ }
+]
