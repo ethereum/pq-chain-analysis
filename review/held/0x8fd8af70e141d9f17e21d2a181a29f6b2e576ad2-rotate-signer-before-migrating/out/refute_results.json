@@ -1,0 +1,236 @@
+[
+ {
+  "id": "code",
+  "says": "the address holds the 19,262-byte DHPTSwap contract code",
+  "status": "ok",
+  "found": "contract, 19,262 bytes"
+ },
+ {
+  "id": "proxy-slot",
+  "says": "the EIP-1967 implementation slot is zero: this address is not a proxy",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "no-upgrade",
+  "says": "the runtime code has no upgradeTo selector",
+  "status": "ok",
+  "found": "0x3659cfe6 absent"
+ },
+ {
+  "id": "slot0",
+  "says": "the Initializable flag word at slot 0 is zero: initialize has never run",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "owner-zero",
+  "says": "owner() is the zero address at the block",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000"
+ },
+ {
+  "id": "oracle-zero",
+  "says": "oracle() is the zero address at the block",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000"
+ },
+ {
+  "id": "buy-off",
+  "says": "oracle buying is switched off at the block",
+  "status": "ok",
+  "found": "False"
+ },
+ {
+  "id": "sell-off",
+  "says": "oracle selling is switched off at the block",
+  "status": "ok",
+  "found": "False"
+ },
+ {
+  "id": "bias-zero",
+  "says": "oracleBlockBias() is zero at the block: initialize has never run",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "init-open",
+  "says": "initialize succeeds from an arbitrary caller at the block",
+  "status": "ok",
+  "found": ""
+ },
+ {
+  "id": "init-fn",
+  "says": "initialize is public and guarded only by the initializer modifier",
+  "status": "ok",
+  "found": "DHPTSwap.sol lines 831-831: function initialize(IAddressResolver _addressResolver, address _factory, address _oracle) public initializer {"
+ },
+ {
+  "id": "init-set",
+  "says": "initialize writes the stored oracle key from its argument",
+  "status": "ok",
+  "found": "DHPTSwap.sol lines 831-843: function initialize(IAddressResolver _addressResolver, address _factory, address _oracle) public initializer { OwnableUp"
+ },
+ {
+  "id": "init-owner",
+  "says": "the ownable initializer sets the caller as the owner",
+  "status": "ok",
+  "found": "DHPTSwap.sol lines 624-631: function __Ownable_init_unchained() internal initializer { address msgSender = _msgSender(); _owner = msgSender; emit Ow"
+ },
+ {
+  "id": "oracle-var",
+  "says": "the oracle key is a storage variable in the contract",
+  "status": "ok",
+  "found": "DHPTSwap.sol lines 780-780: address public oracle;"
+ },
+ {
+  "id": "entry-buy",
+  "says": "oracleBuyDHPT requires a signature from the stored oracle key",
+  "status": "ok",
+  "found": "DHPTSwap.sol lines 983-983: require(_isOracleSigValid(msg.sender, blockNumber, poolAddress, poolPrice, stableCoinAmount, signature), \"signature inva"
+ },
+ {
+  "id": "entry-sell",
+  "says": "oracleSellDHPT requires a signature from the stored oracle key",
+  "status": "ok",
+  "found": "DHPTSwap.sol lines 1023-1023: require(_isOracleSigValid(msg.sender, blockNumber, poolAddress, poolPrice, stableCoinAmount, signature), \"signature inva"
+ },
+ {
+  "id": "entry-from",
+  "says": "oracleBuyDHPTFrom requires a signature from the stored oracle key",
+  "status": "ok",
+  "found": "DHPTSwap.sol lines 1058-1058: require(_isOracleSigValid(msg.sender, blockNumber, poolAddress, poolPrice, susdAmount, signature), \"signature invalid\");"
+ },
+ {
+  "id": "entry-swap",
+  "says": "oracleSwapDHPT requires a signature from the stored oracle key",
+  "status": "ok",
+  "found": "DHPTSwap.sol lines 1103-1103: require(_isOracleSwapSigValid(msg.sender, blockNumber, poolAddressA, poolPriceA, poolAmountA, poolAddressB, poolPriceB, "
+ },
+ {
+  "id": "sig-buy",
+  "says": "the buy and sell signature helper accepts only a signature that recovers to the stored oracle key",
+  "status": "ok",
+  "found": "DHPTSwap.sol lines 1152-1152: if (ECDSA.recover(ethHash, signature) == oracle) {"
+ },
+ {
+  "id": "sig-swap",
+  "says": "the swap signature helper accepts only a signature that recovers to the stored oracle key",
+  "status": "ok",
+  "found": "DHPTSwap.sol lines 1167-1167: if (ECDSA.recover(ethHash, signature) == oracle) {"
+ },
+ {
+  "id": "ecrecover",
+  "says": "ECDSA.recover takes the signer from the ecrecover precompile",
+  "status": "ok",
+  "found": "DHPTSwap.sol lines 737-737: address signer = ecrecover(hash, v, r, s);"
+ },
+ {
+  "id": "signer-zero",
+  "says": "an empty recovery result makes the signature check revert",
+  "status": "ok",
+  "found": "DHPTSwap.sol lines 738-738: require(signer != address(0), \"ECDSA: invalid signature\");"
+ },
+ {
+  "id": "setoracle",
+  "says": "setOracle, onlyOwner, replaces the stored oracle key",
+  "status": "ok",
+  "found": "DHPTSwap.sol lines 1244-1249: function setOracle(address _oracle) public onlyOwner { oracle = _oracle; }"
+ },
+ {
+  "id": "onlyowner",
+  "says": "onlyOwner accepts calls only from the stored owner",
+  "status": "ok",
+  "found": "DHPTSwap.sol lines 645-645: require(_owner == _msgSender(), \"Ownable: caller is not the owner\");"
+ },
+ {
+  "id": "enable-switches",
+  "says": "enableBuySell, onlyOwner, sets the oracle buy and sell switches",
+  "status": "ok",
+  "found": "DHPTSwap.sol lines 1284-1292: function enableBuySell(bool _enableBuy, bool _enableSell, bool _enableOracleBuy, bool _enableOracleSell) public onlyOwne"
+ },
+ {
+  "id": "nonoracle-buy",
+  "says": "buyDHPT is a direct call with no signature parameter",
+  "status": "ok",
+  "found": "DHPTSwap.sol lines 893-893: function buyDHPT(address poolAddress, address stableCoin, uint256 stableCoinAmount) public {"
+ },
+ {
+  "id": "nonoracle-price",
+  "says": "the non-oracle path computes its price on chain from the pool",
+  "status": "ok",
+  "found": "DHPTSwap.sol lines 1357-1357: function tokenPriceWithSettle(address poolAddress)"
+ },
+ {
+  "id": "no-1271",
+  "says": "the runtime code holds no ERC-1271 isValidSignature selector",
+  "status": "ok",
+  "found": "absent in 19,262 bytes"
+ },
+ {
+  "id": "no-1271-legacy",
+  "says": "the runtime code holds no legacy isValidSignature selector",
+  "status": "ok",
+  "found": "absent in 19,262 bytes"
+ },
+ {
+  "id": "ecrecover-gas",
+  "says": "the ecrecover staticcall forwards all gas (GAS immediately before STATICCALL)",
+  "status": "ok",
+  "found": "present in 19,262 bytes"
+ },
+ {
+  "id": "oracle-buy-disabled",
+  "says": "oracleBuyDHPT reverts at the block because the oracle buy switch is off",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted: oracle disabled', 'data': '0x08c379a0000000000000000000000000000000000000000000000000000000000000002000000)"
+ },
+ {
+  "id": "eth-balance",
+  "says": "the address holds no ETH at the block",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "usdt-zero",
+  "says": "the address holds no USDT at the block",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "weth-zero",
+  "says": "the address holds no WETH at the block",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "sel-init",
+  "says": "the runtime code holds the initialize selector",
+  "status": "ok",
+  "found": "0xc0c53b8b present"
+ },
+ {
+  "id": "sel-oracle",
+  "says": "the runtime code holds the oracle selector",
+  "status": "ok",
+  "found": "0x7dc0d1d0 present"
+ },
+ {
+  "id": "sel-setoracle",
+  "says": "the runtime code holds the setOracle selector",
+  "status": "ok",
+  "found": "0x7adbf973 present"
+ },
+ {
+  "id": "sel-owner",
+  "says": "the runtime code holds the owner selector",
+  "status": "ok",
+  "found": "0x8da5cb5b present"
+ },
+ {
+  "id": "sel-enablebuy",
+  "says": "the runtime code holds the enableOracleBuy selector",
+  "status": "ok",
+  "found": "0x96d5ee3c present"
+ }
+]
