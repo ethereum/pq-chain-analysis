@@ -623,3 +623,56 @@ at	key	who	step	outcome	detail
 2026-12-15T21:13:34Z	signed-shortcut-lost|0xb0777bd7f32adce309c30457d5d74e4ac76a5a49	reader-116	add		Proxy in use for the removed TTSwap_Token implementation 0x1090c873: its implementation slot (slot 6 of the verified layout) holds 0x1090c87316002ae47d1e8ec70d216f796d38f624 at block 26438999 (read in this lane).
 2026-12-15T21:13:34Z	signed-shortcut-lost|0xdf28249d139f7895811f09714889dba2b9e409be	reader-116	add		Proxy in use for the Forwarder implementation 0x10c9691d: its EIP-1967 implementation slot holds 0x10c9691da3d37a2023e2cda01e248b25bed92986 at block 26438999 (read in this lane).
 2026-12-15T21:13:35Z	signed-shortcut-lost|0x893554c9d24583dc4a926a0e6f5118028f4145eb	reader-116	add		First pair deployed by the removed CoFiXFactory 0x155bda32; its factory() names that factory at block 26438999 (read in this lane). Its own permit sits beside approve.
+2026-12-15T23:24:49Z	signed-shortcut-lost|0x11d1c93efc14923dadf99299e32a3f3e5b169226	reader-116	take		
+2026-12-15T23:24:49Z	signed-shortcut-lost|0x122d06a722f3ee4afa33d3b19aba0671bfc98581	reader-116	take		
+2026-12-15T23:24:49Z	signed-shortcut-lost|0x1396193092d3351c5fefe7fa828b6e83cff8f010	reader-116	take		
+2026-12-15T23:24:49Z	signed-shortcut-lost|0x1adc3193a4b09c5973e5347cd9fc7bc2b9f04ed8	reader-116	take		
+2026-12-15T23:24:49Z	signed-shortcut-lost|0x76dc9595ed98aa1550710478c1cd481aec291d14	reader-116	take		
+2026-12-15T23:24:49Z	signed-shortcut-lost|0x893554c9d24583dc4a926a0e6f5118028f4145eb	reader-116	take		
+2026-12-15T23:24:49Z	signed-shortcut-lost|0x946cd42a99635e5f3ad891a2636ee3ce4b878a26	reader-116	take		
+2026-12-15T23:24:49Z	signed-shortcut-lost|0xb0777bd7f32adce309c30457d5d74e4ac76a5a49	reader-116	take		
+2026-12-15T23:24:49Z	signed-shortcut-lost|0xb324ba448ac468015cb86039314ada42e198aa5c	reader-116	take		
+2026-12-15T23:24:49Z	signed-shortcut-lost|0xbab5acef5f9c6165a6c84b122a205a68225312e8	reader-116	take		
+2026-12-15T23:24:49Z	signed-shortcut-lost|0xdf28249d139f7895811f09714889dba2b9e409be	reader-116	take		
+2026-12-16T00:05:36Z	signed-shortcut-lost|0xb0777bd7f32adce309c30457d5d74e4ac76a5a49	a-b0777bd7	author	question	a check cannot settle it
+2026-12-16T00:05:36Z	signed-shortcut-lost|0xdf28249d139f7895811f09714889dba2b9e409be	a-df28249d	author	question	a check cannot settle it
+2026-12-16T00:06:02Z	signed-shortcut-lost|0xb0777bd7f32adce309c30457d5d74e4ac76a5a49	r-b0777bd7	refuter	agree	a check cannot settle it
+2026-12-16T00:06:02Z	signed-shortcut-lost|0xdf28249d139f7895811f09714889dba2b9e409be	r-df28249d	refuter	agree	a check cannot settle it
+2026-12-16T00:06:53Z	signed-shortcut-lost|0x11d1c93efc14923dadf99299e32a3f3e5b169226	a-11d1c93e	author	finding	confirmed INFORMATIONAL PQ-19 as allodial-11d1c93e-signed-shortcut-lost
+2026-12-16T00:08:15Z	signed-shortcut-lost|0xbab5acef5f9c6165a6c84b122a205a68225312e8	a-bab5acef	author	finding	candidate INFORMATIONAL PQ-19 as contract-bab5acef-signed-shortcut-lost
+2026-12-16T00:09:24Z	signed-shortcut-lost|0x76dc9595ed98aa1550710478c1cd481aec291d14	a-76dc9595	author	finding	confirmed INFORMATIONAL PQ-19 as yodatoken-76dc9595-signed-shortcut-lost
+2026-12-16T00:11:40Z	signed-shortcut-lost|0x11d1c93efc14923dadf99299e32a3f3e5b169226	r-11d1c93e	refuter	agree	
+2026-12-16T00:12:46Z	signed-shortcut-lost|0xbab5acef5f9c6165a6c84b122a205a68225312e8	r-bab5acef	refuter	agree	
+2026-12-16T00:14:02Z	signed-shortcut-lost|0x1adc3193a4b09c5973e5347cd9fc7bc2b9f04ed8	a-1adc3193	author	finding	confirmed INFORMATIONAL PQ-19 as stabletokenv1oft-1adc3193-signed-shortcut-lost
+2026-12-16T00:15:08Z	signed-shortcut-lost|0x1396193092d3351c5fefe7fa828b6e83cff8f010	a-13961930	author	finding	confirmed INFORMATIONAL PQ-19 as token-13961930-signed-shortcut-lost
+2026-12-16T00:16:39Z	signed-shortcut-lost|0xb324ba448ac468015cb86039314ada42e198aa5c	a-b324ba44	author	finding	confirmed INFORMATIONAL PQ-19 as harbortidetoken-v1-b324ba44-signed-shortcut-lost
+2026-12-16T00:17:50Z	signed-shortcut-lost|0x122d06a722f3ee4afa33d3b19aba0671bfc98581	a-122d06a7	author	finding	confirmed INFORMATIONAL PQ-19 as moonappstaking-122d06a7-signed-shortcut-lost
+2026-12-16T00:19:18Z	signed-shortcut-lost|0x946cd42a99635e5f3ad891a2636ee3ce4b878a26	a-946cd42a	author	finding	confirmed INFORMATIONAL PQ-19 as initializableproductproxy-946cd42a-signed-shortcut-lost
+2026-12-16T00:21:52Z	signed-shortcut-lost|0x893554c9d24583dc4a926a0e6f5118028f4145eb	a-893554c9	author	finding	confirmed INFORMATIONAL PQ-19 as cofixpair-893554c9-signed-shortcut-lost
+2026-12-16T00:22:00Z	signed-shortcut-lost|0x1adc3193a4b09c5973e5347cd9fc7bc2b9f04ed8	r-1adc3193	refuter	agree	
+2026-12-16T00:22:00Z	signed-shortcut-lost|0x76dc9595ed98aa1550710478c1cd481aec291d14	r-76dc9595	refuter	agree	
+2026-12-16T00:24:02Z	signed-shortcut-lost|0x1396193092d3351c5fefe7fa828b6e83cff8f010	r-13961930	refuter	agree	
+2026-12-16T00:24:34Z	signed-shortcut-lost|0xb324ba448ac468015cb86039314ada42e198aa5c	r-b324ba44	refuter	agree	
+2026-12-16T00:26:23Z	signed-shortcut-lost|0x122d06a722f3ee4afa33d3b19aba0671bfc98581	r-122d06a7	refuter	agree	
+2026-12-16T00:27:39Z	signed-shortcut-lost|0x893554c9d24583dc4a926a0e6f5118028f4145eb	r-893554c9	refuter	agree	
+2026-12-16T00:28:21Z	signed-shortcut-lost|0x946cd42a99635e5f3ad891a2636ee3ce4b878a26	r-946cd42a	refuter	agree	
+2026-12-16T00:28:52Z	signed-shortcut-lost|0x11d1c93efc14923dadf99299e32a3f3e5b169226	reader-116	reader	re-rated	Allodial proxy, set up (supply 1e27), not paused: permit ECDSA-only, approve the direct twin, live; pause covers transfers only. PQ-19 migration notice, INFORMATIONAL (was LOW). Refuter agreed.
+2026-12-16T00:28:52Z	signed-shortcut-lost|0xbab5acef5f9c6165a6c84b122a205a68225312e8	reader-116	reader	re-rated	Vault proxy whose implementation has no verified source (bytecode): share permit ECDSA-only, approve present, live (110 base units of shares, not paused). PQ-19 migration notice, INFORMATIONAL (was LOW), a candidate. Refuter agreed.
+2026-12-16T00:28:53Z	signed-shortcut-lost|0x1adc3193a4b09c5973e5347cd9fc7bc2b9f04ed8	reader-116	reader	re-rated	StableTokenV1OFT proxy, owner set, no tokens yet: permit ECDSA-only, approve the direct twin; the ban list, empty, blocks both alike. PQ-19 migration notice, INFORMATIONAL (was LOW). Refuter agreed.
+2026-12-16T00:28:53Z	signed-shortcut-lost|0x76dc9595ed98aa1550710478c1cd481aec291d14	reader-116	reader	re-rated	YodaToken proxy, initialized (supply 200,002,000): permit and delegateBySig ECDSA-only beside approve and delegate, live. PQ-19 migration notice, INFORMATIONAL (was LOW). Refuter agreed.
+2026-12-16T00:28:54Z	signed-shortcut-lost|0x1396193092d3351c5fefe7fa828b6e83cff8f010	reader-116	reader	re-rated	Governance NFT Token proxy (644 tokens): delegateBySig ECDSA-only beside delegate, live, nothing pauses it. PQ-19 migration notice, INFORMATIONAL (was LOW). Refuter agreed.
+2026-12-16T00:28:54Z	signed-shortcut-lost|0xb324ba448ac468015cb86039314ada42e198aa5c	reader-116	reader	re-rated	HarborTideToken_v1 proxy, initialized (supply 1e27): permit ECDSA-only, approve the direct twin, live; the owner can upgrade. PQ-19 migration notice, INFORMATIONAL (was LOW). Refuter agreed.
+2026-12-16T00:28:55Z	signed-shortcut-lost|0x122d06a722f3ee4afa33d3b19aba0671bfc98581	reader-116	reader	re-rated	MoonAppStaking proxy with staked supply: permit and delegateBySig ECDSA-only beside approve and delegate, live. PQ-19 migration notice, INFORMATIONAL (was LOW). Refuter agreed.
+2026-12-16T00:28:55Z	signed-shortcut-lost|0xdf28249d139f7895811f09714889dba2b9e409be	reader-116	reader	question	Not settled here; released unsettled.
+2026-12-16T00:28:56Z	signed-shortcut-lost|0x946cd42a99635e5f3ad891a2636ee3ce4b878a26	reader-116	reader	re-rated	Put option proxy, set up (domain set), running the Put logic its factory names: permit ECDSA-only, approve the direct twin, live. PQ-19 migration notice, INFORMATIONAL (was LOW). Refuter agreed.
+2026-12-16T00:28:56Z	signed-shortcut-lost|0xb0777bd7f32adce309c30457d5d74e4ac76a5a49	reader-116	reader	question	Not settled here; released unsettled.
+2026-12-16T00:28:57Z	signed-shortcut-lost|0x893554c9d24583dc4a926a0e6f5118028f4145eb	reader-116	reader	re-rated	CoFiX pair pool token with supply and LP reserves: permit ECDSA-only, approve the direct twin, no pause or owner, live. PQ-19 migration notice, INFORMATIONAL (was LOW). Refuter agreed.
+2026-12-16T00:29:29Z	signed-shortcut-lost|0x11d1c93efc14923dadf99299e32a3f3e5b169226	reader-116	file	re-rated	findings/allodial-11d1c93e-signed-shortcut-lost.md
+2026-12-16T00:29:29Z	signed-shortcut-lost|0x122d06a722f3ee4afa33d3b19aba0671bfc98581	reader-116	file	re-rated	findings/moonappstaking-122d06a7-signed-shortcut-lost.md
+2026-12-16T00:29:29Z	signed-shortcut-lost|0x1396193092d3351c5fefe7fa828b6e83cff8f010	reader-116	file	re-rated	findings/token-13961930-signed-shortcut-lost.md
+2026-12-16T00:29:29Z	signed-shortcut-lost|0x1adc3193a4b09c5973e5347cd9fc7bc2b9f04ed8	reader-116	file	re-rated	findings/stabletokenv1oft-1adc3193-signed-shortcut-lost.md
+2026-12-16T00:29:29Z	signed-shortcut-lost|0x76dc9595ed98aa1550710478c1cd481aec291d14	reader-116	file	re-rated	findings/yodatoken-76dc9595-signed-shortcut-lost.md
+2026-12-16T00:29:29Z	signed-shortcut-lost|0x893554c9d24583dc4a926a0e6f5118028f4145eb	reader-116	file	re-rated	findings/cofixpair-893554c9-signed-shortcut-lost.md
+2026-12-16T00:29:29Z	signed-shortcut-lost|0x946cd42a99635e5f3ad891a2636ee3ce4b878a26	reader-116	file	re-rated	findings/initializableproductproxy-946cd42a-signed-shortcut-lost.md
+2026-12-16T00:29:29Z	signed-shortcut-lost|0xb324ba448ac468015cb86039314ada42e198aa5c	reader-116	file	re-rated	findings/harbortidetoken-v1-b324ba44-signed-shortcut-lost.md
+2026-12-16T00:29:29Z	signed-shortcut-lost|0xbab5acef5f9c6165a6c84b122a205a68225312e8	reader-116	file	re-rated	findings/contract-bab5acef-signed-shortcut-lost.md
