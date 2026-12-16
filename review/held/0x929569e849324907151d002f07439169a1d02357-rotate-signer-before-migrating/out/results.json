@@ -1,0 +1,80 @@
+[
+ {
+  "id": "recover",
+  "says": "each signature is recovered with ECDSA",
+  "status": "ok",
+  "found": "contracts/NST.sol lines 185-185: address recoveredAddress = digest.recover(signature);"
+ },
+ {
+  "id": "compare",
+  "says": "the recovered address must equal the stored signing key",
+  "status": "ok",
+  "found": "contracts/NST.sol lines 186-186: require(recoveredAddress == signingKey, \"Invalid Signature\");"
+ },
+ {
+  "id": "ecrecover",
+  "says": "the recovery uses the ecrecover precompile",
+  "status": "ok",
+  "found": "@openzeppelin/contracts/utils/cryptography/ECDSA.sol lines 157-157: address signer = ecrecover(hash, v, r, s);"
+ },
+ {
+  "id": "zero-key",
+  "says": "the signed path requires a signing key to be set",
+  "status": "ok",
+  "found": "contracts/NST.sol lines 168-168: require(signingKey != address(0), \"rewards not enabled\");"
+ },
+ {
+  "id": "entry",
+  "says": "registerForRewards is the entry point gated by that signature check",
+  "status": "ok",
+  "found": "contracts/NST.sol lines 190-190: function registerForRewards(bytes calldata signature, uint256 _tokenId, uint256 _rarity) public withValidSignature(signa"
+ },
+ {
+  "id": "credit",
+  "says": "on a valid signature it credits a rewards balance to the caller",
+  "status": "ok",
+  "found": "contracts/NST.sol lines 195-195: rewards[_msgSender()][_tokenId] = rewards[_msgSender()][_tokenId] + INITIAL_ISSUANCE;"
+ },
+ {
+  "id": "rotate",
+  "says": "the owner can replace the signing key with setSigningAddress",
+  "status": "ok",
+  "found": "contracts/NST.sol lines 86-88: function setSigningAddress(address newSigningKey) public onlyOwner { signingKey = newSigningKey; }"
+ },
+ {
+  "id": "owner-admin",
+  "says": "the owner can also register a rarity and grant rewards directly without a signature",
+  "status": "ok",
+  "found": "contracts/NST.sol lines 199-199: function adminRarityRegistration(uint256 _tokenId, uint256 _rarity, address _tokenOwner) public onlyOwner {"
+ },
+ {
+  "id": "key",
+  "says": "the signing key at the block is 0x24e8...7b02",
+  "status": "ok",
+  "found": "0x24e8ce2800a67fcec46cefaf159e628fe29d7b02"
+ },
+ {
+  "id": "owner",
+  "says": "the owner that can call setSigningAddress",
+  "status": "ok",
+  "found": "0xc14a001cec6fb67aa0dc64eb83d15a691f96fea4"
+ },
+ {
+  "id": "owner-live",
+  "says": "the owner account has sent transactions (nonce 13), so it is a live key",
+  "status": "ok",
+  "found": "13"
+ },
+ {
+  "id": "signer-empty",
+  "says": "the signing key's account has no code at the block",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "signer-live",
+  "says": "the signing key's account has sent transactions (nonce 3)",
+  "status": "ok",
+  "found": "3"
+ }
+]
