@@ -121,3 +121,5 @@ at	key	who	step	outcome	detail
 2026-12-16T08:13:23Z	signed-shortcut-lost|0x7e2de505c3ca00bae1aad529616e0e309d6180be	reader-137	file	removed	
 2026-12-16T08:13:23Z	signed-shortcut-lost|0x7e9d7a0ff725f88cc6ab3ccf714a1fea68ac160b	reader-137	file	re-rated	findings/proxy-0-5-7e9d7a0f-signed-shortcut-lost.md
 2026-12-16T08:13:23Z	signed-shortcut-lost|0x7ec354c84680112d3cff1544ec1eb19ca583700b	reader-137	file	removed	findings/eigen-7ec354c8-signed-shortcut-lost.md
+2026-12-16T09:37:02Z	signed-shortcut-lost|0x960348123bbc7a6ce14ac3a5ebbb466cc8ac6df6	reader-137	add		The wUSDO token proxy in use that runs the wUSDO implementation 0x82b09f8b6096039aa0d62a5cee8dff7f95791c04: its EIP-1967 implementation slot reads that address at block 26,438,999. The implementation's permit checks ECDSA only; approve is the direct twin.
+2026-12-16T09:37:03Z	signed-shortcut-lost|0xe7ec025f3a2f4d3f8f32e428d05ea8c0808d0c7c	reader-137	add		The token proxy in use that runs the locked token implementation 0x84efd7f0c7496063cdec354300003e0d9431fb71 (no verified source): its EIP-1967 implementation slot reads that address at block 26,438,999.
