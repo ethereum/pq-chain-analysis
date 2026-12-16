@@ -1,0 +1,92 @@
+[
+ {
+  "id": "mint-verify",
+  "says": "minting requires the signature check to pass",
+  "status": "ok",
+  "found": "src/KegariOnChainV2.sol lines 136-136: require(_verifySignature(hash, sig), \"!sig\");"
+ },
+ {
+  "id": "ecdsa",
+  "says": "recovery uses ecrecover and the result is compared with signer",
+  "status": "ok",
+  "found": "src/KegariOnChainV2.sol lines 165-178: function _verifySignature(bytes32 hash, bytes memory signature) internal view returns (bool) { require(signature.length "
+ },
+ {
+  "id": "compare",
+  "says": "the recovered address must equal the stored signer",
+  "status": "ok",
+  "found": "src/KegariOnChainV2.sol lines 177-177: return recovered == signer;"
+ },
+ {
+  "id": "set-signer",
+  "says": "setSigner lets the owner replace the stored signer",
+  "status": "ok",
+  "found": "src/KegariOnChainV2.sol lines 182-182: function setSigner(address _signer) external onlyOwner { signer = _signer; }"
+ },
+ {
+  "id": "only-owner",
+  "says": "owner-only functions require msg.sender to be the owner",
+  "status": "ok",
+  "found": "src/KegariOnChainV2.sol lines 76-76: modifier onlyOwner() { require(msg.sender == owner, \"!owner\"); _; }"
+ },
+ {
+  "id": "signer",
+  "says": "the stored signer at the block is 0xa262d68e71555457227f8e50d110235d71bd6e04",
+  "status": "ok",
+  "found": "0xa262d68e71555457227f8e50d110235d71bd6e04"
+ },
+ {
+  "id": "owner",
+  "says": "the owner at the block is the same address as the signer",
+  "status": "ok",
+  "found": "0xa262d68e71555457227f8e50d110235d71bd6e04"
+ },
+ {
+  "id": "delegation",
+  "says": "the signer account holds an EIP-7702 delegation at the block",
+  "status": "ok",
+  "found": "delegation, 23 bytes, delegated to 0x3ae1f70cf6da80955936f5599d103fcf62162d10"
+ },
+ {
+  "id": "mint-open",
+  "says": "public minting is closed at the block",
+  "status": "ok",
+  "found": "False"
+ },
+ {
+  "id": "open-line",
+  "says": "public mint reverts while mintOpen is false",
+  "status": "ok",
+  "found": "src/KegariOnChainV2.sol lines 115-115: require(mintOpen, \"!open\");"
+ },
+ {
+  "id": "reopen",
+  "says": "the owner can reopen public minting",
+  "status": "ok",
+  "found": "src/KegariOnChainV2.sol lines 184-184: function openMint() external onlyOwner { mintOpen = true; }"
+ },
+ {
+  "id": "owner-mint",
+  "says": "ownerMint is owner-only and mints through the same signature check",
+  "status": "ok",
+  "found": "src/KegariOnChainV2.sol lines 89-104: function ownerMint( uint256[] calldata tokenIds, address to, bytes[] calldata svgData, bytes[] calldata signatures ) ext"
+ },
+ {
+  "id": "supply",
+  "says": "one token is minted at the block",
+  "status": "ok",
+  "found": "1"
+ },
+ {
+  "id": "token-owner",
+  "says": "token 1 is owned by the owner account",
+  "status": "ok",
+  "found": "0xa262d68e71555457227f8e50d110235d71bd6e04"
+ },
+ {
+  "id": "owner-nonce",
+  "says": "the owner account has sent transactions and is active",
+  "status": "ok",
+  "found": "70"
+ }
+]

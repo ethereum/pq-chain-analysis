@@ -1,0 +1,267 @@
+{
+ "cold_read": {
+  "what_is_wrong": "CryptoCareMinter's mintTo requires an ECDSA signature recovering to a stored minter address; if the minter account takes real code under EIP-8151, minting stops until the owner replaces the minter with updateMinter. The stored minter is unset at the block, so the contract is dormant.",
+  "how_bad": "INFORMATIONAL migration notice (PQ-17): minting liveness only, and only if the minter key holder moves its own account to code; nothing breaks with nobody migrating.",
+  "whose_money": "No one's money is directly at stake: the contract holds $0 and the issue is minting liveness; the minter is the trusted signer whose key must be rotated.",
+  "what_can_the_team_do": "The owner (0x9a3a91237b12bac057981f35da514a199502efd2) can call updateMinter to set or replace the minter key before that account takes real code."
+ },
+ "parts": [
+  {
+   "part": "what-1",
+   "holds": true,
+   "why": "mintTo requires verifyMessage on keccak256 of the order fields (line 972); verifyMessage ecrecovers the prefixed hash (line 1072) and returns addr == minterAddress (line 1073), then mintTo calls tokenContract.mintToken (line 975).",
+   "checks": ["mintto", "ecdsa", "compare", "mint-call"]
+  },
+  {
+   "part": "what-2",
+   "holds": true,
+   "why": "At block 26438999 minterAddress() and tokenContract() both return zero and paused() is false; updateMinter is onlyOwner (lines 1022-1025) and owner() is 0x9a3a91237b12bac057981f35da514a199502efd2, an empty-code account with nonce 57, so it can set a minter. With tokenContract zero mintTo reverts at mintToken, so the contract is dormant.",
+   "checks": ["minter", "token", "paused", "rotate", "write", "owner", "owner-code", "owner-nonce", "token-call"]
+  },
+  {
+   "part": "what-3",
+   "holds": true,
+   "why": "verifyMessage compares ecrecover's result with the stored minter (lines 1072-1073); under EIP-8151 ecrecover returns nothing for an account with real code, so the comparison fails for a set minter and mintTo reverts until updateMinter replaces it, while an EIP-7702 delegation still recovers by the study's rule. No ERC-1271 path exists: selector 0x1626ba7e is absent from the code.",
+   "checks": ["ecdsa", "compare", "mintto", "no-1271"]
+  },
+  {
+   "part": "evidence-1",
+   "holds": true,
+   "why": "The verified source at this address has ecrecover in verifyMessage (line 1072), the comparison with minterAddress (line 1073), and mintTo's require(verifyMessage(...)) at line 972, so the bullet's claim holds.",
+   "checks": ["mintto", "ecdsa", "compare"]
+  },
+  {
+   "part": "evidence-2",
+   "holds": true,
+   "why": "owner() is 0x9a3a91237b12bac057981f35da514a199502efd2 at the block, an empty-code account with nonce 57; updateMinter at lines 1022-1025 is onlyOwner and writes minterAddress at line 1024.",
+   "checks": ["owner", "owner-code", "owner-nonce", "rotate", "write"]
+  },
+  {
+   "part": "evidence-3",
+   "holds": true,
+   "why": "Calls at block 26438999 return zero for both minterAddress() and tokenContract().",
+   "checks": ["minter", "token"]
+  },
+  {
+   "part": "title",
+   "holds": true,
+   "why": "CryptoCareMinter's mintTo needs verifyMessage to recover the stored minter; once the minter account has real code under EIP-8151 the recovery stops matching and minting stops until updateMinter changes it.",
+   "checks": ["mintto", "ecdsa", "compare"]
+  },
+  {
+   "part": "justification",
+   "holds": true,
+   "why": "ecrecover's result is compared with minterAddress (lines 1072-1073), and updateMinter (lines 1022-1025) is onlyOwner with a live EOA owner (no code, nonce 57), so the minter key can be replaced before its account takes code.",
+   "checks": ["ecdsa", "compare", "rotate", "write", "owner", "owner-code", "owner-nonce"]
+  },
+  {
+   "part": "severity",
+   "holds": true,
+   "why": "PQ-17 is a migration-notice pattern; the contract breaks only if the minter key holder moves its own account to code and the owner can replace the key, which is INFORMATIONAL under the protocol-change rubric, with impact liveness.",
+   "checks": ["ecdsa", "compare", "rotate", "write"]
+  },
+  {
+   "part": "pattern",
+   "holds": true,
+   "why": "verifyMessage compares ecrecover's result with a stored minter address that updateMinter can replace, matching PQ-17's detection: a stored value with a writer function.",
+   "checks": ["compare", "write"]
+  },
+  {
+   "part": "action",
+   "holds": true,
+   "why": "updateMinter is onlyOwner, requires _addr > 0 and writes minterAddress; owner() is 0x9a3a91237b12bac057981f35da514a199502efd2, a live empty-code EOA with 57 transactions, so the team can call it before the minter account takes code.",
+   "checks": ["rotate", "write", "owner", "owner-code", "owner-nonce"]
+  },
+  {
+   "part": "whose",
+   "holds": true,
+   "why": "The address holds 0 ETH (Multicall3 getEthBalance returns 0) and no priced tokens, so value is $0 and no whose is stated; nothing is counted across copies.",
+   "checks": ["eth-balance"]
+  }
+ ],
+ "attempts": {
+  "erc1271": {
+   "result": "tried-holds",
+   "note": "No ERC-1271 or second signature path exists: selector 0x1626ba7e is absent from the 7,660-byte runtime code, and verifyMessage only ecrecovers and compares with minterAddress.",
+   "checks": ["no-1271", "compare", "ecdsa"]
+  },
+  "unused-implementation": {
+   "result": "does-not-apply",
+   "note": "Dossier facts show proxy_of null and implementation null; this address is the verified CryptoCareMinter with its own owner, minterAddress and tokenContract storage, not an implementation behind a proxy or clone."
+  },
+  "key-state": {
+   "result": "tried-holds",
+   "note": "minterAddress is unset (zero) at the block, but the card states this dormancy and that the live owner can set one with updateMinter; tokenContract is also zero so mintTo reverts at mintToken, and the rule keeps a dormant contract with a live owner as a notice.",
+   "checks": ["minter", "token", "rotate", "write", "owner", "owner-code", "owner-nonce", "token-call"]
+  },
+  "setter": {
+   "result": "tried-holds",
+   "note": "updateMinter (lines 1022-1025) is onlyOwner, requires _addr > 0 and writes minterAddress; owner() is 0x9a3a91237b12bac057981f35da514a199502efd2, an empty-code EOA with nonce 57, so it can still call it.",
+   "checks": ["rotate", "write", "owner", "owner-code", "owner-nonce"]
+  },
+  "path-closed": {
+   "result": "tried-holds",
+   "note": "The path is not closed for good: the live owner can set the minter and token contract, add a beneficiary and unpause; the card correctly states the contract is dormant rather than permanently closed.",
+   "checks": ["rotate", "write", "owner", "owner-code", "owner-nonce", "paused"]
+  },
+  "direct-path": {
+   "result": "tried-holds",
+   "note": "The only minting function in CryptoCareMinter is mintTo, which requires verifyMessage; tokenContract is zero at the block, so no token can be minted by a direct call either.",
+   "checks": ["mintto", "token", "mint-call"]
+  },
+  "rechecked-later": {
+   "result": "does-not-apply",
+   "note": "The signature is checked inside the same mintTo call that mints; no voucher, channel balance or deferred on-chain check of a previously presented signature exists in this contract.",
+   "checks": ["mintto"]
+  },
+  "taken-back": {
+   "result": "does-not-apply",
+   "note": "This is a PQ-17 migration notice about a stored signer key, not a rated PQ-15 finding over a signature another party already holds."
+  },
+  "wrong-code": {
+   "result": "tried-holds",
+   "note": "The verified source of CryptoCareMinter at this address contains the ecrecover comparison in verifyMessage; the runtime code is 7,660 bytes, matching the dossier's code size, with no proxy or delegation.",
+   "checks": ["ecdsa", "compare", "code-size"]
+  },
+  "value-whose": {
+   "result": "does-not-apply",
+   "note": "The address holds 0 ETH (Multicall3 getEthBalance returns 0) and no priced tokens, so value is $0 and the card states no whose; nothing is counted across copies.",
+   "checks": ["eth-balance"]
+  },
+  "children": {
+   "result": "does-not-apply",
+   "note": "The signature check and comparison are in this contract's own verifyMessage; the only call out, to CryptoCareToken(tokenContract).mintToken, targets the zero address at the block.",
+   "checks": ["ecdsa", "compare", "token"]
+  },
+  "gas": {
+   "result": "does-not-apply",
+   "note": "This is a migration notice, not a gas finding; mintTo has no fixed gas limit or gas check and the card makes no gas claim."
+  },
+  "breaks-by-itself": {
+   "result": "does-not-apply",
+   "note": "No fixed or tight gas amount exists in mintTo and the dossier lists no transactions or replays for this address; under EIP-8151 alone nothing fails unless the minter's own account takes code, so the notice pattern is right."
+  }
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {
+   "id": "ecdsa",
+   "source": "0xa14b7684e69def7005af3a1df99fccb71476cabc",
+   "file": "CryptoCareMinter.sol",
+   "line": 1072,
+   "has": "address addr = ecrecover(prefixedHash, v, r, s);",
+   "says": "verifyMessage recovers the signer address with ecrecover"
+  },
+  {
+   "id": "compare",
+   "source": "0xa14b7684e69def7005af3a1df99fccb71476cabc",
+   "file": "CryptoCareMinter.sol",
+   "line": 1073,
+   "has": "bool verified = (addr == minterAddress);",
+   "says": "the recovered address is compared with the stored minter"
+  },
+  {
+   "id": "mintto",
+   "source": "0xa14b7684e69def7005af3a1df99fccb71476cabc",
+   "file": "CryptoCareMinter.sol",
+   "line": 972,
+   "has": "require(verifyMessage(keccak256(abi.encodePacked(_to, _tokenURI, _beneficiaryId, _nonce, msg.value)), v, r, s));",
+   "says": "mintTo requires a signature that verifyMessage accepts"
+  },
+  {
+   "id": "mint-call",
+   "source": "0xa14b7684e69def7005af3a1df99fccb71476cabc",
+   "file": "CryptoCareMinter.sol",
+   "line": 975,
+   "has": "CryptoCareToken(tokenContract).mintToken(_to, _tokenURI)",
+   "says": "mintTo mints the token through tokenContract"
+  },
+  {
+   "id": "rotate",
+   "source": "0xa14b7684e69def7005af3a1df99fccb71476cabc",
+   "file": "CryptoCareMinter.sol",
+   "lines": [1022, 1025],
+   "has": "function updateMinter(address _addr) public onlyOwner {",
+   "says": "updateMinter is onlyOwner and sets the stored minter"
+  },
+  {
+   "id": "write",
+   "source": "0xa14b7684e69def7005af3a1df99fccb71476cabc",
+   "file": "CryptoCareMinter.sol",
+   "line": 1024,
+   "has": "minterAddress = _addr;",
+   "says": "updateMinter writes minterAddress"
+  },
+  {
+   "id": "owner",
+   "call": "0xa14b7684e69def7005af3a1df99fccb71476cabc",
+   "fn": "owner()(address)",
+   "is": "0x9a3a91237b12bac057981f35da514a199502efd2",
+   "says": "the owner at the block is 0x9a3a91237b12bac057981f35da514a199502efd2"
+  },
+  {
+   "id": "owner-code",
+   "code": "0x9a3a91237b12bac057981f35da514a199502efd2",
+   "is": "empty",
+   "says": "the owner has no code, so it is an account key"
+  },
+  {
+   "id": "owner-nonce",
+   "nonce": "0x9a3a91237b12bac057981f35da514a199502efd2",
+   "is": 57,
+   "says": "the owner has sent 57 transactions, so its key is live"
+  },
+  {
+   "id": "minter",
+   "call": "0xa14b7684e69def7005af3a1df99fccb71476cabc",
+   "fn": "minterAddress()(address)",
+   "is": "0x0000000000000000000000000000000000000000",
+   "says": "the stored minter is unset at the block"
+  },
+  {
+   "id": "token",
+   "call": "0xa14b7684e69def7005af3a1df99fccb71476cabc",
+   "fn": "tokenContract()(address)",
+   "is": "0x0000000000000000000000000000000000000000",
+   "says": "no token contract is set at the block"
+  },
+  {
+   "id": "paused",
+   "call": "0xa14b7684e69def7005af3a1df99fccb71476cabc",
+   "fn": "paused()(bool)",
+   "is": false,
+   "says": "the contract is not paused at the block"
+  },
+  {
+   "id": "no-1271",
+   "bytecode": "0xa14b7684e69def7005af3a1df99fccb71476cabc",
+   "has": "1626ba7e",
+   "absent": true,
+   "says": "the ERC-1271 selector is absent from the runtime code"
+  },
+  {
+   "id": "token-call",
+   "call": "0xa14b7684e69def7005af3a1df99fccb71476cabc",
+   "fn": "tokenOfOwnerByIndex(address,uint256)(uint256)",
+   "args": ["0x9a3a91237b12bac057981f35da514a199502efd2", 0],
+   "reverts": true,
+   "says": "a call into the zero token contract reverts"
+  },
+  {
+   "id": "code-size",
+   "code": "0xa14b7684e69def7005af3a1df99fccb71476cabc",
+   "is": "contract",
+   "bytes": 7660,
+   "says": "the runtime code at the address is a 7,660-byte contract"
+  },
+  {
+   "id": "eth-balance",
+   "call": "0xca11bde05977b3631167028862be2a173976ca11",
+   "fn": "getEthBalance(address)(uint256)",
+   "args": ["0xa14b7684e69def7005af3a1df99fccb71476cabc"],
+   "is": 0,
+   "says": "Multicall3 reports 0 wei held by this address"
+  }
+ ]
+}

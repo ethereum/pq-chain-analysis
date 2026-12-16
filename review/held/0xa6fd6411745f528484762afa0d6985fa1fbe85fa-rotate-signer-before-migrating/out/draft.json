@@ -1,0 +1,52 @@
+{
+ "verdict": "finding",
+ "pattern": "PQ-17",
+ "issue": "rotate-signer-before-migrating",
+ "severity": "INFORMATIONAL",
+ "impact": "liveness",
+ "evidence_level": "source",
+ "title": "Kegari mint signer must rotate its key before its account takes real code",
+ "justification": {"text": "Nothing breaks unless the signer account takes real code; its owner can replace the key first.", "checks": ["delegation", "ecdsa", "compare", "set-signer", "only-owner", "owner", "signer"]},
+ "whose": null,
+ "action": {"text": "Replace the signer key with setSigner before moving the owner account to real code.", "checks": ["set-signer", "only-owner", "signer", "owner", "delegation"]},
+ "what": [
+  {"text": "Minting checks an ECDSA signature against the stored key.", "checks": ["mint-verify", "ecdsa", "compare"]},
+  {"text": "The signer is the owner, an EIP-7702 account; public mint is closed, but the owner can reopen it and call ownerMint.", "checks": ["signer", "owner", "delegation", "mint-open", "open-line", "reopen", "owner-mint", "only-owner", "owner-nonce"]},
+  {"text": "The owner can replace the key.", "checks": ["set-signer", "only-owner", "owner", "owner-nonce"]},
+  {"text": "If it takes real code, recovery returns nothing and minting stops until the key is replaced.", "checks": ["ecdsa", "compare", "set-signer"]}
+ ],
+ "evidence": [
+  {"text": "The [verified source](https://etherscan.io/address/0xa6fd6411745f528484762afa0d6985fa1fbe85fa#code) recovers mint signatures with ECDSA and requires the recovered address to equal the stored signer.", "checks": ["ecdsa", "compare", "mint-verify"]},
+  {"text": "[setSigner](https://etherscan.io/address/0xa6fd6411745f528484762afa0d6985fa1fbe85fa#code) lets the owner replace the signer key; owner and signer are the same account at the block.", "checks": ["set-signer", "only-owner", "signer", "owner"]},
+  {"text": "The signer account holds an [EIP-7702 delegation](https://etherscan.io/address/0xa262d68e71555457227f8e50d110235d71bd6e04) that keeps working; public mint is closed and the owner can reopen it.", "checks": ["delegation", "mint-open", "reopen"]}
+ ],
+ "facts": {},
+ "mechanism": "`_mintCore` (src/KegariOnChainV2.sol, lines 129-144) hashes tokenId, svgData and minter and requires `_verifySignature(hash, sig)` (line 136). `_verifySignature` (lines 165-178) parses a 65-byte signature, calls `ecrecover(hash, v, r, s)` (line 176) and returns `recovered == signer` (line 177). `mint` (line 121) and `ownerMint` (line 102) both reach it through `_mint` (line 126); the constructor also mints token 1 when logoSVG is given a signature. `signer` is storage, set in the constructor (line 65) and replaced by `setSigner`, which is `onlyOwner` (line 182; modifier line 76). At block 26,438,999 `signer()` and `owner()` both return 0xa262d68e71555457227f8e50d110235d71bd6e04, an EIP-7702 delegation to 0x3ae1f70cf6da80955936f5599d103fcf62162d10; its nonce is 70. Public mint is closed (`mintOpen` false) and `openMint` (line 184) can reopen it; `ownerMint` is callable by the owner now. Under EIP-8151 `ecrecover` returns nothing when the recovered account has real code (a 7702 delegation still recovers), so a signature from this key stops matching; the owner rotates `signer` with `setSigner` before migrating.",
+ "ruled_out": [
+  "The signer account holds an EIP-7702 delegation at the block (code 0xef0100...), which EIP-8151 still recovers, so nothing fails with nobody migrating.",
+  "The signed path is not closed: public mint is closed at the block (mintOpen false), but the owner can call openMint and can call ownerMint now.",
+  "No ERC-1271 path and no second signer check: the verified source recovers with ecrecover and compares with signer (lines 165-178).",
+  "No direct mint path: mint and ownerMint both reach _mintCore, which requires _verifySignature (lines 121, 102, 136).",
+  "The signature is used in the same call that mints; no other party re-checks it later.",
+  "This address is in use: totalSupply is 1, token 1 is owned by the owner, and the owner account has nonce 70.",
+  "No replay or trace data exists for this row (dossier scan and use are empty); the finding rests on verified source and state reads."
+ ],
+ "questions": [],
+ "checks": [
+  {"id": "mint-verify", "source": "0xa6fd6411745f528484762afa0d6985fa1fbe85fa", "file": "src/KegariOnChainV2.sol", "line": 136, "has": "require(_verifySignature(hash, sig), \"!sig\");", "says": "minting requires the signature check to pass"},
+  {"id": "ecdsa", "source": "0xa6fd6411745f528484762afa0d6985fa1fbe85fa", "file": "src/KegariOnChainV2.sol", "lines": [165, 178], "has": "address recovered = ecrecover(hash, v, r, s);", "says": "recovery uses ecrecover and the result is compared with signer"},
+  {"id": "compare", "source": "0xa6fd6411745f528484762afa0d6985fa1fbe85fa", "file": "src/KegariOnChainV2.sol", "line": 177, "has": "return recovered == signer;", "says": "the recovered address must equal the stored signer"},
+  {"id": "set-signer", "source": "0xa6fd6411745f528484762afa0d6985fa1fbe85fa", "file": "src/KegariOnChainV2.sol", "line": 182, "has": "function setSigner(address _signer) external onlyOwner { signer = _signer; }", "says": "setSigner lets the owner replace the stored signer"},
+  {"id": "only-owner", "source": "0xa6fd6411745f528484762afa0d6985fa1fbe85fa", "file": "src/KegariOnChainV2.sol", "line": 76, "has": "modifier onlyOwner() { require(msg.sender == owner, \"!owner\"); _; }", "says": "owner-only functions require msg.sender to be the owner"},
+  {"id": "signer", "call": "0xa6fd6411745f528484762afa0d6985fa1fbe85fa", "fn": "signer()(address)", "is": "0xa262d68e71555457227f8e50d110235d71bd6e04", "says": "the stored signer at the block is 0xa262d68e71555457227f8e50d110235d71bd6e04"},
+  {"id": "owner", "call": "0xa6fd6411745f528484762afa0d6985fa1fbe85fa", "fn": "owner()(address)", "is": "0xa262d68e71555457227f8e50d110235d71bd6e04", "says": "the owner at the block is the same address as the signer"},
+  {"id": "delegation", "code": "0xa262d68e71555457227f8e50d110235d71bd6e04", "is": "delegation", "target": "0x3ae1f70cf6da80955936f5599d103fcf62162d10", "says": "the signer account holds an EIP-7702 delegation at the block"},
+  {"id": "mint-open", "call": "0xa6fd6411745f528484762afa0d6985fa1fbe85fa", "fn": "mintOpen()(bool)", "is": false, "says": "public minting is closed at the block"},
+  {"id": "open-line", "source": "0xa6fd6411745f528484762afa0d6985fa1fbe85fa", "file": "src/KegariOnChainV2.sol", "line": 115, "has": "require(mintOpen, \"!open\");", "says": "public mint reverts while mintOpen is false"},
+  {"id": "reopen", "source": "0xa6fd6411745f528484762afa0d6985fa1fbe85fa", "file": "src/KegariOnChainV2.sol", "line": 184, "has": "function openMint() external onlyOwner { mintOpen = true; }", "says": "the owner can reopen public minting"},
+  {"id": "owner-mint", "source": "0xa6fd6411745f528484762afa0d6985fa1fbe85fa", "file": "src/KegariOnChainV2.sol", "lines": [89, 104], "has": "_mint(tokenIds[i], to, svgData[i], signatures[i], to);", "says": "ownerMint is owner-only and mints through the same signature check"},
+  {"id": "supply", "call": "0xa6fd6411745f528484762afa0d6985fa1fbe85fa", "fn": "totalSupply()(uint256)", "is": 1, "says": "one token is minted at the block"},
+  {"id": "token-owner", "call": "0xa6fd6411745f528484762afa0d6985fa1fbe85fa", "fn": "ownerOf(uint256)(address)", "args": [1], "is": "0xa262d68e71555457227f8e50d110235d71bd6e04", "says": "token 1 is owned by the owner account"},
+  {"id": "owner-nonce", "nonce": "0xa262d68e71555457227f8e50d110235d71bd6e04", "is": 70, "says": "the owner account has sent transactions and is active"}
+ ]
+}
