@@ -1,0 +1,259 @@
+{
+ "verdict": "finding",
+ "pattern": "PQ-17",
+ "issue": "rotate-signer-before-migrating",
+ "severity": "INFORMATIONAL",
+ "impact": "liveness",
+ "evidence_level": "source",
+ "title": "FOTS presale signer must rotate before its account takes real code",
+ "justification": {
+  "text": "Nothing breaks unless the signer's account takes real code, and the live owner can replace the signer first.",
+  "checks": [
+   "signercode",
+   "rotate",
+   "owner",
+   "ownercode",
+   "ownernonce"
+  ]
+ },
+ "whose": null,
+ "action": {
+  "text": "Replace the whitelist signer with setWhitelistSigner before the signer's account takes real code.",
+  "checks": [
+   "rotate",
+   "owner",
+   "ownercode",
+   "ownernonce"
+  ]
+ },
+ "what": [
+  {
+   "text": "Presale mints need an ECDSA signature from one stored whitelist signer.",
+   "checks": [
+    "ecdsa",
+    "presale",
+    "signer"
+   ]
+  },
+  {
+   "text": "If the signer's account takes real code, presale mints revert until the owner replaces the signer; an EIP-7702 delegation still works.",
+   "checks": [
+    "ecdsa",
+    "ecrecover",
+    "invalid",
+    "throw",
+    "revert",
+    "rotate",
+    "owner",
+    "ownercode",
+    "ownernonce",
+    "signercode"
+   ]
+  },
+  {
+   "text": "The presale ended in April 2022; the public sale is active and the owner can reopen it.",
+   "checks": [
+    "presale-state",
+    "presale-end",
+    "public-state",
+    "reopen",
+    "owner",
+    "ownercode",
+    "ownernonce"
+   ]
+  }
+ ],
+ "evidence": [
+  {
+   "text": "The [verified source](https://etherscan.io/address/0x8cc01e4f6987d2eb7a5b3b6ab656a31b3f0c396a#code) checks each presale mint's signature with ECDSA against the stored whitelist signer, so presale buyers rely on that key.",
+   "checks": [
+    "ecdsa",
+    "presale",
+    "signer"
+   ]
+  },
+  {
+   "text": "`setWhitelistSigner` is restricted to [the owner](https://etherscan.io/address/0xa737af60b85342fd850b6bd58d1206c44d85a101), a live account with no code, so the signer can be replaced.",
+   "checks": [
+    "rotate",
+    "owner",
+    "ownercode",
+    "ownernonce"
+   ]
+  },
+  {
+   "text": "The presale window ended in April 2022 and the public sale is [active](https://etherscan.io/address/0x8cc01e4f6987d2eb7a5b3b6ab656a31b3f0c396a#code); the owner can set a new presale window.",
+   "checks": [
+    "presale-state",
+    "presale-end",
+    "public-state",
+    "reopen"
+   ]
+  }
+ ],
+ "mechanism": "PresalesMint (contracts/FOTS.sol lines 51-69) runs the isSenderWhitelisted modifier (contracts/Whitelist.sol lines 14-24): it hashes the supplied hash into an Ethereum signed message digest and requires ECDSA.recover(messageDigest, sig) == whitelistSigner, then that the signature was not used before. The OpenZeppelin ECDSA library calls ecrecover at line 169 and treats address(0) as InvalidSignature (lines 170-172); _throwError reverts with \"ECDSA: invalid signature\" at line 27. Under EIP-8151 ecrecover returns nothing when the recovered account has real code, so presale mints revert until whitelistSigner is replaced. setWhitelistSigner (Whitelist.sol lines 26-28) is onlyOwner. At block 26,438,999 owner() is 0xa737af60b85342fd850b6bd58d1206c44d85a101 (no code, nonce 283, live) and whitelistSigner is 0x9c07328b5dff39a3f10bef8dda26c289b0b7b22a (no code, nonce 0), so signatures recover today. The presale window (preSalesStartTime 1649541600, preSalesEndTime 1649628000) has ended: isPreSalesActivated() is false, isPublicSalesActivated() is true. setPreSalesTime (PreSalesActivation.sol lines 29-39) is onlyOwner; totalSupply is 204 of MAX_SUPPLY 5,000. The runtime code has one STATICCALL (to 0x01), preceded by GAS: all gas is forwarded, no fixed-gas issue.",
+ "ruled_out": [
+  "ERC-1271: isSenderWhitelisted (Whitelist.sol lines 14-24) compares ECDSA.recover with whitelistSigner and has no contract-signature branch; selector 0x1626ba7e is absent from the runtime code.",
+  "Signer key unset or already a contract: whitelistSigner() is 0x9c07328b5dff39a3f10bef8dda26c289b0b7b22a (nonzero), the account has no code and nonce 0, so its signatures recover today.",
+  "Path closed for good: the presale is inactive (preSalesEndTime 1649628000, 2022-04-10), but owner() is a live account (no code, nonce 283) that can call setPreSalesTime (onlyOwner) and setWhitelistSigner; totalSupply 204 is below MAX_SUPPLY 5,000.",
+  "Different root issue: the recovered address is compared with a stored signer, not the caller or a named user; the whitelist signature is the signer's, not the user's own; no signature is checked after another party relied on it; the only ecrecover call forwards all gas (one STATICCALL preceded by GAS), so no fixed-gas issue.",
+  "Direct path: PublicSalesMint needs no signature, but it is the public sale, not the presale mint.",
+  "Other copies: dossier copies 1, no other address runs this code."
+ ],
+ "questions": [],
+ "checks": [
+  {
+   "id": "ecdsa",
+   "source": "0x8cc01e4f6987d2eb7a5b3b6ab656a31b3f0c396a",
+   "file": "contracts/Whitelist.sol",
+   "line": 19,
+   "has": "ECDSA.recover(messageDigest, sig) == whitelistSigner,",
+   "says": "the presale signature is recovered with ECDSA and compared with the stored whitelist signer"
+  },
+  {
+   "id": "presale",
+   "source": "0x8cc01e4f6987d2eb7a5b3b6ab656a31b3f0c396a",
+   "file": "contracts/FOTS.sol",
+   "lines": [
+    51,
+    61
+   ],
+   "has": "isSenderWhitelisted(hash, sig)",
+   "says": "the presale mint applies the whitelist signature check"
+  },
+  {
+   "id": "signer",
+   "call": "0x8cc01e4f6987d2eb7a5b3b6ab656a31b3f0c396a",
+   "fn": "whitelistSigner()(address)",
+   "is": "0x9c07328b5dff39a3f10bef8dda26c289b0b7b22a",
+   "says": "the stored whitelist signer is set to this account"
+  },
+  {
+   "id": "signercode",
+   "code": "0x9c07328b5dff39a3f10bef8dda26c289b0b7b22a",
+   "is": "empty",
+   "says": "the whitelist signer has no code at the block, so its signatures recover today"
+  },
+  {
+   "id": "ecrecover",
+   "source": "0x8cc01e4f6987d2eb7a5b3b6ab656a31b3f0c396a",
+   "file": "@openzeppelin/contracts/utils/cryptography/ECDSA.sol",
+   "line": 169,
+   "has": "address signer = ecrecover(hash, v, r, s);",
+   "says": "the signature check uses the ecrecover precompile"
+  },
+  {
+   "id": "invalid",
+   "source": "0x8cc01e4f6987d2eb7a5b3b6ab656a31b3f0c396a",
+   "file": "@openzeppelin/contracts/utils/cryptography/ECDSA.sol",
+   "lines": [
+    170,
+    172
+   ],
+   "has": "return (address(0), RecoverError.InvalidSignature);",
+   "says": "a recovery that yields no address is an invalid signature"
+  },
+  {
+   "id": "throw",
+   "source": "0x8cc01e4f6987d2eb7a5b3b6ab656a31b3f0c396a",
+   "file": "@openzeppelin/contracts/utils/cryptography/ECDSA.sol",
+   "lines": [
+    102,
+    106
+   ],
+   "has": "_throwError(error);",
+   "says": "recover throws when tryRecover reports an error"
+  },
+  {
+   "id": "revert",
+   "source": "0x8cc01e4f6987d2eb7a5b3b6ab656a31b3f0c396a",
+   "file": "@openzeppelin/contracts/utils/cryptography/ECDSA.sol",
+   "line": 27,
+   "has": "revert(\"ECDSA: invalid signature\");",
+   "says": "an invalid signature reverts the presale mint"
+  },
+  {
+   "id": "rotate",
+   "source": "0x8cc01e4f6987d2eb7a5b3b6ab656a31b3f0c396a",
+   "file": "contracts/Whitelist.sol",
+   "lines": [
+    26,
+    28
+   ],
+   "has": "function setWhitelistSigner(address signer) external onlyOwner",
+   "says": "setWhitelistSigner replaces the stored signer and only the owner can call it"
+  },
+  {
+   "id": "owner",
+   "call": "0x8cc01e4f6987d2eb7a5b3b6ab656a31b3f0c396a",
+   "fn": "owner()(address)",
+   "is": "0xa737af60b85342fd850b6bd58d1206c44d85a101",
+   "says": "the owner account that can call setWhitelistSigner"
+  },
+  {
+   "id": "ownercode",
+   "code": "0xa737af60b85342fd850b6bd58d1206c44d85a101",
+   "is": "empty",
+   "says": "the owner account has no code"
+  },
+  {
+   "id": "ownernonce",
+   "nonce": "0xa737af60b85342fd850b6bd58d1206c44d85a101",
+   "min": 1,
+   "says": "the owner has sent transactions, so it is a live account"
+  },
+  {
+   "id": "presale-state",
+   "call": "0x8cc01e4f6987d2eb7a5b3b6ab656a31b3f0c396a",
+   "fn": "isPreSalesActivated()(bool)",
+   "is": false,
+   "says": "the presale is not active at the block"
+  },
+  {
+   "id": "presale-end",
+   "call": "0x8cc01e4f6987d2eb7a5b3b6ab656a31b3f0c396a",
+   "fn": "preSalesEndTime()(uint256)",
+   "is": 1649628000,
+   "says": "the presale window ended on 10 April 2022"
+  },
+  {
+   "id": "public-state",
+   "call": "0x8cc01e4f6987d2eb7a5b3b6ab656a31b3f0c396a",
+   "fn": "isPublicSalesActivated()(bool)",
+   "is": true,
+   "says": "the public sale is active at the block"
+  },
+  {
+   "id": "reopen",
+   "source": "0x8cc01e4f6987d2eb7a5b3b6ab656a31b3f0c396a",
+   "file": "contracts/PreSalesActivation.sol",
+   "lines": [
+    29,
+    31
+   ],
+   "has": "function setPreSalesTime(uint256 _startTime, uint256 _endTime) external onlyOwner",
+   "says": "the owner can set a new presale window"
+  },
+  {
+   "id": "supply",
+   "call": "0x8cc01e4f6987d2eb7a5b3b6ab656a31b3f0c396a",
+   "fn": "totalSupply()(uint256)",
+   "is": 204,
+   "says": "204 tokens are minted at the block"
+  },
+  {
+   "id": "maxsupply",
+   "call": "0x8cc01e4f6987d2eb7a5b3b6ab656a31b3f0c396a",
+   "fn": "MAX_SUPPLY()(uint256)",
+   "is": 5000,
+   "says": "the collection cap is 5,000 tokens, so the cap is not reached"
+  },
+  {
+   "id": "noerc1271",
+   "bytecode": "0x8cc01e4f6987d2eb7a5b3b6ab656a31b3f0c396a",
+   "has": "0x1626ba7e",
+   "absent": true,
+   "says": "the ERC-1271 signature selector is absent from the runtime code"
+  }
+ ]
+}
