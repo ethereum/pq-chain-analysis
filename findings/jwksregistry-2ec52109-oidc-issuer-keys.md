@@ -1,0 +1,134 @@
+---
+id: jwksregistry-2ec52109-oidc-issuer-keys
+format: 2
+title: Login-provider key registry trusts RSA keys a quantum attacker could factor
+status: confirmed
+severity: LOW
+justification: Forged issuer signatures pass its checks; one operator sets which issuer keys are trusted.
+category: classical-exposure
+pattern: PQ-10
+study:
+as_of: 2026-12-15
+block: 26639000
+contract:
+  address: "0x2ec521092e00ef24869da34ea9eaafd3548e9026"
+  name: "JwksRegistry"
+  project:
+  label:
+  code: verified
+  code_url: https://etherscan.io/address/0x2ec521092e00ef24869da34ea9eaafd3548e9026#code
+  proxy_of:
+  copies: 1
+  family:
+  upgradeable: "no"
+  admin: "0x0041d5c452acf9064466ea6b199d312ad5acce55"
+value:
+  usd: 0
+  whose:
+  basis: held
+activity:
+  txs_90d:
+  last:
+impact: liveness
+action: Register only provider keys you can withdraw quickly, and move recovery to post-quantum keys once providers offer them.
+evidence_level: source
+checks:
+- id: schedule
+  source: "0x2ec521092e00ef24869da34ea9eaafd3548e9026"
+  file: "src/recovery/JwksRegistry.sol"
+  line: 96
+  has: "onlyRoles(OPERATOR_ROLE)"
+  says: "only an operator can schedule a key change"
+  for: [what, evidence-1, justification]
+- id: store
+  source: "0x2ec521092e00ef24869da34ea9eaafd3548e9026"
+  file: "src/recovery/JwksRegistry.sol"
+  line: 163
+  has: "registry[op.provider][jwk.kid] = op.jwkHash;"
+  says: "an executed change stores the key for the provider"
+  for: [what]
+- id: rsa
+  source: "0x2ec521092e00ef24869da34ea9eaafd3548e9026"
+  file: "src/interfaces/IJwksRegistry.sol"
+  line: 38
+  has: "string n;"
+  says: "a key is an RSA modulus n with its exponent"
+  for: [what, evidence-2]
+- id: is-registered
+  source: "0x2ec521092e00ef24869da34ea9eaafd3548e9026"
+  file: "src/recovery/JwksRegistry.sol"
+  line: 176
+  has: "function isRegisteredKey(uint8 provider, JWK memory jwk) public view returns (bool) {"
+  says: "recovery modules ask whether a key is registered"
+  for: [what, evidence-2]
+- id: operator-roles
+  call: "0x2ec521092e00ef24869da34ea9eaafd3548e9026"
+  fn: "rolesOf(address)(uint256)"
+  args: ["0x0041d5c452acf9064466ea6b199d312ad5acce55"]
+  is: "3"
+  says: "the access manager holds the operator and guardian roles that schedule key changes"
+  for: [justification, action, notes]
+- id: am-admin
+  call: "0x0041d5c452acf9064466ea6b199d312ad5acce55"
+  fn: "hasRole(uint64,address)(bool,uint32)"
+  args: ["0", "0x0652516cc3d74d56fd096b9d28db9c306b9113fc"]
+  is: [true, 0]
+  says: "one account holds the access manager's admin role at the block"
+  for: [justification, action, notes]
+- id: am-admin-eoa
+  code: "0x0652516cc3d74d56fd096b9d28db9c306b9113fc"
+  is: "empty"
+  says: "that admin is a plain account, not a contract"
+  for: [justification, action, notes]
+- id: no-key
+  logs: "0x2ec521092e00ef24869da34ea9eaafd3548e9026"
+  topic: "0x21e248e9289635590343319b7de16cc7b6239a8770da47fe21aae72f8bdee4cd"
+  from: 23285559
+  count: 0
+  says: "no UpdatedKey event from the registry's creation to the block: no provider key was ever registered"
+  for: [what, notes]
+sources:
+- who: "casparschwa:T-01a26d95-246f-7196-9e3e-daa632da0b73"
+  date: 2026-12-16
+  by: ai-assisted
+  verdict: reported
+  rating: LOW
+reviews:
+- who: "parithosh:01a25f3a-cd7a, Zhipu (GLM)"
+  date: 2026-12-16
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: no UpdatedKey event from creation leaves the key store empty, so nothing passes isRegisteredKey today; one operator schedules a key to open the path"
+  claims: "6610aecb70c32f5090c5939ffd6370792f9da108e21ac89e732f8011561f2772"
+related: []
+---
+
+## What happens
+
+This registry lists the RSA keys of login providers whose signed tokens can recover an account. Only its operator schedules key changes, and no key is registered at the block. Once a key is listed, whoever factors it can sign a token for any user of that provider.
+
+## Evidence
+
+- [scheduleUpdateJWKS](https://etherscan.io/address/0x2ec521092e00ef24869da34ea9eaafd3548e9026#code) lets only the operator role add a provider key.
+- [isRegisteredKey](https://etherscan.io/address/0x2ec521092e00ef24869da34ea9eaafd3548e9026#code) answers recovery modules; a key is an RSA modulus and exponent.
+
+## Reviewer notes
+
+### Mechanism
+
+scheduleUpdateJWKS (operator role) schedules a key; after the delay anyone executes it and registry[provider][kid] stores the key's hash. The operator and guardian roles belong to an access manager contract that acts on signatures from its role holders; one plain account holds its admin role at the block. No UpdatedKey event exists from the registry's creation (block 23,285,559) to the card block, so nothing can pass isRegisteredKey today; the operator scheduling a key is the step that opens the path. Rated LOW: one operator changes the trusted keys.
+
+### Checks
+
+- eth_getCode at block 26,639,000: 6,192 bytes
+- EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone
+- not a proxy: no DELEGATECALL opcode and no upgradeTo, upgradeToAndCall or upgrade selector
+- owner() at block 26,639,000: 0x0041d5c452acf9064466ea6b199d312ad5acce55
+- Sourcify/Blockscout/Routescan for 0x2ec521092e00ef24869da34ea9eaafd3548e9026: verified, name JwksRegistry
+- value at block 26,639,000: 0.00 ETH + 0 priced tokens = $0
+- eth_getLogs UpdatedKey from creation block 23,285,559 to 26,639,000: 0 events
+
+### History
+
+- 2026-12-16: scaffolded by tools/new_finding.py at block 26639000.
+- 2026-12-16: confirmer (parithosh:01a25f3a-cd7a, Zhipu (GLM)) read UpdatedKey logs from creation to the card block: none. Impact set to liveness; the registry holds no funds and its key store is empty at the block.
