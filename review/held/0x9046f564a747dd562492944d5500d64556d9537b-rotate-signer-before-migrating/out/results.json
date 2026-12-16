@@ -1,0 +1,170 @@
+[
+ {
+  "id": "stored",
+  "says": "exchangeLrd loads the stored verifier record for the given verifier id",
+  "status": "ok",
+  "found": "LRDClaim.sol lines 987-987: VerifierParams storage params = verifierParams[_verifierKey];"
+ },
+ {
+  "id": "ecdsa",
+  "says": "the signer is recovered with the ecrecover precompile",
+  "status": "ok",
+  "found": "LRDClaim.sol lines 996-996: address recover = ecrecover(hash, _v, _r, _s);"
+ },
+ {
+  "id": "compare",
+  "says": "the recovered address must equal the stored verifier",
+  "status": "ok",
+  "found": "LRDClaim.sol lines 998-998: require(recover == params.verifier, \"Lrd: Verification failed about exchangeLrd\");"
+ },
+ {
+  "id": "amount",
+  "says": "the exchange amount must be positive",
+  "status": "ok",
+  "found": "LRDClaim.sol lines 985-985: require(_amount > 0, \"Lrd: Amount to exchange should be greater than 0\");"
+ },
+ {
+  "id": "balancecheck",
+  "says": "the bank wallet must hold enough LRD for the exchange",
+  "status": "ok",
+  "found": "LRDClaim.sol lines 1003-1003: require(_token.balanceOf(bank) >= _amount, \"Lrd: There is not enough balance to export\");"
+ },
+ {
+  "id": "banktransfer",
+  "says": "the contract sends LRD from the bank wallet to the caller",
+  "status": "ok",
+  "found": "LRDClaim.sol lines 1002-1004: IERC20 _token = IERC20(lrd); require(_token.balanceOf(bank) >= _amount, \"Lrd: There is not enough balance to export\"); _"
+ },
+ {
+  "id": "change",
+  "says": "changeVerifier is owner-only",
+  "status": "ok",
+  "found": "LRDClaim.sol lines 1063-1063: function changeVerifier(uint256 _verifierKey, address _verifier, bool _statu, uint256 _cdTime, uint256 _maxWithdrawNum, "
+ },
+ {
+  "id": "setverifier",
+  "says": "changeVerifier writes the new verifier address into the stored record",
+  "status": "ok",
+  "found": "LRDClaim.sol lines 1069-1069: params.verifier = _verifier;"
+ },
+ {
+  "id": "add",
+  "says": "addVerifier is owner-only",
+  "status": "ok",
+  "found": "LRDClaim.sol lines 1091-1091: function addVerifier(address _verifier, uint256 _cdTime, uint256 _maxWithdrawNum, uint256 _totalWithdrawAmount) external"
+ },
+ {
+  "id": "addset",
+  "says": "addVerifier writes the new verifier address into a new stored record",
+  "status": "ok",
+  "found": "LRDClaim.sol lines 1098-1098: params.verifier = _verifier;"
+ },
+ {
+  "id": "changebank",
+  "says": "changeBank lets the owner point the contract at another bank wallet",
+  "status": "ok",
+  "found": "LRDClaim.sol lines 1108-1108: function changeBank(address _bank) external onlyOwner {"
+ },
+ {
+  "id": "onlyowner",
+  "says": "the onlyOwner guard requires the caller to be owner()",
+  "status": "ok",
+  "found": "LRDClaim.sol lines 145-145: require(owner() == _msgSender(), \"Ownable: caller is not the owner\");"
+ },
+ {
+  "id": "owner",
+  "says": "the owner at the block is 0x7f5d1e62c5fbbebf384de9cda9204e3c60761046",
+  "status": "ok",
+  "found": "0x7f5d1e62c5fbbebf384de9cda9204e3c60761046"
+ },
+ {
+  "id": "ownercode",
+  "says": "the owner is a contract",
+  "status": "ok",
+  "found": "contract, 171 bytes"
+ },
+ {
+  "id": "ownersafe",
+  "says": "the owner contract is a Gnosis Safe version 1.3.0",
+  "status": "ok",
+  "found": "1.3.0"
+ },
+ {
+  "id": "ownerthreshold",
+  "says": "the owner Safe requires 3 confirmations",
+  "status": "ok",
+  "found": "3"
+ },
+ {
+  "id": "verifier",
+  "says": "verifier id 1 holds 0x68d239c712b88a862168c561ee144a870f72135d and is active",
+  "status": "ok",
+  "found": "0x68d239c712b88a862168c561ee144a870f72135d, True, 86400, 1000000, 1000000000000000000000000"
+ },
+ {
+  "id": "verifiercode",
+  "says": "the stored verifier account has no code at the block",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "bank",
+  "says": "the bank wallet at the block is 0x486cc3d84a2da9747ee2914666c3981927b963c6",
+  "status": "ok",
+  "found": "0x486cc3d84a2da9747ee2914666c3981927b963c6"
+ },
+ {
+  "id": "lrd",
+  "says": "the LRD token contract is 0xa83e93de372654fb9278bd018a0ac2b4e69f157f",
+  "status": "ok",
+  "found": "0xa83e93de372654fb9278bd018a0ac2b4e69f157f"
+ },
+ {
+  "id": "lrdbal",
+  "says": "the bank wallet holds 0 LRD at the block",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "symbol",
+  "says": "the token's symbol is LRD",
+  "status": "ok",
+  "found": "LRD"
+ },
+ {
+  "id": "eth",
+  "says": "the contract holds 0 ETH at the block",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "code",
+  "says": "the address is a plain contract of 10,915 bytes, not a delegation",
+  "status": "ok",
+  "found": "contract, 10,915 bytes"
+ },
+ {
+  "id": "eip1967",
+  "says": "the EIP-1967 implementation slot is zero; the address is not a proxy",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "no1271",
+  "says": "the contract has no ERC-1271 isValidSignature(bytes32,bytes) selector",
+  "status": "ok",
+  "found": "0x1626ba7e absent"
+ },
+ {
+  "id": "no1271legacy",
+  "says": "the contract has no legacy isValidSignature(bytes,bytes) selector",
+  "status": "ok",
+  "found": "0x20c13b0b absent"
+ },
+ {
+  "id": "gasall",
+  "says": "the ecrecover call forwards all remaining gas with GAS STATICCALL",
+  "status": "ok",
+  "found": "present in 10,915 bytes"
+ }
+]

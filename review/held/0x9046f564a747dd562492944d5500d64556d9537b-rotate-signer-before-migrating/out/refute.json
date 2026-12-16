@@ -1,0 +1,625 @@
+{
+ "cold_read": {
+  "what_is_wrong": "LRDClaim's exchangeLrd releases LRD from a bank wallet only when an ECDSA signature recovers to the stored verifier address (verifier key 1). Under EIP-8151, ecrecover returns nothing once that verifier account has real code, so exchanges revert until the owner replaces the stored verifier.",
+  "how_bad": "INFORMATIONAL migration notice: it breaks only if the verifier key holder moves its own account to real code; an EIP-7702 delegation still recovers. At the block the exchange is dormant anyway because the bank wallet holds 0 LRD, and the owner can change the bank and the verifier.",
+  "whose_money": "No money is at this address: it holds 0 ETH and 0 LRD. The LRD that exchangeLrd would move sits in the bank wallet, which holds 0 LRD at the block; users of the exchange rely on the service, not funds locked here.",
+  "what_can_the_team_do": "The owner (a Gnosis Safe 1.3.0, 3-of-5) can replace the stored verifier with changeVerifier (or add one with addVerifier) before the verifier account takes real code, and can point the contract at another bank wallet with changeBank."
+ },
+ "parts": [
+  {
+   "part": "what-1",
+   "holds": true,
+   "why": "LRDClaim.sol lines 987-1004: exchangeLrd loads verifierParams[_verifierKey], recovers the signer with ecrecover (line 996), requires recover == params.verifier (line 998), then calls safeTransferFrom(bank, msg.sender, _amount) (line 1004) on the LRD token (lrd() = 0xa83e..., symbol LRD).",
+   "checks": [
+    "stored",
+    "ecdsa",
+    "compare",
+    "banktransfer",
+    "lrd",
+    "symbol"
+   ]
+  },
+  {
+   "part": "what-2",
+   "holds": true,
+   "why": "EIP-8151 makes ecrecover return nothing for an account with real code; the stored verifier 0x68d2... is nonzero and active, so require(recover == params.verifier) at line 998 fails and exchanges revert. changeVerifier is onlyOwner (lines 1063, 145) and writes params.verifier (line 1069); the owner is a 3-of-5 Safe with 5 EOA owners, so the owner can replace the key.",
+   "checks": [
+    "ecdsa",
+    "compare",
+    "change",
+    "setverifier",
+    "onlyowner",
+    "owner",
+    "ownercode",
+    "ownersafe",
+    "ownerthreshold",
+    "ownerowners",
+    "verifier",
+    "verifiercode",
+    "keyexists"
+   ]
+  },
+  {
+   "part": "what-3",
+   "holds": true,
+   "why": "At block 26,438,999 the bank wallet 0x486c... holds 0 LRD (balanceOf = 0), while exchangeLrd requires _amount > 0 (line 985) and balanceOf(bank) >= _amount (line 1003), so every exchange fails. changeBank is onlyOwner (line 1108) and the owner is a live 3-of-5 Safe.",
+   "checks": [
+    "amount",
+    "balancecheck",
+    "bank",
+    "lrd",
+    "lrdbal",
+    "changebank",
+    "onlyowner",
+    "owner",
+    "ownercode",
+    "ownersafe",
+    "ownerthreshold",
+    "ownerowners",
+    "setbank"
+   ]
+  },
+  {
+   "part": "evidence-1",
+   "holds": true,
+   "why": "Verified LRDClaim.sol lines 987, 996 and 998 load the stored verifier record for the id, recover the signer with ecrecover and require equality with params.verifier; the link points at the verified source page.",
+   "checks": [
+    "stored",
+    "ecdsa",
+    "compare"
+   ]
+  },
+  {
+   "part": "evidence-2",
+   "holds": true,
+   "why": "changeVerifier (line 1063) and addVerifier (line 1091) both carry onlyOwner and write params.verifier (lines 1069 and 1098); onlyOwner requires owner() == _msgSender() (line 145).",
+   "checks": [
+    "change",
+    "setverifier",
+    "add",
+    "addset",
+    "onlyowner",
+    "keyexists"
+   ]
+  },
+  {
+   "part": "evidence-3",
+   "holds": true,
+   "why": "verifierParams(1).verifier is 0x68d239c712b88a862168c561ee144a870f72135d, the code at that address is empty at the block, and LRD balanceOf(bank = 0x486c...) is 0.",
+   "checks": [
+    "verifier",
+    "verifiercode",
+    "bank",
+    "lrd",
+    "lrdbal"
+   ]
+  },
+  {
+   "part": "title",
+   "holds": true,
+   "why": "The contract's only signature check is ecrecover against the stored verifier (lines 996, 998); under EIP-8151 that returns nothing once the verifier account has real code, so it stops accepting that signer. The title is 74 characters and names no amount, address or pattern code.",
+   "checks": [
+    "ecdsa",
+    "compare"
+   ]
+  },
+  {
+   "part": "justification",
+   "holds": true,
+   "why": "Migration notice: the signature path works until the verifier account takes real code, and the owner can replace the stored key with changeVerifier (onlyOwner, lines 1063-1069; owner is a live 3-of-5 Safe), so severity is INFORMATIONAL.",
+   "checks": [
+    "ecdsa",
+    "compare",
+    "change",
+    "setverifier",
+    "onlyowner",
+    "owner",
+    "ownersafe",
+    "ownerthreshold",
+    "ownerowners",
+    "keyexists"
+   ]
+  },
+  {
+   "part": "severity",
+   "holds": true,
+   "why": "PQ-17 is in category migration-notice, which AGENTS.md says is always INFORMATIONAL; the card's severity is INFORMATIONAL.",
+   "checks": []
+  },
+  {
+   "part": "pattern",
+   "holds": true,
+   "why": "The recovered address is compared with a stored verifier (params.verifier, lines 996-998) replaceable by the owner through changeVerifier/addVerifier, with no ERC-1271 path and no direct path for the same act: PQ-17.",
+   "checks": [
+    "ecdsa",
+    "compare",
+    "change",
+    "add",
+    "no1271"
+   ]
+  },
+  {
+   "part": "action",
+   "holds": true,
+   "why": "Starts with a verb and is 125 characters; changeVerifier is owner-only and writes params.verifier (lines 1063-1069), the owner is a live 3-of-5 Safe, and EIP-8151 still recovers an EIP-7702 delegation.",
+   "checks": [
+    "change",
+    "setverifier",
+    "onlyowner",
+    "owner",
+    "ownercode",
+    "ownersafe",
+    "ownerthreshold",
+    "ownerowners",
+    "verifier",
+    "verifiercode",
+    "keyexists"
+   ]
+  }
+ ],
+ "attempts": {
+  "erc1271": {
+   "result": "tried-holds",
+   "note": "No ERC-1271 call or code-size branch in LRDClaim.sol: the only signature check is ecrecover at line 996 compared with params.verifier at line 998; the runtime bytecode has neither the final (0x1626ba7e) nor legacy (0x20c13b0b) ERC-1271 selector.",
+   "checks": [
+    "no1271",
+    "no1271legacy",
+    "ecdsa",
+    "compare"
+   ]
+  },
+  "unused-implementation": {
+   "result": "does-not-apply",
+   "note": "The address is a standalone LRDClaim contract with its own state (owner, bank, lrd, verifierParams(1), verifierData for 0x68d2...), not implementation code behind proxies or clones; the EIP-1967 implementation slot is zero.",
+   "checks": [
+    "eip1967",
+    "code",
+    "verifier",
+    "owner"
+   ]
+  },
+  "key-state": {
+   "result": "tried-holds",
+   "note": "verifierParams(1) has verifier 0x68d239c712b88a862168c561ee144a870f72135d and statu true; storage slot 3 (verifierKey) is 1 so key 1 is the only stored record; the code at 0x68d2... is empty at the block.",
+   "checks": [
+    "verifier",
+    "verifiercode",
+    "vkey"
+   ]
+  },
+  "setter": {
+   "result": "tried-holds",
+   "note": "changeVerifier is onlyOwner (lines 1063, 145) and writes params.verifier (line 1069); addVerifier is likewise owner-only (lines 1091, 1098); the owner is a Safe 1.3.0 with 5 EOA owners and threshold 3, nonce 6, so the setter is callable.",
+   "checks": [
+    "change",
+    "setverifier",
+    "add",
+    "addset",
+    "onlyowner",
+    "owner",
+    "ownercode",
+    "ownersafe",
+    "ownerthreshold",
+    "ownerowners",
+    "keyexists"
+   ]
+  },
+  "path-closed": {
+   "result": "tried-holds",
+   "note": "Not closed for good: the owner can call changeVerifier or addVerifier to install a new verifier and changeBank to point at a funded bank, and verifier 1 is active. The card states the current dormancy (the bank holds 0 LRD).",
+   "checks": [
+    "change",
+    "setverifier",
+    "add",
+    "changebank",
+    "owner",
+    "ownerowners",
+    "verifier",
+    "lrdbal",
+    "setbank"
+   ]
+  },
+  "direct-path": {
+   "result": "tried-holds",
+   "note": "The only LRD transfer in the contract is safeTransferFrom(bank, msg.sender, _amount) at line 1004, inside exchangeLrd after the ecrecover equality require at line 998; no function moves LRD without the stored-verifier signature.",
+   "checks": [
+    "compare",
+    "banktransfer",
+    "balancecheck"
+   ]
+  },
+  "rechecked-later": {
+   "result": "does-not-apply",
+   "note": "The signature is checked in the same call that uses it: exchangeLrd recovers at line 996 and transfers LRD at line 1004; there is no separate later on-chain check and no other ecrecover in the source."
+  },
+  "taken-back": {
+   "result": "does-not-apply",
+   "note": "This is a migration notice (PQ-17), not a rated PQ-15 signature finding; the signature is used in the same call, so no other party relies on it ahead of an on-chain check."
+  },
+  "wrong-code": {
+   "result": "tried-holds",
+   "note": "Runtime code at the address has the source's selectors (exchangeLrd, changeVerifier, addVerifier, changeBank) and the source's revert text 'Verification failed'; on-chain state matches the constructor defaults (cDParams 86400/3000e18/50000e18; verifierParams(1) 86400/1e6/1e24) and there is no proxy.",
+   "checks": [
+    "exch-sel",
+    "change-sel",
+    "add-sel",
+    "bank-sel",
+    "revertstr",
+    "code",
+    "eip1967",
+    "cdparams",
+    "verifier"
+   ]
+  },
+  "value-whose": {
+   "result": "tried-holds",
+   "note": "The card states $0 at this address and no whose; the contract holds 0 ETH and 0 LRD at the block, and the figure is this address's own (the header says 'this address', not its copies).",
+   "checks": [
+    "eth",
+    "lrdheld"
+   ]
+  },
+  "children": {
+   "result": "does-not-apply",
+   "note": "The ecrecover recovery and the comparison with params.verifier are in this contract's own code (lines 996-998); the only external token call is the LRD balanceOf/safeTransferFrom after the check."
+  },
+  "gas": {
+   "result": "does-not-apply",
+   "note": "Not a gas finding: the ecrecover call compiles to GAS STATICCALL (pattern present in the runtime code), forwarding all remaining gas; there is no fixed gas amount below the new price.",
+   "checks": [
+    "gasall"
+   ]
+  },
+  "breaks-by-itself": {
+   "result": "tried-holds",
+   "note": "Nothing fails with nobody migrating: the stored verifier 0x68d2... has empty code at the block (so EIP-8151's code check does not reject it), the ecrecover call forwards all gas (GAS STATICCALL), and the dossier has no replay or transaction showing a failure.",
+   "checks": [
+    "verifiercode",
+    "gasall"
+   ]
+  },
+  "recoveries-seen": {
+   "result": "does-not-apply",
+   "note": "The card is a finding, not a removal; the dossier's scan is empty and there is no disproof to test."
+  },
+  "unnamed-call": {
+   "result": "does-not-apply",
+   "note": "The card is a finding, not a removal; the signature check is a named ecrecover call in the verified source (line 996)."
+  },
+  "other-contract": {
+   "result": "does-not-apply",
+   "note": "The card is a finding, not a removal; this contract itself performs the ecrecover check (line 996)."
+  },
+  "proxies": {
+   "result": "tried-holds",
+   "note": "The dossier's scan.implementation_of is empty and no proxy in the study's table points at this address (runs.tsv proxies_here 0); the address has its own state and its EIP-1967 implementation slot is zero.",
+   "checks": [
+    "eip1967",
+    "code"
+   ]
+  },
+  "disproof-read": {
+   "result": "does-not-apply",
+   "note": "The card is a finding, not a removal; there is no disproof read to test."
+  },
+  "reopened": {
+   "result": "does-not-apply",
+   "note": "The card is a finding, not a removal; the card states the dormancy and that the owner can change the bank."
+  }
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {
+   "id": "stored",
+   "source": "0x9046f564a747dd562492944d5500d64556d9537b",
+   "file": "LRDClaim.sol",
+   "line": 987,
+   "has": "VerifierParams storage params = verifierParams[_verifierKey];",
+   "says": "exchangeLrd loads the stored verifier record for the given verifier id"
+  },
+  {
+   "id": "ecdsa",
+   "source": "0x9046f564a747dd562492944d5500d64556d9537b",
+   "file": "LRDClaim.sol",
+   "line": 996,
+   "has": "address recover = ecrecover(hash, _v, _r, _s);",
+   "says": "exchangeLrd recovers the signer with the ecrecover precompile"
+  },
+  {
+   "id": "compare",
+   "source": "0x9046f564a747dd562492944d5500d64556d9537b",
+   "file": "LRDClaim.sol",
+   "line": 998,
+   "has": "require(recover == params.verifier, \"Lrd: Verification failed about exchangeLrd\");",
+   "says": "the recovered address must equal the stored verifier"
+  },
+  {
+   "id": "amount",
+   "source": "0x9046f564a747dd562492944d5500d64556d9537b",
+   "file": "LRDClaim.sol",
+   "line": 985,
+   "has": "require(_amount > 0, \"Lrd: Amount to exchange should be greater than 0\");",
+   "says": "the exchange amount must be positive"
+  },
+  {
+   "id": "balancecheck",
+   "source": "0x9046f564a747dd562492944d5500d64556d9537b",
+   "file": "LRDClaim.sol",
+   "line": 1003,
+   "has": "require(_token.balanceOf(bank) >= _amount, \"Lrd: There is not enough balance to export\");",
+   "says": "the bank wallet must hold enough LRD for the exchange"
+  },
+  {
+   "id": "banktransfer",
+   "source": "0x9046f564a747dd562492944d5500d64556d9537b",
+   "file": "LRDClaim.sol",
+   "lines": [
+    1002,
+    1004
+   ],
+   "has": "_token.safeTransferFrom(bank, msg.sender, _amount);",
+   "says": "the contract transfers LRD from the bank wallet to the caller"
+  },
+  {
+   "id": "change",
+   "source": "0x9046f564a747dd562492944d5500d64556d9537b",
+   "file": "LRDClaim.sol",
+   "line": 1063,
+   "has": "function changeVerifier(uint256 _verifierKey, address _verifier, bool _statu, uint256 _cdTime, uint256 _maxWithdrawNum, uint256 _totalWithdrawAmount) external onlyOwner",
+   "says": "changeVerifier is owner-only"
+  },
+  {
+   "id": "setverifier",
+   "source": "0x9046f564a747dd562492944d5500d64556d9537b",
+   "file": "LRDClaim.sol",
+   "line": 1069,
+   "has": "params.verifier = _verifier;",
+   "says": "changeVerifier writes the new verifier address into the stored record"
+  },
+  {
+   "id": "add",
+   "source": "0x9046f564a747dd562492944d5500d64556d9537b",
+   "file": "LRDClaim.sol",
+   "line": 1091,
+   "has": "function addVerifier(address _verifier, uint256 _cdTime, uint256 _maxWithdrawNum, uint256 _totalWithdrawAmount) external onlyOwner",
+   "says": "addVerifier is owner-only"
+  },
+  {
+   "id": "addset",
+   "source": "0x9046f564a747dd562492944d5500d64556d9537b",
+   "file": "LRDClaim.sol",
+   "line": 1098,
+   "has": "params.verifier = _verifier;",
+   "says": "addVerifier writes the new verifier address into a new stored record"
+  },
+  {
+   "id": "changebank",
+   "source": "0x9046f564a747dd562492944d5500d64556d9537b",
+   "file": "LRDClaim.sol",
+   "line": 1108,
+   "has": "function changeBank(address _bank) external onlyOwner",
+   "says": "changeBank lets the owner point the contract at another bank wallet"
+  },
+  {
+   "id": "onlyowner",
+   "source": "0x9046f564a747dd562492944d5500d64556d9537b",
+   "file": "LRDClaim.sol",
+   "line": 145,
+   "has": "require(owner() == _msgSender(), \"Ownable: caller is not the owner\");",
+   "says": "the onlyOwner guard requires the caller to be owner()"
+  },
+  {
+   "id": "owner",
+   "call": "0x9046f564a747dd562492944d5500d64556d9537b",
+   "fn": "owner()(address)",
+   "is": "0x7f5d1e62c5fbbebf384de9cda9204e3c60761046",
+   "says": "owner at the block is 0x7f5d1e62c5fbbebf384de9cda9204e3c60761046"
+  },
+  {
+   "id": "ownercode",
+   "code": "0x7f5d1e62c5fbbebf384de9cda9204e3c60761046",
+   "is": "contract",
+   "bytes": 171,
+   "says": "the owner account is a contract of 171 bytes"
+  },
+  {
+   "id": "ownersafe",
+   "call": "0x7f5d1e62c5fbbebf384de9cda9204e3c60761046",
+   "fn": "VERSION()(string)",
+   "is": "1.3.0",
+   "says": "the owner contract is a Gnosis Safe version 1.3.0"
+  },
+  {
+   "id": "ownerthreshold",
+   "call": "0x7f5d1e62c5fbbebf384de9cda9204e3c60761046",
+   "fn": "getThreshold()(uint256)",
+   "is": 3,
+   "says": "the owner Safe requires 3 confirmations"
+  },
+  {
+   "id": "ownerowners",
+   "call": "0x7f5d1e62c5fbbebf384de9cda9204e3c60761046",
+   "fn": "getOwners()(address[])",
+   "is": [
+    "0x9655e36046f90752cE82cBA680A66f47F1652433",
+    "0x1996767B848CDA475a27aC6dc135Aa6B9F97bA62",
+    "0xbC7DCe655C95cd341f3e589f1fb161FA79629Fb7",
+    "0x776894853e58169120a38F3613aC75A28E33fB87",
+    "0x999a8034B1c1c32490BD2d7C7878b7A0744119b8"
+   ],
+   "says": "the owner Safe has 5 owner accounts"
+  },
+  {
+   "id": "verifier",
+   "call": "0x9046f564a747dd562492944d5500d64556d9537b",
+   "fn": "verifierParams(uint256)(address,bool,uint256,uint256,uint256)",
+   "args": [
+    1
+   ],
+   "is": [
+    "0x68d239c712b88a862168c561ee144a870f72135d",
+    true,
+    86400,
+    1000000,
+    1000000000000000000000000
+   ],
+   "says": "verifier key 1 is 0x68d239c712b88a862168c561ee144a870f72135d and active with its stored limits"
+  },
+  {
+   "id": "verifiercode",
+   "code": "0x68d239c712b88a862168c561ee144a870f72135d",
+   "is": "empty",
+   "says": "the stored verifier account has no code at the block"
+  },
+  {
+   "id": "vkey",
+   "storage": "0x9046f564a747dd562492944d5500d64556d9537b",
+   "slot": "0x3",
+   "is": "0x1",
+   "says": "storage slot 3 (verifierKey) is 1, the only verifier id"
+  },
+  {
+   "id": "bank",
+   "call": "0x9046f564a747dd562492944d5500d64556d9537b",
+   "fn": "bank()(address)",
+   "is": "0x486cc3d84a2da9747ee2914666c3981927b963c6",
+   "says": "the bank wallet at the block is 0x486cc3d84a2da9747ee2914666c3981927b963c6"
+  },
+  {
+   "id": "lrd",
+   "call": "0x9046f564a747dd562492944d5500d64556d9537b",
+   "fn": "lrd()(address)",
+   "is": "0xa83e93de372654fb9278bd018a0ac2b4e69f157f",
+   "says": "the LRD token contract is 0xa83e93de372654fb9278bd018a0ac2b4e69f157f"
+  },
+  {
+   "id": "lrdbal",
+   "call": "0xa83e93de372654fb9278bd018a0ac2b4e69f157f",
+   "fn": "balanceOf(address)(uint256)",
+   "args": [
+    "0x486cc3d84a2da9747ee2914666c3981927b963c6"
+   ],
+   "is": 0,
+   "says": "the bank wallet holds 0 LRD at the block"
+  },
+  {
+   "id": "lrdheld",
+   "call": "0xa83e93de372654fb9278bd018a0ac2b4e69f157f",
+   "fn": "balanceOf(address)(uint256)",
+   "args": [
+    "0x9046f564a747dd562492944d5500d64556d9537b"
+   ],
+   "is": 0,
+   "says": "the contract itself holds 0 LRD at the block"
+  },
+  {
+   "id": "symbol",
+   "call": "0xa83e93de372654fb9278bd018a0ac2b4e69f157f",
+   "fn": "symbol()(string)",
+   "is": "LRD",
+   "says": "the token's symbol is LRD"
+  },
+  {
+   "id": "eth",
+   "call": "0xca11bde05977b3631167028862be2a173976ca11",
+   "fn": "getEthBalance(address)(uint256)",
+   "args": [
+    "0x9046f564a747dd562492944d5500d64556d9537b"
+   ],
+   "is": 0,
+   "says": "the contract holds 0 ETH at the block"
+  },
+  {
+   "id": "code",
+   "code": "0x9046f564a747dd562492944d5500d64556d9537b",
+   "is": "contract",
+   "bytes": 10915,
+   "says": "the address is a plain contract of 10,915 bytes, not a delegation"
+  },
+  {
+   "id": "eip1967",
+   "storage": "0x9046f564a747dd562492944d5500d64556d9537b",
+   "slot": "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc",
+   "is": "0x0",
+   "says": "the EIP-1967 implementation slot is zero; the address is not a proxy"
+  },
+  {
+   "id": "no1271",
+   "selector": "0x9046f564a747dd562492944d5500d64556d9537b",
+   "fn": "isValidSignature(bytes32,bytes)",
+   "absent": true,
+   "says": "the ERC-1271 final selector is absent from the runtime code"
+  },
+  {
+   "id": "no1271legacy",
+   "selector": "0x9046f564a747dd562492944d5500d64556d9537b",
+   "fn": "isValidSignature(bytes,bytes)",
+   "absent": true,
+   "says": "the legacy ERC-1271 selector is absent from the runtime code"
+  },
+  {
+   "id": "gasall",
+   "bytecode": "0x9046f564a747dd562492944d5500d64556d9537b",
+   "has": "6020604051602081039080840390855afa",
+   "says": "the ecrecover call forwards all remaining gas with GAS STATICCALL"
+  },
+  {
+   "id": "exch-sel",
+   "selector": "0x9046f564a747dd562492944d5500d64556d9537b",
+   "fn": "exchangeLrd(uint256,uint256,uint8,bytes32,bytes32)",
+   "says": "the exchangeLrd selector is present in the runtime code"
+  },
+  {
+   "id": "change-sel",
+   "selector": "0x9046f564a747dd562492944d5500d64556d9537b",
+   "fn": "changeVerifier(uint256,address,bool,uint256,uint256,uint256)",
+   "says": "the changeVerifier selector is present in the runtime code"
+  },
+  {
+   "id": "add-sel",
+   "selector": "0x9046f564a747dd562492944d5500d64556d9537b",
+   "fn": "addVerifier(address,uint256,uint256,uint256)",
+   "says": "the addVerifier selector is present in the runtime code"
+  },
+  {
+   "id": "bank-sel",
+   "selector": "0x9046f564a747dd562492944d5500d64556d9537b",
+   "fn": "changeBank(address)",
+   "says": "the changeBank selector is present in the runtime code"
+  },
+  {
+   "id": "revertstr",
+   "bytecode": "0x9046f564a747dd562492944d5500d64556d9537b",
+   "has": "566572696669636174696f6e206661696c6564",
+   "says": "the source's revert text 'Verification failed' appears in the runtime code"
+  },
+  {
+   "id": "cdparams",
+   "call": "0x9046f564a747dd562492944d5500d64556d9537b",
+   "fn": "cDParams()(uint256,uint256,uint256)",
+   "is": [
+    86400,
+    3000000000000000000000,
+    50000000000000000000000
+   ],
+   "says": "the CD parameters match the constructor's stored defaults"
+  },
+  {
+   "id": "keyexists",
+   "source": "0x9046f564a747dd562492944d5500d64556d9537b",
+   "file": "LRDClaim.sol",
+   "line": 1067,
+   "has": "require(params.verifier != address(0), \"Lrd: This verifier key does not exist\");",
+   "says": "changeVerifier requires the key to exist (stored verifier nonzero)"
+  },
+  {
+   "id": "setbank",
+   "source": "0x9046f564a747dd562492944d5500d64556d9537b",
+   "file": "LRDClaim.sol",
+   "line": 1111,
+   "has": "bank = _bank;",
+   "says": "changeBank writes the new bank address into the stored bank"
+  }
+ ]
+}
