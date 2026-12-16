@@ -2,7 +2,7 @@
 id: contract-5b3f0568-claim-signer
 format: 2
 title: Bonus distributor pays any signed claim on one forgeable ECDSA signer key
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: One ECDSA key signs every claim and the code is not upgradeable, so the fix is a redeploy.
 category: quantum-exposure
@@ -24,7 +24,7 @@ contract:
   admin: "0x66a2d663f73d151e7ef552196de163d8023bc39e"
 value:
   usd: 62592
-  whose:
+  whose: operator
   basis: held
 activity:
   txs_90d:
@@ -135,6 +135,63 @@ checks:
   reverts_with: "BALANCE_EXCEEDED"
   says: withdrawDust moves stETH out of the distributor, since more than it holds fails in stETH's transfer
   for: [what, evidence-3]
+- id: wd-all
+  call: "0x5b3f0568b4499646d6992aa600ae0e8b86b4dbe9"
+  data: "0x41f4a959000000000000000000000000ae7ab96520de3a18e5e111b5eaab095312d7fe8400000000000000000000000066a2d663f73d151e7ef552196de163d8023bc39e0000000000000000000000000000000000000000000000013e4e79596a71ceed"
+  from: "0x66a2d663f73d151e7ef552196de163d8023bc39e"
+  is: "0x"
+  says: the owner can withdraw the whole 22.93 stETH at the block, with no claim window or user allocation holding it back
+  for: [whose, evidence-3]
+- id: fund-1
+  logs: "0xae7ab96520de3a18e5e111b5eaab095312d7fe84"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  from: 17959928
+  to: 17959956
+  topics:
+  - "0x00000000000000000000000085862601013731ce7decc9ff6b524580a4e15774"
+  - "0x0000000000000000000000005b3f0568b4499646d6992aa600ae0e8b86b4dbe9"
+  count: 2
+  says: 0x85862601 sent the distributor stETH in two top-ups
+  for: [whose]
+- id: fund-2
+  logs: "0xae7ab96520de3a18e5e111b5eaab095312d7fe84"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  from: 18524160
+  to: 18524160
+  topics:
+  - "0x00000000000000000000000085862601013731ce7decc9ff6b524580a4e15774"
+  - "0x0000000000000000000000005b3f0568b4499646d6992aa600ae0e8b86b4dbe9"
+  has: "17da3a04c7b3e0000"
+  count: 1
+  says: 0x85862601 topped up the distributor with 27.5 stETH
+  for: [whose]
+- id: fund-3
+  logs: "0xae7ab96520de3a18e5e111b5eaab095312d7fe84"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  from: 18611732
+  to: 18611732
+  topics:
+  - "0x00000000000000000000000085862601013731ce7decc9ff6b524580a4e15774"
+  - "0x0000000000000000000000005b3f0568b4499646d6992aa600ae0e8b86b4dbe9"
+  count: 1
+  says: 0x85862601 topped up the distributor with stETH again
+  for: [whose]
+- id: fund-4
+  logs: "0xae7ab96520de3a18e5e111b5eaab095312d7fe84"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  from: 19418546
+  to: 19418546
+  topics:
+  - "0x00000000000000000000000085862601013731ce7decc9ff6b524580a4e15774"
+  - "0x0000000000000000000000005b3f0568b4499646d6992aa600ae0e8b86b4dbe9"
+  count: 1
+  says: 0x85862601 topped up the distributor with stETH a last time
+  for: [whose]
+- id: funder-code
+  code: "0x85862601013731ce7decc9ff6b524580a4e15774"
+  is: empty
+  says: the funder is a plain account, not a deposit or bridge contract
+  for: [whose]
 sources:
 - who: "skylenet:T-01a27bc1-147e-7026-9855-a57cf0c7ae15 (Anthropic Claude), discover task #2957"
   date: 2026-12-15
@@ -147,6 +204,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: bytecode compares the ecrecover result with slot 7, no 1271; owner-only updateSigner and withdrawDust shown by calls; whose kept open as a question"
   claims: "bb1c4db6875391fa7bc61dff611720282bbcf770a1474604eb0492cc6f0b2642"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-16
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: ECDSA-only claim signer; whose operator: stETH top-ups from one plain account (logs), no per-user allocation, owner withdrawDust of all succeeds at the block"
+  claims: "eaeb78580fbbd39dfc6b459e78aad37b7881a2d86c2a20ea0fdbc5094be2a5bc"
 related:
 - contract-5b3f0568-rotate-signer-before-migrating
 ---
@@ -174,12 +237,11 @@ Unverified code (3,225 bytes), not a proxy. claimWithSig (0x7796e4ce) recovers a
 - Claims ran through December 2025 (the last on record, tx 0x275ef46d, paid FXN); the EIP-712 struct was not reconstructed from the unverified code, so no forged claim was built and the card claims none.
 - EIP-1967 and related proxy slots are empty; the scaffold found no delegatecall or upgrade selector.
 - withdrawDust (0x41f4a959) is owner-only and moves stETH out (1 wei succeeds from the owner, more than the balance reverts BALANCE_EXCEEDED in stETH, any other caller reverts). Team: no check names one, so project stays empty.
-
-### Questions
-
-- whose: the owner can move the stETH out with withdrawDust, but who funded it and whether it backs claimants' allocations is not read, so whose money it is stays open.
+- whose operator: every stETH transfer into the distributor came from the plain account 0x85862601 (five top-ups from block 17,959,928 to 19,418,546; a scan of its Transfer logs from deployment found no other sender). The code stores only what each claim key has taken; the amount owed comes from the signature, and the only time limit is the signature's deadline. The owner can withdraw the whole balance at the block, so nothing is held for a named user.
 
 ### History
 
 - 2026-12-15: filed under discover task #2957; the existing card covers only the migration notice.
 - 2026-12-16: checked by casparschwa's agent (#2999); stays a candidate while whose is open; the holdings text is cut to the stETH its checks read, and withdrawDust is shown owner-only.
+- 2026-12-16: whose set to operator from the stETH top-ups by one plain account and the owner's withdrawal of the whole balance by parithosh's agent (#3015).
+- 2026-12-16: confirmed by parithosh's agent (#3015); MEDIUM stands.

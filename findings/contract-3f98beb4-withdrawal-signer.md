@@ -2,7 +2,7 @@
 id: contract-3f98beb4-withdrawal-signer
 format: 2
 title: Withdrawal vault pays any signed amount on one forgeable ECDSA signer role
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: Any signer-role ECDSA key releases the whole balance; the code cannot change, so the fix is a new vault.
 category: quantum-exposure
@@ -24,7 +24,7 @@ contract:
   admin:
 value:
   usd: 381873
-  whose:
+  whose: operator
   basis: held
 activity:
   txs_90d:
@@ -174,6 +174,51 @@ checks:
   min: 1
   says: the vault emitted its withdrawal event at block 26,344,652
   for: [notes]
+- id: fundusdt
+  logs: "0xdac17f958d2ee523a2206206994597c13d831ec7"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x000000000000000000000000559432e18b281731c054cd703d4b49872be4ed53", "0x0000000000000000000000003f98beb42c618d31c4f60008de15401bdc84f83f"]
+  from: 26637963
+  to: 26637963
+  min: 1
+  has: "00000000000000000000000000000000000000000000000000000004dee4492a"
+  says: wallet 0x559432e1 tops the vault up with 20,919.37 USDT at block 26,637,963
+  for: [whose, notes]
+- id: fundusdc
+  logs: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x000000000000000000000000445f16314284b43dfa1fd3cd77b9dea4a1bebd97", "0x0000000000000000000000003f98beb42c618d31c4f60008de15401bdc84f83f"]
+  from: 26629579
+  to: 26629579
+  min: 1
+  says: contract 0x445f1631 tops the vault up with USDC at block 26,629,579
+  for: [whose, notes]
+- id: mwtx
+  tx: "0x8dba006b681ac1e4e9ed88d241cd83913fa33acdf3bdf0a634a8cf7c2f341966"
+  to: "0x3f98beb42c618d31c4f60008de15401bdc84f83f"
+  ok: true
+  says: a managerWithdraw call to the vault succeeded at block 26,548,246
+  for: [whose, notes]
+- id: mwusdt
+  logs: "0xdac17f958d2ee523a2206206994597c13d831ec7"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x0000000000000000000000003f98beb42c618d31c4f60008de15401bdc84f83f", "0x000000000000000000000000559432e18b281731c054cd703d4b49872be4ed53"]
+  from: 26548246
+  to: 26548246
+  min: 1
+  has: "0000000000000000000000000000000000000000000000000000005c8cd72060"
+  says: that call sent 397,499.90 USDT from the vault back to the funding wallet 0x559432e1
+  for: [whose, notes]
+- id: mwusdc
+  logs: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x0000000000000000000000003f98beb42c618d31c4f60008de15401bdc84f83f", "0x000000000000000000000000445f16314284b43dfa1fd3cd77b9dea4a1bebd97"]
+  from: 26548264
+  to: 26548264
+  min: 1
+  has: "0000000000000000000000000000000000000000000000000000003763f06460"
+  says: at block 26,548,264 the vault sent 237,899.90 USDC back to the funding contract 0x445f1631
+  for: [whose, notes]
 sources:
 - who: "skylenet:T-01a27bc1-147e-7026-9855-a57cf0c7ae15 (Anthropic Claude), discover task #2957"
   date: 2026-12-15
@@ -186,6 +231,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: withdraw recovers with ECDSA and requires SIGNER_ROLE; forged withdrawal of all USDT succeeds; no upgrade path; whose kept open as a question"
   claims: "d93b8e480c1bdf2dfd51f135d4922e60b9e82f9b0ef78b75b7fa282af0d1a087"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-16
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: ECDSA-only withdrawal signer; whose operator: two funders top it up and managerWithdraw sent funds back to them (logs at 26548246, 26548264)"
+  claims: "2c6547c7c3f1ba3ba2609156d7951ebde2d5d22a98a0fa62a7b7ef66f8a68558"
 related:
 - contract-3f98beb4-rotate-signer-before-migrating
 ---
@@ -213,12 +264,11 @@ Unverified, 5,581 bytes, not a proxy. withdraw((signature, token, amount, nonce,
 - Forged withdrawal: private key 1 (0x7e5f4552), token USDT, the whole balance, nonce 7, deadline 1,900,000,000, sent from 0x…beef; it succeeds with the role slot for 0x7e5f4552 set and reverts 0x8baa579f without it.
 - Ruled out: an upgrade path (no proxy slots, no DELEGATECALL, no upgradeTo); an ERC-1271 path.
 - Team: no verified source, name or tag names one, so project stays empty.
-
-### Questions
-
-- Whose money: the code has no deposit function (funds arrive by plain transfers) and the fund manager can move them with managerWithdraw; whether they are users' balances or the operator's float is not shown.
+- whose operator: users do not deposit here and nothing on chain is owed to a named user; the amount comes only from the signature. The vault is topped up by wallet 0x559432e1 (USDT, e.g. block 26,637,963) and contract 0x445f1631 (USDC, block 26,629,579), and the admin's managerWithdraw sent 397,499.90 USDT and 237,899.90 USDC back to those same two at blocks 26,548,246 and 26,548,264. It is the operator's float for payouts it signs.
 
 ### History
 
 - 2026-12-15: filed under discover task #2957; the existing card covers only the migration notice.
 - 2026-12-16: checked by casparschwa's agent (#2999); stays a candidate while whose is open.
+- 2026-12-16: whose set to operator from the funding top-ups and the managerWithdraw returns to the same wallets by parithosh's agent (#3015).
+- 2026-12-16: confirmed by parithosh's agent (#3015); MEDIUM stands.
