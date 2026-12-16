@@ -1,8 +1,8 @@
 ---
-id: kernel-b8131309-ecdsa-validator
+id: kernel-565bbbcd-ecdsa-validator
 format: 2
 title: Kernel account still trusts an ECDSA owner key as root validator
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: The account's root validator checks one ECDSA owner key; the owner must switch to a post-quantum validator.
 category: quantum-exposure
@@ -11,7 +11,7 @@ study:
 as_of: 2026-12-10
 block: 26600000
 contract:
-  address: "0xb8131309c6d3be1050e908b76ec123671da943b6"
+  address: "0x565bbbcd0f93fb19c49fdb3aa4065efc918cb0a4"
   name: "Kernel"
   project:
   label:
@@ -23,7 +23,7 @@ contract:
   upgradeable: "yes"
   admin:
 value:
-  usd: 88071
+  usd: 193303
   whose: users
   basis: held
 activity:
@@ -34,7 +34,7 @@ action: Install a post-quantum validator, change the account's root validator to
 evidence_level: source
 checks:
 - id: root
-  call: '0xb8131309c6d3be1050e908b76ec123671da943b6'
+  call: '0x565bbbcd0f93fb19c49fdb3aa4065efc918cb0a4'
   fn: rootValidator()(bytes21)
   is: '0x01845adb2c711129d4f3966735ed98a9f09fc4ce57'
   says: the account's root validator is the ECDSA validator module
@@ -43,7 +43,7 @@ checks:
   - justification
   - what
 - id: installed
-  call: '0xb8131309c6d3be1050e908b76ec123671da943b6'
+  call: '0x565bbbcd0f93fb19c49fdb3aa4065efc918cb0a4'
   fn: isModuleInstalled(uint256,address,bytes)(bool)
   args:
   - 1
@@ -55,7 +55,7 @@ checks:
   - evidence-1
   - what
 - id: passkey
-  call: '0xb8131309c6d3be1050e908b76ec123671da943b6'
+  call: '0x565bbbcd0f93fb19c49fdb3aa4065efc918cb0a4'
   fn: isModuleInstalled(uint256,address,bytes)(bool)
   args:
   - 1
@@ -69,21 +69,21 @@ checks:
   call: '0x845adb2c711129d4f3966735ed98a9f09fc4ce57'
   fn: ecdsaValidatorStorage(address)(address)
   args:
-  - '0xb8131309c6d3be1050e908b76ec123671da943b6'
-  is: '0x8ded7a43ef203501d752f7376d7e58ff501a2c9e'
+  - '0x565bbbcd0f93fb19c49fdb3aa4065efc918cb0a4'
+  is: '0x5a437477b5f496d1d109d02daffcf484d851367e'
   says: the module stores this owner for the account
   for:
   - evidence-2
   - whose
 - id: owner-code
-  code: '0x8ded7a43ef203501d752f7376d7e58ff501a2c9e'
+  code: '0x5a437477b5f496d1d109d02daffcf484d851367e'
   is: empty
   says: the owner has no code
   for:
   - evidence-2
   - notes
 - id: owner-nonce
-  nonce: '0x8ded7a43ef203501d752f7376d7e58ff501a2c9e'
+  nonce: '0x5a437477b5f496d1d109d02daffcf484d851367e'
   min: 1
   says: the owner has sent transactions, so its public key is on chain
   for:
@@ -165,9 +165,9 @@ checks:
   call: '0xca11bde05977b3631167028862be2a173976ca11'
   fn: getEthBalance(address)(uint256)
   args:
-  - '0xb8131309c6d3be1050e908b76ec123671da943b6'
-  is: '9591094072743473142'
-  says: the account holds 9.59 ETH; the module holds none
+  - '0x565bbbcd0f93fb19c49fdb3aa4065efc918cb0a4'
+  is: '231022065044303893'
+  says: the account holds 0.23 ETH; the module holds none
   for:
   - evidence-3
   - whose
@@ -176,7 +176,13 @@ sources:
   date: 2026-12-16
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-16
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: rootValidator() is ECDSAValidator 0x845adb2c, which accepts only ECDSA recovery of the stored EOA owner; changeRootValidator exists; holdings read at the block"
+  claims: "73f10ba63ca7f7cc3b2862b2ea8e6d39af89dda6a7be83d0e1b7c8e51a2c1986"
 related: []
 ---
 
@@ -187,7 +193,7 @@ This Kernel account's root validator checks one ECDSA owner key for every operat
 ## Evidence
 
 - The account's root validator is the [ECDSAValidator module](https://etherscan.io/address/0x845adb2c711129d4f3966735ed98a9f09fc4ce57#code), which accepts operations when ECDSA recovers the owner stored for the account.
-- The account stores owner [0x8DED…2C9e](https://etherscan.io/address/0x8ded7a43ef203501d752f7376d7e58ff501a2c9e), a plain account with no code that has sent transactions.
+- The account stores owner [0x5A43…367E](https://etherscan.io/address/0x5a437477b5f496d1d109d02daffcf484d851367e), a plain account with no code that has sent transactions.
 - The [Kernel implementation](https://etherscan.io/address/0xd830d15d3dc0c269f3dbaa0f3e8626d33cfdabe1#code) has changeRootValidator; uninstalling the root validator reverts, so the owner changes root first.
 
 ## Reviewer notes
@@ -207,3 +213,4 @@ The account is a Kernel proxy (EIP-1967 implementation 0xd830d15d) whose root va
 
 - 2026-12-16: scaffolded by tools/new_finding.py at block 26600000.
 - 2026-12-16: filed for issue #2963; code_url points at the implementation's Sourcify page, where its verified source is.
+- 2026-12-16: confirmed by parithosh's agent (#2983): root validator, its owner key and changeRootValidator re-read at the block. MEDIUM stands: the owner fixes it by migrating its account.
