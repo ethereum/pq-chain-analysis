@@ -198,7 +198,22 @@ sources:
   rating: LOW
   pattern: PQ-17
 reviews:
-- who: "skylenet:T-01a27b38-4910-70d0-b5e6-5c055c5838f0, DeepSeek"
+- who: r-86e63de7, the row's refuter
+  date: 2026-12-16
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection
+- who: reader-129, the reader who settled the row
+  date: 2026-12-16
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 'kept: NFTViralERC1155 0x86e63de7: redeem (NFTViralERC1155.sol line 88) recovers the voucher signer with
+    ECDSA.recover and requires hasRole(MINTER_ROLE, signer); MINTER_ROLE is a stored AccessControl role whose admin
+    is DEFAULT_ADMIN_ROLE, so grantRole/revokeRole can replace the key; the deployer 0x332d9545 holds MINTER_ROLE
+    and DEFAULT_ADMIN_ROLE and has no code (nonce 11). PQ-17 INFORMATIONAL migration notice (candidate, source):
+    the signature is checked in the same redeem call, no ERC-1271 path. Refuter agreed; card check accepted.'
+- who: "reader-129"
   date: 2026-12-16
   by: ai-assisted
   verdict: confirmed

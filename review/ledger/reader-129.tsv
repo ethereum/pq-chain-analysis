@@ -241,3 +241,13 @@ at	key	who	step	outcome	detail
 2026-12-16T07:40:42Z	rotate-signer-before-migrating|0x881d9ffe32d21e1f73ec1e8b62c9e61c1a3e07d9	a-881d9ffe	author	finding	confirmed INFORMATIONAL PQ-17 as dhptswap-881d9ffe-rotate-signer-before-migrating
 2026-12-16T07:44:36Z	rotate-signer-before-migrating|0x881d9ffe32d21e1f73ec1e8b62c9e61c1a3e07d9	r-881d9ffe	refuter	agree	
 2026-12-16T07:45:10Z	rotate-signer-before-migrating|0x881d9ffe32d21e1f73ec1e8b62c9e61c1a3e07d9	reader-129	reader	kept	DHPTSwap 0x881d9ffe: four oracle trade functions (DHPTSwap.sol lines 938-1135) require ECDSA.recover == stored oracle (lines 1115, 1130); the oracle path is dormant at the block (oracle zero, both switches false) but the owner 0x4f9dfef2 is a codeless EOA (nonce 719) and setOracle/enableBuySell are onlyOwner. PQ-17 INFORMATIONAL dormant notice (candidate, source): no ERC-1271 path. Refuter agreed; card check accepted.
+2026-12-16T07:45:51Z	rotate-signer-before-migrating|0x8508bcd923f913f58659b690898eceec8f4771fc	reader-129	file	kept	findings/omnishippingwrapper-8508bcd9-rotate-signer-before-migrating.md
+2026-12-16T07:45:51Z	rotate-signer-before-migrating|0x8520f3c6aa3e19e87245fd251aa63b7bb8436a5a	reader-129	file	kept	findings/engram-8520f3c6-rotate-signer-before-migrating.md
+2026-12-16T07:45:51Z	rotate-signer-before-migrating|0x85808e40c05ec5fb440c8893c1018bc78f0a2fcd	reader-129	file	removed	findings/turtleverse-85808e40-rotate-signer-before-migrating.md
+2026-12-16T07:45:51Z	rotate-signer-before-migrating|0x86b6ae1c53e737bb34ea3f275dcb750fd892e635	reader-129	file	kept	findings/projectsale-86b6ae1c-rotate-signer-before-migrating.md
+2026-12-16T07:45:51Z	rotate-signer-before-migrating|0x86e63de7695d28c57dd52a832cd1fa7206ff1033	reader-129	file	kept	findings/nftviralerc1155-86e63de7-rotate-signer-before-migrating.md
+2026-12-16T07:45:51Z	rotate-signer-before-migrating|0x872796bf7fe754754d2bee2c66d7de9b04a5c943	reader-129	file	removed	triage/eip-8151-rotate-signer-before-migrating.md
+2026-12-16T07:45:51Z	rotate-signer-before-migrating|0x8743f305d61afe7611dd029c75896eec99e11629	reader-129	file	kept	findings/nftsale-8743f305-rotate-signer-before-migrating.md
+2026-12-16T07:45:51Z	rotate-signer-before-migrating|0x8767329789a2f93c16fdd5d69905de1c1101ec2a	reader-129	file	moved	findings/brawlerupgradeable-87673297-signer-upgrade-only.md
+2026-12-16T07:45:51Z	rotate-signer-before-migrating|0x8797f7ead84a2e356ac6278b26933218a1449bf3	reader-129	file	moved	findings/hotwallet-8797f7ea-wallets-fixed-signers.md
+2026-12-16T07:45:51Z	rotate-signer-before-migrating|0x881d9ffe32d21e1f73ec1e8b62c9e61c1a3e07d9	reader-129	file	kept	findings/dhptswap-881d9ffe-rotate-signer-before-migrating.md

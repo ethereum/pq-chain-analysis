@@ -299,7 +299,23 @@ sources:
   rating: LOW
   pattern: PQ-17
 reviews:
-- who: "skylenet:T-01a27b38-4910-70d0-b5e6-5c055c5838f0, DeepSeek"
+- who: r-8797f7ea, the row's refuter
+  date: 2026-12-16
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection
+- who: reader-129, the reader who settled the row
+  date: 2026-12-16
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 'moved: Hotwallet 0x8797f7ea: moved from rotate-signer-before-migrating to wallets-fixed-signers (PQ-17,
+    INFORMATIONAL, candidate, source). The three main signers are written only in the constructor (Hotwallet.sol
+    lines 54, 70-83; ALLOWED_SIGNERS_COUNT 3) and no function replaces them; onlyMainSigner requires isSigner(msg.sender)
+    (lines 110-113); verifyMultiSig recovers the second signer with OpenZeppelin ECDSA (lines 344-350) and requires
+    another main signer, reverting when ecrecover returns zero. The wallet holds no ETH, value $0; all three signer
+    EOAs have no code. Refuter agreed; card check accepted.'
+- who: "reader-129"
   date: 2026-12-16
   by: ai-assisted
   verdict: confirmed

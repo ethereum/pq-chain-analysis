@@ -304,7 +304,28 @@ sources:
   rating: LOW
   pattern: PQ-17
 reviews:
-- who: "skylenet:T-01a27b38-4910-70d0-b5e6-5c055c5838f0, DeepSeek"
+- who: r-8743f305, the row's refuter
+  date: 2026-12-16
+  by: ai-assisted
+  verdict: refuted
+  note: 'disagree: disproof: the path is dormant, not closed for good: initialize is public and both initializer
+    guards are unset (slot 0 and the ERC-721A slot read 0), so anyone can call it, become owner and set signer;
+    presale and adminSetTokensPhase then compare recoveries with that signer and setSigner can replace it; keep
+    the row as an INFORMATIONAL PQ-17 notice saying the contract was never initialized (no owner, no signer, holds
+    nothing) and that whoever initializes it must replace the signer with setSigner (the card was edited after this
+    answer)'
+- who: reader-129, the reader who settled the row (also its author)
+  date: 2026-12-16
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 'kept: NFTSale 0x8743f305: the author read it as not affected (uninitialized, owner and signer zero, no
+    proxy or copy runs it), and the refuter objected that the path is dormant, not closed: initialize (NFTSale.sol
+    lines 121-139) is public with both initializer slots 0, so anyone can set up the sale, become owner and choose
+    the signer; presale (line 626) and adminSetTokensPhase (line 639) then require ECDSA.recover == signer, and
+    setSigner (lines 315-317) is onlyOwner. Reader rewrote the draft as a PQ-17 INFORMATIONAL dormant notice (candidate,
+    source). Refuter answer kept as refute-before-edit.json; card check accepted.'
+- who: "reader-129"
   date: 2026-12-16
   by: ai-assisted
   verdict: confirmed

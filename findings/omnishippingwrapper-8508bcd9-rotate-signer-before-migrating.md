@@ -208,7 +208,23 @@ sources:
   rating: LOW
   pattern: PQ-17
 reviews:
-- who: "skylenet:T-01a27b38-4910-70d0-b5e6-5c055c5838f0, DeepSeek"
+- who: r-8508bcd9, the row's refuter
+  date: 2026-12-16
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection
+- who: reader-129, the reader who settled the row
+  date: 2026-12-16
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 'kept: OmniShippingWrapper 0x8508bcd9: batchPurchaseShipping (line 107) and redeemUnlockedItemSingleContract/redeemUnlockedItems
+    (lines 171, 218) require ECDSA.recover(signature) == $signer (lines 285, 218, 171; ECDSA.sol line 152 with revert
+    on error); setSigner (lines 354-356) is onlyOwner and the owner 0x6884efd5 is a live EOA (nonce 689); the signer
+    0xee5F2601 has no code and nonce 0. PQ-17 INFORMATIONAL migration notice (candidate, source): breaks only if
+    the signer account takes real code; the owner can replace it first. Holds 0 ETH/0 priced tokens, 0 calls in
+    90 days. Refuter agreed; card check accepted.'
+- who: "reader-129"
   date: 2026-12-16
   by: ai-assisted
   verdict: confirmed

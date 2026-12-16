@@ -239,7 +239,22 @@ sources:
   rating: LOW
   pattern: PQ-17
 reviews:
-- who: "skylenet:T-01a27b38-4910-70d0-b5e6-5c055c5838f0, DeepSeek"
+- who: r-8520f3c6, the row's refuter
+  date: 2026-12-16
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection
+- who: reader-129, the reader who settled the row
+  date: 2026-12-16
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 'kept: Engram proxy 0x8520f3c6 (implementation 0xae91d99b): hasValidSignature (Engram.sol lines 35-40) recovers
+    with ECDSA and compares with the stored signatureVerifier; mint (lines 43-60) and claimUsername (lines 62-65)
+    require it; setSignatureVerifier is onlyOwner and the owner 0xee14107e is a live EOA (nonce 13). PQ-17 INFORMATIONAL
+    migration notice (candidate, source): unpaused, five tokens minted; the stored signer 0xa17271ea has no code
+    and nonce 0; breaks only if that account takes real code. Refuter agreed; card check accepted.'
+- who: "reader-129"
   date: 2026-12-16
   by: ai-assisted
   verdict: confirmed

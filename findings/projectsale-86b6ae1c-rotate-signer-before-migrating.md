@@ -261,7 +261,23 @@ sources:
   rating: LOW
   pattern: PQ-17
 reviews:
-- who: "skylenet:T-01a27b38-4910-70d0-b5e6-5c055c5838f0, DeepSeek"
+- who: r-86b6ae1c, the row's refuter
+  date: 2026-12-16
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection
+- who: reader-129, the reader who settled the row
+  date: 2026-12-16
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 'kept: ProjectSale 0x86b6ae1c: verify (ProjectSale.sol lines 682-698) recovers the signer with ECDSA and
+    returns hasRole(SIGNER, signer); register (line 348) and deposit (line 413) require it; grantRole/revokeRole
+    let the role admin replace the signer. PQ-17 INFORMATIONAL candidate (source): breaks only if the signer account
+    takes real code; sale sold out (72 participants), admins can reopen times and raise the cap. Open question kept:
+    role holders and admin renunciation are only in logs. Project finceptor from verified source line 19. Refuter
+    agreed; card check accepted.'
+- who: "reader-129"
   date: 2026-12-16
   by: ai-assisted
   verdict: confirmed

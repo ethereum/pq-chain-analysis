@@ -283,7 +283,23 @@ sources:
   rating: LOW
   pattern: PQ-17
 reviews:
-- who: "skylenet:T-01a27b38-4910-70d0-b5e6-5c055c5838f0, DeepSeek"
+- who: r-87673297, the row's refuter
+  date: 2026-12-16
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection
+- who: reader-129, the reader who settled the row
+  date: 2026-12-16
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 'moved: BrawlerUpgradeable proxy 0x87673297 (implementation 0xd0a6ff6b): moved from rotate-signer-before-migrating
+    to signer-upgrade-only (PQ-17, INFORMATIONAL, candidate, source). createNft and createNfts (BrawlerUpgradeable.sol
+    lines 3976-3978 and nearby) recover with ecrecover and require the result to equal _signer in slot 406 (0x395f467a,
+    no code, nonce 0); initialize set it once and is locked (slot 0 holds 1), so only an implementation upgrade
+    can replace it; the admin role authorizes upgradeTo and is held by 0x88bcb498. No ERC-1271 path; holds 0 ETH/0
+    USDT. Refuter agreed; card check accepted.'
+- who: "reader-129"
   date: 2026-12-16
   by: ai-assisted
   verdict: confirmed

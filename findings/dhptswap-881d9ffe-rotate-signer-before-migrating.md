@@ -238,7 +238,21 @@ sources:
   rating: LOW
   pattern: PQ-17
 reviews:
-- who: "skylenet:T-01a27b38-4910-70d0-b5e6-5c055c5838f0, DeepSeek"
+- who: r-881d9ffe, the row's refuter
+  date: 2026-12-16
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection
+- who: reader-129, the reader who settled the row
+  date: 2026-12-16
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 'kept: DHPTSwap 0x881d9ffe: four oracle trade functions (DHPTSwap.sol lines 938-1135) require ECDSA.recover
+    == stored oracle (lines 1115, 1130); the oracle path is dormant at the block (oracle zero, both switches false)
+    but the owner 0x4f9dfef2 is a codeless EOA (nonce 719) and setOracle/enableBuySell are onlyOwner. PQ-17 INFORMATIONAL
+    dormant notice (candidate, source): no ERC-1271 path. Refuter agreed; card check accepted.'
+- who: "reader-129"
   date: 2026-12-16
   by: ai-assisted
   verdict: confirmed
