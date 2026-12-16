@@ -1,0 +1,548 @@
+{
+ "cold_read": {
+  "what_is_wrong": "Mint signatures are checked by ecrecover against a stored signer that is the owner's EIP-7702 account; if that account takes real code, recovery returns nothing and minting stops until the key is rotated.",
+  "how_bad": "INFORMATIONAL: a migration notice; nothing breaks unless the signer account takes real code, and the owner can replace the key first with setSigner.",
+  "whose_money": "No money at this address: it holds $0 in ETH and priced tokens, and minting only mints NFTs against a small mint price.",
+  "what_can_the_team_do": "Call setSigner from the owner account to replace the signer key before moving the owner account to real code."
+ },
+ "parts": [
+  {
+   "part": "what-1",
+   "holds": true,
+   "why": "_verifySignature (lines 165-178) recovers the address with ecrecover and returns recovered == signer; _mintCore line 136 requires it, and both mint and ownerMint call _mintCore.",
+   "checks": [
+    "mint-verify",
+    "ecdsa",
+    "compare"
+   ]
+  },
+  {
+   "part": "what-2",
+   "holds": true,
+   "why": "signer() and owner() both return 0xa262...d6e04, whose code is a 23-byte 7702 delegation to 0x3ae1...; mintOpen() is false and openMint() and ownerMint() are onlyOwner.",
+   "checks": [
+    "signer-call",
+    "owner-call",
+    "owner-code",
+    "mint-open-false",
+    "open-mint",
+    "owner-mint-route",
+    "only-owner"
+   ]
+  },
+  {
+   "part": "what-3",
+   "holds": true,
+   "why": "setSigner writes signer and is onlyOwner; the owner account has nonce 70 and its delegation executes a setSigner call on the contract without reverting.",
+   "checks": [
+    "set-signer",
+    "only-owner",
+    "owner-nonce",
+    "owner-executes-set-signer"
+   ]
+  },
+  {
+   "part": "what-4",
+   "holds": true,
+   "why": "The only signature check is ecrecover compared with signer (lines 176-177); under EIP-8151 a recovered account with real code yields empty output, so recovered is zero and not the stored signer, both mint paths revert !sig, and setSigner can write a new signer.",
+   "checks": [
+    "ecdsa",
+    "compare",
+    "mint-verify",
+    "set-signer"
+   ]
+  },
+  {
+   "part": "evidence-1",
+   "holds": true,
+   "why": "The verified source at lines 136 and 165-178 requires _verifySignature and compares the ecrecover result with signer.",
+   "checks": [
+    "ecdsa",
+    "compare",
+    "mint-verify"
+   ]
+  },
+  {
+   "part": "evidence-2",
+   "holds": true,
+   "why": "setSigner at line 182 is onlyOwner and sets signer; signer() and owner() both return the same account 0xa262...d6e04 at the block.",
+   "checks": [
+    "set-signer",
+    "only-owner",
+    "signer-call",
+    "owner-call"
+   ]
+  },
+  {
+   "part": "evidence-3",
+   "holds": true,
+   "why": "The signer account's code is a 23-byte 7702 delegation to 0x3ae1..., which EIP-8151 still recovers; mintOpen() is false and openMint() is onlyOwner.",
+   "checks": [
+    "owner-code",
+    "mint-open-false",
+    "open-mint"
+   ]
+  },
+  {
+   "part": "title",
+   "holds": true,
+   "why": "73 characters; states that the Kegari mint signer must rotate its key before its account takes real code, which matches the code and the notice.",
+   "checks": [
+    "compare",
+    "set-signer",
+    "owner-code"
+   ]
+  },
+  {
+   "part": "justification",
+   "holds": true,
+   "why": "No failure with nobody migrating: the only recovery is a plain ecrecover with no gas cap and the signer is a 7702 delegation; if the signer account takes real code minting fails, and setSigner lets the owner replace it first.",
+   "checks": [
+    "ecdsa",
+    "owner-code",
+    "set-signer",
+    "owner-executes-set-signer"
+   ]
+  },
+  {
+   "part": "severity",
+   "holds": true,
+   "why": "A migration notice under the study's severity table is INFORMATIONAL whatever it would lock, and impact liveness matches minting stopping if the key holder migrates unprepared.",
+   "checks": [
+    "compare",
+    "set-signer",
+    "owner-code"
+   ]
+  },
+  {
+   "part": "pattern",
+   "holds": true,
+   "why": "PQ-17: the recovered address is compared with a stored signer that a function (setSigner, onlyOwner) can replace, so the holder rotates before migrating.",
+   "checks": [
+    "compare",
+    "set-signer"
+   ]
+  },
+  {
+   "part": "action",
+   "holds": true,
+   "why": "setSigner is onlyOwner, the owner is the signer account, and the owner's delegation executes a setSigner call without reverting, so the owner can rotate before taking real code.",
+   "checks": [
+    "set-signer",
+    "only-owner",
+    "owner-call",
+    "owner-code",
+    "owner-executes-set-signer"
+   ]
+  }
+ ],
+ "attempts": {
+  "erc1271": {
+   "result": "tried-holds",
+   "note": "No ERC-1271 or second path: the only recovery is ecrecover at line 176 compared with signer; supportsInterface(0x1626ba7e) is false and the selector is absent from the runtime bytecode; both mint and ownerMint go through _verifySignature.",
+   "checks": [
+    "no-1271-selector",
+    "no-1271-interface",
+    "ecdsa",
+    "compare",
+    "mint-verify",
+    "owner-mint-route",
+    "public-mint-route"
+   ]
+  },
+  "unused-implementation": {
+   "result": "tried-holds",
+   "note": "The address itself holds 19,999 bytes of contract code and initialized state (totalSupply 1, token 1 owned by the owner, ownerMintCount 1); the EIP-1967 implementation slot is empty and the dossier's scan has no proxy pointing at it, so this is the contract in use, not an implementation behind proxies.",
+   "checks": [
+    "code-contract",
+    "eip1967-empty",
+    "total-supply",
+    "token1-owner",
+    "owner-mint-count",
+    "signer-call",
+    "owner-call"
+   ]
+  },
+  "key-state": {
+   "result": "tried-holds",
+   "note": "signer() is set to 0xa262...d6e04, not zero; its code is a 23-byte 7702 delegation (still recovering under EIP-8151, not real code), nonce 70 shows it is live, and _verifySignature compares with this signer slot.",
+   "checks": [
+    "signer-call",
+    "owner-code",
+    "owner-nonce",
+    "compare"
+   ]
+  },
+  "setter": {
+   "result": "tried-holds",
+   "note": "setSigner writes signer and is onlyOwner; the owner is the signer account with nonce 70, an eth_call from the owner through its delegation executes setSigner on the contract without reverting, and a non-owner call reverts !owner.",
+   "checks": [
+    "set-signer",
+    "only-owner",
+    "owner-call",
+    "owner-nonce",
+    "owner-executes-set-signer",
+    "non-owner-reverts"
+   ]
+  },
+  "path-closed": {
+   "result": "tried-holds",
+   "note": "Public mint is closed (mintOpen false) but openMint is onlyOwner and reopens it; ownerMint is onlyOwner with ownerMintCount 1 of MAX_OWNER_MINTS 120 and totalSupply 1 of 10000, so the signed path is not closed for good.",
+   "checks": [
+    "mint-open-false",
+    "open-mint",
+    "owner-mint-count",
+    "max-owner-mints",
+    "total-supply",
+    "owner-nonce"
+   ]
+  },
+  "direct-path": {
+   "result": "tried-holds",
+   "note": "No unsigned mint path: both mint and ownerMint call _mint then _mintCore, which requires _verifySignature(hash, sig) at line 136, and the constructor's mint is done; the same act is not possible without a signature.",
+   "checks": [
+    "mint-verify",
+    "owner-mint-route",
+    "public-mint-route",
+    "ecdsa"
+   ]
+  },
+  "rechecked-later": {
+   "result": "does-not-apply",
+   "note": "The mint signature is checked in the same call that uses it (line 135 binds tokenId, svg hash and minter); no other party acts on a signature before an on-chain check, and public mint is closed, so this is a PQ-17 notice, not a later-checked voucher.",
+   "checks": [
+    "hash-bind"
+   ]
+  },
+  "taken-back": {
+   "result": "does-not-apply",
+   "note": "Not a rated PQ-15 finding: the card is a migration notice for a same-call mint signature, so there is no prior action by another party that the signer could take back."
+  },
+  "wrong-code": {
+   "result": "tried-holds",
+   "note": "The runtime code at the address is a 19,999-byte contract with signer(), owner(), setSigner(address), mintOpen(), openMint(), ownerMint and mint selectors matching the verified source; the code hash matches the dossier and no upgrade slot or delegatecall proxy is present.",
+   "checks": [
+    "code-contract",
+    "sel-signer",
+    "sel-owner",
+    "sel-set-signer",
+    "sel-open-mint",
+    "sel-owner-mint",
+    "sel-mint",
+    "eip1967-empty"
+   ]
+  },
+  "value-whose": {
+   "result": "tried-holds",
+   "note": "The card states $0 for this address only and makes no whose claim; Multicall3 getEthBalance is 0 and the dossier lists no priced tokens held, so there is nothing whose it could misstate.",
+   "checks": [
+    "eth-balance"
+   ]
+  },
+  "children": {
+   "result": "tried-holds",
+   "note": "The signature check is in this contract (lines 165-178); the only deployed contracts are SSTORE2 data blobs holding SVG bytes and the external renderer is called only in the view tokenURI, so no child or called contract holds the check.",
+   "checks": [
+    "ecdsa",
+    "compare",
+    "sstore2-create",
+    "tokenuri-renderer"
+   ]
+  },
+  "gas": {
+   "result": "does-not-apply",
+   "note": "Not a gas finding: the only recovery is a plain ecrecover call at line 176 with no gas stipend or cap, and the card claims no fixed gas amount.",
+   "checks": [
+    "ecdsa"
+   ]
+  },
+  "breaks-by-itself": {
+   "result": "tried-holds",
+   "note": "Nothing fails under EIP-8151 with nobody migrating: the dossier has no scan or replay entries showing a failure, the only recovery is a plain ecrecover at line 176 with no gas cap, and the signer's code is a 7702 delegation which EIP-8151 still recovers.",
+   "checks": [
+    "ecdsa",
+    "owner-code"
+   ]
+  }
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {
+   "id": "signer-call",
+   "call": "0xa6fd6411745f528484762afa0d6985fa1fbe85fa",
+   "fn": "signer()(address)",
+   "is": "0xa262d68e71555457227f8e50d110235d71bd6e04",
+   "says": "the stored signer at the block is 0xa262...d6e04"
+  },
+  {
+   "id": "owner-call",
+   "call": "0xa6fd6411745f528484762afa0d6985fa1fbe85fa",
+   "fn": "owner()(address)",
+   "is": "0xa262d68e71555457227f8e50d110235d71bd6e04",
+   "says": "the owner at the block is the same account as the signer"
+  },
+  {
+   "id": "owner-code",
+   "code": "0xa262d68e71555457227f8e50d110235d71bd6e04",
+   "is": "delegation",
+   "bytes": 23,
+   "target": "0x3ae1f70cf6da80955936f5599d103fcf62162d10",
+   "says": "the signer/owner account holds an EIP-7702 delegation at the block"
+  },
+  {
+   "id": "owner-nonce",
+   "nonce": "0xa262d68e71555457227f8e50d110235d71bd6e04",
+   "is": 70,
+   "says": "the owner account has sent transactions and is active"
+  },
+  {
+   "id": "mint-open-false",
+   "call": "0xa6fd6411745f528484762afa0d6985fa1fbe85fa",
+   "fn": "mintOpen()(bool)",
+   "is": false,
+   "says": "public minting is closed at the block"
+  },
+  {
+   "id": "mint-verify",
+   "source": "0xa6fd6411745f528484762afa0d6985fa1fbe85fa",
+   "file": "src/KegariOnChainV2.sol",
+   "line": 136,
+   "has": "require(_verifySignature(hash, sig), \"!sig\");",
+   "says": "_mintCore requires the signature check to pass"
+  },
+  {
+   "id": "ecdsa",
+   "source": "0xa6fd6411745f528484762afa0d6985fa1fbe85fa",
+   "file": "src/KegariOnChainV2.sol",
+   "lines": [
+    165,
+    178
+   ],
+   "has": "address recovered = ecrecover(hash, v, r, s);",
+   "says": "_verifySignature recovers the signer with ecrecover"
+  },
+  {
+   "id": "compare",
+   "source": "0xa6fd6411745f528484762afa0d6985fa1fbe85fa",
+   "file": "src/KegariOnChainV2.sol",
+   "line": 177,
+   "has": "return recovered == signer;",
+   "says": "the recovered address must equal the stored signer"
+  },
+  {
+   "id": "set-signer",
+   "source": "0xa6fd6411745f528484762afa0d6985fa1fbe85fa",
+   "file": "src/KegariOnChainV2.sol",
+   "line": 182,
+   "has": "function setSigner(address _signer) external onlyOwner { signer = _signer; }",
+   "says": "setSigner lets the owner replace the stored signer"
+  },
+  {
+   "id": "only-owner",
+   "source": "0xa6fd6411745f528484762afa0d6985fa1fbe85fa",
+   "file": "src/KegariOnChainV2.sol",
+   "line": 76,
+   "has": "modifier onlyOwner() { require(msg.sender == owner, \"!owner\"); _; }",
+   "says": "owner-only functions require msg.sender to be the owner"
+  },
+  {
+   "id": "open-mint",
+   "source": "0xa6fd6411745f528484762afa0d6985fa1fbe85fa",
+   "file": "src/KegariOnChainV2.sol",
+   "line": 184,
+   "has": "function openMint() external onlyOwner { mintOpen = true; }",
+   "says": "the owner can reopen public minting"
+  },
+  {
+   "id": "owner-mint-route",
+   "source": "0xa6fd6411745f528484762afa0d6985fa1fbe85fa",
+   "file": "src/KegariOnChainV2.sol",
+   "lines": [
+    89,
+    104
+   ],
+   "has": "_mint(tokenIds[i], to, svgData[i], signatures[i], to);",
+   "says": "ownerMint mints through the same signature-checked _mint path"
+  },
+  {
+   "id": "public-mint-route",
+   "source": "0xa6fd6411745f528484762afa0d6985fa1fbe85fa",
+   "file": "src/KegariOnChainV2.sol",
+   "lines": [
+    108,
+    123
+   ],
+   "has": "_mint(tokenIds[i], msg.sender, svgData[i], signatures[i], msg.sender);",
+   "says": "public mint mints through the same signature-checked _mint path"
+  },
+  {
+   "id": "hash-bind",
+   "source": "0xa6fd6411745f528484762afa0d6985fa1fbe85fa",
+   "file": "src/KegariOnChainV2.sol",
+   "line": 135,
+   "has": "bytes32 hash = keccak256(abi.encodePacked(tokenId, keccak256(svgData), minter));",
+   "says": "the signed hash binds tokenId, svg hash and minter in the mint call"
+  },
+  {
+   "id": "sstore2-create",
+   "source": "0xa6fd6411745f528484762afa0d6985fa1fbe85fa",
+   "file": "src/KegariOnChainV2.sol",
+   "line": 151,
+   "has": "assembly { addr := create(0, add(deployCode, 0x20), mload(deployCode)) }",
+   "says": "the deployed SSTORE2 helper only stores SVG bytes"
+  },
+  {
+   "id": "tokenuri-renderer",
+   "source": "0xa6fd6411745f528484762afa0d6985fa1fbe85fa",
+   "file": "src/KegariOnChainV2.sol",
+   "line": 251,
+   "has": "return IKegariRenderer(r).tokenURI(name, description, id, svgBytes);",
+   "says": "the external renderer is called only in the view tokenURI"
+  },
+  {
+   "id": "supports-interface",
+   "source": "0xa6fd6411745f528484762afa0d6985fa1fbe85fa",
+   "file": "src/KegariOnChainV2.sol",
+   "lines": [
+    190,
+    192
+   ],
+   "has": "return interfaceId == 0x80ac58cd || interfaceId == 0x5b5e139f || interfaceId == 0x01ffc9a7;",
+   "says": "supportsInterface lists only ERC-165, ERC-721 and ERC-721 metadata"
+  },
+  {
+   "id": "no-1271-selector",
+   "bytecode": "0xa6fd6411745f528484762afa0d6985fa1fbe85fa",
+   "has": "1626ba7e",
+   "absent": true,
+   "says": "the ERC-1271 selector is absent from the runtime bytecode"
+  },
+  {
+   "id": "no-1271-interface",
+   "call": "0xa6fd6411745f528484762afa0d6985fa1fbe85fa",
+   "fn": "supportsInterface(bytes4)(bool)",
+   "args": [
+    "0x1626ba7e"
+   ],
+   "is": false,
+   "says": "supportsInterface does not report ERC-1271"
+  },
+  {
+   "id": "code-contract",
+   "code": "0xa6fd6411745f528484762afa0d6985fa1fbe85fa",
+   "is": "contract",
+   "bytes": 19999,
+   "says": "the address itself holds 19,999 bytes of contract code"
+  },
+  {
+   "id": "eip1967-empty",
+   "storage": "0xa6fd6411745f528484762afa0d6985fa1fbe85fa",
+   "slot": "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc",
+   "is": "0x0",
+   "says": "the EIP-1967 implementation slot is empty"
+  },
+  {
+   "id": "total-supply",
+   "call": "0xa6fd6411745f528484762afa0d6985fa1fbe85fa",
+   "fn": "totalSupply()(uint256)",
+   "is": 1,
+   "says": "one token has been minted at the block"
+  },
+  {
+   "id": "token1-owner",
+   "call": "0xa6fd6411745f528484762afa0d6985fa1fbe85fa",
+   "fn": "ownerOf(uint256)(address)",
+   "args": [
+    1
+   ],
+   "is": "0xa262d68e71555457227f8e50d110235d71bd6e04",
+   "says": "token 1 is owned by the owner account"
+  },
+  {
+   "id": "owner-mint-count",
+   "call": "0xa6fd6411745f528484762afa0d6985fa1fbe85fa",
+   "fn": "ownerMintCount()(uint256)",
+   "is": 1,
+   "says": "one of the 120 owner mints is used"
+  },
+  {
+   "id": "max-owner-mints",
+   "call": "0xa6fd6411745f528484762afa0d6985fa1fbe85fa",
+   "fn": "MAX_OWNER_MINTS()(uint256)",
+   "is": 120,
+   "says": "the owner mint cap is 120"
+  },
+  {
+   "id": "owner-executes-set-signer",
+   "call": "0xa262d68e71555457227f8e50d110235d71bd6e04",
+   "from": "0xa262d68e71555457227f8e50d110235d71bd6e04",
+   "data": "0x3f707e6b000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000020000000000000000000000000a6fd6411745f528484762afa0d6985fa1fbe85fa0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000000246c19e783000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000",
+   "is": "0x",
+   "says": "the owner account, through its delegation, executes a setSigner call on the contract without reverting"
+  },
+  {
+   "id": "non-owner-reverts",
+   "call": "0xa6fd6411745f528484762afa0d6985fa1fbe85fa",
+   "from": "0x0000000000000000000000000000000000000002",
+   "fn": "setSigner(address)",
+   "args": [
+    "0x0000000000000000000000000000000000000001"
+   ],
+   "reverts_with": "!owner",
+   "says": "setSigner reverts for a caller that is not the owner"
+  },
+  {
+   "id": "eth-balance",
+   "call": "0xcA11bde05977b3631167028862bE2a173976CA11",
+   "fn": "getEthBalance(address)(uint256)",
+   "args": [
+    "0xa6fd6411745f528484762afa0d6985fa1fbe85fa"
+   ],
+   "is": 0,
+   "says": "the contract holds 0 ETH at the block"
+  },
+  {
+   "id": "sel-signer",
+   "selector": "0xa6fd6411745f528484762afa0d6985fa1fbe85fa",
+   "fn": "signer()",
+   "says": "the runtime code has signer()"
+  },
+  {
+   "id": "sel-owner",
+   "selector": "0xa6fd6411745f528484762afa0d6985fa1fbe85fa",
+   "fn": "owner()",
+   "says": "the runtime code has owner()"
+  },
+  {
+   "id": "sel-set-signer",
+   "selector": "0xa6fd6411745f528484762afa0d6985fa1fbe85fa",
+   "fn": "setSigner(address)",
+   "says": "the runtime code has setSigner(address)"
+  },
+  {
+   "id": "sel-open-mint",
+   "selector": "0xa6fd6411745f528484762afa0d6985fa1fbe85fa",
+   "fn": "openMint()",
+   "says": "the runtime code has openMint()"
+  },
+  {
+   "id": "sel-owner-mint",
+   "selector": "0xa6fd6411745f528484762afa0d6985fa1fbe85fa",
+   "fn": "ownerMint(uint256[],address,bytes[],bytes[])",
+   "says": "the runtime code has ownerMint"
+  },
+  {
+   "id": "sel-mint",
+   "selector": "0xa6fd6411745f528484762afa0d6985fa1fbe85fa",
+   "fn": "mint(uint256[],bytes[],bytes[])",
+   "says": "the runtime code has mint"
+  },
+  {
+   "id": "sel-delegate-execute",
+   "selector": "0x3ae1f70cf6da80955936f5599d103fcf62162d10",
+   "fn": "execute((address,uint256,bytes)[])",
+   "says": "the delegation target has execute((address,uint256,bytes)[])"
+  }
+ ]
+}

@@ -1,0 +1,98 @@
+[
+ {
+  "id": "ecdsa",
+  "says": "verifyMessage recovers the signer address with ecrecover",
+  "status": "ok",
+  "found": "CryptoCareMinter.sol lines 1072-1072: address addr = ecrecover(prefixedHash, v, r, s);"
+ },
+ {
+  "id": "compare",
+  "says": "the recovered address is compared with the stored minter",
+  "status": "ok",
+  "found": "CryptoCareMinter.sol lines 1073-1073: bool verified = (addr == minterAddress);"
+ },
+ {
+  "id": "mintto",
+  "says": "mintTo requires a signature that verifyMessage accepts",
+  "status": "ok",
+  "found": "CryptoCareMinter.sol lines 972-972: require(verifyMessage(keccak256(abi.encodePacked(_to, _tokenURI, _beneficiaryId, _nonce, msg.value)), v, r, s));"
+ },
+ {
+  "id": "mint-call",
+  "says": "mintTo mints the token through tokenContract",
+  "status": "ok",
+  "found": "CryptoCareMinter.sol lines 975-975: uint256 newTokenId = CryptoCareToken(tokenContract).mintToken(_to, _tokenURI);"
+ },
+ {
+  "id": "rotate",
+  "says": "updateMinter is onlyOwner and sets the stored minter",
+  "status": "ok",
+  "found": "CryptoCareMinter.sol lines 1022-1025: function updateMinter(address _addr) public onlyOwner { require(_addr > 0); minterAddress = _addr; }"
+ },
+ {
+  "id": "write",
+  "says": "updateMinter writes minterAddress",
+  "status": "ok",
+  "found": "CryptoCareMinter.sol lines 1024-1024: minterAddress = _addr;"
+ },
+ {
+  "id": "owner",
+  "says": "the owner at the block is 0x9a3a91237b12bac057981f35da514a199502efd2",
+  "status": "ok",
+  "found": "0x9a3a91237b12bac057981f35da514a199502efd2"
+ },
+ {
+  "id": "owner-code",
+  "says": "the owner has no code, so it is an account key",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "owner-nonce",
+  "says": "the owner has sent 57 transactions, so its key is live",
+  "status": "ok",
+  "found": "57"
+ },
+ {
+  "id": "minter",
+  "says": "the stored minter is unset at the block",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000"
+ },
+ {
+  "id": "token",
+  "says": "no token contract is set at the block",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000"
+ },
+ {
+  "id": "paused",
+  "says": "the contract is not paused at the block",
+  "status": "ok",
+  "found": "False"
+ },
+ {
+  "id": "no-1271",
+  "says": "the ERC-1271 selector is absent from the runtime code",
+  "status": "ok",
+  "found": "absent in 7,660 bytes"
+ },
+ {
+  "id": "token-call",
+  "says": "a call into the zero token contract reverts",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted', 'data': '0x'})"
+ },
+ {
+  "id": "code-size",
+  "says": "the runtime code at the address is a 7,660-byte contract",
+  "status": "ok",
+  "found": "contract, 7,660 bytes"
+ },
+ {
+  "id": "eth-balance",
+  "says": "Multicall3 reports 0 wei held by this address",
+  "status": "ok",
+  "found": "0"
+ }
+]
