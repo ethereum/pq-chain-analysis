@@ -1,0 +1,93 @@
+{
+ "verdict": "not-affected",
+ "issue": "rotate-signer-before-migrating",
+ "disproof": {
+  "text": "This address is the implementation behind the proxy 0xdee19444440358a4a459b6d1cb89ad508cdf298d: the proxy's EIP-1967 implementation slot names it at the block and its fallback delegatecalls to it. The proxy is the address in use and has its own row. This address holds 0 ETH, records 0 calls in 90 days, has no minted tokens, and its owner and signer slots (3 and 4) were set only by its constructor. Not used on its own, so not affected here.",
+  "checks": [
+   "proxy-slot",
+   "proxy-code",
+   "proxy-delegatecall",
+   "proxy-impl-getter",
+   "impl-code",
+   "impl-eth",
+   "signer-slot",
+   "owner-slot",
+   "minted-0",
+   "creation-tx"
+  ]
+ },
+ "questions": [],
+ "checks": [
+  {
+   "id": "proxy-slot",
+   "storage": "0xdee19444440358a4a459b6d1cb89ad508cdf298d",
+   "slot": "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc",
+   "is": "0x00000000000000000000000082c39610e56224fd7085cb25d4ac2ecdbd938114",
+   "says": "the proxy 0xdee19444 names 0x82c39610 as its implementation in the EIP-1967 slot at the block"
+  },
+  {
+   "id": "proxy-code",
+   "code": "0xdee19444440358a4a459b6d1cb89ad508cdf298d",
+   "is": "contract",
+   "bytes": 12525,
+   "says": "the account that runs this code is a 12,525-byte contract"
+  },
+  {
+   "id": "proxy-delegatecall",
+   "bytecode": "0xdee19444440358a4a459b6d1cb89ad508cdf298d",
+   "has": "7f360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc543660008037600080366000845af4",
+   "says": "the proxy's fallback loads the EIP-1967 implementation slot and delegatecalls to it"
+  },
+  {
+   "id": "proxy-impl-getter",
+   "call": "0xdee19444440358a4a459b6d1cb89ad508cdf298d",
+   "data": "0x89fc37d0",
+   "is": "0x00000000000000000000000082c39610e56224fd7085cb25d4ac2ecdbd938114",
+   "says": "the proxy's implementation getter returns 0x82c39610"
+  },
+  {
+   "id": "impl-code",
+   "code": "0x82c39610e56224fd7085cb25d4ac2ecdbd938114",
+   "is": "contract",
+   "bytes": 17386,
+   "says": "this address holds the 17,386-byte implementation code"
+  },
+  {
+   "id": "impl-eth",
+   "call": "0xca11bde05977b3631167028862be2a173976ca11",
+   "fn": "getEthBalance(address)(uint256)",
+   "args": [
+    "0x82c39610e56224fd7085cb25d4ac2ecdbd938114"
+   ],
+   "is": 0,
+   "says": "the implementation holds no ETH at the block"
+  },
+  {
+   "id": "signer-slot",
+   "storage": "0x82c39610e56224fd7085cb25d4ac2ecdbd938114",
+   "slot": "0x4",
+   "is": "0x000000000000000000000000d3372657d5a897052c57a25d085f2328d4a6c10b",
+   "says": "slot 4 holds the signer 0xd3372657..."
+  },
+  {
+   "id": "owner-slot",
+   "storage": "0x82c39610e56224fd7085cb25d4ac2ecdbd938114",
+   "slot": "0x3",
+   "is": "0x000000000000000000000000d3372657d5a897052c57a25d085f2328d4a6c10b",
+   "says": "slot 3 holds the owner, the same address as the signer"
+  },
+  {
+   "id": "minted-0",
+   "storage": "0x82c39610e56224fd7085cb25d4ac2ecdbd938114",
+   "slot": "0x05b8ccbb9d4d8fb16ea74ce3c29a41f1b461fbdaff4714a0d9a8eb05499746bc",
+   "is": "0x0000000000000000000000000000000000000000000000000000000000000000",
+   "says": "token id 0 is not minted at the block"
+  },
+  {
+   "id": "creation-tx",
+   "tx": "0x2dea3a581ee5ea262c8e012c029b3c7bf8f982a93f29a3cac1698b86b7ebe618",
+   "ok": true,
+   "says": "the implementation's creation transaction succeeded in block 15,023,012"
+  }
+ ]
+}

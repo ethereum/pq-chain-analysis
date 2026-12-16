@@ -1,0 +1,118 @@
+{
+ "parts": [
+  {
+   "part": "disproof",
+   "holds": true,
+   "why": "At block 26,438,999 the proxy 0xdee19444's EIP-1967 implementation slot names 0x82c39610 and its fallback delegatecalls to that address; the implementation holds 0 ETH, its slots 3 and 4 hold the constructor-set owner/signer 0xd3372657, minted[0] is false (I also read minted ids 0..60, all false), and the proxy is the address whose state the token uses and already has its own open row rotate-signer-before-migrating|0xdee19444... (added by reader-129, state todo). An implementation never used alone is not affected there; its copy in use is its own finding.",
+   "checks": ["proxy-slot", "proxy-code", "proxy-delegatecall", "proxy-impl-getter", "impl-code", "impl-eth", "owner-slot", "signer-slot", "minted-0", "creation-tx"]
+  }
+ ],
+ "attempts": {
+  "recoveries-seen": {
+   "result": "does-not-apply",
+   "note": "The dossier's scan is empty (no traces, no replays: the row's dossier was rebuilt from the node without study leads), so no real recovery by this address is on record; the study's row gives txs 0 in the 90-day window and the implementation has no direct use on chain (state equals constructor). The ecrecover in this code runs when the proxy delegatecalls into it, at the proxy's address and state, and the proxy has its own row."
+  },
+  "unnamed-call": {
+   "result": "tried-holds",
+   "note": "The implementation's only recovery call is a STATICCALL to the precompile at the literal address 0x01 (PUSH1 0x01 ... GAS STATICCALL at byte 0x1c7a of the 17,386-byte code); the target is named, not taken from calldata, and the implementation code has no DELEGATECALL opcode (cast disassemble shows none). The dossier's scan.codes is empty. The recovery path is in the code the proxy runs, covered by the proxy's own row.",
+   "checks": ["impl-ecrecover-target"]
+  },
+  "other-contract": {
+   "result": "does-not-apply",
+   "note": "No contract checks signatures on this implementation's behalf: the signed-mint code calls the ecrecover precompile 0x01 directly, and the proxy delegatecalls into this code rather than this code calling another signature checker. The implementation does not depend on another contract to verify signatures."
+  },
+  "proxies": {
+   "result": "tried-holds",
+   "note": "The proxy 0xdee19444 does run this code with its own state: its EIP-1967 slot names 0x82c39610 and its fallback delegatecalls to the slot's address. That makes the proxy the address in use, and it already has its own row rotate-signer-before-migrating|0xdee19444... (review/added/reader-129.jsonl, state todo in review/work/state.db); the study's copies_at_block.tsv.gz lists this proxy as the only runner and runs.tsv.gz gives copies_direct 0. Per AGENTS.md one finding describes one address in use and an implementation never used alone is not affected there, so the removal at the implementation survives.",
+   "checks": ["proxy-slot", "proxy-delegatecall", "proxy-impl-getter"]
+  },
+  "disproof-read": {
+   "result": "tried-holds",
+   "note": "Every read the disproof rests on was re-run at block 26,438,999 and gives what the author states: the proxy's EIP-1967 slot = 0x82c39610..., proxy code 12,525 bytes containing the delegatecall fallback, 0x89fc37d0 returns 0x82c39610..., implementation code 17,386 bytes, implementation ETH 0, slots 3 and 4 = 0xd3372657..., minted[0] slot = 0, and creation tx 0x2dea... succeeded in block 15,023,012. The 90-day call count (0) is the study's row data (txs 0, txs_window 90d) and was not re-run on the node.",
+   "checks": ["proxy-slot", "proxy-code", "proxy-delegatecall", "proxy-impl-getter", "impl-code", "impl-eth", "owner-slot", "signer-slot", "minted-0", "creation-tx"]
+  },
+  "reopened": {
+   "result": "does-not-apply",
+   "note": "The disproof calls nothing closed or unset: the implementation's owner and signer slots are set (to 0xd3372657, an EOA with nonce 3 and 0.15 ETH) by its constructor, and the removal rests on this address being an implementation never used alone, not on a closed or unset key. Its owner could call setSigner or transferOwnership on the implementation directly, but nothing shows the implementation address is in use; the finding stays with the proxy, which has its own row."
+  }
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {
+   "id": "proxy-slot",
+   "storage": "0xdee19444440358a4a459b6d1cb89ad508cdf298d",
+   "slot": "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc",
+   "is": "0x00000000000000000000000082c39610e56224fd7085cb25d4ac2ecdbd938114",
+   "says": "the proxy's EIP-1967 implementation slot names this address at the block"
+  },
+  {
+   "id": "proxy-code",
+   "code": "0xdee19444440358a4a459b6d1cb89ad508cdf298d",
+   "is": "contract",
+   "bytes": 12525,
+   "says": "the proxy account is a 12,525-byte contract at the block"
+  },
+  {
+   "id": "proxy-delegatecall",
+   "bytecode": "0xdee19444440358a4a459b6d1cb89ad508cdf298d",
+   "has": "7f360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc543660008037600080366000845af4",
+   "says": "the proxy fallback loads the EIP-1967 slot and delegatecalls to it"
+  },
+  {
+   "id": "proxy-impl-getter",
+   "call": "0xdee19444440358a4a459b6d1cb89ad508cdf298d",
+   "data": "0x89fc37d0",
+   "is": "0x00000000000000000000000082c39610e56224fd7085cb25d4ac2ecdbd938114",
+   "says": "the proxy's implementation getter returns this address"
+  },
+  {
+   "id": "impl-code",
+   "code": "0x82c39610e56224fd7085cb25d4ac2ecdbd938114",
+   "is": "contract",
+   "bytes": 17386,
+   "says": "this address holds the 17,386-byte implementation code"
+  },
+  {
+   "id": "impl-eth",
+   "call": "0xca11bde05977b3631167028862be2a173976ca11",
+   "fn": "getEthBalance(address)(uint256)",
+   "args": ["0x82c39610e56224fd7085cb25d4ac2ecdbd938114"],
+   "is": 0,
+   "says": "the implementation holds no ETH at the block"
+  },
+  {
+   "id": "owner-slot",
+   "storage": "0x82c39610e56224fd7085cb25d4ac2ecdbd938114",
+   "slot": "0x3",
+   "is": "0x000000000000000000000000d3372657d5a897052c57a25d085f2328d4a6c10b",
+   "says": "the implementation's owner slot holds the constructor-set 0xd3372657"
+  },
+  {
+   "id": "signer-slot",
+   "storage": "0x82c39610e56224fd7085cb25d4ac2ecdbd938114",
+   "slot": "0x4",
+   "is": "0x000000000000000000000000d3372657d5a897052c57a25d085f2328d4a6c10b",
+   "says": "the implementation's signer slot holds the constructor-set 0xd3372657"
+  },
+  {
+   "id": "minted-0",
+   "storage": "0x82c39610e56224fd7085cb25d4ac2ecdbd938114",
+   "slot": "0x05b8ccbb9d4d8fb16ea74ce3c29a41f1b461fbdaff4714a0d9a8eb05499746bc",
+   "is": "0x0000000000000000000000000000000000000000000000000000000000000000",
+   "says": "token id 0 is not minted in the implementation's own state"
+  },
+  {
+   "id": "creation-tx",
+   "tx": "0x2dea3a581ee5ea262c8e012c029b3c7bf8f982a93f29a3cac1698b86b7ebe618",
+   "ok": true,
+   "says": "the implementation's creation transaction succeeded in block 15,023,012"
+  },
+  {
+   "id": "impl-ecrecover-target",
+   "bytecode": "0x82c39610e56224fd7085cb25d4ac2ecdbd938114",
+   "has": "600060018288888860405160008152602001604052604051611c6994939291906134bc565b6020604051602081039080840390855afa15",
+   "says": "the signed-mint code calls the ecrecover precompile at the literal address 0x01"
+  }
+ ]
+}

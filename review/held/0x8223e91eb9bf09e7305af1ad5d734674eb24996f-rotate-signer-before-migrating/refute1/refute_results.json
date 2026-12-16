@@ -1,0 +1,128 @@
+[
+ {
+  "id": "code-bytes",
+  "says": "the address holds 20,832 bytes of contract code",
+  "status": "ok",
+  "found": "contract, 20,832 bytes"
+ },
+ {
+  "id": "admin-zero",
+  "says": "admin() returns the zero address",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000"
+ },
+ {
+  "id": "init-false",
+  "says": "initialized() returns false",
+  "status": "ok",
+  "found": "False"
+ },
+ {
+  "id": "sale-zero",
+  "says": "saleStatus() returns 0",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "eth-zero",
+  "says": "the address holds 0 ETH",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "init-revert",
+  "says": "initialize reverts 'not admin' for a non-admin caller",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted: not admin', 'data': '0x08c379a0000000000000000000000000000000000000000000000000000000000000002000000000000)"
+ },
+ {
+  "id": "setauth-revert",
+  "says": "setAuth reverts for a non-admin caller",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted', 'data': '0x'})"
+ },
+ {
+  "id": "setsale-revert",
+  "says": "setSaleStatus reverts 'not admin' for a non-admin caller",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted: not admin', 'data': '0x08c379a0000000000000000000000000000000000000000000000000000000000000002000000000000)"
+ },
+ {
+  "id": "transfer-revert",
+  "says": "transferOwnership reverts for a non-admin caller",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted', 'data': '0x'})"
+ },
+ {
+  "id": "wl-revert",
+  "says": "whitelistMint reverts 'wl is not active' before the signature check",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted: wl is not active', 'data': '0x08c379a000000000000000000000000000000000000000000000000000000000000000200000)"
+ },
+ {
+  "id": "src-init",
+  "says": "initialize requires msg.sender == admin",
+  "status": "ok",
+  "found": "Commoners.sol lines 1640-1640: require(msg.sender == admin, \"not admin\");"
+ },
+ {
+  "id": "src-auth-init",
+  "says": "initialize is one of the two writers of auth",
+  "status": "ok",
+  "found": "Commoners.sol lines 1649-1649: auth[msg.sender] = true;"
+ },
+ {
+  "id": "src-setauth",
+  "says": "setAuth writes auth only after requiring admin",
+  "status": "ok",
+  "found": "Commoners.sol lines 1736-1738: function setAuth(address add, bool isAuth) external { require(msg.sender == admin); auth[add] = isAuth;"
+ },
+ {
+  "id": "src-owner",
+  "says": "only the admin can replace the admin",
+  "status": "ok",
+  "found": "Commoners.sol lines 1741-1744: function transferOwnership(address newOwner) external { require(msg.sender == admin); admin = newOwner; }"
+ },
+ {
+  "id": "src-sale",
+  "says": "only the admin can change the sale status",
+  "status": "ok",
+  "found": "Commoners.sol lines 1696-1698: function setSaleStatus(uint8 status_) public { require(msg.sender == admin, \"not admin\"); saleStatus = status_;"
+ },
+ {
+  "id": "src-wl",
+  "says": "whitelistMint requires saleStatus == 1 before checking the signature",
+  "status": "ok",
+  "found": "Commoners.sol lines 1778-1781: function whitelistMint(uint8 quantity_, bytes memory signature) external payable noCheaters { require(saleStatus == 1, \""
+ },
+ {
+  "id": "src-isvalid",
+  "says": "the signature check recovers a signer and returns auth[signer_]",
+  "status": "ok",
+  "found": "Commoners.sol lines 1790-1793: function isValidSignature(address user, bytes memory signature) internal view returns (bool) { bytes32 hash = keccak256("
+ },
+ {
+  "id": "src-ecrecover",
+  "says": "the only recovery is the fixed-address ecrecover precompile call",
+  "status": "ok",
+  "found": "Commoners.sol lines 376-376: address signer = ecrecover(hash, v, r, s);"
+ },
+ {
+  "id": "proxy-slot0",
+  "says": "the proxy's slot 0 holds this address",
+  "status": "ok",
+  "found": "0x0000000000000000000000008223e91eb9bf09e7305af1ad5d734674eb24996f"
+ },
+ {
+  "id": "proxy-impl",
+  "says": "the proxy's implementation() returns this address",
+  "status": "ok",
+  "found": "0x8223e91eb9bf09e7305af1ad5d734674eb24996f"
+ },
+ {
+  "id": "proxy-admin",
+  "says": "the proxy has its own nonzero admin",
+  "status": "ok",
+  "found": "0x77e4f140c21c50efdd763a9c0da17785ec9ddeb9"
+ }
+]

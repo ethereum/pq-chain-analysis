@@ -1,0 +1,348 @@
+{
+ "parts": [
+  {
+   "part": "disproof",
+   "holds": true,
+   "why": "I re-read every decisive fact at block 26,438,999. The address is the 1,091-byte ERC1967 proxy whose implementation slot names 0x8af8ebfa...; its Initializable slot 8 is 0 and initialize() succeeds from an arbitrary caller; owner() is zero, name() and symbol() are empty, slot 0 (_currentIndex) is 0, totalSupply() is 2^256-1, slot 266 (signerAddress, after the verified layout's strings at slots 259-265) is 0, and it holds no ETH and has nonce 1. DailyCargo.sol lines 225-227 compare ECDSA.recover with signerAddress and ECDSA.sol reverts when recovery yields zero, so no signature can pass here. The other address in its code family, the implementation 0x8af8, is initialized (owner 0xdda089b7..., slot 8 = 1) but has supply 0, signer 0 and no ETH. The Daily Cargo proxy in use, 0xca6d7604..., has 15,805 tokens, runs a different implementation 0x27427a8f..., and already has its own confirmed card.",
+   "checks": [
+    "proxy-code",
+    "impl-slot",
+    "init-slot",
+    "init-call",
+    "owner-zero",
+    "name-empty",
+    "symbol-empty",
+    "index-zero",
+    "supply-max",
+    "signer-zero",
+    "verify-src",
+    "ecdsa-revert",
+    "ecdsa-zero",
+    "proxy-eth",
+    "nonce",
+    "impl-owner",
+    "impl-supply",
+    "impl-signer",
+    "impl-eth",
+    "impl-flag",
+    "ca6d-impl",
+    "ca6d-supply"
+   ]
+  }
+ ],
+ "attempts": {
+  "recoveries-seen": {
+   "result": "does-not-apply",
+   "note": "The dossier's scan, use and signers are empty: it holds no scan.window, no scan.recovered and no replays for this row, and the row records 0 calls in 90 days. The contract was never initialized and its signerAddress (slot 266) is zero, so no recovery could have succeeded here.",
+   "checks": ["init-slot", "signer-zero", "nonce"]
+  },
+  "unnamed-call": {
+   "result": "does-not-apply",
+   "note": "The dossier's scan is empty (no scan.codes). The verified source of the implementation has no low-level call: the only recovery is OpenZeppelin ECDSA's ecrecover (ECDSA.sol line 152), and the proxy's only delegatecall is the EIP-1967 implementation call fixed by its slot.",
+   "checks": ["ecdsa-ecrecover", "impl-slot", "proxy-src"]
+  },
+  "other-contract": {
+   "result": "does-not-apply",
+   "note": "No other contract checks a signature on this one's behalf: _verifyDailyCargo (DailyCargo.sol lines 225-227) is internal and calls the inlined OpenZeppelin ECDSA library; DailyCargo.sol contains no external call in the signature path.",
+   "checks": ["verify-src", "ecdsa-revert"]
+  },
+  "proxies": {
+   "result": "tried-holds",
+   "note": "The dossier's scan.implementation_of is empty, and the study's table has no proxy pointing at this address or running implementation 0x8af8 (copies_at_block lists no runner for 0x8af8; runs.tsv shows proxies_here 0). The only Daily Cargo proxy in use, 0xca6d, names a different implementation 0x27427a8f and has its own card.",
+   "checks": ["ca6d-impl", "ca6d-supply", "impl-slot"]
+  },
+  "disproof-read": {
+   "result": "tried-holds",
+   "note": "Every decisive read was re-run at block 26,438,999 and says what the author says: 1,091-byte proxy code, implementation slot 0x8af8, slot 8 zero, initialize() succeeding from 0x1234, owner zero, empty name and symbol, slot 0 zero, totalSupply 2^256-1, slot 266 zero (signerAddress: slots 260-265 hold description, externalUrl, baseURI, baseName, attributesStart, attributesEnd), implementation owner 0xdda..., supply 0, signer 0, ETH 0, slot 8 = 1, and 0xca6d with 15,805 tokens over implementation 0x27427a8f.",
+   "checks": [
+    "proxy-code",
+    "impl-slot",
+    "init-slot",
+    "init-call",
+    "owner-zero",
+    "name-empty",
+    "symbol-empty",
+    "index-zero",
+    "supply-max",
+    "signer-zero",
+    "signer-src",
+    "verify-src",
+    "ecdsa-revert",
+    "ecdsa-zero",
+    "proxy-eth",
+    "nonce",
+    "impl-owner",
+    "impl-supply",
+    "impl-signer",
+    "impl-eth",
+    "impl-flag",
+    "ca6d-impl",
+    "ca6d-supply",
+    "ca6d-name",
+    "proxy-src",
+    "index-src",
+    "supply-src",
+    "init-open-src",
+    "init-owner-src",
+    "init-end-src",
+    "setter-src"
+   ]
+  },
+  "reopened": {
+   "result": "tried-holds",
+   "note": "The signer is unset and no live owner can set it: owner() is zero, setSignerAddress is onlyOwner and reverts 'Ownable: caller is not the owner' for any real caller (including the implementation's owner 0xdda...), and the only path is initialize() by an arbitrary caller, which makes that caller the owner and leaves signerAddress zero until they set their own key: a new empty copy under the caller's own owner and signer, not a reopening of an existing key.",
+   "checks": ["owner-zero", "setter-reverts", "setter-src", "init-call", "init-open-src", "init-owner-src", "init-end-src", "signer-zero"]
+  }
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {
+   "id": "proxy-code",
+   "code": "0x83591cd85e6d4b60e6888f88f588509d13a63e44",
+   "is": "contract",
+   "bytes": 1091,
+   "says": "the address holds the 1,091-byte proxy contract code at the block"
+  },
+  {
+   "id": "impl-slot",
+   "storage": "0x83591cd85e6d4b60e6888f88f588509d13a63e44",
+   "slot": "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc",
+   "is": "0x0000000000000000000000008af8ebfab011a67c70501f91521c0662125c3c63",
+   "says": "the EIP-1967 implementation slot names 0x8af8ebfa as the code the proxy runs"
+  },
+  {
+   "id": "init-slot",
+   "storage": "0x83591cd85e6d4b60e6888f88f588509d13a63e44",
+   "slot": "0x8",
+   "is": 0,
+   "says": "the OZ v4 Initializable flag (slot 8, after ERC721A's 8 slots) is 0: never initialized"
+  },
+  {
+   "id": "init-call",
+   "call": "0x83591cd85e6d4b60e6888f88f588509d13a63e44",
+   "data": "0x8129fc1c",
+   "from": "0x0000000000000000000000000000000000001234",
+   "is": "0x",
+   "says": "initialize() succeeds from an arbitrary caller at the block: the proxy is uninitialized"
+  },
+  {
+   "id": "owner-zero",
+   "call": "0x83591cd85e6d4b60e6888f88f588509d13a63e44",
+   "fn": "owner()(address)",
+   "is": "0x0000000000000000000000000000000000000000",
+   "says": "owner() returns zero: no owner is set"
+  },
+  {
+   "id": "name-empty",
+   "call": "0x83591cd85e6d4b60e6888f88f588509d13a63e44",
+   "fn": "name()(string)",
+   "is": "",
+   "says": "name() is empty: initialize never set it"
+  },
+  {
+   "id": "symbol-empty",
+   "call": "0x83591cd85e6d4b60e6888f88f588509d13a63e44",
+   "fn": "symbol()(string)",
+   "is": "",
+   "says": "symbol() is empty: initialize never set it"
+  },
+  {
+   "id": "index-zero",
+   "storage": "0x83591cd85e6d4b60e6888f88f588509d13a63e44",
+   "slot": "0x0",
+   "is": 0,
+   "says": "_currentIndex (slot 0) is 0: no token was ever minted"
+  },
+  {
+   "id": "supply-max",
+   "call": "0x83591cd85e6d4b60e6888f88f588509d13a63e44",
+   "fn": "totalSupply()(uint256)",
+   "is": "115792089237316195423570985008687907853269984665640564039457584007913129639935",
+   "says": "totalSupply() underflows to 2^256-1: the token counter is 0 and no supply exists"
+  },
+  {
+   "id": "signer-zero",
+   "storage": "0x83591cd85e6d4b60e6888f88f588509d13a63e44",
+   "slot": "0x10a",
+   "is": 0,
+   "says": "the stored signerAddress slot (slot 266) is 0: no signer is set"
+  },
+  {
+   "id": "signer-src",
+   "source": "0x8af8ebfab011a67c70501f91521c0662125c3c63",
+   "file": "contracts/DailyCargo.sol",
+   "line": 72,
+   "has": "address signerAddress;",
+   "says": "DailyCargo keeps the trusted signer in signerAddress"
+  },
+  {
+   "id": "verify-src",
+   "source": "0x8af8ebfab011a67c70501f91521c0662125c3c63",
+   "file": "contracts/DailyCargo.sol",
+   "lines": [225, 227],
+   "has": "recover(signature) == signerAddress",
+   "says": "the signature check compares the ECDSA recovery with the stored signer"
+  },
+  {
+   "id": "ecdsa-revert",
+   "source": "0x8af8ebfab011a67c70501f91521c0662125c3c63",
+   "file": "@openzeppelin/contracts/utils/cryptography/ECDSA.sol",
+   "lines": [88, 91],
+   "has": "_throwError(error);",
+   "says": "ECDSA.recover reverts on any recovery error"
+  },
+  {
+   "id": "ecdsa-zero",
+   "source": "0x8af8ebfab011a67c70501f91521c0662125c3c63",
+   "file": "@openzeppelin/contracts/utils/cryptography/ECDSA.sol",
+   "lines": [153, 154],
+   "has": "return (address(0), RecoverError.InvalidSignature);",
+   "says": "a recovery that yields zero is an error, so no valid signature recovers to the zero signer"
+  },
+  {
+   "id": "ecdsa-ecrecover",
+   "source": "0x8af8ebfab011a67c70501f91521c0662125c3c63",
+   "file": "@openzeppelin/contracts/utils/cryptography/ECDSA.sol",
+   "line": 152,
+   "has": "address signer = ecrecover(hash, v, r, s);",
+   "says": "the only recovery is OpenZeppelin ECDSA's call to the ecrecover precompile"
+  },
+  {
+   "id": "init-open-src",
+   "source": "0x8af8ebfab011a67c70501f91521c0662125c3c63",
+   "file": "contracts/DailyCargo.sol",
+   "line": 44,
+   "has": "function initialize() public initializer {",
+   "says": "initialize is public with no access control"
+  },
+  {
+   "id": "init-owner-src",
+   "source": "0x8af8ebfab011a67c70501f91521c0662125c3c63",
+   "file": "contracts/DailyCargo.sol",
+   "line": 45,
+   "has": "__Ownable_init();",
+   "says": "initialize makes the caller the owner through Ownable"
+  },
+  {
+   "id": "init-end-src",
+   "source": "0x8af8ebfab011a67c70501f91521c0662125c3c63",
+   "file": "contracts/DailyCargo.sol",
+   "lines": [44, 50],
+   "has": "_currentIndex = _startTokenId();",
+   "says": "initialize ends by setting the token index and does not set signerAddress"
+  },
+  {
+   "id": "setter-src",
+   "source": "0x8af8ebfab011a67c70501f91521c0662125c3c63",
+   "file": "contracts/DailyCargo.sol",
+   "lines": [502, 504],
+   "has": "function setSignerAddress(address _signerAddress) public onlyOwner {",
+   "says": "setSignerAddress can only be called by the owner"
+  },
+  {
+   "id": "setter-reverts",
+   "call": "0x83591cd85e6d4b60e6888f88f588509d13a63e44",
+   "fn": "setSignerAddress(address)",
+   "args": ["0x0000000000000000000000000000000000001234"],
+   "from": "0x0000000000000000000000000000000000001234",
+   "reverts_with": "Ownable: caller is not the owner",
+   "says": "setSignerAddress reverts for a non-owner: nobody can set the signer while owner is zero"
+  },
+  {
+   "id": "proxy-src",
+   "source": "0x83591cd85e6d4b60e6888f88f588509d13a63e44",
+   "file": "contracts/DailyCargoProxy.sol",
+   "lines": [7, 8],
+   "has": "contract DailyCargoProxy is ERC1967Proxy {",
+   "says": "the address runs an ERC1967 proxy that delegates to its implementation"
+  },
+  {
+   "id": "proxy-eth",
+   "call": "0xcA11bde05977b3631167028862bE2a173976CA11",
+   "fn": "getEthBalance(address)(uint256)",
+   "args": ["0x83591cd85e6d4b60e6888f88f588509d13a63e44"],
+   "is": 0,
+   "says": "the proxy holds no ETH at the block"
+  },
+  {
+   "id": "nonce",
+   "nonce": "0x83591cd85e6d4b60e6888f88f588509d13a63e44",
+   "is": 1,
+   "says": "the proxy has created no contract and made no call of its own"
+  },
+  {
+   "id": "impl-owner",
+   "call": "0x8af8ebfab011a67c70501f91521c0662125c3c63",
+   "fn": "owner()(address)",
+   "is": "0xdda089b7a30b3f2aa819acbef6e96cc4627e1a4a",
+   "says": "the implementation is initialized with owner 0xdda089b7"
+  },
+  {
+   "id": "impl-supply",
+   "call": "0x8af8ebfab011a67c70501f91521c0662125c3c63",
+   "fn": "totalSupply()(uint256)",
+   "is": 0,
+   "says": "the implementation has no supply"
+  },
+  {
+   "id": "impl-signer",
+   "storage": "0x8af8ebfab011a67c70501f91521c0662125c3c63",
+   "slot": "0x10a",
+   "is": 0,
+   "says": "the implementation's signer slot is also 0"
+  },
+  {
+   "id": "impl-eth",
+   "call": "0xcA11bde05977b3631167028862bE2a173976CA11",
+   "fn": "getEthBalance(address)(uint256)",
+   "args": ["0x8af8ebfab011a67c70501f91521c0662125c3c63"],
+   "is": 0,
+   "says": "the implementation holds no ETH"
+  },
+  {
+   "id": "impl-flag",
+   "storage": "0x8af8ebfab011a67c70501f91521c0662125c3c63",
+   "slot": "0x8",
+   "is": 1,
+   "says": "the implementation's Initializable flag is 1: it was initialized"
+  },
+  {
+   "id": "ca6d-impl",
+   "storage": "0xca6d7604ae55ba1ba864c26692a91979f25cdb96",
+   "slot": "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc",
+   "is": "0x00000000000000000000000027427a8f21a499b766a51a4b6efa547d943fe6fd",
+   "says": "the Daily Cargo proxy in use runs a different implementation 0x27427a8f"
+  },
+  {
+   "id": "ca6d-supply",
+   "call": "0xca6d7604ae55ba1ba864c26692a91979f25cdb96",
+   "fn": "totalSupply()(uint256)",
+   "is": 15805,
+   "says": "the Daily Cargo proxy in use has 15,805 tokens minted"
+  },
+  {
+   "id": "ca6d-name",
+   "call": "0xca6d7604ae55ba1ba864c26692a91979f25cdb96",
+   "fn": "name()(string)",
+   "is": "Daily Cargo",
+   "says": "the other Daily Cargo proxy is named Daily Cargo"
+  },
+  {
+   "id": "index-src",
+   "source": "0x8af8ebfab011a67c70501f91521c0662125c3c63",
+   "file": "erc721a/contracts/ERC721A.sol",
+   "line": 98,
+   "has": "uint256 internal _currentIndex;",
+   "says": "ERC721A keeps the next token id in _currentIndex, its first storage variable"
+  },
+  {
+   "id": "supply-src",
+   "source": "0x8af8ebfab011a67c70501f91521c0662125c3c63",
+   "file": "erc721a/contracts/ERC721A.sol",
+   "lines": [161, 166],
+   "has": "return _currentIndex - _burnCounter - _startTokenId();",
+   "says": "totalSupply subtracts from _currentIndex unchecked, so 0 reads as 2^256-1"
+  }
+ ]
+}

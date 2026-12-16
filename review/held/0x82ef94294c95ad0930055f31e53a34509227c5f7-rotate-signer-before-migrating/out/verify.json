@@ -1,0 +1,11 @@
+{
+ "verdict": "accept",
+ "class": "",
+ "reason": "Every claim holds: _validate recovers the signer with ECDSA and requires Registry.isApprovedOrOwner; the Registry accepts this contract as a controller and lets the owner or operator call transferFrom, burn, mintChild and resolveTo directly; no ERC-1271 selectors exist; checks all re-ran green at block 26,438,999, so the signed shortcut is PQ-19 INFORMATIONAL with the direct path remaining.",
+ "notes": [
+  "Root issue moved from rotate-signer-before-migrating to signed-shortcut-lost: no stored signer, the Registry's live approved-or-owner list decides, and every relayed action has a direct Registry counterpart."
+ ],
+ "claims": "ee648463f223592a7379ca5a25229b569074b2657ba30a51c7facbbc4ae4a747",
+ "model": "another model, from --prepare",
+ "at": "2026-12-16T02:31:48Z"
+}

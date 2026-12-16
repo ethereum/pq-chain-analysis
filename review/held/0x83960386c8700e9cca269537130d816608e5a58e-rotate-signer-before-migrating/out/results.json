@@ -1,0 +1,104 @@
+[
+ {
+  "id": "owner-now",
+  "says": "the stored owner is 0xd1f016cd55f44865d287070f82614a87be19dd45",
+  "status": "ok",
+  "found": "0xd1f016cd55f44865d287070f82614a87be19dd45"
+ },
+ {
+  "id": "owner-eoa",
+  "says": "the owner account has no code at the block",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "owner-nonce",
+  "says": "the owner account has sent 24 transactions",
+  "status": "ok",
+  "found": "24"
+ },
+ {
+  "id": "recover",
+  "says": "verifySignature recovers the signer with ECDSA and compares it with owner()",
+  "status": "ok",
+  "found": "MagicFarmStaking.sol lines 2893-2906: function verifySignature( uint256 _amount, uint256 _boostAmount, string memory transactionId, bytes memory signature ) p"
+ },
+ {
+  "id": "stake-sig",
+  "says": "stakeSig requires verifySignature before crediting a stake",
+  "status": "ok",
+  "found": "MagicFarmStaking.sol lines 2658-2674: function stakeSig(uint256 _amount, uint256 _boostAmount, string memory transactionId, bytes memory signature) external n"
+ },
+ {
+  "id": "boost",
+  "says": "stakeSig adds the signed boost to the user's effective stake",
+  "status": "ok",
+  "found": "MagicFarmStaking.sol lines 2694-2697: user.amount = user.amount + received; user.amountEffective = user.amountEffective + received + _boostAmount; totalStaked"
+ },
+ {
+  "id": "rotate",
+  "says": "only the current owner can transfer ownership to a new account",
+  "status": "ok",
+  "found": "MagicFarmStaking.sol lines 622-625: function transferOwnership(address newOwner) public virtual onlyOwner { require(newOwner != address(0), \"Ownable: new ow"
+ },
+ {
+  "id": "owner-slot",
+  "says": "transferOwnership writes the stored owner",
+  "status": "ok",
+  "found": "MagicFarmStaking.sol lines 631-634: function _transferOwnership(address newOwner) internal virtual { address oldOwner = _owner; _owner = newOwner; emit Owne"
+ },
+ {
+  "id": "upgrade",
+  "says": "the upgrade hook is restricted to the owner",
+  "status": "ok",
+  "found": "MagicFarmStaking.sol lines 2912-2916: function _authorizeUpgrade(address newImplementation) internal override onlyOwner {}"
+ },
+ {
+  "id": "stake-direct",
+  "says": "stake stakes directly without a signature",
+  "status": "ok",
+  "found": "MagicFarmStaking.sol lines 2708-2711: function stake(uint256 _amount) public nonReentrant { require(_amount > 0, \"Cannot stake 0\"); updatePool(); UserInfo sto"
+ },
+ {
+  "id": "request-unstake",
+  "says": "requestUnstake uses the caller's own record and no signature",
+  "status": "ok",
+  "found": "MagicFarmStaking.sol lines 2742-2748: function requestUnstake() external nonReentrant { UserInfo storage user = users[msg.sender]; require(user.amount > 0, \"N"
+ },
+ {
+  "id": "unstake",
+  "says": "unstake withdraws the caller's stake after the cooldown with no signature",
+  "status": "ok",
+  "found": "MagicFarmStaking.sol lines 2754-2758: function unstake() external nonReentrant { UserInfo storage user = users[msg.sender]; require(user.amount > 0, \"No stake"
+ },
+ {
+  "id": "participants",
+  "says": "the farm counts six participants",
+  "status": "ok",
+  "found": "6"
+ },
+ {
+  "id": "staked",
+  "says": "users have MNRY staked",
+  "status": "ok",
+  "found": "60971430526000000000000"
+ },
+ {
+  "id": "token",
+  "says": "the staking token is MNRY",
+  "status": "ok",
+  "found": "0x06904a21f2db805487fcbdc3b3fe9607daaa5d54"
+ },
+ {
+  "id": "symbol",
+  "says": "the staked token's symbol is MNRY",
+  "status": "ok",
+  "found": "MNRY"
+ },
+ {
+  "id": "balance",
+  "says": "the farm holds MNRY",
+  "status": "ok",
+  "found": "76462163514852309122943"
+ }
+]

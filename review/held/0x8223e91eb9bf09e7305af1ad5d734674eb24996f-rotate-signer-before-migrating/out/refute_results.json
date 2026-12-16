@@ -1,0 +1,128 @@
+[
+ {
+  "id": "admin-zero",
+  "says": "admin() at this address is the zero address",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000"
+ },
+ {
+  "id": "init-false",
+  "says": "initialized() is false: never initialized at this address",
+  "status": "ok",
+  "found": "False"
+ },
+ {
+  "id": "sale-zero",
+  "says": "saleStatus() is 0: the whitelist sale is not active",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "eth-zero",
+  "says": "the address holds no ETH",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "init-revert",
+  "says": "a caller other than the zero admin cannot initialize",
+  "status": "ok",
+  "found": "reverted (eth_call: {'message': 'execution reverted: not admin', 'data': '0x08c379a000000000000000000000000000000000000000000000000000000000000000200000000000000000000000)"
+ },
+ {
+  "id": "setauth-revert",
+  "says": "a caller other than the zero admin cannot add an authorised signer",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted', 'data': '0x'})"
+ },
+ {
+  "id": "setsale-revert",
+  "says": "a caller other than the zero admin cannot open the sale",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted: not admin', 'data': '0x08c379a0000000000000000000000000000000000000000000000000000000000000002000000000000)"
+ },
+ {
+  "id": "owner-revert",
+  "says": "a caller other than the zero admin cannot replace the admin",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted', 'data': '0x'})"
+ },
+ {
+  "id": "wl-revert",
+  "says": "whitelistMint reverts before the signature check because the sale is not active",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted: wl is not active', 'data': '0x08c379a000000000000000000000000000000000000000000000000000000000000000200000)"
+ },
+ {
+  "id": "src-admin-var",
+  "says": "admin is a public storage variable inherited from ERC721A",
+  "status": "ok",
+  "found": "Commoners.sol lines 937-937: address public admin; //Lame requirement from opensea"
+ },
+ {
+  "id": "src-init",
+  "says": "initialize is gated on msg.sender == admin",
+  "status": "ok",
+  "found": "Commoners.sol lines 1640-1640: require(msg.sender == admin, \"not admin\");"
+ },
+ {
+  "id": "src-auth-init",
+  "says": "initialize is one of the two writers of auth",
+  "status": "ok",
+  "found": "Commoners.sol lines 1649-1649: auth[msg.sender] = true;"
+ },
+ {
+  "id": "src-setauth",
+  "says": "setAuth writes auth only after requiring msg.sender == admin",
+  "status": "ok",
+  "found": "Commoners.sol lines 1736-1738: function setAuth(address add, bool isAuth) external { require(msg.sender == admin); auth[add] = isAuth;"
+ },
+ {
+  "id": "src-owner",
+  "says": "only the admin can replace the admin",
+  "status": "ok",
+  "found": "Commoners.sol lines 1741-1744: function transferOwnership(address newOwner) external { require(msg.sender == admin); admin = newOwner; }"
+ },
+ {
+  "id": "src-sale",
+  "says": "only the admin can change the sale status",
+  "status": "ok",
+  "found": "Commoners.sol lines 1696-1698: function setSaleStatus(uint8 status_) public { require(msg.sender == admin, \"not admin\"); saleStatus = status_;"
+ },
+ {
+  "id": "src-wl",
+  "says": "whitelistMint requires an active sale before the signature check",
+  "status": "ok",
+  "found": "Commoners.sol lines 1778-1781: function whitelistMint(uint8 quantity_, bytes memory signature) external payable noCheaters { require(saleStatus == 1, \""
+ },
+ {
+  "id": "src-isvalid",
+  "says": "isValidSignature is internal, recovers an ECDSA signer and returns auth[signer_]",
+  "status": "ok",
+  "found": "Commoners.sol lines 1790-1793: function isValidSignature(address user, bytes memory signature) internal view returns (bool) { bytes32 hash = keccak256("
+ },
+ {
+  "id": "src-ecrecover",
+  "says": "the only recovery is the ecrecover precompile inside the ECDSA library",
+  "status": "ok",
+  "found": "Commoners.sol lines 376-376: address signer = ecrecover(hash, v, r, s);"
+ },
+ {
+  "id": "copy-slot",
+  "says": "the proxy's implementation slot names this address",
+  "status": "ok",
+  "found": "0x0000000000000000000000008223e91eb9bf09e7305af1ad5d734674eb24996f"
+ },
+ {
+  "id": "copy-impl",
+  "says": "the proxy's implementation() returns this address",
+  "status": "ok",
+  "found": "0x8223e91eb9bf09e7305af1ad5d734674eb24996f"
+ },
+ {
+  "id": "proxy-admin",
+  "says": "the proxy has its own admin, so it is the account in use",
+  "status": "ok",
+  "found": "0x77e4f140c21c50efdd763a9c0da17785ec9ddeb9"
+ }
+]

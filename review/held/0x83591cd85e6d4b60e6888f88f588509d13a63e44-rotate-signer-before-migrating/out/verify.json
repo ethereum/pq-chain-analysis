@@ -1,0 +1,11 @@
+{
+ "verdict": "accept",
+ "class": "",
+ "reason": "Every claim holds: the proxy is uninitialized (slot 8 zero, initialize() succeeds from any caller), owner/name/symbol/signer slot are zero, it holds no ETH and has no minted tokens; getDailyCargo requires an ECDSA recovery equal to signerAddress with OpenZeppelin recover reverting on zero, and setSignerAddress is owner-only, so after setup a signer taking real code stops claims until the owner replaces it; the card states the dormancy and the path is not closed for good because anyone can initialize it.",
+ "notes": [
+  "The card is a dormant PQ-17 migration notice for an uninitialized proxy anyone can initialize, per the lead ruling of 2026-12-15; checks all re-ran green at block 26,438,999."
+ ],
+ "claims": "71089e3fe7382025d1ad813d274fa40c83c35224992bc7d75beaed18f8ae28a7",
+ "model": "another model, from --prepare",
+ "at": "2026-12-16T02:16:09Z"
+}

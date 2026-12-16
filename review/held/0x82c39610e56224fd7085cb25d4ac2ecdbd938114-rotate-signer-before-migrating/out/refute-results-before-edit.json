@@ -1,0 +1,188 @@
+[
+ {
+  "id": "proxy-slot",
+  "says": "the proxy 0xdee19444 names 0x82c39610 as its implementation in the EIP-1967 slot at the block",
+  "status": "ok",
+  "found": "0x00000000000000000000000082c39610e56224fd7085cb25d4ac2ecdbd938114"
+ },
+ {
+  "id": "proxy-code",
+  "says": "the account that runs this code is a 12,525-byte contract",
+  "status": "ok",
+  "found": "contract, 12,525 bytes"
+ },
+ {
+  "id": "proxy-delegatecall",
+  "says": "the proxy's fallback loads the EIP-1967 implementation slot and delegatecalls to it",
+  "status": "ok",
+  "found": "present in 12,525 bytes"
+ },
+ {
+  "id": "proxy-impl-getter",
+  "says": "the proxy's implementation getter returns 0x82c39610",
+  "status": "ok",
+  "found": "0x00000000000000000000000082c39610e56224fd7085cb25d4ac2ecdbd938114"
+ },
+ {
+  "id": "impl-code",
+  "says": "this address holds the 17,386-byte implementation code",
+  "status": "ok",
+  "found": "contract, 17,386 bytes"
+ },
+ {
+  "id": "impl-eth",
+  "says": "the implementation holds no ETH at the block",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "erc1155",
+  "says": "the ERC-1155 safeTransferFrom selector is in the code",
+  "status": "ok",
+  "found": "0xf242432a present"
+ },
+ {
+  "id": "mint-fn",
+  "says": "the mint function selector 0xcd3974e3 is in the dispatcher",
+  "status": "ok",
+  "found": "present in 17,386 bytes"
+ },
+ {
+  "id": "sale-fn",
+  "says": "the sale function selector 0xed26d480 is in the dispatcher",
+  "status": "ok",
+  "found": "present in 17,386 bytes"
+ },
+ {
+  "id": "mint-helper",
+  "says": "the mint function calls the shared signature helper 0x1bdc",
+  "status": "ok",
+  "found": "present in 17,386 bytes"
+ },
+ {
+  "id": "sale-helper",
+  "says": "the sale function calls the shared signature helper 0x1bdc",
+  "status": "ok",
+  "found": "present in 17,386 bytes"
+ },
+ {
+  "id": "ecrecover-precompile",
+  "says": "the signature helper calls the ECDSA precompile at address 1 with all gas (GAS STATICCALL)",
+  "status": "ok",
+  "found": "present in 17,386 bytes"
+ },
+ {
+  "id": "slot4-compare",
+  "says": "the recovered address is compared with the address in storage slot 4",
+  "status": "ok",
+  "found": "present in 17,386 bytes"
+ },
+ {
+  "id": "no-1271",
+  "says": "the ERC-1271 isValidSignature selector is absent from the code",
+  "status": "ok",
+  "found": "absent in 17,386 bytes"
+ },
+ {
+  "id": "no-1271-legacy",
+  "says": "the legacy ERC-1271 selector is absent from the code",
+  "status": "ok",
+  "found": "absent in 17,386 bytes"
+ },
+ {
+  "id": "signer-slot",
+  "says": "slot 4 holds the signer 0xd3372657...",
+  "status": "ok",
+  "found": "0x000000000000000000000000d3372657d5a897052c57a25d085f2328d4a6c10b"
+ },
+ {
+  "id": "owner-slot",
+  "says": "slot 3 holds the owner, the same address as the signer",
+  "status": "ok",
+  "found": "0x000000000000000000000000d3372657d5a897052c57a25d085f2328d4a6c10b"
+ },
+ {
+  "id": "owner-call",
+  "says": "owner() returns 0xd3372657...",
+  "status": "ok",
+  "found": "0xd3372657d5a897052c57a25d085f2328d4a6c10b"
+ },
+ {
+  "id": "owner-eoa",
+  "says": "the owner/signer address has no code at the block",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "owner-nonce",
+  "says": "the owner/signer account has sent 3 transactions",
+  "status": "ok",
+  "found": "3"
+ },
+ {
+  "id": "setter-store",
+  "says": "the setter writes its address argument to storage slot 4",
+  "status": "ok",
+  "found": "present in 17,386 bytes"
+ },
+ {
+  "id": "setter-owner-check",
+  "says": "the setter compares the caller with owner() before writing slot 4",
+  "status": "ok",
+  "found": "present in 17,386 bytes"
+ },
+ {
+  "id": "setter-owner",
+  "says": "the owner can call the setter with a new signer address",
+  "status": "ok",
+  "found": "0x"
+ },
+ {
+  "id": "setter-nonowner",
+  "says": "a caller other than the owner cannot call the setter",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted: Ownable: caller is not the owner', 'data': '0x08c379a00000000000000000000000000000000000000000000000000000)"
+ },
+ {
+  "id": "paused",
+  "says": "the contract is not paused at the block",
+  "status": "ok",
+  "found": "False"
+ },
+ {
+  "id": "minted-0",
+  "says": "token id 0 is not minted at the block",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "mint-sig-fails",
+  "says": "a mint with an invalid signature reverts with hash not verify",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted: hash not verify', 'data': '0x08c379a0000000000000000000000000000000000000000000000000000000000000002000000)"
+ },
+ {
+  "id": "mint-override",
+  "says": "with slot 4 set to the signing key, the mint call succeeds",
+  "status": "ok",
+  "found": "0x"
+ },
+ {
+  "id": "sale-sig-fails",
+  "says": "a sale with an invalid signature reverts with hash not verify",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted: hash not verify', 'data': '0x08c379a0000000000000000000000000000000000000000000000000000000000000002000000)"
+ },
+ {
+  "id": "sale-override",
+  "says": "with slot 4 set to the signing key, the sale passes the signature check and reaches the token transfer",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted: ERC1155: insufficient balance for transfer', 'data': '0x08c379a0000000000000000000000000000000000000000000)"
+ },
+ {
+  "id": "creation-tx",
+  "says": "the implementation's creation transaction succeeded in block 15,023,012",
+  "status": "ok",
+  "found": "block 15,023,012, to None, succeeded"
+ }
+]

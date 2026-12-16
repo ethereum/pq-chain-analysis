@@ -1,0 +1,92 @@
+[
+ {
+  "id": "impl",
+  "says": "the proxy's EIP-1967 implementation slot points at the Badges implementation 0xda8c640af9e2321680ef8a9db01a3e0dbd33c3de",
+  "status": "ok",
+  "found": "0x000000000000000000000000da8c640af9e2321680ef8a9db01a3e0dbd33c3de"
+ },
+ {
+  "id": "signer",
+  "says": "the proxy's stored signer at block 26438999 is 0x031c31b73204a77b263e01d8a2650b707e662e53",
+  "status": "ok",
+  "found": "0x031c31b73204a77b263e01d8a2650b707e662e53"
+ },
+ {
+  "id": "signer-no-code",
+  "says": "the stored signer has no code at block 26438999",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "mint-recover",
+  "says": "mint reverts InvalidSignature when recover returns false",
+  "status": "ok",
+  "found": "contracts/Badges.sol lines 82-85: if ( recover(tokenId, validUntil, amount, price, erc20, signature) == false ) revert InvalidSignature();"
+ },
+ {
+  "id": "recover-1271",
+  "says": "recover checks the stored signer through OpenZeppelin SignatureChecker",
+  "status": "ok",
+  "found": "contracts/Badges.sol lines 185-189: SignatureChecker.isValidSignatureNow( signer, messageHash, signature );"
+ },
+ {
+  "id": "sc-ecdsa",
+  "says": "SignatureChecker first accepts an ECDSA recovery that equals the signer",
+  "status": "ok",
+  "found": "@openzeppelin/contracts/utils/cryptography/SignatureChecker.sol lines 30-33: (address recovered, ECDSA.RecoverError error) = ECDSA.tryRecover(hash, signature); if (error == ECDSA.RecoverError.NoErr"
+ },
+ {
+  "id": "sc-1271",
+  "says": "otherwise SignatureChecker staticcalls signer.isValidSignature with the full hash and signature and accepts the magic value",
+  "status": "ok",
+  "found": "@openzeppelin/contracts/utils/cryptography/SignatureChecker.sol lines 35-40: (bool success, bytes memory result) = signer.staticcall( abi.encodeWithSelector(IERC1271.isValidSignature.selector, hash"
+ },
+ {
+  "id": "ecdsa-zero",
+  "says": "tryRecover returns InvalidSignature when ecrecover returns the zero address, as EIP-8151's empty output does",
+  "status": "ok",
+  "found": "@openzeppelin/contracts/utils/cryptography/ECDSA.sol lines 152-155: address signer = ecrecover(hash, v, r, s); if (signer == address(0)) { return (address(0), RecoverError.InvalidSignature"
+ },
+ {
+  "id": "bytecode-1271",
+  "says": "the implementation's runtime code carries the ERC-1271 isValidSignature selector",
+  "status": "ok",
+  "found": "present in 20,763 bytes"
+ },
+ {
+  "id": "ecrecover-zero-slot",
+  "says": "the compiled ecrecover helper stores 0 in the output word before staticcalling the precompile, so an empty precompile output leaves recovered = address(0)",
+  "status": "ok",
+  "found": "present in 20,763 bytes"
+ },
+ {
+  "id": "control",
+  "says": "without code at the signer, recover returns false for an empty signature",
+  "status": "ok",
+  "found": "False"
+ },
+ {
+  "id": "live",
+  "says": "with ERC-1271-answering code placed at the stored signer, recover returns true",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "live-65",
+  "says": "with ERC-1271-answering code at the signer, a 65-byte signature whose ecrecover result is zero is accepted through ERC-1271",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "whole-sig-100",
+  "says": "with a stub at the signer that returns the magic value only when calldata is 228 bytes, a 100-byte signature reaches ERC-1271 whole and recover returns true",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "whole-sig-65",
+  "says": "the same 228-byte-only stub refuses a 65-byte signature, showing the 228-byte calldata is the full 100-byte signature path",
+  "status": "ok",
+  "found": "False"
+ }
+]
