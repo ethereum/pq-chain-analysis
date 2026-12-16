@@ -1,0 +1,259 @@
+---
+id: spotvault-2e7df4fa-sp1-proof-release
+format: 2
+title: Derive collateral vault releases funds on forgeable BN254 pairing proofs
+status: candidate
+severity: MEDIUM
+justification: A false SP1 proof releases what the vault holds; the fix is a new proof system the owner switches to.
+category: classical-exposure
+pattern: PQ-7
+study:
+as_of: 2026-12-16
+block: 26641000
+contract:
+  address: "0x2e7df4faf35a1599979c7e764444e112d936ec42"
+  name: "SpotVault"
+  project: derive
+  label:
+  code: verified
+  code_url: https://etherscan.io/address/0x2e7df4faf35a1599979c7e764444e112d936ec42#code
+  proxy_of: "0x5d6d9d01a79625d5175d68a4b7eb1ff390438245"
+  copies: 1
+  family:
+  upgradeable: "yes"
+  admin: "0x4ecbfabf336a757fe82898e0e1083a6cbb042c3d"
+value:
+  usd: 101020426
+  whose: users
+  basis: held
+activity:
+  txs_90d:
+  last:
+impact: funds-loss
+action: Move the batch proof to a post-quantum proof system, then point the verifier at it.
+evidence_level: source
+checks:
+- id: project
+  source: '0x5d6d9d01a79625d5175d68a4b7eb1ff390438245'
+  file: SpotVault.sol
+  line: 9
+  has: Shared escrow for most registered assets in the Derive Protocol.
+  says: the vault's verified source names it Derive's shared escrow
+  for: [project, what]
+- id: vault-approves
+  source: '0x5d6d9d01a79625d5175d68a4b7eb1ff390438245'
+  file: SpotVault.sol
+  line: 34
+  has: IERC20(token).forceApprove(OUTBOX, type(uint256).max);
+  says: the vault lets its outbox spend each approved token without limit
+  for: [what, evidence-1]
+- id: vault-outbox
+  call: '0x2e7df4faf35a1599979c7e764444e112d936ec42'
+  fn: OUTBOX()(address)
+  is: '0x7c743d79c9c595ce332314503d84cbbb4e85fa63'
+  says: the vault's outbox is WithdrawalOutbox 0x7c743d79
+  for: [what, notes]
+- id: usdc-config
+  call: '0x7c743d79c9c595ce332314503d84cbbb4e85fa63'
+  fn: assetConfig(address)((address,uint64,address,uint8))
+  args: ['0x57b03e14d409adc7fab6cfc44b5886cad2d5f02b']
+  is: ['0x2e7df4faf35a1599979c7e764444e112d936ec42', 1000000, '0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48', 6]
+  says: the outbox pays the USDC asset from this vault
+  for: [what, notes]
+- id: usdc-allowance
+  call: '0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48'
+  fn: allowance(address,address)(uint256)
+  args: ['0x2e7df4faf35a1599979c7e764444e112d936ec42', '0x7c743d79c9c595ce332314503d84cbbb4e85fa63']
+  is: 115792089237316195423570985008687907853269984665640564039457583803024667647634
+  says: the outbox may spend practically all of the vault's USDC
+  for: [what, notes]
+- id: usdc-held
+  call: '0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48'
+  fn: balanceOf(address)(uint256)
+  args: ['0x2e7df4faf35a1599979c7e764444e112d936ec42']
+  is: 45842339263653
+  says: USDC held by the vault, in raw token units
+  for: [notes]
+- id: deposit
+  source: '0x42fd440db1b84e95b4ab6a8ec5fc3073b1c0a4e5'
+  file: OnchainActionManager.sol
+  line: 252
+  has: IERC20(cfg.token).safeTransferFrom(msg.sender, address(cfg.vault), amount);
+  says: a user's deposit is pulled from the user into the asset's vault
+  for: [whose, what]
+- id: outbox-only-app
+  source: '0xda213f6af45a7d6dc728bab03fa4a1d81ff2b418'
+  file: WithdrawalOutbox.sol
+  line: 397
+  has: if (msg.sender != VERIFIABLE_APP) revert NotVerifiableApp(msg.sender);
+  says: only the VerifiableApp may hand the outbox withdrawals to pay
+  for: [what, notes]
+- id: outbox-app
+  call: '0x7c743d79c9c595ce332314503d84cbbb4e85fa63'
+  fn: VERIFIABLE_APP()(address)
+  is: '0xd330145c17fb6ef2a21acf1275ce683a305f58bb'
+  says: the outbox's VerifiableApp is 0xd330145c
+  for: [what, notes]
+- id: outbox-pays
+  source: '0xda213f6af45a7d6dc728bab03fa4a1d81ff2b418'
+  file: WithdrawalOutbox.sol
+  line: 729
+  has: IERC20(token).safeTransferFrom(address(cfg.vault), recipient, amount);
+  says: the outbox pays a withdrawal from the asset's vault to its recipient
+  for: [what, evidence-1]
+- id: app-verify
+  source: '0x3d35ca539242a2b5f7a08340f8b96006edeb91cb'
+  file: VerifiableApp.sol
+  line: 311
+  has: ISP1Verifier(verifier).verifyProof(programVKey, publicValues, proofBytes);
+  says: a batch's withdrawals pass only with an SP1 proof checked by the stored verifier
+  for: [what, evidence-2]
+- id: app-executes
+  source: '0x3d35ca539242a2b5f7a08340f8b96006edeb91cb'
+  file: VerifiableApp.sol
+  line: 335
+  has: WITHDRAWAL_OUTBOX.executeWithdrawals(withdrawals);
+  says: after the proof passes, the batch's withdrawals go to the outbox
+  for: [what, evidence-1]
+- id: app-verifier
+  call: '0xd330145c17fb6ef2a21acf1275ce683a305f58bb'
+  fn: verifier()(address)
+  is: '0x3b6041173b80e77f038f3f2c0f9744f04837185e'
+  says: the VerifiableApp's verifier is Succinct's SP1 gateway 0x3b604117
+  for: [what, evidence-2]
+- id: batch-tx
+  tx: '0xefba84c32b236bd6ac730db49fd39e3ac11653016afd236f9fe77561dc0531db'
+  to: '0xd330145c17fb6ef2a21acf1275ce683a305f58bb'
+  ok: true
+  says: a batch with one USDC withdrawal passed; its proof starts with the selector 0x5a093a2f
+  for: [what, notes]
+- id: route
+  call: '0x3b6041173b80e77f038f3f2c0f9744f04837185e'
+  fn: routes(bytes4)(address,bool)
+  args: ['0x5a093a2f']
+  is: ['0xc3c6dddac8829b233dc6536ec024775a57b0af2a', false]
+  says: the gateway routes that selector to the v6.1.0 Plonk verifier, unfrozen
+  for: [what, evidence-2]
+- id: bn254
+  bytecode: '0xc3c6dddac8829b233dc6536ec024775a57b0af2a'
+  has: 30644e72e131a029b85045b68181585d97816a916871ca8d3c208c16d87cfd47
+  says: the v6.1.0 Plonk verifier's code embeds BN254's base field modulus
+  for: [what, evidence-2, justification]
+- id: live
+  logs: '0xd330145c17fb6ef2a21acf1275ce683a305f58bb'
+  topic: '0x841c9c620ba819915a46b23d716aa62ce2a7064095cf2446cd94a780f678a451'
+  from: 26640001
+  min: 1
+  says: batches were submitted in the 1,000 blocks to the block
+  for: [what, notes]
+- id: submitter-gate
+  source: '0x3d35ca539242a2b5f7a08340f8b96006edeb91cb'
+  file: VerifiableApp.sol
+  line: 257
+  has: if (submitter != address(0) && msg.sender != submitter) {
+  says: while a batch submitter is set, only it may submit a batch
+  for: [notes]
+- id: submitter
+  call: '0xd330145c17fb6ef2a21acf1275ce683a305f58bb'
+  fn: batchSubmitter()(address)
+  is: '0x000000c88c2c8a7f8317783f2268eb2b9b41257e'
+  says: the batch submitter is 0x000000c8
+  for: [notes]
+- id: submitter-key
+  code: '0x000000c88c2c8a7f8317783f2268eb2b9b41257e'
+  is: empty
+  says: the batch submitter is a key, not a contract
+  for: [notes]
+- id: stall
+  call: '0xd330145c17fb6ef2a21acf1275ce683a305f58bb'
+  fn: submitterStallTimeout()(uint64)
+  is: 2419200
+  says: anyone may remove the submitter once an L1 action waits 28 days
+  for: [notes]
+- id: throttle
+  call: '0x7c743d79c9c595ce332314503d84cbbb4e85fa63'
+  fn: throttleFor(address,address)((uint64,uint64,uint64,uint64))
+  args: ['0x0000000000000000000000000000000000000000', '0x0000000000000000000000000000000000000000']
+  is: [2000000000000, 277777777, 1989448000219, 1797401423]
+  says: the global limit holds $2 million and refills about $1 million an hour
+  for: [notes]
+- id: over-limit-queued
+  source: '0xda213f6af45a7d6dc728bab03fa4a1d81ff2b418'
+  file: WithdrawalOutbox.sol
+  line: 450
+  has: if (remaining > 0) _enqueueInto(b, bR, bA, w, id, remaining);
+  says: the part above the limit is queued for later payment, not refused
+  for: [notes]
+- id: pause
+  source: '0xda213f6af45a7d6dc728bab03fa4a1d81ff2b418'
+  file: WithdrawalOutbox.sol
+  line: 189
+  has: if (!pausers[msg.sender] && msg.sender != guardian && msg.sender != owner()) revert NotPauser();
+  says: a pauser, the guardian or the owner can pause payouts
+  for: [notes]
+- id: not-paused
+  call: '0x7c743d79c9c595ce332314503d84cbbb4e85fa63'
+  fn: paused()(bool)
+  is: false
+  says: payouts are not paused
+  for: [notes]
+- id: set-verifier
+  source: '0x3d35ca539242a2b5f7a08340f8b96006edeb91cb'
+  file: VerifiableApp.sol
+  line: 148
+  has: function setVerifier(address newVerifier, bytes32 newProgramVKey) external onlyOwner {
+  says: the owner can replace the verifier and the program key
+  for: [justification, action, notes]
+- id: app-owner
+  call: '0xd330145c17fb6ef2a21acf1275ce683a305f58bb'
+  fn: owner()(address)
+  is: '0x62c004a89edbd7becbdf54e14779b7e7f5b390f7'
+  says: the VerifiableApp's owner is the Safe 0x62c004a8
+  for: [justification, notes]
+- id: celestia
+  source: '0x3d35ca539242a2b5f7a08340f8b96006edeb91cb'
+  file: VerifiableApp.sol
+  line: 277
+  has: 'Bind the proof to Celestia DA: the guest proved (in-circuit) a light-client'
+  says: the contract expects the proven program to run a Celestia light-client step
+  for: [notes]
+sources:
+- who: "skylenet:T-01a27d94-5486-7730-b069-e2b069b5ca4b"
+  date: 2026-12-16
+  by: ai-assisted
+  verdict: reported
+reviews: []
+related:
+- sp1verifier-c3c6ddda-sp1-verifier
+---
+
+## What happens
+
+This vault holds the collateral of Derive's exchange. Withdrawals leave it only in batches that carry an SP1 proof, checked by a verifier on the BN254 pairing curve. Anyone who can forge such a proof can pay themselves from the vault, within a rate limit unless payouts are paused.
+
+## Evidence
+
+- The [outbox](https://etherscan.io/address/0xda213f6af45a7d6dc728bab03fa4a1d81ff2b418#code) pays each proven withdrawal from the [vault](https://etherscan.io/address/0x5d6d9d01a79625d5175d68a4b7eb1ff390438245#code), which lets it spend without limit.
+- The [VerifiableApp](https://etherscan.io/address/0x3d35ca539242a2b5f7a08340f8b96006edeb91cb#code) checks each batch with SP1's [Plonk verifier](https://etherscan.io/address/0xc3c6dddac8829b233dc6536ec024775a57b0af2a#code), built on BN254.
+
+## Reviewer notes
+
+### Mechanism
+
+VerifiableApp 0xd330145c submitBatch checks the batch's SP1 proof through gateway 0x3b604117; the live batches use selector 0x5a093a2f, routed unfrozen to the v6.1.0 Plonk verifier 0xc3c6ddda (BN254). It then calls WithdrawalOutbox 0x7c743d79 executeWithdrawals, which pays each withdrawal from the asset's vault by transferFrom; this vault is the USDC asset's vault and approves the outbox without limit. A false proof can name any recipient and amount. Second checks: only the batch submitter 0x000000c8, a key, submits while set (anyone after an L1 action waits 28 days); a global limit of $2 million refilling about $1 million an hour, with the rest queued and paid later; a pauser, the guardian or the owner can pause payouts, and only the owner unpauses. Fix: the owner Safe 0x62c004a8 can call setVerifier, but no post-quantum verifier for this program exists, so the fix is a new proof system and prover first: MEDIUM. The contract expects the program to prove a Celestia light-client step; whether that checks Celestia validators' signatures cannot be read here, because the program's source is not public.
+
+### Checks
+
+- eth_getCode at block 26,641,000: 1,814 bytes
+- EIP-1967 implementation slot at block 26,641,000: 0x5d6d9d01a79625d5175d68a4b7eb1ff390438245
+- EIP-1967 admin slot at block 26,641,000: 0x4ecbfabf336a757fe82898e0e1083a6cbb042c3d
+- Sourcify/Blockscout/Routescan for 0x2e7df4faf35a1599979c7e764444e112d936ec42: verified, name TransparentUpgradeableProxy
+- Sourcify/Blockscout/Routescan for 0x5d6d9d01a79625d5175d68a4b7eb1ff390438245: verified, name SpotVault
+- value at block 26,641,000: 0.00 ETH + 11 priced tokens = $101,020,426
+- The batch transaction's calldata was decoded with cast against the submitBatch ABI; its proof bytes start with 0x5a093a2f and its one withdrawal names the USDC asset label 0x57b03e14.
+- The global bucket is the fallback for a recipient with no bucket of its own; per-recipient buckets were not enumerated.
+
+### History
+
+- 2026-12-16: scaffolded by tools/new_finding.py at block 26641000.
+- 2026-12-16: judgment written for #3056; proposed MEDIUM, as the lead ruled for verifier setters in #2599.
