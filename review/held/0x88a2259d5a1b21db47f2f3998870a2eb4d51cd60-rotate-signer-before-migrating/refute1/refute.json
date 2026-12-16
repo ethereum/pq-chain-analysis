@@ -1,0 +1,161 @@
+{
+ "parts": [
+  {
+   "part": "disproof",
+   "holds": true,
+   "why": "Every sentence holds at block 26438999: 0x88a2259d... is the implementation behind the 45-byte EIP-1167 proxy 0xbcb22864..., never initialized at its own address (initialized() false, slot 30 zero, authorizedSigner/creator/collection zero, totalClaimed and poolBalance zero, 0 ETH, and its signed claim 0xcecd96be reverts Not initialized), while the proxy runs its code with its own state (initialized true, authorizedSigner 0x240acf16b5401e2edb543b798aca6bc3041b948d). The proxy is the copy in use and has its own row, so under AGENTS.md an implementation never used alone is not affected at its own address.",
+   "checks": ["impl-code", "uninit", "init-slot", "no-signer", "no-creator", "no-collection", "no-claimed", "no-pool", "no-eth", "impl-signed-reverts", "proxy-code", "proxy-target", "proxy-init", "proxy-signer"]
+  }
+ ],
+ "attempts": {
+  "recoveries-seen": {
+   "result": "does-not-apply",
+   "note": "The dossier has no scan or trace leads (scan is empty: this row was built from the node), no replay record names this address or its family, and the study's runs table lists only run_by_proxy=1 with no direct runs. The signed function 0xcecd96be reverts Not initialized on this address before any ecrecover can run.",
+   "checks": ["impl-signed-reverts", "uninit"]
+  },
+  "unnamed-call": {
+   "result": "does-not-apply",
+   "note": "scan.codes is empty; the code's only recovery is a direct STATICCALL to the ecrecover precompile at address 1 (PUSH1 01 GAS STATICCALL at 0x23f4 in the disassembly), not a call to an unnamed target, and the runtime has no DELEGATECALL opcode. Nothing is left unnamed.",
+   "checks": ["impl-code"]
+  },
+  "other-contract": {
+   "result": "does-not-apply",
+   "note": "The dossier's dependents list is empty and the study's runs table shows no contract calling this implementation; the signature check is this code's own (the recovery helper calls precompile 1 and the result is compared with slot 9 at 0x0e8c), and the EIP-1167 proxy delegatecalls it, which is the proxies attempt below.",
+   "checks": ["impl-code", "proxy-target"]
+  },
+  "proxies": {
+   "result": "tried-holds",
+   "note": "The EIP-1167 minimal proxy 0xbcb228646474ef0e0c2d84d0bc4ec1ab04ddb411 does run this code with its own state (initialized true, authorizedSigner 0x240acf16b5401e2edb543b798aca6bc3041b948d), so the code is in use there; but that proxy is the copy in use and has its own row (rotate-signer-before-migrating|0xbcb22864..., added by reader-129, state todo), while this address is the implementation never used alone, which AGENTS.md says is not affected at its own address. The removal holds.",
+   "checks": ["proxy-code", "proxy-target", "proxy-init", "proxy-signer"]
+  },
+  "disproof-read": {
+   "result": "tried-holds",
+   "note": "Every read re-ran at block 26438999 and says what the author says: 9,350 bytes of contract code; initialized() false and slot 30 zero; authorizedSigner, creator and collection zero; totalClaimed and poolBalance zero; 0 ETH via Multicall3; proxy 45-byte EIP-1167 code embedding this address; proxy initialized() true and authorizedSigner 0x240acf16b5401e2edb543b798aca6bc3041b948d.",
+   "checks": ["impl-code", "uninit", "init-slot", "no-signer", "no-creator", "no-collection", "no-claimed", "no-pool", "no-eth", "proxy-code", "proxy-target", "proxy-init", "proxy-signer"]
+  },
+  "reopened": {
+   "result": "tried-holds",
+   "note": "Slot 30 is 0 and initialize (0xb2d4557f, initialize(address,address,uint256,uint256,uint256,uint256,address,address,address,uint256,uint256)) succeeds from 0x...dEaD on this address, so anyone could set a signer in its own storage. But that only starts a new instance under the caller's own keys in storage this address never uses: the proxy's own initialize reverts Already initialized so its state cannot be touched, and this is implementation code not in use behind a live proxy with its own row (the lead's 2026-12-15 ruling on #209, scope clarified to a proxy or standalone contract users call), so the finding still does not apply here. The disproof does not claim the initializer is closed.",
+   "checks": ["init-slot", "init-open", "proxy-init-reverts", "proxy-target"]
+  }
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {
+   "id": "impl-code",
+   "code": "0x88a2259d5a1b21db47f2f3998870a2eb4d51cd60",
+   "is": "contract",
+   "bytes": 9350,
+   "says": "this address holds the 9,350-byte implementation code"
+  },
+  {
+   "id": "uninit",
+   "call": "0x88a2259d5a1b21db47f2f3998870a2eb4d51cd60",
+   "fn": "initialized()(bool)",
+   "is": false,
+   "says": "initialized() is false at this address"
+  },
+  {
+   "id": "init-slot",
+   "storage": "0x88a2259d5a1b21db47f2f3998870a2eb4d51cd60",
+   "slot": "0x1e",
+   "is": 0,
+   "says": "the initialized flag in storage slot 30 is zero at the block"
+  },
+  {
+   "id": "no-signer",
+   "call": "0x88a2259d5a1b21db47f2f3998870a2eb4d51cd60",
+   "fn": "authorizedSigner()(address)",
+   "is": "0x0000000000000000000000000000000000000000",
+   "says": "no authorized signer is set at this address"
+  },
+  {
+   "id": "no-creator",
+   "call": "0x88a2259d5a1b21db47f2f3998870a2eb4d51cd60",
+   "fn": "creator()(address)",
+   "is": "0x0000000000000000000000000000000000000000",
+   "says": "no creator is set at this address"
+  },
+  {
+   "id": "no-collection",
+   "call": "0x88a2259d5a1b21db47f2f3998870a2eb4d51cd60",
+   "fn": "collection()(address)",
+   "is": "0x0000000000000000000000000000000000000000",
+   "says": "no collection is set at this address"
+  },
+  {
+   "id": "no-claimed",
+   "call": "0x88a2259d5a1b21db47f2f3998870a2eb4d51cd60",
+   "fn": "totalClaimed()(uint256)",
+   "is": 0,
+   "says": "no claim is recorded at this address"
+  },
+  {
+   "id": "no-pool",
+   "call": "0x88a2259d5a1b21db47f2f3998870a2eb4d51cd60",
+   "fn": "poolBalance()(uint256)",
+   "is": 0,
+   "says": "the pool balance at this address is zero"
+  },
+  {
+   "id": "no-eth",
+   "call": "0xcA11bde05977b3631167028862bE2a173976CA11",
+   "fn": "getEthBalance(address)(uint256)",
+   "args": ["0x88a2259d5a1b21db47f2f3998870a2eb4d51cd60"],
+   "is": 0,
+   "says": "the address holds no ETH at the block"
+  },
+  {
+   "id": "impl-signed-reverts",
+   "call": "0x88a2259d5a1b21db47f2f3998870a2eb4d51cd60",
+   "data": "0xcecd96be000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000003000000000000000000000000000000000000000000000000000000000000008000000000000000000000000000000000000000000000000000000000000000021234000000000000000000000000000000000000000000000000000000000000",
+   "from": "0x000000000000000000000000000000000000dEaD",
+   "reverts_with": "Not initialized",
+   "says": "the signed claim function reverts Not initialized at this address before any recovery"
+  },
+  {
+   "id": "proxy-code",
+   "code": "0xbcb228646474ef0e0c2d84d0bc4ec1ab04ddb411",
+   "is": "contract",
+   "bytes": 45,
+   "says": "the account 0xbcb22864... holds 45-byte minimal proxy code"
+  },
+  {
+   "id": "proxy-target",
+   "bytecode": "0xbcb228646474ef0e0c2d84d0bc4ec1ab04ddb411",
+   "has": "363d3d373d3d3d363d7388a2259d5a1b21db47f2f3998870a2eb4d51cd605af43d82803e903d91602b57fd5bf3",
+   "says": "the proxy's code is the standard EIP-1167 form delegating to this address"
+  },
+  {
+   "id": "proxy-init",
+   "call": "0xbcb228646474ef0e0c2d84d0bc4ec1ab04ddb411",
+   "fn": "initialized()(bool)",
+   "is": true,
+   "says": "the proxy has its own initialized state"
+  },
+  {
+   "id": "proxy-signer",
+   "call": "0xbcb228646474ef0e0c2d84d0bc4ec1ab04ddb411",
+   "fn": "authorizedSigner()(address)",
+   "is": "0x240acf16b5401e2edb543b798aca6bc3041b948d",
+   "says": "the proxy's own authorized signer is set"
+  },
+  {
+   "id": "init-open",
+   "call": "0x88a2259d5a1b21db47f2f3998870a2eb4d51cd60",
+   "data": "0xb2d4557f00000000000000000000000011111111111111111111111111111111111111110000000000000000000000002222222222222222222222222222222222222222000000000000000000000000000000000000000000000000000000000000138800000000000000000000000000000000000000000000000000000000000007d000000000000000000000000000000000000000000000000000000000000003e800000000000000000000000000000000000000000000000000000000000007d000000000000000000000000033333333333333333333333333333333333333330000000000000000000000004444444444444444444444444444444444444444000000000000000000000000555555555555555555555555555555555555555500000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+   "from": "0x000000000000000000000000000000000000dEaD",
+   "is": "0x",
+   "says": "initialize succeeds on the uninitialized implementation from an arbitrary caller at the block"
+  },
+  {
+   "id": "proxy-init-reverts",
+   "call": "0xbcb228646474ef0e0c2d84d0bc4ec1ab04ddb411",
+   "data": "0xb2d4557f00000000000000000000000011111111111111111111111111111111111111110000000000000000000000002222222222222222222222222222222222222222000000000000000000000000000000000000000000000000000000000000138800000000000000000000000000000000000000000000000000000000000007d000000000000000000000000000000000000000000000000000000000000003e800000000000000000000000000000000000000000000000000000000000007d000000000000000000000000033333333333333333333333333333333333333330000000000000000000000004444444444444444444444444444444444444444000000000000000000000000555555555555555555555555555555555555555500000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+   "from": "0x000000000000000000000000000000000000dEaD",
+   "reverts_with": "Already initialized",
+   "says": "the same initialize call on the proxy reverts Already initialized"
+  }
+ ]
+}

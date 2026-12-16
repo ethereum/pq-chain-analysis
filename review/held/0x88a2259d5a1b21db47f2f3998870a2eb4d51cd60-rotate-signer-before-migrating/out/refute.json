@@ -1,0 +1,248 @@
+{
+ "cold_read": {
+  "what_is_wrong": "Nothing at this address per the removal: 0x88a2... is said to be an EIP-1167 implementation never initialized or used alone, while the clone 0xbcb22864 is the copy in use.",
+  "how_bad": "Not affected at this address; any finding belongs to the clone that runs the code with its own state.",
+  "whose_money": "Nothing is held at this address (0 ETH, poolBalance 0), and the clone also holds 0 ETH.",
+  "what_can_the_team_do": "Nothing at this address; the clone's state (initialized signer 0x240a...948d) is where any action would be."
+ },
+ "parts": [
+  {
+   "part": "disproof",
+   "holds": true,
+   "why": "Every read re-runs at block 26,438,999 and says what the disproof says: initialized() is false, slot 30 is zero, authorizedSigner/creator/collection are zero, totalClaimed 0, poolBalance 0 and ETH 0; the 45-byte EIP-1167 clone 0xbcb22864 delegatecalls to this address and has its own state (initialized true, signer and creator 0x240acf16..., collection 0x60a187ec...). This address is implementation code never used alone; the clone is the copy in use and already has its own added row (reader-129, 2026-12-15). Per AGENTS.md one finding describes one address in use, so it is not affected here.",
+   "checks": [
+    "uninit",
+    "init-slot",
+    "no-signer",
+    "no-creator",
+    "no-collection",
+    "no-claimed",
+    "no-pool",
+    "no-eth",
+    "proxy-code",
+    "proxy-target",
+    "proxy-init",
+    "proxy-signer",
+    "proxy-creator",
+    "proxy-collection"
+   ]
+  }
+ ],
+ "attempts": {
+  "recoveries-seen": {
+   "result": "does-not-apply",
+   "note": "The dossier's scan and use are empty (no trace window, no recovered signers, no replays). On chain the address is uninitialized and both claim paths revert Not initialized before any ecrecover (the guard at 0x1e57 runs before the digest and the precompile call at 0x23f7), so no recovery could have been made here; 0 calls in 90 days.",
+   "checks": [
+    "signed-reverts",
+    "claim-reverts",
+    "uninit"
+   ]
+  },
+  "unnamed-call": {
+   "result": "does-not-apply",
+   "note": "The dossier has no scan.codes. Disassembling the 9,350-byte runtime code: no DELEGATECALL or CALLCODE; the only precompile call is PUSH1 0x01 GAS STATICCALL (ecrecover) at 0x23f7; the other external calls are STATICCALLs to the collection token (0x18160ddd totalSupply, 0x70a08231 balanceOf) and CALLs to storage-held addresses (creator slot 2, protocol recipient slot 8, caller). No unnamed recovery-shaped call.",
+   "checks": [
+    "ecdsa-call"
+   ]
+  },
+  "other-contract": {
+   "result": "does-not-apply",
+   "note": "Dossier dependents is empty, and the study's runs table lists only the clone 0xbcb22864 as a delegatecaller of this code (run_by_proxy 0, run_by_7702 0, copies_direct 0). The clone executes this code by delegatecall in its own storage; it does not call this address or ask it to check a signature on its behalf. No other contract depends on this address.",
+   "checks": [
+    "proxy-target"
+   ]
+  },
+  "proxies": {
+   "result": "tried-holds",
+   "note": "The dossier's scan is empty (no implementation_of), but a clone does run this code: the 45-byte EIP-1167 proxy 0xbcb22864 delegatecalls to this address with its own state (initialized true, signer and creator 0x240acf16..., collection 0x60a187ec...). The removal accounts for it: this address is the never-initialized implementation and the clone is the copy in use, and reader-129 added a row for the clone (rotate-signer-before-migrating|0xbcb22864..., review/added/reader-129.jsonl, 2026-12-15). Per AGENTS.md an implementation never used alone is not affected there and each copy in use gets its own finding, so the attempt does not refute this removal.",
+   "checks": [
+    "proxy-code",
+    "proxy-target",
+    "proxy-init",
+    "proxy-signer",
+    "proxy-creator",
+    "proxy-collection",
+    "uninit"
+   ]
+  },
+  "disproof-read": {
+   "result": "tried-holds",
+   "note": "Every read in the disproof re-runs at block 26,438,999 and gives what the author states: initialized() false, slot 30 zero, authorizedSigner/creator/collection zero, totalClaimed 0, poolBalance 0, ETH 0; the clone's 45-byte code is the EIP-1167 form delegating to this address, and the clone reads initialized true with authorizedSigner 0x240acf16....",
+   "checks": [
+    "uninit",
+    "init-slot",
+    "no-signer",
+    "no-creator",
+    "no-collection",
+    "no-claimed",
+    "no-pool",
+    "no-eth",
+    "proxy-code",
+    "proxy-target",
+    "proxy-init",
+    "proxy-signer"
+   ]
+  },
+  "reopened": {
+   "result": "tried-holds",
+   "note": "The initializer 0xb2d4557f has no caller check and reverts Already initialized only when slot 30's low byte is set, which is zero here: an initialize call from any sender reaches argument validation (Shares must total 100pct), not Already initialized. So anyone can set the unset signer, creator and collection. That only creates a fresh instance in this address's own empty storage with the caller's own keys; it does not touch the clone's state (collection 0x60a187ec..., signer 0x240acf16..., 0 ETH), so this address stays implementation code never used alone and the clone stays the copy in use with its own row, as in the lane's settled removals of uninitialized implementations with open initializers (0x8447e6a3, 0x872796bf). Only initialize writes slot 9, so the code has no signer setter and the row's rotate-signer claim would not fit a fresh instance either.",
+   "checks": [
+    "init-slot",
+    "init-open",
+    "init-closed"
+   ]
+  }
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {
+   "id": "code-impl",
+   "code": "0x88a2259d5a1b21db47f2f3998870a2eb4d51cd60",
+   "is": "contract",
+   "bytes": 9350,
+   "says": "the address holds 9,350 bytes of contract code"
+  },
+  {
+   "id": "uninit",
+   "call": "0x88a2259d5a1b21db47f2f3998870a2eb4d51cd60",
+   "fn": "initialized()(bool)",
+   "is": false,
+   "says": "initialized() is false at this address"
+  },
+  {
+   "id": "init-slot",
+   "storage": "0x88a2259d5a1b21db47f2f3998870a2eb4d51cd60",
+   "slot": "0x1e",
+   "is": 0,
+   "says": "storage slot 30, whose low byte initialized() reads, is zero at this address"
+  },
+  {
+   "id": "no-signer",
+   "call": "0x88a2259d5a1b21db47f2f3998870a2eb4d51cd60",
+   "fn": "authorizedSigner()(address)",
+   "is": "0x0000000000000000000000000000000000000000",
+   "says": "authorizedSigner() is the zero address"
+  },
+  {
+   "id": "no-creator",
+   "call": "0x88a2259d5a1b21db47f2f3998870a2eb4d51cd60",
+   "fn": "creator()(address)",
+   "is": "0x0000000000000000000000000000000000000000",
+   "says": "creator() is the zero address"
+  },
+  {
+   "id": "no-collection",
+   "call": "0x88a2259d5a1b21db47f2f3998870a2eb4d51cd60",
+   "fn": "collection()(address)",
+   "is": "0x0000000000000000000000000000000000000000",
+   "says": "collection() is the zero address"
+  },
+  {
+   "id": "no-claimed",
+   "call": "0x88a2259d5a1b21db47f2f3998870a2eb4d51cd60",
+   "fn": "totalClaimed()(uint256)",
+   "is": 0,
+   "says": "totalClaimed() is zero: no claim is recorded"
+  },
+  {
+   "id": "no-pool",
+   "call": "0x88a2259d5a1b21db47f2f3998870a2eb4d51cd60",
+   "fn": "poolBalance()(uint256)",
+   "is": 0,
+   "says": "poolBalance() is zero"
+  },
+  {
+   "id": "no-eth",
+   "call": "0xcA11bde05977b3631167028862bE2a173976CA11",
+   "fn": "getEthBalance(address)(uint256)",
+   "args": [
+    "0x88a2259d5a1b21db47f2f3998870a2eb4d51cd60"
+   ],
+   "is": 0,
+   "says": "the address holds no ETH at the block"
+  },
+  {
+   "id": "signed-reverts",
+   "call": "0x88a2259d5a1b21db47f2f3998870a2eb4d51cd60",
+   "data": "0xcecd96be000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000008000000000000000000000000000000000000000000000000000000000000000410000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+   "reverts_with": "Not initialized",
+   "says": "the signed claim 0xcecd96be reverts Not initialized at this address before any digest or ecrecover"
+  },
+  {
+   "id": "claim-reverts",
+   "call": "0x88a2259d5a1b21db47f2f3998870a2eb4d51cd60",
+   "fn": "claim()()",
+   "reverts_with": "Not initialized",
+   "says": "claim() reverts Not initialized at this address"
+  },
+  {
+   "id": "init-open",
+   "call": "0x88a2259d5a1b21db47f2f3998870a2eb4d51cd60",
+   "data": "0xb2d4557f00000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000001",
+   "reverts_with": "Shares must total 100pct",
+   "says": "initialize (0xb2d4557f) passes the Already-initialized guard at this address and reaches argument validation, so the initializer is open to any caller"
+  },
+  {
+   "id": "init-closed",
+   "call": "0xbcb228646474ef0e0c2d84d0bc4ec1ab04ddb411",
+   "data": "0xb2d4557f00000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000001",
+   "reverts_with": "Already initialized",
+   "says": "the same initialize call on the clone reverts Already initialized"
+  },
+  {
+   "id": "proxy-code",
+   "code": "0xbcb228646474ef0e0c2d84d0bc4ec1ab04ddb411",
+   "is": "contract",
+   "bytes": 45,
+   "says": "the clone account holds 45 bytes of code"
+  },
+  {
+   "id": "proxy-target",
+   "bytecode": "0xbcb228646474ef0e0c2d84d0bc4ec1ab04ddb411",
+   "has": "363d3d373d3d3d363d7388a2259d5a1b21db47f2f3998870a2eb4d51cd605af43d82803e903d91602b57fd5bf3",
+   "says": "the clone is the standard EIP-1167 minimal proxy delegating to this address"
+  },
+  {
+   "id": "proxy-init",
+   "call": "0xbcb228646474ef0e0c2d84d0bc4ec1ab04ddb411",
+   "fn": "initialized()(bool)",
+   "is": true,
+   "says": "the clone has its own initialized state: true"
+  },
+  {
+   "id": "proxy-signer",
+   "call": "0xbcb228646474ef0e0c2d84d0bc4ec1ab04ddb411",
+   "fn": "authorizedSigner()(address)",
+   "is": "0x240acf16b5401e2edb543b798aca6bc3041b948d",
+   "says": "the clone's own authorized signer is 0x240acf16b5401e2edb543b798aca6bc3041b948d"
+  },
+  {
+   "id": "proxy-creator",
+   "call": "0xbcb228646474ef0e0c2d84d0bc4ec1ab04ddb411",
+   "fn": "creator()(address)",
+   "is": "0x240acf16b5401e2edb543b798aca6bc3041b948d",
+   "says": "the clone's own creator is 0x240acf16b5401e2edb543b798aca6bc3041b948d"
+  },
+  {
+   "id": "proxy-collection",
+   "call": "0xbcb228646474ef0e0c2d84d0bc4ec1ab04ddb411",
+   "fn": "collection()(address)",
+   "is": "0x60a187ecf81d18c12eeea172cc835ed4415d59fd",
+   "says": "the clone's own collection is 0x60a187ecf81d18c12eeea172cc835ed4415d59fd"
+  },
+  {
+   "id": "ecdsa-call",
+   "bytecode": "0x88a2259d5a1b21db47f2f3998870a2eb4d51cd60",
+   "has": "60015afa",
+   "says": "the runtime code calls ecrecover (address 1) with all remaining gas"
+  },
+  {
+   "id": "no-1271",
+   "bytecode": "0x88a2259d5a1b21db47f2f3998870a2eb4d51cd60",
+   "has": "1626ba7e",
+   "absent": true,
+   "says": "the code holds no ERC-1271 isValidSignature selector"
+  }
+ ]
+}
