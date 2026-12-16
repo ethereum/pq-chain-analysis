@@ -1,0 +1,175 @@
+{
+  "cold_read": {
+    "what_is_wrong": "Shipping quote and redeem calls verify an ECDSA signature against a stored signer; if that signer's account takes real code, ECDSA recovery returns nothing and those calls revert.",
+    "how_bad": "INFORMATIONAL: nothing breaks unless the signer's own account is migrated to real code, and the owner can rotate the signer before that.",
+    "whose_money": "No money is held: the contract shows $0 in ETH and priced tokens; the impact is that shipping quotes and redeems stop working (liveness).",
+    "what_can_the_team_do": "The owner can call setSigner with a new key before the current signer's account takes real code."
+  },
+  "parts": [
+    {
+      "part": "what-1",
+      "holds": true,
+      "why": "OmniShippingWrapper.sol: batchPurchaseShipping calls _checkShippingSignature (line 107), which recovers the signer from the ECDSA signature (line 285) and compares it with $signer; redeemUnlockedItemSingleContract and redeemUnlockedItems compare the same way (lines 171, 218); ECDSA.recover calls ecrecover (ECDSA.sol line 152).",
+      "checks": ["src-signer", "src-shipentry", "src-shipsig", "src-redeemsig", "src-redeemsig1", "src-ecrec"]
+    },
+    {
+      "part": "what-2",
+      "holds": true,
+      "why": "ECDSA.tryRecover returns InvalidSignature when ecrecover gives address(0) (ECDSA.sol lines 152-154) and recover calls _throwError, which reverts (lines 88-92, 26-27), so the quote and redeem calls revert. setSigner is onlyOwner (line 354) and writes $signer (line 355); owner() is 0x6884..., no code and nonce 689, and an eth_call from the owner to setSigner succeeds.",
+      "checks": ["src-ecrec", "src-ecrecerr", "src-ecrecthrow", "src-shipsig", "src-redeemsig", "src-setter", "src-setterwrite", "src-owneronly", "owner-val", "owner-code", "owner-nonce", "setter-owner-call"]
+    },
+    {
+      "part": "what-3",
+      "holds": true,
+      "why": "signer() returns 0xee5f...dd87 and omniFeeReceiver() returns 0xf6df...1d98 at the block, both nonzero and equal to the source's initial values (lines 31, 34); the signer account has empty code and nonce 0.",
+      "checks": ["signer-val", "fee-val", "signer-code", "signer-nonce", "src-signer", "src-fee"]
+    },
+    {
+      "part": "evidence-1",
+      "holds": true,
+      "why": "The verified source recovers the signer with OpenZeppelin ECDSA (ECDSA.sol line 152) and compares the recovered address with $signer in the shipping check (line 285) and both redeem functions (lines 171, 218).",
+      "checks": ["src-shipsig", "src-redeemsig", "src-redeemsig1", "src-ecrec"]
+    },
+    {
+      "part": "evidence-2",
+      "holds": true,
+      "why": "setSigner (lines 354-356) is onlyOwner, which requires msg.sender == owner() (Ownable.sol lines 35, 50-51), and writes $signer; owner() is an EOA with nonce 689, a call from it succeeds, and a call from another account reverts 'Ownable: caller is not the owner'.",
+      "checks": ["src-setter", "src-setterwrite", "src-owneronly", "owner-val", "owner-code", "owner-nonce", "setter-owner-call", "setter-stranger-reverts"]
+    },
+    {
+      "part": "title",
+      "holds": true,
+      "why": "The stored signer is the key accepted by the shipping quote and redeem checks (lines 171, 218, 285), and setSigner (lines 354-356) lets the owner replace it before the signer's account takes real code.",
+      "checks": ["src-shipsig", "src-redeemsig", "src-setter"]
+    },
+    {
+      "part": "justification",
+      "holds": true,
+      "why": "Nothing fails unless the recovered signer's account has real code (at the block the signer has empty code), and the live owner (no code, nonce 689) can replace it with setSigner first.",
+      "checks": ["signer-code", "src-setter", "owner-val", "owner-code", "owner-nonce", "setter-owner-call"]
+    },
+    {
+      "part": "severity",
+      "holds": true,
+      "why": "The card is a migration notice under PQ-17 (category migration-notice), which patterns.md says is always INFORMATIONAL; nothing fails until the signer's own account takes real code and the owner can replace the signer first.",
+      "checks": ["src-setter", "signer-code", "owner-val"]
+    },
+    {
+      "part": "pattern",
+      "holds": true,
+      "why": "The code compares the recovered address with a stored key ($signer, line 31) that a function (setSigner, lines 354-356) can replace, which is PQ-17's detection rule for a trusted signer key its holder must rotate before migrating.",
+      "checks": ["src-signer", "src-shipsig", "src-setter"]
+    },
+    {
+      "part": "action",
+      "holds": true,
+      "why": "setSigner is onlyOwner and writes $signer (lines 354-356); the owner is an account without code that has sent 689 transactions, and an eth_call from the owner to setSigner succeeds while one from another account reverts, so the owner can replace the signer before the signer's account takes real code.",
+      "checks": ["src-setter", "src-setterwrite", "owner-val", "owner-code", "owner-nonce", "setter-owner-call", "setter-stranger-reverts"]
+    }
+  ],
+  "attempts": {
+    "erc1271": {
+      "result": "tried-holds",
+      "note": "Neither isValidSignature selector is in the runtime code and no ERC-1271 magic value is in the bytecode; all three checks call OpenZeppelin ECDSA.recover, which uses only the ecrecover builtin (ECDSA.sol line 152), so a signer with real code has no second path.",
+      "checks": ["erc1271-sel", "erc1271-old-sel", "bytecode-erc1271", "src-ecrec"]
+    },
+    "unused-implementation": {
+      "result": "does-not-apply",
+      "note": "This address is not implementation code behind proxies or clones: the dossier facts show no proxy or delegation, the code is 9,963 bytes, and owner(), signer() and omniFeeReceiver() are set on this address itself.",
+      "checks": ["code-contract", "owner-val", "signer-val", "fee-val"]
+    },
+    "key-state": {
+      "result": "tried-holds",
+      "note": "signer() is 0xee5f...dd87 at the block, an account with empty code and nonce 0, and it is the stored value the code compares recovered signatures with (line 285, initialized at line 31).",
+      "checks": ["signer-val", "signer-code", "signer-nonce", "src-signer", "src-shipsig"]
+    },
+    "setter": {
+      "result": "tried-holds",
+      "note": "setSigner is onlyOwner and writes $signer (lines 354-356). The owner is 0x6884..., an account without code that has sent 689 transactions; eth_call from the owner to setSigner succeeds and from another account it reverts 'Ownable: caller is not the owner'.",
+      "checks": ["src-setter", "src-setterwrite", "src-owneronly", "owner-val", "owner-code", "owner-nonce", "setter-owner-call", "setter-stranger-reverts"]
+    },
+    "path-closed": {
+      "result": "does-not-apply",
+      "note": "The signed path is not closed: batchPurchaseShipping and both redeem functions are external with only nonReentrant (lines 100-106, 155-164, 196-205), there is no pause or cap, and the live owner can replace the signer; nothing disables the signed calls.",
+      "checks": ["src-ship-external", "src-redeem1-external", "src-redeem2-external", "src-setter", "owner-val"]
+    },
+    "direct-path": {
+      "result": "tried-holds",
+      "note": "The only unsigned purchase, batchPurchaseNoShipping, passes withShipping=false (line 76) and is a different act from the signed shipping purchase, which passes true (line 116); redemption is an internal function (line 266) reachable only through the two signed redeem functions (lines 171, 218). No unsigned direct call does the signed acts.",
+      "checks": ["src-noship", "src-noship-flag", "src-ship-flag", "src-redeem-internal", "src-redeemsig", "src-redeemsig1"]
+    },
+    "rechecked-later": {
+      "result": "does-not-apply",
+      "note": "Each signature is submitted with the call that uses it and checked in that same call (lines 107, 171, 218); no signature is checked later on chain after another party acted on it, and patterns.md says a quote checked in the same call is not PQ-15.",
+      "checks": ["src-shipentry", "src-redeemsig", "src-redeemsig1"]
+    },
+    "taken-back": {
+      "result": "does-not-apply",
+      "note": "The card is a migration notice (PQ-17), not a rated PQ-15 finding; no other party holds a signature that the contract checks later, so there is nothing for the signer to take back.",
+      "checks": ["src-shipentry"]
+    },
+    "wrong-code": {
+      "result": "tried-holds",
+      "note": "The address holds a 9,963-byte contract (not a delegation); its signer(), omniFeeReceiver() and owner() return the verified source's constructor values (lines 31, 34), setSigner's selector is in the code, and the source checks match the deployed code.",
+      "checks": ["code-contract", "sel-setsigner", "signer-val", "fee-val", "owner-val", "src-signer", "src-fee"]
+    },
+    "value-whose": {
+      "result": "does-not-apply",
+      "note": "The card states $0 held and names no owner of value; the contract's ETH balance is 0 at the block and the dossier counted no priced tokens held, with no copies.",
+      "checks": ["eth-balance"]
+    },
+    "children": {
+      "result": "tried-holds",
+      "note": "The signature recovery and comparison are in this contract (lines 171, 218, 285) and its linked ECDSA library (ECDSA.sol line 152); the external collection calls happen after the check, and no child or called contract performs the check.",
+      "checks": ["src-shipsig", "src-redeemsig", "src-redeemsig1", "src-ecrec"]
+    },
+    "gas": {
+      "result": "does-not-apply",
+      "note": "This is a PQ-17 migration notice, not a gas finding; ECDSA.recover calls the ecrecover builtin without a gas cap (ECDSA.sol line 152), and no fixed gas amount is set anywhere in the wrapper.",
+      "checks": ["src-ecrec"]
+    },
+    "breaks-by-itself": {
+      "result": "does-not-apply",
+      "note": "Under EIP-8151 alone, with nobody migrating, the stored signer is an EOA with no code, so ecrecover still recovers it and the calls behave as before; the dossier has no replays or fixed gas amount.",
+      "checks": ["signer-code", "signer-nonce"]
+    }
+  },
+  "verdict": "agree",
+  "objections": [],
+  "checks": [
+    {"id": "signer-val", "call": "0x8508bcd923f913f58659b690898eceec8f4771fc", "fn": "signer()(address)", "is": "0xee5f2601fe23f7bd4a95ebdc8ee48b853a68dd87", "says": "the stored signer at the block is 0xee5f...dd87"},
+    {"id": "fee-val", "call": "0x8508bcd923f913f58659b690898eceec8f4771fc", "fn": "omniFeeReceiver()(address)", "is": "0xf6df84cdc4f1a1cf98da10a96e73be1406111d98", "says": "the fee receiver at the block is 0xf6df...1d98, so it is set"},
+    {"id": "owner-val", "call": "0x8508bcd923f913f58659b690898eceec8f4771fc", "fn": "owner()(address)", "is": "0x6884efd53b2650679996d3ea206d116356da08a9", "says": "the owner at the block is 0x6884...08a9"},
+    {"id": "signer-code", "code": "0xee5f2601fe23f7bd4a95ebdc8ee48b853a68dd87", "is": "empty", "says": "the stored signer account has no code at the block"},
+    {"id": "signer-nonce", "nonce": "0xee5f2601fe23f7bd4a95ebdc8ee48b853a68dd87", "is": 0, "says": "the stored signer account has sent no transactions"},
+    {"id": "owner-code", "code": "0x6884efd53b2650679996d3ea206d116356da08a9", "is": "empty", "says": "the owner account has no code"},
+    {"id": "owner-nonce", "nonce": "0x6884efd53b2650679996d3ea206d116356da08a9", "min": 1, "says": "the owner account has sent transactions, so its key is live"},
+    {"id": "eth-balance", "call": "0xca11bde05977b3631167028862be2a173976ca11", "fn": "getEthBalance(address)(uint256)", "args": ["0x8508bcd923f913f58659b690898eceec8f4771fc"], "is": "0", "says": "the contract holds 0 ETH at the block"},
+    {"id": "src-signer", "source": "0x8508bcd923f913f58659b690898eceec8f4771fc", "file": "src/OmniShippingWrapper/OmniShippingWrapper.sol", "line": 31, "has": "address private $signer = 0xee5F2601fe23F7bD4A95ebdc8ee48b853a68Dd87;", "says": "the source initializes $signer to 0xee5F...Dd87"},
+    {"id": "src-fee", "source": "0x8508bcd923f913f58659b690898eceec8f4771fc", "file": "src/OmniShippingWrapper/OmniShippingWrapper.sol", "line": 34, "has": "address private $omniFeeReceiver = 0xf6dF84cDC4f1a1cf98da10a96E73be1406111d98;", "says": "the source initializes $omniFeeReceiver to 0xf6dF...1d98"},
+    {"id": "src-shipentry", "source": "0x8508bcd923f913f58659b690898eceec8f4771fc", "file": "src/OmniShippingWrapper/OmniShippingWrapper.sol", "line": 107, "has": "_checkShippingSignature(calls, shippingParamsBytes, signature);", "says": "batchPurchaseShipping calls the shipping quote signature check"},
+    {"id": "src-shipsig", "source": "0x8508bcd923f913f58659b690898eceec8f4771fc", "file": "src/OmniShippingWrapper/OmniShippingWrapper.sol", "line": 285, "has": "if (hash.toEthSignedMessageHash().recover(signature) != $signer) {", "says": "the shipping quote check compares the recovered address with $signer"},
+    {"id": "src-redeemsig", "source": "0x8508bcd923f913f58659b690898eceec8f4771fc", "file": "src/OmniShippingWrapper/OmniShippingWrapper.sol", "line": 218, "has": "if (hash.toEthSignedMessageHash().recover(signature) != $signer) {", "says": "redeemUnlockedItems compares the recovered address with $signer"},
+    {"id": "src-redeemsig1", "source": "0x8508bcd923f913f58659b690898eceec8f4771fc", "file": "src/OmniShippingWrapper/OmniShippingWrapper.sol", "line": 171, "has": "if (hash.toEthSignedMessageHash().recover(signature) != $signer) {", "says": "redeemUnlockedItemSingleContract compares the recovered address with $signer"},
+    {"id": "src-ecrec", "source": "0x8508bcd923f913f58659b690898eceec8f4771fc", "file": "lib/openzeppelin-contracts/contracts/utils/cryptography/ECDSA.sol", "line": 152, "has": "address signer = ecrecover(hash, v, r, s);", "says": "the ECDSA library recovers the signer with the ecrecover builtin"},
+    {"id": "src-ecrecerr", "source": "0x8508bcd923f913f58659b690898eceec8f4771fc", "file": "lib/openzeppelin-contracts/contracts/utils/cryptography/ECDSA.sol", "line": 154, "has": "return (address(0), RecoverError.InvalidSignature);", "says": "a zero address from ecrecover returns InvalidSignature"},
+    {"id": "src-ecrecthrow", "source": "0x8508bcd923f913f58659b690898eceec8f4771fc", "file": "lib/openzeppelin-contracts/contracts/utils/cryptography/ECDSA.sol", "line": 90, "has": "_throwError(error);", "says": "recover throws on the InvalidSignature error, so the call reverts"},
+    {"id": "src-setter", "source": "0x8508bcd923f913f58659b690898eceec8f4771fc", "file": "src/OmniShippingWrapper/OmniShippingWrapper.sol", "lines": [354, 356], "has": "function setSigner(address newSigner) external onlyOwner", "says": "setSigner is restricted to the owner"},
+    {"id": "src-setterwrite", "source": "0x8508bcd923f913f58659b690898eceec8f4771fc", "file": "src/OmniShippingWrapper/OmniShippingWrapper.sol", "line": 355, "has": "$signer = newSigner;", "says": "setSigner replaces the stored signer"},
+    {"id": "src-owneronly", "source": "0x8508bcd923f913f58659b690898eceec8f4771fc", "file": "lib/openzeppelin-contracts/contracts/access/Ownable.sol", "lines": [50, 51], "has": "require(owner() == _msgSender(), \"Ownable: caller is not the owner\");", "says": "onlyOwner requires msg.sender to equal owner()"},
+    {"id": "setter-owner-call", "call": "0x8508bcd923f913f58659b690898eceec8f4771fc", "fn": "setSigner(address)()", "args": ["0x0000000000000000000000000000000000000001"], "from": "0x6884efd53b2650679996d3ea206d116356da08a9", "is": "0x", "says": "an eth_call from the owner to setSigner succeeds at the block"},
+    {"id": "setter-stranger-reverts", "call": "0x8508bcd923f913f58659b690898eceec8f4771fc", "fn": "setSigner(address)()", "args": ["0x0000000000000000000000000000000000000001"], "from": "0x000000000000000000000000000000000000dead", "reverts_with": "Ownable: caller is not the owner", "says": "an eth_call from another account to setSigner reverts"},
+    {"id": "erc1271-sel", "selector": "0x8508bcd923f913f58659b690898eceec8f4771fc", "fn": "isValidSignature(bytes32,bytes)", "absent": true, "says": "the ERC-1271 selector is absent from the runtime code"},
+    {"id": "erc1271-old-sel", "selector": "0x8508bcd923f913f58659b690898eceec8f4771fc", "fn": "isValidSignature(bytes,bytes)", "absent": true, "says": "the old ERC-1271 selector is absent from the runtime code"},
+    {"id": "bytecode-erc1271", "bytecode": "0x8508bcd923f913f58659b690898eceec8f4771fc", "has": "1626ba7e", "absent": true, "says": "no ERC-1271 magic value appears in the bytecode"},
+    {"id": "code-contract", "code": "0x8508bcd923f913f58659b690898eceec8f4771fc", "is": "contract", "bytes": 9963, "says": "the address holds a 9,963-byte contract, not a delegation"},
+    {"id": "sel-setsigner", "selector": "0x8508bcd923f913f58659b690898eceec8f4771fc", "fn": "setSigner(address)", "says": "setSigner's selector is present in the runtime code"},
+    {"id": "src-noship", "source": "0x8508bcd923f913f58659b690898eceec8f4771fc", "file": "src/OmniShippingWrapper/OmniShippingWrapper.sol", "line": 63, "has": "function batchPurchaseNoShipping(BatchPurchaseParams[] calldata calls, address paymentToken, address vault)", "says": "the unsigned purchase is a separate function, batchPurchaseNoShipping"},
+    {"id": "src-noship-flag", "source": "0x8508bcd923f913f58659b690898eceec8f4771fc", "file": "src/OmniShippingWrapper/OmniShippingWrapper.sol", "line": 76, "has": ".mintAggregatorWrapper(call.params, call.purchaseTypes, vault, msg.sender, false);", "says": "batchPurchaseNoShipping buys without shipping (withShipping=false)"},
+    {"id": "src-ship-flag", "source": "0x8508bcd923f913f58659b690898eceec8f4771fc", "file": "src/OmniShippingWrapper/OmniShippingWrapper.sol", "line": 116, "has": ".mintAggregatorWrapper(call.params, call.purchaseTypes, vault, msg.sender, true);", "says": "the signed shipping purchase buys with shipping (withShipping=true)"},
+    {"id": "src-redeem-internal", "source": "0x8508bcd923f913f58659b690898eceec8f4771fc", "file": "src/OmniShippingWrapper/OmniShippingWrapper.sol", "line": 266, "has": "function _redeemUnlockedItem(address contractAddress, uint256[] calldata tokens, bytes32 shippingHash) internal {", "says": "the redemption helper is internal, not an unsigned external path"},
+    {"id": "src-ship-external", "source": "0x8508bcd923f913f58659b690898eceec8f4771fc", "file": "src/OmniShippingWrapper/OmniShippingWrapper.sol", "line": 106, "has": "external payable nonReentrant", "says": "batchPurchaseShipping is external with only the reentrancy guard"},
+    {"id": "src-redeem1-external", "source": "0x8508bcd923f913f58659b690898eceec8f4771fc", "file": "src/OmniShippingWrapper/OmniShippingWrapper.sol", "line": 164, "has": "external payable nonReentrant", "says": "redeemUnlockedItemSingleContract is external with only the reentrancy guard"},
+    {"id": "src-redeem2-external", "source": "0x8508bcd923f913f58659b690898eceec8f4771fc", "file": "src/OmniShippingWrapper/OmniShippingWrapper.sol", "line": 205, "has": "external payable nonReentrant", "says": "redeemUnlockedItems is external with only the reentrancy guard"}
+  ]
+}

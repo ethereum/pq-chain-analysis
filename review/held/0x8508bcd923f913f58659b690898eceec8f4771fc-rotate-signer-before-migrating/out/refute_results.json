@@ -1,0 +1,206 @@
+[
+ {
+  "id": "signer-val",
+  "says": "the stored signer at the block is 0xee5f...dd87",
+  "status": "ok",
+  "found": "0xee5f2601fe23f7bd4a95ebdc8ee48b853a68dd87"
+ },
+ {
+  "id": "fee-val",
+  "says": "the fee receiver at the block is 0xf6df...1d98, so it is set",
+  "status": "ok",
+  "found": "0xf6df84cdc4f1a1cf98da10a96e73be1406111d98"
+ },
+ {
+  "id": "owner-val",
+  "says": "the owner at the block is 0x6884...08a9",
+  "status": "ok",
+  "found": "0x6884efd53b2650679996d3ea206d116356da08a9"
+ },
+ {
+  "id": "signer-code",
+  "says": "the stored signer account has no code at the block",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "signer-nonce",
+  "says": "the stored signer account has sent no transactions",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "owner-code",
+  "says": "the owner account has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "owner-nonce",
+  "says": "the owner account has sent transactions, so its key is live",
+  "status": "ok",
+  "found": "689"
+ },
+ {
+  "id": "eth-balance",
+  "says": "the contract holds 0 ETH at the block",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "src-signer",
+  "says": "the source initializes $signer to 0xee5F...Dd87",
+  "status": "ok",
+  "found": "src/OmniShippingWrapper/OmniShippingWrapper.sol lines 31-31: address private $signer = 0xee5F2601fe23F7bD4A95ebdc8ee48b853a68Dd87;"
+ },
+ {
+  "id": "src-fee",
+  "says": "the source initializes $omniFeeReceiver to 0xf6dF...1d98",
+  "status": "ok",
+  "found": "src/OmniShippingWrapper/OmniShippingWrapper.sol lines 34-34: address private $omniFeeReceiver = 0xf6dF84cDC4f1a1cf98da10a96E73be1406111d98;"
+ },
+ {
+  "id": "src-shipentry",
+  "says": "batchPurchaseShipping calls the shipping quote signature check",
+  "status": "ok",
+  "found": "src/OmniShippingWrapper/OmniShippingWrapper.sol lines 107-107: _checkShippingSignature(calls, shippingParamsBytes, signature);"
+ },
+ {
+  "id": "src-shipsig",
+  "says": "the shipping quote check compares the recovered address with $signer",
+  "status": "ok",
+  "found": "src/OmniShippingWrapper/OmniShippingWrapper.sol lines 285-285: if (hash.toEthSignedMessageHash().recover(signature) != $signer) {"
+ },
+ {
+  "id": "src-redeemsig",
+  "says": "redeemUnlockedItems compares the recovered address with $signer",
+  "status": "ok",
+  "found": "src/OmniShippingWrapper/OmniShippingWrapper.sol lines 218-218: if (hash.toEthSignedMessageHash().recover(signature) != $signer) {"
+ },
+ {
+  "id": "src-redeemsig1",
+  "says": "redeemUnlockedItemSingleContract compares the recovered address with $signer",
+  "status": "ok",
+  "found": "src/OmniShippingWrapper/OmniShippingWrapper.sol lines 171-171: if (hash.toEthSignedMessageHash().recover(signature) != $signer) {"
+ },
+ {
+  "id": "src-ecrec",
+  "says": "the ECDSA library recovers the signer with the ecrecover builtin",
+  "status": "ok",
+  "found": "lib/openzeppelin-contracts/contracts/utils/cryptography/ECDSA.sol lines 152-152: address signer = ecrecover(hash, v, r, s);"
+ },
+ {
+  "id": "src-ecrecerr",
+  "says": "a zero address from ecrecover returns InvalidSignature",
+  "status": "ok",
+  "found": "lib/openzeppelin-contracts/contracts/utils/cryptography/ECDSA.sol lines 154-154: return (address(0), RecoverError.InvalidSignature);"
+ },
+ {
+  "id": "src-ecrecthrow",
+  "says": "recover throws on the InvalidSignature error, so the call reverts",
+  "status": "ok",
+  "found": "lib/openzeppelin-contracts/contracts/utils/cryptography/ECDSA.sol lines 90-90: _throwError(error);"
+ },
+ {
+  "id": "src-setter",
+  "says": "setSigner is restricted to the owner",
+  "status": "ok",
+  "found": "src/OmniShippingWrapper/OmniShippingWrapper.sol lines 354-356: function setSigner(address newSigner) external onlyOwner { $signer = newSigner; }"
+ },
+ {
+  "id": "src-setterwrite",
+  "says": "setSigner replaces the stored signer",
+  "status": "ok",
+  "found": "src/OmniShippingWrapper/OmniShippingWrapper.sol lines 355-355: $signer = newSigner;"
+ },
+ {
+  "id": "src-owneronly",
+  "says": "onlyOwner requires msg.sender to equal owner()",
+  "status": "ok",
+  "found": "lib/openzeppelin-contracts/contracts/access/Ownable.sol lines 50-51: function _checkOwner() internal view virtual { require(owner() == _msgSender(), \"Ownable: caller is not the owner\");"
+ },
+ {
+  "id": "setter-owner-call",
+  "says": "an eth_call from the owner to setSigner succeeds at the block",
+  "status": "ok",
+  "found": ""
+ },
+ {
+  "id": "setter-stranger-reverts",
+  "says": "an eth_call from another account to setSigner reverts",
+  "status": "ok",
+  "found": "reverted (eth_call: {'data': '0x08c379a0000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000204f)"
+ },
+ {
+  "id": "erc1271-sel",
+  "says": "the ERC-1271 selector is absent from the runtime code",
+  "status": "ok",
+  "found": "0x1626ba7e absent"
+ },
+ {
+  "id": "erc1271-old-sel",
+  "says": "the old ERC-1271 selector is absent from the runtime code",
+  "status": "ok",
+  "found": "0x20c13b0b absent"
+ },
+ {
+  "id": "bytecode-erc1271",
+  "says": "no ERC-1271 magic value appears in the bytecode",
+  "status": "ok",
+  "found": "absent in 9,963 bytes"
+ },
+ {
+  "id": "code-contract",
+  "says": "the address holds a 9,963-byte contract, not a delegation",
+  "status": "ok",
+  "found": "contract, 9,963 bytes"
+ },
+ {
+  "id": "sel-setsigner",
+  "says": "setSigner's selector is present in the runtime code",
+  "status": "ok",
+  "found": "0x6c19e783 present"
+ },
+ {
+  "id": "src-noship",
+  "says": "the unsigned purchase is a separate function, batchPurchaseNoShipping",
+  "status": "ok",
+  "found": "src/OmniShippingWrapper/OmniShippingWrapper.sol lines 63-63: function batchPurchaseNoShipping(BatchPurchaseParams[] calldata calls, address paymentToken, address vault)"
+ },
+ {
+  "id": "src-noship-flag",
+  "says": "batchPurchaseNoShipping buys without shipping (withShipping=false)",
+  "status": "ok",
+  "found": "src/OmniShippingWrapper/OmniShippingWrapper.sol lines 76-76: .mintAggregatorWrapper(call.params, call.purchaseTypes, vault, msg.sender, false);"
+ },
+ {
+  "id": "src-ship-flag",
+  "says": "the signed shipping purchase buys with shipping (withShipping=true)",
+  "status": "ok",
+  "found": "src/OmniShippingWrapper/OmniShippingWrapper.sol lines 116-116: .mintAggregatorWrapper(call.params, call.purchaseTypes, vault, msg.sender, true);"
+ },
+ {
+  "id": "src-redeem-internal",
+  "says": "the redemption helper is internal, not an unsigned external path",
+  "status": "ok",
+  "found": "src/OmniShippingWrapper/OmniShippingWrapper.sol lines 266-266: function _redeemUnlockedItem(address contractAddress, uint256[] calldata tokens, bytes32 shippingHash) internal {"
+ },
+ {
+  "id": "src-ship-external",
+  "says": "batchPurchaseShipping is external with only the reentrancy guard",
+  "status": "ok",
+  "found": "src/OmniShippingWrapper/OmniShippingWrapper.sol lines 106-106: ) external payable nonReentrant {"
+ },
+ {
+  "id": "src-redeem1-external",
+  "says": "redeemUnlockedItemSingleContract is external with only the reentrancy guard",
+  "status": "ok",
+  "found": "src/OmniShippingWrapper/OmniShippingWrapper.sol lines 164-164: ) external payable nonReentrant {"
+ },
+ {
+  "id": "src-redeem2-external",
+  "says": "redeemUnlockedItems is external with only the reentrancy guard",
+  "status": "ok",
+  "found": "src/OmniShippingWrapper/OmniShippingWrapper.sol lines 205-205: ) external payable nonReentrant {"
+ }
+]
