@@ -1,0 +1,3 @@
+at	key	who	step	outcome	detail
+2026-12-16T06:41:36Z	signed-shortcut-lost|0x82b95810be052a291be252f70dd58922c66e2596	reader-137	add		The token proxy in use that runs the UUPS token logic 0x7dc7de0fcc4eec492774cbd217fc519590184fdc (no verified source): its EIP-1967 implementation slot reads that address at block 26,438,999.
+2026-12-16T06:41:36Z	signed-shortcut-lost|0xfadedfe89b5a530c0a7f69be442e190751a13093	reader-137	add		The NORI token proxy in use that runs the NORI implementation 0x792d9a8528a6a75cfdd0fa77cbcb8fc543a7049a: its EIP-1967 implementation slot reads that address at block 26,438,999. The implementation's permit checks ECDSA only; approve is the direct twin.
