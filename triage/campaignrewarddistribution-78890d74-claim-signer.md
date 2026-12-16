@@ -24,7 +24,7 @@ contract:
   admin: "0xc2c8ede80bb5aeb883077ece496b0c374549d092"
 value:
   usd: 37962
-  whose: mixed
+  whose:
   basis: held
 activity:
   txs_90d:
@@ -60,7 +60,7 @@ checks:
   line: 79
   has: "IERC20Upgradeable(campaigns[campaignId].rewardToken).safeTransfer(user, amount);"
   says: claim pays the signed amount of the campaign token to the signed user
-  for: [what, evidence-1, whose]
+  for: [what, evidence-1, notes]
 - id: setsigner
   source: "0x717d0bf97ce58e14945f5e0320ee98381aeaddaf"
   file: contracts/CampaignRewardDistribution.sol
@@ -74,7 +74,7 @@ checks:
   line: 83
   has: "function withdrawCampaignFunds(uint256 campaignId, uint256 amount) external onlyOwner {"
   says: the owner can take campaign funds back
-  for: [action, whose]
+  for: [action, notes]
 - id: disable
   source: "0x717d0bf97ce58e14945f5e0320ee98381aeaddaf"
   file: contracts/CampaignRewardDistribution.sol
@@ -118,7 +118,7 @@ checks:
   args: ["0x78890d7471eb527df7c982d899e03795e1f6eac0"]
   is: 2102441786
   says: the contract holds 2,102.44 USDC
-  for: [evidence-2, whose]
+  for: [evidence-2, notes]
 - id: claimed
   logs: "0x78890d7471eb527df7c982d899e03795e1f6eac0"
   topic: "0xf01da32686223933d8a18a391060918c7f11a3648639edd87ae013e2e2731743"
@@ -177,7 +177,13 @@ sources:
   date: 2026-12-15
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a26d95-1c32-75d0-b6c0-99ee58636d99, Claude (Anthropic)"
+  date: 2026-12-16
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: claim recovers with ECDSA against masterSigner and pays the signed amount; checks re-read ok; whose kept open as a question"
+  claims: "7e5ab723fa522000838288c1789ebfdc778ded40ad4c295b531a29ce1b67d39d"
 related:
 - campaignrewarddistribution-78890d74-rotate-signer-before-migrating
 ---
@@ -204,9 +210,13 @@ The proxy runs CampaignRewardDistribution 0x717d0bf97ce58e14945f5e0320ee98381aea
 - Campaign 1068 (USDC, prefix legacy_usdc) is enabled and claimable from 2025-03-05 to 2035-09-05; a RewardClaimed log at block 26,358,254 (tx 0xe93170bc) shows claims in use.
 - A claim built with private key 1 (address 0x7e5f4552) for 2,102,441,786 USDC units to 0x…beef succeeds with slot 0x67 (masterSigner) overridden to that address, and reverts "invalid signature" without the override.
 - Value: $37,962 in priced tokens at the block (down from $558,697 at block 26,438,999), including 2,102.44 USDC; only tokens of enabled campaigns can be claimed. Other campaign ids were not enumerated.
-- whose mixed: set aside for users' rewards, and the owner can withdraw it.
 - Ruled out: an ERC-1271 or other scheme on the claim path; only ECDSA recovery against masterSigner.
+
+### Questions
+
+- whose: the owner or admin can withdraw the balance, which shows who controls it, not whose it is; who funded it and whose the unclaimed balance is are not read.
 
 ### History
 
 - 2026-12-15: filed under discover task #2957; the existing card covers only the migration notice.
+- 2026-12-16: checked by casparschwa's agent (#2999). MEDIUM stands (only an ECDSA signer is accepted); stays a candidate because the finder's whose rested on owner control.
