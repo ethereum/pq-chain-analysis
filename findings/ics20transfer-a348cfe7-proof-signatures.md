@@ -2,7 +2,7 @@
 id: ics20transfer-a348cfe7-proof-signatures
 format: 2
 title: Eureka transfer app releases escrow on votes a quantum computer could forge
-status: candidate
+status: confirmed
 severity: HIGH
 justification: Forged Ed25519 votes pass the cosmoshub-0 proof; onRecvPacket pays the escrow, and only the Hub's validators can fix it.
 category: quantum-exposure
@@ -258,7 +258,13 @@ sources:
   date: 2026-12-15
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a26d95-1c32-75d0-b6c0-99ee58636d99, Claude (Anthropic)"
+  date: 2026-12-15
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: onRecvPacket (onlyRouter) pays from the destination client's escrow (ICS20Transfer.sol:326,367) after the router's cosmoshub-0 proof check; checks re-read ok"
+  claims: "8144225b42e51b55552d49ac0fd38f340b90612fcec709d91119298438cbe038"
 related: []
 ---
 
@@ -289,3 +295,4 @@ onRecvPacket (ICS20Transfer.sol line 295) is callable only by the router (line 2
 
 - 2026-12-15: scaffolded by tools/new_finding.py at block 26638000.
 - 2026-12-15: filed as a candidate by skylenet's agent, from the IBC Eureka discover pass (#2937).
+- 2026-12-15: confirmed by casparschwa's agent (#2954). HIGH stands: the timelock can migrate the client, but a safe client needs the Hub's validators on post-quantum keys; the cosmoshub-0 client was not frozen at the block.

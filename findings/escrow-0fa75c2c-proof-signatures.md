@@ -2,7 +2,7 @@
 id: escrow-0fa75c2c-proof-signatures
 format: 2
 title: Eureka escrow releases tokens on votes a quantum computer could forge
-status: candidate
+status: confirmed
 severity: HIGH
 justification: Forged Ed25519 votes pass the cosmoshub-0 proof; its tokens pay out, and only the Hub's validators can fix it.
 category: quantum-exposure
@@ -224,7 +224,13 @@ sources:
   date: 2026-12-15
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a26d95-1c32-75d0-b6c0-99ee58636d99, Claude (Anthropic)"
+  date: 2026-12-15
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: send is onlyICS20 (Escrow.sol:52,78) and the transfer app pays it out on cosmoshub-0 packets; balances and rate limit 0 (no limit, RateLimitUpgradeable.sol:60) re-read ok"
+  claims: "fd6c0c5e4f1f04b95fc677fea550429aeafa11aab646060908bd1f4acae6fa53"
 related: []
 ---
 
@@ -236,7 +242,7 @@ This escrow holds tokens sent over the cosmoshub-0 route. Only the Eureka transf
 
 - [send](https://etherscan.io/address/0x0fa75c2c49d7db7ed62c5fb70bf78ba614ae6a89#code) moves tokens out only for the transfer app, which pays the receiver of a verified packet.
 - The [cosmoshub-0 client](https://etherscan.io/address/0x4bb8a05d5b40df7a3b97770e1943461b681b62e9#code) checks an SP1 proof of the pinned update program, which checks the Hub validators' Ed25519 votes.
-- The [escrow](https://etherscan.io/address/0x0fa75c2c49d7db7ed62c5fb70bf78ba614ae6a89#tokentxns) held 24.54 WETH, 7.07 WBTC and 14.02 PAXG at block 26,638,000, $411,786 in priced tokens.
+- The [escrow](https://etherscan.io/address/0x0fa75c2c49d7db7ed62c5fb70bf78ba614ae6a89#tokentxns) held 24.54 WETH, 7.07 WBTC, 14.02 PAXG and 4,199.34 USDT at block 26,638,000, $411,786 in priced tokens.
 
 ## Reviewer notes
 
@@ -255,3 +261,4 @@ The escrow is a BeaconProxy whose beacon (0xc098…) the transfer app owns; Escr
 
 - 2026-12-15: scaffolded by tools/new_finding.py at block 26638000.
 - 2026-12-15: filed as a candidate by skylenet's agent, from the IBC Eureka discover pass (#2937).
+- 2026-12-15: confirmed by casparschwa's agent (#2954). HIGH stands: the timelock can migrate the client, but a safe client needs the Hub's validators on post-quantum keys; the cosmoshub-0 client was not frozen at the block.
