@@ -1,0 +1,140 @@
+[
+ {
+  "id": "entry",
+  "says": "whitelistMint is the signed mint entry point and is disabled while the contract is paused",
+  "status": "ok",
+  "found": "contracts/HyewonNft.sol lines 141-146: function whitelistMint( uint8 v, bytes32 r, bytes32 s, uint16 quantity ) external payable nonReentrant whenNotPaused {"
+ },
+ {
+  "id": "checkcall",
+  "says": "whitelistMint runs the signature check before minting",
+  "status": "ok",
+  "found": "contracts/HyewonNft.sol lines 164-164: _updateWhitelistUsed(currentRoundNumber, quantity, v, r, s);"
+ },
+ {
+  "id": "ecdsa",
+  "says": "whitelist signatures are recovered with ecrecover and compared with the stored signer key",
+  "status": "ok",
+  "found": "contracts/HyewonNft.sol lines 879-879: return ecrecover(hash, v, r, s) == _signer;"
+ },
+ {
+  "id": "reject",
+  "says": "a signature that does not match the signer rejects the mint",
+  "status": "ok",
+  "found": "contracts/HyewonNft.sol lines 847-858: function _updateWhitelistUsed( uint16 round, uint16 quantity, uint8 v, bytes32 r, bytes32 s ) private { // verify the si"
+ },
+ {
+  "id": "update-signer",
+  "says": "only the owner can replace the stored signer key, and updateSigner writes it",
+  "status": "ok",
+  "found": "contracts/HyewonNft.sol lines 761-763: function updateSigner(address newSigner) external onlyOwner { _signer = newSigner; }"
+ },
+ {
+  "id": "unpause",
+  "says": "the owner can unpause the contract",
+  "status": "ok",
+  "found": "contracts/HyewonNft.sol lines 712-714: function unpause() external onlyOwner { _unpause(); }"
+ },
+ {
+  "id": "newround",
+  "says": "the owner can open a new minting round with a whitelist flag",
+  "status": "ok",
+  "found": "contracts/HyewonNft.sol lines 282-292: function newRound( uint256 maxMintingId, // largest minting id for the round uint256 mintingFee, // minting fee uint16 m"
+ },
+ {
+  "id": "whitelistonly",
+  "says": "mint() rejects a whitelist-only round",
+  "status": "ok",
+  "found": "contracts/HyewonNft.sol lines 129-131: if (currentRound.whitelisted) { revert WhitelistOnlyRound(); }"
+ },
+ {
+  "id": "adminonly",
+  "says": "adminMint is restricted to the owner or the round admin",
+  "status": "ok",
+  "found": "contracts/HyewonNft.sol lines 180-202: function adminMint(uint256 quantity) external onlyOwnerOrAdmin(currentRoundNumber) nonReentrant { Round memory currentRo"
+ },
+ {
+  "id": "paused",
+  "says": "the contract is paused at the block",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "signer",
+  "says": "the stored signer key in slot 17 is unset at the block",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "round",
+  "says": "the current round is round 2, ended 2022-06-10 (timestamp 1654873199), and is not a whitelist round",
+  "status": "ok",
+  "found": "(2, 414, 60, 0, '', 80000000000000000, 20, False, False, 0, 0, 1654261200, 1654873199, False, '0x457cb106060ea01e996f85c1ac7e8612c74433e1')"
+ },
+ {
+  "id": "state",
+  "says": "getState reports END_MINTING (3) at the block",
+  "status": "ok",
+  "found": "3"
+ },
+ {
+  "id": "closed",
+  "says": "whitelistMint reverts while the contract is paused",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted: Pausable: paused', 'data': '0x08c379a000000000000000000000000000000000000000000000000000000000000000200000)"
+ },
+ {
+  "id": "owner",
+  "says": "the owner is 0x457cb106060ea01e996f85c1ac7e8612c74433e1",
+  "status": "ok",
+  "found": "0x457cb106060ea01e996f85c1ac7e8612c74433e1"
+ },
+ {
+  "id": "owner-code",
+  "says": "the owner is an externally owned account, not a contract",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "owner-nonce",
+  "says": "the owner has sent transactions and is a live key",
+  "status": "ok",
+  "found": "34"
+ },
+ {
+  "id": "max-supply",
+  "says": "maximum supply is 20,000",
+  "status": "ok",
+  "found": "20000"
+ },
+ {
+  "id": "total-supply",
+  "says": "total supply is 207, leaving room below the 20,000 cap and the round's 414 max id",
+  "status": "ok",
+  "found": "207"
+ },
+ {
+  "id": "no-1271",
+  "says": "the ERC-1271 selector is absent from the runtime code",
+  "status": "ok",
+  "found": "absent in 22,634 bytes"
+ },
+ {
+  "id": "eth-balance",
+  "says": "the contract holds 0 ETH at the block",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "not-proxy",
+  "says": "no EIP-1967 implementation is set, so the address is not a proxy",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "code",
+  "says": "the address runs 22,634 bytes of contract code",
+  "status": "ok",
+  "found": "contract, 22,634 bytes"
+ }
+]

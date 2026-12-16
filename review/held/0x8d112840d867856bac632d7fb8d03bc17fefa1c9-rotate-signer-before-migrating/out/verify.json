@@ -1,0 +1,11 @@
+{
+ "verdict": "accept",
+ "class": "",
+ "reason": "Every claim holds: whitelistMint recovers with ecrecover and compares with the stored _signer in slot 17, reverting SignatureNotMatch on mismatch; updateSigner is onlyOwner and the owner is a live codeless EOA; the contract is paused, the signer is unset and the round ended in 2022, and the owner can unpause, start a round and set a signer; no ERC-1271 path; checks all re-ran green at block 26,438,999. Dormant PQ-17 INFORMATIONAL notice.",
+ "notes": [
+  "Dormant PQ-17 INFORMATIONAL notice for the whitelist signer; the live owner can set the key first."
+ ],
+ "claims": "a751768a908599a5cd4312f60a664e135419a9d2d5a425910ea73fae00d91f02",
+ "model": "another model, from --prepare",
+ "at": "2026-12-16T13:43:56Z"
+}
