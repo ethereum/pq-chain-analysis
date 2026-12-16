@@ -1,0 +1,95 @@
+{
+ "verdict": "not-affected",
+ "disproof": {
+  "text": "0x92151948e0e024a626bfb9219763e9906d32d3aa is upgradeable implementation code whose initializers are disabled: calling init reverts and no owner, admin or address manager is set at this address, so it can never be set up here. Its ETH balance is zero at the block. Its code runs at 0xecec5421a81dec20e32494d0b47a8509dd7e90cf with that account's own state; that account needs its own row. Not used on its own, so not affected here. The code has no verified source; this is judged from its bytecode and state at the block.",
+  "checks": [
+   "code",
+   "locked",
+   "init",
+   "no-owner",
+   "no-admin",
+   "no-manager",
+   "no-eth",
+   "not-proxy",
+   "uups",
+   "copy",
+   "proxy-code",
+   "proxy-state"
+  ]
+ },
+ "questions": [],
+ "results": [
+  {
+   "id": "code",
+   "says": "the address holds 13,432 bytes of contract code",
+   "status": "ok",
+   "found": "contract, 13,432 bytes"
+  },
+  {
+   "id": "locked",
+   "says": "the initializer version in slot 0 is 255: the initializers were disabled at deployment",
+   "status": "ok",
+   "found": "0x00000000000000000000000000000000000000000000000000000000000000ff"
+  },
+  {
+   "id": "init",
+   "says": "the initializer reverts: this address can never be set up",
+   "status": "ok",
+   "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted: Initializable: contract is already initialized', 'data': '0x08c379a000000000000000000000000000000000000000)"
+  },
+  {
+   "id": "no-owner",
+   "says": "no owner is set at this address",
+   "status": "ok",
+   "found": "0x0000000000000000000000000000000000000000"
+  },
+  {
+   "id": "no-admin",
+   "says": "no admin is set at this address",
+   "status": "ok",
+   "found": "0x0000000000000000000000000000000000000000"
+  },
+  {
+   "id": "no-manager",
+   "says": "no address manager is set at this address",
+   "status": "ok",
+   "found": "0x0000000000000000000000000000000000000000"
+  },
+  {
+   "id": "no-eth",
+   "says": "the address holds no ETH at the block",
+   "status": "ok",
+   "found": "0"
+  },
+  {
+   "id": "not-proxy",
+   "says": "this address is not itself a proxy: its EIP-1967 implementation slot is empty",
+   "status": "ok",
+   "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+  },
+  {
+   "id": "uups",
+   "says": "the code has the UUPS upgradeTo function, so it is upgradeable implementation code",
+   "status": "ok",
+   "found": "0x3659cfe6 present"
+  },
+  {
+   "id": "copy",
+   "says": "the proxy 0xecec5421a81dec20e32494d0b47a8509dd7e90cf runs this code with its own state",
+   "status": "ok",
+   "found": "0x00000000000000000000000092151948e0e024a626bfb9219763e9906d32d3aa"
+  },
+  {
+   "id": "proxy-code",
+   "says": "the code at 0xecec5421a81dec20e32494d0b47a8509dd7e90cf reads the EIP-1967 implementation slot and delegates to the address it holds",
+   "status": "ok",
+   "found": "present in 170 bytes"
+  },
+  {
+   "id": "proxy-state",
+   "says": "the proxy has its own state: an owner is set through it at the block",
+   "status": "ok",
+   "found": "0x9a5cc6e3a3325cdc19fc76926cc9666c80139c09"
+  }
+ ]
+}

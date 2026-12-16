@@ -1,0 +1,69 @@
+{
+ "parts": [
+  {
+   "part": "disproof",
+   "holds": true,
+   "why": "At block 26438999 the address 0x92151948e0e024a626bfb9219763e9906d32d3aa is the uninitialized UUPS implementation behind proxy 0xecec5421a81dec20e32494d0b47a8509dd7e90cf: its OZ v4 Initializable slot 0 is 255, init reverts 'Initializable: contract is already initialized', owner, admin, addressManager and pendingOwner are zero, its own EIP-1967 slot is empty, it holds no ETH (or TAIKO), and its code's state-changing functions revert (proposeBlock PERMISSION_DENIED, enableProver/transferOwnership/upgradeTo/pause revert); the proxy has its own state (slot 0 = 1, owner/admin 0x9a5c..., addressManager 0x579f..., TAIKO balance) and is the address in use that needs its own row. The disproof says what the reads say, at the pinned block.",
+   "checks": ["code", "locked", "init-reverts", "owner-zero", "admin-zero", "manager-zero", "pending-zero", "eth-zero", "not-proxy", "uups", "proxy-impl", "proxy-code", "proxy-owner", "proxy-admin", "proxy-manager", "proxy-slot0", "proxy-taiko"]
+  }
+ ],
+ "attempts": {
+  "recoveries-seen": {
+   "result": "does-not-apply",
+   "note": "The dossier's scan is empty (this row was added in review, with no scan.window, scan.recovered or replays), and the old row records 0 transactions in 90 days and no recoveries in the two-week window (rec14 null); the implementation's ERC-1271 call also accepts no signer, so no real recovery by this address is on record.",
+   "checks": ["sig-zero", "locked"]
+  },
+  "unnamed-call": {
+   "result": "tried-holds",
+   "note": "The code does have the recovery shape and a delegate-call: selector 0x1626ba7e isValidSignature(bytes32,bytes) and the UUPS upgrade functions; but on this address the initializer is disabled (slot 0 = 255, init reverts), admin is zero, no prover is set, and isValidSignature returns 0x00000000 for a key-1 signature, so neither the recovery nor the delegate-call makes this address used or able to accept a signer.",
+   "checks": ["sel-1271", "sig-zero", "locked", "init-reverts", "uups", "upgrade-reverts"]
+  },
+  "other-contract": {
+   "result": "does-not-apply",
+   "note": "The dossier lists no dependents and the old row records 0 calls in 90 days and no recoveries; the only contract known to run this code is the proxy 0xecec5421a81dec20e32494d0b47a8509dd7e90cf, which is a copy in use with its own state and needs its own row (the proxies attempt), not another contract calling this address on its behalf.",
+   "checks": ["proxy-impl"]
+  },
+  "proxies": {
+   "result": "tried-holds",
+   "note": "The proxy 0xecec5421a81dec20e32494d0b47a8509dd7e90cf runs this code with its own state (EIP-1967 implementation slot = this address, proxy code delegates, slot 0 = 1, owner/admin 0x9a5cc6e3a3325cdc19fc76926cc9666c80139c09, addressManager 0x579f40d0be111b823962043702cabe6aaa290780, TAIKO balance), exactly as the disproof says. Under the rule that one finding describes one address in use, this implementation address is not used on its own and the proxy is the copy in use that gets its own row; the removal of this address stands.",
+   "checks": ["proxy-impl", "proxy-code", "proxy-owner", "proxy-admin", "proxy-manager", "proxy-slot0", "proxy-taiko", "locked", "owner-zero"]
+  },
+  "disproof-read": {
+   "result": "tried-holds",
+   "note": "Every read deciding the disproof was re-run at block 26438999 and gives what the author states: code is 13,432 bytes, slot 0 = 255, init reverts 'Initializable: contract is already initialized', owner/admin/addressManager/pendingOwner are zero, ETH is zero, the EIP-1967 implementation slot at this address is empty, upgradeTo is present, and the proxy's implementation slot is this address with its own owner, admin, address manager and initialized state.",
+   "checks": ["code", "locked", "init-reverts", "owner-zero", "admin-zero", "manager-zero", "pending-zero", "eth-zero", "not-proxy", "uups", "proxy-impl", "proxy-code", "proxy-owner", "proxy-admin", "proxy-manager", "proxy-slot0"]
+  },
+  "reopened": {
+   "result": "tried-holds",
+   "note": "Nothing can reopen it: OZ v4 Initializable slot 0 = 255 blocks init for good (init reverts and no reinitializer selector exists); owner, pendingOwner, admin and addressManager are all zero, so transferOwnership, acceptOwnership, enableProver, delegate, pause and unpause revert from any nonzero caller; upgradeTo/upgradeToAndCall revert 'Function must be called through delegatecall' on the implementation; no function writes owner, admin or addressManager except the disabled init.",
+   "checks": ["locked", "init-reverts", "owner-zero", "admin-zero", "manager-zero", "pending-zero", "transfer-reverts", "accept-reverts", "enable-reverts", "upgrade-reverts"]
+  }
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {"id": "code", "code": "0x92151948e0e024a626bfb9219763e9906d32d3aa", "is": "contract", "bytes": 13432, "says": "the address holds 13,432 bytes of contract code"},
+  {"id": "locked", "storage": "0x92151948e0e024a626bfb9219763e9906d32d3aa", "slot": "0x0", "is": 255, "says": "slot 0 holds 255, the disabled OZ v4 initializer version"},
+  {"id": "init-reverts", "call": "0x92151948e0e024a626bfb9219763e9906d32d3aa", "fn": "init(address,address,address)", "args": ["0x0000000000000000000000000000000000000001", "0x0000000000000000000000000000000000000002", "0x0000000000000000000000000000000000000003"], "from": "0x0000000000000000000000000000000000000001", "reverts_with": "Initializable: contract is already initialized", "says": "init reverts with the Initializable already-initialized error"},
+  {"id": "owner-zero", "call": "0x92151948e0e024a626bfb9219763e9906d32d3aa", "fn": "owner()(address)", "is": "0x0000000000000000000000000000000000000000", "says": "no owner is set at this address"},
+  {"id": "admin-zero", "call": "0x92151948e0e024a626bfb9219763e9906d32d3aa", "fn": "admin()(address)", "is": "0x0000000000000000000000000000000000000000", "says": "no admin is set at this address"},
+  {"id": "manager-zero", "call": "0x92151948e0e024a626bfb9219763e9906d32d3aa", "fn": "addressManager()(address)", "is": "0x0000000000000000000000000000000000000000", "says": "no address manager is set at this address"},
+  {"id": "pending-zero", "call": "0x92151948e0e024a626bfb9219763e9906d32d3aa", "fn": "pendingOwner()(address)", "is": "0x0000000000000000000000000000000000000000", "says": "no pending owner is set at this address"},
+  {"id": "eth-zero", "call": "0xca11bde05977b3631167028862be2a173976ca11", "fn": "getEthBalance(address)(uint256)", "args": ["0x92151948e0e024a626bfb9219763e9906d32d3aa"], "is": 0, "says": "the address holds no ETH at the block"},
+  {"id": "not-proxy", "storage": "0x92151948e0e024a626bfb9219763e9906d32d3aa", "slot": "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc", "is": "0x0000000000000000000000000000000000000000000000000000000000000000", "says": "the EIP-1967 implementation slot at this address is empty"},
+  {"id": "uups", "selector": "0x92151948e0e024a626bfb9219763e9906d32d3aa", "fn": "upgradeTo(address)", "says": "the code has the UUPS upgradeTo function"},
+  {"id": "sel-1271", "selector": "0x92151948e0e024a626bfb9219763e9906d32d3aa", "fn": "isValidSignature(bytes32,bytes)", "says": "the code has the ERC-1271 isValidSignature selector"},
+  {"id": "sig-zero", "call": "0x92151948e0e024a626bfb9219763e9906d32d3aa", "fn": "isValidSignature(bytes32,bytes)(bytes4)", "args": ["0x1111111111111111111111111111111111111111111111111111111111111111", "0xe7c93726a865578504442b1a6827f676e0ed74bdff2be3960d1e253bbcfc44626aa772b878bc912bdbb33a0014ec507c4b3896ea85aa914b74dee9b7ac3e56da1c"], "is": "0x00000000", "says": "a key-1 signature is refused at this address: no prover is set"},
+  {"id": "transfer-reverts", "call": "0x92151948e0e024a626bfb9219763e9906d32d3aa", "fn": "transferOwnership(address)", "args": ["0x7e5f4552091a69125d5dfcb7b8c2659029395bdf"], "from": "0x0000000000000000000000000000000000000001", "reverts_with": "Ownable: caller is not the owner", "says": "transferOwnership reverts because owner is zero"},
+  {"id": "accept-reverts", "call": "0x92151948e0e024a626bfb9219763e9906d32d3aa", "fn": "acceptOwnership()", "from": "0x0000000000000000000000000000000000000001", "reverts_with": "Ownable2Step: caller is not the new owner", "says": "acceptOwnership reverts because pendingOwner is zero"},
+  {"id": "enable-reverts", "call": "0x92151948e0e024a626bfb9219763e9906d32d3aa", "fn": "enableProver(address,bool)", "args": ["0x7e5f4552091a69125d5dfcb7b8c2659029395bdf", true], "from": "0x0000000000000000000000000000000000000001", "reverts": true, "says": "enableProver reverts from a non-admin because admin is zero"},
+  {"id": "upgrade-reverts", "call": "0x92151948e0e024a626bfb9219763e9906d32d3aa", "fn": "upgradeTo(address)", "args": ["0x7e5f4552091a69125d5dfcb7b8c2659029395bdf"], "from": "0x0000000000000000000000000000000000000001", "reverts_with": "Function must be called through delegatecall", "says": "upgradeTo reverts on the implementation: not called through a proxy"},
+  {"id": "proxy-impl", "storage": "0xecec5421a81dec20e32494d0b47a8509dd7e90cf", "slot": "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc", "is": "0x00000000000000000000000092151948e0e024a626bfb9219763e9906d32d3aa", "says": "the proxy 0xecec5421 runs implementation 0x92151948"},
+  {"id": "proxy-code", "bytecode": "0xecec5421a81dec20e32494d0b47a8509dd7e90cf", "has": "360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc", "says": "the proxy code reads the EIP-1967 implementation slot"},
+  {"id": "proxy-owner", "call": "0xecec5421a81dec20e32494d0b47a8509dd7e90cf", "fn": "owner()(address)", "is": "0x9a5cc6e3a3325cdc19fc76926cc9666c80139c09", "says": "the proxy has its own owner set"},
+  {"id": "proxy-admin", "call": "0xecec5421a81dec20e32494d0b47a8509dd7e90cf", "fn": "admin()(address)", "is": "0x9a5cc6e3a3325cdc19fc76926cc9666c80139c09", "says": "the proxy has its own admin set"},
+  {"id": "proxy-manager", "call": "0xecec5421a81dec20e32494d0b47a8509dd7e90cf", "fn": "addressManager()(address)", "is": "0x579f40d0be111b823962043702cabe6aaa290780", "says": "the proxy has its own address manager set"},
+  {"id": "proxy-slot0", "storage": "0xecec5421a81dec20e32494d0b47a8509dd7e90cf", "slot": "0x0", "is": 1, "says": "the proxy is initialized (initializer version 1)"},
+  {"id": "proxy-taiko", "call": "0x10dea67478c5f8c5e2d90e5e9b26dbe60c54d800", "fn": "balanceOf(address)(uint256)", "args": ["0xecec5421a81dec20e32494d0b47a8509dd7e90cf"], "is": 131236313822991782341, "says": "the proxy holds TAIKO tokens, so it is in use"}
+ ]
+}
