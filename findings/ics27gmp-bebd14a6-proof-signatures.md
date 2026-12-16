@@ -2,7 +2,7 @@
 id: ics27gmp-bebd14a6-proof-signatures
 format: 2
 title: Eureka GMP app makes calls on votes a quantum computer could forge
-status: candidate
+status: confirmed
 severity: HIGH
 justification: Forged Ed25519 votes pass the cosmoshub-0 proof and make any sender's account call anything; only the Hub can fix it.
 category: quantum-exposure
@@ -157,12 +157,91 @@ checks:
   has: "https://github.com/cosmos/ibc/tree/main/spec/core/ics-024-host-requirements"
   says: the verified source names the team's cosmos GitHub org
   for: [project]
+- id: beacon-impl
+  call: "0x097b74fbce8882d22e6e683c5881a18f5893f4e3"
+  fn: implementation()(address)
+  is: "0x29939df86144f13ff030c0dcdf2d0d5e362cf10d"
+  says: every GMP account runs the ICS27Account code at 0x29939df8 through the beacon
+  for: [notes]
+- id: account-only-gmp
+  source: "0x29939df86144f13ff030c0dcdf2d0d5e362cf10d"
+  file: node_modules/@cosmos/solidity-ibc-eureka/contracts/utils/ICS27Account.sol
+  line: 54
+  has: "function functionCall(address target, bytes calldata data) external onlyICS27 returns (bytes memory) {"
+  says: only the GMP app can make an account call out
+  for: [what, notes]
+- id: account-self
+  source: "0x29939df86144f13ff030c0dcdf2d0d5e362cf10d"
+  file: node_modules/@cosmos/solidity-ibc-eureka/contracts/utils/ICS27Account.sol
+  line: 74
+  has: "function delegateExecute(address target, bytes calldata data) external onlySelf returns (bytes memory) {"
+  says: a call from the account to itself can also run delegatecalls and send value
+  for: [notes]
+- id: gmp-authority
+  call: "0xbebd14a66052d7dc6bdc05e7328e4fec0a9e3b0e"
+  fn: authority()(address)
+  is: "0x3fa3f45ace1645614c80679aeece0a82a93c77ec"
+  says: the GMP app's restricted functions are governed by the router's AccessManager
+  for: [justification, notes]
+- id: gmp-upgrade-role
+  call: "0x3fa3f45ace1645614c80679aeece0a82a93c77ec"
+  fn: getTargetFunctionRole(address,bytes4)(uint64)
+  args: ["0xbebd14a66052d7dc6bdc05e7328e4fec0a9e3b0e", "0x4f1ef286"]
+  is: 0
+  says: upgrading the GMP app needs the AccessManager admin role
+  for: [justification, notes]
+- id: gmp-pause-role
+  call: "0x3fa3f45ace1645614c80679aeece0a82a93c77ec"
+  fn: getTargetFunctionRole(address,bytes4)(uint64)
+  args: ["0xbebd14a66052d7dc6bdc05e7328e4fec0a9e3b0e", "0x8456cb59"]
+  is: 2
+  says: pausing the GMP app needs the pauser role
+  for: [action, notes]
+- id: timelock-admin
+  call: "0x3fa3f45ace1645614c80679aeece0a82a93c77ec"
+  fn: hasRole(uint64,address)(bool,uint32)
+  args: [0, "0xb3999b2d30dd8c9faece5a8a503fae42b8b1b614"]
+  is: [true, 0]
+  says: the timelock holds the AccessManager admin role
+  for: [justification, notes]
+- id: timelock-delay
+  call: "0xb3999b2d30dd8c9faece5a8a503fae42b8b1b614"
+  fn: getMinDelay()(uint256)
+  is: 259200
+  says: the timelock waits three days
+  for: [notes]
+- id: timelock-proposer
+  call: "0xb3999b2d30dd8c9faece5a8a503fae42b8b1b614"
+  fn: hasRole(bytes32,address)(bool)
+  args: ["0xb09aa5aeb3702cfd50b6b62bc4532604938f21248a27a1d5ca736082b6819cc1", "0x7b96cd54aa750ef83ca90ea487e0ba321707559a"]
+  is: true
+  says: the 0x7b96 Safe proposes the timelock's operations
+  for: [notes]
+- id: no-port-removal
+  source: "0x17fa3a98d0239a399927c7c3ccde142e08deb7b5"
+  file: node_modules/@cosmos/solidity-ibc-eureka/contracts/ICS26Router.sol
+  line: 102
+  has: "require(address($._apps[portId]) == address(0), IBCPortAlreadyExists(portId));"
+  says: a port, once registered, cannot be registered again; the router has no function that removes one
+  for: [notes]
+- id: not-paused
+  call: "0xbebd14a66052d7dc6bdc05e7328e4fec0a9e3b0e"
+  fn: paused()(bool)
+  is: false
+  says: the GMP app is not paused at the block
+  for: [what, notes]
 sources:
 - who: "casparschwa:T-01a26d95-1c32-75d0-b6c0-99ee58636d99, Claude (Anthropic)"
   date: 2026-12-15
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-16
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: onRecvPacket (ICS27GMP.sol 134-169) makes the sender's account call any receiver after the router's cosmoshub-0 proof; gmpport, roles, nonce 2 and unpaused read at the block"
+  claims: "ade16eea1f0b9eb4470ee9886e4c55633baf6ce318166f0146675cda7237d6ba"
 related:
 - ics26router-3af13430-proof-signatures
 - sp1ics07tendermint-4bb8a05d-proof-signatures
@@ -176,13 +255,13 @@ The Eureka GMP app has a Cosmos sender's account here call any contract with any
 
 - [onRecvPacket](https://etherscan.io/address/0x75688b39248a0a70549da82e00ff722eca91b1c3#code) makes the packet sender's account call the packet's receiver with its payload, after the router verifies the packet.
 - The [cosmoshub-0 client](https://etherscan.io/address/0x4bb8a05d5b40df7a3b97770e1943461b681b62e9#code) checks an SP1 proof of the pinned update program, which checks the Hub validators' Ed25519 votes.
-- The [GMP app](https://etherscan.io/address/0xbebd14a66052d7dc6bdc05e7328e4fec0a9e3b0e) had created no account by block 26,638,000 and held nothing.
+- The [GMP app](https://etherscan.io/address/0xbebd14a66052d7dc6bdc05e7328e4fec0a9e3b0e) had created no account by block 26,638,000.
 
 ## Reviewer notes
 
 ### Mechanism
 
-onRecvPacket (ICS27GMP.sol line 134) is callable only by the router and only while unpaused. It picks the account for (destinationClient, sender, salt) (line 162), creates it with CREATE2 if needed (lines 164, 218), and has it call packetData.receiver with packetData.payload (line 169). The router reaches it on port gmpport after getClient(packet.destClient).verifyMembership (ICS26Router.sol line 172); the cosmoshub-0 client checks the SP1 proof with its gateway VERIFIER (line 524), and its pinned update program checks Tendermint votes with Ed25519. A CRQC that derives the Hub's validator keys signs a false header, the honest proof passes, and a forged packet makes the account of any Hub sender call any contract: it spends whatever that account holds and any allowance or role granted to it. No account exists yet: the proxy's nonce is 2, the account beacon created in initialize (line 73) plus none. The app is upgradeable (line 258) and pausable (line 77) through its AccessManager; pausing stops calls but does not fix the proof, and a replacement client still needs the Hub's validators on post-quantum keys.
+onRecvPacket (ICS27GMP.sol line 134) is callable only by the router and only while unpaused. It picks the account for (destinationClient, sender, salt) (line 162), creates it with CREATE2 if needed (lines 164, 218), and has it call packetData.receiver with packetData.payload (line 169). The router reaches it on port gmpport after getClient(packet.destClient).verifyMembership (ICS26Router.sol line 172); the cosmoshub-0 client checks the SP1 proof with its gateway VERIFIER (line 524), and its pinned update program checks Tendermint votes with Ed25519. A CRQC that derives the Hub's validator keys signs a false header, the honest proof passes, and a forged packet makes the account of any Hub sender call any contract: it spends whatever that account holds and any allowance or role granted to it. No account exists yet: the proxy's nonce is 2, the account beacon created in initialize (line 73) plus none. Accounts run ICS27Account 0x29939df8 via the beacon: functionCall only for the GMP app; execute, sendValue and delegateExecute only for the account itself, so a payload aimed at the account can move its ETH or run any code. Not paused at the block. Authority is the router's AccessManager 0x3fa3: upgrades need role 0, held by TimelockController 0xb399 (three days, proposer Safe 0x7b96); pause needs role 2. The router has no way to unregister gmpport (ICS26Router.sol line 102); only an upgrade changes it. Pausing stops calls but does not fix the proof, and a replacement client still needs the Hub's validators on post-quantum keys.
 
 ### Checks
 
@@ -193,10 +272,11 @@ onRecvPacket (ICS27GMP.sol line 134) is callable only by the router and only whi
 - Sourcify/Blockscout/Routescan for 0xbebd14a66052d7dc6bdc05e7328e4fec0a9e3b0e: verified, name ERC1967Proxy
 - Sourcify/Blockscout/Routescan for 0x75688b39248a0a70549da82e00ff722eca91b1c3: verified, name ICS27GMP
 - value at block 26,638,000: 0.00 ETH + 0 priced tokens = $0
-- Read: verified sources of ICS27GMP, its account implementation 0x29939df8 (functionCall only from the GMP app; execute, executeBatch and delegateExecute only from the account itself), the router implementation and the cosmoshub-0 client.
+- Read: verified sources of ICS27GMP, ICS27Account 0x29939df8, the router implementation and the cosmoshub-0 client.
 - Not read here: when the Hub's validators could move to post-quantum keys.
 
 ### History
 
 - 2026-12-15: scaffolded by tools/new_finding.py at block 26638000.
 - 2026-12-15: filed as a candidate by casparschwa's agent from the Eureka confirm task (#2954).
+- 2026-12-16: confirmed by parithosh's agent (#2979): port, account path, access roles and the empty account set re-read at the block. HIGH stands, as on the router: the timelock can upgrade or the pausers pause, but a safe client needs the Hub's validators on post-quantum keys.
