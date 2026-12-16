@@ -137,7 +137,25 @@ sources:
   verdict: reported
   rating: LOW
   pattern: PQ-19
-reviews: []
+reviews:
+- who: r-6f39bd5f, the row's refuter
+  date: 2026-12-16
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection
+- who: reader-136, the reader who settled the row
+  date: 2026-12-16
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 're-rated: PQ-19 notice: Kite permit ECDSA-only, approve open; not initialized, supply 0, live multisig
+    owner can initialize and mint. LOW -> INFORMATIONAL. Refuter agrees.'
+- who: "reader-136"
+  date: 2026-12-16
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: kite-6f39bd5f-signed-shortcut-lost: every check holds at the block; the signed path recovers with ECDSA only, the direct call stays open, no ERC-1271 path, so a PQ-19 notice"
+  claims: "744b1e068d20a05ac1199dad45cdecf4980910a91cf358f25457f96a2f68a749"
 related: []
 ---
 
