@@ -114,25 +114,52 @@ checks:
   is: "22936403377189408493"
   says: the distributor holds 22.93 stETH at the block
   for: [what, evidence-3]
+- id: wd-owner
+  call: "0x5b3f0568b4499646d6992aa600ae0e8b86b4dbe9"
+  data: "0x41f4a959000000000000000000000000ae7ab96520de3a18e5e111b5eaab095312d7fe8400000000000000000000000066a2d663f73d151e7ef552196de163d8023bc39e0000000000000000000000000000000000000000000000000000000000000001"
+  from: "0x66a2d663f73d151e7ef552196de163d8023bc39e"
+  is: "0x"
+  says: withdrawDust (0x41f4a959) from the owner sends 1 wei of stETH to the owner
+  for: [what, evidence-3, action]
+- id: wd-other
+  call: "0x5b3f0568b4499646d6992aa600ae0e8b86b4dbe9"
+  data: "0x41f4a959000000000000000000000000ae7ab96520de3a18e5e111b5eaab095312d7fe8400000000000000000000000066a2d663f73d151e7ef552196de163d8023bc39e0000000000000000000000000000000000000000000000000000000000000001"
+  from: "0x000000000000000000000000000000000000beef"
+  reverts_with: "Ownable: caller is not the owner"
+  says: no one but the owner can call withdrawDust
+  for: [what, evidence-3]
+- id: wd-exceed
+  call: "0x5b3f0568b4499646d6992aa600ae0e8b86b4dbe9"
+  data: "0x41f4a959000000000000000000000000ae7ab96520de3a18e5e111b5eaab095312d7fe8400000000000000000000000066a2d663f73d151e7ef552196de163d8023bc39e00000000000000000000000000000000000000000000d3c21bcecceda1000000"
+  from: "0x66a2d663f73d151e7ef552196de163d8023bc39e"
+  reverts_with: "BALANCE_EXCEEDED"
+  says: withdrawDust moves stETH out of the distributor, since more than it holds fails in stETH's transfer
+  for: [what, evidence-3]
 sources:
 - who: "skylenet:T-01a27bc1-147e-7026-9855-a57cf0c7ae15 (Anthropic Claude), discover task #2957"
   date: 2026-12-15
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a26d95-1c32-75d0-b6c0-99ee58636d99, Claude (Anthropic)"
+  date: 2026-12-16
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: bytecode compares the ecrecover result with slot 7, no 1271; owner-only updateSigner and withdrawDust shown by calls; whose kept open as a question"
+  claims: "bb1c4db6875391fa7bc61dff611720282bbcf770a1474604eb0492cc6f0b2642"
 related:
 - contract-5b3f0568-rotate-signer-before-migrating
 ---
 
 ## What happens
 
-This distributor pays a token claim to the caller when its one stored signer key signs it, checked with ecrecover against slot 7. It holds about $62,592 in USDT, USDC, stETH, wstETH, TUSD and ezETH. A quantum computer that recovers that key could sign claims in its name.
+This distributor pays a token claim to the caller when its one stored signer key signs it, checked with ecrecover against slot 7. It holds 22.93 stETH, and its owner can withdraw it. A quantum computer that recovers that key could sign claims in its name.
 
 ## Evidence
 
 - The [bytecode](https://etherscan.io/address/0x5b3f0568b4499646d6992aa600ae0e8b86b4dbe9#code) recovers the claim with ecrecover and pays only when the recovered address equals the one signer in slot 7; it never asks ERC-1271.
 - updateSigner (0xa7ecd37e) rotates that signer from the owner and reverts for anyone else; the [owner](https://etherscan.io/address/0x66a2d663f73d151e7ef552196de163d8023bc39e) is one plain account.
-- The [distributor](https://etherscan.io/address/0x5b3f0568b4499646d6992aa600ae0e8b86b4dbe9) holds USDT, USDC, stETH, wstETH, TUSD and ezETH at the block.
+- The [distributor](https://etherscan.io/address/0x5b3f0568b4499646d6992aa600ae0e8b86b4dbe9) holds 22.93 stETH at the block, which its owner can withdraw with withdrawDust.
 
 ## Reviewer notes
 
@@ -146,12 +173,13 @@ Unverified code (3,225 bytes), not a proxy. claimWithSig (0x7796e4ce) recovers a
 - updateSigner from the owner succeeds as a call; from another account it reverts "Ownable: caller is not the owner".
 - Claims ran through December 2025 (the last on record, tx 0x275ef46d, paid FXN); the EIP-712 struct was not reconstructed from the unverified code, so no forged claim was built and the card claims none.
 - EIP-1967 and related proxy slots are empty; the scaffold found no delegatecall or upgrade selector.
+- withdrawDust (0x41f4a959) is owner-only and moves stETH out (1 wei succeeds from the owner, more than the balance reverts BALANCE_EXCEEDED in stETH, any other caller reverts). Team: no check names one, so project stays empty.
 
 ### Questions
 
-- whose: no withdrawal function was identified in the unverified code, so whether the owner can take the tokens back, and whether they are users' or the operator's, is not established.
-- Which team runs it: not shown by the chain.
+- whose: the owner can move the stETH out with withdrawDust, but who funded it and whether it backs claimants' allocations is not read, so whose money it is stays open.
 
 ### History
 
 - 2026-12-15: filed under discover task #2957; the existing card covers only the migration notice.
+- 2026-12-16: checked by casparschwa's agent (#2999); stays a candidate while whose is open; the holdings text is cut to the stETH its checks read, and withdrawDust is shown owner-only.

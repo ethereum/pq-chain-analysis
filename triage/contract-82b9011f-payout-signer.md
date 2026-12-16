@@ -24,7 +24,7 @@ contract:
   admin: "0x48a2a023e10e921dc833c78bb1ab896b4e02df4b"
 value:
   usd: 66600
-  whose: operator
+  whose:
   basis: held
 activity:
   txs_90d:
@@ -109,14 +109,14 @@ checks:
   from: "0x48a2a023e10e921dc833c78bb1ab896b4e02df4b"
   is: "0x"
   says: the admin can withdraw the USDT without any signature
-  for: [whose, evidence-3, action]
+  for: [notes, evidence-3, action]
 - id: withdraw-other
   call: "0x82b9011fff28f04028bc66f44f981fe1dfab3cb1"
   data: "0xf3fef3a3000000000000000000000000dac17f958d2ee523a2206206994597c13d831ec70000000000000000000000000000000000000000000000000000000000000001"
   from: "0x000000000000000000000000000000000000beef"
   reverts_with: "0xe2517d3f000000000000000000000000000000000000000000000000000000000000beef0000000000000000000000000000000000000000000000000000000000000000"
   says: an account without the admin role cannot withdraw
-  for: [whose]
+  for: [notes]
 - id: paused
   call: "0x82b9011fff28f04028bc66f44f981fe1dfab3cb1"
   fn: paused()(bool)
@@ -148,7 +148,13 @@ sources:
   date: 2026-12-15
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a26d95-1c32-75d0-b6c0-99ee58636d99, Claude (Anthropic)"
+  date: 2026-12-16
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: real payout recovers SIGNER_ROLE key 0x6a7a2211; checks re-read ok; whose kept open as a question"
+  claims: "c0c580f71dbaf8b2421f21fcee0cf7f6c3cddb51a3194a1fd2840f6face7e8b2"
 related:
 - contract-82b9011f-rotate-signer-before-migrating
 ---
@@ -175,8 +181,12 @@ Unverified code (7,415 bytes), not a proxy. Selector 0x35c3c946 takes an id, rec
 - The admin's withdraw(USDT, 1) succeeds as a call; from 0x…beef it reverts AccessControlUnauthorizedAccount. grantRole is present and administered by DEFAULT_ADMIN_ROLE.
 - The current admin's grant is the RoleGranted log at block 26,147,191; an earlier admin 0x88f2d303 was granted then revoked (hasRole false at the block).
 - No forged payout was built: a separate per-recipient nonce guard (the unsigned call reverts InvalidNonce) was not reconstructed from the unverified code, so this card makes no claim that a signature can be forged; the single-ECDSA gate rests on the real-signer recovery and the EIP-8151 replay.
-- whose operator: the admin can withdraw all the USDT without any claimant's consent.
+
+### Questions
+
+- whose: the owner or admin can withdraw the balance, which shows who controls it, not whose it is; who funded it and whose the unclaimed balance is are not read.
 
 ### History
 
 - 2026-12-15: filed under discover task #2957; the existing card covers only the migration notice.
+- 2026-12-16: checked by casparschwa's agent (#2999). MEDIUM stands (only an ECDSA signer is accepted); stays a candidate because the finder's whose rested on owner control.

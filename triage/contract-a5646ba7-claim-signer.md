@@ -122,14 +122,20 @@ sources:
   date: 2026-12-16
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a26d95-1c32-75d0-b6c0-99ee58636d99, Claude (Anthropic)"
+  date: 2026-12-16
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: implementation recovers with ecrecover against slot 8, no 1271; real claim ran; proxy admin upgrade succeeds; whose kept open as a question"
+  claims: "9bde229a932414272f1e13a056ef3db46be33a9e0ec955772b3d1cb585110bc3"
 related:
 - contract-a5646ba7-rotate-signer-before-migrating
 ---
 
 ## What happens
 
-This contract pays ETH and tokens to a caller who presents a list of claims signed by one stored key, checked with ecrecover only. It holds 1.80 ETH and tokens, about $19,738. A quantum computer that recovers that key could sign claims in its name.
+This contract pays ETH and tokens to a caller who presents a list of claims signed by one stored key, checked with ecrecover only. It holds 1.80 ETH. A quantum computer that recovers that key could sign claims in its name.
 
 ## Evidence
 
@@ -148,12 +154,13 @@ Transparent proxy of unverified implementation 0x843e…f601. claim (0xce77c573)
 - Block 26,638,000: signOwner_ 0xb25c…631d (no code), the same key as at the 2023 claim; admin_ 0xb230…04f6 (no code, nonce 269); proxy admin 0xda42…161b (no code, nonce 23); isPaused_ false.
 - upgradeTo from the proxy admin and setSignOwner from admin_ succeed as calls; from 0x…beef they revert.
 - The exact digest was not rebuilt: several encodings of (chain id, caller, list) did not recover the stored key from the 2023 claim, so no forged claim was built and the card claims none.
+- Team: no check names one, so project stays empty.
+
+### Questions
+
+- whose: no selector of the unverified implementation is a known withdrawal, and only the proxy admin's upgrade could move the balance; whose money it is stays open.
 
 ### History
 
 - 2026-12-16: filed under discover task #2957; the existing card covers only the migration notice.
-
-### Questions
-
-- whose: no withdrawal function was identified in the unverified code, so whose money it is stays open.
-- Which team runs it: not shown by the chain.
+- 2026-12-16: checked by casparschwa's agent (#2999); stays a candidate while whose is open.
