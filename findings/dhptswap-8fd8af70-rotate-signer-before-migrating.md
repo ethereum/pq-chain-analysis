@@ -297,7 +297,22 @@ sources:
   rating: LOW
   pattern: PQ-17
 reviews:
-- who: "skylenet:T-01a27b38-4910-70d0-b5e6-5c055c5838f0, DeepSeek"
+- who: r-8fd8af70, the row's refuter
+  date: 2026-12-16
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection
+- who: reader-129, the reader who settled the row
+  date: 2026-12-16
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 'kept: DHPTSwap 0x8fd8af70: four oracle trade functions (DHPTSwap.sol lines 975-1172) require ECDSA.recover
+    == stored oracle; setOracle is onlyOwner; at the block the contract is uninitialized (slot 0 zero, owner and
+    oracle zero, both oracle switches off) and initialize succeeds from any caller; the code has no upgrade selector
+    and the EIP-1967 slot is zero (standalone, not a proxy; no proxy or copy on record). PQ-17 INFORMATIONAL dormant
+    notice (candidate, source); no ERC-1271 path. Refuter agreed; card check accepted.'
+- who: "reader-129"
   date: 2026-12-16
   by: ai-assisted
   verdict: confirmed

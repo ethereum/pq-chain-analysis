@@ -286,7 +286,25 @@ sources:
   rating: LOW
   pattern: PQ-17
 reviews:
-- who: "skylenet:T-01a27b38-4910-70d0-b5e6-5c055c5838f0, DeepSeek"
+- who: r-9046f564-1, the row's refuter
+  date: 2026-12-16
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection
+- who: reader-129, the reader who settled the row
+  date: 2026-12-16
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 'kept: LRDClaim 0x9046f564: exchangeLrd (LRDClaim.sol 984-1010) recovers with ecrecover (996) and requires
+    recover == params.verifier (998), a stored key the owner replaces via changeVerifier (1063-1069) and adds via
+    addVerifier (1091-1098), both onlyOwner (145); owner() at the block is 0x7f5d1e62c5fbbebf384de9cda9204e3c60761046,
+    a Gnosis Safe 1.3.0 with threshold 3 (live). PQ-17 INFORMATIONAL migration notice: the verifier key holder rotates
+    before its account takes real code; an EIP-7702 delegation still works. At the block the bank wallet holds 0
+    LRD and the contract 0 ETH, so exchanges revert at the balance check (1003); the owner can change the bank (1108),
+    so the path is dormant, not closed. No ERC-1271 selector; ecrecover forwards all gas; stored verifier 0x68d239c712b88a862168c561ee144a870f72135d
+    has no code. Refuter agreed; card check accepted. No corrections.'
+- who: "reader-129"
   date: 2026-12-16
   by: ai-assisted
   verdict: confirmed

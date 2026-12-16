@@ -205,7 +205,22 @@ sources:
   rating: LOW
   pattern: PQ-17
 reviews:
-- who: "skylenet:T-01a27b38-4910-70d0-b5e6-5c055c5838f0, DeepSeek"
+- who: r-8cc01e4f, the row's refuter
+  date: 2026-12-16
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection
+- who: reader-129, the reader who settled the row
+  date: 2026-12-16
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 'kept: FOTS 0x8cc01e4f: PresalesMint (FOTS.sol lines 51-69) runs isSenderWhitelisted (Whitelist.sol lines
+    14-24), which requires ECDSA.recover(messageDigest, sig) == whitelistSigner (line 19); setWhitelistSigner is
+    onlyOwner and the owner 0xa737af60 is a live codeless EOA (nonce 283). The stored signer 0x9c07328b has no code.
+    PQ-17 INFORMATIONAL migration notice (candidate, source): the presale window ended April 2022 (owner can reopen
+    with setPreSalesTime), public sale active; no ERC-1271 path. Refuter agreed; card check accepted.'
+- who: "reader-129"
   date: 2026-12-16
   by: ai-assisted
   verdict: confirmed

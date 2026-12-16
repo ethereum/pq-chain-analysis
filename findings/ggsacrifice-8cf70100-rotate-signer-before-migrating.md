@@ -210,7 +210,23 @@ sources:
   rating: LOW
   pattern: PQ-17
 reviews:
-- who: "skylenet:T-01a27b38-4910-70d0-b5e6-5c055c5838f0, DeepSeek"
+- who: r-8cf70100, the row's refuter
+  date: 2026-12-16
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection
+- who: reader-129, the reader who settled the row
+  date: 2026-12-16
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 'kept: GGSacrifice 0x8cf70100: sacrifice (GGSacrifice.sol lines 84-104) requires state == State.Open (line
+    85) and _verify(encoded, token, signer) (line 96), where _verify recovers with ECDSA and compares with the stored
+    signer (lines 69-75). The claim is closed at the block (state 0) and the owner 0x8a02bef0 is a live codeless
+    EOA (nonce 6) that can reopen with setOpen (lines 57-60) and replace the signer with setSigner (lines 51-53);
+    the stored signer 0xbead558c has no code. PQ-17 INFORMATIONAL migration notice (candidate, source); no ERC-1271
+    path. Refuter agreed; card check accepted.'
+- who: "reader-129"
   date: 2026-12-16
   by: ai-assisted
   verdict: confirmed

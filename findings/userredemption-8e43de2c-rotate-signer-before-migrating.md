@@ -261,7 +261,22 @@ sources:
   rating: LOW
   pattern: PQ-17
 reviews:
-- who: "skylenet:T-01a27b38-4910-70d0-b5e6-5c055c5838f0, DeepSeek"
+- who: r-8e43de2c, the row's refuter
+  date: 2026-12-16
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection
+- who: reader-129, the reader who settled the row
+  date: 2026-12-16
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 'kept: UserRedemption 0x8e43de2c: burn (UserRedemption.sol lines 58-90) requires signer == recoverSigner(_hash,
+    signature) (line 83) with ecrecover (line 163), and the runtime has no ERC-1271 selectors; changeSigner (lines
+    103-105) is onlyOwner and the owner 0x306d96a3 is a codeless EOA; the signer 0x23e37184 has no code. PQ-17 INFORMATIONAL
+    dormant notice (candidate, source): the token it transfers 0x5cb1c8ef has no code at the block, so burn reverts
+    at transferFrom; the owner can rotate the signer. Refuter agreed; card check accepted.'
+- who: "reader-129"
   date: 2026-12-16
   by: ai-assisted
   verdict: confirmed

@@ -217,7 +217,23 @@ sources:
   rating: LOW
   pattern: PQ-17
 reviews:
-- who: "skylenet:T-01a27b38-4910-70d0-b5e6-5c055c5838f0, DeepSeek"
+- who: r-8d112840, the row's refuter
+  date: 2026-12-16
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection
+- who: reader-129, the reader who settled the row
+  date: 2026-12-16
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 'kept: HyewonNft 0x8d112840: whitelistMint (HyewonNft.sol lines 141-166) calls _updateWhitelistUsed (lines
+    847-862), which calls _verifySig (lines 873-880): ecrecover(hash, v, r, s) == _signer (slot 17), reverting SignatureNotMatch
+    on mismatch; updateSigner (lines 761-763) is onlyOwner and the owner 0x457cb106 is a live codeless EOA (nonce
+    34). The contract is paused, the signer is unset and the round ended in 2022; the owner can unpause, start a
+    new round and set a signer. PQ-17 INFORMATIONAL dormant notice (candidate, source); no ERC-1271 path. Refuter
+    agreed; card check accepted.'
+- who: "reader-129"
   date: 2026-12-16
   by: ai-assisted
   verdict: confirmed
