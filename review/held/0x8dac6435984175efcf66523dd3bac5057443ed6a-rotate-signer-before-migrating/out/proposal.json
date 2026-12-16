@@ -1,0 +1,101 @@
+{
+ "verdict": "not-affected",
+ "disproof": {
+  "text": "This address is an uninitialized EtherFiNode implementation, not a node in use. Its constructor wrote the sentinel 0xdEaD into the nodes-manager slot to prevent initialization; the slot still holds 0xdEaD, version() is 0, and initialize() reverts ALREADY_INITIALIZED because it requires the slot to be zero, so it can never be set up here. Its signature function isValidSignature recovers the signer and calls eigenLayerOperatingAdmin on the manager at 0xdEaD, which has no code, so the call reverts and this address accepts no signature. The EtherFiNode beacon 0x3c55986cfee455e2533f4d29006634ecf9b7c03f adopted this implementation at block 20,395,388 and replaced it at block 20,465,369; at block 26,438,999 the beacon implements 0x73Df4a005332525fB0A0B2cf067352a9b706f233, not this address, so no proxy behind it runs this code.",
+  "checks": [
+   "constructor",
+   "manager-slot",
+   "manager-getter",
+   "version",
+   "initialize-reverts",
+   "initialize-guard",
+   "isvalid-reverts",
+   "isvalid-source",
+   "sentinel-code",
+   "beacon-adopted",
+   "beacon-replaced",
+   "beacon-now"
+  ]
+ },
+ "questions": [],
+ "results": [
+  {
+   "id": "code-is",
+   "says": "the address holds the 22,965-byte EtherFiNode implementation code",
+   "status": "ok",
+   "found": "contract, 22,965 bytes"
+  },
+  {
+   "id": "constructor",
+   "says": "the constructor writes 0xdEaD as the manager to prevent initializing the implementation",
+   "status": "ok",
+   "found": "src/EtherFiNode.sol lines 62-62: etherFiNodesManager = address(0x000000000000000000000000000000000000dEaD); // prevent initialization of the proxy implem"
+  },
+  {
+   "id": "manager-slot",
+   "says": "the nodes-manager slot still holds the constructor's 0xdEaD sentinel",
+   "status": "ok",
+   "found": "0x000000000000000000000000000000000000000000000000000000000000dead"
+  },
+  {
+   "id": "manager-getter",
+   "says": "etherFiNodesManager() returns the 0xdEaD sentinel",
+   "status": "ok",
+   "found": "0x000000000000000000000000000000000000dead"
+  },
+  {
+   "id": "version",
+   "says": "version is 0, so this address was never initialized",
+   "status": "ok",
+   "found": "0"
+  },
+  {
+   "id": "initialize-reverts",
+   "says": "initialize reverts ALREADY_INITIALIZED and cannot set this address up",
+   "status": "ok",
+   "found": "reverted (eth_call: {'message': 'execution reverted: ALREADY_INITIALIZED', 'data': '0x08c379a00000000000000000000000000000000000000000000000000000000000000020000000000000)"
+  },
+  {
+   "id": "initialize-guard",
+   "says": "initialize requires the manager slot to be zero before setting it",
+   "status": "ok",
+   "found": "src/EtherFiNode.sol lines 73-79: function initialize(address _etherFiNodesManager) external { require(DEPRECATED_phase == VALIDATOR_PHASE.NOT_INITIALIZED"
+  },
+  {
+   "id": "isvalid-reverts",
+   "says": "isValidSignature reverts at this address",
+   "status": "ok",
+   "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted', 'data': '0x'})"
+  },
+  {
+   "id": "isvalid-source",
+   "says": "isValidSignature recovers the signer and asks the manager at 0xdEaD",
+   "status": "ok",
+   "found": "src/EtherFiNode.sol lines 796-800: function isValidSignature(bytes32 _digestHash, bytes memory _signature) public view override returns (bytes4 magicValue)"
+  },
+  {
+   "id": "sentinel-code",
+   "says": "0xdEaD has no code, so the manager call returns nothing to decode",
+   "status": "ok",
+   "found": "empty, 0 bytes"
+  },
+  {
+   "id": "beacon-adopted",
+   "says": "the EtherFiNode beacon adopted this implementation at block 20,395,388",
+   "status": "ok",
+   "found": "1 logs in blocks 20,395,388 to 20,395,388, the last in block 20,395,388"
+  },
+  {
+   "id": "beacon-replaced",
+   "says": "the beacon replaced this implementation at block 20,465,369",
+   "status": "ok",
+   "found": "1 logs in blocks 20,465,369 to 20,465,369, the last in block 20,465,369"
+  },
+  {
+   "id": "beacon-now",
+   "says": "at the block the beacon implements 0x73Df4a00..., not this address",
+   "status": "ok",
+   "found": "0x73df4a005332525fb0a0b2cf067352a9b706f233"
+  }
+ ]
+}

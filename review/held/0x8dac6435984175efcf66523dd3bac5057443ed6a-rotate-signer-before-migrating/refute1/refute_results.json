@@ -1,0 +1,92 @@
+[
+ {
+  "id": "code-size",
+  "says": "the address holds the 22,965-byte EtherFiNode implementation code at block 26,438,999",
+  "status": "ok",
+  "found": "contract, 22,965 bytes"
+ },
+ {
+  "id": "constructor-sentinel",
+  "says": "the constructor sets the nodes-manager slot to 0xdEaD to prevent initializing the implementation",
+  "status": "ok",
+  "found": "src/EtherFiNode.sol lines 62-62: etherFiNodesManager = address(0x000000000000000000000000000000000000dEaD); // prevent initialization of the proxy implem"
+ },
+ {
+  "id": "manager-slot",
+  "says": "slot 0 (etherFiNodesManager) still holds the constructor's 0xdEaD sentinel at block 26,438,999",
+  "status": "ok",
+  "found": "0x000000000000000000000000000000000000000000000000000000000000dead"
+ },
+ {
+  "id": "manager-getter",
+  "says": "etherFiNodesManager() returns the 0xdEaD sentinel at block 26,438,999",
+  "status": "ok",
+  "found": "0x000000000000000000000000000000000000dead"
+ },
+ {
+  "id": "version",
+  "says": "version() is 0, so this address was never initialized",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "initialize-reverts",
+  "says": "initialize reverts ALREADY_INITIALIZED and cannot set this address up",
+  "status": "ok",
+  "found": "reverted (eth_call: {'message': 'execution reverted: ALREADY_INITIALIZED', 'data': '0x08c379a00000000000000000000000000000000000000000000000000000000000000020000000000000)"
+ },
+ {
+  "id": "initialize-guard",
+  "says": "initialize requires the manager slot to be zero before setting it",
+  "status": "ok",
+  "found": "src/EtherFiNode.sol lines 73-79: function initialize(address _etherFiNodesManager) external { require(DEPRECATED_phase == VALIDATOR_PHASE.NOT_INITIALIZED"
+ },
+ {
+  "id": "isvalid-reverts",
+  "says": "isValidSignature reverts even with a 65-byte signature, so this address accepts no signature",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted', 'data': '0x'})"
+ },
+ {
+  "id": "isvalid-source",
+  "says": "isValidSignature recovers the signer and calls the manager stored in etherFiNodesManager (slot 0 = 0xdEaD)",
+  "status": "ok",
+  "found": "src/EtherFiNode.sol lines 796-800: function isValidSignature(bytes32 _digestHash, bytes memory _signature) public view override returns (bytes4 magicValue)"
+ },
+ {
+  "id": "dead-code-empty",
+  "says": "0xdEaD has no code at block 26,438,999, so the manager call returns nothing and reverts",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "beacon-now",
+  "says": "at block 26,438,999 the EtherFiNode beacon implements 0x73Df4a..., not this address",
+  "status": "ok",
+  "found": "0x73df4a005332525fb0a0b2cf067352a9b706f233"
+ },
+ {
+  "id": "beacon-adopted",
+  "says": "the beacon adopted this implementation at block 20,395,388",
+  "status": "ok",
+  "found": "1 logs in blocks 20,395,388 to 20,395,388, the last in block 20,395,388"
+ },
+ {
+  "id": "beacon-replaced",
+  "says": "the beacon replaced this implementation with 0xb737... at block 20,465,369",
+  "status": "ok",
+  "found": "1 logs in blocks 20,465,369 to 20,465,369, the last in block 20,465,369"
+ },
+ {
+  "id": "manager-only",
+  "says": "manager-only functions require msg.sender to be etherFiNodesManager (0xdEaD at this address)",
+  "status": "ok",
+  "found": "src/EtherFiNode.sol lines 783-785: function _onlyEtherFiNodeManagerContract() internal view { require(msg.sender == etherFiNodesManager, \"INCORRECT_CALLER\""
+ },
+ {
+  "id": "migrate-version",
+  "says": "migrateVersion is restricted to the manager contract and does not write the etherFiNodesManager slot",
+  "status": "ok",
+  "found": "src/EtherFiNode.sol lines 85-86: function migrateVersion(uint256 _validatorId, IEtherFiNodesManager.ValidatorInfo memory _info) external onlyEtherFiNodeM"
+ }
+]
