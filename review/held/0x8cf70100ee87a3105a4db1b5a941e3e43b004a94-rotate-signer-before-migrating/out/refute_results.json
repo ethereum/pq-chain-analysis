@@ -1,0 +1,140 @@
+[
+ {
+  "id": "state",
+  "says": "state() is 0 (Closed) at the block",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "open-src",
+  "says": "setOpen is onlyOwner and sets state to Open",
+  "status": "ok",
+  "found": "contracts/GGSacrifice.sol lines 57-60: function setOpen() external onlyOwner { state = State.Open; emit ClaimOpen(); }"
+ },
+ {
+  "id": "setter-src",
+  "says": "setSigner is onlyOwner and replaces signer",
+  "status": "ok",
+  "found": "contracts/GGSacrifice.sol lines 51-53: function setSigner(address _signer) external onlyOwner { signer = _signer; }"
+ },
+ {
+  "id": "owner",
+  "says": "owner() is 0x8a02bef07e96b9a89cdd5870b550f158835cdfe5 at the block",
+  "status": "ok",
+  "found": "0x8a02bef07e96b9a89cdd5870b550f158835cdfe5"
+ },
+ {
+  "id": "owner-code",
+  "says": "the owner account has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "owner-nonce",
+  "says": "the owner has sent 6 transactions, so it is live",
+  "status": "ok",
+  "found": "6"
+ },
+ {
+  "id": "signer-slot",
+  "says": "storage slot 3 holds the stored signer 0xbead558c7ed28278b2113e3bfb7811029647ccaa",
+  "status": "ok",
+  "found": "0x000000000000000000000000bead558c7ed28278b2113e3bfb7811029647ccaa"
+ },
+ {
+  "id": "signer-code",
+  "says": "the stored signer account has no code at the block",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "seekers",
+  "says": "seekers() returns 0xaaf03a65cbd8f01b512cd8d530a675b3963de255, matching slot 1",
+  "status": "ok",
+  "found": "0xaaf03a65cbd8f01b512cd8d530a675b3963de255"
+ },
+ {
+  "id": "dead",
+  "says": "deadAddress() returns 0x000000000000000000000000000000000000dEaD, matching slot 2",
+  "status": "ok",
+  "found": "0x000000000000000000000000000000000000dead"
+ },
+ {
+  "id": "seekers-name",
+  "says": "the seekers NFT contract is named Seekers",
+  "status": "ok",
+  "found": "Seekers"
+ },
+ {
+  "id": "verify-src",
+  "says": "_verify recovers the ECDSA signature and compares it with account",
+  "status": "ok",
+  "found": "contracts/GGSacrifice.sol lines 69-75: function _verify( bytes memory message, bytes calldata signature, address account ) internal pure returns (bool) { retur"
+ },
+ {
+  "id": "uses-signer",
+  "says": "sacrifice requires the signature to recover to the stored signer",
+  "status": "ok",
+  "found": "contracts/GGSacrifice.sol lines 96-96: require(_verify(encoded, token, signer), \"invalid token\");"
+ },
+ {
+  "id": "open-require",
+  "says": "sacrifice only runs while state is Open",
+  "status": "ok",
+  "found": "contracts/GGSacrifice.sol lines 85-85: require(state == State.Open, \"sacrifice not open\");"
+ },
+ {
+  "id": "burn-src",
+  "says": "sacrifice transfers the caller's Seekers tokens to deadAddress",
+  "status": "ok",
+  "found": "contracts/GGSacrifice.sol lines 101-101: seekers.safeTransferFrom(msg.sender, deadAddress, tokenIds[i]);"
+ },
+ {
+  "id": "empty-src",
+  "says": "an empty ecrecover result is treated as InvalidSignature",
+  "status": "ok",
+  "found": "@openzeppelin/contracts/utils/cryptography/ECDSA.sol lines 171-174: address signer = ecrecover(hash, v, r, s); if (signer == address(0)) { return (address(0), RecoverError.InvalidSignature"
+ },
+ {
+  "id": "revert-src",
+  "says": "InvalidSignature reverts with ECDSA: invalid signature",
+  "status": "ok",
+  "found": "@openzeppelin/contracts/utils/cryptography/ECDSA.sol lines 27-27: revert(\"ECDSA: invalid signature\");"
+ },
+ {
+  "id": "no-1271",
+  "says": "ERC-1271 isValidSignature selector is absent from the runtime code",
+  "status": "ok",
+  "found": "absent in 7,298 bytes"
+ },
+ {
+  "id": "no-1271-legacy",
+  "says": "legacy ERC-1271 selector is absent from the runtime code",
+  "status": "ok",
+  "found": "absent in 7,298 bytes"
+ },
+ {
+  "id": "code-contract",
+  "says": "the address holds 7,298 bytes of contract code",
+  "status": "ok",
+  "found": "contract, 7,298 bytes"
+ },
+ {
+  "id": "sel-setsigner",
+  "says": "the setSigner selector is present in the runtime code",
+  "status": "ok",
+  "found": "0x6c19e783 present"
+ },
+ {
+  "id": "sel-sacrifice",
+  "says": "the sacrifice selector is present in the runtime code",
+  "status": "ok",
+  "found": "0x7029f537 present"
+ },
+ {
+  "id": "eth-bal",
+  "says": "the address holds 0 wei at the block",
+  "status": "ok",
+  "found": "0"
+ }
+]
