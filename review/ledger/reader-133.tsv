@@ -245,3 +245,51 @@ at	key	who	step	outcome	detail
 2026-12-16T07:23:24Z	signed-shortcut-lost|0x07b71e8c22bfab36a58695aecc05df184991bcbb	reader-133	file	re-rated	findings/mytoken-07b71e8c-signed-shortcut-lost.md
 2026-12-16T07:26:55Z	signed-shortcut-lost|0x07e91188ce8625bfe25cb4eba8ca6a69d56b8ef7	a-07e91188	author	not-affected	not-affected
 2026-12-16T07:28:12Z	signed-shortcut-lost|0xaca978300e5ff251904a75af4d1ca6e07dde2be5	reader-133	add		Clone in use running bToken implementation 0x07e91188ce8625bfe25cb4eba8ca6a69d56b8ef7 (EIP-1167 minimal proxy, underlying USDC, totalSupply 15000000); other clones 0x6f3f068922827b2c855e749842e92735f2e57fec (USDT, totalSupply 8000000) and 0xb65b61f482d98a3308b62b459cf1f0eb43aa5e0f (totalSupply 0); implementation row 0x07e91188 removed as not in use
+2026-12-16T07:32:23Z	signed-shortcut-lost|0x07e91188ce8625bfe25cb4eba8ca6a69d56b8ef7	r-07e91188	refuter	agree	
+2026-12-16T07:38:02Z	signed-shortcut-lost|0x07e91188ce8625bfe25cb4eba8ca6a69d56b8ef7	r-07e91188-2	refuter	agree	
+2026-12-16T07:39:11Z	signed-shortcut-lost|0x07e91188ce8625bfe25cb4eba8ca6a69d56b8ef7	reader-133	reader	removed	Both refuters agreed: 0x07e91188 is the bToken implementation with initializers disabled for good (slot 0 0xff), owner/TOKEN zero, totalSupply 0, no ETH; code runs at three EIP-1167 clones, and clone 0xaca978300e5ff251904a75af4d1ca6e07dde2be5 (USDC, supply 15000000) is added as its own row (others 0x6f3f068922827b2c855e749842e92735f2e57fec USDT 8000000 and 0xb65b61f482d98a3308b62b459cf1f0eb43aa5e0f 0)
+2026-12-16T07:42:37Z	signed-shortcut-lost|0x081e363a1383a112e20b4b16d362e96d2b725fda	a-081e363a	author	finding	confirmed INFORMATIONAL PQ-19 as curvetwocryptooptimized-081e363a-signed-shortcut-lost
+2026-12-16T07:44:17Z	signed-shortcut-lost|0x080653d09792d926968136448b63bbd06a24436f	a-080653d0	author	finding	confirmed INFORMATIONAL PQ-19 as usdt-080653d0-signed-shortcut-lost
+2026-12-16T07:49:39Z	signed-shortcut-lost|0x6254207772239f6c820fc6072dd433ac4e6023a4	reader-133	take		
+2026-12-16T07:49:39Z	signed-shortcut-lost|0x72fb19743ff48dc600cf3511e94e2e378f5a32ca	reader-133	take		
+2026-12-16T07:49:39Z	signed-shortcut-lost|0xaca978300e5ff251904a75af4d1ca6e07dde2be5	reader-133	take		
+2026-12-16T07:51:16Z	signed-shortcut-lost|0x081e363a1383a112e20b4b16d362e96d2b725fda	r-081e363a	refuter	agree	
+2026-12-16T07:51:32Z	signed-shortcut-lost|0x081e363a1383a112e20b4b16d362e96d2b725fda	reader-133	reader	re-rated	Refuter agreed; PQ-19 card: CurveTwocryptoOptimized pool LP permit asserts ecrecover == _owner with no ERC-1271, direct approve stays open; pool empty at block (totalSupply 0, balances 0) and permissionless add_liquidity reopens it; project curve from source
+2026-12-16T07:55:23Z	signed-shortcut-lost|0x080653d09792d926968136448b63bbd06a24436f	r-080653d0	refuter	agree	
+2026-12-16T07:55:38Z	signed-shortcut-lost|0x080653d09792d926968136448b63bbd06a24436f	reader-133	reader	re-rated	Refuter agreed; PQ-19 card: USDT-named 20lab token permit uses ECDSA.recover against holder with no ERC-1271, direct approve stays open; supply 50,000,000,000 with owner (no code) holding 49,999,485,000; not a proxy
+2026-12-16T08:00:15Z	signed-shortcut-lost|0x72fb19743ff48dc600cf3511e94e2e378f5a32ca	a-72fb1974	author	finding	candidate INFORMATIONAL PQ-19 as contract-72fb1974-signed-shortcut-lost
+2026-12-16T08:02:34Z	signed-shortcut-lost|0x6254207772239f6c820fc6072dd433ac4e6023a4	a-62542077	author	finding	confirmed INFORMATIONAL PQ-19 as ttswap-token-proxy-62542077-signed-shortcut-lost
+2026-12-16T08:05:11Z	signed-shortcut-lost|0xdf298644967f7b046c178ae37a3ec9d1614ffdc2	reader-133	take		
+2026-12-16T08:05:12Z	signed-shortcut-lost|0x6a0a0f1e1992dc338b752869c2959c803f6f669c	reader-133	take		
+2026-12-16T08:12:27Z	signed-shortcut-lost|0x72fb19743ff48dc600cf3511e94e2e378f5a32ca	r-72fb1974	refuter	agree	
+2026-12-16T08:12:43Z	signed-shortcut-lost|0xdf298644967f7b046c178ae37a3ec9d1614ffdc2	a-df298644	author	finding	confirmed INFORMATIONAL PQ-19 as mba-df298644-signed-shortcut-lost
+2026-12-16T08:12:46Z	signed-shortcut-lost|0x72fb19743ff48dc600cf3511e94e2e378f5a32ca	reader-133	reader	re-rated	Refuter agreed; PQ-19 candidate card (bytecode evidence, implementation 0x0598317f unverified): Baby AI proxy permit and delegateBySig recover with ECDSA only, no ERC-1271, direct approve and delegate stay open; owner can upgrade; live at block with supply 1e30 and paused false
+2026-12-16T08:12:47Z	signed-shortcut-lost|0x6254207772239f6c820fc6072dd433ac4e6023a4	r-62542077	refuter	agree	
+2026-12-16T08:13:18Z	signed-shortcut-lost|0x6254207772239f6c820fc6072dd433ac4e6023a4	reader-133	reader	re-rated	Refuter agreed; PQ-19 card: TTSwap_Token proxy (slot 6 names implementation 0x079e9a33) permit uses ECDSA against holder with no ERC-1271, direct approve stays open; permitShare admin can call addShare directly; supply 30480959507090501
+2026-12-16T08:18:51Z	signed-shortcut-lost|0x0831b4ccf7331b08c61af4ce92ccd6cd16efa652	a-0831b4cc	author	not-affected	not-affected
+2026-12-16T08:19:58Z	signed-shortcut-lost|0xc00f32cb0f9e74e5534880e7c2d7661669b97c9f	reader-133	add		Proxy in use running KarakGovernanceToken implementation 0x0831b4ccf7331b08c61af4ce92ccd6cd16efa652 (EIP-1967 slot names it; Karak GDP Token, totalSupply 10 billion); implementation row 0x0831b4cc removed as not in use
+2026-12-16T08:20:13Z	signed-shortcut-lost|0xdf298644967f7b046c178ae37a3ec9d1614ffdc2	r-df298644	refuter	agree	
+2026-12-16T08:21:17Z	signed-shortcut-lost|0xdf298644967f7b046c178ae37a3ec9d1614ffdc2	reader-133	reader	re-rated	Refuter agreed; PQ-19 card: MBA proxy (EIP-1967 slot names implementation 0x050b1749) permit recovers with ECDSA and compares to holder with no ERC-1271, direct approve stays open; proxy in use with MBA supply
+2026-12-16T08:22:37Z	signed-shortcut-lost|0x6a0a0f1e1992dc338b752869c2959c803f6f669c	a-6a0a0f1e	author	finding	confirmed INFORMATIONAL PQ-19 as koansdaologicv1-6a0a0f1e-signed-shortcut-lost
+2026-12-16T08:25:43Z	signed-shortcut-lost|0x0831b4ccf7331b08c61af4ce92ccd6cd16efa652	r-0831b4cc	refuter	agree	
+2026-12-16T08:28:04Z	signed-shortcut-lost|0x6a0a0f1e1992dc338b752869c2959c803f6f669c	r-6a0a0f1e	refuter	agree	
+2026-12-16T08:28:30Z	signed-shortcut-lost|0x6a0a0f1e1992dc338b752869c2959c803f6f669c	reader-133	reader	re-rated	Refuter agreed; PQ-19 card: Koans DAO proxy (unverified; slot 2 names verified KoansDAOLogicV1 0x0533281f) castVoteBySig recovers voter with ECDSA and no ERC-1271, direct castVote stays open; voting dormant at block (proposals canceled/executed) but threshold 0 and vetoer Safe can propose
+2026-12-16T08:30:39Z	signed-shortcut-lost|0x08403c04fd7163e59a71dd237a4ea33d8a9f821b	a-08403c04	author	finding	confirmed INFORMATIONAL PQ-19 as orbitalgovernor-08403c04-signed-shortcut-lost
+2026-12-16T08:32:53Z	signed-shortcut-lost|0x0831b4ccf7331b08c61af4ce92ccd6cd16efa652	r-0831b4cc-2	refuter	agree	
+2026-12-16T08:33:37Z	signed-shortcut-lost|0x0831b4ccf7331b08c61af4ce92ccd6cd16efa652	reader-133	reader	removed	Both refuters agreed: 0x0831b4cc is the KarakGovernanceToken UUPS implementation with initializers permanently disabled (Initializable slot 2^64-1, initialize reverts), totalSupply 0, empty name, no ETH; its live code runs at proxy 0xc00f32cb0f9e74e5534880e7c2d7661669b97c9f (Karak GDP Token, supply 10 billion), added as its own row
+2026-12-16T08:33:43Z	signed-shortcut-lost|0x0885b67f75c209673000d9b332a0424d65451bd9	a-0885b67f	author	finding	confirmed INFORMATIONAL PQ-19 as maizeusdt-0885b67f-signed-shortcut-lost
+2026-12-16T08:43:03Z	signed-shortcut-lost|0x08957c298c1232e7fcf383f974dd92e7d9f6496e	a-08957c29	author	not-affected	not-affected
+2026-12-16T08:44:10Z	signed-shortcut-lost|0x08403c04fd7163e59a71dd237a4ea33d8a9f821b	r-08403c04	refuter	agree	
+2026-12-16T08:45:06Z	signed-shortcut-lost|0x0885b67f75c209673000d9b332a0424d65451bd9	r-0885b67f	refuter	agree	
+2026-12-16T08:45:07Z	signed-shortcut-lost|0x08403c04fd7163e59a71dd237a4ea33d8a9f821b	reader-133	reader	re-rated	Refuter agreed; PQ-19 card: OrbitalGovernor castVoteBySig/castVoteWithReasonAndParamsBySig recover voter with ECDSA and revert on zero, direct castVote stays open; dormant at block (timelock has no code) but voting open with token supply 1e27
+2026-12-16T08:45:31Z	signed-shortcut-lost|0x0885b67f75c209673000d9b332a0424d65451bd9	reader-133	reader	re-rated	Refuter agreed; PQ-19 card: maizeUSDT permit uses ecrecover against holder with no ERC-1271, direct approve stays open; initialized with supply 1e24, trading flag/pair do not gate permit or approve; ecrecover forwards all gas
+2026-12-16T08:46:17Z	signed-shortcut-lost|0x07e91188ce8625bfe25cb4eba8ca6a69d56b8ef7	reader-133	file	removed	findings/btoken-07e91188-signed-shortcut-lost.md
+2026-12-16T08:46:17Z	signed-shortcut-lost|0x080653d09792d926968136448b63bbd06a24436f	reader-133	file	re-rated	findings/usdt-080653d0-signed-shortcut-lost.md
+2026-12-16T08:46:17Z	signed-shortcut-lost|0x081e363a1383a112e20b4b16d362e96d2b725fda	reader-133	file	re-rated	findings/curvetwocryptooptimized-081e363a-signed-shortcut-lost.md
+2026-12-16T08:46:17Z	signed-shortcut-lost|0x0831b4ccf7331b08c61af4ce92ccd6cd16efa652	reader-133	file	removed	findings/karakgovernancetoken-0831b4cc-signed-shortcut-lost.md
+2026-12-16T08:46:17Z	signed-shortcut-lost|0x08403c04fd7163e59a71dd237a4ea33d8a9f821b	reader-133	file	re-rated	findings/orbitalgovernor-08403c04-signed-shortcut-lost.md
+2026-12-16T08:46:17Z	signed-shortcut-lost|0x0885b67f75c209673000d9b332a0424d65451bd9	reader-133	file	re-rated	findings/maizeusdt-0885b67f-signed-shortcut-lost.md
+2026-12-16T08:46:17Z	signed-shortcut-lost|0x6254207772239f6c820fc6072dd433ac4e6023a4	reader-133	file	re-rated	findings/ttswap-token-proxy-62542077-signed-shortcut-lost.md
+2026-12-16T08:46:17Z	signed-shortcut-lost|0x6a0a0f1e1992dc338b752869c2959c803f6f669c	reader-133	file	re-rated	findings/koansdaologicv1-6a0a0f1e-signed-shortcut-lost.md
+2026-12-16T08:46:17Z	signed-shortcut-lost|0x72fb19743ff48dc600cf3511e94e2e378f5a32ca	reader-133	file	re-rated	findings/contract-72fb1974-signed-shortcut-lost.md
+2026-12-16T08:46:17Z	signed-shortcut-lost|0xdf298644967f7b046c178ae37a3ec9d1614ffdc2	reader-133	file	re-rated	findings/mba-df298644-signed-shortcut-lost.md
