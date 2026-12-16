@@ -1,0 +1,58 @@
+{
+ "cold_read": {
+  "what_is_wrong": "Mints need an EIP-712 signature from a key holding the authorizer role, recovered with ECDSA; if that key's account takes real code its signatures no longer recover and signed mints stop.",
+  "how_bad": "INFORMATIONAL notice: nothing breaks unless the authorizer key holder moves its own account to code; the sale is closed today but can be reopened.",
+  "whose_money": "None held ($0); at stake is only the sale's liveness (buyers' ability to mint, the creators' proceeds).",
+  "what_can_the_team_do": "The admin grants the authorizer role to a new key and revokes the old one before the old key's account takes code."
+ },
+ "parts": [
+  {"part": "what-1", "holds": true, "why": "MetaPopitPublicSaleMinter.sol line 115: mint requires isAuthorized over (quantity, value, sender); NftMintingStation.sol lines 89-97 recover with ECDSA.tryRecover and require hasRole(AUTHORIZER_ROLE, recovered); 0x243e2aa7 holds the role", "checks": ["mintreq", "isauth", "ecr", "authkey"]},
+  {"part": "what-2", "holds": true, "why": "OZ ECDSA line 173 uses the ecrecover precompile and returns an error on address(0); there is no ERC-1271 or code-size branch, so a key with real code fails while a 7702 delegation still recovers. The key has no code today", "checks": ["ecr", "isauth", "no-1271", "authcode"]},
+  {"part": "what-3", "holds": true, "why": "endTimestamp 1650981600 (2022-04-26) and a mint reverts 'Mint too late'; status is still CLAIM, 5509 tokens remain, the minter can still mint on the collection, and setMintDates (onlyOwnerOrOperator) resets the window; admin and operator hold their roles", "checks": ["end", "late", "status", "supply", "canmint", "dates", "admin", "operator"]},
+  {"part": "evidence-1", "holds": true, "why": "NftMintingStation.sol lines 91-92", "checks": ["isauth"]},
+  {"part": "evidence-2", "holds": true, "why": "getRoleAdmin(AUTHORIZER_ROLE) is DEFAULT_ADMIN_ROLE and 0x92deb1a2 holds it; grantRole/revokeRole are onlyRole(getRoleAdmin(role)); the admin is an EOA with 80 transactions", "checks": ["roleadmin", "admin", "adminnonce"]},
+  {"part": "title", "holds": true, "why": "The authorizer key is stored in a role and must be replaced before its account takes code", "checks": ["isauth", "roleadmin"]},
+  {"part": "justification", "holds": true, "why": "Under EIP-8151 alone an EOA authorizer still recovers; the live admin can rotate the role", "checks": ["authcode", "admin", "adminnonce"]},
+  {"part": "severity", "holds": true, "why": "Breaks only if the key holder migrates; no fixed gas on the recovery (Solidity ecrecover builtin forwards all gas): INFORMATIONAL notice", "checks": ["ecr"]},
+  {"part": "pattern", "holds": true, "why": "PQ-17: a trusted signer key its holder (here the admin) must rotate before migrating", "checks": ["roleadmin"]},
+  {"part": "action", "holds": true, "why": "grantRole/revokeRole by the default admin replace the authorizer; the key is the team's backend signer (line 99)", "checks": ["roleadmin", "admin"]},
+  {"part": "whose", "holds": true, "why": "The card states no owner of funds; the address holds $0", "checks": ["bal"]}
+ ],
+ "attempts": {
+  "erc1271": {"result": "tried-holds", "note": "No isValidSignature selector in the runtime code; isAuthorized only calls ECDSA.tryRecover and hasRole", "checks": ["no-1271", "isauth"]},
+  "unused-implementation": {"result": "does-not-apply", "note": "Not a proxy implementation: it was initialized (status CLAIM, supply synced) and is the collection's minter itself"},
+  "key-state": {"result": "tried-holds", "note": "0x243e2aa7 holds AUTHORIZER_ROLE and has no code; it is the address the code checks. Other authorizers cannot be enumerated (AccessControl not enumerable), and the card speaks of 'a key', which stays true", "checks": ["authkey", "authcode"]},
+  "setter": {"result": "tried-holds", "note": "The authorizer role's admin is DEFAULT_ADMIN_ROLE, held by a live EOA (80 txs, no code)", "checks": ["roleadmin", "admin", "adminnonce"]},
+  "path-closed": {"result": "tried-holds", "note": "Window ended but setMintDates (owner/operator) reopens it; status is CLAIM, 5509 tokens available, and the collection still accepts mints from this minter (eth_call of collection.mint from the minter succeeds)", "checks": ["late", "dates", "status", "supply", "canmint", "admin"]},
+  "direct-path": {"result": "tried-holds", "note": "mintFree/mintReserve skip the signature but are onlyOwnerOrOperator and capped at MAX_FREE; buyers have no unsigned path", "checks": ["freeonly"]},
+  "rechecked-later": {"result": "does-not-apply", "note": "The signature is checked once in the buyer's own mint transaction; nothing held by another party is checked later on chain"},
+  "taken-back": {"result": "does-not-apply", "note": "Not a rated PQ-15 finding; it is a notice"},
+  "wrong-code": {"result": "tried-holds", "note": "The verified source checked is of this address and the reads are through it", "checks": ["isauth", "end"]},
+  "value-whose": {"result": "tried-holds", "note": "The address holds 0 ETH; no copies", "checks": ["bal"]},
+  "children": {"result": "does-not-apply", "note": "The signature check is in this contract; the collection only mints"},
+  "gas": {"result": "does-not-apply", "note": "Not a gas finding; the ecrecover builtin forwards all gas"},
+  "breaks-by-itself": {"result": "tried-holds", "note": "The authorizer is an EOA with no code, so recovery still works under EIP-8151 with nobody migrating; no fixed gas stipend for the precompile", "checks": ["authcode", "ecr"]}
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {"id": "mintreq", "source": "0xe7510c211e829f4182220f508a4ece1b0433df3d", "file": "contracts/MetaPopitPublicSaleMinter.sol", "line": 115, "has": "require(isAuthorized(_hashMintPayload(_quantity, value, _msgSender()), _signature)", "says": "mint requires an authorizer signature"},
+  {"id": "isauth", "source": "0xe7510c211e829f4182220f508a4ece1b0433df3d", "file": "contracts/libraries/NftMintingStation.sol", "lines": [89, 97], "has": "hasRole(AUTHORIZER_ROLE, recovered)", "says": "isAuthorized recovers with tryRecover and checks only the authorizer role"},
+  {"id": "ecr", "source": "0xe7510c211e829f4182220f508a4ece1b0433df3d", "file": "@openzeppelin/contracts/utils/cryptography/ECDSA.sol", "lines": [173, 176], "has": "address signer = ecrecover(hash, v, r, s);", "says": "tryRecover uses the ecrecover precompile and fails on address(0)"},
+  {"id": "no-1271", "bytecode": "0xe7510c211e829f4182220f508a4ece1b0433df3d", "has": "1626ba7e", "absent": true, "says": "no ERC-1271 call in the code"},
+  {"id": "authkey", "call": "0xe7510c211e829f4182220f508a4ece1b0433df3d", "fn": "hasRole(bytes32,address)(bool)", "args": ["0x14dd327f3834be9d0f7cf44f6cf11c96ded83bd68d1a1b3926d35739e7bb88d0", "0x243e2aa7ceaedb7cd6f0713aa543cd1ec969759f"], "is": true, "says": "0x243e2aa7 is an authorizer"},
+  {"id": "authcode", "code": "0x243e2aa7ceaedb7cd6f0713aa543cd1ec969759f", "is": "empty", "says": "the authorizer has no code"},
+  {"id": "roleadmin", "call": "0xe7510c211e829f4182220f508a4ece1b0433df3d", "fn": "getRoleAdmin(bytes32)(bytes32)", "args": ["0x14dd327f3834be9d0f7cf44f6cf11c96ded83bd68d1a1b3926d35739e7bb88d0"], "is": "0x0000000000000000000000000000000000000000000000000000000000000000", "says": "the default admin administers the authorizer role"},
+  {"id": "admin", "call": "0xe7510c211e829f4182220f508a4ece1b0433df3d", "fn": "hasRole(bytes32,address)(bool)", "args": ["0x0000000000000000000000000000000000000000000000000000000000000000", "0x92deb1a25a2e43867600c5db449562e68161e71d"], "is": true, "says": "0x92deb1a2 is the default admin"},
+  {"id": "adminnonce", "nonce": "0x92deb1a25a2e43867600c5db449562e68161e71d", "min": 80, "says": "the admin is a live sender"},
+  {"id": "operator", "call": "0xe7510c211e829f4182220f508a4ece1b0433df3d", "fn": "hasRole(bytes32,address)(bool)", "args": ["0x97667070c54ef182b0f5858b034beac1b6f3089aa2d3188bb1e8929f4fa9b929", "0x0ac3f5a5ba53c5160760ce9a93a98fe1a4951c79"], "is": true, "says": "0x0ac3f5a5 is an operator"},
+  {"id": "end", "call": "0xe7510c211e829f4182220f508a4ece1b0433df3d", "fn": "endTimestamp()(uint256)", "is": 1650981600, "says": "the sale ended 2022-04-26"},
+  {"id": "late", "call": "0xe7510c211e829f4182220f508a4ece1b0433df3d", "fn": "mint(uint256,uint8,bytes)", "args": [1, 0, "0x"], "from": "0x000000000000000000000000000000000000dEaD", "reverts_with": "Mint too late", "says": "a mint now reverts on the window"},
+  {"id": "status", "call": "0xe7510c211e829f4182220f508a4ece1b0433df3d", "fn": "currentStatus()(uint8)", "is": 2, "says": "status is still CLAIM"},
+  {"id": "supply", "call": "0xe7510c211e829f4182220f508a4ece1b0433df3d", "fn": "availableSupply()(uint256)", "is": 5509, "says": "5509 tokens remain to mint"},
+  {"id": "canmint", "call": "0xd9a0139d78fcb906b5a39a9e289a7ae846f29798", "data": "0x40c10f19000000000000000000000000000000000000000000000000000000000000dead0000000000000000000000000000000000000000000000000000000000000bb8", "from": "0xe7510c211e829f4182220f508a4ece1b0433df3d", "is": "0x", "says": "the collection still lets this minter mint an unminted token"},
+  {"id": "dates", "source": "0xe7510c211e829f4182220f508a4ece1b0433df3d", "file": "contracts/MetaPopitPublicSaleMinter.sol", "lines": [204, 217], "has": "external onlyOwnerOrOperator", "says": "setMintDates, for owner or operator, resets the window"},
+  {"id": "freeonly", "source": "0xe7510c211e829f4182220f508a4ece1b0433df3d", "file": "contracts/MetaPopitPublicSaleMinter.sol", "lines": [125, 130], "has": "require(freeTokens + _quantity <= MAX_FREE", "says": "the unsigned mint is owner/operator only and capped"},
+  {"id": "bal", "call": "0xcA11bde05977b3631167028862bE2a173976CA11", "fn": "getEthBalance(address)(uint256)", "args": ["0xe7510c211e829f4182220f508a4ece1b0433df3d"], "is": 0, "says": "the address holds no ETH"}
+ ]
+}

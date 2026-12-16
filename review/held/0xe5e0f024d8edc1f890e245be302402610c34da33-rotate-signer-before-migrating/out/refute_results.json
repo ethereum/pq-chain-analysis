@@ -1,0 +1,68 @@
+[
+ {
+  "id": "recover",
+  "says": "the swap signer is recovered and must equal the stored session key",
+  "status": "ok",
+  "found": "src/PolicyExecutor.sol lines 374-375: address signer = digest.recover(signature); require(signer == session.sessionKey, \"Invalid signature\");"
+ },
+ {
+  "id": "oz-ecrecover",
+  "says": "the library calls the ecrecover builtin with no fixed gas and treats a zero result as invalid",
+  "status": "ok",
+  "found": "lib/openzeppelin-contracts/contracts/utils/cryptography/ECDSA.sol lines 190-192: address signer = ecrecover(hash, v, r, s); if (signer == address(0)) { return (address(0), RecoverError.InvalidSignature"
+ },
+ {
+  "id": "pull",
+  "says": "tokens are pulled from the session's user",
+  "status": "ok",
+  "found": "src/PolicyExecutor.sol lines 400-400: IERC20(tokenIn).safeTransferFrom(session.user, address(this), amountIn);"
+ },
+ {
+  "id": "revoke-user",
+  "says": "only the session's user revokes it",
+  "status": "ok",
+  "found": "src/PolicyExecutor.sol lines 330-334: function revokeSession(bytes32 sessionId) external { Session storage session = sessions[sessionId]; require(session.user"
+ },
+ {
+  "id": "create",
+  "says": "createSession stores the caller as user with a key it chooses",
+  "status": "ok",
+  "found": "src/PolicyExecutor.sol lines 311-313: sessions[sessionId] = Session({ user: msg.sender, sessionKey: sessionKey,"
+ },
+ {
+  "id": "no-1271",
+  "says": "the ERC-1271 selector is not in the code",
+  "status": "ok",
+  "found": "absent in 15,216 bytes"
+ },
+ {
+  "id": "keeper-live",
+  "says": "a keeper is authorized at the block",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "paused",
+  "says": "the contract is not paused",
+  "status": "ok",
+  "found": "False"
+ },
+ {
+  "id": "owner-live",
+  "says": "the owner is an EOA that has sent transactions",
+  "status": "ok",
+  "found": "110"
+ },
+ {
+  "id": "key-eoa",
+  "says": "a session key used on chain has no code at the block",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "eth-zero",
+  "says": "the contract holds no ETH",
+  "status": "ok",
+  "found": "0"
+ }
+]

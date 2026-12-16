@@ -1,0 +1,50 @@
+{
+ "cold_read": {
+  "what_is_wrong": "Keeper swaps need an ECDSA signature from the session key a user chose; if that key's account takes real code, its swaps stop (a 7702 delegation still works).",
+  "how_bad": "INFORMATIONAL notice: nothing breaks unless a session key's account moves to real code; then only that session's automated swaps stop.",
+  "whose_money": "The users' tokens, pulled from their wallets per swap; the contract itself holds $0, so nothing is locked here.",
+  "what_can_the_team_do": "The user revokes the session and creates a new one with another key before the key's account takes code; the card addresses this to the team, though it is the user who acts."
+ },
+ "parts": [
+  {"part": "what-1", "holds": true, "why": "PolicyExecutor.sol 408-420 executeSwap is onlyKeeper/notPaused and calls _validateAndPrepare, which checks maxSpendPerToken/daily limit (383-391), recovers with ECDSA (374-375) and pulls from session.user (400); createSession stores the caller-chosen key (311-313). A keeper is authorized at the block.", "checks": ["recover", "keeper-live", "pull"]},
+  {"part": "what-2", "holds": true, "why": "digest.recover is OZ ECDSA.recover: ecrecover at ECDSA.sol 190, a zero result reverts via _throwError (277); no ERC-1271 or code branch exists, so an account with code fails and a 7702 delegation still recovers.", "checks": ["recover", "oz-ecrecover", "no-1271"]},
+  {"part": "evidence-1", "holds": true, "why": "Lines 374-375 recover the signer and require it equals session.sessionKey.", "checks": ["recover"]},
+  {"part": "evidence-2", "holds": true, "why": "revokeSession 330-336 lets session.user deactivate; createSession 296-328 opens a new session with any non-zero key chosen by msg.sender.", "checks": ["revoke-user", "create"]},
+  {"part": "title", "holds": true, "why": "Automated (keeper) swaps are the only signed path and they stop for a session key whose account has real code.", "checks": ["recover"]},
+  {"part": "justification", "holds": true, "why": "It breaks only on a key holder's migration (a notice); the user alone can revoke and create a new session with another key, no owner needed.", "checks": ["revoke-user", "create"]},
+  {"part": "severity", "holds": true, "why": "Nothing breaks with nobody migrating (gas not fixed: recover uses all gas, keeper sets the tx limit); the consequence needs the key's account to take code, so INFORMATIONAL per AGENTS.md.", "checks": ["oz-ecrecover"]},
+  {"part": "pattern", "holds": true, "why": "A stored key (session.sessionKey) replaceable by its user via a new session: PQ-17 rotate-signer-before-migrating fits; no signature is held by a third party and rechecked later.", "checks": ["recover", "create"]},
+  {"part": "action", "holds": true, "why": "Revoke then create with a new key is possible for the session's user (revokeSession requires session.user == msg.sender). It is the user, not the team, who acts, but the step is correct.", "checks": ["revoke-user", "create"]},
+  {"part": "whose", "holds": true, "why": "The contract holds 0 ETH and no priced tokens at the block; tokens are pulled from users per swap and returned on failure.", "checks": ["eth-zero", "pull"]}
+ ],
+ "attempts": {
+  "erc1271": {"result": "tried-holds", "note": "No isValidSignature in the source, and the ERC-1271 selector 1626ba7e is absent from the runtime code; only OZ ECDSA.recover is used.", "checks": ["no-1271"]},
+  "unused-implementation": {"result": "does-not-apply", "note": "Not a proxy implementation: EIP-1967 slots empty, used directly; SessionCreated and SwapExecuted logs emitted by this address in blocks 24441691-24447691."},
+  "key-state": {"result": "tried-holds", "note": "Session keys are stored per session and are what the code checks; a sampled key 0x3c51...283c has no code at the block, so it still recovers today.", "checks": ["key-eoa", "recover"]},
+  "setter": {"result": "tried-holds", "note": "revokeSession is callable by session.user; createSession by anyone, storing the chosen key; neither depends on the owner.", "checks": ["revoke-user", "create"]},
+  "path-closed": {"result": "tried-holds", "note": "Existing sessions are expired at the block, but the path is open: not paused, a keeper (0xd675...3471) is authorized, and any user can create a new session; owner is a live EOA.", "checks": ["paused", "keeper-live", "owner-live"]},
+  "direct-path": {"result": "tried-holds", "note": "No unsigned swap path: executeSwap/executeMultiHopSwap/executeSwapToETH all go through _validateAndPrepare; users can of course swap directly elsewhere, which the card does not deny.", "checks": ["recover"]},
+  "rechecked-later": {"result": "does-not-apply", "note": "A swap signature is consumed immediately by the keeper in one transaction with a nonce; no other party holds a signature checked later on chain."},
+  "taken-back": {"result": "does-not-apply", "note": "This is a notice (PQ-17), not a rated PQ-15 signature finding."},
+  "wrong-code": {"result": "tried-holds", "note": "Verified source PolicyExecutor.sol is the code at this address; the checked lines match the verified source of this address.", "checks": ["recover"]},
+  "value-whose": {"result": "tried-holds", "note": "Holds 0 ETH (Multicall3 getEthBalance) and $0 priced tokens per facts; no copies.", "checks": ["eth-zero"]},
+  "children": {"result": "does-not-apply", "note": "The contract deploys nothing; routers it calls do not check the session signature, which is verified here."},
+  "gas": {"result": "does-not-apply", "note": "Not a gas finding; ecrecover is called by Solidity with all remaining gas."},
+  "breaks-by-itself": {"result": "tried-holds", "note": "Recovery uses the builtin ecrecover with all gas (no fixed stipend), so 6,100 gas only raises cost the keeper pays; nothing fails without a key holder migrating.", "checks": ["oz-ecrecover"]}
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {"id": "recover", "source": "0xe5e0f024d8edc1f890e245be302402610c34da33", "file": "src/PolicyExecutor.sol", "lines": [374, 375], "has": "require(signer == session.sessionKey, \"Invalid signature\");", "says": "the swap signer is recovered and must equal the stored session key"},
+  {"id": "oz-ecrecover", "source": "0xe5e0f024d8edc1f890e245be302402610c34da33", "file": "lib/openzeppelin-contracts/contracts/utils/cryptography/ECDSA.sol", "lines": [190, 192], "has": "address signer = ecrecover(hash, v, r, s);", "says": "the library calls the ecrecover builtin with no fixed gas and treats a zero result as invalid"},
+  {"id": "pull", "source": "0xe5e0f024d8edc1f890e245be302402610c34da33", "file": "src/PolicyExecutor.sol", "line": 400, "has": "safeTransferFrom(session.user, address(this), amountIn);", "says": "tokens are pulled from the session's user"},
+  {"id": "revoke-user", "source": "0xe5e0f024d8edc1f890e245be302402610c34da33", "file": "src/PolicyExecutor.sol", "lines": [330, 334], "has": "require(session.user == msg.sender, \"Not session owner\");", "says": "only the session's user revokes it"},
+  {"id": "create", "source": "0xe5e0f024d8edc1f890e245be302402610c34da33", "file": "src/PolicyExecutor.sol", "lines": [311, 313], "has": "user: msg.sender,", "says": "createSession stores the caller as user with a key it chooses"},
+  {"id": "no-1271", "bytecode": "0xe5e0f024d8edc1f890e245be302402610c34da33", "has": "1626ba7e", "absent": true, "says": "the ERC-1271 selector is not in the code"},
+  {"id": "keeper-live", "call": "0xe5e0f024d8edc1f890e245be302402610c34da33", "fn": "authorizedKeepers(address)(bool)", "args": ["0xd675bc363f7f4a027d695e6c7f11802ee6ce3471"], "is": true, "says": "a keeper is authorized at the block"},
+  {"id": "paused", "call": "0xe5e0f024d8edc1f890e245be302402610c34da33", "fn": "paused()(bool)", "is": false, "says": "the contract is not paused"},
+  {"id": "owner-live", "nonce": "0x12080fe82af1e3c62d9127775571cabdc0d3ab50", "min": 100, "says": "the owner is an EOA that has sent transactions"},
+  {"id": "key-eoa", "code": "0x3c51a2c6b534a88526df7139a69361eb542a283c", "is": "empty", "says": "a session key used on chain has no code at the block"},
+  {"id": "eth-zero", "call": "0xcA11bde05977b3631167028862bE2a173976CA11", "fn": "getEthBalance(address)(uint256)", "args": ["0xe5e0f024d8edc1f890e245be302402610c34da33"], "is": 0, "says": "the contract holds no ETH"}
+ ]
+}
