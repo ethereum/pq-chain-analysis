@@ -1,0 +1,146 @@
+[
+ {
+  "id": "ecdsa",
+  "says": "the KYC payload signature is recovered with ECDSA and must equal the stored signer key",
+  "status": "ok",
+  "found": "KYCCrowdsale.sol lines 967-967: require(ecrecover(hash, v, r, s) == signerAddress);"
+ },
+ {
+  "id": "whitelist",
+  "says": "callers on the early whitelist take a branch that skips the signature check",
+  "status": "ok",
+  "found": "KYCCrowdsale.sol lines 953-958: if(earlyParticipantWhitelist[msg.sender]) { // Deployment provided early participant list is for deployment and diagnost"
+ },
+ {
+  "id": "signer",
+  "says": "the signer key stored at the block is 0x8f0b56f2bee0c22d2568ef949cbc6bc1594c6278",
+  "status": "ok",
+  "found": "0x8f0b56f2bee0c22d2568ef949cbc6bc1594c6278"
+ },
+ {
+  "id": "signer-eoa",
+  "says": "the signer address holds no code at the block",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "setter",
+  "says": "setSignerAddress replaces the signer key and only the owner can call it",
+  "status": "ok",
+  "found": "KYCCrowdsale.sol lines 992-995: function setSignerAddress(address _signerAddress) onlyOwner { signerAddress = _signerAddress; SignerChanged(signerAddres"
+ },
+ {
+  "id": "owner",
+  "says": "the owner that can call setSignerAddress and setEndsAt is 0x7bb187351421c3affda57c7a5132e304f73167c8",
+  "status": "ok",
+  "found": "0x7bb187351421c3affda57c7a5132e304f73167c8"
+ },
+ {
+  "id": "owner-code",
+  "says": "the owner is a contract, not an externally owned account",
+  "status": "ok",
+  "found": "contract, 5,172 bytes"
+ },
+ {
+  "id": "owner-owners",
+  "says": "the owner multisig has five owners",
+  "status": "ok",
+  "found": "('0x9cc9c3de8e710781983a65b90b7efeaad2d3d7d8', '0x61c16e0ad46a7c961ee725ae976bbe04c69bec3f', '0xb8bbfc31775c9e98b3df103cab33e380acf89625', '0x975c2e096a4d6c88e29cc2822d0033c6d30d7b88', '0x9ed612e11eff"
+ },
+ {
+  "id": "owner-required",
+  "says": "the owner multisig needs three confirmations to execute a call",
+  "status": "ok",
+  "found": "3"
+ },
+ {
+  "id": "owner-submit",
+  "says": "the owner contract has submitTransaction, so it can call other contracts",
+  "status": "ok",
+  "found": "0xc6427474 present"
+ },
+ {
+  "id": "rotate-call",
+  "says": "a call from the owner to setSignerAddress succeeds at the block",
+  "status": "ok",
+  "found": "0x"
+ },
+ {
+  "id": "ends-at",
+  "says": "the sale's end time is 1530378000, 30 June 2018",
+  "status": "ok",
+  "found": "1530378000"
+ },
+ {
+  "id": "state",
+  "says": "getState() returns 4 (Success) at the block",
+  "status": "ok",
+  "found": "4"
+ },
+ {
+  "id": "goal",
+  "says": "the funding goal is reached at the block",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "buy-state",
+  "says": "buyTokens throws unless the state is PreFunding or Funding",
+  "status": "ok",
+  "found": "KYCCrowdsale.sol lines 414-425: if(getState() == State.PreFunding) { // Are we whitelisted for early deposit if(!earlyParticipantWhitelist[receiver]) { "
+ },
+ {
+  "id": "reopen",
+  "says": "setEndsAt lets the owner set a future end time",
+  "status": "ok",
+  "found": "KYCCrowdsale.sol lines 541-553: function setEndsAt(uint time) onlyOwner { if(now > time) { throw; // Don't change past } if(startsAt > time) { throw; //"
+ },
+ {
+  "id": "reopen-call",
+  "says": "a call from the owner to setEndsAt(2000000000) succeeds at the block",
+  "status": "ok",
+  "found": "0x"
+ },
+ {
+  "id": "reopen-state",
+  "says": "with endsAt overridden to a future time, getState() returns 3 (Funding)",
+  "status": "ok",
+  "found": "3"
+ },
+ {
+  "id": "tokens-left",
+  "says": "unsold tokens left: the owner's allowance to the crowdsale is 57805376451019493009 base units",
+  "status": "ok",
+  "found": "57805376451019493009"
+ },
+ {
+  "id": "full",
+  "says": "the sale is not full, so extending the end time makes the state Funding",
+  "status": "ok",
+  "found": "False"
+ },
+ {
+  "id": "finalized",
+  "says": "the sale has not been finalized",
+  "status": "ok",
+  "found": "False"
+ },
+ {
+  "id": "token-addr",
+  "says": "the token sold is 0x97aeb5066e1a590e868b511457beb6fe99d329f5",
+  "status": "ok",
+  "found": "0x97aeb5066e1a590e868b511457beb6fe99d329f5"
+ },
+ {
+  "id": "token-name",
+  "says": "the token's name is Atonomi",
+  "status": "ok",
+  "found": "Atonomi"
+ },
+ {
+  "id": "gas",
+  "says": "the call forwards GAS minus 0x646e, not a fixed gas amount",
+  "status": "ok",
+  "found": "present in 8,646 bytes"
+ }
+]

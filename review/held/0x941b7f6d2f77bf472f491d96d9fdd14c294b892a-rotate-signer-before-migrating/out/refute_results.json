@@ -1,0 +1,242 @@
+[
+ {
+  "id": "contract-code",
+  "says": "the address holds the 8,646-byte KYCCrowdsale runtime code",
+  "status": "ok",
+  "found": "contract, 8,646 bytes"
+ },
+ {
+  "id": "name-source",
+  "says": "the verified source names the contract KYCCrowdsale",
+  "status": "ok",
+  "found": "KYCCrowdsale.sol lines 926-926: contract KYCCrowdsale is AllocatedCrowdsaleMixin, KYCPayloadDeserializer {"
+ },
+ {
+  "id": "signer",
+  "says": "signerAddress is 0x8f0b56f2bee0c22d2568ef949cbc6bc1594c6278",
+  "status": "ok",
+  "found": "0x8f0b56f2bee0c22d2568ef949cbc6bc1594c6278"
+ },
+ {
+  "id": "signer-slot",
+  "says": "storage slot 21 holds the signer address the require reads",
+  "status": "ok",
+  "found": "0x0000000000000000000000008f0b56f2bee0c22d2568ef949cbc6bc1594c6278"
+ },
+ {
+  "id": "signer-eoa",
+  "says": "the signer account has no code at the block",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "owner",
+  "says": "owner() is the 0x7bb187... multisig",
+  "status": "ok",
+  "found": "0x7bb187351421c3affda57c7a5132e304f73167c8"
+ },
+ {
+  "id": "owner-code",
+  "says": "the owner is a 5,172-byte contract",
+  "status": "ok",
+  "found": "contract, 5,172 bytes"
+ },
+ {
+  "id": "owner-owners",
+  "says": "the owner multisig lists five owners",
+  "status": "ok",
+  "found": "('0x9cc9c3de8e710781983a65b90b7efeaad2d3d7d8', '0x61c16e0ad46a7c961ee725ae976bbe04c69bec3f', '0xb8bbfc31775c9e98b3df103cab33e380acf89625', '0x975c2e096a4d6c88e29cc2822d0033c6d30d7b88', '0x9ed612e11eff"
+ },
+ {
+  "id": "owner-required",
+  "says": "the owner multisig requires three confirmations",
+  "status": "ok",
+  "found": "3"
+ },
+ {
+  "id": "owner-submit",
+  "says": "the owner multisig has submitTransaction",
+  "status": "ok",
+  "found": "0xc6427474 present"
+ },
+ {
+  "id": "owner-txcount",
+  "says": "the owner multisig has recorded 91 transactions",
+  "status": "ok",
+  "found": "91"
+ },
+ {
+  "id": "ecdsa-source",
+  "says": "the KYC path requires ecrecover to equal signerAddress",
+  "status": "ok",
+  "found": "KYCCrowdsale.sol lines 967-967: require(ecrecover(hash, v, r, s) == signerAddress);"
+ },
+ {
+  "id": "whitelist-source",
+  "says": "whitelisted callers take the branch that skips the signature",
+  "status": "ok",
+  "found": "KYCCrowdsale.sol lines 953-958: if(earlyParticipantWhitelist[msg.sender]) { // Deployment provided early participant list is for deployment and diagnost"
+ },
+ {
+  "id": "set-signer-source",
+  "says": "setSignerAddress is owner-only and sets signerAddress",
+  "status": "ok",
+  "found": "KYCCrowdsale.sol lines 992-995: function setSignerAddress(address _signerAddress) onlyOwner { signerAddress = _signerAddress; SignerChanged(signerAddres"
+ },
+ {
+  "id": "rotate-call",
+  "says": "an owner call to setSignerAddress succeeds at the block",
+  "status": "ok",
+  "found": "0x"
+ },
+ {
+  "id": "no-1271",
+  "says": "the ERC-1271 isValidSignature selector is absent from the code",
+  "status": "ok",
+  "found": "absent in 8,646 bytes"
+ },
+ {
+  "id": "buy-selector",
+  "says": "the runtime code has the buyWithKYCData entry point",
+  "status": "ok",
+  "found": "0xd7c7159c present"
+ },
+ {
+  "id": "setter-selector",
+  "says": "the runtime code has setSignerAddress",
+  "status": "ok",
+  "found": "0x046dc166 present"
+ },
+ {
+  "id": "endsat-selector",
+  "says": "the runtime code has setEndsAt",
+  "status": "ok",
+  "found": "0x6e50eb3f present"
+ },
+ {
+  "id": "internal-buy",
+  "says": "buyTokens is internal",
+  "status": "ok",
+  "found": "KYCCrowdsale.sol lines 411-411: function buyTokens(address receiver, uint128 customerId, uint256 tokenAmount) stopInEmergency internal returns(uint toke"
+ },
+ {
+  "id": "internal-invest",
+  "says": "investInternal is internal",
+  "status": "ok",
+  "found": "KYCCrowdsale.sol lines 474-474: function investInternal(address receiver, uint128 customerId) stopInEmergency internal returns(uint tokensBought) {"
+ },
+ {
+  "id": "fallback",
+  "says": "the fallback rejects plain ETH sends",
+  "status": "ok",
+  "found": "KYCCrowdsale.sol lines 395-397: function() payable { throw; }"
+ },
+ {
+  "id": "ends-at",
+  "says": "endsAt is 1530378000, 30 June 2018",
+  "status": "ok",
+  "found": "1530378000"
+ },
+ {
+  "id": "state",
+  "says": "getState returns 4 (Success) at the block",
+  "status": "ok",
+  "found": "4"
+ },
+ {
+  "id": "goal",
+  "says": "the minimum funding goal is reached",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "full",
+  "says": "the sale is not full",
+  "status": "ok",
+  "found": "False"
+ },
+ {
+  "id": "finalized",
+  "says": "the sale is not finalized",
+  "status": "ok",
+  "found": "False"
+ },
+ {
+  "id": "halted",
+  "says": "the emergency halt is not active",
+  "status": "ok",
+  "found": "False"
+ },
+ {
+  "id": "tokens-left",
+  "says": "57.8 tokens remain allocated to the sale",
+  "status": "ok",
+  "found": "57805376451019493009"
+ },
+ {
+  "id": "buy-state-source",
+  "says": "buyTokens throws outside PreFunding and Funding",
+  "status": "ok",
+  "found": "KYCCrowdsale.sol lines 414-425: if(getState() == State.PreFunding) { // Are we whitelisted for early deposit if(!earlyParticipantWhitelist[receiver]) { "
+ },
+ {
+  "id": "reopen-source",
+  "says": "setEndsAt is owner-only and writes endsAt",
+  "status": "ok",
+  "found": "KYCCrowdsale.sol lines 541-553: function setEndsAt(uint time) onlyOwner { if(now > time) { throw; // Don't change past } if(startsAt > time) { throw; //"
+ },
+ {
+  "id": "reopen-call",
+  "says": "an owner call to setEndsAt(2000000000) succeeds",
+  "status": "ok",
+  "found": "0x"
+ },
+ {
+  "id": "reopen-state",
+  "says": "with endsAt set to 2000000000 getState returns 3 (Funding)",
+  "status": "ok",
+  "found": "3"
+ },
+ {
+  "id": "getstate-source",
+  "says": "getState returns Funding while before endsAt and not full",
+  "status": "ok",
+  "found": "KYCCrowdsale.sol lines 643-643: else if (block.timestamp <= endsAt && !isCrowdsaleFull()) return State.Funding;"
+ },
+ {
+  "id": "eth-balance",
+  "says": "the address holds 0 wei",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "token-balance",
+  "says": "the address holds 0 Atonomi tokens",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "token-addr",
+  "says": "the token sold is 0x97aeb506...",
+  "status": "ok",
+  "found": "0x97aeb5066e1a590e868b511457beb6fe99d329f5"
+ },
+ {
+  "id": "token-name",
+  "says": "the token's name is Atonomi",
+  "status": "ok",
+  "found": "Atonomi"
+ },
+ {
+  "id": "investor-count",
+  "says": "the crowdsale recorded 14,373 investors",
+  "status": "ok",
+  "found": "14373"
+ },
+ {
+  "id": "gas-forward",
+  "says": "calls forward GAS minus 0x646e, not a fixed gas amount",
+  "status": "ok",
+  "found": "present in 8,646 bytes"
+ }
+]
