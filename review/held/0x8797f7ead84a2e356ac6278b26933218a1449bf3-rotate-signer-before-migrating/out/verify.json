@@ -1,0 +1,11 @@
+{
+ "verdict": "accept",
+ "class": "",
+ "reason": "Every claim holds: the three main signers are set only in the constructor (isSignerMapping written nowhere else, no proxy or upgrade), verifyMultiSig recovers the second signer with ECDSA and requires another main signer, and OpenZeppelin ECDSA reverts when ecrecover returns zero; all checks re-ran green at block 26,438,999. Correctly moved to wallets-fixed-signers (PQ-17).",
+ "notes": [
+  "Root issue moved from rotate-signer-before-migrating to wallets-fixed-signers: the signers are fixed in the constructor with no setter or upgrade."
+ ],
+ "claims": "243baa54f4deccb6eb505210a48b61396bd5f028ea3fac5971e71c9477267fba",
+ "model": "another model, from --prepare",
+ "at": "2026-12-16T07:35:06Z"
+}

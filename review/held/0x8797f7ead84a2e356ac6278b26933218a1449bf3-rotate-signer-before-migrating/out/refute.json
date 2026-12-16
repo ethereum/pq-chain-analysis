@@ -1,0 +1,583 @@
+{
+ "cold_read": {
+  "what_is_wrong": "Hotwallet is a three-signer multisig whose three main signers are fixed in the constructor and cannot be replaced; if all three signer accounts take real code, ecrecover returns nothing and the multisig withdrawal and sub-signer admin functions stop.",
+  "how_bad": "INFORMATIONAL migration notice: nothing breaks until all three key holders move their own accounts to real code; the wallet holds no funds at the block and had no transactions in 90 days.",
+  "whose_money": "No money is at stake at the block: the wallet holds $0 in ETH and priced tokens, and any future deposits would belong to whoever sends them.",
+  "what_can_the_team_do": "Have the main signers move any funds to a new deployment whose signers can be replaced before the last main signer account takes real code; this contract has no function to replace them."
+ },
+ "parts": [
+  {
+   "part": "what-1",
+   "holds": true,
+   "why": "Hotwallet.sol lines 110-113 (onlyMainSigner) and 329-353 (verifyMultiSig): sendMultiSig (256-275), sendMultiSigToken (288-310), addSubWalletSigner (187-200) and removeSubWalletSigner (217-229) each require msg.sender in isSignerMapping and a signature recovered by ECDSA.recover to a different main signer; ALLOWED_SIGNERS_COUNT() returns 3.",
+   "checks": [
+    "only-main",
+    "recover",
+    "ismain",
+    "different",
+    "count",
+    "send-eth",
+    "send-token",
+    "admin-add",
+    "admin-remove"
+   ]
+  },
+  {
+   "part": "what-2",
+   "holds": true,
+   "why": "Hotwallet.sol line 54 declares isSignerMapping private and the only write in the whole file is line 82 inside the constructor loop (lines 70-83); no function writes it, there is no delegatecall, and the EIP-1967 implementation slot is zero. All three signers are set at the block.",
+   "checks": [
+    "decl",
+    "ctor",
+    "is-view",
+    "s1-is",
+    "s2-is",
+    "s3-is",
+    "impl-slot-zero"
+   ]
+  },
+  {
+   "part": "what-3",
+   "holds": true,
+   "why": "verifyMultiSig recovers through OpenZeppelin ECDSA (ECDSA.sol line 148 calls ecrecover, lines 149-151 turn an empty result into InvalidSignature, line 173 reverts ECDSAInvalidSignature); if all three main signers have real code, no signature can recover to a main signer, so isSignerMapping fails or recover reverts and the four calls stop. No ERC-1271 selector or code-size branch exists.",
+   "checks": [
+    "recover",
+    "oz-ecrecover",
+    "oz-empty",
+    "oz-revert",
+    "ismain",
+    "no-1271",
+    "no-1271-legacy",
+    "s1-code",
+    "s2-code",
+    "s3-code"
+   ]
+  },
+  {
+   "part": "evidence-1",
+   "holds": true,
+   "why": "Hotwallet.sol line 54 and lines 70-83: the private main signer mapping is written only in the constructor for the three allowedSigners; reading all 355 lines shows no other write.",
+   "checks": [
+    "decl",
+    "ctor"
+   ]
+  },
+  {
+   "part": "evidence-2",
+   "holds": true,
+   "why": "Hotwallet.sol lines 344-351 recover with ECDSA and require isSignerMapping[recoveredAddress] and recoveredAddress != msg.sender; ECDSA.sol lines 148-151, 91-95 and 173 show recover reverts with ECDSAInvalidSignature when ecrecover returns no address.",
+   "checks": [
+    "recover",
+    "ecdsa-lib",
+    "ismain",
+    "different",
+    "oz-ecrecover",
+    "oz-empty",
+    "oz-revert"
+   ]
+  },
+  {
+   "part": "evidence-3",
+   "holds": true,
+   "why": "verifyMultiSig is called at Hotwallet.sol line 198 in addSubWalletSigner, line 227 in removeSubWalletSigner, line 270 in sendMultiSig and line 303 in sendMultiSigToken, each before the transfer or the mapping write in its function.",
+   "checks": [
+    "send-eth",
+    "send-token",
+    "admin-add",
+    "admin-remove"
+   ]
+  },
+  {
+   "part": "title",
+   "holds": true,
+   "why": "The three-signer multisig's withdrawals are sendMultiSig (the only ETH exit) and sendMultiSigToken (the only token exit to an arbitrary address); both go through verifyMultiSig, which reverts once all three main signer accounts have real code, so withdrawals stop.",
+   "checks": [
+    "send-eth",
+    "send-token",
+    "oz-revert",
+    "userwallet-flush"
+   ]
+  },
+  {
+   "part": "justification",
+   "holds": true,
+   "why": "Only a key holder moving its own account to real code causes the break, and all three main signers must do so for the calls to stop; the main signer mapping is written only in the constructor, so no function replaces a signer. That fits the migration-notice rubric's INFORMATIONAL rating.",
+   "checks": [
+    "decl",
+    "ctor",
+    "count",
+    "s1-is",
+    "s2-is",
+    "s3-is"
+   ]
+  },
+  {
+   "part": "severity",
+   "holds": true,
+   "why": "INFORMATIONAL matches the migration-notice rule: the consequence needs the key holders to move their own accounts to code. The wallet holds no ETH or priced tokens at the block and no third party relies on a stored signature, so no rated exposure applies.",
+   "checks": [
+    "eth-zero",
+    "safe-mode",
+    "no-1271"
+   ]
+  },
+  {
+   "part": "pattern",
+   "holds": true,
+   "why": "PQ-17 (migration-notice): the contract accepts signatures only from keys fixed at deployment (isSignerMapping written in the constructor) and its ECDSA recovery refuses them once those accounts take real code; the card's shape matches the pattern.",
+   "checks": [
+    "decl",
+    "ctor",
+    "recover",
+    "ismain"
+   ]
+  },
+  {
+   "part": "action",
+   "holds": true,
+   "why": "The main signers are fixed and there is no setter, so moving funds to a new deployment with replaceable signers is the only path; before the last of the three takes real code at least one uncoded signer remains to sign while a coded main signer can still call, so that is the deadline.",
+   "checks": [
+    "decl",
+    "ctor",
+    "s1-code",
+    "s2-code",
+    "s3-code",
+    "only-main"
+   ]
+  }
+ ],
+ "attempts": {
+  "erc1271": {
+   "result": "tried-holds",
+   "note": "The runtime code has neither ERC-1271 selector (0x1626ba7e or 0x20c13b0b), Hotwallet.sol has no isValidSignature, no code-size/extcodesize branch and no second signature path; verifyMultiSig only calls ECDSA.recover and compares the result with isSignerMapping.",
+   "checks": [
+    "no-1271",
+    "no-1271-legacy",
+    "recover",
+    "ismain"
+   ]
+  },
+  "unused-implementation": {
+   "result": "does-not-apply",
+   "note": "This address is the deployed Hotwallet itself, not an implementation behind proxies or clones: the dossier's scan is empty and proxy_of is null, the EIP-1967 implementation slot is zero, and its own state has the three constructor-set main signers.",
+   "checks": [
+    "impl-slot-zero",
+    "s1-is",
+    "s2-is",
+    "s3-is"
+   ]
+  },
+  "key-state": {
+   "result": "tried-holds",
+   "note": "The three main signers the card speaks of are set in isSignerMapping at the block and each account has empty code at the block, so the keys are neither unset nor already contracts; the code checks exactly isSigner(msg.sender) and isSignerMapping[recoveredAddress].",
+   "checks": [
+    "s1-is",
+    "s2-is",
+    "s3-is",
+    "s1-code",
+    "s2-code",
+    "s3-code"
+   ]
+  },
+  "setter": {
+   "result": "tried-holds",
+   "note": "The card names no replacement function and says no function replaces the main signers; reading all of Hotwallet.sol, the private isSignerMapping is written only at line 82 in the constructor, and there is no upgrade or delegatecall path (EIP-1967 slot zero). So the signers really are fixed.",
+   "checks": [
+    "decl",
+    "ctor",
+    "is-view",
+    "impl-slot-zero"
+   ]
+  },
+  "path-closed": {
+   "result": "tried-holds",
+   "note": "The signed path is not closed: all three main signers are set, safeMode is false, and a call from a main signer to sendMultiSig passes onlyMainSigner and reaches ECDSA recovery (reverts ECDSAInvalidSignatureLength on an empty signature), so the functions are live and would stop only on migration.",
+   "checks": [
+    "s1-is",
+    "s2-is",
+    "s3-is",
+    "safe-mode",
+    "path-open"
+   ]
+  },
+  "direct-path": {
+   "result": "tried-holds",
+   "note": "No signature-free call moves ETH or tokens out of Hotwallet: ETH leaves only through sendMultiSig and tokens to an arbitrary recipient only through sendMultiSigToken (both call verifyMultiSig). The sub-wallet-signer functions only create UserWallets whose parent is Hotwallet and flush tokens back to that parent; activateSafeMode only sets safeMode.",
+   "checks": [
+    "send-eth",
+    "send-token",
+    "userwallet-parent",
+    "userwallet-flush",
+    "hotwallet-create",
+    "hotwallet-flush"
+   ]
+  },
+  "rechecked-later": {
+   "result": "does-not-apply",
+   "note": "The contract checks no signature later on behalf of another party: verifyMultiSig runs inline in the same call, the caller must be a main signer (onlyMainSigner), and no signature or voucher is stored; the dossier has no scan or replay leads."
+  },
+  "taken-back": {
+   "result": "does-not-apply",
+   "note": "This is a migration notice (PQ-17), not a rated PQ-15 signature finding; no other party holds a signature this contract checks later."
+  },
+  "wrong-code": {
+   "result": "tried-holds",
+   "note": "The runtime code at the address (11,770 bytes, hash 0x09ebffaff1ab3e321e59302bf4c1493ff1ea297ca44c1393eeaf44a9d50fa728) is the verified Hotwallet source: it contains the Hotwallet revert string Invalid second signer, dispatches sendMultiSig, and its state reads match the source (ALLOWED_SIGNERS_COUNT 3, three signers set, safeMode false).",
+   "checks": [
+    "code-string",
+    "send-selector",
+    "count",
+    "safe-mode"
+   ]
+  },
+  "value-whose": {
+   "result": "tried-holds",
+   "note": "The card states the wallet holds $0 in ETH and priced tokens; its ETH balance at the block is 0 and the dossier reads no priced tokens held, copies is 1 so nothing is counted across copies, and the card makes no whose claim because it holds nothing.",
+   "checks": [
+    "eth-zero"
+   ]
+  },
+  "children": {
+   "result": "does-not-apply",
+   "note": "The signature check and the four gated functions are in Hotwallet itself; the only contract it deploys is UserWallet, whose onlyParent functions move only UserWallet's own tokens or ETH back to its parent Hotwallet and which contains no signature verification.",
+   "checks": [
+    "userwallet-parent",
+    "userwallet-flush"
+   ]
+  },
+  "gas": {
+   "result": "does-not-apply",
+   "note": "This is not a gas finding and the card claims no fixed or tight gas amount: Hotwallet forwards all gas on ETH sends through Address.sendValue and has no gasleft or gas() check."
+  },
+  "breaks-by-itself": {
+   "result": "does-not-apply",
+   "note": "Nothing here fails under EIP-8151 with nobody migrating: Hotwallet.sol and UserWallet.sol contain no fixed gas limit or gasleft check (Address.sendValue forwards all gas), and the dossier has no scan leads or replays. Without migration the only effect is the higher ecrecover price paid by the caller's gas."
+  }
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {
+   "id": "decl",
+   "source": "0x8797f7ead84a2e356ac6278b26933218a1449bf3",
+   "file": "contracts/Hotwallet.sol",
+   "line": 54,
+   "has": "mapping(address => bool) private isSignerMapping;",
+   "says": "the main signer mapping is private"
+  },
+  {
+   "id": "ctor",
+   "source": "0x8797f7ead84a2e356ac6278b26933218a1449bf3",
+   "file": "contracts/Hotwallet.sol",
+   "lines": [
+    70,
+    83
+   ],
+   "has": "isSignerMapping[signer] = true;",
+   "says": "the constructor writes each allowed main signer into the mapping"
+  },
+  {
+   "id": "is-view",
+   "source": "0x8797f7ead84a2e356ac6278b26933218a1449bf3",
+   "file": "contracts/Hotwallet.sol",
+   "lines": [
+    103,
+    105
+   ],
+   "has": "function isSigner(address signer) public view returns (bool) {",
+   "says": "the only other reader of the mapping is a view function"
+  },
+  {
+   "id": "count",
+   "call": "0x8797f7ead84a2e356ac6278b26933218a1449bf3",
+   "fn": "ALLOWED_SIGNERS_COUNT()(uint256)",
+   "is": "3",
+   "says": "the main signer count is three"
+  },
+  {
+   "id": "only-main",
+   "source": "0x8797f7ead84a2e356ac6278b26933218a1449bf3",
+   "file": "contracts/Hotwallet.sol",
+   "lines": [
+    110,
+    113
+   ],
+   "has": "require(isSigner(msg.sender), \"Caller is not a main signer\");",
+   "says": "onlyMainSigner requires the caller to be in the main signer mapping"
+  },
+  {
+   "id": "recover",
+   "source": "0x8797f7ead84a2e356ac6278b26933218a1449bf3",
+   "file": "contracts/Hotwallet.sol",
+   "lines": [
+    344,
+    347
+   ],
+   "has": ".recover(signature);",
+   "says": "verifyMultiSig recovers the signer from the signature with ECDSA recover"
+  },
+  {
+   "id": "ecdsa-lib",
+   "source": "0x8797f7ead84a2e356ac6278b26933218a1449bf3",
+   "file": "contracts/Hotwallet.sol",
+   "line": 24,
+   "has": "using ECDSA for bytes32;",
+   "says": "the contract uses OpenZeppelin ECDSA for signature recovery"
+  },
+  {
+   "id": "ismain",
+   "source": "0x8797f7ead84a2e356ac6278b26933218a1449bf3",
+   "file": "contracts/Hotwallet.sol",
+   "line": 350,
+   "has": "require(isSignerMapping[recoveredAddress], \"Invalid second signer\");",
+   "says": "the recovered address must be a main signer"
+  },
+  {
+   "id": "different",
+   "source": "0x8797f7ead84a2e356ac6278b26933218a1449bf3",
+   "file": "contracts/Hotwallet.sol",
+   "line": 351,
+   "has": "require(recoveredAddress != msg.sender, \"Signatures must be from different signers\");",
+   "says": "the recovered signer must differ from the caller"
+  },
+  {
+   "id": "send-eth",
+   "source": "0x8797f7ead84a2e356ac6278b26933218a1449bf3",
+   "file": "contracts/Hotwallet.sol",
+   "lines": [
+    256,
+    275
+   ],
+   "has": "verifyMultiSig(toAddress, messageHash, expireTime, nonce, signature);",
+   "says": "sendMultiSig calls verifyMultiSig before sending ETH"
+  },
+  {
+   "id": "send-token",
+   "source": "0x8797f7ead84a2e356ac6278b26933218a1449bf3",
+   "file": "contracts/Hotwallet.sol",
+   "lines": [
+    288,
+    310
+   ],
+   "has": "verifyMultiSig(toAddress, messageHash, expireTime, nonce, signature);",
+   "says": "sendMultiSigToken calls verifyMultiSig before sending tokens"
+  },
+  {
+   "id": "admin-add",
+   "source": "0x8797f7ead84a2e356ac6278b26933218a1449bf3",
+   "file": "contracts/Hotwallet.sol",
+   "lines": [
+    187,
+    200
+   ],
+   "has": "verifyMultiSig(newSigner, messageHash, expireTime, nonce, signature);",
+   "says": "addSubWalletSigner calls verifyMultiSig before adding a sub-wallet signer"
+  },
+  {
+   "id": "admin-remove",
+   "source": "0x8797f7ead84a2e356ac6278b26933218a1449bf3",
+   "file": "contracts/Hotwallet.sol",
+   "lines": [
+    217,
+    229
+   ],
+   "has": "verifyMultiSig(signerToRemove, messageHash, expireTime, nonce, signature);",
+   "says": "removeSubWalletSigner calls verifyMultiSig before removing a sub-wallet signer"
+  },
+  {
+   "id": "oz-ecrecover",
+   "source": "0x8797f7ead84a2e356ac6278b26933218a1449bf3",
+   "file": "@openzeppelin/contracts/utils/cryptography/ECDSA.sol",
+   "line": 148,
+   "has": "address signer = ecrecover(hash, v, r, s);",
+   "says": "OpenZeppelin ECDSA recovers the signer with the ecrecover precompile"
+  },
+  {
+   "id": "oz-empty",
+   "source": "0x8797f7ead84a2e356ac6278b26933218a1449bf3",
+   "file": "@openzeppelin/contracts/utils/cryptography/ECDSA.sol",
+   "lines": [
+    149,
+    151
+   ],
+   "has": "if (signer == address(0)) {",
+   "says": "an empty ecrecover result becomes InvalidSignature"
+  },
+  {
+   "id": "oz-revert",
+   "source": "0x8797f7ead84a2e356ac6278b26933218a1449bf3",
+   "file": "@openzeppelin/contracts/utils/cryptography/ECDSA.sol",
+   "line": 173,
+   "has": "revert ECDSAInvalidSignature();",
+   "says": "recover reverts when ecrecover returns no address"
+  },
+  {
+   "id": "s1-is",
+   "call": "0x8797f7ead84a2e356ac6278b26933218a1449bf3",
+   "fn": "isSigner(address)(bool)",
+   "args": [
+    "0x844a96bb663af307f3219e433920669b019d550c"
+   ],
+   "is": true,
+   "says": "the first main signer is set in the mapping at the block"
+  },
+  {
+   "id": "s2-is",
+   "call": "0x8797f7ead84a2e356ac6278b26933218a1449bf3",
+   "fn": "isSigner(address)(bool)",
+   "args": [
+    "0xe7f471f3bc88e020dee1c9b2e9feaab563a7e3c7"
+   ],
+   "is": true,
+   "says": "the second main signer is set in the mapping at the block"
+  },
+  {
+   "id": "s3-is",
+   "call": "0x8797f7ead84a2e356ac6278b26933218a1449bf3",
+   "fn": "isSigner(address)(bool)",
+   "args": [
+    "0x6ee4b2b6bf89b614d61f01167365bd2519d11f61"
+   ],
+   "is": true,
+   "says": "the third main signer is set in the mapping at the block"
+  },
+  {
+   "id": "s1-code",
+   "code": "0x844a96bb663af307f3219e433920669b019d550c",
+   "is": "empty",
+   "says": "the first main signer account has no code at the block"
+  },
+  {
+   "id": "s2-code",
+   "code": "0xe7f471f3bc88e020dee1c9b2e9feaab563a7e3c7",
+   "is": "empty",
+   "says": "the second main signer account has no code at the block"
+  },
+  {
+   "id": "s3-code",
+   "code": "0x6ee4b2b6bf89b614d61f01167365bd2519d11f61",
+   "is": "empty",
+   "says": "the third main signer account has no code at the block"
+  },
+  {
+   "id": "safe-mode",
+   "call": "0x8797f7ead84a2e356ac6278b26933218a1449bf3",
+   "fn": "safeMode()(bool)",
+   "is": false,
+   "says": "safe mode is off at the block"
+  },
+  {
+   "id": "eth-zero",
+   "call": "0xcA11bde05977b3631167028862bE2a173976CA11",
+   "fn": "getEthBalance(address)(uint256)",
+   "args": [
+    "0x8797f7ead84a2e356ac6278b26933218a1449bf3"
+   ],
+   "is": "0",
+   "says": "the wallet holds no ETH at the block"
+  },
+  {
+   "id": "no-1271",
+   "selector": "0x8797f7ead84a2e356ac6278b26933218a1449bf3",
+   "fn": "isValidSignature(bytes32,bytes)",
+   "absent": true,
+   "says": "the ERC-1271 selector is not in the runtime code"
+  },
+  {
+   "id": "no-1271-legacy",
+   "selector": "0x8797f7ead84a2e356ac6278b26933218a1449bf3",
+   "fn": "isValidSignature(bytes,bytes)",
+   "absent": true,
+   "says": "the legacy ERC-1271 selector is not in the runtime code"
+  },
+  {
+   "id": "impl-slot-zero",
+   "storage": "0x8797f7ead84a2e356ac6278b26933218a1449bf3",
+   "slot": "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc",
+   "is": "0x0",
+   "says": "the EIP-1967 implementation slot is empty, so the address runs its own code"
+  },
+  {
+   "id": "path-open",
+   "call": "0x8797f7ead84a2e356ac6278b26933218a1449bf3",
+   "fn": "sendMultiSig(address,uint256,uint256,uint256,bytes)",
+   "args": [
+    "0x0000000000000000000000000000000000000001",
+    "0",
+    "9999999999",
+    "7",
+    "0x"
+   ],
+   "from": "0x844a96bb663af307f3219e433920669b019d550c",
+   "reverts_with": "0xfce698f7",
+   "says": "a call from a main signer passes onlyMainSigner and reaches ECDSA recovery, reverting ECDSAInvalidSignatureLength(0)"
+  },
+  {
+   "id": "code-string",
+   "bytecode": "0x8797f7ead84a2e356ac6278b26933218a1449bf3",
+   "has": "496e76616c6964207365636f6e64207369676e6572",
+   "says": "the runtime code contains the Hotwallet revert string Invalid second signer"
+  },
+  {
+   "id": "send-selector",
+   "selector": "0x8797f7ead84a2e356ac6278b26933218a1449bf3",
+   "fn": "sendMultiSig(address,uint256,uint256,uint256,bytes)",
+   "says": "the runtime code dispatches sendMultiSig"
+  },
+  {
+   "id": "userwallet-parent",
+   "source": "0x8797f7ead84a2e356ac6278b26933218a1449bf3",
+   "file": "contracts/UserWallet.sol",
+   "lines": [
+    17,
+    19
+   ],
+   "has": "parentAddress = msg.sender;",
+   "says": "a UserWallet's parent is the Hotwallet that deployed it"
+  },
+  {
+   "id": "userwallet-flush",
+   "source": "0x8797f7ead84a2e356ac6278b26933218a1449bf3",
+   "file": "contracts/UserWallet.sol",
+   "lines": [
+    31,
+    37
+   ],
+   "has": "token.safeTransfer(parentAddress, forwarderBalance);",
+   "says": "flushTokens returns a UserWallet's tokens to the Hotwallet, not the caller"
+  },
+  {
+   "id": "hotwallet-create",
+   "source": "0x8797f7ead84a2e356ac6278b26933218a1449bf3",
+   "file": "contracts/Hotwallet.sol",
+   "lines": [
+    145,
+    154
+   ],
+   "has": "token.safeTransfer(address(wallet), initialBalance);",
+   "says": "createUserWalletWithToken moves tokens only into a new UserWallet whose parent is Hotwallet"
+  },
+  {
+   "id": "hotwallet-flush",
+   "source": "0x8797f7ead84a2e356ac6278b26933218a1449bf3",
+   "file": "contracts/Hotwallet.sol",
+   "lines": [
+    162,
+    168
+   ],
+   "has": "wallet.flushTokens(tokenContractAddress);",
+   "says": "flushUserTokens only calls flushTokens on the given UserWallet"
+  },
+  {
+   "id": "sendvalue-allgas",
+   "source": "0x8797f7ead84a2e356ac6278b26933218a1449bf3",
+   "file": "@openzeppelin/contracts/utils/Address.sol",
+   "lines": [
+    33,
+    38
+   ],
+   "has": "recipient.call{value: amount}(\"\");",
+   "says": "Address.sendValue forwards all gas, with no fixed gas stipend"
+  }
+ ]
+}

@@ -1,0 +1,212 @@
+[
+ {
+  "id": "decl",
+  "says": "the main signer mapping is private",
+  "status": "ok",
+  "found": "contracts/Hotwallet.sol lines 54-54: mapping(address => bool) private isSignerMapping;"
+ },
+ {
+  "id": "ctor",
+  "says": "the constructor writes each allowed main signer into the mapping",
+  "status": "ok",
+  "found": "contracts/Hotwallet.sol lines 70-83: constructor ( address[] memory allowedSigners, address[] memory initialSubWalletSigners ) { require( allowedSigners.leng"
+ },
+ {
+  "id": "is-view",
+  "says": "the only other reader of the mapping is a view function",
+  "status": "ok",
+  "found": "contracts/Hotwallet.sol lines 103-105: function isSigner(address signer) public view returns (bool) { return isSignerMapping[signer]; }"
+ },
+ {
+  "id": "count",
+  "says": "the main signer count is three",
+  "status": "ok",
+  "found": "3"
+ },
+ {
+  "id": "only-main",
+  "says": "onlyMainSigner requires the caller to be in the main signer mapping",
+  "status": "ok",
+  "found": "contracts/Hotwallet.sol lines 110-113: modifier onlyMainSigner { require(isSigner(msg.sender), \"Caller is not a main signer\"); _; }"
+ },
+ {
+  "id": "recover",
+  "says": "verifyMultiSig recovers the signer from the signature with ECDSA recover",
+  "status": "ok",
+  "found": "contracts/Hotwallet.sol lines 344-347: // Recover the signer from the signature address recoveredAddress = operationHash .toEthSignedMessageHash() .recover(sig"
+ },
+ {
+  "id": "ecdsa-lib",
+  "says": "the contract uses OpenZeppelin ECDSA for signature recovery",
+  "status": "ok",
+  "found": "contracts/Hotwallet.sol lines 24-24: using ECDSA for bytes32;"
+ },
+ {
+  "id": "ismain",
+  "says": "the recovered address must be a main signer",
+  "status": "ok",
+  "found": "contracts/Hotwallet.sol lines 350-350: require(isSignerMapping[recoveredAddress], \"Invalid second signer\");"
+ },
+ {
+  "id": "different",
+  "says": "the recovered signer must differ from the caller",
+  "status": "ok",
+  "found": "contracts/Hotwallet.sol lines 351-351: require(recoveredAddress != msg.sender, \"Signatures must be from different signers\");"
+ },
+ {
+  "id": "send-eth",
+  "says": "sendMultiSig calls verifyMultiSig before sending ETH",
+  "status": "ok",
+  "found": "contracts/Hotwallet.sol lines 256-275: function sendMultiSig( address toAddress, uint amount, uint expireTime, uint256 nonce, bytes memory signature ) external"
+ },
+ {
+  "id": "send-token",
+  "says": "sendMultiSigToken calls verifyMultiSig before sending tokens",
+  "status": "ok",
+  "found": "contracts/Hotwallet.sol lines 288-310: function sendMultiSigToken( address toAddress, uint256 amount, address tokenContractAddress, uint expireTime, uint nonce"
+ },
+ {
+  "id": "admin-add",
+  "says": "addSubWalletSigner calls verifyMultiSig before adding a sub-wallet signer",
+  "status": "ok",
+  "found": "contracts/Hotwallet.sol lines 187-200: ) external onlyMainSigner nonReentrant { // Construct a message that includes all relevant parameters bytes32 messageHas"
+ },
+ {
+  "id": "admin-remove",
+  "says": "removeSubWalletSigner calls verifyMultiSig before removing a sub-wallet signer",
+  "status": "ok",
+  "found": "contracts/Hotwallet.sol lines 217-229: ) external onlyMainSigner nonReentrant { bytes32 messageHash = keccak256( abi.encode( msg.sender, \"removeSubWalletSigner"
+ },
+ {
+  "id": "oz-ecrecover",
+  "says": "OpenZeppelin ECDSA recovers the signer with the ecrecover precompile",
+  "status": "ok",
+  "found": "@openzeppelin/contracts/utils/cryptography/ECDSA.sol lines 148-148: address signer = ecrecover(hash, v, r, s);"
+ },
+ {
+  "id": "oz-empty",
+  "says": "an empty ecrecover result becomes InvalidSignature",
+  "status": "ok",
+  "found": "@openzeppelin/contracts/utils/cryptography/ECDSA.sol lines 149-151: if (signer == address(0)) { return (address(0), RecoverError.InvalidSignature, bytes32(0)); }"
+ },
+ {
+  "id": "oz-revert",
+  "says": "recover reverts when ecrecover returns no address",
+  "status": "ok",
+  "found": "@openzeppelin/contracts/utils/cryptography/ECDSA.sol lines 173-173: revert ECDSAInvalidSignature();"
+ },
+ {
+  "id": "s1-is",
+  "says": "the first main signer is set in the mapping at the block",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "s2-is",
+  "says": "the second main signer is set in the mapping at the block",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "s3-is",
+  "says": "the third main signer is set in the mapping at the block",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "s1-code",
+  "says": "the first main signer account has no code at the block",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "s2-code",
+  "says": "the second main signer account has no code at the block",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "s3-code",
+  "says": "the third main signer account has no code at the block",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "safe-mode",
+  "says": "safe mode is off at the block",
+  "status": "ok",
+  "found": "False"
+ },
+ {
+  "id": "eth-zero",
+  "says": "the wallet holds no ETH at the block",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "no-1271",
+  "says": "the ERC-1271 selector is not in the runtime code",
+  "status": "ok",
+  "found": "0x1626ba7e absent"
+ },
+ {
+  "id": "no-1271-legacy",
+  "says": "the legacy ERC-1271 selector is not in the runtime code",
+  "status": "ok",
+  "found": "0x20c13b0b absent"
+ },
+ {
+  "id": "impl-slot-zero",
+  "says": "the EIP-1967 implementation slot is empty, so the address runs its own code",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "path-open",
+  "says": "a call from a main signer passes onlyMainSigner and reaches ECDSA recovery, reverting ECDSAInvalidSignatureLength(0)",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted', 'data': '0xfce698f70000000000000000000000000000000000000000000000000000000000000000'})"
+ },
+ {
+  "id": "code-string",
+  "says": "the runtime code contains the Hotwallet revert string Invalid second signer",
+  "status": "ok",
+  "found": "present in 11,770 bytes"
+ },
+ {
+  "id": "send-selector",
+  "says": "the runtime code dispatches sendMultiSig",
+  "status": "ok",
+  "found": "0x4a1d5002 present"
+ },
+ {
+  "id": "userwallet-parent",
+  "says": "a UserWallet's parent is the Hotwallet that deployed it",
+  "status": "ok",
+  "found": "contracts/UserWallet.sol lines 17-19: constructor() { parentAddress = msg.sender; }"
+ },
+ {
+  "id": "userwallet-flush",
+  "says": "flushTokens returns a UserWallet's tokens to the Hotwallet, not the caller",
+  "status": "ok",
+  "found": "contracts/UserWallet.sol lines 31-37: function flushTokens(address tokenContractAddress) public onlyParent { IERC20 token = IERC20(tokenContractAddress); addr"
+ },
+ {
+  "id": "hotwallet-create",
+  "says": "createUserWalletWithToken moves tokens only into a new UserWallet whose parent is Hotwallet",
+  "status": "ok",
+  "found": "contracts/Hotwallet.sol lines 145-154: function createUserWalletWithToken( address tokenContractAddress, uint256 initialBalance ) external onlySubWalletSigner "
+ },
+ {
+  "id": "hotwallet-flush",
+  "says": "flushUserTokens only calls flushTokens on the given UserWallet",
+  "status": "ok",
+  "found": "contracts/Hotwallet.sol lines 162-168: function flushUserTokens( address payable walletAddress, address tokenContractAddress ) external onlySubWalletSigner { U"
+ },
+ {
+  "id": "sendvalue-allgas",
+  "says": "Address.sendValue forwards all gas, with no fixed gas stipend",
+  "status": "ok",
+  "found": "@openzeppelin/contracts/utils/Address.sol lines 33-38: function sendValue(address payable recipient, uint256 amount) internal { if (address(this).balance < amount) { revert Er"
+ }
+]
