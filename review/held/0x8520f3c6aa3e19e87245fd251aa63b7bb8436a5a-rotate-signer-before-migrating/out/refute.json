@@ -1,0 +1,174 @@
+{
+ "cold_read": {
+  "what_is_wrong": "Engram mints soulbound tokens; mint and claimUsername recover an ECDSA signer and compare it with a stored signature verifier key, so under EIP-8151 both calls revert once that signer's account holds real code.",
+  "how_bad": "INFORMATIONAL: nothing breaks unless the stored signer moves its own account to real code, and the owner can replace the key before that happens.",
+  "whose_money": "The card says this address holds $0 in ETH and priced tokens; no funds are at stake, only soulbound tokens.",
+  "what_can_the_team_do": "The owner can call setSignatureVerifier to replace the stored signature verifier key before the signer's account takes real code."
+ },
+ "parts": [
+  {
+   "part": "what-1",
+   "holds": true,
+   "why": "Engram.sol lines 35-40 recover with ECDSAUpgradeable and compare the recovered address with signatureVerifier; mint (lines 43-46) and claimUsername (lines 62-65) both carry the hasValidSignature modifier; transferFrom and both safeTransferFrom overloads in ERC721NonTransferrableUpgradeable revert TokenTransferDisabled.",
+   "checks": ["source-ecdsa", "source-mint", "source-claim", "soulbound-transfer", "soulbound-safe", "soulbound-safe-data"]
+  },
+  {
+   "part": "what-2",
+   "holds": true,
+   "why": "paused() at the proxy is false; storage slot 0x103 tokenCount is 5 and ownerOf(0) and ownerOf(4) return nonzero owners; owner() is 0xee14..., and setSignatureVerifier is external onlyOwner in Engram.sol lines 84-89.",
+   "checks": ["paused", "tokencount", "token0", "token4", "owner", "source-setter"]
+  },
+  {
+   "part": "what-3",
+   "holds": true,
+   "why": "ECDSAUpgradeable.tryRecover treats the zero address (what EIP-8151 returns when the recovered account has real code) as InvalidSignature and recover calls _throwError, so hasValidSignature reverts; both calls use it; the stored signer has no code and the owner can rotate it; a 7702 delegation still recovers per the study's change.",
+   "checks": ["source-zero", "source-throw", "source-ecdsa", "signer-slot", "signer-nocode", "source-setter"]
+  },
+  {
+   "part": "evidence-1",
+   "holds": true,
+   "why": "Engram.sol lines 35-40 show messageHash.recover(_signature) != signatureVerifier; mint lines 43-46 and claimUsername lines 62-65 pass hasValidSignature; the proxy's EIP-1967 implementation slot points to 0xae91..., a contract whose verified source is Engram.sol.",
+   "checks": ["source-ecdsa", "source-mint", "source-claim", "impl-slot", "impl-code"]
+  },
+  {
+   "part": "evidence-2",
+   "holds": true,
+   "why": "setSignatureVerifier at Engram.sol lines 84-89 is external onlyOwner and writes signatureVerifier; owner() on the proxy returns 0xee14..., an EOA with no code and nonce 13.",
+   "checks": ["source-setter", "owner", "owner-nocode", "owner-nonce"]
+  },
+  {
+   "part": "evidence-3",
+   "holds": true,
+   "why": "paused() returns false at the block; storage slot 0x103 is 5 with owners for ids 0 and 4; eth_getCode of the stored signer 0xa172...a779 is empty, and storage slot 0x102 holds that address.",
+   "checks": ["paused", "tokencount", "token0", "token4", "signer-slot", "signer-nocode"]
+  },
+  {
+   "part": "title",
+   "holds": true,
+   "why": "The stored signatureVerifier is the only key mint accepts; once its account has real code, EIP-8151 makes ecrecover return empty, tryRecover reports InvalidSignature and recover reverts, so mint stops.",
+   "checks": ["source-ecdsa", "source-mint", "source-zero", "source-throw", "signer-slot", "signer-nocode"]
+  },
+  {
+   "part": "justification",
+   "holds": true,
+   "why": "The only trigger is the stored signer's account taking real code; the live owner (no code, nonce 13) can replace the key with setSignatureVerifier first, and the signer currently has no code.",
+   "checks": ["source-ecdsa", "signer-nocode", "source-setter", "owner", "owner-nocode", "owner-nonce"]
+  },
+  {
+   "part": "severity",
+   "holds": true,
+   "why": "Pattern PQ-17 is category migration-notice, which AGENTS.md fixes at INFORMATIONAL; nothing breaks with nobody migrating because the stored signer has no code and ecrecover still returns it under EIP-8151.",
+   "checks": ["signer-nocode", "paused", "source-ecdsa"]
+  },
+  {
+   "part": "pattern",
+   "holds": true,
+   "why": "The recovered address is compared with one stored address (signatureVerifier) that an owner-callable setter replaces, with no ERC-1271 path and no unsigned direct path; per Choosing between patterns step 3 this is PQ-17.",
+   "checks": ["source-ecdsa", "source-setter", "erc1271-absent", "source-mint", "source-claim"]
+  },
+  {
+   "part": "action",
+   "holds": true,
+   "why": "setSignatureVerifier (Engram.sol lines 84-89) is external onlyOwner and writes signatureVerifier; owner() is 0xee14..., an EOA with no code and nonce 13, so the owner can call it before the signer takes code.",
+   "checks": ["source-setter", "owner", "owner-nocode", "owner-nonce"]
+  }
+ ],
+ "attempts": {
+  "erc1271": {
+   "result": "tried-holds",
+   "note": "Engram.sol has no ERC-1271 branch: hasValidSignature only calls ECDSAUpgradeable.recover and compares with signatureVerifier; the implementation bytecode has no isValidSignature(bytes32,bytes) selector 0x1626ba7e.",
+   "checks": ["erc1271-absent", "source-ecdsa"]
+  },
+  "unused-implementation": {
+   "result": "does-not-apply",
+   "note": "0x8520... is the ERC1967 proxy in use, not an implementation: initialize() reverts as already initialized, five tokens are minted, and its implementation slot points to 0xae91...."
+  },
+  "key-state": {
+   "result": "tried-holds",
+   "note": "Storage slot 0x102 holds 0xa17271ea81c8362cbf5061aa86106fb747eca779, non-zero; that account has no code at the block and nonce 0 (presumed live); it is the value hasValidSignature compares against.",
+   "checks": ["signer-slot", "signer-nocode", "signer-nonce", "source-ecdsa"]
+  },
+  "setter": {
+   "result": "tried-holds",
+   "note": "setSignatureVerifier is external onlyOwner and sets signatureVerifier (Engram.sol lines 84-89); owner() is 0xee14..., an EOA with no code and nonce 13, so it is live; _authorizeUpgrade is also onlyOwner.",
+   "checks": ["source-setter", "owner", "owner-nocode", "owner-nonce", "source-upgrade"]
+  },
+  "path-closed": {
+   "result": "tried-holds",
+   "note": "The signed path is open: paused() is false, tokenCount is 5, the stored signer has no code and the owner is a live EOA; with slot 0x102 overridden to a fresh key, mint succeeds for a fresh caller.",
+   "checks": ["paused", "tokencount", "signer-nocode", "owner-nonce", "mint-open"]
+  },
+  "direct-path": {
+   "result": "tried-holds",
+   "note": "Only mint and claimUsername create or name tokens, and both carry hasValidSignature; the token's _mint is internal in solmate ERC721 and called only by Engram's mint; transfers revert and owner functions only set the verifier, metadata, pause or upgrade.",
+   "checks": ["source-mint", "source-claim", "source-mintcall", "source-solmate-mint", "soulbound-transfer", "source-setter"]
+  },
+  "rechecked-later": {
+   "result": "does-not-apply",
+   "note": "The signature is verified in the same call that uses it: the hasValidSignature modifier on mint and claimUsername checks the caller's signature; no signature is stored or checked later on chain."
+  },
+  "taken-back": {
+   "result": "does-not-apply",
+   "note": "This is a migration notice (PQ-17), not a rated PQ-15 signature finding, so there is no earlier party's reliance to take back."
+  },
+  "wrong-code": {
+   "result": "tried-holds",
+   "note": "The proxy's EIP-1967 implementation slot points to 0xae91..., a contract whose verified source is Engram.sol with the hasValidSignature and setSignatureVerifier the card describes; the proxy code is 680 bytes.",
+   "checks": ["impl-slot", "impl-code", "source-ecdsa", "source-setter"]
+  },
+  "value-whose": {
+   "result": "tried-holds",
+   "note": "The card says $0 at this address; the ETH balance via Multicall3 is 0, the balance of each of the 54 priced tokens was read as 0, and the tool's value read at the block is 0.00 ETH + 0 priced tokens; the card states no whose.",
+   "checks": ["eth-balance", "weth-balance", "usdt-balance", "usdc-balance"]
+  },
+  "children": {
+   "result": "does-not-apply",
+   "note": "The signature check is in Engram itself (Engram.sol lines 35-40); the metadata contract 0x77ba... called in mint and claimUsername only stores metadata after the check and does not verify signatures for Engram."
+  },
+  "gas": {
+   "result": "does-not-apply",
+   "note": "This is a PQ-17 migration notice, not a PQ-14 or PQ-18 gas finding; Engram.sol has no fixed gas limit or gas-bounded call, and its only recovery is the plain ecrecover inside ECDSAUpgradeable."
+  },
+  "breaks-by-itself": {
+   "result": "tried-holds",
+   "note": "Nothing fails with nobody migrating: the stored signer has no code so EIP-8151 ecrecover still returns it, the change only adds gas paid by the caller, the source sets no fixed gas amount, and the dossier has no replay or dependent contract.",
+   "checks": ["signer-nocode", "source-ecdsa"]
+  }
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {"id": "impl-slot", "storage": "0x8520f3c6aa3e19e87245fd251aa63b7bb8436a5a", "slot": "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc", "is": "0x000000000000000000000000ae91d99b99ea686897676c6fe10b15f73e848f8f", "says": "the proxy's EIP-1967 implementation slot points at Engram 0xae91..."},
+  {"id": "impl-code", "code": "0xae91d99b99ea686897676c6fe10b15f73e848f8f", "is": "contract", "says": "the implementation address holds contract code"},
+  {"id": "signer-slot", "storage": "0x8520f3c6aa3e19e87245fd251aa63b7bb8436a5a", "slot": "0x102", "is": "0x000000000000000000000000a17271ea81c8362cbf5061aa86106fb747eca779", "says": "signatureVerifier is the stored key 0xa172...a779"},
+  {"id": "signer-nocode", "code": "0xa17271ea81c8362cbf5061aa86106fb747eca779", "is": "empty", "says": "the stored signer has no code at the block"},
+  {"id": "signer-nonce", "nonce": "0xa17271ea81c8362cbf5061aa86106fb747eca779", "is": 0, "says": "the stored signer has never sent a transaction"},
+  {"id": "owner", "call": "0x8520f3c6aa3e19e87245fd251aa63b7bb8436a5a", "fn": "owner()(address)", "is": "0xee14107e368df062d2111f7e819a61646359d2f0", "says": "the proxy's owner is 0xee14..."},
+  {"id": "owner-nocode", "code": "0xee14107e368df062d2111f7e819a61646359d2f0", "is": "empty", "says": "the owner account is an EOA with no code"},
+  {"id": "owner-nonce", "nonce": "0xee14107e368df062d2111f7e819a61646359d2f0", "min": 1, "says": "the owner account has sent transactions and is live"},
+  {"id": "paused", "call": "0x8520f3c6aa3e19e87245fd251aa63b7bb8436a5a", "fn": "paused()(bool)", "is": false, "says": "the contract is not paused"},
+  {"id": "tokencount", "storage": "0x8520f3c6aa3e19e87245fd251aa63b7bb8436a5a", "slot": "0x103", "is": "0x5", "says": "tokenCount is 5"},
+  {"id": "token0", "call": "0x8520f3c6aa3e19e87245fd251aa63b7bb8436a5a", "fn": "ownerOf(uint256)(address)", "args": [0], "is": "0xC04208F289D3842Ac168f2C373b3164E1d872650", "says": "token 0 exists and has an owner"},
+  {"id": "token4", "call": "0x8520f3c6aa3e19e87245fd251aa63b7bb8436a5a", "fn": "ownerOf(uint256)(address)", "args": [4], "is": "0x21C9548B23b7fF3850d7354D17D48db9217370d1", "says": "token 4 exists and has an owner"},
+  {"id": "initialized", "call": "0x8520f3c6aa3e19e87245fd251aa63b7bb8436a5a", "fn": "initialize()", "reverts_with": "Initializable: contract is already initialized", "says": "the proxy is already initialized and in use"},
+  {"id": "metadata-slot", "storage": "0x8520f3c6aa3e19e87245fd251aa63b7bb8436a5a", "slot": "0x101", "is": "0x00000000000000000000000077ba05b34567ff409c76d4e3717ea2e39916785a", "says": "metadataContract is 0x77ba..., a separate contract"},
+  {"id": "eth-balance", "call": "0xcA11bde05977b3631167028862bE2a173976CA11", "fn": "getEthBalance(address)(uint256)", "args": ["0x8520f3c6aa3e19e87245fd251aa63b7bb8436a5a"], "is": 0, "says": "the proxy holds 0 ETH at the block"},
+  {"id": "weth-balance", "call": "0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2", "fn": "balanceOf(address)(uint256)", "args": ["0x8520f3c6aa3e19e87245fd251aa63b7bb8436a5a"], "is": 0, "says": "the proxy holds 0 WETH"},
+  {"id": "usdt-balance", "call": "0xdAC17F958D2ee523a2206206994597C13D831ec7", "fn": "balanceOf(address)(uint256)", "args": ["0x8520f3c6aa3e19e87245fd251aa63b7bb8436a5a"], "is": 0, "says": "the proxy holds 0 USDT"},
+  {"id": "usdc-balance", "call": "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48", "fn": "balanceOf(address)(uint256)", "args": ["0x8520f3c6aa3e19e87245fd251aa63b7bb8436a5a"], "is": 0, "says": "the proxy holds 0 USDC"},
+  {"id": "source-ecdsa", "source": "0xae91d99b99ea686897676c6fe10b15f73e848f8f", "file": "contracts/Engram.sol", "lines": [35, 40], "has": "if(messageHash.recover(_signature) != signatureVerifier) revert UnrecognizableHash();", "says": "hasValidSignature recovers with ECDSA and compares with signatureVerifier"},
+  {"id": "source-mint", "source": "0xae91d99b99ea686897676c6fe10b15f73e848f8f", "file": "contracts/Engram.sol", "lines": [43, 46], "has": "hasValidSignature(_signature, abi.encodePacked(msg.sender))", "says": "mint requires a signature over the caller's address"},
+  {"id": "source-claim", "source": "0xae91d99b99ea686897676c6fe10b15f73e848f8f", "file": "contracts/Engram.sol", "lines": [62, 65], "has": "hasValidSignature(_signature, abi.encodePacked(msg.sender, _tokenId, _username))", "says": "claimUsername requires a signature over the caller, token and username"},
+  {"id": "source-setter", "source": "0xae91d99b99ea686897676c6fe10b15f73e848f8f", "file": "contracts/Engram.sol", "lines": [84, 89], "has": "function setSignatureVerifier(address _signatureVerifier) external onlyOwner", "says": "setSignatureVerifier replaces the stored key and only the owner can call it"},
+  {"id": "source-upgrade", "source": "0xae91d99b99ea686897676c6fe10b15f73e848f8f", "file": "contracts/Engram.sol", "line": 99, "has": "function _authorizeUpgrade(address) internal override onlyOwner {}", "says": "the owner can also upgrade the implementation"},
+  {"id": "source-mintcall", "source": "0xae91d99b99ea686897676c6fe10b15f73e848f8f", "file": "contracts/Engram.sol", "line": 57, "has": "_mint(msg.sender, tokenCount);", "says": "mint creates the token for the caller"},
+  {"id": "source-solmate-mint", "source": "0xae91d99b99ea686897676c6fe10b15f73e848f8f", "file": "contracts/solmate/ERC721.sol", "line": 157, "has": "function _mint(address to, uint256 id) internal virtual", "says": "the token mint helper is internal"},
+  {"id": "soulbound-transfer", "source": "0xae91d99b99ea686897676c6fe10b15f73e848f8f", "file": "contracts/ERC721NonTransferrableUpgradeable.sol", "lines": [14, 20], "has": "revert TokenTransferDisabled();", "says": "transferFrom always reverts"},
+  {"id": "soulbound-safe", "source": "0xae91d99b99ea686897676c6fe10b15f73e848f8f", "file": "contracts/ERC721NonTransferrableUpgradeable.sol", "lines": [25, 31], "has": "revert TokenTransferDisabled();", "says": "safeTransferFrom always reverts"},
+  {"id": "soulbound-safe-data", "source": "0xae91d99b99ea686897676c6fe10b15f73e848f8f", "file": "contracts/ERC721NonTransferrableUpgradeable.sol", "lines": [33, 40], "has": "revert TokenTransferDisabled();", "says": "safeTransferFrom with data always reverts"},
+  {"id": "source-zero", "source": "0xae91d99b99ea686897676c6fe10b15f73e848f8f", "file": "@openzeppelin/contracts-upgradeable/utils/cryptography/ECDSAUpgradeable.sol", "lines": [157, 160], "has": "if (signer == address(0)) { return (address(0), RecoverError.InvalidSignature); }", "says": "a zero ecrecover result is treated as an invalid signature"},
+  {"id": "source-throw", "source": "0xae91d99b99ea686897676c6fe10b15f73e848f8f", "file": "@openzeppelin/contracts-upgradeable/utils/cryptography/ECDSAUpgradeable.sol", "lines": [90, 94], "has": "_throwError(error);", "says": "recover reverts when tryRecover reports an error"},
+  {"id": "erc1271-absent", "selector": "0xae91d99b99ea686897676c6fe10b15f73e848f8f", "fn": "isValidSignature(bytes32,bytes)", "absent": true, "says": "the implementation bytecode has no ERC-1271 isValidSignature selector"},
+  {"id": "mint-open", "call": "0x8520f3c6aa3e19e87245fd251aa63b7bb8436a5a", "fn": "mint(bytes,bytes,string)()", "args": ["0xb6a29ea281e5a1d968c9864d342c219913fd25250a7b855a478d7b70a0162c2f11c33b531b0c57f2c2ffb445e9b4d06ad9ef7240bd88c848c3961da2d666d7e11c", "0x", ""], "from": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8", "override": {"0x8520f3c6aa3e19e87245fd251aa63b7bb8436a5a": {"stateDiff": {"0x0000000000000000000000000000000000000000000000000000000000000102": "0x00000000000000000000000070997970c51812dc3a010c7d01b50e0d17dc79c8"}}}, "is": "0x", "says": "with slot 0x102 set to a fresh signer, mint succeeds for a fresh caller"}
+ ]
+}
