@@ -185,7 +185,28 @@ sources:
   verdict: reported
   rating: LOW
   pattern: PQ-17
-reviews: []
+reviews:
+- who: r-e7510c21, the row's refuter
+  date: 2026-12-16
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection
+- who: reader-132, the reader who settled the row
+  date: 2026-12-16
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 're-rated: MetaPopit public-sale minter: mint requires an ECDSA signature from a holder of the authorizer
+    role, held by one key without code; the default admin, a live account without code, can grant and revoke the
+    role. Dormant at the block (the sale ended 2022-04-26, mint reverts Mint too late) but the admin or operator
+    can reopen it with setMintDates. PQ-17 migration notice, re-rated from LOW to INFORMATIONAL. The refuter agreed;
+    no corrections.'
+- who: "reader-132"
+  date: 2026-12-16
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: isAuthorized (NftMintingStation.sol:89-97) accepts only AUTHORIZER_ROLE signers; the live admin 0x92deb1a2 holds that role's admin role; the sale-window state read and reopen path hold"
+  claims: "461c18d45dd503b0a09b016b1bf81bf09e054580d32edb2573a4022f9fbd949e"
 related: []
 ---
 
