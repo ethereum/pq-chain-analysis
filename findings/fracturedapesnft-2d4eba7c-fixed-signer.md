@@ -265,7 +265,22 @@ sources:
   rating: LOW
   pattern: PQ-17
 reviews:
-- who: "skylenet:T-01a27e06-78af-7382-93cd-ed68ef9b4e08, Claude"
+- who: r-2d4eba7c, the row's refuter
+  date: 2026-12-16
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection
+- who: reader-126, the reader who settled the row
+  date: 2026-12-16
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 'moved: The row moves from rotate-signer-before-migrating to fixed-signer (PQ-17) because the presale signer
+    is written only in the constructor and the contract is not a proxy, so no function or upgrade can replace it.
+    The study filed the row LOW; a migration notice is INFORMATIONAL, and the refuter agreed on every part: no setter,
+    initializer or upgrade exists, the signer has no code, and there is no ERC-1271 path. The presale is off at
+    the block but the live owner can reopen it with setOnlyWhitelisted. No correction to the draft.'
+- who: "reader-126"
   date: 2026-12-16
   by: ai-assisted
   verdict: confirmed

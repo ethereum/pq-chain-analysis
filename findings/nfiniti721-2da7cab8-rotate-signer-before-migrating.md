@@ -143,7 +143,22 @@ sources:
   rating: LOW
   pattern: PQ-17
 reviews:
-- who: "skylenet:T-01a27e06-78af-7382-93cd-ed68ef9b4e08, Claude"
+- who: r-2da7cab8, the row's refuter
+  date: 2026-12-16
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection
+- who: reader-126, the reader who settled the row
+  date: 2026-12-16
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 're-rated: NFiniTi721 is a plain NFT sale contract whose mint needs an ECDSA signature from one stored signer,
+    which the owner replaces with updateAuthorizedSigner. Re-rated from LOW to an INFORMATIONAL migration notice
+    (PQ-17): nothing breaks unless the signer''s account takes real code, and the live owner (no code, 14 transactions)
+    can replace the key first. The sale is dormant but open (unpaused, 0 of 21 minted, holds no ETH), as the card
+    says. The refuter agreed with no objections; no corrections to the author''s text.'
+- who: "reader-126"
   date: 2026-12-16
   by: ai-assisted
   verdict: confirmed

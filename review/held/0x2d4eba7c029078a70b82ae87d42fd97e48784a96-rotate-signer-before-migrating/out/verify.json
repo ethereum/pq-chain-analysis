@@ -1,9 +1,0 @@
-{
- "verdict": "accept",
- "class": "",
- "reason": "Every claim holds: lines 705-707 match the recovered signer to _signer, written only in the constructor (slot 7 read); presale is off and the live owner can switch it.",
- "notes": [],
- "claims": "1b224ad56cb4eefd97aaab70e295662739471762ec1845f2946ce1305b7c0313",
- "model": "another model, from --prepare",
- "at": "2026-12-16T08:57:21Z"
-}

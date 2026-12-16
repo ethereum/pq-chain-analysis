@@ -1,9 +1,0 @@
-{
- "verdict": "accept",
- "class": "",
- "reason": "Every claim holds: SECTokenClaim.sol 73-74 recovers and matches the stored signer; setSigner is owner-only and owner, signer and claimsOpen are read at the block.",
- "notes": [],
- "claims": "32fd1f86fd4980274c7ab184d81d6b1f961e39d8e29d706eeeed06be6d428348",
- "model": "another model, from --prepare",
- "at": "2026-12-16T08:57:14Z"
-}

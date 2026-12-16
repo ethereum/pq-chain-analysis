@@ -219,7 +219,22 @@ sources:
   rating: LOW
   pattern: PQ-17
 reviews:
-- who: "skylenet:T-01a27e06-78af-7382-93cd-ed68ef9b4e08, Claude"
+- who: r-2d16c337, the row's refuter
+  date: 2026-12-16
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection
+- who: reader-126, the reader who settled the row
+  date: 2026-12-16
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 're-rated: Minter''s private-mint waitlist check trusts an ECDSA key holding the signer role, and the live
+    admin can add a signer and reopen the stage. The study filed the row LOW; a notice that breaks only when that
+    key holder moves its own account to real code is INFORMATIONAL under PQ-17, and the refuter agreed on every
+    part. The stage is closed at the block and the admin can reopen it, so the card states the dormancy. No correction
+    to the draft.'
+- who: "reader-126"
   date: 2026-12-16
   by: ai-assisted
   verdict: confirmed

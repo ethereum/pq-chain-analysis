@@ -142,7 +142,23 @@ sources:
   rating: LOW
   pattern: PQ-17
 reviews:
-- who: "skylenet:T-01a27e06-78af-7382-93cd-ed68ef9b4e08, Claude"
+- who: r-2d850707, the row's refuter
+  date: 2026-12-16
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection
+- who: reader-126, the reader who settled the row
+  date: 2026-12-16
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 're-rated: ETHClaim pays MockTEST tokens on claim when an ECDSA signature recovers to its stored oracle,
+    which the owner replaces with setOracle. Re-rated from LOW to an INFORMATIONAL migration notice (PQ-17): nothing
+    breaks unless the oracle''s account takes real code, and the live owner (no code, 22 transactions) can set a
+    new oracle first; recoverERC20 lets the owner withdraw the tokens, so nothing is locked. The claim path is open
+    (no pause or window, 99,999,827 unpriced MockTEST held). The refuter agreed with no objections; no corrections
+    to the author''s text.'
+- who: "reader-126"
   date: 2026-12-16
   by: ai-assisted
   verdict: confirmed

@@ -194,7 +194,22 @@ sources:
   rating: LOW
   pattern: PQ-17
 reviews:
-- who: "skylenet:T-01a27e06-78af-7382-93cd-ed68ef9b4e08, Claude"
+- who: r-2d38968c, the row's refuter
+  date: 2026-12-16
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection
+- who: reader-126, the reader who settled the row
+  date: 2026-12-16
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 're-rated: SECTokenClaim accepts a claim only on an ECDSA signature of its stored signer, and the owner
+    (the same account) can replace that key with setSigner. The study filed the row LOW; a notice that breaks only
+    when that key holder moves its own account to real code is INFORMATIONAL under PQ-17, and the refuter agreed
+    on every part. The signer currently holds an EIP-7702 delegation, which still recovers, and the contract holds
+    no tokens so no claim pays yet. No correction to the draft.'
+- who: "reader-126"
   date: 2026-12-16
   by: ai-assisted
   verdict: confirmed

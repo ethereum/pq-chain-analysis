@@ -1,9 +1,0 @@
-{
- "verdict": "accept",
- "class": "",
- "reason": "Every claim holds: lines 2244, 2356-2358 recover and match authorizedSigner; updateAuthorizedSigner is owner-only, owner has no code; unpaused, 0 of 21 minted.",
- "notes": [],
- "claims": "8609195a5c857797bcfbf521b6c258182774df98bf1edb88303c8cf176f15fe4",
- "model": "another model, from --prepare",
- "at": "2026-12-16T09:00:57Z"
-}

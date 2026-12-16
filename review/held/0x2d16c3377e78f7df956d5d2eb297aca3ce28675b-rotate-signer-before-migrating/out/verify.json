@@ -1,9 +1,0 @@
-{
- "verdict": "accept",
- "class": "",
- "reason": "Every claim holds: Minter.sol 248-250 recovers the voucher signer and checks SIGNER_ROLE; addSigner and the live admin are read at the block; stage is CLOSED.",
- "notes": [],
- "claims": "179a993c8b4c8f84a1a857f5830299426f3f46805850cf57780f91a613fc5e80",
- "model": "another model, from --prepare",
- "at": "2026-12-16T08:57:04Z"
-}
