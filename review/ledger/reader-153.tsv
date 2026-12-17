@@ -434,3 +434,8 @@ at	key	who	step	outcome	detail
 2026-12-17T21:35:02Z	signed-shortcut-lost|0x6d0b05ef27c5d5a0783e86f6056b531616284d14	reader-153	file	removed	findings/radcoinv2-6d0b05ef-signed-shortcut-lost.md
 2026-12-17T21:35:02Z	signed-shortcut-lost|0x6d3fb750f0ba15e8cfd99c5155e96c1a910bffa1	reader-153	file	removed	findings/exchangev2-6d3fb750-signed-shortcut-lost.md
 2026-12-17T21:35:02Z	signed-shortcut-lost|0x6d5c001ac8f98480637713d9190127f6d0b6b4a7	reader-153	file	kept	findings/token-v3-6d5c001a-signed-shortcut-lost.md
+2026-12-17T22:56:31Z	signed-shortcut-lost|0x6df49a278d899e71a811a97bdeafd07890cafc57	reader-153	take		
+2026-12-17T22:56:31Z	signed-shortcut-lost|0x6e13c38eb8c5659d98ad0c547430f9311ebaad18	reader-153	take		
+2026-12-17T23:02:59Z	signed-shortcut-lost|0x6df49a278d899e71a811a97bdeafd07890cafc57	a-6df49a27	author	finding	confirmed INFORMATIONAL PQ-19 as brc-erc20-6df49a27-signed-shortcut-lost
+2026-12-17T23:03:31Z	signed-shortcut-lost|0x6e13c38eb8c5659d98ad0c547430f9311ebaad18	a-6e13c38e	author	question	question
+2026-12-17T23:04:34Z	signed-shortcut-lost|0x6e13c38eb8c5659d98ad0c547430f9311ebaad18	reader-153	reader	question	Not settled here; released unsettled.
