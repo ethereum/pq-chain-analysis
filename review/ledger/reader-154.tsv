@@ -223,3 +223,15 @@ at	key	who	step	outcome	detail
 2026-12-17T21:21:46Z	signed-shortcut-lost|0x914a084643d52a52296826627f7adb3f48dabc57	r-914a0846-2	refuter	agree	
 2026-12-17T21:23:21Z	signed-shortcut-lost|0x914a084643d52a52296826627f7adb3f48dabc57	reader-154	reader	removed	No signed path: SdaBondStakeDepository inherits only Ownable and has no ecrecover, permit or signature check.
 2026-12-17T21:23:22Z	signed-shortcut-lost|0x914a084643d52a52296826627f7adb3f48dabc57	reader-154	file	removed	
+2026-12-17T21:31:04Z	signed-shortcut-lost|0x91ff7f888ffe0f7d71f98dcd8f4a70ccaf51d59b	reader-154	take		
+2026-12-17T21:31:04Z	signed-shortcut-lost|0x92210d7a8022d277d760d41d7d860044eaebf134	reader-154	take		
+2026-12-17T21:40:18Z	signed-shortcut-lost|0x92210d7a8022d277d760d41d7d860044eaebf134	a-92210d7a	author	finding	confirmed INFORMATIONAL PQ-19 as optionsv1reserve-92210d7a-signed-shortcut-lost
+2026-12-17T21:41:09Z	signed-shortcut-lost|0x91ff7f888ffe0f7d71f98dcd8f4a70ccaf51d59b	a-91ff7f88	author	not-affected	not-affected
+2026-12-17T21:46:20Z	signed-shortcut-lost|0x92210d7a8022d277d760d41d7d860044eaebf134	r-92210d7a	refuter	agree	
+2026-12-17T21:48:09Z	signed-shortcut-lost|0x92210d7a8022d277d760d41d7d860044eaebf134	reader-154	reader	re-rated	OptionsV1Reserve permit is the only signature check; approve works directly; re-rated PQ-19 INFORMATIONAL with a new card.
+2026-12-17T21:48:27Z	signed-shortcut-lost|0x91ff7f888ffe0f7d71f98dcd8f4a70ccaf51d59b	r-91ff7f88	refuter	agree	
+2026-12-17T21:48:43Z	signed-shortcut-lost|0x91ff7f888ffe0f7d71f98dcd8f4a70ccaf51d59b	reader-154	reader	removed	Not used on its own; no live copy at the block.
+2026-12-17T21:50:34Z	signed-shortcut-lost|0x92210d7a8022d277d760d41d7d860044eaebf134	reader-154	file	re-rated	findings/optionsv1reserve-92210d7a-signed-shortcut-lost.md
+2026-12-17T21:54:10Z	signed-shortcut-lost|0x881df2467f58caad856e3b4f5ca0d69fe3ceb539	a-881df246	author	not-affected	not-affected
+2026-12-17T21:57:16Z	signed-shortcut-lost|0x91ff7f888ffe0f7d71f98dcd8f4a70ccaf51d59b	r-91ff7f88-2	refuter	agree	
+2026-12-17T21:58:55Z	signed-shortcut-lost|0x91ff7f888ffe0f7d71f98dcd8f4a70ccaf51d59b	reader-154	file	removed	findings/jb721checkpoints-91ff7f88-signed-shortcut-lost.md
