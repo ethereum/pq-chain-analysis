@@ -178,6 +178,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: openTradingWithPermit recovers with ecrecover and requires owner() (Mogwifhat.sol:642-643) while onlyOwner openTrading sets the same two flags (610-613); owner is a live EOA, no 1271, no proxy."
   claims: "56f23f727c3ab073d3097452fd919f624d3a4266855922470e4b2ecf6703bd18"
+- who: "reader-145, Qwen"
+  date: 2026-12-17
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: openTradingWithPermit recovers with ecrecover and requires owner() (Mogwifhat.sol:642-643) while onlyOwner openTrading sets the same two flags (610-613); owner is a live EOA, no 1271, no proxy."
+  claims: "56f23f727c3ab073d3097452fd919f624d3a4266855922470e4b2ecf6703bd18"
 related: []
 ---
 

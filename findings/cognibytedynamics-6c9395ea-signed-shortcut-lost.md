@@ -222,6 +222,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: activateTradingWithPermit (CogniByteDynamics.sol:613-637) recovers owner via ecrecover and sets both flags; activateTrading (:510) does the same for the owner; owner is a code-less EOA."
   claims: "dd0d0fe15523f99ce0de3ee0014e884a03c9c036aee9d1380b8fa22bcc1f262f"
+- who: "reader-145, Qwen"
+  date: 2026-12-17
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: activateTradingWithPermit (CogniByteDynamics.sol:613-637) recovers owner via ecrecover and sets both flags; activateTrading (:510) does the same for the owner; owner is a code-less EOA."
+  claims: "dd0d0fe15523f99ce0de3ee0014e884a03c9c036aee9d1380b8fa22bcc1f262f"
 related: []
 ---
 

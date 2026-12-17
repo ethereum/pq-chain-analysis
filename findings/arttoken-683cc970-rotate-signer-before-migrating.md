@@ -303,6 +303,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: mint's SIGNER_ROLE check (Authorization.sol:34-43, ECDSA only) and MAIN's onlyMain transferUniqueRole (RoleSystem.sol:89) confirmed; uniqueRoleOwner reverts at the block, so the signed path is dormant, not closed."
   claims: "bce48e56408f8cfa859e8e0f0ea6fa60ed05b341dd154644edba6fa134b1f03d"
+- who: "reader-145, Qwen"
+  date: 2026-12-17
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: mint's SIGNER_ROLE check (Authorization.sol:34-43, ECDSA only) and MAIN's onlyMain transferUniqueRole (RoleSystem.sol:89) confirmed; uniqueRoleOwner reverts at the block, so the signed path is dormant, not closed."
+  claims: "bce48e56408f8cfa859e8e0f0ea6fa60ed05b341dd154644edba6fa134b1f03d"
 related: []
 ---
 

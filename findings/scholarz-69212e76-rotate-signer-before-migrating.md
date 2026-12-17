@@ -233,6 +233,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: mintWithExp recovers ECDSA against stored _signer (Scholarz.sol:138), setSignerAddress is onlyOwner (:55); sale off, totalSupply 0, mint reverts at block"
   claims: "a730e87bfc40220c858b1ad11291b4106cfdf4f43676d77e5e813ae53305636f"
+- who: "reader-145, Qwen"
+  date: 2026-12-17
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: mintWithExp recovers ECDSA against stored _signer (Scholarz.sol:138), setSignerAddress is onlyOwner (:55); sale off, totalSupply 0, mint reverts at block"
+  claims: "a730e87bfc40220c858b1ad11291b4106cfdf4f43676d77e5e813ae53305636f"
 related: []
 ---
 
