@@ -1,0 +1,679 @@
+{
+ "cold_read": {
+  "what_is_wrong": "The proxy's depositBoost accepts only an ECDSA signature that recovers to the stored trusted signer; under EIP-8151, if that signer's account takes real code, the recovery returns nothing and boost deposits revert until the owner sets a new signer.",
+  "how_bad": "INFORMATIONAL migration notice: nothing breaks unless the trusted signer's account moves to real code, and the owner can replace the key beforehand; an EIP-7702 delegation keeps working.",
+  "whose_money": "No priced funds are at stake (the card shows $0 held); the contract holds the staked HGD tokens, which are users' deposits, and deposit and withdraw need no signature, so only the boost deposit path stops.",
+  "what_can_the_team_do": "The owner can call setTrustedSigner to set a signer now and replace it before that account takes real code; the same owner controls the ProxyAdmin and can upgrade."
+ },
+ "parts": [
+  {
+   "part": "what-1",
+   "holds": true,
+   "why": "StakingManager.sol 85-96: depositBoost hashes (msg.sender, _amount, \"Honggildong\") at line 90, calls recoverSigner (line 232: ecrecover) and requires recoveredSigner == trustedSigner at line 92; the probe with slot 117 set to the test key passes the require and reaches the token transfer.",
+   "checks": [
+    "deposit-boost-src",
+    "message-src",
+    "compare-src",
+    "recover-src",
+    "signer-src",
+    "probe-match"
+   ]
+  },
+  {
+   "part": "what-2",
+   "holds": true,
+   "why": "At block 26,438,999 trustedSigner() and slot 117 are zero; owner() is 0xe9eee3b0 with empty code and nonce 17; setTrustedSigner is onlyOwner and the owner's call succeeds; endBlock() is 32,689,000, above the pinned block, so staking is open.",
+   "checks": [
+    "signer",
+    "signer-slot",
+    "owner",
+    "owner-code",
+    "owner-nonce",
+    "setter-src",
+    "setter-ok",
+    "end-block"
+   ]
+  },
+  {
+   "part": "what-3",
+   "holds": true,
+   "why": "The require at line 92 compares the ecrecover result with trustedSigner; the pinned EIP-8151 text returns empty output when the recovered account has real code (Solidity yields address(0), so the require fails) and still returns the address for an EIP-7702 delegation; the owner can replace the signer with setTrustedSigner.",
+   "checks": [
+    "compare-src",
+    "recover-src",
+    "spec",
+    "setter-src",
+    "owner",
+    "owner-code",
+    "owner-nonce",
+    "setter-ok"
+   ]
+  },
+  {
+   "part": "evidence-1",
+   "holds": true,
+   "why": "The implementation the proxy runs (0x85cd...) is verified StakingManager: recoverSigner splits a 65-byte signature and calls ecrecover (232-243) and depositBoost compares the result with trustedSigner (92); the probes show the test key's signature passes with the signer slot set and a zero signature is refused with another address.",
+   "checks": [
+    "deposit-boost-src",
+    "recover-src",
+    "split-src",
+    "compare-src",
+    "signer-src",
+    "probe-match",
+    "probe-mismatch"
+   ]
+  },
+  {
+   "part": "evidence-2",
+   "holds": true,
+   "why": "setTrustedSigner is onlyOwner (OwnableUpgradeable 55-57): a non-owner call reverts 'Ownable: caller is not the owner', the owner's call succeeds, and the owner account 0xe9ee... has empty code and nonce 17.",
+   "checks": [
+    "setter-src",
+    "onlyowner-src",
+    "setter-guard",
+    "setter-ok",
+    "owner",
+    "owner-code",
+    "owner-nonce"
+   ]
+  },
+  {
+   "part": "evidence-3",
+   "holds": true,
+   "why": "Reads at the proxy give trustedSigner() zero, owner() 0xe9eee3b0 and endBlock() 32,689,000; the stake token is HGD (0x01fdcf...) and its balanceOf(proxy) equals tokensStaked (1.8214463379051e31).",
+   "checks": [
+    "signer",
+    "owner",
+    "end-block",
+    "token-symbol",
+    "tokens-staked",
+    "hgd-balance"
+   ]
+  },
+  {
+   "part": "title",
+   "holds": true,
+   "why": "The title states the finding for readers in 74 characters: boost deposits stop when the stored signer's account takes real code; no amounts, addresses or pattern codes.",
+   "checks": [
+    "deposit-boost-src",
+    "compare-src",
+    "recover-src",
+    "signer-src"
+   ]
+  },
+  {
+   "part": "justification",
+   "holds": true,
+   "why": "The break needs the trusted signer's account to take real code and the live owner can replace the key first (setTrustedSigner passes from owner), which is the migration-notice condition for INFORMATIONAL.",
+   "checks": [
+    "compare-src",
+    "recover-src",
+    "setter-src",
+    "owner",
+    "owner-code",
+    "owner-nonce",
+    "signer"
+   ]
+  },
+  {
+   "part": "severity",
+   "holds": true,
+   "why": "INFORMATIONAL is the rating for a migration notice: nothing breaks unless the key holder moves its account to real code, and the owner can replace the key beforehand; no funds are lost or locked.",
+   "checks": [
+    "compare-src",
+    "recover-src",
+    "setter-src",
+    "owner",
+    "owner-code",
+    "owner-nonce"
+   ]
+  },
+  {
+   "part": "pattern",
+   "holds": true,
+   "why": "The recovered address is compared with a stored value, trustedSigner (lines 43 and 92), that setTrustedSigner replaces (298-300): PQ-17's detection and the root issue rotate-signer-before-migrating.",
+   "checks": [
+    "compare-src",
+    "signer-src",
+    "setter-src"
+   ]
+  },
+  {
+   "part": "action",
+   "holds": true,
+   "why": "setTrustedSigner is onlyOwner and the live owner's call succeeds; replacing the signer before its account takes real code keeps depositBoost working, and the pinned spec says a 7702 delegation still recovers.",
+   "checks": [
+    "setter-src",
+    "onlyowner-src",
+    "owner",
+    "owner-code",
+    "owner-nonce",
+    "setter-guard",
+    "setter-ok",
+    "spec"
+   ]
+  },
+  {
+   "part": "impact",
+   "holds": true,
+   "why": "If the signer's account takes real code, depositBoost reverts (liveness) while deposit and withdraw need no signature; no funds are lost or locked.",
+   "checks": [
+    "compare-src",
+    "recover-src",
+    "deposit-boost-src",
+    "deposit-src",
+    "withdraw-src"
+   ]
+  },
+  {
+   "part": "evidence-level",
+   "holds": true,
+   "why": "The mechanism is read from the verified source of the implementation the proxy runs, backed by on-chain calls, storage reads and state-override probes.",
+   "checks": [
+    "impl-slot",
+    "deposit-boost-src",
+    "compare-src",
+    "recover-src",
+    "signer-src"
+   ]
+  }
+ ],
+ "attempts": {
+  "erc1271": {
+   "result": "tried-holds",
+   "note": "depositBoost makes one ecrecover call and compares the result with trustedSigner (lines 91-92); the implementation's runtime code has neither ERC-1271 selector (1626ba7e, 20c13b0b), and the source has no isValidSignature call or code-size branch.",
+   "checks": [
+    "no-1271",
+    "no-1271-legacy",
+    "deposit-boost-src",
+    "compare-src"
+   ]
+  },
+  "unused-implementation": {
+   "result": "does-not-apply",
+   "note": "The card's address 0xa381... is the EIP-1967 proxy in use, not the implementation: its implementation slot points at 0x85cd..., its Initializable slot is 1, it has an owner and holds the staked HGD tokens; the card's source checks read the implementation it delegates to.",
+   "checks": [
+    "impl-slot",
+    "proxy-init",
+    "tokens-staked",
+    "hgd-balance"
+   ]
+  },
+  "key-state": {
+   "result": "tried-holds",
+   "note": "The stored signer is unset (trustedSigner() and slot 117 are zero), and the card states this; the owner is a live EOA (no code, nonce 17) whose setTrustedSigner call passes, so a live key can set another and the path is not closed (patterns.md, Choosing between patterns); the notice states the dormancy.",
+   "checks": [
+    "signer",
+    "signer-slot",
+    "owner",
+    "owner-code",
+    "owner-nonce",
+    "setter-ok",
+    "end-block"
+   ]
+  },
+  "setter": {
+   "result": "tried-holds",
+   "note": "setTrustedSigner writes trustedSigner (298-300) and is onlyOwner; a non-owner call reverts with the Ownable error, the owner's call passes, and the owner (0xe9ee..., no code, nonce 17) also owns the ProxyAdmin that can upgrade.",
+   "checks": [
+    "setter-src",
+    "onlyowner-src",
+    "setter-guard",
+    "setter-ok",
+    "owner",
+    "owner-code",
+    "owner-nonce",
+    "admin-slot",
+    "admin-owner"
+   ]
+  },
+  "path-closed": {
+   "result": "tried-holds",
+   "note": "depositBoost is open: endBlock() is 32,689,000 above block 26,438,999; the owner can set a signer (setter-ok passes) and can change endBlock; nothing pauses the function.",
+   "checks": [
+    "end-block",
+    "setter-ok",
+    "signer",
+    "setter-src"
+   ]
+  },
+  "direct-path": {
+   "result": "tried-holds",
+   "note": "deposit(uint256) needs no signature but always uses multiplier 1 (line 78), while depositBoost uses boostedRewardMultiplier (line 94, 0 at the block and owner-settable to 1 or more via setBoostedRewardMultiplier, lines 293-295); getRewardMultiplier maps 0 to 1, so the boost path is the signer's act with no direct-call substitute, and the card does not claim deposits are lost.",
+   "checks": [
+    "deposit-src",
+    "deposit-mult-src",
+    "boost-src",
+    "boost-mult",
+    "mult-src",
+    "set-mult-src"
+   ]
+  },
+  "rechecked-later": {
+   "result": "does-not-apply",
+   "note": "depositBoost checks the signature in the same call that uses it (lines 91-92) and nothing stores or later re-checks it; the only recovery in the source is recoverSigner used at line 91, so this is not PQ-15.",
+   "checks": [
+    "deposit-boost-src",
+    "compare-src",
+    "recover-src"
+   ]
+  },
+  "taken-back": {
+   "result": "does-not-apply",
+   "note": "This is a migration notice for a same-call signature, not a rated PQ-15 signature-rechecked finding, so the taken-back test does not apply.",
+   "checks": [
+    "deposit-boost-src",
+    "compare-src"
+   ]
+  },
+  "wrong-code": {
+   "result": "tried-holds",
+   "note": "The EIP-1967 implementation slot at 0xa381... points at 0x85cd..., whose verified source is StakingManager and whose 8,018-byte runtime code carries depositBoost (0x60cb66f9), trustedSigner (0xf74d5480) and setTrustedSigner (0x56a1c701); the proxy's 2,227-byte code has DELEGATECALL, so this code is what runs at the card's address.",
+   "checks": [
+    "impl-slot",
+    "deposit-boost-src",
+    "sel-deposit-boost",
+    "sel-trusted-signer",
+    "sel-set-trusted-signer"
+   ]
+  },
+  "value-whose": {
+   "result": "does-not-apply",
+   "note": "The address holds 0 ETH and no priced tokens (value.usd 0): its HGD balance is the staked token, which is not in tools/tokens.json; copies is 1, so nothing is counted across copies, and the card's empty whose matches a zero value.",
+   "checks": [
+    "eth-balance",
+    "hgd-balance",
+    "token-symbol",
+    "tokens-staked"
+   ]
+  },
+  "children": {
+   "result": "does-not-apply",
+   "note": "The signature check is in the implementation 0x85cd... that the proxy delegatecalls (the proxy's own code path), not in a separate contract it calls; depositBoost's only external call is the stake token transfer.",
+   "checks": [
+    "impl-slot",
+    "deposit-boost-src",
+    "compare-src",
+    "recover-src"
+   ]
+  },
+  "gas": {
+   "result": "does-not-apply",
+   "note": "This is not a gas finding: recoverSigner calls the ecrecover builtin directly at line 232 with all remaining gas; the only assembly (splitSignature, lines 238-242) does mload only, with no gas operand or low-level call.",
+   "checks": [
+    "recover-src",
+    "split-src"
+   ]
+  },
+  "breaks-by-itself": {
+   "result": "tried-holds",
+   "note": "I looked for a failure with nobody migrating: no fixed or capped gas reaches the precompile (ecrecover builtin, line 232), and the dossier lists no replays or traces for this row; the extra recovery gas is paid by the caller of depositBoost, so the notice is the right root issue.",
+   "checks": [
+    "recover-src",
+    "split-src",
+    "deposit-boost-src"
+   ]
+  },
+  "recoveries-seen": {
+   "result": "does-not-apply",
+   "note": "This row is a finding, not a removal; the dossier's scan and use are empty (no traces, recoveries or replays listed), and the card rests on source and on-chain reads, not on a disproof."
+  },
+  "unnamed-call": {
+   "result": "does-not-apply",
+   "note": "This row is a finding, not a removal; the recovery is the named ecrecover builtin at StakingManager.sol line 232."
+  },
+  "other-contract": {
+   "result": "does-not-apply",
+   "note": "This row is a finding, not a removal; the signature check runs in the implementation 0x85cd... that the proxy delegates to, not in another contract on its behalf."
+  },
+  "proxies": {
+   "result": "does-not-apply",
+   "note": "This row is a finding, not a removal; the card's address 0xa381... is itself the EIP-1967 proxy in use, running 0x85cd..., and the dossier's scan.implementation_of is empty because no proxy in the study's table points at the proxy."
+  },
+  "disproof-read": {
+   "result": "does-not-apply",
+   "note": "This row is a finding, not a removal; there is no disproof, and the reads were made at the pinned block 26,438,999."
+  },
+  "reopened": {
+   "result": "does-not-apply",
+   "note": "This row is a finding, not a removal; the card already states the signer is unset and the live owner can set it again."
+  }
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {
+   "id": "impl-slot",
+   "storage": "0xa3816561492a90c049dcbdbfbe2a4bbb379adfde",
+   "slot": "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc",
+   "is": "0x00000000000000000000000085cd626185e187a5b09f21b7507910c5652cca0b",
+   "says": "the EIP-1967 implementation slot points at StakingManager 0x85cd6261"
+  },
+  {
+   "id": "proxy-init",
+   "storage": "0xa3816561492a90c049dcbdbfbe2a4bbb379adfde",
+   "slot": "0x0",
+   "is": 1,
+   "says": "the proxy's Initializable slot holds version 1, so the proxy is initialized"
+  },
+  {
+   "id": "owner",
+   "call": "0xa3816561492a90c049dcbdbfbe2a4bbb379adfde",
+   "fn": "owner()(address)",
+   "is": "0xe9eee3b0396f1c5bf78224052342ab20e37b5551",
+   "says": "owner() of the proxy at the block is 0xe9eee3b0"
+  },
+  {
+   "id": "owner-code",
+   "code": "0xe9eee3b0396f1c5bf78224052342ab20e37b5551",
+   "is": "empty",
+   "says": "the owner account has no code at the block"
+  },
+  {
+   "id": "owner-nonce",
+   "nonce": "0xe9eee3b0396f1c5bf78224052342ab20e37b5551",
+   "min": 1,
+   "says": "the owner account has sent transactions (nonce 17)"
+  },
+  {
+   "id": "signer",
+   "call": "0xa3816561492a90c049dcbdbfbe2a4bbb379adfde",
+   "fn": "trustedSigner()(address)",
+   "is": "0x0000000000000000000000000000000000000000",
+   "says": "the stored trusted signer is unset at the block"
+  },
+  {
+   "id": "signer-slot",
+   "storage": "0xa3816561492a90c049dcbdbfbe2a4bbb379adfde",
+   "slot": "0x0000000000000000000000000000000000000000000000000000000000000075",
+   "is": 0,
+   "says": "storage slot 117, which holds trustedSigner, is zero at the block"
+  },
+  {
+   "id": "end-block",
+   "call": "0xa3816561492a90c049dcbdbfbe2a4bbb379adfde",
+   "fn": "endBlock()(uint256)",
+   "is": 32689000,
+   "says": "staking ends at block 32,689,000, above the pinned block"
+  },
+  {
+   "id": "admin-slot",
+   "storage": "0xa3816561492a90c049dcbdbfbe2a4bbb379adfde",
+   "slot": "0xb53127684a568b3173ae13b9f8a6016e243e63b6e8ee1178d6a717850b5d6103",
+   "is": "0x000000000000000000000000e71e254e06192d2fc5429a36acb5af34b0463d46",
+   "says": "the EIP-1967 admin slot is the ProxyAdmin contract 0xe71e254e"
+  },
+  {
+   "id": "admin-owner",
+   "call": "0xe71e254e06192d2fc5429a36acb5af34b0463d46",
+   "fn": "owner()(address)",
+   "is": "0xe9eee3b0396f1c5bf78224052342ab20e37b5551",
+   "says": "the ProxyAdmin is owned by the same account as the proxy's owner"
+  },
+  {
+   "id": "deposit-boost-src",
+   "source": "0x85cd626185e187a5b09f21b7507910c5652cca0b",
+   "file": "contracts/StakingManager.sol",
+   "lines": [
+    85,
+    96
+   ],
+   "has": "function depositBoost(uint256 _amount, bytes memory signature) external",
+   "says": "depositBoost is the signature-gated boost deposit entry"
+  },
+  {
+   "id": "message-src",
+   "source": "0x85cd626185e187a5b09f21b7507910c5652cca0b",
+   "file": "contracts/StakingManager.sol",
+   "line": 90,
+   "has": "keccak256(abi.encodePacked(msg.sender, _amount, \"Honggildong\"))",
+   "says": "the signed message binds the caller and the amount"
+  },
+  {
+   "id": "compare-src",
+   "source": "0x85cd626185e187a5b09f21b7507910c5652cca0b",
+   "file": "contracts/StakingManager.sol",
+   "line": 92,
+   "has": "require(recoveredSigner == trustedSigner, \"Invalid signature\");",
+   "says": "the recovered address must equal the stored trusted signer or the call reverts"
+  },
+  {
+   "id": "recover-src",
+   "source": "0x85cd626185e187a5b09f21b7507910c5652cca0b",
+   "file": "contracts/StakingManager.sol",
+   "line": 232,
+   "has": "return ecrecover(hash, v, r, s);",
+   "says": "the signer is recovered with the ecrecover precompile builtin"
+  },
+  {
+   "id": "split-src",
+   "source": "0x85cd626185e187a5b09f21b7507910c5652cca0b",
+   "file": "contracts/StakingManager.sol",
+   "lines": [
+    235,
+    243
+   ],
+   "has": "require(sig.length == 65, \"Invalid signature length\");",
+   "says": "the signature must be 65 bytes; the only assembly reads calldata words"
+  },
+  {
+   "id": "signer-src",
+   "source": "0x85cd626185e187a5b09f21b7507910c5652cca0b",
+   "file": "contracts/StakingManager.sol",
+   "line": 43,
+   "has": "address public trustedSigner;",
+   "says": "the trusted signer is a storage variable"
+  },
+  {
+   "id": "setter-src",
+   "source": "0x85cd626185e187a5b09f21b7507910c5652cca0b",
+   "file": "contracts/StakingManager.sol",
+   "lines": [
+    298,
+    300
+   ],
+   "has": "function setTrustedSigner(address _trustedSigner) external onlyOwner",
+   "says": "setTrustedSigner, onlyOwner, replaces the stored signer"
+  },
+  {
+   "id": "onlyowner-src",
+   "source": "0x85cd626185e187a5b09f21b7507910c5652cca0b",
+   "file": "@openzeppelin/contracts-upgradeable/access/OwnableUpgradeable.sol",
+   "lines": [
+    55,
+    57
+   ],
+   "has": "require(owner() == _msgSender(), \"Ownable: caller is not the owner\");",
+   "says": "onlyOwner rejects any caller other than owner()"
+  },
+  {
+   "id": "setter-guard",
+   "call": "0xa3816561492a90c049dcbdbfbe2a4bbb379adfde",
+   "fn": "setTrustedSigner(address)",
+   "args": [
+    "0x000000000000000000000000000000000000dEaD"
+   ],
+   "from": "0x0000000000000000000000000000000000000001",
+   "reverts_with": "Ownable: caller is not the owner",
+   "says": "a non-owner call to setTrustedSigner reverts"
+  },
+  {
+   "id": "setter-ok",
+   "call": "0xa3816561492a90c049dcbdbfbe2a4bbb379adfde",
+   "data": "0x56a1c701000000000000000000000000000000000000000000000000000000000000dead",
+   "from": "0xe9eee3b0396f1c5bf78224052342ab20e37b5551",
+   "reverts": false,
+   "says": "the owner's call to setTrustedSigner passes at the block"
+  },
+  {
+   "id": "no-1271",
+   "bytecode": "0x85cd626185e187a5b09f21b7507910c5652cca0b",
+   "has": "1626ba7e",
+   "absent": true,
+   "says": "the runtime code holds no ERC-1271 isValidSignature selector"
+  },
+  {
+   "id": "no-1271-legacy",
+   "bytecode": "0x85cd626185e187a5b09f21b7507910c5652cca0b",
+   "has": "20c13b0b",
+   "absent": true,
+   "says": "the runtime code holds no legacy ERC-1271 selector"
+  },
+  {
+   "id": "sel-deposit-boost",
+   "bytecode": "0x85cd626185e187a5b09f21b7507910c5652cca0b",
+   "has": "60cb66f9",
+   "says": "the runtime code carries depositBoost(uint256,bytes)'s selector"
+  },
+  {
+   "id": "sel-trusted-signer",
+   "bytecode": "0x85cd626185e187a5b09f21b7507910c5652cca0b",
+   "has": "f74d5480",
+   "says": "the runtime code carries trustedSigner()'s selector"
+  },
+  {
+   "id": "sel-set-trusted-signer",
+   "bytecode": "0x85cd626185e187a5b09f21b7507910c5652cca0b",
+   "has": "56a1c701",
+   "says": "the runtime code carries setTrustedSigner(address)'s selector"
+  },
+  {
+   "id": "probe-mismatch",
+   "call": "0xa3816561492a90c049dcbdbfbe2a4bbb379adfde",
+   "fn": "depositBoost(uint256,bytes)",
+   "args": [
+    1,
+    "0x0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+   ],
+   "from": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+   "override": {
+    "0xa3816561492a90c049dcbdbfbe2a4bbb379adfde": {
+     "stateDiff": {
+      "0x0000000000000000000000000000000000000000000000000000000000000075": "0x000000000000000000000000000000000000000000000000000000000000dead"
+     }
+    }
+   },
+   "reverts_with": "Invalid signature",
+   "says": "with slot 117 set to another address, a zero signature is refused with Invalid signature"
+  },
+  {
+   "id": "probe-match",
+   "call": "0xa3816561492a90c049dcbdbfbe2a4bbb379adfde",
+   "fn": "depositBoost(uint256,bytes)",
+   "args": [
+    1,
+    "0x44d7018f7592917438550c4166324d77f3b6af4686b5cd7f56be1ef58366886110a607fc0d40686996b4c8a15b15d2239f8b70eeb5088ceb098ca8311a1dd0861c"
+   ],
+   "from": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+   "override": {
+    "0xa3816561492a90c049dcbdbfbe2a4bbb379adfde": {
+     "stateDiff": {
+      "0x0000000000000000000000000000000000000000000000000000000000000075": "0x00000000000000000000000070997970c51812dc3a010c7d01b50e0d17dc79c8"
+     }
+    }
+   },
+   "reverts_with": "ERC20: insufficient allowance",
+   "says": "with slot 117 set to the test key, its signature passes the signer check and reaches the token transfer"
+  },
+  {
+   "id": "deposit-src",
+   "source": "0x85cd626185e187a5b09f21b7507910c5652cca0b",
+   "file": "contracts/StakingManager.sol",
+   "line": 74,
+   "has": "function deposit(uint256 _amount) external",
+   "says": "plain deposit needs no signature"
+  },
+  {
+   "id": "deposit-mult-src",
+   "source": "0x85cd626185e187a5b09f21b7507910c5652cca0b",
+   "file": "contracts/StakingManager.sol",
+   "line": 78,
+   "has": "_handleDeposit(msg.sender, _amount, 1);",
+   "says": "plain deposit always uses multiplier 1"
+  },
+  {
+   "id": "boost-src",
+   "source": "0x85cd626185e187a5b09f21b7507910c5652cca0b",
+   "file": "contracts/StakingManager.sol",
+   "line": 94,
+   "has": "_handleDeposit(msg.sender, _amount, boostedRewardMultiplier);",
+   "says": "depositBoost uses the owner-settable boosted multiplier"
+  },
+  {
+   "id": "boost-mult",
+   "call": "0xa3816561492a90c049dcbdbfbe2a4bbb379adfde",
+   "fn": "boostedRewardMultiplier()(uint256)",
+   "is": 0,
+   "says": "the boosted reward multiplier is 0 at the block"
+  },
+  {
+   "id": "mult-src",
+   "source": "0x85cd626185e187a5b09f21b7507910c5652cca0b",
+   "file": "contracts/StakingManager.sol",
+   "lines": [
+    222,
+    224
+   ],
+   "has": "return rawMultiplier == 0 ? 1 : rawMultiplier;",
+   "says": "a zero multiplier is read as 1"
+  },
+  {
+   "id": "set-mult-src",
+   "source": "0x85cd626185e187a5b09f21b7507910c5652cca0b",
+   "file": "contracts/StakingManager.sol",
+   "lines": [
+    293,
+    295
+   ],
+   "has": "function setBoostedRewardMultiplier(uint256 _multiplier) external onlyOwner",
+   "says": "the owner can set the boosted multiplier to 1 or more"
+  },
+  {
+   "id": "withdraw-src",
+   "source": "0x85cd626185e187a5b09f21b7507910c5652cca0b",
+   "file": "contracts/StakingManager.sol",
+   "line": 138,
+   "has": "function withdraw() external",
+   "says": "withdraw needs no signature"
+  },
+  {
+   "id": "token-symbol",
+   "call": "0x01fdcf7efac83861ca12503c2acfbace99fea220",
+   "fn": "symbol()(string)",
+   "is": "HGD",
+   "says": "the staked token is HGD"
+  },
+  {
+   "id": "tokens-staked",
+   "call": "0xa3816561492a90c049dcbdbfbe2a4bbb379adfde",
+   "fn": "tokensStaked()(uint256)",
+   "is": 18214463379051000000000000000000,
+   "says": "the proxy records the staked tokens"
+  },
+  {
+   "id": "hgd-balance",
+   "call": "0x01fdcf7efac83861ca12503c2acfbace99fea220",
+   "fn": "balanceOf(address)(uint256)",
+   "args": [
+    "0xa3816561492a90c049dcbdbfbe2a4bbb379adfde"
+   ],
+   "is": 18214463379051000000000000000000,
+   "says": "the proxy holds the staked HGD tokens"
+  },
+  {
+   "id": "eth-balance",
+   "call": "0xca11bde05977b3631167028862be2a173976ca11",
+   "fn": "getEthBalance(address)(uint256)",
+   "args": [
+    "0xa3816561492a90c049dcbdbfbe2a4bbb379adfde"
+   ],
+   "is": 0,
+   "says": "the proxy holds no ETH at the block"
+  },
+  {
+   "id": "spec",
+   "ref": "https://github.com/ethereum/EIPs/blob/8194528a2ee9a4893a398a5871c470ab0ac3b09a/EIPS/eip-8151.md",
+   "says": "the pinned EIP text returns empty output for an account with real code, except an EIP-7702 delegation"
+  }
+ ]
+}
