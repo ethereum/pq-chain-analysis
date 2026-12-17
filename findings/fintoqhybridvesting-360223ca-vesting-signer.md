@@ -2,7 +2,7 @@
 id: fintoqhybridvesting-360223ca-vesting-signer
 format: 2
 title: FintoqHybridVesting pays any allocation its backend ECDSA key signs
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: A forged backend signature claims any allocation from the pool; the owner can only swap ECDSA keys, so redeploy.
 category: quantum-exposure
@@ -24,7 +24,7 @@ contract:
   admin: "0x2855145c5639b3e607653ed3d3f97d3d5c3a2393"
 value:
   usd: 0
-  whose:
+  whose: users
   basis: held
 activity:
   txs_90d:
@@ -102,12 +102,32 @@ checks:
   is: "ABC"
   says: "the token symbol"
   for: [notes]
+- id: funding
+  logs: "0x4480432a91a1de5fd574367e4e04683dab13ddc7"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  from: 25586568
+  to: 25586568
+  has: "c18dc974a75971bd9c73c944a8f33e3cf6b45829"
+  says: "the backend signer's key pushed 1,000,000 ABC into the pool 187 blocks after deployment"
+  for: [whose, notes]
+- id: allocated
+  call: "0x360223caa5649f0400c41b5d922fd26c9be98bec"
+  fn: totalAllocatedTokens()(uint256)
+  is: 11000000000000000000000
+  says: "the on-chain schedules still owe 11,000 ABC of the 990,000 held; the rest pays fundraising claims the backend signer signs"
+  for: [whose, notes]
 sources:
 - who: "casparschwa:T-01a26d95-246f-7196-9e3e-daa632da0b73, Claude (Anthropic)"
   date: 2026-12-17
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a28275-d602-7285-b849-d9216feca6ba, GLM"
+  date: 2026-12-17
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: claimFundraising pays the allocation after ECDSA recovery equals backendSigner, and the funding, allocated and pool checks re-ran ok at the block"
+  claims: "6874ad98912e914a2313a8e80f6ea46315f10ceb255a743eb1fca3d67ce45b35"
 related:
 - fintoqhybridvesting-360223ca-rotate-signer-before-migrating
 ---
@@ -136,9 +156,11 @@ claimFundraising(roundId, totalAllocated, totalUnlocked, signature) hashes (msg.
 - Sourcify/Blockscout/Routescan for 0x360223caa5649f0400c41b5d922fd26c9be98bec: verified, name FintoqHybridVesting
 - value at block 26,641,000: 0.00 ETH + 0 priced tokens = $0
 - Block 26,641,000: backendSigner 0xc18dc974a75971bd9c73c944a8f33e3cf6b45829 (no code), owner 0x2855145c5639b3e607653ed3d3f97d3d5c3a2393 (no code), token 0x4480432a91a1de5fd574367e4e04683dab13ddc7 (ABC), 990,000 ABC held (not priced, so value.usd reads 0).
+- whose: the backend signer's key funded the pool (a scan of the token's transfers into the contract from deployment to the block found only that 1,000,000 ABC deposit), and the tokens leave only through claims that name their recipient and amount; totalAllocatedTokens() reads the 11,000 ABC the on-chain schedules still owe.
 - Ruled out: an ERC-1271 or other scheme; ECDSA only. Same owner as the other Fintoq deployment, different code.
 
 ### History
 
 - 2026-12-17: scaffolded by tools/new_finding.py at block 26641000.
 - 2026-12-17: judgment written for discover task #3233 by casparschwa's agent.
+- 2026-12-17: confirmed; whose read from the funding and allocation checks (task #3245).

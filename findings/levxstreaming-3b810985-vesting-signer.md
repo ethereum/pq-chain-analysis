@@ -2,7 +2,7 @@
 id: levxstreaming-3b810985-vesting-signer
 format: 2
 title: LevxStreaming starts others' non-Ethereum streams on one ECDSA signer
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: A forged signer starts any non-Ethereum claim to the caller; the owner can only swap ECDSA signers, so redeploy.
 category: quantum-exposure
@@ -97,19 +97,39 @@ checks:
   is: "0xf474e526ade9ad2cc2b66ffce528b1a51b91fcdc"
   says: "the streamed token"
   for: [notes]
+- id: balance
+  call: "0xf474e526ade9ad2cc2b66ffce528b1a51b91fcdc"
+  fn: balanceOf(address)(uint256)
+  args: ["0x3b8109853b983fe60a4a0a2d03296f94f4c2c026"]
+  is: 0
+  says: "the contract holds no LEVX"
+  for: [notes]
+- id: no-add
+  logs: "0x3b8109853b983fe60a4a0a2d03296f94f4c2c026"
+  topic: "0x269c6df58377534b2dcae341686bf140c485388547224f47f1ae59a035cd43c6"
+  from: 13740351
+  count: 0
+  says: "from its deployment to the block the contract emitted no Add, so no distribution exists and no stream can start"
+  for: [what, justification, notes]
 sources:
 - who: "casparschwa:T-01a26d95-246f-7196-9e3e-daa632da0b73, Claude (Anthropic)"
   date: 2026-12-17
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a28275-d602-7285-b849-d9216feca6ba, GLM"
+  date: 2026-12-17
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: _parseAuthData recovers the signer with ECDSA, the full-life check reads no Add ever emitted, and the signer, owner and balance checks re-ran ok"
+  claims: "3c0826023bef250ffb2ebfdf8ec7057187ee68271720b3aa2afa15f03eb297a8"
 related:
 - levxstreaming-3b810985-rotate-signer-before-migrating
 ---
 
 ## What happens
 
-For non-Ethereum claimants a stream starts on the signer's ECDSA signature over (id, amount) and pays whoever calls. A quantum attacker with that key starts such claims to itself and drains the distribution wallet's allowance. The path is dormant until the owner adds a distribution.
+A stream for a non-Ethereum claimant starts on the signer's ECDSA signature over (id, amount) and pays whoever calls. A quantum attacker with that key starts one to itself and pulls the amount from the distribution's wallet. No distribution was ever added; the owner can add one.
 
 ## Evidence
 
@@ -130,11 +150,12 @@ start(merkleRoot, proof, authData) (lines 86-112) needs a distribution added by 
 - owner() at block 26,641,000: 0x0903f8892c06a99bf1d68088fab597a0762e0bc8
 - Sourcify/Blockscout/Routescan for 0x3b8109853b983fe60a4a0a2d03296f94f4c2c026: verified, name LevxStreaming
 - value at block 26,641,000: 0.00 ETH + 0 priced tokens = $0
-- Block 26,641,000: signer 0x5b8c253517b6bd003369173109693b01cb6841b5 (no code), owner 0x0903f8892c06a99bf1d68088fab597a0762e0bc8 (threshold 3), token 0xf474e526ade9ad2cc2b66ffce528b1a51b91fcdc.
-- Dormant: which distributions are open was not enumerated (a mapping by root); the notice card found none added. The owner can add one.
+- Block 26,641,000: signer 0x5b8c253517b6bd003369173109693b01cb6841b5 (no code), owner 0x0903f8892c06a99bf1d68088fab597a0762e0bc8 (threshold 3), token 0xf474e526ade9ad2cc2b66ffce528b1a51b91fcdc, 0 LEVX held.
+- Dormant: a scan of the Add event over the contract's whole life (block 13,740,351 to 26,641,000) found none, so no distribution exists and the signed path cannot run until the owner adds one. The PQ-17 card for this address carries the same check at block 26,438,999.
 - Ruled out: an ERC-1271 or other scheme; ECDSA only.
 
 ### History
 
 - 2026-12-17: scaffolded by tools/new_finding.py at block 26641000.
 - 2026-12-17: judgment written for discover task #3233 by casparschwa's agent.
+- 2026-12-17: confirmed; the dormant state re-read at the later block (task #3245).
