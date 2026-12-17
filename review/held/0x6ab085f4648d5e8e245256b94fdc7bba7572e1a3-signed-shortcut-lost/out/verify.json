@@ -1,9 +1,0 @@
-{
- "verdict": "accept",
- "class": "",
- "reason": "EIP-1167 clone of the Vault impl: Solady permit forwards all gas to ecrecover and reverts unless it equals owner, no ERC-1271, beside direct approve; supply 0 at the block.",
- "notes": [],
- "claims": "f3b170681b1bee60b63cb8d18a3d26589da5e987fcc2636ab17f3b771656cd46",
- "model": "another model, from --prepare",
- "at": "2026-12-17T18:06:03Z"
-}

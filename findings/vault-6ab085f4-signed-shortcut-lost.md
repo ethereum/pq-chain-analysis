@@ -203,7 +203,29 @@ sources:
   verdict: reported
   rating: LOW
   pattern: PQ-19
-reviews: []
+reviews:
+- who: r-6ab085f4, the row's refuter
+  date: 2026-12-17
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection
+- who: reader-153, the reader who settled the row
+  date: 2026-12-17
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 'kept: 0x6ab085f4 is a 45-byte EIP-1167 clone of the verified Kaname USDC2 Vault implementation 0x7f8ba4c6:
+    it inherits Solady ERC20, whose permit forwards all gas to ecrecover and reverts InvalidPermit unless the recovered
+    address equals the named owner, with no ERC-1271 path, beside direct approve that stores the caller''s own allowance.
+    A holder whose account takes real code loses permit only; approve stays and an EIP-7702 delegation keeps permit.
+    The clone is initialized (name KANAME USDC2, asset USDC), not shut down, with totalSupply and totalAssets 0
+    at the block. Migration notice PQ-19 INFORMATIONAL, liveness; refuter agreed.'
+- who: "reader-153"
+  date: 2026-12-17
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: EIP-1167 clone of the Vault impl: Solady permit forwards all gas to ecrecover and reverts unless it equals owner, no ERC-1271, beside direct approve; supply 0 at the block."
+  claims: "f3b170681b1bee60b63cb8d18a3d26589da5e987fcc2636ab17f3b771656cd46"
 related: []
 ---
 

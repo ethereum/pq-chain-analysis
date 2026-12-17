@@ -296,7 +296,29 @@ sources:
   verdict: reported
   rating: LOW
   pattern: PQ-19
-reviews: []
+reviews:
+- who: r-6b7127a6, the row's refuter
+  date: 2026-12-17
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection
+- who: reader-153, the reader who settled the row
+  date: 2026-12-17
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 'kept: Curve MAHA/ETH twocrypto pool at 0x6b7127a6 is a directly deployed CurveTwocryptoOptimized (no proxy):
+    its LP token permit asserts ecrecover(digest) == _owner with no ERC-1271 branch, beside direct approve that
+    sets the caller''s allowance. A holder whose account takes real code loses permit only; approve stays and an
+    EIP-7702 delegation keeps permit. LP total supply is 0 at the block and the pool holds nothing; add_liquidity
+    is external so the path is not closed. Project curve from the source author line. Migration notice PQ-19 INFORMATIONAL,
+    liveness; refuter agreed.'
+- who: "reader-153"
+  date: 2026-12-17
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: CurveTwocryptoOptimized pool: permit asserts ecrecover == _owner, no ERC-1271, beside direct approve; LP supply 0 at the block and the path stays open."
+  claims: "3a88b3072c66a2a8f779262b175d18ea7d9aeda60a6a0d7eca685b90ec4fb9df"
 related: []
 ---
 
