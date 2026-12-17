@@ -1,0 +1,260 @@
+[
+ {
+  "id": "compare-src",
+  "says": "acceptRelayedCall approves only when the approval signature recovers with ECDSA to owner()",
+  "status": "ok",
+  "found": "Payroll.sol lines 2491-2491: if (keccak256(blob).toEthSignedMessageHash().recover(approvalData) == owner()) {"
+ },
+ {
+  "id": "reject-src",
+  "says": "any other recovered address is rejected with code 11",
+  "status": "ok",
+  "found": "Payroll.sol lines 2494-2494: return _rejectRelayedCall(uint256(GSNBouncerSignatureErrorCodes.INVALID_SIGNER));"
+ },
+ {
+  "id": "ecdsa-src",
+  "says": "ECDSA.recover returns the ecrecover precompile result directly",
+  "status": "ok",
+  "found": "Payroll.sol lines 247-247: return ecrecover(hash, v, r, s);"
+ },
+ {
+  "id": "recover-len-src",
+  "says": "a malformed signature recovers to address(0)",
+  "status": "ok",
+  "found": "Payroll.sol lines 211-213: if (signature.length != 65) { return (address(0)); }"
+ },
+ {
+  "id": "owner-call",
+  "says": "owner() at the block is 0x0492...fbb8",
+  "status": "ok",
+  "found": "0x0492b9170ec01d91f3aa721ff8ada42dd33fbbb8"
+ },
+ {
+  "id": "owner-code",
+  "says": "the owner account holds no code at the block",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "owner-nonce",
+  "says": "the owner account has sent 938 transactions, so its key is live",
+  "status": "ok",
+  "found": "938"
+ },
+ {
+  "id": "owner-slot",
+  "says": "storage slot 51 holds the owner address",
+  "status": "ok",
+  "found": "0x0000000000000000000000000492b9170ec01d91f3aa721ff8ada42dd33fbbb8"
+ },
+ {
+  "id": "owner-probe",
+  "says": "with the owner slot set to the test key, that key's signature is approved (0)",
+  "status": "ok",
+  "found": "0, 0x"
+ },
+ {
+  "id": "nonowner-probe",
+  "says": "a valid signature of a non-owner key is rejected with code 11",
+  "status": "ok",
+  "found": "11, 0x"
+ },
+ {
+  "id": "trusted-probe",
+  "says": "stubbing the trusted-signer slot changes nothing, so acceptRelayedCall does not read it",
+  "status": "ok",
+  "found": "11, 0x"
+ },
+ {
+  "id": "trusted-slot",
+  "says": "the base contract's trusted-signer slot holds the same address as the owner",
+  "status": "ok",
+  "found": "0x0000000000000000000000000492b9170ec01d91f3aa721ff8ada42dd33fbbb8"
+ },
+ {
+  "id": "rotate-src",
+  "says": "transferOwnership is onlyOwner and calls _transferOwnership",
+  "status": "ok",
+  "found": "Payroll.sol lines 1161-1163: function transferOwnership(address newOwner) public onlyOwner { _transferOwnership(newOwner); }"
+ },
+ {
+  "id": "owner-write",
+  "says": "transferOwnership writes the new owner into storage",
+  "status": "ok",
+  "found": "Payroll.sol lines 1172-1172: _owner = newOwner;"
+ },
+ {
+  "id": "rotate-guard",
+  "says": "transferOwnership from a non-owner reverts",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted', 'data': '0x'})"
+ },
+ {
+  "id": "rotate-ok",
+  "says": "transferOwnership from the owner succeeds, so the owner can replace the key",
+  "status": "ok",
+  "found": "0x"
+ },
+ {
+  "id": "init-src",
+  "says": "initialize starts nextSalaryId at 1",
+  "status": "ok",
+  "found": "Payroll.sol lines 2415-2415: nextSalaryId = 1;"
+ },
+ {
+  "id": "init-body-src",
+  "says": "initialize is one-shot and sets the owner, hub, signer, sablier and nextSalaryId",
+  "status": "ok",
+  "found": "Payroll.sol lines 2410-2416: function initialize(address ownerAddress, address signerAddress, address sablierAddress) public initializer { OwnableWit"
+ },
+ {
+  "id": "init-revert",
+  "says": "the contract is already initialized and initialize cannot run again",
+  "status": "ok",
+  "found": "reverted (eth_call: {'data': '0x08c379a00000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000002e43)"
+ },
+ {
+  "id": "init0-revert",
+  "says": "the base initializer cannot run again either",
+  "status": "ok",
+  "found": "reverted (eth_call: {'data': '0x08c379a00000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000002e43)"
+ },
+ {
+  "id": "init1-revert",
+  "says": "the owner/signer initializer cannot run again either",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted: Contract instance has already been initialized', 'data': '0x08c379a000000000000000000000000000000000000000)"
+ },
+ {
+  "id": "next-salary",
+  "says": "nextSalaryId is 1: no salary has been created through this contract",
+  "status": "ok",
+  "found": "1"
+ },
+ {
+  "id": "create-src",
+  "says": "each createSalary increments nextSalaryId",
+  "status": "ok",
+  "found": "Payroll.sol lines 2559-2559: (vars.mathErr, nextSalaryId) = addUInt(nextSalaryId, uint256(1));"
+ },
+ {
+  "id": "direct-src",
+  "says": "withdrawFromSalary authorizes the caller's address, not an owner signature",
+  "status": "ok",
+  "found": "Payroll.sol lines 2382-2389: modifier onlyEmployeeOrRelayer(uint256 salaryId) { Salary memory salary = salaries[salaryId]; (, address employee, , , ,"
+ },
+ {
+  "id": "cancel-src",
+  "says": "cancelSalary authorizes the caller's address, not an owner signature",
+  "status": "ok",
+  "found": "Payroll.sol lines 2369-2376: modifier onlyCompanyOrEmployee(uint256 salaryId) { Salary memory salary = salaries[salaryId]; (, address employee, , , ,"
+ },
+ {
+  "id": "create-open-src",
+  "says": "createSalary is external with no access modifier, open to any caller",
+  "status": "ok",
+  "found": "Payroll.sol lines 2542-2545: function createSalary(address employee, uint256 salary, address tokenAddress, uint256 startTime, uint256 stopTime) exter"
+ },
+ {
+  "id": "eth-balance",
+  "says": "the contract holds no ETH at the block",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "no-1271",
+  "says": "the runtime code holds no ERC-1271 isValidSignature selector",
+  "status": "ok",
+  "found": "absent in 10,281 bytes"
+ },
+ {
+  "id": "no-1271-legacy",
+  "says": "the runtime code holds no legacy isValidSignature selector",
+  "status": "ok",
+  "found": "absent in 10,281 bytes"
+ },
+ {
+  "id": "no-proxy",
+  "says": "the EIP-1967 implementation slot is empty, so the address is not a proxy",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "no-upgrade",
+  "says": "the runtime code has no upgradeTo function",
+  "status": "ok",
+  "found": "0x3659cfe6 absent"
+ },
+ {
+  "id": "accept-selector",
+  "says": "the runtime code carries acceptRelayedCall's selector",
+  "status": "ok",
+  "found": "0x83947ea0 present"
+ },
+ {
+  "id": "transfer-selector",
+  "says": "the runtime code carries transferOwnership's selector",
+  "status": "ok",
+  "found": "0xf2fde38b present"
+ },
+ {
+  "id": "hub-code",
+  "says": "the stored RelayHub is a deployed contract of 15,132 bytes",
+  "status": "ok",
+  "found": "contract, 15,132 bytes"
+ },
+ {
+  "id": "hub-has-accept",
+  "says": "the hub's runtime code references acceptRelayedCall's selector",
+  "status": "ok",
+  "found": "present in 15,132 bytes"
+ },
+ {
+  "id": "hub-has-deposit",
+  "says": "the hub's runtime code references depositFor(address)'s selector",
+  "status": "ok",
+  "found": "present in 15,132 bytes"
+ },
+ {
+  "id": "hub-balance",
+  "says": "the contract's RelayHub deposit is zero at the block",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "accept-gas-src",
+  "says": "the source states the RelayHub calls acceptRelayedCall with 50k gas",
+  "status": "ok",
+  "found": "Payroll.sol lines 2461-2461: * {acceptRelayedCall} is called with 50k gas: if it runs out during execution, the request will be considered"
+ },
+ {
+  "id": "depositFor-src",
+  "says": "the IRelayHub interface declares depositFor(address) public payable",
+  "status": "ok",
+  "found": "Payroll.sol lines 531-531: function depositFor(address target) public payable;"
+ },
+ {
+  "id": "hub-push50k",
+  "says": "the hub bytecode contains PUSH2 0xc350 (50,000), the gas it forwards to acceptRelayedCall",
+  "status": "ok",
+  "found": "present in 15,132 bytes"
+ },
+ {
+  "id": "payroll-code",
+  "says": "the address holds 10,281 bytes of contract code",
+  "status": "ok",
+  "found": "contract, 10,281 bytes"
+ },
+ {
+  "id": "hub-addr",
+  "says": "the contract's stored RelayHub is 0xd216...f494",
+  "status": "ok",
+  "found": "0xd216153c06e857cd7f72665e0af1d7d82172f494"
+ },
+ {
+  "id": "empty-recovery-probe",
+  "says": "an empty ecrecover result (r=0,s=0,v=27) becomes address(0) and is rejected with code 11",
+  "status": "ok",
+  "found": "11, 0x"
+ }
+]

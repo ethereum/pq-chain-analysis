@@ -1,0 +1,11 @@
+{
+ "verdict": "accept",
+ "class": "",
+ "reason": "Every claim holds from the re-run checks at block 26,438,999: Payroll.acceptRelayedCall (Payroll.sol 2464-2496) hashes relay, from, encodedFunction, transactionFee, gasPrice, gasLimit, nonce, getHubAddr() and address(this) with the eth_sign prefix, recovers approvalData with ECDSA.recover (2477) and returns approve (0) only when the recovered address equals owner() (2491), else reject 11 (2494); state-override probes confirm the owner slot (51) decides the comparison and the GSNBouncerSignature trusted signer is not read. owner() is 0x0492b9170ec01d91f3aa721ff8ada42dd33fbbb8, an EOA with no code and nonce 938; transferOwnership is onlyOwner and succeeds from the owner while other callers revert; initialize reverts 'Contract instance has already been initialized'; nextSalaryId is 1, 0 ETH held; direct calls still work; no ERC-1271. PQ-17 migration notice INFORMATIONAL fits (dormant but open); no other finding for this address.",
+ "notes": [
+  "Header facts match; no duplicate; no cited transactions."
+ ],
+ "claims": "a145c669b255712a1223d98949f43165d6fe565390ee400c36e42f3113f1917f",
+ "model": "another model, from --prepare",
+ "at": "2026-12-17T05:03:51Z"
+}

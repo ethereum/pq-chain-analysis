@@ -1,0 +1,472 @@
+{
+ "cold_read": {
+  "what_is_wrong": "Payroll's GSN bouncer approves a relayed call only when an ECDSA signature over the relay request recovers to its owner; if the owner's account takes real code, ecrecover returns empty output and relayed calls are refused until the owner key is replaced.",
+  "how_bad": "INFORMATIONAL, a migration notice: nothing breaks unless the owner's account takes real code, and the owner can replace the key first with transferOwnership; no funds are at stake.",
+  "whose_money": "None: the contract holds $0 in ETH and priced tokens and no salary has been created (nextSalaryId is 1); only the gasless relayed-call approval is affected, and direct calls still work.",
+  "what_can_the_team_do": "The owner should call transferOwnership to move ownership to a new key before the owner account takes real code; an EIP-7702 delegation keeps working."
+ },
+ "parts": [
+  {
+   "part": "what-1",
+   "holds": true,
+   "why": "Payroll.sol lines 2491-2494: acceptRelayedCall hashes the relay request, recovers approvalData with ECDSA (line 247) and returns approval only when the result equals owner(), else rejection 11. Lines 1161-1172: transferOwnership is onlyOwner and writes _owner. Probes: overriding slot 51 to a test key approves its signature (owner-probe), stubbing the base trusted-signer slot does not (trusted-probe), and the unmodified owner slot rejects that signature (nonowner-probe).",
+   "checks": ["compare-src", "reject-src", "ecdsa-src", "rotate-src", "owner-write", "owner-probe", "trusted-probe", "nonowner-probe"]
+  },
+  {
+   "part": "what-2",
+   "holds": true,
+   "why": "ECDSA.recover returns the ecrecover precompile result directly (line 247); under EIP-8151 the precompile returns empty output when the recovered address has real code, and still returns it for an EIP-7702 delegation indicator. Empty output is read as address(0): the r=0,s=0,v=27 probe (empty-recovery-probe) is rejected with 11, so the equality check at line 2491 fails and relayed calls are refused (line 2494).",
+   "checks": ["ecdsa-src", "compare-src", "reject-src", "empty-recovery-probe"]
+  },
+  {
+   "part": "what-3",
+   "holds": true,
+   "why": "nextSalaryId() is 1 (next-salary); initialize set it to 1 (init-src, init-body-src) and each createSalary increments it (create-src), so no salary has been created. Direct calls do not use signatures: withdrawFromSalary checks _msgSender() == employee or a relayer (direct-src), cancelSalary checks company or employee (cancel-src), and createSalary is open (create-open-src).",
+   "checks": ["next-salary", "init-src", "init-body-src", "create-src", "direct-src", "cancel-src", "create-open-src"]
+  },
+  {
+   "part": "evidence-1",
+   "holds": true,
+   "why": "The linked verified source is Payroll.sol: acceptRelayedCall recovers the approval signature with ECDSA (line 247) and approves only when it equals owner() (line 2491), otherwise rejects (line 2494); owner() reads slot 51 (owner-slot), and the owner-slot probe approves a test key's signature while the unmodified owner slot rejects it with 11 (owner-probe, nonowner-probe).",
+   "checks": ["compare-src", "ecdsa-src", "reject-src", "owner-slot", "owner-probe", "nonowner-probe"]
+  },
+  {
+   "part": "evidence-2",
+   "holds": true,
+   "why": "owner() is 0x0492b9170ec01d91f3aa721ff8ada42dd33fbbb8 (owner-call), an account with no code (owner-code) and nonce 938 (owner-nonce; the nonce was 916 at block 26,000,000, so it is active). transferOwnership is onlyOwner and writes _owner (rotate-src, owner-write); it succeeds from the owner (rotate-ok) and reverts from another caller (rotate-guard).",
+   "checks": ["owner-call", "owner-code", "owner-nonce", "rotate-src", "owner-write", "rotate-ok", "rotate-guard"]
+  },
+  {
+   "part": "evidence-3",
+   "holds": true,
+   "why": "nextSalaryId() returns 1 (next-salary), and initialize set it to 1 (init-src); the contract's ETH balance via Multicall3 getEthBalance is 0 at the block (eth-balance).",
+   "checks": ["next-salary", "init-src", "eth-balance"]
+  },
+  {
+   "part": "title",
+   "holds": true,
+   "why": "The title (69 characters) states the PQ-17 notice: the owner key must be rotated before its account takes real code. The owner is the key acceptRelayedCall compares to (compare-src, owner-probe), is a live EOA with no code (owner-call, owner-code, owner-nonce), and transferOwnership is callable by it (rotate-src, rotate-ok, rotate-guard). It contains no amounts, addresses or pattern codes.",
+   "checks": ["compare-src", "owner-probe", "owner-call", "owner-code", "owner-nonce", "rotate-src", "rotate-ok", "rotate-guard"]
+  },
+  {
+   "part": "justification",
+   "holds": true,
+   "why": "With nobody migrating, the owner EOA has no code (owner-code), so its ECDSA signatures still recover and acceptRelayedCall still approves (ecdsa-src, compare-src); the +3,100 gas is within the hub's 50k gas for acceptRelayedCall (accept-gas-src, hub-push50k). The live owner can call transferOwnership first (owner-call, rotate-src, rotate-ok).",
+   "checks": ["ecdsa-src", "compare-src", "owner-code", "owner-call", "rotate-src", "rotate-ok", "accept-gas-src", "hub-push50k"]
+  },
+  {
+   "part": "severity",
+   "holds": true,
+   "why": "PQ-17 is in the migration-notice category, which is always INFORMATIONAL (patterns.md); nothing breaks without the owner's account taking real code (owner-code, ecdsa-src, compare-src), and the owner can rotate first (rotate-ok). The contract holds $0 and no salary exists (eth-balance, next-salary).",
+   "checks": ["owner-code", "ecdsa-src", "compare-src", "rotate-ok", "eth-balance", "next-salary"]
+  },
+  {
+   "part": "pattern",
+   "holds": true,
+   "why": "The code compares the recovered address with the stored owner (compare-src line 2491; owner-slot holds the owner) and transferOwnership replaces that key (rotate-src, owner-write), so it is PQ-17: a trusted signer key its holder rotates before migrating. The owner's signature is the GSN bouncer approval, not a user's own act with a direct-call equivalent, so it is not PQ-19; the recovered address is not compared with the caller or a named user, so not PQ-16 or PQ-21.",
+   "checks": ["compare-src", "owner-slot", "rotate-src", "owner-write"]
+  },
+  {
+   "part": "action",
+   "holds": true,
+   "why": "The action starts with a verb and is 133 characters. The owner 0x0492...fbb8 is a live EOA with no code (owner-call, owner-code, owner-nonce), transferOwnership is onlyOwner and writes _owner (rotate-src, owner-write), succeeds from the owner (rotate-ok) and reverts from others (rotate-guard), so rotating before the account takes real code is possible; an EIP-7702 delegation still recovers under EIP-8151 (compare-src, ecdsa-src).",
+   "checks": ["owner-call", "owner-code", "owner-nonce", "rotate-src", "owner-write", "rotate-ok", "rotate-guard", "compare-src", "ecdsa-src"]
+  }
+ ],
+ "attempts": {
+  "erc1271": {
+   "result": "tried-holds",
+   "note": "No ERC-1271 path: the runtime bytecode has neither isValidSignature selector (no-1271, no-1271-legacy), and acceptRelayedCall only runs ECDSA.recover and compares to owner() (compare-src, ecdsa-src). A signer with code has no alternative way to be accepted here.",
+   "checks": ["no-1271", "no-1271-legacy", "compare-src", "ecdsa-src"]
+  },
+  "unused-implementation": {
+   "result": "does-not-apply",
+   "note": "The address is the Payroll contract itself, not implementation code behind proxies or clones: the EIP-1967 implementation slot is empty (no-proxy), there is no upgradeTo selector (no-upgrade), it is initialized with a live owner (owner-call, init-revert), and the dossier's scan and copies list are empty.",
+   "checks": ["no-proxy", "no-upgrade", "owner-call", "init-revert"]
+  },
+  "key-state": {
+   "result": "tried-holds",
+   "note": "The key is owner() = 0x0492b9170ec01d91f3aa721ff8ada42dd33fbbb8: set in slot 51 (owner-slot), an EOA with no code (owner-code), nonce 938 (owner-nonce; 916 at block 26,000,000). It is the key the code checks: overriding slot 51 to a test key makes that key's signature approve (owner-probe), stubbing the base trusted-signer slot changes nothing (trusted-probe), and the unmodified owner slot rejects the test signature with 11 (nonowner-probe).",
+   "checks": ["owner-call", "owner-slot", "owner-code", "owner-nonce", "owner-probe", "trusted-probe", "nonowner-probe"]
+  },
+  "setter": {
+   "result": "tried-holds",
+   "note": "transferOwnership is onlyOwner and calls _transferOwnership, which requires a non-zero new owner and writes _owner (rotate-src, owner-write); from the live owner it succeeds (rotate-ok) and from a non-owner it reverts (rotate-guard). All initialize functions revert (init-revert, init0-revert, init1-revert), so there is no other way to change the owner.",
+   "checks": ["rotate-src", "owner-write", "rotate-ok", "rotate-guard", "owner-call", "owner-code", "owner-nonce", "init-revert", "init0-revert", "init1-revert"]
+  },
+  "path-closed": {
+   "result": "tried-holds",
+   "note": "The signed path is not closed: acceptRelayedCall approves a valid signature of the key in the owner slot (owner-probe), and the stored hub 0xd216...f494 is a deployed 15,132-byte contract containing acceptRelayedCall's selector (hub-addr, hub-code, hub-has-accept). Its deposit for this contract is 0 at the block (hub-balance), but the hub has depositFor(address)'s selector (hub-has-deposit) and the interface declares it payable (depositFor-src), so anyone can fund the path: dormant, not closed for good.",
+   "checks": ["owner-probe", "hub-addr", "hub-code", "hub-has-accept", "hub-balance", "hub-has-deposit", "depositFor-src"]
+  },
+  "direct-path": {
+   "result": "tried-holds",
+   "note": "The card says direct calls still work, and they do: withdrawFromSalary authorizes _msgSender() == employee or a whitelisted relayer (direct-src), cancelSalary authorizes the company or employee (cancel-src), and createSalary is open to any caller (create-open-src); none uses a signature. The owner's signed act is the bouncer approval for relayed calls, which has no direct-call equivalent, so PQ-17 stands.",
+   "checks": ["direct-src", "cancel-src", "create-open-src"]
+  },
+  "rechecked-later": {
+   "result": "does-not-apply",
+   "note": "acceptRelayedCall checks the approval signature in the same RelayHub relayCall that uses it (compare-src, reject-src); the contract stores no signature and has no later on-chain check, voucher or channel state. So this is not a PQ-15 rated finding.",
+   "checks": ["compare-src", "reject-src"]
+  },
+  "taken-back": {
+   "result": "does-not-apply",
+   "note": "The card is a PQ-17 migration notice, not a rated PQ-15 signature finding; the only signature is the bouncer approval checked in the same call (compare-src), and no other party holds it for a later step.",
+   "checks": ["compare-src"]
+  },
+  "wrong-code": {
+   "result": "tried-holds",
+   "note": "The verified Payroll.sol source is what runs at this address: the runtime code is 10,281 bytes (payroll-code), carries acceptRelayedCall's and transferOwnership's selectors (accept-selector, transfer-selector), has no upgradeTo selector (no-upgrade) and no EIP-1967 implementation slot (no-proxy). The owner-slot, owner-probe and trusted-probe results match lines 2491-2494 exactly.",
+   "checks": ["payroll-code", "accept-selector", "transfer-selector", "no-upgrade", "no-proxy", "owner-probe", "trusted-probe", "nonowner-probe", "compare-src"]
+  },
+  "value-whose": {
+   "result": "tried-holds",
+   "note": "The card states $0 held in ETH and priced tokens: the ETH balance via Multicall3 is 0 (eth-balance) and the dossier's tool read 0 priced tokens and $0 value; the dossier's copies list is empty and copies is 1, so nothing is counted across copies. No whose field is stated because the value is 0.",
+   "checks": ["eth-balance"]
+  },
+  "children": {
+   "result": "does-not-apply",
+   "note": "The signature check, the stored owner and transferOwnership are all in Payroll.sol at this address (compare-src, ecdsa-src, rotate-src, owner-slot); the contracts it calls (Sablier) or that call it (RelayHub) do not hold the owner comparison.",
+   "checks": ["compare-src", "ecdsa-src", "rotate-src", "owner-slot"]
+  },
+  "gas": {
+   "result": "does-not-apply",
+   "note": "This is not a gas finding: the card is a migration notice, not PQ-14 or PQ-18. ECDSA.recover calls the Solidity ecrecover builtin (ecdsa-src), which forwards all gas; the hub calls acceptRelayedCall with 50k gas (accept-gas-src, hub-push50k). An eth_call probe needs about 10k execution gas today, so the +3,100 cold recovery cost does not exhaust the 50k.",
+   "checks": ["ecdsa-src", "accept-gas-src", "hub-push50k"]
+  },
+  "breaks-by-itself": {
+   "result": "tried-holds",
+   "note": "Nothing fails with nobody migrating: the only recovery site is acceptRelayedCall (ecdsa-src), the owner is an EOA with no code so its signatures still recover (owner-code), and the +3,100 gas fits well within the hub's 50k gas for acceptRelayedCall (accept-gas-src, hub-push50k); the dossier's scan has no replay.",
+   "checks": ["ecdsa-src", "owner-code", "accept-gas-src", "hub-push50k"]
+  }
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {
+   "id": "compare-src",
+   "source": "0x9989c0c19db60f6243c1009371612233aa4711d1",
+   "file": "Payroll.sol",
+   "line": 2491,
+   "has": "if (keccak256(blob).toEthSignedMessageHash().recover(approvalData) == owner()) {",
+   "says": "acceptRelayedCall approves only when the approval signature recovers with ECDSA to owner()"
+  },
+  {
+   "id": "reject-src",
+   "source": "0x9989c0c19db60f6243c1009371612233aa4711d1",
+   "file": "Payroll.sol",
+   "line": 2494,
+   "has": "return _rejectRelayedCall(uint256(GSNBouncerSignatureErrorCodes.INVALID_SIGNER));",
+   "says": "any other recovered address is rejected with code 11"
+  },
+  {
+   "id": "ecdsa-src",
+   "source": "0x9989c0c19db60f6243c1009371612233aa4711d1",
+   "file": "Payroll.sol",
+   "line": 247,
+   "has": "return ecrecover(hash, v, r, s);",
+   "says": "ECDSA.recover returns the ecrecover precompile result directly"
+  },
+  {
+   "id": "recover-len-src",
+   "source": "0x9989c0c19db60f6243c1009371612233aa4711d1",
+   "file": "Payroll.sol",
+   "lines": [211, 213],
+   "has": "if (signature.length != 65) { return (address(0)); }",
+   "says": "a malformed signature recovers to address(0)"
+  },
+  {
+   "id": "owner-call",
+   "call": "0x9989c0c19db60f6243c1009371612233aa4711d1",
+   "fn": "owner()(address)",
+   "is": "0x0492b9170ec01d91f3aa721ff8ada42dd33fbbb8",
+   "says": "owner() at the block is 0x0492...fbb8"
+  },
+  {
+   "id": "owner-code",
+   "code": "0x0492b9170ec01d91f3aa721ff8ada42dd33fbbb8",
+   "is": "empty",
+   "says": "the owner account holds no code at the block"
+  },
+  {
+   "id": "owner-nonce",
+   "nonce": "0x0492b9170ec01d91f3aa721ff8ada42dd33fbbb8",
+   "is": 938,
+   "says": "the owner account has sent 938 transactions, so its key is live"
+  },
+  {
+   "id": "owner-slot",
+   "storage": "0x9989c0c19db60f6243c1009371612233aa4711d1",
+   "slot": "0x0000000000000000000000000000000000000000000000000000000000000033",
+   "is": "0x0000000000000000000000000492b9170ec01d91f3aa721ff8ada42dd33fbbb8",
+   "says": "storage slot 51 holds the owner address"
+  },
+  {
+   "id": "owner-probe",
+   "call": "0x9989c0c19db60f6243c1009371612233aa4711d1",
+   "fn": "acceptRelayedCall(address,address,bytes,uint256,uint256,uint256,uint256,bytes,uint256)(uint256,bytes)",
+   "args": ["0x0000000000000000000000000000000000000001", "0x0000000000000000000000000000000000000002", "0x12345678", 0, 0, 100000, 7, "0xef4dabb8f482047371900593fb1dd82879a2e94780165b5f0a7b50a021d1860106cd87e70f50bc27bf7785f24fbdc73cd90cdfd9b616a050a8daee99f8063f151c", 0],
+   "override": {"0x9989c0c19db60f6243c1009371612233aa4711d1": {"stateDiff": {"0x0000000000000000000000000000000000000000000000000000000000000033": "0x0000000000000000000000007e5f4552091a69125d5dfcb7b8c2659029395bdf"}}},
+   "is": [0, "0x"],
+   "says": "with the owner slot set to the test key, that key's signature is approved (0)"
+  },
+  {
+   "id": "nonowner-probe",
+   "call": "0x9989c0c19db60f6243c1009371612233aa4711d1",
+   "fn": "acceptRelayedCall(address,address,bytes,uint256,uint256,uint256,uint256,bytes,uint256)(uint256,bytes)",
+   "args": ["0x0000000000000000000000000000000000000001", "0x0000000000000000000000000000000000000002", "0x12345678", 0, 0, 100000, 7, "0xef4dabb8f482047371900593fb1dd82879a2e94780165b5f0a7b50a021d1860106cd87e70f50bc27bf7785f24fbdc73cd90cdfd9b616a050a8daee99f8063f151c", 0],
+   "is": [11, "0x"],
+   "says": "a valid signature of a non-owner key is rejected with code 11"
+  },
+  {
+   "id": "trusted-probe",
+   "call": "0x9989c0c19db60f6243c1009371612233aa4711d1",
+   "fn": "acceptRelayedCall(address,address,bytes,uint256,uint256,uint256,uint256,bytes,uint256)(uint256,bytes)",
+   "args": ["0x0000000000000000000000000000000000000001", "0x0000000000000000000000000000000000000002", "0x12345678", 0, 0, 100000, 7, "0xef4dabb8f482047371900593fb1dd82879a2e94780165b5f0a7b50a021d1860106cd87e70f50bc27bf7785f24fbdc73cd90cdfd9b616a050a8daee99f8063f151c", 0],
+   "override": {"0x9989c0c19db60f6243c1009371612233aa4711d1": {"stateDiff": {"0xe7b237a4017a399d277819456dce32c2356236bbc518a6d84a9a8d1cfdf1e9c5": "0x0000000000000000000000007e5f4552091a69125d5dfcb7b8c2659029395bdf"}}},
+   "is": [11, "0x"],
+   "says": "stubbing the trusted-signer slot changes nothing, so acceptRelayedCall does not read it"
+  },
+  {
+   "id": "trusted-slot",
+   "storage": "0x9989c0c19db60f6243c1009371612233aa4711d1",
+   "slot": "0xe7b237a4017a399d277819456dce32c2356236bbc518a6d84a9a8d1cfdf1e9c5",
+   "is": "0x0000000000000000000000000492b9170ec01d91f3aa721ff8ada42dd33fbbb8",
+   "says": "the base contract's trusted-signer slot holds the same address as the owner"
+  },
+  {
+   "id": "rotate-src",
+   "source": "0x9989c0c19db60f6243c1009371612233aa4711d1",
+   "file": "Payroll.sol",
+   "lines": [1161, 1163],
+   "has": "function transferOwnership(address newOwner) public onlyOwner { _transferOwnership(newOwner); }",
+   "says": "transferOwnership is onlyOwner and calls _transferOwnership"
+  },
+  {
+   "id": "owner-write",
+   "source": "0x9989c0c19db60f6243c1009371612233aa4711d1",
+   "file": "Payroll.sol",
+   "line": 1172,
+   "has": "_owner = newOwner;",
+   "says": "transferOwnership writes the new owner into storage"
+  },
+  {
+   "id": "rotate-guard",
+   "call": "0x9989c0c19db60f6243c1009371612233aa4711d1",
+   "fn": "transferOwnership(address)",
+   "args": ["0x7e5f4552091a69125d5dfcb7b8c2659029395bdf"],
+   "from": "0x0000000000000000000000000000000000000002",
+   "reverts": true,
+   "says": "transferOwnership from a non-owner reverts"
+  },
+  {
+   "id": "rotate-ok",
+   "call": "0x9989c0c19db60f6243c1009371612233aa4711d1",
+   "from": "0x0492b9170ec01d91f3aa721ff8ada42dd33fbbb8",
+   "reverts": false,
+   "data": "0xf2fde38b0000000000000000000000007e5f4552091a69125d5dfcb7b8c2659029395bdf",
+   "is": "0x",
+   "says": "transferOwnership from the owner succeeds, so the owner can replace the key"
+  },
+  {
+   "id": "init-src",
+   "source": "0x9989c0c19db60f6243c1009371612233aa4711d1",
+   "file": "Payroll.sol",
+   "line": 2415,
+   "has": "nextSalaryId = 1;",
+   "says": "initialize starts nextSalaryId at 1"
+  },
+  {
+   "id": "init-body-src",
+   "source": "0x9989c0c19db60f6243c1009371612233aa4711d1",
+   "file": "Payroll.sol",
+   "lines": [2410, 2416],
+   "has": "function initialize(address ownerAddress, address signerAddress, address sablierAddress) public initializer { OwnableWithoutRenounce.initialize(ownerAddress); GSNRecipient.initialize(); GSNBouncerSignature.initialize(signerAddress); sablier = Sablier(sablierAddress); nextSalaryId = 1; }",
+   "says": "initialize is one-shot and sets the owner, hub, signer, sablier and nextSalaryId"
+  },
+  {
+   "id": "init-revert",
+   "call": "0x9989c0c19db60f6243c1009371612233aa4711d1",
+   "fn": "initialize(address,address,address)",
+   "args": ["0x0000000000000000000000000000000000000001", "0x0000000000000000000000000000000000000002", "0x0000000000000000000000000000000000000003"],
+   "from": "0x0000000000000000000000000000000000000004",
+   "reverts_with": "Contract instance has already been initialized",
+   "says": "the contract is already initialized and initialize cannot run again"
+  },
+  {
+   "id": "init0-revert",
+   "call": "0x9989c0c19db60f6243c1009371612233aa4711d1",
+   "fn": "initialize()",
+   "from": "0x0000000000000000000000000000000000000004",
+   "reverts_with": "Contract instance has already been initialized",
+   "says": "the base initializer cannot run again either"
+  },
+  {
+   "id": "init1-revert",
+   "call": "0x9989c0c19db60f6243c1009371612233aa4711d1",
+   "fn": "initialize(address)",
+   "args": ["0x0000000000000000000000000000000000000009"],
+   "from": "0x0000000000000000000000000000000000000004",
+   "reverts_with": "Contract instance has already been initialized",
+   "says": "the owner/signer initializer cannot run again either"
+  },
+  {
+   "id": "next-salary",
+   "call": "0x9989c0c19db60f6243c1009371612233aa4711d1",
+   "fn": "nextSalaryId()(uint256)",
+   "is": 1,
+   "says": "nextSalaryId is 1: no salary has been created through this contract"
+  },
+  {
+   "id": "create-src",
+   "source": "0x9989c0c19db60f6243c1009371612233aa4711d1",
+   "file": "Payroll.sol",
+   "line": 2559,
+   "has": "(vars.mathErr, nextSalaryId) = addUInt(nextSalaryId, uint256(1));",
+   "says": "each createSalary increments nextSalaryId"
+  },
+  {
+   "id": "direct-src",
+   "source": "0x9989c0c19db60f6243c1009371612233aa4711d1",
+   "file": "Payroll.sol",
+   "lines": [2382, 2389],
+   "has": "_msgSender() == employee || relayers[_msgSender()][salaryId],",
+   "says": "withdrawFromSalary authorizes the caller's address, not an owner signature"
+  },
+  {
+   "id": "cancel-src",
+   "source": "0x9989c0c19db60f6243c1009371612233aa4711d1",
+   "file": "Payroll.sol",
+   "lines": [2369, 2376],
+   "has": "_msgSender() == salary.company || _msgSender() == employee,",
+   "says": "cancelSalary authorizes the caller's address, not an owner signature"
+  },
+  {
+   "id": "create-open-src",
+   "source": "0x9989c0c19db60f6243c1009371612233aa4711d1",
+   "file": "Payroll.sol",
+   "lines": [2542, 2545],
+   "has": "external returns (uint256 salaryId)",
+   "says": "createSalary is external with no access modifier, open to any caller"
+  },
+  {
+   "id": "eth-balance",
+   "call": "0xca11bde05977b3631167028862be2a173976ca11",
+   "fn": "getEthBalance(address)(uint256)",
+   "args": ["0x9989c0c19db60f6243c1009371612233aa4711d1"],
+   "is": 0,
+   "says": "the contract holds no ETH at the block"
+  },
+  {
+   "id": "no-1271",
+   "bytecode": "0x9989c0c19db60f6243c1009371612233aa4711d1",
+   "has": "0x1626ba7e",
+   "absent": true,
+   "says": "the runtime code holds no ERC-1271 isValidSignature selector"
+  },
+  {
+   "id": "no-1271-legacy",
+   "bytecode": "0x9989c0c19db60f6243c1009371612233aa4711d1",
+   "has": "0x20c13b0b",
+   "absent": true,
+   "says": "the runtime code holds no legacy isValidSignature selector"
+  },
+  {
+   "id": "no-proxy",
+   "storage": "0x9989c0c19db60f6243c1009371612233aa4711d1",
+   "slot": "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc",
+   "is": 0,
+   "says": "the EIP-1967 implementation slot is empty, so the address is not a proxy"
+  },
+  {
+   "id": "no-upgrade",
+   "selector": "0x9989c0c19db60f6243c1009371612233aa4711d1",
+   "fn": "upgradeTo(address)",
+   "absent": true,
+   "says": "the runtime code has no upgradeTo function"
+  },
+  {
+   "id": "accept-selector",
+   "selector": "0x9989c0c19db60f6243c1009371612233aa4711d1",
+   "fn": "acceptRelayedCall(address,address,bytes,uint256,uint256,uint256,uint256,bytes,uint256)",
+   "says": "the runtime code carries acceptRelayedCall's selector"
+  },
+  {
+   "id": "transfer-selector",
+   "selector": "0x9989c0c19db60f6243c1009371612233aa4711d1",
+   "fn": "transferOwnership(address)",
+   "says": "the runtime code carries transferOwnership's selector"
+  },
+  {
+   "id": "hub-code",
+   "code": "0xd216153c06e857cd7f72665e0af1d7d82172f494",
+   "is": "contract",
+   "bytes": 15132,
+   "says": "the stored RelayHub is a deployed contract of 15,132 bytes"
+  },
+  {
+   "id": "hub-has-accept",
+   "bytecode": "0xd216153c06e857cd7f72665e0af1d7d82172f494",
+   "has": "0x83947ea0",
+   "says": "the hub's runtime code references acceptRelayedCall's selector"
+  },
+  {
+   "id": "hub-has-deposit",
+   "bytecode": "0xd216153c06e857cd7f72665e0af1d7d82172f494",
+   "has": "0xaa67c919",
+   "says": "the hub's runtime code references depositFor(address)'s selector"
+  },
+  {
+   "id": "hub-balance",
+   "call": "0xd216153c06e857cd7f72665e0af1d7d82172f494",
+   "fn": "balanceOf(address)(uint256)",
+   "args": ["0x9989c0c19db60f6243c1009371612233aa4711d1"],
+   "is": 0,
+   "says": "the contract's RelayHub deposit is zero at the block"
+  },
+  {
+   "id": "accept-gas-src",
+   "source": "0x9989c0c19db60f6243c1009371612233aa4711d1",
+   "file": "Payroll.sol",
+   "lines": [2461, 2461],
+   "has": "{acceptRelayedCall} is called with 50k gas: if it runs out during execution, the request will be considered",
+   "says": "the source states the RelayHub calls acceptRelayedCall with 50k gas"
+  },
+  {
+   "id": "depositFor-src",
+   "source": "0x9989c0c19db60f6243c1009371612233aa4711d1",
+   "file": "Payroll.sol",
+   "line": 531,
+   "has": "function depositFor(address target) public payable;",
+   "says": "the IRelayHub interface declares depositFor(address) public payable"
+  },
+  {
+   "id": "hub-push50k",
+   "bytecode": "0xd216153c06e857cd7f72665e0af1d7d82172f494",
+   "has": "0x61c350",
+   "says": "the hub bytecode contains PUSH2 0xc350 (50,000), the gas it forwards to acceptRelayedCall"
+  },
+  {
+   "id": "payroll-code",
+   "code": "0x9989c0c19db60f6243c1009371612233aa4711d1",
+   "is": "contract",
+   "bytes": 10281,
+   "says": "the address holds 10,281 bytes of contract code"
+  },
+  {
+   "id": "hub-addr",
+   "call": "0x9989c0c19db60f6243c1009371612233aa4711d1",
+   "fn": "getHubAddr()(address)",
+   "is": "0xd216153c06e857cd7f72665e0af1d7d82172f494",
+   "says": "the contract's stored RelayHub is 0xd216...f494"
+  },
+  {
+   "id": "empty-recovery-probe",
+   "call": "0x9989c0c19db60f6243c1009371612233aa4711d1",
+   "fn": "acceptRelayedCall(address,address,bytes,uint256,uint256,uint256,uint256,bytes,uint256)(uint256,bytes)",
+   "args": ["0x0000000000000000000000000000000000000001", "0x0000000000000000000000000000000000000002", "0x12345678", 0, 0, 100000, 7, "0x0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001b", 0],
+   "is": [11, "0x"],
+   "says": "an empty ecrecover result (r=0,s=0,v=27) becomes address(0) and is rejected with code 11"
+  }
+ ]
+}
