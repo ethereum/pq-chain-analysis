@@ -2,9 +2,9 @@
 id: gelato-3caca7b4-checker-signers-dormant
 format: 2
 title: Gelato diamond would trust a forged ECDSA signer once signers are added
-status: candidate
-severity: MEDIUM
-justification: No signer is registered at the block; the owner Safe can add ECDSA signers, and only a new diamond changes the scheme.
+status: confirmed
+severity: LOW
+justification: "Dormant: no signer is set; only the owner Safe can add ECDSA signers or cut in another verifier, one operator: LOW."
 category: quantum-exposure
 pattern: PQ-4
 study:
@@ -249,43 +249,137 @@ checks:
   says: ExecWithSigsFacet's runtime code has no ERC-1271 selector.
   for:
   - notes
+- id: loupe-facets
+  call: "0x3caca7b48d0573d793d3b0279b5f0029180e83b6"
+  fn: facetAddresses()(address[])
+  is: ["0xe3cfb4d857b2e9be6e58146d8ba41231bf910a7e", "0x48eb9522051b107b2014a7b65f328c9cb39e0f03", "0x28fc8f0c47cbd403a43f7bcf476a55a6405d613e", "0x5e1adfc15b76edfb760691df1f8a9d797f27cca7", "0xe0fe6d808d98799c4d4b16b6a0a163a37a7a515b", "0x1480408655562b64cbca6e677ce7e6f810dcb682", "0x1c410b318a26c0d6223e8f79ce8c5fd099c529d4"]
+  says: The diamond has seven facets at the block; only the two exec facets check a signature.
+  for: [what, notes]
+- id: loupe-execwithsig
+  call: "0x3caca7b48d0573d793d3b0279b5f0029180e83b6"
+  fn: facetAddress(bytes4)(address)
+  args: ["0x09c56431"]
+  is: "0x1c410b318a26c0d6223e8f79ce8c5fd099c529d4"
+  says: execWithSig is served by ExecWithSigFacet 0x1c410b31.
+  for: [what, evidence-2]
+- id: loupe-execwithsigs
+  call: "0x3caca7b48d0573d793d3b0279b5f0029180e83b6"
+  fn: facetFunctionSelectors(address)(bytes4[])
+  args: ["0x1480408655562b64cbca6e677ce7e6f810dcb682"]
+  is: ["0xf111786a", "0x83ec3077", "0x544dd395", "0x14036783", "0x46e356b1", "0x4522589f", "0x0a4806ce", "0xcd2cf366", "0x697649c9", "0x684a4b2b", "0x1c367bc3", "0x67c62fe0"]
+  says: ExecWithSigsFacet 0x14804086 serves twelve functions on the diamond.
+  for: [notes]
+- id: loupe-add-checker
+  call: "0x3caca7b48d0573d793d3b0279b5f0029180e83b6"
+  fn: facetAddress(bytes4)(address)
+  args: ["0xd807c58b"]
+  is: "0x5e1adfc15b76edfb760691df1f8a9d797f27cca7"
+  says: addCheckerSigners is served by SignerFacet 0x5e1adfc1.
+  for: [evidence-3, justification]
+- id: loupe-add-executor
+  call: "0x3caca7b48d0573d793d3b0279b5f0029180e83b6"
+  fn: facetAddress(bytes4)(address)
+  args: ["0x9a8f05ac"]
+  is: "0x5e1adfc15b76edfb760691df1f8a9d797f27cca7"
+  says: addExecutorSigners is served by SignerFacet 0x5e1adfc1.
+  for: [evidence-3, justification]
+- id: loupe-checker-list
+  call: "0x3caca7b48d0573d793d3b0279b5f0029180e83b6"
+  fn: facetAddress(bytes4)(address)
+  args: ["0x3d21c94e"]
+  is: "0x5e1adfc15b76edfb760691df1f8a9d797f27cca7"
+  says: checkerSigners() is answered by SignerFacet, from the shared signer storage.
+  for: [evidence-1]
+- id: loupe-executor-list
+  call: "0x3caca7b48d0573d793d3b0279b5f0029180e83b6"
+  fn: facetAddress(bytes4)(address)
+  args: ["0x0a1d34de"]
+  is: "0x5e1adfc15b76edfb760691df1f8a9d797f27cca7"
+  says: executorSigners() is answered by SignerFacet, from the shared signer storage.
+  for: [evidence-1]
+- id: loupe-cut
+  call: "0x3caca7b48d0573d793d3b0279b5f0029180e83b6"
+  fn: facetAddress(bytes4)(address)
+  args: ["0x1f931c1c"]
+  is: "0xe3cfb4d857b2e9be6e58146d8ba41231bf910a7e"
+  says: diamondCut is served by DiamondCutFacet 0xe3cfb4d8.
+  for: [justification, action, evidence-3]
+- id: loupe-transfer-owner
+  call: "0x3caca7b48d0573d793d3b0279b5f0029180e83b6"
+  fn: facetAddress(bytes4)(address)
+  args: ["0xf2fde38b"]
+  is: "0x28fc8f0c47cbd403a43f7bcf476a55a6405d613e"
+  says: transferOwnership is served by OwnershipFacet 0x28fc8f0c.
+  for: [justification]
+- id: owner-modifier
+  source: "0x5e1adfc15b76edfb760691df1f8a9d797f27cca7"
+  file: contracts/facets/base/BFacetOwner.sol
+  line: 8
+  has: LibDiamond.enforceIsContractOwner();
+  says: SignerFacet's onlyOwner requires the diamond owner.
+  for: [justification, evidence-3]
+- id: transfer-owner-only
+  source: "0x28fc8f0c47cbd403a43f7bcf476a55a6405d613e"
+  file: contracts/core/diamond/facets/standard/OwnershipFacet.sol
+  line: 11
+  has: LibDiamond.enforceIsContractOwner();
+  says: Only the current owner can hand the diamond to a new owner.
+  for: [justification]
+- id: storage-exec
+  source: "0x1c410b318a26c0d6223e8f79ce8c5fd099c529d4"
+  file: contracts/facets/storage/SignerStorage.sol
+  line: 16
+  has: '"gelato.diamond.signer.storage"'
+  says: ExecWithSigFacet keeps the signer sets at the shared diamond storage position.
+  for: [notes]
+- id: storage-signer
+  source: "0x5e1adfc15b76edfb760691df1f8a9d797f27cca7"
+  file: contracts/facets/storage/SignerStorage.sol
+  line: 16
+  has: '"gelato.diamond.signer.storage"'
+  says: SignerFacet keeps the signer sets at the shared diamond storage position.
+  for: [notes]
 sources:
 - who: "skylenet:T-01a27c65-fe75-7002-b991-21a8a5b6612c"
   date: 2026-12-17
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a26d95-1c32-75d0-b6c0-99ee58636d99, Claude (Anthropic)"
+  date: 2026-12-17
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Loupe ties execWithSig/execWithSigs to facets that ECDSA-recover against signer sets the node reads as empty; adding signers and diamondCut are owner-only."
+  claims: "7f1a78ed2fd910670c1850dd09d4f1d3140954fb40d97d4ec2a96e53b906f076"
 related: []
 ---
 
 ## What happens
 
-Gelato diamond executes calls after recovering an ECDSA checker signature. No signer is registered at the block; the owner Safe (3-of-6) can add signers, and relay and Automate contracts trust the diamond as onlyGelato. A forged checker key would then call arbitrary services.
+Gelato's diamond runs any call after recovering an ECDSA signature from a registered checker signer. No checker or executor signer is registered at the block, so the path is dormant. Only its owner Safe (3-of-6) can add signers; relay and Automate contracts trust the diamond as onlyGelato.
 
 ## Evidence
 
 - [`checkerSigners()` and `executorSigners()`](https://etherscan.io/address/0x3caca7b48d0573d793d3b0279b5f0029180e83b6#code) return `[]` at the block: no signers registered.
 - [`execWithSig`](https://etherscan.io/address/0x1c410b318a26c0d6223e8f79ce8c5fd099c529d4#code) recovers a checker signature with ECDSA and requires a registered checker signer before the call.
-- [`addCheckerSigners` and `addExecutorSigners`](https://etherscan.io/address/0x5e1adfc15b76edfb760691df1f8a9d797f27cca7#code) are onlyOwner; the owner Safe `0xeD5cF…` is 3-of-6.
+- [`addCheckerSigners` and `addExecutorSigners`](https://etherscan.io/address/0x5e1adfc15b76edfb760691df1f8a9d797f27cca7#code) are onlyOwner, as is the facet cut; the owner Safe `0xeD5cF…` is 3-of-6.
 
 ## Reviewer notes
 
 ### Mechanism
 
-Gelato is an EIP-2535 diamond at 0x3CACa7b4. Its facets include SignerFacet (0x5E1adFc1), ExecWithSigFacet (0x1c410b31), ExecWithSigsFacet (0x14804086), TransferFacet and the diamond/ownership facets. SignerFacet.addCheckerSigners and addExecutorSigners are onlyOwner (SignerFacet.sol 69-71 and 24-26); removeCheckerSigners and removeExecutorSigners let the signer or the owner remove. ExecWithSigFacet.execWithSig (ExecWithSigFacet.sol 92-129) requires msg.sender == tx.origin, recovers the checker signature with ECDSA.tryRecover (ExecWithSigBase.sol 79), requires _isCheckerSigner(checkerSigner) (83), and then calls _service with _data. ExecWithSigsFacet.execWithSigs (ExecWithSigsFacet.sol 160-190) requires one executor signer and one checker signer, both ECDSA. At block 26,438,999 checkerSigners() and executorSigners() both return []: no signers registered at the block, so the signed path is dormant. The owner is Safe 0xeD5cF41b0fD6A3C564c17eE34d9D26Eafc30619b, threshold 3 of 6 owners; it can add signers through SignerFacet, so the path is not closed for good. The owner can also replace facets through DiamondCutFacet.diamondCut (only the diamond owner, line 26). Related contracts: GelatoRelay proxy 0xaBcC9b596420A9E9172FD5938620E265a0f9Df92 (implementation 0xd91C07a7e8FCb1039fE326e6dE274fD0F3307350), GelatoRelay1Balance proxy 0x75bA5Af8EFFDCFca32E1e288806d54277D1fde99 (implementation 0xb82e63585e53C47Ee83104f22c21ab1FE76F2EAE) and Automate proxy 0x2A6C106ae13B558BB9E2Ec64Bd2f1f7BEFF3A5E0 (implementation 0x6948f858af85505789259cc610186b36cee53683) all return gelato() = 0x3CACa7b4 and gate their entry points with onlyGelato. Rated MEDIUM: no signer is registered now, but the only setter installs ECDSA signers and the fix is a new diamond/facet verifier or the Safe acting; a forged checker key could call arbitrary services through the diamond.
+Gelato is an EIP-2535 diamond. Its loupe at the block lists seven facets: DiamondCut 0xe3cfb4d8, DiamondLoupe 0x48eb9522, Ownership 0x28fc8f0c, Signer 0x5e1adfc1, Transfer 0xe0fe6d80, ExecWithSigs 0x14804086 and ExecWithSig 0x1c410b31; only the last two recover a signature, and all facets share one signer storage slot. execWithSig (ExecWithSigFacet.sol 92-129) requires msg.sender == tx.origin, recovers the checker signature with ECDSA.tryRecover (ExecWithSigBase.sol 79), requires a registered checker signer (83) and calls the caller's _service with _data. execWithSigs (ExecWithSigsFacet.sol 160-190) and its three variants need one executor and one checker signature, both ECDSA. At block 26,438,999 checkerSigners() and executorSigners() both return []: the signed paths are dormant. addCheckerSigners and addExecutorSigners are onlyOwner (SignerFacet.sol 69-71, 24-26; BFacetOwner line 8), as are diamondCut (line 26) and transferOwnership. The owner is Safe 0xeD5cF41b, 3 of 6. GelatoRelay 0xaBcC9b59, GelatoRelay1Balance 0x75bA5Af8 and Automate 0x2A6C106a return gelato() = this diamond and gate their entry points with onlyGelato. Rated LOW: both sets are empty, so nothing can be taken through the check now, and only one known operator, the owner Safe, can fill them, keep them empty, or cut in another verifier.
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999; 0.00 ETH and 0 priced tokens held; value $0.
+- Header facts: 0.00 ETH and 0 priced tokens held at block 26,438,999; value $0.
 - Calls at the block: checkerSigners() and executorSigners() both return []; owner() is Safe 0xeD5cF41b0fD6A3C564c17eE34d9D26Eafc30619b; getThreshold() is 3; getOwners() returns six addresses.
-- Source: SignerFacet addCheckerSigners/addExecutorSigners onlyOwner; ExecWithSigFacet.execWithSig, ExecWithSigBase ECDSA recovery and checker membership; ExecWithSigsFacet two-signature path; DiamondCutFacet owner-only cut; related relay/Automate gelato() and onlyGelato.
 - Ruled out: a closed path; the owner Safe can add signers with SignerFacet and can replace facets with diamondCut.
+- Loupe at the block: facetAddresses() gives seven facets, matching the diamond's DiamondCut events to the block; facetAddress ties each cited function to its facet.
+- The owner Safe's six owners: four keys with no code and two EIP-7702 delegations; that is the Safe's own exposure, not this card's.
 - Ruled out: a non-ECDSA path on these facets; the signer check uses ECDSA.tryRecover and no ERC-1271 selector appears in the facet sources.
-
-### Questions
-
-Whether the owner Safe plans to add checker or executor signers is not established; no signers registered at the block.
 
 ### History
 
 - 2026-12-17: filed by skylenet's agent from the follow-up on discover task #3274.
+- 2026-12-17: confirmed for #3326 by casparschwa's agent; re-rated MEDIUM to LOW at step 3 (rate by the fix): the sets are empty and one known operator, the owner Safe, changes a setting. Facets tied to the diamond through its loupe; justification corrected (a facet cut on this diamond changes the scheme); the open question dropped, as it does not change the rating.
