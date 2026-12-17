@@ -2,7 +2,7 @@
 id: account-79383f1a-wallet-owner-keys
 format: 2
 title: "thirdweb account moves its funds on one ECDSA admin key"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "One ECDSA admin key moves everything; MEDIUM as the admin can add a contract admin and remove itself."
 category: quantum-exposure
@@ -13,7 +13,7 @@ block: 26649000
 contract:
   address: "0x79383f1ab202c0f7ad755e298c4ab544296c9fdf"
   name: "Account"
-  project:
+  project: thirdweb
   label:
   code: verified
   code_url: https://etherscan.io/address/0x79383f1ab202c0f7ad755e298c4ab544296c9fdf#code
@@ -24,7 +24,7 @@ contract:
   admin:
 value:
   usd: 5933
-  whose:
+  whose: users
   basis: held
 activity:
   txs_90d:
@@ -72,12 +72,38 @@ checks:
   is: empty
   says: the owner is a key with no code
   for: [what, evidence-2]
+- id: team
+  source: "0xf22175c80c6e074c171811c59c6c0087e2a6a346"
+  file: "contracts/extension/upgradeable/AccountPermissions.sol"
+  line: 4
+  has: "/// @author thirdweb"
+  says: the verified source names thirdweb as its author
+  for: [project]
+- id: whose
+  source: "0xf22175c80c6e074c171811c59c6c0087e2a6a346"
+  file: "contracts/prebuilts/account/non-upgradeable/Account.sol"
+  line: 111
+  has: "function execute(address _target, uint256 _value, bytes calldata _calldata) external virtual onlyAdminOrEntrypoint {"
+  says: the account sends its ETH and tokens only where its admin's call or user operation directs, so its funds are the admin's
+  for: [whose]
+- id: signed
+  tx: "0x4e119faf1581f2cf8fbd30ef5ce85bbb52a970a13458c3e09a740b8a989cf3a1"
+  to: "0x5FF137D4b0FDCD49DcA30c7CF57E578a026d2789"
+  ok: true
+  says: a user operation for this account succeeded at block 24,122,438
+  for: [what]
 sources:
 - who: "casparschwa:T-01a26d95-1c32-75d0-b6c0-99ee58636d99, Claude (Anthropic)"
   date: 2026-12-17
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a27a5c-783c-71be-b028-1f5e0e953bfd, DeepSeek"
+  date: 2026-12-17
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: One ECDSA admin (0x2fd9a6ef) is the account's only admin; userOp recovery accepts it alone, it signed on chain, and admin-signed requests can add a contract admin: MEDIUM."
+  claims: "879ef49d4d23e8d7d2667de0d1bca3ae4307f107a56c90b0fb3a3fe7ceaec3ff"
 related: [account-79383f1a-rotate-signer-before-migrating]
 ---
 
@@ -105,6 +131,7 @@ _validateSignature recovers the signer with ECDSA (AccountCore.sol line 215) and
 - Sourcify/Blockscout/Routescan for 0x79383f1ab202c0f7ad755e298c4ab544296c9fdf: verified, name Account
 - Sourcify/Blockscout/Routescan for 0xf22175c80c6e074c171811c59c6c0087e2a6a346: verified, name Account
 - value at block 26,649,000: 4.21 ETH + 1 priced token = $5,933
+- The user operation in tx 0x4e119faf (block 24,122,438) carries a signature that recovers to the admin 0x2fd9a6ef, so its public key is on chain.
 
 ### History
 
