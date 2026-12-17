@@ -1,0 +1,164 @@
+[
+ {
+  "id": "code-at-impl",
+  "says": "this address holds 14,341 bytes of contract code",
+  "status": "ok",
+  "found": "contract, 14,341 bytes"
+ },
+ {
+  "id": "not-a-proxy",
+  "says": "the EIP-1967 implementation slot at this address reads 0x0",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "no-upgrade-to",
+  "says": "the upgradeTo(address) selector is not in the runtime code",
+  "status": "ok",
+  "found": "0x3659cfe6 absent"
+ },
+ {
+  "id": "no-upgrade-to-and-call",
+  "says": "the upgradeToAndCall(address,bytes) selector is not in the runtime code",
+  "status": "ok",
+  "found": "0x4f1ef286 absent"
+ },
+ {
+  "id": "placeholder-name",
+  "says": "this address's token name is the constructor placeholder ATOKEN_IMPL",
+  "status": "ok",
+  "found": "ATOKEN_IMPL"
+ },
+ {
+  "id": "ctor-name",
+  "says": "the constructor sets the token name and symbol to the placeholder ATOKEN_IMPL",
+  "status": "ok",
+  "found": "src/contracts/AToken.sol lines 48-48: ) ScaledBalanceTokenBase(pool, 'ATOKEN_IMPL', 'ATOKEN_IMPL', 0) EIP712Base() {"
+ },
+ {
+  "id": "zero-supply",
+  "says": "this address's own totalSupply() is 0",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "zero-scaled-supply",
+  "says": "this address's own scaledTotalSupply() is 0",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "no-eth",
+  "says": "this address holds no ETH, read through Multicall3 getEthBalance",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "impl-nonce",
+  "says": "this address's nonce is 1: it has created no contract",
+  "status": "ok",
+  "found": "1"
+ },
+ {
+  "id": "setup-closed",
+  "says": "initialize() reverts with 'Contract instance has already been initialized'",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted: Contract instance has already been initialized', 'data': '0x08c379a000000000000000000000000000000000000000)"
+ },
+ {
+  "id": "init-revision-slot",
+  "says": "storage slot 0 (lastInitializedRevision) reads 2",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000002"
+ },
+ {
+  "id": "init-flag-slot",
+  "says": "storage slot 1 (the initializing flag) reads 0",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "initializer-guard",
+  "says": "the initializer modifier requires revision > lastInitializedRevision and writes it",
+  "status": "ok",
+  "found": "lib/aave-v3-factory/src/core/contracts/protocol/libraries/aave-upgradeability/VersionedInitializable.sol lines 30-41: modifier initializer() { uint256 revision = getRevision(); require( initializing || isConstructor() || revision > lastIn"
+ },
+ {
+  "id": "revision-source",
+  "says": "ATOKEN_REVISION is the constant 0x2 that getRevision() returns",
+  "status": "ok",
+  "found": "src/contracts/AToken.sol lines 32-32: uint256 public constant ATOKEN_REVISION = 0x2;"
+ },
+ {
+  "id": "proxy-name",
+  "says": "the proxy 0xA700b4eB416Be35b2911fd5Dee80678ff64fF6C9 is named Aave Ethereum AAVE",
+  "status": "ok",
+  "found": "Aave Ethereum AAVE"
+ },
+ {
+  "id": "proxy-symbol",
+  "says": "the proxy answers symbol aEthAAVE",
+  "status": "ok",
+  "found": "aEthAAVE"
+ },
+ {
+  "id": "proxy-underlying",
+  "says": "the proxy's underlying asset is AAVE",
+  "status": "ok",
+  "found": "0x7fc66500c84a76ad7e9c93437bfc5ac33e2ddae9"
+ },
+ {
+  "id": "proxy-pool",
+  "says": "the proxy belongs to the Aave v3 Ethereum Pool",
+  "status": "ok",
+  "found": "0x87870bca3f3fd6335c3f4ce8392d69350b4fa4e2"
+ },
+ {
+  "id": "proxy-impl-slot",
+  "says": "the proxy's EIP-1967 implementation slot reads 0x38769a7da85429ac9d61167fdfeccaae8aa11766",
+  "status": "ok",
+  "found": "0x00000000000000000000000038769a7da85429ac9d61167fdfeccaae8aa11766"
+ },
+ {
+  "id": "other-impl-code",
+  "says": "the implementation the proxy points to is a different 14,121-byte contract",
+  "status": "ok",
+  "found": "contract, 14,121 bytes"
+ },
+ {
+  "id": "proxy-supply",
+  "says": "the proxy holds the token supply 801,259.689170377536095961 in its own storage",
+  "status": "ok",
+  "found": "801259689170377536095961"
+ },
+ {
+  "id": "permit-recover",
+  "says": "permit recovers the owner with ECDSA and compares it with the owner argument",
+  "status": "ok",
+  "found": "src/contracts/AToken.sol lines 165-165: require(owner == ECDSA.recover(digest, v, r, s), Errors.INVALID_SIGNATURE);"
+ },
+ {
+  "id": "delegate-recover",
+  "says": "metaDelegateByType recovers the delegator with ECDSA and compares it with the delegator argument",
+  "status": "ok",
+  "found": "lib/aave-token-v3/src/BaseDelegation.sol lines 168-168: require(delegator == ECDSA.recover(digest, v, r, s), 'INVALID_SIGNATURE');"
+ },
+ {
+  "id": "delegate-recover-2",
+  "says": "metaDelegate recovers the delegator with ECDSA the same way",
+  "status": "ok",
+  "found": "lib/aave-token-v3/src/BaseDelegation.sol lines 191-191: require(delegator == ECDSA.recover(digest, v, r, s), 'INVALID_SIGNATURE');"
+ },
+ {
+  "id": "approve-direct",
+  "says": "approve sets an allowance for the caller directly, with no signature",
+  "status": "ok",
+  "found": "src/contracts/IncentivizedERC20.sol lines 140-142: function approve(address spender, uint256 amount) external virtual override returns (bool) { _approve(_msgSender(), spen"
+ },
+ {
+  "id": "ecrecover-direct",
+  "says": "ECDSA.recover calls the ecrecover precompile directly, a named target",
+  "status": "ok",
+  "found": "lib/openzeppelin-contracts/contracts/utils/cryptography/ECDSA.sol lines 161-161: address signer = ecrecover(hash, v, r, s);"
+ }
+]

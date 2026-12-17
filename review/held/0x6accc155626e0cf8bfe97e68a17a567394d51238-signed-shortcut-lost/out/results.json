@@ -1,0 +1,116 @@
+[
+ {
+  "id": "code-at-impl",
+  "says": "this address holds the verified ATokenWithDelegation runtime code, 14,341 bytes",
+  "status": "ok",
+  "found": "contract, 14,341 bytes"
+ },
+ {
+  "id": "not-a-proxy",
+  "says": "this address is not itself a proxy: its EIP-1967 implementation slot is empty",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "placeholder-name",
+  "says": "this address's own token name is the constructor placeholder ATOKEN_IMPL, not a live token's name",
+  "status": "ok",
+  "found": "ATOKEN_IMPL"
+ },
+ {
+  "id": "zero-supply",
+  "says": "this address's own total supply is 0: no holder's balance lives here",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "no-eth",
+  "says": "this address holds no ETH",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "impl-nonce",
+  "says": "its transaction count is 1, the deployment: it never created a contract",
+  "status": "ok",
+  "found": "1"
+ },
+ {
+  "id": "setup-closed",
+  "says": "its one-time setup cannot run again: initialize() reverts with 'Contract instance has already been initialized', so nothing can be set up at this address today",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted: Contract instance has already been initialized', 'data': '0x08c379a000000000000000000000000000000000000000)"
+ },
+ {
+  "id": "ctor-name",
+  "says": "the constructor sets the token name and symbol to the implementation placeholder ATOKEN_IMPL",
+  "status": "ok",
+  "found": "src/contracts/AToken.sol lines 48-48: ) ScaledBalanceTokenBase(pool, 'ATOKEN_IMPL', 'ATOKEN_IMPL', 0) EIP712Base() {"
+ },
+ {
+  "id": "proxy-name",
+  "says": "the proxy 0xA700b4eB416Be35b2911fd5Dee80678ff64fF6C9 is initialized as the Aave Ethereum AAVE token",
+  "status": "ok",
+  "found": "Aave Ethereum AAVE"
+ },
+ {
+  "id": "proxy-symbol",
+  "says": "the proxy answers aEthAAVE: it is the live Aave v3 AAVE deposit token of this code's kind",
+  "status": "ok",
+  "found": "aEthAAVE"
+ },
+ {
+  "id": "proxy-underlying",
+  "says": "the proxy's underlying asset is AAVE",
+  "status": "ok",
+  "found": "0x7fc66500c84a76ad7e9c93437bfc5ac33e2ddae9"
+ },
+ {
+  "id": "proxy-pool",
+  "says": "the proxy belongs to the Aave v3 Ethereum Pool",
+  "status": "ok",
+  "found": "0x87870bca3f3fd6335c3f4ce8392d69350b4fa4e2"
+ },
+ {
+  "id": "proxy-impl-slot",
+  "says": "the live aEthAAVE proxy's implementation slot reads 0x38769a7da85429ac9d61167fdfeccaae8aa11766 at the block, a different contract, not this address",
+  "status": "ok",
+  "found": "0x00000000000000000000000038769a7da85429ac9d61167fdfeccaae8aa11766"
+ },
+ {
+  "id": "other-impl-code",
+  "says": "the implementation the live proxy points to is a different contract, 14,121 bytes",
+  "status": "ok",
+  "found": "contract, 14,121 bytes"
+ },
+ {
+  "id": "proxy-supply",
+  "says": "the live proxy carries the token supply, 801,259.689170377536095961 aEthAAVE (18 decimals), in its own storage",
+  "status": "ok",
+  "found": "801259689170377536095961"
+ },
+ {
+  "id": "permit-recover",
+  "says": "permit recovers the owner with ECDSA and requires the recovered address to equal the owner argument",
+  "status": "ok",
+  "found": "src/contracts/AToken.sol lines 165-165: require(owner == ECDSA.recover(digest, v, r, s), Errors.INVALID_SIGNATURE);"
+ },
+ {
+  "id": "delegate-recover",
+  "says": "metaDelegateByType recovers the delegator with ECDSA and requires the recovered address to equal the delegator argument",
+  "status": "ok",
+  "found": "lib/aave-token-v3/src/BaseDelegation.sol lines 168-168: require(delegator == ECDSA.recover(digest, v, r, s), 'INVALID_SIGNATURE');"
+ },
+ {
+  "id": "delegate-recover-2",
+  "says": "metaDelegate recovers the delegator with ECDSA the same way for voting and proposition power",
+  "status": "ok",
+  "found": "lib/aave-token-v3/src/BaseDelegation.sol lines 191-191: require(delegator == ECDSA.recover(digest, v, r, s), 'INVALID_SIGNATURE');"
+ },
+ {
+  "id": "approve-direct",
+  "says": "approve sets an allowance for the calling account by a direct call, with no signature",
+  "status": "ok",
+  "found": "src/contracts/IncentivizedERC20.sol lines 140-142: function approve(address spender, uint256 amount) external virtual override returns (bool) { _approve(_msgSender(), spen"
+ }
+]

@@ -1,0 +1,171 @@
+{
+ "verdict": "not-affected",
+ "issue": "signed-shortcut-lost",
+ "pattern": "PQ-19",
+ "disproof": {
+  "text": "0x6accc155626e0cf8bfe97e68a17a567394d51238 is implementation code and is not used on its own: it is not a proxy, its own token name is the constructor placeholder ATOKEN_IMPL, its total supply is 0, it holds no ETH, its transaction count is 1 (the deployment), and its one-time setup cannot run again (initialize() reverts with 'Contract instance has already been initialized'), so no token, holder or balance lives at this address. The live Aave v3 AAVE deposit token aEthAAVE at 0xA700b4eB416Be35b2911fd5Dee80678ff64fF6C9 is the proxy of this code's kind: its implementation slot reads 0x38769a7da85429ac9d61167fdfeccaae8aa11766 at the block, a different contract, not this address, and it holds the token supply (801,259.689170377536095961 aEthAAVE) in its own storage. The signed shortcuts this row is about are real in this code (permit, metaDelegate and metaDelegateByType recover the named owner with ECDSA, beside a direct approve), but no user state lives here; the live proxy is the address in use, and the row's signed shortcut belongs to the address that runs this code with users' state, not to this implementation address.",
+  "checks": [
+   "code-at-impl",
+   "not-a-proxy",
+   "placeholder-name",
+   "zero-supply",
+   "no-eth",
+   "impl-nonce",
+   "setup-closed",
+   "ctor-name",
+   "proxy-name",
+   "proxy-symbol",
+   "proxy-underlying",
+   "proxy-pool",
+   "proxy-impl-slot",
+   "other-impl-code",
+   "proxy-supply",
+   "permit-recover",
+   "delegate-recover",
+   "delegate-recover-2",
+   "approve-direct"
+  ]
+ },
+ "questions": [],
+ "checks": [
+  {
+   "id": "code-at-impl",
+   "code": "0x6accc155626e0cf8bfe97e68a17a567394d51238",
+   "is": "contract",
+   "bytes": 14341,
+   "says": "this address holds the verified ATokenWithDelegation runtime code, 14,341 bytes"
+  },
+  {
+   "id": "not-a-proxy",
+   "storage": "0x6accc155626e0cf8bfe97e68a17a567394d51238",
+   "slot": "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc",
+   "is": 0,
+   "says": "this address is not itself a proxy: its EIP-1967 implementation slot is empty"
+  },
+  {
+   "id": "placeholder-name",
+   "call": "0x6accc155626e0cf8bfe97e68a17a567394d51238",
+   "fn": "name()(string)",
+   "is": "ATOKEN_IMPL",
+   "says": "this address's own token name is the constructor placeholder ATOKEN_IMPL, not a live token's name"
+  },
+  {
+   "id": "zero-supply",
+   "call": "0x6accc155626e0cf8bfe97e68a17a567394d51238",
+   "fn": "totalSupply()(uint256)",
+   "is": 0,
+   "says": "this address's own total supply is 0: no holder's balance lives here"
+  },
+  {
+   "id": "no-eth",
+   "call": "0xcA11bde05977b3631167028862bE2a173976CA11",
+   "fn": "getEthBalance(address)(uint256)",
+   "args": ["0x6accc155626e0cf8bfe97e68a17a567394d51238"],
+   "is": 0,
+   "says": "this address holds no ETH"
+  },
+  {
+   "id": "impl-nonce",
+   "nonce": "0x6accc155626e0cf8bfe97e68a17a567394d51238",
+   "is": 1,
+   "says": "its transaction count is 1, the deployment: it never created a contract"
+  },
+  {
+   "id": "setup-closed",
+   "call": "0x6accc155626e0cf8bfe97e68a17a567394d51238",
+   "fn": "initialize(address,address,address,address,uint8,string,string,bytes)",
+   "args": ["0x0000000000000000000000000000000000000001", "0x0000000000000000000000000000000000000002", "0x0000000000000000000000000000000000000003", "0x0000000000000000000000000000000000000004", 18, "X", "X", "0x"],
+   "reverts_with": "Contract instance has already been initialized",
+   "says": "its one-time setup cannot run again: initialize() reverts with 'Contract instance has already been initialized', so nothing can be set up at this address today"
+  },
+  {
+   "id": "ctor-name",
+   "source": "0x6accc155626e0cf8bfe97e68a17a567394d51238",
+   "file": "src/contracts/AToken.sol",
+   "line": 48,
+   "has": ") ScaledBalanceTokenBase(pool, 'ATOKEN_IMPL', 'ATOKEN_IMPL', 0) EIP712Base() {",
+   "says": "the constructor sets the token name and symbol to the implementation placeholder ATOKEN_IMPL"
+  },
+  {
+   "id": "proxy-name",
+   "call": "0xA700b4eB416Be35b2911fd5Dee80678ff64fF6C9",
+   "fn": "name()(string)",
+   "is": "Aave Ethereum AAVE",
+   "says": "the proxy 0xA700b4eB416Be35b2911fd5Dee80678ff64fF6C9 is initialized as the Aave Ethereum AAVE token"
+  },
+  {
+   "id": "proxy-symbol",
+   "call": "0xA700b4eB416Be35b2911fd5Dee80678ff64fF6C9",
+   "fn": "symbol()(string)",
+   "is": "aEthAAVE",
+   "says": "the proxy answers aEthAAVE: it is the live Aave v3 AAVE deposit token of this code's kind"
+  },
+  {
+   "id": "proxy-underlying",
+   "call": "0xA700b4eB416Be35b2911fd5Dee80678ff64fF6C9",
+   "fn": "UNDERLYING_ASSET_ADDRESS()(address)",
+   "is": "0x7Fc66500c84A76Ad7e9c93437bFc5Ac33E2DDaE9",
+   "says": "the proxy's underlying asset is AAVE"
+  },
+  {
+   "id": "proxy-pool",
+   "call": "0xA700b4eB416Be35b2911fd5Dee80678ff64fF6C9",
+   "fn": "POOL()(address)",
+   "is": "0x87870Bca3F3fD6335C3F4ce8392D69350B4fA4E2",
+   "says": "the proxy belongs to the Aave v3 Ethereum Pool"
+  },
+  {
+   "id": "proxy-impl-slot",
+   "storage": "0xA700b4eB416Be35b2911fd5Dee80678ff64fF6C9",
+   "slot": "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc",
+   "is": "0x00000000000000000000000038769a7da85429ac9d61167fdfeccaae8aa11766",
+   "says": "the live aEthAAVE proxy's implementation slot reads 0x38769a7da85429ac9d61167fdfeccaae8aa11766 at the block, a different contract, not this address"
+  },
+  {
+   "id": "other-impl-code",
+   "code": "0x38769a7da85429ac9d61167fdfeccaae8aa11766",
+   "is": "contract",
+   "bytes": 14121,
+   "says": "the implementation the live proxy points to is a different contract, 14,121 bytes"
+  },
+  {
+   "id": "proxy-supply",
+   "call": "0xA700b4eB416Be35b2911fd5Dee80678ff64fF6C9",
+   "fn": "totalSupply()(uint256)",
+   "is": 801259689170377536095961,
+   "says": "the live proxy carries the token supply, 801,259.689170377536095961 aEthAAVE (18 decimals), in its own storage"
+  },
+  {
+   "id": "permit-recover",
+   "source": "0x6accc155626e0cf8bfe97e68a17a567394d51238",
+   "file": "src/contracts/AToken.sol",
+   "line": 165,
+   "has": "require(owner == ECDSA.recover(digest, v, r, s), Errors.INVALID_SIGNATURE);",
+   "says": "permit recovers the owner with ECDSA and requires the recovered address to equal the owner argument"
+  },
+  {
+   "id": "delegate-recover",
+   "source": "0x6accc155626e0cf8bfe97e68a17a567394d51238",
+   "file": "lib/aave-token-v3/src/BaseDelegation.sol",
+   "line": 168,
+   "has": "require(delegator == ECDSA.recover(digest, v, r, s), 'INVALID_SIGNATURE');",
+   "says": "metaDelegateByType recovers the delegator with ECDSA and requires the recovered address to equal the delegator argument"
+  },
+  {
+   "id": "delegate-recover-2",
+   "source": "0x6accc155626e0cf8bfe97e68a17a567394d51238",
+   "file": "lib/aave-token-v3/src/BaseDelegation.sol",
+   "line": 191,
+   "has": "require(delegator == ECDSA.recover(digest, v, r, s), 'INVALID_SIGNATURE');",
+   "says": "metaDelegate recovers the delegator with ECDSA the same way for voting and proposition power"
+  },
+  {
+   "id": "approve-direct",
+   "source": "0x6accc155626e0cf8bfe97e68a17a567394d51238",
+   "file": "src/contracts/IncentivizedERC20.sol",
+   "lines": [140, 142],
+   "has": "_approve(_msgSender(), spender, amount);",
+   "says": "approve sets an allowance for the calling account by a direct call, with no signature"
+  }
+ ]
+}

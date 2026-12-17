@@ -1,0 +1,140 @@
+[
+ {
+  "id": "impl-code",
+  "says": "the address holds 14,341 bytes of ATokenWithDelegation runtime code at the block",
+  "status": "ok",
+  "found": "contract, 14,341 bytes"
+ },
+ {
+  "id": "not-proxy",
+  "says": "the EIP-1967 implementation slot of this address is empty: it is not a proxy itself",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "name-placeholder",
+  "says": "its own token name is the constructor placeholder ATOKEN_IMPL",
+  "status": "ok",
+  "found": "ATOKEN_IMPL"
+ },
+ {
+  "id": "symbol-placeholder",
+  "says": "its own symbol is the same constructor placeholder ATOKEN_IMPL",
+  "status": "ok",
+  "found": "ATOKEN_IMPL"
+ },
+ {
+  "id": "supply-zero",
+  "says": "its own total supply is 0 at the block: no holder balance lives here",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "eth-zero",
+  "says": "the address holds no ETH at the block",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "nonce-one",
+  "says": "its nonce is 1, the starting value of a deployed contract: it has created no contract",
+  "status": "ok",
+  "found": "1"
+ },
+ {
+  "id": "setup-closed",
+  "says": "initialize() reverts as already initialized: the one-time setup cannot run again",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted: Contract instance has already been initialized', 'data': '0x08c379a000000000000000000000000000000000000000)"
+ },
+ {
+  "id": "ctor-name",
+  "says": "the constructor sets the placeholder name and symbol ATOKEN_IMPL",
+  "status": "ok",
+  "found": "src/contracts/AToken.sol lines 48-48: ) ScaledBalanceTokenBase(pool, 'ATOKEN_IMPL', 'ATOKEN_IMPL', 0) EIP712Base() {"
+ },
+ {
+  "id": "revision-const",
+  "says": "the revision initialize compares against is the constant 2",
+  "status": "ok",
+  "found": "src/contracts/AToken.sol lines 32-32: uint256 public constant ATOKEN_REVISION = 0x2;"
+ },
+ {
+  "id": "revision-get",
+  "says": "getRevision returns the constant ATOKEN_REVISION, not a stored value",
+  "status": "ok",
+  "found": "src/contracts/AToken.sol lines 38-40: function getRevision() internal pure virtual override returns (uint256) { return ATOKEN_REVISION; }"
+ },
+ {
+  "id": "init-modifier",
+  "says": "the initializer modifier passes only when revision exceeds lastInitializedRevision",
+  "status": "ok",
+  "found": "lib/aave-v3-factory/src/core/contracts/protocol/libraries/aave-upgradeability/VersionedInitializable.sol lines 30-35: modifier initializer() { uint256 revision = getRevision(); require( initializing || isConstructor() || revision > lastIn"
+ },
+ {
+  "id": "permit-recover",
+  "says": "permit recovers the owner with ECDSA and requires equality",
+  "status": "ok",
+  "found": "src/contracts/AToken.sol lines 165-165: require(owner == ECDSA.recover(digest, v, r, s), Errors.INVALID_SIGNATURE);"
+ },
+ {
+  "id": "delegate-recover",
+  "says": "metaDelegateByType recovers the delegator with ECDSA and requires equality",
+  "status": "ok",
+  "found": "lib/aave-token-v3/src/BaseDelegation.sol lines 168-168: require(delegator == ECDSA.recover(digest, v, r, s), 'INVALID_SIGNATURE');"
+ },
+ {
+  "id": "delegate-recover-2",
+  "says": "metaDelegate recovers the delegator with ECDSA and requires equality",
+  "status": "ok",
+  "found": "lib/aave-token-v3/src/BaseDelegation.sol lines 191-191: require(delegator == ECDSA.recover(digest, v, r, s), 'INVALID_SIGNATURE');"
+ },
+ {
+  "id": "approve-direct",
+  "says": "approve sets the caller's allowance by a direct call with no signature",
+  "status": "ok",
+  "found": "src/contracts/IncentivizedERC20.sol lines 140-142: function approve(address spender, uint256 amount) external virtual override returns (bool) { _approve(_msgSender(), spen"
+ },
+ {
+  "id": "proxy-impl-slot",
+  "says": "the live aEthAAVE proxy runs implementation 0x38769a..1766, a different contract",
+  "status": "ok",
+  "found": "0x00000000000000000000000038769a7da85429ac9d61167fdfeccaae8aa11766"
+ },
+ {
+  "id": "proxy-name",
+  "says": "the live proxy is the initialized Aave Ethereum AAVE token",
+  "status": "ok",
+  "found": "Aave Ethereum AAVE"
+ },
+ {
+  "id": "proxy-symbol",
+  "says": "the live proxy answers the aEthAAVE symbol",
+  "status": "ok",
+  "found": "aEthAAVE"
+ },
+ {
+  "id": "proxy-supply",
+  "says": "the live proxy carries the 801,259.689170377536095961 aEthAAVE supply",
+  "status": "ok",
+  "found": "801259689170377536095961"
+ },
+ {
+  "id": "proxy-underlying",
+  "says": "the live proxy's underlying asset is AAVE",
+  "status": "ok",
+  "found": "0x7fc66500c84a76ad7e9c93437bfc5ac33e2ddae9"
+ },
+ {
+  "id": "proxy-pool",
+  "says": "the live proxy belongs to the Aave v3 Ethereum Pool",
+  "status": "ok",
+  "found": "0x87870bca3f3fd6335c3f4ce8392d69350b4fa4e2"
+ },
+ {
+  "id": "other-impl-code",
+  "says": "the live proxy's implementation is a different 14,121-byte contract",
+  "status": "ok",
+  "found": "contract, 14,121 bytes"
+ }
+]
