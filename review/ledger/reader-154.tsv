@@ -90,3 +90,18 @@ at	key	who	step	outcome	detail
 2026-12-17T15:08:51Z	signed-shortcut-lost|0x87f2b5d100bb8d00ac8bef35bad5c7c26b3bd2d0	reader-154	reader	removed	Not used on its own; its proxy runs it: 0xa5fbe307a321367e083ff43d899357677495cd09.
 2026-12-17T15:08:52Z	signed-shortcut-lost|0xa5fbe307a321367e083ff43d899357677495cd09	reader-154	add		Copy in use of KarakGovernanceToken implementation 0x87f2b5d1; name Karak Token, symbol KAR.
 2026-12-17T15:08:54Z	signed-shortcut-lost|0x87f2b5d100bb8d00ac8bef35bad5c7c26b3bd2d0	reader-154	file	removed	findings/karakgovernancetoken-87f2b5d1-signed-shortcut-lost.md
+2026-12-17T15:09:39Z	signed-shortcut-lost|0x89efa24e0ce287cd93fca97331b868e95a85585e	reader-154	take		
+2026-12-17T15:09:39Z	signed-shortcut-lost|0x8a6cd3602b953e464d25b5b123c81e2bb04f3329	reader-154	take		
+2026-12-17T15:19:41Z	signed-shortcut-lost|0x88fd4e8ef43c3d53e333f55d46091df834d42495	a-88fd4e8e	author	not-affected	not-affected
+2026-12-17T15:22:01Z	signed-shortcut-lost|0x89efa24e0ce287cd93fca97331b868e95a85585e	a-89efa24e	author	finding	confirmed INFORMATIONAL PQ-19 as shiftvault-89efa24e-signed-shortcut-lost
+2026-12-17T15:36:55Z	signed-shortcut-lost|0x88fd4e8ef43c3d53e333f55d46091df834d42495	r-88fd4e8e	refuter	agree	
+2026-12-17T15:43:04Z	signed-shortcut-lost|0x89efa24e0ce287cd93fca97331b868e95a85585e	r-89efa24e	refuter	agree	
+2026-12-17T15:43:21Z	signed-shortcut-lost|0x89efa24e0ce287cd93fca97331b868e95a85585e	reader-154	reader	re-rated	ShiftVault: solmate ERC20 permit recovers with ecrecover and requires the signer to equal the holder (ERC20.sol 130, 154), while approve sets the caller's allowance directly (68-69). No ERC-1271 selector; the vault holds no ETH or XAI, totalSupply is type(uint256).max, totalAssets is 0 and deposit reverts, so it is dormant. Re-rated LOW to INFORMATIONAL (PQ-19): only permit stops when a holder's account takes real code; approve remains. Refuter agreed; no corrections.
+2026-12-17T15:43:23Z	signed-shortcut-lost|0x89efa24e0ce287cd93fca97331b868e95a85585e	reader-154	file	re-rated	findings/shiftvault-89efa24e-signed-shortcut-lost.md
+2026-12-17T15:44:46Z	signed-shortcut-lost|0xa5fbe307a321367e083ff43d899357677495cd09	reader-154	take		
+2026-12-17T15:44:46Z	signed-shortcut-lost|0xffe2d3c06c5b1421df681a32d60366523603e52f	reader-154	take		
+2026-12-17T15:54:45Z	signed-shortcut-lost|0x8a6cd3602b953e464d25b5b123c81e2bb04f3329	a-8a6cd360	author	question	a check cannot settle it
+2026-12-17T15:55:30Z	signed-shortcut-lost|0x88fd4e8ef43c3d53e333f55d46091df834d42495	r-88fd4e8e-2	refuter	agree	
+2026-12-17T15:55:47Z	signed-shortcut-lost|0x88fd4e8ef43c3d53e333f55d46091df834d42495	reader-154	reader	removed	Not used on its own; no proxy or account runs it at the block.
+2026-12-17T15:55:48Z	signed-shortcut-lost|0x88fd4e8ef43c3d53e333f55d46091df834d42495	reader-154	file	removed	findings/puffervaultv4-88fd4e8e-signed-shortcut-lost.md
+2026-12-17T15:56:15Z	signed-shortcut-lost|0x8a6cd3602b953e464d25b5b123c81e2bb04f3329	reader-154	reader	question	Not settled here; released unsettled.
