@@ -1,0 +1,350 @@
+[
+ {
+  "id": "proxy-code",
+  "says": "the address holds the 680-byte ERC1967 proxy code at the block",
+  "status": "ok",
+  "found": "contract, 680 bytes"
+ },
+ {
+  "id": "impl-code",
+  "says": "the implementation holds 22,873 bytes of NativeRouter code",
+  "status": "ok",
+  "found": "contract, 22,873 bytes"
+ },
+ {
+  "id": "signer-code",
+  "says": "the stored widget fee signer account has no code at the block",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "owner-code",
+  "says": "the owner is a 171-byte Safe proxy contract",
+  "status": "ok",
+  "found": "contract, 171 bytes"
+ },
+ {
+  "id": "singleton-code",
+  "says": "the owner proxy's masterCopy is a 22,958-byte Safe singleton contract",
+  "status": "ok",
+  "found": "contract, 22,958 bytes"
+ },
+ {
+  "id": "impl-slot",
+  "says": "the proxy's EIP-1967 implementation slot names 0x94febdf8d9813928ea15bc99d80632d59c190810",
+  "status": "ok",
+  "found": "0x00000000000000000000000094febdf8d9813928ea15bc99d80632d59c190810"
+ },
+ {
+  "id": "init-slot",
+  "says": "the proxy's Initializable version at slot 50 is 1, so it is initialized",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000001"
+ },
+ {
+  "id": "signer-slot",
+  "says": "slot 353 holds widgetFeeSigner 0x5ef3bb5f92c66b6089c1b6df86f844f34a1041ae, matching the source layout",
+  "status": "ok",
+  "found": "0x0000000000000000000000005ef3bb5f92c66b6089c1b6df86f844f34a1041ae"
+ },
+ {
+  "id": "owner-guard-slot",
+  "says": "the owner Safe has no guard set in the Safe 1.3.0 guard slot",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "impl-no-1271",
+  "says": "the ERC-1271 selector 0x1626ba7e is absent from the implementation runtime code",
+  "status": "ok",
+  "found": "absent in 22,873 bytes"
+ },
+ {
+  "id": "impl-no-1271-legacy",
+  "says": "the legacy ERC-1271 selector 0x20c13b0b is absent from the implementation runtime code",
+  "status": "ok",
+  "found": "absent in 22,873 bytes"
+ },
+ {
+  "id": "proxy-delegatecall",
+  "says": "the proxy fallback copies calldata and delegatecalls to the implementation",
+  "status": "ok",
+  "found": "present in 680 bytes"
+ },
+ {
+  "id": "proxy-slot-const",
+  "says": "the proxy code reads the EIP-1967 implementation slot",
+  "status": "ok",
+  "found": "present in 680 bytes"
+ },
+ {
+  "id": "src-single",
+  "says": "exactInputSingle requires a valid widget fee signature",
+  "status": "ok",
+  "found": "contracts/NativeRouter.sol lines 165-167: if (!verifyWidgetFeeSignature(params, params.widgetFeeSignature)) { revert InvalidWidgetFeeSignature(); }"
+ },
+ {
+  "id": "src-input",
+  "says": "exactInput requires a valid widget fee signature",
+  "status": "ok",
+  "found": "contracts/NativeRouter.sol lines 215-217: if (!verifyWidgetFeeSignature(params, params.widgetFeeSignature)) { revert InvalidWidgetFeeSignature(); }"
+ },
+ {
+  "id": "src-rfq",
+  "says": "tradeRFQT's quote validation requires a valid widget fee signature",
+  "status": "ok",
+  "found": "contracts/NativeRouter.sol lines 487-489: if (!verifyRfqWidgetFeeSignature(quote)) { revert InvalidWidgetFeeSignature(); }"
+ },
+ {
+  "id": "src-wfs",
+  "says": "verifyWidgetFeeSignature recovers with ECDSA and compares with the stored widgetFeeSigner",
+  "status": "ok",
+  "found": "contracts/NativeRouter.sol lines 380-383: bytes32 digest = _hashTypedDataV4(getExactInputMessageHash(params)); address recoveredSigner = ECDSAUpgradeable.recover("
+ },
+ {
+  "id": "src-rfq-rec",
+  "says": "verifyRfqWidgetFeeSignature recovers with ECDSA and compares with the stored widgetFeeSigner",
+  "status": "ok",
+  "found": "contracts/NativeRouter.sol lines 523-524: address recoveredSigner = ECDSAUpgradeable.recover(digest, quote.widgetFeeSignature); return widgetFeeSigner == recovere"
+ },
+ {
+  "id": "src-ecdsa-recover",
+  "says": "ECDSA recover calls tryRecover and throws its error",
+  "status": "ok",
+  "found": "@openzeppelin/contracts-upgradeable/utils/cryptography/ECDSAUpgradeable.sol lines 88-92: function recover(bytes32 hash, bytes memory signature) internal pure returns (address) { (address recovered, RecoverErro"
+ },
+ {
+  "id": "src-ecdsa-ecrecover",
+  "says": "ECDSA recovery calls ecrecover and treats an empty result as InvalidSignature",
+  "status": "ok",
+  "found": "@openzeppelin/contracts-upgradeable/utils/cryptography/ECDSAUpgradeable.sol lines 139-142: address signer = ecrecover(hash, v, r, s); if (signer == address(0)) { return (address(0), RecoverError.InvalidSignature"
+ },
+ {
+  "id": "src-ecdsa-throw",
+  "says": "an InvalidSignature recovery reverts with ECDSA: invalid signature",
+  "status": "ok",
+  "found": "@openzeppelin/contracts-upgradeable/utils/cryptography/ECDSAUpgradeable.sol lines 27-27: revert(\"ECDSA: invalid signature\");"
+ },
+ {
+  "id": "src-set-fn",
+  "says": "setWidgetFeeSigner is onlyOwner",
+  "status": "ok",
+  "found": "contracts/NativeRouter.sol lines 99-99: function setWidgetFeeSigner(address _widgetFeeSigner) public onlyOwner {"
+ },
+ {
+  "id": "src-set-write",
+  "says": "setWidgetFeeSigner writes the stored widgetFeeSigner",
+  "status": "ok",
+  "found": "contracts/NativeRouter.sol lines 103-103: widgetFeeSigner = _widgetFeeSigner;"
+ },
+ {
+  "id": "src-only-owner",
+  "says": "onlyOwner requires the caller to be owner()",
+  "status": "ok",
+  "found": "@openzeppelin/contracts-upgradeable/access/OwnableUpgradeable.sol lines 55-56: function _checkOwner() internal view virtual { require(owner() == _msgSender(), \"Ownable: caller is not the owner\");"
+ },
+ {
+  "id": "src-sweep",
+  "says": "sweepToken moves a token's whole balance and is onlyOwner",
+  "status": "ok",
+  "found": "contracts/NativeRouter.sol lines 386-386: function sweepToken(address token, uint256 amountMinimum, address recipient) public payable onlyOwner {"
+ },
+ {
+  "id": "src-refund-eth",
+  "says": "refundETHRecipient sends the router's ETH and is onlyOwner",
+  "status": "ok",
+  "found": "contracts/NativeRouter.sol lines 397-397: function refundETHRecipient(address recipient, uint256 amount) public payable onlyOwner {"
+ },
+ {
+  "id": "src-unwrap-weth",
+  "says": "unwrapWETH9 is permissionless but moves only the router's WETH balance",
+  "status": "ok",
+  "found": "contracts/NativeRouter.sol lines 402-410: function unwrapWETH9(uint256 amountMinimum, address recipient) public payable nonReentrant { uint256 balanceWETH9 = IWET"
+ },
+ {
+  "id": "src-exact-internal",
+  "says": "exactInputInternal is private, not an entry point",
+  "status": "ok",
+  "found": "contracts/NativeRouter.sol lines 336-341: function exactInputInternal( uint256 amountIn, address recipient, SwapCallbackData memory data, bytes memory fallbackSwa"
+ },
+ {
+  "id": "src-extswap-internal",
+  "says": "externalSwap is internal, not an entry point",
+  "status": "ok",
+  "found": "contracts/ExternalSwapRouterUpgradeable.sol lines 64-70: function externalSwap( Orders.Order memory order, uint256 flexibleAmount, address recipient, address payer, bytes memory"
+ },
+ {
+  "id": "src-swap-callback",
+  "says": "swapCallback requires msg.sender to be a factory-verified pool",
+  "status": "ok",
+  "found": "contracts/NativeRouter.sol lines 122-122: CallbackValidation.verifyCallback(factory, order.buyer);"
+ },
+ {
+  "id": "src-storage-signer",
+  "says": "widgetFeeSigner is the first stored variable of NativeRouterStorage",
+  "status": "ok",
+  "found": "contracts/storage/NativeRouterStorage.sol lines 6-6: address public widgetFeeSigner;"
+ },
+ {
+  "id": "src-upgrade-owner",
+  "says": "the UUPS upgrade authorisation is onlyOwner",
+  "status": "ok",
+  "found": "contracts/NativeRouter.sol lines 71-71: function _authorizeUpgrade(address newImplementation) internal override onlyOwner {}"
+ },
+ {
+  "id": "src-init",
+  "says": "initialize is guarded by the initializer modifier",
+  "status": "ok",
+  "found": "contracts/NativeRouter.sol lines 52-52: function initialize(address factory, address weth9, address _widgetFeeSigner) public initializer {"
+ },
+ {
+  "id": "src-trade-rfq",
+  "says": "tradeRFQT is the third swap entry point",
+  "status": "ok",
+  "found": "contracts/NativeRouter.sol lines 412-412: function tradeRFQT(NativeRfqPool.RFQTQuote memory quote) external payable override nonReentrant {"
+ },
+ {
+  "id": "owner",
+  "says": "owner() at the proxy is 0x83fc28e6962e41e38f7854308eff827e3f6b906b",
+  "status": "ok",
+  "found": "0x83fc28e6962e41e38f7854308eff827e3f6b906b"
+ },
+ {
+  "id": "signer",
+  "says": "widgetFeeSigner() at the proxy is 0x5ef3bb5f92c66b6089c1b6df86f844f34a1041ae",
+  "status": "ok",
+  "found": "0x5ef3bb5f92c66b6089c1b6df86f844f34a1041ae"
+ },
+ {
+  "id": "factory",
+  "says": "factory() is set at the proxy",
+  "status": "ok",
+  "found": "0x85b0f66e83515ff4e825dfcaa58e040e08278ef9"
+ },
+ {
+  "id": "weth",
+  "says": "WETH9() is set at the proxy",
+  "status": "ok",
+  "found": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2"
+ },
+ {
+  "id": "paused",
+  "says": "swaps are not paused at the block",
+  "status": "ok",
+  "found": "False"
+ },
+ {
+  "id": "whitelist-enabled",
+  "says": "the EOA/whitelist caller gate is disabled at the block",
+  "status": "ok",
+  "found": "False"
+ },
+ {
+  "id": "get-impl",
+  "says": "getImplementation() at the proxy returns the NativeRouter implementation",
+  "status": "ok",
+  "found": "0x94febdf8d9813928ea15bc99d80632d59c190810"
+ },
+ {
+  "id": "init-reverts",
+  "says": "initialize reverts: the proxy is already initialized",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted: Initializable: contract is already initialized', 'data': '0x08c379a000000000000000000000000000000000000000)"
+ },
+ {
+  "id": "set-sim-owner",
+  "says": "called by the owner, setWidgetFeeSigner succeeds at the block",
+  "status": "ok",
+  "found": ""
+ },
+ {
+  "id": "set-sim-stranger",
+  "says": "from another account setWidgetFeeSigner reverts Ownable: caller is not the owner",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted: Ownable: caller is not the owner', 'data': '0x08c379a00000000000000000000000000000000000000000000000000000)"
+ },
+ {
+  "id": "signer-nonce",
+  "says": "the stored signer account has never sent a transaction",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "safe-mastercopy",
+  "says": "the owner proxy's masterCopy is the Safe singleton 0xd9db270c1b5e3bd161e8c8503c55ceabee709552",
+  "status": "ok",
+  "found": "0xd9db270c1b5e3bd161e8c8503c55ceabee709552"
+ },
+ {
+  "id": "safe-version",
+  "says": "the owner Safe reports version 1.3.0",
+  "status": "ok",
+  "found": "1.3.0"
+ },
+ {
+  "id": "safe-threshold",
+  "says": "the owner Safe requires 3 signatures",
+  "status": "ok",
+  "found": "3"
+ },
+ {
+  "id": "safe-owners",
+  "says": "the owner Safe has five owners at the block",
+  "status": "ok",
+  "found": "('0x3f1dc467a002504030c0402e1b544a447be9d1e1', '0x6044eef7179034319e2c8636ea885b37cbfa9aba', '0xb3e1859e64a0001f7812017652f7ca0087398621', '0x861c373ea4e04b1736e2aeadf68cd42fc0af28ee', '0x011c99220db1"
+ },
+ {
+  "id": "safe-nonce",
+  "says": "the owner Safe has executed 214 transactions",
+  "status": "ok",
+  "found": "214"
+ },
+ {
+  "id": "signer-eth",
+  "says": "the router holds 718 wei ETH at the block",
+  "status": "ok",
+  "found": "718"
+ },
+ {
+  "id": "usdt-bal",
+  "says": "the router holds 537,363 raw USDT units at the block",
+  "status": "ok",
+  "found": "537363"
+ },
+ {
+  "id": "weth-bal",
+  "says": "the router holds no WETH at the block, so unwrapWETH9 has nothing to move",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "pool1-router",
+  "says": "RFQ pool 0x22b1a53ac4be63cdc1f47c99572290eff1edd802 names this router",
+  "status": "ok",
+  "found": "0xead050515e10fdb3540ccd6f8236c46790508a76"
+ },
+ {
+  "id": "pool2-router",
+  "says": "RFQ pool 0x363860d30cb88e5987174ccd4c875a25b6800f64 names this router",
+  "status": "ok",
+  "found": "0xead050515e10fdb3540ccd6f8236c46790508a76"
+ },
+ {
+  "id": "pool1-rfq",
+  "says": "the router's factory recognizes 0x22b1a53a... as an RFQ pool",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "pool2-rfq",
+  "says": "the router's factory recognizes 0x363860d3... as an RFQ pool",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "eip8151",
+  "says": "the pinned EIP-8151 spec: ecrecover returns the address only for empty code or a 7702 delegation, empty output otherwise",
+  "status": "skip",
+  "found": "a written record, not re-run"
+ }
+]

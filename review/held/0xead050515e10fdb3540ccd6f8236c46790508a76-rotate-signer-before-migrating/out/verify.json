@@ -1,0 +1,11 @@
+{
+ "verdict": "accept",
+ "class": "",
+ "reason": "Every claim holds from the re-run checks at block 26,438,999: proxy 0xead05051 (680 bytes) has EIP-1967 implementation 0x94febdf8 (NativeRouter) and is initialized (slot 0x32 = 1); exactInputSingle (NativeRouter.sol 165-167), exactInput (215-217) and tradeRFQT (413, 487-489) all call verifyWidgetFeeSignature (376-384) / verifyRfqWidgetFeeSignature (511-524), which recover with OpenZeppelin ECDSA (empty recovery reverts) and compare with the stored widgetFeeSigner 0x5ef3...b5f (EOA, no code, nonce 0). setWidgetFeeSigner is owner-only and simulated from the owner Safe 0x83fc28e6962e41e38f7854308eff827e3f6b906b (3-of-5, nonce 214) succeeds; swaps unpaused; two factory pools name the router; the router holds ~$1 of priced tokens sweepable only by the owner (WETH 0). No ERC-1271 selector. PQ-17 migration notice INFORMATIONAL fits; no other finding for this address.",
+ "notes": [
+  "Header facts match; no duplicate; no cited transactions."
+ ],
+ "claims": "7cdca561637daef3093a8c63588da91aedee7e60f384765fd8af553f1bf8c395",
+ "model": "another model, from --prepare",
+ "at": "2026-12-17T14:53:45Z"
+}
