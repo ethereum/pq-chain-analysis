@@ -129,3 +129,23 @@ at	key	who	step	outcome	detail
 2026-12-17T03:53:53Z	rotate-signer-before-migrating|0x872b77628616c066b9506f23dfdb93bd1ba7f95f	reader-146	reader	re-rated	INFORMATIONAL PQ-17: ERC721StakingUpgradeableV2 stakeBatch needs an ECDSA voucher from the stored signer (no ERC-1271); the live owner can replace it with setSignerAddress from an account with no code or delegation (addressVerify). Reader applied the refuter's objection on the action; refuter agreed on the final text.
 2026-12-17T03:55:35Z	rotate-signer-before-migrating|0x885e0f7a0696c1181c2756643a7b3cbe664e648b	r-885e0f7a	refuter	agree	
 2026-12-17T03:59:01Z	rotate-signer-before-migrating|0x881deb0164604308c172d9b46a25955f3a2df06b	r-881deb01	refuter	agree	
+2026-12-17T04:29:37Z	rotate-signer-before-migrating|0x7fb439601528b63aa85bc559d410cbffd63796de	reader-146	file	re-rated	findings/mblkvesting-7fb43960-rotate-signer-before-migrating.md
+2026-12-17T04:29:37Z	rotate-signer-before-migrating|0x7fda6e8c2147fb8ffe7993b2021025f6d2eabc4f	reader-146	file	removed	findings/vaulthandlerv8upgradable-7fda6e8c-rotate-signer-before-migrating.md
+2026-12-17T04:29:37Z	rotate-signer-before-migrating|0x805309828af3df514ab0bef951c34dda2bc2d219	reader-146	file	re-rated	findings/attnlaunchpad-80530982-rotate-signer-before-migrating.md
+2026-12-17T04:29:37Z	rotate-signer-before-migrating|0x809c0bc4552d33036d9038973938c6c9771bb2c2	reader-146	file	removed	findings/slavetokenproduct-809c0bc4-rotate-signer-before-migrating.md
+2026-12-17T04:29:37Z	rotate-signer-before-migrating|0x80e15e4592b2130131067f02407a74f7ef50d3b5	reader-146	file	re-rated	findings/msocover-80e15e45-rotate-signer-before-migrating.md
+2026-12-17T04:29:37Z	rotate-signer-before-migrating|0x810b37598f73b44a93ac25802072dc49244d098f	reader-146	file	removed	findings/810b3759-rotate-signer-before-migrating.md
+2026-12-17T04:29:37Z	rotate-signer-before-migrating|0x81c1001e1621d05be250814123cc81bbb244cb07	reader-146	file	re-rated	findings/poaconstellationoracle-81c1001e-rotate-signer-before-migrating.md
+2026-12-17T04:29:37Z	rotate-signer-before-migrating|0x81e1666cd737545a3563a8d7e75482e28b21736c	reader-146	file	removed	findings/spacenationlaunchpad-81e1666c-rotate-signer-before-migrating.md
+2026-12-17T04:29:37Z	rotate-signer-before-migrating|0x825058ef7517b02c6049bbdb1eba44ff9e632f3d	reader-146	file	re-rated	findings/burnmarket-825058ef-rotate-signer-before-migrating.md
+2026-12-17T04:29:37Z	rotate-signer-before-migrating|0x82c4b40bfb0ed6af3675adf3fba655f01c132d33	reader-146	file	re-rated	findings/accesstoken-82c4b40b-signed-shortcut-lost.md
+2026-12-17T04:29:37Z	rotate-signer-before-migrating|0x836fe32900bd5c34151d209dfbb38d44cd6ad3b3	reader-146	file	re-rated	findings/sporesregistry-836fe329-rotate-signer-before-migrating.md
+2026-12-17T04:29:37Z	rotate-signer-before-migrating|0x839b36cdeebdb70dbf97c81a5121a26f29a2e621	reader-146	file	removed	findings/avsgovernance-839b36cd-rotate-signer-before-migrating.md
+2026-12-17T04:29:37Z	rotate-signer-before-migrating|0x83eead1c141605400513d49d268b2fc9c67c1c58	reader-146	file	removed	findings/agent-83eead1c-rotate-signer-before-migrating.md
+2026-12-17T04:29:37Z	rotate-signer-before-migrating|0x84a30ee3a5801479f58a61106a811eb85b1153d9	reader-146	file	re-rated	findings/nftfloororacle-84a30ee3-fixed-signer.md
+2026-12-17T04:29:37Z	rotate-signer-before-migrating|0x85096a88bca1ebd94158afe3f256011a7d08543d	reader-146	file	removed	findings/85096a88-rotate-signer-before-migrating.md
+2026-12-17T04:29:37Z	rotate-signer-before-migrating|0x85d639140549441b252f42ea4a8173eeb26760fc	reader-146	file	re-rated	findings/memetournament-85d63914-rotate-signer-before-migrating.md
+2026-12-17T04:29:37Z	rotate-signer-before-migrating|0x865b29c14096dcee8ce6f5b3a680e2be20ca04dd	reader-146	file	re-rated	findings/sharkzsoulbadgev1-865b29c1-rotate-signer-before-migrating.md
+2026-12-17T04:29:37Z	rotate-signer-before-migrating|0x86897ad4d42d0ddab13d257e5ae5c9f85cc840fb	reader-146	file	re-rated	findings/alpha-ido-86897ad4-rotate-signer-before-migrating.md
+2026-12-17T04:29:37Z	rotate-signer-before-migrating|0x86b738d26d791c76411bd32935416a5a37078abd	reader-146	file	re-rated	findings/taptapswap-86b738d2-rotate-signer-before-migrating.md
+2026-12-17T04:29:37Z	rotate-signer-before-migrating|0x872b77628616c066b9506f23dfdb93bd1ba7f95f	reader-146	file	re-rated	findings/erc721stakingupgradeablev2-872b7762-rotate-signer-before-migrating.md
