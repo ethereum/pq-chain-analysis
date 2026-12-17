@@ -1,0 +1,125 @@
+{
+ "verdict": "not-affected",
+ "issue": "signed-shortcut-lost",
+ "pattern": "PQ-19",
+ "disproof": {
+  "text": "0x6b20a11a90eb42730bf4eb079cc6889ebc279a6d is upgradeable implementation code and is not used on its own. It is not a proxy: its EIP-1967 implementation slot is empty. No proxy points at it at the block (the study's runs table records proxies_here 0, run_by_proxy 0, run_by_delegate 0 and run_by_7702 0); its own total supply is 0, it holds no ETH, and its transaction count is 1, the deployment. Its one-time setup is disabled at this address: the constructor calls _disableInitializers(), the OpenZeppelin 5 Initializable version slot holds its highest value (type(uint64).max), and initialize() reverts with InvalidInitialization (0xf92ee8a9), so no token, holder or balance exists here and the permit and delegateBySig signed shortcuts in this code have nothing to move. The study's runs table records one other direct deployment of this code (copies_direct 1, copies_same_deployer 0), not named in the tables; it is a separate address, and each copy in use needs its own row.",
+  "checks": [
+   "code-at-address",
+   "not-a-proxy",
+   "constructor-disables",
+   "initializer-declared",
+   "lock-slot-declared",
+   "lock-slot",
+   "initialize-reverts",
+   "upgrade-reverts",
+   "no-supply",
+   "no-eth",
+   "deployment-nonce",
+   "permit-source",
+   "delegate-by-sig-source"
+  ]
+ },
+ "questions": [],
+ "checks": [
+  {
+   "id": "code-at-address",
+   "code": "0x6b20a11a90eb42730bf4eb079cc6889ebc279a6d",
+   "is": "contract",
+   "bytes": 15116,
+   "says": "the address holds the verified Token_v4 implementation code, 15,116 bytes"
+  },
+  {
+   "id": "not-a-proxy",
+   "storage": "0x6b20a11a90eb42730bf4eb079cc6889ebc279a6d",
+   "slot": "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc",
+   "is": 0,
+   "says": "the EIP-1967 implementation slot is empty: this address is not a proxy"
+  },
+  {
+   "id": "constructor-disables",
+   "source": "0x6b20a11a90eb42730bf4eb079cc6889ebc279a6d",
+   "file": "contracts/Token_v4.sol",
+   "lines": [30, 32],
+   "has": "constructor() { _disableInitializers(); }",
+   "says": "the constructor disables the initializers at deployment"
+  },
+  {
+   "id": "initializer-declared",
+   "source": "0x6b20a11a90eb42730bf4eb079cc6889ebc279a6d",
+   "file": "contracts/Token_v4.sol",
+   "lines": [34, 39],
+   "has": ") initializer public {",
+   "says": "the one-time setup is the initializer function initialize"
+  },
+  {
+   "id": "lock-slot-declared",
+   "source": "0x6b20a11a90eb42730bf4eb079cc6889ebc279a6d",
+   "file": "@openzeppelin/contracts-upgradeable/proxy/utils/Initializable.sol",
+   "line": 77,
+   "has": "INITIALIZABLE_STORAGE = 0xf0c57e16840df040f15088dc2f81fe391c3923bec73e23a9662efc9c229c6a00",
+   "says": "OpenZeppelin 5 Initializable keeps its version in this namespaced slot"
+  },
+  {
+   "id": "lock-slot",
+   "storage": "0x6b20a11a90eb42730bf4eb079cc6889ebc279a6d",
+   "slot": "0xf0c57e16840df040f15088dc2f81fe391c3923bec73e23a9662efc9c229c6a00",
+   "is": "0x000000000000000000000000000000000000000000000000ffffffffffffffff",
+   "says": "the Initializable version slot holds its highest value (type(uint64).max): the initializers are disabled at this address"
+  },
+  {
+   "id": "initialize-reverts",
+   "call": "0x6b20a11a90eb42730bf4eb079cc6889ebc279a6d",
+   "fn": "initialize(string,string,uint256,address)",
+   "args": ["X", "X", 0, "0x0000000000000000000000000000000000000001"],
+   "from": "0x0000000000000000000000000000000000000002",
+   "reverts_with": "0xf92ee8a9",
+   "says": "initialize() reverts with InvalidInitialization (0xf92ee8a9): the one-time setup cannot run at this address"
+  },
+  {
+   "id": "upgrade-reverts",
+   "call": "0x6b20a11a90eb42730bf4eb079cc6889ebc279a6d",
+   "fn": "upgradeToAndCall(address,bytes)",
+   "args": ["0x0000000000000000000000000000000000000001", "0x"],
+   "reverts_with": "0xe07c8dba",
+   "says": "a direct call to upgradeToAndCall reverts with UUPSUnauthorizedCallContext (0xe07c8dba): upgrades run only through a proxy"
+  },
+  {
+   "id": "no-supply",
+   "call": "0x6b20a11a90eb42730bf4eb079cc6889ebc279a6d",
+   "fn": "totalSupply()(uint256)",
+   "is": 0,
+   "says": "the address's own total supply is 0: no token or holder balance exists here"
+  },
+  {
+   "id": "no-eth",
+   "call": "0xcA11bde05977b3631167028862bE2a173976CA11",
+   "fn": "getEthBalance(address)(uint256)",
+   "args": ["0x6b20a11a90eb42730bf4eb079cc6889ebc279a6d"],
+   "is": 0,
+   "says": "the address holds no ETH"
+  },
+  {
+   "id": "deployment-nonce",
+   "nonce": "0x6b20a11a90eb42730bf4eb079cc6889ebc279a6d",
+   "is": 1,
+   "says": "its transaction count is 1, the deployment: it never sent a transaction"
+  },
+  {
+   "id": "permit-source",
+   "source": "0x6b20a11a90eb42730bf4eb079cc6889ebc279a6d",
+   "file": "@openzeppelin/contracts-upgradeable/token/ERC20/extensions/ERC20PermitUpgradeable.sol",
+   "lines": [49, 66],
+   "has": "address signer = ECDSA.recover(hash, v, r, s);",
+   "says": "permit recovers the holder's signature with ECDSA"
+  },
+  {
+   "id": "delegate-by-sig-source",
+   "source": "0x6b20a11a90eb42730bf4eb079cc6889ebc279a6d",
+   "file": "@openzeppelin/contracts-upgradeable/governance/utils/VotesUpgradeable.sol",
+   "lines": [166, 177],
+   "has": "address signer = ECDSA.recover(",
+   "says": "delegateBySig recovers the delegator's signature with ECDSA"
+  }
+ ]
+}

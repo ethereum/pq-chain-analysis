@@ -1,0 +1,209 @@
+{
+ "parts": [
+  {
+   "part": "disproof",
+   "holds": true,
+   "why": "Re-read at block 26,438,999: the address holds 15,116 bytes of verified Token_v4 code whose constructor calls _disableInitializers(); the Initializable version slot holds type(uint64).max; initialize() reverts InvalidInitialization (0xf92ee8a9); upgradeToAndCall reverts UUPSUnauthorizedCallContext (0xe07c8dba); totalSupply() returns 0; the address holds no ETH; its nonce is 1. The storage reads at the EIP-1967 implementation and beacon slots and the EIP-1822 slot match the not-a-proxy checks, so this address is not a proxy; the study's runs table records proxies_here 0, run_by_proxy 0, run_by_delegate 0 and run_by_7702 0, and the dossier's scan has no implementation_of. No proxy points at this address, no holder or supply exists here, and the permit and delegateBySig signed shortcuts have nothing to move. The one other direct deployment of this code is a separate address and its own row.",
+   "checks": [
+    "code-at-address",
+    "not-a-proxy",
+    "no-beacon",
+    "no-eip1822",
+    "constructor-disables",
+    "initializer-declared",
+    "lock-slot-declared",
+    "lock-slot",
+    "initialize-reverts",
+    "upgrade-reverts",
+    "no-supply",
+    "no-eth",
+    "nonce",
+    "mint-reverts",
+    "permit-source",
+    "delegate-by-sig-source"
+   ]
+  }
+ ],
+ "attempts": {
+  "recoveries-seen": {
+   "result": "does-not-apply",
+   "note": "The dossier's scan and use hold no entries (no scan.window, scan.recovered or replays) and the row records no activity; no real recovery by this address is on record."
+  },
+  "unnamed-call": {
+   "result": "tried-holds",
+   "note": "The recovery calls in the source are the standard ECDSA.recover calls in permit and delegateBySig, both named. The only delegatecall is the UUPS upgrade path in upgradeToAndCall, which reverts at this address with UUPSUnauthorizedCallContext because onlyProxy requires execution through a proxy (address(this) == __self).",
+   "checks": [
+    "upgrade-reverts",
+    "permit-source",
+    "delegate-by-sig-source"
+   ]
+  },
+  "other-contract": {
+   "result": "does-not-apply",
+   "note": "The dossier lists no dependents, and the source has no isValidSignature or other external signature check: the only external calls are the ecrecover precompile through ECDSA.recover and the view TaxHandler.calculateTax on a transfer, so no other contract checks a signature on this address's behalf."
+  },
+  "proxies": {
+   "result": "tried-holds",
+   "note": "The dossier's scan has no implementation_of and the study's runs table row for this address records proxies_here 0, run_by_proxy 0, run_by_delegate 0 and run_by_7702 0; no proxy in the study's table points at this address, so tried-holds on that alone as REFUTER.md allows (no check needed)."
+  },
+  "disproof-read": {
+   "result": "tried-holds",
+   "note": "Re-read every fact at block 26,438,999: the code is 15,116 bytes of Token_v4; the EIP-1967 implementation and beacon slots and the EIP-1822 slot match the not-a-proxy checks; the Initializable version slot holds type(uint64).max; initialize() reverts InvalidInitialization (0xf92ee8a9); upgradeToAndCall reverts UUPSUnauthorizedCallContext (0xe07c8dba); totalSupply() returns 0; the Multicall3 ETH balance is 0; the nonce is 1; the constructor source line calls _disableInitializers(). Minor precision: for a contract account the nonce of 1 is its EIP-161 creation nonce, not a deployment transaction, but the read is 1 as stated and shows it created no contracts.",
+   "checks": [
+    "code-at-address",
+    "not-a-proxy",
+    "no-beacon",
+    "no-eip1822",
+    "constructor-disables",
+    "initializer-declared",
+    "lock-slot-declared",
+    "lock-slot",
+    "initialize-reverts",
+    "upgrade-reverts",
+    "no-supply",
+    "no-eth",
+    "nonce",
+    "permit-source",
+    "delegate-by-sig-source"
+   ]
+  },
+  "reopened": {
+   "result": "tried-holds",
+   "note": "Nothing can reopen the one-time setup or give this address state: the Initializable version slot holds type(uint64).max and the only initializer in Token_v4 is initialize(), which reverts InvalidInitialization; Token_v4 has no reinitializer function; upgradeToAndCall reverts UUPSUnauthorizedCallContext because onlyProxy requires a proxy and no proxy points here; role-gated functions such as mint and pause revert AccessControlUnauthorizedAccount for an arbitrary caller. permit and delegateBySig can only set an allowance or delegation for accounts that hold no balance or voting units here (totalSupply() returns 0).",
+   "checks": [
+    "lock-slot",
+    "initialize-reverts",
+    "upgrade-reverts",
+    "mint-reverts",
+    "no-supply"
+   ]
+  }
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {
+   "id": "code-at-address",
+   "code": "0x6b20a11a90eb42730bf4eb079cc6889ebc279a6d",
+   "is": "contract",
+   "bytes": 15116,
+   "says": "the address holds the verified Token_v4 implementation code, 15,116 bytes"
+  },
+  {
+   "id": "not-a-proxy",
+   "storage": "0x6b20a11a90eb42730bf4eb079cc6889ebc279a6d",
+   "slot": "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc",
+   "is": 0,
+   "says": "the EIP-1967 implementation slot does not name an implementation address: this address is not a proxy"
+  },
+  {
+   "id": "no-beacon",
+   "storage": "0x6b20a11a90eb42730bf4eb079cc6889ebc279a6d",
+   "slot": "0xa3f0ad74e5423aebfd80d3ef4346578335a9a72aeaee59ff6cb3582b35133d50",
+   "is": 0,
+   "says": "the EIP-1967 beacon slot does not name a beacon"
+  },
+  {
+   "id": "no-eip1822",
+   "storage": "0x6b20a11a90eb42730bf4eb079cc6889ebc279a6d",
+   "slot": "0xc5f16f0fcc639fa48a6947836d9850f504798523bf8c9a3a87d5876cf622bcf7",
+   "is": 0,
+   "says": "the EIP-1822 implementation slot does not name an implementation"
+  },
+  {
+   "id": "constructor-disables",
+   "source": "0x6b20a11a90eb42730bf4eb079cc6889ebc279a6d",
+   "file": "contracts/Token_v4.sol",
+   "lines": [30, 32],
+   "has": "constructor() { _disableInitializers(); }",
+   "says": "the constructor calls _disableInitializers() at deployment"
+  },
+  {
+   "id": "initializer-declared",
+   "source": "0x6b20a11a90eb42730bf4eb079cc6889ebc279a6d",
+   "file": "contracts/Token_v4.sol",
+   "lines": [34, 39],
+   "has": ") initializer public {",
+   "says": "the only one-time setup is initialize(), marked initializer"
+  },
+  {
+   "id": "lock-slot-declared",
+   "source": "0x6b20a11a90eb42730bf4eb079cc6889ebc279a6d",
+   "file": "@openzeppelin/contracts-upgradeable/proxy/utils/Initializable.sol",
+   "line": 77,
+   "has": "INITIALIZABLE_STORAGE = 0xf0c57e16840df040f15088dc2f81fe391c3923bec73e23a9662efc9c229c6a00",
+   "says": "OpenZeppelin 5 Initializable keeps its version in this namespaced slot"
+  },
+  {
+   "id": "lock-slot",
+   "storage": "0x6b20a11a90eb42730bf4eb079cc6889ebc279a6d",
+   "slot": "0xf0c57e16840df040f15088dc2f81fe391c3923bec73e23a9662efc9c229c6a00",
+   "is": "0x000000000000000000000000000000000000000000000000ffffffffffffffff",
+   "says": "the Initializable version slot holds type(uint64).max: the one-time setup is disabled at this address"
+  },
+  {
+   "id": "initialize-reverts",
+   "call": "0x6b20a11a90eb42730bf4eb079cc6889ebc279a6d",
+   "fn": "initialize(string,string,uint256,address)",
+   "args": ["X", "X", 0, "0x0000000000000000000000000000000000000001"],
+   "from": "0x0000000000000000000000000000000000000002",
+   "reverts_with": "0xf92ee8a9",
+   "says": "initialize() reverts with InvalidInitialization (0xf92ee8a9): the one-time setup cannot run at this address"
+  },
+  {
+   "id": "upgrade-reverts",
+   "call": "0x6b20a11a90eb42730bf4eb079cc6889ebc279a6d",
+   "fn": "upgradeToAndCall(address,bytes)",
+   "args": ["0x0000000000000000000000000000000000000001", "0x"],
+   "from": "0x0000000000000000000000000000000000000002",
+   "reverts_with": "0xe07c8dba",
+   "says": "a direct call to upgradeToAndCall reverts with UUPSUnauthorizedCallContext (0xe07c8dba): upgrades run only through a proxy"
+  },
+  {
+   "id": "no-supply",
+   "call": "0x6b20a11a90eb42730bf4eb079cc6889ebc279a6d",
+   "fn": "totalSupply()(uint256)",
+   "is": 0,
+   "says": "totalSupply() returns 0: no token or holder balance exists at this address"
+  },
+  {
+   "id": "no-eth",
+   "call": "0xcA11bde05977b3631167028862bE2a173976CA11",
+   "fn": "getEthBalance(address)(uint256)",
+   "args": ["0x6b20a11a90eb42730bf4eb079cc6889ebc279a6d"],
+   "is": 0,
+   "says": "the address holds no ETH"
+  },
+  {
+   "id": "nonce",
+   "nonce": "0x6b20a11a90eb42730bf4eb079cc6889ebc279a6d",
+   "is": 1,
+   "says": "the nonce is 1: the address created no contracts"
+  },
+  {
+   "id": "mint-reverts",
+   "call": "0x6b20a11a90eb42730bf4eb079cc6889ebc279a6d",
+   "fn": "mint(address,uint256)",
+   "args": ["0x0000000000000000000000000000000000000002", 1],
+   "from": "0x0000000000000000000000000000000000000002",
+   "reverts_with": "0xe2517d3f",
+   "says": "mint reverts with AccessControlUnauthorizedAccount for an arbitrary caller"
+  },
+  {
+   "id": "permit-source",
+   "source": "0x6b20a11a90eb42730bf4eb079cc6889ebc279a6d",
+   "file": "@openzeppelin/contracts-upgradeable/token/ERC20/extensions/ERC20PermitUpgradeable.sol",
+   "lines": [49, 66],
+   "has": "address signer = ECDSA.recover(hash, v, r, s);",
+   "says": "permit recovers the holder's signature with ECDSA"
+  },
+  {
+   "id": "delegate-by-sig-source",
+   "source": "0x6b20a11a90eb42730bf4eb079cc6889ebc279a6d",
+   "file": "@openzeppelin/contracts-upgradeable/governance/utils/VotesUpgradeable.sol",
+   "lines": [166, 177],
+   "has": "address signer = ECDSA.recover(",
+   "says": "delegateBySig recovers the delegator's signature with ECDSA"
+  }
+ ]
+}
