@@ -1,0 +1,11 @@
+{
+ "verdict": "accept",
+ "class": "",
+ "reason": "Every claim holds from the re-run checks at block 26,438,999: matchMessage (WTForks.sol 258-271) recovers with OpenZeppelin ECDSA.recover (263; InvalidSignature on address(0)) and requires the recovery to equal _Uno or _Duece (265-268); both mints require it via openKitchenCompliance (50-59) and privateBanquetCompliance (88-97); setSignerAddress (244-250) is onlyOwner behind owner 0x6ac36038... (no code, nonce 50); no ERC-1271 selector; both sales open, supply 145 unchanged in 90 days; both stored signers hold EIP-7702 delegations. Pattern PQ-17 migration notice INFORMATIONAL fits; no other finding for this address.",
+ "notes": [
+  "Header facts match; no duplicate; no cited transactions."
+ ],
+ "claims": "0622b813437c5862246c8d1acd3613656d6f1b2db13a04a96e1c06c958bcb0b9",
+ "model": "another model, from --prepare",
+ "at": "2026-12-17T02:34:12Z"
+}
