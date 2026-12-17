@@ -229,3 +229,112 @@ at	key	who	step	outcome	detail
 2026-12-17T10:48:46Z	signed-shortcut-lost|0x1a144095ad1cb488fe6378dbfc62368a7453d114	a-1a144095	author	question	question
 2026-12-17T10:48:48Z	signed-shortcut-lost|0x1964f0378e36fbea88ff5d624ce378631d57d46b	a-1964f037	author	not-affected	not-affected
 2026-12-17T10:48:57Z	signed-shortcut-lost|0x19f0f5664125a608f523a937a303738c327b21eb	a-19f0f566	author	not-affected	not-affected
+2026-12-17T10:51:27Z	signed-shortcut-lost|0x19f0f5664125a608f523a937a303738c327b21eb	r-19f0f566	refuter	agree	
+2026-12-17T10:51:49Z	signed-shortcut-lost|0x1a144095ad1cb488fe6378dbfc62368a7453d114	r-1a144095	refuter	unsure	The migration mechanism is supported, but this address's deployment role remains unestablished. Supply deployment/use evidence and any relevant proxy relationship before filing or removing a notice.
+2026-12-17T10:52:10Z	signed-shortcut-lost|0x1964f0378e36fbea88ff5d624ce378631d57d46b	r-1964f037	refuter	agree	
+2026-12-17T10:53:12Z	signed-shortcut-lost|0x1a144095ad1cb488fe6378dbfc62368a7453d114	reader-150	reader	question	The inherited permit mechanism is established, but independent use or an in-use proxy is not. Empty metadata and supply do not prove non-use. The author and refuter leave deployment applicability unresolved; no finding or removal is filed.
+2026-12-17T10:54:25Z	signed-shortcut-lost|0x19f0f5664125a608f523a937a303738c327b21eb	r-19f0f566-2	refuter	agree	
+2026-12-17T10:55:28Z	signed-shortcut-lost|0x19f0f5664125a608f523a937a303738c327b21eb	reader-150	reader	removed	The constructor permanently locks token configuration at this implementation address, and the pinned version confirms that lock. Two fresh refuters agree that no standalone configuration or supply route can reopen it. No proxy is identified in the supplied dossier; this removal does not clear proxy deployments, which still need a copy hunt.
+2026-12-17T10:55:46Z	signed-shortcut-lost|0x1964f0378e36fbea88ff5d624ce378631d57d46b	r-1964f037-2	refuter	agree	
+2026-12-17T10:56:09Z	signed-shortcut-lost|0x1964f0378e36fbea88ff5d624ce378631d57d46b	reader-150	reader	removed	The concrete KaidaDeployer has no signature-verifying entry point and does not inherit the separate permit-bearing ERC20 in its flattened source. Its created token and vault do not inherit that permit either. The reader checked the complete deployer body; two fresh refuters agree. This is a wrong-code template match, independent of holdings or activity.
+2026-12-17T10:56:10Z	signed-shortcut-lost|0x1a49a558557c9fcd5073fb6641d2dc32233cb5d9	reader-150	take		
+2026-12-17T10:56:10Z	signed-shortcut-lost|0x1a66d2e473b7b923ed11d22ecdfb30bc52c7026f	reader-150	take		
+2026-12-17T10:56:10Z	signed-shortcut-lost|0x1a76ff40cddbf908e3289414d54f6caa85bef0a2	reader-150	take		
+2026-12-17T10:56:10Z	signed-shortcut-lost|0x1a871589ab3a82de9897a180a37f792968597839	reader-150	take		
+2026-12-17T10:58:48Z	signed-shortcut-lost|0x1a66d2e473b7b923ed11d22ecdfb30bc52c7026f	a-1a66d2e4	author	question	question
+2026-12-17T10:59:04Z	signed-shortcut-lost|0x1a871589ab3a82de9897a180a37f792968597839	a-1a871589	author	finding	confirmed INFORMATIONAL PQ-19 as sutd-1a871589-signed-shortcut-lost
+2026-12-17T10:59:26Z	signed-shortcut-lost|0x1a76ff40cddbf908e3289414d54f6caa85bef0a2	a-1a76ff40	author	finding	confirmed INFORMATIONAL PQ-19 as governoralpha-1a76ff40-signed-shortcut-lost
+2026-12-17T11:01:13Z	signed-shortcut-lost|0x1a49a558557c9fcd5073fb6641d2dc32233cb5d9	a-1a49a558	author	finding	confirmed INFORMATIONAL PQ-19 as kalicoricardianllc-1a49a558-signed-shortcut-lost
+2026-12-17T11:01:33Z	signed-shortcut-lost|0x0e5e1cebaab24f47cd8f8537ca5454aeb9bbefd2	a-0e5e1ceb	author	question	question
+2026-12-17T11:01:49Z	signed-shortcut-lost|0x1a871589ab3a82de9897a180a37f792968597839	r-1a871589	refuter	agree	
+2026-12-17T11:01:57Z	signed-shortcut-lost|0x1a66d2e473b7b923ed11d22ecdfb30bc52c7026f	r-1a66d2e4	refuter	unsure	Keep the question disposition: establish standalone use or the intended delegator from deployment records before deciding notice versus removal.; Current proposal inactivity does not establish permanent closure; authorized configuration availability remains unresolved.
+2026-12-17T11:01:57Z	signed-shortcut-lost|0x1a76ff40cddbf908e3289414d54f6caa85bef0a2	r-1a76ff40	refuter	agree	
+2026-12-17T11:03:30Z	signed-shortcut-lost|0x0e5e1cebaab24f47cd8f8537ca5454aeb9bbefd2	r-0e5e1ceb	refuter	unsure	Keep the assessment unresolved: identify a supported user-authorized state-changing operation with equivalent signed/direct effects before publishing a migration notice. Source inspection alone did not establish that prerequisite.
+2026-12-17T11:03:30Z	signed-shortcut-lost|0x1a49a558557c9fcd5073fb6641d2dc32233cb5d9	r-1a49a558	refuter	agree	
+2026-12-17T11:07:48Z	signed-shortcut-lost|0x0e5e1cebaab24f47cd8f8537ca5454aeb9bbefd2	reader-150	reader	question	Author and refuter do not establish a supported user action with equivalent signed and direct effects. Leave the signed-shortcut classification unresolved until the intended operation is documented; no migration notice or removal is asserted.
+2026-12-17T11:07:48Z	signed-shortcut-lost|0x1a66d2e473b7b923ed11d22ecdfb30bc52c7026f	reader-150	reader	question	Voting is not active at the block; initialize assigns governance dependencies and parameters. Author and refuter leave standalone use or the intended delegator unresolved. Deployment records are needed before deciding a migration notice or removal; no rating or card is filed.
+2026-12-17T11:08:12Z	signed-shortcut-lost|0x1a9edd268f812fe856403c79067ddfc7a30b3158	reader-150	take		
+2026-12-17T11:08:12Z	signed-shortcut-lost|0x1abb44dbcbee93f645b3d81becc8903b3d7bd6a6	reader-150	take		
+2026-12-17T11:08:12Z	signed-shortcut-lost|0x1af8ea0992cc8c240b8ad3df739230dfc2eb7e3a	reader-150	take		
+2026-12-17T11:08:12Z	signed-shortcut-lost|0x1b1a92b4d1fa954c645bae215fbff120cbe78be8	reader-150	take		
+2026-12-17T11:08:12Z	signed-shortcut-lost|0x1b47a665364bc15c28b05f449b53354d0ceff72f	reader-150	take		
+2026-12-17T11:09:48Z	signed-shortcut-lost|0x1abb44dbcbee93f645b3d81becc8903b3d7bd6a6	a-1abb44db	author	question	question
+2026-12-17T11:09:55Z	signed-shortcut-lost|0x1a9edd268f812fe856403c79067ddfc7a30b3158	a-1a9edd26	author	not-affected	not-affected
+2026-12-17T11:10:18Z	signed-shortcut-lost|0x1af8ea0992cc8c240b8ad3df739230dfc2eb7e3a	a-1af8ea09	author	question	question
+2026-12-17T11:10:41Z	signed-shortcut-lost|0x1b1a92b4d1fa954c645bae215fbff120cbe78be8	a-1b1a92b4	author	finding	confirmed INFORMATIONAL PQ-19 as tethertoken-1b1a92b4-signed-shortcut-lost
+2026-12-17T11:10:59Z	signed-shortcut-lost|0x1b47a665364bc15c28b05f449b53354d0ceff72f	a-1b47a665	author	not-affected	not-affected
+2026-12-17T11:11:08Z	signed-shortcut-lost|0x1abb44dbcbee93f645b3d81becc8903b3d7bd6a6	r-1abb44db	refuter	unsure	The migration mechanism and PQ-19 classification remain unverified: matching code is needed to establish the recovered authority, all guards, signature alternatives, and an equivalent direct call.; This address's own use and downstream dependencies remain unestablished; the supplied empty records and priced holdings cannot justify clearance or the unreviewed-notice exception.
+2026-12-17T11:11:39Z	signed-shortcut-lost|0x1a76ff40cddbf908e3289414d54f6caa85bef0a2	reader-150	reader	moved	GovernorAlpha accepts signed ballots beside direct voting through the same guard and receipt logic. Voting is not active at the block; propose can open new windows and an eligible prior proposer remains above threshold. PQ-19 INFORMATIONAL replaces the old LOW classification because a voter must migrate before losing the signed path; arrange direct castVote. No corrections or replay claims.
+2026-12-17T11:11:40Z	signed-shortcut-lost|0x1a871589ab3a82de9897a180a37f792968597839	reader-150	reader	moved	Sutd permit and its direct approve override write the same allowance mapping without global gating. Checked source, positive standalone supply and successful read-only direct approval support PQ-19 INFORMATIONAL: prepare direct approvals before account migration. No corrections or replay claims.
+2026-12-17T11:12:05Z	signed-shortcut-lost|0x1af8ea0992cc8c240b8ad3df739230dfc2eb7e3a	r-1af8ea09	refuter	unsure	Address-specific standalone use versus implementation-only deployment remains unresolved. Retain the question; neither a finding nor removal is established by these metadata and supply reads.
+2026-12-17T11:12:06Z	signed-shortcut-lost|0x1a9edd268f812fe856403c79067ddfc7a30b3158	r-1a9edd26	refuter	agree	
+2026-12-17T11:12:17Z	signed-shortcut-lost|0x1a49a558557c9fcd5073fb6641d2dc32233cb5d9	reader-150	author	question	question
+2026-12-17T11:12:18Z	signed-shortcut-lost|0x1a49a558557c9fcd5073fb6641d2dc32233cb5d9	reader-150	reader	question	Reader changes the proposed notice to a question: holder-signed approvals have direct alternatives, but operator-signed permitAll cannot be replaced by that operator calling setApprovalForAll for the holder. The draft must distinguish those parties before a single migration classification can be asserted. Refuter agreement is preserved; no card is filed.
+2026-12-17T11:12:32Z	signed-shortcut-lost|0x1b47a665364bc15c28b05f449b53354d0ceff72f	r-1b47a665	refuter	agree	
+2026-12-17T11:12:41Z	signed-shortcut-lost|0x1b1a92b4d1fa954c645bae215fbff120cbe78be8	r-1b1a92b4	refuter	agree	
+2026-12-17T11:12:50Z	signed-shortcut-lost|0x1abb44dbcbee93f645b3d81becc8903b3d7bd6a6	reader-150	reader	question	Author and refuter cannot establish the claimed signed shortcut from matching verified code. The runtime read confirms code only; use and dependency evidence also remain missing, so neither removal nor the unreviewed exception is established. Obtain source and address-use records before deciding a notice.
+2026-12-17T11:12:51Z	signed-shortcut-lost|0x1af8ea0992cc8c240b8ad3df739230dfc2eb7e3a	reader-150	reader	question	GovernanceERC20 source supports signed permit and delegation with direct alternatives, but author and refuter cannot establish standalone use versus implementation-only deployment at this address. Metadata and supply do not resolve that question. Obtain deployment records before a notice or removal; no card is filed.
+2026-12-17T11:14:02Z	signed-shortcut-lost|0x1b8e6ac31175d51ee67540f3bf160cd21f51373c	reader-150	take		
+2026-12-17T11:14:02Z	signed-shortcut-lost|0x1be325a2526936d117651821e2fc241ec3957c09	reader-150	take		
+2026-12-17T11:14:02Z	signed-shortcut-lost|0x1c07939578df14effc9ad510e486db9b1168577c	reader-150	take		
+2026-12-17T11:14:02Z	signed-shortcut-lost|0x1c257d22bc5a0d6fc4f0bda8a0530ee1d1d4bb44	reader-150	take		
+2026-12-17T11:14:02Z	signed-shortcut-lost|0x1c3a1d59ab4789284af9a7e8834e6d84d1ea1c7f	reader-150	take		
+2026-12-17T11:14:18Z	signed-shortcut-lost|0x1a9edd268f812fe856403c79067ddfc7a30b3158	r-1a9edd26-2	refuter	agree	
+2026-12-17T11:14:23Z	signed-shortcut-lost|0x1b1a92b4d1fa954c645bae215fbff120cbe78be8	reader-150	reader	moved	The token permit writes the same allowance as direct approve at the pinned nondeprecated state. Direct approve requires clearing before a new nonzero allowance; the notice discloses that difference. PQ-19 INFORMATIONAL depends on holder migration, so prepare direct approval integrations. Verified source describes a replica and no team identity is asserted. No corrections.
+2026-12-17T11:14:52Z	signed-shortcut-lost|0x1b47a665364bc15c28b05f449b53354d0ceff72f	r-1b47a665-2	refuter	agree	
+2026-12-17T11:16:11Z	signed-shortcut-lost|0x1a9edd268f812fe856403c79067ddfc7a30b3158	reader-150	reader	removed	LiquidityLib is a Solidity library whose deployed runtime prevents direct permitLiquidity execution. Its source forwards permits to pairs in the caller context, rather than verifying holder signatures at this library address. Author and two fresh refuters agree; removal is confined to this address and does not clear routers or pairs. No consumer address was established.
+2026-12-17T11:16:43Z	signed-shortcut-lost|0x1b47a665364bc15c28b05f449b53354d0ceff72f	reader-150	reader	removed	EETH is not used on its own at this implementation address: constructor locking prevents setup, no shares exist, and upgrades require proxy context. Author and two fresh refuters agree. The pool dependency is not active at the block; initialize is its setter. No proxy address was established, so copies still need separate review. No corrections.
+2026-12-17T11:16:44Z	signed-shortcut-lost|0x1c07939578df14effc9ad510e486db9b1168577c	a-1c079395	author	finding	confirmed INFORMATIONAL PQ-19 as atoken-1c079395-signed-shortcut-lost
+2026-12-17T11:16:52Z	signed-shortcut-lost|0x1c257d22bc5a0d6fc4f0bda8a0530ee1d1d4bb44	a-1c257d22	author	finding	confirmed INFORMATIONAL PQ-19 as vwxtoken-1c257d22-signed-shortcut-lost
+2026-12-17T11:17:01Z	signed-shortcut-lost|0x1be325a2526936d117651821e2fc241ec3957c09	a-1be325a2	author	finding	confirmed INFORMATIONAL PQ-19 as governancewrappederc20-1be325a2-signed-shortcut-lost
+2026-12-17T11:17:27Z	signed-shortcut-lost|0x1c3a1d59ab4789284af9a7e8834e6d84d1ea1c7f	a-1c3a1d59	author	finding	confirmed INFORMATIONAL PQ-19 as fiattokenv2-1c3a1d59-signed-shortcut-lost
+2026-12-17T11:19:13Z	signed-shortcut-lost|0x1be325a2526936d117651821e2fc241ec3957c09	r-1be325a2	refuter	agree	
+2026-12-17T11:19:34Z	signed-shortcut-lost|0x1c07939578df14effc9ad510e486db9b1168577c	r-1c079395	refuter	agree	
+2026-12-17T11:19:40Z	signed-shortcut-lost|0x1b8e6ac31175d51ee67540f3bf160cd21f51373c	a-1b8e6ac3-new	author	question	question
+2026-12-17T11:20:14Z	signed-shortcut-lost|0x1c3a1d59ab4789284af9a7e8834e6d84d1ea1c7f	r-1c3a1d59	refuter	agree	
+2026-12-17T11:20:38Z	signed-shortcut-lost|0x1c257d22bc5a0d6fc4f0bda8a0530ee1d1d4bb44	r-1c257d22	refuter	agree	
+2026-12-17T11:21:13Z	signed-shortcut-lost|0x1b8e6ac31175d51ee67540f3bf160cd21f51373c	r-1b8e6ac3	refuter	unsure	The supplied evidence does not establish whether external consumers rely on allowance or delegation records independently of balances; retain the question rather than assert an affected or not-affected verdict.
+2026-12-17T11:22:00Z	signed-shortcut-lost|0x1c9432248c5437c52a6cdff701259c247f870f88	reader-150	take		
+2026-12-17T11:22:00Z	signed-shortcut-lost|0x1cbe72d0aeeedf8e20c4bbf4b255ac1c3267974c	reader-150	take		
+2026-12-17T11:22:00Z	signed-shortcut-lost|0x1cfc63e9fcee7877d20ebc2526128bed85806642	reader-150	take		
+2026-12-17T11:22:00Z	signed-shortcut-lost|0x1d50f44b26f91cbd6958ef8abfbffedd12bcd975	reader-150	take		
+2026-12-17T11:22:00Z	signed-shortcut-lost|0x1db39a2f4409906f6056e6f3cee4b195d42f84d1	reader-150	take		
+2026-12-17T11:22:27Z	signed-shortcut-lost|0x1b8e6ac31175d51ee67540f3bf160cd21f51373c	reader-150	reader	question	Fresh author and refuter establish the supply and source constraints but cannot establish external reliance on allowance or delegation records independently of token balances. Keep the migration-impact question open; neither a notice nor removal is justified by the supplied consumer evidence.
+2026-12-17T11:22:28Z	signed-shortcut-lost|0x1be325a2526936d117651821e2fc241ec3957c09	reader-150	reader	moved	The fixed clone has its own wrapped token supply and delegates to the reviewed implementation. Permit and signed vote delegation use ECDSA beside direct approve and delegate without global path guards. PQ-19 INFORMATIONAL depends on holder migration; prepare direct calls. Author and refuter agree; no corrections or replay claim.
+2026-12-17T11:22:28Z	signed-shortcut-lost|0x1c07939578df14effc9ad510e486db9b1168577c	reader-150	reader	moved	AToken proxy inherits permit and direct approve with a shared allowance writer; transfer restrictions do not gate approval creation. The name warning alone proves no retirement, and the proxy reports supply. PQ-19 INFORMATIONAL replaces LOW because holders must migrate to lose permit; prepare direct approvals. No corrections.
+2026-12-17T11:22:29Z	signed-shortcut-lost|0x1c257d22bc5a0d6fc4f0bda8a0530ee1d1d4bb44	reader-150	reader	moved	VWXToken has no issued supply at the block, disclosed on the card, but permit and signed delegation have no supply gate and direct alternatives succeed. PQ-19 INFORMATIONAL concerns migration only; prepare direct approvals and delegation. Mint availability is not claimed. Author and refuter agree; no corrections.
+2026-12-17T11:22:30Z	signed-shortcut-lost|0x1c3a1d59ab4789284af9a7e8834e6d84d1ea1c7f	reader-150	reader	moved	FiatTokenV2 proxy permits signed approvals and direct approve under the same pause and blacklist guards. The proxy is not paused and has supply; account-specific guards remain disclosed. PQ-19 INFORMATIONAL concerns holder migration, with direct approvals and transfers as alternatives. Signed cancellation is explicitly excluded from the claimed direct substitutes. No corrections.
+2026-12-17T11:24:25Z	signed-shortcut-lost|0x1cbe72d0aeeedf8e20c4bbf4b255ac1c3267974c	a-1cbe72d0	author	not-affected	not-affected
+2026-12-17T11:24:35Z	signed-shortcut-lost|0x1cfc63e9fcee7877d20ebc2526128bed85806642	a-1cfc63e9	author	question	question
+2026-12-17T11:24:40Z	signed-shortcut-lost|0x1c9432248c5437c52a6cdff701259c247f870f88	a-1c943224	author	finding	confirmed INFORMATIONAL PQ-19 as pendlebalancercurvecompounder-1c943224-signed-shortcut-lost
+2026-12-17T11:25:19Z	signed-shortcut-lost|0x1d50f44b26f91cbd6958ef8abfbffedd12bcd975	a-1d50f44b	author	finding	confirmed INFORMATIONAL PQ-19 as marrystrgtvault-1d50f44b-signed-shortcut-lost
+2026-12-17T11:25:35Z	signed-shortcut-lost|0x1db39a2f4409906f6056e6f3cee4b195d42f84d1	a-1db39a2f	author	finding	confirmed INFORMATIONAL PQ-19 as magnus-1db39a2f-signed-shortcut-lost
+2026-12-17T11:25:37Z	signed-shortcut-lost|0x1964f0378e36fbea88ff5d624ce378631d57d46b	reader-150	file	removed	
+2026-12-17T11:25:37Z	signed-shortcut-lost|0x19f0f5664125a608f523a937a303738c327b21eb	reader-150	file	removed	findings/dualtoken-19f0f566-signed-shortcut-lost.md
+2026-12-17T11:25:37Z	signed-shortcut-lost|0x1a76ff40cddbf908e3289414d54f6caa85bef0a2	reader-150	file	moved	findings/governoralpha-1a76ff40-signed-shortcut-lost.md
+2026-12-17T11:25:37Z	signed-shortcut-lost|0x1a871589ab3a82de9897a180a37f792968597839	reader-150	file	moved	findings/sutd-1a871589-signed-shortcut-lost.md
+2026-12-17T11:25:37Z	signed-shortcut-lost|0x1a9edd268f812fe856403c79067ddfc7a30b3158	reader-150	file	removed	
+2026-12-17T11:25:37Z	signed-shortcut-lost|0x1b1a92b4d1fa954c645bae215fbff120cbe78be8	reader-150	file	moved	findings/tethertoken-1b1a92b4-signed-shortcut-lost.md
+2026-12-17T11:25:37Z	signed-shortcut-lost|0x1b47a665364bc15c28b05f449b53354d0ceff72f	reader-150	file	removed	findings/eeth-1b47a665-signed-shortcut-lost.md
+2026-12-17T11:25:37Z	signed-shortcut-lost|0x1be325a2526936d117651821e2fc241ec3957c09	reader-150	file	moved	findings/governancewrappederc20-1be325a2-signed-shortcut-lost.md
+2026-12-17T11:25:37Z	signed-shortcut-lost|0x1c07939578df14effc9ad510e486db9b1168577c	reader-150	file	moved	findings/atoken-1c079395-signed-shortcut-lost.md
+2026-12-17T11:25:37Z	signed-shortcut-lost|0x1c257d22bc5a0d6fc4f0bda8a0530ee1d1d4bb44	reader-150	file	moved	findings/vwxtoken-1c257d22-signed-shortcut-lost.md
+2026-12-17T11:25:37Z	signed-shortcut-lost|0x1c3a1d59ab4789284af9a7e8834e6d84d1ea1c7f	reader-150	file	moved	findings/fiattokenv2-1c3a1d59-signed-shortcut-lost.md
+2026-12-17T11:25:57Z	signed-shortcut-lost|0x1cfc63e9fcee7877d20ebc2526128bed85806642	r-1cfc63e9	refuter	unsure	Deployment role remains unestablished. The observed constructor, metadata and supply do not by themselves prove exclusive implementation use or identify deployments using this code; retain the question rather than publish a notice or removal.
+2026-12-17T11:26:06Z	signed-shortcut-lost|0x1cbe72d0aeeedf8e20c4bbf4b255ac1c3267974c	r-1cbe72d0	refuter	agree	
+2026-12-17T11:26:43Z	signed-shortcut-lost|0x1c9432248c5437c52a6cdff701259c247f870f88	r-1c943224	refuter	agree	
+2026-12-17T11:26:55Z	signed-shortcut-lost|0x1d50f44b26f91cbd6958ef8abfbffedd12bcd975	r-1d50f44b	refuter	agree	
+2026-12-17T11:27:18Z	signed-shortcut-lost|0x1db39a2f4409906f6056e6f3cee4b195d42f84d1	r-1db39a2f	refuter	agree	
+2026-12-17T11:27:39Z	signed-shortcut-lost|0x1de2438a09ef957ccfc22b7234ac35f36aa726e0	reader-150	take		
+2026-12-17T11:27:39Z	signed-shortcut-lost|0x1e054e938baca37bebe0f4e1b481edcd599e0701	reader-150	take		
+2026-12-17T11:27:39Z	signed-shortcut-lost|0x1e21ca282fd415c975adef3fb8afb5641f6dd07f	reader-150	take		
+2026-12-17T11:27:39Z	signed-shortcut-lost|0x1e7a7a5205dfb0a26f5430fd9335e7cb5c6d41c0	reader-150	take		
+2026-12-17T11:27:39Z	signed-shortcut-lost|0x1eae47372dff32a843b341ad964b13477a77668d	reader-150	take		
+2026-12-17T11:27:57Z	signed-shortcut-lost|0x1cbe72d0aeeedf8e20c4bbf4b255ac1c3267974c	r-1cbe72d0-2	refuter	agree	
+2026-12-17T11:28:22Z	signed-shortcut-lost|0x1cfc63e9fcee7877d20ebc2526128bed85806642	reader-150	reader	question	DropERC20M has inherited signed and direct token paths, but author and refuter cannot establish standalone use versus implementation-only deployment. Constructor and metadata observations alone do not identify the execution address in use. Keep the question pending deployment and consumer records; no notice or removal is asserted.
+2026-12-17T11:30:08Z	signed-shortcut-lost|0x1e7a7a5205dfb0a26f5430fd9335e7cb5c6d41c0	a-1e7a7a52	author	question	question
+2026-12-17T11:30:13Z	signed-shortcut-lost|0x1e21ca282fd415c975adef3fb8afb5641f6dd07f	a-1e21ca28	author	finding	confirmed INFORMATIONAL PQ-19 as hooktoken-1e21ca28-signed-shortcut-lost
+2026-12-17T11:30:32Z	signed-shortcut-lost|0x1de2438a09ef957ccfc22b7234ac35f36aa726e0	a-1de2438a	author	finding	confirmed INFORMATIONAL PQ-19 as mxncb-1de2438a-signed-shortcut-lost
+2026-12-17T11:30:57Z	signed-shortcut-lost|0x1e054e938baca37bebe0f4e1b481edcd599e0701	a-1e054e93	author	finding	confirmed INFORMATIONAL PQ-19 as dummymintableerc721-1e054e93-signed-shortcut-lost
+2026-12-17T11:31:11Z	signed-shortcut-lost|0x1eae47372dff32a843b341ad964b13477a77668d	a-1eae4737	author	finding	confirmed INFORMATIONAL PQ-19 as arborswappair-1eae4737-signed-shortcut-lost
+2026-12-17T11:32:38Z	signed-shortcut-lost|0x1e7a7a5205dfb0a26f5430fd9335e7cb5c6d41c0	r-1e7a7a52	refuter	unsure	Cannot settle: address-specific deployment or historical-use evidence is needed before choosing a finding or a removal.
