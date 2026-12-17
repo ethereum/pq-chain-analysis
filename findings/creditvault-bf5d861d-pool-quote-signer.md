@@ -2,7 +2,7 @@
 id: creditvault-bf5d861d-pool-quote-signer
 format: 2
 title: "Native CreditVault pays out pooled liquidity on one ECDSA signer"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Vault payouts rest on one ECDSA signer; the owner can only rotate the key, so the fix is a new vault: MEDIUM."
 category: quantum-exposure
@@ -13,7 +13,7 @@ block: 26650000
 contract:
   address: "0xbf5d861d247a3b12ae76ad647c52ad3ad14c7bca"
   name: "CreditVault"
-  project:
+  project: native
   label:
   code: verified
   code_url: https://etherscan.io/address/0xbf5d861d247a3b12ae76ad647c52ad3ad14c7bca#code
@@ -24,7 +24,7 @@ contract:
   admin: "0x83fc28e6962e41e38f7854308eff827e3f6b906b"
 value:
   usd: 105
-  whose:
+  whose: users
   basis: held
 activity:
   txs_90d:
@@ -85,18 +85,73 @@ checks:
   is: empty
   says: the signer is a key with no code
   for: [evidence-2]
+- id: project
+  source: "0xbf5d861d247a3b12ae76ad647c52ad3ad14c7bca"
+  file: "src/CreditVault.sol"
+  line: 91
+  has: 'constructor() EIP712("Native Credit Vault", "1") {}'
+  says: the verified source names its signing domain Native Credit Vault
+  for: [project]
+- id: trader1
+  call: "0xbf5d861d247a3b12ae76ad647c52ad3ad14c7bca"
+  fn: traders(address)(bool)
+  args: ["0xb49e1e44010f9d3a840abd20cbd8b2ff07448f32"]
+  is: true
+  says: a trader is whitelisted at the block, so settle and removeCollateral can run for it
+  for: [what, notes]
+- id: trader2
+  call: "0xbf5d861d247a3b12ae76ad647c52ad3ad14c7bca"
+  fn: traders(address)(bool)
+  args: ["0x2ac1977dffa4917bf42419adf70f6ba79cebd326"]
+  is: true
+  says: a second trader is whitelisted at the block
+  for: [what, notes]
+- id: liquidator-gate
+  source: "0xbf5d861d247a3b12ae76ad647c52ad3ad14c7bca"
+  file: "src/CreditVault.sol"
+  line: 630
+  has: "require(liquidators[msg.sender], ErrorsLib.OnlyLiquidator());"
+  says: liquidate needs a whitelisted liquidator
+  for: [notes]
+- id: set-liquidator
+  source: "0xbf5d861d247a3b12ae76ad647c52ad3ad14c7bca"
+  file: "src/CreditVault.sol"
+  line: 445
+  has: "function setLiquidator(address liquidator, address recipient, bool status) external onlyOwner {"
+  says: the vault owner grants the liquidator role
+  for: [notes]
+- id: whose
+  call: "0xdac17f958d2ee523a2206206994597c13d831ec7"
+  fn: balanceOf(address)(uint256)
+  args: ["0xbf5d861d247a3b12ae76ad647c52ad3ad14c7bca"]
+  is: "20732115"
+  says: the vault holds this USDT at the block, pooled liquidity its LP token holders redeem
+  for: [whose]
+- id: pay
+  source: "0xbf5d861d247a3b12ae76ad647c52ad3ad14c7bca"
+  file: "src/CreditVault.sol"
+  line: 299
+  has: "IERC20(NativeLPToken(msg.sender).underlying()).safeTransfer(to, amount);"
+  says: the vault pays its underlying only to a listed LP token, which redeems it for its holders
+  for: [whose]
 sources:
 - who: "casparschwa:T-01a26d95-1c32-75d0-b6c0-99ee58636d99, Claude (Anthropic)"
   date: 2026-12-17
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a27a5c-783c-71be-b028-1f5e0e953bfd, DeepSeek"
+  date: 2026-12-17
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: settle and removeCollateral are live for two whitelisted traders (traders() true) and require ECDSA.recover to equal the signer; setSigner only rotates the key; all checks re-ran ok."
+  claims: "d42a71affbb8219e0686e790e487ff52a3122882edb5b4ddbb2d3d6a7abb4066"
 related: [creditvault-e3d41d19-rfq-signer, creditvault-bf5d861d-rotate-signer-before-migrating]
 ---
 
 ## What happens
 
-This CreditVault holds Native's pooled RFQ liquidity and pays out settlements, collateral removals and liquidations when an ECDSA signature recovers to its signer. A quantum attacker who derives the signer key and holds a whitelisted trader or liquidator key approves payouts of the vault's tokens.
+This CreditVault holds Native's pooled RFQ liquidity and pays out settlements, collateral removals and liquidations when an ECDSA signature recovers to its signer. Two traders are whitelisted at the block; a quantum attacker who derives the signer key and a trader or settler key approves payouts.
 
 ## Evidence
 
@@ -107,7 +162,7 @@ This CreditVault holds Native's pooled RFQ liquidity and pays out settlements, c
 
 ### Mechanism
 
-settle, removeCollateral and liquidate call _verifySettleSignature (line 561), _verifyRemoveCollateralSignature (585) and _verifyLiquidationSignature (610); each requires ECDSA.recover(digest, signature) == signer. Callers must pass onlyTraderOrSettler (line 622) or onlyLiquidator, so a forged approval also needs a whitelisted trader, settler or liquidator key. setSigner (line 459) is onlyOwner and swaps the address only; the vault is not a proxy, so the fix is a new vault: MEDIUM.
+settle, removeCollateral and liquidate call _verifySettleSignature (line 561), _verifyRemoveCollateralSignature (585) and _verifyLiquidationSignature (610); each requires ECDSA.recover(digest, signature) == signer. Callers must pass onlyTraderOrSettler (line 622) or onlyLiquidator (line 629), so a forged approval also needs a whitelisted trader, settler or liquidator key. At the block traders(0xb49e1e44…)=true and traders(0x2ac1977d…)=true, so settle and removeCollateral are live for them or their settler; liquidate needs a whitelisted liquidator (onlyLiquidator, line 629), which the owner grants with setLiquidator (line 445). setSigner (line 459) is onlyOwner and swaps the address only; the vault is not a proxy, so the fix is a new vault: MEDIUM.
 
 ### Checks
 
@@ -117,6 +172,7 @@ settle, removeCollateral and liquidate call _verifySettleSignature (line 561), _
 - owner() at block 26,650,000: 0x83fc28e6962e41e38f7854308eff827e3f6b906b
 - Sourcify/Blockscout/Routescan for 0xbf5d861d247a3b12ae76ad647c52ad3ad14c7bca: verified, name CreditVault
 - value at block 26,650,000: 0.00 ETH + 4 priced tokens = $105
+- Whitelisted traders at the block: 0xb49e1e44010f9d3a840abd20cbd8b2ff07448f32 and 0x2ac1977dffa4917bf42419adf70f6ba79cebd326 (traders() true); liquidate needs a whitelisted liquidator (onlyLiquidator, line 629), granted by the owner with setLiquidator (line 445).
 
 ### History
 
