@@ -250,6 +250,14 @@ checks:
   says: the verified source names Eywa.Fi
   for:
   - project
+- id: team-code
+  source: '0xa2a786ff9148f7c88ee93372db8cbe9e94585c74'
+  file: contracts/BaseRouter.sol
+  line: 80
+  has: EIP712("EYWA", "1")
+  says: the router's EIP-712 domain name is EYWA, a line of code, not only a comment
+  for:
+  - project
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -277,6 +285,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: start->_checkSignature uses ECDSA.recover and ACCOUNTANT_ROLE (BaseRouter 140,259,262); paused()=true, sole admin EOA can unpause and grant/revoke via getRoleAdmin=0"
   claims: "53f1fcdc0be67f23fcb5e12ef6911213275378656eb7bc88944162c17bf44d99"
+- who: "casparschwa:T-01a268eb-b31c-7271-9eeb-465fa927f9f1, Claude (Anthropic)"
+  date: 2026-12-17
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: start->_checkSignature uses ECDSA.recover and ACCOUNTANT_ROLE only (BaseRouter.sol:140,259,262); paused()=true, sole EOA admin can unpause and grant/revoke (getRoleAdmin=0)"
+  claims: "76d7b1e6926dcee973b7f67f7f9e5514ee583e51aa107ffbc0deabfb6fd30649"
 related: []
 ---
 
@@ -302,9 +316,11 @@ start (RouterV2 lines 75-81) calls _start, which checks the op hash with the ops
 - Ruled out: an ERC-1271 path for an accountant with code: _checkSignature (BaseRouter lines 237-263) calls only ECDSA.recover with v, r, s.
 - Ruled out: a second way to start an operation: resume (RouterV2 lines 83-90) is onlyBridge and only continues operations begun on another chain.
 - Ruled out: a path closed for good: the admin that paused it holds DEFAULT_ADMIN_ROLE, has no code, and unpause is its function.
-- Ruled out: funds held: the router holds 0 ETH at the block.
+- The router holds 0 ETH at the block; its token balances were not read.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-15: reviewed again and rewritten from checks that were re-run.
+- 2026-12-17: #3323: the team name is backed by a line of code (the EIP-712 domain) as well as the copyright line (team-code).
+- 2026-12-17: #3323 card check: the notes no longer rule out funds held, since only the ETH balance was read.
