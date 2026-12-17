@@ -1,0 +1,128 @@
+[
+ {
+  "id": "claim-sign",
+  "says": "claimGems verifies the claim signature before paying",
+  "status": "ok",
+  "found": "contracts/GemsClaim/GemsClaims.sol lines 160-160: _verifySign(amountToClaim, ids, quantity, v, r, s);"
+ },
+ {
+  "id": "verify-sign",
+  "says": "the claim hash is recovered with ECDSA and must equal the stored signer wallet",
+  "status": "ok",
+  "found": "contracts/GemsClaim/GemsClaims.sol lines 257-261: bytes32 encodedMessageHash = keccak256(abi.encodePacked(msg.sender, gemsTokenAmount, ids, quantity)); if (signerWallet !"
+ },
+ {
+  "id": "ecdsa",
+  "says": "the recovery calls the ecrecover precompile and treats an empty recovery as invalid",
+  "status": "ok",
+  "found": "@openzeppelin/contracts/utils/cryptography/ECDSA.sol lines 142-145: address signer = ecrecover(hash, v, r, s); if (signer == address(0)) { return (address(0), RecoverError.InvalidSignature"
+ },
+ {
+  "id": "claim-pay",
+  "says": "claimGems pays the caller's GEMS claim from the gems wallet",
+  "status": "ok",
+  "found": "contracts/GemsClaim/GemsClaims.sol lines 178-178: GEMS.safeTransferFrom(gemsWallet, msg.sender, amountToClaim);"
+ },
+ {
+  "id": "set-signer",
+  "says": "changeSigner is restricted to the owner and replaces the stored signer wallet",
+  "status": "ok",
+  "found": "contracts/GemsClaim/GemsClaims.sol lines 203-213: function changeSigner(address newSigner) external checkAddressZero(newSigner) onlyOwner { address oldSigner = signerWall"
+ },
+ {
+  "id": "only-owner",
+  "says": "onlyOwner rejects any caller other than owner()",
+  "status": "ok",
+  "found": "@openzeppelin/contracts/access/Ownable.sol lines 63-67: function _checkOwner() internal view virtual { if (owner() != _msgSender()) { revert OwnableUnauthorizedAccount(_msgSend"
+ },
+ {
+  "id": "setter-reverts",
+  "says": "a caller other than the owner cannot replace the signer",
+  "status": "ok",
+  "found": "reverted (eth_call: {'data': '0x118cdaa70000000000000000000000000000000000000000000000000000000000000001', 'code': 3, 'message': 'execution reverted'})"
+ },
+ {
+  "id": "owner",
+  "says": "owner() is the Safe that can call changeSigner",
+  "status": "ok",
+  "found": "0x574197bdf0f7c3b68732a2c07a9b653f0bf21bae"
+ },
+ {
+  "id": "owner-code",
+  "says": "the owner is a contract, a Safe proxy",
+  "status": "ok",
+  "found": "contract, 171 bytes"
+ },
+ {
+  "id": "owner-safe",
+  "says": "the owner Safe requires 2 of its owners to execute a transaction",
+  "status": "ok",
+  "found": "2"
+ },
+ {
+  "id": "owner-owners",
+  "says": "the owner Safe has 7 owners at this block",
+  "status": "ok",
+  "found": "('0x5262237152d21afe443a50ce636d276140ea3a42', '0x3418fac29e53876a6018f278977b4cd95b6df092', '0xc608e7be099103c7c807fcac7561817661ed6511', '0xb298b6793ae1959bbf6f3bcf5c7d1ed061e98718', '0x92b47dceed44"
+ },
+ {
+  "id": "owner-nonce",
+  "says": "the owner Safe has executed 11 transactions, so it is live",
+  "status": "ok",
+  "found": "11"
+ },
+ {
+  "id": "signer-set",
+  "says": "the stored signer wallet is set at this block",
+  "status": "ok",
+  "found": "0xfd90fd4d1199fbb6f9f0fff72e63ead9f7de67ed"
+ },
+ {
+  "id": "signer-empty",
+  "says": "the signer account holds no code at this block",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "root",
+  "says": "the claim merkle root is set",
+  "status": "ok",
+  "found": "0x689157beee173a26bcd5ae1005d01b28c3581532c08acf37ca06dde4ddc5fa60"
+ },
+ {
+  "id": "gems-wallet",
+  "says": "the gems wallet that pays claims is set",
+  "status": "ok",
+  "found": "0xf260948d66e6be1e685335e2ff7490ec79145eab"
+ },
+ {
+  "id": "gems-balance",
+  "says": "the gems wallet holds GEMS tokens at this block",
+  "status": "ok",
+  "found": "2347734498312992297774000"
+ },
+ {
+  "id": "gems-allowance",
+  "says": "the gems wallet has approved this contract to transfer its GEMS",
+  "status": "ok",
+  "found": "2347734498312992297774000"
+ },
+ {
+  "id": "code-here",
+  "says": "this address runs the deployed contract code itself",
+  "status": "ok",
+  "found": "contract, 5,515 bytes"
+ },
+ {
+  "id": "no-1271",
+  "says": "the ERC-1271 isValidSignature selector is absent from the runtime code",
+  "status": "ok",
+  "found": "absent in 5,515 bytes"
+ },
+ {
+  "id": "no-1271-legacy",
+  "says": "the legacy isValidSignature selector is absent from the runtime code",
+  "status": "ok",
+  "found": "absent in 5,515 bytes"
+ }
+]

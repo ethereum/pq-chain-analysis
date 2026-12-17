@@ -1,0 +1,11 @@
+{
+ "verdict": "accept",
+ "class": "",
+ "reason": "Every claim holds from the re-run checks at block 26,438,999: claimGems (GemsClaims.sol 146-185) calls _verifySign (249-262) before the merkle proof; _verifySign hashes keccak256(abi.encodePacked(msg.sender, gemsTokenAmount, ids, quantity)) with the eth_sign prefix and requires ECDSA.recover(...) == signerWallet (OpenZeppelin ECDSA.sol 139-147, ecrecover precompile, empty result reverts), then claimGems pays from gemsWallet 0xF260948d66e6be1E685335E2ff7490EC79145eAb, which holds GEMS and has approved this contract (claim-pay, gems-balance, gems-allowance). signerWallet 0xfd90...67eD holds no code; changeSigner (onlyOwner) replaces it; owner() is Safe 0x574197bdf0f7c3b68732a2c07a9b653f0bf21bae (171 bytes, threshold 2, 7 owners, nonce 11), setter simulation from a non-owner reverts. No ERC-1271 path. PQ-17 migration notice INFORMATIONAL fits (claim path open, nothing fails without migration); no other finding for this address.",
+ "notes": [
+  "Header facts match; no duplicate; no cited transactions."
+ ],
+ "claims": "99c4f2e1c7866e644af2a402cb355793aa867f586fab22f7f3fea208a6939e91",
+ "model": "another model, from --prepare",
+ "at": "2026-12-17T04:11:40Z"
+}
