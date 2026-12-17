@@ -1,0 +1,419 @@
+{
+ "cold_read": {
+  "what_is_wrong": "The author proposes a removal: 0x6a507c08574ea9fdfbd2fe55acf42ad9995ae54b is the first ESVSP implementation behind the escrow proxy 0xD02d6eC21851092A9cca8a8eb388fdF66bA96F9B, retired when the proxy was upgraded to implementation 0x8fd96f12e4ca0752af07f8d2ab9de30e09b05679; the address itself has no user state and no position can be minted or burned there.",
+  "how_bad": "Nothing at this address if the disproof holds: it is an implementation not used on its own, while the live escrow is the proxy 0xD02d6eC21851092A9cca8a8eb388fdF66bA96F9B, which has a row of its own in the review queue.",
+  "whose_money": "None at this address; the escrow proxy holds the users' VSP (2,689,136.986 VSP locked and 9,966,464.007 VSP boosted in its own state) and is covered by its own row.",
+  "what_can_the_team_do": "Nothing at this address; the team acts on the escrow proxy 0xD02d6eC21851092A9cca8a8eb388fdF66bA96F9B, whose own row carries the notice and whose implementation the team can upgrade."
+ },
+ "parts": [
+  {
+   "part": "disproof",
+   "holds": true,
+   "why": "Every decisive read re-ran at block 26,438,999 through the gateway. The escrow proxy 0xD02d6eC21851092A9cca8a8eb388fdF66bA96F9B's EIP-1967 slot names 0x8fd96f12..., not this address; at block 17,741,140 its slot and Upgraded event named this address, and the Upgraded event at block 17,974,516 names 0x8fd96f12... The study's runs table gives copies_direct 0, copies_same_deployer 0 and proxies_here 0, and the dossier's copies list is empty. At this address totalLocked(), totalBoosted() and totalSupply() are 0, storage slot 0x10 (the total-supply checkpoint array) is 0, VSP balanceOf is 0 and ETH balance is 0. The position NFT 0x6aFf... is named by esVSP721(); the NFT's esVSP() names the proxy, mint and burn from this address revert 'not-esvsp', and the NFT governor's initializeESVSP reverts 'already-initialized'. The implementation's initialize reverted 'Initializable: contract is already initialized'; slot 1 holds _initialized = 1 with governor 0xdf82..., and the governor's initialize transaction succeeded at block 18,028,938. delegateBySig and the direct delegate are in the verified source, but balanceOf is locked plus boosted = 0, so the signed shortcut moves no voting power. The proxy row already exists in review/added/reader-153.jsonl (signed-shortcut-lost|0xd02d..., state todo).",
+   "checks": [
+    "impl-code",
+    "proxy-slot-now",
+    "proxy-slot-deploy",
+    "proxy-upgraded",
+    "proxy-deployed-event",
+    "proxy-code",
+    "proxy-state",
+    "total-locked",
+    "total-boosted",
+    "total-supply",
+    "checkpoints-empty",
+    "vsp-balance",
+    "eth-balance",
+    "impl-esvsp721",
+    "nft-esvsp",
+    "nft-governor",
+    "mint-reverts",
+    "burn-reverts",
+    "nft-setter-reverts",
+    "init-reverts",
+    "init-slot",
+    "init-tx",
+    "impl-governor",
+    "delegate-by-sig",
+    "ecrecover",
+    "delegate-direct",
+    "balance-source",
+    "delegate-body",
+    "no-upgrade",
+    "no-upgrade-and-call"
+   ]
+  }
+ ],
+ "attempts": {
+  "recoveries-seen": {
+   "result": "does-not-apply",
+   "note": "The dossier holds no scan block (scan is {}) and no use block (use is {}), and no replays: its notes say the study's tables gave this row no leads, and the row's 90-day transaction count is 0. There is no trace or replay record of a recovery by this address to check; a 2,000-block log read to the pinned block finds no DelegateChanged event from this address.",
+   "checks": [
+    "delegate-events-log"
+   ]
+  },
+  "unnamed-call": {
+   "result": "does-not-apply",
+   "note": "The dossier's scan is empty (no scan.codes), so there is no unnamed recovery-shaped call or delegate-call lead. The verified source has a single ecrecover, at GovernanceToken.sol line 133 inside delegateBySig, called directly on the precompile 0x01; no other recovery helper or delegate-call is in the source, and the implementation carries no upgradeTo or upgradeToAndCall selector.",
+   "checks": [
+    "delegate-by-sig",
+    "ecrecover",
+    "no-upgrade",
+    "no-upgrade-and-call"
+   ]
+  },
+  "other-contract": {
+   "result": "does-not-apply",
+   "note": "The dossier lists no dependents, and nothing outside checks a signature on this address's behalf: the only ecrecover is internal to delegateBySig in this code (GovernanceToken.sol line 133), and the position NFT names the proxy 0xD02d as its esVSP, not this address, so its mint and burn call the proxy.",
+   "checks": [
+    "nft-esvsp",
+    "ecrecover"
+   ]
+  },
+  "proxies": {
+   "result": "tried-holds",
+   "note": "I tried the historical proxy link: the escrow proxy 0xD02d ran this code from its deployment at block 17,741,140 (its EIP-1967 slot and Upgraded event name this address) until block 17,974,516 (the Upgraded event names 0x8fd96f12...). At block 26,438,999 the proxy's EIP-1967 slot names 0x8fd96f12..., not this address, so no proxy runs this code at the block; the study's runs table gives copies_direct 0, copies_same_deployer 0 and proxies_here 0, and the dossier's copies list is empty. The proxy is the address in use and already has its own row in review/added/reader-153.jsonl (signed-shortcut-lost|0xd02d..., state todo).",
+   "checks": [
+    "proxy-slot-now",
+    "proxy-slot-deploy",
+    "proxy-upgraded",
+    "proxy-deployed-event",
+    "proxy-code",
+    "proxy-state"
+   ]
+  },
+  "disproof-read": {
+   "result": "tried-holds",
+   "note": "I re-ran every decisive read at block 26,438,999 through the gateway: this address is a 13,319-byte contract; the proxy's slot names 0x8fd96f12...; totalLocked, totalBoosted and totalSupply are 0; slot 0x10 (the total-supply checkpoint array) is 0; VSP balanceOf and ETH balance are 0; esVSP721 names the NFT 0x6aFf...; the NFT's esVSP names the proxy; the NFT governor 0xdf82... cannot set esVSP again (initializeESVSP reverts 'already-initialized'); mint and burn from this address revert 'not-esvsp'; initialize reverts 'Initializable: contract is already initialized', slot 1 holds _initialized = 1 with governor 0xdf82..., and the governor's initialize transaction 0x40c3a62f... succeeded at block 18,028,938; the verified source lines for delegateBySig, ecrecover, delegate, balanceOf and _delegate match.",
+   "checks": [
+    "impl-code",
+    "proxy-slot-now",
+    "proxy-slot-deploy",
+    "proxy-upgraded",
+    "proxy-deployed-event",
+    "proxy-code",
+    "proxy-state",
+    "total-locked",
+    "total-boosted",
+    "total-supply",
+    "checkpoints-empty",
+    "vsp-balance",
+    "eth-balance",
+    "impl-esvsp721",
+    "nft-esvsp",
+    "nft-governor",
+    "mint-reverts",
+    "burn-reverts",
+    "nft-setter-reverts",
+    "init-reverts",
+    "init-slot",
+    "init-tx",
+    "impl-governor",
+    "delegate-by-sig",
+    "ecrecover",
+    "delegate-direct",
+    "balance-source",
+    "delegate-body"
+   ]
+  },
+  "reopened": {
+   "result": "tried-holds",
+   "note": "I tried to reopen what the author treats as closed. The implementation's only initializer is initialize (ESVSP.sol lines 36-42, guarded by the initializer modifier), its one-time use is recorded in slot 1 (_initialized = 1 with governor 0xdf82...) and a call reverts 'Initializable: contract is already initialized'; there is no upgradeTo or upgradeToAndCall selector at this address. A lock or burn here needs the position NFT's mint or burn, which refuse this address with 'not-esvsp'; the NFT's esVSP names the proxy and its one-time initializeESVSP reverts 'already-initialized' for the governor. delegateBySig at this address moves no voting power because totalLocked and totalBoosted are 0 and the supply checkpoint array is empty, so no balance can exist here. The NFT and escrow proxy are separate contracts; changing their code or esVSP would be an upgrade of those contracts, not a call on this address, and the proxy is already a row of its own.",
+   "checks": [
+    "init-slot",
+    "init-reverts",
+    "init-tx",
+    "init-source",
+    "no-upgrade",
+    "no-upgrade-and-call",
+    "mint-reverts",
+    "burn-reverts",
+    "nft-esvsp",
+    "nft-setter-reverts",
+    "total-locked",
+    "total-boosted",
+    "total-supply",
+    "checkpoints-empty",
+    "balance-source",
+    "delegate-body"
+   ]
+  }
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {
+   "id": "impl-code",
+   "code": "0x6a507c08574ea9fdfbd2fe55acf42ad9995ae54b",
+   "is": "contract",
+   "bytes": 13319,
+   "says": "this address holds the 13,319-byte ESVSP implementation contract"
+  },
+  {
+   "id": "proxy-slot-now",
+   "storage": "0xd02d6ec21851092a9cca8a8eb388fdf66ba96f9b",
+   "slot": "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc",
+   "is": "0x0000000000000000000000008fd96f12e4ca0752af07f8d2ab9de30e09b05679",
+   "says": "at block 26,438,999 the escrow proxy's EIP-1967 slot names implementation 0x8fd96f12..., not this address"
+  },
+  {
+   "id": "proxy-slot-deploy",
+   "storage": "0xd02d6ec21851092a9cca8a8eb388fdf66ba96f9b",
+   "slot": "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc",
+   "at": 17741140,
+   "is": "0x0000000000000000000000006a507c08574ea9fdfbd2fe55acf42ad9995ae54b",
+   "says": "at block 17,741,140 the escrow proxy's EIP-1967 slot named this address"
+  },
+  {
+   "id": "proxy-upgraded",
+   "logs": "0xd02d6ec21851092a9cca8a8eb388fdf66ba96f9b",
+   "topic": "0xbc7cd75a20ee27fd9adebab32041f755214dbc6bffa90cc0225b39da2e5c2d3b",
+   "from": 17974516,
+   "to": 17974516,
+   "count": 1,
+   "has": "0x0000000000000000000000008fd96f12e4ca0752af07f8d2ab9de30e09b05679",
+   "says": "the proxy's Upgraded event in block 17,974,516 names implementation 0x8fd96f12..."
+  },
+  {
+   "id": "proxy-deployed-event",
+   "logs": "0xd02d6ec21851092a9cca8a8eb388fdf66ba96f9b",
+   "topic": "0xbc7cd75a20ee27fd9adebab32041f755214dbc6bffa90cc0225b39da2e5c2d3b",
+   "from": 17741140,
+   "to": 17741140,
+   "count": 1,
+   "has": "0x0000000000000000000000006a507c08574ea9fdfbd2fe55acf42ad9995ae54b",
+   "says": "the proxy's Upgraded event in its deployment block 17,741,140 names this address"
+  },
+  {
+   "id": "proxy-code",
+   "bytecode": "0xd02d6ec21851092a9cca8a8eb388fdf66ba96f9b",
+   "has": "360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc",
+   "says": "the escrow proxy's runtime code carries the EIP-1967 implementation slot constant"
+  },
+  {
+   "id": "proxy-state",
+   "call": "0xd02d6ec21851092a9cca8a8eb388fdf66ba96f9b",
+   "fn": "totalLocked()(uint256)",
+   "is": 2689136986000000000000000,
+   "says": "the escrow proxy holds 2,689,136.986 VSP locked in its own state"
+  },
+  {
+   "id": "total-locked",
+   "call": "0x6a507c08574ea9fdfbd2fe55acf42ad9995ae54b",
+   "fn": "totalLocked()(uint256)",
+   "is": 0,
+   "says": "totalLocked() at this address is 0"
+  },
+  {
+   "id": "total-boosted",
+   "call": "0x6a507c08574ea9fdfbd2fe55acf42ad9995ae54b",
+   "fn": "totalBoosted()(uint256)",
+   "is": 0,
+   "says": "totalBoosted() at this address is 0"
+  },
+  {
+   "id": "total-supply",
+   "call": "0x6a507c08574ea9fdfbd2fe55acf42ad9995ae54b",
+   "fn": "totalSupply()(uint256)",
+   "is": 0,
+   "says": "totalSupply() at this address is 0"
+  },
+  {
+   "id": "checkpoints-empty",
+   "storage": "0x6a507c08574ea9fdfbd2fe55acf42ad9995ae54b",
+   "slot": "0x10",
+   "is": 0,
+   "says": "the total-supply checkpoint array at slot 0x10 is empty, so no lock or burn was recorded here"
+  },
+  {
+   "id": "vsp-balance",
+   "call": "0x1b40183efb4dd766f11bda7a7c3ad8982e998421",
+   "fn": "balanceOf(address)(uint256)",
+   "args": [
+    "0x6a507c08574ea9fdfbd2fe55acf42ad9995ae54b"
+   ],
+   "is": 0,
+   "says": "this address holds 0 VSP"
+  },
+  {
+   "id": "eth-balance",
+   "call": "0xca11bde05977b3631167028862be2a173976ca11",
+   "fn": "getEthBalance(address)(uint256)",
+   "args": [
+    "0x6a507c08574ea9fdfbd2fe55acf42ad9995ae54b"
+   ],
+   "is": 0,
+   "says": "this address holds 0 ETH"
+  },
+  {
+   "id": "impl-esvsp721",
+   "call": "0x6a507c08574ea9fdfbd2fe55acf42ad9995ae54b",
+   "fn": "esVSP721()(address)",
+   "is": "0x6aff1846413bf15a8d7e72c799b96bf37e424b13",
+   "says": "this implementation names the position NFT 0x6aFf... as esVSP721"
+  },
+  {
+   "id": "nft-esvsp",
+   "call": "0x6aff1846413bf15a8d7e72c799b96bf37e424b13",
+   "fn": "esVSP()(address)",
+   "is": "0xd02d6ec21851092a9cca8a8eb388fdf66ba96f9b",
+   "says": "the position NFT names the escrow proxy 0xD02d... as its esVSP, not this address"
+  },
+  {
+   "id": "nft-governor",
+   "call": "0x6aff1846413bf15a8d7e72c799b96bf37e424b13",
+   "fn": "governor()(address)",
+   "is": "0xdf826ff6518e609e4cee86299d40611c148099d5",
+   "says": "the position NFT's governor is 0xdf82...099d5"
+  },
+  {
+   "id": "mint-reverts",
+   "call": "0x6aff1846413bf15a8d7e72c799b96bf37e424b13",
+   "fn": "mint(address)(uint256)",
+   "args": [
+    "0xA7D3FFAde41d5B4995895CEc3945c58da1C45a5e"
+   ],
+   "from": "0x6a507c08574ea9fdfbd2fe55acf42ad9995ae54b",
+   "reverts_with": "not-esvsp",
+   "says": "a mint called from this address reverts 'not-esvsp'"
+  },
+  {
+   "id": "burn-reverts",
+   "call": "0x6aff1846413bf15a8d7e72c799b96bf37e424b13",
+   "fn": "burn(uint256)",
+   "args": [
+    390
+   ],
+   "from": "0x6a507c08574ea9fdfbd2fe55acf42ad9995ae54b",
+   "reverts_with": "not-esvsp",
+   "says": "a burn called from this address reverts 'not-esvsp'"
+  },
+  {
+   "id": "nft-setter-reverts",
+   "call": "0x6aff1846413bf15a8d7e72c799b96bf37e424b13",
+   "fn": "initializeESVSP(address)",
+   "args": [
+    "0x6a507c08574ea9fdfbd2fe55acf42ad9995ae54b"
+   ],
+   "from": "0xdf826ff6518e609E4cEE86299d40611C148099d5",
+   "reverts_with": "already-initialized",
+   "says": "the NFT governor's initializeESVSP call reverts 'already-initialized'"
+  },
+  {
+   "id": "init-reverts",
+   "call": "0x6a507c08574ea9fdfbd2fe55acf42ad9995ae54b",
+   "fn": "initialize(string,string,uint8,address,address)",
+   "args": [
+    "X",
+    "Y",
+    18,
+    "0x6aFf1846413Bf15a8D7E72C799b96Bf37E424b13",
+    "0x9520b477Aa81180E6DdC006Fc09Fb6d3eb4e807A"
+   ],
+   "from": "0x0000000000000000000000000000000000000001",
+   "reverts_with": "Initializable: contract is already initialized",
+   "says": "a call to initialize on this address reverts: the one-time initializer has already run"
+  },
+  {
+   "id": "init-slot",
+   "storage": "0x6a507c08574ea9fdfbd2fe55acf42ad9995ae54b",
+   "slot": "0x1",
+   "is": "0x00000000000000000000df826ff6518e609e4cee86299d40611c148099d50001",
+   "says": "slot 1 holds _initialized = 1 with governor 0xdf82...099d5"
+  },
+  {
+   "id": "init-tx",
+   "tx": "0x40c3a62f379827578d3dab037f07c9ceded853124238b12ee8933a3fac84f7ea",
+   "to": "0x6a507c08574ea9fdfbd2fe55acf42ad9995ae54b",
+   "ok": true,
+   "says": "the governor 0xdf82... called initialize on this implementation in block 18,028,938"
+  },
+  {
+   "id": "impl-governor",
+   "call": "0x6a507c08574ea9fdfbd2fe55acf42ad9995ae54b",
+   "fn": "governor()(address)",
+   "is": "0xdf826ff6518e609e4cee86299d40611c148099d5",
+   "says": "this implementation's governor is 0xdf82...099d5"
+  },
+  {
+   "id": "delegate-by-sig",
+   "source": "0x6a507c08574ea9fdfbd2fe55acf42ad9995ae54b",
+   "file": "contracts/GovernanceToken.sol",
+   "line": 124,
+   "has": "function delegateBySig(address delegatee, uint256 nonce, uint256 expiry, uint8 v, bytes32 r, bytes32 s) external {",
+   "says": "the signed delegation shortcut delegateBySig is in the verified source"
+  },
+  {
+   "id": "ecrecover",
+   "source": "0x6a507c08574ea9fdfbd2fe55acf42ad9995ae54b",
+   "file": "contracts/GovernanceToken.sol",
+   "line": 133,
+   "has": "address signatory = ecrecover(digest, v, r, s);",
+   "says": "delegateBySig recovers the signatory with ecrecover"
+  },
+  {
+   "id": "delegate-direct",
+   "source": "0x6a507c08574ea9fdfbd2fe55acf42ad9995ae54b",
+   "file": "contracts/GovernanceToken.sol",
+   "lines": [
+    111,
+    113
+   ],
+   "has": "function delegate(address delegatee) external {",
+   "says": "the direct delegate call is in the verified source"
+  },
+  {
+   "id": "balance-source",
+   "source": "0x6a507c08574ea9fdfbd2fe55acf42ad9995ae54b",
+   "file": "contracts/ESVSP.sol",
+   "lines": [
+    66,
+    68
+   ],
+   "has": "return locked[account_] + boosted[account_];",
+   "says": "balanceOf is locked plus boosted, both 0 at this address"
+  },
+  {
+   "id": "delegate-body",
+   "source": "0x6a507c08574ea9fdfbd2fe55acf42ad9995ae54b",
+   "file": "contracts/ESVSP.sol",
+   "lines": [
+    230,
+    236
+   ],
+   "has": "_moveVotingPower(currentDelegate, delegatee, balanceOf(delegator));",
+   "says": "delegating moves the delegator's locked plus boosted balance"
+  },
+  {
+   "id": "init-source",
+   "source": "0x6a507c08574ea9fdfbd2fe55acf42ad9995ae54b",
+   "file": "contracts/ESVSP.sol",
+   "line": 42,
+   "has": ") external initializer {",
+   "says": "initialize is guarded by the initializer modifier"
+  },
+  {
+   "id": "no-upgrade",
+   "selector": "0x6a507c08574ea9fdfbd2fe55acf42ad9995ae54b",
+   "fn": "upgradeTo(address)",
+   "absent": true,
+   "says": "the implementation has no upgradeTo selector"
+  },
+  {
+   "id": "no-upgrade-and-call",
+   "selector": "0x6a507c08574ea9fdfbd2fe55acf42ad9995ae54b",
+   "fn": "upgradeToAndCall(address,bytes)",
+   "absent": true,
+   "says": "the implementation has no upgradeToAndCall selector"
+  },
+  {
+   "id": "delegate-events-log",
+   "logs": "0x6a507c08574ea9fdfbd2fe55acf42ad9995ae54b",
+   "topic": "0x3134e8a2e6d97e929a7e54011ea5485d7d196dd5f0ba4d4ef95803e8e3fc257f",
+   "from": 26437000,
+   "to": 26438999,
+   "count": 0,
+   "says": "no DelegateChanged event from this address in the last 2,000 blocks"
+  }
+ ]
+}

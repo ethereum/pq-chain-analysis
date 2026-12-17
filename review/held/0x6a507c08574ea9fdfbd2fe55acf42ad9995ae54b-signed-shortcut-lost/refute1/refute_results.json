@@ -1,0 +1,194 @@
+[
+ {
+  "id": "impl-code",
+  "says": "this address holds the 13,319-byte ESVSP implementation contract",
+  "status": "ok",
+  "found": "contract, 13,319 bytes"
+ },
+ {
+  "id": "proxy-slot-now",
+  "says": "at block 26,438,999 the escrow proxy's EIP-1967 slot names implementation 0x8fd96f12..., not this address",
+  "status": "ok",
+  "found": "0x0000000000000000000000008fd96f12e4ca0752af07f8d2ab9de30e09b05679"
+ },
+ {
+  "id": "proxy-slot-deploy",
+  "says": "at block 17,741,140 the escrow proxy's EIP-1967 slot named this address",
+  "status": "ok",
+  "found": "0x0000000000000000000000006a507c08574ea9fdfbd2fe55acf42ad9995ae54b"
+ },
+ {
+  "id": "proxy-upgraded",
+  "says": "the proxy's Upgraded event in block 17,974,516 names implementation 0x8fd96f12...",
+  "status": "ok",
+  "found": "1 logs in blocks 17,974,516 to 17,974,516, the last in block 17,974,516"
+ },
+ {
+  "id": "proxy-deployed-event",
+  "says": "the proxy's Upgraded event in its deployment block 17,741,140 names this address",
+  "status": "ok",
+  "found": "1 logs in blocks 17,741,140 to 17,741,140, the last in block 17,741,140"
+ },
+ {
+  "id": "proxy-code",
+  "says": "the escrow proxy's runtime code carries the EIP-1967 implementation slot constant",
+  "status": "ok",
+  "found": "present in 2,739 bytes"
+ },
+ {
+  "id": "proxy-state",
+  "says": "the escrow proxy holds 2,689,136.986 VSP locked in its own state",
+  "status": "ok",
+  "found": "2689136986000000000000000"
+ },
+ {
+  "id": "total-locked",
+  "says": "totalLocked() at this address is 0",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "total-boosted",
+  "says": "totalBoosted() at this address is 0",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "total-supply",
+  "says": "totalSupply() at this address is 0",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "checkpoints-empty",
+  "says": "the total-supply checkpoint array at slot 0x10 is empty, so no lock or burn was recorded here",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "vsp-balance",
+  "says": "this address holds 0 VSP",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "eth-balance",
+  "says": "this address holds 0 ETH",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "impl-esvsp721",
+  "says": "this implementation names the position NFT 0x6aFf... as esVSP721",
+  "status": "ok",
+  "found": "0x6aff1846413bf15a8d7e72c799b96bf37e424b13"
+ },
+ {
+  "id": "nft-esvsp",
+  "says": "the position NFT names the escrow proxy 0xD02d... as its esVSP, not this address",
+  "status": "ok",
+  "found": "0xd02d6ec21851092a9cca8a8eb388fdf66ba96f9b"
+ },
+ {
+  "id": "nft-governor",
+  "says": "the position NFT's governor is 0xdf82...099d5",
+  "status": "ok",
+  "found": "0xdf826ff6518e609e4cee86299d40611c148099d5"
+ },
+ {
+  "id": "mint-reverts",
+  "says": "a mint called from this address reverts 'not-esvsp'",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted: not-esvsp', 'data': '0x08c379a0000000000000000000000000000000000000000000000000000000000000002000000000000)"
+ },
+ {
+  "id": "burn-reverts",
+  "says": "a burn called from this address reverts 'not-esvsp'",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted: not-esvsp', 'data': '0x08c379a0000000000000000000000000000000000000000000000000000000000000002000000000000)"
+ },
+ {
+  "id": "nft-setter-reverts",
+  "says": "the NFT governor's initializeESVSP call reverts 'already-initialized'",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted: already-initialized', 'data': '0x08c379a000000000000000000000000000000000000000000000000000000000000000200)"
+ },
+ {
+  "id": "init-reverts",
+  "says": "a call to initialize on this address reverts: the one-time initializer has already run",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted: Initializable: contract is already initialized', 'data': '0x08c379a000000000000000000000000000000000000000)"
+ },
+ {
+  "id": "init-slot",
+  "says": "slot 1 holds _initialized = 1 with governor 0xdf82...099d5",
+  "status": "ok",
+  "found": "0x00000000000000000000df826ff6518e609e4cee86299d40611c148099d50001"
+ },
+ {
+  "id": "init-tx",
+  "says": "the governor 0xdf82... called initialize on this implementation in block 18,028,938",
+  "status": "ok",
+  "found": "block 18,028,938, to 0x6a507c08574ea9fdfbd2fe55acf42ad9995ae54b, succeeded"
+ },
+ {
+  "id": "impl-governor",
+  "says": "this implementation's governor is 0xdf82...099d5",
+  "status": "ok",
+  "found": "0xdf826ff6518e609e4cee86299d40611c148099d5"
+ },
+ {
+  "id": "delegate-by-sig",
+  "says": "the signed delegation shortcut delegateBySig is in the verified source",
+  "status": "ok",
+  "found": "contracts/GovernanceToken.sol lines 124-124: function delegateBySig(address delegatee, uint256 nonce, uint256 expiry, uint8 v, bytes32 r, bytes32 s) external {"
+ },
+ {
+  "id": "ecrecover",
+  "says": "delegateBySig recovers the signatory with ecrecover",
+  "status": "ok",
+  "found": "contracts/GovernanceToken.sol lines 133-133: address signatory = ecrecover(digest, v, r, s);"
+ },
+ {
+  "id": "delegate-direct",
+  "says": "the direct delegate call is in the verified source",
+  "status": "ok",
+  "found": "contracts/GovernanceToken.sol lines 111-113: function delegate(address delegatee) external { _delegate(msg.sender, delegatee); }"
+ },
+ {
+  "id": "balance-source",
+  "says": "balanceOf is locked plus boosted, both 0 at this address",
+  "status": "ok",
+  "found": "contracts/ESVSP.sol lines 66-68: function balanceOf(address account_) public view override returns (uint256) { return locked[account_] + boosted[account_"
+ },
+ {
+  "id": "delegate-body",
+  "says": "delegating moves the delegator's locked plus boosted balance",
+  "status": "ok",
+  "found": "contracts/ESVSP.sol lines 230-236: function _delegate(address delegator, address delegatee) internal override { address currentDelegate = _delegates[delega"
+ },
+ {
+  "id": "init-source",
+  "says": "initialize is guarded by the initializer modifier",
+  "status": "ok",
+  "found": "contracts/ESVSP.sol lines 42-42: ) external initializer {"
+ },
+ {
+  "id": "no-upgrade",
+  "says": "the implementation has no upgradeTo selector",
+  "status": "ok",
+  "found": "0x3659cfe6 absent"
+ },
+ {
+  "id": "no-upgrade-and-call",
+  "says": "the implementation has no upgradeToAndCall selector",
+  "status": "ok",
+  "found": "0x4f1ef286 absent"
+ },
+ {
+  "id": "delegate-events-log",
+  "says": "no DelegateChanged event from this address in the last 2,000 blocks",
+  "status": "ok",
+  "found": "0 logs in blocks 26,437,000 to 26,438,999"
+ }
+]

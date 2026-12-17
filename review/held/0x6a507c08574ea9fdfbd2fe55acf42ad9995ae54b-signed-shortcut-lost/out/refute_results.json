@@ -1,0 +1,194 @@
+[
+ {
+  "id": "code-here",
+  "says": "this address holds the 13,319-byte ESVSP escrow code",
+  "status": "ok",
+  "found": "contract, 13,319 bytes"
+ },
+ {
+  "id": "deploy-code-empty",
+  "says": "the escrow proxy address had no code at block 17,741,139",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "deploy-code",
+  "says": "the escrow proxy code first appears at block 17,741,140",
+  "status": "ok",
+  "found": "contract, 2,739 bytes"
+ },
+ {
+  "id": "deploy-upgraded",
+  "says": "the proxy's deployment-block Upgraded event names this address as implementation",
+  "status": "ok",
+  "found": "1 logs in blocks 17,741,140 to 17,741,140, the last in block 17,741,140"
+ },
+ {
+  "id": "impl-at-deploy",
+  "says": "at the proxy's deployment block its implementation slot names this address",
+  "status": "ok",
+  "found": "0x0000000000000000000000006a507c08574ea9fdfbd2fe55acf42ad9995ae54b"
+ },
+ {
+  "id": "impl-before-upgrade",
+  "says": "at block 17,974,515, before the upgrade, the proxy still names this address",
+  "status": "ok",
+  "found": "0x0000000000000000000000006a507c08574ea9fdfbd2fe55acf42ad9995ae54b"
+ },
+ {
+  "id": "impl-now",
+  "says": "at the pinned block the escrow proxy's implementation slot names 0x8fd96f12, not this address",
+  "status": "ok",
+  "found": "0x0000000000000000000000008fd96f12e4ca0752af07f8d2ab9de30e09b05679"
+ },
+ {
+  "id": "upgraded-log",
+  "says": "the proxy's Upgraded event at block 17,974,516 names implementation 0x8fd96f12",
+  "status": "ok",
+  "found": "1 logs in blocks 17,974,516 to 17,974,516, the last in block 17,974,516"
+ },
+ {
+  "id": "total-locked",
+  "says": "no VSP is locked in this address's own storage",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "total-boosted",
+  "says": "no boosted VSP balance exists in this address's own storage",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "total-supply",
+  "says": "this address's own voting supply is 0",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "vsp-balance",
+  "says": "this address holds no VSP",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "eth-balance",
+  "says": "this address holds no ETH",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "checkpoints-empty",
+  "says": "the total-supply checkpoint array is empty: no lock or burn was recorded in this address's own storage",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "nft-address",
+  "says": "this address's own esVSP721 points to the position NFT 0x6aFf1846413Bf15a8D7E72C799b96Bf37E424b13",
+  "status": "ok",
+  "found": "0x6aff1846413bf15a8d7e72c799b96bf37e424b13"
+ },
+ {
+  "id": "nft-escrow",
+  "says": "the position NFT names the escrow proxy 0xD02d as its esVSP, not this address",
+  "status": "ok",
+  "found": "0xd02d6ec21851092a9cca8a8eb388fdf66ba96f9b"
+ },
+ {
+  "id": "nft-governor",
+  "says": "the position NFT's governor is 0xdf826ff6518e609E4cEE86299d40611C148099d5",
+  "status": "ok",
+  "found": "0xdf826ff6518e609e4cee86299d40611c148099d5"
+ },
+ {
+  "id": "nft-impl-slot",
+  "says": "the position NFT proxy runs implementation 0x50710b8831a785dbe1375167c6e5b269ee4395c8",
+  "status": "ok",
+  "found": "0x00000000000000000000000050710b8831a785dbe1375167c6e5b269ee4395c8"
+ },
+ {
+  "id": "nft-impl-mintburn",
+  "says": "the NFT's burn and mint both require the caller to be its esVSP",
+  "status": "ok",
+  "found": "contracts/ESVSP721.sol lines 26-40: function burn(uint256 tokenId_) external override { require(_msgSender() == address(esVSP), \"not-esvsp\"); _burn(tokenId_"
+ },
+ {
+  "id": "nft-impl-setter",
+  "says": "the NFT's only esVSP setter refuses once esVSP is set, reverting already-initialized",
+  "status": "ok",
+  "found": "contracts/ESVSP721.sol lines 74-78: function initializeESVSP(IESVSP esVSP_) external onlyGovernor { require(address(esVSP) == address(0), \"already-initializ"
+ },
+ {
+  "id": "mint-reverts",
+  "says": "a mint called from this address reverts: the NFT refuses it as not its esVSP",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted: not-esvsp', 'data': '0x08c379a0000000000000000000000000000000000000000000000000000000000000002000000000000)"
+ },
+ {
+  "id": "burn-reverts",
+  "says": "a burn called from this address reverts: the NFT refuses it as not its esVSP",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted: not-esvsp', 'data': '0x08c379a0000000000000000000000000000000000000000000000000000000000000002000000000000)"
+ },
+ {
+  "id": "nft-setter-reverts",
+  "says": "even the NFT's governor cannot set esVSP again: the call reverts already-initialized",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted: already-initialized', 'data': '0x08c379a000000000000000000000000000000000000000000000000000000000000000200)"
+ },
+ {
+  "id": "init-reverts",
+  "says": "a call to initialize at this address reverts: the one-time initializer has already been used",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted: Initializable: contract is already initialized', 'data': '0x08c379a000000000000000000000000000000000000000)"
+ },
+ {
+  "id": "esvsp721-init",
+  "says": "the initializer-guarded initialize sets esVSP721",
+  "status": "ok",
+  "found": "contracts/ESVSP.sol lines 42-51: ) external initializer { require(address(esVSP721_) != address(0), \"esVSP721-is-null\"); require(treasury_ != address(0),"
+ },
+ {
+  "id": "delegate-by-sig",
+  "says": "the code carries the signed delegation shortcut",
+  "status": "ok",
+  "found": "contracts/GovernanceToken.sol lines 124-124: function delegateBySig(address delegatee, uint256 nonce, uint256 expiry, uint8 v, bytes32 r, bytes32 s) external {"
+ },
+ {
+  "id": "ecrecover",
+  "says": "delegateBySig recovers the signatory with ECDSA",
+  "status": "ok",
+  "found": "contracts/GovernanceToken.sol lines 133-133: address signatory = ecrecover(digest, v, r, s);"
+ },
+ {
+  "id": "delegate-direct",
+  "says": "the same act is open by a direct call, delegate",
+  "status": "ok",
+  "found": "contracts/GovernanceToken.sol lines 111-113: function delegate(address delegatee) external { _delegate(msg.sender, delegatee); }"
+ },
+ {
+  "id": "balance",
+  "says": "voting power is the account's locked plus boosted amount, both 0 at this address",
+  "status": "ok",
+  "found": "contracts/ESVSP.sol lines 66-68: function balanceOf(address account_) public view override returns (uint256) { return locked[account_] + boosted[account_"
+ },
+ {
+  "id": "delegate-body",
+  "says": "delegating moves the delegator's locked plus boosted balance as voting power",
+  "status": "ok",
+  "found": "contracts/ESVSP.sol lines 230-236: function _delegate(address delegator, address delegatee) internal override { address currentDelegate = _delegates[delega"
+ },
+ {
+  "id": "proxy-locked",
+  "says": "the escrow proxy in use reports a nonzero total locked balance",
+  "status": "ok",
+  "found": "2689136986000000000000000"
+ },
+ {
+  "id": "proxy-supply",
+  "says": "the escrow proxy in use reports a nonzero total voting supply",
+  "status": "ok",
+  "found": "12655600993199976407914744"
+ }
+]
