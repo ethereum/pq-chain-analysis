@@ -1,0 +1,382 @@
+---
+id: octrasale-24670a4b-sale-permit-signer
+format: 2
+title: Forged Sonar permit lets any wallet bid in the Octra sale
+status: candidate
+severity: LOW
+justification: A forged permit only admits a bid the attacker pays for; the auction is not open, and the admin can open it.
+category: quantum-exposure
+pattern: PQ-4
+study:
+as_of: 2026-12-17
+block: 26647000
+contract:
+  address: "0x24670a4b11ef163dc1c66df345065b579f9ec2be"
+  name: "OctraSale"
+  project: echo-xyz
+  label:
+  code: verified
+  code_url: https://etherscan.io/address/0x24670a4b11ef163dc1c66df345065b579f9ec2be#code
+  proxy_of:
+  copies: 1
+  family:
+  upgradeable: "no"
+  admin: "0xffaba80e4b9851171925633655ed614fc842fb3f"
+value:
+  usd: 0
+  whose:
+  basis: held
+activity:
+  txs_90d:
+  last:
+impact: liveness
+action: Keep the auction closed or verify purchase permits with a post-quantum scheme before opening it.
+evidence_level: source
+checks:
+- id: recover
+  source: "0x24670a4b11ef163dc1c66df345065b579f9ec2be"
+  file: src/OctraSale.sol
+  line: 664
+  has: address recoveredSigner = PurchasePermitV2Lib.recoverSigner(permit, signature);
+  says: the permit's signer is recovered from its signature
+  for:
+  - evidence-1
+  - justification
+  - what
+- id: role
+  source: "0x24670a4b11ef163dc1c66df345065b579f9ec2be"
+  file: src/OctraSale.sol
+  lines:
+  - 665
+  - 667
+  has: if (!hasRole(PURCHASE_PERMIT_SIGNER_ROLE, recoveredSigner)) {
+  says: the bid reverts unless the recovered address holds the permit signer role
+  for:
+  - evidence-1
+  - justification
+  - what
+- id: ecdsa
+  source: "0x24670a4b11ef163dc1c66df345065b579f9ec2be"
+  file: lib/sales/permits/PurchasePermitV2.sol
+  line: 32
+  has: return ECDSA.recover(digest(permit), signature);
+  says: the recovery is plain ECDSA, with no ERC-1271 branch
+  for:
+  - evidence-1
+  - what
+- id: gate
+  source: "0x24670a4b11ef163dc1c66df345065b579f9ec2be"
+  file: src/OctraSale.sol
+  line: 572
+  has: _validatePurchasePermit(purchasePermit, purchasePermitSignature);
+  says: _processBid validates the permit before anything else
+  for:
+  - evidence-1
+  - what
+- id: bid-permit
+  source: "0x24670a4b11ef163dc1c66df345065b579f9ec2be"
+  file: src/OctraSale.sol
+  lines:
+  - 505
+  - 513
+  has: uint256 amountDelta = _processBid(token, bid, purchasePermit, purchasePermitSignature);
+  says: replaceBidWithPermit requires Auction and calls _processBid with the permit and its signature
+  for:
+  - evidence-1
+  - what
+- id: bid-approval
+  source: "0x24670a4b11ef163dc1c66df345065b579f9ec2be"
+  file: src/OctraSale.sol
+  lines:
+  - 551
+  - 557
+  has: uint256 amountDelta = _processBid(token, bid, purchasePermit, purchasePermitSignature);
+  says: replaceBidWithApproval requires Auction and calls _processBid with the permit and its signature
+  for:
+  - evidence-1
+  - what
+- id: sender
+  source: "0x24670a4b11ef163dc1c66df345065b579f9ec2be"
+  file: src/OctraSale.sol
+  line: 660
+  has: if (permit.wallet != msg.sender) {
+  says: the caller must be the wallet named in the permit
+  for:
+  - what
+  - evidence-1
+- id: grant
+  source: "0x24670a4b11ef163dc1c66df345065b579f9ec2be"
+  file: lib/openzeppelin-contracts/contracts/access/AccessControl.sol
+  line: 120
+  has: function grantRole(bytes32 role, address account) public virtual onlyRole(getRoleAdmin(role)) {
+  says: a role's admin can grant it to a new account
+  for:
+  - action
+  - evidence-2
+  - justification
+  - what
+- id: revoke
+  source: "0x24670a4b11ef163dc1c66df345065b579f9ec2be"
+  file: lib/openzeppelin-contracts/contracts/access/AccessControl.sol
+  line: 135
+  has: function revokeRole(bytes32 role, address account) public virtual onlyRole(getRoleAdmin(role)) {
+  says: a role's admin can revoke it from the old account
+  for:
+  - action
+- id: roleadmin
+  call: "0x24670a4b11ef163dc1c66df345065b579f9ec2be"
+  fn: getRoleAdmin(bytes32)(bytes32)
+  args:
+  - "0xb0162d5e61a8d5e2c26413420aa1072eaa0a79f8be9b289410cf8a1b65ce5386"
+  is: "0x0000000000000000000000000000000000000000000000000000000000000000"
+  says: the permit signer role is administered by DEFAULT_ADMIN_ROLE
+  for:
+  - action
+  - evidence-2
+  - justification
+  - what
+- id: signer
+  call: "0x24670a4b11ef163dc1c66df345065b579f9ec2be"
+  fn: getRoleMember(bytes32,uint256)(address)
+  args:
+  - "0xb0162d5e61a8d5e2c26413420aa1072eaa0a79f8be9b289410cf8a1b65ce5386"
+  - 0
+  is: "0x9a1964e04d10ccfe1a9ce300d943f71c6e3ae24c"
+  says: 0x9a19…e24c holds the permit signer role
+  for:
+  - what
+  - evidence-1
+  - evidence-3
+  - justification
+- id: signer-count
+  call: "0x24670a4b11ef163dc1c66df345065b579f9ec2be"
+  fn: getRoleMemberCount(bytes32)(uint256)
+  args:
+  - "0xb0162d5e61a8d5e2c26413420aa1072eaa0a79f8be9b289410cf8a1b65ce5386"
+  is: 1
+  says: one account holds the permit signer role
+  for:
+  - notes
+  - evidence-3
+- id: signer-nocode
+  code: "0x9a1964e04d10ccfe1a9ce300d943f71c6e3ae24c"
+  is: empty
+  says: the signer account has no code at the block
+  for:
+  - what
+  - evidence-3
+  - notes
+- id: signer-nonce
+  nonce: "0x9a1964e04d10ccfe1a9ce300d943f71c6e3ae24c"
+  is: 0
+  says: the signer has sent no transaction
+  for:
+  - notes
+- id: admin
+  call: "0x24670a4b11ef163dc1c66df345065b579f9ec2be"
+  fn: getRoleMember(bytes32,uint256)(address)
+  args:
+  - "0x0000000000000000000000000000000000000000000000000000000000000000"
+  - 0
+  is: "0xffaba80e4b9851171925633655ed614fc842fb3f"
+  says: 0xffab…b3f holds DEFAULT_ADMIN_ROLE
+  for:
+  - admin
+  - action
+  - evidence-2
+  - evidence-3
+  - justification
+- id: admin-count
+  call: "0x24670a4b11ef163dc1c66df345065b579f9ec2be"
+  fn: getRoleMemberCount(bytes32)(uint256)
+  args:
+  - "0x0000000000000000000000000000000000000000000000000000000000000000"
+  is: 1
+  says: one account holds DEFAULT_ADMIN_ROLE
+  for:
+  - evidence-2
+- id: admin-safe
+  call: "0xffaba80e4b9851171925633655ed614fc842fb3f"
+  fn: getThreshold()(uint256)
+  is: 2
+  says: the admin is a Safe with a threshold of 2
+  for:
+  - action
+  - evidence-2
+  - evidence-3
+- id: manager-count
+  call: "0x24670a4b11ef163dc1c66df345065b579f9ec2be"
+  fn: getRoleMemberCount(bytes32)(uint256)
+  args:
+  - "0x988301af8238f779281a300de031815cd01b48e9f1ae47a0f91ed6584213624a"
+  is: 3
+  says: three accounts hold SALE_MANAGER_ROLE
+  for:
+  - notes
+  - evidence-2
+- id: manager-a
+  call: "0x24670a4b11ef163dc1c66df345065b579f9ec2be"
+  fn: getRoleMember(bytes32,uint256)(address)
+  args:
+  - "0x988301af8238f779281a300de031815cd01b48e9f1ae47a0f91ed6584213624a"
+  - 1
+  is: "0x17156a9d8388a3b158d57b29912380336324947c"
+  says: 0x17156a9d holds SALE_MANAGER_ROLE
+  for:
+  - action
+  - notes
+- id: manager-b
+  call: "0x24670a4b11ef163dc1c66df345065b579f9ec2be"
+  fn: getRoleMember(bytes32,uint256)(address)
+  args:
+  - "0x988301af8238f779281a300de031815cd01b48e9f1ae47a0f91ed6584213624a"
+  - 2
+  is: "0xf694b9bad559cf1d2b3419abf454b1f16b91db5d"
+  says: 0xf694b9ba holds SALE_MANAGER_ROLE
+  for:
+  - action
+  - notes
+- id: stage
+  call: "0x24670a4b11ef163dc1c66df345065b579f9ec2be"
+  fn: stage()(uint8)
+  is: 0
+  says: the sale is in PreOpen at the block
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: committers
+  call: "0x24670a4b11ef163dc1c66df345065b579f9ec2be"
+  fn: numCommitters()(uint256)
+  is: 0
+  says: nobody has bid
+  for:
+  - what
+  - evidence-2
+- id: paused
+  call: "0x24670a4b11ef163dc1c66df345065b579f9ec2be"
+  fn: paused()(bool)
+  is: false
+  says: the sale is not paused
+  for:
+  - notes
+- id: close-time
+  call: "0x24670a4b11ef163dc1c66df345065b579f9ec2be"
+  fn: closeAuctionAtTimestamp()(uint64)
+  is: 1768694400
+  says: the automatic closing time is 2026-01-18, in the past
+  for:
+  - notes
+- id: open
+  source: "0x24670a4b11ef163dc1c66df345065b579f9ec2be"
+  file: src/OctraSale.sol
+  line: 435
+  has: function openAuction() external onlyRole(SALE_MANAGER_ROLE) onlyStage(Stage.PreOpen) {
+  says: a sale manager can open the auction
+  for:
+  - action
+  - notes
+- id: set-close
+  source: "0x24670a4b11ef163dc1c66df345065b579f9ec2be"
+  file: src/OctraSale.sol
+  line: 931
+  has: function setCloseAuctionAtTimestamp(uint64 timestamp) external onlyRole(SALE_MANAGER_ROLE) {
+  says: a sale manager can move the close time at any stage
+  for:
+  - action
+  - notes
+- id: unsafe-src
+  source: "0x24670a4b11ef163dc1c66df345065b579f9ec2be"
+  file: src/OctraSale.sol
+  line: 973
+  has: function unsafeSetStage(Stage newStage) external onlyRole(DEFAULT_ADMIN_ROLE) {
+  says: the default admin can set any stage
+  for:
+  - action
+  - evidence-2
+  - justification
+  - what
+- id: reopen-ok
+  call: "0x24670a4b11ef163dc1c66df345065b579f9ec2be"
+  data: '0xa206dcd80000000000000000000000000000000000000000000000000000000000000001'
+  from: "0xffaba80e4b9851171925633655ed614fc842fb3f"
+  is: 0x
+  says: the admin Safe can move the sale to Auction, opening bids, at the block
+  for:
+  - action
+  - evidence-2
+  - justification
+  - what
+- id: reopen-other
+  call: "0x24670a4b11ef163dc1c66df345065b579f9ec2be"
+  data: '0xa206dcd80000000000000000000000000000000000000000000000000000000000000001'
+  from: "0x000000000000000000000000000000000000dead"
+  reverts: true
+  says: another address cannot set the stage
+  for:
+  - evidence-2
+- id: usdc0
+  call: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+  fn: balanceOf(address)(uint256)
+  args:
+  - "0x24670a4b11ef163dc1c66df345065b579f9ec2be"
+  is: 0
+  says: the sale holds no USDC
+  for:
+  - what
+  - notes
+- id: usdt0
+  call: "0xdac17f958d2ee523a2206206994597c13d831ec7"
+  fn: balanceOf(address)(uint256)
+  args:
+  - "0x24670a4b11ef163dc1c66df345065b579f9ec2be"
+  is: 0
+  says: the sale holds no USDT
+  for:
+  - what
+  - notes
+- id: team
+  source: "0x24670a4b11ef163dc1c66df345065b579f9ec2be"
+  file: src/OctraSale.sol
+  line: 116
+  has: '@custom:security-contact security@echo.xyz'
+  says: the verified source names echo.xyz as its security contact
+  for:
+  - project
+sources:
+- who: "skylenet:T-01a2824c-d277-7730-9dc6-3e689894cfad, DeepSeek"
+  date: 2026-12-17
+  by: ai-assisted
+  verdict: reported
+reviews: []
+related: [octrasale-24670a4b-rotate-signer-before-migrating]
+---
+
+## What happens
+
+OctraSale admits a bid only with a purchase permit whose ECDSA signature recovers to the holder of its signer role. A quantum attacker who recovers that key could sign permits that let any wallet bid past KYC and limits, paying its own USDC. The auction is not open and nobody has bid.
+
+## Evidence
+
+- [_validatePurchasePermit](https://etherscan.io/address/0x24670a4b11ef163dc1c66df345065b579f9ec2be#code) recovers the signer with ECDSA and requires the signer role; both bid functions call it.
+- The [sale](https://etherscan.io/address/0x24670a4b11ef163dc1c66df345065b579f9ec2be) is in PreOpen with no bidder at block 26,647,000; its admin Safe can set any stage.
+- The sole [permit signer](https://etherscan.io/address/0x9a1964e04d10ccfe1a9ce300d943f71c6e3ae24c) has no code, and the admin Safe can grant the role to another key.
+
+## Reviewer notes
+
+### Mechanism
+
+replaceBidWithPermit (OctraSale.sol 505-513) and replaceBidWithApproval (551-557), the only bid functions, need the Auction stage and no pause, then call _processBid, which first calls _validatePurchasePermit (572). That function checks the sale UUID, the expiry and that permit.wallet is the caller (660), recovers the signer with OpenZeppelin ECDSA.recover over the EIP-191 hash of the encoded permit (PurchasePermitV2.sol 32) and reverts unless the recovered address holds PURCHASE_PERMIT_SIGNER_ROLE (664-667). A forged signature admits a bid; replaceBidWithApproval pulls the payment token from msg.sender (559), so the attacker pays their own funds. Cancellation (cancelBid, 677), refunds (claimRefund, 835) and withdrawal (914) use no permit signature. The role's admin is DEFAULT_ADMIN_ROLE (getRoleAdmin returns 0x0), so grantRole and revokeRole (AccessControl.sol 120, 135) let an admin replace the signer. One account holds the signer role (0x9a1964e0, no code, nonce 0: it signs permits off chain; the source says permits are issued by Sonar). DEFAULT_ADMIN_ROLE has one member, 0xffaba80e, a Safe proxy with threshold 2, which is also the proceeds receiver. At the block the stage is PreOpen (0), no committer exists, and closeAuctionAtTimestamp (1768694400, 2026-01-18) is past; three sale managers (the admin Safe, 0x17156a9d and 0xf694b9ba) can open the auction (openAuction, 435) and move the close time (setCloseAuctionAtTimestamp, 931), and the admin can call unsafeSetStage (973), which succeeds for the admin Safe at the block. The signed bid path is dormant, not closed.
+
+### Checks
+
+- Header facts: this address alone, at block 26,647,000; value.usd is 0 because the sale holds no ETH, USDC or USDT at the block.
+- Ruled out: an ERC-1271 or code-size path for a signer with code: _validatePurchasePermit compares only the ECDSA.recover result with the role (664-667; PurchasePermitV2.sol 32).
+- Ruled out: a bid without a permit: both external bid functions call _processBid, which validates the permit first (513, 557, 572).
+- Ruled out: a path closed for good: the stage is PreOpen and the close time is past, but the sale managers can open the auction and the admin Safe can call unsafeSetStage at the block.
+- Ruled out: funds at stake today: the sale holds 0 USDC, 0 USDT and 0 ETH; cancellation, refunds and withdrawal need no permit.
+- Ruled out: the ERC-20 permit inside replaceBidWithPermit: it is wrapped in try/catch and the transfer then needs an approval; a bidder who loses permit is a separate notice for the token, not this card.
+
+### History
+
+- 2026-12-17: filed from discover task #3241 at block 26,647,000.

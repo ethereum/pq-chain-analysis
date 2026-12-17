@@ -1,0 +1,154 @@
+{
+ "cold_read": {
+  "what_is_wrong": "Nothing is proposed as wrong with a contract here: the author proposes not-affected, a removal, so there is no card to cold-read (REFUTER.md, step 1). The row the removal answers would say a GRAIN holder whose account has code loses the permit shortcut.",
+  "how_bad": "Per the proposal: no finding at this address at all, because it is an unused implementation; the live token is the proxy 0xf88baf18fab7e330fa0c4f83949e23f52fececce.",
+  "whose_money": "Per the proposal: no value at this address (empty state, zero supply); the proxy holds the users' 44.5M GRAIN supply.",
+  "what_can_the_team_do": "Nothing is asked of a team here; the removal orders the reader to file the live proxy as its own row instead."
+ },
+ "parts": [
+  {
+   "part": "disproof",
+   "holds": true,
+   "why": "The disproof says this address is an implementation never used on its own whose token state can never be set, and that the live copy is the proxy. I re-read every decisive read at block 26438999 and each says what the author says: the initializer flag is 1, initialize(address) reverts 'Initializable: contract is already initialized', name is empty and supply is 0, the nonce is 1, the proxy's ERC-1967 slot reads this address, and the proxy is initialized as Granary Token with supply 44,531,223.848418536886309338. From the verified code, no other writer exists: every state writer needs a role (Grain.sol), roles are granted only by initialize() or by a role's admin (AccessControlUpgradeable.sol line 150), and only initialize() creates the first holder, so with initialize() reverted for good no role can ever exist. The dossier's study data agrees: 0 transactions calling it directly in 90 days, no dependents, one proxy. The removal follows the registry's own rule that a row whose address is not in use is not affected there and each copy in use is its own finding.",
+   "checks": []
+  }
+ ],
+ "attempts": {
+  "recoveries-seen": {
+   "result": "does-not-apply",
+   "note": "The dossier records no traces of recoveries by this address: scan.window is null, scan.recovered is empty, use.latest_transactions_traced is empty and the family's replays list is empty, so there is no recovery evidence to contradict the removal. One imprecision in the removal's prose: it says 'its trace window and replay list record no recovery by it', while the dossier's recovery read for this address (use.recoveries_to_block_24_7m) is null, which the dossier's own note says means the address was not in that read, and scan.window is null too. An absent read is not a negative one, so that sentence is looser than its data; it does not bear on the disproof, which rests on the state reads.",
+   "checks": []
+  },
+  "unnamed-call": {
+   "result": "does-not-apply",
+   "note": "scan.codes for this code reads n_ec 1, ec_like_unknown 0, target_unknown 0, delegatecalls 1: the scanner named every recovery-shaped call and there is exactly one, permit's ECDSA recovery at verified line 71, and the one delegatecall is the upgrade library's at verified line 202, not part of a signature path. Checks permit-recover and upgrade-delegatecall.",
+   "checks": ["permit-recover", "upgrade-delegatecall"]
+  },
+  "other-contract": {
+   "result": "does-not-apply",
+   "note": "The dossier's dependents list is empty: no address in the study's data holds or calls this one, so no other contract checks a signature on its behalf. Within the verified code itself the only signature check is permit's own recovery (line 71) and the only delegatecall is the upgrade path (line 202).",
+   "checks": ["permit-recover", "upgrade-delegatecall"]
+  },
+  "proxies": {
+   "result": "tried-holds",
+   "note": "I tried to break the removal with the one proxy the scan lists, 0xf88baf18fab7e330fa0c4f83949e23f52fececce, and it survives: the proxy's ERC-1967 slot reads this address, its code holds the slot constant, its name is 'Granary Token' and its supply is 44,531,223.848418536886309338 at block 26438999, so the code IS in use through the proxy with its own state. That does not refute this removal, because the removal never claims the code is dead: it removes the row keyed to the implementation address, whose own state is empty and can never be set, and hands the live copy to the reader to file as its own row, which is the registry's rule (one finding describes one address in use; a row whose address is not in use is not affected there; each copy in use is its own finding). I checked the registry with tools/find.py: the proxy has no card, triage entry or review row yet, so the removal is safe only while the reader actually files the proxy's row as the removal orders; that is a follow-up the removal itself states, not a fact it gets wrong.",
+   "checks": ["proxy-slot", "proxy-erc1967", "proxy-name", "proxy-supply"]
+  },
+  "disproof-read": {
+   "result": "tried-holds",
+   "note": "I re-ran every read that decides the disproof through the gateway at the pinned block 26438999 and each says what the author says: slot 0 of this address reads 1 (impl-flag), initialize(address) reverts 'Initializable: contract is already initialized' (impl-init-reverts), name() is empty and totalSupply() is 0 (impl-empty-name, impl-zero-supply), the transaction count is 1 (impl-nonce), the proxy's implementation slot reads this address (proxy-slot) and the proxy is initialized as Granary Token with a 44.5M supply (proxy-name, proxy-supply). The study-data facts match the dossier: 0 direct transactions in the 90-day read, one proxy, no dependents, no replays.",
+   "checks": ["impl-flag", "impl-init-reverts", "impl-empty-name", "impl-zero-supply", "impl-nonce", "proxy-slot", "proxy-name", "proxy-supply"]
+  },
+  "reopened": {
+   "result": "tried-holds",
+   "note": "Nothing can reopen this copy's state. initialize() reverts for good, re-read at the block (impl-init-reverts), and the verified modifier explains why: Initializable.sol line 86 requires isTopLevelCall && _initialized < 1, or a non-contract address with _initialized == 1; this address has code and reads 1, so both branches fail for ever. Every writer of name, supply or roles needs a role (Grain.sol: pause/unpause PAUSER_ROLE, mint MINTER_ROLE, burn BURNER_ROLE, rescueLostTokens RESCUER_ROLE, initiateUpgradeCooldown/clearUpgradeCooldown/_authorizeUpgrade DEFAULT_ADMIN_ROLE), and grantRole requires the role's admin, which defaults to DEFAULT_ADMIN_ROLE (AccessControlUpgradeable.sol line 150), a role only initialize() (Grain.sol line 29) ever grants, so with no holder no role can ever be granted; approve/permit/transfer only move an empty state with no balances. So the finding can never apply at this address again.",
+   "checks": ["impl-init-reverts", "init-modifier", "grain-initialize", "acl-grantrole"]
+  }
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {
+   "id": "impl-flag",
+   "storage": "0x12c26138b666360ab2b7a1b149df9cf6642cdfbf",
+   "slot": "0x0",
+   "is": 1,
+   "says": "the initializer flag reads 1: this copy is marked initialized, so initialize() can never run again"
+  },
+  {
+   "id": "impl-init-reverts",
+   "call": "0x12c26138b666360ab2b7a1b149df9cf6642cdfbf",
+   "fn": "initialize(address)",
+   "args": ["0x0000000000000000000000000000000000000001"],
+   "reverts_with": "Initializable: contract is already initialized",
+   "says": "no one can initialize this copy, so its token state can never be set"
+  },
+  {
+   "id": "impl-empty-name",
+   "call": "0x12c26138b666360ab2b7a1b149df9cf6642cdfbf",
+   "fn": "name()(string)",
+   "is": "",
+   "says": "this copy's own token name is empty: its state is unset"
+  },
+  {
+   "id": "impl-zero-supply",
+   "call": "0x12c26138b666360ab2b7a1b149df9cf6642cdfbf",
+   "fn": "totalSupply()(uint256)",
+   "is": 0,
+   "says": "this copy's own supply is 0: no user holds a token of it"
+  },
+  {
+   "id": "impl-nonce",
+   "nonce": "0x12c26138b666360ab2b7a1b149df9cf6642cdfbf",
+   "is": 1,
+   "says": "the transaction count is 1, a created contract's starting nonce: it never acted and never created a contract"
+  },
+  {
+   "id": "proxy-slot",
+   "storage": "0xf88baf18fab7e330fa0c4f83949e23f52fececce",
+   "slot": "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc",
+   "is": "0x00000000000000000000000012c26138b666360ab2b7a1b149df9cf6642cdfbf",
+   "says": "the proxy's ERC-1967 implementation slot reads this address: the live use of this code is the proxy"
+  },
+  {
+   "id": "proxy-erc1967",
+   "bytecode": "0xf88baf18fab7e330fa0c4f83949e23f52fececce",
+   "has": "360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc",
+   "says": "the proxy's code holds the implementation-slot constant: it is an ERC-1967 proxy, so the slot I read is the one its fallback follows"
+  },
+  {
+   "id": "proxy-name",
+   "call": "0xf88baf18fab7e330fa0c4f83949e23f52fececce",
+   "fn": "name()(string)",
+   "is": "Granary Token",
+   "says": "the proxy is initialized as Granary Token: the live copy carries its own token state"
+  },
+  {
+   "id": "proxy-supply",
+   "call": "0xf88baf18fab7e330fa0c4f83949e23f52fececce",
+   "fn": "totalSupply()(uint256)",
+   "is": 44531223848418536886309338,
+   "says": "the proxy's supply is 44,531,223.848418536886309338 GRAIN (18 decimals): users' balances live at the proxy, not here"
+  },
+  {
+   "id": "permit-recover",
+   "source": "0x12c26138b666360ab2b7a1b149df9cf6642cdfbf",
+   "file": "@openzeppelin/contracts-upgradeable/token/ERC20/extensions/draft-ERC20PermitUpgradeable.sol",
+   "line": 71,
+   "has": "address signer = ECDSAUpgradeable.recover(hash, v, r, s);",
+   "says": "the code's one signature check is permit's ECDSA recovery, named by the scanner"
+  },
+  {
+   "id": "upgrade-delegatecall",
+   "source": "0x12c26138b666360ab2b7a1b149df9cf6642cdfbf",
+   "file": "@openzeppelin/contracts-upgradeable/proxy/ERC1967/ERC1967UpgradeUpgradeable.sol",
+   "line": 202,
+   "has": "(bool success, bytes memory returndata) = target.delegatecall(data);",
+   "says": "the code's one delegatecall is the upgrade library's call path, not a signature path"
+  },
+  {
+   "id": "init-modifier",
+   "source": "0x12c26138b666360ab2b7a1b149df9cf6642cdfbf",
+   "file": "@openzeppelin/contracts-upgradeable/proxy/utils/Initializable.sol",
+   "line": 86,
+   "has": "(isTopLevelCall && _initialized < 1) || (!AddressUpgradeable.isContract(address(this)) && _initialized == 1)",
+   "says": "initialize passes only when uninitialized, or when the address has no code; this address has code and reads 1, so it reverts for good"
+  },
+  {
+   "id": "grain-initialize",
+   "source": "0x12c26138b666360ab2b7a1b149df9cf6642cdfbf",
+   "file": "contracts/Grain.sol",
+   "line": 29,
+   "has": "function initialize(address admin) initializer public {",
+   "says": "initialize is the only initializer in the contract and the only writer of the first roles"
+  },
+  {
+   "id": "acl-grantrole",
+   "source": "0x12c26138b666360ab2b7a1b149df9cf6642cdfbf",
+   "file": "@openzeppelin/contracts-upgradeable/access/AccessControlUpgradeable.sol",
+   "line": 150,
+   "has": "function grantRole(bytes32 role, address account) public virtual override onlyRole(getRoleAdmin(role)) {",
+   "says": "granting any role needs the role's admin, which defaults to DEFAULT_ADMIN_ROLE, a role only initialize() ever grants: with no holder, no role can ever exist"
+  }
+ ]
+}

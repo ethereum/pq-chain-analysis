@@ -1,0 +1,50 @@
+[
+ {
+  "id": "proxy-slot",
+  "says": "the proxy's ERC-1967 implementation slot names this address as the code that runs",
+  "status": "ok",
+  "found": "0x0000000000000000000000008bf040fa760b83f7f15a24cc6e23fec4f33d6683"
+ },
+ {
+  "id": "impl-supply",
+  "says": "no token exists at this address: no supply here for a holder to permit against",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "impl-owner",
+  "says": "the implementation's owner is unset, so no owner-gated path can act on it",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000"
+ },
+ {
+  "id": "impl-init",
+  "says": "initialize reverts (InvalidInitialization, 0xf92ee8a9): the implementation's own initializers are disabled for good",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted', 'data': '0xf92ee8a9'})"
+ },
+ {
+  "id": "proxy-supply",
+  "says": "the proxy is an initialized, minted token: the copy in use is the proxy, not this address",
+  "status": "ok",
+  "found": "1000000000000000000000000000"
+ },
+ {
+  "id": "disable-src",
+  "says": "the constructor disabled all initializers on the implementation, permanently",
+  "status": "ok",
+  "found": "src/strategies/BaseStrategy.sol lines 173-173: _disableInitializers();"
+ },
+ {
+  "id": "upgrade-src",
+  "says": "the override makes the sole UUPS entrypoint revert unconditionally",
+  "status": "ok",
+  "found": "src/strategies/ImmutableNFTStrategy.sol lines 16-16: revert UpgradesDisabled();"
+ },
+ {
+  "id": "precompile-src",
+  "says": "the only recovery-shaped call targets the fixed precompile 0x01: the flagged recovery is the token's own permit",
+  "status": "ok",
+  "found": "lib/solady/src/tokens/ERC20.sol lines 448-448: let t := staticcall(gas(), 1, 0x00, 0x80, 0x20, 0x20)"
+ }
+]

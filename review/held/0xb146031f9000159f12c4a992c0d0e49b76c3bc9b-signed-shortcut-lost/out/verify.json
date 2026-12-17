@@ -1,0 +1,12 @@
+{
+ "verdict": "accept",
+ "class": "",
+ "reason": "permit reverts unless the precompile-1 recovery equals the holder (ERC20.sol 448-456); approve (line 186) does the same act directly; no pause/owner guard and DS computes at the block, so the signed path is live.",
+ "notes": [
+  "upgradeToAndCall is solady UUPS's only upgrade entrypoint (UUPSUpgradeable.sol line 69) and ImmutableNFTStrategy.sol 15-16 overrides it to revert; owner()=0 backs 'code can never change'.",
+  "No permit/approve override or isValidSignature exists in src/strategies; updateName is factory-only and the only domain input that can still change, as the notes state."
+ ],
+ "claims": "3e367893909707e761a49775ec7ee73f5481b6b57cff00d0955381047287379c",
+ "model": "another model, from --prepare",
+ "at": "2026-12-16T11:37:30Z"
+}

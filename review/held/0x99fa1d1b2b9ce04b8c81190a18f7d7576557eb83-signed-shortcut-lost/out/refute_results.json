@@ -1,0 +1,44 @@
+[
+ {
+  "id": "proxy-slot",
+  "says": "the proxy's EIP-1967 implementation slot names this address: the token's logic runs from here only behind the proxy",
+  "status": "ok",
+  "found": "0x00000000000000000000000099fa1d1b2b9ce04b8c81190a18f7d7576557eb83"
+ },
+ {
+  "id": "proxy-name",
+  "says": "the token's name reads USDte at the proxy: the token's state is there",
+  "status": "ok",
+  "found": "USDte"
+ },
+ {
+  "id": "proxy-supply",
+  "says": "the supply of 1,483,695 sits at the proxy, not at this address",
+  "status": "ok",
+  "found": "1483695"
+ },
+ {
+  "id": "impl-name-empty",
+  "says": "this address's own token name is empty: it was never initialized as the token",
+  "status": "ok",
+  "found": ""
+ },
+ {
+  "id": "impl-supply-zero",
+  "says": "this address's own supply is 0: no permit or allowance of the token lives here",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "no-init",
+  "says": "the implementation's constructor disables initializers, so this address can never be initialized or hold token state",
+  "status": "ok",
+  "found": "src/USDte.sol lines 95-95: _disableInitializers();"
+ },
+ {
+  "id": "oz-initializable",
+  "says": "Initializable sets the initialized flag to its maximum when disabled, so no later initialize can put state at this address",
+  "status": "ok",
+  "found": "node_modules/@openzeppelin/contracts-upgradeable/proxy/utils/Initializable.sol lines 200-200: $._initialized = type(uint64).max;"
+ }
+]

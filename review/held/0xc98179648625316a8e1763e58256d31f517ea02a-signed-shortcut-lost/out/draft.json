@@ -1,0 +1,47 @@
+{
+ "verdict": "finding",
+ "pattern": "PQ-19",
+ "issue": "signed-shortcut-lost",
+ "severity": "INFORMATIONAL",
+ "impact": "liveness",
+ "evidence_level": "source",
+ "title": "Curve gauge holders whose accounts take real code lose permit",
+ "justification": {"text": "Only the signed permit is lost, and only when a holder's account takes real code; the direct approve still works.", "checks": ["ecdsa", "approve"]},
+ "whose": {"value": "users", "checks": ["lpbal", "deposit"]},
+ "action": {"text": "Tell depositors that permit stops once their account takes real code; a direct approve call from the account still works.", "checks": ["approve"]},
+ "what": [
+  {"text": "This Curve gauge lets a holder approve a spender by signed permit or by a direct approve call.", "checks": ["ecdsa", "approve"]},
+  {"text": "A holder whose account takes real code loses permit; EIP-7702 delegation still recovers.", "checks": ["ecdsa", "no1271", "deadline"]},
+  {"text": "Approve still works, so nothing is locked.", "checks": ["approve"]},
+  {"text": "The live gauge holds 41,021.8 ynRWAx/USD LP tokens deposited by users.", "checks": ["supply", "lpbal", "killed"]}
+ ],
+ "evidence": [
+  {"text": "[permit](https://etherscan.io/address/0xc98179648625316a8e1763e58256d31f517ea02a#code) approves only when ECDSA recovery returns the owner; it never asks the owner's code.", "checks": ["ecdsa", "no1271"]},
+  {"text": "[approve](https://etherscan.io/address/0xc98179648625316a8e1763e58256d31f517ea02a#code) sets the caller's own allowance without any signature.", "checks": ["approve"]}
+ ],
+ "facts": {"project": {"value": "curve", "checks": ["team"]}},
+ "mechanism": "permit (lines 534-579) asserts a non-zero owner and an unexpired deadline (558-559), builds the EIP-712 digest with the owner's nonce, and requires ecrecover(digest, v, r, s) == _owner (573) before setting allowance[_owner][_spender] (575) and bumping the nonce. The ERC1271 interface is declared (27-28) but never called; the isValidSignature selectors 0x1626ba7e and 0x20c13b0b are absent from the runtime code. Under the change a recovery of an account with real code returns nothing, so the assert fails and permit reverts for that holder; an EIP-7702 delegation still recovers. approve (514-530), increaseAllowance (583-597) and decreaseAllowance (601-615) set or change the caller's own allowance with no signature. The recovery forwards all remaining gas (60 01 5a fa), so no call layer fails for everyone. The gauge is live: is_killed() is false and the kill flag only zeroes emissions; totalSupply() reads 41,021.818771469182044976 gauge tokens (18 decimals) and the gauge holds the same 41,021.818771469182044976 ynRWAx/USD LP tokens (0xf05bc5c38a8f5e3d98c72f11bc59e713f8a32228, 18 decimals), which deposit() pulls in from depositors (line 430). The study's tables count 13 transactions that called this gauge in the 90 days to the block. Permit is the only function in the source that recovers a signature.",
+ "ruled_out": [
+  "an ERC-1271 path for holders with code: the interface is declared but never called, and the isValidSignature selectors are absent from the runtime code (the no1271 check rules out both the final and the shifted byte shape).",
+  "a rated loss instead of a notice: permit is checked in the same call that sets the allowance, and approve does the same act by a direct call, so nothing is locked.",
+  "a closed or dormant gauge: is_killed() is false, the kill flag only zeroes emissions, and the gauge holds 41,021.8 LP tokens of deposits.",
+  "a fixed gas amount on the recovery: the code calls the precompile with all remaining gas (the gas check), so no call fails for everyone.",
+  "a wrong-code read: the on-chain version() reads v6.1.0, matching the verified source, and the pool name matches the source's construction.",
+  "a proxy or an unused copy: the address is not a proxy, and it is the one address on this code, in use."
+ ],
+ "questions": [],
+ "checks": [
+  {"id": "ecdsa", "source": "0xc98179648625316a8e1763e58256d31f517ea02a", "file": "LiquidityGaugeV6.vy", "line": 573, "has": "assert ecrecover(digest, _v, _r, _s) == _owner", "says": "permit accepts the signature only if ECDSA recovery returns the owner argument"},
+  {"id": "deadline", "source": "0xc98179648625316a8e1763e58256d31f517ea02a", "file": "LiquidityGaugeV6.vy", "lines": [558, 559], "has": "assert block.timestamp <= _deadline", "says": "the only guards before the recovery are a non-zero owner and a deadline"},
+  {"id": "approve", "source": "0xc98179648625316a8e1763e58256d31f517ea02a", "file": "LiquidityGaugeV6.vy", "lines": [514, 527], "has": "self.allowance[msg.sender][_spender] = _value", "says": "approve sets the caller's allowance by a direct call"},
+  {"id": "no1271", "selector": "0xc98179648625316a8e1763e58256d31f517ea02a", "fn": "isValidSignature(bytes32,bytes)", "absent": true, "says": "the runtime code holds no ERC-1271 isValidSignature selector, in neither its plain nor its shifted form"},
+  {"id": "gas", "bytecode": "0xc98179648625316a8e1763e58256d31f517ea02a", "has": "60015afa", "says": "the recovery is a STATICCALL to address 1 with all remaining gas, not a fixed amount"},
+  {"id": "team", "source": "0xc98179648625316a8e1763e58256d31f517ea02a", "file": "LiquidityGaugeV6.vy", "line": 6, "has": "@author Curve.Fi", "says": "the verified source names Curve as its author"},
+  {"id": "lp", "call": "0xc98179648625316a8e1763e58256d31f517ea02a", "fn": "name()(string)", "is": "Curve.fi ynRWAx/USD Gauge Deposit", "says": "this gauge is the ynRWAx/USD pool's gauge"},
+  {"id": "supply", "call": "0xc98179648625316a8e1763e58256d31f517ea02a", "fn": "totalSupply()(uint256)", "is": 41021818771469182044976, "says": "41,021.818771469182044976 gauge tokens (18 decimals) are minted, so the gauge is in use"},
+  {"id": "lpbal", "call": "0xf05bc5c38a8f5e3d98c72f11bc59e713f8a32228", "fn": "balanceOf(address)(uint256)", "args": ["0xc98179648625316a8e1763e58256d31f517ea02a"], "is": 41021818771469182044976, "says": "the gauge holds 41,021.818771469182044976 of its pool's 18-decimal LP token, the depositors' deposits"},
+  {"id": "killed", "call": "0xc98179648625316a8e1763e58256d31f517ea02a", "fn": "is_killed()(bool)", "is": false, "says": "the gauge is not killed at the block"},
+  {"id": "version", "call": "0xc98179648625316a8e1763e58256d31f517ea02a", "fn": "version()(string)", "is": "v6.1.0", "says": "the code that runs reports the verified source's version"},
+  {"id": "deposit", "source": "0xc98179648625316a8e1763e58256d31f517ea02a", "file": "LiquidityGaugeV6.vy", "line": 430, "has": "ERC20(self.lp_token).transferFrom(msg.sender, self, _value)", "says": "deposit pulls the depositor's own LP tokens into the gauge"}
+ ]
+}

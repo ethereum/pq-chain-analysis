@@ -1,0 +1,86 @@
+[
+ {
+  "id": "permit",
+  "says": "permit recovers the signer of the permit hash",
+  "status": "ok",
+  "found": "lib/openzeppelin-contracts-upgradeable/contracts/token/ERC20/extensions/draft-ERC20PermitUpgradeable.sol lines 71-71: address signer = ECDSAUpgradeable.recover(hash, v, r, s);"
+ },
+ {
+  "id": "signercheck",
+  "says": "permit requires the recovered address to equal the holder argument and reverts otherwise",
+  "status": "ok",
+  "found": "lib/openzeppelin-contracts-upgradeable/contracts/token/ERC20/extensions/draft-ERC20PermitUpgradeable.sol lines 72-72: require(signer == owner, \"ERC20Permit: invalid signature\");"
+ },
+ {
+  "id": "ecrecover",
+  "says": "the recover helper calls the ecrecover precompile",
+  "status": "ok",
+  "found": "lib/openzeppelin-contracts-upgradeable/contracts/utils/cryptography/ECDSAUpgradeable.sol lines 152-152: address signer = ecrecover(hash, v, r, s);"
+ },
+ {
+  "id": "approve",
+  "says": "approve sets the allowance for the caller, with no signature",
+  "status": "ok",
+  "found": "lib/openzeppelin-contracts-upgradeable/contracts/token/ERC20/ERC20Upgradeable.sol lines 141-142: function approve(address spender, uint256 amount) public virtual override returns (bool) { address owner = _msgSender();"
+ },
+ {
+  "id": "gates",
+  "says": "the permit and approve paths pass the same pause and freeze gates",
+  "status": "ok",
+  "found": "src/Stablecoin.sol lines 213-213: function _approve(address owner, address spender, uint256 amount) internal override whenNotPaused notFrozen(owner) notFr"
+ },
+ {
+  "id": "initlock",
+  "says": "the implementation disables its own initializers; only the proxy's state is live",
+  "status": "ok",
+  "found": "src/Stablecoin.sol lines 38-38: _disableInitializers();"
+ },
+ {
+  "id": "mint",
+  "says": "minting is owner-only",
+  "status": "ok",
+  "found": "src/Stablecoin.sol lines 99-99: function mint(uint256 amount) external onlyOwner returns (bool) {"
+ },
+ {
+  "id": "supply",
+  "says": "the token's supply is 0 at the block",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "paused",
+  "says": "the token is not paused at the block",
+  "status": "ok",
+  "found": "False"
+ },
+ {
+  "id": "owner",
+  "says": "the owner that can mint and pause is set",
+  "status": "ok",
+  "found": "0x98a85524370aff7226e541f24702ec05456df2e3"
+ },
+ {
+  "id": "autoowner",
+  "says": "the auto owner that can auto-mint and auto-burn is the same address",
+  "status": "ok",
+  "found": "0x98a85524370aff7226e541f24702ec05456df2e3"
+ },
+ {
+  "id": "bridge",
+  "says": "the bridge mint and burn sequence is still 0",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "limit",
+  "says": "the auto-mint limit is still 0",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "ownereoa",
+  "says": "the owner and auto owner key is a plain address with no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ }
+]

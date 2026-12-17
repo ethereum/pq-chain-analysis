@@ -1,0 +1,63 @@
+{
+ "cold_read": {
+  "what_is_wrong": "MTL is an ERC-20 with an EIP-2612 permit beside approve: under EIP-8151 a holder whose account takes real code recovers nothing, so permit's signer-equals-owner-argument check fails and the signed allowance path dies, while the direct approve keeps working.",
+  "how_bad": "INFORMATIONAL migration notice: nothing locks and no funds move; a holder who migrates only loses the gasless signed shortcut.",
+  "whose_money": "No funds at the token itself (card says $0); the whole 78,588,888 MTL supply sits in the owner account 0x55accb849ea8385ecb223e94995ed1bca8074426, an EOA, so no holder has code today.",
+  "what_can_the_team_do": "The card leaves it empty (the format allows that when nobody is sure); its body points to the direct approve path that remains."
+ },
+ "parts": [
+  {"part": "what-1", "holds": true, "why": "Name and symbol read from the chain (author name-call, symbol-call: Metal/MTL); the permit and approve selectors are in this address's 8,934-byte runtime code (author permit-selector, approve-selector), a permit call succeeds (permit-open), and approve does not revert from the sole holder (approve-works).", "checks": ["permit-open", "approve-works", "name-metal"]},
+  {"part": "what-2", "holds": true, "why": "A signature recovering an address other than the owner argument reverts ERC2612InvalidSigner naming both (permit-mismatch); the recovery staticcall forwards GAS, not a fixed amount (gas-all), so the price rise cannot stop it, and a coded owner recovers nothing, so the comparison fails and permit reverts; approve stays (approve-works); no ERC-1271 or second path exists (no-1271, the contract's only subcall is the precompile staticcall).", "checks": ["permit-mismatch", "permit-open", "gas-all", "no-1271", "approve-works"]},
+  {"part": "what-3", "holds": true, "why": "This is the study's stated change, EIP-8151 at the pinned commit (the author's ref check): ecrecover returns nothing only when the recovered account has real code; an EIP-7702 delegation still recovers.", "checks": []},
+  {"part": "evidence-1", "holds": true, "why": "Backed at the block: the mismatch call reverts with 0x4b800e46 (ERC2612InvalidSigner) naming the recovered address and the owner argument, and the matching call succeeds (permit-open).", "checks": ["permit-mismatch", "permit-open"]},
+  {"part": "evidence-2", "holds": true, "why": "The runtime code's single subcall is the recovery staticcall and its gas operand is GAS pushed immediately before STATICCALL (5afa), with no constant gas before it (gas-all): all remaining gas.", "checks": ["gas-all"]},
+  {"part": "evidence-3", "holds": true, "why": "totalSupply and balanceOf(owner) both read 7858888800000000 raw (author supply and owner-balance; owner-holds-supply), decimals is 8 (decimals-8) so that is 78,588,888 MTL, and the owner account's code is empty (owner-no-code).", "checks": ["owner-holds-supply", "decimals-8", "owner-no-code"]},
+  {"part": "title", "holds": true, "why": "75 characters, within 20-80; no amounts, addresses or pattern codes; states what is wrong and for whom.", "checks": []},
+  {"part": "justification", "holds": true, "why": "The why-this-severity line matches PQ-19's rubric: the signed path dies for a holder whose account takes real code (permit-mismatch), the direct approve stays (approve-works), nothing locks.", "checks": ["permit-mismatch", "approve-works"]},
+  {"part": "severity", "holds": true, "why": "patterns.md: the migration-notice category is always INFORMATIONAL, and PQ-19 is that category.", "checks": []},
+  {"part": "pattern", "holds": true, "why": "PQ-19's In words line matches the card, and 'Choosing between patterns' step 3 puts permit-beside-a-direct-call first (PQ-19) before the stored-key or named-user comparisons of PQ-16/17.", "checks": []},
+  {"part": "impact", "holds": true, "why": "liveness: a function dies, nothing locks; patterns.md PQ-19 says 'Nothing is locked; gasless and relayed flows stop for that user.'", "checks": []},
+  {"part": "action", "holds": true, "why": "Empty is allowed when nobody is sure of a team action, and the body already states the direct approve path a holder falls back to.", "checks": []},
+  {"part": "whose", "holds": true, "why": "value.usd is 0 at this address (dossier facts value_usd 0, eth 0), so whose may stay empty.", "checks": []},
+  {"part": "evidence-level", "holds": true, "why": "bytecode is the strongest evidence here: the checks read this address's runtime code and chain state, and the dossier records no verified source for the address.", "checks": []},
+  {"part": "facts", "holds": true, "why": "The only fact the author states beside the tool's is name=Metal, read from the chain (name-metal).", "checks": ["name-metal"]},
+  {"part": "contract-code", "holds": false, "why": "The header says 'Code: verified', but the dossier's tool read has facts.verified=false for this address, its sources list is empty and there is no decompilation; no check of the card shows verified source, and the card's own evidence level is bytecode. It should say contract.code: bytecode.", "checks": []}
+ ],
+ "attempts": {
+  "erc1271": {"result": "tried-holds", "note": "Neither isValidSignature selector is in the code (no-1271 here; the author's 0x20c13b0b check) and the contract's only subcall in 8,934 bytes is the ecrecover staticcall (gas-all): no account is ever asked to validate a signature, so the card's loss for coded owners stands.", "checks": ["no-1271", "gas-all"]},
+  "unused-implementation": {"result": "does-not-apply", "note": "The address runs the token itself (code-at-addr; name, decimals, permit and approve all read from it) and the dossier's scan.implementation_of, facts.proxy_of and scan.proxy are all null: no proxy points here.", "checks": ["code-at-addr"]},
+  "key-state": {"result": "does-not-apply", "note": "The card speaks of holders' accounts, not a stored key; the sole holder today is an EOA (owner-no-code).", "checks": ["owner-no-code"]},
+  "setter": {"result": "does-not-apply", "note": "The card names no key, upgrade or exit setter."},
+  "path-closed": {"result": "tried-holds", "note": "The signed path is open at the block: a permit call succeeds (permit-open), so the loss the notice warns of is real, not moot.", "checks": ["permit-open"]},
+  "direct-path": {"result": "tried-holds", "note": "The card says the direct call remains: approve from the sole holder does not revert (approve-works).", "checks": ["approve-works"]},
+  "rechecked-later": {"result": "does-not-apply", "note": "Permit is checked in the same call that uses it; no party holds a signature the contract checks later on chain.", "checks": []},
+  "taken-back": {"result": "does-not-apply", "note": "This is a PQ-19 notice, not a rated PQ-15 finding.", "checks": []},
+  "wrong-code": {"result": "tried-holds", "note": "The runtime code at this address is 8,934 bytes whose keccak (0xc087cd5221ad785e849b3a7c5d171e6cb4d240593d5218ba238286e0b8542e2b, computed from the code read at the block) matches the dossier's scanned code_hash; permit, approve and decimals read from this address behave as the card says.", "checks": ["code-at-addr", "permit-open", "approve-works"]},
+  "value-whose": {"result": "does-not-apply", "note": "The address holds $0 (dossier facts value_usd 0, eth 0); whose is empty, which the format allows at 0.", "checks": []},
+  "children": {"result": "does-not-apply", "note": "The only subcall in the 8,934-byte code is the ecrecover precompile staticcall (gas-all); the token deploys nothing and calls no contract, and the dossier lists no dependents.", "checks": ["gas-all"]},
+  "gas": {"result": "tried-holds", "note": "Not a gas finding; and the recovery staticcall's gas operand is GAS, not a constant (gas-all), so the 6,100-gas price cannot starve it.", "checks": ["gas-all"]},
+  "breaks-by-itself": {"result": "tried-holds", "note": "The sole holder is an EOA (owner-no-code) and permit succeeds at the block (permit-open); with nobody migrating, ecrecover still recovers EOAs and the gas rise is absorbed (gas-all): nothing fails by itself.", "checks": ["owner-no-code", "permit-open", "gas-all"]},
+  "recoveries-seen": {"result": "does-not-apply", "note": "Removal-only attempt; this row is a finding (dossier row.src 'finding'), not a removal."},
+  "unnamed-call": {"result": "does-not-apply", "note": "Removal-only attempt; and the scan names the single recovery call (n_ec 1, ec_like_unknown 0, target_unknown 0)."},
+  "other-contract": {"result": "does-not-apply", "note": "Removal-only attempt; the dossier lists no dependents (dependents [])."},
+  "proxies": {"result": "does-not-apply", "note": "Removal-only attempt; scan.implementation_of is null, so no proxy in the study's table points at this address."},
+  "disproof-read": {"result": "does-not-apply", "note": "Removal-only attempt; there is no disproof to read."},
+  "reopened": {"result": "does-not-apply", "note": "Removal-only attempt; nothing here was called closed or unset."}
+ },
+ "verdict": "disagree",
+ "objections": [
+  "contract-code: the header says 'Code: verified' but no verified source is recorded for this address (dossier facts.verified=false, sources empty, no decompilation) and no check of the card shows any; the card's own evidence level is bytecode - it should say contract.code: bytecode"
+ ],
+ "checks": [
+  {"id": "code-at-addr", "code": "0xa9dd4a5b5a970a289a8c093f1f159d247b713638", "is": "contract", "bytes": 8934, "says": "the address runs contract code of 8,934 bytes at the block, the size the dossier's scan recorded"},
+  {"id": "no-1271", "selector": "0xa9dd4a5b5a970a289a8c093f1f159d247b713638", "fn": "isValidSignature(bytes32,bytes)", "absent": true, "says": "the ERC-1271 selector for isValidSignature(bytes32,bytes) is absent from the runtime code"},
+  {"id": "gas-all", "bytecode": "0xa9dd4a5b5a970a289a8c093f1f159d247b713638", "has": "0x600060018888888860405160008152602001604052604051611508949392919061223c565b6020604051602081039080840390855afa", "says": "the recovery call's bytecode pattern, ending GAS-then-STATICCALL (5afa) with no constant gas before it, is present; it is the contract's only subcall"},
+  {"id": "permit-mismatch", "call": "0xa9dd4a5b5a970a289a8c093f1f159d247b713638", "fn": "permit(address,address,uint256,uint256,uint8,bytes32,bytes32)", "args": ["0x0000000000000000000000000000000000000042", "0x1111111111111111111111111111111111111111", 100000000, 99999999999, 27, "0x4265ce819464c43df23fb0695f467e7db9537b0fd7fa7fce50a18712f20b73f2", "0x4f727caff2a4cb087983d961d3b280a9730fa9b276b1f05aa05b6a27f8fd0238"], "reverts_with": "0x4b800e46", "says": "a signature recovering an address other than the owner argument reverts with ERC2612InvalidSigner(recovered, owner)"},
+  {"id": "permit-open", "call": "0xa9dd4a5b5a970a289a8c093f1f159d247b713638", "fn": "permit(address,address,uint256,uint256,uint8,bytes32,bytes32)()", "args": ["0x469e0e3b8083fe311fa37e1952e046936b18b89e", "0x1111111111111111111111111111111111111111", 100000000, 99999999999, 27, "0xc38da5b0ab914dca13716cf54d7a460c2d64ab37f711b4bd6f8792be4c574270", "0x714b61351b744fb453ea22799160a155e4a8cc852b76bba9bb686c290457ae3f"], "is": "0x", "says": "the same call succeeds when the owner argument is the recovered signer: the signed path is open at the block"},
+  {"id": "approve-works", "call": "0xa9dd4a5b5a970a289a8c093f1f159d247b713638", "from": "0x55accb849ea8385ecb223e94995ed1bca8074426", "data": "0x095ea7b3000000000000000000000000111111111111111111111111111111111111111100000000000000000000000000000000000000000000000000000000000186a0", "is": "0x0000000000000000000000000000000000000000000000000000000000000001", "says": "approve(spender, 100000) from the sole holder returns true: the direct allowance path is open"},
+  {"id": "decimals-8", "call": "0xa9dd4a5b5a970a289a8c093f1f159d247b713638", "fn": "decimals()(uint8)", "is": "8", "says": "the token has 8 decimals, so 7858888800000000 raw is 78,588,888 MTL"},
+  {"id": "owner-holds-supply", "call": "0xa9dd4a5b5a970a289a8c093f1f159d247b713638", "fn": "balanceOf(address)(uint256)", "args": ["0x55accb849ea8385ecb223e94995ed1bca8074426"], "is": "7858888800000000", "says": "the owner account holds 7858888800000000 raw MTL, the whole supply"},
+  {"id": "owner-no-code", "code": "0x55accb849ea8385ecb223e94995ed1bca8074426", "is": "empty", "says": "the owner account, the sole holder, has no code at the block"},
+  {"id": "name-metal", "call": "0xa9dd4a5b5a970a289a8c093f1f159d247b713638", "fn": "name()(string)", "is": "Metal", "says": "the chain's name() is Metal, backing the card's name and title"}
+ ]
+}

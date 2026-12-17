@@ -1,0 +1,117 @@
+{
+  "cold_read": {
+    "what_is_wrong": "Per the removal: nothing is wrong at this address - the row's PQ-19 permit claim is a property of the token code, and this address is an uninitializable implementation copy that is not used on its own.",
+    "how_bad": "No rating is claimed: the author proposes not-affected (a removal), so there is no severity to judge here.",
+    "whose_money": "Nothing at this address: zero supply, no balances, no ETH; the holders' 1.22M plsCYPH sit behind the live proxy.",
+    "what_can_the_team_do": "Nothing at this address; per the removal, the permit claim should be filed as its own row at the live proxy 0xf3fb046dd0b62eb0ef8b811280ccda8aa252b35e."
+  },
+  "parts": [
+    {
+      "part": "disproof",
+      "holds": true,
+      "why": "Every decisive read reproduced at block 26438999 through the gateway: the proxy's EIP-1967 slot names this address as its implementation; this copy was never initialized (name empty, supply 0) and can never be (constructor disables initializers, the only role grant sits inside initialize); mint/burn and upgrades are role-gated with roles that can never exist on this copy; the live copy is the proxy (Plutus CYPH, supply 1222480768573919485846495), where the claim belongs as its own row. One caveat I verified: the study's row table (review/data/rows.jsonl.gz) holds no row for the proxy yet, so the removal's redirect is a request to file there, not a claim one exists - the removal as written does not assert otherwise.",
+      "checks": ["proxy-slot", "impl-initializers-disabled", "impl-roles-only-in-initialize", "impl-name-empty", "impl-supply-zero", "impl-mint-gated", "impl-upgrade-gated", "proxy-name", "proxy-supply"]
+    }
+  ],
+  "attempts": {
+    "recoveries-seen": {
+      "result": "does-not-apply",
+      "note": "The dossier shows no traced recovery by this address: scan.window is null, scan.recovered is empty, and the family lists no replays (scan.families.d34d349e....replays = []), so nothing in the traces or replays keeps the row alive."
+    },
+    "unnamed-call": {
+      "result": "tried-holds",
+      "note": "scan.codes names every recovery-shaped call (target_unknown 0, ec_like_unknown 0): the one EC call is the ecrecover precompile inside this token's ERC20PermitUpgradeable. The 2 delegatecalls in the code are the UUPS upgrade call, reachable only through upgradeToAndCall, whose _authorizeUpgrade hook needs DEFAULT_ADMIN_ROLE - a role that can never be set on this copy because initialize is permanently disabled and never ran, so no recovery path is left unaccounted.",
+      "checks": ["impl-upgrade-gated", "impl-initializers-disabled", "impl-roles-only-in-initialize", "impl-name-empty"]
+    },
+    "other-contract": {
+      "result": "does-not-apply",
+      "note": "The dossier lists no dependents, and the permit signature is recovered inside this token's own ERC20PermitUpgradeable code; no other contract checks a signature on this one's behalf, so no dependency keeps the row here."
+    },
+    "proxies": {
+      "result": "tried-holds",
+      "note": "Exactly one proxy runs this code with its own state, 0xf3fb046dd0b62eb0ef8b811280ccda8aa252b35e: its EIP-1967 slot holds this address, and through the proxy the token is live and initialized (Plutus CYPH, supply 1222480768573919485846495). That confirms rather than refutes the removal, which itself says the code is in use at the proxy and the claim belongs there as its own row; this address had 0 calls in the 90 days to the block (dossier use.calls_in_90_days) and holds nothing.",
+      "checks": ["proxy-slot", "proxy-name", "proxy-supply"]
+    },
+    "disproof-read": {
+      "result": "tried-holds",
+      "note": "I re-read every decisive fact myself at block 26438999 through the gateway: the proxy's EIP-1967 slot holds 0x7106003caba9a49d8098b67b49d8b95c3ff66126; this copy's name is empty and totalSupply 0; the proxy's name is Plutus CYPH and its totalSupply 1222480768573919485846495 - all at the pinned block, all matching the author's disproof.",
+      "checks": ["proxy-slot", "impl-name-empty", "impl-supply-zero", "proxy-name", "proxy-supply"]
+    },
+    "reopened": {
+      "result": "tried-holds",
+      "note": "Nothing on this copy can be reopened: initializers are permanently disabled; the only role grant sits inside initialize, which can never run; mint and burn need MINTER_ROLE and upgrades need DEFAULT_ADMIN_ROLE, and with no admin ever settable (grantRole needs an existing admin) no role can ever be granted here. permit itself stays callable but no balance can ever exist on this copy (supply 0, mint impossible), so no user can ever act on it.",
+      "checks": ["impl-initializers-disabled", "impl-roles-only-in-initialize", "impl-mint-gated", "impl-upgrade-gated", "impl-name-empty", "impl-supply-zero"]
+    }
+  },
+  "verdict": "agree",
+  "objections": [],
+  "checks": [
+    {
+      "id": "proxy-slot",
+      "storage": "0xf3fb046dd0b62eb0ef8b811280ccda8aa252b35e",
+      "slot": "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc",
+      "is": "0x0000000000000000000000007106003caba9a49d8098b67b49d8b95c3ff66126",
+      "says": "the proxy's EIP-1967 implementation slot names this address as the code it runs"
+    },
+    {
+      "id": "impl-initializers-disabled",
+      "source": "0x7106003caba9a49d8098b67b49d8b95c3ff66126",
+      "file": "src/PlsCYPHToken.sol",
+      "line": 24,
+      "has": "_disableInitializers();",
+      "says": "the constructor permanently disables initializers, so this copy can never be initialized"
+    },
+    {
+      "id": "impl-roles-only-in-initialize",
+      "source": "0x7106003caba9a49d8098b67b49d8b95c3ff66126",
+      "file": "src/PlsCYPHToken.sol",
+      "lines": [27, 33],
+      "has": "_grantRole(DEFAULT_ADMIN_ROLE, initialOwner);",
+      "says": "the only role grant in the contract sits inside initialize, which can never run on this copy"
+    },
+    {
+      "id": "impl-mint-gated",
+      "source": "0x7106003caba9a49d8098b67b49d8b95c3ff66126",
+      "file": "src/PlsCYPHToken.sol",
+      "line": 35,
+      "has": "onlyRole(MINTER_ROLE)",
+      "says": "mint needs a MINTER_ROLE that can never be granted on this copy"
+    },
+    {
+      "id": "impl-upgrade-gated",
+      "source": "0x7106003caba9a49d8098b67b49d8b95c3ff66126",
+      "file": "src/PlsCYPHToken.sol",
+      "line": 47,
+      "has": "onlyRole(DEFAULT_ADMIN_ROLE)",
+      "says": "the upgrade hook needs DEFAULT_ADMIN_ROLE, so the delegatecall path can never run on this copy"
+    },
+    {
+      "id": "impl-name-empty",
+      "call": "0x7106003caba9a49d8098b67b49d8b95c3ff66126",
+      "fn": "name()(string)",
+      "is": "",
+      "says": "this copy's token name is empty at the block: initialize never ran here"
+    },
+    {
+      "id": "impl-supply-zero",
+      "call": "0x7106003caba9a49d8098b67b49d8b95c3ff66126",
+      "fn": "totalSupply()(uint256)",
+      "is": "0",
+      "says": "no supply was ever minted on this copy, so no user or balance can exist here"
+    },
+    {
+      "id": "proxy-name",
+      "call": "0xf3fb046dd0b62eb0ef8b811280ccda8aa252b35e",
+      "fn": "name()(string)",
+      "is": "Plutus CYPH",
+      "says": "the proxy is the initialized, live token at the block"
+    },
+    {
+      "id": "proxy-supply",
+      "call": "0xf3fb046dd0b62eb0ef8b811280ccda8aa252b35e",
+      "fn": "totalSupply()(uint256)",
+      "is": "1222480768573919485846495",
+      "says": "the live copy's supply is 1,222,480.77 plsCYPH: holders sit behind the proxy, not at this address"
+    }
+  ]
+}

@@ -1,0 +1,74 @@
+[
+ {
+  "id": "impl-name",
+  "says": "the token at this address has no name: it was never initialized",
+  "status": "ok",
+  "found": ""
+ },
+ {
+  "id": "impl-supply",
+  "says": "nothing was ever minted at this address, so no holder exists there",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "init-locked",
+  "says": "the implementation's initializer is locked by _disableInitializers(): no one can initialize this address into a live token",
+  "status": "ok",
+  "found": "reverted (eth_call: {'data': '0x08c379a00000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000002e49)"
+ },
+ {
+  "id": "impl-code",
+  "says": "this address holds the implementation's own contract code, matching the dossier's verified source",
+  "status": "ok",
+  "found": "contract, 18,994 bytes"
+ },
+ {
+  "id": "impl-eth",
+  "says": "this address holds no ETH",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "no-1271",
+  "says": "the ERC-1271 isValidSignature selector is not in the code: no alternate signature path",
+  "status": "ok",
+  "found": "absent in 18,994 bytes"
+ },
+ {
+  "id": "proxy-slot",
+  "says": "the proxy 0x9e8f10574acc2c62c6e5d19500ced39163da37a9 runs this implementation's code with its own state",
+  "status": "ok",
+  "found": "0x000000000000000000000000772079c143d9ef931a6df44963bfc37190b3400a"
+ },
+ {
+  "id": "proxy-name",
+  "says": "the live copy behind the proxy is an initialized token with its own name",
+  "status": "ok",
+  "found": "SY Super Symbiotic LRT"
+ },
+ {
+  "id": "proxy-supply",
+  "says": "the proxy's token has minted supply, so holders use it there",
+  "status": "ok",
+  "found": "8911412962089722229"
+ },
+ {
+  "id": "permit-src",
+  "says": "permit recovers with plain ECDSA and requires the signer to be the owner named in the call",
+  "status": "ok",
+  "found": "contracts/pendle/contracts/core/erc20/PendleERC20PermitUpg.sol lines 51-52: address signer = ECDSA.recover(hash, v, r, s); require(signer == owner, \"ERC20Permit: invalid signature\");"
+ },
+ {
+  "id": "approve-src",
+  "says": "approve sets the allowance by a direct call from the holder's own address, beside the permit",
+  "status": "ok",
+  "found": "contracts/pendle/contracts/core/erc20/PendleERC20Upg.sol lines 144-148: function approve(address spender, uint256 amount) external virtual override returns (bool) { address owner = _msgSender("
+ },
+ {
+  "id": "init-src",
+  "says": "the implementation was deployed with initializers disabled, so its uninitialized state is permanent",
+  "status": "ok",
+  "found": "contracts/pendle/contracts/core/StandardizedYield/implementations/PendleERC20SYUpg.sol lines 11-15: constructor(address _erc20) SYBaseUpg(_erc20) { _disableInitializers(); } function initialize(string memory _name, strin"
+ }
+]

@@ -1,0 +1,92 @@
+[
+ {
+  "id": "code",
+  "says": "the address holds this contract's 13,810-byte runtime code",
+  "status": "ok",
+  "found": "contract, 13,810 bytes"
+ },
+ {
+  "id": "permit-fn",
+  "says": "the code has the permit entry point",
+  "status": "ok",
+  "found": "0xd505accf present"
+ },
+ {
+  "id": "approve-fn",
+  "says": "the code has a direct approve",
+  "status": "ok",
+  "found": "0x095ea7b3 present"
+ },
+ {
+  "id": "typehash",
+  "says": "the code holds the standard ERC-2612 Permit typehash",
+  "status": "ok",
+  "found": "present in 13,810 bytes"
+ },
+ {
+  "id": "ecrecover-call",
+  "says": "the code makes a staticcall to the ecrecover precompile (address 0x01) with all gas forwarded",
+  "status": "ok",
+  "found": "present in 13,810 bytes"
+ },
+ {
+  "id": "no-1271",
+  "says": "the code holds no ERC-1271 isValidSignature selector in the plain form; the compiled shifted form is checked separately",
+  "status": "ok",
+  "found": "absent in 13,810 bytes"
+ },
+ {
+  "id": "no-1271-shifted",
+  "says": "no PUSH4-of-the-selector byte shape of a compiled ERC-1271 check",
+  "status": "ok",
+  "found": "absent in 13,810 bytes"
+ },
+ {
+  "id": "no-1271-legacy",
+  "says": "the code holds no legacy isValidSignature selector",
+  "status": "ok",
+  "found": "absent in 13,810 bytes"
+ },
+ {
+  "id": "name-fn",
+  "says": "the token's name is test",
+  "status": "ok",
+  "found": "test"
+ },
+ {
+  "id": "symbol-fn",
+  "says": "the token's symbol is test",
+  "status": "ok",
+  "found": "test"
+ },
+ {
+  "id": "supply",
+  "says": "the token has a supply at this address: it is in use here",
+  "status": "ok",
+  "found": "104974298269624823938831998"
+ },
+ {
+  "id": "permit-signer",
+  "says": "a signature that recovers elsewhere reverts naming the recovered address and the holder argument",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted', 'data': '0x4b800e46000000000000000000000000a07b220987f5434cc260b1c3035d08bf8041dbd10000000000000000000000)"
+ },
+ {
+  "id": "permit-exec",
+  "says": "a correctly signed permit succeeds while the caller is not the holder: the signed holder is the owner argument, not the caller",
+  "status": "ok",
+  "found": "0x"
+ },
+ {
+  "id": "permit-code-owner",
+  "says": "with real code at the holder's account the same permit still succeeds today: the path never consults it",
+  "status": "ok",
+  "found": "0x"
+ },
+ {
+  "id": "approve-exec",
+  "says": "approve succeeds without a signature",
+  "status": "ok",
+  "found": "True"
+ }
+]

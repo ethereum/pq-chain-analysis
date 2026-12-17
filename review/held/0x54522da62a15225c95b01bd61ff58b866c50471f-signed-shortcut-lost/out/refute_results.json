@@ -1,0 +1,68 @@
+[
+ {
+  "id": "code-at-address",
+  "says": "a contract of 18,714 bytes runs at this address, matching the dossier's code read",
+  "status": "ok",
+  "found": "contract, 18,714 bytes"
+ },
+ {
+  "id": "permit-selector",
+  "says": "the deployed code has the permit function",
+  "status": "ok",
+  "found": "0xf51cc7dd present"
+ },
+ {
+  "id": "set-selector",
+  "says": "the deployed code has the direct setApprovalForAll",
+  "status": "ok",
+  "found": "0xa22cb465 present"
+ },
+ {
+  "id": "no-1271",
+  "says": "the ERC-1271 isValidSignature selector is not in the runtime code, plain or shifted",
+  "status": "ok",
+  "found": "absent in 18,714 bytes"
+ },
+ {
+  "id": "no-1271-legacy",
+  "says": "the legacy isValidSignature selector is not in the runtime code",
+  "status": "ok",
+  "found": "absent in 18,714 bytes"
+ },
+ {
+  "id": "permit-guards",
+  "says": "permit's only gates are a deadline, the owner's nonce and the ECDSA recovery; nothing pauses or disables it",
+  "status": "ok",
+  "found": "contracts/base/ERC1155Permit.sol lines 26-45: uint256 deadline, uint8 v, bytes32 r, bytes32 s ) external override { if (block.timestamp > deadline) revert SigExpiredE"
+ },
+ {
+  "id": "match-owner",
+  "says": "the recovered address must equal the owner named in the call",
+  "status": "ok",
+  "found": "contracts/base/ERC1155Permit.sol lines 41-41: if (signer != owner) revert InvalidSigError();"
+ },
+ {
+  "id": "set-write",
+  "says": "a matching signature grants the operator approval over the owner's tokens",
+  "status": "ok",
+  "found": "contracts/base/ERC1155Permit.sol lines 44-44: _setApprovalForAll(owner, operator, approved);"
+ },
+ {
+  "id": "direct",
+  "says": "setApprovalForAll writes the caller's own operator approval with no signature",
+  "status": "ok",
+  "found": "contracts/base/ERC1155.sol lines 102-105: function setApprovalForAll(address operator, bool approved) public virtual override { require(_msgSender() != operator, "
+ },
+ {
+  "id": "mint",
+  "says": "position tokens are minted to accounts, the owners whose approvals permit governs",
+  "status": "ok",
+  "found": "contracts/base/PositionManager.sol lines 37-37: _mint(account, uint256(poolId), amount, _empty);"
+ },
+ {
+  "id": "eth-balance",
+  "says": "the address holds no ETH",
+  "status": "ok",
+  "found": "0"
+ }
+]

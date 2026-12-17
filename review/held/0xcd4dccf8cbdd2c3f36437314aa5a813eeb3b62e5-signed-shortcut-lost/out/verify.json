@@ -1,0 +1,12 @@
+{
+ "verdict": "accept",
+ "class": "",
+ "reason": "permit recovers via the ecrecover precompile and reverts for a coded holder (Permit.sol:64-65, ECDSA.sol:148,172); approve sets the allowance with no signature; checks ok at block; no other signed path",
+ "notes": [
+  "The EIP-7702-delegation claim rests on the study premise in rules.md (delegated accounts still sign), not on a check run in this folder.",
+  "The Reviewer-note 'AUSD is unpriced, so value reads 0' restates the tool-written value.usd without its own check; not load-bearing for this PQ-19 notice."
+ ],
+ "claims": "b72cbcfe44dc4d65b2c5cfab3aac8883a21eb3d43da243984cc287f9e37e5925",
+ "model": "another model, from --prepare",
+ "at": "2026-12-16T14:35:52Z"
+}
