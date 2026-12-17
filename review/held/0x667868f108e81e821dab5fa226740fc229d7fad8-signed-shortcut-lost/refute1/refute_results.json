@@ -1,0 +1,74 @@
+[
+ {
+  "id": "dogfab-code",
+  "says": "the address holds 5,424 bytes of contract code at the pinned block",
+  "status": "ok",
+  "found": "contract, 5,424 bytes"
+ },
+ {
+  "id": "newdog-selector",
+  "says": "newDog's selector 0x12147c0f is present in the runtime code",
+  "status": "ok",
+  "found": "0x12147c0f present"
+ },
+ {
+  "id": "no-permit-selector",
+  "says": "permit's selector 0xd505accf is absent from the runtime code",
+  "status": "ok",
+  "found": "0xd505accf absent"
+ },
+ {
+  "id": "no-erc1271",
+  "says": "the ERC-1271 selector 0x1626ba7e is absent from the runtime code",
+  "status": "ok",
+  "found": "0x1626ba7e absent"
+ },
+ {
+  "id": "permit-reverts",
+  "says": "a call with permit's selector reverts",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted', 'data': '0x'})"
+ },
+ {
+  "id": "erc1271-reverts",
+  "says": "a call with the ERC-1271 selector reverts",
+  "status": "ok",
+  "found": "reverted (eth_call: {'message': 'execution reverted', 'data': '0x', 'code': 3})"
+ },
+ {
+  "id": "nonce-2",
+  "says": "the address has created one contract: its nonce is 2 at the pinned block",
+  "status": "ok",
+  "found": "2"
+ },
+ {
+  "id": "source-dogfab",
+  "says": "DogFab's whole contract is newDog, which creates a Dog, gives the passed address the ward and denies itself",
+  "status": "ok",
+  "found": "lib/dss-deploy/src/DssDeploy.sol lines 77-83: contract DogFab { function newDog(address owner, address vat) public returns (Dog dog) { dog = new Dog(vat); dog.rely(ow"
+ },
+ {
+  "id": "source-dog-ctor",
+  "says": "the Dog constructor stores the vat, sets live and gives the creator a ward",
+  "status": "ok",
+  "found": "src/dog.sol lines 102-107: constructor(address vat_) public { vat = VatLike(vat_); live = 1; wards[msg.sender] = 1; emit Rely(msg.sender); }"
+ },
+ {
+  "id": "newdog-creates",
+  "says": "any caller can call newDog directly and it creates a Dog, with no signature",
+  "status": "ok",
+  "found": "0x134ae470e373386c7ac42a49b6dd8da582be2d6a"
+ },
+ {
+  "id": "dog-exists",
+  "says": "the one Dog created by DogFab (its nonce-1 CREATE address) exists as contract code at the pinned block",
+  "status": "ok",
+  "found": "contract, 4,786 bytes"
+ },
+ {
+  "id": "dog-live",
+  "says": "the Dog created by DogFab is live at the pinned block",
+  "status": "ok",
+  "found": "1"
+ }
+]
