@@ -1,0 +1,11 @@
+{
+ "verdict": "accept",
+ "class": "",
+ "reason": "Every claim holds from the re-run checks at block 26,438,999: whitelistMint (Metaseed.sol 117-137) requires phase[WHITELIST] and not phase[CLOSED] and reverts InvalidSignature unless Signature.verify(maxAmount, msg.sender, signature) == signer[Phases.WHITELIST] (128-131); Signature.verify (Signature.sol 5-15) hashes keccak256(abi.encode(target, amount)) with the eth_sign prefix and returns ecrecover. The whitelist phase is open, the signer account 0x2729...284f holds no code (nonce 0), and setSigner is onlyRole(DEFAULT_ADMIN_ROLE) whose holder 0x34ce61bd95d6c9da056c7a58944fb9a0ff932a7e holds no code and has nonce 53; setSigner simulated from the admin succeeds, from a non-admin reverts; owner() 0x2229... cannot call setSigner. No ERC-1271 selector. PQ-17 migration notice INFORMATIONAL fits; no other finding for this address.",
+ "notes": [
+  "Header facts match (admin override to DEFAULT_ADMIN_ROLE holder backed by admin-role/payee checks); no duplicate; no cited transactions."
+ ],
+ "claims": "41d6cc6a86151612fd8aa40525550a358a9b0d8dce8d6a3495b3171bf9eafbdc",
+ "model": "another model, from --prepare",
+ "at": "2026-12-17T05:47:10Z"
+}

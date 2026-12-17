@@ -1,0 +1,182 @@
+[
+ {
+  "id": "whitelist-code",
+  "says": "whitelistMint requires the recovered signature to equal signer[Phases.WHITELIST], else InvalidSignature",
+  "status": "ok",
+  "found": "contracts/Metaseed.sol lines 128-131: if ( Signature.verify(maxAmount, msg.sender, signature) != signer[Phases.WHITELIST] ) revert InvalidSignature();"
+ },
+ {
+  "id": "signer-mapping",
+  "says": "signer is a public mapping from phase to a stored address",
+  "status": "ok",
+  "found": "contracts/Metaseed.sol lines 43-43: mapping(Phases => address) public signer;"
+ },
+ {
+  "id": "payload",
+  "says": "the signed hash covers the caller address and the allowed amount",
+  "status": "ok",
+  "found": "@sigpub/signatures-verify/Signature.sol lines 6-8: bytes32 payloadHash = keccak256(abi.encode(target, amount)); bytes32 messageHash = keccak256(abi.encodePacked(\"\\x19Ether"
+ },
+ {
+  "id": "ecdsa",
+  "says": "the signature is recovered with the ecrecover precompile",
+  "status": "ok",
+  "found": "@sigpub/signatures-verify/Signature.sol lines 15-15: return ecrecover(messageHash, v, r, s);"
+ },
+ {
+  "id": "set-signer",
+  "says": "setSigner replaces a stored phase signer and requires DEFAULT_ADMIN_ROLE",
+  "status": "ok",
+  "found": "contracts/Metaseed.sol lines 170-175: function setSigner( Phases _p, address value ) external onlyRole(DEFAULT_ADMIN_ROLE) { signer[_p] = value; }"
+ },
+ {
+  "id": "only-role",
+  "says": "onlyRole checks the caller holds the role before running the function",
+  "status": "ok",
+  "found": "@openzeppelin/contracts/access/AccessControl.sol lines 69-72: modifier onlyRole(bytes32 role) { _checkRole(role); _; }"
+ },
+ {
+  "id": "admin-role",
+  "says": "0x34ce61bd95d6c9da056c7a58944fb9a0ff932a7e holds DEFAULT_ADMIN_ROLE at the block",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "payee",
+  "says": "the second payee is 0x34ce61bd95d6c9da056c7a58944fb9a0ff932a7e, the creator account",
+  "status": "ok",
+  "found": "0x34ce61bd95d6c9da056c7a58944fb9a0ff932a7e"
+ },
+ {
+  "id": "admin-code",
+  "says": "the admin account holds no code at the block",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "admin-nonce",
+  "says": "the admin account has sent transactions",
+  "status": "ok",
+  "found": "53"
+ },
+ {
+  "id": "owner",
+  "says": "owner() is 0x22291086a1d5ad54e14ad34ac6e335a0ecb159eb, a different account",
+  "status": "ok",
+  "found": "0x22291086a1d5ad54e14ad34ac6e335a0ecb159eb"
+ },
+ {
+  "id": "owner-not-admin",
+  "says": "the owner() account does not hold DEFAULT_ADMIN_ROLE",
+  "status": "ok",
+  "found": "False"
+ },
+ {
+  "id": "set-signer-admin",
+  "says": "a setSigner call from the admin account succeeds",
+  "status": "ok",
+  "found": "0x"
+ },
+ {
+  "id": "set-signer-owner",
+  "says": "a setSigner call from the owner account reverts missing role",
+  "status": "ok",
+  "found": "reverted (eth_call: {'message': 'execution reverted: AccessControl: account 0x22291086a1d5ad54e14ad34ac6e335a0ecb159eb is missing role 0x000000000000000000000000000000000)"
+ },
+ {
+  "id": "signer",
+  "says": "the whitelist signer stored at the block is 0x2729a377700e44925873964b232f4025674b284f",
+  "status": "ok",
+  "found": "0x2729a377700e44925873964b232f4025674b284f"
+ },
+ {
+  "id": "signer-slot",
+  "says": "the whitelist signer storage slot holds that address",
+  "status": "ok",
+  "found": "0x0000000000000000000000002729a377700e44925873964b232f4025674b284f"
+ },
+ {
+  "id": "signer-code",
+  "says": "the signer account holds no code at the block",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "signer-nonce",
+  "says": "the signer account has sent no transactions",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "whitelist-open",
+  "says": "the whitelist phase is open at the block",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "closed-false",
+  "says": "the closed flag is false at the block",
+  "status": "ok",
+  "found": "False"
+ },
+ {
+  "id": "total-supply",
+  "says": "564 tokens exist at the block",
+  "status": "ok",
+  "found": "564"
+ },
+ {
+  "id": "signer-probe",
+  "says": "with the signer slot set to a test key, its signature mints through whitelistMint",
+  "status": "ok",
+  "found": "0x"
+ },
+ {
+  "id": "signer-mismatch",
+  "says": "with the stored signer, the same signature reverts InvalidSignature",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted', 'data': '0x8baa579f'})"
+ },
+ {
+  "id": "no-1271",
+  "says": "the ERC-1271 selector is absent from the runtime code",
+  "status": "ok",
+  "found": "absent in 17,275 bytes"
+ },
+ {
+  "id": "no-1271-legacy",
+  "says": "the legacy ERC-1271 selector is absent from the runtime code",
+  "status": "ok",
+  "found": "absent in 17,275 bytes"
+ },
+ {
+  "id": "code-here",
+  "says": "this address runs the deployed contract code itself",
+  "status": "ok",
+  "found": "contract, 17,275 bytes"
+ },
+ {
+  "id": "public-phase",
+  "says": "the public phase is open at the block",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "public-price",
+  "says": "public minting costs 0.07 ETH per token",
+  "status": "ok",
+  "found": "70000000000000000"
+ },
+ {
+  "id": "public-mint",
+  "says": "mint is a payable public sale that charges price[Phases.PUBLIC] per token",
+  "status": "ok",
+  "found": "contracts/Metaseed.sol lines 106-115: function mint( uint amount ) external payable canMint(amount, price[Phases.PUBLIC]) nonReentrant { require( phase[Phases"
+ },
+ {
+  "id": "canmint",
+  "says": "canMint requires msg.value equal to price times amount",
+  "status": "ok",
+  "found": "contracts/Metaseed.sol lines 55-62: modifier canMint(uint amount, uint256 p) { uint256 supply = totalSupply(); if (amount > maxPerTx) revert InvalidAmount(m"
+ }
+]

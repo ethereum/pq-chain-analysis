@@ -1,0 +1,607 @@
+{
+ "cold_read": {
+  "what_is_wrong": "Metaseed whitelist minting verifies an ECDSA signature over the caller and allowed amount with ecrecover and compares the recovered address to a stored whitelist signer; if the signer's account takes real code, the signature recovers no address and whitelist mints revert until the signer is replaced.",
+  "how_bad": "INFORMATIONAL, a migration notice: the whitelist path breaks only if the signer's own account takes real code; whitelist minting stops for users until the admin replaces the signer, and the admin can replace it first.",
+  "whose_money": "No funds are at stake: the contract holds $0 and the card describes whitelist minting failing (a liveness loss), not any user's or operator's money being locked or taken.",
+  "what_can_the_team_do": "The admin can call setSigner to replace the whitelist signer with a key whose account has not taken real code before the signer's account does."
+ },
+ "parts": [
+  {
+   "part": "what-1",
+   "holds": true,
+   "why": "Metaseed.sol lines 128-131 compare Signature.verify(maxAmount, msg.sender, signature) with signer[Phases.WHITELIST]; Signature.sol lines 6-15 hash abi.encode(target, amount) with the signed-message prefix and recover with ecrecover. The stored signer is 0x2729... at slot 0xf36d....",
+   "checks": [
+    "whitelist-source",
+    "payload-source",
+    "ecdsa-source",
+    "signer-value",
+    "signer-slot"
+   ]
+  },
+  {
+   "part": "what-2",
+   "holds": true,
+   "why": "phase(WHITELIST) is true and phase(CLOSED) is false at the block; setSigner writes signer[_p] under onlyRole(DEFAULT_ADMIN_ROLE), and 0x34ce... holds that role, is an EOA with nonce 53, and a setSigner call from it succeeds.",
+   "checks": [
+    "phase-open",
+    "closed-false",
+    "set-signer-source",
+    "only-role-source",
+    "admin-role",
+    "admin-code",
+    "admin-nonce",
+    "set-signer-admin"
+   ]
+  },
+  {
+   "part": "what-3",
+   "holds": true,
+   "why": "ecrecover is the only recovery in the verified source; under EIP-8151 a recovered account with real code returns empty output, so the comparison with the stored nonzero signer 0x2729... fails and whitelistMint reverts InvalidSignature until setSigner replaces it. The probe mints only when the signer slot equals the recovered test address; against the stored signer it reverts 0x8baa579f.",
+   "checks": [
+    "ecdsa-source",
+    "whitelist-source",
+    "signer-value",
+    "signer-code",
+    "whitelist-probe",
+    "whitelist-mismatch",
+    "set-signer-source",
+    "admin-role",
+    "set-signer-admin"
+   ]
+  },
+  {
+   "part": "evidence-1",
+   "holds": true,
+   "why": "whitelistMint calls Signature.verify(maxAmount, msg.sender, signature) and compares the result to signer[Phases.WHITELIST]; the payload is keccak256(abi.encode(msg.sender, maxAmount)) and recovery is ecrecover; signer(1) is 0x2729....",
+   "checks": [
+    "whitelist-source",
+    "payload-source",
+    "ecdsa-source",
+    "signer-value"
+   ]
+  },
+  {
+   "part": "evidence-2",
+   "holds": true,
+   "why": "setSigner has onlyRole(DEFAULT_ADMIN_ROLE); 0x34ce... holds that role, has empty code and nonce 53, and a setSigner call from it succeeds, while owner() 0x2229... lacks the role and its call reverts.",
+   "checks": [
+    "set-signer-source",
+    "only-role-source",
+    "admin-role",
+    "admin-code",
+    "admin-nonce",
+    "set-signer-admin",
+    "owner-value",
+    "owner-no-admin",
+    "set-signer-owner"
+   ]
+  },
+  {
+   "part": "evidence-3",
+   "holds": true,
+   "why": "phase(WHITELIST) is true and phase(CLOSED) is false at the block; the signer account 0x2729... holds empty code at the block.",
+   "checks": [
+    "phase-open",
+    "closed-false",
+    "signer-code"
+   ]
+  },
+  {
+   "part": "title",
+   "holds": true,
+   "why": "The whitelist mint compares a recovered ECDSA signature to the stored signer; with real code at that signer ecrecover yields no address and whitelistMint reverts InvalidSignature until setSigner replaces the signer.",
+   "checks": [
+    "whitelist-source",
+    "ecdsa-source",
+    "signer-code",
+    "set-signer-source",
+    "admin-role"
+   ]
+  },
+  {
+   "part": "justification",
+   "holds": true,
+   "why": "Whitelist minting stops when the signer's account takes real code because the recovered address cannot equal the stored signer; the DEFAULT_ADMIN_ROLE holder can call setSigner first, which makes this a migration notice rated INFORMATIONAL.",
+   "checks": [
+    "whitelist-source",
+    "ecdsa-source",
+    "signer-code",
+    "set-signer-source",
+    "admin-role",
+    "set-signer-admin"
+   ]
+  },
+  {
+   "part": "severity",
+   "holds": true,
+   "why": "Under the migration-notice rubric the path breaks only if the signer's own account takes real code, and the admin has a working setSigner to rotate the key first; impact is liveness (whitelist minting stops), so INFORMATIONAL fits.",
+   "checks": [
+    "whitelist-source",
+    "ecdsa-source",
+    "signer-code",
+    "set-signer-source",
+    "admin-role",
+    "set-signer-admin"
+   ]
+  },
+  {
+   "part": "pattern",
+   "holds": true,
+   "why": "PQ-17 covers a trusted stored signer replaceable by a function: whitelistMint compares the recovered address to signer[WHITELIST], setSigner writes it, and the card is a migration notice for the key holder.",
+   "checks": [
+    "whitelist-source",
+    "signer-value",
+    "set-signer-source",
+    "ecdsa-source"
+   ]
+  },
+  {
+   "part": "action",
+   "holds": true,
+   "why": "The action names setSigner, which the DEFAULT_ADMIN_ROLE holder 0x34ce... can call: it is a live EOA (nonce 53, no code) and an eth_call of setSigner from it succeeds at the block.",
+   "checks": [
+    "set-signer-source",
+    "only-role-source",
+    "admin-role",
+    "admin-code",
+    "admin-nonce",
+    "set-signer-admin",
+    "whitelist-source"
+   ]
+  },
+  {
+   "part": "facts",
+   "holds": true,
+   "why": "The stated admin 0x34ce... holds DEFAULT_ADMIN_ROLE and a setSigner call from it succeeds, so it is the account that can reconfigure the contract; owner() 0x2229... lacks the role and its setSigner call reverts.",
+   "checks": [
+    "admin-role",
+    "set-signer-admin",
+    "owner-value",
+    "owner-no-admin",
+    "set-signer-owner",
+    "set-signer-source"
+   ]
+  }
+ ],
+ "attempts": {
+  "erc1271": {
+   "result": "tried-holds",
+   "note": "No ERC-1271 path: the runtime code lacks both 0x1626ba7e and 0x20c13b0b, and the only recovery in the verified source is the ecrecover in Signature.verify; whitelistMint has no code-size branch or second signature check.",
+   "checks": [
+    "no-1271",
+    "no-1271-legacy",
+    "ecdsa-source",
+    "whitelist-source"
+   ]
+  },
+  "unused-implementation": {
+   "result": "does-not-apply",
+   "note": "This address is the deployed Metaseed contract itself (17,275 bytes of code, code hash matching the dossier) with 564 tokens minted and phases open; it is not a proxy implementation or clone, and no proxy points at it.",
+   "checks": [
+    "code-here",
+    "total-supply"
+   ]
+  },
+  "key-state": {
+   "result": "tried-holds",
+   "note": "The whitelist signer is set and nonzero at the block: signer(1) is 0x2729a377700e44925873964b232f4025674b284f, the same value in the signer storage slot, it holds empty code and has nonce 0; by the study's rule a key that never sent a transaction is presumed live, and it is exactly the value whitelistMint compares against.",
+   "checks": [
+    "signer-value",
+    "signer-slot",
+    "signer-code",
+    "signer-nonce",
+    "whitelist-source"
+   ]
+  },
+  "setter": {
+   "result": "tried-holds",
+   "note": "setSigner writes signer[_p] under onlyRole(DEFAULT_ADMIN_ROLE); 0x34ce... holds that role, has empty code and nonce 53, and a setSigner call from it succeeds at the block; owner() 0x2229... lacks the role and its call reverts.",
+   "checks": [
+    "set-signer-source",
+    "only-role-source",
+    "admin-role",
+    "admin-code",
+    "admin-nonce",
+    "set-signer-admin",
+    "set-signer-owner"
+   ]
+  },
+  "path-closed": {
+   "result": "tried-holds",
+   "note": "The whitelist path is open at the block: phase(WHITELIST) is true, phase(CLOSED) is false and supply 564 is far below the 10,000 cap; setPhase under DEFAULT_ADMIN_ROLE can close or reopen any phase, so it is not closed for good.",
+   "checks": [
+    "phase-open",
+    "closed-false",
+    "total-supply",
+    "max-supply-source",
+    "can-whitelist-source",
+    "set-phase-source"
+   ]
+  },
+  "direct-path": {
+   "result": "tried-holds",
+   "note": "whitelistMint always requires the recovered signature to equal the stored signer; the other mint paths are not the same free whitelist mint: airdrop requires DEFAULT_ADMIN_ROLE and mint is a paid public sale at 0.07 ETH requiring the public phase. Nothing lets a user mint free without the signature.",
+   "checks": [
+    "whitelist-source",
+    "airdrop-source",
+    "public-mint-source",
+    "public-price",
+    "whitelist-price"
+   ]
+  },
+  "rechecked-later": {
+   "result": "does-not-apply",
+   "note": "whitelistMint checks the signature, updates the quota and mints in the same transaction; no other party relies on a previously signed message that is checked again later on chain.",
+   "checks": [
+    "whitelist-flow"
+   ]
+  },
+  "taken-back": {
+   "result": "does-not-apply",
+   "note": "This card is a PQ-17 migration notice about a stored signer; no party holds a signature that is checked later on chain, so there is nothing a signer could take back."
+  },
+  "wrong-code": {
+   "result": "tried-holds",
+   "note": "The code at the address is the verified Metaseed contract (17,275 bytes, code hash 0x443b8c2f9e62b1fd4a9a948af1e396c68bc60bdae89ef814d893246a204bc3a9 matching the dossier), its runtime code contains the whitelistMint and setSigner selectors, and the verified source lines show the comparison and recovery the card describes.",
+   "checks": [
+    "code-here",
+    "selector-whitelist",
+    "selector-set-signer",
+    "whitelist-source",
+    "ecdsa-source"
+   ]
+  },
+  "value-whose": {
+   "result": "does-not-apply",
+   "note": "The card states no value or owner of funds: the contract holds 0 ETH at the block and the dossier reads $0 in ETH and priced tokens, and the whitelist mint is free, so there is no whose to judge.",
+   "checks": [
+    "eth-balance",
+    "whitelist-price"
+   ]
+  },
+  "children": {
+   "result": "tried-holds",
+   "note": "The recovery and comparison are in this address's own code: Signature.sol is an internal library inlined into Metaseed's verified source, and whitelistMint calls it directly; no external contract performs the signature check.",
+   "checks": [
+    "ecdsa-source",
+    "whitelist-source",
+    "code-here"
+   ]
+  },
+  "gas": {
+   "result": "does-not-apply",
+   "note": "This is a PQ-17 migration notice, not a gas finding: no gas amount is passed to the precompile (the Solidity ecrecover builtin forwards all gas), and the source has no fixed gas constant.",
+   "checks": [
+    "ecdsa-source"
+   ]
+  },
+  "breaks-by-itself": {
+   "result": "tried-holds",
+   "note": "Nothing fails with nobody migrating: whitelistMint passes no gas limit to ecrecover (the builtin forwards remaining gas), there is no fixed or tight gas constant in Metaseed.sol or Signature.sol, and the dossier's scan holds no replay of a transaction failing under EIP-8151 alone.",
+   "checks": [
+    "ecdsa-source",
+    "whitelist-source",
+    "whitelist-flow"
+   ]
+  }
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {
+   "id": "code-here",
+   "code": "0x9acd72b329db822dfd77e88ce8db7016e693c5c8",
+   "is": "contract",
+   "bytes": 17275,
+   "says": "this address runs the 17,275-byte Metaseed contract itself, not a proxy or delegation"
+  },
+  {
+   "id": "whitelist-source",
+   "source": "0x9acd72b329db822dfd77e88ce8db7016e693c5c8",
+   "file": "contracts/Metaseed.sol",
+   "lines": [
+    128,
+    131
+   ],
+   "has": "if ( Signature.verify(maxAmount, msg.sender, signature) != signer[Phases.WHITELIST] ) revert InvalidSignature();",
+   "says": "whitelistMint compares the recovered signature over maxAmount and msg.sender with signer[WHITELIST], else InvalidSignature"
+  },
+  {
+   "id": "payload-source",
+   "source": "0x9acd72b329db822dfd77e88ce8db7016e693c5c8",
+   "file": "@sigpub/signatures-verify/Signature.sol",
+   "lines": [
+    6,
+    8
+   ],
+   "has": "bytes32 payloadHash = keccak256(abi.encode(target, amount)); bytes32 messageHash = keccak256(abi.encodePacked(\"\\x19Ethereum Signed Message:\\n32\", payloadHash));",
+   "says": "the signed hash is keccak256(abi.encode(target, amount)) with the Ethereum signed-message prefix"
+  },
+  {
+   "id": "ecdsa-source",
+   "source": "0x9acd72b329db822dfd77e88ce8db7016e693c5c8",
+   "file": "@sigpub/signatures-verify/Signature.sol",
+   "line": 15,
+   "has": "return ecrecover(messageHash, v, r, s);",
+   "says": "the signature is recovered with the ecrecover precompile and nothing else"
+  },
+  {
+   "id": "signer-value",
+   "call": "0x9acd72b329db822dfd77e88ce8db7016e693c5c8",
+   "fn": "signer(uint8)(address)",
+   "args": [
+    1
+   ],
+   "is": "0x2729a377700e44925873964b232f4025674b284f",
+   "says": "the stored whitelist signer at the block is 0x2729a377700e44925873964b232f4025674b284f"
+  },
+  {
+   "id": "signer-slot",
+   "storage": "0x9acd72b329db822dfd77e88ce8db7016e693c5c8",
+   "slot": "0xf36d6bc9642eb6fb6ee9998b09ce990566df752ab06e11f8de7ab633bbd57b8f",
+   "is": "0x0000000000000000000000002729a377700e44925873964b232f4025674b284f",
+   "says": "the whitelist signer storage slot holds 0x2729a377700e44925873964b232f4025674b284f"
+  },
+  {
+   "id": "signer-code",
+   "code": "0x2729a377700e44925873964b232f4025674b284f",
+   "is": "empty",
+   "says": "the whitelist signer account holds no code at the block"
+  },
+  {
+   "id": "signer-nonce",
+   "nonce": "0x2729a377700e44925873964b232f4025674b284f",
+   "is": 0,
+   "says": "the signer account has sent no transactions; a key never used is presumed live"
+  },
+  {
+   "id": "phase-open",
+   "call": "0x9acd72b329db822dfd77e88ce8db7016e693c5c8",
+   "fn": "phase(uint8)(bool)",
+   "args": [
+    1
+   ],
+   "is": true,
+   "says": "the whitelist phase is open at the block"
+  },
+  {
+   "id": "closed-false",
+   "call": "0x9acd72b329db822dfd77e88ce8db7016e693c5c8",
+   "fn": "phase(uint8)(bool)",
+   "args": [
+    0
+   ],
+   "is": false,
+   "says": "the closed flag is false at the block, so whitelistMint's require passes"
+  },
+  {
+   "id": "set-signer-source",
+   "source": "0x9acd72b329db822dfd77e88ce8db7016e693c5c8",
+   "file": "contracts/Metaseed.sol",
+   "lines": [
+    170,
+    175
+   ],
+   "has": "function setSigner( Phases _p, address value ) external onlyRole(DEFAULT_ADMIN_ROLE) { signer[_p] = value; }",
+   "says": "setSigner writes signer[_p] and requires DEFAULT_ADMIN_ROLE"
+  },
+  {
+   "id": "only-role-source",
+   "source": "0x9acd72b329db822dfd77e88ce8db7016e693c5c8",
+   "file": "@openzeppelin/contracts/access/AccessControl.sol",
+   "lines": [
+    69,
+    72
+   ],
+   "has": "modifier onlyRole(bytes32 role) { _checkRole(role); _; }",
+   "says": "onlyRole reverts unless the caller holds the named role"
+  },
+  {
+   "id": "admin-role",
+   "call": "0x9acd72b329db822dfd77e88ce8db7016e693c5c8",
+   "fn": "hasRole(bytes32,address)(bool)",
+   "args": [
+    "0x0000000000000000000000000000000000000000000000000000000000000000",
+    "0x34ce61bd95d6c9da056c7a58944fb9a0ff932a7e"
+   ],
+   "is": true,
+   "says": "0x34ce61bd95d6c9da056c7a58944fb9a0ff932a7e holds DEFAULT_ADMIN_ROLE at the block"
+  },
+  {
+   "id": "admin-code",
+   "code": "0x34ce61bd95d6c9da056c7a58944fb9a0ff932a7e",
+   "is": "empty",
+   "says": "the admin account holds no code at the block"
+  },
+  {
+   "id": "admin-nonce",
+   "nonce": "0x34ce61bd95d6c9da056c7a58944fb9a0ff932a7e",
+   "min": 1,
+   "says": "the admin account has sent transactions (nonce 53), so it is a live EOA"
+  },
+  {
+   "id": "set-signer-admin",
+   "call": "0x9acd72b329db822dfd77e88ce8db7016e693c5c8",
+   "data": "0x2f74c45400000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000001",
+   "from": "0x34ce61bd95d6c9da056c7a58944fb9a0ff932a7e",
+   "reverts": false,
+   "says": "a setSigner(WHITELIST, 0x...01) call from the admin account succeeds at the block"
+  },
+  {
+   "id": "set-signer-owner",
+   "call": "0x9acd72b329db822dfd77e88ce8db7016e693c5c8",
+   "data": "0x2f74c45400000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000001",
+   "from": "0x22291086a1d5ad54e14ad34ac6e335a0ecb159eb",
+   "reverts_with": "AccessControl: account",
+   "says": "a setSigner call from the owner() account reverts missing role"
+  },
+  {
+   "id": "owner-value",
+   "call": "0x9acd72b329db822dfd77e88ce8db7016e693c5c8",
+   "fn": "owner()(address)",
+   "is": "0x22291086a1d5ad54e14ad34ac6e335a0ecb159eb",
+   "says": "owner() is 0x22291086a1d5ad54e14ad34ac6e335a0ecb159eb at the block"
+  },
+  {
+   "id": "owner-no-admin",
+   "call": "0x9acd72b329db822dfd77e88ce8db7016e693c5c8",
+   "fn": "hasRole(bytes32,address)(bool)",
+   "args": [
+    "0x0000000000000000000000000000000000000000000000000000000000000000",
+    "0x22291086a1d5ad54e14ad34ac6e335a0ecb159eb"
+   ],
+   "is": false,
+   "says": "the owner() account does not hold DEFAULT_ADMIN_ROLE"
+  },
+  {
+   "id": "whitelist-probe",
+   "call": "0x9acd72b329db822dfd77e88ce8db7016e693c5c8",
+   "data": "0xa751a75b0000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000041c8fd09fd37181cb705ac4e2ef957725b20ee5e3b317b3fd1aa84494b827f5a401115b14b2d7e6d1e29cbedfc0725c6dfc9d8bbaeb65c19abc377f21de1f2b0b71c00000000000000000000000000000000000000000000000000000000000000",
+   "from": "0x000000000000000000000000000000000000beef",
+   "override": {
+    "0x9acd72b329db822dfd77e88ce8db7016e693c5c8": {
+     "stateDiff": {
+      "0xf36d6bc9642eb6fb6ee9998b09ce990566df752ab06e11f8de7ab633bbd57b8f": "0x00000000000000000000000090f8bf6a479f320ead074411a4b0e7944ea8c9c1"
+     }
+    }
+   },
+   "reverts": false,
+   "is": "0x",
+   "says": "with the signer slot set to the recovered test address 0x90F8..., the signature mints through whitelistMint"
+  },
+  {
+   "id": "whitelist-mismatch",
+   "call": "0x9acd72b329db822dfd77e88ce8db7016e693c5c8",
+   "data": "0xa751a75b0000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000041c8fd09fd37181cb705ac4e2ef957725b20ee5e3b317b3fd1aa84494b827f5a401115b14b2d7e6d1e29cbedfc0725c6dfc9d8bbaeb65c19abc377f21de1f2b0b71c00000000000000000000000000000000000000000000000000000000000000",
+   "from": "0x000000000000000000000000000000000000beef",
+   "reverts_with": "0x8baa579f",
+   "says": "the same signature reverts InvalidSignature (0x8baa579f) against the stored signer"
+  },
+  {
+   "id": "no-1271",
+   "bytecode": "0x9acd72b329db822dfd77e88ce8db7016e693c5c8",
+   "has": "1626ba7e",
+   "absent": true,
+   "says": "the ERC-1271 selector is absent from the runtime code"
+  },
+  {
+   "id": "no-1271-legacy",
+   "bytecode": "0x9acd72b329db822dfd77e88ce8db7016e693c5c8",
+   "has": "20c13b0b",
+   "absent": true,
+   "says": "the legacy ERC-1271 selector is absent from the runtime code"
+  },
+  {
+   "id": "total-supply",
+   "call": "0x9acd72b329db822dfd77e88ce8db7016e693c5c8",
+   "fn": "totalSupply()(uint256)",
+   "is": 564,
+   "says": "564 tokens exist at the block, far below the 10,000 cap"
+  },
+  {
+   "id": "max-supply-source",
+   "source": "0x9acd72b329db822dfd77e88ce8db7016e693c5c8",
+   "file": "contracts/Metaseed.sol",
+   "line": 32,
+   "has": "uint private constant MAX_SUPPLY = 10000;",
+   "says": "the supply cap MAX_SUPPLY is 10,000"
+  },
+  {
+   "id": "public-price",
+   "call": "0x9acd72b329db822dfd77e88ce8db7016e693c5c8",
+   "fn": "price(uint8)(uint256)",
+   "args": [
+    2
+   ],
+   "is": 70000000000000000,
+   "says": "the public mint price is 0.07 ETH per token at the block"
+  },
+  {
+   "id": "whitelist-price",
+   "call": "0x9acd72b329db822dfd77e88ce8db7016e693c5c8",
+   "fn": "price(uint8)(uint256)",
+   "args": [
+    1
+   ],
+   "is": 0,
+   "says": "the whitelist mint price is 0 at the block"
+  },
+  {
+   "id": "eth-balance",
+   "call": "0xcA11bde05977b3631167028862bE2a173976CA11",
+   "fn": "getEthBalance(address)(uint256)",
+   "args": [
+    "0x9acd72b329db822dfd77e88ce8db7016e693c5c8"
+   ],
+   "is": 0,
+   "says": "the contract's ETH balance is 0 at the block"
+  },
+  {
+   "id": "public-mint-source",
+   "source": "0x9acd72b329db822dfd77e88ce8db7016e693c5c8",
+   "file": "contracts/Metaseed.sol",
+   "lines": [
+    106,
+    115
+   ],
+   "has": "function mint( uint amount ) external payable canMint(amount, price[Phases.PUBLIC]) nonReentrant { require( phase[Phases.PUBLIC] && !phase[Phases.CLOSED], 'Public mint is not open' ); _safeMint(msg.sender, amount); }",
+   "says": "public mint is a payable sale that charges price[PUBLIC] and requires the public phase"
+  },
+  {
+   "id": "airdrop-source",
+   "source": "0x9acd72b329db822dfd77e88ce8db7016e693c5c8",
+   "file": "contracts/Metaseed.sol",
+   "lines": [
+    139,
+    146
+   ],
+   "has": "function airdrop( address wallet, uint256 amount ) external onlyRole(DEFAULT_ADMIN_ROLE) { uint256 supply = totalSupply(); if (supply + amount > MAX_SUPPLY) revert ExceededMaxSupply(); _safeMint(wallet, amount); }",
+   "says": "airdrop, the only other free mint path, requires DEFAULT_ADMIN_ROLE"
+  },
+  {
+   "id": "whitelist-flow",
+   "source": "0x9acd72b329db822dfd77e88ce8db7016e693c5c8",
+   "file": "contracts/Metaseed.sol",
+   "lines": [
+    127,
+    136
+   ],
+   "has": "uint64 aux = _getAux(msg.sender); if ( Signature.verify(maxAmount, msg.sender, signature) != signer[Phases.WHITELIST] ) revert InvalidSignature(); if (aux + amount > maxAmount) revert ExceededMintQuota(aux + amount, maxAmount); _setAux(msg.sender, aux + amount); _safeMint(msg.sender, amount);",
+   "says": "whitelistMint verifies the signature, updates the quota and mints in the same call"
+  },
+  {
+   "id": "set-phase-source",
+   "source": "0x9acd72b329db822dfd77e88ce8db7016e693c5c8",
+   "file": "contracts/Metaseed.sol",
+   "lines": [
+    177,
+    183
+   ],
+   "has": "function setPhase( Phases _phase, bool _status ) external onlyRole(DEFAULT_ADMIN_ROLE) { if (_phase != Phases.CLOSED) phase[Phases.CLOSED] = false; phase[_phase] = _status; }",
+   "says": "setPhase lets DEFAULT_ADMIN_ROLE open or close any phase"
+  },
+  {
+   "id": "can-whitelist-source",
+   "source": "0x9acd72b329db822dfd77e88ce8db7016e693c5c8",
+   "file": "contracts/Metaseed.sol",
+   "lines": [
+    64,
+    70
+   ],
+   "has": "modifier canWhitelistMint(uint amount) { uint256 supply = totalSupply(); if (amount > maxPerTx) revert InvalidAmount(maxPerTx); if (supply + amount > MAX_SUPPLY) revert ExceededMaxSupply(); if (msg.sender != tx.origin) revert InvalidSource(); _; }",
+   "says": "canWhitelistMint checks maxPerTx, the supply cap and tx.origin"
+  },
+  {
+   "id": "selector-whitelist",
+   "selector": "0x9acd72b329db822dfd77e88ce8db7016e693c5c8",
+   "fn": "whitelistMint(uint64,uint64,bytes)",
+   "says": "the whitelistMint selector is present in the runtime code"
+  },
+  {
+   "id": "selector-set-signer",
+   "selector": "0x9acd72b329db822dfd77e88ce8db7016e693c5c8",
+   "fn": "setSigner(uint8,address)",
+   "says": "the setSigner selector is present in the runtime code"
+  }
+ ]
+}
