@@ -1,102 +1,48 @@
 {
  "cold_read": {
-  "what_is_wrong": "Per the removal: nothing at this address — it is an uninitialized implementation of the NotAnArtistStrategy token; the flagged permit-vs-approve pair lives in code that holders only ever reach through the proxy 0xb146…3bc9b.",
-  "how_bad": "If the address were in use, a PQ-19 migration notice: a holder whose account has code loses the permit shortcut and keeps approve; nothing locks. As an uninitialized implementation it is dormant, so nothing at all.",
-  "whose_money": "Nobody's at this address: no supply, no owner; the token's 1,000,000,000 supply sits at the proxy.",
-  "what_can_the_team_do": "Nothing at this address; the live copy (the proxy) should carry the study's row instead, which is what the removal proposes."
+  "what_is_wrong": "Per the card: nothing at this address. It is an uninitialized implementation of the NotAnArtistStrategy token; the flagged signed-permit path belongs to the token that runs at the proxy.",
+  "how_bad": "The author proposes removal as not-affected: an implementation never used alone, with no token, no holders and no recovery at its own address.",
+  "whose_money": "None here: the implementation has zero supply, zero ETH, no owner and no collection; any holder money sits in balances of the token at the proxy.",
+  "what_can_the_team_do": "Nothing on this address; the finding belongs on the live proxy's own row."
  },
  "parts": [
   {
    "part": "disproof",
    "holds": true,
-   "why": "Re-read at block 26438999: the proxy 0xb146…'s EIP-1967 slot names this address as the code that runs; the implementation's own name, supply, owner and collection are all empty; initialize reverts InvalidInitialization (0xf92ee8a9) with the author's arguments and again with entirely different ones; the sole upgrade entrypoint reverts UpgradesDisabled (0x0e5daa94). The proxy itself is the live token (name NotAnArtistStrategy, supply 1e27). So the address is implementation code never used on its own, and the row is not affected here.",
-   "checks": ["proxy-slot", "impl-code", "impl-name", "impl-supply", "impl-owner", "impl-collection", "impl-init", "impl-init-2", "impl-upgrade", "proxy-name", "proxy-supply"]
+   "why": "The disproof reads all say what the author says at the pinned block: the proxy 0xb146031f9000159f12c4a992c0d0e49b76c3bc9b runs this code (its ERC-1967 slot names this address), the proxy is a live token (1,000,000,000 supply), while this address itself has no token (totalSupply 0, owner 0x0, empty name), initialize reverts InvalidInitialization (0xf92ee8a9) because the constructor ran _disableInitializers(), and the sole UUPS entrypoint reverts UpgradesDisabled unconditionally. Nothing calls this address (dossier use.calls_in_90_days.transactions = 0, dependents empty), so no holder can reach the flagged permit here; holders act at the proxy, which is in the study's table (dossier scan.implementation_of) and has its own row signed-shortcut-lost|0xb146031f9000159f12c4a992c0d0e49b76c3bc9b, settled, per the registry's state table. Per AGENTS.md, a row whose address is an implementation never used alone is not affected there; each copy in use is its own finding.",
+   "checks": ["proxy-slot", "impl-supply", "impl-init", "impl-owner", "proxy-supply", "disable-src", "upgrade-src"]
   }
  ],
  "attempts": {
   "recoveries-seen": {
    "result": "does-not-apply",
-   "note": "The dossier records no recovery by this address: scan.window is null, scan.recovered is empty, the family's replays list is empty, and use.calls_in_90_days shows 0 transactions calling it directly."
+   "note": "No recoveries exist for this address: dossier scan.window is null, scan.recovered is empty, the family's replays list is empty, and use.calls_in_90_days.transactions is 0, so there is no trace that would make the removal wrong.",
+   "checks": []
   },
   "unnamed-call": {
    "result": "tried-holds",
-   "note": "scan.codes has ec_like_unknown 0: the only recovery-shaped call is permit's ecrecover to the fixed precompile 0x01 (ERC20.sol line 448). The one unnamed target is the runtime-chosen router/collection call (read from immutable args or storage), and the one delegatecall is the UUPS upgrade forward (solady UUPSUpgradeable.sol line 96) that this deployment never reaches because upgradeToAndCall reverts UpgradesDisabled first (my impl-upgrade call). Neither is a signature path, so the disproof's account of the code stands.",
-   "checks": ["precompile-src", "upgrade-src", "impl-upgrade"]
+   "note": "The scan flags target_unknown 1 and delegatecalls 1 in the code. Reading the source resolves both: the only recovery-shaped call is staticcall(gas(), 1, 0x00, 0x80, 0x20, 0x20) to the fixed ecrecover precompile 0x01 inside the token's permit (ERC20.sol line 448), and the lone delegatecall is the UUPS upgrade-time machinery (UUPSUpgradeable.sol line 96), both in code nothing calls at this address.",
+   "checks": ["precompile-src"]
   },
   "other-contract": {
    "result": "does-not-apply",
-   "note": "The signature check lives in this code's own ERC20 permit; the dossier's dependents list is empty, so no other contract checks signatures on this address's behalf."
+   "note": "The dossier's dependents list is empty and no other contract's code holds or calls this address (use.calls_in_90_days.transactions = 0); the flagged recovery is the token's own permit, not another contract checking a signature on this one's behalf.",
+   "checks": []
   },
   "proxies": {
    "result": "tried-holds",
-   "note": "Exactly one proxy (0xb146031f…) in the study's table runs this code — which is what the disproof itself says: that copy holds the token's 1e27 supply and gets its own row, and an implementation never used alone is not affected at its own address. The family's second token pair was not reviewed in this row (the author flags it as needing its own rows).",
-   "checks": ["proxy-slot", "proxy-name", "proxy-supply"]
+   "note": "A proxy does run this code - the ERC-1967 slot of 0xb146031f9000159f12c4a992c0d0e49b76c3bc9b names this address - but that is the removal's own basis, not a refutation: the dossier's scan.implementation_of shows that proxy is in the study's table, and the registry's state table holds its own settled row for signed-shortcut-lost|0xb146031f9000159f12c4a992c0d0e49b76c3bc9b, so the in-use copy keeps its row.",
+   "checks": ["proxy-slot"]
   },
   "disproof-read": {
    "result": "tried-holds",
-   "note": "I re-ran every deciding read through the gateway at block 26438999: the implementation slot, the empty name/supply/owner/collection, the initialize revert, and the proxy's name and supply — all say what the author says.",
-   "checks": ["proxy-slot", "impl-code", "impl-name", "impl-supply", "impl-owner", "impl-collection", "impl-init", "proxy-name", "proxy-supply"]
+   "note": "I re-ran the deciding reads myself through the gateway at block 26438999 and they say what the author says: the proxy's implementation slot is this address, this address's totalSupply is 0 and owner is 0x0, initialize reverts with 0xf92ee8a9, and the proxy's totalSupply is 1000000000000000000000000000.",
+   "checks": ["proxy-slot", "impl-supply", "impl-init", "impl-owner", "proxy-supply"]
   },
   "reopened": {
    "result": "tried-holds",
-   "note": "Initialization cannot be reopened: BaseStrategy's constructor calls _disableInitializers() (line 173), so initialize reverts InvalidInitialization with any arguments — the author's arguments and my entirely different ones both revert 0xf92ee8a9; the sole UUPS entrypoint always reverts UpgradesDisabled; _mint is reachable only from __BaseStrategy_init inside that disabled initializer, so no supply can ever exist here.",
-   "checks": ["disable-src", "impl-init-2", "impl-upgrade", "impl-supply"]
-  },
-  "erc1271": {
-   "result": "does-not-apply",
-   "note": "The removal does not rest on how signers are asked; it removes the row because the address is unused, and ERC-1271 support would not change that."
-  },
-  "unused-implementation": {
-   "result": "tried-holds",
-   "note": "I tried the opposite and failed: the address is an uninitialized implementation in fact (zero supply, initialize permanently reverting) and the dossier shows 0 direct calls to it in 90 days, so the removal's ground holds.",
-   "checks": ["impl-supply", "impl-init"]
-  },
-  "key-state": {
-   "result": "does-not-apply",
-   "note": "The removal names no key; the implementation's owner() reads 0x000…000, so there is no key question to press against the disproof."
-  },
-  "setter": {
-   "result": "does-not-apply",
-   "note": "The removal names no setter, and no setter can reopen the address: the initializer slot is permanently disabled and the upgrade entrypoint always reverts (see reopened)."
-  },
-  "path-closed": {
-   "result": "does-not-apply",
-   "note": "No signed path exists at this address at all: with no supply there is nothing to permit against, so nothing is claimed lost here that a closure argument could bear on."
-  },
-  "direct-path": {
-   "result": "tried-holds",
-   "note": "The removal asserts the direct unsigned act (approve) stays open; I read it at ERC20.sol line 186 of the verified source, so the assertion holds.",
-   "checks": ["approve-src"]
-  },
-  "rechecked-later": {
-   "result": "does-not-apply",
-   "note": "No voucher or channel proof is checked later here; the old row was a PQ-19 notice and is being removed, not re-rated as PQ-15."
-  },
-  "taken-back": {
-   "result": "does-not-apply",
-   "note": "No rated PQ-15 signature finding exists on this row for this attempt to soften."
-  },
-  "wrong-code": {
-   "result": "tried-holds",
-   "note": "The runtime code is 17,917 bytes of the verified ImmutableNFTStrategy sources: the constructor's _disableInitializers, the always-reverting upgrade entrypoint, and the empty name/supply/owner/collection I read on chain all match this code, not a template or another implementation.",
-   "checks": ["impl-code"]
-  },
-  "value-whose": {
-   "result": "tried-holds",
-   "note": "The address holds nothing: 0 ETH by my Multicall3 read and 0 tokens per the dossier facts, so no value is misattributed or counted across copies.",
-   "checks": ["eth-balance"]
-  },
-  "children": {
-   "result": "does-not-apply",
-   "note": "The recovery lives in this contract's own ERC20 code and the strategy deploys no contracts, so the code that matters is here, not in children."
-  },
-  "gas": {
-   "result": "does-not-apply",
-   "note": "No gas-constant claim is made for this row; scan.codes ec_gas_const is null."
-  },
-  "breaks-by-itself": {
-   "result": "does-not-apply",
-   "note": "Nothing at this address runs, under the change or otherwise: no supply, no owner, 0 direct calls in 90 days, so nothing can fail here by itself; the running copy is the proxy's own row."
+   "note": "Nothing can reopen what the author calls closed: the constructor's _disableInitializers() permanently locked this address's own storage (BaseStrategy.sol line 173; initialize reverts 0xf92ee8a9 with two different argument sets), the only initializer is NFTStrategy.initialize and solady's UUPS defines no other upgrade entrypoint, the sole entrypoint upgradeToAndCall reverts unconditionally (ImmutableNFTStrategy.sol line 16), and owner and manager are 0x0 with every setter gated on them (onlyOwner/onlyOwnerOrManager) or on the unreachable factory. A brand-new proxy initialized against this code would be a new address with its own row, not this address running a token.",
+   "checks": ["disable-src", "upgrade-src", "impl-init", "impl-owner"]
   }
  },
  "verdict": "agree",
@@ -107,42 +53,21 @@
    "storage": "0xb146031f9000159f12c4a992c0d0e49b76c3bc9b",
    "slot": "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc",
    "is": "0x8bf040fa760b83f7f15a24cc6e23fec4f33d6683",
-   "says": "the proxy's EIP-1967 implementation slot names this address as the code that runs"
-  },
-  {
-   "id": "impl-code",
-   "code": "0x8bf040fa760b83f7f15a24cc6e23fec4f33d6683",
-   "is": "contract",
-   "bytes": 17917,
-   "says": "the address holds the strategy's 17,917-byte runtime code, not an empty account or a delegation"
-  },
-  {
-   "id": "impl-name",
-   "call": "0x8bf040fa760b83f7f15a24cc6e23fec4f33d6683",
-   "fn": "name()(string)",
-   "is": "",
-   "says": "the implementation's own token name is empty: it was never initialized"
+   "says": "the proxy's ERC-1967 implementation slot names this address as the code that runs"
   },
   {
    "id": "impl-supply",
    "call": "0x8bf040fa760b83f7f15a24cc6e23fec4f33d6683",
    "fn": "totalSupply()(uint256)",
    "is": 0,
-   "says": "no token supply exists at this address for a holder to permit against"
+   "says": "no token exists at this address: no supply here for a holder to permit against"
   },
   {
    "id": "impl-owner",
    "call": "0x8bf040fa760b83f7f15a24cc6e23fec4f33d6683",
    "fn": "owner()(address)",
    "is": "0x0000000000000000000000000000000000000000",
-   "says": "the implementation's owner is unset"
-  },
-  {
-   "id": "impl-collection",
-   "call": "0x8bf040fa760b83f7f15a24cc6e23fec4f33d6683",
-   "fn": "collection()(address)",
-   "is": "0x0000000000000000000000000000000000000000",
-   "says": "the implementation's NFT collection is unset"
+   "says": "the implementation's owner is unset, so no owner-gated path can act on it"
   },
   {
    "id": "impl-init",
@@ -150,77 +75,14 @@
    "fn": "initialize(address,address,string,string,uint256,address)",
    "args": ["0xa235fDC4A0Fd2F1908CE912b01a292dF6DF803a6", "0xa235fDC4A0Fd2F1908CE912b01a292dF6DF803a6", "NAASTR", "NAASTR", "1000000000000", "0xa235fDC4A0Fd2F1908CE912b01a292dF6DF803a6"],
    "reverts": true,
-   "says": "initialize reverts InvalidInitialization (0xf92ee8a9) with the author's arguments: initializers were disabled in the constructor"
-  },
-  {
-   "id": "impl-init-2",
-   "call": "0x8bf040fa760b83f7f15a24cc6e23fec4f33d6683",
-   "fn": "initialize(address,address,string,string,uint256,address)",
-   "args": ["0x0000000000000000000000000000000000000001", "0x0000000000000000000000000000000000000001", "X", "X", "1", "0x0000000000000000000000000000000000000001"],
-   "reverts": true,
-   "says": "initialize reverts InvalidInitialization with entirely different arguments too: the revert is the disabled-initializer guard, not the arguments"
-  },
-  {
-   "id": "impl-upgrade",
-   "call": "0x8bf040fa760b83f7f15a24cc6e23fec4f33d6683",
-   "fn": "upgradeToAndCall(address,bytes)",
-   "args": ["0xa235fDC4A0Fd2F1908CE912b01a292dF6DF803a6", "0x00"],
-   "reverts": true,
-   "says": "the sole UUPS entrypoint reverts UpgradesDisabled (0x0e5daa94) on the implementation itself"
-  },
-  {
-   "id": "proxy-name",
-   "call": "0xb146031f9000159f12c4a992c0d0e49b76c3bc9b",
-   "fn": "name()(string)",
-   "is": "NotAnArtistStrategy",
-   "says": "the proxy is the initialized token"
+   "says": "initialize reverts (InvalidInitialization, 0xf92ee8a9): the implementation's own initializers are disabled for good"
   },
   {
    "id": "proxy-supply",
    "call": "0xb146031f9000159f12c4a992c0d0e49b76c3bc9b",
    "fn": "totalSupply()(uint256)",
    "is": "1000000000000000000000000000",
-   "says": "the proxy's token has a minted non-zero supply: the copy in use is the proxy"
-  },
-  {
-   "id": "eth-balance",
-   "call": "0xcA11bde05977b3631167028862bE2a173976CA11",
-   "fn": "getEthBalance(address)(uint256)",
-   "args": ["0x8bf040fa760b83f7f15a24cc6e23fec4f33d6683"],
-   "is": 0,
-   "says": "the implementation address holds 0 ETH"
-  },
-  {
-   "id": "permit-src",
-   "source": "0x8bf040fa760b83f7f15a24cc6e23fec4f33d6683",
-   "file": "ERC20.sol",
-   "lines": [389, 390],
-   "has": "function permit(",
-   "says": "the signed approval the study flagged is the ERC20 permit in this code"
-  },
-  {
-   "id": "approve-src",
-   "source": "0x8bf040fa760b83f7f15a24cc6e23fec4f33d6683",
-   "file": "ERC20.sol",
-   "line": 186,
-   "has": "function approve(address spender, uint256 amount) public virtual returns (bool)",
-   "says": "the direct unsigned path for the same act exists in the code"
-  },
-  {
-   "id": "precompile-src",
-   "source": "0x8bf040fa760b83f7f15a24cc6e23fec4f33d6683",
-   "file": "ERC20.sol",
-   "line": 448,
-   "has": "staticcall(gas(), 1, 0x00, 0x80, 0x20, 0x20)",
-   "says": "the only recovery-shaped call targets the fixed ecrecover precompile 0x01, a target the scanner can name"
-  },
-  {
-   "id": "upgrade-src",
-   "source": "0x8bf040fa760b83f7f15a24cc6e23fec4f33d6683",
-   "file": "ImmutableNFTStrategy.sol",
-   "line": 16,
-   "has": "revert UpgradesDisabled();",
-   "says": "the override makes the sole upgrade entrypoint revert unconditionally"
+   "says": "the proxy is an initialized, minted token: the copy in use is the proxy, not this address"
   },
   {
    "id": "disable-src",
@@ -228,7 +90,23 @@
    "file": "BaseStrategy.sol",
    "line": 173,
    "has": "_disableInitializers();",
-   "says": "the constructor disables all initializers on the implementation, permanently"
+   "says": "the constructor disabled all initializers on the implementation, permanently"
+  },
+  {
+   "id": "upgrade-src",
+   "source": "0x8bf040fa760b83f7f15a24cc6e23fec4f33d6683",
+   "file": "ImmutableNFTStrategy.sol",
+   "line": 16,
+   "has": "revert UpgradesDisabled();",
+   "says": "the override makes the sole UUPS entrypoint revert unconditionally"
+  },
+  {
+   "id": "precompile-src",
+   "source": "0x8bf040fa760b83f7f15a24cc6e23fec4f33d6683",
+   "file": "ERC20.sol",
+   "line": 448,
+   "has": "staticcall(gas(), 1, 0x00, 0x80, 0x20, 0x20)",
+   "says": "the only recovery-shaped call targets the fixed precompile 0x01: the flagged recovery is the token's own permit"
   }
  ]
 }
