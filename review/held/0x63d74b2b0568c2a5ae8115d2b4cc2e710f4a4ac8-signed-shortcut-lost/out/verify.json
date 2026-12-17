@@ -1,0 +1,9 @@
+{
+ "verdict": "accept",
+ "class": "",
+ "reason": "usPEG is a live ERC-20 with EIP-2612 permit (ecrecover, no ERC-1271) beside direct approve; a holder whose account takes real code loses permit only and keeps approve, an EIP-7702 delegation still works; migration notice PQ-19 INFORMATIONAL.",
+ "notes": [],
+ "claims": "d457137c14de941b03fdff4dbe6901eb06a922ddd82b49702a05fd0a27a5d818",
+ "model": "another model, from --prepare",
+ "at": "2026-12-17T12:20:44Z"
+}

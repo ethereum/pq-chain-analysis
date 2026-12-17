@@ -1,0 +1,86 @@
+[
+ {
+  "id": "permit-fn",
+  "says": "the runtime code has the permit function",
+  "status": "ok",
+  "found": "0xd505accf present"
+ },
+ {
+  "id": "permit-body",
+  "says": "permit is defined here",
+  "status": "ok",
+  "found": "solady/src/tokens/ERC20.sol lines 389-389: function permit("
+ },
+ {
+  "id": "recover",
+  "says": "permit calls the ecrecover precompile with all remaining gas",
+  "status": "ok",
+  "found": "solady/src/tokens/ERC20.sol lines 448-448: let t := staticcall(gas(), 1, 0x00, 0x80, 0x20, 0x20)"
+ },
+ {
+  "id": "match",
+  "says": "the recovered address must equal the holder, else permit reverts",
+  "status": "ok",
+  "found": "solady/src/tokens/ERC20.sol lines 449-456: // If the ecrecover fails, the returndatasize will be 0x00, // `owner` will be checked if it equals the hash at 0x00, //"
+ },
+ {
+  "id": "approve-fn",
+  "says": "the runtime code has a direct approve",
+  "status": "ok",
+  "found": "0x095ea7b3 present"
+ },
+ {
+  "id": "approve-sets",
+  "says": "approve stores an allowance for the caller with no signature",
+  "status": "ok",
+  "found": "solady/src/tokens/ERC20.sol lines 198-203: assembly { // Compute the allowance slot and store the amount. mstore(0x20, spender) mstore(0x0c, _ALLOWANCE_SLOT_SEED) "
+ },
+ {
+  "id": "no-1271",
+  "says": "the runtime code has no final ERC-1271 isValidSignature selector",
+  "status": "ok",
+  "found": "absent in 8,757 bytes"
+ },
+ {
+  "id": "no-1271-legacy",
+  "says": "the runtime code has no legacy ERC-1271 isValidSignature selector",
+  "status": "ok",
+  "found": "absent in 8,757 bytes"
+ },
+ {
+  "id": "supply",
+  "says": "the token has 10,000 usPEG in supply at this address",
+  "status": "ok",
+  "found": "10000000000000000000000"
+ },
+ {
+  "id": "symbol",
+  "says": "the token's symbol is usPEG",
+  "status": "ok",
+  "found": "usPEG"
+ },
+ {
+  "id": "holders",
+  "says": "34 addresses hold usPEG collectibles at the block",
+  "status": "ok",
+  "found": "34"
+ },
+ {
+  "id": "uspegs",
+  "says": "408 collectibles are minted at the block",
+  "status": "ok",
+  "found": "408"
+ },
+ {
+  "id": "pool",
+  "says": "the pool is set, so the token is started",
+  "status": "ok",
+  "found": "0x000000000004444c5dc75cb358380d2e3de08a90"
+ },
+ {
+  "id": "owner-setters",
+  "says": "the owner functions in this contract only set the hook and providers",
+  "status": "ok",
+  "found": "src/contracts/token/UspegToken.sol lines 139-149: function setHook(address newHook) external onlyOwner { hook = newHook; } function setImageParamsProvider(address provide"
+ }
+]

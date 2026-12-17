@@ -1,0 +1,166 @@
+{
+ "cold_read": {
+  "what_is_wrong": "The usPEG token's EIP-2612 permit recovers the signer with ecrecover and requires it to equal the holder argument; under EIP-8151 a holder whose account has real code loses permit, while a 7702 delegation still recovers and approve(msg.sender, spender) remains.",
+  "how_bad": "INFORMATIONAL migration notice: a holder loses only the signed shortcut, and only by moving its own account to real code; a direct approve call stays open, so nothing is locked or lost.",
+  "whose_money": "The holders' own tokens and approvals; this token contract holds $0 in ETH and priced tokens, and the permit path risks no funds.",
+  "what_can_the_team_do": "Tell holders that permit stops once their account takes real code and that a direct approve call keeps working."
+ },
+ "parts": [
+  {
+   "part": "what-1",
+   "holds": true,
+   "why": "solady ERC20.sol lines 389-468 define permit: it recovers the signer with ecrecover and stores allowance[owner][spender] when the result equals owner; lines 186-209 define approve, which stores allowance[caller()][spender] with no signature; both selectors are in the 8,757-byte runtime code, and at block 26,438,999 a valid permit call succeeds and an approve call returns true.",
+   "checks": ["permit-selector", "permit-ecrecover", "permit-match", "permit-valid", "approve-selector", "approve-sets", "approve-call"]
+  },
+  {
+   "part": "what-2",
+   "holds": true,
+   "why": "ERC20.sol lines 448-456 compare the ecrecover output with owner and revert InvalidPermit when they differ; under the EIP-8151 change ecrecover returns empty output once the recovered address (the holder) has real code, while a 7702 delegation indicator still recovers; the runtime code has neither ERC-1271 selector, so no other path asks the holder's account.",
+   "checks": ["permit-ecrecover", "permit-match", "no-1271", "no-1271-legacy"]
+  },
+  {
+   "part": "what-3",
+   "holds": true,
+   "why": "totalSupply() at the block is 10000000000000000000000 raw units with decimals() 18, which is 10,000 usPEG; symbol() is usPEG; pool() is set to 0x000000000004444c5dc75cb358380d2e3de08a90, holdersCount() is 34 and uspegsTotalCount() is 408, so the token is in use.",
+   "checks": ["supply", "symbol", "pool", "holders", "uspegs"]
+  },
+  {
+   "part": "evidence-1",
+   "holds": true,
+   "why": "ERC20.sol line 448 staticcalls precompile 1 and lines 449-456 revert InvalidPermit unless the recovered address equals owner; no ERC-1271 selector is in the code, the only staticcall in the source is to precompile 1 (no call to the owner), and a permit call with a valid signature for a different owner reverts 0xddafbaef.",
+   "checks": ["permit-ecrecover", "permit-match", "no-1271", "no-1271-legacy", "permit-wrong-owner"]
+  },
+  {
+   "part": "evidence-2",
+   "holds": true,
+   "why": "ERC20.sol lines 186-209: approve stores allowance[caller()][spender] = amount with no signature check; selector 0x095ea7b3 is in the runtime code and an approve call returns true at the block.",
+   "checks": ["approve-selector", "approve-sets", "approve-call"]
+  },
+  {
+   "part": "evidence-3",
+   "holds": true,
+   "why": "totalSupply() is 10,000 usPEG (1e22 raw, 18 decimals) at block 26,438,999, and the token is in use: pool() is set, holdersCount() is 34 and uspegsTotalCount() is 408.",
+   "checks": ["supply", "symbol", "pool", "holders", "uspegs"]
+  },
+  {
+   "part": "title",
+   "holds": true,
+   "why": "55 characters, names the issue for holders and carries no amount, address or pattern code; permit reverts for a holder whose account has real code (ERC20.sol lines 448-456).",
+   "checks": ["permit-ecrecover", "permit-match"]
+  },
+  {
+   "part": "justification",
+   "holds": true,
+   "why": "109 characters; the only lost path is the permit signature and approve(msg.sender, spender) remains open with no signature (ERC20.sol lines 186-209), so nothing is locked or lost by migrating.",
+   "checks": ["permit-selector", "permit-match", "approve-selector", "approve-call"]
+  },
+  {
+   "part": "severity",
+   "holds": true,
+   "why": "PQ-19 is a migration-notice category, always INFORMATIONAL; the only recovery site forwards all gas (staticcall(gas(), 1, ...), ERC20.sol line 448) so nothing fails with nobody migrating, and a holder loses only the signed shortcut by taking real code.",
+   "checks": ["permit-ecrecover", "permit-valid"]
+  },
+  {
+   "part": "pattern",
+   "holds": true,
+   "why": "Choosing between patterns step 3: a key holder loses only the signed path by taking real code, and the same act is open by direct approve beside permit, which is PQ-19.",
+   "checks": ["permit-selector", "approve-selector", "permit-match"]
+  },
+  {
+   "part": "action",
+   "holds": true,
+   "why": "103 characters, starts with a verb; permit reverts for a holder whose account has real code and approve(msg.sender, spender) still succeeds without a signature, so telling holders is the team's step.",
+   "checks": ["permit-match", "approve-selector", "approve-call"]
+  }
+ ],
+ "attempts": {
+  "erc1271": {
+   "result": "tried-holds",
+   "note": "No ERC-1271 path: neither 0x1626ba7e nor 0x20c13b0b is in the 8,757-byte runtime code, and the only staticcall in the verified source is to precompile 1 at solady/src/tokens/ERC20.sol line 448; permit compares the ecrecover output with owner and never calls the holder's account.",
+   "checks": ["no-1271", "no-1271-legacy", "permit-ecrecover", "permit-match"]
+  },
+  "unused-implementation": {
+   "result": "does-not-apply",
+   "note": "The address is the token itself, not an implementation behind a proxy: 8,757 bytes of contract code run at it, its own state is live (pool set, 34 holders, 408 collectibles, 10,000 usPEG supply), and no proxy points at it.",
+   "checks": ["code-contract", "pool", "holders"]
+  },
+  "key-state": {
+   "result": "tried-holds",
+   "note": "The card speaks of each holder's own key, and permit compares the recovered address with the owner argument named in the call (ERC20.sol line 454); a valid permit call for an EOA owner with empty code succeeds at the block, and 32 of 34 holders have empty code while 2 have EIP-7702 delegation code, so no holder is a contract with real code.",
+   "checks": ["permit-match", "permit-valid", "holders"]
+  },
+  "setter": {
+   "result": "does-not-apply",
+   "note": "The card names no setter to replace a key, upgrade or exit; the only owner-only functions in UspegToken.sol lines 139-149 set the hook, image params provider and random seed provider and do not touch permit or allowance.",
+   "checks": ["owner-setters"]
+  },
+  "path-closed": {
+   "result": "tried-holds",
+   "note": "Permit is live at the block: selector 0xd505accf is in the runtime code, a valid EIP-2612 permit call for an EOA owner (empty code, nonce 0) succeeds and returns 0x, and no function pauses or disables permit; the owner-only setters only set the hook and providers.",
+   "checks": ["permit-selector", "permit-valid", "owner-setters"]
+  },
+  "direct-path": {
+   "result": "tried-holds",
+   "note": "The direct approve call the card names exists and works: selector 0x095ea7b3 is in the runtime code, ERC20.sol lines 186-209 write allowance[caller()][spender] without a signature, and an approve call returns true at the block.",
+   "checks": ["approve-selector", "approve-sets", "approve-call"]
+  },
+  "rechecked-later": {
+   "result": "does-not-apply",
+   "note": "A permit is checked in the same call that sets the allowance (ERC20.sol lines 448-463); patterns.md excludes a permit from PQ-15, and nothing in this contract holds a signature for a later on-chain check.",
+   "checks": ["permit-ecrecover"]
+  },
+  "taken-back": {
+   "result": "does-not-apply",
+   "note": "This is a migration notice, not a PQ-15 rated finding: no other party relies on a signature before the permit call, so there is nothing to take back.",
+   "checks": []
+  },
+  "wrong-code": {
+   "result": "tried-holds",
+   "note": "The code at the address is 8,757 bytes of contract code with the permit and approve selectors, symbol and name usPEG, supply 10,000 usPEG and pool set; the cited solady ERC20.sol and UspegToken.sol lines are in the verified source for this address.",
+   "checks": ["code-contract", "permit-selector", "approve-selector", "symbol", "supply", "permit-ecrecover"]
+  },
+  "value-whose": {
+   "result": "tried-holds",
+   "note": "The card states $0 for this address only: Multicall3 getEthBalance is 0, the token's own balanceOf is 0, and balanceOf at the block is 0 for all 54 tokens in tools/tokens.json; the card states no whose because value is 0.",
+   "checks": ["eth-zero", "self-balance"]
+  },
+  "children": {
+   "result": "tried-holds",
+   "note": "The code that matters is here: the permit and approve selectors are in this contract's 8,757-byte runtime code, and the only external call in the verified source is the staticcall to precompile 1 at ERC20.sol line 448; no child contract is deployed.",
+   "checks": ["permit-selector", "approve-selector", "permit-ecrecover"]
+  },
+  "gas": {
+   "result": "does-not-apply",
+   "note": "This is not a gas finding; the only recovery site is staticcall(gas(), 1, 0x00, 0x80, 0x20, 0x20) at ERC20.sol line 448, which forwards all remaining gas and fixes no amount.",
+   "checks": ["permit-ecrecover"]
+  },
+  "breaks-by-itself": {
+   "result": "tried-holds",
+   "note": "The only ecrecover site forwards all remaining gas (ERC20.sol line 448) with no fixed or capped amount, the dossier's scan has no replay or trace of a real transaction here, and a valid permit call succeeds at the block, so nothing fails on activation with nobody migrating.",
+   "checks": ["permit-ecrecover", "permit-valid"]
+  }
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {"id": "code-contract", "code": "0x63d74b2b0568c2a5ae8115d2b4cc2e710f4a4ac8", "is": "contract", "bytes": 8757, "says": "8,757 bytes of contract code run at the address (not a delegation)"},
+  {"id": "permit-selector", "selector": "0x63d74b2b0568c2a5ae8115d2b4cc2e710f4a4ac8", "fn": "permit(address,address,uint256,uint256,uint8,bytes32,bytes32)", "says": "the runtime code has the EIP-2612 permit function"},
+  {"id": "approve-selector", "selector": "0x63d74b2b0568c2a5ae8115d2b4cc2e710f4a4ac8", "fn": "approve(address,uint256)", "says": "the runtime code has the direct approve function"},
+  {"id": "no-1271", "bytecode": "0x63d74b2b0568c2a5ae8115d2b4cc2e710f4a4ac8", "has": "1626ba7e", "absent": true, "says": "the runtime code has no ERC-1271 isValidSignature selector"},
+  {"id": "no-1271-legacy", "bytecode": "0x63d74b2b0568c2a5ae8115d2b4cc2e710f4a4ac8", "has": "20c13b0b", "absent": true, "says": "the runtime code has no legacy ERC-1271 isValidSignature selector"},
+  {"id": "permit-ecrecover", "source": "0x63d74b2b0568c2a5ae8115d2b4cc2e710f4a4ac8", "file": "solady/src/tokens/ERC20.sol", "line": 448, "has": "let t := staticcall(gas(), 1, 0x00, 0x80, 0x20, 0x20)", "says": "permit calls the ecrecover precompile with all remaining gas"},
+  {"id": "permit-match", "source": "0x63d74b2b0568c2a5ae8115d2b4cc2e710f4a4ac8", "file": "solady/src/tokens/ERC20.sol", "lines": [449, 456], "has": "if iszero(eq(mload(returndatasize()), owner))", "says": "the recovered address must equal the holder (owner) or permit reverts InvalidPermit"},
+  {"id": "approve-sets", "source": "0x63d74b2b0568c2a5ae8115d2b4cc2e710f4a4ac8", "file": "solady/src/tokens/ERC20.sol", "lines": [198, 203], "has": "mstore(0x00, caller()) sstore(keccak256(0x0c, 0x34), amount)", "says": "approve stores an allowance for the caller with no signature"},
+  {"id": "permit-valid", "call": "0x63d74b2b0568c2a5ae8115d2b4cc2e710f4a4ac8", "data": "0xd505accf000000000000000000000000ccbc4c320b209fda44dccf2a4c0aef9a2f82ffcc000000000000000000000000000000000000000000000000000000000000beef00000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000077359400000000000000000000000000000000000000000000000000000000000000001bda8c7ea856cccc3b212a295c58d6020b459d055f97474e8d2b1a6ff218dc02b45451bcbc8b8c1caf44c613373de9ebef9762f9bd2fa64ab1348a296ff8f8f0a8", "from": "0x000000000000000000000000000000000000dEaD", "is": "0x", "says": "a valid EIP-2612 permit call for an EOA owner (empty code, nonce 0) succeeds at the block"},
+  {"id": "permit-wrong-owner", "call": "0x63d74b2b0568c2a5ae8115d2b4cc2e710f4a4ac8", "data": "0xd505accf000000000000000000000000000000000000000000000000000000000000beef000000000000000000000000000000000000000000000000000000000000beef00000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000077359400000000000000000000000000000000000000000000000000000000000000001bda8c7ea856cccc3b212a295c58d6020b459d055f97474e8d2b1a6ff218dc02b45451bcbc8b8c1caf44c613373de9ebef9762f9bd2fa64ab1348a296ff8f8f0a8", "from": "0x000000000000000000000000000000000000dEaD", "reverts_with": "0xddafbaef", "says": "permit with a signature whose recovered address is not the owner reverts InvalidPermit"},
+  {"id": "approve-call", "call": "0x63d74b2b0568c2a5ae8115d2b4cc2e710f4a4ac8", "fn": "approve(address,uint256)(bool)", "args": ["0x000000000000000000000000000000000000bEEF", 1], "from": "0xcCBC4c320B209FdA44dCcf2a4C0aEf9A2F82FfCc", "is": true, "says": "a direct approve call from an account returns true without a signature"},
+  {"id": "supply", "call": "0x63d74b2b0568c2a5ae8115d2b4cc2e710f4a4ac8", "fn": "totalSupply()(uint256)", "is": 10000000000000000000000, "says": "totalSupply at the block is 10,000 usPEG (1e22 raw units)"},
+  {"id": "symbol", "call": "0x63d74b2b0568c2a5ae8115d2b4cc2e710f4a4ac8", "fn": "symbol()(string)", "is": "usPEG", "says": "the token symbol is usPEG"},
+  {"id": "pool", "call": "0x63d74b2b0568c2a5ae8115d2b4cc2e710f4a4ac8", "fn": "pool()(address)", "is": "0x000000000004444c5dc75cb358380d2e3de08a90", "says": "the pool is set to the Uniswap V4 PoolManager, so the token is started"},
+  {"id": "holders", "call": "0x63d74b2b0568c2a5ae8115d2b4cc2e710f4a4ac8", "fn": "holdersCount()(uint256)", "is": 34, "says": "34 addresses hold usPEG collectibles at the block"},
+  {"id": "uspegs", "call": "0x63d74b2b0568c2a5ae8115d2b4cc2e710f4a4ac8", "fn": "uspegsTotalCount()(uint256)", "is": 408, "says": "408 usPEG collectibles are minted at the block"},
+  {"id": "eth-zero", "call": "0xcA11bde05977b3631167028862bE2a173976CA11", "fn": "getEthBalance(address)(uint256)", "args": ["0x63d74b2b0568c2a5ae8115d2b4cc2e710f4a4ac8"], "is": 0, "says": "the address holds 0 ETH at the block"},
+  {"id": "self-balance", "call": "0x63d74b2b0568c2a5ae8115d2b4cc2e710f4a4ac8", "fn": "balanceOf(address)(uint256)", "args": ["0x63d74b2b0568c2a5ae8115d2b4cc2e710f4a4ac8"], "is": 0, "says": "the token contract holds none of its own usPEG"},
+  {"id": "owner-setters", "source": "0x63d74b2b0568c2a5ae8115d2b4cc2e710f4a4ac8", "file": "src/contracts/token/UspegToken.sol", "lines": [139, 149], "has": "function setHook(address newHook) external onlyOwner", "says": "the owner-only functions only set the hook and the providers"}
+ ]
+}
