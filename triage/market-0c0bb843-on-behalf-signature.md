@@ -1,122 +1,131 @@
 ---
 id: market-0c0bb843-on-behalf-signature
 format: 2
-title: 'A forged user signature withdraws a borrower''s collateral from this market'
+title: A forged user signature withdraws a borrower's collateral from this market
 status: candidate
-severity: MEDIUM
-justification: 'Signed withdrawals and borrows trust ecrecover alone; the market is fixed, but governance can open a replacement.'
+severity: HIGH
+justification: Borrowers' collateral stays forgeable after they migrate, and nobody can change the signed check
+  or move the escrows.
 category: quantum-exposure
 pattern: PQ-1
-study:
+study: null
 as_of: 2026-12-16
 block: 26640000
 contract:
-  address: "0x0c0bb843fabda441edefb93331cfff8ec92bd168"
-  name: "Market"
-  project:
-  label:
+  address: '0x0c0bb843fabda441edefb93331cfff8ec92bd168'
+  name: Market
+  project: null
+  label: null
   code: verified
   code_url: https://etherscan.io/address/0x0c0bb843fabda441edefb93331cfff8ec92bd168#code
-  proxy_of:
+  proxy_of: null
   copies: 1
-  family:
-  upgradeable: "no"
-  admin:
+  family: null
+  upgradeable: 'no'
+  admin: null
 value:
-  usd: 0
-  whose:
-  basis: held
+  usd: 11925
+  whose: users
+  basis: escrow
 activity:
-  txs_90d:
-  last:
+  txs_90d: null
+  last: null
 impact: funds-loss
-action: 'Deploy markets whose signed withdraw and borrow take ERC-1271 or a post-quantum scheme, and move borrowers to them.'
+action: Deploy markets whose signed withdraw and borrow take ERC-1271 or a post-quantum scheme, and move borrowers
+  to them.
 evidence_level: source
 checks:
 - id: code
   code: '0x0c0bb843fabda441edefb93331cfff8ec92bd168'
-  is: 'contract'
+  is: contract
   bytes: 12841
-  says: 'the market is a contract of 12,841 bytes at the block'
+  says: the market is a contract of 12,841 bytes at the block
   for:
   - notes
 - id: withdraw-fn
   source: '0x0c0bb843fabda441edefb93331cfff8ec92bd168'
-  file: 'src/Market.sol'
+  file: src/Market.sol
   line: 504
-  has: 'function withdrawOnBehalf(address from, uint amount, uint deadline, uint8 v, bytes32 r, bytes32 s) public {'
-  says: 'withdrawOnBehalf takes a user, an amount and an ECDSA signature'
+  has: function withdrawOnBehalf(address from, uint amount, uint deadline, uint8 v, bytes32 r, bytes32 s) public
+    {
+  says: withdrawOnBehalf takes a user, an amount and an ECDSA signature
   for:
   - what
   - evidence-1
 - id: withdraw-recover
   source: '0x0c0bb843fabda441edefb93331cfff8ec92bd168'
-  file: 'src/Market.sol'
+  file: src/Market.sol
   line: 507
-  has: 'address recoveredAddress = ecrecover('
-  says: 'withdrawOnBehalf recovers the signer with ecrecover'
+  has: address recoveredAddress = ecrecover(
+  says: withdrawOnBehalf recovers the signer with ecrecover
   for:
   - what
   - evidence-1
   - justification
 - id: withdraw-from
   source: '0x0c0bb843fabda441edefb93331cfff8ec92bd168'
-  file: 'src/Market.sol'
-  lines: [530, 531]
-  has: 'require(recoveredAddress != address(0) && recoveredAddress == from, "INVALID_SIGNER"); withdrawInternal(from, msg.sender, amount);'
-  says: 'the recovered signer must be the named user, and the withdrawal goes to the caller'
+  file: src/Market.sol
+  lines:
+  - 530
+  - 531
+  has: require(recoveredAddress != address(0) && recoveredAddress == from, "INVALID_SIGNER"); withdrawInternal(from,
+    msg.sender, amount);
+  says: the recovered signer must be the named user, and the withdrawal goes to the caller
   for:
   - what
   - evidence-1
   - justification
 - id: pay-caller
   source: '0x0c0bb843fabda441edefb93331cfff8ec92bd168'
-  file: 'src/Market.sol'
+  file: src/Market.sol
   line: 473
-  has: 'escrow.pay(to, amount);'
-  says: 'withdrawInternal pays from the user''s escrow to the given recipient'
+  has: escrow.pay(to, amount);
+  says: withdrawInternal pays from the user's escrow to the given recipient
   for:
   - what
   - evidence-1
 - id: borrow-fn
   source: '0x0c0bb843fabda441edefb93331cfff8ec92bd168'
-  file: 'src/Market.sol'
-  lines: [456, 457]
-  has: 'require(recoveredAddress != address(0) && recoveredAddress == from, "INVALID_SIGNER"); borrowInternal(from, msg.sender, amount);'
-  says: 'borrowOnBehalf accepts the named user''s ECDSA signature and borrows for that user to the caller'
+  file: src/Market.sol
+  lines:
+  - 456
+  - 457
+  has: require(recoveredAddress != address(0) && recoveredAddress == from, "INVALID_SIGNER"); borrowInternal(from,
+    msg.sender, amount);
+  says: borrowOnBehalf accepts the named user's ECDSA signature and borrows for that user to the caller
   for:
   - what
   - evidence-2
   - justification
 - id: borrow-recover
   source: '0x0c0bb843fabda441edefb93331cfff8ec92bd168'
-  file: 'src/Market.sol'
+  file: src/Market.sol
   line: 433
-  has: 'address recoveredAddress = ecrecover('
-  says: 'borrowOnBehalf recovers the signer with ecrecover'
+  has: address recoveredAddress = ecrecover(
+  says: borrowOnBehalf recovers the signer with ecrecover
   for:
   - what
   - evidence-2
 - id: dola-to-caller
   source: '0x0c0bb843fabda441edefb93331cfff8ec92bd168'
-  file: 'src/Market.sol'
+  file: src/Market.sol
   line: 407
-  has: 'dola.transfer(to, amount);'
-  says: 'borrowInternal sends the market''s DOLA to the recipient'
+  has: dola.transfer(to, amount);
+  says: borrowInternal sends the market's DOLA to the recipient
   for:
   - what
   - evidence-2
 - id: no-1271
   bytecode: '0x0c0bb843fabda441edefb93331cfff8ec92bd168'
-  has: '1626ba7e'
+  has: 1626ba7e
   absent: true
-  says: 'the code holds no ERC-1271 isValidSignature selector'
+  says: the code holds no ERC-1271 isValidSignature selector
   for:
   - what
   - justification
 - id: test-withdraw
   call: '0x0c0bb843fabda441edefb93331cfff8ec92bd168'
-  fn: 'withdrawOnBehalf(address,uint256,uint256,uint8,bytes32,bytes32)()'
+  fn: withdrawOnBehalf(address,uint256,uint256,uint8,bytes32,bytes32)()
   args:
   - '0xea554efdb78936574cdd95c8debe8e9189aae9b8'
   - '0'
@@ -125,21 +134,21 @@ checks:
   - '0x5af9a29797b2c411fa450a1ca1240b4b07304fc49376926cf2a2c1366b362258'
   - '0x7bb9ac1b319e930c9aa9d81e690e3121445ad5a1c328aa2afa0ce1e581af099b'
   from: '0x00000000000000000000000000000000000c0ffe'
-  is: '0x'
+  is: 0x
   override:
     '0xaed7e06d812261f930c8b4268d06f357f905dad9':
       code: '0x60206000f3'
     '0x0c0bb843fabda441edefb93331cfff8ec92bd168':
       stateDiff:
         '0x0bca5d230f8945479c84419922812369db8713be90b5a416793aab0b87237f13': '0x000000000000000000000000aed7e06d812261f930c8b4268d06f357f905dad9'
-  says: 'a withdrawal signed by a test key for its own address goes through, with a stub escrow for that address'
+  says: a withdrawal signed by a test key for its own address goes through, with a stub escrow for that address
   for:
   - what
   - evidence-3
   - notes
 - id: test-withdraw-wrong
   call: '0x0c0bb843fabda441edefb93331cfff8ec92bd168'
-  fn: 'withdrawOnBehalf(address,uint256,uint256,uint8,bytes32,bytes32)()'
+  fn: withdrawOnBehalf(address,uint256,uint256,uint8,bytes32,bytes32)()
   args:
   - '0x00000000000000000000000000000000000c0ffe'
   - '0'
@@ -148,20 +157,20 @@ checks:
   - '0x5af9a29797b2c411fa450a1ca1240b4b07304fc49376926cf2a2c1366b362258'
   - '0x7bb9ac1b319e930c9aa9d81e690e3121445ad5a1c328aa2afa0ce1e581af099b'
   from: '0x00000000000000000000000000000000000c0ffe'
-  reverts_with: 'INVALID_SIGNER'
+  reverts_with: INVALID_SIGNER
   override:
     '0xaed7e06d812261f930c8b4268d06f357f905dad9':
       code: '0x60206000f3'
     '0x0c0bb843fabda441edefb93331cfff8ec92bd168':
       stateDiff:
         '0x0bca5d230f8945479c84419922812369db8713be90b5a416793aab0b87237f13': '0x000000000000000000000000aed7e06d812261f930c8b4268d06f357f905dad9'
-  says: 'the same signature offered for another user is refused'
+  says: the same signature offered for another user is refused
   for:
   - what
   - notes
 - id: test-borrow
   call: '0x0c0bb843fabda441edefb93331cfff8ec92bd168'
-  fn: 'borrowOnBehalf(address,uint256,uint256,uint8,bytes32,bytes32)()'
+  fn: borrowOnBehalf(address,uint256,uint256,uint8,bytes32,bytes32)()
   args:
   - '0xea554efdb78936574cdd95c8debe8e9189aae9b8'
   - '0'
@@ -170,21 +179,21 @@ checks:
   - '0xb0d0d432e8cbb6cb0740cd58eac55cae8926a08e87c74e9ec7ea65e74043e421'
   - '0x75cd08a5ce5b4b15896a15d3d96ec87dba16cdb9f1e57bf877203c1a298a8101'
   from: '0x00000000000000000000000000000000000c0ffe'
-  reverts_with: 'Borrowing is paused'
+  reverts_with: Borrowing is paused
   override:
     '0xaed7e06d812261f930c8b4268d06f357f905dad9':
       code: '0x60206000f3'
     '0x0c0bb843fabda441edefb93331cfff8ec92bd168':
       stateDiff:
         '0x0bca5d230f8945479c84419922812369db8713be90b5a416793aab0b87237f13': '0x000000000000000000000000aed7e06d812261f930c8b4268d06f357f905dad9'
-  says: 'a borrow signed by the test key passes the signature and stops at the pause'
+  says: a borrow signed by the test key passes the signature and stops at the pause
   for:
   - evidence-2
   - evidence-3
   - notes
 - id: test-borrow-wrong
   call: '0x0c0bb843fabda441edefb93331cfff8ec92bd168'
-  fn: 'borrowOnBehalf(address,uint256,uint256,uint8,bytes32,bytes32)()'
+  fn: borrowOnBehalf(address,uint256,uint256,uint8,bytes32,bytes32)()
   args:
   - '0x00000000000000000000000000000000000c0ffe'
   - '0'
@@ -193,28 +202,31 @@ checks:
   - '0xb0d0d432e8cbb6cb0740cd58eac55cae8926a08e87c74e9ec7ea65e74043e421'
   - '0x75cd08a5ce5b4b15896a15d3d96ec87dba16cdb9f1e57bf877203c1a298a8101'
   from: '0x00000000000000000000000000000000000c0ffe'
-  reverts_with: 'INVALID_SIGNER'
+  reverts_with: INVALID_SIGNER
   override:
     '0xaed7e06d812261f930c8b4268d06f357f905dad9':
       code: '0x60206000f3'
     '0x0c0bb843fabda441edefb93331cfff8ec92bd168':
       stateDiff:
         '0x0bca5d230f8945479c84419922812369db8713be90b5a416793aab0b87237f13': '0x000000000000000000000000aed7e06d812261f930c8b4268d06f357f905dad9'
-  says: 'the same borrow signature offered for another user is refused'
+  says: the same borrow signature offered for another user is refused
   for:
   - what
   - notes
 - id: withdraw-max
   source: '0x0c0bb843fabda441edefb93331cfff8ec92bd168'
-  file: 'src/Market.sol'
-  lines: [571, 572]
-  has: 'require(recoveredAddress != address(0) && recoveredAddress == from, "INVALID_SIGNER"); withdrawInternal(from, msg.sender, getWithdrawalLimitInternal(from));'
-  says: 'withdrawMaxOnBehalf withdraws the named user''s whole limit to the caller on the same check'
+  file: src/Market.sol
+  lines:
+  - 571
+  - 572
+  has: require(recoveredAddress != address(0) && recoveredAddress == from, "INVALID_SIGNER"); withdrawInternal(from,
+    msg.sender, getWithdrawalLimitInternal(from));
+  says: withdrawMaxOnBehalf withdraws the named user's whole limit to the caller on the same check
   for:
   - notes
 - id: test-withdraw-max
   call: '0x0c0bb843fabda441edefb93331cfff8ec92bd168'
-  fn: 'withdrawMaxOnBehalf(address,uint256,uint8,bytes32,bytes32)()'
+  fn: withdrawMaxOnBehalf(address,uint256,uint8,bytes32,bytes32)()
   args:
   - '0xea554efdb78936574cdd95c8debe8e9189aae9b8'
   - '1800000000'
@@ -222,153 +234,233 @@ checks:
   - '0x17398e77b8a8eaf70147c48a2d1215ac116c0b5452adbee58095a5700ffa3f15'
   - '0x2b08eb21a7409c071bc38ebd797a1c3f9901710562f141dba40d8bbd82d1b420'
   from: '0x00000000000000000000000000000000000c0ffe'
-  is: '0x'
+  is: 0x
   override:
     '0xaed7e06d812261f930c8b4268d06f357f905dad9':
       code: '0x60206000f3'
     '0x0c0bb843fabda441edefb93331cfff8ec92bd168':
       stateDiff:
         '0x0bca5d230f8945479c84419922812369db8713be90b5a416793aab0b87237f13': '0x000000000000000000000000aed7e06d812261f930c8b4268d06f357f905dad9'
-  says: 'a full withdrawal signed by the test key goes through with the stub escrow'
+  says: a full withdrawal signed by the test key goes through with the stub escrow
   for:
   - notes
 - id: limit-guard
   source: '0x0c0bb843fabda441edefb93331cfff8ec92bd168'
-  file: 'src/Market.sol'
+  file: src/Market.sol
   line: 470
-  has: 'require(limit >= amount, "Insufficient withdrawal limit");'
-  says: 'a withdrawal is capped by the user''s withdrawal limit'
+  has: require(limit >= amount, "Insufficient withdrawal limit");
+  says: a withdrawal is capped by the user's withdrawal limit
   for:
   - notes
 - id: deficit-guard
   source: '0x0c0bb843fabda441edefb93331cfff8ec92bd168'
-  file: 'src/Market.sol'
+  file: src/Market.sol
   line: 471
-  has: 'require(dbr.deficitOf(from) == 0'
-  says: 'a withdrawal needs the user to have no DBR deficit'
+  has: require(dbr.deficitOf(from) == 0
+  says: a withdrawal needs the user to have no DBR deficit
   for:
   - notes
 - id: pause-guard
   source: '0x0c0bb843fabda441edefb93331cfff8ec92bd168'
-  file: 'src/Market.sol'
+  file: src/Market.sol
   line: 398
-  has: 'require(!borrowPaused, "Borrowing is paused");'
-  says: 'borrowing stops while borrowPaused is set'
+  has: require(!borrowPaused, "Borrowing is paused");
+  says: borrowing stops while borrowPaused is set
   for:
   - notes
 - id: paused
   call: '0x0c0bb843fabda441edefb93331cfff8ec92bd168'
-  fn: 'borrowPaused()(bool)'
+  fn: borrowPaused()(bool)
   is: 'true'
-  says: 'borrowing is paused at the block'
+  says: borrowing is paused at the block
   for:
   - evidence-3
   - notes
 - id: pause-who
   source: '0x0c0bb843fabda441edefb93331cfff8ec92bd168'
-  file: 'src/Market.sol'
+  file: src/Market.sol
   line: 222
-  has: 'require(msg.sender == pauseGuardian || msg.sender == gov'
-  says: 'the pause guardian or governance can pause borrowing'
+  has: require(msg.sender == pauseGuardian || msg.sender == gov
+  says: the pause guardian or governance can pause borrowing
   for:
   - notes
   - action
 - id: unpause-who
   source: '0x0c0bb843fabda441edefb93331cfff8ec92bd168'
-  file: 'src/Market.sol'
+  file: src/Market.sol
   line: 224
-  has: 'require(msg.sender == gov, "Only governance can unpause");'
-  says: 'governance alone unpauses borrowing'
+  has: require(msg.sender == gov, "Only governance can unpause");
+  says: governance alone unpauses borrowing
   for:
   - notes
 - id: gov
   call: '0x0c0bb843fabda441edefb93331cfff8ec92bd168'
-  fn: 'gov()(address)'
+  fn: gov()(address)
   is: '0x926df14a23be491164dcf93f4c468a50ef659d5b'
-  says: 'governance is the timelock'
+  says: governance is the timelock
   for:
   - notes
   - action
   - justification
 - id: timelock-delay
   call: '0x926df14a23be491164dcf93f4c468a50ef659d5b'
-  fn: 'delay()(uint256)'
+  fn: delay()(uint256)
   is: '172800'
-  says: 'the timelock waits two days'
+  says: the timelock waits two days
   for:
   - notes
 - id: guardian
   call: '0x0c0bb843fabda441edefb93331cfff8ec92bd168'
-  fn: 'pauseGuardian()(address)'
+  fn: pauseGuardian()(address)
   is: '0xe3ed95e130ad9e15643f5a5f232a3dae980784cd'
-  says: 'the pause guardian of the market'
+  says: the pause guardian of the market
   for:
   - notes
 - id: controller
   call: '0x0c0bb843fabda441edefb93331cfff8ec92bd168'
-  fn: 'borrowController()(address)'
+  fn: borrowController()(address)
   is: '0x01eca33e20a4c379bd8a5361f896a7dd2bae4ce8'
-  says: 'the borrow controller the market asks'
+  says: the borrow controller the market asks
   for:
   - notes
 - id: dola-held
   call: '0x865377367054516e17014ccded1e7d814edc9ce4'
-  fn: 'balanceOf(address)(uint256)'
+  fn: balanceOf(address)(uint256)
   args:
   - '0x0c0bb843fabda441edefb93331cfff8ec92bd168'
   is: '0'
-  says: 'the DOLA the market holds for borrowers'
+  says: the DOLA the market holds for borrowers
   for:
   - notes
 - id: total-debt
   call: '0x0c0bb843fabda441edefb93331cfff8ec92bd168'
-  fn: 'totalDebt()(uint256)'
+  fn: totalDebt()(uint256)
   is: '0'
-  says: 'the debt booked in the market'
+  says: the debt booked in the market
   for:
   - notes
 - id: collateral
   call: '0x0c0bb843fabda441edefb93331cfff8ec92bd168'
-  fn: 'collateral()(address)'
+  fn: collateral()(address)
   is: '0x583019ff0f430721ada9cfb4fac8f06ca104d0b4'
-  says: 'the collateral token of the market'
+  says: the collateral token of the market
   for:
   - notes
 - id: collateral-symbol
   call: '0x583019ff0f430721ada9cfb4fac8f06ca104d0b4'
-  fn: 'symbol()(string)'
-  is: 'st-yETH'
-  says: 'the collateral token''s symbol'
+  fn: symbol()(string)
+  is: st-yETH
+  says: the collateral token's symbol
   for:
   - notes
 - id: no-upgrade
   selector: '0x0c0bb843fabda441edefb93331cfff8ec92bd168'
-  fn: 'upgradeTo(address)'
+  fn: upgradeTo(address)
   absent: true
-  says: 'the market has no upgrade function, so a fix is a new market'
+  says: the market has no upgrade function, so a fix is a new market
   for:
   - action
   - justification
 - id: no-upgrade-call
   selector: '0x0c0bb843fabda441edefb93331cfff8ec92bd168'
-  fn: 'upgradeToAndCall(address,bytes)'
+  fn: upgradeToAndCall(address,bytes)
   absent: true
-  says: 'nor an upgrade-and-call function'
+  says: nor an upgrade-and-call function
   for:
   - action
   - justification
+- id: deposit-escrow
+  source: '0x0c0bb843fabda441edefb93331cfff8ec92bd168'
+  file: src/Market.sol
+  line: 288
+  has: collateral.transferFrom(msg.sender, address(escrow), amount);
+  says: a deposit goes into the escrow of the user it is made for, so each escrow holds that user's own collateral
+  for:
+  - whose
+  - notes
+- id: value-fn
+  source: '0x0c0bb843fabda441edefb93331cfff8ec92bd168'
+  file: src/Market.sol
+  line: 323
+  has: return collateralBalance * oracle.viewPrice(address(collateral), collateralFactorBps) / 1 ether;
+  says: getCollateralValue prices a user's escrow balance at the market oracle's dollar price
+  for:
+  - notes
+- id: escrow-value
+  call: '0x0000000000000000000000000000000000005e55'
+  data: '0x8406d1710000000000000000000000000c0bb843fabda441edefb93331cfff8ec92bd1680000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000000f0000000000000000000000001361be487cb4bcc54b199c1423666d82f9c6a1c300000000000000000000000036cc7b13029b5dee4034745fb4f24034f3f2ffc60000000000000000000000003c9f71ae57fea4a2e38c9d413705ed1fdcd9e3da00000000000000000000000042b126099beddce8f5ccc06b4b39e8343e8f426000000000000000000000000054991866a907891c9b85478cc1fb0560b17d2b1d0000000000000000000000007c0b689a3003e0dbd2d37ce15e8a2273d91bd7f60000000000000000000000008633e9199e4d7380403fd9d1091a69858c3b021200000000000000000000000087c4dab5067d79ac322a8570f7d31d1cf96c993c000000000000000000000000ae79f0562c2128cc12d0ac068ac288856fe0e1ab000000000000000000000000bc7ebb7dae9b94c604bc3eeec0a5359e4a5678ea000000000000000000000000c95f235896f5a82486ab645596fc29b76e52900c000000000000000000000000c989df5b623fa84e57e99ec9006283510ea8c2ec000000000000000000000000d452d16cebd4242d66a23f2f6f9a784a1a2c42d7000000000000000000000000e37f3343b3f2b784589b677cfd6c9a166aac2a19000000000000000000000000faf96688b8564597265fbff5ca01e5b8fca76d8b'
+  is: '0x0000000000000000000000000000000000000000000002867a815844611d4ea10000000000000000000000000000000000000000000000000000000000000000'
+  override:
+    '0x0000000000000000000000000000000000005e55':
+      code: '0x608060405234801561000f575f80fd5b5060043610610029575f3560e01c80638406d1711461002d575b5f80fd5b61004061003b3660046101ad565b610059565b6040805192835260208301919091520160405180910390f35b5f805f5b83811015610189575f80876001600160a01b03166397904e428888868181106100885761008861022c565b905060200201602081019061009d9190610240565b6040516001600160a01b0390911660248201526044016040516020818303038152906040529060e01b6020820180516001600160e01b0383818316178352505050506040516100ec9190610260565b5f60405180830381855afa9150503d805f8114610124576040519150601f19603f3d011682016040523d82523d5f602084013e610129565b606091505b509150915081801561013c575080516020145b156101665780806020019051810190610155919061028c565b61015f90866102b7565b9450610174565b83610170816102d0565b9450505b50508080610181906102d0565b91505061005d565b50935093915050565b80356001600160a01b03811681146101a8575f80fd5b919050565b5f805f604084860312156101bf575f80fd5b6101c884610192565b9250602084013567ffffffffffffffff808211156101e4575f80fd5b818601915086601f8301126101f7575f80fd5b813581811115610205575f80fd5b8760208260051b8501011115610219575f80fd5b6020830194508093505050509250925092565b634e487b7160e01b5f52603260045260245ffd5b5f60208284031215610250575f80fd5b61025982610192565b9392505050565b5f82515f5b8181101561027f5760208186018101518583015201610265565b505f920191825250919050565b5f6020828403121561029c575f80fd5b5051919050565b634e487b7160e01b5f52601160045260245ffd5b808201808211156102ca576102ca6102a3565b92915050565b5f600182016102e1576102e16102a3565b506001019056fea2646970667358221220b57257cfb500123b5debad7a94785f8580a86a33b6b39df22057f96c4bbf0bc364736f6c63430008140033'
+  says: 'an override view contract sums getCollateralValue over the 15 listed borrowers: $11,925, 0 calls failing'
+  for:
+  - whose
+  - notes
+- id: escrow-impl-fixed
+  source: '0x0c0bb843fabda441edefb93331cfff8ec92bd168'
+  file: src/Market.sol
+  line: 37
+  has: address public immutable escrowImplementation;
+  says: the escrow code every borrower's escrow clones is fixed when the market is deployed
+  for:
+  - justification
+  - notes
+- id: escrow-impl
+  call: '0x0c0bb843fabda441edefb93331cfff8ec92bd168'
+  fn: escrowImplementation()(address)
+  is: '0xc06053fcad0a0df7cc32289a135bbea9030c010f'
+  says: the escrow implementation of this market
+  for:
+  - justification
+  - notes
+- id: escrow-no-upgrade
+  selector: '0xc06053fcad0a0df7cc32289a135bbea9030c010f'
+  fn: upgradeTo(address)
+  absent: true
+  says: the escrow implementation has no upgrade function
+  for:
+  - justification
+- id: escrow-no-upgrade-call
+  selector: '0xc06053fcad0a0df7cc32289a135bbea9030c010f'
+  fn: upgradeToAndCall(address,bytes)
+  absent: true
+  says: nor an upgrade-and-call function
+  for:
+  - justification
+- id: timelock-admin
+  call: '0x926df14a23be491164dcf93f4c468a50ef659d5b'
+  fn: admin()(address)
+  is: '0xbeccb6bb0aa4ab551966a7e4b97cec74bb359bf6'
+  says: the timelock acts for the GovernorMills contract
+  for:
+  - notes
+- id: gov-vote-sig
+  source: '0xbeccb6bb0aa4ab551966a7e4b97cec74bb359bf6'
+  file: contracts/token/GovernorMills.sol
+  line: 385
+  has: address signatory = ecrecover(digest, v, r, s);
+  says: the governor counts votes signed with an ECDSA key
+  for:
+  - notes
 sources:
-- who: "parithosh:01a25a43-beea"
+- who: parithosh:01a25a43-beea
   date: 2026-12-17
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a268eb-b31c-7271-9eeb-465fa927f9f1, Claude (Anthropic)"
+  date: 2026-12-17
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: withdrawOnBehalf/borrowOnBehalf accept only ecrecover == from (Market.sol:530,456), no 1271 selector; test signed withdrawal passes; borrowPaused true; market and escrow impl not upgradeable"
+  claims: "2e00775cd89b5d7299ca8cc9f2e90220c0bb1966122433e520dea8faf559533f"
 related: []
 ---
 
 ## What happens
 
-This lending market keeps each borrower's collateral in an escrow. withdrawOnBehalf and borrowOnBehalf act for the user named in the call when ecrecover returns that user, so whoever computes a borrower's key takes the collateral or borrows DOLA against it. Borrowing is paused; withdrawals are not.
+This market keeps each borrower's collateral in its own escrow. withdrawOnBehalf and borrowOnBehalf act for the named user when ecrecover returns that user, with no code check, so whoever computes a borrower's key takes the collateral, even after migration. Borrowing is paused; withdrawals are not.
 
 ## Evidence
 
@@ -385,21 +477,18 @@ withdrawOnBehalf (src/Market.sol, line 504) hashes an EIP-712 message over the c
 ### Checks
 
 - eth_getCode at block 26,640,000: 12,841 bytes
-- EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone
 - not a proxy: no DELEGATECALL opcode and no upgradeTo, upgradeToAndCall or upgrade selector
-- owner() and admin() at block 26,640,000: no answer
-- Sourcify/Blockscout/Routescan for 0x0c0bb843fabda441edefb93331cfff8ec92bd168: verified, name Market
-- value at block 26,640,000: 0.00 ETH + 0 priced tokens = $0
 - Signed calls at the block: a withdrawal signed by a fresh test key for its own address goes through when that address's predicted escrow is given stub code; the same signature for another user reverts with INVALID_SIGNER; a signed borrow passes the signature and reverts with "Borrowing is paused".
 - Live or closed: signed withdrawals are live (no pause guards them); signed borrows are closed while borrowPaused is set, which governance can clear through pauseBorrows(false).
 - Governance is the timelock 0x926df14a23be491164dcf93f4c468a50ef659d5b with a delay of 172,800 seconds; the pause guardian 0xe3ed95e130ad9e15643f5a5f232a3dae980784cd can pause borrowing, governance alone unpauses. The market has no upgrade function.
 - Holdings at the block: the market holds 0 DOLA to lend and books 0 DOLA of debt; borrowers' st-yETH collateral (0x583019ff0f430721ada9cfb4fac8f06ca104d0b4) sits in their escrows, not at this address.
 
-### Questions
-
-- What the borrowers' escrows of this market hold at the block is not read here, so the amount at stake and whose it is are open.
+- Escrows: the 15 borrowers of this market's CreateEscrow events in an explorer's log index (a lead) hold at least $11,925 of their own collateral at the oracle's price (escrow-value); a borrower the list misses is not counted.
+- The escrow implementation 0xc060…010f is immutable here and has no upgrade function, so nobody can change the check or move existing escrows.
+- The governor behind the timelock counts ECDSA-signed votes, so the borrow pause rests on pre-quantum keys and is not counted on.
 
 ### History
 
 - 2026-12-17: scaffolded by tools/new_finding.py at block 26640000.
 - 2026-12-17: judgment written for #3208.
+- 2026-12-17: re-rated MEDIUM to HIGH for #3240 (step 2): nobody can change the verification or route existing escrows, and borrowers' own collateral stays forgeable after they migrate. value.basis set to escrow.

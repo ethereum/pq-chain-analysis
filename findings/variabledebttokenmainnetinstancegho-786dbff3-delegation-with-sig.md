@@ -2,7 +2,7 @@
 id: variabledebttokenmainnetinstancegho-786dbff3-delegation-with-sig
 format: 2
 title: 'Aave GHO debt token: a forged delegation signature borrows on a user''s credit'
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: A forged delegation lets an attacker borrow GHO against a user's collateral; Aave governance can upgrade
   the token.
@@ -189,12 +189,36 @@ checks:
   for:
   - action
   - justification
+- id: gho-to-lend
+  call: '0x87870bca3f3fd6335c3f4ce8392d69350b4fa4e2'
+  fn: getVirtualUnderlyingBalance(address)(uint128)
+  args:
+  - '0x40d16fc0246ad3160ccc09b8d0d3a2cd28ae6c2f'
+  is: '55988510495732001979455836'
+  says: the Pool's GHO reserve has about 56.0 million GHO available to lend at the block
+  for:
+  - notes
+- id: gho-in-agho
+  call: '0x40d16fc0246ad3160ccc09b8d0d3a2cd28ae6c2f'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0x00907f9921424583e7ffbfedf84f92b7b2be4977'
+  is: '55988510495732001979455836'
+  says: aGHO holds the same 56.0 million GHO that a borrow is paid out of
+  for:
+  - notes
 sources:
 - who: "parithosh:01a25a43-beea"
   date: 2026-12-17
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a268eb-b31c-7271-9eeb-465fa927f9f1, Claude (Anthropic)"
+  date: 2026-12-17
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: delegationWithSig (DebtTokenBase.sol:72) requires delegator == ECDSA.recover with no ERC-1271 path; a signed delegation is accepted at the block and GHO borrowing is enabled under its cap"
+  claims: "9e41eab83ac1d5abc693e41e3eb733b2f30cecc7bdb499f8995024e5d529a039"
 related:
 - variabledebttokenmainnetinstancegho-786dbff3-signed-shortcut-lost
 ---
@@ -213,20 +237,16 @@ This token records GHO debt on Aave. Its signed delegation lets a borrower allow
 
 ### Mechanism
 
-The proxy runs VariableDebtTokenMainnetInstanceGHO at 0xc4be...1946; the Aave V3 Pool lists it as GHO's variable debt token. delegationWithSig (DebtTokenBase.sol lines 50-75) builds an EIP-712 digest over delegatee, value, nonce and deadline and requires delegator == ECDSA.recover(digest, v, r, s) (line 72). OpenZeppelin's recover calls ecrecover (ECDSA.sol line 148); there is no ERC-1271 path. On success it bumps the nonce and writes _borrowAllowances[delegator][delegatee] (line 92). When the delegatee borrows GHO from the Pool with onBehalfOf set to the delegator, VariableDebtToken.mint spends that allowance (lines 113-119) and mints the debt to the delegator, while the delegatee receives the GHO. Someone who recovers a delegator's secp256k1 key from its public key signs an allowance to itself and borrows GHO up to what the delegator's collateral supports, leaving the delegator with the debt.
+The proxy runs VariableDebtTokenMainnetInstanceGHO at 0xc4be...1946; the Aave V3 Pool lists it as GHO's variable debt token. delegationWithSig (DebtTokenBase.sol lines 50-75) builds an EIP-712 digest over delegatee, value, nonce and deadline and requires delegator == ECDSA.recover(digest, v, r, s) (line 72). OpenZeppelin's recover calls ecrecover (ECDSA.sol line 148); there is no ERC-1271 path. On success it bumps the nonce and writes _borrowAllowances[delegator][delegatee] (line 92). When the delegatee borrows GHO from the Pool with onBehalfOf set to the delegator, VariableDebtToken.mint spends that allowance (lines 113-119) and mints the debt to the delegator, while the delegatee receives the GHO. Someone who recovers a user's secp256k1 key from its public key signs an allowance to itself and borrows GHO up to what that user's collateral supports, leaving the user with the debt. Any account with collateral in the Pool is exposed, whether or not it ever delegated; what is lost is each user's own, nothing pooled.
 
 ### Checks
 
 - Header facts at block 26,640,000. Admin and upgradeability: the proxy's immutable admin is the PoolConfigurator (0x64b7...bb27), which can call upgradeTo; the ACL admin 0x5300...192a, the governance executor, is a pool admin, so an upgrade is a governance action.
-- Live at the block: a delegation signed with a test key is accepted in a read-only call, and GHO is active, not frozen or paused, with borrowing enabled; debt of about 79.3 million GHO leaves room under the 105 million borrow cap. The other guards are the signer's deadline and nonce, and the delegator's collateral and health factor at borrow time.
+- Live at the block: a delegation signed with a test key is accepted in a read-only call, and GHO is active, not frozen or paused, with borrowing enabled; debt of about 79.3 million GHO leaves room under the 105 million borrow cap, and the reserve has about 56.0 million GHO to lend, held by aGHO. The other guards are the signer's deadline and nonce, and the delegator's collateral and health factor at borrow time.
 - Ruled out: an ERC-1271 path: no isValidSignature selector in the implementation, and a delegator with code that answers the ERC-1271 magic value is refused with InvalidSignature.
-- value.usd is 0 because the debt token itself holds nothing; what is at risk is the collateral of each delegator.
-
-### Questions
-
-- Whose value is exposed, and how much: how many accounts have used delegationWithSig or hold collateral that a forged delegation could borrow against.
 
 ### History
 
 - 2026-12-17: scaffolded by tools/new_finding.py at block 26640000.
 - 2026-12-17: judgment written for #3208.
+- 2026-12-17: confirm review for #3240: the GHO the reserve can lend is read (borrow path live); exposure is any user with collateral; the question and the value.usd clause are dropped. MEDIUM kept.
