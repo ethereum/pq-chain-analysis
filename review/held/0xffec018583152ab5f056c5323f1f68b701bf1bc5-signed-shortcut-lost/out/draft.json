@@ -1,0 +1,302 @@
+{
+  "verdict": "finding",
+  "pattern": "PQ-19",
+  "issue": "signed-shortcut-lost",
+  "severity": "INFORMATIONAL",
+  "impact": "liveness",
+  "evidence_level": "source",
+  "title": "MAHAX governor voters whose accounts take real code lose the signed ballot",
+  "justification": {
+    "text": "A voter loses only the signed ballot, and only by moving its account to real code; the direct call still works.",
+    "checks": [
+      "bysig-recover",
+      "bysig-ext",
+      "direct-vote",
+      "ecrecover-raw"
+    ]
+  },
+  "whose": null,
+  "action": {
+    "text": "Tell voters that castVoteBySig stops once their account takes real code; a direct castVote call keeps working.",
+    "checks": [
+      "bysig-selector",
+      "direct-selector"
+    ]
+  },
+  "what": [
+    {
+      "text": "The governor counts a signed ballot for whoever signs it.",
+      "checks": [
+        "bysig-selector",
+        "bysig-recover",
+        "bysig-casts-recovered",
+        "ecrecover-raw"
+      ]
+    },
+    {
+      "text": "A voter whose account takes real code loses the signed ballot; an EIP-7702 delegation keeps working, and the direct call still works.",
+      "checks": [
+        "ecrecover-raw",
+        "ecrecover-zero",
+        "bysig-recover",
+        "no-erc1271",
+        "direct-vote",
+        "direct-selector"
+      ]
+    },
+    {
+      "text": "The registry names another governor, and a proposal passed on this one cannot be queued on its timelock.",
+      "checks": [
+        "registry-names-other",
+        "no-proposer-role",
+        "queue-reverts"
+      ]
+    }
+  ],
+  "evidence": [
+    {
+      "text": "[castVoteBySig](https://etherscan.io/address/0xffec018583152ab5f056c5323f1f68b701bf1bc5#code) recovers the voter with ECDSA over the ballot hash, and casts the vote for that recovered address.",
+      "checks": [
+        "bysig-recover",
+        "bysig-casts-recovered",
+        "ecrecover-raw"
+      ]
+    },
+    {
+      "text": "[castVote](https://etherscan.io/address/0xffec018583152ab5f056c5323f1f68b701bf1bc5#code) takes the voter from the caller, so the direct call needs no signature.",
+      "checks": [
+        "direct-selector",
+        "direct-vote"
+      ]
+    }
+  ],
+  "facts": {
+    "project": {
+      "value": "mahadao",
+      "checks": [
+        "project"
+      ]
+    }
+  },
+  "mechanism": "propose starts a proposal; its ballots are cast either directly (castVote, castVoteWithReason, castVoteWithReasonAndParams take the voter from msg.sender) or by signature (castVoteBySig, castVoteWithReasonAndParamsBySig recover it with ECDSA.recover over the EIP-712 ballot hash of the domain MAHAXGovernor version 1). _castVote requires the proposal active, weighs the recovered address through IVotes(registry.staker()).getPastVotes at the vote's snapshot block, and counts the ballot for that address: whoever signs is the voter. Under EIP-8151 the ecrecover precompile returns nothing for an account holding real code, ECDSA.recover treats address(0) as an invalid signature, and the signed call reverts; an EIP-7702 delegation still recovers, and the direct call from the account itself needs no signature. The deployed code has no ERC-1271 isValidSignature, so a voter with code is never asked through it. A passed proposal reaches the timelock only through queue, which calls timelock.scheduleBatch, a call the timelock gates on its proposer role. At the block the governor holds none: the schedule call from the governor reverts with the AccessControl error, and the role went at the timelock's deployment to 0x67c569f960c1cc0b9a7979a851f5a67018c5a3b0, which holds it no longer. The registry, whose staker weighs the votes, names 0xe7d23c2b3e9148c46cec796f018842ab72d5867f as its governor instead.",
+  "ruled_out": [
+    "an ERC-1271 path that would keep a voter with code working: the isValidSignature(bytes,bytes) selector is absent from the deployed code.",
+    "use of this address: no VoteCast or ProposalCreated event in ten sampled 2,000-block windows across its life, and the dossier carries no use leads; whether any ballot was ever cast here stays open (questions).",
+    "a second use of a signature in the code: only the two ballot functions recover; the timelock control and the settings extensions compare addresses and counters.",
+    "a replay of a real transaction through this contract: the dossier's scan holds none, so none is cited.",
+    "holds: the scaffold read 0.00 ETH and no priced tokens; no holding claim is made beyond that read."
+  ],
+  "questions": [],
+  "checks": [
+    {
+      "id": "bysig-selector",
+      "selector": "0xffec018583152ab5f056c5323f1f68b701bf1bc5",
+      "fn": "castVoteBySig(uint256,uint8,uint8,bytes32,bytes32)",
+      "says": "the deployed code has the signed ballot"
+    },
+    {
+      "id": "bysig-ext-selector",
+      "selector": "0xffec018583152ab5f056c5323f1f68b701bf1bc5",
+      "fn": "castVoteWithReasonAndParamsBySig(uint256,uint8,string,bytes,uint8,bytes32,bytes32)",
+      "says": "the deployed code has the extended signed ballot"
+    },
+    {
+      "id": "direct-selector",
+      "selector": "0xffec018583152ab5f056c5323f1f68b701bf1bc5",
+      "fn": "castVote(uint256,uint8)",
+      "says": "the deployed code has the direct vote"
+    },
+    {
+      "id": "direct-params-selector",
+      "selector": "0xffec018583152ab5f056c5323f1f68b701bf1bc5",
+      "fn": "castVoteWithReasonAndParams(uint256,uint8,string,bytes)",
+      "says": "the deployed code has the direct vote with reason and params"
+    },
+    {
+      "id": "no-erc1271",
+      "selector": "0xffec018583152ab5f056c5323f1f68b701bf1bc5",
+      "fn": "isValidSignature(bytes,bytes)",
+      "absent": true,
+      "says": "the deployed code has no ERC-1271 isValidSignature"
+    },
+    {
+      "id": "bysig-recover",
+      "source": "0xffec018583152ab5f056c5323f1f68b701bf1bc5",
+      "file": "@openzeppelin/contracts/governance/Governor.sol",
+      "lines": [
+        453,
+        458
+      ],
+      "has": "address voter = ECDSA.recover(",
+      "says": "the signed ballot recovers the voter with ECDSA over the ballot hash"
+    },
+    {
+      "id": "bysig-casts-recovered",
+      "source": "0xffec018583152ab5f056c5323f1f68b701bf1bc5",
+      "file": "@openzeppelin/contracts/governance/Governor.sol",
+      "line": 459,
+      "has": "return _castVote(proposalId, voter, support, \"\");",
+      "says": "the vote is cast for the recovered address: whoever signs is the voter"
+    },
+    {
+      "id": "bysig-ext",
+      "source": "0xffec018583152ab5f056c5323f1f68b701bf1bc5",
+      "file": "@openzeppelin/contracts/governance/Governor.sol",
+      "lines": [
+        474,
+        491
+      ],
+      "has": "address voter = ECDSA.recover(",
+      "says": "the extended signed ballot recovers the voter the same way and casts for it"
+    },
+    {
+      "id": "ecrecover-raw",
+      "source": "0xffec018583152ab5f056c5323f1f68b701bf1bc5",
+      "file": "@openzeppelin/contracts/utils/cryptography/ECDSA.sol",
+      "line": 169,
+      "has": "address signer = ecrecover(hash, v, r, s);",
+      "says": "the recovery is the ecrecover precompile called with (v, r, s)"
+    },
+    {
+      "id": "ecrecover-zero",
+      "source": "0xffec018583152ab5f056c5323f1f68b701bf1bc5",
+      "file": "@openzeppelin/contracts/utils/cryptography/ECDSA.sol",
+      "lines": [
+        170,
+        171
+      ],
+      "has": "if (signer == address(0))",
+      "says": "a recovery that returns nothing is treated as an invalid signature and reverts"
+    },
+    {
+      "id": "direct-vote",
+      "source": "0xffec018583152ab5f056c5323f1f68b701bf1bc5",
+      "file": "@openzeppelin/contracts/governance/Governor.sol",
+      "lines": [
+        413,
+        417
+      ],
+      "has": "address voter = _msgSender();",
+      "says": "the direct vote takes the voter from the caller, with no signature"
+    },
+    {
+      "id": "direct-params",
+      "source": "0xffec018583152ab5f056c5323f1f68b701bf1bc5",
+      "file": "@openzeppelin/contracts/governance/Governor.sol",
+      "lines": [
+        433,
+        441
+      ],
+      "has": "address voter = _msgSender();",
+      "says": "the direct vote with reason and params takes the voter from the caller too"
+    },
+    {
+      "id": "registry-names-other",
+      "call": "0x2684861ba9dada685a11c4e9e5aed8630f08afe0",
+      "fn": "governor()(address)",
+      "is": "0xe7D23C2B3E9148c46ceC796F018842ab72D5867F",
+      "says": "the registry the governor reads names another address as its governor"
+    },
+    {
+      "id": "no-proposer-role",
+      "call": "0xd9333e02a4d85611d0f0498b858b2ae3c29de6fb",
+      "fn": "hasRole(bytes32,address)(bool)",
+      "args": [
+        "0xb09aa5aeb3702cfd50b6b62bc4532604938f21248a27a1d5ca736082b6819cc1",
+        "0xffec018583152ab5f056c5323f1f68b701bf1bc5"
+      ],
+      "is": false,
+      "says": "the governor holds no proposer role on its timelock"
+    },
+    {
+      "id": "queue-reverts",
+      "call": "0xd9333e02a4d85611d0f0498b858b2ae3c29de6fb",
+      "fn": "scheduleBatch(address[],uint256[],bytes[],bytes32,bytes32,uint256)",
+      "args": [
+        [
+          "0x608917F8392634428Ec71C6766F3eC3f5cc8f421"
+        ],
+        [
+          0
+        ],
+        [
+          "0x"
+        ],
+        "0x0000000000000000000000000000000000000000000000000000000000000000",
+        "0x0000000000000000000000000000000000000000000000000000000000000001",
+        1036800
+      ],
+      "from": "0xffec018583152ab5f056c5323f1f68b701bf1bc5",
+      "reverts_with": "AccessControl: account 0xffec018583152ab5f056c5323f1f68b701bf1bc5 is missing role 0xb09aa5aeb3702cfd50b6b62bc4532604938f21248a27a1d5ca736082b6819cc1",
+      "says": "a queue call from the governor to its timelock reverts: a passed proposal cannot be scheduled"
+    },
+    {
+      "id": "proposer-at-deploy",
+      "logs": "0xd9333e02a4d85611d0f0498b858b2ae3c29de6fb",
+      "topic": "0x2f8788117e7eff1d82e926ec794901d17c78024a50270940304540a733656f0d",
+      "topics": [
+        "0xb09aa5aeb3702cfd50b6b62bc4532604938f21248a27a1d5ca736082b6819cc1",
+        "0x00000000000000000000000067c569f960c1cc0b9a7979a851f5a67018c5a3b0"
+      ],
+      "from": 15373067,
+      "to": 15373067,
+      "count": 1,
+      "says": "at its deployment the timelock granted its proposer role to 0x67c569f960c1cc0b9a7979a851f5a67018c5a3b0, not to the governor"
+    },
+    {
+      "id": "proposer-gone",
+      "call": "0xd9333e02a4d85611d0f0498b858b2ae3c29de6fb",
+      "fn": "hasRole(bytes32,address)(bool)",
+      "args": [
+        "0xb09aa5aeb3702cfd50b6b62bc4532604938f21248a27a1d5ca736082b6819cc1",
+        "0x67c569f960c1cc0b9a7979a851f5a67018c5a3b0"
+      ],
+      "is": false,
+      "says": "the deployment-time proposer holds the role no longer"
+    },
+    {
+      "id": "weight-staker",
+      "call": "0x2684861ba9dada685a11c4e9e5aed8630f08afe0",
+      "fn": "staker()(address)",
+      "is": "0x608917F8392634428Ec71C6766F3eC3f5cc8f421",
+      "says": "the registry names this staking token as the source of voting weight"
+    },
+    {
+      "id": "weight-votes",
+      "source": "0xffec018583152ab5f056c5323f1f68b701bf1bc5",
+      "file": "contracts/MAHAXGovernor.sol",
+      "line": 54,
+      "has": "IVotes(registry.staker()).getPastVotes(account, blockNumber)",
+      "says": "the vote weight is the staking token's past votes at the vote's snapshot"
+    },
+    {
+      "id": "domain",
+      "call": "0xffec018583152ab5f056c5323f1f68b701bf1bc5",
+      "fn": "name()(string)",
+      "is": "MAHAXGovernor",
+      "says": "the ballots sign over this governor's EIP-712 domain"
+    },
+    {
+      "id": "domain-version",
+      "call": "0xffec018583152ab5f056c5323f1f68b701bf1bc5",
+      "fn": "version()(string)",
+      "is": "1",
+      "says": "the EIP-712 domain version is 1"
+    },
+    {
+      "id": "typehash",
+      "call": "0xffec018583152ab5f056c5323f1f68b701bf1bc5",
+      "fn": "BALLOT_TYPEHASH()(bytes32)",
+      "is": "0x150214d74d59b7d1e90c73fc22ef3d991dd0a76b046543d4d80ab92d2a50328f",
+      "says": "the on-chain ballot type hash"
+    },
+    {
+      "id": "project",
+      "source": "0xffec018583152ab5f056c5323f1f68b701bf1bc5",
+      "file": "contracts/MAHAXGovernor.sol",
+      "line": 12,
+      "has": "security@mahadao.com",
+      "says": "the verified source names mahadao.com as the security contact"
+    }
+  ]
+}

@@ -1,0 +1,68 @@
+[
+ {
+  "id": "matchorders",
+  "says": "matchOrders checks both orders' signatures this way",
+  "status": "ok",
+  "found": "src/contracts/exchange-v2/ExchangeV2Core.sol lines 41-42: validateFull(orderLeft, signatureLeft); validateFull(orderRight, signatureRight);"
+ },
+ {
+  "id": "maker-salt0",
+  "says": "an order without a salt is accepted only from the maker itself, with no signature",
+  "status": "ok",
+  "found": "src/contracts/exchange-v2/OrderValidator.sol lines 25-25: require(_msgSender() == order.maker, \"maker is not tx sender\");"
+ },
+ {
+  "id": "maker-skip",
+  "says": "the signature check runs only when the caller is not the maker: a maker calling itself needs none",
+  "status": "ok",
+  "found": "src/contracts/exchange-v2/OrderValidator.sol lines 29-31: } else { if (_msgSender() != order.maker) { bytes32 hash = LibOrder.hash(order);"
+ },
+ {
+  "id": "recover",
+  "says": "a 65-byte signature is recovered with ECDSA over the order's EIP-712 hash",
+  "status": "ok",
+  "found": "src/contracts/exchange-v2/OrderValidator.sol lines 34-34: signer = _hashTypedDataV4(hash).recover(signature);"
+ },
+ {
+  "id": "ecrecover",
+  "says": "the recovery is Solidity's ecrecover builtin, which forwards all gas",
+  "status": "ok",
+  "found": "src/contracts/exchange-v2/lib/LibSignature.sol lines 84-84: signer = ecrecover(hash, v, r, s);"
+ },
+ {
+  "id": "zero-check",
+  "says": "an empty recovery reverts the whole match; under EIP-8151 an account with real code recovers to nothing",
+  "status": "ok",
+  "found": "src/contracts/exchange-v2/lib/LibSignature.sol lines 87-87: require(signer != address(0), \"ECDSA: invalid signature\");"
+ },
+ {
+  "id": "erc1271",
+  "says": "when the recovery does not match, a contract maker is asked through ERC-1271 and any other maker reverts",
+  "status": "ok",
+  "found": "src/contracts/exchange-v2/OrderValidator.sol lines 36-44: if (signer != order.maker) { if (order.maker.isContract()) { require( IERC1271(order.maker).isValidSignature(_hashTypedD"
+ },
+ {
+  "id": "length",
+  "says": "only a 65-byte signature is ECDSA-recovered; any other length goes to the ERC-1271 branch",
+  "status": "ok",
+  "found": "src/contracts/exchange-v2/OrderValidator.sol lines 32-35: address signer; if (signature.length == 65) { signer = _hashTypedDataV4(hash).recover(signature); }"
+ },
+ {
+  "id": "domain",
+  "says": "signatures are over the contract's 'Exchange' version '2' EIP-712 domain",
+  "status": "ok",
+  "found": "src/contracts/exchange-v2/OrderValidator.sol lines 19-19: __EIP712_init_unchained(\"Exchange\", \"2\");"
+ },
+ {
+  "id": "no-match",
+  "says": "no order was matched through this address in the 2,000 blocks to the pinned block",
+  "status": "ok",
+  "found": "0 logs in blocks 26,437,000 to 26,438,999"
+ },
+ {
+  "id": "no-cancel",
+  "says": "no order was cancelled through this address in the 2,000 blocks to the pinned block",
+  "status": "ok",
+  "found": "0 logs in blocks 26,437,000 to 26,438,999"
+ }
+]
