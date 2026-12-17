@@ -2,7 +2,7 @@
 id: seedbasedmintmechanic-922e9f8c-platform-signer
 format: 2
 title: Highlight's seed mechanic approves crosschain burns with one ECDSA key
-status: candidate
+status: confirmed
 severity: LOW
 justification: A forged executor signature approves burning the caller's own tokens here, paid in full; nothing held is released.
 category: quantum-exposure
@@ -29,7 +29,7 @@ value:
 activity:
   txs_90d:
   last:
-impact:
+impact: liveness
 action: Upgrade the mechanic so crosschain burn approvals are verified with a post-quantum signature scheme.
 evidence_level: source
 checks:
@@ -114,6 +114,50 @@ checks:
   is: "0x0000000000000000000000000000000000000000000000000000000000000000"
   says: that vector has no crosschain price or payment recipient set
   for: [evidence-2, notes]
+- id: vector-2
+  call: "0x1bf979282181f2b7a640d17ab5d2e25125f2de5e"
+  data: "0x0410501815a6cd191610404c0d149688accc6b481cd673b8b00e75ad00511e082f279e1b"
+  is: "0x0000000000000000000000002c7f335460fb9df460ff7ad6cc64cb7dd40648620000000000000000000000000000000000000000000000000000000000000000000000000000000000000000922e9f8cc491facbd403afa143aa53ee9146474c000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+  says: a second vector of this mechanic is registered at MintManager, on another collection
+  for: [notes]
+- id: vector-3
+  call: "0x1bf979282181f2b7a640d17ab5d2e25125f2de5e"
+  data: "0x041050186608408c1eb5727ec0af52329893a0f0ce1036a762df6b10e07dd3283ee80308"
+  is: "0x000000000000000000000000d4621fc799b88605a4a00b0d2a3415aba9eac5dc0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000922e9f8cc491facbd403afa143aa53ee9146474c000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+  says: a third vector of this mechanic is registered at MintManager, on a third collection
+  for: [notes]
+- id: burn-config-2
+  storage: "0x922e9f8cc491facbd403afa143aa53ee9146474c"
+  slot: "0x67187a5ec14d68a4f52f4da943237ab38fd24d2ece78b72ee2a3460bb7f3986a"
+  is: "0x0000000000000000000000000000000000000000000000000000000000000000"
+  says: the second vector has no burn configuration
+  for: [notes]
+- id: burn-config-3
+  storage: "0x922e9f8cc491facbd403afa143aa53ee9146474c"
+  slot: "0x5ffbba5c19be5dd3e602332078a266104c186401c6deea0e4c6d50b2a0c18c09"
+  is: "0x0000000000000000000000000000000000000000000000000000000000000000"
+  says: the third vector has no burn configuration
+  for: [notes]
+- id: no-price-2
+  storage: "0x922e9f8cc491facbd403afa143aa53ee9146474c"
+  slot: "0x535e1a636482c0a867d1b836e018070a6f277df36244e7689cc07f3681655afc"
+  is: "0x0000000000000000000000000000000000000000000000000000000000000000"
+  says: the second vector has no crosschain price or payment recipient
+  for: [notes]
+- id: no-price-3
+  storage: "0x922e9f8cc491facbd403afa143aa53ee9146474c"
+  slot: "0xa227620da03bcb7f54e4dd7932b03279031cb507be53916521328253e082f88e"
+  is: "0x0000000000000000000000000000000000000000000000000000000000000000"
+  says: the third vector has no crosschain price or payment recipient
+  for: [notes]
+- id: destination-redeem
+  ref: "https://github.com/highlightxyz/hl-evm-contracts/blob/1141c57475e37ab1ab1bf05948d070ad2df1736f/contracts/mint/mechanics/GaslessMechanic.sol#L603-L640"
+  says: Highlight's published gasless mechanic recovers a crosschain redemption with ECDSA and requires a platform executor on the chain that mints
+  for: [what, notes]
+- id: destination-addresses
+  ref: "https://github.com/highlightxyz/hl-evm-contracts/blob/1141c57475e37ab1ab1bf05948d070ad2df1736f/protocol-addresses.json#L69"
+  says: Highlight's address list has its gasless mechanic on other chains, which mint from a crosschain burn
+  for: [notes]
 - id: burn-wrong-key
   call: "0x922e9f8cc491facbd403afa143aa53ee9146474c"
   data: "0xd97883b918bcd709e7fc4913ed208e93e3c65f07bcae7ae6a042b8136f65cc7ee5cbb92a00000000000000000000000000000000000000000000000000000000000000aa000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000ffffffffffff0000000000000000000000007e5f4552091a69125d5dfcb7b8c2659029395bdf000000000000000000000000000000000000000000000000000000000000210500000000000000000000000000000000000000000000000000000000000001e000000000000000000000000000000000000000000000000000000000000000c00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000041d375dc0fd7698791345b4961db44fdbfa52041a9e45f13872b0ffc7b6f99cfeb081ec2f6912041bff4095c1b8af43ac62e840fa66f9fece0f3757fbd81ba930a1b00000000000000000000000000000000000000000000000000000000000000"
@@ -199,7 +243,13 @@ sources:
   date: 2026-12-17
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2824c-d277-7730-9dc6-3e689894cfad, DeepSeek"
+  date: 2026-12-17
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: crosschain burn approvals recovered with ECDSA by a platform executor; 3 vectors on 3 collections, one burn configuration and none priced, no CrosschainBurn ever; destination chain re-checks an executor signature there; caller burns own tokens and pays in full, impact liveness; owner Safe threshold 2 can upgrade."
+  claims: "5308827189a81c43cc2fd3e7500e30fd4fa4e3dd5314250383b21eb953357f69"
 related: []
 ---
 
@@ -216,27 +266,23 @@ Highlight's seed mechanic accepts a crosschain burn when a platform executor key
 
 ### Mechanism
 
-burnCrosschain (line 413) requires a non-empty seed, an unexpired approval and burner equal to the sender (line 423), then builds an EIP-712 digest of vector, burn id, sender, gas charge, expiry, destination chain and seed, recovers it with ECDSA and asks MintManager whether the signer is a platform executor (lines 666-667); each burn id is used once. It burns the caller's own 1155 tokens by the seed's tiers (line 705) and requires msg.value to equal the fixed mint fee, the price and the signed gas charge, sent to the owner and the payment recipient (lines 612-621). It then emits CrosschainBurn, which another chain's minting reads. The executor is a key with no code that has signed on chain. Path state: the vector configured for burns on chain has no price set, so the call reverts with InvalidMint even with a valid approval (test key made executor, burn stubbed); with a price set it completes. A vector with no burn configuration reverts. The price setter is createCrosschainBurnRedeemVector, owner only (lines 399-405): the owner can reopen it. Rating LOW: nothing held or minted on this chain moves through the check (step 1). Deprecating the executor at MintManager would also stop Highlight's other signed paths, so the fix is an upgrade by the owner, a Safe with threshold 2.
+burnCrosschain (line 413) requires a non-empty seed, an unexpired approval and burner equal to the sender (line 423), builds an EIP-712 digest of vector, burn id, sender, gas charge, expiry, destination chain and seed, recovers it with ECDSA and asks MintManager whether the signer is a platform executor (lines 666-667); each burn id is used once. It burns the caller's own 1155 tokens by the seed's tiers (line 705) and requires msg.value to equal the mint fee, the price and the signed gas charge, sent to the owner and the payment recipient (lines 612-621). It emits CrosschainBurn; another chain's mint (destination-redeem) needs a platform executor's signature there too, and no CrosschainBurn event is in the explorer's log index. The executor is a key with no code that has signed on chain. Path state: 3 vectors on 3 collections; only the Evidence's has a burn configuration, none has a price (burn-config-2, burn-config-3, no-price, no-price-2, no-price-3), so the call reverts InvalidMint even with a valid approval (test key made executor, burn stubbed) until a price is set, when it completes. createCrosschainBurnRedeemVector, owner only (lines 399-405), can reopen it. Rating LOW: nothing held or minted here moves through the check (step 1); a forged approval only lets its holder burn its own tokens and pay the fee, price and signed gas charge in full (paid-in-full, gas-charge), so impact is liveness. The fix is an upgrade by the owner, a Safe with threshold 2.
 
 ### Checks
 
 - eth_getCode at block 26,640,000: 665 bytes
 - EIP-1967 implementation slot at block 26,640,000: 0xd9892d547d2f6937bbdea5eaaea0c6fcfb133f59
 - EIP-1967 admin slot empty; the implementation has an upgrade function; owner() at block 26,640,000: 0xe637e568e1e12a45528aa4069fe200e4276c8ae5
-- the verified source of 0xd9892d547d2f6937bbdea5eaaea0c6fcfb133f59 can upgrade: _authorizeUpgrade in SeedBasedMintMechanic does not always revert
-- Sourcify/Blockscout/Routescan for 0x922e9f8cc491facbd403afa143aa53ee9146474c: verified, name ERC1967Proxy
-- Sourcify/Blockscout/Routescan for 0xd9892d547d2f6937bbdea5eaaea0c6fcfb133f59: verified, name SeedBasedMintMechanic
+- the verified source can upgrade: _authorizeUpgrade does not always revert
+- Sources: proxy verified as ERC1967Proxy; implementation verified as SeedBasedMintMechanic
 - value at block 26,640,000: 0.00 ETH + 0 priced tokens = $0
-- Storage layout from the verified source: mintManager slot 101, _burnRedeem1155Config slot 106, _pricing slot 108. The burn configuration read is the one set by the transaction linked in the Evidence.
-- State-override calls sign the EIP-712 digest with test key 0x7e5f…5bdf and add it to MintManager's executor index (slot 165 mapping); without that entry the same call reverts with InvalidSignature.
-- Not enumerated: every vector id. Only the vector configured by the linked transaction was read.
+- Storage: mintManager slot 101, _burnRedeem1155Config slot 106, _pricing slot 108; the burn configuration read is the one set by the linked transaction.
+- State-override calls sign with test key 0x7e5f…5bdf and add it to MintManager's executor index (slot 165); without it the call reverts InvalidSignature.
+- Vectors: 3 on 3 collections (vector-2, vector-3, the Evidence's); one burn configuration, no price on any (burn-config-2, burn-config-3, no-price, no-price-2, no-price-3); no CrosschainBurn in the explorer's log index (450 logs).
+- Destination: the published gasless mechanic requires a platform executor's ECDSA signature on the chain that mints (destination-redeem); its address list has it on other chains (destination-addresses).
 
 ### History
 
 - 2026-12-17: scaffolded by tools/new_finding.py at block 26640000.
 - 2026-12-17: judgment written for #3246.
-
-### Questions
-
-- What does the destination chain mint from a CrosschainBurn event, and does it re-check the executor's approval there? A forged approval could matter on that chain; impact stays empty until this is read.
-- Has the owner set a crosschain price for any vector other than the one read? Only that vector was checked.
+- 2026-12-17: confirmed for #3273 (DeepSeek): liveness; 3 vectors, one burn configuration, none priced.

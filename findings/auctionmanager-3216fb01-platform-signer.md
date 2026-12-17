@@ -2,7 +2,7 @@
 id: auctionmanager-3216fb01-platform-signer
 format: 2
 title: Highlight's AuctionManager takes bids on one forgeable platform key's terms
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: A forged platform key bids under the reserve and stretches auctions at will; only an upgrade changes the scheme.
 category: quantum-exposure
@@ -24,7 +24,7 @@ contract:
   admin: "0xe637e568e1e12a45528aa4069fe200e4276c8ae5"
 value:
   usd: 2
-  whose:
+  whose: mixed
   basis: held
 activity:
   txs_90d:
@@ -144,6 +144,27 @@ checks:
   ok: true
   says: the collection's transaction that created the tested auction succeeded
   for: [evidence-3]
+- id: held
+  call: "0xca11bde05977b3631167028862be2a173976ca11"
+  fn: getEthBalance(address)(uint256)
+  args: ["0x3216fb0105f64cc375e2f431d1a6d00a1a955559"]
+  is: 1100000000000000
+  says: AuctionManager holds 0.0011 ETH at the block
+  for: [whose, notes]
+- id: platform-cut
+  source: "0x3623b747558fd041f0ba5452fc360028de4c3797"
+  file: contracts/auction/AuctionManager.sol
+  lines: [343, 355]
+  has: "uint256 platformCut = highestBidderData.amount.mul(_platformCutBPS).div(10000);"
+  says: fulfillAuction pays a winning bid's payment recipient all but the platform's cut, and the platform its cut
+  for: [whose, notes]
+- id: platform-cut-bps
+  source: "0x3623b747558fd041f0ba5452fc360028de4c3797"
+  file: contracts/auction/AuctionManager.sol
+  line: 159
+  has: "_platformCutBPS = 500;"
+  says: the platform's cut is 500 basis points, 5% of a winning bid
+  for: [whose, notes]
 - id: create-auction
   source: "0x3623b747558fd041f0ba5452fc360028de4c3797"
   file: contracts/auction/AuctionManager.sol
@@ -193,7 +214,13 @@ sources:
   date: 2026-12-17
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2824c-d277-7730-9dc6-3e689894cfad, DeepSeek"
+  date: 2026-12-17
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: bid claims recovered with ECDSA and checked against a one-key executor set; no auction live for bids at the block (110 auctions on 91 collections: 86 expired LIVE_ON_CHAIN, 24 FULFILLED); 0.0011 ETH held are three expired auctions' winning bids, 95% to payment recipients and 5% to the platform, whose mixed; owner Safe threshold 2 can upgrade."
+  claims: "d440ed75da29ce2bb9becbeaa2fafee9a4fb2512ff06f5b9a3fd341cc2daf9b3"
 related:
 - auctionmanager-3216fb01-rotate-signer-before-migrating
 ---
@@ -211,19 +238,16 @@ Highlight's AuctionManager runs English auctions where every bid needs a claim s
 
 ### Mechanism
 
-bid (line 250) recovers the EIP-712 claim signer (line 652) and requires it in the executor set (line 671). The claim sets the reserve a first bid must meet (lines 672-675), the buffer that moves the end to now plus that amount (lines 262-266), the minimum increment and the per-account cap; the bidder pays the claimed bid price (line 553) and the previous bid is refunded. A forger wins tokens below the reserve or pushes an auction's end out at will, so the seller loses the sale. The path is open wherever an auction is live; a collection or its owner creates auctions (lines 122-126). The executor set holds one key with no code that has sent a transaction. addPlatformExecutor and deprecatePlatformExecutor (lines 173, 183) change which addresses are trusted, still under ECDSA; the scheme changes by an upgrade (_authorizeUpgrade onlyOwner, line 531) by the owner, a Safe with threshold 2: a fix by upgrade, MEDIUM.
+bid (line 250) recovers the EIP-712 claim signer (line 652) and requires it in the executor set (line 671). The claim sets the reserve a first bid must meet (lines 672-675), the buffer that moves the end to now plus that amount (lines 262-266), the minimum increment and the per-account cap; the bidder pays the claimed bid price (line 553) and the previous bid is refunded. A forger wins tokens below the reserve or pushes an auction's end out at will, so the seller loses the sale. The path is open wherever an auction is live; a collection or its owner creates auctions (lines 122-126). No auction is live for bids at the block: the 110 auctions the explorer's log index names, on 91 collections, were read at the block, and the 86 still marked LIVE_ON_CHAIN have all ended (the latest end is 1,782,295,440, before the block's 1,797,389,387); 24 are FULFILLED and none cancelled. Three expired auctions still hold a bidder's bid (0.001, 0.0001 and 0 ETH), summing to the 0.0011 ETH the contract holds (held); fulfillAuction splits a winning bid 95% to the auction's payment recipient and 5% to the platform (platform-cut, platform-cut-bps): mixed. The executor set holds one key with no code that has sent a transaction. addPlatformExecutor and deprecatePlatformExecutor (lines 173, 183) change which addresses are trusted, still under ECDSA; the scheme changes by an upgrade (_authorizeUpgrade onlyOwner, line 531) by the owner, a Safe with threshold 2: a fix by upgrade, MEDIUM.
 
 ### Checks
 
 - Signed-path test at the block on the auction created at block 25,286,332 (live on chain, no bid, ended at 1,782,295,440): with the executor set's index slot for a test key set to 1, verifyClaim accepts a zero-price, zero-reserve claim signed by the test key, and bid reverts "Auction expired". With the auction's end time slot also set later, the forged first bid of 0 ETH succeeds and mints the edition into escrow. With real state the claim reverts "Claim signer not executor".
+- All 110 auctions of the explorer's log index of EnglishAuctionCreated (91 collections; last created at block 25,286,332) read with getFullAuctionData at the block: 86 LIVE_ON_CHAIN and all past their end time (latest end 1,782,295,440), 24 FULFILLED, none cancelled. Three expired ones have a bidder and a bid (0.001, 0.0001 and 0 ETH), summing to the 0.0011 ETH the contract holds (held); fulfillAuction pays 95% to the payment recipient and 5% to the platform (platform-cut, platform-cut-bps).
 - Owner and Safe threshold read through calls; the deployment list in Highlight's repository names this address.
-
-### Questions
-
-- Whether any auction is live at the block is not established; the tested auction has ended.
-- What the 0.0011 ETH AuctionManager holds is, and so whose it is, is not established.
 
 ### History
 
 - 2026-12-17: scaffolded by tools/new_finding.py at block 26640000.
 - 2026-12-17: judgment written for #3246.
+- 2026-12-17: confirmed for #3273 (DeepSeek): whose mixed (0.0011 ETH of three expired auctions' bids, 95% to payment recipients and 5% to the platform); no auction live for bids at the block; 110 auctions on 91 collections.

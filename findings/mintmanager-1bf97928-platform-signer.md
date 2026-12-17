@@ -2,7 +2,7 @@
 id: mintmanager-1bf97928-platform-signer
 format: 2
 title: Highlight's MintManager mints any signed claim on one forgeable platform key
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: A forged platform key mints tokens at any price on collections that use it; only an upgrade changes the scheme.
 category: quantum-exposure
@@ -24,7 +24,7 @@ contract:
   admin: "0xe637e568e1e12a45528aa4069fe200e4276c8ae5"
 value:
   usd: 1
-  whose:
+  whose: operator
   basis: held
 activity:
   txs_90d:
@@ -150,6 +150,27 @@ checks:
   has: "d427804a5a8d788c898a3a163ce6ea1139bb13c3"
   says: MintManager minted on the tested collection at block 26,626,037
   for: [evidence-3, notes]
+- id: held
+  call: "0xca11bde05977b3631167028862be2a173976ca11"
+  fn: getEthBalance(address)(uint256)
+  args: ["0x1bf979282181f2b7a640d17ab5d2e25125f2de5e"]
+  is: 800000000000000
+  says: MintManager holds 0.0008 ETH at the block
+  for: [whose, notes]
+- id: fee-stays
+  source: "0xf97379eca4f9e58626ea108a88f50448bc0411db"
+  file: contracts/mint/MintManager.sol
+  lines: [800, 804]
+  has: "processNumMint{ value: msg.value - _platformFee }("
+  says: a mechanic mint forwards only the part of msg.value above the platform fee, so the fee stays in MintManager
+  for: [whose, notes]
+- id: platform-withdraw
+  source: "0xf97379eca4f9e58626ea108a88f50448bc0411db"
+  file: contracts/mint/MintManager.sol
+  lines: [1110, 1111]
+  has: "function withdrawNativeGasToken(uint256 amountToWithdraw) external onlyPlatform {"
+  says: the platform address alone withdraws the native balance MintManager holds as owed to the platform
+  for: [whose, notes]
 - id: set-executor
   source: "0xf97379eca4f9e58626ea108a88f50448bc0411db"
   file: contracts/mint/MintManager.sol
@@ -191,7 +212,13 @@ sources:
   date: 2026-12-17
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2824c-d277-7730-9dc6-3e689894cfad, DeepSeek"
+  date: 2026-12-17
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: gatedNumMint and series claims recovered with ECDSA and checked against a one-key executor set; 719 vectors on 542 collections; holds 0.0008 ETH platform fee, whose operator; owner Safe threshold 2 can upgrade."
+  claims: "4d860ad36c93e7a2711ea446e7f9920977542ddf1ddfcc39b53686a10eb43fbf"
 related:
 - mintmanager-1bf97928-rotate-signer-before-migrating
 ---
@@ -215,13 +242,12 @@ gatedNumMint (line 1019) and gatedSeriesMintChooseToken (line 980) recover the E
 
 - Signed-path test at the block: the executor set's index slot for a test key set to 1 and the fee oracle replaced by code returning zero; gatedNumMint with a claim signed by the test key, price 0, 5 tokens, on collection 0xd427804a, succeeds. Without the stub it reverts InvalidPaymentAmount (the fee), past the claim checks; with real state it reverts InvalidClaim. The path is live at the block: nothing else stopped the call.
 - That collection received a MintManager mint at block 26,626,037.
+- Collections: 719 vectors on 542 collections are registered at MintManager in the explorer's log index: 601 edition and series vectors on 464 collections (EditionVectorCreated, SeriesVectorCreated), whose gated claims check the executor set, and 118 mechanic vectors on 86 collections (MechanicVectorRegistered), where the mechanic decides whether it asks the same set.
+- Value: MintManager holds 0.0008 ETH at the block (held, Multicall3 getEthBalance). It is the platform mint fee kept from mechanic mints, which forwards only msg.value above the fee (fee-stays); the platform address alone withdraws it (platform-withdraw): operator.
 - Owner, Safe threshold and owners read through calls; the deployment list in Highlight's repository names this address.
-
-### Questions
-
-- What the 0.0008 ETH MintManager holds is, and so whose it is, is not established.
 
 ### History
 
 - 2026-12-17: scaffolded by tools/new_finding.py at block 26640000.
 - 2026-12-17: judgment written for #3246.
+- 2026-12-17: confirmed for #3273 (DeepSeek): whose operator (0.0008 ETH fee owed to the platform); 542 collections carry a MintManager vector.
