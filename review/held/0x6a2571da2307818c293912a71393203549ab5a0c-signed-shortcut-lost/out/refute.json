@@ -1,0 +1,471 @@
+{
+ "cold_read": {
+  "what_is_wrong": "Shit relays a holder's call through an ECDSA-signed meta-transaction; under EIP-8151 an account with real code can no longer recover, so the relayed route stops working for that holder.",
+  "how_bad": "INFORMATIONAL: only the relayed (gasless) shortcut is lost, and only if the holder's own account takes real code; direct approve and transferFrom calls still work, so nothing is locked.",
+  "whose_money": "The contract holds $0 at the block; the affected asset is each holder's own NFT and the rights it grants, not funds held by the contract.",
+  "what_can_the_team_do": "Tell holders to make their calls directly from their own account, or to keep an EIP-7702 delegation, before that account takes real code."
+ },
+ "parts": [
+  {
+   "part": "what-1",
+   "holds": true,
+   "why": "NativeMetaTransaction.sol lines 33-67: executeMetaTransaction takes a user, calldata and signature; lines 46-49 require verify(userAddress, ...), which at lines 97-104 requires userAddress == ecrecover(typed hash); lines 61-63 self-call with the user address appended, and ContentMixin lines 11-20 read that address as the sender. relay-ok shows a relayed approve by the owner succeeds; relay-bad reverts when another user is named.",
+   "checks": [
+    "exec-src",
+    "require-src",
+    "verify-src",
+    "append-src",
+    "ctx-self-src",
+    "relay-ok",
+    "relay-bad"
+   ]
+  },
+  {
+   "part": "what-2",
+   "holds": true,
+   "why": "totalSupply() is 100 and maxSupply() is 100 at block 26,438,999, and mint requires totalSupply() < maxSupply() (Shit.sol lines 31-34), so mint reverts and no more tokens can be minted.",
+   "checks": [
+    "total-supply",
+    "max-supply",
+    "mint-cap-src"
+   ]
+  },
+  {
+   "part": "what-3",
+   "holds": true,
+   "why": "verify calls the plain ecrecover with no ERC-1271 path (both isValidSignature selectors absent), so an account with real code cannot recover; a direct call uses msg.sender (ContentMixin line 22) and approve/transferFrom accept the token owner (ERC721.sol lines 116 and 237), which the direct-approve call confirms; an EIP-7702 delegation indicator is exempt from the EIP-8151 code check as specified by the study.",
+   "checks": [
+    "verify-src",
+    "no-1271",
+    "no-1271-legacy",
+    "ctx-direct-src",
+    "approve-src",
+    "transfer-src",
+    "owner-or-approved-src",
+    "direct-approve"
+   ]
+  },
+  {
+   "part": "evidence-1",
+   "holds": true,
+   "why": "Verified source NativeMetaTransaction.sol lines 96-104: verify requires signer == ecrecover(toTypedMessageHash(hashMetaTransaction(metaTx)), sigV, sigR, sigS); the type hash at lines 10-14 names `from`, and lines 46-49 require verify for userAddress.",
+   "checks": [
+    "verify-src",
+    "typehash-src",
+    "require-src",
+    "exec-src"
+   ]
+  },
+  {
+   "part": "evidence-2",
+   "holds": true,
+   "why": "Lines 61-63 of NativeMetaTransaction.sol call address(this).call(abi.encodePacked(functionSignature, userAddress)); ContentMixin lines 11-20 return the last 20 bytes of calldata as sender when msg.sender is the contract, and ERC721Tradable lines 87-94 route _msgSender through it. relay-ok succeeds for the named user and relay-bad reverts for another.",
+   "checks": [
+    "append-src",
+    "ctx-self-src",
+    "wired-src",
+    "relay-ok",
+    "relay-bad"
+   ]
+  },
+  {
+   "part": "evidence-3",
+   "holds": true,
+   "why": "ERC721.sol line 116 checks _msgSender() == owner || isApprovedForAll(owner, _msgSender()) in approve and line 158 checks _isApprovedOrOwner(_msgSender(), tokenId) in transferFrom, with _msgSender the appended signer when relayed and msg.sender when direct; direct-approve succeeds from the owner with no signature and relay-ok succeeds for the same owner.",
+   "checks": [
+    "approve-src",
+    "transfer-src",
+    "owner-or-approved-src",
+    "ctx-direct-src",
+    "relay-ok",
+    "direct-approve"
+   ]
+  },
+  {
+   "part": "title",
+   "holds": true,
+   "why": "The 61-character title names the contract, the holder and the lost relayed path, with no amount, address or pattern code; relay-ok and relay-bad show the relayed path is the holder's signature and that it exists today.",
+   "checks": [
+    "relay-ok",
+    "relay-bad"
+   ]
+  },
+  {
+   "part": "justification",
+   "holds": true,
+   "why": "Only the relayed route needs the holder's signature (verify-src); direct approve and transferFrom from the owner succeed with no signature (direct-approve, ctx-direct-src, approve-src, transfer-src), so nothing is locked and only migrating the account loses the signed route.",
+   "checks": [
+    "verify-src",
+    "direct-approve",
+    "ctx-direct-src",
+    "approve-src",
+    "transfer-src"
+   ]
+  },
+  {
+   "part": "severity",
+   "holds": true,
+   "why": "The pattern is a migration-notice, which AGENTS.md and patterns.md fix at INFORMATIONAL; the holder loses only the relayed shortcut by migrating its own account, direct calls still work and no value is locked (direct-approve, verify-src).",
+   "checks": [
+    "verify-src",
+    "direct-approve"
+   ]
+  },
+  {
+   "part": "pattern",
+   "holds": true,
+   "why": "PQ-19: the contract checks the holder's ECDSA signature in the same call it uses it (require-src, verify-src), and the same acts (approve, transferFrom) stay open by a direct call (direct-approve, approve-src, transfer-src). Not PQ-16 because a direct call exists; not PQ-15 because nothing is re-checked after another party relied on it (exec-src, require-src).",
+   "checks": [
+    "verify-src",
+    "require-src",
+    "exec-src",
+    "direct-approve",
+    "approve-src",
+    "transfer-src"
+   ]
+  },
+  {
+   "part": "action",
+   "holds": true,
+   "why": "Direct calls from the owner's account work with no signature (direct-approve, ctx-direct-src, approve-src), and an EIP-7702 delegation indicator is exempt from the EIP-8151 code check; the 125-character action starts with a verb.",
+   "checks": [
+    "direct-approve",
+    "ctx-direct-src",
+    "approve-src"
+   ]
+  }
+ ],
+ "attempts": {
+  "erc1271": {
+   "result": "tried-holds",
+   "note": "Neither ERC-1271 selector (0x1626ba7e, 0x20c13b0b) is in the runtime code, and the only recovery in the source is verify()'s ecrecover compared with the named user; there is no code-size branch and no isValidSignature call, so an account with real code has no second signature path.",
+   "checks": [
+    "no-1271",
+    "no-1271-legacy",
+    "verify-src"
+   ]
+  },
+  "unused-implementation": {
+   "result": "does-not-apply",
+   "note": "The code runs at this address: 17,583 bytes of contract code, not a delegation, no DELEGATECALL or upgrade selector in the facts, and 100 tokens exist. The card is about this address itself.",
+   "checks": [
+    "code-here",
+    "total-supply"
+   ]
+  },
+  "key-state": {
+   "result": "does-not-apply",
+   "note": "The card speaks of a holder's own account (the userAddress argument), not a stored key: verify compares ecrecover with the caller-supplied userAddress and rejects address(0), and relay-bad shows a different named user reverts. There is no stored signer whose state could be wrong.",
+   "checks": [
+    "verify-src",
+    "relay-bad"
+   ]
+  },
+  "setter": {
+   "result": "does-not-apply",
+   "note": "The card names no setter or upgrade, and executeMetaTransaction is a public function with no owner gate or pause (NativeMetaTransaction.sol lines 33-39); the runtime code has no upgradeTo selector, so nothing can change how the recovery is checked.",
+   "checks": [
+    "exec-src",
+    "code-here"
+   ]
+  },
+  "path-closed": {
+   "result": "tried-holds",
+   "note": "The signed path is open: executeMetaTransaction has no access control or pause, nonces are per user and incremented on use, and relay-ok shows a relayed approve succeeds with a fresh signature by the owner of token 1. Zero transactions in 90 days does not close it.",
+   "checks": [
+    "exec-src",
+    "relay-ok"
+   ]
+  },
+  "direct-path": {
+   "result": "tried-holds",
+   "note": "The direct path the card claims exists: called by the account itself with no signature (from 0xc7e4...), approve succeeds (direct-approve); ContentMixin.msgSender() returns msg.sender when not a self-call (line 22), and approve and transferFrom accept the owner on _msgSender (ERC721.sol lines 116 and 237), before any approval lookup.",
+   "checks": [
+    "direct-approve",
+    "ctx-direct-src",
+    "approve-src",
+    "owner-or-approved-src"
+   ]
+  },
+  "rechecked-later": {
+   "result": "does-not-apply",
+   "note": "verify() is required in the same executeMetaTransaction call that runs the relayed function (lines 46-49 and 61-64); the recovered address is not stored for a later check, so no other party relies on a signature checked afterwards. This is a same-call relay, not PQ-15.",
+   "checks": [
+    "require-src",
+    "exec-src"
+   ]
+  },
+  "taken-back": {
+   "result": "does-not-apply",
+   "note": "The card is a PQ-19 migration notice, not a rated PQ-15 finding; no signature is checked after another party relied on it, so there is nothing a signer could take back without migrating.",
+   "checks": [
+    "exec-src"
+   ]
+  },
+  "wrong-code": {
+   "result": "tried-holds",
+   "note": "The verified source matches the code at this address: 17,583 bytes at 0x6a25..., selector 0x0c53c51c present, totalSupply() and maxSupply() both 100, and the relay-ok call with the source's EIP-712 type hash and domain succeeds. No template or other implementation is involved.",
+   "checks": [
+    "code-here",
+    "exec-sel",
+    "total-supply",
+    "relay-ok"
+   ]
+  },
+  "value-whose": {
+   "result": "tried-holds",
+   "note": "The card shows $0 held: the address's ETH balance at block 26,438,999 is 0 (Multicall3 getEthBalance) and the dossier's value read is $0 with one copy of the code. There is no whose field because value is 0; the tokens belong to holders, not to this address.",
+   "checks": [
+    "eth-balance"
+   ]
+  },
+  "children": {
+   "result": "does-not-apply",
+   "note": "The signature check is in this contract's own code (NativeMetaTransaction.verify at lines 97-104); the only external call on the token path is the proxy-registry lookup in isApprovedForAll, which checks no signature.",
+   "checks": [
+    "verify-src",
+    "code-here"
+   ]
+  },
+  "gas": {
+   "result": "does-not-apply",
+   "note": "This is not a gas finding: the card is PQ-19, and the source calls the ecrecover builtin with no gas argument (NativeMetaTransaction.sol lines 97-104), so no literal gas cap below the new price is present.",
+   "checks": [
+    "verify-src"
+   ]
+  },
+  "breaks-by-itself": {
+   "result": "tried-holds",
+   "note": "Nothing fails under EIP-8151 with nobody migrating: verify calls the plain ecrecover builtin with all available gas, the extra 200 or 3,100 gas is paid by the relayer, the contract fixes no gas limit, and the dossier lists no replays. The loss needs the signer's own account to take real code.",
+   "checks": [
+    "verify-src"
+   ]
+  }
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {
+   "id": "code-here",
+   "code": "0x6a2571da2307818c293912a71393203549ab5a0c",
+   "is": "contract",
+   "bytes": 17583,
+   "says": "17,583 bytes of contract code run at this address; it is not a delegation"
+  },
+  {
+   "id": "exec-sel",
+   "selector": "0x6a2571da2307818c293912a71393203549ab5a0c",
+   "fn": "executeMetaTransaction(address,bytes,bytes32,bytes32,uint8)",
+   "says": "the relay entry point selector 0x0c53c51c is in the runtime code"
+  },
+  {
+   "id": "exec-src",
+   "source": "0x6a2571da2307818c293912a71393203549ab5a0c",
+   "file": "contracts/common/meta-transactions/NativeMetaTransaction.sol",
+   "has": "function executeMetaTransaction(",
+   "says": "the relay entry point is a public function taking a user, calldata and an ECDSA signature, with no access modifier",
+   "lines": [
+    33,
+    39
+   ]
+  },
+  {
+   "id": "require-src",
+   "source": "0x6a2571da2307818c293912a71393203549ab5a0c",
+   "file": "contracts/common/meta-transactions/NativeMetaTransaction.sol",
+   "has": "verify(userAddress, metaTx, sigR, sigS, sigV)",
+   "says": "the relay requires the signature to verify for the named user in the same call",
+   "lines": [
+    46,
+    49
+   ]
+  },
+  {
+   "id": "verify-src",
+   "source": "0x6a2571da2307818c293912a71393203549ab5a0c",
+   "file": "contracts/common/meta-transactions/NativeMetaTransaction.sol",
+   "has": "signer == ecrecover(",
+   "says": "verify compares the named user with the plain ecrecover of the typed meta-transaction hash, with no gas argument",
+   "lines": [
+    97,
+    104
+   ]
+  },
+  {
+   "id": "typehash-src",
+   "source": "0x6a2571da2307818c293912a71393203549ab5a0c",
+   "file": "contracts/common/meta-transactions/NativeMetaTransaction.sol",
+   "has": "MetaTransaction(uint256 nonce,address from,bytes functionSignature)",
+   "says": "the signed type hash includes the user address `from`",
+   "lines": [
+    10,
+    14
+   ]
+  },
+  {
+   "id": "append-src",
+   "source": "0x6a2571da2307818c293912a71393203549ab5a0c",
+   "file": "contracts/common/meta-transactions/NativeMetaTransaction.sol",
+   "has": "abi.encodePacked(functionSignature, userAddress)",
+   "says": "the relay self-calls with the user address appended to the calldata",
+   "lines": [
+    61,
+    63
+   ]
+  },
+  {
+   "id": "ctx-self-src",
+   "source": "0x6a2571da2307818c293912a71393203549ab5a0c",
+   "file": "contracts/common/meta-transactions/ContentMixin.sol",
+   "has": "sender := and(",
+   "says": "in a self-call the contract takes the sender from the last 20 bytes of calldata",
+   "lines": [
+    11,
+    20
+   ]
+  },
+  {
+   "id": "ctx-direct-src",
+   "source": "0x6a2571da2307818c293912a71393203549ab5a0c",
+   "file": "contracts/common/meta-transactions/ContentMixin.sol",
+   "has": "sender = payable(msg.sender);",
+   "says": "a direct call uses msg.sender as the sender",
+   "line": 22
+  },
+  {
+   "id": "wired-src",
+   "source": "0x6a2571da2307818c293912a71393203549ab5a0c",
+   "file": "contracts/ERC721Tradable.sol",
+   "has": "return ContextMixin.msgSender();",
+   "says": "the token's _msgSender reads the caller through that branch",
+   "lines": [
+    87,
+    94
+   ]
+  },
+  {
+   "id": "approve-src",
+   "source": "0x6a2571da2307818c293912a71393203549ab5a0c",
+   "file": "openzeppelin-solidity/contracts/token/ERC721/ERC721.sol",
+   "has": "_msgSender() == owner || isApprovedForAll(owner, _msgSender())",
+   "says": "approve accepts the token owner checked on _msgSender",
+   "lines": [
+    115,
+    118
+   ]
+  },
+  {
+   "id": "transfer-src",
+   "source": "0x6a2571da2307818c293912a71393203549ab5a0c",
+   "file": "openzeppelin-solidity/contracts/token/ERC721/ERC721.sol",
+   "has": "require(_isApprovedOrOwner(_msgSender(), tokenId)",
+   "says": "transferFrom acts for _msgSender, which is the signer in a relayed call",
+   "line": 158
+  },
+  {
+   "id": "owner-or-approved-src",
+   "source": "0x6a2571da2307818c293912a71393203549ab5a0c",
+   "file": "openzeppelin-solidity/contracts/token/ERC721/ERC721.sol",
+   "has": "spender == owner || getApproved(tokenId) == spender || isApprovedForAll(owner, spender)",
+   "says": "_isApprovedOrOwner accepts the token's owner first, before any approval lookup",
+   "lines": [
+    234,
+    238
+   ]
+  },
+  {
+   "id": "mint-cap-src",
+   "source": "0x6a2571da2307818c293912a71393203549ab5a0c",
+   "file": "contracts/Shit.sol",
+   "has": "require(totalSupply() < maxSupply(), \"Reached max supply.\")",
+   "says": "mint refuses once the supply reaches the cap",
+   "lines": [
+    31,
+    34
+   ]
+  },
+  {
+   "id": "no-1271",
+   "selector": "0x6a2571da2307818c293912a71393203549ab5a0c",
+   "fn": "isValidSignature(bytes32,bytes)",
+   "absent": true,
+   "says": "the ERC-1271 selector is not in the runtime code"
+  },
+  {
+   "id": "no-1271-legacy",
+   "selector": "0x6a2571da2307818c293912a71393203549ab5a0c",
+   "fn": "isValidSignature(bytes,bytes)",
+   "absent": true,
+   "says": "the legacy ERC-1271 selector is not in the runtime code"
+  },
+  {
+   "call": "0x6a2571da2307818c293912a71393203549ab5a0c",
+   "data": "0x0c53c51c000000000000000000000000c7e4ce58aa7bddef0a68bc2496c161883f3791eb00000000000000000000000000000000000000000000000000000000000000a09f0b0b334c8035bcc3dcbda3a43b993c3abc48d2aa7329828dff35260946007165e52969334f236fa63f5e7802442c060e8ff29fa560ff3e7c70b5acc3736271000000000000000000000000000000000000000000000000000000000000001b0000000000000000000000000000000000000000000000000000000000000044095ea7b3000000000000000000000000000000000000000000000000000000000000dead000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000",
+   "from": "0x1111111111111111111111111111111111111111",
+   "override": {
+    "0x6a2571da2307818c293912a71393203549ab5a0c": {
+     "stateDiff": {
+      "0xe90b7bceb6e7df5418fb78d8ee546e97c83a08bbccc01a0644d599ccd2a7c2e0": "0x000000000000000000000000c7e4ce58aa7bddef0a68bc2496c161883f3791eb"
+     }
+    }
+   },
+   "is": "0x00000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000000",
+   "id": "relay-ok",
+   "says": "a relayed approve with the owner's fresh signature succeeds when that account owns token 1"
+  },
+  {
+   "call": "0x6a2571da2307818c293912a71393203549ab5a0c",
+   "data": "0x0c53c51c000000000000000000000000333333333333333333333333333333333333333300000000000000000000000000000000000000000000000000000000000000a09f0b0b334c8035bcc3dcbda3a43b993c3abc48d2aa7329828dff35260946007165e52969334f236fa63f5e7802442c060e8ff29fa560ff3e7c70b5acc3736271000000000000000000000000000000000000000000000000000000000000001b0000000000000000000000000000000000000000000000000000000000000044095ea7b3000000000000000000000000000000000000000000000000000000000000dead000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000",
+   "from": "0x1111111111111111111111111111111111111111",
+   "override": {
+    "0x6a2571da2307818c293912a71393203549ab5a0c": {
+     "stateDiff": {
+      "0xe90b7bceb6e7df5418fb78d8ee546e97c83a08bbccc01a0644d599ccd2a7c2e0": "0x000000000000000000000000c7e4ce58aa7bddef0a68bc2496c161883f3791eb"
+     }
+    }
+   },
+   "reverts_with": "Signer and signature do not match",
+   "id": "relay-bad",
+   "says": "the same relayed call naming another user reverts, so the signature must be the named user's"
+  },
+  {
+   "call": "0x6a2571da2307818c293912a71393203549ab5a0c",
+   "data": "0x095ea7b3000000000000000000000000000000000000000000000000000000000000dead0000000000000000000000000000000000000000000000000000000000000001",
+   "from": "0xc7e4CE58Aa7BddEf0a68BC2496c161883F3791eB",
+   "override": {
+    "0x6a2571da2307818c293912a71393203549ab5a0c": {
+     "stateDiff": {
+      "0xe90b7bceb6e7df5418fb78d8ee546e97c83a08bbccc01a0644d599ccd2a7c2e0": "0x000000000000000000000000c7e4ce58aa7bddef0a68bc2496c161883f3791eb"
+     }
+    }
+   },
+   "is": "0x",
+   "id": "direct-approve",
+   "says": "called directly by the token owner, the same approve succeeds with no signature"
+  },
+  {
+   "id": "total-supply",
+   "call": "0x6a2571da2307818c293912a71393203549ab5a0c",
+   "fn": "totalSupply()(uint256)",
+   "is": "100",
+   "says": "100 tokens are minted at the block"
+  },
+  {
+   "id": "max-supply",
+   "call": "0x6a2571da2307818c293912a71393203549ab5a0c",
+   "fn": "maxSupply()(uint256)",
+   "is": "100",
+   "says": "the supply cap is 100"
+  },
+  {
+   "id": "eth-balance",
+   "call": "0xcA11bde05977b3631167028862bE2a173976CA11",
+   "fn": "getEthBalance(address)(uint256)",
+   "args": [
+    "0x6a2571da2307818c293912a71393203549ab5a0c"
+   ],
+   "is": "0",
+   "says": "the contract holds 0 ETH at the block"
+  }
+ ]
+}

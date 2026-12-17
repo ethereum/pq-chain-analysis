@@ -1,0 +1,9 @@
+{
+ "verdict": "accept",
+ "class": "",
+ "reason": "executeMetaTransaction recovers the user with ecrecover and requires it to match, no ERC-1271, beside direct approve/transferFrom; supply 100 of 100 at the block.",
+ "notes": [],
+ "claims": "32624336fe85d20a4610823ab16ab269d65e9f3242b1d95d0f5430b0fee4222b",
+ "model": "another model, from --prepare",
+ "at": "2026-12-17T16:39:09Z"
+}

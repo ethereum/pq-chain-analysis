@@ -1,0 +1,134 @@
+[
+ {
+  "id": "code-here",
+  "says": "the code runs at this address; it is not a proxy",
+  "status": "ok",
+  "found": "contract, 17,583 bytes"
+ },
+ {
+  "id": "exec-sel",
+  "says": "the relayed-call entry point is in the runtime code",
+  "status": "ok",
+  "found": "0x0c53c51c present"
+ },
+ {
+  "id": "exec",
+  "says": "the relay entry point takes a user, calldata and an ECDSA signature",
+  "status": "ok",
+  "found": "contracts/common/meta-transactions/NativeMetaTransaction.sol lines 33-33: function executeMetaTransaction("
+ },
+ {
+  "id": "require-verify",
+  "says": "the relay runs only if the signature verifies for the named user",
+  "status": "ok",
+  "found": "contracts/common/meta-transactions/NativeMetaTransaction.sol lines 46-49: require( verify(userAddress, metaTx, sigR, sigS, sigV), \"Signer and signature do not match\" );"
+ },
+ {
+  "id": "typehash",
+  "says": "the signed message names the user, so a relayer cannot substitute another address",
+  "status": "ok",
+  "found": "contracts/common/meta-transactions/NativeMetaTransaction.sol lines 10-14: bytes32 private constant META_TRANSACTION_TYPEHASH = keccak256( bytes( \"MetaTransaction(uint256 nonce,address from,bytes"
+ },
+ {
+  "id": "ecrecover",
+  "says": "verify recovers the signer with ecrecover and requires it to be the named user",
+  "status": "ok",
+  "found": "contracts/common/meta-transactions/NativeMetaTransaction.sol lines 97-104: return signer == ecrecover( toTypedMessageHash(hashMetaTransaction(metaTx)), sigV, sigR, sigS );"
+ },
+ {
+  "id": "append",
+  "says": "the relay calls the contract itself with the user's address appended",
+  "status": "ok",
+  "found": "contracts/common/meta-transactions/NativeMetaTransaction.sol lines 61-63: (bool success, bytes memory returnData) = address(this).call( abi.encodePacked(functionSignature, userAddress) );"
+ },
+ {
+  "id": "ctx-self",
+  "says": "in that self-call the contract takes the caller from the last 20 bytes of calldata",
+  "status": "ok",
+  "found": "contracts/common/meta-transactions/ContentMixin.sol lines 11-20: if (msg.sender == address(this)) { bytes memory array = msg.data; uint256 index = msg.data.length; assembly { // Load th"
+ },
+ {
+  "id": "ctx-direct",
+  "says": "a direct call uses the caller as the sender",
+  "status": "ok",
+  "found": "contracts/common/meta-transactions/ContentMixin.sol lines 22-22: sender = payable(msg.sender);"
+ },
+ {
+  "id": "wired",
+  "says": "the token reads its caller through that branch, so its functions act for the address in the call",
+  "status": "ok",
+  "found": "contracts/ERC721Tradable.sol lines 87-94: function _msgSender() internal override view returns (address sender) { return ContextMixin.msgSender(); }"
+ },
+ {
+  "id": "approve-src",
+  "says": "approve lets the token's owner approve a spender, checked on _msgSender",
+  "status": "ok",
+  "found": "openzeppelin-solidity/contracts/token/ERC721/ERC721.sol lines 111-121: function approve(address to, uint256 tokenId) public virtual override { address owner = ERC721.ownerOf(tokenId); require"
+ },
+ {
+  "id": "transfer-src",
+  "says": "transferFrom acts for _msgSender, which is the signer in a relayed call",
+  "status": "ok",
+  "found": "openzeppelin-solidity/contracts/token/ERC721/ERC721.sol lines 158-158: require(_isApprovedOrOwner(_msgSender(), tokenId), \"ERC721: transfer caller is not owner nor approved\");"
+ },
+ {
+  "id": "owner-or-approved",
+  "says": "transferFrom accepts the token's owner before any approval lookup",
+  "status": "ok",
+  "found": "openzeppelin-solidity/contracts/token/ERC721/ERC721.sol lines 234-238: function _isApprovedOrOwner(address spender, uint256 tokenId) internal view virtual returns (bool) { require(_exists(tok"
+ },
+ {
+  "id": "no-1271",
+  "says": "no ERC-1271 check stands beside the recovery",
+  "status": "ok",
+  "found": "0x1626ba7e absent"
+ },
+ {
+  "id": "no-1271-legacy",
+  "says": "the legacy ERC-1271 interface is absent too",
+  "status": "ok",
+  "found": "0x20c13b0b absent"
+ },
+ {
+  "id": "supply",
+  "says": "100 tokens are minted, so the collection is in use",
+  "status": "ok",
+  "found": "100"
+ },
+ {
+  "id": "max-supply",
+  "says": "the supply cap is 100",
+  "status": "ok",
+  "found": "100"
+ },
+ {
+  "id": "mint-cap",
+  "says": "mint refuses once the supply reaches the cap",
+  "status": "ok",
+  "found": "contracts/Shit.sol lines 31-34: function mint(uint256 _hash) public payable { require(msg.value >= 0.04 ether, \"Price is 0.04 ETH.\") ; require(totalSupp"
+ },
+ {
+  "id": "relay-ok",
+  "says": "a relayed approve with a fresh account's signature succeeds when that account owns the token",
+  "status": "ok",
+  "found": "0x00000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "relay-bad",
+  "says": "the same relayed call with another user address reverts",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted: Signer and signature do not match', 'data': '0x08c379a0000000000000000000000000000000000000000000000000000)"
+ },
+ {
+  "id": "relay-no-owner",
+  "says": "without owning the token, the signer's relayed approve fails, so the call acts for the signer",
+  "status": "ok",
+  "found": "reverted (eth_call: {'data': '0x08c379a00000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000001c46)"
+ },
+ {
+  "id": "direct",
+  "says": "called by the account itself, the same approve succeeds with no signature",
+  "status": "ok",
+  "found": "0x"
+ }
+]
