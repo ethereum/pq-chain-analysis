@@ -1,0 +1,336 @@
+{
+ "cold_read": {
+  "what_is_wrong": "Permit and delegateBySig accept only an ECDSA recovery; a holder whose account takes real code loses both signed calls, while approve and delegate still work.",
+  "how_bad": "INFORMATIONAL migration notice: nothing is locked and no funds are held; a holder loses only the signed shortcuts, and only by moving its own account to real code.",
+  "whose_money": "Holders' own allowances and voting rights; the card says this address holds $0 in ETH and priced tokens and names no owner of funds.",
+  "what_can_the_team_do": "Tell holders that permit and delegateBySig stop working once their account takes real code, and that approve and delegate still work."
+ },
+ "parts": [
+  {
+   "part": "what-1",
+   "holds": true,
+   "why": "permit calls ECDSA.recover at ERC20PermitUpgradeable.sol:66 and sets the allowance at line 71; delegateBySig calls ECDSA.recover at VotesUpgradeable.sol:177 and delegates the recovered signer at line 184; ECDSA.sol:148 calls the ecrecover precompile.",
+   "checks": ["permit-recover", "permit-match", "permit-approve", "bysig-recover", "bysig-delegate", "ecrecover-builtin"]
+  },
+  {
+   "part": "what-2",
+   "holds": true,
+   "why": "Under EIP-8151 ecrecover returns nothing for an account with real code (a 7702 delegation still recovers), so both recoveries revert; approve (ERC20Upgradeable.sol:150-153) and delegate (VotesUpgradeable.sol:158-161) act for _msgSender() with no signature and succeed in calls at the block.",
+   "checks": ["ecrecover-builtin", "no-1271", "no-1271-legacy", "approve-body", "delegate-body", "approve-call", "delegate-call"]
+  },
+  {
+   "part": "what-3",
+   "holds": true,
+   "why": "paused() returns false at block 26,438,999 and totalSupply() returns 131591444000000000000, which is 131,591,444 tokens at the 18 decimals the token reports; symbol() is CHEEMSON.",
+   "checks": ["paused", "supply", "decimals", "symbol"]
+  },
+  {
+   "part": "evidence-1",
+   "holds": true,
+   "why": "permit recovers with ECDSA at ERC20PermitUpgradeable.sol:66 and requires signer == owner at line 67; delegateBySig recovers at VotesUpgradeable.sol:177; neither asks the signer's account, and the implementation code has neither ERC-1271 selector.",
+   "checks": ["permit-recover", "permit-match", "bysig-recover", "no-1271", "no-1271-legacy"]
+  },
+  {
+   "part": "evidence-2",
+   "holds": true,
+   "why": "approve sets _approve(_msgSender(), spender, value) at ERC20Upgradeable.sol:150-153 and delegate calls _delegate(_msgSender(), delegatee) at VotesUpgradeable.sol:158-161; calls from an ordinary caller succeed at the block with no signature.",
+   "checks": ["approve-body", "delegate-body", "approve-fn", "delegate-fn", "approve-call", "delegate-call"]
+  },
+  {
+   "part": "evidence-3",
+   "holds": true,
+   "why": "totalSupply() at the proxy is 131591444000000000000 and symbol() is CHEEMSON at block 26,438,999; paused() returns false.",
+   "checks": ["supply", "symbol", "decimals", "paused"]
+  },
+  {
+   "part": "title",
+   "holds": true,
+   "why": "The title names the two signed paths the code has (permit and delegateBySig) and the condition (the holder's account takes real code); What happens states that direct approve and delegate stay.",
+   "checks": ["permit-fn", "bysig-fn"]
+  },
+  {
+   "part": "justification",
+   "holds": true,
+   "why": "The justification matches the code and the pattern: only the signed permit and delegation are lost, and only by moving the account to real code; direct approve and delegate work.",
+   "checks": ["permit-recover", "permit-match", "bysig-recover", "approve-body", "delegate-body"]
+  },
+  {
+   "part": "severity",
+   "holds": true,
+   "why": "A migration notice is INFORMATIONAL: a holder loses only the signed shortcuts, by its own move to real code, and the direct calls remain, so nothing is locked or lost by default.",
+   "checks": ["approve-body", "delegate-body"]
+  },
+  {
+   "part": "pattern",
+   "holds": true,
+   "why": "PQ-19 fits: a signed shortcut (permit, delegateBySig) stops for an account with real code while the same acts stay open by direct approve and delegate; not PQ-15 (no later check), not PQ-17 (no stored key), not PQ-16 or PQ-21 (a direct path exists).",
+   "checks": ["permit-match", "bysig-delegate", "approve-body", "delegate-body"]
+  },
+  {
+   "part": "action",
+   "holds": true,
+   "why": "The action is addressed to the team, starts with a verb, and says what holders lose and what still works; the holder's own direct approve and delegate need no preparation before the account takes real code.",
+   "checks": ["permit-recover", "bysig-recover", "approve-body", "delegate-body"]
+  }
+ ],
+ "attempts": {
+  "erc1271": {
+   "result": "tried-holds",
+   "note": "permit and delegateBySig call ECDSA.recover directly and never test or ask the signer's account; neither the ERC-1271 selector 0x1626ba7e nor the legacy 0x20c13b0b is in the implementation code.",
+   "checks": ["no-1271", "no-1271-legacy", "permit-body", "bysig-body"]
+  },
+  "unused-implementation": {
+   "result": "does-not-apply",
+   "note": "0x6d5c001ac8f98480637713d9190127f6d0b6b4a7 is the ERC-1967 proxy users call (its implementation slot points at 0x9a4f78ffcc33cae4302a7bb9896dd385f511a5b2), not an implementation; its own state answers totalSupply 131,591,444 CHEEMSON at the block, so it is in use."
+  },
+  "key-state": {
+   "result": "does-not-apply",
+   "note": "No stored key is involved: permit compares the recovered address with its owner argument (line 67) and delegateBySig delegates the recovered signer's own votes (line 184), so there is no key that can be unset or be a contract.",
+   "checks": ["permit-match", "bysig-delegate"]
+  },
+  "setter": {
+   "result": "does-not-apply",
+   "note": "The card names no setter or key-replacement function; it only says the signed paths stop for a holder whose account takes real code and that the direct calls remain."
+  },
+  "path-closed": {
+   "result": "tried-holds",
+   "note": "The signed path is open at the block: paused() is false, the permit and delegateBySig selectors are in the implementation code, and both functions are public virtual with no role, pause or flag guard.",
+   "checks": ["paused", "permit-fn", "bysig-fn", "permit-body", "bysig-body"]
+  },
+  "direct-path": {
+   "result": "tried-holds",
+   "note": "Both direct twins exist and work: approve sets _msgSender()'s allowance and delegate sets _msgSender()'s delegate with no signature; calls from an ordinary address succeed at the block.",
+   "checks": ["approve-fn", "delegate-fn", "approve-body", "delegate-body", "approve-call", "delegate-call"]
+  },
+  "rechecked-later": {
+   "result": "does-not-apply",
+   "note": "Both signatures are recovered and consumed in the same call that uses them: permit uses the nonce and sets the allowance, delegateBySig uses the nonce and delegates the recovered signer's votes; no later on-chain check of a held signature exists.",
+   "checks": ["permit-body", "bysig-body"]
+  },
+  "taken-back": {
+   "result": "does-not-apply",
+   "note": "This is a PQ-19 migration notice, not a PQ-15 rated finding: no other party holds a signature this contract checks later, so there is nothing for a signer to take back."
+  },
+  "wrong-code": {
+   "result": "tried-holds",
+   "note": "The implementation slot at the proxy points at 0x9a4f78ffcc33cae4302a7bb9896dd385f511a5b2, the verified Token_v3 whose source the card cites; its bytecode has the permit, delegateBySig, approve and delegate selectors, and the proxy holds the token state.",
+   "checks": ["impl-slot", "code-proxy", "code-impl", "permit-fn", "bysig-fn", "approve-fn", "delegate-fn", "supply"]
+  },
+  "value-whose": {
+   "result": "tried-holds",
+   "note": "The card states $0 for this address alone and names no whose; eth-balance reads 0 ETH at the block, and every priced token of tools/tokens.json returns balanceOf 0 for this address (read one call at a time at the block), so the $0 is this address's own and not counted across copies.",
+   "checks": ["eth-balance"]
+  },
+  "children": {
+   "result": "does-not-apply",
+   "note": "The recovery and comparison are in the token's own implementation code (OpenZeppelin libraries compiled into 0x9a4f78ffcc33cae4302a7bb9896dd385f511a5b2, run through the proxy's delegatecall); TaxHandler, which Token_v3 calls for transfer tax, has no signature check and is not on the permit or delegateBySig path.",
+   "checks": ["impl-slot"]
+  },
+  "gas": {
+   "result": "does-not-apply",
+   "note": "Not a gas finding: the card is a PQ-19 notice, and the recovery is Solidity's ecrecover builtin at ECDSA.sol:148, which forwards all remaining gas; there is no fixed or capped gas amount in the path.",
+   "checks": ["ecrecover-builtin"]
+  },
+  "breaks-by-itself": {
+   "result": "tried-holds",
+   "note": "Nothing here fails with nobody migrating: the recovery uses the ecrecover builtin with all gas (no fixed or tight gas amount), the dossier lists no replay, and the only change is the loss of the signed path after a holder moves its account to real code.",
+   "checks": ["ecrecover-builtin"]
+  }
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {
+   "id": "impl-slot",
+   "storage": "0x6d5c001ac8f98480637713d9190127f6d0b6b4a7",
+   "slot": "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc",
+   "is": "0x0000000000000000000000009a4f78ffcc33cae4302a7bb9896dd385f511a5b2",
+   "says": "the proxy's EIP-1967 implementation slot points at Token_v3 0x9a4f78ff"
+  },
+  {
+   "id": "code-proxy",
+   "code": "0x6d5c001ac8f98480637713d9190127f6d0b6b4a7",
+   "is": "contract",
+   "bytes": 170,
+   "says": "the address holds the 170-byte ERC-1967 proxy code"
+  },
+  {
+   "id": "code-impl",
+   "code": "0x9a4f78ffcc33cae4302a7bb9896dd385f511a5b2",
+   "is": "contract",
+   "bytes": 16198,
+   "says": "the implementation holds 16,198 bytes of Token_v3 code"
+  },
+  {
+   "id": "permit-recover",
+   "source": "0x9a4f78ffcc33cae4302a7bb9896dd385f511a5b2",
+   "file": "ERC20PermitUpgradeable.sol",
+   "line": 66,
+   "has": "address signer = ECDSA.recover(hash, v, r, s);",
+   "says": "permit recovers the signer of the permit hash with ECDSA"
+  },
+  {
+   "id": "permit-match",
+   "source": "0x9a4f78ffcc33cae4302a7bb9896dd385f511a5b2",
+   "file": "ERC20PermitUpgradeable.sol",
+   "line": 67,
+   "has": "if (signer != owner) {",
+   "says": "permit requires the recovered address to equal the holder argument"
+  },
+  {
+   "id": "permit-approve",
+   "source": "0x9a4f78ffcc33cae4302a7bb9896dd385f511a5b2",
+   "file": "ERC20PermitUpgradeable.sol",
+   "line": 71,
+   "has": "_approve(owner, spender, value);",
+   "says": "a valid permit sets the holder's allowance for the spender"
+  },
+  {
+   "id": "permit-body",
+   "source": "0x9a4f78ffcc33cae4302a7bb9896dd385f511a5b2",
+   "file": "ERC20PermitUpgradeable.sol",
+   "lines": [49, 72],
+   "has": "address signer = ECDSA.recover(hash, v, r, s);",
+   "says": "permit's body recovers with ECDSA and compares to the holder, with no code test or ERC-1271 call"
+  },
+  {
+   "id": "bysig-recover",
+   "source": "0x9a4f78ffcc33cae4302a7bb9896dd385f511a5b2",
+   "file": "VotesUpgradeable.sol",
+   "line": 177,
+   "has": "address signer = ECDSA.recover(",
+   "says": "delegateBySig recovers the signer of the delegation message with ECDSA"
+  },
+  {
+   "id": "bysig-delegate",
+   "source": "0x9a4f78ffcc33cae4302a7bb9896dd385f511a5b2",
+   "file": "VotesUpgradeable.sol",
+   "line": 184,
+   "has": "_delegate(signer, delegatee);",
+   "says": "delegateBySig delegates the recovered signer's votes"
+  },
+  {
+   "id": "bysig-body",
+   "source": "0x9a4f78ffcc33cae4302a7bb9896dd385f511a5b2",
+   "file": "VotesUpgradeable.sol",
+   "lines": [166, 185],
+   "has": "address signer = ECDSA.recover(",
+   "says": "delegateBySig's body recovers the signer and delegates that signer's votes, with no code test or ERC-1271 call"
+  },
+  {
+   "id": "ecrecover-builtin",
+   "source": "0x9a4f78ffcc33cae4302a7bb9896dd385f511a5b2",
+   "file": "ECDSA.sol",
+   "line": 148,
+   "has": "address signer = ecrecover(hash, v, r, s);",
+   "says": "ECDSA.recover calls the Solidity ecrecover builtin, which forwards all gas"
+  },
+  {
+   "id": "approve-body",
+   "source": "0x9a4f78ffcc33cae4302a7bb9896dd385f511a5b2",
+   "file": "ERC20Upgradeable.sol",
+   "lines": [150, 153],
+   "has": "address owner = _msgSender();",
+   "says": "approve sets the caller's own allowance with no signature"
+  },
+  {
+   "id": "delegate-body",
+   "source": "0x9a4f78ffcc33cae4302a7bb9896dd385f511a5b2",
+   "file": "VotesUpgradeable.sol",
+   "lines": [158, 161],
+   "has": "address account = _msgSender();",
+   "says": "delegate sets the caller's own delegate with no signature"
+  },
+  {
+   "id": "permit-fn",
+   "selector": "0x9a4f78ffcc33cae4302a7bb9896dd385f511a5b2",
+   "fn": "permit(address,address,uint256,uint256,uint8,bytes32,bytes32)",
+   "says": "the implementation code has the permit function"
+  },
+  {
+   "id": "bysig-fn",
+   "selector": "0x9a4f78ffcc33cae4302a7bb9896dd385f511a5b2",
+   "fn": "delegateBySig(address,uint256,uint256,uint8,bytes32,bytes32)",
+   "says": "the implementation code has delegateBySig"
+  },
+  {
+   "id": "approve-fn",
+   "selector": "0x9a4f78ffcc33cae4302a7bb9896dd385f511a5b2",
+   "fn": "approve(address,uint256)",
+   "says": "the implementation code has the direct approve"
+  },
+  {
+   "id": "delegate-fn",
+   "selector": "0x9a4f78ffcc33cae4302a7bb9896dd385f511a5b2",
+   "fn": "delegate(address)",
+   "says": "the implementation code has the direct delegate"
+  },
+  {
+   "id": "no-1271",
+   "selector": "0x9a4f78ffcc33cae4302a7bb9896dd385f511a5b2",
+   "fn": "isValidSignature(bytes32,bytes)(bytes4)",
+   "absent": true,
+   "says": "the implementation code has no ERC-1271 isValidSignature selector"
+  },
+  {
+   "id": "no-1271-legacy",
+   "bytecode": "0x9a4f78ffcc33cae4302a7bb9896dd385f511a5b2",
+   "has": "20c13b0b",
+   "absent": true,
+   "says": "the implementation code has no legacy isValidSignature selector"
+  },
+  {
+   "id": "paused",
+   "call": "0x6d5c001ac8f98480637713d9190127f6d0b6b4a7",
+   "fn": "paused()(bool)",
+   "is": false,
+   "says": "the token is not paused at the block"
+  },
+  {
+   "id": "supply",
+   "call": "0x6d5c001ac8f98480637713d9190127f6d0b6b4a7",
+   "fn": "totalSupply()(uint256)",
+   "is": 131591444000000000000,
+   "says": "total supply at the block is 131,591,444 tokens with 18 decimals"
+  },
+  {
+   "id": "symbol",
+   "call": "0x6d5c001ac8f98480637713d9190127f6d0b6b4a7",
+   "fn": "symbol()(string)",
+   "is": "CHEEMSON",
+   "says": "the token's symbol is CHEEMSON"
+  },
+  {
+   "id": "decimals",
+   "call": "0x6d5c001ac8f98480637713d9190127f6d0b6b4a7",
+   "fn": "decimals()(uint8)",
+   "is": 18,
+   "says": "the token reports 18 decimals"
+  },
+  {
+   "id": "eth-balance",
+   "call": "0xca11bde05977b3631167028862be2a173976ca11",
+   "fn": "getEthBalance(address)(uint256)",
+   "args": ["0x6d5c001ac8f98480637713d9190127f6d0b6b4a7"],
+   "is": 0,
+   "says": "the address holds 0 ETH at the block"
+  },
+  {
+   "id": "approve-call",
+   "call": "0x6d5c001ac8f98480637713d9190127f6d0b6b4a7",
+   "from": "0x0000000000000000000000000000000000000002",
+   "fn": "approve(address,uint256)(bool)",
+   "args": ["0x0000000000000000000000000000000000000001", "1"],
+   "is": true,
+   "says": "approve succeeds from an ordinary caller at the block"
+  },
+  {
+   "id": "delegate-call",
+   "call": "0x6d5c001ac8f98480637713d9190127f6d0b6b4a7",
+   "from": "0x0000000000000000000000000000000000000002",
+   "data": "0x5c19a95c0000000000000000000000000000000000000000000000000000000000000001",
+   "is": "0x",
+   "says": "delegate succeeds from an ordinary caller at the block"
+  }
+ ]
+}
