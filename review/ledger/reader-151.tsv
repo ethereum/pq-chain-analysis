@@ -662,3 +662,119 @@ at	key	who	step	outcome	detail
 2026-12-17T14:28:12Z	signed-shortcut-lost|0x41877e386d97f432e9cae498af6cda7ee47aa090	reader-151	file	removed	findings/superstatetoken-41877e38-signed-shortcut-lost.md
 2026-12-17T14:29:58Z	signed-shortcut-lost|0x2c337f74a52005edbfb931f82ba7743189fc8024	reader-151	file	removed	findings/ptoken-2c337f74-signed-shortcut-lost.md
 2026-12-17T14:29:58Z	signed-shortcut-lost|0x2d89275093934d8bf4bfa001108f7d948be7c659	reader-151	file	removed	findings/danketh-2d892750-signed-shortcut-lost.md
+2026-12-17T15:39:36Z	fixed-signer|0xe1f7e5116b900ab45b3379e2bf67d67f85ce3362	reader-151	take		
+2026-12-17T15:39:36Z	signed-shortcut-lost|0x3a4aae9621dedeb55b281383b5d006d9134d85ec	reader-151	take		
+2026-12-17T15:39:36Z	signed-shortcut-lost|0x3f202096c3a3f544bd8f5ca2793e83d5642d5bfb	reader-151	take		
+2026-12-17T15:39:36Z	signed-shortcut-lost|0x43dde507b355b85482304bc4a0e360229b596d11	reader-151	take		
+2026-12-17T15:39:36Z	signed-shortcut-lost|0x47aacda819de506de9fd6c8bd4434b1fc0f7ec2c	reader-151	take		
+2026-12-17T15:39:36Z	signed-shortcut-lost|0x4e4994d3d794b4121285bff3f785ba6f6bbd0be2	reader-151	take		
+2026-12-17T15:39:36Z	signed-shortcut-lost|0x4e52e1c89d2a818e474d0cb41fc9776d1b235183	reader-151	take		
+2026-12-17T15:39:36Z	signed-shortcut-lost|0xa2576894493e5c2da06dc62df6789d95ecc49581	reader-151	take		
+2026-12-17T15:39:36Z	signed-shortcut-lost|0xab960f71a011733b2d375b33b00ea546da1db1fa	reader-151	take		
+2026-12-17T15:39:36Z	signed-shortcut-lost|0xad011487e5ac744b788d6bb27a6d01c6d42db4a6	reader-151	take		
+2026-12-17T15:39:36Z	signed-shortcut-lost|0xad93b1bef320fbbb9d1645dfafc7550fc254f272	reader-151	take		
+2026-12-17T15:39:36Z	signed-shortcut-lost|0xb1b385542b6e80f77b94393ba8342c3af699f15c	reader-151	take		
+2026-12-17T15:39:36Z	signed-shortcut-lost|0xc3759911c8e7cd877ce6461ab91c1a7b589b2b8f	reader-151	take		
+2026-12-17T15:39:36Z	signed-shortcut-lost|0xca30c93b02514f86d5c86a6e375e3a330b435fb5	reader-151	take		
+2026-12-17T15:39:36Z	signed-shortcut-lost|0xcc9efbf580120676bfb3420fbd2cfc34019a1967	reader-151	take		
+2026-12-17T15:39:36Z	signed-shortcut-lost|0xccb6a41b93a6c326a91652ca816be6a9faeac1b9	reader-151	take		
+2026-12-17T15:39:36Z	signed-shortcut-lost|0xd5816392cca087e3c00792b2be00d5abfad00021	reader-151	take		
+2026-12-17T15:39:36Z	signed-shortcut-lost|0xec3ce6070e9bc92c1943700beb5ee8936184df22	reader-151	take		
+2026-12-17T15:39:36Z	signed-shortcut-lost|0xef356dc3b8bc8e69b572dc84e4e85754c9545081	reader-151	take		
+2026-12-17T15:39:36Z	signed-shortcut-lost|0xf1f6b8cc3a0d544a40f1d29909396378370e6938	reader-151	take		
+2026-12-17T15:47:35Z	signed-shortcut-lost|0x3f202096c3a3f544bd8f5ca2793e83d5642d5bfb	a-3f202096	author	finding	confirmed INFORMATIONAL PQ-19 as ethpriverc20vault-3f202096-signed-shortcut-lost
+2026-12-17T15:48:22Z	signed-shortcut-lost|0xca30c93b02514f86d5c86a6e375e3a330b435fb5	a-ca30c93b	author	finding	candidate INFORMATIONAL PQ-19 as backedtokenimplementation-ca30c93b-signed-shortcut-lost
+2026-12-17T15:48:45Z	signed-shortcut-lost|0xccb6a41b93a6c326a91652ca816be6a9faeac1b9	a-ccb6a41b	author	finding	candidate INFORMATIONAL PQ-19 as sbinftforwarder-ccb6a41b-signed-shortcut-lost
+2026-12-17T15:49:26Z	signed-shortcut-lost|0xc3759911c8e7cd877ce6461ab91c1a7b589b2b8f	a-c3759911	author	finding	confirmed INFORMATIONAL PQ-19 as stablecoin-c3759911-signed-shortcut-lost
+2026-12-17T15:49:40Z	signed-shortcut-lost|0x3a4aae9621dedeb55b281383b5d006d9134d85ec	a-3a4aae96	author	finding	candidate INFORMATIONAL PQ-19 as chilicointest-3a4aae96-signed-shortcut-lost
+2026-12-17T15:50:00Z	signed-shortcut-lost|0xec3ce6070e9bc92c1943700beb5ee8936184df22	a-ec3ce607	author	finding	candidate INFORMATIONAL PQ-19 as contract-ec3ce607-signed-shortcut-lost
+2026-12-17T15:53:38Z	signed-shortcut-lost|0xccb6a41b93a6c326a91652ca816be6a9faeac1b9	r-ccb6a41bb	refuter	agree	
+2026-12-17T15:54:08Z	signed-shortcut-lost|0xc3759911c8e7cd877ce6461ab91c1a7b589b2b8f	r-c3759911b	refuter	agree	
+2026-12-17T15:54:21Z	signed-shortcut-lost|0x3f202096c3a3f544bd8f5ca2793e83d5642d5bfb	r-3f202096b	refuter	agree	
+2026-12-17T15:55:51Z	signed-shortcut-lost|0xab960f71a011733b2d375b33b00ea546da1db1fa	a-ab960f71	author	finding	candidate INFORMATIONAL PQ-19 as ptoken-ab960f71-signed-shortcut-lost
+2026-12-17T15:56:21Z	signed-shortcut-lost|0x4e4994d3d794b4121285bff3f785ba6f6bbd0be2	a-4e4994d3	author	finding	confirmed INFORMATIONAL PQ-19 as petrotoken-4e4994d3-signed-shortcut-lost
+2026-12-17T15:56:31Z	signed-shortcut-lost|0xad93b1bef320fbbb9d1645dfafc7550fc254f272	a-ad93b1be	author	finding	confirmed INFORMATIONAL PQ-19 as liquiditypooltoken-ad93b1be-signed-shortcut-lost
+2026-12-17T15:56:40Z	signed-shortcut-lost|0xec3ce6070e9bc92c1943700beb5ee8936184df22	r-ec3ce607b	refuter	agree	
+2026-12-17T15:56:50Z	signed-shortcut-lost|0xd5816392cca087e3c00792b2be00d5abfad00021	a-d5816392	author	finding	candidate INFORMATIONAL PQ-19 as contract-d5816392-signed-shortcut-lost
+2026-12-17T15:56:59Z	signed-shortcut-lost|0xef356dc3b8bc8e69b572dc84e4e85754c9545081	a-ef356dc3	author	finding	confirmed INFORMATIONAL PQ-19 as marketplace-ef356dc3-signed-shortcut-lost
+2026-12-17T15:57:00Z	signed-shortcut-lost|0x3a4aae9621dedeb55b281383b5d006d9134d85ec	r-3a4aae96b	refuter	agree	
+2026-12-17T15:57:13Z	signed-shortcut-lost|0xa2576894493e5c2da06dc62df6789d95ecc49581	a-a2576894	author	finding	confirmed INFORMATIONAL PQ-19 as tickets-a2576894-signed-shortcut-lost
+2026-12-17T15:57:21Z	signed-shortcut-lost|0xca30c93b02514f86d5c86a6e375e3a330b435fb5	r-ca30c93bb	refuter	agree	
+2026-12-17T15:57:44Z	signed-shortcut-lost|0xb1b385542b6e80f77b94393ba8342c3af699f15c	a-b1b38554	author	finding	confirmed INFORMATIONAL PQ-19 as simpletoken-b1b38554-signed-shortcut-lost
+2026-12-17T15:58:52Z	signed-shortcut-lost|0x43dde507b355b85482304bc4a0e360229b596d11	a-43dde507	author	finding	confirmed INFORMATIONAL PQ-19 as mewtul-43dde507-signed-shortcut-lost
+2026-12-17T15:59:31Z	signed-shortcut-lost|0xc3759911c8e7cd877ce6461ab91c1a7b589b2b8f	reader-151	reader	kept	USDI proxy (implementation 0x26e78e4a): permit accepts only the holder's ECDSA signature, approve stays open: PQ-19 INFORMATIONAL notice. Paused at the block, the owner (no code, holds the 1,000,000 supply) can unpause, so dormant. Refuter agreed. No correction by the reader.
+2026-12-17T15:59:31Z	signed-shortcut-lost|0xccb6a41b93a6c326a91652ca816be6a9faeac1b9	reader-151	reader	kept	SBINFT forwarder UUPS proxy (implementation 0x2564c8ac, initialized): execute relays only when the ECDSA signature recovers to req.from, no ERC-1271 path: PQ-19 INFORMATIONAL notice, a candidate while the targets that trust it are unknown. Refuter agreed. No correction by the reader.
+2026-12-17T15:59:32Z	signed-shortcut-lost|0x3f202096c3a3f544bd8f5ca2793e83d5642d5bfb	reader-151	reader	kept	StakeWise 'Private ETH' vault proxy (implementation 0x28f325dd): permit is ecrecover only, approve stays open: PQ-19 INFORMATIONAL notice. Only the vault's own 1e9-wei security deposit is in shares; the whitelister can admit holders. Refuter agreed. No correction by the reader.
+2026-12-17T15:59:33Z	signed-shortcut-lost|0xec3ce6070e9bc92c1943700beb5ee8936184df22	reader-151	reader	kept	Rook (ROOK) UUPS proxy (implementation 0x2860f1c1, unverified): permit and delegateBySig are ECDSA only, approve and delegate stay open, not paused: PQ-19 INFORMATIONAL notice, candidate on bytecode evidence. Refuter agreed. No correction by the reader.
+2026-12-17T15:59:34Z	signed-shortcut-lost|0x3a4aae9621dedeb55b281383b5d006d9134d85ec	reader-151	reader	kept	ChiliCoinTest (CHITEST) UUPS proxy (implementation 0x29e68c21, unverified): permit is ECDSA only, approve stays open; a valid permit and a direct approve both succeed at the block: PQ-19 INFORMATIONAL notice, candidate on bytecode evidence. Refuter agreed. No correction by the reader.
+2026-12-17T15:59:35Z	signed-shortcut-lost|0xca30c93b02514f86d5c86a6e375e3a330b435fb5	reader-151	reader	kept	Backed bIB01 proxy (implementation 0x28a0b491, project backed-finance): signed permit and transfer recover the holder with ECDSA only, approve and transfer stay open: PQ-19 INFORMATIONAL notice, candidate on the open whitelist question. The refuter found the token's burner on the delegate whitelist at the block, so the signed path is live for it. No correction by the reader.
+2026-12-17T16:02:44Z	signed-shortcut-lost|0xef356dc3b8bc8e69b572dc84e4e85754c9545081	r-ef356dc3b	refuter	agree	
+2026-12-17T16:03:16Z	signed-shortcut-lost|0x47aacda819de506de9fd6c8bd4434b1fc0f7ec2c	a-47aacda8	author	question	question
+2026-12-17T16:03:18Z	signed-shortcut-lost|0x4e4994d3d794b4121285bff3f785ba6f6bbd0be2	r-4e4994d3b	refuter	agree	
+2026-12-17T16:03:19Z	signed-shortcut-lost|0xad93b1bef320fbbb9d1645dfafc7550fc254f272	r-ad93b1beb	refuter	agree	
+2026-12-17T16:03:24Z	signed-shortcut-lost|0x43dde507b355b85482304bc4a0e360229b596d11	r-43dde507b	refuter	agree	
+2026-12-17T16:03:40Z	signed-shortcut-lost|0xab960f71a011733b2d375b33b00ea546da1db1fa	r-ab960f71b	refuter	agree	
+2026-12-17T16:04:07Z	signed-shortcut-lost|0xd5816392cca087e3c00792b2be00d5abfad00021	r-d5816392b	refuter	agree	
+2026-12-17T16:04:14Z	signed-shortcut-lost|0xb1b385542b6e80f77b94393ba8342c3af699f15c	r-b1b38554b	refuter	agree	
+2026-12-17T16:04:22Z	signed-shortcut-lost|0xa2576894493e5c2da06dc62df6789d95ecc49581	r-a2576894b	refuter	agree	
+2026-12-17T16:05:05Z	fixed-signer|0xe1f7e5116b900ab45b3379e2bf67d67f85ce3362	a-e1f7e511	author	not-affected	not-affected
+2026-12-17T16:05:22Z	signed-shortcut-lost|0xcc9efbf580120676bfb3420fbd2cfc34019a1967	a-cc9efbf5	author	finding	confirmed INFORMATIONAL PQ-19 as pendlestkghosy-cc9efbf5-signed-shortcut-lost
+2026-12-17T16:05:25Z	signed-shortcut-lost|0xf1f6b8cc3a0d544a40f1d29909396378370e6938	a-f1f6b8cc	author	finding	confirmed INFORMATIONAL PQ-19 as gousd-f1f6b8cc-signed-shortcut-lost
+2026-12-17T16:06:04Z	signed-shortcut-lost|0xad011487e5ac744b788d6bb27a6d01c6d42db4a6	a-ad011487	author	finding	confirmed INFORMATIONAL PQ-19 as exchangev2-ad011487-signed-shortcut-lost
+2026-12-17T16:06:59Z	signed-shortcut-lost|0x4e52e1c89d2a818e474d0cb41fc9776d1b235183	a-4e52e1c8	author	finding	candidate INFORMATIONAL PQ-19 as contract-4e52e1c8-signed-shortcut-lost
+2026-12-17T16:07:48Z	signed-shortcut-lost|0xef356dc3b8bc8e69b572dc84e4e85754c9545081	reader-151	reader	kept	Polytrade Marketplace proxy (implementation 0x2e076465, project polytrade): offer checks only the offeror's ECDSA signature, list and buy stay open as direct calls: PQ-19 INFORMATIONAL notice. Refuter agreed. No correction by the reader.
+2026-12-17T16:07:49Z	signed-shortcut-lost|0x4e4994d3d794b4121285bff3f785ba6f6bbd0be2	reader-151	reader	kept	Oil Empire (Petro) proxy (implementation 0x3192c419), 1,481,526,000 supply: permit is ecrecover only, approve stays open; a fresh-key permit passes at the block: PQ-19 INFORMATIONAL notice. Refuter agreed. No correction by the reader.
+2026-12-17T16:07:50Z	signed-shortcut-lost|0xad93b1bef320fbbb9d1645dfafc7550fc254f272	reader-151	reader	kept	Tenderize tGRT-GRT LP token, EIP-1167 clone of 0x365bf54b: permit accepts only an ECDSA signer equal to the owner (an ERC-1271 owner is refused), approve stays open: PQ-19 INFORMATIONAL notice. Refuter agreed. No correction by the reader.
+2026-12-17T16:07:51Z	signed-shortcut-lost|0x43dde507b355b85482304bc4a0e360229b596d11	reader-151	reader	kept	mewtul token proxy (implementation 0x2f8fa669), 1e28 supply: permit and delegateBySig are ECDSA only, approve and delegate stay open, not paused: PQ-19 INFORMATIONAL notice. Refuter agreed. No correction by the reader.
+2026-12-17T16:07:52Z	signed-shortcut-lost|0xab960f71a011733b2d375b33b00ea546da1db1fa	reader-151	reader	kept	ParaSpace pFRAX proxy (PToken 0x2c337f74), 10.6 pFRAX against 10.17 FRAX held: permit is ecrecover only, approve stays open: PQ-19 INFORMATIONAL notice, candidate while whose is unread. Refuter agreed. No correction by the reader.
+2026-12-17T16:07:53Z	signed-shortcut-lost|0xb1b385542b6e80f77b94393ba8342c3af699f15c	reader-151	reader	kept	Resolv-named USR SimpleToken proxy (implementation 0x35533f54, not the main USR), supply 0: permit is ECDSA only, approve stays open: PQ-19 INFORMATIONAL notice. Refuter agreed. No correction by the reader.
+2026-12-17T16:07:54Z	signed-shortcut-lost|0xd5816392cca087e3c00792b2be00d5abfad00021	reader-151	reader	kept	AllUnity (AUT) proxy (implementation 0x2f68f365, unverified): permit refuses even an owner whose code accepts any ERC-1271 signature, approve stays open, supply 0: PQ-19 INFORMATIONAL notice, candidate on bytecode evidence. Refuter agreed. No correction by the reader.
+2026-12-17T16:07:55Z	signed-shortcut-lost|0xa2576894493e5c2da06dc62df6789d95ecc49581	reader-151	reader	kept	Opulous Tickets proxy (implementation 0x2eb325f1), 1,000,050 OPT: permit accepts only the holder's ECDSA signature, approve stays open, not paused: PQ-19 INFORMATIONAL notice. Its operator-signed claim/buy/bridge/redeem paths are a separate PQ-17 issue. Refuter agreed. No correction by the reader.
+2026-12-17T16:10:39Z	signed-shortcut-lost|0xf1f6b8cc3a0d544a40f1d29909396378370e6938	r-f1f6b8ccb	refuter	agree	
+2026-12-17T16:11:04Z	signed-shortcut-lost|0x47aacda819de506de9fd6c8bd4434b1fc0f7ec2c	r-47aacda8b	refuter	disagree	verdict: a check does settle it: permit (selector d505accf) recovers with ECDSA only (ERC20PermitUpgradeable line 71-72) for the named owner, and the direct approve (EgeMoneyV5 line 79) is open since paused() is false; this is a PQ-19 migration notice, INFORMATIONAL, impact liveness, whose users, on the proxy 0x47aacda8 running 0x385f7422
+2026-12-17T16:11:05Z	signed-shortcut-lost|0xcc9efbf580120676bfb3420fbd2cfc34019a1967	r-cc9efbf5b	refuter	agree	
+2026-12-17T16:11:29Z	signed-shortcut-lost|0xad011487e5ac744b788d6bb27a6d01c6d42db4a6	r-ad011487b	refuter	agree	
+2026-12-17T16:13:11Z	signed-shortcut-lost|0x4e52e1c89d2a818e474d0cb41fc9776d1b235183	r-4e52e1c8b	refuter	agree	
+2026-12-17T16:15:08Z	fixed-signer|0xe1f7e5116b900ab45b3379e2bf67d67f85ce3362	r-e1f7e511b	refuter	disagree	proxies: six initialized EIP-1167 clones of VES, made by its factory 0xa9Ee3cD5 (slot 1 = this address), run this code and hold VES tokens; the removal must say so and a row must be added for the clone in use that holds the most (e.g. 0xf3a0D4dC57dfbffbd2BD74d32bBc94fefD127B46, owner 0x8f643aCb, 1,000 VES), with the other five as its copies
+2026-12-17T16:16:13Z	fixed-signer|0xe1f7e5116b900ab45b3379e2bf67d67f85ce3362	reader-151	author	not-affected	not-affected
+2026-12-17T16:16:39Z	signed-shortcut-lost|0xf1f6b8cc3a0d544a40f1d29909396378370e6938	reader-151	reader	kept	GoUSD proxy (implementation 0x38fe9202, project bitgo), supply 0: permit is ECDSA only, approve stays open: PQ-19 INFORMATIONAL notice. Refuter agreed. No correction by the reader.
+2026-12-17T16:16:40Z	signed-shortcut-lost|0xcc9efbf580120676bfb3420fbd2cfc34019a1967	reader-151	reader	kept	Pendle SY stkGHO proxy (implementation 0x3ae50112): permit is ECDSA only, approve stays open, not paused: PQ-19 INFORMATIONAL notice. value.usd is the AAVE reward it holds for holders (whose users, from the reward state and the reward-claim path); the refuter agreed with whose. No correction by the reader.
+2026-12-17T16:16:42Z	signed-shortcut-lost|0xad011487e5ac744b788d6bb27a6d01c6d42db4a6	reader-151	reader	kept	Rarible ExchangeV2-code proxy (implementation 0x3ec37ac9): a 65-byte order signature is recovered with ECDSA, which reverts on an empty recovery before ERC-1271 is asked, so a maker with real code loses signed orders but can still send the match itself: PQ-19 INFORMATIONAL notice. Refuter agreed. No correction by the reader; 0x8b620105 runs the same code and is on #3290's copies list.
+2026-12-17T16:16:43Z	signed-shortcut-lost|0x4e52e1c89d2a818e474d0cb41fc9776d1b235183	reader-151	reader	kept	Attribute Point (AP) proxy (implementation 0x3af5356b, unverified), supply 0: permit is ECDSA only, approve stays open: PQ-19 INFORMATIONAL notice, candidate on bytecode evidence. Refuter agreed. No correction by the reader.
+2026-12-17T16:16:44Z	signed-shortcut-lost|0x47aacda819de506de9fd6c8bd4434b1fc0f7ec2c	reader-151	reader	question	Left for the owners: not settled in this lane. EGEM proxy running 0x385f7422, supply 1.1e17 at the block.
+2026-12-17T16:16:45Z	fixed-signer|0xf3a0d4dc57dfbffbd2bd74d32bbc94fefd127b46	reader-151	add		EIP-1167 clone of VES 0xe1f7e511, created by factory 0xa9ee3cd5 at nonce 2; initialized with a live owner and holding 1,000 VES that leave only through the fixed-signer withdraw; the clone holding the most of six (0xcd295ed5, 0xbd3fb2c1, 0xd3bf8000, 0x6f18addd, 0xbac9a6e7 are its copies).
+2026-12-17T16:20:22Z	fixed-signer|0xe1f7e5116b900ab45b3379e2bf67d67f85ce3362	r-e1f7e511c1	refuter	agree	
+2026-12-17T16:26:39Z	signed-shortcut-lost|0xca30c93b02514f86d5c86a6e375e3a330b435fb5	reader-151	reopen		Reopened: the card check rejected it as unproven.
+2026-12-17T16:26:40Z	signed-shortcut-lost|0x3a4aae9621dedeb55b281383b5d006d9134d85ec	reader-151	reopen		Reopened: the card check rejected it as unproven.
+2026-12-17T16:26:40Z	signed-shortcut-lost|0x4e52e1c89d2a818e474d0cb41fc9776d1b235183	reader-151	reopen		Reopened: the card check rejected it as unproven.
+2026-12-17T16:26:40Z	signed-shortcut-lost|0xec3ce6070e9bc92c1943700beb5ee8936184df22	reader-151	reopen		Reopened: the card check rejected it as unproven.
+2026-12-17T16:28:05Z	signed-shortcut-lost|0x3a4aae9621dedeb55b281383b5d006d9134d85ec	reader-151	author	finding	candidate INFORMATIONAL PQ-19 as chilicointest-3a4aae96-signed-shortcut-lost
+2026-12-17T16:28:58Z	fixed-signer|0xe1f7e5116b900ab45b3379e2bf67d67f85ce3362	r-e1f7e511c2	refuter	agree	
+2026-12-17T16:28:59Z	signed-shortcut-lost|0x4e52e1c89d2a818e474d0cb41fc9776d1b235183	reader-151	author	finding	candidate INFORMATIONAL PQ-19 as contract-4e52e1c8-signed-shortcut-lost
+2026-12-17T16:29:44Z	signed-shortcut-lost|0xec3ce6070e9bc92c1943700beb5ee8936184df22	reader-151	author	finding	candidate INFORMATIONAL PQ-19 as contract-ec3ce607-signed-shortcut-lost
+2026-12-17T16:31:14Z	signed-shortcut-lost|0xca30c93b02514f86d5c86a6e375e3a330b435fb5	reader-151	author	finding	confirmed INFORMATIONAL PQ-19 as backedtokenimplementation-ca30c93b-signed-shortcut-lost
+2026-12-17T16:31:26Z	signed-shortcut-lost|0xca30c93b02514f86d5c86a6e375e3a330b435fb5	reader-151	author	finding	confirmed INFORMATIONAL PQ-19 as backedtokenimplementation-ca30c93b-signed-shortcut-lost
+2026-12-17T16:32:03Z	fixed-signer|0xe1f7e5116b900ab45b3379e2bf67d67f85ce3362	reader-151	reader	removed	VES at its own address was never initialized (owner zero, isInitialized false, no VES or ETH); its only signed function, withdraw, is owner-only and reverts for any caller here. The code is in use at six EIP-1167 clones made by factory 0xa9ee3cd5; clone 0xf3a0d4dc (tied for most, 1,000 VES, unpriced) gets its own row, the others are its copies. The first refuter showed the original disproof missed the clones; the reader corrected it and two fresh refuters agreed with the corrected text.
+2026-12-17T16:32:04Z	signed-shortcut-lost|0xca30c93b02514f86d5c86a6e375e3a330b435fb5	reader-151	reader	kept	Settled again after the card check rejected it as unproven: the reader had the ERC-1271 claim backed by a call that gives the holder code answering ERC-1271 and shows permit (and delegateBySig on ROOK) still reverts, plus reads for unbacked notes; Backed bIB01 now states its path is live for the whitelisted burner. Finding and rating unchanged.
+2026-12-17T16:32:05Z	signed-shortcut-lost|0x3a4aae9621dedeb55b281383b5d006d9134d85ec	reader-151	reader	kept	Settled again after the card check rejected it as unproven: the reader had the ERC-1271 claim backed by a call that gives the holder code answering ERC-1271 and shows permit (and delegateBySig on ROOK) still reverts, plus reads for unbacked notes; Backed bIB01 now states its path is live for the whitelisted burner. Finding and rating unchanged.
+2026-12-17T16:32:06Z	signed-shortcut-lost|0x4e52e1c89d2a818e474d0cb41fc9776d1b235183	reader-151	reader	kept	Settled again after the card check rejected it as unproven: the reader had the ERC-1271 claim backed by a call that gives the holder code answering ERC-1271 and shows permit (and delegateBySig on ROOK) still reverts, plus reads for unbacked notes; Backed bIB01 now states its path is live for the whitelisted burner. Finding and rating unchanged.
+2026-12-17T16:32:07Z	signed-shortcut-lost|0xec3ce6070e9bc92c1943700beb5ee8936184df22	reader-151	reader	kept	Settled again after the card check rejected it as unproven: the reader had the ERC-1271 claim backed by a call that gives the holder code answering ERC-1271 and shows permit (and delegateBySig on ROOK) still reverts, plus reads for unbacked notes; Backed bIB01 now states its path is live for the whitelisted burner. Finding and rating unchanged.
+2026-12-17T16:35:56Z	fixed-signer|0xe1f7e5116b900ab45b3379e2bf67d67f85ce3362	reader-151	file	removed	
+2026-12-17T16:35:56Z	signed-shortcut-lost|0x3a4aae9621dedeb55b281383b5d006d9134d85ec	reader-151	file	kept	findings/chilicointest-3a4aae96-signed-shortcut-lost.md
+2026-12-17T16:35:56Z	signed-shortcut-lost|0x3f202096c3a3f544bd8f5ca2793e83d5642d5bfb	reader-151	file	kept	findings/ethpriverc20vault-3f202096-signed-shortcut-lost.md
+2026-12-17T16:35:56Z	signed-shortcut-lost|0x43dde507b355b85482304bc4a0e360229b596d11	reader-151	file	kept	findings/mewtul-43dde507-signed-shortcut-lost.md
+2026-12-17T16:35:56Z	signed-shortcut-lost|0x4e4994d3d794b4121285bff3f785ba6f6bbd0be2	reader-151	file	kept	findings/petrotoken-4e4994d3-signed-shortcut-lost.md
+2026-12-17T16:35:56Z	signed-shortcut-lost|0x4e52e1c89d2a818e474d0cb41fc9776d1b235183	reader-151	file	kept	findings/contract-4e52e1c8-signed-shortcut-lost.md
+2026-12-17T16:35:56Z	signed-shortcut-lost|0xa2576894493e5c2da06dc62df6789d95ecc49581	reader-151	file	kept	findings/tickets-a2576894-signed-shortcut-lost.md
+2026-12-17T16:35:56Z	signed-shortcut-lost|0xab960f71a011733b2d375b33b00ea546da1db1fa	reader-151	file	kept	findings/ptoken-ab960f71-signed-shortcut-lost.md
+2026-12-17T16:35:56Z	signed-shortcut-lost|0xad011487e5ac744b788d6bb27a6d01c6d42db4a6	reader-151	file	kept	findings/exchangev2-ad011487-signed-shortcut-lost.md
+2026-12-17T16:35:56Z	signed-shortcut-lost|0xad93b1bef320fbbb9d1645dfafc7550fc254f272	reader-151	file	kept	findings/liquiditypooltoken-ad93b1be-signed-shortcut-lost.md
+2026-12-17T16:35:56Z	signed-shortcut-lost|0xb1b385542b6e80f77b94393ba8342c3af699f15c	reader-151	file	kept	findings/simpletoken-b1b38554-signed-shortcut-lost.md
+2026-12-17T16:35:56Z	signed-shortcut-lost|0xc3759911c8e7cd877ce6461ab91c1a7b589b2b8f	reader-151	file	kept	findings/stablecoin-c3759911-signed-shortcut-lost.md
+2026-12-17T16:35:56Z	signed-shortcut-lost|0xca30c93b02514f86d5c86a6e375e3a330b435fb5	reader-151	file	kept	findings/backedtokenimplementation-ca30c93b-signed-shortcut-lost.md
+2026-12-17T16:35:56Z	signed-shortcut-lost|0xcc9efbf580120676bfb3420fbd2cfc34019a1967	reader-151	file	kept	findings/pendlestkghosy-cc9efbf5-signed-shortcut-lost.md
+2026-12-17T16:35:56Z	signed-shortcut-lost|0xccb6a41b93a6c326a91652ca816be6a9faeac1b9	reader-151	file	kept	findings/sbinftforwarder-ccb6a41b-signed-shortcut-lost.md
+2026-12-17T16:35:56Z	signed-shortcut-lost|0xd5816392cca087e3c00792b2be00d5abfad00021	reader-151	file	kept	findings/contract-d5816392-signed-shortcut-lost.md
+2026-12-17T16:35:56Z	signed-shortcut-lost|0xec3ce6070e9bc92c1943700beb5ee8936184df22	reader-151	file	kept	findings/contract-ec3ce607-signed-shortcut-lost.md
+2026-12-17T16:35:56Z	signed-shortcut-lost|0xef356dc3b8bc8e69b572dc84e4e85754c9545081	reader-151	file	kept	findings/marketplace-ef356dc3-signed-shortcut-lost.md
+2026-12-17T16:35:56Z	signed-shortcut-lost|0xf1f6b8cc3a0d544a40f1d29909396378370e6938	reader-151	file	kept	findings/gousd-f1f6b8cc-signed-shortcut-lost.md
