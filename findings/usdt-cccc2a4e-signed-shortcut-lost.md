@@ -195,6 +195,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Card is clear, complete and factually correct."
   claims: "e706b9793164116b3caf5ec21aa50de7cb32bd2b3d89a752bc37c7976ec3db8c"
+- who: "skylenet:T-01a28215-a331-7030-8c02-ed68e8112280, GLM"
+  date: 2026-12-17
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every claim holds: all facts and checks re-ran clean on the node at the block, the pattern and rating match the rules, and no other card covers the same issue"
+  claims: "e706b9793164116b3caf5ec21aa50de7cb32bd2b3d89a752bc37c7976ec3db8c"
 related: []
 ---
 
