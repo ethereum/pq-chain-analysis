@@ -323,7 +323,7 @@ reviews:
     the next set (374-383). The client is not active at the block: the gateway names another light client and latestBeefyBlock
     is 28,206,087. Resolved the refuter''s objection: added a sender-gas-limits row for this address, reworded the
     justification, added the gas detail and the loop and count checks; the separate PQ-18 card will be linked in
-    related when filed. Reworded after filing: the ruled-out line no longer says no admin and two check ids were
+    related when filed. Reworded after filing: the ruled-out line was shortened and two check ids were
     renamed.'
 - who: "reader-145"
   date: 2026-12-17
