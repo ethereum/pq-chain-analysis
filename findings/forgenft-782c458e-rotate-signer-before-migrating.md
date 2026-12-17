@@ -220,7 +220,7 @@ checks:
   - 0
   - 0
   - '0x0000000000000000000000000000000000000000'
-  says: getMintWindow returns an unset window for a collection with no window
+  says: getMintWindow returns no active window at the block for a collection with no window
   for:
   - evidence-3
   - what
@@ -266,6 +266,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: mint gates on ecrecover==messageSigner (Forge.sol:291), updateSigner/setMintWindow are onlyOwner; checks show no window set and mint reverting \"Minting has closed\"."
   claims: "634e8ec728f3b55f26416467de0d6d8438567fc289b375a72145a0cf7c06e362"
+- who: "reader-145, Qwen"
+  date: 2026-12-17
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: mint gates on ecrecover==messageSigner (Forge.sol:291), updateSigner/setMintWindow onlyOwner; card states the path is dormant (no window set, mint reverts) \u2014 every check ok."
+  claims: "bcd4f5c537f0217bc2def58966af09d43605151ee1246901b5ed4a96e0aa7423"
 related: []
 ---
 
