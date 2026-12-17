@@ -1,0 +1,338 @@
+[
+ {
+  "id": "proxy-code",
+  "says": "the row address holds the 1,137-byte proxy contract",
+  "status": "ok",
+  "found": "contract, 1,137 bytes"
+ },
+ {
+  "id": "proxy-impl",
+  "says": "the proxy's implementation is 0x98233b9a48ee2caa87d1f7755e728e704ba0805c",
+  "status": "ok",
+  "found": "0x98233b9a48ee2caa87d1f7755e728e704ba0805c"
+ },
+ {
+  "id": "proxy-slot",
+  "says": "the proxy's slot 2 holds the implementation address",
+  "status": "ok",
+  "found": "0x00000000000000000000000098233b9a48ee2caa87d1f7755e728e704ba0805c"
+ },
+ {
+  "id": "impl-code",
+  "says": "the implementation holds 14,771 bytes of code",
+  "status": "ok",
+  "found": "contract, 14,771 bytes"
+ },
+ {
+  "id": "exec-sel",
+  "says": "the implementation has the executeSignatures selector",
+  "status": "ok",
+  "found": "0x232a2c1d present"
+ },
+ {
+  "id": "msg-prefix",
+  "says": "the implementation holds the Ethereum signed-message prefix",
+  "status": "ok",
+  "found": "present in 14,771 bytes"
+ },
+ {
+  "id": "msg-104",
+  "says": "the implementation pushes the message length 104",
+  "status": "ok",
+  "found": "present in 14,771 bytes"
+ },
+ {
+  "id": "ecrecover-call",
+  "says": "the signature loop calls precompile 1 with a 128-byte input, all gas (GAS then CALL), and reads a 32-byte output",
+  "status": "ok",
+  "found": "present in 14,771 bytes"
+ },
+ {
+  "id": "no-1271",
+  "says": "the bridge implementation has no ERC-1271 selector",
+  "status": "ok",
+  "found": "absent in 14,771 bytes"
+ },
+ {
+  "id": "v-no-1271",
+  "says": "the validator implementation has no ERC-1271 selector",
+  "status": "ok",
+  "found": "absent in 5,943 bytes"
+ },
+ {
+  "id": "isval-sel",
+  "says": "the implementation has the isValidator selector",
+  "status": "ok",
+  "found": "0xfacd743b present"
+ },
+ {
+  "id": "mint-sel",
+  "says": "the implementation has the token mint selector",
+  "status": "ok",
+  "found": "0x40c10f19 present"
+ },
+ {
+  "id": "bridge-mode",
+  "says": "the bridge reports the native-to-erc bridge mode",
+  "status": "ok",
+  "found": "0x92a8d7fe"
+ },
+ {
+  "id": "bridge-vc",
+  "says": "the bridge names 0x6faa16bfc8a0014fd04ec04cc0c57390bbe63dd1 as its validator contract",
+  "status": "ok",
+  "found": "0x6faa16bfc8a0014fd04ec04cc0c57390bbe63dd1"
+ },
+ {
+  "id": "bridge-req",
+  "says": "the bridge returns one required signature",
+  "status": "ok",
+  "found": "1"
+ },
+ {
+  "id": "bridge-isinit",
+  "says": "the bridge is initialized",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "bridge-owner",
+  "says": "the bridge owner is 0x131c608ee32e18430edb439296d1d40819b509e9",
+  "status": "ok",
+  "found": "0x131c608ee32e18430edb439296d1d40819b509e9"
+ },
+ {
+  "id": "proxy-owner",
+  "says": "the proxy owner is 0x131c608ee32e18430edb439296d1d40819b509e9",
+  "status": "ok",
+  "found": "0x131c608ee32e18430edb439296d1d40819b509e9"
+ },
+ {
+  "id": "owner-code",
+  "says": "the owner and validator account holds no code at the block",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "owner-nonce",
+  "says": "the owner and validator account has sent transactions",
+  "status": "ok",
+  "found": "72"
+ },
+ {
+  "id": "v-impl",
+  "says": "the validator proxy's implementation is 0x79789942fd638efcbb42dfb2873002097bc700fa",
+  "status": "ok",
+  "found": "0x79789942fd638efcbb42dfb2873002097bc700fa"
+ },
+ {
+  "id": "v-owner",
+  "says": "the validator contract owner is 0x131c608ee32e18430edb439296d1d40819b509e9",
+  "status": "ok",
+  "found": "0x131c608ee32e18430edb439296d1d40819b509e9"
+ },
+ {
+  "id": "v-count",
+  "says": "the validator contract has one validator",
+  "status": "ok",
+  "found": "1"
+ },
+ {
+  "id": "v-list",
+  "says": "the validator list holds only 0x131c608ee32e18430edb439296d1d40819b509e9",
+  "status": "ok",
+  "found": "('0x131c608ee32e18430edb439296d1d40819b509e9',)"
+ },
+ {
+  "id": "v-isval",
+  "says": "the owner address is a validator",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "v-isval-zero",
+  "says": "the zero address is not a validator",
+  "status": "ok",
+  "found": "False"
+ },
+ {
+  "id": "v-req",
+  "says": "the validator contract requires one signature",
+  "status": "ok",
+  "found": "1"
+ },
+ {
+  "id": "v-src-isval",
+  "says": "isValidator checks membership in the validator list",
+  "status": "ok",
+  "found": ".sol lines 184-185: function isValidator(address _validator) public view returns (bool) { return _validator != F_ADDR && getNextValidator(_v"
+ },
+ {
+  "id": "v-src-add",
+  "says": "addValidator is onlyOwner in the verified validator implementation",
+  "status": "ok",
+  "found": ".sol lines 270-270: function addValidator(address _validator, address _reward) external onlyOwner {"
+ },
+ {
+  "id": "v-src-remove",
+  "says": "removeValidator is onlyOwner in the verified validator implementation",
+  "status": "ok",
+  "found": ".sol lines 277-277: function removeValidator(address _validator) external onlyOwner {"
+ },
+ {
+  "id": "v-src-only",
+  "says": "the onlyOwner modifier requires the caller to equal owner()",
+  "status": "ok",
+  "found": ".sol lines 85-88: modifier onlyOwner() { require(msg.sender == owner()); _; }"
+ },
+ {
+  "id": "v-src-remguard",
+  "says": "removing a validator requires more validators than required signatures",
+  "status": "ok",
+  "found": ".sol lines 154-156: function _removeValidator(address _validator) internal { require(validatorCount() > requiredSignatures()); require(isVal"
+ },
+ {
+  "id": "add-ok",
+  "says": "the owner's addValidator call succeeds",
+  "status": "ok",
+  "found": "0x"
+ },
+ {
+  "id": "add-guard",
+  "says": "addValidator from a non-owner reverts",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted', 'data': '0x'})"
+ },
+ {
+  "id": "remove-now",
+  "says": "removing the only validator reverts while count equals required signatures",
+  "status": "ok",
+  "found": "reverted (eth_call: {'data': '0x', 'code': 3, 'message': 'execution reverted'})"
+ },
+ {
+  "id": "remove-after-add",
+  "says": "after a second validator is added the owner can remove the old one",
+  "status": "ok",
+  "found": "0x"
+ },
+ {
+  "id": "wetc-token",
+  "says": "the bridge names 0xae2dc7508767a8ee157d97d81261ceb8a7fcf62a as its token",
+  "status": "ok",
+  "found": "0xae2dc7508767a8ee157d97d81261ceb8a7fcf62a"
+ },
+ {
+  "id": "wetc-name",
+  "says": "the token name is WrappedETC",
+  "status": "ok",
+  "found": "WrappedETC"
+ },
+ {
+  "id": "wetc-symbol",
+  "says": "the token symbol is WETC",
+  "status": "ok",
+  "found": "WETC"
+ },
+ {
+  "id": "wetc-owner",
+  "says": "the bridge is the token owner and can mint",
+  "status": "ok",
+  "found": "0xebfb3532ede8d9b1528fe8762d9ba6978112e4d0"
+ },
+ {
+  "id": "wetc-supply",
+  "says": "the WETC total supply is zero at the block",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "bridge-wetc",
+  "says": "the bridge holds no WETC at the block",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "bridge-eth",
+  "says": "the bridge holds no ETH at the block",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "minting-open",
+  "says": "the token's minting is not finished",
+  "status": "ok",
+  "found": "False"
+ },
+ {
+  "id": "mint-guard",
+  "says": "the token's mint rejects a caller other than its owner",
+  "status": "ok",
+  "found": "reverted (eth_call: {'data': '0x', 'code': 3, 'message': 'execution reverted'})"
+ },
+ {
+  "id": "mint-owner-ok",
+  "says": "the bridge, as token owner, can mint",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "init-reverts",
+  "says": "the bridge's initialize cannot be called again",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted', 'data': '0x'})"
+ },
+ {
+  "id": "exec-max",
+  "says": "the per-transaction execution limit is 2e21 base units",
+  "status": "ok",
+  "found": "2000000000000000000000"
+ },
+ {
+  "id": "exec-total",
+  "says": "nothing has been executed today",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "probe-ok",
+  "says": "a 104-byte message signed by a test key executes once that key is a validator, calling token mint",
+  "status": "ok",
+  "found": "0x"
+ },
+ {
+  "id": "probe-real-token",
+  "says": "the same message executes with the real WETC token once the test key is a validator",
+  "status": "ok",
+  "found": "0x"
+ },
+ {
+  "id": "probe-no-validator",
+  "says": "the same message reverts when the signer is not a validator",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted', 'data': '0x'})"
+ },
+ {
+  "id": "probe-wrong-signer",
+  "says": "a signature from another key reverts",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted', 'data': '0x'})"
+ },
+ {
+  "id": "probe-short",
+  "says": "a message shorter than 104 bytes reverts",
+  "status": "ok",
+  "found": "reverted (eth_call: {'data': '0x', 'code': 3, 'message': 'execution reverted'})"
+ },
+ {
+  "id": "probe-wrong-contract",
+  "says": "a message naming another contract address reverts",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted', 'data': '0x'})"
+ },
+ {
+  "id": "probe-empty-recovery",
+  "says": "an empty ecrecover return (invalid v) reverts because the recovered zero address is not a validator",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted', 'data': '0x'})"
+ }
+]
