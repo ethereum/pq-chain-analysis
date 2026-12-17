@@ -1,0 +1,56 @@
+[
+ {
+  "id": "sold-out",
+  "says": "111 of the 111 cap are minted at the block: the mint side of the relayed path is closed regardless of any signature",
+  "status": "ok",
+  "found": "111"
+ },
+ {
+  "id": "contract-holds-no-nft",
+  "says": "the contract owns none of its own NFTs at the block, so the relayed inner call, which always runs as the contract, can never pass the transfer/approve ownership gate",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "msgsender-base",
+  "says": "the only _msgSender in the verified tree is OpenZeppelin's base returning msg.sender, i.e. the contract itself in the relay's inner call",
+  "status": "ok",
+  "found": "@openzeppelin/contracts/utils/Context.sol lines 17-18: function _msgSender() internal view virtual returns (address) { return msg.sender;"
+ },
+ {
+  "id": "no-override-tradeable",
+  "says": "ContextMixin is inherited for its msgSender() helper, but no contract in the verified tree overrides _msgSender to call it (a grep over the tree finds no other _msgSender definition)",
+  "status": "ok",
+  "found": "/contracts/ERC721Tradeable.sol lines 22-22: contract ERC721Tradeable is ERC721, ContextMixin, NativeMetaTransaction, Ownable {"
+ },
+ {
+  "id": "dead-mixin",
+  "says": "the helper that would read the appended user address from the calldata tail is defined but never called anywhere in the verified tree",
+  "status": "ok",
+  "found": "/contracts/common/meta-transactions/ContentMixin.sol lines 6-6: function msgSender()"
+ },
+ {
+  "id": "transferfrom-gate",
+  "says": "transferFrom is gated on the inner caller, which is the contract itself in a relayed call and the holder in a direct call; direct calls need no signature",
+  "status": "ok",
+  "found": "@openzeppelin/contracts/token/ERC721/ERC721.sol lines 156-156: require(_isApprovedOrOwner(_msgSender(), tokenId), \"ERC721: caller is not token owner nor approved\");"
+ },
+ {
+  "id": "no-eth-held",
+  "says": "the address holds no ETH at the block, matching the card's $0",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "no-1271",
+  "says": "the ERC-1271 isValidSignature selector is not in the runtime code: a coded signer is never asked another way",
+  "status": "ok",
+  "found": "absent in 10,667 bytes"
+ },
+ {
+  "id": "no-1271-shape",
+  "says": "the shift-built form of the ERC-1271 check newer compilers emit is absent too",
+  "status": "ok",
+  "found": "absent in 10,667 bytes"
+ }
+]

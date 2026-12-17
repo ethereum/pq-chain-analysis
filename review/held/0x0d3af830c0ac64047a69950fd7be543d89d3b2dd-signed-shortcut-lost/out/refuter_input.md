@@ -65,6 +65,9 @@ Evidence:
 - [ok] no-1271-legacy: the deployed code holds no legacy isValidSignature selector
     {"bytecode": "0x5cd7484902341a8c1404469e27c94ce185c3cfc9", "has": "20c13b0b", "absent": true}
     found: absent in 23,406 bytes
+- [ok] no-1271-shifted: the deployed code holds no shifted-form ERC-1271 selector constant either
+    {"bytecode": "0x5cd7484902341a8c1404469e27c94ce185c3cfc9", "has": "0b135d3f", "absent": true}
+    found: absent in 23,406 bytes
 - [ok] deposit-in: a deposit pulls the pool's asset token from the sender
     {"source": "0x5cd7484902341a8c1404469e27c94ce185c3cfc9", "file": "src/minter/StabilityPool_v3.sol", "line": 453, "has": "IERC20(ASSET_TOKEN).safeTransferFrom(sender, address(this), assetsDeposited);"}
     found: src/minter/StabilityPool_v3.sol lines 453-453: IERC20(ASSET_TOKEN).safeTransferFrom(sender, address(this), assetsDeposited);
@@ -83,3 +86,12 @@ Evidence:
 - [ok] name: the pool names itself a Harbor stability pool
     {"call": "0x0d3af830c0ac64047a69950fd7be543d89d3b2dd", "fn": "name()(string)", "is": "Harbor stability pool: haEUR (hsSTETH)"}
     found: Harbor stability pool: haEUR (hsSTETH)
+- [ok] eth-zero: the pool holds no ETH at the block
+    {"call": "0xca11bde05977b3631167028862be2a173976ca11", "fn": "getEthBalance(address)(uint256)", "args": ["0x0d3af830c0ac64047a69950fd7be543d89d3b2dd"], "is": 0}
+    found: 0
+- [ok] asset-token: the address of the asset token the pool's deposits pull in
+    {"call": "0x0d3af830c0ac64047a69950fd7be543d89d3b2dd", "fn": "ASSET_TOKEN()(address)", "is": "0x8415371e36bee02b99059c30049f4bbfe8e55785"}
+    found: 0x8415371e36bee02b99059c30049f4bbfe8e55785
+- [ok] asset-balance: the pool held none of its asset token at the block
+    {"call": "0x8415371e36bee02b99059c30049f4bbfe8e55785", "fn": "balanceOf(address)(uint256)", "args": ["0x0d3af830c0ac64047a69950fd7be543d89d3b2dd"], "is": 0}
+    found: 0

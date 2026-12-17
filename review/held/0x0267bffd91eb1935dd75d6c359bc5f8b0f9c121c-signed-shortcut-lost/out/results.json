@@ -1,0 +1,14 @@
+[
+ {
+  "id": "no-msgsender",
+  "says": "ContentMixin defines msgSender() but Akairo never calls it: the relayed inner call acts as the contract itself",
+  "status": "ok",
+  "found": "/contracts/common/meta-transactions/ContentMixin.sol lines 1-30: // SPDX-License-Identifier: MIT pragma solidity ^0.8.0; abstract contract ContextMixin { function msgSender() internal v"
+ },
+ {
+  "id": "supply-zero",
+  "says": "the token is sold out: totalSupply reads the full 111 of the constant cap",
+  "status": "ok",
+  "found": "111"
+ }
+]
