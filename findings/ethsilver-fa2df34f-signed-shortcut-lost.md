@@ -217,13 +217,13 @@ reviews:
     is active at the block; the owner, a live account, can appoint one with setBetaDelegateWhitelister and grant
     the delegate role, so the path is reopenable. As the reader''s correction at settle I removed the draft''s open
     question from the card (which addresses hold the delegate role is event-log history backing no card sentence;
-    noted on the task), and renamed the whitelister check per the lead''s review. Author and refuter agree.'
+    noted on the task), renamed the whitelister check, and reworded one ruled-out line. Author and refuter agree.'
 - who: "reader-123"
   date: 2026-12-17
   by: ai-assisted
   verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: Every cited line (ETHSilver.sol 259, 604, 615-631, 679-698) and the bytecode gas-forwarding recovery match the claims; the direct transfer survives and no ERC-1271 path, pause or duplicate voids it."
-  claims: "e483336ba7e88da1bcc467fbd75271347bf38f2dcbb9b59b98f7f5267246ddfc"
+  note: "tools/verify_card.py, another model, from --prepare: Every claim holds: ecrecover (line 615) with the zero revert (617) backs the lost signed path, transfer (259-266) backs the surviving direct call, and all node checks match the card."
+  claims: "1894702a7b33b4ac3a7fc66e4eb371b2cbcc2247ad1d68eebfb1d924519f282f"
 related: []
 ---
 
@@ -249,7 +249,7 @@ betaDelegatedTransfer (lines 569-582) splits the signature and calls _betaDelega
 - Ruled out: A fixed-gas recovery: the recovery call forwards its remaining gas to the precompile (check allgas), so nothing fails with nobody migrating.
 - Ruled out: An ERC-1271 fallback for signers with code: the final isValidSignature selector is absent from the runtime code (check erc1271-absent).
 - Ruled out: A closed path: the whitelist gate can be reopened; no whitelister is active at the block; the owner, a live account, can appoint one with setBetaDelegateWhitelister and grant the delegate role (checks whitelister-inactive, owner-read, owner-code, owner-nonce, whitelister-owner, whitelist-setter).
-- Ruled out: A dormant or uninitialized token: not paused, the domain separator is set (checks paused, domain) and the supply has moved between addresses (checks supply, owner-balance).
+- Ruled out: A dormant token: not paused, the domain separator is set (checks paused, domain) and the supply has moved between addresses (checks supply, owner-balance).
 - Ruled out: A proxy or an implementation behind one: no delegation slot, no delegatecall or upgrade selector (scaffold facts, token-code); the constructor initialized this address itself.
 - Ruled out: A rechecked-signature finding: the signed order is checked and settled in the same call that submits it, not checked later against a party that already acted on it.
 
