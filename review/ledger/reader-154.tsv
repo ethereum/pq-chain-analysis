@@ -136,3 +136,18 @@ at	key	who	step	outcome	detail
 2026-12-17T17:30:52Z	signed-shortcut-lost|0x8b7854708c0c54f9d7d1ff351d4f84e6de0e134c	reader-154	file	removed	
 2026-12-17T17:31:08Z	signed-shortcut-lost|0x8c00a5369e3cff8d4be7ce2bfacc381313977a18	reader-154	take		
 2026-12-17T17:31:08Z	signed-shortcut-lost|0x8c3fce8e9bb082efe5fb8922a45d0619cae02435	reader-154	take		
+2026-12-17T17:50:39Z	signed-shortcut-lost|0x8c3fce8e9bb082efe5fb8922a45d0619cae02435	a-8c3fce8e	author	finding	confirmed INFORMATIONAL PQ-19 as lp-8c3fce8e-signed-shortcut-lost
+2026-12-17T18:00:25Z	signed-shortcut-lost|0x8c00a5369e3cff8d4be7ce2bfacc381313977a18	a-8c00a536	author	not-affected	not-affected
+2026-12-17T18:10:44Z	signed-shortcut-lost|0x8c3fce8e9bb082efe5fb8922a45d0619cae02435	r-8c3fce8e	refuter	agree	
+2026-12-17T18:12:13Z	signed-shortcut-lost|0x8c3fce8e9bb082efe5fb8922a45d0619cae02435	reader-154	reader	re-rated	axALT (LP): permit recovers with ECDSA and requires the signer to equal the holder (draft-ERC20Permit 55-58), while approve sets the caller's allowance directly (ERC20 130-131). No ERC-1271 selector; supply is 9,509,674 axALT, held by accounts and a contract, and the DAO's lp() returns this address. Re-rated LOW to INFORMATIONAL (PQ-19): only permit stops when a holder's account takes real code; direct approve remains. Refuter agreed; no corrections.
+2026-12-17T18:12:16Z	signed-shortcut-lost|0x8c3fce8e9bb082efe5fb8922a45d0619cae02435	reader-154	file	re-rated	findings/lp-8c3fce8e-signed-shortcut-lost.md
+2026-12-17T18:16:34Z	signed-shortcut-lost|0x8c00a5369e3cff8d4be7ce2bfacc381313977a18	r-8c00a536	refuter	agree	
+2026-12-17T18:17:57Z	signed-shortcut-lost|0x8d8802c567e70ccadaf730263aecc60a91ac163d	reader-154	take		
+2026-12-17T18:17:57Z	signed-shortcut-lost|0x8e8bc91f16057ba4c24daf2a91e6f2db33892d0a	reader-154	take		
+2026-12-17T18:24:33Z	signed-shortcut-lost|0x8d8802c567e70ccadaf730263aecc60a91ac163d	a-8d8802c5	author	finding	confirmed INFORMATIONAL PQ-19 as scrapwrappedstakedlyra-8d8802c5-signed-shortcut-lost
+2026-12-17T18:35:41Z	signed-shortcut-lost|0x8c00a5369e3cff8d4be7ce2bfacc381313977a18	r-8c00a536-2	refuter	agree	
+2026-12-17T18:35:56Z	signed-shortcut-lost|0x8d8802c567e70ccadaf730263aecc60a91ac163d	r-8d8802c5	refuter	agree	
+2026-12-17T18:36:01Z	signed-shortcut-lost|0x8c00a5369e3cff8d4be7ce2bfacc381313977a18	reader-154	reader	removed	Not affected: totalSupply is 0 at the block and at deployment; its mint paths revert and permit moves nothing.
+2026-12-17T18:36:02Z	signed-shortcut-lost|0x8c00a5369e3cff8d4be7ce2bfacc381313977a18	reader-154	file	removed	findings/holographerc20-8c00a536-signed-shortcut-lost.md
+2026-12-17T18:36:22Z	signed-shortcut-lost|0x8d8802c567e70ccadaf730263aecc60a91ac163d	reader-154	reader	re-rated	ScrapWrappedStakedLyra: permit recovers with ecrecover and requires the signer to equal the holder (ScrapWrappedStakedLyra.sol 130, 154), while approve sets the caller's allowance directly (68-70). No ERC-1271 selector; supply is 763,091,412,160,446 wsLYRA and the vault holds 767,568,821,905,940 stkLYRA. Re-rated LOW to INFORMATIONAL (PQ-19): only permit stops when a holder's account takes real code; direct approve remains. Refuter agreed; no corrections.
+2026-12-17T18:36:24Z	signed-shortcut-lost|0x8d8802c567e70ccadaf730263aecc60a91ac163d	reader-154	file	re-rated	findings/scrapwrappedstakedlyra-8d8802c5-signed-shortcut-lost.md
