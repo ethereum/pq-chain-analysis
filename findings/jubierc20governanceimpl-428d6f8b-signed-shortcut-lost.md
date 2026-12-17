@@ -90,7 +90,7 @@ checks:
   - 136
   - 137
   has: address owner = _msgSender();
-  says: approve sets the caller's own allowance with no signature
+  says: approve sets the message sender's own allowance with no signature
   for:
   - action
   - evidence-2
@@ -133,7 +133,7 @@ checks:
   - 160
   - 161
   has: _delegate(_msgSender(), delegatee);
-  says: delegate moves the caller's own votes with no signature
+  says: delegate moves the message sender's own votes with no signature
   for:
   - action
   - evidence-2
@@ -255,51 +255,44 @@ reviews:
   date: 2026-12-17
   by: ai-assisted
   verdict: confirmed
-  note: agree, no objection
-- who: reader-152, the reader who settled the row
+  note: agree, no objection (the card was edited after this answer)
+- who: reader-152, the reader who settled the row (also its author)
   date: 2026-12-17
   by: ai-assisted
   verdict: confirmed
   rating: INFORMATIONAL
-  note: 're-rated: JUBIGOVI, an ERC-20 whose permit and delegateBySig recover a plain ECDSA signature matched to
-    the holder, beside direct approve and delegate calls: a holder whose account takes real code loses the signed
-    paths only, so PQ-19 migration notice, INFORMATIONAL (the study''s LOW was the bulk rule''s rating). At the
-    block nothing is minted (totalSupply 0) and transfers are paused; the owner, a transacting EOA, can unpause
-    and mint, so the notice is prospective. The author attributes the token to the jubi ecosystem from a verified-source
-    line naming jubi.io and its factory (no explorer label) — for the lead to confirm the new team name. The study''s
-    tables name a second copy of this code (family 78966220) that could not be identified through the gateway; the
-    card states this address''s own state and no copy row was added. Refuter agreed; no corrections.'
+  note: 're-rated: a check cannot settle it.'
 - who: "reader-152"
   date: 2026-12-17
   by: ai-assisted
   verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: permit and delegateBySig recover a plain ECDSA signature matched to the holder with no ERC-1271 path, and the supply, paused, owner and selector checks re-ran ok at the block"
-  claims: "ae3caa2081013d6218fd00654b5c5eb6ee329c977ea8fa025fc4b44765d25911"
+  note: "tools/verify_card.py, another model, from --prepare: permit and delegateBySig recover a plain ECDSA signature matched to the holder with no ERC-1271 path, and the supply, pause and owner checks re-ran ok at the block"
+  claims: "2963272d30c656e5260d5590666d11f5c8d8aa7849c5b274be89d8385b2f3b2c"
 related: []
 ---
 
 ## What happens
 
-The JUBIGOVI token acts on an ECDSA signature that recovers the holder. Direct approve and delegate calls do the same. A holder whose account takes real code loses the signed paths; an EIP-7702 delegation keeps working. No tokens exist and transfers are paused; the owner can unpause and mint.
+The JUBIGOVI token acts on an ECDSA signature that recovers the holder. Direct approve and delegate calls do the same. A holder whose account takes real code loses the signed paths; an EIP-7702 delegation keeps working. The token is not active at the block: nothing is minted, transfers are paused.
 
 ## Evidence
 
 - [permit](https://etherscan.io/address/0x428d6f8bc40b955b234565e395048bf3145879cc#code) recovers the signer with ECDSA and requires it to equal the holder; the code never asks the holder's account.
-- [delegateBySig](https://etherscan.io/address/0x428d6f8bc40b955b234565e395048bf3145879cc#code) delegates the ECDSA-recovered signer's votes; [approve and delegate](https://etherscan.io/address/0x428d6f8bc40b955b234565e395048bf3145879cc#code) act for the caller.
+- [delegateBySig](https://etherscan.io/address/0x428d6f8bc40b955b234565e395048bf3145879cc#code) delegates the ECDSA-recovered signer's votes; [approve and delegate](https://etherscan.io/address/0x428d6f8bc40b955b234565e395048bf3145879cc#code) act for the message sender.
 - The [token](https://etherscan.io/address/0x428d6f8bc40b955b234565e395048bf3145879cc#readContract) has no supply and is paused at the block; its owner can unpause it and set minters.
 
 ## Reviewer notes
 
 ### Mechanism
 
-permit (ERC20Permit.sol, lines 49-68) checks the deadline, hashes the EIP-712 permit message with the holder's next nonce and the token's domain, and recovers the signer with ECDSA.recover (line 64), a plain ecrecover given all remaining gas (ECDSA.sol, line 139). It reverts unless the recovered address equals the owner argument (line 65), then sets that holder's allowance. approve (ERC20.sol, lines 136-140) sets the caller's own allowance with no signature. delegateBySig (ERC20Votes.sol, lines 167-184) recovers the signer the same way (line 176), checks the nonce (line 182) and moves the recovered signer's votes to the delegatee (line 183). delegate (lines 160-162) moves the caller's own votes. Nothing in the code asks a holder's account: neither isValidSignature selector is present. At block 26,438,999 totalSupply is 0 and transfers are paused (the constructor pauses the token); owner() is 0x6B2aB9f0877d83D6A87AAeF9f36B0C569Fb65d29, an account without code that has sent 78 transactions. unpause (line 70) and setMinter (line 85) are owner-only, and mint (line 96) is minter-or-owner-only, so the token can still go live; until then nobody holds it and the signed paths have nobody to serve.
+permit (ERC20Permit.sol, lines 49-68) checks the deadline, hashes the EIP-712 permit message with the holder's next nonce and the token's domain, and recovers the signer with ECDSA.recover (line 64), a plain ecrecover given all remaining gas (ECDSA.sol, line 139). It reverts unless the recovered address equals the owner argument (line 65), then sets that holder's allowance. approve (ERC20.sol, lines 136-140) sets the message sender's own allowance with no signature. delegateBySig (ERC20Votes.sol, lines 167-184) recovers the signer the same way (line 176), checks the nonce (line 182) and moves the recovered signer's votes to the delegatee (line 183). delegate (lines 160-162) moves the message sender's own votes. Nothing in the code asks a holder's account: neither isValidSignature selector is present. At block 26,438,999 totalSupply is 0 and transfers are paused (the constructor pauses the token); owner() is 0x6B2aB9f0877d83D6A87AAeF9f36B0C569Fb65d29, an account without code that has sent 78 transactions. unpause (line 70) and setMinter (line 85) are owner-only, and mint (line 96) is minter-or-owner-only; the token is not active at the block, nobody holds it, and the signed paths have nobody to serve.
 
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999; 2 addresses run this code.
 - Ruled out: an ERC-1271 path for holders with code: permit and delegateBySig have none, and the runtime code holds neither isValidSignature selector.
 - Ruled out: a failure for everyone on activation day: the recoveries are plain ecrecover calls given all remaining gas (ECDSA.sol line 139), with no fixed gas amount.
-- Ruled out: a closed path: the token is paused with no supply, but unpause and setMinter are owner-only, the owner is set and has transacted, so the token can still start.
+- Ruled out: a closed path: the token is paused with no supply, but unpause and setMinter are owner-only, the owner is set and has transacted, so the token is not active at the block rather than closed.
 - Ruled out: an implementation used only behind proxies: this address is not a proxy, holds its own token state and was constructed with its name and symbol.
 - Ruled out: another signed function: the only signature recoveries in the verified source are permit and delegateBySig, and the ECDSA library they call.
 - Ruled out: the family's other copy: this card reads this address only; a second address runs this code and is not read here.
