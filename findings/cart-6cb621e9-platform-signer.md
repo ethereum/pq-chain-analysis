@@ -2,7 +2,7 @@
 id: cart-6cb621e9-platform-signer
 format: 2
 title: SuperRare's Cart settles purchase orders signed by one ECDSA platform key
-status: candidate
+status: confirmed
 severity: LOW
 justification: A forged key only drops the platform's own fees from a buyer's order; one owner can switch the signer by a call.
 category: quantum-exposure
@@ -179,6 +179,22 @@ checks:
   ok: true
   says: that purchase, at block 26,628,345, succeeded
   for: [notes]
+- id: purchases
+  logs: "0x6cb621e971e57c4889e6ca15725c0e27eb5ae4ec"
+  topic: "0xe1a18bbb366e8c023a9a08a3c5ad8dc8ccbcf1019f16a5ed671cee28b7c87913"
+  from: 26381394
+  to: 26640000
+  count: 32
+  says: 32 purchases since the proxy's deployment at block 26,381,394
+  for: [notes]
+- id: fulfilments
+  logs: "0x6cb621e971e57c4889e6ca15725c0e27eb5ae4ec"
+  topic: "0xf39acd2970d5ace0e2ca98c2f42846a863275b294c449f448d6f0f024683de2b"
+  from: 26381394
+  to: 26640000
+  count: 24
+  says: 24 fulfilment actions were executed since the proxy's deployment at block 26,381,394
+  for: [notes]
 - id: superrare-sdk
   ref: "https://github.com/superrare/rare-sdk/blob/13adf186abd06d15c521068562d9d6f4d35868e6/src/contracts/addresses.ts#L118"
   says: SuperRare's SDK lists this address as its mainnet cart
@@ -188,7 +204,13 @@ sources:
   date: 2026-12-17
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2824c-d277-7730-9dc6-3e689894cfad, DeepSeek"
+  date: 2026-12-17
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: executePurchase checks the platform signer with ECDSA then ERC-1271; signer is a key with no code, nonce 0; owner is one live key that can set the signer or upgrade; 32 purchases and 24 ERC-1155 fulfilments on 4 collections since deployment; value 0."
+  claims: "472c3f560b6bf06d3a50978259d2c25c3ce39f7574ace841564a5f4bc91e674f"
 related: []
 ---
 
@@ -217,9 +239,10 @@ executePurchase (line 120) checks the pause flag, order id, deadline and replay,
 - Sourcify/Blockscout/Routescan for 0x077522069e1c2740c57cb8c797d2d5d064c43e61: verified, name Cart
 - value at block 26,640,000: 0.00 ETH + 0 priced tokens = $0
 - Test calls at the block, from the payer of the purchase at block 26,628,345, sending no ETH: its calldata with a new order id and a future deadline reverts with InvalidSignature naming the stored signer; with the signer slot overridden to a test key that signed the new digest, it passes the platform and seller checks and reverts at funding with NativeValueMismatch, the payment step after every signature check.
-- In use: one executed purchase in blocks 26,620,001 to 26,630,000. The total count was not taken.
+- In use: since the proxy's deployment at block 26,381,394, 32 purchases (purchases) and 24 fulfilment actions (fulfilments); in the explorer's log index the 24 fulfilment actions are all ERC-1155 transfers on four collections (0xd992b0ac, 0x370f18a8, 0x649464aa, 0xc6287f9e).
 
 ### History
 
 - 2026-12-17: scaffolded by tools/new_finding.py at block 26640000.
 - 2026-12-17: judgment written for #3246.
+- 2026-12-17: confirmed for #3273 (DeepSeek): 32 purchases and 24 fulfilment actions on 4 collections since deployment; no change to the rating.

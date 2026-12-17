@@ -2,7 +2,7 @@
 id: physicalclaim-dd4013a6-platform-signer
 format: 2
 title: Manifold's physical claim accepts redemptions signed by one ECDSA key
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: A forged key redeems items with no burn or price; the signer stays ECDSA, so creators must move to a new contract.
 category: quantum-exposure
@@ -189,7 +189,13 @@ sources:
   date: 2026-12-17
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2824c-d277-7730-9dc6-3e689894cfad, DeepSeek"
+  date: 2026-12-17
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: redemption terms recovered with ECDSA to the stored signing address; 188 redemptions by 169 redeemers on 21 instances; no proxy or upgrade, signer only replaced by the owner Safe (threshold 2); 0.066 ETH fees held, whose operator; fulfilment off chain."
+  claims: "a0ba153ecae4440954cbf63bfe49021378df29fbc6dd62ad2ee1dc40af3a027c"
 related: [physicalclaim-dd4013a6-rotate-signer-before-migrating]
 ---
 
@@ -218,13 +224,11 @@ burnRedeem (lines 75 and 85) and the token-transfer hooks call _validateSubmissi
 - value at block 26,640,000: 0.07 ETH + 0 priced tokens = $92
 - Signing address: storage slot 5 (no getter). The signature in the redemption at block 26,400,627 recovers to it.
 - Test calls at the block from the redeemer of that transaction, sending no ETH: a submission for its instance with no burn tokens, no limits and price zero, signed by a test key, reverts with InvalidSignature; with slot 5 overridden to that key it reverts with InvalidPaymentAmount, the fee check after the signature.
-- In use: two redemptions in blocks 26,400,001 to 26,410,000. The total count was not taken.
-
-### Questions
-
-- What does Manifold's fulfilment do with a Redeem event: does it ship a physical item with no further check of who redeemed?
+- In use: 21 claim instances, 188 redemptions by 169 distinct redeemers, from block 20,279,112 to block 26,400,627 (explorer's log index of Redeem).
+- What Manifold's fulfilment does with a Redeem event is off chain and not read; the finding rests on the contract's own record: every redemption raises the instance's counts (counts) and can fill the limits (limits).
 
 ### History
 
 - 2026-12-17: scaffolded by tools/new_finding.py at block 26640000.
 - 2026-12-17: judgment written for #3246.
+- 2026-12-17: confirmed for #3273 (DeepSeek): 21 instances and 188 redemptions; fulfilment off chain, not read.

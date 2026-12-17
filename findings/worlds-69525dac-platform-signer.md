@@ -2,7 +2,7 @@
 id: worlds-69525dac-platform-signer
 format: 2
 title: Foundation Worlds admits any seller to a curated World on one ECDSA key
-status: candidate
+status: confirmed
 severity: LOW
 justification: A forged key only lists a seller's own NFTs in a World at a rate it picks; nothing is taken.
 category: quantum-exposure
@@ -147,6 +147,18 @@ checks:
   is: "0x63badeb1eec77db1d1257d5581c22ff598d84b1f"
   says: the proxy admin that can upgrade Worlds is owned by one Safe
   for: [justification, action, notes]
+- id: deployed-at
+  code: "0x69525dac489e4718964b5615c3d794a25d62beb7"
+  is: contract
+  at: 18271478
+  says: the proxy has code at block 18,271,478
+  for: [notes]
+- id: deployed-after
+  code: "0x69525dac489e4718964b5615c3d794a25d62beb7"
+  is: empty
+  at: 18271477
+  says: the proxy has no code at block 18,271,477, so it was deployed at block 18,271,478
+  for: [notes]
 - id: safe-threshold
   call: "0x63badeb1eec77db1d1257d5581c22ff598d84b1f"
   fn: getThreshold()(uint256)
@@ -168,7 +180,13 @@ sources:
   date: 2026-12-17
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2824c-d277-7730-9dc6-3e689894cfad, DeepSeek"
+  date: 2026-12-17
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: listing approval recovered with ECDSA to an immutable trusted signer; 3,955 signed listings on 1,586 collections of 5,982 listed; nothing held; proxy admin Safe threshold 1 upgrades."
+  claims: "772e5b4824391f22a91c46001b9723da6a10571b8e8decc14ce2823c6899c327"
 related: []
 ---
 
@@ -198,9 +216,10 @@ addToWorldByNftV2, addToWorldByNftForPrimarySale, addToWorldByCollectionV2 and a
 - Signer: getTrustedSignerAddress through the proxy; no code, nonce 0. Its signatures reach the chain in others' calldata: a listing with identifier moment:2010 at block 24,004,490.
 - Test calls from 0x…dead for World 1: an approval signed by an unrelated key reverts with EIP712_Invalid_Signer; empty approval data reverts with WorldsAllowlistBySeller_Seller_Not_Allowed.
 - Team: Foundation's middleware returns this address from worlds(); its repository lists that middleware and the proxy admin.
-- Activity was not counted.
+- Use: logs of the contract read at the block from its deployment at block 18,271,478 (deployed-at, deployed-after): 11,927 AddToWorld listings on 5,982 NFT contracts in 693 Worlds; 3,955 listings carry a non-empty listing identifier on 1,586 NFT contracts in 184 Worlds. The signed path sets the identifier from the approval data; the seller allowlist leaves it empty, and a signed approval with an empty identifier would not be told apart in the event.
 
 ### History
 
 - 2026-12-17: scaffolded by tools/new_finding.py at block 26640000.
 - 2026-12-17: judgment written for #3246.
+- 2026-12-17: confirmed for #3273 (DeepSeek): 3,955 listings with a listing identifier on 1,586 collections of 5,982 listed; no change to the rating.

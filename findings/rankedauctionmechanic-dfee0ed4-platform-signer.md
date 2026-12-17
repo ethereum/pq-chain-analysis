@@ -2,7 +2,7 @@
 id: rankedauctionmechanic-dfee0ed4-platform-signer
 format: 2
 title: Highlight's ranked auctions release escrowed bids on one forgeable platform key
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: A forged platform key pays out the pooled bid escrow to a chosen recipient; only an upgrade changes the scheme.
 category: quantum-exposure
@@ -24,7 +24,7 @@ contract:
   admin: "0xe637e568e1e12a45528aa4069fe200e4276c8ae5"
 value:
   usd: 80
-  whose:
+  whose: mixed
   basis: held
 activity:
   txs_90d:
@@ -89,7 +89,14 @@ checks:
   lines: [513, 515]
   has: "_sendEther(claim.cumulativeBidAmount - platformAmount, _vector.paymentRecipient);"
   says: withdrawAuctionEarnings pays the claimed amount to the owner and the vector's payment recipient
-  for: [what, evidence-1, justification, notes]
+  for: [what, evidence-1, justification, whose, notes]
+- id: reclaim-pays
+  source: "0x337c24425e4f748965cc76cbfc707e1936b297cf"
+  file: contracts/mint/mechanics/RankedAuctionMechanic.sol
+  line: 486
+  has: "_sendEther(_bid.bidAmount, payable(_bid.bidder));"
+  says: reclaimBid refunds a bidder its own bid
+  for: [whose, notes]
 - id: withdraw-guards
   source: "0x337c24425e4f748965cc76cbfc707e1936b297cf"
   file: contracts/mint/mechanics/RankedAuctionMechanic.sol
@@ -185,7 +192,13 @@ sources:
   date: 2026-12-17
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2824c-d277-7730-9dc6-3e689894cfad, DeepSeek"
+  date: 2026-12-17
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: claims recovered with ECDSA and checked against MintManager's one-key executor set; 42 vectors on 13 collections; 0.0574 ETH pool of bidders' bids owed to bidders or creators with 5% to the owner, whose mixed; owner Safe threshold 2 can upgrade."
+  claims: "3a962bac698cec25ea0e61b56ec9fb4dd8f14366782d9ff25318c8d01ee23cde"
 related:
 - rankedauctionmechanic-dfee0ed4-rotate-signer-before-migrating
 ---
@@ -203,18 +216,17 @@ Highlight's ranked-auction mechanic pools all auctions' bids. Paying earnings, r
 
 ### Mechanism
 
-Bids pay their amount into the mechanic (line 379), one pool for all vectors. _validateClaim recovers the EIP-712 signer (line 693) and asks MintManager.isPlatformExecutor (line 695; MechanicMintManagerClientUpgradeable line 75). withdrawAuctionEarnings (line 501) then pays the signer-chosen cumulativeBidAmount, 5% to the owner and the rest to the vector's payment recipient (lines 513-515), guarded by an ended vector, ETH currency and not yet claimed (lines 505-510); the amount is not tied to that vector's bids. A collection or its owner registers vectors (MintManager lines 704-707) and names the recipient (lines 266-283). The mint path pays a signer-chosen rebate (lines 633-635); reclaimBid refunds the claimer's own bid. MintManager's executor set holds one key with no code that has sent a transaction. The mechanic's owner, a Safe with threshold 2, can upgrade it (line 606): a fix by upgrade, MEDIUM.
+Bids pay their amount into the mechanic (line 379), one pool for all vectors. _validateClaim recovers the EIP-712 signer (line 693) and asks MintManager.isPlatformExecutor (line 695; MechanicMintManagerClientUpgradeable line 75). withdrawAuctionEarnings (line 501) then pays the signer-chosen cumulativeBidAmount, 5% to the owner and the rest to the vector's payment recipient (lines 513-515), guarded by an ended vector, ETH currency and not yet claimed (lines 505-510); the amount is not tied to that vector's bids. A collection or its owner registers vectors (MintManager lines 704-707) and names the recipient (lines 266-283). The mint path pays a signer-chosen rebate (lines 633-635); reclaimBid refunds the claimer its own bid (reclaim-pays, line 486). MintManager's executor set holds one key with no code that has sent a transaction.
+
+The mechanic holds 0.0574373600069 ETH at the block (held), one pool for the 42 vectors registered on 13 collections (MechanicVectorRegistered in the explorer's log index). The bids stored on chain still total 43.2 ETH because withdrawAuctionEarnings does not delete them, so how much of the balance is losing bids bidders can reclaim and how much is earnings owed to creators is not recorded on chain; all of it came from bidders and is owed to bidders or creators, with the owner's 5% share of earnings: mixed. The mechanic's owner, a Safe with threshold 2, can upgrade it (line 606): a fix by upgrade, MEDIUM.
 
 ### Checks
 
 - Signed-path test at the block: MintManager's executor index slot for a test key set to 1; withdrawAuctionEarnings with a claim signed by the test key, an unregistered vector id and cumulativeBidAmount equal to the mechanic's whole balance succeeds; with real state it reverts InvalidSignature. The path is live at the block: nothing else stopped the call.
-- Balance read through Multicall3 getEthBalance; owner and Safe threshold read through calls; the deployment list in Highlight's repository names this address.
-
-### Questions
-
-- How much of the escrow is losing bids users can reclaim and how much is winning bids owed to creators is not established, so whose it is stays empty.
+- Vectors and bids read at the block for the 42 vectors named by the explorer's log index of MechanicVectorRegistered (on 13 collections): 4 live with no bid, 38 ended, 23 of the ended marked bidFundsClaimed; the bids stored total 43.2 ETH, and the 15 ended vectors not marked claimed store 0.017 ETH of bids (7 nonzero bids from one account). Balance read through Multicall3 getEthBalance; owner and Safe threshold read through calls; the deployment list in Highlight's repository names this address.
 
 ### History
 
 - 2026-12-17: scaffolded by tools/new_finding.py at block 26640000.
 - 2026-12-17: judgment written for #3246.
+- 2026-12-17: confirmed for #3273 (DeepSeek): whose mixed (the pool is bidders' bids, reclaimable by bidders and owed to creators, with the owner's 5% share); 42 vectors on 13 collections.
