@@ -38,6 +38,11 @@ checks:
   is: contract
   says: the exchange contract exists
   for: [what, evidence-1]
+- id: proxy-of
+  code: "0xdd2a08a1c1a28c1a571e098914ca10f2877d9c97"
+  is: contract
+  says: the proxy_of address is a contract (a 170-byte Safe proxy)
+  for: [proxy_of]
 - id: owner-safe
   storage: "0x153cddd727e407cb951f728f24beb9a5faaa8512"
   slot: "0x0000000000000000000000000000000000000000000000000000000000000000"
