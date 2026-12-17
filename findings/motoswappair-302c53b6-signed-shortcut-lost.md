@@ -16,7 +16,8 @@ contract:
   code: verified
   code_url: https://etherscan.io/address/0xbe2c2c9c269a68812e17968569287b45dc9ce60d#code
   proxy_of: '0xbe2c2c9c269a68812e17968569287b45dc9ce60d'
-  copies: 1
+  copies: 22
+  family: '0x14044459af17bc4f0f5aa2f658cb692add77d1302c29fe2aebab005eea9d1162'
   upgradeable: 'yes'
   admin: '0x81c9cbc47d700da1777abd831d8da3f526dfae24'
 value:
@@ -205,6 +206,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every sentence is backed: permit-body (lines 84-98) has ecrecover(digest, v, r, s) with no isValidSignature in the function, compare (line 96) the owner comparison, permit-act/approve-act the _approve lines, heads checked, no-1271 absent, permit-ok/permit-bad one-variable differential, supply read. Source has one ecrecover only, so no second signed function."
   claims: "ae2a2f588b02a415f27d73506e2424ef01cc05d3499d787b43ca1076467d8b5b"
+- who: "skylenet:T-01a27cd3-f260-738e-8d14-f1bb26e16627, GLM"
+  date: 2026-12-16
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: One ecrecover only, in permit (lines 84-98) with the owner compare and _approve; no ERC-1271 bytes; the node re-ran supply and the signed permit differential OK."
+  claims: "f7d5473071edb630db588f21515986dbacd4550f18f6d426dd4b3b896c40f27b"
 related: []
 ---
 

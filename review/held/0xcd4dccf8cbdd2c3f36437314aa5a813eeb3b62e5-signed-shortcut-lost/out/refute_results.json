@@ -1,0 +1,38 @@
+[
+ {
+  "id": "path-open",
+  "says": "the token is not paused at the block, so the permit and approve paths are live",
+  "status": "ok",
+  "found": "False"
+ },
+ {
+  "id": "reserves",
+  "says": "the proxy holds 1,483,695 base units of AUSD at the block: the collateral users deposited and take back",
+  "status": "ok",
+  "found": "1483695"
+ },
+ {
+  "id": "supply",
+  "says": "the token has a live supply at this address, so the proxy is in use",
+  "status": "ok",
+  "found": "1483695"
+ },
+ {
+  "id": "impl-slot",
+  "says": "the proxy runs the verified USDte implementation the card describes",
+  "status": "ok",
+  "found": "0x00000000000000000000000099fa1d1b2b9ce04b8c81190a18f7d7576557eb83"
+ },
+ {
+  "id": "approve-present",
+  "says": "the direct approve path is in the deployed implementation",
+  "status": "ok",
+  "found": "0x095ea7b3 present"
+ },
+ {
+  "id": "no-1271",
+  "says": "the ERC-1271 isValidSignature selector is not in the implementation's runtime code",
+  "status": "ok",
+  "found": "absent in 11,636 bytes"
+ }
+]

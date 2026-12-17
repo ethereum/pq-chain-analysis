@@ -1,0 +1,167 @@
+{
+ "verdict": "finding",
+ "pattern": "PQ-19",
+ "issue": "signed-shortcut-lost",
+ "severity": "INFORMATIONAL",
+ "impact": "liveness",
+ "evidence_level": "source",
+ "title": "SY-REZtake holders lose permit when their account takes real code",
+ "justification": {
+  "text": "A holder whose account takes real code loses permit; a direct approve still sets the same approval.",
+  "checks": ["recover", "approve"]
+ },
+ "whose": {
+  "value": "users",
+  "checks": ["escrow", "supply"]
+ },
+ "action": {
+  "text": "Approve spenders by calling the token directly before moving your account to real code; permit will stop working.",
+  "checks": ["approve"]
+ },
+ "what": [
+  {
+   "text": "The SY-REZtake token lets holders set spending approvals with an ECDSA permit signature.",
+   "checks": ["sym", "permit", "recover"]
+  },
+  {
+   "text": "After the change, permit fails for a holder whose account takes real code; an EIP-7702 delegation still works.",
+   "checks": ["precompile", "require"]
+  },
+  {
+   "text": "The holder can still approve by calling the token directly, so only a way of signing is lost.",
+   "checks": ["approve"]
+  }
+ ],
+ "evidence": [
+  {
+   "text": "permit recovers the signer with the precompile and requires it to be the owner before setting the approval: [verified source](https://etherscan.io/address/0x54264c1b0355c71a678d5a171ca796429ddcb4f4#code)",
+   "checks": ["permit", "recover", "precompile", "require"]
+  },
+  {
+   "text": "The same approval is available by calling approve from the holder's own address, with no signature: [verified source](https://etherscan.io/address/0x54264c1b0355c71a678d5a171ca796429ddcb4f4#code)",
+   "checks": ["approve"]
+  }
+ ],
+ "facts": {
+  "project": {
+   "value": "pendle",
+   "checks": ["pendle"]
+  }
+ },
+ "mechanism": "permit (PendleERC20Permit.sol lines 34-53) builds the Permit struct hash with the token's EIP-712 domain and the owner's nonce (line 45), hashes it as typed data (line 47), and recovers the signer with ECDSA.recover(hash, v, r, s) at line 49; OpenZeppelin's ECDSA calls the ecrecover precompile directly (ECDSA.sol line 139). Line 50 requires the recovered signer to equal the owner argument, and line 52 sets the approval through _approve. Under EIP-8151 the precompile returns nothing for an account that holds real code, so the require fails and permit reverts for owners whose accounts take real code; an EIP-7702 delegation still recovers, and a reverted permit consumes no nonce. The same approval needs no signature: approve (PendleERC20.sol lines 129-131) reads msg.sender and calls _approve. The token is deployed directly (no proxy, not upgradeable); the owner's only powers are pause/unpause and transferOwnership (SYBase.sol lines 162-167, BoringOwnableUpgradeable.sol lines 23-49), which never touch approvals, so no key and no upgrade can remove or restore permit. State read at the block: symbol SY-REZtake, total supply 10,593.37 with 18 decimals, the contract holds none of its own token, and it holds 10,593.37 of the wrapped asset 0x3B50805453023a91a8bf641e279401a0b23FA6F9 (symbol REZ, read at the block) in escrow, one to one with the supply.",
+ "ruled_out": [
+  "No ERC-1271 path: the verified source set for this address contains no isValidSignature and no 0x1626ba7e handling; the only signature check is permit's recovery.",
+  "Not a fixed-gas row: the recovery passes no gas argument to the precompile, and the scanner recorded no constant gas for the recovery (ec_gas_const null).",
+  "Not a re-checked signature: permit is verified once, in the same call that sets the approval; nothing checks the signature again later, so this is not a voucher, channel proof or fraud proof.",
+  "In use here: the study's read shows 2 calls to this address in the 90 days to the block, and the token has its own live state (symbol, supply, escrow); the family lists 3 addresses with this code, and this card covers only this address.",
+  "No sender-gas-limit row: the dossier lists no replay for this family, and the recovery uses no fixed gas, so no call of this token fails on a 3,000-gas stipend.",
+  "value: the tool read 0 ETH and no priced tokens at this address (the escrowed underlying is not in the study's priced list); no sentence on the card rests on holdings."
+ ],
+ "questions": [],
+ "checks": [
+  {
+   "id": "code",
+   "code": "0x54264c1b0355c71a678d5a171ca796429ddcb4f4",
+   "is": "contract",
+   "says": "the address runs contract code at the block"
+  },
+  {
+   "id": "sel",
+   "selector": "0x54264c1b0355c71a678d5a171ca796429ddcb4f4",
+   "fn": "permit(address,address,uint256,uint256,uint8,bytes32,bytes32)",
+   "says": "the deployed runtime code exposes the same permit function as the verified source"
+  },
+  {
+   "id": "permit",
+   "source": "0x54264c1b0355c71a678d5a171ca796429ddcb4f4",
+   "file": "contracts/pendle/contracts/core/erc20/PendleERC20Permit.sol",
+   "lines": [34, 52],
+   "has": "function permit(",
+   "says": "permit takes the owner, spender, value and a signature, and sets that approval"
+  },
+  {
+   "id": "recover",
+   "source": "0x54264c1b0355c71a678d5a171ca796429ddcb4f4",
+   "file": "contracts/pendle/contracts/core/erc20/PendleERC20Permit.sol",
+   "line": 49,
+   "has": "address signer = ECDSA.recover(hash, v, r, s);",
+   "says": "the permit signature is recovered with the ECDSA helper"
+  },
+  {
+   "id": "require",
+   "source": "0x54264c1b0355c71a678d5a171ca796429ddcb4f4",
+   "file": "contracts/pendle/contracts/core/erc20/PendleERC20Permit.sol",
+   "line": 50,
+   "has": "require(signer == owner",
+   "says": "the approval is set only when the recovered signer is the named owner"
+  },
+  {
+   "id": "precompile",
+   "source": "0x54264c1b0355c71a678d5a171ca796429ddcb4f4",
+   "file": "@openzeppelin/contracts/utils/cryptography/ECDSA.sol",
+   "line": 139,
+   "has": "address signer = ecrecover(hash, v, r, s);",
+   "says": "the helper calls the ecrecover precompile, which the change stops answering for accounts with real code"
+  },
+  {
+   "id": "approve",
+   "source": "0x54264c1b0355c71a678d5a171ca796429ddcb4f4",
+   "file": "contracts/pendle/contracts/core/erc20/PendleERC20.sol",
+   "line": 129,
+   "has": "function approve(address spender, uint256 amount) external virtual override returns (bool)",
+   "says": "a holder sets the same approval by calling approve directly, with no signature"
+  },
+  {
+   "id": "sym",
+   "call": "0x54264c1b0355c71a678d5a171ca796429ddcb4f4",
+   "fn": "symbol()(string)",
+   "is": "SY-REZtake",
+   "says": "the token at this address is SY-REZtake"
+  },
+  {
+   "id": "supply",
+   "call": "0x54264c1b0355c71a678d5a171ca796429ddcb4f4",
+   "fn": "totalSupply()(uint256)",
+   "is": "10593376251982072026255",
+   "says": "the token has outstanding supply, about 10,593.37 with 18 decimals"
+  },
+  {
+   "id": "selfbal",
+   "call": "0x54264c1b0355c71a678d5a171ca796429ddcb4f4",
+   "fn": "balanceOf(address)(uint256)",
+   "args": ["0x54264c1b0355c71a678d5a171ca796429ddcb4f4"],
+   "is": 0,
+   "says": "the contract itself holds none of its own token"
+  },
+  {
+   "id": "escrow",
+   "call": "0x3b50805453023a91a8bf641e279401a0b23fa6f9",
+   "fn": "balanceOf(address)(uint256)",
+   "args": ["0x54264c1b0355c71a678d5a171ca796429ddcb4f4"],
+   "is": "10593376251982072026255",
+   "says": "the contract holds the wrapped asset in escrow, one to one with the outstanding supply"
+  },
+  {
+   "id": "yield",
+   "call": "0x54264c1b0355c71a678d5a171ca796429ddcb4f4",
+   "fn": "yieldToken()(address)",
+   "is": "0x3B50805453023a91a8bf641e279401a0b23FA6F9",
+   "says": "the token wraps a single underlying asset"
+  },
+  {
+   "id": "owner",
+   "call": "0x54264c1b0355c71a678d5a171ca796429ddcb4f4",
+   "fn": "owner()(address)",
+   "is": "0x2ad631f72fb16d91c4953a7f4260a97c2fe2f31e",
+   "says": "the owner key at the block; its only powers are pause and ownership transfer"
+  },
+  {
+   "id": "pendle",
+   "source": "0x54264c1b0355c71a678d5a171ca796429ddcb4f4",
+   "file": "contracts/pendle/contracts/core/StandardizedYield/implementations/PendleERC20SY.sol",
+   "line": 6,
+   "has": "contract PendleERC20SY is SYBase {",
+   "says": "the verified source names Pendle: this is Pendle's standardised-yield wrapper"
+  }
+ ]
+}

@@ -1,0 +1,38 @@
+[
+ {
+  "id": "proxy-impl-slot",
+  "says": "the proxy's EIP-1967 implementation slot names this address: the token's logic runs from here only behind that proxy",
+  "status": "ok",
+  "found": "0x00000000000000000000000099fa1d1b2b9ce04b8c81190a18f7d7576557eb83"
+ },
+ {
+  "id": "proxy-name",
+  "says": "the token's state is at the proxy: its name reads USDte there",
+  "status": "ok",
+  "found": "USDte"
+ },
+ {
+  "id": "proxy-supply",
+  "says": "the proxy's supply is 1,483,695: a live token runs behind the proxy",
+  "status": "ok",
+  "found": "1483695"
+ },
+ {
+  "id": "impl-name-empty",
+  "says": "this address's own token storage is empty: it was never used as the token",
+  "status": "ok",
+  "found": ""
+ },
+ {
+  "id": "impl-supply-zero",
+  "says": "this address's own supply is 0",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "no-init",
+  "says": "the constructor calls _disableInitializers(), so this address can never be initialized or hold token state",
+  "status": "ok",
+  "found": "src/USDte.sol lines 95-95: _disableInitializers();"
+ }
+]
