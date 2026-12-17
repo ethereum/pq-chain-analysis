@@ -512,3 +512,78 @@ at	key	who	step	outcome	detail
 2026-12-16T13:59:34Z	signed-shortcut-lost|0x9761da14cb892627d76e0fab42c699eab9c88270	reader-137	file	removed	findings/roycojuniortranche-9761da14-signed-shortcut-lost.md
 2026-12-16T13:59:34Z	signed-shortcut-lost|0x97bf66452ae171e1748bcb5d0013b73431536681	reader-137	file	removed	findings/stabletokenv1-97bf6645-signed-shortcut-lost.md
 2026-12-16T13:59:34Z	signed-shortcut-lost|0xe7ec025f3a2f4d3f8f32e428d05ea8c0808d0c7c	reader-137	file	re-rated	findings/contract-e7ec025f-signed-shortcut-lost.md
+2026-12-16T14:06:55Z	signed-shortcut-lost|0x9855c3abfd3bb3ae5e5fc9bdb3143ebcd4f7079c	reader-137	take		
+2026-12-16T14:06:55Z	signed-shortcut-lost|0x9883d0f45ee8a15fe19ddb4b53fe35a28c5d154e	reader-137	take		
+2026-12-16T14:06:55Z	signed-shortcut-lost|0x989ff414df9ca4357d372e317bf5f977993112e6	reader-137	take		
+2026-12-16T14:06:55Z	signed-shortcut-lost|0x98db3a72bef2145a8f8d8b94f81317341af2b08c	reader-137	take		
+2026-12-16T14:06:55Z	signed-shortcut-lost|0x99472f5962fc3552416e1941045fe6678fcf7d2c	reader-137	take		
+2026-12-16T14:06:55Z	signed-shortcut-lost|0x99b424df7812a81e269ab6ae684cfdacf433edfc	reader-137	take		
+2026-12-16T14:06:55Z	signed-shortcut-lost|0x99e9b0a9dc965361c2cbc07525ea591761aeaa53	reader-137	take		
+2026-12-16T14:06:55Z	signed-shortcut-lost|0x9a759af91fc5bd375ebfafebc6f5eafcfd0f6235	reader-137	take		
+2026-12-16T14:06:55Z	signed-shortcut-lost|0x9ab1b3704c10ef97b33f3c50d0e879c54a843fdb	reader-137	take		
+2026-12-16T14:06:55Z	signed-shortcut-lost|0x9aea11759a81bc5d9c63433ee3dfdd79155ff8a0	reader-137	take		
+2026-12-16T14:19:45Z	signed-shortcut-lost|0x939bc5bc1b9df1342ae2900b255b692177537e25	reader-137	author	finding	candidate INFORMATIONAL PQ-19 as nollarsgovernor-939bc5bc-signed-shortcut-lost
+2026-12-16T14:20:08Z	signed-shortcut-lost|0xa9033952ac045168243a1a50c889516445247618	reader-137	add		The P125 token proxy in use that runs the P125Token implementation 0x9a759af91fc5bd375ebfafebc6f5eafcfd0f6235: its storage slot 1 names that address at block 26,438,999 (not EIP-1967). The implementation's permit checks ECDSA only; approve is the direct twin.
+2026-12-16T14:20:08Z	signed-shortcut-lost|0xf434908dcf8206691bb99cae9232d4833ec257d4	reader-137	add		The token proxy in use that runs the locked UUPS token implementation 0x99472f5962fc3552416e1941045fe6678fcf7d2c (no verified source): its EIP-1967 implementation slot reads that address at block 26,438,999.
+2026-12-16T14:22:10Z	signed-shortcut-lost|0x9883d0f45ee8a15fe19ddb4b53fe35a28c5d154e	a-9883d0f4	author	not-affected	not-affected
+2026-12-16T14:23:42Z	signed-shortcut-lost|0x939bc5bc1b9df1342ae2900b255b692177537e25	reader-137	author	question	question
+2026-12-16T14:24:02Z	signed-shortcut-lost|0x9855c3abfd3bb3ae5e5fc9bdb3143ebcd4f7079c	a-9855c3ab	author	not-affected	not-affected
+2026-12-16T14:25:09Z	signed-shortcut-lost|0x939bc5bc1b9df1342ae2900b255b692177537e25	r-939bc5bc-q	refuter	agree	
+2026-12-16T14:25:33Z	signed-shortcut-lost|0x939bc5bc1b9df1342ae2900b255b692177537e25	reader-137	reader	question	Not settled: whether signed voting on this NollarsGovernor proxy is live needs every proposal since the governor's creation at block 22,168,420 (a voting delay plus period of 777,600 blocks, and no proposal counter), beyond this lane's read budget; every other claim was backed (castVoteBySig recovers with ECDSA only, castVote counts the caller directly, no ERC-1271 path). The refuter agreed it cannot be settled here.
+2026-12-16T14:27:39Z	signed-shortcut-lost|0x989ff414df9ca4357d372e317bf5f977993112e6	a-989ff414	author	not-affected	not-affected
+2026-12-16T14:29:07Z	signed-shortcut-lost|0x98db3a72bef2145a8f8d8b94f81317341af2b08c	a-98db3a72	author	not-affected	not-affected
+2026-12-16T14:30:33Z	signed-shortcut-lost|0x99472f5962fc3552416e1941045fe6678fcf7d2c	a-99472f59	author	not-affected	not-affected
+2026-12-16T14:33:08Z	signed-shortcut-lost|0x99b424df7812a81e269ab6ae684cfdacf433edfc	a-99b424df	author	finding	confirmed INFORMATIONAL PQ-21 as rankedmatchledger-99b424df-entry-by-own-signature-only
+2026-12-16T14:35:02Z	signed-shortcut-lost|0x99e9b0a9dc965361c2cbc07525ea591761aeaa53	a-99e9b0a9	author	not-affected	not-affected
+2026-12-16T14:36:22Z	signed-shortcut-lost|0x9a759af91fc5bd375ebfafebc6f5eafcfd0f6235	a-9a759af9	author	not-affected	not-affected
+2026-12-16T14:38:20Z	signed-shortcut-lost|0x9ab1b3704c10ef97b33f3c50d0e879c54a843fdb	a-9ab1b370	author	not-affected	not-affected
+2026-12-16T14:40:54Z	signed-shortcut-lost|0x9aea11759a81bc5d9c63433ee3dfdd79155ff8a0	a-9aea1175	author	finding	confirmed INFORMATIONAL PQ-19 as aegisgovernance-9aea1175-signed-shortcut-lost
+2026-12-16T14:43:48Z	signed-shortcut-lost|0x98db3a72bef2145a8f8d8b94f81317341af2b08c	r-98db3a72	refuter	agree	
+2026-12-16T14:43:52Z	signed-shortcut-lost|0x99e9b0a9dc965361c2cbc07525ea591761aeaa53	r-99e9b0a9	refuter	agree	
+2026-12-16T14:43:58Z	signed-shortcut-lost|0x99472f5962fc3552416e1941045fe6678fcf7d2c	r-99472f59	refuter	agree	
+2026-12-16T14:44:14Z	signed-shortcut-lost|0x9855c3abfd3bb3ae5e5fc9bdb3143ebcd4f7079c	r-9855c3ab	refuter	disagree	disproof: the signed path is not closed; permit still recovers a holder's signature, bumps its nonce and sets an allowance at this address (lines 385-462), so the row is a PQ-19 notice whose card states the zero supply and missing mint path, not a removal; disproof: a zero supply is what the token holds; by AGENTS.md and review/README.md value and activity never remove a row, and this standalone token is not an unused implementation or retired copy; recoveries-seen: could not check whether permi
+2026-12-16T14:44:22Z	signed-shortcut-lost|0x99b424df7812a81e269ab6ae684cfdacf433edfc	r-99b424df	refuter	disagree	action: the ledger is immutable with only a one-time bind, so no ERC-1271 check can be added to it; it should say to deploy a ledger that also accepts ERC-1271 and bind that instead, or tell players an EIP-7702 delegation signs but real code cannot; pattern (reader question): there is no direct call that records a result (record is the only writer and always needs both signatures), so PQ-21 stays and PQ-19 does not fit
+2026-12-16T14:44:37Z	signed-shortcut-lost|0x9a759af91fc5bd375ebfafebc6f5eafcfd0f6235	r-9a759af9	refuter	agree	
+2026-12-16T14:44:38Z	signed-shortcut-lost|0x989ff414df9ca4357d372e317bf5f977993112e6	r-989ff414	refuter	agree	
+2026-12-16T14:44:46Z	signed-shortcut-lost|0x9ab1b3704c10ef97b33f3c50d0e879c54a843fdb	r-9ab1b370	refuter	agree	
+2026-12-16T14:45:02Z	signed-shortcut-lost|0x9aea11759a81bc5d9c63433ee3dfdd79155ff8a0	r-9aea1175	refuter	agree	
+2026-12-16T14:45:33Z	signed-shortcut-lost|0x9883d0f45ee8a15fe19ddb4b53fe35a28c5d154e	r-9883d0f4	refuter	unsure	disproof: 'no address is known to run this code' is inexact; runs.tsv lists 3 same-deployer direct copies of this code (none behind a proxy), which the removal must name and show unused or give rows of their own; proxies: whether any of those 3 copies was set up and used could not be checked offline; needs their addresses and owner(), totalSupply(), slot 1 at block 26438999
+2026-12-16T14:46:40Z	signed-shortcut-lost|0x9883d0f45ee8a15fe19ddb4b53fe35a28c5d154e	reader-137	author	not-affected	not-affected
+2026-12-16T14:46:41Z	signed-shortcut-lost|0x9855c3abfd3bb3ae5e5fc9bdb3143ebcd4f7079c	reader-137	author	not-affected	not-affected
+2026-12-16T14:47:03Z	signed-shortcut-lost|0x9aea11759a81bc5d9c63433ee3dfdd79155ff8a0	reader-137	reader	re-rated	Re-rated from LOW to INFORMATIONAL PQ-19 (confirmed): Aegis governance's castVoteBySig recovers the voter with ecrecover only, beside the direct castVote. Dormant: proposal 5 of 5 was executed and its voting ended at block 11,656,029; delay and period are constants and ids are given in order. The refuter agreed; the card check accepted.
+2026-12-16T14:48:58Z	signed-shortcut-lost|0x99e9b0a9dc965361c2cbc07525ea591761aeaa53	r-99e9b0a9-2	refuter	agree	
+2026-12-16T14:55:10Z	signed-shortcut-lost|0x99e9b0a9dc965361c2cbc07525ea591761aeaa53	r-99e9b0a9-2b	refuter	agree	
+2026-12-16T14:55:43Z	signed-shortcut-lost|0x9855c3abfd3bb3ae5e5fc9bdb3143ebcd4f7079c	r-9855c3ab-b	refuter	agree	
+2026-12-16T14:55:49Z	signed-shortcut-lost|0x98db3a72bef2145a8f8d8b94f81317341af2b08c	r-98db3a72-2	refuter	unsure	disproof: 'not in use at this address' rests on totalSupply 0 and value 0 at the block; that nothing was ever set up here (UpdateMinter or Transfer logs from deployment to 26438999) is unread; reopened: a live owner (0x39f0...1981) can set a minter here and mint, so the address could become a token of its own; the removal should state it was never set up, backed by a log read
+2026-12-16T14:55:52Z	signed-shortcut-lost|0x989ff414df9ca4357d372e317bf5f977993112e6	r-989ff414-1b	refuter	agree	
+2026-12-16T14:57:31Z	signed-shortcut-lost|0x9ab1b3704c10ef97b33f3c50d0e879c54a843fdb	r-9ab1b370-1b	refuter	agree	
+2026-12-16T14:57:48Z	signed-shortcut-lost|0x99472f5962fc3552416e1941045fe6678fcf7d2c	r-99472f59-2	refuter	agree	
+2026-12-16T14:57:58Z	signed-shortcut-lost|0x9a759af91fc5bd375ebfafebc6f5eafcfd0f6235	r-9a759af9-1b	refuter	agree	
+2026-12-16T15:05:20Z	signed-shortcut-lost|0x9883d0f45ee8a15fe19ddb4b53fe35a28c5d154e	r-9883d0f4-b	refuter	agree	
+2026-12-16T15:07:01Z	signed-shortcut-lost|0x99472f5962fc3552416e1941045fe6678fcf7d2c	reader-137	reader	removed	Not affected: upgradeable token implementation code locked here (initializer version 255, supply 0, nothing held), so it can never be set up at this address; the ERC-1967 proxy 0xf434908dcf8206691bb99cae9232d4833ec257d4 runs it and is a row of its own. Two refuters agreed.
+2026-12-16T15:07:01Z	signed-shortcut-lost|0x99e9b0a9dc965361c2cbc07525ea591761aeaa53	reader-137	reader	removed	Not affected: OlympusV1BondDepository recovers no signature: the file's only ecrecover sits in an abstract ERC20Permit that nothing inherits, its runtime code has no permit entry, and no bond function takes a signature. Two refuters agreed.
+2026-12-16T15:08:20Z	signed-shortcut-lost|0x9a759af91fc5bd375ebfafebc6f5eafcfd0f6235	r-9a759af9-2	refuter	agree	
+2026-12-16T15:08:52Z	signed-shortcut-lost|0x9855c3abfd3bb3ae5e5fc9bdb3143ebcd4f7079c	r-9855c3ab-2	refuter	agree	
+2026-12-16T15:09:43Z	signed-shortcut-lost|0x9ab1b3704c10ef97b33f3c50d0e879c54a843fdb	r-9ab1b370-2	refuter	agree	disproof (non-blocking): it should name proxy 0x39795344cbcc76cc3fb94b9d1b15c23c2070c66d, which ran this code from block 11688440 to 11842357 and runs 0x83ab32be0620b65901a9be1a32d1fc43c616ea42 at the block
+2026-12-16T15:09:44Z	signed-shortcut-lost|0x989ff414df9ca4357d372e317bf5f977993112e6	r-989ff414-2	refuter	agree	
+2026-12-16T15:10:42Z	signed-shortcut-lost|0x9883d0f45ee8a15fe19ddb4b53fe35a28c5d154e	r-9883d0f4-2	refuter	agree	
+2026-12-16T15:10:47Z	signed-shortcut-lost|0x98db3a72bef2145a8f8d8b94f81317341af2b08c	r-98db3a72-3	refuter	agree	
+2026-12-16T15:11:15Z	signed-shortcut-lost|0x9855c3abfd3bb3ae5e5fc9bdb3143ebcd4f7079c	reader-137	reader	removed	Not affected: this Token can never hold a balance: no constructor mints, the internal mint is never called and the deployed code has no mint path, so supply stays 0 and permit can only approve spending of nothing; no owner, upgrade or runner. Two refuters agreed.
+2026-12-16T15:11:15Z	signed-shortcut-lost|0x9a759af91fc5bd375ebfafebc6f5eafcfd0f6235	reader-137	reader	removed	Not affected: P125 token implementation code never set up here (initialize never ran, supply 0, nothing held); the proxy 0xa9033952ac045168243a1a50c889516445247618 runs it through slot 1 and is a row of its own. Two refuters agreed.
+2026-12-16T15:11:16Z	signed-shortcut-lost|0x989ff414df9ca4357d372e317bf5f977993112e6	reader-137	reader	removed	Not affected: retired BadgerRenCrvPlus implementation code never set up here (initialized flags 0, no shares, nothing held); the proxy 0x87baa3e048528d21302fb15acd09a4e5cb5098cb ran it from block 12,288,992 to 12,293,578 and now runs 0x9f31d7f41346a090438f02c43e8432226557b748. It can still be set up. Two refuters agreed.
+2026-12-16T15:11:16Z	signed-shortcut-lost|0x9ab1b3704c10ef97b33f3c50d0e879c54a843fdb	reader-137	reader	removed	Not affected: retired SeigniorageShares implementation code never set up here (initialized flag, owner and supply 0, nothing held); the proxy 0x39795344cbcc76cc3fb94b9d1b15c23c2070c66d ran it from block 11,688,440 to 11,842,357 and now runs other code under its own card. It can still be set up. Two refuters agreed.
+2026-12-16T15:11:17Z	signed-shortcut-lost|0x9883d0f45ee8a15fe19ddb4b53fe35a28c5d154e	reader-137	reader	removed	Not affected: Pendle SY implementation code locked here (initializer version 255, no owner, supply 0, nothing held); no proxy is known to run it, and the study's three other direct deployments of this code are separate addresses with their own state. Two refuters agreed.
+2026-12-16T15:11:18Z	signed-shortcut-lost|0x98db3a72bef2145a8f8d8b94f81317341af2b08c	reader-137	reader	removed	Not affected: retired BOB token implementation code never used here (one transaction, its creation; no minter set, no token ever moved; supply 0); the BOB proxy 0xb0b195aefa3650a6908f15cdac7d92f8a5791b0b runs 0x4bf3c45e35f51a79261db75236d4d9b717175505 under its own card. Two of three refuters agreed; one was unsure whether anything was set up here, which the creation-only history settles.
+2026-12-16T15:11:41Z	signed-shortcut-lost|0x99b424df7812a81e269ab6ae684cfdacf433edfc	reader-137	author	finding	confirmed INFORMATIONAL PQ-21 as rankedmatchledger-99b424df-entry-by-own-signature-only
+2026-12-16T15:12:02Z	signed-shortcut-lost|0x9855c3abfd3bb3ae5e5fc9bdb3143ebcd4f7079c	reader-137	file	removed	findings/token-9855c3ab-signed-shortcut-lost.md
+2026-12-16T15:12:02Z	signed-shortcut-lost|0x9883d0f45ee8a15fe19ddb4b53fe35a28c5d154e	reader-137	file	removed	findings/pendleconcretelbtcsy-9883d0f4-signed-shortcut-lost.md
+2026-12-16T15:12:02Z	signed-shortcut-lost|0x989ff414df9ca4357d372e317bf5f977993112e6	reader-137	file	removed	findings/badgerrencrvplus-989ff414-signed-shortcut-lost.md
+2026-12-16T15:12:02Z	signed-shortcut-lost|0x98db3a72bef2145a8f8d8b94f81317341af2b08c	reader-137	file	removed	findings/bobtoken-98db3a72-signed-shortcut-lost.md
+2026-12-16T15:12:02Z	signed-shortcut-lost|0x99472f5962fc3552416e1941045fe6678fcf7d2c	reader-137	file	removed	findings/99472f59-signed-shortcut-lost.md
+2026-12-16T15:12:02Z	signed-shortcut-lost|0x99e9b0a9dc965361c2cbc07525ea591761aeaa53	reader-137	file	removed	
+2026-12-16T15:12:02Z	signed-shortcut-lost|0x9a759af91fc5bd375ebfafebc6f5eafcfd0f6235	reader-137	file	removed	findings/p125token-9a759af9-signed-shortcut-lost.md
+2026-12-16T15:12:02Z	signed-shortcut-lost|0x9ab1b3704c10ef97b33f3c50d0e879c54a843fdb	reader-137	file	removed	findings/seigniorageshares-9ab1b370-signed-shortcut-lost.md
+2026-12-16T15:12:02Z	signed-shortcut-lost|0x9aea11759a81bc5d9c63433ee3dfdd79155ff8a0	reader-137	file	re-rated	findings/aegisgovernance-9aea1175-signed-shortcut-lost.md
+2026-12-16T15:14:39Z	signed-shortcut-lost|0x99b424df7812a81e269ab6ae684cfdacf433edfc	r-99b424df-b	refuter	agree	
+2026-12-16T15:15:00Z	signed-shortcut-lost|0x99b424df7812a81e269ab6ae684cfdacf433edfc	reader-137	reader	moved	Moved from signed-shortcut-lost (LOW) to entry-by-own-signature-only, INFORMATIONAL PQ-21 (confirmed): RankedMatchLedger records a result only through record, which needs both deck owners' ECDSA signatures with no ERC-1271 path and no direct call. Dormant: the ledger is not bound at the block, and its creator can still bind it. The first refuter asked for a new action; with it the refuter agreed and the card check accepted.
+2026-12-16T15:15:06Z	signed-shortcut-lost|0x99b424df7812a81e269ab6ae684cfdacf433edfc	reader-137	file	moved	findings/rankedmatchledger-99b424df-entry-by-own-signature-only.md
