@@ -1,0 +1,110 @@
+[
+ {
+  "id": "code-impl",
+  "says": "this address holds the 16,842-byte Tomi implementation code at the pinned block",
+  "status": "ok",
+  "found": "contract, 16,842 bytes"
+ },
+ {
+  "id": "not-proxy",
+  "says": "the EIP-1967 implementation slot at this address reads 0 at the pinned block: it is not a proxy",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "setup-locked-slot",
+  "says": "storage slot 0 reads 0xff at the pinned block: the one-time setup is locked",
+  "status": "ok",
+  "found": "0x00000000000000000000000000000000000000000000000000000000000000ff"
+ },
+ {
+  "id": "setup-locked-source",
+  "says": "the Tomi constructor calls _disableInitializers()",
+  "status": "ok",
+  "found": "contracts/Tomi.sol lines 87-90: /// @custom:oz-upgrades-unsafe-allow constructor constructor() { _disableInitializers(); }"
+ },
+ {
+  "id": "disable-initializers-source",
+  "says": "_disableInitializers sets the initialized version to the maximum, which is the 0xff in slot 0",
+  "status": "ok",
+  "found": "@openzeppelin/contracts-upgradeable/proxy/utils/Initializable.sol lines 145-150: function _disableInitializers() internal virtual { require(!_initializing, \"Initializable: contract is initializing\"); i"
+ },
+ {
+  "id": "initializer-guard",
+  "says": "the initializer modifier requires _initialized < 1 for a contract, so it reverts once the version is 0xff",
+  "status": "ok",
+  "found": "@openzeppelin/contracts-upgradeable/proxy/utils/Initializable.sol lines 84-89: modifier initializer() { bool isTopLevelCall = !_initializing; require( (isTopLevelCall && _initialized < 1) || (!Addres"
+ },
+ {
+  "id": "initialize-reverts",
+  "says": "a call to initialize() from an arbitrary account reverts: the setup cannot run at this address",
+  "status": "ok",
+  "found": "reverted (eth_call: {'message': 'execution reverted: Initializable: contract is already initialized', 'data': '0x08c379a00000000000000000000000000000000000000000000000000)"
+ },
+ {
+  "id": "no-supply",
+  "says": "this address's own total supply is 0 at the pinned block",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "no-eth",
+  "says": "this address holds no ETH at the pinned block",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "proxy-impl-before",
+  "says": "at block 23,548,701 the TOMI proxy's implementation slot held the previous implementation",
+  "status": "ok",
+  "found": "0x00000000000000000000000034ff9ccb09b59c882e71c3244aaf55628b2452cd"
+ },
+ {
+  "id": "proxy-impl-start",
+  "says": "at block 23,548,702 the TOMI proxy's implementation slot points at this address",
+  "status": "ok",
+  "found": "0x00000000000000000000000069184c880eabf596d976ed8ef6d51f25cc93bca0"
+ },
+ {
+  "id": "proxy-impl-end",
+  "says": "at block 23,619,619 the TOMI proxy still ran this address",
+  "status": "ok",
+  "found": "0x00000000000000000000000069184c880eabf596d976ed8ef6d51f25cc93bca0"
+ },
+ {
+  "id": "proxy-impl-after",
+  "says": "at block 23,619,620 the TOMI proxy's implementation slot changed to 0x5686c1e015a36c9a495016f77aa409c5e428d17a: this address is retired",
+  "status": "ok",
+  "found": "0x0000000000000000000000005686c1e015a36c9a495016f77aa409c5e428d17a"
+ },
+ {
+  "id": "proxy-impl-now",
+  "says": "at the pinned block the TOMI proxy's implementation slot holds 0x8af388839433f5360490ee5b877b154ba28a102d, not this address",
+  "status": "ok",
+  "found": "0x0000000000000000000000008af388839433f5360490ee5b877b154ba28a102d"
+ },
+ {
+  "id": "permit-recover",
+  "says": "permit recovers the signer with the ECDSA helper in this contract's own inherited code",
+  "status": "ok",
+  "found": "@openzeppelin/contracts-upgradeable/token/ERC20/extensions/ERC20PermitUpgradeable.sol lines 71-71: address signer = ECDSAUpgradeable.recover(hash, v, r, s);"
+ },
+ {
+  "id": "bysig-recover",
+  "says": "delegateBySig recovers the signer with the ECDSA helper in this contract's own inherited code",
+  "status": "ok",
+  "found": "@openzeppelin/contracts-upgradeable/token/ERC20/extensions/ERC20VotesUpgradeable.sol lines 173-189: function delegateBySig( address delegatee, uint256 nonce, uint256 expiry, uint8 v, bytes32 r, bytes32 s ) public virtual"
+ },
+ {
+  "id": "ecrecover-call",
+  "says": "the ECDSA helper calls the ecrecover precompile directly",
+  "status": "ok",
+  "found": "@openzeppelin/contracts-upgradeable/utils/cryptography/ECDSAUpgradeable.sol lines 139-139: address signer = ecrecover(hash, v, r, s);"
+ },
+ {
+  "id": "new-impl-no-old-addr",
+  "says": "the TOMI proxy's current implementation runtime code contains no reference to this address",
+  "status": "ok",
+  "found": "absent in 16,359 bytes"
+ }
+]

@@ -1,0 +1,164 @@
+[
+ {
+  "id": "code",
+  "says": "this address holds the 16,842-byte Tomi token implementation code",
+  "status": "ok",
+  "found": "contract, 16,842 bytes"
+ },
+ {
+  "id": "not-proxy",
+  "says": "the EIP-1967 implementation slot reads zero: this address is not itself a proxy",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "setup-locked-slot",
+  "says": "storage slot 0 reads 0xff: the one-time setup is disabled at this address",
+  "status": "ok",
+  "found": "0x00000000000000000000000000000000000000000000000000000000000000ff"
+ },
+ {
+  "id": "setup-locked-source",
+  "says": "the constructor disables initializers at deployment",
+  "status": "ok",
+  "found": "contracts/Tomi.sol lines 87-90: /// @custom:oz-upgrades-unsafe-allow constructor constructor() { _disableInitializers(); }"
+ },
+ {
+  "id": "initialize-reverts",
+  "says": "a call to initialize() from an arbitrary account reverts: the setup cannot run here",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted: Initializable: contract is already initialized', 'data': '0x08c379a000000000000000000000000000000000000000)"
+ },
+ {
+  "id": "no-supply",
+  "says": "the contract's own total supply is 0: no token exists at this address",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "no-eth",
+  "says": "this address holds no ETH",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "proxy-impl-before",
+  "says": "at block 23,548,701 the Tomi proxy's implementation slot held the previous implementation",
+  "status": "ok",
+  "found": "0x00000000000000000000000034ff9ccb09b59c882e71c3244aaf55628b2452cd"
+ },
+ {
+  "id": "proxy-impl-start",
+  "says": "at block 23,548,702 the proxy's implementation slot points at this address",
+  "status": "ok",
+  "found": "0x00000000000000000000000069184c880eabf596d976ed8ef6d51f25cc93bca0"
+ },
+ {
+  "id": "proxy-impl-end",
+  "says": "at block 23,619,619 the proxy still ran this address",
+  "status": "ok",
+  "found": "0x00000000000000000000000069184c880eabf596d976ed8ef6d51f25cc93bca0"
+ },
+ {
+  "id": "proxy-impl-after",
+  "says": "at block 23,619,620 the proxy's implementation slot changed to 0x5686c1e0: this address is retired",
+  "status": "ok",
+  "found": "0x0000000000000000000000005686c1e015a36c9a495016f77aa409c5e428d17a"
+ },
+ {
+  "id": "proxy-impl-now",
+  "says": "at block 26,438,999 the proxy runs 0x8af38883, a different implementation",
+  "status": "ok",
+  "found": "0x0000000000000000000000008af388839433f5360490ee5b877b154ba28a102d"
+ },
+ {
+  "id": "proxy-symbol",
+  "says": "the proxy is the TOMI token users hold",
+  "status": "ok",
+  "found": "TOMI"
+ },
+ {
+  "id": "proxy-name",
+  "says": "the proxy is named tomi Token",
+  "status": "ok",
+  "found": "tomi Token"
+ },
+ {
+  "id": "proxy-supply",
+  "says": "the proxy holds the token supply, so the live token is the proxy's",
+  "status": "ok",
+  "found": "6304745306862730861836918320917936950634918"
+ },
+ {
+  "id": "live-impl-code",
+  "says": "the proxy's current implementation is different code, 16,359 bytes",
+  "status": "ok",
+  "found": "contract, 16,359 bytes"
+ },
+ {
+  "id": "permit-fn",
+  "says": "the deployed code has the permit function",
+  "status": "ok",
+  "found": "0xd505accf present"
+ },
+ {
+  "id": "bysig-fn",
+  "says": "the deployed code has the delegateBySig function",
+  "status": "ok",
+  "found": "0xc3cda520 present"
+ },
+ {
+  "id": "approve-fn",
+  "says": "the deployed code has a direct approve function",
+  "status": "ok",
+  "found": "0x095ea7b3 present"
+ },
+ {
+  "id": "delegate-fn",
+  "says": "the deployed code has a direct delegate function",
+  "status": "ok",
+  "found": "0x5c19a95c present"
+ },
+ {
+  "id": "permit-recover",
+  "says": "permit recovers the signer with the ECDSA helper",
+  "status": "ok",
+  "found": "@openzeppelin/contracts-upgradeable/token/ERC20/extensions/ERC20PermitUpgradeable.sol lines 71-71: address signer = ECDSAUpgradeable.recover(hash, v, r, s);"
+ },
+ {
+  "id": "permit-check",
+  "says": "permit requires the recovered address to equal the holder argument",
+  "status": "ok",
+  "found": "@openzeppelin/contracts-upgradeable/token/ERC20/extensions/ERC20PermitUpgradeable.sol lines 72-72: require(signer == owner, \"ERC20Permit: invalid signature\");"
+ },
+ {
+  "id": "ecrecover",
+  "says": "the ECDSA helper calls the ecrecover precompile",
+  "status": "ok",
+  "found": "@openzeppelin/contracts-upgradeable/utils/cryptography/ECDSAUpgradeable.sol lines 139-139: address signer = ecrecover(hash, v, r, s);"
+ },
+ {
+  "id": "approve-direct",
+  "says": "approve sets the caller's allowance directly, with no signature",
+  "status": "ok",
+  "found": "@openzeppelin/contracts-upgradeable/token/ERC20/ERC20Upgradeable.sol lines 141-143: function approve(address spender, uint256 amount) public virtual override returns (bool) { address owner = _msgSender();"
+ },
+ {
+  "id": "bysig-recover",
+  "says": "delegateBySig recovers the signer with the ECDSA helper",
+  "status": "ok",
+  "found": "@openzeppelin/contracts-upgradeable/token/ERC20/extensions/ERC20VotesUpgradeable.sol lines 173-189: function delegateBySig( address delegatee, uint256 nonce, uint256 expiry, uint8 v, bytes32 r, bytes32 s ) public virtual"
+ },
+ {
+  "id": "bysig-acts",
+  "says": "delegateBySig delegates the recovered signer's votes",
+  "status": "ok",
+  "found": "@openzeppelin/contracts-upgradeable/token/ERC20/extensions/ERC20VotesUpgradeable.sol lines 189-189: _delegate(signer, delegatee);"
+ },
+ {
+  "id": "delegate-direct",
+  "says": "delegate delegates the caller's own votes directly, with no signature",
+  "status": "ok",
+  "found": "@openzeppelin/contracts-upgradeable/token/ERC20/extensions/ERC20VotesUpgradeable.sol lines 166-167: function delegate(address delegatee) public virtual override { _delegate(_msgSender(), delegatee);"
+ }
+]
