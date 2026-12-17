@@ -503,3 +503,12 @@ at	key	who	step	outcome	detail
 2026-12-17T12:25:35Z	signed-shortcut-lost|0x83eaa39ea8b8120e42bc7db3acd0950e1f7c19d5	reader-150	file	moved	findings/roycoseniortranche-83eaa39e-signed-shortcut-lost.md
 2026-12-17T12:25:35Z	signed-shortcut-lost|0xf792d0c27c81ee3dfa4b26c2c93ba3076776b70b	reader-150	file	moved	findings/fhenixtoken-f792d0c2-signed-shortcut-lost.md
 2026-12-17T12:25:35Z	signed-shortcut-lost|0xf9bf4b8bd40bc82269841769350c8eeeb7184759	reader-150	file	moved	findings/lsd-f9bf4b8b-signed-shortcut-lost.md
+2026-12-17T12:53:00Z	signed-shortcut-lost|0x1270f3140fa598a9ae784c96c62d070668f5c403	a-1270f314	author	question	question
+2026-12-17T12:53:50Z	signed-shortcut-lost|0x1270f3140fa598a9ae784c96c62d070668f5c403	r-1270f314	refuter	unsure	A check cannot settle this row.
+2026-12-17T12:54:43Z	signed-shortcut-lost|0x12ad42b7a0788216d22082859c69cdecb1b5aa0d	a-12ad42b7	author	question	question
+2026-12-17T12:54:52Z	signed-shortcut-lost|0x19c744cd4e212a1a2af3ab4b316c739162244124	a-19c744cd	author	question	question
+2026-12-17T12:56:05Z	signed-shortcut-lost|0x12ad42b7a0788216d22082859c69cdecb1b5aa0d	r-12ad42b7	refuter	unsure	The question remains unresolved: a check cannot settle this row.
+2026-12-17T12:56:07Z	signed-shortcut-lost|0x19c744cd4e212a1a2af3ab4b316c739162244124	r-19c744cd	refuter	unsure	The question remains unresolved: a check cannot settle this row.
+2026-12-17T12:56:28Z	signed-shortcut-lost|0x1270f3140fa598a9ae784c96c62d070668f5c403	reader-150	reader	question	Not settled here; released unsettled.
+2026-12-17T12:56:29Z	signed-shortcut-lost|0x12ad42b7a0788216d22082859c69cdecb1b5aa0d	reader-150	reader	question	Not settled here; released unsettled.
+2026-12-17T12:56:30Z	signed-shortcut-lost|0x19c744cd4e212a1a2af3ab4b316c739162244124	reader-150	reader	question	Not settled here; released unsettled.
