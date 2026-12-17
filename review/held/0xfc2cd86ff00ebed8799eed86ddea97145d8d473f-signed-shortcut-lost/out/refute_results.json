@@ -1,0 +1,98 @@
+[
+ {
+  "id": "code-shape",
+  "says": "a 10,326-byte contract runs at the address at the block, the code the dossier scanned",
+  "status": "ok",
+  "found": "contract, 10,326 bytes"
+ },
+ {
+  "id": "has-permit",
+  "says": "the deployed code has the permit function (selector 0xd505accf)",
+  "status": "ok",
+  "found": "0xd505accf present"
+ },
+ {
+  "id": "has-approve",
+  "says": "the deployed code has the direct approve (selector 0x095ea7b3)",
+  "status": "ok",
+  "found": "0x095ea7b3 present"
+ },
+ {
+  "id": "no-1271-final",
+  "says": "the final ERC-1271 isValidSignature selector is not in the deployed code",
+  "status": "ok",
+  "found": "absent in 10,326 bytes"
+ },
+ {
+  "id": "no-1271-legacy",
+  "says": "the legacy isValidSignature selector is not in the deployed code",
+  "status": "ok",
+  "found": "absent in 10,326 bytes"
+ },
+ {
+  "id": "permit-ecdsa",
+  "says": "permit recovers the signer with ECDSA only",
+  "status": "ok",
+  "found": "lib/openzeppelin-contracts/contracts/token/ERC20/extensions/ERC20Permit.sol lines 64-64: address signer = ECDSA.recover(hash, v, r, s);"
+ },
+ {
+  "id": "permit-compare",
+  "says": "permit requires the recovered signer to equal the holder named in the call",
+  "status": "ok",
+  "found": "lib/openzeppelin-contracts/contracts/token/ERC20/extensions/ERC20Permit.sol lines 65-65: require(signer == owner, \"ERC20Permit: invalid signature\");"
+ },
+ {
+  "id": "approve-direct",
+  "says": "approve sets the allowance of the caller with no signature",
+  "status": "ok",
+  "found": "lib/openzeppelin-contracts/contracts/token/ERC20/ERC20.sol lines 136-138: function approve(address spender, uint256 amount) public virtual override returns (bool) { address owner = _msgSender();"
+ },
+ {
+  "id": "supply-zero",
+  "says": "the token has no supply at the block",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "symbol-uslt",
+  "says": "the token's symbol is USLT, matching the card",
+  "status": "ok",
+  "found": "USLT"
+ },
+ {
+  "id": "eth-zero",
+  "says": "the address holds no ETH at the block",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "admin-role",
+  "says": "the admin account holds DEFAULT_ADMIN_ROLE at the block",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "admin-nonce",
+  "says": "the admin account has sent transactions by the block",
+  "status": "ok",
+  "found": "57"
+ },
+ {
+  "id": "admin-key-code",
+  "says": "the admin is a plain key with no code, so it can still act",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "grant-role-src",
+  "says": "only the admin role can grant a role, and the admin role itself is excluded from granting",
+  "status": "ok",
+  "found": "contracts/SingleAdminAccessControl.sol lines 41-41: function grantRole(bytes32 role, address account) public override onlyRole(DEFAULT_ADMIN_ROLE) notAdmin(role) {"
+ },
+ {
+  "id": "mint-role-src",
+  "says": "minting needs the CONTROLLER_ROLE, which the admin can grant",
+  "status": "ok",
+  "found": "contracts/USLT.sol lines 26-26: function mint(address to, uint256 amount) external onlyRole(CONTROLLER_ROLE) {"
+ }
+]
