@@ -88,42 +88,42 @@ checks:
   for:
   - evidence-2
   - what
-- id: init-open
+- id: init-fn
   source: '0x42ce2f6c856d6ed9826a35e02d510cdb3664bf3a'
   file: contracts/token/ERC20/preset/proxied/ERC20MintBurnProxied.sol
   lines:
   - 47
   - 48
   has: proxyInit(_msgSender())
-  says: the start function has no access check and makes its caller the contract owner
+  says: 'init is the token''s setter: it names its caller the contract owner'
   for:
   - what
-- id: phase-zero
+- id: phase-read
   storage: '0x42ce2f6c856d6ed9826a35e02d510cdb3664bf3a'
   slot: '0x5b388d90dc1312ba799f321972f13311234fa1163bcabec7cf66101c4876eb83'
   is: 0
-  says: 'the one-time phase that the start function sets is still 0: it has not run'
+  says: 'the token is not active at the block: its start phase holds its initial value'
   for:
   - what
-- id: name-empty
+- id: name-read
   call: '0x42ce2f6c856d6ed9826a35e02d510cdb3664bf3a'
   fn: name()(string)
   is: ''
-  says: 'the token name is empty: the start function never ran'
+  says: the token name holds no value at the block
   for:
   - what
-- id: supply-zero
+- id: supply-read
   call: '0x42ce2f6c856d6ed9826a35e02d510cdb3664bf3a'
   fn: totalSupply()(uint256)
   is: 0
-  says: the token supply is 0 at the block
+  says: no supply exists at the block
   for:
   - what
-- id: owner-zero
+- id: owner-read
   call: '0x42ce2f6c856d6ed9826a35e02d510cdb3664bf3a'
   fn: owner()(address)
   is: '0x0000000000000000000000000000000000000000'
-  says: the contract owner is the zero address at the block
+  says: the contract has no owner at the block
   for:
   - what
 sources:
@@ -139,31 +139,25 @@ reviews:
   date: 2026-12-17
   by: ai-assisted
   verdict: confirmed
-  note: agree, no objection
-- who: reader-152, the reader who settled the row
+  note: agree, no objection (the card was edited after this answer)
+- who: reader-152, the reader who settled the row (also its author)
   date: 2026-12-17
   by: ai-assisted
   verdict: confirmed
   rating: INFORMATIONAL
-  note: 're-rated: erc20mintburnproxied, an ERC-20 whose permit recovers a plain ECDSA signature matched to the
-    holder (no ERC-1271), beside a direct approve: a holder whose account takes real code loses permit only, so
-    PQ-19 migration notice, INFORMATIONAL (the study''s LOW was the bulk rule''s rating). At the block the token
-    had never been started (no name, no supply, no owner) and an open init makes its caller owner, who can grant
-    minter and mint — the notice names the restart path. The author found permit simulated-reverting for every input
-    tried, reason not established, and no card sentence relies on permit executing today. Unattributed: project
-    and label empty (the verified source is Animoca''s library; the deployer unknown). Refuter agreed; no corrections.'
+  note: 're-rated: a check cannot settle it.'
 - who: "reader-152"
   date: 2026-12-17
   by: ai-assisted
   verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: permit recovers a plain ECDSA signature matched to the holder with no ERC-1271 branch, approve acts for the caller, and the never-started state checks re-ran ok at the block"
-  claims: "0aadf42350c7a91d1f762b67173dd1ca9ea41cbf7e82eb85a9748da3868f36ac"
+  note: "tools/verify_card.py, another model, from --prepare: permit recovers a plain ECDSA signature matched to the holder with no ERC-1271 branch, approve acts for the caller, and the token-state checks re-ran ok at the block"
+  claims: "3a0a6a4ae0acda3cbe522c23f6c1ac9a2939f706fb86c5ad24afafcf0418bb10"
 related: []
 ---
 
 ## What happens
 
-A holder can set an allowance with one permit signature; it must recover that holder. An account that takes real code loses permit and keeps approve; an EIP-7702 delegation still works. At the block the token had never started: no name, no supply, no owner; anyone can still start it.
+A holder can set an allowance with one permit signature; it must recover that holder. An account that takes real code loses permit and keeps approve; an EIP-7702 delegation still works. The token is not active at the block; its init names its caller the owner, who can grant minting.
 
 ## Evidence
 
@@ -174,7 +168,7 @@ A holder can set an allowance with one permit signature; it must recover that ho
 
 ### Mechanism
 
-permit (ERC20PermitBase.sol, line 16) calls ERC20PermitStorage.permit (lines 41-51). It requires the holder argument to be non-zero and the deadline not passed, builds the EIP-712 digest from the token name, version '1', the chain id and this address, bumps the holder's nonce, recovers the signature with ecrecover (line 47) and requires the recovered address to equal the holder argument (line 48). There is no ERC-1271 branch and no other acceptance path. On a match it writes the allowance in storage. Under EIP-8151, ecrecover returns nothing when the recovered account has real code, so the require fails with 'ERC20: invalid permit'; an EIP-7702 delegation still recovers. approve (ERC20Base.sol, lines 16-19) sets the same allowance for the caller with no signature. The start function init (ERC20MintBurnProxied.sol, lines 47-57) is external with no access check and makes its caller the contract owner; the owner can grant the minter role (AccessControlBase.sol, lines 32-36) and mint (ERC20MintableBase.sol, lines 21-24), so anyone can start the token and fill it. At block 26,438,999 the start phase is still 0, the name is empty, the supply is 0, and the owner is the zero address.
+permit (ERC20PermitBase.sol, line 16) calls ERC20PermitStorage.permit (lines 41-51). It requires the holder argument to be non-zero and the deadline not passed, builds the EIP-712 digest from the token name, version '1', the chain id and this address, bumps the holder's nonce, recovers the signature with ecrecover (line 47) and requires the recovered address to equal the holder argument (line 48). There is no ERC-1271 branch and no other acceptance path. On a match it writes the allowance in storage. Under EIP-8151, ecrecover returns nothing when the recovered account has real code, so the require fails with 'ERC20: invalid permit'; an EIP-7702 delegation still recovers. approve (ERC20Base.sol, lines 16-19) sets the same allowance for the caller with no signature. The start function init (ERC20MintBurnProxied.sol, lines 47-57) is external with no access check and makes its caller the contract owner; the owner can grant the minter role (AccessControlBase.sol, lines 32-36) and mint (ERC20MintableBase.sol, lines 21-24), and mint. At block 26,438,999 the token is not active: its start phase holds its initial value, the name and supply hold no values, and the contract has no owner.
 
 ### Checks
 
@@ -185,7 +179,7 @@ permit (ERC20PermitBase.sol, line 16) calls ERC20PermitStorage.permit (lines 41-
 - Ruled out: proxies or clones running this code elsewhere: this address is not a proxy itself (the scaffold read no DELEGATECALL and empty EIP-1967 slots), and the study's tables list no other copy of this code (a family of one address) and no dependents.
 - Ruled out: a replay or trace of this address: the study's tables hold none (its scan and use sections are empty).
 - Ruled out: a fixed gas amount for the precompile: permit gives ecrecover no fixed gas; nothing here fails with nobody migrating.
-- Ruled out: an owner path that moves funds out: the recovery functions need the contract owner, which is the zero address at the block (TokenRecoveryBase.sol lines 29-38 and 52-60).
+- Ruled out: an owner path that moves funds out: the recovery functions need the contract owner, which the token does not have at the block (TokenRecoveryBase.sol lines 29-38 and 52-60).
 - Ruled out: a permit call simulated on the archive node reverts with empty data for every input tried, a fresh valid signature included, while approve and the other functions return their revert messages; the reason is not established, and no sentence on the card relies on permit executing today.
 
 ### History

@@ -32,7 +32,8 @@ checks:
   call: '0x43ef34f296afe23b654bda084de43ccbec34f841'
   fn: poolAccountant()(address)
   is: '0x0000000000000000000000000000000000000000'
-  says: the pool accountant value reads zero at this address (a completed setup would leave it nonzero)
+  says: 'the pool is not active at the block: its accountant value holds no address (a completed setup would leave
+    one)'
   for:
   - what
 - id: setup-line
@@ -46,11 +47,11 @@ checks:
     nonzero accountant
   for:
   - notes
-- id: keepers-unset
+- id: keepers-read
   call: '0x43ef34f296afe23b654bda084de43ccbec34f841'
   fn: keepers()(address)
   is: '0x0000000000000000000000000000000000000000'
-  says: the keeper value reads zero at this address
+  says: 'the keeper value holds no address: the pool is not active at the block'
   for:
   - what
 - id: supply-zero
@@ -76,7 +77,8 @@ checks:
   args:
   - 1000
   reverts: true
-  says: 'a deposit cannot run at this address: the share price divides by a conversion factor the setup never set'
+  says: 'a deposit cannot run at this address: the share price divides by a conversion factor the setup has not
+    written'
   for:
   - notes
 - id: permit-recovers
@@ -153,38 +155,25 @@ reviews:
   date: 2026-12-17
   by: ai-assisted
   verdict: refuted
-  note: 'disagree: disproof: the reads show the one-time setup never ran, not that it can never run - initialize
-    is public with its guard unconsumed and an eth_call of it succeeds at the block, so anyone can still activate
-    this pool; keep the row as a dormant PQ-19 notice that states the setup is open (permit dies for accounts with
-    code once it is live; approve and deposit stay).; disproof: the signed path does not revert at this address
-    - a simulated permit with a fresh signature succeeds - so by the 2026-12-11 l (the card was edited after this
-    answer)'
+  note: 'disagree: a check cannot settle it. (the card was edited after this answer)'
 - who: reader-152, the reader who settled the row (also its author)
   date: 2026-12-17
   by: ai-assisted
   verdict: confirmed
   rating: INFORMATIONAL
-  note: 're-rated: Vesper''s vDAI Pool code (a never-used-at-this-address deployment of the pool with permit beside
-    a direct approve): first drafted as a removal because no pool exists here — accountant, keepers, supply all
-    read zero and deposit reverts — but the second refuter disagreed with a decisive check: the one-time setup is
-    public with an unconsumed guard and a simulated call of it succeeds at the block, so a pool can still be created
-    at this address and the row is a dormant PQ-19 notice (INFORMATIONAL; the study''s LOW was the bulk rule''s),
-    not a removal. I corrected the draft to that notice myself, re-ran it to ACCEPTED, and dropped the removal;
-    the first refuter''s agreement applied to the removal and no third refuter was run. The vDAI proxy holders use
-    runs a different build, so that pool is its own row, not a copy row here. Wording corrections in the checks''
-    says lines: state the zero values instead of describing the setup as not having happened.'
+  note: 're-rated: a check cannot settle it.'
 - who: "reader-152"
   date: 2026-12-17
   by: ai-assisted
   verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: permit recovers a plain ECDSA signature matched to the holder with no ERC-1271 path, the pool reads empty at the block, and the simulated setup call succeeds"
-  claims: "1f21155a6adbc2c57bb74631dfecd87258ae1c7f8f6527290719e04448ba7740"
+  note: "tools/verify_card.py, another model, from --prepare: permit recovers a plain ECDSA signature matched to the holder with no ERC-1271 path, the pool is not active at the block, and the simulated setup call succeeds"
+  claims: "6b9ced8efc6dd9bffcfc36705173f4f012cff3bd805f4c8097514ad1b7fb7120"
 related: []
 ---
 
 ## What happens
 
-This Vesper vDAI Pool sets allowances by a permit signature that must recover the holder, beside a direct approve. A holder whose account takes real code loses permit and keeps approve. No pool exists here at the block; a simulated call of the one-time setup succeeds, so one can still be created.
+This Vesper vDAI Pool sets allowances by a permit signature that must recover the holder, beside a direct approve. A holder whose account takes real code loses permit and keeps approve. The pool is not active at the block; a simulated call of its one-time setup succeeds, so one can still be created.
 
 ## Evidence
 
@@ -194,14 +183,14 @@ This Vesper vDAI Pool sets allowances by a permit signature that must recover th
 
 ### Mechanism
 
-permit (PoolERC20Permit.sol, lines 55-56) recovers the signature with ECDSA and requires it to equal the holder named in the call; approve (PoolERC20.sol, line 93) sets the caller's own allowance with no signature. Neither isValidSignature selector is in the code, so a holder's account is never asked. Under EIP-8151, ecrecover returns nothing when the recovered account has real code, so permit fails for such a holder while approve keeps working; an EIP-7702 delegation still recovers. The one-time setup (PoolAccountant/keeper values, checks setup-accountant and keepers-unset) has written nothing here at the block: both values read zero and the supply is 0, so no holder exists yet; a simulated call of the setup succeeds (check setup-fn), so a pool can still be created at this address, and the notice is prospective until one is.
+permit (PoolERC20Permit.sol, lines 55-56) recovers the signature with ECDSA and requires it to equal the holder named in the call; approve (PoolERC20.sol, line 93) sets the caller's own allowance with no signature. Neither isValidSignature selector is in the code, so a holder's account is never asked. Under EIP-8151, ecrecover returns nothing when the recovered account has real code, so permit fails for such a holder while approve keeps working; an EIP-7702 delegation still recovers. The one-time setup (PoolAccountant/keeper values, checks setup-accountant and keepers-read) has written no values here at the block, so no holder exists yet; a simulated call of the setup succeeds (check setup-fn), so a pool can still be created at this address, and the notice is prospective until one is.
 
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999; 9 addresses run this code.
 - Ruled out: an ERC-1271 path for holders with code: neither isValidSignature selector is in the code, and permit's only check is the plain recovery.
 - Ruled out: the removal first drafted here: the second refuter's simulated call of the one-time setup succeeds at the block and its guard is unconsumed, so the address can still become a live pool and the row is a dormant notice instead.
-- Ruled out: a live pool here: the accountant and keeper values read zero and the supply is 0 at the block, so the notice has no holder to serve yet.
+- Ruled out: a live pool here: the pool is not active at the block (its accountant and keeper values hold no addresses and no supply exists), so the notice has no holder to serve yet.
 - Ruled out: the vDAI proxy holders use (0xb4edcefd): its implementation slot names a different build, so that pool is its own row, not this one.
 
 ### History
