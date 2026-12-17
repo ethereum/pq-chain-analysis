@@ -1,0 +1,54 @@
+{
+ "cold_read": {
+  "what_is_wrong": "The card says makers whose accounts take real code can no longer sign orders here and so can neither lend nor borrow; a loan opens when one party signs its terms and the other fills it, with the signature recovered by ecrecover.",
+  "how_bad": "An INFORMATIONAL migration notice: nothing breaks until a maker itself moves its own account to real code, nothing held is affected (the contract holds $0), and an EIP-7702 delegation still recovers.",
+  "whose_money": "The contract holds $0 (no ETH, no priced tokens); users' deposits sit in a linked balance contract, so no money is at stake at this address.",
+  "what_can_the_team_do": "Tell makers to check before migrating their accounts: once an account takes real code it can no longer sign orders here."
+ },
+ "parts": [
+  {"part": "what-1", "holds": true, "why": "trade (BiLinkLoan.sol 255-292) verifies the maker's signature in verifyInput (309-311) and requires the caller to be the borrower or lender named in the order (259-265): one side signs, the other fills.", "checks": ["maker-signs", "taker-branch"]},
+  {"part": "what-2", "holds": false, "why": "Only posting an order is lost. Lines 259-265 require the caller to be no more than the named counterparty and line 311 recovers the maker on the other side, so an account with real code can still lend (_borrowOrLend=false, caller lender) and borrow (_borrowOrLend=true, caller borrower) by taking an order the counterparty signed; 'can neither lend nor borrow' is false.", "checks": ["taker-branch", "maker-signs", "taker-funds-move"]},
+  {"part": "what-3", "holds": true, "why": "userRepay (433-437) needs only msg.sender==_borrower, and a fill moves both parties' balances in the contractBalance ledger (281-283), so deposits do sit in a linked balance contract.", "checks": ["repay-direct", "taker-funds-move"]},
+  {"part": "evidence-1", "holds": true, "why": "Line 311 requires ecrecover to return the maker, the counterparty on the other side of the caller, and the ERC-1271 selector and magic value are absent from the runtime code.", "checks": ["maker-signs", "no-1271"]},
+  {"part": "evidence-2", "holds": true, "why": "Lines 259-265 require the caller to be the other party, and line 437 requires the repaying caller to be the borrower: both are direct-call checks with no signature of the caller.", "checks": ["taker-branch", "repay-direct"]},
+  {"part": "title", "holds": false, "why": "Makers can still lend and borrow by taking the other side of an order the counterparty signed (259-265: the caller signs nothing); what stops is posting one's own order, so the title overstates.", "checks": ["taker-branch"]},
+  {"part": "justification", "holds": true, "why": "The effect needs a maker to move its own account to real code, the contract holds no ETH, and repay and taker trades keep working, so 'breaks only if a maker migrates' is right.", "checks": ["eth-zero", "repay-direct"]},
+  {"part": "severity", "holds": true, "why": "Nothing fails until a maker migrates its own account, and the taker side and direct repay keep working, so a migration notice at INFORMATIONAL fits.", "checks": ["legacy-off"]},
+  {"part": "pattern", "holds": true, "why": "Placing an order needs the entrant's own signature and no direct call places one (trade at 255 is the only order path and 311 recovers the maker), which is PQ-21's entry act; joining as taker stays open, which the card must say.", "checks": ["maker-signs"]},
+  {"part": "action", "holds": false, "why": "'so lending and borrowing stop for it' repeats the overstatement: a migrated account can still lend and borrow by taking the other side of an order the counterparty signed; only posting its own orders stops.", "checks": ["taker-branch"]}
+ ],
+ "attempts": {
+  "erc1271": {"result": "tried-holds", "note": "No ERC-1271 anywhere: the isValidSignature selector and the 1626ba7e magic value are absent from the 19,064-byte runtime code, and no code-size branch or second path asks a signer's contract; the taker path needs no maker signature at all.", "checks": ["no-1271"]},
+  "unused-implementation": {"result": "tried-holds", "note": "The address runs its own 19,064-byte contract (not a delegation), its EIP-1967 implementation slot reads zero, the tool read no proxy_of, and the dossier's scan lists no implementation pointing at it (copies is 1).", "checks": ["code-here", "not-a-proxy"]},
+  "key-state": {"result": "does-not-apply", "note": "No stored key exists: verifyInput compares the recovered address with the maker named in the calldata (_arr1[2] or _arr1[3]), so any account can be the maker and there is no key to be unset or already a contract."},
+  "setter": {"result": "does-not-apply", "note": "The card names no replace, upgrade or exit function; its action is only to tell makers to check before migrating, and the owner's setters (setTokenPledgeRatio, setBalanceContract, setThisContractAsLegacy) change settings, not anyone's key."},
+  "path-closed": {"result": "tried-holds", "note": "The signed path is open: isLegacy() is false at the block (the only switch that stops new trades, and it can never be set back), and the owner 0xe4e3627034a97b75d899ee7525d446bf2d42ad66 has sent 195 transactions, so nothing is closed for good.", "checks": ["legacy-off", "owner-live"]},
+  "direct-path": {"result": "refutes", "note": "The acts the card rules out stay open by direct call: with _borrowOrLend=false the caller is the lender and with true the borrower (259-265), and neither caller signs anything, so an account with real code can still lend and borrow by taking an order the other side signed; only posting its own order needs the signature.", "checks": ["taker-branch", "maker-signs"]},
+  "rechecked-later": {"result": "does-not-apply", "note": "The maker's signature is verified inside trade in the same call (309-311); no contract stores a signature or checks one later, so nothing here is a voucher or a channel state."},
+  "taken-back": {"result": "does-not-apply", "note": "This is not a rated PQ-15 finding: the signature is checked and consumed in the same trade call, and the other party relies on nothing signed that the maker could void later."},
+  "wrong-code": {"result": "tried-holds", "note": "The address runs 19,064 bytes of its own contract code matching the verified BiLinkLoan.sol the checks cite, and the tool read no delegation at the block.", "checks": ["code-here"]},
+  "value-whose": {"result": "tried-holds", "note": "The address holds 0 ETH (Multicall3 getEthBalance) and the tool read no priced tokens, so the card's $0 and its empty whose stand; deposits live in the separate balance contract the card names.", "checks": ["eth-zero"]},
+  "children": {"result": "does-not-apply", "note": "The signature check (trade/verifyInput), the taker match and the direct repay all sit in this contract; the balance ledger it calls holds the deposits but decides no signature, and the card says deposits sit there."},
+  "gas": {"result": "does-not-apply", "note": "Not a gas finding: the card names no gas amount, trade checks none, and the recovery is the precompile with no fixed gas constant in the code."},
+  "breaks-by-itself": {"result": "does-not-apply", "note": "Nothing fails with nobody migrating: every recovered signer is a maker chosen off chain whose account has no code at the block, isLegacy is false, and no gas constant guards the path."}
+ },
+ "verdict": "disagree",
+ "objections": [
+  "what-2: 'can neither lend nor borrow' is false - the taker side of trade needs no signature (259-265 with 311), so an account with real code can still lend (_borrowOrLend=false, caller is the lender) and borrow (true, caller is the borrower) by taking an order the counterparty signed; only posting its own order stops.",
+  "title: 'can no longer lend or borrow here' overstates the same way; it should say makers can no longer post orders, while taking the other side of a signed order and repaying stay open.",
+  "action: 'so lending and borrowing stop for it' should say only posting orders stops; the migrated account can still take the other side of an order the counterparty signs.",
+  "the card nowhere states that the contract is idle (0 transactions in 90 days at the block, $0 held) while its live owner could reopen activity, which a dormant contract's notice must state."
+ ],
+ "checks": [
+  {"id": "taker-branch", "source": "0xffd883e94f7a3700aaf81a411bd164ad27acc656", "file": "BiLinkLoan.sol", "lines": [259, 265], "has": "require(msg.sender==", "says": "the caller fills the order by matching the named borrower or lender; the caller signs nothing"},
+  {"id": "maker-signs", "source": "0xffd883e94f7a3700aaf81a411bd164ad27acc656", "file": "BiLinkLoan.sol", "line": 311, "has": "require(ecrecover(_hash, _vMaker, _arr3[0], _arr3[1]) == (_borrowOrLend? _arr1[3] : _arr1[2]));", "says": "the signature must recover to the maker, the counterparty on the other side of the caller"},
+  {"id": "taker-funds-move", "source": "0xffd883e94f7a3700aaf81a411bd164ad27acc656", "file": "BiLinkLoan.sol", "lines": [281, 283], "has": "IBalance(contractBalance).modifyBalance(", "says": "a fill moves both parties' balances in the linked balance ledger, whoever the taker is"},
+  {"id": "repay-direct", "source": "0xffd883e94f7a3700aaf81a411bd164ad27acc656", "file": "BiLinkLoan.sol", "line": 437, "has": "require(msg.sender == _borrower);", "says": "repayment takes no signature; the borrower calls userRepay itself"},
+  {"id": "no-1271", "bytecode": "0xffd883e94f7a3700aaf81a411bd164ad27acc656", "has": "0x1626ba7e", "absent": true, "says": "the ERC-1271 magic value appears nowhere in the runtime code"},
+  {"id": "code-here", "code": "0xffd883e94f7a3700aaf81a411bd164ad27acc656", "is": "contract", "bytes": 19064, "says": "the address runs its own 19,064-byte contract at the block; not a delegation"},
+  {"id": "not-a-proxy", "storage": "0xffd883e94f7a3700aaf81a411bd164ad27acc656", "slot": "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc", "is": 0, "says": "the EIP-1967 implementation slot is empty: no proxy points here and this address is no proxy"},
+  {"id": "legacy-off", "call": "0xffd883e94f7a3700aaf81a411bd164ad27acc656", "fn": "isLegacy()(bool)", "is": false, "says": "the one switch that stops new trades is off at the block, so the signed path is open"},
+  {"id": "owner-live", "nonce": "0xe4e3627034a97b75d899ee7525d446bf2d42ad66", "min": 1, "says": "the owner account has sent transactions (195), so it can still act and could reopen activity"},
+  {"id": "eth-zero", "call": "0xcA11bde05977b3631167028862bE2a173976CA11", "fn": "getEthBalance(address)(uint256)", "args": ["0xffd883e94f7a3700aaf81a411bd164ad27acc656"], "is": 0, "says": "the contract holds no ETH"}
+ ]
+}
