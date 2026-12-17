@@ -1,0 +1,224 @@
+[
+ {
+  "id": "code",
+  "says": "this address holds its own contract code of 4,603 bytes, not a delegation",
+  "status": "ok",
+  "found": "contract, 4,603 bytes"
+ },
+ {
+  "id": "owner",
+  "says": "the owner at the block is 0xde78d3e8e46d0184841874da003928ecd89533a9",
+  "status": "ok",
+  "found": "0xde78d3e8e46d0184841874da003928ecd89533a9"
+ },
+ {
+  "id": "owner-code",
+  "says": "the owner account has no code at the block",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "owner-nonce",
+  "says": "the owner account has sent transactions (nonce 420) and is live",
+  "status": "ok",
+  "found": "420"
+ },
+ {
+  "id": "slot0",
+  "says": "slot 0 holds the owner, confirming the storage layout",
+  "status": "ok",
+  "found": "0x000000000000000000000000de78d3e8e46d0184841874da003928ecd89533a9"
+ },
+ {
+  "id": "admin-slot",
+  "says": "slot 1, the admin signer, is 0x776ebe0b1097eb9d7b6d1e36397040dd67a0cf33",
+  "status": "ok",
+  "found": "0x000000000000000000000000776ebe0b1097eb9d7b6d1e36397040dd67a0cf33"
+ },
+ {
+  "id": "slot2",
+  "says": "slot 2 holds the reward token 0xcaaa93712bdac37f736c323c93d4d5fdefcc31cc",
+  "status": "ok",
+  "found": "0x000000000000000000000000caaa93712bdac37f736c323c93d4d5fdefcc31cc"
+ },
+ {
+  "id": "slot3",
+  "says": "slot 3 holds reward 3,000e18, matching reward()",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000a2a15d09519be00000"
+ },
+ {
+  "id": "admin-code",
+  "says": "the admin signer account has no code at the block",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "admin-nonce",
+  "says": "the admin signer has never sent a transaction (nonce 0), presumed live",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "admin-decl",
+  "says": "admin is the first storage variable of the contract",
+  "status": "ok",
+  "found": "AIRDROP_V2/Airdrop.sol lines 13-13: address private admin;"
+ },
+ {
+  "id": "entry",
+  "says": "claimReward takes a signature and pays the reward to the caller",
+  "status": "ok",
+  "found": "AIRDROP_V2/Airdrop.sol lines 24-30: function claimReward(bytes calldata signature ) public { bytes32 message = prefixed(keccak256(abi.encodePacked(msg.sende"
+ },
+ {
+  "id": "compare",
+  "says": "the recovered address must equal the stored admin, else the claim reverts",
+  "status": "ok",
+  "found": "AIRDROP_V2/Airdrop.sol lines 26-26: require (recoverSigner(message, signature) == admin , 'Wrong signature');"
+ },
+ {
+  "id": "once",
+  "says": "each address can claim once",
+  "status": "ok",
+  "found": "AIRDROP_V2/Airdrop.sol lines 27-27: require (processedRewards[msg.sender] == false, 'Reward already processed');"
+ },
+ {
+  "id": "transfer",
+  "says": "a valid claim transfers reward tokens to the caller",
+  "status": "ok",
+  "found": "AIRDROP_V2/Airdrop.sol lines 28-28: IERC20(token).transfer(msg.sender, reward);"
+ },
+ {
+  "id": "mark",
+  "says": "the caller is marked processed after the transfer",
+  "status": "ok",
+  "found": "AIRDROP_V2/Airdrop.sol lines 29-29: processedRewards[msg.sender] = true;"
+ },
+ {
+  "id": "recover",
+  "says": "the claim signature is recovered with the ecrecover builtin",
+  "status": "ok",
+  "found": "AIRDROP_V2/Airdrop.sol lines 42-42: return ecrecover(message, v, r, s);"
+ },
+ {
+  "id": "recover-body",
+  "says": "recoverSigner splits a 65-byte signature and only calls ecrecover",
+  "status": "ok",
+  "found": "AIRDROP_V2/Airdrop.sol lines 36-43: function recoverSigner(bytes32 message, bytes memory sig) internal pure returns (address) { uint8 v; bytes32 r; bytes32 "
+ },
+ {
+  "id": "rotate",
+  "says": "resetAdmin is owner-only and replaces the stored admin",
+  "status": "ok",
+  "found": "AIRDROP_V2/Airdrop.sol lines 71-73: function resetAdmin(address _admin) public onlyOwner { admin = _admin; }"
+ },
+ {
+  "id": "rotate-set",
+  "says": "resetAdmin writes the new admin to storage",
+  "status": "ok",
+  "found": "AIRDROP_V2/Airdrop.sol lines 71-73: function resetAdmin(address _admin) public onlyOwner { admin = _admin; }"
+ },
+ {
+  "id": "onlyowner",
+  "says": "only the owner passes the onlyOwner check",
+  "status": "ok",
+  "found": "AIRDROP_V2/Ownable.sol lines 41-44: modifier onlyOwner() { require(owner() == _msgSender(), \"Ownable: caller is not the owner\"); _; }"
+ },
+ {
+  "id": "withdraw",
+  "says": "withdraw is owner-only and pays the owner, not a claimant",
+  "status": "ok",
+  "found": "AIRDROP_V2/Airdrop.sol lines 75-75: function withdraw( uint _amount, address _token) public onlyOwner returns (bool){"
+ },
+ {
+  "id": "token",
+  "says": "the reward token contract is 0xcaaa93712bdac37f736c323c93d4d5fdefcc31cc",
+  "status": "ok",
+  "found": "0xcaaa93712bdac37f736c323c93d4d5fdefcc31cc"
+ },
+ {
+  "id": "reward",
+  "says": "the reward per claim is 3,000 CRD in 18-decimal units",
+  "status": "ok",
+  "found": "3000000000000000000000"
+ },
+ {
+  "id": "symbol",
+  "says": "the reward token's symbol is CRD",
+  "status": "ok",
+  "found": "CRD"
+ },
+ {
+  "id": "decimals",
+  "says": "the reward token has 18 decimals",
+  "status": "ok",
+  "found": "18"
+ },
+ {
+  "id": "pool",
+  "says": "the contract holds 33,093,000 CRD at the block",
+  "status": "ok",
+  "found": "33093000000000000000000000"
+ },
+ {
+  "id": "eth-balance",
+  "says": "the contract holds 0 ETH at the block",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "transfer-ok",
+  "says": "a 3,000 CRD transfer from the airdrop contract succeeds at the block",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "no-1271",
+  "says": "the code has no ERC-1271 isValidSignature selector",
+  "status": "ok",
+  "found": "absent in 4,603 bytes"
+ },
+ {
+  "id": "no-1271-legacy",
+  "says": "the code has no legacy isValidSignature selector",
+  "status": "ok",
+  "found": "absent in 4,603 bytes"
+ },
+ {
+  "id": "sel-claim",
+  "says": "claimReward's selector is in the runtime code",
+  "status": "ok",
+  "found": "present in 4,603 bytes"
+ },
+ {
+  "id": "sel-reset",
+  "says": "resetAdmin's selector is in the runtime code",
+  "status": "ok",
+  "found": "present in 4,603 bytes"
+ },
+ {
+  "id": "recover-staticcall",
+  "says": "the recovery call at 0xa7c is a STATICCALL given GAS, with no fixed gas budget",
+  "status": "ok",
+  "found": "present in 4,603 bytes"
+ },
+ {
+  "id": "prefix-bytes",
+  "says": "the eth_sign prefix string is in the runtime code",
+  "status": "ok",
+  "found": "present in 4,603 bytes"
+ },
+ {
+  "id": "wrong-sig-bytes",
+  "says": "the 'Wrong signature' revert string is in the runtime code",
+  "status": "ok",
+  "found": "present in 4,603 bytes"
+ },
+ {
+  "id": "unprocessed",
+  "says": "a sample address's processedRewards entry is false at the block",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ }
+]

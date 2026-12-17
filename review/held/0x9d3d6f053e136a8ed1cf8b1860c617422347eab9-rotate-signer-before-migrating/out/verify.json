@@ -1,0 +1,11 @@
+{
+ "verdict": "accept",
+ "class": "",
+ "reason": "Every claim holds from the re-run checks at block 26,438,999: claimReward (Airdrop.sol 24-30) builds prefixed(keccak256(abi.encodePacked(msg.sender))), calls recoverSigner (36-43), which returns ecrecover(message, v, r, s), and requires it to equal the stored admin (26), reverting 'Wrong signature' otherwise; it then marks processedRewards and transfers reward (3,000 CRD) from a pool of 33,093,000 CRD held by the contract. resetAdmin is onlyOwner and replaces admin; owner() 0xde78d3e8e46d0184841874da003928ecd89533a9 holds no code and has nonce 420; the stored admin 0x776ebe...cf33 holds no code (nonce 0). No ERC-1271 selector. PQ-17 migration notice INFORMATIONAL fits; no other finding for this address.",
+ "notes": [
+  "Header facts match (amounts match checks); no duplicate; no cited transactions."
+ ],
+ "claims": "ddef164c9222ed17f8050edee4414bbb3e80422a4fff59a4556f4305e6a2b5df",
+ "model": "another model, from --prepare",
+ "at": "2026-12-17T09:00:56Z"
+}
