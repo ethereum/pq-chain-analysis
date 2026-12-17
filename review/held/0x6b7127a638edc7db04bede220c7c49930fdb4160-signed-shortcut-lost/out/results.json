@@ -1,0 +1,182 @@
+[
+ {
+  "id": "author",
+  "says": "the verified source names Curve.Fi as its author",
+  "status": "ok",
+  "found": "CurveTwocryptoOptimized.vy lines 6-6: @author Curve.Fi"
+ },
+ {
+  "id": "erc20",
+  "says": "the AMM contract is also its ERC20 LP token",
+  "status": "ok",
+  "found": "CurveTwocryptoOptimized.vy lines 13-13: implements: ERC20 # <--------------------- AMM contract is also the LP token."
+ },
+ {
+  "id": "permit",
+  "says": "permit is defined in this source",
+  "status": "ok",
+  "found": "CurveTwocryptoOptimized.vy lines 1366-1366: def permit("
+ },
+ {
+  "id": "recover",
+  "says": "permit requires the ECDSA-recovered signer to equal the holder",
+  "status": "ok",
+  "found": "CurveTwocryptoOptimized.vy lines 1406-1406: assert ecrecover(digest, _v, _r, _s) == _owner # dev: invalid signature"
+ },
+ {
+  "id": "approve",
+  "says": "approve sets the caller's own allowance without a signature",
+  "status": "ok",
+  "found": "CurveTwocryptoOptimized.vy lines 1352-1361: def approve(_spender: address, _value: uint256) -> bool: \"\"\" @notice Allow `_spender` to transfer up to `_value` amount "
+ },
+ {
+  "id": "no-1271",
+  "says": "the runtime code holds no ERC-1271 isValidSignature selector",
+  "status": "ok",
+  "found": "0x1626ba7e absent"
+ },
+ {
+  "id": "no-1271-legacy",
+  "says": "the runtime code holds no legacy isValidSignature selector",
+  "status": "ok",
+  "found": "absent in 18,355 bytes"
+ },
+ {
+  "id": "gas",
+  "says": "the recovery is a STATICCALL to address 1 with all remaining gas, not a fixed amount",
+  "status": "ok",
+  "found": "present in 18,355 bytes"
+ },
+ {
+  "id": "supply",
+  "says": "the LP token's total supply is zero, so no holder exists at the block",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "name",
+  "says": "this pool is the MAHA/ETH pool",
+  "status": "ok",
+  "found": "MAHA/ETH"
+ },
+ {
+  "id": "permit-eoa",
+  "says": "a valid EOA signature sets an allowance at the block: permit is live",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "direct-approve",
+  "says": "a direct approve call from the holder returns success at the block",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "not-a-proxy",
+  "says": "the EIP-1967 implementation slot is empty: this address is not a proxy",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "version",
+  "says": "the code that runs reports the verified source's version v2.1.0",
+  "status": "ok",
+  "found": "v2.1.0"
+ },
+ {
+  "id": "factory",
+  "says": "the pool records the Curve factory 0x98ee851a00abee0d95d08cf4ca2bdce32aeaaf7f",
+  "status": "ok",
+  "found": "0x98ee851a00abee0d95d08cf4ca2bdce32aeaaf7f"
+ },
+ {
+  "id": "coins-0",
+  "says": "the first pool coin is WETH",
+  "status": "ok",
+  "found": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2"
+ },
+ {
+  "id": "coins-1",
+  "says": "the second pool coin is MAHA",
+  "status": "ok",
+  "found": "0x745407c86df8db893011912d3ab28e68b62e49b0"
+ },
+ {
+  "id": "coin0-symbol",
+  "says": "the first coin's symbol is WETH",
+  "status": "ok",
+  "found": "WETH"
+ },
+ {
+  "id": "coin1-symbol",
+  "says": "the second coin's symbol is MAHA",
+  "status": "ok",
+  "found": "MAHA"
+ },
+ {
+  "id": "balances-0",
+  "says": "the recorded balance of the first coin is zero",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "balances-1",
+  "says": "the recorded balance of the second coin is zero",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "d",
+  "says": "the pool's invariant D is zero",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "virtual-price",
+  "says": "the pool's cached virtual price is 1000535852403466658",
+  "status": "ok",
+  "found": "1000535852403466658"
+ },
+ {
+  "id": "last-timestamp",
+  "says": "the pool's last timestamp is 1723273211, on 2024-08-10",
+  "status": "ok",
+  "found": "1723273211"
+ },
+ {
+  "id": "eth",
+  "says": "the pool holds no ETH",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "weth-bal",
+  "says": "the pool holds no WETH",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "maha-bal",
+  "says": "the pool holds no MAHA",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "add-liquidity",
+  "says": "add_liquidity is defined here",
+  "status": "ok",
+  "found": "CurveTwocryptoOptimized.vy lines 457-457: def add_liquidity("
+ },
+ {
+  "id": "empty-pool",
+  "says": "add_liquidity has a branch that reinstates an empty pool",
+  "status": "ok",
+  "found": "CurveTwocryptoOptimized.vy lines 549-549: # (re)instatiating an empty pool:"
+ },
+ {
+  "id": "ctor-factory",
+  "says": "the constructor records the deploying contract as the factory",
+  "status": "ok",
+  "found": "CurveTwocryptoOptimized.vy lines 227-227: factory = Factory(msg.sender)"
+ }
+]

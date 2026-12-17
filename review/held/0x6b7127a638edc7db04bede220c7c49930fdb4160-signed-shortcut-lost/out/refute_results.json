@@ -1,0 +1,140 @@
+[
+ {
+  "id": "permit-sel",
+  "says": "the permit selector is in the runtime code",
+  "status": "ok",
+  "found": "0xd505accf present"
+ },
+ {
+  "id": "approve-sel",
+  "says": "the approve selector is in the runtime code",
+  "status": "ok",
+  "found": "0x095ea7b3 present"
+ },
+ {
+  "id": "permit-def",
+  "says": "permit is defined in this verified source",
+  "status": "ok",
+  "found": "CurveTwocryptoOptimized.vy lines 1366-1366: def permit("
+ },
+ {
+  "id": "recover",
+  "says": "permit requires the ECDSA-recovered signer to equal the owner named in the call",
+  "status": "ok",
+  "found": "CurveTwocryptoOptimized.vy lines 1406-1406: assert ecrecover(digest, _v, _r, _s) == _owner # dev: invalid signature"
+ },
+ {
+  "id": "approve-src",
+  "says": "approve sets the caller's own allowance without a signature",
+  "status": "ok",
+  "found": "CurveTwocryptoOptimized.vy lines 1352-1361: def approve(_spender: address, _value: uint256) -> bool: \"\"\" @notice Allow `_spender` to transfer up to `_value` amount "
+ },
+ {
+  "id": "erc20-src",
+  "says": "the AMM contract is also its ERC20 LP token",
+  "status": "ok",
+  "found": "CurveTwocryptoOptimized.vy lines 13-13: implements: ERC20 # <--------------------- AMM contract is also the LP token."
+ },
+ {
+  "id": "author",
+  "says": "the verified source names Curve.Fi as its author",
+  "status": "ok",
+  "found": "CurveTwocryptoOptimized.vy lines 6-6: @author Curve.Fi"
+ },
+ {
+  "id": "add-liquidity",
+  "says": "add_liquidity is defined here",
+  "status": "ok",
+  "found": "CurveTwocryptoOptimized.vy lines 457-457: def add_liquidity("
+ },
+ {
+  "id": "empty-pool",
+  "says": "add_liquidity has a branch that reinstates an empty pool",
+  "status": "ok",
+  "found": "CurveTwocryptoOptimized.vy lines 549-549: # (re)instatiating an empty pool:"
+ },
+ {
+  "id": "no-1271",
+  "says": "the runtime code holds no ERC-1271 isValidSignature selector",
+  "status": "ok",
+  "found": "0x1626ba7e absent"
+ },
+ {
+  "id": "no-1271-legacy",
+  "says": "the runtime code holds no legacy isValidSignature selector",
+  "status": "ok",
+  "found": "absent in 18,355 bytes"
+ },
+ {
+  "id": "gas",
+  "says": "the recovery is a STATICCALL to address 1 with all remaining gas, not a fixed amount",
+  "status": "ok",
+  "found": "present in 18,355 bytes"
+ },
+ {
+  "id": "supply",
+  "says": "the LP token's total supply is zero at the block",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "balances-0",
+  "says": "the recorded balance of the first coin is zero",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "balances-1",
+  "says": "the recorded balance of the second coin is zero",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "name",
+  "says": "this pool is the MAHA/ETH pool",
+  "status": "ok",
+  "found": "MAHA/ETH"
+ },
+ {
+  "id": "version",
+  "says": "the code that runs reports the verified source's version v2.1.0",
+  "status": "ok",
+  "found": "v2.1.0"
+ },
+ {
+  "id": "code",
+  "says": "the address runs 18,355 bytes of contract code",
+  "status": "ok",
+  "found": "contract, 18,355 bytes"
+ },
+ {
+  "id": "permit-eoa",
+  "says": "a valid EOA signature sets an allowance at the block: permit is live",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "approve-call",
+  "says": "a direct approve call from the holder returns success at the block",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "eth",
+  "says": "the pool holds no ETH",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "weth-bal",
+  "says": "the pool holds no WETH",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "maha-bal",
+  "says": "the pool holds no MAHA",
+  "status": "ok",
+  "found": "0"
+ }
+]

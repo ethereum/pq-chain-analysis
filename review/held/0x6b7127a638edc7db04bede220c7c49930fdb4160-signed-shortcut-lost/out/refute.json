@@ -1,0 +1,337 @@
+{
+ "cold_read": {
+  "what_is_wrong": "The Curve MAHA/ETH pool is its own LP token, and its permit() sets an allowance only when ecrecover(digest, v, r, s) equals the owner named in the call. Under EIP-8151 a holder whose account has real code recovers no address, so permit fails for that holder; a direct approve() call sets the same allowance without a signature.",
+  "how_bad": "INFORMATIONAL migration notice: nothing is locked and the same allowance stays available by a direct approve call; a holder loses only the signed shortcut, and only if its own account takes real code (an EIP-7702 delegation still works). The pool has zero LP total supply at the block, so no holder exists today, but the pool can be reinstated.",
+  "whose_money": "Nobody's at the block: the pool holds no ETH or priced tokens ($0) and has zero LP total supply; the exposure is to LP holders' allowances if the pool is used again.",
+  "what_can_the_team_do": "Tell LP holders that permit stops once their account takes real code and that approve sets the same allowance directly; no contract change is needed for the direct path."
+ },
+ "parts": [
+  {
+   "part": "what-1",
+   "holds": true,
+   "why": "CurveTwocryptoOptimized.vy line 13 declares implements: ERC20 (the AMM contract is the LP token), line 1366 defines permit with the ECDSA check, and line 1352 defines approve; the permit selector and approve selector are in the runtime code, and calls to both from an EOA return true at the block.",
+   "checks": ["erc20-src", "permit-sel", "approve-sel", "permit-def", "approve-src", "permit-eoa", "approve-call"]
+  },
+  {
+   "part": "what-2",
+   "holds": true,
+   "why": "permit line 1406 asserts ecrecover(digest, _v, _r, _s) == _owner and has no ERC-1271 branch; the runtime code holds neither isValidSignature selector, so a holder whose account has real code loses permit, while an EIP-7702 delegation indicator still recovers under EIP-8151.",
+   "checks": ["recover", "no-1271", "no-1271-legacy", "gas"]
+  },
+  {
+   "part": "what-3",
+   "holds": true,
+   "why": "approve lines 1352-1361 call _approve(msg.sender, _spender, _value), the same internal function permit calls at line 1409, and a direct approve call returns true at the block; totalSupply() is 0 at the block and the pool's ETH, WETH and MAHA balances are 0.",
+   "checks": ["approve-src", "approve-call", "supply", "eth", "weth-bal", "maha-bal"]
+  },
+  {
+   "part": "evidence-1",
+   "holds": true,
+   "why": "permit (line 1366) checks ecrecover against _owner (line 1406); the full permit body makes no call to the holder's account, and the bytecode has neither ERC-1271 selector.",
+   "checks": ["permit-def", "recover", "no-1271", "no-1271-legacy"]
+  },
+  {
+   "part": "evidence-2",
+   "holds": true,
+   "why": "approve (lines 1352-1361) calls _approve(msg.sender, _spender, _value) and returns True; a direct approve call from an EOA returns true at the block.",
+   "checks": ["approve-src", "approve-call"]
+  },
+  {
+   "part": "evidence-3",
+   "holds": true,
+   "why": "totalSupply() returns 0 at the block and both recorded pool balances are 0, so no LP holder exists at the block.",
+   "checks": ["supply", "balances-0", "balances-1"]
+  },
+  {
+   "part": "title",
+   "holds": true,
+   "why": "name() is MAHA/ETH, the verified source names Curve.Fi as author, and permit is the function a migrating LP holder loses.",
+   "checks": ["name", "author", "permit-def"]
+  },
+  {
+   "part": "justification",
+   "holds": true,
+   "why": "approve sets the caller's own allowance without a signature (lines 1352-1361, call returns true) while permit accepts only an ECDSA recovery equal to the owner (line 1406), so only the signed way is lost and only after the account takes real code.",
+   "checks": ["approve-src", "approve-call", "recover"]
+  },
+  {
+   "part": "severity",
+   "holds": true,
+   "why": "migration-notice: nothing fails without the holder moving its own account to real code, and the direct approve path stays available, so INFORMATIONAL fits the rubric.",
+   "checks": ["recover", "approve-call"]
+  },
+  {
+   "part": "pattern",
+   "holds": true,
+   "why": "Choosing between patterns step 3: a holder loses only by moving its own account to real code and can still do the same act by a direct call (approve beside a permit), which is PQ-19.",
+   "checks": ["permit-def", "recover", "approve-src"]
+  },
+  {
+   "part": "action",
+   "holds": true,
+   "why": "permit fails for a holder with real code (line 1406) while approve (lines 1352-1361) sets the same allowance with no signature; telling holders is the team's step for this notice.",
+   "checks": ["recover", "approve-src", "approve-call"]
+  },
+  {
+   "part": "impact",
+   "holds": true,
+   "why": "if a holder migrates unprepared, only permit stops; approve still sets the allowance and no funds are locked, so liveness is the right impact.",
+   "checks": ["recover", "approve-call"]
+  },
+  {
+   "part": "evidence_level",
+   "holds": true,
+   "why": "permit and approve are read in the verified source at lines 1366-1412 and 1352-1361, matching the runtime code's version v2.1.0 and its permit and approve selectors.",
+   "checks": ["permit-def", "recover", "approve-src", "version", "permit-sel", "approve-sel"]
+  },
+  {
+   "part": "facts",
+   "holds": true,
+   "why": "the verified source line 6 reads @author Curve.Fi, which names the team for contract.project curve.",
+   "checks": ["author"]
+  }
+ ],
+ "attempts": {
+  "erc1271": {
+   "result": "tried-holds",
+   "note": "permit checks only ecrecover == _owner (line 1406); the runtime code holds neither isValidSignature selector, the verified source makes no call to the holder's account, and permit has no ERC-1271 branch.",
+   "checks": ["recover", "no-1271", "no-1271-legacy"]
+  },
+  "unused-implementation": {
+   "result": "does-not-apply",
+   "note": "this address is the pool itself, not implementation code behind a proxy: the dossier's scan.implementation_of is empty, the EIP-1967 implementation slot holds no address, and name(), version() and totalSupply() answer from this address."
+  },
+  "key-state": {
+   "result": "does-not-apply",
+   "note": "the card speaks of no stored key: permit compares the recovered address with the _owner argument of the call, and a valid EOA signature sets an allowance at the block.",
+   "checks": ["permit-eoa", "recover"]
+  },
+  "setter": {
+   "result": "does-not-apply",
+   "note": "the card names no key-replacement, upgrade or exit function; its action only asks the team to tell holders that permit stops and approve keeps working."
+  },
+  "path-closed": {
+   "result": "tried-holds",
+   "note": "the signed path is not closed: permit returns true at the block for a valid EOA signature (permit-eoa), and although total supply is 0, add_liquidity is external with a branch that reinstates an empty pool (lines 457 and 549), so the pool can be restarted.",
+   "checks": ["permit-eoa", "add-liquidity", "empty-pool"]
+  },
+  "direct-path": {
+   "result": "tried-holds",
+   "note": "approve (lines 1352-1361) calls _approve(msg.sender, _spender, _value), the same internal function permit uses, and a direct approve call returns true at the block; the same act is available without a signature.",
+   "checks": ["approve-src", "approve-call", "recover"]
+  },
+  "rechecked-later": {
+   "result": "does-not-apply",
+   "note": "permit checks the signature in the same call that sets the allowance and stores no signature for a later check; no third party relies on a deferred verdict.",
+   "checks": ["permit-def", "recover"]
+  },
+  "taken-back": {
+   "result": "does-not-apply",
+   "note": "this is a notice, not a rated PQ-15 finding; no party holds a signature the contract checks later, and any allowance is overwritten by approve.",
+   "checks": ["approve-src"]
+  },
+  "wrong-code": {
+   "result": "tried-holds",
+   "note": "the address is verified with source CurveTwocryptoOptimized.vy; version() returns v2.1.0 as in the source, the permit and approve selectors are in the runtime code, and the code is 18,355 bytes.",
+   "checks": ["version", "permit-sel", "approve-sel", "code"]
+  },
+  "value-whose": {
+   "result": "does-not-apply",
+   "note": "the card claims $0 held and makes no whose statement; the pool's ETH, WETH and MAHA balances are 0 at the block and copies is 1.",
+   "checks": ["eth", "weth-bal", "maha-bal"]
+  },
+  "children": {
+   "result": "does-not-apply",
+   "note": "permit and approve are defined in this contract's own source (lines 1366 and 1352); no other contract checks the signature on its behalf.",
+   "checks": ["permit-def", "approve-src"]
+  },
+  "gas": {
+   "result": "does-not-apply",
+   "note": "the card is not a gas finding; the one recovery is the Vyper ecrecover builtin, a STATICCALL to address 1 with all remaining gas (60015afa), not a fixed amount.",
+   "checks": ["gas"]
+  },
+  "breaks-by-itself": {
+   "result": "tried-holds",
+   "note": "under EIP-8151 alone with nobody migrating nothing fails: the only ecrecover call is in permit (line 1406), it forwards all remaining gas via staticcall to 0x01, and an EOA signer still recovers, so only the extra gas applies; the dossier lists no replay.",
+   "checks": ["gas", "recover", "permit-eoa"]
+  }
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {
+   "id": "permit-sel",
+   "selector": "0x6b7127a638edc7db04bede220c7c49930fdb4160",
+   "fn": "permit(address,address,uint256,uint256,uint8,bytes32,bytes32)",
+   "says": "the permit selector is in the runtime code"
+  },
+  {
+   "id": "approve-sel",
+   "selector": "0x6b7127a638edc7db04bede220c7c49930fdb4160",
+   "fn": "approve(address,uint256)",
+   "says": "the approve selector is in the runtime code"
+  },
+  {
+   "id": "permit-def",
+   "source": "0x6b7127a638edc7db04bede220c7c49930fdb4160",
+   "file": "CurveTwocryptoOptimized.vy",
+   "line": 1366,
+   "has": "def permit(",
+   "says": "permit is defined in this verified source"
+  },
+  {
+   "id": "recover",
+   "source": "0x6b7127a638edc7db04bede220c7c49930fdb4160",
+   "file": "CurveTwocryptoOptimized.vy",
+   "line": 1406,
+   "has": "assert ecrecover(digest, _v, _r, _s) == _owner",
+   "says": "permit requires the ECDSA-recovered signer to equal the owner named in the call"
+  },
+  {
+   "id": "approve-src",
+   "source": "0x6b7127a638edc7db04bede220c7c49930fdb4160",
+   "file": "CurveTwocryptoOptimized.vy",
+   "lines": [1352, 1361],
+   "has": "self._approve(msg.sender, _spender, _value)",
+   "says": "approve sets the caller's own allowance without a signature"
+  },
+  {
+   "id": "erc20-src",
+   "source": "0x6b7127a638edc7db04bede220c7c49930fdb4160",
+   "file": "CurveTwocryptoOptimized.vy",
+   "line": 13,
+   "has": "AMM contract is also the LP token",
+   "says": "the AMM contract is also its ERC20 LP token"
+  },
+  {
+   "id": "author",
+   "source": "0x6b7127a638edc7db04bede220c7c49930fdb4160",
+   "file": "CurveTwocryptoOptimized.vy",
+   "line": 6,
+   "has": "@author Curve.Fi",
+   "says": "the verified source names Curve.Fi as its author"
+  },
+  {
+   "id": "add-liquidity",
+   "source": "0x6b7127a638edc7db04bede220c7c49930fdb4160",
+   "file": "CurveTwocryptoOptimized.vy",
+   "line": 457,
+   "has": "def add_liquidity(",
+   "says": "add_liquidity is defined here"
+  },
+  {
+   "id": "empty-pool",
+   "source": "0x6b7127a638edc7db04bede220c7c49930fdb4160",
+   "file": "CurveTwocryptoOptimized.vy",
+   "line": 549,
+   "has": "# (re)instatiating an empty pool:",
+   "says": "add_liquidity has a branch that reinstates an empty pool"
+  },
+  {
+   "id": "no-1271",
+   "selector": "0x6b7127a638edc7db04bede220c7c49930fdb4160",
+   "fn": "isValidSignature(bytes32,bytes)",
+   "absent": true,
+   "says": "the runtime code holds no ERC-1271 isValidSignature selector"
+  },
+  {
+   "id": "no-1271-legacy",
+   "bytecode": "0x6b7127a638edc7db04bede220c7c49930fdb4160",
+   "has": "20c13b0b",
+   "absent": true,
+   "says": "the runtime code holds no legacy isValidSignature selector"
+  },
+  {
+   "id": "gas",
+   "bytecode": "0x6b7127a638edc7db04bede220c7c49930fdb4160",
+   "has": "60015afa",
+   "says": "the recovery is a STATICCALL to address 1 with all remaining gas, not a fixed amount"
+  },
+  {
+   "id": "supply",
+   "call": "0x6b7127a638edc7db04bede220c7c49930fdb4160",
+   "fn": "totalSupply()(uint256)",
+   "is": 0,
+   "says": "the LP token's total supply is zero at the block"
+  },
+  {
+   "id": "balances-0",
+   "call": "0x6b7127a638edc7db04bede220c7c49930fdb4160",
+   "fn": "balances(uint256)(uint256)",
+   "args": [0],
+   "is": 0,
+   "says": "the recorded balance of the first coin is zero"
+  },
+  {
+   "id": "balances-1",
+   "call": "0x6b7127a638edc7db04bede220c7c49930fdb4160",
+   "fn": "balances(uint256)(uint256)",
+   "args": [1],
+   "is": 0,
+   "says": "the recorded balance of the second coin is zero"
+  },
+  {
+   "id": "name",
+   "call": "0x6b7127a638edc7db04bede220c7c49930fdb4160",
+   "fn": "name()(string)",
+   "is": "MAHA/ETH",
+   "says": "this pool is the MAHA/ETH pool"
+  },
+  {
+   "id": "version",
+   "call": "0x6b7127a638edc7db04bede220c7c49930fdb4160",
+   "fn": "version()(string)",
+   "is": "v2.1.0",
+   "says": "the code that runs reports the verified source's version v2.1.0"
+  },
+  {
+   "id": "code",
+   "code": "0x6b7127a638edc7db04bede220c7c49930fdb4160",
+   "is": "contract",
+   "bytes": 18355,
+   "says": "the address runs 18,355 bytes of contract code"
+  },
+  {
+   "id": "permit-eoa",
+   "call": "0x6b7127a638edc7db04bede220c7c49930fdb4160",
+   "fn": "permit(address,address,uint256,uint256,uint8,bytes32,bytes32)(bool)",
+   "args": ["0x7e5f4552091a69125d5dfcb7b8c2659029395bdf", "0x000000000000000000000000000000000000beef", 1000, 2000000000, 28, "0xf8738af159ca319d5750167dd50fdeaf07fb2e58d0834176a4fb684699fe024f", "0x075c9b7eb4df6f02067b3a4b9e11f171ba419415d083e1efc18e4baa65ce838e"],
+   "from": "0x7e5f4552091a69125d5dfcb7b8c2659029395bdf",
+   "is": true,
+   "says": "a valid EOA signature sets an allowance at the block: permit is live"
+  },
+  {
+   "id": "approve-call",
+   "call": "0x6b7127a638edc7db04bede220c7c49930fdb4160",
+   "fn": "approve(address,uint256)(bool)",
+   "args": ["0x000000000000000000000000000000000000beef", 1000],
+   "from": "0x7e5f4552091a69125d5dfcb7b8c2659029395bdf",
+   "is": true,
+   "says": "a direct approve call from the holder returns success at the block"
+  },
+  {
+   "id": "eth",
+   "call": "0xca11bde05977b3631167028862be2a173976ca11",
+   "fn": "getEthBalance(address)(uint256)",
+   "args": ["0x6b7127a638edc7db04bede220c7c49930fdb4160"],
+   "is": 0,
+   "says": "the pool holds no ETH"
+  },
+  {
+   "id": "weth-bal",
+   "call": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+   "fn": "balanceOf(address)(uint256)",
+   "args": ["0x6b7127a638edc7db04bede220c7c49930fdb4160"],
+   "is": 0,
+   "says": "the pool holds no WETH"
+  },
+  {
+   "id": "maha-bal",
+   "call": "0x745407c86df8db893011912d3ab28e68b62e49b0",
+   "fn": "balanceOf(address)(uint256)",
+   "args": ["0x6b7127a638edc7db04bede220c7c49930fdb4160"],
+   "is": 0,
+   "says": "the pool holds no MAHA"
+  }
+ ]
+}

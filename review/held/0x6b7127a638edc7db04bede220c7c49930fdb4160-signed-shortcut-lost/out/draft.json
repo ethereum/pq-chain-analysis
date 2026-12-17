@@ -1,0 +1,302 @@
+{
+ "verdict": "finding",
+ "pattern": "PQ-19",
+ "issue": "signed-shortcut-lost",
+ "severity": "INFORMATIONAL",
+ "impact": "liveness",
+ "evidence_level": "source",
+ "title": "Curve MAHA/ETH LP holders whose accounts take real code lose permit",
+ "justification": {
+  "text": "A holder loses only the signed way, and only by moving its account to real code; approve still works.",
+  "checks": ["recover", "approve", "no-1271"]
+ },
+ "whose": null,
+ "action": {
+  "text": "Tell LP holders that permit stops once their account takes real code; a direct approve call keeps working.",
+  "checks": ["recover", "approve", "direct-approve"]
+ },
+ "what": [
+  {
+   "text": "This Curve MAHA/ETH pool's LP token accepts an ECDSA-signed permit or a direct approve call.",
+   "checks": ["author", "erc20", "permit", "recover", "approve", "name", "permit-eoa", "direct-approve"]
+  },
+  {
+   "text": "A holder whose account takes real code loses permit; an EIP-7702 delegation keeps working.",
+   "checks": ["recover", "no-1271", "no-1271-legacy", "gas"]
+  },
+  {
+   "text": "Direct approve sets the same allowance without a signature, and the pool has no LP tokens at the block.",
+   "checks": ["approve", "direct-approve", "supply"]
+  }
+ ],
+ "evidence": [
+  {
+   "text": "[permit](https://etherscan.io/address/0x6b7127a638edc7db04bede220c7c49930fdb4160#code) recovers the signer with ECDSA and requires it to equal the holder; it never asks the holder's account.",
+   "checks": ["permit", "recover", "no-1271", "no-1271-legacy"]
+  },
+  {
+   "text": "[approve](https://etherscan.io/address/0x6b7127a638edc7db04bede220c7c49930fdb4160#code) sets the caller's own allowance without a signature.",
+   "checks": ["approve", "direct-approve"]
+  },
+  {
+   "text": "The [LP token](https://etherscan.io/address/0x6b7127a638edc7db04bede220c7c49930fdb4160#code) has zero total supply at the block, so no LP holder exists.",
+   "checks": ["erc20", "supply"]
+  }
+ ],
+ "facts": {
+  "project": {"value": "curve", "checks": ["author"]}
+ },
+ "mechanism": "permit (CurveTwocryptoOptimized.vy line 1366) asserts a non-zero owner argument (line 1391) and an unexpired deadline (line 1392), builds the EIP-712 digest from the pool's domain separator and the owner's nonce, and on line 1406 requires ecrecover(digest, v, r, s) to equal _owner before bumping the nonce (line 1408) and setting allowance[_owner][_spender] (line 1409, via _approve at line 1289). No pause flag, cap or other guard sits on this path, and there is no ERC-1271 call. approve (line 1352) sets allowance[msg.sender][_spender] on line 1361 without a signature, so the same act stays open by a direct call. Under EIP-8151 the recovery returns no address for an owner whose account has real code, so line 1406 fails for it; an EIP-7702 delegation still recovers. ecrecover appears once in the source and compiles to STATICCALL to address 1 with all remaining gas (bytecode 60015afa, once). At block 26,438,999: name MAHA/ETH, coins WETH and MAHA, totalSupply 0, balances 0, D 0, virtual_price 1000535852403466658, last_timestamp 1723273211 (2024-08-10), version v2.1.0, not a proxy; a valid EOA permit call and a direct approve call succeed.",
+ "ruled_out": [
+  "an ERC-1271 path for holders with code: the verified source contains no isValidSignature and permit has no other branch; the runtime code holds neither selector (0x1626ba7e, 0x20c13b0b).",
+  "another signed function: ecrecover appears once in the verified source, in permit (line 1406).",
+  "a fixed gas amount: the recovery is the Vyper builtin, compiled to STATICCALL to address 1 with all remaining gas (bytecode 60015afa, once).",
+  "a rated issue: permit is checked in the same call that sets the allowance, and approve does the same act by a direct call, so nothing is locked.",
+  "a closed path: permit has no pause or kill flag besides the owner, deadline and nonce checks; add_liquidity has no kill flag and a branch that reinstates an empty pool (line 549).",
+  "a proxy or an unused implementation: the EIP-1967 implementation slot is empty, and the constructor set this pool's name MAHA/ETH, coins WETH and MAHA, and version v2.1.0; it is a standalone pool with its own state, not implementation code.",
+  "a wrong-code read: version() reads v2.1.0 and name() reads MAHA/ETH on chain, matching the verified source.",
+  "a pool with holders today: totalSupply, both balances, D, and the WETH and MAHA balances are zero at the block; last_timestamp is 1723273211 (2024-08-10)."
+ ],
+ "questions": [],
+ "checks": [
+  {
+   "id": "author",
+   "source": "0x6b7127a638edc7db04bede220c7c49930fdb4160",
+   "file": "CurveTwocryptoOptimized.vy",
+   "line": 6,
+   "has": "@author Curve.Fi",
+   "says": "the verified source names Curve.Fi as its author"
+  },
+  {
+   "id": "erc20",
+   "source": "0x6b7127a638edc7db04bede220c7c49930fdb4160",
+   "file": "CurveTwocryptoOptimized.vy",
+   "line": 13,
+   "has": "AMM contract is also the LP token",
+   "says": "the AMM contract is also its ERC20 LP token"
+  },
+  {
+   "id": "permit",
+   "source": "0x6b7127a638edc7db04bede220c7c49930fdb4160",
+   "file": "CurveTwocryptoOptimized.vy",
+   "line": 1366,
+   "has": "def permit(",
+   "says": "permit is defined in this source"
+  },
+  {
+   "id": "recover",
+   "source": "0x6b7127a638edc7db04bede220c7c49930fdb4160",
+   "file": "CurveTwocryptoOptimized.vy",
+   "line": 1406,
+   "has": "assert ecrecover(digest, _v, _r, _s) == _owner",
+   "says": "permit requires the ECDSA-recovered signer to equal the holder"
+  },
+  {
+   "id": "approve",
+   "source": "0x6b7127a638edc7db04bede220c7c49930fdb4160",
+   "file": "CurveTwocryptoOptimized.vy",
+   "lines": [1352, 1361],
+   "has": "self._approve(msg.sender, _spender, _value)",
+   "says": "approve sets the caller's own allowance without a signature"
+  },
+  {
+   "id": "no-1271",
+   "selector": "0x6b7127a638edc7db04bede220c7c49930fdb4160",
+   "fn": "isValidSignature(bytes32,bytes)",
+   "absent": true,
+   "says": "the runtime code holds no ERC-1271 isValidSignature selector"
+  },
+  {
+   "id": "no-1271-legacy",
+   "bytecode": "0x6b7127a638edc7db04bede220c7c49930fdb4160",
+   "has": "20c13b0b",
+   "absent": true,
+   "says": "the runtime code holds no legacy isValidSignature selector"
+  },
+  {
+   "id": "gas",
+   "bytecode": "0x6b7127a638edc7db04bede220c7c49930fdb4160",
+   "has": "60015afa",
+   "says": "the recovery is a STATICCALL to address 1 with all remaining gas, not a fixed amount"
+  },
+  {
+   "id": "supply",
+   "call": "0x6b7127a638edc7db04bede220c7c49930fdb4160",
+   "fn": "totalSupply()(uint256)",
+   "is": 0,
+   "says": "the LP token's total supply is zero, so no holder exists at the block"
+  },
+  {
+   "id": "name",
+   "call": "0x6b7127a638edc7db04bede220c7c49930fdb4160",
+   "fn": "name()(string)",
+   "is": "MAHA/ETH",
+   "says": "this pool is the MAHA/ETH pool"
+  },
+  {
+   "id": "permit-eoa",
+   "call": "0x6b7127a638edc7db04bede220c7c49930fdb4160",
+   "fn": "permit(address,address,uint256,uint256,uint8,bytes32,bytes32)(bool)",
+   "args": [
+    "0x7e5f4552091a69125d5dfcb7b8c2659029395bdf",
+    "0x000000000000000000000000000000000000beef",
+    1000,
+    2000000000,
+    28,
+    "0xf8738af159ca319d5750167dd50fdeaf07fb2e58d0834176a4fb684699fe024f",
+    "0x075c9b7eb4df6f02067b3a4b9e11f171ba419415d083e1efc18e4baa65ce838e"
+   ],
+   "from": "0x7e5f4552091a69125d5dfcb7b8c2659029395bdf",
+   "is": true,
+   "says": "a valid EOA signature sets an allowance at the block: permit is live"
+  },
+  {
+   "id": "direct-approve",
+   "call": "0x6b7127a638edc7db04bede220c7c49930fdb4160",
+   "fn": "approve(address,uint256)(bool)",
+   "args": [
+    "0x000000000000000000000000000000000000beef",
+    1000
+   ],
+   "from": "0x7e5f4552091a69125d5dfcb7b8c2659029395bdf",
+   "is": true,
+   "says": "a direct approve call from the holder returns success at the block"
+  },
+  {
+   "id": "not-a-proxy",
+   "storage": "0x6b7127a638edc7db04bede220c7c49930fdb4160",
+   "slot": "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc",
+   "is": 0,
+   "says": "the EIP-1967 implementation slot is empty: this address is not a proxy"
+  },
+  {
+   "id": "version",
+   "call": "0x6b7127a638edc7db04bede220c7c49930fdb4160",
+   "fn": "version()(string)",
+   "is": "v2.1.0",
+   "says": "the code that runs reports the verified source's version v2.1.0"
+  },
+  {
+   "id": "factory",
+   "call": "0x6b7127a638edc7db04bede220c7c49930fdb4160",
+   "fn": "factory()(address)",
+   "is": "0x98ee851a00abee0d95d08cf4ca2bdce32aeaaf7f",
+   "says": "the pool records the Curve factory 0x98ee851a00abee0d95d08cf4ca2bdce32aeaaf7f"
+  },
+  {
+   "id": "coins-0",
+   "call": "0x6b7127a638edc7db04bede220c7c49930fdb4160",
+   "fn": "coins(uint256)(address)",
+   "args": [0],
+   "is": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+   "says": "the first pool coin is WETH"
+  },
+  {
+   "id": "coins-1",
+   "call": "0x6b7127a638edc7db04bede220c7c49930fdb4160",
+   "fn": "coins(uint256)(address)",
+   "args": [1],
+   "is": "0x745407c86df8db893011912d3ab28e68b62e49b0",
+   "says": "the second pool coin is MAHA"
+  },
+  {
+   "id": "coin0-symbol",
+   "call": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+   "fn": "symbol()(string)",
+   "is": "WETH",
+   "says": "the first coin's symbol is WETH"
+  },
+  {
+   "id": "coin1-symbol",
+   "call": "0x745407c86df8db893011912d3ab28e68b62e49b0",
+   "fn": "symbol()(string)",
+   "is": "MAHA",
+   "says": "the second coin's symbol is MAHA"
+  },
+  {
+   "id": "balances-0",
+   "call": "0x6b7127a638edc7db04bede220c7c49930fdb4160",
+   "fn": "balances(uint256)(uint256)",
+   "args": [0],
+   "is": 0,
+   "says": "the recorded balance of the first coin is zero"
+  },
+  {
+   "id": "balances-1",
+   "call": "0x6b7127a638edc7db04bede220c7c49930fdb4160",
+   "fn": "balances(uint256)(uint256)",
+   "args": [1],
+   "is": 0,
+   "says": "the recorded balance of the second coin is zero"
+  },
+  {
+   "id": "d",
+   "call": "0x6b7127a638edc7db04bede220c7c49930fdb4160",
+   "fn": "D()(uint256)",
+   "is": 0,
+   "says": "the pool's invariant D is zero"
+  },
+  {
+   "id": "virtual-price",
+   "call": "0x6b7127a638edc7db04bede220c7c49930fdb4160",
+   "fn": "virtual_price()(uint256)",
+   "is": 1000535852403466658,
+   "says": "the pool's cached virtual price is 1000535852403466658"
+  },
+  {
+   "id": "last-timestamp",
+   "call": "0x6b7127a638edc7db04bede220c7c49930fdb4160",
+   "fn": "last_timestamp()(uint256)",
+   "is": 1723273211,
+   "says": "the pool's last timestamp is 1723273211, on 2024-08-10"
+  },
+  {
+   "id": "eth",
+   "call": "0xca11bde05977b3631167028862be2a173976ca11",
+   "fn": "getEthBalance(address)(uint256)",
+   "args": ["0x6b7127a638edc7db04bede220c7c49930fdb4160"],
+   "is": 0,
+   "says": "the pool holds no ETH"
+  },
+  {
+   "id": "weth-bal",
+   "call": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+   "fn": "balanceOf(address)(uint256)",
+   "args": ["0x6b7127a638edc7db04bede220c7c49930fdb4160"],
+   "is": 0,
+   "says": "the pool holds no WETH"
+  },
+  {
+   "id": "maha-bal",
+   "call": "0x745407c86df8db893011912d3ab28e68b62e49b0",
+   "fn": "balanceOf(address)(uint256)",
+   "args": ["0x6b7127a638edc7db04bede220c7c49930fdb4160"],
+   "is": 0,
+   "says": "the pool holds no MAHA"
+  },
+  {
+   "id": "add-liquidity",
+   "source": "0x6b7127a638edc7db04bede220c7c49930fdb4160",
+   "file": "CurveTwocryptoOptimized.vy",
+   "line": 457,
+   "has": "def add_liquidity(",
+   "says": "add_liquidity is defined here"
+  },
+  {
+   "id": "empty-pool",
+   "source": "0x6b7127a638edc7db04bede220c7c49930fdb4160",
+   "file": "CurveTwocryptoOptimized.vy",
+   "line": 549,
+   "has": "# (re)instatiating an empty pool:",
+   "says": "add_liquidity has a branch that reinstates an empty pool"
+  },
+  {
+   "id": "ctor-factory",
+   "source": "0x6b7127a638edc7db04bede220c7c49930fdb4160",
+   "file": "CurveTwocryptoOptimized.vy",
+   "line": 227,
+   "has": "factory = Factory(msg.sender)",
+   "says": "the constructor records the deploying contract as the factory"
+  }
+ ]
+}

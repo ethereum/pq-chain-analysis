@@ -1,0 +1,9 @@
+{
+ "verdict": "accept",
+ "class": "",
+ "reason": "CurveTwocryptoOptimized pool: permit asserts ecrecover == _owner, no ERC-1271, beside direct approve; LP supply 0 at the block and the path stays open.",
+ "notes": [],
+ "claims": "3a88b3072c66a2a8f779262b175d18ea7d9aeda60a6a0d7eca685b90ec4fb9df",
+ "model": "another model, from --prepare",
+ "at": "2026-12-17T19:01:39Z"
+}
