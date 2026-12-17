@@ -1,0 +1,179 @@
+{
+ "verdict": "not-affected",
+ "disproof": {
+  "text": "The row's claim, a stored signer key that a function can replace and whose holder must rotate it before the account takes real code, has no subject here. The guard's check of a Safe transaction enforces the call's shape and no signature: the Safe's real swap of 2026-08-28 still passes when replayed with the signatures field empty and with the historical signature's recovery parity flipped, which recovers a different address, and overriding the owner, maker or taker slot changes nothing. The addresses its owner can replace are swap configuration, not signers. The only Safe seen using the guard removed it on 2026-08-28 and its guard slot reads zero at the block: nothing in this contract stops working when a key's account takes real code.",
+  "checks": [
+   "replay-nosig",
+   "replay-flip",
+   "ov-maker",
+   "setmaker-gated",
+   "tx-removal",
+   "slot-safe"
+  ]
+ },
+ "questions": [],
+ "results": [
+  {
+   "id": "is-contract",
+   "says": "the address runs this 6,006-byte contract itself, no proxy and no delegation",
+   "status": "ok",
+   "found": "contract, 6,006 bytes"
+  },
+  {
+   "id": "iface-guard",
+   "says": "the contract declares the Safe guard interface",
+   "status": "ok",
+   "found": "True"
+  },
+  {
+   "id": "bc-safetx-typehash",
+   "says": "the SafeTx EIP-712 typehash is in the runtime code",
+   "status": "ok",
+   "found": "present in 6,006 bytes"
+  },
+  {
+   "id": "bc-domain-typehash",
+   "says": "the EIP712Domain(uint256 chainId,address verifyingContract) typehash is in the runtime code",
+   "status": "ok",
+   "found": "present in 6,006 bytes"
+  },
+  {
+   "id": "owner-getter",
+   "says": "the guard's owner, which can replace every stored address, is this key",
+   "status": "ok",
+   "found": "0x6d7428dca44087177da93c0df518d07bbd9b1222"
+  },
+  {
+   "id": "maker-getter",
+   "says": "the maker configuration address",
+   "status": "ok",
+   "found": "0x5e1258c79988978aa8afbf36c5e5062801e52968"
+  },
+  {
+   "id": "taker-getter",
+   "says": "the taker configuration address",
+   "status": "ok",
+   "found": "0x448ff0c2e655b6c492f050238241831722b58cd1"
+  },
+  {
+   "id": "token-getter",
+   "says": "the token the guard names is USDC",
+   "status": "ok",
+   "found": "0xdac17f958d2ee523a2206206994597c13d831ec7"
+  },
+  {
+   "id": "multisend-getter",
+   "says": "the multiSend executor the guard names is Safe's 1.3.0 module",
+   "status": "ok",
+   "found": "0x38869bf66a61cf6bdb996a6ae40d5853fd43b526"
+  },
+  {
+   "id": "multisendco-getter",
+   "says": "the multiSendCallOnly executor the guard names is Safe's 1.3.0 module",
+   "status": "ok",
+   "found": "0x9641d764fc13c8b624c04430c7356c1c7c8102e2"
+  },
+  {
+   "id": "treasury-getter",
+   "says": "the treasury configuration address",
+   "status": "ok",
+   "found": "0xbf64d439f7aa2a0f4797870e9a5aae0590bca6b5"
+  },
+  {
+   "id": "feeamount-getter",
+   "says": "the fee amount reads 100",
+   "status": "ok",
+   "found": "100"
+  },
+  {
+   "id": "setmaker-gated",
+   "says": "a caller that is not the owner cannot replace a stored address",
+   "status": "ok",
+   "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted: E2', 'data': '0x08c379a000)"
+  },
+  {
+   "id": "allowlist",
+   "says": "a getter returns eight Safe-management selectors the guarded Safe may call on itself, setGuard among them",
+   "status": "ok",
+   "found": "0x00000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000008e19a9dd900000000000000000000000000000000000000000000000000000000610b5925"
+  },
+  {
+   "id": "owners",
+   "says": "the guarded Safe's owners are the taker, the maker and the guard's owner key",
+   "status": "ok",
+   "found": "0x00000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000003000000000000000000000000448ff0c2e655b6c492f050238241831722b58cd100000000"
+  },
+  {
+   "id": "replay-real",
+   "says": "checkTransaction, called with the arguments of the Safe's swap of 2026-08-28 that the guard accepted, returns without reverting",
+   "status": "ok",
+   "found": "0x"
+  },
+  {
+   "id": "replay-nosig",
+   "says": "the same call with an empty signatures field also passes: no signature is required",
+   "status": "ok",
+   "found": "0x"
+  },
+  {
+   "id": "replay-flip",
+   "says": "the same call with the historical signature's recovery parity flipped, which recovers a different address, also passes: no particular signer is required",
+   "status": "ok",
+   "found": "0x"
+  },
+  {
+   "id": "replay-relayer",
+   "says": "a direct setPreSignature call on the CoW relayer also passes the check with no signature",
+   "status": "ok",
+   "found": "0x"
+  },
+  {
+   "id": "permit-shape",
+   "says": "a permit call on USDC also passes the check with no signature",
+   "status": "ok",
+   "found": "0x"
+  },
+  {
+   "id": "ov-owner",
+   "says": "with the owner slot overridden to an unrelated address the replayed check still passes: the owner is not a required signer",
+   "status": "ok",
+   "found": "0x"
+  },
+  {
+   "id": "ov-maker",
+   "says": "with the maker slot overridden to an unrelated address the replayed check still passes: the maker is not a required signer",
+   "status": "ok",
+   "found": "0x"
+  },
+  {
+   "id": "ov-taker",
+   "says": "with the taker slot overridden to an unrelated address the replayed check still passes: the taker is not a required signer",
+   "status": "ok",
+   "found": "0x"
+  },
+  {
+   "id": "slot-safe",
+   "says": "the guarded Safe's guard slot reads zero at the block: the guard is not installed there",
+   "status": "ok",
+   "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+  },
+  {
+   "id": "slot-maker",
+   "says": "the maker address's guard slot reads zero at the block",
+   "status": "ok",
+   "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+  },
+  {
+   "id": "slot-taker",
+   "says": "the taker address's guard slot reads zero at the block",
+   "status": "ok",
+   "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+  },
+  {
+   "id": "tx-removal",
+   "says": "the Safe's owner removed the guard with setGuard(0) on 2026-08-28, the last traced call to this guard",
+   "status": "ok",
+   "found": "block 25,856,397, to 0x6411c17b7b0a66f8e5bad7e2fec522a63022f51f, succeeded"
+  }
+ ]
+}

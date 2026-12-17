@@ -1,0 +1,434 @@
+{
+  "cold_read": {
+    "what_is_wrong": "The MixinSafeGuard registered as the guard of Safe 0xA82bCC5b1942c3bf74c8eef18e1a6e0d8fafa4cb stores one of the Safe's three owners as an observer and reverts ('Safe is locked') any guarded transaction whose signature blob matches that observer, until a year past the Safe's last execution; the match for ordinary signatures is a plain ecrecover, so once the observer's account takes real code its plain and eth_sign signatures stop matching and the delay trigger through them dies, while v=0 contract-signature and v=1 approved-hash entries keep matching from r with no recovery.",
+    "how_bad": "Informational migration notice: nothing breaks at the block because the observer's account holds no code; if the holder migrates unprepared, the guard loses its plain-signature delay trigger (impact liveness), nothing is locked and no funds move.",
+    "whose_money": "The guard itself holds nothing; the Safe it watches held 750 ETH and 81,000 XIN, which belong to the Safe's 2-of-3 owners. The observer key's role is to delay transactions it co-signs.",
+    "what_can_the_team_do": "Before the observer's account takes real code, keep it an EIP-7702 delegation or switch its confirmations to approved hashes (approveHash on the Safe, a direct owner call); a different observer key needs a fresh guard deployment plus the Safe's setGuard, because guardSafe refuses an already-registered Safe."
+  },
+  "parts": [
+    {
+      "part": "what-1",
+      "holds": true,
+      "why": "Re-derived from the code and re-read on chain: MixinSafeGuard.sol line 61 compares against safeObserver[msg.sender] (stored: 0x6861c35e...), lines 62-64 decode signature entries 0 and 1, and lines 67-72 revert unless block.timestamp > safeLastTxTime + safeTimelock*1 hours (re-read: 8760 hours, clock 1793901359 = 2026-11-05). With threshold 2 of 3 owners and entries forced ascending by Safe.sol line 331, the observer, the middle owner, is always among the first two entries; checkAfterExecution (lines 75-77) is called by the Safe after every execution (Safe.sol line 218), so the wait counts from the last execution. The Safe hashes the transaction with its stored nonce before incrementing it, so the guard's safe.nonce()-1 reproduces the Safe's own txHash and the matching is sound. All three owners hold no code at the block, so today's entries are all 65-byte and land on the guard's fixed slots.",
+      "checks": ["guard-slot", "observer", "timelock", "last-write", "threshold", "safe-owners", "obs-code", "owner1-code", "owner3-code", "src-observer-read", "src-recover-first", "src-recover-second", "src-lock", "src-timelock-hours", "src-reset-clock", "src-guard-after"]
+    },
+    {
+      "part": "what-2",
+      "holds": true,
+      "why": "recoverSignerAddress recovers both ordinary forms with ecrecover (line 104 plain, line 100 eth_sign), which the change empties for an account with real code; the v=0 and v=1 branches return the r-encoded address with no recovery (lines 89, 90-93). The Safe accepts a v=1 entry when the hash was approved by a direct owner call (Safe.sol line 321 with approveHash at lines 342-344), which an account with code can still make. One qualification, not a defect of the sentence: the card speaks of the guard's matching, which is from r; for the Safe to accept a v=0 entry the observer's code would itself have to answer ERC-1271 (Safe.sol calls isValidSignature), while the card's action rests only on the unconditional approved-hash path.",
+      "checks": ["src-ecrecover-plain", "src-ethsign", "src-v0", "src-v1-branch", "src-v1-r", "src-gs025", "src-approvehash", "obs-code", "guard-no-1271"]
+    },
+    {
+      "part": "evidence-1",
+      "holds": true,
+      "why": "The guard decodes entries 0 and 1 of each guarded transaction and blocks for the registered hours when one matches the stored observer: lines 62, 64, 61, 71 and 68-70, with the registration re-read (8760 hours) and the observer entry re-read on chain.",
+      "checks": ["src-recover-first", "src-recover-second", "src-observer-read", "src-lock", "src-timelock-hours", "observer", "timelock"]
+    },
+    {
+      "part": "evidence-2",
+      "holds": true,
+      "why": "The approved-hash branch (v=1, lines 90-93) takes the signer from r with no recovery; the Safe accepts it when approvedHashes[currentOwner][dataHash] != 0 or the sender is the owner (Safe.sol line 321), and an owner approves a hash by calling the Safe directly (lines 342-344, owner-gated at 343). The Safe's mastercopy runtime contains the approveHash selector, re-read.",
+      "checks": ["src-v1-branch", "src-v1-r", "src-gs025", "src-approvehash", "src-gs030", "mastercopy-approvehash"]
+    },
+    {
+      "part": "evidence-3",
+      "holds": true,
+      "why": "Re-read at the block: the Safe held 750000000006789000000 wei (750 ETH as the card rounds) and 81000000000000000000000 token units with 18 decimals and symbol XIN, i.e. exactly 81,000 XIN.",
+      "checks": ["safe-eth", "safe-xin", "xin-decimals", "xin-symbol"]
+    },
+    {
+      "part": "title",
+      "holds": true,
+      "why": "Plain and accurate: the stored observer key's plain-signature role dies when its account takes code; no addresses, amounts or pattern codes, and the body immediately states what survives (approved-hash and contract-signature matches).",
+      "checks": []
+    },
+    {
+      "part": "justification",
+      "holds": true,
+      "why": "Nothing breaks at the block: the observer's account holds no code (re-read), and both ordinary forms go through ecrecover, which an EIP-7702 delegation still satisfies under the change.",
+      "checks": ["obs-code", "src-ecrecover-plain", "src-ethsign"]
+    },
+    {
+      "part": "severity",
+      "holds": true,
+      "why": "PQ-19's category is migration-notice, and a migration notice is INFORMATIONAL whatever it would lock; nothing breaks with nobody migrating.",
+      "checks": []
+    },
+    {
+      "part": "pattern",
+      "holds": true,
+      "why": "Per 'Choosing between patterns' step 3: the holder loses the plain-signature act only by moving its own account to real code, and the same act stays open by a direct call - the pattern text names a Safe owner's approveHash. The guard has no ERC-1271 or code-size path, so it is not PQ-13; nothing fails with nobody migrating, so not PQ-14 or PQ-18; the signature is consumed in the same call that uses it, so not PQ-15; and the key keeps matching through r-encoded entries, so PQ-17's 'refuses it until the key is replaced' does not describe it.",
+      "checks": ["guard-no-1271", "src-approvehash", "src-gs025", "src-v1-r"]
+    },
+    {
+      "part": "action",
+      "holds": true,
+      "why": "approveHash stays callable by an account with code (a direct, owner-gated call with no ecrecover on the path), the 7702 delegation keeps recovering, and guardSafe refuses a Safe that already has an observer (lines 14-18) with no other writer of safeObserver, so a new key indeed needs a fresh guard plus setGuard.",
+      "checks": ["src-approvehash", "src-gs030", "src-gs025", "mastercopy-approvehash", "src-one-shot"]
+    },
+    {
+      "part": "whose",
+      "holds": true,
+      "why": "value.usd is 0 for this address and that is right: the guard holds 0 ETH (re-read) and no priced tokens (dossier facts at the block); the balances the card cites belong to the Safe it watches and are exact at the token's 18 decimals.",
+      "checks": ["guard-eth", "safe-eth", "safe-xin", "xin-decimals"]
+    },
+    {
+      "part": "impact",
+      "holds": true,
+      "why": "If the holder migrates unprepared, nothing is locked and no funds move: plain co-signatures stop counting (the Safe's own checkSignatures would refuse them first) and the guard's plain-signature delay trigger dies, while approved-hash entries keep working - liveness is the fitting impact.",
+      "checks": ["src-ecrecover-plain", "src-gs025", "src-approvehash"]
+    },
+    {
+      "part": "evidence_level",
+      "holds": true,
+      "why": "Every claim is read from the verified source archived for this address, and the deployed runtime carries that source's own strings (MSG020, 'Safe is locked'), so source is the strongest evidence behind the card.",
+      "checks": ["guard-msg020", "guard-locked"]
+    }
+  ],
+  "attempts": {
+    "erc1271": {
+      "result": "does-not-apply",
+      "note": "The guard never asks a signer's code: recoverSignerAddress (MixinSafeGuard.sol lines 79-106) branches only on v (0 to r, 1 to r, above 30 to eth_sign ecrecover, else plain ecrecover), and its runtime code does not contain the ERC-1271 selector constant. The surviving v=0/v=1 paths are matched from r, which is exactly the PQ-19 re-filing the card makes.",
+      "checks": ["guard-no-1271"]
+    },
+    "unused-implementation": {
+      "result": "does-not-apply",
+      "note": "The address is a live deployment in its own right: the Safe's guard slot names it (guard-slot) and its observer, timelock and clock entries are set (observer, timelock, last-write); the dossier's facts read no proxy or clone pointing at it.",
+      "checks": ["guard-slot"]
+    },
+    "key-state": {
+      "result": "tried-holds",
+      "note": "The observer key is set (re-read: 0x6861c35e1d0050f8281ba15a9b62fe3c7c4f0fff), is exactly the value line 61 compares against, and holds no code at the block (re-read: empty), so its plain signature still counts today.",
+      "checks": ["observer", "src-observer-read", "obs-code"]
+    },
+    "setter": {
+      "result": "tried-holds",
+      "note": "The card names no key-replacement function and says a new key needs a fresh guard; that is right: guardSafe refuses a Safe whose observer or timelock entries are set (lines 14-18) and safeObserver has no other writer in the contract.",
+      "checks": ["src-one-shot"]
+    },
+    "path-closed": {
+      "result": "does-not-apply",
+      "note": "The signed path is open today: the observer is an EOA (no code at the block) and the guard's clock was reset on 2026-11-05 (last-write), so the guard is active and the path live."
+    },
+    "direct-path": {
+      "result": "tried-holds",
+      "note": "The same act (co-signing with the delay) stays open by a direct call: approveHash(bytes32) exists on the mastercopy the Safe runs, is owner-gated (GS030), sets approvedHashes[msg.sender][hash], which satisfies GS025 for a v=1 entry that the guard matches from r with no recovery.",
+      "checks": ["mastercopy-approvehash", "src-approvehash", "src-gs030", "src-gs025", "src-v1-branch", "src-v1-r"]
+    },
+    "rechecked-later": {
+      "result": "does-not-apply",
+      "note": "The observer's signature is consumed in the same call that uses it: the Safe's checkSignatures and the guard's checkTransaction both run inside execTransaction (Safe.sol lines 166-190); nobody holds it for a later on-chain check."
+    },
+    "taken-back": {
+      "result": "does-not-apply",
+      "note": "This is a migration notice, not a rated PQ-15 finding; no party relies on a signature already acted on."
+    },
+    "wrong-code": {
+      "result": "does-not-apply",
+      "note": "The runtime code at the address carries the archived source's own strings (MSG020 from line 45, 'Safe is locked' from line 71), and the dossier's verification fetched this source for this address.",
+      "checks": ["guard-msg020", "guard-locked"]
+    },
+    "value-whose": {
+      "result": "tried-holds",
+      "note": "The header's $0 for the guard is right (re-read: 0 ETH; dossier facts read no priced tokens) and the Safe's balances the card reports are exact at the token's 18 decimals: 750 ETH and 81,000 XIN.",
+      "checks": ["guard-eth", "safe-eth", "safe-xin", "xin-decimals", "xin-symbol"]
+    },
+    "children": {
+      "result": "does-not-apply",
+      "note": "The observer matching, both ecrecover calls and the timelock are in this contract's own code; it only reads view data from the Safe (getTransactionHash, nonce, isOwner)."
+    },
+    "gas": {
+      "result": "does-not-apply",
+      "note": "Not a gas finding: the card claims no fixed gas limit; the change only makes the guard's up-to-two recoveries costlier, borne by the transaction sender with no limit fixed in code."
+    },
+    "breaks-by-itself": {
+      "result": "does-not-apply",
+      "note": "With nobody migrating nothing fails: ecrecover on the observer's EOA keeps working under the change and no gas amount is fixed here; the separate PQ-18 sender-gas-limit row on this address is outside this card."
+    }
+  },
+  "verdict": "agree",
+  "objections": [],
+  "checks": [
+    {
+      "id": "guard-slot",
+      "storage": "0xa82bcc5b1942c3bf74c8eef18e1a6e0d8fafa4cb",
+      "slot": "0x4a204f620c8c5ccdca3fd54d003badd85ba500436a431f0cbda4f558c93c34c8",
+      "is": "0x0000000000000000000000005cfe246e7f5d2473e34d0f2b33552076a682d68c",
+      "says": "the Safe's guard slot holds this guard at the study block"
+    },
+    {
+      "id": "observer",
+      "call": "0x5cfe246e7f5d2473e34d0f2b33552076a682d68c",
+      "fn": "safeObserver(address)(address)",
+      "args": ["0xa82bcc5b1942c3bf74c8eef18e1a6e0d8fafa4cb"],
+      "is": "0x6861c35e1d0050f8281ba15a9b62fe3c7c4f0fff",
+      "says": "the guard's stored observer key for this Safe"
+    },
+    {
+      "id": "timelock",
+      "call": "0x5cfe246e7f5d2473e34d0f2b33552076a682d68c",
+      "fn": "safeTimelock(address)(uint256)",
+      "args": ["0xa82bcc5b1942c3bf74c8eef18e1a6e0d8fafa4cb"],
+      "is": 8760,
+      "says": "the registered wait is 8,760 hours, one year"
+    },
+    {
+      "id": "last-write",
+      "call": "0x5cfe246e7f5d2473e34d0f2b33552076a682d68c",
+      "fn": "safeLastTxTime(address)(uint256)",
+      "args": ["0xa82bcc5b1942c3bf74c8eef18e1a6e0d8fafa4cb"],
+      "is": 1793901359,
+      "says": "the guard's clock was last reset at 1,793,901,359, 2026-11-05 17:55:59 UTC, so the guard is active"
+    },
+    {
+      "id": "threshold",
+      "call": "0xa82bcc5b1942c3bf74c8eef18e1a6e0d8fafa4cb",
+      "fn": "getThreshold()(uint256)",
+      "args": [],
+      "is": 2,
+      "says": "the Safe's threshold is 2"
+    },
+    {
+      "id": "safe-owners",
+      "call": "0xa82bcc5b1942c3bf74c8eef18e1a6e0d8fafa4cb",
+      "fn": "getOwners()(address[])",
+      "args": [],
+      "is": ["0x0cb983aa39d3876d2fa90e237e0be62e3ce81dd1", "0x6861c35e1d0050f8281ba15a9b62fe3c7c4f0fff", "0xa528a6939e9e409fefcd8c4cb063a62eba0817ea"],
+      "says": "three owners; the observer 0x6861c35e1d0050f8281ba15a9b62fe3c7c4f0fff is the middle address"
+    },
+    {
+      "id": "obs-code",
+      "code": "0x6861c35e1d0050f8281ba15a9b62fe3c7c4f0fff",
+      "is": "empty",
+      "says": "the observer key's account holds no code at the block, so its plain signature still matches today"
+    },
+    {
+      "id": "owner1-code",
+      "code": "0x0cb983aa39d3876d2fa90e237e0be62e3ce81dd1",
+      "is": "empty",
+      "says": "the first owner holds no code, so its entries are 65-byte and land on the guard's fixed slots"
+    },
+    {
+      "id": "owner3-code",
+      "code": "0xa528a6939e9e409fefcd8c4cb063a62eba0817ea",
+      "is": "empty",
+      "says": "the third owner holds no code, so its entries are 65-byte and land on the guard's fixed slots"
+    },
+    {
+      "id": "singleton",
+      "storage": "0xa82bcc5b1942c3bf74c8eef18e1a6e0d8fafa4cb",
+      "slot": "0x0",
+      "is": "0x00000000000000000000000029fcb43b46531bca003ddc8fcb67ffe91900c762",
+      "says": "the proxy's singleton slot holds the 1.4.1 mastercopy whose verified source the Safe.sol checks read"
+    },
+    {
+      "id": "mastercopy-approvehash",
+      "selector": "0x29fcb43b46531bca003ddc8fcb67ffe91900c762",
+      "fn": "approveHash(bytes32)",
+      "says": "the mastercopy's runtime code has approveHash, the function the approved-hash path needs"
+    },
+    {
+      "id": "other-deploy",
+      "call": "0xd1bb6a77bdbc868b4b15f795e9eaa7665e8c6203",
+      "fn": "safeObserver(address)(address)",
+      "args": ["0xa82bcc5b1942c3bf74c8eef18e1a6e0d8fafa4cb"],
+      "is": "0x0000000000000000000000000000000000000000",
+      "says": "the family's other deployment holds no observer entry for this Safe"
+    },
+    {
+      "id": "safe-eth",
+      "call": "0xca11bde05977b3631167028862be2a173976ca11",
+      "fn": "getEthBalance(address)(uint256)",
+      "args": ["0xa82bcc5b1942c3bf74c8eef18e1a6e0d8fafa4cb"],
+      "is": 750000000006789000000,
+      "says": "the Safe held 750 ETH at the block"
+    },
+    {
+      "id": "safe-xin",
+      "call": "0xa974c709cfb4566686553a20790685a47aceaa33",
+      "fn": "balanceOf(address)(uint256)",
+      "args": ["0xa82bcc5b1942c3bf74c8eef18e1a6e0d8fafa4cb"],
+      "is": 81000000000000000000000,
+      "says": "the Safe's XIN balance in token units of the token's smallest denomination"
+    },
+    {
+      "id": "xin-symbol",
+      "call": "0xa974c709cfb4566686553a20790685a47aceaa33",
+      "fn": "symbol()(string)",
+      "args": [],
+      "is": "XIN",
+      "says": "the token is XIN"
+    },
+    {
+      "id": "xin-decimals",
+      "call": "0xa974c709cfb4566686553a20790685a47aceaa33",
+      "fn": "decimals()(uint8)",
+      "args": [],
+      "is": 18,
+      "says": "XIN has 18 decimals, so the balance is 81,000 tokens"
+    },
+    {
+      "id": "guard-eth",
+      "call": "0xca11bde05977b3631167028862be2a173976ca11",
+      "fn": "getEthBalance(address)(uint256)",
+      "args": ["0x5cfe246e7f5d2473e34d0f2b33552076a682d68c"],
+      "is": 0,
+      "says": "the guard holds no ETH, backing the header's $0"
+    },
+    {
+      "id": "guard-msg020",
+      "bytecode": "0x5cfe246e7f5d2473e34d0f2b33552076a682d68c",
+      "has": "4d5347303230",
+      "says": "the runtime code carries the guard's own MSG020 revert string from checkTransaction, so the archived source is the code that runs"
+    },
+    {
+      "id": "guard-locked",
+      "bytecode": "0x5cfe246e7f5d2473e34d0f2b33552076a682d68c",
+      "has": "53616665206973206c6f636b6564",
+      "says": "'Safe is locked' is in the runtime code, the revert the delay requirement raises"
+    },
+    {
+      "id": "guard-no-1271",
+      "bytecode": "0x5cfe246e7f5d2473e34d0f2b33552076a682d68c",
+      "has": "1626ba7e",
+      "absent": true,
+      "says": "the ERC-1271 selector constant is not in the guard's runtime code; it never asks a signer's code"
+    },
+    {
+      "id": "src-observer-read",
+      "source": "0x5cfe246e7f5d2473e34d0f2b33552076a682d68c",
+      "file": "contracts/MixinSafeGuard.sol",
+      "line": 61,
+      "has": "address observer = safeObserver[msg.sender];",
+      "says": "the key the guard compares against is the stored observer"
+    },
+    {
+      "id": "src-recover-first",
+      "source": "0x5cfe246e7f5d2473e34d0f2b33552076a682d68c",
+      "file": "contracts/MixinSafeGuard.sol",
+      "line": 62,
+      "has": "recoverSignerAddress(signatures, txHash, 0);",
+      "says": "the guard decodes the first signature entry of each guarded transaction"
+    },
+    {
+      "id": "src-recover-second",
+      "source": "0x5cfe246e7f5d2473e34d0f2b33552076a682d68c",
+      "file": "contracts/MixinSafeGuard.sol",
+      "line": 64,
+      "has": "recoverSignerAddress(signatures, txHash, 1);",
+      "says": "when the first entry is not the observer, the guard decodes the second"
+    },
+    {
+      "id": "src-lock",
+      "source": "0x5cfe246e7f5d2473e34d0f2b33552076a682d68c",
+      "file": "contracts/MixinSafeGuard.sol",
+      "line": 71,
+      "has": "require(block.timestamp > lockTime, \"Safe is locked\");",
+      "says": "a match with the observer makes the transaction wait past the deadline"
+    },
+    {
+      "id": "src-timelock-hours",
+      "source": "0x5cfe246e7f5d2473e34d0f2b33552076a682d68c",
+      "file": "contracts/MixinSafeGuard.sol",
+      "lines": [68, 70],
+      "has": "safeTimelock[msg.sender] *",
+      "says": "the wait is the stored timelock counted in hours"
+    },
+    {
+      "id": "src-reset-clock",
+      "source": "0x5cfe246e7f5d2473e34d0f2b33552076a682d68c",
+      "file": "contracts/MixinSafeGuard.sol",
+      "line": 76,
+      "has": "safeLastTxTime[msg.sender] = block.timestamp;",
+      "says": "every guarded execution restarts the clock the wait is counted from"
+    },
+    {
+      "id": "src-guard-after",
+      "source": "0x5cfe246e7f5d2473e34d0f2b33552076a682d68c",
+      "file": "contracts/Safe.sol",
+      "line": 218,
+      "has": "checkAfterExecution",
+      "says": "the Safe calls the guard's checkAfterExecution after every execution, which is what resets the clock"
+    },
+    {
+      "id": "src-ecrecover-plain",
+      "source": "0x5cfe246e7f5d2473e34d0f2b33552076a682d68c",
+      "file": "contracts/MixinSafeGuard.sol",
+      "line": 104,
+      "has": "return ecrecover(txHash, v, r, s);",
+      "says": "the plain-signature match is a plain ecrecover, which the change empties for an account with real code"
+    },
+    {
+      "id": "src-ethsign",
+      "source": "0x5cfe246e7f5d2473e34d0f2b33552076a682d68c",
+      "file": "contracts/MixinSafeGuard.sol",
+      "line": 100,
+      "has": "return ecrecover(signedHash, v - 4, r, s);",
+      "says": "the eth_sign form is recovered with ecrecover the same way"
+    },
+    {
+      "id": "src-v0",
+      "source": "0x5cfe246e7f5d2473e34d0f2b33552076a682d68c",
+      "file": "contracts/MixinSafeGuard.sol",
+      "line": 89,
+      "has": "return address(uint160(uint256(r)));",
+      "says": "a contract-signature entry (v 0) is matched from its r value, with no recovery"
+    },
+    {
+      "id": "src-v1-branch",
+      "source": "0x5cfe246e7f5d2473e34d0f2b33552076a682d68c",
+      "file": "contracts/MixinSafeGuard.sol",
+      "lines": [90, 93],
+      "has": "} else if (v == 1) {",
+      "says": "the guard's approved-hash branch takes the signer from r with no recovery"
+    },
+    {
+      "id": "src-v1-r",
+      "source": "0x5cfe246e7f5d2473e34d0f2b33552076a682d68c",
+      "file": "contracts/MixinSafeGuard.sol",
+      "line": 93,
+      "has": "return address(uint160(uint256(r)));",
+      "says": "an approved-hash signature (v 1) is matched from its r value, with no recovery"
+    },
+    {
+      "id": "src-gs025",
+      "source": "0x5cfe246e7f5d2473e34d0f2b33552076a682d68c",
+      "file": "contracts/Safe.sol",
+      "line": 321,
+      "has": "require(msg.sender == currentOwner || approvedHashes[currentOwner][dataHash] != 0, \"GS025\");",
+      "says": "the Safe accepts an approved-hash entry when the hash was approved or the sender is the owner"
+    },
+    {
+      "id": "src-approvehash",
+      "source": "0x5cfe246e7f5d2473e34d0f2b33552076a682d68c",
+      "file": "contracts/Safe.sol",
+      "lines": [342, 344],
+      "has": "approvedHashes[msg.sender][hashToApprove] = 1;",
+      "says": "an owner approves a transaction hash by calling the Safe directly, which an account with real code can still do"
+    },
+    {
+      "id": "src-gs030",
+      "source": "0x5cfe246e7f5d2473e34d0f2b33552076a682d68c",
+      "file": "contracts/Safe.sol",
+      "line": 343,
+      "has": "require(owners[msg.sender] != address(0), \"GS030\");",
+      "says": "only a stored owner can approve a hash, so the act stays the observer's"
+    },
+    {
+      "id": "src-one-shot",
+      "source": "0x5cfe246e7f5d2473e34d0f2b33552076a682d68c",
+      "file": "contracts/MixinSafeGuard.sol",
+      "lines": [14, 18],
+      "has": "Safe is already guarded",
+      "says": "the registration refuses a Safe that already has an observer, so the stored key cannot be replaced on this guard"
+    },
+    {
+      "id": "src-ascending",
+      "source": "0x5cfe246e7f5d2473e34d0f2b33552076a682d68c",
+      "file": "contracts/Safe.sol",
+      "line": 331,
+      "has": "require(currentOwner > lastOwner && owners[currentOwner] != address(0) && currentOwner != SENTINEL_OWNERS, \"GS026\");",
+      "says": "executable blobs have strictly ascending owners, so the observer, the middle address, lands among the first two entries"
+    }
+  ]
+}

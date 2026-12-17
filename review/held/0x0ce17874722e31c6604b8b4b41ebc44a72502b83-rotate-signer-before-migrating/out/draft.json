@@ -1,0 +1,137 @@
+{
+  "verdict": "finding",
+  "pattern": "PQ-17",
+  "issue": "fixed-signer",
+  "severity": "INFORMATIONAL",
+  "impact": "liveness",
+  "evidence_level": "source",
+  "title": "Private mints fail for buyers if the fixed signer's account takes real code",
+  "justification": {
+    "text": "Nothing breaks until the signer's account takes real code, and no function can replace that signer.",
+    "checks": ["recovery", "compare-admin", "signer-set-once", "owner-functions"]
+  },
+  "whose": null,
+  "action": {
+    "text": "Keep the mint signer's account free of real code while the private sale can still be reopened; only a new deployment could replace it.",
+    "checks": ["signer-set-once", "sale-toggle", "owner-is"]
+  },
+  "what": [
+    {
+      "text": "The private sale mints only with a signature checked against an admin address set at deployment; no function can replace that signer.",
+      "checks": ["recovery", "compare-admin", "signer-set-once", "owner-functions"]
+    },
+    {
+      "text": "The sale is closed at the block; the owner can reopen it. If the signer's account takes real code, every private mint fails; an EIP-7702 delegation keeps working.",
+      "checks": ["sale-state", "sale-toggle", "owner-is", "recovery"]
+    }
+  ],
+  "evidence": [
+    {
+      "text": "The [verified source](https://etherscan.io/address/0x0ce17874722e31c6604b8b4b41ebc44a72502b83#code) recovers the buyer's signature and requires it to equal the admin set at deployment.",
+      "checks": ["recovery", "compare-admin", "signer-set-once"]
+    },
+    {
+      "text": "A [real private mint](https://etherscan.io/tx/0xaa2d4292f346107c274eabc978838dbb382046762759e8147262ab2235748024) paid 0.069 ETH for one token in April 2023; the sale is closed at the block.",
+      "checks": ["mint-2023", "sale-state"]
+    }
+  ],
+  "facts": {},
+  "mechanism": "mintByUserPrivate (AngryFrogs.sol lines 179-219) requires the private sale flag, an unused buyer address, tx.origin equal to msg.sender, room under the cap and at least the mint price. It hashes the EIP-712 domain (collection name, chainId, this address) with MINT_TYPEHASH over (msg.sender, _numberOfTokens), recovers the digest with ecrecover (line 210) and requires the result to equal the private admin (line 211). The admin is written once, in the constructor (line 64), from its argument; no other line writes it. The owner's functions (setMintPrice, setMaxByMint, setCount, the three sale-flag setters, setContractAddress, setRaccoonOwners, setDiamond, setBaseURI) and Ownable's transferOwnership and renounceOwnership write other slots; the mint signer sits at slot 10 packed with maxByMint and reads 0x04b9aaca1ad41cb19f6c21aa512cec2765d87698 at block 26,438,999, the address the study's recovery table shows in 228 private mints of April 2023. Under EIP-8151 ecrecover returns nothing when the recovered account has real code, so the require fails and the mint reverts before any token or ETH moves; a signer holding only an EIP-7702 delegation still recovers. The other mint and claim paths check no signature, and mintByOwner lets the owner mint to anyone while the public sale is open, which it is.",
+  "ruled_out": [
+    "An ERC-1271 path for signers with code: the verified source has no isValidSignature check; its only ecrecover is in the private mint.",
+    "A setter for the mint signer: the old row claimed transferring ownership hands the signer over; renounceOwnership and transferOwnership write only Ownable's owner (slot 0), and no line writes the signer after the constructor.",
+    "Other signature paths: mintByUser, mintByOwner, mintByDiamond, claimByMeta and claimByRaccoon recover nothing, so the change reaches only the private mint.",
+    "Closure of the path: the sale flag is off but its onlyOwner setter remains and the owner account is an active EOA (221 transactions), so the path is dormant, not closed.",
+    "Copies and dependents: the dossier lists no other address running this code and none calling into it.",
+    "Replays: the family has no replay records; the latest traced transactions (selectors 0xcef6d209, 0xa22cb465, 0xe9ae5c53) did not call the private mint (0xd347c09c), so there is no replay to cite."
+  ],
+  "questions": [],
+  "checks": [
+    {
+      "id": "recovery",
+      "source": "0x0ce17874722e31c6604b8b4b41ebc44a72502b83",
+      "file": "AngryFrogs.sol",
+      "line": 210,
+      "has": "address signatory = ecrecover(digest, v, r, s);",
+      "says": "the private mint recovers the signature with the precompile"
+    },
+    {
+      "id": "compare-admin",
+      "source": "0x0ce17874722e31c6604b8b4b41ebc44a72502b83",
+      "file": "AngryFrogs.sol",
+      "line": 211,
+      "has": "require(signatory == admin, \"Invalid signatory\");",
+      "says": "the recovered address must equal the stored admin or the mint reverts"
+    },
+    {
+      "id": "signer-set-once",
+      "source": "0x0ce17874722e31c6604b8b4b41ebc44a72502b83",
+      "file": "AngryFrogs.sol",
+      "lines": [57, 65],
+      "has": "admin = _admin;",
+      "says": "the constructor sets the mint signer once from its argument"
+    },
+    {
+      "id": "owner-functions",
+      "source": "0x0ce17874722e31c6604b8b4b41ebc44a72502b83",
+      "file": "Ownable.sol",
+      "lines": [58, 73],
+      "has": "function transferOwnership",
+      "says": "the ownership functions change only Ownable's owner, not the mint signer"
+    },
+    {
+      "id": "sale-toggle",
+      "source": "0x0ce17874722e31c6604b8b4b41ebc44a72502b83",
+      "file": "AngryFrogs.sol",
+      "lines": [89, 91],
+      "has": "function setPrivateSaleStatus(bool status) external onlyOwner",
+      "says": "the owner can turn the private sale back on"
+    },
+    {
+      "id": "admin-slot",
+      "storage": "0x0ce17874722e31c6604b8b4b41ebc44a72502b83",
+      "slot": "0x0a",
+      "is": "0x0000000000000000000004b9aaca1ad41cb19f6c21aa512cec2765d87698000a",
+      "says": "the stored mint signer is 0x04b9aaca1ad41cb19f6c21aa512cec2765d87698, the address the 2023 private mints recovered"
+    },
+    {
+      "id": "signer-eoa",
+      "code": "0x04b9aaca1ad41cb19f6c21aa512cec2765d87698",
+      "is": "empty",
+      "says": "the signer account holds no code at the block"
+    },
+    {
+      "id": "signer-nonce",
+      "nonce": "0x04b9aaca1ad41cb19f6c21aa512cec2765d87698",
+      "is": 0,
+      "says": "the signer has never sent a transaction; it only signs off chain"
+    },
+    {
+      "id": "sale-state",
+      "call": "0x0ce17874722e31c6604b8b4b41ebc44a72502b83",
+      "fn": "privateSale()(bool)",
+      "is": false,
+      "says": "the private sale is closed at the block"
+    },
+    {
+      "id": "owner-is",
+      "call": "0x0ce17874722e31c6604b8b4b41ebc44a72502b83",
+      "fn": "owner()(address)",
+      "is": "0x1642463fe605a54e2cac23601fda99815622a4be",
+      "says": "the owner that can reopen the private sale"
+    },
+    {
+      "id": "owner-nonce",
+      "nonce": "0x1642463fe605a54e2cac23601fda99815622a4be",
+      "is": 221,
+      "says": "the owner account has sent 221 transactions"
+    },
+    {
+      "id": "mint-2023",
+      "tx": "0xaa2d4292f346107c274eabc978838dbb382046762759e8147262ab2235748024",
+      "to": "0x0ce17874722e31c6604b8b4b41ebc44a72502b83",
+      "ok": true,
+      "says": "a real private mint paid 0.069 ETH for one token in April 2023"
+    }
+  ]
+}

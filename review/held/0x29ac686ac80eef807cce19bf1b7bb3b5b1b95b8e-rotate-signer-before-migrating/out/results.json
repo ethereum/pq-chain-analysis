@@ -1,0 +1,140 @@
+[
+ {
+  "id": "code-here",
+  "says": "this address holds the family's 116-byte proxy code",
+  "status": "ok",
+  "found": "contract, 116 bytes"
+ },
+ {
+  "id": "target-here",
+  "says": "its proxy delegates to that implementation",
+  "status": "ok",
+  "found": "present in 116 bytes"
+ },
+ {
+  "id": "code-used",
+  "says": "the copy named as in use holds the same 116-byte proxy code",
+  "status": "ok",
+  "found": "contract, 116 bytes"
+ },
+ {
+  "id": "target-used",
+  "says": "it delegates to the same implementation",
+  "status": "ok",
+  "found": "present in 116 bytes"
+ },
+ {
+  "id": "auth-here",
+  "says": "this copy's stored authority address",
+  "status": "ok",
+  "found": "0xb525c05c3aaf6cc7e305947ed11041ec65ea36c8"
+ },
+ {
+  "id": "slot-here",
+  "says": "the authority sits in storage slot 2 of this copy",
+  "status": "ok",
+  "found": "0x000000000000000000000000b525c05c3aaf6cc7e305947ed11041ec65ea36c8"
+ },
+ {
+  "id": "auth-used",
+  "says": "the copy in use stores this authority address",
+  "status": "ok",
+  "found": "0x63739dc41ea51fbc36f909203341d222b44db636"
+ },
+ {
+  "id": "slot-used",
+  "says": "the authority sits in storage slot 2 of the copy in use",
+  "status": "ok",
+  "found": "0x00000000000000000000000063739dc41ea51fbc36f909203341d222b44db636"
+ },
+ {
+  "id": "auth-here-key",
+  "says": "this copy's authority is an account without code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "auth-here-nonce",
+  "says": "it has sent transactions",
+  "status": "ok",
+  "found": "183"
+ },
+ {
+  "id": "auth-used-key",
+  "says": "the copy-in-use authority is an account without code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "auth-used-nonce",
+  "says": "it has never sent a transaction",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "tx-used",
+  "says": "the real call that reached the family's code succeeded",
+  "status": "ok",
+  "found": "block 26,433,853, to 0xe780ea0f8ff99d4d3c86f0e2b392de67f45106c2, succeeded"
+ },
+ {
+  "id": "event-used",
+  "says": "in that call the copy in use emitted the code's event",
+  "status": "ok",
+  "found": "1 logs in blocks 26,433,853 to 26,433,853, the last in block 26,433,853"
+ },
+ {
+  "id": "no-event-used",
+  "says": "this address emitted none, from the day of that call to the review",
+  "status": "ok",
+  "found": "0 logs in blocks 26,433,853 to 26,438,999"
+ },
+ {
+  "id": "no-event-nonce",
+  "says": "and none of the code's other event",
+  "status": "ok",
+  "found": "0 logs in blocks 26,433,853 to 26,438,999"
+ },
+ {
+  "id": "event-a-in-code",
+  "says": "the implementation carries this event's topic",
+  "status": "ok",
+  "found": "present in 6,825 bytes"
+ },
+ {
+  "id": "event-b-in-code",
+  "says": "and the other event's topic",
+  "status": "ok",
+  "found": "present in 6,825 bytes"
+ },
+ {
+  "id": "ecdsa-in-code",
+  "says": "it carries the secp256k1 half-order constant of an ECDSA recover with the high-s check",
+  "status": "ok",
+  "found": "present in 6,825 bytes"
+ },
+ {
+  "id": "invalid-sig-in-code",
+  "says": "it carries the invalid-signature revert text",
+  "status": "ok",
+  "found": "present in 6,825 bytes"
+ },
+ {
+  "id": "replay-today",
+  "says": "the replay record: the call succeeds as sent",
+  "status": "ok",
+  "found": "today: succeeded"
+ },
+ {
+  "id": "replay-code",
+  "says": "with real code at the stored authority's account the call reverts",
+  "status": "ok",
+  "found": "eip8151_signer_code: failed"
+ },
+ {
+  "id": "replay-delegated",
+  "says": "with an EIP-7702 delegation at that account the call still succeeds",
+  "status": "ok",
+  "found": "eip8151_signer_delegated: succeeded"
+ }
+]

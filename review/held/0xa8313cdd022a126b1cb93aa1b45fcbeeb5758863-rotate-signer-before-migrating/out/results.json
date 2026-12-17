@@ -1,0 +1,194 @@
+[
+ {
+  "id": "code-here",
+  "says": "this address holds the family's 116-byte forwarder code",
+  "status": "ok",
+  "found": "contract, 116 bytes"
+ },
+ {
+  "id": "target-here",
+  "says": "its code delegates every call to the fixed code at 0x4ef190de",
+  "status": "ok",
+  "found": "present in 116 bytes"
+ },
+ {
+  "id": "auth",
+  "says": "the stored authority is 0x63739dc4",
+  "status": "ok",
+  "found": "0x63739dc41ea51fbc36f909203341d222b44db636"
+ },
+ {
+  "id": "slot-auth",
+  "says": "the authority sits in storage slot 2",
+  "status": "ok",
+  "found": "0x00000000000000000000000063739dc41ea51fbc36f909203341d222b44db636"
+ },
+ {
+  "id": "slot-pending",
+  "says": "a pending authority (0x16586b7a) is staged in slot 3",
+  "status": "ok",
+  "found": "0x00000000000000000000000016586b7ab63f353cfa18bb73ec00eb98d07fc68b"
+ },
+ {
+  "id": "auth-key",
+  "says": "the authority account has no code at the block",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "auth-nonce",
+  "says": "the authority key has never sent a transaction",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "pending-key",
+  "says": "the staged pending authority has no code at the block",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "pending-nonce",
+  "says": "the staged pending authority has never sent a transaction",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "sig-tail",
+  "says": "the signed paths read the authority (slot 2) and hand that address to the signature checker",
+  "status": "ok",
+  "found": "present in 6,825 bytes"
+ },
+ {
+  "id": "sig-errors",
+  "says": "the checker carries invalid-signature revert text",
+  "status": "ok",
+  "found": "present in 6,825 bytes"
+ },
+ {
+  "id": "ecdsa-const",
+  "says": "it carries the secp256k1 half-order constant of an ECDSA recover",
+  "status": "ok",
+  "found": "present in 6,825 bytes"
+ },
+ {
+  "id": "nonauth-text",
+  "says": "it carries the called-by-non-authority revert text",
+  "status": "ok",
+  "found": "present in 6,825 bytes"
+ },
+ {
+  "id": "recover-gas",
+  "says": "the recovery is a staticcall that forwards all remaining gas",
+  "status": "ok",
+  "found": "present in 6,825 bytes"
+ },
+ {
+  "id": "claim-real",
+  "says": "the real signed claim of 2026-11-17 succeeds one block before it was mined",
+  "status": "ok",
+  "found": "0x"
+ },
+ {
+  "id": "claim-tampered",
+  "says": "the same call with one signature byte changed is refused",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted: SigningAuthority claims are disabled', 'data': '0x08c379a0000000000000000000000000000000000000000000000000)"
+ },
+ {
+  "id": "claim-override",
+  "says": "with the stored authority replaced by another address in storage, the same real call is refused",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted: No issuer confirmation for modifyApproverArray', 'data': '0x08c379a000000000000000000000000000000000000000)"
+ },
+ {
+  "id": "addsub-other",
+  "says": "a direct subject change from another caller is refused",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted: Called by non-authority', 'data': '0x08c379a00000000000000000000000000000000000000000000000000000000000000)"
+ },
+ {
+  "id": "direct-call",
+  "says": "the authority's own direct subject change succeeds",
+  "status": "ok",
+  "found": "0x"
+ },
+ {
+  "id": "setter-auth",
+  "says": "the authority can stage a pending authority by a direct call",
+  "status": "ok",
+  "found": "0x"
+ },
+ {
+  "id": "setter-other",
+  "says": "no other caller can name a pending authority",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted: Called by non-authority', 'data': '0x08c379a00000000000000000000000000000000000000000000000000000000000000)"
+ },
+ {
+  "id": "accept-pending",
+  "says": "the staged pending authority can complete the rotation by calling acceptAuthority",
+  "status": "ok",
+  "found": "0x"
+ },
+ {
+  "id": "accept-other",
+  "says": "no other caller can complete the rotation",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted: Invalid sender to accept authority', 'data': '0x08c379a000000000000000000000000000000000000000000000000000)"
+ },
+ {
+  "id": "init-auth",
+  "says": "the only other authority writer reverts while an authority is set",
+  "status": "ok",
+  "found": "reverted (eth_call: {'message': 'execution reverted', 'data': '0x', 'code': 3})"
+ },
+ {
+  "id": "no-1271",
+  "says": "no ERC-1271 isValidSignature selector in the code",
+  "status": "ok",
+  "found": "absent in 6,825 bytes"
+ },
+ {
+  "id": "no-1271-oz",
+  "says": "no OpenZeppelin 5.6 shifted ERC-1271 check in the code",
+  "status": "ok",
+  "found": "absent in 6,825 bytes"
+ },
+ {
+  "id": "no-1271-legacy",
+  "says": "no legacy isValidSignature(bytes,bytes) selector in the code",
+  "status": "ok",
+  "found": "absent in 6,825 bytes"
+ },
+ {
+  "id": "eip",
+  "says": "under the change ecrecover returns nothing for an account with real code; an EIP-7702 delegation still recovers",
+  "status": "skip",
+  "found": "a written record, not re-run"
+ },
+ {
+  "id": "tx-used",
+  "says": "the real call of 2026-11-17 succeeded, sent to the system's forwarder",
+  "status": "ok",
+  "found": "block 26,433,853, to 0xe780ea0f8ff99d4d3c86f0e2b392de67f45106c2, succeeded"
+ },
+ {
+  "id": "event-used",
+  "says": "in that call this contract emitted its add event, which names the stored authority",
+  "status": "ok",
+  "found": "1 logs in blocks 26,433,853 to 26,433,853, the last in block 26,433,853"
+ },
+ {
+  "id": "router-code",
+  "says": "the call's entry point is a forwarder with the same 116-byte code",
+  "status": "ok",
+  "found": "contract, 116 bytes"
+ },
+ {
+  "id": "router-target",
+  "says": "it delegates to a sibling implementation, not the code this card reads",
+  "status": "ok",
+  "found": "present in 116 bytes"
+ }
+]

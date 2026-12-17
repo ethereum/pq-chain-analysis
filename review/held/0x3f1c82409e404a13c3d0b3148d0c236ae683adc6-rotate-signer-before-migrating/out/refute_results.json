@@ -1,0 +1,92 @@
+[
+ {
+  "id": "mint-line",
+  "says": "the only recovery site compares the recovered address with the stored owner",
+  "status": "ok",
+  "found": "contracts/SolaNFT721.sol lines 818-818: require(owner == ecrecover(keccak256(abi.encodePacked(\"\\x19Ethereum Signed Message:\\n32\", hash)), sign.v, sign.r, sign.s"
+ },
+ {
+  "id": "mint-fn",
+  "says": "the mint entry runs verifySign in the same call before minting and advances the counter only after",
+  "status": "ok",
+  "found": "contracts/SolaNFT721.sol lines 830-838: function createCollectible(string memory tokenURI, uint256 fee, Sign memory sign) external isAccountWhitelisted(msg.send"
+ },
+ {
+  "id": "init-line",
+  "says": "the constructor starts the mint counter at 1",
+  "status": "ok",
+  "found": "contracts/SolaNFT721.sol lines 793-793: tokenCounter = 1;"
+ },
+ {
+  "id": "rotate-line",
+  "says": "the stored owner is replaced by a plain call from the owner, no signature",
+  "status": "ok",
+  "found": "contracts/SolaNFT721.sol lines 809-809: function transferOwnership(address newOwner) external onlyOwner returns(bool){"
+ },
+ {
+  "id": "no-1271",
+  "says": "the ERC-1271 selector is not in the runtime code, so a signer with code is asked no other way",
+  "status": "ok",
+  "found": "absent in 9,644 bytes"
+ },
+ {
+  "id": "no-1271-shifted",
+  "says": "no OpenZeppelin-5.6-style shifted selector check is in the runtime code either",
+  "status": "ok",
+  "found": "absent in 9,644 bytes"
+ },
+ {
+  "id": "owner-val",
+  "says": "the stored owner whose signature the mint requires",
+  "status": "ok",
+  "found": "0x044e4f41b7388d1cd10befa890563366e12c33c8"
+ },
+ {
+  "id": "owner-code",
+  "says": "the owner account holds only the 23-byte EIP-7702 indicator, the code form the change still recovers",
+  "status": "ok",
+  "found": "delegation, 23 bytes, delegated to 0x8332a5c2f00ab7e20c53210be2192aea7bdc77f0"
+ },
+ {
+  "id": "owner-nonce",
+  "says": "the owner key is live and sends its own transactions",
+  "status": "ok",
+  "found": "97"
+ },
+ {
+  "id": "supply-zero",
+  "says": "no token exists at the block",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "counter-one",
+  "says": "the counter still sits at its constructor value, so no mint ever succeeded",
+  "status": "ok",
+  "found": "1"
+ },
+ {
+  "id": "name-call",
+  "says": "the collection's name, which the title uses",
+  "status": "ok",
+  "found": "Solarr Square"
+ },
+ {
+  "id": "eth-zero",
+  "says": "this address holds no ether",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "whitelist-slot",
+  "says": "the constructor-stored whitelist is the contract the mint-gate checks address",
+  "status": "ok",
+  "found": "0x000000000000000000000000044febda75f2a87c735bfdbe22eef5ea14a49711"
+ },
+ {
+  "id": "whitelist-ok",
+  "says": "the stored whitelist accepts the owner, so the mint path is open",
+  "status": "ok",
+  "found": "True"
+ }
+]

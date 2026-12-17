@@ -1,0 +1,216 @@
+{
+  "verdict": "finding",
+  "pattern": "PQ-17",
+  "issue": "rotate-signer-before-migrating",
+  "severity": "INFORMATIONAL",
+  "impact": "liveness",
+  "evidence_level": "source",
+  "title": "MultisigIssuer owner keys must rotate before their accounts take real code",
+  "justification": {
+    "text": "Nothing breaks until an owner's account takes real code, and the other owners can replace that key first.",
+    "checks": [
+      "recover",
+      "empty-recovery",
+      "add-owner",
+      "remove-owner",
+      "threshold",
+      "owner-a-code",
+      "owner-b-code",
+      "owner-c-code"
+    ]
+  },
+  "whose": null,
+  "action": {
+    "text": "Replace any owner key with addOwner and removeOwner before that account takes real code; a 7702 delegation keeps working.",
+    "checks": [
+      "add-owner",
+      "remove-owner"
+    ]
+  },
+  "what": [
+    {
+      "text": "A minimal proxy of a RuBa mint issuer: signatures must recover by plain ECDSA to stored owners.",
+      "checks": [
+        "clone",
+        "clone-target",
+        "recover",
+        "match-owners",
+        "owners"
+      ]
+    },
+    {
+      "text": "Two of its three owners must sign; an owner whose account takes real code loses its signature until the others swap in a fresh key.",
+      "checks": [
+        "threshold",
+        "nsignatures",
+        "owners",
+        "recover",
+        "empty-recovery",
+        "add-owner",
+        "remove-owner"
+      ]
+    },
+    {
+      "text": "Its burn allowance shows signed mints have already run.",
+      "checks": [
+        "mints-ran"
+      ]
+    }
+  ],
+  "evidence": [
+    {
+      "text": "The [verified source](https://etherscan.io/address/0x21359f2e107d2cd1d0a1c4be2cc07bb532e13b16#code) recovers each signature with plain ECDSA and reverts unless it matches a stored owner.",
+      "checks": [
+        "recover",
+        "match-owners"
+      ]
+    },
+    {
+      "text": "`addOwner` and `removeOwner` let the current owners swap a key by signed call ([code](https://etherscan.io/address/0x21359f2e107d2cd1d0a1c4be2cc07bb532e13b16#code)).",
+      "checks": [
+        "add-owner",
+        "remove-owner"
+      ]
+    },
+    {
+      "text": "Its three owner accounts hold no code today ([proxy](https://etherscan.io/address/0x9169942befcea98d355aebbdfda9d6d1f532da7e)).",
+      "checks": [
+        "owners",
+        "owner-a-code",
+        "owner-b-code",
+        "owner-c-code"
+      ]
+    }
+  ],
+  "facts": {},
+  "mechanism": "This address is a 45-byte EIP-1167 clone of the MultisigIssuer implementation (clone, clone-target). initialize (MultisigIssuer.sol, lines 36-48) set the owner list and threshold through _setupOwners (OwnerManager.sol, lines 191-215). mint, burn, managedTransfer, delegateAllowance, the role grants, reject and the owner functions all call _checkSignatures (MultisigLogic.sol, lines 103-117): at least the stored threshold of signatures (lines 124-127), each recovered with plain ECDSA (line 108), each recovered address in the stored owner mapping (lines 112-114), or it reverts. The owner set changes only through addOwner (OwnerManager.sol, lines 37-44) and removeOwner (lines 54-64): at a threshold of two, any two current owners can remove or replace a third. Under EIP-8151 a recovery whose account holds real code returns nothing and the library reverts on that (empty-recovery), so a call carrying the migrated owner's signature fails; a 7702 delegation still recovers. Nothing else changes owners or repairs the contract: the clone's target is fixed in its code, the implementation has no upgrade function, and the role-gated functions set allowances, not owners. At the block the three owner accounts hold no code, so nothing has broken yet; a positive burn allowance, which only a signed mint raises, shows the signed path has run (mints-ran). If two owners migrate without rotating, no pair of remaining signatures reaches the threshold, and the mint, burn and transfer paths stop.",
+  "ruled_out": [
+    "an ERC-1271 path for a signer whose account holds code: the source's only signature check recovers each signature with ECDSA and reverts unless the recovered address is in the stored owner mapping (recover, match-owners).",
+    "an owner already migrated: all three owner accounts hold no code at the block (owner-a-code, owner-b-code, owner-c-code).",
+    "a second copy of this code taking unsigned calls at the storage-default threshold: the stored set is three owners at threshold two (owners, threshold).",
+    "a repair path that needs no signatures: none - only the signed addOwner and removeOwner write the owner mapping, the clone's target is fixed in its 45 bytes, and the implementation has no upgrade function (add-owner, remove-owner, clone, clone-target).",
+    "a copy nobody uses: a positive burn allowance, which only a signed mint raises, shows the signed path has run (mints-ran)."
+  ],
+  "questions": [],
+  "checks": [
+    {
+      "id": "clone",
+      "code": "0x9169942befcea98d355aebbdfda9d6d1f532da7e",
+      "is": "contract",
+      "bytes": 45,
+      "says": "45 bytes of proxy code: a minimal proxy that delegates every call to the address fixed in it"
+    },
+    {
+      "id": "clone-target",
+      "bytecode": "0x9169942befcea98d355aebbdfda9d6d1f532da7e",
+      "has": "0x21359f2e107d2cd1d0a1c4be2cc07bb532e13b16",
+      "says": "the proxy's code names the shared MultisigIssuer implementation it delegates to"
+    },
+    {
+      "id": "owners",
+      "call": "0x9169942befcea98d355aebbdfda9d6d1f532da7e",
+      "fn": "getOwners()(address[])",
+      "is": [
+        "0x0346d6d0b6c5cbf35c6eb3b37684366974dcf4aa",
+        "0x21103289e2ba37e27c110303963454bfd057cff1",
+        "0x4fc62805c39ea44086fd8a06954efec6ffceb340"
+      ],
+      "says": "the clone's stored owner set: three addresses"
+    },
+    {
+      "id": "threshold",
+      "call": "0x9169942befcea98d355aebbdfda9d6d1f532da7e",
+      "fn": "getThreshold()(uint256)",
+      "is": 2,
+      "says": "two owner signatures are required"
+    },
+    {
+      "id": "recover",
+      "source": "0x21359f2e107d2cd1d0a1c4be2cc07bb532e13b16",
+      "file": "project/contracts/multisigs/baseUpgradeable/MultisigLogic.sol",
+      "line": 108,
+      "has": "address currentSigner = ECDSA.recover(dataHash, signatures[i]);",
+      "says": "each signature is recovered with plain ECDSA"
+    },
+    {
+      "id": "match-owners",
+      "source": "0x21359f2e107d2cd1d0a1c4be2cc07bb532e13b16",
+      "file": "project/contracts/multisigs/baseUpgradeable/MultisigLogic.sol",
+      "lines": [
+        112,
+        114
+      ],
+      "has": "revert NotOwner(currentSigner);",
+      "says": "a recovered address outside the stored owner set reverts the call"
+    },
+    {
+      "id": "nsignatures",
+      "source": "0x21359f2e107d2cd1d0a1c4be2cc07bb532e13b16",
+      "file": "project/contracts/multisigs/baseUpgradeable/MultisigLogic.sol",
+      "lines": [
+        124,
+        127
+      ],
+      "has": "if (len < _threshold) {",
+      "says": "a call with fewer signatures than the stored threshold reverts"
+    },
+    {
+      "id": "empty-recovery",
+      "source": "0x21359f2e107d2cd1d0a1c4be2cc07bb532e13b16",
+      "file": "npm/@openzeppelin/contracts@5.4.0/utils/cryptography/ECDSA.sol",
+      "lines": [
+        148,
+        151
+      ],
+      "has": "if (signer == address(0)) {",
+      "says": "the library reverts when the precompile recovers nothing, so a migrated owner's signature fails the whole call"
+    },
+    {
+      "id": "add-owner",
+      "source": "0x21359f2e107d2cd1d0a1c4be2cc07bb532e13b16",
+      "file": "project/contracts/multisigs/baseUpgradeable/OwnerManager.sol",
+      "lines": [
+        37,
+        44
+      ],
+      "has": "function addOwner(bytes[] calldata signatures, AddOwnerData calldata data) external virtual {",
+      "says": "a signed call from the current owners can add a replacement key"
+    },
+    {
+      "id": "remove-owner",
+      "source": "0x21359f2e107d2cd1d0a1c4be2cc07bb532e13b16",
+      "file": "project/contracts/multisigs/baseUpgradeable/OwnerManager.sol",
+      "lines": [
+        54,
+        64
+      ],
+      "has": "function removeOwner(bytes[] calldata signatures, DelOwnerData calldata data) external virtual {",
+      "says": "a signed call from the current owners can remove an owner key"
+    },
+    {
+      "id": "owner-a-code",
+      "code": "0x0346d6d0b6c5cbf35c6eb3b37684366974dcf4aa",
+      "is": "empty",
+      "says": "the first owner's account holds no code"
+    },
+    {
+      "id": "owner-b-code",
+      "code": "0x21103289e2ba37e27c110303963454bfd057cff1",
+      "is": "empty",
+      "says": "the second owner's account holds no code"
+    },
+    {
+      "id": "owner-c-code",
+      "code": "0x4fc62805c39ea44086fd8a06954efec6ffceb340",
+      "is": "empty",
+      "says": "the third owner's account holds no code"
+    },
+    {
+      "id": "mints-ran",
+      "call": "0x9169942befcea98d355aebbdfda9d6d1f532da7e",
+      "fn": "burnAllowance()(uint256)",
+      "is": "699000000000000000000000",
+      "says": "a positive burn allowance, which only a signed mint raises: the signed path has run"
+    }
+  ]
+}

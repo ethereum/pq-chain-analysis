@@ -1,0 +1,402 @@
+{
+ "cold_read": {
+  "what_is_wrong": "A token claim contract recovers its claim signer with ECDSA against a stored, owner-written enabled list; if that signer's account takes real code, the recovery finds nothing and claims signed by that key revert until the owner enables another key.",
+  "how_bad": "A migration notice, INFORMATIONAL with liveness impact: it breaks only if that signer's account itself moves to code, claims stop until the owner writes another key, and nothing is locked.",
+  "whose_money": "The contract holds $0; what moves through it are user claims paid out of an approved treasury allowance, so the money at stake is users' pending claims.",
+  "what_can_the_team_do": "The owner replaces the enabled signer key with the owner-only setter before that signer's account takes real code."
+ },
+ "parts": [
+  {
+   "part": "what-1",
+   "holds": true,
+   "why": "The claim (selector 0xaa184adf) requires the enabled flag of the address it recovers before paying the caller from the treasury allowance; the only writer of that flag mapping is 0x31cb6105, whose guard accepts only the owner.",
+   "checks": [
+    "claim-tx",
+    "flag-on",
+    "setter-owner"
+   ]
+  },
+  {
+   "part": "what-2",
+   "holds": true,
+   "why": "The claim's signature branch is an OpenZeppelin-style ECDSA recovery (its revert strings sit in the runtime code) and the scan's one recovery is a STATICCALL to the precompile whose result 0x07d1... is flagged on while an arbitrary address is not.",
+   "checks": [
+    "ecdsa-path",
+    "flag-require-err",
+    "flag-on",
+    "flag-off"
+   ]
+  },
+  {
+   "part": "what-3",
+   "holds": true,
+   "why": "The dossier's published replay of the real claim with code at the signer reverts while the same claim succeeds today; the signer's account holds no code at the block and the live owner (84 transactions) can enable another key.",
+   "checks": [
+    "replay-signer-code",
+    "replay-today",
+    "signer-eoa",
+    "owner-nonce"
+   ]
+  },
+  {
+   "part": "evidence-1",
+   "holds": true,
+   "why": "The claim tx succeeded and the token emitted Transfer(treasury 0x36fb... -> caller 0x5ef7..., 600,000 of 18-decimal tokens) in its block, against the treasury's 143,615,000-token allowance to this contract.",
+   "checks": [
+    "claim-tx",
+    "claim-paid",
+    "claim-amount",
+    "token-decimals",
+    "allowance"
+   ]
+  },
+  {
+   "part": "evidence-2",
+   "holds": true,
+   "why": "The dossier's replay record for tx 0xfb36... lists run eip8151_signer_code as failed (Revert), exactly what the bullet claims.",
+   "checks": [
+    "replay-signer-code"
+   ]
+  },
+  {
+   "part": "evidence-3",
+   "holds": true,
+   "why": "The recovered signer's flag is 1 in storage whose only writer is the owner-gated 0x31cb6105; an arbitrary address reads 0 and the same write from another address reverts with Ownable.",
+   "checks": [
+    "flag-on",
+    "flag-off",
+    "signer-flag-slot",
+    "setter-gated"
+   ]
+  },
+  {
+   "part": "title",
+   "holds": true,
+   "why": "'Check before you migrate' is the notice's one instruction, names no amounts, addresses or pattern codes, and fits what the checks show."
+  },
+  {
+   "part": "justification",
+   "holds": true,
+   "why": "Claims trust a stored signer key that stops working when that account takes code, and the owner can replace it - flag-on, replay-signer-code and setter-owner say exactly that."
+  },
+  {
+   "part": "severity",
+   "holds": true,
+   "why": "A migration notice breaks only if a key holder moves its own account to code; AGENTS.md's migration-notice table fixes INFORMATIONAL whatever it would lock."
+  },
+  {
+   "part": "pattern",
+   "holds": true,
+   "why": "PQ-17: the recovered address is compared with a stored value a function can replace; no unsigned direct path exists (so not PQ-19) and this is not account-own logic (not PQ-20)."
+  },
+  {
+   "part": "action",
+   "holds": true,
+   "why": "The setter 0x31cb6105 exists and is owner-only, and the owner is live with 84 transactions. One caveat: 8 distinct addresses were recovered historically, so 'the enabled signer key' should be read as every key the owner keeps enabled - the same setter covers them all.",
+   "checks": [
+    "setter-owner",
+    "setter-gated",
+    "owner-nonce"
+   ]
+  },
+  {
+   "part": "whose",
+   "holds": true,
+   "why": "The address holds nothing (ETH 0, no claim-token balance); what it releases are claims paid to callers from the treasury's allowance, so users is the right description.",
+   "checks": [
+    "eth-balance",
+    "token-balance",
+    "claim-paid"
+   ]
+  }
+ ],
+ "attempts": {
+  "erc1271": {
+   "result": "tried-holds",
+   "note": "No ERC-1271 path in either compiled form: the selector 0x1626ba7e and the OpenZeppelin 5.6 push-shape constant are both absent, and the decompiled claim's only signature branch is the ECDSA recovery followed by the stored-flag require.",
+   "checks": [
+    "no-1271",
+    "no-1271-oz56",
+    "ecdsa-path"
+   ]
+  },
+  "unused-implementation": {
+   "result": "does-not-apply",
+   "note": "Nothing points here as implementation (scan.implementation_of and scan.proxy null, copies and dependents empty) and the address is used on its own: the real claim call hit this address and 12 transactions called it in the 90 days to the block."
+  },
+  "key-state": {
+   "result": "tried-holds",
+   "note": "The key the code checks is the one the real claim recovered; its enabled flag is 1 at the block in a mapping slot derived from its address, and its account holds no code today.",
+   "checks": [
+    "flag-on",
+    "signer-flag-slot",
+    "signer-eoa"
+   ]
+  },
+  "setter": {
+   "result": "tried-holds",
+   "note": "0x31cb6105 writes the enabled mapping, only the owner passes its guard (another caller reverts 'Ownable: caller is not the owner'), and the owner is live.",
+   "checks": [
+    "setter-owner",
+    "setter-gated",
+    "owner-live",
+    "owner-nonce"
+   ]
+  },
+  "path-closed": {
+   "result": "tried-holds",
+   "note": "The signed path is open: the real claim succeeds as sent today in the dossier's replay, and nothing in the code disables it for good.",
+   "checks": [
+    "replay-today"
+   ]
+  },
+  "direct-path": {
+   "result": "does-not-apply",
+   "note": "No unsigned claim function exists - the decompiled selector set holds no other token-paying entry, and the only other mover (0xd8f5bbae) is owner-only - so the claim has no signature-free alternative and the card claims none."
+  },
+  "rechecked-later": {
+   "result": "does-not-apply",
+   "note": "The signature is checked inside the claim call that pays immediately; no voucher, channel proof or other party-held signature is checked later, so PQ-15 does not arise."
+  },
+  "taken-back": {
+   "result": "does-not-apply",
+   "note": "This card is a PQ-17 migration notice, not a rated PQ-15 signature finding, so the taken-back question does not arise."
+  },
+  "wrong-code": {
+   "result": "tried-holds",
+   "note": "The card describes this address's own code: 13,444 bytes at the address itself, no proxy and no delegation between caller and logic.",
+   "checks": [
+    "claim-code"
+   ]
+  },
+  "value-whose": {
+   "result": "tried-holds",
+   "note": "The address holds nothing at the block (ETH 0 and no claim-token balance); whose: users matches what the contract releases - real claims paid callers out of the treasury's allowance.",
+   "checks": [
+    "eth-balance",
+    "token-balance",
+    "claim-paid"
+   ]
+  },
+  "children": {
+   "result": "does-not-apply",
+   "note": "The recovery and the stored-flag check run in this contract's own code; the token call only moves the payment, so no child contract holds the logic that matters."
+  },
+  "gas": {
+   "result": "does-not-apply",
+   "note": "The card is not a gas finding and none of its sentences claims the sender's gas limit; the as-sent failure under EIP-8151 is the separate PQ-18 row on this address, already settled as kept."
+  },
+  "breaks-by-itself": {
+   "result": "tried-holds",
+   "note": "The only under-EIP-8151-alone failure is the replayed claim's own 128,571-gas limit (run eip8151, OutOfGasError in the dossier's record); that hazard is the separately settled PQ-18 row and the card claims nothing about it, so no rated finding is missing and the notice stands for the signer-code case.",
+   "checks": [
+    "replay-gas"
+   ]
+  },
+  "recoveries-seen": {
+   "result": "does-not-apply",
+   "note": "This row is a finding, not a removal; and the dossier's scan.window does show the real recovery (1 call, signer 0x07d1..., tx 0xfb36...)."
+  },
+  "unnamed-call": {
+   "result": "does-not-apply",
+   "note": "This row is a finding, not a removal; scan.codes shows one named recovery (n_ec 1, complete true, target_unknown 0, no delegatecalls)."
+  },
+  "other-contract": {
+   "result": "does-not-apply",
+   "note": "This row is a finding, not a removal; dependents is empty and no other contract checks a signature on this one's behalf."
+  },
+  "proxies": {
+   "result": "does-not-apply",
+   "note": "This row is a finding, not a removal; scan.implementation_of is empty, so no proxy in the study's table points at this address."
+  },
+  "disproof-read": {
+   "result": "does-not-apply",
+   "note": "This row is a finding, not a removal, so there is no disproof to re-read."
+  },
+  "reopened": {
+   "result": "does-not-apply",
+   "note": "This row is a finding, not a removal; the card calls nothing closed or dormant that someone could reopen."
+  }
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {
+   "id": "claim-code",
+   "code": "0xea57493a08100a749dc97bb49aedf01265a02e14",
+   "is": "contract",
+   "bytes": 13444,
+   "says": "this address holds its own 13,444-byte contract"
+  },
+  {
+   "id": "claim-tx",
+   "tx": "0xfb3673ed998da4737d1e193e5c8525fca2b75ccaf167c0962fde91c8f8d14cbd",
+   "to": "0xea57493a08100a749dc97bb49aedf01265a02e14",
+   "ok": true,
+   "says": "the real claim call hit this address and succeeded"
+  },
+  {
+   "id": "ecdsa-path",
+   "bytecode": "0xea57493a08100a749dc97bb49aedf01265a02e14",
+   "has": "0x45434453413a20696e76616c6964207369676e6174757265206c656e677468",
+   "says": "the OpenZeppelin 'ECDSA: invalid signature length' revert string is in the runtime code"
+  },
+  {
+   "id": "flag-require-err",
+   "bytecode": "0xea57493a08100a749dc97bb49aedf01265a02e14",
+   "has": "d855c4f4",
+   "says": "the custom-error selector of the claim's enabled-flag require is in the runtime code"
+  },
+  {
+   "id": "flag-on",
+   "call": "0xea57493a08100a749dc97bb49aedf01265a02e14",
+   "data": "0x736c0d5b00000000000000000000000007d1ef355eb2c394743c2e57c8f11f252f5341e0",
+   "is": "0x0000000000000000000000000000000000000000000000000000000000000001",
+   "says": "the signer the real claim recovered is enabled"
+  },
+  {
+   "id": "flag-off",
+   "call": "0xea57493a08100a749dc97bb49aedf01265a02e14",
+   "data": "0x736c0d5b000000000000000000000000000000000000000000000000000000000000dead",
+   "is": "0x0000000000000000000000000000000000000000000000000000000000000000",
+   "says": "an arbitrary address is not enabled"
+  },
+  {
+   "id": "signer-flag-slot",
+   "storage": "0xea57493a08100a749dc97bb49aedf01265a02e14",
+   "slot": "0x858e1f6c7d775260145be40ccdbefd91e7e718ddaf4533a0386f16f4335eb092",
+   "is": 1,
+   "says": "the enabled flag is plain storage at keccak(signer, 8), a stored list"
+  },
+  {
+   "id": "setter-owner",
+   "call": "0xea57493a08100a749dc97bb49aedf01265a02e14",
+   "data": "0x31cb610500000000000000000000000007d1ef355eb2c394743c2e57c8f11f252f5341e00000000000000000000000000000000000000000000000000000000000000001",
+   "from": "0x2bde30a81c7706325fac20a1028fb9c4f5648eb6",
+   "is": "",
+   "says": "the owner can call the stored list's write function"
+  },
+  {
+   "id": "setter-gated",
+   "call": "0xea57493a08100a749dc97bb49aedf01265a02e14",
+   "data": "0x31cb610500000000000000000000000007d1ef355eb2c394743c2e57c8f11f252f5341e00000000000000000000000000000000000000000000000000000000000000001",
+   "from": "0x000000000000000000000000000000000000dead",
+   "reverts_with": "Ownable: caller is not the owner",
+   "says": "only the owner can call the stored list's write function"
+  },
+  {
+   "id": "owner-live",
+   "call": "0xea57493a08100a749dc97bb49aedf01265a02e14",
+   "fn": "owner()(address)",
+   "is": "0x2bde30a81c7706325fac20a1028fb9c4f5648eb6",
+   "says": "the contract's owner at the block"
+  },
+  {
+   "id": "owner-nonce",
+   "nonce": "0x2bde30a81c7706325fac20a1028fb9c4f5648eb6",
+   "min": 1,
+   "says": "the owner has sent transactions and can act"
+  },
+  {
+   "id": "signer-eoa",
+   "code": "0x07d1ef355eb2c394743c2e57c8f11f252f5341e0",
+   "is": "empty",
+   "says": "the signer's account holds no code today"
+  },
+  {
+   "id": "replay-today",
+   "replay": "0xfb3673ed998da4737d1e193e5c8525fca2b75ccaf167c0962fde91c8f8d14cbd",
+   "run": "today",
+   "ok": true,
+   "says": "the real claim succeeds as sent today"
+  },
+  {
+   "id": "replay-signer-code",
+   "replay": "0xfb3673ed998da4737d1e193e5c8525fca2b75ccaf167c0962fde91c8f8d14cbd",
+   "run": "eip8151_signer_code",
+   "ok": false,
+   "says": "with real code at the signer's account, the claim reverts under the change"
+  },
+  {
+   "id": "replay-gas",
+   "replay": "0xfb3673ed998da4737d1e193e5c8525fca2b75ccaf167c0962fde91c8f8d14cbd",
+   "run": "eip8151",
+   "ok": false,
+   "says": "as sent, the claim fails under the change on the sender's own gas limit - the separately settled PQ-18 row's hazard"
+  },
+  {
+   "id": "no-1271",
+   "bytecode": "0xea57493a08100a749dc97bb49aedf01265a02e14",
+   "has": "0x1626ba7e",
+   "absent": true,
+   "says": "the ERC-1271 selector is not in the code"
+  },
+  {
+   "id": "no-1271-oz56",
+   "bytecode": "0xea57493a08100a749dc97bb49aedf01265a02e14",
+   "has": "0x0b135d3f",
+   "absent": true,
+   "says": "the OpenZeppelin 5.6 push-shape constant for that selector is not in the code either"
+  },
+  {
+   "id": "eth-balance",
+   "call": "0xcA11bde05977b3631167028862bE2a173976CA11",
+   "fn": "getEthBalance(address)(uint256)",
+   "args": [
+    "0xea57493a08100a749dc97bb49aedf01265a02e14"
+   ],
+   "is": 0,
+   "says": "the address holds no ETH"
+  },
+  {
+   "id": "token-balance",
+   "call": "0x6e7f11641c1ec71591828e531334192d622703f7",
+   "fn": "balanceOf(address)(uint256)",
+   "args": [
+    "0xea57493a08100a749dc97bb49aedf01265a02e14"
+   ],
+   "is": 0,
+   "says": "the address holds none of the claim token"
+  },
+  {
+   "id": "claim-paid",
+   "logs": "0x6e7f11641c1ec71591828e531334192d622703f7",
+   "topic": "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef",
+   "from": 26433489,
+   "to": 26433489,
+   "topics": [
+    "0x00000000000000000000000036fb921386c0e7c503757e337374dc9654d35457",
+    "0x0000000000000000000000005ef7fc3f64ddd1f88d7b3eb15d85c913dbf78c16"
+   ],
+   "count": 1,
+   "says": "the claim's block holds a transfer from the treasury to the caller"
+  },
+  {
+   "id": "claim-amount",
+   "logs": "0x6e7f11641c1ec71591828e531334192d622703f7",
+   "topic": "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef",
+   "from": 26433489,
+   "to": 26433489,
+   "has": "0x000000000000000000000000000000000000000000007f0e10af47c1c7000000",
+   "says": "that transfer is the 600,000-token claim"
+  },
+  {
+   "id": "token-decimals",
+   "call": "0x6e7f11641c1ec71591828e531334192d622703f7",
+   "fn": "decimals()(uint8)",
+   "is": 18,
+   "says": "the claim token has 18 decimals"
+  },
+  {
+   "id": "allowance",
+   "call": "0x6e7f11641c1ec71591828e531334192d622703f7",
+   "fn": "allowance(address,address)(uint256)",
+   "args": [
+    "0x36fb921386c0e7c503757e337374dc9654d35457",
+    "0xea57493a08100a749dc97bb49aedf01265a02e14"
+   ],
+   "is": "143615000000000000000000000",
+   "says": "the treasury's approved allowance to this contract at the block"
+  }
+ ]
+}

@@ -10,7 +10,7 @@ Code: verified (https://etherscan.io/address/0x213062749d906f7a15156399f8dee230c
 
 Why this severity: Only a holder that moves its account to real code loses them, and approve and delegate stay open to it.
 
-What happens: Staked Lyra lets a holder approve a spender or delegate voting power with an ECDSA signature that anyone can submit. A holder whose account takes real code loses this signed path; an EIP-7702 delegation keeps it. Direct approve and delegate calls keep working.
+What happens: Staked Lyra lets a holder approve a spender or delegate voting power with an ECDSA signature that any account may submit. A holder whose account takes real code loses this signed path; an EIP-7702 delegation keeps it. Direct approve and delegate calls keep working.
 
 What the team can do: Tell stkLYRA holders whose accounts will take real code to call approve and delegate directly; permit and signed delegation stop.
 

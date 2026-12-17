@@ -1,0 +1,128 @@
+[
+ {
+  "id": "claim-code",
+  "says": "this address holds 13,444 bytes of contract code",
+  "status": "ok",
+  "found": "contract, 13,444 bytes"
+ },
+ {
+  "id": "claim-tx",
+  "says": "a real claim call to this contract succeeded",
+  "status": "ok",
+  "found": "block 26,433,489, to 0xea57493a08100a749dc97bb49aedf01265a02e14, succeeded"
+ },
+ {
+  "id": "claim-sel",
+  "says": "the claim function's selector is in the runtime code",
+  "status": "ok",
+  "found": "present in 13,444 bytes"
+ },
+ {
+  "id": "ecdsa-code",
+  "says": "the code holds the 65-byte signature length check of an ECDSA recovery",
+  "status": "ok",
+  "found": "present in 13,444 bytes"
+ },
+ {
+  "id": "signer-flag",
+  "says": "the enabled flag for the signer of the real claim is 1 at the block",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000001"
+ },
+ {
+  "id": "flag-on",
+  "says": "the stored list enables the signer the real claim recovered",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000001"
+ },
+ {
+  "id": "flag-off",
+  "says": "an arbitrary address is not enabled in that list",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "setter-owner",
+  "says": "the owner can call the stored list's write function",
+  "status": "ok",
+  "found": "0x"
+ },
+ {
+  "id": "setter-gated",
+  "says": "only the owner can call the stored list's write function",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted: Ownable: caller is not the owner', 'data': '0x08c379a00000000000000000000000000000000000000000000000000000)"
+ },
+ {
+  "id": "owner-live",
+  "says": "the contract's owner at the block",
+  "status": "ok",
+  "found": "0x2bde30a81c7706325fac20a1028fb9c4f5648eb6"
+ },
+ {
+  "id": "owner-nonce",
+  "says": "the owner has sent transactions and can act",
+  "status": "ok",
+  "found": "84"
+ },
+ {
+  "id": "signer-eoa",
+  "says": "the signer's account holds no code today",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "replay-today",
+  "says": "the real claim succeeds as sent today",
+  "status": "ok",
+  "found": "today: succeeded"
+ },
+ {
+  "id": "replay-signer-code",
+  "says": "with real code at the signer's account, the claim reverts under the change",
+  "status": "ok",
+  "found": "eip8151_signer_code: failed"
+ },
+ {
+  "id": "replay-gas",
+  "says": "as sent, the claim fails under the change on the sender's gas limit",
+  "status": "ok",
+  "found": "eip8151: failed"
+ },
+ {
+  "id": "replay-delegated",
+  "says": "with a delegation at the signer, the claim fails on the gas limit, not on the signer check",
+  "status": "ok",
+  "found": "eip8151_signer_delegated: failed"
+ },
+ {
+  "id": "erc1271-absent",
+  "says": "no ERC-1271 path for a signer with code, in either compiled form",
+  "status": "ok",
+  "found": "absent in 13,444 bytes"
+ },
+ {
+  "id": "claim-paid",
+  "says": "the claim's block holds a token transfer to the caller",
+  "status": "ok",
+  "found": "1 logs in blocks 26,433,489 to 26,433,489, the last in block 26,433,489"
+ },
+ {
+  "id": "claim-amount",
+  "says": "the transfer in that block is the 600,000-token claim",
+  "status": "ok",
+  "found": "1 logs in blocks 26,433,489 to 26,433,489, the last in block 26,433,489"
+ },
+ {
+  "id": "token-decimals",
+  "says": "the token has 18 decimals",
+  "status": "ok",
+  "found": "18"
+ },
+ {
+  "id": "allowance",
+  "says": "the treasury's approved allowance to this contract at the block",
+  "status": "ok",
+  "found": "143615000000000000000000000"
+ }
+]

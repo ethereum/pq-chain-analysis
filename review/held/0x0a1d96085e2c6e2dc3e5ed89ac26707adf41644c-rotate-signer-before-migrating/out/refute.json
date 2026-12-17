@@ -1,0 +1,63 @@
+{
+  "cold_read": {
+    "what_is_wrong": "Launches through NvestFactory need an ecrecover quote signature that must recover to one stored signer address; if that account takes real code, ecrecover stops returning it and every launch reverts until the owner sets a new signer.",
+    "how_bad": "A migration notice, INFORMATIONAL: it breaks only if the signing account's holder itself moves that account to code; deposits refund to the creator (cancel any time while Pending, reclaim after the signed deadline), so only new launches stop and nothing locks.",
+    "whose_money": "Users': creators' launch-fee deposits sit in escrow here until a launch settles, and the address holds $0 at the block.",
+    "what_can_the_team_do": "Rotate the signer key with setSigner before that account takes code; the same key is owner today and is live, and an EIP-7702 delegation keeps the current key working."
+  },
+  "parts": [
+    {"part": "what-1", "holds": true, "why": "NvestFactory.sol line 398 takes msg.value == launchFee (launchFee reads 5e15 wei) on every deposit, and lines 511-512 require both the creator's and the platform signer's signatures for every launch", "checks": ["fee-taken", "fee-set", "creator-sig-1271", "ecdsa-site"]},
+    {"part": "what-2", "holds": true, "why": "Line 512 recovers with ECDSA.recover and compares to the stored `signer`; setSigner (line 277, onlyOwner) is the only writer", "checks": ["ecdsa-site", "rotate-site"]},
+    {"part": "what-3", "holds": true, "why": "Line 512 is the only check of the signer's signature and has no ERC-1271 branch, so under the study's change (ecrecover returns nothing for an account with real code, an EIP-7702 delegation still recovers) every launch reverts BadSignature until setSigner installs a fresh key", "checks": ["ecdsa-site", "rotate-site"]},
+    {"part": "evidence-1", "holds": true, "why": "NvestFactory.sol line 512 is exactly the claimed recovery against the stored signer", "checks": ["ecdsa-site"]},
+    {"part": "evidence-2", "holds": true, "why": "setSigner is at line 277; signer(), owner() and relayer() all read 0x4fa474d40a74ee8ef61cad31720f7093e7ed7046 at the block and that account holds no code", "checks": ["rotate-site", "signer-now", "owner-now", "relayer-now", "key-code"]},
+    {"part": "evidence-3", "holds": true, "why": "Tx 0x1281242b succeeded to this factory at block 26252131 and paused() is false at 26438999", "checks": ["real-launch", "not-paused"]},
+    {"part": "justification", "holds": true, "why": "The launch path accepts the quote signature only through the ecrecover precompile against the stored key, and setSigner lets the owner replace it, so the holder can rotate before migrating", "checks": ["ecdsa-site", "rotate-site"]},
+    {"part": "action", "holds": true, "why": "setSigner exists, is owner-only, and the owner is the same live key as the signer (nonce 40), so its holder can rotate unilaterally; the EIP-7702 alternative matches the study's premise that a delegation still recovers", "checks": ["rotate-site", "owner-now", "key-live"]},
+    {"part": "whose", "holds": true, "why": "Only creators fund the escrow (deposit, line 398) and only e.creator can cancel or reclaim it back (lines 440-450); the address holds 0 ETH at the block, so the money it can hold is users' deposits", "checks": ["escrow-site", "balance-zero"]},
+    {"part": "title", "holds": true, "why": "The one thing that breaks is launches, and the cause is the platform signer's account taking real code; no amounts, addresses or pattern codes in it"},
+    {"part": "pattern", "holds": true, "why": "patterns.md PQ-17: a trusted signer key stored and replaceable by a function, whose holder must rotate before migrating; detection is a recovered address compared with a stored value with a writer function - exactly line 512 plus setSigner"},
+    {"part": "severity", "holds": true, "why": "PQ-17's category is migration-notice, and AGENTS.md rates a migration notice INFORMATIONAL whatever it would lock"},
+    {"part": "impact", "holds": true, "why": "New launches stop (liveness); cancel and reclaim refund a deposit without any signature, so nothing is locked", "checks": ["escrow-site"]},
+    {"part": "evidence-level", "holds": true, "why": "The code claims cite verified source (dossier verified: true for this address) and the state claims are on-chain reads at the pinned block"}
+  ],
+  "attempts": {
+    "erc1271": {"result": "does-not-apply", "note": "The signer's signature is checked at exactly one site, NvestFactory.sol line 512 ECDSA.recover; a whole-file read shows no ERC-1271 branch or second path for it (only line 511 asks the creator's account through SignatureChecker), which is precisely why the card exists", "checks": ["ecdsa-site", "creator-sig-1271"]},
+    "unused-implementation": {"result": "does-not-apply", "note": "Not an implementation: the dossier's implementation_of and proxy are null, copies is empty and the family has one address; and the address is in use (12 transactions in 90 days, last block 26252131, a successful launch)"},
+    "key-state": {"result": "tried-holds", "note": "signer() is set to 0x4fa474d40a74ee8ef61cad31720f7093e7ed7046 (not zero, and the account holds no code), and line 512 compares the recovery against exactly this storage variable", "checks": ["signer-now", "key-code", "ecdsa-site"]},
+    "setter": {"result": "tried-holds", "note": "setSigner (line 277) writes `signer` and is callable today: owner() is the live key 0x4fa474d40a74ee8ef61cad31720f7093e7ed7046, which is also the signer, so its holder can rotate unilaterally", "checks": ["rotate-site", "owner-now", "key-live"]},
+    "path-closed": {"result": "tried-holds", "note": "The signed path is live, not closed: paused() is false at the block, a real launch succeeded at block 26252131, and the key is an active sender (nonce 40)", "checks": ["not-paused", "real-launch", "key-live"]},
+    "direct-path": {"result": "does-not-apply", "note": "launch() is the only function that deploys a token (_deploy has a single call site) and it always requires both signatures; the card claims no signature-free path"},
+    "rechecked-later": {"result": "does-not-apply", "note": "The quote signature is verified inside the same launch() call it authorizes, before any escrow settlement or deployment; nobody acts first on a signature this contract checks later"},
+    "taken-back": {"result": "does-not-apply", "note": "Not a PQ-15 finding: no other party relies on a held signature here, so there is nothing to take back without migrating"},
+    "wrong-code": {"result": "does-not-apply", "note": "The dossier's code hash 0x7cdba1ae7c9b18fab9c110fb86e1305a78e5f1ec660c8657169d97212d346898 is the runtime code of this address and the verified source in the dossier is keyed to this address; the card cites NvestFactory.sol, which is that source"},
+    "value-whose": {"result": "tried-holds", "note": "The address holds 0 ETH at the block (Multicall3 getEthBalance) and the dossier's tool read gives eth 0, tokens 0, $0; the only funds it ever holds are creators' escrowed deposits, refundable to e.creator by cancel or reclaim, so whose=users is right", "checks": ["balance-zero", "escrow-site"]},
+    "children": {"result": "does-not-apply", "note": "The only recovery site is NvestFactory.sol line 512; NvestHook, NvestToken, NvestTokenDeployer and NvestKey contain no ecrecover, ECDSA.recover, isValidSignature or signer check"},
+    "gas": {"result": "does-not-apply", "note": "Not a gas finding: no fixed gas constant or budget sits on the launch path, and the higher recovery cost reverts nothing"},
+    "breaks-by-itself": {"result": "does-not-apply", "note": "Nothing on the path fails under EIP-8151 alone; the failure needs the signer's account to take real code, which is the notice's own condition"},
+    "recoveries-seen": {"result": "does-not-apply", "note": "Removal-side attempt; the author files a finding, not a removal"},
+    "unnamed-call": {"result": "does-not-apply", "note": "Removal-side attempt; the author files a finding, not a removal"},
+    "other-contract": {"result": "does-not-apply", "note": "Removal-side attempt; the author files a finding, not a removal"},
+    "proxies": {"result": "does-not-apply", "note": "Removal-side attempt; and no proxy points here anyway (scan.implementation_of null, copies empty)"},
+    "disproof-read": {"result": "does-not-apply", "note": "Removal-side attempt; the author files a finding, not a removal"},
+    "reopened": {"result": "does-not-apply", "note": "Removal-side attempt; the author files a finding, not a removal"}
+  },
+  "verdict": "agree",
+  "objections": [],
+  "checks": [
+    {"id": "signer-now", "call": "0x0a1d96085e2c6e2dc3e5ed89ac26707adf41644c", "fn": "signer()(address)", "is": "0x4fa474d40a74ee8ef61cad31720f7093e7ed7046", "says": "the stored signer the quote signature must recover to, at block 26438999"},
+    {"id": "owner-now", "call": "0x0a1d96085e2c6e2dc3e5ed89ac26707adf41644c", "fn": "owner()(address)", "is": "0x4fa474d40a74ee8ef61cad31720f7093e7ed7046", "says": "the owner that can call setSigner is the same live key"},
+    {"id": "relayer-now", "call": "0x0a1d96085e2c6e2dc3e5ed89ac26707adf41644c", "fn": "relayer()(address)", "is": "0x4fa474d40a74ee8ef61cad31720f7093e7ed7046", "says": "the relayer that submits launches is the same account"},
+    {"id": "not-paused", "call": "0x0a1d96085e2c6e2dc3e5ed89ac26707adf41644c", "fn": "paused()(bool)", "is": false, "says": "launches are not paused at the block"},
+    {"id": "fee-set", "call": "0x0a1d96085e2c6e2dc3e5ed89ac26707adf41644c", "fn": "launchFee()(uint256)", "is": 5000000000000000, "says": "the launch fee is 5e15 wei, so creators really pay a fee"},
+    {"id": "balance-zero", "call": "0xcA11bde05977b3631167028862bE2a173976CA11", "fn": "getEthBalance(address)(uint256)", "args": ["0x0a1d96085e2c6e2dc3e5ed89ac26707adf41644c"], "is": 0, "says": "the factory holds no ETH at the block"},
+    {"id": "key-code", "code": "0x4fa474d40a74ee8ef61cad31720f7093e7ed7046", "is": "empty", "says": "the signer key's account holds no code at the block"},
+    {"id": "key-live", "nonce": "0x4fa474d40a74ee8ef61cad31720f7093e7ed7046", "is": 40, "says": "the signer key's account is an active sender"},
+    {"id": "real-launch", "tx": "0x1281242bc7a233393750501a5f3442cfe5393553cc41dead0fd6a7ed6a9f885d", "to": "0x0a1d96085e2c6e2dc3e5ed89ac26707adf41644c", "ok": true, "says": "a real launch succeeded through this factory at block 26252131"},
+    {"id": "ecdsa-site", "source": "0x0a1d96085e2c6e2dc3e5ed89ac26707adf41644c", "file": "src/NvestFactory.sol", "line": 512, "has": "if (ECDSA.recover(quoteDigest(lh, startTick), signerSig) != signer) revert BadSignature();", "says": "the launch requires the quote signature to recover, with the precompile, to the stored signer"},
+    {"id": "creator-sig-1271", "source": "0x0a1d96085e2c6e2dc3e5ed89ac26707adf41644c", "file": "src/NvestFactory.sol", "line": 511, "has": "SignatureChecker.isValidSignatureNow(creator, creatorDigest(lh), creatorSig)", "says": "only the creator's signature is checked through the creator's own account, not the signer's"},
+    {"id": "rotate-site", "source": "0x0a1d96085e2c6e2dc3e5ed89ac26707adf41644c", "file": "src/NvestFactory.sol", "line": 277, "has": "function setSigner(address s) external onlyOwner", "says": "the owner replaces the stored signer key"},
+    {"id": "fee-taken", "source": "0x0a1d96085e2c6e2dc3e5ed89ac26707adf41644c", "file": "src/NvestFactory.sol", "lines": [396, 399], "has": "if (msg.value != launchFee) revert DepositWrong();", "says": "every deposit pays exactly the launch fee into escrow"},
+    {"id": "escrow-site", "source": "0x0a1d96085e2c6e2dc3e5ed89ac26707adf41644c", "file": "src/NvestFactory.sol", "lines": [442, 450], "has": "if (msg.sender != e.creator) revert NotCreator();", "says": "only the creator reclaims an escrow, so the money held is users'"}
+  ]
+}

@@ -1,0 +1,98 @@
+[
+ {
+  "id": "ecdsa",
+  "says": "the launch requires the quote signature to recover to the stored signer",
+  "status": "ok",
+  "found": "src/NvestFactory.sol lines 512-512: if (ECDSA.recover(quoteDigest(lh, startTick), signerSig) != signer) revert BadSignature();"
+ },
+ {
+  "id": "creator-sig",
+  "says": "the creator's signature is checked by asking the creator's own account",
+  "status": "ok",
+  "found": "src/NvestFactory.sol lines 511-511: if (!SignatureChecker.isValidSignatureNow(creator, creatorDigest(lh), creatorSig)) revert BadSignature();"
+ },
+ {
+  "id": "erc1271",
+  "says": "an account with code is asked through ERC-1271, so a creator account with real code keeps working",
+  "status": "ok",
+  "found": "lib/openzeppelin-contracts/contracts/utils/cryptography/SignatureChecker.sol lines 22-28: function isValidSignatureNow(address signer, bytes32 hash, bytes memory signature) internal view returns (bool) { if (si"
+ },
+ {
+  "id": "builtin",
+  "says": "the recovery is the ecrecover builtin, which forwards all gas",
+  "status": "ok",
+  "found": "lib/openzeppelin-contracts/contracts/utils/cryptography/ECDSA.sol lines 140-145: // If the signature is valid (and not malleable), return the signer address address signer = ecrecover(hash, v, r, s); i"
+ },
+ {
+  "id": "rotate",
+  "says": "the owner replaces the stored signer key",
+  "status": "ok",
+  "found": "src/NvestFactory.sol lines 277-277: function setSigner(address s) external onlyOwner {"
+ },
+ {
+  "id": "relayer-only",
+  "says": "only the stored relayer account can submit a launch",
+  "status": "ok",
+  "found": "src/NvestFactory.sol lines 456-460: function launch(LaunchParams calldata p, bytes calldata creatorSig, int24 startTick, bytes calldata signerSig) external "
+ },
+ {
+  "id": "deposit",
+  "says": "a creator pays the native launch fee in when depositing for a launch",
+  "status": "ok",
+  "found": "src/NvestFactory.sol lines 396-399: function deposit(bytes32 lh, uint64 deadline, bytes32 pairId, uint256 devBuy) external payable nonReentrant { if (paused"
+ },
+ {
+  "id": "escrow-refund",
+  "says": "only the creator reclaims an escrow, and the deposit returns to the creator after the signed deadline",
+  "status": "ok",
+  "found": "src/NvestFactory.sol lines 442-450: function reclaim(bytes32 lh) external nonReentrant { Escrow storage e = escrows[lh]; if (e.state != State.Processing) re"
+ },
+ {
+  "id": "signer-now",
+  "says": "the stored signer key that the quote signature must recover to",
+  "status": "ok",
+  "found": "0x4fa474d40a74ee8ef61cad31720f7093e7ed7046"
+ },
+ {
+  "id": "owner-now",
+  "says": "the owner that can call setSigner is a live key",
+  "status": "ok",
+  "found": "0x4fa474d40a74ee8ef61cad31720f7093e7ed7046"
+ },
+ {
+  "id": "relayer-now",
+  "says": "the relayer that submits launches is the same account today",
+  "status": "ok",
+  "found": "0x4fa474d40a74ee8ef61cad31720f7093e7ed7046"
+ },
+ {
+  "id": "not-paused",
+  "says": "launches are not paused at the block",
+  "status": "ok",
+  "found": "False"
+ },
+ {
+  "id": "launched",
+  "says": "three tokens have launched through this factory",
+  "status": "ok",
+  "found": "3"
+ },
+ {
+  "id": "key-code",
+  "says": "the signer key's account holds no code at the block",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "key-live",
+  "says": "the signer key's account is an active sender",
+  "status": "ok",
+  "found": "40"
+ },
+ {
+  "id": "real-launch",
+  "says": "a real launch succeeded through this factory",
+  "status": "ok",
+  "found": "block 26,252,131, to 0x0a1d96085e2c6e2dc3e5ed89ac26707adf41644c, succeeded"
+ }
+]

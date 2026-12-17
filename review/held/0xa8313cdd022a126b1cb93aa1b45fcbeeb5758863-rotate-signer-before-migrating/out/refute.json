@@ -1,0 +1,413 @@
+{
+ "cold_read": {
+  "what_is_wrong": "One stored authority key (slot 2) gates all subject changes; if its account takes real code, its signed claims stop verifying under the change.",
+  "how_bad": "A migration notice, INFORMATIONAL: only the signed-claim path dies, the authority's direct calls keep working, and the key is replaceable by a live two-step rotation.",
+  "whose_money": "Nobody's funds: the address holds nothing ($0); what is at stake is the liveness of the subject-change function, not money.",
+  "what_can_the_team_do": "Rotate the stored authority first: the current authority stages a new address and that address calls acceptAuthority; one is already staged."
+ },
+ "parts": [
+  {
+   "part": "what-1",
+   "holds": true,
+   "why": "The direct gate refuses others with 'Called by non-authority' and passes for the stored authority; the real 2026-11-17 claim made this contract emit its add event naming that authority.",
+   "checks": [
+    "addsub-other-r",
+    "direct-call-r",
+    "event-used-r"
+   ]
+  },
+  {
+   "part": "what-2",
+   "holds": true,
+   "why": "The implementation loads the slot-2 authority into its ECDSA checker with no ERC-1271 fallback, so a real-code account recovers to nothing; the card never claims the direct call dies, and it survives.",
+   "checks": [
+    "sig-tail-r",
+    "ecdsa-const-r",
+    "no-1271-r",
+    "eip-ref"
+   ]
+  },
+  {
+   "part": "what-3",
+   "holds": true,
+   "why": "setAuthority succeeds only from the authority, acceptAuthority only from the staged pending, whose slot-3 entry can complete the rotation at the pinned block; initializeAuthority reverts while set.",
+   "checks": [
+    "setter-auth-r",
+    "setter-other-r",
+    "accept-pending-r",
+    "accept-other-r",
+    "slot-pending-r",
+    "init-auth-r"
+   ]
+  },
+  {
+   "part": "evidence-1",
+   "holds": true,
+   "why": "The implementation's runtime code loads the masked slot-2 authority and hands it to the checker, carries the ECDSA half-order constant, and replacing slot 2 changes the real claim's outcome.",
+   "checks": [
+    "sig-tail-r",
+    "ecdsa-const-r",
+    "claim-override-r"
+   ]
+  },
+  {
+   "part": "evidence-2",
+   "holds": true,
+   "why": "The transaction succeeded in block 26,433,853 to the router, and this address's log of the add event names the stored authority in its data.",
+   "checks": [
+    "tx-used-r",
+    "event-used-r"
+   ]
+  },
+  {
+   "part": "title",
+   "holds": true,
+   "why": "The loss is scoped to signed subject changes when the account moves to real code, which is exactly what the reruns show; direct calls are covered by what-1 as surviving.",
+   "checks": [
+    "claim-tampered-r",
+    "sig-tail-r"
+   ]
+  },
+  {
+   "part": "justification",
+   "holds": true,
+   "why": "The reruns show the signature is load-bearing against the stored slot-2 authority and the two-step rotation works, so only a replace-first notice is due, not a rated loss.",
+   "checks": [
+    "claim-override-r",
+    "setter-auth-r",
+    "accept-pending-r"
+   ]
+  },
+  {
+   "part": "severity",
+   "holds": true,
+   "why": "A key holder moving its own account to code is a migration notice, INFORMATIONAL whatever it would lock; nothing is locked here and the authority's direct path survives.",
+   "checks": []
+  },
+  {
+   "part": "pattern",
+   "holds": true,
+   "why": "One stored, function-replaceable signing key whose holder must rotate before migrating is the pattern's own definition; the key holder is an operator, not a user named in the call.",
+   "checks": []
+  },
+  {
+   "part": "action",
+   "holds": true,
+   "why": "The reruns show exactly this two-step at the pinned block: the authority stages a new pending and that address accepts, each step exclusive to its party, and one pending is staged.",
+   "checks": [
+    "setter-auth-r",
+    "accept-pending-r",
+    "accept-other-r"
+   ]
+  }
+ ],
+ "attempts": {
+  "erc1271": {
+   "result": "does-not-apply",
+   "note": "No other signature path exists: the implementation has no ERC-1271 selector, no OZ 5.6 shifted check and no legacy selector; its only checker compares the recovered address to the stored authority.",
+   "checks": [
+    "no-1271-r",
+    "no-1271-oz-r"
+   ]
+  },
+  "unused-implementation": {
+   "result": "does-not-apply",
+   "note": "The address is used on its own: it holds its own slots 2 and 3 and emitted its add event inside the real 2026-11-17 router call; the dossier lists no copies or proxies for it.",
+   "checks": [
+    "event-used-r",
+    "slot-auth-r"
+   ]
+  },
+  "key-state": {
+   "result": "tried-holds",
+   "note": "The key is set and keyless: authority() and slot 2 both read 0x63739dc4 with empty code and nonce 0, and replacing slot 2 changes the real claim's outcome, so it is the value the code checks.",
+   "checks": [
+    "auth-r",
+    "slot-auth-r",
+    "key-code-r",
+    "key-nonce-r",
+    "claim-override-r"
+   ]
+  },
+  "setter": {
+   "result": "tried-holds",
+   "note": "The named setters do what the card says at the pinned block: setAuthority from the authority only, acceptAuthority from the staged pending only, initializeAuthority reverted while an authority is set.",
+   "checks": [
+    "setter-auth-r",
+    "setter-other-r",
+    "accept-pending-r",
+    "accept-other-r",
+    "init-auth-r"
+   ]
+  },
+  "path-closed": {
+   "result": "does-not-apply",
+   "note": "The signed path is open: the real claim succeeded on 2026-11-17, and my rerun of the identical claim at the pinned block still passes every signature check, reverting only with 'address is already in approverArray'.",
+   "checks": [
+    "tx-used-r",
+    "claim-now-r"
+   ]
+  },
+  "direct-path": {
+   "result": "tried-holds",
+   "note": "The direct path exists as the card says: the authority's own subject change succeeds while the same call from another address reverts 'Called by non-authority'.",
+   "checks": [
+    "direct-call-r",
+    "addsub-other-r"
+   ]
+  },
+  "rechecked-later": {
+   "result": "does-not-apply",
+   "note": "The claim is checked inside the same call, not held by another party for later: one flipped signature byte reverts the identical pre-mine call on the spot.",
+   "checks": [
+    "claim-tampered-r"
+   ]
+  },
+  "taken-back": {
+   "result": "does-not-apply",
+   "note": "This row is a replace-key-before-migrating notice, not a rated signature finding; no party holds a signature the contract checks later, so there is nothing for a signer to take back.",
+   "checks": []
+  },
+  "wrong-code": {
+   "result": "tried-holds",
+   "note": "The card reads the code that runs: the 116-byte forwarder at this address embeds exactly 0x4ef190de and the checker probes hit that implementation's runtime code.",
+   "checks": [
+    "code-here-r",
+    "target-r",
+    "sig-tail-r"
+   ]
+  },
+  "value-whose": {
+   "result": "tried-holds",
+   "note": "The card claims $0 and no whose; my balance read confirms 0 ETH through Multicall3 at the pinned block, so there is nothing to misattribute.",
+   "checks": [
+    "eth-zero-r"
+   ]
+  },
+  "children": {
+   "result": "does-not-apply",
+   "note": "The trust logic is not in a child: it is the fixed implementation this address delegates to, and its checker reads this address's own slot 2, as the state-diff rerun shows.",
+   "checks": [
+    "target-r",
+    "claim-override-r"
+   ]
+  },
+  "gas": {
+   "result": "does-not-apply",
+   "note": "Not a gas finding: no gas amount is fixed in this contract's code and the row claims nothing about the recovery price, only about a migrated signer's signature.",
+   "checks": []
+  },
+  "breaks-by-itself": {
+   "result": "does-not-apply",
+   "note": "With nobody migrating nothing fails: the authority account is keyless so ecrecover keeps answering, and the real claim still passes every signature check at the pinned block.",
+   "checks": [
+    "key-code-r",
+    "claim-now-r"
+   ]
+  }
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {
+   "id": "code-here-r",
+   "code": "0xa8313cdd022a126b1cb93aa1b45fcbeeb5758863",
+   "is": "contract",
+   "bytes": 116,
+   "says": "this address runs the family's 116-byte forwarder code itself"
+  },
+  {
+   "id": "target-r",
+   "bytecode": "0xa8313cdd022a126b1cb93aa1b45fcbeeb5758863",
+   "has": "4ef190de1c6b0e9eee97faaed0a49de197c484bc",
+   "says": "its forwarder code delegates every call to the fixed implementation at 0x4ef190de"
+  },
+  {
+   "id": "auth-r",
+   "call": "0xa8313cdd022a126b1cb93aa1b45fcbeeb5758863",
+   "fn": "authority()(address)",
+   "is": "0x63739dc41ea51fbc36f909203341d222b44db636",
+   "says": "the stored authority that gates subject changes is 0x63739dc4"
+  },
+  {
+   "id": "slot-auth-r",
+   "storage": "0xa8313cdd022a126b1cb93aa1b45fcbeeb5758863",
+   "slot": "0x02",
+   "is": "0x00000000000000000000000063739dc41ea51fbc36f909203341d222b44db636",
+   "says": "the authority sits in storage slot 2 of this address's own state"
+  },
+  {
+   "id": "slot-pending-r",
+   "storage": "0xa8313cdd022a126b1cb93aa1b45fcbeeb5758863",
+   "slot": "0x03",
+   "is": "0x00000000000000000000000016586b7ab63f353cfa18bb73ec00eb98d07fc68b",
+   "says": "a pending authority, 0x16586b7a, is staged in slot 3"
+  },
+  {
+   "id": "key-code-r",
+   "code": "0x63739dc41ea51fbc36f909203341d222b44db636",
+   "is": "empty",
+   "says": "the authority account has no code at the pinned block"
+  },
+  {
+   "id": "key-nonce-r",
+   "nonce": "0x63739dc41ea51fbc36f909203341d222b44db636",
+   "is": 0,
+   "says": "the authority key has never sent a transaction, so it is presumed live"
+  },
+  {
+   "id": "sig-tail-r",
+   "bytecode": "0x4ef190de1c6b0e9eee97faaed0a49de197c484bc",
+   "has": "6002546001600160a01b03169150610c48905056",
+   "says": "the implementation loads the masked slot-2 authority and hands it to its shared checker routine"
+  },
+  {
+   "id": "ecdsa-const-r",
+   "bytecode": "0x4ef190de1c6b0e9eee97faaed0a49de197c484bc",
+   "has": "7fffffffffffffffffffffffffffffff5d576e7357a4501ddfe92f46681b20a0",
+   "says": "the secp256k1 half-order constant shows an ECDSA recover runs in this code"
+  },
+  {
+   "id": "no-1271-r",
+   "bytecode": "0x4ef190de1c6b0e9eee97faaed0a49de197c484bc",
+   "has": "1626ba7e",
+   "absent": true,
+   "says": "no ERC-1271 isValidSignature(bytes32,bytes) selector in the implementation"
+  },
+  {
+   "id": "no-1271-oz-r",
+   "bytecode": "0x4ef190de1c6b0e9eee97faaed0a49de197c484bc",
+   "has": "630b135d3f60e10b",
+   "absent": true,
+   "says": "no OpenZeppelin 5.6 shifted ERC-1271 check (PUSH4 0x0b135d3f, PUSH1 0xe1, SHL) in the implementation"
+  },
+  {
+   "id": "addsub-other-r",
+   "call": "0xa8313cdd022a126b1cb93aa1b45fcbeeb5758863",
+   "data": "0xd3455fbb0000000000000000000000000000000000000000000000000000000000000001",
+   "from": "0x00000000000000000000000000000000c0ffee01",
+   "reverts_with": "Called by non-authority",
+   "says": "a direct subject change from any other caller is refused"
+  },
+  {
+   "id": "direct-call-r",
+   "call": "0xa8313cdd022a126b1cb93aa1b45fcbeeb5758863",
+   "data": "0xd3455fbb00000000000000000000000000000000000000000000000000000000000000aa",
+   "from": "0x63739dc41ea51fbc36f909203341d222b44db636",
+   "is": "0x",
+   "says": "the authority's own direct subject change succeeds, so the direct path survives migration"
+  },
+  {
+   "id": "setter-auth-r",
+   "call": "0xa8313cdd022a126b1cb93aa1b45fcbeeb5758863",
+   "data": "0xe7796f3300000000000000000000000016586b7ab63f353cfa18bb73ec00eb98d07fc68b0000000000000000000000000000000000000000000000000000000000000000",
+   "from": "0x63739dc41ea51fbc36f909203341d222b44db636",
+   "is": "0x",
+   "says": "the authority can stage a pending authority by a direct call at the pinned block"
+  },
+  {
+   "id": "setter-other-r",
+   "call": "0xa8313cdd022a126b1cb93aa1b45fcbeeb5758863",
+   "data": "0xe7796f3300000000000000000000000016586b7ab63f353cfa18bb73ec00eb98d07fc68b0000000000000000000000000000000000000000000000000000000000000000",
+   "reverts_with": "Called by non-authority",
+   "says": "no other caller can name a pending authority"
+  },
+  {
+   "id": "accept-pending-r",
+   "call": "0xa8313cdd022a126b1cb93aa1b45fcbeeb5758863",
+   "data": "0x1580798f",
+   "from": "0x16586b7ab63f353cfa18bb73ec00eb98d07fc68b",
+   "is": "0x",
+   "says": "the staged pending authority can complete the rotation by calling acceptAuthority at the pinned block"
+  },
+  {
+   "id": "accept-other-r",
+   "call": "0xa8313cdd022a126b1cb93aa1b45fcbeeb5758863",
+   "data": "0x1580798f",
+   "reverts_with": "Invalid sender to accept authority",
+   "says": "no other caller can complete the rotation"
+  },
+  {
+   "id": "init-auth-r",
+   "call": "0xa8313cdd022a126b1cb93aa1b45fcbeeb5758863",
+   "data": "0x19ab453c00000000000000000000000016586b7ab63f353cfa18bb73ec00eb98d07fc68b",
+   "reverts": true,
+   "says": "the only other authority writer, initializeAuthority, reverts while an authority is set"
+  },
+  {
+   "id": "claim-real-r",
+   "call": "0xe780ea0f8ff99d4d3c86f0e2b392de67f45106c2",
+   "data": "0x4f338a20000000000000000000000000e7fe18a7f2d999526513e4a6bc2a109cd652fce800000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000060000000000000000000000000000000000000000000000000000000000000009963739dc41ea51fbc36f909203341d222b44db636000000000000000000000079000000006afebffd000000000000000285a0cb7d96eee62864afdea44cd782dc29b2372f0000000000000000000000000000000000000000cf8a379dbbb6bf3907ca5cc59036d68247f5ee7a2595f21412494b84ce6f75e04e6e11e4dbb14ca37da22bf01d866976f8351579013db4b76b15e012a29abebf0100000000000000",
+   "from": "0x764a08952b03246cd43ee181c5f84b52bd3fe7e1",
+   "at": 26433852,
+   "is": "0x",
+   "says": "the real signed claim of 2026-11-17 succeeds one block before it was mined"
+  },
+  {
+   "id": "claim-tampered-r",
+   "call": "0xe780ea0f8ff99d4d3c86f0e2b392de67f45106c2",
+   "data": "0x4f338a20000000000000000000000000e7fe18a7f2d999526513e4a6bc2a109cd652fce800000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000060000000000000000000000000000000000000000000000000000000000000009963739dc41ea51fbc36f909203341d222b44db636000000000000000000000079000000006afebffd000000000000000285a0cb7d96eee62864afdea44cd782dc29b2372f0000000000000000000000000000000000000000cf8a379dbbb6bf3907ca5cc59036d68247f5ee7a2595f21412494b84ce6f75e04e6e11e4dbb14ca37da22bf01d866970f8351579013db4b76b15e012a29abebf0100000000000000",
+   "from": "0x764a08952b03246cd43ee181c5f84b52bd3fe7e1",
+   "at": 26433852,
+   "reverts_with": "SigningAuthority claims are disabled",
+   "says": "the same call with one signature byte changed is refused inside the call"
+  },
+  {
+   "id": "claim-override-r",
+   "call": "0xe780ea0f8ff99d4d3c86f0e2b392de67f45106c2",
+   "data": "0x4f338a20000000000000000000000000e7fe18a7f2d999526513e4a6bc2a109cd652fce800000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000060000000000000000000000000000000000000000000000000000000000000009963739dc41ea51fbc36f909203341d222b44db636000000000000000000000079000000006afebffd000000000000000285a0cb7d96eee62864afdea44cd782dc29b2372f0000000000000000000000000000000000000000cf8a379dbbb6bf3907ca5cc59036d68247f5ee7a2595f21412494b84ce6f75e04e6e11e4dbb14ca37da22bf01d866976f8351579013db4b76b15e012a29abebf0100000000000000",
+   "from": "0x764a08952b03246cd43ee181c5f84b52bd3fe7e1",
+   "at": 26433852,
+   "override": {
+    "0xa8313cdd022a126b1cb93aa1b45fcbeeb5758863": {
+     "stateDiff": {
+      "0x0000000000000000000000000000000000000000000000000000000000000002": "0x0000000000000000000000000000000000000000000000000000000000000001"
+     }
+    }
+   },
+   "reverts_with": "No issuer confirmation for modifyApproverArray",
+   "says": "with the stored authority replaced in slot 2, the same real claim is refused, so slot 2 is the trust anchor"
+  },
+  {
+   "id": "claim-now-r",
+   "call": "0xe780ea0f8ff99d4d3c86f0e2b392de67f45106c2",
+   "data": "0x4f338a20000000000000000000000000e7fe18a7f2d999526513e4a6bc2a109cd652fce800000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000060000000000000000000000000000000000000000000000000000000000000009963739dc41ea51fbc36f909203341d222b44db636000000000000000000000079000000006afebffd000000000000000285a0cb7d96eee62864afdea44cd782dc29b2372f0000000000000000000000000000000000000000cf8a379dbbb6bf3907ca5cc59036d68247f5ee7a2595f21412494b84ce6f75e04e6e11e4dbb14ca37da22bf01d866976f8351579013db4b76b15e012a29abebf0100000000000000",
+   "from": "0x764a08952b03246cd43ee181c5f84b52bd3fe7e1",
+   "at": 26438999,
+   "reverts_with": "address is already in approverArray",
+   "says": "at the pinned block the same claim still passes every signature check and only hits the already-added guard"
+  },
+  {
+   "id": "tx-used-r",
+   "tx": "0x2cc159025f4f3171636e19cf09c1bb45026e931fada22a164bc265803c0b3762",
+   "to": "0xe780ea0f8ff99d4d3c86f0e2b392de67f45106c2",
+   "ok": true,
+   "says": "the real claim call of 2026-11-17 succeeded, sent to the system's router"
+  },
+  {
+   "id": "event-used-r",
+   "logs": "0xa8313cdd022a126b1cb93aa1b45fcbeeb5758863",
+   "topic": "0x2af71f10069c28afc67c3752e87e0e4616a97948d33c8f404a856c0c334b3e01",
+   "from": 26433853,
+   "to": 26433853,
+   "count": 1,
+   "has": "63739dc41ea51fbc36f909203341d222b44db636",
+   "says": "in that call this contract emitted its add event, which names the stored authority"
+  },
+  {
+   "id": "eth-zero-r",
+   "call": "0xcA11bde05977b3631167028862bE2a173976CA11",
+   "fn": "getEthBalance(address)(uint256)",
+   "args": [
+    "0xa8313cdd022a126b1cb93aa1b45fcbeeb5758863"
+   ],
+   "is": 0,
+   "says": "this address holds 0 ETH at the pinned block"
+  },
+  {
+   "id": "eip-ref",
+   "ref": "https://github.com/ethereum/EIPs/blob/8194528a2ee9a4893a398a5871c470ab0ac3b09a/EIPS/eip-8151.md",
+   "says": "the change's written record: ecrecover returns nothing for an account with real code; a 7702 delegation still recovers"
+  }
+ ]
+}

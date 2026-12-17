@@ -1,0 +1,140 @@
+[
+ {
+  "id": "claim-code",
+  "says": "this address holds its own 13,444-byte contract",
+  "status": "ok",
+  "found": "contract, 13,444 bytes"
+ },
+ {
+  "id": "claim-tx",
+  "says": "the real claim call hit this address and succeeded",
+  "status": "ok",
+  "found": "block 26,433,489, to 0xea57493a08100a749dc97bb49aedf01265a02e14, succeeded"
+ },
+ {
+  "id": "ecdsa-path",
+  "says": "the OpenZeppelin 'ECDSA: invalid signature length' revert string is in the runtime code",
+  "status": "ok",
+  "found": "present in 13,444 bytes"
+ },
+ {
+  "id": "flag-require-err",
+  "says": "the custom-error selector of the claim's enabled-flag require is in the runtime code",
+  "status": "ok",
+  "found": "present in 13,444 bytes"
+ },
+ {
+  "id": "flag-on",
+  "says": "the signer the real claim recovered is enabled",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000001"
+ },
+ {
+  "id": "flag-off",
+  "says": "an arbitrary address is not enabled",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "signer-flag-slot",
+  "says": "the enabled flag is plain storage at keccak(signer, 8), a stored list",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000001"
+ },
+ {
+  "id": "setter-owner",
+  "says": "the owner can call the stored list's write function",
+  "status": "ok",
+  "found": "0x"
+ },
+ {
+  "id": "setter-gated",
+  "says": "only the owner can call the stored list's write function",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted: Ownable: caller is not the owner', 'data': '0x08c379a00000000000000000000000000000000000000000000000000000)"
+ },
+ {
+  "id": "owner-live",
+  "says": "the contract's owner at the block",
+  "status": "ok",
+  "found": "0x2bde30a81c7706325fac20a1028fb9c4f5648eb6"
+ },
+ {
+  "id": "owner-nonce",
+  "says": "the owner has sent transactions and can act",
+  "status": "ok",
+  "found": "84"
+ },
+ {
+  "id": "signer-eoa",
+  "says": "the signer's account holds no code today",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "replay-today",
+  "says": "the real claim succeeds as sent today",
+  "status": "ok",
+  "found": "today: succeeded"
+ },
+ {
+  "id": "replay-signer-code",
+  "says": "with real code at the signer's account, the claim reverts under the change",
+  "status": "ok",
+  "found": "eip8151_signer_code: failed"
+ },
+ {
+  "id": "replay-gas",
+  "says": "as sent, the claim fails under the change on the sender's own gas limit - the separately settled PQ-18 row's hazard",
+  "status": "ok",
+  "found": "eip8151: failed"
+ },
+ {
+  "id": "no-1271",
+  "says": "the ERC-1271 selector is not in the code",
+  "status": "ok",
+  "found": "absent in 13,444 bytes"
+ },
+ {
+  "id": "no-1271-oz56",
+  "says": "the OpenZeppelin 5.6 push-shape constant for that selector is not in the code either",
+  "status": "ok",
+  "found": "absent in 13,444 bytes"
+ },
+ {
+  "id": "eth-balance",
+  "says": "the address holds no ETH",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "token-balance",
+  "says": "the address holds none of the claim token",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "claim-paid",
+  "says": "the claim's block holds a transfer from the treasury to the caller",
+  "status": "ok",
+  "found": "1 logs in blocks 26,433,489 to 26,433,489, the last in block 26,433,489"
+ },
+ {
+  "id": "claim-amount",
+  "says": "that transfer is the 600,000-token claim",
+  "status": "ok",
+  "found": "1 logs in blocks 26,433,489 to 26,433,489, the last in block 26,433,489"
+ },
+ {
+  "id": "token-decimals",
+  "says": "the claim token has 18 decimals",
+  "status": "ok",
+  "found": "18"
+ },
+ {
+  "id": "allowance",
+  "says": "the treasury's approved allowance to this contract at the block",
+  "status": "ok",
+  "found": "143615000000000000000000000"
+ }
+]

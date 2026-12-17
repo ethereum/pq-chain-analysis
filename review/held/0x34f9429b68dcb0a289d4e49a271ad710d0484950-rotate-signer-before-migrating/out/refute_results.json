@@ -1,0 +1,38 @@
+[
+ {
+  "id": "replay-nosig",
+  "says": "checkTransaction called with the real 2026-08-28 swap calldata and an empty signatures field returns empty: no signature is required",
+  "status": "ok",
+  "found": "0x"
+ },
+ {
+  "id": "replay-flip",
+  "says": "the same call with the last signature's recovery parity flipped, which recovers a different address, also returns empty: no particular signer is required",
+  "status": "ok",
+  "found": "0x"
+ },
+ {
+  "id": "slot-safe-zero",
+  "says": "the only Safe seen using this guard has a zero guard slot at the pinned block: the guard is not installed there",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "tx-removal",
+  "says": "the guard's removal day transaction is a call to the Safe that succeeded at block 25,856,397, the guard's last traced use",
+  "status": "ok",
+  "found": "block 25,856,397, to 0x6411c17b7b0a66f8e5bad7e2fec522a63022f51f, succeeded"
+ },
+ {
+  "id": "ov-zero-slot",
+  "says": "with the maker slot overridden to zero the replayed check still passes: no branch begins to demand a signature when a configured address reads empty",
+  "status": "ok",
+  "found": "0x"
+ },
+ {
+  "id": "owner-read",
+  "says": "the guard's owner key is a live address that could reinstall the guard, yet no check compares it or any stored address against a recovered signer",
+  "status": "ok",
+  "found": "0x6d7428dca44087177da93c0df518d07bbd9b1222"
+ }
+]

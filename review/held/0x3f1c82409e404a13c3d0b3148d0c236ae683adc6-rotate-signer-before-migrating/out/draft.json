@@ -1,0 +1,178 @@
+{
+ "verdict": "finding",
+ "pattern": "PQ-17",
+ "issue": "rotate-signer-before-migrating",
+ "severity": "INFORMATIONAL",
+ "impact": "liveness",
+ "evidence_level": "source",
+ "title": "Solarr Square mints stop if the owner address comes to hold real code",
+ "justification": {
+  "text": "Nothing breaks unless the owner address takes real code, and the holder can move the key first by a direct call.",
+  "checks": [
+   "verify",
+   "rotate"
+  ]
+ },
+ "whose": null,
+ "action": {
+  "text": "Keep ownership on accounts with no code or a delegation, so the owner's signature still recovers under the change.",
+  "checks": [
+   "rotate",
+   "signer-delegation"
+  ]
+ },
+ "what": [
+  {
+   "text": "Minting a Solarr Square token needs the stored owner's signature to verify.",
+   "checks": [
+    "verify",
+    "mint",
+    "name"
+   ]
+  },
+  {
+   "text": "No token has been minted.",
+   "checks": [
+    "supply",
+    "init",
+    "counter"
+   ]
+  },
+  {
+   "text": "The owner account already holds an EIP-7702 delegation, which the change still recovers.",
+   "checks": [
+    "signer-delegation",
+    "owner-val",
+    "signer-nonce"
+   ]
+  },
+  {
+   "text": "If the owner address ever holds real code, minting stops until ownership moves to an ordinary account.",
+   "checks": [
+    "verify",
+    "rotate"
+   ]
+  }
+ ],
+ "evidence": [
+  {
+   "text": "The [mint entry](https://etherscan.io/address/0x3f1c82409e404a13c3d0b3148d0c236ae683adc6#code) recovers the signature with ECDSA and requires it to equal the stored owner address.",
+   "checks": [
+    "verify"
+   ]
+  },
+  {
+   "text": "The [owner key](https://etherscan.io/address/0x3f1c82409e404a13c3d0b3148d0c236ae683adc6#code) is handed on by a direct call, and the owner account carries only an EIP-7702 delegation.",
+   "checks": [
+    "rotate",
+    "signer-delegation"
+   ]
+  }
+ ],
+ "facts": {},
+ "mechanism": "createCollectible (lines 830-838) calls verifySign, mints the token to the caller and sets its URI; the token counter starts at 1 in the constructor (line 793) and rises with each mint. verifySign (lines 816-819) hashes this contract's address with the requested token URI, adds the Ethereum signed-message prefix and recovers a signer with ecrecover; line 818 demands the recovered address equal the stored owner. The owner is set to the deployer in the constructor (line 794) and only transferOwnership (line 809, onlyOwner) changes it, a direct call needing no signature. Minting is also gated by a whitelist contract (storage slot 12, 0x044febda75f2a87c735bfdbe22eef5ea14a49711) whose isAccountWhitelisted must accept the caller; nothing in this contract can change it. State at block 26,438,999: the owner is 0x044e4f41b7388d1cd10befa890563366e12c33c8, an ordinary account with nonce 97 whose code is the 23-byte EIP-7702 designator 0xef0100 pointing at 0x8332a5c2f00ab7e20c53210be2192aea7bdc77f0; the whitelist contract has code and accepts the owner address as a caller; totalSupply is 0 and tokenCounter is 1, so no mint has ever succeeded. Under the change, ecrecover returns the address only for empty code or a delegation designator, so the current owner still recovers and minting keeps working; an owner address holding real code would never recover, and minting stops until transferOwnership sets an ordinary owner, which the owner account can still call directly.",
+ "ruled_out": [
+  "an ERC-1271 path for a signer with code: verifySign has none; the only recovery is the ecrecover at line 818, compared with the stored owner.",
+  "a direct mint without a signature: the only mint path is createCollectible, whose internal _mint is reached only from it, so the signature cannot be skipped.",
+  "a fixed gas amount at the precompile: the scan of this code found one recovery call with no constant gas given and no swept calls, and the source passes no gas to the recovery.",
+  "a signature another party holds and this contract checks later: the signature is checked in the same call that mints, and nothing of the contract's is released on it afterwards.",
+  "the path closed for good: it is open, since the whitelist contract has code and accepts the owner address as a caller, and the owner account is live (nonce 97).",
+  "an empty signer slot or a keyholder already under real code: the owner is read at the block and its code is exactly the 23-byte delegation designator, the form the change still recovers.",
+  "another copy's state: the row stands for four addresses with this code, and the header facts and state reads here are this address's own."
+ ],
+ "questions": [],
+ "checks": [
+  {
+   "id": "verify",
+   "source": "0x3f1c82409e404a13c3d0b3148d0c236ae683adc6",
+   "file": "contracts/SolaNFT721.sol",
+   "line": 818,
+   "has": "require(owner == ecrecover(",
+   "says": "each mint signature is recovered with ECDSA and must equal the stored owner address"
+  },
+  {
+   "id": "mint",
+   "source": "0x3f1c82409e404a13c3d0b3148d0c236ae683adc6",
+   "file": "contracts/SolaNFT721.sol",
+   "lines": [
+    830,
+    838
+   ],
+   "has": "function createCollectible(",
+   "says": "the mint entry verifies the signed payload and mints the new token to the caller"
+  },
+  {
+   "id": "rotate",
+   "source": "0x3f1c82409e404a13c3d0b3148d0c236ae683adc6",
+   "file": "contracts/SolaNFT721.sol",
+   "line": 809,
+   "has": "function transferOwnership(address newOwner) external onlyOwner",
+   "says": "the owner can hand the stored key to a new address by a direct call, with no signature needed"
+  },
+  {
+   "id": "init",
+   "source": "0x3f1c82409e404a13c3d0b3148d0c236ae683adc6",
+   "file": "contracts/SolaNFT721.sol",
+   "line": 793,
+   "has": "tokenCounter = 1;",
+   "says": "the mint counter starts at 1 in the constructor"
+  },
+  {
+   "id": "name",
+   "call": "0x3f1c82409e404a13c3d0b3148d0c236ae683adc6",
+   "fn": "name()(string)",
+   "is": "Solarr Square",
+   "says": "the collection's name, for readers"
+  },
+  {
+   "id": "owner-val",
+   "call": "0x3f1c82409e404a13c3d0b3148d0c236ae683adc6",
+   "fn": "owner()(address)",
+   "is": "0x044e4f41b7388d1cd10befa890563366e12c33c8",
+   "says": "the stored owner address whose signature the mint requires"
+  },
+  {
+   "id": "supply",
+   "call": "0x3f1c82409e404a13c3d0b3148d0c236ae683adc6",
+   "fn": "totalSupply()(uint256)",
+   "is": 0,
+   "says": "no token exists at the block"
+  },
+  {
+   "id": "counter",
+   "call": "0x3f1c82409e404a13c3d0b3148d0c236ae683adc6",
+   "fn": "tokenCounter()(uint256)",
+   "is": 1,
+   "says": "the mint counter still sits at the constructor's starting value, so no mint ever succeeded"
+  },
+  {
+   "id": "signer-delegation",
+   "code": "0x044e4f41b7388d1cd10befa890563366e12c33c8",
+   "is": "delegation",
+   "target": "0x8332a5c2f00ab7e20c53210be2192aea7bdc77f0",
+   "says": "the owner account carries an EIP-7702 delegation designator, the code form the change still recovers"
+  },
+  {
+   "id": "signer-nonce",
+   "nonce": "0x044e4f41b7388d1cd10befa890563366e12c33c8",
+   "is": 97,
+   "says": "the owner account sends its own transactions, an ordinary account"
+  },
+  {
+   "id": "whitelist-live",
+   "code": "0x044febda75f2a87c735bfdbe22eef5ea14a49711",
+   "is": "contract",
+   "says": "the whitelist contract the mint path asks is live code at the block"
+  },
+  {
+   "id": "owner-whitelisted",
+   "call": "0x044febda75f2a87c735bfdbe22eef5ea14a49711",
+   "fn": "isAccountWhitelisted(address)(bool)",
+   "args": [
+    "0x044e4f41b7388d1cd10befa890563366e12c33c8"
+   ],
+   "is": true,
+   "says": "the whitelist accepts the owner address as a caller, so the mint path is open"
+  }
+ ]
+}

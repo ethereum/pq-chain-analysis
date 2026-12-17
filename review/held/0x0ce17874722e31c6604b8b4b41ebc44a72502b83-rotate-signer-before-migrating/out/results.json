@@ -1,0 +1,74 @@
+[
+ {
+  "id": "recovery",
+  "says": "the private mint recovers the signature with the precompile",
+  "status": "ok",
+  "found": "AngryFrogs.sol lines 210-210: address signatory = ecrecover(digest, v, r, s);"
+ },
+ {
+  "id": "compare-admin",
+  "says": "the recovered address must equal the stored admin or the mint reverts",
+  "status": "ok",
+  "found": "AngryFrogs.sol lines 211-211: require(signatory == admin, \"Invalid signatory\");"
+ },
+ {
+  "id": "signer-set-once",
+  "says": "the constructor sets the mint signer once from its argument",
+  "status": "ok",
+  "found": "AngryFrogs.sol lines 57-65: constructor(address _admin) ERC721S(\"Angry Frogs Famiglia\", \"AFFs\") { MAX_SUPPLY = 10000; CLAIM_COUNT = 1462; GIVEAWAY_C"
+ },
+ {
+  "id": "owner-functions",
+  "says": "the ownership functions change only Ownable's owner, not the mint signer",
+  "status": "ok",
+  "found": "Ownable.sol lines 58-73: function renounceOwnership() public virtual onlyOwner { emit OwnershipTransferred(_owner, address(0)); _owner = address("
+ },
+ {
+  "id": "sale-toggle",
+  "says": "the owner can turn the private sale back on",
+  "status": "ok",
+  "found": "AngryFrogs.sol lines 89-91: function setPrivateSaleStatus(bool status) external onlyOwner { privateSale = status; }"
+ },
+ {
+  "id": "admin-slot",
+  "says": "the stored mint signer is 0x04b9aaca1ad41cb19f6c21aa512cec2765d87698, the address the 2023 private mints recovered",
+  "status": "ok",
+  "found": "0x0000000000000000000004b9aaca1ad41cb19f6c21aa512cec2765d87698000a"
+ },
+ {
+  "id": "signer-eoa",
+  "says": "the signer account holds no code at the block",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "signer-nonce",
+  "says": "the signer has never sent a transaction; it only signs off chain",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "sale-state",
+  "says": "the private sale is closed at the block",
+  "status": "ok",
+  "found": "False"
+ },
+ {
+  "id": "owner-is",
+  "says": "the owner that can reopen the private sale",
+  "status": "ok",
+  "found": "0x1642463fe605a54e2cac23601fda99815622a4be"
+ },
+ {
+  "id": "owner-nonce",
+  "says": "the owner account has sent 221 transactions",
+  "status": "ok",
+  "found": "221"
+ },
+ {
+  "id": "mint-2023",
+  "says": "a real private mint paid 0.069 ETH for one token in April 2023",
+  "status": "ok",
+  "found": "block 14,639,389, to 0x0ce17874722e31c6604b8b4b41ebc44a72502b83, succeeded"
+ }
+]

@@ -25,7 +25,7 @@
  },
  {
   "id": "impl-ds-zero",
-  "says": "DOMAIN_SEPARATOR is 0 at this address, so DOMAIN_SEPARATOR reads 0 at this address",
+  "says": "DOMAIN_SEPARATOR is 0 at this address, so initialize has not run here",
   "status": "ok",
   "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
  },
@@ -49,7 +49,7 @@
  },
  {
   "id": "init-guard",
-  "says": "initialize is written to be called through the proxy",
+  "says": "the only guard on initialize is the revision check: no owner gate, so any caller may still send initialize on the implementation",
   "status": "ok",
   "found": "@aave/aave-stake-v2/contracts/utils/VersionedInitializable.sol lines 27-29: modifier initializer() { uint256 revision = getRevision(); require(revision > lastInitializedRevision, 'Contract instanc"
  },
@@ -61,7 +61,7 @@
  },
  {
   "id": "ds-only-init",
-  "says": "DOMAIN_SEPARATOR reads 0 at this address",
+  "says": "initialize is the only place DOMAIN_SEPARATOR is assigned, so a zero DOMAIN_SEPARATOR proves it never ran here",
   "status": "ok",
   "found": "contracts/stakedToken/virtual-aave/VirtualAAVEStakedToken.sol lines 105-113: assembly { chainId := chainid() } DOMAIN_SEPARATOR = keccak256( abi.encode(EIP712_DOMAIN, keccak256(bytes(super.name()))"
  }

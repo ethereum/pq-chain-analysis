@@ -1,0 +1,195 @@
+{
+ "parts": [
+  {
+   "part": "disproof",
+   "holds": true,
+   "why": "Re-ran at block 26,438,999 every read the disproof rests on: this address holds the family's 4,507-byte MixinSafeGuard code; the one Safe the study saw transact through this code family (0xa82bcc5b1942c3bf74c8eef18e1a6e0d8fafa4cb) has zero observer, timelock and last-transaction entries here, while the verified file writes that time in only two places, at registration (lines 19-21) and in the post-execution hook (lines 75-77), and nothing in it erases it, so that Safe has not registered here and has not executed through it; its guard slot holds the family's other deployment 0x5cfe246e7f5d2473e34d0f2b33552076a682d68c at the study block and at the placed transaction's block 26,350,264, and that copy holds an observer and the placed transaction's timestamp for the Safe; the placed transaction succeeded. The no-calls side of the disproof rests on the study's own read (dossier use.calls_in_90_days.transactions 0, latest_transactions_traced empty), which I could not re-scan under this review's rules and take as the study's data. The proposed removal note states these facts neutrally, without pattern codes, and its registration-log caveat is real: the deployment already ran this code 90 days before the block (check existed-at-window-start).",
+   "checks": [
+    "guard-code",
+    "no-observer",
+    "no-timelock",
+    "zero-last-tx",
+    "reg-writes",
+    "hook-writes",
+    "guard-slot-now",
+    "guard-slot-at-tx",
+    "other-deploy-ran",
+    "other-deploy-observer",
+    "placed-tx",
+    "existed-at-window-start"
+   ]
+  }
+ ],
+ "attempts": {
+  "recoveries-seen": {
+   "result": "does-not-apply",
+   "note": "The dossier's scan.window is null, scan.recovered is empty, use.latest_transactions_traced is empty, and the family lists no replays (scan.families.e1640a6f142f0ff73ac415d6271a27e6.replays is empty): no recovery by this address is on record."
+  },
+  "unnamed-call": {
+   "result": "does-not-apply",
+   "note": "scan.codes[0] is complete with target_unknown 0, ec_like_unknown 0 and delegatecalls 0; its two recovery-shaped calls are the ecrecover precompile at MixinSafeGuard.sol lines 100 and 104, which I read in the dossier's verified source."
+  },
+  "other-contract": {
+   "result": "does-not-apply",
+   "note": "The dossier's dependents list is empty: no address's code holds or calls this one. A guard runs only for a Safe whose guard slot points at it, and the one Safe the study saw transact through the family points its slot at 0x5cfe246e7f5d2473e34d0f2b33552076a682d68c (check guard-slot-now)."
+  },
+  "proxies": {
+   "result": "tried-holds",
+   "note": "scan.implementation_of is empty: no proxy in the study's table points at this address. The family's other deployment 0x5cfe246e7f5d2473e34d0f2b33552076a682d68c runs the same code at its own address with its own state; its own row in this lane carries the notice, which does not make this address in use.",
+   "checks": [
+    "guard-code"
+   ]
+  },
+  "disproof-read": {
+   "result": "tried-holds",
+   "note": "I re-ran the disproof's reads at the pinned block 26,438,999 and they say what the author says: the mappings for the one Safe that transacted through the family are zero here, the two writes to the last-transaction time are registration and the post-execution hook and the file erases it nowhere, the Safe's guard slot holds the other deployment at the study block and at the placed transaction's block, and that copy holds an observer and the placed transaction's timestamp. The study's no-calls read for this address (0 in 90 days) is the study's data and cannot be re-scanned here (no wide log scans, no traces).",
+   "checks": [
+    "guard-code",
+    "no-observer",
+    "no-timelock",
+    "zero-last-tx",
+    "reg-writes",
+    "hook-writes",
+    "guard-slot-now",
+    "guard-slot-at-tx",
+    "other-deploy-ran",
+    "other-deploy-observer",
+    "placed-tx",
+    "existed-at-window-start"
+   ]
+  },
+  "reopened": {
+   "result": "tried-holds",
+   "note": "The removal calls nothing closed: it states no Safe points at this address today, and the author's text says any Safe could still register, which would be a new use. What is at its construction state can indeed be set again: guardSafe is external with no admin or owner gate, only that the caller is a Safe holding the observer as an owner (lines 11-18), so the openness is real and stated; a future registration is a new use, not the finding applying to this unused address.",
+   "checks": [
+    "reopen-guard"
+   ]
+  }
+ },
+ "verdict": "agree",
+ "objections": [
+  "the author's open question stands for the reader's settle note: whether any Safe other than 0xa82bcc5b1942c3bf74c8eef18e1a6e0d8fafa4cb registered here before the 90-day window shows only in the Safes' ChangedGuard logs, which this review does not scan; existed-at-window-start shows the deployment predates the window, so the question is real, and any such Safe has not transacted through this guard in the window (the study's read: no transaction called this address)"
+ ],
+ "checks": [
+  {
+   "id": "guard-code",
+   "code": "0xd1bb6a77bdbc868b4b15f795e9eaa7665e8c6203",
+   "is": "contract",
+   "bytes": 4507,
+   "says": "the MixinSafeGuard code, 4,507 bytes, runs at this address"
+  },
+  {
+   "id": "no-observer",
+   "call": "0xd1bb6a77bdbc868b4b15f795e9eaa7665e8c6203",
+   "fn": "safeObserver(address)(address)",
+   "args": [
+    "0xa82bcc5b1942c3bf74c8eef18e1a6e0d8fafa4cb"
+   ],
+   "is": "0x0000000000000000000000000000000000000000",
+   "says": "this deployment holds no observer for the one Safe the study saw transact through this code family"
+  },
+  {
+   "id": "no-timelock",
+   "call": "0xd1bb6a77bdbc868b4b15f795e9eaa7665e8c6203",
+   "fn": "safeTimelock(address)(uint256)",
+   "args": [
+    "0xa82bcc5b1942c3bf74c8eef18e1a6e0d8fafa4cb"
+   ],
+   "is": 0,
+   "says": "no timelock is registered for that Safe on this deployment"
+  },
+  {
+   "id": "zero-last-tx",
+   "call": "0xd1bb6a77bdbc868b4b15f795e9eaa7665e8c6203",
+   "fn": "safeLastTxTime(address)(uint256)",
+   "args": [
+    "0xa82bcc5b1942c3bf74c8eef18e1a6e0d8fafa4cb"
+   ],
+   "is": 0,
+   "says": "the last-transaction time this deployment holds for that Safe is zero"
+  },
+  {
+   "id": "reg-writes",
+   "source": "0xd1bb6a77bdbc868b4b15f795e9eaa7665e8c6203",
+   "file": "contracts/MixinSafeGuard.sol",
+   "lines": [
+    19,
+    21
+   ],
+   "has": "safeLastTxTime[msg.sender] = block.timestamp;",
+   "says": "registration writes the last-transaction time for the Safe that registers"
+  },
+  {
+   "id": "hook-writes",
+   "source": "0xd1bb6a77bdbc868b4b15f795e9eaa7665e8c6203",
+   "file": "contracts/MixinSafeGuard.sol",
+   "lines": [
+    75,
+    77
+   ],
+   "has": "safeLastTxTime[msg.sender] = block.timestamp;",
+   "says": "the post-execution hook writes the last-transaction time after every guarded execution"
+  },
+  {
+   "id": "reopen-guard",
+   "source": "0xd1bb6a77bdbc868b4b15f795e9eaa7665e8c6203",
+   "file": "contracts/MixinSafeGuard.sol",
+   "lines": [
+    11,
+    18
+   ],
+   "has": "function guardSafe(address observerAddress, uint256 timelock) external",
+   "says": "registration needs no admin or owner gate: the calling Safe decides"
+  },
+  {
+   "id": "guard-slot-now",
+   "storage": "0xa82bcc5b1942c3bf74c8eef18e1a6e0d8fafa4cb",
+   "slot": "0x4a204f620c8c5ccdca3fd54d003badd85ba500436a431f0cbda4f558c93c34c8",
+   "is": "0x5cfe246e7f5d2473e34d0f2b33552076a682d68c",
+   "says": "at the study block the known Safe's guard slot holds the family's other deployment, not this address"
+  },
+  {
+   "id": "guard-slot-at-tx",
+   "storage": "0xa82bcc5b1942c3bf74c8eef18e1a6e0d8fafa4cb",
+   "slot": "0x4a204f620c8c5ccdca3fd54d003badd85ba500436a431f0cbda4f558c93c34c8",
+   "at": 26350264,
+   "is": "0x5cfe246e7f5d2473e34d0f2b33552076a682d68c",
+   "says": "the same slot held the other deployment when the family's placed transaction ran"
+  },
+  {
+   "id": "other-deploy-ran",
+   "call": "0x5cfe246e7f5d2473e34d0f2b33552076a682d68c",
+   "fn": "safeLastTxTime(address)(uint256)",
+   "args": [
+    "0xa82bcc5b1942c3bf74c8eef18e1a6e0d8fafa4cb"
+   ],
+   "is": 1793901359,
+   "says": "the other deployment's last-transaction time for that Safe is 1,793,901,359, the placed transaction's timestamp of 2026-11-05"
+  },
+  {
+   "id": "other-deploy-observer",
+   "call": "0x5cfe246e7f5d2473e34d0f2b33552076a682d68c",
+   "fn": "safeObserver(address)(address)",
+   "args": [
+    "0xa82bcc5b1942c3bf74c8eef18e1a6e0d8fafa4cb"
+   ],
+   "is": "0x6861c35e1d0050f8281ba15a9b62fe3c7c4f0fff",
+   "says": "the copy in use is a registered guard, holding an observer for that Safe"
+  },
+  {
+   "id": "placed-tx",
+   "tx": "0xaf9652738d95968e5f76b3b624f0c6d2a9b0ba4b8a0656b513891d0a40a2a370",
+   "to": "0xa82bcc5b1942c3bf74c8eef18e1a6e0d8fafa4cb",
+   "ok": true,
+   "says": "the family's placed transaction called that Safe and succeeded"
+  },
+  {
+   "id": "existed-at-window-start",
+   "code": "0xd1bb6a77bdbc868b4b15f795e9eaa7665e8c6203",
+   "at": 25790999,
+   "is": "contract",
+   "bytes": 4507,
+   "says": "this deployment already ran the same 4,507-byte code 90 days before the block, so a Safe could have registered here before the study's window"
+  }
+ ]
+}

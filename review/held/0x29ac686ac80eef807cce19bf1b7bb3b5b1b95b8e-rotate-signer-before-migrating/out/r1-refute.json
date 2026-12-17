@@ -1,0 +1,120 @@
+{
+ "parts": [
+  {
+   "part": "disproof",
+   "holds": true,
+   "why": "The address is an unused copy of the family's code, not a used contract. It holds the family's 116-byte proxy delegating to 0x4ef190de1c6b0e9eee97faaed0a49de197c484bc, re-read at block 26,438,999. The study's 90-day read counts no transaction calling it (dossier use.calls_in_90_days.transactions = 0) and it holds nothing (0 ETH, 0 tokens per the dossier facts). From block 26,433,853 (2026-11-17 09:25 UTC, the family's last day, the row's last_active) to the review block 26,438,999 it emitted none of the code's events: I re-ran both topic scans and read the implementation's bytecode, which has exactly two LOG sites, one per topic, so the two scans cover every event the code can emit. The PQ-17 notice is live where the code is used: the copy 0xa8313cdd022a126b1cb93aa1b45fcbeeb5758863 processed the family's real call on 2026-11-17 (tx 0x2cc159025f4f3171636e19cf09c1bb45026e931fada22a164bc265803c0b3762, succeeded), and the dossier's replay of that call reverts with real code at the stored authority and succeeds with a 7702 delegation there - the notice this row carried belongs to that copy's own row, which the lane has added. One finding describes one address in use; this address is not in use at the block.",
+   "checks": [
+    "code-here",
+    "target-here",
+    "auth-here",
+    "slot-here",
+    "no-event-a",
+    "no-event-b",
+    "tx-used",
+    "replay-code"
+   ]
+  }
+ ],
+ "attempts": {
+  "recoveries-seen": {
+   "result": "does-not-apply",
+   "note": "No recovery is on record for this address: scan.window is null and scan.recovered is empty, and use.recoveries_to_block_24_7m is null (the address was not in the study's traced-recovery read). The one replay the family lists is the used copy's call (tx 0x2cc15902..., signer 0x63739dc4..., at 0xa8313cdd...5863), not this address."
+  },
+  "unnamed-call": {
+   "result": "does-not-apply",
+   "note": "scan.codes holds one code, complete: true, with ec_like_unknown: 0, target_unknown: 0 and delegatecalls: 0 - nothing of the recovery's shape whose target the scanner could not name."
+  },
+  "other-contract": {
+   "result": "does-not-apply",
+   "note": "dependents is empty and dependent_codes is null: no address's code holds or calls this one. The replayed call reached the used copy 0xa8313cdd...5863 through 0xe780ea0f...06c2 (the receipt's to), not this address."
+  },
+  "proxies": {
+   "result": "tried-holds",
+   "note": "scan.implementation_of is null: no proxy in the study's table points at this address, so no code runs this one with its own state. The address is itself a proxy, and its implementation's use is carried by the copy in use 0xa8313cdd...5863, which has its own row in this lane. Tried-holds on the empty implementation_of alone, per the refuter procedure, no check needed."
+  },
+  "disproof-read": {
+   "result": "tried-holds",
+   "note": "Re-ran at block 26,438,999 through the gateway: the 116-byte proxy code, the delegation target inside it, the authority set at slot 2 (0xb525c05c...36c8, read by call and by storage), no logs of either event topic from block 26,433,853 to the review block, the used copy's call succeeding at block 26,433,853, and the replay runs the dossier lists. The 90-day call count (use.calls_in_90_days.transactions = 0) is the study's own read recorded in the dossier and cannot be re-scanned through the gateway (no traces, no wide log scans); every read reachable at the pinned block agrees with it. Block 26,433,853 is 2026-11-17 09:25 UTC and block 26,438,999 is 2026-11-18 02:37 UTC, so the proposal's 'since 2026-11-17' and '90-day read' name the same span the checks cover.",
+   "checks": [
+    "code-here",
+    "target-here",
+    "auth-here",
+    "slot-here",
+    "no-event-a",
+    "no-event-b",
+    "tx-used",
+    "replay-code"
+   ]
+  },
+  "reopened": {
+   "result": "does-not-apply",
+   "note": "The proposal calls no guard closed or dormant that someone could reopen: the copy's authority is set (slot 2, 0xb525c05c...36c8, an account that has sent transactions) and its signed paths are open. The disproof rests on use at the block, which the reads show; a call made after block 26,438,999 would be a new row's business, not this one's."
+  }
+ },
+ "verdict": "agree",
+ "objections": [
+  "disproof: the family's 12 transactions in the 90-day read spread over 15 copies and only 0xa8313cdd...5863 is shown in use; the other copies' use stays unestablished (the author's open question stands), so the note's 'The live copy is 0xa8313cdd...5863' names the copy shown live here, not the only live one - a reader should not take the removal as evidence the other copies are unused",
+  "disproof: the 90-day no-call count is the study's own read in the dossier (use.calls_in_90_days.transactions = 0) and cannot be re-scanned through the gateway (no traces, no wide log scans); the removal's date span is confirmed on the node (block 26,433,853 = 2026-11-17 09:25 UTC, block 26,438,999 = 2026-11-18 02:37 UTC) and every reachable read agrees"
+ ],
+ "checks": [
+  {
+   "id": "code-here",
+   "code": "0x29ac686ac80eef807cce19bf1b7bb3b5b1b95b8e",
+   "is": "contract",
+   "bytes": 116,
+   "says": "this address holds the family's 116-byte proxy code"
+  },
+  {
+   "id": "target-here",
+   "bytecode": "0x29ac686ac80eef807cce19bf1b7bb3b5b1b95b8e",
+   "has": "0x4ef190de1c6b0e9eee97faaed0a49de197c484bc",
+   "says": "its proxy delegates to that implementation"
+  },
+  {
+   "id": "auth-here",
+   "call": "0x29ac686ac80eef807cce19bf1b7bb3b5b1b95b8e",
+   "fn": "authority()(address)",
+   "is": "0xb525c05c3aaf6cc7e305947ed11041ec65ea36c8",
+   "says": "this copy's stored authority address, set rather than empty"
+  },
+  {
+   "id": "slot-here",
+   "storage": "0x29ac686ac80eef807cce19bf1b7bb3b5b1b95b8e",
+   "slot": "0x02",
+   "is": "0x000000000000000000000000b525c05c3aaf6cc7e305947ed11041ec65ea36c8",
+   "says": "the authority sits in storage slot 2 of this copy"
+  },
+  {
+   "id": "no-event-a",
+   "logs": "0x29ac686ac80eef807cce19bf1b7bb3b5b1b95b8e",
+   "topic": "0x2af71f10069c28afc67c3752e87e0e4616a97948d33c8f404a856c0c334b3e01",
+   "from": 26433853,
+   "to": 26438999,
+   "count": 0,
+   "says": "no event of the first kind from 2026-11-17 (block 26,433,853) to the review block"
+  },
+  {
+   "id": "no-event-b",
+   "logs": "0x29ac686ac80eef807cce19bf1b7bb3b5b1b95b8e",
+   "topic": "0x22cd1acb7e7a306800a1b2c0ca9b0280187bbc00b7fbf55d38ad6cbf73082aec",
+   "from": 26433853,
+   "to": 26438999,
+   "count": 0,
+   "says": "and none of the code's other event in the same span; the implementation's bytecode has exactly two LOG sites, one per topic"
+  },
+  {
+   "id": "tx-used",
+   "tx": "0x2cc159025f4f3171636e19cf09c1bb45026e931fada22a164bc265803c0b3762",
+   "ok": true,
+   "says": "the family's real call on 2026-11-17 succeeded (to 0xe780ea0f...06c2, reaching the copy in use 0xa8313cdd...5863)"
+  },
+  {
+   "id": "replay-code",
+   "replay": "0x2cc159025f4f3171636e19cf09c1bb45026e931fada22a164bc265803c0b3762",
+   "run": "eip8151_signer_code",
+   "ok": false,
+   "says": "under EIP-8151 with real code at the stored authority the family's call reverts - the PQ-17 notice is real where the code is used, which is the copy in use, not this address"
+  }
+ ]
+}

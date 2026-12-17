@@ -1,0 +1,74 @@
+[
+ {
+  "id": "verify",
+  "says": "each mint signature is recovered with ECDSA and must equal the stored owner address",
+  "status": "ok",
+  "found": "contracts/SolaNFT721.sol lines 818-818: require(owner == ecrecover(keccak256(abi.encodePacked(\"\\x19Ethereum Signed Message:\\n32\", hash)), sign.v, sign.r, sign.s"
+ },
+ {
+  "id": "mint",
+  "says": "the mint entry verifies the signed payload and mints the new token to the caller",
+  "status": "ok",
+  "found": "contracts/SolaNFT721.sol lines 830-838: function createCollectible(string memory tokenURI, uint256 fee, Sign memory sign) external isAccountWhitelisted(msg.send"
+ },
+ {
+  "id": "rotate",
+  "says": "the owner can hand the stored key to a new address by a direct call, with no signature needed",
+  "status": "ok",
+  "found": "contracts/SolaNFT721.sol lines 809-809: function transferOwnership(address newOwner) external onlyOwner returns(bool){"
+ },
+ {
+  "id": "init",
+  "says": "the mint counter starts at 1 in the constructor",
+  "status": "ok",
+  "found": "contracts/SolaNFT721.sol lines 793-793: tokenCounter = 1;"
+ },
+ {
+  "id": "name",
+  "says": "the collection's name, for readers",
+  "status": "ok",
+  "found": "Solarr Square"
+ },
+ {
+  "id": "owner-val",
+  "says": "the stored owner address whose signature the mint requires",
+  "status": "ok",
+  "found": "0x044e4f41b7388d1cd10befa890563366e12c33c8"
+ },
+ {
+  "id": "supply",
+  "says": "no token exists at the block",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "counter",
+  "says": "the mint counter still sits at the constructor's starting value, so no mint ever succeeded",
+  "status": "ok",
+  "found": "1"
+ },
+ {
+  "id": "signer-delegation",
+  "says": "the owner account carries an EIP-7702 delegation designator, the code form the change still recovers",
+  "status": "ok",
+  "found": "delegation, 23 bytes, delegated to 0x8332a5c2f00ab7e20c53210be2192aea7bdc77f0"
+ },
+ {
+  "id": "signer-nonce",
+  "says": "the owner account sends its own transactions, an ordinary account",
+  "status": "ok",
+  "found": "97"
+ },
+ {
+  "id": "whitelist-live",
+  "says": "the whitelist contract the mint path asks is live code at the block",
+  "status": "ok",
+  "found": "contract, 991 bytes"
+ },
+ {
+  "id": "owner-whitelisted",
+  "says": "the whitelist accepts the owner address as a caller, so the mint path is open",
+  "status": "ok",
+  "found": "True"
+ }
+]

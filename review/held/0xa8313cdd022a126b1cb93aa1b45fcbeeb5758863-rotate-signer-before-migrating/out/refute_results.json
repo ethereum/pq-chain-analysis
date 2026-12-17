@@ -1,0 +1,158 @@
+[
+ {
+  "id": "code-here-r",
+  "says": "this address runs the family's 116-byte forwarder code itself",
+  "status": "ok",
+  "found": "contract, 116 bytes"
+ },
+ {
+  "id": "target-r",
+  "says": "its forwarder code delegates every call to the fixed implementation at 0x4ef190de",
+  "status": "ok",
+  "found": "present in 116 bytes"
+ },
+ {
+  "id": "auth-r",
+  "says": "the stored authority that gates subject changes is 0x63739dc4",
+  "status": "ok",
+  "found": "0x63739dc41ea51fbc36f909203341d222b44db636"
+ },
+ {
+  "id": "slot-auth-r",
+  "says": "the authority sits in storage slot 2 of this address's own state",
+  "status": "ok",
+  "found": "0x00000000000000000000000063739dc41ea51fbc36f909203341d222b44db636"
+ },
+ {
+  "id": "slot-pending-r",
+  "says": "a pending authority, 0x16586b7a, is staged in slot 3",
+  "status": "ok",
+  "found": "0x00000000000000000000000016586b7ab63f353cfa18bb73ec00eb98d07fc68b"
+ },
+ {
+  "id": "key-code-r",
+  "says": "the authority account has no code at the pinned block",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "key-nonce-r",
+  "says": "the authority key has never sent a transaction, so it is presumed live",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "sig-tail-r",
+  "says": "the implementation loads the masked slot-2 authority and hands it to its shared checker routine",
+  "status": "ok",
+  "found": "present in 6,825 bytes"
+ },
+ {
+  "id": "ecdsa-const-r",
+  "says": "the secp256k1 half-order constant shows an ECDSA recover runs in this code",
+  "status": "ok",
+  "found": "present in 6,825 bytes"
+ },
+ {
+  "id": "no-1271-r",
+  "says": "no ERC-1271 isValidSignature(bytes32,bytes) selector in the implementation",
+  "status": "ok",
+  "found": "absent in 6,825 bytes"
+ },
+ {
+  "id": "no-1271-oz-r",
+  "says": "no OpenZeppelin 5.6 shifted ERC-1271 check (PUSH4 0x0b135d3f, PUSH1 0xe1, SHL) in the implementation",
+  "status": "ok",
+  "found": "absent in 6,825 bytes"
+ },
+ {
+  "id": "addsub-other-r",
+  "says": "a direct subject change from any other caller is refused",
+  "status": "ok",
+  "found": "reverted (eth_call: {'data': '0x08c379a00000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000001743)"
+ },
+ {
+  "id": "direct-call-r",
+  "says": "the authority's own direct subject change succeeds, so the direct path survives migration",
+  "status": "ok",
+  "found": "0x"
+ },
+ {
+  "id": "setter-auth-r",
+  "says": "the authority can stage a pending authority by a direct call at the pinned block",
+  "status": "ok",
+  "found": "0x"
+ },
+ {
+  "id": "setter-other-r",
+  "says": "no other caller can name a pending authority",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted: Called by non-authority', 'data': '0x08c379a00000000000000000000000000000000000000000000000000000000000000)"
+ },
+ {
+  "id": "accept-pending-r",
+  "says": "the staged pending authority can complete the rotation by calling acceptAuthority at the pinned block",
+  "status": "ok",
+  "found": "0x"
+ },
+ {
+  "id": "accept-other-r",
+  "says": "no other caller can complete the rotation",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted: Invalid sender to accept authority', 'data': '0x08c379a000000000000000000000000000000000000000000000000000)"
+ },
+ {
+  "id": "init-auth-r",
+  "says": "the only other authority writer, initializeAuthority, reverts while an authority is set",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted', 'data': '0x'})"
+ },
+ {
+  "id": "claim-real-r",
+  "says": "the real signed claim of 2026-11-17 succeeds one block before it was mined",
+  "status": "ok",
+  "found": "0x"
+ },
+ {
+  "id": "claim-tampered-r",
+  "says": "the same call with one signature byte changed is refused inside the call",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted: SigningAuthority claims are disabled', 'data': '0x08c379a0000000000000000000000000000000000000000000000000)"
+ },
+ {
+  "id": "claim-override-r",
+  "says": "with the stored authority replaced in slot 2, the same real claim is refused, so slot 2 is the trust anchor",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted: No issuer confirmation for modifyApproverArray', 'data': '0x08c379a000000000000000000000000000000000000000)"
+ },
+ {
+  "id": "claim-now-r",
+  "says": "at the pinned block the same claim still passes every signature check and only hits the already-added guard",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted: address is already in approverArray', 'data': '0x08c379a00000000000000000000000000000000000000000000000000)"
+ },
+ {
+  "id": "tx-used-r",
+  "says": "the real claim call of 2026-11-17 succeeded, sent to the system's router",
+  "status": "ok",
+  "found": "block 26,433,853, to 0xe780ea0f8ff99d4d3c86f0e2b392de67f45106c2, succeeded"
+ },
+ {
+  "id": "event-used-r",
+  "says": "in that call this contract emitted its add event, which names the stored authority",
+  "status": "ok",
+  "found": "1 logs in blocks 26,433,853 to 26,433,853, the last in block 26,433,853"
+ },
+ {
+  "id": "eth-zero-r",
+  "says": "this address holds 0 ETH at the pinned block",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "eip-ref",
+  "says": "the change's written record: ecrecover returns nothing for an account with real code; a 7702 delegation still recovers",
+  "status": "skip",
+  "found": "a written record, not re-run"
+ }
+]

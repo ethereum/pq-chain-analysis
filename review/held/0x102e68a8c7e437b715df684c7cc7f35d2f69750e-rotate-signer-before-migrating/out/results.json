@@ -1,0 +1,62 @@
+[
+ {
+  "id": "recover",
+  "says": "the relayed call's approval signature is recovered with ECDSA and must match the stored trusted signer",
+  "status": "ok",
+  "found": "contracts/ERC777GSN.sol lines 96-96: if (keccak256(blob).toEthSignedMessageHash().recover(signature) == gsnTrustedSigner) {"
+ },
+ {
+  "id": "reject",
+  "says": "any other recovery rejects the relayed call",
+  "status": "ok",
+  "found": "contracts/ERC777GSN.sol lines 99-99: return _rejectRelayedCall(uint256(GSNErrorCodes.INVALID_SIGNER));"
+ },
+ {
+  "id": "setter",
+  "says": "the owner-only function that replaces the stored signer",
+  "status": "ok",
+  "found": "contracts/ERC777GSN.sol lines 49-49: function setTrustedSigner(address _gsnTrustedSigner) public onlyOwner {"
+ },
+ {
+  "id": "signer",
+  "says": "the stored trusted signer at the block",
+  "status": "ok",
+  "found": "0xb5977b683c64fce80a1f5b587964b6f77ee6cfdb"
+ },
+ {
+  "id": "signercode",
+  "says": "the signer account holds 171 bytes of real code, not an EIP-7702 delegation",
+  "status": "ok",
+  "found": "contract, 171 bytes"
+ },
+ {
+  "id": "owner",
+  "says": "the owner that can call setTrustedSigner",
+  "status": "ok",
+  "found": "0x26e7622061158f7e66ce9253dbcc4ad7b4c0e236"
+ },
+ {
+  "id": "ownercode",
+  "says": "the owner account holds no code, so it can still sign the call",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "ownernonce",
+  "says": "the owner account has sent transactions",
+  "status": "ok",
+  "found": "88"
+ },
+ {
+  "id": "supply",
+  "says": "the total supply at the block (18 decimals, about 5.07 million pLIBRE); tokens exist, so the token has holders",
+  "status": "ok",
+  "found": "5065388923544549410000000"
+ },
+ {
+  "id": "hub",
+  "says": "the relay hub the recipient trusts",
+  "status": "ok",
+  "found": "0xd216153c06e857cd7f72665e0af1d7d82172f494"
+ }
+]
