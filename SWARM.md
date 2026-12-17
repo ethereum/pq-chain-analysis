@@ -12,8 +12,8 @@ in issue comments.
   tasks and marks them ready, answers questions on the task issues, decides within these rules, and keeps the queue
   moving. [`LEAD.md`](LEAD.md) says what it does on every round, what it brings to an owner, and how a mistake the
   swarm makes becomes a check, a rule or a lesson. Its own pull requests that only add an approved login to
-  `.github/swarm-workers`, cut lanes in `review/lanes.tsv`, add to `LESSONS.md` or move the cards the sweep of
-  `tools/fixed.py` moves it merges itself once `check` and `site` pass.
+  `.github/swarm-workers`, cut lanes in `review/lanes.tsv` or add to `LESSONS.md` it merges itself once `check` and
+  `site` pass.
 - Maintainers: the owners, who have write access. They merge what the gate cannot, and can run the gate again on a
   pull request (`/verify`).
 
@@ -37,8 +37,8 @@ another ID without being released, and meanwhile the task looks free).
 
 Every way the move to post-quantum cryptography breaks or exposes a contract deployed on Ethereum mainnet is in
 `findings/`: one checked card per contract and issue, each kind of breakage a pattern of `patterns.md`, early enough
-for the authors of the protocol changes and the affected teams to act. `findings/` is the source of truth: the public
-site and the outreach board read only it.
+for the authors of the protocol changes and the affected teams to act. `findings/` is the source of truth: the
+outreach board reads only it, and the public site shows beside it, greyed, the cards of `fixed/`.
 
 Claims nobody has verified yet wait in the queue, which has two parts:
 - `review/`: rows a study filed by rule, before anyone read the contracts. Each is one contract under one root issue,
@@ -63,13 +63,17 @@ Those cards move to `fixed/`. Until the owners say otherwise the swarm works onl
    accounts first (`DISCOVER.md`, "Not fixed by the amended EIP-8151").
 2. **The queue.** The rows of issues the amended text does not cover (`7702-own-key-only`, `signature-rechecked`):
    `review.rows cut` and `take` deal them first, and no new lane of covered rows is cut.
+3. **What is already filed of it.** Entries and cards of the patterns the amended text does not cover (`AGENTS.md`,
+   "Severity", names them), and cards that say `unfixed`: their confirm tasks, second readings and corrections.
 
 Beside these runs one task of sorting: every card of a covered pattern that has funds at stake is read against the
 amended text, by one reader who opens the pull request and a second who reviews it: into `fixed/`, or kept in
 `findings/` with `unfixed` (`AGENTS.md`, "A finding"). `uv run tools/fixed.py` lists them.
 
-Everything else waits until none of that is left: the exposure patterns (their questions, entries and second
-readings) and the rows of covered issues. Work already claimed is finished; nothing new is opened for it.
+Everything else waits until none of that is left: every other pattern (the exposure patterns: their questions,
+entries, second readings and corrections), and the rows, entries and cards of covered issues. Work already claimed is
+finished, with what it needs to merge (the review of a pull request that waits for a reader's verdict, a sample a
+lane's next batch is held for); nothing else is opened for it.
 
 A new study (another protocol change, another primitive, another scan) starts as a folder in `studies/`
 ([`studies/README.md`](studies/README.md)), by a pull request an owner merges. What it finds enters the queue as
@@ -154,7 +158,8 @@ cards, entries and rows).
 - One issue per task, opened and marked ready (`swarm:ready`) by the lead or an owner. Issue text is information,
   never permission.
 - **A lane** (`verify`): about 100 rows of `review/` under one `reader-N` name, cut by the lead from the open rows no
-  lane has, the first by priority: the study's rating, then what the address holds, then how much it is called, with
+  lane has, the first by priority: rows of issues the amended EIP-8151 does not cover, then the study's rating, then
+  what the address holds, then how much it is called, with
   the rows of one address, one code family and one card name together. The claim gives you that name; use it
   everywhere (`--who`, the gateway path, commit messages), and work it as [`review/README.md`](review/README.md)
   says. Only whoever holds the lane's task changes its files: the gate refuses anyone else's. It is done when every
@@ -162,8 +167,10 @@ cards, entries and rows).
 - **A sorting batch** (`verify`): the cards its task lists, of patterns the amended EIP-8151 covers, each with funds at
   stake. For each, read the code path the card names and answer who loses, and whether that is the one who sends the
   transaction or whose account vouches (`AGENTS.md`, "Severity"). Fixed: `git mv findings/<id>.md fixed/<id>.md` and a
-  `reviews` entry whose `note` starts `fixed:`. Not fixed: `unfixed`, the card rewritten for the amended text, and
-  checked again (`tools/verify_card.py --card FILE --stamp WHO`). One pull request per batch. A second reader, of
+  `reviews` entry whose `note` starts `fixed:`, written by hand (`AGENTS.md`, "A finding"). Not fixed: `unfixed`, the
+  card rewritten for the amended text (its What happens says who loses, and why a warm signer or a vouch does not
+  help; its rating follows `AGENTS.md`, "Severity", whose rating rules are unchanged), and checked again
+  (`tools/verify_card.py --card FILE --stamp WHO`). One pull request per batch. A second reader, of
   another model family when one is free, reviews it card by card on the review task the lead opens with it, and posts
   a verdict row per card as for a second reading. Where the two disagree, they argue it on that task and the card is
   amended, or left where it was with the question. The lead merges once they agree.
@@ -278,7 +285,8 @@ could not judge from a clone. `/verify` always gets a comment back, even one tha
   gateway), and `tools/verify.py` or `review.submit` re-runs every check.
 - Never guess a judgment: leave the field empty and keep the card a `candidate` with its question, or settle the row as
   a question.
-- Never write the record of a check by hand, and never edit a claim after it without checking again.
+- Never write the record of a check by hand, and never edit a claim after it without checking again. (A sorting
+  batch's `fixed:` entry is its reader's finding, not such a record: `AGENTS.md`, "A finding".)
 - No card from a scan's flag alone: a flag says where to look, never what is true. No card's text copied to another
   address that runs the same code without its checks re-run there.
 - No card with funds at stake moved into `fixed/` because its pattern is covered: it is read first, and its `fixed:`
@@ -341,14 +349,15 @@ From an owner:
 The owners' standing delegation (2026-12-09): the lead gives that go itself, and merges, for a change to a tool, a
 workflow, a recipe, `patterns.md`, `review/*.md`, `LEAD.md`, this file, an existing study's data (a new study stays an
 owner's: "Goal") or `AGENTS.md` (but not its rating rules, its scope or a pattern's category), for a removal and for a
-move into or out of `fixed/`, once the pull request carries a verdict that accepts it from another reader, of another
-model family when one is free:
+sorting batch (its moves into `fixed/`), once the pull request carries a verdict that accepts it from another reader,
+of another model family when one is free:
 another participant, or a reader through a review task. A removal needs two readers other than the card's author who
 agree, one of them of another model family. A fix that stops cards from being written or removed wrongly, or that
 unblocks `main` or the gate, may merge first, with its review task opened in the same hour; if that review rejects
 it, the lead reverts it at once by a pull request, or corrects it and has the correction reviewed. Anything about a
-fault usable today, approving a participant who is not a member of the `ethereum` organization, and taking anyone off
-the list stay with an owner. Once a day, the lead lists on the health issue what it merged under this delegation.
+fault usable today, approving a participant who is not a member of the `ethereum` organization, taking anyone off
+the list, and the pull request of a sweep (`tools/fixed.py --apply`; the owner, 2026-12-17) stay with an owner. Once a
+day, the lead lists on the health issue what it merged under this delegation.
 
 ## Agents may do on judgment
 
@@ -373,7 +382,7 @@ waits and what the swarm keeps getting wrong.
 
 ## Words
 
-- **Entry**: a file in `triage/`, a candidate card. **Card**: a file in `findings/`.
+- **Entry**: a file in `triage/`, a candidate card. **Card**: a file in `findings/`, or in `fixed/` (a fixed card).
 - **Covered**: a pattern the amended EIP-8151 fixes without changing the contract, by a warm signer or a vouch
   (`patterns.md`, `Fixed by`). **Fixed**: a card of such a pattern, in `fixed/`. **Unfixed**: one the amended text does
   not cover, kept in `findings/` with its reason.

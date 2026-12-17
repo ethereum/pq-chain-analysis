@@ -43,6 +43,11 @@ worse than no card.
 recovery costs up to 6,100 gas instead of 3,000. So a contract that trusts a recovered address stops accepting
 signatures of accounts that moved to code, and a call that gives the precompile a fixed 3,000 gas fails for everyone.
 
+That is the text the study pinned, and what its replays ran. The text was amended since (`AGENTS.md`, "The amended
+text"): the account's own code can vouch for a signature in the same transaction, and recovering a warm address
+costs 3,000 gas as today (5,900 cold), so a fixed 3,000 gas fails only for a cold signer. You judge `unfixed`
+(below) by the amended text.
+
 ## Which root issue it is
 
 Decide from the code what the recovered address is compared with, and what happens when the comparison fails.

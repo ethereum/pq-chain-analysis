@@ -449,7 +449,8 @@ can no longer authorise anything through it, and an account with code cannot sen
 holds is locked. The account avoids it by keeping the delegation, or by moving to logic with another key. A card's
 `impact` is what the holder loses by migrating unprepared: `funds-locked` when the account holds value, even where
 EIP-3607 alone would already stop its transactions (the owner, 2026-12-07). The vouch of the amended text does not
-help: this logic would have to approve the vouch with the same key, which no longer counts.
+help: only the account's own code can write it, and this logic, as deployed, never does. Logic that vouches is other
+logic, which is what the card already tells the holder to move to.
 
 **Detection:** the recovered address is compared with the address the code runs at, and no stored key or ERC-1271
 path stands beside it. Confirmed by replaying a real transaction with the delegate's code placed at the account.
