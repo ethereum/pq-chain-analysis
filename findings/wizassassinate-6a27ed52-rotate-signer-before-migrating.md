@@ -294,6 +294,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All claims settled: assassinate requires ECDSA signature from stored _dompiAddress (line 50), setAssassin (onlyOwner) replaces it (lines 53-55), owner is EOA 0xcb7a92f2e8dca5376195f7287b9724da83aa693f (nonce 2785, no code), signer slot 5 holds that address, contract unpaused, altars and bank configured; PQ-17 fits."
   claims: "fbe5ba210c35c49ac1fe61b13eca3288b4dbcb00ce7501a755517b90cddd103a"
+- who: "reader-145, Qwen"
+  date: 2026-12-17
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All claims settled: assassinate requires ECDSA signature from stored _dompiAddress (line 50), setAssassin (onlyOwner) replaces it (lines 53-55), owner is EOA 0xcb7a92f2e8dca5376195f7287b9724da83aa693f (nonce 2785, no code), signer slot 5 holds that address, contract unpaused, altars and bank configured; PQ-17 fits."
+  claims: "fbe5ba210c35c49ac1fe61b13eca3288b4dbcb00ce7501a755517b90cddd103a"
 related: []
 ---
 

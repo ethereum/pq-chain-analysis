@@ -342,6 +342,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: PQ-17 notice holds: _verifySig compares signerAddress with ECDSA.recover (Syndicate.sol:135); setSigner (DEFAULT_ADMIN_ROLE, held by 0x9189\u2026f593) replaces it; window closed but reopenable."
   claims: "bd2b4a94789dfb18738c9f241fe4c46b4c8979124b13147a74bd0722228ddc2c"
+- who: "reader-145, Qwen"
+  date: 2026-12-17
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: PQ-17 notice holds: _verifySig compares signerAddress with ECDSA.recover (Syndicate.sol:135); setSigner (DEFAULT_ADMIN_ROLE, held by 0x9189\u2026f593) replaces it; window closed but reopenable."
+  claims: "bd2b4a94789dfb18738c9f241fe4c46b4c8979124b13147a74bd0722228ddc2c"
 related: []
 ---
 
