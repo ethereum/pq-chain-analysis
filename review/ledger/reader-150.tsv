@@ -1,0 +1,29 @@
+at	key	who	step	outcome	detail
+2026-12-17T09:27:05Z	signed-shortcut-lost|0x0be7127ce1c259c62430d13cfa748d248f4a4b68	reader-150	take		
+2026-12-17T09:27:05Z	signed-shortcut-lost|0x0c46e3a67abbb2b49e2be914b863af235fcd512d	reader-150	take		
+2026-12-17T09:31:22Z	signed-shortcut-lost|0x0be7127ce1c259c62430d13cfa748d248f4a4b68	a-0be7127c	author	question	question
+2026-12-17T09:31:46Z	signed-shortcut-lost|0x0c46e3a67abbb2b49e2be914b863af235fcd512d	a-0c46e3a6	author	question	question
+2026-12-17T09:32:36Z	signed-shortcut-lost|0x0c76196a98f8135acd4cffe0f17df9181c9c11a9	reader-150	take		
+2026-12-17T09:32:36Z	signed-shortcut-lost|0x0cd022dde27169b20895e0e2b2b8a33b25e63579	reader-150	take		
+2026-12-17T09:33:28Z	signed-shortcut-lost|0x0be7127ce1c259c62430d13cfa748d248f4a4b68	r-0be7127c	refuter	unsure	Deployment identity remains unresolved: supply and initialization checks establish local implementation state, not which proxy uses this code; retain the question pending a pinned proxy check.
+2026-12-17T09:33:32Z	signed-shortcut-lost|0x0c46e3a67abbb2b49e2be914b863af235fcd512d	r-0c46e3a6	refuter	unsure	Address use remains unverified: supply a direct settlement transaction or a pinned proxy selector-routing read before deciding between a card and removal.
+2026-12-17T09:34:14Z	signed-shortcut-lost|0x0cf81942f8de6b0726ccd6ce13c6afbfa6b38c25	reader-150	take		
+2026-12-17T09:34:14Z	signed-shortcut-lost|0x0d2c2c72ebe2a2543c027e6b25729dbd6f0a35b6	reader-150	take		
+2026-12-17T09:35:06Z	signed-shortcut-lost|0x0c76196a98f8135acd4cffe0f17df9181c9c11a9	a-0c76196a	author	finding	confirmed INFORMATIONAL PQ-19 as token-0c76196a-signed-shortcut-lost
+2026-12-17T09:36:04Z	signed-shortcut-lost|0x0cd022dde27169b20895e0e2b2b8a33b25e63579	a-0cd022dd	author	finding	confirmed INFORMATIONAL PQ-19 as everrise-0cd022dd-signed-shortcut-lost
+2026-12-17T09:36:26Z	signed-shortcut-lost|0x0be7127ce1c259c62430d13cfa748d248f4a4b68	reader-150	author	not-affected	not-affected
+2026-12-17T09:37:09Z	signed-shortcut-lost|0x0c76196a98f8135acd4cffe0f17df9181c9c11a9	r-0c76196a	refuter	agree	
+2026-12-17T09:38:43Z	signed-shortcut-lost|0x0be7127ce1c259c62430d13cfa748d248f4a4b68	r-0be7127c-removal	refuter	agree	
+2026-12-17T09:38:47Z	signed-shortcut-lost|0x0cd022dde27169b20895e0e2b2b8a33b25e63579	r-0cd022dd	refuter	agree	
+2026-12-17T09:40:14Z	signed-shortcut-lost|0x0c76196a98f8135acd4cffe0f17df9181c9c11a9	reader-150	reader	re-rated	PNGN Colony permits ECDSA approvals beside direct approve. Source and pinned calls establish the deployed token supply and direct allowance path; no global activation guard applies. Re-rated from LOW to INFORMATIONAL PQ-19 because loss requires the holder to migrate to real code, while direct approve remains. Tell holders to arrange direct calls before migration. Author and refuter agree; no correction was required.
+2026-12-17T09:40:52Z	signed-shortcut-lost|0x0cf81942f8de6b0726ccd6ce13c6afbfa6b38c25	a-0cf81942	author	question	question
+2026-12-17T09:41:07Z	signed-shortcut-lost|0x0be7127ce1c259c62430d13cfa748d248f4a4b68	r-0be7127c-2	refuter	agree	
+2026-12-17T09:41:10Z	signed-shortcut-lost|0x0cd022dde27169b20895e0e2b2b8a33b25e63579	reader-150	reader	re-rated	EverRise checks private permit through transferFromWithPermit; transfer and approval plus transferFrom avoid the signature while sharing transfer restrictions. Ordinary transfers are not active at the block under maxTxAmount; owner and ecosystem exceptions remain, and setMaxTxAmount can reopen them. Re-rated LOW to INFORMATIONAL PQ-19: account migration loses the signed shortcut rather than the direct act. Author and refuter agree; no correction required.
+2026-12-17T09:41:38Z	signed-shortcut-lost|0x0be7127ce1c259c62430d13cfa748d248f4a4b68	reader-150	reader	removed	Retired PymeToken implementation, not used on its own. The reader resolved the deployment question using the proxy creation log: 0x3408636a7825e894ac5521ca55494f89f96df240 installed this implementation at deployment but now points to 0xf7c35798c05cfdc94f3a704cd4f905bd0d59092a at the pinned block. That proxy already has its migration notice. The corrected disproof retains the permanent initialization lock and local supply checks. Two fresh refuters agree with the corrected removal. No new proxy row is required.
+2026-12-17T09:42:12Z	signed-shortcut-lost|0x0be7127ce1c259c62430d13cfa748d248f4a4b68	reader-150	file	removed	findings/pymetoken-0be7127c-signed-shortcut-lost.md
+2026-12-17T09:42:12Z	signed-shortcut-lost|0x0c76196a98f8135acd4cffe0f17df9181c9c11a9	reader-150	file	re-rated	findings/token-0c76196a-signed-shortcut-lost.md
+2026-12-17T09:42:12Z	signed-shortcut-lost|0x0cd022dde27169b20895e0e2b2b8a33b25e63579	reader-150	file	re-rated	findings/everrise-0cd022dd-signed-shortcut-lost.md
+2026-12-17T09:42:30Z	signed-shortcut-lost|0x0cf81942f8de6b0726ccd6ce13c6afbfa6b38c25	r-0cf81942	refuter	unsure	Deployment use remains unresolved: please supply evidence of this address's own use, or a candidate proxy with its pinned implementation-slot read, before choosing removal or a permit migration notice.
+2026-12-17T09:42:48Z	signed-shortcut-lost|0x0d676832b3d14f26d527625891ae82d7851f344d	reader-150	take		
+2026-12-17T09:42:48Z	signed-shortcut-lost|0x0d9393d07194e17004f92265613d706277bc48c8	reader-150	take		
+2026-12-17T09:43:12Z	signed-shortcut-lost|0x0d2c2c72ebe2a2543c027e6b25729dbd6f0a35b6	a-0d2c2c72	author	question	question
