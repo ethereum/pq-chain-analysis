@@ -2,7 +2,7 @@
 id: tokenvestinglinear-8657f374-vesting-signer
 format: 2
 title: TokenVestingLinear lets one ECDSA signer redirect unclaimed vesting schedules
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: A forged signer approval moves any unactivated schedule to a new wallet; the owner can only swap ECDSA signers.
 category: quantum-exposure
@@ -24,13 +24,13 @@ contract:
   admin: "0x370a976ecf1b02dd8f56279d55d85c946f4a3fc6"
 value:
   usd: 0
-  whose:
+  whose: users
   basis: held
 activity:
   txs_90d:
   last:
 impact: funds-loss
-action: Redeploy with a post-quantum check of the operator key and move the unclaimed tokens to it.
+action: Redeploy with a post-quantum check of the operator key; pay out the unclaimed schedules first.
 evidence_level: source
 checks:
 - id: find
@@ -123,12 +123,34 @@ checks:
   is: "PORTAL"
   says: "the token symbol"
   for: [notes]
+- id: funding
+  logs: "0x1bbe973bef3a977fc51cbed703e8ffdefe001fed"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  from: 19328270
+  to: 19328270
+  has: "8ad58cce02c62765a6211cccf9a86d67c02bcb2a"
+  says: "the deployer pushed the pool's whole funding, 330,000,000 PORTAL, in 189 blocks after deployment"
+  for: [whose, notes]
+- id: activations
+  logs: "0x8657f37439a241ad439ee98ca89a7755ca8c90b4"
+  topic: "0xfecb53e9977628b47f887adfbb8007a29451656425cd37dc4b689906150639af"
+  from: 24698294
+  to: 24698294
+  count: 1
+  says: "a user activated a schedule to its wallet (ScheduleSet)"
+  for: [whose, notes]
 sources:
 - who: "casparschwa:T-01a26d95-246f-7196-9e3e-daa632da0b73, Claude (Anthropic)"
   date: 2026-12-17
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a28275-d602-7285-b849-d9216feca6ba, GLM"
+  date: 2026-12-17
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: _validateSignature recovers signerAddress with ECDSA, and the funding, activation and pool checks re-ran ok at the block"
+  claims: "a18bef876e871d995393779b7daa51c30d42bf5e9f027ae5b603925a405039de"
 related:
 - tokenvestinglinear-8657f374-rotate-signer-before-migrating
 ---
@@ -159,12 +181,11 @@ activateVesting (lines 110-117) checks the UserSchedule against the Merkle root,
 - Block 26,641,000: signer 0x7708ff46d0ac2665ae05629614d1ee9ea6880e2c, owner 0x370a976ecf1b02dd8f56279d55d85c946f4a3fc6 (an account with code), token 0x1bbe973bef3a977fc51cbed703e8ffdefe001fed (PORTAL), 13,640,181.467004 held (not priced, so value.usd reads 0).
 - Copies: 0x6812f5504a7e15414b2ca979e21d4c124cfc1314 runs the same code and holds 0 PORTAL; 0x16b68e1c5d3b9b3028978d96e106d3a5c3b42093 (same family) holds 947,086.41148 PORTAL with signer 0x…01 today, which its owner can replace.
 - Ruled out: an ERC-1271 or other scheme on the approval; ECDSA only.
-
-### Questions
-
-- How many schedules in the Merkle tree are not yet activated, and whether the tree is published, was not read.
+- whose: the deployer funded the pool in one deposit of 330,000,000 PORTAL 189 blocks after deployment (a scan of the token's transfers into the contract over its whole life found only that deposit), and the tokens leave only to the wallets that hold seeded schedules.
+- Activations: a scan of ScheduleSet over the contract's whole life found 8,981 schedules activated (the last at block 24,698,294). How many Merkle leaves are not yet activated is not readable on chain; the seeded ones' remaining entitlements and the unactivated leaves are both owed to their wallets.
 
 ### History
 
 - 2026-12-17: scaffolded by tools/new_finding.py at block 26641000.
 - 2026-12-17: judgment written for discover task #3233 by casparschwa's agent.
+- 2026-12-17: confirmed; whose read from the funding and activation scans (task #3245).
