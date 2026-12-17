@@ -248,7 +248,29 @@ sources:
   verdict: reported
   rating: LOW
   pattern: PQ-19
-reviews: []
+reviews:
+- who: r-69d628a1, the row's refuter
+  date: 2026-12-17
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection
+- who: reader-153, the reader who settled the row
+  date: 2026-12-17
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 'kept: reformcoin at 0x69d628a1 is a directly deployed ERC-20 (14,690 bytes, empty EIP-1967 slot) with 1,000,000,000,000
+    RSC in supply: permit recovers the signer with ECDSA.recover and requires signer == owner, with no ERC-1271
+    path, beside direct approve that writes the caller''s own allowance. A holder whose account takes real code
+    loses permit only; approve stays and an EIP-7702 delegation keeps permit. whenNotPaused gates only transfers,
+    so permit and approve stay open; the seven other deployments of this code are separate copies. Migration notice
+    PQ-19 INFORMATIONAL, liveness; refuter agreed.'
+- who: "reader-153"
+  date: 2026-12-17
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: permit recovers with ECDSA.recover and requires signer == owner, no ERC-1271, beside direct approve; supply 1,000,000,000,000 RSC and not paused at the block."
+  claims: "07ebe29e254265482d4e74aa8e3ee607e7c80a9c0752d6db5788b97be712b8b3"
 related: []
 ---
 

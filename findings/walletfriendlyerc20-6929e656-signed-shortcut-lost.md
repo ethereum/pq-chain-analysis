@@ -232,7 +232,29 @@ sources:
   verdict: reported
   rating: LOW
   pattern: PQ-19
-reviews: []
+reviews:
+- who: r-6929e656, the row's refuter
+  date: 2026-12-17
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection
+- who: reader-153, the reader who settled the row
+  date: 2026-12-17
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 'kept: WalletFriendlyERC20 at 0x6929e656 (on-chain name Tether, symbol USDT; not Tether''s own token at
+    0xdac17f95, named Tether USD) is its own 5,013-byte contract with an empty EIP-1967 slot: permit recovers the
+    holder with ECDSA/ecrecover and requires it to equal owner, with no ERC-1271 path, beside direct approve that
+    sets the caller''s own allowance. A holder whose account takes real code loses permit only; approve stays and
+    an EIP-7702 delegation keeps permit. Supply 1e18 base units, 6 decimals; holds no ETH or tokens. Migration notice
+    PQ-19 INFORMATIONAL, liveness; refuter agreed.'
+- who: "reader-153"
+  date: 2026-12-17
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: permit recovers with ECDSA/ecrecover and requires it to equal the holder, no ERC-1271, beside direct approve; name/symbol Tether/USDT differs from Tether USD at 0xdac17f95."
+  claims: "8458fad677fdd69bed1d3b9c3a26b22375fd3223c54e44bf6895c80a6cbb66bf"
 related: []
 ---
 

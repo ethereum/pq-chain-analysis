@@ -1,9 +1,0 @@
-{
- "verdict": "accept",
- "class": "",
- "reason": "permit recovers with ECDSA.recover and requires signer == owner, no ERC-1271, beside direct approve; supply 1,000,000,000,000 RSC and not paused at the block.",
- "notes": [],
- "claims": "07ebe29e254265482d4e74aa8e3ee607e7c80a9c0752d6db5788b97be712b8b3",
- "model": "another model, from --prepare",
- "at": "2026-12-17T16:15:31Z"
-}

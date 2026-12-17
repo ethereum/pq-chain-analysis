@@ -263,7 +263,29 @@ sources:
   verdict: reported
   rating: LOW
   pattern: PQ-19
-reviews: []
+reviews:
+- who: r-6a2571da, the row's refuter
+  date: 2026-12-17
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection
+- who: reader-153, the reader who settled the row
+  date: 2026-12-17
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 'kept: Shit at 0x6a2571da is a 17,583-byte ERC-20 (not a proxy) with supply 100 of maxSupply 100 (mint closed):
+    executeMetaTransaction recovers userAddress with ecrecover and requires the signature to match, then self-calls
+    with the user appended so msgSender reads it, beside direct approve/transferFrom from the holder. No ERC-1271
+    selector; the only ecrecover is verify. A signer whose account takes real code loses the relayed call only;
+    the direct call stays and an EIP-7702 delegation keeps it. Holds 0 ETH. Migration notice PQ-19 INFORMATIONAL,
+    liveness; refuter agreed.'
+- who: "reader-153"
+  date: 2026-12-17
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: executeMetaTransaction recovers the user with ecrecover and requires it to match, no ERC-1271, beside direct approve/transferFrom; supply 100 of 100 at the block."
+  claims: "32624336fe85d20a4610823ab16ab269d65e9f3242b1d95d0f5430b0fee4222b"
 related: []
 ---
 
