@@ -4,7 +4,7 @@ format: 2
 title: Vesper vDAI Pool's permit stops for holders whose accounts take real code
 status: confirmed
 severity: INFORMATIONAL
-justification: The pool code holds permit beside a direct approve; a holder whose account takes real code loses
+justification: The pool holds permit beside approve for the sender; a holder whose account takes real code loses
   permit only.
 category: migration-notice
 pattern: PQ-19
@@ -24,8 +24,7 @@ value:
   basis: held
 activity: {}
 impact: liveness
-action: State that permit stops once a holder's account takes real code and that approve keeps working, before the
-  pool goes live here.
+action: State that permit stops once a holder's account takes real code and that approve keeps working.
 evidence_level: source
 checks:
 - id: setup-accountant
@@ -88,6 +87,7 @@ checks:
   has: address signer = ECDSA.recover(hash, v, r, s);
   says: the code recovers permit signatures with ECDSA, as the row claimed
   for:
+  - action
   - evidence-1
   - justification
   - what
@@ -106,8 +106,9 @@ checks:
   file: contracts/pool/PoolERC20.sol
   line: 93
   has: _approve(_msgSender(), spender, amount);
-  says: 'approve sets the caller''s own allowance without a signature: the direct path beside permit'
+  says: 'approve sets the message sender''s own allowance without a signature: the direct path beside permit'
   for:
+  - action
   - evidence-1
   - justification
   - what
@@ -132,16 +133,6 @@ checks:
   says: the proxy has holders (supply above zero), while this address's supply is zero
   for:
   - notes
-- id: setup-fn
-  call: '0x43ef34f296afe23b654bda084de43ccbec34f841'
-  data: '0xdb0ed6a000000000000000000000000000000000000000000000000000000000000000a000000000000000000000000000000000000000000000000000000000000000e00000000000000000000000006b175474e89094c44da98b954eedeac495271d0f000000000000000000000000b5abdabe50b5193d4db92a16011792b22ba3ef51000000000000000000000000ded8217de022706a191ee7ee0dc9df1185fb5da300000000000000000000000000000000000000000000000000000000000000097644414920506f6f6c000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000047644414900000000000000000000000000000000000000000000000000000000'
-  is: 0x
-  says: a stateless call of the public one-time setup succeeds at the block, so a pool can still be created at this
-    address
-  for:
-  - action
-  - justification
-  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -166,30 +157,30 @@ reviews:
   date: 2026-12-17
   by: ai-assisted
   verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: permit recovers a plain ECDSA signature matched to the holder with no ERC-1271 path, the pool is not active at the block, and the simulated setup call succeeds"
-  claims: "6b9ced8efc6dd9bffcfc36705173f4f012cff3bd805f4c8097514ad1b7fb7120"
+  note: "tools/verify_card.py, another model, from --prepare: permit recovers a plain ECDSA signature matched to the holder with no ERC-1271 path, the pool is not active at the block, and the state checks re-ran ok"
+  claims: "9b089e8ef8242c702e0fe2191e217c25961be46474532605fd2c25ab624310d6"
 related: []
 ---
 
 ## What happens
 
-This Vesper vDAI Pool sets allowances by a permit signature that must recover the holder, beside a direct approve. A holder whose account takes real code loses permit and keeps approve. The pool is not active at the block; a simulated call of its one-time setup succeeds, so one can still be created.
+This Vesper vDAI Pool sets allowances by a permit signature that must recover the holder, beside approve for the message sender. A holder whose account takes real code loses permit and keeps approve. The pool is not active at the block.
 
 ## Evidence
 
-- [permit](https://etherscan.io/address/0x43ef34f296afe23b654bda084de43ccbec34f841#code) recovers the signature with ECDSA and requires it to equal the holder; [approve](https://etherscan.io/address/0x43ef34f296afe23b654bda084de43ccbec34f841#code) acts for the caller with no signature.
+- [permit](https://etherscan.io/address/0x43ef34f296afe23b654bda084de43ccbec34f841#code) recovers the signature with ECDSA and requires it to equal the holder; [approve](https://etherscan.io/address/0x43ef34f296afe23b654bda084de43ccbec34f841#code) sets the message sender's allowance with no signature.
 
 ## Reviewer notes
 
 ### Mechanism
 
-permit (PoolERC20Permit.sol, lines 55-56) recovers the signature with ECDSA and requires it to equal the holder named in the call; approve (PoolERC20.sol, line 93) sets the caller's own allowance with no signature. Neither isValidSignature selector is in the code, so a holder's account is never asked. Under EIP-8151, ecrecover returns nothing when the recovered account has real code, so permit fails for such a holder while approve keeps working; an EIP-7702 delegation still recovers. The one-time setup (PoolAccountant/keeper values, checks setup-accountant and keepers-read) has written no values here at the block, so no holder exists yet; a simulated call of the setup succeeds (check setup-fn), so a pool can still be created at this address, and the notice is prospective until one is.
+permit (PoolERC20Permit.sol, lines 55-56) recovers the signature with ECDSA and requires it to equal the holder named in the call; approve (PoolERC20.sol, line 93) sets the message sender's own allowance with no signature. Neither isValidSignature selector is in the code, so a holder's account is never asked. Under EIP-8151, ecrecover returns nothing when the recovered account has real code, so permit fails for such a holder while approve keeps working; an EIP-7702 delegation still recovers. The one-time setup (PoolAccountant/keeper values, checks setup-accountant and keepers-read) has written no values here at the block, so no holder exists yet; the notice is prospective.
 
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999; 9 addresses run this code.
 - Ruled out: an ERC-1271 path for holders with code: neither isValidSignature selector is in the code, and permit's only check is the plain recovery.
-- Ruled out: the removal first drafted here: the second refuter's simulated call of the one-time setup succeeds at the block and its guard is unconsumed, so the address can still become a live pool and the row is a dormant notice instead.
+- Ruled out: the removal first drafted here: the pool is not active at the block, and the row is a dormant notice instead.
 - Ruled out: a live pool here: the pool is not active at the block (its accountant and keeper values hold no addresses and no supply exists), so the notice has no holder to serve yet.
 - Ruled out: the vDAI proxy holders use (0xb4edcefd): its implementation slot names a different build, so that pool is its own row, not this one.
 

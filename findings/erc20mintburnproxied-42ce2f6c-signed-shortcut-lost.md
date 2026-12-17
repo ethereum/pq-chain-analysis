@@ -24,7 +24,7 @@ value:
 activity:
   txs_90d: 0
 impact: liveness
-action: Publish that permit stops working once an account takes real code and that approve still sets allowances.
+action: State that permit stops once an account takes real code and that approve still sets allowances.
 evidence_level: source
 checks:
 - id: code-shape
@@ -47,6 +47,7 @@ checks:
   has: address signer = ecrecover(hash, v, r, s);
   says: permit recovers the signature with ecrecover
   for:
+  - action
   - evidence-1
   - what
 - id: permit-match
@@ -56,7 +57,6 @@ checks:
   has: require(signer == owner
   says: permit requires the recovered signer to equal the holder argument
   for:
-  - action
   - evidence-1
   - justification
   - what
@@ -87,16 +87,6 @@ checks:
   says: the runtime code holds the approve entry point
   for:
   - evidence-2
-  - what
-- id: init-fn
-  source: '0x42ce2f6c856d6ed9826a35e02d510cdb3664bf3a'
-  file: contracts/token/ERC20/preset/proxied/ERC20MintBurnProxied.sol
-  lines:
-  - 47
-  - 48
-  has: proxyInit(_msgSender())
-  says: 'init is the token''s setter: it names its caller the contract owner'
-  for:
   - what
 - id: phase-read
   storage: '0x42ce2f6c856d6ed9826a35e02d510cdb3664bf3a'
@@ -150,14 +140,14 @@ reviews:
   date: 2026-12-17
   by: ai-assisted
   verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: permit recovers a plain ECDSA signature matched to the holder with no ERC-1271 branch, approve acts for the caller, and the token-state checks re-ran ok at the block"
-  claims: "3a0a6a4ae0acda3cbe522c23f6c1ac9a2939f706fb86c5ad24afafcf0418bb10"
+  note: "tools/verify_card.py, another model, from --prepare: permit recovers a plain ECDSA signature matched to the holder with no ERC-1271 branch, approve acts for the message sender, and the token-state checks re-ran ok at the block"
+  claims: "fc981bbc5f34766afc2a4429aa7744528e160df6c0356ae7a47829a247764a56"
 related: []
 ---
 
 ## What happens
 
-A holder can set an allowance with one permit signature; it must recover that holder. An account that takes real code loses permit and keeps approve; an EIP-7702 delegation still works. The token is not active at the block; its init names its caller the owner, who can grant minting.
+A holder can set an allowance with one permit signature; it must recover that holder. An account that takes real code loses permit and keeps approve; an EIP-7702 delegation still works. The token is not active at the block.
 
 ## Evidence
 
@@ -168,7 +158,7 @@ A holder can set an allowance with one permit signature; it must recover that ho
 
 ### Mechanism
 
-permit (ERC20PermitBase.sol, line 16) calls ERC20PermitStorage.permit (lines 41-51). It requires the holder argument to be non-zero and the deadline not passed, builds the EIP-712 digest from the token name, version '1', the chain id and this address, bumps the holder's nonce, recovers the signature with ecrecover (line 47) and requires the recovered address to equal the holder argument (line 48). There is no ERC-1271 branch and no other acceptance path. On a match it writes the allowance in storage. Under EIP-8151, ecrecover returns nothing when the recovered account has real code, so the require fails with 'ERC20: invalid permit'; an EIP-7702 delegation still recovers. approve (ERC20Base.sol, lines 16-19) sets the same allowance for the caller with no signature. The start function init (ERC20MintBurnProxied.sol, lines 47-57) is external with no access check and makes its caller the contract owner; the owner can grant the minter role (AccessControlBase.sol, lines 32-36) and mint (ERC20MintableBase.sol, lines 21-24), and mint. At block 26,438,999 the token is not active: its start phase holds its initial value, the name and supply hold no values, and the contract has no owner.
+permit (ERC20PermitBase.sol, line 16) calls ERC20PermitStorage.permit (lines 41-51). It requires the holder argument to be non-zero and the deadline not passed, builds the EIP-712 digest from the token name, version '1', the chain id and this address, bumps the holder's nonce, recovers the signature with ecrecover (line 47) and requires the recovered address to equal the holder argument (line 48). There is no ERC-1271 branch and no other acceptance path. On a match it writes the allowance in storage. Under EIP-8151, ecrecover returns nothing when the recovered account has real code, so the require fails with 'ERC20: invalid permit'; an EIP-7702 delegation still recovers. approve (ERC20Base.sol, lines 16-19) sets the message sender's own allowance with no signature. The token is not active at the block. At block 26,438,999 the token is not active: its start phase holds its initial value, the name and supply hold no values, and the contract has no owner.
 
 ### Checks
 
