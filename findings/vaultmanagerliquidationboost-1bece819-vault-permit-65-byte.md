@@ -2,9 +2,9 @@
 id: vaultmanagerliquidationboost-1bece819-vault-permit-65-byte
 format: 2
 title: Angle wETH-EUR vault permit caps smart-account signatures at 65 bytes
-status: candidate
+status: confirmed
 severity: LOW
-justification: Post-quantum accounts cannot sign a vault approval but can call setApprovalForAll directly. LOW.
+justification: Accounts with post-quantum keys lose only the signed vault approval; setApprovalForAll does the same directly.
 category: quantum-exposure
 pattern: PQ-3
 study:
@@ -211,13 +211,19 @@ sources:
   date: 2026-12-17
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a268eb-b31c-7271-9eeb-465fa927f9f1, Claude (Anthropic)"
+  date: 2026-12-17
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: permit (VaultManagerPermit.sol:70-71) checks code first and passes only abi.encodePacked(r, s, v) to ERC-1271; live/short/direct-call checks confirm the 65-byte limit and setApprovalForAll"
+  claims: "f927a7ab7e0bcb13a4e00bc67a100fd403ead025717fce76d123b7fb741c406f"
 related: []
 ---
 
 ## What happens
 
-This Angle wETH-EUR vault manager's permit lets a vault owner approve an operator for all its vaults by signature. An owner with code is asked through ERC-1271 with r, s and v packed into 65 bytes, so an account with post-quantum keys cannot sign it. setApprovalForAll still works.
+This Angle wETH-EUR vault manager's permit lets a vault owner approve an operator for all its vaults by signature. An owner with code is asked through ERC-1271 with r, s and v packed into 65 bytes, so an account needing a longer signature cannot sign it. setApprovalForAll still works.
 
 ## Evidence
 
@@ -247,3 +253,5 @@ permit (VaultManagerPermit.sol, lines 39 to 79) checks the deadline (48), reject
 
 - 2026-12-17: scaffolded by tools/new_finding.py at block 26640000.
 - 2026-12-17: judgment written for #3208.
+- 2026-12-17: reworded for #3240: What happens names the 65-byte limit, and the justification states why it is LOW.
+- 2026-12-17: the lead ruled PQ-3 with a surviving direct path is LOW (#3240).
