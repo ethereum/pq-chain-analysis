@@ -1,0 +1,95 @@
+{
+ "verdict": "not-affected",
+ "disproof": {
+  "text": "0x66cf392d1627404311ee126292c4c949bccb3025 is implementation code, not used on its own: it is what the ERC-1967 proxy 0x90e9d7189d605a824c2481fe88a1d9a7ddfaf71d runs. The proxy's implementation slot reads this address and its code holds the EIP-1967 implementation slot constant; through this code the proxy answers the token's name \"Tolani Utility Token\", symbol \"TUT\" and total supply of 100,000,000 TUT (18 decimals). This address is not itself a proxy, its own total supply is 0, it holds no ETH, and its transaction count is 1, its deployment. The permit and delegateBySig shortcuts the row is about are in this code, but the token's supply lives in the proxy's storage, so the row belongs to the proxy 0x90e9d7189d605a824c2481fe88a1d9a7ddfaf71d, which the reader files as its own row.",
+  "checks": [
+   "code-here",
+   "proxy-slot",
+   "proxy-erc1967",
+   "proxy-name",
+   "proxy-symbol",
+   "proxy-supply",
+   "not-a-proxy",
+   "impl-supply",
+   "impl-eth",
+   "impl-nonce",
+   "permit-recover",
+   "delegate-recover"
+  ]
+ },
+ "questions": [],
+ "results": [
+  {
+   "id": "code-here",
+   "says": "this address holds the 15,885-byte TUTTokenSmart implementation code",
+   "status": "ok",
+   "found": "contract, 15,885 bytes"
+  },
+  {
+   "id": "proxy-slot",
+   "says": "the proxy's implementation slot reads this address: the proxy runs this code",
+   "status": "ok",
+   "found": "0x00000000000000000000000066cf392d1627404311ee126292c4c949bccb3025"
+  },
+  {
+   "id": "proxy-erc1967",
+   "says": "the proxy's code holds the EIP-1967 implementation slot constant: it is an ERC-1967 proxy",
+   "status": "ok",
+   "found": "present in 170 bytes"
+  },
+  {
+   "id": "proxy-name",
+   "says": "the proxy answers the token name Tolani Utility Token through this code",
+   "status": "ok",
+   "found": "Tolani Utility Token"
+  },
+  {
+   "id": "proxy-symbol",
+   "says": "the proxy answers the token symbol TUT through this code",
+   "status": "ok",
+   "found": "TUT"
+  },
+  {
+   "id": "proxy-supply",
+   "says": "the proxy holds the token supply: 100,000,000 TUT at 18 decimals",
+   "status": "ok",
+   "found": "100000000000000000000000000"
+  },
+  {
+   "id": "not-a-proxy",
+   "says": "this address is not itself a proxy",
+   "status": "ok",
+   "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+  },
+  {
+   "id": "impl-supply",
+   "says": "no token supply exists at this address itself",
+   "status": "ok",
+   "found": "0"
+  },
+  {
+   "id": "impl-eth",
+   "says": "this address holds no ETH",
+   "status": "ok",
+   "found": "0"
+  },
+  {
+   "id": "impl-nonce",
+   "says": "its transaction count is 1, its deployment: it never created a contract",
+   "status": "ok",
+   "found": "1"
+  },
+  {
+   "id": "permit-recover",
+   "says": "permit checks the user's ECDSA signature against the token owner in this code",
+   "status": "ok",
+   "found": "@openzeppelin/contracts-upgradeable/token/ERC20/extensions/ERC20PermitUpgradeable.sol lines 64-64: address signer = ECDSA.recover(hash, v, r, s);"
+  },
+  {
+   "id": "delegate-recover",
+   "says": "delegateBySig checks the user's ECDSA signature in this code",
+   "status": "ok",
+   "found": "@openzeppelin/contracts-upgradeable/governance/utils/VotesUpgradeable.sol lines 166-180: function delegateBySig( address delegatee, uint256 nonce, uint256 expiry, uint8 v, bytes32 r, bytes32 s ) public virtual"
+  }
+ ]
+}

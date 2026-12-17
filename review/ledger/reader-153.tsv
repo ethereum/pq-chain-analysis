@@ -281,3 +281,6 @@ at	key	who	step	outcome	detail
 2026-12-17T14:08:45Z	signed-shortcut-lost|0x90e9d7189d605a824c2481fe88a1d9a7ddfaf71d	reader-153	add		proxy of 0x66cf392d (ERC-1967): Tolani Utility Token TUT, 100,000,000 supply; the implementation row 0x66cf392d is not used on its own.
 2026-12-17T14:14:53Z	signed-shortcut-lost|0x66fbe05e631400340e76d5246823c112052d761c	a-66fbe05e	author	finding	confirmed INFORMATIONAL PQ-19 as metatransactionrelayer-66fbe05e-signed-shortcut-lost
 2026-12-17T14:16:10Z	signed-shortcut-lost|0x66cf392d1627404311ee126292c4c949bccb3025	r-66cf392d	refuter	agree	
+2026-12-17T14:24:35Z	signed-shortcut-lost|0x66cf392d1627404311ee126292c4c949bccb3025	r-66cf392d-2	refuter	agree	
+2026-12-17T14:25:08Z	signed-shortcut-lost|0x66cf392d1627404311ee126292c4c949bccb3025	reader-153	reader	removed	TUTTokenSmart at 0x66cf392d is the implementation behind the ERC-1967 proxy 0x90e9d7189d605a824c2481fe88a1d9a7ddfaf71d (Tolani Utility Token TUT, 100,000,000 supply through the proxy): it is not used on its own (own totalSupply 0, ETH 0, nonce 1, not a proxy), and the permit/delegateBySig signed shortcuts live in the proxy's state, whose own row signed-shortcut-lost|0x90e9d718 is added here. Two refuters agree.
+2026-12-17T14:25:15Z	signed-shortcut-lost|0x67514862195ba8906eb9cd0d4ae90287fd4b0b44	reader-153	take		

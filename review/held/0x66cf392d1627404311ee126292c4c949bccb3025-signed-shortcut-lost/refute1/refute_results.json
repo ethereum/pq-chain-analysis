@@ -1,0 +1,176 @@
+[
+ {
+  "id": "impl-code",
+  "says": "the address holds the 15,885-byte TUTTokenSmart implementation code",
+  "status": "ok",
+  "found": "contract, 15,885 bytes"
+ },
+ {
+  "id": "impl-slot-zero",
+  "says": "the EIP-1967 implementation slot at this address reads 0: this address is not a proxy",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "impl-supply",
+  "says": "this address's own token supply is 0",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "impl-name",
+  "says": "this address's own token name is the empty string",
+  "status": "ok",
+  "found": ""
+ },
+ {
+  "id": "impl-symbol",
+  "says": "this address's own token symbol is the empty string",
+  "status": "ok",
+  "found": ""
+ },
+ {
+  "id": "impl-eth",
+  "says": "this address holds 0 ETH",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "impl-nonce",
+  "says": "the transaction count is 1, its deployment: it has created no contract",
+  "status": "ok",
+  "found": "1"
+ },
+ {
+  "id": "impl-init-slot",
+  "says": "the ERC-7201 Initializable slot reads 2^64-1, the value _disableInitializers writes",
+  "status": "ok",
+  "found": "0x000000000000000000000000000000000000000000000000ffffffffffffffff"
+ },
+ {
+  "id": "impl-init-reverts",
+  "says": "initialize reverts with InvalidInitialization (0xf92ee8a9) at this address",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted', 'data': '0xf92ee8a9'})"
+ },
+ {
+  "id": "impl-forwarder",
+  "says": "the ERC-2771 trusted forwarder is the contract 0xd8253782c45a12053594b9deB72d8e8aB2Fca54c",
+  "status": "ok",
+  "found": "0xd8253782c45a12053594b9deb72d8e8ab2fca54c"
+ },
+ {
+  "id": "forwarder-code",
+  "says": "the trusted forwarder's code carries the GelatoRelay1BalanceERC2771 identifier",
+  "status": "ok",
+  "found": "present in 4,791 bytes"
+ },
+ {
+  "id": "proxy-code",
+  "says": "the proxy at 0x90e9d7189d605a824c2481fe88a1d9a7ddfaf71d holds 170 bytes of proxy code",
+  "status": "ok",
+  "found": "contract, 170 bytes"
+ },
+ {
+  "id": "proxy-slot",
+  "says": "the proxy's EIP-1967 implementation slot reads this address",
+  "status": "ok",
+  "found": "0x00000000000000000000000066cf392d1627404311ee126292c4c949bccb3025"
+ },
+ {
+  "id": "proxy-erc1967",
+  "says": "the proxy's code holds the EIP-1967 implementation-slot constant",
+  "status": "ok",
+  "found": "present in 170 bytes"
+ },
+ {
+  "id": "proxy-name",
+  "says": "the proxy answers the token name Tolani Utility Token through this code",
+  "status": "ok",
+  "found": "Tolani Utility Token"
+ },
+ {
+  "id": "proxy-symbol",
+  "says": "the proxy answers the token symbol TUT through this code",
+  "status": "ok",
+  "found": "TUT"
+ },
+ {
+  "id": "proxy-supply",
+  "says": "the proxy answers a total supply of 100,000,000 TUT (18 decimals)",
+  "status": "ok",
+  "found": "100000000000000000000000000"
+ },
+ {
+  "id": "proxy-decimals",
+  "says": "the proxy answers 18 decimals",
+  "status": "ok",
+  "found": "18"
+ },
+ {
+  "id": "permit-selector",
+  "says": "the EIP-2612 permit selector is present in the runtime code",
+  "status": "ok",
+  "found": "0xd505accf present"
+ },
+ {
+  "id": "delegate-selector",
+  "says": "the delegateBySig selector is present in the runtime code",
+  "status": "ok",
+  "found": "0xc3cda520 present"
+ },
+ {
+  "id": "permit-recover",
+  "says": "permit checks the user's ECDSA signature in this code",
+  "status": "ok",
+  "found": "@openzeppelin/contracts-upgradeable/token/ERC20/extensions/ERC20PermitUpgradeable.sol lines 64-64: address signer = ECDSA.recover(hash, v, r, s);"
+ },
+ {
+  "id": "delegate-recover",
+  "says": "delegateBySig checks the user's ECDSA signature in this code",
+  "status": "ok",
+  "found": "@openzeppelin/contracts-upgradeable/governance/utils/VotesUpgradeable.sol lines 166-180: function delegateBySig( address delegatee, uint256 nonce, uint256 expiry, uint8 v, bytes32 r, bytes32 s ) public virtual"
+ },
+ {
+  "id": "ecdsa-recover",
+  "says": "the signature recovery is the ecrecover precompile call at ECDSA.sol line 148",
+  "status": "ok",
+  "found": "@openzeppelin/contracts/utils/cryptography/ECDSA.sol lines 148-148: address signer = ecrecover(hash, v, r, s);"
+ },
+ {
+  "id": "src-disable-init",
+  "says": "the constructor calls _disableInitializers",
+  "status": "ok",
+  "found": "contracts/TUTTokenSmartV2.sol lines 62-64: constructor(address trustedForwarder) ERC2771ContextUpgradeable(trustedForwarder) { _disableInitializers(); }"
+ },
+ {
+  "id": "src-initialize",
+  "says": "initialize is the token's only initializer function (lines 71-76)",
+  "status": "ok",
+  "found": "contracts/TUTTokenSmartV2.sol lines 71-76: function initialize( address owner, uint256 initialSupply, uint256 cap, address forwarder ) external initializer {"
+ },
+ {
+  "id": "src-disable-write",
+  "says": "_disableInitializers writes type(uint64).max into the ERC-7201 Initializable slot",
+  "status": "ok",
+  "found": "@openzeppelin/contracts-upgradeable/proxy/utils/Initializable.sol lines 192-203: function _disableInitializers() internal virtual { // solhint-disable-next-line var-name-mixedcase InitializableStorage "
+ },
+ {
+  "id": "upgrade-onlyproxy",
+  "says": "onlyProxy reverts when called at the implementation itself",
+  "status": "ok",
+  "found": "@openzeppelin/contracts-upgradeable/proxy/utils/UUPSUpgradeable.sol lines 101-107: function _checkProxy() internal view virtual { if ( address(this) == __self || // Must be called through delegatecall ER"
+ },
+ {
+  "id": "upgrade-delegatecall",
+  "says": "the delegatecall in the code is the UUPS upgrade path in Address.functionDelegateCall",
+  "status": "ok",
+  "found": "@openzeppelin/contracts/utils/Address.sol lines 97-97: (bool success, bytes memory returndata) = target.delegatecall(data);"
+ },
+ {
+  "id": "upgrade-utils",
+  "says": "ERC1967Utils.upgradeToAndCall reaches the delegatecall with the new implementation",
+  "status": "ok",
+  "found": "@openzeppelin/contracts/proxy/ERC1967/ERC1967Utils.sol lines 72-72: Address.functionDelegateCall(newImplementation, data);"
+ }
+]
