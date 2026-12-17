@@ -283,7 +283,8 @@ def render(draft: dict, d: dict, backs: dict[str, set]) -> tuple[str, str, dict]
 
 
 def card(head: dict, text: str) -> str:
-    """What a reader of the site sees: nothing of the reviewer notes, the checks or the working fields."""
+    """What a reader of the site sees: nothing of the reviewer notes, the checks or the working fields. A card that
+    says `unfixed` shows it too: the refuter judges it (REFUTER.md)."""
     patterns, studies, cats = registry()
     c, v, a = head.get("contract") or {}, head.get("value") or {}, head.get("activity") or {}
     body = text.split("\n---\n", 1)[1]
@@ -307,6 +308,7 @@ def card(head: dict, text: str) -> str:
              f"Upgradeable: {c.get('upgradeable') or 'not established'}",
              f"Code: {c.get('code')} ({c.get('code_url')})", "",
              f"Why this severity: {head.get('justification')}", "",
+             *([f"Not fixed by the amended EIP-8151: {head['unfixed']}", ""] if head.get("unfixed") else []),
              f"What happens: {what}", "",
              f"What the team can do: {head.get('action') or '(left empty)'}", "", "Evidence:", ev]
     return "\n".join(lines) + "\n"
