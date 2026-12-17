@@ -1,0 +1,56 @@
+{
+ "cold_read": {
+  "what_is_wrong": "Buyer mints of the Lateral Lines NFT need an ECDSA signature from one stored signer key; if that key's account takes real code, the contract refuses its signatures and nothing but an upgrade replaces the key.",
+  "how_bad": "INFORMATIONAL notice: only the key holder's own migration breaks it, and minting is already closed because all 20 tokens are minted.",
+  "whose_money": "Nobody's at the block: the proxy holds $0; a signed mint pays the sale splitter.",
+  "what_can_the_team_do": "When an upgrade reopens minting, replace the signer or make sure its account has no real code."
+ },
+ "parts": [
+  {"part": "what-1", "holds": true, "why": "KitV1.sol 136-168: safeMint requires _verifySigner(hash, signature, _signer) (line 144), an OZ ECDSA recover compared with the stored key (line 125); the name call returns Lateral Lines at this proxy. The owner-only airdrop mints without a signature but is a gift, not a sale to a buyer, and is capped by the same maxSupply", "checks": ["sig-line", "name-here"]},
+  {"part": "what-2", "holds": true, "why": "At this proxy maxSupply (slot 0x162) is 20 and the counter (slot 0x168) is 20; safeMint line 161 and airdrop line 177 both require room under maxSupply, and only initialize (line 90) sets maxSupply, so no mint can happen. The ProxyAdmin 0x1f695ade is this proxy's admin, points it at 0x129a1663, and its owner is a code-less account with 33 transactions, so an upgrade can reopen it", "checks": ["cap-here", "counter-here", "admin-of-proxy", "impl-of-proxy", "admin-owner-eoa", "admin-owner-nonce"]},
+  {"part": "what-3", "holds": true, "why": "_signer is written only at line 92 in initialize, which has run (slot 0 is 1); no setter exists, so a signer with code makes recover never equal it and safeMint reverts until an upgrade", "checks": ["signer-only-init", "init-done", "signer-here"]},
+  {"part": "evidence-1", "holds": true, "why": "Same lines 92 and 144 of the verified implementation, initialized at this proxy", "checks": ["sig-line", "signer-only-init", "init-done"]},
+  {"part": "evidence-2", "holds": true, "why": "maxSupply() at this proxy returns 20; the counter is 20, so ids 0-19 were minted (token 19 exists per the author's ownerOf check)", "checks": ["cap-here", "counter-here"]},
+  {"part": "title", "holds": true, "why": "The mint signer has no setter; only an upgrade replaces it", "checks": ["signer-only-init"]},
+  {"part": "justification", "holds": true, "why": "Signed mints need the stored key; the cap of 20 is reached at this proxy", "checks": ["sig-line", "cap-here", "counter-here"]},
+  {"part": "severity", "holds": true, "why": "PQ-17 notice: nothing breaks under EIP-8151 unless the signer key (code-less at the block) moves to code; INFORMATIONAL is the notice rating, and the dormancy is stated", "checks": ["signer-eoa"]},
+  {"part": "pattern", "holds": true, "why": "One trusted signing key with no rotation; consequence only if its holder migrates: PQ-17", "checks": ["signer-only-init"]},
+  {"part": "action", "holds": true, "why": "The live ProxyAdmin owner can upgrade; an upgrade reopening the cap is the only way minting resumes, so replacing or checking the signer there is the right step", "checks": ["admin-of-proxy", "admin-owner-nonce"]},
+  {"part": "whose", "holds": true, "why": "The proxy holds 0 ETH and no priced tokens; value 0, so whose may stay empty", "checks": ["eth-here"]},
+  {"part": "facts", "holds": true, "why": "Proxy of 0x129a1663, admin 0x1f695ade, upgradeable yes: read from this address's own slots and its ProxyAdmin", "checks": ["admin-of-proxy", "impl-of-proxy"]}
+ ],
+ "attempts": {
+  "erc1271": {"result": "tried-holds", "note": "KitV1 and its OZ ECDSA library have no isValidSignature call or code-size branch; the ERC-1271 selector is not in the implementation's code", "checks": ["no-1271"]},
+  "unused-implementation": {"result": "does-not-apply", "note": "This address is the initialized proxy holding the collection's state (name, cap, counter), not the implementation"},
+  "key-state": {"result": "tried-holds", "note": "The stored signer at this proxy is 0xaf8b4c02..., set and with no code at the block; it is the key line 144 checks", "checks": ["signer-here", "signer-eoa"]},
+  "setter": {"result": "tried-holds", "note": "No signer setter exists (only initialize writes it); the upgrade path is the ProxyAdmin, whose owner is a live code-less account", "checks": ["signer-only-init", "admin-of-proxy", "admin-owner-eoa", "admin-owner-nonce"]},
+  "path-closed": {"result": "tried-holds", "note": "The signed path is closed by the reached cap with no setter, but the ProxyAdmin owner (33 txs) can upgrade and reopen it; the card states the dormancy and the reopening, as a notice must", "checks": ["cap-here", "counter-here", "admin-owner-nonce"]},
+  "direct-path": {"result": "tried-holds", "note": "airdrop is owner-only and capped by the same maxSupply, so it does not mint for buyers and is also closed now", "checks": ["airdrop-cap"]},
+  "rechecked-later": {"result": "does-not-apply", "note": "A mint signature is used once at mint time; nothing checks it later on chain"},
+  "taken-back": {"result": "does-not-apply", "note": "Not a rated PQ-15 card"},
+  "wrong-code": {"result": "tried-holds", "note": "The ProxyAdmin reports 0x129a1663 as this proxy's implementation, the code the card cites", "checks": ["impl-of-proxy"]},
+  "value-whose": {"result": "tried-holds", "note": "0 ETH at this proxy; card says $0", "checks": ["eth-here"]},
+  "children": {"result": "does-not-apply", "note": "The verification is in KitV1 itself (line 144); it deploys nothing and the only external call is the payment to the splitter"},
+  "gas": {"result": "does-not-apply", "note": "Not a gas finding; OZ ECDSA recover uses the ecrecover builtin, which forwards all remaining gas"},
+  "breaks-by-itself": {"result": "tried-holds", "note": "The signer has no code, so under EIP-8151 alone its recovery still matches; no fixed gas amount is in the path", "checks": ["signer-eoa"]}
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {"id": "sig-line", "source": "0x129a1663b8a538e8627e9e2a40321c1fa739ac6f", "file": "contracts/KitV1.sol", "line": 144, "has": "require(_verifySigner(hash, signature, _signer), \"Invalid signature\");", "says": "safeMint requires a signature from the stored signer"},
+  {"id": "signer-only-init", "source": "0x129a1663b8a538e8627e9e2a40321c1fa739ac6f", "file": "contracts/KitV1.sol", "line": 92, "has": "_signer = config.signer;", "says": "the signer is written in initialize"},
+  {"id": "airdrop-cap", "source": "0x129a1663b8a538e8627e9e2a40321c1fa739ac6f", "file": "contracts/KitV1.sol", "line": 177, "has": "(tokenId + recipients.length) <= maxSupply,", "says": "the owner airdrop is capped by maxSupply"},
+  {"id": "init-done", "storage": "0xc06c071e540aeb90e2757364b6ad3705e5368761", "slot": "0x0", "is": "0x0000000000000000000000000000000000000000000000000000000000000001", "says": "this proxy is initialized"},
+  {"id": "name-here", "call": "0xc06c071e540aeb90e2757364b6ad3705e5368761", "fn": "name()(string)", "is": "Lateral Lines", "says": "the collection name at this proxy"},
+  {"id": "cap-here", "storage": "0xc06c071e540aeb90e2757364b6ad3705e5368761", "slot": "0x162", "is": "0x0000000000000000000000000000000000000000000000000000000000000014", "says": "maxSupply at this proxy is 20"},
+  {"id": "counter-here", "storage": "0xc06c071e540aeb90e2757364b6ad3705e5368761", "slot": "0x168", "is": "0x0000000000000000000000000000000000000000000000000000000000000014", "says": "the token counter at this proxy is 20"},
+  {"id": "signer-here", "storage": "0xc06c071e540aeb90e2757364b6ad3705e5368761", "slot": "0x166", "is": "0x000000000000000000000000af8b4c025b8ad35641168fe4fd527c7b73bb9ed1", "says": "this proxy's stored signer"},
+  {"id": "signer-eoa", "code": "0xaf8b4c025b8ad35641168fe4fd527c7b73bb9ed1", "is": "empty", "says": "the signer has no code"},
+  {"id": "admin-of-proxy", "call": "0x1f695ade5e13b8d7bdc41f5340c090cbfcd4eb47", "fn": "getProxyAdmin(address)(address)", "args": ["0xc06c071e540aeb90e2757364b6ad3705e5368761"], "is": "0x1F695ADE5e13b8d7bdC41f5340C090cbfCD4eb47", "says": "the ProxyAdmin is this proxy's admin"},
+  {"id": "impl-of-proxy", "call": "0x1f695ade5e13b8d7bdc41f5340c090cbfcd4eb47", "fn": "getProxyImplementation(address)(address)", "args": ["0xc06c071e540aeb90e2757364b6ad3705e5368761"], "is": "0x129a1663b8a538e8627E9E2A40321C1fA739AC6f", "says": "this proxy runs KitV1 at 0x129a1663"},
+  {"id": "admin-owner-eoa", "code": "0x6bf283d7bfc75959f93c2a8e5233936146dcb201", "is": "empty", "says": "the ProxyAdmin owner has no code"},
+  {"id": "admin-owner-nonce", "nonce": "0x6bf283d7bfc75959f93c2a8e5233936146dcb201", "is": 33, "says": "the ProxyAdmin owner has sent 33 transactions"},
+  {"id": "eth-here", "call": "0xca11bde05977b3631167028862be2a173976ca11", "fn": "getEthBalance(address)(uint256)", "args": ["0xc06c071e540aeb90e2757364b6ad3705e5368761"], "is": "0", "says": "the proxy holds no ETH"},
+  {"id": "no-1271", "bytecode": "0x129a1663b8a538e8627e9e2a40321c1fa739ac6f", "has": "1626ba7e", "absent": true, "says": "no ERC-1271 selector in the implementation"}
+ ]
+}

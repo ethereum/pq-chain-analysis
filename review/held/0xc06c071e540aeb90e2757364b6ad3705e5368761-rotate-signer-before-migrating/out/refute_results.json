@@ -1,0 +1,92 @@
+[
+ {
+  "id": "sig-line",
+  "says": "safeMint requires a signature from the stored signer",
+  "status": "ok",
+  "found": "contracts/KitV1.sol lines 144-144: require(_verifySigner(hash, signature, _signer), \"Invalid signature\");"
+ },
+ {
+  "id": "signer-only-init",
+  "says": "the signer is written in initialize",
+  "status": "ok",
+  "found": "contracts/KitV1.sol lines 92-92: _signer = config.signer;"
+ },
+ {
+  "id": "airdrop-cap",
+  "says": "the owner airdrop is capped by maxSupply",
+  "status": "ok",
+  "found": "contracts/KitV1.sol lines 177-177: (tokenId + recipients.length) <= maxSupply,"
+ },
+ {
+  "id": "init-done",
+  "says": "this proxy is initialized",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000001"
+ },
+ {
+  "id": "name-here",
+  "says": "the collection name at this proxy",
+  "status": "ok",
+  "found": "Lateral Lines"
+ },
+ {
+  "id": "cap-here",
+  "says": "maxSupply at this proxy is 20",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000014"
+ },
+ {
+  "id": "counter-here",
+  "says": "the token counter at this proxy is 20",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000014"
+ },
+ {
+  "id": "signer-here",
+  "says": "this proxy's stored signer",
+  "status": "ok",
+  "found": "0x000000000000000000000000af8b4c025b8ad35641168fe4fd527c7b73bb9ed1"
+ },
+ {
+  "id": "signer-eoa",
+  "says": "the signer has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "admin-of-proxy",
+  "says": "the ProxyAdmin is this proxy's admin",
+  "status": "ok",
+  "found": "0x1f695ade5e13b8d7bdc41f5340c090cbfcd4eb47"
+ },
+ {
+  "id": "impl-of-proxy",
+  "says": "this proxy runs KitV1 at 0x129a1663",
+  "status": "ok",
+  "found": "0x129a1663b8a538e8627e9e2a40321c1fa739ac6f"
+ },
+ {
+  "id": "admin-owner-eoa",
+  "says": "the ProxyAdmin owner has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "admin-owner-nonce",
+  "says": "the ProxyAdmin owner has sent 33 transactions",
+  "status": "ok",
+  "found": "33"
+ },
+ {
+  "id": "eth-here",
+  "says": "the proxy holds no ETH",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "no-1271",
+  "says": "no ERC-1271 selector in the implementation",
+  "status": "ok",
+  "found": "absent in 11,820 bytes"
+ }
+]

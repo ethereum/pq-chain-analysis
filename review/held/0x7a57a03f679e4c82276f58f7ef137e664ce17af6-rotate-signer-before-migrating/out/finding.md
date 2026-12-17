@@ -1,0 +1,228 @@
+---
+id: kitv1-7a57a03f-signer-upgrade-only
+format: 2
+title: Discipline NFT mint signer needs an upgrade to change if it takes real code
+status: confirmed
+severity: INFORMATIONAL
+justification: Signed mints stop if the signing key takes real code, until an upgrade; all 20 tokens are minted
+  now.
+category: migration-notice
+pattern: PQ-17
+study: eip-8151-impact
+as_of: 2026-11-18
+block: 26438999
+contract:
+  address: '0x7a57a03f679e4c82276f58f7ef137e664ce17af6'
+  name: KitV1
+  code: verified
+  code_url: https://etherscan.io/address/0x129a1663b8a538e8627e9e2a40321c1fa739ac6f#code
+  proxy_of: '0x129a1663b8a538e8627e9e2a40321c1fa739ac6f'
+  copies: 1
+  upgradeable: 'yes'
+  admin: '0x1f695ade5e13b8d7bdc41f5340c090cbfcd4eb47'
+value:
+  usd: 0
+  basis: held
+activity: {}
+impact: liveness
+action: Replace the mint signer, or check its account has no real code, in any upgrade that reopens minting.
+evidence_level: source
+checks:
+- id: ecdsa
+  source: '0x129a1663b8a538e8627e9e2a40321c1fa739ac6f'
+  file: contracts/KitV1.sol
+  line: 125
+  has: return hash.toEthSignedMessageHash().recover(signature) == account;
+  says: the signature is recovered with ECDSA and compared with the given account
+  for:
+  - evidence-1
+  - justification
+  - what
+- id: mintsig
+  source: '0x129a1663b8a538e8627e9e2a40321c1fa739ac6f'
+  file: contracts/KitV1.sol
+  line: 144
+  has: require(_verifySigner(hash, signature, _signer), "Invalid signature");
+  says: safeMint requires a signature that recovers to the stored signer
+  for:
+  - evidence-1
+  - justification
+  - what
+- id: setsigner
+  source: '0x129a1663b8a538e8627e9e2a40321c1fa739ac6f'
+  file: contracts/KitV1.sol
+  lines:
+  - 80
+  - 92
+  has: _signer = config.signer;
+  says: initialize, guarded by initializer, is where the signer is set
+  for:
+  - action
+  - evidence-1
+  - justification
+  - what
+- id: initialized
+  storage: '0x7a57a03f679e4c82276f58f7ef137e664ce17af6'
+  slot: '0x0'
+  is: '0x0000000000000000000000000000000000000000000000000000000000000001'
+  says: the proxy is initialized, so initialize cannot run again
+  for:
+  - evidence-1
+  - justification
+  - what
+- id: signer
+  storage: '0x7a57a03f679e4c82276f58f7ef137e664ce17af6'
+  slot: '0x166'
+  is: '0x000000000000000000000000daa71aaae256d39b961b2df6e11903c6f7359799'
+  says: the stored signer is 0xdaa71aaa...
+  for:
+  - notes
+- id: signercode
+  code: '0xdaa71aaae256d39b961b2df6e11903c6f7359799'
+  is: empty
+  says: the signer's account has no code at the block
+  for:
+  - notes
+- id: signernonce
+  nonce: '0xdaa71aaae256d39b961b2df6e11903c6f7359799'
+  is: 0
+  says: the signer has sent no transaction
+  for:
+  - notes
+- id: supplycheck
+  source: '0x129a1663b8a538e8627e9e2a40321c1fa739ac6f'
+  file: contracts/KitV1.sol
+  line: 161
+  has: require(tokenId < maxSupply, "Exceed the max supply");
+  says: safeMint requires the next token id to be below maxSupply
+  for:
+  - what
+- id: maxsupply
+  call: '0x7a57a03f679e4c82276f58f7ef137e664ce17af6'
+  fn: maxSupply()(uint256)
+  is: '20'
+  says: the supply cap is 20
+  for:
+  - evidence-2
+  - justification
+  - what
+- id: counter
+  storage: '0x7a57a03f679e4c82276f58f7ef137e664ce17af6'
+  slot: '0x168'
+  is: '0x0000000000000000000000000000000000000000000000000000000000000014'
+  says: the token counter is 20, the cap
+  for:
+  - evidence-2
+  - justification
+  - what
+- id: last
+  call: '0x7a57a03f679e4c82276f58f7ef137e664ce17af6'
+  fn: ownerOf(uint256)(address)
+  args:
+  - '19'
+  is: '0xf3d0E50d24cD6f3F1C02Cabf6508E66d07E270a0'
+  says: token 19, the 20th, is minted
+  for:
+  - evidence-2
+  - what
+- id: nextnone
+  call: '0x7a57a03f679e4c82276f58f7ef137e664ce17af6'
+  fn: ownerOf(uint256)(address)
+  args:
+  - '20'
+  reverts_with: 'ERC721: invalid token ID'
+  says: no token 20 exists
+  for:
+  - what
+- id: adminslot
+  storage: '0x7a57a03f679e4c82276f58f7ef137e664ce17af6'
+  slot: '0xb53127684a568b3173ae13b9f8a6016e243e63b6e8ee1178d6a717850b5d6103'
+  is: '0x0000000000000000000000001f695ade5e13b8d7bdc41f5340c090cbfcd4eb47'
+  says: the proxy's admin is the ProxyAdmin 0x1f695ade...
+  for:
+  - action
+  - what
+- id: upgrade
+  selector: '0x1f695ade5e13b8d7bdc41f5340c090cbfcd4eb47'
+  fn: upgrade(address,address)
+  says: the proxy's admin contract has an upgrade function
+  for:
+  - action
+  - what
+- id: adminowner
+  call: '0x1f695ade5e13b8d7bdc41f5340c090cbfcd4eb47'
+  fn: owner()(address)
+  is: '0x6bf283D7Bfc75959f93c2A8e5233936146DCb201'
+  says: the proxy admin's owner is 0x6bf283d7...
+  for:
+  - action
+  - what
+- id: ownernonce
+  nonce: '0x6bf283d7bfc75959f93c2a8e5233936146dcb201'
+  is: 33
+  says: the admin's owner has sent 33 transactions, a live key
+  for:
+  - action
+  - what
+- id: paused
+  call: '0x7a57a03f679e4c82276f58f7ef137e664ce17af6'
+  fn: paused()(bool)
+  is: 'false'
+  says: the collection is not paused
+  for:
+  - notes
+- id: eth
+  call: '0xca11bde05977b3631167028862be2a173976ca11'
+  fn: getEthBalance(address)(uint256)
+  args:
+  - '0x7a57a03f679e4c82276f58f7ef137e664ce17af6'
+  is: '0'
+  says: the proxy holds no ETH
+  for:
+  - notes
+sources:
+- study: eip-8151-impact
+  who: Claude (families read, judged from bytecode or placed by measured rules)
+  date: 2026-11-19
+  by: ai-assisted
+  verdict: reported
+  rating: LOW
+  pattern: PQ-17
+reviews:
+- who: "skylenet:T-01a279ee-a373-77c4-ba6b-41a00411e77f, Anthropic Claude"
+  date: 2026-12-17
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: safeMint checks only ECDSA against _signer (KitV1.sol:125,144), set only in initialize (:92, run); supply 20/20 minted, so dormant; ProxyAdmin upgrade by a live owner reopens it"
+  claims: "39e0039725e845b816434d6954f9cec855fab12a61c65d4819e743529cdaa13c"
+related: []
+---
+
+## What happens
+
+This NFT collection mints a token to a buyer only with an ECDSA signature from its stored signing key. All 20 tokens are minted, so no mint can happen now; an upgrade can reopen it. If the key's account takes real code, signed mints stop until an upgrade replaces the key.
+
+## Evidence
+
+- [safeMint](https://etherscan.io/address/0x129a1663b8a538e8627e9e2a40321c1fa739ac6f#code) needs a signature that recovers to the stored signer, which only initialize sets, and it has run.
+- [maxSupply](https://etherscan.io/address/0x7a57a03f679e4c82276f58f7ef137e664ce17af6#readProxyContract) is 20 and token 19, the 20th, is minted.
+
+## Reviewer notes
+
+### Mechanism
+
+safeMint (KitV1, lines 136-168, reached through this proxy) requires _verifySigner(hash, signature, _signer) (line 144): the prefixed hash is recovered with ECDSA and compared with _signer (line 125). _signer is written only in initialize (line 92), guarded by initializer; slot 0 holds 1 here, so it has run and cannot run again. No other function writes _signer, so only an upgrade by the ProxyAdmin changes it. The stored signer 0xdaa71aaa... (slot 0x166, located by slots 0x164 and 0x165 matching saleSplitter and royaltySplitter) has no code and nonce 0. safeMint also requires tokenId < maxSupply (line 161); maxSupply is 20, set only in initialize (line 90), and the token counter (slot 0x168) is 20, so safeMint and the owner's airdrop (line 177) are closed under the current code. The EIP-1967 admin slot holds ProxyAdmin 0x1f695ade..., whose owner 0x6bf283d7... has no code and has sent 33 transactions; ProxyAdmin.upgrade can install code that reopens minting, so the path is dormant, not closed for good.
+
+### Checks
+
+- Header facts: this address alone, at block 26,438,999.
+- Ruled out: an ERC-1271 path for a signer with code: _verifySigner (lines 120-126) only compares the recovered address.
+- Ruled out: a setter for the signer: _signer is written only at line 92 in initialize, which has run here (slot 0 is 1).
+- Ruled out: a pause: paused() is false at the block, but the supply cap closes minting anyway.
+- Ruled out: a break with nobody migrating: the recovery uses the library's ecrecover with all gas, and no mint can run under the current code.
+- Ruled out: holdings: the proxy holds no ETH at the block; mint payments go straight to the sale splitter (line 165). Other KitV1 copies, such as 0x7b41dd5d, have their own state and card.
+
+### History
+
+- 2026-11-19: reported by study eip-8151-impact.
+- 2026-12-17: reviewed again and rewritten from checks that were re-run.
