@@ -2,7 +2,7 @@
 id: contract-18d7cd95-platform-signer
 format: 2
 title: Highlight's gasless mechanic mints free on one platform ECDSA key
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: A forged executor key mints free tokens on collections using this mechanic; the fix is an upgrade by Highlight's Safe.
 category: quantum-exposure
@@ -102,6 +102,42 @@ checks:
   is: "0x0000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000001"
   says: that vector allows one per user and has one sponsored and one minted
   for: [evidence-2, notes]
+- id: vector-2
+  call: "0x1bf979282181f2b7a640d17ab5d2e25125f2de5e"
+  data: "0x0410501820ef40c2f33c854d4dfbbe9c2b3bda9549d00808223a1dff8a905a0b715ed645"
+  is: "0x0000000000000000000000000c3dd3c403b6b5c0cce2a97f15820a4eae347fe7000000000000000000000000000000000000000000000000000000000000000000000000000000000000000018d7cd9515cef37be55b35ba08b19a6773a0f803000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+  says: a second vector of this mechanic is registered at MintManager, on a second collection
+  for: [notes]
+- id: vector-2-counts
+  call: "0x18d7cd9515cef37be55b35ba08b19a6773a0f803"
+  data: "0x0ae9410320ef40c2f33c854d4dfbbe9c2b3bda9549d00808223a1dff8a905a0b715ed645"
+  is: "0x0000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000e50000000000000000000000000000000000000000000000000000000000000000"
+  says: the second vector allows one per user and has 229 minted and none sponsored
+  for: [notes]
+- id: collection-1-supply
+  call: "0xcdae9331d1358bbbb80dbac1a2db0d9b89ac9ec1"
+  fn: limitSupply()(uint256)
+  is: 544
+  says: the first collection's supply cap is 544
+  for: [notes]
+- id: collection-1-minted
+  call: "0xcdae9331d1358bbbb80dbac1a2db0d9b89ac9ec1"
+  fn: totalSupply()(uint256)
+  is: 1
+  says: one token of the first collection is minted at the block
+  for: [notes]
+- id: collection-2-supply
+  call: "0x0c3dd3c403b6b5c0cce2a97f15820a4eae347fe7"
+  fn: limitSupply()(uint256)
+  is: 544
+  says: the second collection's supply cap is 544
+  for: [notes]
+- id: collection-2-minted
+  call: "0x0c3dd3c403b6b5c0cce2a97f15820a4eae347fe7"
+  fn: totalSupply()(uint256)
+  is: 231
+  says: 231 tokens of the second collection are minted at the block
+  for: [notes]
 - id: mint-not-executor
   call: "0x1bf979282181f2b7a640d17ab5d2e25125f2de5e"
   data: "0xfc2c997188f3e514dec22dd55a96f5f95f5db8b8c5cd884a1ad17fde8e3f235f1815947f0000000000000000000000007e5f4552091a69125d5dfcb7b8c2659029395bdf00000000000000000000000000000000000000000000000000000000000000050000000000000000000000000000000000000000000000000000000000000080000000000000000000000000000000000000000000000000000000000000012000000000000000000000000000000000000000000000000000000000000000bb0000000000000000000000000000000000000000000000000000ffffffffffff000000000000000000000000000000000000000000000000000000000000008000000000000000000000000000000000000000000000000000000000000000a000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000041b3d969c4033a637fe97948a1511906872abcc3e889c1ac2a1cb1579ebf48e16144551c889a6312a3a3aed3c9cdbb3158ac25cb22fdd5b3b7d7be6945bcabd2b81b00000000000000000000000000000000000000000000000000000000000000"
@@ -175,7 +211,13 @@ sources:
   date: 2026-12-17
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2824c-d277-7730-9dc6-3e689894cfad, DeepSeek"
+  date: 2026-12-17
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: gasless mechanic redemption recovered with ECDSA by a platform executor (implementation unverified, path run against deployed bytecode); 2 vectors on 2 collections, 543 and 313 tokens left under the collections' caps; MintManager owner Safe threshold 2 can upgrade."
+  claims: "abc9151b4faf6d49cab88ccc2695ec98c9322fb37f21cc29a94a608e07892f3a"
 related: []
 ---
 
@@ -192,26 +234,20 @@ Highlight's gasless mechanic lets MintManager mint on a collection when a platfo
 
 ### Mechanism
 
-MintManager stores this address as its gasless mechanic and, on mainnet, lets only a platform executor send mechanicMintNum to it, with no fee (lines 776-784). In the published source, the mechanic's mint with data decodes a burn id, expiry, seed and signature, recovers an EIP-712 redemption with ECDSA and requires a platform executor (GaslessMechanic.sol 603-640); that path skips the vector's sponsored and per-user counts. Run against the deployed code: with a test key in MintManager's executor index, its own signed redemption mints five tokens on a vector that allows one per user and has one sponsored and one minted; the same mint signed by another key reverts with InvalidSignature, and sent by a non-executor reverts with Unauthorized. The executor is a key with no code that has signed on chain. Path state: live (vector registered and not paused). Sponsorships (sponsorMints, sponsorMintsV2, both in the bytecode) take a price and fee from an executor-signed config. Removing the executor at MintManager (owner only) would end every gasless mint here with no other path, so the fix is an upgrade by the owner, a Safe with threshold 2: MEDIUM (step 3).
+MintManager stores this address as its gasless mechanic and, on mainnet, lets only a platform executor send mechanicMintNum to it, with no fee (lines 776-784). In the published source, the mint with data decodes a burn id, expiry, seed and signature, recovers an EIP-712 redemption with ECDSA and requires a platform executor (GaslessMechanic.sol 603-640); that path skips the vector's sponsored and per-user counts. Run against the deployed code: with a test key in MintManager's executor index, its signed redemption mints five tokens on a vector allowing one per user with one sponsored and one minted; another key's signature reverts InvalidSignature, and a non-executor sender reverts Unauthorized. The implementation (0x4e889a45…) is not verified on any explorer: the path was run against its bytecode and the sponsorship paths are read from Highlight's published source at commit 1141c57 (sponsor-source); evidence level bytecode, confirmed after this second reading. 2 vectors on 2 collections use it (vector, vector-2): 0xcdae9331 has 1 of 544 minted (collection-1-supply, collection-1-minted) and counts one per user, one minted, one sponsored (vector-counts), 543 left; 0x0c3dd3c4 has 231 of 544 minted (collection-2-supply, collection-2-minted), one per user, 229 minted, none sponsored (vector-2-counts), 313 left. The executor is a key with no code that has signed on chain. Path state: live (vector registered and not paused). Sponsorships (sponsorMints, sponsorMintsV2, in the bytecode) take a price and fee from an executor-signed config. Removing the executor at MintManager (owner only) would end every gasless mint here with no other path, so the fix is an upgrade by the owner, a Safe with threshold 2: MEDIUM (step 3).
 
 ### Checks
 
 - eth_getCode at block 26,640,000: 665 bytes
-- EIP-1967 implementation slot at block 26,640,000: 0x4e889a45401d4fd6968da97bdbd475dcc539613d
-- EIP-1967 admin slot empty; the implementation has an upgrade function; owner() at block 26,640,000: 0xe637e568e1e12a45528aa4069fe200e4276c8ae5
-- Sourcify/Blockscout/Routescan for 0x18d7cd9515cef37be55b35ba08b19a6773a0f803: verified, name ERC1967Proxy
-- Sourcify/Blockscout/Routescan for 0x4e889a45401d4fd6968da97bdbd475dcc539613d: not verified
+- EIP-1967 implementation slot at block 26,640,000: 0x4e889a45401d4fd6968da97bdbd475dcc539613d; admin slot empty; owner() at the block: 0xe637e568e1e12a45528aa4069fe200e4276c8ae5
+- Verified sources: proxy verified (ERC1967Proxy); implementation 0x4e889a45 not verified on Sourcify, Blockscout or Routescan.
 - value at block 26,640,000: 0.00 ETH + 1 priced token = $0
-- Upgradeable: upgradeTo to the current implementation succeeds from the owner Safe and reverts for another sender, read with eth_call at the block.
-- MintManager storage from its verified source: executor index mapping slot 165, gasless mechanic address slot 171. The test key is 0x7e5f…5bdf; redemptions were signed over the published EIP-712 domain and type, which the deployed code accepted.
-- Vector read is the one sponsored in the linked transaction; other vectors of this mechanic were not enumerated.
+- Upgradeable: upgradeTo to the current implementation succeeds from the owner Safe, reverts for another sender.
+- MintManager storage: executor index slot 165, gasless mechanic slot 171; test key 0x7e5f…5bdf, redemptions signed over the published EIP-712 domain and type, which the deployed code accepted.
+- Vectors: 2 vectors on 2 collections (vector, vector-2); counts and collection supplies read at the block (vector-counts, vector-2-counts, collection-1-supply, collection-1-minted, collection-2-supply, collection-2-minted).
 
 ### History
 
 - 2026-12-17: scaffolded by tools/new_finding.py at block 26640000.
 - 2026-12-17: judgment written for #3246.
-
-### Questions
-
-- The implementation's source is not verified on any explorer. The redemption path was run against the deployed code, but the sponsorship paths are read only from Highlight's published source. Can the team verify the implementation?
-- How many collections have a vector on this mechanic, and what do their supply caps leave to mint?
+- 2026-12-17: confirmed for #3273 (DeepSeek): 2 vectors, 543 and 313 left; unverified implementation, run against bytecode.
