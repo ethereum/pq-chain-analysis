@@ -1,0 +1,158 @@
+[
+ {
+  "id": "permit-fn",
+  "says": "the code has the permit function",
+  "status": "ok",
+  "found": "0xd505accf present"
+ },
+ {
+  "id": "approve-fn",
+  "says": "the code has a direct approve",
+  "status": "ok",
+  "found": "0x095ea7b3 present"
+ },
+ {
+  "id": "permit-body",
+  "says": "permit is defined here",
+  "status": "ok",
+  "found": "reformcoin.sol lines 1956-1956: function permit("
+ },
+ {
+  "id": "recover",
+  "says": "permit recovers the signer with ECDSA",
+  "status": "ok",
+  "found": "reformcoin.sol lines 1971-1971: address signer = ECDSA.recover(hash, v, r, s);"
+ },
+ {
+  "id": "match",
+  "says": "permit reverts unless the recovered address equals the holder named in the call",
+  "status": "ok",
+  "found": "reformcoin.sol lines 1972-1972: require(signer == owner, \"ERC20Permit: invalid signature\");"
+ },
+ {
+  "id": "allowance",
+  "says": "on a match, permit sets that holder's allowance for the spender",
+  "status": "ok",
+  "found": "reformcoin.sol lines 1974-1974: _approve(owner, spender, value);"
+ },
+ {
+  "id": "approve-body",
+  "says": "approve sets the caller's own allowance with no signature",
+  "status": "ok",
+  "found": "reformcoin.sol lines 1641-1643: function approve(address spender, uint256 amount) public virtual override returns (bool) { address owner = _msgSender();"
+ },
+ {
+  "id": "allowance-write",
+  "says": "the shared allowance write stores the amount for the owner and spender",
+  "status": "ok",
+  "found": "reformcoin.sol lines 1837-1837: _allowances[owner][spender] = amount;"
+ },
+ {
+  "id": "no-1271",
+  "says": "the code holds no ERC-1271 isValidSignature selector",
+  "status": "ok",
+  "found": "0x1626ba7e absent"
+ },
+ {
+  "id": "no-1271-legacy",
+  "says": "the code holds no legacy ERC-1271 selector",
+  "status": "ok",
+  "found": "0x20c13b0b absent"
+ },
+ {
+  "id": "no-delegatebysig",
+  "says": "the code has no delegateBySig function",
+  "status": "ok",
+  "found": "0xc3cda520 absent"
+ },
+ {
+  "id": "permit-live",
+  "says": "a permit signed by the holder succeeds at the block from another caller",
+  "status": "ok",
+  "found": "0x"
+ },
+ {
+  "id": "permit-wrong-owner",
+  "says": "a permit whose signature recovers another address reverts with the invalid-signature error",
+  "status": "ok",
+  "found": "reverted (eth_call: {'message': 'execution reverted: ERC20Permit: invalid signature', 'data': '0x08c379a000000000000000000000000000000000000000000000000000000000000000200)"
+ },
+ {
+  "id": "supply",
+  "says": "the token has a supply at this address at the block",
+  "status": "ok",
+  "found": "1000000000000000000000000000000"
+ },
+ {
+  "id": "symbol",
+  "says": "the token's symbol is RSC",
+  "status": "ok",
+  "found": "RSC"
+ },
+ {
+  "id": "paused",
+  "says": "transfers are not paused at the block",
+  "status": "ok",
+  "found": "False"
+ },
+ {
+  "id": "delegation",
+  "says": "the study's description of the change: the precompile still answers a 7702 delegation",
+  "status": "skip",
+  "found": "a written record, not re-run"
+ },
+ {
+  "id": "permit-header",
+  "says": "permit's function header carries no pause or role modifier",
+  "status": "ok",
+  "found": "reformcoin.sol lines 1964-1964: ) public virtual override {"
+ },
+ {
+  "id": "approve-header",
+  "says": "approve's function header carries no pause or role modifier",
+  "status": "ok",
+  "found": "reformcoin.sol lines 1641-1641: function approve(address spender, uint256 amount) public virtual override returns (bool) {"
+ },
+ {
+  "id": "pause-gate",
+  "says": "whenNotPaused sits on the _beforeTokenTransfer transfer hook",
+  "status": "ok",
+  "found": "reformcoin.sol lines 2090-2093: function _beforeTokenTransfer(address from, address to, uint256 amount) internal whenNotPaused override"
+ },
+ {
+  "id": "recover-gas",
+  "says": "the runtime code's static call forwards all remaining gas to the recovery",
+  "status": "ok",
+  "found": "present in 14,690 bytes"
+ },
+ {
+  "id": "ecrecover-line",
+  "says": "the ECDSA library calls the ecrecover builtin",
+  "status": "ok",
+  "found": "reformcoin.sol lines 743-743: address signer = ecrecover(hash, v, r, s);"
+ },
+ {
+  "id": "not-proxy",
+  "says": "this address is not a proxy: its implementation slot is empty",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "code-size",
+  "says": "this address holds 14,690 bytes of verified contract code",
+  "status": "ok",
+  "found": "contract, 14,690 bytes"
+ },
+ {
+  "id": "holder-balance",
+  "says": "one account holds almost all of the token supply at the block",
+  "status": "ok",
+  "found": "999999999999999999995612569390"
+ },
+ {
+  "id": "holder-code",
+  "says": "the largest holder's account holds an EIP-7702 delegation at the block",
+  "status": "ok",
+  "found": "delegation, 23 bytes, delegated to 0x0727ca41efc85f75cef26ee48f825893b4836786"
+ }
+]
