@@ -176,7 +176,29 @@ sources:
   verdict: reported
   rating: LOW
   pattern: PQ-19
-reviews: []
+reviews:
+- who: r-65ec9a51, the row's refuter
+  date: 2026-12-17
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection
+- who: reader-153, the reader who settled the row
+  date: 2026-12-17
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 'kept: WTAO at 0x65ec9a51 is a directly deployed OpenZeppelin ERC20Permit token (not a proxy, no upgrade
+    function): permit recovers the holder with ECDSA/ecrecover and reverts unless the signer equals the owner argument,
+    with no ERC-1271 path, beside direct approve that needs no signature. A holder whose account takes real code
+    loses permit only; approve stays and an EIP-7702 delegation keeps permit. At the block totalSupply is 0, paused()
+    is false and the minter role sits with a codeless account of nonce 3, so the token can still be minted. Migration
+    notice PQ-19 INFORMATIONAL, liveness; refuter agreed.'
+- who: "reader-153"
+  date: 2026-12-17
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: permit recovers via ECDSA/ecrecover and reverts unless it equals owner, with no ERC-1271, beside direct approve; the card states supply 0 and not paused at the block."
+  claims: "c79337bdc94aaa9026788df9907a7fc07e8ae907e6bcf27db4009ed2808f14ef"
 related: []
 ---
 

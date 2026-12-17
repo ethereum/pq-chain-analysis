@@ -190,7 +190,28 @@ sources:
   verdict: reported
   rating: LOW
   pattern: PQ-19
-reviews: []
+reviews:
+- who: r-66b849ae, the row's refuter
+  date: 2026-12-17
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection
+- who: reader-153, the reader who settled the row
+  date: 2026-12-17
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 'kept: raac_vault at 0x66b849ae is a standalone ERC-4626 vault (not a proxy, no upgrade selectors) whose
+    shares carry an EIP-2612 permit: permit recovers the signer with ecrecover and asserts signer == owner, with
+    no ERC-1271 path, beside a direct approve that sets the caller''s own allowance. A holder whose account takes
+    real code loses permit only; approve stays and an EIP-7702 delegation keeps permit. At the block totalSupply
+    and totalAssets are each 0.01 shares/asset. Migration notice PQ-19 INFORMATIONAL, liveness; refuter agreed.'
+- who: "reader-153"
+  date: 2026-12-17
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: permit recovers with ecrecover and requires signer == owner, no ERC-1271, beside a direct approve; the card states totalSupply and totalAssets 0.01 at the block."
+  claims: "15463e285164c4383b52a5d71c5915f0cf8e035d3fb3a65615a40a707a95ce8f"
 related: []
 ---
 

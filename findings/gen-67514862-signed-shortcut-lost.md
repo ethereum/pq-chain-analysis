@@ -183,7 +183,29 @@ sources:
   verdict: reported
   rating: LOW
   pattern: PQ-19
-reviews: []
+reviews:
+- who: r-67514862, the row's refuter
+  date: 2026-12-17
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection
+- who: reader-153, the reader who settled the row
+  date: 2026-12-17
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 'kept: Gen at 0x67514862 is a TransparentUpgradeableProxy (admin 0x97dc3ac8) running implementation 0xda34e7ca
+    (ERC20PermitUpgradeable): permit recovers the holder with ECDSA and reverts unless it equals the owner argument,
+    with no ERC-1271 path, beside a direct approve that sets the caller''s own allowance. A holder whose account
+    takes real code loses permit only; approve stays and an EIP-7702 delegation keeps permit. Supply is 100,000,000
+    tokens; one account holds about 82.37 million and the contract holds none. Migration notice PQ-19 INFORMATIONAL,
+    liveness; refuter agreed.'
+- who: "reader-153"
+  date: 2026-12-17
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: proxy 0x67514862 runs Gen implementation: permit recovers with ECDSA and reverts unless it equals owner, no ERC-1271, beside direct approve; supply 100,000,000 at the block."
+  claims: "abef44083f5a26d8ffb7fc835caeea7e6cb648f16a42c6089559f4d572275064"
 related: []
 ---
 

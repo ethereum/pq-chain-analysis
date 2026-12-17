@@ -210,7 +210,28 @@ sources:
   verdict: reported
   rating: LOW
   pattern: PQ-19
-reviews: []
+reviews:
+- who: r-66fbe05e, the row's refuter
+  date: 2026-12-17
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection
+- who: reader-153, the reader who settled the row
+  date: 2026-12-17
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 'kept: MetaTransactionRelayer at 0x66fbe05e runs executeMetaApprove: it recovers the signer with ecrecover,
+    requires signer == req.user, and calls approve on the named token as itself; there is no ERC-1271 path and the
+    recovery forwards all gas. A signer whose account takes real code loses the signed relay only; direct approve
+    on the token remains and an EIP-7702 delegation keeps it. Not a proxy, no upgrade function, nonce 1, holds no
+    ETH or tokens. Migration notice PQ-19 INFORMATIONAL, liveness; refuter agreed.'
+- who: "reader-153"
+  date: 2026-12-17
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: executeMetaApprove recovers with ecrecover and requires signer == req.user, no ERC-1271, then calls token approve as itself; direct approve remains, not a proxy."
+  claims: "cb82b8778ec7d04519b21c92a24d620874022d7a316b24bbf118b051ba1382e0"
 related: []
 ---
 

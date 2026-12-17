@@ -190,7 +190,29 @@ sources:
   verdict: reported
   rating: LOW
   pattern: PQ-19
-reviews: []
+reviews:
+- who: r-662989a9, the row's refuter
+  date: 2026-12-17
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection
+- who: reader-153, the reader who settled the row
+  date: 2026-12-17
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 'kept: Ukraine (UKRAINE) at 0x662989a9 is a directly deployed OpenZeppelin ERC20Votes/ERC20Permit token
+    (no proxy, no DELEGATECALL, no upgrade selector): permit and delegateBySig recover the signer with ECDSA/ecrecover
+    and revert unless it matches, with no ERC-1271 path, beside direct approve and delegate that act on the caller
+    with no signature. A holder whose account takes real code loses both signed paths only; direct approve and delegate
+    stay and an EIP-7702 delegation keeps them. At the block totalSupply is 44,000,000 UKRAINE and the contract
+    holds 21,996,545 UKRAINE (unpriced). Migration notice PQ-19 INFORMATIONAL, liveness; refuter agreed.'
+- who: "reader-153"
+  date: 2026-12-17
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: permit and delegateBySig recover with ECDSA/ecrecover and revert unless the signer matches, with no ERC-1271, beside direct approve and delegate; supply is 44,000,000 at the block."
+  claims: "47dc0f28c0906a9092b3a6c23916ca36abe3481f9fa391e5b782f2fbd54bec07"
 related: []
 ---
 

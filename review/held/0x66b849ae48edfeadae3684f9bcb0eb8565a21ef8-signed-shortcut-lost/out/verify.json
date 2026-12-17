@@ -1,9 +1,0 @@
-{
- "verdict": "accept",
- "class": "",
- "reason": "permit recovers with ecrecover and requires signer == owner, no ERC-1271, beside a direct approve; the card states totalSupply and totalAssets 0.01 at the block.",
- "notes": [],
- "claims": "15463e285164c4383b52a5d71c5915f0cf8e035d3fb3a65615a40a707a95ce8f",
- "model": "another model, from --prepare",
- "at": "2026-12-17T14:00:33Z"
-}
