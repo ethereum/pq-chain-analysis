@@ -12,6 +12,10 @@ keeps but never shows (`admin`, `activity.last`, `primitive`, `checks`, the Revi
 (value.py's output) a finding also gets what its address holds now, in ETH and every priced token, beside the card's
 own figure, and for a card with copies what its whole code family holds.
 
+A card in REPO/fixed/ (a pattern the amended EIP-8151 covers) goes into a second table, `fixed`, with the same columns
+plus `fixed_by` (`warm-signer` or `vouch`): the outreach board only ever reads `finding`, so a fixed card never
+reaches it or its search index.
+
 The new DB is written beside the old one and checked against the files before it replaces it: the same cards, each
 with the SHA-256 of its file. A mismatch stops the import and the old DB stays, so DB is always some commit's cards
 exactly. The board's own data (data/outreach.db) is never touched here.
@@ -39,7 +43,7 @@ GAPS = {
 GENERIC_CHANGE = "the change"  # a category name's <change> when the study names none (patterns.md, Categories)
 DERIVED = ("patterns", "contracts")  # what build.load_finding2 adds to a card's header, for its duplicate check
 # What a DB is built from in REPO besides this file and VALUES (see inputs()).
-SOURCES = ("findings", "tools", "patterns.md", "studies", "code")
+SOURCES = ("findings", "fixed", "tools", "patterns.md", "studies", "code")
 CARD = re.compile(rb"^format:\s*2\s*$", re.M)  # in a header: the file is a card
 
 SCHEMA = """
@@ -75,6 +79,7 @@ CREATE TABLE finding (                    -- one card (AGENTS.md, format 2): one
     gaps TEXT, problems TEXT              -- space-separated GAPS keys; build.py's messages, one per line
 );
 CREATE INDEX finding_address ON finding(address);
+CREATE TABLE fixed AS SELECT *, '' AS fixed_by FROM finding WHERE 0;  -- a card moved to fixed/: finding's columns, plus how it is fixed
 CREATE TABLE finding_text (               -- never sent to the page
     finding_id TEXT PRIMARY KEY,
     notes TEXT,                           -- the Reviewer notes
@@ -180,10 +185,10 @@ def current(repo: Path, db: Path, values_path: Path | None) -> bool:
     return bool(built) and built[0] == inputs(repo, values_path)
 
 
-def cards_on_disk(repo: Path) -> dict[str, str]:
-    """Every card in REPO/findings/: its id (the file name) and the SHA-256 of the file."""
+def cards_on_disk(repo: Path, folder: str) -> dict[str, str]:
+    """Every card in REPO/<folder>/: its id (the file name) and the SHA-256 of the file."""
     out = {}
-    for path in sorted((repo / "findings").glob("*.md")):
+    for path in sorted((repo / folder).glob("*.md")):
         data = path.read_bytes()
         if CARD.search(data.split(b"\n---", 1)[0]):
             out[path.stem] = hashlib.sha256(data).hexdigest()
@@ -191,14 +196,17 @@ def cards_on_disk(repo: Path) -> dict[str, str]:
 
 
 def verify(repo: Path, db: Path) -> list[str]:
-    """Where DB and the cards in REPO/findings/ differ: cards missing from DB, rows with no card, cards changed since.
-    Empty when they agree."""
-    disk = cards_on_disk(repo)
+    """Where DB and the cards in REPO/findings/ and REPO/fixed/ differ: cards missing from DB, rows with no card,
+    cards changed since. Empty when they agree."""
+    out = []
     with closing(sqlite3.connect(f"file:{db}?mode=ro", uri=True)) as con:
-        rows = dict(con.execute("SELECT id, source_sha FROM finding").fetchall())
-    return ([f"missing from the database: findings/{i}.md" for i in sorted(disk.keys() - rows.keys())] +
-            [f"in the database but not in findings/: {i}" for i in sorted(rows.keys() - disk.keys())] +
-            [f"changed since the import: findings/{i}.md" for i in sorted(disk.keys() & rows.keys()) if disk[i] != rows[i]])
+        for table, folder in (("finding", "findings"), ("fixed", "fixed")):
+            disk = cards_on_disk(repo, folder)
+            rows = dict(con.execute(f"SELECT id, source_sha FROM {table}").fetchall())
+            out += ([f"missing from the database: {folder}/{i}.md" for i in sorted(disk.keys() - rows.keys())] +
+                    [f"in the database but not in {folder}/: {i}" for i in sorted(rows.keys() - disk.keys())] +
+                    [f"changed since the import: {folder}/{i}.md" for i in sorted(disk.keys() & rows.keys()) if disk[i] != rows[i]])
+    return out
 
 
 def main(repo: Path, db: Path, values_path: Path | None = None) -> None:
@@ -218,12 +226,13 @@ def main(repo: Path, db: Path, values_path: Path | None = None) -> None:
     build.split = keep_body
     p = build.Problems()
     patterns = build.load_patterns(p, repo / "patterns.md")
-    studies, findings, _ = build.load_tree(repo, patterns, p)
+    fixed: list[dict] = []
+    studies, findings, _ = build.load_tree(repo, patterns, p, fixed=fixed)
     cards = findings  # load_tree already drops anything that is not a format-2 card
-    ids = {f["id"] for f in cards}
+    ids = {f["id"] for f in cards} | {f["id"] for f in fixed}
     problems: dict[str, list[str]] = {}
     for msg in p:
-        key = msg.split(":", 1)[0].split(" ", 1)[0].removesuffix(".md")
+        key = msg.split(":", 1)[0].split(" ", 1)[0].removesuffix(".md").removeprefix("fixed/")
         if key in ids:
             problems.setdefault(key, []).append(msg)
 
@@ -250,13 +259,19 @@ def main(repo: Path, db: Path, values_path: Path | None = None) -> None:
         searchable = (f["id"], r["title"], r["justification"], r["action"], r["what_happens"], r["evidence"], r["address"],
                       r["proxy_of"], r["name"], r["label"], r["project"], r["family"])
         con.execute("INSERT INTO fts (rowid, text) VALUES (?, ?)", (rowid, "\n".join(x for x in searchable if x)))
+    for f in fixed:
+        path = repo / "fixed" / f"{f['id']}.md"
+        r, _ = row_of(f, bodies[path], problems.get(f["id"], []), build, values, names, change, patterns)
+        r["source_sha"] = hashlib.sha256(path.read_bytes()).hexdigest()
+        r["fixed_by"] = patterns.get(f.get("pattern"), {}).get("fixed_by")
+        con.execute(f"INSERT INTO fixed ({', '.join(r)}) VALUES ({', '.join('?' * len(r))})", list(r.values()))
     remote = git(repo, "remote", "get-url", "origin")
     meta = {
         "commit": git(repo, "rev-parse", "HEAD"), "branch": git(repo, "rev-parse", "--abbrev-ref", "HEAD"),
         "committed_at": git(repo, "log", "-1", "--format=%cI"),
         "repo_url": re.sub(r"^git@github\.com:", "https://github.com/", remote).removesuffix(".git"),
         "imported_at": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"), "inputs": inputs(repo, values_path),
-        "findings": str(len(cards)), "problems": str(sum(map(len, problems.values()))), "gaps": json.dumps(GAPS),
+        "findings": str(len(cards)), "fixed": str(len(fixed)), "problems": str(sum(map(len, problems.values()))), "gaps": json.dumps(GAPS),
         "categories": json.dumps({k: v.replace("<change>", GENERIC_CHANGE) for k, v in names.items()}),
     }
     con.executemany("INSERT INTO meta VALUES (?, ?)", meta.items())
@@ -264,9 +279,9 @@ def main(repo: Path, db: Path, values_path: Path | None = None) -> None:
     con.close()
     if wrong := verify(repo, tmp):
         tmp.unlink()
-        sys.exit(f"{db.name} not replaced: {len(wrong)} differences with findings/ at {meta['commit'][:7]}\n" + "\n".join(wrong[:20]))
+        sys.exit(f"{db.name} not replaced: {len(wrong)} differences with the cards at {meta['commit'][:7]}\n" + "\n".join(wrong[:20]))
     os.replace(tmp, db)
-    print(f"{db.name}: {len(cards)} cards at {meta['commit'][:7]} ({meta['branch']}), {meta['problems']} problems")
+    print(f"{db.name}: {len(cards)} cards at {meta['commit'][:7]} ({meta['branch']}), {meta['problems']} problems, {meta['fixed']} fixed")
 
 
 if __name__ == "__main__":
