@@ -1,0 +1,52 @@
+{
+ "cold_read": {
+  "what_is_wrong": "Staking Gemesis NFTs needs a voucher signed by one stored key; if that key's account takes real code, the voucher no longer recovers and new stakes stop.",
+  "how_bad": "A migration notice (INFORMATIONAL): only new stakes stop, and only if the signer's holder moves the account to code; unstaking needs no signature.",
+  "whose_money": "Nothing is at risk: the address holds $0 of priced assets; the staked NFTs belong to stakers and leave without a signature.",
+  "what_can_the_team_do": "The owner, from an account with no code or delegation, replaces the signer with setSignerAddress before the signer account takes code."
+ },
+ "parts": [
+  {"part": "what-1", "holds": true, "why": "stakeBatch (lines 2890-2905) builds an NFTStake voucher, recovers it with ECDSA and requires signerAddress; openStake is true and the Gemesis balance is 1,138 at the block; the collection set in storage is Gemesis. Staking also needs an allowlist Merkle proof (root set), which 'only with' does not contradict.", "checks": ["coll", "merkle", "gemesis"]},
+  {"part": "what-2", "holds": true, "why": "_verify (2980-2993) calls ECDSAUpgradeable.recover(digest,v,r,s), a plain ecrecover with no ERC-1271 branch; unstakeBatch (2998-3010) checks only stakedTokenInfo.staker == msg.sender and stakingEndTime (2023, passed).", "checks": ["no-1271", "unstake-nosig"]},
+  {"part": "evidence-1", "holds": true, "why": "Lines 2901-2905 and 2987-2992 say exactly this.", "checks": []},
+  {"part": "evidence-2", "holds": true, "why": "Lines 3286-3288: setSignerAddress is onlyOwner and writes signerAddress; the owner is an EOA with no code that has sent 91 transactions, and the call succeeds from it.", "checks": ["owner-ok"]},
+  {"part": "title", "holds": true, "why": "The signer must be replaced before it moves to real code; matches the code.", "checks": []},
+  {"part": "justification", "holds": true, "why": "New stakes stop; the owner (live EOA) can replace the key; the call succeeds from the owner at the block.", "checks": ["owner-ok"]},
+  {"part": "severity", "holds": true, "why": "Breaks only if the signer's holder migrates; nothing fails under EIP-8151 alone; INFORMATIONAL per the migration-notice rule.", "checks": []},
+  {"part": "pattern", "holds": true, "why": "One stored replaceable key (PQ-17); the voucher is used at once by the staker and nobody loses funds if it is voided, so not PQ-15.", "checks": []},
+  {"part": "action", "holds": true, "why": "Now says 'from an owner account with no code or delegation'. setSignerAddress has addressVerify (isContract = code.length > 0, lines 2283 and 2882), so a delegated owner reverts 'no bots here' while the owner EOA succeeds at the block; the wording now matches.", "checks": ["owner-ok", "owner-7702"]},
+  {"part": "whose", "holds": true, "why": "value_usd is 0; the address holds no ETH or priced tokens, so whose may stay empty.", "checks": []},
+  {"part": "facts", "holds": true, "why": "EIP-1967 implementation slot at the block points to 0x97a2...b55a, the verified source read; _authorizeUpgrade is onlyOwner, so upgradeable yes, admin the owner.", "checks": ["impl"]}
+ ],
+ "attempts": {
+  "erc1271": {"result": "tried-holds", "note": "Only plain ECDSAUpgradeable.recover(digest,v,r,s) at 2987-2992; the ERC-1271 selector is not in the implementation code.", "checks": ["no-1271"]},
+  "unused-implementation": {"result": "does-not-apply", "note": "The card is about the proxy 0x872b..., which holds 1,138 NFTs and has its own owner and signer; the implementation is named only as code_url."},
+  "key-state": {"result": "tried-holds", "note": "The stored signer read through the onlyOwner getter is 0x0f27...0944, the same as the author's slot read, and the signer account has no code.", "checks": ["getsigner", "signer-nocode"]},
+  "setter": {"result": "tried-holds", "note": "setSignerAddress succeeds from the owner EOA at the block and reverts for a delegated owner, as the corrected action states.", "checks": ["owner-ok", "owner-7702"]},
+  "path-closed": {"result": "tried-holds", "note": "openStake is true (author's check) and stakeVerify checks only openStake, not stakingEndTime; the Merkle root is set, so allowlisted holders can still stake.", "checks": ["merkle"]},
+  "direct-path": {"result": "tried-holds", "note": "stakeBatch is the only function that moves NFTs into the contract (_stake is internal, called only from stakeBatch); there is no unsigned stake path. Unstake has no signature, as the card says.", "checks": ["stake-only", "unstake-nosig"]},
+  "rechecked-later": {"result": "tried-holds", "note": "A voucher names the caller as staker and is used in the same call; if voided the staker keeps its NFT and loses nothing it relied on; no later on-chain check of a held signature.", "checks": ["voucher-self"]},
+  "taken-back": {"result": "does-not-apply", "note": "This is a notice, not a PQ-15 rated finding."},
+  "wrong-code": {"result": "tried-holds", "note": "The implementation slot at the block holds 0x97a268d4..., the verified source the card links.", "checks": ["impl"]},
+  "value-whose": {"result": "tried-holds", "note": "value_usd 0; the 1,138 NFTs are stakers' and are stated as a count, not as value.", "checks": ["gemesis"]},
+  "children": {"result": "does-not-apply", "note": "The signature check is in this contract's own implementation; it deploys nothing and the NFT and reward token take no part in the check."},
+  "gas": {"result": "does-not-apply", "note": "Not a gas finding; recovery is in the caller's call with no fixed gas."},
+  "breaks-by-itself": {"result": "tried-holds", "note": "No fixed gas around the recovery (internal library call); with the signer an EOA without code, EIP-8151 alone changes nothing. No replays are listed for this row.", "checks": ["signer-nocode"]}
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {"id": "no-1271", "bytecode": "0x97a268d4db491e4189c63974193d2578c16eb55a", "has": "1626ba7e", "absent": true, "says": "the ERC-1271 selector is not in the implementation code"},
+  {"id": "impl", "storage": "0x872b77628616c066b9506f23dfdb93bd1ba7f95f", "slot": "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc", "is": "0x00000000000000000000000097a268d4db491e4189c63974193d2578c16eb55a", "says": "the proxy runs the verified implementation the card links"},
+  {"id": "coll", "call": "0x872b77628616c066b9506f23dfdb93bd1ba7f95f", "fn": "getTokenAndCollection()(address,address)", "from": "0xf9d387428bba9cfb470dcea6bbb68e7c7771ee2e", "is": ["0x85187E4D4681B06FA62338c54a61304057115A2F", "0xA5271Dcc68079BaDD30c87aD5F511dFE05B454cC"], "says": "the staked collection is 0x8518..., the token whose balance the card counts"},
+  {"id": "gemesis", "call": "0x85187e4d4681b06fa62338c54a61304057115a2f", "fn": "name()(string)", "is": "The Gemesis by Johnathan Schultz", "says": "the collection is Gemesis"},
+  {"id": "merkle", "call": "0x872b77628616c066b9506f23dfdb93bd1ba7f95f", "fn": "getMerkleRoot()(bytes32)", "from": "0xf9d387428bba9cfb470dcea6bbb68e7c7771ee2e", "is": "0xad853384d287b32cdf10345427a0e6d23dd0844b27b35eb912703ee61b065b00", "says": "the allowlist root is set, so the stake path is not closed by an empty root"},
+  {"id": "getsigner", "call": "0x872b77628616c066b9506f23dfdb93bd1ba7f95f", "fn": "getSignerAddress()(address)", "from": "0xf9d387428bba9cfb470dcea6bbb68e7c7771ee2e", "is": "0x0f2751db14175474C6852b58766DF5A87cf60944", "says": "the signer the code checks is 0x0f27...0944"},
+  {"id": "signer-nocode", "code": "0x0f2751db14175474c6852b58766df5a87cf60944", "is": "empty", "says": "the signer account has no code at the block"},
+  {"id": "owner-ok", "call": "0x872b77628616c066b9506f23dfdb93bd1ba7f95f", "data": "0x046dc1660000000000000000000000000f2751db14175474c6852b58766df5a87cf60944", "from": "0xf9d387428bba9cfb470dcea6bbb68e7c7771ee2e", "is": "0x", "says": "the owner can call setSignerAddress at the block"},
+  {"id": "owner-7702", "call": "0x872b77628616c066b9506f23dfdb93bd1ba7f95f", "data": "0x046dc1660000000000000000000000000f2751db14175474c6852b58766df5a87cf60944", "from": "0xf9d387428bba9cfb470dcea6bbb68e7c7771ee2e", "override": {"0xf9d387428bba9cfb470dcea6bbb68e7c7771ee2e": {"code": "0xef010063c0c19a282a1b52b07dd5a65b58948a07dae32b"}}, "reverts_with": "no bots here", "says": "an owner with an EIP-7702 delegation cannot call setSignerAddress"},
+  {"id": "stake-only", "source": "0x97a268d4db491e4189c63974193d2578c16eb55a", "file": "ERC721StakingUpgradeableV2.sol", "line": 2915, "has": "_stake(msg.sender, _tokenIds[i], multiplier);", "says": "the internal _stake is called from stakeBatch, the signed path; no other caller in the source"},
+  {"id": "unstake-nosig", "source": "0x97a268d4db491e4189c63974193d2578c16eb55a", "file": "ERC721StakingUpgradeableV2.sol", "line": 3006, "has": "if (stakedTokenInfo[tokenIds[i]].staker == msg.sender) {", "says": "unstaking checks the caller, not a signature"},
+  {"id": "voucher-self", "source": "0x97a268d4db491e4189c63974193d2578c16eb55a", "file": "ERC721StakingUpgradeableV2.sol", "lines": [2896, 2900], "has": "msg.sender", "says": "the voucher names the caller as staker and is used in the same call"}
+ ]
+}

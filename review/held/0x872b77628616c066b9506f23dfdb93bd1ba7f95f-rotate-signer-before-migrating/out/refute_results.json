@@ -1,0 +1,74 @@
+[
+ {
+  "id": "no-1271",
+  "says": "the ERC-1271 selector is not in the implementation code",
+  "status": "ok",
+  "found": "absent in 15,495 bytes"
+ },
+ {
+  "id": "impl",
+  "says": "the proxy runs the verified implementation the card links",
+  "status": "ok",
+  "found": "0x00000000000000000000000097a268d4db491e4189c63974193d2578c16eb55a"
+ },
+ {
+  "id": "coll",
+  "says": "the staked collection is 0x8518..., the token whose balance the card counts",
+  "status": "ok",
+  "found": "0x85187e4d4681b06fa62338c54a61304057115a2f, 0xa5271dcc68079badd30c87ad5f511dfe05b454cc"
+ },
+ {
+  "id": "gemesis",
+  "says": "the collection is Gemesis",
+  "status": "ok",
+  "found": "The Gemesis by Johnathan Schultz"
+ },
+ {
+  "id": "merkle",
+  "says": "the allowlist root is set, so the stake path is not closed by an empty root",
+  "status": "ok",
+  "found": "0xad853384d287b32cdf10345427a0e6d23dd0844b27b35eb912703ee61b065b00"
+ },
+ {
+  "id": "getsigner",
+  "says": "the signer the code checks is 0x0f27...0944",
+  "status": "ok",
+  "found": "0x0f2751db14175474c6852b58766df5a87cf60944"
+ },
+ {
+  "id": "signer-nocode",
+  "says": "the signer account has no code at the block",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "owner-ok",
+  "says": "the owner can call setSignerAddress at the block",
+  "status": "ok",
+  "found": "0x"
+ },
+ {
+  "id": "owner-7702",
+  "says": "an owner with an EIP-7702 delegation cannot call setSignerAddress",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted: no bots here', 'data': '0x08c379a0000000000000000000000000000000000000000000000000000000000000002000000000)"
+ },
+ {
+  "id": "stake-only",
+  "says": "the internal _stake is called from stakeBatch, the signed path; no other caller in the source",
+  "status": "ok",
+  "found": "ERC721StakingUpgradeableV2.sol lines 2915-2915: _stake(msg.sender, _tokenIds[i], multiplier);"
+ },
+ {
+  "id": "unstake-nosig",
+  "says": "unstaking checks the caller, not a signature",
+  "status": "ok",
+  "found": "ERC721StakingUpgradeableV2.sol lines 3006-3006: if (stakedTokenInfo[tokenIds[i]].staker == msg.sender) {"
+ },
+ {
+  "id": "voucher-self",
+  "says": "the voucher names the caller as staker and is used in the same call",
+  "status": "ok",
+  "found": "ERC721StakingUpgradeableV2.sol lines 2896-2900: NFTStake memory _voucher = NFTStake( _tokenIds, _stakingMultiplier, msg.sender );"
+ }
+]
