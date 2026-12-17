@@ -1,0 +1,128 @@
+[
+ {
+  "id": "impl-slot",
+  "says": "the proxy's EIP-1967 implementation slot reads the Gen implementation 0xda34...c554d",
+  "status": "ok",
+  "found": "0x000000000000000000000000da34e7caac220f95b4aef0a46fcaaf86663c554d"
+ },
+ {
+  "id": "proxy-code",
+  "says": "the address is a contract of 1,167 bytes, the TransparentUpgradeableProxy",
+  "status": "ok",
+  "found": "contract, 1,167 bytes"
+ },
+ {
+  "id": "permit-sel",
+  "says": "the implementation runtime code has the EIP-2612 permit selector",
+  "status": "ok",
+  "found": "0xd505accf present"
+ },
+ {
+  "id": "approve-sel",
+  "says": "the implementation runtime code has the approve selector",
+  "status": "ok",
+  "found": "0x095ea7b3 present"
+ },
+ {
+  "id": "no-1271",
+  "says": "the implementation runtime code holds no ERC-1271 isValidSignature selector",
+  "status": "ok",
+  "found": "absent in 7,605 bytes"
+ },
+ {
+  "id": "no-1271-legacy",
+  "says": "the implementation runtime code holds no legacy isValidSignature selector",
+  "status": "ok",
+  "found": "absent in 7,605 bytes"
+ },
+ {
+  "id": "recover",
+  "says": "permit recovers the signer of the EIP-712 digest with ECDSA",
+  "status": "ok",
+  "found": "@openzeppelin/contracts-upgradeable/token/ERC20/extensions/ERC20PermitUpgradeable.sol lines 64-64: address signer = ECDSA.recover(hash, v, r, s);"
+ },
+ {
+  "id": "permit-check",
+  "says": "permit reverts unless the recovered address is the owner named in the call",
+  "status": "ok",
+  "found": "@openzeppelin/contracts-upgradeable/token/ERC20/extensions/ERC20PermitUpgradeable.sol lines 65-67: if (signer != owner) { revert ERC2612InvalidSigner(signer, owner); }"
+ },
+ {
+  "id": "permit-set",
+  "says": "permit then sets the allowance of the owner named in the call",
+  "status": "ok",
+  "found": "@openzeppelin/contracts-upgradeable/token/ERC20/extensions/ERC20PermitUpgradeable.sol lines 69-69: _approve(owner, spender, value);"
+ },
+ {
+  "id": "approve",
+  "says": "approve sets the caller's own allowance directly with no signature",
+  "status": "ok",
+  "found": "@openzeppelin/contracts-upgradeable/token/ERC20/ERC20Upgradeable.sol lines 143-147: function approve(address spender, uint256 value) public virtual returns (bool) { address owner = _msgSender(); _approve("
+ },
+ {
+  "id": "ecdsa-ecrecover",
+  "says": "ECDSA.tryRecover calls the ecrecover precompile from Solidity",
+  "status": "ok",
+  "found": "@openzeppelin/contracts/utils/cryptography/ECDSA.sol lines 148-148: address signer = ecrecover(hash, v, r, s);"
+ },
+ {
+  "id": "ecdsa-zero",
+  "says": "a zero recovery is an error, so ECDSA.recover reverts for an account with real code",
+  "status": "ok",
+  "found": "@openzeppelin/contracts/utils/cryptography/ECDSA.sol lines 149-151: if (signer == address(0)) { return (address(0), RecoverError.InvalidSignature, bytes32(0)); }"
+ },
+ {
+  "id": "eip",
+  "says": "EIP-8151 returns no address for an account with real code and keeps EIP-7702 delegation recoveries",
+  "status": "skip",
+  "found": "a written record, not re-run"
+ },
+ {
+  "id": "permit-valid",
+  "says": "permit with a valid EIP-712 signature succeeds at the block and returns nothing",
+  "status": "ok",
+  "found": "0x"
+ },
+ {
+  "id": "permit-foreign",
+  "says": "permit reverts with ERC2612InvalidSigner when the recovered address is not the owner named",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted', 'data': '0x4b800e46000000000000000000000000f39fd6e51aad88f6f4ce6ab8827279cfffb922660000000000000000000000)"
+ },
+ {
+  "id": "approve-call",
+  "says": "a direct approve call from any account succeeds at the block",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "supply",
+  "says": "the token has 100,000,000 tokens in supply at the block",
+  "status": "ok",
+  "found": "100000000000000000000000000"
+ },
+ {
+  "id": "holder",
+  "says": "one account holds 82,371,266.05 tokens, about 82.37 million",
+  "status": "ok",
+  "found": "82371266054755029834162"
+ },
+ {
+  "id": "self-balance",
+  "says": "the token contract holds none of its own supply",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "eth-balance",
+  "says": "the address holds 0 ETH at the block",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "name",
+  "says": "the token answers name 85 at the block, set when it was initialized",
+  "status": "ok",
+  "found": "85"
+ }
+]

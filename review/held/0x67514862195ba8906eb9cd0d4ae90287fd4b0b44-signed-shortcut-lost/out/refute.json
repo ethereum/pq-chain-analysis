@@ -1,0 +1,420 @@
+{
+ "cold_read": {
+  "what_is_wrong": "The Gen token's permit lets a holder set an allowance with an ECDSA signature; once the holder's account takes real code, the signature no longer recovers and permit stops, while approve still sets the same allowance.",
+  "how_bad": "INFORMATIONAL: nothing is locked and no funds are lost; only the signed path stops, and only after the holder moves its own account to real code.",
+  "whose_money": "Users' funds: the 100,000,000 token supply belongs to holders (one holds about 82.37 million), not to the contract, which holds $0.",
+  "what_can_the_team_do": "Tell Gen holders whose accounts will take real code to set allowances with approve before migrating, since permit stops working for them."
+ },
+ "parts": [
+  {
+   "part": "what-1",
+   "holds": true,
+   "why": "ERC20PermitUpgradeable.sol 56-69: permit builds the EIP-712 digest, calls ECDSA.recover(hash, v, r, s) at line 64, reverts unless signer == owner at 65-67, then _approve(owner, spender, value) at 69; ERC20Upgradeable.sol 143-147 approve sets _approve(_msgSender(), spender, value) with no signature.",
+   "checks": [
+    "recover",
+    "permit-check",
+    "permit-set",
+    "approve"
+   ]
+  },
+  {
+   "part": "what-2",
+   "holds": true,
+   "why": "ECDSA.sol 148-151: ecrecover returning address(0) yields InvalidSignature and ECDSA.recover reverts, so under EIP-8151 a holder with real code loses permit; approve has no signature or caller-code check; neither ERC-1271 selector is in the implementation; the EIP keeps EIP-7702 delegation recoveries.",
+   "checks": [
+    "ecdsa-ecrecover",
+    "ecdsa-zero",
+    "no-1271",
+    "no-1271-legacy",
+    "approve",
+    "approve-call",
+    "eip"
+   ]
+  },
+  {
+   "part": "evidence-1",
+   "holds": true,
+   "why": "permit recovers with ECDSA (line 64), reverts with ERC2612InvalidSigner when the recovered address is not the owner named in the call (65-67), and only then sets that owner's allowance (69); a signature recovering another address reverts 0x4b800e46 at the block.",
+   "checks": [
+    "recover",
+    "permit-check",
+    "permit-set",
+    "permit-foreign"
+   ]
+  },
+  {
+   "part": "evidence-2",
+   "holds": true,
+   "why": "approve (ERC20Upgradeable.sol 143-147) sets the caller's own allowance with _msgSender() and no signature; approve(spender, 1) from 0x...dEaD returns true at the block.",
+   "checks": [
+    "approve",
+    "approve-call"
+   ]
+  },
+  {
+   "part": "evidence-3",
+   "holds": true,
+   "why": "totalSupply() is 100,000,000 tokens (100000000000000000000000000 at 18 decimals); balanceOf(0x0000FfE0...) is 82371266054755029834162, about 82.37 million; balanceOf(token) is 0.",
+   "checks": [
+    "supply",
+    "holder",
+    "self-balance"
+   ]
+  },
+  {
+   "part": "title",
+   "holds": true,
+   "why": "The verified implementation contract is Gen (the proxy's implementation slot reads 0xda34...c554d) and its permit path requires ECDSA to recover the holder, which stops for an account with real code; the title is 59 characters with no amount or address.",
+   "checks": [
+    "impl-slot",
+    "recover",
+    "permit-check"
+   ]
+  },
+  {
+   "part": "justification",
+   "holds": true,
+   "why": "Only a holder that moves its own account to real code loses permit (ECDSA.recover reverts on a zero recovery), and approve still sets the same allowance directly for the caller.",
+   "checks": [
+    "ecdsa-zero",
+    "approve",
+    "approve-call",
+    "eip"
+   ]
+  },
+  {
+   "part": "severity",
+   "holds": true,
+   "why": "PQ-19 is a migration-notice pattern and AGENTS.md rates every migration notice INFORMATIONAL; nothing is locked and the holder can still set the same allowance by approve.",
+   "checks": [
+    "approve",
+    "approve-call"
+   ]
+  },
+  {
+   "part": "pattern",
+   "holds": true,
+   "why": "permit recovers the user named in the call (owner) with ECDSA and requires signer == owner, next to approve, a direct call for the same allowance act: choosing-between-patterns step 3 selects PQ-19 (signed shortcut lost, direct call stays).",
+   "checks": [
+    "recover",
+    "permit-check",
+    "approve"
+   ]
+  },
+  {
+   "part": "action",
+   "holds": true,
+   "why": "approve succeeds from any account at the block and sets the caller's own allowance; permit reverts for a holder with real code under the change, so telling holders to set allowances with approve is the right notice; the action starts with Tell and is 114 characters.",
+   "checks": [
+    "approve",
+    "approve-call",
+    "ecdsa-zero",
+    "eip"
+   ]
+  },
+  {
+   "part": "whose",
+   "holds": true,
+   "why": "The address holds $0: 0 ETH (Multicall3 getEthBalance) and 0 of its own token; the 100,000,000 supply is held by users (one account has 82.37 million), so the token at stake is users' funds and the $0 figure is this address alone.",
+   "checks": [
+    "eth-balance",
+    "self-balance",
+    "supply",
+    "holder"
+   ]
+  }
+ ],
+ "attempts": {
+  "erc1271": {
+   "result": "tried-holds",
+   "note": "permit's only check is ECDSA.recover at ERC20PermitUpgradeable.sol 64; the implementation source never calls the holder's account, and neither isValidSignature selector (0x1626ba7e, 0x20c13b0b) is in its 7,605-byte runtime code.",
+   "checks": [
+    "no-1271",
+    "no-1271-legacy",
+    "recover"
+   ]
+  },
+  "unused-implementation": {
+   "result": "does-not-apply",
+   "note": "This address is the TransparentUpgradeableProxy in use: its EIP-1967 slot points to the Gen implementation 0xda34...c554d, name() returns 85 and totalSupply() is 100M; permit and approve both execute through it at the block.",
+   "checks": [
+    "impl-slot",
+    "name",
+    "supply",
+    "permit-valid",
+    "approve-call"
+   ]
+  },
+  "key-state": {
+   "result": "tried-holds",
+   "note": "The card names no stored key: permit compares the recovered address with the owner named in the call (lines 64-67). A valid signature from 0xf39F... is accepted at the block (returns 0x, nonce 0), and a signature recovering another address reverts 0x4b800e46.",
+   "checks": [
+    "permit-check",
+    "permit-valid",
+    "permit-foreign"
+   ]
+  },
+  "setter": {
+   "result": "does-not-apply",
+   "note": "The card names no key-replacement, upgrade or exit function; its action is a message to holders, and the functions it does name, permit and approve, both work at the block.",
+   "checks": [
+    "permit-valid",
+    "approve-call"
+   ]
+  },
+  "path-closed": {
+   "result": "tried-holds",
+   "note": "The signed path is live at the block: permit with a valid EIP-712 signature for owner 0xf39F... returns 0x (success) with nonce 0 and deadline 0x77359400, and the proxy is initialized with a 100M supply.",
+   "checks": [
+    "permit-valid",
+    "supply",
+    "name"
+   ]
+  },
+  "direct-path": {
+   "result": "tried-holds",
+   "note": "approve (ERC20Upgradeable.sol 143-147) sets _msgSender()'s allowance with no signature or code check, and approve(spender, 1) from 0x...dEaD returns true at the block; so the direct act the card says exists does exist.",
+   "checks": [
+    "approve",
+    "approve-call"
+   ]
+  },
+  "rechecked-later": {
+   "result": "does-not-apply",
+   "note": "permit recovers the signer and calls _approve(owner, spender, value) in the same call (ERC20PermitUpgradeable.sol 64-69); no function stores or re-checks a signature later, and permit is the only recovery in the source.",
+   "checks": [
+    "recover",
+    "permit-set"
+   ]
+  },
+  "taken-back": {
+   "result": "does-not-apply",
+   "note": "The card is a migration notice for a permit used in the call that checks it, not a rated PQ-15 finding; no other party holds a signature the contract re-checks later.",
+   "checks": [
+    "recover",
+    "permit-set"
+   ]
+  },
+  "wrong-code": {
+   "result": "tried-holds",
+   "note": "The EIP-1967 implementation slot reads 0xda34...c554d; that implementation's verified source (contract Gen) contains ERC20PermitUpgradeable.permit and ERC20Upgradeable.approve, and calls through the proxy (permit-valid, approve-call) execute that code.",
+   "checks": [
+    "impl-slot",
+    "recover",
+    "approve",
+    "permit-valid",
+    "approve-call"
+   ]
+  },
+  "value-whose": {
+   "result": "tried-holds",
+   "note": "The address holds 0 ETH (Multicall3 getEthBalance 0) and 0 of its own token; totalSupply is 100M and one user account holds 82,371,266.05 tokens, so the funds at stake are users' and the $0 figure is this address alone, not counted across copies.",
+   "checks": [
+    "eth-balance",
+    "self-balance",
+    "supply",
+    "holder"
+   ]
+  },
+  "children": {
+   "result": "does-not-apply",
+   "note": "The permit and approve code sits in the implementation the proxy delegates to via the EIP-1967 slot (0xda34...c554d), not in a contract this one deploys or calls; that implementation's verified source was read.",
+   "checks": [
+    "impl-slot",
+    "recover",
+    "approve"
+   ]
+  },
+  "gas": {
+   "result": "does-not-apply",
+   "note": "The card is not a gas finding: ECDSA.tryRecover calls ecrecover(hash, v, r, s) from Solidity at ECDSA.sol 148 with all remaining gas, and no fixed gas amount is in the path.",
+   "checks": [
+    "ecdsa-ecrecover"
+   ]
+  },
+  "breaks-by-itself": {
+   "result": "does-not-apply",
+   "note": "Nothing fails with nobody migrating: ecrecover gets all remaining gas from Solidity, the dossier lists no replay, and permit with a valid signature succeeds at the block; the card is a notice for accounts that take real code, not an activation-day break.",
+   "checks": [
+    "ecdsa-ecrecover",
+    "permit-valid"
+   ]
+  }
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {
+   "id": "impl-slot",
+   "storage": "0x67514862195ba8906eb9cd0d4ae90287fd4b0b44",
+   "slot": "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc",
+   "is": "0xda34e7caac220f95b4aef0a46fcaaf86663c554d",
+   "says": "the proxy's EIP-1967 implementation slot reads the Gen implementation 0xda34...c554d"
+  },
+  {
+   "id": "proxy-code",
+   "code": "0x67514862195ba8906eb9cd0d4ae90287fd4b0b44",
+   "is": "contract",
+   "bytes": 1167,
+   "says": "the address is a contract of 1,167 bytes, the TransparentUpgradeableProxy"
+  },
+  {
+   "id": "permit-sel",
+   "selector": "0xda34e7caac220f95b4aef0a46fcaaf86663c554d",
+   "fn": "permit(address,address,uint256,uint256,uint8,bytes32,bytes32)",
+   "says": "the implementation runtime code has the EIP-2612 permit selector"
+  },
+  {
+   "id": "approve-sel",
+   "selector": "0xda34e7caac220f95b4aef0a46fcaaf86663c554d",
+   "fn": "approve(address,uint256)",
+   "says": "the implementation runtime code has the approve selector"
+  },
+  {
+   "id": "no-1271",
+   "bytecode": "0xda34e7caac220f95b4aef0a46fcaaf86663c554d",
+   "has": "1626ba7e",
+   "absent": true,
+   "says": "the implementation runtime code holds no ERC-1271 isValidSignature selector"
+  },
+  {
+   "id": "no-1271-legacy",
+   "bytecode": "0xda34e7caac220f95b4aef0a46fcaaf86663c554d",
+   "has": "20c13b0b",
+   "absent": true,
+   "says": "the implementation runtime code holds no legacy isValidSignature selector"
+  },
+  {
+   "id": "recover",
+   "source": "0xda34e7caac220f95b4aef0a46fcaaf86663c554d",
+   "file": "@openzeppelin/contracts-upgradeable/token/ERC20/extensions/ERC20PermitUpgradeable.sol",
+   "line": 64,
+   "has": "address signer = ECDSA.recover(hash, v, r, s);",
+   "says": "permit recovers the signer of the EIP-712 digest with ECDSA"
+  },
+  {
+   "id": "permit-check",
+   "source": "0xda34e7caac220f95b4aef0a46fcaaf86663c554d",
+   "file": "@openzeppelin/contracts-upgradeable/token/ERC20/extensions/ERC20PermitUpgradeable.sol",
+   "lines": [
+    65,
+    67
+   ],
+   "has": "if (signer != owner) { revert ERC2612InvalidSigner(signer, owner); }",
+   "says": "permit reverts unless the recovered address is the owner named in the call"
+  },
+  {
+   "id": "permit-set",
+   "source": "0xda34e7caac220f95b4aef0a46fcaaf86663c554d",
+   "file": "@openzeppelin/contracts-upgradeable/token/ERC20/extensions/ERC20PermitUpgradeable.sol",
+   "line": 69,
+   "has": "_approve(owner, spender, value);",
+   "says": "permit then sets the allowance of the owner named in the call"
+  },
+  {
+   "id": "approve",
+   "source": "0xda34e7caac220f95b4aef0a46fcaaf86663c554d",
+   "file": "@openzeppelin/contracts-upgradeable/token/ERC20/ERC20Upgradeable.sol",
+   "lines": [
+    143,
+    147
+   ],
+   "has": "address owner = _msgSender(); _approve(owner, spender, value);",
+   "says": "approve sets the caller's own allowance directly with no signature"
+  },
+  {
+   "id": "ecdsa-ecrecover",
+   "source": "0xda34e7caac220f95b4aef0a46fcaaf86663c554d",
+   "file": "@openzeppelin/contracts/utils/cryptography/ECDSA.sol",
+   "line": 148,
+   "has": "address signer = ecrecover(hash, v, r, s);",
+   "says": "ECDSA.tryRecover calls the ecrecover precompile from Solidity"
+  },
+  {
+   "id": "ecdsa-zero",
+   "source": "0xda34e7caac220f95b4aef0a46fcaaf86663c554d",
+   "file": "@openzeppelin/contracts/utils/cryptography/ECDSA.sol",
+   "lines": [
+    149,
+    151
+   ],
+   "has": "if (signer == address(0)) { return (address(0), RecoverError.InvalidSignature, bytes32(0)); }",
+   "says": "a zero recovery is an error, so ECDSA.recover reverts for an account with real code"
+  },
+  {
+   "id": "eip",
+   "ref": "https://github.com/ethereum/EIPs/blob/8194528a2ee9a4893a398a5871c470ab0ac3b09a/EIPS/eip-8151.md",
+   "says": "EIP-8151 returns no address for an account with real code and keeps EIP-7702 delegation recoveries"
+  },
+  {
+   "id": "permit-valid",
+   "call": "0x67514862195ba8906eb9cd0d4ae90287fd4b0b44",
+   "data": "0xd505accf000000000000000000000000f39fd6e51aad88f6f4ce6ab8827279cfffb92266000000000000000000000000000000000000000000000000000000000000dead00000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000077359400000000000000000000000000000000000000000000000000000000000000001c4973dab8716fe416b05f94a0013341934847ed621a3efdb085abc397f259429c797bdd83b72084fbc61e4144c149f009831177eae7c7bc77b8dc845feee01dbc",
+   "is": "",
+   "says": "permit with a valid EIP-712 signature succeeds at the block and returns nothing"
+  },
+  {
+   "id": "permit-foreign",
+   "call": "0x67514862195ba8906eb9cd0d4ae90287fd4b0b44",
+   "data": "0xd505accf000000000000000000000000000000000000000000000000000000000000dead000000000000000000000000000000000000000000000000000000000000dead00000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000077359400000000000000000000000000000000000000000000000000000000000000001b6768bc42bd9884a551c87d72f957fb4ad6ee9b562eb0851aeb7083bc8634b65708dfd8ec669d705c543402729cf07f5dc08fb29a8c6b26b755c83068bfca9edc",
+   "reverts_with": "0x4b800e46",
+   "says": "permit reverts with ERC2612InvalidSigner when the recovered address is not the owner named"
+  },
+  {
+   "id": "approve-call",
+   "call": "0x67514862195ba8906eb9cd0d4ae90287fd4b0b44",
+   "fn": "approve(address,uint256)(bool)",
+   "args": [
+    "0x000000000000000000000000000000000000dEaD",
+    "1"
+   ],
+   "from": "0x000000000000000000000000000000000000dEaD",
+   "is": true,
+   "says": "a direct approve call from any account succeeds at the block"
+  },
+  {
+   "id": "supply",
+   "call": "0x67514862195ba8906eb9cd0d4ae90287fd4b0b44",
+   "fn": "totalSupply()(uint256)",
+   "is": "100000000000000000000000000",
+   "says": "the token has 100,000,000 tokens in supply at the block"
+  },
+  {
+   "id": "holder",
+   "call": "0x67514862195ba8906eb9cd0d4ae90287fd4b0b44",
+   "fn": "balanceOf(address)(uint256)",
+   "args": [
+    "0x0000FfE009d87824820F692f8bF145A1472e9000"
+   ],
+   "is": "82371266054755029834162",
+   "says": "one account holds 82,371,266.05 tokens, about 82.37 million"
+  },
+  {
+   "id": "self-balance",
+   "call": "0x67514862195ba8906eb9cd0d4ae90287fd4b0b44",
+   "fn": "balanceOf(address)(uint256)",
+   "args": [
+    "0x67514862195ba8906eb9cd0d4ae90287fd4b0b44"
+   ],
+   "is": 0,
+   "says": "the token contract holds none of its own supply"
+  },
+  {
+   "id": "eth-balance",
+   "call": "0xca11bde05977b3631167028862be2a173976ca11",
+   "fn": "getEthBalance(address)(uint256)",
+   "args": [
+    "0x67514862195ba8906eb9cd0d4ae90287fd4b0b44"
+   ],
+   "is": 0,
+   "says": "the address holds 0 ETH at the block"
+  },
+  {
+   "id": "name",
+   "call": "0x67514862195ba8906eb9cd0d4ae90287fd4b0b44",
+   "fn": "name()(string)",
+   "is": "85",
+   "says": "the token answers name 85 at the block, set when it was initialized"
+  }
+ ]
+}
