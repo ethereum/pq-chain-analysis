@@ -2,7 +2,7 @@
 id: limitordermanager-112873b3-limit-order-signature
 format: 2
 title: f(x) limit orders still take makers' old ECDSA keys after they move to code
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Medium: an old ECDSA key still moves a maker's approved fxUSD and position; a timelocked upgrade can fix it"
 category: quantum-exposure
@@ -38,7 +38,7 @@ checks:
   file: contracts/limit-order/LimitOrderManager.sol
   line: 291
   has: "if ((signature.length != 65 && signature.length != 64) || ECDSA.recover(orderHash, signature) != order.maker) {"
-  says: a 64- or 65-byte signature that ECDSA recovers to the maker passes before anything else is asked
+  says: a 65-byte signature that ECDSA recovers to the maker passes first; a length other than 64 or 65 goes to ERC-1271
   for: [what, evidence-1, justification, action, notes]
 - id: erc1271-after
   source: "0xf01ccea9704ca0aca3d2982dbb6b40bad7075c42"
@@ -154,12 +154,84 @@ checks:
   is: "true"
   says: the same timelock holds the contract's default admin role
   for: [notes]
+- id: recover-65-only
+  source: "0xf01ccea9704ca0aca3d2982dbb6b40bad7075c42"
+  file: "@openzeppelin/contracts/utils/cryptography/ECDSA.sol"
+  line: 57
+  has: "if (signature.length == 65) {"
+  says: the ECDSA library parses only 65-byte signatures, so a 64-byte one reverts before ERC-1271 is asked
+  for: [notes]
+- id: long-impl
+  storage: "0x250893ca4ba5d05626c785e8da758026928fcd24"
+  slot: "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc"
+  is: "0xa70dddb8ddd06b1c26061d998e041748b18ecf85"
+  says: the long pool manager runs the PoolManager implementation cited below
+  for: [notes]
+- id: short-impl
+  storage: "0xacdc0ab51178d0ae8f70c1ead7d3cf5421fdd66d"
+  slot: "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc"
+  is: "0x73a7b27308f2c8b3769fb88734f561c23a4afb66"
+  says: the short pool manager runs the ShortPoolManager implementation cited below
+  for: [notes]
+- id: long-wl-rule
+  source: "0xa70dddb8ddd06b1c26061d998e041748b18ecf85"
+  file: contracts/core/PoolManager.sol
+  line: 242
+  has: "if (whitelist != address(0) && (codesize > 0 || msg.sender != tx.origin)) {"
+  says: operate asks a whitelist about a calling contract only when the manager's whitelist is set
+  for: [notes]
+- id: short-wl-rule
+  source: "0x73a7b27308f2c8b3769fb88734f561c23a4afb66"
+  file: contracts/core/short/ShortPoolManager.sol
+  line: 198
+  has: "if (whitelist != address(0) && (codesize > 0 || msg.sender != tx.origin)) {"
+  says: the short manager's operate has the same rule
+  for: [notes]
+- id: long-wl
+  call: "0x250893ca4ba5d05626c785e8da758026928fcd24"
+  fn: whitelist()(address)
+  is: "0x0000000000000000000000000000000000000000"
+  says: the long pool manager has no caller whitelist
+  for: [what, notes]
+- id: short-wl
+  call: "0xacdc0ab51178d0ae8f70c1ead7d3cf5421fdd66d"
+  fn: whitelist()(address)
+  is: "0x0000000000000000000000000000000000000000"
+  says: the short pool manager has no caller whitelist
+  for: [what, notes]
+- id: sweep
+  source: "0xf01ccea9704ca0aca3d2982dbb6b40bad7075c42"
+  file: contracts/limit-order/LimitOrderManager.sol
+  line: 382
+  has: "_transferToken(takingToken, treasury, type(uint256).max);"
+  says: each fill sweeps what is left of the tokens to the treasury, so the contract keeps nothing between fills
+  for: [notes]
+- id: stop-needs-trigger
+  source: "0xf01ccea9704ca0aca3d2982dbb6b40bad7075c42"
+  file: contracts/limit-order/OrderLibrary.sol
+  line: 193
+  has: "if (order.triggerPrice == 0) revert ErrZeroTriggerPriceOnStopOrder();"
+  says: a stop order must carry a trigger price; only a limit order can skip the oracle test
+  for: [notes]
+- id: admin-reach
+  source: "0xf01ccea9704ca0aca3d2982dbb6b40bad7075c42"
+  file: contracts/limit-order/LimitOrderManager.sol
+  line: 243
+  has: "function updateTreasury(address _treasury) external onlyRole(DEFAULT_ADMIN_ROLE) {"
+  says: the default admin role reaches only the treasury setting
+  for: [notes]
 sources:
 - who: "parithosh:01a25a43-beea"
   date: 2026-12-17
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a268eb-b31c-7271-9eeb-465fa927f9f1, Claude (Anthropic)"
+  date: 2026-12-17
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: _checkSignature (LimitOrderManager.sol:291-293) passes a 65-byte ECDSA signature of the maker before asking ERC-1271; old-key-passes/other-key-fails calls confirm"
+  claims: "7ca91b9275cf35deae487540b98fbfb82e1022a685e6c934f97092ab30e6328c"
 related: []
 ---
 
@@ -177,19 +249,16 @@ The f(x) Limit Order Manager fills a maker's signed order by pulling the maker's
 
 ### Mechanism
 
-fillOrder (line 148) validates the order's sign rules, deadline and, when triggerPrice is not zero, the pool's oracle price; then _checkSignature (lines 290-301). A 64- or 65-byte signature that ECDSA.recover maps to order.maker passes at once; the maker's ERC-1271 is asked only when that fails and the maker has code. Then the maker's nonce and the order's fill status are checked, and _fillOrder pulls the maker's fxUSD (line 328) and position NFT (line 333), runs operate on the long or short pool manager with the signed deltas (line 366), pays the filler the making token (line 370) and returns the position. The signer sets the deltas and so the price, and a zero triggerPrice skips the oracle test. What can be taken is what each maker approved to this contract. The address is a transparent proxy; its admin contract is owned by a timelock (three-day delay) that also holds the default admin role, so an upgrade can change the check.
+fillOrder (line 148) validates the order's sign rules and deadline, and the pool's oracle price when triggerPrice is not zero; a limit order may set it to zero and skip that test, a stop order may not. Then _checkSignature (lines 290-301): a 65-byte signature that ECDSA.recover maps to order.maker passes at once. A signature of another length than 64 or 65 bytes goes to the maker's ERC-1271 when the maker has code, so a post-quantum signature reaches it whole; a 64-byte one reverts inside ECDSA.recover. Then the maker's nonce (only the maker raises it) and the order's status (only the maker cancels) are checked, and _fillOrder pulls the maker's fxUSD (line 328) and position NFT (line 333), runs operate on the long or short pool manager with the signed deltas (line 366), pays the filler the making token (line 370), returns the position and sweeps what is left to the treasury. The signer sets the deltas and so the price: a forged close order lets the filler repay the debt and take all the collateral. What can be taken is each maker's own: the fxUSD and the position NFT it approved to this contract. Nothing is pooled here between fills. The address is a transparent proxy; its admin contract is owned by a timelock (three-day delay) that also holds the default admin role, which reaches only the treasury setting, so only an upgrade can change the check.
 
 ### Checks
 
 - Header facts: this address alone, at block 26,640,000.
-- The path is live at the block: an eth_call of fillOrder for a maker given code that refuses every ERC-1271 signature passes the maker's own ECDSA signature and reverts later with ErrOrderNonceExpired; the same order signed by another key reverts with ErrBadSignature. Both pool manager addresses built into the implementation report paused() false.
-- The contract itself holds nothing priced; makers' approvals were not measured.
+- The signature step runs: an eth_call of fillOrder for a maker given code that refuses every ERC-1271 signature passes the maker's own ECDSA signature and reverts later with ErrOrderNonceExpired; the same order signed by another key reverts with ErrBadSignature.
+- The rest of the path is live: both pool managers run the implementations read from their proxy slots, report paused() false, and have no caller whitelist, so operate does not ask whether this contract may call it.
 
 ### History
 
 - 2026-12-17: scaffolded by tools/new_finding.py at block 26640000.
 - 2026-12-17: judgment written for #3208.
-
-### Questions
-
-- How much fxUSD and how many positions have makers approved to this contract at the block? Not measured, so value.whose is left empty.
+- 2026-12-17: confirm review for #3240: a 64-byte signature reverts rather than passing; the oracle skip is for limit orders only; the managers' caller whitelist is read and off; the question on approvals is dropped. MEDIUM kept.

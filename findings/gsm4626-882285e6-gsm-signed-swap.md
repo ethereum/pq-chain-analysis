@@ -2,9 +2,9 @@
 id: gsm4626-882285e6-gsm-signed-swap
 format: 2
 title: GHO USDT stability module accepts old ECDSA keys for signed swaps
-status: candidate
+status: confirmed
 severity: MEDIUM
-justification: Forged signed swaps spend what migrated accounts approved; Aave governance can upgrade the module.
+justification: Forged signed swaps spend what migrated accounts approved; its admin, a payload executor, can upgrade it.
 category: quantum-exposure
 pattern: PQ-2
 study:
@@ -157,7 +157,7 @@ checks:
   call: '0x882285e62656b9623af136ce3078c6bdcc33f5e3'
   fn: getAvailableLiquidity()(uint256)
   is: '37439351039129'
-  says: the module holds 37,439,351.04 waEthUSDT that buys can take
+  says: buys can take up to 37,439,351.04 waEthUSDT
   for: [notes]
 - id: sell-room
   call: '0x882285e62656b9623af136ce3078c6bdcc33f5e3'
@@ -182,8 +182,136 @@ checks:
   call: '0xafca3761fb08e5d67b0ec0e26059a0d6976d91f3'
   fn: owner()(address)
   is: '0x5300a1a15135ea4dc7ad5a167152c01efc9b192a'
-  says: the proxy admin is owned by the Aave governance executor
+  says: the proxy admin is owned by 0x5300…192a
   for: [justification, action]
+- id: owner-executor
+  source: '0x5300a1a15135ea4dc7ad5a167152c01efc9b192a'
+  file: Executor.sol
+  line: 11
+  has: this contract contains the logic to execute a payload.
+  says: the proxy admin's owner is a payload executor
+  for: [justification, notes]
+- id: owner-owner
+  call: '0x5300a1a15135ea4dc7ad5a167152c01efc9b192a'
+  fn: owner()(address)
+  is: '0xdabad81af85554e9ae636395611c58f7ec1aaec5'
+  says: the executor is itself owned by contract 0xdaba…aec5
+  for: [notes]
+- id: token-not-paused
+  call: '0x7bc3485026ac48b6cf9baf0a377477fff5703af8'
+  fn: paused()(bool)
+  is: false
+  says: waEthUSDT transfers, which both swaps make, are not paused
+  for: [notes]
+- id: token-pause-setter
+  source: '0x487c2c53c0866f0a73ae317bd1a28f63adcd9ad1'
+  file: StataTokenV2.sol
+  line: 57
+  has: function setPaused(bool paused) external onlyPauseGuardian {
+  says: the token's pause guardian can pause its transfers
+  for: [notes]
+- id: token-pause-holder
+  source: '0x487c2c53c0866f0a73ae317bd1a28f63adcd9ad1'
+  file: StataTokenV2.sol
+  line: 82
+  has: return IACLManager(POOL_ADDRESSES_PROVIDER.getACLManager()).isEmergencyAdmin(actor);
+  says: the pause guardian is the Aave pool's emergency admin
+  for: [notes]
+- id: reserve
+  call: '0x882285e62656b9623af136ce3078c6bdcc33f5e3'
+  fn: getGhoReserve()(address)
+  is: '0x54c58157def387a880ae62332d1445f03adbe7e9'
+  says: the GHO reserve that sells draw on
+  for: [notes]
+- id: reserve-limit
+  call: '0x882285e62656b9623af136ce3078c6bdcc33f5e3'
+  fn: getLimit()(uint256)
+  is: '100000000000000000000000000'
+  says: the module may use up to 100,000,000 GHO from the reserve
+  for: [notes]
+- id: reserve-used
+  call: '0x882285e62656b9623af136ce3078c6bdcc33f5e3'
+  fn: getUsed()(uint256)
+  is: '44405251328081000000000000'
+  says: it has used 44,405,251.33 GHO, so 55,594,748.67 remain
+  for: [notes]
+- id: reserve-gho
+  call: '0x40d16fc0246ad3160ccc09b8d0d3a2cd28ae6c2f'
+  fn: balanceOf(address)(uint256)
+  args: ['0x54c58157def387a880ae62332d1445f03adbe7e9']
+  is: '253888079199481000000000000'
+  says: the reserve holds 253,888,079.20 GHO to hand out
+  for: [notes]
+- id: reserve-limit-check
+  source: '0x4f381f0827cb081b3ce2b7d7062402d43c4efbe6'
+  file: GhoReserve.sol
+  line: 65
+  has: require(entity.limit >= entity.used + amount, 'LIMIT_EXCEEDED');
+  says: the reserve refuses use beyond the module's limit
+  for: [notes]
+- id: reserve-limit-setter
+  source: '0x4f381f0827cb081b3ce2b7d7062402d43c4efbe6'
+  file: GhoReserve.sol
+  line: 103
+  has: function setLimit(address entity, uint256 limit) external onlyRole(LIMIT_MANAGER_ROLE) {
+  says: the reserve's limit-manager role sets that limit
+  for: [notes]
+- id: freezer-role
+  call: '0x882285e62656b9623af136ce3078c6bdcc33f5e3'
+  fn: hasRole(bytes32,address)(bool)
+  args: ['0x6dac4cc0544e34aa1a4ed2862f6de78290e3f18f00fe77179ee8ef34de9dfa24', '0x733ab16005c39d07fd3d9d1a350aa6768d10125b']
+  is: true
+  says: contract 0x733a…125b holds the swap-freezer role
+  for: [notes]
+- id: freezer-public
+  source: '0x733ab16005c39d07fd3d9d1a350aa6768d10125b'
+  file: ChainlinkOracleSwapFreezer.sol
+  line: 51
+  has: function performUpkeep(bytes calldata) external {
+  says: that freezer acts on a public call, by its oracle price bounds
+  for: [notes]
+- id: freezer-executor
+  call: '0x882285e62656b9623af136ce3078c6bdcc33f5e3'
+  fn: hasRole(bytes32,address)(bool)
+  args: ['0x6dac4cc0544e34aa1a4ed2862f6de78290e3f18f00fe77179ee8ef34de9dfa24', '0x5300a1a15135ea4dc7ad5a167152c01efc9b192a']
+  is: true
+  says: the executor also holds the swap-freezer role
+  for: [notes]
+- id: steward-configurator
+  call: '0x882285e62656b9623af136ce3078c6bdcc33f5e3'
+  fn: hasRole(bytes32,address)(bool)
+  args: ['0x3b49a237fe2d18fa4d9642b8a0e065923cceb71b797783b619a030a61d848bf0', '0xd1e856a947cdf56b4f000ee29d34f5808e0a6848']
+  is: true
+  says: contract 0xd1e8…6848 holds the configurator role
+  for: [notes]
+- id: steward-source
+  source: '0xd1e856a947cdf56b4f000ee29d34f5808e0a6848'
+  file: GhoGsmSteward.sol
+  line: 17
+  has: contract GhoGsmSteward is RiskCouncilControlled, IGhoGsmSteward {
+  says: that contract is the GSM steward run by a risk council
+  for: [notes]
+- id: executor-configurator
+  call: '0x882285e62656b9623af136ce3078c6bdcc33f5e3'
+  fn: hasRole(bytes32,address)(bool)
+  args: ['0x3b49a237fe2d18fa4d9642b8a0e065923cceb71b797783b619a030a61d848bf0', '0x5300a1a15135ea4dc7ad5a167152c01efc9b192a']
+  is: true
+  says: the executor also holds the configurator role
+  for: [notes]
+- id: digest-receiver-nonce
+  source: '0x31fe806ead0a800e68627aa49bab478d20a28788'
+  file: Gsm.sol
+  lines: [188, 189]
+  has: receiver, nonces[originator]++,
+  says: the signed digest binds the receiver and the originator's nonce
+  for: [notes]
+- id: oz-version
+  source: '0x31fe806ead0a800e68627aa49bab478d20a28788'
+  file: SignatureChecker.sol
+  line: 2
+  has: OpenZeppelin Contracts (last updated v4.8.0)
+  says: the checker is OpenZeppelin's v4.8.0
+  for: [notes]
 - id: default-admin
   call: '0x882285e62656b9623af136ce3078c6bdcc33f5e3'
   fn: hasRole(bytes32,address)(bool)
@@ -206,7 +334,7 @@ checks:
   call: '0x882285e62656b9623af136ce3078c6bdcc33f5e3'
   fn: getAccruedFees()(uint256)
   is: '90657588733000000000'
-  says: the module has accrued 90.66 GHO of swap fees
+  says: the module has accrued 90.66 GHO of fees
   for: [whose]
 - id: gho-held
   call: '0x40d16fc0246ad3160ccc09b8d0d3a2cd28ae6c2f'
@@ -227,7 +355,13 @@ sources:
   date: 2026-12-17
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a268eb-b31c-7271-9eeb-465fa927f9f1, Claude (Anthropic)"
+  date: 2026-12-17
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Gsm.sol lines 158/195 call OZ v4.8.0 SignatureChecker (tryRecover before ERC-1271); simulated sell passes ECDSA for a code-holding originator; not frozen or seized, path live"
+  claims: "0200995ca972899bf5c5016e739f2fe326e24b16981ec8d76429090690b295bc"
 related: []
 ---
 
@@ -238,23 +372,25 @@ This Aave GHO stability module swaps GHO and waEthUSDT. Its signed swaps accept 
 ## Evidence
 
 - [buyAssetWithSig and sellAssetWithSig](https://etherscan.io/address/0x31fe806ead0a800e68627aa49bab478d20a28788#code) pass the originator's signature to a checker that tries ECDSA recovery first and ERC-1271 second.
-- [A signed sell](https://etherscan.io/address/0x31fe806ead0a800e68627aa49bab478d20a28788#code) by an originator whose code rejects every signature passes the check at the block and stops at the token pull for want of an allowance.
+- [A simulated signed sell](https://etherscan.io/address/0x31fe806ead0a800e68627aa49bab478d20a28788#code) whose originator was given code that rejects every signature passes the signature check and stops at the token pull for want of an allowance.
 
 ## Reviewer notes
 
 ### Mechanism
 
-buyAssetWithSig (Gsm.sol line 137) and sellAssetWithSig (line 174) take an originator, an amount, a receiver, a deadline and a signature; the EIP-712 digest includes the originator's nonce. Both call SignatureChecker.isValidSignatureNow (lines 158 and 195), the OpenZeppelin version that returns true when ECDSA.tryRecover gives the originator (SignatureChecker.sol lines 30 to 32) and otherwise calls ERC-1271 with the whole signature (lines 35 to 36). A buy pulls the originator's GHO with transferFrom (line 442) and sends waEthUSDT to the receiver (line 444); a sell pulls the originator's waEthUSDT (line 486) and sends GHO to the receiver (line 489). The receiver is in the signed message, so whoever forges the signature picks it. An account that moved its authorisation to code with a post-quantum signer keeps its old secp256k1 key valid here; a quantum attacker who derives that key signs a swap and takes what the account approved to the module. The proxy's implementation is changed through its proxy admin, owned by the Aave governance executor, which also holds the default admin role.
+buyAssetWithSig (Gsm.sol line 137) and sellAssetWithSig (line 174) take an originator, an amount, a receiver, a deadline and a signature; the EIP-712 digest includes the receiver and the originator's nonce. Both call SignatureChecker.isValidSignatureNow (lines 158 and 195), OpenZeppelin v4.8.0, which returns true when ECDSA.tryRecover gives the originator (SignatureChecker.sol lines 30 to 32) and otherwise calls ERC-1271 with the whole signature (lines 35 to 36). A buy pulls the originator's GHO with transferFrom (line 442) and sends waEthUSDT to the receiver (line 444); a sell pulls the originator's waEthUSDT (line 486) and sends GHO to the receiver (line 489). The receiver is in the signed message, so whoever forges the signature picks it. An account that moved its authorisation to code with a post-quantum signer keeps its old secp256k1 key valid here; a quantum attacker who derives that key signs a swap and takes what the account approved to the module. The implementation is changed through the proxy admin, owned by a payload executor (itself owned by 0xdaba…aec5) that also holds the default admin role.
 
 ### Checks
 
 - Header facts: this address alone, at block 26,640,000.
 - A signed sell was run against the block with a fresh key whose address was given code that reverts on every call: the ECDSA signature passed and the call reverted at the token pull with an allowance error; the same signature over another amount reverted with SIGNATURE_INVALID.
-- Guards on the signed path read at the block: swaps are not frozen and the module is not seized; buys can take 37,439,351.04 waEthUSDT and sells have 27,560,648.96 of room under the exposure cap; the deadline and nonce are the signer's. The path is live. The swap-freezer role can freeze it, the liquidator role can seize the module, and the configurator role sets the exposure cap.
-- Its priced holdings are 90.66 GHO of accrued swap fees, which go to the GHO treasury; the waEthUSDT it holds is not in the price list.
+- Guards on the signed path read at the block: swaps are not frozen and the module is not seized; waEthUSDT transfers are not paused (its pause guardian is the Aave pool's emergency admin); buys can take up to 37,439,351.04 waEthUSDT; sells have 27,560,648.96 of room under the exposure cap and 55,594,748.67 GHO left of the module's 100,000,000 limit at its GHO reserve, which holds 253,888,079.20 GHO; the deadline and nonce are the signer's. The path is live.
+- Who can change the guards: the swap-freezer role (an oracle freezer contract anyone can trigger, and the executor) freezes swaps; the liquidator role seizes the module (the executor, as default admin, grants it); the configurator role (the executor and the GSM steward) sets the exposure cap; the reserve's limit-manager role sets the reserve limit.
+- Its priced holdings are 90.66 GHO of accrued fees, which go to the GHO treasury; the waEthUSDT it holds is not in the price list.
 - Not read: which accounts with code have approved this module today.
 
 ### History
 
 - 2026-12-17: scaffolded by tools/new_finding.py at block 26640000.
 - 2026-12-17: judgment written for #3208.
+- 2026-12-17: confirm review for #3240: added the token pause and GHO reserve guards, role holders and the admin's identity ("Aave governance" reworded to a payload executor); evidence-2 marked simulated; MEDIUM kept.

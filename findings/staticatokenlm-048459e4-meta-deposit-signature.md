@@ -2,10 +2,9 @@
 id: staticatokenlm-048459e4-meta-deposit-signature
 format: 2
 title: Static aGHO wrapper accepts signed deposits and permits checked with ECDSA alone
-status: candidate
+status: confirmed
 severity: MEDIUM
-justification: A forged depositor signature moves that user's approved aGHO to any receiver; Aave governance can upgrade
-  the wrapper.
+justification: A forged signature turns a user's approved aGHO into shares for any receiver; Aave governance can upgrade it
 category: quantum-exposure
 pattern: PQ-1
 study:
@@ -173,7 +172,7 @@ checks:
   args:
   - '0x40d16fc0246ad3160ccc09b8d0d3a2cd28ae6c2f'
   is: '7237005577332262213973186563042994240829457245289483053721248296236459491328'
-  says: GHO's supply cap in the Aave pool is 1 GHO
+  says: GHO is active and not paused in the Aave pool, and its supply cap is 1 GHO
   for:
   - notes
 - id: cap-rule
@@ -219,12 +218,54 @@ checks:
   for:
   - action
   - justification
+- id: atoken-no-cap
+  source: '0xf487b5787f79e2284ba755f094f1f8feb17b5e79'
+  file: src/StaticATokenLM.sol
+  lines:
+  - 467
+  - 468
+  has: 'if (depositToAave) {'
+  says: the supply-cap limit applies only to deposits of GHO into Aave, not to deposits of aGHO
+  for:
+  - notes
+- id: preview
+  call: '0x048459e4fb3402e58d8900af7283ad574b91d742'
+  fn: previewDeposit(uint256)(uint256)
+  args:
+  - '1000000000000000000'
+  is: '1000000000000000000'
+  says: a deposit of 1 aGHO gives 1 share at the block, so the nonzero-shares test passes
+  for:
+  - notes
+- id: configurator-impl
+  storage: '0x64b761d848206f447fe2dd461b0c635ec39ebb27'
+  slot: '0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc'
+  is: '0xff42ce30054dce7dc7c1282a9a497aa58eabce99'
+  says: Aave's PoolConfigurator runs the implementation cited below
+  for:
+  - notes
+- id: set-supply-cap
+  source: '0xff42ce30054dce7dc7c1282a9a497aa58eabce99'
+  file: lib/aave-v3-origin-private/src/contracts/protocol/pool/PoolConfigurator.sol
+  lines:
+  - 303
+  - 306
+  has: onlyRiskOrPoolAdmins
+  says: GHO's supply cap is raised through setSupplyCap, which only Aave's risk or pool admins can call
+  for:
+  - notes
 sources:
 - who: "parithosh:01a25a43-beea"
   date: 2026-12-17
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a268eb-b31c-7271-9eeb-465fa927f9f1, Claude (Anthropic)"
+  date: 2026-12-17
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: metaDeposit (StaticATokenLM.sol:155) requires depositor == ecrecover with no ERC-1271 path (selector absent, 1271 depositor refused); aGHO deposit path has no cap test and is live"
+  claims: "9b3ea3018ec255cccbd9496c8b9cfc5cf9b183d9da343bf933fcc6a1d4e69d50"
 related: []
 ---
 
@@ -242,19 +283,17 @@ This wrapper turns Aave's aGHO into shares. Its signed deposit pulls the deposit
 
 ### Mechanism
 
-The proxy runs StaticATokenLM (revision 2) at 0xf487...5e79, wrapping aGHO (0x0090...4977) over GHO. metaDeposit (StaticATokenLM.sol lines 116-175) builds an EIP-712 digest over depositor, receiver, amount, nonce and deadline and requires depositor == ecrecover(...) (line 155), with no ERC-1271 path. _deposit then pulls aGHO (line 479) or GHO (line 476) from the depositor and mints the shares to the receiver (line 482). A holder of a depositor's recovered key names itself as receiver and takes whatever aGHO the depositor approved to the wrapper. metaWithdraw (lines 178-219) checks the owner the same way (line 214); a relayer also spends its share allowance from the owner (lines 515-518). The share token's permit (ERC20.sol lines 108-135) recovers with ECDSA and compares with the owner, so a forged permit grants that allowance and the shares can then be redeemed to any receiver.
+The proxy runs StaticATokenLM (revision 2) at 0xf487...5e79, wrapping aGHO (0x0090...4977) over GHO. metaDeposit (StaticATokenLM.sol lines 116-175) builds an EIP-712 digest over depositor, receiver, amount, nonce and deadline and requires depositor == ecrecover(...) (line 155), with no ERC-1271 path. _deposit then pulls aGHO (line 479) or GHO (line 476) from the depositor and mints the shares to the receiver (line 482). A holder of a depositor's recovered key names itself as receiver and takes, as shares, whatever aGHO the depositor approved to the wrapper. That is each user's own money; nothing is pooled in the wrapper at the block. metaWithdraw (lines 178-219) checks the owner the same way (line 214); a relayer also spends its share allowance from the owner (lines 515-518). The share token's permit (ERC20.sol lines 108-140) recovers with ECDSA and compares with the owner, so a forged permit grants that allowance and the shares can then be redeemed to any receiver.
 
 ### Checks
 
 - Header facts at block 26,640,000. The proxy admin's owner is 0x5300...192a, Aave V3 Ethereum's ACL admin, so an upgrade is a governance action.
-- Dormant at the block: no shares outstanding and no aGHO held. The aGHO deposit path has the signer's deadline and nonce, a nonzero receiver and amount, and the depositor's allowance as guards. The deposit path into the Aave pool reverts because GHO's supply cap of 1 GHO is below the 135.3 million aGHO supply; raising the cap reopens it.
+- Live and unused at the block: no shares outstanding and no aGHO held. The aGHO deposit path has no supply-cap test; its guards are the signer's deadline and nonce, a nonzero receiver, a nonzero share amount (1 aGHO gives 1 share), the depositor's allowance, and GHO not being paused, which it is not.
+- The GHO deposit path into the Aave pool reverts because GHO's supply cap of 1 GHO is below the 135.3 million aGHO supply. Aave's risk or pool admins can reopen it by raising the cap through the PoolConfigurator's setSupplyCap.
 - Ruled out: an ERC-1271 path: no isValidSignature selector in the implementation, and a depositor with code that answers the ERC-1271 magic value is refused.
-
-### Questions
-
-- Whose value is exposed: how many accounts still hold an aGHO or GHO allowance to this wrapper at the block.
 
 ### History
 
 - 2026-12-17: scaffolded by tools/new_finding.py at block 26640000.
 - 2026-12-17: judgment written for #3208.
+- 2026-12-17: confirm review for #3240: the aGHO path is live and unused rather than dormant; the setter and holders that reopen the GHO path are named; the question on allowances is dropped. MEDIUM kept.
