@@ -273,7 +273,8 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: the scope claims hold: the event history, the 60 live wildcarded entries, the pinned and allowance-capped USDC/USDT/DAI/GHO transfers decoded from their blobs, and the bot-role entries revoked, all re-read at the block"
   claims: "66d82cdf9ad87acd31a4ccbc6cb7fe5312862d832b2e1ee5bac2f145f293b49a"
-related: []
+related:
+- gnosissafe-58e6c7ab-roles-v1-member
 ---
 
 ## What happens
