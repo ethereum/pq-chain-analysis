@@ -2,7 +2,7 @@
 id: coinbasesmartwallet-1332c693-wallet-owner-keys
 format: 2
 title: "Coinbase Smart Wallet lets one ECDSA owner key move its funds alone"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "One ECDSA owner signs alone for everything; MEDIUM as an owner can add a post-quantum signer and remove the key."
 category: quantum-exposure
@@ -13,7 +13,7 @@ block: 26649000
 contract:
   address: "0x1332c69378ad9243a41b20e39aa80d17663a7096"
   name: "CoinbaseSmartWallet"
-  project:
+  project: coinbase
   label:
   code: verified
   code_url: https://etherscan.io/address/0x1332c69378ad9243a41b20e39aa80d17663a7096#code
@@ -24,7 +24,7 @@ contract:
   admin:
 value:
   usd: 208492
-  whose:
+  whose: users
   basis: held
 activity:
   txs_90d:
@@ -111,12 +111,57 @@ checks:
   is: "0x4865fe8907408d56f4f18215ed8c717bbc502557cb8658f3dea0b898e01e8c36f7e0cc2967509e7d7de5f73ab039300b7ae9f60a670a78f84353390957209b6c"
   says: a passkey owner (P-256 public key)
   for: [what, evidence-2]
+- id: team
+  source: "0x00000110dcdedc9581cb5ecb8467282f2926534d"
+  file: "src/CoinbaseSmartWallet.sol"
+  line: 20
+  has: "/// @author Coinbase (https://github.com/coinbase/smart-wallet)"
+  says: the verified source names Coinbase as the wallet's author, with its repository
+  for: [project]
+- id: whose
+  source: "0x00000110dcdedc9581cb5ecb8467282f2926534d"
+  file: "src/CoinbaseSmartWallet.sol"
+  line: 304
+  has: "(bool success, bytes memory result) = target.call{value: value}(data);"
+  says: the wallet sends its held ETH and tokens where the call its owners approved directs, so its funds are the owners'
+  for: [whose]
+- id: con-exec
+  source: "0xf85210b21cc50302f477ba56686d2019dc9b67ad"
+  file: "src/SpendPermissionManager.sol"
+  line: 765
+  has: "CoinbaseSmartWallet(payable(account)).execute({target: target, value: value, data: data});"
+  says: the contract owner 0xf85210b2 is Coinbase's SpendPermissionManager, whose _execute calls the wallet's execute
+  for: [notes]
+- id: con-spend
+  source: "0xf85210b21cc50302f477ba56686d2019dc9b67ad"
+  file: "src/SpendPermissionManager.sol"
+  line: 424
+  has: "_useSpendPermission(spendPermission, value);"
+  says: spend requires a valid approved spend permission before it calls _transferFrom, which calls the wallet's execute
+  for: [notes]
+- id: con-no1271
+  selector: "0xf85210b21cc50302f477ba56686d2019dc9b67ad"
+  fn: isValidSignature(bytes32,bytes)
+  absent: true
+  says: the contract owner has no ERC-1271 isValidSignature, so it cannot validate a user operation or signature as an owner
+  for: [notes]
+- id: key-nonce
+  nonce: "0xf42524d26d775fcc444e50f60c1b8c5eea5829c6"
+  is: 0
+  says: the ECDSA owner has sent no transaction at the block, so its public key is not yet on chain
+  for: [notes]
 sources:
 - who: "casparschwa:T-01a26d95-1c32-75d0-b6c0-99ee58636d99, Claude (Anthropic)"
   date: 2026-12-17
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a27a5c-783c-71be-b028-1f5e0e953bfd, DeepSeek"
+  date: 2026-12-17
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Owner 1 is ECDSA key 0xf42524d2 (not yet signed, presumed live); one owner signature runs any call or upgrade, and the contract owner is SpendPermissionManager only: MEDIUM."
+  claims: "6b171e1d380f8426347fc986176da44051a79522bc614c6986823cd3c5d20fac"
 related: [coinbasesmartwallet-1332c693-smart-wallet-passkey]
 ---
 
@@ -133,7 +178,7 @@ This Coinbase Smart Wallet runs any user operation or signature that one owner s
 
 ### Mechanism
 
-validateUserOp (CoinbaseSmartWallet.sol line 191) and isValidSignature call _isValidSignature, which loads the owner the signature names; a 32-byte owner goes to SignatureCheckerLib.isValidSignatureNow (line 334): ecrecover for an address without code, ERC-1271 for one with code. One owner's signature is enough for any call, owner change or upgrade. Any owner can add a contract owner (addOwnerAddress, MultiOwnable.sol line 101) and remove the key (removeOwnerAtIndex, line 121), so the fix is the owner migrating: MEDIUM. Rated as one wallet.
+validateUserOp (CoinbaseSmartWallet.sol line 191) and isValidSignature call _isValidSignature, which loads the owner the signature names; a 32-byte owner goes to SignatureCheckerLib.isValidSignatureNow (line 334): ecrecover for an address without code, ERC-1271 for one with code. One owner's signature is enough for any call, owner change or upgrade. Any owner can add a contract owner (addOwnerAddress, MultiOwnable.sol line 101) and remove the key (removeOwnerAtIndex, line 121), so the fix is the owner migrating: MEDIUM. Rated as one wallet. The contract owner 0xf85210b2 is Coinbase's SpendPermissionManager: it can call the wallet's execute as an owner, but its _execute is reached only from spend and spendWithWithdraw after _useSpendPermission accepts an approved spend permission, and it has no ERC-1271 isValidSignature, so it cannot sign as an owner, add owners or upgrade. The ECDSA owner has not signed on chain at the block; it is presumed live and exposed on its first signature.
 
 ### Checks
 
@@ -145,11 +190,8 @@ validateUserOp (CoinbaseSmartWallet.sol line 191) and isValidSignature call _isV
 - Sourcify/Blockscout/Routescan for 0x00000110dcdedc9581cb5ecb8467282f2926534d: verified, name CoinbaseSmartWallet
 - value at block 26,649,000: 0.10 ETH + 4 priced tokens = $208,492
 - The passkey owners are covered by the related passkey card; this card is the ECDSA address owner, a separate path that signs alone.
-- One address owner, 0xf85210b2, is a contract; what it can sign was not read.
-
-### Questions
-
-- What the contract owner 0xf85210b2 can authorise for this wallet.
+- One address owner, 0xf85210b2, is Coinbase's SpendPermissionManager: it has no isValidSignature, so it cannot validate a signature as an owner, and its execute calls happen only inside an approved spend permission.
+- The ECDSA owner 0xf42524d2 has sent no transaction and every user operation at the block was signed by a passkey owner, so its public key is not yet on chain.
 
 ### History
 
