@@ -2,7 +2,7 @@
 id: clipperverifiedcaravelexchange-e7b0ce05-pool-quote-signer
 format: 2
 title: "Clipper exchange moves pooled funds on one fixed ECDSA quote signer"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "LPs' pool pays out on one immutable ECDSA signer; only a new exchange that LPs move to fixes it: MEDIUM."
 category: quantum-exposure
@@ -13,7 +13,7 @@ block: 26650000
 contract:
   address: "0xe7b0ce0526fbe3969035a145c9e9691d4d9d216c"
   name: "ClipperVerifiedCaravelExchange"
-  project:
+  project: clipper
   label:
   code: verified
   code_url: https://etherscan.io/address/0xe7b0ce0526fbe3969035a145c9e9691d4d9d216c#code
@@ -24,7 +24,7 @@ contract:
   admin: "0xd8cc0304de58fce5147796606db14500d94b5ef2"
 value:
   usd: 6051
-  whose:
+  whose: users
   basis: held
 activity:
   txs_90d:
@@ -73,8 +73,8 @@ checks:
   file: "contracts/ClipperCommonExchange.sol"
   line: 250
   has: "function burnToWithdraw(uint256 amount) external {"
-  says: pool-token holders can leave pro rata without a signature
-  for: [justification, action]
+  says: pool-token holders can leave pro rata without a signature, so the pooled funds are theirs
+  for: [justification, action, whose]
 - id: signer
   call: "0xe7b0ce0526fbe3969035a145c9e9691d4d9d216c"
   fn: DESIGNATED_SIGNER()(address)
@@ -86,18 +86,49 @@ checks:
   is: empty
   says: the signer is a key with no code
   for: [evidence-2]
+- id: project
+  source: "0xe7b0ce0526fbe3969035a145c9e9691d4d9d216c"
+  file: "contracts/ClipperCommonExchange.sol"
+  line: 41
+  has: 'string constant NAME = "ClipperDirect";'
+  says: the verified source names its signing domain ClipperDirect
+  for: [project]
+- id: name
+  call: "0xe7b0ce0526fbe3969035a145c9e9691d4d9d216c"
+  fn: name()(string)
+  is: "ClipperDirect Pool Token"
+  says: the exchange is the pool token its liquidity providers hold
+  for: [whose]
+- id: symbol
+  call: "0xe7b0ce0526fbe3969035a145c9e9691d4d9d216c"
+  fn: symbol()(string)
+  is: "CLPRDRPL"
+  says: the pool token symbol
+  for: [whose]
+- id: supply
+  call: "0xe7b0ce0526fbe3969035a145c9e9691d4d9d216c"
+  fn: totalSupply()(uint256)
+  is: "4874620507368070907342"
+  says: outstanding LP shares at the block
+  for: [whose]
 sources:
 - who: "casparschwa:T-01a26d95-1c32-75d0-b6c0-99ee58636d99, Claude (Anthropic)"
   date: 2026-12-17
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a27a5c-783c-71be-b028-1f5e0e953bfd, DeepSeek"
+  date: 2026-12-17
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every quote is recovered with ecrecover to one immutable signer; deposits mint and single-asset withdrawals pay on it, LPs exit pro rata without one, and all checks re-ran ok at the block."
+  claims: "1cbd2eacf4f95e39ec35b4a39244cc3de380eb291fc2c4cb7f738574a7bcce74"
 related: [clipperverifiedcaravelexchange-e7b0ce05-fixed-signer, clipperapproximatecaravelexchange-655edce4-designated-signer]
 ---
 
 ## What happens
 
-This Clipper exchange holds its liquidity providers' pooled tokens and accepts swaps, deposits and withdrawals only on a quote signed by one fixed ECDSA key. A quantum attacker who recovers that key signs a deposit that mints pool tokens for little, or a withdrawal that pays out more than it burns.
+This Clipper exchange holds its liquidity providers' pooled tokens; swaps, deposits and single-asset withdrawals need a quote signed by one fixed ECDSA key. A quantum attacker who recovers that key signs a deposit that mints pool tokens for little, or a withdrawal that pays out more than it burns.
 
 ## Evidence
 
@@ -108,7 +139,7 @@ This Clipper exchange holds its liquidity providers' pooled tokens and accepts s
 
 ### Mechanism
 
-deposit and depositSingleAsset (ClipperCaravelExchange.sol from line 75) mint the pool tokens the quote names (line 99) once verifyDigestSignature passes; withdrawSingleAsset (line 130) burns the quoted pool tokens and pays the quoted asset amount (lines 142-156); the swap functions pay the quoted output. verifyDigestSignature (ClipperCommonExchange.sol lines 350-353) recovers with ecrecover and requires DESIGNATED_SIGNER, an immutable set in the constructor (line 36). No function changes the signer or the scheme. Liquidity providers can exit pro rata with burnToWithdraw (line 250), which needs no signature, so the fix is a new exchange they move to: MEDIUM.
+deposit and depositSingleAsset (ClipperCaravelExchange.sol from line 75) mint the pool tokens the quote names (line 99) once verifyDigestSignature passes; withdrawSingleAsset (line 130) burns the quoted pool tokens and pays the quoted asset amount (lines 142-156); the swap functions pay the quoted output. verifyDigestSignature (ClipperCommonExchange.sol lines 350-353) recovers with ecrecover and requires DESIGNATED_SIGNER, an immutable set in the constructor (line 36). No function changes the signer or the scheme. State at the block: live; no pause, cap or window guards the signed functions, and the signer key has no code, so a new quote with a future goodUntil passes. Liquidity providers can exit pro rata with burnToWithdraw (line 250), which needs no signature, so the fix is a new exchange they move to: MEDIUM.
 
 ### Checks
 
