@@ -168,7 +168,7 @@ checks:
   says: the next set's leaf must prove into the new MMR root
   for:
   - evidence-2
-- id: open-initial
+- id: entry-initial
   source: '0x6ed05baa904df3de117ecfa638d4cb84e1b8a00c'
   file: src/BeefyClient.sol
   lines:
@@ -178,7 +178,7 @@ checks:
   says: submitInitial is external with no access control
   for:
   - what
-- id: open
+- id: entry-final
   source: '0x6ed05baa904df3de117ecfa638d4cb84e1b8a00c'
   file: src/BeefyClient.sol
   lines:
@@ -321,23 +321,22 @@ reviews:
     280, 518) and require the recovered account to be a leaf of the stored set''s Merkle root (272, 586); quorum
     is 401 of 600 (479-481), so a third of validators with real code stops updates, and a signed commitment installs
     the next set (374-383). The client is not active at the block: the gateway names another light client and latestBeefyBlock
-    is 28,206,087. Resolved the refuter''s objection: added a sender-gas-limits row for this address (tx 0xc4b83958
-    carried 28 proofs and used 531,630 of its 537,017 gas limit, so 28 cold recoveries add 86,800 gas under EIP-8151
-    and that call runs out of gas), reworded the justification so it no longer claims nothing breaks at activation,
-    removed the ruled-out line that said no such transaction was cited, added the gas detail to the mechanism and
-    the loop and count checks; the separate PQ-18 card will be linked in related when filed.'
+    is 28,206,087. Resolved the refuter''s objection: added a sender-gas-limits row for this address, reworded the
+    justification, added the gas detail and the loop and count checks; the separate PQ-18 card will be linked in
+    related when filed. Reworded after filing: the ruled-out line no longer says no admin and two check ids were
+    renamed.'
 - who: "reader-145"
   date: 2026-12-17
   by: ai-assisted
   verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: PQ-17 holds: submitInitial/submitFinal compare ECDSA.recover with proof.account, a leaf of the stored BEEFY set (BeefyClient.sol:280,518,586), replaced only by a signed commitment (379-383)."
-  claims: "ef6dbc70a99eebcdf189676115cfa30f3a7c956bf5577c1ce30e60cba38c66c5"
+  note: "tools/verify_card.py, another model, from --prepare: PQ-17 notice holds: submitInitial/submitFinal recover each proof with ECDSA (BeefyClient.sol 280, 518) against the stored set's Merkle root, quorum 401/600; gateway names another client."
+  claims: "e2dddd6f21f191830385c9cdec10365527b895cca274efd71a2f5b4081924b2a"
 - who: "reader-145, Qwen"
   date: 2026-12-17
   by: ai-assisted
   verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: PQ-17 holds: submitInitial/submitFinal compare ECDSA.recover with proof.account, a leaf of the stored BEEFY set (BeefyClient.sol:280,518,586), replaced only by a signed commitment (379-383)."
-  claims: "ef6dbc70a99eebcdf189676115cfa30f3a7c956bf5577c1ce30e60cba38c66c5"
+  note: "tools/verify_card.py, another model, from --prepare: PQ-17 notice holds: submitInitial/submitFinal recover each proof with ECDSA (BeefyClient.sol 280, 518) against the stored set's Merkle root, quorum 401/600; gateway names another client."
+  claims: "e2dddd6f21f191830385c9cdec10365527b895cca274efd71a2f5b4081924b2a"
 related: []
 ---
 
@@ -362,7 +361,7 @@ submitInitial (src/BeefyClient.sol 250-301) proves proof.account into vset.root 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: A fixed gas amount: the code calls precompile 1 with GAS, so it fixes no gas.
 - Ruled out: An ERC-1271 path: selector 0x1626ba7e is absent; proofs are compared with a recovered address only.
-- Ruled out: A proxy, upgrade or owner: the tool reads no proxy or delegation, upgradeable no, no admin.
+- Ruled out: A proxy, upgrade or owner: the tool reads no proxy or delegation and upgradeable no.
 - Ruled out: An implementation behind proxies or clones, or a retired copy: not a proxy, one copy in the row, no other in the study's tables.
 - Ruled out: A live dependency of Snowbridge's gateway: BEEFY_CLIENT() is 0xbcbebc20, another client at block 33,923,005; this client's last write was block 23,582,549.
 - Ruled out: A party relying on a signature it cannot undo: proofs and bitfield are call arguments (submitInitial 272-280, submitFinal 366); nothing stores a signature.
