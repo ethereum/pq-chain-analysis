@@ -24,8 +24,8 @@
   "found": "256402873046351527453548266"
  },
  {
-  "id": "impl-uninitialized",
-  "says": "the one-time initialize has never run on this address itself (initialize is the only writer of this value), so it serves no user on its own",
+  "id": "impl-ds-zero",
+  "says": "DOMAIN_SEPARATOR reads 0 at this address",
   "status": "ok",
   "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
  },
@@ -43,7 +43,7 @@
  },
  {
   "id": "init-by-proxy",
-  "says": "initialize, the state setup this code waits for, is written to be called on the proxy, not on the implementation",
+  "says": "the initialize entry is written to be called on the proxy, not on the implementation",
   "status": "ok",
   "found": "contracts/stakedToken/virtual-aave/VirtualAAVEStakedToken.sol lines 99-101: * @dev Called by the proxy contract **/ function initialize(string calldata name, string calldata symbol, uint8 decimals"
  },
