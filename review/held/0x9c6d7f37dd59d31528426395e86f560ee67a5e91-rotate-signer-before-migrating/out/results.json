@@ -1,0 +1,170 @@
+[
+ {
+  "id": "payday",
+  "says": "payday checks the whitelist signature before paying a claim",
+  "status": "ok",
+  "found": "contracts/Prelaunch.sol lines 21-21: _checkWhitelist(msg.sender, maxAmount, nonce, signature);"
+ },
+ {
+  "id": "pay-transfer",
+  "says": "payday transfers the set token amount to the caller",
+  "status": "ok",
+  "found": "contracts/Prelaunch.sol lines 23-23: IERC20(token).safeTransfer(msg.sender, amount);"
+ },
+ {
+  "id": "whitelist",
+  "says": "a claim reverts with INVALID_SIGNATURE unless the signature check passes",
+  "status": "ok",
+  "found": "contracts/WhiteListCustom.sol lines 40-40: require(_isValidSignature(dataHash, signature), \"Whitelist: INVALID_SIGNATURE\");"
+ },
+ {
+  "id": "recover",
+  "says": "the claim signature is recovered with ECDSA",
+  "status": "ok",
+  "found": "contracts/WhiteListCustom.sol lines 19-19: (address recovered, ECDSA.RecoverError error) = ECDSA.tryRecover(ECDSA.toEthSignedMessageHash(hash), signature);"
+ },
+ {
+  "id": "compare",
+  "says": "the recovered address must equal the stored signer",
+  "status": "ok",
+  "found": "contracts/WhiteListCustom.sol lines 20-20: if (error == ECDSA.RecoverError.NoError && recovered == signer) {"
+ },
+ {
+  "id": "hash",
+  "says": "the signed message binds the chain, contract, nonce, user and maximum amount",
+  "status": "ok",
+  "found": "contracts/WhiteListCustom.sol lines 37-37: abi.encode(\"CustomWhiteList\", address(this), block.chainid, nonce, user, maxTokensAmount)"
+ },
+ {
+  "id": "ecdsa",
+  "says": "the recovery calls ecrecover and treats an empty result as invalid",
+  "status": "ok",
+  "found": "@openzeppelin/contracts/utils/cryptography/ECDSA.sol lines 169-172: address signer = ecrecover(hash, v, r, s); if (signer == address(0)) { return (address(0), RecoverError.InvalidSignature"
+ },
+ {
+  "id": "set-signer",
+  "says": "updateSigner is owner-only and replaces the stored signer",
+  "status": "ok",
+  "found": "contracts/Prelaunch.sol lines 40-42: function updateSigner(address _signer) external onlyOwner { _changeSigner(_signer); }"
+ },
+ {
+  "id": "change-signer",
+  "says": "the helper writes the new address into the signer slot",
+  "status": "ok",
+  "found": "contracts/WhiteListCustom.sol lines 55-57: function _changeSigner(address _signer) internal { signer = _signer; }"
+ },
+ {
+  "id": "only-owner",
+  "says": "onlyOwner rejects any caller other than owner()",
+  "status": "ok",
+  "found": "@openzeppelin/contracts/access/Ownable.sol lines 42-45: modifier onlyOwner() { require(owner() == _msgSender(), \"Ownable: caller is not the owner\"); _; }"
+ },
+ {
+  "id": "gas",
+  "says": "the ecrecover staticcall is given GAS, not a fixed amount",
+  "status": "ok",
+  "found": "present in 4,228 bytes"
+ },
+ {
+  "id": "no-1271",
+  "says": "the ERC-1271 isValidSignature selector is absent from the runtime code",
+  "status": "ok",
+  "found": "absent in 4,228 bytes"
+ },
+ {
+  "id": "no-1271-legacy",
+  "says": "the legacy ERC-1271 selector is absent from the runtime code",
+  "status": "ok",
+  "found": "absent in 4,228 bytes"
+ },
+ {
+  "id": "signer-set",
+  "says": "the stored signer at the block",
+  "status": "ok",
+  "found": "0xe9cb21330fec2877d4649feb412ea15b662d916a"
+ },
+ {
+  "id": "signer-slot",
+  "says": "storage slot 1 holds the stored signer and the started flag",
+  "status": "ok",
+  "found": "0x000000000000000000000001e9cb21330fec2877d4649feb412ea15b662d916a"
+ },
+ {
+  "id": "signer-empty",
+  "says": "the signer account holds no code at the block",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "owner",
+  "says": "the owner that can replace the signer",
+  "status": "ok",
+  "found": "0x7366765efedb7965197f46ffbc8d9eccc78aeb56"
+ },
+ {
+  "id": "owner-code",
+  "says": "the owner is an EOA with no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "owner-nonce",
+  "says": "the owner account has sent transactions and is live",
+  "status": "ok",
+  "found": "55"
+ },
+ {
+  "id": "update-guard",
+  "says": "a caller other than the owner cannot replace the signer",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted: Ownable: caller is not the owner', 'data': '0x08c379a00000000000000000000000000000000000000000000000000000)"
+ },
+ {
+  "id": "update-ok",
+  "says": "the same call simulated from the owner passes",
+  "status": "ok",
+  "found": "0x"
+ },
+ {
+  "id": "started",
+  "says": "the prelaunch is started at the block",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "token-set",
+  "says": "the token to pay claims is set",
+  "status": "ok",
+  "found": "0x7cac7523771cd368f9e90f9f13d92ffa323cc0a7"
+ },
+ {
+  "id": "token-symbol",
+  "says": "the set token is unUSD",
+  "status": "ok",
+  "found": "unUSD"
+ },
+ {
+  "id": "token-balance",
+  "says": "the contract holds no unUSD at the block",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "owner-balance",
+  "says": "the owner holds unUSD at the block",
+  "status": "ok",
+  "found": "197736301158633372379648454"
+ },
+ {
+  "id": "probe-foreign",
+  "says": "a signature from another key fails the whitelist check",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted: Whitelist: INVALID_SIGNATURE', 'data': '0x08c379a000000000000000000000000000000000000000000000000000000000)"
+ },
+ {
+  "id": "probe-valid",
+  "says": "with the signer slot pointed at a test key, that key's signature passes payday",
+  "status": "ok",
+  "found": "0x"
+ }
+]

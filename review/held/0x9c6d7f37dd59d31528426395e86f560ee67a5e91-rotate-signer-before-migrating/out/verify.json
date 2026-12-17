@@ -1,0 +1,11 @@
+{
+ "verdict": "accept",
+ "class": "",
+ "reason": "Every claim holds from the re-run checks at block 26,438,999: payday (Prelaunch.sol 17-24) checks token and limit then calls _checkWhitelist (WhiteListCustom.sol 26-41), which requires prelaunchStarted, user == msg.sender, an unused nonce, a hash of the claim fields, and _isValidSignature (18-24) recovering with ECDSA.tryRecover over the eth-signed hash and comparing with signer; state-override probes show a valid signature from the signer is accepted and a foreign signer rejected. The stored signer 0xE9CB21330fec2877D4649fEb412eA15b662d916A holds no code; updateSigner is onlyOwner; owner() 0x7366765efedb7965197f46ffbc8d9eccc78aeb56 holds no code, nonce 55, and an owner updateSigner simulation succeeds while a non-owner reverts. Prelaunch is started, token is unUSD 0x7CaC7523771CD368f9e90f9f13D92ffA323CC0a7, and the contract holds 0 unUSD. ecrecover staticcall gets GAS; no ERC-1271 selector. PQ-17 migration notice INFORMATIONAL fits; no other finding for this address.",
+ "notes": [
+  "Header facts match; no duplicate; no cited transactions."
+ ],
+ "claims": "24b99d48eaa92586e3fe8c5ff4e009b82dab763b1fdb6611ee02fd24b143227e",
+ "model": "another model, from --prepare",
+ "at": "2026-12-17T08:25:48Z"
+}
