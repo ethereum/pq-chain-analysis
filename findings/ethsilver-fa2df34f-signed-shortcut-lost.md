@@ -119,11 +119,12 @@ checks:
   says: the current whitelister or the owner can set who grants the delegate role
   for:
   - notes
-- id: whitelister-unset
+- id: whitelister-inactive
   call: '0xfa2df34ffa1407154d8244018c0ca9a0e8df9dee'
   fn: betaDelegateWhitelister()(address)
   is: '0x0000000000000000000000000000000000000000'
-  says: the whitelister role is unset at the block, so only the owner can grant the delegate role
+  says: no whitelister is active at the block; the owner can appoint one with setBetaDelegateWhitelister and grant
+    the delegate role
   for:
   - notes
 - id: owner-read
@@ -208,21 +209,21 @@ reviews:
   by: ai-assisted
   verdict: confirmed
   rating: INFORMATIONAL
-  note: 're-rated: ETHSilver: a whitelisted delegate moves a holder''s tokens on an EIP-712 signed order whose single
-    ecrecover reverts on the empty recovery (the compiled call passes its remaining gas to the precompile, not a
-    fixed 3,000, so nothing fails with nobody migrating), while a direct transfer needs no signature and the fee
-    is paid from the signer''s own balance. PQ-19 (signed-shortcut-lost) re-rated LOW to INFORMATIONAL as a migration
-    notice. Live: not paused, 12M supply with the owner holding under a fifth so most sits on other addresses, the
-    owner a live EOA who can reopen the path. As the reader''s correction at settle I removed the draft''s open
-    question from the card - which addresses hold the whitelisted-delegate role is event-log history backing no
-    card sentence; the whitelister role itself reads unset and the question stays noted on the task. Author and
-    refuter agree.'
+  note: 're-rated: ETHSilver: a whitelisted delegate moves a holder''s tokens on a signed order whose single ecrecover
+    reverts on the empty recovery (the compiled call passes its remaining gas to the precompile, not a fixed 3,000,
+    so nothing fails with nobody migrating), while a direct transfer needs no signature and the fee is paid from
+    the signer''s own balance. PQ-19 (signed-shortcut-lost) re-rated LOW to INFORMATIONAL as a migration notice.
+    Live: not paused, 12M supply with the owner holding under a fifth so most sits on other addresses. No whitelister
+    is active at the block; the owner, a live account, can appoint one with setBetaDelegateWhitelister and grant
+    the delegate role, so the path is reopenable. As the reader''s correction at settle I removed the draft''s open
+    question from the card (which addresses hold the delegate role is event-log history backing no card sentence;
+    noted on the task), and renamed the whitelister check per the lead''s review. Author and refuter agree.'
 - who: "reader-123"
   date: 2026-12-17
   by: ai-assisted
   verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: Every check re-read ok at block 26438999: ecrecover (ETHSilver.sol:615) with require(_from != 0) at 617 stops the signed order for code-holders, and direct transfer (259-266) remains, as PQ-19 says."
-  claims: "4654c9264d7dc6a7612af26ec52edb5ffb139b76d79bd8ec42627076d486a36e"
+  note: "tools/verify_card.py, another model, from --prepare: Every cited line (ETHSilver.sol 259, 604, 615-631, 679-698) and the bytecode gas-forwarding recovery match the claims; the direct transfer survives and no ERC-1271 path, pause or duplicate voids it."
+  claims: "e483336ba7e88da1bcc467fbd75271347bf38f2dcbb9b59b98f7f5267246ddfc"
 related: []
 ---
 
@@ -240,14 +241,14 @@ A whitelisted delegate moves a holder's tokens on a signed order for the fee the
 
 ### Mechanism
 
-betaDelegatedTransfer (lines 569-582) splits the signature and calls _betaDelegatedTransfer (lines 601-635). The order is accepted only from a whitelisted delegate (line 604); whitelistBetaDelegate (lines 694-698) grants the role, and setBetaDelegateWhitelister (lines 679-683) lets the whitelister or the owner set who grants it. _betaDelegatedTransfer builds the EIP-712 digest (lines 612-614), recovers the payer with ecrecover (line 615) and requires the recovery to return an address (line 617): under EIP-8151 an account with real code returns nothing, so a holder whose account takes real code loses this path, while an EIP-7702 delegation still recovers. The deployed recovery call passes its remaining gas to the precompile, so bare-key orders do not fail on gas. It then checks the deadline, the s bound, frozen flags, balance and per-signer seq (lines 618-623), debits the payer and pays the signer's chosen fee to the delegate (lines 625-631). The direct path, transfer (lines 259-266), moves the caller's own balance with no signature. State at block 26,438,999: not paused; the whitelister role unset, so only the owner can grant it; the owner is an account without code that has sent transactions; the supply is unchanged from the amount minted at initialization and the owner's address holds under a fifth of it, the rest on other addresses. Which addresses are whitelisted delegates is an event-log fact this review cannot read.
+betaDelegatedTransfer (lines 569-582) splits the signature and calls _betaDelegatedTransfer (lines 601-635). The order is accepted only from a whitelisted delegate (line 604); whitelistBetaDelegate (lines 694-698) grants the role, and setBetaDelegateWhitelister (lines 679-683) lets the whitelister or the owner set who grants it. _betaDelegatedTransfer builds the EIP-712 digest (lines 612-614), recovers the payer with ecrecover (line 615) and requires the recovery to return an address (line 617): under EIP-8151 an account with real code returns nothing, so a holder whose account takes real code loses this path, while an EIP-7702 delegation still recovers. The deployed recovery call passes its remaining gas to the precompile, so bare-key orders do not fail on gas. It then checks the deadline, the s bound, frozen flags, balance and per-signer seq (lines 618-623), debits the payer and pays the signer's chosen fee to the delegate (lines 625-631). The direct path, transfer (lines 259-266), moves the caller's own balance with no signature. State at block 26,438,999: not paused; no whitelister is active at the block; the owner, a live account, can appoint one with setBetaDelegateWhitelister and grant the delegate role; the owner is an account without code that has sent transactions; the supply is unchanged from the amount minted at initialization and the owner's address holds under a fifth of it, the rest on other addresses.
 
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: A fixed-gas recovery: the recovery call forwards its remaining gas to the precompile (check allgas), so nothing fails with nobody migrating.
 - Ruled out: An ERC-1271 fallback for signers with code: the final isValidSignature selector is absent from the runtime code (check erc1271-absent).
-- Ruled out: A closed path: the whitelist gate can be reopened; the whitelister role is unset and the owner, a live account, can set it and grant delegates (checks whitelister-unset, owner-read, owner-code, owner-nonce, whitelister-owner, whitelist-setter).
+- Ruled out: A closed path: the whitelist gate can be reopened; no whitelister is active at the block; the owner, a live account, can appoint one with setBetaDelegateWhitelister and grant the delegate role (checks whitelister-inactive, owner-read, owner-code, owner-nonce, whitelister-owner, whitelist-setter).
 - Ruled out: A dormant or uninitialized token: not paused, the domain separator is set (checks paused, domain) and the supply has moved between addresses (checks supply, owner-balance).
 - Ruled out: A proxy or an implementation behind one: no delegation slot, no delegatecall or upgrade selector (scaffold facts, token-code); the constructor initialized this address itself.
 - Ruled out: A rechecked-signature finding: the signed order is checked and settled in the same call that submits it, not checked later against a party that already acted on it.
