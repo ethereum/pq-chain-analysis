@@ -1,0 +1,384 @@
+{
+ "cold_read": {
+  "what_is_wrong": "Not a card: the author proposes not-affected for an implementation contract whose initializers are locked and whose code runs in two proxies.",
+  "how_bad": "Not rated: the row is removed for this address as not used on its own, with the two proxies named as the copies in use.",
+  "whose_money": "Nothing at this address: it holds no ETH and has no token supply; the proxies hold the in-use state, with 18 and 0 tokens minted.",
+  "what_can_the_team_do": "Nothing is asked for this address; at the proxies, only their owner can call setMigrationSigner to replace the signer before that account takes real code."
+ },
+ "parts": [
+  {
+   "part": "disproof",
+   "holds": true,
+   "why": "At block 26,438,999 the OpenZeppelin 5 Initializable slot at this address holds 2^64-1 (initializers locked), initialize reverts InvalidInitialization, the address is not a proxy, holds 0 wei, has totalSupply 0 and maxSupply 0, no account holds the owner role or the migration signer role here, claimMigration reverts MaxSupplyExceeded before any recovery, and both named proxies name it as their implementation.",
+   "checks": [
+    "impl-code",
+    "impl-locked",
+    "lock-slot",
+    "constructor-lock",
+    "initializer",
+    "impl-not-proxy",
+    "impl-supply",
+    "impl-cap",
+    "impl-owner",
+    "impl-signer",
+    "impl-eth",
+    "impl-init-reverts",
+    "claim-reverts",
+    "claim-cap-line",
+    "recover-line",
+    "proxy-a-impl",
+    "proxy-b-impl",
+    "proxy-a-init",
+    "proxy-b-init",
+    "proxy-a-supply",
+    "proxy-b-supply"
+   ]
+  }
+ ],
+ "attempts": {
+  "recoveries-seen": {
+   "result": "does-not-apply",
+   "note": "The dossier's scan is empty: no scan.window, scan.recovered or replay record exists for this row (it was added in review), so no real recovery by this address is on record. The only recovery in the code, claimMigration's digest.recover, cannot be reached here: totalSupply 0 >= maxSupply 0 reverts MaxSupplyExceeded at line 111 before line 116.",
+   "checks": [
+    "claim-reverts",
+    "claim-cap-line",
+    "recover-line",
+    "impl-supply",
+    "impl-cap"
+   ]
+  },
+  "unnamed-call": {
+   "result": "does-not-apply",
+   "note": "The dossier carries no scan.codes. In the verified source the recovery is ECDSA.recover, an internal library call whose ecrecover call is inlined into this code (ECDSA.sol line 190), so no unnamed target does it. The only delegatecall the code can make is UUPSUpgradeable's upgradeToAndCall, which is onlyProxy and onlyOwner and reverts at this address.",
+   "checks": [
+    "ecdsa-line",
+    "recover-line",
+    "erc1967-delegate",
+    "upgrade-line",
+    "impl-owner",
+    "setter-line"
+   ]
+  },
+  "other-contract": {
+   "result": "does-not-apply",
+   "note": "The dossier lists no dependents, and no contract is known to call this address. The two proxies delegatecall this code, so the recovery runs in their own context, not on this address's behalf; they are the copies in use named in the disproof. A direct call to claimMigration at this address reverts MaxSupplyExceeded at the cap before recovering.",
+   "checks": [
+    "claim-reverts",
+    "claim-cap-line",
+    "proxy-a-impl",
+    "proxy-b-impl"
+   ]
+  },
+  "proxies": {
+   "result": "tried-holds",
+   "note": "The study's runs table lists 2 proxies pointing at this address, and both were read at the block: their EIP-1967 slots name 0x704d..., their Initializable slot holds 1 (initialized), and their supplies are 18 and 0. They are the copies in use named in the disproof, each its own finding; this address itself has initializers locked, no token supply, 0 wei, no account holding the owner role, and claimMigration reverts at the cap, so it is not used on its own.",
+   "checks": [
+    "proxy-a-impl",
+    "proxy-b-impl",
+    "proxy-a-init",
+    "proxy-b-init",
+    "proxy-a-supply",
+    "proxy-b-supply",
+    "impl-locked",
+    "impl-supply",
+    "impl-eth",
+    "claim-reverts"
+   ]
+  },
+  "disproof-read": {
+   "result": "tried-holds",
+   "note": "Every decisive read was re-run at block 26,438,999 and matches the author: 12,437 bytes of code, Initializable slot 2^64-1 (initializers locked), constructor line 76 _disableInitializers, initialize line 79, EIP-1967 implementation slot empty here, totalSupply 0, maxSupply 0, and both proxies' EIP-1967 slots naming this address with Initializable version 1 and supplies 18 and 0.",
+   "checks": [
+    "impl-code",
+    "impl-locked",
+    "lock-slot",
+    "constructor-lock",
+    "initializer",
+    "impl-not-proxy",
+    "impl-supply",
+    "impl-cap",
+    "proxy-a-impl",
+    "proxy-b-impl",
+    "proxy-a-init",
+    "proxy-b-init",
+    "proxy-a-supply",
+    "proxy-b-supply",
+    "proxy-a-owner",
+    "proxy-a-signer",
+    "proxy-a-name",
+    "proxy-b-owner",
+    "proxy-b-signer",
+    "proxy-b-name"
+   ]
+  },
+  "reopened": {
+   "result": "tried-holds",
+   "note": "The locked initializers cannot be reopened: the Initializable slot holds 2^64-1, so initialize reverts InvalidInitialization and reinitializer cannot run; the address is not a proxy, so upgradeToAndCall reverts onlyProxy; the owner-only setters (setMigrationSigner, setTreasury, setDefaultRoyalty, pauseMigration) are not active at this address at the block because only the owner can call them and no account holds the owner role here; claimMigration reverts MaxSupplyExceeded.",
+   "checks": [
+    "impl-locked",
+    "impl-init-reverts",
+    "impl-not-proxy",
+    "upgrade-line",
+    "setter-line",
+    "impl-owner",
+    "claim-reverts"
+   ]
+  }
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {
+   "id": "impl-code",
+   "code": "0x704d20264bd60e86cefc6b9973c1c96f505939a8",
+   "is": "contract",
+   "bytes": 12437,
+   "says": "the address holds 12,437 bytes of contract code"
+  },
+  {
+   "id": "impl-locked",
+   "storage": "0x704d20264bd60e86cefc6b9973c1c96f505939a8",
+   "slot": "0xf0c57e16840df040f15088dc2f81fe391c3923bec73e23a9662efc9c229c6a00",
+   "is": 18446744073709551615,
+   "says": "OpenZeppelin 5 Initializable's slot holds 2^64-1: initializers locked"
+  },
+  {
+   "id": "lock-slot",
+   "source": "0x704d20264bd60e86cefc6b9973c1c96f505939a8",
+   "file": "@openzeppelin/contracts/proxy/utils/Initializable.sol",
+   "line": 77,
+   "has": "INITIALIZABLE_STORAGE = 0xf0c57e16840df040f15088dc2f81fe391c3923bec73e23a9662efc9c229c6a00",
+   "says": "Initializable keeps its version in that slot"
+  },
+  {
+   "id": "constructor-lock",
+   "source": "0x704d20264bd60e86cefc6b9973c1c96f505939a8",
+   "file": "src/WegenMigrationNFT.sol",
+   "line": 76,
+   "has": "_disableInitializers();",
+   "says": "the constructor locks the implementation's initializers"
+  },
+  {
+   "id": "initializer",
+   "source": "0x704d20264bd60e86cefc6b9973c1c96f505939a8",
+   "file": "src/WegenMigrationNFT.sol",
+   "line": 79,
+   "has": "function initialize(",
+   "says": "the contract is set up through an initializer"
+  },
+  {
+   "id": "impl-not-proxy",
+   "storage": "0x704d20264bd60e86cefc6b9973c1c96f505939a8",
+   "slot": "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc",
+   "is": 0,
+   "says": "the implementation slot at this address is empty: it is not a proxy"
+  },
+  {
+   "id": "impl-supply",
+   "call": "0x704d20264bd60e86cefc6b9973c1c96f505939a8",
+   "fn": "totalSupply()(uint256)",
+   "is": 0,
+   "says": "no token exists at this address"
+  },
+  {
+   "id": "impl-cap",
+   "call": "0x704d20264bd60e86cefc6b9973c1c96f505939a8",
+   "fn": "maxSupply()(uint256)",
+   "is": 0,
+   "says": "the supply cap at this address is 0"
+  },
+  {
+   "id": "impl-owner",
+   "call": "0x704d20264bd60e86cefc6b9973c1c96f505939a8",
+   "fn": "owner()(address)",
+   "is": "0x0000000000000000000000000000000000000000",
+   "says": "owner() returns the empty address: no account holds the owner role here"
+  },
+  {
+   "id": "impl-signer",
+   "call": "0x704d20264bd60e86cefc6b9973c1c96f505939a8",
+   "fn": "migrationSigner()(address)",
+   "is": "0x0000000000000000000000000000000000000000",
+   "says": "migrationSigner() returns the empty address: no account holds the signer role here"
+  },
+  {
+   "id": "impl-eth",
+   "call": "0xca11bde05977b3631167028862be2a173976ca11",
+   "fn": "getEthBalance(address)(uint256)",
+   "args": [
+    "0x704d20264bd60e86cefc6b9973c1c96f505939a8"
+   ],
+   "is": 0,
+   "says": "the address holds 0 wei"
+  },
+  {
+   "id": "impl-init-reverts",
+   "call": "0x704d20264bd60e86cefc6b9973c1c96f505939a8",
+   "fn": "initialize(string,string,address,address,uint256,address,address,uint96)",
+   "args": [
+    "Wegen Migration Demo",
+    "WEGEN",
+    "0x0000000000000000000000000000000000000002",
+    "0x0000000000000000000000000000000000000003",
+    100,
+    "0x0000000000000000000000000000000000000004",
+    "0x0000000000000000000000000000000000000005",
+    500
+   ],
+   "reverts_with": "0xf92ee8a9",
+   "says": "initialize reverts InvalidInitialization: the initializers are locked here"
+  },
+  {
+   "id": "claim-reverts",
+   "call": "0x704d20264bd60e86cefc6b9973c1c96f505939a8",
+   "fn": "claimMigration((bytes32,address,string,uint256,address,uint256,uint256),bytes)",
+   "args": [
+    [
+     "0x0000000000000000000000000000000000000000000000000000000000000000",
+     "0x0000000000000000000000000000000000000001",
+     "",
+     0,
+     "0x0000000000000000000000000000000000000000",
+     "115792089237316195423570985008687907853269984665640564039457584007913129639935",
+     0
+    ],
+    "0x"
+   ],
+   "from": "0x0000000000000000000000000000000000000001",
+   "reverts_with": "0x8a164f63",
+   "says": "claimMigration reverts MaxSupplyExceeded at the cap before any recovery"
+  },
+  {
+   "id": "claim-cap-line",
+   "source": "0x704d20264bd60e86cefc6b9973c1c96f505939a8",
+   "file": "src/WegenMigrationNFT.sol",
+   "line": 111,
+   "has": "if (totalSupply() >= maxSupply) revert MaxSupplyExceeded();",
+   "says": "the supply cap check reverts before the signature is recovered"
+  },
+  {
+   "id": "recover-line",
+   "source": "0x704d20264bd60e86cefc6b9973c1c96f505939a8",
+   "file": "src/WegenMigrationNFT.sol",
+   "line": 116,
+   "has": "address signer = digest.recover(signature);",
+   "says": "claimMigration recovers the signature with ECDSA after the cap check"
+  },
+  {
+   "id": "ecdsa-line",
+   "source": "0x704d20264bd60e86cefc6b9973c1c96f505939a8",
+   "file": "@openzeppelin/contracts/utils/cryptography/ECDSA.sol",
+   "line": 190,
+   "has": "address signer = ecrecover(hash, v, r, s);",
+   "says": "the inlined ECDSA library calls the ecrecover precompile directly"
+  },
+  {
+   "id": "setter-line",
+   "source": "0x704d20264bd60e86cefc6b9973c1c96f505939a8",
+   "file": "src/WegenMigrationNFT.sol",
+   "line": 152,
+   "has": "function setMigrationSigner(address signer) external onlyOwner {",
+   "says": "setMigrationSigner replaces the stored signer and only the owner can call it"
+  },
+  {
+   "id": "upgrade-line",
+   "source": "0x704d20264bd60e86cefc6b9973c1c96f505939a8",
+   "file": "@openzeppelin/contracts/proxy/utils/UUPSUpgradeable.sol",
+   "line": 88,
+   "has": "function upgradeToAndCall(address newImplementation, bytes memory data) public payable virtual onlyProxy {",
+   "says": "upgradeToAndCall is onlyProxy: it reverts when called at the implementation itself"
+  },
+  {
+   "id": "erc1967-delegate",
+   "source": "0x704d20264bd60e86cefc6b9973c1c96f505939a8",
+   "file": "@openzeppelin/contracts/proxy/ERC1967/ERC1967Utils.sol",
+   "line": 72,
+   "has": "Address.functionDelegateCall(newImplementation, data);",
+   "says": "the upgrade path delegatecalls the new implementation, after onlyProxy and onlyOwner"
+  },
+  {
+   "id": "proxy-a-impl",
+   "storage": "0xab60e98cb7e75f37cb09fe7ee07cde909a5f0fe6",
+   "slot": "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc",
+   "is": "0x000000000000000000000000704d20264bd60e86cefc6b9973c1c96f505939a8",
+   "says": "proxy 0xab60... names this address as its implementation"
+  },
+  {
+   "id": "proxy-b-impl",
+   "storage": "0xaa8b8d5ed6b0b8bedec235a2642bfd295c9823f0",
+   "slot": "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc",
+   "is": "0x000000000000000000000000704d20264bd60e86cefc6b9973c1c96f505939a8",
+   "says": "proxy 0xaa8b... names this address as its implementation"
+  },
+  {
+   "id": "proxy-a-init",
+   "storage": "0xab60e98cb7e75f37cb09fe7ee07cde909a5f0fe6",
+   "slot": "0xf0c57e16840df040f15088dc2f81fe391c3923bec73e23a9662efc9c229c6a00",
+   "is": 1,
+   "says": "proxy 0xab60... is initialized at version 1"
+  },
+  {
+   "id": "proxy-b-init",
+   "storage": "0xaa8b8d5ed6b0b8bedec235a2642bfd295c9823f0",
+   "slot": "0xf0c57e16840df040f15088dc2f81fe391c3923bec73e23a9662efc9c229c6a00",
+   "is": 1,
+   "says": "proxy 0xaa8b... is initialized at version 1"
+  },
+  {
+   "id": "proxy-a-supply",
+   "call": "0xab60e98cb7e75f37cb09fe7ee07cde909a5f0fe6",
+   "fn": "totalSupply()(uint256)",
+   "is": 18,
+   "says": "proxy 0xab60... has 18 tokens minted"
+  },
+  {
+   "id": "proxy-b-supply",
+   "call": "0xaa8b8d5ed6b0b8bedec235a2642bfd295c9823f0",
+   "fn": "totalSupply()(uint256)",
+   "is": 0,
+   "says": "proxy 0xaa8b... has no tokens minted"
+  },
+  {
+   "id": "proxy-a-owner",
+   "call": "0xab60e98cb7e75f37cb09fe7ee07cde909a5f0fe6",
+   "fn": "owner()(address)",
+   "is": "0x9a1624365327bc41be80ffac25ee272637ca7362",
+   "says": "proxy 0xab60... owner is 0x9a16...7362"
+  },
+  {
+   "id": "proxy-a-signer",
+   "call": "0xab60e98cb7e75f37cb09fe7ee07cde909a5f0fe6",
+   "fn": "migrationSigner()(address)",
+   "is": "0x43c2e385792d8c1c30e201132a9a910abae59521",
+   "says": "proxy 0xab60... migration signer is 0x43c2...9521"
+  },
+  {
+   "id": "proxy-a-name",
+   "call": "0xab60e98cb7e75f37cb09fe7ee07cde909a5f0fe6",
+   "fn": "name()(string)",
+   "is": "Wegen Migration Demo",
+   "says": "proxy 0xab60... token name is Wegen Migration Demo"
+  },
+  {
+   "id": "proxy-b-owner",
+   "call": "0xaa8b8d5ed6b0b8bedec235a2642bfd295c9823f0",
+   "fn": "owner()(address)",
+   "is": "0x9a1624365327bc41be80ffac25ee272637ca7362",
+   "says": "proxy 0xaa8b... owner is 0x9a16...7362"
+  },
+  {
+   "id": "proxy-b-signer",
+   "call": "0xaa8b8d5ed6b0b8bedec235a2642bfd295c9823f0",
+   "fn": "migrationSigner()(address)",
+   "is": "0x43c2e385792d8c1c30e201132a9a910abae59521",
+   "says": "proxy 0xaa8b... migration signer is 0x43c2...9521"
+  },
+  {
+   "id": "proxy-b-name",
+   "call": "0xaa8b8d5ed6b0b8bedec235a2642bfd295c9823f0",
+   "fn": "name()(string)",
+   "is": "Wegen Migration Demo",
+   "says": "proxy 0xaa8b... token name is Wegen Migration Demo"
+  }
+ ]
+}

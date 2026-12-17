@@ -1,0 +1,164 @@
+{
+ "verdict": "not-affected",
+ "issue": "rotate-signer-before-migrating",
+ "disproof": {
+  "text": "0x704d20264bd60e86cefc6b9973c1c96f505939a8 is the implementation contract, not used on its own; its proxy runs it: 0xab60e98cb7e75f37cb09fe7ee07cde909a5f0fe6 (initialized, 18 tokens minted) and its proxy runs it: 0xaa8b8d5ed6b0b8bedec235a2642bfd295c9823f0 (initialized, no tokens minted). Its initializers are locked, no token exists at this address, and both proxies name it as their implementation at the block.",
+  "checks": [
+   "impl-code",
+   "impl-locked",
+   "lock-slot",
+   "constructor-lock",
+   "initializer",
+   "impl-not-proxy",
+   "impl-supply",
+   "impl-cap",
+   "proxy-a-impl",
+   "proxy-b-impl",
+   "proxy-a-owner",
+   "proxy-a-signer",
+   "proxy-a-name",
+   "proxy-a-supply",
+   "proxy-b-owner",
+   "proxy-b-signer",
+   "proxy-b-name",
+   "proxy-b-supply"
+  ]
+ },
+ "questions": [],
+ "checks": [
+  {
+   "id": "impl-code",
+   "code": "0x704d20264bd60e86cefc6b9973c1c96f505939a8",
+   "is": "contract",
+   "bytes": 12437,
+   "says": "this address holds 12,437 bytes of contract code"
+  },
+  {
+   "id": "impl-locked",
+   "storage": "0x704d20264bd60e86cefc6b9973c1c96f505939a8",
+   "slot": "0xf0c57e16840df040f15088dc2f81fe391c3923bec73e23a9662efc9c229c6a00",
+   "is": "0x000000000000000000000000000000000000000000000000ffffffffffffffff",
+   "says": "the implementation's initializers are locked"
+  },
+  {
+   "id": "lock-slot",
+   "source": "0x704d20264bd60e86cefc6b9973c1c96f505939a8",
+   "file": "@openzeppelin/contracts/proxy/utils/Initializable.sol",
+   "line": 77,
+   "has": "INITIALIZABLE_STORAGE = 0xf0c57e16840df040f15088dc2f81fe391c3923bec73e23a9662efc9c229c6a00",
+   "says": "Initializable keeps its version in that storage slot"
+  },
+  {
+   "id": "constructor-lock",
+   "source": "0x704d20264bd60e86cefc6b9973c1c96f505939a8",
+   "file": "src/WegenMigrationNFT.sol",
+   "line": 76,
+   "has": "_disableInitializers();",
+   "says": "the constructor locks the implementation's initializers"
+  },
+  {
+   "id": "initializer",
+   "source": "0x704d20264bd60e86cefc6b9973c1c96f505939a8",
+   "file": "src/WegenMigrationNFT.sol",
+   "line": 79,
+   "has": "function initialize(",
+   "says": "the contract is set up through an initializer"
+  },
+  {
+   "id": "impl-not-proxy",
+   "storage": "0x704d20264bd60e86cefc6b9973c1c96f505939a8",
+   "slot": "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc",
+   "is": 0,
+   "says": "this address is not itself a proxy"
+  },
+  {
+   "id": "impl-supply",
+   "call": "0x704d20264bd60e86cefc6b9973c1c96f505939a8",
+   "fn": "totalSupply()(uint256)",
+   "is": 0,
+   "says": "no token exists at this address"
+  },
+  {
+   "id": "impl-cap",
+   "call": "0x704d20264bd60e86cefc6b9973c1c96f505939a8",
+   "fn": "maxSupply()(uint256)",
+   "is": 0,
+   "says": "the supply cap at this address is 0"
+  },
+  {
+   "id": "proxy-a-impl",
+   "storage": "0xab60e98cb7e75f37cb09fe7ee07cde909a5f0fe6",
+   "slot": "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc",
+   "is": "0x000000000000000000000000704d20264bd60e86cefc6b9973c1c96f505939a8",
+   "says": "the proxy 0xab60e98cb7e75f37cb09fe7ee07cde909a5f0fe6 runs this implementation"
+  },
+  {
+   "id": "proxy-b-impl",
+   "storage": "0xaa8b8d5ed6b0b8bedec235a2642bfd295c9823f0",
+   "slot": "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc",
+   "is": "0x000000000000000000000000704d20264bd60e86cefc6b9973c1c96f505939a8",
+   "says": "the proxy 0xaa8b8d5ed6b0b8bedec235a2642bfd295c9823f0 runs this implementation"
+  },
+  {
+   "id": "proxy-a-owner",
+   "call": "0xab60e98cb7e75f37cb09fe7ee07cde909a5f0fe6",
+   "fn": "owner()(address)",
+   "is": "0x9a1624365327bc41bE80ffAc25eE272637Ca7362",
+   "says": "the proxy's owner is 0x9a1624365327bc41bE80ffAc25eE272637Ca7362"
+  },
+  {
+   "id": "proxy-a-signer",
+   "call": "0xab60e98cb7e75f37cb09fe7ee07cde909a5f0fe6",
+   "fn": "migrationSigner()(address)",
+   "is": "0x43C2E385792D8c1C30E201132A9a910ABae59521",
+   "says": "the proxy's migration signer is 0x43C2E385792D8c1C30E201132A9a910ABae59521"
+  },
+  {
+   "id": "proxy-a-name",
+   "call": "0xab60e98cb7e75f37cb09fe7ee07cde909a5f0fe6",
+   "fn": "name()(string)",
+   "is": "Wegen Migration Demo",
+   "says": "the proxy's token name is Wegen Migration Demo"
+  },
+  {
+   "id": "proxy-a-supply",
+   "call": "0xab60e98cb7e75f37cb09fe7ee07cde909a5f0fe6",
+   "fn": "totalSupply()(uint256)",
+   "is": 18,
+   "says": "the proxy's totalSupply() returns 18"
+  },
+  {
+   "id": "proxy-b-owner",
+   "call": "0xaa8b8d5ed6b0b8bedec235a2642bfd295c9823f0",
+   "fn": "owner()(address)",
+   "is": "0x9a1624365327bc41bE80ffAc25eE272637Ca7362",
+   "says": "the proxy's owner is 0x9a1624365327bc41bE80ffAc25eE272637Ca7362"
+  },
+  {
+   "id": "proxy-b-signer",
+   "call": "0xaa8b8d5ed6b0b8bedec235a2642bfd295c9823f0",
+   "fn": "migrationSigner()(address)",
+   "is": "0x43C2E385792D8c1C30E201132A9a910ABae59521",
+   "says": "the proxy's migration signer is 0x43C2E385792D8c1C30E201132A9a910ABae59521"
+  },
+  {
+   "id": "proxy-b-name",
+   "call": "0xaa8b8d5ed6b0b8bedec235a2642bfd295c9823f0",
+   "fn": "name()(string)",
+   "is": "Wegen Migration Demo",
+   "says": "the proxy's token name is Wegen Migration Demo"
+  },
+  {
+   "id": "proxy-b-supply",
+   "call": "0xaa8b8d5ed6b0b8bedec235a2642bfd295c9823f0",
+   "fn": "totalSupply()(uint256)",
+   "is": 0,
+   "says": "the proxy's totalSupply() returns 0"
+  }
+ ],
+ "copy_in_use": "0xab60e98cb7e75f37cb09fe7ee07cde909a5f0fe6",
+ "copies_in_use": [
+  "0xab60e98cb7e75f37cb09fe7ee07cde909a5f0fe6",
+  "0xaa8b8d5ed6b0b8bedec235a2642bfd295c9823f0"
+ ]
+}
