@@ -5,6 +5,25 @@ questions asked so far and those still open. The lead opens a `discover` task fr
 task"); its result is `triage/` entries, or leads, or a zero that goes into LESSONS.md. Propose a new question on the
 issue labeled `swarm:health`: one line, and why it could break or expose a contract.
 
+## Not fixed by the amended EIP-8151 (first)
+
+Since 2026-12-17 these questions come first (SWARM.md, "Focus"): what activation day or a migration still breaks when
+a warm signer or a vouch cannot help, because someone else loses, no signature is involved, or the signer's code
+cannot run first (`AGENTS.md`, "Severity"). Each starts with a scan, before any single contract is read: of deployed
+bytecode, for the contracts; then of accounts, for who has something at stake in them. A scan's flag says where to
+look, never what is true. The questions of the table further down, most of them about exposure, follow these.
+
+| Question | Scan | Status |
+|---|---|---|
+| Account logic that accepts only the account's own key (PQ-20): every delegate code a mainnet account points to, and the accounts on each | Accounts whose code is `0xef0100` and a delegate, grouped by delegate, with what they hold; then each delegate's code for a recovery compared with the address the code runs at and no other key | open; the 434 open rows of `7702-own-key-only` come first, in the queue |
+| Signatures relied on and checked later (PQ-15), beyond the study's replays: vouchers, tickets, channel states, signed results, fraud proofs | Code that recovers a signature and pays or punishes someone other than its signer, in a call the signer does not make: verified-source search for redeem, settle, challenge and slash functions, then the two-step shape in bytecode | open |
+| Solvers, fillers and relayers that submit other parties' ECDSA-signed orders in one batch (the shape of PQ-23 outside ERC-4337): one signer taking code voids the batch at the submitter's cost | Settlement code that recovers each order's signer in a loop and reverts as a whole; who pays for the failed transaction | open |
+| Proof and re-execution systems other than the OP Stack that take a precompile's answer from this chain (PQ-22) | Code that calls a precompile address taken from calldata and keeps the answer; the dispute and proof systems registered on chain | open |
+| Payouts only to a caller without code (PQ-26), beyond the first pass, and the accounts already refused today | `CALLER EXTCODESIZE` before a transfer of the caller's own balance, in code that holds value; then the accounts with a balance there that already hold an EIP-7702 delegation | open (first pass: #204, #250) |
+| ETH that leaves only by a 2,300-gas transfer to the account itself, where no signature is involved at all | A `CALL` with the 2,300 stipend to the caller or a stored user as the only way a balance leaves, in code that holds ETH | a decision for the owners first: today such a lock is filed only beside a signed path (`unfixed: no-signature`), and alone it has no pattern |
+| Checks that run where no vouch can be set, on a signer that is not the sender | Among the contracts of covered patterns: a recovery inside `validateUserOp` or `validatePaymasterUserOp`, or an ERC-1271 answer other code simulates on its own | open |
+| For each family above: the accounts with something at stake, at a recent block | The contract's own state and logs (balances, stakes, open channels, pending tickets per account), and whether each account has code or a delegation | open, after each family's cards |
+
 ## Lenses that found patterns
 
 - **A primitive**: which pre-quantum scheme the code relies on (secp256k1, P-256, BN254, BLS12-381, KZG, RSA,

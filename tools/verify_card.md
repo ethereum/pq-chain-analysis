@@ -59,6 +59,13 @@ one class:
   whatever its pattern or wording. A different issue at the same address is not a duplicate, nor is a card for
   another address that runs the same code: each address gets its own card.
 - sensitive: it describes a fault usable today, unrelated to quantum computers or a protocol change. Give no detail.
+A card that says `unfixed` claims that the amended EIP-8151 (the category rule in rules.md, "The amended text") does
+not cover this contract, and that claim is judged like any other. `third-party`: the card shows who loses, and that
+it is neither the sender, who could warm the signer, nor the signer, whose account could vouch. `no-signature`: the
+card names the path that locks, and no signature is checked on it. `no-vouch`: the card shows that the check runs
+where the signer's code cannot have run first. When the one who loses is the one who would warm or vouch, it is
+false. A card of a pattern with a `Fixed by` line that does not say `unfixed` is judged as it is written, against the
+study's text: it is on its way to `fixed/`.
 The card's header facts are the tools', not the author's claims, and are never grounds for `unproven`:
 `verify.py` re-reads the address and its `contract.name`, `contract.code`, `contract.proxy_of`,
 `contract.upgradeable` and `contract.admin` at the block (a value the tool reads differently is the author's

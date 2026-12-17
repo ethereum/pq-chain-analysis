@@ -151,6 +151,10 @@ You write judgment and checks. The tool writes the finding file from the dossier
   documentation, or a `call`, that names the team; otherwise leave it out) and `label` (an explorer's public tag, as a
   lead, a plain string), or to state `proxy_of`, `upgradeable`, `admin` or `name` where the tool read nothing or
   something else: `{"value": …, "checks": [ids]}`.
+- `unfixed` (only for a pattern `patterns.md` marks `Fixed by`, and only when the amended EIP-8151 does not cover this
+  contract: `AGENTS.md`, "Severity"): `third-party`, `no-signature` or `no-vouch`. What happens then says, with its
+  check, who loses and why a warm signer or a vouch does not help. Leave it out when the amended text covers the
+  contract: the card then goes to `fixed/`.
 - `whose`: `users`, `operator` or `mixed`, with the check that shows it; `null` if you cannot show it.
 - `action`: one line for the contract's team, starting with a verb; `null` if you are not sure.
 - `evidence_level`: `source` (verified source), `bytecode` (unverified code: the finding stays a candidate),

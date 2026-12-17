@@ -7,6 +7,8 @@ looked, and what they found, one file per contract and issue. A fork of
 - **Rules for findings:** [AGENTS.md](AGENTS.md), for people and agents
 - **Join the work:** [SWARM.md](SWARM.md): register, then claim a task: a lane of the study's queue, discoveries to
   check, or a question nobody has looked into
+- **What the work is on now:** what EIP-8151's December amendments (a vouch, and a price that leaves a warm recovery
+  at today's cost) do not fix: [SWARM.md](SWARM.md), "Focus". What they fix is in `fixed/`
 - **Report:** [REPORT.md](REPORT.md), the census of pre-quantum cryptography in mainnet contracts (November 2026)
 - **Check a contract:** <https://ethereum.github.io/pq-chain-analysis/>, the census and every finding of an address
 
@@ -20,6 +22,7 @@ flowchart LR
   G -->|merged| F["findings/&lt;id&gt;.md on main"]
   F -->|"the outreach board's server pulls"| B["private outreach board"]
   F -->|pages.yml| P["docs/: the public site"]
+  F -->|"covered by the amended EIP-8151"| X["fixed/"]
 ```
 
 1. A **study** says how something was investigated: goal, setup, procedure, how to reproduce, results, limits. Its
@@ -40,10 +43,16 @@ flowchart LR
    [SWARM.md](SWARM.md) has the rules; `uv run tools/gate.py --local` applies them before a push.
 6. After a merge to `main`, `pages.yml` publishes the site with that commit's cards, and the team's private outreach
    board pulls them and rebuilds its database within a minute.
+7. A card of a pattern the amended EIP-8151 covers (`patterns.md`, `Fixed by`: a warm signer, or a vouch from the
+   signer's own account) leaves `findings/` for `fixed/`, as it was filed: `tools/fixed.py` moves those with nothing
+   at stake, and a reader decides each one with funds at stake. One the amended text does not cover stays in
+   `findings/` and says why (`unfixed`).
 
 The EIP-8151 study first filed its rows in bulk, by rules, before anyone read the contracts. The rows no one has
 reviewed yet are not in `findings/`: they are the open rows of `review/`, each with its old claim, and each leaves the
-queue as a card or a removal. A contract that is not in `findings/` is not cleared.
+queue as a card or a removal. A contract that is not in `findings/` is not cleared. A contract whose card is in
+`fixed/` was affected by EIP-8151 as first written; the amended text fixes it once a sender warms the signer or the
+signer's wallet vouches ([`AGENTS.md`](AGENTS.md), "Severity").
 
 ## Layout
 
@@ -52,11 +61,12 @@ queue as a card or a removal. A contract that is not in `findings/` is not clear
 | `studies/<id>/` | One folder per study | [`studies/README.md`](studies/README.md) |
 | `triage/` | The queue of new findings: candidate cards until someone has checked them | [`AGENTS.md`](AGENTS.md) |
 | `findings/` | One checked card per contract and issue: the source of truth | [`AGENTS.md`](AGENTS.md) |
+| `fixed/` | Cards the amended EIP-8151 covers, as they were filed: no longer findings, and not shown on the site or the outreach board | [`AGENTS.md`](AGENTS.md), "A finding" |
 | `review/` | The queue of the EIP-8151 study: the rows no one has reviewed yet, their dossiers, its tools and its agents' instructions | [`review/README.md`](review/README.md) |
 | `patterns.md` | The patterns (`PQ-n`) findings are grouped by, each with its category and the words a card shows | |
 | `code/` | Decompiled code that findings link, for contracts without verified source | [`code/README.md`](code/README.md) |
 | `templates/` | Blank forms; `examples/` holds filled ones, which the rules are tested against | |
-| `tools/` | `build.py` (the rules and their self-test), `find.py`, `new_finding.py`, `verify.py`, `verify_card.py` (the check whoever files a card runs first, with a model: what CI's verifier did), `golden.py` and `golden/` (the golden set that scores a reader of that check: run it on every change to its rules, briefs, a recipe or a reader's model), `gate.py` (CI's merge gate, no model; `--local` before a push), `lead.py` (the lead's report: who waits, what the swarm keeps getting wrong), `ingest.py` (every card in SQLite, checked against the files), `site_data.py` (the site's data), `tokens.json` (the tokens a value counts) | Each file's docstring; `tools/golden/README.md` |
+| `tools/` | `build.py` (the rules and their self-test), `find.py`, `new_finding.py`, `verify.py`, `verify_card.py` (the check whoever files a card runs first, with a model: what CI's verifier did), `golden.py` and `golden/` (the golden set that scores a reader of that check: run it on every change to its rules, briefs, a recipe or a reader's model), `gate.py` (CI's merge gate, no model; `--local` before a push), `fixed.py` (which cards the amended EIP-8151 covers, and the sweep that moves them to `fixed/`), `lead.py` (the lead's report: who waits, what the swarm keeps getting wrong), `ingest.py` (every card in SQLite, checked against the files), `site_data.py` (the site's data), `tokens.json` (the tokens a value counts) | Each file's docstring; `tools/golden/README.md` |
 | `docs/` | The public site: `index.html`, and `lookup/`, the census per address (a snapshot built outside this repository); CI adds the cards a reader may see | `tools/site_data.py` |
 | `REPORT.md` | The census report | |
 | `AGENTS.md` | The rules for findings: levels, the file, checks, severity, filing and reviewing | |

@@ -39,6 +39,13 @@ What a reader sees. The card shows the name in quotes; `<change>` is the change 
 "Real code" is contract code. Under EIP-8151 an account that holds an EIP-7702 delegation still signs as before; only
 an account with real code stops counting.
 
+**The amended EIP-8151.** The patterns below describe EIP-8151 as the study pinned it (`8194528a`). Its text has
+changed since (ethereum/EIPs at `aa898f9d7fb96663cb153d90f97319749a0bffa0`): an account with real code can vouch for
+one signature from its own code, and recovering a warm address costs today's 3,000 gas (5,900 cold). A pattern those
+two amendments cover has a `**Fixed by:**` line: `warm-signer` (whoever sends the transaction warms the signers) or
+`vouch` (the signer's own account vouches, in the same transaction). Its cards are in `fixed/`, except those that say
+`unfixed` and why (`AGENTS.md`, "Severity"). A pattern with no such line is not covered.
+
 ## Choosing between patterns
 
 Decide by the code and the state at the finding's block, and say in the finding, with a check, the state that
@@ -76,6 +83,9 @@ For EIP-8151 (PQ-14 to PQ-23, and PQ-35), in this order:
    A `msg.sender == tx.origin` gate is not a loss by itself and is not filed on its own: under EIP-8141 an account with
    code sends its own frame transaction and is `tx.origin`, so the gate locks out only an account that acts through a
    relay (an ERC-4337 bundler), and the act stays open by a direct call (PQ-19 when a signed path beside it is lost).
+4. Then, for a pattern with a `Fixed by` line: whether the amended text covers this contract. Who loses, and is it
+   the one who sends the transaction (and can warm the signer) or the one whose account vouches? If not, the card
+   says `unfixed` (`AGENTS.md`, "Severity") and stays a finding.
 
 For a user's signature exposed to a quantum computer, by the order of the checks on its path:
 
@@ -298,14 +308,22 @@ passed to ERC-1271 (only `(v, r, s)` makes it PQ-3).
 
 **In words:** Gives the signature check a fixed amount of gas; once the check costs more, every signature fails.
 
-The contract gives the `ecrecover` precompile a literal amount of gas, or caps the gas of a call that reaches it.
-Under EIP-8151 a recovery that succeeds costs 3,200 gas when the recovered address is warm and 6,100 when it is cold,
-instead of 3,000. A call that is given less fails for every valid signature. What follows depends on the code: a
-revert, so that the function is dead; or a wrong verdict, when the code reads "no address came back" as a fact. No
-account has to migrate for this: it starts on the day the change is active.
+**Fixed by:** warm-signer
 
-**Detection:** bytecode: the gas operand of a call to address `0x01` folds to a constant below 6,100; traces: the
-same gas forwarded to `0x01` in unrelated transactions. Confirmed by replaying a real transaction with the new price.
+The contract gives the `ecrecover` precompile a literal amount of gas, or caps the gas of a call that reaches it.
+Under EIP-8151 as the study pinned it, a recovery that succeeds costs 3,200 gas when the recovered address is warm and
+6,100 when it is cold, instead of 3,000. A call that is given less fails for every valid signature. What follows
+depends on the code: a revert, so that the function is dead; or a wrong verdict, when the code reads "no address came
+back" as a fact. No account has to migrate for this: it starts on the day the change is active.
+
+The amended text charges 3,000 gas warm and 5,900 cold. A call that gives 3,000 gas or more passes once the recovered
+address is warm, which whoever sends the transaction arranges (an access list, or an earlier frame of a frame
+transaction), and still runs out of gas cold. So a function that only stops is fixed by its senders. A wrong verdict
+is not: whoever gains from it sends the transaction and leaves the signer cold (`unfixed: third-party`).
+
+**Detection:** bytecode: the gas operand of a call to address `0x01` folds to a constant below 6,100 (below 5,900
+under the amended text); traces: the same gas forwarded to `0x01` in unrelated transactions. Confirmed by replaying a
+real transaction with the new price.
 
 ## PQ-15: A signature checked again after others relied on it
 
@@ -323,7 +341,9 @@ valid when others relied on it fails afterwards. The loss falls on whoever relie
 malicious, a seller who delivered is not paid while the buyer gets a refund, a payee's voucher no longer pays. The
 signer can cause this on purpose by migrating between the two steps. Unlike PQ-14, nothing happens on activation day;
 it starts when a signer's account takes real code. When the signer can already take back what the other party relies
-on without migrating, migrating adds nothing: a migration notice ("Choosing between patterns").
+on without migrating, migrating adds nothing: a migration notice ("Choosing between patterns"). The vouch of the
+amended text does not help the party that relied: only the signer's own code can vouch, and here the signer gains
+when the check fails.
 
 **Detection:** the same signer's signature relied on at one step and checked on chain at a later one (lock and
 settle, submit and approve or challenge, a voucher redeemed, a channel state disputed), often with a fallback when
@@ -336,12 +356,19 @@ signer.
 
 **In words:** Only the account's own signature releases its funds or rights; if the account moves to real code first, they stay locked.
 
+**Fixed by:** vouch
+
 A contract holds a user's own funds (a stake, a deposit, an escrowed amount) or a right of that user (to raise a
 dispute, to change a payee) and lets the user act only with an ECDSA signature that must recover to the user's own
 address. Calling the function directly is not enough, and there is no ERC-1271 path. Under EIP-8151 the signature
 stops recovering once the user's account has real code. A user who migrates before acting loses the funds or the
 right, and nobody can act for it unless an administrator can. Acting before migrating avoids it; the contract itself
 changes only by an upgrade or an administrator.
+
+Under the amended text the user's account can vouch for its own signature from its code, in the transaction that
+exits, so the way out stays open once its wallet does that. Not covered: an exit that someone else must submit and
+that fails for good when they do not call the user's wallet first, one that also needs another party's signature that
+party will not vouch for, or funds that arrive only by a 2,300-gas transfer.
 
 **Detection:** a function that moves a user's own balance, or exercises a user's right, where the recovered address
 must equal the user named in the call or the caller, and no other function reaches the same effect. Confirmed by
@@ -353,11 +380,19 @@ replaying a real call with code at the user.
 
 **In words:** Trusts one signing key, or a set of them; if a holder moves that account to real code, the contract refuses it until the key is replaced.
 
+**Fixed by:** vouch
+
 The contract accepts a signature only from a key it trusts: one stored and replaceable by a function, replaceable
 only by an upgrade, or fixed in its code at deployment. A wallet's signer set, an operator that signs quotes, claims
 or withdrawals. Under EIP-8151 that key stops working once its account takes real code. Where a function can replace
 the key, its holder only has to rotate before migrating; otherwise the wallet locks or the service stops for everyone
 who depends on it, until an upgrade or a new deployment.
+
+Under the amended text the key's account can vouch for each signature from its own code, in the transaction that uses
+it. A wallet with a fixed list of owners stays usable by owners that migrated, once their wallets vouch and whoever
+sends the transaction calls them first; this is the case the amendment was written for. Not covered: code that takes
+an empty answer for a match, so that anyone passes once the key's account has code; or a failed check that costs
+someone who cannot make the signer vouch.
 
 **Detection:** the recovered address is compared with a stored value (and the function that writes it, if any), an
 immutable, or a constant. Confirmed by replaying a real call with code at the signer.
@@ -368,10 +403,16 @@ immutable, or a constant. Confirmed by replaying a real call with code at the si
 
 **In words:** A transaction or signed operation with a tight gas limit runs out of gas once each signature check costs more.
 
+**Fixed by:** warm-signer
+
 A transaction or a signed operation carries a gas limit chosen for today's price: a sender with no margin, a relayer's
 fixed limit, an ERC-4337 verification limit the user signed. Under EIP-8151 each recovery costs up to 3,100 gas more,
 and such a limit fails on activation day although the contract is unchanged. Whoever sets the limit fixes it; a signed
 limit needs a new signature.
+
+Under the amended text a recovery costs nothing more when the recovered address is warm, and 2,900 more when it is
+cold. A sender that warms the signers pays for the access list and needs no more gas for the recovery, and a limit
+signed inside the transaction holds again.
 
 **Detection:** a real transaction that fails under EIP-8151 as sent and succeeds with a higher gas limit.
 
@@ -381,9 +422,15 @@ limit needs a new signature.
 
 **In words:** A signed shortcut (a permit, a signed order, a relayed call) stops working for an account with real code; the direct call still works.
 
+**Fixed by:** vouch
+
 A user can act through an ECDSA signature (a permit, a signed order, a relayed call) and the same act stays open by a
 direct call. Under EIP-8151 a user whose account has real code loses the signed path and keeps the direct one. Nothing
 is locked; gasless and relayed flows stop for that user.
+
+Under the amended text the signed path works again for an account whose wallet vouches in the transaction that uses
+the signature, and the direct call was never lost. Not covered: funds behind either path that leave only by a
+2,300-gas transfer to an account that will have code (`unfixed: no-signature`).
 
 **Detection:** a function whose recovered address must equal a named user, next to a direct function for the same
 act.
@@ -399,7 +446,8 @@ delegation it keeps working: EIP-8151 exempts delegation indicators. An account 
 can no longer authorise anything through it, and an account with code cannot send transactions (EIP-3607), so what it
 holds is locked. The account avoids it by keeping the delegation, or by moving to logic with another key. A card's
 `impact` is what the holder loses by migrating unprepared: `funds-locked` when the account holds value, even where
-EIP-3607 alone would already stop its transactions (the owner, 2026-12-07).
+EIP-3607 alone would already stop its transactions (the owner, 2026-12-07). The vouch of the amended text does not
+help: this logic would have to approve the vouch with the same key, which no longer counts.
 
 **Detection:** the recovered address is compared with the address the code runs at, and no stored key or ERC-1271
 path stands beside it. Confirmed by replaying a real transaction with the delegate's code placed at the account.
@@ -410,8 +458,13 @@ path stands beside it. Confirmed by replaying a real transaction with the delega
 
 **In words:** Joining or registering needs the account's own signature; an account with real code can no longer join.
 
+**Fixed by:** vouch
+
 Registering, joining or placing an order requires an ECDSA signature of the entrant, and no direct call does the same.
 Under EIP-8151 an account with real code can no longer enter. Nothing it already holds is affected.
+
+Under the amended text an account whose wallet vouches for its signature in the same transaction can enter again. Not
+covered: funds it already has there that leave only by a 2,300-gas transfer (`unfixed: no-signature`).
 
 **Detection:** a function whose recovered address becomes the participant, with no function that registers the caller.
 
