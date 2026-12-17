@@ -1,0 +1,9 @@
+{
+ "verdict": "accept",
+ "class": "",
+ "reason": "ERC-1967 proxy running BRC_ERC20: permit recovers with ECDSA/ecrecover and requires it to equal the owner, no ERC-1271, beside direct approve; supply 27.109543 CBRL at the block.",
+ "notes": [],
+ "claims": "1286630284324f20b10fcfc32af17469fd33c5cd8ebd560d6c46cc6beea824c9",
+ "model": "another model, from --prepare",
+ "at": "2026-12-17T23:13:16Z"
+}

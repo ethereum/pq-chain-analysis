@@ -1,0 +1,81 @@
+{
+  "verdict": "finding",
+  "pattern": "PQ-19",
+  "issue": "signed-shortcut-lost",
+  "severity": "INFORMATIONAL",
+  "impact": "liveness",
+  "evidence_level": "source",
+  "title": "CBRL holders whose accounts take real code lose permit",
+  "justification": {
+    "text": "A holder loses only the signed way, and only by moving its account to real code; the direct call still works.",
+    "checks": ["recover", "match", "ecrecover", "ecdsa-throw", "approve-fn", "approve-body"]
+  },
+  "whose": null,
+  "action": {
+    "text": "Tell holders that permit stops once their account takes real code; a direct approve call keeps working.",
+    "checks": ["recover", "match", "ecrecover", "ecdsa-throw", "approve-fn", "approve-body"]
+  },
+  "what": [
+    {
+      "text": "The CBRL token lets a holder approve a spender with an ECDSA-signed permit or with a direct approve call.",
+      "checks": ["symbol", "supply", "impl-slot", "permit-fn", "permit-body", "recover", "approve-fn", "approve-body"]
+    },
+    {
+      "text": "A holder whose account takes real code can no longer use permit; an EIP-7702 delegation keeps working.",
+      "checks": ["recover", "ecrecover", "ecdsa-throw", "match", "no-1271", "no-1271-legacy", "no-1271-oz56"]
+    },
+    {
+      "text": "The token is in use at the block, with a supply of 27.109543 CBRL.",
+      "checks": ["supply", "decimals", "symbol"]
+    }
+  ],
+  "evidence": [
+    {
+      "text": "[permit](https://etherscan.io/address/0xaacf1e66b727554dfab4622902f0ad7e82d6db18#code) recovers the signer with ECDSA and requires it to equal the holder; the code never asks the holder's account.",
+      "checks": ["permit-body", "recover", "match", "no-1271", "no-1271-legacy", "no-1271-oz56"]
+    },
+    {
+      "text": "[approve](https://etherscan.io/address/0xaacf1e66b727554dfab4622902f0ad7e82d6db18#code) sets the caller's own allowance without a signature.",
+      "checks": ["approve-fn", "approve-body", "approve-live"]
+    },
+    {
+      "text": "[The token](https://etherscan.io/address/0x6df49a278d899e71a811a97bdeafd07890cafc57#code) is in use at the block: symbol CBRL, totalSupply 27.109543, and its implementation slot holds the verified BRC_ERC20 code.",
+      "checks": ["symbol", "supply", "decimals", "impl-slot"]
+    }
+  ],
+  "facts": {
+    "proxy_of": {"value": "0xaacf1e66b727554dfab4622902f0ad7e82d6db18", "checks": ["impl-slot"]}
+  },
+  "mechanism": "This address is an ERC-1967 proxy: the implementation slot holds 0xaacf1e66b727554dfab4622902f0ad7e82d6db18 (BRC_ERC20, verified), and calls delegate to it. permit (ERC20PermitUpgradeable.sol, line 49) checks the deadline, hashes the Permit struct with the holder's nonce, recovers the signer with ECDSA.recover (line 66; ECDSA.sol line 142 calls the ecrecover precompile), requires the recovered address to equal the holder named in the call (line 67), then sets the allowance (line 71). Under EIP-8151 ecrecover returns nothing when the recovered account has real code, so the recovery is zero and ECDSA.recover reverts (ECDSA.sol lines 166-167); an EIP-7702 delegation still recovers. approve (ERC20Upgradeable.sol lines 155-159) sets the caller's own allowance with no signature, so the same act stays open. Nothing in the code asks the holder's account: neither ERC-1271 selector is present. The token is in use at the block: symbol CBRL, totalSupply 27.109543 (18 decimals), and a permit call with a wrong signature reaches the signer check and reverts ERC2612InvalidSigner.",
+  "ruled_out": [
+    "an ERC-1271 or code-test path for holders with code: neither ERC-1271 selector (0x1626ba7e, 0x20c13b0b) nor the compiled selector check appears in the implementation's runtime code, and permit's source has no such branch.",
+    "another signed function left out of this card: no function in the verified source recovers a signature except permit and the ECDSA library it calls.",
+    "a fixed gas amount on the recovery: Solidity's ecrecover forwards all gas.",
+    "a gate on permit at the block: the token has no pause or blacklist, and a permit call with a wrong signature reaches the signer check and reverts ERC2612InvalidSigner, so the path is live.",
+    "an unused or retired token: the proxy holds a supply of 27.109543 CBRL (18 decimals) at the block, the zero address holds none of it, and symbol and name are set; the implementation 0xaacf1e66b727554dfab4622902f0ad7e82d6db18 is not used on its own.",
+    "a card for the implementation rather than the proxy: this row's address is the ERC-1967 proxy that runs the implementation and holds the token state, so the card is this proxy's own."
+  ],
+  "questions": [],
+  "checks": [
+    {"id": "impl-slot", "storage": "0x6df49a278d899e71a811a97bdeafd07890cafc57", "slot": "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc", "is": "0x000000000000000000000000aacf1e66b727554dfab4622902f0ad7e82d6db18", "says": "the proxy runs the BRC_ERC20 implementation 0xaacf1e66b727554dfab4622902f0ad7e82d6db18"},
+    {"id": "symbol", "call": "0x6df49a278d899e71a811a97bdeafd07890cafc57", "fn": "symbol()(string)", "is": "CBRL", "says": "the token's symbol is CBRL"},
+    {"id": "supply", "call": "0x6df49a278d899e71a811a97bdeafd07890cafc57", "fn": "totalSupply()(uint256)", "is": 27109543000000000000, "says": "the token has a supply of 27.109543 CBRL at 18 decimals: it is in use here"},
+    {"id": "decimals", "call": "0x6df49a278d899e71a811a97bdeafd07890cafc57", "fn": "decimals()(uint8)", "is": 18, "says": "the token reports 18 decimals"},
+    {"id": "zero-bal", "call": "0x6df49a278d899e71a811a97bdeafd07890cafc57", "fn": "balanceOf(address)(uint256)", "args": ["0x0000000000000000000000000000000000000000"], "is": 0, "says": "the zero address holds none of the supply"},
+    {"id": "permit-fn", "selector": "0xaacf1e66b727554dfab4622902f0ad7e82d6db18", "fn": "permit(address,address,uint256,uint256,uint8,bytes32,bytes32)", "says": "the code has the permit function"},
+    {"id": "approve-fn", "selector": "0xaacf1e66b727554dfab4622902f0ad7e82d6db18", "fn": "approve(address,uint256)", "says": "the code has a direct approve"},
+    {"id": "permit-body", "source": "0xaacf1e66b727554dfab4622902f0ad7e82d6db18", "file": "@openzeppelin/contracts-upgradeable/token/ERC20/extensions/ERC20PermitUpgradeable.sol", "line": 49, "has": "function permit(", "says": "permit is defined here"},
+    {"id": "recover", "source": "0xaacf1e66b727554dfab4622902f0ad7e82d6db18", "file": "@openzeppelin/contracts-upgradeable/token/ERC20/extensions/ERC20PermitUpgradeable.sol", "line": 66, "has": "address signer = ECDSA.recover(hash, v, r, s);", "says": "permit recovers the signer with ECDSA"},
+    {"id": "match", "source": "0xaacf1e66b727554dfab4622902f0ad7e82d6db18", "file": "@openzeppelin/contracts-upgradeable/token/ERC20/extensions/ERC20PermitUpgradeable.sol", "line": 67, "has": "if (signer != owner) {", "says": "the recovered address must be the holder named in the call"},
+    {"id": "permit-approve", "source": "0xaacf1e66b727554dfab4622902f0ad7e82d6db18", "file": "@openzeppelin/contracts-upgradeable/token/ERC20/extensions/ERC20PermitUpgradeable.sol", "line": 71, "has": "_approve(owner, spender, value);", "says": "a valid permit sets the holder's allowance for the spender"},
+    {"id": "ecrecover", "source": "0xaacf1e66b727554dfab4622902f0ad7e82d6db18", "file": "@openzeppelin/contracts/utils/cryptography/ECDSA.sol", "line": 142, "has": "address signer = ecrecover(hash, v, r, s);", "says": "the recovery is the ecrecover precompile"},
+    {"id": "ecdsa-throw", "source": "0xaacf1e66b727554dfab4622902f0ad7e82d6db18", "file": "@openzeppelin/contracts/utils/cryptography/ECDSA.sol", "lines": [166, 167], "has": "revert ECDSAInvalidSignature();", "says": "a zero recovery makes the call revert"},
+    {"id": "approve-body", "source": "0xaacf1e66b727554dfab4622902f0ad7e82d6db18", "file": "@openzeppelin/contracts-upgradeable/token/ERC20/ERC20Upgradeable.sol", "lines": [155, 158], "has": "_approve(owner, spender, value);", "says": "approve sets the caller's own allowance with no signature"},
+    {"id": "no-1271", "bytecode": "0xaacf1e66b727554dfab4622902f0ad7e82d6db18", "has": "1626ba7e", "absent": true, "says": "the code holds no ERC-1271 isValidSignature selector"},
+    {"id": "no-1271-legacy", "bytecode": "0xaacf1e66b727554dfab4622902f0ad7e82d6db18", "has": "20c13b0b", "absent": true, "says": "the code holds no legacy isValidSignature selector"},
+    {"id": "no-1271-oz56", "bytecode": "0xaacf1e66b727554dfab4622902f0ad7e82d6db18", "has": "630b135d3f60e11b", "absent": true, "says": "the code holds no compiled ERC-1271 selector check"},
+    {"id": "permit-live", "call": "0x6df49a278d899e71a811a97bdeafd07890cafc57", "fn": "permit(address,address,uint256,uint256,uint8,bytes32,bytes32)", "args": ["0x1111111111111111111111111111111111111111", "0x2222222222222222222222222222222222222222", 1, 9999999999, 27, "0x0000000000000000000000000000000000000000000000000000000000000001", "0x0000000000000000000000000000000000000000000000000000000000000001"], "reverts_with": "0x4b800e46", "says": "permit is reachable and rejects a signature that does not recover the holder"},
+    {"id": "approve-live", "call": "0x6df49a278d899e71a811a97bdeafd07890cafc57", "fn": "approve(address,uint256)(bool)", "args": ["0x2222222222222222222222222222222222222222", 1], "from": "0x1111111111111111111111111111111111111111", "is": true, "says": "a direct approve call succeeds without a signature"},
+    {"id": "impl-supply", "call": "0xaacf1e66b727554dfab4622902f0ad7e82d6db18", "fn": "totalSupply()(uint256)", "is": 0, "says": "the implementation address holds no token supply of its own"}
+  ]
+}

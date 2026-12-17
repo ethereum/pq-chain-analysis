@@ -1,0 +1,122 @@
+[
+ {
+  "id": "impl-slot",
+  "says": "the proxy runs the BRC_ERC20 implementation 0xaacf1e66b727554dfab4622902f0ad7e82d6db18",
+  "status": "ok",
+  "found": "0x000000000000000000000000aacf1e66b727554dfab4622902f0ad7e82d6db18"
+ },
+ {
+  "id": "symbol",
+  "says": "the token's symbol is CBRL",
+  "status": "ok",
+  "found": "CBRL"
+ },
+ {
+  "id": "supply",
+  "says": "the token has a supply of 27.109543 CBRL at 18 decimals: it is in use here",
+  "status": "ok",
+  "found": "27109543000000000000"
+ },
+ {
+  "id": "decimals",
+  "says": "the token reports 18 decimals",
+  "status": "ok",
+  "found": "18"
+ },
+ {
+  "id": "zero-bal",
+  "says": "the zero address holds none of the supply",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "permit-fn",
+  "says": "the code has the permit function",
+  "status": "ok",
+  "found": "0xd505accf present"
+ },
+ {
+  "id": "approve-fn",
+  "says": "the code has a direct approve",
+  "status": "ok",
+  "found": "0x095ea7b3 present"
+ },
+ {
+  "id": "permit-body",
+  "says": "permit is defined here",
+  "status": "ok",
+  "found": "@openzeppelin/contracts-upgradeable/token/ERC20/extensions/ERC20PermitUpgradeable.sol lines 49-49: function permit("
+ },
+ {
+  "id": "recover",
+  "says": "permit recovers the signer with ECDSA",
+  "status": "ok",
+  "found": "@openzeppelin/contracts-upgradeable/token/ERC20/extensions/ERC20PermitUpgradeable.sol lines 66-66: address signer = ECDSA.recover(hash, v, r, s);"
+ },
+ {
+  "id": "match",
+  "says": "the recovered address must be the holder named in the call",
+  "status": "ok",
+  "found": "@openzeppelin/contracts-upgradeable/token/ERC20/extensions/ERC20PermitUpgradeable.sol lines 67-67: if (signer != owner) {"
+ },
+ {
+  "id": "permit-approve",
+  "says": "a valid permit sets the holder's allowance for the spender",
+  "status": "ok",
+  "found": "@openzeppelin/contracts-upgradeable/token/ERC20/extensions/ERC20PermitUpgradeable.sol lines 71-71: _approve(owner, spender, value);"
+ },
+ {
+  "id": "ecrecover",
+  "says": "the recovery is the ecrecover precompile",
+  "status": "ok",
+  "found": "@openzeppelin/contracts/utils/cryptography/ECDSA.sol lines 142-142: address signer = ecrecover(hash, v, r, s);"
+ },
+ {
+  "id": "ecdsa-throw",
+  "says": "a zero recovery makes the call revert",
+  "status": "ok",
+  "found": "@openzeppelin/contracts/utils/cryptography/ECDSA.sol lines 166-167: } else if (error == RecoverError.InvalidSignature) { revert ECDSAInvalidSignature();"
+ },
+ {
+  "id": "approve-body",
+  "says": "approve sets the caller's own allowance with no signature",
+  "status": "ok",
+  "found": "@openzeppelin/contracts-upgradeable/token/ERC20/ERC20Upgradeable.sol lines 155-158: function approve(address spender, uint256 value) public virtual returns (bool) { address owner = _msgSender(); _approve("
+ },
+ {
+  "id": "no-1271",
+  "says": "the code holds no ERC-1271 isValidSignature selector",
+  "status": "ok",
+  "found": "absent in 10,265 bytes"
+ },
+ {
+  "id": "no-1271-legacy",
+  "says": "the code holds no legacy isValidSignature selector",
+  "status": "ok",
+  "found": "absent in 10,265 bytes"
+ },
+ {
+  "id": "no-1271-oz56",
+  "says": "the code holds no compiled ERC-1271 selector check",
+  "status": "ok",
+  "found": "absent in 10,265 bytes"
+ },
+ {
+  "id": "permit-live",
+  "says": "permit is reachable and rejects a signature that does not recover the holder",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted', 'data': '0x4b800e460000000000000000000000005a5a38679ec58b5d538eeca0036c114c5180df310000000000000000000000)"
+ },
+ {
+  "id": "approve-live",
+  "says": "a direct approve call succeeds without a signature",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "impl-supply",
+  "says": "the implementation address holds no token supply of its own",
+  "status": "ok",
+  "found": "0"
+ }
+]
