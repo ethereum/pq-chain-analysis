@@ -1,9 +1,0 @@
-{
- "verdict": "accept",
- "class": "",
- "reason": "Token_v3 proxy: permit and delegateBySig recover with ECDSA and require the signer to match, no ERC-1271, beside direct approve and delegate; supply 131.59 CHEEMSON.",
- "notes": [],
- "claims": "f33b6627937debaf358cbf99e9d0bce980986fe1860dd787fdc50135292b10bd",
- "model": "another model, from --prepare",
- "at": "2026-12-17T21:12:02Z"
-}

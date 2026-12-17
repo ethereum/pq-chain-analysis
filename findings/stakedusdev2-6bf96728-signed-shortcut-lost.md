@@ -285,7 +285,28 @@ sources:
   verdict: reported
   rating: LOW
   pattern: PQ-19
-reviews: []
+reviews:
+- who: r-6bf96728, the row's refuter
+  date: 2026-12-17
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection
+- who: reader-153, the reader who settled the row
+  date: 2026-12-17
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 'kept: stUSDe at 0x6bf96728 is a StakedUSDeV2 vault inheriting OpenZeppelin 4.9 ERC20Permit: permit recovers
+    the signer with ECDSA/ecrecover (all gas) and requires it to equal the holder, with no ERC-1271 path, beside
+    direct approve that sets the caller''s allowance. A holder whose account takes real code loses permit only;
+    approve stays and an EIP-7702 delegation keeps permit. At the block 384.96 stUSDe is outstanding and the vault
+    holds 384.96 USDe. Migration notice PQ-19 INFORMATIONAL, liveness; refuter agreed.'
+- who: "reader-153"
+  date: 2026-12-17
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: StakedUSDeV2 inherits OZ ERC20Permit: permit recovers with ECDSA/ecrecover and requires it to equal the holder, no ERC-1271, beside direct approve; 384.96 stUSDe at the block."
+  claims: "ac432fbc8d52081b20bb52e2560ca408bf62144a988d55ca4c6e72200580b2ce"
 related: []
 ---
 

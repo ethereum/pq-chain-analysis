@@ -1,9 +1,0 @@
-{
- "verdict": "accept",
- "class": "",
- "reason": "StakedUSDeV2 inherits OZ ERC20Permit: permit recovers with ECDSA/ecrecover and requires it to equal the holder, no ERC-1271, beside direct approve; 384.96 stUSDe at the block.",
- "notes": [],
- "claims": "ac432fbc8d52081b20bb52e2560ca408bf62144a988d55ca4c6e72200580b2ce",
- "model": "another model, from --prepare",
- "at": "2026-12-17T19:46:12Z"
-}

@@ -147,17 +147,24 @@ reviews:
   date: 2026-12-17
   by: ai-assisted
   verdict: confirmed
-  note: agree, no objection
-- who: reader-153, the reader who settled the row
+  note: agree, no objection (the card was edited after this answer)
+- who: reader-153, the reader who settled the row (also its author)
   date: 2026-12-17
   by: ai-assisted
   verdict: confirmed
   rating: INFORMATIONAL
-  note: 'kept: Token_v3 proxy at 0x6d5c001a (ERC-1967, implementation 0x9a4f78ff, symbol CHEEMSON, supply 131,591,444,
+  note: 'kept: Token_v3 proxy at 0x6d5c001a (ERC-1967, implementation 0x9a4f78ff, symbol CHEEMSON, supply 131.59,
     unpaused): permit and delegateBySig recover the signer with ECDSA/ecrecover and require it to match, with no
     ERC-1271 selector, beside direct approve and delegate that act for the caller. A holder whose account takes
     real code loses both signed paths only; direct approve and delegate stay and an EIP-7702 delegation keeps them.
-    Migration notice PQ-19 INFORMATIONAL, liveness; refuter agreed.'
+    Correction: supply is 131.59 CHEEMSON (131591444000000000000 at 18 decimals), not 131,591,444. Migration notice
+    PQ-19 INFORMATIONAL, liveness; refuter agreed.'
+- who: "reader-153"
+  date: 2026-12-17
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Token_v3 proxy: permit and delegateBySig recover with ECDSA and require the signer to match, no ERC-1271, beside direct approve and delegate; supply 131.59 CHEEMSON."
+  claims: "f33b6627937debaf358cbf99e9d0bce980986fe1860dd787fdc50135292b10bd"
 related: []
 ---
 
