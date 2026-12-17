@@ -1,0 +1,44 @@
+[
+ {
+  "id": "no-1271-sel",
+  "says": "the code that runs holds no ERC-1271 selector, so a code account gets no second way through permit",
+  "status": "ok",
+  "found": "0x1626ba7e absent"
+ },
+ {
+  "id": "permit-src",
+  "says": "permit's only signature check is a raw ECDSA recovery compared with the owner named in the call, then _approve; no other branch, gate or gas logic sits in the function",
+  "status": "ok",
+  "found": "contracts/pendle/contracts/core/erc20/PendleERC20PermitUpg.sol lines 49-54: bytes32 hash = _hashTypedDataV4(structHash); address signer = ECDSA.recover(hash, v, r, s); require(signer == owner, \"ER"
+ },
+ {
+  "id": "approve-src",
+  "says": "approve takes the allowance owner from msg.sender with no signature and no modifier, so the direct path stays open for an account with code",
+  "status": "ok",
+  "found": "contracts/pendle/contracts/core/erc20/PendleERC20Upg.sol lines 144-147: function approve(address spender, uint256 amount) external virtual override returns (bool) { address owner = _msgSender("
+ },
+ {
+  "id": "not-paused-call",
+  "says": "the token is not paused at the block, so both the permit and approve paths are open",
+  "status": "ok",
+  "found": "False"
+ },
+ {
+  "id": "impl-slot",
+  "says": "the proxy's EIP-1967 implementation slot names the code the card cites",
+  "status": "ok",
+  "found": "0x000000000000000000000000772079c143d9ef931a6df44963bfc37190b3400a"
+ },
+ {
+  "id": "sel-permit",
+  "says": "the code at the implementation carries the permit selector the card describes",
+  "status": "ok",
+  "found": "0xd505accf present"
+ },
+ {
+  "id": "backing-call",
+  "says": "the weETHs the SY holds equals the shares outstanding, so the holdings back holders' redeemable shares: users' funds",
+  "status": "ok",
+  "found": "8911412962089722229"
+ }
+]

@@ -1,83 +1,85 @@
 {
  "cold_read": {
-  "what_is_wrong": "A removal, not a card: the author claims nothing is wrong at this address because it is implementation code used only behind a proxy, and the permit shortcut the row speaks of lives behind that proxy.",
-  "how_bad": "Not affected at this address: the row should not stand here; the finding belongs at the proxy that runs this code.",
-  "whose_money": "None at this address (empty own storage, 0 supply); the token's state and its holders' balances sit in the proxy's storage.",
-  "what_can_the_team_do": "Nothing at this address; the reader should place the signed-shortcut-lost finding on the proxy at 0xcd4dccf8cbdd2c3f36437314aa5a813eeb3b62e5."
+  "what_is_wrong": "A removal, not a card: the row's address would be an unused implementation behind a proxy, so the PQ-19 signed-shortcut notice would belong at the proxy's address, not here.",
+  "how_bad": "As a removal, nothing is at stake at this address if it holds; the notice moves to the proxy row instead of describing an empty implementation.",
+  "whose_money": "None at this address: its own name and supply read empty and zero, so holders deal with the proxy, where the token's state sits.",
+  "what_can_the_team_do": "Nothing at this address: if its initializers are disabled, no team action can make it the token; the notice belongs at the proxy, which the team can leave alone or address there."
  },
  "parts": [
   {
    "part": "disproof",
    "holds": true,
-   "why": "I re-ran the disproof reads at block 26438999: the proxy's EIP-1967 slot names this address, the proxy's name is USDte and its supply 1,483,695, this address's own name is empty and its supply 0; src/USDte.sol line 95 (_disableInitializers in the constructor, lines 93-96) locks initialization for good. The dossier's use data shows 0 transactions to this address in 90 days, and the study's runner table (copies_at_block) lists the proxy as this code's only runner, so the address is an implementation never used alone. Permit is in principle callable on the implementation directly, but it would act on this address's own empty storage (supply 0), so the usable shortcut lives only behind the proxy: the removal is right, and redirecting the finding to the proxy's address keeps it.",
-   "checks": ["proxy-impl-slot", "proxy-name", "proxy-supply", "impl-name-empty", "impl-supply-zero", "no-init"]
+   "why": "I re-read every deciding fact at block 26,438,999: the proxy 0xcd4dccf8cbdd2c3f36437314aa5a813eeb3b62e5 keeps this address in its EIP-1967 implementation slot and holds the token's state (name USDte, supply 1,483,695), while this address's own name is empty and its supply is 0; its constructor disables initializers (src/USDte.sol line 95, Initializable's flag set to its maximum), the dossier's 90-day read shows 0 transactions to it, and its dependents list is empty. This address is implementation code never used alone, so per the rules the PQ-19 notice belongs at the proxy, and the review already carries the proxy as its own signed-shortcut-lost row (added/reader-80.jsonl), so no finding is lost.",
+   "checks": ["proxy-slot", "proxy-name", "proxy-supply", "impl-name-empty", "impl-supply-zero", "no-init", "oz-initializable"]
   }
  ],
  "attempts": {
   "recoveries-seen": {
    "result": "does-not-apply",
-   "note": "The dossier shows no real recoveries by this address: scan.window is null, scan.recovered is empty, the family f841a05c has no replays, and use.calls_in_90_days counts 0 transactions to this address (the row's 13 txs are the family's, i.e. the proxy's)."
+   "note": "The dossier records no recovery by this address: scan.window is null, scan.recovered is an empty list, use.latest_transactions_traced is empty and the family's replays list is empty, so no trace or replay keeps the finding here."
   },
   "unnamed-call": {
-   "result": "does-not-apply",
-   "note": "scan.codes is complete and verified with ec_like_unknown 0, target_unknown 0 and n_ec 1: the one ecrecover is the permit check and no call of the recovery's shape is unnamed. The 2 counted 'delegatecalls' are f4 bytes of the embedded constant 0x52c63247e1f47db1... in the code's unreachable tail after the last real JUMP (no JUMPDEST reaches them; I disassembled the runtime code), and the verified source has no delegatecall at all."
+   "result": "tried-holds",
+   "note": "The scan of this code is complete with every recovery-shaped call named (n_ec 1, n_ec_swept 0, ec_like_unknown 0, target_unknown 0); the verified source tree in the dossier holds no delegatecall at all, so even taking the scan's count of 2 at face value, no unseen call can put token state at this address - the disproof rests on the slot read, the empty state and the disabled initializers, not on the call graph.",
+   "checks": ["proxy-slot", "impl-name-empty", "impl-supply-zero", "no-init"]
   },
   "other-contract": {
    "result": "does-not-apply",
-   "note": "The dossier's dependents list is empty: no other contract's code holds or calls this address, and the single ecrecover runs in this code itself, so no other contract checks the signature on this one's behalf."
+   "note": "The dossier's dependents list is empty: no other address's code holds or calls this one; the proxy's link is the EIP-1967 slot, counted separately in scan.implementation_of, and no contract checks a signature on this address's behalf."
   },
   "proxies": {
    "result": "tried-holds",
-   "note": "Proxies do run this code, but only one: the study's tables (dossier scan.implementation_of; review/data/copies_at_block.tsv.gz row 0x99fa1d1b -> runner 0xcd4dccf8 via the EIP-1967 slot) list the proxy 0xcd4dccf8cbdd2c3f36437314aa5a813eeb3b62e5 as the only runner. The author accounted for it: the proxy holds the token's state (my re-reads: name USDte, supply 1,483,695), so the copy in use is the proxy and the removal relocates the finding there rather than dropping it.",
-   "checks": ["proxy-impl-slot", "proxy-name", "proxy-supply"]
+   "note": "scan.implementation_of finds 1 proxy and its EIP-1967 slot names this address at the pinned block; that is the disproof's own point, not a hole in it: the code is in use at the proxy, and the registry's review already carries 0xcd4dccf8... as its own signed-shortcut-lost row (added/reader-80.jsonl: the live USDte proxy whose implementation slot names this address), so the finding moves there instead of being lost.",
+   "checks": ["proxy-slot"]
   },
   "disproof-read": {
    "result": "tried-holds",
-   "note": "I re-ran every disproof read myself through the gateway at the pinned block 26438999: the proxy's implementation slot names this address, the proxy's name is USDte and its supply 1,483,695, this address's own name is empty and its supply 0, and src/USDte.sol line 95 has _disableInitializers(); inside the constructor (lines 93-96). All say what the author says.",
-   "checks": ["proxy-impl-slot", "proxy-name", "proxy-supply", "impl-name-empty", "impl-supply-zero", "no-init"]
+   "note": "I re-ran the deciding reads myself at block 26,438,999 through the gateway: the proxy's implementation slot, the proxy's name (USDte) and supply (1,483,695), this address's empty name and zero supply, and the constructor's _disableInitializers() at line 95 of src/USDte.sol - all say what the author says.",
+   "checks": ["proxy-slot", "proxy-name", "proxy-supply", "impl-name-empty", "impl-supply-zero", "no-init"]
   },
   "reopened": {
-   "result": "does-not-apply",
-   "note": "The only closure the removal claims is the initializer lock: the constructor (src/USDte.sol lines 93-96) calls _disableInitializers(), which sets Initializable's initialized flag to its maximum in this address's own storage, so initialize() always reverts and no function or key can unset it (a delegatecall from the proxy writes the proxy's storage, not this address's). Nobody can reopen it."
+   "result": "tried-holds",
+   "note": "I looked for anything that could put state back at this address: the constructor's _disableInitializers() sets Initializable's initialized flag to type(uint64).max, so every later initialize reverts, no function at the address can reset it, the address's code is fixed, and the proxy's upgrade path changes the proxy's slot, not this address's storage. Nothing can reopen it.",
+   "checks": ["no-init", "oz-initializable"]
   }
  },
  "verdict": "agree",
  "objections": [],
  "checks": [
   {
-   "id": "proxy-impl-slot",
+   "id": "proxy-slot",
    "storage": "0xcd4dccf8cbdd2c3f36437314aa5a813eeb3b62e5",
    "slot": "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc",
    "is": "0x00000000000000000000000099fa1d1b2b9ce04b8c81190a18f7d7576557eb83",
-   "says": "the proxy's EIP-1967 implementation slot names this address: the token's logic runs from here only behind that proxy"
+   "says": "the proxy's EIP-1967 implementation slot names this address: the token's logic runs from here only behind the proxy"
   },
   {
    "id": "proxy-name",
    "call": "0xcd4dccf8cbdd2c3f36437314aa5a813eeb3b62e5",
    "fn": "name()(string)",
    "is": "USDte",
-   "says": "the token's state is at the proxy: its name reads USDte there"
+   "says": "the token's name reads USDte at the proxy: the token's state is there"
   },
   {
    "id": "proxy-supply",
    "call": "0xcd4dccf8cbdd2c3f36437314aa5a813eeb3b62e5",
    "fn": "totalSupply()(uint256)",
    "is": "1483695",
-   "says": "the proxy's supply is 1,483,695: a live token runs behind the proxy"
+   "says": "the supply of 1,483,695 sits at the proxy, not at this address"
   },
   {
    "id": "impl-name-empty",
    "call": "0x99fa1d1b2b9ce04b8c81190a18f7d7576557eb83",
    "fn": "name()(string)",
    "is": "",
-   "says": "this address's own token storage is empty: it was never used as the token"
+   "says": "this address's own token name is empty: it was never initialized as the token"
   },
   {
    "id": "impl-supply-zero",
    "call": "0x99fa1d1b2b9ce04b8c81190a18f7d7576557eb83",
    "fn": "totalSupply()(uint256)",
    "is": "0",
-   "says": "this address's own supply is 0"
+   "says": "this address's own supply is 0: no permit or allowance of the token lives here"
   },
   {
    "id": "no-init",
@@ -85,7 +87,15 @@
    "file": "src/USDte.sol",
    "line": 95,
    "has": "_disableInitializers();",
-   "says": "the constructor calls _disableInitializers(), so this address can never be initialized or hold token state"
+   "says": "the implementation's constructor disables initializers, so this address can never be initialized or hold token state"
+  },
+  {
+   "id": "oz-initializable",
+   "source": "0x99fa1d1b2b9ce04b8c81190a18f7d7576557eb83",
+   "file": "node_modules/@openzeppelin/contracts-upgradeable/proxy/utils/Initializable.sol",
+   "line": 200,
+   "has": "$._initialized = type(uint64).max;",
+   "says": "Initializable sets the initialized flag to its maximum when disabled, so no later initialize can put state at this address"
   }
  ]
 }

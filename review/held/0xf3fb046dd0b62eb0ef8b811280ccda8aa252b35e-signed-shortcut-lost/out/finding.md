@@ -193,19 +193,10 @@ reviews:
   by: ai-assisted
   verdict: confirmed
   rating: INFORMATIONAL
-  note: 're-rated: plsCYPH proxy (verified source), the copy in use of the removed implementation 0x7106003c and
-    the family''s PQ-19 permit card: the live plsCYPH proxy''s permit recovers the holder with the ecrecover precompile
-    and requires the result to equal the holder, so a holder whose account takes real code loses permit while a
-    direct approve keeps working; EIP-7702 delegations still recover — PQ-19, INFORMATIONAL (the row was LOW): the
-    migration-notice shape. No ERC-1271 or pause path exists in code or bytecode, and nothing re-checks a submitted
-    permit later, so the family notice is the whole card. Who holds the token''s default admin role (the only role
-    that can upgrade, hence the only path that could change the permit domain''s name/version) is event-log data
-    the author could not read — left as the card''s open question. The permit ran and reverted with its own expired-deadline
-    error at the block (the signed path is live); the proxy''s EIP-1967 slot names the verified PlsCYPHToken. The
-    author agent recorded the row''s take step under reader-80 to make the same-day addition claimable — a mechanical
-    step, no committed file changed. Refuter agreed with no objections (19 attempts: the impl-slot read, the permit-live
-    probe, the ERC-1271 selector absence in both forms, the direct approve, and the PQ-19 routing); reader settled
-    from the sheet.'
+  note: 're-rated: Copy of the family card in use: its own permit state read at the block, the family''s PQ-19 permit
+    notice, per the settled family shape (a holder whose account takes real code loses permit while direct approve
+    keeps working). Refuter agreed with no objections. The card waits in held/ until the row this copy was added
+    from is on main; it files once this pull request merges.'
 - who: "reader-80"
   date: 2026-12-16
   by: ai-assisted

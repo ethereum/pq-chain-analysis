@@ -13,9 +13,15 @@
  },
  {
   "id": "proxy-supply",
-  "says": "the proxy's supply is 1,483,695: a live token runs behind the proxy",
+  "says": "the proxy's supply is 1,483,695: the token's state runs behind the proxy",
   "status": "ok",
   "found": "1483695"
+ },
+ {
+  "id": "proxy-decimals",
+  "says": "the token's decimals read 6 at the proxy: its supply of 1,483,695 is 1,483,695 units of 6 decimals",
+  "status": "ok",
+  "found": "6"
  },
  {
   "id": "impl-name",

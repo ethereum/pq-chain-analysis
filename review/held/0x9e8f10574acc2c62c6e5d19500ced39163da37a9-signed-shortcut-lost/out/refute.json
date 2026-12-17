@@ -1,0 +1,212 @@
+{
+  "cold_read": {
+    "what_is_wrong": "Permit on this SY share token recovers the signer with raw ecrecover and requires it to equal the owner named in the call, so under EIP-8151 a holder whose account takes real code can no longer permit; approve stays open.",
+    "how_bad": "INFORMATIONAL: a migration notice. Nothing is locked and nothing breaks by itself; only the signed shortcut dies, and only for a holder who moves that account to real code.",
+    "whose_money": "Users': the weETHs the SY holds backs holders' redeemable shares, though the tool prices the holdings at $0.",
+    "what_can_the_team_do": "Tell share holders to call approve directly, not permit, once their account takes real code."
+  },
+  "parts": [
+    {
+      "part": "what-1",
+      "holds": true,
+      "why": "Both paths exist in the code the proxy runs: permit at PendleERC20PermitUpg.sol 36-54 (selector 0xd505accf in the implementation code) and approve at PendleERC20Upg.sol 144-147; no other permit or approve exists in the source tree, and no override of _msgSender changes who approve is for.",
+      "checks": ["sel-permit", "approve-src"]
+    },
+    {
+      "part": "what-2",
+      "holds": true,
+      "why": "Permit's only signature check is ECDSA.recover then require(signer == owner) (lines 51-52); ECDSA.sol line 139 calls the ecrecover precompile and the library reverts on a zero result (line 27), so an EIP-8151 recovery against an account with code reverts permit. There is no other way a code account could pass: no ERC-1271 selector in the code and no isValidSignature anywhere in the source. approve takes the owner from msg.sender with no signature. EIP-7702 delegations still recover per the study's premise.",
+      "checks": ["permit-src", "no-1271-sel", "approve-src"]
+    },
+    {
+      "part": "what-3",
+      "holds": true,
+      "why": "paused() is false at the block; permit (lines 36-44) and approve (lines 144-147) carry no modifier, and the onlyOwner pause hooks only _beforeTokenTransfer (SYBaseUpg.sol 171-179), which _approve never calls (PendleERC20Upg.sol 272-278).",
+      "checks": ["not-paused-call", "approve-src"]
+    },
+    {
+      "part": "title",
+      "holds": true,
+      "why": "65 characters, names the affected token and the notice: the permit shortcut stops for holders whose accounts take real code, which is what the code shows."
+    },
+    {
+      "part": "justification",
+      "holds": true,
+      "why": "Accurate and within the limit: only the signed approval stops, only for a holder that takes real code, and the direct approve still works - all shown by the source."
+    },
+    {
+      "part": "severity",
+      "holds": true,
+      "why": "Migration-notice rubric: nothing fails at the block with nobody migrating, and the loss needs the key holder to move its own account to real code, which is INFORMATIONAL whatever it would lock. impact liveness matches: nothing is locked, a path dies."
+    },
+    {
+      "part": "pattern",
+      "holds": true,
+      "why": "PQ-19's detection is 'a function whose recovered address must equal a named user, next to a direct function for the same act': permit's recovered signer must equal the owner named in the call, approve sits beside it. Its 'In words' line is the card's own line."
+    },
+    {
+      "part": "action",
+      "holds": true,
+      "why": "Starts with a verb, within the limit, and the act it tells holders to take exists and is open: approve sets the caller's allowance with no signature and no gate.",
+      "checks": ["approve-src"]
+    },
+    {
+      "part": "whose",
+      "holds": true,
+      "why": "users is right by the basis rule: the SY holds weETHs equal to total shares outstanding as redeemable backing; deposit mints to a receiver the depositor names (SYBaseUpg.sol 61) and redeem burns the caller's shares (line 81). The $0 is the tool's own read (weETHs is not a priced token in tools/tokens.json).",
+      "checks": ["backing-call"]
+    },
+    {
+      "part": "evidence-1",
+      "holds": true,
+      "why": "Matches lines 51-54: recover, require(signer == owner), then _approve(owner, spender, value).",
+      "checks": ["permit-src"]
+    },
+    {
+      "part": "evidence-2",
+      "holds": true,
+      "why": "Matches PendleERC20Upg.sol 144-147: owner = _msgSender(), _approve(owner, spender, amount), no signature.",
+      "checks": ["approve-src"]
+    }
+  ],
+  "attempts": {
+    "erc1271": {
+      "result": "tried-holds",
+      "note": "No second path for a code account: permit only recovers ECDSA and compares with the owner named in the call (lines 51-52); the running code holds no 1626ba7e and no 20c13b0b selector, and no isValidSignature appears in any source file of the implementation.",
+      "checks": ["no-1271-sel"]
+    },
+    "unused-implementation": {
+      "result": "does-not-apply",
+      "note": "The row's address is the live proxy itself: its EIP-1967 slot names 0x772079c143d9ef931a6df44963bfc37190b3400a, and supply and backing read through the proxy are non-zero at the block; the card reads state through the proxy and cites the implementation's source, which is the correct split.",
+      "checks": ["impl-slot"]
+    },
+    "key-state": {
+      "result": "does-not-apply",
+      "note": "The card speaks of no stored key: permit compares the recovered signer with the owner named in the call, PQ-19's named-user shape. The token's owner only holds the pause, which the card describes correctly."
+    },
+    "setter": {
+      "result": "does-not-apply",
+      "note": "The card names no key setter, upgrade or exit function; its action is off-chain advice, and the direct path it names (approve) exists and is open."
+    },
+    "path-closed": {
+      "result": "tried-holds",
+      "note": "The signed path is open at the block: the token is not paused, permit carries no modifier or window, and only the owner can pause (SYBaseUpg.sol 171-173), so there is a live thing to break.",
+      "checks": ["not-paused-call"]
+    },
+    "direct-path": {
+      "result": "tried-holds",
+      "note": "The direct path the card names is real: approve takes the allowance owner from _msgSender() and calls _approve with no signature, no modifier and no hook.",
+      "checks": ["approve-src"]
+    },
+    "rechecked-later": {
+      "result": "does-not-apply",
+      "note": "The permit signature is checked and consumed in the same call that sets the allowance (lines 36-54); no other party holds it for a later on-chain check, so PQ-15 does not apply."
+    },
+    "taken-back": {
+      "result": "does-not-apply",
+      "note": "The card is a PQ-19 notice, not a rated PQ-15 finding."
+    },
+    "wrong-code": {
+      "result": "tried-holds",
+      "note": "The code the card cites is what runs: the proxy's implementation slot names 0x772079c143d9ef931a6df44963bfc37190b3400a, and that code carries both the permit (0xd505accf) and approve (0x095ea7b3) selectors; state facts were read through the proxy.",
+      "checks": ["impl-slot", "sel-permit"]
+    },
+    "value-whose": {
+      "result": "tried-holds",
+      "note": "The $0 is the tool's own figure at the block (0 ETH, 0 priced tokens; weETHs is not in tools/tokens.json), and whose=users matches the basis: the weETHs held equal the shares outstanding and back redeemable shares.",
+      "checks": ["backing-call"]
+    },
+    "children": {
+      "result": "does-not-apply",
+      "note": "Permit and approve live in the implementation the proxy delegates to; no child contract this one deploys decides either path."
+    },
+    "gas": {
+      "result": "does-not-apply",
+      "note": "Not a gas finding; no gas amount is fixed in the permit or approve code, and the sender chooses the gas."
+    },
+    "breaks-by-itself": {
+      "result": "tried-holds",
+      "note": "With nobody migrating nothing on these paths fails: the recovery targets the owner named in the call, an EOA-held key that recovers under EIP-8151; permit carries no fixed gas amount and no sender-gas logic, and the token is not paused. The notice's loss begins only when a holder takes real code.",
+      "checks": ["permit-src", "not-paused-call"]
+    },
+    "recoveries-seen": {
+      "result": "does-not-apply",
+      "note": "Against a removal only; this card is a finding with status confirmed."
+    },
+    "unnamed-call": {
+      "result": "does-not-apply",
+      "note": "Against a removal only; this card is a finding."
+    },
+    "other-contract": {
+      "result": "does-not-apply",
+      "note": "Against a removal only; this card is a finding."
+    },
+    "proxies": {
+      "result": "does-not-apply",
+      "note": "Against a removal only, and the study's tables hold no proxy or clone pointing at this address (dossier scan and copies are empty): the address is itself the proxy in use."
+    },
+    "disproof-read": {
+      "result": "does-not-apply",
+      "note": "Against a removal only; there is no disproof read to dispute."
+    },
+    "reopened": {
+      "result": "does-not-apply",
+      "note": "Against a removal only; the card claims nothing is closed. What could close the paths (a pause) is owner-only and lifted by unpause."
+    }
+  },
+  "verdict": "agree",
+  "objections": [],
+  "checks": [
+    {
+      "id": "no-1271-sel",
+      "selector": "0x772079c143d9ef931a6df44963bfc37190b3400a",
+      "fn": "isValidSignature(bytes32,bytes)",
+      "absent": true,
+      "says": "the code that runs holds no ERC-1271 selector, so a code account gets no second way through permit"
+    },
+    {
+      "id": "permit-src",
+      "source": "0x772079c143d9ef931a6df44963bfc37190b3400a",
+      "file": "contracts/pendle/contracts/core/erc20/PendleERC20PermitUpg.sol",
+      "lines": [49, 54],
+      "has": "ECDSA.recover(hash, v, r, s)",
+      "says": "permit's only signature check is a raw ECDSA recovery compared with the owner named in the call, then _approve; no other branch, gate or gas logic sits in the function"
+    },
+    {
+      "id": "approve-src",
+      "source": "0x772079c143d9ef931a6df44963bfc37190b3400a",
+      "file": "contracts/pendle/contracts/core/erc20/PendleERC20Upg.sol",
+      "lines": [144, 147],
+      "has": "address owner = _msgSender();",
+      "says": "approve takes the allowance owner from msg.sender with no signature and no modifier, so the direct path stays open for an account with code"
+    },
+    {
+      "id": "not-paused-call",
+      "call": "0x9e8f10574acc2c62c6e5d19500ced39163da37a9",
+      "fn": "paused()(bool)",
+      "is": false,
+      "says": "the token is not paused at the block, so both the permit and approve paths are open"
+    },
+    {
+      "id": "impl-slot",
+      "storage": "0x9e8f10574acc2c62c6e5d19500ced39163da37a9",
+      "slot": "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc",
+      "is": "0x772079c143d9ef931a6df44963bfc37190b3400a",
+      "says": "the proxy's EIP-1967 implementation slot names the code the card cites"
+    },
+    {
+      "id": "sel-permit",
+      "selector": "0x772079c143d9ef931a6df44963bfc37190b3400a",
+      "fn": "permit(address,address,uint256,uint256,uint8,bytes32,bytes32)",
+      "says": "the code at the implementation carries the permit selector the card describes"
+    },
+    {
+      "id": "backing-call",
+      "call": "0x917cee801a67f933f2e6b33fc0cd1ed2d5909d88",
+      "fn": "balanceOf(address)(uint256)",
+      "args": ["0x9e8f10574acc2c62c6e5d19500ced39163da37a9"],
+      "is": 8911412962089722229,
+      "says": "the weETHs the SY holds equals the shares outstanding, so the holdings back holders' redeemable shares: users' funds"
+    }
+  ]
+}
