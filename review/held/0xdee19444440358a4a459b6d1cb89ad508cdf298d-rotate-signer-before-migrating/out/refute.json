@@ -1,0 +1,589 @@
+{
+ "cold_read": {
+  "what_is_wrong": "The contract's mint and sale functions require an ECDSA signature recovering to the stored signer key; if the signer account takes real code, EIP-8151 makes ecrecover return nothing and both functions stop until the signer is replaced.",
+  "how_bad": "INFORMATIONAL migration notice: nothing breaks on activation day or unless the signer holder moves its own account to real code; the contract holds $0 and the owner can replace the signer first.",
+  "whose_money": "None: the contract holds $0 in ETH and priced tokens; the risk is loss of the mint and sale service, not user funds.",
+  "what_can_the_team_do": "Call the owner-only setter 0xd555b80d to replace the stored signer before moving the signer's account to real code."
+ },
+ "parts": [
+  {
+   "part": "what-1",
+   "holds": true,
+   "why": "The implementation dispatcher maps 0xcd3974e3 to body 0x0aef and 0xed26d480 to 0x0f66; both call the helper at 0x1bdc (at 0x0c8b and 0x1105) which recovers the signer with ecrecover and returns recovered == slot 4; 0x0aef calls 0x1cf5, which logs TransferSingle with from = address(0) (a mint), and 0x0f66 calls 0x1e8b, which logs TransferSingle with from/to (a transfer). Calls through the proxy succeed with a signature for slot 4 (mint-ok, sale-ok).",
+   "checks": [
+    "mint-selector",
+    "sale-selector",
+    "ecrecover",
+    "compare-slot4",
+    "transfer-single",
+    "mint-ok",
+    "sale-ok"
+   ]
+  },
+  {
+   "part": "what-2",
+   "holds": true,
+   "why": "The helper zeroes the 32-byte output slot before staticcall(gas(), 1, ...), so EIP-8151's empty return leaves recovered = address(0), which fails the comparison with the non-zero slot-4 signer and reverts both functions. The owner 0xd337... is a live EOA (nonce 3, no code) and the owner-only setter 0xd555b80d writes slot 4, so it can be replaced first. EIP-8151 still returns the address for a 7702 delegation indicator.",
+   "checks": [
+    "ecrecover",
+    "compare-slot4",
+    "signer-slot",
+    "owner",
+    "setter-owner",
+    "setter-store",
+    "signer-code",
+    "signer-nonce",
+    "eip-ref"
+   ]
+  },
+  {
+   "part": "evidence-1",
+   "holds": true,
+   "why": "Implementation helper 0x1bdc does STATICCALL with GAS to precompile 1 (0x1c7a), loads the returned word, loads slot 4 at 0x1c98 and compares EQ at 0x1ce8; the eth-sign prefix string is in the code.",
+   "checks": [
+    "ecrecover",
+    "eth-prefix",
+    "compare-slot4"
+   ]
+  },
+  {
+   "part": "evidence-2",
+   "holds": true,
+   "why": "Proxy slot 4 = 0xd337... and slot 3 = 0xd337...; owner() reads slot 3 (confirmed by overriding slot 3); the setter 0xd555b80d body at impl 0x0de2 checks caller == owner() and SSTORE slot 4; a call through the proxy from the owner succeeds while 0xdead reverts.",
+   "checks": [
+    "signer-slot",
+    "owner-slot",
+    "owner",
+    "setter-owner",
+    "setter-other",
+    "setter-store",
+    "setter-selector",
+    "proxy-no-setter"
+   ]
+  },
+  {
+   "part": "evidence-3",
+   "holds": true,
+   "why": "With slot 4 overridden to 0xcccb and a signature by 0xcccb, mint succeeds; the same mint calldata against the real signer reverts; both proxy and implementation lack 1626ba7e and 20c13b0b, and the implementation's only STATICCALL is to precompile 1.",
+   "checks": [
+    "mint-ok",
+    "mint-wrong",
+    "no-1271",
+    "no-1271-legacy",
+    "no-1271-proxy"
+   ]
+  },
+  {
+   "part": "title",
+   "holds": true,
+   "why": "Both signed entry points (mint 0xcd3974e3 and sale 0xed26d480) compare ecrecover against slot 4; EIP-8151 returns nothing once the recovered signer has real code, so the signatures stop. 62 characters, no amounts/addresses/pattern codes.",
+   "checks": [
+    "mint-selector",
+    "sale-selector",
+    "compare-slot4"
+   ]
+  },
+  {
+   "part": "justification",
+   "holds": true,
+   "why": "Mint and sale both require the slot-4 signature; the owner-only setter 0xd555b80d replaces slot 4; nothing breaks unless the signer account takes real code, and a 7702 delegation still recovers. 116 characters.",
+   "checks": [
+    "ecrecover",
+    "compare-slot4",
+    "signer-slot",
+    "setter-owner",
+    "setter-store"
+   ]
+  },
+  {
+   "part": "severity",
+   "holds": true,
+   "why": "Migration notice: nothing breaks on activation day; it breaks only if the signer holder moves its own account to real code, and the owner (the same live account) can rotate the key first. INFORMATIONAL under the migration-notice rubric.",
+   "checks": [
+    "ecrecover",
+    "signer-code",
+    "setter-owner"
+   ]
+  },
+  {
+   "part": "pattern",
+   "holds": true,
+   "why": "PQ-17 fits: one stored trusted signing key (slot 4) whose signature the contract checks, replaceable by a function (0xd555b80d), and its holder rotates before migrating. Not PQ-15: the signature is checked in the same call that uses it. Not PQ-16: the key is the contract's signer, not a user's own funds.",
+   "checks": [
+    "signer-slot",
+    "setter-selector",
+    "ecrecover"
+   ]
+  },
+  {
+   "part": "action",
+   "holds": true,
+   "why": "0xd555b80d checks caller == owner() and writes slot 4; the owner 0xd337... is a live EOA and the call succeeds from it. The action starts with a verb and is 114 characters.",
+   "checks": [
+    "setter-owner",
+    "setter-other",
+    "setter-store",
+    "owner",
+    "signer-slot"
+   ]
+  },
+  {
+   "part": "whose",
+   "holds": true,
+   "why": "value.usd is 0 (ETH balance 0 at the block and the dossier read 0 priced tokens), so no whose is claimed; allowed when value is 0.",
+   "checks": [
+    "eth-balance"
+   ]
+  },
+  {
+   "part": "facts",
+   "holds": true,
+   "why": "Dossier reads at block 26,438,999: EIP-1967 implementation slot names 0x82c3... (proxy_of), EIP-1967 admin slot and admin() are 0xd337..., owner() is 0xd337..., upgrade(address) is admin-only and callable, code is unverified (bytecode), value is $0 (ETH 0), and no activity data exists (not established).",
+   "checks": [
+    "proxy-slot",
+    "admin-slot",
+    "owner",
+    "admin",
+    "upgrade-owner",
+    "upgrade-other",
+    "eth-balance",
+    "proxy-code",
+    "impl-code"
+   ]
+  },
+  {
+   "part": "impact",
+   "holds": true,
+   "why": "If the signer migrates unprepared the mint and sale functions stop (liveness), not funds locked or lost: the contract holds $0 and the owner can still replace the signer.",
+   "checks": [
+    "signer-slot",
+    "setter-owner",
+    "eth-balance"
+   ]
+  },
+  {
+   "part": "evidence_level",
+   "holds": true,
+   "why": "Both addresses are unverified on Sourcify/Blockscout/Routescan (dossier facts_log); the finding is judged from runtime bytecode and eth_call state overrides.",
+   "checks": [
+    "proxy-code",
+    "impl-code"
+   ]
+  }
+ ],
+ "attempts": {
+  "erc1271": {
+   "result": "tried-holds",
+   "note": "The implementation has no ERC-1271 selectors (1626ba7e/630b135d3f60e11b and legacy 20c13b0b absent); its only STATICCALL is the ecrecover precompile call at 0x1c7a. The only CALLs to the signer are 2300-gas ETH transfers in mint/sale (0x0d6d, 0x119f), whose return data is not used. The proxy also lacks the ERC-1271 selector.",
+   "checks": [
+    "no-1271",
+    "no-1271-legacy",
+    "no-1271-proxy",
+    "ecrecover",
+    "proxy-no-mint"
+   ]
+  },
+  "unused-implementation": {
+   "result": "tried-holds",
+   "note": "0xdee... is the proxy users call, not an implementation behind proxies: its EIP-1967 implementation slot names 0x82c3..., its fallback delegatecalls it for mint/sale/setter, its own storage is initialized (owner/signer 0xd337..., URI slot 2 = 0x8f), and the dossier's scan.implementation_of is empty.",
+   "checks": [
+    "proxy-slot",
+    "proxy-delegatecall",
+    "signer-slot",
+    "owner-slot"
+   ]
+  },
+  "key-state": {
+   "result": "tried-holds",
+   "note": "Slot 4 is the signer 0xd337... (non-zero); the account has no code at the block and nonce 3 (a live EOA). The ecrecover helper compares against slot 4, and overriding slot 4 to 0xcccb makes that key's mint pass while the real signer's mint reverts.",
+   "checks": [
+    "signer-slot",
+    "signer-code",
+    "signer-nonce",
+    "compare-slot4",
+    "mint-ok",
+    "mint-wrong"
+   ]
+  },
+  "setter": {
+   "result": "tried-holds",
+   "note": "The body at impl 0x0de2 of 0xd555b80d checks caller == owner() (slot 3) and writes slot 4; eth_call through the proxy from owner 0xd337... succeeds and from 0xdead reverts; the owner is a live EOA.",
+   "checks": [
+    "setter-owner",
+    "setter-other",
+    "setter-store",
+    "setter-selector",
+    "owner",
+    "owner-slot"
+   ]
+  },
+  "path-closed": {
+   "result": "tried-holds",
+   "note": "paused() is false at the block; owner 0xd337... is a live EOA (nonce 3, no code) that can pause/unpause and rotate the signer; slot 4 is set; a valid mint succeeds.",
+   "checks": [
+    "paused",
+    "owner",
+    "signer-slot",
+    "signer-code",
+    "signer-nonce",
+    "mint-ok"
+   ]
+  },
+  "direct-path": {
+   "result": "tried-holds",
+   "note": "No unsigned mint or sale path: both signed functions revert when the signature does not match slot 4. The other balance-changing functions are the standard ERC-1155 safeTransferFrom/safeBatchTransferFrom, which require from == caller or operator approval and cannot perform the signed mint or the sale transfer from a third party.",
+   "checks": [
+    "mint-wrong",
+    "sale-wrong",
+    "mint-selector",
+    "sale-selector"
+   ]
+  },
+  "rechecked-later": {
+   "result": "does-not-apply",
+   "note": "The signature is checked in the same call that mints or transfers (helper 0x1bdc called at mint 0x0c8b and sale 0x1105); no signature or voucher is stored and checked in a later transaction.",
+   "checks": [
+    "ecrecover",
+    "compare-slot4"
+   ]
+  },
+  "taken-back": {
+   "result": "does-not-apply",
+   "note": "This is a migration notice under PQ-17, not a rated PQ-15 signature finding; there is no other party holding a signature that is checked later, so the take-back question does not arise.",
+   "checks": []
+  },
+  "wrong-code": {
+   "result": "tried-holds",
+   "note": "The proxy's own dispatch has none of the mint/sale/setter selectors; its fallback loads the EIP-1967 slot 0x82c3... and delegatecalls it, so the implementation code is what runs at this address for those functions. The card cites the implementation and proxy correctly.",
+   "checks": [
+    "proxy-slot",
+    "proxy-delegatecall",
+    "proxy-no-mint",
+    "proxy-no-sale",
+    "proxy-no-setter",
+    "mint-selector",
+    "sale-selector",
+    "setter-selector"
+   ]
+  },
+  "value-whose": {
+   "result": "tried-holds",
+   "note": "The proxy holds 0 wei at the block and the dossier read 0 priced tokens ($0); the card claims $0 and states no whose, which is allowed when value is 0.",
+   "checks": [
+    "eth-balance"
+   ]
+  },
+  "children": {
+   "result": "tried-holds",
+   "note": "The signed logic is in the implementation 0x82c3... that the proxy delegatecalls; the card names the implementation, cites its code and checks the proxy's slots, so it does not misplace the code in a child contract.",
+   "checks": [
+    "proxy-slot",
+    "proxy-delegatecall",
+    "proxy-no-mint",
+    "mint-selector"
+   ]
+  },
+  "gas": {
+   "result": "does-not-apply",
+   "note": "Not a gas finding: the ecrecover call forwards all remaining gas (GAS at 0x1c79), and no fixed gas limit guards the signed path; the 2300-gas CALLs are ETH transfers to the signer and others, not the precompile.",
+   "checks": [
+    "ecrecover"
+   ]
+  },
+  "breaks-by-itself": {
+   "result": "tried-holds",
+   "note": "Nothing fails under EIP-8151 with nobody migrating: the signer 0xd337... has no code at the block so ecrecover still returns it, and the recovery forwards all remaining gas so the 200/3,100 gas increase does not fail it. The dossier has no replays (scan empty); the only fixed 2300-gas calls are ETH transfers unrelated to ecrecover.",
+   "checks": [
+    "signer-code",
+    "ecrecover"
+   ]
+  }
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {
+   "id": "proxy-slot",
+   "storage": "0xdee19444440358a4a459b6d1cb89ad508cdf298d",
+   "slot": "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc",
+   "is": "0x00000000000000000000000082c39610e56224fd7085cb25d4ac2ecdbd938114",
+   "says": "the proxy's EIP-1967 implementation slot names 0x82c3...8114"
+  },
+  {
+   "id": "admin-slot",
+   "storage": "0xdee19444440358a4a459b6d1cb89ad508cdf298d",
+   "slot": "0xb53127684a568b3173ae13b9f8a6016e243e63b6e8ee1178d6a717850b5d6103",
+   "is": "0x000000000000000000000000d3372657d5a897052c57a25d085f2328d4a6c10b",
+   "says": "the proxy's EIP-1967 admin slot holds 0xd337...6c10b"
+  },
+  {
+   "id": "proxy-code",
+   "code": "0xdee19444440358a4a459b6d1cb89ad508cdf298d",
+   "is": "contract",
+   "bytes": 12525,
+   "says": "the proxy holds 12,525 bytes of runtime code"
+  },
+  {
+   "id": "impl-code",
+   "code": "0x82c39610e56224fd7085cb25d4ac2ecdbd938114",
+   "is": "contract",
+   "bytes": 17386,
+   "says": "the implementation holds 17,386 bytes of runtime code"
+  },
+  {
+   "id": "proxy-delegatecall",
+   "bytecode": "0xdee19444440358a4a459b6d1cb89ad508cdf298d",
+   "has": "7f360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc543660008037600080366000845af43d6000803e8060008114610145573d6000f35b600080fd",
+   "says": "the proxy fallback loads the implementation slot and delegatecalls it"
+  },
+  {
+   "id": "proxy-no-mint",
+   "bytecode": "0xdee19444440358a4a459b6d1cb89ad508cdf298d",
+   "has": "63cd3974e3",
+   "absent": true,
+   "says": "the proxy dispatch has no mint selector"
+  },
+  {
+   "id": "proxy-no-sale",
+   "bytecode": "0xdee19444440358a4a459b6d1cb89ad508cdf298d",
+   "has": "63ed26d480",
+   "absent": true,
+   "says": "the proxy dispatch has no sale selector"
+  },
+  {
+   "id": "proxy-no-setter",
+   "bytecode": "0xdee19444440358a4a459b6d1cb89ad508cdf298d",
+   "has": "63d555b80d",
+   "absent": true,
+   "says": "the proxy dispatch has no setter selector, so it falls through to the delegatecall"
+  },
+  {
+   "id": "mint-selector",
+   "bytecode": "0x82c39610e56224fd7085cb25d4ac2ecdbd938114",
+   "has": "63cd3974e3",
+   "says": "the implementation dispatch has selector 0xcd3974e3 (mint)"
+  },
+  {
+   "id": "sale-selector",
+   "bytecode": "0x82c39610e56224fd7085cb25d4ac2ecdbd938114",
+   "has": "63ed26d480",
+   "says": "the implementation dispatch has selector 0xed26d480 (sale)"
+  },
+  {
+   "id": "setter-selector",
+   "bytecode": "0x82c39610e56224fd7085cb25d4ac2ecdbd938114",
+   "has": "63d555b80d",
+   "says": "the implementation dispatch has selector 0xd555b80d (setter)"
+  },
+  {
+   "id": "ecrecover",
+   "bytecode": "0x82c39610e56224fd7085cb25d4ac2ecdbd938114",
+   "has": "600060018288888860405160008152602001604052604051611c6994939291906134bc565b6020604051602081039080840390855afa",
+   "says": "the ecrecover helper calls the precompile with GAS (all remaining gas) and loads the returned word"
+  },
+  {
+   "id": "eth-prefix",
+   "bytecode": "0x82c39610e56224fd7085cb25d4ac2ecdbd938114",
+   "has": "7f19457468657265756d205369676e6564204d6573736167653a0a333200000000",
+   "says": "the helper applies the Ethereum signed-message prefix before recovery"
+  },
+  {
+   "id": "compare-slot4",
+   "bytecode": "0x82c39610e56224fd7085cb25d4ac2ecdbd938114",
+   "has": "600460009054906101000a900473ffffffffffffffffffffffffffffffffffffffff1673ffffffffffffffffffffffffffffffffffffffff168173ffffffffffffffffffffffffffffffffffffffff1614",
+   "says": "the code loads slot 4 and compares it with the recovered address"
+  },
+  {
+   "id": "setter-store",
+   "bytecode": "0x82c39610e56224fd7085cb25d4ac2ecdbd938114",
+   "has": "80600460006101000a81548173ffffffffffffffffffffffffffffffffffffffff021916908373ffffffffffffffffffffffffffffffffffffffff160217905550",
+   "says": "the setter writes its argument into slot 4"
+  },
+  {
+   "id": "transfer-single",
+   "bytecode": "0x82c39610e56224fd7085cb25d4ac2ecdbd938114",
+   "has": "7fc3d58168c5ae7397731d063d5bbf3d657854427343f4c083240f7aacaa2d0f62",
+   "says": "the code logs the ERC-1155 TransferSingle event"
+  },
+  {
+   "id": "no-1271",
+   "bytecode": "0x82c39610e56224fd7085cb25d4ac2ecdbd938114",
+   "has": "1626ba7e",
+   "absent": true,
+   "says": "the implementation has no ERC-1271 isValidSignature selector"
+  },
+  {
+   "id": "no-1271-legacy",
+   "bytecode": "0x82c39610e56224fd7085cb25d4ac2ecdbd938114",
+   "has": "20c13b0b",
+   "absent": true,
+   "says": "the implementation has no legacy ERC-1271 selector"
+  },
+  {
+   "id": "no-1271-proxy",
+   "bytecode": "0xdee19444440358a4a459b6d1cb89ad508cdf298d",
+   "has": "1626ba7e",
+   "absent": true,
+   "says": "the proxy has no ERC-1271 isValidSignature selector"
+  },
+  {
+   "id": "signer-slot",
+   "storage": "0xdee19444440358a4a459b6d1cb89ad508cdf298d",
+   "slot": "0x4",
+   "is": "0x000000000000000000000000d3372657d5a897052c57a25d085f2328d4a6c10b",
+   "says": "slot 4 holds the signer 0xd337...6c10b at the block"
+  },
+  {
+   "id": "owner-slot",
+   "storage": "0xdee19444440358a4a459b6d1cb89ad508cdf298d",
+   "slot": "0x3",
+   "is": "0x000000000000000000000000d3372657d5a897052c57a25d085f2328d4a6c10b",
+   "says": "slot 3 holds the owner 0xd337...6c10b at the block"
+  },
+  {
+   "id": "owner",
+   "call": "0xdee19444440358a4a459b6d1cb89ad508cdf298d",
+   "fn": "owner()(address)",
+   "is": "0xd3372657d5a897052c57a25d085f2328d4a6c10b",
+   "says": "owner() returns 0xd337...6c10b"
+  },
+  {
+   "id": "admin",
+   "call": "0xdee19444440358a4a459b6d1cb89ad508cdf298d",
+   "fn": "admin()(address)",
+   "is": "0xd3372657d5a897052c57a25d085f2328d4a6c10b",
+   "says": "admin() returns 0xd337...6c10b"
+  },
+  {
+   "id": "paused",
+   "call": "0xdee19444440358a4a459b6d1cb89ad508cdf298d",
+   "fn": "paused()(bool)",
+   "is": false,
+   "says": "paused() is false at the block"
+  },
+  {
+   "id": "supports-erc1155",
+   "call": "0xdee19444440358a4a459b6d1cb89ad508cdf298d",
+   "fn": "supportsInterface(bytes4)(bool)",
+   "args": [
+    "0xd9b67a26"
+   ],
+   "is": true,
+   "says": "the proxy reports the ERC-1155 interface"
+  },
+  {
+   "id": "signer-code",
+   "code": "0xd3372657d5a897052c57a25d085f2328d4a6c10b",
+   "is": "empty",
+   "says": "the signer and owner account has no code at the block"
+  },
+  {
+   "id": "signer-nonce",
+   "nonce": "0xd3372657d5a897052c57a25d085f2328d4a6c10b",
+   "is": 3,
+   "says": "the signer and owner account has sent 3 transactions"
+  },
+  {
+   "id": "setter-owner",
+   "call": "0xdee19444440358a4a459b6d1cb89ad508cdf298d",
+   "data": "0xd555b80d000000000000000000000000000000000000000000000000000000000000dead",
+   "from": "0xd3372657d5a897052c57a25d085f2328d4a6c10b",
+   "is": "0x",
+   "says": "the owner can call the signer setter 0xd555b80d"
+  },
+  {
+   "id": "setter-other",
+   "call": "0xdee19444440358a4a459b6d1cb89ad508cdf298d",
+   "data": "0xd555b80d000000000000000000000000000000000000000000000000000000000000dead",
+   "from": "0x000000000000000000000000000000000000dead",
+   "reverts": true,
+   "says": "the signer setter reverts for any other caller"
+  },
+  {
+   "id": "mint-ok",
+   "call": "0xdee19444440358a4a459b6d1cb89ad508cdf298d",
+   "data": "0xcd3974e30000000000000000000000000000000000000000000000000000000000000001000000000000000000000000cccb0d968e89ee5c36c7f2a0850f1f87fee097a0000000000000000000000000000000000000000000000000000000000000dead00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000d200adaac931831bd660bc36c919055105e5d0d91e75712fee67787bed925d7a000000000000000000000000000000000000000000000000000000000000001b9515d214b783a9feaa3d4ca1a78b7b43cd384036ac31f0797c44d5f8ba6904c308960fdadcb51ec649943c89c402801195823e00b1684dbce01e4458fcf43513",
+   "from": "0xcccb0d968e89ee5c36c7f2a0850f1f87fee097a0",
+   "override": {
+    "0xdee19444440358a4a459b6d1cb89ad508cdf298d": {
+     "stateDiff": {
+      "0x0000000000000000000000000000000000000000000000000000000000000004": "0x000000000000000000000000cccb0d968e89ee5c36c7f2a0850f1f87fee097a0"
+     }
+    }
+   },
+   "is": "0x",
+   "says": "a mint signed by the key in slot 4 succeeds when slot 4 is set to that key"
+  },
+  {
+   "id": "mint-wrong",
+   "call": "0xdee19444440358a4a459b6d1cb89ad508cdf298d",
+   "data": "0xcd3974e30000000000000000000000000000000000000000000000000000000000000001000000000000000000000000d3372657d5a897052c57a25d085f2328d4a6c10b000000000000000000000000000000000000000000000000000000000000dead000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000007093f66f7c43e9233b5dee025665ff3329bdcf5bda7fddd92688e96a2451ac86000000000000000000000000000000000000000000000000000000000000001bce12e71c79fba35a9b29d2e6a3553d80db14ed20c6451fb3b5b9b72bcd053a326def5b1a9b84b4b0ab87d3d72f86c0a5e8087bb16b5608287ebd421f7b08bff2",
+   "from": "0xcccb0d968e89ee5c36c7f2a0850f1f87fee097a0",
+   "reverts": true,
+   "says": "a mint signed by another key reverts against the real signer in slot 4"
+  },
+  {
+   "id": "sale-ok",
+   "call": "0xdee19444440358a4a459b6d1cb89ad508cdf298d",
+   "data": "0xed26d4800000000000000000000000000000000000000000000000000000000000000000000000000000000000000000cccb0d968e89ee5c36c7f2a0850f1f87fee097a0000000000000000000000000cccb0d968e89ee5c36c7f2a0850f1f87fee097a0000000000000000000000000cccb0d968e89ee5c36c7f2a0850f1f87fee097a0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000007bcaa91285d26acdcfc91df4072de801bdc53498770776f39868519620586cf66000000000000000000000000000000000000000000000000000000000000001b524a917700bbfaf5fc6969a9cc6371a7677f7b7b86b2414ac4c69d012fb1d2403057c95e2b6993affb4e3ce2b7c0141b408e114eef8536b02f873c8c3d815748",
+   "from": "0xcccb0d968e89ee5c36c7f2a0850f1f87fee097a0",
+   "override": {
+    "0xdee19444440358a4a459b6d1cb89ad508cdf298d": {
+     "stateDiff": {
+      "0x0000000000000000000000000000000000000000000000000000000000000004": "0x000000000000000000000000cccb0d968e89ee5c36c7f2a0850f1f87fee097a0",
+      "0xeddb6698d7c569ff62ff64f1f1492bf14a54594835ba0faac91f84b4f5d81460": "0x0000000000000000000000000000000000000000000000000000000000000001",
+      "0xb517ed00febedc60d5c13cb4125ceb8fc0b2f1a7dd995a963acfbb3623a05950": "0x0000000000000000000000000000000000000000000000000000000000000001"
+     }
+    }
+   },
+   "is": "0x",
+   "says": "a sale signed by the key in slot 4 succeeds when slot 4 is set to that key"
+  },
+  {
+   "id": "sale-wrong",
+   "call": "0x82c39610e56224fd7085cb25d4ac2ecdbd938114",
+   "data": "0xed26d4800000000000000000000000000000000000000000000000000000000000000000000000000000000000000000d3372657d5a897052c57a25d085f2328d4a6c10b000000000000000000000000000000000000000000000000000000000000dead000000000000000000000000000000000000000000000000000000000000dead000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000007164ac55903c5add67a7dcf1c74875f2f021bfb400b574a1693b27de0af5c8ed6000000000000000000000000000000000000000000000000000000000000001b1149c9cd2d437c3642b1c6fa66ae4fc0b15810888611b2f0b1fe19b65498eab105985e2a37ffe8f5e02479c069b16d4a3e8f8600ea10ec2530ad43328de51067",
+   "from": "0xcccb0d968e89ee5c36c7f2a0850f1f87fee097a0",
+   "override": {
+    "0x82c39610e56224fd7085cb25d4ac2ecdbd938114": {
+     "stateDiff": {
+      "0xeddb6698d7c569ff62ff64f1f1492bf14a54594835ba0faac91f84b4f5d81460": "0x0000000000000000000000000000000000000000000000000000000000000001"
+     }
+    }
+   },
+   "reverts_with": "hash not verify",
+   "says": "a sale signed by another key stops at the signature check against the real signer"
+  },
+  {
+   "id": "upgrade-owner",
+   "call": "0xdee19444440358a4a459b6d1cb89ad508cdf298d",
+   "data": "0x0900f010000000000000000000000000000000000000000000000000000000000000dead",
+   "from": "0xd3372657d5a897052c57a25d085f2328d4a6c10b",
+   "is": "0x",
+   "says": "the admin/owner can call upgrade(address) on the proxy"
+  },
+  {
+   "id": "upgrade-other",
+   "call": "0xdee19444440358a4a459b6d1cb89ad508cdf298d",
+   "data": "0x0900f010000000000000000000000000000000000000000000000000000000000000dead",
+   "from": "0x000000000000000000000000000000000000dead",
+   "reverts": true,
+   "says": "upgrade(address) reverts for any other caller"
+  },
+  {
+   "id": "eth-balance",
+   "call": "0xcA11bde05977b3631167028862bE2a173976CA11",
+   "fn": "getEthBalance(address)(uint256)",
+   "args": [
+    "0xdee19444440358a4a459b6d1cb89ad508cdf298d"
+   ],
+   "is": 0,
+   "says": "the proxy holds 0 wei at the block"
+  },
+  {
+   "id": "eip-ref",
+   "ref": "https://github.com/ethereum/EIPs/blob/8194528a2ee9a4893a398a5871c470ab0ac3b09a/EIPS/eip-8151.md",
+   "says": "EIP-8151 at the pinned commit: ecrecover returns nothing for an account with real code, while a 7702 delegation still recovers"
+  }
+ ]
+}
