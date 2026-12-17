@@ -1,0 +1,11 @@
+{
+ "verdict": "accept",
+ "class": "",
+ "reason": "Every claim holds from the re-run checks at block 26,438,999: proxy 0x88bbadef (2,227 bytes) delegates to verified TantinBridge 0x9e0e9569; deposit (lines 115-239) requires checkDepositSignature(recipientSignature, recipient, msg.sender) at 133-136; checkDepositSignature (272-283) hashes keccak256(abi.encode(recipient)) (277), prefixes the signed-message header (278), recovers with OpenZeppelin ECDSA.recover (empty recovery reverts) and requires the recovered address to equal sender (msg.sender); no ERC-1271 selector. Probe calls: a signature recovering to another account reverts 'recipient signature error'; called by its signer with the server slot stubbed to the caller it passes both signature checks and stops at the resource lookup. 24 deposits are recorded; the Bridge it calls is not paused; the address holds 0 ETH. PQ-21 entry-by-own-signature-only INFORMATIONAL fits; related card tantinbridge-88bbadef-rotate-signer-before-migrating covers the price signer; no duplicate.",
+ "notes": [
+  "Header facts match; related card linked; no cited transactions."
+ ],
+ "claims": "0a7c0112d1007788d71235e3255accbfca52517e7a0895b6af29a3d3eeaa9357",
+ "model": "another model, from --prepare",
+ "at": "2026-12-17T18:22:26Z"
+}

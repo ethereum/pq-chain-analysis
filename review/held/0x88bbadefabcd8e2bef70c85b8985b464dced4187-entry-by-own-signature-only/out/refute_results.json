@@ -1,0 +1,218 @@
+[
+ {
+  "id": "impl-slot",
+  "says": "the proxy delegates to the TantinBridge implementation at 0x9e0e9569",
+  "status": "ok",
+  "found": "0x0000000000000000000000009e0e9569ed002c0f847502ba97bbf97d0bd43dd4"
+ },
+ {
+  "id": "admin-slot",
+  "says": "the EIP-1967 admin slot holds the proxy admin 0x56ae29bc",
+  "status": "ok",
+  "found": "0x00000000000000000000000056ae29bca00b3d9d7377b64872bb0554efb9c02d"
+ },
+ {
+  "id": "name",
+  "says": "the verified implementation contract is named TantinBridge",
+  "status": "ok",
+  "found": "contracts/TantinBridge.sol lines 15-15: contract TantinBridge is AccessControl, ITantinBridge, Initializable {"
+ },
+ {
+  "id": "deposit-fn",
+  "says": "deposit is the external function that takes the caller's signature",
+  "status": "ok",
+  "found": "contracts/TantinBridge.sol lines 115-115: function deposit("
+ },
+ {
+  "id": "deposit-recipient-sig",
+  "says": "deposit requires checkDepositSignature with msg.sender as sender",
+  "status": "ok",
+  "found": "contracts/TantinBridge.sol lines 133-136: require( checkDepositSignature(recipientSignature, recipient, msg.sender), \"recipient signature error\" );"
+ },
+ {
+  "id": "deposit-sig-hash",
+  "says": "checkDepositSignature hashes the recipient address",
+  "status": "ok",
+  "found": "contracts/TantinBridge.sol lines 277-277: bytes32 messageHash = keccak256(abi.encode(recipient));"
+ },
+ {
+  "id": "deposit-sig-recover",
+  "says": "checkDepositSignature recovers the signer with ECDSA",
+  "status": "ok",
+  "found": "contracts/TantinBridge.sol lines 278-280: address recoverAddress = messageHash.toEthSignedMessageHash().recover( signature );"
+ },
+ {
+  "id": "deposit-sig-compare",
+  "says": "checkDepositSignature accepts only a recovery equal to the caller",
+  "status": "ok",
+  "found": "contracts/TantinBridge.sol lines 282-282: return recoverAddress == sender;"
+ },
+ {
+  "id": "deposit-eth",
+  "says": "a coin deposit takes the caller's ETH",
+  "status": "ok",
+  "found": "contracts/TantinBridge.sol lines 174-180: if (assetsType == uint8(AssetsType.Coin)) { tokenAddress = address(0); require( msg.value == depositData.amount, \"incorr"
+ },
+ {
+  "id": "deposit-token",
+  "says": "an ERC-20 deposit pulls the caller's tokens",
+  "status": "ok",
+  "found": "contracts/TantinBridge.sol lines 190-194: erc20.safeTransferFrom( msg.sender, address(this), depositData.receiveAmount );"
+ },
+ {
+  "id": "deposit-nonce",
+  "says": "deposit increments localNonce and records each deposit",
+  "status": "ok",
+  "found": "contracts/TantinBridge.sol lines 205-206: localNonce++; depositRecords[localNonce] = DepositRecord("
+ },
+ {
+  "id": "deposit-bridge",
+  "says": "deposit records the transfer by calling Bridge.deposit",
+  "status": "ok",
+  "found": "contracts/TantinBridge.sol lines 225-229: Bridge.deposit( depositData.destinationChainId, depositData.resourceId, data );"
+ },
+ {
+  "id": "ecdsa-recover",
+  "says": "ECDSA.recover calls the ecrecover builtin with default gas",
+  "status": "ok",
+  "found": "@openzeppelin/contracts/utils/cryptography/ECDSA.sol lines 142-142: address signer = ecrecover(hash, v, r, s);"
+ },
+ {
+  "id": "ecdsa-throw",
+  "says": "ECDSA.recover reverts when ecrecover returns no address",
+  "status": "ok",
+  "found": "@openzeppelin/contracts/utils/cryptography/ECDSA.sol lines 166-167: } else if (error == RecoverError.InvalidSignature) { revert ECDSAInvalidSignature();"
+ },
+ {
+  "id": "eip",
+  "says": "EIP-8151 returns no address for accounts with real code, not 7702 delegations",
+  "status": "skip",
+  "found": "a written record, not re-run"
+ },
+ {
+  "id": "no-1271",
+  "says": "the implementation bytecode has no ERC-1271 selector",
+  "status": "ok",
+  "found": "0x1626ba7e absent"
+ },
+ {
+  "id": "init-once",
+  "says": "initialize reverts InvalidInitialization, so the proxy is initialized",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted', 'data': '0xf92ee8a9'})"
+ },
+ {
+  "id": "used",
+  "says": "localNonce is 24, so 24 deposits have completed",
+  "status": "ok",
+  "found": "24"
+ },
+ {
+  "id": "deposit-record",
+  "says": "the last deposit record holds a real sender, recipient and amount",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000, 0xad3f1fd00f5e85a24a69eb61fa34d50e0aab1b57, 0xad3f1fd00f5e85a24a69eb61fa34d50e0aab1b57, 5000000000000000, 3, 12301"
+ },
+ {
+  "id": "bridge-address",
+  "says": "the Bridge this contract calls at the block is 0x221441b7",
+  "status": "ok",
+  "found": "0x221441b7eeae32bfda24a7d2de71748e20966a49"
+ },
+ {
+  "id": "bridge-paused",
+  "says": "the Bridge the deposit calls is not paused",
+  "status": "ok",
+  "found": "False"
+ },
+ {
+  "id": "bridge-role",
+  "says": "TantinBridge holds BRIDGE_ROLE on the Bridge",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "bridge-resource",
+  "says": "the ETH resource is configured and not paused on the Bridge",
+  "status": "ok",
+  "found": "1, 0x0000000000000000000000000000000000000000, False, 1000000000000000000, 3, False, False"
+ },
+ {
+  "id": "bridge-count",
+  "says": "the Bridge recorded 24 deposits for chain 12301",
+  "status": "ok",
+  "found": "24"
+ },
+ {
+  "id": "deposit-ok",
+  "says": "with slot 3 set to the signer, deposit passes both signature checks and stops at the resource lookup",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted: resourceId not exist', 'data': '0x08c379a00000000000000000000000000000000000000000000000000000000000000020)"
+ },
+ {
+  "id": "deposit-wrong-caller",
+  "says": "a valid signature is rejected when another account calls",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted: recipient signature error', 'data': '0x08c379a000000000000000000000000000000000000000000000000000000000000)"
+ },
+ {
+  "id": "deposit-wrong-recipient",
+  "says": "a signature over a different recipient is rejected",
+  "status": "ok",
+  "found": "reverted (eth_call: {'data': '0x08c379a00000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000001972)"
+ },
+ {
+  "id": "admin-withdraw",
+  "says": "adminWithdraw requires DEFAULT_ADMIN_ROLE",
+  "status": "ok",
+  "found": "contracts/TantinBridge.sol lines 262-262: ) public onlyRole(DEFAULT_ADMIN_ROLE) {"
+ },
+ {
+  "id": "admin-gated",
+  "says": "adminSetEnv, adminAddBlacklist and adminRemoveBlacklist require ADMIN_ROLE",
+  "status": "ok",
+  "found": "contracts/TantinBridge.sol lines 50-102: function adminSetEnv( address feeAddress_, address serverAddress_, address bridgeAddress_, bytes memory signature_ ) ext"
+ },
+ {
+  "id": "getfee-view",
+  "says": "getFee is a view function",
+  "status": "ok",
+  "found": "contracts/TantinBridge.sol lines 246-251: function getFee( bytes32 resourceId, uint256 destinationChainId ) external view returns (uint256) { return Bridge.getFee"
+ },
+ {
+  "id": "eth-balance",
+  "says": "the proxy holds no ETH at the block",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "usdt-balance",
+  "says": "the proxy holds no USDT at the block",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "usdc-balance",
+  "says": "the proxy holds no USDC at the block",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "weth-balance",
+  "says": "the proxy holds no WETH at the block",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "server-code",
+  "says": "serverAddress has no code at the block",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "impl-nonce",
+  "says": "the implementation alone has localNonce 0",
+  "status": "ok",
+  "found": "0"
+ }
+]
