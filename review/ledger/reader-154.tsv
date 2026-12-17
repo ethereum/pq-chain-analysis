@@ -186,3 +186,28 @@ at	key	who	step	outcome	detail
 2026-12-17T20:02:41Z	signed-shortcut-lost|0x8f44558890b85262affbf8ee4741349eb91c84eb	r-8f445588-2	refuter	agree	
 2026-12-17T20:03:59Z	signed-shortcut-lost|0x8f44558890b85262affbf8ee4741349eb91c84eb	reader-154	reader	removed	Not used on its own; no proxy or copy runs it at the block.
 2026-12-17T20:04:01Z	signed-shortcut-lost|0x8f44558890b85262affbf8ee4741349eb91c84eb	reader-154	file	removed	findings/nevermindencryptiontoken-8f445588-signed-shortcut-lost.md
+2026-12-17T20:04:36Z	signed-shortcut-lost|0x8fe477637273894115acbd977f33160ea04d4d35	reader-154	take		
+2026-12-17T20:04:36Z	signed-shortcut-lost|0x9018a373dac916864afe62a236bd08f66cec4b2f	reader-154	take		
+2026-12-17T20:11:50Z	signed-shortcut-lost|0x9018a373dac916864afe62a236bd08f66cec4b2f	a-9018a373	author	finding	confirmed INFORMATIONAL PQ-19 as unipilotpassivevault-9018a373-signed-shortcut-lost
+2026-12-17T20:12:28Z	signed-shortcut-lost|0x8fe477637273894115acbd977f33160ea04d4d35	a-8fe47763	author	not-affected	not-affected
+2026-12-17T20:21:23Z	signed-shortcut-lost|0x8fe477637273894115acbd977f33160ea04d4d35	r-8fe47763	refuter	agree	
+2026-12-17T20:23:47Z	signed-shortcut-lost|0x9018a373dac916864afe62a236bd08f66cec4b2f	r-9018a373	refuter	agree	
+2026-12-17T20:24:07Z	signed-shortcut-lost|0x9018a373dac916864afe62a236bd08f66cec4b2f	reader-154	reader	re-rated	UnipilotPassiveVault: permit recovers with ECDSA and requires the signer to equal the holder (ERC20Permit 57-58), while approve sets the caller's allowance directly (ERC20 134-135). No ERC-1271 selector; totalSupply is 0 and the vault holds no ETH, PILOT or USDC at the block, while deposit is open. Re-rated LOW to INFORMATIONAL (PQ-19): only permit stops when a holder's account takes real code; direct approve remains. Refuter agreed; no corrections.
+2026-12-17T20:24:09Z	signed-shortcut-lost|0x9018a373dac916864afe62a236bd08f66cec4b2f	reader-154	file	re-rated	findings/unipilotpassivevault-9018a373-signed-shortcut-lost.md
+2026-12-17T20:29:38Z	signed-shortcut-lost|0x8fe477637273894115acbd977f33160ea04d4d35	r-8fe47763-2	refuter	agree	
+2026-12-17T20:30:00Z	signed-shortcut-lost|0x8fe477637273894115acbd977f33160ea04d4d35	reader-154	reader	removed	Not used on its own; its delegator runs it: 0xa92d07139178a275bda0d2e0ca6737942ef3596d.
+2026-12-17T20:30:00Z	signed-shortcut-lost|0xa92d07139178a275bda0d2e0ca6737942ef3596d	reader-154	add		Copy in use of GovernorBravoDelegate implementation 0x8fe47763; GovernorBravoDelegator.
+2026-12-17T20:30:02Z	signed-shortcut-lost|0x8fe477637273894115acbd977f33160ea04d4d35	reader-154	file	removed	findings/governorbravodelegate-8fe47763-signed-shortcut-lost.md
+2026-12-17T20:30:18Z	signed-shortcut-lost|0x9097df14395696cfb19d29a93a96c1e4b3f6d9af	reader-154	take		
+2026-12-17T20:30:18Z	signed-shortcut-lost|0x90bdff29fdf3383d6613e04186c4465e363fbdd5	reader-154	take		
+2026-12-17T20:37:18Z	signed-shortcut-lost|0x9097df14395696cfb19d29a93a96c1e4b3f6d9af	a-9097df14	author	not-affected	not-affected
+2026-12-17T20:38:10Z	signed-shortcut-lost|0x90bdff29fdf3383d6613e04186c4465e363fbdd5	a-90bdff29	author	not-affected	not-affected
+2026-12-17T20:43:27Z	signed-shortcut-lost|0x90bdff29fdf3383d6613e04186c4465e363fbdd5	r-90bdff29	refuter	agree	
+2026-12-17T20:43:57Z	signed-shortcut-lost|0x9097df14395696cfb19d29a93a96c1e4b3f6d9af	r-9097df14	refuter	agree	
+2026-12-17T20:49:11Z	signed-shortcut-lost|0x90bdff29fdf3383d6613e04186c4465e363fbdd5	r-90bdff29-2	refuter	agree	
+2026-12-17T20:50:13Z	signed-shortcut-lost|0x90bdff29fdf3383d6613e04186c4465e363fbdd5	reader-154	reader	removed	No signed path: EigenDelegator verifies no signatures and makes no ecrecover call; the ERC20 permit source in its bundle is imported for the type only.
+2026-12-17T20:50:15Z	signed-shortcut-lost|0x90bdff29fdf3383d6613e04186c4465e363fbdd5	reader-154	file	removed	
+2026-12-17T20:50:34Z	signed-shortcut-lost|0x9097df14395696cfb19d29a93a96c1e4b3f6d9af	r-9097df14-2	refuter	agree	
+2026-12-17T20:50:50Z	signed-shortcut-lost|0x9097df14395696cfb19d29a93a96c1e4b3f6d9af	reader-154	reader	removed	Not used on its own; its proxy runs it: 0xe7e7e7f8c685d47b2117ab45744ec6f2af0ae7e7.
+2026-12-17T20:50:51Z	signed-shortcut-lost|0xe7e7e7f8c685d47b2117ab45744ec6f2af0ae7e7	reader-154	add		Copy in use of EV token implementation 0x9097df14; name Everything.
+2026-12-17T20:50:52Z	signed-shortcut-lost|0x9097df14395696cfb19d29a93a96c1e4b3f6d9af	reader-154	file	removed	findings/ev-9097df14-signed-shortcut-lost.md
