@@ -115,7 +115,26 @@ sources:
   date: 2026-11-19
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: r-0x69e9c870, the row's refuter
+  date: 2026-12-17
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection
+- who: reader-92, the reader who settled the row
+  date: 2026-12-17
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 'moved: PQ-19 INFORMATIONAL, moved from PQ-17: the signed entry compares the recovered address with the
+    token owner and the owner''s direct transferFrom does the same act (the card''s checks); the refuter agreed
+    with no objections.'
+- who: "reader-92"
+  date: 2026-12-17
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every sentence is backed: sel, owner and slot read the entry and the token 1 owner; own/other (same override, only the signature differs) and plain show the owner comparison; direct and stranger show the direct call."
+  claims: "2cfe5a28409f92525cd3ab0492ee3ca312ac90bd6032c03d86e8bdb61819ef8c"
 related: []
 ---
 
