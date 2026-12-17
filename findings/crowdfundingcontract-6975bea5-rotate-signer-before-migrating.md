@@ -399,6 +399,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: presaleMint compares the ECDSA-recovered signer with stored projectOwnerAddress (line 79); changeProjectOwner is onlyAdmin (179-182); presaleMint reverts at the block."
   claims: "6e0feb590c056e6fd0e3f01742607046871f62058c400c53951b748e9311e39f"
+- who: "reader-145, Qwen"
+  date: 2026-12-17
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: presaleMint compares the ECDSA-recovered signer with stored projectOwnerAddress (line 79); changeProjectOwner is onlyAdmin (179-182); presaleMint reverts at the block."
+  claims: "6e0feb590c056e6fd0e3f01742607046871f62058c400c53951b748e9311e39f"
 related: []
 ---
 

@@ -266,6 +266,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: PQ-17 holds: _signatureVerification (IDO.service.sol:608-612) compares ecrecover to registry getVerifier (0x8d4d\u20262a1, no code), replaceable by onlyOwner setVerifier (Registry.sol:118)."
   claims: "888998b6b917e788cf5b08d88b1f328a0ecbc1c347372146aded280d419b265d"
+- who: "reader-145, Qwen"
+  date: 2026-12-17
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: PQ-17 holds: _signatureVerification (IDO.service.sol:608-612) compares ecrecover to registry getVerifier (0x8d4d\u20262a1, no code), replaceable by onlyOwner setVerifier (Registry.sol:118)."
+  claims: "888998b6b917e788cf5b08d88b1f328a0ecbc1c347372146aded280d419b265d"
 related: []
 ---
 

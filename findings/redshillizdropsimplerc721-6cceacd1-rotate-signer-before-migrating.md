@@ -219,6 +219,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: PQ-17 holds: _validateCall reverts InvalidSigner unless ECDSA recovery equals stored designatedSigner (lines 91-93, 429-434); setDesignatedSigner is onlyOwner (298-300); owner live, signer code-less, no sale set."
   claims: "6ba137eed6acac88fbf49f8b3a54ecd1fe995cc7dcb1178096352c8cba3d7bfb"
+- who: "reader-145, Qwen"
+  date: 2026-12-17
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: PQ-17 holds: _validateCall reverts InvalidSigner unless ECDSA recovery equals stored designatedSigner (lines 91-93, 429-434); setDesignatedSigner is onlyOwner (298-300); owner live, signer code-less, no sale set."
+  claims: "6ba137eed6acac88fbf49f8b3a54ecd1fe995cc7dcb1178096352c8cba3d7bfb"
 related: []
 ---
 
