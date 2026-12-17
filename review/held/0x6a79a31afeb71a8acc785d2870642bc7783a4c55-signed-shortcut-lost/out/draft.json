@@ -1,0 +1,104 @@
+{
+ "verdict": "not-affected",
+ "issue": "signed-shortcut-lost",
+ "pattern": "PQ-19",
+ "disproof": {
+  "text": "This address is implementation code, not used on its own: it is the code behind the ERC-1967 proxy 0xb7b46df6358eb6def618f11d0825648bee205519. The proxy's implementation slot names this address, its code carries the EIP-1967 implementation slot constant, and through this code the proxy answers the token name \"Superstate Crypto Carry Fund\" and symbol \"USCC\". This address is not itself a proxy and its own token supply is zero. The permit and direct approve the row is about are in this code, but the token's state belongs to the proxy, which the reader adds as a row of its own; nothing is affected at this address.",
+  "checks": [
+   "code",
+   "proxy-slot",
+   "proxy-code",
+   "proxy-name",
+   "proxy-symbol",
+   "not-a-proxy",
+   "impl-supply",
+   "permit",
+   "ecdsa",
+   "match",
+   "approve"
+  ]
+ },
+ "questions": [],
+ "checks": [
+  {
+   "id": "code",
+   "code": "0x6a79a31afeb71a8acc785d2870642bc7783a4c55",
+   "is": "contract",
+   "bytes": 11690,
+   "says": "this address holds the token's verified runtime code, 11,690 bytes, not a delegation"
+  },
+  {
+   "id": "proxy-slot",
+   "storage": "0xb7b46df6358eb6def618f11d0825648bee205519",
+   "slot": "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc",
+   "is": "0x0000000000000000000000006a79a31afeb71a8acc785d2870642bc7783a4c55",
+   "says": "the proxy's implementation slot names this address: the proxy runs this code"
+  },
+  {
+   "id": "proxy-code",
+   "bytecode": "0xb7b46df6358eb6def618f11d0825648bee205519",
+   "has": "360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc",
+   "says": "the proxy's code holds the EIP-1967 implementation slot constant"
+  },
+  {
+   "id": "proxy-name",
+   "call": "0xb7b46df6358eb6def618f11d0825648bee205519",
+   "fn": "name()(string)",
+   "is": "Superstate Crypto Carry Fund",
+   "says": "through this code the proxy answers the token name Superstate Crypto Carry Fund"
+  },
+  {
+   "id": "proxy-symbol",
+   "call": "0xb7b46df6358eb6def618f11d0825648bee205519",
+   "fn": "symbol()(string)",
+   "is": "USCC",
+   "says": "through this code the proxy answers the token symbol USCC"
+  },
+  {
+   "id": "not-a-proxy",
+   "storage": "0x6a79a31afeb71a8acc785d2870642bc7783a4c55",
+   "slot": "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc",
+   "is": "0x0000000000000000000000000000000000000000000000000000000000000000",
+   "says": "this address is not itself a proxy"
+  },
+  {
+   "id": "impl-supply",
+   "call": "0x6a79a31afeb71a8acc785d2870642bc7783a4c55",
+   "fn": "totalSupply()(uint256)",
+   "is": "0",
+   "says": "this address's own token supply is zero: no holder balance is stored here"
+  },
+  {
+   "id": "permit",
+   "source": "0x6a79a31afeb71a8acc785d2870642bc7783a4c55",
+   "file": "src/SuperstateToken.sol",
+   "lines": [306, 317],
+   "has": "if (isValidSignature(owner, digest, v, r, s))",
+   "says": "permit is the signed shortcut in this code: it approves the spender named by the owner"
+  },
+  {
+   "id": "ecdsa",
+   "source": "0x6a79a31afeb71a8acc785d2870642bc7783a4c55",
+   "file": "src/SuperstateToken.sol",
+   "line": 444,
+   "has": "ECDSA.tryRecover(digest, v, r, s);",
+   "says": "permit recovers the signer with ECDSA only"
+  },
+  {
+   "id": "match",
+   "source": "0x6a79a31afeb71a8acc785d2870642bc7783a4c55",
+   "file": "src/SuperstateToken.sol",
+   "line": 448,
+   "has": "if (recoveredSigner != signer) revert BadSignatory();",
+   "says": "the recovered address must equal the owner named in the call"
+  },
+  {
+   "id": "approve",
+   "source": "0x6a79a31afeb71a8acc785d2870642bc7783a4c55",
+   "file": "lib/openzeppelin-contracts-upgradeable/contracts/token/ERC20/ERC20Upgradeable.sol",
+   "lines": [141, 145],
+   "has": "_approve(owner, spender, amount);",
+   "says": "approve sets the caller's allowance by a direct call, beside permit"
+  }
+ ]
+}

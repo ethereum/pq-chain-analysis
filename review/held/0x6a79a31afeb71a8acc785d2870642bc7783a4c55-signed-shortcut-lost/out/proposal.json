@@ -1,0 +1,88 @@
+{
+ "verdict": "not-affected",
+ "disproof": {
+  "text": "This address is implementation code, not used on its own: it is the code behind the ERC-1967 proxy 0xb7b46df6358eb6def618f11d0825648bee205519. The proxy's implementation slot names this address, its code carries the EIP-1967 implementation slot constant, and through this code the proxy answers the token name \"Superstate Crypto Carry Fund\" and symbol \"USCC\". This address is not itself a proxy and its own token supply is zero. The permit and direct approve the row is about are in this code, but the token's state belongs to the proxy, which the reader adds as a row of its own; nothing is affected at this address.",
+  "checks": [
+   "code",
+   "proxy-slot",
+   "proxy-code",
+   "proxy-name",
+   "proxy-symbol",
+   "not-a-proxy",
+   "impl-supply",
+   "permit",
+   "ecdsa",
+   "match",
+   "approve"
+  ]
+ },
+ "questions": [],
+ "results": [
+  {
+   "id": "code",
+   "says": "this address holds the token's verified runtime code, 11,690 bytes, not a delegation",
+   "status": "ok",
+   "found": "contract, 11,690 bytes"
+  },
+  {
+   "id": "proxy-slot",
+   "says": "the proxy's implementation slot names this address: the proxy runs this code",
+   "status": "ok",
+   "found": "0x0000000000000000000000006a79a31afeb71a8acc785d2870642bc7783a4c55"
+  },
+  {
+   "id": "proxy-code",
+   "says": "the proxy's code holds the EIP-1967 implementation slot constant",
+   "status": "ok",
+   "found": "present in 3,152 bytes"
+  },
+  {
+   "id": "proxy-name",
+   "says": "through this code the proxy answers the token name Superstate Crypto Carry Fund",
+   "status": "ok",
+   "found": "Superstate Crypto Carry Fund"
+  },
+  {
+   "id": "proxy-symbol",
+   "says": "through this code the proxy answers the token symbol USCC",
+   "status": "ok",
+   "found": "USCC"
+  },
+  {
+   "id": "not-a-proxy",
+   "says": "this address is not itself a proxy",
+   "status": "ok",
+   "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+  },
+  {
+   "id": "impl-supply",
+   "says": "this address's own token supply is zero: no holder balance is stored here",
+   "status": "ok",
+   "found": "0"
+  },
+  {
+   "id": "permit",
+   "says": "permit is the signed shortcut in this code: it approves the spender named by the owner",
+   "status": "ok",
+   "found": "src/SuperstateToken.sol lines 306-317: function permit(address owner, address spender, uint256 amount, uint256 expiry, uint8 v, bytes32 r, bytes32 s) external "
+  },
+  {
+   "id": "ecdsa",
+   "says": "permit recovers the signer with ECDSA only",
+   "status": "ok",
+   "found": "src/SuperstateToken.sol lines 444-444: (address recoveredSigner, ECDSA.RecoverError recoverError) = ECDSA.tryRecover(digest, v, r, s);"
+  },
+  {
+   "id": "match",
+   "says": "the recovered address must equal the owner named in the call",
+   "status": "ok",
+   "found": "src/SuperstateToken.sol lines 448-448: if (recoveredSigner != signer) revert BadSignatory();"
+  },
+  {
+   "id": "approve",
+   "says": "approve sets the caller's allowance by a direct call, beside permit",
+   "status": "ok",
+   "found": "lib/openzeppelin-contracts-upgradeable/contracts/token/ERC20/ERC20Upgradeable.sol lines 141-145: function approve(address spender, uint256 amount) public virtual override returns (bool) { address owner = _msgSender();"
+  }
+ ]
+}

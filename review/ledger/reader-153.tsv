@@ -351,3 +351,8 @@ at	key	who	step	outcome	detail
 2026-12-17T17:03:28Z	signed-shortcut-lost|0x6a79a31afeb71a8acc785d2870642bc7783a4c55	reader-153	take		
 2026-12-17T17:11:48Z	signed-shortcut-lost|0x6a79a31afeb71a8acc785d2870642bc7783a4c55	a-6a79a31a	author	not-affected	not-affected
 2026-12-17T17:13:29Z	signed-shortcut-lost|0xb7b46df6358eb6def618f11d0825648bee205519	reader-153	add		proxy of 0x6a79a31a (ERC-1967): Superstate Crypto Carry Fund (USCC); the implementation row 0x6a79a31a is not used on its own.
+2026-12-17T17:23:33Z	signed-shortcut-lost|0x6a79a31afeb71a8acc785d2870642bc7783a4c55	r-6a79a31a	refuter	agree	
+2026-12-17T17:27:42Z	signed-shortcut-lost|0x6a507c08574ea9fdfbd2fe55acf42ad9995ae54b	a-6a507c08	author	not-affected	not-affected
+2026-12-17T17:30:26Z	signed-shortcut-lost|0xd02d6ec21851092a9cca8a8eb388fdf66ba96f9b	reader-153	add		the VSP escrow proxy in use (runs implementation 0x8fd96f12; reader-67 removed that implementation row and named this proxy as the address in use, but its added row was a placeholder typo and no row exists).
+2026-12-17T17:31:56Z	signed-shortcut-lost|0x6a79a31afeb71a8acc785d2870642bc7783a4c55	r-6a79a31a-2	refuter	agree	
+2026-12-17T17:32:53Z	signed-shortcut-lost|0x6a79a31afeb71a8acc785d2870642bc7783a4c55	reader-153	reader	removed	USCC at 0x6a79a31a is the implementation behind the ERC-1967 proxy 0xb7b46df6358eb6def618f11d0825648bee205519 (Superstate Crypto Carry Fund, symbol USCC): it is not used on its own (own name and supply empty, ETH 0, not a proxy), and the proxy's permit and approve live in this code with the proxy's state; the proxy is added as its own row. Two refuters agree.

@@ -1,0 +1,176 @@
+[
+ {
+  "id": "impl-code",
+  "says": "the address holds the 11,690-byte token implementation code",
+  "status": "ok",
+  "found": "contract, 11,690 bytes"
+ },
+ {
+  "id": "impl-not-proxy",
+  "says": "the EIP-1967 implementation slot at this address reads 0: this address is not a proxy",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "impl-supply",
+  "says": "this address's own token supply is 0",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "impl-name",
+  "says": "this address's own token name is the empty string",
+  "status": "ok",
+  "found": ""
+ },
+ {
+  "id": "impl-symbol",
+  "says": "this address's own token symbol is the empty string",
+  "status": "ok",
+  "found": ""
+ },
+ {
+  "id": "impl-decimals",
+  "says": "this code's decimals function returns 6",
+  "status": "ok",
+  "found": "6"
+ },
+ {
+  "id": "impl-eth",
+  "says": "this address holds 0 ETH",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "impl-nonce",
+  "says": "the transaction count is 1, its deployment: it has created no contract",
+  "status": "ok",
+  "found": "1"
+ },
+ {
+  "id": "impl-slot0",
+  "says": "slot 0 reads 0xff, the value _disableInitializers writes into _initialized in the constructor",
+  "status": "ok",
+  "found": "0x00000000000000000000000000000000000000000000000000000000000000ff"
+ },
+ {
+  "id": "impl-init-reverts",
+  "says": "initialize reverts with Initializable: contract is already initialized at this address",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted: Initializable: contract is already initialized', 'data': '0x08c379a000000000000000000000000000000000000000)"
+ },
+ {
+  "id": "proxy-code",
+  "says": "the proxy at 0xb7b46df6358eb6def618f11d0825648bee205519 holds 3,152 bytes of proxy code",
+  "status": "ok",
+  "found": "contract, 3,152 bytes"
+ },
+ {
+  "id": "proxy-slot",
+  "says": "the proxy's EIP-1967 implementation slot reads this address",
+  "status": "ok",
+  "found": "0x0000000000000000000000006a79a31afeb71a8acc785d2870642bc7783a4c55"
+ },
+ {
+  "id": "proxy-erc1967",
+  "says": "the proxy's code holds the EIP-1967 implementation-slot constant",
+  "status": "ok",
+  "found": "present in 3,152 bytes"
+ },
+ {
+  "id": "proxy-name",
+  "says": "the proxy answers the token name Superstate Crypto Carry Fund through this code",
+  "status": "ok",
+  "found": "Superstate Crypto Carry Fund"
+ },
+ {
+  "id": "proxy-symbol",
+  "says": "the proxy answers the token symbol USCC through this code",
+  "status": "ok",
+  "found": "USCC"
+ },
+ {
+  "id": "proxy-decimals",
+  "says": "the proxy answers 6 decimals through this code",
+  "status": "ok",
+  "found": "6"
+ },
+ {
+  "id": "proxy-supply",
+  "says": "the proxy answers a total supply of 0 through this code",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "proxy-balance-impl",
+  "says": "the token at the proxy holds no balance for the implementation address",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "permit-selector",
+  "says": "the permit selector is present in the runtime code",
+  "status": "ok",
+  "found": "0xd505accf present"
+ },
+ {
+  "id": "approve-selector",
+  "says": "the direct approve selector is present in the runtime code",
+  "status": "ok",
+  "found": "0x095ea7b3 present"
+ },
+ {
+  "id": "initialize-selector",
+  "says": "the initialize selector is present in the runtime code",
+  "status": "ok",
+  "found": "0x4cd88b76 present"
+ },
+ {
+  "id": "permit-src",
+  "says": "permit checks the owner's signature through isValidSignature in this code",
+  "status": "ok",
+  "found": "src/SuperstateToken.sol lines 306-317: function permit(address owner, address spender, uint256 amount, uint256 expiry, uint8 v, bytes32 r, bytes32 s) external "
+ },
+ {
+  "id": "ecdsa-ecrecover",
+  "says": "the signature recovery is the ecrecover precompile call at ECDSA.sol line 139",
+  "status": "ok",
+  "found": "lib/openzeppelin-contracts/contracts/utils/cryptography/ECDSA.sol lines 139-139: address signer = ecrecover(hash, v, r, s);"
+ },
+ {
+  "id": "match-src",
+  "says": "isValidSignature compares the recovered address with the signer named in the call",
+  "status": "ok",
+  "found": "src/SuperstateToken.sol lines 448-448: if (recoveredSigner != signer) revert BadSignatory();"
+ },
+ {
+  "id": "approve-src",
+  "says": "approve sets the caller's allowance by a direct call beside permit",
+  "status": "ok",
+  "found": "lib/openzeppelin-contracts-upgradeable/contracts/token/ERC20/ERC20Upgradeable.sol lines 141-145: function approve(address spender, uint256 amount) public virtual override returns (bool) { address owner = _msgSender();"
+ },
+ {
+  "id": "disable-src",
+  "says": "the constructor calls _disableInitializers",
+  "status": "ok",
+  "found": "src/SuperstateToken.sol lines 104-104: _disableInitializers();"
+ },
+ {
+  "id": "lock-src",
+  "says": "_disableInitializers writes type(uint8).max into _initialized",
+  "status": "ok",
+  "found": "lib/openzeppelin-contracts-upgradeable/contracts/proxy/utils/Initializable.sol lines 145-151: function _disableInitializers() internal virtual { require(!_initializing, \"Initializable: contract is initializing\"); i"
+ },
+ {
+  "id": "permission-src",
+  "says": "the only external contract call in this code is the allowList permission lookup",
+  "status": "ok",
+  "found": "src/USCC.sol lines 26-29: function hasSufficientPermissions(address addr) public view override returns (bool) { AllowList.Permission memory permis"
+ },
+ {
+  "id": "auth-src",
+  "says": "mint, burn and pause functions are gated on msg.sender == the immutable admin",
+  "status": "ok",
+  "found": "src/SuperstateToken.sol lines 117-119: function _requireAuthorized() internal view { if (msg.sender != admin) revert Unauthorized(); }"
+ }
+]
