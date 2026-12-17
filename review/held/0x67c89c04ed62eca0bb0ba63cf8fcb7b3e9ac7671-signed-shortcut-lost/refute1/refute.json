@@ -1,0 +1,182 @@
+{
+ "parts": [
+  {
+   "part": "disproof",
+   "holds": true,
+   "why": "At block 26,438,999 the address holds the 24,571-byte Token code, slot 0 holds 255 (initializers disabled), initialize reverts with 'Initializable: contract is already initialized', totalSupply is 0, name is empty, nonce is 1 and the ETH balance is 0. The study's runs table lists proxies_here=0, run_by_proxy=0, run_by_delegate=0, run_by_7702=0, copies_direct=0 and copies_same_deployer=0, and the dossier's copies and dependents are empty. No proxy, clone or delegated account runs this code, and no supply or holder exists here, so no holder loses permit or delegateBySig at this address.",
+   "checks": ["code", "locked-slot", "init-reverts", "disable-source", "disable-max", "init-modifier", "initialize-decl", "no-supply", "no-name", "nonce", "eth-zero", "impl-slot-empty", "permit-recover", "permit-check", "ecrecover", "approve-direct", "delegate-by-sig", "delegate-direct"]
+  }
+ ],
+ "attempts": {
+  "recoveries-seen": {
+   "result": "does-not-apply",
+   "note": "The dossier has no trace window, recovered list or replay for this row (scan, use and signers are empty), and the row's 90-day transaction count is 0; no real recovery by this address is on record."
+  },
+  "unnamed-call": {
+   "result": "tried-holds",
+   "note": "The dossier's scan is empty (no scan.codes entries); verified source has a single recovery site, ECDSAUpgradeable.recover calling ecrecover directly at 0x01, and disassembling the runtime code shows no DELEGATECALL opcode.",
+   "checks": ["ecrecover"]
+  },
+  "other-contract": {
+   "result": "tried-holds",
+   "note": "The dossier's dependents list is empty; the signature check runs in this contract's own code (permit and delegateBySig call ECDSAUpgradeable.recover, which calls the ecrecover precompile directly), with no external verifier contract in the path, and the address has no holders.",
+   "checks": ["ecrecover"]
+  },
+  "proxies": {
+   "result": "tried-holds",
+   "note": "The dossier's scan.implementation_of is empty and copies is []; the study's runs table lists this address with proxies_here=0, run_by_proxy=0, run_by_delegate=0, run_by_7702=0, copies_direct=0 and copies_same_deployer=0 at block 26,438,999, copies_at_block.tsv.gz has no row with this address as runner, and the runtime code has no DELEGATECALL opcode.",
+   "checks": ["impl-slot-empty", "code"]
+  },
+  "disproof-read": {
+   "result": "tried-holds",
+   "note": "Re-ran every read of the disproof at block 26,438,999: the code is 24,571 bytes; slot 0 is 255; initialize reverts with 'Initializable: contract is already initialized'; totalSupply is 0; name is empty; nonce is 1; ETH balance is 0. The source lines confirm the constructor disables the initializers, the initializer modifier requires the version byte below 1 on a contract, and permit and delegateBySig are the ECDSA recoveries beside direct approve and delegate.",
+   "checks": ["code", "locked-slot", "init-reverts", "disable-source", "disable-max", "init-modifier", "initialize-decl", "no-supply", "no-name", "nonce", "eth-zero", "permit-recover", "permit-check", "ecrecover", "approve-direct", "delegate-by-sig", "delegate-direct"]
+  },
+  "reopened": {
+   "result": "tried-holds",
+   "note": "Slot 0 holds 255, the maximum version byte; the initializer modifier requires _initialized < 1 (or a non-contract with version 1) and this address holds contract code; the source declares no function using the reinitializer modifier, and the runtime code has no DELEGATECALL, CALLCODE or SELFDESTRUCT opcode, so nothing can reset the version or set the token up at this address.",
+   "checks": ["locked-slot", "init-reverts", "init-modifier", "disable-max", "disable-source"]
+  }
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {
+   "id": "code",
+   "code": "0x67c89c04ed62eca0bb0ba63cf8fcb7b3e9ac7671",
+   "is": "contract",
+   "bytes": 24571,
+   "says": "the address holds the 24,571-byte Token code"
+  },
+  {
+   "id": "locked-slot",
+   "storage": "0x67c89c04ed62eca0bb0ba63cf8fcb7b3e9ac7671",
+   "slot": "0x0000000000000000000000000000000000000000000000000000000000000000",
+   "is": 255,
+   "says": "storage slot 0 holds 255: the Initializable version byte is at its maximum"
+  },
+  {
+   "id": "init-reverts",
+   "call": "0x67c89c04ed62eca0bb0ba63cf8fcb7b3e9ac7671",
+   "fn": "initialize(address,address,(uint8,string,string,string,uint256,uint8),address)",
+   "args": ["0x0000000000000000000000000000000000000001", "0x0000000000000000000000000000000000000001", [1, "X", "X", "", 0, 18], "0x0000000000000000000000000000000000000001"],
+   "reverts_with": "Initializable: contract is already initialized",
+   "says": "initialize reverts: the token cannot be set up at this address"
+  },
+  {
+   "id": "disable-source",
+   "source": "0x67c89c04ed62eca0bb0ba63cf8fcb7b3e9ac7671",
+   "file": "contracts/Token.sol",
+   "line": 119,
+   "has": "_disableInitializers();",
+   "says": "the constructor disables the initializers at deployment"
+  },
+  {
+   "id": "disable-max",
+   "source": "0x67c89c04ed62eca0bb0ba63cf8fcb7b3e9ac7671",
+   "file": "@openzeppelin/contracts-upgradeable/proxy/utils/Initializable.sol",
+   "lines": [144, 149],
+   "has": "_initialized = type(uint8).max;",
+   "says": "_disableInitializers sets the version byte to its maximum"
+  },
+  {
+   "id": "init-modifier",
+   "source": "0x67c89c04ed62eca0bb0ba63cf8fcb7b3e9ac7671",
+   "file": "@openzeppelin/contracts-upgradeable/proxy/utils/Initializable.sol",
+   "lines": [83, 88],
+   "has": "\"Initializable: contract is already initialized\"",
+   "says": "the initializer modifier requires the version byte below 1 on a contract"
+  },
+  {
+   "id": "initialize-decl",
+   "source": "0x67c89c04ed62eca0bb0ba63cf8fcb7b3e9ac7671",
+   "file": "contracts/Token.sol",
+   "lines": [129, 134],
+   "has": "function initialize(",
+   "says": "the token is set up through initialize()"
+  },
+  {
+   "id": "no-supply",
+   "call": "0x67c89c04ed62eca0bb0ba63cf8fcb7b3e9ac7671",
+   "fn": "totalSupply()(uint256)",
+   "is": 0,
+   "says": "totalSupply is 0: no token exists at this address"
+  },
+  {
+   "id": "no-name",
+   "call": "0x67c89c04ed62eca0bb0ba63cf8fcb7b3e9ac7671",
+   "fn": "name()(string)",
+   "is": "",
+   "says": "name() is empty: no token metadata is set at this address"
+  },
+  {
+   "id": "nonce",
+   "nonce": "0x67c89c04ed62eca0bb0ba63cf8fcb7b3e9ac7671",
+   "is": 1,
+   "says": "its transaction count is 1: only its creation"
+  },
+  {
+   "id": "eth-zero",
+   "call": "0xcA11bde05977b3631167028862bE2a173976CA11",
+   "fn": "getEthBalance(address)(uint256)",
+   "args": ["0x67c89c04ed62eca0bb0ba63cf8fcb7b3e9ac7671"],
+   "is": 0,
+   "says": "its ETH balance is 0"
+  },
+  {
+   "id": "impl-slot-empty",
+   "storage": "0x67c89c04ed62eca0bb0ba63cf8fcb7b3e9ac7671",
+   "slot": "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc",
+   "is": 0,
+   "says": "the EIP-1967 implementation slot holds 0: this address is not a proxy"
+  },
+  {
+   "id": "permit-recover",
+   "source": "0x67c89c04ed62eca0bb0ba63cf8fcb7b3e9ac7671",
+   "file": "@openzeppelin/contracts-upgradeable/token/ERC20/extensions/draft-ERC20PermitUpgradeable.sol",
+   "line": 71,
+   "has": "address signer = ECDSAUpgradeable.recover(hash, v, r, s);",
+   "says": "permit recovers the signer with ECDSA"
+  },
+  {
+   "id": "permit-check",
+   "source": "0x67c89c04ed62eca0bb0ba63cf8fcb7b3e9ac7671",
+   "file": "@openzeppelin/contracts-upgradeable/token/ERC20/extensions/draft-ERC20PermitUpgradeable.sol",
+   "line": 72,
+   "has": "require(signer == owner, \"ERC20Permit: invalid signature\");",
+   "says": "permit requires the recovered address to equal the owner argument"
+  },
+  {
+   "id": "ecrecover",
+   "source": "0x67c89c04ed62eca0bb0ba63cf8fcb7b3e9ac7671",
+   "file": "@openzeppelin/contracts-upgradeable/utils/cryptography/ECDSAUpgradeable.sol",
+   "line": 152,
+   "has": "address signer = ecrecover(hash, v, r, s);",
+   "says": "the recovery calls the ecrecover precompile at 0x01"
+  },
+  {
+   "id": "approve-direct",
+   "source": "0x67c89c04ed62eca0bb0ba63cf8fcb7b3e9ac7671",
+   "file": "@openzeppelin/contracts-upgradeable/token/ERC20/ERC20Upgradeable.sol",
+   "line": 141,
+   "has": "function approve(address spender, uint256 amount) public virtual override returns (bool) {",
+   "says": "a direct approve sits beside permit"
+  },
+  {
+   "id": "delegate-by-sig",
+   "source": "0x67c89c04ed62eca0bb0ba63cf8fcb7b3e9ac7671",
+   "file": "@openzeppelin/contracts-upgradeable/token/ERC20/extensions/ERC20VotesUpgradeable.sol",
+   "lines": [152, 166],
+   "has": "function delegateBySig(",
+   "says": "delegateBySig authorises a delegation with an ECDSA signature"
+  },
+  {
+   "id": "delegate-direct",
+   "source": "0x67c89c04ed62eca0bb0ba63cf8fcb7b3e9ac7671",
+   "file": "@openzeppelin/contracts-upgradeable/token/ERC20/extensions/ERC20VotesUpgradeable.sol",
+   "line": 145,
+   "has": "function delegate(address delegatee) public virtual override {",
+   "says": "a direct delegate sits beside delegateBySig"
+  }
+ ]
+}

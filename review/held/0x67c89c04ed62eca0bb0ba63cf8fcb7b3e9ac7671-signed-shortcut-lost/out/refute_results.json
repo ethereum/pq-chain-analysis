@@ -1,0 +1,104 @@
+[
+ {
+  "id": "code-at-address",
+  "says": "this address holds the 24,571-byte Token code",
+  "status": "ok",
+  "found": "contract, 24,571 bytes"
+ },
+ {
+  "id": "setup-slot",
+  "says": "storage slot 0 holds 255: the version byte is at its maximum",
+  "status": "ok",
+  "found": "0x00000000000000000000000000000000000000000000000000000000000000ff"
+ },
+ {
+  "id": "setup-disabled-src",
+  "says": "the constructor disables the initializers at deployment",
+  "status": "ok",
+  "found": "contracts/Token.sol lines 119-119: _disableInitializers();"
+ },
+ {
+  "id": "setup-max-src",
+  "says": "_disableInitializers sets the version byte to its maximum",
+  "status": "ok",
+  "found": "@openzeppelin/contracts-upgradeable/proxy/utils/Initializable.sol lines 144-149: function _disableInitializers() internal virtual { require(!_initializing, \"Initializable: contract is initializing\"); i"
+ },
+ {
+  "id": "setup-modifier-src",
+  "says": "the initializer modifier reverts once the version byte is at least 1",
+  "status": "ok",
+  "found": "@openzeppelin/contracts-upgradeable/proxy/utils/Initializable.sol lines 83-88: modifier initializer() { bool isTopLevelCall = !_initializing; require( (isTopLevelCall && _initialized < 1) || (!Addres"
+ },
+ {
+  "id": "initialize-src",
+  "says": "the token is set up through initialize()",
+  "status": "ok",
+  "found": "contracts/Token.sol lines 129-134: function initialize( IService service_, address pool_, TokenInfo memory info, address primaryTGE_ ) external initializer"
+ },
+ {
+  "id": "initialize-reverts",
+  "says": "initialize reverts: the setup cannot run at this address",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted: Initializable: contract is already initialized', 'data': '0x08c379a000000000000000000000000000000000000000)"
+ },
+ {
+  "id": "no-supply",
+  "says": "no token supply exists at this address",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "no-name",
+  "says": "this address has no token name",
+  "status": "ok",
+  "found": ""
+ },
+ {
+  "id": "nonce-one",
+  "says": "the account nonce is 1: it was created and has created nothing",
+  "status": "ok",
+  "found": "1"
+ },
+ {
+  "id": "eth-zero",
+  "says": "its ETH balance is 0",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "permit-recover",
+  "says": "permit recovers the signer with ECDSA",
+  "status": "ok",
+  "found": "@openzeppelin/contracts-upgradeable/token/ERC20/extensions/draft-ERC20PermitUpgradeable.sol lines 71-71: address signer = ECDSAUpgradeable.recover(hash, v, r, s);"
+ },
+ {
+  "id": "permit-check",
+  "says": "permit requires the recovered address to equal the owner argument",
+  "status": "ok",
+  "found": "@openzeppelin/contracts-upgradeable/token/ERC20/extensions/draft-ERC20PermitUpgradeable.sol lines 72-72: require(signer == owner, \"ERC20Permit: invalid signature\");"
+ },
+ {
+  "id": "ecrecover-src",
+  "says": "the recovery calls the ecrecover precompile, named in source",
+  "status": "ok",
+  "found": "@openzeppelin/contracts-upgradeable/utils/cryptography/ECDSAUpgradeable.sol lines 152-152: address signer = ecrecover(hash, v, r, s);"
+ },
+ {
+  "id": "approve-direct",
+  "says": "a direct approve sits beside permit",
+  "status": "ok",
+  "found": "@openzeppelin/contracts-upgradeable/token/ERC20/ERC20Upgradeable.sol lines 141-141: function approve(address spender, uint256 amount) public virtual override returns (bool) {"
+ },
+ {
+  "id": "delegate-by-sig",
+  "says": "delegateBySig authorises a delegation with an ECDSA signature",
+  "status": "ok",
+  "found": "@openzeppelin/contracts-upgradeable/token/ERC20/extensions/ERC20VotesUpgradeable.sol lines 152-166: function delegateBySig( address delegatee, uint256 nonce, uint256 expiry, uint8 v, bytes32 r, bytes32 s ) public virtual"
+ },
+ {
+  "id": "delegate-direct",
+  "says": "a direct delegate sits beside delegateBySig",
+  "status": "ok",
+  "found": "@openzeppelin/contracts-upgradeable/token/ERC20/extensions/ERC20VotesUpgradeable.sol lines 145-145: function delegate(address delegatee) public virtual override {"
+ }
+]
