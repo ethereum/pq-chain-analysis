@@ -1,0 +1,25 @@
+{
+ "parts": [
+  {"part": "disproof", "holds": true, "why": "Read at 26,438,999: owner() is zero, initialized() false, slot 3 (Initializable._initialized, after ReentrancyGuardUpgradable's three slots 0-2) zero, recipientAddress zero, metadataBaseUri empty; the proxy's own slot 3 is 1 and its initialized() true, which confirms the layout. witnesses[] is empty since initialize() (VaultHandlerV8Upgradable.sol line 63, addWitness(owner())) never ran, so no signer is listed here. Proxy 0x23859b51 held this implementation at block 22,000,000 and now runs 0x10980d8f (different code); the proxy has its own confirmed card.", "checks": ["impl-uninit", "impl-recipient-zero", "proxy-init", "proxy-init-flag", "proxy-then", "proxy-now"]}
+ ],
+ "attempts": {
+  "recoveries-seen": {"result": "tried-holds", "note": "the dossier has no scan (a row added in review) and no use; the implementation's own state was never set up (zero owner, empty witnesses), so mintRouter's require(witnesses[signer]) cannot pass at this address", "checks": ["impl-uninit", "zero-not-witness"]},
+  "unnamed-call": {"result": "tried-holds", "note": "the only recovery is ecrecover in recoverSigner2 (line 382), a direct precompile call; the dossier's facts log reads no DELEGATECALL opcode in the code", "checks": ["impl-code"]},
+  "other-contract": {"result": "tried-holds", "note": "dependents is empty in the dossier; the code verifies its own signatures (recoverSigner/recoverSigner2, lines 355-385) and asks no other contract to check them", "checks": ["impl-code"]},
+  "proxies": {"result": "tried-holds", "note": "scan.implementation_of is empty; the one proxy known to have run it (0x23859b51) now points at 0x10980d8f at the block and has its own confirmed card (vaulthandlerv8upgradable-23859b51-rotate-signer-before-migrating)", "checks": ["proxy-then", "proxy-now"]},
+  "disproof-read": {"result": "tried-holds", "note": "re-read at the pinned block: owner zero, initialized false, slot 3 zero; the proxy's slot 3 being 1 shows slot 3 is the initializer flag", "checks": ["impl-uninit", "proxy-init", "proxy-init-flag"]},
+  "reopened": {"result": "tried-holds", "note": "initialize() is public with no caller check, so anyone could initialize this address and become its owner and sole witness; that would be a new, empty instance under the caller's own key, holding nothing and trusted by no proxy (the proxy's state lives at the proxy and it runs another implementation), not this team's use of a signer", "checks": ["impl-uninit", "proxy-now"]}
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {"id": "impl-code", "code": "0x7fda6e8c2147fb8ffe7993b2021025f6d2eabc4f", "is": "contract", "says": "the implementation holds code"},
+  {"id": "impl-uninit", "call": "0x7fda6e8c2147fb8ffe7993b2021025f6d2eabc4f", "fn": "initialized()(bool)", "is": false, "says": "initialize() never ran at the implementation's own address"},
+  {"id": "impl-recipient-zero", "call": "0x7fda6e8c2147fb8ffe7993b2021025f6d2eabc4f", "fn": "recipientAddress()(address)", "is": "0x0000000000000000000000000000000000000000", "says": "no payment recipient was ever set at the implementation"},
+  {"id": "zero-not-witness", "call": "0x7fda6e8c2147fb8ffe7993b2021025f6d2eabc4f", "fn": "witnesses(address)(bool)", "args": ["0x0000000000000000000000000000000000000000"], "is": false, "says": "the zero address is not a witness, so a failed recovery is not accepted"},
+  {"id": "proxy-init", "storage": "0x23859b51117dbfbcdef5b757028b18d7759a4460", "slot": "0x3", "is": "0x0000000000000000000000000000000000000000000000000000000000000001", "says": "slot 3 is the initializer flag: it is 1 at the initialized proxy"},
+  {"id": "proxy-init-flag", "call": "0x23859b51117dbfbcdef5b757028b18d7759a4460", "fn": "initialized()(bool)", "is": true, "says": "the proxy is initialized"},
+  {"id": "proxy-then", "storage": "0x23859b51117dbfbcdef5b757028b18d7759a4460", "slot": "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc", "at": 22000000, "is": "0x0000000000000000000000007fda6e8c2147fb8ffe7993b2021025f6d2eabc4f", "says": "the proxy ran this implementation at block 22,000,000"},
+  {"id": "proxy-now", "storage": "0x23859b51117dbfbcdef5b757028b18d7759a4460", "slot": "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc", "is": "0x00000000000000000000000010980d8f4542ebee4ef972fd909eee3d472294e9", "says": "the proxy runs another implementation at the block"}
+ ]
+}

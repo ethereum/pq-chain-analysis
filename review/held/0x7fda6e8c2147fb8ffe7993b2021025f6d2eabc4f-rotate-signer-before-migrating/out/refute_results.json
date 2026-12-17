@@ -1,0 +1,50 @@
+[
+ {
+  "id": "impl-code",
+  "says": "the implementation holds code",
+  "status": "ok",
+  "found": "contract, 24,072 bytes"
+ },
+ {
+  "id": "impl-uninit",
+  "says": "initialize() never ran at the implementation's own address",
+  "status": "ok",
+  "found": "False"
+ },
+ {
+  "id": "impl-recipient-zero",
+  "says": "no payment recipient was ever set at the implementation",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000"
+ },
+ {
+  "id": "zero-not-witness",
+  "says": "the zero address is not a witness, so a failed recovery is not accepted",
+  "status": "ok",
+  "found": "False"
+ },
+ {
+  "id": "proxy-init",
+  "says": "slot 3 is the initializer flag: it is 1 at the initialized proxy",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000001"
+ },
+ {
+  "id": "proxy-init-flag",
+  "says": "the proxy is initialized",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "proxy-then",
+  "says": "the proxy ran this implementation at block 22,000,000",
+  "status": "ok",
+  "found": "0x0000000000000000000000007fda6e8c2147fb8ffe7993b2021025f6d2eabc4f"
+ },
+ {
+  "id": "proxy-now",
+  "says": "the proxy runs another implementation at the block",
+  "status": "ok",
+  "found": "0x00000000000000000000000010980d8f4542ebee4ef972fd909eee3d472294e9"
+ }
+]

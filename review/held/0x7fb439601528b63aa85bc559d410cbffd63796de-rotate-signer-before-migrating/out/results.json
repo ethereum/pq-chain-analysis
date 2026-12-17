@@ -1,0 +1,104 @@
+[
+ {
+  "id": "dep",
+  "says": "DepositFunds requires the recovered signer to be approved",
+  "status": "ok",
+  "found": "MBLKVesting.sol lines 1647-1648: address msgSigner = recover(prefixedHash, signature_); require(authorizedSigners[msgSigner], \"Invalid Signer\");"
+ },
+ {
+  "id": "col",
+  "says": "CollectFunds sends MBLK to the caller after requiring an approved recovered signer",
+  "status": "ok",
+  "found": "MBLKVesting.sol lines 1664-1670: address msgSigner = recover(prefixedHash, signature_); require(authorizedSigners[msgSigner], \"Invalid Signer\"); require("
+ },
+ {
+  "id": "ecrecover",
+  "says": "the ECDSA library recovers the signer with plain ecrecover",
+  "status": "ok",
+  "found": "MBLKVesting.sol lines 713-713: address signer = ecrecover(hash, v, r, s);"
+ },
+ {
+  "id": "setter",
+  "says": "the owner approves or removes signers",
+  "status": "ok",
+  "found": "MBLKVesting.sol lines 1632-1633: function updateSignerStatus(address signer, bool status) external onlyOwner { authorizedSigners[signer] = status;"
+ },
+ {
+  "id": "admintransfer",
+  "says": "the owner or an admin moves MBLK out without a signature",
+  "status": "ok",
+  "found": "MBLKVesting.sol lines 1674-1676: function AdminTransfer(address to, uint256 amount_) external onlyAdmin { MBLK.transfer(to, amount_);"
+ },
+ {
+  "id": "owner",
+  "says": "the owner at the block",
+  "status": "ok",
+  "found": "0xa51ceda3b9c151c8f74286b48a6769436b5452a0"
+ },
+ {
+  "id": "ownercode",
+  "says": "the owner is an account without code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "paused",
+  "says": "the contract is not paused",
+  "status": "ok",
+  "found": "False"
+ },
+ {
+  "id": "token",
+  "says": "the token it moves is MBLK",
+  "status": "ok",
+  "found": "0xf47245e9a3ba3dca8b004e34afc1290b1d435a52"
+ },
+ {
+  "id": "bal",
+  "says": "the contract holds 1,156,450.7 MBLK (18 decimals)",
+  "status": "ok",
+  "found": "1156450715950000000100640"
+ },
+ {
+  "id": "upd1",
+  "says": "the owner's updateSignerStatus(0x8c2fb6f7..., true) at block 18,641,661",
+  "status": "ok",
+  "found": "block 18,641,661, to 0x7fb439601528b63aa85bc559d410cbffd63796de, succeeded"
+ },
+ {
+  "id": "upd2",
+  "says": "the owner's updateSignerStatus(0xf474deb4..., true) at block 20,261,768",
+  "status": "ok",
+  "found": "block 20,261,768, to 0x7fb439601528b63aa85bc559d410cbffd63796de, succeeded"
+ },
+ {
+  "id": "signer1",
+  "says": "0x8c2fb6f7... is an approved signer at the block",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "signer2",
+  "says": "0xf474deb4... is an approved signer at the block",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "signer1code",
+  "says": "signer 0x8c2fb6f7... has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "signer2code",
+  "says": "signer 0xf474deb4... has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "collect",
+  "says": "a signed CollectFunds succeeded at block 21,269,215 (November 2024)",
+  "status": "ok",
+  "found": "block 21,269,215, to 0x7fb439601528b63aa85bc559d410cbffd63796de, succeeded"
+ }
+]
