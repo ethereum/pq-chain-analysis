@@ -1,0 +1,56 @@
+{
+ "cold_read": {
+  "what_is_wrong": "A BurnMarket sale with a stored signer admits only entries that signer signed with ECDSA; if that signer's account takes real code, entries to that sale stop working.",
+  "how_bad": "A notice: no sale has a signer and every sale has ended, so nothing breaks unless the owner sets a signer and that signer migrates.",
+  "whose_money": "Nobody's: the contract holds $0.",
+  "what_can_the_team_do": "The owner replaces the sale's signer with updateItem before the signer's account moves to code."
+ },
+ "parts": [
+  {"part": "what-1", "holds": true, "why": "BurnMarket.sol 172/192 refuse unsigned entries when a signer is stored; 186/202 call _checkSignature; 248-253 compare items[id].signer with ECDSA.recover of the signed message", "checks": ["r-ecdsa", "r-unsigned"]},
+  {"part": "what-2", "holds": true, "why": "All 112 sales read a zero signer; the latest endTime is 1700856000 (24 Nov 2023 20:00 UTC) and sale 1 ended 8 May 2023, so all had ended by 24 November 2023; addItem 503-505 and updateItem 509-510 are onlyOwner", "checks": ["r-item1", "r-item112", "r-count", "r-setter", "r-add", "r-owner"]},
+  {"part": "what-3", "holds": true, "why": "OZ ECDSA.sol 152-154: ecrecover returning zero becomes InvalidSignature and recover reverts, so a signer with code fails; a 7702 delegation still recovers under the change", "checks": ["r-zero", "r-ecdsa"]},
+  {"part": "evidence-1", "holds": true, "why": "Lines 248-253 hash msg.sender, id and qty with toEthSignedMessageHash and compare the recovered address with items[id].signer", "checks": ["r-ecdsa"]},
+  {"part": "evidence-2", "holds": true, "why": "updateItem (509-510) is onlyOwner and overwrites the whole Item, signer included; owner 0x48cf…9c06 has no code", "checks": ["r-setter", "r-owner", "r-ownercode"]},
+  {"part": "evidence-3", "holds": true, "why": "itemCount is 112; sale 112 has a zero signer and ended 1700856000 = 24 Nov 2023 20:00 UTC", "checks": ["r-count", "r-item112"]},
+  {"part": "title", "holds": true, "why": "Signed entries fail when the stored signer has code (what-3)", "checks": ["r-ecdsa"]},
+  {"part": "justification", "holds": true, "why": "No sale has a signer (items read zero); the owner can replace one with updateItem", "checks": ["r-item112", "r-setter", "r-owner"]},
+  {"part": "severity", "holds": true, "why": "Breaks only if a signer moves its account to code: INFORMATIONAL notice", "checks": ["r-ecdsa"]},
+  {"part": "pattern", "holds": true, "why": "One stored key per sale, replaceable by the owner: PQ-17 notice", "checks": ["r-setter"]},
+  {"part": "action", "holds": true, "why": "updateItem lets the live EOA owner set a new signer", "checks": ["r-setter", "r-owner", "r-ownercode", "r-ownernonce"]},
+  {"part": "whose", "holds": true, "why": "The contract holds no ETH; rewards are pulled from external vaults (sendReward 313-344), so $0 is right and whose is moot", "checks": ["r-eth"]}
+ ],
+ "attempts": {
+  "erc1271": {"result": "tried-holds", "note": "No isValidSignature anywhere in the verified source and the ERC-1271 selector is absent from the runtime code; only ECDSA.recover is used", "checks": ["r-no1271"]},
+  "unused-implementation": {"result": "does-not-apply", "note": "Not a proxy implementation: the address holds its own 112 sales and owner state"},
+  "key-state": {"result": "tried-holds", "note": "The card says no signer is set; items 1..112 and 113 read a zero signer. updateItem can write ids beyond itemCount and the gateway refuses a log scan wider than 2,000 blocks, so a hidden id cannot be fully excluded; it would not change the notice", "checks": ["r-item112", "r-item113", "r-count"]},
+  "setter": {"result": "tried-holds", "note": "updateItem overwrites items[id] including signer; onlyOwner; owner is a code-less EOA with over 1000 transactions", "checks": ["r-setter", "r-owner", "r-ownercode", "r-ownernonce"]},
+  "path-closed": {"result": "tried-holds", "note": "All sales ended (TooLate at line 211) and none has a signer, but the live owner can add or update a sale with a signer, so the path can reopen; the card states the dormancy", "checks": ["r-late", "r-add", "r-owner", "r-ownercode"]},
+  "direct-path": {"result": "tried-holds", "note": "Unsigned participate overloads revert SignatureRequired when a signer is stored", "checks": ["r-unsigned"]},
+  "rechecked-later": {"result": "does-not-apply", "note": "The signature is an entry permit the entrant submits once at participate; no party acted on it earlier and nothing re-checks it later"},
+  "taken-back": {"result": "does-not-apply", "note": "A notice, not a rated PQ-15 finding"},
+  "wrong-code": {"result": "tried-holds", "note": "The cited lines are in this address's verified BurnMarket.sol", "checks": ["r-ecdsa"]},
+  "value-whose": {"result": "tried-holds", "note": "The address holds no ETH; it holds no reward tokens by design (vaults pay out)", "checks": ["r-eth"]},
+  "children": {"result": "does-not-apply", "note": "BurnMarket deploys nothing and checks the signature itself"},
+  "gas": {"result": "does-not-apply", "note": "Not a gas finding; ecrecover is the Solidity builtin with forwarded gas (ECDSA.sol 152), no fixed amount"},
+  "breaks-by-itself": {"result": "tried-holds", "note": "No sale has a signer and recovery uses forwarded gas, so nothing fails under the change with nobody migrating", "checks": ["r-zero", "r-item112"]}
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {"id": "r-ecdsa", "source": "0x825058ef7517b02c6049bbdb1eba44ff9e632f3d", "file": "contracts/BurnMarket.sol", "lines": [248, 253], "has": "items[id].signer !=", "says": "the stored signer is compared with the ECDSA recovery"},
+  {"id": "r-unsigned", "source": "0x825058ef7517b02c6049bbdb1eba44ff9e632f3d", "file": "contracts/BurnMarket.sol", "line": 172, "has": "if (items[id].signer != address(0)) revert SignatureRequired();", "says": "unsigned entries are refused when a signer is stored"},
+  {"id": "r-zero", "source": "0x825058ef7517b02c6049bbdb1eba44ff9e632f3d", "file": "@openzeppelin/contracts/utils/cryptography/ECDSA.sol", "lines": [152, 154], "has": "return (address(0), RecoverError.InvalidSignature);", "says": "a zero recovery becomes an error"},
+  {"id": "r-setter", "source": "0x825058ef7517b02c6049bbdb1eba44ff9e632f3d", "file": "contracts/BurnMarket.sol", "lines": [509, 510], "has": "items[id] = item;", "says": "updateItem replaces a whole sale"},
+  {"id": "r-add", "source": "0x825058ef7517b02c6049bbdb1eba44ff9e632f3d", "file": "contracts/BurnMarket.sol", "lines": [503, 505], "has": "function addItem(Item calldata item) external onlyOwner {", "says": "the owner can add a sale"},
+  {"id": "r-late", "source": "0x825058ef7517b02c6049bbdb1eba44ff9e632f3d", "file": "contracts/BurnMarket.sol", "line": 211, "has": "if (block.timestamp > item.endTime) revert TooLate();", "says": "entries close at endTime"},
+  {"id": "r-owner", "call": "0x825058ef7517b02c6049bbdb1eba44ff9e632f3d", "fn": "owner()(address)", "is": "0x48cf2a4b8a74974beabf8db1f45f9123edc79c06", "says": "the owner"},
+  {"id": "r-ownercode", "code": "0x48cf2a4b8a74974beabf8db1f45f9123edc79c06", "is": "empty", "says": "the owner has no code"},
+  {"id": "r-ownernonce", "nonce": "0x48cf2a4b8a74974beabf8db1f45f9123edc79c06", "min": 1000, "says": "the owner is a used key"},
+  {"id": "r-count", "call": "0x825058ef7517b02c6049bbdb1eba44ff9e632f3d", "fn": "itemCount()(uint256)", "is": 112, "says": "112 sales"},
+  {"id": "r-item1", "call": "0x825058ef7517b02c6049bbdb1eba44ff9e632f3d", "fn": "items(uint256)(uint8,uint8,uint256,address,address,uint32,uint32,uint32,uint32,address,uint32)", "args": [1], "is": [1, 0, 1, "0x0000000000000000000000000000000000000000", "0x0000000000000000000000000000000000000000", 1683410400, 1683583200, 1000000, 50, "0x0000000000000000000000000000000000000000", 10], "says": "sale 1 ended at 1683583200, 8 May 2023"},
+  {"id": "r-item112", "call": "0x825058ef7517b02c6049bbdb1eba44ff9e632f3d", "fn": "items(uint256)(uint8,uint8,uint256,address,address,uint32,uint32,uint32,uint32,address,uint32)", "args": [112], "is": [2, 0, 15, "0x0000000000000000000000000000000000000000", "0x0000000000000000000000000000000000000000", 1700683200, 1700856000, 8, 2, "0x0000000000000000000000000000000000000000", 10], "says": "the last sale has no signer and ended 24 Nov 2023"},
+  {"id": "r-item113", "call": "0x825058ef7517b02c6049bbdb1eba44ff9e632f3d", "fn": "items(uint256)(uint8,uint8,uint256,address,address,uint32,uint32,uint32,uint32,address,uint32)", "args": [113], "is": [0, 0, 0, "0x0000000000000000000000000000000000000000", "0x0000000000000000000000000000000000000000", 0, 0, 0, 0, "0x0000000000000000000000000000000000000000", 0], "says": "no sale past itemCount at id 113"},
+  {"id": "r-eth", "call": "0xca11bde05977b3631167028862be2a173976ca11", "fn": "getEthBalance(address)(uint256)", "args": ["0x825058ef7517b02c6049bbdb1eba44ff9e632f3d"], "is": 0, "says": "the contract holds no ETH"},
+  {"id": "r-no1271", "bytecode": "0x825058ef7517b02c6049bbdb1eba44ff9e632f3d", "has": "1626ba7e", "absent": true, "says": "no ERC-1271 selector in the code"}
+ ]
+}

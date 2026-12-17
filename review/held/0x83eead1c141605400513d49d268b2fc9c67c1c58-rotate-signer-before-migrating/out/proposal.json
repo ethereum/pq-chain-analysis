@@ -1,0 +1,90 @@
+{
+ "verdict": "not-affected",
+ "disproof": {
+  "text": "Not used on its own: this is the Aragon Agent base code, petrified at deploy (initialization block set to the maximum), so it can never be initialized. Its designated signer and kernel are zero at the block, canPerform returns false while uninitialized, so setDesignatedSigner and presignHash can never pass their role checks, and isValidSignature returns false for every hash. Aragon app proxies run this code with their own state; none was identified here (see questions).",
+  "checks": [
+   "petrified",
+   "initblock",
+   "notinit",
+   "signer0",
+   "kernel0",
+   "autopetrify",
+   "canperform",
+   "setter",
+   "presign",
+   "nosigner",
+   "reinit"
+  ]
+ },
+ "questions": [
+  "Which Aragon AppProxy instances run this base (kernel SetApp logs with app = 0x83eead1c141605400513d49d268b2fc9c67c1c58)? Each is its own row; find.py has no card, triage entry or row naming a proxy of it, and no proxy can be named without reading logs."
+ ],
+ "results": [
+  {
+   "id": "petrified",
+   "says": "the base instance is petrified",
+   "status": "ok",
+   "found": "True"
+  },
+  {
+   "id": "initblock",
+   "says": "the initialization block is set to uint256 max, a block that never comes",
+   "status": "ok",
+   "found": "115792089237316195423570985008687907853269984665640564039457584007913129639935"
+  },
+  {
+   "id": "notinit",
+   "says": "the contract is not initialized",
+   "status": "ok",
+   "found": "False"
+  },
+  {
+   "id": "signer0",
+   "says": "no designated signer is set",
+   "status": "ok",
+   "found": "0x0000000000000000000000000000000000000000"
+  },
+  {
+   "id": "kernel0",
+   "says": "no kernel is linked, so no permission can be granted",
+   "status": "ok",
+   "found": "0x0000000000000000000000000000000000000000"
+  },
+  {
+   "id": "autopetrify",
+   "says": "the constructor petrifies base instances, rendering them uninitializable",
+   "status": "ok",
+   "found": "Agent.sol lines 519-523: constructor() public { // Immediately petrify base (non-proxy) instances of inherited contracts on deploy. // This rende"
+  },
+  {
+   "id": "canperform",
+   "says": "canPerform returns false while uninitialized or with no kernel",
+   "status": "ok",
+   "found": "Agent.sol lines 1115-1127: function canPerform(address _sender, bytes32 _role, uint256[] _params) public view returns (bool) { if (!hasInitialized("
+  },
+  {
+   "id": "setter",
+   "says": "setDesignatedSigner needs a role that canPerform grants",
+   "status": "ok",
+   "found": "Agent.sol lines 1362-1364: function setDesignatedSigner(address _designatedSigner) external authP(DESIGNATE_SIGNER_ROLE, arr(_designatedSigner))"
+  },
+  {
+   "id": "presign",
+   "says": "presignHash needs a role that canPerform grants",
+   "status": "ok",
+   "found": "Agent.sol lines 1383-1385: function presignHash(bytes32 _hash) external authP(ADD_PRESIGNED_HASH_ROLE, arr(_hash))"
+  },
+  {
+   "id": "nosigner",
+   "says": "with no designated signer, isValidSignature returns invalid without recovering",
+   "status": "ok",
+   "found": "Agent.sol lines 1425-1426: if (designatedSigner == address(0)) { isValid = false;"
+  },
+  {
+   "id": "reinit",
+   "says": "initialize reverts: the base cannot be initialized",
+   "status": "ok",
+   "found": "reverted (eth_call: {'message': 'execution reverted: INIT_ALREADY_INITIALIZED', 'data': '0x08c379a000000000000000000000000000000000000000000000000000000000000000200000000)"
+  }
+ ]
+}

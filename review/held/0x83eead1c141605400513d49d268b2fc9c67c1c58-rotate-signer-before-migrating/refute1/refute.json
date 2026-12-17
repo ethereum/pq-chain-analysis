@@ -1,0 +1,30 @@
+{
+ "cold_read": {"what_is_wrong": "removal: no card", "how_bad": "removal: no card", "whose_money": "removal: no card", "what_can_the_team_do": "removal: no card"},
+ "parts": [
+  {"part": "disproof", "holds": true, "why": "Agent.sol 519-523 petrifies the base in its constructor (read: isPetrified true); onlyInit (440-442) needs initialization block 0, so initialize reverts and nothing else writes that block; canPerform (1115-1123) returns false while uninitialized or with kernel zero, so setDesignatedSigner (1362-1364) and presignHash (1383-1385) never pass; designatedSigner is zero, so isValidSignature (1425-1426) never reaches ecrecover. The address is Agent 2.0.0 in the agent.aragonpm.eth APM repo, which is why its code is used through Aragon app proxies with their own state.", "checks": ["petrified", "notinit", "signer0", "kernel0", "reinit", "canperform", "nosigner", "apm-v2"]}
+ ],
+ "attempts": {
+  "recoveries-seen": {"result": "tried-holds", "note": "dossier scan, use and replays are empty (a row added in review, no traces); at the block designatedSigner is zero and isValidSignature returns 0x00000000 for an arbitrary hash and 66-byte mode-1 signature", "checks": ["signer0", "isvalid-false", "nosigner"]},
+  "unnamed-call": {"result": "tried-holds", "note": "the only delegatecall is runScript via forward (authP RUN_SCRIPT_ROLE) and the only validator call is the ERC-1271 staticcall to designatedSigner; both sit behind canPerform (false here) or a zero designated signer", "checks": ["canperform", "forward-gated", "nosigner"]},
+  "other-contract": {"result": "tried-holds", "note": "dossier dependents empty; any contract asking this address isValidSignature gets the invalid answer, and no signer or presigned hash can ever be set because initialize reverts", "checks": ["isvalid-false", "reinit"]},
+  "proxies": {"result": "tried-holds", "note": "dossier scan.implementation_of is empty. The APM repo agent.aragonpm.eth (0x52ac38791ef1561b172ca89d7115f178d058e57b, resolved through ENS) lists this address as version 2.0.0, so Aragon kernels that installed Agent 2.0.0 run it through AppProxies with their own state; each is its own row. None could be named: Kernel SetApp does not index the app address and a cross-emitter log scan is refused. The Lido Agent proxy runs 0x3a93c17f... (5.x), not this base", "checks": ["apm-v2", "lido-agent-other"]},
+  "disproof-read": {"result": "tried-holds", "note": "re-read at block 26438999 through the gateway: isPetrified true, hasInitialized false, designatedSigner zero, kernel zero, initialize reverts INIT_ALREADY_INITIALIZED", "checks": ["petrified", "notinit", "signer0", "kernel0", "reinit"]},
+  "reopened": {"result": "tried-holds", "note": "the initialization block is written only through onlyInit (initialized, initializedAt), which needs it to be 0; it is uint256 max; setKernel is internal and never called; designatedSigner and isPresigned are written only behind authP, which canPerform refuses", "checks": ["reinit", "onlyinit", "canperform"]}
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {"id": "petrified", "call": "0x83eead1c141605400513d49d268b2fc9c67c1c58", "fn": "isPetrified()(bool)", "is": "true", "says": "the base is petrified"},
+  {"id": "notinit", "call": "0x83eead1c141605400513d49d268b2fc9c67c1c58", "fn": "hasInitialized()(bool)", "is": "false", "says": "not initialized"},
+  {"id": "signer0", "call": "0x83eead1c141605400513d49d268b2fc9c67c1c58", "fn": "designatedSigner()(address)", "is": "0x0000000000000000000000000000000000000000", "says": "no designated signer"},
+  {"id": "kernel0", "call": "0x83eead1c141605400513d49d268b2fc9c67c1c58", "fn": "kernel()(address)", "is": "0x0000000000000000000000000000000000000000", "says": "no kernel linked"},
+  {"id": "reinit", "call": "0x83eead1c141605400513d49d268b2fc9c67c1c58", "fn": "initialize()", "reverts_with": "INIT_ALREADY_INITIALIZED", "says": "initialize cannot run"},
+  {"id": "isvalid-false", "call": "0x83eead1c141605400513d49d268b2fc9c67c1c58", "fn": "isValidSignature(bytes32,bytes)(bytes4)", "args": ["0x1111111111111111111111111111111111111111111111111111111111111111", "0x012222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222"], "is": "0x00000000", "says": "isValidSignature answers invalid"},
+  {"id": "canperform", "source": "0x83eead1c141605400513d49d268b2fc9c67c1c58", "file": "Agent.sol", "lines": [1115, 1123], "has": "if (!hasInitialized()) {", "says": "canPerform is false while uninitialized or with no kernel"},
+  {"id": "nosigner", "source": "0x83eead1c141605400513d49d268b2fc9c67c1c58", "file": "Agent.sol", "lines": [1425, 1426], "has": "isValid = false;", "says": "no recovery with a zero signer"},
+  {"id": "forward-gated", "source": "0x83eead1c141605400513d49d268b2fc9c67c1c58", "file": "Agent.sol", "lines": [1407, 1409], "has": "authP(RUN_SCRIPT_ROLE", "says": "forward, the delegatecall path, is role-gated"},
+  {"id": "onlyinit", "source": "0x83eead1c141605400513d49d268b2fc9c67c1c58", "file": "Agent.sol", "lines": [440, 442], "has": "require(getInitializationBlock() == 0, ERROR_ALREADY_INITIALIZED);", "says": "initialization needs block 0"},
+  {"id": "apm-v2", "call": "0x52ac38791ef1561b172ca89d7115f178d058e57b", "fn": "getByVersionId(uint256)(uint16[3],address)", "args": [2], "is": [[2, 0, 0], "0x83eead1c141605400513d49d268b2fc9c67c1c58"], "says": "agent.aragonpm.eth lists this address as Agent 2.0.0"},
+  {"id": "lido-agent-other", "call": "0x3e40d73eb977dc6a537af587d48316fee66e9c8c", "fn": "implementation()(address)", "is": "0x3a93c17fc82cc33420d1809dda9fb715cc89dd37", "says": "the Lido Agent proxy runs another base"}
+ ]
+}

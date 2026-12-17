@@ -1,0 +1,44 @@
+[
+ {
+  "id": "petrified",
+  "says": "the base instance is petrified",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "signer0",
+  "says": "no designated signer",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000"
+ },
+ {
+  "id": "cannot-perform",
+  "says": "canPerform denies a role on the base",
+  "status": "ok",
+  "found": "False"
+ },
+ {
+  "id": "forward-denied",
+  "says": "the script path (the delegatecall) is closed",
+  "status": "ok",
+  "found": "reverted (eth_call: {'data': '0x08c379a00000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000f41)"
+ },
+ {
+  "id": "sig-invalid",
+  "says": "a signature check answers invalid",
+  "status": "ok",
+  "found": "0x00000000"
+ },
+ {
+  "id": "reinit",
+  "says": "the base cannot be initialized",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted: INIT_ALREADY_INITIALIZED', 'data': '0x08c379a0000000000000000000000000000000000000000000000000000000000000)"
+ },
+ {
+  "id": "no-eth",
+  "says": "the base holds no ETH",
+  "status": "ok",
+  "found": "0"
+ }
+]
