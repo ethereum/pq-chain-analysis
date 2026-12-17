@@ -1,0 +1,202 @@
+{
+ "cold_read": {
+  "what_is_wrong": "a removal: no card to read",
+  "how_bad": "a removal: no card to read",
+  "whose_money": "a removal: no card to read",
+  "what_can_the_team_do": "a removal: no card to read"
+ },
+ "parts": [
+  {
+   "part": "disproof",
+   "holds": true,
+   "why": "ChargingGateway.sol line 161 disables initializers in the constructor; the initialized slot reads 0xffffffffffffffff at the block, so initialize (line 164, initializer) can never run here; admin and signer slots of the ERC-7201 storage (0xcd62...3700, +1) are zero; _verifySignature (lines 430-437) compares the recovered address with the stored signer, which is zero here; OZ ECDSA 5.5.0 lines 191-192 make a zero recovery an error, so recoverCalldata reverts and no signed deposit, register or withdraw can pass at this address; the proxy 0xdb7722f2's ERC-1967 implementation slot holds this address at the block, and the proxy has its own signer, admin and owner; tools/find.py 0xdb7722f2... prints (no hit): no card, triage entry or row",
+   "checks": [
+    "admin-slot",
+    "ecdsa-zero",
+    "implslot",
+    "initslot",
+    "noinit",
+    "proxyadmin",
+    "proxysigner",
+    "signer-slot"
+   ]
+  }
+ ],
+ "attempts": {
+  "recoveries-seen": {
+   "result": "tried-holds",
+   "note": "the dossier has no scan or replays (a row built from the node); with the stored signer zero, every recovery is either a non-zero address that differs from it or a zero one that OZ ECDSA rejects, so no signed call can succeed here",
+   "checks": [
+    "signer-slot",
+    "ecdsa-zero"
+   ]
+  },
+  "unnamed-call": {
+   "result": "tried-holds",
+   "note": "the only DELEGATECALL is UUPS upgradeToAndCall, guarded by onlyProxy (UUPSUpgradeable line 99: address(this) == __self reverts); called at this address it reverts",
+   "checks": [
+    "upgrade-reverts",
+    "uups-self"
+   ]
+  },
+  "other-contract": {
+   "result": "tried-holds",
+   "note": "the dossier lists no dependents; the verification is ECDSA.recoverCalldata inside this contract only, and there is no ERC-1271 call in its code",
+   "checks": [
+    "no-1271"
+   ]
+  },
+  "proxies": {
+   "result": "tried-holds",
+   "note": "the ERC-1967 proxy 0xdb7722f2dc692857b92fe015d17aaa1dea94210c runs this code with its own signer 0xcedb448c...; that is the author's removal wording, and that proxy has no card, triage entry or row yet (tools/find.py: no hit), which the reader should add",
+   "checks": [
+    "implslot",
+    "proxysigner"
+   ]
+  },
+  "disproof-read": {
+   "result": "tried-holds",
+   "note": "re-read at block 26438999: initialized slot max, signer/admin/owner zero, implementation holds 0 ETH and 0 USDC (its mainToken)",
+   "checks": [
+    "initslot",
+    "signer-slot",
+    "admin-slot",
+    "noowner",
+    "eth0",
+    "usdc0"
+   ]
+  },
+  "reopened": {
+   "result": "tried-holds",
+   "note": "initialize is disabled for good (no reinitializer in the source); setSigner and setAdmin are onlyAdmin with admin zero; owner and pendingOwner are zero; upgradeToAndCall reverts at the implementation (onlyProxy), so nothing can set a key here",
+   "checks": [
+    "initslot",
+    "admin-slot",
+    "noowner",
+    "upgrade-reverts"
+   ]
+  }
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {
+   "id": "initslot",
+   "storage": "0x810b37598f73b44a93ac25802072dc49244d098f",
+   "slot": "0xf0c57e16840df040f15088dc2f81fe391c3923bec73e23a9662efc9c229c6a00",
+   "is": "0x000000000000000000000000000000000000000000000000ffffffffffffffff",
+   "says": "the OpenZeppelin initialized counter is at its maximum: initializers are disabled"
+  },
+  {
+   "id": "admin-slot",
+   "storage": "0x810b37598f73b44a93ac25802072dc49244d098f",
+   "slot": "0xcd62a7d9fb8351096fe783cfd415564712fe0f539ec8f837bbdffff4c74e3700",
+   "is": "0x0000000000000000000000000000000000000000000000000000000000000000",
+   "says": "the admin slot of the ERC-7201 storage is zero at the implementation"
+  },
+  {
+   "id": "signer-slot",
+   "storage": "0x810b37598f73b44a93ac25802072dc49244d098f",
+   "slot": "0xcd62a7d9fb8351096fe783cfd415564712fe0f539ec8f837bbdffff4c74e3701",
+   "is": "0x0000000000000000000000000000000000000000000000000000000000000000",
+   "says": "the signer slot of the ERC-7201 storage is zero at the implementation"
+  },
+  {
+   "id": "noowner",
+   "call": "0x810b37598f73b44a93ac25802072dc49244d098f",
+   "fn": "owner()(address)",
+   "is": "0x0000000000000000000000000000000000000000",
+   "says": "no owner at the implementation"
+  },
+  {
+   "id": "noinit",
+   "call": "0x810b37598f73b44a93ac25802072dc49244d098f",
+   "fn": "initialize(address,address,address)()",
+   "args": [
+    "0x0000000000000000000000000000000000000001",
+    "0x0000000000000000000000000000000000000001",
+    "0x0000000000000000000000000000000000000001"
+   ],
+   "reverts": true,
+   "says": "initialize reverts at the implementation"
+  },
+  {
+   "id": "upgrade-reverts",
+   "call": "0x810b37598f73b44a93ac25802072dc49244d098f",
+   "fn": "upgradeToAndCall(address,bytes)()",
+   "args": [
+    "0x0000000000000000000000000000000000000001",
+    "0x"
+   ],
+   "reverts": true,
+   "says": "the implementation cannot be upgraded or delegate-call anything directly"
+  },
+  {
+   "id": "uups-self",
+   "source": "0x810b37598f73b44a93ac25802072dc49244d098f",
+   "file": "npm/@openzeppelin/contracts@5.5.0/proxy/utils/UUPSUpgradeable.sol",
+   "line": 99,
+   "has": "address(this) == __self",
+   "says": "onlyProxy refuses a call made at the implementation itself"
+  },
+  {
+   "id": "ecdsa-zero",
+   "source": "0x810b37598f73b44a93ac25802072dc49244d098f",
+   "file": "npm/@openzeppelin/contracts@5.5.0/utils/cryptography/ECDSA.sol",
+   "lines": [
+    191,
+    192
+   ],
+   "has": "if (signer == address(0)) {",
+   "says": "a zero recovery is an error, so it can never equal the zero stored signer"
+  },
+  {
+   "id": "no-1271",
+   "bytecode": "0x810b37598f73b44a93ac25802072dc49244d098f",
+   "has": "1626ba7e",
+   "absent": true,
+   "says": "the ERC-1271 selector is not in the code"
+  },
+  {
+   "id": "implslot",
+   "storage": "0xdb7722f2dc692857b92fe015d17aaa1dea94210c",
+   "slot": "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc",
+   "is": "0x000000000000000000000000810b37598f73b44a93ac25802072dc49244d098f",
+   "says": "the ERC-1967 proxy 0xdb7722f2 runs this address's code"
+  },
+  {
+   "id": "proxysigner",
+   "call": "0xdb7722f2dc692857b92fe015d17aaa1dea94210c",
+   "fn": "signer()(address)",
+   "is": "0xcEDB448C9E342bBbC242AC666F3A7D3D728701c8",
+   "says": "the proxy holds its own signer"
+  },
+  {
+   "id": "proxyadmin",
+   "call": "0xdb7722f2dc692857b92fe015d17aaa1dea94210c",
+   "fn": "admin()(address)",
+   "is": "0xB10a89619b728A4FC907b5eD02D04584ed8df675",
+   "says": "the proxy holds its own admin"
+  },
+  {
+   "id": "eth0",
+   "call": "0xcA11bde05977b3631167028862bE2a173976CA11",
+   "fn": "getEthBalance(address)(uint256)",
+   "args": [
+    "0x810b37598f73b44a93ac25802072dc49244d098f"
+   ],
+   "is": "0",
+   "says": "the implementation holds no ETH"
+  },
+  {
+   "id": "usdc0",
+   "call": "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48",
+   "fn": "balanceOf(address)(uint256)",
+   "args": [
+    "0x810b37598f73b44a93ac25802072dc49244d098f"
+   ],
+   "is": "0",
+   "says": "the implementation holds none of its mainToken, USDC"
+  }
+ ]
+}

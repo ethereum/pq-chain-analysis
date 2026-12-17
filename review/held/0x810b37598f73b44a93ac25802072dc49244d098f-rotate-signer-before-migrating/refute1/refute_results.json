@@ -1,0 +1,86 @@
+[
+ {
+  "id": "initslot",
+  "says": "the OpenZeppelin initialized counter is at its maximum: initializers are disabled",
+  "status": "ok",
+  "found": "0x000000000000000000000000000000000000000000000000ffffffffffffffff"
+ },
+ {
+  "id": "admin-slot",
+  "says": "the admin slot of the ERC-7201 storage is zero at the implementation",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "signer-slot",
+  "says": "the signer slot of the ERC-7201 storage is zero at the implementation",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "noowner",
+  "says": "no owner at the implementation",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000"
+ },
+ {
+  "id": "noinit",
+  "says": "initialize reverts at the implementation",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted', 'data': '0xf92ee8a9'})"
+ },
+ {
+  "id": "upgrade-reverts",
+  "says": "the implementation cannot be upgraded or delegate-call anything directly",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted', 'data': '0xe07c8dba'})"
+ },
+ {
+  "id": "uups-self",
+  "says": "onlyProxy refuses a call made at the implementation itself",
+  "status": "ok",
+  "found": "npm/@openzeppelin/contracts@5.5.0/proxy/utils/UUPSUpgradeable.sol lines 99-99: address(this) == __self || // Must be called through delegatecall"
+ },
+ {
+  "id": "ecdsa-zero",
+  "says": "a zero recovery is an error, so it can never equal the zero stored signer",
+  "status": "ok",
+  "found": "npm/@openzeppelin/contracts@5.5.0/utils/cryptography/ECDSA.sol lines 191-192: if (signer == address(0)) { return (address(0), RecoverError.InvalidSignature, bytes32(0));"
+ },
+ {
+  "id": "no-1271",
+  "says": "the ERC-1271 selector is not in the code",
+  "status": "ok",
+  "found": "absent in 17,990 bytes"
+ },
+ {
+  "id": "implslot",
+  "says": "the ERC-1967 proxy 0xdb7722f2 runs this address's code",
+  "status": "ok",
+  "found": "0x000000000000000000000000810b37598f73b44a93ac25802072dc49244d098f"
+ },
+ {
+  "id": "proxysigner",
+  "says": "the proxy holds its own signer",
+  "status": "ok",
+  "found": "0xcedb448c9e342bbbc242ac666f3a7d3d728701c8"
+ },
+ {
+  "id": "proxyadmin",
+  "says": "the proxy holds its own admin",
+  "status": "ok",
+  "found": "0xb10a89619b728a4fc907b5ed02d04584ed8df675"
+ },
+ {
+  "id": "eth0",
+  "says": "the implementation holds no ETH",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "usdc0",
+  "says": "the implementation holds none of its mainToken, USDC",
+  "status": "ok",
+  "found": "0"
+ }
+]

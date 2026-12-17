@@ -1,0 +1,74 @@
+[
+ {
+  "id": "disable",
+  "says": "the constructor disables initializers",
+  "status": "ok",
+  "found": "project/contracts/ChargingGateway.sol lines 161-161: _disableInitializers();"
+ },
+ {
+  "id": "initslot",
+  "says": "initialized counter at its maximum",
+  "status": "ok",
+  "found": "0x000000000000000000000000000000000000000000000000ffffffffffffffff"
+ },
+ {
+  "id": "noinit",
+  "says": "initialize cannot run at this address",
+  "status": "ok",
+  "found": "reverted (eth_call: {'data': '0xf92ee8a9', 'code': 3, 'message': 'execution reverted'})"
+ },
+ {
+  "id": "nosigner",
+  "says": "no signer here",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000"
+ },
+ {
+  "id": "noadmin",
+  "says": "no admin here to call setSigner",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000"
+ },
+ {
+  "id": "noowner",
+  "says": "no owner here",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000"
+ },
+ {
+  "id": "ownself",
+  "says": "upgrades need the owner, zero here",
+  "status": "ok",
+  "found": "project/contracts/ChargingGateway.sol lines 441-441: ) internal override onlyOwner {}"
+ },
+ {
+  "id": "noeth",
+  "says": "no ETH held",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "nousdc",
+  "says": "no main token (USDC) held",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "implslot",
+  "says": "the proxy runs this code",
+  "status": "ok",
+  "found": "0x000000000000000000000000810b37598f73b44a93ac25802072dc49244d098f"
+ },
+ {
+  "id": "proxysigner",
+  "says": "the proxy holds its own signer",
+  "status": "ok",
+  "found": "0xcedb448c9e342bbbc242ac666f3a7d3d728701c8"
+ },
+ {
+  "id": "proxyadmin",
+  "says": "the proxy holds its own admin",
+  "status": "ok",
+  "found": "0xb10a89619b728a4fc907b5ed02d04584ed8df675"
+ }
+]

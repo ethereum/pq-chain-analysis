@@ -1,0 +1,62 @@
+[
+ {
+  "id": "disable",
+  "says": "the constructor disables initializers at the implementation address",
+  "status": "ok",
+  "found": "project/contracts/ChargingGateway.sol lines 161-161: _disableInitializers();"
+ },
+ {
+  "id": "initslot",
+  "says": "the OpenZeppelin initialized counter is at its maximum: initialize can never run here",
+  "status": "ok",
+  "found": "0x000000000000000000000000000000000000000000000000ffffffffffffffff"
+ },
+ {
+  "id": "nosigner",
+  "says": "no signer key is set at the implementation address",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000"
+ },
+ {
+  "id": "noadmin",
+  "says": "no admin is set at the implementation address, so nobody can call setSigner here",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000"
+ },
+ {
+  "id": "noowner",
+  "says": "no owner is set at the implementation address",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000"
+ },
+ {
+  "id": "noinit",
+  "says": "initialize reverts at the implementation address, so no key can be set here",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted', 'data': '0xf92ee8a9'})"
+ },
+ {
+  "id": "implslot",
+  "says": "the ERC-1967 proxy 0xdb7722f2 runs this address's code",
+  "status": "ok",
+  "found": "0x000000000000000000000000810b37598f73b44a93ac25802072dc49244d098f"
+ },
+ {
+  "id": "proxysigner",
+  "says": "the proxy holds its own signer key",
+  "status": "ok",
+  "found": "0xcedb448c9e342bbbc242ac666f3a7d3d728701c8"
+ },
+ {
+  "id": "proxyadmin",
+  "says": "the proxy holds its own admin, who can replace its signer",
+  "status": "ok",
+  "found": "0xb10a89619b728a4fc907b5ed02d04584ed8df675"
+ },
+ {
+  "id": "proxyowner",
+  "says": "the proxy holds its own owner",
+  "status": "ok",
+  "found": "0xb10a89619b728a4fc907b5ed02d04584ed8df675"
+ }
+]
