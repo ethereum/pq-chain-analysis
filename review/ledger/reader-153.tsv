@@ -246,3 +246,6 @@ at	key	who	step	outcome	detail
 2026-12-17T12:20:20Z	signed-shortcut-lost|0x63d74b2b0568c2a5ae8115d2b4cc2e710f4a4ac8	reader-153	reopen		reopened to correct a check's says text
 2026-12-17T12:20:20Z	signed-shortcut-lost|0x63d74b2b0568c2a5ae8115d2b4cc2e710f4a4ac8	reader-153	author	finding	confirmed INFORMATIONAL PQ-19 as uspegtoken-63d74b2b-signed-shortcut-lost
 2026-12-17T12:20:21Z	signed-shortcut-lost|0x63d74b2b0568c2a5ae8115d2b4cc2e710f4a4ac8	reader-153	reader	kept	usPEG at 0x63d74b2b is a live ERC-20 with EIP-2612 permit (ecrecover, no ERC-1271) beside direct approve: a holder whose account takes real code loses permit only and keeps approve, an EIP-7702 delegation still works; migration notice PQ-19 INFORMATIONAL, nothing locked. The action tells holders to approve directly before moving to real code. Correction: the uspegs check's says now reads 408 collectibles, so the amount heuristic does not read it as 408 usPEG; refuter agreed.
+2026-12-17T12:32:14Z	signed-shortcut-lost|0x642948e8bcf452462d08989cb585be379e3fbc0e	reader-153	take		
+2026-12-17T12:32:16Z	signed-shortcut-lost|0x642948e8bcf452462d08989cb585be379e3fbc0e	a-642948e8	author	question	a check cannot settle it
+2026-12-17T12:38:01Z	signed-shortcut-lost|0x642948e8bcf452462d08989cb585be379e3fbc0e	reader-153	reader	question	Not settled here; released unsettled.
