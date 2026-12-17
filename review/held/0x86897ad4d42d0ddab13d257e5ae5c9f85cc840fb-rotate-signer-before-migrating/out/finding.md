@@ -186,7 +186,13 @@ sources:
   verdict: reported
   rating: LOW
   pattern: PQ-17
-reviews: []
+reviews:
+- who: "skylenet:T-01a279ee-a373-77c4-ba6b-41a00411e77f, Anthropic Claude"
+  date: 2026-12-17
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: verifySignature recovers with ecrecover and compares to signatureValidator (lines 2144-2145); operator EOA can replace it (1416) and reopen the ended windows (1319, 1343)"
+  claims: "bc36f8a3deea1ee2f4abc006ba72d4e31b9c55fe5ff82c76ad360e5f6f7dc24d"
 related: []
 ---
 

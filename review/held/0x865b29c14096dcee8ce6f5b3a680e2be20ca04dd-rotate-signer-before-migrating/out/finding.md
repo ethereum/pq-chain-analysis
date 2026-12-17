@@ -187,7 +187,13 @@ sources:
   verdict: reported
   rating: LOW
   pattern: PQ-17
-reviews: []
+reviews:
+- who: "skylenet:T-01a279ee-a373-77c4-ba6b-41a00411e77f, Anthropic Claude"
+  date: 2026-12-17
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: whitelistMint requires eip712Signer == ECDSA recover (EIP712WhitelistUpgradeable.sol 66, 88), no ERC-1271; setSigner is onlyAdmin, two live admins; mintMode 0 stated"
+  claims: "a67017c38814128e9f7654dcb86aaf86ce57d426490fe029ecba2141396cc203"
 related: []
 ---
 

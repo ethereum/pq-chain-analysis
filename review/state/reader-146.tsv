@@ -17,5 +17,15 @@ rotate-signer-before-migrating|0x85096a88bca1ebd94158afe3f256011a7d08543d	4	2801
 rotate-signer-before-migrating|0x85d639140549441b252f42ea4a8173eeb26760fc	4	28020	settled	reader-146	re-rated	2026-12-17T03:43:31Z	INFORMATIONAL PQ-17: MemeTournament participate and claim check signers with plain ECDSA (line 1802), no ERC-1271; signing keys 0x4c0b…8ee3 and the deployer 0xcd31…78e7 (all roles, no code) can be rotated with updateRole. Author resolved the role-holder question from node reads; refuter agreed on the final text.
 rotate-signer-before-migrating|0x865b29c14096dcee8ce6f5b3a680e2be20ca04dd	4	28022	settled	reader-146	re-rated	2026-12-17T03:43:33Z	INFORMATIONAL PQ-17: SharkzSoulBadgeV1 whitelistMint checks plain ECDSA against the stored eip712Signer (no code), no ERC-1271; two live admins can replace it with setSigner; minting is off and an admin can turn it on. Author resolved the admin question; refuter agreed on the final text.
 rotate-signer-before-migrating|0x86897ad4d42d0ddab13d257e5ae5c9f85cc840fb	4	28023	settled	reader-146	re-rated	2026-12-17T03:43:32Z	INFORMATIONAL PQ-17: the ALPHA_IDO sale accepts signed purchases only with an ECDSA signature from the stored validator 0x43cd…6671 (no code), no ERC-1271; the live operator can replace it with setSignatureValidator; sale windows ended July 2025 and can be reopened. Refuter agreed on the final text.
-rotate-signer-before-migrating|0x86b738d26d791c76411bd32935416a5a37078abd	4	28024	taken	reader-146			
-rotate-signer-before-migrating|0x872b77628616c066b9506f23dfdb93bd1ba7f95f	4	28027	taken	reader-146			
+rotate-signer-before-migrating|0x86b738d26d791c76411bd32935416a5a37078abd	4	28024	authored	reader-146			
+rotate-signer-before-migrating|0x872b77628616c066b9506f23dfdb93bd1ba7f95f	4	28027	authored	reader-146			
+rotate-signer-before-migrating|0x87e8316c5bbbb03d64362eb12bce10d8bf431027	4	28032	taken	reader-146			
+rotate-signer-before-migrating|0x881deb0164604308c172d9b46a25955f3a2df06b	4	28033	taken	reader-146			
+rotate-signer-before-migrating|0x885e0f7a0696c1181c2756643a7b3cbe664e648b	4	28035	taken	reader-146			
+rotate-signer-before-migrating|0x888aa80edc3d8642ba54277ec5d3bf6b5fe75181	4	28036	taken	reader-146			
+rotate-signer-before-migrating|0x88bcfc278ddf9a88465a6acd53505ca45753f4fa	4	28038	taken	reader-146			
+rotate-signer-before-migrating|0x88de97f33a442ff748e29badd502617100023a42	4	28039	taken	reader-146			
+rotate-signer-before-migrating|0x89004ea51bac007fec55976967135b2aa6e838d4	4	28040	taken	reader-146			
+rotate-signer-before-migrating|0x8956a2f2e05448035e168aac52bb5c90303b90eb	4	28042	taken	reader-146			
+rotate-signer-before-migrating|0x89a8f7cee624d3b03ef9eebc041f448d2c09d85d	4	28044	taken	reader-146			
+rotate-signer-before-migrating|0x89e37352cdd93be06f82a6180740f3d756ae0941	4	28045	taken	reader-146			

@@ -1,0 +1,12 @@
+{
+ "verdict": "accept",
+ "class": "",
+ "reason": "whitelistMint requires eip712Signer == ECDSA recover (EIP712WhitelistUpgradeable.sol 66, 88), no ERC-1271; setSigner is onlyAdmin, two live admins; mintMode 0 stated",
+ "notes": [
+  "The rm-tx check only shows a setAdmin call succeeded; that the signer is not an admin rests on the signer-admin check.",
+  "Path is dormant (mintMode 0) and the card says so; setMintConfig by an admin can reopen it."
+ ],
+ "claims": "a67017c38814128e9f7654dcb86aaf86ce57d426490fe029ecba2141396cc203",
+ "model": "another model, from --prepare",
+ "at": "2026-12-17T03:47:54Z"
+}

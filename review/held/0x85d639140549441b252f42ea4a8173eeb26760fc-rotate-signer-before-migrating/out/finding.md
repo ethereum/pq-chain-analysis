@@ -187,7 +187,13 @@ sources:
   verdict: reported
   rating: LOW
   pattern: PQ-17
-reviews: []
+reviews:
+- who: "skylenet:T-01a279ee-a373-77c4-ba6b-41a00411e77f, Anthropic Claude"
+  date: 2026-12-17
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: participate/claim require an ECDSA signer with roles 0x40000/0x80000 (lines 1620, 1687); 0x4c0bc5f9 holds 0xc0000, no code; deployer EOA holds full mask, updateRole rotates"
+  claims: "256d830adb42c19f3e6be514a8c2a701986d9d88ab338266098959d89734a6d6"
 related: []
 ---
 
