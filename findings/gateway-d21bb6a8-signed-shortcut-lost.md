@@ -408,12 +408,6 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All checks re-run ok at the block. The signed type-6 funding entry recovers with ECDSA and requires the signer to equal the named from (GatewayFunding.sol:195-196); the direct type-1 entry pulls from the caller with no signature, and the refuter re-ran both as full executes. An INFORMATIONAL PQ-19 migration notice is the right rating."
   claims: "9b872a41e364e1b99f07cc4444461ad6157b543d128b6696b3d502a54d9121a3"
-- who: "skylenet:T-01a28215-a331-7030-8c02-ed68e8112280, GLM"
-  date: 2026-12-17
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: every claim holds: all facts and checks re-ran clean on the node at the block, the pattern and rating match the rules, and no other card covers the same issue"
-  claims: "9b872a41e364e1b99f07cc4444461ad6157b543d128b6696b3d502a54d9121a3"
 related: []
 ---
 

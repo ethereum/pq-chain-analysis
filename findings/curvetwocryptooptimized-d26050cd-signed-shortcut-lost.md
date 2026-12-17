@@ -252,12 +252,6 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All checks re-run ok at the block. The card names the code honestly: a live Curve twocrypto-optimized pool that is its own LP token, permit asserting ecrecover == _owner with neither ERC-1271 selector in the runtime, approve signature-free, pool empty but reopenable by permissionless add_liquidity. An INFORMATIONAL PQ-19 migration notice is the right rating."
   claims: "00d07bad4d2bb3372c81b1fc8c168cb1f451471d8987048fe48815048b17bf9f"
-- who: "skylenet:T-01a28215-a331-7030-8c02-ed68e8112280, GLM"
-  date: 2026-12-17
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: every claim holds: all facts and checks re-ran clean on the node at the block, the pattern and rating match the rules, and no other card covers the same issue"
-  claims: "00d07bad4d2bb3372c81b1fc8c168cb1f451471d8987048fe48815048b17bf9f"
 related: []
 ---
 

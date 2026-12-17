@@ -290,12 +290,6 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All checks re-run ok at the block and the card's sentences match them: permit is ECDSA-only with the recovered signer required to equal the named holder, approve is signature-free, the deployment is dormant (name, owner, supply, initializer and typehash slots zero) and anyone can still initialize. The reader settles it as an INFORMATIONAL PQ-19 migration notice."
   claims: "d5861c871d707edce25f07f55426a7977255cfd47a9148689f34ebba95804bd0"
-- who: "skylenet:T-01a28215-a331-7030-8c02-ed68e8112280, GLM"
-  date: 2026-12-17
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: every claim holds: all facts and checks re-ran clean on the node at the block, the pattern and rating match the rules, and no other card covers the same issue"
-  claims: "d5861c871d707edce25f07f55426a7977255cfd47a9148689f34ebba95804bd0"
 related: []
 ---
 
