@@ -1,0 +1,44 @@
+[
+ {
+  "id": "proxy-now",
+  "says": "at block 26,438,999 the Radcoin V2 proxy's EIP-1967 implementation slot points to 0xe18b697b..., not this address",
+  "status": "ok",
+  "found": "0x000000000000000000000000e18b697bc22f977d57170cb6c2de0d1855489944"
+ },
+ {
+  "id": "proxy-deploy",
+  "says": "at block 16,557,343, the proxy's deployment block, its implementation slot held this address",
+  "status": "ok",
+  "found": "0x0000000000000000000000006d0b05ef27c5d5a0783e86f6056b531616284d14"
+ },
+ {
+  "id": "proxy-name",
+  "says": "the proxy 0xddc6625f is the Radcoin V2 token",
+  "status": "ok",
+  "found": "Radcoin V2"
+ },
+ {
+  "id": "supply",
+  "says": "this address has no token supply at the pinned block",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "eth-balance",
+  "says": "this address holds no ETH at the pinned block",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "init-reverts",
+  "says": "calling initialize on this address reverts",
+  "status": "ok",
+  "found": "reverted (eth_call: {'data': '0x08c379a00000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000002e49)"
+ },
+ {
+  "id": "only-recovery",
+  "says": "the verified source's recovery path is the ERC20 permit in ERC20Upgradeable",
+  "status": "ok",
+  "found": "contracts/utils/ERC20Upgradeable.sol lines 121-135: function permit( address owner, address spender, uint256 value, uint256 deadline, uint8 v, bytes32 r, bytes32 s ) public"
+ }
+]

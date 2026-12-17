@@ -1,0 +1,92 @@
+[
+ {
+  "id": "proxy-now",
+  "says": "at block 26,438,999 the Radcoin V2 proxy's implementation slot points to 0xe18b697b, not this address",
+  "status": "ok",
+  "found": "0x000000000000000000000000e18b697bc22f977d57170cb6c2de0d1855489944"
+ },
+ {
+  "id": "proxy-deploy",
+  "says": "at block 16,557,343, the block the proxy's code first appears, its implementation slot held this address",
+  "status": "ok",
+  "found": "0x0000000000000000000000006d0b05ef27c5d5a0783e86f6056b531616284d14"
+ },
+ {
+  "id": "proxy-name",
+  "says": "the proxy 0xddc6625f answers the Radcoin V2 token name at the block",
+  "status": "ok",
+  "found": "Radcoin V2"
+ },
+ {
+  "id": "impl-supply",
+  "says": "this address's own totalSupply is 0 at the block: no token holder exists here",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "impl-code",
+  "says": "this address holds 13,408 bytes of RadcoinV2 runtime code at the block",
+  "status": "ok",
+  "found": "contract, 13,408 bytes"
+ },
+ {
+  "id": "impl-nonce",
+  "says": "the transaction count is 1, a created contract's starting nonce",
+  "status": "ok",
+  "found": "1"
+ },
+ {
+  "id": "impl-eth",
+  "says": "this address holds no ETH at the block",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "impl-init-reverts",
+  "says": "initialize(address,address) reverts at the block with Initializable: contract is already initialized",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted: Initializable: contract is already initialized', 'data': '0x08c379a000000000000000000000000000000000000000)"
+ },
+ {
+  "id": "init-outer",
+  "says": "initialize is guarded by the initializer modifier",
+  "status": "ok",
+  "found": "contracts/RadcoinV2.sol lines 181-181: function initialize(address _operator, address _beneficiary) public initializer {"
+ },
+ {
+  "id": "init-inner",
+  "says": "the ERC20 init helper initialize calls is itself an initializer",
+  "status": "ok",
+  "found": "contracts/utils/ERC20Upgradeable.sol lines 53-57: function __ERC20Upgradeable_init( string memory _name, string memory _symbol, uint8 _decimals ) internal initializer {"
+ },
+ {
+  "id": "init-guard",
+  "says": "the guard admits a nested initializer call only when the calling address has no code",
+  "status": "ok",
+  "found": "@openzeppelin/contracts-upgradeable/proxy/utils/Initializable.sol lines 86-86: (isTopLevelCall && _initialized < 1) || (!AddressUpgradeable.isContract(address(this)) && _initialized == 1),"
+ },
+ {
+  "id": "permit-recover",
+  "says": "the code's one signature recovery is permit's ecrecover, named in verified source",
+  "status": "ok",
+  "found": "contracts/utils/ERC20Upgradeable.sol lines 135-135: address recoveredAddress = ecrecover("
+ },
+ {
+  "id": "permit-sel",
+  "says": "the code has the EIP-2612 permit signed shortcut at the block",
+  "status": "ok",
+  "found": "0xd505accf present"
+ },
+ {
+  "id": "approve-sel",
+  "says": "the direct approve exists beside permit in this code",
+  "status": "ok",
+  "found": "0x095ea7b3 present"
+ },
+ {
+  "id": "new-impl-code",
+  "says": "the proxy's current implementation is different code: 13,091 bytes, not this address's 13,408",
+  "status": "ok",
+  "found": "contract, 13,091 bytes"
+ }
+]

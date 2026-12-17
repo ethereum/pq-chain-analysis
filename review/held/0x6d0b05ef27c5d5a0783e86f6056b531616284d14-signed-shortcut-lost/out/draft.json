@@ -1,0 +1,78 @@
+{
+ "verdict": "not-affected",
+ "disproof": {
+  "text": "This address is not used on its own: it is the implementation contract the Radcoin V2 proxy 0xddc6625f used at its deployment in block 16,557,343, and at block 26,438,999 the proxy's implementation slot points to 0xe18b697bc22f977d57170cb6c2de0d1855489944 instead. This address has no token supply at the block (totalSupply is 0), so no holder has a permit to lose here.",
+  "checks": [
+   "proxy-now",
+   "proxy-deploy",
+   "proxy-name",
+   "supply"
+  ]
+ },
+ "checks": [
+  {
+   "id": "proxy-now",
+   "storage": "0xddc6625feca10438857dd8660c021cd1088806fb",
+   "slot": "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc",
+   "is": "0xe18b697bc22f977d57170cb6c2de0d1855489944",
+   "says": "at the block the proxy's implementation slot holds 0xe18b697b..., not this address"
+  },
+  {
+   "id": "proxy-deploy",
+   "storage": "0xddc6625feca10438857dd8660c021cd1088806fb",
+   "slot": "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc",
+   "at": 16557343,
+   "is": "0x6d0b05ef27c5d5a0783e86f6056b531616284d14",
+   "says": "at block 16,557,343 the proxy's implementation slot held this address"
+  },
+  {
+   "id": "proxy-name",
+   "call": "0xddc6625feca10438857dd8660c021cd1088806fb",
+   "fn": "name()(string)",
+   "is": "Radcoin V2",
+   "says": "the proxy 0xddc6625f is the Radcoin V2 token"
+  },
+  {
+   "id": "supply",
+   "call": "0x6d0b05ef27c5d5a0783e86f6056b531616284d14",
+   "fn": "totalSupply()(uint256)",
+   "is": 0,
+   "says": "this address has no token supply at the block"
+  },
+  {
+   "id": "init-reverts",
+   "call": "0x6d0b05ef27c5d5a0783e86f6056b531616284d14",
+   "data": "0x485cc95500000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000002",
+   "from": "0x000000000000000000000000000000000000dead",
+   "reverts_with": "Initializable: contract is already initialized",
+   "says": "calling initialize on this address reverts, so no one can set it up today"
+  },
+  {
+   "id": "init-outer",
+   "source": "0x6d0b05ef27c5d5a0783e86f6056b531616284d14",
+   "file": "contracts/RadcoinV2.sol",
+   "line": 181,
+   "has": "function initialize(address _operator, address _beneficiary) public initializer {",
+   "says": "initialize is guarded by the initializer modifier"
+  },
+  {
+   "id": "init-inner",
+   "source": "0x6d0b05ef27c5d5a0783e86f6056b531616284d14",
+   "file": "contracts/utils/ERC20Upgradeable.sol",
+   "lines": [
+    53,
+    57
+   ],
+   "has": ") internal initializer {",
+   "says": "the ERC20 init helper it calls is guarded by initializer too"
+  },
+  {
+   "id": "init-guard",
+   "source": "0x6d0b05ef27c5d5a0783e86f6056b531616284d14",
+   "file": "@openzeppelin/contracts-upgradeable/proxy/utils/Initializable.sol",
+   "line": 86,
+   "has": "(isTopLevelCall && _initialized < 1) || (!AddressUpgradeable.isContract(address(this)) && _initialized == 1),",
+   "says": "the guard allows a nested initializer call only when the calling address has no code"
+  }
+ ]
+}
