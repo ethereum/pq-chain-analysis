@@ -388,3 +388,9 @@ at	key	who	step	outcome	detail
 2026-12-17T19:15:57Z	signed-shortcut-lost|0x6b20a11a90eb42730bf4eb079cc6889ebc279a6d	reader-153	file	removed	findings/token-v4-6b20a11a-signed-shortcut-lost.md
 2026-12-17T19:15:57Z	signed-shortcut-lost|0x6b7127a638edc7db04bede220c7c49930fdb4160	reader-153	file	kept	findings/curvetwocryptooptimized-6b7127a6-signed-shortcut-lost.md
 2026-12-17T19:15:57Z	signed-shortcut-lost|0x6b9101e119de66808e05e28cf3baa9f3cbd4d3ab	reader-153	file	kept	findings/bitkoicore-6b9101e1-signed-shortcut-lost.md
+2026-12-17T19:27:23Z	signed-shortcut-lost|0x6bc45630ef423f75c3b7280cf819661b2dc3051a	reader-153	take		
+2026-12-17T19:27:23Z	signed-shortcut-lost|0x6bf967288ffef9420b142fb97ccf236584bac41d	reader-153	take		
+2026-12-17T19:37:15Z	signed-shortcut-lost|0x6bf967288ffef9420b142fb97ccf236584bac41d	a-6bf96728	author	finding	confirmed INFORMATIONAL PQ-19 as stakedusdev2-6bf96728-signed-shortcut-lost
+2026-12-17T19:40:26Z	signed-shortcut-lost|0x6bc45630ef423f75c3b7280cf819661b2dc3051a	a-6bc45630	author	not-affected	not-affected
+2026-12-17T19:44:32Z	signed-shortcut-lost|0x6bf967288ffef9420b142fb97ccf236584bac41d	r-6bf96728	refuter	agree	
+2026-12-17T19:45:50Z	signed-shortcut-lost|0x6bf967288ffef9420b142fb97ccf236584bac41d	reader-153	reader	kept	stUSDe at 0x6bf96728 is a StakedUSDeV2 vault inheriting OpenZeppelin 4.9 ERC20Permit: permit recovers the signer with ECDSA/ecrecover (all gas) and requires it to equal the holder, with no ERC-1271 path, beside direct approve that sets the caller's allowance. A holder whose account takes real code loses permit only; approve stays and an EIP-7702 delegation keeps permit. At the block 384.96 stUSDe is outstanding and the vault holds 384.96 USDe. Migration notice PQ-19 INFORMATIONAL, liveness; refuter agreed.

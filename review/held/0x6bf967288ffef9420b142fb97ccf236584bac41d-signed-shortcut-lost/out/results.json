@@ -1,0 +1,152 @@
+[
+ {
+  "id": "erc4626",
+  "says": "the contract inherits ERC20Permit and ERC4626",
+  "status": "ok",
+  "found": "contracts/StakedUSDe.sol lines 20-20: contract StakedUSDe is Context, AccessControl, Ownable, ReentrancyGuard, ERC20Permit, ERC4626, IStakedUSDe {"
+ },
+ {
+  "id": "permit-selector",
+  "says": "the runtime code has the permit function",
+  "status": "ok",
+  "found": "0xd505accf present"
+ },
+ {
+  "id": "permit-recover",
+  "says": "permit recovers the signer with ECDSA, requires it to equal the owner and sets the allowance",
+  "status": "ok",
+  "found": "lib/openzeppelin-contracts/contracts/token/ERC20/extensions/ERC20Permit.sol lines 64-67: address signer = ECDSA.recover(hash, v, r, s); require(signer == owner, \"ERC20Permit: invalid signature\"); _approve(owne"
+ },
+ {
+  "id": "ecdsa-precompile",
+  "says": "ECDSA.tryRecover calls the ecrecover builtin with all remaining gas",
+  "status": "ok",
+  "found": "lib/openzeppelin-contracts/contracts/utils/cryptography/ECDSA.sol lines 139-139: address signer = ecrecover(hash, v, r, s);"
+ },
+ {
+  "id": "ecdsa-zero",
+  "says": "a zero recovery is reported as InvalidSignature",
+  "status": "ok",
+  "found": "lib/openzeppelin-contracts/contracts/utils/cryptography/ECDSA.sol lines 140-142: if (signer == address(0)) { return (address(0), RecoverError.InvalidSignature); }"
+ },
+ {
+  "id": "ecdsa-throw",
+  "says": "recover reverts with ECDSA: invalid signature on a zero recovery",
+  "status": "ok",
+  "found": "lib/openzeppelin-contracts/contracts/utils/cryptography/ECDSA.sol lines 27-27: revert(\"ECDSA: invalid signature\");"
+ },
+ {
+  "id": "no-1271",
+  "says": "the runtime code has no ERC-1271 isValidSignature selector",
+  "status": "ok",
+  "found": "0x1626ba7e absent"
+ },
+ {
+  "id": "no-1271-legacy",
+  "says": "the runtime code has no legacy isValidSignature selector",
+  "status": "ok",
+  "found": "0x20c13b0b absent"
+ },
+ {
+  "id": "approve",
+  "says": "approve sets the caller's allowance with no signature",
+  "status": "ok",
+  "found": "lib/openzeppelin-contracts/contracts/token/ERC20/ERC20.sol lines 136-140: function approve(address spender, uint256 amount) public virtual override returns (bool) { address owner = _msgSender();"
+ },
+ {
+  "id": "approve-eoa",
+  "says": "a direct approve call from an account without code succeeds at the block",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "approve-code",
+  "says": "a direct approve call from an account with code succeeds at the block",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "permit-ok",
+  "says": "a valid signature by an account without code is accepted at the block",
+  "status": "ok",
+  "found": ""
+ },
+ {
+  "id": "permit-wrong",
+  "says": "a signature by another key is refused",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted: ERC20Permit: invalid signature', 'data': '0x08c379a0000000000000000000000000000000000000000000000000000000)"
+ },
+ {
+  "id": "permit-zero",
+  "says": "a zero recovery reverts with ECDSA: invalid signature",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted: ECDSA: invalid signature', 'data': '0x08c379a0000000000000000000000000000000000000000000000000000000000000)"
+ },
+ {
+  "id": "symbol",
+  "says": "the token's symbol is stUSDe",
+  "status": "ok",
+  "found": "stUSDe"
+ },
+ {
+  "id": "name",
+  "says": "the token's name is Staked USDe",
+  "status": "ok",
+  "found": "Staked USDe"
+ },
+ {
+  "id": "asset",
+  "says": "the vault's asset is the token at 0x8191dc3053fe4564c17694cb203663d3c07b8960",
+  "status": "ok",
+  "found": "0x8191dc3053fe4564c17694cb203663d3c07b8960"
+ },
+ {
+  "id": "supply",
+  "says": "384.96 stUSDe exist at the block",
+  "status": "ok",
+  "found": "384962243560000000000"
+ },
+ {
+  "id": "asset-bal",
+  "says": "the vault holds 384.96 of its USDe asset at the block",
+  "status": "ok",
+  "found": "384962243560000000000"
+ },
+ {
+  "id": "owner",
+  "says": "the owner is 0x3aa3fd1b762cac519d405297ce630bed30430b00",
+  "status": "ok",
+  "found": "0x3aa3fd1b762cac519d405297ce630bed30430b00"
+ },
+ {
+  "id": "owner-code",
+  "says": "the owner is an account without code at the block",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "no-pause",
+  "says": "the runtime code has no pause function",
+  "status": "ok",
+  "found": "0x8456cb59 absent"
+ },
+ {
+  "id": "no-proxy",
+  "says": "the EIP-1967 implementation slot is empty, so the address is not a proxy",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "no-upgrade",
+  "says": "the runtime code has no upgrade function",
+  "status": "ok",
+  "found": "0x3659cfe6 absent"
+ },
+ {
+  "id": "no-upgrade-call",
+  "says": "the runtime code has no upgradeToAndCall function",
+  "status": "ok",
+  "found": "0x4f1ef286 absent"
+ }
+]
