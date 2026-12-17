@@ -2,7 +2,7 @@
 id: dystovesting-a5b2a4da-vesting-signer
 format: 2
 title: DystoVesting registers any vesting amount one ECDSA signer key approves
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: A forged signer registers any vested amount and claims the pool; the owner can reclaim the tokens, then redeploy.
 category: quantum-exposure
@@ -30,7 +30,7 @@ activity:
   txs_90d:
   last:
 impact: funds-loss
-action: Reclaim the tokens and redeploy with a post-quantum check of the signer.
+action: Redeploy with a post-quantum check of the signer before depositing again.
 evidence_level: source
 checks:
 - id: recover
@@ -114,14 +114,20 @@ sources:
   date: 2026-12-17
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a28275-d602-7285-b849-d9216feca6ba, GLM"
+  date: 2026-12-17
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the registration path and signer match the verified source, the pool check reads 0 DYSTO, and every check re-ran ok at the block"
+  claims: "f9ec3d80f2eb4a5cd85a33625f23208fc0c03a9360ad0cdc5dc358ebb8b04af9"
 related:
 - dystovesting-a5b2a4da-rotate-signer-before-migrating
 ---
 
 ## What happens
 
-A beneficiary registers its own schedule, vested amount included, with a signature from one stored signer key checked by ECDSA. A quantum attacker with that key registers itself for any amount and claims the pool (0 DYSTO).
+A beneficiary registers its own schedule, vested amount included, with a signature from one stored signer key checked by ECDSA. A quantum attacker with that key registers itself for any amount and claims whatever is deposited (the contract holds no DYSTO).
 
 ## Evidence
 
@@ -150,3 +156,4 @@ initializeBeneficiary hashes (msg.sender, initialRelease, vestedAmount, start, e
 
 - 2026-12-17: scaffolded by tools/new_finding.py at block 26641000.
 - 2026-12-17: judgment written for discover task #3233 by casparschwa's agent.
+- 2026-12-17: confirmed (task #3245).

@@ -2,7 +2,7 @@
 id: vesting-d6443008-vesting-signer
 format: 2
 title: Vesting adds vesters of any amount on an item signer's ECDSA key
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: A forged item signer adds any vested amount and withdraws the pool; the admin can upgrade or a manager can drain first.
 category: quantum-exposure
@@ -24,7 +24,7 @@ contract:
   admin: "0xe1a287f1752968a7940d9e546193c7ac0d2bd72f"
 value:
   usd: 0
-  whose:
+  whose: users
   basis: held
 activity:
   txs_90d:
@@ -75,6 +75,44 @@ checks:
   is: ["0xe7ae6d0c56cacaf007b7e4d312f9af686a9e9a04", "Vabble", 20702872916666700000000000, 1640962780, 1, 1, 1625257800, "0x5feab9462510218ca71221d08502f9ad5ebd86e3"]
   says: "the Vabble item, same signer"
   for: [what, notes]
+- id: item-dw
+  call: "0xd64430085ca6b1563fb10c67c120d14a643df876"
+  fn: items(string)(address,string,uint256,uint256,uint256,uint256,uint256,address)
+  args: ["Direwolf Fundraiser"]
+  is: ["0xbdea5bb640dbfc4593809deec5cdb8f99b704cd2", "Direwolf Fundraiser", 4944410933374270, 1627128000, 0, 0, 1627128000, "0x5feab9462510218ca71221d08502f9ad5ebd86e3"]
+  says: "the Direwolf Fundraiser item, same signer"
+  for: [what, notes]
+- id: item-skrtb
+  call: "0xd64430085ca6b1563fb10c67c120d14a643df876"
+  fn: items(string)(address,string,uint256,uint256,uint256,uint256,uint256,address)
+  args: ["Sekuritance Bonus"]
+  is: ["0x887168120cb89fb06f3e74dc4af20d67df0977f6", "Sekuritance Bonus", 6752448334992000000000000, 1636804800, 2592000, 86400, 1636804800, "0x5feab9462510218ca71221d08502f9ad5ebd86e3"]
+  says: "the Sekuritance Bonus item, same signer: one key reaches all four items"
+  for: [what, notes]
+- id: funding-vab
+  logs: "0xe7ae6d0c56cacaf007b7e4d312f9af686a9e9a04"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  from: 12948891
+  to: 12948891
+  has: "873a6292c7e0a498e7c8157fe57efea185d4bd31"
+  says: "one account pushed the pool's whole VAB funding, 20,702,872.9166667, in"
+  for: [whose, notes]
+- id: funding-skrt
+  logs: "0x887168120cb89fb06f3e74dc4af20d67df0977f6"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  from: 12820568
+  to: 12820568
+  has: "873a6292c7e0a498e7c8157fe57efea185d4bd31"
+  says: "the same account pushed 9,999,999.99999995 SKRT in, 94 blocks after deployment"
+  for: [whose, notes]
+- id: vesters
+  logs: "0xd64430085ca6b1563fb10c67c120d14a643df876"
+  topic: "0x4e14ca5f164f065485dbd7c595ad0f9578002326c7604f182f35501a0b79de37"
+  from: 20193680
+  to: 20193680
+  count: 1
+  says: "a vester joined an item (VesterCreated)"
+  for: [whose, notes]
 - id: not-canceled
   call: "0xd64430085ca6b1563fb10c67c120d14a643df876"
   fn: canceled(string)(bool)
@@ -114,7 +152,13 @@ sources:
   date: 2026-12-17
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a28275-d602-7285-b849-d9216feca6ba, GLM"
+  date: 2026-12-17
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: addVesterCryptography recovers the item's signer with ECDSA, all four items share it, and the funding and vester checks re-ran ok"
+  claims: "e1f68f0c85bf6a23046b5ae3aac29dd8a94ce99ec35568e7856ae8b043e8b382"
 related:
 - vesting-d6443008-signer-upgrade-only
 ---
@@ -144,8 +188,10 @@ addVesterCryptography (lines 174-209) sha256-hashes (name, percentages, amount, 
 - value at block 26,641,000: 0.00 ETH + 0 priced tokens = $0
 - Block 26,641,000: getNamesLength() 4; signer 0x5feab9462510218ca71221d08502f9ad5ebd86e3; ProxyAdmin owner 0xce2a22b4b52fc18e4343cc075e9fd8e6c438286f (no code).
 - Ruled out: an ERC-1271 or other scheme; ECDSA only.
+- whose: one account (0x873a6292c7e0a498e7c8157fe57efea185d4bd31) pushed the pools in — 9,999,999.99999995 SKRT 94 blocks after deployment, 6,752,448.334992 SKRT with the Bonus item a month later, and 20,702,872.9166667 VAB (scans of both tokens' transfers into the contract over its whole life found only those three deposits) — and the tokens leave only through vesters' withdrawals, a manager's withdrawTokens, or a bonus payout. A scan of VesterCreated over its whole life found 566 vesters registered (the last at block 20,193,680).
 
 ### History
 
 - 2026-12-17: scaffolded by tools/new_finding.py at block 26641000.
 - 2026-12-17: judgment written for discover task #3233 by casparschwa's agent.
+- 2026-12-17: confirmed; whose read from the funding and vester scans (task #3245).

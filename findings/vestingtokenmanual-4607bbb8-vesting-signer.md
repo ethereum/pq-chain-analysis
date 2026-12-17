@@ -2,9 +2,9 @@
 id: vestingtokenmanual-4607bbb8-vesting-signer
 format: 2
 title: VestingTokenManual pays any claim an admin ECDSA key signs
-status: candidate
+status: confirmed
 severity: MEDIUM
-justification: One admin ECDSA key signs claims of any amount; the owner can only swap admin keys, so the fix is a new deployment.
+justification: Admin ECDSA keys sign claims of any amount; the owner can only swap admin keys, so the fix is a new deployment.
 category: quantum-exposure
 pattern: PQ-4
 study:
@@ -24,7 +24,7 @@ contract:
   admin: "0xe758189744a11e417907cdc2620c8791d605f173"
 value:
   usd: 0
-  whose:
+  whose: users
   basis: held
 activity:
   txs_90d:
@@ -98,12 +98,26 @@ checks:
   is: "ML"
   says: "the token symbol"
   for: [notes]
+- id: funding
+  logs: "0x059956483753947536204e89bfad909e1a434cc6"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  from: 16894887
+  to: 16894887
+  has: "cc0875b874658a994aca25c1491c40e113d25e7a"
+  says: "one account pushed the pool's 17,636.5 ML in across four deposits after deployment"
+  for: [whose, notes]
 sources:
 - who: "casparschwa:T-01a26d95-246f-7196-9e3e-daa632da0b73, Claude (Anthropic)"
   date: 2026-12-17
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a28275-d602-7285-b849-d9216feca6ba, GLM"
+  date: 2026-12-17
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: claim recovers with ecrecover and requires isAdmin, the owner is an admin at the block, and the funding and pool checks re-ran ok"
+  claims: "a9339045b7e94656892c2ad605d815109c92926e941e552213f3470405ad902a"
 related:
 - vestingtokenmanual-4607bbb8-rotate-signer-before-migrating
 ---
@@ -134,8 +148,10 @@ claim(user, amount, signature, id) (lines 31-51) has no caller check. It hashes 
 - Block 26,641,000: token() is 0x059956483753947536204e89bfad909e1a434cc6, holding 6,317.403689 ML here (not a priced token, so value.usd reads 0).
 - Ruled out: an ERC-1271 or other scheme on the claim path; ecrecover only. No owner withdrawal exists, so the owner can stop new claims only by removing every admin.
 - Not read: the full admin list (a mapping; only the owner was read).
+- whose: one account (0xcc0875b874658a994aca25c1491c40e113d25e7a) pushed the pool's 17,636.505464 ML in across four deposits right after deployment (a scan of the token's transfers into the contract over its whole life found only those), and the tokens leave only through claims that name their user and amount.
 
 ### History
 
 - 2026-12-17: scaffolded by tools/new_finding.py at block 26641000.
 - 2026-12-17: judgment written for discover task #3233 by casparschwa's agent.
+- 2026-12-17: confirmed; whose read from the funding scan (task #3245).

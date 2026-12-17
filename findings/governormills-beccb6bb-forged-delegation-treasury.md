@@ -450,7 +450,7 @@ reviews:
   by: ai-assisted
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: castVoteBySig and INV delegateBySig use ecrecover only; one delegate key holds over twice quorum; timelock admin is the governor, DOLA operator and INV owner; guardian veto and 48h delay not counted (deployer is the top delegate, rwg Safe has six keys without code); MEDIUM as #2776's governor cards; escrow $19,409 operator."
-  claims: "18890040a67c9655b9b7ec37e8bc616183eeffa2f2db67c3f3bcdae276137453"
+  claims: "9f9b8c3b63f11b92426bec72ca1e36759d77e705946e15110f51380892dd66db"
 related:
 - governormills-beccb6bb-signed-shortcut-lost
 ---
@@ -470,20 +470,20 @@ The governor counts a ballot the voter sends or one signed with ECDSA, and the I
 
 The governor, Inverse Governor Mills (govname), is not a proxy. castVoteBySig (381-388) recovers the signatory with ecrecover and counts it; castVote (378) does the same from the caller. A voter's weight is INV plus xINV votes times the xINV rate at propose (votesum, 181-191); INV's delegateBySig (283-291) moves a holder's votes with ecrecover to the named delegatee, and xINV votes follow it (xinvsync).
 
-A proposal passes when its votes for reach 24,000 (qvotes) and exceed those against (passrule, 364); proposing needs over 7,270 votes (pthresh). One delegate, a key with no code that has sent transactions (top-code, top-nonce), held 300.83 INV and 6,412.87 xINV (top-inv, top-xinv), about 50,509 votes at the 7.829 rate (xrate): over quorum and threshold, so forging it passes a proposal fewer votes oppose. A Safe of two owners holds 13,663.12 xINV (safe-xinv, safe-threshold). Delegates named from INV's and xINV's DelegateVotesChanged history.
+A proposal passes when its votes for reach 24,000 (qvotes) and exceed those against (passrule, 364); proposing needs over 7,270 votes (pthresh). One delegate, a key with no code that has sent transactions (top-code, top-nonce), held 300.83 INV and 6,412.87 xINV (top-inv, top-xinv), about 50,509 votes at the 7.829 rate (xrate): over quorum and threshold, so forging it passes a proposal fewer votes oppose. A Safe of two owners holds 13,663.12 xINV (safe-xinv, safe-threshold). Delegates from INV's and xINV's DelegateVotesChanged history.
 
 queue (270) and execute (278) run a passed proposal through the timelock (admin: the governor, tladmin) after 48 hours (tldelay), calling the target with its value (tlexec). The timelock is DOLA's operator (mints DOLA: dola-op, dola-mint) and INV's owner (mints INV: inv-owner, inv-mint).
 
-Guards: the 48-hour delay (tldelay) only delays it; only the guardian can cancel (govcancel, guardian), its allowCancel the deployer's and its executeCancel the rwg Safe's (gcancel). The deployer is the top delegate (gdeployer); rwg needs three of six keys without code (grwg, grwg-threshold, grwg-owners): neither stops a forged proposal.
+Guards: the 48-hour delay (tldelay) only delays a passed proposal; only the guardian can cancel (govcancel, guardian), its allowCancel the deployer's and its executeCancel the rwg Safe's (gcancel). The deployer is the top delegate (gdeployer); rwg needs three of six keys without code (grwg, grwg-threshold, grwg-owners): neither stops a forged proposal.
 
 The escrow is the timelock's ETH and priced tokens (19,409 dollars): 0.0909 ETH and 1 WETH at 1,393.91 (tl-eth, tl-weth, ethprice), 0.4 WBTC at 44,699.58 (tl-wbtc, wbtcbtc, btcprice), 1.03 DAI and 0.647 USDS (tl-dai, tl-usds); 37,277.65 DOLA and 5,586.33 INV (tl-dola, tl-inv) unpriced.
 
 ### Checks
 
-- Header facts: this address holds 0.00 ETH at the block.
+- Header facts: this address holds 0 ETH at the block.
 - Ruled out: an ERC-1271 step: castVoteBySig has no isValidSignature call (381-388).
-- Guards not counted: the delay (tldelay) only delays a proposal; the guardian cancels only what its deployer allowed, on a call from rwg (gcancel, govcancel, guardian). Deployer is the delegate above (gdeployer); rwg is a Safe of three of six keys without code (grwg, grwg-threshold, grwg-owners, grwg-owner-1-code..6-code): forging those lifts the veto.
-- Rating, quantum-exposure rubric: (1) a forged delegate key passes any proposal, moving the timelock's funds and minting DOLA; (2) the governor has no proxy and its guardian cannot change it; only the timelock, through a proposal, names a new admin (tlsetadmin), so the fix is a new governor by vote; (3) a governance vote and a new deployment: MEDIUM, as #2776's governor cards (ENS Governor, Uniswap GovernorBravoDelegator, MEDIUM).
+- Guards not counted: the delay (tldelay) only delays a proposal; the guardian cancels only what its deployer allowed, on a call from rwg (gcancel, govcancel, guardian). Deployer is the delegate above (gdeployer); rwg is a Safe of three of six keys without code (grwg, grwg-threshold, grwg-owners, grwg-owner-1-code..6-code): forging them lifts the veto.
+- Rating, quantum-exposure rubric: (1) a forged delegate key passes any proposal, moving the timelock's funds and minting DOLA; (2) the governor has no proxy and its guardian cannot change it; only the timelock, through a proposal, names a new admin (tlsetadmin), so the fix is a new governor by vote; (3) a governance vote and a new deployment: MEDIUM, as #2776's governor cards (ENS Governor, Uniswap GovernorBravoDelegator).
 
 ### History
 
