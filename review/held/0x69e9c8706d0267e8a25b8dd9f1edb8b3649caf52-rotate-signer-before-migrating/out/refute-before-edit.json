@@ -1,0 +1,174 @@
+{
+ "cold_read": {
+  "what_is_wrong": "A signed-transfer entry (selector 0x38dbaf31) accepts an ECDSA signature by the token owner; once that owner is an account with real code, ecrecover under EIP-8151 returns nothing and the signed path stops",
+  "how_bad": "notice only: the owner's direct transferFrom still works",
+  "whose_money": "holder of the NFT; the contract holds no value",
+  "what_can_the_team_do": "card leaves it empty; holder can transfer directly or keep an EOA"
+ },
+ "parts": [
+  {
+   "part": "what-1",
+   "holds": true,
+   "why": "own/plain/other checks: signature by the owner key passes, other key reverts 'invalid signature'; owner slot tied by slot check",
+   "checks": []
+  },
+  {
+   "part": "what-2",
+   "holds": false,
+   "why": "the stub sits at 0x57b0, not at the address the signature recovers to (0xb47a...), so the rejection is just an address mismatch, with owner address, its code and the match all changed; with the code stub at the recovering address itself the same signature is ACCEPTED today (check samekey-code)",
+   "checks": [
+    "samekey-code"
+   ]
+  },
+  {
+   "part": "justification",
+   "holds": false,
+   "why": "rests on stub, which is confounded",
+   "checks": [
+    "samekey-code"
+   ]
+  },
+  {
+   "part": "what-3",
+   "holds": true,
+   "why": "direct and stranger checks",
+   "checks": []
+  },
+  {
+   "part": "evidence-1",
+   "holds": true,
+   "why": "consistent with bytecode: selector and owner slot checks; INFORMATIONAL notice for a signer-only path with a direct alternative; PQ-19 as card says",
+   "checks": [
+    "owner-slot"
+   ]
+  },
+  {
+   "part": "title",
+   "holds": true,
+   "why": "consistent with bytecode: selector and owner slot checks; INFORMATIONAL notice for a signer-only path with a direct alternative; PQ-19 as card says",
+   "checks": []
+  },
+  {
+   "part": "severity",
+   "holds": true,
+   "why": "consistent with bytecode: selector and owner slot checks; INFORMATIONAL notice for a signer-only path with a direct alternative; PQ-19 as card says",
+   "checks": []
+  },
+  {
+   "part": "pattern",
+   "holds": true,
+   "why": "consistent with bytecode: selector and owner slot checks; INFORMATIONAL notice for a signer-only path with a direct alternative; PQ-19 as card says",
+   "checks": []
+  }
+ ],
+ "attempts": {
+  "erc1271": {
+   "result": "tried-holds",
+   "note": "no 0x1626ba7e in the code (no1271 check), so no code-owner fallback",
+   "checks": [
+    "no-1271"
+   ]
+  },
+  "direct-path": {
+   "result": "tried-holds",
+   "note": "owner's direct transferFrom returns (direct check)",
+   "checks": [
+    "direct-ok"
+   ]
+  },
+  "unused-implementation": {
+   "result": "does-not-apply",
+   "note": "not a proxy, holds its own ERC-721 state"
+  },
+  "key-state": {
+   "result": "tried-holds",
+   "note": "slot check ties the token-1 owner slot to ownerOf",
+   "checks": [
+    "owner-slot"
+   ]
+  },
+  "setter": {
+   "result": "does-not-apply",
+   "note": "card names no setter; action empty"
+  },
+  "path-closed": {
+   "result": "does-not-apply",
+   "note": "signed path runs (author's own check passes with the owner set)"
+  },
+  "rechecked-later": {
+   "result": "does-not-apply",
+   "note": "no one holds the signature; it is checked at call time"
+  },
+  "taken-back": {
+   "result": "does-not-apply",
+   "note": "notice, not PQ-15"
+  },
+  "wrong-code": {
+   "result": "does-not-apply",
+   "note": "checks read this address's own bytecode"
+  },
+  "value-whose": {
+   "result": "does-not-apply",
+   "note": "holds $0 (dossier facts eth 0, no tokens)"
+  },
+  "children": {
+   "result": "does-not-apply",
+   "note": "no delegatecalls in scan.codes (delegatecalls 0)"
+  },
+  "gas": {
+   "result": "does-not-apply",
+   "note": "not a gas finding"
+  },
+  "breaks-by-itself": {
+   "result": "does-not-apply",
+   "note": "signature paths pass today with the real owner key (own check)"
+  }
+ },
+ "verdict": "disagree",
+ "objections": [
+  "what-2/justification: the stub pair is not a one-variable differential: the stub is at a different address than the recovered key, so rejection is an address mismatch; with code at the recovering address the call passes today. Reword to what the checks show (no ERC-1271 path in the code, owner must equal the recovered address) or back the EIP-8151 effect with a replay-style check",
+  "pattern: lane says PQ-17, card says PQ-19; confirm which"
+ ],
+ "checks": [
+  {
+   "id": "samekey-code",
+   "call": "0x69e9c8706d0267e8a25b8dd9f1edb8b3649caf52",
+   "data": "0x38dbaf3100000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000008000000000000000000000000000000000000000000000000000000000000000a0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000417bb155e6156cc09e510631182a715992d08a57bce40da11febbcadaac344a7dc06a3daed9c224038f4b940f5a9901ffead222b4b49cb1a88085acc066b4b6d5a1b00000000000000000000000000000000000000000000000000000000000000",
+   "override": {
+    "0x69e9c8706d0267e8a25b8dd9f1edb8b3649caf52": {
+     "stateDiff": {
+      "0xa15bc60c955c405d20d9149c709e2460f1c2d9a497496a7f46004d1772c3054c": "0x000000000000000000000000b47aeece96be19566b888bc2b6a4ee4dd2084fe6",
+      "0xe28e0512f39fdd4b2bea4f3df46d9292a823167492ae96556b1ac8911a30cb74": "0x0000000000000000000000000000000000000000000000000000000000000001"
+     }
+    },
+    "0xb47aeece96be19566b888bc2b6a4ee4dd2084fe6": {
+     "code": "0x7f1626ba7e0000000000000000000000000000000000000000000000000000000060005260206000f3"
+    }
+   },
+   "is": "0x",
+   "says": "with the throwaway key as owner AND real code at that same address, the same signature is accepted today"
+  },
+  {
+   "id": "no-1271",
+   "bytecode": "0x69e9c8706d0267e8a25b8dd9f1edb8b3649caf52",
+   "has": "1626ba7e",
+   "absent": true,
+   "says": "ERC-1271 selector absent"
+  },
+  {
+   "id": "direct-ok",
+   "call": "0x69e9c8706d0267e8a25b8dd9f1edb8b3649caf52",
+   "data": "0x23b872dd000000000000000000000000bbf7a01141f3c1eb53380219b19e89094f487cdc00000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000001",
+   "from": "0xbBF7a01141F3c1EB53380219B19e89094f487cDC",
+   "is": "0x",
+   "says": "owner's direct transferFrom returns"
+  },
+  {
+   "id": "owner-slot",
+   "storage": "0x69e9c8706d0267e8a25b8dd9f1edb8b3649caf52",
+   "slot": "0xa15bc60c955c405d20d9149c709e2460f1c2d9a497496a7f46004d1772c3054c",
+   "is": "0x000000000000000000000000bbf7a01141f3c1eb53380219b19e89094f487cdc",
+   "says": "token-1 owner slot holds the owner"
+  }
+ ]
+}

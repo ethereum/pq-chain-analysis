@@ -1,0 +1,56 @@
+[
+ {
+  "id": "sel",
+  "says": "the code has an entry with this selector (0x38dbaf31)",
+  "status": "ok",
+  "found": "0x38dbaf31 present"
+ },
+ {
+  "id": "owner",
+  "says": "token 1 has this owner",
+  "status": "ok",
+  "found": "0xbbf7a01141f3c1eb53380219b19e89094f487cdc"
+ },
+ {
+  "id": "slot",
+  "says": "the owner of token 1 sits in this slot",
+  "status": "ok",
+  "found": "0x000000000000000000000000bbf7a01141f3c1eb53380219b19e89094f487cdc"
+ },
+ {
+  "id": "no1271",
+  "says": "the final ERC-1271 selector is not in the code",
+  "status": "ok",
+  "found": "absent in 9,858 bytes"
+ },
+ {
+  "id": "plain",
+  "says": "a signature by a throwaway key is rejected while the owner is the real owner",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted: invalid signature', 'data': '0x08c379a00000000000000000000000000000000000000000000000000000000000000020000)"
+ },
+ {
+  "id": "own",
+  "says": "the same call returns once the owner of token 1 is the throwaway key (its balance set to 1)",
+  "status": "ok",
+  "found": "0x"
+ },
+ {
+  "id": "other",
+  "says": "with that owner, a signature by another key is rejected",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted: invalid signature', 'data': '0x08c379a00000000000000000000000000000000000000000000000000000000000000020000)"
+ },
+ {
+  "id": "direct",
+  "says": "the owner's direct transferFrom call returns",
+  "status": "ok",
+  "found": "0x"
+ },
+ {
+  "id": "stranger",
+  "says": "another caller's direct call is refused",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted: ERC721: caller is not token owner nor approved', 'data': '0x08c379a000000000000000000000000000000000000000)"
+ }
+]

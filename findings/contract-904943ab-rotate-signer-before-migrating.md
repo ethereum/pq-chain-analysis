@@ -1,0 +1,222 @@
+---
+id: contract-904943ab-rotate-signer-before-migrating
+format: 2
+title: Signed calls check the signature against a stored signer account
+status: candidate
+severity: INFORMATIONAL
+justification: Signatures are checked against a stored account that has no code today.
+category: migration-notice
+pattern: PQ-17
+study: eip-8151-impact
+as_of: 2026-11-18
+block: 26438999
+contract:
+  address: '0x904943ab35d4180ae281a8769200df410d037e95'
+  code: bytecode
+  code_url: https://etherscan.io/address/0x904943ab35d4180ae281a8769200df410d037e95#code
+  proxy_of: '0x4ab880d9651f049b8bc4e34a5b77a37e5b28e7fb'
+  copies: 1
+  upgradeable: 'yes'
+  admin: '0xded0a7611f326256df21e1f73a2dee4ac3733d8d'
+value:
+  usd: 0
+  basis: held
+activity: {}
+impact: liveness
+evidence_level: bytecode
+checks:
+- id: impl
+  storage: '0x904943ab35d4180ae281a8769200df410d037e95'
+  slot: '0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc'
+  is: '0x0000000000000000000000004ab880d9651f049b8bc4e34a5b77a37e5b28e7fb'
+  says: the proxy's implementation slot holds the address whose code the calls below run
+  for:
+  - notes
+- id: slot
+  storage: '0x904943ab35d4180ae281a8769200df410d037e95'
+  slot: '0x0000000000000000000000000000000000000000000000000000000000000101'
+  is: '0x00000000000000000000020139096b6ea5cf801cb7c34b810bac83340201ef8d'
+  says: the proxy's storage slot 0x101 holds the stored account in its low 20 bytes
+  for:
+  - notes
+- id: signer-code
+  code: '0x39096b6ea5cf801cb7c34b810bac83340201ef8d'
+  is: empty
+  says: the stored account has no code
+  for:
+  - evidence-2
+  - justification
+  - what
+- id: signer-nonce
+  nonce: '0x39096b6ea5cf801cb7c34b810bac83340201ef8d'
+  is: 0
+  says: the stored account has sent no transaction
+  for:
+  - evidence-2
+  - what
+- id: own1
+  call: '0x904943ab35d4180ae281a8769200df410d037e95'
+  data: '0x1feae0ca000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000000a00000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000568656c6c6f0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000041f1436cc314e9cd8d0d69d97ac1dc5fff739bc41b22b1d834c1bcc83bead0ebbe1e6f519ed59d6099a7f4eff722bdc9beebea1c80f8b91953a404d67fbfc1b1851c00000000000000000000000000000000000000000000000000000000000000'
+  override:
+    '0x904943ab35d4180ae281a8769200df410d037e95':
+      stateDiff:
+        '0x0000000000000000000000000000000000000000000000000000000000000101': '0x000000000000000000000201e9ed1659ae0b8422c56ab5d3342d20976f98ee76'
+  reverts_with: price is insufficient
+  says: 'first signed call, test key stored as the account and signed by it: reverts with a later message, not the
+    signature one'
+  for:
+  - evidence-1
+  - justification
+  - what
+- id: oth1
+  call: '0x904943ab35d4180ae281a8769200df410d037e95'
+  data: '0x1feae0ca000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000000a00000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000568656c6c6f0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000041010101010101010101010101010101010101010101010101010101010101010102020202020202020202020202020202020202020202020202020202020202021b00000000000000000000000000000000000000000000000000000000000000'
+  override:
+    '0x904943ab35d4180ae281a8769200df410d037e95':
+      stateDiff:
+        '0x0000000000000000000000000000000000000000000000000000000000000101': '0x000000000000000000000201e9ed1659ae0b8422c56ab5d3342d20976f98ee76'
+  reverts_with: invalid signature
+  says: 'same call with another signature and the same stored test key: reverts with the signature message'
+  for:
+  - evidence-1
+  - justification
+  - what
+- id: none1
+  call: '0x904943ab35d4180ae281a8769200df410d037e95'
+  data: '0x1feae0ca000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000000a00000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000568656c6c6f0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000041f1436cc314e9cd8d0d69d97ac1dc5fff739bc41b22b1d834c1bcc83bead0ebbe1e6f519ed59d6099a7f4eff722bdc9beebea1c80f8b91953a404d67fbfc1b1851c00000000000000000000000000000000000000000000000000000000000000'
+  reverts_with: invalid signature
+  says: 'same call with the test key''s signature and no stored-account override: reverts with the signature message'
+  for:
+  - what
+- id: own2
+  call: '0x904943ab35d4180ae281a8769200df410d037e95'
+  data: '0x84ca059f00000000000000000000000000000000000000000000000000000000000000a000000000000000000000000000000000000000000000000000000000000000e0000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000568656c6c6f00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000419ff1f1121cc2cd07fe53c11baa5f35b03d82f57ff40be12ec191b4e00e51b0e928972e5c21b6f7f7aeb007833749b250f935a5d881c41ef0b8f84fea99034d461c00000000000000000000000000000000000000000000000000000000000000'
+  override:
+    '0x904943ab35d4180ae281a8769200df410d037e95':
+      stateDiff:
+        '0x0000000000000000000000000000000000000000000000000000000000000101': '0x000000000000000000000201e9ed1659ae0b8422c56ab5d3342d20976f98ee76'
+  reverts_with: nonce is expired
+  says: 'second signed call, test key stored as the account and signed by it: reverts with a later message, not
+    the signature one'
+  for:
+  - evidence-1
+  - what
+- id: oth2
+  call: '0x904943ab35d4180ae281a8769200df410d037e95'
+  data: '0x84ca059f00000000000000000000000000000000000000000000000000000000000000a000000000000000000000000000000000000000000000000000000000000000e0000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000568656c6c6f0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000041010101010101010101010101010101010101010101010101010101010101010102020202020202020202020202020202020202020202020202020202020202021b00000000000000000000000000000000000000000000000000000000000000'
+  override:
+    '0x904943ab35d4180ae281a8769200df410d037e95':
+      stateDiff:
+        '0x0000000000000000000000000000000000000000000000000000000000000101': '0x000000000000000000000201e9ed1659ae0b8422c56ab5d3342d20976f98ee76'
+  reverts_with: invalid signature
+  says: 'same call with another signature and the same stored test key: reverts with the signature message'
+  for:
+  - evidence-1
+  - what
+- id: none2
+  call: '0x904943ab35d4180ae281a8769200df410d037e95'
+  data: '0x84ca059f00000000000000000000000000000000000000000000000000000000000000a000000000000000000000000000000000000000000000000000000000000000e0000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000568656c6c6f00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000419ff1f1121cc2cd07fe53c11baa5f35b03d82f57ff40be12ec191b4e00e51b0e928972e5c21b6f7f7aeb007833749b250f935a5d881c41ef0b8f84fea99034d461c00000000000000000000000000000000000000000000000000000000000000'
+  reverts_with: invalid signature
+  says: 'same call with the test key''s signature and no stored-account override: reverts with the signature message'
+  for:
+  - what
+- id: owner
+  call: '0x904943ab35d4180ae281a8769200df410d037e95'
+  fn: owner()(address)
+  is: '0x3aCA7b40Ad58d13Fb5F5d6420aAE0595012E7833'
+  says: the owner getter returns this account
+  for:
+  - what
+- id: set-owner
+  call: '0x904943ab35d4180ae281a8769200df410d037e95'
+  data: '0x6c19e783000000000000000000000000e9ed1659ae0b8422c56ab5d3342d20976f98ee76'
+  from: '0x3aCA7b40Ad58d13Fb5F5d6420aAE0595012E7833'
+  is: 0x
+  says: the call with selector 0x6c19e783 from the owner does not revert
+  for:
+  - what
+- id: set-other
+  call: '0x904943ab35d4180ae281a8769200df410d037e95'
+  data: '0x6c19e783000000000000000000000000e9ed1659ae0b8422c56ab5d3342d20976f98ee76'
+  from: '0x00000000000000000000000000000000000000aa'
+  reverts_with: 'Ownable: caller is not the owner'
+  says: the same call from another account reverts as not the owner
+  for:
+  - what
+- id: owner-code
+  code: '0x3aca7b40ad58d13fb5f5d6420aae0595012e7833'
+  is: empty
+  says: the owner account has no code
+  for:
+  - notes
+- id: owner-nonce
+  nonce: '0x3aca7b40ad58d13fb5f5d6420aae0595012e7833'
+  min: 1
+  says: the owner account has sent transactions
+  for:
+  - notes
+- id: no-1271
+  bytecode: '0x4ab880d9651f049b8bc4e34a5b77a37e5b28e7fb'
+  has: 1626ba7e
+  absent: true
+  says: selector 0x1626ba7e does not appear in the implementation's code
+  for:
+  - notes
+sources:
+- study: eip-8151-impact
+  who: Claude (families read, judged from bytecode or placed by measured rules)
+  date: 2026-11-19
+  by: ai-assisted
+  verdict: reported
+reviews:
+- who: r-0x904943ab, the row's refuter
+  date: 2026-12-17
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection
+- who: reader-92, the reader who settled the row
+  date: 2026-12-17
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 're-rated: PQ-17 INFORMATIONAL: Signatures are checked against a stored account that has no code today.
+    (candidate); the refuter was agree, with no objections.'
+- who: "reader-92"
+  date: 2026-12-17
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Slot 0x101 read, override pairs (own1/oth1, own2/oth2, none1/none2), signer code/nonce 0 and set-owner/set-other checks back every sentence"
+  claims: "45815776ebb590d2e0fc401d25af64a1382d2df5e6115f9d5b99adea8634fc48"
+related: []
+---
+
+## What happens
+
+Two calls take a signature. In a simulation with a test key stored as the signer, its signature passes the check and another signature fails. The stored signer has no code and has sent no transaction. Selector 0x6c19e783 reverts for a stranger as not the owner, and not for the owner.
+
+## Evidence
+
+- [Simulated calls](https://etherscan.io/address/0x904943ab35d4180ae281a8769200df410d037e95#code): a stored test key's signature gets past the check; another signature reverts with "invalid signature".
+- [The stored signer account](https://etherscan.io/address/0x39096b6ea5cf801cb7c34b810bac83340201ef8d) has no code and nonce 0.
+
+## Reviewer notes
+
+### Mechanism
+
+slot reads the stored account; own1/own2 and oth1/oth2 change only the signature with that slot overridden, none1/none2 change only the override; set-owner/set-other change only the caller.
+
+### Checks
+
+- Header facts: this address alone, at block 26,438,999.
+- Ruled out: no-1271: selector 0x1626ba7e does not appear in the implementation's code.
+
+### Questions
+
+- Do the two signed calls run for a real caller? They revert after the signature check with 'price is insufficient' and 'nonce is expired' for the simulated inputs; the sale, price, nonce and cap guards are not read.
+- What does the call with selector 0x6c19e783 write, and can the owner account reach it? The calls show only its guard, not what it stores.
+- Other signed entries of the implementation (not traced) and the implementation's source are unread; the code is unverified.
+
+### History
+
+- 2026-11-19: reported by study eip-8151-impact.
+- 2026-12-17: reviewed again and rewritten from checks that were re-run.
