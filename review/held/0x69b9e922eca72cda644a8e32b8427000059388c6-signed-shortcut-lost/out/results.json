@@ -1,0 +1,164 @@
+[
+ {
+  "id": "code",
+  "says": "this address holds the verified oracle's runtime code, 4,963 bytes",
+  "status": "ok",
+  "found": "contract, 4,963 bytes"
+ },
+ {
+  "id": "wrapper",
+  "says": "the deployed contract is the oracle wrapper and adds only a constructor",
+  "status": "ok",
+  "found": "UniswapPairOracle_USDT_WETH.sol lines 8-12: contract UniswapPairOracle_USDT_WETH is UniswapPairOracle { constructor(address factory, address tokenA, address tokenB,"
+ },
+ {
+  "id": "oracle-body",
+  "says": "the whole verified contract is the oracle's setters, update, consult and getters, with no signature check",
+  "status": "ok",
+  "found": "UniswapPairOracle.sol lines 13-114: contract UniswapPairOracle { using FixedPoint for *; address owner_address; address timelock_address; uint public PERIOD"
+ },
+ {
+  "id": "modifier",
+  "says": "the setters are gated by msg.sender against the stored owner and timelock, not by a signature",
+  "status": "ok",
+  "found": "UniswapPairOracle.sol lines 33-36: modifier onlyByOwnerOrGovernance() { require(msg.sender == owner_address || msg.sender == timelock_address, \"You are not"
+ },
+ {
+  "id": "setters",
+  "says": "the five setters change only the owner, timelock, period, leniency and stale flag",
+  "status": "ok",
+  "found": "UniswapPairOracle.sol lines 54-72: function setOwner(address _owner_address) external onlyByOwnerOrGovernance { owner_address = _owner_address; } function "
+ },
+ {
+  "id": "update",
+  "says": "update() takes no arguments and writes the pair's cumulative prices and averages",
+  "status": "ok",
+  "found": "UniswapPairOracle.sol lines 81-97: function update() external { (uint price0Cumulative, uint price1Cumulative, uint32 blockTimestamp) = UniswapV2OracleLibr"
+ },
+ {
+  "id": "consult",
+  "says": "consult(token, amountIn) is a view returning the stored average price",
+  "status": "ok",
+  "found": "UniswapPairOracle.sol lines 100-113: function consult(address token, uint amountIn) external view returns (uint amountOut) { uint32 blockTimestamp = UniswapV"
+ },
+ {
+  "id": "oracle-lib",
+  "says": "update's external calls are the pair's price0CumulativeLast, price1CumulativeLast and getReserves",
+  "status": "ok",
+  "found": "UniswapV2OracleLibrary.sol lines 17-35: function currentCumulativePrices( address pair ) internal view returns (uint price0Cumulative, uint price1Cumulative, ui"
+ },
+ {
+  "id": "pair",
+  "says": "the oracle reads the Uniswap V2 USDC/WETH pair",
+  "status": "ok",
+  "found": "0xb4e16d0168e52d35cacd2c6185b44281ec28c9dc"
+ },
+ {
+  "id": "token0",
+  "says": "the oracle's token0 is USDC",
+  "status": "ok",
+  "found": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+ },
+ {
+  "id": "token1",
+  "says": "the oracle's token1 is WETH",
+  "status": "ok",
+  "found": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2"
+ },
+ {
+  "id": "period",
+  "says": "the oracle's window at the block is 3,600 seconds",
+  "status": "ok",
+  "found": "3600"
+ },
+ {
+  "id": "leniency",
+  "says": "the oracle's consult leniency at the block is 120 seconds",
+  "status": "ok",
+  "found": "120"
+ },
+ {
+  "id": "lastupdate",
+  "says": "the oracle's last recorded update timestamp is 1635725018",
+  "status": "ok",
+  "found": "1635725018"
+ },
+ {
+  "id": "update-selector",
+  "says": "the runtime code carries update(), the oracle's public price update",
+  "status": "ok",
+  "found": "0xa2e62045 present"
+ },
+ {
+  "id": "consult-selector",
+  "says": "the runtime code carries consult(address,uint256), the oracle's price read",
+  "status": "ok",
+  "found": "0x3ddac953 present"
+ },
+ {
+  "id": "setowner-selector",
+  "says": "the runtime code carries setOwner(address), the owner setter",
+  "status": "ok",
+  "found": "0x13af4035 present"
+ },
+ {
+  "id": "pair-selector",
+  "says": "the runtime code carries pair(), the pair getter",
+  "status": "ok",
+  "found": "0xa8aa1b31 present"
+ },
+ {
+  "id": "permit-selector",
+  "says": "the EIP-2612 permit selector is absent from the runtime code",
+  "status": "ok",
+  "found": "0xd505accf absent"
+ },
+ {
+  "id": "erc1271-selector",
+  "says": "the ERC-1271 selector is absent from the runtime code",
+  "status": "ok",
+  "found": "0x1626ba7e absent"
+ },
+ {
+  "id": "erc1271-legacy-selector",
+  "says": "the legacy ERC-1271 selector is absent from the runtime code",
+  "status": "ok",
+  "found": "0x20c13b0b absent"
+ },
+ {
+  "id": "castvote-selector",
+  "says": "the Governance castVoteBySig selector is absent from the runtime code",
+  "status": "ok",
+  "found": "0x4634c61f absent"
+ },
+ {
+  "id": "permit-reverts",
+  "says": "a call with permit's selector reverts: there is no signed entry point",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted', 'data': '0x'})"
+ },
+ {
+  "id": "erc1271-reverts",
+  "says": "a call with the ERC-1271 selector reverts: there is no signature check",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted', 'data': '0x'})"
+ },
+ {
+  "id": "erc1271-legacy-reverts",
+  "says": "a call with the legacy ERC-1271 selector reverts too",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted', 'data': '0x'})"
+ },
+ {
+  "id": "castvote-reverts",
+  "says": "a call with Governance's castVoteBySig selector reverts",
+  "status": "ok",
+  "found": "reverted (eth_call: {'message': 'execution reverted', 'data': '0x', 'code': 3})"
+ },
+ {
+  "id": "unknown-reverts",
+  "says": "the dispatcher has no fallback: an unknown selector reverts",
+  "status": "ok",
+  "found": "reverted (eth_call: {'data': '0x', 'code': 3, 'message': 'execution reverted'})"
+ }
+]

@@ -1,0 +1,152 @@
+[
+ {
+  "id": "code",
+  "says": "this address holds a 4,963-byte contract's runtime code",
+  "status": "ok",
+  "found": "contract, 4,963 bytes"
+ },
+ {
+  "id": "wrapper",
+  "says": "the wrapper contract adds only a constructor to UniswapPairOracle",
+  "status": "ok",
+  "found": "UniswapPairOracle_USDT_WETH.sol lines 8-12: contract UniswapPairOracle_USDT_WETH is UniswapPairOracle { constructor(address factory, address tokenA, address tokenB,"
+ },
+ {
+  "id": "oracle-body",
+  "says": "the whole inherited contract text is the oracle's setters, canUpdate, update, consult and getters: no ecrecover and no signature parameter anywhere",
+  "status": "ok",
+  "found": "UniswapPairOracle.sol lines 13-114: contract UniswapPairOracle { using FixedPoint for *; address owner_address; address timelock_address; uint public PERIOD"
+ },
+ {
+  "id": "oracle-lib",
+  "says": "update() reads only the pair's price0CumulativeLast, price1CumulativeLast and getReserves",
+  "status": "ok",
+  "found": "UniswapV2OracleLibrary.sol lines 17-35: function currentCumulativePrices( address pair ) internal view returns (uint price0Cumulative, uint price1Cumulative, ui"
+ },
+ {
+  "id": "update-selector",
+  "says": "the runtime code carries update()",
+  "status": "ok",
+  "found": "0xa2e62045 present"
+ },
+ {
+  "id": "consult-selector",
+  "says": "the runtime code carries consult(address,uint256)",
+  "status": "ok",
+  "found": "0x3ddac953 present"
+ },
+ {
+  "id": "setowner-selector",
+  "says": "the runtime code carries setOwner(address)",
+  "status": "ok",
+  "found": "0x13af4035 present"
+ },
+ {
+  "id": "pair-selector",
+  "says": "the runtime code carries pair()",
+  "status": "ok",
+  "found": "0xa8aa1b31 present"
+ },
+ {
+  "id": "permit-absent",
+  "says": "the EIP-2612 permit selector is absent from the runtime code",
+  "status": "ok",
+  "found": "0xd505accf absent"
+ },
+ {
+  "id": "erc1271-absent",
+  "says": "the ERC-1271 selector is absent from the runtime code",
+  "status": "ok",
+  "found": "0x1626ba7e absent"
+ },
+ {
+  "id": "erc1271-legacy-absent",
+  "says": "the legacy ERC-1271 selector is absent from the runtime code",
+  "status": "ok",
+  "found": "0x20c13b0b absent"
+ },
+ {
+  "id": "castvote-absent",
+  "says": "Governance's castVoteBySig selector is absent from the runtime code",
+  "status": "ok",
+  "found": "0x4634c61f absent"
+ },
+ {
+  "id": "permit-reverts",
+  "says": "a call with permit's selector reverts",
+  "status": "ok",
+  "found": "reverted (eth_call: {'data': '0x', 'code': 3, 'message': 'execution reverted'})"
+ },
+ {
+  "id": "erc1271-reverts",
+  "says": "a call with the ERC-1271 selector reverts",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted', 'data': '0x'})"
+ },
+ {
+  "id": "erc1271-legacy-reverts",
+  "says": "a call with the legacy ERC-1271 selector reverts",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted', 'data': '0x'})"
+ },
+ {
+  "id": "castvote-reverts",
+  "says": "a call with castVoteBySig's selector reverts",
+  "status": "ok",
+  "found": "reverted (eth_call: {'data': '0x', 'code': 3, 'message': 'execution reverted'})"
+ },
+ {
+  "id": "unknown-reverts",
+  "says": "the dispatcher has no fallback: an unknown selector reverts",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted', 'data': '0x'})"
+ },
+ {
+  "id": "pair-value",
+  "says": "the oracle's pair at the block is the Uniswap V2 USDC/WETH pair",
+  "status": "ok",
+  "found": "0xb4e16d0168e52d35cacd2c6185b44281ec28c9dc"
+ },
+ {
+  "id": "token0-value",
+  "says": "the oracle's token0 at the block is USDC",
+  "status": "ok",
+  "found": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+ },
+ {
+  "id": "token1-value",
+  "says": "the oracle's token1 at the block is WETH",
+  "status": "ok",
+  "found": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2"
+ },
+ {
+  "id": "period-value",
+  "says": "the oracle's window at the block is 3,600 seconds",
+  "status": "ok",
+  "found": "3600"
+ },
+ {
+  "id": "leniency-value",
+  "says": "the oracle's consult leniency at the block is 120 seconds",
+  "status": "ok",
+  "found": "120"
+ },
+ {
+  "id": "lastupdate-value",
+  "says": "the oracle's last recorded update timestamp is 1635725018",
+  "status": "ok",
+  "found": "1635725018"
+ },
+ {
+  "id": "pair-token0",
+  "says": "the pair 0xb4e16d... has token0 USDC",
+  "status": "ok",
+  "found": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+ },
+ {
+  "id": "pair-token1",
+  "says": "the pair 0xb4e16d... has token1 WETH",
+  "status": "ok",
+  "found": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2"
+ }
+]
