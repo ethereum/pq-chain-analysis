@@ -35,7 +35,8 @@
    "checks": [
     "ecrecover",
     "invalidsigner",
-    "livecheck"
+    "livecheck",
+    "permit-ok"
    ]
   },
   {
@@ -77,11 +78,12 @@
    ]
   }
  },
- "mechanism": "Permit (selector 0xd505accf) checks the deadline against the block timestamp, then increments the nonce stored for the owner named in the call and builds the EIP-712 digest over the permit typehash 0x6e71edae...6126c9 with that owner, the spender, the value, the nonce and the deadline. It recovers the signer through the runtime code's only static call, to the signature-recovery precompile, with all remaining gas forwarded (bytes 60015afa). The recovered address is compared with the owner argument; a difference reverts with the invalid-signer error (0x4b800e46, compiled pre-shifted as PUSH4 0x25c00723 before the left shift), and a match jumps into the same allowance-writing code that the direct approve entry reaches with the caller as owner. Under the change, an account holding real code gets no answer from the precompile, so permit reverts for that holder; the account itself can still call approve. An EIP-7702 delegation keeps its answer. The direct approve path has no pause or role gate before the allowance write.",
+ "mechanism": "Permit (selector 0xd505accf) checks the deadline against the block timestamp, then increments the nonce stored for the owner named in the call and builds the EIP-712 digest over the permit typehash 0x6e71edae...6126c9 with that owner, the spender, the value, the nonce and the deadline. It recovers the signer through the runtime code's only static call, to the signature-recovery precompile, with all remaining gas forwarded (bytes 60015afa: PUSH1 0x01, GAS, STATICCALL). The recovered address is compared with the owner argument; a difference reverts with the invalid-signer error (0x4b800e46, compiled pre-shifted as PUSH4 0x25c00723 before the left shift), and a match jumps into the same allowance-writing code that the direct approve entry reaches with the caller as owner. Under the change, an account holding real code gets no answer from the precompile, so permit reverts for that holder; the account itself can still call approve. An EIP-7702 delegation keeps its answer. The direct approve path has no pause or role gate before the allowance write. Calldata that lost a hex digit misaligns the arguments and reverts with no data at a uint8 check on v, before the deadline check.",
  "ruled_out": [
-  "An ERC-1271 path for holders whose accounts have code: the interface's selector is present in neither compiled shape in the runtime code.",
-  "A second signed path: the runtime code holds one static call, the recovery inside permit, and only permit reaches it.",
-  "A fixed gas amount on the recovery: the precompile call forwards all remaining gas, so recoveries do not starve today."
+  "An ERC-1271 path for holders whose accounts have code: the selector appears in the 4,031 bytes in neither compiled shape, the plain constant nor the pre-shifted form the current compiler emits (PUSH4 0x0b135d3f, PUSH1 0xe1, then a left shift) (checks erc1271, erc1271-oz56).",
+  "A second signed path: the 4,031 bytes hold one static call, the recovery inside permit, and no delegatecall; approve and transfer reach the shared allowance code without it (disassembly).",
+  "A fixed gas amount on the recovery: the precompile call forwards all remaining gas (PUSH1 0x01, GAS, STATICCALL), so recoveries do not starve under the change's higher cost.",
+  "The comparison being with the caller rather than the named owner: a permit signed for the owner named in the call by a different caller succeeded at the block (check permit-ok)."
  ],
  "questions": [],
  "checks": [
@@ -116,7 +118,7 @@
    "id": "ecrecover",
    "bytecode": "0x02e64478b32bc2a075d598e8981dbd89f76bb6e9",
    "has": "0x60015afa",
-   "says": "one static call to the signature-recovery precompile, with all remaining gas forwarded"
+   "says": "the recovery is a static call to the signature-recovery precompile with all remaining gas forwarded (PUSH1 0x01, GAS, STATICCALL)"
   },
   {
    "id": "invalidsigner",
@@ -132,23 +134,57 @@
    "says": "a live permit call whose signature recovers another key reverts with the invalid-signer error naming the recovered address and the owner"
   },
   {
+   "id": "permit-ok",
+   "call": "0x02e64478b32bc2a075d598e8981dbd89f76bb6e9",
+   "data": "0xd505accf0000000000000000000000007e5f4552091a69125d5dfcb7b8c2659029395bdf00000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000001ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff000000000000000000000000000000000000000000000000000000000000001bd4059b5d135c750dcdac845921606eb47f640be34a3c791ee9f2a3527972e5f74d92afd71b981943e4247c6bd63260a0d24c3b7b0cbab24053c8987d21e0b881",
+   "is": "0x",
+   "says": "a live permit whose signature recovers the owner named in the call succeeds at the block, from a caller that is not the owner"
+  },
+  {
    "id": "approve",
    "bytecode": "0x02e64478b32bc2a075d598e8981dbd89f76bb6e9",
    "has": "0x6024359033610e1056",
-   "says": "the direct approve entry reads the spender and the caller, and jumps into the same approval code permit uses"
+   "says": "the direct approve entry loads from calldata with CALLER and jumps into the same approval code permit enters"
   },
   {
    "id": "shared",
    "bytecode": "0x02e64478b32bc2a075d598e8981dbd89f76bb6e9",
    "has": "0x6103249350610e1056",
-   "says": "after the owner check passes, permit jumps into the same approval code as the direct approve"
+   "says": "after the owner check passes, permit jumps into the same approval code the direct approve enters"
   },
   {
    "id": "erc1271",
    "bytecode": "0x02e64478b32bc2a075d598e8981dbd89f76bb6e9",
    "has": "0x1626ba7e",
    "absent": true,
-   "says": "the ERC-1271 interface selector appears in neither compiled shape, so permit never asks the holder's account"
+   "says": "the ERC-1271 selector appears in the code in neither compiled shape: this plain constant, and the pre-shifted form below"
+  },
+  {
+   "id": "erc1271-oz56",
+   "bytecode": "0x02e64478b32bc2a075d598e8981dbd89f76bb6e9",
+   "has": "0x630b135d3f6001e1",
+   "absent": true,
+   "says": "the selector's pre-shifted compiled shape (PUSH4 0x0b135d3f, PUSH1 0xe1, then a shift) is absent too"
+  },
+  {
+   "id": "eth-zero",
+   "call": "0xca11bde05977b3631167028862be2a173976ca11",
+   "fn": "getEthBalance(address)(uint256)",
+   "args": [
+    "0x02e64478b32bc2a075d598e8981dbd89f76bb6e9"
+   ],
+   "is": "0",
+   "says": "the contract holds no ETH at the block, backing the header's value line"
+  },
+  {
+   "id": "shroud-zero",
+   "call": "0x02e64478b32bc2a075d598e8981dbd89f76bb6e9",
+   "fn": "balanceOf(address)(uint256)",
+   "args": [
+    "0x02e64478b32bc2a075d598e8981dbd89f76bb6e9"
+   ],
+   "is": "0",
+   "says": "the token contract holds none of itself at the block, backing the header's value line"
   },
   {
    "id": "delegation",

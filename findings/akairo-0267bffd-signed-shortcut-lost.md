@@ -62,7 +62,7 @@ checks:
   has: incorrect value sent
   says: the mint requires the ETH sent with the call to cover the price
   for:
-  - notes
+  - evidence-2
 - id: relay-valid-sig
   call: '0x0267bffd91eb1935dd75d6c359bc5f8b0f9c121c'
   data: '0x0c53c51c00000000000000000000000054219a621bca1baa2157591e2e0bbc89c8898b2700000000000000000000000000000000000000000000000000000000000000a0ddde29660f5ae225f5c0e640cb87b87bcc92a5f6d9075e9eaec8456da2f3c13e797cf0d68468dd893210790c3bce3b33388b6ec20fb8506920b61f50f18d29ef000000000000000000000000000000000000000000000000000000000000001b0000000000000000000000000000000000000000000000000000000000000024a0712d68000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000'
@@ -79,13 +79,6 @@ checks:
   for:
   - action
   - evidence-2
-- id: sale-on
-  call: '0x0267bffd91eb1935dd75d6c359bc5f8b0f9c121c'
-  fn: isSaleActive()(bool)
-  is: true
-  says: the sale flag is on at the block
-  for:
-  - what
 - id: sold-out
   call: '0x0267bffd91eb1935dd75d6c359bc5f8b0f9c121c'
   fn: totalSupply()(uint256)
@@ -108,7 +101,7 @@ checks:
   has: require(_isApprovedOrOwner(_msgSender(), tokenId)
   says: transferFrom guards on ownership or approval, with no signature
   for:
-  - evidence-2
+  - action
   - justification
   - what
 - id: approve-direct
@@ -120,26 +113,81 @@ checks:
   has: _setApprovalForAll(_msgSender(), operator, approved);
   says: setApprovalForAll acts for the calling account, with no signature
   for:
+  - action
   - justification
   - what
+- id: path-open
+  source: '0x0267bffd91eb1935dd75d6c359bc5f8b0f9c121c'
+  file: NativeMetaTransaction.sol
+  lines:
+  - 28
+  - 34
+  has: public payable returns (bytes memory)
+  says: executeMetaTransaction is public and payable with no gating modifier, so the signed path is open
+  for:
+  - what
+- id: maxfree
+  call: '0x0267bffd91eb1935dd75d6c359bc5f8b0f9c121c'
+  fn: maxFree()(uint256)
+  is: 0
+  says: the free-mint allowance is 0 at the block, so the price branch always applies
+  for:
+  - notes
+- id: no-1271
+  bytecode: '0x0267bffd91eb1935dd75d6c359bc5f8b0f9c121c'
+  has: 1626ba7e
+  absent: true
+  says: the ERC-1271 isValidSignature selector is not in the runtime code, so a coded signer is never asked another
+    way
+  for:
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
   date: 2026-11-19
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: r-0267bffd-2, the row's refuter
+  date: 2026-12-17
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection
+- who: reader-80, the reader who settled the row
+  date: 2026-12-17
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 're-rated: Akairo (verified source): a relayed-call shortcut (executeMetaTransaction, public, payable, ungated)
+    sits beside direct transfer and approval calls, and a holder whose account takes real code stops passing its
+    single bare-ecrecover check, while the direct calls keep working — PQ-19, INFORMATIONAL (the row was LOW): the
+    migration-notice shape. The relayed path completes nothing useful as deployed: it forwards no ETH (an executed
+    call with a valid signature passed the signature check and reverted ''Function call not successful'' at the
+    price check, since MAX_FREE = 0 makes the price branch always fire), and the relayed frame''s caller is the
+    contract itself (nothing overrides _msgSender); minting is also sold out (111 of the constant 111 cap, sale
+    flag still on). No trace, replay or recovery exists for this address in the study''s data, so nothing real is
+    known to depend on the signed path; the finding rests on source plus two executed calls. whose is null (the
+    address holds nothing) and no project or label is stated — the verified source names no team. Refuters: both
+    agreed with no objections (the first''s re-reads of the selector absence, the open path and the direct calls;
+    the second re-checking the totalSupply, ETH balance, runtime code and source confirmations); reader settled
+    from the sheet.'
+- who: "reader-80"
+  date: 2026-12-17
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 12 re-run checks ok: verify() needs ecrecover to match the named user, no other signature path or ERC-1271, direct calls remain \u2014 PQ-19 fits, nothing excludes it."
+  claims: "82ed9b0b3487f9f5110e4a22e3c74ca678ef6b1f9ee30abc578f62808981f4ec"
 related: []
 ---
 
 ## What happens
 
-Akairo is a sold-out NFT collection; its sale flag is still on. A holder may sign for a relayer: executeMetaTransaction recovers the signature and requires it to match the named user. A holder whose account takes real code stops verifying; direct transfers and approvals take no signature.
+This NFT collection is sold out. A holder may sign for a relayer: the contract recovers the signature and requires it to match the named user. A holder whose account takes real code stops verifying (an EIP-7702 delegation still recovers); direct transfers and approvals need no signature.
 
 ## Evidence
 
 - [executeMetaTransaction](https://etherscan.io/address/0x0267bffd91eb1935dd75d6c359bc5f8b0f9c121c#code) recovers the signature with ecrecover and requires it to equal the user named in the call.
-- [A relayed mint](https://etherscan.io/address/0x0267bffd91eb1935dd75d6c359bc5f8b0f9c121c#code) forwards no ETH: with a valid signature it reverts at the price check; direct transfers need none.
+- [A relayed mint](https://etherscan.io/address/0x0267bffd91eb1935dd75d6c359bc5f8b0f9c121c#code) forwards no ETH: with a valid signature it reverts at the price check.
 
 ## Reviewer notes
 
@@ -150,7 +198,7 @@ executeMetaTransaction(userAddress, functionSignature, v, r, s) reads the user's
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999.
-- Ruled out: No other signed path: executeMetaTransaction is the only function that takes a signature; there is no permit and no ERC-1271 anywhere in the code.
+- Ruled out: No other signed path: executeMetaTransaction is the only function that takes a signature; there is no permit and no ERC-1271 anywhere in the code (the no-1271 selector check re-runs this).
 - Ruled out: The relayed path completing a useful call: executed checks show a relayed mint reverts because the relay forwards no ETH, and the relayed frame's caller is the contract itself, so transfers, approvals and owner-only calls fail their own checks.
 - Ruled out: An ERC-1271 branch for signers with code: none; verify() compares ecrecover's answer with the user named in the call only.
 - Ruled out: A way to fix or restart the relay: the tool reads the address as not a proxy and not upgradeable, and the relay code and the supply cap are fixed in it.
@@ -159,4 +207,4 @@ executeMetaTransaction(userAddress, functionSignature, v, r, s) reads the user's
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
-- 2026-12-15: reviewed again and rewritten from checks that were re-run.
+- 2026-12-17: reviewed again and rewritten from checks that were re-run.

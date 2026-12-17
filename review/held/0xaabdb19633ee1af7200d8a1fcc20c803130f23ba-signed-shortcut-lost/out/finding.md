@@ -187,7 +187,7 @@ reviews:
   verdict: confirmed
   note: agree, no objection
 - who: reader-80, the reader who settled the row
-  date: 2026-12-16
+  date: 2026-12-17
   by: ai-assisted
   verdict: confirmed
   rating: INFORMATIONAL
