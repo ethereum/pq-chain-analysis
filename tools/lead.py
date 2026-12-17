@@ -49,6 +49,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "tools"))
+import build  # noqa: E402
+import fixed  # noqa: E402
 import gate  # noqa: E402
 from review import rows as R  # noqa: E402
 
@@ -574,6 +576,38 @@ def lane_cards(lane: str, steps: list[list[str]]) -> dict[str, list[str]]:
                           and s[5].startswith("findings/")})}
 
 
+def focus(plan: list[tuple], lanes_open: dict, issues: list[dict]) -> tuple[list[str], list[str]]:
+    """(lines, due) on the focus (LEAD.md, "The focus"). PLAN: tools/fixed.py's rows (path, class, why, usd, pattern);
+    LANES_OPEN: lane (None: the pool) -> (its open rows, those of issues the amended EIP-8151 does not cover); ISSUES:
+    the open issues. Due: cards the sweep would move; cards a reader must decide that no open task names; rows that
+    are not covered and that no lane has; a lane task still marked ready whose lane holds only covered rows."""
+    move = [r for r in plan if r[1] == "move"]
+    read = [r for r in plan if r[1] == "read" and r[0].startswith("findings/")]
+    bodies = "\n".join(i.get("body") or "" for i in issues)
+    unnamed = [r for r in read if Path(r[0]).stem not in bodies]
+    pool_open, pool_first = lanes_open.get(None, (0, 0))
+    lines = [f"- the sweep would move {len(move):,} cards into `fixed/` (`uv run tools/fixed.py`)",
+             f"- {len(read):,} cards of covered patterns with funds at stake wait for a reader ({sum(r[3] for r in read):,} USD held); "
+             f"an open task names {len(read) - len(unnamed):,} of them",
+             f"- open rows of issues the amended EIP-8151 does not cover: {pool_first:,} in the pool, "
+             f"{sum(n for name, (_, n) in lanes_open.items() if name):,} in lanes; of covered issues: {pool_open - pool_first:,} in the pool"]
+    due = []
+    if move:
+        due.append(f"{len(move):,} cards wait for the sweep: `uv run tools/fixed.py --apply` on a branch of yours, then its pull request "
+                   "(LEAD.md, \"The focus\")")
+    if unnamed:
+        due.append(f"{len(unnamed):,} cards of covered patterns with funds at stake wait for a reader and no open task names them: open "
+                   "sorting batches, the most value first (`uv run tools/fixed.py --list read`; LEAD.md, \"The focus\")")
+    if pool_first:
+        due.append(f"{pool_first:,} open rows of issues the amended EIP-8151 does not cover are in no lane: cut them (`review.rows cut`)")
+    for i in issues:
+        m = re.match(r"Lane (reader-\d+)\b", i["title"])
+        if m and "swarm:ready" in i["labels"] and lanes_open.get(m.group(1), (0, 0))[0] and not lanes_open[m.group(1)][1]:
+            due.append(f"lane task #{i['number']} ({m.group(1)}) is ready and holds only rows of covered issues: take `swarm:ready` "
+                       "off it, with a line saying why (LEAD.md, \"The focus\")")
+    return lines, due
+
+
 def ready_lines(n: int) -> tuple[str, str | None]:
     """(the queue's line on ready tasks, what is due about them or None): due only below READY_DUE_BELOW, so a count
     that is always there stops teaching the reader to skip the list (#211)."""
@@ -728,6 +762,17 @@ def report(repo: str, days: int, file: bool = False, agent: str | None = None) -
         waiting.append(f"- {discover}")
     out += waiting or ["- nothing"]
     due += [w[2:] for w in waiting]
+
+    covered = {pid: v["fixed_by"] for pid, v in build.load_patterns(build.Problems()).items() if v.get("fixed_by")}
+    _, of, left = lane_states()
+    data = R.rows()
+    lanes_open = {}
+    for name, keys in of.items():
+        mine = [k for k in keys if not (k in left and left[k][3] == "settled")]
+        lanes_open[name] = (len(mine), sum(not R.is_covered(data[k]) for k in mine))
+    lines, flags = focus(fixed.plan(ROOT, covered), lanes_open, issues)
+    out += ["", "## Focus", "", *lines]
+    due += flags
 
     out += ["", "## main", ""]
     for wf in ("check.yml", "pages.yml"):
@@ -891,6 +936,20 @@ def selftest() -> int:
     assert lines[1:] == ["- #5 open for 24 h"], "the open ones, drafts left out"
     assert len(due) == 1 and "rounds with the gate" in due[0], "two refusals per merge at the median ask for work; ten hours does not"
     assert flow({}, [], day(1, 0), day(1, 0)) == (["- nothing merged or open"], [])
+    plan = [("findings/a-1-x.md", "move", "vouch", 0, "PQ-17"), ("triage/c-1-x.md", "move", "copy of a-1-x", 0, "PQ-14"),
+            ("findings/b-2-y.md", "read", "impact funds-locked", 500, "PQ-17"), ("findings/d-3-z.md", "read", "impact funds-loss", 7, "PQ-14"),
+            ("triage/e-4-x.md", "read", "copy of d-3-z, which a reader decides", 0, "PQ-14")]
+    tasks = [{"number": 11, "title": "Lane reader-20: 100 rows of review/ (100 LOW)", "labels": ["swarm:ready"], "body": ""},
+             {"number": 12, "title": "Lane reader-21: 100 rows of review/ (100 LOW)", "labels": ["swarm:ready"], "body": ""},
+             {"number": 13, "title": "Lane reader-22: 100 rows of review/ (100 LOW)", "labels": ["swarm:claimed"], "body": ""},
+             {"number": 14, "title": "Sort 1 card by the amended EIP-8151", "labels": ["swarm:ready"], "body": "- `b-2-y`"}]
+    lines, got = focus(plan, {None: (50, 3), "reader-20": (100, 0), "reader-21": (100, 40), "reader-22": (60, 0), "reader-23": (0, 0)}, tasks)
+    assert len(got) == 4 and got[0].startswith("2 cards wait for the sweep") and got[1].startswith("1 cards of covered patterns") \
+        and got[2].startswith("3 open rows of issues the amended EIP-8151 does not cover") and got[3].startswith("lane task #11 (reader-20)"), \
+        f"the focus: the sweep's cards, the cards with funds at stake no open task names (a triage copy waits with its parent), the rows " \
+        f"that are not covered and in no lane, and a ready lane task of covered rows only (not a mixed lane, not a claimed one): {got}"
+    assert "an open task names 1 of them" in lines[1] and "507 USD held" in lines[1], lines
+    assert focus([], {None: (50, 0), "reader-20": (0, 0)}, tasks[:1])[1] == [], "nothing to sweep or read, no uncovered row, a lane with no open row: nothing is due"
     assert ready_lines(9) == ("- 9 tasks are ready", None), "8 or more ready: the count shows, nothing is due (#211)"
     assert ready_lines(5) == ("- 5 tasks are ready", "5 tasks are ready (about 10 wanted): open the next ones in the order of LEAD.md, \"Refill\"")
     assert owner_wait("- #9 waits", 0.5) == "- #9 waits", "under a day: no suffix"

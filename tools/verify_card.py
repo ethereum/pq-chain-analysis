@@ -283,8 +283,9 @@ def summary(tx: str, f: dict) -> str:
 
 
 def view() -> dict[str, list[tuple[str, str]]]:
-    """Address -> (path, text) of every finding in this checkout's findings/."""
-    texts = {f"findings/{p.name}": p.read_text(encoding="utf-8") for p in (ROOT / "findings").glob("*.md")}
+    """Address -> (path, text) of every card in this checkout's findings/ and fixed/ (a card the amended EIP-8151
+    covers is still a card of its contract: the same issue filed again would be a duplicate)."""
+    texts = {f"{d}/{p.name}": p.read_text(encoding="utf-8") for d in ("findings", "fixed") for p in (ROOT / d).glob("*.md")}
     idx: dict[str, list[tuple[str, str]]] = {}
     for path, text in texts.items():
         for a in {m.lower() for m in ADDRESS.findall(text[:text.find("\n---\n", 4)])}:
@@ -300,7 +301,7 @@ def others(path: str, text: str, idx: dict) -> list[str]:
     seen, same, near = {path}, [], []
     for key in dict.fromkeys(x for x in (a, impl) if x):
         for p, t in idx.get(key, []):
-            if p in seen or not CARD.search(t.split("\n---", 1)[0]):
+            if p in seen or Path(p).stem == Path(path).stem or not CARD.search(t.split("\n---", 1)[0]):  # itself, in findings/ or fixed/
                 continue
             seen.add(p)
             h, b = split(t)

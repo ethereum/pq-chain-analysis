@@ -263,7 +263,8 @@ def render(draft: dict, d: dict, backs: dict[str, set]) -> tuple[str, str, dict]
         "activity": drop({"txs_90d": ((d.get("use") or {}).get("calls_in_90_days") or {}).get("transactions")
                           if (d.get("use") or {}).get("calls_in_90_days") else
                           int(float(r["txs"])) if solo and r.get("txs") not in (None, "") and r.get("txs_window") == "90d" else None}),
-        "impact": draft.get("impact"), "action": (draft.get("action") or {}).get("text"), "evidence_level": draft.get("evidence_level"),
+        "impact": draft.get("impact"), "unfixed": draft.get("unfixed"),  # why the amended EIP-8151 does not cover it (AUTHOR.md)
+        "action": (draft.get("action") or {}).get("text"), "evidence_level": draft.get("evidence_level"),
     })
     head.update({"checks": checks, "sources": sources, "reviews": reviews(R.db(), d["key"], draft.get("severity")), "related": []})
     first = (sources[0].get("date"), sources[0].get("study"))
