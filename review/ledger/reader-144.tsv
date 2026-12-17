@@ -766,3 +766,20 @@ at	key	who	step	outcome	detail
 2026-12-17T04:30:35Z	rotate-signer-before-migrating|0xd20503bdef236cdf92547ee31c919c3ad70d8bdc	reader-144	file	re-rated	findings/contract-d20503bd-rotate-signer-before-migrating.md
 2026-12-17T04:30:35Z	rotate-signer-before-migrating|0xe1de43b97abe598f420121ac7dc618677fad8ed1	reader-144	file	removed	
 2026-12-17T04:30:35Z	rotate-signer-before-migrating|0xf3c82a13ed736324a6837775360622b7fcc970a5	reader-144	file	re-rated	findings/sbii721-f3c82a13-rotate-signer-before-migrating.md
+2026-12-17T11:40:44Z	rotate-signer-before-migrating|0x4a90984d95dcfe4298cfecf6e60dd942d5c1fcf4	reader-144	reopen		Reopened under the lead's 12-17 ruling on #3217: an implementation with clones elsewhere is judged at its own address (#3331).
+2026-12-17T11:40:44Z	rotate-signer-before-migrating|0x5f01d8dbb00b2ccfcdaf1b98418b373792d7d7c1	reader-144	reopen		Reopened under the lead's 12-17 ruling on #3217: an implementation with clones elsewhere is judged at its own address (#3331).
+2026-12-17T11:43:55Z	rotate-signer-before-migrating|0x4a90984d95dcfe4298cfecf6e60dd942d5c1fcf4	a-4a90984d	author	question	a check cannot settle it
+2026-12-17T11:52:59Z	rotate-signer-before-migrating|0x4a90984d95dcfe4298cfecf6e60dd942d5c1fcf4	r-4a90984d	refuter	agree	a check cannot settle it
+2026-12-17T11:53:20Z	rotate-signer-before-migrating|0x4a90984d95dcfe4298cfecf6e60dd942d5c1fcf4	reader-144	reader	question	Not settled here; released unsettled.
+2026-12-17T11:55:32Z	rotate-signer-before-migrating|0x4a90984d95dcfe4298cfecf6e60dd942d5c1fcf4	reader-144	reopen		Reopened.
+2026-12-17T11:55:33Z	rotate-signer-before-migrating|0x4a90984d95dcfe4298cfecf6e60dd942d5c1fcf4	reader-144	author	question	a check cannot settle it
+2026-12-17T11:56:17Z	rotate-signer-before-migrating|0x4a90984d95dcfe4298cfecf6e60dd942d5c1fcf4	r-4a90984d	refuter	agree	a check cannot settle it
+2026-12-17T11:57:02Z	rotate-signer-before-migrating|0x4a90984d95dcfe4298cfecf6e60dd942d5c1fcf4	reader-144	reader	question	Not settled here; released unsettled.
+2026-12-17T13:07:43Z	rotate-signer-before-migrating|0x5f01d8dbb00b2ccfcdaf1b98418b373792d7d7c1	a-5f01d8db	author	finding	candidate INFORMATIONAL PQ-17 as contract-5f01d8db-rotate-signer-before-migrating
+2026-12-17T13:09:00Z	rotate-signer-before-migrating|0x5f01d8dbb00b2ccfcdaf1b98418b373792d7d7c1	reader-144	author	finding	candidate INFORMATIONAL PQ-17 as contract-5f01d8db-rotate-signer-before-migrating
+2026-12-17T13:11:01Z	rotate-signer-before-migrating|0x5f01d8dbb00b2ccfcdaf1b98418b373792d7d7c1	r-5f01d8db	refuter	disagree	action/key-state: the address is dormant (holds no ETH, no activity) and the card must say so: a dormant notice that the live owner can restart by setting a signer with setSigner
+2026-12-17T13:11:42Z	rotate-signer-before-migrating|0x5f01d8dbb00b2ccfcdaf1b98418b373792d7d7c1	reader-144	author	finding	candidate INFORMATIONAL PQ-17 as contract-5f01d8db-rotate-signer-before-migrating
+2026-12-17T13:12:24Z	rotate-signer-before-migrating|0x5f01d8dbb00b2ccfcdaf1b98418b373792d7d7c1	r-5f01d8db	refuter	unsure	rechecked-later and breaks-by-itself could not be checked: the source is unverified and the swap, executeMessage and recovery call bodies were not resolved
+2026-12-17T13:12:50Z	rotate-signer-before-migrating|0x5f01d8dbb00b2ccfcdaf1b98418b373792d7d7c1	reader-144	author	finding	candidate INFORMATIONAL PQ-17 as contract-5f01d8db-rotate-signer-before-migrating
+2026-12-17T13:12:51Z	rotate-signer-before-migrating|0x5f01d8dbb00b2ccfcdaf1b98418b373792d7d7c1	reader-144	reader	re-rated	INFORMATIONAL PQ-17 under the lead's 12-17 ruling on #3217, a candidate: judged at its own address; quotes are checked with ECDSA against the key the live owner sets with setSigner; dormant here. Whether a held quote is rechecked later and the recovery's gas stay open questions (unverified code).
+2026-12-17T13:14:21Z	rotate-signer-before-migrating|0x5f01d8dbb00b2ccfcdaf1b98418b373792d7d7c1	reader-144	file	re-rated	findings/contract-5f01d8db-rotate-signer-before-migrating.md
