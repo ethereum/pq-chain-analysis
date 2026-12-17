@@ -338,6 +338,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: withdraw's ecrecover\u2192isSigner\u2192_mint (Space.sol:1392-1397) and owner-only addSigner/removeSigner (1421-1427) match the card; every listed check re-ran ok at block 26438999."
   claims: "6bc1cb564a02647ad7e773953c155429470547c638314f5027b3f5a6154a4cbc"
+- who: "reader-145, Qwen"
+  date: 2026-12-17
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: withdraw's ecrecover\u2192isSigner\u2192_mint (Space.sol:1392-1397) and owner-only addSigner/removeSigner (1421-1427) match the card; every listed check re-ran ok at block 26438999."
+  claims: "6bc1cb564a02647ad7e773953c155429470547c638314f5027b3f5a6154a4cbc"
 related: []
 ---
 

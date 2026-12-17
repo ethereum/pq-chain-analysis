@@ -279,6 +279,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: PQ-17 holds: completeTransfer and confirmTransfer recover ECDSA against the stored validators set (354-357, 291-292); owner 0x7e48 is active and add/removeValidator are onlyOwner."
   claims: "f0534d28e62fac0e71a27be283c6fb811a97af3e6ec7ba2e9f2dc6942e06d458"
+- who: "reader-145, Qwen"
+  date: 2026-12-17
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: PQ-17 holds: completeTransfer and confirmTransfer recover ECDSA against the stored validators set (354-357, 291-292); owner 0x7e48 is active and add/removeValidator are onlyOwner."
+  claims: "f0534d28e62fac0e71a27be283c6fb811a97af3e6ec7ba2e9f2dc6942e06d458"
 related: []
 ---
 

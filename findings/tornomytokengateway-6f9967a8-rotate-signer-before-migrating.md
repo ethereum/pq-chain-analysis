@@ -164,6 +164,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: verifySignature compares ECDSA.recover to stored mintAuthority (TornomyTokenGateway.sol:1662-1663); updateMintAuthority (1498-1500) rotates it; signer 0xabe4\u20260fa8 codeless."
   claims: "e4f7c9278111790d66cfa8cad5fe2fd884637615e2179c21b57c757fd589b23f"
+- who: "reader-145, Qwen"
+  date: 2026-12-17
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: verifySignature compares ECDSA.recover to stored mintAuthority (TornomyTokenGateway.sol:1662-1663); updateMintAuthority (1498-1500) rotates it; signer 0xabe4\u20260fa8 codeless."
+  claims: "e4f7c9278111790d66cfa8cad5fe2fd884637615e2179c21b57c757fd589b23f"
 related: []
 ---
 

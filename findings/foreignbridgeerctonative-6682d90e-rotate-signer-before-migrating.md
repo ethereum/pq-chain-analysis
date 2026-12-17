@@ -194,6 +194,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: PQ-17 fits: each signature is recovered with ecrecover and must pass isValidator (Message.sol:227-228); requiredSignatures and executeSignatures revert at the block and the ETH balance is 0."
   claims: "4d817a054340f3fe05cc396f46f012a57f4911ec3aedc06df1d2bb23234cf412"
+- who: "reader-145, Qwen"
+  date: 2026-12-17
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: PQ-17 fits: each signature is recovered with ecrecover and must pass isValidator (Message.sol:227-228); requiredSignatures and executeSignatures revert at the block and the ETH balance is 0."
+  claims: "4d817a054340f3fe05cc396f46f012a57f4911ec3aedc06df1d2bb23234cf412"
 related: []
 ---
 
