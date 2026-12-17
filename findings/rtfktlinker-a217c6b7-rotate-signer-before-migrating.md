@@ -37,6 +37,14 @@ checks:
   for:
   - project
   - what
+- id: team-code
+  source: '0xa217c6b70f2f2d5bbd6f809621b3fdffc92fac07'
+  file: Storage.sol
+  line: 6
+  has: keccak256("rtfkt.linking.storage")
+  says: the contract's own storage namespace names RTFKT in code, not only in a comment
+  for:
+  - project
 - id: approvedreq
   source: '0xa217c6b70f2f2d5bbd6f809621b3fdffc92fac07'
   file: Linking.sol
@@ -192,7 +200,7 @@ checks:
   ok: true
   says: the toggle transaction to the linker succeeded
   for:
-  - evidence-3
+  - notes
 - id: link-c1
   call: '0xa217c6b70f2f2d5bbd6f809621b3fdffc92fac07'
   fn: linkNft(string,uint256,address,bytes)()
@@ -205,6 +213,7 @@ checks:
   says: linking a token of 0x029a…57e2 reverts at the block
   for:
   - what
+  - evidence-3
 - id: link-c2
   call: '0xa217c6b70f2f2d5bbd6f809621b3fdffc92fac07'
   fn: linkNft(string,uint256,address,bytes)()
@@ -217,6 +226,7 @@ checks:
   says: linking a token of 0x1bb6…0916 reverts at the block
   for:
   - what
+  - evidence-3
 - id: force-c1
   call: '0xa217c6b70f2f2d5bbd6f809621b3fdffc92fac07'
   fn: forceLinking(string,uint256,address,address)()
@@ -386,18 +396,24 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: linkNft checks ECDSA against the stored signer (Linking.sol:57,174), setSigner/toggle from 0x623f succeed, both collections read 0 at the block and linkNft reverts not approved"
   claims: "098aa3af861bfdc726bd0d5afafd0e075348fae3460299b145711e32b8b9091c"
+- who: "casparschwa:T-01a268eb-b31c-7271-9eeb-465fa927f9f1, Claude (Anthropic)"
+  date: 2026-12-17
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: linkNft checks ECDSA against the stored signer (Linking.sol:57,174), setSigner/toggle from 0x623f succeed, both collections read 0 at the block; project backed by Storage.sol:6 code line"
+  claims: "109e9686836d679dcf228f5b79b5a051f39b4426e6382c67974879ff5457d3d3"
 related: []
 ---
 
 ## What happens
 
-The linker ties a tag to an NFT with an ECDSA signature of one stored signer key; authorized owners can also link directly. If that account takes real code, signed linking fails. Linking is dormant for the two collections it once approved; an authorized owner can reapprove them and swap the signer.
+The linker ties a tag to an NFT with an ECDSA signature of one stored signer key; authorized owners can link directly. If the signer takes real code, signed linking fails. Two collections approved at block 16,069,300 are unapproved now; others were not read. An owner can reapprove and swap signers.
 
 ## Evidence
 
 - [linkNft](https://etherscan.io/address/0xa217c6b70f2f2d5bbd6f809621b3fdffc92fac07#code) compares the ECDSA-recovered address with the stored signer and asks no ERC-1271 contract.
 - [setSigner and toggleAuthorizedCollection](https://etherscan.io/address/0xa217c6b70f2f2d5bbd6f809621b3fdffc92fac07#code) need an authorized owner; the key 0x623f…f98c is one.
-- [This transaction](https://etherscan.io/tx/0x7c07d2566835e6c1769082fb1c0ee24534fc422aa25e399f3cedd253e8dbb5f8) toggled the two approved collections back to unapproved.
+- Two collections approved at block 16,069,300 read unapproved at the block: [linking](https://etherscan.io/address/0xa217c6b70f2f2d5bbd6f809621b3fdffc92fac07#code) a token of either reverts.
 
 ## Reviewer notes
 
@@ -422,3 +438,7 @@ linkNft (Linking.sol lines 55-69) first requires the collection to be approved (
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-15: reviewed again and rewritten from checks that were re-run.
+- 2026-12-17: #3323: the team name is backed by a line of code as well as the legal header (team-code).
+- 2026-12-17: #3323 card check: Evidence bullet 3 now states what the reads show (both collections unapproved at the block) instead of what the toggle transaction did, which no check reads.
+- 2026-12-17: #3323, lead's ruling: the approved collections sit in a mapping with no event, so they cannot be listed within the 1,000-block log rule; What happens now states only the two collections read, and the rest stays a Question.
+- 2026-12-17: #3323 card check: the two collections are named as those approved at block 16,069,300, not as all it ever approved.
