@@ -53,8 +53,9 @@ one class:
   the same act: an owner's or admin's mint, airdrop, reserve or withdrawal does not replace a signed path that users
   take with an operator's signature (PQ-17: the service stops for everyone who depends on it). A public path on other
   terms (price, allocation, phase) is a different act. Not for a pattern whose definition is the loss of a signed path
-  beside a surviving direct one (PQ-19, a signed shortcut a migrated signer loses): there the direct call is what the
-  card says remains, never a reason to reject.
+  beside a surviving direct one (PQ-19, a signed shortcut a migrated signer loses; PQ-3, a permit whose ERC-1271 path
+  takes only 65 bytes, which a post-quantum account cannot use): there the direct call is what the card says remains,
+  never a reason to reject.
 - duplicate: a card in brief.md for this address covers the same issue (the same check failing the same way),
   whatever its pattern or wording. A different issue at the same address is not a duplicate, nor is a card for
   another address that runs the same code: each address gets its own card.
