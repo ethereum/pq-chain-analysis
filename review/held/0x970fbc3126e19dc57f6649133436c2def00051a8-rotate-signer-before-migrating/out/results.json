@@ -1,0 +1,98 @@
+[
+ {
+  "id": "sign-decl",
+  "says": "the signed mint takes a signature and a price",
+  "status": "ok",
+  "found": "EterArt.sol lines 315-315: function mint("
+ },
+ {
+  "id": "recover",
+  "says": "the signed mint recovers the signature with ecrecover",
+  "status": "ok",
+  "found": "EterArt.sol lines 328-328: require(ecrecover(keccak256(\"\\x19Ethereum Signed Message:\\n\", length, m_token, m_price), v, r, s) == _issuer);"
+ },
+ {
+  "id": "compare",
+  "says": "the recovered address must equal the stored issuer",
+  "status": "ok",
+  "found": "EterArt.sol lines 328-328: require(ecrecover(keccak256(\"\\x19Ethereum Signed Message:\\n\", length, m_token, m_price), v, r, s) == _issuer);"
+ },
+ {
+  "id": "issuer-decl",
+  "says": "the issuer is stored in contract state",
+  "status": "ok",
+  "found": "EterArt.sol lines 65-65: address public _issuer;"
+ },
+ {
+  "id": "rotate-decl",
+  "says": "changeIssuer changes the stored issuer",
+  "status": "ok",
+  "found": "EterArt.sol lines 212-212: function changeIssuer(address _to) public {"
+ },
+ {
+  "id": "rotate-guard",
+  "says": "only the current issuer can call changeIssuer",
+  "status": "ok",
+  "found": "EterArt.sol lines 213-213: require(msg.sender == _issuer);"
+ },
+ {
+  "id": "rotate-set",
+  "says": "changeIssuer writes the new issuer address",
+  "status": "ok",
+  "found": "EterArt.sol lines 214-214: _issuer = _to;"
+ },
+ {
+  "id": "direct-decl",
+  "says": "a second mint takes a token id and recipient with no signature",
+  "status": "ok",
+  "found": "EterArt.sol lines 306-306: function mint(uint _tokenId, address _to) public {"
+ },
+ {
+  "id": "direct-guard",
+  "says": "the direct mint requires the caller to be the issuer",
+  "status": "ok",
+  "found": "EterArt.sol lines 307-307: require(msg.sender == _issuer);"
+ },
+ {
+  "id": "issuer",
+  "says": "the stored issuer at the block",
+  "status": "ok",
+  "found": "0x19c6cda3d71bb9fdae267753e048dec7e4195756"
+ },
+ {
+  "id": "issuer-code",
+  "says": "the issuer account holds no code at the block",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "issuer-nonce",
+  "says": "the issuer account has sent 44 transactions",
+  "status": "ok",
+  "found": "44"
+ },
+ {
+  "id": "total-supply",
+  "says": "97 tokens exist, so the contract is in use",
+  "status": "ok",
+  "found": "97"
+ },
+ {
+  "id": "code-here",
+  "says": "this address runs the contract code itself, not a proxy",
+  "status": "ok",
+  "found": "contract, 5,101 bytes"
+ },
+ {
+  "id": "no-1271",
+  "says": "the runtime code has no ERC-1271 isValidSignature selector",
+  "status": "ok",
+  "found": "absent in 5,101 bytes"
+ },
+ {
+  "id": "no-1271-legacy",
+  "says": "the runtime code has no legacy isValidSignature selector",
+  "status": "ok",
+  "found": "absent in 5,101 bytes"
+ }
+]

@@ -1,0 +1,11 @@
+{
+ "verdict": "accept",
+ "class": "",
+ "reason": "Every claim holds from the re-run checks at block 26,438,999: the signed mint (EterArt.sol 315-331) requires ecrecover(...) == _issuer (328); _issuer is storage (65), set to the deployer in the constructor (83-85), and changeIssuer (212-215) requires msg.sender == _issuer and writes _issuer = _to; the other mint (306-310) requires msg.sender == _issuer. issuer() 0x... has no code and nonce 44; no ERC-1271 selector; totalSupply 97. Pattern PQ-17 migration notice INFORMATIONAL fits; no other finding for this address.",
+ "notes": [
+  "Header facts match; no duplicate; no cited transactions."
+ ],
+ "claims": "8477493d0cb6d8f526ad48206e1fa873fae1e7405fba647b99e1e4df8c3ee482",
+ "model": "another model, from --prepare",
+ "at": "2026-12-17T02:08:00Z"
+}
