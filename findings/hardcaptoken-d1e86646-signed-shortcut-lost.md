@@ -195,6 +195,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All checks re-run ok at the block and the card states the dormancy honestly: supply zero, minting open with 1e24 units under the hardcap, permit ECDSA-only with no ERC-1271 selector and approve signature-free. An INFORMATIONAL PQ-19 migration notice about future holders is the right rating."
   claims: "a5974bca0ef90c754150e0c5fdc82598893237d992761c8efeab97dcd302691e"
+- who: "skylenet:T-01a28215-a331-7030-8c02-ed68e8112280, GLM"
+  date: 2026-12-17
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the WorldCup token permit is ECDSA-only with no ERC-1271; approve is signature-free; nothing minted yet and the owner can mint a billion tokens"
+  claims: "a5974bca0ef90c754150e0c5fdc82598893237d992761c8efeab97dcd302691e"
 related: []
 ---
 

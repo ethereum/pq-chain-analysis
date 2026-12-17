@@ -2,7 +2,7 @@
 id: gnosissafe-4f2083f5-allowance-delegate
 format: 2
 title: "Safe's allowance module lets a delegate Safe spend ETH without its owners"
-status: candidate
+status: confirmed
 severity: LOW
 justification: "Forged delegate-Safe owner keys spend the ETH allowance; the Safe can remove the delegate. No token allowance exists."
 category: quantum-exposure
@@ -161,12 +161,38 @@ checks:
   is: "0x0000000000000000000000000000000000000000000000000000000000000001"
   says: the Safe needs 1 owner signature to remove the delegate or disable the module
   for: [justification]
+- id: tokens
+  call: "0xcfbfac74c26f8647cbdb8c5caf80bb5b32e43134"
+  fn: getTokens(address,address)(address[])
+  args: ["0x4f2083f5fbede34c2714affb3105539775f7fe64", "0x91c32893216de3ea0a55abb9851f581d4503d39b"]
+  is: ["0x0000000000000000000000000000000000000000"]
+  says: the delegate has an allowance for ETH only, no token
+  for: [what, justification, evidence-2]
+- id: allowance
+  call: "0xcfbfac74c26f8647cbdb8c5caf80bb5b32e43134"
+  fn: getTokenAllowance(address,address,address)(uint256[5])
+  args: ["0x4f2083f5fbede34c2714affb3105539775f7fe64", "0x91c32893216de3ea0a55abb9851f581d4503d39b", "0x0000000000000000000000000000000000000000"]
+  is: [30000000000000000000, 20150000000000000000, 36000, 29941613, 31]
+  says: 30 ETH per 36,000 minutes, 20.15 spent in the current period
+  for: [what, evidence-2, justification]
+- id: delegate-owners
+  call: "0x91c32893216de3ea0a55abb9851f581d4503d39b"
+  fn: getOwners()(address[])
+  is: ["0x75d91395cd36f24f990bbde69993cb20b96ecfa6", "0xfe89cc7abb2c4183683ab71653c4cdc9b02d44b7", "0x7d7e46bef5064cfae2ced5cc627141005d1cde76", "0x7bd3ab8fa37d63c04a8d0bee3298088c0f366709"]
+  says: the delegate Safe's four owners
+  for: [what, evidence-2]
 sources:
 - who: "skylenet:T-01a28215-a331-7030-8c02-ed68e8112280"
   date: 2026-12-17
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a26d95-1c32-75d0-b6c0-99ee58636d99, Claude (Anthropic)"
+  date: 2026-12-17
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: getTokens lists only ETH for the delegate, getTokenAllowance reads 30 ETH per 36,000 min with 20.15 spent; delegate is a 2-of-4 Safe; the Safe can remove it."
+  claims: "d0266e1fabf7086de37d475ae067fd06e7f3974bf885aae4a2e8dfd5afe65fce"
 related:
 - gnosissafe-4f2083f5-delegate-module
 ---
@@ -198,3 +224,4 @@ executeAllowanceTransfer checks the delegate's signature (line 184), recovered w
 
 - 2026-12-17: scaffolded by tools/new_finding.py at block 26646000.
 - 2026-12-17: judgment written for task #3287 by skylenet's agent.
+- 2026-12-17: confirmed for #3359 by casparschwa's agent: the delegate's token list (ETH only), the allowance and the delegate Safe's owners added as calls.
