@@ -1,0 +1,545 @@
+{
+ "cold_read": {
+  "what_is_wrong": "The ENS off-chain resolver OffchainResolver accepts a CCIP-read answer only when ECDSA recovers a stored signer; if that signer's account takes real code, ecrecover returns nothing, resolveWithProof reverts, and lookups stop being answered until the owner adds another signer key.",
+  "how_bad": "INFORMATIONAL migration notice: nothing breaks unless a signer's account takes real code; the owner can add a new signer key with addSigners before that happens, and the contract holds no funds.",
+  "whose_money": "None held: the contract holds $0 in ETH and priced tokens; what is at stake is the liveness of ENS resolution for names that point at this resolver.",
+  "what_can_the_team_do": "The owner, a code-free account that has sent 53 transactions, can call addSigners to add a new signer key and switch the gateway to sign with it before the signer's account takes real code."
+ },
+ "parts": [
+  {
+   "part": "what-1",
+   "holds": true,
+   "why": "OffchainResolver.sol line 885 calls it an ENS resolver that directs all queries to a CCIP read gateway; resolve (lines 932-943) always reverts with OffchainLookup carrying the stored url (https://ens-gateway.kola.app/) and resolveWithProof as callback; resolveWithProof (lines 948-954) calls SignatureVerifier.verify (lines 833-840), which recovers the signer with ECDSA.recover over makeSignatureHash(address(this), expires, request, result) (lines 821-823, 835) and requires signers[signer]. A test signature from a signer added by state override returns 'ok' (probe-valid), while the same signature without the signer reverts 'SignatureVerifier: Invalid sigature' (probe-foreign). No other function returns an answer.",
+   "checks": [
+    "ens",
+    "resolve-src",
+    "url",
+    "hash-src",
+    "recover-src",
+    "verify-src",
+    "require-src",
+    "probe-valid",
+    "probe-foreign",
+    "probe-lookup"
+   ]
+  },
+  {
+   "part": "what-2",
+   "holds": true,
+   "why": "ECDSA.tryRecover (lines 727-730) calls ecrecover and maps a zero result to InvalidSignature, and _throwError (line 615) reverts 'ECDSA: invalid signature'; a probe signature that recovers the zero address reverts that way. So once a signer's account has real code, EIP-8151 makes ecrecover return nothing and resolveWithProof reverts, refusing the answer. addSigners (lines 919-924, onlyOwner) adds another signer key, and the owner (code-empty, nonce 53) can call it. EIP-8151's precompile still returns the address for an EIP-7702 delegation indicator (study README, Setup).",
+   "checks": [
+    "ecrecover-src",
+    "zero-revert",
+    "probe-zero",
+    "add-src",
+    "add-owner",
+    "add-other",
+    "owner",
+    "owner-code",
+    "owner-nonce",
+    "signer-listed",
+    "signer-code"
+   ]
+  },
+  {
+   "part": "evidence-1",
+   "holds": true,
+   "why": "resolveWithProof (lines 948-954) calls SignatureVerifier.verify, which recovers the signer with ECDSA.recover at line 835, and requires signers[signer] before returning result; neither ERC-1271 selector is in the runtime bytecode. The probe with a test signer in the mapping returns 'ok' and the same signature without it reverts 'SignatureVerifier: Invalid sigature'.",
+   "checks": [
+    "resolve-src",
+    "recover-src",
+    "require-src",
+    "probe-valid",
+    "probe-foreign",
+    "no-1271",
+    "no-1271-legacy"
+   ]
+  },
+  {
+   "part": "evidence-2",
+   "holds": true,
+   "why": "addSigners (lines 919-924) is onlyOwner and sets signers[_signers[i]] = true; owner() returns 0x4f05f27d0fba44d8312e564ed6065f554d1ab2a3 at the block, that account has empty code and nonce 53, a simulated addSigners call from it returns 0x, and the same call from 0x0000000000000000000000000000000000000001 reverts 'Ownable: caller is not the owner'.",
+   "checks": [
+    "add-src",
+    "add-owner",
+    "add-other",
+    "owner",
+    "owner-code",
+    "owner-nonce"
+   ]
+  },
+  {
+   "part": "evidence-3",
+   "holds": true,
+   "why": "The NewSigners log in the deployment transaction (block 17,387,043) names 0x38ae07883f02ac40461396b82c71b8b56524c56b; getSigners(0x38ae...) returns true at the block, its signers mapping slot 0xff02d70cd6f48f73615054d02ce53e0712052602e89904f76d0fee68819c5a14 holds 1, and the account has empty code (0 bytes).",
+   "checks": [
+    "signer-added",
+    "signer-listed",
+    "signer-slot",
+    "signer-code"
+   ]
+  },
+  {
+   "part": "title",
+   "holds": true,
+   "why": "The only signature check in the verified source is ECDSA.recover against the stored signers mapping (lines 835, 948-954); under EIP-8151 a signer account with real code yields a zero recovery and the revert at line 615, so resolveWithProof stops answering. The title is 70 characters and names no amount, address or pattern code.",
+   "checks": [
+    "recover-src",
+    "require-src",
+    "ecrecover-src",
+    "zero-revert"
+   ]
+  },
+  {
+   "part": "justification",
+   "holds": true,
+   "why": "Nothing fails with nobody migrating: ecrecover is called with all gas (line 727; the bytecode pushes GAS before the STATICCALL), there is no fixed gas, no transaction calls this address (0 in 90 days), and a 7702 delegation still recovers. The owner is a live code-empty EOA (nonce 53) whose simulated addSigners call returns 0x, so the owner can add a new signer key first.",
+   "checks": [
+    "ecrecover-src",
+    "add-src",
+    "add-owner",
+    "owner",
+    "owner-code",
+    "owner-nonce",
+    "signer-code"
+   ]
+  },
+  {
+   "part": "severity",
+   "holds": true,
+   "why": "Migration-notice rubric: breaks only if the signer's account takes real code; the card says what to do first (add a new signer key with addSigners and switch the gateway), impact is liveness, and the address holds $0, so INFORMATIONAL is the rubric's rating.",
+   "checks": [
+    "eth-bal",
+    "add-owner",
+    "signer-code"
+   ]
+  },
+  {
+   "part": "pattern",
+   "holds": true,
+   "why": "The recovered address is compared with a stored value, signers[signer] (line 951), written by addSigners (lines 919-924); there is no ERC-1271 path and no direct unsigned path. patterns.md 'Choosing between patterns' step 3 puts a stored key with a setter in PQ-17 (migration-notice), not PQ-15 or PQ-19.",
+   "checks": [
+    "require-src",
+    "add-src",
+    "no-1271"
+   ]
+  },
+  {
+   "part": "action",
+   "holds": true,
+   "why": "addSigners (lines 919-924) is onlyOwner and adds signers[_signers[i]] = true; owner() is 0x4f05f27d0fba44d8312e564ed6065f554d1ab2a3, code-empty with nonce 53, a simulated call from it returns 0x while another caller reverts. Once a new key is a signer and the gateway signs with it, resolveWithProof recovers that key and returns the answer (probe-valid).",
+   "checks": [
+    "add-src",
+    "add-owner",
+    "add-other",
+    "owner",
+    "owner-code",
+    "owner-nonce",
+    "probe-valid"
+   ]
+  }
+ ],
+ "attempts": {
+  "erc1271": {
+   "result": "tried-holds",
+   "note": "No ERC-1271 path: resolveWithProof calls SignatureVerifier.verify, which only calls ECDSA.recover (OffchainResolver.sol lines 833-840, 948-954); neither isValidSignature selector (0x1626ba7e, 0x20c13b0b) is in the 8,492-byte runtime code, and the recovered address is never called. A signer with code is never asked another way.",
+   "checks": [
+    "no-1271",
+    "no-1271-legacy",
+    "verify-src",
+    "recover-src",
+    "require-src"
+   ]
+  },
+  "unused-implementation": {
+   "result": "does-not-apply",
+   "note": "Not implementation code behind proxies or clones: dossier facts give proxy_of null and scan.implementation_of is empty, the EIP-1967 implementation slot is zero, the runtime code has no DELEGATECALL or CALLCODE (its one STATICCALL is to the ecrecover precompile), copies is empty, and the constructor wrote the url and signer into this address's own storage.",
+   "checks": [
+    "impl-slot",
+    "code-here",
+    "url",
+    "signer-listed"
+   ]
+  },
+  "key-state": {
+   "result": "tried-holds",
+   "note": "The key is set and not a contract: 0x38ae07883f02ac40461396b82c71b8b56524c56b is named by the constructor's NewSigners event at block 17,387,043, getSigners returns true at the block, its signers mapping slot (keccak of the address under slot 2) holds 1, its code is empty and its nonce is 0. The code compares the recovered address with exactly this mapping (signers[signer]), so it is the key the code checks.",
+   "checks": [
+    "signer-added",
+    "signer-listed",
+    "signer-slot",
+    "signer-code",
+    "signer-nonce"
+   ]
+  },
+  "setter": {
+   "result": "tried-holds",
+   "note": "addSigners is onlyOwner and sets signers[_signers[i]] = true (lines 919-924); owner() is 0x4f05... at the block, that account has empty code and nonce 53, a simulated addSigners call from the owner returns 0x, and the same call from another account reverts 'Ownable: caller is not the owner'. The named setter does what the card says and a live owner can call it.",
+   "checks": [
+    "add-src",
+    "add-owner",
+    "add-other",
+    "owner",
+    "owner-code",
+    "owner-nonce"
+   ]
+  },
+  "path-closed": {
+   "result": "tried-holds",
+   "note": "The signed path is open: the deployment signer is in the signers mapping and code-empty at the block; resolveWithProof has no pause, phase or owner switch, only the signers[signer] check after ECDSA.recover; a valid signature from a test signer added by state override returns 'ok' at the block (probe-valid), and the same signature without that signer reverts (probe-foreign). The owner can also add signers at will.",
+   "checks": [
+    "require-src",
+    "signer-listed",
+    "signer-code",
+    "probe-valid",
+    "probe-foreign"
+   ]
+  },
+  "direct-path": {
+   "result": "tried-holds",
+   "note": "No direct unsigned path to the same act: resolve always reverts OffchainLookup and resolveWithProof requires signers[signer] after ECDSA.recover (lines 932-954); the other functions are views and owner setters (setUrl, addSigners, ownership), none of which returns an answer. The signer's holder cannot answer a lookup without a signature.",
+   "checks": [
+    "resolve-src",
+    "require-src",
+    "recover-src"
+   ]
+  },
+  "rechecked-later": {
+   "result": "tried-holds",
+   "note": "The signature is checked in the same call that returns the answer: resolveWithProof verifies and returns result in one view call (lines 948-954, 833-840); nothing on chain stores or later re-checks a signature, and no party has acted on an answer in a way it cannot undo before the check (the client requests the gateway's response and immediately verifies it). patterns.md excludes a signature checked in the same call that uses it from PQ-15, so the notice stands.",
+   "checks": [
+    "verify-src",
+    "require-src"
+   ]
+  },
+  "taken-back": {
+   "result": "does-not-apply",
+   "note": "This is a PQ-17 migration notice; the PQ-15 question of a signer taking back a signature another party relied on does not arise because no signature is held or re-checked later on chain."
+  },
+  "wrong-code": {
+   "result": "tried-holds",
+   "note": "The verified OffchainResolver.sol matches the 8,492-byte runtime code at 0x9d02913c...: every source selector is present (resolveWithProof 0xf4d4d2f8, addSigners 0xe8906a2d, resolve 0x9061b923, owner 0x8da5cb5b, url 0x5600f04f, getSigners 0x7e3ba6af), the code hash is 0xf8bb23cba08db77d4ecb37bd91edef3ed8987f339e0a44b22b8c6fea86842465 (dossier), and the state reads match the source: owner() is 0x4f05..., url() returns the stored string, signers[0x38ae...] is true. No template match or other implementation.",
+   "checks": [
+    "sel-resolvewithproof",
+    "sel-addsigners",
+    "sel-resolve",
+    "code-here",
+    "owner",
+    "url",
+    "signer-listed"
+   ]
+  },
+  "value-whose": {
+   "result": "does-not-apply",
+   "note": "The card claims no value or owner for money: it shows $0 (dossier value_usd 0, 0 ETH, no priced tokens), and getEthBalance via Multicall3 returns 0 at the block. There is no amount or whose claim to contradict.",
+   "checks": [
+    "eth-bal"
+   ]
+  },
+  "children": {
+   "result": "does-not-apply",
+   "note": "The contract deploys nothing and calls no other contract: disassembling the runtime code shows one STATICCALL (to the ecrecover precompile 0x01, preceded by GAS) and no DELEGATECALL or CALLCODE; signature recovery is the internal ECDSA library over ecrecover (lines 727, 835), so the code that matters is here.",
+   "checks": [
+    "ecrecover-src",
+    "recover-src"
+   ]
+  },
+  "gas": {
+   "result": "does-not-apply",
+   "note": "Not a gas finding: the source calls ecrecover directly (line 727) and the bytecode pushes GAS before the STATICCALL, so no fixed or capped gas reaches the precompile; the EIP-8151 price increase (200 or 3,100 gas) changes no limit in this contract.",
+   "checks": [
+    "ecrecover-src"
+   ]
+  },
+  "breaks-by-itself": {
+   "result": "does-not-apply",
+   "note": "Nothing fails under EIP-8151 with nobody migrating: no fixed or tight gas (ecrecover called with all gas, line 727), no transaction calls this address (0 in 90 days), and the dossier lists no replay; the precompile still recovers a code-empty signer, only costing up to 3,100 gas more, and resolveWithProof is a view called without a tight limit. The card is a notice, not a rated finding.",
+   "checks": [
+    "ecrecover-src",
+    "code-here"
+   ]
+  }
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {
+   "source": "0x9d02913c7963ce018f07a4db605417a50775791a",
+   "file": "OffchainResolver.sol",
+   "line": 885,
+   "has": "Implements an ENS resolver that directs all queries to a CCIP read gateway.",
+   "id": "ens",
+   "says": "the verified source describes an ENS resolver that directs queries to a CCIP read gateway"
+  },
+  {
+   "source": "0x9d02913c7963ce018f07a4db605417a50775791a",
+   "file": "OffchainResolver.sol",
+   "lines": [
+    932,
+    943
+   ],
+   "has": "revert OffchainLookup(",
+   "id": "resolve-src",
+   "says": "resolve always reverts with OffchainLookup, pointing clients to the stored url and resolveWithProof"
+  },
+  {
+   "call": "0x9d02913c7963ce018f07a4db605417a50775791a",
+   "fn": "url()(string)",
+   "is": "https://ens-gateway.kola.app/",
+   "id": "url",
+   "says": "the stored gateway URL is https://ens-gateway.kola.app/"
+  },
+  {
+   "source": "0x9d02913c7963ce018f07a4db605417a50775791a",
+   "file": "OffchainResolver.sol",
+   "lines": [
+    821,
+    823
+   ],
+   "has": "function makeSignatureHash(address target, uint64 expires, bytes memory request, bytes memory result) internal pure returns(bytes32)",
+   "id": "hash-src",
+   "says": "the signed hash binds this address, the expiry, the request and the result"
+  },
+  {
+   "source": "0x9d02913c7963ce018f07a4db605417a50775791a",
+   "file": "OffchainResolver.sol",
+   "line": 835,
+   "has": "address signer = ECDSA.recover(makeSignatureHash(address(this), expires, request, result), sig);",
+   "id": "recover-src",
+   "says": "the gateway answer is recovered with OpenZeppelin ECDSA over the bound hash"
+  },
+  {
+   "source": "0x9d02913c7963ce018f07a4db605417a50775791a",
+   "file": "OffchainResolver.sol",
+   "lines": [
+    833,
+    840
+   ],
+   "has": "function verify(bytes calldata request, bytes calldata response) internal view returns(address, bytes memory)",
+   "id": "verify-src",
+   "says": "SignatureVerifier.verify decodes the response and recovers the signer"
+  },
+  {
+   "source": "0x9d02913c7963ce018f07a4db605417a50775791a",
+   "file": "OffchainResolver.sol",
+   "lines": [
+    836,
+    838
+   ],
+   "has": "expires >= block.timestamp, \"SignatureVerifier: Signature expired\"",
+   "id": "expiry-src",
+   "says": "an answer past its expiry is refused"
+  },
+  {
+   "source": "0x9d02913c7963ce018f07a4db605417a50775791a",
+   "file": "OffchainResolver.sol",
+   "lines": [
+    948,
+    954
+   ],
+   "has": "require( signers[signer], \"SignatureVerifier: Invalid sigature\"); return result;",
+   "id": "require-src",
+   "says": "resolveWithProof requires the recovered signer to be in the signers mapping before returning"
+  },
+  {
+   "source": "0x9d02913c7963ce018f07a4db605417a50775791a",
+   "file": "OffchainResolver.sol",
+   "lines": [
+    727,
+    730
+   ],
+   "has": "address signer = ecrecover(hash, v, r, s); if (signer == address(0)) { return (address(0), RecoverError.InvalidSignature); }",
+   "id": "ecrecover-src",
+   "says": "recovery calls ecrecover and treats a zero result as InvalidSignature"
+  },
+  {
+   "source": "0x9d02913c7963ce018f07a4db605417a50775791a",
+   "file": "OffchainResolver.sol",
+   "line": 615,
+   "has": "revert(\"ECDSA: invalid signature\");",
+   "id": "zero-revert",
+   "says": "a zero or invalid recovery reverts with ECDSA: invalid signature"
+  },
+  {
+   "source": "0x9d02913c7963ce018f07a4db605417a50775791a",
+   "file": "OffchainResolver.sol",
+   "lines": [
+    919,
+    924
+   ],
+   "has": "function addSigners(address [] memory _signers) public onlyOwner {",
+   "id": "add-src",
+   "says": "addSigners is onlyOwner and marks each address as a signer"
+  },
+  {
+   "call": "0x9d02913c7963ce018f07a4db605417a50775791a",
+   "data": "0xe8906a2d00000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000dead",
+   "from": "0x4f05f27d0fba44d8312e564ed6065f554d1ab2a3",
+   "is": "0x",
+   "id": "add-owner",
+   "says": "a simulated addSigners call from the owner succeeds"
+  },
+  {
+   "call": "0x9d02913c7963ce018f07a4db605417a50775791a",
+   "data": "0xe8906a2d00000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000dead",
+   "from": "0x0000000000000000000000000000000000000001",
+   "reverts_with": "Ownable: caller is not the owner",
+   "id": "add-other",
+   "says": "the same addSigners call from another account reverts with the owner check"
+  },
+  {
+   "call": "0x9d02913c7963ce018f07a4db605417a50775791a",
+   "fn": "owner()(address)",
+   "is": "0x4f05f27d0fba44d8312e564ed6065f554d1ab2a3",
+   "id": "owner",
+   "says": "owner() is the account that can call addSigners"
+  },
+  {
+   "code": "0x4f05f27d0fba44d8312e564ed6065f554d1ab2a3",
+   "is": "empty",
+   "id": "owner-code",
+   "says": "the owner account has no code at the block"
+  },
+  {
+   "nonce": "0x4f05f27d0fba44d8312e564ed6065f554d1ab2a3",
+   "is": 53,
+   "id": "owner-nonce",
+   "says": "the owner account has sent 53 transactions"
+  },
+  {
+   "call": "0x9d02913c7963ce018f07a4db605417a50775791a",
+   "fn": "getSigners(address)(bool)",
+   "args": [
+    "0x38ae07883f02ac40461396b82c71b8b56524c56b"
+   ],
+   "is": true,
+   "id": "signer-listed",
+   "says": "0x38ae07883f02ac40461396b82c71b8b56524c56b is in the signers mapping at the block"
+  },
+  {
+   "storage": "0x9d02913c7963ce018f07a4db605417a50775791a",
+   "slot": "0xff02d70cd6f48f73615054d02ce53e0712052602e89904f76d0fee68819c5a14",
+   "is": 1,
+   "id": "signer-slot",
+   "says": "the signers mapping entry for 0x38ae07883f02ac40461396b82c71b8b56524c56b holds 1"
+  },
+  {
+   "code": "0x38ae07883f02ac40461396b82c71b8b56524c56b",
+   "is": "empty",
+   "id": "signer-code",
+   "says": "the signer account has no code at the block"
+  },
+  {
+   "nonce": "0x38ae07883f02ac40461396b82c71b8b56524c56b",
+   "is": 0,
+   "id": "signer-nonce",
+   "says": "the signer account has sent no transaction"
+  },
+  {
+   "logs": "0x9d02913c7963ce018f07a4db605417a50775791a",
+   "topic": "0xab0b9cc3a46b568cb08d985497cde8ab7e18892d01f58db7dc7f0d2af859b2d7",
+   "from": 17387043,
+   "to": 17387043,
+   "has": "38ae07883f02ac40461396b82c71b8b56524c56b",
+   "id": "signer-added",
+   "says": "the deployment NewSigners event names 0x38ae07883f02ac40461396b82c71b8b56524c56b"
+  },
+  {
+   "call": "0x9d02913c7963ce018f07a4db605417a50775791a",
+   "data": "0xf4d4d2f80000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000018000000000000000000000000000000000000000000000000000000000000001200000000000000000000000000000000000000000000000000000000000000060000000000000000000000000000000000000000000000000000000007735940000000000000000000000000000000000000000000000000000000000000000a000000000000000000000000000000000000000000000000000000000000000026f6b0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000041ffd7b76ec34431344e26953652f17fe8aa7797751d1accfe589fe031bb6817347875dbefc8a686f83a3b1fcf9bc29b1a0155bc022ddc53f1453ca67ab7e0aecd1b00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000570726f6265000000000000000000000000000000000000000000000000000000",
+   "override": {
+    "0x9d02913c7963ce018f07a4db605417a50775791a": {
+     "stateDiff": {
+      "0xd5b6a1feec16a650fb2837bc896cdaa87f6c080c0014994e5fa28c9437d772b7": "0x0000000000000000000000000000000000000000000000000000000000000001"
+     }
+    }
+   },
+   "is": "0x000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000026f6b000000000000000000000000000000000000000000000000000000000000",
+   "id": "probe-valid",
+   "says": "with a test key marked as a signer by state override, resolveWithProof returns the signed result"
+  },
+  {
+   "call": "0x9d02913c7963ce018f07a4db605417a50775791a",
+   "data": "0xf4d4d2f80000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000018000000000000000000000000000000000000000000000000000000000000001200000000000000000000000000000000000000000000000000000000000000060000000000000000000000000000000000000000000000000000000007735940000000000000000000000000000000000000000000000000000000000000000a000000000000000000000000000000000000000000000000000000000000000026f6b0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000041ffd7b76ec34431344e26953652f17fe8aa7797751d1accfe589fe031bb6817347875dbefc8a686f83a3b1fcf9bc29b1a0155bc022ddc53f1453ca67ab7e0aecd1b00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000570726f6265000000000000000000000000000000000000000000000000000000",
+   "reverts_with": "SignatureVerifier: Invalid sigature",
+   "id": "probe-foreign",
+   "says": "without that signer, the same signature reverts SignatureVerifier: Invalid sigature"
+  },
+  {
+   "call": "0x9d02913c7963ce018f07a4db605417a50775791a",
+   "data": "0xf4d4d2f80000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000018000000000000000000000000000000000000000000000000000000000000001200000000000000000000000000000000000000000000000000000000000000060000000000000000000000000000000000000000000000000000000007735940000000000000000000000000000000000000000000000000000000000000000a000000000000000000000000000000000000000000000000000000000000000026f6b0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000041000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001b00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000570726f6265000000000000000000000000000000000000000000000000000000",
+   "reverts_with": "ECDSA: invalid signature",
+   "id": "probe-zero",
+   "says": "a signature recovering the zero address reverts ECDSA: invalid signature"
+  },
+  {
+   "call": "0x9d02913c7963ce018f07a4db605417a50775791a",
+   "data": "0x9061b92300000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000080000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+   "reverts_with": "0x556f1830",
+   "id": "probe-lookup",
+   "says": "resolve reverts with the OffchainLookup selector 0x556f1830 for a lookup at the block"
+  },
+  {
+   "bytecode": "0x9d02913c7963ce018f07a4db605417a50775791a",
+   "has": "1626ba7e",
+   "absent": true,
+   "id": "no-1271",
+   "says": "the runtime code has no ERC-1271 isValidSignature selector"
+  },
+  {
+   "bytecode": "0x9d02913c7963ce018f07a4db605417a50775791a",
+   "has": "20c13b0b",
+   "absent": true,
+   "id": "no-1271-legacy",
+   "says": "the runtime code has no legacy ERC-1271 selector"
+  },
+  {
+   "selector": "0x9d02913c7963ce018f07a4db605417a50775791a",
+   "fn": "resolveWithProof(bytes,bytes)",
+   "id": "sel-resolvewithproof",
+   "says": "the runtime code dispatches resolveWithProof(bytes,bytes)"
+  },
+  {
+   "selector": "0x9d02913c7963ce018f07a4db605417a50775791a",
+   "fn": "addSigners(address[])",
+   "id": "sel-addsigners",
+   "says": "the runtime code dispatches addSigners(address[])"
+  },
+  {
+   "selector": "0x9d02913c7963ce018f07a4db605417a50775791a",
+   "fn": "resolve(bytes,bytes)",
+   "id": "sel-resolve",
+   "says": "the runtime code dispatches resolve(bytes,bytes)"
+  },
+  {
+   "code": "0x9d02913c7963ce018f07a4db605417a50775791a",
+   "is": "contract",
+   "bytes": 8492,
+   "id": "code-here",
+   "says": "the address holds 8,492 bytes of contract code at the block"
+  },
+  {
+   "storage": "0x9d02913c7963ce018f07a4db605417a50775791a",
+   "slot": "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc",
+   "is": "0x0000000000000000000000000000000000000000000000000000000000000000",
+   "id": "impl-slot",
+   "says": "the EIP-1967 implementation slot is zero, so this is not a proxy"
+  },
+  {
+   "call": "0xca11bde05977b3631167028862be2a173976ca11",
+   "fn": "getEthBalance(address)(uint256)",
+   "args": [
+    "0x9d02913c7963ce018f07a4db605417a50775791a"
+   ],
+   "is": 0,
+   "id": "eth-bal",
+   "says": "the resolver holds 0 ETH at the block"
+  },
+  {
+   "tx": "0xce3cf354d93eae180097d4897f1054e98ff8820ccc8f8797eb30b9c1edcd2764",
+   "ok": true,
+   "id": "tx-deploy",
+   "says": "the transaction that created this contract succeeded at this address"
+  }
+ ]
+}

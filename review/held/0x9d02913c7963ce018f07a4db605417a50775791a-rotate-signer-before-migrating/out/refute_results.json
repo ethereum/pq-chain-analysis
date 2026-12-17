@@ -1,0 +1,206 @@
+[
+ {
+  "id": "ens",
+  "says": "the verified source describes an ENS resolver that directs queries to a CCIP read gateway",
+  "status": "ok",
+  "found": "OffchainResolver.sol lines 885-885: * Implements an ENS resolver that directs all queries to a CCIP read gateway."
+ },
+ {
+  "id": "resolve-src",
+  "says": "resolve always reverts with OffchainLookup, pointing clients to the stored url and resolveWithProof",
+  "status": "ok",
+  "found": "OffchainResolver.sol lines 932-943: function resolve(bytes calldata name, bytes calldata data) external override view returns(bytes memory) { bytes memory c"
+ },
+ {
+  "id": "url",
+  "says": "the stored gateway URL is https://ens-gateway.kola.app/",
+  "status": "ok",
+  "found": "https://ens-gateway.kola.app/"
+ },
+ {
+  "id": "hash-src",
+  "says": "the signed hash binds this address, the expiry, the request and the result",
+  "status": "ok",
+  "found": "OffchainResolver.sol lines 821-823: function makeSignatureHash(address target, uint64 expires, bytes memory request, bytes memory result) internal pure retu"
+ },
+ {
+  "id": "recover-src",
+  "says": "the gateway answer is recovered with OpenZeppelin ECDSA over the bound hash",
+  "status": "ok",
+  "found": "OffchainResolver.sol lines 835-835: address signer = ECDSA.recover(makeSignatureHash(address(this), expires, request, result), sig);"
+ },
+ {
+  "id": "verify-src",
+  "says": "SignatureVerifier.verify decodes the response and recovers the signer",
+  "status": "ok",
+  "found": "OffchainResolver.sol lines 833-840: function verify(bytes calldata request, bytes calldata response) internal view returns(address, bytes memory) { (bytes m"
+ },
+ {
+  "id": "expiry-src",
+  "says": "an answer past its expiry is refused",
+  "status": "ok",
+  "found": "OffchainResolver.sol lines 836-838: require( expires >= block.timestamp, \"SignatureVerifier: Signature expired\");"
+ },
+ {
+  "id": "require-src",
+  "says": "resolveWithProof requires the recovered signer to be in the signers mapping before returning",
+  "status": "ok",
+  "found": "OffchainResolver.sol lines 948-954: function resolveWithProof(bytes calldata response, bytes calldata extraData) external view returns(bytes memory) { (addr"
+ },
+ {
+  "id": "ecrecover-src",
+  "says": "recovery calls ecrecover and treats a zero result as InvalidSignature",
+  "status": "ok",
+  "found": "OffchainResolver.sol lines 727-730: address signer = ecrecover(hash, v, r, s); if (signer == address(0)) { return (address(0), RecoverError.InvalidSignature"
+ },
+ {
+  "id": "zero-revert",
+  "says": "a zero or invalid recovery reverts with ECDSA: invalid signature",
+  "status": "ok",
+  "found": "OffchainResolver.sol lines 615-615: revert(\"ECDSA: invalid signature\");"
+ },
+ {
+  "id": "add-src",
+  "says": "addSigners is onlyOwner and marks each address as a signer",
+  "status": "ok",
+  "found": "OffchainResolver.sol lines 919-924: function addSigners(address [] memory _signers) public onlyOwner { for(uint i = 0; i < _signers.length; i++) { signers[_"
+ },
+ {
+  "id": "add-owner",
+  "says": "a simulated addSigners call from the owner succeeds",
+  "status": "ok",
+  "found": "0x"
+ },
+ {
+  "id": "add-other",
+  "says": "the same addSigners call from another account reverts with the owner check",
+  "status": "ok",
+  "found": "reverted (eth_call: {'data': '0x08c379a0000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000204f)"
+ },
+ {
+  "id": "owner",
+  "says": "owner() is the account that can call addSigners",
+  "status": "ok",
+  "found": "0x4f05f27d0fba44d8312e564ed6065f554d1ab2a3"
+ },
+ {
+  "id": "owner-code",
+  "says": "the owner account has no code at the block",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "owner-nonce",
+  "says": "the owner account has sent 53 transactions",
+  "status": "ok",
+  "found": "53"
+ },
+ {
+  "id": "signer-listed",
+  "says": "0x38ae07883f02ac40461396b82c71b8b56524c56b is in the signers mapping at the block",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "signer-slot",
+  "says": "the signers mapping entry for 0x38ae07883f02ac40461396b82c71b8b56524c56b holds 1",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000001"
+ },
+ {
+  "id": "signer-code",
+  "says": "the signer account has no code at the block",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "signer-nonce",
+  "says": "the signer account has sent no transaction",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "signer-added",
+  "says": "the deployment NewSigners event names 0x38ae07883f02ac40461396b82c71b8b56524c56b",
+  "status": "ok",
+  "found": "1 logs in blocks 17,387,043 to 17,387,043, the last in block 17,387,043"
+ },
+ {
+  "id": "probe-valid",
+  "says": "with a test key marked as a signer by state override, resolveWithProof returns the signed result",
+  "status": "ok",
+  "found": "0x000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000026f6b000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "probe-foreign",
+  "says": "without that signer, the same signature reverts SignatureVerifier: Invalid sigature",
+  "status": "ok",
+  "found": "reverted (eth_call: {'data': '0x08c379a00000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000002353)"
+ },
+ {
+  "id": "probe-zero",
+  "says": "a signature recovering the zero address reverts ECDSA: invalid signature",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted: ECDSA: invalid signature', 'data': '0x08c379a0000000000000000000000000000000000000000000000000000000000000)"
+ },
+ {
+  "id": "probe-lookup",
+  "says": "resolve reverts with the OffchainLookup selector 0x556f1830 for a lookup at the block",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted', 'data': '0x556f18300000000000000000000000009d02913c7963ce018f07a4db605417a50775791a0000000000000000000000)"
+ },
+ {
+  "id": "no-1271",
+  "says": "the runtime code has no ERC-1271 isValidSignature selector",
+  "status": "ok",
+  "found": "absent in 8,492 bytes"
+ },
+ {
+  "id": "no-1271-legacy",
+  "says": "the runtime code has no legacy ERC-1271 selector",
+  "status": "ok",
+  "found": "absent in 8,492 bytes"
+ },
+ {
+  "id": "sel-resolvewithproof",
+  "says": "the runtime code dispatches resolveWithProof(bytes,bytes)",
+  "status": "ok",
+  "found": "0xf4d4d2f8 present"
+ },
+ {
+  "id": "sel-addsigners",
+  "says": "the runtime code dispatches addSigners(address[])",
+  "status": "ok",
+  "found": "0xe8906a2d present"
+ },
+ {
+  "id": "sel-resolve",
+  "says": "the runtime code dispatches resolve(bytes,bytes)",
+  "status": "ok",
+  "found": "0x9061b923 present"
+ },
+ {
+  "id": "code-here",
+  "says": "the address holds 8,492 bytes of contract code at the block",
+  "status": "ok",
+  "found": "contract, 8,492 bytes"
+ },
+ {
+  "id": "impl-slot",
+  "says": "the EIP-1967 implementation slot is zero, so this is not a proxy",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "eth-bal",
+  "says": "the resolver holds 0 ETH at the block",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "tx-deploy",
+  "says": "the transaction that created this contract succeeded at this address",
+  "status": "ok",
+  "found": "block 17,387,043, to None, succeeded"
+ }
+]
