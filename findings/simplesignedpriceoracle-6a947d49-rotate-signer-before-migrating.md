@@ -189,6 +189,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: PQ-17 holds: _verifyQuote compares ECDSA.recover with _priceOracleSigners (line 188), setSigner is onlyOwner (269); signer 0xb352\u20261f05 codeless, nonce 1."
   claims: "8b46f4afef598921b0560941597a5330f067a314f26ef064359dd85c36037e7e"
+- who: "reader-145, Qwen"
+  date: 2026-12-17
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: PQ-17 holds: _verifyQuote compares ECDSA.recover with _priceOracleSigners (line 188), setSigner is onlyOwner (269); signer 0xb352\u20261f05 codeless, nonce 1."
+  claims: "8b46f4afef598921b0560941597a5330f067a314f26ef064359dd85c36037e7e"
 related: []
 ---
 

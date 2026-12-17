@@ -159,6 +159,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: mintPresaleTokens recovers ECDSA and compares presaleConfig.whitelistSigner (EliteForces.sol:2424-2427); onlyOwner setUpPresale (2295) rotates it; node confirms signer, owner, ended window, supply 200."
   claims: "c39c475786bf8e48707f90575c92e9feed3fd54ae59053d5a98828045162e6c5"
+- who: "reader-145, Qwen"
+  date: 2026-12-17
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: mintPresaleTokens recovers ECDSA and compares presaleConfig.whitelistSigner (EliteForces.sol:2424-2427); onlyOwner setUpPresale (2295) rotates it; node confirms signer, owner, ended window, supply 200."
+  claims: "c39c475786bf8e48707f90575c92e9feed3fd54ae59053d5a98828045162e6c5"
 related: []
 ---
 

@@ -496,6 +496,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All claims settled: ECDSA.recover at Governance.sol:274/328/331, weight from validator getGovernorWeight (GovernanceAdmin.sol:361), 18 governors \u00d7 100, min 1,260, six leaving 1,200 fails quorum, admin slot and updateValidators confirmed on node."
   claims: "768fac1b05023d74e3b14581136d639bb90fa2905ba1ce12d9eb9a57434efd2f"
+- who: "reader-145, Qwen"
+  date: 2026-12-17
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All claims settled: ECDSA.recover at Governance.sol:274/328/331, weight from validator getGovernorWeight (GovernanceAdmin.sol:361), 18 governors \u00d7 100, min 1,260, six leaving 1,200 fails quorum, admin slot and updateValidators confirmed on node."
+  claims: "768fac1b05023d74e3b14581136d639bb90fa2905ba1ce12d9eb9a57434efd2f"
 related: []
 ---
 

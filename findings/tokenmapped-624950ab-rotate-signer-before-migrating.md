@@ -269,6 +269,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: receive ecrecovers each signatory and requires it to equal the named signer with stored quota (Factory_.sol:2459-2462); the factory's governor can restore this implementation (2802-2806)."
   claims: "e926efd8b4bf9e64260e4b1de86b444a797b3b5a3769798fefb5279edc049169"
+- who: "reader-145, Qwen"
+  date: 2026-12-17
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: receive ecrecovers each signatory and requires it to equal the named signer with stored quota (Factory_.sol:2459-2462); the factory's governor can restore this implementation (2802-2806)."
+  claims: "e926efd8b4bf9e64260e4b1de86b444a797b3b5a3769798fefb5279edc049169"
 related: []
 ---
 

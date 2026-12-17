@@ -285,6 +285,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: PQ-17 notice holds: resolveWithProof reverts unless signers[ECDSA.recover] (OurOffchainResolver.sol:92-94); setSigner is onlyOwner (:50) and an owner call succeeds at the block."
   claims: "c8177c775e0fbc8e2805eabd80003b56fe9a6634d16d5dd77ff2b3356a3f8f2d"
+- who: "reader-145, Qwen"
+  date: 2026-12-17
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: PQ-17 notice holds: resolveWithProof reverts unless signers[ECDSA.recover] (OurOffchainResolver.sol:92-94); setSigner is onlyOwner (:50) and an owner call succeeds at the block."
+  claims: "c8177c775e0fbc8e2805eabd80003b56fe9a6634d16d5dd77ff2b3356a3f8f2d"
 related: []
 ---
 

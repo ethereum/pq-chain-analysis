@@ -288,6 +288,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: mintWhitelisted recovers ECDSA to campaign.validator (Launchpad.sol:51); no AddCampaign logs since deploy, owner EOA can add/update validator."
   claims: "7b2f4e275e7cb9fe737fdff9cb6e8070d9edd3aa90464594d602fcec43169dab"
+- who: "reader-145, Qwen"
+  date: 2026-12-17
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: mintWhitelisted recovers ECDSA to campaign.validator (Launchpad.sol:51); no AddCampaign logs since deploy, owner EOA can add/update validator."
+  claims: "7b2f4e275e7cb9fe737fdff9cb6e8070d9edd3aa90464594d602fcec43169dab"
 related: []
 ---
 
