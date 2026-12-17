@@ -277,3 +277,7 @@ at	key	who	step	outcome	detail
 2026-12-17T14:01:34Z	signed-shortcut-lost|0x66cf392d1627404311ee126292c4c949bccb3025	reader-153	take		
 2026-12-17T14:01:41Z	signed-shortcut-lost|0x667868f108e81e821dab5fa226740fc229d7fad8	reader-153	reader	removed	DogFab at 0x667868f1 is a factory whose only function newDog(address,address) deploys a Dog and sets its ward; the runtime dispatches only that selector (0x12147c0f) and has no ecrecover, permit, signed-order or ERC-1271 path, so EIP-8151 changes nothing here. It is in use (nonce 2, one Dog created at nonce 1). Two refuters agree.
 2026-12-17T14:02:13Z	signed-shortcut-lost|0x66fbe05e631400340e76d5246823c112052d761c	reader-153	take		
+2026-12-17T14:07:29Z	signed-shortcut-lost|0x66cf392d1627404311ee126292c4c949bccb3025	a-66cf392d	author	not-affected	not-affected
+2026-12-17T14:08:45Z	signed-shortcut-lost|0x90e9d7189d605a824c2481fe88a1d9a7ddfaf71d	reader-153	add		proxy of 0x66cf392d (ERC-1967): Tolani Utility Token TUT, 100,000,000 supply; the implementation row 0x66cf392d is not used on its own.
+2026-12-17T14:14:53Z	signed-shortcut-lost|0x66fbe05e631400340e76d5246823c112052d761c	a-66fbe05e	author	finding	confirmed INFORMATIONAL PQ-19 as metatransactionrelayer-66fbe05e-signed-shortcut-lost
+2026-12-17T14:16:10Z	signed-shortcut-lost|0x66cf392d1627404311ee126292c4c949bccb3025	r-66cf392d	refuter	agree	
