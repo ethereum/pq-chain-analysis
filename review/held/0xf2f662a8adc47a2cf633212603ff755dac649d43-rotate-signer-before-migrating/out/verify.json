@@ -1,0 +1,11 @@
+{
+ "verdict": "accept",
+ "class": "",
+ "reason": "Every stated claim holds from the re-run checks at block 26,438,999: the verified TransparentUpgradeableProxy 0xf2f662a8 (2,196 bytes) delegatecalls unverified implementation 0x95cf7b20 (21,284 bytes); executeMint/Burn/Transfer selectors are present, recover two ECDSA signatures via ecrecover (STATICCALL to precompile 1 with all gas, secp256k1 half-order bound) and have no ERC-1271 selector; override probes reach the checks with the real signer and revert with a wrong signer. platformSigner() is 0x298694225Dcb938240Bd25e74FC7F200434a7173, a 171-byte Safe 1.4.1 proxy contract with real code; the whitelist length is 0; PLATFORM_MANAGER_ROLE and USERS_MANAGER_ROLE have zero members; DEFAULT_ADMIN_ROLE is held by proxy admin 0xff64a8a1b41d64d01f79ce7be4d40f62c631b522 (EOA, nonce 519); its direct call to setPlatformSigner and grantRole reverts, upgradeToAndCall from it succeeds; setPlatformSigner/setUserWalletConfig succeed from role holders and setUserWalletConfig reverts for a non-whitelisted wallet. Contract holds 0 ETH. Candidate status right (bytecode evidence); PQ-17 migration notice INFORMATIONAL fits; no other finding for this address.",
+ "notes": [
+  "Header facts match; no duplicate; no cited transactions; two refuters agreed after two rounds of wording corrections."
+ ],
+ "claims": "dcfc8831712c4e7ad490c0f93c779f7b5ba78252f95a81c02d7e234b642ac8d2",
+ "model": "another model, from --prepare",
+ "at": "2026-12-17T16:57:33Z"
+}

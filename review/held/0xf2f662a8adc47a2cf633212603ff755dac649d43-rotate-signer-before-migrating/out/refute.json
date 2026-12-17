@@ -1,0 +1,227 @@
+{
+ "cold_read": {
+  "what_is_wrong": "Mint, burn and transfer on the relayer need ECDSA signatures, but the stored platform signer is a Safe contract with real code and the whitelist is empty, so the relayer accepts nothing at the block.",
+  "how_bad": "INFORMATIONAL, a dormant migration notice: the stored signer already has real code, no funds are held, and the admin can restart the contract by granting roles and replacing signers.",
+  "whose_money": "No one's: the address holds $0 (no ETH, no priced tokens) and no wallets are whitelisted at the block.",
+  "what_can_the_team_do": "The proxy admin can grant the platform and users manager roles via upgradeToAndCall (direct calls revert) or upgrade; a role holder can then call setPlatformSigner and setUserWalletConfig."
+ },
+ "parts": [
+  {
+   "part": "what-1",
+   "holds": true,
+   "why": "The implementation has executeMint, executeBurn and executeTransfer selectors; all three paths check the whitelist and call the single ecrecover helper (high-s rejected, no ERC-1271 path) twice, comparing both recovered addresses with stored signers. With signers overridden to key 1, mint, burn and transfer calls pass. Role-gated manualMint and manualBurn exist but no account holds MANUAL_MINTER_ROLE and manualOperationsWallet is zero.",
+   "checks": ["exec-mint-selector", "exec-burn-selector", "exec-transfer-selector", "ecrecover-call", "ecdsa-halforder", "no-1271", "mint-ok", "burn-ok", "transfer-ok", "manual-minter-count", "manual-wallet"]
+  },
+  {
+   "part": "what-2",
+   "holds": true,
+   "why": "platformSigner() and slot 0x133 both hold 0x2986...7173, whose code is 171 bytes (a Safe 1.4.1 proxy with masterCopy 0x4167...461a). getWhitelistLength() is 0, and executeMint, executeBurn and executeTransfer all revert at the whitelist check at the block, so the relayer accepts nothing.",
+   "checks": ["platform-signer", "slot-133", "signer-code", "signer-mastercopy", "signer-version", "whitelist-length", "mint-not-whitelisted", "burn-not-wl", "transfer-not-wl"]
+  },
+  {
+   "part": "what-3",
+   "holds": true,
+   "why": "The proxy admin slot holds the EOA 0xff64...b522 (no code, nonce 519), which is the sole DEFAULT_ADMIN_ROLE member. Its direct grantRole and setPlatformSigner calls revert at the transparent-proxy admin guard, while upgradeToAndCall and upgradeTo from it succeed. setPlatformSigner and setUserWalletConfig succeed only with their manager roles, which no account holds.",
+   "checks": ["proxy-admin-slot", "admin-code", "admin-nonce", "admin-role", "admin-role-member", "admin-direct-grant", "admin-direct-setter", "admin-grant", "admin-upgrade", "setter-selector", "setter-role", "setter-norole", "usetter-selector", "usetter-role", "usetter-norole", "platform-manager-count", "users-manager-count"]
+  },
+  {
+   "part": "evidence-1",
+   "holds": true,
+   "why": "The implementation at 0x95cf7b... (21,284 bytes, named by the proxy's EIP-1967 slot) contains one ecrecover call with all remaining gas, the half-order high-s constant, no ERC-1271 selectors 0x1626ba7e or 0x20c13b0b, and the executeMint/Burn/Transfer selectors; calls with signers overridden to key 1 pass.",
+   "checks": ["proxy-impl-slot", "impl-code", "ecrecover-call", "ecdsa-halforder", "no-1271", "no-legacy-1271", "exec-mint-selector", "exec-burn-selector", "exec-transfer-selector", "mint-ok", "burn-ok", "transfer-ok"]
+  },
+  {
+   "part": "evidence-2",
+   "holds": true,
+   "why": "The platform signer 0x2986...7173 is a Safe 1.4.1 proxy with 171 bytes of code. setPlatformSigner's selector and handler (role check, same-signer rejection, write to slot 0x133) are in the implementation, and setUserWalletConfig replaces a whitelisted wallet's signer when called with the users manager role.",
+   "checks": ["platform-signer", "signer-code", "signer-mastercopy", "signer-version", "setter-selector", "setter-body", "setter-role", "setter-same", "usetter-selector", "usetter-role", "usetter-nowl"]
+  },
+  {
+   "part": "evidence-3",
+   "holds": true,
+   "why": "EIP-8151 returns empty output when the recovered account has real code while an EIP-7702 delegation still recovers; the implementation's only recovery site is the ecrecover helper, and with the real Safe platform signer stored, key 1's signature is rejected with 0xa3653075.",
+   "checks": ["ref-eip8151", "ecrecover-call", "mint-real-signer"]
+  },
+  {
+   "part": "title",
+   "holds": true,
+   "why": "The title is 64 characters and states that the relayer refuses a stored signer whose account has real code; the stored platform signer is a Safe with 171 bytes of code and key 1's signature is refused when it is stored.",
+   "checks": ["platform-signer", "signer-code", "mint-real-signer"]
+  },
+  {
+   "part": "justification",
+   "holds": true,
+   "why": "It is 119 characters and states the dormancy (signer has real code, whitelist empty) and the fix path (admin grants roles via upgradeToAndCall, then role holders set signers), matching the state reads and the INFORMATIONAL migration-notice rating.",
+   "checks": ["signer-code", "whitelist-length", "admin-grant", "setter-role", "usetter-role", "platform-manager-count", "users-manager-count"]
+  },
+  {
+   "part": "severity",
+   "holds": true,
+   "why": "PQ-17 is in the migration-notice category and this contract is dormant with a live admin able to restart it; AGENTS.md keeps a dormant contract that a live owner could restart as an INFORMATIONAL notice that states the dormancy.",
+   "checks": ["signer-code", "whitelist-length", "admin-role", "admin-nonce", "admin-grant"]
+  },
+  {
+   "part": "pattern",
+   "holds": true,
+   "why": "The code compares recovered addresses with stored signers (platformSigner in slot 0x133 and the userInfo signer mapping at 0x137) and has callable setters, so PQ-17 (stored signer) fits rather than PQ-19, PQ-16 or PQ-21.",
+   "checks": ["platform-signer", "slot-133", "exec-mint-selector", "ecrecover-call", "setter-role", "usetter-role"]
+  },
+  {
+   "part": "action",
+   "holds": true,
+   "why": "The action names the verified path: the admin grants the manager roles via upgradeToAndCall (direct calls revert), then a role holder calls setPlatformSigner and setUserWalletConfig. Both setters were simulated with role overrides and succeed; the non-whitelisted guard on setUserWalletConfig is shown by its revert.",
+   "checks": ["admin-grant", "admin-direct-setter", "admin-direct-grant", "setter-role", "setter-selector", "usetter-role", "usetter-nowl", "usetter-selector"]
+  },
+  {
+   "part": "whose",
+   "holds": true,
+   "why": "The card reports $0 held and names no owner of value; ETH and RUBT balances are 0 and the whitelist is empty, so at value 0 the field may stay empty.",
+   "checks": ["eth-balance", "rubt-balance", "whitelist-length"]
+  },
+  {
+   "part": "impact",
+   "holds": true,
+   "why": "The impact is liveness: the signed mint/burn/transfer path is dead at the block (whitelist empty, platform signer has code) while the contract holds no ETH or tokens, so nothing is lost or locked.",
+   "checks": ["whitelist-length", "signer-code", "mint-not-whitelisted", "eth-balance", "rubt-balance"]
+  },
+  {
+   "part": "evidence_level",
+   "holds": true,
+   "why": "The implementation 0x95cf7b... has no verified source in the dossier, so the card's evidence level is bytecode and its claims are backed by bytecode and call checks.",
+   "checks": ["impl-code", "proxy-impl-slot", "ecrecover-call", "setter-selector"]
+  }
+ ],
+ "attempts": {
+  "erc1271": {
+   "result": "tried-holds",
+   "note": "Searched the implementation: no ERC-1271 selector 0x1626ba7e or legacy 0x20c13b0b, only one ecrecover call site (the helper at 0x3c11 called once, with all remaining gas) and the high-s rejection; no extcodesize branch on the signer, and executeMint/Burn/Transfer compare recovered addresses with stored signers.",
+   "checks": ["no-1271", "no-legacy-1271", "ecrecover-call", "ecdsa-halforder", "mint-real-signer"]
+  },
+  "unused-implementation": {
+   "result": "does-not-apply",
+   "note": "The card's address is the TransparentUpgradeableProxy itself, initialized (slot 0 = 1) with the implementation in its EIP-1967 slot and configured (platform signer, token, EntryPoint); it is not an implementation never used alone.",
+   "checks": ["proxy-code", "proxy-impl-slot", "proxy-init", "platform-signer"]
+  },
+  "key-state": {
+   "result": "tried-holds",
+   "note": "The key the card speaks of is slot 0x133's platformSigner 0x2986...7173, a 171-byte Safe 1.4.1 contract (already code, as the card states). The code compares ecrecover to that slot and key 1's signature is rejected with 0xa3653075 when it is the stored signer, so the key is the one the code checks and the card's dormancy statement holds.",
+   "checks": ["platform-signer", "slot-133", "signer-code", "signer-mastercopy", "signer-version", "mint-real-signer", "whitelist-length"]
+  },
+  "setter": {
+   "result": "tried-holds",
+   "note": "setPlatformSigner and setUserWalletConfig exist and succeed when called with their manager roles (overrides); the admin EOA 0xff64...b522 is the sole DEFAULT_ADMIN_ROLE holder and can grant a role via upgradeToAndCall (its direct grantRole/setter calls revert at the proxy admin guard) or call upgradeTo; the setter path is not dead.",
+   "checks": ["setter-selector", "setter-role", "setter-same", "usetter-selector", "usetter-role", "usetter-nowl", "admin-role", "admin-nonce", "admin-grant", "admin-direct-setter", "admin-direct-grant", "admin-upgrade"]
+  },
+  "path-closed": {
+   "result": "does-not-apply",
+   "note": "The signed path is not closed for good: the admin EOA 0xff64...b522 (nonce 519) holds DEFAULT_ADMIN_ROLE and can call upgradeToAndCall to grant the manager roles or upgradeTo to replace the implementation; the card itself states the dormancy and the live restart path.",
+   "checks": ["admin-role", "admin-role-count", "admin-role-member", "admin-nonce", "admin-grant", "admin-upgrade"]
+  },
+  "direct-path": {
+   "result": "tried-holds",
+   "note": "No direct call does the signed act: execute and executeBatch revert as deprecated, manualMint and manualBurn revert OnlyManualMinter (0xbe749028) with no MANUAL_MINTER_ROLE holder and manualOperationsWallet zero, createUserWallet needs WALLET_CREATOR_ROLE (none), and the role counts for both manager roles are zero.",
+   "checks": ["execute-deprecated", "execute-batch-deprecated", "manual-mint-reverts", "manual-burn-reverts", "manual-minter-count", "manual-wallet", "wallet-creator-count", "platform-manager-count", "users-manager-count"]
+  },
+  "rechecked-later": {
+   "result": "does-not-apply",
+   "note": "The signatures are arguments of executeMint/Burn/Transfer and are checked in the same call that then calls token.mint, burn or transferFrom; no signature is stored or checked in a later transaction, and the dossier has no scan or trace leads of deferred checks.",
+   "checks": ["exec-mint-selector", "ecrecover-call", "mint-ok"]
+  },
+  "taken-back": {
+   "result": "does-not-apply",
+   "note": "This is a PQ-17 migration notice, not a rated PQ-15 signature-rechecked finding; there is no other party holding a signature that the contract checks later."
+  },
+  "wrong-code": {
+   "result": "tried-holds",
+   "note": "The proxy's EIP-1967 implementation slot is 0x95cf7b... at the block, the code there is 21,284 bytes with the execute selectors and ecrecover call, and calls through the proxy reach it; the card describes this implementation, not another template or library.",
+   "checks": ["proxy-impl-slot", "impl-code", "ecrecover-call", "exec-mint-selector", "platform-signer"]
+  },
+  "value-whose": {
+   "result": "tried-holds",
+   "note": "The card reports $0 held and names no owner of value; Multicall3 getEthBalance and RUBT balanceOf both read 0 at the block, the dossier value is 0, and copies is 1, so no value is miscounted or misattributed.",
+   "checks": ["eth-balance", "rubt-balance"]
+  },
+  "children": {
+   "result": "does-not-apply",
+   "note": "The signature check and stored-signer comparison are in the implementation that runs at this proxy via delegatecall, not in a child or called contract; the token 0xe417...bef4 is called only after the checks pass.",
+   "checks": ["proxy-impl-slot", "ecrecover-call", "mint-real-signer"]
+  },
+  "gas": {
+   "result": "does-not-apply",
+   "note": "The card is a PQ-17 migration notice, not a gas finding; the implementation's ecrecover call uses GAS (all remaining gas), not a fixed gas amount.",
+   "checks": ["ecrecover-call"]
+  },
+  "breaks-by-itself": {
+   "result": "tried-holds",
+   "note": "Nothing fails under EIP-8151 with nobody migrating because the signed path is already blocked at the block: the whitelist is empty so executeMint/Burn/Transfer revert, and the stored platform signer is a Safe contract that cannot produce a matching ECDSA signature; the card is a dormant notice, not a missing rated finding.",
+   "checks": ["whitelist-length", "signer-code", "mint-not-whitelisted", "burn-not-wl", "transfer-not-wl", "mint-real-signer"]
+  }
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {"id": "proxy-code", "code": "0xf2f662a8adc47a2cf633212603ff755dac649d43", "is": "contract", "bytes": 2196, "says": "the card's address is a contract with 2,196 bytes of proxy code"},
+  {"id": "proxy-impl-slot", "storage": "0xf2f662a8adc47a2cf633212603ff755dac649d43", "slot": "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc", "is": "0x00000000000000000000000095cf7b20fe45b85d9e010823a63ba5e6c3e60b10", "says": "the EIP-1967 implementation slot names 0x95cf7b20fe45b85d9e010823a63ba5e6c3e60b10"},
+  {"id": "proxy-admin-slot", "storage": "0xf2f662a8adc47a2cf633212603ff755dac649d43", "slot": "0xb53127684a568b3173ae13b9f8a6016e243e63b6e8ee1178d6a717850b5d6103", "is": "0x000000000000000000000000ff64a8a1b41d64d01f79ce7be4d40f62c631b522", "says": "the proxy admin slot holds 0xff64a8a1b41d64d01f79ce7be4d40f62c631b522"},
+  {"id": "proxy-init", "storage": "0xf2f662a8adc47a2cf633212603ff755dac649d43", "slot": "0x0", "is": 1, "says": "the proxy's initializer slot is 1, so it is initialized"},
+  {"id": "impl-code", "code": "0x95cf7b20fe45b85d9e010823a63ba5e6c3e60b10", "is": "contract", "bytes": 21284, "says": "the implementation has 21,284 bytes of unverified code"},
+  {"id": "platform-signer", "call": "0xf2f662a8adc47a2cf633212603ff755dac649d43", "fn": "platformSigner()(address)", "is": "0x298694225dcb938240bd25e74fc7f200434a7173", "says": "the stored platform signer is 0x298694225dcb938240bd25e74fc7f200434a7173"},
+  {"id": "slot-133", "storage": "0xf2f662a8adc47a2cf633212603ff755dac649d43", "slot": "0x133", "is": "0x000000000000000000000000298694225dcb938240bd25e74fc7f200434a7173", "says": "slot 0x133 holds the Safe platform signer"},
+  {"id": "signer-code", "code": "0x298694225dcb938240bd25e74fc7f200434a7173", "is": "contract", "bytes": 171, "says": "the stored platform signer has 171 bytes of real code"},
+  {"id": "signer-mastercopy", "call": "0x298694225dcb938240bd25e74fc7f200434a7173", "fn": "masterCopy()(address)", "is": "0x41675c099f32341bf84bfc5382af534df5c7461a", "says": "the platform signer is a Safe proxy with the Safe singleton"},
+  {"id": "signer-version", "call": "0x298694225dcb938240bd25e74fc7f200434a7173", "fn": "VERSION()(string)", "is": "1.4.1", "says": "the platform signer reports Safe version 1.4.1"},
+  {"id": "whitelist-length", "call": "0xf2f662a8adc47a2cf633212603ff755dac649d43", "fn": "getWhitelistLength()(uint256)", "is": 0, "says": "no wallet is whitelisted at the block"},
+  {"id": "paused-false", "call": "0xf2f662a8adc47a2cf633212603ff755dac649d43", "fn": "paused()(bool)", "is": false, "says": "the relayer is not paused at the block"},
+  {"id": "entrypoint", "call": "0xf2f662a8adc47a2cf633212603ff755dac649d43", "fn": "entryPoint()(address)", "is": "0x4337084d9e255ff0702461cf8895ce9e3b5ff108", "says": "the relayer's EntryPoint is 0x4337084d9e255ff0702461cf8895ce9e3b5ff108"},
+  {"id": "platform-id", "call": "0xf2f662a8adc47a2cf633212603ff755dac649d43", "fn": "platformId()(string)", "is": "TOKENIQ", "says": "the platform id is TOKENIQ"},
+  {"id": "token", "call": "0xf2f662a8adc47a2cf633212603ff755dac649d43", "fn": "token()(address)", "is": "0xe4173f254faee346c8313d46d3409944f48dbef4", "says": "the relayer's token is 0xe4173f254faee346c8313d46d3409944f48dbef4"},
+  {"id": "eth-balance", "call": "0xca11bde05977b3631167028862be2a173976ca11", "fn": "getEthBalance(address)(uint256)", "args": ["0xf2f662a8adc47a2cf633212603ff755dac649d43"], "is": 0, "says": "the proxy holds no ETH at the block"},
+  {"id": "rubt-balance", "call": "0xe4173f254faee346c8313d46d3409944f48dbef4", "fn": "balanceOf(address)(uint256)", "args": ["0xf2f662a8adc47a2cf633212603ff755dac649d43"], "is": 0, "says": "the proxy holds no RUBT at the block"},
+  {"id": "admin-code", "code": "0xff64a8a1b41d64d01f79ce7be4d40f62c631b522", "is": "empty", "says": "the proxy admin is an EOA without code"},
+  {"id": "admin-nonce", "nonce": "0xff64a8a1b41d64d01f79ce7be4d40f62c631b522", "is": 519, "says": "the proxy admin has sent 519 transactions"},
+  {"id": "admin-role", "call": "0xf2f662a8adc47a2cf633212603ff755dac649d43", "fn": "hasRole(bytes32,address)(bool)", "args": ["0x0000000000000000000000000000000000000000000000000000000000000000", "0xff64a8a1b41d64d01f79ce7be4d40f62c631b522"], "is": true, "says": "the proxy admin holds DEFAULT_ADMIN_ROLE"},
+  {"id": "admin-role-count", "call": "0xf2f662a8adc47a2cf633212603ff755dac649d43", "fn": "getRoleMemberCount(bytes32)(uint256)", "args": ["0x0000000000000000000000000000000000000000000000000000000000000000"], "is": 1, "says": "one account holds DEFAULT_ADMIN_ROLE"},
+  {"id": "admin-role-member", "call": "0xf2f662a8adc47a2cf633212603ff755dac649d43", "fn": "getRoleMember(bytes32,uint256)(address)", "args": ["0x0000000000000000000000000000000000000000000000000000000000000000", 0], "is": "0xff64a8a1b41d64d01f79ce7be4d40f62c631b522", "says": "the sole DEFAULT_ADMIN_ROLE member is the proxy admin"},
+  {"id": "platform-manager-count", "call": "0xf2f662a8adc47a2cf633212603ff755dac649d43", "fn": "getRoleMemberCount(bytes32)(uint256)", "args": ["0xab538675bf961a344c31ab0f84b867b850736e871cc7bf3055ce65100abe02ea"], "is": 0, "says": "no account holds the platform manager role"},
+  {"id": "users-manager-count", "call": "0xf2f662a8adc47a2cf633212603ff755dac649d43", "fn": "getRoleMemberCount(bytes32)(uint256)", "args": ["0x5ebedfa6104e4963a67c17c9b73e50a627c5307e1a07c68dd391bb0e4fc974d3"], "is": 0, "says": "no account holds the users manager role"},
+  {"id": "role-value", "call": "0xf2f662a8adc47a2cf633212603ff755dac649d43", "fn": "PLATFORM_MANAGER_ROLE()(bytes32)", "is": "0xab538675bf961a344c31ab0f84b867b850736e871cc7bf3055ce65100abe02ea", "says": "the platform manager role hash is 0xab538675bf961a344c31ab0f84b867b850736e871cc7bf3055ce65100abe02ea"},
+  {"id": "urole-value", "call": "0xf2f662a8adc47a2cf633212603ff755dac649d43", "fn": "USERS_MANAGER_ROLE()(bytes32)", "is": "0x5ebedfa6104e4963a67c17c9b73e50a627c5307e1a07c68dd391bb0e4fc974d3", "says": "the users manager role hash is 0x5ebedfa6104e4963a67c17c9b73e50a627c5307e1a07c68dd391bb0e4fc974d3"},
+  {"id": "admin-direct-setter", "call": "0xf2f662a8adc47a2cf633212603ff755dac649d43", "fn": "setPlatformSigner(address)()", "args": ["0x7e5f4552091a69125d5dfcb7b8c2659029395bdf"], "from": "0xff64a8a1b41d64d01f79ce7be4d40f62c631b522", "reverts_with": "admin cannot fallback to proxy target", "says": "the admin's direct setPlatformSigner call reverts at the proxy admin guard"},
+  {"id": "admin-direct-grant", "call": "0xf2f662a8adc47a2cf633212603ff755dac649d43", "fn": "grantRole(bytes32,address)()", "args": ["0xab538675bf961a344c31ab0f84b867b850736e871cc7bf3055ce65100abe02ea", "0x7e5f4552091a69125d5dfcb7b8c2659029395bdf"], "from": "0xff64a8a1b41d64d01f79ce7be4d40f62c631b522", "reverts_with": "admin cannot fallback to proxy target", "says": "the admin's direct grantRole call reverts at the proxy admin guard"},
+  {"id": "admin-grant", "call": "0xf2f662a8adc47a2cf633212603ff755dac649d43", "fn": "upgradeToAndCall(address,bytes)()", "args": ["0x95cf7b20fe45b85d9e010823a63ba5e6c3e60b10", "0x2f2ff15dab538675bf961a344c31ab0f84b867b850736e871cc7bf3055ce65100abe02ea0000000000000000000000007e5f4552091a69125d5dfcb7b8c2659029395bdf"], "from": "0xff64a8a1b41d64d01f79ce7be4d40f62c631b522", "is": "0x", "says": "the admin can grant the platform manager role through upgradeToAndCall"},
+  {"id": "admin-upgrade", "call": "0xf2f662a8adc47a2cf633212603ff755dac649d43", "fn": "upgradeTo(address)()", "args": ["0x95cf7b20fe45b85d9e010823a63ba5e6c3e60b10"], "from": "0xff64a8a1b41d64d01f79ce7be4d40f62c631b522", "is": "0x", "says": "the admin can call upgradeTo on the proxy"},
+  {"id": "nonadmin-upgrade", "call": "0xf2f662a8adc47a2cf633212603ff755dac649d43", "fn": "upgradeTo(address)()", "args": ["0x95cf7b20fe45b85d9e010823a63ba5e6c3e60b10"], "from": "0x0000000000000000000000000000000000000009", "reverts": true, "says": "a non-admin upgradeTo call reverts"},
+  {"id": "setter-selector", "selector": "0x95cf7b20fe45b85d9e010823a63ba5e6c3e60b10", "fn": "setPlatformSigner(address)", "says": "setPlatformSigner's selector is in the implementation"},
+  {"id": "setter-body", "bytecode": "0x95cf7b20fe45b85d9e010823a63ba5e6c3e60b10", "has": "5b6113ef6000805160206152cf83398151915233611dfe565b61140c5760405163314a757960e21b815260040160405180910390fd5b610133546001600160a01b0380831691160361143b576040516306ca7a9d60e21b815260040160405180910390fd5b61013380546001600160a01b0319166001600160a01b03831690811790915560", "says": "the setPlatformSigner handler checks the role, rejects the same signer and writes slot 0x133"},
+  {"id": "setter-role-const", "bytecode": "0x95cf7b20fe45b85d9e010823a63ba5e6c3e60b10", "has": "ab538675bf961a344c31ab0f84b867b850736e871cc7bf3055ce65100abe02ea", "says": "the code holds the platform manager role hash used by setPlatformSigner"},
+  {"id": "setter-norole", "call": "0xf2f662a8adc47a2cf633212603ff755dac649d43", "fn": "setPlatformSigner(address)()", "args": ["0x7e5f4552091a69125d5dfcb7b8c2659029395bdf"], "from": "0x0000000000000000000000000000000000000009", "reverts_with": "0xc529d5e4", "says": "setPlatformSigner reverts without the platform manager role"},
+  {"id": "setter-role", "call": "0xf2f662a8adc47a2cf633212603ff755dac649d43", "fn": "setPlatformSigner(address)()", "args": ["0x7e5f4552091a69125d5dfcb7b8c2659029395bdf"], "from": "0x0000000000000000000000000000000000000009", "override": {"0xf2f662a8adc47a2cf633212603ff755dac649d43": {"stateDiff": {"0xed47fd7fd98f0bc84429740d3cb0fbe7b8ad6bd1edaab71ae7688cf1673d4942": "0x0000000000000000000000000000000000000000000000000000000000000001"}}}, "is": "0x", "says": "setPlatformSigner succeeds when the caller holds the platform manager role"},
+  {"id": "setter-same", "call": "0xf2f662a8adc47a2cf633212603ff755dac649d43", "fn": "setPlatformSigner(address)()", "args": ["0x7e5f4552091a69125d5dfcb7b8c2659029395bdf"], "from": "0x0000000000000000000000000000000000000009", "override": {"0xf2f662a8adc47a2cf633212603ff755dac649d43": {"stateDiff": {"0xed47fd7fd98f0bc84429740d3cb0fbe7b8ad6bd1edaab71ae7688cf1673d4942": "0x0000000000000000000000000000000000000000000000000000000000000001", "0x0000000000000000000000000000000000000000000000000000000000000133": "0x0000000000000000000000007e5f4552091a69125d5dfcb7b8c2659029395bdf"}}}, "reverts_with": "0x1b29ea74", "says": "setPlatformSigner reverts when the new signer equals slot 0x133"},
+  {"id": "usetter-selector", "selector": "0x95cf7b20fe45b85d9e010823a63ba5e6c3e60b10", "fn": "setUserWalletConfig(address,address,address)", "says": "setUserWalletConfig's selector is in the implementation"},
+  {"id": "usetter-norole", "call": "0xf2f662a8adc47a2cf633212603ff755dac649d43", "fn": "setUserWalletConfig(address,address,address)()", "args": ["0x2222222222222222222222222222222222222222", "0x7e5f4552091a69125d5dfcb7b8c2659029395bdf", "0x0000000000000000000000000000000000000000"], "from": "0x0000000000000000000000000000000000000009", "reverts_with": "0xcd47b63e", "says": "setUserWalletConfig reverts without the users manager role"},
+  {"id": "usetter-role", "call": "0xf2f662a8adc47a2cf633212603ff755dac649d43", "fn": "setUserWalletConfig(address,address,address)()", "args": ["0x2222222222222222222222222222222222222222", "0x7e5f4552091a69125d5dfcb7b8c2659029395bdf", "0x0000000000000000000000000000000000000000"], "from": "0x0000000000000000000000000000000000000009", "override": {"0xf2f662a8adc47a2cf633212603ff755dac649d43": {"stateDiff": {"0xbc68f39e583ede6c1f37d6e02ed3990590e42b2608ecef7b8c9dc9b7c2547470": "0x0000000000000000000000000000000000000000000000000000000000000001", "0x3a75ed2d9a84191eae4a9a05a214213bd2b01f53d6efc510c9c3a5a7c2340c01": "0x0000000000000000000000000000000000000000000000000000000000000001", "0x2b64903d378b26216c8ff6d80d2db91bf0847379a2d5c093dfa1d05f9fa1b625": "0x0000000000000000000000005eb52f8afdb5c252fc7d63e8dbe419b882cadc95"}}}, "is": "0x", "says": "setUserWalletConfig succeeds for a whitelisted wallet when the caller holds the users manager role"},
+  {"id": "usetter-nowl", "call": "0xf2f662a8adc47a2cf633212603ff755dac649d43", "fn": "setUserWalletConfig(address,address,address)()", "args": ["0x2222222222222222222222222222222222222222", "0x7e5f4552091a69125d5dfcb7b8c2659029395bdf", "0x0000000000000000000000000000000000000000"], "from": "0x0000000000000000000000000000000000000009", "override": {"0xf2f662a8adc47a2cf633212603ff755dac649d43": {"stateDiff": {"0xbc68f39e583ede6c1f37d6e02ed3990590e42b2608ecef7b8c9dc9b7c2547470": "0x0000000000000000000000000000000000000000000000000000000000000001"}}}, "reverts_with": "0x584a7938", "says": "setUserWalletConfig reverts when the wallet is not whitelisted"},
+  {"id": "exec-mint-selector", "selector": "0x95cf7b20fe45b85d9e010823a63ba5e6c3e60b10", "fn": "executeMint((address,uint256,uint128,uint128),bytes,bytes)", "says": "executeMint's selector is in the implementation"},
+  {"id": "exec-burn-selector", "selector": "0x95cf7b20fe45b85d9e010823a63ba5e6c3e60b10", "fn": "executeBurn((address,uint256,uint128,uint128),bytes,bytes)", "says": "executeBurn's selector is in the implementation"},
+  {"id": "exec-transfer-selector", "selector": "0x95cf7b20fe45b85d9e010823a63ba5e6c3e60b10", "fn": "executeTransfer((address,address,uint256,uint128,uint128),bytes,bytes)", "says": "executeTransfer's selector is in the implementation"},
+  {"id": "ecrecover-call", "bytecode": "0x95cf7b20fe45b85d9e010823a63ba5e6c3e60b10", "has": "60019060a0016020604051602081039080840390855afa", "says": "the implementation calls the ecrecover precompile with all remaining gas"},
+  {"id": "ecdsa-halforder", "bytecode": "0x95cf7b20fe45b85d9e010823a63ba5e6c3e60b10", "has": "7fffffffffffffffffffffffffffffff5d576e7357a4501ddfe92f46681b20a0", "says": "the recovery rejects high-s ECDSA signatures"},
+  {"id": "no-1271", "bytecode": "0x95cf7b20fe45b85d9e010823a63ba5e6c3e60b10", "has": "1626ba7e", "absent": true, "says": "the implementation has no ERC-1271 isValidSignature selector"},
+  {"id": "no-legacy-1271", "bytecode": "0x95cf7b20fe45b85d9e010823a63ba5e6c3e60b10", "has": "20c13b0b", "absent": true, "says": "the implementation has no legacy ERC-1271 selector"},
+  {"id": "mint-ok", "call": "0xf2f662a8adc47a2cf633212603ff755dac649d43", "fn": "executeMint((address,uint256,uint128,uint128),bytes,bytes)()", "args": [["0x1111111111111111111111111111111111111111", 1000, 0, 1800000000], "0x3dbc88cdf718aa84662ab275ef1ff769582cf826430e36f434fda1d98a93385b77bb160cf9bd3f9953183cfe885a4e1d37efdd0fad58642f490844ebad2c58011c", "0x3dbc88cdf718aa84662ab275ef1ff769582cf826430e36f434fda1d98a93385b77bb160cf9bd3f9953183cfe885a4e1d37efdd0fad58642f490844ebad2c58011c"], "from": "0x4337084d9e255ff0702461cf8895ce9e3b5ff108", "override": {"0xf2f662a8adc47a2cf633212603ff755dac649d43": {"stateDiff": {"0x0000000000000000000000000000000000000000000000000000000000000133": "0x0000000000000000000000007e5f4552091a69125d5dfcb7b8c2659029395bdf", "0x6582671fb4af1c6a98bdf5de370c2722c5028b2aa62a712058a88d16ccf7c871": "0x0000000000000000000000000000000000000000000000000000000000000001", "0xcf9c120d56327ff1d4ac9b395819f9a4beabffb404fa1e8d9540dc0f17a68ebd": "0x0000000000000000000000007e5f4552091a69125d5dfcb7b8c2659029395bdf", "0xcf9c120d56327ff1d4ac9b395819f9a4beabffb404fa1e8d9540dc0f17a68ebf": "0x0000000000000000000000000000000000000000000000000000000000000000"}}, "0xe4173f254faee346c8313d46d3409944f48dbef4": {"code": "0x600160005260206000f3"}}, "is": "0x", "says": "with the signers overridden to key 1 and a token stub, key 1's signature passes executeMint"},
+  {"id": "burn-ok", "call": "0xf2f662a8adc47a2cf633212603ff755dac649d43", "fn": "executeBurn((address,uint256,uint128,uint128),bytes,bytes)()", "args": [["0x2222222222222222222222222222222222222222", 1000, 0, 1800000000], "0x2a4831d7a3381338f56f73102f41f9fb9f5ffde0eb999091315fa1dde80bf3ea1cd9e8284367e461dc6ac827400cd6858977115f964962e453e35cc5f0b6e8981c", "0x2a4831d7a3381338f56f73102f41f9fb9f5ffde0eb999091315fa1dde80bf3ea1cd9e8284367e461dc6ac827400cd6858977115f964962e453e35cc5f0b6e8981c"], "from": "0x4337084d9e255ff0702461cf8895ce9e3b5ff108", "override": {"0xf2f662a8adc47a2cf633212603ff755dac649d43": {"stateDiff": {"0x0000000000000000000000000000000000000000000000000000000000000133": "0x0000000000000000000000007e5f4552091a69125d5dfcb7b8c2659029395bdf", "0x3a75ed2d9a84191eae4a9a05a214213bd2b01f53d6efc510c9c3a5a7c2340c01": "0x0000000000000000000000000000000000000000000000000000000000000001", "0x2b64903d378b26216c8ff6d80d2db91bf0847379a2d5c093dfa1d05f9fa1b625": "0x0000000000000000000000007e5f4552091a69125d5dfcb7b8c2659029395bdf", "0x2b64903d378b26216c8ff6d80d2db91bf0847379a2d5c093dfa1d05f9fa1b627": "0x0000000000000000000000000000000000000000000000000000000000000000"}}, "0xe4173f254faee346c8313d46d3409944f48dbef4": {"code": "0x600160005260206000f3"}}, "is": "0x", "says": "with the signers overridden to key 1 and a token stub, key 1's signature passes executeBurn"},
+  {"id": "transfer-ok", "call": "0xf2f662a8adc47a2cf633212603ff755dac649d43", "fn": "executeTransfer((address,address,uint256,uint128,uint128),bytes,bytes)()", "args": [["0x2222222222222222222222222222222222222222", "0x1111111111111111111111111111111111111111", 1000, 0, 1800000000], "0x2b3d87ae0c10751fa988965f8624ef15ca04a47b0edd64a698623ca5b70813e66df24503c9714db8a9ea13e735fa9ca284cdc2ce57ebcaa0b91f3c7667984a241b", "0x2b3d87ae0c10751fa988965f8624ef15ca04a47b0edd64a698623ca5b70813e66df24503c9714db8a9ea13e735fa9ca284cdc2ce57ebcaa0b91f3c7667984a241b"], "from": "0x4337084d9e255ff0702461cf8895ce9e3b5ff108", "override": {"0xf2f662a8adc47a2cf633212603ff755dac649d43": {"stateDiff": {"0x0000000000000000000000000000000000000000000000000000000000000133": "0x0000000000000000000000007e5f4552091a69125d5dfcb7b8c2659029395bdf", "0x3a75ed2d9a84191eae4a9a05a214213bd2b01f53d6efc510c9c3a5a7c2340c01": "0x0000000000000000000000000000000000000000000000000000000000000001", "0x6582671fb4af1c6a98bdf5de370c2722c5028b2aa62a712058a88d16ccf7c871": "0x0000000000000000000000000000000000000000000000000000000000000001", "0x2b64903d378b26216c8ff6d80d2db91bf0847379a2d5c093dfa1d05f9fa1b625": "0x0000000000000000000000007e5f4552091a69125d5dfcb7b8c2659029395bdf", "0x2b64903d378b26216c8ff6d80d2db91bf0847379a2d5c093dfa1d05f9fa1b627": "0x0000000000000000000000000000000000000000000000000000000000000000"}}, "0xe4173f254faee346c8313d46d3409944f48dbef4": {"code": "0x600160005260206000f3"}}, "is": "0x", "says": "with the signers overridden to key 1 and a token stub, key 1's signature passes executeTransfer"},
+  {"id": "mint-real-signer", "call": "0xf2f662a8adc47a2cf633212603ff755dac649d43", "fn": "executeMint((address,uint256,uint128,uint128),bytes,bytes)()", "args": [["0x1111111111111111111111111111111111111111", 1000, 0, 1800000000], "0x3dbc88cdf718aa84662ab275ef1ff769582cf826430e36f434fda1d98a93385b77bb160cf9bd3f9953183cfe885a4e1d37efdd0fad58642f490844ebad2c58011c", "0x3dbc88cdf718aa84662ab275ef1ff769582cf826430e36f434fda1d98a93385b77bb160cf9bd3f9953183cfe885a4e1d37efdd0fad58642f490844ebad2c58011c"], "from": "0x4337084d9e255ff0702461cf8895ce9e3b5ff108", "override": {"0xf2f662a8adc47a2cf633212603ff755dac649d43": {"stateDiff": {"0x6582671fb4af1c6a98bdf5de370c2722c5028b2aa62a712058a88d16ccf7c871": "0x0000000000000000000000000000000000000000000000000000000000000001", "0xcf9c120d56327ff1d4ac9b395819f9a4beabffb404fa1e8d9540dc0f17a68ebd": "0x0000000000000000000000007e5f4552091a69125d5dfcb7b8c2659029395bdf", "0xcf9c120d56327ff1d4ac9b395819f9a4beabffb404fa1e8d9540dc0f17a68ebf": "0x0000000000000000000000000000000000000000000000000000000000000000"}}, "0xe4173f254faee346c8313d46d3409944f48dbef4": {"code": "0x600160005260206000f3"}}, "reverts_with": "0xa3653075", "says": "with the real Safe platform signer, key 1's signature is refused as an invalid platform signature"},
+  {"id": "mint-not-whitelisted", "call": "0xf2f662a8adc47a2cf633212603ff755dac649d43", "fn": "executeMint((address,uint256,uint128,uint128),bytes,bytes)()", "args": [["0x1111111111111111111111111111111111111111", 1000, 0, 1800000000], "0x3dbc88cdf718aa84662ab275ef1ff769582cf826430e36f434fda1d98a93385b77bb160cf9bd3f9953183cfe885a4e1d37efdd0fad58642f490844ebad2c58011c", "0x3dbc88cdf718aa84662ab275ef1ff769582cf826430e36f434fda1d98a93385b77bb160cf9bd3f9953183cfe885a4e1d37efdd0fad58642f490844ebad2c58011c"], "from": "0x4337084d9e255ff0702461cf8895ce9e3b5ff108", "reverts_with": "0xe5860e8f", "says": "executeMint reverts at the whitelist check at the block"},
+  {"id": "burn-not-wl", "call": "0xf2f662a8adc47a2cf633212603ff755dac649d43", "fn": "executeBurn((address,uint256,uint128,uint128),bytes,bytes)()", "args": [["0x2222222222222222222222222222222222222222", 1000, 0, 1800000000], "0x2a4831d7a3381338f56f73102f41f9fb9f5ffde0eb999091315fa1dde80bf3ea1cd9e8284367e461dc6ac827400cd6858977115f964962e453e35cc5f0b6e8981c", "0x2a4831d7a3381338f56f73102f41f9fb9f5ffde0eb999091315fa1dde80bf3ea1cd9e8284367e461dc6ac827400cd6858977115f964962e453e35cc5f0b6e8981c"], "from": "0x4337084d9e255ff0702461cf8895ce9e3b5ff108", "reverts": true, "says": "executeBurn reverts at the block with the whitelist empty"},
+  {"id": "transfer-not-wl", "call": "0xf2f662a8adc47a2cf633212603ff755dac649d43", "fn": "executeTransfer((address,address,uint256,uint128,uint128),bytes,bytes)()", "args": [["0x2222222222222222222222222222222222222222", "0x1111111111111111111111111111111111111111", 1000, 0, 1800000000], "0x2b3d87ae0c10751fa988965f8624ef15ca04a47b0edd64a698623ca5b70813e66df24503c9714db8a9ea13e735fa9ca284cdc2ce57ebcaa0b91f3c7667984a241b", "0x2b3d87ae0c10751fa988965f8624ef15ca04a47b0edd64a698623ca5b70813e66df24503c9714db8a9ea13e735fa9ca284cdc2ce57ebcaa0b91f3c7667984a241b"], "from": "0x4337084d9e255ff0702461cf8895ce9e3b5ff108", "reverts": true, "says": "executeTransfer reverts at the block with the whitelist empty"},
+  {"id": "execute-deprecated", "call": "0xf2f662a8adc47a2cf633212603ff755dac649d43", "fn": "execute(address,uint256,bytes)()", "args": ["0x0000000000000000000000000000000000000009", 0, "0x"], "from": "0x0000000000000000000000000000000000000009", "reverts": true, "says": "execute reverts as deprecated"},
+  {"id": "execute-batch-deprecated", "call": "0xf2f662a8adc47a2cf633212603ff755dac649d43", "fn": "executeBatch((address,uint256,bytes)[])()", "args": [[]], "from": "0x0000000000000000000000000000000000000009", "reverts": true, "says": "executeBatch reverts as deprecated"},
+  {"id": "manual-mint-reverts", "call": "0xf2f662a8adc47a2cf633212603ff755dac649d43", "fn": "manualMint(uint256)()", "args": [1], "from": "0x0000000000000000000000000000000000000009", "reverts_with": "0xbe749028", "says": "manualMint reverts with OnlyManualMinter without the role"},
+  {"id": "manual-burn-reverts", "call": "0xf2f662a8adc47a2cf633212603ff755dac649d43", "fn": "manualBurn(uint256)()", "args": [1], "from": "0x0000000000000000000000000000000000000009", "reverts_with": "0xbe749028", "says": "manualBurn reverts with OnlyManualMinter without the role"},
+  {"id": "manual-wallet", "call": "0xf2f662a8adc47a2cf633212603ff755dac649d43", "fn": "manualOperationsWallet()(address)", "is": "0x0000000000000000000000000000000000000000", "says": "the manual operations wallet is unset"},
+  {"id": "manual-minter-count", "call": "0xf2f662a8adc47a2cf633212603ff755dac649d43", "fn": "getRoleMemberCount(bytes32)(uint256)", "args": ["0x0d554adc124458522f69850c28420a3e7d97b7f3ae62c4b81621b75c6c3d98a8"], "is": 0, "says": "no account holds the manual minter role"},
+  {"id": "wallet-creator-count", "call": "0xf2f662a8adc47a2cf633212603ff755dac649d43", "fn": "getRoleMemberCount(bytes32)(uint256)", "args": ["0x5de6176eec7aa0c538043c011e6ed29b9ba3f58ed7e80c745990cbc86f2ed08d"], "is": 0, "says": "no account holds the wallet creator role"},
+  {"id": "ref-eip8151", "ref": "https://github.com/ethereum/EIPs/blob/8194528a2ee9a4893a398a5871c470ab0ac3b09a/EIPS/eip-8151.md", "says": "EIP-8151: ecrecover returns nothing for an account with real code; an EIP-7702 delegation still recovers"}
+ ]
+}
