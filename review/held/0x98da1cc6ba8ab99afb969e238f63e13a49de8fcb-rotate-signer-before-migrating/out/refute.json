@@ -1,0 +1,807 @@
+{
+ "cold_read": {
+  "what_is_wrong": "Payments, refunds and both permit functions require an ECDSA signature from the signer key stored in slot 0x68; if the signer's account takes real code, ecrecover returns nothing and these calls revert Invalid signature until the signer is replaced.",
+  "how_bad": "INFORMATIONAL, migration-notice: nothing breaks today and nothing breaks at activation; the permit functions stop only if the signer key holder moves its own account to real code, and the admin can rotate the signer first.",
+  "whose_money": "No funds are at stake: the contract holds $0 (0 ETH and no priced tokens); the effect is liveness of payments and refunds, not held money.",
+  "what_can_the_team_do": "The admin in slot 0x69 (0x9487e4d5...) can call setAuthorizer to store a new signer in slot 0x68 before the current signer's account takes real code."
+ },
+ "parts": [
+  {
+   "part": "what-1",
+   "holds": true,
+   "why": "The 9-argument and 7-argument permit functions verify an EIP-712 Permit whose digest is built from storage slot 0x68 and whose recovered address is compared with slot 0x68; the payment (0x03421068) and refund (0x4d335ec4) functions call those permit checks before acting, and each check calls precompile 0x01 (ecrecover).",
+   "checks": [
+    "ec-permit1",
+    "ec-permit2",
+    "signer-slot",
+    "signer-load",
+    "pay-bad",
+    "pay-good",
+    "refund-bad",
+    "refund-good",
+    "permit1-bad",
+    "permit1-good",
+    "permit2-bad",
+    "permit2-good"
+   ]
+  },
+  {
+   "part": "what-2",
+   "holds": true,
+   "why": "Both ecrecover sites zero the output word, require the recovered address to be nonzero and equal slot 0x68, and revert Invalid signature otherwise (zero-revert, permit-bad). EIP-8151 at the pinned commit returns empty output when the recovered account's raw code is not empty or a delegation indicator, so a coded signer makes these calls revert. setAuthorizer (0x058a628f) stores a nonzero new signer in slot 0x68 and the slot-0x69 admin 0x9487e4d5... can call it successfully.",
+   "checks": [
+    "eip",
+    "zero-revert",
+    "inv-str",
+    "ec-permit1",
+    "ec-permit2",
+    "setauth-store",
+    "setauth-admin",
+    "setauth-other",
+    "setauth-zero",
+    "admin-slot",
+    "admin-code",
+    "admin-nonce",
+    "sel-setauth"
+   ]
+  },
+  {
+   "part": "what-3",
+   "holds": true,
+   "why": "EIP-8151 at the pinned commit returns the recovered address when the raw code is exactly an EIP-7702 delegation indicator (0xef0100 || delegate) and only returns empty for other code, so a signer whose account carries a delegation still recovers.",
+   "checks": [
+    "eip"
+   ]
+  },
+  {
+   "part": "evidence-1",
+   "holds": true,
+   "why": "The proxy's EIP-1967 implementation slot holds 0x8447e6a36acb3e2bdebc5bfc88c11d2fb4bc1944; the proxy has 2,112 bytes of code and the implementation 4,942 bytes of unverified bytecode; that bytecode contains two STATICCALLs to 0x01 and loads slot 0x68 into the permit digest and comparison (override tests pass only with slot 0x68 set to the test key).",
+   "checks": [
+    "proxy-code",
+    "impl-code",
+    "proxy-impl",
+    "ec-permit1",
+    "ec-permit2",
+    "signer-slot",
+    "signer-load",
+    "permit2-bad",
+    "permit2-good"
+   ]
+  },
+  {
+   "part": "evidence-2",
+   "holds": true,
+   "why": "Slot 0x68 holds 0x8b26edb4048fcc1b15e9fef3ee7e9757b98c985a, which has empty code and nonce 0; slot 0x69 holds 0x9487e4d57c777769df4495aa9795ee7c6b54f9d2 (empty code, nonce 4), and an eth_call from that admin to setAuthorizer succeeds while any other caller reverts Illegal user operation.",
+   "checks": [
+    "signer-slot",
+    "signer-code",
+    "signer-nonce",
+    "admin-slot",
+    "admin-code",
+    "admin-nonce",
+    "sel-setauth",
+    "setauth-admin",
+    "setauth-other"
+   ]
+  },
+  {
+   "part": "evidence-3",
+   "holds": true,
+   "why": "The payment counter in slot 0x65 is 2; mapping 0x66 at keys 1 and 2 holds records with busnNo 0x2cf1931f62ce725 and 0x2cf1931f77f7041 (record 1 pays 0xde0470b8...), and mapping 0x67 maps those busnNos to records 1 and 2.",
+   "checks": [
+    "pay-count",
+    "record1",
+    "record1-payer",
+    "record2",
+    "paid-map",
+    "paid-map2"
+   ]
+  },
+  {
+   "part": "title",
+   "holds": true,
+   "why": "The two entry points that record a payment and pay a refund (0x03421068 and 0x4d335ec4) both require the slot-0x68 signer's permit, which reverts Invalid signature once the signer's account has real code; so payments and refunds stop.",
+   "checks": [
+    "ec-permit1",
+    "ec-permit2",
+    "pay-bad",
+    "refund-bad",
+    "zero-revert"
+   ]
+  },
+  {
+   "part": "justification",
+   "holds": true,
+   "why": "Both ecrecover STATICCALLs are given GAS (all remaining gas), so the EIP-8151 price rise does not break them by itself; only the signer's account taking real code makes the recovered address empty, and the live slot-0x69 admin can call setAuthorizer to replace the signer first.",
+   "checks": [
+    "eip",
+    "ec-permit1",
+    "ec-permit2",
+    "ec-gas1",
+    "ec-gas2",
+    "signer-slot",
+    "admin-slot",
+    "admin-code",
+    "admin-nonce",
+    "sel-setauth",
+    "setauth-admin",
+    "setauth-store"
+   ]
+  },
+  {
+   "part": "severity",
+   "holds": true,
+   "why": "This is a migration notice: the permit path stops only if the signer key holder moves its account to real code, and the rule rates every migration notice INFORMATIONAL whatever it would lock; nothing fails at activation with nobody migrating.",
+   "checks": [
+    "eip",
+    "ec-gas1",
+    "ec-gas2",
+    "setauth-admin"
+   ]
+  },
+  {
+   "part": "pattern",
+   "holds": true,
+   "why": "The recovered address is compared with a stored signer key in slot 0x68 that setAuthorizer replaces, not with the caller or a named user, and no direct unsigned path performs the same acts; that is PQ-17's stored trusted signer.",
+   "checks": [
+    "signer-load",
+    "signer-slot",
+    "setauth-store",
+    "permit2-good",
+    "permit2-bad",
+    "pay-bad",
+    "refund-bad"
+   ]
+  },
+  {
+   "part": "action",
+   "holds": true,
+   "why": "setAuthorizer(address) (0x058a628f) stores a nonzero argument in slot 0x68, rejects zero with Invalid authorizer, and the slot-0x69 admin 0x9487e4d5... can call it now, so the team can replace the signer before the signer takes real code.",
+   "checks": [
+    "sel-setauth",
+    "setauth-store",
+    "setauth-admin",
+    "setauth-other",
+    "setauth-zero",
+    "admin-slot",
+    "admin-code",
+    "admin-nonce"
+   ]
+  },
+  {
+   "part": "impact",
+   "holds": true,
+   "why": "If the signer migrates unprepared, the payment, refund and permit calls revert Invalid signature (liveness), while the contract holds 0 ETH and no priced tokens so no funds are locked.",
+   "checks": [
+    "zero-revert",
+    "pay-bad",
+    "refund-bad",
+    "permit1-bad",
+    "permit2-bad",
+    "eth-bal"
+   ]
+  },
+  {
+   "part": "evidence_level",
+   "holds": true,
+   "why": "The implementation 0x8447e6a36acb3e2bdebc5bfc88c11d2fb4bc1944 is unverified and the card's facts rest on its bytecode and on eth_call reads, so bytecode is the strongest evidence level.",
+   "checks": [
+    "impl-code",
+    "proxy-impl",
+    "ec-permit1",
+    "setauth-store",
+    "signer-load"
+   ]
+  }
+ ],
+ "attempts": {
+  "erc1271": {
+   "result": "does-not-apply",
+   "note": "No ERC-1271 path exists: the implementation bytecode has no 0x1626ba7e selector (or its shifted form), its only calls are two STATICCALLs to precompile 0x01 and two CALLs (the payment forward to EOA 0x93e2... and the ETH transfer to the caller), and it never reads the signer's code size; a signer with code is only sent to ecrecover, which returns nothing under EIP-8151.",
+   "checks": [
+    "no-1271",
+    "ec-permit1",
+    "ec-permit2",
+    "forward-code"
+   ]
+  },
+  "unused-implementation": {
+   "result": "does-not-apply",
+   "note": "The card's address 0x98da1cc6... is the TransparentUpgradeableProxy in use, not the implementation: its own storage holds the signer 0x8b26..., admin 0x9487..., counter 2 and two payment records, and its EIP-1967 slot points to 0x8447.... The uninitialized implementation 0x8447... (slot 0 zero) is a different address and is not the card's subject.",
+   "checks": [
+    "proxy-code",
+    "proxy-impl",
+    "signer-slot",
+    "pay-count",
+    "impl-init"
+   ]
+  },
+  "key-state": {
+   "result": "tried-holds",
+   "note": "Slot 0x68 holds 0x8b26edb4048fcc1b15e9fef3ee7e9757b98c985a, nonzero and with empty code (nonce 0, so presumed live); the permit digest includes slot 0x68 as the signer field and the recovered address is compared with it: a test signature recovers to 0x7099... and succeeds only when slot 0x68 is overridden to that key, while without the override the same calldata reverts Invalid signature.",
+   "checks": [
+    "signer-slot",
+    "signer-code",
+    "signer-nonce",
+    "signer-load",
+    "permit2-good",
+    "permit2-bad",
+    "permit1-good",
+    "permit1-bad"
+   ]
+  },
+  "setter": {
+   "result": "tried-holds",
+   "note": "setAuthorizer (0x058a628f) stores a nonzero argument in slot 0x68, checks msg.sender == slot 0x69 (other callers revert Illegal user operation) and rejects zero with Invalid authorizer; the slot-0x69 admin 0x9487... has empty code and nonce 4 and its setAuthorizer call succeeds in eth_call, so the named setter does what the card says and is callable.",
+   "checks": [
+    "sel-setauth",
+    "setauth-store",
+    "setauth-admin",
+    "setauth-other",
+    "setauth-zero",
+    "admin-slot",
+    "admin-code",
+    "admin-nonce"
+   ]
+  },
+  "path-closed": {
+   "result": "tried-holds",
+   "note": "The signed path is live: slot 0x68 is a set, code-less EOA (presumed live at nonce 0), the permit check accepts a valid signature over the stored domain separator in slot 0x6b when slot 0x68 matches the signer, and the admin who can replace the signer is live; no guard closes the path.",
+   "checks": [
+    "signer-slot",
+    "signer-code",
+    "signer-nonce",
+    "permit2-good",
+    "permit1-good",
+    "domain-sep",
+    "admin-nonce"
+   ]
+  },
+  "direct-path": {
+   "result": "tried-holds",
+   "note": "There is no unsigned direct call for the same acts: the payment 0x03421068 calls the 9-argument permit check and the refund 0x4d335ec4 calls the 7-argument permit check, and both the permit functions and these callers revert Invalid signature without a valid permit; the remaining functions are Ownable, admin-only (setAuthorizer, setAdmin, withdraw), views, or closed initialize.",
+   "checks": [
+    "pay-bad",
+    "permit1-bad",
+    "permit2-bad",
+    "refund-bad",
+    "sel-owner",
+    "init-closed",
+    "withdraw-other"
+   ]
+  },
+  "rechecked-later": {
+   "result": "does-not-apply",
+   "note": "Every permit signature is checked in the same call that uses it: 0x03421068 and 0x02e7a084 call the 9-argument permit check inline, 0x4d335ec4 and 0x3f3a307d call the 7-argument check inline, and the salt is marked used in that same call; no other party holds a signature that is checked later on chain.",
+   "checks": [
+    "ec-permit1",
+    "ec-permit2",
+    "permit1-good",
+    "permit2-good",
+    "salt-used1"
+   ]
+  },
+  "taken-back": {
+   "result": "does-not-apply",
+   "note": "This is a PQ-17 migration notice, not a PQ-15 rated signature finding; no signature held by another party is re-checked later, so the taken-back test for PQ-15 findings does not apply.",
+   "checks": [
+    "ec-permit1",
+    "ec-permit2"
+   ]
+  },
+  "wrong-code": {
+   "result": "tried-holds",
+   "note": "The code that runs is the implementation 0x8447... named by the proxy's EIP-1967 slot (proxy 2,112 bytes, implementation 4,942 bytes); its bytecode matches the card: ecrecover STATICCALLs at both permit paths, slot 0x68 loaded into the digest, setAuthorizer storing slot 0x68, setAdmin storing slot 0x69, and the Invalid signature string.",
+   "checks": [
+    "proxy-code",
+    "impl-code",
+    "proxy-impl",
+    "ec-permit1",
+    "ec-permit2",
+    "signer-load",
+    "setauth-store",
+    "setadmin-store",
+    "inv-str"
+   ]
+  },
+  "value-whose": {
+   "result": "tried-holds",
+   "note": "The card states $0 held and leaves whose empty: the proxy holds 0 ETH (Multicall3 getEthBalance) and the dossier's value read finds 0 priced tokens, and copies is 1 so no amount is counted across copies; there is nothing held whose ownership could be misattributed.",
+   "checks": [
+    "eth-bal"
+   ]
+  },
+  "children": {
+   "result": "does-not-apply",
+   "note": "The signature check runs in the implementation code reached by delegatecall from the proxy, so it runs at this address on this address's storage, not in a child contract; the only other external call is the payment forward to 0x93e2f254..., an EOA with no code, which is not where the check lives.",
+   "checks": [
+    "proxy-impl",
+    "impl-code",
+    "forward-code"
+   ]
+  },
+  "gas": {
+   "result": "does-not-apply",
+   "note": "This is not a gas finding, and in any case both ecrecover STATICCALLs are passed GAS (all remaining gas), not a fixed amount, so the EIP-8151 price rise is not capped by the contract.",
+   "checks": [
+    "ec-gas1",
+    "ec-gas2"
+   ]
+  },
+  "breaks-by-itself": {
+   "result": "tried-holds",
+   "note": "Nothing in the contract fails under EIP-8151 with nobody migrating: both ecrecover calls pass GAS (all remaining gas), the payment forward and the refund transfer also pass GAS, and the dossier's scan lists no replay showing a transaction failing under EIP-8151 alone; the only effect without migration is the higher precompile price, which these calls absorb.",
+   "checks": [
+    "ec-gas1",
+    "ec-gas2"
+   ]
+  }
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {
+   "code": "0x98da1cc6ba8ab99afb969e238f63e13a49de8fcb",
+   "is": "contract",
+   "bytes": 2112,
+   "id": "proxy-code",
+   "says": "the proxy address holds 2,112 bytes of contract code"
+  },
+  {
+   "code": "0x8447e6a36acb3e2bdebc5bfc88c11d2fb4bc1944",
+   "is": "contract",
+   "bytes": 4942,
+   "id": "impl-code",
+   "says": "the implementation holds 4,942 bytes of runtime code"
+  },
+  {
+   "storage": "0x98da1cc6ba8ab99afb969e238f63e13a49de8fcb",
+   "slot": "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc",
+   "is": "0x8447e6a36acb3e2bdebc5bfc88c11d2fb4bc1944",
+   "id": "proxy-impl",
+   "says": "the EIP-1967 implementation slot points at 0x8447e6a36acb3e2bdebc5bfc88c11d2fb4bc1944"
+  },
+  {
+   "storage": "0x98da1cc6ba8ab99afb969e238f63e13a49de8fcb",
+   "slot": "0xb53127684a568b3173ae13b9f8a6016e243e63b6e8ee1178d6a717850b5d6103",
+   "is": "0x289dd2637f9f7aa51eead0f9a0152a2ca0fbaa11",
+   "id": "proxy-eip1967-admin",
+   "says": "the EIP-1967 admin slot holds the ProxyAdmin 0x289dd2637f9f7aa51eead0f9a0152a2ca0fbaa11"
+  },
+  {
+   "storage": "0x98da1cc6ba8ab99afb969e238f63e13a49de8fcb",
+   "slot": "0x68",
+   "is": "0x8b26edb4048fcc1b15e9fef3ee7e9757b98c985a",
+   "id": "signer-slot",
+   "says": "storage slot 0x68 holds the signer 0x8b26edb4048fcc1b15e9fef3ee7e9757b98c985a"
+  },
+  {
+   "storage": "0x98da1cc6ba8ab99afb969e238f63e13a49de8fcb",
+   "slot": "0x69",
+   "is": "0x9487e4d57c777769df4495aa9795ee7c6b54f9d2",
+   "id": "admin-slot",
+   "says": "storage slot 0x69 holds the admin 0x9487e4d57c777769df4495aa9795ee7c6b54f9d2"
+  },
+  {
+   "storage": "0x98da1cc6ba8ab99afb969e238f63e13a49de8fcb",
+   "slot": "0x33",
+   "is": "0x300b7755fc0f49cc7ce8a68b6446a01929009bbc",
+   "id": "owner-slot",
+   "says": "storage slot 0x33 holds the owner 0x300b7755fc0f49cc7ce8a68b6446a01929009bbc"
+  },
+  {
+   "storage": "0x98da1cc6ba8ab99afb969e238f63e13a49de8fcb",
+   "slot": "0x0",
+   "is": "0x1",
+   "id": "init-flag",
+   "says": "the initializer flag in slot 0 is set"
+  },
+  {
+   "storage": "0x98da1cc6ba8ab99afb969e238f63e13a49de8fcb",
+   "slot": "0x6b",
+   "is": "0x6985fdd2665ce5cf8186f57f4d4a846ba12a79dd89a5c84a60a50e1874bc976a",
+   "id": "domain-sep",
+   "says": "the EIP-712 domain separator in slot 0x6b is set"
+  },
+  {
+   "code": "0x8b26edb4048fcc1b15e9fef3ee7e9757b98c985a",
+   "is": "empty",
+   "id": "signer-code",
+   "says": "the stored signer has no code at the block"
+  },
+  {
+   "code": "0x9487e4d57c777769df4495aa9795ee7c6b54f9d2",
+   "is": "empty",
+   "id": "admin-code",
+   "says": "the admin account has no code at the block"
+  },
+  {
+   "code": "0x300b7755fc0f49cc7ce8a68b6446a01929009bbc",
+   "is": "empty",
+   "id": "owner-code",
+   "says": "the owner account has no code at the block"
+  },
+  {
+   "nonce": "0x8b26edb4048fcc1b15e9fef3ee7e9757b98c985a",
+   "is": 0,
+   "id": "signer-nonce",
+   "says": "the signer account has never sent a transaction"
+  },
+  {
+   "nonce": "0x9487e4d57c777769df4495aa9795ee7c6b54f9d2",
+   "is": 4,
+   "id": "admin-nonce",
+   "says": "the admin account has sent 4 transactions, so it is live"
+  },
+  {
+   "nonce": "0x300b7755fc0f49cc7ce8a68b6446a01929009bbc",
+   "is": 18,
+   "id": "owner-nonce",
+   "says": "the owner account has sent 18 transactions"
+  },
+  {
+   "storage": "0x98da1cc6ba8ab99afb969e238f63e13a49de8fcb",
+   "slot": "0x65",
+   "is": "0x2",
+   "id": "pay-count",
+   "says": "the payment counter in slot 0x65 is 2"
+  },
+  {
+   "storage": "0x98da1cc6ba8ab99afb969e238f63e13a49de8fcb",
+   "slot": "0xe34b8b74e1cdcaa1b90aa77af7dd89e496ad9a4ae4a4d4759712101c7da2dce6",
+   "is": "0x2cf1931f62ce725",
+   "id": "record1",
+   "says": "payment record 1 holds busnNo 0x2cf1931f62ce725"
+  },
+  {
+   "storage": "0x98da1cc6ba8ab99afb969e238f63e13a49de8fcb",
+   "slot": "0xe34b8b74e1cdcaa1b90aa77af7dd89e496ad9a4ae4a4d4759712101c7da2dce7",
+   "is": "0xde0470b8c9a97495065e07e6d97d63e0e52c2134",
+   "id": "record1-payer",
+   "says": "payment record 1 names the payer 0xde0470b8c9a97495065e07e6d97d63e0e52c2134"
+  },
+  {
+   "storage": "0x98da1cc6ba8ab99afb969e238f63e13a49de8fcb",
+   "slot": "0x8a9614ba8c677ead4620d2169d8ea794c0a1c3b5c9b380bc9dc10aaa393fb419",
+   "is": "0x2cf1931f77f7041",
+   "id": "record2",
+   "says": "payment record 2 holds busnNo 0x2cf1931f77f7041"
+  },
+  {
+   "storage": "0x98da1cc6ba8ab99afb969e238f63e13a49de8fcb",
+   "slot": "0x7b4f23600e1365a289ae86659b849f35dea2688a9e8821cb1024c3512a7a94da",
+   "is": "0x1",
+   "id": "paid-map",
+   "says": "busnNo 0x2cf1931f62ce725 maps to payment record 1"
+  },
+  {
+   "selector": "0x8447e6a36acb3e2bdebc5bfc88c11d2fb4bc1944",
+   "fn": "setAuthorizer(address)",
+   "id": "sel-setauth",
+   "says": "the implementation has setAuthorizer(address)"
+  },
+  {
+   "selector": "0x8447e6a36acb3e2bdebc5bfc88c11d2fb4bc1944",
+   "fn": "setAdmin(address)",
+   "id": "sel-setadmin",
+   "says": "the implementation has setAdmin(address)"
+  },
+  {
+   "selector": "0x8447e6a36acb3e2bdebc5bfc88c11d2fb4bc1944",
+   "fn": "initialize(address,address)",
+   "id": "sel-init",
+   "says": "the implementation has initialize(address,address)"
+  },
+  {
+   "selector": "0x8447e6a36acb3e2bdebc5bfc88c11d2fb4bc1944",
+   "fn": "owner()",
+   "id": "sel-owner",
+   "says": "the implementation has owner()"
+  },
+  {
+   "selector": "0x8447e6a36acb3e2bdebc5bfc88c11d2fb4bc1944",
+   "fn": "transferOwnership(address)",
+   "id": "sel-transferowner",
+   "says": "the implementation has transferOwnership(address)"
+  },
+  {
+   "selector": "0x8447e6a36acb3e2bdebc5bfc88c11d2fb4bc1944",
+   "fn": "renounceOwnership()",
+   "id": "sel-renounce",
+   "says": "the implementation has renounceOwnership()"
+  },
+  {
+   "bytecode": "0x8447e6a36acb3e2bdebc5bfc88c11d2fb4bc1944",
+   "has": "6001602094fa",
+   "id": "ec-permit1",
+   "says": "the 9-argument permit path calls precompile 0x01"
+  },
+  {
+   "bytecode": "0x8447e6a36acb3e2bdebc5bfc88c11d2fb4bc1944",
+   "has": "60015afa",
+   "id": "ec-permit2",
+   "says": "the 7-argument permit path calls precompile 0x01"
+  },
+  {
+   "bytecode": "0x8447e6a36acb3e2bdebc5bfc88c11d2fb4bc1944",
+   "has": "6068546040805160208101",
+   "id": "signer-load",
+   "says": "the permit digest loads the signer from storage slot 0x68"
+  },
+  {
+   "bytecode": "0x8447e6a36acb3e2bdebc5bfc88c11d2fb4bc1944",
+   "has": "80156109f3576001600160601b0360a01b6068541617606855",
+   "id": "setauth-store",
+   "says": "setAuthorizer checks for zero and stores its argument in slot 0x68"
+  },
+  {
+   "bytecode": "0x8447e6a36acb3e2bdebc5bfc88c11d2fb4bc1944",
+   "has": "5b16906001600160601b0360a01b1617606955",
+   "id": "setadmin-store",
+   "says": "setAdmin stores its argument in slot 0x69"
+  },
+  {
+   "bytecode": "0x8447e6a36acb3e2bdebc5bfc88c11d2fb4bc1944",
+   "has": "496e76616c6964207369676e6174757265",
+   "id": "inv-str",
+   "says": "the bytecode holds the revert string Invalid signature"
+  },
+  {
+   "bytecode": "0x8447e6a36acb3e2bdebc5bfc88c11d2fb4bc1944",
+   "has": "5065726d69742861646472657373207369676e6572",
+   "id": "permit-str",
+   "says": "the bytecode holds the EIP-712 type string Permit(address signer,...)"
+  },
+  {
+   "bytecode": "0x8447e6a36acb3e2bdebc5bfc88c11d2fb4bc1944",
+   "has": "905a916000916001602094fa",
+   "id": "ec-gas1",
+   "says": "the first ecrecover call gets all remaining gas, not a fixed amount"
+  },
+  {
+   "bytecode": "0x8447e6a36acb3e2bdebc5bfc88c11d2fb4bc1944",
+   "has": "039060015afa",
+   "id": "ec-gas2",
+   "says": "the second ecrecover call gets all remaining gas, not a fixed amount"
+  },
+  {
+   "call": "0x98da1cc6ba8ab99afb969e238f63e13a49de8fcb",
+   "fn": "owner()(address)",
+   "is": "0x300b7755fc0f49cc7ce8a68b6446a01929009bbc",
+   "id": "owner-call",
+   "says": "owner() returns 0x300b7755fc0f49cc7ce8a68b6446a01929009bbc"
+  },
+  {
+   "call": "0x98da1cc6ba8ab99afb969e238f63e13a49de8fcb",
+   "data": "0x485cc95500000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000002",
+   "from": "0x0000000000000000000000000000000000000003",
+   "reverts_with": "Initializable: contract is already initialized",
+   "id": "init-closed",
+   "says": "initialize reverts: the proxy is already initialized"
+  },
+  {
+   "call": "0x98da1cc6ba8ab99afb969e238f63e13a49de8fcb",
+   "data": "0x058a628f000000000000000000000000000000000000000000000000000000000000beef",
+   "from": "0x9487e4d57c777769df4495aa9795ee7c6b54f9d2",
+   "is": "0x",
+   "id": "setauth-admin",
+   "says": "the admin can call setAuthorizer to replace the signer"
+  },
+  {
+   "call": "0x98da1cc6ba8ab99afb969e238f63e13a49de8fcb",
+   "data": "0x058a628f000000000000000000000000000000000000000000000000000000000000beef",
+   "from": "0x0000000000000000000000000000000000000003",
+   "reverts_with": "Illegal user operation",
+   "id": "setauth-other",
+   "says": "any other caller cannot call setAuthorizer"
+  },
+  {
+   "call": "0x98da1cc6ba8ab99afb969e238f63e13a49de8fcb",
+   "data": "0x058a628f0000000000000000000000000000000000000000000000000000000000000000",
+   "from": "0x9487e4d57c777769df4495aa9795ee7c6b54f9d2",
+   "reverts_with": "Invalid authorizer",
+   "id": "setauth-zero",
+   "says": "setAuthorizer refuses the zero address"
+  },
+  {
+   "call": "0x98da1cc6ba8ab99afb969e238f63e13a49de8fcb",
+   "data": "0x704b6c02000000000000000000000000000000000000000000000000000000000000beef",
+   "from": "0x9487e4d57c777769df4495aa9795ee7c6b54f9d2",
+   "is": "0x",
+   "id": "setadmin-admin",
+   "says": "the admin can call setAdmin"
+  },
+  {
+   "call": "0x98da1cc6ba8ab99afb969e238f63e13a49de8fcb",
+   "data": "0x704b6c02000000000000000000000000000000000000000000000000000000000000beef",
+   "from": "0x0000000000000000000000000000000000000003",
+   "reverts_with": "Illegal user operation",
+   "id": "setadmin-other",
+   "says": "any other caller cannot call setAdmin"
+  },
+  {
+   "call": "0x98da1cc6ba8ab99afb969e238f63e13a49de8fcb",
+   "data": "0x9e1d5d3500000000000000000000000011111111111111111111111111111111111111110000000000000000000000000000000000000000000000000000000000000064",
+   "from": "0x0000000000000000000000000000000000000003",
+   "reverts_with": "Illegal user operation",
+   "id": "withdraw-other",
+   "says": "any other caller cannot withdraw the contract ETH"
+  },
+  {
+   "call": "0x98da1cc6ba8ab99afb969e238f63e13a49de8fcb",
+   "data": "0x9e1d5d3500000000000000000000000011111111111111111111111111111111111111110000000000000000000000000000000000000000000000001bc16d674ec80000",
+   "from": "0x9487e4d57c777769df4495aa9795ee7c6b54f9d2",
+   "reverts_with": "No balance for withdrawal",
+   "id": "withdraw-nobal",
+   "says": "an admin withdraw of 2 ETH reverts because the contract holds 0 ETH"
+  },
+  {
+   "call": "0xca11bde05977b3631167028862be2a173976ca11",
+   "fn": "getEthBalance(address)(uint256)",
+   "args": [
+    "0x98da1cc6ba8ab99afb969e238f63e13a49de8fcb"
+   ],
+   "is": "0",
+   "id": "eth-bal",
+   "says": "the proxy holds 0 ETH at the block"
+  },
+  {
+   "call": "0x98da1cc6ba8ab99afb969e238f63e13a49de8fcb",
+   "data": "0x03421068000000000000000000000000000000000000000000000000000000000000000c000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000007735940000000000000000000000000000000000000000000000000000000000000015b3000000000000000000000000000000000000000000000000000000000000001b00000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000001",
+   "from": "0x1111111111111111111111111111111111111111",
+   "reverts_with": "Invalid signature",
+   "id": "pay-bad",
+   "says": "a payment with a wrong signature reverts Invalid signature"
+  },
+  {
+   "call": "0x98da1cc6ba8ab99afb969e238f63e13a49de8fcb",
+   "data": "0x03421068000000000000000000000000000000000000000000000000000000000000000a00000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000773594000000000000000000000000000000000000000000000000000000000000001094000000000000000000000000000000000000000000000000000000000000001c7b52dfcf6d3a6c1bea12cfe8f419bcd19fef2501edf142a33bb1745978fb3b2742deffc3a728a2471336d9bc7173441b70dd4ff04be996def42f2d97174b984d",
+   "from": "0x1111111111111111111111111111111111111111",
+   "override": {
+    "0x98da1cc6ba8ab99afb969e238f63e13a49de8fcb": {
+     "stateDiff": {
+      "0x0000000000000000000000000000000000000000000000000000000000000068": "0x00000000000000000000000070997970c51812dc3a010c7d01b50e0d17dc79c8"
+     }
+    }
+   },
+   "is": "0x",
+   "id": "pay-good",
+   "says": "a payment with a valid permit succeeds when slot 0x68 is the signer"
+  },
+  {
+   "call": "0x98da1cc6ba8ab99afb969e238f63e13a49de8fcb",
+   "data": "0x02e7a08400000000000000000000000000000000000000000000000000000000000000090000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000300000000000000000000000000000000000000000000000000000000000001c800000000000000000000000000000000000000000000000000000000773594000000000000000000000000000000000000000000000000000000000000001093000000000000000000000000000000000000000000000000000000000000001b00000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000001",
+   "reverts_with": "Invalid signature",
+   "id": "permit1-bad",
+   "says": "the 9-argument permit with a wrong signature reverts Invalid signature"
+  },
+  {
+   "call": "0x98da1cc6ba8ab99afb969e238f63e13a49de8fcb",
+   "data": "0x02e7a08400000000000000000000000000000000000000000000000000000000000000090000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000300000000000000000000000000000000000000000000000000000000000001c800000000000000000000000000000000000000000000000000000000773594000000000000000000000000000000000000000000000000000000000000001093000000000000000000000000000000000000000000000000000000000000001c60ef5972813876c7d9a0ec95ccc2c0d4a195342f1fb99f120b8dc75b5633465b1f60e28064864e03586762452c3759c28e2efa075eb77b9c37300d0d8a9bb192",
+   "override": {
+    "0x98da1cc6ba8ab99afb969e238f63e13a49de8fcb": {
+     "stateDiff": {
+      "0x0000000000000000000000000000000000000000000000000000000000000068": "0x00000000000000000000000070997970c51812dc3a010c7d01b50e0d17dc79c8"
+     }
+    }
+   },
+   "is": "0x",
+   "id": "permit1-good",
+   "says": "the 9-argument permit succeeds when slot 0x68 is the signer"
+  },
+  {
+   "call": "0x98da1cc6ba8ab99afb969e238f63e13a49de8fcb",
+   "data": "0x3f3a307d0000000000000000000000000000000000000000000000000000000000000007000000000000000000000000000000000000000000000000000000000000007b00000000000000000000000000000000000000000000000000000000773594000000000000000000000000000000000000000000000000000000000000001092000000000000000000000000000000000000000000000000000000000000001b00000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000001",
+   "reverts_with": "Invalid signature",
+   "id": "permit2-bad",
+   "says": "the 7-argument permit with a wrong signature reverts Invalid signature"
+  },
+  {
+   "call": "0x98da1cc6ba8ab99afb969e238f63e13a49de8fcb",
+   "data": "0x3f3a307d0000000000000000000000000000000000000000000000000000000000000007000000000000000000000000000000000000000000000000000000000000007b00000000000000000000000000000000000000000000000000000000773594000000000000000000000000000000000000000000000000000000000000001092000000000000000000000000000000000000000000000000000000000000001c7bb118fa8bcca2e376184ebbe6a7a77e037952e016a7cd71d80e917c335958195c01d03b367ca6a4b1e2ccbde4742e9e0f87d750252170a7684b1aa381e3768c",
+   "override": {
+    "0x98da1cc6ba8ab99afb969e238f63e13a49de8fcb": {
+     "stateDiff": {
+      "0x0000000000000000000000000000000000000000000000000000000000000068": "0x00000000000000000000000070997970c51812dc3a010c7d01b50e0d17dc79c8"
+     }
+    }
+   },
+   "is": "0x",
+   "id": "permit2-good",
+   "says": "the 7-argument permit succeeds when slot 0x68 is the signer"
+  },
+  {
+   "call": "0x98da1cc6ba8ab99afb969e238f63e13a49de8fcb",
+   "data": "0x3f3a307d0000000000000000000000000000000000000000000000000000000000000007000000000000000000000000000000000000000000000000000000000000007b00000000000000000000000000000000000000000000000000000000773594000000000000000000000000000000000000000000000000000000000000001092000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+   "reverts_with": "Invalid signature",
+   "id": "zero-revert",
+   "says": "a signature that recovers nothing reverts Invalid signature"
+  },
+  {
+   "call": "0x98da1cc6ba8ab99afb969e238f63e13a49de8fcb",
+   "data": "0x3f3a307d0000000000000000000000000000000000000000000000000000000000000007000000000000000000000000000000000000000000000000000000000000007b00000000000000000000000000000000000000000000000000000000773594000000000000000000000000000000000000000000000000000000000000001092000000000000000000000000000000000000000000000000000000000000001c7bb118fa8bcca2e376184ebbe6a7a77e037952e016a7cd71d80e917c335958195c01d03b367ca6a4b1e2ccbde4742e9e0f87d750252170a7684b1aa381e3768c",
+   "override": {
+    "0x98da1cc6ba8ab99afb969e238f63e13a49de8fcb": {
+     "stateDiff": {
+      "0x0000000000000000000000000000000000000000000000000000000000000068": "0x00000000000000000000000070997970c51812dc3a010c7d01b50e0d17dc79c8",
+      "0x64b216c506066540514ac6e5ef2d9ec9e4501033242f5ce4e3176554978c4716": "0x0000000000000000000000000000000000000000000000000000000000000001"
+     }
+    }
+   },
+   "reverts_with": "Salt has be used",
+   "id": "salt-used",
+   "says": "a salt already marked used in mapping 0x6a reverts Salt has be used"
+  },
+  {
+   "call": "0x98da1cc6ba8ab99afb969e238f63e13a49de8fcb",
+   "data": "0x4d335ec400000000000000000000000000000000000000000000000002cf1931f62ce72500000000000000000000000000000000000000000000000002c68af0bb14000000000000000000000000000000000000000000000000000000000000773594000000000000000000000000000000000000000000000000000000000000001095000000000000000000000000000000000000000000000000000000000000001b00000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000001",
+   "from": "0xde0470b8c9a97495065e07e6d97d63e0e52c2134",
+   "reverts_with": "Invalid signature",
+   "id": "refund-bad",
+   "says": "a refund with a wrong signature reverts Invalid signature"
+  },
+  {
+   "call": "0x98da1cc6ba8ab99afb969e238f63e13a49de8fcb",
+   "data": "0x4d335ec400000000000000000000000000000000000000000000000002cf1931f62ce72500000000000000000000000000000000000000000000000002c68af0bb14000000000000000000000000000000000000000000000000000000000000773594000000000000000000000000000000000000000000000000000000000000001095000000000000000000000000000000000000000000000000000000000000001bb9db1d13f3c202115173be4e075df134e53b440b07a6c5cfec1e264b28574e6e0427a9022934c3a9b4ea872bbcbcad1386373e7d18e48144850cbfe278bc4237",
+   "from": "0xde0470b8c9a97495065e07e6d97d63e0e52c2134",
+   "override": {
+    "0x98da1cc6ba8ab99afb969e238f63e13a49de8fcb": {
+     "stateDiff": {
+      "0x0000000000000000000000000000000000000000000000000000000000000068": "0x00000000000000000000000070997970c51812dc3a010c7d01b50e0d17dc79c8"
+     }
+    }
+   },
+   "reverts_with": "ETH_TRANSFER_FAILED",
+   "id": "refund-good",
+   "says": "a valid refund permit passes the check and reaches the ETH transfer"
+  },
+  {
+   "ref": "https://github.com/ethereum/EIPs/blob/8194528a2ee9a4893a398a5871c470ab0ac3b09a/EIPS/eip-8151.md",
+   "id": "eip",
+   "says": "EIP-8151 returns nothing from ecrecover for an account with real code and still recovers an EIP-7702 delegation"
+  },
+  {
+   "bytecode": "0x8447e6a36acb3e2bdebc5bfc88c11d2fb4bc1944",
+   "has": "1626ba7e",
+   "absent": true,
+   "id": "no-1271",
+   "says": "neither the ERC-1271 selector 0x1626ba7e nor its shifted form appears in the implementation bytecode"
+  },
+  {
+   "code": "0x93e2f254dd14cb15f120186c5a60305f1bafc920",
+   "is": "empty",
+   "id": "forward-code",
+   "says": "the payment forward target 0x93e2f254dd14cb15f120186c5a60305f1bafc920 is an EOA with no code"
+  },
+  {
+   "storage": "0x8447e6a36acb3e2bdebc5bfc88c11d2fb4bc1944",
+   "slot": "0x0",
+   "is": "0",
+   "id": "impl-init",
+   "says": "the implementation's own initializer flag slot 0 is zero, so it was never initialized"
+  },
+  {
+   "storage": "0x98da1cc6ba8ab99afb969e238f63e13a49de8fcb",
+   "slot": "0xcccb3b3f19810d890950a4ad8ed72662cf95279058182739976aed574516a25b",
+   "is": "2",
+   "id": "paid-map2",
+   "says": "busnNo 0x2cf1931f77f7041 maps to payment record 2"
+  },
+  {
+   "call": "0x98da1cc6ba8ab99afb969e238f63e13a49de8fcb",
+   "data": "0x02e7a08400000000000000000000000000000000000000000000000000000000000000090000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000300000000000000000000000000000000000000000000000000000000000001c800000000000000000000000000000000000000000000000000000000773594000000000000000000000000000000000000000000000000000000000000001093000000000000000000000000000000000000000000000000000000000000001c60ef5972813876c7d9a0ec95ccc2c0d4a195342f1fb99f120b8dc75b5633465b1f60e28064864e03586762452c3759c28e2efa075eb77b9c37300d0d8a9bb192",
+   "override": {
+    "0x98da1cc6ba8ab99afb969e238f63e13a49de8fcb": {
+     "stateDiff": {
+      "0x0000000000000000000000000000000000000000000000000000000000000068": "0x00000000000000000000000070997970c51812dc3a010c7d01b50e0d17dc79c8",
+      "0x030bf2f4c73c25610ff02dcc0bba161c9d7a7d5f5a0bf89e8ff41b2bb741169a": "0x0000000000000000000000000000000000000000000000000000000000000001"
+     }
+    }
+   },
+   "reverts_with": "Salt has be used",
+   "id": "salt-used1",
+   "says": "the 9-argument permit with its salt already marked used reverts Salt has be used"
+  }
+ ]
+}
