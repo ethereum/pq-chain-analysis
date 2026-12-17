@@ -2,7 +2,7 @@
 id: nativerfqpool-1e4b383c-pool-quote-signer
 format: 2
 title: "Native RFQ pool pays pooled vault tokens on ECDSA market-maker quotes"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Listed ECDSA quote signers release the vault's pooled tokens; the owner can only change signers: MEDIUM."
 category: quantum-exposure
@@ -13,7 +13,7 @@ block: 26650000
 contract:
   address: "0x1e4b383c14d9001460c810565e770950629615ab"
   name: "NativeRFQPool"
-  project:
+  project: native
   label:
   code: verified
   code_url: https://etherscan.io/address/0x1e4b383c14d9001460c810565e770950629615ab#code
@@ -24,7 +24,7 @@ contract:
   admin: "0x83fc28e6962e41e38f7854308eff827e3f6b906b"
 value:
   usd: 0
-  whose:
+  whose: users
   basis: held
 activity:
   txs_90d:
@@ -66,8 +66,8 @@ checks:
   file: "src/NativeRFQPool.sol"
   line: 229
   has: "IERC20(token).safeTransferFrom(treasury, receiver, value);"
-  says: the pool pays the taker from the treasury
-  for: [what, evidence-2]
+  says: the pool pays the taker from the treasury, so the funds are the vault's users' pooled liquidity
+  for: [what, evidence-2, whose]
 - id: set-signer
   source: "0x1e4b383c14d9001460c810565e770950629615ab"
   file: "src/NativeRFQPool.sol"
@@ -136,12 +136,51 @@ checks:
   is: 115792089237316195423570985008687907853269984665640564039457584007913129639935
   says: the vault's USDT allowance to the pool
   for: [evidence-2, notes]
+- id: project
+  source: "0x1e4b383c14d9001460c810565e770950629615ab"
+  file: "src/NativeRFQPool.sol"
+  line: 65
+  has: ') EIP712("Native RFQ Pool", "1") {'
+  says: the verified source names its signing domain Native RFQ Pool
+  for: [project]
+- id: signer1
+  call: "0x1e4b383c14d9001460c810565e770950629615ab"
+  fn: isSigner(address)(bool)
+  args: ["0xb49e1e44010f9d3a840abd20cbd8b2ff07448f32"]
+  is: true
+  says: a quote signer is listed at the block, so a quote it signs passes the ECDSA check
+  for: [what, evidence-1]
+- id: signer2
+  call: "0x1e4b383c14d9001460c810565e770950629615ab"
+  fn: isSigner(address)(bool)
+  args: ["0x2ac1977dffa4917bf42419adf70f6ba79cebd326"]
+  is: true
+  says: a second quote signer is listed at the block
+  for: [what, evidence-1]
+- id: owner
+  call: "0x1e4b383c14d9001460c810565e770950629615ab"
+  fn: owner()(address)
+  is: "0x83fc28e6962e41e38f7854308eff827e3f6b906b"
+  says: the pool owner lists signers
+  for: [justification, notes]
+- id: vault-owner
+  call: "0xbf5d861d247a3b12ae76ad647c52ad3ad14c7bca"
+  fn: owner()(address)
+  is: "0x83fc28e6962e41e38f7854308eff827e3f6b906b"
+  says: the vault owner enables pools and sets their allowances
+  for: [justification, notes]
 sources:
 - who: "casparschwa:T-01a26d95-1c32-75d0-b6c0-99ee58636d99, Claude (Anthropic)"
   date: 2026-12-17
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a27a5c-783c-71be-b028-1f5e0e953bfd, DeepSeek"
+  date: 2026-12-17
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: isSigner() is true for two quote signers, the vault enables the pool and allows it near-maximum WETH/USDC/USDT; the ECDSA quote check is live and all checks re-ran ok."
+  claims: "cae962c975d7008cfed196f5612ebce7dc48ccc67ed4639f5a707734f281c3e6"
 related: [nativerfqpool-c419e673-rfq-signer, nativerfqpool-1e4b383c-rotate-signer-before-migrating]
 ---
 
@@ -158,7 +197,7 @@ This Native RFQ pool pays takers from a CreditVault when a listed market maker's
 
 ### Mechanism
 
-The router calls tradeRFQT (router check line 259); _verifyPMMSignature requires a listed signer (line 234) and quote.signer == ECDSA.recover(digest, quote.signature) (line 255). As a credit pool it calls the vault's swapCallback (line 210), which requires creditPools[msg.sender] (CreditVault.sol line 107), then pays the taker with safeTransferFrom(treasury, receiver, value) (line 229). The pool's owner lists signers (line 178); the vault's owner enables pools and sets allowances (lines 378, 391). The router's own signer check must also pass. State at the block: live. Neither contract is a proxy, so the scheme changes only with a new pool. Rated MEDIUM.
+The router calls tradeRFQT (router check line 259); _verifyPMMSignature requires a listed signer (line 234) and quote.signer == ECDSA.recover(digest, quote.signature) (line 255). As a credit pool it calls the vault's swapCallback (line 210), which requires creditPools[msg.sender] (CreditVault.sol line 107), then pays the taker with safeTransferFrom(treasury, receiver, value) (line 229). The pool's owner lists signers (line 178); the vault's owner enables pools and sets allowances (lines 378, 391). The router's own signer check must also pass. State at the block: live, with two listed signers (0xb49e1e44… and 0x2ac1977d…) and near-maximum WETH, USDC and USDT allowances. Neither contract is a proxy, so the scheme changes only with a new pool. Rated MEDIUM.
 
 ### Checks
 
@@ -169,6 +208,7 @@ The router calls tradeRFQT (router check line 259); _verifyPMMSignature requires
 - Sourcify/Blockscout/Routescan for 0x1e4b383c14d9001460c810565e770950629615ab: verified, name NativeRFQPool
 - value at block 26,650,000: 0.00 ETH + 0 priced tokens = $0
 - Allowances read at the block: WETH 115792089237316195423570985008687907853269984665640564039457584007913129639935, USDC 115792089237316195423570985008687907853269984665640564039457584007908500211319, USDT 115792089237316195423570985008687907853269984665640564039457584007913129639935; other tokens were not read.
+- Listed quote signers at the block: 0xb49e1e44010f9d3a840abd20cbd8b2ff07448f32 and 0x2ac1977dffa4917bf42419adf70f6ba79cebd326 (isSigner() true); pool and vault owner: 0x83fc28e6962e41e38f7854308eff827e3f6b906b.
 
 ### History
 
