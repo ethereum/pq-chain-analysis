@@ -175,3 +175,14 @@ at	key	who	step	outcome	detail
 2026-12-17T19:32:49Z	signed-shortcut-lost|0x8ef6f424689e5b61a4404b141611f683b3df12a5	r-8ef6f424	refuter	agree	
 2026-12-17T19:33:07Z	signed-shortcut-lost|0x8ef6f424689e5b61a4404b141611f683b3df12a5	reader-154	reader	re-rated	Sudden: executeMetaTransaction recovers the signer with ECDSA and requires it to equal the named user (NativeMetaTransaction.sol 41-44, 91-99), while direct calls use Context._msgSender and need no signature; no ERC-1271 selector. The sale is off and totalSupply is 0 at the block; the owner is an EOA that can set the mint stage. Re-rated LOW to INFORMATIONAL (PQ-19): only the relayed path stops when an account takes real code; direct calls remain. Refuter agreed; no corrections.
 2026-12-17T19:33:09Z	signed-shortcut-lost|0x8ef6f424689e5b61a4404b141611f683b3df12a5	reader-154	file	re-rated	findings/sudden-8ef6f424-signed-shortcut-lost.md
+2026-12-17T19:41:00Z	signed-shortcut-lost|0x8f44558890b85262affbf8ee4741349eb91c84eb	reader-154	take		
+2026-12-17T19:41:00Z	signed-shortcut-lost|0x8fd2a943b681a80c5284e1eeb5a06b65e112f8e5	reader-154	take		
+2026-12-17T19:46:03Z	signed-shortcut-lost|0x8f44558890b85262affbf8ee4741349eb91c84eb	a-8f445588	author	not-affected	not-affected
+2026-12-17T19:48:50Z	signed-shortcut-lost|0x8fd2a943b681a80c5284e1eeb5a06b65e112f8e5	a-8fd2a943	author	finding	confirmed INFORMATIONAL PQ-19 as slnft-8fd2a943-signed-shortcut-lost
+2026-12-17T19:53:19Z	signed-shortcut-lost|0x8f44558890b85262affbf8ee4741349eb91c84eb	r-8f445588	refuter	agree	
+2026-12-17T19:56:22Z	signed-shortcut-lost|0x8fd2a943b681a80c5284e1eeb5a06b65e112f8e5	r-8fd2a943	refuter	agree	
+2026-12-17T19:56:36Z	signed-shortcut-lost|0x8fd2a943b681a80c5284e1eeb5a06b65e112f8e5	reader-154	reader	re-rated	SeaLife (SLNFT): executeMetaTransaction recovers the signer with ecrecover and requires it to equal the named user (SeaLife.sol 141-157, 197-213), while direct calls use msg.sender through ContextMixin.msgSender (93-113, 417-420); no ERC-1271 selector. Supply is 176 and the sale is active. Re-rated LOW to INFORMATIONAL (PQ-19): only the relayed path stops when a holder's account takes real code; direct calls remain. Refuter agreed; no corrections.
+2026-12-17T19:56:38Z	signed-shortcut-lost|0x8fd2a943b681a80c5284e1eeb5a06b65e112f8e5	reader-154	file	re-rated	findings/slnft-8fd2a943-signed-shortcut-lost.md
+2026-12-17T20:02:41Z	signed-shortcut-lost|0x8f44558890b85262affbf8ee4741349eb91c84eb	r-8f445588-2	refuter	agree	
+2026-12-17T20:03:59Z	signed-shortcut-lost|0x8f44558890b85262affbf8ee4741349eb91c84eb	reader-154	reader	removed	Not used on its own; no proxy or copy runs it at the block.
+2026-12-17T20:04:01Z	signed-shortcut-lost|0x8f44558890b85262affbf8ee4741349eb91c84eb	reader-154	file	removed	findings/nevermindencryptiontoken-8f445588-signed-shortcut-lost.md
