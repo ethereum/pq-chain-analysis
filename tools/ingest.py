@@ -185,8 +185,9 @@ def current(repo: Path, db: Path, values_path: Path | None) -> bool:
     return bool(built) and built[0] == inputs(repo, values_path)
 
 
-def cards_on_disk(repo: Path, folder: str) -> dict[str, str]:
-    """Every card in REPO/<folder>/: its id (the file name) and the SHA-256 of the file."""
+def cards_on_disk(repo: Path, folder: str = "findings") -> dict[str, str]:
+    """Every card in REPO/<folder>/ (findings/ unless told fixed/): its id (the file name) and the SHA-256 of the file.
+    The outreach board's own check calls this with REPO alone."""
     out = {}
     for path in sorted((repo / folder).glob("*.md")):
         data = path.read_bytes()
