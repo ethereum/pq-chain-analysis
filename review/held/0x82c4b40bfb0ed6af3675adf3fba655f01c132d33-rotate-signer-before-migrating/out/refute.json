@@ -1,0 +1,52 @@
+{
+ "cold_read": {
+  "what_is_wrong": "addToken accepts an access-token grant only when an ECDSA signature recovers to the owner; if the owner account takes real code, those signed grants stop working.",
+  "how_bad": "Informational notice: it breaks only if the owner migrates, and the owner can still grant tokens directly.",
+  "whose_money": "None: the contract holds $0; at stake is only the signed way users get access tokens.",
+  "what_can_the_team_do": "Grant access tokens with approveTokens, or hand ownership to a new signing key before the owner account takes real code."
+ },
+ "parts": [
+  {"part": "what-1", "holds": true, "why": "AccessToken.sol lines 76-111: anyone can call addToken; it recovers the signer over (accessKey, chainid, this, nonce, ethereumAddress) and requires signer == owner(). A call with a dummy signature gets past the blacklist and nonce checks and reverts only at the owner check. Storage 0x92a6 names this contract as its accessTokenContract, and doInsert from this address succeeds, so the path is live.", "checks": ["sig-path-live", "storage-insert-ok", "storage-insert-from-here", "storage-insert-other"]},
+  {"part": "what-2", "holds": true, "why": "Signer.sol lines 39-56: only ECDSA.tryRecover over (v, r, s); there is no ERC-1271 or code-size branch. approveTokens (lines 183-192) is onlyOwner, and an eth_call from the owner succeeds while one from another address reverts.", "checks": ["approve-owner-ok", "approve-other-reverts"]},
+  {"part": "what-3", "holds": true, "why": "owner() is 0xc2212d…; its code is the 23-byte 0xef0100 delegation to 0xab6363…, and its nonce is 739", "checks": ["owner-delegation"]},
+  {"part": "evidence-1", "holds": true, "why": "AccessToken.sol lines 98-102 and Signer.sol lines 43-48", "checks": ["sig-path-live"]},
+  {"part": "evidence-2", "holds": true, "why": "approveTokens is onlyOwner and inserts with no signature; an eth_call from the owner returns success", "checks": ["approve-owner-ok"]},
+  {"part": "title", "holds": true, "why": "Signed grants that the owner issued and nobody has submitted stop verifying once the owner's account has real code. The title names the owner, the contract and the loss.", "checks": []},
+  {"part": "justification", "holds": true, "why": "Nothing breaks unless the owner migrates, and the direct approveTokens path stays open", "checks": ["approve-owner-ok"]},
+  {"part": "severity", "holds": true, "why": "It is a migration notice whose same act stays open by a direct call, so INFORMATIONAL and liveness are correct. The contract holds no funds.", "checks": []},
+  {"part": "pattern", "holds": true, "why": "Step 3 of patterns.md: the holder (the owner) can still do the same act, inserting an access token, by a direct call (approveTokens), so the pattern is PQ-19 rather than the old row's PQ-17", "checks": ["approve-owner-ok"]},
+  {"part": "action", "holds": true, "why": "approveTokens works from the owner. transferOwnership in Ownable2Step lines 35-38 sets pendingOwner, which is zero at the block, and the new key accepts. renounceOwnership is disabled, which does not affect the action.", "checks": ["approve-owner-ok", "pending-zero"]},
+  {"part": "whose", "holds": true, "why": "value_usd is 0, so whose may stay empty", "checks": []},
+  {"part": "facts", "holds": true, "why": "project hinkal: the verified source declares contract OwnerHinkal (OwnerHinkal.sol line 6), and the contract's code is BUSL Hinkal code", "checks": []}
+ ],
+ "attempts": {
+  "erc1271": {"result": "tried-holds", "note": "Signer.sol uses only ECDSA.tryRecover(hash, v, r, s). Neither ERC-1271 selector appears in the code, and there is no second signed path.", "checks": ["no-1271"]},
+  "unused-implementation": {"result": "does-not-apply", "note": "The address is not a proxy implementation: the storage contract 0x92a6 points at it as accessTokenContract, and it has its own owner and state."},
+  "key-state": {"result": "tried-holds", "note": "The key the code checks is owner(), 0xc2212d…, a live EOA (nonce 739) with only an EIP-7702 delegation.", "checks": ["owner-delegation"]},
+  "setter": {"result": "tried-holds", "note": "approveTokens succeeds from the owner, and transferOwnership is a live two-step handover (pendingOwner is 0).", "checks": ["approve-owner-ok", "pending-zero"]},
+  "path-closed": {"result": "tried-holds", "note": "addToken reaches the signature check, so the blacklist and nonce checks pass for a fresh nonce and address. The storage still trusts this contract: doInsert from it succeeds, and from any other address it reverts.", "checks": ["sig-path-live", "storage-insert-ok", "storage-insert-from-here", "storage-insert-other"]},
+  "direct-path": {"result": "tried-holds", "note": "approveTokens is the direct path for the same insert; a non-owner is refused", "checks": ["approve-owner-ok", "approve-other-reverts"]},
+  "rechecked-later": {"result": "tried-holds", "note": "A user who holds an unsubmitted owner signature has done nothing irreversible on chain. The signature is checked in the same call that uses it, and the owner can already void it without migrating by blacklisting the user's address, which addToken checks first.", "checks": ["blacklist-owner-ok"]},
+  "taken-back": {"result": "does-not-apply", "note": "This is a notice, not a rated PQ-15 finding."},
+  "wrong-code": {"result": "tried-holds", "note": "The verified source is AccessToken at this address. It is not a proxy, and the storage it names points back at it.", "checks": ["storage-insert-ok"]},
+  "value-whose": {"result": "tried-holds", "note": "The address holds 0 ETH. The card says $0 and the address has no copies.", "checks": ["eth-zero"]},
+  "children": {"result": "does-not-apply", "note": "The signature is checked here, in Signer.sol, which AccessToken inherits; the storage contract only stores data."},
+  "gas": {"result": "does-not-apply", "note": "This is not a gas finding. tryRecover is a staticcall with all available gas, and there is no fixed gas amount."},
+  "breaks-by-itself": {"result": "tried-holds", "note": "The only key checked is the owner's, which is a 7702-delegated EOA that still recovers. There is no fixed gas amount, so nothing fails under the change unless the owner migrates.", "checks": ["owner-delegation"]}
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {"id": "sig-path-live", "call": "0x82c4b40bfb0ed6af3675adf3fba655f01c132d33", "data": "0xdffc7c9f000000000000000000000000000000000000000000000000000000000000001b11111111111111111111111111111111111111111111111111111111111111112222222222222222222222222222222222222222222222222222222222222222000000000000000000000000000000000000000000000000000000003ade68b1000000000000000000000000000000000000000000000000000000003ade68b1000000000000000000000000000000000000000000000000000000000000beef", "reverts_with": "Signature must be signed by the owner of the contract", "says": "addToken with a fresh nonce and address passes the blacklist and nonce checks and stops only at the owner-signature check"},
+  {"id": "storage-insert-ok", "call": "0x92a60b638618e472e1474ff60871a9fb09827bc4", "fn": "accessTokenContract()(address)", "is": "0x82c4b40bfb0ed6af3675adf3fba655f01c132d33", "says": "the access token storage still trusts this contract"},
+  {"id": "storage-insert-from-here", "call": "0x92a60b638618e472e1474ff60871a9fb09827bc4", "from": "0x82c4b40bfb0ed6af3675adf3fba655f01c132d33", "data": "0xab4f429b0000000000000000000000000000000000000000000000000000000000003039", "is": "0x0000000000000080000000000000000000000000000000000000000000000000", "says": "the storage accepts an insert from this contract"},
+  {"id": "storage-insert-other", "call": "0x92a60b638618e472e1474ff60871a9fb09827bc4", "from": "0x000000000000000000000000000000000000dead", "data": "0xab4f429b0000000000000000000000000000000000000000000000000000000000003039", "reverts_with": "only access token is allowed", "says": "the storage refuses an insert from any other address"},
+  {"id": "approve-owner-ok", "call": "0x82c4b40bfb0ed6af3675adf3fba655f01c132d33", "from": "0xc2212d2033f3bf0fdb9f11fa13fe6a260aa76d5d", "data": "0xf9dab0d000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000003ade68b1000000000000000000000000000000000000000000000000000000000000beef", "is": "0x", "says": "the owner inserts an access token directly with approveTokens, with no signature"},
+  {"id": "approve-other-reverts", "call": "0x82c4b40bfb0ed6af3675adf3fba655f01c132d33", "from": "0x000000000000000000000000000000000000beef", "data": "0xf9dab0d000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000003ade68b1000000000000000000000000000000000000000000000000000000000000beef", "reverts_with": "Ownable: caller is not the owner", "says": "only the owner can use approveTokens"},
+  {"id": "blacklist-owner-ok", "call": "0x82c4b40bfb0ed6af3675adf3fba655f01c132d33", "from": "0xc2212d2033f3bf0fdb9f11fa13fe6a260aa76d5d", "data": "0xf3290d75000000000000000000000000000000000000000000000000000000000000beef", "is": "0x", "says": "the owner can blacklist an address, which voids any signed grant for it without migrating"},
+  {"id": "owner-delegation", "code": "0xc2212d2033f3bf0fdb9f11fa13fe6a260aa76d5d", "is": "delegation", "says": "the owner holds an EIP-7702 delegation, not real code"},
+  {"id": "pending-zero", "call": "0x82c4b40bfb0ed6af3675adf3fba655f01c132d33", "fn": "pendingOwner()(address)", "is": "0x0000000000000000000000000000000000000000", "says": "no ownership handover is pending"},
+  {"id": "no-1271", "selector": "0x82c4b40bfb0ed6af3675adf3fba655f01c132d33", "fn": "isValidSignature(bytes32,bytes)", "absent": true, "says": "the code never asks ERC-1271"},
+  {"id": "eth-zero", "call": "0xcA11bde05977b3631167028862bE2a173976CA11", "fn": "getEthBalance(address)(uint256)", "args": ["0x82c4b40bfb0ed6af3675adf3fba655f01c132d33"], "is": "0", "says": "the contract holds no ETH"}
+ ]
+}
