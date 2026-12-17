@@ -347,3 +347,7 @@ at	key	who	step	outcome	detail
 2026-12-17T16:51:56Z	signed-shortcut-lost|0x69d628a107470a11aefdfd45ddd8205ea97dba27	reader-153	file	kept	findings/reformcoin-69d628a1-signed-shortcut-lost.md
 2026-12-17T16:51:56Z	signed-shortcut-lost|0x6a0ac04f5c2a10297d5fa79fa6358837a8770041	reader-153	file	removed	
 2026-12-17T16:51:56Z	signed-shortcut-lost|0x6a2571da2307818c293912a71393203549ab5a0c	reader-153	file	kept	findings/shit-6a2571da-signed-shortcut-lost.md
+2026-12-17T17:03:28Z	signed-shortcut-lost|0x6a507c08574ea9fdfbd2fe55acf42ad9995ae54b	reader-153	take		
+2026-12-17T17:03:28Z	signed-shortcut-lost|0x6a79a31afeb71a8acc785d2870642bc7783a4c55	reader-153	take		
+2026-12-17T17:11:48Z	signed-shortcut-lost|0x6a79a31afeb71a8acc785d2870642bc7783a4c55	a-6a79a31a	author	not-affected	not-affected
+2026-12-17T17:13:29Z	signed-shortcut-lost|0xb7b46df6358eb6def618f11d0825648bee205519	reader-153	add		proxy of 0x6a79a31a (ERC-1967): Superstate Crypto Carry Fund (USCC); the implementation row 0x6a79a31a is not used on its own.
