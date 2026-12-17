@@ -390,9 +390,11 @@ who depends on it, until an upgrade or a new deployment.
 
 Under the amended text the key's account can vouch for each signature from its own code, in the transaction that uses
 it. A wallet with a fixed list of owners stays usable by owners that migrated, once their wallets vouch and whoever
-sends the transaction calls them first; this is the case the amendment was written for. Not covered: code that takes
-an empty answer for a match, so that anyone passes once the key's account has code; or a failed check that costs
-someone who cannot make the signer vouch.
+sends the transaction calls them first; this is the case the amendment was written for. A key that a function can
+replace was never lost for good: whoever may call that function rotates it, before or after the migration, and the
+vouch is a second way that needs the transaction to call the signer's wallet first. Not covered: code that takes an
+empty answer for a match, so that anyone passes once the key's account has code; or a failed check that costs someone
+who cannot make the signer vouch.
 
 **Detection:** the recovered address is compared with a stored value (and the function that writes it, if any), an
 immutable, or a constant. Confirmed by replaying a real call with code at the signer.

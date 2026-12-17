@@ -45,7 +45,8 @@ contract say so by naming each other in `related`.
 EIP-8151 changed after the study's pinned text: an account with real code can vouch for one signature (2026-12-09),
 and recovering a warm address costs what it costs today (2026-12-15). "Severity" says what each does and which cards
 it covers. A card it covers is no longer something a team must act on, so it leaves `findings/` for `fixed/`, kept as
-it was filed. `findings/` holds what is still at stake, and the site and the outreach board read only it.
+it was filed. `findings/` holds what is still at stake: the outreach board reads only it, and the site shows a fixed
+card greyed, with its condition, and counts it apart.
 
 - `patterns.md` marks a covered pattern with a `**Fixed by:**` line. A card of such a pattern is in `fixed/`, or in
   `findings/` with `unfixed` and the reason the amended text does not cover this contract.
@@ -310,7 +311,9 @@ were made against `8194528a`) changes two things, and no contract:
   list, or in a frame transaction an earlier frame. Cold, it still runs out of gas.
 - The vouch. An account with real code makes `ecrecover` return its address for one signature by writing a slot of
   its own transient storage. Only its own code can write it, it holds to the end of the transaction (of the frame, in
-  a frame transaction), and it exists only where that code has run first. No wallet vouches today.
+  a frame transaction), and it exists only where that code has run first: once it is set, any contract's check of
+  that signature passes, whoever sent the transaction (the reference implementation's tests run this:
+  ethereum/execution-specs#4152). No wallet vouches today.
 
 Both need someone to act in every transaction. So the amended text covers a card only when the one who has to act is
 the one who would lose. Ask: **who loses, and is it the one who sends the transaction (and can warm the signer) or the

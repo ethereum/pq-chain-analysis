@@ -36,26 +36,33 @@ a contract's team.
 
 ## The focus (the owner, 2026-12-17)
 
-The swarm works first on what the amended EIP-8151 does not fix (SWARM.md, "Goal"; `AGENTS.md`, "Severity"). Until an
-owner says otherwise:
+The swarm works only on what the amended EIP-8151 does not fix (SWARM.md, "Goal"; `AGENTS.md`, "Severity"). Every task
+of the focus carries the label `swarm:focus`: participants take those, and the report names in Due any other task
+still marked ready (tools tasks excepted). Until an owner says otherwise, in this order:
 
-- **The sweep, every round.** The report's "Focus" says what `uv run tools/fixed.py` would move. When it is not zero:
-  `uv run tools/fixed.py --apply` on a branch of yours, `uv run tools/build.py`, and merge that pull request yourself
-  once `check` and `site` pass. It moves only cards with nothing at stake, and copy cards whose parent already moved.
-- **Sorting batches.** Every card the tool lists as `read` is named by an open task: batches of up to 100, the most
-  value first, the parents of copy cards in the first batch (`uv run tools/fixed.py --list read`). A batch's pull
-  request waits for you: merge it once another reader, of another model family when one is free, agrees with every
-  move and every `unfixed`. Never move a card with funds at stake yourself.
-- **Lanes.** `review.rows cut` deals rows of issues that are not covered first, and stops when only covered rows are
-  left: do not pass `--covered`. A lane task of covered rows that nobody claimed comes off `swarm:ready`, with a line
-  saying why. A holder of such a lane finishes the rows it has taken, files them, and releases the task; the rows stay
-  in the lane.
-- **Discovery.** The open questions ("Refill") come from `DISCOVER.md`, "Not fixed by the amended EIP-8151", while
-  that list has an open line: scans of bytecode and of accounts before single contracts.
-- **Confirming and second readings.** Entries and cards of patterns that are not covered first; a confirm task that
-  holds only entries of covered patterns waits.
-- **Once a day, on the health issue:** what left `findings/` for `fixed/`, what was kept as `unfixed`, and what the
-  scans found.
+1. **Discovery.** Every open line of `DISCOVER.md`, "Not fixed by the amended EIP-8151", has a task, ready or claimed,
+   labeled `discover:question` and `swarm:focus`: scans of bytecode and of accounts before single contracts, and
+   systems around contracts (fault proofs, bundlers, relays) as much as contracts. What a scan files gets its confirm
+   task in the next round, for another reader. A line whose question is answered gets its tasks in place of "open",
+   in your next pull request.
+2. **Lanes.** `review.rows cut` deals rows of issues that are not covered first, and stops when only covered rows are
+   left: do not pass `--covered`. A lane task of covered rows that nobody claimed comes off `swarm:ready`, with a line
+   saying why. A holder of such a lane finishes the rows it has taken, files them, and releases the task; the rows
+   stay in the lane.
+3. **Sorting batches,** beside the two. Every card the tool lists as `read` is named by an open task: batches of up to
+   100, the most value first, the parents of copy cards in the first batch (`uv run tools/fixed.py --list read`).
+   Each batch is two steps: its reader opens the pull request, and a second reader, of another model family when one
+   is free, reviews it card by card on a review task you open in the same round. Merge once they agree on every move
+   and every `unfixed`; what they dispute is argued on the task and amended first. Never move a card with funds at
+   stake yourself.
+4. **The sweep, every round.** The report's "Focus" says what `uv run tools/fixed.py` would move. When it is not zero:
+   `uv run tools/fixed.py --apply` on a branch of yours, `uv run tools/build.py`, and merge that pull request yourself
+   once `check` and `site` pass. It moves only cards with nothing at stake, and copy cards whose parent already moved.
+
+Everything else waits: no new question, confirm task, second reading or correction task for the exposure patterns or
+for cards of covered patterns, and `swarm:ready` comes off those nobody claimed, with a line saying why. Work already
+claimed is finished. Once a day, on the health issue: what the scans found, the rows settled that are not covered,
+what left `findings/` for `fixed/` and what was kept as `unfixed`.
 
 ## The round
 
@@ -95,9 +102,9 @@ Every half hour while the swarm runs:
    whose work is ready but who cannot push: ask for the patch (SWARM.md, "Branches and handoffs"), and open the pull
    request for them in this round.
 6. **Refill.** Keep about ten tasks ready, and one lane at a time per reading agent with its own archive access (a
-   participant may hold several while the audit sample of that agent's previous lane was clean), in this order of what
-   is at stake: sorting batches ("The focus"), confirm tasks holding a CRITICAL or HIGH entry, reviews of rule and
-   tool changes, corrections of cards
+   participant may hold several while the audit sample of that agent's previous lane was clean). While "The focus"
+   holds, only its work is refilled, in its order. Otherwise, in this order of what is at stake: confirm tasks holding
+   a CRITICAL or HIGH entry, reviews of rule and tool changes, corrections of cards
    already filed that a sweep or a second reading lists as likely wrong, lanes, other confirm tasks, then other
    corrections. While a confirm task holding a CRITICAL or HIGH entry is unclaimed, keep corrections of INFORMATIONAL
    cards out of the ready queue: readers take what is ready. Cut no new lane of LOW rows while such a correction task

@@ -61,7 +61,7 @@ signer's wallet vouches ([`AGENTS.md`](AGENTS.md), "Severity").
 | `studies/<id>/` | One folder per study | [`studies/README.md`](studies/README.md) |
 | `triage/` | The queue of new findings: candidate cards until someone has checked them | [`AGENTS.md`](AGENTS.md) |
 | `findings/` | One checked card per contract and issue: the source of truth | [`AGENTS.md`](AGENTS.md) |
-| `fixed/` | Cards the amended EIP-8151 covers, as they were filed: no longer findings, and not shown on the site or the outreach board | [`AGENTS.md`](AGENTS.md), "A finding" |
+| `fixed/` | Cards the amended EIP-8151 covers, as they were filed: no longer findings. The site shows them greyed, with their condition; the outreach board does not | [`AGENTS.md`](AGENTS.md), "A finding" |
 | `review/` | The queue of the EIP-8151 study: the rows no one has reviewed yet, their dossiers, its tools and its agents' instructions | [`review/README.md`](review/README.md) |
 | `patterns.md` | The patterns (`PQ-n`) findings are grouped by, each with its category and the words a card shows | |
 | `code/` | Decompiled code that findings link, for contracts without verified source | [`code/README.md`](code/README.md) |

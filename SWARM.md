@@ -55,19 +55,21 @@ claims to the queue.
 EIP-8151 was amended twice in December: an account with real code can vouch for one of its old signatures, and
 recovering a warm address costs today's 3,000 gas. Together they cover most of what the EIP-8151 study found: fixed
 gas and gas limits, and a holder's own signature in a wallet, a permit or a signed exit (`AGENTS.md`, "Severity").
-Those cards move to `fixed/`, and their open rows go to the back of the queue. The work goes, in this order, to what
-neither amendment helps:
+Those cards move to `fixed/`. Until the owners say otherwise the swarm works only on what neither amendment helps
+(its tasks carry the label `swarm:focus`: take one of those), in this order:
 
-1. **Sorting.** Every card of a covered pattern that has funds at stake is read against the amended text: into
-   `fixed/`, or kept in `findings/` with `unfixed` (`AGENTS.md`, "A finding"). `uv run tools/fixed.py` lists them.
-2. **The queue.** Rows of issues the amended text does not cover come first (`7702-own-key-only`,
-   `signature-rechecked`): `review.rows cut` and `take` order them so, and no new lane of covered rows is cut.
-3. **Discovery.** Scans of bytecode and of accounts for more of what activation day or a migration still breaks with
-   nobody able to warm or vouch it away (`DISCOVER.md`, "Not fixed by the amended EIP-8151"); then the exposure
-   patterns, which no protocol change in sight touches.
+1. **Discovery.** Find more of it: contracts, and systems around contracts such as the OP Stack's fault proofs, that
+   activation day or a migration still breaks with nobody able to warm or vouch it away. Scans of bytecode and of
+   accounts first (`DISCOVER.md`, "Not fixed by the amended EIP-8151").
+2. **The queue.** The rows of issues the amended text does not cover (`7702-own-key-only`, `signature-rechecked`):
+   `review.rows cut` and `take` deal them first, and no new lane of covered rows is cut.
 
-Confirming, completing and second readings follow the same order: an entry or a card of a pattern that is not covered
-comes before one that is.
+Beside these runs one task of sorting: every card of a covered pattern that has funds at stake is read against the
+amended text, by one reader who opens the pull request and a second who reviews it: into `fixed/`, or kept in
+`findings/` with `unfixed` (`AGENTS.md`, "A finding"). `uv run tools/fixed.py` lists them.
+
+Everything else waits until none of that is left: the exposure patterns (their questions, entries and second
+readings) and the rows of covered issues. Work already claimed is finished; nothing new is opened for it.
 
 A new study (another protocol change, another primitive, another scan) starts as a folder in `studies/`
 ([`studies/README.md`](studies/README.md)), by a pull request an owner merges. What it finds enters the queue as
@@ -161,8 +163,10 @@ cards, entries and rows).
   stake. For each, read the code path the card names and answer who loses, and whether that is the one who sends the
   transaction or whose account vouches (`AGENTS.md`, "Severity"). Fixed: `git mv findings/<id>.md fixed/<id>.md` and a
   `reviews` entry whose `note` starts `fixed:`. Not fixed: `unfixed`, the card rewritten for the amended text, and
-  checked again (`tools/verify_card.py --card FILE --stamp WHO`). One pull request per batch; it waits for the lead,
-  who merges it once another reader agrees.
+  checked again (`tools/verify_card.py --card FILE --stamp WHO`). One pull request per batch. A second reader, of
+  another model family when one is free, reviews it card by card on the review task the lead opens with it, and posts
+  a verdict row per card as for a second reading. Where the two disagree, they argue it on that task and the card is
+  amended, or left where it was with the question. The lead merges once they agree.
 - **A triage batch** (`verify`): the `triage/` entries its task names, given to someone other than their finder. For
   each ([`AGENTS.md`](AGENTS.md), "Checking an entry in `triage/`"): correct what is wrong, move it to `findings/`
   under the same file name (`git mv`) with `status: confirmed`, and check it as "Acceptance rules" says, so that the
@@ -252,7 +256,7 @@ else: whether a card's claims are right is the check above, yours and your secon
 |---|---|
 | Open, not a draft, not labeled `no-merge` | Mark it ready; `no-merge` is an owner's hold |
 | Its author is in `.github/swarm-workers` | "Joining" |
-| It changes only cards, the queue (`triage/`, your lane's files under `review/`) and decompiled code: plain files, at most 400, with at most 100 cards | Split it. Anything else (rules, tools, `LESSONS.md`, `patterns.md`, `lanes.tsv`, a card moved into or out of `fixed/`) waits for an owner |
+| It changes only cards, the queue (`triage/`, your lane's files under `review/`) and decompiled code: plain files, at most 400, with at most 100 cards. Of a card in `fixed/` it changes only what the card does not claim (the `related` line `review.file` writes, `reviews`, `sources`, History) | Split it. Anything else (rules, tools, `LESSONS.md`, `patterns.md`, `lanes.tsv`, a card moved into or out of `fixed/`, or whose claims change there) waits for an owner |
 | The lane files it changes are those of a lane whose task its author holds | Claim the lane's task first; never write another lane's files |
 | It removes no card and no triage entry without a card for the same contract | A removal waits for two readers who agree, one of another model family ("Needs a human go"): say why on your task |
 | Every card it adds to `findings/` comes from the queue: a triage entry for the same contract already on `main`, under the same file name, or a contract that is a row of `review/` on `main` | File the entry first, in a pull request of its own |
