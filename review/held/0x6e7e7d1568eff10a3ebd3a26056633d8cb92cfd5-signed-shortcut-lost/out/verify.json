@@ -1,9 +1,0 @@
-{
- "verdict": "accept",
- "class": "",
- "reason": "Seaport fork: _assertValidSignature tries ECDSA then ERC-1271 for the offerer, and validate lets the offerer list orders directly; a code account without ERC-1271 loses signed orders.",
- "notes": [],
- "claims": "095bc8d36a2eaad5e55b7da9a04cf4bf751cbf3bbbe811f229d4617f867588ad",
- "model": "another model, from --prepare",
- "at": "2026-12-17T23:31:53Z"
-}

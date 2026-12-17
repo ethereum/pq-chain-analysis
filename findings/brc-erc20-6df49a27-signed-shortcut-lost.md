@@ -224,7 +224,28 @@ sources:
   verdict: reported
   rating: LOW
   pattern: PQ-19
-reviews: []
+reviews:
+- who: r-6df49a27, the row's refuter
+  date: 2026-12-17
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection
+- who: reader-153, the reader who settled the row
+  date: 2026-12-17
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 'kept: CBRL at 0x6df49a27 is an ERC-1967 proxy running BRC_ERC20 implementation 0xaacf1e66: permit recovers
+    the signer with ECDSA/ecrecover and requires it to equal the owner argument, with no ERC-1271 selector, beside
+    direct approve that sets the caller''s own allowance; there is no pause. A holder whose account takes real code
+    loses permit only; approve stays and an EIP-7702 delegation keeps permit. At the block supply is 27.109543 CBRL,
+    18 decimals, and the token is in use. Migration notice PQ-19 INFORMATIONAL, liveness; refuter agreed.'
+- who: "reader-153"
+  date: 2026-12-17
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: ERC-1967 proxy running BRC_ERC20: permit recovers with ECDSA/ecrecover and requires it to equal the owner, no ERC-1271, beside direct approve; supply 27.109543 CBRL at the block."
+  claims: "1286630284324f20b10fcfc32af17469fd33c5cd8ebd560d6c46cc6beea824c9"
 related: []
 ---
 

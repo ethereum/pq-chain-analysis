@@ -306,7 +306,29 @@ sources:
   verdict: reported
   rating: LOW
   pattern: PQ-19
-reviews: []
+reviews:
+- who: r-6e7e7d15, the row's refuter
+  date: 2026-12-17
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection
+- who: reader-153, the reader who settled the row
+  date: 2026-12-17
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 'kept: LGArtLabMarket at 0x6e7e7d15 is a verified Seaport 1.6 fork (standalone, no proxy, no owner, no pause):
+    order signatures go to ecrecover with all gas and succeed only if it equals the offerer, otherwise it calls
+    the offerer through ERC-1271 with the full signature; the offerer can also validate directly (msg.sender = offerer,
+    signature skipped) so fills skip the check. An offerer whose account takes real code without ERC-1271 loses
+    signed orders; an EIP-7702 delegation keeps it. Holds 0 ETH/tokens. Migration notice PQ-19 INFORMATIONAL, liveness;
+    refuter agreed.'
+- who: "reader-153"
+  date: 2026-12-17
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Seaport fork: _assertValidSignature tries ECDSA then ERC-1271 for the offerer, and validate lets the offerer list orders directly; a code account without ERC-1271 loses signed orders."
+  claims: "095bc8d36a2eaad5e55b7da9a04cf4bf751cbf3bbbe811f229d4617f867588ad"
 related: []
 ---
 
