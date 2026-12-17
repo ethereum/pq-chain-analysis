@@ -1,0 +1,503 @@
+{
+ "cold_read": {
+  "what_is_wrong": "Removal proposal: the author says this address is a never-initialized bare deployment of the upgradeable StrategyAAVEV3CoreUSDe code, not a proxy, with no runner and no stored key set, so the old PQ-17 migration-notice row is not affected.",
+  "how_bad": "Not applicable to a removal: there is no card; if the removal were wrong the old row would be an INFORMATIONAL PQ-17 migration notice.",
+  "whose_money": "Nothing is held at this address: 0 ETH and zero balances of every token the strategy handles; no user funds or service depend on it.",
+  "what_can_the_team_do": "Nothing is required at this address if it is not in use; the proxies that run StrategyAAVEV3CoreUSDe code each already have their own card."
+ },
+ "parts": [
+  {
+   "part": "disproof",
+   "holds": true,
+   "why": "Re-read at block 26,438,999: the address holds 24,419 bytes of StrategyAAVEV3CoreUSDe runtime code; its EIP-1967 implementation, admin and beacon slots and its EIP-1822 slot are zero, and the runtime has neither upgradeTo nor upgradeToAndCall. The OpenZeppelin 5 Initializable slot is zero, owner, orderSigner, rebalancer, flashloanHelper, L2Receiver, cexReceiver, executor and safeProtocolRatio all read zero, and ETH and all nine handled-token balances are zero. isValidSignature (lines 298-304) compares ECDSA.recover with the zero orderSigner: a valid signature returns 0x00000000 and an invalid one reverts ECDSAInvalidSignature, so no key is trusted. initialize(bytes) succeeds from 0x1 but writes only this address's own storage; the study's runs table lists no proxy, copy, delegate or 7702 runner (all zeros), the dossier scan and use blocks are empty, and the two same-named proxies hold other implementations that already have their own cards. EthenaMinting's isWhitelistedBenefactor is false for this address. Implementation code not in use on its own is not affected here; the open initializer would only set up a fresh instance in this address's own storage under the caller's own keys.",
+   "checks": [
+    "code",
+    "impl-slot",
+    "admin-slot",
+    "beacon-slot",
+    "eip1822-slot",
+    "no-upgrade",
+    "no-upgrade-and-call",
+    "init-slot",
+    "init-open",
+    "owner-zero",
+    "signer-zero",
+    "rebalancer-zero",
+    "helper-zero",
+    "l2-zero",
+    "cex-zero",
+    "executor-zero",
+    "ratio-zero",
+    "eth-zero",
+    "usde-zero",
+    "susde-zero",
+    "sena-zero",
+    "usdt-zero",
+    "usdc-zero",
+    "ausde-zero",
+    "asusde-zero",
+    "dusdt-zero",
+    "dusdc-zero",
+    "isvalid-src",
+    "isvalid-else-src",
+    "isvalid-invalid",
+    "isvalid-reverts",
+    "setter-reverts",
+    "ethena-benefactor",
+    "proxy1-slot",
+    "proxy2-slot"
+   ]
+  }
+ ],
+ "attempts": {
+  "recoveries-seen": {
+   "result": "does-not-apply",
+   "note": "The dossier's scan and use blocks are empty ({}): there is no scan.window, scan.recovered or scan.families.*.replays for this address, and the dossier note says the row was added in review with no leads from the study's tables. The row records 0 calls in the 90 days to the block (last_active null). The only recovery site is isValidSignature with orderSigner zero, which returns 0x00000000 for a valid ECDSA signature and reverts for an invalid one, so no real recovery by this address is on record or could match.",
+   "checks": [
+    "signer-zero",
+    "isvalid-invalid",
+    "isvalid-reverts"
+   ]
+  },
+  "unnamed-call": {
+   "result": "does-not-apply",
+   "note": "The dossier's scan has no scan.codes. The verified source has one recovery, ECDSA.recover inside isValidSignature (StrategyAAVEV3CoreUSDe.sol lines 298-304), which compiles to the ecrecover precompile directly; ParaSwapCaller.sol recovers no signature and uses only address(this).staticcall and the ParaSwap Augustus call, and OZ Address.functionDelegateCall is imported but never called, so the contract's own code has no delegatecall and no unnamed recovery target.",
+   "checks": [
+    "isvalid-src",
+    "isvalid-else-src",
+    "ecdsa-zero-src"
+   ]
+  },
+  "other-contract": {
+   "result": "tried-holds",
+   "note": "The only recovery site is this contract's own isValidSignature. Ethena's minting contract 0xe3490297a08d6fc8da46edb7b6142e4f461b62d3 (the order flow the source names at lines 83-84) has the ERC-1271 selector in its code, but isWhitelistedBenefactor(this) is false at the block, so this address is not a benefactor whose orders Ethena would check. With orderSigner zero, isValidSignature returns 0x00000000 for a valid ECDSA signature and reverts ECDSAInvalidSignature for an invalid one, so no other contract can get a valid ERC-1271 answer from this address at the block.",
+   "checks": [
+    "ethena-src",
+    "ethena-benefactor",
+    "signer-zero",
+    "isvalid-invalid",
+    "isvalid-reverts"
+   ]
+  },
+  "proxies": {
+   "result": "tried-holds",
+   "note": "The dossier's scan is empty (no scan.implementation_of), so no proxy in the study's table points at this address; review/data/runs.tsv.gz lists proxies_here=0, copies_direct=0, copies_same_deployer=0, run_by_proxy=0, run_by_delegate=0 and run_by_7702=0 for it, and copies_at_block.tsv.gz has no runner row for it. The two same-named proxies 0xb3e6fc32cd058a1dd5ac8b0246e1701737764399 and 0x9ffe77146cc1da3edb87af163c6c32bab474b464 hold other implementations in their EIP-1967 slots (0x64c0368e496676926cb9b92eecea8f5f8a5bd2e6 and 0x454b18644bf8d65ee5d3cf1c530f17b3e833d637), not this address, and each already has its own card in findings/. No proxy or clone runs this code with its own state.",
+   "checks": [
+    "proxy1-slot",
+    "proxy2-slot",
+    "other-impl1-code",
+    "other-impl2-code"
+   ]
+  },
+  "disproof-read": {
+   "result": "tried-holds",
+   "note": "Every deciding read re-runs at the pinned block 26,438,999 and says what the author says: code is 24,419 bytes, the EIP-1967 implementation, admin and beacon slots and the EIP-1822 and Initializable slots are zero, the runtime has no upgradeTo or upgradeToAndCall selector, all eight getters read zero, ETH and all nine token balances are zero, initialize succeeds from 0x1, isValidSignature returns 0x00000000 for a valid signature and reverts 0xf645eedf for a 65-byte all-zero signature, updateOrderSigner reverts OwnableUnauthorizedAccount for an arbitrary caller, the two proxy slots hold the other implementations, and Ethena's isWhitelistedBenefactor is false. The study's runs row is all zeros.",
+   "checks": [
+    "code",
+    "impl-slot",
+    "admin-slot",
+    "beacon-slot",
+    "eip1822-slot",
+    "no-upgrade",
+    "no-upgrade-and-call",
+    "init-slot",
+    "init-open",
+    "owner-zero",
+    "signer-zero",
+    "rebalancer-zero",
+    "helper-zero",
+    "l2-zero",
+    "cex-zero",
+    "executor-zero",
+    "ratio-zero",
+    "eth-zero",
+    "usde-zero",
+    "susde-zero",
+    "sena-zero",
+    "usdt-zero",
+    "usdc-zero",
+    "ausde-zero",
+    "asusde-zero",
+    "dusdt-zero",
+    "dusdc-zero",
+    "isvalid-reverts",
+    "isvalid-invalid",
+    "setter-reverts",
+    "ethena-benefactor",
+    "proxy1-slot",
+    "proxy2-slot",
+    "other-impl1-code",
+    "other-impl2-code"
+   ]
+  },
+  "reopened": {
+   "result": "tried-holds",
+   "note": "The initializer is open: initialize(bytes) succeeds from 0x0000000000000000000000000000000000000001 at the block, so anyone could write a fresh owner, orderSigner, rebalancer, flashloanHelper, L2Receiver and safeProtocolRatio into this address's own storage. But at the block the Initializable slot and every configured address are zero, nothing is held, the row records 0 calls in 90 days, and the study's runs table lists no runner; the code has no delegatecall and no proxy points at it, so initializing it cannot affect any other account. Under the lead's 2026-12-15 ruling an implementation never used alone is removed even with an open initializer: initializing it would be a new deployment with the caller's own keys, which nobody relies on, so the finding does not apply at the pinned block.",
+   "checks": [
+    "init-open",
+    "init-slot",
+    "owner-zero",
+    "signer-zero",
+    "eth-zero",
+    "setter-reverts"
+   ]
+  }
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {
+   "id": "code",
+   "code": "0x9bb8bc607a6ef3bcc1b4f77ea2ddeda2bc931537",
+   "is": "contract",
+   "bytes": 24419,
+   "says": "the address holds 24,419 bytes of StrategyAAVEV3CoreUSDe contract code, not a delegation"
+  },
+  {
+   "id": "impl-slot",
+   "storage": "0x9bb8bc607a6ef3bcc1b4f77ea2ddeda2bc931537",
+   "slot": "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc",
+   "is": 0,
+   "says": "the EIP-1967 implementation slot is zero: this address is not a proxy"
+  },
+  {
+   "id": "admin-slot",
+   "storage": "0x9bb8bc607a6ef3bcc1b4f77ea2ddeda2bc931537",
+   "slot": "0xb53127684a568b3173ae13b9f8a6016e243e63b6e8ee1178d6a717850b5d6103",
+   "is": 0,
+   "says": "the EIP-1967 admin slot is zero"
+  },
+  {
+   "id": "beacon-slot",
+   "storage": "0x9bb8bc607a6ef3bcc1b4f77ea2ddeda2bc931537",
+   "slot": "0xa3f0ad74e5423aebfd80d3ef4346578335a9a72aeaee59ff6cb3582b35133d50",
+   "is": 0,
+   "says": "the EIP-1967 beacon slot is zero"
+  },
+  {
+   "id": "eip1822-slot",
+   "storage": "0x9bb8bc607a6ef3bcc1b4f77ea2ddeda2bc931537",
+   "slot": "0xc5f16f0fcc639fa48a6947836d9850f504798523bf8c9a3a87d5876cf622bcf7",
+   "is": 0,
+   "says": "the EIP-1822 proxiable slot is zero"
+  },
+  {
+   "id": "no-upgrade",
+   "selector": "0x9bb8bc607a6ef3bcc1b4f77ea2ddeda2bc931537",
+   "fn": "upgradeTo(address)",
+   "absent": true,
+   "says": "the runtime code has no upgradeTo selector"
+  },
+  {
+   "id": "no-upgrade-and-call",
+   "selector": "0x9bb8bc607a6ef3bcc1b4f77ea2ddeda2bc931537",
+   "fn": "upgradeToAndCall(address,bytes)",
+   "absent": true,
+   "says": "the runtime code has no upgradeToAndCall selector"
+  },
+  {
+   "id": "init-slot",
+   "storage": "0x9bb8bc607a6ef3bcc1b4f77ea2ddeda2bc931537",
+   "slot": "0xf0c57e16840df040f15088dc2f81fe391c3923bec73e23a9662efc9c229c6a00",
+   "is": 0,
+   "says": "the OpenZeppelin 5 Initializable version slot is zero: never initialized"
+  },
+  {
+   "id": "init-slot-src",
+   "source": "0x9bb8bc607a6ef3bcc1b4f77ea2ddeda2bc931537",
+   "file": "dependencies/@openzeppelin-contracts-upgradeable-5.0.2/proxy/utils/Initializable.sol",
+   "line": 77,
+   "has": "bytes32 private constant INITIALIZABLE_STORAGE = 0xf0c57e16840df040f15088dc2f81fe391c3923bec73e23a9662efc9c229c6a00;",
+   "says": "Initializable keeps its version in the namespaced slot read above"
+  },
+  {
+   "id": "init-src",
+   "source": "0x9bb8bc607a6ef3bcc1b4f77ea2ddeda2bc931537",
+   "file": "src/main/strategies/aave/StrategyAAVEV3CoreUSDe.sol",
+   "line": 137,
+   "has": "function initialize(bytes calldata _initBytes) external initializer {",
+   "says": "the code is set up through a public initializer guarded by the initializer modifier"
+  },
+  {
+   "id": "init-owner-src",
+   "source": "0x9bb8bc607a6ef3bcc1b4f77ea2ddeda2bc931537",
+   "file": "src/main/strategies/aave/StrategyAAVEV3CoreUSDe.sol",
+   "line": 153,
+   "has": "__Ownable_init(admin_);",
+   "says": "initialize sets the owner from its argument"
+  },
+  {
+   "id": "init-signer-src",
+   "source": "0x9bb8bc607a6ef3bcc1b4f77ea2ddeda2bc931537",
+   "file": "src/main/strategies/aave/StrategyAAVEV3CoreUSDe.sol",
+   "line": 157,
+   "has": "orderSigner = orderSigner_;",
+   "says": "initialize sets the order signer from its argument"
+  },
+  {
+   "id": "init-guard-src",
+   "source": "0x9bb8bc607a6ef3bcc1b4f77ea2ddeda2bc931537",
+   "file": "dependencies/@openzeppelin-contracts-upgradeable-5.0.2/proxy/utils/Initializable.sol",
+   "lines": [117, 122],
+   "has": "bool initialSetup = initialized == 0 && isTopLevelCall;",
+   "says": "the initializer runs only while the version is zero"
+  },
+  {
+   "id": "init-open",
+   "call": "0x9bb8bc607a6ef3bcc1b4f77ea2ddeda2bc931537",
+   "data": "0x439fab91000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000c000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000009000000000000000000000000000000000000000000000000000000000000000a000000000000000000000000000000000000000000000000000000000000000b000000000000000000000000000000000000000000000000000000000000000c000000000000000000000000000000000000000000000000000000000000000d",
+   "from": "0x0000000000000000000000000000000000000001",
+   "is": "0x",
+   "says": "initialize(bytes) succeeds from an arbitrary caller at the block: the initializer is open"
+  },
+  {
+   "id": "owner-zero",
+   "call": "0x9bb8bc607a6ef3bcc1b4f77ea2ddeda2bc931537",
+   "fn": "owner()(address)",
+   "is": "0x0000000000000000000000000000000000000000",
+   "says": "owner() is the zero address at the block"
+  },
+  {
+   "id": "signer-zero",
+   "call": "0x9bb8bc607a6ef3bcc1b4f77ea2ddeda2bc931537",
+   "fn": "orderSigner()(address)",
+   "is": "0x0000000000000000000000000000000000000000",
+   "says": "the stored order signer is the zero address at the block"
+  },
+  {
+   "id": "rebalancer-zero",
+   "call": "0x9bb8bc607a6ef3bcc1b4f77ea2ddeda2bc931537",
+   "fn": "rebalancer()(address)",
+   "is": "0x0000000000000000000000000000000000000000",
+   "says": "rebalancer() is the zero address at the block"
+  },
+  {
+   "id": "helper-zero",
+   "call": "0x9bb8bc607a6ef3bcc1b4f77ea2ddeda2bc931537",
+   "fn": "flashloanHelper()(address)",
+   "is": "0x0000000000000000000000000000000000000000",
+   "says": "flashloanHelper() is the zero address at the block"
+  },
+  {
+   "id": "l2-zero",
+   "call": "0x9bb8bc607a6ef3bcc1b4f77ea2ddeda2bc931537",
+   "fn": "L2Receiver()(address)",
+   "is": "0x0000000000000000000000000000000000000000",
+   "says": "L2Receiver() is the zero address at the block"
+  },
+  {
+   "id": "cex-zero",
+   "call": "0x9bb8bc607a6ef3bcc1b4f77ea2ddeda2bc931537",
+   "fn": "cexReceiver()(address)",
+   "is": "0x0000000000000000000000000000000000000000",
+   "says": "cexReceiver() is the zero address at the block"
+  },
+  {
+   "id": "executor-zero",
+   "call": "0x9bb8bc607a6ef3bcc1b4f77ea2ddeda2bc931537",
+   "fn": "executor()(address)",
+   "is": "0x0000000000000000000000000000000000000000",
+   "says": "executor() is the zero address at the block"
+  },
+  {
+   "id": "ratio-zero",
+   "call": "0x9bb8bc607a6ef3bcc1b4f77ea2ddeda2bc931537",
+   "fn": "safeProtocolRatio()(uint256)",
+   "is": 0,
+   "says": "safeProtocolRatio() is 0 at the block"
+  },
+  {
+   "id": "setter-src",
+   "source": "0x9bb8bc607a6ef3bcc1b4f77ea2ddeda2bc931537",
+   "file": "src/main/strategies/aave/StrategyAAVEV3CoreUSDe.sol",
+   "lines": [215, 219],
+   "has": "function updateOrderSigner(address _newOrderSigner) external onlyOwner {",
+   "says": "after initialization only the owner can replace the order signer"
+  },
+  {
+   "id": "setter-reverts",
+   "call": "0x9bb8bc607a6ef3bcc1b4f77ea2ddeda2bc931537",
+   "fn": "updateOrderSigner(address)",
+   "args": ["0x0000000000000000000000000000000000000009"],
+   "from": "0x0000000000000000000000000000000000000001",
+   "reverts_with": "0x118cdaa7",
+   "says": "updateOrderSigner reverts for an arbitrary caller with OwnableUnauthorizedAccount"
+  },
+  {
+   "id": "eth-zero",
+   "call": "0xca11bde05977b3631167028862be2a173976ca11",
+   "fn": "getEthBalance(address)(uint256)",
+   "args": ["0x9bb8bc607a6ef3bcc1b4f77ea2ddeda2bc931537"],
+   "is": 0,
+   "says": "the address holds no ETH at the block"
+  },
+  {
+   "id": "usde-zero",
+   "call": "0x4c9edd5852cd905f086c759e8383e09bff1e68b3",
+   "fn": "balanceOf(address)(uint256)",
+   "args": ["0x9bb8bc607a6ef3bcc1b4f77ea2ddeda2bc931537"],
+   "is": 0,
+   "says": "the address holds no USDe at the block"
+  },
+  {
+   "id": "susde-zero",
+   "call": "0x9d39a5de30e57443bff2a8307a4256c8797a3497",
+   "fn": "balanceOf(address)(uint256)",
+   "args": ["0x9bb8bc607a6ef3bcc1b4f77ea2ddeda2bc931537"],
+   "is": 0,
+   "says": "the address holds no sUSDe at the block"
+  },
+  {
+   "id": "sena-zero",
+   "call": "0x8be3460a480c80728a8c4d7a5d5303c85ba7b3b9",
+   "fn": "balanceOf(address)(uint256)",
+   "args": ["0x9bb8bc607a6ef3bcc1b4f77ea2ddeda2bc931537"],
+   "is": 0,
+   "says": "the address holds no sENA at the block"
+  },
+  {
+   "id": "usdt-zero",
+   "call": "0xdac17f958d2ee523a2206206994597c13d831ec7",
+   "fn": "balanceOf(address)(uint256)",
+   "args": ["0x9bb8bc607a6ef3bcc1b4f77ea2ddeda2bc931537"],
+   "is": 0,
+   "says": "the address holds no USDT at the block"
+  },
+  {
+   "id": "usdc-zero",
+   "call": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+   "fn": "balanceOf(address)(uint256)",
+   "args": ["0x9bb8bc607a6ef3bcc1b4f77ea2ddeda2bc931537"],
+   "is": 0,
+   "says": "the address holds no USDC at the block"
+  },
+  {
+   "id": "ausde-zero",
+   "call": "0x4f5923fc5fd4a93352581b38b7cd26943012decf",
+   "fn": "balanceOf(address)(uint256)",
+   "args": ["0x9bb8bc607a6ef3bcc1b4f77ea2ddeda2bc931537"],
+   "is": 0,
+   "says": "the address holds no aUSDe at the block"
+  },
+  {
+   "id": "asusde-zero",
+   "call": "0x4579a27af00a62c0eb156349f31b345c08386419",
+   "fn": "balanceOf(address)(uint256)",
+   "args": ["0x9bb8bc607a6ef3bcc1b4f77ea2ddeda2bc931537"],
+   "is": 0,
+   "says": "the address holds no asUSDe at the block"
+  },
+  {
+   "id": "dusdt-zero",
+   "call": "0x6df1c1e379bc5a00a7b4c6e67a203333772f45a8",
+   "fn": "balanceOf(address)(uint256)",
+   "args": ["0x9bb8bc607a6ef3bcc1b4f77ea2ddeda2bc931537"],
+   "is": 0,
+   "says": "the address holds no dUSDT at the block"
+  },
+  {
+   "id": "dusdc-zero",
+   "call": "0x72e95b8931767c79ba4eee721354d6e99a61d004",
+   "fn": "balanceOf(address)(uint256)",
+   "args": ["0x9bb8bc607a6ef3bcc1b4f77ea2ddeda2bc931537"],
+   "is": 0,
+   "says": "the address holds no dUSDC at the block"
+  },
+  {
+   "id": "isvalid-src",
+   "source": "0x9bb8bc607a6ef3bcc1b4f77ea2ddeda2bc931537",
+   "file": "src/main/strategies/aave/StrategyAAVEV3CoreUSDe.sol",
+   "lines": [298, 304],
+   "has": "if (ECDSA.recover(_hash, _signature) == orderSigner) {",
+   "says": "isValidSignature returns the ERC-1271 magic value only when ECDSA recovers orderSigner"
+  },
+  {
+   "id": "isvalid-else-src",
+   "source": "0x9bb8bc607a6ef3bcc1b4f77ea2ddeda2bc931537",
+   "file": "src/main/strategies/aave/StrategyAAVEV3CoreUSDe.sol",
+   "line": 302,
+   "has": "magic = hex\"00000000\";",
+   "says": "any other recovery returns the invalid magic value 0x00000000"
+  },
+  {
+   "id": "ecdsa-zero-src",
+   "source": "0x9bb8bc607a6ef3bcc1b4f77ea2ddeda2bc931537",
+   "file": "dependencies/@openzeppelin-contracts-5.0.2/utils/cryptography/ECDSA.sol",
+   "lines": [142, 144],
+   "has": "if (signer == address(0)) {",
+   "says": "a recovery that yields no address is treated as an invalid signature"
+  },
+  {
+   "id": "ecdsa-throw-src",
+   "source": "0x9bb8bc607a6ef3bcc1b4f77ea2ddeda2bc931537",
+   "file": "dependencies/@openzeppelin-contracts-5.0.2/utils/cryptography/ECDSA.sol",
+   "lines": [166, 167],
+   "has": "revert ECDSAInvalidSignature();",
+   "says": "ECDSA.recover turns that invalid signature into an ECDSAInvalidSignature revert"
+  },
+  {
+   "id": "isvalid-reverts",
+   "call": "0x9bb8bc607a6ef3bcc1b4f77ea2ddeda2bc931537",
+   "fn": "isValidSignature(bytes32,bytes)(bytes4)",
+   "args": [
+    "0x0000000000000000000000000000000000000000000000000000000000000000",
+    "0x0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+   ],
+   "reverts_with": "0xf645eedf",
+   "says": "a 65-byte signature that recovers to no address makes isValidSignature revert with ECDSAInvalidSignature"
+  },
+  {
+   "id": "isvalid-invalid",
+   "call": "0x9bb8bc607a6ef3bcc1b4f77ea2ddeda2bc931537",
+   "fn": "isValidSignature(bytes32,bytes)(bytes4)",
+   "args": [
+    "0x1111111111111111111111111111111111111111111111111111111111111111",
+    "0xe7c93726a865578504442b1a6827f676e0ed74bdff2be3960d1e253bbcfc44626aa772b878bc912bdbb33a0014ec507c4b3896ea85aa914b74dee9b7ac3e56da1c"
+   ],
+   "is": "0x00000000",
+   "says": "a valid ECDSA signature does not match the zero order signer and returns 0x00000000"
+  },
+  {
+   "id": "ethena-src",
+   "source": "0x9bb8bc607a6ef3bcc1b4f77ea2ddeda2bc931537",
+   "file": "src/main/strategies/aave/StrategyAAVEV3CoreUSDe.sol",
+   "lines": [83, 84],
+   "has": "// For ethena order.",
+   "says": "the source names the order signer as the key for Ethena orders"
+  },
+  {
+   "id": "ethena-benefactor",
+   "call": "0xe3490297a08d6fc8da46edb7b6142e4f461b62d3",
+   "fn": "isWhitelistedBenefactor(address)(bool)",
+   "args": ["0x9bb8bc607a6ef3bcc1b4f77ea2ddeda2bc931537"],
+   "is": false,
+   "says": "Ethena's minting contract does not list this address as a whitelisted benefactor at the block"
+  },
+  {
+   "id": "proxy1-slot",
+   "storage": "0xb3e6fc32cd058a1dd5ac8b0246e1701737764399",
+   "slot": "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc",
+   "is": "0x00000000000000000000000064c0368e496676926cb9b92eecea8f5f8a5bd2e6",
+   "says": "the same-named proxy 0xb3e6fc32 runs another implementation 0x64c0368e, not this address"
+  },
+  {
+   "id": "proxy2-slot",
+   "storage": "0x9ffe77146cc1da3edb87af163c6c32bab474b464",
+   "slot": "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc",
+   "is": "0x000000000000000000000000454b18644bf8d65ee5d3cf1c530f17b3e833d637",
+   "says": "the same-named proxy 0x9ffe7714 runs another implementation 0x454b1864, not this address"
+  },
+  {
+   "id": "other-impl1-code",
+   "code": "0x64c0368e496676926cb9b92eecea8f5f8a5bd2e6",
+   "is": "contract",
+   "says": "the implementation the 0xb3e6fc32 proxy runs is contract code"
+  },
+  {
+   "id": "other-impl2-code",
+   "code": "0x454b18644bf8d65ee5d3cf1c530f17b3e833d637",
+   "is": "contract",
+   "says": "the implementation the 0x9ffe7714 proxy runs is contract code"
+  }
+ ]
+}

@@ -1,0 +1,333 @@
+{
+ "verdict": "not-affected",
+ "disproof": {
+  "text": "Not affected at this address: 0x9bb8bc607a6ef3bcc1b4f77ea2ddeda2bc931537 is a bare deployment of the upgradeable StrategyAAVEV3CoreUSDe code (24,419 bytes), not a proxy: its EIP-1967 implementation, admin and beacon slots and its EIP-1822 slot are zero, and its runtime code has no upgradeTo or upgradeToAndCall selector. It was never initialized: the OpenZeppelin 5 Initializable slot is zero, owner(), orderSigner(), rebalancer(), flashloanHelper(), L2Receiver(), cexReceiver() and executor() read the zero address, safeProtocolRatio() reads 0, it holds 0 ETH and zero balances of the tokens it handles (USDe, sUSDe, sENA, USDT, USDC, aUSDe, asUSDe, dUSDT, dUSDC), and the row records 0 calls in the 90 days before the block. The study's runs table lists no proxy, copy, delegate or 7702 account running this code at the block (proxies_here 0, copies_direct 0, copies_same_deployer 0, run_by_proxy/delegate/7702 0), so a proxy or clone that runs it, if one turns up, is its own row; the same-named proxies 0xb3e6fc32cd058a1dd5ac8b0246e1701737764399 and 0x9ffe77146cc1da3edb87af163c6c32bab474b464 hold other implementations in their EIP-1967 slots (0x64c0368e496676926cb9b92eecea8f5f8a5bd2e6 and 0x454b18644bf8d65ee5d3cf1c530f17b3e833d637), not this address, and each already has its own card. isValidSignature (StrategyAAVEV3CoreUSDe.sol lines 298-304) returns the ERC-1271 magic value only when ECDSA.recover of the hash equals orderSigner, which is zero here: a valid ECDSA signature returns 0x00000000, and a signature that recovers to no address reverts with ECDSAInvalidSignature (0xf645eedf), so no key is trusted at this address. Its initializer is still open (a simulated initialize from an arbitrary caller succeeds), but that would only set up a fresh instance in this address's own storage under the caller's own keys; Ethena's minting contract, the order flow its source names, does not list this address as a whitelisted benefactor at the block. Implementation code not in use on its own: not affected here.",
+  "checks": [
+   "code",
+   "impl-slot-zero",
+   "admin-slot-zero",
+   "beacon-slot-zero",
+   "eip1822-zero",
+   "no-upgrade",
+   "no-upgrade-and-call",
+   "init-slot",
+   "init-slot-src",
+   "init-src",
+   "init-owner-src",
+   "init-signer-src",
+   "init-guard-src",
+   "init-open",
+   "owner-zero",
+   "signer-zero",
+   "rebalancer-zero",
+   "helper-zero",
+   "l2-zero",
+   "cex-zero",
+   "executor-zero",
+   "ratio-zero",
+   "setter-src",
+   "setter-reverts",
+   "eth-zero",
+   "usde-zero",
+   "susde-zero",
+   "sena-zero",
+   "usdt-zero",
+   "usdc-zero",
+   "ausde-zero",
+   "asusde-zero",
+   "dusdt-zero",
+   "dusdc-zero",
+   "isvalid-src",
+   "isvalid-else-src",
+   "ecdsa-zero-src",
+   "ecdsa-throw-src",
+   "isvalid-reverts",
+   "isvalid-invalid",
+   "ethena-src",
+   "ethena-benefactor",
+   "proxy1-slot",
+   "proxy2-slot",
+   "other-impl1-code",
+   "other-impl2-code"
+  ]
+ },
+ "questions": [],
+ "results": [
+  {
+   "id": "code",
+   "says": "the address holds 24,419 bytes of StrategyAAVEV3CoreUSDe contract code, not a delegation",
+   "status": "ok",
+   "found": "contract, 24,419 bytes"
+  },
+  {
+   "id": "impl-slot-zero",
+   "says": "the EIP-1967 implementation slot is zero: this address is not a proxy",
+   "status": "ok",
+   "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+  },
+  {
+   "id": "admin-slot-zero",
+   "says": "the EIP-1967 admin slot is zero",
+   "status": "ok",
+   "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+  },
+  {
+   "id": "beacon-slot-zero",
+   "says": "the EIP-1967 beacon slot is zero",
+   "status": "ok",
+   "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+  },
+  {
+   "id": "eip1822-zero",
+   "says": "the EIP-1822 proxiable slot is zero",
+   "status": "ok",
+   "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+  },
+  {
+   "id": "no-upgrade",
+   "says": "the runtime code has no upgradeTo selector",
+   "status": "ok",
+   "found": "0x3659cfe6 absent"
+  },
+  {
+   "id": "no-upgrade-and-call",
+   "says": "the runtime code has no upgradeToAndCall selector",
+   "status": "ok",
+   "found": "0x4f1ef286 absent"
+  },
+  {
+   "id": "init-slot",
+   "says": "the OpenZeppelin 5 Initializable version slot is zero: never initialized",
+   "status": "ok",
+   "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+  },
+  {
+   "id": "init-slot-src",
+   "says": "Initializable keeps its version in the namespaced slot read above",
+   "status": "ok",
+   "found": "dependencies/@openzeppelin-contracts-upgradeable-5.0.2/proxy/utils/Initializable.sol lines 77-77: bytes32 private constant INITIALIZABLE_STORAGE = 0xf0c57e16840df040f15088dc2f81fe391c3923bec73e23a9662efc9c229c6a00;"
+  },
+  {
+   "id": "init-src",
+   "says": "the code is set up through a public initializer guarded by the initializer modifier",
+   "status": "ok",
+   "found": "src/main/strategies/aave/StrategyAAVEV3CoreUSDe.sol lines 137-137: function initialize(bytes calldata _initBytes) external initializer {"
+  },
+  {
+   "id": "init-owner-src",
+   "says": "initialize sets the owner from its argument",
+   "status": "ok",
+   "found": "src/main/strategies/aave/StrategyAAVEV3CoreUSDe.sol lines 153-153: __Ownable_init(admin_);"
+  },
+  {
+   "id": "init-signer-src",
+   "says": "initialize sets the order signer from its argument",
+   "status": "ok",
+   "found": "src/main/strategies/aave/StrategyAAVEV3CoreUSDe.sol lines 157-157: orderSigner = orderSigner_;"
+  },
+  {
+   "id": "init-guard-src",
+   "says": "the initializer runs only while the version is zero",
+   "status": "ok",
+   "found": "dependencies/@openzeppelin-contracts-upgradeable-5.0.2/proxy/utils/Initializable.sol lines 117-122: bool initialSetup = initialized == 0 && isTopLevelCall; bool construction = initialized == 1 && address(this).code.lengt"
+  },
+  {
+   "id": "init-open",
+   "says": "initialize(bytes) succeeds from an arbitrary caller at the block: the initializer is open",
+   "status": "ok",
+   "found": "0x"
+  },
+  {
+   "id": "owner-zero",
+   "says": "owner() is the zero address at the block",
+   "status": "ok",
+   "found": "0x0000000000000000000000000000000000000000"
+  },
+  {
+   "id": "signer-zero",
+   "says": "the stored order signer is the zero address at the block",
+   "status": "ok",
+   "found": "0x0000000000000000000000000000000000000000"
+  },
+  {
+   "id": "rebalancer-zero",
+   "says": "rebalancer() is the zero address at the block",
+   "status": "ok",
+   "found": "0x0000000000000000000000000000000000000000"
+  },
+  {
+   "id": "helper-zero",
+   "says": "flashloanHelper() is the zero address at the block",
+   "status": "ok",
+   "found": "0x0000000000000000000000000000000000000000"
+  },
+  {
+   "id": "l2-zero",
+   "says": "L2Receiver() is the zero address at the block",
+   "status": "ok",
+   "found": "0x0000000000000000000000000000000000000000"
+  },
+  {
+   "id": "cex-zero",
+   "says": "cexReceiver() is the zero address at the block",
+   "status": "ok",
+   "found": "0x0000000000000000000000000000000000000000"
+  },
+  {
+   "id": "executor-zero",
+   "says": "executor() is the zero address at the block",
+   "status": "ok",
+   "found": "0x0000000000000000000000000000000000000000"
+  },
+  {
+   "id": "ratio-zero",
+   "says": "safeProtocolRatio() is 0 at the block",
+   "status": "ok",
+   "found": "0"
+  },
+  {
+   "id": "setter-src",
+   "says": "after initialization only the owner can replace the order signer",
+   "status": "ok",
+   "found": "src/main/strategies/aave/StrategyAAVEV3CoreUSDe.sol lines 215-219: function updateOrderSigner(address _newOrderSigner) external onlyOwner { if (_newOrderSigner == address(0)) revert Error"
+  },
+  {
+   "id": "setter-reverts",
+   "says": "updateOrderSigner reverts for an arbitrary caller with OwnableUnauthorizedAccount",
+   "status": "ok",
+   "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted', 'data': '0x118cdaa70000000000000000000000000000000000000000000000000000000000000001'})"
+  },
+  {
+   "id": "eth-zero",
+   "says": "the address holds no ETH at the block",
+   "status": "ok",
+   "found": "0"
+  },
+  {
+   "id": "usde-zero",
+   "says": "the address holds no USDe at the block",
+   "status": "ok",
+   "found": "0"
+  },
+  {
+   "id": "susde-zero",
+   "says": "the address holds no sUSDe at the block",
+   "status": "ok",
+   "found": "0"
+  },
+  {
+   "id": "sena-zero",
+   "says": "the address holds no sENA at the block",
+   "status": "ok",
+   "found": "0"
+  },
+  {
+   "id": "usdt-zero",
+   "says": "the address holds no USDT at the block",
+   "status": "ok",
+   "found": "0"
+  },
+  {
+   "id": "usdc-zero",
+   "says": "the address holds no USDC at the block",
+   "status": "ok",
+   "found": "0"
+  },
+  {
+   "id": "ausde-zero",
+   "says": "the address holds no aUSDe at the block",
+   "status": "ok",
+   "found": "0"
+  },
+  {
+   "id": "asusde-zero",
+   "says": "the address holds no asUSDe at the block",
+   "status": "ok",
+   "found": "0"
+  },
+  {
+   "id": "dusdt-zero",
+   "says": "the address holds no dUSDT at the block",
+   "status": "ok",
+   "found": "0"
+  },
+  {
+   "id": "dusdc-zero",
+   "says": "the address holds no dUSDC at the block",
+   "status": "ok",
+   "found": "0"
+  },
+  {
+   "id": "isvalid-src",
+   "says": "isValidSignature returns the ERC-1271 magic value only when ECDSA recovers orderSigner",
+   "status": "ok",
+   "found": "src/main/strategies/aave/StrategyAAVEV3CoreUSDe.sol lines 298-304: function isValidSignature(bytes32 _hash, bytes calldata _signature) external view returns (bytes4 magic) { if (ECDSA.rec"
+  },
+  {
+   "id": "isvalid-else-src",
+   "says": "any other recovery returns the invalid magic value 0x00000000",
+   "status": "ok",
+   "found": "src/main/strategies/aave/StrategyAAVEV3CoreUSDe.sol lines 302-302: magic = hex\"00000000\";"
+  },
+  {
+   "id": "ecdsa-zero-src",
+   "says": "a recovery that yields no address is treated as an invalid signature",
+   "status": "ok",
+   "found": "dependencies/@openzeppelin-contracts-5.0.2/utils/cryptography/ECDSA.sol lines 142-144: address signer = ecrecover(hash, v, r, s); if (signer == address(0)) { return (address(0), RecoverError.InvalidSignature"
+  },
+  {
+   "id": "ecdsa-throw-src",
+   "says": "ECDSA.recover turns that invalid signature into an ECDSAInvalidSignature revert",
+   "status": "ok",
+   "found": "dependencies/@openzeppelin-contracts-5.0.2/utils/cryptography/ECDSA.sol lines 166-167: } else if (error == RecoverError.InvalidSignature) { revert ECDSAInvalidSignature();"
+  },
+  {
+   "id": "isvalid-reverts",
+   "says": "a 65-byte signature that recovers to no address makes isValidSignature revert with ECDSAInvalidSignature",
+   "status": "ok",
+   "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted', 'data': '0xf645eedf'})"
+  },
+  {
+   "id": "isvalid-invalid",
+   "says": "a valid ECDSA signature does not match the zero order signer and returns 0x00000000",
+   "status": "ok",
+   "found": "0x00000000"
+  },
+  {
+   "id": "ethena-src",
+   "says": "the source names the order signer as the key for Ethena orders",
+   "status": "ok",
+   "found": "src/main/strategies/aave/StrategyAAVEV3CoreUSDe.sol lines 83-84: // For ethena order. address public orderSigner;"
+  },
+  {
+   "id": "ethena-benefactor",
+   "says": "Ethena's minting contract does not list this address as a whitelisted benefactor at the block",
+   "status": "ok",
+   "found": "False"
+  },
+  {
+   "id": "proxy1-slot",
+   "says": "the same-named proxy 0xb3e6fc32 runs another implementation 0x64c0368e, not this address",
+   "status": "ok",
+   "found": "0x00000000000000000000000064c0368e496676926cb9b92eecea8f5f8a5bd2e6"
+  },
+  {
+   "id": "proxy2-slot",
+   "says": "the same-named proxy 0x9ffe7714 runs another implementation 0x454b1864, not this address",
+   "status": "ok",
+   "found": "0x000000000000000000000000454b18644bf8d65ee5d3cf1c530f17b3e833d637"
+  },
+  {
+   "id": "other-impl1-code",
+   "says": "the implementation the 0xb3e6fc32 proxy runs is contract code",
+   "status": "ok",
+   "found": "contract, 24,419 bytes"
+  },
+  {
+   "id": "other-impl2-code",
+   "says": "the implementation the 0x9ffe7714 proxy runs is contract code",
+   "status": "ok",
+   "found": "contract, 24,554 bytes"
+  }
+ ]
+}
