@@ -258,3 +258,6 @@ at	key	who	step	outcome	detail
 2026-12-17T22:44:37Z	signed-shortcut-lost|0x92c74bbbaa0ce06b1c15b3d37146da65b91329bb	r-92c74bbb	refuter	agree	
 2026-12-17T22:47:30Z	signed-shortcut-lost|0x92eacd04aaad0511b70a3f75bc7e4a1b54e067c0	a-92eacd04	author	question	a check cannot settle it
 2026-12-17T22:47:30Z	signed-shortcut-lost|0x92eacd04aaad0511b70a3f75bc7e4a1b54e067c0	reader-154	reader	question	Not settled here; released unsettled.
+2026-12-17T22:54:58Z	signed-shortcut-lost|0x92c74bbbaa0ce06b1c15b3d37146da65b91329bb	r-92c74bbb-2	refuter	agree	
+2026-12-17T22:55:51Z	signed-shortcut-lost|0x92c74bbbaa0ce06b1c15b3d37146da65b91329bb	reader-154	reader	removed	Not used on its own; its proxy runs it: 0xd64aa3256c89d34489d9aab046d7ed53c7192a82.
+2026-12-17T22:55:53Z	signed-shortcut-lost|0x92c74bbbaa0ce06b1c15b3d37146da65b91329bb	reader-154	file	removed	findings/spork2-92c74bbb-signed-shortcut-lost.md
