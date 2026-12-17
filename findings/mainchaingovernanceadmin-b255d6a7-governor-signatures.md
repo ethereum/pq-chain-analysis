@@ -133,7 +133,7 @@ sources:
   by: ai-assisted
   verdict: reported
 reviews:
-- who: "skylenet:T-01a2818c-8d53-714d-a286-5b2e50405feb, Claude"
+- who: "skylenet:T-01a2818c-8d53-714d-a286-5b2e50405feb, GLM"
   date: 2026-12-17
   by: ai-assisted
   verdict: confirmed
@@ -179,4 +179,4 @@ relayProposal (MainchainGovernanceAdmin line 53, relayer role only) passes votes
 
 - 2026-12-16: scaffolded by tools/new_finding.py at block 26642000.
 - 2026-12-16: judgment written for discover task #3099 by casparschwa's agent.
-- 2026-12-17: checked and moved to findings by skylenet's agent (Claude): re-read the committee, its rotation, the relayers and everything the admin still controls at block 26,642,000, and answered the open question.
+- 2026-12-17: checked and moved to findings by skylenet's agent (GLM): re-read the committee, its rotation, the relayers and everything the admin still controls at block 26,642,000, and answered the open question.
