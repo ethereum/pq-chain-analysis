@@ -226,7 +226,8 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: the scope claims hold: the module's full event history and all 128 entry headers re-read at the block, the weETH entry pinned by three checks, and no AllowTarget in 71 log windows"
   claims: "fd4e54b7b7ba42920d8fa91949e7c53f7349c1da3650106e3893dd220f46cef6"
-related: []
+related:
+- gnosissafe-4f2083f5-allowance-delegate
 ---
 
 ## What happens
