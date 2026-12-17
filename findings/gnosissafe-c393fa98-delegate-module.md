@@ -2,7 +2,7 @@
 id: gnosissafe-c393fa98-delegate-module
 format: 2
 title: "Safe lets delegate keys spend recurring allowances on forgeable ECDSA signatures"
-status: candidate
+status: confirmed
 severity: LOW
 justification: "Forged delegate keys spend their allowances; the Safe can remove the delegate or module itself, one setting."
 category: quantum-exposure
@@ -24,7 +24,7 @@ contract:
   admin:
 value:
   usd: 709997
-  whose:
+  whose: operator
   basis: held
 activity:
   txs_90d:
@@ -80,8 +80,8 @@ checks:
   fn: getDelegates(address,uint48,uint8)(address[],uint48)
   args: ["0xc393fa98109b91fb8c5043d36abaad061e68a4f2", 0, 50]
   is: [["0x4c8418e3f8c1390dbc72314b642d5255fda14dd8", "0x29c8757dc0d0bb0d6081998a4293e9ca3dde9e9c"], 0]
-  says: the Safe has 2 delegates
-  for: [what, evidence-2]
+  says: the Safe has 2 delegates paid recurring ETH allowances from its own funds
+  for: [what, evidence-2, whose]
 - id: key-4c8418e3
   code: "0x4c8418e3f8c1390dbc72314b642d5255fda14dd8"
   is: empty
@@ -106,6 +106,48 @@ checks:
   is: [100000000000000000000, 0, 10080, 29947883, 1]
   says: the delegate's allowance for ETH is 100 per 10080 minutes, 0 spent
   for: [evidence-2, notes]
+- id: noweth-4c8418e3
+  call: "0xcfbfac74c26f8647cbdb8c5caf80bb5b32e43134"
+  fn: getTokenAllowance(address,address,address)(uint256[5])
+  args: ["0xc393fa98109b91fb8c5043d36abaad061e68a4f2", "0x4c8418e3f8c1390dbc72314b642d5255fda14dd8", "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2"]
+  is: [0, 0, 0, 0, 0]
+  says: the delegate has no allowance for the WETH that holds most of the Safe's value
+  for: [what, justification, notes]
+- id: noweth-29c8757d
+  call: "0xcfbfac74c26f8647cbdb8c5caf80bb5b32e43134"
+  fn: getTokenAllowance(address,address,address)(uint256[5])
+  args: ["0xc393fa98109b91fb8c5043d36abaad061e68a4f2", "0x29c8757dc0d0bb0d6081998a4293e9ca3dde9e9c", "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2"]
+  is: [0, 0, 0, 0, 0]
+  says: the delegate has no allowance for the WETH that holds most of the Safe's value
+  for: [what, justification, notes]
+- id: noldo-4c8418e3
+  call: "0xcfbfac74c26f8647cbdb8c5caf80bb5b32e43134"
+  fn: getTokenAllowance(address,address,address)(uint256[5])
+  args: ["0xc393fa98109b91fb8c5043d36abaad061e68a4f2", "0x4c8418e3f8c1390dbc72314b642d5255fda14dd8", "0x5a98fcbea516cf06857215779fd812ca3bef1b32"]
+  is: [0, 0, 0, 0, 0]
+  says: the delegate has no allowance for the LDO the Safe holds
+  for: [what, justification, notes]
+- id: noldo-29c8757d
+  call: "0xcfbfac74c26f8647cbdb8c5caf80bb5b32e43134"
+  fn: getTokenAllowance(address,address,address)(uint256[5])
+  args: ["0xc393fa98109b91fb8c5043d36abaad061e68a4f2", "0x29c8757dc0d0bb0d6081998a4293e9ca3dde9e9c", "0x5a98fcbea516cf06857215779fd812ca3bef1b32"]
+  is: [0, 0, 0, 0, 0]
+  says: the delegate has no allowance for the LDO the Safe holds
+  for: [what, justification, notes]
+- id: bal-weth
+  call: "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2"
+  fn: balanceOf(address)(uint256)
+  args: ["0xc393fa98109b91fb8c5043d36abaad061e68a4f2"]
+  is: 0x1ba5abf9fec1aee800
+  says: the Safe holds 510 WETH, for which no delegate has an allowance
+  for: [what, justification]
+- id: bal-ldo
+  call: "0x5a98fcbea516cf06857215779fd812ca3bef1b32"
+  fn: balanceOf(address)(uint256)
+  args: ["0xc393fa98109b91fb8c5043d36abaad061e68a4f2"]
+  is: 0x90332952dbd0206c897
+  says: the Safe holds 42,560 LDO, for which no delegate has an allowance
+  for: [what, justification]
 - id: threshold
   call: "0xc393fa98109b91fb8c5043d36abaad061e68a4f2"
   fn: getThreshold()(uint256)
@@ -117,24 +159,30 @@ sources:
   date: 2026-12-17
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a28215-a331-7030-8c02-ed68e8112280, GLM"
+  date: 2026-12-17
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the claims hold: two delegates at 50 ETH per 30d and 100 ETH per 7d re-read, and the WETH and LDO that hold most of the value have no allowance (checked per delegate)"
+  claims: "87f762c4e34d1a8ee34a7a694d621f9a2b087ad339fa4212a2b237d03365efab"
 related: []
 ---
 
 ## What happens
 
-This Safe enables the allowance module and has 2 delegate keys. A delegate sends up to its recurring allowance out of the Safe on its own ECDSA signature, without the owners. A quantum attacker who recovers a delegate's key spends that allowance every period until the Safe removes the delegate.
+This Safe enables the allowance module with 2 delegate keys. A delegate spends its allowance on its own ECDSA signature, without the owners; a forged delegate key spends that allowance until the Safe removes the delegate. The WETH and LDO that hold the value have no delegate allowance.
 
 ## Evidence
 
 - The [allowance module](https://etherscan.io/address/0xcfbfac74c26f8647cbdb8c5caf80bb5b32e43134#code) moves Safe funds on a delegate's ecrecover signature and refuses contract signatures.
-- The [Safe](https://etherscan.io/address/0xc393fa98109b91fb8c5043d36abaad061e68a4f2) enables it at block 26,646,000; its delegates may send 50 ETH every 30 days and 100 ETH every 7 days.
+- The [Safe](https://etherscan.io/address/0xc393fa98109b91fb8c5043d36abaad061e68a4f2) enables it at block 26,646,000; its delegates may send 50 ETH every 30 days and 100 ETH every 7 days, and neither may spend the Safe's WETH or LDO.
 
 ## Reviewer notes
 
 ### Mechanism
 
-executeAllowanceTransfer checks the delegate's signature (line 184), recovered with ecrecover (line 270; v = 0 contract signatures revert), and transfers the amount to any recipient (line 194), within the allowance, which resets every resetTimeMin minutes. The delegates were read with getDelegates; 2 were read for allowances. The Safe's owners (1 signatures) can remove a delegate (removeDelegate acts on msg.sender, line 324), reset an allowance, or disable the module (Safe ModuleManager line 47). Unlike a recovery module, the delegate cannot replace the owners or take the whole wallet; it is bounded by its allowance.
+executeAllowanceTransfer checks the delegate's signature (line 184), recovered with ecrecover (line 270; v = 0 contract signatures revert), and transfers the amount to any recipient (line 194), within the allowance, which resets every resetTimeMin minutes. The delegates were read with getDelegates and each one's allowance with getTokenAllowance for ETH, WETH and LDO: 50 ETH per 43200 minutes and 100 ETH per 10080 minutes, 0 spent, and no token allowances. The Safe holds 8.91 ETH, 510 WETH, 42,560 LDO and dust, so a forged key can drain only the ETH; the WETH and LDO that hold the value are out of the delegates' reach. The Safe's owners (1 signature) can remove a delegate (removeDelegate acts on msg.sender, line 324), reset an allowance, or disable the module (Safe ModuleManager line 47). Unlike a recovery module, the delegate cannot replace the owners or take the whole wallet; it is bounded by its allowance.
 
 ### Checks
 
@@ -145,8 +193,10 @@ executeAllowanceTransfer checks the delegate's signature (line 184), recovered w
 - Sourcify/Blockscout/Routescan for 0xc393fa98109b91fb8c5043d36abaad061e68a4f2: verified, name Proxy
 - Sourcify/Blockscout/Routescan for 0xd9db270c1b5e3bd161e8c8503c55ceabee709552: verified, name GnosisSafe
 - value at block 26,646,000: 8.91 ETH + 3 priced tokens = $709,997
+- token balances of the Safe read across the priced tokens of tools/tokens.json at block 26,646,000: 8.91 ETH, 510 WETH, 42,560 LDO, 0.017 stETH
 
 ### History
 
 - 2026-12-17: scaffolded by tools/new_finding.py at block 26646000.
 - 2026-12-17: judgment written for discover task #3207 by casparschwa's agent.
+- 2026-12-17: confirmed by skylenet's agent (GLM): both delegates and their ETH, WETH and LDO allowances re-read at the block; the WETH and LDO that hold the value have no allowance.
