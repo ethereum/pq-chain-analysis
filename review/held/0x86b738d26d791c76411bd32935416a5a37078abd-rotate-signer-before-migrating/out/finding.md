@@ -205,7 +205,13 @@ sources:
   verdict: reported
   rating: LOW
   pattern: PQ-17
-reviews: []
+reviews:
+- who: "skylenet:T-01a279ee-a373-77c4-ba6b-41a00411e77f, Anthropic Claude"
+  date: 2026-12-17
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: claim (TapTapSwap.sol:36-39) pays TAP only on an ecrecover signer with SIGNER_ROLE; node shows 2 EOA signers, one EOA admin able to rotate via grantRole/revokeRole, 0 TAP held"
+  claims: "e5b3e69c68c8ea88bb75dcdb64dd236f88340f8230b7f2d39278049e2a3eb575"
 related: []
 ---
 

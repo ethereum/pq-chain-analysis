@@ -138,7 +138,13 @@ sources:
   verdict: reported
   rating: LOW
   pattern: PQ-17
-reviews: []
+reviews:
+- who: "skylenet:T-01a279ee-a373-77c4-ba6b-41a00411e77f, Anthropic Claude"
+  date: 2026-12-17
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: stakeBatch requires an ECDSA voucher from signerAddress (lines 2903, 2987-2992), openStake is true, owner EOA can call setSignerAddress (3286); unstake needs no signature"
+  claims: "d4b679a242f109c86e473412b0944b778bace2044fabe8eae20b92e0540f5b86"
 related: []
 ---
 

@@ -20,8 +20,8 @@ rotate-signer-before-migrating|0x86897ad4d42d0ddab13d257e5ae5c9f85cc840fb	4	2802
 rotate-signer-before-migrating|0x86b738d26d791c76411bd32935416a5a37078abd	4	28024	settled	reader-146	re-rated	2026-12-17T03:53:52Z	INFORMATIONAL PQ-17: TapTapSwap claim checks plain ecrecover against SIGNER_ROLE (no ERC-1271); the admin can rotate signers with grantRole/revokeRole. Holds 0 TAP and 0 ETH; whose left empty at $0 after the refuter's objection; refuter agreed on the final text.
 rotate-signer-before-migrating|0x872b77628616c066b9506f23dfdb93bd1ba7f95f	4	28027	settled	reader-146	re-rated	2026-12-17T03:53:53Z	INFORMATIONAL PQ-17: ERC721StakingUpgradeableV2 stakeBatch needs an ECDSA voucher from the stored signer (no ERC-1271); the live owner can replace it with setSignerAddress from an account with no code or delegation (addressVerify). Reader applied the refuter's objection on the action; refuter agreed on the final text.
 rotate-signer-before-migrating|0x87e8316c5bbbb03d64362eb12bce10d8bf431027	4	28032	authored	reader-146			
-rotate-signer-before-migrating|0x881deb0164604308c172d9b46a25955f3a2df06b	4	28033	authored	reader-146			
-rotate-signer-before-migrating|0x885e0f7a0696c1181c2756643a7b3cbe664e648b	4	28035	authored	reader-146			
+rotate-signer-before-migrating|0x881deb0164604308c172d9b46a25955f3a2df06b	4	28033	refuted	reader-146			
+rotate-signer-before-migrating|0x885e0f7a0696c1181c2756643a7b3cbe664e648b	4	28035	refuted	reader-146			
 rotate-signer-before-migrating|0x888aa80edc3d8642ba54277ec5d3bf6b5fe75181	4	28036	taken	reader-146			
 rotate-signer-before-migrating|0x88bcfc278ddf9a88465a6acd53505ca45753f4fa	4	28038	taken	reader-146			
 rotate-signer-before-migrating|0x88de97f33a442ff748e29badd502617100023a42	4	28039	taken	reader-146			

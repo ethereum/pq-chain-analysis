@@ -1,0 +1,12 @@
+{
+ "verdict": "accept",
+ "class": "",
+ "reason": "stakeBatch requires an ECDSA voucher from signerAddress (lines 2903, 2987-2992), openStake is true, owner EOA can call setSignerAddress (3286); unstake needs no signature",
+ "notes": [
+  "Node confirms nftCollection is The Gemesis (0x8518...) via getTokenAndCollection, signer nonce 0 with no code, and slot 0 = 1.",
+  "The merkle root is non-zero, so stakeBatch also needs an allowlist proof; the card says this in its notes."
+ ],
+ "claims": "d4b679a242f109c86e473412b0944b778bace2044fabe8eae20b92e0540f5b86",
+ "model": "another model, from --prepare",
+ "at": "2026-12-17T04:28:46Z"
+}
