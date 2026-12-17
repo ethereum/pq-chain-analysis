@@ -182,7 +182,7 @@ sources:
   rating: LOW
 reviews:
 - who: r-aabdb196-2, the row's refuter
-  date: 2026-12-16
+  date: 2026-12-17
   by: ai-assisted
   verdict: confirmed
   note: agree, no objection
@@ -196,7 +196,7 @@ reviews:
     keeps working). Refuter agreed with no objections. The card waits in held/ until the row this copy was added
     from is on main; it files once this pull request merges.'
 - who: "reader-80"
-  date: 2026-12-16
+  date: 2026-12-17
   by: ai-assisted
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: permit recovers via the ecrecover precompile and requires signer==holder (ERC20PermitUpgradeable.sol:71-72, ECDSAUpgradeable.sol:139); approve grants the allowance directly (141-145); PQ-19 fits."
@@ -231,4 +231,4 @@ permit() hashes the EIP-2612 structure with the domain built from the token name
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
-- 2026-12-16: reviewed again and rewritten from checks that were re-run.
+- 2026-12-17: reviewed again and rewritten from checks that were re-run.
