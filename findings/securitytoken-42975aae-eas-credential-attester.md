@@ -18,8 +18,8 @@ contract:
   code: verified
   code_url: https://etherscan.io/address/0x42975aae7a124257e7fda7f5e8382f51449b784a#code
   proxy_of: "0x83fd2337eda0855b64e7194e2f46203927eb3360"
-  copies: 1
-  family:
+  copies: 12
+  family: "0x3bed7ce42402f96cd20471e8b92f7de55b4c2ef16716e1870c05eb4dd6a503ad"
   upgradeable: "yes"
   admin:
 value:
@@ -134,6 +134,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: every claim holds"
   claims: "3a676c9978258e619843735bedf335d59f2aed97339a261947c26cfc4c5c6ca2"
+- who: "casparschwa:T-01a26d95-246f-7196-9e3e-daa632da0b73, Claude (Anthropic)"
+  date: 2026-12-16
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every check holds at the block: the credential gate line, the Safe admin of the attester role and its three holders; family is the implementation's code hash, 12 copies listed."
+  claims: "7caaf818a65a91531326bee21b2bbdea65f70eda4413c6cb3d304412ddc85da9"
 related: []
 ---
 

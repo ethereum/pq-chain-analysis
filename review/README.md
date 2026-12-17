@@ -150,7 +150,7 @@ For each row you hold:
      correction you made, so that the next reader can tell your words from the author's.
    - **A refuter objects, or an agent fails: you settle it.** Keep the refuter's answer
      (`mv refute.json refute-before-edit.json` in the row's folder), correct `draft.json` yourself, run
-     `$R review.submit 'KEY' --who reader-1` until `ACCEPTED`, and settle with `--note` saying how each objection was
+     `$R review.submit 'KEY' --who reader-1 --correct` until `ACCEPTED`, and settle with `--note` saying how each objection was
      resolved. Never start a second agent for the same objection: it costs a full round and the evidence shows the
      reader resolves these.
    - `question`: you cannot settle it with a check. It stays open for the owner and is never filed.
@@ -160,7 +160,7 @@ For each row you hold:
      tools/verify_card.py --card review/work/out/DIR/finding.md --save review/work/out/DIR/verify.json` (through the
      gateway, like every read of a lane: it refuses traces, which the check then does without; SWARM.md,
      `tools/verify_card.md`). A rejection is yours to resolve, by its class: `false` or `unproven`, correct
-     `draft.json`, run `$R review.submit` until `ACCEPTED` again (it rewrites `finding.md`), and check again;
+     `draft.json`, run `$R review.submit 'KEY' --who reader-1 --correct` until `ACCEPTED` again (it rewrites `finding.md`), and check again;
      `not-affected` or `duplicate`, settle `redo` with the verdict in `feedback.md` (a removal needs an author's
      disproof), or `covered --by` the row that carries the card; `sensitive`, settle `question` with a note that says
      nothing of the fault, and report it as SWARM.md says. `review.file` refuses to write a card with no accepted
