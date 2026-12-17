@@ -1,0 +1,95 @@
+{
+ "verdict": "not-affected",
+ "disproof": {
+  "text": "0x6c489d9a998090d305139097bd110be742722bb4 is the StandardToken implementation that the EIP-1167 clone 0x6d76f2a7d4622d782140865c877f941c7f761111 delegatecalls; it is not used on its own. Its own total supply is 0 and it holds no ETH, so no token or holder lives at this address. The clone is the token in use: it reads name Duck, symbol DUCK and a total supply of 1,000,000 DUCK. The code's signed path is permit's ECDSA recovery beside the direct approve, so the clone in use is the address whose holders can lose permit; the reader adds it as a row of its own.",
+  "checks": [
+   "impl-code",
+   "impl-slot",
+   "impl-supply",
+   "impl-eth",
+   "clone-code",
+   "clone-size",
+   "clone-name",
+   "clone-symbol",
+   "clone-supply",
+   "permit-recover",
+   "permit-match",
+   "approve-direct"
+  ]
+ },
+ "questions": null,
+ "results": [
+  {
+   "id": "impl-code",
+   "says": "this address holds 10,712 bytes of the StandardToken code and is not a delegation",
+   "status": "ok",
+   "found": "contract, 10,712 bytes"
+  },
+  {
+   "id": "impl-slot",
+   "says": "the EIP-1967 implementation slot is empty: this address is not a proxy",
+   "status": "ok",
+   "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+  },
+  {
+   "id": "impl-supply",
+   "says": "this address's own total supply is 0: no token supply lives here",
+   "status": "ok",
+   "found": "0"
+  },
+  {
+   "id": "impl-eth",
+   "says": "this address holds no ETH at the block",
+   "status": "ok",
+   "found": "0"
+  },
+  {
+   "id": "clone-code",
+   "says": "the clone's runtime code is the EIP-1167 minimal proxy that delegatecalls this address",
+   "status": "ok",
+   "found": "present in 45 bytes"
+  },
+  {
+   "id": "clone-size",
+   "says": "the clone runs 45 bytes of contract code",
+   "status": "ok",
+   "found": "contract, 45 bytes"
+  },
+  {
+   "id": "clone-name",
+   "says": "the clone's token name is Duck",
+   "status": "ok",
+   "found": "Duck"
+  },
+  {
+   "id": "clone-symbol",
+   "says": "the clone's symbol is DUCK",
+   "status": "ok",
+   "found": "DUCK"
+  },
+  {
+   "id": "clone-supply",
+   "says": "the clone has a minted total supply of 1,000,000 DUCK: it is the token in use",
+   "status": "ok",
+   "found": "1000000000000000000000000"
+  },
+  {
+   "id": "permit-recover",
+   "says": "permit recovers the holder's signature with the ecrecover precompile",
+   "status": "ok",
+   "found": "contracts/tokens/StandardToken.sol lines 191-191: address signer = ecrecover("
+  },
+  {
+   "id": "permit-match",
+   "says": "the recovered address must equal the holder named in the call",
+   "status": "ok",
+   "found": "contracts/tokens/StandardToken.sol lines 195-195: if (signer == address(0) || signer != owner_) revert InvalidSignature();"
+  },
+  {
+   "id": "approve-direct",
+   "says": "approve sets the caller's own allowance by a direct call, with no signature",
+   "status": "ok",
+   "found": "contracts/tokens/StandardToken.sol lines 128-131: function approve(address spender, uint256 amount) external override returns (bool) { _approve(msg.sender, spender, amoun"
+  }
+ ]
+}

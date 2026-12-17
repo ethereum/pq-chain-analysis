@@ -1,0 +1,128 @@
+[
+ {
+  "id": "impl-code",
+  "says": "the address holds 10,712 bytes of contract code and is not a delegation",
+  "status": "ok",
+  "found": "contract, 10,712 bytes"
+ },
+ {
+  "id": "impl-slot",
+  "says": "the EIP-1967 implementation slot at this address reads 0: this address is not a proxy",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "impl-supply",
+  "says": "this address's own token supply is 0",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "impl-name",
+  "says": "this address's own token name is the empty string",
+  "status": "ok",
+  "found": ""
+ },
+ {
+  "id": "impl-symbol",
+  "says": "this address's own token symbol is the empty string",
+  "status": "ok",
+  "found": ""
+ },
+ {
+  "id": "impl-decimals",
+  "says": "this code's decimals function returns 18",
+  "status": "ok",
+  "found": "18"
+ },
+ {
+  "id": "impl-eth",
+  "says": "this address holds 0 ETH",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "impl-nonce",
+  "says": "the transaction count is 1, its deployment: it has created no contract",
+  "status": "ok",
+  "found": "1"
+ },
+ {
+  "id": "impl-slot0",
+  "says": "slot 0 reads 1, the value the constructor writes into _initialized",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000001"
+ },
+ {
+  "id": "impl-init-reverts",
+  "says": "initForLaunchpad reverts with the AlreadyInitialized() error selector at this address",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted', 'data': '0x0dc149f0'})"
+ },
+ {
+  "id": "clone-code",
+  "says": "the clone's runtime code is the EIP-1167 minimal proxy that delegatecalls this address",
+  "status": "ok",
+  "found": "present in 45 bytes"
+ },
+ {
+  "id": "clone-size",
+  "says": "the clone runs 45 bytes of contract code",
+  "status": "ok",
+  "found": "contract, 45 bytes"
+ },
+ {
+  "id": "clone-name",
+  "says": "the clone's token name is Duck",
+  "status": "ok",
+  "found": "Duck"
+ },
+ {
+  "id": "clone-symbol",
+  "says": "the clone's token symbol is DUCK",
+  "status": "ok",
+  "found": "DUCK"
+ },
+ {
+  "id": "clone-supply",
+  "says": "the clone has a minted total supply of 1,000,000 DUCK",
+  "status": "ok",
+  "found": "1000000000000000000000000"
+ },
+ {
+  "id": "permit-recover",
+  "says": "permit recovers the signer with the ecrecover precompile",
+  "status": "ok",
+  "found": "contracts/tokens/StandardToken.sol lines 191-191: address signer = ecrecover("
+ },
+ {
+  "id": "permit-match",
+  "says": "the recovered address must equal the holder named in the call",
+  "status": "ok",
+  "found": "contracts/tokens/StandardToken.sol lines 195-195: if (signer == address(0) || signer != owner_) revert InvalidSignature();"
+ },
+ {
+  "id": "approve-direct",
+  "says": "approve sets the caller's own allowance by a direct call, with no signature",
+  "status": "ok",
+  "found": "contracts/tokens/StandardToken.sol lines 128-131: function approve(address spender, uint256 amount) external override returns (bool) { _approve(msg.sender, spender, amoun"
+ },
+ {
+  "id": "constructor-src",
+  "says": "the constructor sets _initialized = true",
+  "status": "ok",
+  "found": "contracts/tokens/StandardToken.sol lines 60-60: constructor() { _initialized = true; }"
+ },
+ {
+  "id": "init-src",
+  "says": "initForLaunchpad reverts AlreadyInitialized when _initialized is true",
+  "status": "ok",
+  "found": "contracts/tokens/StandardToken.sol lines 71-71: if (_initialized) revert AlreadyInitialized();"
+ },
+ {
+  "id": "supply-write-src",
+  "says": "initForLaunchpad is where _totalSupply is written",
+  "status": "ok",
+  "found": "contracts/tokens/StandardToken.sol lines 82-82: _totalSupply = totalSupply_;"
+ }
+]

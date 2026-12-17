@@ -1,0 +1,110 @@
+[
+ {
+  "id": "impl-code",
+  "says": "this address holds 10,712 bytes of StandardToken contract code",
+  "status": "ok",
+  "found": "contract, 10,712 bytes"
+ },
+ {
+  "id": "impl-not-proxy",
+  "says": "the EIP-1967 implementation slot is empty: this address is not a proxy",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "impl-supply",
+  "says": "this address's own total supply is 0",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "impl-eth",
+  "says": "this address holds no ETH at the block",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "impl-initialized",
+  "says": "slot 0 holds the initialized flag set to 1",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000001"
+ },
+ {
+  "id": "init-reverts",
+  "says": "initForLaunchpad reverts with AlreadyInitialized (0x0dc149f0) at this address",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted', 'data': '0x0dc149f0'})"
+ },
+ {
+  "id": "clone-code",
+  "says": "the clone's runtime code is the EIP-1167 minimal proxy delegatecalling this address",
+  "status": "ok",
+  "found": "present in 45 bytes"
+ },
+ {
+  "id": "clone-size",
+  "says": "the clone runs 45 bytes of contract code",
+  "status": "ok",
+  "found": "contract, 45 bytes"
+ },
+ {
+  "id": "clone-name",
+  "says": "the clone's token name is Duck",
+  "status": "ok",
+  "found": "Duck"
+ },
+ {
+  "id": "clone-symbol",
+  "says": "the clone's symbol is DUCK",
+  "status": "ok",
+  "found": "DUCK"
+ },
+ {
+  "id": "clone-supply",
+  "says": "the clone has 1,000,000 DUCK of minted supply: it is the token in use",
+  "status": "ok",
+  "found": "1000000000000000000000000"
+ },
+ {
+  "id": "permit-ecrecover",
+  "says": "permit recovers the signer with the ecrecover precompile",
+  "status": "ok",
+  "found": "contracts/tokens/StandardToken.sol lines 191-191: address signer = ecrecover("
+ },
+ {
+  "id": "permit-compare",
+  "says": "permit requires the recovered signer to equal the holder named in the call",
+  "status": "ok",
+  "found": "contracts/tokens/StandardToken.sol lines 195-195: if (signer == address(0) || signer != owner_) revert InvalidSignature();"
+ },
+ {
+  "id": "approve-direct",
+  "says": "approve sets the caller's own allowance directly, with no signature",
+  "status": "ok",
+  "found": "contracts/tokens/StandardToken.sol lines 128-131: function approve(address spender, uint256 amount) external override returns (bool) { _approve(msg.sender, spender, amoun"
+ },
+ {
+  "id": "constructor-initialized",
+  "says": "the constructor sets _initialized = true in the implementation's own storage",
+  "status": "ok",
+  "found": "contracts/tokens/StandardToken.sol lines 60-60: constructor() { _initialized = true; }"
+ },
+ {
+  "id": "init-guard",
+  "says": "initForLaunchpad reverts AlreadyInitialized once _initialized is true",
+  "status": "ok",
+  "found": "contracts/tokens/StandardToken.sol lines 71-71: if (_initialized) revert AlreadyInitialized();"
+ },
+ {
+  "id": "supply-init",
+  "says": "_totalSupply is assigned only inside initForLaunchpad",
+  "status": "ok",
+  "found": "contracts/tokens/StandardToken.sol lines 82-82: _totalSupply = totalSupply_;"
+ },
+ {
+  "id": "transfer-guard",
+  "says": "a transfer cannot create a balance from nothing",
+  "status": "ok",
+  "found": "contracts/tokens/StandardToken.sol lines 148-148: if (_balances[from] < amount) revert InsufficientBalance();"
+ }
+]

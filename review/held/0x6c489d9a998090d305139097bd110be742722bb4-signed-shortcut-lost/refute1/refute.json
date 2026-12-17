@@ -1,0 +1,73 @@
+{
+ "cold_read": {
+  "what_is_wrong": "No card is proposed: the author proposes removing the row as not affected. The old row is a signed-shortcut-lost notice about the StandardToken permit code at 0x6c489d9a998090d305139097bd110be742722bb4; the disproof says this address is the implementation that the EIP-1167 clone 0x6d76f2a7d4622d782140865c877f941c7f761111 delegatecalls and is not used on its own, so the live token is the clone.",
+  "how_bad": "Nothing at this address if the disproof holds: its own total supply is 0, its name and symbol are empty, it holds 0 ETH, and its constructor set the initialization flag so it cannot be set up on its own; the live token is the clone.",
+  "whose_money": "None at this address: total supply 0 and 0 ETH. The token's 1,000,000 DUCK supply lives at the clone 0x6d76f2a7d4622d782140865c877f941c7f761111.",
+  "what_can_the_team_do": "Nothing is asked of the team for this implementation address; the removal points to the clone's own row for the token in use."
+ },
+ "parts": [
+  {
+   "part": "disproof",
+   "holds": true,
+   "why": "The disproof holds on every point I re-read at block 26,438,999. This address holds 10,712 bytes of verified StandardToken contract code (not a delegation) and its EIP-1967 implementation slot reads 0. Its own token state is empty: name and symbol return empty strings, totalSupply is 0, decimals is 18, it holds 0 ETH, and its nonce is 1. Its constructor sets _initialized = true (StandardToken.sol line 60), slot 0 reads 1, and initForLaunchpad reverts AlreadyInitialized, so no supply can be created at this address. The 45-byte EIP-1167 clone 0x6d76f2a7d4622d782140865c877f941c7f761111 delegatecalls this address and answers name Duck, symbol DUCK and totalSupply 1,000,000e18; the clone already has its own review row added by reader-153 (review/added/reader-153.jsonl: signed-shortcut-lost|0x6d76f2a7d4622d782140865c877f941c7f761111, whose note names this implementation). The code's signed path is permit's ecrecover (StandardToken.sol line 191) compared with the named holder (line 195), beside the direct approve (lines 128-131). Under the rule that one finding describes one address in use and a row whose address is not used on its own is not affected there, with each copy in use its own finding, the removal is right.",
+   "checks": ["impl-code", "impl-slot", "impl-supply", "impl-name", "impl-symbol", "impl-decimals", "impl-eth", "impl-nonce", "impl-slot0", "impl-init-reverts", "constructor-src", "init-src", "clone-code", "clone-size", "clone-name", "clone-symbol", "clone-supply", "permit-recover", "permit-match", "approve-direct"]
+  }
+ ],
+ "attempts": {
+  "recoveries-seen": {
+   "result": "tried-holds",
+   "note": "The dossier has no scan or use entries for this row (scan and use are empty) and no replays, and studies/eip-8151-impact/results/replays.tsv has no line for this address or the clone. review/data/runs.tsv.gz records copies_direct 0 and run_by_delegate 1 for this address: the only recorded run is the delegatecall from the clone, not a call at this address. At the block this address has totalSupply 0, empty name and symbol, 0 ETH and nonce 1, so no recovery at this address could move token value.",
+   "checks": ["impl-supply", "impl-name", "impl-symbol", "impl-eth", "impl-nonce"]
+  },
+  "unnamed-call": {
+   "result": "tried-holds",
+   "note": "The dossier has no scan.codes (scan is empty). I read the verified source: the only signature recovery is the ecrecover call in permit (StandardToken.sol line 191), whose target is the named 0x01 precompile; the only other external calls in the source are the owner-only ETH transfer in rescueBNB and the token balanceOf/transfer in rescueTokens, neither a recovery. A disassembly of the 10,712-byte runtime code shows no DELEGATECALL or CALLCODE opcode.",
+   "checks": ["impl-code", "permit-recover", "permit-match", "approve-direct"]
+  },
+  "other-contract": {
+   "result": "does-not-apply",
+   "note": "The dossier lists no dependents. This code checks signatures itself: permit calls ecrecover directly (StandardToken.sol line 191) and compares the recovery with owner_ (line 195). The clone delegatecalls this code, so the check runs in the clone's context; no other contract checks a signature on this address's behalf.",
+   "checks": ["permit-recover", "permit-match"]
+  },
+  "proxies": {
+   "result": "tried-holds",
+   "note": "The dossier's scan has no implementation_of lead, but a clone does run this code: 0x6d76f2a7d4622d782140865c877f941c7f761111 has 45-byte EIP-1167 runtime code that delegatecalls 0x6c489d9a998090d305139097bd110be742722bb4, and through this code it answers name Duck, symbol DUCK and totalSupply 1,000,000e18; review/data/runs.tsv.gz records run_by_delegate 1 for this address, matching this one clone. So the code is in use through the clone with the clone's own state. That does not refute this removal: one finding describes one address in use, a row whose address is not used on its own is not affected there, and each copy in use is its own finding. The clone already has its own review row added by reader-153 (review/added/reader-153.jsonl: signed-shortcut-lost|0x6d76f2a7d4622d782140865c877f941c7f761111, whose note names this implementation), so the live copy stays covered.",
+   "checks": ["clone-code", "clone-size", "clone-name", "clone-symbol", "clone-supply", "impl-supply", "impl-eth"]
+  },
+  "disproof-read": {
+   "result": "tried-holds",
+   "note": "I re-ran every decisive read at block 26,438,999 and each says what the author says: 10,712-byte contract code at this address; its EIP-1967 implementation slot reads 0; its own totalSupply is 0, name and symbol are empty strings, decimals 18; 0 ETH; nonce 1; the clone's 45-byte code is the EIP-1167 minimal proxy delegatecalling this address and answers name Duck, symbol DUCK, totalSupply 1,000,000e18; StandardToken.sol line 191 recovers with ecrecover, line 195 requires the recovery to equal the named holder, and lines 128-131 set an allowance directly. Extra reads agree: slot 0 reads 1, the constructor set _initialized = true at line 60, and initForLaunchpad reverts AlreadyInitialized at this address.",
+   "checks": ["impl-code", "impl-slot", "impl-supply", "impl-name", "impl-symbol", "impl-decimals", "impl-eth", "impl-nonce", "impl-slot0", "impl-init-reverts", "clone-code", "clone-size", "clone-name", "clone-symbol", "clone-supply", "permit-recover", "permit-match", "approve-direct"]
+  },
+  "reopened": {
+   "result": "tried-holds",
+   "note": "The disproof rests on this address being implementation code whose own token state is empty, not on a function being closed. Still, nobody can give it token state: initForLaunchpad is the only function that writes _totalSupply (StandardToken.sol line 82), and the constructor set _initialized = true (line 60), so slot 0 reads 1 and initForLaunchpad reverts AlreadyInitialized at this address. There is no mint or other supply writer. A new clone pointing at this code would be another address in use with its own row.",
+   "checks": ["impl-slot0", "impl-init-reverts", "init-src", "constructor-src", "supply-write-src", "impl-supply"]
+  }
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {"id": "impl-code", "code": "0x6c489d9a998090d305139097bd110be742722bb4", "is": "contract", "bytes": 10712, "says": "the address holds 10,712 bytes of contract code and is not a delegation"},
+  {"id": "impl-slot", "storage": "0x6c489d9a998090d305139097bd110be742722bb4", "slot": "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc", "is": 0, "says": "the EIP-1967 implementation slot at this address reads 0: this address is not a proxy"},
+  {"id": "impl-supply", "call": "0x6c489d9a998090d305139097bd110be742722bb4", "fn": "totalSupply()(uint256)", "is": 0, "says": "this address's own token supply is 0"},
+  {"id": "impl-name", "call": "0x6c489d9a998090d305139097bd110be742722bb4", "fn": "name()(string)", "is": "", "says": "this address's own token name is the empty string"},
+  {"id": "impl-symbol", "call": "0x6c489d9a998090d305139097bd110be742722bb4", "fn": "symbol()(string)", "is": "", "says": "this address's own token symbol is the empty string"},
+  {"id": "impl-decimals", "call": "0x6c489d9a998090d305139097bd110be742722bb4", "fn": "decimals()(uint8)", "is": 18, "says": "this code's decimals function returns 18"},
+  {"id": "impl-eth", "call": "0xcA11bde05977b3631167028862bE2a173976CA11", "fn": "getEthBalance(address)(uint256)", "args": ["0x6c489d9a998090d305139097bd110be742722bb4"], "is": 0, "says": "this address holds 0 ETH"},
+  {"id": "impl-nonce", "nonce": "0x6c489d9a998090d305139097bd110be742722bb4", "is": 1, "says": "the transaction count is 1, its deployment: it has created no contract"},
+  {"id": "impl-slot0", "storage": "0x6c489d9a998090d305139097bd110be742722bb4", "slot": "0x0", "is": "0x0000000000000000000000000000000000000000000000000000000000000001", "says": "slot 0 reads 1, the value the constructor writes into _initialized"},
+  {"id": "impl-init-reverts", "call": "0x6c489d9a998090d305139097bd110be742722bb4", "fn": "initForLaunchpad(string,string,uint256,address,address,address,string)", "args": ["T", "T", 1, "0x0000000000000000000000000000000000000001", "0x0000000000000000000000000000000000000002", "0x0000000000000000000000000000000000000003", ""], "reverts_with": "0x0dc149f0", "says": "initForLaunchpad reverts with the AlreadyInitialized() error selector at this address"},
+  {"id": "clone-code", "bytecode": "0x6d76f2a7d4622d782140865c877f941c7f761111", "has": "363d3d373d3d3d363d736c489d9a998090d305139097bd110be742722bb45af43d82803e903d91602b57fd5bf3", "says": "the clone's runtime code is the EIP-1167 minimal proxy that delegatecalls this address"},
+  {"id": "clone-size", "code": "0x6d76f2a7d4622d782140865c877f941c7f761111", "is": "contract", "bytes": 45, "says": "the clone runs 45 bytes of contract code"},
+  {"id": "clone-name", "call": "0x6d76f2a7d4622d782140865c877f941c7f761111", "fn": "name()(string)", "is": "Duck", "says": "the clone's token name is Duck"},
+  {"id": "clone-symbol", "call": "0x6d76f2a7d4622d782140865c877f941c7f761111", "fn": "symbol()(string)", "is": "DUCK", "says": "the clone's token symbol is DUCK"},
+  {"id": "clone-supply", "call": "0x6d76f2a7d4622d782140865c877f941c7f761111", "fn": "totalSupply()(uint256)", "is": 1000000000000000000000000, "says": "the clone has a minted total supply of 1,000,000 DUCK"},
+  {"id": "permit-recover", "source": "0x6c489d9a998090d305139097bd110be742722bb4", "file": "contracts/tokens/StandardToken.sol", "line": 191, "has": "address signer = ecrecover(", "says": "permit recovers the signer with the ecrecover precompile"},
+  {"id": "permit-match", "source": "0x6c489d9a998090d305139097bd110be742722bb4", "file": "contracts/tokens/StandardToken.sol", "line": 195, "has": "if (signer == address(0) || signer != owner_) revert InvalidSignature();", "says": "the recovered address must equal the holder named in the call"},
+  {"id": "approve-direct", "source": "0x6c489d9a998090d305139097bd110be742722bb4", "file": "contracts/tokens/StandardToken.sol", "lines": [128, 131], "has": "function approve(address spender, uint256 amount) external override returns (bool) { _approve(msg.sender, spender, amount); return true; }", "says": "approve sets the caller's own allowance by a direct call, with no signature"},
+  {"id": "constructor-src", "source": "0x6c489d9a998090d305139097bd110be742722bb4", "file": "contracts/tokens/StandardToken.sol", "line": 60, "has": "constructor() { _initialized = true; }", "says": "the constructor sets _initialized = true"},
+  {"id": "init-src", "source": "0x6c489d9a998090d305139097bd110be742722bb4", "file": "contracts/tokens/StandardToken.sol", "line": 71, "has": "if (_initialized) revert AlreadyInitialized();", "says": "initForLaunchpad reverts AlreadyInitialized when _initialized is true"},
+  {"id": "supply-write-src", "source": "0x6c489d9a998090d305139097bd110be742722bb4", "file": "contracts/tokens/StandardToken.sol", "line": 82, "has": "_totalSupply = totalSupply_;", "says": "initForLaunchpad is where _totalSupply is written"}
+ ]
+}
