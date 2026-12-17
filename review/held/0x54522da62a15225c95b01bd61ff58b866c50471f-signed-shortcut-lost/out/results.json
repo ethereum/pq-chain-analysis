@@ -1,0 +1,56 @@
+[
+ {
+  "id": "permit-selector",
+  "says": "the deployed code has the permit function",
+  "status": "ok",
+  "found": "0xf51cc7dd present"
+ },
+ {
+  "id": "set-selector",
+  "says": "the deployed code has the direct setApprovalForAll",
+  "status": "ok",
+  "found": "0xa22cb465 present"
+ },
+ {
+  "id": "recover",
+  "says": "permit recovers the signature's signer with ECDSA",
+  "status": "ok",
+  "found": "contracts/base/ERC1155Permit.sol lines 39-39: address signer = ECDSA.recover(hash, v, r, s);"
+ },
+ {
+  "id": "match-owner",
+  "says": "the recovered address must equal the owner named in the call",
+  "status": "ok",
+  "found": "contracts/base/ERC1155Permit.sol lines 41-41: if (signer != owner) revert InvalidSigError();"
+ },
+ {
+  "id": "set-write",
+  "says": "a matching signature grants the operator approval over the owner's tokens",
+  "status": "ok",
+  "found": "contracts/base/ERC1155Permit.sol lines 44-44: _setApprovalForAll(owner, operator, approved);"
+ },
+ {
+  "id": "direct",
+  "says": "setApprovalForAll sets the caller's own operator approval, with no signature",
+  "status": "ok",
+  "found": "contracts/base/ERC1155.sol lines 102-105: function setApprovalForAll(address operator, bool approved) public virtual override { require(_msgSender() != operator, "
+ },
+ {
+  "id": "mint",
+  "says": "position tokens are minted to accounts, the owners whose approvals permit governs",
+  "status": "ok",
+  "found": "contracts/base/PositionManager.sol lines 37-37: _mint(account, uint256(poolId), amount, _empty);"
+ },
+ {
+  "id": "no-1271",
+  "says": "the runtime code holds no ERC-1271 isValidSignature selector, plain or shifted",
+  "status": "ok",
+  "found": "absent in 18,714 bytes"
+ },
+ {
+  "id": "no-1271-legacy",
+  "says": "the runtime code holds no legacy isValidSignature selector",
+  "status": "ok",
+  "found": "absent in 18,714 bytes"
+ }
+]

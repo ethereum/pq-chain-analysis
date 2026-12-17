@@ -1,0 +1,26 @@
+[
+ {
+  "id": "no-1271",
+  "says": "the ERC-1271 isValidSignature selector is not in the runtime code, so permit has no code-account acceptance path",
+  "status": "ok",
+  "found": "absent in 12,232 bytes"
+ },
+ {
+  "id": "sel-permit",
+  "says": "the deployed runtime code exposes the same permit function the card describes",
+  "status": "ok",
+  "found": "0xd505accf present"
+ },
+ {
+  "id": "approve-direct",
+  "says": "the direct, signature-free approve the card's action and what-3 rely on is the code that runs",
+  "status": "ok",
+  "found": "contracts/pendle/contracts/core/erc20/PendleERC20.sol lines 129-129: function approve(address spender, uint256 amount) external virtual override returns (bool) {"
+ },
+ {
+  "id": "escrow",
+  "says": "the address custodies exactly the outstanding supply of the underlying, so whose: users holds",
+  "status": "ok",
+  "found": "10593376251982072026255"
+ }
+]

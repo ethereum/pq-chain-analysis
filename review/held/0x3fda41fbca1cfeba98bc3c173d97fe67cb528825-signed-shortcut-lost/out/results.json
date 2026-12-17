@@ -1,0 +1,110 @@
+[
+ {
+  "id": "code-spare",
+  "says": "this address holds 15,351 bytes of contract code (the token code the study flagged)",
+  "status": "ok",
+  "found": "contract, 15,351 bytes"
+ },
+ {
+  "id": "name-spare",
+  "says": "the token's name is empty here, so the one-time initializer never ran at this address",
+  "status": "ok",
+  "found": ""
+ },
+ {
+  "id": "supply-spare",
+  "says": "no token exists at this address: totalSupply is zero",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "owner-spare",
+  "says": "no owner is set at this address",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000"
+ },
+ {
+  "id": "init-flag-spare",
+  "says": "the initialization flag sits at its maximum, the state the constructor's disable-initializers call leaves",
+  "status": "ok",
+  "found": "0x000000000000000000000000000000000000000000000000ffffffffffffffff"
+ },
+ {
+  "id": "init-reverts-spare",
+  "says": "calling initialize here reverts with the invalid-initialization error, so this address can never become a live token",
+  "status": "ok",
+  "found": "reverted (eth_call: {'data': '0xf92ee8a9', 'code': 3, 'message': 'execution reverted'})"
+ },
+ {
+  "id": "nonce-spare",
+  "says": "this address has never sent a transaction (its count is still the creation value 1)",
+  "status": "ok",
+  "found": "1"
+ },
+ {
+  "id": "eth-spare",
+  "says": "the address holds no ether",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "proxy-impl",
+  "says": "the kpk token's proxy keeps implementation 0x5af2030\u2026, not this address",
+  "status": "ok",
+  "found": "0x0000000000000000000000005af203018e9043f2aaa5622c3f5014b0aa82904c"
+ },
+ {
+  "id": "proxy-name",
+  "says": "the token at the proxy is named 'kpk Token'",
+  "status": "ok",
+  "found": "kpk Token"
+ },
+ {
+  "id": "proxy-symbol",
+  "says": "its symbol is KPK",
+  "status": "ok",
+  "found": "KPK"
+ },
+ {
+  "id": "proxy-supply",
+  "says": "1,000,000,000 KPK are minted on the live copy",
+  "status": "ok",
+  "found": "1000000000000000000000000000"
+ },
+ {
+  "id": "proxy-paused",
+  "says": "the live copy is paused at the block; its own row must state this",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "impl-code",
+  "says": "the live implementation runs 15,351 bytes, the same length as this address's code",
+  "status": "ok",
+  "found": "contract, 15,351 bytes"
+ },
+ {
+  "id": "impl-source",
+  "says": "the live implementation's verified source is a KpkToken contract with the permit and votes extensions",
+  "status": "ok",
+  "found": "src/contracts/KpkToken.sol lines 25-32: contract KpkToken is Initializable, ERC20Upgradeable, ERC20BurnableUpgradeable, PausableUpgradeable, OwnableUpgradeable,"
+ },
+ {
+  "id": "impl-team",
+  "says": "that source calls the contract kpk's governance token, by kpk developers",
+  "status": "ok",
+  "found": "src/contracts/KpkToken.sol lines 21-23: * @title kpk Token Contract * @author kpk developers * @notice kpk's governance token."
+ },
+ {
+  "id": "shared-run-spare",
+  "says": "this distinctive code run, holding the 'kpk Token' name string, appears in this address's runtime",
+  "status": "ok",
+  "found": "present in 15,351 bytes"
+ },
+ {
+  "id": "shared-run-impl",
+  "says": "the same code run appears in the live implementation's runtime",
+  "status": "ok",
+  "found": "present in 15,351 bytes"
+ }
+]

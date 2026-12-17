@@ -1,0 +1,62 @@
+[
+ {
+  "id": "code-at-addr",
+  "says": "the address runs contract code of 8,934 bytes at the block, the size the dossier's scan recorded",
+  "status": "ok",
+  "found": "contract, 8,934 bytes"
+ },
+ {
+  "id": "no-1271",
+  "says": "the ERC-1271 selector for isValidSignature(bytes32,bytes) is absent from the runtime code",
+  "status": "ok",
+  "found": "0x1626ba7e absent"
+ },
+ {
+  "id": "gas-all",
+  "says": "the recovery call's bytecode pattern, ending GAS-then-STATICCALL (5afa) with no constant gas before it, is present; it is the contract's only subcall",
+  "status": "ok",
+  "found": "present in 8,934 bytes"
+ },
+ {
+  "id": "permit-mismatch",
+  "says": "a signature recovering an address other than the owner argument reverts with ERC2612InvalidSigner(recovered, owner)",
+  "status": "ok",
+  "found": "reverted (eth_call: {'data': '0x4b800e46000000000000000000000000469e0e3b8083fe311fa37e1952e046936b18b89e0000000000000000000000000000000000000000000000000000000000000042',)"
+ },
+ {
+  "id": "permit-open",
+  "says": "the same call succeeds when the owner argument is the recovered signer: the signed path is open at the block",
+  "status": "ok",
+  "found": ""
+ },
+ {
+  "id": "approve-works",
+  "says": "approve(spender, 100000) from the sole holder returns true: the direct allowance path is open",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000001"
+ },
+ {
+  "id": "decimals-8",
+  "says": "the token has 8 decimals, so 7858888800000000 raw is 78,588,888 MTL",
+  "status": "ok",
+  "found": "8"
+ },
+ {
+  "id": "owner-holds-supply",
+  "says": "the owner account holds 7858888800000000 raw MTL, the whole supply",
+  "status": "ok",
+  "found": "7858888800000000"
+ },
+ {
+  "id": "owner-no-code",
+  "says": "the owner account, the sole holder, has no code at the block",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "name-metal",
+  "says": "the chain's name() is Metal, backing the card's name and title",
+  "status": "ok",
+  "found": "Metal"
+ }
+]

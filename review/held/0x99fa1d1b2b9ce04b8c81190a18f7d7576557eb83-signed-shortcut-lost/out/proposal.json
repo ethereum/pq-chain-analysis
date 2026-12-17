@@ -1,0 +1,53 @@
+{
+ "verdict": "not-affected",
+ "disproof": {
+  "text": "This address is implementation code that only its proxy uses. The proxy at 0xcd4dccf8cbdd2c3f36437314aa5a813eeb3b62e5 keeps this address in its implementation slot and holds the token's state: name reads USDte there and the supply is 1,483,695, while this address's own name is empty and its supply is 0. Its constructor disables initializers, so it can never be initialized or hold token state, and the study's 90-day read shows no transaction to it. The signed shortcut (permit) is reachable only behind the proxy, so the proxy is the copy in use: the reader should file the proxy's address, not this one.",
+  "checks": [
+   "proxy-impl",
+   "proxy-name",
+   "proxy-supply",
+   "impl-name",
+   "impl-supply",
+   "no-init"
+  ]
+ },
+ "questions": null,
+ "results": [
+  {
+   "id": "proxy-impl",
+   "says": "the proxy's EIP-1967 implementation slot names this address: the token's logic runs from here only behind that proxy",
+   "status": "ok",
+   "found": "0x00000000000000000000000099fa1d1b2b9ce04b8c81190a18f7d7576557eb83"
+  },
+  {
+   "id": "proxy-name",
+   "says": "the token's state is at the proxy: its name reads USDte there",
+   "status": "ok",
+   "found": "USDte"
+  },
+  {
+   "id": "proxy-supply",
+   "says": "the proxy's supply is 1,483,695: a live token runs behind the proxy",
+   "status": "ok",
+   "found": "1483695"
+  },
+  {
+   "id": "impl-name",
+   "says": "this address's own token storage is empty: it was never used as the token",
+   "status": "ok",
+   "found": ""
+  },
+  {
+   "id": "impl-supply",
+   "says": "this address's own supply is 0",
+   "status": "ok",
+   "found": "0"
+  },
+  {
+   "id": "no-init",
+   "says": "the implementation's constructor disables initializers, so this address can never be initialized or hold state",
+   "status": "ok",
+   "found": "src/USDte.sol lines 95-95: _disableInitializers();"
+  }
+ ]
+}
