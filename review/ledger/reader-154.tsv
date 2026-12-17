@@ -73,3 +73,20 @@ at	key	who	step	outcome	detail
 2026-12-17T13:41:58Z	signed-shortcut-lost|0x88c3e2ac77fcd790ffc2cbb0f10f20776851e2e2	reader-154	take		
 2026-12-17T13:41:58Z	signed-shortcut-lost|0x88fd4e8ef43c3d53e333f55d46091df834d42495	reader-154	take		
 2026-12-17T13:52:47Z	signed-shortcut-lost|0x8622ba02b70543311c2c6c35b82d7d9fbc4fbb7c	reader-154	reader	question	Not settled here; released unsettled.
+2026-12-17T14:15:33Z	signed-shortcut-lost|0x88c3e2ac77fcd790ffc2cbb0f10f20776851e2e2	a-88c3e2ac	author	not-affected	not-affected
+2026-12-17T14:26:27Z	signed-shortcut-lost|0x88c3e2ac77fcd790ffc2cbb0f10f20776851e2e2	r-88c3e2ac	refuter	agree	
+2026-12-17T14:29:18Z	signed-shortcut-lost|0xea5edef1edb2f47b9637c029a6ac3b80a7ae1550	reader-154	take		
+2026-12-17T14:31:22Z	signed-shortcut-lost|0x87f2b5d100bb8d00ac8bef35bad5c7c26b3bd2d0	a-87f2b5d1	author	not-affected	not-affected
+2026-12-17T14:53:53Z	signed-shortcut-lost|0x88c3e2ac77fcd790ffc2cbb0f10f20776851e2e2	r-88c3e2ac-2	refuter	agree	
+2026-12-17T14:53:56Z	signed-shortcut-lost|0xea5edef1edb2f47b9637c029a6ac3b80a7ae1550	a-ea5edef1	author	finding	confirmed INFORMATIONAL PQ-19 as gvtoken-ea5edef1-signed-shortcut-lost
+2026-12-17T14:54:52Z	signed-shortcut-lost|0x88c3e2ac77fcd790ffc2cbb0f10f20776851e2e2	reader-154	reader	removed	Not used on its own; its beacon runs it: 0x23b0c2381075df4002bc6d3b9baf52ab0acb1e9b. Copy in use: 0xffe2d3c06c5b1421df681a32d60366523603e52f.
+2026-12-17T14:54:53Z	signed-shortcut-lost|0xffe2d3c06c5b1421df681a32d60366523603e52f	reader-154	add		Copy in use of P00lsTokenCreator implementation 0x88c3e2ac; name FISH.
+2026-12-17T14:54:55Z	signed-shortcut-lost|0x88c3e2ac77fcd790ffc2cbb0f10f20776851e2e2	reader-154	file	removed	findings/p00lstokencreator-88c3e2ac-signed-shortcut-lost.md
+2026-12-17T15:00:07Z	signed-shortcut-lost|0x87f2b5d100bb8d00ac8bef35bad5c7c26b3bd2d0	r-87f2b5d1	refuter	agree	
+2026-12-17T15:04:50Z	signed-shortcut-lost|0xea5edef1edb2f47b9637c029a6ac3b80a7ae1550	r-ea5edef1	refuter	agree	
+2026-12-17T15:05:05Z	signed-shortcut-lost|0xea5edef1edb2f47b9637c029a6ac3b80a7ae1550	reader-154	reader	re-rated	gvEASE proxy at 0xea5edef1: delegateBySig recovers the signer with ecrecover (GvToken.sol 350), requires it non-zero (351-354), checks nonce and expiry (355-362), and delegates the signer's votes; delegate acts from msg.sender (Delegable.sol 72-74). No ERC-1271 selector; supply is 43,177,960.55 gvEASE and the proxy holds 105,951,522.61 EASE. Re-rated LOW to INFORMATIONAL (PQ-19): only signed delegation stops when a holder's account takes real code; direct delegate remains. Refuter agreed; no corrections.
+2026-12-17T15:05:07Z	signed-shortcut-lost|0xea5edef1edb2f47b9637c029a6ac3b80a7ae1550	reader-154	file	re-rated	findings/gvtoken-ea5edef1edb2-signed-shortcut-lost.md
+2026-12-17T15:08:08Z	signed-shortcut-lost|0x87f2b5d100bb8d00ac8bef35bad5c7c26b3bd2d0	r-87f2b5d1-2	refuter	agree	
+2026-12-17T15:08:51Z	signed-shortcut-lost|0x87f2b5d100bb8d00ac8bef35bad5c7c26b3bd2d0	reader-154	reader	removed	Not used on its own; its proxy runs it: 0xa5fbe307a321367e083ff43d899357677495cd09.
+2026-12-17T15:08:52Z	signed-shortcut-lost|0xa5fbe307a321367e083ff43d899357677495cd09	reader-154	add		Copy in use of KarakGovernanceToken implementation 0x87f2b5d1; name Karak Token, symbol KAR.
+2026-12-17T15:08:54Z	signed-shortcut-lost|0x87f2b5d100bb8d00ac8bef35bad5c7c26b3bd2d0	reader-154	file	removed	findings/karakgovernancetoken-87f2b5d1-signed-shortcut-lost.md
