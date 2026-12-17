@@ -1,0 +1,11 @@
+{
+ "verdict": "accept",
+ "class": "",
+ "reason": "Every claim holds from the re-run checks at block 26,438,999: proxy 0xf4b306fa (225 bytes) has EIP-1967 implementation 0x9120db61 (8,657 bytes, unverified) whose dispatcher routes upgradeToWithSig 0x51ac89fe, addAdmin 0x75b2cb54, removeAdmin 0xafca903b and upgradeToAndCall 0x4f1ef286; shared checker requires sigs.length >= minApprovals (3) and <= adminCount (6), recovers each 65-byte signature with ecrecover forwarding all gas and requires hasRole(ADMIN_ROLE, recovered). All six admin accounts hold ADMIN_ROLE and have no code at the block. State-override probes: three test keys given ADMIN_ROLE sign addAdmin/removeAdmin/upgradeToWithSig successfully; without the role they revert NotAdmin; the creation tx sets six admins and threshold 3. DEFAULT_ADMIN_ROLE unheld; no ERC-1271 selector; 0 ETH. PQ-17 migration notice INFORMATIONAL fits; candidate status right (bytecode evidence); no other finding for this address.",
+ "notes": [
+  "Header facts match (name from EIP-712 domain backed by eip712 check); no duplicate; cited creation tx check ok (trace unavailable through the gateway, not a check failure)."
+ ],
+ "claims": "ee578d7599429d586adcc8fa9a21903e2077a1c15c68d14775cff6769d953f82",
+ "model": "another model, from --prepare",
+ "at": "2026-12-17T12:56:01Z"
+}

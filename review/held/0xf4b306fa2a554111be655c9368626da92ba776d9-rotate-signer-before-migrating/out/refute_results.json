@@ -1,0 +1,284 @@
+[
+ {
+  "id": "proxy-code",
+  "says": "the address is a 225-byte contract (ERC-1967 proxy)",
+  "status": "ok",
+  "found": "contract, 225 bytes"
+ },
+ {
+  "id": "impl-slot",
+  "says": "the EIP-1967 implementation slot names 0x9120db61...818738b4",
+  "status": "ok",
+  "found": "0x0000000000000000000000009120db61a59d25f6165887759e5b69bb818738b4"
+ },
+ {
+  "id": "impl-code",
+  "says": "the implementation holds 8,657 bytes of runtime code",
+  "status": "ok",
+  "found": "contract, 8,657 bytes"
+ },
+ {
+  "id": "sel-upgrade-sig",
+  "says": "the implementation dispatches upgradeToWithSig(address,bytes[])",
+  "status": "ok",
+  "found": "0x51ac89fe present"
+ },
+ {
+  "id": "sel-add",
+  "says": "the implementation dispatches addAdmin(address,bytes[])",
+  "status": "ok",
+  "found": "0x75b2cb54 present"
+ },
+ {
+  "id": "sel-remove",
+  "says": "the implementation dispatches removeAdmin(address,bytes[])",
+  "status": "ok",
+  "found": "0xafca903b present"
+ },
+ {
+  "id": "admin-count",
+  "says": "adminCount() returns six at the block",
+  "status": "ok",
+  "found": "6"
+ },
+ {
+  "id": "min-approvals",
+  "says": "minApprovals() returns three at the block",
+  "status": "ok",
+  "found": "3"
+ },
+ {
+  "id": "admin-nonce",
+  "says": "adminNonce() is zero at the block",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "eip712",
+  "says": "the EIP-712 domain names RelationshipStorageV2Upgradable, version 1, chain 1, this proxy",
+  "status": "ok",
+  "found": "0x0f, RelationshipStorageV2Upgradable, 1, 1, 0xf4b306fa2a554111be655c9368626da92ba776d9, 0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "hasrole-1",
+  "says": "admin 0x113e7dcf647df0f5269873e62f6440d86e7cd3df holds ADMIN_ROLE at the block",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "hasrole-2",
+  "says": "admin 0x2c9c704d369610a50337d5efacb12c5c7f51cdfc holds ADMIN_ROLE at the block",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "hasrole-3",
+  "says": "admin 0x736e8f8911859853fddf6beee2659ae4803921e2 holds ADMIN_ROLE at the block",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "hasrole-4",
+  "says": "admin 0x2fedd83c5f696c4fea3221dc3f34f5f2e17c4755 holds ADMIN_ROLE at the block",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "hasrole-5",
+  "says": "admin 0xbe24c65d9e3e4eda9f2d12678fd7bf647e2bacf0 holds ADMIN_ROLE at the block",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "hasrole-6",
+  "says": "admin 0xb628bcd895977a19a7bc940d7419204854235016 holds ADMIN_ROLE at the block",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "admin-code-1",
+  "says": "admin 0x113e7dcf647df0f5269873e62f6440d86e7cd3df has no code at the block",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "admin-code-2",
+  "says": "admin 0x2c9c704d369610a50337d5efacb12c5c7f51cdfc has no code at the block",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "admin-code-3",
+  "says": "admin 0x736e8f8911859853fddf6beee2659ae4803921e2 has no code at the block",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "admin-code-4",
+  "says": "admin 0x2fedd83c5f696c4fea3221dc3f34f5f2e17c4755 has no code at the block",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "admin-code-5",
+  "says": "admin 0xbe24c65d9e3e4eda9f2d12678fd7bf647e2bacf0 has no code at the block",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "admin-code-6",
+  "says": "admin 0xb628bcd895977a19a7bc940d7419204854235016 has no code at the block",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "ecrecover-call",
+  "says": "the only precompile call is PUSH1 0x01 GAS STATICCALL, forwarding all gas",
+  "status": "ok",
+  "found": "present in 8,657 bytes"
+ },
+ {
+  "id": "no-1271",
+  "says": "the ERC-1271 selector is absent from the implementation",
+  "status": "ok",
+  "found": "absent in 8,657 bytes"
+ },
+ {
+  "id": "no-1271-legacy",
+  "says": "the legacy ERC-1271 selector is absent from the implementation",
+  "status": "ok",
+  "found": "absent in 8,657 bytes"
+ },
+ {
+  "id": "hasrole-zero",
+  "says": "the zero address holds no ADMIN_ROLE",
+  "status": "ok",
+  "found": "False"
+ },
+ {
+  "id": "role-admin",
+  "says": "ADMIN_ROLE's role admin is DEFAULT_ADMIN_ROLE (0x00)",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "default-admin-none",
+  "says": "admin 0x113e... holds no DEFAULT_ADMIN_ROLE",
+  "status": "ok",
+  "found": "False"
+ },
+ {
+  "id": "eth-balance",
+  "says": "the proxy's ETH balance is zero at the block",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "tx-create",
+  "says": "the creation transaction succeeded at block 25,015,369",
+  "status": "ok",
+  "found": "block 25,015,369, to None, succeeded"
+ },
+ {
+  "id": "role-granted-logs",
+  "says": "the creation block emitted six RoleGranted logs for ADMIN_ROLE from the proxy",
+  "status": "ok",
+  "found": "6 logs in blocks 25,015,369 to 25,015,369, the last in block 25,015,369"
+ },
+ {
+  "id": "init-slot",
+  "says": "the Initializable slot holds version 1, so initialize ran once",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000001"
+ },
+ {
+  "id": "init-reverts",
+  "says": "initialize reverts InvalidInitialization, so it is closed",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted', 'data': '0xf92ee8a9'})"
+ },
+ {
+  "id": "upgrade-empty",
+  "says": "upgradeToWithSig with no signatures reverts NotEnoughSignatures",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted', 'data': '0xe246dc63'})"
+ },
+ {
+  "id": "add-empty",
+  "says": "addAdmin with no signatures reverts NotEnoughSignatures",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted', 'data': '0xe246dc63'})"
+ },
+ {
+  "id": "remove-empty",
+  "says": "removeAdmin of an admin with no signatures reverts NotEnoughSignatures",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted', 'data': '0xe246dc63'})"
+ },
+ {
+  "id": "add-already-admin",
+  "says": "addAdmin of an existing admin reverts AlreadyAdmin before checking signatures",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted: 8m\\x03J', 'data': '0x386d034a'})"
+ },
+ {
+  "id": "upgrade-direct",
+  "says": "upgradeToAndCall reverts UnauthorizedUpgrade for a caller other than the proxy",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted: :azT', 'data': '0x3a617a54'})"
+ },
+ {
+  "id": "grant-role-denied",
+  "says": "grantRole(ADMIN_ROLE, ...) reverts AccessControlUnauthorizedAccount for an admin",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted', 'data': '0xe2517d3f000000000000000000000000113e7dcf647df0f5269873e62f6440d86e7cd3df0000000000000000000000)"
+ },
+ {
+  "id": "sim-add-ok",
+  "says": "three test keys with ADMIN_ROLE sign addAdmin successfully",
+  "status": "ok",
+  "found": "0x"
+ },
+ {
+  "id": "sim-add-notadmin",
+  "says": "the same addAdmin signatures revert NotAdmin without the role",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted', 'data': '0x7bfa4b9f'})"
+ },
+ {
+  "id": "sim-add-two",
+  "says": "two admin signatures are below the three-signature threshold",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted', 'data': '0xe246dc63'})"
+ },
+ {
+  "id": "sim-add-reversed",
+  "says": "signatures out of address order revert InvalidSignatureOrder",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted', 'data': '0x139f3c92'})"
+ },
+ {
+  "id": "sim-remove-ok",
+  "says": "three test keys with ADMIN_ROLE sign removeAdmin successfully",
+  "status": "ok",
+  "found": "0x"
+ },
+ {
+  "id": "sim-remove-notadmin",
+  "says": "the same removeAdmin signatures revert NotAdmin without the role",
+  "status": "ok",
+  "found": "reverted (eth_call: {'message': 'execution reverted', 'data': '0x7bfa4b9f', 'code': 3})"
+ },
+ {
+  "id": "sim-upgrade-ok",
+  "says": "three test keys with ADMIN_ROLE sign upgradeToWithSig successfully",
+  "status": "ok",
+  "found": "0x"
+ },
+ {
+  "id": "sim-upgrade-notadmin",
+  "says": "the same upgrade signatures revert NotAdmin without the role",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted', 'data': '0x7bfa4b9f'})"
+ }
+]

@@ -1,0 +1,266 @@
+[
+ {
+  "id": "proxy-code",
+  "says": "the address holds the 225-byte ERC-1967 proxy code",
+  "status": "ok",
+  "found": "contract, 225 bytes"
+ },
+ {
+  "id": "impl-slot",
+  "says": "the EIP-1967 implementation slot points to the implementation",
+  "status": "ok",
+  "found": "0x0000000000000000000000009120db61a59d25f6165887759e5b69bb818738b4"
+ },
+ {
+  "id": "impl-code",
+  "says": "the implementation holds 8,657 bytes of code",
+  "status": "ok",
+  "found": "contract, 8,657 bytes"
+ },
+ {
+  "id": "sel-upgrade-sig",
+  "says": "the implementation dispatches upgradeToWithSig(address,bytes[])",
+  "status": "ok",
+  "found": "0x51ac89fe present"
+ },
+ {
+  "id": "sel-add",
+  "says": "the implementation dispatches addAdmin(address,bytes[])",
+  "status": "ok",
+  "found": "0x75b2cb54 present"
+ },
+ {
+  "id": "sel-remove",
+  "says": "the implementation dispatches removeAdmin(address,bytes[])",
+  "status": "ok",
+  "found": "0xafca903b present"
+ },
+ {
+  "id": "sel-upgrade-direct",
+  "says": "the implementation dispatches upgradeToAndCall(address,bytes)",
+  "status": "ok",
+  "found": "0x4f1ef286 present"
+ },
+ {
+  "id": "admin-count",
+  "says": "the proxy records six admins",
+  "status": "ok",
+  "found": "6"
+ },
+ {
+  "id": "min-approvals",
+  "says": "the proxy requires three approvals",
+  "status": "ok",
+  "found": "3"
+ },
+ {
+  "id": "admin-nonce",
+  "says": "the admin nonce is zero at the block",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "eip712",
+  "says": "the EIP-712 domain names the contract RelationshipStorageV2Upgradable, version 1, chain 1",
+  "status": "ok",
+  "found": "0x0f, RelationshipStorageV2Upgradable, 1, 1, 0xf4b306fa2a554111be655c9368626da92ba776d9, 0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "init-slot",
+  "says": "the Initializable slot holds version 1, so the proxy was initialized once",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000001"
+ },
+ {
+  "id": "init-reverts",
+  "says": "initialize reverts InvalidInitialization, so it is closed",
+  "status": "ok",
+  "found": "reverted (eth_call: {'message': 'execution reverted', 'data': '0xf92ee8a9', 'code': 3})"
+ },
+ {
+  "id": "upgrade-empty",
+  "says": "upgradeToWithSig with no signatures reverts NotEnoughSignatures",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted', 'data': '0xe246dc63'})"
+ },
+ {
+  "id": "add-empty",
+  "says": "addAdmin with no signatures reverts NotEnoughSignatures",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted', 'data': '0xe246dc63'})"
+ },
+ {
+  "id": "remove-empty",
+  "says": "removeAdmin refuses a target without the admin role (NotAdmin)",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted', 'data': '0x7bfa4b9f'})"
+ },
+ {
+  "id": "upgrade-direct-reverts",
+  "says": "upgradeToAndCall reverts UnauthorizedUpgrade for a caller other than the contract itself",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted: :azT', 'data': '0x3a617a54'})"
+ },
+ {
+  "id": "grantrole-reverts",
+  "says": "grantRole reverts AccessControlUnauthorizedAccount for an address without the role admin",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted', 'data': '0xe2517d3f00000000000000000000000000000000000000000000000000000000000000aa0000000000000000000000)"
+ },
+ {
+  "id": "ecrecover-gas",
+  "says": "the only precompile call forwards all remaining gas (PUSH1 0x01 GAS STATICCALL)",
+  "status": "ok",
+  "found": "present in 8,657 bytes"
+ },
+ {
+  "id": "no-1271",
+  "says": "the implementation has no final ERC-1271 selector",
+  "status": "ok",
+  "found": "absent in 8,657 bytes"
+ },
+ {
+  "id": "no-1271-legacy",
+  "says": "the implementation has no legacy ERC-1271 selector",
+  "status": "ok",
+  "found": "absent in 8,657 bytes"
+ },
+ {
+  "id": "hasrole-1",
+  "says": "admin 0x113e7dcf647df0f5269873e62f6440d86e7cd3df holds ADMIN_ROLE at the block",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "hasrole-2",
+  "says": "admin 0x2c9c704d369610a50337d5efacb12c5c7f51cdfc holds ADMIN_ROLE at the block",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "hasrole-3",
+  "says": "admin 0x736e8f8911859853fddf6beee2659ae4803921e2 holds ADMIN_ROLE at the block",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "hasrole-4",
+  "says": "admin 0x2fedd83c5f696c4fea3221dc3f34f5f2e17c4755 holds ADMIN_ROLE at the block",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "hasrole-5",
+  "says": "admin 0xbe24c65d9e3e4eda9f2d12678fd7bf647e2bacf0 holds ADMIN_ROLE at the block",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "hasrole-6",
+  "says": "admin 0xb628bcd895977a19a7bc940d7419204854235016 holds ADMIN_ROLE at the block",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "admin-code-1",
+  "says": "admin 0x113e7dcf647df0f5269873e62f6440d86e7cd3df holds no code at the block",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "admin-code-2",
+  "says": "admin 0x2c9c704d369610a50337d5efacb12c5c7f51cdfc holds no code at the block",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "admin-code-3",
+  "says": "admin 0x736e8f8911859853fddf6beee2659ae4803921e2 holds no code at the block",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "admin-code-4",
+  "says": "admin 0x2fedd83c5f696c4fea3221dc3f34f5f2e17c4755 holds no code at the block",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "admin-code-5",
+  "says": "admin 0xbe24c65d9e3e4eda9f2d12678fd7bf647e2bacf0 holds no code at the block",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "admin-code-6",
+  "says": "admin 0xb628bcd895977a19a7bc940d7419204854235016 holds no code at the block",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "tx-create",
+  "says": "the creation transaction succeeded at block 25,015,369",
+  "status": "ok",
+  "found": "block 25,015,369, to None, succeeded"
+ },
+ {
+  "id": "code-before-deploy",
+  "says": "the address held no code in the block before the creation transaction",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "code-at-deploy",
+  "says": "the address holds the 225-byte proxy code at the creation block",
+  "status": "ok",
+  "found": "contract, 225 bytes"
+ },
+ {
+  "id": "sim-add-ok",
+  "says": "with three test keys given ADMIN_ROLE, addAdmin with their ordered ECDSA signatures succeeds",
+  "status": "ok",
+  "found": "0x"
+ },
+ {
+  "id": "sim-add-notadmin",
+  "says": "the same three signatures revert NotAdmin in the real state, where those keys are not admins",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted', 'data': '0x7bfa4b9f'})"
+ },
+ {
+  "id": "sim-add-two",
+  "says": "two signatures are below the three-signature threshold (NotEnoughSignatures)",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted', 'data': '0xe246dc63'})"
+ },
+ {
+  "id": "sim-add-reversed",
+  "says": "signatures out of address order revert InvalidSignatureOrder",
+  "status": "ok",
+  "found": "reverted (eth_call: {'message': 'execution reverted', 'data': '0x139f3c92', 'code': 3})"
+ },
+ {
+  "id": "sim-upgrade-ok",
+  "says": "with three test keys given ADMIN_ROLE, upgradeToWithSig to the current implementation succeeds",
+  "status": "ok",
+  "found": "0x"
+ },
+ {
+  "id": "sim-upgrade-notadmin",
+  "says": "the same upgrade signatures revert NotAdmin in the real state",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted', 'data': '0x7bfa4b9f'})"
+ },
+ {
+  "id": "sim-remove-ok",
+  "says": "with three test keys given ADMIN_ROLE, removeAdmin of a current admin succeeds",
+  "status": "ok",
+  "found": "0x"
+ },
+ {
+  "id": "sim-remove-notadmin",
+  "says": "the same remove signatures revert NotAdmin in the real state",
+  "status": "ok",
+  "found": "reverted (eth_call: {'data': '0x7bfa4b9f', 'code': 3, 'message': 'execution reverted'})"
+ }
+]
