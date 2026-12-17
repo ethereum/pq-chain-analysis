@@ -235,3 +235,7 @@ at	key	who	step	outcome	detail
 2026-12-17T21:54:10Z	signed-shortcut-lost|0x881df2467f58caad856e3b4f5ca0d69fe3ceb539	a-881df246	author	not-affected	not-affected
 2026-12-17T21:57:16Z	signed-shortcut-lost|0x91ff7f888ffe0f7d71f98dcd8f4a70ccaf51d59b	r-91ff7f88-2	refuter	agree	
 2026-12-17T21:58:55Z	signed-shortcut-lost|0x91ff7f888ffe0f7d71f98dcd8f4a70ccaf51d59b	reader-154	file	removed	findings/jb721checkpoints-91ff7f88-signed-shortcut-lost.md
+2026-12-17T21:59:38Z	signed-shortcut-lost|0x881df2467f58caad856e3b4f5ca0d69fe3ceb539	r-881df246	refuter	agree	
+2026-12-17T22:03:36Z	signed-shortcut-lost|0x881df2467f58caad856e3b4f5ca0d69fe3ceb539	r-881df246-2	refuter	agree	
+2026-12-17T22:05:05Z	signed-shortcut-lost|0x881df2467f58caad856e3b4f5ca0d69fe3ceb539	reader-154	reader	removed	Not used on its own; runtime exposes only getInitHash() and no live copy at the block.
+2026-12-17T22:05:07Z	signed-shortcut-lost|0x881df2467f58caad856e3b4f5ca0d69fe3ceb539	reader-154	file	removed	findings/calhash-881df246-signed-shortcut-lost.md
