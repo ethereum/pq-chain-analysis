@@ -1,0 +1,180 @@
+{
+ "cold_read": {
+  "what_is_wrong": "SushiFarmToken is uninitialized, and its buy function accepts ECDSA-signed quotes from any key in its admins mapping. Under EIP-8151 an admin account with real code stops recovering, so its quotes revert with Access denied until the owner replaces that admin key.",
+  "how_bad": "INFORMATIONAL migration notice: nothing breaks on activation day and nothing is lost unless an admin key holder moves its own account to real code; the contract holds no funds and has no supply.",
+  "whose_money": "Nobody's money is at stake: the address holds 0 ETH and no priced tokens, supply is zero, and no user has deposited anything.",
+  "what_can_the_team_do": "Anyone can call initialize to become owner; the team should initialize first, then as owner use setAdminPermission to clear or replace the hardcoded admin key before that account takes real code."
+ },
+ "parts": [
+  {
+   "part": "what-1",
+   "holds": true,
+   "why": "buy hashes (address(this), msg.sender, price, amount, deadline), recovers src with ecrecover, and requires admins[src] == true; any address in the stored admins mapping can sign a quote.",
+   "checks": ["buy-decl", "buy-ecdsa", "admin-gate", "admins-decl"]
+  },
+  {
+   "part": "what-2",
+   "holds": true,
+   "why": "At block 26438999 storage slot 0 (initialized) is zero, owner() is the zero address, admins[0x4d3ff3D6C79a3ad20314B0cf86A32D15277AAb85] is false, totalSupply() is zero and name() is empty; initialize(address) succeeds from an arbitrary caller.",
+   "checks": ["init-slot", "init-guard", "init-fn", "init-admin", "init-open", "owner-zero", "admin-known", "total-supply", "name-empty"]
+  },
+  {
+   "part": "what-3",
+   "holds": true,
+   "why": "EIP-8151 makes ecrecover return no address when the recovered account has real code, so src becomes zero and admins[0] is false, reverting Access denied; the spec exempts an EIP-7702 delegation, so a delegation still recovers.",
+   "checks": ["buy-ecdsa", "admin-gate", "set-admin", "only-owner", "owner-init"]
+  },
+  {
+   "part": "evidence-1",
+   "holds": true,
+   "why": "SushiFarmToken.sol lines 959-960 call ecrecover on the signed hash and then require admins[src] == true; no ERC-1271 selector exists in the runtime code.",
+   "checks": ["buy-ecdsa", "admin-gate", "no-1271"]
+  },
+  {
+   "part": "evidence-2",
+   "holds": true,
+   "why": "setAdminPermission(address,bool) and its array overload are public onlyOwner and write admins[_admin] = _status; onlyOwner requires msg.sender == owner.",
+   "checks": ["set-admin", "set-admin-arr", "only-owner"]
+  },
+  {
+   "part": "evidence-3",
+   "holds": true,
+   "why": "owner() returns the zero address, totalSupply() returns zero, storage slot 0 is zero, and an eth_call to initialize(address) from an arbitrary address succeeds at the block.",
+   "checks": ["owner-zero", "total-supply", "init-slot", "init-open"]
+  },
+  {
+   "part": "title",
+   "holds": true,
+   "why": "The title is 78 characters, names the contract and its uninitialized state, and states the action for the admin keys without amounts, addresses or pattern codes.",
+   "checks": []
+  },
+  {
+   "part": "justification",
+   "holds": true,
+   "why": "The contract is uninitialized at the block; after initialize the hardcoded admin is trusted by buy, and under EIP-8151 an admin with real code is rejected by admins[src] until the owner clears or replaces it with setAdminPermission.",
+   "checks": ["init-admin", "buy-ecdsa", "admin-gate", "set-admin", "only-owner", "init-open", "owner-zero"]
+  },
+  {
+   "part": "severity",
+   "holds": true,
+   "why": "PQ-17 is a migration-notice, which AGENTS.md rates INFORMATIONAL whatever it would lock, and here the change breaks the contract only if an admin key holder moves its own account to real code.",
+   "checks": []
+  },
+  {
+   "part": "pattern",
+   "holds": true,
+   "why": "The recovered address is compared with the stored mapping admins[src], writable by the owner through setAdminPermission; no direct call does the same act, so this is PQ-17 rather than PQ-19 or PQ-15.",
+   "checks": ["admin-gate", "admins-decl", "set-admin"]
+  },
+  {
+   "part": "action",
+   "holds": true,
+   "why": "initialize(address) succeeds from any caller at the block and sets owner to its argument; that owner can call onlyOwner setAdminPermission to clear or replace the hardcoded admin key before its account takes code.",
+   "checks": ["init-open", "init-fn", "init-admin", "owner-init", "set-admin", "only-owner"]
+  },
+  {
+   "part": "facts",
+   "holds": true,
+   "why": "The stated upgradeable: no holds: the EIP-1967 implementation slot of this address is zero (it is not a proxy) and the runtime code has no upgradeTo selector; the verified source has no upgrade or selfdestruct path.",
+   "checks": ["not-proxy", "no-upgrade"]
+  }
+ ],
+ "attempts": {
+  "erc1271": {
+   "result": "tried-holds",
+   "note": "buy is the only signature path and it checks ecrecover against admins[src]; the runtime code has neither the ERC-1271 selector 0x1626ba7e nor the legacy 0x20c13b0b, and no source function accepts a contract signature.",
+   "checks": ["no-1271", "no-1271-legacy", "buy-ecdsa", "admin-gate"]
+  },
+  "unused-implementation": {
+   "result": "does-not-apply",
+   "note": "This address is not implementation code behind a proxy or clone: its own EIP-1967 slot is zero, the dossier's scan.implementation_of is empty, copies is 1, and review/data/copies_at_block.tsv.gz has no entry naming this address as an implementation. It is the standalone contract, uninitialized as the card states.",
+   "checks": ["not-proxy"]
+  },
+  "key-state": {
+   "result": "tried-holds",
+   "note": "The key is unset at the block, as the card says: owner() is zero, admins[0x4d3ff3D6C79a3ad20314B0cf86A32D15277AAb85] is false, and that hardcoded admin is an EOA with no code; anyone can call initialize(address), which sets admins[0x4d3ff3...] = true and owner = newOwner, so the path can be opened.",
+   "checks": ["owner-zero", "admin-known", "hardcoded-admin-eoa", "init-open", "init-admin"]
+  },
+  "setter": {
+   "result": "tried-holds",
+   "note": "Both setAdminPermission overloads are public onlyOwner and write admins[_admin] = _status; once initialize sets an owner, that owner can call them, so the named setter does what the card says.",
+   "checks": ["set-admin", "set-admin-arr", "only-owner", "init-open"]
+  },
+  "path-closed": {
+   "result": "tried-holds",
+   "note": "The signed path is not closed for good: although admins is empty at the block, initialize(address) succeeds from an arbitrary caller and sets the hardcoded admin true, and the owner can add or remove admins with setAdminPermission.",
+   "checks": ["init-open", "init-admin", "set-admin"]
+  },
+  "direct-path": {
+   "result": "tried-holds",
+   "note": "No direct call does the same act: buy is the only function that sells tokens and it requires a recovered signature in admins, and no other source function lets an admin authorize a buy without that signature.",
+   "checks": ["buy-decl", "buy-ecdsa", "admin-gate"]
+  },
+  "rechecked-later": {
+   "result": "does-not-apply",
+   "note": "The signature is a quote checked and used in the same buy call (signature check, USDT transfer, token transfer all in one transaction); no party acts on the signature before the on-chain check, so this is not the PQ-15 later-check case.",
+   "checks": ["buy-decl", "buy-ecdsa", "admin-gate"]
+  },
+  "taken-back": {
+   "result": "does-not-apply",
+   "note": "This card is a migration notice (PQ-17), not a rated signature finding (PQ-15), so the taken-back test for a PQ-15 finding does not apply.",
+   "checks": []
+  },
+  "wrong-code": {
+   "result": "tried-holds",
+   "note": "The verified source at this address is SushiFarmToken.sol and matches the deployed runtime code: buy with an unknown signature reverts Access denied, owner() is zero, totalSupply() is zero and name() is empty, matching the source.",
+   "checks": ["buy-reverts", "owner-zero", "total-supply", "name-empty", "code-contract"]
+  },
+  "value-whose": {
+   "result": "tried-holds",
+   "note": "The address holds no ETH and none of the priced tokens checked (SUSHI and USDT are zero); the tool's value_usd is 0 and copies is 1, so the card's $0 is not another address's or a copy's balance.",
+   "checks": ["eth-zero", "sushi-zero", "usdt-zero"]
+  },
+  "children": {
+   "result": "does-not-apply",
+   "note": "The signature check and admin mapping are in SushiFarmToken's own buy and storage; the contract deploys no child contract and the contracts it calls (USDT, SUSHI, MasterChef) do not check this signature.",
+   "checks": []
+  },
+  "gas": {
+   "result": "does-not-apply",
+   "note": "This is not a PQ-14 gas finding: buy calls ecrecover directly at SushiFarmToken.sol line 959 with no gas operand or cap, and no fixed gas amount reaches the precompile.",
+   "checks": ["buy-ecdsa"]
+  },
+  "breaks-by-itself": {
+   "result": "tried-holds",
+   "note": "With nobody migrating, nothing fails: buy's only signature call is a plain ecrecover with no fixed or capped gas, EIP-8151 alone only raises the recovery price, and the dossier has no replays for this family; the card is correctly a notice.",
+   "checks": ["buy-ecdsa"]
+  }
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {"id": "not-proxy", "storage": "0x9914ef2bf261301aaef4dd807c21174c60118abc", "slot": "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc", "is": 0, "says": "the EIP-1967 implementation slot is zero: this address is not a proxy"},
+  {"id": "no-upgrade", "selector": "0x9914ef2bf261301aaef4dd807c21174c60118abc", "fn": "upgradeTo(address)", "absent": true, "says": "the runtime code has no upgradeTo selector"},
+  {"id": "code-contract", "code": "0x9914ef2bf261301aaef4dd807c21174c60118abc", "is": "contract", "bytes": 12827, "says": "the address holds 12,827 bytes of contract code"},
+  {"id": "init-slot", "storage": "0x9914ef2bf261301aaef4dd807c21174c60118abc", "slot": "0x0", "is": 0, "says": "the initializer flag in slot 0 is zero: the contract was never initialized"},
+  {"id": "init-guard", "source": "0x9914ef2bf261301aaef4dd807c21174c60118abc", "file": "SushiFarmToken.sol", "lines": [31, 32], "has": "require(initializing || isConstructor() || !initialized, \"Contract instance has already been initialized\");", "says": "the initializer modifier runs once and sets the flag"},
+  {"id": "init-fn", "source": "0x9914ef2bf261301aaef4dd807c21174c60118abc", "file": "SushiFarmToken.sol", "line": 942, "has": "function initialize(address payable newOwner) public initializer {", "says": "the token is set up through a public initializer"},
+  {"id": "init-admin", "source": "0x9914ef2bf261301aaef4dd807c21174c60118abc", "file": "SushiFarmToken.sol", "line": 947, "has": "admins[0x4d3ff3D6C79a3ad20314B0cf86A32D15277AAb85] = true;", "says": "the initializer sets one hard-coded admin"},
+  {"id": "init-open", "call": "0x9914ef2bf261301aaef4dd807c21174c60118abc", "fn": "initialize(address)()", "args": ["0x0000000000000000000000000000000000000009"], "from": "0x0000000000000000000000000000000000000009", "is": [], "says": "initialize(address) succeeds from an arbitrary caller at the block"},
+  {"id": "owner-zero", "call": "0x9914ef2bf261301aaef4dd807c21174c60118abc", "fn": "owner()(address)", "is": "0x0000000000000000000000000000000000000000", "says": "owner() is the zero address: no owner is set"},
+  {"id": "owner-init", "source": "0x9914ef2bf261301aaef4dd807c21174c60118abc", "file": "SushiFarmToken.sol", "line": 573, "has": "owner = newOwner;", "says": "the initializer sets the owner"},
+  {"id": "only-owner", "source": "0x9914ef2bf261301aaef4dd807c21174c60118abc", "file": "SushiFarmToken.sol", "lines": [561, 564], "has": "require(msg.sender == owner, \"Permission denied\")", "says": "onlyOwner requires the caller to be the stored owner"},
+  {"id": "total-supply", "call": "0x9914ef2bf261301aaef4dd807c21174c60118abc", "fn": "totalSupply()(uint256)", "is": 0, "says": "total supply is zero at the block"},
+  {"id": "name-empty", "call": "0x9914ef2bf261301aaef4dd807c21174c60118abc", "fn": "name()(string)", "is": "", "says": "name() is empty: the token was never initialized"},
+  {"id": "admin-known", "call": "0x9914ef2bf261301aaef4dd807c21174c60118abc", "fn": "admins(address)(bool)", "args": ["0x4d3ff3D6C79a3ad20314B0cf86A32D15277AAb85"], "is": false, "says": "the admin the initializer would set is not an admin at the block"},
+  {"id": "admins-decl", "source": "0x9914ef2bf261301aaef4dd807c21174c60118abc", "file": "SushiFarmToken.sol", "line": 589, "has": "mapping(address => bool) public admins;", "says": "admins is a stored mapping of trusted signers"},
+  {"id": "set-admin", "source": "0x9914ef2bf261301aaef4dd807c21174c60118abc", "file": "SushiFarmToken.sol", "lines": [606, 608], "has": "function setAdminPermission(address _admin, bool _status) public onlyOwner", "says": "setAdminPermission sets or clears an admin key and is restricted to the owner"},
+  {"id": "set-admin-arr", "source": "0x9914ef2bf261301aaef4dd807c21174c60118abc", "file": "SushiFarmToken.sol", "lines": [610, 614], "has": "function setAdminPermission(address[] memory _admins, bool _status) public onlyOwner", "says": "the batch overload also replaces admin keys and is restricted to the owner"},
+  {"id": "buy-decl", "source": "0x9914ef2bf261301aaef4dd807c21174c60118abc", "file": "SushiFarmToken.sol", "line": 953, "has": "function buy(uint price, uint amount, uint deadline, uint8 v, bytes32 r, bytes32 s) public {", "says": "buy is the public purchase function"},
+  {"id": "buy-ecdsa", "source": "0x9914ef2bf261301aaef4dd807c21174c60118abc", "file": "SushiFarmToken.sol", "line": 959, "has": "address src = ecrecover", "says": "buy recovers the quote signer with ecrecover and gives it no fixed gas"},
+  {"id": "admin-gate", "source": "0x9914ef2bf261301aaef4dd807c21174c60118abc", "file": "SushiFarmToken.sol", "line": 960, "has": "require(admins[src] == true", "says": "buy accepts the signature only when the recovered address is in admins"},
+  {"id": "buy-reverts", "call": "0x9914ef2bf261301aaef4dd807c21174c60118abc", "fn": "buy(uint256,uint256,uint256,uint8,bytes32,bytes32)()", "args": [1, 1, 9999999999, 27, "0x1111111111111111111111111111111111111111111111111111111111111111", "0x2222222222222222222222222222222222222222222222222222222222222222"], "from": "0x0000000000000000000000000000000000000009", "reverts_with": "Access denied", "says": "a buy with an unknown signature reverts Access denied at the block"},
+  {"id": "no-1271", "bytecode": "0x9914ef2bf261301aaef4dd807c21174c60118abc", "has": "1626ba7e", "absent": true, "says": "the runtime code holds no ERC-1271 isValidSignature selector"},
+  {"id": "no-1271-legacy", "bytecode": "0x9914ef2bf261301aaef4dd807c21174c60118abc", "has": "20c13b0b", "absent": true, "says": "the runtime code holds no legacy ERC-1271 selector"},
+  {"id": "eth-zero", "call": "0xca11bde05977b3631167028862be2a173976ca11", "fn": "getEthBalance(address)(uint256)", "args": ["0x9914ef2bf261301aaef4dd807c21174c60118abc"], "is": 0, "says": "the address holds no ETH at the block"},
+  {"id": "sushi-zero", "call": "0x6b3595068778dd592e39a122f4f5a5cf09c90fe2", "fn": "balanceOf(address)(uint256)", "args": ["0x9914ef2bf261301aaef4dd807c21174c60118abc"], "is": 0, "says": "the address holds no SUSHI at the block"},
+  {"id": "usdt-zero", "call": "0xdac17f958d2ee523a2206206994597c13d831ec7", "fn": "balanceOf(address)(uint256)", "args": ["0x9914ef2bf261301aaef4dd807c21174c60118abc"], "is": 0, "says": "the address holds no USDT at the block"},
+  {"id": "hardcoded-admin-eoa", "code": "0x4d3ff3d6c79a3ad20314b0cf86a32d15277aab85", "is": "empty", "says": "the hard-coded admin account has no code at the block"}
+ ]
+}

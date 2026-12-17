@@ -1,0 +1,11 @@
+{
+ "verdict": "accept",
+ "class": "",
+ "reason": "Every claim holds from the re-run checks at block 26,438,999: buy (SushiFarmToken.sol 953-966) hashes sha256(abi.encodePacked(address(this), msg.sender, price, amount, deadline)) with the eth_sign prefix, recovers with ecrecover (959) and requires admins[src] (960); admins is written only by setAdminPermission (606-614, onlyOwner) and the initializer (947); the Initializable flag in slot 0 reads 0, owner() is zero, totalSupply() is 0, name is empty, and initialize(address) succeeds from an arbitrary caller; setAdminPermission from a non-owner reverts. Standalone: EIP-1967 slot zero, no upgrade selector (DELEGATECALL byte is CBOR metadata). No ERC-1271 selector. PQ-17 migration notice INFORMATIONAL fits (dormant, not closed); no other finding for this address.",
+ "notes": [
+  "Header facts match (upgradeable no backed by not-proxy and no-upgrade checks); no duplicate; no cited transactions."
+ ],
+ "claims": "a8e86118b44ac6d9fcb5ec9f17dce8cceb6a6a46f8470d818115f97b9fc6b775",
+ "model": "another model, from --prepare",
+ "at": "2026-12-17T04:30:39Z"
+}

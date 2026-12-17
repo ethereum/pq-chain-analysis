@@ -1,0 +1,170 @@
+[
+ {
+  "id": "code",
+  "says": "the address holds 12,827 bytes of contract code",
+  "status": "ok",
+  "found": "contract, 12,827 bytes"
+ },
+ {
+  "id": "not-proxy",
+  "says": "the EIP-1967 implementation slot is zero: this address is not a proxy",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "no-upgrade",
+  "says": "the runtime code has no upgradeTo selector",
+  "status": "ok",
+  "found": "0x3659cfe6 absent"
+ },
+ {
+  "id": "init-slot",
+  "says": "the initializer flag in slot 0 is zero: the contract was never initialized",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "init-decl",
+  "says": "Initializable keeps its initialized flag in storage",
+  "status": "ok",
+  "found": "SushiFarmToken.sol lines 21-21: bool private initialized;"
+ },
+ {
+  "id": "init-guard",
+  "says": "the initializer modifier runs once and sets the flag",
+  "status": "ok",
+  "found": "SushiFarmToken.sol lines 31-32: modifier initializer() { require(initializing || isConstructor() || !initialized, \"Contract instance has already been in"
+ },
+ {
+  "id": "init-fn",
+  "says": "the token is set up through a public initializer",
+  "status": "ok",
+  "found": "SushiFarmToken.sol lines 942-942: function initialize(address payable newOwner) public initializer {"
+ },
+ {
+  "id": "init-admin",
+  "says": "the initializer sets one hard-coded admin",
+  "status": "ok",
+  "found": "SushiFarmToken.sol lines 947-947: admins[0x4d3ff3D6C79a3ad20314B0cf86A32D15277AAb85] = true;"
+ },
+ {
+  "id": "init-open",
+  "says": "initialize(address) succeeds from an arbitrary caller at the block: the initializer is open",
+  "status": "ok",
+  "found": ""
+ },
+ {
+  "id": "owner-zero",
+  "says": "owner() is the zero address: no owner is set",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000"
+ },
+ {
+  "id": "owner-init",
+  "says": "the initializer sets the owner",
+  "status": "ok",
+  "found": "SushiFarmToken.sol lines 572-574: function initialize(address payable newOwner) public initializer { owner = newOwner; }"
+ },
+ {
+  "id": "only-owner",
+  "says": "onlyOwner requires the caller to be the stored owner",
+  "status": "ok",
+  "found": "SushiFarmToken.sol lines 561-564: modifier onlyOwner { require(msg.sender == owner, \"Permission denied\"); _; }"
+ },
+ {
+  "id": "total-supply",
+  "says": "total supply is zero at the block",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "name-empty",
+  "says": "name() is empty: the token was never initialized",
+  "status": "ok",
+  "found": ""
+ },
+ {
+  "id": "admin-known",
+  "says": "the admin the initializer would set is not an admin at the block",
+  "status": "ok",
+  "found": "False"
+ },
+ {
+  "id": "admins-decl",
+  "says": "admins is a stored mapping of trusted signers",
+  "status": "ok",
+  "found": "SushiFarmToken.sol lines 589-589: mapping(address => bool) public admins;"
+ },
+ {
+  "id": "set-admin",
+  "says": "setAdminPermission replaces an admin key and is restricted to the owner",
+  "status": "ok",
+  "found": "SushiFarmToken.sol lines 606-608: function setAdminPermission(address _admin, bool _status) public onlyOwner { admins[_admin] = _status; }"
+ },
+ {
+  "id": "set-admin-arr",
+  "says": "the batch overload also replaces admin keys and is restricted to the owner",
+  "status": "ok",
+  "found": "SushiFarmToken.sol lines 610-614: function setAdminPermission(address[] memory _admins, bool _status) public onlyOwner { for (uint i = 0; i < _admins.leng"
+ },
+ {
+  "id": "buy-decl",
+  "says": "buy is the public purchase function",
+  "status": "ok",
+  "found": "SushiFarmToken.sol lines 953-953: function buy(uint price, uint amount, uint deadline, uint8 v, bytes32 r, bytes32 s) public {"
+ },
+ {
+  "id": "buy-ecdsa",
+  "says": "buy recovers the quote signer with ecrecover",
+  "status": "ok",
+  "found": "SushiFarmToken.sol lines 959-959: address src = ecrecover(keccak256(abi.encodePacked(\"\\x19Ethereum Signed Message:\\n32\", hash)), v, r, s);"
+ },
+ {
+  "id": "admin-gate",
+  "says": "buy accepts the signature only when the recovered address is in admins",
+  "status": "ok",
+  "found": "SushiFarmToken.sol lines 960-960: require(admins[src] == true, \"Access denied\");"
+ },
+ {
+  "id": "buy-reverts",
+  "says": "a buy with an unknown signature reverts Access denied at the block",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted: Access denied', 'data': '0x08c379a000000000000000000000000000000000000000000000000000000000000000200000000)"
+ },
+ {
+  "id": "no-1271",
+  "says": "the runtime code holds no ERC-1271 isValidSignature selector",
+  "status": "ok",
+  "found": "absent in 12,827 bytes"
+ },
+ {
+  "id": "no-1271-legacy",
+  "says": "the runtime code holds no legacy ERC-1271 selector",
+  "status": "ok",
+  "found": "absent in 12,827 bytes"
+ },
+ {
+  "id": "eth-zero",
+  "says": "the address holds no ETH at the block",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "sushi-zero",
+  "says": "the address holds no SUSHI at the block",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "usdt-zero",
+  "says": "the address holds no USDT at the block",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "spec",
+  "says": "the pinned EIP text returns empty output for an account with real code, except an EIP-7702 delegation",
+  "status": "skip",
+  "found": "a written record, not re-run"
+ }
+]
