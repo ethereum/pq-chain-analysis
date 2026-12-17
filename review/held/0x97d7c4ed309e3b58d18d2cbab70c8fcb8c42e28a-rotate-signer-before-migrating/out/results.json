@@ -1,0 +1,188 @@
+[
+ {
+  "id": "ens-src",
+  "says": "the contract describes itself as an ENS resolver that directs queries to a CCIP read gateway",
+  "status": "ok",
+  "found": "contracts/OffChainResolver.sol lines 17-17: * Implements an ENS resolver that directs all queries to a CCIP read gateway."
+ },
+ {
+  "id": "lookup-src",
+  "says": "resolve reverts with OffchainLookup, sending clients to the stored url and naming resolveWithProof as the callback",
+  "status": "ok",
+  "found": "contracts/OffChainResolver.sol lines 81-92: function resolve(bytes calldata name, bytes calldata data) external override view returns(bytes memory) { bytes memory c"
+ },
+ {
+  "id": "callback-src",
+  "says": "resolveWithProof obtains the signer and result from SignatureVerifier.verify",
+  "status": "ok",
+  "found": "contracts/OffChainResolver.sol lines 98-98: (address signer, bytes memory result) = SignatureVerifier.verify(extraData, response);"
+ },
+ {
+  "id": "require-signer",
+  "says": "resolveWithProof requires the recovered signer to be in the stored signers mapping",
+  "status": "ok",
+  "found": "contracts/OffChainResolver.sol lines 99-101: require( signers[signer], \"SignatureVerifier: Invalid sigature\");"
+ },
+ {
+  "id": "recover-src",
+  "says": "the gateway response signature is recovered with OpenZeppelin ECDSA over a hash bound to this address, expiry, request and result",
+  "status": "ok",
+  "found": "contracts/SignatureVerifier.sol lines 27-27: address signer = ECDSA.recover(makeSignatureHash(address(this), expires, request, result), sig);"
+ },
+ {
+  "id": "ecrecover-src",
+  "says": "recovery uses the ecrecover precompile and a zero result is treated as an invalid signature",
+  "status": "ok",
+  "found": "@openzeppelin/contracts/utils/cryptography/ECDSA.sol lines 142-145: address signer = ecrecover(hash, v, r, s); if (signer == address(0)) { return (address(0), RecoverError.InvalidSignature"
+ },
+ {
+  "id": "zero-revert",
+  "says": "an invalid or zero recovery reverts, so resolveWithProof returns nothing for it",
+  "status": "ok",
+  "found": "@openzeppelin/contracts/utils/cryptography/ECDSA.sol lines 167-167: revert ECDSAInvalidSignature();"
+ },
+ {
+  "id": "setsigners-src",
+  "says": "setSigners adds signer addresses and only the owner can call it",
+  "status": "ok",
+  "found": "contracts/OffChainResolver.sol lines 128-133: function setSigners(address[] calldata _signers) external onlyOwner { for(uint i = 0; i < _signers.length; i++) { signer"
+ },
+ {
+  "id": "removesigner-src",
+  "says": "removeSigner unmarks a signer and only the owner can call it",
+  "status": "ok",
+  "found": "contracts/OffChainResolver.sol lines 140-143: function removeSigner(address _signer) external onlyOwner { signers[_signer] = false; emit RemovedSigner(_signer); }"
+ },
+ {
+  "id": "onlyowner-src",
+  "says": "onlyOwner compares the caller with owner() and reverts for any other account",
+  "status": "ok",
+  "found": "@openzeppelin/contracts/access/Ownable.sol lines 63-66: function _checkOwner() internal view virtual { if (owner() != _msgSender()) { revert OwnableUnauthorizedAccount(_msgSend"
+ },
+ {
+  "id": "env-src",
+  "says": "the source defines ENV 1 as development",
+  "status": "ok",
+  "found": "contracts/OffChainResolver.sol lines 31-32: * The environment of the resolver. 0 for production - 1 for development. Others might be identified in the future. */"
+ },
+ {
+  "id": "owner",
+  "says": "the owner that can call setSigners and removeSigner",
+  "status": "ok",
+  "found": "0xdcc34c0da55cef7aed38bb749ad97dac12a9936c"
+ },
+ {
+  "id": "owner-threshold",
+  "says": "the owner is a Safe that needs 3 of its owners' signatures",
+  "status": "ok",
+  "found": "3"
+ },
+ {
+  "id": "owner-owners",
+  "says": "the owner Safe has five owner keys",
+  "status": "ok",
+  "found": "('0xa13efdd0d500cb9da8140842cf624f1d5e273e10', '0xb9e7de28c2e6c8f3c29fc0e061485a34c5864614', '0x5a655820821bf7af7b23566b34ce0ccbd9c9a37f', '0x74c19105f358bab85f8e9fda9202a1326a714d89', '0xfe972d3976f7"
+ },
+ {
+  "id": "owner-nonce",
+  "says": "the owner Safe has executed 14 transactions",
+  "status": "ok",
+  "found": "14"
+ },
+ {
+  "id": "owner-version",
+  "says": "the owner is a Safe version 1.3.0",
+  "status": "ok",
+  "found": "1.3.0"
+ },
+ {
+  "id": "set-by-owner",
+  "says": "setSigners simulated from the owner passes, so the owner can add a signer",
+  "status": "ok",
+  "found": "0x"
+ },
+ {
+  "id": "set-by-other",
+  "says": "the same setSigners call reverts OwnableUnauthorizedAccount for a non-owner",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted', 'data': '0x118cdaa70000000000000000000000000000000000000000000000000000000000000001'})"
+ },
+ {
+  "id": "signer-listed",
+  "says": "0xd0e06f86f772262f957f5c89bdaff419461d2115 is in the stored signer set at the block",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "signer-eoa",
+  "says": "that signer account holds no code at the block",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "signer-nonce",
+  "says": "the signer account has sent no transaction; it signs answers off chain",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "signer-added",
+  "says": "NewSigners at block 19,061,951 added 0xd0e06f86f772262f957f5c89bdaff419461d2115",
+  "status": "ok",
+  "found": "1 logs in blocks 19,061,951 to 19,061,951, the last in block 19,061,951"
+ },
+ {
+  "id": "deploy-signers",
+  "says": "NewSigners at deployment, block 19,061,708, names 0x2748bdb378aae458f322d17e0a0851c921d466e3",
+  "status": "ok",
+  "found": "1 logs in blocks 19,061,708 to 19,061,708, the last in block 19,061,708"
+ },
+ {
+  "id": "signer-removed",
+  "says": "RemovedSigner at block 19,061,952 removes 0x2748bdb378aae458f322d17e0a0851c921d466e3",
+  "status": "ok",
+  "found": "1 logs in blocks 19,061,952 to 19,061,952, the last in block 19,061,952"
+ },
+ {
+  "id": "owner-transfer",
+  "says": "OwnershipTransferred at block 19,325,970 moves the owner to the Safe 0xdcc34c0da55cef7aed38bb749ad97dac12a9936c",
+  "status": "ok",
+  "found": "1 logs in blocks 19,325,970 to 19,325,970, the last in block 19,325,970"
+ },
+ {
+  "id": "no-1271",
+  "says": "the runtime code has no ERC-1271 isValidSignature selector",
+  "status": "ok",
+  "found": "absent in 4,387 bytes"
+ },
+ {
+  "id": "no-1271-legacy",
+  "says": "the runtime code has no legacy ERC-1271 selector",
+  "status": "ok",
+  "found": "absent in 4,387 bytes"
+ },
+ {
+  "id": "env",
+  "says": "the resolver is set to the development environment",
+  "status": "ok",
+  "found": "1"
+ },
+ {
+  "id": "eth-balance",
+  "says": "the resolver holds no ETH at the block",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "code-here",
+  "says": "this address runs the deployed contract code itself, not a proxy",
+  "status": "ok",
+  "found": "contract, 4,387 bytes"
+ },
+ {
+  "id": "impl-slot",
+  "says": "the EIP-1967 implementation slot is empty, so this is not a proxy",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ }
+]
