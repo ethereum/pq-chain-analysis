@@ -1,10 +1,10 @@
 ---
 id: memepegtoken-ca2377ce-signed-shortcut-lost
 format: 2
-title: 'Unstarted MemepegToken: permit refuses its holder, who has code'
+title: 'Unstarted MemepegToken: permit stops for holders whose accounts take real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Dormant but armed token whose one holder already carries code; the signed path stops there, approve
+justification: Dormant but armed token; the signed path stops only when a holder's account takes real code; approve
   still works.
 category: migration-notice
 pattern: PQ-19
@@ -230,12 +230,21 @@ checks:
 - id: owner-code
   code: '0xb82799849ac4a9ce4effa6213642275ea20e7d4b'
   is: delegation
-  says: 'the sole holder already carries code: an EIP-7702 delegation, so the fork''s ecrecover change reaches it
-    as it stands'
+  says: 'the sole holder already carries an EIP-7702 delegation indicator, the one code class beside empty code
+    that the change still lets recover'
   for:
   - action
   - evidence-2
   - justification
+  - what
+- id: spec-7702
+  ref: https://github.com/ethereum/EIPs/blob/8194528a2ee9a4893a398a5871c470ab0ac3b09a/EIPS/eip-8151.md
+  says: 'the pinned specification: ecrecover returns the address only when the recovered account''s code is empty
+    or a 7702 delegation'
+  for:
+  - evidence-2
+  - justification
+  - notes
   - what
 - id: owner-live
   nonce: '0xb82799849ac4a9ce4effa6213642275ea20e7d4b'
@@ -283,23 +292,29 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Card is clear, complete and factually correct."
   claims: "501cbb59a2dc9845c88af272cd682e326de9f1a38950df26bc11809a32d75d0c"
+- who: "skylenet:T-01a28149-c19a-7001-ab02-779e2b01a8bf, DeepSeek"
+  date: 2026-12-17
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All claims are backed: permit uses ecrecover with no ERC-1271, approve is direct, pool is unset but hook wired, and the sole holder's 7702 delegation still recovers."
+  claims: "21f7d3b9b25c077dd335255b6533ab46808b85a50d735f650fa5bc96a1599f0c"
 related: [memepegtoken-81609b40-signed-shortcut-lost]
 ---
 
 ## What happens
 
-The unstarted token's whole 10,000 supply sits with one holder. permit recovers a signer with ecrecover and never asks ERC-1271. The hook allowed to start the token is already wired; one call from it starts the pool. The holder already carries code (an EIP-7702 delegation) and keeps approve.
+The unstarted token's whole 10,000 supply sits with one holder. permit recovers by ecrecover and never asks ERC-1271. The hook that may start the token is already wired; one call starts the pool. The holder's EIP-7702 delegation still recovers; permit stops once the account takes real code.
 
 ## Evidence
 
 - [permit](https://etherscan.io/address/0xca2377ce3d218fee1bfbf4cc1ac0c01013b46089#code) recovers a signer with ecrecover and forwards all gas; the code holds no ERC-1271 selector.
-- [start](https://etherscan.io/address/0xca2377ce3d218fee1bfbf4cc1ac0c01013b46089#code) is gated on the already-wired hook; its sole holder already carries an EIP-7702 delegation.
+- [start](https://etherscan.io/address/0xca2377ce3d218fee1bfbf4cc1ac0c01013b46089#code) is gated on the already-wired hook; its sole holder already carries an EIP-7702 delegation, which still recovers.
 
 ## Reviewer notes
 
 ### Mechanism
 
-MemepegToken (solady ERC20 with permit) recovers permit's signer with ecrecover, forwarding all gas to the precompile, and compares the recovery only with the holder named in the call; approve sets the allowance by direct call, and the code holds no ERC-1271 selector. The constructor minted the whole 10,000-token supply to the owner 0xb8279984, which still holds all of it with permit nonce 0. The token never started: pool() reads the zero address. It is armed: start() (MemepegToken.sol 122-125) sets the pool and the start time and only the wired hook may call it - hook() reads 0xcD8e83b4 - and setHook is owner-only (lines 141-143). The owner is a live key (26 transactions by the block) whose account already carries code, an EIP-7702 delegation, so the fork's ecrecover change reaches this holder as it stands; approve keeps working. The same code (the same 8,760 bytes apart from the compiler's metadata hash) runs live at 0x81609b4064a2f00a4fa315c24531b728c2502886, where the pool is the Uniswap V4 PoolManager, ownership is renounced, and 3,011.35 of 10,000 tokens are held on other accounts - that address gets its own row.
+MemepegToken (solady ERC20 with permit) recovers permit's signer with ecrecover, forwarding all gas to the precompile, and compares the recovery only with the holder named in the call; approve sets the allowance by direct call, and the code holds no ERC-1271 selector. The constructor minted the whole 10,000-token supply to the owner 0xb8279984, which still holds all of it with permit nonce 0. The token never started: pool() reads the zero address. It is armed: start() (MemepegToken.sol 122-125) sets the pool and the start time and only the wired hook may call it - hook() reads 0xcD8e83b4 - and setHook is owner-only (lines 141-143). The owner is a live key (26 transactions by the block) whose account already carries an EIP-7702 delegation, which still recovers under the change; permit stops for this holder only once the account takes real code, and approve keeps working. The same code (the same 8,760 bytes apart from the compiler's metadata hash) runs live at 0x81609b4064a2f00a4fa315c24531b728c2502886, where the pool is the Uniswap V4 PoolManager, ownership is renounced, and 3,011.35 of 10,000 tokens are held on other accounts - that address gets its own row.
 
 ### Checks
 
@@ -315,3 +330,5 @@ MemepegToken (solady ERC20 with permit) recovers permit's signer with ecrecover,
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-16: reviewed again and rewritten from checks that were re-run.
+- 2026-12-17: a second reading found the holder's EIP-7702 delegation still recovers under the change, so permit
+  does not refuse it today; the holder-specific claims corrected and the specification check added.
