@@ -239,3 +239,11 @@ at	key	who	step	outcome	detail
 2026-12-17T22:03:36Z	signed-shortcut-lost|0x881df2467f58caad856e3b4f5ca0d69fe3ceb539	r-881df246-2	refuter	agree	
 2026-12-17T22:05:05Z	signed-shortcut-lost|0x881df2467f58caad856e3b4f5ca0d69fe3ceb539	reader-154	reader	removed	Not used on its own; runtime exposes only getInitHash() and no live copy at the block.
 2026-12-17T22:05:07Z	signed-shortcut-lost|0x881df2467f58caad856e3b4f5ca0d69fe3ceb539	reader-154	file	removed	findings/calhash-881df246-signed-shortcut-lost.md
+2026-12-17T22:05:19Z	signed-shortcut-lost|0x92562eef13dcb4225ee4315e63eafbe16130c7a6	reader-154	take		
+2026-12-17T22:05:19Z	signed-shortcut-lost|0x92a9c9efabb7d36ca10743db0fb89cc18c329b87	reader-154	take		
+2026-12-17T22:11:44Z	signed-shortcut-lost|0x92562eef13dcb4225ee4315e63eafbe16130c7a6	a-92562eef	author	not-affected	not-affected
+2026-12-17T22:16:21Z	signed-shortcut-lost|0x92a9c9efabb7d36ca10743db0fb89cc18c329b87	a-92a9c9ef	author	finding	confirmed INFORMATIONAL PQ-19 as lybragovernance-92a9c9ef-signed-shortcut-lost
+2026-12-17T22:21:03Z	signed-shortcut-lost|0x92562eef13dcb4225ee4315e63eafbe16130c7a6	r-92562eef	refuter	agree	
+2026-12-17T22:23:25Z	signed-shortcut-lost|0x92a9c9efabb7d36ca10743db0fb89cc18c329b87	r-92a9c9ef	refuter	agree	
+2026-12-17T22:23:39Z	signed-shortcut-lost|0x92a9c9efabb7d36ca10743db0fb89cc18c329b87	reader-154	reader	re-rated	Lybra Governance BySig votes recover with ECDSA; direct castVote remains; re-rated PQ-19 INFORMATIONAL with a new card.
+2026-12-17T22:25:56Z	signed-shortcut-lost|0x92a9c9efabb7d36ca10743db0fb89cc18c329b87	reader-154	file	re-rated	findings/lybragovernance-92a9c9ef-signed-shortcut-lost.md
