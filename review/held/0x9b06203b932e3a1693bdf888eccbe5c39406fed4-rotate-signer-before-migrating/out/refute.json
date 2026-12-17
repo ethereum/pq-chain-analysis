@@ -1,0 +1,66 @@
+{
+ "parts": [
+  {
+   "part": "disproof",
+   "holds": true,
+   "why": "Re-read at block 26,438,999, every sentence of the disproof holds. The verified source (lastchance/bundler/dgpt.sol, the single source file for the 9,148-byte runtime code, whose keccak hash 0x1bb7f8f84560708e818c6b6c878a8e10da747d7b4c687d6f1bfdabf65fda58f3 matches the dossier) has one signature check: line 519 ecrecover(digest, v, r, s) and line 520 require(sender == owner(), \"Invalid signature\"). owner() returns the zero address and storage slot 5 is zero; the runtime disassembly confirms owner() reads SLOAD(5) (handler at 0x5c6-0x5e2) and the ecrecover handler (STATICCALL to precompile 1 at 0x120c) loads SLOAD(5) right after it and compares (0x122b-0x1251). onlyOwner requires owner() == _msgSender() (lines 33-36); transferOwnership and renounceOwnership are onlyOwner (lines 42-49); _transferOwnership is the only writer of _owner (line 53); calls from 0x...01 to transferOwnership, renounceOwnership and activateTrading revert \"Invalid owner\". The runtime has no DELEGATECALL, CALLCODE or SELFDESTRUCT; its EIP-1967 implementation slot is zero; its 48 selectors match the source's public functions exactly; and initialize(address,address) (declared only in the IUniswapV2Pair interface) is absent, so no other path can write slot 5. With owner zero, an all-zero invalid signature returns 0x success (ecrecover yields zero), while a valid signature from key 1 over the contract's EIP-712 digest recovers 0x7e5f4552091a69125d5dfcb7b8c2659029395bdf and reverts \"Invalid signature\"; the function's only writes are canTrade = true and processTaxes = true (lines 522-523; slot 13 low bytes are 0x0101), both getters already true at the block. activateTrading is onlyOwner and reverts for any caller. EIP-8151 removes no passing path: the only path it could add (a valid signature whose recovered account has real code returns empty, so Solidity's ecrecover yields zero and equals owner()) rewrites the same two already-true flags and is already reachable by anyone with an invalid signature, so nothing changes. The address holds 0 ETH.",
+   "checks": ["code-bytes", "owner-zero", "owner-slot", "only-owner", "owner-setters", "owner-writer", "transfer-reverts", "renounce-reverts", "sig-check", "permit-effect", "direct-path", "activate-reverts", "trading-true", "taxes-true", "zero-sig", "valid-sig-reverts", "not-proxy", "no-1271", "no-initialize", "eth-zero"]
+  }
+ ],
+ "attempts": {
+  "recoveries-seen": {
+   "result": "does-not-apply",
+   "note": "The dossier's scan and use blocks are empty ({}) and it lists no replays; its notes say the row was added in review with no leads from the study's tables, so no trace or replay in it shows a recovery by this address. The code agrees: any recovery hits require(sender == owner()) with owner() zero, where an invalid signature recovers zero and passes while a valid one recovers non-zero and reverts, and the only writes are canTrade and processTaxes already true.",
+   "checks": ["owner-zero", "sig-check", "trading-true", "taxes-true"]
+  },
+  "unnamed-call": {
+   "result": "does-not-apply",
+   "note": "The dossier has no scan.codes. The verified source has one recovery, the direct ecrecover call at line 519; the runtime disassembly has no DELEGATECALL or CALLCODE and only three STATICCALLs: to DGPT's own balanceOf (selector 70a08231 at 0xbf0), to the ecrecover precompile at address 1 (0x11f6/0x120c), and to swapRouter.WETH() (selector ad5c4648 at 0x1f2c). All 48 runtime selectors match the verified source's public functions, so there is no call of the recovery's shape to an unnamed target.",
+   "checks": ["sig-check", "code-bytes"]
+  },
+  "other-contract": {
+   "result": "does-not-apply",
+   "note": "The dossier's dependents list is empty, and the source makes no call that checks a signature on this contract's behalf: the only signature check is its own ecrecover at lines 519-520 compared locally with owner(). Its external calls are the Uniswap V2 router/pair, IERC20 balanceOf/transfer and ETH sends to devWallet/marketingWallet. No other contract depends on this signature check, and owner() is zero in any case.",
+   "checks": ["sig-check", "owner-zero"]
+  },
+  "proxies": {
+   "result": "tried-holds",
+   "note": "The dossier's scan is empty, so scan.implementation_of is empty and no proxy in the study's table points at this address; the row was added in review with no study leads, and the dossier's copies and dependents are empty. The address itself is not a proxy: its EIP-1967 implementation slot is zero and its runtime has no DELEGATECALL opcode; it is the DGPT token contract in use at its own address.",
+   "checks": ["not-proxy", "code-bytes"]
+  },
+  "disproof-read": {
+   "result": "tried-holds",
+   "note": "Every deciding read re-ran at block 26,438,999 and says what the author says: 9,148 bytes of contract code (hash matches the dossier), EIP-1967 slot zero, owner() zero and slot 5 zero, onlyOwner at lines 33-36, transferOwnership/renounceOwnership onlyOwner at lines 42-49 with _transferOwnership the only writer at line 53, calls from 0x...01 to transferOwnership, renounceOwnership and activateTrading reverting 'Invalid owner', the signature check at lines 519-520 comparing ecrecover with owner(), the signed function's only writes canTrade=true and processTaxes=true at lines 522-523, both getters true, the zero-signature call returning 0x success, a valid signature from key 1 reverting 'Invalid signature', the ERC-1271 selector absent and initialize(address,address) absent.",
+   "checks": ["code-bytes", "owner-zero", "owner-slot", "only-owner", "owner-setters", "owner-writer", "transfer-reverts", "renounce-reverts", "sig-check", "permit-effect", "direct-path", "activate-reverts", "trading-true", "taxes-true", "zero-sig", "valid-sig-reverts", "not-proxy", "no-1271", "no-initialize", "eth-zero"]
+  },
+  "reopened": {
+   "result": "tried-holds",
+   "note": "Slot 5 is zero and cannot be written again: the only writer in source is _owner = newOwner inside _transferOwnership (line 53), reachable only from the constructor (already run) and transferOwnership/renounceOwnership, both onlyOwner and reverting 'Invalid owner' for any caller that is not owner() == 0; no transaction can come from the zero address. The runtime has no DELEGATECALL/CALLCODE/SELFDESTRUCT, the EIP-1967 slot is zero, the initialize selector is absent (the declaration is only in the IUniswapV2Pair interface), and the devWallet-gated setters never write slot 5. EIP-8151 can only add a passing call for a valid signature whose recovered account has code (ecrecover returns empty, so Solidity yields zero), but that rewrites canTrade and processTaxes, both already true and already settable by anyone with an invalid signature; it does not reopen a key holder's path or change state.",
+   "checks": ["owner-slot", "only-owner", "owner-writer", "transfer-reverts", "renounce-reverts", "no-initialize", "not-proxy", "zero-sig", "trading-true", "taxes-true"]
+  }
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {"id": "code-bytes", "code": "0x9b06203b932e3a1693bdf888eccbe5c39406fed4", "is": "contract", "bytes": 9148, "says": "this address runs 9,148 bytes of contract code, not a delegation"},
+  {"id": "owner-zero", "call": "0x9b06203b932e3a1693bdf888eccbe5c39406fed4", "fn": "owner()(address)", "is": "0x0000000000000000000000000000000000000000", "says": "owner() is the zero address at the block"},
+  {"id": "owner-slot", "storage": "0x9b06203b932e3a1693bdf888eccbe5c39406fed4", "slot": "0x5", "is": "0x0000000000000000000000000000000000000000000000000000000000000000", "says": "the _owner slot 5 is zero at the block"},
+  {"id": "only-owner", "source": "0x9b06203b932e3a1693bdf888eccbe5c39406fed4", "file": "lastchance/bundler/dgpt.sol", "lines": [33, 36], "has": "require(owner() == _msgSender(), \"Invalid owner\");", "says": "onlyOwner requires the caller to equal owner()"},
+  {"id": "owner-setters", "source": "0x9b06203b932e3a1693bdf888eccbe5c39406fed4", "file": "lastchance/bundler/dgpt.sol", "lines": [42, 49], "has": "function transferOwnership(address newOwner) public virtual onlyOwner { require(newOwner != address(0), \"New owner is ZERO\"); _transferOwnership(newOwner); } function renounceOwnership() public virtual onlyOwner { _transferOwnership(address(0)); }", "says": "transferOwnership and renounceOwnership are onlyOwner"},
+  {"id": "owner-writer", "source": "0x9b06203b932e3a1693bdf888eccbe5c39406fed4", "file": "lastchance/bundler/dgpt.sol", "lines": [51, 55], "has": "_owner = newOwner;", "says": "the _owner assignment sits in _transferOwnership"},
+  {"id": "transfer-reverts", "call": "0x9b06203b932e3a1693bdf888eccbe5c39406fed4", "fn": "transferOwnership(address)", "args": ["0x0000000000000000000000000000000000000001"], "from": "0x0000000000000000000000000000000000000001", "reverts_with": "Invalid owner", "says": "a caller other than the owner cannot set a new owner"},
+  {"id": "renounce-reverts", "call": "0x9b06203b932e3a1693bdf888eccbe5c39406fed4", "fn": "renounceOwnership()", "from": "0x0000000000000000000000000000000000000001", "reverts_with": "Invalid owner", "says": "a caller other than the owner cannot renounce ownership either"},
+  {"id": "sig-check", "source": "0x9b06203b932e3a1693bdf888eccbe5c39406fed4", "file": "lastchance/bundler/dgpt.sol", "lines": [519, 520], "has": "address sender = ecrecover(digest, v, r, s); require(sender == owner(), \"Invalid signature\");", "says": "the only signature check compares the recovered address with owner()"},
+  {"id": "permit-effect", "source": "0x9b06203b932e3a1693bdf888eccbe5c39406fed4", "file": "lastchance/bundler/dgpt.sol", "lines": [522, 523], "has": "canTrade = true; processTaxes = true;", "says": "the signed function only sets canTrade and processTaxes"},
+  {"id": "direct-path", "source": "0x9b06203b932e3a1693bdf888eccbe5c39406fed4", "file": "lastchance/bundler/dgpt.sol", "lines": [495, 498], "has": "function activateTrading() external onlyOwner { canTrade = true; processTaxes = true; }", "says": "activateTrading is the owner-only direct path to the same two flags"},
+  {"id": "activate-reverts", "call": "0x9b06203b932e3a1693bdf888eccbe5c39406fed4", "fn": "activateTrading()", "from": "0x0000000000000000000000000000000000000001", "reverts_with": "Invalid owner", "says": "the direct path cannot be called by anyone other than the zero owner"},
+  {"id": "trading-true", "call": "0x9b06203b932e3a1693bdf888eccbe5c39406fed4", "fn": "canTrade()(bool)", "is": true, "says": "canTrade is already true at the block"},
+  {"id": "taxes-true", "call": "0x9b06203b932e3a1693bdf888eccbe5c39406fed4", "fn": "processTaxes()(bool)", "is": true, "says": "processTaxes is already true at the block"},
+  {"id": "zero-sig", "call": "0x9b06203b932e3a1693bdf888eccbe5c39406fed4", "data": "0xd4394cf8000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000", "from": "0x0000000000000000000000000000000000000001", "is": "0x", "says": "an all-zero signature recovering zero passes the check and the call succeeds"},
+  {"id": "valid-sig-reverts", "call": "0x9b06203b932e3a1693bdf888eccbe5c39406fed4", "data": "0xd4394cf8000000000000000000000000000000000000000000000000000000000000001cd5476f08309edba458c0c801eae7828af0f5c3a1f0f82ae2349db62103946151038e47e90a6d5108b33ab0bd030e50cdadc24ee2fadb29b38d4a041b38e9bdc3", "from": "0x0000000000000000000000000000000000000001", "reverts_with": "Invalid signature", "says": "a valid signature recovers a non-zero address and reverts at the comparison"},
+  {"id": "not-proxy", "storage": "0x9b06203b932e3a1693bdf888eccbe5c39406fed4", "slot": "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc", "is": "0x0000000000000000000000000000000000000000000000000000000000000000", "says": "the EIP-1967 implementation slot is empty; this address is not a proxy"},
+  {"id": "no-1271", "selector": "0x9b06203b932e3a1693bdf888eccbe5c39406fed4", "fn": "isValidSignature(bytes32,bytes)(bytes4)", "absent": true, "says": "the ERC-1271 selector is absent from the runtime code"},
+  {"id": "no-initialize", "selector": "0x9b06203b932e3a1693bdf888eccbe5c39406fed4", "fn": "initialize(address,address)", "absent": true, "says": "no initialize function is implemented in the runtime code"},
+  {"id": "eth-zero", "call": "0xca11bde05977b3631167028862be2a173976ca11", "fn": "getEthBalance(address)(uint256)", "args": ["0x9b06203b932e3a1693bdf888eccbe5c39406fed4"], "is": 0, "says": "this address holds no ETH at the block"}
+ ]
+}

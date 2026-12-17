@@ -1,0 +1,206 @@
+{
+ "cold_read": {
+  "what_is_wrong": "No card; the author proposes removal as not affected. The disproof says the only signature check compares ecrecover with owner(), which is the zero address and can never be set again.",
+  "how_bad": "Not bad if the disproof holds: no key holder can pass the signature check, so EIP-8151 removes no passing path.",
+  "whose_money": "None: the contract holds 0 ETH and no priced tokens at the block, and the signed function only sets two flags.",
+  "what_can_the_team_do": "Nothing is needed if not affected; ownership is at the zero address, so no team can rotate a signer or set an owner."
+ },
+ "parts": [
+  {
+   "part": "disproof",
+   "holds": true,
+   "why": "Every sentence holds at block 26,438,999. dgpt.sol has a single ecrecover (line 519) and requires the recovered address to equal owner() (line 520); owner() returns the zero address and slot 5 (_owner, after ERC20's slots 0-4) is zero. _owner is written only by _transferOwnership (line 53), reached only from transferOwnership and renounceOwnership (lines 42-49), both onlyOwner (lines 33-36) requiring msg.sender == owner() == 0; no transaction has msg.sender zero, so ownership cannot be set again. A valid signature of the digest recovers the non-zero address 0x7E5F4552091A69125d5DfCb7b8C2659029395Bdf and reverts 'Invalid signature' today; an all-zero signature succeeds and the function only sets canTrade and processTaxes, both already true at the block. activateTrading is onlyOwner and reverts from another caller. No ERC-1271 selector, no proxy and no other recovery exists.",
+   "checks": ["owner", "owner-slot", "only-owner", "transfer-owner", "renounce-owner", "owner-writer", "sig-check", "permit-effect", "direct-path", "can-trade", "process-taxes", "transfer-reverts", "renounce-reverts", "activate-reverts", "zero-sig", "ecrecover-valid", "valid-sig-reverts", "code", "not-proxy", "no-1271"]
+  }
+ ],
+ "attempts": {
+  "recoveries-seen": {
+   "result": "does-not-apply",
+   "note": "dossier.json scan and use are both empty: there is no scan.window, no scan.recovered list and no replays recorded for this address, so no real recovery is on record.",
+   "checks": []
+  },
+  "unnamed-call": {
+   "result": "does-not-apply",
+   "note": "Verified source has one direct ecrecover builtin at dgpt.sol line 519; no assembly, staticcall or delegatecall appears in the source, the runtime bytecode disassembles with no DELEGATECALL or CALLCODE, and the dossier's scan has no codes entries.",
+   "checks": ["sig-check"]
+  },
+  "other-contract": {
+   "result": "does-not-apply",
+   "note": "dossier dependents is empty and copies is empty; the only ecrecover is inside dgpt.sol and its result is compared with this contract's own owner(), so no other contract checks the signature on its behalf.",
+   "checks": ["sig-check"]
+  },
+  "proxies": {
+   "result": "tried-holds",
+   "note": "dossier scan is empty, so scan.implementation_of is empty and no proxy in the study's table points at this address; dossier copies is empty and this address is not a proxy (EIP-1967 implementation slot zero, no DELEGATECALL in its runtime code).",
+   "checks": ["not-proxy", "code"]
+  },
+  "disproof-read": {
+   "result": "tried-holds",
+   "note": "Re-read at block 26,438,999: owner() returns the zero address and slot 5 is zero; canTrade and processTaxes are true; transferOwnership, renounceOwnership and activateTrading revert 'Invalid owner' from a non-owner caller; an all-zero signature succeeds and returns 0x; a valid signature of the digest (recovering 0x7E5F4552091A69125d5DfCb7b8C2659029395Bdf via the precompile) reverts 'Invalid signature' at the contract; the address is 9,148 bytes of contract code, not a proxy, with no ERC-1271 selector.",
+   "checks": ["owner", "owner-slot", "can-trade", "process-taxes", "transfer-reverts", "renounce-reverts", "activate-reverts", "zero-sig", "ecrecover-valid", "valid-sig-reverts", "code", "not-proxy", "no-1271"]
+  },
+  "reopened": {
+   "result": "tried-holds",
+   "note": "owner() is zero; _owner is written only by _transferOwnership (line 53), reached only from transferOwnership and renounceOwnership (lines 42-49), both onlyOwner (lines 33-36) requiring msg.sender == owner() == 0; no transaction can have msg.sender zero and there is no initializer, so ownership cannot be set again.",
+   "checks": ["owner", "only-owner", "transfer-owner", "renounce-owner", "owner-writer", "transfer-reverts", "renounce-reverts"]
+  }
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {
+   "id": "owner",
+   "call": "0x9b06203b932e3a1693bdf888eccbe5c39406fed4",
+   "fn": "owner()(address)",
+   "is": "0x0000000000000000000000000000000000000000",
+   "says": "owner() returns the zero address at block 26,438,999"
+  },
+  {
+   "id": "owner-slot",
+   "storage": "0x9b06203b932e3a1693bdf888eccbe5c39406fed4",
+   "slot": "0x5",
+   "is": "0x0000000000000000000000000000000000000000000000000000000000000000",
+   "says": "slot 5, which holds Ownable._owner after ERC20's five slots, is zero"
+  },
+  {
+   "id": "only-owner",
+   "source": "0x9b06203b932e3a1693bdf888eccbe5c39406fed4",
+   "file": "lastchance/bundler/dgpt.sol",
+   "lines": [33, 36],
+   "has": "require(owner() == _msgSender(), \"Invalid owner\");",
+   "says": "onlyOwner requires the caller to equal owner()"
+  },
+  {
+   "id": "transfer-owner",
+   "source": "0x9b06203b932e3a1693bdf888eccbe5c39406fed4",
+   "file": "lastchance/bundler/dgpt.sol",
+   "lines": [42, 45],
+   "has": "function transferOwnership(address newOwner) public virtual onlyOwner { require(newOwner != address(0), \"New owner is ZERO\"); _transferOwnership(newOwner); }",
+   "says": "transferOwnership is onlyOwner and calls _transferOwnership"
+  },
+  {
+   "id": "renounce-owner",
+   "source": "0x9b06203b932e3a1693bdf888eccbe5c39406fed4",
+   "file": "lastchance/bundler/dgpt.sol",
+   "lines": [47, 49],
+   "has": "function renounceOwnership() public virtual onlyOwner { _transferOwnership(address(0)); }",
+   "says": "renounceOwnership is onlyOwner and sets the owner to zero"
+  },
+  {
+   "id": "owner-writer",
+   "source": "0x9b06203b932e3a1693bdf888eccbe5c39406fed4",
+   "file": "lastchance/bundler/dgpt.sol",
+   "lines": [51, 55],
+   "has": "_owner = newOwner;",
+   "says": "_transferOwnership is the only writer of _owner"
+  },
+  {
+   "id": "sig-check",
+   "source": "0x9b06203b932e3a1693bdf888eccbe5c39406fed4",
+   "file": "lastchance/bundler/dgpt.sol",
+   "lines": [519, 520],
+   "has": "address sender = ecrecover(digest, v, r, s); require(sender == owner(), \"Invalid signature\");",
+   "says": "the only signature check compares the recovered address with owner()"
+  },
+  {
+   "id": "permit-effect",
+   "source": "0x9b06203b932e3a1693bdf888eccbe5c39406fed4",
+   "file": "lastchance/bundler/dgpt.sol",
+   "lines": [522, 523],
+   "has": "canTrade = true; processTaxes = true;",
+   "says": "the signed function only sets canTrade and processTaxes"
+  },
+  {
+   "id": "direct-path",
+   "source": "0x9b06203b932e3a1693bdf888eccbe5c39406fed4",
+   "file": "lastchance/bundler/dgpt.sol",
+   "lines": [495, 498],
+   "has": "function activateTrading() external onlyOwner { canTrade = true; processTaxes = true; }",
+   "says": "activateTrading is the owner-only direct path to the same two flags"
+  },
+  {
+   "id": "can-trade",
+   "call": "0x9b06203b932e3a1693bdf888eccbe5c39406fed4",
+   "fn": "canTrade()(bool)",
+   "is": true,
+   "says": "canTrade is already true at the block"
+  },
+  {
+   "id": "process-taxes",
+   "call": "0x9b06203b932e3a1693bdf888eccbe5c39406fed4",
+   "fn": "processTaxes()(bool)",
+   "is": true,
+   "says": "processTaxes is already true at the block"
+  },
+  {
+   "id": "transfer-reverts",
+   "call": "0x9b06203b932e3a1693bdf888eccbe5c39406fed4",
+   "fn": "transferOwnership(address)",
+   "args": ["0x0000000000000000000000000000000000000001"],
+   "from": "0x0000000000000000000000000000000000000001",
+   "reverts_with": "Invalid owner",
+   "says": "a non-owner caller cannot set a new owner"
+  },
+  {
+   "id": "renounce-reverts",
+   "call": "0x9b06203b932e3a1693bdf888eccbe5c39406fed4",
+   "fn": "renounceOwnership()",
+   "from": "0x0000000000000000000000000000000000000001",
+   "reverts_with": "Invalid owner",
+   "says": "a non-owner caller cannot renounce ownership"
+  },
+  {
+   "id": "activate-reverts",
+   "call": "0x9b06203b932e3a1693bdf888eccbe5c39406fed4",
+   "fn": "activateTrading()",
+   "from": "0x0000000000000000000000000000000000000001",
+   "reverts_with": "Invalid owner",
+   "says": "the owner-only direct path cannot be called by anyone else"
+  },
+  {
+   "id": "zero-sig",
+   "call": "0x9b06203b932e3a1693bdf888eccbe5c39406fed4",
+   "data": "0xd4394cf800000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+   "from": "0x0000000000000000000000000000000000000001",
+   "is": "0x",
+   "says": "an all-zero signature recovering zero passes and returns nothing"
+  },
+  {
+   "id": "ecrecover-valid",
+   "call": "0x0000000000000000000000000000000000000001",
+   "data": "0x990c5f4789ed88df53f41c7343fee0770b8ada97c07256b1bb5de81f7d63b08d000000000000000000000000000000000000000000000000000000000000001cd5476f08309edba458c0c801eae7828af0f5c3a1f0f82ae2349db62103946151038e47e90a6d5108b33ab0bd030e50cdadc24ee2fadb29b38d4a041b38e9bdc3",
+   "is": "0x0000000000000000000000007e5f4552091a69125d5dfcb7b8c2659029395bdf",
+   "says": "a valid signature of the digest recovers the non-zero address 0x7E5F...Bdf"
+  },
+  {
+   "id": "valid-sig-reverts",
+   "call": "0x9b06203b932e3a1693bdf888eccbe5c39406fed4",
+   "fn": "activateTradingWithPermit(uint8,bytes32,bytes32)",
+   "args": [28, "0xd5476f08309edba458c0c801eae7828af0f5c3a1f0f82ae2349db62103946151", "0x038e47e90a6d5108b33ab0bd030e50cdadc24ee2fadb29b38d4a041b38e9bdc3"],
+   "from": "0x0000000000000000000000000000000000000001",
+   "reverts_with": "Invalid signature",
+   "says": "a valid signature from a non-zero key already reverts today"
+  },
+  {
+   "id": "code",
+   "code": "0x9b06203b932e3a1693bdf888eccbe5c39406fed4",
+   "is": "contract",
+   "bytes": 9148,
+   "says": "the address runs 9,148 bytes of contract code, not a delegation"
+  },
+  {
+   "id": "not-proxy",
+   "storage": "0x9b06203b932e3a1693bdf888eccbe5c39406fed4",
+   "slot": "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc",
+   "is": "0x0000000000000000000000000000000000000000000000000000000000000000",
+   "says": "the EIP-1967 implementation slot is empty"
+  },
+  {
+   "id": "no-1271",
+   "bytecode": "0x9b06203b932e3a1693bdf888eccbe5c39406fed4",
+   "has": "1626ba7e",
+   "absent": true,
+   "says": "the ERC-1271 selector is absent from the runtime code"
+  }
+ ]
+}
