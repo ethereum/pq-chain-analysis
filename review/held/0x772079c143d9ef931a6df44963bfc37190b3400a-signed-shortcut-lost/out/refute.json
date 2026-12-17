@@ -1,0 +1,85 @@
+{
+ "cold_read": {
+  "what_is_wrong": "Per the removal statement: nothing is wrong at this address; it is an uninitialized token implementation whose only live users are behind the proxy 0x9e8f10574acc2c62c6e5d19500ced39163da37a9, which the reader added as a row of its own.",
+  "how_bad": "If the removal stands: nothing to rate here; the PQ-19 permit notice moves to the proxy's own row.",
+  "whose_money": "Per the removal statement: no holders at this address (zero supply), so no holder's permit is at stake here; the proxy's holders are covered by the proxy row.",
+  "what_can_the_team_do": "Per the removal statement: nothing at this address; the proxy row carries the notice (migrated holders keep approve and lose permit)."
+ },
+ "parts": [
+  {
+   "part": "disproof",
+   "holds": true,
+   "why": "The deciding reads hold at the block: the token at this address has no name and zero supply, its initializers are disabled in the constructor so it can never be named or owned, its own 90-day call count is 0 (dossier use.calls_in_90_days), and the only proxy running this code is the one the reader added as its own row in this PR (review/added/reader-80.jsonl).",
+   "checks": ["impl-name", "impl-supply", "initializers-disabled"]
+  }
+ ],
+ "attempts": {
+  "recoveries-seen": {
+   "result": "does-not-apply",
+   "note": "The dossier holds no real recoveries by this address: scan.window is null, scan.recovered is [], scan.families cb11bd529a95c882458f0c1f1b7231ae has replays [], and use.latest_transactions_traced is []."
+  },
+  "unnamed-call": {
+   "result": "does-not-apply",
+   "note": "scan.codes[0] is complete with n_ec 1 (the named permit recovery, PendleERC20PermitUpg.sol lines 51-52), n_ec_swept 0, ec_like_unknown 0, target_unknown 0 and delegatecalls 0; the verified source has no isValidSignature anywhere, so there is no recovery-shaped call the scanner failed to name."
+  },
+  "other-contract": {
+   "result": "does-not-apply",
+   "note": "The dossier lists no dependents and use.calls_in_90_days shows 0 transactions calling this address; no contract checks a signature on this address's behalf."
+  },
+  "proxies": {
+   "result": "tried-holds",
+   "note": "One proxy (0x9e8f10574acc2c62c6e5d19500ced39163da37a9) does run this code with its own state, but the reader met exactly this objection by adding that proxy as a row of its own in the same PR (review/added/reader-80.jsonl, signed-shortcut-lost|0x9e8f10574acc2c62c6e5d19500ced39163da37a9), so the live copy is covered and this address stays not in use on its own.",
+   "checks": ["proxy-impl-slot"]
+  },
+  "disproof-read": {
+   "result": "tried-holds",
+   "note": "I re-ran the deciding reads myself through the gateway at block 26438999: name() is empty and totalSupply() is 0 at this address, the proxy's implementation slot names this address, and the proxy's token has minted supply - all as the author states.",
+   "checks": ["impl-name", "impl-supply", "proxy-impl-slot", "proxy-supply"]
+  },
+  "reopened": {
+   "result": "tried-holds",
+   "note": "The author calls the token uninitialized; that state cannot be reopened: the constructor runs _disableInitializers() (PendleERC20SYUpg.sol lines 12-14), so initialize() can never run and the token at this address can never get a name, an owner or a live permit path of its own; with zero supply and 0 own calls in 90 days no holder exists whose permit is at stake here.",
+   "checks": ["initializers-disabled"]
+  }
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {
+   "id": "impl-name",
+   "call": "0x772079c143d9ef931a6df44963bfc37190b3400a",
+   "fn": "name()(string)",
+   "is": "",
+   "says": "the token at this address has no name: its state was never initialized and cannot be (initializers disabled)"
+  },
+  {
+   "id": "impl-supply",
+   "call": "0x772079c143d9ef931a6df44963bfc37190b3400a",
+   "fn": "totalSupply()(uint256)",
+   "is": 0,
+   "says": "nothing is minted on the token at this address, so no holder's permit is at stake here"
+  },
+  {
+   "id": "proxy-impl-slot",
+   "storage": "0x9e8f10574acc2c62c6e5d19500ced39163da37a9",
+   "slot": "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc",
+   "is": "0x000000000000000000000000772079c143d9ef931a6df44963bfc37190b3400a",
+   "says": "the proxy's implementation slot names this address: this code serves that proxy, which is covered by its own row"
+  },
+  {
+   "id": "proxy-supply",
+   "call": "0x9e8f10574acc2c62c6e5d19500ced39163da37a9",
+   "fn": "totalSupply()(uint256)",
+   "is": 8911412962089722229,
+   "says": "the live token behind the proxy has minted supply: holders use it there, covered by the proxy's own row"
+  },
+  {
+   "id": "initializers-disabled",
+   "source": "0x772079c143d9ef931a6df44963bfc37190b3400a",
+   "file": "PendleERC20SYUpg.sol",
+   "lines": [12, 14],
+   "has": "_disableInitializers();",
+   "says": "the constructor disables initializers, so the implementation token can never be initialized and reopened"
+  }
+ ]
+}

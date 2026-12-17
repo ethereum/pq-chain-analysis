@@ -94,12 +94,30 @@ checks:
   - evidence-2
   - justification
   - what
+- id: direct-approve
+  source: '0x83ec6efb1bc4f479cb4161eb8217ac6ea7759135'
+  file: '@openzeppelin/contracts/token/ERC721/ERC721.sol'
+  lines:
+  - 135
+  - 140
+  has: _operatorApprovals[_msgSender()][operator] = approved;
+  says: an approval for all is set by the calling account itself, with no signature
+  for:
+  - action
+  - justification
 - id: erc1271
   selector: '0x83ec6efb1bc4f479cb4161eb8217ac6ea7759135'
   fn: isValidSignature(bytes,bytes)
   absent: true
   says: the deployed code holds no ERC-1271 signature check, so a holder with code is never asked for a signature
     that way
+  for:
+  - notes
+- id: erc1271-shape
+  bytecode: '0x83ec6efb1bc4f479cb4161eb8217ac6ea7759135'
+  has: 630b135d3f60e11b
+  absent: true
+  says: no compiled selector computation of the ERC-1271 selector is in the runtime code either
   for:
   - notes
 - id: code
@@ -130,6 +148,15 @@ checks:
   says: the sale flag is still on at the block even though the supply is minted out
   for:
   - notes
+- id: eth-balance
+  call: '0xca11bde05977b3631167028862be2a173976ca11'
+  fn: getEthBalance(address)(uint256)
+  args:
+  - '0x83ec6efb1bc4f479cb4161eb8217ac6ea7759135'
+  is: 0
+  says: the address holds no ETH at the block, matching the card's $0
+  for:
+  - notes
 - id: team
   source: '0x83ec6efb1bc4f479cb4161eb8217ac6ea7759135'
   file: contracts/Grail.sol
@@ -144,7 +171,35 @@ sources:
   date: 2026-11-19
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: r-83ec6efb-2, the row's refuter
+  date: 2026-12-17
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection
+- who: reader-80, the reader who settled the row
+  date: 2026-12-17
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 're-rated: Grail (verified source): the relayed meta-transaction path is a PQ-19 migration notice — a holder
+    whose account takes real code loses the gasless relay (ecrecover is compared with the user named in the call,
+    NativeMetaTransaction.sol 96-104, no ERC-1271 branch in either overload — the second refuter confirmed the canonical
+    (bytes32,bytes) overload is absent too) but keeps every transfer and approval by direct call (transferFrom,
+    ERC721.sol 152-158), so nothing locks. State at the block: all 269 tokens are minted (262 public, 7 reserved)
+    while salePublicIsActive() is still true; the mint is not closed for good because the owner''s setSupply can
+    raise the cap — stated. The card claims relay capability, not relay usage: no log read ran, so whether executeMetaTransaction
+    has ever executed is unestablished (the 13 transactions in 90 days are the tool''s own read of calls to the
+    address, function unknown). project grailers rests only on the verified source line naming grailers.com (the
+    metadata URI, Grail.sol line 47); no explorer label was known, so none was added. Refuters: both agreed with
+    no objections (the first on 13 checks including the absent ERC-1271 overloads; the second closing the same gap
+    and re-running the relay, direct-path and totalSupply reads); reader settled from the sheet.'
+- who: "reader-80"
+  date: 2026-12-17
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: verify() (NativeMetaTransaction.sol:96-104) compares only ecrecover to the named user; no 1271 selector in 23,345 bytes; direct transfer/approve (ERC721.sol:158,135) need no signature; path open."
+  claims: "02959b0a6d2d728ce9e51aa0c9bef018637eb69ebd9aa329b43c34d8adeb2081"
 related: []
 ---
 
@@ -166,12 +221,12 @@ executeMetaTransaction (NativeMetaTransaction.sol, lines 33-66) takes the user's
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999.
-- Ruled out: an ERC-1271 path for holders with code: verify() compares ecrecover's result with the named user only (lines 96-104), and the ERC-1271 selector is absent from the deployed code.
+- Ruled out: an ERC-1271 path for holders with code: verify() compares ecrecover's result with the named user only (lines 96-104), and neither ERC-1271 selector nor its compiled shift form is in the deployed code.
 - Ruled out: a proxy or a delegation running other code here: the address holds 23,345 bytes of contract code and no delegation indicator.
 - Ruled out: a failure before anyone migrates: the recovery is the plain Solidity ecrecover (lines 99-104), which forwards all its gas, so no fixed precompile gas amount exists and nothing fails until a signer's account takes real code.
-- Ruled out: a closed path: the mint is full (269 of 269) but setSupply (owner-only, Grail.sol lines 153-159) can raise the cap, and transfers and approvals never close, so the relay's paths stay open.
+- Ruled out: a closed path: the mint is full (269 of 269) but setSupply (owner-only, Grail.sol lines 154-158) can raise the cap, and transfers and approvals never close, so the relay's paths stay open.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
-- 2026-12-16: reviewed again and rewritten from checks that were re-run.
+- 2026-12-17: reviewed again and rewritten from checks that were re-run.

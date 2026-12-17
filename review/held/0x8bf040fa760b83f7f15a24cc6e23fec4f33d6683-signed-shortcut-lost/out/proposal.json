@@ -12,7 +12,12 @@
    "impl-owner",
    "impl-collection",
    "impl-init",
+   "impl-init-2",
+   "impl-upgrade",
+   "disable-src",
+   "upgrade-src",
    "permit-src",
+   "precompile-src",
    "approve-src"
   ]
  },
@@ -75,10 +80,46 @@
    "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted', 'data': '0xf92ee8a9'})"
   },
   {
+   "id": "impl-init-2",
+   "says": "initialize reverts InvalidInitialization with entirely different arguments too: the revert is the disabled-initializer guard, not the arguments",
+   "status": "ok",
+   "found": "reverted (eth_call: {'data': '0xf92ee8a9', 'code': 3, 'message': 'execution reverted'})"
+  },
+  {
+   "id": "impl-upgrade",
+   "says": "the sole UUPS entrypoint reverts UpgradesDisabled (0x0e5daa94) on the implementation itself",
+   "status": "ok",
+   "found": "reverted (eth_call: {'message': 'execution reverted', 'data': '0x0e5daa94', 'code': 3})"
+  },
+  {
+   "id": "eth-balance",
+   "says": "the implementation address holds 0 ETH",
+   "status": "ok",
+   "found": "0"
+  },
+  {
+   "id": "disable-src",
+   "says": "the constructor disables all initializers on the implementation, permanently",
+   "status": "ok",
+   "found": "src/strategies/BaseStrategy.sol lines 173-173: _disableInitializers();"
+  },
+  {
+   "id": "upgrade-src",
+   "says": "the override makes the sole upgrade entrypoint revert unconditionally",
+   "status": "ok",
+   "found": "src/strategies/ImmutableNFTStrategy.sol lines 16-16: revert UpgradesDisabled();"
+  },
+  {
    "id": "permit-src",
    "says": "the code's token has a signed approval function (permit), whose recovered address must equal the permitting owner",
    "status": "ok",
    "found": "lib/solady/src/tokens/ERC20.sol lines 389-390: function permit( address owner,"
+  },
+  {
+   "id": "precompile-src",
+   "says": "the only recovery-shaped call targets the fixed ecrecover precompile 0x01: the recovery is the token's own permit",
+   "status": "ok",
+   "found": "lib/solady/src/tokens/ERC20.sol lines 448-448: let t := staticcall(gas(), 1, 0x00, 0x80, 0x20, 0x20)"
   },
   {
    "id": "approve-src",
