@@ -1,0 +1,110 @@
+[
+ {
+  "id": "check",
+  "says": "the recovered address must equal the stored signer",
+  "status": "ok",
+  "found": "contracts/lib-upgradeable/712/EIP712WhitelistUpgradeable.sol lines 66-66: require(eip712Signer == _recoverSigner(_signature), \"EIP712: Invalid Signature\");"
+ },
+ {
+  "id": "recover",
+  "says": "the signature is recovered with ECDSA only",
+  "status": "ok",
+  "found": "contracts/lib-upgradeable/712/EIP712WhitelistUpgradeable.sol lines 88-88: return digest.recover(_signature);"
+ },
+ {
+  "id": "setter",
+  "says": "an admin replaces the stored signer",
+  "status": "ok",
+  "found": "contracts/lib-upgradeable/712/EIP712WhitelistUpgradeable.sol lines 59-60: function setSigner(address _addr) public onlyAdmin { eip712Signer = _addr;"
+ },
+ {
+  "id": "wl",
+  "says": "whitelistMint checks the signature, requires the Soul owner as caller, and mints",
+  "status": "ok",
+  "found": "contracts/sharkz-upgradeable/SharkzSoulBadge-v1.sol lines 237-243: function whitelistMint(bytes calldata _signature, address soulContract, uint256 soulTokenId) external checkWhitelist(_si"
+ },
+ {
+  "id": "mode",
+  "says": "minting through whitelistMint needs mintMode above 0",
+  "status": "ok",
+  "found": "contracts/sharkz-upgradeable/SharkzSoulBadge-v1.sol lines 188-188: require(config.mintMode > 0 || skipModeCheck, 'Minting disabled');"
+ },
+ {
+  "id": "config",
+  "says": "mintMode is 0 (minting disabled); 8 badges minted of 10,000",
+  "status": "ok",
+  "found": "0, 10000, 0, 0, 1, 8"
+ },
+ {
+  "id": "signer",
+  "says": "the stored whitelist signer at the block",
+  "status": "ok",
+  "found": "0x836909ce423fcc0020092fe7050d992fdf45c37e"
+ },
+ {
+  "id": "signer-eoa",
+  "says": "the signer account has no code at the block",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "signer-admin",
+  "says": "the signer is not an admin",
+  "status": "ok",
+  "found": "False"
+ },
+ {
+  "id": "team",
+  "says": "the verified source names Sharkz Entertainment as its creator",
+  "status": "ok",
+  "found": "contracts/sharkz-upgradeable/SharkzSoulBadge-v1.sol lines 15-15: * Creator: Sharkz Entertainment"
+ },
+ {
+  "id": "admin1",
+  "says": "0x1ddf55d5... holds the admin role at the block",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "admin2",
+  "says": "0x64f67b9c... holds the admin role at the block",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "admin1-code",
+  "says": "the first admin has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "admin2-code",
+  "says": "the second admin has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "admin1-nonce",
+  "says": "the first admin has sent 36 transactions",
+  "status": "ok",
+  "found": "36"
+ },
+ {
+  "id": "admin2-nonce",
+  "says": "the second admin has sent 33 transactions",
+  "status": "ok",
+  "found": "33"
+ },
+ {
+  "id": "signer-nonce",
+  "says": "the signer account has sent 87 transactions",
+  "status": "ok",
+  "found": "87"
+ },
+ {
+  "id": "rm-tx",
+  "says": "the transaction that removed the deployer as admin succeeded",
+  "status": "ok",
+  "found": "block 15,911,715, to 0x865b29c14096dcee8ce6f5b3a680e2be20ca04dd, succeeded"
+ }
+]

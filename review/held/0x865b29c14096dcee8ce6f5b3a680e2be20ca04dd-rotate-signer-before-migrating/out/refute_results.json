@@ -1,0 +1,128 @@
+[
+ {
+  "id": "impl",
+  "says": "the proxy runs implementation 0x9064a845\u2026",
+  "status": "ok",
+  "found": "0x0000000000000000000000009064a84548981945da4268547181a1b567bd200b"
+ },
+ {
+  "id": "no-1271",
+  "says": "the ERC-1271 selector is not in the implementation's code",
+  "status": "ok",
+  "found": "absent in 14,607 bytes"
+ },
+ {
+  "id": "setsigner-sel",
+  "says": "setSigner is in the implementation",
+  "status": "ok",
+  "found": "present in 14,607 bytes"
+ },
+ {
+  "id": "setmintconfig-sel",
+  "says": "setMintConfig's selector is in the implementation",
+  "status": "ok",
+  "found": "present in 14,607 bytes"
+ },
+ {
+  "id": "wl",
+  "says": "whitelistMint checks the signature before minting",
+  "status": "ok",
+  "found": "contracts/sharkz-upgradeable/SharkzSoulBadge-v1.sol lines 237-243: function whitelistMint(bytes calldata _signature, address soulContract, uint256 soulTokenId) external checkWhitelist(_si"
+ },
+ {
+  "id": "wl-noskip",
+  "says": "whitelistMint does not skip the mint-mode check",
+  "status": "ok",
+  "found": "contracts/sharkz-upgradeable/SharkzSoulBadge-v1.sol lines 243-243: _runMint(soulContract, soulTokenId, false);"
+ },
+ {
+  "id": "mode",
+  "says": "minting needs mintMode above 0 unless skipped",
+  "status": "ok",
+  "found": "contracts/sharkz-upgradeable/SharkzSoulBadge-v1.sol lines 188-188: require(config.mintMode > 0 || skipModeCheck, 'Minting disabled');"
+ },
+ {
+  "id": "setmintconfig",
+  "says": "an admin can set the mint mode",
+  "status": "ok",
+  "found": "contracts/sharkz-upgradeable/SharkzSoulBadge-v1.sol lines 152-152: function setMintConfig(uint8 _mode, uint16 _mintSupply, uint40 _startTime, uint40 _endTime, uint8 _maxPerSoul) external "
+ },
+ {
+  "id": "team",
+  "says": "the verified source names the team",
+  "status": "ok",
+  "found": "contracts/sharkz-upgradeable/SharkzSoulBadge-v1.sol lines 15-15: * Creator: Sharkz Entertainment"
+ },
+ {
+  "id": "check",
+  "says": "the recovered address must equal the stored signer",
+  "status": "ok",
+  "found": "contracts/lib-upgradeable/712/EIP712WhitelistUpgradeable.sol lines 66-66: require(eip712Signer == _recoverSigner(_signature), \"EIP712: Invalid Signature\");"
+ },
+ {
+  "id": "recover",
+  "says": "the signer is recovered with ECDSA",
+  "status": "ok",
+  "found": "contracts/lib-upgradeable/712/EIP712WhitelistUpgradeable.sol lines 88-88: return digest.recover(_signature);"
+ },
+ {
+  "id": "ecrecover",
+  "says": "the library recovers with the ecrecover precompile only",
+  "status": "ok",
+  "found": "@openzeppelin/contracts-upgradeable/utils/cryptography/ECDSAUpgradeable.sol lines 157-157: address signer = ecrecover(hash, v, r, s);"
+ },
+ {
+  "id": "setter",
+  "says": "an admin replaces the stored signer",
+  "status": "ok",
+  "found": "contracts/lib-upgradeable/712/EIP712WhitelistUpgradeable.sol lines 59-60: function setSigner(address _addr) public onlyAdmin { eip712Signer = _addr;"
+ },
+ {
+  "id": "signer",
+  "says": "the stored signer",
+  "status": "ok",
+  "found": "0x836909ce423fcc0020092fe7050d992fdf45c37e"
+ },
+ {
+  "id": "signer-eoa",
+  "says": "the signer has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "config",
+  "says": "minting is disabled; 8 of 10,000 minted",
+  "status": "ok",
+  "found": "0, 10000, 0, 0, 1, 8"
+ },
+ {
+  "id": "admin1",
+  "says": "first admin",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "admin2",
+  "says": "second admin",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "admin1-nonce",
+  "says": "the first admin has sent transactions",
+  "status": "ok",
+  "found": "36"
+ },
+ {
+  "id": "admin2-nonce",
+  "says": "the second admin has sent transactions",
+  "status": "ok",
+  "found": "33"
+ },
+ {
+  "id": "eth",
+  "says": "the proxy holds no ETH",
+  "status": "ok",
+  "found": "0"
+ }
+]

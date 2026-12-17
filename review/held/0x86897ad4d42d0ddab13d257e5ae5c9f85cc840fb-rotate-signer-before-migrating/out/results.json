@@ -1,0 +1,104 @@
+[
+ {
+  "id": "recover",
+  "says": "the purchase signature is recovered with ECDSA",
+  "status": "ok",
+  "found": "innmind/idoAlphaProdProxy.sol lines 2144-2144: address signer = hash.toEthSignedMessageHash().recover(signature);"
+ },
+ {
+  "id": "compare",
+  "says": "the recovered address must equal the stored validator key",
+  "status": "ok",
+  "found": "innmind/idoAlphaProdProxy.sol lines 2145-2145: return (signer == signatureValidator);"
+ },
+ {
+  "id": "ecrecover",
+  "says": "the ECDSA library recovers with the ecrecover precompile and has no ERC-1271 branch",
+  "status": "ok",
+  "found": "innmind/idoAlphaProdProxy.sol lines 786-786: address signer = ecrecover(hash, v, r, s);"
+ },
+ {
+  "id": "gate",
+  "says": "purchases require the validator's signature while the check is enabled",
+  "status": "ok",
+  "found": "innmind/idoAlphaProdProxy.sol lines 1211-1211: if (signatureCheckEnabled) {"
+ },
+ {
+  "id": "gateon",
+  "says": "the signature check is enabled at the block",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "validator",
+  "says": "the stored validator key at the block",
+  "status": "ok",
+  "found": "0x43cdccca6b24f45a8b52512b83dc1a4208f16671"
+ },
+ {
+  "id": "validatorcode",
+  "says": "the validator account has no code at the block, so its signatures count today",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "setter",
+  "says": "setSignatureValidator stores a new validator key, callable by the operator",
+  "status": "ok",
+  "found": "innmind/idoAlphaProdProxy.sol lines 1416-1420: function setSignatureValidator(address newValidator) external onlyOperator { require(newValidator != address(0), \"Zero a"
+ },
+ {
+  "id": "opmod",
+  "says": "onlyOperator admits only the stored operator address",
+  "status": "ok",
+  "found": "innmind/idoAlphaProdProxy.sol lines 1120-1120: if (_msgSender() != operatorAddress) {"
+ },
+ {
+  "id": "operator",
+  "says": "the operator that can replace the key and reopen the sale",
+  "status": "ok",
+  "found": "0xbedc6b8863ced24568967cdb08460fceefb5c4ae"
+ },
+ {
+  "id": "operatornonce",
+  "says": "the operator account has sent 25 transactions, so it is a live key",
+  "status": "ok",
+  "found": "25"
+ },
+ {
+  "id": "saleend",
+  "says": "the sale ended on 2025-07-24",
+  "status": "ok",
+  "found": "1753367400"
+ },
+ {
+  "id": "preend",
+  "says": "the pre-order window ended on 2025-07-17",
+  "status": "ok",
+  "found": "1752760800"
+ },
+ {
+  "id": "saleperiod",
+  "says": "setSalePeriod (onlyOperator) sets a new sale window",
+  "status": "ok",
+  "found": "innmind/idoAlphaProdProxy.sol lines 1343-1357: function setSalePeriod(uint64 _newSaleStartTime, uint64 _newSaleEndTime) external onlyOperator { // require( // _newSale"
+ },
+ {
+  "id": "preperiod",
+  "says": "setPreOrderPeriod (onlyOperator) sets a new pre-order window",
+  "status": "ok",
+  "found": "innmind/idoAlphaProdProxy.sol lines 1319-1332: function setPreOrderPeriod(uint64 _newStartTime, uint64 _newEndTime) external onlyOperator { // require(_newStartTime < "
+ },
+ {
+  "id": "diamb",
+  "says": "the proxy holds 355,555,555 DiambraAI sale tokens, unpriced",
+  "status": "ok",
+  "found": "355555555000000000000000000"
+ },
+ {
+  "id": "eth",
+  "says": "the proxy holds no ETH",
+  "status": "ok",
+  "found": "0"
+ }
+]

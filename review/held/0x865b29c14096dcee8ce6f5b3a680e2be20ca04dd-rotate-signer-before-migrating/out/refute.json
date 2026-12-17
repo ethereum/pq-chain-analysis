@@ -1,0 +1,60 @@
+{
+ "cold_read": {
+  "what_is_wrong": "Whitelist mints of the Sharkz soul badge need a signature recovered by ECDSA that must equal one stored signer key; if that key's account takes real code, the recovery fails and whitelist mints stop.",
+  "how_bad": "INFORMATIONAL notice: it breaks only if the signer key's holder moves its account to code; minting is off at the block anyway.",
+  "whose_money": "Nobody's: the address holds $0; what is at stake is the ability to mint badges by whitelist.",
+  "what_can_the_team_do": "Either admin calls setSigner with a new key before the current signer's account moves to real code."
+ },
+ "parts": [
+  {"part": "what-1", "holds": true, "why": "SharkzSoulBadge-v1.sol 237-244: whitelistMint runs checkWhitelist, callerIsSoulOwner, then _runMint; EIP712WhitelistUpgradeable.sol 66 and 88 compare digest.recover(sig) with eip712Signer; ECDSAUpgradeable 157 uses ecrecover only; signer is one stored address", "checks": ["wl", "check", "recover", "ecrecover", "signer"]},
+  {"part": "what-2", "holds": true, "why": "under EIP-8151 ecrecover returns nothing for a signer with real code, so the require at line 66 fails; a 7702 delegation still recovers; mintConfig().mintMode is 0 and whitelistMint passes skipModeCheck=false, so line 188 reverts with 'Minting disabled'", "checks": ["recover", "config", "mode", "wl-noskip"]},
+  {"part": "evidence-1", "holds": true, "why": "line 66 requires eip712Signer == _recoverSigner; lines 59-60 setSigner overwrites eip712Signer", "checks": ["check", "setter"]},
+  {"part": "title", "holds": true, "why": "the stored whitelist signer is the key at stake; it is an EOA (no code) at the block", "checks": ["signer", "signer-eoa"]},
+  {"part": "justification", "holds": true, "why": "two addresses hold the admin role at the block, both EOAs with sent transactions; setSigner is onlyAdmin", "checks": ["setter", "admin1", "admin2", "admin1-nonce", "admin2-nonce"]},
+  {"part": "severity", "holds": true, "why": "PQ-17 notice: nothing breaks unless the signer key holder migrates; signer is an EOA today so EIP-8151 alone changes nothing; no fixed gas in the path (OZ recover, no gas stipend)", "checks": ["signer-eoa", "ecrecover"]},
+  {"part": "pattern", "holds": true, "why": "one stored signing key replaceable by a setter: rotate-signer-before-migrating", "checks": ["setter", "signer"]},
+  {"part": "action", "holds": true, "why": "setSigner(address) is onlyAdmin and its selector is in the running implementation; the two admins are live EOAs", "checks": ["setter", "setsigner-sel", "admin1", "admin1-nonce"]},
+  {"part": "whose", "holds": true, "why": "value is $0 (ETH balance 0), so whose may stay empty", "checks": ["eth"]},
+  {"part": "facts", "holds": true, "why": "verified source line 15 names Sharkz Entertainment as creator; implementation slot points at the verified implementation", "checks": ["team", "impl"]}
+ ],
+ "attempts": {
+  "erc1271": {"result": "tried-holds", "note": "the running implementation has no isValidSignature selector; recovery is OZ ECDSA only", "checks": ["no-1271", "ecrecover"]},
+  "unused-implementation": {"result": "does-not-apply", "note": "this address is the ERC-1967 proxy itself, with state (8 badges minted, signer set); its implementation slot points at 0x9064…", "checks": ["impl", "config"]},
+  "key-state": {"result": "tried-holds", "note": "eip712Signer is set to 0x8369…, an EOA with no code and 87 sent transactions; it is the variable line 66 compares", "checks": ["signer", "signer-eoa", "check"]},
+  "setter": {"result": "tried-holds", "note": "setSigner is onlyAdmin, present in the code, and two live EOA admins hold the role", "checks": ["setter", "setsigner-sel", "admin1", "admin2", "admin1-nonce", "admin2-nonce"]},
+  "path-closed": {"result": "tried-holds", "note": "mintMode is 0 but setMintConfig (onlyAdmin, present) reopens it; 8 of 10,000 supply used, no start/end time set; the card states the dormancy", "checks": ["config", "setmintconfig", "setmintconfig-sel", "admin1"]},
+  "direct-path": {"result": "tried-holds", "note": "the card claims no direct path; publicMint and ownerMint exist but a notice stands regardless, and the whitelist path itself still depends on the signer", "checks": ["wl"]},
+  "rechecked-later": {"result": "tried-holds", "note": "a whitelist signature is checked once at mint and nobody relies on it for value; the team can already void it without migrating (setSigner, mintMode 0), so it stays a notice", "checks": ["setter", "config"]},
+  "taken-back": {"result": "does-not-apply", "note": "the card is a notice, not a rated PQ-15 finding"},
+  "wrong-code": {"result": "tried-holds", "note": "the implementation slot of this proxy holds 0x9064a845…, whose verified source is what the card cites", "checks": ["impl"]},
+  "value-whose": {"result": "tried-holds", "note": "the proxy holds 0 ETH; the card says $0 for this address", "checks": ["eth"]},
+  "children": {"result": "tried-holds", "note": "the signature check is in this contract's own implementation (EIP712WhitelistUpgradeable inherited), not in a called contract", "checks": ["check"]},
+  "gas": {"result": "does-not-apply", "note": "not a gas finding; recover is a plain ecrecover with no fixed gas"},
+  "breaks-by-itself": {"result": "tried-holds", "note": "the signer is an EOA without code, so under EIP-8151 alone ecrecover still returns it; no gas amount is fixed in the path", "checks": ["signer-eoa", "ecrecover"]}
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {"id": "impl", "storage": "0x865b29c14096dcee8ce6f5b3a680e2be20ca04dd", "slot": "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc", "is": "0x0000000000000000000000009064a84548981945da4268547181a1b567bd200b", "says": "the proxy runs implementation 0x9064a845…"},
+  {"id": "no-1271", "bytecode": "0x9064a84548981945da4268547181a1b567bd200b", "has": "1626ba7e", "absent": true, "says": "the ERC-1271 selector is not in the implementation's code"},
+  {"id": "setsigner-sel", "bytecode": "0x9064a84548981945da4268547181a1b567bd200b", "has": "6c19e783", "says": "setSigner is in the implementation"},
+  {"id": "setmintconfig-sel", "bytecode": "0x9064a84548981945da4268547181a1b567bd200b", "has": "295a23c0", "says": "setMintConfig's selector is in the implementation"},
+  {"id": "wl", "source": "0x9064a84548981945da4268547181a1b567bd200b", "file": "contracts/sharkz-upgradeable/SharkzSoulBadge-v1.sol", "lines": [237, 243], "has": "checkWhitelist(_signature)", "says": "whitelistMint checks the signature before minting"},
+  {"id": "wl-noskip", "source": "0x9064a84548981945da4268547181a1b567bd200b", "file": "contracts/sharkz-upgradeable/SharkzSoulBadge-v1.sol", "line": 243, "has": "_runMint(soulContract, soulTokenId, false);", "says": "whitelistMint does not skip the mint-mode check"},
+  {"id": "mode", "source": "0x9064a84548981945da4268547181a1b567bd200b", "file": "contracts/sharkz-upgradeable/SharkzSoulBadge-v1.sol", "line": 188, "has": "require(config.mintMode > 0 || skipModeCheck, 'Minting disabled');", "says": "minting needs mintMode above 0 unless skipped"},
+  {"id": "setmintconfig", "source": "0x9064a84548981945da4268547181a1b567bd200b", "file": "contracts/sharkz-upgradeable/SharkzSoulBadge-v1.sol", "line": 152, "has": "onlyAdmin", "says": "an admin can set the mint mode"},
+  {"id": "team", "source": "0x9064a84548981945da4268547181a1b567bd200b", "file": "contracts/sharkz-upgradeable/SharkzSoulBadge-v1.sol", "line": 15, "has": "Creator: Sharkz Entertainment", "says": "the verified source names the team"},
+  {"id": "check", "source": "0x9064a84548981945da4268547181a1b567bd200b", "file": "contracts/lib-upgradeable/712/EIP712WhitelistUpgradeable.sol", "line": 66, "has": "require(eip712Signer == _recoverSigner(_signature)", "says": "the recovered address must equal the stored signer"},
+  {"id": "recover", "source": "0x9064a84548981945da4268547181a1b567bd200b", "file": "contracts/lib-upgradeable/712/EIP712WhitelistUpgradeable.sol", "line": 88, "has": "return digest.recover(_signature);", "says": "the signer is recovered with ECDSA"},
+  {"id": "ecrecover", "source": "0x9064a84548981945da4268547181a1b567bd200b", "file": "@openzeppelin/contracts-upgradeable/utils/cryptography/ECDSAUpgradeable.sol", "line": 157, "has": "address signer = ecrecover(hash, v, r, s);", "says": "the library recovers with the ecrecover precompile only"},
+  {"id": "setter", "source": "0x9064a84548981945da4268547181a1b567bd200b", "file": "contracts/lib-upgradeable/712/EIP712WhitelistUpgradeable.sol", "lines": [59, 60], "has": "function setSigner(address _addr) public onlyAdmin {", "says": "an admin replaces the stored signer"},
+  {"id": "signer", "call": "0x865b29c14096dcee8ce6f5b3a680e2be20ca04dd", "fn": "eip712Signer()(address)", "is": "0x836909ce423fcc0020092fe7050d992fdf45c37e", "says": "the stored signer"},
+  {"id": "signer-eoa", "code": "0x836909ce423fcc0020092fe7050d992fdf45c37e", "is": "empty", "says": "the signer has no code"},
+  {"id": "config", "call": "0x865b29c14096dcee8ce6f5b3a680e2be20ca04dd", "fn": "mintConfig()(uint8,uint16,uint40,uint40,uint8,uint128)", "is": [0, 10000, 0, 0, 1, 8], "says": "minting is disabled; 8 of 10,000 minted"},
+  {"id": "admin1", "call": "0x865b29c14096dcee8ce6f5b3a680e2be20ca04dd", "fn": "isAdmin(address)(bool)", "args": ["0x1ddf55d54c58fe239525bc3a3f65dc245a016c5b"], "is": true, "says": "first admin"},
+  {"id": "admin2", "call": "0x865b29c14096dcee8ce6f5b3a680e2be20ca04dd", "fn": "isAdmin(address)(bool)", "args": ["0x64f67b9cb7b6a967cd22e85d3c6803c24725d56d"], "is": true, "says": "second admin"},
+  {"id": "admin1-nonce", "nonce": "0x1ddf55d54c58fe239525bc3a3f65dc245a016c5b", "min": 1, "says": "the first admin has sent transactions"},
+  {"id": "admin2-nonce", "nonce": "0x64f67b9cb7b6a967cd22e85d3c6803c24725d56d", "min": 1, "says": "the second admin has sent transactions"},
+  {"id": "eth", "call": "0xcA11bde05977b3631167028862bE2a173976CA11", "fn": "getEthBalance(address)(uint256)", "args": ["0x865b29c14096dcee8ce6f5b3a680e2be20ca04dd"], "is": 0, "says": "the proxy holds no ETH"}
+ ]
+}

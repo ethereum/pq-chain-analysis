@@ -265,7 +265,13 @@ sources:
   verdict: reported
   rating: LOW
   pattern: PQ-17
-reviews: []
+reviews:
+- who: "skylenet:T-01a279ee-a373-77c4-ba6b-41a00411e77f, Anthropic Claude"
+  date: 2026-12-17
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: fixed signer (immutable, line 54/86) is asked via ERC-1271 with only (v, r, s): stub checks show 0xc4 bytes; per #1030 the path is lost, PQ-17; dormancy read at block"
+  claims: "3ddf8b2499d1938258967d6f7d155898ce45d5d7b83345c612a9817a2ae01bcc"
 related: []
 ---
 

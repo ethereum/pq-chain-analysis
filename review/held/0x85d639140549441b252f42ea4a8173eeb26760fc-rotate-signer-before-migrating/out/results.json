@@ -1,0 +1,104 @@
+[
+ {
+  "id": "ecdsa",
+  "says": "the signed message's signer is recovered with plain ECDSA",
+  "status": "ok",
+  "found": "MemeTournament.sol lines 1802-1802: address signer = ECDSA.recover(digest, v, r, s);"
+ },
+ {
+  "id": "part",
+  "says": "participate requires the recovered signer to hold the participation role",
+  "status": "ok",
+  "found": "MemeTournament.sol lines 1620-1620: require(isOperatorInRole(signer, ROLE_PARTICIPATION_MANAGER), \"access denied\");"
+ },
+ {
+  "id": "reward",
+  "says": "claim requires the recovered signer to hold the reward role",
+  "status": "ok",
+  "found": "MemeTournament.sol lines 1687-1687: require(isOperatorInRole(signer, ROLE_REWARD_MANAGER), \"access denied\");"
+ },
+ {
+  "id": "rotate",
+  "says": "updateRole sets another address's roles",
+  "status": "ok",
+  "found": "MemeTournament.sol lines 1042-1047: function updateRole(address operator, uint256 role) public { // caller must have a permission to update user roles requi"
+ },
+ {
+  "id": "mgrcheck",
+  "says": "only a caller with the access manager role can call updateRole",
+  "status": "ok",
+  "found": "MemeTournament.sol lines 1044-1044: require(isSenderInRole(ROLE_ACCESS_MANAGER), \"access denied\");"
+ },
+ {
+  "id": "deployer-roles",
+  "says": "the deployer holds every role, including access manager, participation and reward",
+  "status": "ok",
+  "found": "115792089237316195423570985008687907853269984665640564039457584007913129639935"
+ },
+ {
+  "id": "deployer-eoa",
+  "says": "the deployer's account has no code at the block",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "deploy",
+  "says": "the creation transaction of this contract, sent by the deployer",
+  "status": "ok",
+  "found": "block 17,641,030, to None, succeeded"
+ },
+ {
+  "id": "mcft-bal",
+  "says": "the contract holds no MCFT",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "eth-bal",
+  "says": "the contract holds no ETH",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "nextid",
+  "says": "nextId is still 1",
+  "status": "ok",
+  "found": "1"
+ },
+ {
+  "id": "signer-roles",
+  "says": "0x4c0bc5f9... holds 0xc0000: the participation and reward roles, nothing else",
+  "status": "ok",
+  "found": "786432"
+ },
+ {
+  "id": "signer-eoa",
+  "says": "the signing key's account has no code at the block",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "grant-log",
+  "says": "the deployer granted both signing roles to 0x4c0bc5f9... in block 17,662,815",
+  "status": "ok",
+  "found": "1 logs in blocks 17,662,815 to 17,662,815, the last in block 17,662,815"
+ },
+ {
+  "id": "old-signer-roles",
+  "says": "the earlier signing key 0x208c27ac... holds no role at the block",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "revoke-log",
+  "says": "the deployer revoked the earlier signing key's roles in block 17,662,811",
+  "status": "ok",
+  "found": "1 logs in blocks 17,662,811 to 17,662,811, the last in block 17,662,811"
+ },
+ {
+  "id": "grant-tx",
+  "says": "the transaction that granted the signing roles succeeded",
+  "status": "ok",
+  "found": "block 17,662,815, to 0x85d639140549441b252f42ea4a8173eeb26760fc, succeeded"
+ }
+]
