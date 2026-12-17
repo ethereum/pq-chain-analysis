@@ -46,7 +46,7 @@ delegation still recovers), and a recovery costs up to 6,100 gas instead of 3,00
 Node reads only through the gateway, at the pinned block: `cast call ADDR 'owner()(address)' --block 26438999
 --rpc-url $ETH_RPC_URL` (also `cast storage`, `cast code`). It refuses `latest`, traces and wide log scans. Never
 start other agents. Never guess: an attempt you could not make is `could-not-check`. Write nothing outside
-`W/out/<address>-<issue>/refute.json`. An ETH balance is a `call` check: Multicall3
+`W/out/<address>-<issue>/refute.json`, and never run `review.submit`: it would replace the draft you judge. An ETH balance is a `call` check: Multicall3
 `0xcA11bde05977b3631167028862bE2a173976CA11`, `getEthBalance(address)`; a token balance, the token's
 `balanceOf(address)`. A `replay` check cites only runs the dossier lists under `scan.families.*.replays`: you cannot
 run the fork engine, and refuters have drafted replay results they never ran; the tool refuses them.
