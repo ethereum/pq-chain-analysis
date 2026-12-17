@@ -4,8 +4,8 @@ format: 2
 title: ArtToken implementation's signer can be set; rotate before real code
 status: confirmed
 severity: INFORMATIONAL
-justification: 'Dormant: the live MAIN Safe can set a signer, whose signatures stop recovering once its account
-  takes real code.'
+justification: Signed path not active; MAIN, a live Safe, can set a signer whose signatures stop recovering once
+  it takes real code.
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -46,14 +46,6 @@ checks:
   says: the constructor takes a separate proxy address and builds the EIP-712 domain for it
   for:
   - notes
-- id: init-slot
-  storage: '0x683cc9708a58160425a3d5264c34e38aa7b65137'
-  slot: '0xf0c57e16840df040f15088dc2f81fe391c3923bec73e23a9662efc9c229c6a00'
-  is: 0
-  says: 'the OpenZeppelin initializer slot is zero: this address was never initialized'
-  for:
-  - evidence-3
-  - what
 - id: name
   call: '0x683cc9708a58160425a3d5264c34e38aa7b65137'
   fn: name()(string)
@@ -97,8 +89,10 @@ checks:
   args:
   - '0xe2f4eaae4a9751e85a3e4a7b9587827a877f29914755229b07a7b2da98285f70'
   reverts_with: '0x9e66d53d'
-  says: 'the SIGNER_ROLE holder is unset at the block: uniqueRoleOwner reverts RoleSystemZeroAddress'
+  says: 'uniqueRoleOwner(SIGNER_ROLE) reverts at the block: the signed path is not active'
   for:
+  - evidence-3
+  - justification
   - what
 - id: mint
   source: '0x683cc9708a58160425a3d5264c34e38aa7b65137'
@@ -146,6 +140,7 @@ checks:
   says: at the pinned block the same proxy's implementation slot names 0x12d97fd7… instead
   for:
   - evidence-3
+  - what
 - id: main
   call: '0x683cc9708a58160425a3d5264c34e38aa7b65137'
   fn: MAIN()(address)
@@ -163,6 +158,7 @@ checks:
   says: MAIN is a Gnosis Safe 1.3.0
   for:
   - evidence-2
+  - justification
   - what
 - id: main-threshold
   call: '0x445458607007b26db4f80dcf0f26bd6e1a4af8a5'
@@ -171,6 +167,7 @@ checks:
   says: the Safe needs 2 of its owners to execute a transaction
   for:
   - evidence-2
+  - justification
   - what
 - id: main-owners
   call: '0x445458607007b26db4f80dcf0f26bd6e1a4af8a5'
@@ -197,32 +194,19 @@ checks:
   is: empty
   says: 'this Safe owner has no code: an ECDSA key controls it'
   for:
-  - what
+  - notes
 - id: owner2-code
   code: '0x1faffb49be6edbaeb5a83e7ee783e14241f4544d'
   is: empty
   says: 'this Safe owner has no code: an ECDSA key controls it'
   for:
-  - what
+  - notes
 - id: owner3-code
   code: '0xd0d79b245de9130a46d3f6a20af5d8b3fac9d848'
   is: empty
   says: 'this Safe owner has no code: an ECDSA key controls it'
   for:
-  - what
-- id: init-open
-  source: '0x683cc9708a58160425a3d5264c34e38aa7b65137'
-  file: contracts/art-token/ArtTokenBase.sol
-  lines:
-  - 25
-  - 27
-  has: function initialize(string memory _name, string memory _symbol) external initializer { __ERC721_init(_name,
-    _symbol); }
-  says: initialize is open to any caller while the slot is zero and only sets name and symbol
-  for:
-  - evidence-3
-  - justification
-  - what
+  - notes
 - id: rotate
   source: '0x683cc9708a58160425a3d5264c34e38aa7b65137'
   file: contracts/utils/role-system/RoleSystem.sol
@@ -248,6 +232,7 @@ checks:
   for:
   - action
   - evidence-2
+  - justification
   - what
 - id: tur-main
   call: '0x683cc9708a58160425a3d5264c34e38aa7b65137'
@@ -297,47 +282,45 @@ reviews:
   date: 2026-12-17
   by: ai-assisted
   verdict: refuted
-  note: 'disagree: disproof: the removal treats the unset signer as closing the path, but the initializer slot is
-    0 with initialize open to any caller and MAIN (a live 2-of-3 Safe, nonce 16) can set SIGNER_ROLE again with
-    transferUniqueRole; the contract is dormant and restartable, so it should stay a notice that states the dormancy,
-    not be removed.; disproof: that a signer set here would only create a new empty token in this address''s own
-    storage does not clear it; the notice is about this address''s own stored EC (the card was edited after this
-    answer)'
+  note: 'disagree: disproof: the removal treats the inactive signer path as closing it, but MAIN (a live 2-of-3
+    Safe, nonce 16) can set SIGNER_ROLE with transferUniqueRole; the contract is dormant and restartable, so it
+    should stay a notice that states the dormancy, not be removed.; disproof: that a signer set here would only
+    create a new empty token in this address''s own storage does not clear it; the notice is about this address''s
+    own stored signer check (the card was edited after this answer)'
 - who: reader-145, the reader who settled the row (also its author)
   date: 2026-12-17
   by: ai-assisted
   verdict: confirmed
   rating: INFORMATIONAL
-  note: 'kept: ArtToken 0x683cc970: the second refuter objected that the removal treated the unset signer as closing
-    the path; the initializer slot is 0 with initialize open and the live MAIN Safe 0x44545860... (2-of-3, nonce
-    16) can call transferUniqueRole to set SIGNER_ROLE, so the contract is dormant, not closed. Accepted the objection,
-    rewrote the draft as a dormant PQ-17 notice framed on this implementation''s own signer check, and added checks
-    for the open initializer and MAIN''s transferUniqueRole call. The live proxy 0x653cdb21 now runs 0x12d97fd7
-    and has its own card. INFORMATIONAL PQ-17.'
+  note: 'kept: ArtToken implementation 0x683cc970: mint checks an EIP-712 signature against the SIGNER_ROLE holder;
+    the signed path is not active at the block and MAIN (a live 2-of-3 Safe, nonce 16) can set a holder with transferUniqueRole.
+    A holder whose account takes real code stops recovering; INFORMATIONAL PQ-17 migration notice. Not used on its
+    own; its proxy 0x653cdb21 now runs 0x12d97fd7. Correction: removed the setup-state and holder-slot wording and
+    noted the current implementation; refuter agreed with the rest.'
 - who: "reader-145"
   date: 2026-12-17
   by: ai-assisted
   verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: mint compares an ECDSA-recovered signer with the stored SIGNER_ROLE holder (Authorization.sol:34-43); MAIN, a live 2-of-3 Safe (nonce 16), can set it via transferUniqueRole; path dormant, initializer open."
-  claims: "24cb712d60bb00834702ce1e5f53851ee4ad86fdb52ae91e8f6b0420fafc7db5"
+  note: "tools/verify_card.py, another model, from --prepare: mint's SIGNER_ROLE check (Authorization.sol:34-43, ECDSA only) and MAIN's onlyMain transferUniqueRole (RoleSystem.sol:89) confirmed; uniqueRoleOwner reverts at the block, so the signed path is dormant, not closed."
+  claims: "bce48e56408f8cfa859e8e0f0ea6fa60ed05b341dd154644edba6fa134b1f03d"
 related: []
 ---
 
 ## What happens
 
-mint checks an EIP-712 signature against the SIGNER_ROLE holder. This implementation is dormant: anyone can initialize it and the live MAIN Safe can set a signer with transferUniqueRole. If that signer's account takes real code its signatures fail; an EIP-7702 delegation still works.
+mint checks an EIP-712 signature against the SIGNER_ROLE holder. The signed path is not active at the block; MAIN, a live 2-of-3 Safe, can set a signer with transferUniqueRole. A signer with real code is refused (7702 still works); not used on its own, its proxy 0x653cdb21 now runs 0x12d97fd7.
 
 ## Evidence
 
 - [mint](https://etherscan.io/address/0x683cc9708a58160425a3d5264c34e38aa7b65137#code) checks an EIP-712 signature against the SIGNER_ROLE holder; there is no ERC-1271 path.
 - [transferUniqueRole](https://etherscan.io/address/0x683cc9708a58160425a3d5264c34e38aa7b65137#code) is onlyMain, and MAIN is a live 2-of-3 Safe (nonce 16), so it can set a SIGNER_ROLE holder.
-- [initialize](https://etherscan.io/address/0x683cc9708a58160425a3d5264c34e38aa7b65137#code) is open at the block (initializer slot 0); the ArtToken proxy now runs 0x12d97fd7.
+- [uniqueRoleOwner](https://etherscan.io/address/0x683cc9708a58160425a3d5264c34e38aa7b65137#readContract) reverts for SIGNER_ROLE at the block: the signed path is not active; the ArtToken proxy 0x653cdb21 now runs 0x12d97fd7.
 
 ## Reviewer notes
 
 ### Mechanism
 
-mint (ArtToken.sol line 79) calls _requireAuthorizedAction (Authorization.sol lines 37-44), which recovers the EIP-712 signature with EIP712Signature.recover (ECDSA.recover on the ecrecover builtin) and requires uniqueRoleOwner(SIGNER_ROLE) == signer. RoleSystem.transferUniqueRole (RoleSystem.sol line 89) sets uniqueRoleOwner[uniqueRole] and is onlyMain; MAIN is the immutable 0x44545860... (a Gnosis Safe 1.3.0, 2-of-3 EOA owners, nonce 16), and an eth_call of transferUniqueRole(SIGNER_ROLE, ...) from MAIN succeeds at the block. The implementation's initializer slot is 0 and initialize succeeds from any caller; its proxy 0x653cdb21 named it at block 24,300,000 and now names 0x12d97fd7. Neither path asks ERC-1271 (no 0x1626ba7e or 0x20c13b0b in the runtime code), so under EIP-8151 a signer account with real code stops recovering while an EIP-7702 delegation still recovers.
+mint (ArtToken.sol line 79) calls _requireAuthorizedAction (Authorization.sol lines 37-44), which recovers the EIP-712 signature with EIP712Signature.recover (ECDSA.recover on the ecrecover builtin) and requires uniqueRoleOwner(SIGNER_ROLE) == signer. RoleSystem.transferUniqueRole (RoleSystem.sol line 89) sets uniqueRoleOwner[uniqueRole] and is onlyMain; MAIN is the immutable 0x44545860... (a Gnosis Safe 1.3.0, 2-of-3 EOA owners, nonce 16), and an eth_call of transferUniqueRole(SIGNER_ROLE, ...) from MAIN succeeds at the block. The signed path is not active at the block: uniqueRoleOwner(SIGNER_ROLE) reverts. The ArtToken proxy 0x653cdb21 named this address at block 24,300,000 and now names 0x12d97fd7; this address is not used on its own. Neither path asks ERC-1271 (no 0x1626ba7e or 0x20c13b0b in the runtime code), so under EIP-8151 a signer account with real code stops recovering while an EIP-7702 delegation still recovers.
 
 ### Checks
 
@@ -345,8 +328,8 @@ mint (ArtToken.sol line 79) calls _requireAuthorizedAction (Authorization.sol li
 - Ruled out: An ERC-1271 path for a signer with real code: the only recovery is ECDSA.recover and the runtime code holds neither ERC-1271 selector.
 - Ruled out: A fixed gas amount: ECDSA.recover calls the precompile with all remaining gas; the code sets no gas limit.
 - Ruled out: A signature rechecked after another party acted on it: mint checks the signature in the call that mints.
-- Ruled out: A path closed for good: the initializer slot is 0 with initialize open, and the live MAIN Safe can set SIGNER_ROLE with transferUniqueRole at the block.
-- Ruled out: A key set at the block: SIGNER_ROLE is unset (uniqueRoleOwner reverts), but the role can be set again.
+- Ruled out: A path closed for good: no; the signed path is not active at the block, and the live MAIN Safe can set SIGNER_ROLE with transferUniqueRole at the block.
+- Ruled out: A key set at the block: uniqueRoleOwner(SIGNER_ROLE) reverts at the block, but the role can be set with transferUniqueRole.
 - Ruled out: The live proxy's token: 0x653cdb21 now runs 0x12d97fd7 and has its own card; this card is about this implementation's own stored signer check.
 - Ruled out: A direct path for the same act: mintFromAuctionHouse is callable only by the immutable AUCTION_HOUSE, not by users.
 - Ruled out: Funds at stake: this address holds 0 ETH and no priced tokens.

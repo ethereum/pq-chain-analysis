@@ -325,8 +325,8 @@ reviews:
   date: 2026-12-17
   by: ai-assisted
   verdict: confirmed
-  note: agree, no objection
-- who: reader-145, the reader who settled the row
+  note: agree, no objection (the card was edited after this answer)
+- who: reader-145, the reader who settled the row (also its author)
   date: 2026-12-17
   by: ai-assisted
   verdict: confirmed
@@ -334,13 +334,14 @@ reviews:
   note: 'kept: SyndicateV1_2 0x654d86b2 (proxy, implementation 0xe00eb985): transfer and transferTo check an ECDSA
     signature against stored signer 0x6b2341bf6d8e7f914a1afee9fbdc7449f875f61f (no code); setSigner is held by default
     admin 0x9189CD0Baa36Db375588b55f3A5c772d1620f593 (EOA), and the transfer window ended February 2024 but the
-    admin can reopen it. INFORMATIONAL PQ-17 migration notice. Refuter agreed; no corrections.'
+    admin can reopen it. INFORMATIONAL PQ-17 migration notice. Correction: ruled-out wording on the signer key only;
+    refuter agreed with the rest.'
 - who: "reader-145"
   date: 2026-12-17
   by: ai-assisted
   verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: _verifySig (Syndicate.sol:135) compares signerAddress with ECDSA.recover; setSigner (line 96, DEFAULT_ADMIN_ROLE) and setTransferTimeframe (line 102) are live for 0x9189\u2026f593; window closed, dormant."
-  claims: "5bd1b6383bed052befc71025cc94c02071b05de5c7cf46f58d96216153998c43"
+  note: "tools/verify_card.py, another model, from --prepare: PQ-17 notice holds: _verifySig compares signerAddress with ECDSA.recover (Syndicate.sol:135); setSigner (DEFAULT_ADMIN_ROLE, held by 0x9189\u2026f593) replaces it; window closed but reopenable."
+  claims: "bd2b4a94789dfb18738c9f241fe4c46b4c8979124b13147a74bd0722228ddc2c"
 related: []
 ---
 
@@ -365,7 +366,7 @@ Syndicate.sol _verifySig (lines 133-136) hashes sender, minTransfer, maxTransfer
 - Header facts: this address alone, at block 26,438,999; 2 addresses run this code.
 - Ruled out: ERC-1271 or another path for a signer with real code: _verifySig only recovers with ECDSA and compares with signerAddress; neither isValidSignature selector (0x1626ba7e, 0x20c13b0b) is in the bytecode.
 - Ruled out: a fixed gas amount below 6,100: the implementation's one STATICCALL is preceded by GAS (all gas forwarded), so no fixed-gas path.
-- Ruled out: the signer key unset or a contract: slot 5 holds 0x6b2341bf6d8e7f914a1afee9fbdc7449f875f61f at the block and that account has no code; nonce 0, so presumed live.
+- Ruled out: the signer is a plain account: slot 5 holds 0x6b2341bf6d8e7f914a1afee9fbdc7449f875f61f at the block and that account has no code; nonce 0, so presumed live.
 - Ruled out: the path closed for good: the window ended 6 February 2024 and isTransferEnabled is false, but 0x9189CD0Baa36Db375588b55f3A5c772d1620f593 holds SYNDICATE_ADMIN_ROLE, DEFAULT_ADMIN_ROLE and owns the ProxyAdmin; the contract is dormant, not closed.
 - Ruled out: a direct path without a signature: directTransferTo (SyndicateV1_2.sol line 24) moves USDC when allowDirectTransfers is true (it is), but transfer and transferTo still check the stored signer.
 - Ruled out: a later on-chain re-check by another party (PQ-15): the signature is checked in the same call that transfers USDC.

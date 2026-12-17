@@ -219,7 +219,7 @@ reviews:
   rating: INFORMATIONAL
   note: 'kept: SeaDrop 0x69cf9d12: private mints and airdrops require an ECDSA signature recovering to the stored
     whitelist signer 0xCEd21F... (an EOA with no code at the block), replaceable by setSigner (onlyOwner; owner
-    0xF6F43... is an EOA with nonce 64). No ERC-1271 path; the signed path is open to any INonFungibleSeaDropToken
+    0xF6F43... is an EOA with nonce 64). No ERC-1271 path; the signed path can be used by any INonFungibleSeaDropToken
     that configures a private drop. INFORMATIONAL PQ-17 migration notice. Refuter agreed; no corrections.'
 - who: "reader-145"
   date: 2026-12-17

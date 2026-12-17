@@ -262,7 +262,7 @@ reviews:
   date: 2026-12-17
   by: ai-assisted
   verdict: confirmed
-  note: agree, no objection
+  note: agree, no objection (the card was edited after this answer)
 - who: reader-145, the reader who settled the row (also its author)
   date: 2026-12-17
   by: ai-assisted
@@ -271,14 +271,14 @@ reviews:
   note: 'kept: SupremeCrossChainBridge 0x66641035: completeTransfer and confirmTransfer check ECDSA signatures against
     active validators; the owner 0x7e4836e7c9e9505e67b44daa72f610716b10b383 is recorded as an active validator and
     can add and remove validators with addValidator and removeValidator. INFORMATIONAL PQ-17 migration notice: replace
-    the validator key before its account takes real code. The draft was rewritten to name the owner''s active validator
-    record and drop the open question; refuter agreed.'
+    the validator key before its account takes real code. Correction: ruled-out wording on the key only; refuter
+    agreed with the rest.'
 - who: "reader-145"
   date: 2026-12-17
   by: ai-assisted
   verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: ECDSA recovery against the stored validators mapping (lines 354-357, 291-292) and onlyOwner addValidator/removeValidator confirmed; owner 0x7e48\u2026b383 active, path live (paused false)."
-  claims: "d57fbb1b595ae0a949026de08c6322953a8744055022a4aeaafadd815845add1"
+  note: "tools/verify_card.py, another model, from --prepare: PQ-17 holds: completeTransfer and confirmTransfer recover ECDSA against the stored validators set (354-357, 291-292); owner 0x7e48 is active and add/removeValidator are onlyOwner."
+  claims: "f0534d28e62fac0e71a27be283c6fb811a97af3e6ec7ba2e9f2dc6942e06d458"
 related: []
 ---
 
@@ -305,7 +305,7 @@ completeTransfer (lines 338-370) is external, nonReentrant and whenNotPaused; it
 - Ruled out: A fixed gas amount: ECDSA.recover calls the precompile with all remaining gas; the code sets no gas limit.
 - Ruled out: A signature rechecked after another party acted on it: completeTransfer checks the signatures in the call that releases funds.
 - Ruled out: A path closed for good: paused() is false, the owner is a live delegated account (nonce 465), and an owner call adds a validator.
-- Ruled out: A key unset with no way to set it: the live owner can call addValidator; a non-owner call reverts Ownable.
+- Ruled out: A key no one can replace: the live owner can call addValidator; a non-owner call reverts Ownable.
 - Ruled out: An implementation used only by proxies: this is a standalone contract with no proxy slots and no DELEGATECALL; the dossier lists no copies.
 - Ruled out: A replay: the dossier has no scan, use or replay leads for this address.
 - Ruled out: Funds at stake: the bridge holds 0 ETH and no priced tokens, and transferCounter is 0.

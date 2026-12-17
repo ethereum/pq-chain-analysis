@@ -161,8 +161,8 @@ reviews:
   date: 2026-12-17
   by: ai-assisted
   verdict: confirmed
-  note: agree, no objection
-- who: reader-145, the reader who settled the row
+  note: agree, no objection (the card was edited after this answer)
+- who: reader-145, the reader who settled the row (also its author)
   date: 2026-12-17
   by: ai-assisted
   verdict: confirmed
@@ -170,14 +170,14 @@ reviews:
   note: 'moved: Moved to signed-shortcut-lost (PQ-19): openTradingWithPermit recovers an ECDSA signer and requires
     owner(), while the onlyOwner openTrading() sets the same two flags directly (lines 610-613), so the signed shortcut
     is redundant; INFORMATIONAL migration notice since the owner can still open trading directly and trading is
-    already active. Fix: call openTrading directly if the owner account takes real code. No corrections: the author''s
-    draft and the refuter''s agreement stand.'
+    already active. Fix: call openTrading directly if the owner account takes real code. Correction: ruled-out wording
+    on the owner key only; refuter agreed with the rest.'
 - who: "reader-145"
   date: 2026-12-17
   by: ai-assisted
   verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: openTradingWithPermit recovers with ecrecover and requires sender == owner() (Mogwifhat.sol:642-643) while openTrading() onlyOwner sets the same two flags (610-613); owner is a live EOA, flags true."
-  claims: "e93875f614c9f2972b82351b99e0d757ddfe1e483919fef1e153989b8636ebf0"
+  note: "tools/verify_card.py, another model, from --prepare: openTradingWithPermit recovers with ecrecover and requires owner() (Mogwifhat.sol:642-643) while onlyOwner openTrading sets the same two flags (610-613); owner is a live EOA, no 1271, no proxy."
+  claims: "56f23f727c3ab073d3097452fd919f624d3a4266855922470e4b2ecf6703bd18"
 related: []
 ---
 
@@ -203,7 +203,7 @@ openTradingWithPermit (Mogwifhat.sol, lines 615-647) builds a fixed EIP-712 dige
 - Ruled out: an ERC-1271 path for an owner with code: the isValidSignature selector 1626ba7e is absent from the runtime code, and the verified source has no such call.
 - Ruled out: a fixed or capped gas amount on the recovery: line 642 calls ecrecover directly with no gas argument, and the verified source has only this one ecrecover call.
 - Ruled out: a proxy or upgrade path: the EIP-1967 implementation slot is empty and the verified source has no delegatecall or upgrade function.
-- Ruled out: the owner key unset, dead or already a contract: owner() is 0x0b6bd06c4ecdac6432448619f00084b827fc9952, which has no code and has sent 13 transactions at the block.
+- Ruled out: the owner is a plain live account: owner() is 0x0b6bd06c4ecdac6432448619f00084b827fc9952, which has no code and has sent 13 transactions at the block.
 - Ruled out: the signed path closed for good: openTradingWithPermit has no modifier or state gate, and the owner key is a live EOA; the two flags it sets are already true at the block, so its effect today is to rewrite the same values, and the owner can turn swapEnabled off again with updateSwapEnabled, after which the signed call would turn it back on.
 - Ruled out: the old root issue, a stored signer to rotate: openTrading() does the same act directly for the owner, so the deciding rule picks the signed-shortcut notice; the owner key does not need rotating.
 - Ruled out: a sender-gas-limits finding: the dossier lists no replays or recoveries for this address.

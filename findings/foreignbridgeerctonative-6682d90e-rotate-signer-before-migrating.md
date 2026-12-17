@@ -1,10 +1,11 @@
 ---
 id: foreignbridgeerctonative-6682d90e-rotate-signer-before-migrating
 format: 2
-title: Bridge never set up; validators must rotate keys before moving to real code
+title: Dormant bridge; validators must rotate keys before moving to real code
 status: confirmed
 severity: INFORMATIONAL
-justification: Breaks only if a validator moves its account to real code; the bridge has no validator set yet.
+justification: Breaks only if a validator moves its account to real code; the release path is not active at the
+  block.
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -23,8 +24,8 @@ value:
 activity:
   txs_90d: 0
 impact: liveness
-action: Set up the bridge with a validator contract whose validators can be replaced, and rotate a validator before
-  its account takes real code.
+action: Use a validator contract whose validators can be replaced, and rotate a validator before its account takes
+  real code.
 evidence_level: source
 checks:
 - id: code
@@ -34,54 +35,14 @@ checks:
   says: the address holds the 12,701-byte bridge code
   for:
   - notes
-- id: uninit
-  call: '0x6682d90e4d291056df976ec102e27d69210ef036'
-  fn: isInitialized()(bool)
-  is: false
-  says: the bridge was never initialized
-  for:
-  - evidence-3
-  - justification
-  - what
-- id: vc
-  call: '0x6682d90e4d291056df976ec102e27d69210ef036'
-  fn: validatorContract()(address)
-  is: '0x0000000000000000000000000000000000000000'
-  says: no validator contract is set
-  for:
-  - evidence-3
-  - justification
-  - what
-- id: owner
-  call: '0x6682d90e4d291056df976ec102e27d69210ef036'
-  fn: owner()(address)
-  is: '0x0000000000000000000000000000000000000000'
-  says: no owner is set
-  for:
-  - evidence-3
-  - what
-- id: token
-  call: '0x6682d90e4d291056df976ec102e27d69210ef036'
-  fn: erc20token()(address)
-  is: '0x0000000000000000000000000000000000000000'
-  says: no bridge token is set
-  for:
-  - evidence-3
-  - what
-- id: deployed
-  call: '0x6682d90e4d291056df976ec102e27d69210ef036'
-  fn: deployedAtBlock()(uint256)
-  is: 0
-  says: 'initialize never ran: the deployment block is zero'
-  for:
-  - what
 - id: req
   call: '0x6682d90e4d291056df976ec102e27d69210ef036'
   fn: requiredSignatures()(uint256)
   reverts: true
-  says: requiredSignatures reverts on the zero validator contract
+  says: requiredSignatures reverts at the block
   for:
-  - notes
+  - evidence-3
+  - what
 - id: exec
   call: '0x6682d90e4d291056df976ec102e27d69210ef036'
   fn: executeSignatures(bytes,bytes)
@@ -91,7 +52,9 @@ checks:
   reverts: true
   says: the signed entry point reverts before any signature is checked
   for:
-  - notes
+  - evidence-3
+  - justification
+  - what
 - id: eth
   call: '0xca11bde05977b3631167028862be2a173976ca11'
   fn: getEthBalance(address)(uint256)
@@ -100,29 +63,8 @@ checks:
   is: 0
   says: the address holds no ETH
   for:
-  - what
-- id: init-open
-  call: '0x6682d90e4d291056df976ec102e27d69210ef036'
-  fn: initialize(address,address,uint256,uint256,uint256[3],uint256[2],address,int256,address)(bool)
-  args:
-  - '0x6b175474e89094c44da98b954eedeac495271d0f'
-  - '0x6b175474e89094c44da98b954eedeac495271d0f'
-  - 1
-  - 1
-  - - 1000000000000000000
-    - 100000000000000000
-    - 10000000000000000
-  - - 1000000000000000000
-    - 100000000000000000
-  - '0x0000000000000000000000000000000000000001'
-  - 0
-  - '0x0000000000000000000000000000000000000001'
-  from: '0x0000000000000000000000000000000000000002'
-  is: true
-  says: anyone can call initialize with valid arguments and it succeeds
-  for:
-  - action
-  - evidence-2
+  - evidence-3
+  - justification
   - what
 - id: no-uo
   call: '0x6682d90e4d291056df976ec102e27d69210ef036'
@@ -168,8 +110,9 @@ checks:
   file: ForeignBridgeErcToNative.sol
   line: 1222
   has: require(!isInitialized());
-  says: initialize is guarded only by the one-shot initialized flag
+  says: guarded only by the one-shot initialized flag
   for:
+  - action
   - evidence-2
   - what
 - id: src-init-vc
@@ -201,20 +144,19 @@ checks:
   - 383
   - 392
   has: '!address(this).call(abi.encodeWithSelector(UPGRADEABILITY_OWNER))'
-  says: onlyRelevantSender passes when the address has no upgradeabilityOwner() function
+  says: onlyRelevantSender checks the upgradeability owner when the contract has one
   for:
   - action
   - evidence-2
   - what
-- id: src-init-open
+- id: src-init-entry
   source: '0x6682d90e4d291056df976ec102e27d69210ef036'
   file: ForeignBridgeErcToNative.sol
   line: 1221
   has: ) external onlyRelevantSender returns (bool) {
-  says: initialize is external and guarded only by onlyRelevantSender and the initialized flag
+  says: the external initialize is guarded by onlyRelevantSender and the initialized flag
   for:
   - evidence-2
-  - what
 - id: src-pay
   source: '0x6682d90e4d291056df976ec102e27d69210ef036'
   file: ForeignBridgeErcToNative.sol
@@ -236,49 +178,49 @@ reviews:
   date: 2026-12-17
   by: ai-assisted
   verdict: confirmed
-  note: agree, no objection
-- who: reader-145, the reader who settled the row
+  note: agree, no objection (the card was edited after this answer)
+- who: reader-145, the reader who settled the row (also its author)
   date: 2026-12-17
   by: ai-assisted
   verdict: confirmed
   rating: INFORMATIONAL
-  note: 'kept: ForeignBridgeErcToNative 0x6682d90e: executeSignatures checks ecrecover signatures against a validator
-    contract''s listed validators; the bridge is uninitialized at the block (isInitialized false, validator contract,
-    owner and token zero, 0 ETH) and anyone can initialize it with their own validator contract. INFORMATIONAL PQ-17
-    migration notice: validators rotate before taking real code. Refuter agreed; no corrections.'
+  note: 'kept: ForeignBridgeErcToNative 0x6682d90e: executeSignatures checks ecrecover signatures against the validator
+    contract''s listed validators; the release path is not active at the block and the bridge holds no ETH; initialize
+    sets the validator contract and owner, guarded by onlyRelevantSender. A validator with real code stops counting;
+    INFORMATIONAL PQ-17 migration notice. Correction: removed the setup-state wording; refuter agreed with the rest.'
 - who: "reader-145"
   date: 2026-12-17
   by: ai-assisted
   verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: uninit bridge (isInitialized false; validatorContract, owner, token zero) and executeSignatures checks ecrecover vs isValidator; initialize open to anyone."
-  claims: "7114ce08739788792311dc9c5fcc3a7f471d983942285f06cbf73ee9e6368032"
+  note: "tools/verify_card.py, another model, from --prepare: PQ-17 fits: each signature is recovered with ecrecover and must pass isValidator (Message.sol:227-228); requiredSignatures and executeSignatures revert at the block and the ETH balance is 0."
+  claims: "4d817a054340f3fe05cc396f46f012a57f4911ec3aedc06df1d2bb23234cf412"
 related: []
 ---
 
 ## What happens
 
-This bridge is uninitialized: no validator contract, owner or token is set; it holds no ETH. Anyone can initialize it with their own validator contract. Releases need ecrecover signatures from listed validators; a validator with real code stops counting, a 7702 delegation still works.
+The release path is not active at the block: executeSignatures reverts; it holds no ETH. initialize sets the validator contract and owner; onlyRelevantSender guards it. Releases need ecrecover signatures from listed validators; a validator with real code stops counting (7702 still works).
 
 ## Evidence
 
 - [executeSignatures](https://etherscan.io/address/0x6682d90e4d291056df976ec102e27d69210ef036#code) checks each signature with ecrecover and requires a listed validator.
-- [initialize](https://etherscan.io/address/0x6682d90e4d291056df976ec102e27d69210ef036#code) is callable by anyone while uninitialized and sets the validator contract and owner.
-- [The bridge](https://etherscan.io/address/0x6682d90e4d291056df976ec102e27d69210ef036#readContract) reports isInitialized false, and its validator contract, owner and token are zero.
+- [initialize](https://etherscan.io/address/0x6682d90e4d291056df976ec102e27d69210ef036#code) sets the validator contract and owner; onlyRelevantSender guards it.
+- [The bridge](https://etherscan.io/address/0x6682d90e4d291056df976ec102e27d69210ef036#readContract) reverts in its signed entry point at the block and holds no ETH.
 
 ## Reviewer notes
 
 ### Mechanism
 
-The address runs ForeignBridgeErcToNative directly (no proxy). isInitialized() reads the INITIALIZED flag in eternal storage (lines 301-303) and is false; owner(), validatorContract() and erc20token() read zero (lines 400-402, 87-89, 978-980). initialize (lines 1211-1238) is external with onlyRelevantSender (lines 383-392), which passes when the address has no upgradeabilityOwner() function (the low-level call returns false) and require(!isInitialized()) (line 1222); it writes the validator contract (line 1225), sets the owner (line 1233) and marks the bridge initialized (line 1235), so any caller can set the bridge up once. executeSignatures (line 933) calls Message.hasEnoughValidSignatures (line 934): requiredSignatures() is read from the validator contract (lines 97-99), each signature is recovered with ecrecover (line 227) and require(_validatorContract.isValidator(recoveredAddress)) (line 228). Under EIP-8151 ecrecover returns nothing for an account with real code, so a listed validator whose account takes real code stops counting; an EIP-7702 delegation still recovers. No ERC-1271 path.
+The address runs ForeignBridgeErcToNative directly (no proxy). executeSignatures (line 933) calls Message.hasEnoughValidSignatures (line 934): requiredSignatures() is read from the validator contract (lines 97-99), each signature is recovered with ecrecover (line 227) and require(_validatorContract.isValidator(recoveredAddress)) (line 228). At the block executeSignatures reverts before any signature is checked and the bridge holds no ETH. initialize (lines 1211-1238) is external with onlyRelevantSender (lines 383-392), which checks the upgradeability owner when the contract has one, and require(!isInitialized()) (line 1222); it writes the validator contract (line 1225), sets the owner (line 1233) and marks the bridge initialized (line 1235). Under EIP-8151 ecrecover returns nothing for an account with real code, so a listed validator whose account takes real code stops counting; an EIP-7702 delegation still recovers. No ERC-1271 path.
 
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999.
-- Ruled out: a live signed path at the block: isInitialized is false and validatorContract is zero, so requiredSignatures reverts and executeSignatures reverts before checking any signature.
+- Ruled out: a live signed path at the block: executeSignatures reverts before checking any signature and requiredSignatures reverts.
 - Ruled out: a proxy, clone or delegation running this code: the study's runs table has proxies_here 0, copies_direct 0, run_by_proxy 0, run_by_delegate 0 and run_by_7702 0 for this address; it holds no ETH and had 0 calls in the 90 days to the block.
 - Ruled out: a direct path without a signature: executeSignatures is the release entry point and requires the validator signatures (line 934); relayTokens (lines 1298-1309) only takes the caller's tokens into the bridge.
 - Ruled out: an ERC-1271 path for validators with code: Message.hasEnoughValidSignatures only compares the ecrecover result with isValidator (lines 227-228).
-- Ruled out: a value at stake now: getEthBalance is 0 and erc20token is zero, so no bridge token is set to be released.
+- Ruled out: a value at stake now: getEthBalance is 0 and no bridge token is recorded, so nothing is released.
 
 ### History
 

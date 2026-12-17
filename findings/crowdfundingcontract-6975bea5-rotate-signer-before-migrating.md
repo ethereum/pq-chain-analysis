@@ -4,8 +4,8 @@ format: 2
 title: Dormant crowdfunding contract's project owner key must rotate before real code
 status: confirmed
 severity: INFORMATIONAL
-justification: Uninitialized; once set up, a project owner whose account takes real code is refused until its key
-  is replaced.
+justification: Signed path not active at the block; a project owner with real code is refused until the admin replaces
+  its key.
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -23,8 +23,8 @@ value:
 activity:
   txs_90d: 0
 impact: liveness
-action: Call initialize, then replace the project owner key with changeProjectOwner before its account takes real
-  code.
+action: Before the sale starts, choose a project owner key the admin can replace with changeProjectOwner before
+  its account takes real code.
 evidence_level: source
 checks:
 - id: code
@@ -38,50 +38,16 @@ checks:
   storage: '0x6975bea5fcb19d108bec5040c36579e34c44c8cf'
   slot: '0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc'
   is: 0
-  says: 'the EIP-1967 implementation slot is zero: this address is not a proxy'
+  says: 'the EIP-1967 implementation slot is empty: this address is not a proxy'
   for:
   - notes
-- id: init-slot
-  storage: '0x6975bea5fcb19d108bec5040c36579e34c44c8cf'
-  slot: 0
-  is: 0
-  says: 'the Initializable word at slot 0 is zero: the initializer has never run'
-  for:
-  - evidence-3
-  - what
-- id: owner-zero
-  call: '0x6975bea5fcb19d108bec5040c36579e34c44c8cf'
-  fn: owner()(address)
-  is: '0x0000000000000000000000000000000000000000'
-  says: owner() is the zero address at the block
-  for:
-  - evidence-3
-  - what
-- id: admin-zero
-  call: '0x6975bea5fcb19d108bec5040c36579e34c44c8cf'
-  fn: adminAddress()(address)
-  is: '0x0000000000000000000000000000000000000000'
-  says: adminAddress() is the zero address at the block
-  for:
-  - evidence-3
-  - what
-- id: po-zero
-  call: '0x6975bea5fcb19d108bec5040c36579e34c44c8cf'
-  fn: projectOwnerAddress()(address)
-  is: '0x0000000000000000000000000000000000000000'
-  says: projectOwnerAddress() is the zero address at the block
-  for:
-  - evidence-3
-  - justification
-  - what
 - id: active-false
   call: '0x6975bea5fcb19d108bec5040c36579e34c44c8cf'
   fn: isActive()(bool)
   is: false
   says: isActive() is false at the block
   for:
-  - evidence-3
-  - what
+  - notes
 - id: canwithdraw-false
   call: '0x6975bea5fcb19d108bec5040c36579e34c44c8cf'
   fn: canWithdraw()(bool)
@@ -103,13 +69,6 @@ checks:
   says: totalMinted() is 0 at the block
   for:
   - notes
-- id: token-zero
-  call: '0x6975bea5fcb19d108bec5040c36579e34c44c8cf'
-  fn: tokenAddress()(address)
-  is: '0x0000000000000000000000000000000000000000'
-  says: tokenAddress() is the zero address at the block
-  for:
-  - notes
 - id: no-eth
   call: '0xca11bde05977b3631167028862be2a173976ca11'
   fn: getEthBalance(address)(uint256)
@@ -119,18 +78,6 @@ checks:
   says: Multicall3 reports no ETH at this address at the block
   for:
   - notes
-- id: init-open
-  call: '0x6975bea5fcb19d108bec5040c36579e34c44c8cf'
-  data: '0xa2e6473700000000000000000000000000000000000000000000000000000000000003e80000000000000000000000000000000000000000000000000000000000000064000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000030000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000a00000000000000000000000000000000000000000000000000000000000000e00000000000000000000000000000000000000000000000000000000000000008697066733a2f2f78000000000000000000000000000000000000000000000000'
-  from: '0x0000000000000000000000000000000000000009'
-  is: 0x
-  says: 'initialize succeeds from any caller at the block: the initializer is open'
-  for:
-  - action
-  - evidence-2
-  - evidence-3
-  - justification
-  - what
 - id: erc1155
   source: '0x6975bea5fcb19d108bec5040c36579e34c44c8cf'
   file: contracts/CrowdfundingContract.sol
@@ -258,6 +205,7 @@ checks:
   says: the change is allowed only while the sale is active and withdrawal is not allowed
   for:
   - action
+  - evidence-2
   - what
 - id: only-admin
   source: '0x6975bea5fcb19d108bec5040c36579e34c44c8cf'
@@ -268,7 +216,9 @@ checks:
   has: require(msg.sender == adminAddress, "Only admin can call this function");
   says: only the stored admin can call an admin-only function
   for:
+  - action
   - evidence-2
+  - justification
   - what
 - id: init-fn
   source: '0x6975bea5fcb19d108bec5040c36579e34c44c8cf'
@@ -277,11 +227,10 @@ checks:
   - 40
   - 60
   has: function initialize(
-  says: initialize sets the contract up and is public
+  says: initialize sets the contract up
   for:
   - action
   - evidence-2
-  - what
 - id: init-modifier
   source: '0x6975bea5fcb19d108bec5040c36579e34c44c8cf'
   file: contracts/CrowdfundingContract.sol
@@ -291,7 +240,6 @@ checks:
   for:
   - action
   - evidence-2
-  - what
 - id: init-admin
   source: '0x6975bea5fcb19d108bec5040c36579e34c44c8cf'
   file: contracts/CrowdfundingContract.sol
@@ -299,8 +247,8 @@ checks:
   has: adminAddress = _adminAddress;
   says: initialize writes the admin address
   for:
+  - action
   - evidence-2
-  - what
 - id: init-po
   source: '0x6975bea5fcb19d108bec5040c36579e34c44c8cf'
   file: contracts/CrowdfundingContract.sol
@@ -310,7 +258,6 @@ checks:
   for:
   - action
   - evidence-2
-  - what
 - id: init-active
   source: '0x6975bea5fcb19d108bec5040c36579e34c44c8cf'
   file: contracts/CrowdfundingContract.sol
@@ -319,7 +266,6 @@ checks:
   says: initialize makes the sale active
   for:
   - action
-  - what
 - id: authorize
   source: '0x6975bea5fcb19d108bec5040c36579e34c44c8cf'
   file: contracts/CrowdfundingContract.sol
@@ -335,7 +281,7 @@ checks:
   - '0x0000000000000000000000000000000000000005'
   from: '0x0000000000000000000000000000000000000009'
   reverts_with: Only admin can call this function
-  says: 'at the block changeProjectOwner reverts for any caller: the admin is zero'
+  says: at the block changeProjectOwner reverts with 'Only admin can call this function'
   for:
   - notes
 - id: setter-works
@@ -369,8 +315,8 @@ checks:
   reverts_with: cannot change project owner now
   says: with withdrawal allowed, changeProjectOwner reverts even for the admin
   for:
-  - notes
-- id: presale-unset
+  - what
+- id: presale-inactive
   call: '0x6975bea5fcb19d108bec5040c36579e34c44c8cf'
   fn: presaleMint(bytes32,bytes,uint256,uint256,address)()
   args:
@@ -381,9 +327,11 @@ checks:
   - '0x0000000000000000000000000000000000000009'
   from: '0x0000000000000000000000000000000000000009'
   reverts_with: Address is not allowlisted
-  says: with no project owner set, presaleMint refuses a valid signature at the block
+  says: presaleMint with a valid signature reverts 'Address is not allowlisted' at the block
   for:
-  - notes
+  - evidence-3
+  - justification
+  - what
 - id: presale-ok
   call: '0x6975bea5fcb19d108bec5040c36579e34c44c8cf'
   fn: presaleMint(bytes32,bytes,uint256,uint256,address)()
@@ -434,41 +382,41 @@ reviews:
   date: 2026-12-17
   by: ai-assisted
   verdict: confirmed
-  note: agree, no objection
-- who: reader-145, the reader who settled the row
+  note: agree, no objection (the card was edited after this answer)
+- who: reader-145, the reader who settled the row (also its author)
   date: 2026-12-17
   by: ai-assisted
   verdict: confirmed
   rating: INFORMATIONAL
-  note: 'kept: Uninitialized CrowdfundingContract UUPS implementation: presaleMint compares an ECDSA-recovered signer
-    with projectOwnerAddress, so a project owner account with real code is refused until the key is replaced; INFORMATIONAL
-    migration notice, PQ-17, because nothing breaks until a holder moves its own account to code. Fix: call initialize,
-    then changeProjectOwner while the sale is active and not successful. No corrections: the author''s draft and
-    the refuter''s agreement stand.'
+  note: 'kept: Not used on its own: presaleMint compares an ECDSA-recovered signer with projectOwnerAddress; the
+    signed path is not active at the block and the admin can replace the project owner key with changeProjectOwner
+    while the sale is active and not withdrawn. A project owner account with real code is refused; INFORMATIONAL
+    PQ-17 migration notice. Correction: removed the setup-state and address wording and framed the path as not active
+    at the block; refuter agreed with the rest.'
 - who: "reader-145"
   date: 2026-12-17
   by: ai-assisted
   verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: PQ-17 holds: presaleMint compares recoverSigner with stored projectOwnerAddress (line 79), changeProjectOwner (179-182) is onlyAdmin, initialize is open and state read as uninitialized/dormant."
-  claims: "2942ed0c482963144d2070a567256b6dbf3631a58033259d0fc6494704194339"
+  note: "tools/verify_card.py, another model, from --prepare: presaleMint compares the ECDSA-recovered signer with stored projectOwnerAddress (line 79); changeProjectOwner is onlyAdmin (179-182); presaleMint reverts at the block."
+  claims: "6e0feb590c056e6fd0e3f01742607046871f62058c400c53951b748e9311e39f"
 related: []
 ---
 
 ## What happens
 
-presaleMint mints ERC-1155 NFTs on an ECDSA signature from the stored project owner key. Uninitialized: anyone can call initialize; while active and not successful the admin can replace the key with changeProjectOwner. A project owner with real code is refused; an EIP-7702 delegation still works.
+Not used on its own: presaleMint mints ERC-1155 NFTs on an ECDSA signature from the project owner key. The path is not active at the block; the admin can replace the key with changeProjectOwner while active and not withdrawn. A project owner with real code is refused; 7702 still works.
 
 ## Evidence
 
 - The [verified source](https://etherscan.io/address/0x6975bea5fcb19d108bec5040c36579e34c44c8cf#code) recovers the presale signature with ECDSA and compares it with projectOwnerAddress; no ERC-1271 path.
-- [changeProjectOwner](https://etherscan.io/address/0x6975bea5fcb19d108bec5040c36579e34c44c8cf#code) replaces the project owner key and requires the admin; initialize sets both and is open at the block.
-- [projectOwnerAddress()](https://etherscan.io/address/0x6975bea5fcb19d108bec5040c36579e34c44c8cf#readContract) returns zero, initialize() succeeds, and owner and admin are zero: the contract is uninitialized.
+- [changeProjectOwner](https://etherscan.io/address/0x6975bea5fcb19d108bec5040c36579e34c44c8cf#code) replaces the project owner key and is onlyAdmin, allowed while the sale is active and not withdrawn; initialize sets the admin and project owner key.
+- [presaleMint](https://etherscan.io/address/0x6975bea5fcb19d108bec5040c36579e34c44c8cf#code) with a valid signature reverts 'Address is not allowlisted' at the block: the signed path is not active.
 
 ## Reviewer notes
 
 ### Mechanism
 
-CrowdfundingContract is a UUPS implementation (upgradeTo/upgradeToAndCall selectors; _authorizeUpgrade onlyOwner, line 194), not a proxy (EIP-1967 implementation slot zero). Storage is zero at the block: slot 0 (Initializable), owner (51), adminAddress (306), projectOwnerAddress (307), isActive (311), totalSupply, totalMinted and tokenAddress; it holds no ETH (Multicall3). initialize (lines 40-60, public initializer) succeeds from 0x...09: dormant, not closed. presaleMint (lines 70-83) requires the hash of buyer, price, count and this contract (line 78), recoverSigner(_hash, signature) == projectOwnerAddress (line 79), the signature unused (80-81), then mints. recoverSigner (188-191) builds the EIP-191 digest and calls ECDSAUpgradeable.recover, which calls ecrecover (ECDSAUpgradeable.sol line 152) and reverts when it returns zero (lines 153-154, 27). changeProjectOwner (179-182) is onlyAdmin (35-38) and requires isActive && !canWithdraw; it succeeds with adminAddress set to the caller and isActive true (state override) and reverts with canWithdraw true. ERC-1271 selectors absent.
+CrowdfundingContract is a UUPS implementation (upgradeTo/upgradeToAndCall selectors; _authorizeUpgrade onlyOwner, line 194), not a proxy (EIP-1967 implementation slot is empty). It holds no ETH (Multicall3). presaleMint (lines 70-83) requires the hash of buyer, price, count and this contract (line 78), recoverSigner(_hash, signature) == projectOwnerAddress (line 79), the signature unused (80-81), then mints. recoverSigner (188-191) builds the EIP-191 digest and calls ECDSAUpgradeable.recover, which calls ecrecover (ECDSAUpgradeable.sol line 152) and reverts when it returns the null address (lines 153-154, 27). changeProjectOwner (179-182) is onlyAdmin (35-38) and requires isActive && !canWithdraw; it succeeds with adminAddress set to the caller and isActive true (state override) and reverts with canWithdraw true. initialize (lines 40-60, initializer) sets adminAddress, projectOwnerAddress and isActive. The signed path is not active at the block: presaleMint with a valid signature reverts 'Address is not allowlisted'. ERC-1271 selectors absent.
 
 ### Checks
 
@@ -476,9 +424,9 @@ CrowdfundingContract is a UUPS implementation (upgradeTo/upgradeToAndCall select
 - Ruled out: An ERC-1271 path: both isValidSignature selectors are absent; presaleMint compares recoverSigner with projectOwnerAddress (lines 79, 188-191).
 - Ruled out: A fixed gas amount: ecrecover is called from Solidity with no gas operand (ECDSAUpgradeable.sol line 152); no replay.
 - Ruled out: A signature rechecked after another party relied on it: the check is in the same call that mints (lines 79, 82).
-- Ruled out: Closed for good: no. Uninitialized (slot 0 zero; owner, adminAddress, projectOwnerAddress zero; isActive false), but initialize is public and succeeds from 0x...09, setting admin, project owner and isActive true; changeProjectOwner and upgrade (line 194) can still replace the key.
-- Ruled out: A live signer at the block: projectOwnerAddress() is zero; presaleMint with a valid signature and no override reverts 'Address is not allowlisted'.
-- Ruled out: Not an unused implementation behind proxies: the EIP-1967 slot is zero; copies and dependents are empty in the dossier.
+- Ruled out: Closed for good: no. The signed path is not active at the block, but initialize (lines 40-60) sets adminAddress, projectOwnerAddress and isActive true, and changeProjectOwner (179-182) and upgrade (line 194) can still replace the key.
+- Ruled out: A live signer at the block: presaleMint with a valid signature and no override reverts 'Address is not allowlisted'.
+- Ruled out: Not an unused implementation behind proxies: the EIP-1967 slot is empty; copies and dependents are empty in the dossier.
 - Ruled out: A direct call doing the same: mint and assistedMint need no signature but charge pricePerNft; only presaleMint passes the signed custom price (lines 63, 67, 82).
 - Ruled out: Setter guards: changeProjectOwner reverts 'Only admin can call this function' at the block and 'cannot change project owner now' with canWithdraw true; it succeeds with adminAddress set to the caller and isActive true.
 - Ruled out: An EIP-7702 delegation still recovers under EIP-8151; an account with real code stops recovering (ECDSAUpgradeable.sol lines 152-154 revert on zero).
