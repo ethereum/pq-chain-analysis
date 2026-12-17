@@ -525,3 +525,52 @@ at	key	who	step	outcome	detail
 2026-12-17T17:49:16Z	signed-shortcut-lost|0xce93ed26535e4fe42e1020c9101f5a535036002e	reader-155	file	removed	findings/voice-ce93ed26-signed-shortcut-lost.md
 2026-12-17T17:49:16Z	signed-shortcut-lost|0xceaf025b9735e5ea109ff9e80e4686004c316010	reader-155	file	re-rated	findings/spin-ceaf025b-signed-shortcut-lost.md
 2026-12-17T17:49:16Z	signed-shortcut-lost|0xced67a36663d834fe4e28aa7ebb40e8b72c2a8e7	reader-155	file	removed	findings/ratchettoken-ced67a36-signed-shortcut-lost.md
+2026-12-17T20:17:31Z	signed-shortcut-lost|0x043418626f7830a50bcaf5fc29c8e3d8a20fd859	reader-155	take		
+2026-12-17T20:17:31Z	signed-shortcut-lost|0x7d3258c5f0ef16598458c99b8af2154e74aeb5b0	reader-155	take		
+2026-12-17T20:17:31Z	signed-shortcut-lost|0xc1f7fe7b421aad3fab9fb5bd4289b77ab14332a0	reader-155	take		
+2026-12-17T20:17:31Z	signed-shortcut-lost|0xc8fc385a01393053c764204d398f79febf8daf91	reader-155	take		
+2026-12-17T20:17:31Z	signed-shortcut-lost|0xda5810b3100be3319e28daa5ca986c2253da54ae	reader-155	take		
+2026-12-17T20:17:31Z	signed-shortcut-lost|0xfa181d68a3c47aafa3faca1115bce5c45920f18e	reader-155	take		
+2026-12-17T20:17:31Z	signed-shortcut-lost|0xfb5101d8f0dfa0a27db4087bb8549ae373614559	reader-155	take		
+2026-12-17T20:24:41Z	signed-shortcut-lost|0xda5810b3100be3319e28daa5ca986c2253da54ae	a-da5810b3	author	finding	confirmed INFORMATIONAL PQ-19 as ratchettoken-da5810b3-signed-shortcut-lost
+2026-12-17T20:25:01Z	signed-shortcut-lost|0x7d3258c5f0ef16598458c99b8af2154e74aeb5b0	a-7d3258c5	author	finding	confirmed INFORMATIONAL PQ-19 as bulltoken-7d3258c5-signed-shortcut-lost
+2026-12-17T20:25:45Z	signed-shortcut-lost|0x043418626f7830a50bcaf5fc29c8e3d8a20fd859	a-04341862	author	finding	confirmed INFORMATIONAL PQ-19 as synthetictoken-04341862-signed-shortcut-lost
+2026-12-17T20:25:54Z	signed-shortcut-lost|0xc8fc385a01393053c764204d398f79febf8daf91	a-c8fc385a	author	finding	confirmed INFORMATIONAL PQ-19 as synthetictoken-c8fc385a-signed-shortcut-lost
+2026-12-17T20:26:26Z	signed-shortcut-lost|0xfa181d68a3c47aafa3faca1115bce5c45920f18e	a-fa181d68	author	finding	confirmed INFORMATIONAL PQ-19 as test-fa181d68-signed-shortcut-lost
+2026-12-17T20:26:59Z	signed-shortcut-lost|0xfb5101d8f0dfa0a27db4087bb8549ae373614559	a-fb5101d8	author	finding	candidate INFORMATIONAL PQ-19 as oftupgradeable-fb5101d8-signed-shortcut-lost
+2026-12-17T20:28:56Z	signed-shortcut-lost|0xc1f7fe7b421aad3fab9fb5bd4289b77ab14332a0	a-c1f7fe7b	author	finding	candidate INFORMATIONAL PQ-19 as contract-c1f7fe7b-signed-shortcut-lost
+2026-12-17T20:31:45Z	signed-shortcut-lost|0xda5810b3100be3319e28daa5ca986c2253da54ae	r-da5810b3	refuter	agree	
+2026-12-17T20:31:47Z	signed-shortcut-lost|0xfb5101d8f0dfa0a27db4087bb8549ae373614559	r-fb5101d8	refuter	agree	
+2026-12-17T20:31:49Z	signed-shortcut-lost|0xc8fc385a01393053c764204d398f79febf8daf91	r-c8fc385a	refuter	agree	
+2026-12-17T20:31:55Z	signed-shortcut-lost|0x043418626f7830a50bcaf5fc29c8e3d8a20fd859	r-04341862	refuter	agree	
+2026-12-17T20:32:34Z	signed-shortcut-lost|0x7d3258c5f0ef16598458c99b8af2154e74aeb5b0	r-7d3258c5	refuter	agree	
+2026-12-17T20:32:45Z	signed-shortcut-lost|0xfa181d68a3c47aafa3faca1115bce5c45920f18e	r-fa181d68	refuter	agree	
+2026-12-17T20:33:05Z	signed-shortcut-lost|0xc1f7fe7b421aad3fab9fb5bd4289b77ab14332a0	r-c1f7fe7b	refuter	agree	
+2026-12-17T20:33:23Z	signed-shortcut-lost|0xfa181d68a3c47aafa3faca1115bce5c45920f18e	reader-155	reader	kept	Added row (proxy or token in use behind a removed row): ECDSA-only signed path beside a direct call, a migration notice, INFORMATIONAL. Author and refuter agree.
+2026-12-17T20:33:24Z	signed-shortcut-lost|0xc1f7fe7b421aad3fab9fb5bd4289b77ab14332a0	reader-155	reader	kept	Added row (proxy or token in use behind a removed row): ECDSA-only signed path beside a direct call, a migration notice, INFORMATIONAL. Author and refuter agree.
+2026-12-17T20:33:25Z	signed-shortcut-lost|0xfb5101d8f0dfa0a27db4087bb8549ae373614559	reader-155	reader	kept	Added row (proxy or token in use behind a removed row): ECDSA-only signed path beside a direct call, a migration notice, INFORMATIONAL. Author and refuter agree.
+2026-12-17T20:33:27Z	signed-shortcut-lost|0x043418626f7830a50bcaf5fc29c8e3d8a20fd859	reader-155	reader	kept	Added row (proxy or token in use behind a removed row): ECDSA-only signed path beside a direct call, a migration notice, INFORMATIONAL. Author and refuter agree.
+2026-12-17T20:33:27Z	signed-shortcut-lost|0xc8fc385a01393053c764204d398f79febf8daf91	reader-155	reader	kept	Added row (proxy or token in use behind a removed row): ECDSA-only signed path beside a direct call, a migration notice, INFORMATIONAL. Author and refuter agree.
+2026-12-17T20:33:28Z	signed-shortcut-lost|0xda5810b3100be3319e28daa5ca986c2253da54ae	reader-155	reader	kept	Added row (proxy or token in use behind a removed row): ECDSA-only signed path beside a direct call, a migration notice, INFORMATIONAL. Author and refuter agree.
+2026-12-17T20:33:29Z	signed-shortcut-lost|0x7d3258c5f0ef16598458c99b8af2154e74aeb5b0	reader-155	reader	kept	Added row (proxy or token in use behind a removed row): ECDSA-only signed path beside a direct call, a migration notice, INFORMATIONAL. Author and refuter agree.
+2026-12-17T20:33:54Z	signed-shortcut-lost|0xfa181d68a3c47aafa3faca1115bce5c45920f18e	reader-155	reopen		settled as kept by mistake: the card re-rates LOW to INFORMATIONAL
+2026-12-17T20:33:55Z	signed-shortcut-lost|0xfa181d68a3c47aafa3faca1115bce5c45920f18e	reader-155	reader	re-rated	Added row (proxy or token in use behind a removed row): ECDSA-only signed path beside a direct call, a migration notice, INFORMATIONAL (was LOW). Author and refuter agree.
+2026-12-17T20:33:56Z	signed-shortcut-lost|0xc1f7fe7b421aad3fab9fb5bd4289b77ab14332a0	reader-155	reopen		settled as kept by mistake: the card re-rates LOW to INFORMATIONAL
+2026-12-17T20:33:57Z	signed-shortcut-lost|0xc1f7fe7b421aad3fab9fb5bd4289b77ab14332a0	reader-155	reader	re-rated	Added row (proxy or token in use behind a removed row): ECDSA-only signed path beside a direct call, a migration notice, INFORMATIONAL (was LOW). Author and refuter agree.
+2026-12-17T20:33:57Z	signed-shortcut-lost|0xfb5101d8f0dfa0a27db4087bb8549ae373614559	reader-155	reopen		settled as kept by mistake: the card re-rates LOW to INFORMATIONAL
+2026-12-17T20:33:58Z	signed-shortcut-lost|0xfb5101d8f0dfa0a27db4087bb8549ae373614559	reader-155	reader	re-rated	Added row (proxy or token in use behind a removed row): ECDSA-only signed path beside a direct call, a migration notice, INFORMATIONAL (was LOW). Author and refuter agree.
+2026-12-17T20:33:59Z	signed-shortcut-lost|0xc8fc385a01393053c764204d398f79febf8daf91	reader-155	reopen		settled as kept by mistake: the card re-rates LOW to INFORMATIONAL
+2026-12-17T20:34:00Z	signed-shortcut-lost|0x043418626f7830a50bcaf5fc29c8e3d8a20fd859	reader-155	reopen		settled as kept by mistake: the card re-rates LOW to INFORMATIONAL
+2026-12-17T20:34:00Z	signed-shortcut-lost|0xc8fc385a01393053c764204d398f79febf8daf91	reader-155	reader	re-rated	Added row (proxy or token in use behind a removed row): ECDSA-only signed path beside a direct call, a migration notice, INFORMATIONAL (was LOW). Author and refuter agree.
+2026-12-17T20:34:01Z	signed-shortcut-lost|0x043418626f7830a50bcaf5fc29c8e3d8a20fd859	reader-155	reader	re-rated	Added row (proxy or token in use behind a removed row): ECDSA-only signed path beside a direct call, a migration notice, INFORMATIONAL (was LOW). Author and refuter agree.
+2026-12-17T20:34:02Z	signed-shortcut-lost|0xda5810b3100be3319e28daa5ca986c2253da54ae	reader-155	reopen		settled as kept by mistake: the card re-rates LOW to INFORMATIONAL
+2026-12-17T20:34:03Z	signed-shortcut-lost|0x7d3258c5f0ef16598458c99b8af2154e74aeb5b0	reader-155	reopen		settled as kept by mistake: the card re-rates LOW to INFORMATIONAL
+2026-12-17T20:34:03Z	signed-shortcut-lost|0xda5810b3100be3319e28daa5ca986c2253da54ae	reader-155	reader	re-rated	Added row (proxy or token in use behind a removed row): ECDSA-only signed path beside a direct call, a migration notice, INFORMATIONAL (was LOW). Author and refuter agree.
+2026-12-17T20:34:04Z	signed-shortcut-lost|0x7d3258c5f0ef16598458c99b8af2154e74aeb5b0	reader-155	reader	re-rated	Added row (proxy or token in use behind a removed row): ECDSA-only signed path beside a direct call, a migration notice, INFORMATIONAL (was LOW). Author and refuter agree.
+2026-12-17T20:35:55Z	signed-shortcut-lost|0x043418626f7830a50bcaf5fc29c8e3d8a20fd859	reader-155	file	re-rated	findings/synthetictoken-04341862-signed-shortcut-lost.md
+2026-12-17T20:35:55Z	signed-shortcut-lost|0x7d3258c5f0ef16598458c99b8af2154e74aeb5b0	reader-155	file	re-rated	findings/bulltoken-7d3258c5-signed-shortcut-lost.md
+2026-12-17T20:35:55Z	signed-shortcut-lost|0xc1f7fe7b421aad3fab9fb5bd4289b77ab14332a0	reader-155	file	re-rated	findings/contract-c1f7fe7b-signed-shortcut-lost.md
+2026-12-17T20:35:55Z	signed-shortcut-lost|0xc8fc385a01393053c764204d398f79febf8daf91	reader-155	file	re-rated	findings/synthetictoken-c8fc385a-signed-shortcut-lost.md
+2026-12-17T20:35:55Z	signed-shortcut-lost|0xda5810b3100be3319e28daa5ca986c2253da54ae	reader-155	file	re-rated	findings/ratchettoken-da5810b3-signed-shortcut-lost.md
+2026-12-17T20:35:55Z	signed-shortcut-lost|0xfa181d68a3c47aafa3faca1115bce5c45920f18e	reader-155	file	re-rated	findings/test-fa181d68-signed-shortcut-lost.md
+2026-12-17T20:35:55Z	signed-shortcut-lost|0xfb5101d8f0dfa0a27db4087bb8549ae373614559	reader-155	file	re-rated	findings/oftupgradeable-fb5101d8-signed-shortcut-lost.md
