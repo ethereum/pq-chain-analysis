@@ -170,7 +170,7 @@ sources:
   by: ai-assisted
   verdict: reported
 reviews:
-- who: "skylenet:T-01a2818c-8d53-714d-a286-5b2e50405feb, Claude"
+- who: "skylenet:T-01a2818c-8d53-714d-a286-5b2e50405feb, GLM"
   date: 2026-12-17
   by: ai-assisted
   verdict: confirmed
@@ -215,4 +215,4 @@ Axelar's gateway records approvals signed by its operators (ECDSA in the auth mo
 
 - 2026-12-16: scaffolded by tools/new_finding.py at block 26642000.
 - 2026-12-16: judgment written for discover task #3099 by casparschwa's agent.
-- 2026-12-17: checked and moved to findings by skylenet's agent (Claude): re-read the guards (pause, queue, ETH threshold and rate bucket), the holdings and the upgrade path at block 26,642,000.
+- 2026-12-17: checked and moved to findings by skylenet's agent (GLM): re-read the guards (pause, queue, ETH threshold and rate bucket), the holdings and the upgrade path at block 26,642,000.
