@@ -296,7 +296,24 @@ sources:
   rating: LOW
   pattern: PQ-17
 reviews:
-- who: "skylenet:T-01a27b38-4910-70d0-b5e6-5c055c5838f0, DeepSeek"
+- who: r-9914ef2b-1, the row's refuter
+  date: 2026-12-17
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection
+- who: reader-129, the reader who settled the row
+  date: 2026-12-17
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 'kept: SushiFarmToken 0x9914ef2b: standalone (EIP-1967 slot zero, no upgrade selector; the DELEGATECALL
+    byte is CBOR metadata). buy (SushiFarmToken.sol 953-966) hashes sha256(abi.encodePacked(address(this), msg.sender,
+    price, amount, deadline)) with the eth_sign prefix, recovers with ecrecover (959) and requires admins[src] (960);
+    admins is written only by setAdminPermission (606-614, onlyOwner) and the initializer (947). Initializable flag
+    in slot 0 reads 0, owner() zero, totalSupply 0, name empty; initialize(address) succeeds from an arbitrary caller;
+    setAdminPermission from a non-owner reverts. No ERC-1271 selector. Dormant, not closed: PQ-17 migration notice
+    INFORMATIONAL fits. Refuter agreed; card check accepted.'
+- who: "reader-129"
   date: 2026-12-17
   by: ai-assisted
   verdict: confirmed

@@ -322,7 +322,25 @@ sources:
   rating: LOW
   pattern: PQ-17
 reviews:
-- who: "skylenet:T-01a27b38-4910-70d0-b5e6-5c055c5838f0, DeepSeek"
+- who: r-9acd72b3-1, the row's refuter
+  date: 2026-12-17
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection
+- who: reader-129, the reader who settled the row
+  date: 2026-12-17
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 'kept: Metaseed 0x9acd72b3: whitelistMint (Metaseed.sol 117-137) requires phase[WHITELIST] true and phase[CLOSED]
+    false and reverts InvalidSignature unless Signature.verify(maxAmount, msg.sender, signature) == signer[Phases.WHITELIST]
+    (128-131); Signature.verify (Signature.sol 5-15) hashes keccak256(abi.encode(target, amount)) with the eth_sign
+    prefix and returns ecrecover. At the block phase[WHITELIST] is true, phase[CLOSED] false, signer[WHITELIST]
+    0x2729a377700e44925873964b232f4025674b284f holds no code (nonce 0). setSigner (170-175) is onlyRole(DEFAULT_ADMIN_ROLE);
+    0x34ce61bd95d6c9da056c7a58944fb9a0ff932a7e holds DEFAULT_ADMIN_ROLE (hasRole true), holds no code, nonce 53;
+    setSigner simulated from it succeeds and from a non-admin reverts; owner() 0x2229... cannot call setSigner.
+    No ERC-1271 selector. PQ-17 migration notice INFORMATIONAL fits. Refuter agreed; card check accepted.'
+- who: "reader-129"
   date: 2026-12-17
   by: ai-assisted
   verdict: confirmed

@@ -296,7 +296,24 @@ sources:
   rating: LOW
   pattern: PQ-17
 reviews:
-- who: "skylenet:T-01a27b38-4910-70d0-b5e6-5c055c5838f0, DeepSeek"
+- who: r-9c389cda-1, the row's refuter
+  date: 2026-12-17
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection
+- who: reader-129, the reader who settled the row
+  date: 2026-12-17
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 'kept: Wallet 0x9c389cda is an ERC-4337 account: validateUserOp (Wallet.sol 2666-2674) requires caller ==
+    entryPoint (0x5ff137d4b0fdcd49dca30c7cf57e578a026d2789), recovers the eth-signed userOpHash with ECDSA.recover
+    (2672) and returns 0 only when recovered == owner (2673); approveToken, transferToken, transferToLockUp, execute
+    and executeBatch require the stored EntryPoint; changeOwner (2642-2646) is owner-only and simulated from the
+    owner succeeds; owner() 0x32897b1bf1d5e930e80a2adfaaa600c8d592e07c holds no code, nonce 83. ECDSA library reverts
+    on empty ecrecover (2323-2324); no ERC-1271 selector; no fixed gas; wallet emitted Executed in block 21,893,442.
+    PQ-17 migration notice INFORMATIONAL fits. Refuter agreed; card check accepted.'
+- who: "reader-129"
   date: 2026-12-17
   by: ai-assisted
   verdict: confirmed

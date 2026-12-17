@@ -247,7 +247,26 @@ sources:
   rating: LOW
   pattern: PQ-17
 reviews:
-- who: "skylenet:T-01a27b38-4910-70d0-b5e6-5c055c5838f0, DeepSeek"
+- who: r-98735bf0-1, the row's refuter
+  date: 2026-12-17
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection
+- who: reader-129, the reader who settled the row
+  date: 2026-12-17
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 'kept: GemsClaims 0x98735bf0: claimGems (GemsClaims.sol 146-185) calls _verifySign (249-262) before the
+    merkle proof; _verifySign hashes keccak256(abi.encodePacked(msg.sender, gemsTokenAmount, ids, quantity)) with
+    the eth_sign prefix and requires ECDSA.recover(...) == signerWallet (OpenZeppelin ECDSA.sol 139-147, ecrecover
+    precompile, empty result reverts), then pays from gemsWallet 0xF260948d66e6be1E685335E2ff7490EC79145eAb (holds
+    2,347,734.498 GEMS and has approved this contract for the same). signerWallet 0xfd90FD4D1199fBb6f9F0fFf72E63EAD9F7de67eD
+    holds no code (nonce 0); changeSigner (203-213) is onlyOwner; owner() is Safe 0x574197bdf0f7c3b68732a2c07a9b653f0bf21bae
+    (threshold 2, 7 owners, nonce 11); a non-owner changeSigner simulation reverts OwnableUnauthorizedAccount. No
+    ERC-1271 selector. Claim path open (root set, wallet funded and approved); PQ-17 migration notice INFORMATIONAL
+    fits. Refuter agreed; card check accepted.'
+- who: "reader-129"
   date: 2026-12-17
   by: ai-assisted
   verdict: confirmed

@@ -370,7 +370,25 @@ sources:
   rating: LOW
   pattern: PQ-17
 reviews:
-- who: "skylenet:T-01a27b38-4910-70d0-b5e6-5c055c5838f0, DeepSeek"
+- who: r-9989c0c1-1, the row's refuter
+  date: 2026-12-17
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection
+- who: reader-129, the reader who settled the row
+  date: 2026-12-17
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 'kept: Payroll 0x9989c0c1: acceptRelayedCall (Payroll.sol 2464-2496) hashes relay, from, encodedFunction,
+    transactionFee, gasPrice, gasLimit, nonce, getHubAddr() and address(this) with the eth_sign prefix, recovers
+    approvalData with ECDSA.recover (2477) and returns approve (0) only when the recovered address equals owner()
+    (2491), else reject 11 (2494); state-override probes confirm owner slot 51 decides and the GSNBouncerSignature
+    trusted signer is not read. owner() 0x0492b9170ec01d91f3aa721ff8ada42dd33fbbb8 is an EOA (no code, nonce 938);
+    transferOwnership is onlyOwner and succeeds from the owner; other callers revert; initialize reverts already
+    initialized; nextSalaryId 1, 0 ETH; direct calls still work; no ERC-1271. Dormant but open (relay path fundable
+    via depositFor): PQ-17 migration notice INFORMATIONAL fits. Refuter agreed; card check accepted.'
+- who: "reader-129"
   date: 2026-12-17
   by: ai-assisted
   verdict: confirmed
