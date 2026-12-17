@@ -1,0 +1,12 @@
+{
+ "verdict": "accept",
+ "class": "",
+ "reason": "setTotalYieldAccrued needs ECDSA.recover plus the directory's oracle role (lines 78, 90); a 3-of-5 Safe holding ADMIN_ROLE administers that role; the node confirms the signer and last update.",
+ "notes": [
+  "Node at block 26438999: signer 0xb5f6...7894 has nonce 0, the Safe's VERSION is 1.4.1, and the last update was 2025-05-13 05:00 UTC, all as the notes say.",
+  "The note that the oracle can be replaced 'through the long timelock' matches setOracle (Directory.sol:386), which requires TIMELOCK_LONG; who holds that role was not read."
+ ],
+ "claims": "b8b9b6fcf3b4a1c279053e9a10f8704ab1ca109337a78c50b206c694cf644997",
+ "model": "another model, from --prepare",
+ "at": "2026-12-17T02:53:40Z"
+}

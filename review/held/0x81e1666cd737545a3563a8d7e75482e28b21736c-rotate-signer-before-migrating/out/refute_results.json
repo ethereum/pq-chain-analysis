@@ -1,0 +1,56 @@
+[
+ {
+  "id": "chk-or",
+  "says": "SignatureChecker tries ECDSA, else asks the signer through ERC-1271 with the same signature",
+  "status": "ok",
+  "found": "contracts/independenceLP.sol lines 854-858: function isValidSignatureNow(address signer, bytes32 hash, bytes memory signature) internal view returns (bool) { (addre"
+ },
+ {
+  "id": "chk-1271-full",
+  "says": "the ERC-1271 call carries the full signature bytes",
+  "status": "ok",
+  "found": "contracts/independenceLP.sol lines 873-874: (bool success, bytes memory result) = signer.staticcall( abi.encodeWithSelector(IERC1271.isValidSignature.selector, hash"
+ },
+ {
+  "id": "chk-match",
+  "says": "matchSigner uses only SignatureChecker",
+  "status": "ok",
+  "found": "contracts/independenceLP.sol lines 1998-2004: function matchSigner( address signer, bytes32 hash, bytes memory signature ) private view returns (bool) { return Signat"
+ },
+ {
+  "id": "chk-only",
+  "says": "the sale's signature requirement is matchSigner with the stored signer",
+  "status": "ok",
+  "found": "contracts/independenceLP.sol lines 1966-1973: require( matchSigner( signer, getCosignDigest(mintType, payTokenIndex, sender, num64), signature ), \"Invalid signature\" "
+ },
+ {
+  "id": "no-permit",
+  "says": "the Solmate permit is not compiled in",
+  "status": "ok",
+  "found": "0xd505accf absent"
+ },
+ {
+  "id": "has-1271",
+  "says": "the ERC-1271 selector is pushed in the runtime code",
+  "status": "ok",
+  "found": "present in 10,535 bytes"
+ },
+ {
+  "id": "signer-now",
+  "says": "the stored cosigner at the block",
+  "status": "ok",
+  "found": "False, 1, 1, 300, 0x464868685f5ed7cc8260840a8a0e797f48b0dbd0, 0xf9f477d9b8e772ae5138d91d7d7b88a05d62e62e"
+ },
+ {
+  "id": "signer-eoa",
+  "says": "the cosigner has no code at the block",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "owner-now",
+  "says": "the owner who can call setCosigner",
+  "status": "ok",
+  "found": "0x464868685f5ed7cc8260840a8a0e797f48b0dbd0"
+ }
+]

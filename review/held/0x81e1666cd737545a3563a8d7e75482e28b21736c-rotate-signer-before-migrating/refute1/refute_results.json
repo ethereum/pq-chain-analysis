@@ -1,0 +1,56 @@
+[
+ {
+  "id": "sigcheck",
+  "says": "SignatureChecker tries ECDSA then asks the signer through ERC-1271",
+  "status": "ok",
+  "found": "contracts/independenceLP.sol lines 854-858: function isValidSignatureNow(address signer, bytes32 hash, bytes memory signature) internal view returns (bool) { (addre"
+ },
+ {
+  "id": "erc1271-full",
+  "says": "the ERC-1271 call carries the full signature",
+  "status": "ok",
+  "found": "contracts/independenceLP.sol lines 873-874: (bool success, bytes memory result) = signer.staticcall( abi.encodeWithSelector(IERC1271.isValidSignature.selector, hash"
+ },
+ {
+  "id": "matchsigner",
+  "says": "matchSigner uses only SignatureChecker",
+  "status": "ok",
+  "found": "contracts/independenceLP.sol lines 1998-2004: function matchSigner( address signer, bytes32 hash, bytes memory signature ) private view returns (bool) { return Signat"
+ },
+ {
+  "id": "only-signer",
+  "says": "the sale path checks the stored cosigner",
+  "status": "ok",
+  "found": "contracts/independenceLP.sol lines 1797-1802: _validateSignature( mintType, payTokenIndex, lpInfo.expireTime, sender, lpInfo.signer,"
+ },
+ {
+  "id": "setcosigner",
+  "says": "the owner can replace the cosigner, which stays checked the same way",
+  "status": "ok",
+  "found": "contracts/independenceLP.sol lines 1738-1739: function setCosigner(address _signer) external onlyOwner { lpInfo.signer = _signer;"
+ },
+ {
+  "id": "sel-1271",
+  "says": "the ERC-1271 selector is compiled in",
+  "status": "ok",
+  "found": "present in 10,535 bytes"
+ },
+ {
+  "id": "no-permit",
+  "says": "no plain-ECDSA permit path is compiled in",
+  "status": "ok",
+  "found": "0xd505accf absent"
+ },
+ {
+  "id": "impl-slot",
+  "says": "the address is not an EIP-1967 proxy",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "signer",
+  "says": "the stored cosigner at the block",
+  "status": "ok",
+  "found": "False, 1, 1, 300, 0x464868685f5ed7cc8260840a8a0e797f48b0dbd0, 0xf9f477d9b8e772ae5138d91d7d7b88a05d62e62e"
+ }
+]

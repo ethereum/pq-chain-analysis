@@ -1,0 +1,57 @@
+{
+ "cold_read": {
+  "what_is_wrong": "The oracle accepts a yield report only when its ECDSA signature recovers to a key holding the directory's oracle role; if that key's account takes real code, the recovery fails and reports stop.",
+  "how_bad": "A notice (INFORMATIONAL): the oracle is dormant (no report since 13 May 2025) and nothing breaks unless the key holder moves its account to code; the effect is liveness of yield reports.",
+  "whose_money": "The oracle holds nothing ($0); the yield it reports feeds the Constellation ETH vault, but the card does not name whose money depends on it.",
+  "what_can_the_team_do": "Have the admin Safe grant the oracle role to a new key and revoke the old one before the signer's account takes code."
+ },
+ "parts": [
+  {"part": "what-1", "holds": true, "why": "PoAConstellationOracle.sol lines 77-92: setTotalYieldAccrued recovers with OpenZeppelin ECDSA.recover and requires _directory.hasRole(ADMIN_ORACLE_ROLE, recovered); WETHVault.sol line 193 reads this oracle via the directory; line 118 stores block.timestamp on every accepted report and the stored value is 1747112435 (13 May 2025), so no report since then", "checks": ["c-recover", "c-role", "c-dirptr", "c-setts", "c-lastupd"]},
+  {"part": "what-2", "holds": true, "why": "Plain ECDSA.recover, no ERC-1271 or code-size branch; Directory does not override grantRole; ADMIN_ROLE administers ADMIN_ORACLE_ROLE (Directory.sol line 324) and the Safe holds ADMIN_ROLE", "checks": ["c-recover", "c-no1271", "c-roleadmin", "c-admin"]},
+  {"part": "evidence-1", "holds": true, "why": "Lines 78 and 90 of PoAConstellationOracle.sol say exactly this", "checks": ["c-recover", "c-role"]},
+  {"part": "evidence-2", "holds": true, "why": "getRoleAdmin(ADMIN_ORACLE_ROLE) is ADMIN_ROLE, the Safe holds ADMIN_ROLE, threshold 3", "checks": ["c-roleadmin", "c-admin", "c-threshold"]},
+  {"part": "evidence-3", "holds": true, "why": "The stored last-update time is 1747112435 and the yield is 0 at the block; the signer 0xb5f6...7894 still holds the role; the card now says this is the last report since 13 May 2025", "checks": ["c-lastupd", "c-yield", "c-signerrole"]},
+  {"part": "title", "holds": true, "why": "Now states the dormancy (last report 13 May 2025) and that a new signer is needed if the key's account takes code, which the admin Safe can grant", "checks": ["c-lastupd", "c-setts", "c-roleadmin", "c-admin"]},
+  {"part": "justification", "holds": true, "why": "Breaks only if the key's account takes code; the admin Safe can grant the role to a new key", "checks": ["c-roleadmin", "c-admin"]},
+  {"part": "severity", "holds": true, "why": "PQ-17 notice: nothing fails under the change with nobody migrating (no fixed gas, plain ecrecover via OZ ECDSA); INFORMATIONAL", "checks": ["c-recover", "c-signercode"]},
+  {"part": "pattern", "holds": true, "why": "One replaceable signing key checked by ECDSA: PQ-17", "checks": ["c-role", "c-roleadmin"]},
+  {"part": "action", "holds": true, "why": "grantRole/revokeRole are OZ AccessControl, not overridden in Directory, callable by ADMIN_ROLE holders", "checks": ["c-roleadmin", "c-admin"]},
+  {"part": "whose", "holds": true, "why": "value.usd is 0 for this address (it holds no ETH), so whose may stay empty", "checks": ["c-eth"]},
+  {"part": "facts", "holds": true, "why": "project nodeset: line 16 of the verified source points to nodeset.io", "checks": ["c-team"]}
+ ],
+ "attempts": {
+  "erc1271": {"result": "tried-holds", "note": "setTotalYieldAccrued uses OpenZeppelin ECDSA.recover only; no ERC-1271 or code-size branch, and no other path sets the yield", "checks": ["c-recover", "c-no1271"]},
+  "unused-implementation": {"result": "does-not-apply", "note": "the address is the ERC1967 proxy itself, named by the directory as its oracle; its implementation is 0x9c77...3c27", "checks": ["c-impl", "c-dirptr"]},
+  "key-state": {"result": "tried-holds", "note": "0xb5f6...7894 holds ADMIN_ORACLE_ROLE and has no code", "checks": ["c-signerrole", "c-signercode"]},
+  "setter": {"result": "tried-holds", "note": "Directory inherits OZ grantRole/revokeRole unchanged; ADMIN_ROLE administers the oracle role and a 3-of-5 Safe holds ADMIN_ROLE", "checks": ["c-roleadmin", "c-admin", "c-threshold"]},
+  "path-closed": {"result": "tried-holds", "note": "Not closed: the role holder is live, the directory still names this proxy as oracle, oracleError() answers 0. Dormant since 13 May 2025, which the card now states", "checks": ["c-dirptr", "c-oracleerr", "c-lastupd"]},
+  "direct-path": {"result": "tried-holds", "note": "No other function writes _totalYieldAccrued in PoAConstellationOracle.sol; the only setter is the signed one", "checks": ["c-recover"]},
+  "rechecked-later": {"result": "does-not-apply", "note": "Reports are checked once on submission; no party holds a signature the contract re-checks later"},
+  "taken-back": {"result": "does-not-apply", "note": "A notice, not a rated PQ-15 finding"},
+  "wrong-code": {"result": "tried-holds", "note": "The EIP-1967 implementation slot of this address points to 0x9c77...3c27, whose verified source the card cites", "checks": ["c-impl"]},
+  "value-whose": {"result": "tried-holds", "note": "The proxy holds 0 ETH; the card shows $0 for this address only", "checks": ["c-eth"]},
+  "children": {"result": "does-not-apply", "note": "The signature is checked in this contract; the directory only answers hasRole"},
+  "gas": {"result": "does-not-apply", "note": "Not a gas finding; ECDSA.recover calls ecrecover with all remaining gas"},
+  "breaks-by-itself": {"result": "tried-holds", "note": "The signer has no code and OZ ECDSA forwards all gas to ecrecover, so EIP-8151 alone does not break it", "checks": ["c-signercode", "c-recover"]}
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {"id": "c-recover", "source": "0x9c778410221841a35e0eea0e82e27cce78ee3c27", "file": "contracts/Constellation/PoAConstellationOracle.sol", "line": 78, "has": "address recoveredAddress = ECDSA.recover(", "says": "the report signer is recovered with plain ECDSA"},
+  {"id": "c-role", "source": "0x9c778410221841a35e0eea0e82e27cce78ee3c27", "file": "contracts/Constellation/PoAConstellationOracle.sol", "line": 90, "has": "_directory.hasRole(Constants.ADMIN_ORACLE_ROLE, recoveredAddress),", "says": "the signer must hold the oracle role"},
+  {"id": "c-setts", "source": "0x9c778410221841a35e0eea0e82e27cce78ee3c27", "file": "contracts/Constellation/PoAConstellationOracle.sol", "line": 118, "has": "_lastUpdatedTotalYieldAccrued = block.timestamp;", "says": "every accepted report stores its block time"},
+  {"id": "c-lastupd", "call": "0x81c1001e1621d05be250814123cc81bbb244cb07", "fn": "getLastUpdatedTotalYieldAccrued()(uint256)", "is": 1747112435, "says": "the last accepted report is from 13 May 2025"},
+  {"id": "c-yield", "call": "0x81c1001e1621d05be250814123cc81bbb244cb07", "fn": "getTotalYieldAccrued()(int256)", "is": 0, "says": "the stored yield is zero"},
+  {"id": "c-dirptr", "call": "0x4343743dbc46f67d3340b45286d8cdc13c8575de", "fn": "getOracleAddress()(address)", "is": "0x81c1001e1621d05be250814123cc81bbb244cb07", "says": "the directory names this proxy as its oracle"},
+  {"id": "c-roleadmin", "call": "0x4343743dbc46f67d3340b45286d8cdc13c8575de", "fn": "getRoleAdmin(bytes32)(bytes32)", "args": ["0xdda624b3662baf31aa915881b356244968cde3515a35d4018b798d68391991c6"], "is": "0xa49807205ce4d355092ef5a8a18f56e8913cf4a201fbe287825b095693c21775", "says": "ADMIN_ROLE administers the oracle role"},
+  {"id": "c-admin", "call": "0x4343743dbc46f67d3340b45286d8cdc13c8575de", "fn": "hasRole(bytes32,address)(bool)", "args": ["0xa49807205ce4d355092ef5a8a18f56e8913cf4a201fbe287825b095693c21775", "0xa4539a9ece2a653afc7c8dd49d27dd079ed19d00"], "is": true, "says": "the Safe holds ADMIN_ROLE"},
+  {"id": "c-threshold", "call": "0xa4539a9ece2a653afc7c8dd49d27dd079ed19d00", "fn": "getThreshold()(uint256)", "is": 3, "says": "the Safe needs 3 signatures"},
+  {"id": "c-signerrole", "call": "0x4343743dbc46f67d3340b45286d8cdc13c8575de", "fn": "hasRole(bytes32,address)(bool)", "args": ["0xdda624b3662baf31aa915881b356244968cde3515a35d4018b798d68391991c6", "0xb5f6eede05036a42af492638ec0a1704e7ce7894"], "is": true, "says": "the signing key holds the oracle role"},
+  {"id": "c-signercode", "code": "0xb5f6eede05036a42af492638ec0a1704e7ce7894", "is": "empty", "says": "the signing key's account has no code"},
+  {"id": "c-oracleerr", "call": "0x102809fe582ecaa527bb316dcc4e99fc35fbabb9", "fn": "oracleError()(uint256)", "is": 0, "says": "the operator distributor the report path calls answers"},
+  {"id": "c-impl", "storage": "0x81c1001e1621d05be250814123cc81bbb244cb07", "slot": "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc", "is": "0x0000000000000000000000009c778410221841a35e0eea0e82e27cce78ee3c27", "says": "the proxy runs the cited implementation"},
+  {"id": "c-no1271", "bytecode": "0x9c778410221841a35e0eea0e82e27cce78ee3c27", "has": "1626ba7e", "absent": true, "says": "the ERC-1271 selector is not in the implementation code"},
+  {"id": "c-eth", "call": "0xcA11bde05977b3631167028862bE2a173976CA11", "fn": "getEthBalance(address)(uint256)", "args": ["0x81c1001e1621d05be250814123cc81bbb244cb07"], "is": 0, "says": "the proxy holds no ETH"},
+  {"id": "c-team", "source": "0x9c778410221841a35e0eea0e82e27cce78ee3c27", "file": "contracts/Constellation/PoAConstellationOracle.sol", "line": 16, "has": "For more information, visit https://nodeset.io", "says": "the source names NodeSet"}
+ ]
+}

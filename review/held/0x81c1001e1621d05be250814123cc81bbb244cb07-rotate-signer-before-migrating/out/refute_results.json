@@ -1,0 +1,98 @@
+[
+ {
+  "id": "c-recover",
+  "says": "the report signer is recovered with plain ECDSA",
+  "status": "ok",
+  "found": "contracts/Constellation/PoAConstellationOracle.sol lines 78-78: address recoveredAddress = ECDSA.recover("
+ },
+ {
+  "id": "c-role",
+  "says": "the signer must hold the oracle role",
+  "status": "ok",
+  "found": "contracts/Constellation/PoAConstellationOracle.sol lines 90-90: _directory.hasRole(Constants.ADMIN_ORACLE_ROLE, recoveredAddress),"
+ },
+ {
+  "id": "c-setts",
+  "says": "every accepted report stores its block time",
+  "status": "ok",
+  "found": "contracts/Constellation/PoAConstellationOracle.sol lines 118-118: _lastUpdatedTotalYieldAccrued = block.timestamp;"
+ },
+ {
+  "id": "c-lastupd",
+  "says": "the last accepted report is from 13 May 2025",
+  "status": "ok",
+  "found": "1747112435"
+ },
+ {
+  "id": "c-yield",
+  "says": "the stored yield is zero",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "c-dirptr",
+  "says": "the directory names this proxy as its oracle",
+  "status": "ok",
+  "found": "0x81c1001e1621d05be250814123cc81bbb244cb07"
+ },
+ {
+  "id": "c-roleadmin",
+  "says": "ADMIN_ROLE administers the oracle role",
+  "status": "ok",
+  "found": "0xa49807205ce4d355092ef5a8a18f56e8913cf4a201fbe287825b095693c21775"
+ },
+ {
+  "id": "c-admin",
+  "says": "the Safe holds ADMIN_ROLE",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "c-threshold",
+  "says": "the Safe needs 3 signatures",
+  "status": "ok",
+  "found": "3"
+ },
+ {
+  "id": "c-signerrole",
+  "says": "the signing key holds the oracle role",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "c-signercode",
+  "says": "the signing key's account has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "c-oracleerr",
+  "says": "the operator distributor the report path calls answers",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "c-impl",
+  "says": "the proxy runs the cited implementation",
+  "status": "ok",
+  "found": "0x0000000000000000000000009c778410221841a35e0eea0e82e27cce78ee3c27"
+ },
+ {
+  "id": "c-no1271",
+  "says": "the ERC-1271 selector is not in the implementation code",
+  "status": "ok",
+  "found": "absent in 6,026 bytes"
+ },
+ {
+  "id": "c-eth",
+  "says": "the proxy holds no ETH",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "c-team",
+  "says": "the source names NodeSet",
+  "status": "ok",
+  "found": "contracts/Constellation/PoAConstellationOracle.sol lines 16-16: * For more information, visit https://nodeset.io"
+ }
+]

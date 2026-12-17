@@ -1,0 +1,116 @@
+[
+ {
+  "id": "recover",
+  "says": "setTotalYieldAccrued recovers the report's signer with ECDSA",
+  "status": "ok",
+  "found": "contracts/Constellation/PoAConstellationOracle.sol lines 78-78: address recoveredAddress = ECDSA.recover("
+ },
+ {
+  "id": "role",
+  "says": "the recovered signer must hold ADMIN_ORACLE_ROLE in the directory, else the report reverts",
+  "status": "ok",
+  "found": "contracts/Constellation/PoAConstellationOracle.sol lines 90-90: _directory.hasRole(Constants.ADMIN_ORACLE_ROLE, recoveredAddress),"
+ },
+ {
+  "id": "vaultread",
+  "says": "the WETH vault reads the yield this oracle reports",
+  "status": "ok",
+  "found": "contracts/Constellation/WETHVault.sol lines 193-193: int256 outstandingYield = (IConstellationOracle(getDirectory().getOracleAddress())).getTotalYieldAccrued();"
+ },
+ {
+  "id": "dirptr",
+  "says": "the protocol's directory names this proxy as its oracle",
+  "status": "ok",
+  "found": "0x81c1001e1621d05be250814123cc81bbb244cb07"
+ },
+ {
+  "id": "grant",
+  "says": "a role's admin can grant it to a new account",
+  "status": "ok",
+  "found": "@openzeppelin/contracts-upgradeable/access/AccessControlUpgradeable.sol lines 151-151: function grantRole(bytes32 role, address account) public virtual override onlyRole(getRoleAdmin(role)) {"
+ },
+ {
+  "id": "revoke",
+  "says": "a role's admin can revoke it from the old account",
+  "status": "ok",
+  "found": "@openzeppelin/contracts-upgradeable/access/AccessControlUpgradeable.sol lines 166-166: function revokeRole(bytes32 role, address account) public virtual override onlyRole(getRoleAdmin(role)) {"
+ },
+ {
+  "id": "roleadmin",
+  "says": "the admin of ADMIN_ORACLE_ROLE is ADMIN_ROLE",
+  "status": "ok",
+  "found": "0xa49807205ce4d355092ef5a8a18f56e8913cf4a201fbe287825b095693c21775"
+ },
+ {
+  "id": "admin",
+  "says": "the Safe 0xa453...9d00 holds ADMIN_ROLE",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "threshold",
+  "says": "the admin Safe needs 3 signatures",
+  "status": "ok",
+  "found": "3"
+ },
+ {
+  "id": "owners",
+  "says": "the admin Safe has 5 owners",
+  "status": "ok",
+  "found": "('0x7afab8a8b8c6b6c5c2bb1035e64c2d4f7f84e299', '0xcb8f6ed32121c910127079277fcbef73241424e3', '0x23c910023a65a2a18f0b5c8ad1206530d75ce0f7', '0x63e7549ea16f52bcb0415b308f17f3fee6415138', '0xd81a416d7dc7"
+ },
+ {
+  "id": "signerrole",
+  "says": "0xb5f6...7894 holds ADMIN_ORACLE_ROLE at the block",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "signercode",
+  "says": "the oracle signing key's account has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "lasttx",
+  "says": "a setTotalYieldAccrued call to this proxy succeeded",
+  "status": "ok",
+  "found": "block 22,472,087, to 0x81c1001e1621d05be250814123cc81bbb244cb07, succeeded"
+ },
+ {
+  "id": "lastlog",
+  "says": "that transaction emitted TotalYieldAccruedUpdated from this proxy",
+  "status": "ok",
+  "found": "1 logs in blocks 22,472,087 to 22,472,087, the last in block 22,472,087"
+ },
+ {
+  "id": "ecrec",
+  "says": "the last report's signature, over its EIP-191 hash of (0, 0, 1747111538, this address, chain 1), recovers 0xb5f6...7894",
+  "status": "ok",
+  "found": "0x000000000000000000000000b5f6eede05036a42af492638ec0a1704e7ce7894"
+ },
+ {
+  "id": "yield",
+  "says": "the stored yield is zero at the block",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "lastupd",
+  "says": "the last report was stored at timestamp 1747112435, the time of block 22,472,087",
+  "status": "ok",
+  "found": "1747112435"
+ },
+ {
+  "id": "vaultweth",
+  "says": "the vault that reads this oracle holds about 157.15 WETH",
+  "status": "ok",
+  "found": "157151653229835304038"
+ },
+ {
+  "id": "team",
+  "says": "the verified source names NodeSet as the team behind this oracle",
+  "status": "ok",
+  "found": "contracts/Constellation/PoAConstellationOracle.sol lines 16-16: * For more information, visit https://nodeset.io"
+ }
+]

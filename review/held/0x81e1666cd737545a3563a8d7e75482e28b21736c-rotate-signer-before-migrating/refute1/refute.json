@@ -1,0 +1,27 @@
+{
+ "cold_read": {"what_is_wrong": "removal: no card to read", "how_bad": "removal: no card to read", "whose_money": "removal: no card to read", "what_can_the_team_do": "removal: no card to read"},
+ "parts": [
+  {"part": "disproof", "holds": true, "why": "independenceLP.sol lines 1797-1802 and 1966-1973: gtdsale and backupsale check lpInfo.signer only through matchSigner, which (lines 1998-2004) calls OpenZeppelin 4.9 SignatureChecker.isValidSignatureNow; lines 854-858 try ECDSA then call isValidERC1271SignatureNow, which (lines 873-874) passes the full signature bytes with no length limit. publicsale has no signature. The Solmate ERC20 permit is not inherited (SpaceNationLaunchpad is Ownable, ReentrancyGuard) and its selector is absent; the ERC-1271 selector is in the code. Under the ruling on #1030 the path is not affected.", "checks": ["sigcheck", "erc1271-full", "matchsigner", "only-signer", "sel-1271", "no-permit"]}
+ ],
+ "attempts": {
+  "recoveries-seen": {"result": "tried-holds", "note": "the dossier lists no scan or traces (empty proves nothing), but the removal does not rest on disuse: every recovery goes through SignatureChecker, which falls back to ERC-1271 with the full signature when a cosigner with code makes ecrecover return nothing", "checks": ["sigcheck", "erc1271-full"]},
+  "unnamed-call": {"result": "tried-holds", "note": "the only external calls on the sale path are the ecrecover precompile and the ERC-1271 staticcall to lpInfo.signer (SignatureChecker), the token transferFrom and INFTMinter.mint; the one delegatecall in the file (line 1148) is in the Address library's functionDelegateCall, which SpaceNationLaunchpad never calls (it uses only Address.sendValue in withdraw)", "checks": ["erc1271-full", "only-signer"]},
+  "other-contract": {"result": "tried-holds", "note": "the signature is checked by this contract itself in _validateSignature via matchSigner; no other contract checks it on its behalf", "checks": ["matchsigner", "only-signer"]},
+  "proxies": {"result": "tried-holds", "note": "the dossier's scan.implementation_of is empty (scan is empty) and it lists no copies; the address is not itself a proxy (EIP-1967 implementation slot is zero)", "checks": ["impl-slot"]},
+  "disproof-read": {"result": "tried-holds", "note": "lpInfo read at block 26438999 names cosigner 0xf9f4..e62e; the author's override calls show a cosigner with code is accepted only when its ERC-1271 call carries the 196-byte calldata of a full 65-byte signature and rejected at 164 bytes, so ERC-1271 decides and gets the whole signature", "checks": ["signer", "sigcheck"]},
+  "reopened": {"result": "tried-holds", "note": "setCosigner (line 1738, owner 0x4648..dbd0) can set another signer, but any signer is still checked by the same SignatureChecker; the code is not upgradeable (no proxy slot), so no one can add a plain-ECDSA path", "checks": ["setcosigner", "impl-slot", "sigcheck"]}
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {"id": "sigcheck", "source": "0x81e1666cd737545a3563a8d7e75482e28b21736c", "file": "contracts/independenceLP.sol", "lines": [854, 858], "has": "isValidERC1271SignatureNow(signer, hash, signature)", "says": "SignatureChecker tries ECDSA then asks the signer through ERC-1271"},
+  {"id": "erc1271-full", "source": "0x81e1666cd737545a3563a8d7e75482e28b21736c", "file": "contracts/independenceLP.sol", "lines": [873, 874], "has": "abi.encodeWithSelector(IERC1271.isValidSignature.selector, hash, signature)", "says": "the ERC-1271 call carries the full signature"},
+  {"id": "matchsigner", "source": "0x81e1666cd737545a3563a8d7e75482e28b21736c", "file": "contracts/independenceLP.sol", "lines": [1998, 2004], "has": "SignatureChecker.isValidSignatureNow(signer, hash, signature)", "says": "matchSigner uses only SignatureChecker"},
+  {"id": "only-signer", "source": "0x81e1666cd737545a3563a8d7e75482e28b21736c", "file": "contracts/independenceLP.sol", "lines": [1797, 1802], "has": "lpInfo.signer", "says": "the sale path checks the stored cosigner"},
+  {"id": "setcosigner", "source": "0x81e1666cd737545a3563a8d7e75482e28b21736c", "file": "contracts/independenceLP.sol", "lines": [1738, 1739], "has": "lpInfo.signer = _signer;", "says": "the owner can replace the cosigner, which stays checked the same way"},
+  {"id": "sel-1271", "bytecode": "0x81e1666cd737545a3563a8d7e75482e28b21736c", "has": "1626ba7e", "says": "the ERC-1271 selector is compiled in"},
+  {"id": "no-permit", "selector": "0x81e1666cd737545a3563a8d7e75482e28b21736c", "fn": "permit(address,address,uint256,uint256,uint8,bytes32,bytes32)", "absent": true, "says": "no plain-ECDSA permit path is compiled in"},
+  {"id": "impl-slot", "storage": "0x81e1666cd737545a3563a8d7e75482e28b21736c", "slot": "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc", "is": "0x0000000000000000000000000000000000000000000000000000000000000000", "says": "the address is not an EIP-1967 proxy"},
+  {"id": "signer", "call": "0x81e1666cd737545a3563a8d7e75482e28b21736c", "fn": "lpInfo()(bool,uint32,uint32,uint32,address,address)", "is": [false, 1, 1, 300, "0x464868685f5ed7cc8260840a8a0e797f48b0dbd0", "0xf9f477d9b8e772ae5138d91d7d7b88a05d62e62e"], "says": "the stored cosigner at the block"}
+ ]
+}

@@ -5,7 +5,17 @@ rotate-signer-before-migrating|0x805309828af3df514ab0bef951c34dda2bc2d219	4	2798
 rotate-signer-before-migrating|0x809c0bc4552d33036d9038973938c6c9771bb2c2	4	27988	settled	reader-146	removed	2026-12-17T02:45:40Z	Not affected: the only signer check (SlaveTokenProduct.sol:258) uses OpenZeppelin 4.9 SignatureChecker, which asks the signer's ERC-1271 with the full signature after ECDSA (ruling on #1030); a state-override stub signer accepted a 100-byte signature and refused a 65-byte one. Two refuters agreed.
 rotate-signer-before-migrating|0x80e15e4592b2130131067f02407a74f7ef50d3b5	4	27990	settled	reader-146	re-rated	2026-12-17T02:39:45Z	INFORMATIONAL PQ-17: MSOCover purchases need a quote signed by the stored signer, checked with plain ecrecover (no ERC-1271); the owner, a live key, can replace it with setSigner. Refuter agreed.
 rotate-signer-before-migrating|0x810b37598f73b44a93ac25802072dc49244d098f	4	27991	refuted	reader-146			
-rotate-signer-before-migrating|0x81c1001e1621d05be250814123cc81bbb244cb07	4	27995	authored	reader-146			
-rotate-signer-before-migrating|0x81e1666cd737545a3563a8d7e75482e28b21736c	4	27996	authored	reader-146			
+rotate-signer-before-migrating|0x81c1001e1621d05be250814123cc81bbb244cb07	4	27995	settled	reader-146	re-rated	2026-12-17T02:51:19Z	INFORMATIONAL PQ-17: PoAConstellationOracle accepts a yield report only from an ECDSA signer holding the oracle role (no ERC-1271); the admin Safe can grant the role to a new key. Reader applied the refuter's objection: the card now says the oracle has taken no report since 13 May 2025. Refuter agreed on the final text.
+rotate-signer-before-migrating|0x81e1666cd737545a3563a8d7e75482e28b21736c	4	27996	settled	reader-146	removed	2026-12-17T02:53:41Z	Not affected: SpaceNationLaunchpad checks its stored cosigner with OpenZeppelin 4.9 SignatureChecker (ECDSA, then ERC-1271 with the full signature; source lines 854-858, 873-874), so under the #1030 ruling it is not affected; state-override calls show a stub cosigner approving the 196-byte ERC-1271 call makes backupsale pass and a 164-byte control reverts. The Solmate permit is not compiled in (selector absent). Two refuters agreed on the final text, the second a fresh single-row agent.
 rotate-signer-before-migrating|0x825058ef7517b02c6049bbdb1eba44ff9e632f3d	4	27998	taken	reader-146			
-rotate-signer-before-migrating|0x82c4b40bfb0ed6af3675adf3fba655f01c132d33	4	28001	taken	reader-146			
+rotate-signer-before-migrating|0x82c4b40bfb0ed6af3675adf3fba655f01c132d33	4	28001	authored	reader-146			
+rotate-signer-before-migrating|0x836fe32900bd5c34151d209dfbb38d44cd6ad3b3	4	28004	taken	reader-146			
+rotate-signer-before-migrating|0x839b36cdeebdb70dbf97c81a5121a26f29a2e621	4	28005	taken	reader-146			
+rotate-signer-before-migrating|0x83eead1c141605400513d49d268b2fc9c67c1c58	4	28007	taken	reader-146			
+rotate-signer-before-migrating|0x84a30ee3a5801479f58a61106a811eb85b1153d9	4	28012	taken	reader-146			
+rotate-signer-before-migrating|0x85096a88bca1ebd94158afe3f256011a7d08543d	4	28015	taken	reader-146			
+rotate-signer-before-migrating|0x85d639140549441b252f42ea4a8173eeb26760fc	4	28020	taken	reader-146			
+rotate-signer-before-migrating|0x865b29c14096dcee8ce6f5b3a680e2be20ca04dd	4	28022	taken	reader-146			
+rotate-signer-before-migrating|0x86897ad4d42d0ddab13d257e5ae5c9f85cc840fb	4	28023	taken	reader-146			
+rotate-signer-before-migrating|0x86b738d26d791c76411bd32935416a5a37078abd	4	28024	taken	reader-146			
+rotate-signer-before-migrating|0x872b77628616c066b9506f23dfdb93bd1ba7f95f	4	28027	taken	reader-146			
