@@ -4,7 +4,7 @@ format: 2
 title: Relayer refuses a stored signer once its account takes real code
 status: candidate
 severity: INFORMATIONAL
-justification: 'Dormant: signer has real code, whitelist empty; admin grants roles via upgradeToAndCall, then role
+justification: 'Not active at the block: signer has real code, whitelist empty; admin grants roles via upgradeToAndCall, then role
   holders set signers.'
 category: migration-notice
 pattern: PQ-17
@@ -697,19 +697,19 @@ sources:
   verdict: reported
   rating: LOW
   pattern: PQ-17
+related: []
 reviews:
 - who: "skylenet:T-01a27b38-4910-70d0-b5e6-5c055c5838f0, DeepSeek"
   date: 2026-12-17
   by: ai-assisted
   verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: Every stated claim holds from the re-run checks at block 26,438,999: the verified TransparentUpgradeableProxy 0xf2f662a8 (2,196 bytes) delegatecalls unverified implementation 0x95cf7b20 (21,284 bytes); executeMint/Burn/Transfer selectors are present, recover two ECDSA signatures via ecrecover (STATICCALL to precompile 1 with all gas, secp256k1 half-order bound) and have no ERC-1271 selector; override probes reach the checks with the real signer and revert with a wrong signer. platformSigner() is 0x298694225Dcb938240Bd25e74FC7F200434a7173, a 171-byte Safe 1.4.1 proxy contract with real code; the whitelist length is 0; PLATFORM_MANAGER_ROLE and USERS_MANAGER_ROLE have zero members; DEFAULT_ADMIN_ROLE is held by proxy admin 0xff64a8a1b41d64d01f79ce7be4d40f62c631b522 (EOA, nonce 519); its direct call to setPlatformSigner and grantRole reverts, upgradeToAndCall from it succeeds; setPlatformSigner/setUserWalletConfig succeed from role holders and setUserWalletConfig reverts for a non-whitelisted wallet. Contract holds 0 ETH. Candidate status right (bytecode evidence); PQ-17 migration notice INFORMATIONAL fits; no other finding for this address."
-  claims: "dcfc8831712c4e7ad490c0f93c779f7b5ba78252f95a81c02d7e234b642ac8d2"
-related: []
+  note: "tools/verify_card.py, another model, from --prepare: Every stated claim holds from the re-run checks at block 26,438,999: the verified TransparentUpgradeableProxy 0xf2f662a8 (2,196 bytes) delegatecalls unverified implementation 0x95cf7b20 (21,284 bytes); executeMint/Burn/Transfer selectors are present, recover two ECDSA signatures via ecrecover (STATICCALL to precompile 1 with all gas, secp256k1 half-order bound) and have no ERC-1271 selector; override probes reach the checks with the real signer and revert with a wrong signer. platformSigner() is 0x298694225Dcb938240Bd25e74FC7F200434a7173, a 171-byte Safe 1.4.1 proxy contract with real code; the whitelist length is 0; PLATFORM_MANAGER_ROLE and USERS_MANAGER_ROLE have no members; DEFAULT_ADMIN_ROLE is held by proxy admin 0xff64a8a1b41d64d01f79ce7be4d40f62c631b522 (EOA, nonce 519); its direct call to setPlatformSigner and grantRole reverts, upgradeToAndCall from it succeeds; setPlatformSigner/setUserWalletConfig succeed from role holders and setUserWalletConfig reverts for a non-whitelisted wallet. Contract holds 0 ETH. Candidate status right (bytecode evidence); PQ-17 migration notice INFORMATIONAL fits; no other finding for this address."
+  claims: "d4cc7a7b324f4f69212aa96ada2e03e55f2dc45eec3123e45131654d88fc4814"
 ---
 
 ## What happens
 
-Mint, burn and transfer need ECDSA signatures. The platform signer is a Safe contract with real code and the whitelist is empty, so the relayer accepts nothing. Proxy admin 0xff64...b522 grants roles only via upgradeToAndCall (direct calls revert) or upgrade; a role holder calls the setters.
+Mint, burn and transfer need ECDSA signatures. The platform signer is a Safe contract with real code and the whitelist is empty, so the relayer is not active at the block. Proxy admin 0xff64...b522 grants roles only via upgradeToAndCall (direct calls revert) or upgrade; a role holder calls the setters.
 
 ## Evidence
 
@@ -731,7 +731,7 @@ The verified proxy (OZ TransparentUpgradeableProxy) delegatecalls implementation
 - Ruled out: Re-checked later: each signature is checked in the same execute call (mint-ok, burn-ok, transfer-ok), so not PQ-15.
 - Ruled out: Fixed or upgrade-only signer: setPlatformSigner replaces it and the admin can upgrade, so PQ-17.
 - Ruled out: Implementation: this is the initialized proxy (proxy-init, platform-signer, entrypoint), not the removed implementation.
-- Ruled out: Live signer: a 171-byte contract with real code (signer-code, signer-mastercopy), so no ECDSA signature recovers to it; the relayer accepts nothing (whitelist-length, mint-not-whitelisted).
+- Ruled out: Live signer: a 171-byte contract with real code (signer-code, signer-mastercopy), so no ECDSA signature recovers to it; the relayer is not active at the block (whitelist-length, mint-not-whitelisted).
 - Ruled out: Closed path: the admin 0xff64...b522 (nonce 519; admin-nonce, admin-role) can upgrade (admin-upgrade) or grant both roles via upgradeToAndCall (admin-grant); its direct calls revert (admin-direct-setter, admin-direct-grant), then a role holder can call the setters.
 - Ruled out: Wallet signer: setUserWalletConfig replaces it behind USERS_MANAGER_ROLE for a whitelisted wallet (usetter-role, usetter-nowl, usetter-selector).
 - Ruled out: Value: ETH/RUBT balances 0 (eth-balance, rubt-balance); value.usd 0.

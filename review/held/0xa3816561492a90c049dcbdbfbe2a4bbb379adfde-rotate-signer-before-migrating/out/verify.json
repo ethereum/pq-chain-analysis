@@ -1,11 +1,11 @@
 {
  "verdict": "accept",
  "class": "",
- "reason": "Every claim holds from the re-run checks at block 26,438,999: the TransparentUpgradeableProxy 0xa3816561 has EIP-1967 implementation 0x85cd626185e187a5b09f21b7507910c5652cca0b (StakingManager) and admin ProxyAdmin 0xe71e254e06192d2fc5429a36acb5af34b0463d46, whose owner equals the proxy owner 0xE9EEE3b0396f1C5bF78224052342Ab20E37B5551 (EOA, no code, nonce 17). depositBoost (StakingManager.sol 85-96) requires block.number < endBlock (32,689,000 at the block), hashes msg.sender, _amount and 'Honggildong' with the signed-message prefix, recovers with ecrecover (226-243), and requires recoveredSigner == trustedSigner (92, slot 117, read zero at the block); setTrustedSigner (298-300) is onlyOwner, the owner's call passes and a non-owner reverts. State-override probes: slot 117 set to another address refuses a zero signature; set to a test key its signature passes and reaches the token transfer. Plain deposit and withdraw need no signature; boostedRewardMultiplier 0; harvestLock true; no ERC-1271 selectors; proxy holds the staked HGD tokens. PQ-17 migration notice INFORMATIONAL fits (dormant, signer unset); no other finding for this address.",
+ "reason": "Every claim holds from the re-run checks at block 26,438,999: the TransparentUpgradeableProxy 0xa3816561 has EIP-1967 implementation 0x85cd626185e187a5b09f21b7507910c5652cca0b (StakingManager) and admin ProxyAdmin 0xe71e254e06192d2fc5429a36acb5af34b0463d46, whose owner equals the proxy owner 0xE9EEE3b0396f1C5bF78224052342Ab20E37B5551 (EOA, no code, nonce 17). depositBoost (StakingManager.sol 85-96) requires block.number < endBlock (32,689,000 at the block), hashes msg.sender, _amount and 'Honggildong' with the signed-message prefix, recovers with ecrecover (226-243), and requires recoveredSigner == trustedSigner (92, slot 117, not active at the block); setTrustedSigner (298-300) is onlyOwner, the owner's call passes and a non-owner reverts. State-override probes: slot 117 set to another address refuses an invalid signature; set to a test key its signature passes and reaches the token transfer. Plain deposit and withdraw need no signature; boostedRewardMultiplier 0; harvestLock true; no ERC-1271 selectors; proxy holds the staked HGD tokens. PQ-17 migration notice INFORMATIONAL fits (trusted signer not active at the block; setTrustedSigner, owner-only); no other finding for this address.",
  "notes": [
   "Header facts match; no duplicate; no cited transactions."
  ],
- "claims": "62fc0ff56a0c131009012126ce8a8ebce0fa1caee58dbb5de6319388b10bffb4",
+ "claims": "cae41a2d50a60470770e2caa3c0932cea07df05932fb624e559c372eee313de8",
  "model": "another model, from --prepare",
- "at": "2026-12-17T10:06:48Z"
+ "at": "2026-12-17T18:31:45Z"
 }

@@ -356,14 +356,14 @@ sources:
   verdict: reported
   rating: LOW
   pattern: PQ-17
+related: []
 reviews:
 - who: "skylenet:T-01a27b38-4910-70d0-b5e6-5c055c5838f0, DeepSeek"
   date: 2026-12-17
   by: ai-assisted
   verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: Every stated claim holds from the re-run checks at block 26,438,999: proxy 0xecec5421 (170 bytes) has EIP-1967 implementation 0x92151948 (unverified); isValidSignature recovers the signer via a STATICCALL to precompile 0x01 with GAS and reads the slot-251 prover mapping, returning 0x1626ba7e when nonzero; override probes show a listed key accepted, a non-listed key and a zero recovery refused. enableProver is gated on caller == admin (slot 252) and succeeds from admin 0x9a5cc6e3a3325cdc19fc76926cc9666c80139c09 (EOA, no code, nonce 53,343), reverts from a random caller; isProver(admin) true; the admin is the proxy owner and can upgrade (upgradeTo passes from the owner, reverts from a random caller). resolve('taiko') returns inbox 0x06a9... whose implementation 0x38dd... has no ERC-1271 selector; the inbox owner 0x75ba... is a contract whose upgrade path also passes. PQ-17 migration notice INFORMATIONAL fits; candidate status and open questions are appropriate for bytecode evidence; no other finding for this address."
-  claims: "2541c87a75e460de75580b71471a22b0d3b45d87727d3d61c696ab9a93b771e5"
-related: []
+  note: "tools/verify_card.py, another model, from --prepare: Every stated claim holds from the re-run checks at block 26,438,999: proxy 0xecec5421 (170 bytes) has EIP-1967 implementation 0x92151948 (unverified); isValidSignature recovers the signer via a STATICCALL to precompile 0x01 with GAS and reads the slot-251 prover mapping, returning 0x1626ba7e when nonzero; override probes show a listed key accepted, a non-listed key and an invalid recovery refused. enableProver is gated on caller == admin (slot 252) and succeeds from admin 0x9a5cc6e3a3325cdc19fc76926cc9666c80139c09 (EOA, no code, nonce 53,343), reverts from a random caller; isProver(admin) true; the admin is the proxy owner and can upgrade (upgradeTo passes from the owner, reverts from a random caller). resolve('taiko') returns inbox 0x06a9... whose implementation 0x38dd... has no ERC-1271 selector; the inbox owner 0x75ba... is a contract whose upgrade path also passes. PQ-17 migration notice INFORMATIONAL fits; candidate status and open questions are appropriate for bytecode evidence; no other finding for this address."
+  claims: "771ad19265d682f05f33d4e575261506cfe1dc0a87630f3028648562606cdd2f"
 ---
 
 ## What happens
@@ -390,7 +390,7 @@ Proxy 0xecec5421a81dec20e32494d0b47a8509dd7e90cf runs unverified implementation 
 - Ruled out: a signature re-checked after reliance (same call) or a direct path for the same act (relay functions are msg.sender-gated; the inbox lacks their selectors).
 - Ruled out: signer-upgrade-only: enableProver replaces the key without an upgrade; the admin (no code) can call it (enable-admin succeeds, enable-random reverts; admin-code, admin-nonce).
 - Ruled out: a path closed for good or an empty list: not paused, the admin is a live enabled prover (isprover-admin), the proxy owner can upgrade (upgrade-ok), and the inbox owner 0x75ba... can upgrade the inbox (inbox-owner, inbox-upgrade-ok); dormant, not closed.
-- Ruled out: an unused implementation: this is the initialized ERC-1967 proxy (impl-slot; slot 0 is 1), not the bare implementation (owner() zero), removed as its own row.
+- Ruled out: an unused implementation: this is the initialized ERC-1967 proxy (impl-slot; slot 0 is 1), not the bare implementation, removed as its own row.
 - Ruled out: a rated issue: no failing transaction and no signature re-checked after reliance (sel-1271, ecrecover).
 - Ruled out: the resolved inbox has no ERC-1271 selector (inbox-no1271) and lacks the relay selectors (inbox-no-propose, inbox-no-prove).
 

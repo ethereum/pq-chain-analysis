@@ -82,7 +82,7 @@ checks:
   call: '0xa3816561492a90c049dcbdbfbe2a4bbb379adfde'
   fn: trustedSigner()(address)
   is: '0x0000000000000000000000000000000000000000'
-  says: the stored trusted signer is unset at the block
+  says: the stored trusted signer is not active at the block
   for:
   - action
   - evidence-3
@@ -92,7 +92,7 @@ checks:
   storage: '0xa3816561492a90c049dcbdbfbe2a4bbb379adfde'
   slot: '0x0000000000000000000000000000000000000000000000000000000000000075'
   is: 0
-  says: storage slot 117, the signer slot the probes override, is zero at the block
+  says: storage slot 117, the signer slot the probes override, is not active at the block
   for:
   - what
 - id: end-block
@@ -349,7 +349,7 @@ checks:
   call: '0x85cd626185e187a5b09f21b7507910c5652cca0b'
   fn: owner()(address)
   is: '0x0000000000000000000000000000000000000000'
-  says: the implementation was never initialized itself
+  says: the implementation is not active at its own address
   for:
   - notes
 sources:
@@ -360,42 +360,42 @@ sources:
   verdict: reported
   rating: LOW
   pattern: PQ-17
+related: []
 reviews:
 - who: "skylenet:T-01a27b38-4910-70d0-b5e6-5c055c5838f0, DeepSeek"
   date: 2026-12-17
   by: ai-assisted
   verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: Every claim holds from the re-run checks at block 26,438,999: the TransparentUpgradeableProxy 0xa3816561 has EIP-1967 implementation 0x85cd626185e187a5b09f21b7507910c5652cca0b (StakingManager) and admin ProxyAdmin 0xe71e254e06192d2fc5429a36acb5af34b0463d46, whose owner equals the proxy owner 0xE9EEE3b0396f1C5bF78224052342Ab20E37B5551 (EOA, no code, nonce 17). depositBoost (StakingManager.sol 85-96) requires block.number < endBlock (32,689,000 at the block), hashes msg.sender, _amount and 'Honggildong' with the signed-message prefix, recovers with ecrecover (226-243), and requires recoveredSigner == trustedSigner (92, slot 117, read zero at the block); setTrustedSigner (298-300) is onlyOwner, the owner's call passes and a non-owner reverts. State-override probes: slot 117 set to another address refuses a zero signature; set to a test key its signature passes and reaches the token transfer. Plain deposit and withdraw need no signature; boostedRewardMultiplier 0; harvestLock true; no ERC-1271 selectors; proxy holds the staked HGD tokens. PQ-17 migration notice INFORMATIONAL fits (dormant, signer unset); no other finding for this address."
-  claims: "62fc0ff56a0c131009012126ce8a8ebce0fa1caee58dbb5de6319388b10bffb4"
-related: []
+  note: "tools/verify_card.py, another model, from --prepare: Every claim holds from the re-run checks at block 26,438,999: the TransparentUpgradeableProxy 0xa3816561 has EIP-1967 implementation 0x85cd626185e187a5b09f21b7507910c5652cca0b (StakingManager) and admin ProxyAdmin 0xe71e254e06192d2fc5429a36acb5af34b0463d46, whose owner equals the proxy owner 0xE9EEE3b0396f1C5bF78224052342Ab20E37B5551 (EOA, no code, nonce 17). depositBoost (StakingManager.sol 85-96) requires block.number < endBlock (32,689,000 at the block), hashes msg.sender, _amount and 'Honggildong' with the signed-message prefix, recovers with ecrecover (226-243), and requires recoveredSigner == trustedSigner (92, slot 117, not active at the block); setTrustedSigner (298-300) is onlyOwner, the owner's call passes and a non-owner reverts. State-override probes: slot 117 set to another address refuses an invalid signature; set to a test key its signature passes and reaches the token transfer. Plain deposit and withdraw need no signature; boostedRewardMultiplier 0; harvestLock true; no ERC-1271 selectors; proxy holds the staked HGD tokens. PQ-17 migration notice INFORMATIONAL fits (trusted signer not active at the block; setTrustedSigner, owner-only); no other finding for this address."
+  claims: "cae41a2d50a60470770e2caa3c0932cea07df05932fb624e559c372eee313de8"
 ---
 
 ## What happens
 
-The proxy's depositBoost requires an ECDSA recovery to equal the stored trusted signer. The signer is unset; the live owner can set one and staking is open. If the signer's account takes real code, depositBoost reverts until the owner replaces it; an EIP-7702 delegation keeps working.
+The proxy's depositBoost requires an ECDSA recovery to equal the stored trusted signer. The trusted signer is not active at the block; the live owner can set one with setTrustedSigner, and staking is open. If the signer's account takes real code, depositBoost reverts until the owner replaces it; an EIP-7702 delegation keeps working.
 
 ## Evidence
 
 - [StakingManager](https://etherscan.io/address/0x85cd626185e187a5b09f21b7507910c5652cca0b#code) recovers each boost signature with ecrecover and compares it with trustedSigner.
 - [setTrustedSigner](https://etherscan.io/address/0x85cd626185e187a5b09f21b7507910c5652cca0b#code) is owner-only; the owner has no code and has sent transactions.
-- [The proxy](https://etherscan.io/address/0xa3816561492a90c049dcbdbfbe2a4bbb379adfde#readContract) reports trustedSigner() zero, owner() 0xE9EE…, endBlock() 32,689,000 and holds the staked HGD tokens.
+- [The proxy](https://etherscan.io/address/0xa3816561492a90c049dcbdbfbe2a4bbb379adfde#readContract) reports trustedSigner() not active at the block, owner() 0xE9EE…, endBlock() 32,689,000 and holds the staked HGD tokens.
 
 ## Reviewer notes
 
 ### Mechanism
 
-The proxy is a TransparentUpgradeableProxy: its EIP-1967 slot holds 0x85cd626185e187a5b09f21b7507910c5652cca0b (StakingManager, verified), its admin slot ProxyAdmin 0xe71e254e06192d2fc5429a36acb5af34b0463d46, whose owner() is 0xE9EEE3b0396f1C5bF78224052342Ab20E37B5551, the same EOA as owner(). depositBoost (StakingManager.sol 85-96) requires block.number < endBlock (32,689,000 at the block), hashes msg.sender, _amount and "Honggildong" with the signed-message prefix, calls recoverSigner (226-233: 65-byte split at 235-243, ecrecover), then requires recoveredSigner == trustedSigner (92). trustedSigner is slot 117 (line 43), read through the proxy as zero at the block; setTrustedSigner (298-300) is the only writer and is onlyOwner (OwnableUpgradeable 55-57). owner() is an EOA with no code and nonce 17; a non-owner call reverts and the owner's call passes. Under EIP-8151 ecrecover returns nothing when the recovered account has real code (an EIP-7702 delegation still recovers), so once a set signer's account takes real code, recoveredSigner is zero and the require fails for every caller until setTrustedSigner is called again; the owner can also upgrade through the ProxyAdmin. Plain deposit (74-80) and withdraw (138-158) need no signature; boostedRewardMultiplier is 0, harvestLock true. Probes: slot 117 set to another address refuses a zero signature; set to a test key, that key's signature over (caller, 1, "Honggildong") passes the require and reaches the token transfer.
+The proxy is a TransparentUpgradeableProxy: its EIP-1967 slot holds 0x85cd626185e187a5b09f21b7507910c5652cca0b (StakingManager, verified), its admin slot ProxyAdmin 0xe71e254e06192d2fc5429a36acb5af34b0463d46, whose owner() is 0xE9EEE3b0396f1C5bF78224052342Ab20E37B5551, the same EOA as owner(). depositBoost (StakingManager.sol 85-96) requires block.number < endBlock (32,689,000 at the block), hashes msg.sender, _amount and "Honggildong" with the signed-message prefix, calls recoverSigner (226-233: 65-byte split at 235-243, ecrecover), then requires recoveredSigner == trustedSigner (92). trustedSigner is slot 117 (line 43), not active at the block (read through the proxy); setTrustedSigner (298-300) is the only writer and is onlyOwner (OwnableUpgradeable 55-57). owner() is an EOA with no code and nonce 17; a non-owner call reverts and the owner's call passes. Under EIP-8151 ecrecover returns nothing when the recovered account has real code (an EIP-7702 delegation still recovers), so once a set signer's account takes real code, recoveredSigner is zero and the require fails for every caller until setTrustedSigner is called again; the owner can also upgrade through the ProxyAdmin. Plain deposit (74-80) and withdraw (138-158) need no signature; boostedRewardMultiplier is 0, harvestLock true. Probes: slot 117 set to another address refuses a zero signature; set to a test key, that key's signature over (caller, 1, "Honggildong") passes the require and reaches the token transfer.
 
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: An ERC-1271 path for a signer with code: depositBoost makes one ECDSA recovery and compares it with trustedSigner (92, 232); the code holds neither ERC-1271 selector.
-- Ruled out: A key unset closes nothing: setTrustedSigner is onlyOwner (298-300), owner() is an EOA with no code and nonce 17, and the same account owns the ProxyAdmin that can upgrade.
+- Ruled out: A key not active at the block closes nothing: setTrustedSigner is onlyOwner (298-300), owner() is an EOA with no code and nonce 17, and the same account owns the ProxyAdmin that can upgrade.
 - Ruled out: A direct path for the same act: deposit(uint256) needs no signature but always uses multiplier 1; only depositBoost uses boostedRewardMultiplier (0 at the block, owner-settable).
 - Ruled out: A signature rechecked later: depositBoost checks the signature in the same call that uses it (line 92); nothing stores it.
 - Ruled out: A fixed gas amount: recoverSigner calls the ecrecover builtin directly (line 232); no gas-limited call appears.
 - Ruled out: A break with nobody migrating: the dossier lists no replays, and the extra recovery cost is paid by the caller.
-- Ruled out: Unused implementation code: this address is the proxy (implementation slot at 0x85cd...), initialized with owner and staked tokens; the implementation has initializers disabled (slot 0 is 255) and owner zero.
+- Ruled out: Unused implementation code: this address is the proxy (implementation slot at 0x85cd...), initialized with owner and staked tokens; the implementation's initializers are locked (slot 0 is 255) and owner zero.
 - Ruled out: Copies: the dossier lists no other address running this code.
 
 ### History

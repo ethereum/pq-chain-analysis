@@ -471,14 +471,14 @@ sources:
   verdict: reported
   rating: LOW
   pattern: PQ-17
+related: []
 reviews:
 - who: "skylenet:T-01a27b38-4910-70d0-b5e6-5c055c5838f0, DeepSeek"
   date: 2026-12-17
   by: ai-assisted
   verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: Every claim holds from the re-run checks at block 26,438,999: proxy 0xf4b306fa (225 bytes) has EIP-1967 implementation 0x9120db61 (8,657 bytes, unverified) whose dispatcher routes upgradeToWithSig 0x51ac89fe, addAdmin 0x75b2cb54, removeAdmin 0xafca903b and upgradeToAndCall 0x4f1ef286; shared checker requires sigs.length >= minApprovals (3) and <= adminCount (6), recovers each 65-byte signature with ecrecover forwarding all gas and requires hasRole(ADMIN_ROLE, recovered). All six admin accounts hold ADMIN_ROLE and have no code at the block. State-override probes: three test keys given ADMIN_ROLE sign addAdmin/removeAdmin/upgradeToWithSig successfully; without the role they revert NotAdmin; the creation tx sets six admins and threshold 3. DEFAULT_ADMIN_ROLE unheld; no ERC-1271 selector; 0 ETH. PQ-17 migration notice INFORMATIONAL fits; candidate status right (bytecode evidence); no other finding for this address."
-  claims: "ee578d7599429d586adcc8fa9a21903e2077a1c15c68d14775cff6769d953f82"
-related: []
+  note: "tools/verify_card.py, another model, from --prepare: Every claim holds from the re-run checks at block 26,438,999: proxy 0xf4b306fa (225 bytes) has EIP-1967 implementation 0x9120db61 (8,657 bytes, unverified) whose dispatcher routes upgradeToWithSig 0x51ac89fe, addAdmin 0x75b2cb54, removeAdmin 0xafca903b and upgradeToAndCall 0x4f1ef286; shared checker requires sigs.length >= minApprovals (3) and <= adminCount (6), recovers each 65-byte signature with ecrecover forwarding all gas and requires hasRole(ADMIN_ROLE, recovered). All six admin accounts hold ADMIN_ROLE and have no code at the block. State-override probes: three test keys given ADMIN_ROLE sign addAdmin/removeAdmin/upgradeToWithSig successfully; without the role they revert NotAdmin; the creation tx sets six admins and threshold 3. DEFAULT_ADMIN_ROLE is not held by any account; no ERC-1271 selector; 0 ETH. PQ-17 migration notice INFORMATIONAL fits; candidate status right (bytecode evidence); no other finding for this address."
+  claims: "5966d4bc72319b12f070785df135ba7103d18f78453ee77980f7101aec659da9"
 ---
 
 ## What happens
@@ -505,7 +505,7 @@ Proxy 0xf4b306fa is an EIP-1967 proxy to unverified implementation 0x9120db61 (8
 - Ruled out: No signature re-checked after reliance: each signature is used in the same call and the digest is marked executed in slot 2.
 - Ruled out: No direct-call twin: upgradeToAndCall reverts UnauthorizedUpgrade (0x3a617a54) for any caller but the contract; grantRole reverts AccessControlUnauthorizedAccount (0xe2517d3f) for our test caller; renounceRole only drops the caller's own role.
 - Ruled out: Not fixed or upgrade-only: addAdmin and removeAdmin replace the admin set with three signatures (simulated).
-- Ruled out: Not unused: this is the initialized proxy in use; implementation 0x9120db61 was removed earlier as uninitialized.
+- Ruled out: Not unused: this is the initialized proxy in use; implementation 0x9120db61 was removed earlier as not used on its own.
 - Ruled out: Upgradeable yes: the proxy's slot points to 0x9120db61, which has upgradeToWithSig and upgradeToAndCall.
 - Ruled out: No copies or dependents in the dossier.
 - Ruled out: No replay for this contract in the dossier; the consequence follows from the documented change and the single ECDSA path.

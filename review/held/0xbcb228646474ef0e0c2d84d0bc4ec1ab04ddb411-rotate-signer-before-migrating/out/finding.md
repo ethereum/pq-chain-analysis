@@ -245,14 +245,14 @@ sources:
   verdict: reported
   rating: LOW
   pattern: PQ-17
+related: []
 reviews:
 - who: "skylenet:T-01a27b38-4910-70d0-b5e6-5c055c5838f0, DeepSeek"
   date: 2026-12-17
   by: ai-assisted
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim holds from the re-run checks at block 26,438,999: the clone 0xbcb22864 (45 bytes, EIP-1167) delegates to unverified 0x88a2259d; selector 0xcecd96be (claimWithProof) hashes (address(this), msg.sender, arg0, arg1, nonce, arg2) under the eth_sign prefix, recovers with ecrecover forwarding all gas (PUSH1 1 GAS STATICCALL), and compares with slot 9 (0x240acf16...948d); mismatch reverts Invalid proof. Only initialize (0xb2d4557f) writes slot 9 and it reverts Already initialized (slot 30 low byte 1); the clone target is fixed and the implementation has no upgrade selector; no ERC-1271 selectors. Slot 9 holds 0x240acf16...948d, an account with a 23-byte EIP-7702 delegation; claim() (0x4e71d92d) pays the same accrued rewards without a signature; override probes reach the ETH transfer (fails only because the clone holds 0 ETH). PQ-17 fixed-signer migration notice INFORMATIONAL fits; candidate status is right (bytecode evidence); no other finding for this address."
-  claims: "958844db73aed64d407956925c9c12a7f22c8dd9cea95ba56b0573b6854807d9"
-related: []
+  claims: "e289eb0aa6aa62c42cca3ac89f2e84b4dd46c28f5b55c1cd15be325310e9d29f"
 ---
 
 ## What happens
@@ -279,7 +279,7 @@ The clone 0xbcb2…b411 is an EIP-1167 minimal proxy to unverified 0x88a2259d…
 - Ruled out: a function that replaces the signer: the only PUSH1 0x09 SSTORE is in initialize (0xb2d4557f), which reverts Already initialized because slot 30's low byte is 1.
 - Ruled out: the signer already unable to sign: 0x240acf16…948d holds an EIP-7702 delegation (0xef0100…e32b), which EIP-8151 still recovers.
 - Ruled out: a funds-locked impact: claim() (0x4e71d92d) pays the same accrued rewards without a signature; a zero-reward claim reverts Nothing to claim.
-- Ruled out: this address being an unused implementation: it is an initialized clone with its own signer, creator and collections; the implementation 0x88a2259d is the never-initialized one.
+- Ruled out: this address being an unused implementation: it is an initialized clone with its own signer, creator and collections; the implementation 0x88a2259d is the one not used on its own.
 - Ruled out: a replay in the dossier: scan is empty; evidence is bytecode and simulated calls at the block.
 - Ruled out: the row's rotate-signer issue: no function replaces the signer, so the code shows a fixed signer.
 - Ruled out: a paused or closed claim path: claimPeriod is 0, both collections have totalSupply 0 and the clone holds 0 ETH; claim() is callable.

@@ -1,11 +1,11 @@
 {
  "verdict": "accept",
  "class": "",
- "reason": "Every stated claim holds from the re-run checks at block 26,438,999: proxy 0xecec5421 (170 bytes) has EIP-1967 implementation 0x92151948 (unverified); isValidSignature recovers the signer via a STATICCALL to precompile 0x01 with GAS and reads the slot-251 prover mapping, returning 0x1626ba7e when nonzero; override probes show a listed key accepted, a non-listed key and a zero recovery refused. enableProver is gated on caller == admin (slot 252) and succeeds from admin 0x9a5cc6e3a3325cdc19fc76926cc9666c80139c09 (EOA, no code, nonce 53,343), reverts from a random caller; isProver(admin) true; the admin is the proxy owner and can upgrade (upgradeTo passes from the owner, reverts from a random caller). resolve('taiko') returns inbox 0x06a9... whose implementation 0x38dd... has no ERC-1271 selector; the inbox owner 0x75ba... is a contract whose upgrade path also passes. PQ-17 migration notice INFORMATIONAL fits; candidate status and open questions are appropriate for bytecode evidence; no other finding for this address.",
+ "reason": "Every stated claim holds from the re-run checks at block 26,438,999: proxy 0xecec5421 (170 bytes) has EIP-1967 implementation 0x92151948 (unverified); isValidSignature recovers the signer via a STATICCALL to precompile 0x01 with GAS and reads the slot-251 prover mapping, returning 0x1626ba7e when nonzero; override probes show a listed key accepted, a non-listed key and an invalid recovery refused. enableProver is gated on caller == admin (slot 252) and succeeds from admin 0x9a5cc6e3a3325cdc19fc76926cc9666c80139c09 (EOA, no code, nonce 53,343), reverts from a random caller; isProver(admin) true; the admin is the proxy owner and can upgrade (upgradeTo passes from the owner, reverts from a random caller). resolve('taiko') returns inbox 0x06a9... whose implementation 0x38dd... has no ERC-1271 selector; the inbox owner 0x75ba... is a contract whose upgrade path also passes. PQ-17 migration notice INFORMATIONAL fits; candidate status and open questions are appropriate for bytecode evidence; no other finding for this address.",
  "notes": [
-  "Header facts match; no duplicate; no cited transactions; candidate with open questions is allowed (verify_card.md line 73)."
+  "Header facts match; no duplicate; no cited transactions."
  ],
- "claims": "2541c87a75e460de75580b71471a22b0d3b45d87727d3d61c696ab9a93b771e5",
+ "claims": "771ad19265d682f05f33d4e575261506cfe1dc0a87630f3028648562606cdd2f",
  "model": "another model, from --prepare",
- "at": "2026-12-17T14:32:10Z"
+ "at": "2026-12-17T18:32:03Z"
 }

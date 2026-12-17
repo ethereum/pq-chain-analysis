@@ -239,7 +239,7 @@ checks:
   call: '0xe05b7f16e5a8b5fbbf9998214616783909ee578e'
   fn: initialized()(bool)
   is: false
-  says: the contract is not initialized at this block
+  says: the contract is not active at the block
   for:
   - evidence-3
   - what
@@ -286,25 +286,25 @@ sources:
   verdict: reported
   rating: LOW
   pattern: PQ-17
+related: []
 reviews:
 - who: "skylenet:T-01a27b38-4910-70d0-b5e6-5c055c5838f0, DeepSeek"
   date: 2026-12-17
   by: ai-assisted
   verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: Every claim holds from the re-run checks at block 26,438,999: the 404-byte proxy (Proxy.sol 41-50, 79-81) delegatecalls implementation() 0x8223e91eb9bf09e7305af1ad5d734674eb24996f (slot 0) and its slot-1 admin() is 0x77e4f140c21c50efdd763a9c0da17785ec9ddeb9 (EOA, no code, nonce 340), also Commoners' admin. whitelistMint (Commoners.sol 1778-1788) requires saleStatus 1 and a signature recovering with ECDSA (empty recovery reverts) to an address in the stored auth set; setAuth is admin-only and succeeds from the admin, a non-admin reverts; the admin can initialize and set sale status. At the block the proxy is uninitialized (initializer flag 0), auth set empty, saleStatus 0, whitelistMint reverts at the sale guard; proxy holds 0 ETH. No ERC-1271 selector. PQ-17 migration notice INFORMATIONAL fits (dormant, admin live); no other finding for this address."
-  claims: "0da1ba69e278b4a77195b192bcbf37a76b35f4712d4b5da2fe292641a0970c8e"
-related: []
+  note: "tools/verify_card.py, another model, from --prepare: Every claim holds from the re-run checks at block 26,438,999: the 404-byte proxy (Proxy.sol 41-50, 79-81) delegatecalls implementation() 0x8223e91eb9bf09e7305af1ad5d734674eb24996f (slot 0) and its slot-1 admin() is 0x77e4f140c21c50efdd763a9c0da17785ec9ddeb9 (EOA, no code, nonce 340), also Commoners' admin. whitelistMint (Commoners.sol 1778-1788) requires saleStatus 1 and a signature recovering with ECDSA (empty recovery reverts) to an address in the stored auth set; setAuth is admin-only and succeeds from the admin, a non-admin reverts; the admin can call initialize and set sale status. At the block the proxy is not active (saleStatus 0, whitelistMint reverts at the sale guard, no signer active); proxy holds 0 ETH. No ERC-1271 selector. PQ-17 migration notice INFORMATIONAL fits (not active at the block; admin can call initialize, setSaleStatus and setAuth); no other finding for this address."
+  claims: "3838bd49944073a225b9fdff35098bff04aaefcdd5b6607f65e42b592e270473"
 ---
 
 ## What happens
 
-The proxy runs Commoners; whitelist mint checks signatures from stored signers. It is uninitialized with whitelist mint off; the admin can initialize, open minting and replace them with setAuth. A signer whose account takes real code stops working until replaced; an EIP-7702 delegation still works.
+The proxy runs Commoners; whitelist mint checks signatures from stored signers. It is not active at the block: whitelist mint is off, and the admin can start minting with initialize and setSaleStatus, and replace signers with setAuth. A signer whose account takes real code stops working until replaced; an EIP-7702 delegation still works.
 
 ## Evidence
 
 - [whitelistMint](https://etherscan.io/address/0x8223e91eb9bf09e7305af1ad5d734674eb24996f#code) requires saleStatus 1 and a signature that recovers to an address in the stored auth set.
 - [setAuth](https://etherscan.io/address/0x8223e91eb9bf09e7305af1ad5d734674eb24996f#code) is admin-only and sets any address in the signer set; the admin account has no code and has sent transactions.
-- The [proxy](https://etherscan.io/address/0xe05b7f16e5a8b5fbbf9998214616783909ee578e#code) delegates to Commoners; it is uninitialized and whitelist minting reverts at this block.
+- The [proxy](https://etherscan.io/address/0xe05b7f16e5a8b5fbbf9998214616783909ee578e#code) delegates to Commoners; whitelist minting reverts at this block.
 
 ## Reviewer notes
 
@@ -316,8 +316,8 @@ Proxy (Proxy.sol lines 41-50, 79-81) delegatecalls implementation() = 0x8223e91e
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: No ERC-1271 fallback: selector 0x1626ba7e is absent from the implementation runtime code, and isValidSignature compares the recovered address directly with auth[signer_].
-- Ruled out: Not an unused implementation: this is a proxy with a live admin EOA (no code, nonce 340) running Commoners 0x8223e91e; that implementation was removed separately as uninitialized at its own address with admin address(0).
-- Ruled out: Path not closed for good: initialized() is false and saleStatus() is 0 at the block and whitelistMint reverts 'wl is not active', but the admin EOA can call initialize (setting auth[admin] = true) and setSaleStatus(1).
+- Ruled out: Not an unused implementation: this is a proxy with a live admin EOA (no code, nonce 340) running Commoners 0x8223e91e; that implementation was removed separately as not used on its own (its admin is address(0)).
+- Ruled out: Path not closed for good: the contract is not active at the block (saleStatus() is 0 and whitelistMint reverts 'wl is not active'), but the admin EOA can call initialize (setting auth[admin] = true) and setSaleStatus(1).
 - Ruled out: No second signed path: isValidSignature is called only from whitelistMint, and no other function recovers a signature.
 - Ruled out: The unsigned publicMintInitial and publicMintFinal paths are separate sales that do not replace the whitelist signer; the recovered address is a stored signer in auth, not the caller.
 - Ruled out: Not a rated finding: the signature is checked in the same call that uses it, so no other party acted on it before an on-chain check; the dossier lists no replay that fails under EIP-8151 alone.

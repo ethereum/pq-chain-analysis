@@ -5,7 +5,7 @@
  "notes": [
   "Header facts match; no duplicate; no cited transactions."
  ],
- "claims": "958844db73aed64d407956925c9c12a7f22c8dd9cea95ba56b0573b6854807d9",
+ "claims": "e289eb0aa6aa62c42cca3ac89f2e84b4dd46c28f5b55c1cd15be325310e9d29f",
  "model": "another model, from --prepare",
- "at": "2026-12-17T11:01:00Z"
+ "at": "2026-12-17T18:32:01Z"
 }

@@ -298,14 +298,14 @@ sources:
   verdict: reported
   rating: LOW
   pattern: PQ-17
+related: []
 reviews:
 - who: "skylenet:T-01a27b38-4910-70d0-b5e6-5c055c5838f0, DeepSeek"
   date: 2026-12-17
   by: ai-assisted
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim holds from the re-run checks at block 26,438,999: payday (Prelaunch.sol 17-24) checks token and limit then calls _checkWhitelist (WhiteListCustom.sol 26-41), which requires prelaunchStarted, user == msg.sender, an unused nonce, a hash of the claim fields, and _isValidSignature (18-24) recovering with ECDSA.tryRecover over the eth-signed hash and comparing with signer; state-override probes show a valid signature from the signer is accepted and a foreign signer rejected. The stored signer 0xE9CB21330fec2877D4649fEb412eA15b662d916A holds no code; updateSigner is onlyOwner; owner() 0x7366765efedb7965197f46ffbc8d9eccc78aeb56 holds no code, nonce 55, and an owner updateSigner simulation succeeds while a non-owner reverts. Prelaunch is started, token is unUSD 0x7CaC7523771CD368f9e90f9f13D92ffA323CC0a7, and the contract holds 0 unUSD. ecrecover staticcall gets GAS; no ERC-1271 selector. PQ-17 migration notice INFORMATIONAL fits; no other finding for this address."
-  claims: "24b99d48eaa92586e3fe8c5ff4e009b82dab763b1fdb6611ee02fd24b143227e"
-related: []
+  claims: "8e919e7412faaa0471d65feeea70841762a8ee116e7a9a7d3cff8f9f573c7c2a"
 ---
 
 ## What happens
@@ -328,7 +328,7 @@ payday (Prelaunch.sol 17-24) checks token set and the caller's limit, then calls
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 path for a signer with code: neither ERC-1271 selector (0x1626ba7e, 0x20c13b0b) is in the runtime code, and _isValidSignature compares the recovered address with signer.
-- Ruled out: the key unset or already a contract: signer() is set at the block, it has no code (nonce 0), and slot 1 holds the same address with the started flag.
+- Ruled out: the key not active at the block or already a contract: signer() is set at the block, it has no code (nonce 0), and slot 1 holds the same address with the started flag.
 - Ruled out: a setter nobody can call: updateSigner is onlyOwner; owner() is an EOA (nonce 55); a non-owner call reverts and the call from the owner passes.
 - Ruled out: a direct call without a signature: payday always calls _checkWhitelist (line 21), which requires _isValidSignature (line 40); no other function pays.
 - Ruled out: a signature rechecked after another party relied on it (PQ-15): it is checked in the same payday call that pays the claim.

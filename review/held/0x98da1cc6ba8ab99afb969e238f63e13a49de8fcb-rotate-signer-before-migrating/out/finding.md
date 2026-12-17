@@ -467,14 +467,14 @@ sources:
   verdict: reported
   rating: LOW
   pattern: PQ-17
+related: []
 reviews:
 - who: "skylenet:T-01a27b38-4910-70d0-b5e6-5c055c5838f0, DeepSeek"
   date: 2026-12-17
   by: ai-assisted
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim holds from the re-run checks at block 26,438,999: the proxy 0x98da1cc6 delegates (EIP-1967 slot) to unverified implementation 0x8447e6a3; its bytecode has the permit selectors 0x03421068, 0x4d335ec4, 0x02e7a084 and the fourth, each calling ecrecover over the EIP-712 digest (domain slot 0x6b, name Tranching Protocol) and comparing with storage slot 0x68. State-override probes: with slot 0x68 stubbed to the test key a valid permit passes the check and reaches the ETH transfer (ETH_TRANSFER_FAILED because the contract holds no ETH), and invalid/foreign signatures revert; both ecrecover calls forward all gas. The stored signer 0x8b26edb4048fcc1b15e9fef3ee7e9757b98c985a holds no code; slot 0x69 admin 0x9487e4d57c777769df4495aa9795ee7c6b54f9d2 holds no code and has sent transactions; setAuthorizer (selector present) from the admin writes slot 0x68, from another caller reverts. Two payment records exist in storage; contract holds 0 ETH. Candidate status is right (unverified bytecode evidence); PQ-17 migration notice INFORMATIONAL fits; no other finding for this address."
-  claims: "b75e891a7e51ec9577258ca1ca0e521c27925a59f1f48579d2e137bbf97de79d"
-related: []
+  claims: "fa6167efca2d409af41cb8fabaad73898186cc3d1c1b2b141dba35b82fe36601"
 ---
 
 ## What happens
@@ -503,7 +503,7 @@ The proxy 0x98da1cc6ba8ab99afb969e238f63e13a49de8fcb (EIP-1967 implementation 0x
 - Ruled out: With a wrong signature the permit calls revert Invalid signature; a test key's EIP-712 signature is accepted only when slot 0x68 is overridden to it, so the recovered address is compared with slot 0x68.
 - Ruled out: A valid permit on 0x4d335ec4 passes the check and reaches the ETH transfer, which reverts ETH_TRANSFER_FAILED because the balance is 0.
 - Ruled out: The ecrecover calls receive all gas, the check runs in the same call that uses the signature, and the recovered address is compared with a stored key rather than the caller or a named user, so it is not fixed-gas, signature-rechecked, own-signature-only-exit or signed-shortcut-lost.
-- Ruled out: Implementation 0x8447e6a36acb3e2bdebc5bfc88c11d2fb4bc1944 is uninitialized and settled separately as not in use; this proxy is the copy in use.
+- Ruled out: Implementation 0x8447e6a36acb3e2bdebc5bfc88c11d2fb4bc1944 is not used on its own; its proxy runs it: 0x98da1cc6ba8ab99afb969e238f63e13a49de8fcb. It was settled separately as not in use; this proxy is the copy in use.
 - Ruled out: The EIP-1967 admin 0x289dd2637f9f7aa51eead0f9a0152a2ca0fbaa11 is a ProxyAdmin that can upgrade the implementation, a separate route from setAuthorizer.
 - Ruled out: The contract holds 0 ETH and no priced tokens; two payment records (0x2cf1931f62ce725 and 0x2cf1931f77f7041, 0.2 ETH each) show the path was used.
 
