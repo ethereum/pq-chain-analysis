@@ -1,0 +1,184 @@
+{
+ "cold_read": {
+  "what_is_wrong": "The card says this VaultHandlerV8Upgradable handler trusts ECDSA signatures from witnesses stored in a mapping; it is uninitialized and dormant (owner zero, no witness, anyone can call initialize), and a witness whose account takes real code is refused until replaced.",
+  "how_bad": "INFORMATIONAL, PQ-17 migration notice: nothing breaks unless a witness's account takes real code, the owner can replace the key, the address holds $0 and had 0 transactions in 90 days.",
+  "whose_money": "Nobody's at the block: the contract holds $0 in ETH and priced tokens and has no activity; impact is liveness.",
+  "what_can_the_team_do": "Call initialize (anyone can), then replace any witness key with removeWitness and addWitness before its account takes real code."
+ },
+ "parts": [
+  {
+   "part": "what-1",
+   "holds": true,
+   "why": "VaultHandlerV8Upgradable.sol line 45 keeps witnesses in a mapping; buyWithSignedPrice (98), buyWithQuote (106) and moveVault (135) recover a signer with ecrecover (238) and require witnesses[signer] (111, 135); addWitness and removeWitness (162-168) are onlyOwner.",
+   "checks": ["witness-var-src", "witness-require-src", "move-witness-src", "ecrecover-src", "entry-buy-src", "entry-quote-src", "add-witness-src", "remove-witness-src", "onlyowner-src"]
+  },
+  {
+   "part": "what-2",
+   "holds": true,
+   "why": "At the block owner() is zero and initialized() is false; initialize() (line 50, public initializer) succeeds from 0x...09 because Initializable's _initialized < 1; only addWitness writes witnesses and it is onlyOwner, called from initialize (line 52), which never ran, so no witness is set.",
+   "checks": ["owner-zero", "init-false", "init-open", "init-src", "init-adds-witness-src", "init-guard-src", "witnesses-zero", "witnesses-any", "onlyowner-src"]
+  },
+  {
+   "part": "what-3",
+   "holds": true,
+   "why": "Under EIP-8151 ecrecover returns nothing for a recovered account with real code, so Solidity's ecrecover yields address(0), witnesses[0] is false (witnesses-zero) and the require reverts 'Not Witnessed'; an EIP-7702 delegation still recovers per the pinned EIP text. No ERC-1271 selector exists in the runtime code.",
+   "checks": ["ecrecover-src", "witness-require-src", "move-witness-src", "witnesses-zero", "no-1271", "no-1271-legacy", "spec"]
+  },
+  {
+   "part": "evidence-1",
+   "holds": true,
+   "why": "Verified source lines 98, 106, 135 and 238 recover signers with ecrecover and check witnesses[signer]; neither ERC-1271 selector (1626ba7e, 20c13b0b) is in the 22,982-byte runtime code.",
+   "checks": ["ecrecover-src", "entry-buy-src", "entry-quote-src", "move-witness-src", "witness-require-src", "no-1271", "no-1271-legacy"]
+  },
+  {
+   "part": "evidence-2",
+   "holds": true,
+   "why": "addWitness and removeWitness are onlyOwner (source lines 162-168, IsBypassable.sol 12-16); initialize is public with the initializer modifier (line 50) and initialized() is false at the block.",
+   "checks": ["add-witness-src", "remove-witness-src", "onlyowner-src", "init-src", "init-false", "init-open"]
+  },
+  {
+   "part": "evidence-3",
+   "holds": true,
+   "why": "owner() returns the zero address, initialized() returns false, and Multicall3 reports 0 ETH at block 26,438,999.",
+   "checks": ["owner-zero", "init-false", "eth"]
+  },
+  {
+   "part": "title",
+   "holds": true,
+   "why": "The contract's code trusts stored witnesses and the address is uninitialized and dormant at the block; the sentence describes this code's mechanism and dormancy, though the row is an unused implementation (see unused-implementation).",
+   "checks": ["witness-var-src", "init-false", "owner-zero", "eth"]
+  },
+  {
+   "part": "justification",
+   "holds": true,
+   "why": "The address is uninitialized (owner zero, initialized false, initialize open) and the code refuses a recovered witness whose account has real code until the owner replaces it; the statements are true, but the card-level problem is that this is implementation code never used alone.",
+   "checks": ["init-false", "init-open", "owner-zero", "witness-require-src", "move-witness-src", "ecrecover-src", "add-witness-src", "remove-witness-src", "no-1271", "spec"]
+  },
+  {
+   "part": "severity",
+   "holds": true,
+   "why": "PQ-17 migration notices are INFORMATIONAL: nothing breaks until a key holder moves its account to real code, and no value is at stake at this address.",
+   "checks": ["eth"]
+  },
+  {
+   "part": "pattern",
+   "holds": true,
+   "why": "The recovered address is compared with a stored witness mapping whose entries the owner can add or remove; there is no ERC-1271 path and no direct call for the same act, so PQ-17 fits the code shape.",
+   "checks": ["witness-require-src", "move-witness-src", "add-witness-src", "remove-witness-src", "no-1271"]
+  },
+  {
+   "part": "action",
+   "holds": false,
+   "why": "The address is VaultHandlerV8Upgradable upgradeable implementation code never initialized or used alone (no proxy or copy runs it at the block; the same-named proxy 0x23859b51 runs another implementation, 0x10980d8f); calling initialize here would only set up a fresh instance in this address's own storage, so the row should be a removal, not a team action at this address.",
+   "checks": ["code", "init-open", "init-src", "owner-zero", "proxy-impl-sibling", "sibling-code"]
+  }
+ ],
+ "attempts": {
+  "erc1271": {
+   "result": "tried-holds",
+   "note": "The runtime code has neither ERC-1271 selector (1626ba7e, 20c13b0b) and the source recovers only with ecrecover (line 238) and compares the result with witnesses[signer] (111, 135); no code-size branch or second signature path exists.",
+   "checks": ["no-1271", "no-1271-legacy", "ecrecover-src", "witness-require-src"]
+  },
+  "unused-implementation": {
+   "result": "refutes",
+   "note": "This address is upgradeable implementation code never used on its own: verified VaultHandlerV8Upgradable (banner '(upgradable)'), built on OpenZeppelin Initializable/OwnableUpgradeable and the project's *Upgradable bases, with no constructor and a public initialize() guarded by Initializable's initializer (VaultHandlerV8Upgradable.sol lines 33, 50). It was never initialized (initialized() false, owner() zero, config all zero) and the study's runs table lists proxies_here 0, copies_direct 0, copies_same_deployer 0, run_by_proxy 0, run_by_delegate 0, run_by_7702 0; the dossier scan has no implementation_of and copies is empty. The same contract name is the implementation behind the EIP-1967 proxy 0x23859b51, whose slot names another VaultHandlerV8Upgradable implementation (0x10980d8f; card vaulthandlerv8upgradable-23859b51). Per AGENTS.md and review/README.md an implementation never used alone is not affected at its own address; the open initialize would only set up a fresh instance in this address's own storage. The row should be removed as not-affected, not filed as a dormant notice.",
+   "checks": ["code", "eip1967-zero", "init-false", "owner-zero", "init-open", "no-upgrade", "no-upgrade2", "proxy-impl-sibling", "sibling-code"]
+  },
+  "key-state": {
+   "result": "tried-holds",
+   "note": "The card states no owner or witness is set: owner() is zero and initialized() is false, and only addWitness writes the mapping (onlyOwner, called from initialize, which never ran). The key is unset, but initialize is open to any caller at the block, so the path is dormant rather than closed; the card says so.",
+   "checks": ["owner-zero", "init-false", "init-open", "witness-var-src", "init-adds-witness-src", "witnesses-zero"]
+  },
+  "setter": {
+   "result": "tried-holds",
+   "note": "addWitness and removeWitness write witnesses (lines 162-168) and are onlyOwner (IsBypassable.sol 12-16; bypass is off by default and only the owner can change it). With owner zero the setters cannot be called until someone calls initialize, which the action names first; initialize makes the caller owner (OwnableUpgradeable line 33) and adds it as a witness (line 52).",
+   "checks": ["add-witness-src", "remove-witness-src", "onlyowner-src", "init-open", "init-owner-src", "init-adds-witness-src"]
+  },
+  "path-closed": {
+   "result": "tried-holds",
+   "note": "The signed paths are dormant because no witness is set, but they are not closed for good: initialize() succeeds from any caller at the block (a call from 0x...09 returns 0x), makes the caller owner and adds it as a witness, and the owner can add witnesses; the card states the dormancy.",
+   "checks": ["init-open", "init-src", "init-adds-witness-src", "init-owner-src", "add-witness-src"]
+  },
+  "direct-path": {
+   "result": "tried-holds",
+   "note": "The signed acts have no direct twin open to a non-owner caller: buyWithSignedPrice and buyWithQuote recover a witness for minting (lines 98, 106, 111), and moveVault recovers a witness for moving a vault (135); mint (125) is onlyOwner and claim (68) is a different unsigned act.",
+   "checks": ["entry-buy-src", "entry-quote-src", "move-witness-src", "witness-require-src", "mint-owner-src"]
+  },
+  "rechecked-later": {
+   "result": "does-not-apply",
+   "note": "Every recovery is in the same call that uses it: buyWithSignedPrice (line 98), buyWithQuote (106) and moveVault (135); no signature is stored or checked again later, so this is not a PQ-15 finding.",
+   "checks": ["entry-buy-src", "entry-quote-src", "move-witness-src"]
+  },
+  "taken-back": {
+   "result": "does-not-apply",
+   "note": "The card is a PQ-17 migration notice, not a rated PQ-15 signature finding; no other party holds a signature this contract checks later, so there is nothing to take back."
+  },
+  "wrong-code": {
+   "result": "tried-holds",
+   "note": "The verified source and runtime code match this address: 22,982 bytes; initialize, addWitness, removeWitness, witnesses, buyWithSignedPrice, buyWithQuote and moveVault selectors are in the code and the cited source lines match the dossier's verified VaultHandlerV8Upgradable.sol.",
+   "checks": ["code", "selector-init", "selector-add", "selector-remove", "selector-witnesses", "selector-move", "init-src", "witness-require-src"]
+  },
+  "value-whose": {
+   "result": "tried-holds",
+   "note": "The card states $0 held and names no whose; Multicall3 reports 0 ETH and the dossier value is $0 (0 ETH and no priced tokens), with no copies counted.",
+   "checks": ["eth"]
+  },
+  "children": {
+   "result": "does-not-apply",
+   "note": "The recovery and witness comparison are in this contract's own code (lines 111, 135, 238); the calls it makes to NFT, claim and quote contracts do not perform the signature check.",
+   "checks": ["ecrecover-src", "witness-require-src", "move-witness-src"]
+  },
+  "gas": {
+   "result": "does-not-apply",
+   "note": "This is not a gas finding: ecrecover is called directly from Solidity (line 238) with all remaining gas, there is no fixed gas amount in the code, and the dossier's scan has no replay or gas lead.",
+   "checks": ["ecrecover-src"]
+  },
+  "breaks-by-itself": {
+   "result": "tried-holds",
+   "note": "Nothing here fails under EIP-8151 with nobody migrating: ecrecover is called with all remaining gas (line 238) and no fixed or tight gas amount appears in the source; the dossier's scan is empty (no replay). The only failure needs a witness account to take real code, which is the migration the notice describes.",
+   "checks": ["ecrecover-src"]
+  }
+ },
+ "verdict": "disagree",
+ "objections": [
+  "card (unused-implementation): this address is VaultHandlerV8Upgradable upgradeable implementation code never initialized or used alone - the name and source banner say upgradable, it inherits OpenZeppelin Initializable/OwnableUpgradeable and the project's *Upgradable bases, has no constructor and a public initializer, and no proxy, copy, delegate or 7702 account runs its code at the block (study runs table all zeros); the same-named proxy 0x23859b51 runs another implementation (0x10980d8f). Per AGENTS.md and review/README.md an implementation never used alone is not affected at its own address: the row should be a removal (not-affected), not a card.",
+  "action: calling initialize here would only set up a fresh instance in this address's own storage; no team action is needed at this implementation address."
+ ],
+ "checks": [
+  {"id": "code", "code": "0x9b3a238d3830f70ea0b865a53c31456fbc385024", "is": "contract", "bytes": 22982, "says": "the address holds the 22,982-byte VaultHandlerV8Upgradable code"},
+  {"id": "eip1967-zero", "storage": "0x9b3a238d3830f70ea0b865a53c31456fbc385024", "slot": "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc", "is": 0, "says": "the EIP-1967 implementation slot is zero: this address is not a proxy"},
+  {"id": "no-upgrade", "selector": "0x9b3a238d3830f70ea0b865a53c31456fbc385024", "fn": "upgradeTo(address)", "absent": true, "says": "the runtime code has no upgradeTo selector"},
+  {"id": "no-upgrade2", "selector": "0x9b3a238d3830f70ea0b865a53c31456fbc385024", "fn": "upgradeToAndCall(address,bytes)", "absent": true, "says": "the runtime code has no upgradeToAndCall selector"},
+  {"id": "init-false", "call": "0x9b3a238d3830f70ea0b865a53c31456fbc385024", "fn": "initialized()(bool)", "is": false, "says": "the contract's own initialized flag is false at the block"},
+  {"id": "owner-zero", "call": "0x9b3a238d3830f70ea0b865a53c31456fbc385024", "fn": "owner()(address)", "is": "0x0000000000000000000000000000000000000000", "says": "owner() is the zero address at the block"},
+  {"id": "init-open", "call": "0x9b3a238d3830f70ea0b865a53c31456fbc385024", "data": "0x8129fc1c", "from": "0x0000000000000000000000000000000000000009", "is": "0x", "says": "initialize() succeeds from an arbitrary caller at the block: the initializer is open"},
+  {"id": "eth", "call": "0xca11bde05977b3631167028862be2a173976ca11", "fn": "getEthBalance(address)(uint256)", "args": ["0x9b3a238d3830f70ea0b865a53c31456fbc385024"], "is": 0, "says": "the address holds no ETH at the block"},
+  {"id": "witnesses-zero", "call": "0x9b3a238d3830f70ea0b865a53c31456fbc385024", "fn": "witnesses(address)(bool)", "args": ["0x0000000000000000000000000000000000000000"], "is": false, "says": "the zero address, what a failed recovery returns, is not on the witness list"},
+  {"id": "witnesses-any", "call": "0x9b3a238d3830f70ea0b865a53c31456fbc385024", "fn": "witnesses(address)(bool)", "args": ["0x1111111111111111111111111111111111111111"], "is": false, "says": "an arbitrary address is not on the witness list"},
+  {"id": "init-src", "source": "0x9b3a238d3830f70ea0b865a53c31456fbc385024", "file": "contracts/VaultHandlerV8Upgradable.sol", "line": 50, "has": "function initialize() public initializer {", "says": "initialize is public and guarded only by the initializer modifier"},
+  {"id": "init-adds-witness-src", "source": "0x9b3a238d3830f70ea0b865a53c31456fbc385024", "file": "contracts/VaultHandlerV8Upgradable.sol", "line": 52, "has": "addWitness(owner());", "says": "initialize adds the new owner as a witness"},
+  {"id": "init-flag-src", "source": "0x9b3a238d3830f70ea0b865a53c31456fbc385024", "file": "contracts/VaultHandlerV8Upgradable.sol", "line": 61, "has": "initialized = true;", "says": "initialize sets the contract's own initialized flag at the end"},
+  {"id": "init-owner-src", "source": "0x9b3a238d3830f70ea0b865a53c31456fbc385024", "file": "contracts/OwnableUpgradeable.sol", "lines": [32, 33], "has": "_transferOwnership(_msgSender());", "says": "the ownable initializer transfers ownership to the caller"},
+  {"id": "init-guard-src", "source": "0x9b3a238d3830f70ea0b865a53c31456fbc385024", "file": "@openzeppelin/contracts-upgradeable/proxy/utils/Initializable.sol", "lines": [78, 84], "has": "_initialized < 1", "says": "the initializer runs only while the initialized version is zero"},
+  {"id": "witness-var-src", "source": "0x9b3a238d3830f70ea0b865a53c31456fbc385024", "file": "contracts/VaultHandlerV8Upgradable.sol", "line": 45, "has": "mapping(address => bool) public witnesses;", "says": "witnesses are a stored address-to-bool mapping"},
+  {"id": "witness-require-src", "source": "0x9b3a238d3830f70ea0b865a53c31456fbc385024", "file": "contracts/VaultHandlerV8Upgradable.sol", "line": 111, "has": "require(witnesses[signer], 'Not Witnessed');", "says": "a mint from a signed order needs a signature that recovers to a witness"},
+  {"id": "move-witness-src", "source": "0x9b3a238d3830f70ea0b865a53c31456fbc385024", "file": "contracts/VaultHandlerV8Upgradable.sol", "line": 135, "has": "require(witnesses[getAddressFromSignatureHash(keccak256(abi.encodePacked(_from, _to, tokenId, newTokenId, serialNumber, nonce)), signature)], 'Not Witnessed');", "says": "moving a vault needs a signature that recovers to a witness"},
+  {"id": "entry-buy-src", "source": "0x9b3a238d3830f70ea0b865a53c31456fbc385024", "file": "contracts/VaultHandlerV8Upgradable.sol", "line": 98, "has": "address signer = getAddressFromSignature(", "says": "buyWithSignedPrice recovers the order signer from the supplied signature"},
+  {"id": "entry-quote-src", "source": "0x9b3a238d3830f70ea0b865a53c31456fbc385024", "file": "contracts/VaultHandlerV8Upgradable.sol", "line": 106, "has": "address signer = getAddressFromSignatureQuote(", "says": "buyWithQuote recovers the order signer from the supplied signature"},
+  {"id": "ecrecover-src", "source": "0x9b3a238d3830f70ea0b865a53c31456fbc385024", "file": "contracts/VaultHandlerV8Upgradable.sol", "line": 238, "has": "address addr = ecrecover(prefixedHash, v, r, s);", "says": "the signer is recovered with the ecrecover precompile"},
+  {"id": "add-witness-src", "source": "0x9b3a238d3830f70ea0b865a53c31456fbc385024", "file": "contracts/VaultHandlerV8Upgradable.sol", "lines": [162, 164], "has": "function addWitness(address _witness) public onlyOwner {", "says": "only the owner can add a witness"},
+  {"id": "remove-witness-src", "source": "0x9b3a238d3830f70ea0b865a53c31456fbc385024", "file": "contracts/VaultHandlerV8Upgradable.sol", "lines": [166, 168], "has": "function removeWitness(address _witness) public onlyOwner {", "says": "only the owner can remove a witness"},
+  {"id": "onlyowner-src", "source": "0x9b3a238d3830f70ea0b865a53c31456fbc385024", "file": "contracts/IsBypassable.sol", "lines": [12, 16], "has": "require(owner() == _msgSender() || _canBypass, \"Not owner or able to bypass\");", "says": "onlyOwner admits the owner or a bypass rule"},
+  {"id": "mint-owner-src", "source": "0x9b3a238d3830f70ea0b865a53c31456fbc385024", "file": "contracts/VaultHandlerV8Upgradable.sol", "line": 125, "has": "function mint(address _nftAddress, address _to, uint256 _tokenId, string calldata _uri, string calldata _payload, uint256 amount) external onlyOwner {", "says": "mint is an owner-only direct mint, not a call open to a witness"},
+  {"id": "no-1271", "bytecode": "0x9b3a238d3830f70ea0b865a53c31456fbc385024", "has": "1626ba7e", "absent": true, "says": "the runtime code holds no ERC-1271 isValidSignature selector"},
+  {"id": "no-1271-legacy", "bytecode": "0x9b3a238d3830f70ea0b865a53c31456fbc385024", "has": "20c13b0b", "absent": true, "says": "the runtime code holds no legacy isValidSignature selector"},
+  {"id": "selector-init", "selector": "0x9b3a238d3830f70ea0b865a53c31456fbc385024", "fn": "initialize()", "says": "the initialize() selector is in the runtime code"},
+  {"id": "selector-add", "selector": "0x9b3a238d3830f70ea0b865a53c31456fbc385024", "fn": "addWitness(address)", "says": "the addWitness selector is in the runtime code"},
+  {"id": "selector-remove", "selector": "0x9b3a238d3830f70ea0b865a53c31456fbc385024", "fn": "removeWitness(address)", "says": "the removeWitness selector is in the runtime code"},
+  {"id": "selector-witnesses", "selector": "0x9b3a238d3830f70ea0b865a53c31456fbc385024", "fn": "witnesses(address)", "says": "the witnesses getter selector is in the runtime code"},
+  {"id": "selector-move", "selector": "0x9b3a238d3830f70ea0b865a53c31456fbc385024", "fn": "moveVault(address,address,uint256,uint256,uint256,bytes,bytes)", "says": "the moveVault selector is in the runtime code"},
+  {"id": "proxy-impl-sibling", "storage": "0x23859b51117dbfbcdef5b757028b18d7759a4460", "slot": "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc", "is": "0x00000000000000000000000010980d8f4542ebee4ef972fd909eee3d472294e9", "says": "the VaultHandlerV8Upgradable proxy 0x23859b51 points at another implementation, 0x10980d8f, not this address"},
+  {"id": "sibling-code", "code": "0x10980d8f4542ebee4ef972fd909eee3d472294e9", "is": "contract", "says": "the implementation the VaultHandlerV8Upgradable proxy runs is contract code"},
+  {"id": "spec", "ref": "https://github.com/ethereum/EIPs/blob/8194528a2ee9a4893a398a5871c470ab0ac3b09a/EIPS/eip-8151.md", "says": "ecrecover returns nothing for an account with real code; an EIP-7702 delegation still recovers"}
+ ]
+}

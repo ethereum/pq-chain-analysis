@@ -1,0 +1,360 @@
+{
+ "parts": [
+  {
+   "part": "disproof",
+   "holds": true,
+   "why": "Every decisive claim holds at block 26,438,999. Verified source: VaultHandlerV8Upgradable inherits ReentrancyGuardUpgradable, HasCallbacksUpgradable and ERC165; HasCallbacksUpgradable is HasRegistration is IsBypassable is IsClaimable is OwnableUpgradeable is Initializable; no constructor; initialize() is public with the initializer modifier (line 50). On chain: 22,982-byte contract code; EIP-1967 implementation slot zero; no upgradeTo or upgradeToAndCall selector; initialized() false; owner() zero; witnesses(0) and witnesses(0x1111...) false; initialize() (0x8129fc1c) succeeds from 0x...09; 0 ETH. The study's runs table row lists proxies_here 0, copies_direct 0, copies_same_deployer 0, run_by_proxy 0, run_by_delegate 0, run_by_7702 0, and the same-named proxy 0x23859b51 names implementation 0x10980d8f in its EIP-1967 slot and from its admin's implementation() getter, not this address. Only imprecision: removeWitness also writes witnesses[] (false), so 'only addWitness writes the mapping' should read 'only addWitness sets a witness true'; it does not change the disproof, since both writers are onlyOwner and no owner was ever set.",
+   "checks": [
+    "code",
+    "eip1967-zero",
+    "no-upgrade",
+    "no-upgrade2",
+    "base-src",
+    "callbacks-src",
+    "registration-src",
+    "bypassable-src",
+    "claimable-src",
+    "ownable-src",
+    "initializable-src",
+    "init-src",
+    "init-owner-src",
+    "init-adds-witness-src",
+    "init-flag-src",
+    "witnesses-src",
+    "add-witness-src",
+    "remove-witness-src",
+    "onlyowner-src",
+    "bypass-toggle-src",
+    "bypass-rule-src",
+    "init-false",
+    "owner-zero",
+    "init-open",
+    "eth",
+    "witnesses-zero",
+    "witnesses-any",
+    "proxy-impl-slot",
+    "proxy-impl-getter"
+   ]
+  }
+ ],
+ "attempts": {
+  "recoveries-seen": {
+   "result": "does-not-apply",
+   "note": "The dossier's scan and use blocks are empty: no traces, scan.window or scan.recovered are recorded for this address, no replays are listed, and the study's row shows 0 transactions in 90 days with last_active null. Nothing shows a real recovery by this address."
+  },
+  "unnamed-call": {
+   "result": "does-not-apply",
+   "note": "The verified source has one recovery site: ecrecover(prefixedHash, v, r, s) at VaultHandlerV8Upgradable.sol line 238, the Solidity builtin targeting the named 0x01 precompile. The only dynamic call is the callback target in HasCallbacksUpgradable, which is not recovery-shaped, and the dossier's facts record no DELEGATECALL opcode. There is no unnamed recovery-shaped call.",
+   "checks": [
+    "ecrecover-src"
+   ]
+  },
+  "other-contract": {
+   "result": "does-not-apply",
+   "note": "The dossier's dependents list is empty. Every signature-recovery helper in the source (getAddressFromSignature*, recoverSigner, recoverSigner2) is internal; the external signature-taking functions (buyWithSignedPrice, buyWithQuote, moveVault) recover and act in this contract themselves, and at this address they all revert because witnesses is empty and no contract is registered (registerContract needs owner or a registered caller, and owner is zero). No contract is shown to depend on a signature check made here."
+  },
+  "proxies": {
+   "result": "tried-holds",
+   "note": "The dossier's scan is empty (no implementation_of), and the study's runs table row for this address lists proxies_here 0, copies_direct 0, copies_same_deployer 0, run_by_proxy 0, run_by_delegate 0 and run_by_7702 0. The one same-named VaultHandlerV8Upgradable proxy, 0x23859b51117dbfbcdef5b757028b18d7759a4460, names implementation 0x10980d8f4542ebee4ef972fd909eee3d472294e9 in its EIP-1967 slot and from its admin's implementation() getter, not this address. No proxy or clone runs this code at the block.",
+   "checks": [
+    "proxy-impl-slot",
+    "proxy-impl-getter"
+   ]
+  },
+  "disproof-read": {
+   "result": "tried-holds",
+   "note": "I re-ran every decisive read at block 26,438,999: code is 22,982 bytes; EIP-1967 slot zero; no upgradeTo or upgradeToAndCall selector; initialized() false; owner() zero; initialize() from 0x...09 returns 0x (open); witnesses(0) and witnesses(0x1111...) false; ETH 0; proxy 0x23859b51's EIP-1967 slot and admin implementation() getter both return 0x10980d8f; the source lines match the inheritance, initializer, addWitness/onlyOwner and ecrecover statements. All say what the disproof says at the pinned block. Minor wording: removeWitness also writes witnesses[] (to false), so 'only addWitness writes the mapping' is imprecise but immaterial.",
+   "checks": [
+    "code",
+    "eip1967-zero",
+    "no-upgrade",
+    "no-upgrade2",
+    "init-false",
+    "owner-zero",
+    "init-open",
+    "eth",
+    "witnesses-zero",
+    "witnesses-any",
+    "proxy-impl-slot",
+    "proxy-impl-getter"
+   ]
+  },
+  "reopened": {
+   "result": "tried-holds",
+   "note": "The only thing open is initialize() (0x8129fc1c succeeds from 0x...09), which the disproof already states. Calling it would set owner to the caller (__Ownable_init), add the caller as a witness (addWitness(owner())) and set the contract's own initialized flag, all in this address's own storage: a fresh instance under the caller's own keys, not a live instance with users. In the current state owner() is zero, witnesses are empty, and onlyOwner gates addWitness, addBypassRule and toggleBypassability, so no existing path can install a signer. Under the review's rule for an implementation never used alone, this stays not affected.",
+   "checks": [
+    "init-open",
+    "owner-zero",
+    "witnesses-zero",
+    "init-owner-src",
+    "init-adds-witness-src",
+    "add-witness-src",
+    "remove-witness-src",
+    "onlyowner-src",
+    "bypass-toggle-src",
+    "bypass-rule-src"
+   ]
+  }
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {
+   "id": "code",
+   "code": "0x9b3a238d3830f70ea0b865a53c31456fbc385024",
+   "is": "contract",
+   "bytes": 22982,
+   "says": "the address holds the 22,982-byte VaultHandlerV8Upgradable code"
+  },
+  {
+   "id": "eip1967-zero",
+   "storage": "0x9b3a238d3830f70ea0b865a53c31456fbc385024",
+   "slot": "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc",
+   "is": 0,
+   "says": "the EIP-1967 implementation slot is zero: this address is not a proxy"
+  },
+  {
+   "id": "no-upgrade",
+   "selector": "0x9b3a238d3830f70ea0b865a53c31456fbc385024",
+   "fn": "upgradeTo(address)",
+   "absent": true,
+   "says": "the runtime code has no upgradeTo selector"
+  },
+  {
+   "id": "no-upgrade2",
+   "selector": "0x9b3a238d3830f70ea0b865a53c31456fbc385024",
+   "fn": "upgradeToAndCall(address,bytes)",
+   "absent": true,
+   "says": "the runtime code has no upgradeToAndCall selector"
+  },
+  {
+   "id": "base-src",
+   "source": "0x9b3a238d3830f70ea0b865a53c31456fbc385024",
+   "file": "contracts/VaultHandlerV8Upgradable.sol",
+   "line": 33,
+   "has": "contract VaultHandlerV8Upgradable is ReentrancyGuardUpgradable, HasCallbacksUpgradable, ERC165 {",
+   "says": "the contract inherits the project's *Upgradable bases"
+  },
+  {
+   "id": "callbacks-src",
+   "source": "0x9b3a238d3830f70ea0b865a53c31456fbc385024",
+   "file": "contracts/HasCallbacksUpgradable.sol",
+   "line": 6,
+   "has": "contract HasCallbacksUpgradable is HasRegistration {",
+   "says": "HasCallbacksUpgradable inherits HasRegistration"
+  },
+  {
+   "id": "registration-src",
+   "source": "0x9b3a238d3830f70ea0b865a53c31456fbc385024",
+   "file": "contracts/HasRegistration.sol",
+   "line": 5,
+   "has": "contract HasRegistration is IsBypassable {",
+   "says": "HasRegistration inherits IsBypassable"
+  },
+  {
+   "id": "bypassable-src",
+   "source": "0x9b3a238d3830f70ea0b865a53c31456fbc385024",
+   "file": "contracts/IsBypassable.sol",
+   "line": 6,
+   "has": "abstract contract IsBypassable is IsClaimable {",
+   "says": "IsBypassable inherits IsClaimable"
+  },
+  {
+   "id": "claimable-src",
+   "source": "0x9b3a238d3830f70ea0b865a53c31456fbc385024",
+   "file": "contracts/IsClaimable.sol",
+   "line": 4,
+   "has": "abstract contract IsClaimable is OwnableUpgradeable {",
+   "says": "its base chain includes OpenZeppelin OwnableUpgradeable"
+  },
+  {
+   "id": "ownable-src",
+   "source": "0x9b3a238d3830f70ea0b865a53c31456fbc385024",
+   "file": "contracts/OwnableUpgradeable.sol",
+   "line": 20,
+   "has": "abstract contract OwnableUpgradeable is Initializable, ContextUpgradeable {",
+   "says": "OwnableUpgradeable builds on OpenZeppelin Initializable"
+  },
+  {
+   "id": "initializable-src",
+   "source": "0x9b3a238d3830f70ea0b865a53c31456fbc385024",
+   "file": "@openzeppelin/contracts-upgradeable/proxy/utils/Initializable.sol",
+   "line": 57,
+   "has": "abstract contract Initializable {",
+   "says": "Initializable is the OpenZeppelin upgradeable initializer base"
+  },
+  {
+   "id": "init-src",
+   "source": "0x9b3a238d3830f70ea0b865a53c31456fbc385024",
+   "file": "contracts/VaultHandlerV8Upgradable.sol",
+   "line": 50,
+   "has": "function initialize() public initializer {",
+   "says": "initialize is public and guarded by the initializer modifier"
+  },
+  {
+   "id": "init-owner-src",
+   "source": "0x9b3a238d3830f70ea0b865a53c31456fbc385024",
+   "file": "contracts/OwnableUpgradeable.sol",
+   "lines": [
+    32,
+    33
+   ],
+   "has": "_transferOwnership(_msgSender());",
+   "says": "the ownable initializer transfers ownership to the caller"
+  },
+  {
+   "id": "init-adds-witness-src",
+   "source": "0x9b3a238d3830f70ea0b865a53c31456fbc385024",
+   "file": "contracts/VaultHandlerV8Upgradable.sol",
+   "line": 52,
+   "has": "addWitness(owner());",
+   "says": "initialize adds the new owner as a witness"
+  },
+  {
+   "id": "init-flag-src",
+   "source": "0x9b3a238d3830f70ea0b865a53c31456fbc385024",
+   "file": "contracts/VaultHandlerV8Upgradable.sol",
+   "line": 61,
+   "has": "initialized = true;",
+   "says": "initialize sets the contract's own initialized flag at the end"
+  },
+  {
+   "id": "witnesses-src",
+   "source": "0x9b3a238d3830f70ea0b865a53c31456fbc385024",
+   "file": "contracts/VaultHandlerV8Upgradable.sol",
+   "line": 45,
+   "has": "mapping(address => bool) public witnesses;",
+   "says": "witnesses are a stored address-to-bool mapping"
+  },
+  {
+   "id": "add-witness-src",
+   "source": "0x9b3a238d3830f70ea0b865a53c31456fbc385024",
+   "file": "contracts/VaultHandlerV8Upgradable.sol",
+   "lines": [
+    162,
+    164
+   ],
+   "has": "function addWitness(address _witness) public onlyOwner {",
+   "says": "only the owner can add a witness"
+  },
+  {
+   "id": "remove-witness-src",
+   "source": "0x9b3a238d3830f70ea0b865a53c31456fbc385024",
+   "file": "contracts/VaultHandlerV8Upgradable.sol",
+   "lines": [
+    166,
+    168
+   ],
+   "has": "function removeWitness(address _witness) public onlyOwner {",
+   "says": "removeWitness also writes the mapping, clearing a witness, onlyOwner"
+  },
+  {
+   "id": "onlyowner-src",
+   "source": "0x9b3a238d3830f70ea0b865a53c31456fbc385024",
+   "file": "contracts/IsBypassable.sol",
+   "lines": [
+    12,
+    16
+   ],
+   "has": "require(owner() == _msgSender() || _canBypass, \"Not owner or able to bypass\");",
+   "says": "onlyOwner admits the owner or a caller with a bypass rule"
+  },
+  {
+   "id": "bypass-toggle-src",
+   "source": "0x9b3a238d3830f70ea0b865a53c31456fbc385024",
+   "file": "contracts/IsBypassable.sol",
+   "lines": [
+    31,
+    33
+   ],
+   "has": "function toggleBypassability() public onlyOwner {",
+   "says": "the bypass switch can be changed only by the owner"
+  },
+  {
+   "id": "bypass-rule-src",
+   "source": "0x9b3a238d3830f70ea0b865a53c31456fbc385024",
+   "file": "contracts/IsBypassable.sol",
+   "lines": [
+    35,
+    40
+   ],
+   "has": "function addBypassRule(address who, bytes4 functionSig, uint256 id) public onlyOwner {",
+   "says": "bypass rules can be added only by the owner"
+  },
+  {
+   "id": "ecrecover-src",
+   "source": "0x9b3a238d3830f70ea0b865a53c31456fbc385024",
+   "file": "contracts/VaultHandlerV8Upgradable.sol",
+   "line": 238,
+   "has": "address addr = ecrecover(prefixedHash, v, r, s);",
+   "says": "the signer is recovered with the ecrecover precompile"
+  },
+  {
+   "id": "init-false",
+   "call": "0x9b3a238d3830f70ea0b865a53c31456fbc385024",
+   "fn": "initialized()(bool)",
+   "is": false,
+   "says": "the contract's own initialized flag is false at the block"
+  },
+  {
+   "id": "owner-zero",
+   "call": "0x9b3a238d3830f70ea0b865a53c31456fbc385024",
+   "fn": "owner()(address)",
+   "is": "0x0000000000000000000000000000000000000000",
+   "says": "owner() is the zero address at the block"
+  },
+  {
+   "id": "init-open",
+   "call": "0x9b3a238d3830f70ea0b865a53c31456fbc385024",
+   "data": "0x8129fc1c",
+   "from": "0x0000000000000000000000000000000000000009",
+   "is": "0x",
+   "says": "initialize() succeeds from an arbitrary caller at the block: the initializer is open"
+  },
+  {
+   "id": "eth",
+   "call": "0xca11bde05977b3631167028862be2a173976ca11",
+   "fn": "getEthBalance(address)(uint256)",
+   "args": [
+    "0x9b3a238d3830f70ea0b865a53c31456fbc385024"
+   ],
+   "is": 0,
+   "says": "the address holds no ETH at the block"
+  },
+  {
+   "id": "witnesses-zero",
+   "call": "0x9b3a238d3830f70ea0b865a53c31456fbc385024",
+   "fn": "witnesses(address)(bool)",
+   "args": [
+    "0x0000000000000000000000000000000000000000"
+   ],
+   "is": false,
+   "says": "the zero address, what a failed recovery returns, is not on the witness list"
+  },
+  {
+   "id": "witnesses-any",
+   "call": "0x9b3a238d3830f70ea0b865a53c31456fbc385024",
+   "fn": "witnesses(address)(bool)",
+   "args": [
+    "0x1111111111111111111111111111111111111111"
+   ],
+   "is": false,
+   "says": "an arbitrary address is not on the witness list"
+  },
+  {
+   "id": "proxy-impl-slot",
+   "storage": "0x23859b51117dbfbcdef5b757028b18d7759a4460",
+   "slot": "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc",
+   "is": "0x00000000000000000000000010980d8f4542ebee4ef972fd909eee3d472294e9",
+   "says": "the VaultHandlerV8Upgradable proxy 0x23859b51 points at another implementation, 0x10980d8f, not this address"
+  },
+  {
+   "id": "proxy-impl-getter",
+   "call": "0x23859b51117dbfbcdef5b757028b18d7759a4460",
+   "fn": "implementation()(address)",
+   "from": "0xe276578235fb10f4d02a070be48a1503a98fd256",
+   "is": "0x10980d8f4542ebee4ef972fd909eee3d472294e9",
+   "says": "the proxy's admin-only implementation getter returns 0x10980d8f, not this address"
+  }
+ ]
+}

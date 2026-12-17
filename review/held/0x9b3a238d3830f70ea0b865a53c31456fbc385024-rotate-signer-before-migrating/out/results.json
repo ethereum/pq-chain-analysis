@@ -1,0 +1,176 @@
+[
+ {
+  "id": "code",
+  "says": "the address holds the 22,982-byte VaultHandlerV8Upgradable code",
+  "status": "ok",
+  "found": "contract, 22,982 bytes"
+ },
+ {
+  "id": "eip1967-zero",
+  "says": "the EIP-1967 implementation slot is zero: this address is not a proxy",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "no-upgrade",
+  "says": "the runtime code has no upgradeTo selector",
+  "status": "ok",
+  "found": "0x3659cfe6 absent"
+ },
+ {
+  "id": "no-upgrade2",
+  "says": "the runtime code has no upgradeToAndCall selector",
+  "status": "ok",
+  "found": "0x4f1ef286 absent"
+ },
+ {
+  "id": "base-src",
+  "says": "the contract inherits the project's *Upgradable bases",
+  "status": "ok",
+  "found": "contracts/VaultHandlerV8Upgradable.sol lines 33-33: contract VaultHandlerV8Upgradable is ReentrancyGuardUpgradable, HasCallbacksUpgradable, ERC165 {"
+ },
+ {
+  "id": "claimable-src",
+  "says": "its base chain includes OpenZeppelin OwnableUpgradeable",
+  "status": "ok",
+  "found": "contracts/IsClaimable.sol lines 4-4: abstract contract IsClaimable is OwnableUpgradeable {"
+ },
+ {
+  "id": "ownable-src",
+  "says": "OwnableUpgradeable builds on OpenZeppelin Initializable",
+  "status": "ok",
+  "found": "contracts/OwnableUpgradeable.sol lines 20-20: abstract contract OwnableUpgradeable is Initializable, ContextUpgradeable {"
+ },
+ {
+  "id": "initializable-src",
+  "says": "Initializable is the OpenZeppelin upgradeable initializer base",
+  "status": "ok",
+  "found": "@openzeppelin/contracts-upgradeable/proxy/utils/Initializable.sol lines 57-57: abstract contract Initializable {"
+ },
+ {
+  "id": "init-src",
+  "says": "initialize is public and guarded by the initializer modifier",
+  "status": "ok",
+  "found": "contracts/VaultHandlerV8Upgradable.sol lines 50-50: function initialize() public initializer {"
+ },
+ {
+  "id": "init-guard-src",
+  "says": "the initializer runs only while the initialized version is zero",
+  "status": "ok",
+  "found": "@openzeppelin/contracts-upgradeable/proxy/utils/Initializable.sol lines 78-84: modifier initializer() { bool isTopLevelCall = !_initializing; require( (isTopLevelCall && _initialized < 1) || (!Addres"
+ },
+ {
+  "id": "init-owner-src",
+  "says": "the ownable initializer transfers ownership to the caller",
+  "status": "ok",
+  "found": "contracts/OwnableUpgradeable.sol lines 32-33: function __Ownable_init_unchained() internal onlyInitializing { _transferOwnership(_msgSender());"
+ },
+ {
+  "id": "init-adds-witness-src",
+  "says": "initialize adds the new owner as a witness",
+  "status": "ok",
+  "found": "contracts/VaultHandlerV8Upgradable.sol lines 52-52: addWitness(owner());"
+ },
+ {
+  "id": "init-flag-src",
+  "says": "initialize sets the contract's own initialized flag at the end",
+  "status": "ok",
+  "found": "contracts/VaultHandlerV8Upgradable.sol lines 61-61: initialized = true;"
+ },
+ {
+  "id": "init-false",
+  "says": "the contract's own initialized flag is false at the block",
+  "status": "ok",
+  "found": "False"
+ },
+ {
+  "id": "owner-zero",
+  "says": "owner() is the zero address at the block",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000"
+ },
+ {
+  "id": "init-open",
+  "says": "initialize() succeeds from an arbitrary caller at the block: the initializer is open",
+  "status": "ok",
+  "found": "0x"
+ },
+ {
+  "id": "eth",
+  "says": "the address holds no ETH at the block",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "witnesses-zero",
+  "says": "the zero address, what a failed recovery returns, is not on the witness list",
+  "status": "ok",
+  "found": "False"
+ },
+ {
+  "id": "witnesses-any",
+  "says": "an arbitrary address is not on the witness list",
+  "status": "ok",
+  "found": "False"
+ },
+ {
+  "id": "witnesses-src",
+  "says": "witnesses are a stored address-to-bool mapping",
+  "status": "ok",
+  "found": "contracts/VaultHandlerV8Upgradable.sol lines 45-45: mapping(address => bool) public witnesses;"
+ },
+ {
+  "id": "add-witness-src",
+  "says": "only the owner can add a witness",
+  "status": "ok",
+  "found": "contracts/VaultHandlerV8Upgradable.sol lines 162-164: function addWitness(address _witness) public onlyOwner { witnesses[_witness] = true; }"
+ },
+ {
+  "id": "onlyowner-src",
+  "says": "onlyOwner admits the owner or a caller with a bypass rule",
+  "status": "ok",
+  "found": "contracts/IsBypassable.sol lines 12-16: modifier onlyOwner virtual override { bool _canBypass = byPassable && byPassableFunction[_msgSender()][msg.sig]; require"
+ },
+ {
+  "id": "bypass-toggle-src",
+  "says": "the bypass switch can be changed only by the owner",
+  "status": "ok",
+  "found": "contracts/IsBypassable.sol lines 31-33: function toggleBypassability() public onlyOwner { byPassable = !byPassable; }"
+ },
+ {
+  "id": "bypass-rule-src",
+  "says": "bypass rules can be added only by the owner",
+  "status": "ok",
+  "found": "contracts/IsBypassable.sol lines 35-40: function addBypassRule(address who, bytes4 functionSig, uint256 id) public onlyOwner { byPassableFunction[who][functionS"
+ },
+ {
+  "id": "witness-require-src",
+  "says": "a mint from a signed order needs a signature that recovers to a witness",
+  "status": "ok",
+  "found": "contracts/VaultHandlerV8Upgradable.sol lines 111-111: require(witnesses[signer], 'Not Witnessed');"
+ },
+ {
+  "id": "ecrecover-src",
+  "says": "the signer is recovered with the ecrecover precompile",
+  "status": "ok",
+  "found": "contracts/VaultHandlerV8Upgradable.sol lines 238-238: address addr = ecrecover(prefixedHash, v, r, s);"
+ },
+ {
+  "id": "proxy-impl-sibling",
+  "says": "the VaultHandlerV8Upgradable proxy 0x23859b51 points at another implementation, 0x10980d8f, not this address",
+  "status": "ok",
+  "found": "0x00000000000000000000000010980d8f4542ebee4ef972fd909eee3d472294e9"
+ },
+ {
+  "id": "proxy-getter",
+  "says": "the proxy's admin-only implementation getter returns 0x10980d8f, not this address",
+  "status": "ok",
+  "found": "0x10980d8f4542ebee4ef972fd909eee3d472294e9"
+ },
+ {
+  "id": "sibling-code",
+  "says": "the implementation the VaultHandlerV8Upgradable proxy runs is contract code",
+  "status": "ok",
+  "found": "contract, 21,604 bytes"
+ }
+]
