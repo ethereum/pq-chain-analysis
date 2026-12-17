@@ -1,0 +1,320 @@
+{
+ "cold_read": {
+  "what_is_wrong": "The disproof says nothing is wrong at this address: it is an implementation never initialized or used alone; the proxy 0xebfb3532ede8d9b1528fe8762d9ba6978112e4d0 runs its code with its own state.",
+  "how_bad": "Not affected here: the address is not in use; the proxy that runs its code is the copy in use and gets its own row.",
+  "whose_money": "This address holds no ETH and no priced tokens; whatever users have is at the proxy, not here.",
+  "what_can_the_team_do": "Nothing at this address; the live copy is the proxy 0xebfb3532ede8d9b1528fe8762d9ba6978112e4d0."
+ },
+ "parts": [
+  {
+   "part": "disproof",
+   "holds": true,
+   "why": "Re-read at block 26,438,999: this address is a 14,771-byte contract with all EIP-1967/1822 slots zero; isInitialized() is false, owner, validatorContract, erc677token and feeManagerContract are zero, deployedAtBlock is 0, ETH is 0; requiredSignatures() reverts and executeSignatures with a 104-byte message reverts at the unset validatorContract; a simulated initialize from 0x...01 returns true and its body only writes this address's own storage. The proxy 0xebfb... reads this address from implementation() and slot 2, delegatecalls to it, and its own storage is initialized with owner 0x131c..., validatorContract 0x6faa..., requiredSignatures 1 and deployedAtBlock 7,354,429; it is the copy in use.",
+   "checks": [
+    "code-impl",
+    "impl-slot",
+    "uninit",
+    "no-owner",
+    "no-validator",
+    "no-erc677",
+    "no-feemanager",
+    "no-deployed",
+    "no-eth",
+    "req-sig-reverts",
+    "exec-104-reverts",
+    "init-open",
+    "proxy-impl",
+    "proxy-slot",
+    "proxy-init",
+    "proxy-owner",
+    "proxy-validator",
+    "proxy-required",
+    "proxy-deployed"
+   ]
+  }
+ ],
+ "attempts": {
+  "recoveries-seen": {
+   "result": "does-not-apply",
+   "note": "The dossier has no scan.window, scan.recovered or replay entries (scan and use are both empty for this review-added row), so no real recovery by this address is on record; the row's 90-day call count is 0, and executeSignatures cannot accept a recovery at this address because validatorContract is unset.",
+   "checks": [
+    "exec-reverts",
+    "exec-104-reverts"
+   ]
+  },
+  "unnamed-call": {
+   "result": "tried-holds",
+   "note": "The dossier's scan has no codes table (scan is empty). The implementation code does contain the recovery shape: executeSignatures recovers with ecrecover and calls validatorContract.isValidator, and the fee path delegate-calls the fee manager; but at this address validatorContract and feeManagerContract are unset, so requiredSignatures() and executeSignatures revert (even with a 104-byte message). The code recovers only in the proxy's own storage context, which is the copy in use; the removal does not rest on the code lacking a recovery.",
+   "checks": [
+    "req-sig-reverts",
+    "exec-reverts",
+    "exec-104-reverts"
+   ]
+  },
+  "other-contract": {
+   "result": "does-not-apply",
+   "note": "The dossier lists no dependents for this address and its own storage holds no validator or signer state another contract could read; the only contract that runs this code is the proxy 0xebfb... by delegatecall, covered under proxies, and any direct call to executeSignatures here reverts because validatorContract is unset.",
+   "checks": [
+    "exec-104-reverts",
+    "no-validator"
+   ]
+  },
+  "proxies": {
+   "result": "tried-holds",
+   "note": "The dossier's scan has no implementation_of and no proxy in the study's table points here, but the chain shows proxy 0xebfb3532ede8d9b1528fe8762d9ba6978112e4d0 reads this address from implementation() and slot 2, delegatecalls to it and has its own initialized state (owner 0x131c..., validatorContract 0x6faa..., requiredSignatures 1, deployedAtBlock 7,354,429). That proxy is the copy in use named by the disproof and gets its own row; this implementation row is not affected on its own.",
+   "checks": [
+    "proxy-code",
+    "proxy-delegatecall",
+    "proxy-impl",
+    "proxy-slot",
+    "proxy-init",
+    "proxy-owner",
+    "proxy-validator",
+    "proxy-required",
+    "proxy-deployed"
+   ]
+  },
+  "disproof-read": {
+   "result": "tried-holds",
+   "note": "Every read in the disproof re-ran at block 26,438,999 and matched: code 14,771 bytes, EIP-1967/1822 slots zero, isInitialized false, owner/validatorContract/erc677token/feeManagerContract zero, deployedAtBlock 0, ETH 0, requiredSignatures reverts, initialize from 0x...01 returns true; proxy 1,137 bytes with the delegatecall sequence, implementation() and slot 2 equal this address, isInitialized true, owner 0x131c..., validatorContract 0x6faa..., requiredSignatures 1, deployedAtBlock 7,354,429. One nuance: the author's executeSignatures sample carries a 1-byte message, so it reverts at the 104-byte length check before reaching validatorContract; with a 104-byte message it also reverts, at the validatorContract.requiredSignatures() call, confirming the stated reason.",
+   "checks": [
+    "code-impl",
+    "uninit",
+    "no-owner",
+    "no-validator",
+    "no-erc677",
+    "no-feemanager",
+    "no-deployed",
+    "no-eth",
+    "req-sig-reverts",
+    "exec-reverts",
+    "exec-104-reverts",
+    "init-open",
+    "proxy-code",
+    "proxy-impl",
+    "proxy-slot",
+    "proxy-init",
+    "proxy-owner",
+    "proxy-validator",
+    "proxy-required",
+    "proxy-deployed"
+   ]
+  },
+  "reopened": {
+   "result": "tried-holds",
+   "note": "The initializer is open (simulated initialize from 0x...01 returns true), but it is a direct call on this address: its body only writes this address's own storage and emits an event, with no external call or delegatecall, so it cannot touch the proxy's initialized storage. All owner-only setters revert because owner is zero, so no live key can set state here; initializing it would only start a new bridge under the caller's own owner and validator, with no funds or users at this address.",
+   "checks": [
+    "init-open",
+    "setter-reverts",
+    "no-owner",
+    "proxy-slot",
+    "proxy-init"
+   ]
+  }
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {
+   "id": "code-impl",
+   "code": "0x98233b9a48ee2caa87d1f7755e728e704ba0805c",
+   "is": "contract",
+   "bytes": 14771,
+   "says": "this address holds 14,771 bytes of contract code, not an EIP-7702 delegation"
+  },
+  {
+   "id": "impl-slot",
+   "storage": "0x98233b9a48ee2caa87d1f7755e728e704ba0805c",
+   "slot": "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc",
+   "is": 0,
+   "says": "the EIP-1967 implementation slot of this address is zero: it is not itself an EIP-1967 proxy"
+  },
+  {
+   "id": "impl-admin",
+   "storage": "0x98233b9a48ee2caa87d1f7755e728e704ba0805c",
+   "slot": "0xb53127684a568b3173ae13b9f8a6016e243e63b6e8ee1178d6a717850b5d6103",
+   "is": 0,
+   "says": "the EIP-1967 admin slot of this address is zero"
+  },
+  {
+   "id": "impl-beacon",
+   "storage": "0x98233b9a48ee2caa87d1f7755e728e704ba0805c",
+   "slot": "0xa3f0ad74e5423aebfd80d3ef4346578335a9a72aeaee59ff6cb3582b35133d50",
+   "is": 0,
+   "says": "the EIP-1967 beacon slot of this address is zero"
+  },
+  {
+   "id": "impl-proxiable",
+   "storage": "0x98233b9a48ee2caa87d1f7755e728e704ba0805c",
+   "slot": "0xc5f16f0fcc639fa48a6947836d9850f504798523bf8c9a3a87d5876cf622bcf7",
+   "is": 0,
+   "says": "the EIP-1822 proxiable slot of this address is zero"
+  },
+  {
+   "id": "uninit",
+   "call": "0x98233b9a48ee2caa87d1f7755e728e704ba0805c",
+   "fn": "isInitialized()(bool)",
+   "is": false,
+   "says": "this address was never initialized: isInitialized() is false at the block"
+  },
+  {
+   "id": "no-owner",
+   "call": "0x98233b9a48ee2caa87d1f7755e728e704ba0805c",
+   "fn": "owner()(address)",
+   "is": "0x0000000000000000000000000000000000000000",
+   "says": "no owner is set in this address's own storage"
+  },
+  {
+   "id": "no-validator",
+   "call": "0x98233b9a48ee2caa87d1f7755e728e704ba0805c",
+   "fn": "validatorContract()(address)",
+   "is": "0x0000000000000000000000000000000000000000",
+   "says": "no validator contract is set in this address's own storage"
+  },
+  {
+   "id": "no-erc677",
+   "call": "0x98233b9a48ee2caa87d1f7755e728e704ba0805c",
+   "fn": "erc677token()(address)",
+   "is": "0x0000000000000000000000000000000000000000",
+   "says": "no ERC-677 token is set in this address's own storage"
+  },
+  {
+   "id": "no-feemanager",
+   "call": "0x98233b9a48ee2caa87d1f7755e728e704ba0805c",
+   "fn": "feeManagerContract()(address)",
+   "is": "0x0000000000000000000000000000000000000000",
+   "says": "no fee manager is set in this address's own storage"
+  },
+  {
+   "id": "no-deployed",
+   "call": "0x98233b9a48ee2caa87d1f7755e728e704ba0805c",
+   "fn": "deployedAtBlock()(uint256)",
+   "is": 0,
+   "says": "the recorded deployment block is zero: initialize never ran at this address"
+  },
+  {
+   "id": "no-eth",
+   "call": "0xcA11bde05977b3631167028862bE2a173976CA11",
+   "fn": "getEthBalance(address)(uint256)",
+   "args": [
+    "0x98233b9a48ee2caa87d1f7755e728e704ba0805c"
+   ],
+   "is": 0,
+   "says": "this address holds no ETH at the block"
+  },
+  {
+   "id": "req-sig-reverts",
+   "call": "0x98233b9a48ee2caa87d1f7755e728e704ba0805c",
+   "fn": "requiredSignatures()(uint256)",
+   "reverts": true,
+   "says": "requiredSignatures() reverts at this address because validatorContract is unset and the call to it finds no code"
+  },
+  {
+   "id": "exec-reverts",
+   "call": "0x98233b9a48ee2caa87d1f7755e728e704ba0805c",
+   "data": "0x232a2c1d000000000000000000000000000000000000000000000000000000000000008000000000000000000000000000000000000000000000000000000000000000c0000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000001400000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000001b000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000",
+   "reverts": true,
+   "says": "the author's executeSignatures sample reverts at this address (its 1-byte message fails the 104-byte length check first)"
+  },
+  {
+   "id": "exec-104-reverts",
+   "call": "0x98233b9a48ee2caa87d1f7755e728e704ba0805c",
+   "data": "0x232a2c1d000000000000000000000000000000000000000000000000000000000000008000000000000000000000000000000000000000000000000000000000000000c0000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000001400000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000001b000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000680000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+   "reverts": true,
+   "says": "executeSignatures with a 104-byte message reverts at this address when it calls validatorContract.requiredSignatures(), which has no code"
+  },
+  {
+   "id": "init-open",
+   "call": "0x98233b9a48ee2caa87d1f7755e728e704ba0805c",
+   "fn": "initialize(address,address,uint256,uint256,uint256,uint256,uint256,uint256,uint256,address)(bool)",
+   "args": [
+    "0x6faA16BfC8A0014Fd04ec04Cc0C57390BBE63dd1",
+    "0xAe2dc7508767a8ee157d97D81261CeB8A7FCf62a",
+    2000000000000000000001,
+    2000000000000000000000,
+    1000000000000000000,
+    2000000000000000,
+    1,
+    15000000000,
+    8,
+    "0x000000000000000000000000000000000000dEaD"
+   ],
+   "from": "0x0000000000000000000000000000000000000001",
+   "is": true,
+   "says": "a simulated initialize from an unprivileged caller succeeds: this address's initializer is still open"
+  },
+  {
+   "id": "setter-reverts",
+   "call": "0x98233b9a48ee2caa87d1f7755e728e704ba0805c",
+   "fn": "transferOwnership(address)",
+   "args": [
+    "0x0000000000000000000000000000000000000002"
+   ],
+   "from": "0x0000000000000000000000000000000000000001",
+   "reverts": true,
+   "says": "an owner-only setter reverts at this address because owner is zero, so no live key can set state here"
+  },
+  {
+   "id": "proxy-code",
+   "code": "0xebfb3532ede8d9b1528fe8762d9ba6978112e4d0",
+   "is": "contract",
+   "bytes": 1137,
+   "says": "the proxy address holds 1,137 bytes of contract code"
+  },
+  {
+   "id": "proxy-delegatecall",
+   "bytecode": "0xebfb3532ede8d9b1528fe8762d9ba6978112e4d0",
+   "has": "5af43d82016040523d6000833e",
+   "says": "the proxy's runtime code contains a DELEGATECALL and copies the returned data"
+  },
+  {
+   "id": "proxy-impl",
+   "call": "0xebfb3532ede8d9b1528fe8762d9ba6978112e4d0",
+   "fn": "implementation()(address)",
+   "is": "0x98233b9a48ee2caa87d1f7755e728e704ba0805c",
+   "says": "the proxy's implementation() returns this address"
+  },
+  {
+   "id": "proxy-slot",
+   "storage": "0xebfb3532ede8d9b1528fe8762d9ba6978112e4d0",
+   "slot": "0x2",
+   "is": "0x00000000000000000000000098233b9a48ee2caa87d1f7755e728e704ba0805c",
+   "says": "the proxy's implementation storage slot 2 holds this address"
+  },
+  {
+   "id": "proxy-init",
+   "call": "0xebfb3532ede8d9b1528fe8762d9ba6978112e4d0",
+   "fn": "isInitialized()(bool)",
+   "is": true,
+   "says": "the proxy's own storage is initialized: isInitialized() is true through its delegatecall to this code"
+  },
+  {
+   "id": "proxy-owner",
+   "call": "0xebfb3532ede8d9b1528fe8762d9ba6978112e4d0",
+   "fn": "owner()(address)",
+   "is": "0x131c608ee32e18430edb439296d1d40819b509e9",
+   "says": "the proxy's own storage has owner 0x131c608ee32e18430edb439296d1d40819b509e9"
+  },
+  {
+   "id": "proxy-validator",
+   "call": "0xebfb3532ede8d9b1528fe8762d9ba6978112e4d0",
+   "fn": "validatorContract()(address)",
+   "is": "0x6faa16bfc8a0014fd04ec04cc0c57390bbe63dd1",
+   "says": "the proxy's own storage has validatorContract 0x6faa16bfc8a0014fd04ec04cc0c57390bbe63dd1"
+  },
+  {
+   "id": "proxy-required",
+   "call": "0xebfb3532ede8d9b1528fe8762d9ba6978112e4d0",
+   "fn": "requiredSignatures()(uint256)",
+   "is": 1,
+   "says": "the proxy's own storage requires 1 validator signature"
+  },
+  {
+   "id": "proxy-deployed",
+   "call": "0xebfb3532ede8d9b1528fe8762d9ba6978112e4d0",
+   "fn": "deployedAtBlock()(uint256)",
+   "is": 7354429,
+   "says": "the proxy's recorded deployment block is 7,354,429, so its initialize ran"
+  }
+ ]
+}

@@ -1,0 +1,158 @@
+[
+ {
+  "id": "code-impl",
+  "says": "this address holds 14,771 bytes of contract code, not an EIP-7702 delegation",
+  "status": "ok",
+  "found": "contract, 14,771 bytes"
+ },
+ {
+  "id": "no-proxy-impl-slot",
+  "says": "the EIP-1967 implementation slot is zero: this address is not a proxy",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "no-proxy-admin-slot",
+  "says": "the EIP-1967 admin slot is zero",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "no-proxy-beacon-slot",
+  "says": "the EIP-1967 beacon slot is zero",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "no-proxiable-slot",
+  "says": "the EIP-1822 proxiable slot is zero",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "impl-no-proxyowner",
+  "says": "the proxy's proxyOwner() entry is absent from this address: a call reverts",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted', 'data': '0x'})"
+ },
+ {
+  "id": "impl-no-implementation",
+  "says": "the proxy's implementation() entry is absent from this address: a call reverts",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted', 'data': '0x'})"
+ },
+ {
+  "id": "uninit",
+  "says": "this address was never initialized",
+  "status": "ok",
+  "found": "False"
+ },
+ {
+  "id": "no-owner",
+  "says": "no owner is set at this address",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000"
+ },
+ {
+  "id": "no-validator",
+  "says": "no validator contract is set at this address",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000"
+ },
+ {
+  "id": "no-erc677",
+  "says": "no ERC-677 token is set at this address",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000"
+ },
+ {
+  "id": "no-feemanager",
+  "says": "no fee manager is set at this address",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000"
+ },
+ {
+  "id": "no-deployed",
+  "says": "the recorded deployment block is zero: initialize never ran here",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "no-eth",
+  "says": "this address holds no ETH at the block",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "req-sig-reverts",
+  "says": "requiredSignatures() reverts at this address because no validator contract is set",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted', 'data': '0x'})"
+ },
+ {
+  "id": "exec-reverts",
+  "says": "a call to executeSignatures carrying a 65-byte signature reverts at this address, where no validator contract is set",
+  "status": "ok",
+  "found": "reverted (eth_call: {'message': 'execution reverted', 'data': '0x', 'code': 3})"
+ },
+ {
+  "id": "init-open",
+  "says": "a simulated initialize from an unprivileged caller succeeds at this address: its initializer is still open",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "proxy-code",
+  "says": "the proxy address holds 1,137 bytes of contract code",
+  "status": "ok",
+  "found": "contract, 1,137 bytes"
+ },
+ {
+  "id": "proxy-delegatecall",
+  "says": "the proxy's runtime code contains a DELEGATECALL and copies the returned data",
+  "status": "ok",
+  "found": "present in 1,137 bytes"
+ },
+ {
+  "id": "proxy-impl",
+  "says": "the proxy's implementation() returns this address",
+  "status": "ok",
+  "found": "0x98233b9a48ee2caa87d1f7755e728e704ba0805c"
+ },
+ {
+  "id": "proxy-slot",
+  "says": "the proxy's implementation storage slot 2 holds this address",
+  "status": "ok",
+  "found": "0x00000000000000000000000098233b9a48ee2caa87d1f7755e728e704ba0805c"
+ },
+ {
+  "id": "proxy-init",
+  "says": "the proxy has its own initialized state: true",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "proxy-owner",
+  "says": "the proxy's owner is 0x131c608ee32e18430edb439296d1d40819b509e9",
+  "status": "ok",
+  "found": "0x131c608ee32e18430edb439296d1d40819b509e9"
+ },
+ {
+  "id": "proxy-validator",
+  "says": "the proxy's validator contract is 0x6faa16bfc8a0014fd04ec04cc0c57390bbe63dd1",
+  "status": "ok",
+  "found": "0x6faa16bfc8a0014fd04ec04cc0c57390bbe63dd1"
+ },
+ {
+  "id": "proxy-required",
+  "says": "the proxy requires 1 validator signature",
+  "status": "ok",
+  "found": "1"
+ },
+ {
+  "id": "proxy-deployed",
+  "says": "the proxy's recorded deployment block is 7,354,429, so its initialize ran",
+  "status": "ok",
+  "found": "7354429"
+ }
+]
