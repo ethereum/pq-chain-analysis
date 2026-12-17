@@ -250,3 +250,6 @@ at	key	who	step	outcome	detail
 2026-12-17T12:32:16Z	signed-shortcut-lost|0x642948e8bcf452462d08989cb585be379e3fbc0e	a-642948e8	author	question	a check cannot settle it
 2026-12-17T12:38:01Z	signed-shortcut-lost|0x642948e8bcf452462d08989cb585be379e3fbc0e	reader-153	reader	question	Not settled here; released unsettled.
 2026-12-17T12:39:14Z	signed-shortcut-lost|0x63d74b2b0568c2a5ae8115d2b4cc2e710f4a4ac8	reader-153	file	kept	findings/uspegtoken-63d74b2b-signed-shortcut-lost.md
+2026-12-17T12:56:33Z	signed-shortcut-lost|0x644c49eb727e65e224bd86376ac7275067197b98	reader-153	take		
+2026-12-17T12:56:33Z	signed-shortcut-lost|0x644c49eb727e65e224bd86376ac7275067197b98	a-644c49eb	author	question	question
+2026-12-17T12:58:46Z	signed-shortcut-lost|0x644c49eb727e65e224bd86376ac7275067197b98	reader-153	reader	question	Not settled here; released unsettled.
