@@ -1,0 +1,515 @@
+{
+ "cold_read": {
+  "what_is_wrong": "A clone rewards distributor pays holders of two NFT collections their accrued rewards; its signed claim (claimWithProof) accepts only an ECDSA signature that recovers to the stored signer (slot 9), which cannot be replaced because initialize is already done and there is no admin or upgrade. If the signer account takes real code, ecrecover returns nothing under EIP-8151 and the signed path stops.",
+  "how_bad": "INFORMATIONAL migration notice: nothing breaks at activation and the signer currently has an EIP-7702 delegation, which still signs; only if the signer's account takes real code does the signed path fail, while direct claim() stays open and $0 is held.",
+  "whose_money": "The clone holds $0 (no ETH or priced tokens) at the block; the claimable rewards belong to holders of the two NFT collections, though none are accrued yet (pool and total claimed are zero).",
+  "what_can_the_team_do": "Keep the signer account 0x240a...948d free of real code (an EIP-7702 delegation is fine), or deploy a new clone with a new signer before the signer migrates; the same account is creator, protocol recipient and owner of both collections."
+ },
+ "parts": [
+  {
+   "part": "what-1",
+   "holds": true,
+   "why": "collection() and bugsCollection() are ERC-721 collections named Divit Test Collection and UnVault Bugs; claim() computes ETH rewards from balanceOf on both and reaches the transfer to msg.sender for each stream (override calls compute rewards and only fail the transfer for lack of ETH).",
+   "checks": [
+    "collection",
+    "bugs-collection",
+    "collection-name",
+    "bugs-name",
+    "collection-721",
+    "bugs-721",
+    "direct-claim-pays",
+    "bugs-claim-pays"
+   ]
+  },
+  {
+   "part": "what-2",
+   "holds": true,
+   "why": "claimWithProof runs ECDSA.tryRecover via PUSH1 1 GAS STATICCALL and compares the recovered address with slot 9 (authorizedSigner); initialize is the only writer of slot 9, its guard is set (slot 30 low byte 1), and initialize reverts Already initialized; no upgrade selector or delegatecall exists.",
+   "checks": [
+    "ecdsa-call",
+    "compare",
+    "signer",
+    "slot9",
+    "init-closed",
+    "proxy-target",
+    "no-upgrade"
+   ]
+  },
+  {
+   "part": "what-3",
+   "holds": true,
+   "why": "The signer's code is a 23-byte EIP-7702 delegation (still recovers under EIP-8151); the ecrecover call forwards all gas; if the signer had real code ecrecover returns empty and tryRecover reverts before the compare; claim() has no signature check and computes the same rewards directly.",
+   "checks": [
+    "signer-code",
+    "ecdsa-call",
+    "no-1271",
+    "direct-claim-pays",
+    "signed-claim-valid"
+   ]
+  },
+  {
+   "part": "evidence-1",
+   "holds": true,
+   "why": "The implementation 0x88a2... that the clone delegatecalls contains the ecrecover call (60015afa) and the slot-9 compare (600954...610fff57); the clone's slot 9 is the stored signer 0x240acf...948d.",
+   "checks": [
+    "impl-code",
+    "ecdsa-call",
+    "compare",
+    "slot9"
+   ]
+  },
+  {
+   "part": "evidence-2",
+   "holds": true,
+   "why": "initialized() is true, authorizedSigner() and slot 9 both return 0x240acf16b5401e2edb543b798aca6bc3041b948d, and initialize with the 352-byte calldata reverts Already initialized.",
+   "checks": [
+    "initialized",
+    "signer",
+    "init-closed"
+   ]
+  },
+  {
+   "part": "evidence-3",
+   "holds": true,
+   "why": "Multicall3 getEthBalance of the clone is 0; claim() from 0x...dead reaches the payout guard and reverts Nothing to claim; with a simulated holder reward claim() computes a reward and reaches the transfer (direct-claim-pays).",
+   "checks": [
+    "eth-balance",
+    "direct-claim",
+    "direct-claim-pays"
+   ]
+  },
+  {
+   "part": "title",
+   "holds": true,
+   "why": "The title states the exact break and who bears it (holders of the signed claim path) when the fixed stored signer takes real code; 68 characters, no amounts or addresses.",
+   "checks": [
+    "signer",
+    "slot9",
+    "init-closed"
+   ]
+  },
+  {
+   "part": "justification",
+   "holds": true,
+   "why": "The signed path works while the signer account holds only a 7702 delegation; once it has real code the signer compare fails for good (no replacement), while claim() stays open and computes the same rewards; 119 characters.",
+   "checks": [
+    "signer-code",
+    "init-closed",
+    "direct-claim-pays"
+   ]
+  },
+  {
+   "part": "severity",
+   "holds": true,
+   "why": "PQ-17 is in the migration-notice category, which is always INFORMATIONAL; nothing fails at activation with nobody migrating: the signer has a delegation and the ecrecover call forwards all gas.",
+   "checks": [
+    "signer-code",
+    "ecdsa-call"
+   ]
+  },
+  {
+   "part": "pattern",
+   "holds": true,
+   "why": "The recovered address is compared with a stored key in slot 9, matching PQ-17's detection; the signer is the key holder and the direct claim belongs to the claimant, not the signer, so PQ-19 does not apply.",
+   "checks": [
+    "compare",
+    "slot9"
+   ]
+  },
+  {
+   "part": "action",
+   "holds": true,
+   "why": "Keeping 0x240a...948d free of real code (a 7702 delegation is fine) preserves the signature path; initialize is public on the implementation, so a new clone can be deployed and initialized with a new signer before the signer migrates.",
+   "checks": [
+    "signer",
+    "signer-code",
+    "init-closed"
+   ]
+  }
+ ],
+ "attempts": {
+  "erc1271": {
+   "result": "tried-holds",
+   "note": "No ERC-1271 selector (1626ba7e or legacy 20c13b0b) is in the implementation, it has no EXTCODESIZE/EXTCODEHASH branch, and the only signature path is ecrecover in ECDSA.tryRecover.",
+   "checks": [
+    "no-1271",
+    "no-1271-legacy",
+    "ecdsa-call"
+   ]
+  },
+  "unused-implementation": {
+   "result": "does-not-apply",
+   "note": "The card is about the EIP-1167 clone 0xbcb2..., not the implementation; the clone's own storage is initialized (initialized() true, signer and both collections set), so this address is the copy in use."
+  },
+  "key-state": {
+   "result": "tried-holds",
+   "note": "authorizedSigner() and slot 9 are both 0x240acf16...948d; its code at the block is a 23-byte EIP-7702 delegation to 0x63c0..., not real code, so it is the key the code checks and it still signs under EIP-8151.",
+   "checks": [
+    "signer",
+    "slot9",
+    "signer-code"
+   ]
+  },
+  "setter": {
+   "result": "tried-holds",
+   "note": "The only SSTORE to slot 9 is in initialize (PUSH1 9 SLOAD/AND/OR/PUSH1 9 SSTORE at pc 4593); initialize's guard slot 30 low byte is 1 and it reverts Already initialized; no upgradeTo/upgradeToAndCall selector or DELEGATECALL exists and the EIP-1167 target is fixed.",
+   "checks": [
+    "init-closed",
+    "init-slot",
+    "init-store",
+    "no-upgrade",
+    "no-upgrade2",
+    "proxy-target"
+   ]
+  },
+  "path-closed": {
+   "result": "tried-holds",
+   "note": "The signed path is open: the clone is initialized, claimPeriod is 0, the signer account is live (nonce above 1), and a signature matching slot 9 passes the check and reaches the payout (signed-claim-valid); deposit() is payable and callable by anyone.",
+   "checks": [
+    "initialized",
+    "claim-period",
+    "signer",
+    "signer-live",
+    "signed-claim-valid"
+   ]
+  },
+  "direct-path": {
+   "result": "tried-holds",
+   "note": "claim() (0x4e71d92d) takes no signature; with a simulated collection or bugsCollection balance and rewardPerTokenStored 1e18 it computes a reward and reaches its ETH transfer, and a matching slot-9 signature does the same in claimWithProof, so holders can still claim directly.",
+   "checks": [
+    "direct-claim",
+    "direct-claim-pays",
+    "bugs-claim-pays",
+    "signed-claim-valid"
+   ]
+  },
+  "rechecked-later": {
+   "result": "does-not-apply",
+   "note": "claimWithProof checks the signer's signature in the same call that uses it; no party holds the signature while another acts and the contract checks it later on chain, so this is not a PQ-15 two-step flow."
+  },
+  "taken-back": {
+   "result": "does-not-apply",
+   "note": "The card is already a migration notice, not a rated PQ-15 finding; there is no PQ-15 rating whose signer could take back a relied-upon signature without migrating."
+  },
+  "wrong-code": {
+   "result": "tried-holds",
+   "note": "The clone's 45-byte code is the standard EIP-1167 stub 363d...73 88a2259d... 5af43d82803e903d91602b57fd5bf3; the implementation 0x88a2... holds the 9,350-byte code the card describes and runs at the clone by delegatecall, with the clone's own slot 9.",
+   "checks": [
+    "proxy-code",
+    "proxy-target",
+    "impl-code",
+    "signer"
+   ]
+  },
+  "value-whose": {
+   "result": "tried-holds",
+   "note": "The card states $0 held and no whose; Multicall3 getEthBalance is 0, poolBalance and totalClaimed are 0, and the dossier records no tokens; the row is one address (copies 1).",
+   "checks": [
+    "eth-balance",
+    "pool-balance",
+    "total-claimed"
+   ]
+  },
+  "children": {
+   "result": "tried-holds",
+   "note": "The signature check is not in a contract the clone deploys or calls: the clone delegatecalls the fixed implementation 0x88a2..., which calls only the ecrecover precompile (address 1); the card names the implementation as the code and the clone's slot 9.",
+   "checks": [
+    "proxy-target",
+    "impl-code",
+    "ecdsa-call",
+    "compare"
+   ]
+  },
+  "gas": {
+   "result": "does-not-apply",
+   "note": "This is not a gas finding; the single ecrecover call is PUSH1 1 GAS STATICCALL, forwarding all remaining gas, so no fixed or capped gas amount is involved.",
+   "checks": [
+    "ecdsa-call"
+   ]
+  },
+  "breaks-by-itself": {
+   "result": "tried-holds",
+   "note": "Nothing fails under EIP-8151 with nobody migrating: the signer account has only an EIP-7702 delegation (still recovers), the ecrecover call forwards all gas so the +3,100 gas cannot exhaust a fixed stipend, and the dossier has no replay showing an activation-day failure.",
+   "checks": [
+    "signer-code",
+    "ecdsa-call"
+   ]
+  }
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {
+   "id": "proxy-code",
+   "code": "0xbcb228646474ef0e0c2d84d0bc4ec1ab04ddb411",
+   "is": "contract",
+   "bytes": 45,
+   "says": "the address holds 45 bytes of EIP-1167 clone code"
+  },
+  {
+   "id": "proxy-target",
+   "bytecode": "0xbcb228646474ef0e0c2d84d0bc4ec1ab04ddb411",
+   "has": "363d3d373d3d3d363d7388a2259d5a1b21db47f2f3998870a2eb4d51cd605af43d82803e903d91602b57fd5bf3",
+   "says": "the clone's runtime is the standard EIP-1167 delegatecall stub to the fixed implementation"
+  },
+  {
+   "id": "impl-code",
+   "code": "0x88a2259d5a1b21db47f2f3998870a2eb4d51cd60",
+   "is": "contract",
+   "bytes": 9350,
+   "says": "the implementation holds 9,350 bytes of unverified runtime code"
+  },
+  {
+   "id": "ecdsa-call",
+   "bytecode": "0x88a2259d5a1b21db47f2f3998870a2eb4d51cd60",
+   "has": "60015afa",
+   "says": "the implementation calls the ecrecover precompile at address 1 with GAS, forwarding all remaining gas"
+  },
+  {
+   "id": "compare",
+   "bytecode": "0x88a2259d5a1b21db47f2f3998870a2eb4d51cd60",
+   "has": "6009546001600160a01b03908116911603610fff57",
+   "says": "the implementation reads slot 9, masks the signer and recovered address, subtracts them and jumps to the Invalid proof revert on mismatch"
+  },
+  {
+   "id": "no-1271",
+   "bytecode": "0x88a2259d5a1b21db47f2f3998870a2eb4d51cd60",
+   "has": "1626ba7e",
+   "absent": true,
+   "says": "the ERC-1271 isValidSignature selector is absent from the implementation"
+  },
+  {
+   "id": "no-1271-legacy",
+   "bytecode": "0x88a2259d5a1b21db47f2f3998870a2eb4d51cd60",
+   "has": "20c13b0b",
+   "absent": true,
+   "says": "the legacy isValidSignature selector is absent from the implementation"
+  },
+  {
+   "id": "init-store",
+   "bytecode": "0x88a2259d5a1b21db47f2f3998870a2eb4d51cd60",
+   "has": "600955",
+   "says": "the implementation contains a PUSH1 0x09 SSTORE sequence (the signer write in initialize)"
+  },
+  {
+   "id": "no-upgrade",
+   "selector": "0x88a2259d5a1b21db47f2f3998870a2eb4d51cd60",
+   "fn": "upgradeTo(address)",
+   "absent": true,
+   "says": "the implementation has no upgradeTo selector"
+  },
+  {
+   "id": "no-upgrade2",
+   "selector": "0x88a2259d5a1b21db47f2f3998870a2eb4d51cd60",
+   "fn": "upgradeToAndCall(address,bytes)",
+   "absent": true,
+   "says": "the implementation has no upgradeToAndCall selector"
+  },
+  {
+   "id": "initialized",
+   "call": "0xbcb228646474ef0e0c2d84d0bc4ec1ab04ddb411",
+   "fn": "initialized()(bool)",
+   "is": true,
+   "says": "the clone is initialized"
+  },
+  {
+   "id": "signer",
+   "call": "0xbcb228646474ef0e0c2d84d0bc4ec1ab04ddb411",
+   "fn": "authorizedSigner()(address)",
+   "is": "0x240acf16b5401e2edb543b798aca6bc3041b948d",
+   "says": "the clone's stored authorizedSigner is 0x240acf16b5401e2edb543b798aca6bc3041b948d"
+  },
+  {
+   "id": "slot9",
+   "storage": "0xbcb228646474ef0e0c2d84d0bc4ec1ab04ddb411",
+   "slot": "0x9",
+   "is": "0x000000000000000000000000240acf16b5401e2edb543b798aca6bc3041b948d",
+   "says": "storage slot 9 holds the signer address the compare reads"
+  },
+  {
+   "id": "init-slot",
+   "storage": "0xbcb228646474ef0e0c2d84d0bc4ec1ab04ddb411",
+   "slot": "0x1e",
+   "is": "0x0000000000000000000000000000000000000000000000000000000000000001",
+   "says": "slot 30 low byte is 1, so initialize's already-initialized guard fires"
+  },
+  {
+   "id": "init-closed",
+   "call": "0xbcb228646474ef0e0c2d84d0bc4ec1ab04ddb411",
+   "data": "0xb2d4557f00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+   "reverts_with": "Already initialized",
+   "says": "initialize, the only function that writes slot 9, reverts Already initialized"
+  },
+  {
+   "id": "signer-code",
+   "code": "0x240acf16b5401e2edb543b798aca6bc3041b948d",
+   "is": "delegation",
+   "target": "0x63c0c19a282a1b52b07dd5a65b58948a07dae32b",
+   "says": "the signer account holds a 23-byte EIP-7702 delegation, not real code"
+  },
+  {
+   "id": "signer-live",
+   "nonce": "0x240acf16b5401e2edb543b798aca6bc3041b948d",
+   "min": 1,
+   "says": "the signer account has sent transactions, so the key is live"
+  },
+  {
+   "id": "collection",
+   "call": "0xbcb228646474ef0e0c2d84d0bc4ec1ab04ddb411",
+   "fn": "collection()(address)",
+   "is": "0x60a187ecf81d18c12eeea172cc835ed4415d59fd",
+   "says": "the first collection is 0x60a187ecf81d18c12eeea172cc835ed4415d59fd"
+  },
+  {
+   "id": "bugs-collection",
+   "call": "0xbcb228646474ef0e0c2d84d0bc4ec1ab04ddb411",
+   "fn": "bugsCollection()(address)",
+   "is": "0xa870d18adc75632a9d01abdf034bbcc1d2e4cd04",
+   "says": "the second collection is 0xa870d18adc75632a9d01abdf034bbcc1d2e4cd04"
+  },
+  {
+   "id": "collection-name",
+   "call": "0x60a187ecf81d18c12eeea172cc835ed4415d59fd",
+   "fn": "name()(string)",
+   "is": "Divit Test Collection",
+   "says": "the first collection is named Divit Test Collection"
+  },
+  {
+   "id": "bugs-name",
+   "call": "0xa870d18adc75632a9d01abdf034bbcc1d2e4cd04",
+   "fn": "name()(string)",
+   "is": "UnVault Bugs",
+   "says": "the second collection is named UnVault Bugs"
+  },
+  {
+   "id": "collection-721",
+   "call": "0x60a187ecf81d18c12eeea172cc835ed4415d59fd",
+   "fn": "supportsInterface(bytes4)(bool)",
+   "args": [
+    "0x80ac58cd"
+   ],
+   "is": true,
+   "says": "the first collection supports ERC-721"
+  },
+  {
+   "id": "bugs-721",
+   "call": "0xa870d18adc75632a9d01abdf034bbcc1d2e4cd04",
+   "fn": "supportsInterface(bytes4)(bool)",
+   "args": [
+    "0x80ac58cd"
+   ],
+   "is": true,
+   "says": "the second collection supports ERC-721"
+  },
+  {
+   "id": "eth-balance",
+   "call": "0xca11bde05977b3631167028862be2a173976ca11",
+   "fn": "getEthBalance(address)(uint256)",
+   "args": [
+    "0xbcb228646474ef0e0c2d84d0bc4ec1ab04ddb411"
+   ],
+   "is": 0,
+   "says": "the clone holds no ETH at the block"
+  },
+  {
+   "id": "pool-balance",
+   "call": "0xbcb228646474ef0e0c2d84d0bc4ec1ab04ddb411",
+   "fn": "poolBalance()(uint256)",
+   "is": 0,
+   "says": "poolBalance is 0 at the block"
+  },
+  {
+   "id": "total-claimed",
+   "call": "0xbcb228646474ef0e0c2d84d0bc4ec1ab04ddb411",
+   "fn": "totalClaimed()(uint256)",
+   "is": 0,
+   "says": "totalClaimed is 0 at the block"
+  },
+  {
+   "id": "claim-period",
+   "call": "0xbcb228646474ef0e0c2d84d0bc4ec1ab04ddb411",
+   "fn": "claimPeriod()(uint256)",
+   "is": 0,
+   "says": "claimPeriod is 0 at the block"
+  },
+  {
+   "id": "direct-claim",
+   "call": "0xbcb228646474ef0e0c2d84d0bc4ec1ab04ddb411",
+   "data": "0x4e71d92d",
+   "from": "0x000000000000000000000000000000000000dEaD",
+   "reverts_with": "Nothing to claim",
+   "says": "claim() without a signature reaches its payout guard and reverts Nothing to claim for a caller with no rewards"
+  },
+  {
+   "id": "direct-claim-pays",
+   "call": "0xbcb228646474ef0e0c2d84d0bc4ec1ab04ddb411",
+   "data": "0x4e71d92d",
+   "from": "0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266",
+   "override": {
+    "0x60a187ecf81d18c12eeea172cc835ed4415d59fd": {
+     "code": "0x600160005260206000f3"
+    },
+    "0xbcb228646474ef0e0c2d84d0bc4ec1ab04ddb411": {
+     "stateDiff": {
+      "0x000000000000000000000000000000000000000000000000000000000000000c": "0x0000000000000000000000000000000000000000000000000de0b6b3a7640000",
+      "0x3a1675ac27fadd1389ecb0df498c8292f9b982335285eb9e659774652bc6372d": "0x0000000000000000000000000000000000000000000000000000000000000000",
+      "0x3e2ab84848208492e624a896a6491d9c840bcae45572c15448c8f7eb16b604a5": "0x0000000000000000000000000000000000000000000000000000000000000000"
+     }
+    }
+   },
+   "says": "with a simulated collection balance 1 and rewardPerTokenStored 1e18, claim() computes a reward and reaches its ETH transfer",
+   "reverts_with": "Transfer failed"
+  },
+  {
+   "id": "bugs-claim-pays",
+   "call": "0xbcb228646474ef0e0c2d84d0bc4ec1ab04ddb411",
+   "data": "0x4e71d92d",
+   "from": "0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266",
+   "override": {
+    "0xa870d18adc75632a9d01abdf034bbcc1d2e4cd04": {
+     "code": "0x600160005260206000f3"
+    },
+    "0xbcb228646474ef0e0c2d84d0bc4ec1ab04ddb411": {
+     "stateDiff": {
+      "0x0000000000000000000000000000000000000000000000000000000000000015": "0x0000000000000000000000000000000000000000000000000de0b6b3a7640000",
+      "0x3a1675ac27fadd1389ecb0df498c8292f9b982335285eb9e659774652bc6372d": "0x0000000000000000000000000000000000000000000000000000000000000000",
+      "0x3e2ab84848208492e624a896a6491d9c840bcae45572c15448c8f7eb16b604a5": "0x0000000000000000000000000000000000000000000000000000000000000000",
+      "0x899fa98202cba08518e72b690f098d19cdc2b30cb0411c67d17f090228859dd3": "0x0000000000000000000000000000000000000000000000000000000000000000",
+      "0x9159b0e7d8486b4fa8d3b8522248cc8d8a9fbe8ff789ac92cecbdb9b3d1d60c7": "0x0000000000000000000000000000000000000000000000000000000000000000"
+     }
+    }
+   },
+   "says": "with a simulated bugsCollection balance 1 and bugs rewardPerTokenStored 1e18, claim() computes a reward and reaches its ETH transfer",
+   "reverts_with": "Transfer failed"
+  },
+  {
+   "id": "signed-claim",
+   "call": "0xbcb228646474ef0e0c2d84d0bc4ec1ab04ddb411",
+   "data": "0xcecd96be00000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000174876e7ff00000000000000000000000000000000000000000000000000000000000000800000000000000000000000000000000000000000000000000000000000000041000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000011b00000000000000000000000000000000000000000000000000000000000000",
+   "from": "0x000000000000000000000000000000000000dEaD",
+   "reverts_with": "Invalid proof",
+   "says": "claimWithProof with a well-formed signature that does not recover to the stored signer reverts Invalid proof"
+  },
+  {
+   "id": "signed-claim-valid",
+   "call": "0xbcb228646474ef0e0c2d84d0bc4ec1ab04ddb411",
+   "data": "0xcecd96be00000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000174876e7ff00000000000000000000000000000000000000000000000000000000000000800000000000000000000000000000000000000000000000000000000000000041d6a3aefb6029d44784e7abd5dac4497d8190e2d685d2099bb1e26e636be4c880393e8e21e0165ce30351fb4ea861495cb3c0136a567452f5cbb93907eb1d47641b00000000000000000000000000000000000000000000000000000000000000",
+   "from": "0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266",
+   "override": {
+    "0x60a187ecf81d18c12eeea172cc835ed4415d59fd": {
+     "code": "0x600160005260206000f3"
+    },
+    "0xbcb228646474ef0e0c2d84d0bc4ec1ab04ddb411": {
+     "stateDiff": {
+      "0x000000000000000000000000000000000000000000000000000000000000000c": "0x0000000000000000000000000000000000000000000000000de0b6b3a7640000",
+      "0x0000000000000000000000000000000000000000000000000000000000000009": "0x000000000000000000000000f39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+      "0x3a1675ac27fadd1389ecb0df498c8292f9b982335285eb9e659774652bc6372d": "0x0000000000000000000000000000000000000000000000000000000000000000",
+      "0x3e2ab84848208492e624a896a6491d9c840bcae45572c15448c8f7eb16b604a5": "0x0000000000000000000000000000000000000000000000000000000000000000"
+     }
+    }
+   },
+   "says": "with slot 9 replaced by a known key and a matching signature, claimWithProof passes the signer check and reaches its ETH transfer",
+   "reverts_with": "Transfer failed"
+  }
+ ]
+}
