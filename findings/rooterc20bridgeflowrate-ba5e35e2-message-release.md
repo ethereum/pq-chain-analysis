@@ -2,7 +2,7 @@
 id: rooterc20bridgeflowrate-ba5e35e2-message-release
 format: 2
 title: Immutable zkEVM bridge pays withdrawals on forgeable Axelar operator keys
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: Forged Axelar operator signatures release the bridge's funds; the fix needs Axelar's signers or a new bridge.
 category: quantum-exposure
@@ -87,6 +87,20 @@ checks:
   has: "if (delayWithdrawalLargeAmount || delayWithdrawalUnknownToken || queueActivated) {"
   says: large, unusual-rate or queued withdrawals wait in a delayed queue instead
   for: [notes]
+- id: threshold-eth
+  call: "0xba5e35e26ae59c7aea6f029b68c6460de2d13eb6"
+  fn: largeTransferThresholds(address)(uint256)
+  args: ["0x0000000000000000000000000000000000000eee"]
+  is: 31737590173355864163
+  says: ETH withdrawals of about 31.7 ETH or more are queued instead of paid
+  for: [notes, what]
+- id: bucket
+  call: "0xba5e35e26ae59c7aea6f029b68c6460de2d13eb6"
+  fn: flowRateBuckets(address)(uint256,uint256,uint256,uint256)
+  args: ["0x0000000000000000000000000000000000000eee"]
+  is: [159545723574167317144, 159523873574167317144, 1797405563, 11079564137094953]
+  says: the ETH flow-rate bucket holds about 159.5 ETH and refills about 40 ETH an hour
+  for: [notes]
 - id: set-adaptor
   source: "0x177eafe0f1f3359375b1728dae0530a75c83e154"
   file: "src/root/RootERC20Bridge.sol"
@@ -101,19 +115,18 @@ checks:
   has: "IERC20Metadata(rootToken).safeTransferFrom(msg.sender, address(this), amount);"
   says: users deposit the tokens the bridge holds for them
   for: [whose]
-- id: project
-  source: "0x177eafe0f1f3359375b1728dae0530a75c83e154"
-  file: "src/root/RootERC20Bridge.sol"
-  line: 1
-  has: "// Copyright Immutable Pty Ltd 2018 - 2023"
-  says: the verified source names Immutable
-  for: [project]
 - id: adaptor
   call: "0xba5e35e26ae59c7aea6f029b68c6460de2d13eb6"
   fn: rootBridgeAdaptor()(address)
   is: "0x4f49b53928a71e553bb1b0f66a5bcb54fd4e8932"
   says: the bridge trusts the Axelar adaptor
   for: [what, evidence-2]
+- id: auth
+  call: "0x4f4495243837681061c4743b74b3eedf548d56a5"
+  fn: authModule()(address)
+  is: "0x3d3c73e91b1b0c243f1437f2d8363b1d5b093bd0"
+  says: the gateway still checks approvals with the carded ECDSA auth module
+  for: [notes]
 - id: paused
   call: "0xba5e35e26ae59c7aea6f029b68c6460de2d13eb6"
   fn: paused()(bool)
@@ -132,12 +145,37 @@ checks:
   is: 86400
   says: queued withdrawals wait one day
   for: [notes]
+- id: admin-owner
+  call: "0xde2bcd3f0297d29c25e83228e5a33c0b43b51ec8"
+  fn: owner()(address)
+  is: "0xd2c37fc6fd89563187f3679304975655e448d192"
+  says: the proxy admin that can upgrade the bridge is owned by a Safe
+  for: [notes, action]
+- id: admin-safe
+  call: "0xd2c37fc6fd89563187f3679304975655e448d192"
+  fn: getThreshold()(uint256)
+  is: 4
+  says: that Safe needs 4 of its 6 owners, so the bridge can be upgraded
+  for: [notes]
+- id: project
+  source: "0x177eafe0f1f3359375b1728dae0530a75c83e154"
+  file: "src/root/RootERC20Bridge.sol"
+  line: 1
+  has: "// Copyright Immutable Pty Ltd 2018 - 2023"
+  says: the verified source names Immutable
+  for: [project]
 sources:
 - who: "casparschwa:T-01a26d95-1c32-75d0-b6c0-99ee58636d99, Claude (Anthropic)"
   date: 2026-12-16
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2818c-8d53-714d-a286-5b2e50405feb, Claude"
+  date: 2026-12-17
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim holds: the bridge pays only the adaptor's gateway-approved messages, the ETH large-withdrawal threshold, rate bucket and one-day queue only slow a forged quorum, and the 4-of-6 Safe behind the proxy admin can upgrade the bridge; no other card covers this bridge."
+  claims: "cebc3282d83ee745a749e68bf36c4041e7d7a416271518d5fa8cf390bbbf4afe"
 related:
 - axelargatewayproxymultisig-4f449524-operator-quorum
 - rootaxelarbridgeadaptor-4f49b539-message-release
@@ -145,18 +183,18 @@ related:
 
 ## What happens
 
-Immutable's zkEVM bridge pays a withdrawal when its adaptor passes on a message that Axelar's gateway approved, and Axelar's operators approve with ECDSA signatures. Forging enough operator keys sends a false withdrawal that is paid, large ones after a one-day queue.
+Immutable's zkEVM bridge pays a withdrawal when its adaptor passes on a message Axelar's gateway approved, and Axelar's operators approve with ECDSA keys. Forging enough operator keys drains it: small withdrawals pay at once, ones over 31.7 ETH or past the rate bucket after a one-day queue.
 
 ## Evidence
 
 - [onMessageReceive](https://etherscan.io/address/0x177eafe0f1f3359375b1728dae0530a75c83e154#code) pays the receiver a message names; the [adaptor](https://etherscan.io/address/0xe2e91c1ae2873720c3b975a8034e887a35323345#code) passes only messages Axelar's gateway approved.
-- The bridge trusts adaptor 0x4f49b539, which trusts [Axelar's gateway](https://etherscan.io/address/0x4f4495243837681061c4743b74b3eedf548d56a5), at block 26,642,000.
+- The bridge trusts adaptor 0x4f49b539, which trusts [Axelar's gateway](https://etherscan.io/address/0x4f4495243837681061c4743b74b3eedf548d56a5).
 
 ## Reviewer notes
 
 ### Mechanism
 
-Axelar's gateway records approvals signed by its operators (ECDSA; carded as axelargatewayproxymultisig-4f449524). AxelarExecutable.execute (line 25) runs a message only when the gateway validates it; the adaptor's _execute requires the child chain and child adaptor (line 209) and calls onMessageReceive (line 214). The bridge accepts it only from its adaptor while unpaused (RootERC20Bridge line 269) and pays the receiver (line 514), unless the flow-rate logic queues it (RootERC20BridgeFlowRate line 243) for withdrawalDelay, one day. The adaptor manager role can switch adaptors (line 221); there is no post-quantum message layer to switch to, so the fix needs Axelar's signers on post-quantum keys or a new bridge: several parties, MEDIUM.
+Axelar's gateway records approvals signed by its operators (ECDSA in the auth module 0x3d3c73e9, carded as axelargatewayproxymultisig-4f449524). AxelarExecutable.execute (line 25) runs a message only when the gateway validates it; the adaptor's _execute requires the child chain and child adaptor (lines 205 and 209) and calls onMessageReceive (line 214). The bridge accepts it only from its adaptor while unpaused (RootERC20Bridge line 269) and pays the receiver (line 514, ETH by sendValue beside it), unless the flow-rate logic queues it (RootERC20BridgeFlowRate line 243): an ETH withdrawal of 31.7 ETH or more, one past the token's rate bucket (about 159.5 ETH of headroom, refilling about 40 ETH an hour), or any withdrawal once the queue is forced on waits withdrawalDelay, one day, and then anyone can finalise it. The rate-control role sets those thresholds and the pauser can pause, but both only slow a forged quorum. The adaptor manager role can switch adaptors (line 221) and a Safe of 6 owners with threshold 4, behind the proxy admin, can upgrade the bridge; there is no post-quantum message layer to switch to, so the fix needs Axelar's signers on post-quantum keys or a new bridge users move to: several parties, MEDIUM.
 
 ### Checks
 
@@ -166,9 +204,15 @@ Axelar's gateway records approvals signed by its operators (ECDSA; carded as axe
 - Sourcify/Blockscout/Routescan for 0xba5e35e26ae59c7aea6f029b68c6460de2d13eb6: verified, name TransparentUpgradeableProxy
 - Sourcify/Blockscout/Routescan for 0x177eafe0f1f3359375b1728dae0530a75c83e154: verified, name RootERC20BridgeFlowRate
 - value at block 26,642,000: 4,348.42 ETH + 5 priced tokens = $8,193,346
+- largeTransferThresholds(0xeee) 31,737,590,173,355,864,163 wei (about 31.7 ETH); the ETH flow-rate bucket holds 159,545,723,574,167,317,144 wei with 159,523,873,574,167,317,144 left and refills 11,079,564,137,094,953 wei per second
+- a queued withdrawal is payable by anyone after its timestamp plus withdrawalDelay (FlowRateWithdrawalQueue.sol lines 125-131)
+- the gateway's authModule() is 0x3d3c73e9 and its implementation() 0x16c22cbd at the block, as the Axelar cards read them
+- the proxy admin 0xde2bcd3f is an OpenZeppelin ProxyAdmin owned by Safe 0xd2c37fc6 (v1.3.0, 4 of 6 owners)
 - Not read: the holders of the adaptor manager, pauser and rate-control roles (the roles are not enumerable).
+- Rated MEDIUM: a fix needs Axelar's operator committee on post-quantum keys or a new bridge, several parties.
 
 ### History
 
 - 2026-12-16: scaffolded by tools/new_finding.py at block 26642000.
 - 2026-12-16: judgment written for discover task #3099 by casparschwa's agent.
+- 2026-12-17: checked and moved to findings by skylenet's agent (Claude): re-read the guards (pause, queue, ETH threshold and rate bucket), the holdings and the upgrade path at block 26,642,000.
