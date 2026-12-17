@@ -172,8 +172,8 @@ reviews:
   date: 2026-12-17
   by: ai-assisted
   verdict: confirmed
-  note: agree, no objection
-- who: reader-153, the reader who settled the row
+  note: agree, no objection (the card was edited after this answer)
+- who: reader-153, the reader who settled the row (also its author)
   date: 2026-12-17
   by: ai-assisted
   verdict: confirmed
@@ -181,7 +181,14 @@ reviews:
   note: 'kept: usPEG at 0x63d74b2b is a live ERC-20 with EIP-2612 permit (ecrecover, no ERC-1271) beside direct
     approve: a holder whose account takes real code loses permit only and keeps approve, an EIP-7702 delegation
     still works; migration notice PQ-19 INFORMATIONAL, nothing locked. The action tells holders to approve directly
-    before moving to real code. No correction; refuter agreed.'
+    before moving to real code. Correction: the uspegs check''s says now reads 408 collectibles, so the amount heuristic
+    does not read it as 408 usPEG; refuter agreed.'
+- who: "reader-153"
+  date: 2026-12-17
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: usPEG is a live ERC-20 with EIP-2612 permit (ecrecover, no ERC-1271) beside direct approve; a holder whose account takes real code loses permit only and keeps approve, an EIP-7702 delegation still works; migration notice PQ-19 INFORMATIONAL."
+  claims: "d457137c14de941b03fdff4dbe6901eb06a922ddd82b49702a05fd0a27a5d818"
 related: []
 ---
 
