@@ -121,3 +121,18 @@ at	key	who	step	outcome	detail
 2026-12-17T16:36:22Z	signed-shortcut-lost|0x8a9c98b6188a84d3f3a32e7aca4e4bbc4fd8feca	a-8a9c98b6	author	finding	confirmed INFORMATIONAL PQ-19 as curvetwocryptooptimized-8a9c98b6-signed-shortcut-lost
 2026-12-17T16:48:03Z	signed-shortcut-lost|0x8b173daaed1d8932d9666c79ee891f5d4b9545eb	reader-154	take		
 2026-12-17T16:48:03Z	signed-shortcut-lost|0x8b3d32cf2bb4d0d16656f4c0b04fa546274f1545	reader-154	take		
+2026-12-17T16:51:25Z	signed-shortcut-lost|0x8a9c98b6188a84d3f3a32e7aca4e4bbc4fd8feca	r-8a9c98b6	refuter	agree	
+2026-12-17T16:52:53Z	signed-shortcut-lost|0x8a9c98b6188a84d3f3a32e7aca4e4bbc4fd8feca	reader-154	reader	re-rated	CurveTwocryptoOptimized LP token: permit asserts ecrecover(digest, v, r, s) == _owner (CurveTwocryptoOptimized.vy 1406) and refuses a zero owner (1391), while approve sets the caller's allowance directly (1361). No ERC-1271 selector; supply and both coin balances are 0 at the block, while add_liquidity is permissionless. Re-rated LOW to INFORMATIONAL (PQ-19): only permit stops when a holder's account takes real code; direct approve remains. Refuter agreed; no corrections.
+2026-12-17T16:52:56Z	signed-shortcut-lost|0x8a9c98b6188a84d3f3a32e7aca4e4bbc4fd8feca	reader-154	file	re-rated	findings/curvetwocryptooptimized-8a9c98b6-signed-shortcut-lost.md
+2026-12-17T16:56:51Z	signed-shortcut-lost|0x8b173daaed1d8932d9666c79ee891f5d4b9545eb	a-8b173daa	author	question	a check cannot settle it
+2026-12-17T16:58:20Z	signed-shortcut-lost|0x8b173daaed1d8932d9666c79ee891f5d4b9545eb	reader-154	reader	question	Not settled here; released unsettled.
+2026-12-17T16:59:27Z	signed-shortcut-lost|0x8b7854708c0c54f9d7d1ff351d4f84e6de0e134c	reader-154	take		
+2026-12-17T17:12:06Z	signed-shortcut-lost|0x8b7854708c0c54f9d7d1ff351d4f84e6de0e134c	a-8b785470	author	not-affected	not-affected
+2026-12-17T17:19:19Z	signed-shortcut-lost|0x8b7854708c0c54f9d7d1ff351d4f84e6de0e134c	r-8b785470	refuter	agree	
+2026-12-17T17:24:37Z	signed-shortcut-lost|0x8b3d32cf2bb4d0d16656f4c0b04fa546274f1545	a-8b3d32cf	author	question	a check cannot settle it
+2026-12-17T17:25:28Z	signed-shortcut-lost|0x8b3d32cf2bb4d0d16656f4c0b04fa546274f1545	reader-154	reader	question	Not settled here; released unsettled.
+2026-12-17T17:29:22Z	signed-shortcut-lost|0x8b7854708c0c54f9d7d1ff351d4f84e6de0e134c	r-8b785470-2	refuter	agree	
+2026-12-17T17:30:51Z	signed-shortcut-lost|0x8b7854708c0c54f9d7d1ff351d4f84e6de0e134c	reader-154	reader	removed	No signed path: the factory's only state-changing functions are create and disable; the pools it deploys carry ERC20 permit in separate helper code.
+2026-12-17T17:30:52Z	signed-shortcut-lost|0x8b7854708c0c54f9d7d1ff351d4f84e6de0e134c	reader-154	file	removed	
+2026-12-17T17:31:08Z	signed-shortcut-lost|0x8c00a5369e3cff8d4be7ce2bfacc381313977a18	reader-154	take		
+2026-12-17T17:31:08Z	signed-shortcut-lost|0x8c3fce8e9bb082efe5fb8922a45d0619cae02435	reader-154	take		
