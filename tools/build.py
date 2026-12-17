@@ -53,6 +53,13 @@ FIXED_LINE = re.compile(r"^\*\*Fixed by:\*\* *(\S.*)$", re.M)
 FIXED_BY = ("warm-signer", "vouch")  # how the amended EIP-8151 covers a pattern (AGENTS.md, "Severity"): its cards go to fixed/
 UNFIXED = ("third-party", "no-signature", "no-vouch")  # why it does not cover one contract of such a pattern
 COPY_MARK = "Written by script from the reviewed card of the same code"  # tools/copies.py MARK: a copy card follows its parent
+CARD_DIRS = ("findings", "fixed")  # where a filed card lives: a finding, or a card the amended EIP-8151 covers (tools/fixed.py)
+
+
+def card_file(root: Path, cid: str) -> Path | None:
+    """The file of the filed card with this id, in findings/ or in fixed/, or None: a card the sweep moved is still
+    that contract's card."""
+    return next((p for d in CARD_DIRS if (p := root / d / f"{cid}.md").exists()), None)
 
 # Format 2 (AGENTS.md): one contract per finding, a card for readers, reviewer notes for re-checks.
 STATUS2 = ("candidate", "confirmed", "reproduced", "duplicate")
