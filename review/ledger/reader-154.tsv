@@ -239,3 +239,33 @@ at	key	who	step	outcome	detail
 2026-12-17T22:03:36Z	signed-shortcut-lost|0x881df2467f58caad856e3b4f5ca0d69fe3ceb539	r-881df246-2	refuter	agree	
 2026-12-17T22:05:05Z	signed-shortcut-lost|0x881df2467f58caad856e3b4f5ca0d69fe3ceb539	reader-154	reader	removed	Not used on its own; runtime exposes only getInitHash() and no live copy at the block.
 2026-12-17T22:05:07Z	signed-shortcut-lost|0x881df2467f58caad856e3b4f5ca0d69fe3ceb539	reader-154	file	removed	findings/calhash-881df246-signed-shortcut-lost.md
+2026-12-17T22:05:19Z	signed-shortcut-lost|0x92562eef13dcb4225ee4315e63eafbe16130c7a6	reader-154	take		
+2026-12-17T22:05:19Z	signed-shortcut-lost|0x92a9c9efabb7d36ca10743db0fb89cc18c329b87	reader-154	take		
+2026-12-17T22:11:44Z	signed-shortcut-lost|0x92562eef13dcb4225ee4315e63eafbe16130c7a6	a-92562eef	author	not-affected	not-affected
+2026-12-17T22:16:21Z	signed-shortcut-lost|0x92a9c9efabb7d36ca10743db0fb89cc18c329b87	a-92a9c9ef	author	finding	confirmed INFORMATIONAL PQ-19 as lybragovernance-92a9c9ef-signed-shortcut-lost
+2026-12-17T22:21:03Z	signed-shortcut-lost|0x92562eef13dcb4225ee4315e63eafbe16130c7a6	r-92562eef	refuter	agree	
+2026-12-17T22:23:25Z	signed-shortcut-lost|0x92a9c9efabb7d36ca10743db0fb89cc18c329b87	r-92a9c9ef	refuter	agree	
+2026-12-17T22:23:39Z	signed-shortcut-lost|0x92a9c9efabb7d36ca10743db0fb89cc18c329b87	reader-154	reader	re-rated	Lybra Governance BySig votes recover with ECDSA; direct castVote remains; re-rated PQ-19 INFORMATIONAL with a new card.
+2026-12-17T22:25:56Z	signed-shortcut-lost|0x92a9c9efabb7d36ca10743db0fb89cc18c329b87	reader-154	file	re-rated	findings/lybragovernance-92a9c9ef-signed-shortcut-lost.md
+2026-12-17T22:26:21Z	signed-shortcut-lost|0x92562eef13dcb4225ee4315e63eafbe16130c7a6	r-92562eef-2	refuter	agree	
+2026-12-17T22:27:32Z	signed-shortcut-lost|0x92562eef13dcb4225ee4315e63eafbe16130c7a6	reader-154	reader	removed	Not used on its own; no proxy or copy at the block.
+2026-12-17T22:27:34Z	signed-shortcut-lost|0x92562eef13dcb4225ee4315e63eafbe16130c7a6	reader-154	file	removed	findings/jeanpierre-92562eef-signed-shortcut-lost.md
+2026-12-17T22:27:47Z	signed-shortcut-lost|0x92c74bbbaa0ce06b1c15b3d37146da65b91329bb	reader-154	take		
+2026-12-17T22:27:47Z	signed-shortcut-lost|0x92eacd04aaad0511b70a3f75bc7e4a1b54e067c0	reader-154	take		
+2026-12-17T22:35:01Z	signed-shortcut-lost|0x92c74bbbaa0ce06b1c15b3d37146da65b91329bb	a-92c74bbb	author	not-affected	not-affected
+2026-12-17T22:36:14Z	signed-shortcut-lost|0xd64aa3256c89d34489d9aab046d7ed53c7192a82	reader-154	add		Copy in use: Spork2 proxy 0xd64aa3 runs 0x92c74bbb's code.
+2026-12-17T22:43:50Z	signed-shortcut-lost|0x92eacd04aaad0511b70a3f75bc7e4a1b54e067c0	a-92eacd04	author	finding	confirmed INFORMATIONAL PQ-19 as troll-92eacd04-signed-shortcut-lost
+2026-12-17T22:44:37Z	signed-shortcut-lost|0x92c74bbbaa0ce06b1c15b3d37146da65b91329bb	r-92c74bbb	refuter	agree	
+2026-12-17T22:47:30Z	signed-shortcut-lost|0x92eacd04aaad0511b70a3f75bc7e4a1b54e067c0	a-92eacd04	author	question	a check cannot settle it
+2026-12-17T22:47:30Z	signed-shortcut-lost|0x92eacd04aaad0511b70a3f75bc7e4a1b54e067c0	reader-154	reader	question	Not settled here; released unsettled.
+2026-12-17T22:54:58Z	signed-shortcut-lost|0x92c74bbbaa0ce06b1c15b3d37146da65b91329bb	r-92c74bbb-2	refuter	agree	
+2026-12-17T22:55:51Z	signed-shortcut-lost|0x92c74bbbaa0ce06b1c15b3d37146da65b91329bb	reader-154	reader	removed	Not used on its own; its proxy runs it: 0xd64aa3256c89d34489d9aab046d7ed53c7192a82.
+2026-12-17T22:55:53Z	signed-shortcut-lost|0x92c74bbbaa0ce06b1c15b3d37146da65b91329bb	reader-154	file	removed	findings/spork2-92c74bbb-signed-shortcut-lost.md
+2026-12-17T22:56:07Z	signed-shortcut-lost|0x93292717b1c0150a68a748c121be8c3b72dfefb8	reader-154	take		
+2026-12-17T22:56:07Z	signed-shortcut-lost|0x93ac1e5493913817a827c48c92bded099b62b588	reader-154	take		
+2026-12-17T23:05:56Z	signed-shortcut-lost|0x93292717b1c0150a68a748c121be8c3b72dfefb8	a-93292717	author	not-affected	not-affected
+2026-12-17T23:15:00Z	signed-shortcut-lost|0x93292717b1c0150a68a748c121be8c3b72dfefb8	r-93292717	refuter	agree	
+2026-12-17T23:15:56Z	signed-shortcut-lost|0x93ac1e5493913817a827c48c92bded099b62b588	a-93ac1e54	author	not-affected	not-affected
+2026-12-17T23:24:51Z	signed-shortcut-lost|0x93292717b1c0150a68a748c121be8c3b72dfefb8	r-93292717-2	refuter	agree	disproof wording: the verified source bundle includes solmate ERC20.sol with permit/ecrecover as an imported type; the factory and its adapter do not inherit it and the runtime code has neither selector nor ecrecover, so the removal still holds.
+2026-12-17T23:25:14Z	signed-shortcut-lost|0x93292717b1c0150a68a748c121be8c3b72dfefb8	reader-154	reader	removed	No signature check in the runtime code; no live copy at the block.
+2026-12-17T23:25:15Z	signed-shortcut-lost|0x93292717b1c0150a68a748c121be8c3b72dfefb8	reader-154	file	removed	
