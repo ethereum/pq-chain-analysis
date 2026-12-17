@@ -1,0 +1,48 @@
+{
+ "verdict": "finding",
+ "pattern": "PQ-17",
+ "issue": "rotate-signer-before-migrating",
+ "severity": "INFORMATIONAL",
+ "impact": "liveness",
+ "evidence_level": "source",
+ "title": "ATTN launchpad signer must rotate its key before moving to real code",
+ "justification": {"text": "Purchases stop if the signer's account takes real code; the admin can grant the role to a new key.", "checks": ["recover", "role", "grant", "roleadmin", "adminhas"]},
+ "whose": null,
+ "action": {"text": "Grant the signer role to a new key with grantRole before the current signer's account moves to real code.", "checks": ["grant", "roleadmin", "adminhas", "signerhas", "live"]},
+ "what": [
+  {"text": "This token sale sells only to buyers who bring an ECDSA signature from an account holding the signer role.", "checks": ["recover", "role", "buy", "bridge"]},
+  {"text": "If that account takes real code, purchases fail; an EIP-7702 delegation keeps working.", "checks": ["recover", "ecrecover", "eoa"]},
+  {"text": "Its one known round, a test, ended in March 2026 with nothing sold; the admin can open new rounds.", "checks": ["round", "roundlog", "newround", "adminhas"]}
+ ],
+ "evidence": [
+  {"text": "[_getSigner and _verifyAndConsumeNonce](https://etherscan.io/address/0x805309828af3df514ab0bef951c34dda2bc2d219#code) recover the buyer's signature with ECDSA and require the signer role.", "checks": ["recover", "role"]},
+  {"text": "[Setup transaction](https://etherscan.io/tx/0xac345c09f76e0ba2933885e803d275897a318a85d10967f77fd0e856448ed1a2) grants the signer and admin roles to the same account, which still holds them.", "checks": ["setup", "signerlog", "signerhas", "adminhas"]}
+ ],
+ "mechanism": "purchaseTokens (line 301) and executeData (line 336) call _verifyAndConsumeNonce, which builds the EIP-712 LaunchpadData digest in _getSigner, recovers it with OpenZeppelin ECDSA.recover(hash, v, r, s) (line 791; ECDSA.sol line 148 calls ecrecover) and reverts unless the recovered address holds SIGNER_ROLE (line 744). At block 26,438,999 SIGNER_ROLE, ADMIN_ROLE and DEFAULT_ADMIN_ROLE are all held by 0x7a7dd8ed65b6e0f0474c5c842a7aa6debd4c75ff, an account with no code that has sent 210 transactions; it got them in the setup transaction through the deployer contract 0xedfeb770..., which renounced its own roles there. getRoleAdmin(SIGNER_ROLE) is DEFAULT_ADMIN_ROLE, so that account can grantRole and revokeRole the signer role (AccessControl lines 120-137) by a direct call, also after its account takes code. The setup transaction created round TEST_1774012685297: start 1774016285, one hour long, 0 sold, not paused, not refunded. ADMIN_ROLE can create further rounds with initializeRound (line 141) and add payment tokens.",
+ "ruled_out": [
+  "an ERC-1271 path for a signer with code: _getSigner uses only ECDSA.recover with (v, r, s) (line 791) and the contract has no isValidSignature call.",
+  "a purchase without the signer: both purchaseTokens and executeData call _verifyAndConsumeNonce (lines 301, 336); no admin function records a purchase.",
+  "implementation code not used on its own: initialized() is true at this address, eip712Domain names this address as verifyingContract, and the facts read no proxy.",
+  "a path closed for good: the known round ended, but ADMIN_ROLE is held by a live account that can initialize new rounds (line 141).",
+  "a fixed gas amount: the recovery is OpenZeppelin's ecrecover call, which forwards all gas."
+ ],
+ "questions": [],
+ "checks": [
+  {"id": "recover", "source": "0x805309828af3df514ab0bef951c34dda2bc2d219", "file": "contracts/ATTNLaunchpad.sol", "line": 791, "has": "return ECDSA.recover(hash, v, r, s);", "says": "the buyer's EIP-712 signature is recovered with ECDSA from (v, r, s)"},
+  {"id": "role", "source": "0x805309828af3df514ab0bef951c34dda2bc2d219", "file": "contracts/ATTNLaunchpad.sol", "lines": [743, 744], "has": "if (!hasRole(SIGNER_ROLE, signer)) revert Launchpad_InvalidSignature();", "says": "the recovered address must hold the signer role, else the call reverts"},
+  {"id": "buy", "source": "0x805309828af3df514ab0bef951c34dda2bc2d219", "file": "contracts/ATTNLaunchpad.sol", "line": 301, "has": "_verifyAndConsumeNonce(roundId, paymentToken, msg.sender, amount, v, r, s);", "says": "purchaseTokens checks the signature first"},
+  {"id": "bridge", "source": "0x805309828af3df514ab0bef951c34dda2bc2d219", "file": "contracts/ATTNLaunchpad.sol", "line": 336, "has": "_verifyAndConsumeNonce(roundId, paymentToken, buyer, amount, v, r, s);", "says": "the cross-chain purchase entry checks the same signature"},
+  {"id": "ecrecover", "source": "0x805309828af3df514ab0bef951c34dda2bc2d219", "file": "@openzeppelin/contracts/utils/cryptography/ECDSA.sol", "line": 148, "has": "address signer = ecrecover(hash, v, r, s);", "says": "the library recovers with the ecrecover precompile only"},
+  {"id": "grant", "source": "0x805309828af3df514ab0bef951c34dda2bc2d219", "file": "@openzeppelin/contracts/access/AccessControl.sol", "lines": [120, 137], "has": "function grantRole(bytes32 role, address account) public virtual onlyRole(getRoleAdmin(role)) {", "says": "the role's admin grants and revokes a role by a direct call"},
+  {"id": "roleadmin", "call": "0x805309828af3df514ab0bef951c34dda2bc2d219", "fn": "getRoleAdmin(bytes32)(bytes32)", "args": ["0xe2f4eaae4a9751e85a3e4a7b9587827a877f29914755229b07a7b2da98285f70"], "is": "0x0000000000000000000000000000000000000000000000000000000000000000", "says": "the signer role's admin is DEFAULT_ADMIN_ROLE"},
+  {"id": "adminhas", "call": "0x805309828af3df514ab0bef951c34dda2bc2d219", "fn": "hasRole(bytes32,address)(bool)", "args": ["0x0000000000000000000000000000000000000000000000000000000000000000", "0x7a7dd8ed65b6e0f0474c5c842a7aa6debd4c75ff"], "is": true, "says": "0x7a7d...75ff holds DEFAULT_ADMIN_ROLE"},
+  {"id": "newround", "call": "0x805309828af3df514ab0bef951c34dda2bc2d219", "fn": "hasRole(bytes32,address)(bool)", "args": ["0xa49807205ce4d355092ef5a8a18f56e8913cf4a201fbe287825b095693c21775", "0x7a7dd8ed65b6e0f0474c5c842a7aa6debd4c75ff"], "is": true, "says": "0x7a7d...75ff holds ADMIN_ROLE, which initializeRound requires"},
+  {"id": "signerhas", "call": "0x805309828af3df514ab0bef951c34dda2bc2d219", "fn": "hasRole(bytes32,address)(bool)", "args": ["0xe2f4eaae4a9751e85a3e4a7b9587827a877f29914755229b07a7b2da98285f70", "0x7a7dd8ed65b6e0f0474c5c842a7aa6debd4c75ff"], "is": true, "says": "0x7a7d...75ff holds SIGNER_ROLE"},
+  {"id": "eoa", "code": "0x7a7dd8ed65b6e0f0474c5c842a7aa6debd4c75ff", "is": "empty", "says": "the signer's account has no code yet"},
+  {"id": "live", "nonce": "0x7a7dd8ed65b6e0f0474c5c842a7aa6debd4c75ff", "min": 210, "says": "the signer and admin account has sent transactions, so its key is live"},
+  {"id": "setup", "tx": "0xac345c09f76e0ba2933885e803d275897a318a85d10967f77fd0e856448ed1a2", "to": "0xedfeb770a46f4a5d739a679d1bc0fe2f768ea50d", "ok": true, "says": "the setup transaction succeeded through the deployer contract"},
+  {"id": "signerlog", "logs": "0x805309828af3df514ab0bef951c34dda2bc2d219", "topic": "0x2f8788117e7eff1d82e926ec794901d17c78024a50270940304540a733656f0d", "topics": ["0xe2f4eaae4a9751e85a3e4a7b9587827a877f29914755229b07a7b2da98285f70"], "from": 24698963, "to": 24698963, "count": 1, "has": "0x0000000000000000000000007a7dd8ed65b6e0f0474c5c842a7aa6debd4c75ff", "says": "the setup block grants the signer role once, to 0x7a7d...75ff"},
+  {"id": "roundlog", "logs": "0x805309828af3df514ab0bef951c34dda2bc2d219", "topic": "0x3a82016b6af4ec3d4e18ff7878c30b4ef230440e0979423a35998fe3c8e620ce", "from": 24698963, "to": 24698963, "count": 1, "has": "544553545f31373734303132363835323937", "says": "the setup transaction initialized round TEST_1774012685297"},
+  {"id": "round", "call": "0x805309828af3df514ab0bef951c34dda2bc2d219", "data": "0xdd2be61d544553545f313737343031323638353239370000000000000000000000000000", "is": "0x0000000000000000000000000000000000000000000000000000000000000020544553545f31373734303132363835323937000000000000000000000000000000000000000000000000000000000000000000000000003635c9adc5dea0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000069bd571d0000000000000000000000000000000000000000000000000000000000000e100000000000000000000000000000000000000000000000000000000069bd652d00000000000000000000000000000000000000000000000000000000000151800000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000f4240000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000015180000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001e00000000000000000000000000000000000000000000000000000000000000000", "says": "getRound(TEST_1774012685297), decoded with its ABI: start 1774016285 (2026-03-20), duration 3600 s, sold 0, not paused, not refunded"}
+ ]
+}

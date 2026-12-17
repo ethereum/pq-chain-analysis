@@ -1,0 +1,53 @@
+{
+ "cold_read": {
+  "what_is_wrong": "Every cover purchase needs a quote signed with plain ecrecover by one stored signer key; if that key's account takes real code, purchases fail.",
+  "how_bad": "A notice (INFORMATIONAL): nothing breaks unless the signer's holder migrates the account; purchases would then stop until the key is replaced.",
+  "whose_money": "None held: the contract holds $0; payments pass straight to the dev wallet.",
+  "what_can_the_team_do": "Have the owner call setSigner with a new key before the signer's account moves to code."
+ },
+ "parts": [
+  {"part": "what-1", "holds": true, "why": "MSOCover.sol 657 and 685: buyProductByETH and buyProductByToken both call permit(signer, digest, sig) on a quote of policyId, price, period and concierge price; permit (562-570) uses ecrecover", "checks": ["c-buyeth", "c-buytoken", "c-ecdsa"]},
+  {"part": "what-2", "holds": true, "why": "permit requires recoveredAddress != 0 and == signer; under EIP-8151 ecrecover gives nothing for an account with code, so the require reverts; a 7702 delegation still recovers. No other check accepts the signer", "checks": ["c-ecdsa", "no-1271"]},
+  {"part": "what-3", "holds": true, "why": "setSigner (520-524) is onlyOwner; owner is an EOA with nonce 3; paused() is false; productIds() is 1, and buyProduct increments it once per purchase", "checks": ["c-setsigner", "c-owner", "c-ownercode", "c-paused", "c-count"]},
+  {"part": "evidence-1", "holds": true, "why": "lines 568-569 recover and compare with _sender, which is the stored signer at 657 and 685", "checks": ["c-ecdsa", "c-buyeth"]},
+  {"part": "evidence-2", "holds": true, "why": "setSigner stores any non-zero address; the owner is live", "checks": ["c-setsigner", "c-owner"]},
+  {"part": "title", "holds": true, "why": "the signer signs the price quote; replacing it is the only remedy", "checks": ["c-ecdsa", "c-setsigner"]},
+  {"part": "justification", "holds": true, "why": "purchases are live (not paused, exchange agent prices ETH), and the owner can replace the key", "checks": ["c-paused", "c-agent", "c-setsigner"]},
+  {"part": "severity", "holds": true, "why": "breaks only if the key holder moves its account to code: a migration notice, INFORMATIONAL; nothing is locked (contract holds nothing)", "checks": ["c-signercode"]},
+  {"part": "pattern", "holds": true, "why": "PQ-17: one replaceable trusted signing key; no ERC-1271 path", "checks": ["no-1271"]},
+  {"part": "action", "holds": true, "why": "setSigner by the live EOA owner does exactly that", "checks": ["c-setsigner", "c-owner"]},
+  {"part": "whose", "holds": true, "why": "the address holds $0, so whose may stay empty", "checks": []}
+ ],
+ "attempts": {
+  "erc1271": {"result": "tried-holds", "note": "no isValidSignature selector in the runtime code; permit is the only check of the signer", "checks": ["no-1271"]},
+  "unused-implementation": {"result": "does-not-apply", "note": "not a proxy implementation: constructor-initialised, owner, signer and one purchase at its own address"},
+  "key-state": {"result": "tried-holds", "note": "signer() is 0x3570…a515, an account with no code; it is the address permit compares against", "checks": ["c-signer", "c-signercode"]},
+  "setter": {"result": "tried-holds", "note": "setSigner writes signer for the owner, an EOA that has sent transactions", "checks": ["c-setsigner", "c-owner", "c-ownercode"]},
+  "path-closed": {"result": "tried-holds", "note": "not paused, and the exchange agent still returns an ETH amount for a USD price at the block", "checks": ["c-paused", "c-agent"]},
+  "direct-path": {"result": "tried-holds", "note": "both buy functions require the signed quote; no unsigned buy function exists in the source", "checks": ["c-buyeth", "c-buytoken"]},
+  "rechecked-later": {"result": "does-not-apply", "note": "a quote is checked once, at purchase; nothing re-checks a held signature later"},
+  "taken-back": {"result": "does-not-apply", "note": "the card is a notice, not a PQ-15 finding"},
+  "wrong-code": {"result": "tried-holds", "note": "the verified MSOCover.sol is the code at this address (not a proxy); the lines cited are in it", "checks": ["c-ecdsa"]},
+  "value-whose": {"result": "tried-holds", "note": "ETH balance 0 at the block; one copy only", "checks": ["c-eth"]},
+  "children": {"result": "does-not-apply", "note": "the signature check is in this contract; the exchange agent only prices"},
+  "gas": {"result": "does-not-apply", "note": "not a gas finding; ecrecover is called through Solidity with all gas forwarded"},
+  "breaks-by-itself": {"result": "tried-holds", "note": "the signer has no code, so ecrecover still recovers it under EIP-8151; no fixed gas amount for the precompile", "checks": ["c-signercode"]}
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {"id": "no-1271", "bytecode": "0x80e15e4592b2130131067f02407a74f7ef50d3b5", "has": "1626ba7e", "absent": true, "says": "the ERC-1271 selector is not in the code"},
+  {"id": "c-ecdsa", "source": "0x80e15e4592b2130131067f02407a74f7ef50d3b5", "file": "MSOCover.sol", "lines": [568, 569], "has": "recoveredAddress == _sender", "says": "permit recovers with ecrecover and compares with the expected signer"},
+  {"id": "c-buyeth", "source": "0x80e15e4592b2130131067f02407a74f7ef50d3b5", "file": "MSOCover.sol", "line": 657, "has": "permit(signer, digest, sig);", "says": "buyProductByETH checks the stored signer"},
+  {"id": "c-buytoken", "source": "0x80e15e4592b2130131067f02407a74f7ef50d3b5", "file": "MSOCover.sol", "line": 685, "has": "permit(signer, digest, sig);", "says": "buyProductByToken checks the stored signer"},
+  {"id": "c-setsigner", "source": "0x80e15e4592b2130131067f02407a74f7ef50d3b5", "file": "MSOCover.sol", "lines": [520, 522], "has": "signer = _signer;", "says": "the owner stores a new signer"},
+  {"id": "c-owner", "call": "0x80e15e4592b2130131067f02407a74f7ef50d3b5", "fn": "owner()(address)", "is": "0xa2362683f40b3869356dc6e67fd1b10f69433f9b", "says": "the owner"},
+  {"id": "c-ownercode", "nonce": "0xa2362683f40b3869356dc6e67fd1b10f69433f9b", "is": 3, "says": "the owner has sent transactions"},
+  {"id": "c-signer", "call": "0x80e15e4592b2130131067f02407a74f7ef50d3b5", "fn": "signer()(address)", "is": "0x3570a8c64aad940997b1769fe9104c40afc3a515", "says": "the stored signer"},
+  {"id": "c-signercode", "code": "0x3570a8c64aad940997b1769fe9104c40afc3a515", "is": "empty", "says": "the signer account has no code"},
+  {"id": "c-paused", "call": "0x80e15e4592b2130131067f02407a74f7ef50d3b5", "fn": "paused()(bool)", "is": false, "says": "purchases are not paused"},
+  {"id": "c-count", "call": "0x80e15e4592b2130131067f02407a74f7ef50d3b5", "fn": "productIds()(uint256)", "is": 1, "says": "one purchase recorded"},
+  {"id": "c-agent", "call": "0x5365fd7770c795e82869c57b5b254ccaae91d07a", "fn": "getETHAmountForUSDC(uint256)(uint256)", "args": [1000000], "is": 319997100991746, "says": "the exchange agent still prices a purchase"},
+  {"id": "c-eth", "call": "0xcA11bde05977b3631167028862bE2a173976CA11", "fn": "getEthBalance(address)(uint256)", "args": ["0x80e15e4592b2130131067f02407a74f7ef50d3b5"], "is": 0, "says": "the contract holds no ETH"}
+ ]
+}

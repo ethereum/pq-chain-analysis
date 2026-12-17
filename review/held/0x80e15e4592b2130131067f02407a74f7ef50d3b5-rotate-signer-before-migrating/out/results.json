@@ -1,0 +1,68 @@
+[
+ {
+  "id": "ecdsa",
+  "says": "permit recovers the signer with ecrecover and requires it to equal the expected address",
+  "status": "ok",
+  "found": "MSOCover.sol lines 568-569: address recoveredAddress = ecrecover(_digest, v, r, s); require(recoveredAddress != address(0) && recoveredAddress == _s"
+ },
+ {
+  "id": "buyeth",
+  "says": "buyProductByETH checks the quote against the stored signer",
+  "status": "ok",
+  "found": "MSOCover.sol lines 657-657: permit(signer, digest, sig);"
+ },
+ {
+  "id": "buytoken",
+  "says": "buyProductByToken checks the quote against the stored signer",
+  "status": "ok",
+  "found": "MSOCover.sol lines 685-685: permit(signer, digest, sig);"
+ },
+ {
+  "id": "setsigner",
+  "says": "the owner can store a new signer",
+  "status": "ok",
+  "found": "MSOCover.sol lines 520-522: function setSigner(address _signer) external onlyOwner { require(_signer != address(0), \"ZERO Address\"); signer = _signe"
+ },
+ {
+  "id": "owner",
+  "says": "the owner that can call setSigner",
+  "status": "ok",
+  "found": "0xa2362683f40b3869356dc6e67fd1b10f69433f9b"
+ },
+ {
+  "id": "ownernonce",
+  "says": "the owner account has sent transactions",
+  "status": "ok",
+  "found": "3"
+ },
+ {
+  "id": "signer",
+  "says": "the stored signer at the block",
+  "status": "ok",
+  "found": "0x3570a8c64aad940997b1769fe9104c40afc3a515"
+ },
+ {
+  "id": "signercode",
+  "says": "the signer account has no code at the block",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "paused",
+  "says": "purchases are not paused",
+  "status": "ok",
+  "found": "False"
+ },
+ {
+  "id": "count",
+  "says": "one product has been bought",
+  "status": "ok",
+  "found": "1"
+ },
+ {
+  "id": "signernonce",
+  "says": "the signer account has sent no transaction",
+  "status": "ok",
+  "found": "0"
+ }
+]

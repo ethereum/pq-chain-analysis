@@ -9,3 +9,22 @@ at	key	who	step	outcome	detail
 2026-12-17T02:28:56Z	rotate-signer-before-migrating|0x81e1666cd737545a3563a8d7e75482e28b21736c	reader-146	take		
 2026-12-17T02:28:56Z	rotate-signer-before-migrating|0x825058ef7517b02c6049bbdb1eba44ff9e632f3d	reader-146	take		
 2026-12-17T02:28:56Z	rotate-signer-before-migrating|0x82c4b40bfb0ed6af3675adf3fba655f01c132d33	reader-146	take		
+2026-12-17T02:35:09Z	rotate-signer-before-migrating|0x809c0bc4552d33036d9038973938c6c9771bb2c2	a-809c0bc4	author	not-affected	not-affected
+2026-12-17T02:35:34Z	rotate-signer-before-migrating|0x80e15e4592b2130131067f02407a74f7ef50d3b5	a-80e15e45	author	finding	confirmed INFORMATIONAL PQ-17 as msocover-80e15e45-rotate-signer-before-migrating
+2026-12-17T02:35:50Z	rotate-signer-before-migrating|0x7fb439601528b63aa85bc559d410cbffd63796de	a-7fb43960	author	finding	candidate INFORMATIONAL PQ-17 as mblkvesting-7fb43960-rotate-signer-before-migrating
+2026-12-17T02:36:14Z	rotate-signer-before-migrating|0x7fda6e8c2147fb8ffe7993b2021025f6d2eabc4f	a-7fda6e8c	author	not-affected	not-affected
+2026-12-17T02:37:39Z	rotate-signer-before-migrating|0x805309828af3df514ab0bef951c34dda2bc2d219	a-80530982	author	finding	confirmed INFORMATIONAL PQ-17 as attnlaunchpad-80530982-rotate-signer-before-migrating
+2026-12-17T02:39:24Z	rotate-signer-before-migrating|0x80e15e4592b2130131067f02407a74f7ef50d3b5	r-80e15e45	refuter	agree	
+2026-12-17T02:39:45Z	rotate-signer-before-migrating|0x80e15e4592b2130131067f02407a74f7ef50d3b5	reader-146	reader	re-rated	INFORMATIONAL PQ-17: MSOCover purchases need a quote signed by the stored signer, checked with plain ecrecover (no ERC-1271); the owner, a live key, can replace it with setSigner. Refuter agreed.
+2026-12-17T02:39:57Z	rotate-signer-before-migrating|0x7fda6e8c2147fb8ffe7993b2021025f6d2eabc4f	r-7fda6e8c	refuter	disagree	facts/disproof-read: the init-slot check reads slot 0x0 (ReentrancyGuard's _NOT_ENTERED); the initializer slot is 0x3, also zero here, so the removal stands with that check replaced by slot 0x3
+2026-12-17T02:40:12Z	rotate-signer-before-migrating|0x809c0bc4552d33036d9038973938c6c9771bb2c2	r-809c0bc4	refuter	agree	
+2026-12-17T02:40:19Z	rotate-signer-before-migrating|0x7fda6e8c2147fb8ffe7993b2021025f6d2eabc4f	reader-146	author	not-affected	not-affected
+2026-12-17T02:40:45Z	rotate-signer-before-migrating|0x7fda6e8c2147fb8ffe7993b2021025f6d2eabc4f	r-7fda6e8c	refuter	agree	
+2026-12-17T02:40:57Z	rotate-signer-before-migrating|0x7fb439601528b63aa85bc559d410cbffd63796de	r-7fb43960	refuter	unsure	key-state: whether any signer is approved at the block could not be read (private mapping, no event, no activity in the readable window); if none is, the card must say the signed paths are dormant until the owner approves a signer
+2026-12-17T02:40:57Z	rotate-signer-before-migrating|0x805309828af3df514ab0bef951c34dda2bc2d219	r-80530982	refuter	agree	
+2026-12-17T02:41:37Z	rotate-signer-before-migrating|0x810b37598f73b44a93ac25802072dc49244d098f	a-810b3759	author	not-affected	not-affected
+2026-12-17T02:42:10Z	rotate-signer-before-migrating|0x809c0bc4552d33036d9038973938c6c9771bb2c2	r-809c0bc4-2	refuter	agree	
+2026-12-17T02:44:58Z	rotate-signer-before-migrating|0x81c1001e1621d05be250814123cc81bbb244cb07	a-81c1001e	author	finding	confirmed INFORMATIONAL PQ-17 as poaconstellationoracle-81c1001e-rotate-signer-before-migrating
+2026-12-17T02:45:40Z	rotate-signer-before-migrating|0x809c0bc4552d33036d9038973938c6c9771bb2c2	reader-146	reader	removed	Not affected: the only signer check (SlaveTokenProduct.sol:258) uses OpenZeppelin 4.9 SignatureChecker, which asks the signer's ERC-1271 with the full signature after ECDSA (ruling on #1030); a state-override stub signer accepted a 100-byte signature and refused a 65-byte one. Two refuters agreed.
+2026-12-17T02:45:41Z	rotate-signer-before-migrating|0x805309828af3df514ab0bef951c34dda2bc2d219	reader-146	reader	re-rated	INFORMATIONAL PQ-17: the launchpad checks each buyer's signature with ECDSA.recover against the signer role (no ERC-1271); the role holder also holds the admin roles with a live key and can grant the role to a new key. The one known round ended with nothing sold; admins can open new ones. Refuter agreed.
+2026-12-17T02:46:57Z	rotate-signer-before-migrating|0x7fb439601528b63aa85bc559d410cbffd63796de	reader-146	author	finding	confirmed INFORMATIONAL PQ-17 as mblkvesting-7fb43960-rotate-signer-before-migrating

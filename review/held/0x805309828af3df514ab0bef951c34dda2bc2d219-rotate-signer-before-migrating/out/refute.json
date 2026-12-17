@@ -1,0 +1,54 @@
+{
+ "cold_read": {
+  "what_is_wrong": "The token sale accepts purchases only with an ECDSA signature from the signer-role account; if that account takes real code, purchases fail.",
+  "how_bad": "Informational notice: nothing breaks unless the signer moves its own account to code; the only round ended with nothing sold.",
+  "whose_money": "None held ($0); at stake is the operator's ability to sell in future rounds.",
+  "what_can_the_team_do": "Grant SIGNER_ROLE to a new key (grantRole) before the signer account moves to real code."
+ },
+ "parts": [
+  {"part": "what-1", "holds": true, "why": "ATTNLaunchpad.sol 293-306 and 316-342: both purchase entries call _verifyAndConsumeNonce (734-745), which recovers with ECDSA.recover (791) and reverts unless the recovered address has SIGNER_ROLE", "checks": ["recover-line", "role-line"]},
+  {"part": "what-2", "holds": true, "why": "OZ ECDSA tryRecover calls only the ecrecover precompile (line 148); no ERC-1271 or code branch exists, so a signer with code gives address(0) and InvalidSignature; a 7702 delegation still recovers. Signer 0x7a7d...75ff has no code today", "checks": ["ecrecover-line", "no-1271", "signer-eoa"]},
+  {"part": "what-3", "holds": true, "why": "getRound(TEST_1774012685297) decoded with its ABI: start 1774016285, duration 3600 (ends 2026-03-20), sold 0, not paused, not refunded; block time 1794969479 is past the end. initializeRound needs ADMIN_ROLE (held by 0x7a7d...) and a vesting address, which is set. 'One known round' is hedged: I could not scan all RoundInitialized logs (gateway limits log range to 2,000 blocks)", "checks": ["vesting-set", "admin-role"]},
+  {"part": "evidence-1", "holds": true, "why": "Lines 743-744 and 791 say exactly this", "checks": ["recover-line", "role-line"]},
+  {"part": "evidence-2", "holds": true, "why": "Receipt of 0xac345c09...: RoleGranted SIGNER_ROLE to 0x7a7d...75ff, DEFAULT_ADMIN_ROLE and ADMIN_ROLE to 0x7a7d...75ff, deployer roles renounced; hasRole reads at the block still true", "checks": ["signer-role", "admin-default"]},
+  {"part": "title", "holds": true, "why": "The signer must rotate (grant role to a new key) before migrating; matches the code", "checks": []},
+  {"part": "justification", "holds": true, "why": "Purchases revert when the recovered signer lacks the role; SIGNER_ROLE's admin is DEFAULT_ADMIN_ROLE, held by a live key", "checks": ["admin-default", "role-line"]},
+  {"part": "severity", "holds": true, "why": "PQ-17 notice: breaks only if the key holder moves its account to code; no fixed gas in the recover path (ECDSA.recover is a plain precompile call), so nothing breaks by itself: INFORMATIONAL", "checks": ["ecrecover-line"]},
+  {"part": "pattern", "holds": true, "why": "A stored signer role checked with plain ECDSA, replaceable by grantRole: PQ-17", "checks": ["role-line"]},
+  {"part": "action", "holds": true, "why": "AccessControl.grantRole is onlyRole(getRoleAdmin(role)); SIGNER_ROLE admin is 0x00 role, held by 0x7a7d...75ff, whose nonce is 210 (live). grantRole uses msg.sender, so it even works after that account takes code", "checks": ["admin-default", "signer-live"]},
+  {"part": "whose", "holds": true, "why": "Holds 0 ETH; value $0, so whose may stay empty", "checks": ["eth-zero"]}
+ ],
+ "attempts": {
+  "erc1271": {"result": "tried-holds", "note": "No isValidSignature in the source or code; the only path is ECDSA.recover(hash,v,r,s)", "checks": ["no-1271", "recover-line"]},
+  "unused-implementation": {"result": "tried-holds", "note": "Not a proxy implementation in use elsewhere: the address itself is initialized, holds its roles and round state; its EIP-1967 slot is empty and no proxy is listed (copies and dependents empty)", "checks": ["vesting-set"]},
+  "key-state": {"result": "tried-holds", "note": "The signer-role account 0x7a7d...75ff is set, has no code, and is the role holder the code checks", "checks": ["signer-role", "signer-eoa"]},
+  "setter": {"result": "tried-holds", "note": "grantRole/revokeRole by DEFAULT_ADMIN_ROLE holder, a live key", "checks": ["admin-default", "signer-live"]},
+  "path-closed": {"result": "tried-holds", "note": "The round ended, but ADMIN_ROLE (live key) can call initializeRound with vesting set, reopening the signed path; the card says so", "checks": ["admin-role", "vesting-set"]},
+  "direct-path": {"result": "tried-holds", "note": "Both purchase entries (purchaseTokens, executeData) require the signature; there is no unsigned purchase path", "checks": ["buy-line", "bridge-line"]},
+  "rechecked-later": {"result": "does-not-apply", "note": "Signatures are consumed at purchase with a nonce; nothing is held and checked later on chain"},
+  "taken-back": {"result": "does-not-apply", "note": "Not a rated PQ-15 finding; it is a notice"},
+  "wrong-code": {"result": "tried-holds", "note": "Verified source at this address names ATTNLaunchpad and the eip712Domain call returns name ATTNLaunchpad, version 1.0.0, verifyingContract this address", "checks": ["domain"]},
+  "value-whose": {"result": "tried-holds", "note": "ETH balance 0; value $0 for this address only", "checks": ["eth-zero"]},
+  "children": {"result": "does-not-apply", "note": "The signature check is in this contract; the vesting contract is called only for accounting"},
+  "gas": {"result": "does-not-apply", "note": "Not a gas finding"},
+  "breaks-by-itself": {"result": "tried-holds", "note": "ECDSA.recover calls the precompile without a fixed gas amount; with an EOA signer the recovery still works under EIP-8151", "checks": ["ecrecover-line", "signer-eoa"]}
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {"id": "recover-line", "source": "0x805309828af3df514ab0bef951c34dda2bc2d219", "file": "contracts/ATTNLaunchpad.sol", "line": 791, "has": "return ECDSA.recover(hash, v, r, s);", "says": "the purchase signature is recovered with ECDSA"},
+  {"id": "role-line", "source": "0x805309828af3df514ab0bef951c34dda2bc2d219", "file": "contracts/ATTNLaunchpad.sol", "line": 744, "has": "if (!hasRole(SIGNER_ROLE, signer)) revert Launchpad_InvalidSignature();", "says": "the recovered address must hold SIGNER_ROLE"},
+  {"id": "buy-line", "source": "0x805309828af3df514ab0bef951c34dda2bc2d219", "file": "contracts/ATTNLaunchpad.sol", "line": 301, "has": "_verifyAndConsumeNonce(roundId, paymentToken, msg.sender, amount, v, r, s);", "says": "purchaseTokens checks the signature"},
+  {"id": "bridge-line", "source": "0x805309828af3df514ab0bef951c34dda2bc2d219", "file": "contracts/ATTNLaunchpad.sol", "line": 336, "has": "_verifyAndConsumeNonce(roundId, paymentToken, buyer, amount, v, r, s);", "says": "executeData checks the same signature"},
+  {"id": "ecrecover-line", "source": "0x805309828af3df514ab0bef951c34dda2bc2d219", "file": "@openzeppelin/contracts/utils/cryptography/ECDSA.sol", "line": 148, "has": "address signer = ecrecover(hash, v, r, s);", "says": "the library uses only the precompile"},
+  {"id": "no-1271", "bytecode": "0x805309828af3df514ab0bef951c34dda2bc2d219", "has": "1626ba7e", "absent": true, "says": "the ERC-1271 selector is not in the code"},
+  {"id": "signer-eoa", "code": "0x7a7dd8ed65b6e0f0474c5c842a7aa6debd4c75ff", "is": "empty", "says": "the signer account has no code"},
+  {"id": "signer-role", "call": "0x805309828af3df514ab0bef951c34dda2bc2d219", "fn": "hasRole(bytes32,address)(bool)", "args": ["0xe2f4eaae4a9751e85a3e4a7b9587827a877f29914755229b07a7b2da98285f70", "0x7a7dd8ed65b6e0f0474c5c842a7aa6debd4c75ff"], "is": true, "says": "0x7a7d...75ff holds SIGNER_ROLE"},
+  {"id": "admin-default", "call": "0x805309828af3df514ab0bef951c34dda2bc2d219", "fn": "hasRole(bytes32,address)(bool)", "args": ["0x0000000000000000000000000000000000000000000000000000000000000000", "0x7a7dd8ed65b6e0f0474c5c842a7aa6debd4c75ff"], "is": true, "says": "0x7a7d...75ff holds DEFAULT_ADMIN_ROLE"},
+  {"id": "admin-role", "call": "0x805309828af3df514ab0bef951c34dda2bc2d219", "fn": "hasRole(bytes32,address)(bool)", "args": ["0xa49807205ce4d355092ef5a8a18f56e8913cf4a201fbe287825b095693c21775", "0x7a7dd8ed65b6e0f0474c5c842a7aa6debd4c75ff"], "is": true, "says": "0x7a7d...75ff holds ADMIN_ROLE for initializeRound"},
+  {"id": "vesting-set", "call": "0x805309828af3df514ab0bef951c34dda2bc2d219", "fn": "getVestingAddress()(address)", "is": "0x4dbc55c92763c039429bbb736309fefcb9ae213f", "says": "a vesting contract is set, so initializeRound can run"},
+  {"id": "signer-live", "nonce": "0x7a7dd8ed65b6e0f0474c5c842a7aa6debd4c75ff", "min": 210, "says": "the admin and signer key is live"},
+  {"id": "eth-zero", "call": "0xcA11bde05977b3631167028862bE2a173976CA11", "fn": "getEthBalance(address)(uint256)", "args": ["0x805309828af3df514ab0bef951c34dda2bc2d219"], "is": 0, "says": "the contract holds no ETH"},
+  {"id": "domain", "source": "0x805309828af3df514ab0bef951c34dda2bc2d219", "file": "contracts/ATTNLaunchpad.sol", "line": 85, "has": "__EIP712_init(\"ATTNLaunchpad\", \"1.0.0\");", "says": "the verified code at this address is ATTNLaunchpad"}
+ ]
+}

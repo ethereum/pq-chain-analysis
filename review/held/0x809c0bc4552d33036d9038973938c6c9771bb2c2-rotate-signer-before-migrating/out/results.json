@@ -1,0 +1,44 @@
+[
+ {
+  "id": "sigcheck",
+  "says": "swapExactETHForTokens checks the stored signer through SignatureChecker.isValidSignatureNow, only when signSwitch is on and the token is not launched",
+  "status": "ok",
+  "found": "contracts/lib/SlaveTokenProduct.sol lines 256-259: if (signSwitch && !launched) { bytes32 hash = getHash(\"buy\", symbol(), msg.value, _msgSender()); require(SignatureChecke"
+ },
+ {
+  "id": "oz-version",
+  "says": "the checker is OpenZeppelin SignatureChecker 4.9",
+  "status": "ok",
+  "found": "@openzeppelin/contracts/utils/cryptography/SignatureChecker.sol lines 2-2: // OpenZeppelin Contracts (last updated v4.9.0) (utils/cryptography/SignatureChecker.sol)"
+ },
+ {
+  "id": "oz-try",
+  "says": "if the ECDSA recovery does not return the signer, the signer is asked through ERC-1271",
+  "status": "ok",
+  "found": "@openzeppelin/contracts/utils/cryptography/SignatureChecker.sol lines 25-28: (address recovered, ECDSA.RecoverError error) = ECDSA.tryRecover(hash, signature); return (error == ECDSA.RecoverError.N"
+ },
+ {
+  "id": "oz-1271",
+  "says": "ERC-1271 receives the full signature bytes, not only (v, r, s)",
+  "status": "ok",
+  "found": "@openzeppelin/contracts/utils/cryptography/SignatureChecker.sol lines 43-45: (bool success, bytes memory result) = signer.staticcall( abi.encodeWithSelector(IERC1271.isValidSignature.selector, hash"
+ },
+ {
+  "id": "setlaunched",
+  "says": "the other use of the signer is a direct-call check on msg.sender, not a signature recovery",
+  "status": "ok",
+  "found": "contracts/lib/SlaveTokenProduct.sol lines 65-65: require(signer == _msgSender() || owner() == _msgSender(), \"only signer/owner call\");"
+ },
+ {
+  "id": "switch",
+  "says": "the signature requirement is switched off at the block",
+  "status": "ok",
+  "found": "False"
+ },
+ {
+  "id": "launched",
+  "says": "the token is launched at the block, so the signed branch is not taken",
+  "status": "ok",
+  "found": "True"
+ }
+]
