@@ -2727,7 +2727,13 @@ sources:
   verdict: reported
   rating: LOW
   pattern: PQ-17
-reviews: []
+reviews:
+- who: "skylenet:T-01a279ee-a373-77c4-ba6b-41a00411e77f, Anthropic Claude"
+  date: 2026-12-17
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: _checkSignature (BurnMarket.sol:248-253) needs ECDSA from items[id].signer; owner EOA can reset it via addItem/updateItem; node reads all 112 sales signerless and ended"
+  claims: "ff92328667578387f64800133f49a013f18fee3f42fa78c87c7d995277b3c42e"
 related: []
 ---
 

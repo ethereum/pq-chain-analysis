@@ -1,0 +1,44 @@
+{
+ "verdict": "finding",
+ "pattern": "PQ-17",
+ "issue": "rotate-signer-before-migrating",
+ "severity": "INFORMATIONAL",
+ "impact": "liveness",
+ "evidence_level": "source",
+ "title": "Spores registry verifier must be replaced before its account takes real code",
+ "justification": {"text": "Breaks only if the verifier key's account takes real code; the owner can replace the verifier first.", "checks": ["cmp", "setter", "owner", "owner-eoa"]},
+ "whose": null,
+ "action": {"text": "Install a new verifier with updateVerifier before the current verifier's account moves to real code.", "checks": ["setter", "owner", "owner-eoa"]},
+ "what": [
+  {"text": "Spores' registry accepts a request only when it is signed by the stored verifier key, recovered with ECDSA.", "checks": ["recover", "cmp", "verifier"]},
+  {"text": "Its minter and market contracts check that verifier through it too.", "checks": ["authorizer", "cmp", "minter", "market"]},
+  {"text": "If the verifier's account takes real code, its signatures stop counting; an EIP-7702 delegation keeps working.", "checks": ["recover", "ozzero", "cmp", "verifier-eoa"]}
+ ],
+ "evidence": [
+  {"text": "[_checkAuthorization](https://etherscan.io/address/0xd7c241cc3c97716fdf1f22ac6382fc645093c65e#code) requires the recovered address to equal the stored verifier.", "checks": ["cmp", "recover"]},
+  {"text": "[updateVerifier](https://etherscan.io/address/0xd7c241cc3c97716fdf1f22ac6382fc645093c65e#code) lets the owner replace the verifier.", "checks": ["setter", "owner"]}
+ ],
+ "facts": {"project": {"value": "spores-network", "checks": ["team"]}},
+ "mechanism": "addCollectionByConstructor (lines 193-213) hashes the request, recovers the signer with OpenZeppelin ECDSA.recover, which reverts when ecrecover returns zero (ECDSA.sol line 80), and passes it to _checkAuthorization (lines 347-351), which requires it to equal the stored verifier and marks the signature used. checkAuthorization (lines 340-345) exposes the same comparison to the minter, the market and registered collections (onlyAuthorizer, lines 73-81), which recover the signer themselves. At the block the verifier is 0x39a3...c4c1, an account with no code and nonce 0. updateVerifier (lines 109-113) is onlyOwner; the owner is 0x04e5...e8d5, an account with no code and nonce 29, which is also the owner of the proxy admin.",
+ "ruled_out": [
+  "an ERC-1271 path for a verifier with code: _checkAuthorization only compares the recovered address (lines 347-351).",
+  "a closed path: the verifier is set (not zero) and the owner is a live account with 29 transactions, so updateVerifier can be called.",
+  "a fixed gas amount: recovery goes through Solidity's ecrecover, which forwards the gas it needs.",
+  "an unused implementation: this address is the proxy; its implementation slot points at 0xd7c241cc3c97716fdf1f22ac6382fc645093c65e."
+ ],
+ "questions": [],
+ "checks": [
+  {"id": "recover", "source": "0xd7c241cc3c97716fdf1f22ac6382fc645093c65e", "file": "contracts/SporesRegistry.sol", "line": 210, "has": "address _verifier = ECDSA.recover(_msgHash, _signature);", "says": "the signer of a collection request is recovered with ECDSA"},
+  {"id": "cmp", "source": "0xd7c241cc3c97716fdf1f22ac6382fc645093c65e", "file": "contracts/SporesRegistry.sol", "line": 348, "has": "require(_verifier == verifier, \"SporesRegistry: Invalid verifier\");", "says": "the recovered address must equal the stored verifier"},
+  {"id": "ozzero", "source": "0xd7c241cc3c97716fdf1f22ac6382fc645093c65e", "file": "@openzeppelin/contracts/utils/cryptography/ECDSA.sol", "line": 80, "has": "require(signer != address(0), \"ECDSA: invalid signature\");", "says": "a recovery that returns nothing reverts"},
+  {"id": "authorizer", "source": "0xd7c241cc3c97716fdf1f22ac6382fc645093c65e", "file": "contracts/SporesRegistry.sol", "lines": [73, 79], "has": "_msgSender() == minter ||", "says": "checkAuthorization is open to the minter, the market and registered collections"},
+  {"id": "setter", "source": "0xd7c241cc3c97716fdf1f22ac6382fc645093c65e", "file": "contracts/SporesRegistry.sol", "lines": [109, 113], "has": "verifier = _newVerifier;", "says": "updateVerifier, owner-only, replaces the verifier"},
+  {"id": "verifier", "call": "0x836fe32900bd5c34151d209dfbb38d44cd6ad3b3", "fn": "verifier()(address)", "is": "0x39a3ddEFB47752a78a1d4Eb45945Ce628006c4C1", "says": "the verifier is set at the block"},
+  {"id": "verifier-eoa", "code": "0x39a3ddefb47752a78a1d4eb45945ce628006c4c1", "is": "empty", "says": "the verifier account has no code"},
+  {"id": "owner", "call": "0x836fe32900bd5c34151d209dfbb38d44cd6ad3b3", "fn": "owner()(address)", "is": "0x04e58f623E6f3e98FE6dbC44bF7c2783bad0E8d5", "says": "the registry's owner at the block"},
+  {"id": "owner-eoa", "nonce": "0x04e58f623e6f3e98fe6dbc44bf7c2783bad0e8d5", "is": 29, "says": "the owner is a live account that has sent 29 transactions"},
+  {"id": "minter", "call": "0x836fe32900bd5c34151d209dfbb38d44cd6ad3b3", "fn": "minter()(address)", "is": "0x9C9A98a25E47ccf42d4c9ABF85197eE6Fe3479CD", "says": "a minter contract is registered"},
+  {"id": "market", "call": "0x836fe32900bd5c34151d209dfbb38d44cd6ad3b3", "fn": "market()(address)", "is": "0x065f006c9494541a92cB957d2cE77095F486B080", "says": "a market contract is registered"},
+  {"id": "team", "source": "0xd7c241cc3c97716fdf1f22ac6382fc645093c65e", "file": "contracts/SporesRegistry.sol", "line": 44, "has": "Spores Network", "says": "the verified source names Spores Network as the team"}
+ ]
+}

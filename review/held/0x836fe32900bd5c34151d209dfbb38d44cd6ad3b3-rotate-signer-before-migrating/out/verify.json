@@ -1,0 +1,12 @@
+{
+ "verdict": "accept",
+ "class": "",
+ "reason": "SporesRegistry.sol:210 recovers the signer and :348 requires it to equal verifier; owner-only updateVerifier (:109-113) and a live owner EOA (nonce 29) allow rotating first",
+ "notes": [
+  "Node at the block: verifier nonce 0, owner has no code and owns proxy admin 0x71cf...; minter and market bytecode both carry checkAuthorization's selector 0xa71a704f.",
+  "Those note facts and 'minter and market check the verifier through it' have no checks of their own in the card; adding them would make it sturdier."
+ ],
+ "claims": "d48a7f4a99cdf8943c133313e639e41fc80fa1d0ccc3ea74168d16cd1c47bc7e",
+ "model": "another model, from --prepare",
+ "at": "2026-12-17T03:25:20Z"
+}
