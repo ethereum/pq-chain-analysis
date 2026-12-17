@@ -1,0 +1,140 @@
+[
+ {
+  "id": "code",
+  "says": "the address holds the 22,873-byte NativeRouter implementation code",
+  "status": "ok",
+  "found": "contract, 22,873 bytes"
+ },
+ {
+  "id": "impl-slot",
+  "says": "the EIP-1967 implementation slot at this address is zero, so it is not a proxy",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "impl-getter",
+  "says": "getImplementation() at this address returns the zero address",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000"
+ },
+ {
+  "id": "locked",
+  "says": "the Initializable version at slot 50 is 255: the initializers are disabled",
+  "status": "ok",
+  "found": "0x00000000000000000000000000000000000000000000000000000000000000ff"
+ },
+ {
+  "id": "periph-vars",
+  "says": "PeripheryState declares three storage variables: factory, WETH9 and weth9Unwrapper",
+  "status": "ok",
+  "found": "contracts/libraries/PeripheryState.sol lines 8-10: address public override factory; address public override WETH9; address payable public weth9Unwrapper;"
+ },
+ {
+  "id": "periph-gap",
+  "says": "PeripheryState reserves 47 slots after its three addresses, 50 slots in all",
+  "status": "ok",
+  "found": "contracts/libraries/PeripheryState.sol lines 26-26: uint256[47] private __gap;"
+ },
+ {
+  "id": "lock-src",
+  "says": "Initializable keeps its version in a state variable",
+  "status": "ok",
+  "found": "@openzeppelin/contracts-upgradeable/proxy/utils/Initializable.sol lines 63-63: uint8 private _initialized;"
+ },
+ {
+  "id": "disable-src",
+  "says": "the constructor disables the initializers at deployment",
+  "status": "ok",
+  "found": "contracts/NativeRouter.sol lines 64-64: _disableInitializers();"
+ },
+ {
+  "id": "init-src",
+  "says": "the setup function initialize is guarded by the initializer modifier",
+  "status": "ok",
+  "found": "contracts/NativeRouter.sol lines 52-52: function initialize(address factory, address weth9, address _widgetFeeSigner) public initializer {"
+ },
+ {
+  "id": "init-revert",
+  "says": "initialize reverts from an arbitrary caller: this address can never be set up",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted: Initializable: contract is already initialized', 'data': '0x08c379a000000000000000000000000000000000000000)"
+ },
+ {
+  "id": "owner-zero",
+  "says": "no owner is set at this address",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000"
+ },
+ {
+  "id": "signer-zero",
+  "says": "no widget fee signer is set at this address",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000"
+ },
+ {
+  "id": "factory-zero",
+  "says": "the factory is unset at this address",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000"
+ },
+ {
+  "id": "eth-zero",
+  "says": "the address holds 0 ETH at the block",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "proxy-code",
+  "says": "the account that runs this code is a 680-byte proxy contract",
+  "status": "ok",
+  "found": "contract, 680 bytes"
+ },
+ {
+  "id": "proxy-slot",
+  "says": "the proxy's EIP-1967 implementation slot names this address",
+  "status": "ok",
+  "found": "0x00000000000000000000000094febdf8d9813928ea15bc99d80632d59c190810"
+ },
+ {
+  "id": "proxy-slot0",
+  "says": "slot 0 of the running proxy holds its factory, so the layout starts with PeripheryState",
+  "status": "ok",
+  "found": "0x00000000000000000000000085b0f66e83515ff4e825dfcaa58e040e08278ef9"
+ },
+ {
+  "id": "proxy-factory",
+  "says": "the proxy's factory getter returns that same address",
+  "status": "ok",
+  "found": "0x85b0f66e83515ff4e825dfcaa58e040e08278ef9"
+ },
+ {
+  "id": "proxy-slot50",
+  "says": "the proxy's Initializable version at slot 50 is 1, as an initialized contract",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000001"
+ },
+ {
+  "id": "proxy-delegatecall",
+  "says": "the proxy's fallback copies the calldata and delegatecalls to the implementation",
+  "status": "ok",
+  "found": "present in 680 bytes"
+ },
+ {
+  "id": "proxy-impl-getter",
+  "says": "the proxy's getImplementation() returns this address",
+  "status": "ok",
+  "found": "0x94febdf8d9813928ea15bc99d80632d59c190810"
+ },
+ {
+  "id": "proxy-owner",
+  "says": "the proxy has an owner set",
+  "status": "ok",
+  "found": "0x83fc28e6962e41e38f7854308eff827e3f6b906b"
+ },
+ {
+  "id": "proxy-signer",
+  "says": "the proxy has a widget fee signer set",
+  "status": "ok",
+  "found": "0x5ef3bb5f92c66b6089c1b6df86f844f34a1041ae"
+ }
+]

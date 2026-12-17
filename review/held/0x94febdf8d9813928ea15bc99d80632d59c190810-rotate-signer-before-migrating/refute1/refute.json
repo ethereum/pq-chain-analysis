@@ -1,0 +1,374 @@
+{
+  "parts": [
+    {
+      "part": "disproof",
+      "holds": true,
+      "why": "The address is the locked NativeRouter implementation (22,873 bytes, selectors for initialize, owner, widgetFeeSigner, factory and upgradeTo present): its only non-zero storage slot is slot 50 (Initializable _initialized = 255), initialize reverts 'Initializable: contract is already initialized', owner, factory and widgetFeeSigner read zero, and it holds 0 ETH; it is not a proxy (EIP-1967 implementation slot and getImplementation() are zero). The code runs at proxy 0xead050515e10fdb3540ccd6f8236c46790508a76 (680-byte delegatecall proxy, EIP-1967 slot names this address, slot 50 = 1, owner and widgetFeeSigner set), the copy in use, which has its own row in the review queue.",
+      "checks": [
+        "code-impl",
+        "sel-init",
+        "sel-owner",
+        "sel-signer",
+        "sel-factory",
+        "sel-upgrade",
+        "slot50-impl",
+        "init-reverts",
+        "owner-zero",
+        "signer-zero",
+        "factory-zero",
+        "eth-zero",
+        "impl-not-proxy-slot",
+        "impl-getimpl",
+        "proxy-code",
+        "proxy-impl-slot",
+        "proxy-slot50",
+        "proxy-owner",
+        "proxy-signer",
+        "proxy-delegatecall",
+        "layout-owner-slot",
+        "periph-vars",
+        "periph-gap",
+        "init-var-src",
+        "disable-src",
+        "init-src"
+      ]
+    }
+  ],
+  "attempts": {
+    "recoveries-seen": {
+      "result": "does-not-apply",
+      "note": "The dossier has no scan block at all (scan is {}), so it holds no scan.window, scan.recovered traces or replays showing a recovery by this address; the old row also records 0 transactions in 90 days. The address's own widgetFeeSigner is zero, so a signature recovery here could not match anyway: ECDSA.recover returns InvalidSignature for a zero recovered signer and reverts.",
+      "checks": ["signer-zero", "ecdsa-zero-src"]
+    },
+    "unnamed-call": {
+      "result": "tried-holds",
+      "note": "The dossier has no scan.codes. In the verified source the signature recovery is the internal library call ECDSAUpgradeable.recover (NativeRouter.sol line 382), and the only delegatecall in NativeRouter's code is multicall's address(this).delegatecall(data[i]) (Multicall.sol line 15), which targets the contract itself; no unnamed call of the recovery's shape exists.",
+      "checks": ["verify-internal", "multicall-self"]
+    },
+    "other-contract": {
+      "result": "tried-holds",
+      "note": "Both signature checks are internal or private and compare the recovered address with this contract's own widgetFeeSigner storage (NativeRouter.sol lines 376-384 and 492-524); the verified source makes no external call to another contract for signature checking, the dossier's dependents list is empty, and this address's widgetFeeSigner is zero. No other contract checks a signature on this address's behalf.",
+      "checks": ["verify-internal", "rfq-private", "signer-zero"]
+    },
+    "proxies": {
+      "result": "tried-holds",
+      "note": "The study's tables list one runner of this code: proxy 0xead050515e10fdb3540ccd6f8236c46790508a76, whose EIP-1967 implementation slot names this address, whose code is a 680-byte delegatecall proxy, and whose own state is initialized (slot 50 = 1) with owner and widgetFeeSigner set. It is the copy in use and already has its own row in the review queue (rotate-signer-before-migrating|0xead050515e10fdb3540ccd6f8236c46790508a76), which is what the disproof says; the code being in use at the proxy does not make this implementation address used on its own.",
+      "checks": ["proxy-code", "proxy-impl-slot", "proxy-slot50", "proxy-owner", "proxy-signer"]
+    },
+    "disproof-read": {
+      "result": "tried-holds",
+      "note": "Re-read through the gateway at block 26,438,999: code is 22,873 bytes; the EIP-1967 implementation slot and getImplementation() are zero; slot 50 is 255 (Initializable's _initialized: PeripheryState is 50 slots and the proxy's owner sits at slot 151, and a scan of slots 0-519 at this address finds slot 50 as the only non-zero one); initialize reverts 'Initializable: contract is already initialized'; owner, factory and widgetFeeSigner read zero; the ETH balance is 0; the proxy is 680 bytes with the delegatecall sequence, its EIP-1967 slot names this address, slot 50 is 1, owner and widgetFeeSigner are set. Every read says what the disproof says.",
+      "checks": [
+        "code-impl",
+        "impl-not-proxy-slot",
+        "impl-getimpl",
+        "slot50-impl",
+        "layout-owner-slot",
+        "init-reverts",
+        "owner-zero",
+        "signer-zero",
+        "factory-zero",
+        "eth-zero",
+        "proxy-code",
+        "proxy-impl-slot",
+        "proxy-slot50",
+        "proxy-owner",
+        "proxy-signer",
+        "proxy-delegatecall",
+        "proxy-slot0",
+        "periph-vars",
+        "periph-gap",
+        "init-var-src",
+        "disable-src",
+        "init-src",
+        "sel-init",
+        "sel-owner",
+        "sel-signer",
+        "sel-factory",
+        "sel-upgrade",
+        "sel-uuid",
+        "authorize-src"
+      ]
+    },
+    "reopened": {
+      "result": "tried-holds",
+      "note": "Slot 50 is 255: reinitializer requires _initialized < version with a uint8 version, so no version above 255 exists, and NativeRouter has no reinitializer function; initialize is the only initializer function and reverts. Owner is zero, so setWidgetFeeSigner reverts 'Ownable: caller is not the owner', and upgradeTo reverts 'Function must be called through delegatecall' because onlyProxy requires address(this) != __self while __self is this address. Nothing can reopen or set the state.",
+      "checks": ["slot50-impl", "init-reverts", "setter-reverts", "upgrade-reverts", "reinit-src", "onlyproxy-src", "disable-src", "init-src"]
+    }
+  },
+  "verdict": "agree",
+  "objections": [],
+  "checks": [
+    {
+      "id": "code-impl",
+      "code": "0x94febdf8d9813928ea15bc99d80632d59c190810",
+      "is": "contract",
+      "bytes": 22873,
+      "says": "the address holds the 22,873-byte NativeRouter implementation code"
+    },
+    {
+      "id": "impl-not-proxy-slot",
+      "storage": "0x94febdf8d9813928ea15bc99d80632d59c190810",
+      "slot": "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc",
+      "is": 0,
+      "says": "the EIP-1967 implementation slot at this address is zero"
+    },
+    {
+      "id": "impl-getimpl",
+      "call": "0x94febdf8d9813928ea15bc99d80632d59c190810",
+      "fn": "getImplementation()(address)",
+      "is": "0x0000000000000000000000000000000000000000",
+      "says": "getImplementation() at this address returns the zero address"
+    },
+    {
+      "id": "slot50-impl",
+      "storage": "0x94febdf8d9813928ea15bc99d80632d59c190810",
+      "slot": "0x32",
+      "is": 255,
+      "says": "slot 50, Initializable's _initialized, is 255 at this address: initializers disabled"
+    },
+    {
+      "id": "init-reverts",
+      "call": "0x94febdf8d9813928ea15bc99d80632d59c190810",
+      "fn": "initialize(address,address,address)",
+      "args": ["0x0000000000000000000000000000000000000001", "0x0000000000000000000000000000000000000002", "0x0000000000000000000000000000000000000003"],
+      "from": "0x0000000000000000000000000000000000000009",
+      "reverts_with": "Initializable: contract is already initialized",
+      "says": "initialize reverts from an arbitrary caller: this address can never be set up"
+    },
+    {
+      "id": "owner-zero",
+      "call": "0x94febdf8d9813928ea15bc99d80632d59c190810",
+      "fn": "owner()(address)",
+      "is": "0x0000000000000000000000000000000000000000",
+      "says": "owner() reads the zero address"
+    },
+    {
+      "id": "signer-zero",
+      "call": "0x94febdf8d9813928ea15bc99d80632d59c190810",
+      "fn": "widgetFeeSigner()(address)",
+      "is": "0x0000000000000000000000000000000000000000",
+      "says": "widgetFeeSigner() reads the zero address"
+    },
+    {
+      "id": "factory-zero",
+      "call": "0x94febdf8d9813928ea15bc99d80632d59c190810",
+      "fn": "factory()(address)",
+      "is": "0x0000000000000000000000000000000000000000",
+      "says": "factory() reads the zero address"
+    },
+    {
+      "id": "eth-zero",
+      "call": "0xca11bde05977b3631167028862be2a173976ca11",
+      "fn": "getEthBalance(address)(uint256)",
+      "args": ["0x94febdf8d9813928ea15bc99d80632d59c190810"],
+      "is": 0,
+      "says": "the address holds 0 ETH at the block"
+    },
+    {
+      "id": "proxy-code",
+      "code": "0xead050515e10fdb3540ccd6f8236c46790508a76",
+      "is": "contract",
+      "bytes": 680,
+      "says": "the account that runs this code is a 680-byte proxy contract"
+    },
+    {
+      "id": "proxy-impl-slot",
+      "storage": "0xead050515e10fdb3540ccd6f8236c46790508a76",
+      "slot": "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc",
+      "is": "0x00000000000000000000000094febdf8d9813928ea15bc99d80632d59c190810",
+      "says": "the proxy's EIP-1967 implementation slot names this address"
+    },
+    {
+      "id": "proxy-slot50",
+      "storage": "0xead050515e10fdb3540ccd6f8236c46790508a76",
+      "slot": "0x32",
+      "is": 1,
+      "says": "the proxy's Initializable version at slot 50 is 1"
+    },
+    {
+      "id": "proxy-owner",
+      "call": "0xead050515e10fdb3540ccd6f8236c46790508a76",
+      "fn": "owner()(address)",
+      "is": "0x83fc28e6962e41e38f7854308eff827e3f6b906b",
+      "says": "the proxy has an owner set"
+    },
+    {
+      "id": "proxy-signer",
+      "call": "0xead050515e10fdb3540ccd6f8236c46790508a76",
+      "fn": "widgetFeeSigner()(address)",
+      "is": "0x5ef3bb5f92c66b6089c1b6df86f844f34a1041ae",
+      "says": "the proxy has a widget fee signer set"
+    },
+    {
+      "id": "proxy-delegatecall",
+      "bytecode": "0xead050515e10fdb3540ccd6f8236c46790508a76",
+      "has": "3660008037600080366000845af4",
+      "says": "the proxy's fallback copies the calldata and delegatecalls to the implementation"
+    },
+    {
+      "id": "proxy-slot0",
+      "storage": "0xead050515e10fdb3540ccd6f8236c46790508a76",
+      "slot": "0x0",
+      "is": "0x00000000000000000000000085b0f66e83515ff4e825dfcaa58e040e08278ef9",
+      "says": "slot 0 of the proxy holds its factory: PeripheryState is the first storage block"
+    },
+    {
+      "id": "layout-owner-slot",
+      "storage": "0xead050515e10fdb3540ccd6f8236c46790508a76",
+      "slot": "0x97",
+      "is": "0x00000000000000000000000083fc28e6962e41e38f7854308eff827e3f6b906b",
+      "says": "slot 151 of the proxy holds the owner: PeripheryState (50) + Initializable (1) + ReentrancyGuard (50) + Context (50) puts Ownable's _owner at 151, so slot 50 is Initializable"
+    },
+    {
+      "id": "setter-reverts",
+      "call": "0x94febdf8d9813928ea15bc99d80632d59c190810",
+      "fn": "setWidgetFeeSigner(address)",
+      "args": ["0x0000000000000000000000000000000000000003"],
+      "from": "0x0000000000000000000000000000000000000009",
+      "reverts_with": "Ownable: caller is not the owner",
+      "says": "setWidgetFeeSigner reverts for an arbitrary caller: the zero owner cannot be used to set the signer"
+    },
+    {
+      "id": "upgrade-reverts",
+      "call": "0x94febdf8d9813928ea15bc99d80632d59c190810",
+      "fn": "upgradeTo(address)",
+      "args": ["0x0000000000000000000000000000000000000003"],
+      "from": "0x0000000000000000000000000000000000000009",
+      "reverts_with": "Function must be called through delegatecall",
+      "says": "upgradeTo reverts at this address: onlyProxy rejects address(this) == __self"
+    },
+    {
+      "id": "verify-internal",
+      "source": "0x94febdf8d9813928ea15bc99d80632d59c190810",
+      "file": "contracts/NativeRouter.sol",
+      "lines": [376, 384],
+      "has": "function verifyWidgetFeeSignature( ExactInputParams memory params, bytes memory signature ) internal view returns (bool) { bytes32 digest = _hashTypedDataV4(getExactInputMessageHash(params)); address recoveredSigner = ECDSAUpgradeable.recover(digest, signature); return widgetFeeSigner == recoveredSigner; }",
+      "says": "the widget fee signature check is internal and compares ECDSAUpgradeable.recover with this contract's own widgetFeeSigner storage"
+    },
+    {
+      "id": "rfq-private",
+      "source": "0x94febdf8d9813928ea15bc99d80632d59c190810",
+      "file": "contracts/NativeRouter.sol",
+      "line": 492,
+      "has": "function verifyRfqWidgetFeeSignature(NativeRfqPool.RFQTQuote memory quote) private view returns (bool) {",
+      "says": "the RFQ signature check is private"
+    },
+    {
+      "id": "multicall-self",
+      "source": "0x94febdf8d9813928ea15bc99d80632d59c190810",
+      "file": "contracts/libraries/Multicall.sol",
+      "line": 15,
+      "has": "(bool success, bytes memory result) = address(this).delegatecall(data[i]);",
+      "says": "the only delegatecall in NativeRouter's code targets address(this)"
+    },
+    {
+      "id": "ecdsa-zero-src",
+      "source": "0x94febdf8d9813928ea15bc99d80632d59c190810",
+      "file": "@openzeppelin/contracts-upgradeable/utils/cryptography/ECDSAUpgradeable.sol",
+      "lines": [139, 142],
+      "has": "address signer = ecrecover(hash, v, r, s); if (signer == address(0)) { return (address(0), RecoverError.InvalidSignature); }",
+      "says": "a zero recovered signer is an InvalidSignature error, which ECDSA.recover turns into a revert"
+    },
+    {
+      "id": "reinit-src",
+      "source": "0x94febdf8d9813928ea15bc99d80632d59c190810",
+      "file": "@openzeppelin/contracts-upgradeable/proxy/utils/Initializable.sol",
+      "line": 120,
+      "has": "require(!_initializing && _initialized < version, \"Initializable: contract is already initialized\");",
+      "says": "reinitializer needs _initialized < version, impossible once _initialized is 255"
+    },
+    {
+      "id": "onlyproxy-src",
+      "source": "0x94febdf8d9813928ea15bc99d80632d59c190810",
+      "file": "@openzeppelin/contracts-upgradeable/proxy/utils/UUPSUpgradeable.sol",
+      "line": 39,
+      "has": "require(address(this) != __self, \"Function must be called through delegatecall\");",
+      "says": "onlyProxy rejects a direct call to the implementation because address(this) == __self"
+    },
+    {
+      "id": "init-var-src",
+      "source": "0x94febdf8d9813928ea15bc99d80632d59c190810",
+      "file": "@openzeppelin/contracts-upgradeable/proxy/utils/Initializable.sol",
+      "line": 63,
+      "has": "uint8 private _initialized;",
+      "says": "Initializable keeps its version in a uint8 state variable"
+    },
+    {
+      "id": "periph-vars",
+      "source": "0x94febdf8d9813928ea15bc99d80632d59c190810",
+      "file": "contracts/libraries/PeripheryState.sol",
+      "lines": [8, 10],
+      "has": "address public override factory; address public override WETH9; address payable public weth9Unwrapper;",
+      "says": "PeripheryState declares three address storage variables first"
+    },
+    {
+      "id": "periph-gap",
+      "source": "0x94febdf8d9813928ea15bc99d80632d59c190810",
+      "file": "contracts/libraries/PeripheryState.sol",
+      "line": 26,
+      "has": "uint256[47] private __gap;",
+      "says": "PeripheryState's gap brings it to 50 slots"
+    },
+    {
+      "id": "disable-src",
+      "source": "0x94febdf8d9813928ea15bc99d80632d59c190810",
+      "file": "contracts/NativeRouter.sol",
+      "line": 64,
+      "has": "_disableInitializers();",
+      "says": "the constructor disables the initializers at deployment"
+    },
+    {
+      "id": "init-src",
+      "source": "0x94febdf8d9813928ea15bc99d80632d59c190810",
+      "file": "contracts/NativeRouter.sol",
+      "line": 52,
+      "has": "function initialize(address factory, address weth9, address _widgetFeeSigner) public initializer {",
+      "says": "initialize is guarded by the initializer modifier"
+    },
+    {
+      "id": "authorize-src",
+      "source": "0x94febdf8d9813928ea15bc99d80632d59c190810",
+      "file": "contracts/NativeRouter.sol",
+      "line": 71,
+      "has": "function _authorizeUpgrade(address newImplementation) internal override onlyOwner {}",
+      "says": "the UUPS upgrade authorisation is onlyOwner"
+    },
+    {
+      "id": "sel-init",
+      "selector": "0x94febdf8d9813928ea15bc99d80632d59c190810",
+      "fn": "initialize(address,address,address)",
+      "says": "the implementation code carries initialize(address,address,address)"
+    },
+    {
+      "id": "sel-owner",
+      "selector": "0x94febdf8d9813928ea15bc99d80632d59c190810",
+      "fn": "owner()",
+      "says": "the implementation code carries owner()"
+    },
+    {
+      "id": "sel-signer",
+      "selector": "0x94febdf8d9813928ea15bc99d80632d59c190810",
+      "fn": "widgetFeeSigner()",
+      "says": "the implementation code carries widgetFeeSigner()"
+    },
+    {
+      "id": "sel-factory",
+      "selector": "0x94febdf8d9813928ea15bc99d80632d59c190810",
+      "fn": "factory()",
+      "says": "the implementation code carries factory()"
+    },
+    {
+      "id": "sel-upgrade",
+      "selector": "0x94febdf8d9813928ea15bc99d80632d59c190810",
+      "fn": "upgradeTo(address)",
+      "says": "the implementation code carries upgradeTo(address)"
+    },
+    {
+      "id": "sel-uuid",
+      "selector": "0x94febdf8d9813928ea15bc99d80632d59c190810",
+      "fn": "proxiableUUID()",
+      "says": "the implementation code carries proxiableUUID()"
+    }
+  ]
+}
