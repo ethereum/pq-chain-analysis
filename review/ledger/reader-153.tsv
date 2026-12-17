@@ -408,3 +408,8 @@ at	key	who	step	outcome	detail
 2026-12-17T20:10:41Z	signed-shortcut-lost|0x6d0b05ef27c5d5a0783e86f6056b531616284d14	reader-153	take		
 2026-12-17T20:19:58Z	signed-shortcut-lost|0x6cbac9b006b1ecce50b2e6d5acc1144e9ba3d30b	a-6cbac9b0	author	not-affected	not-affected
 2026-12-17T20:21:39Z	signed-shortcut-lost|0xfde62de99385b5be85e0b1587a561e52f93211d3	reader-153	add		EIP-1967 proxy running 0x6cbac9b0: Mantis Shrimp (MTS), 600,000,000 supply; the implementation row 0x6cbac9b0 is not used on its own.
+2026-12-17T20:27:52Z	signed-shortcut-lost|0x6d0b05ef27c5d5a0783e86f6056b531616284d14	a-6d0b05ef	author	not-affected	not-affected
+2026-12-17T20:32:53Z	signed-shortcut-lost|0x6cbac9b006b1ecce50b2e6d5acc1144e9ba3d30b	r-6cbac9b0	refuter	agree	
+2026-12-17T20:42:14Z	signed-shortcut-lost|0x6d0b05ef27c5d5a0783e86f6056b531616284d14	r-6d0b05ef	refuter	agree	
+2026-12-17T20:44:05Z	signed-shortcut-lost|0x6cbac9b006b1ecce50b2e6d5acc1144e9ba3d30b	r-6cbac9b0-2	refuter	agree	
+2026-12-17T20:44:30Z	signed-shortcut-lost|0x6cbac9b006b1ecce50b2e6d5acc1144e9ba3d30b	reader-153	reader	removed	0x6cbac9b0 is the implementation behind the ERC-1967 proxy 0xfde62de99385b5be85e0b1587a561e52f93211d3 (Mantis Shrimp MTS, 600,000,000 supply): it is not used on its own (own name empty, own supply 0, ETH 0, nonce 1); the proxy is added as its own row. The study's runs table also records copies_direct 1, not named in the tables, so the other direct copy cannot be added without a scan. Two refuters agree.

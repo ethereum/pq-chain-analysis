@@ -1,0 +1,218 @@
+{
+ "parts": [
+  {
+   "part": "disproof",
+   "holds": true,
+   "why": "Every read behind the disproof re-ran at block 26,438,999 through the gateway. This address holds 11,534 bytes of contract code (not a delegation), and its dispatcher carries the EIP-2612 permit selector 0xd505accf and the direct approve selector 0x095ea7b3. The ERC-1967 proxy 0xfde62de99385b5be85e0b1587a561e52f93211d3 names this address in its implementation slot, its 170-byte code contains the EIP-1967 implementation slot constant, and through the proxy name(), symbol() and totalSupply() answer 'Mantis Shrimp', 'MTS' and 600000000000000000000000000. Called directly on this address, name() returns the empty string, totalSupply() returns 0, the ETH balance is 0, the nonce is 1, and proxiableUUID() answers the implementation slot hash: this address is the implementation itself, not a proxy. The signed-shortcut loss therefore belongs to the proxy, which needs its own row; this address is an implementation not used on its own.",
+   "checks": [
+    "impl-code",
+    "proxy-impl-slot",
+    "proxy-code",
+    "proxy-name",
+    "proxy-symbol",
+    "proxy-supply",
+    "impl-name",
+    "impl-supply",
+    "impl-eth",
+    "impl-nonce",
+    "permit-sel",
+    "approve-sel",
+    "proxiable-uuid"
+   ]
+  }
+ ],
+ "attempts": {
+  "recoveries-seen": {
+   "result": "does-not-apply",
+   "note": "The dossier's scan and use blocks are empty (this row was added in review with no study leads), so it holds no scan.window, scan.recovered or replays; the study's published replays table has no entry for this address or its family, and the row records 0 transactions in the 90 days to the block. At the block this address's own totalSupply() is 0 and it holds 0 ETH, so there is no token state here for a recovery to act on.",
+   "checks": [
+    "impl-supply",
+    "impl-eth"
+   ]
+  },
+  "unnamed-call": {
+   "result": "tried-holds",
+   "note": "The dossier's scan is empty, so it has no scan.codes. I disassembled the 11,534-byte runtime code anyway: the two STATICCALLs are the UUPS proxiableUUID probe inside upgradeToAndCall (target is its argument) and the ecrecover precompile 0x01 in the ECDSA permit path, and the only live DELEGATECALL is the UUPS functionDelegateCall helper inside upgradeToAndCall; the other DELEGATECALL byte lies after an INVALID opcode in unreachable data. There is no unnamed recovery target, and the upgrade helper runs through the proxy, not at this address on its own.",
+   "checks": [
+    "impl-code",
+    "permit-sel",
+    "upgrade-sel",
+    "proxiable-uuid"
+   ]
+  },
+  "other-contract": {
+   "result": "does-not-apply",
+   "note": "No other contract checks a signature on this address's behalf: the dossier lists no dependents, and the signature check is this code's own permit path (an ecrecover STATICCALL inside the implementation), executed through the proxy with the proxy's storage. The proxy delegate-calls into this code; it does not check signatures for this address.",
+   "checks": [
+    "permit-sel"
+   ]
+  },
+  "proxies": {
+   "result": "tried-holds",
+   "note": "The ERC-1967 proxy 0xfde62de99385b5be85e0b1587a561e52f93211d3 does run this code with its own state: its implementation slot names this address, its 170-byte code contains the slot constant, and name(), symbol() and totalSupply() through it answer 'Mantis Shrimp', 'MTS' and 600000000000000000000000000, while this address's own name() is the empty string and its own totalSupply() is 0. That confirms the removal's premise rather than refuting it: the live token is the proxy, which needs its own row, and this address holds 0 ETH with nonce 1. The row's copies=3 leaves one other address, which the author left as a question for the reader; whichever it is, it does not make this address used on its own.",
+   "checks": [
+    "proxy-impl-slot",
+    "proxy-code",
+    "proxy-name",
+    "proxy-symbol",
+    "proxy-supply",
+    "impl-name",
+    "impl-supply",
+    "impl-eth",
+    "impl-nonce"
+   ]
+  },
+  "disproof-read": {
+   "result": "tried-holds",
+   "note": "Every deciding read re-ran at block 26,438,999 through the gateway, one request at a time: 11,534-byte contract code; the proxy's EIP-1967 implementation slot names this address; the proxy's code carries the slot constant; through the proxy name() is Mantis Shrimp, symbol() is MTS and totalSupply() is 600000000000000000000000000; called on this address directly, name() is the empty string and totalSupply() is 0; this address holds 0 ETH, its nonce is 1, the permit selector 0xd505accf and approve selector 0x095ea7b3 are in the code, and proxiableUUID() called on this address returns the implementation slot hash.",
+   "checks": [
+    "impl-code",
+    "proxy-impl-slot",
+    "proxy-code",
+    "proxy-name",
+    "proxy-symbol",
+    "proxy-supply",
+    "impl-name",
+    "impl-supply",
+    "impl-eth",
+    "impl-nonce",
+    "permit-sel",
+    "approve-sel",
+    "proxiable-uuid"
+   ]
+  },
+  "reopened": {
+   "result": "tried-holds",
+   "note": "The disproof does not rest on a closed path: it rests on this address being the implementation code with no token state of its own at the block. I still tried to turn this address into a live token on its own: mint(address,uint256) called directly from an arbitrary account reverts with OwnableUnauthorizedAccount, and upgradeToAndCall(address,bytes) called directly on this address reverts with UUPSUnauthorizedCallContext; the supply-creating mint entry and the upgrade entry are not usable by an arbitrary caller here, while the live token stays at the proxy.",
+   "checks": [
+    "mint-reverts",
+    "upgrade-reverts",
+    "proxiable-uuid"
+   ]
+  }
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {
+   "id": "impl-code",
+   "code": "0x6cbac9b006b1ecce50b2e6d5acc1144e9ba3d30b",
+   "is": "contract",
+   "bytes": 11534,
+   "says": "this address holds the 11,534-byte implementation code"
+  },
+  {
+   "id": "proxy-impl-slot",
+   "storage": "0xfde62de99385b5be85e0b1587a561e52f93211d3",
+   "slot": "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc",
+   "is": "0x0000000000000000000000006cbac9b006b1ecce50b2e6d5acc1144e9ba3d30b",
+   "says": "the proxy's EIP-1967 implementation slot names this address"
+  },
+  {
+   "id": "proxy-code",
+   "bytecode": "0xfde62de99385b5be85e0b1587a561e52f93211d3",
+   "has": "360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc",
+   "says": "the proxy's runtime code carries the EIP-1967 implementation slot constant"
+  },
+  {
+   "id": "proxy-name",
+   "call": "0xfde62de99385b5be85e0b1587a561e52f93211d3",
+   "fn": "name()(string)",
+   "is": "Mantis Shrimp",
+   "says": "through the proxy name() is Mantis Shrimp"
+  },
+  {
+   "id": "proxy-symbol",
+   "call": "0xfde62de99385b5be85e0b1587a561e52f93211d3",
+   "fn": "symbol()(string)",
+   "is": "MTS",
+   "says": "through the proxy symbol() is MTS"
+  },
+  {
+   "id": "proxy-supply",
+   "call": "0xfde62de99385b5be85e0b1587a561e52f93211d3",
+   "fn": "totalSupply()(uint256)",
+   "is": 600000000000000000000000000,
+   "says": "through the proxy totalSupply() returns 600000000000000000000000000"
+  },
+  {
+   "id": "impl-name",
+   "call": "0x6cbac9b006b1ecce50b2e6d5acc1144e9ba3d30b",
+   "fn": "name()(string)",
+   "is": "",
+   "says": "called on this address directly, name() returns the empty string"
+  },
+  {
+   "id": "impl-supply",
+   "call": "0x6cbac9b006b1ecce50b2e6d5acc1144e9ba3d30b",
+   "fn": "totalSupply()(uint256)",
+   "is": 0,
+   "says": "called on this address directly, totalSupply() returns 0"
+  },
+  {
+   "id": "impl-eth",
+   "call": "0xcA11bde05977b3631167028862bE2a173976CA11",
+   "fn": "getEthBalance(address)(uint256)",
+   "args": [
+    "0x6cbac9b006b1ecce50b2e6d5acc1144e9ba3d30b"
+   ],
+   "is": 0,
+   "says": "this address holds 0 ETH"
+  },
+  {
+   "id": "impl-nonce",
+   "nonce": "0x6cbac9b006b1ecce50b2e6d5acc1144e9ba3d30b",
+   "is": 1,
+   "says": "this address's transaction count is 1, its deployment: it has created no contract"
+  },
+  {
+   "id": "permit-sel",
+   "selector": "0x6cbac9b006b1ecce50b2e6d5acc1144e9ba3d30b",
+   "fn": "permit(address,address,uint256,uint256,uint8,bytes32,bytes32)",
+   "says": "the EIP-2612 permit selector 0xd505accf is in the dispatcher"
+  },
+  {
+   "id": "approve-sel",
+   "selector": "0x6cbac9b006b1ecce50b2e6d5acc1144e9ba3d30b",
+   "fn": "approve(address,uint256)",
+   "says": "the direct approve selector 0x095ea7b3 is in the dispatcher"
+  },
+  {
+   "id": "upgrade-sel",
+   "selector": "0x6cbac9b006b1ecce50b2e6d5acc1144e9ba3d30b",
+   "fn": "upgradeToAndCall(address,bytes)",
+   "says": "the UUPS upgradeToAndCall selector 0x4f1ef286 is in the dispatcher"
+  },
+  {
+   "id": "proxiable-uuid",
+   "call": "0x6cbac9b006b1ecce50b2e6d5acc1144e9ba3d30b",
+   "fn": "proxiableUUID()(bytes32)",
+   "is": "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc",
+   "says": "called directly on this address, proxiableUUID() returns the EIP-1967 implementation slot hash: this address runs the implementation code itself, not through a proxy"
+  },
+  {
+   "id": "mint-reverts",
+   "call": "0x6cbac9b006b1ecce50b2e6d5acc1144e9ba3d30b",
+   "fn": "mint(address,uint256)",
+   "args": [
+    "0x4444444444444444444444444444444444444444",
+    1
+   ],
+   "from": "0x4444444444444444444444444444444444444444",
+   "reverts_with": "0x118cdaa7",
+   "says": "called directly on this address by an arbitrary caller, mint reverts with OwnableUnauthorizedAccount"
+  },
+  {
+   "id": "upgrade-reverts",
+   "call": "0x6cbac9b006b1ecce50b2e6d5acc1144e9ba3d30b",
+   "fn": "upgradeToAndCall(address,bytes)",
+   "args": [
+    "0x4444444444444444444444444444444444444444",
+    "0x"
+   ],
+   "from": "0x4444444444444444444444444444444444444444",
+   "reverts_with": "0xe07c8dba",
+   "says": "called directly on this address, upgradeToAndCall reverts with UUPSUnauthorizedCallContext"
+  }
+ ]
+}

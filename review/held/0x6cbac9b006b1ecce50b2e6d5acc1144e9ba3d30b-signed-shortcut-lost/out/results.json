@@ -1,0 +1,68 @@
+[
+ {
+  "id": "code-impl",
+  "says": "this address holds the 11,534-byte implementation code",
+  "status": "ok",
+  "found": "contract, 11,534 bytes"
+ },
+ {
+  "id": "proxy-impl-slot",
+  "says": "the proxy 0xfde62de99385b5be85e0b1587a561e52f93211d3 names this address in its EIP-1967 implementation slot: it runs this code",
+  "status": "ok",
+  "found": "0x0000000000000000000000006cbac9b006b1ecce50b2e6d5acc1144e9ba3d30b"
+ },
+ {
+  "id": "proxy-code",
+  "says": "the proxy's code reads the EIP-1967 implementation slot and delegates to the address it names",
+  "status": "ok",
+  "found": "present in 170 bytes"
+ },
+ {
+  "id": "proxy-name",
+  "says": "the proxy answers the Mantis Shrimp token's name by running this code",
+  "status": "ok",
+  "found": "Mantis Shrimp"
+ },
+ {
+  "id": "proxy-symbol",
+  "says": "the proxy answers the token symbol MTS",
+  "status": "ok",
+  "found": "MTS"
+ },
+ {
+  "id": "proxy-supply",
+  "says": "the token's whole supply is in the proxy's storage, not at this address",
+  "status": "ok",
+  "found": "600000000000000000000000000"
+ },
+ {
+  "id": "impl-name",
+  "says": "this address's own token name is the empty string: the token's state is not at this address",
+  "status": "ok",
+  "found": ""
+ },
+ {
+  "id": "impl-supply",
+  "says": "this address's own total supply is 0: the token's supply is not at this address",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "impl-eth",
+  "says": "this address holds no ETH",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "impl-nonce",
+  "says": "this address's transaction count is 1, its deployment: it has created no contract",
+  "status": "ok",
+  "found": "1"
+ },
+ {
+  "id": "permit-sel",
+  "says": "the permit function this row's signed shortcut is about is in this code",
+  "status": "ok",
+  "found": "0xd505accf present"
+ }
+]

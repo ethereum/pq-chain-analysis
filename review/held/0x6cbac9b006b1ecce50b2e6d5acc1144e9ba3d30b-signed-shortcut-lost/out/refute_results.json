@@ -1,0 +1,98 @@
+[
+ {
+  "id": "impl-code",
+  "says": "this address holds the 11,534-byte implementation code",
+  "status": "ok",
+  "found": "contract, 11,534 bytes"
+ },
+ {
+  "id": "proxy-impl-slot",
+  "says": "the proxy's EIP-1967 implementation slot names this address",
+  "status": "ok",
+  "found": "0x0000000000000000000000006cbac9b006b1ecce50b2e6d5acc1144e9ba3d30b"
+ },
+ {
+  "id": "proxy-code",
+  "says": "the proxy's runtime code carries the EIP-1967 implementation slot constant",
+  "status": "ok",
+  "found": "present in 170 bytes"
+ },
+ {
+  "id": "proxy-name",
+  "says": "through the proxy name() is Mantis Shrimp",
+  "status": "ok",
+  "found": "Mantis Shrimp"
+ },
+ {
+  "id": "proxy-symbol",
+  "says": "through the proxy symbol() is MTS",
+  "status": "ok",
+  "found": "MTS"
+ },
+ {
+  "id": "proxy-supply",
+  "says": "through the proxy totalSupply() returns 600000000000000000000000000",
+  "status": "ok",
+  "found": "600000000000000000000000000"
+ },
+ {
+  "id": "impl-name",
+  "says": "called on this address directly, name() returns the empty string",
+  "status": "ok",
+  "found": ""
+ },
+ {
+  "id": "impl-supply",
+  "says": "called on this address directly, totalSupply() returns 0",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "impl-eth",
+  "says": "this address holds 0 ETH",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "impl-nonce",
+  "says": "this address's transaction count is 1, its deployment: it has created no contract",
+  "status": "ok",
+  "found": "1"
+ },
+ {
+  "id": "permit-sel",
+  "says": "the EIP-2612 permit selector 0xd505accf is in the dispatcher",
+  "status": "ok",
+  "found": "0xd505accf present"
+ },
+ {
+  "id": "approve-sel",
+  "says": "the direct approve selector 0x095ea7b3 is in the dispatcher",
+  "status": "ok",
+  "found": "0x095ea7b3 present"
+ },
+ {
+  "id": "upgrade-sel",
+  "says": "the UUPS upgradeToAndCall selector 0x4f1ef286 is in the dispatcher",
+  "status": "ok",
+  "found": "0x4f1ef286 present"
+ },
+ {
+  "id": "proxiable-uuid",
+  "says": "called directly on this address, proxiableUUID() returns the EIP-1967 implementation slot hash: this address runs the implementation code itself, not through a proxy",
+  "status": "ok",
+  "found": "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc"
+ },
+ {
+  "id": "mint-reverts",
+  "says": "called directly on this address by an arbitrary caller, mint reverts with OwnableUnauthorizedAccount",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted', 'data': '0x118cdaa70000000000000000000000004444444444444444444444444444444444444444'})"
+ },
+ {
+  "id": "upgrade-reverts",
+  "says": "called directly on this address, upgradeToAndCall reverts with UUPSUnauthorizedCallContext",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted', 'data': '0xe07c8dba'})"
+ }
+]
