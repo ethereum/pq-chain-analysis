@@ -135,7 +135,13 @@ sources:
   verdict: reported
   rating: LOW
   pattern: PQ-17
-reviews: []
+reviews:
+- who: "skylenet:T-01a279ee-a373-77c4-ba6b-41a00411e77f, Anthropic Claude"
+  date: 2026-12-17
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: internalAddToken (AccessToken.sol:98-102) requires ECDSA signer == owner(); onlyOwner approveTokens (183-192) does the same insert directly; storage link and owner delegation read at block"
+  claims: "3f0bc226c442adc9caccffd5adeed0c63e2263c2ba522ae1f88d85a89caf081e"
 related: []
 ---
 

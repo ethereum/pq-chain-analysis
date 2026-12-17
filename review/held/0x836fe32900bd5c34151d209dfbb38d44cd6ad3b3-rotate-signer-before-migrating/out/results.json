@@ -1,0 +1,74 @@
+[
+ {
+  "id": "recover",
+  "says": "the signer of a collection request is recovered with ECDSA",
+  "status": "ok",
+  "found": "contracts/SporesRegistry.sol lines 210-210: address _verifier = ECDSA.recover(_msgHash, _signature);"
+ },
+ {
+  "id": "cmp",
+  "says": "the recovered address must equal the stored verifier",
+  "status": "ok",
+  "found": "contracts/SporesRegistry.sol lines 348-348: require(_verifier == verifier, \"SporesRegistry: Invalid verifier\");"
+ },
+ {
+  "id": "ozzero",
+  "says": "a recovery that returns nothing reverts",
+  "status": "ok",
+  "found": "@openzeppelin/contracts/utils/cryptography/ECDSA.sol lines 80-80: require(signer != address(0), \"ECDSA: invalid signature\");"
+ },
+ {
+  "id": "authorizer",
+  "says": "checkAuthorization is open to the minter, the market and registered collections",
+  "status": "ok",
+  "found": "contracts/SporesRegistry.sol lines 73-79: modifier onlyAuthorizer() { require( _msgSender() == minter || _msgSender() == market || collections[_msgSender()], \"Spo"
+ },
+ {
+  "id": "setter",
+  "says": "updateVerifier, owner-only, replaces the verifier",
+  "status": "ok",
+  "found": "contracts/SporesRegistry.sol lines 109-113: function updateVerifier(address _newVerifier) external onlyOwner { require(_newVerifier != address(0), \"SporesRegistry: "
+ },
+ {
+  "id": "verifier",
+  "says": "the verifier is set at the block",
+  "status": "ok",
+  "found": "0x39a3ddefb47752a78a1d4eb45945ce628006c4c1"
+ },
+ {
+  "id": "verifier-eoa",
+  "says": "the verifier account has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "owner",
+  "says": "the registry's owner at the block",
+  "status": "ok",
+  "found": "0x04e58f623e6f3e98fe6dbc44bf7c2783bad0e8d5"
+ },
+ {
+  "id": "owner-eoa",
+  "says": "the owner is a live account that has sent 29 transactions",
+  "status": "ok",
+  "found": "29"
+ },
+ {
+  "id": "minter",
+  "says": "a minter contract is registered",
+  "status": "ok",
+  "found": "0x9c9a98a25e47ccf42d4c9abf85197ee6fe3479cd"
+ },
+ {
+  "id": "market",
+  "says": "a market contract is registered",
+  "status": "ok",
+  "found": "0x065f006c9494541a92cb957d2ce77095f486b080"
+ },
+ {
+  "id": "team",
+  "says": "the verified source names Spores Network as the team",
+  "status": "ok",
+  "found": "contracts/SporesRegistry.sol lines 44-44: // A map of Collections that was created by Spores Network"
+ }
+]
