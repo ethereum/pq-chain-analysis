@@ -44,6 +44,13 @@ checks:
   is: "0x0000000000000000000000000000000000000000000000000000000000000001"
   says: the rollup is in exodus mode at the block
   for: [what, evidence-1]
+- id: team-name
+  source: "0xabea9132b05a70803a4e85094fd0e1800777fbef"
+  file: contracts/Proxy.sol
+  line: 10
+  has: "/// @author Matter Labs"
+  says: the verified proxy source names Matter Labs as the author
+  for: [project]
 sources:
 - who: "skylenet:T-01a28215-a331-7030-8c02-ed68e8112280"
   date: 2026-12-17
