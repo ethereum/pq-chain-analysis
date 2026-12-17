@@ -2,7 +2,7 @@
 id: safe-c37cd5db-wallet-owner-keys
 format: 2
 title: "Safe moves its funds on owner keys a quantum computer could forge"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Forging two of its three ECDSA owner keys takes the funds; MEDIUM as owners can swap in post-quantum signers."
 category: quantum-exposure
@@ -13,7 +13,7 @@ block: 26649000
 contract:
   address: "0xc37cd5dbd57f8e6ffb1b128f4a0b3eb39fc52000"
   name: "Safe"
-  project:
+  project: safe
   label:
   code: verified
   code_url: https://etherscan.io/address/0xc37cd5dbd57f8e6ffb1b128f4a0b3eb39fc52000#code
@@ -24,7 +24,7 @@ contract:
   admin:
 value:
   usd: 1399737
-  whose:
+  whose: users
   basis: held
 activity:
   txs_90d:
@@ -95,12 +95,42 @@ checks:
   is: empty
   says: the owner is a key with no code
   for: [what, evidence-2]
+- id: team
+  source: "0x75cf11467937ce3f2f357ce24ffc3dbf8fd5c226"
+  file: "contracts/Safe4337Module.sol"
+  line: 22
+  has: "* @custom:security-contact bounty@safe.global"
+  says: the verified source names the Safe team's security contact at safe.global
+  for: [project]
+- id: whose
+  call: "0xc37cd5dbd57f8e6ffb1b128f4a0b3eb39fc52000"
+  fn: getThreshold()(uint256)
+  is: 2
+  says: the Safe moves what it holds only with its owners' threshold of approvals, so its funds are the owners'
+  for: [whose]
+- id: signed
+  tx: "0xa19cebfb5546a80c8ceb5971e1208f22bc370680d855d95079b8c66897ab776b"
+  to: "0x0000000071727De22E5E9d8BAf0edAc6f37da032"
+  ok: true
+  says: a user operation for this Safe succeeded at block 26,274,028
+  for: [what]
+- id: owner-nonce
+  nonce: "0xed36b4b7a7eb7d4c1d990dae901bc9483963dea2"
+  min: 1
+  says: owner 0xed36b4b7 has sent transactions, so its public key is on chain
+  for: [what]
 sources:
 - who: "casparschwa:T-01a26d95-1c32-75d0-b6c0-99ee58636d99, Claude (Anthropic)"
   date: 2026-12-17
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a27a5c-783c-71be-b028-1f5e0e953bfd, DeepSeek"
+  date: 2026-12-17
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Safe threshold 2 of 3 ECDSA owners; owners 0x51c79723 and 0xed36b4b7 signed on chain, and swapOwner accepts a contract signer via ERC-1271: MEDIUM."
+  claims: "a2998b6bac4cd7ef66594d33589738dfd1c483c0bc189dd5aba02dc2458149a3"
 related: []
 ---
 
@@ -128,6 +158,7 @@ Safe4337Module.validateUserOp hands the operation to the Safe's checkSignatures 
 - Sourcify/Blockscout/Routescan for 0xc37cd5dbd57f8e6ffb1b128f4a0b3eb39fc52000: verified, name SafeProxy
 - Sourcify/Blockscout/Routescan for 0x41675c099f32341bf84bfc5382af534df5c7461a: verified, name Safe
 - value at block 26,649,000: 0.05 ETH + 1 priced token = $1,399,737
+- The nonce-2 user operation in tx 0xa19cebfb (block 26,274,028) is signed by owners 0x51c79723 and 0xed36b4b7; owner 0xed36b4b7 has sent transactions (nonce 6), so two of its three owner keys have public keys on chain.
 
 ### History
 
