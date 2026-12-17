@@ -1,0 +1,146 @@
+[
+ {
+  "id": "referral-sig",
+  "says": "the referral signature check passes the stored signing authority to OpenZeppelin SignatureChecker",
+  "status": "ok",
+  "found": "src/nodekey/whitelist/HychainNodeKeyWhitelist.sol lines 60-66: if ( !SignatureChecker.isValidSignatureNow( _l._signingAuthority, MessageHashUtils.toEthSignedMessageHash(_signatureData"
+ },
+ {
+  "id": "whitelist-sig",
+  "says": "the whitelist signature check passes the stored signing authority to OpenZeppelin SignatureChecker",
+  "status": "ok",
+  "found": "src/nodekey/whitelist/HychainNodeKeyWhitelist.sol lines 83-89: if ( !SignatureChecker.isValidSignatureNow( _l._signingAuthority, MessageHashUtils.toEthSignedMessageHash(_signatureData"
+ },
+ {
+  "id": "signer-write",
+  "says": "the signing authority is written in the whitelist initializer",
+  "status": "ok",
+  "found": "src/nodekey/whitelist/HychainNodeKeyWhitelist.sol lines 38-38: _l._signingAuthority = _signingAuthority;"
+ },
+ {
+  "id": "init-calls",
+  "says": "initialize passes its _signingAuthority argument into the whitelist initializer",
+  "status": "ok",
+  "found": "src/nodekey/HychainNodeKey.sol lines 60-60: __HychainNodeKeyWhitelist_init(_owner, _signingAuthority, _startingPhaseEpoch, _timePerPhase);"
+ },
+ {
+  "id": "code-length",
+  "says": "ECDSA recovery runs only when the signer has no code",
+  "status": "ok",
+  "found": "@openzeppelin/contracts/utils/cryptography/SignatureChecker.sol lines 22-29: function isValidSignatureNow(address signer, bytes32 hash, bytes memory signature) internal view returns (bool) { if (si"
+ },
+ {
+  "id": "erc1271-branch",
+  "says": "a signer that has code is validated through ERC-1271",
+  "status": "ok",
+  "found": "@openzeppelin/contracts/utils/cryptography/SignatureChecker.sol lines 22-29: function isValidSignatureNow(address signer, bytes32 hash, bytes memory signature) internal view returns (bool) { if (si"
+ },
+ {
+  "id": "erc1271-call",
+  "says": "the helper staticcalls isValidSignature on the signer account",
+  "status": "ok",
+  "found": "@openzeppelin/contracts/utils/cryptography/SignatureChecker.sol lines 43-48: (bool success, bytes memory result) = signer.staticcall( abi.encodeCall(IERC1271.isValidSignature, (hash, signature)) );"
+ },
+ {
+  "id": "erc1271-code",
+  "says": "the deployed runtime code holds the ERC-1271 selector (compiled as PUSH4 0b135d3f PUSH1 0xe1 SHL)",
+  "status": "ok",
+  "found": "present in 16,524 bytes"
+ },
+ {
+  "id": "erc1271-shifted",
+  "says": "the literal compiled sequence 0x630b135d3f60e11b (0x1626ba7e << 224) is in the runtime code",
+  "status": "ok",
+  "found": "present in 16,524 bytes"
+ },
+ {
+  "id": "uninit-slot",
+  "says": "OpenZeppelin's Initializable slot is zero: initialize was never called",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "uninit-src",
+  "says": "that slot is OpenZeppelin Initializable's storage",
+  "status": "ok",
+  "found": "@openzeppelin/contracts-upgradeable/proxy/utils/Initializable.sol lines 77-77: bytes32 private constant INITIALIZABLE_STORAGE = 0xf0c57e16840df040f15088dc2f81fe391c3923bec73e23a9662efc9c229c6a00;"
+ },
+ {
+  "id": "erc721a-init-slot",
+  "says": "ERC721A's initializable slot is zero: its initializer is also open",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "erc721a-slot-src",
+  "says": "that slot is ERC721A__InitializableStorage's hashed slot",
+  "status": "ok",
+  "found": "@erc721a-upgradeable/contracts/ERC721A__InitializableStorage.sol lines 21-21: bytes32 internal constant STORAGE_SLOT = keccak256('ERC721A.contracts.storage.initializable.facet');"
+ },
+ {
+  "id": "signer-slot",
+  "says": "the stored signing authority is the zero address",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "storage-base",
+  "says": "the whitelist storage layout starts at that hashed slot",
+  "status": "ok",
+  "found": "src/nodekey/whitelist/HychainNodeKeyWhitelistStorage.sol lines 15-23: bytes32 private constant STORAGE_SLOT = keccak256(\"com.hychain.nodekey.whitelist.storage\"); struct Layout { mapping(byte"
+ },
+ {
+  "id": "layout",
+  "says": "the signing authority is the last field of the whitelist layout (base+6)",
+  "status": "ok",
+  "found": "src/nodekey/whitelist/HychainNodeKeyWhitelistStorage.sol lines 17-23: struct Layout { mapping(bytes32 signatureHash => bool isUsed) _usedSignatures; mapping(address whitelistUser => uint256 "
+ },
+ {
+  "id": "set-slots",
+  "says": "an EnumerableSet occupies two slots: its array and its mapping",
+  "status": "ok",
+  "found": "@openzeppelin/contracts/utils/structs/EnumerableSet.sol lines 51-57: struct Set { // Storage of set values bytes32[] _values; // Position is the index of the value in the `values` array plu"
+ },
+ {
+  "id": "owner",
+  "says": "owner() returns the zero address: never initialized",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000"
+ },
+ {
+  "id": "name",
+  "says": "the ERC721A name is empty: never initialized",
+  "status": "ok",
+  "found": ""
+ },
+ {
+  "id": "l2-setter",
+  "says": "setL2NodeKeyAddress writes the L2 ticket target, not the signer",
+  "status": "ok",
+  "found": "src/nodekey/HychainNodeKey.sol lines 211-219: function setL2NodeKeyAddress(address _l2NodeKeyAddress) external onlyOwner { if (_l2NodeKeyAddress == address(this)) { r"
+ },
+ {
+  "id": "l2-storage",
+  "says": "_l2NodeKeyAddress lives in the separate HychainNodeKeyStorage layout",
+  "status": "ok",
+  "found": "src/nodekey/HychainNodeKeyStorage.sol lines 15-23: struct Layout { address _topia; address _inbox; address _l2NodeKeyAddress; uint256 _maxSubmissionCost; uint256 _l2GasPri"
+ },
+ {
+  "id": "ecdsa-ecrecover",
+  "says": "the only recovery is the ordinary ecrecover builtin inside ECDSA.tryRecover",
+  "status": "ok",
+  "found": "@openzeppelin/contracts/utils/cryptography/ECDSA.sol lines 142-142: address signer = ecrecover(hash, v, r, s);"
+ },
+ {
+  "id": "code",
+  "says": "the address holds 16,524 bytes of contract code",
+  "status": "ok",
+  "found": "contract, 16,524 bytes"
+ },
+ {
+  "id": "init-open",
+  "says": "initialize succeeds from an arbitrary address at the block: the initializer is open",
+  "status": "ok",
+  "found": ""
+ }
+]
