@@ -1,0 +1,170 @@
+[
+ {
+  "id": "wallet-code",
+  "says": "this address is a 6,479-byte contract, not an EIP-7702 delegation",
+  "status": "ok",
+  "found": "contract, 6,479 bytes"
+ },
+ {
+  "id": "iaccount",
+  "says": "the contract is an ERC-4337 account implementing IAccount",
+  "status": "ok",
+  "found": "Wallet.sol lines 2626-2626: contract Wallet is IAccount, ReentrancyGuard {"
+ },
+ {
+  "id": "iaccount-import",
+  "says": "the verified source includes the ERC-4337 v0.6 IAccount interface",
+  "status": "ok",
+  "found": "Wallet.sol lines 765-765: // File @account-abstraction/contracts/interfaces/IAccount.sol@v0.6.0"
+ },
+ {
+  "id": "owner",
+  "says": "the stored owner at the block is 0x32897b1bf1d5e930e80a2adfaaa600c8d592e07c",
+  "status": "ok",
+  "found": "0x32897b1bf1d5e930e80a2adfaaa600c8d592e07c"
+ },
+ {
+  "id": "owner-code",
+  "says": "the owner's account has no code at the block",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "owner-nonce",
+  "says": "the owner is a live key that has sent 83 transactions",
+  "status": "ok",
+  "found": "83"
+ },
+ {
+  "id": "entrypoint",
+  "says": "the wallet stores the EntryPoint address 0x5ff137d4b0fdcd49dca30c7cf57e578a026d2789",
+  "status": "ok",
+  "found": "0x5ff137d4b0fdcd49dca30c7cf57e578a026d2789"
+ },
+ {
+  "id": "entrypoint-code",
+  "says": "the stored EntryPoint address holds contract code",
+  "status": "ok",
+  "found": "contract, 23,689 bytes"
+ },
+ {
+  "id": "gate",
+  "says": "validateUserOp accepts calls only from the stored EntryPoint",
+  "status": "ok",
+  "found": "Wallet.sol lines 2671-2671: require(msg.sender == entryPoint, \"Only EntryPoint can call\");"
+ },
+ {
+  "id": "recover",
+  "says": "validateUserOp recovers the user operation signature with OpenZeppelin ECDSA",
+  "status": "ok",
+  "found": "Wallet.sol lines 2672-2672: address recovered = ECDSA.recover(ECDSA.toEthSignedMessageHash(userOpHash), userOp.signature);"
+ },
+ {
+  "id": "compare",
+  "says": "the recovered address must equal the stored owner for validation to return 0",
+  "status": "ok",
+  "found": "Wallet.sol lines 2673-2673: return owner == recovered ? 0 : 1; // \uc18c\uc720\uc790 \uac80\uc99d \uc2e4\ud328 \uc2dc 1 \ubc18\ud658"
+ },
+ {
+  "id": "ecdsa-zero",
+  "says": "the ECDSA library reverts when ecrecover returns no address",
+  "status": "ok",
+  "found": "Wallet.sol lines 2323-2324: address signer = ecrecover(hash, v, r, s); require(signer != address(0), \"ECDSA: invalid signature\");"
+ },
+ {
+  "id": "ecrecover-line",
+  "says": "the library calls the ecrecover builtin directly, with no gas argument or capped call",
+  "status": "ok",
+  "found": "Wallet.sol lines 2323-2323: address signer = ecrecover(hash, v, r, s);"
+ },
+ {
+  "id": "exec-gate",
+  "says": "execute requires the caller to be the stored EntryPoint",
+  "status": "ok",
+  "found": "Wallet.sol lines 2716-2717: function execute(address to, uint256 value, bytes calldata data) external nonReentrant { require(msg.sender == entryPoin"
+ },
+ {
+  "id": "transfer-gate",
+  "says": "transferToken requires the caller to be the stored EntryPoint",
+  "status": "ok",
+  "found": "Wallet.sol lines 2689-2690: function transferToken(address recipient, uint256 amount) external nonReentrant { require(msg.sender == entryPoint, \"Not"
+ },
+ {
+  "id": "approve-gate",
+  "says": "approveToken requires the caller to be the stored EntryPoint",
+  "status": "ok",
+  "found": "Wallet.sol lines 2676-2677: function approveToken(address spender, uint256 amount) external nonReentrant { require(msg.sender == entryPoint, \"Not au"
+ },
+ {
+  "id": "lockup-gate",
+  "says": "transferToLockUp requires the caller to be the stored EntryPoint",
+  "status": "ok",
+  "found": "Wallet.sol lines 2700-2701: function transferToLockUp(address lockupContract) external nonReentrant { require(msg.sender == entryPoint, \"Not authori"
+ },
+ {
+  "id": "batch-gate",
+  "says": "executeBatch requires the caller to be the stored EntryPoint",
+  "status": "ok",
+  "found": "Wallet.sol lines 2726-2731: function executeBatch( address[] calldata targets, uint256[] calldata values, bytes[] calldata datas ) external nonReent"
+ },
+ {
+  "id": "change-owner",
+  "says": "changeOwner lets the current owner set a new owner",
+  "status": "ok",
+  "found": "Wallet.sol lines 2642-2645: function changeOwner(address newOwner) external { require(msg.sender == owner, \"Not authorized\"); require(newOwner != ad"
+ },
+ {
+  "id": "change-owner-ok",
+  "says": "a direct call from the owner to changeOwner succeeds",
+  "status": "ok",
+  "found": ""
+ },
+ {
+  "id": "change-owner-guard",
+  "says": "another account calling changeOwner reverts Not authorized",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted: Not authorized', 'data': '0x08c379a00000000000000000000000000000000000000000000000000000000000000020000000)"
+ },
+ {
+  "id": "update-ep",
+  "says": "updateEntryPoint lets the owner replace the stored EntryPoint",
+  "status": "ok",
+  "found": "Wallet.sol lines 2648-2649: function updateEntryPoint(address newEntryPoint) external { require(msg.sender == owner, \"Not authorized\");"
+ },
+ {
+  "id": "no-1271",
+  "says": "the runtime code has no ERC-1271 isValidSignature selector",
+  "status": "ok",
+  "found": "absent in 6,479 bytes"
+ },
+ {
+  "id": "no-1271-legacy",
+  "says": "the runtime code has no legacy isValidSignature selector",
+  "status": "ok",
+  "found": "absent in 6,479 bytes"
+ },
+ {
+  "id": "created",
+  "says": "a transaction to the EntryPoint in block 21,893,442 succeeded",
+  "status": "ok",
+  "found": "block 21,893,442, to 0x5ff137d4b0fdcd49dca30c7cf57e578a026d2789, succeeded"
+ },
+ {
+  "id": "executed",
+  "says": "the wallet emitted Executed in block 21,893,442",
+  "status": "ok",
+  "found": "1 logs in blocks 21,893,442 to 21,893,442, the last in block 21,893,442"
+ },
+ {
+  "id": "eth-balance",
+  "says": "the wallet holds no ETH at the block",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "eip",
+  "says": "EIP-8151 makes ecrecover return nothing for an account with real code",
+  "status": "skip",
+  "found": "a written record, not re-run"
+ }
+]
