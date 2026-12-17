@@ -1,0 +1,9 @@
+{
+ "verdict": "accept",
+ "class": "",
+ "reason": "permit recovers with ECDSA/ecrecover and requires it to equal the holder, no ERC-1271, beside direct approve; name/symbol Tether/USDT differs from Tether USD at 0xdac17f95.",
+ "notes": [],
+ "claims": "8458fad677fdd69bed1d3b9c3a26b22375fd3223c54e44bf6895c80a6cbb66bf",
+ "model": "another model, from --prepare",
+ "at": "2026-12-17T15:45:43Z"
+}

@@ -1,0 +1,140 @@
+[
+ {
+  "id": "permit-own",
+  "says": "a permit for a codeless account signed by its own key succeeds at the block, so the signed path is open",
+  "status": "ok",
+  "found": "0x"
+ },
+ {
+  "id": "permit-fn",
+  "says": "the runtime code has the EIP-2612 permit entry point",
+  "status": "ok",
+  "found": "0xd505accf present"
+ },
+ {
+  "id": "approve-fn",
+  "says": "the runtime code has a direct approve entry point",
+  "status": "ok",
+  "found": "0x095ea7b3 present"
+ },
+ {
+  "id": "no-1271",
+  "says": "the code holds no ERC-1271 isValidSignature selector",
+  "status": "ok",
+  "found": "absent in 5,013 bytes"
+ },
+ {
+  "id": "no-1271-legacy",
+  "says": "the code holds no legacy isValidSignature selector",
+  "status": "ok",
+  "found": "absent in 5,013 bytes"
+ },
+ {
+  "id": "permit-body",
+  "says": "permit builds the EIP-712 digest with the holder's nonce, recovers the signer, compares it with owner and calls _approve",
+  "status": "ok",
+  "found": "@openzeppelin/contracts/token/ERC20/extensions/ERC20Permit.sol lines 42-65: function permit( address owner, address spender, uint256 value, uint256 deadline, uint8 v, bytes32 r, bytes32 s ) public"
+ },
+ {
+  "id": "recover",
+  "says": "the recovery calls the ecrecover precompile with no gas cap",
+  "status": "ok",
+  "found": "@openzeppelin/contracts/utils/cryptography/ECDSA.sol lines 148-148: address signer = ecrecover(hash, v, r, s);"
+ },
+ {
+  "id": "ecrecover-zero",
+  "says": "an empty answer from the precompile becomes an invalid-signature error and permit reverts",
+  "status": "ok",
+  "found": "@openzeppelin/contracts/utils/cryptography/ECDSA.sol lines 149-151: if (signer == address(0)) { return (address(0), RecoverError.InvalidSignature, bytes32(0)); }"
+ },
+ {
+  "id": "match",
+  "says": "the recovered address must equal the holder named in the call",
+  "status": "ok",
+  "found": "@openzeppelin/contracts/token/ERC20/extensions/ERC20Permit.sol lines 60-60: if (signer != owner) {"
+ },
+ {
+  "id": "approve-body",
+  "says": "approve takes the caller as the allowance owner, with no signature",
+  "status": "ok",
+  "found": "@openzeppelin/contracts/token/ERC20/ERC20.sol lines 120-124: function approve(address spender, uint256 value) public virtual returns (bool) { address owner = _msgSender(); _approve("
+ },
+ {
+  "id": "name",
+  "says": "the token's name is Tether",
+  "status": "ok",
+  "found": "Tether"
+ },
+ {
+  "id": "symbol",
+  "says": "the token's symbol is USDT",
+  "status": "ok",
+  "found": "USDT"
+ },
+ {
+  "id": "tether-name",
+  "says": "Tether's own token is named Tether USD",
+  "status": "ok",
+  "found": "Tether USD"
+ },
+ {
+  "id": "tether-symbol",
+  "says": "Tether's own token carries the same symbol USDT",
+  "status": "ok",
+  "found": "USDT"
+ },
+ {
+  "id": "code",
+  "says": "the address runs its own 5,013-byte contract code",
+  "status": "ok",
+  "found": "contract, 5,013 bytes"
+ },
+ {
+  "id": "supply",
+  "says": "the token has a supply at the block",
+  "status": "ok",
+  "found": "1000000000000000000"
+ },
+ {
+  "id": "approve-own",
+  "says": "a direct approve from an account returns true without a signature",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "walletfriendly",
+  "says": "the verified source is WalletFriendlyERC20 built from ERC20, ERC20Permit and Ownable",
+  "status": "ok",
+  "found": "usdt.sol lines 8-8: contract WalletFriendlyERC20 is ERC20, ERC20Permit, Ownable {"
+ },
+ {
+  "id": "owner-fns",
+  "says": "the only onlyOwner metadata setter changes the token URI, not permit",
+  "status": "ok",
+  "found": "usdt.sol lines 42-61: // Allow updating metadata if needed function setTokenURI(string calldata newURI) external onlyOwner { _tokenURI = newUR"
+ },
+ {
+  "id": "owner-withdraw",
+  "says": "the other onlyOwner function withdraws the contract's ETH and does not touch permit",
+  "status": "ok",
+  "found": "usdt.sol lines 56-61: // Safety withdraw function function withdrawETH() external onlyOwner { uint256 bal = address(this).balance; require(bal"
+ },
+ {
+  "id": "eth-balance",
+  "says": "the address holds no ETH at the block",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "self-balance",
+  "says": "the address holds none of its own token",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "usdt-balance",
+  "says": "the address holds none of Tether's USDT",
+  "status": "ok",
+  "found": "0"
+ }
+]
