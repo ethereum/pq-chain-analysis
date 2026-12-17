@@ -1,0 +1,9 @@
+{
+ "verdict": "accept",
+ "class": "",
+ "reason": "executeMetaApprove recovers with ecrecover and requires signer == req.user, no ERC-1271, then calls token approve as itself; direct approve remains, not a proxy.",
+ "notes": [],
+ "claims": "cb82b8778ec7d04519b21c92a24d620874022d7a316b24bbf118b051ba1382e0",
+ "model": "another model, from --prepare",
+ "at": "2026-12-17T14:33:32Z"
+}

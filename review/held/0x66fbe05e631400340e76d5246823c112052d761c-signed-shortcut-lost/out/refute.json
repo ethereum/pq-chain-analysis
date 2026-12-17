@@ -1,0 +1,415 @@
+{
+ "cold_read": {
+  "what_is_wrong": "The MetaTransactionRelayer's signed approve request, executeMetaApprove, recovers the signer with ECDSA and requires the recovered address to equal the user named in the request; a signer whose account takes real code loses that signed path under EIP-8151.",
+  "how_bad": "INFORMATIONAL, a migration notice: it breaks only if the signer itself moves its account to real code, the token's direct approve remains without a signature, an EIP-7702 delegation keeps the signed path, and nothing is locked.",
+  "whose_money": "No money at this address: the card states $0 in ETH and priced tokens, and the contract calls approve on the token as itself, so no signer's funds are held or moved here.",
+  "what_can_the_team_do": "Tell signers that executeMetaApprove fails once their account takes real code, and that calling approve directly on the token still works; the card names no code change."
+ },
+ "parts": [
+  {
+   "part": "what-1",
+   "holds": true,
+   "why": "MetaTransactionRelayer.sol lines 27-39: executeMetaApprove checks the deadline and nonce, hashes the request, recovers the signer with ecrecover at line 76, requires signer == req.user at line 33, bumps the nonce and calls IERC20(req.token).approve(req.spender, req.amount) from this contract at line 39.",
+   "checks": [
+    "recover-source",
+    "signer-check",
+    "approve-call",
+    "execute-selector",
+    "valid-sig-passes"
+   ]
+  },
+  {
+   "part": "what-2",
+   "holds": true,
+   "why": "The only signature path is ecrecover (line 76) with no ERC-1271 selector and no code-size branch, so under EIP-8151 a signer whose account takes real code recovers nothing and line 33 fails; an EIP-7702 delegation still recovers per the study, and the token's approve takes only spender and amount (line 5) with no signature, so a direct approve on the token remains.",
+   "checks": [
+    "no-1271",
+    "no-1271-legacy",
+    "recover-source",
+    "signer-check",
+    "approve-interface",
+    "direct-approve"
+   ]
+  },
+  {
+   "part": "evidence-1",
+   "holds": true,
+   "why": "Line 76 calls ecrecover with the request hash, v, r and s; line 33 requires the recovered signer to equal req.user; the executeMetaApprove selector 0xbdaaeb3f is in the deployed code; an invalid signature reverts Invalid signature and a valid one succeeds at the block.",
+   "checks": [
+    "recover-source",
+    "signer-check",
+    "execute-selector",
+    "wrong-sig-reverts",
+    "valid-sig-passes"
+   ]
+  },
+  {
+   "part": "evidence-2",
+   "holds": true,
+   "why": "Line 39 calls IERC20(req.token).approve(req.spender, req.amount) from this contract, and the IERC20 interface at line 5 declares approve(address,uint256) with no signature; a direct WETH approve from an ordinary caller succeeds at the block.",
+   "checks": [
+    "approve-call",
+    "approve-interface",
+    "direct-approve"
+   ]
+  },
+  {
+   "part": "evidence-3",
+   "holds": true,
+   "why": "The EIP-1967 implementation slot is empty, the code has no upgradeTo selector, the verified 78-line source defines only executeMetaApprove, getTypedDataHash and the nonces getter as external or public entries, and the account nonce is 1 (deployment only).",
+   "checks": [
+    "no-proxy",
+    "no-upgrade",
+    "code",
+    "nonce"
+   ]
+  },
+  {
+   "part": "title",
+   "holds": true,
+   "why": "The title states what stops and for whom (signers whose accounts take real code) in 71 characters, with no amounts, addresses or pattern codes.",
+   "checks": [
+    "signer-check",
+    "recover-source"
+   ]
+  },
+  {
+   "part": "justification",
+   "holds": true,
+   "why": "It matches the pattern and the rating: a migration notice is INFORMATIONAL because only the signer's own move to real code loses the signed path, the token's direct approve remains and nothing is locked.",
+   "checks": [
+    "signer-check",
+    "approve-interface",
+    "direct-approve"
+   ]
+  },
+  {
+   "part": "severity",
+   "holds": true,
+   "why": "PQ-19 is a migration-notice pattern, always INFORMATIONAL under the study's severity table; the loss needs the signer's account to take real code and no funds are locked or lost.",
+   "checks": [
+    "recover-source",
+    "signer-check",
+    "eth-balance"
+   ]
+  },
+  {
+   "part": "pattern",
+   "holds": true,
+   "why": "executeMetaApprove recovers an ECDSA signer and requires it to equal the named user (line 33), the token's approve takes no signature (line 5), and neither ERC-1271 selector nor a stored key is involved; the relayed-call shape fits PQ-19.",
+   "checks": [
+    "signer-check",
+    "approve-interface",
+    "no-1271",
+    "no-1271-legacy",
+    "recover-source"
+   ]
+  },
+  {
+   "part": "action",
+   "holds": true,
+   "why": "The action starts with a verb, tells signers the signed function fails once their account takes real code, and points to the token's direct approve, which needs no signature.",
+   "checks": [
+    "recover-source",
+    "signer-check",
+    "approve-interface",
+    "direct-approve"
+   ]
+  },
+  {
+   "part": "whose",
+   "holds": true,
+   "why": "The address holds no ETH and no priced tokens at the block (value $0), so the card shows no whose; the signed path acts on the relayer's own allowance and holds no signer funds.",
+   "checks": [
+    "eth-balance",
+    "approve-call"
+   ]
+  },
+  {
+   "part": "facts",
+   "holds": true,
+   "why": "The header facts match the dossier's reads at block 26,438,999: verified MetaTransactionRelayer code of 3,341 bytes, not a proxy, not upgradeable, $0 held, 0 transactions in 90 days, no project or label stated.",
+   "checks": [
+    "code",
+    "no-proxy",
+    "nonce",
+    "eth-balance"
+   ]
+  }
+ ],
+ "attempts": {
+  "erc1271": {
+   "result": "tried-holds",
+   "note": "Read the whole 78-line verified source: recover (lines 62-76) takes a 65-byte signature, extracts r, s and v, normalises v and returns ecrecover(hash, v, r, s); executeMetaApprove is the only function that calls it. Neither ERC-1271 selector is in the deployed code and there is no code-size branch, so a signer with real code has no second signature path.",
+   "checks": [
+    "no-1271",
+    "no-1271-legacy",
+    "recover-source"
+   ]
+  },
+  "unused-implementation": {
+   "result": "does-not-apply",
+   "note": "The dossier's proxy_of is null and scan.implementation_of is empty; the EIP-1967 implementation slot is empty, copies is 1 and the verified source contains no DELEGATECALL, so this address is a standalone contract, not implementation code behind proxies or clones.",
+   "checks": [
+    "no-proxy",
+    "code"
+   ]
+  },
+  "key-state": {
+   "result": "does-not-apply",
+   "note": "The card's signer is req.user, the address named in each request, compared with the recovered address at line 33; the only state is the nonces mapping at line 9, so there is no stored signer whose key state could differ.",
+   "checks": [
+    "signer-check",
+    "nonce-check"
+   ]
+  },
+  "setter": {
+   "result": "does-not-apply",
+   "note": "The card names no key-replacement, upgrade or exit function; its action is advice to signers, and the verified source defines no upgrade entry point (no upgradeTo selector; the EIP-1967 implementation slot is empty).",
+   "checks": [
+    "no-upgrade",
+    "no-proxy"
+   ]
+  },
+  "path-closed": {
+   "result": "tried-holds",
+   "note": "Tried to show the signed path is closed for good: executeMetaApprove has no pause, flag, phase or cap; its only guards are the per-request deadline and the user's nonce (lines 27-28), and a valid ECDSA signature for a fresh request succeeds at the block (the call returns empty and does not revert). The path is live.",
+   "checks": [
+    "valid-sig-passes",
+    "deadline-check",
+    "nonce-check"
+   ]
+  },
+  "direct-path": {
+   "result": "tried-holds",
+   "note": "The card says a direct approve on the token remains. Tried the refutation: the IERC20 interface at line 5 declares approve(address,uint256) with no signature, and a direct WETH approve from an ordinary caller succeeds at the block. The card itself states the relayer calls approve as itself (what-1), so the direct approve it points to is the token's own unsigned approve, which the call confirms.",
+   "checks": [
+    "approve-interface",
+    "direct-approve",
+    "approve-call"
+   ]
+  },
+  "rechecked-later": {
+   "result": "does-not-apply",
+   "note": "The signature is checked and used in the same call: executeMetaApprove recovers the signer, requires signer == req.user, bumps the nonce and calls approve in one transaction (lines 31-39); no party holds the signature for a later on-chain check, so this is a notice, not PQ-15.",
+   "checks": [
+    "signer-check",
+    "approve-call"
+   ]
+  },
+  "taken-back": {
+   "result": "does-not-apply",
+   "note": "The card is a migration notice, not a rated PQ-15 finding; there is no other party holding the signature and no earlier act to take back. The signed call verifies the signature and executes its approve in the same transaction.",
+   "checks": [
+    "signer-check",
+    "approve-call"
+   ]
+  },
+  "wrong-code": {
+   "result": "does-not-apply",
+   "note": "The deployed 3,341-byte code carries the executeMetaApprove selector 0xbdaaeb3f, and the verified source of this address is MetaTransactionRelayer.sol (78 lines) whose cited lines match the card, so the card describes the code that runs here.",
+   "checks": [
+    "code",
+    "execute-selector",
+    "recover-source",
+    "approve-call"
+   ]
+  },
+  "value-whose": {
+   "result": "tried-holds",
+   "note": "The card states $0 held in ETH and priced tokens; Multicall3 getEthBalance returns 0 at the block and the dossier's facts record 0 ETH and 0 priced tokens, so the figure and its held basis are right and copies is 1.",
+   "checks": [
+    "eth-balance"
+   ]
+  },
+  "children": {
+   "result": "does-not-apply",
+   "note": "The signature check and the approve call are in this contract's own code (lines 31-39); the token called is named per request and this contract deploys no child contracts (nonce 1, deployment only).",
+   "checks": [
+    "nonce",
+    "approve-call",
+    "signer-check"
+   ]
+  },
+  "gas": {
+   "result": "does-not-apply",
+   "note": "This is a migration notice, not a fixed-gas finding; the ecrecover call forwards all remaining gas (GAS STATICCALL), so no literal gas amount is involved and nothing fails on activation day from a gas cap.",
+   "checks": [
+    "ecrecover-gas"
+   ]
+  },
+  "breaks-by-itself": {
+   "result": "tried-holds",
+   "note": "Tried to find something that fails under EIP-8151 with nobody migrating: the ecrecover call forwards all remaining gas (GAS STATICCALL, no fixed gas amount), the only extra cost is the precompile's higher price of up to 3,100 gas with no fixed cap in the code, and the dossier lists no replay; the card's claim that the loss waits for the signer's account to take real code holds.",
+   "checks": [
+    "ecrecover-gas",
+    "recover-source"
+   ]
+  }
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {
+   "id": "code",
+   "code": "0x66fbe05e631400340e76d5246823c112052d761c",
+   "is": "contract",
+   "bytes": 3341,
+   "says": "the address holds the 3,341-byte MetaTransactionRelayer code at the block"
+  },
+  {
+   "id": "execute-selector",
+   "selector": "0x66fbe05e631400340e76d5246823c112052d761c",
+   "fn": "executeMetaApprove((address,address,address,uint256,uint256,uint256),bytes)",
+   "says": "the deployed code dispatches executeMetaApprove"
+  },
+  {
+   "id": "recover-source",
+   "source": "0x66fbe05e631400340e76d5246823c112052d761c",
+   "file": "MetaTransactionRelayer.sol",
+   "line": 76,
+   "has": "return ecrecover(hash, v, r, s);",
+   "says": "recover calls the ecrecover precompile with the request hash, v, r and s"
+  },
+  {
+   "id": "signer-check",
+   "source": "0x66fbe05e631400340e76d5246823c112052d761c",
+   "file": "MetaTransactionRelayer.sol",
+   "line": 33,
+   "has": "require(signer == req.user, \"Invalid signature\");",
+   "says": "executeMetaApprove reverts unless the recovered address equals the user named in the request"
+  },
+  {
+   "id": "approve-call",
+   "source": "0x66fbe05e631400340e76d5246823c112052d761c",
+   "file": "MetaTransactionRelayer.sol",
+   "line": 39,
+   "has": "bool success = IERC20(req.token).approve(req.spender, req.amount);",
+   "says": "the contract calls approve on the named token for the requested spender and amount"
+  },
+  {
+   "id": "approve-interface",
+   "source": "0x66fbe05e631400340e76d5246823c112052d761c",
+   "file": "MetaTransactionRelayer.sol",
+   "line": 5,
+   "has": "function approve(address spender, uint256 amount) external returns (bool);",
+   "says": "the token interface's approve takes only a spender and an amount, with no signature"
+  },
+  {
+   "id": "deadline-check",
+   "source": "0x66fbe05e631400340e76d5246823c112052d761c",
+   "file": "MetaTransactionRelayer.sol",
+   "line": 27,
+   "has": "require(block.timestamp <= req.deadline, \"MetaTx expired\");",
+   "says": "the request deadline is checked against the block timestamp"
+  },
+  {
+   "id": "nonce-check",
+   "source": "0x66fbe05e631400340e76d5246823c112052d761c",
+   "file": "MetaTransactionRelayer.sol",
+   "line": 28,
+   "has": "require(req.nonce == nonces[req.user], \"Invalid nonce\");",
+   "says": "the request nonce must equal the user's stored nonce"
+  },
+  {
+   "id": "no-1271",
+   "selector": "0x66fbe05e631400340e76d5246823c112052d761c",
+   "fn": "isValidSignature(bytes32,bytes)",
+   "absent": true,
+   "says": "the code holds no ERC-1271 isValidSignature(bytes32,bytes) selector"
+  },
+  {
+   "id": "no-1271-legacy",
+   "selector": "0x66fbe05e631400340e76d5246823c112052d761c",
+   "fn": "isValidSignature(bytes,bytes)",
+   "absent": true,
+   "says": "the code holds no legacy ERC-1271 isValidSignature(bytes,bytes) selector"
+  },
+  {
+   "id": "ecrecover-gas",
+   "bytecode": "0x66fbe05e631400340e76d5246823c112052d761c",
+   "has": "6040515f81526020016040526040516105b19493929190610c94565b6020604051602081039080840390855afa",
+   "says": "the ecrecover call forwards all remaining gas (GAS STATICCALL), not a fixed amount"
+  },
+  {
+   "id": "no-proxy",
+   "storage": "0x66fbe05e631400340e76d5246823c112052d761c",
+   "slot": "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc",
+   "is": 0,
+   "says": "the EIP-1967 implementation slot is empty, so the address is not a proxy"
+  },
+  {
+   "id": "no-upgrade",
+   "selector": "0x66fbe05e631400340e76d5246823c112052d761c",
+   "fn": "upgradeTo(address)",
+   "absent": true,
+   "says": "the code has no upgradeTo(address) selector"
+  },
+  {
+   "id": "nonce",
+   "nonce": "0x66fbe05e631400340e76d5246823c112052d761c",
+   "is": 1,
+   "says": "the account has sent one transaction, its deployment"
+  },
+  {
+   "id": "direct-approve",
+   "call": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+   "fn": "approve(address,uint256)(bool)",
+   "args": [
+    "0x2222222222222222222222222222222222222222",
+    "1"
+   ],
+   "from": "0x3333333333333333333333333333333333333333",
+   "is": true,
+   "says": "WETH's approve succeeds from an ordinary caller with no signature at the block"
+  },
+  {
+   "id": "eth-balance",
+   "call": "0xca11bde05977b3631167028862be2a173976ca11",
+   "fn": "getEthBalance(address)(uint256)",
+   "args": [
+    "0x66fbe05e631400340e76d5246823c112052d761c"
+   ],
+   "is": "0",
+   "says": "the address holds no ETH at the block"
+  },
+  {
+   "id": "valid-sig-passes",
+   "call": "0x66fbe05e631400340e76d5246823c112052d761c",
+   "fn": "executeMetaApprove((address,address,address,uint256,uint256,uint256),bytes)()",
+   "args": [
+    [
+     "0x7e5f4552091a69125d5dfcb7b8c2659029395bdf",
+     "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+     "0x2222222222222222222222222222222222222222",
+     "0",
+     "0",
+     "4294967295"
+    ],
+    "0x04ed3be138a871938826f0ca4a7eec49d8d3e62e7e3fbd3235821187bcac4f8e775b8e99201c0ed2edf5ceb76a6bbcf8b2fac59583b7dbc0523318badf4124531b"
+   ],
+   "from": "0x3333333333333333333333333333333333333333",
+   "is": "0x",
+   "says": "a valid ECDSA signature passes the signature check at the block"
+  },
+  {
+   "id": "wrong-sig-reverts",
+   "call": "0x66fbe05e631400340e76d5246823c112052d761c",
+   "fn": "executeMetaApprove((address,address,address,uint256,uint256,uint256),bytes)()",
+   "args": [
+    [
+     "0x1111111111111111111111111111111111111111",
+     "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+     "0x2222222222222222222222222222222222222222",
+     "0",
+     "0",
+     "4294967295"
+    ],
+    "0x000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001b"
+   ],
+   "from": "0x3333333333333333333333333333333333333333",
+   "reverts_with": "Invalid signature",
+   "says": "a request with an invalid ECDSA signature reverts Invalid signature at the block"
+  }
+ ]
+}
