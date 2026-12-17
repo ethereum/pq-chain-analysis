@@ -278,7 +278,7 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim holds: deposit requires checkPriceSignature recovering with ECDSA to serverAddress; adminSetEnv (ADMIN_ROLE plus superAdminAddress signature) replaces serverAddress; both serverAddress and superAdminAddress have no code and superAdminAddress holds ADMIN_ROLE; checks all re-ran green at block 26,438,999. PQ-17 INFORMATIONAL migration notice."
   claims: "89d27d8844971ebbb8be8c3176a613e9adb7944ef5e2f999666caab0871b038e"
-related: []
+related: [tantinbridge-88bbadef-entry-by-own-signature-only]
 ---
 
 ## What happens
