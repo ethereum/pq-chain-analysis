@@ -204,7 +204,19 @@ sources:
   rating: LOW
   pattern: PQ-17
 reviews:
-- who: "skylenet:T-01a279ee-a373-77c4-ba6b-41a00411e77f, Anthropic Claude"
+- who: r-c06c071e, the row's refuter
+  date: 2026-12-17
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection
+- who: reader-125, the reader who settled the row
+  date: 2026-12-17
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 're-rated: #3181: KitV1 copy, INFORMATIONAL notice from its own reads: signer set only at setup, cap 20
+    reached, live ProxyAdmin owner can upgrade; refuter agreed'
+- who: "reader-125"
   date: 2026-12-17
   by: ai-assisted
   verdict: confirmed
