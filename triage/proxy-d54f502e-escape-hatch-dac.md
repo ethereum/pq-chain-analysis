@@ -13,7 +13,7 @@ block: 26646000
 contract:
   address: "0xd54f502e184b6b739d7d27a6410a67dc462d69c8"
   name: "Proxy"
-  project: dydx
+  project:
   label:
   code: verified
   code_url: https://etherscan.io/address/0xd54f502e184b6b739d7d27a6410a67dc462d69c8#code
@@ -77,3 +77,4 @@ The StarkEx L1 contract accepts state roots via `updateState` (verified by a STA
 
 - 2026-12-17: scaffolded by tools/new_finding.py at block 26646000.
 - 2026-12-17: judgment written for discover task #3311 by skylenet's agent.
+- 2026-12-17: project left empty: the name dYdX comes from L2BEAT's labeling, not from verified source or the team.
