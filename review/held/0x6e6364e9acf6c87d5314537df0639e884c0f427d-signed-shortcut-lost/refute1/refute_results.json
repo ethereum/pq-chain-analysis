@@ -1,0 +1,170 @@
+[
+ {
+  "id": "code-here",
+  "says": "the address holds 16,358 bytes of Tomi token contract code",
+  "status": "ok",
+  "found": "contract, 16,358 bytes"
+ },
+ {
+  "id": "not-proxy",
+  "says": "the EIP-1967 implementation slot at this address reads 0: it is not a proxy",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "no-upgrade-sel",
+  "says": "the runtime code has no upgradeToAndCall selector",
+  "status": "ok",
+  "found": "0x4f1ef286 absent"
+ },
+ {
+  "id": "supply-here",
+  "says": "this address's own total supply is 0",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "name-here",
+  "says": "this address's own token name is the empty string",
+  "status": "ok",
+  "found": ""
+ },
+ {
+  "id": "symbol-here",
+  "says": "this address's own token symbol is the empty string",
+  "status": "ok",
+  "found": ""
+ },
+ {
+  "id": "eth-here",
+  "says": "this address holds 0 ETH at the pinned block",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "nonce-here",
+  "says": "the account nonce is 1: its deployment, it has created no contract",
+  "status": "ok",
+  "found": "1"
+ },
+ {
+  "id": "slot0",
+  "says": "slot 0 reads 0xff, the value _disableInitializers writes into _initialized in the constructor",
+  "status": "ok",
+  "found": "0x00000000000000000000000000000000000000000000000000000000000000ff"
+ },
+ {
+  "id": "init-reverts",
+  "says": "initialize reverts with Initializable: contract is already initialized at this address",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted: Initializable: contract is already initialized', 'data': '0x08c379a000000000000000000000000000000000000000)"
+ },
+ {
+  "id": "disable-src",
+  "says": "the constructor calls _disableInitializers",
+  "status": "ok",
+  "found": "contracts/Tomi.sol lines 93-93: _disableInitializers();"
+ },
+ {
+  "id": "lock-src",
+  "says": "_disableInitializers writes type(uint8).max into _initialized",
+  "status": "ok",
+  "found": "@openzeppelin/contracts-upgradeable/proxy/utils/Initializable.sol lines 148-148: _initialized = type(uint8).max;"
+ },
+ {
+  "id": "proxy-code",
+  "says": "the proxy holds 2,112 bytes of proxy code",
+  "status": "ok",
+  "found": "contract, 2,112 bytes"
+ },
+ {
+  "id": "proxy-erc1967",
+  "says": "the proxy's code holds the EIP-1967 implementation-slot constant",
+  "status": "ok",
+  "found": "present in 2,112 bytes"
+ },
+ {
+  "id": "proxy-impl",
+  "says": "at the pinned block the proxy's implementation slot reads 0x8af388839433f5360490ee5b877b154ba28a102d",
+  "status": "ok",
+  "found": "0x0000000000000000000000008af388839433f5360490ee5b877b154ba28a102d"
+ },
+ {
+  "id": "proxy-impl-then",
+  "says": "at block 24,280,000 the proxy's implementation slot read this address",
+  "status": "ok",
+  "found": "0x0000000000000000000000006e6364e9acf6c87d5314537df0639e884c0f427d"
+ },
+ {
+  "id": "proxy-impl-after",
+  "says": "at block 24,289,774 the proxy's implementation slot read the later implementation",
+  "status": "ok",
+  "found": "0x0000000000000000000000008af388839433f5360490ee5b877b154ba28a102d"
+ },
+ {
+  "id": "proxy-name",
+  "says": "the token at the proxy answers name tomi Token",
+  "status": "ok",
+  "found": "tomi Token"
+ },
+ {
+  "id": "proxy-symbol",
+  "says": "the token at the proxy answers symbol TOMI",
+  "status": "ok",
+  "found": "TOMI"
+ },
+ {
+  "id": "proxy-supply",
+  "says": "the token at the proxy answers total supply 6304745306862730861836918320917936950634918",
+  "status": "ok",
+  "found": "6304745306862730861836918320917936950634918"
+ },
+ {
+  "id": "upgraded-to-here",
+  "says": "the proxy's Upgraded event in block 24,275,491 names this address",
+  "status": "ok",
+  "found": "1 logs in blocks 24,275,000 to 24,276,000, the last in block 24,275,491"
+ },
+ {
+  "id": "upgraded-away",
+  "says": "the proxy's next Upgraded event in block 24,289,774 names 0x8af388839433f5360490ee5b877b154ba28a102d",
+  "status": "ok",
+  "found": "1 logs in blocks 24,289,000 to 24,290,000, the last in block 24,289,774"
+ },
+ {
+  "id": "permit-src",
+  "says": "permit recovers the signer with ECDSA in this code",
+  "status": "ok",
+  "found": "@openzeppelin/contracts-upgradeable/token/ERC20/extensions/ERC20PermitUpgradeable.sol lines 71-71: address signer = ECDSAUpgradeable.recover(hash, v, r, s);"
+ },
+ {
+  "id": "permit-match",
+  "says": "permit compares the recovered address with the holder named in the call",
+  "status": "ok",
+  "found": "@openzeppelin/contracts-upgradeable/token/ERC20/extensions/ERC20PermitUpgradeable.sol lines 72-72: require(signer == owner, \"ERC20Permit: invalid signature\");"
+ },
+ {
+  "id": "bysig-src",
+  "says": "delegateBySig recovers the signer with ECDSA in this code",
+  "status": "ok",
+  "found": "@openzeppelin/contracts-upgradeable/token/ERC20/extensions/ERC20VotesUpgradeable.sol lines 182-182: address signer = ECDSAUpgradeable.recover("
+ },
+ {
+  "id": "ecrecover-src",
+  "says": "the recovery site is the ecrecover precompile call in ECDSAUpgradeable",
+  "status": "ok",
+  "found": "@openzeppelin/contracts-upgradeable/utils/cryptography/ECDSAUpgradeable.sol lines 139-139: address signer = ecrecover(hash, v, r, s);"
+ },
+ {
+  "id": "approve-src",
+  "says": "approve is the direct call beside permit",
+  "status": "ok",
+  "found": "@openzeppelin/contracts-upgradeable/token/ERC20/ERC20Upgradeable.sol lines 141-141: function approve(address spender, uint256 amount) public virtual override returns (bool) {"
+ },
+ {
+  "id": "delegate-src",
+  "says": "delegate is the direct call beside delegateBySig",
+  "status": "ok",
+  "found": "@openzeppelin/contracts-upgradeable/token/ERC20/extensions/ERC20VotesUpgradeable.sol lines 166-166: function delegate(address delegatee) public virtual override {"
+ }
+]

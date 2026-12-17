@@ -1,0 +1,152 @@
+[
+ {
+  "id": "code-here",
+  "says": "this address holds the 16,358-byte verified Tomi implementation code",
+  "status": "ok",
+  "found": "contract, 16,358 bytes"
+ },
+ {
+  "id": "not-proxy",
+  "says": "this address is not a proxy: its EIP-1967 implementation slot names no contract",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "not-beacon",
+  "says": "this address is not a beacon proxy: its EIP-1967 beacon slot names no contract",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "not-1822",
+  "says": "this address is not an EIP-1822 proxy: that slot names no contract",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "supply-here",
+  "says": "no token exists at this address: its own total supply is 0",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "eth-here",
+  "says": "this address holds no ETH",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "nonce-here",
+  "says": "its account nonce is 1: it has created no contract",
+  "status": "ok",
+  "found": "1"
+ },
+ {
+  "id": "init-slot",
+  "says": "the OpenZeppelin Initializable version slot reads 255, the locked value set by _disableInitializers()",
+  "status": "ok",
+  "found": "0x00000000000000000000000000000000000000000000000000000000000000ff"
+ },
+ {
+  "id": "init-reverts",
+  "says": "initialize() reverts: the initializers are disabled at this address",
+  "status": "ok",
+  "found": "reverted (eth_call: {'data': '0x08c379a00000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000002e49)"
+ },
+ {
+  "id": "lock-ctor",
+  "says": "the constructor calls _disableInitializers(), locking the initializers at this address",
+  "status": "ok",
+  "found": "contracts/Tomi.sol lines 93-93: _disableInitializers();"
+ },
+ {
+  "id": "permit-recover",
+  "says": "permit in this code recovers the signer with ECDSA",
+  "status": "ok",
+  "found": "@openzeppelin/contracts-upgradeable/token/ERC20/extensions/ERC20PermitUpgradeable.sol lines 71-71: address signer = ECDSAUpgradeable.recover(hash, v, r, s);"
+ },
+ {
+  "id": "bysig-recover",
+  "says": "delegateBySig in this code recovers the signer with ECDSA",
+  "status": "ok",
+  "found": "@openzeppelin/contracts-upgradeable/token/ERC20/extensions/ERC20VotesUpgradeable.sol lines 182-182: address signer = ECDSAUpgradeable.recover("
+ },
+ {
+  "id": "recover-precompile",
+  "says": "ECDSAUpgradeable.recover calls the ecrecover precompile directly, inside this code",
+  "status": "ok",
+  "found": "@openzeppelin/contracts-upgradeable/utils/cryptography/ECDSAUpgradeable.sol lines 139-139: address signer = ecrecover(hash, v, r, s);"
+ },
+ {
+  "id": "permit-selector",
+  "says": "the runtime code dispatches permit",
+  "status": "ok",
+  "found": "0xd505accf present"
+ },
+ {
+  "id": "bysig-selector",
+  "says": "the runtime code dispatches delegateBySig",
+  "status": "ok",
+  "found": "0xc3cda520 present"
+ },
+ {
+  "id": "no-1271",
+  "says": "the code holds no ERC-1271 isValidSignature selector",
+  "status": "ok",
+  "found": "absent in 16,358 bytes"
+ },
+ {
+  "id": "no-1271-legacy",
+  "says": "the code holds no legacy isValidSignature selector",
+  "status": "ok",
+  "found": "absent in 16,358 bytes"
+ },
+ {
+  "id": "proxy-erc1967",
+  "says": "the TOMI proxy's code holds the EIP-1967 implementation-slot constant",
+  "status": "ok",
+  "found": "present in 2,112 bytes"
+ },
+ {
+  "id": "proxy-impl",
+  "says": "at the block the TOMI proxy's implementation slot reads 0x8af388839433f5360490ee5b877b154ba28a102d, not this address",
+  "status": "ok",
+  "found": "0x0000000000000000000000008af388839433f5360490ee5b877b154ba28a102d"
+ },
+ {
+  "id": "impl-mid-interval",
+  "says": "during the interval the TOMI proxy's implementation slot read this address",
+  "status": "ok",
+  "found": "0x0000000000000000000000006e6364e9acf6c87d5314537df0639e884c0f427d"
+ },
+ {
+  "id": "proxy-name",
+  "says": "the live token at the proxy is named tomi Token",
+  "status": "ok",
+  "found": "tomi Token"
+ },
+ {
+  "id": "proxy-symbol",
+  "says": "the live token's symbol at the proxy is TOMI",
+  "status": "ok",
+  "found": "TOMI"
+ },
+ {
+  "id": "proxy-supply",
+  "says": "the live token's whole supply sits in the proxy's storage, not at this address",
+  "status": "ok",
+  "found": "6304745306862730861836918320917936950634918"
+ },
+ {
+  "id": "upgraded-to-here",
+  "says": "the proxy's Upgraded event in block 24,275,491 names this address as its implementation",
+  "status": "ok",
+  "found": "1 logs in blocks 24,275,000 to 24,276,000, the last in block 24,275,491"
+ },
+ {
+  "id": "upgraded-away",
+  "says": "the proxy's next Upgraded event, in block 24,289,774, names 0x8af388839433f5360490ee5b877b154ba28a102d as its implementation",
+  "status": "ok",
+  "found": "1 logs in blocks 24,289,000 to 24,290,000, the last in block 24,289,774"
+ }
+]

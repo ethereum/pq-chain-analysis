@@ -1,0 +1,373 @@
+{
+ "cold_read": {
+  "what_is_wrong": "LGArtLabMarket, a Seaport fork, fills signed orders by checking an ECDSA signature and then asking the offerer through ERC-1271. An offerer whose account takes real code without ERC-1271 loses the signed-order path under EIP-8151, while calling validate from the offerer account still makes orders fillable.",
+  "how_bad": "INFORMATIONAL migration notice: only a signed shortcut is lost when an offerer moves its account to real code unprepared; nothing is locked, the order can still be validated directly, and no gas failure happens on activation day.",
+  "whose_money": "The contract holds no ETH or priced tokens ($0) and had no transactions in 90 days; the affected thing is the offerer's own ability to use signed orders, not pooled funds.",
+  "what_can_the_team_do": "Tell offerers to give their new account code ERC-1271 isValidSignature, or to call validate from the account to register orders before moving the account to real code."
+ },
+ "parts": [
+  {
+   "part": "what-1",
+   "holds": true,
+   "why": "The verified source is LGArtLabMarket inheriting Seaport's Consideration, name() returns LGArtLabMarket, fulfillBasicOrder is present, and _assertValidSignature tries ecrecover for 64/65-byte signatures before falling back to an ERC-1271 isValidSignature call on the offerer.",
+   "checks": ["name", "fork", "inherit", "fulfill-sel", "ecdsa", "fallback", "erc1271-sel", "erc1271-sig"]
+  },
+  {
+   "part": "what-2",
+   "holds": true,
+   "why": "Under EIP-8151 an empty ecrecover result leaves recoveredSigner zero, so success is false; the ERC-1271 fallback then reverts for a code-bearing signer that does not return the magic value. Calling validate as the offerer returns early from _verifySignature and sets isValidated true, and fills skip signature verification for validated orders.",
+   "checks": ["zeroed", "ecdsa", "fallback", "erc1271-revert", "erc1271-fail", "skip", "skip-return", "validate-src", "validate-call", "validate-mark", "fill-skip-basic"]
+  },
+  {
+   "part": "what-3",
+   "holds": true,
+   "why": "The contract compares the recovered signer with the offerer and only falls back to ERC-1271 when ECDSA fails; under the study's stated EIP-8151 change an EIP-7702 delegation indicator still lets ecrecover return the address, so the ECDSA path keeps working for a delegated account.",
+   "checks": ["ecdsa", "fallback"]
+  },
+  {
+   "part": "what-4",
+   "holds": true,
+   "why": "The verified source contains no owner or pause function, owner() reverts, the pause() selector is absent from the runtime code, and there is no upgradeTo selector.",
+   "checks": ["owner", "pause", "no-upgrade"]
+  },
+  {
+   "part": "evidence-1",
+   "holds": true,
+   "why": "SignatureVerification.sol limits ECDSA recovery to 64- or 65-byte signatures, compares the recovered address with the offerer, and on failure calls the offerer with the ERC-1271 isValidSignature selector and the full signature.",
+   "checks": ["ecdsa", "ecr-gas", "fallback", "erc1271-sel", "erc1271-sig"]
+  },
+  {
+   "part": "evidence-2",
+   "holds": true,
+   "why": "validate calls _verifySignature, which returns early when the offerer is the caller, then sets orderStatus.isValidated true; basic and general fills check the signature only when isValidated is false.",
+   "checks": ["skip", "skip-return", "validate-src", "validate-call", "validate-mark", "fill-skip-basic"]
+  },
+  {
+   "part": "title",
+   "holds": true,
+   "why": "The title names the contract and the people affected and states the requirement correctly: an offerer with real code needs ERC-1271 for signed orders to keep verifying, as the ECDSA-then-ERC-1271 path shows.",
+   "checks": ["name", "ecdsa", "fallback", "erc1271-revert", "validate-src", "skip-return"]
+  },
+  {
+   "part": "justification",
+   "holds": true,
+   "why": "The loss is conditional on the offerer moving its account to real code without ERC-1271, and the direct validate call still works because _verifySignature returns early for the offerer as caller and marks the order validated.",
+   "checks": ["ecdsa", "fallback", "erc1271-revert", "validate-src", "skip-return"]
+  },
+  {
+   "part": "severity",
+   "holds": true,
+   "why": "PQ-19 is a migration-notice pattern, which AGENTS.md fixes at INFORMATIONAL; nothing is locked and no activation-day failure appears in the code or the dossier.",
+   "checks": ["ecdsa", "validate-src"]
+  },
+  {
+   "part": "pattern",
+   "holds": true,
+   "why": "The code accepts a signed order through ecrecover compared with the offerer, the same act stays open through a direct validate call by the offerer, and the loss happens only when the offerer's account takes real code, which is PQ-19 in the choosing-between-patterns order.",
+   "checks": ["ecdsa", "validate-src", "skip-return"]
+  },
+  {
+   "part": "action",
+   "holds": true,
+   "why": "The two actions match the code: ERC-1271 isValidSignature is the fallback path, and validate marks an order valid when the offerer itself calls it so later fills skip the signature check.",
+   "checks": ["erc1271-sel", "erc1271-sig", "erc1271-revert", "validate-src", "validate-call", "skip-return"]
+  },
+  {
+   "part": "whose",
+   "holds": true,
+   "why": "The contract holds no ETH or priced tokens at the block, so value is zero and whose is correctly left empty.",
+   "checks": ["eth-balance"]
+  },
+  {
+   "part": "facts",
+   "holds": true,
+   "why": "The header facts match the block reads: 24,095 bytes of contract code, name LGArtLabMarket, not a proxy (EIP-1967 slot holds no address), no upgradeTo, no owner() function, and zero ETH held.",
+   "checks": ["code", "name", "no-proxy", "no-upgrade", "owner", "eth-balance"]
+  }
+ ],
+ "attempts": {
+  "erc1271": {
+   "result": "tried-holds",
+   "note": "The card already conditions the loss on an account without ERC-1271, and the code confirms the fallback: when ECDSA fails the offerer is called with isValidSignature and the full signature; a code-bearing signer that does not return the magic value reverts with BadContractSignature, so the card survives this attempt.",
+   "checks": ["fallback", "erc1271-sel", "erc1271-sig", "erc1271-revert", "erc1271-fail"]
+  },
+  "unused-implementation": {
+   "result": "does-not-apply",
+   "note": "This is the marketplace address itself, not implementation code behind a proxy or clone: the EIP-1967 implementation slot holds no address, the code has no upgradeTo selector, name() returns LGArtLabMarket, and the dossier lists no proxies or copies.",
+   "checks": ["code", "name", "no-proxy", "no-upgrade"]
+  },
+  "key-state": {
+   "result": "does-not-apply",
+   "note": "The card names no stored or fixed key. Each order carries its own offerer, and _verifySignature compares the recovered address with that offerer field (SignatureVerification.sol line 177), so there is no key state that could be the wrong one.",
+   "checks": ["ecdsa", "validate-call"]
+  },
+  "setter": {
+   "result": "does-not-apply",
+   "note": "The card names no key-replacement, upgrade or exit setter; it states the contract has no owner or upgrade function, and the only function it names, validate, is checked under direct-path.",
+   "checks": ["owner", "no-upgrade", "validate-src"]
+  },
+  "path-closed": {
+   "result": "tried-holds",
+   "note": "The signed path is open: fulfillBasicOrder is present in the runtime code, basic fills call _verifySignature when the order is not validated, and the contract has no pause or upgrade function that could close the path.",
+   "checks": ["fulfill-sel", "fill-skip-basic", "pause", "no-upgrade"]
+  },
+  "direct-path": {
+   "result": "tried-holds",
+   "note": "The direct path the card describes exists and works: validate calls _verifySignature, which returns early when the offerer is the caller, then sets orderStatus.isValidated true; fills skip the check for validated orders, and validate([]) returns true at the block.",
+   "checks": ["validate-sel", "validate-src", "skip", "skip-return", "validate-call", "validate-mark", "fill-skip-basic", "live"]
+  },
+  "rechecked-later": {
+   "result": "does-not-apply",
+   "note": "No signature is checked later after another party acted on it: the offerer's order signature is verified in the same fill call that transfers the items, and a bad signature reverts that call atomically, which the pattern excludes. The offerer can also cancel its own order without migrating.",
+   "checks": ["fill-skip-basic", "cancel"]
+  },
+  "taken-back": {
+   "result": "does-not-apply",
+   "note": "This attempt applies only to a rated PQ-15 signature finding; the card is a PQ-19 migration notice, so there is no rated finding to turn back into a notice.",
+   "checks": []
+  },
+  "wrong-code": {
+   "result": "tried-holds",
+   "note": "The address runs the LGArtLabMarket code: name() returns LGArtLabMarket, the verified source is the LGArtLabMarket contract inheriting Seaport's Consideration, and the runtime code contains fulfillBasicOrder and validate; no proxy delegates it.",
+   "checks": ["code", "name", "fork", "inherit", "fulfill-sel", "validate-sel", "no-proxy"]
+  },
+  "value-whose": {
+   "result": "tried-holds",
+   "note": "The address holds 0 ETH at the block through Multicall3, and the dossier records 0 priced tokens and one copy, so the card's $0 is this address's own figure; whose is left empty because value is zero.",
+   "checks": ["eth-balance"]
+  },
+  "children": {
+   "result": "tried-holds",
+   "note": "The signature check and validate are internal functions in this contract's own verified source, inherited from Seaport's Consideration; the external calls are the conduit transfer and the ERC-1271 call to the offerer, not another contract doing the verification.",
+   "checks": ["ecdsa", "fallback", "validate-src", "validate-sel"]
+  },
+  "gas": {
+   "result": "does-not-apply",
+   "note": "The card is not a gas finding: it is a PQ-19 migration notice, not PQ-14 or PQ-18, and the ecrecover staticcall also forwards gas() rather than a fixed amount.",
+   "checks": ["ecr-gas"]
+  },
+  "breaks-by-itself": {
+   "result": "tried-holds",
+   "note": "Nothing here fails with nobody migrating: both the ecrecover staticcall and the ERC-1271 staticcall forward gas(), the verified source has no fixed gas amount on the recovery path, and the dossier holds no replay showing an activation-day failure. Only an offerer that migrates loses the signed path.",
+   "checks": ["ecr-gas", "erc1271-sig"]
+  }
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {
+   "id": "code",
+   "code": "0x6e7e7d1568eff10a3ebd3a26056633d8cb92cfd5",
+   "is": "contract",
+   "bytes": 24095,
+   "says": "the address holds 24,095 bytes of contract code"
+  },
+  {
+   "id": "name",
+   "call": "0x6e7e7d1568eff10a3ebd3a26056633d8cb92cfd5",
+   "fn": "name()(string)",
+   "is": "LGArtLabMarket",
+   "says": "the contract names itself LGArtLabMarket"
+  },
+  {
+   "id": "fork",
+   "source": "0x6e7e7d1568eff10a3ebd3a26056633d8cb92cfd5",
+   "file": "contracts/LGArtLabMarket.sol",
+   "line": 8,
+   "has": "@notice Forked from Seaport",
+   "says": "the verified source says the contract is forked from Seaport"
+  },
+  {
+   "id": "inherit",
+   "source": "0x6e7e7d1568eff10a3ebd3a26056633d8cb92cfd5",
+   "file": "contracts/LGArtLabMarket.sol",
+   "line": 10,
+   "has": "contract LGArtLabMarket is Consideration {",
+   "says": "the contract inherits Seaport's Consideration"
+  },
+  {
+   "id": "fulfill-sel",
+   "selector": "0x6e7e7d1568eff10a3ebd3a26056633d8cb92cfd5",
+   "fn": "fulfillBasicOrder((address,uint256,uint256,address,address,address,uint256,uint256,uint8,uint256,uint256,bytes32,uint256,bytes32,bytes32,uint256,(uint256,address)[],bytes))",
+   "says": "the contract exposes fulfillBasicOrder, which fills a signed order"
+  },
+  {
+   "id": "validate-sel",
+   "selector": "0x6e7e7d1568eff10a3ebd3a26056633d8cb92cfd5",
+   "fn": "validate(((address,address,(uint8,address,uint256,uint256,uint256)[],(uint8,address,uint256,uint256,uint256,address)[],uint8,uint256,uint256,bytes32,uint256,bytes32,uint256),bytes)[])",
+   "says": "the contract exposes validate"
+  },
+  {
+   "id": "ecdsa",
+   "source": "0x6e7e7d1568eff10a3ebd3a26056633d8cb92cfd5",
+   "file": "lib/seaport-core/src/lib/SignatureVerification.sol",
+   "line": 177,
+   "has": "success := and(eq(signer, recoveredSigner), gt(signer, 0))",
+   "says": "an ECDSA signature counts only if the recovered address equals the signer and is not zero"
+  },
+  {
+   "id": "zeroed",
+   "source": "0x6e7e7d1568eff10a3ebd3a26056633d8cb92cfd5",
+   "file": "lib/seaport-core/src/lib/SignatureVerification.sol",
+   "line": 74,
+   "has": "mstore(0, 0)",
+   "says": "scratch space starts zeroed, so an empty ecrecover result leaves the recovered signer zero"
+  },
+  {
+   "id": "ecr-gas",
+   "source": "0x6e7e7d1568eff10a3ebd3a26056633d8cb92cfd5",
+   "file": "lib/seaport-core/src/lib/SignatureVerification.sol",
+   "lines": [147, 154],
+   "has": "Ecrecover_precompile, // Call ecrecover precompile.",
+   "says": "the recovery staticcall forwards gas(), not a fixed amount"
+  },
+  {
+   "id": "fallback",
+   "source": "0x6e7e7d1568eff10a3ebd3a26056633d8cb92cfd5",
+   "file": "lib/seaport-core/src/lib/SignatureVerification.sol",
+   "line": 181,
+   "has": "if iszero(success) {",
+   "says": "when ECDSA does not match, the code falls through to ERC-1271"
+  },
+  {
+   "id": "erc1271-sel",
+   "source": "0x6e7e7d1568eff10a3ebd3a26056633d8cb92cfd5",
+   "file": "lib/seaport-core/src/lib/SignatureVerification.sol",
+   "line": 211,
+   "has": "mstore(selectorPtr, EIP1271_isValidSignature_selector)",
+   "says": "the fallback writes the ERC-1271 isValidSignature selector"
+  },
+  {
+   "id": "erc1271-sig",
+   "source": "0x6e7e7d1568eff10a3ebd3a26056633d8cb92cfd5",
+   "file": "lib/seaport-core/src/lib/SignatureVerification.sol",
+   "lines": [223, 233],
+   "has": "originalSignatureLength, EIP1271_isValidSignature_calldata_baseLength",
+   "says": "the signer is called with isValidSignature, the digest and the full signature, forwarding gas()"
+  },
+  {
+   "id": "erc1271-revert",
+   "source": "0x6e7e7d1568eff10a3ebd3a26056633d8cb92cfd5",
+   "file": "lib/seaport-core/src/lib/SignatureVerification.sol",
+   "lines": [239, 252],
+   "has": "if extcodesize(signer) {",
+   "says": "a signer with code that does not return the magic value is refused with BadContractSignature"
+  },
+  {
+   "id": "erc1271-fail",
+   "source": "0x6e7e7d1568eff10a3ebd3a26056633d8cb92cfd5",
+   "file": "lib/seaport-core/src/lib/SignatureVerification.sol",
+   "lines": [337, 348],
+   "has": "if (!success) {",
+   "says": "a failed ERC-1271 call reverts"
+  },
+  {
+   "id": "skip",
+   "source": "0x6e7e7d1568eff10a3ebd3a26056633d8cb92cfd5",
+   "file": "lib/seaport-core/src/lib/Verifiers.sol",
+   "lines": [90, 104],
+   "has": "offererIsCaller := eq(offerer, caller())",
+   "says": "the signature check compares the offerer with the caller"
+  },
+  {
+   "id": "skip-return",
+   "source": "0x6e7e7d1568eff10a3ebd3a26056633d8cb92cfd5",
+   "file": "lib/seaport-core/src/lib/Verifiers.sol",
+   "lines": [101, 104],
+   "has": "if (offererIsCaller) {",
+   "says": "when the offerer is the caller, signature verification returns early"
+  },
+  {
+   "id": "validate-src",
+   "source": "0x6e7e7d1568eff10a3ebd3a26056633d8cb92cfd5",
+   "file": "lib/seaport-core/src/lib/Consideration.sol",
+   "lines": [677, 685],
+   "has": "function validate(",
+   "says": "the contract exposes validate"
+  },
+  {
+   "id": "validate-call",
+   "source": "0x6e7e7d1568eff10a3ebd3a26056633d8cb92cfd5",
+   "file": "lib/seaport-core/src/lib/OrderValidator.sol",
+   "line": 857,
+   "has": "_verifySignature(offerer, orderHash, order.signature);",
+   "says": "validate verifies the offerer's signature unless the offerer is the caller"
+  },
+  {
+   "id": "validate-mark",
+   "source": "0x6e7e7d1568eff10a3ebd3a26056633d8cb92cfd5",
+   "file": "lib/seaport-core/src/lib/OrderValidator.sol",
+   "line": 860,
+   "has": "orderStatus.isValidated = true;",
+   "says": "validate marks the order validated"
+  },
+  {
+   "id": "fill-skip",
+   "source": "0x6e7e7d1568eff10a3ebd3a26056633d8cb92cfd5",
+   "file": "lib/seaport-core/src/lib/OrderValidator.sol",
+   "lines": [269, 276],
+   "has": "if (!orderStatus.isValidated) {",
+   "says": "fills check the signature only for an order not yet validated"
+  },
+  {
+   "id": "fill-skip-basic",
+   "source": "0x6e7e7d1568eff10a3ebd3a26056633d8cb92cfd5",
+   "file": "lib/seaport-core/src/lib/OrderValidator.sol",
+   "lines": [115, 117],
+   "has": "if (!orderStatus.isValidated) {",
+   "says": "basic fills check the signature only for an order not yet validated"
+  },
+  {
+   "id": "cancel",
+   "source": "0x6e7e7d1568eff10a3ebd3a26056633d8cb92cfd5",
+   "file": "lib/seaport-core/src/lib/OrderValidator.sol",
+   "lines": [736, 750],
+   "has": "eq(caller(), offerer), eq(caller(), zone)",
+   "says": "only the offerer or zone can cancel an order"
+  },
+  {
+   "id": "owner",
+   "call": "0x6e7e7d1568eff10a3ebd3a26056633d8cb92cfd5",
+   "fn": "owner()(address)",
+   "reverts": true,
+   "says": "the contract exposes no owner() function"
+  },
+  {
+   "id": "pause",
+   "selector": "0x6e7e7d1568eff10a3ebd3a26056633d8cb92cfd5",
+   "fn": "pause()",
+   "absent": true,
+   "says": "the contract exposes no pause() function"
+  },
+  {
+   "id": "no-proxy",
+   "storage": "0x6e7e7d1568eff10a3ebd3a26056633d8cb92cfd5",
+   "slot": "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc",
+   "is": 0,
+   "says": "the EIP-1967 implementation slot holds no address, so the address is not a proxy"
+  },
+  {
+   "id": "no-upgrade",
+   "selector": "0x6e7e7d1568eff10a3ebd3a26056633d8cb92cfd5",
+   "fn": "upgradeTo(address)",
+   "absent": true,
+   "says": "the code has no upgradeTo function"
+  },
+  {
+   "id": "live",
+   "call": "0x6e7e7d1568eff10a3ebd3a26056633d8cb92cfd5",
+   "fn": "validate(((address,address,(uint8,address,uint256,uint256,uint256)[],(uint8,address,uint256,uint256,uint256,address)[],uint8,uint256,uint256,bytes32,uint256,bytes32,uint256),bytes)[])(bool)",
+   "args": [[]],
+   "is": true,
+   "says": "a validate call with no orders succeeds at the block"
+  },
+  {
+   "id": "eth-balance",
+   "call": "0xcA11bde05977b3631167028862bE2a173976CA11",
+   "fn": "getEthBalance(address)(uint256)",
+   "args": ["0x6e7e7d1568eff10a3ebd3a26056633d8cb92cfd5"],
+   "is": 0,
+   "says": "the address holds 0 ETH at the block"
+  }
+ ]
+}

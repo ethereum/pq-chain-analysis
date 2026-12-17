@@ -1,0 +1,176 @@
+[
+ {
+  "id": "code",
+  "says": "the address holds 24,095 bytes of contract code",
+  "status": "ok",
+  "found": "contract, 24,095 bytes"
+ },
+ {
+  "id": "name",
+  "says": "the contract names itself LGArtLabMarket",
+  "status": "ok",
+  "found": "LGArtLabMarket"
+ },
+ {
+  "id": "fork",
+  "says": "the verified source says the contract is forked from Seaport",
+  "status": "ok",
+  "found": "contracts/LGArtLabMarket.sol lines 8-8: * @notice Forked from Seaport"
+ },
+ {
+  "id": "inherit",
+  "says": "the contract inherits Seaport's Consideration",
+  "status": "ok",
+  "found": "contracts/LGArtLabMarket.sol lines 10-10: contract LGArtLabMarket is Consideration {"
+ },
+ {
+  "id": "info",
+  "says": "information() reports version 1.6 and conduit controller 0x0000\u2026Ad63",
+  "status": "ok",
+  "found": "1.6, 0x5f5628a0f901973777a41789585f22ec0532147b69d1dba66b60f9c0a283cba6, 0x00000000f9490004c11cef243f5400493c00ad63"
+ },
+ {
+  "id": "controller",
+  "says": "the conduit controller reported by information() holds contract code",
+  "status": "ok",
+  "found": "contract, 8,820 bytes"
+ },
+ {
+  "id": "fulfill-sel",
+  "says": "the contract exposes fulfillBasicOrder, which fills a signed order",
+  "status": "ok",
+  "found": "0xfb0f3ee1 present"
+ },
+ {
+  "id": "validate-sel",
+  "says": "the contract exposes validate",
+  "status": "ok",
+  "found": "0x88147732 present"
+ },
+ {
+  "id": "ecdsa",
+  "says": "an ECDSA signature counts only if the recovered address is the offerer and not zero",
+  "status": "ok",
+  "found": "lib/seaport-core/src/lib/SignatureVerification.sol lines 177-177: success := and(eq(signer, recoveredSigner), gt(signer, 0))"
+ },
+ {
+  "id": "zeroed",
+  "says": "scratch space starts zeroed, so an empty ecrecover result leaves the recovered signer zero",
+  "status": "ok",
+  "found": "lib/seaport-core/src/lib/SignatureVerification.sol lines 74-74: mstore(0, 0)"
+ },
+ {
+  "id": "ecr-gas",
+  "says": "the recovery call gets all remaining gas, not a fixed amount",
+  "status": "ok",
+  "found": "lib/seaport-core/src/lib/SignatureVerification.sol lines 147-154: staticcall( gas(), Ecrecover_precompile, // Call ecrecover precompile. wordBeforeSignaturePtr, // Use data memory locati"
+ },
+ {
+  "id": "fallback",
+  "says": "when ECDSA does not match, the code tries ERC-1271",
+  "status": "ok",
+  "found": "lib/seaport-core/src/lib/SignatureVerification.sol lines 181-181: if iszero(success) {"
+ },
+ {
+  "id": "erc1271-sel",
+  "says": "the fallback calls the offerer with the ERC-1271 isValidSignature selector",
+  "status": "ok",
+  "found": "lib/seaport-core/src/lib/SignatureVerification.sol lines 211-211: mstore(selectorPtr, EIP1271_isValidSignature_selector)"
+ },
+ {
+  "id": "erc1271-sig",
+  "says": "the offerer is called with isValidSignature and the full signature",
+  "status": "ok",
+  "found": "lib/seaport-core/src/lib/SignatureVerification.sol lines 223-233: success := staticcall( gas(), signer, selectorPtr, add( originalSignatureLength, EIP1271_isValidSignature_calldata_baseL"
+ },
+ {
+  "id": "erc1271-revert",
+  "says": "a signer with code that does not return the ERC-1271 magic value is refused",
+  "status": "ok",
+  "found": "lib/seaport-core/src/lib/SignatureVerification.sol lines 239-252: if iszero(eq(mload(0), EIP1271_isValidSignature_selector)) { // Revert with bad 1271 signature if signer has code. if ex"
+ },
+ {
+  "id": "erc1271-fail",
+  "says": "a failed ERC-1271 call reverts with BadContractSignature",
+  "status": "ok",
+  "found": "lib/seaport-core/src/lib/SignatureVerification.sol lines 337-348: if (!success) { // Revert and pass reason along if one was returned. _revertWithReasonIfOneIsReturned(); // Otherwise, r"
+ },
+ {
+  "id": "skip",
+  "says": "the signature check returns early when the offerer itself is the caller",
+  "status": "ok",
+  "found": "lib/seaport-core/src/lib/Verifiers.sol lines 90-104: function _verifySignature( address offerer, bytes32 orderHash, bytes memory signature ) internal view { // Determine whe"
+ },
+ {
+  "id": "skip-return",
+  "says": "the early return skips signature verification for the offerer's own call",
+  "status": "ok",
+  "found": "lib/seaport-core/src/lib/Verifiers.sol lines 101-104: // Skip signature verification if the offerer is the caller. if (offererIsCaller) { return; }"
+ },
+ {
+  "id": "validate-src",
+  "says": "the contract exposes validate, which registers an order's signature as valid",
+  "status": "ok",
+  "found": "lib/seaport-core/src/lib/Consideration.sol lines 677-685: function validate( /** * @custom:name orders */ Order[] calldata ) external override returns (bool /* validated */) { re"
+ },
+ {
+  "id": "validate-call",
+  "says": "validate checks the offerer's signature, or its own call, then marks the order validated",
+  "status": "ok",
+  "found": "lib/seaport-core/src/lib/OrderValidator.sol lines 857-857: _verifySignature(offerer, orderHash, order.signature);"
+ },
+ {
+  "id": "validate-mark",
+  "says": "validate marks the order validated after the signature check",
+  "status": "ok",
+  "found": "lib/seaport-core/src/lib/OrderValidator.sol lines 860-860: orderStatus.isValidated = true;"
+ },
+ {
+  "id": "fill-skip",
+  "says": "fills check the signature only for an order not yet validated",
+  "status": "ok",
+  "found": "lib/seaport-core/src/lib/OrderValidator.sol lines 269-276: // If the order is not already validated, verify the supplied signature. if (!orderStatus.isValidated) { _verifySignatur"
+ },
+ {
+  "id": "fill-skip-basic",
+  "says": "basic fills check the signature only for an order not yet validated",
+  "status": "ok",
+  "found": "lib/seaport-core/src/lib/OrderValidator.sol lines 115-117: // If the order is not already validated, verify supplied signature. if (!orderStatus.isValidated) { _verifySignature("
+ },
+ {
+  "id": "cancel",
+  "says": "only the offerer or zone can cancel an order",
+  "status": "ok",
+  "found": "lib/seaport-core/src/lib/OrderValidator.sol lines 736-750: assembly { // If caller is neither the offerer nor zone, or a contract // order is present, flag anyInvalidCallerOrContr"
+ },
+ {
+  "id": "owner",
+  "says": "the contract has no owner() function",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted', 'data': '0x'})"
+ },
+ {
+  "id": "pause",
+  "says": "the contract has no pause() function",
+  "status": "ok",
+  "found": "0x8456cb59 absent"
+ },
+ {
+  "id": "no-proxy",
+  "says": "the EIP-1967 implementation slot is empty, so the address is not a proxy",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "no-upgrade",
+  "says": "the code has no upgradeTo function",
+  "status": "ok",
+  "found": "0x3659cfe6 absent"
+ },
+ {
+  "id": "live",
+  "says": "a validate call with no orders succeeds at the block",
+  "status": "ok",
+  "found": "True"
+ }
+]
