@@ -1,0 +1,17 @@
+at	key	who	step	outcome	detail
+2026-12-17T10:29:50Z	signed-shortcut-lost|0x819f7b1e52b9a70e0848148d44b3676819d81667	reader-154	take		
+2026-12-17T10:29:50Z	signed-shortcut-lost|0x81bdc3a9d788729d563291770ce0368b8e2044fe	reader-154	take		
+2026-12-17T10:40:07Z	signed-shortcut-lost|0x82c5e536fe1f115a8f90c0049cc41246459ad0b0	reader-154	take		
+2026-12-17T10:40:07Z	signed-shortcut-lost|0x84008e4ca753ad89a773ca19a171caccdb0ffae3	reader-154	take		
+2026-12-17T10:43:41Z	signed-shortcut-lost|0x81bdc3a9d788729d563291770ce0368b8e2044fe	a-81bdc3a9	author	finding	confirmed INFORMATIONAL PQ-19 as vyper-contract-81bdc3a9-signed-shortcut-lost
+2026-12-17T10:48:43Z	signed-shortcut-lost|0x819f7b1e52b9a70e0848148d44b3676819d81667	a-819f7b1e	author	finding	confirmed INFORMATIONAL PQ-19 as jpegstaking-819f7b1e-signed-shortcut-lost
+2026-12-17T10:57:53Z	signed-shortcut-lost|0x81bdc3a9d788729d563291770ce0368b8e2044fe	r-81bdc3a9	refuter	agree	
+2026-12-17T11:01:14Z	signed-shortcut-lost|0x81bdc3a9d788729d563291770ce0368b8e2044fe	reader-154	reader	re-rated	SongADayFann (SADF) NFT permit recovers the token owner with ecrecover (Vyper_contract.vy 416) and compares it with idToOwner[tokenId]; approve (328-348) sets the same approval directly without a signature. The card states an EIP-7702 delegation still recovers and the token is in use (token 0 owned, nonce 1); no ERC-1271 or fixed-gas recovery. Re-rated LOW to INFORMATIONAL (PQ-19): only the signed permit stops when a holder's account takes real code; approve remains. Refuter agreed; no corrections.
+2026-12-17T11:04:21Z	signed-shortcut-lost|0x82c5e536fe1f115a8f90c0049cc41246459ad0b0	a-82c5e536	author	not-affected	not-affected
+2026-12-17T11:05:15Z	signed-shortcut-lost|0x84684659910385544784a787c90e566626f471ae	reader-154	take		
+2026-12-17T11:05:15Z	signed-shortcut-lost|0x848829aa415afc330bcd42954d4d4aa342cc7c3e	reader-154	take		
+2026-12-17T11:09:02Z	signed-shortcut-lost|0x82c5e536fe1f115a8f90c0049cc41246459ad0b0	r-82c5e536	refuter	agree	
+2026-12-17T11:16:58Z	signed-shortcut-lost|0x82c5e536fe1f115a8f90c0049cc41246459ad0b0	r-82c5e536-2	refuter	agree	
+2026-12-17T11:17:37Z	signed-shortcut-lost|0x82c5e536fe1f115a8f90c0049cc41246459ad0b0	reader-154	reader	removed	The address is the AaveV2ERC4626Factory; its only external functions createERC4626 and computeERC4626Address take an asset address and never recover a signer, permit reverts on the factory, and the ecrecover lives in the vault creation code that the factory only hashes and CREATE2-deploys at other addresses. The factory is in use (nonce 3) but has no signed path. Both refuters agree.
+2026-12-17T11:18:27Z	signed-shortcut-lost|0x81bdc3a9d788729d563291770ce0368b8e2044fe	reader-154	file	re-rated	findings/vyper-contract-81bdc3a9-signed-shortcut-lost.md
+2026-12-17T11:18:27Z	signed-shortcut-lost|0x82c5e536fe1f115a8f90c0049cc41246459ad0b0	reader-154	file	removed	
