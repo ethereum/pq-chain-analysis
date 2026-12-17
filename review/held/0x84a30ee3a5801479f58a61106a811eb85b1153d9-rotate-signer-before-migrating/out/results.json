@@ -1,0 +1,152 @@
+[
+ {
+  "id": "fixed",
+  "says": "the signer is an immutable value",
+  "status": "ok",
+  "found": "contracts/misc/NFTFloorOracle.sol lines 54-54: address private immutable messageIdSigner;"
+ },
+ {
+  "id": "set",
+  "says": "the signer is set in the constructor",
+  "status": "ok",
+  "found": "contracts/misc/NFTFloorOracle.sol lines 86-86: messageIdSigner = _messageIdSigner;"
+ },
+ {
+  "id": "verify",
+  "says": "validateMessageIdSignature checks the signature against messageIdSigner",
+  "status": "ok",
+  "found": "contracts/misc/NFTFloorOracle.sol lines 109-117: return SignatureChecker.verify( getMessageIdHash(messageId), messageIdSigner, signature.v, signature.r, signature.s, DOM"
+ },
+ {
+  "id": "gate",
+  "says": "a CCIP price message is accepted only with a valid message signature",
+  "status": "ok",
+  "found": "contracts/misc/NFTFloorOracle.sol lines 137-140: require( validateMessageIdSignature(message.messageId, message.signature), \"invalid message id signature\" );"
+ },
+ {
+  "id": "vrs",
+  "says": "the message signature carries only v, r and s",
+  "status": "ok",
+  "found": "contracts/misc/NFTFloorOracle.sol lines 36-40: struct MessageIdSignature { uint8 v; bytes32 r; bytes32 s; }"
+ },
+ {
+  "id": "erc1271",
+  "says": "a signer with code is asked through ERC-1271 with r, s, v packed",
+  "status": "ok",
+  "found": "contracts/dependencies/looksrare/contracts/libraries/SignatureChecker.sol lines 62-66: if (Address.isContract(signer)) { // 0x1626ba7e is the interfaceId for signature contracts (see IERC1271) return IERC127"
+ },
+ {
+  "id": "stub",
+  "says": "a stub at 0x9d80 accepting only 0xc4 bytes of calldata makes it true: that is the signer, and ERC-1271 gets 65 bytes",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000001"
+ },
+ {
+  "id": "stub-longer",
+  "says": "the same stub wanting 0xc5 bytes of calldata is refused: the ERC-1271 call is not longer",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "signer-code",
+  "says": "the signer has no code at the block",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "lastid",
+  "says": "the last accepted message id",
+  "status": "ok",
+  "found": "822"
+ },
+ {
+  "id": "emergency",
+  "says": "setEmergencyPrice sets prices for an admin role holder without a signature",
+  "status": "ok",
+  "found": "contracts/misc/NFTFloorOracle.sol lines 157-160: function setEmergencyPrice( address[] calldata _asset, uint256[] calldata _twap ) external onlyRole(DEFAULT_ADMIN_ROLE) "
+ },
+ {
+  "id": "team",
+  "says": "the EIP-712 domain name is ParaSpace",
+  "status": "ok",
+  "found": "contracts/misc/NFTFloorOracle.sol lines 91-91: //keccak256(\"ParaSpace\"),"
+ },
+ {
+  "id": "admin-role",
+  "says": "the Safe 0x1929 holds DEFAULT_ADMIN_ROLE",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "old-admin",
+  "says": "the deployer 0xf2b1 no longer holds DEFAULT_ADMIN_ROLE",
+  "status": "ok",
+  "found": "False"
+ },
+ {
+  "id": "role-admin",
+  "says": "DEFAULT_ADMIN_ROLE is administered by itself",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "admin-code",
+  "says": "the admin role holder is a contract",
+  "status": "ok",
+  "found": "contract, 171 bytes"
+ },
+ {
+  "id": "admin-safe",
+  "says": "the admin is a Safe needing 3 owner signatures",
+  "status": "ok",
+  "found": "3"
+ },
+ {
+  "id": "admin-version",
+  "says": "the admin Safe runs version 1.3.0",
+  "status": "ok",
+  "found": "1.3.0"
+ },
+ {
+  "id": "admin-nonce",
+  "says": "the admin Safe account's nonce at the block",
+  "status": "ok",
+  "found": "1"
+ },
+ {
+  "id": "admin-used",
+  "says": "the admin Safe has executed transactions",
+  "status": "ok",
+  "found": "297"
+ },
+ {
+  "id": "msg-before",
+  "says": "the message id before the last delivery",
+  "status": "ok",
+  "found": "821"
+ },
+ {
+  "id": "msg-at",
+  "says": "message 822, the last accepted, arrived in block 23,311,002 (2025-09-07)",
+  "status": "ok",
+  "found": "822"
+ },
+ {
+  "id": "bayc-ts",
+  "says": "the BAYC price was last updated at 1757245299 (2025-09-07)",
+  "status": "ok",
+  "found": "12764833333397968366, 1757245299"
+ },
+ {
+  "id": "bayc-expired",
+  "says": "the BAYC price read reverts as expired",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted: NFTOracle: asset price expired', 'data': '0x08c379a0000000000000000000000000000000000000000000000000000000)"
+ },
+ {
+  "id": "mayc-expired",
+  "says": "the MAYC price read reverts as expired",
+  "status": "ok",
+  "found": "reverted (eth_call: {'message': 'execution reverted: NFTOracle: asset price expired', 'data': '0x08c379a000000000000000000000000000000000000000000000000000000000000000200)"
+ }
+]

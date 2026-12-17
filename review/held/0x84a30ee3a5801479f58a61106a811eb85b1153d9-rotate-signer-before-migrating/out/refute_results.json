@@ -1,0 +1,80 @@
+[
+ {
+  "id": "c-fixed",
+  "says": "the signer is immutable",
+  "status": "ok",
+  "found": "contracts/misc/NFTFloorOracle.sol lines 54-54: address private immutable messageIdSigner;"
+ },
+ {
+  "id": "c-set",
+  "says": "set in the constructor",
+  "status": "ok",
+  "found": "contracts/misc/NFTFloorOracle.sol lines 86-86: messageIdSigner = _messageIdSigner;"
+ },
+ {
+  "id": "c-1271",
+  "says": "ERC-1271 gets only r, s, v",
+  "status": "ok",
+  "found": "contracts/dependencies/looksrare/contracts/libraries/SignatureChecker.sol lines 64-64: return IERC1271(signer).isValidSignature(digest, abi.encodePacked(r, s, v)) == 0x1626ba7e;"
+ },
+ {
+  "id": "c-team",
+  "says": "domain name ParaSpace",
+  "status": "ok",
+  "found": "contracts/misc/NFTFloorOracle.sol lines 91-91: //keccak256(\"ParaSpace\"),"
+ },
+ {
+  "id": "c-emergency",
+  "says": "emergency prices are admin-only",
+  "status": "ok",
+  "found": "contracts/misc/NFTFloorOracle.sol lines 157-160: function setEmergencyPrice( address[] calldata _asset, uint256[] calldata _twap ) external onlyRole(DEFAULT_ADMIN_ROLE) "
+ },
+ {
+  "id": "c-ccip",
+  "says": "ccipReceive sets no gas amount",
+  "status": "ok",
+  "found": "node_modules/@chainlink/contracts-ccip/src/v0.8/ccip/applications/CCIPReceiver.sol lines 34-35: function ccipReceive(Client.Any2EVMMessage calldata message) external virtual override onlyRouter { _ccipReceive(message"
+ },
+ {
+  "id": "lastid",
+  "says": "last accepted message id at the block",
+  "status": "ok",
+  "found": "822"
+ },
+ {
+  "id": "msg-at",
+  "says": "message 822 was already accepted at block 23311002",
+  "status": "ok",
+  "found": "822"
+ },
+ {
+  "id": "bayc-ts",
+  "says": "BAYC price last updated 2025-09-07",
+  "status": "ok",
+  "found": "12764833333397968366, 1757245299"
+ },
+ {
+  "id": "bayc-expired",
+  "says": "price read reverts as expired",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted: NFTOracle: asset price expired', 'data': '0x08c379a0000000000000000000000000000000000000000000000000000000)"
+ },
+ {
+  "id": "router",
+  "says": "the oracle's router is a live CCIP Router",
+  "status": "ok",
+  "found": "Router 1.2.0"
+ },
+ {
+  "id": "offramp",
+  "says": "the OffRamp that delivered the last message",
+  "status": "ok",
+  "found": "EVM2EVMOffRamp 1.5.0"
+ },
+ {
+  "id": "signer-nonce",
+  "says": "the signer has never sent a transaction",
+  "status": "ok",
+  "found": "0"
+ }
+]

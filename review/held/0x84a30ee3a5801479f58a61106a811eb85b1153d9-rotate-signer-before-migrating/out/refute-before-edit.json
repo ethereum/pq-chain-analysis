@@ -1,0 +1,53 @@
+{
+ "cold_read": {
+  "what_is_wrong": "The oracle accepts CCIP price messages only with a signature from one immutable signer; if that signer's account takes real code, the oracle asks it via ERC-1271 with just 65 bytes (v, r, s), so a post-quantum account cannot sign for it.",
+  "how_bad": "INFORMATIONAL notice: nothing breaks unless the signer migrates its own account; then signed price updates stop.",
+  "whose_money": "The address holds nothing ($0); at stake is the price feed ParaSpace would read, not funds held here.",
+  "what_can_the_team_do": "Deploy a new oracle with a new signer before the signer migrates; the admin Safe can set emergency prices meanwhile. The card does not say the oracle has been dormant since 2025-09-07."
+ },
+ "parts": [
+  {"part": "what-1", "holds": false, "why": "The mechanism is right (NFTFloorOracle.sol 121-141: onlyRouter, source chain and sender checks, then validateMessageIdSignature against the immutable messageIdSigner), but the card presents the oracle as live. The last price message came through the CCIP OffRamp 1.5.0 in tx 0x1f5e7399... at block 23311002 (2025-09-07); every stored price read (BAYC, MAYC, Azuki, Doodles) was last updated 1757245299 = 2025-09-07 and getPrice reverts 'asset price expired' at the block. A dormant contract that can restart must be a notice that states the dormancy.", "checks": ["bayc-ts", "bayc-expired", "last-msg-tx", "last-msg-logs", "lastid"]},
+  {"part": "what-2", "holds": true, "why": "SignatureChecker.sol 62-64: Address.isContract(signer) -> isValidSignature(digest, abi.encodePacked(r, s, v)); the struct MessageIdSignature (lines 36-40) carries only v, r, s, so ERC-1271 can never receive more than 65 bytes; the author's stub checks confirm 0xc4 calldata.", "checks": ["c-1271"]},
+  {"part": "evidence-1", "holds": true, "why": "Line 54 immutable messageIdSigner, set only at line 86 in the constructor; used at lines 109-117 and required at 137-140.", "checks": ["c-fixed"]},
+  {"part": "evidence-2", "holds": true, "why": "SignatureChecker.sol line 64 passes abi.encodePacked(r, s, v), 65 bytes.", "checks": ["c-1271"]},
+  {"part": "title", "holds": true, "why": "The signer is immutable and a migrated signer is asked through ERC-1271 with 65 bytes only.", "checks": ["c-fixed"]},
+  {"part": "justification", "holds": true, "why": "No setter for messageIdSigner exists in NFTFloorOracle.sol; only a new deployment changes it.", "checks": ["c-fixed"]},
+  {"part": "severity", "holds": true, "why": "Breaks only if the key holder moves its account to code: INFORMATIONAL notice. The signer 0x9d80... has no code and nonce 0 (presumed live).", "checks": ["signer-nonce"]},
+  {"part": "pattern", "holds": true, "why": "PQ-17, a fixed signing key that the contract refuses once its account has real code (65-byte ERC-1271 limit, per the #1030 ruling it stays affected).", "checks": ["c-1271"]},
+  {"part": "action", "holds": true, "why": "No setter for the signer, so a new deployment is the only fix; setEmergencyPrice (lines 157-160) lets DEFAULT_ADMIN_ROLE set prices without a signature and the Safe 0x1929 holds that role. Given the dormancy the action should also say the oracle is unused since 2025-09-07.", "checks": ["admin-role"]},
+  {"part": "whose", "holds": true, "why": "value is $0; nothing held to describe.", "checks": []},
+  {"part": "facts", "holds": true, "why": "project paraspace: the EIP-712 domain name hash in the constructor is commented keccak256(\"ParaSpace\") (line 91-92).", "checks": []}
+ ],
+ "attempts": {
+  "erc1271": {"result": "tried-holds", "note": "A signer with code is asked via ERC-1271 but only with abi.encodePacked(r,s,v) (65 bytes), the affected shape under the #1030 ruling; no other path accepts a signature.", "checks": ["c-1271"]},
+  "unused-implementation": {"result": "does-not-apply", "note": "Not a proxy implementation: facts_log shows no proxy slots; it received CCIP messages at its own address (block 23311002)."},
+  "key-state": {"result": "tried-holds", "note": "The signer 0x9d80f33e... is the one the code checks (author's stub override at that address makes the call pass); it has no code and nonce 0.", "checks": ["signer-nonce"]},
+  "setter": {"result": "tried-holds", "note": "No function writes messageIdSigner (immutable, line 54); setEmergencyPrice is onlyRole(DEFAULT_ADMIN_ROLE) and the Safe holds the role.", "checks": ["c-fixed", "admin-role"]},
+  "path-closed": {"result": "tried-holds", "note": "Dormant, not closed: the router is still Router 1.2.0 with live off-ramps and nothing stops the source sender from sending again; but the card must state the dormancy (objection on what-1).", "checks": ["router"]},
+  "direct-path": {"result": "tried-holds", "note": "The card itself names setEmergencyPrice as the direct admin path; it exists at lines 157-160.", "checks": ["admin-role"]},
+  "rechecked-later": {"result": "does-not-apply", "note": "The message-id signature is checked once on delivery; no third party holds a signature that it later redeems for value."},
+  "taken-back": {"result": "does-not-apply", "note": "Not a rated PQ-15 finding."},
+  "wrong-code": {"result": "tried-holds", "note": "The verified source is the code at this address (dossier facts: verified, not a proxy, 6746 bytes); the author's stub call runs against this address.", "checks": ["c-fixed"]},
+  "value-whose": {"result": "does-not-apply", "note": "value.usd is 0 at the block; no copies."},
+  "children": {"result": "does-not-apply", "note": "The contract deploys nothing; SignatureChecker is an internal library compiled into it."},
+  "gas": {"result": "does-not-apply", "note": "Not a gas finding."},
+  "breaks-by-itself": {"result": "could-not-check", "note": "The contract sets no gas amount; the CCIP execution gas limit is chosen by the source-chain sender on another chain, which this node cannot read. Whether its limit leaves 3,100 gas spare for the dearer ecrecover is not established (CCIP manual execution with a gas override would be the fallback)."}
+ },
+ "verdict": "disagree",
+ "objections": [
+  "what-1: the oracle is dormant: its last CCIP price message arrived 2025-09-07 (block 23311002) and every price read has expired; the card must say so and that a renewed sender could restart it",
+  "breaks-by-itself: the source-chain sender's CCIP gas limit could not be read, so whether the dearer ecrecover alone breaks delivery is not established"
+ ],
+ "checks": [
+  {"id": "bayc-ts", "call": "0x84a30ee3a5801479f58a61106a811eb85b1153d9", "fn": "assetPriceMap(address)(uint128,uint128)", "args": ["0xbc4ca0eda7647a8ab7c2061c2e118a18a936f13d"], "is": [12764833333397968366, 1757245299], "says": "the BAYC price was last updated at 1757245299 (2025-09-07)"},
+  {"id": "bayc-expired", "call": "0x84a30ee3a5801479f58a61106a811eb85b1153d9", "fn": "getPrice(address)(uint256)", "args": ["0xbc4ca0eda7647a8ab7c2061c2e118a18a936f13d"], "reverts_with": "NFTOracle: asset price expired", "says": "the stored price is expired at the block"},
+  {"id": "last-msg-tx", "tx": "0x1f5e739993bf725bf5e0c3085a1e2be8be5ce6ca2a19fd62dda4fdb90d4e0153", "to": "0xd98e80c79a15e4dbaf4c40b6ccdf690fe619bfbb", "ok": true, "says": "the CCIP OffRamp delivered a price message on 2025-09-07"},
+  {"id": "last-msg-logs", "logs": "0x84a30ee3a5801479f58a61106a811eb85b1153d9", "topic": "0xce6e0b57367bae95ca7198e1172f653ea64a645c16ab586b4cefa9237bfc2d92", "from": 23310900, "to": 23311100, "min": 1, "says": "AssetPriceUpdated events in that delivery"},
+  {"id": "lastid", "call": "0x84a30ee3a5801479f58a61106a811eb85b1153d9", "fn": "receivedMessageId()(uint256)", "is": 822, "says": "last accepted message id"},
+  {"id": "router", "call": "0x80226fc0ee2b096224eeac085bb9a8cba1146f7d", "fn": "typeAndVersion()(string)", "is": "Router 1.2.0", "says": "the oracle's CCIP router is a live Router"},
+  {"id": "c-1271", "source": "0x84a30ee3a5801479f58a61106a811eb85b1153d9", "file": "contracts/dependencies/looksrare/contracts/libraries/SignatureChecker.sol", "line": 64, "has": "abi.encodePacked(r, s, v)", "says": "ERC-1271 gets only r, s, v"},
+  {"id": "c-fixed", "source": "0x84a30ee3a5801479f58a61106a811eb85b1153d9", "file": "contracts/misc/NFTFloorOracle.sol", "line": 54, "has": "address private immutable messageIdSigner;", "says": "the signer is immutable"},
+  {"id": "signer-nonce", "nonce": "0x9d80f33ecdab2515c3abcdd11e1dc3c7f7681ee7", "is": 0, "says": "the signer has never sent a transaction"},
+  {"id": "admin-role", "call": "0x84a30ee3a5801479f58a61106a811eb85b1153d9", "fn": "hasRole(bytes32,address)(bool)", "args": ["0x0000000000000000000000000000000000000000000000000000000000000000", "0x19293fbec52f94165f903708a74513dd6dfedd0a"], "is": true, "says": "the Safe holds DEFAULT_ADMIN_ROLE"}
+ ]
+}

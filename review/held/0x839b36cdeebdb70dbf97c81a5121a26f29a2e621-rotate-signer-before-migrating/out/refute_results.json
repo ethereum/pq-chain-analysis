@@ -1,0 +1,80 @@
+[
+ {
+  "id": "init-zero",
+  "says": "the Initializable storage at this address is zero",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "allowlist-slot-zero",
+  "says": "allowlist flag off and no allowlist signer stored",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "gov-slot0-zero",
+  "says": "the governance struct's first slot is zero",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "treasury-slot-zero",
+  "says": "no AVS treasury is stored at this address",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "storage-pos",
+  "says": "where the governance storage starts",
+  "status": "ok",
+  "found": "lib/contracts/src/NetworkManagement/L1/AvsGovernanceStorage.sol lines 51-51: uint256 constant private STORAGE_POSITION = uint256(keccak256(\"storage.avs.governance\")) - 1;"
+ },
+ {
+  "id": "allowlist-gate",
+  "says": "the auth token is recovered only when the allowlist flag is set",
+  "status": "ok",
+  "found": "lib/contracts/src/NetworkManagement/L1/AvsGovernance.sol lines 330-332: if (_sd.isAllowlisted) { if (_authToken.length == 0) revert MissingAuthToken(_authToken); if (!_authToken.verifyAuthToke"
+ },
+ {
+  "id": "recover-line",
+  "says": "the auth token is checked by plain ECDSA recovery",
+  "status": "ok",
+  "found": "lib/contracts/src/NetworkManagement/Common/SignedAuthTokenLibrary.sol lines 31-33: return hash.toEthSignedMessageHash().recover(token); }"
+ },
+ {
+  "id": "no-1271",
+  "says": "no ERC-1271 selector in the code",
+  "status": "ok",
+  "found": "absent in 20,617 bytes"
+ },
+ {
+  "id": "eth-zero",
+  "says": "the address holds no ETH",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "factory-not-verified",
+  "says": "Othentic's factory does not count this address as a governance deployment",
+  "status": "ok",
+  "found": "False"
+ },
+ {
+  "id": "proxy-beacon",
+  "says": "the factory-verified governance proxy runs beacon 0x28e06ce6",
+  "status": "ok",
+  "found": "0x00000000000000000000000028e06ce6b25529e736d45aff7c82ef4fc6f710be"
+ },
+ {
+  "id": "beacon-impl",
+  "says": "the beacon runs 0xc4c93ad2, not this address",
+  "status": "ok",
+  "found": "0xc4c93ad215064c193511d292674639a3eb349d15"
+ },
+ {
+  "id": "other-impl-code",
+  "says": "the beacon's implementation is other code (23,774 bytes; this address has 20,617)",
+  "status": "ok",
+  "found": "contract, 23,774 bytes"
+ }
+]
