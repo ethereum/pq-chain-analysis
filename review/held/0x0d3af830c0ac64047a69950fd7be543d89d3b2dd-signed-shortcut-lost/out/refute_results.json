@@ -1,38 +1,56 @@
 [
  {
   "id": "impl-slot",
-  "says": "the EIP-1967 slot at the block points at the verified implementation the card cites, so the card describes the code that actually runs",
+  "says": "the EIP-1967 slot at the block names the implementation the card cites, 0x5cd7484902341a8c1404469e27c94ce185c3cfc9",
   "status": "ok",
   "found": "0x0000000000000000000000005cd7484902341a8c1404469e27c94ce185c3cfc9"
  },
  {
-  "id": "no-1271-code",
-  "says": "the ERC-1271 isValidSignature selector is absent from the implementation's runtime code, so permit has no code-owner fallback",
+  "id": "eth-zero",
+  "says": "the pool holds 0 ETH at the block, matching the card's $0 for this address",
   "status": "ok",
-  "found": "absent in 23,406 bytes"
+  "found": "0"
  },
  {
-  "id": "permit-ec-src",
-  "says": "permit recovers with the ecrecover precompile and gives it all the gas, so no fixed gas amount can fail it",
+  "id": "supply-zero",
+  "says": "the share token's total supply at the block is 0, as the card's evidence says",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "ds-live",
+  "says": "permit's domain separator computes at the proxy at the block: the signed path is live, not closed",
+  "status": "ok",
+  "found": "0x93161baed28abe630b27a3c36c9e798e2335644bd0e989dbdc51066955bfdbc2"
+ },
+ {
+  "id": "approve-nosig",
+  "says": "approve stores the allowance under caller()'s key directly, with no signature in the function",
+  "status": "ok",
+  "found": "lib/solady/src/tokens/ERC20.sol lines 202-203: mstore(0x00, caller()) sstore(keccak256(0x0c, 0x34), amount)"
+ },
+ {
+  "id": "approve-sel",
+  "says": "the deployed implementation exposes the direct approve selector",
+  "status": "ok",
+  "found": "0x095ea7b3 present"
+ },
+ {
+  "id": "permit-ec",
+  "says": "permit recovers with the ecrecover precompile and this is the only recovery-shaped call in the code (scan n_ec 1)",
   "status": "ok",
   "found": "lib/solady/src/tokens/ERC20.sol lines 448-448: let t := staticcall(gas(), 1, 0x00, 0x80, 0x20, 0x20)"
  },
  {
-  "id": "approve-works",
-  "says": "the direct approve path works through the proxy at the block with no signature, from any address",
+  "id": "permit-cmp",
+  "says": "permit reverts with InvalidPermit() unless the recovered address equals the owner argument",
   "status": "ok",
-  "found": "True"
+  "found": "lib/solady/src/tokens/ERC20.sol lines 454-454: if iszero(eq(mload(returndatasize()), owner)) {"
  },
  {
-  "id": "supply-zero",
-  "says": "the share token had no supply at the block, so no depositor's money is at stake",
+  "id": "no-1271",
+  "says": "the ERC-1271 isValidSignature selector is not in the deployed code, so permit has no code-owner fallback",
   "status": "ok",
-  "found": "0"
- },
- {
-  "id": "eth-zero",
-  "says": "the pool holds no ETH at the block, matching the card's $0",
-  "status": "ok",
-  "found": "0"
+  "found": "absent in 23,406 bytes"
  }
 ]

@@ -206,7 +206,7 @@ reviews:
   verdict: confirmed
   note: agree, no objection
 - who: reader-80, the reader who settled the row
-  date: 2026-12-16
+  date: 2026-12-17
   by: ai-assisted
   verdict: confirmed
   rating: INFORMATIONAL
@@ -215,7 +215,7 @@ reviews:
     keeps working). Refuter agreed with no objections. The card waits in held/ until the row this copy was added
     from is on main; it files once this pull request merges.'
 - who: "reader-80"
-  date: 2026-12-16
+  date: 2026-12-17
   by: ai-assisted
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: permit reverts unless the precompile-1 recovery equals the holder (ERC20.sol 448-456); approve (line 186) does the same act directly; no pause/owner guard and DS computes at the block, so the signed path is live."
@@ -251,4 +251,4 @@ The token is an ERC1967 proxy; its implementation slot names 0x8bf040fa760b83f7f
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
-- 2026-12-16: reviewed again and rewritten from checks that were re-run.
+- 2026-12-17: reviewed again and rewritten from checks that were re-run.

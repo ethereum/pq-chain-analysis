@@ -1,50 +1,32 @@
 [
  {
-  "id": "code-here",
-  "says": "the runtime code at the address is a 4,031-byte contract: the card describes this code",
-  "status": "ok",
-  "found": "contract, 4,031 bytes"
- },
- {
-  "id": "typehash",
-  "says": "the EIP-2612 PERMIT_TYPEHASH is in the code: permit builds a signed-approval digest",
-  "status": "ok",
-  "found": "present in 4,031 bytes"
- },
- {
-  "id": "approve-sel",
-  "says": "the direct approve is in the dispatcher",
-  "status": "ok",
-  "found": "0x095ea7b3 present"
- },
- {
   "id": "no-1271",
-  "says": "the ERC-1271 selector appears nowhere in the code: permit never asks the holder's account",
+  "says": "the ERC-1271 isValidSignature selector appears nowhere in the token's 4,031-byte code",
   "status": "ok",
   "found": "absent in 4,031 bytes"
  },
  {
-  "id": "permit-ok",
-  "says": "a live permit whose signature recovers the owner named in the call (0x7e5f...5bdf, nonce 0, the token's domain separator) succeeds at the block: the signed path is open and the check is against the owner named in the call, not the caller",
+  "id": "permit-eoa",
+  "says": "a valid EIP-2612 permit (owner 0xf39f...92266 signing itself, spender 0x...01, value 1, deadline 0x70dbd880) succeeds at the block and returns no data: the signed path is live and recovers the signer",
   "status": "ok",
   "found": "0x"
  },
  {
-  "id": "permit-bad-reverts",
-  "says": "the same permit call with a signature recovering another key (0x7e5f...5bdf while the owner named is 0x...dead) reverts at the block",
+  "id": "approve-live",
+  "says": "the direct approve succeeds at the block without any signature",
   "status": "ok",
-  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted', 'data': '0x'})"
+  "found": "True"
  },
  {
-  "id": "eth-zero",
-  "says": "the contract holds no ETH at the block",
+  "id": "eth-balance-0",
+  "says": "the token contract holds 0 ETH at the block, matching the card's $0 held",
   "status": "ok",
   "found": "0"
  },
  {
-  "id": "shroud-zero",
-  "says": "the token contract holds none of itself at the block",
-  "status": "ok",
-  "found": "0"
+  "id": "delegation-ref",
+  "says": "the study's own description of the change: the recovery precompile answers for an EOA or a 7702 delegation indicator and returns empty output otherwise",
+  "status": "skip",
+  "found": "a written record, not re-run"
  }
 ]

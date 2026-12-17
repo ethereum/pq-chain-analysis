@@ -206,7 +206,7 @@ reviews:
   verdict: confirmed
   note: agree, no objection
 - who: reader-80, the reader who settled the row
-  date: 2026-12-16
+  date: 2026-12-17
   by: ai-assisted
   verdict: confirmed
   rating: INFORMATIONAL
@@ -215,7 +215,7 @@ reviews:
     keeps working). Refuter agreed with no objections. The card waits in held/ until the row this copy was added
     from is on main; it files once this pull request merges.'
 - who: "reader-80"
-  date: 2026-12-16
+  date: 2026-12-17
   by: ai-assisted
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: permit (349) and both signed delegations (437, 456) recover only via ecrecover, no ERC-1271 selector; direct approve/delegate use msg.sender; the domain check shows the path live at the block."
@@ -252,4 +252,4 @@ The proxy 0xcb9f8573 (EIP-1967 slot -> 0x21306274) runs LyraSafetyModule, a fork
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
-- 2026-12-16: reviewed again and rewritten from checks that were re-run.
+- 2026-12-17: reviewed again and rewritten from checks that were re-run.
