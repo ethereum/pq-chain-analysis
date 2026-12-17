@@ -210,7 +210,7 @@ at	key	who	step	outcome	detail
 2026-12-17T05:17:26Z	rotate-signer-before-migrating|0x8c539b123424dbb7949b9f683ac466fbadfb0699	reader-146	take		
 2026-12-17T05:20:13Z	rotate-signer-before-migrating|0x87e8316c5bbbb03d64362eb12bce10d8bf431027	r-87e8316c-2	refuter	agree	
 2026-12-17T05:21:11Z	rotate-signer-before-migrating|0x8a9a0b6a61ba68bb48fd4ca92e13eb1ffb9f5b06	a-8a9a0b6a	author	not-affected	not-affected
-2026-12-17T05:23:09Z	rotate-signer-before-migrating|0x8aae739ade88a50327138f94a0e2fc083aecbca9	a-8aae739a	author	not-affected	not-affected
+2026-12-17T05:23:09Z	rotate-signer-before-migrating|0x8aae739ade88a50327138f94a0e2fc083aecbca9	a-8aae739a	author	question	a check cannot settle it
 2026-12-17T05:23:57Z	rotate-signer-before-migrating|0x8a769bf2e40b30bec4af230fff4b259ec2599cce	a-8a769bf2	author	not-affected	not-affected
 2026-12-17T05:24:22Z	rotate-signer-before-migrating|0x87e8316c5bbbb03d64362eb12bce10d8bf431027	reader-146	reader	removed	Not used on its own; no proxy runs it now: Packets at this address holds 0 ETH. Proxy 0x2b0243f5a0f8c690bcdae0e00c669e45e44d6a0d ran it briefly (Upgraded log at block 19129287) and now runs 0x79436b6e, under its own card. Two fresh refuters agreed on the final text.
 2026-12-17T05:24:23Z	rotate-signer-before-migrating|0xe1bb9a98ff9a4f560bef6a6db707dfc806ebef46	reader-146	add		Added in review: the ERC-1967 proxy in use that runs implementation 0x8a769bf2 (its implementation slot at block 26438999), with its own signer; no card, triage entry or row
@@ -248,3 +248,494 @@ at	key	who	step	outcome	detail
 2026-12-17T06:48:41Z	rotate-signer-before-migrating|0x8af0de86eb388d9a834522c80c351ad70900454b	reader-146	file	removed	findings/champportal-8af0de86-rotate-signer-before-migrating.md
 2026-12-17T06:49:10Z	rotate-signer-before-migrating|0x8ad51b27d0d02c14c3965c54687a567db039b4f4	r-8ad51b27	refuter	agree	
 2026-12-17T06:49:21Z	rotate-signer-before-migrating|0x8b5f6ff7a051ed14f5e2b3e46c5c87ab55f78efa	reader-146	file	re-rated	findings/main-8b5f6ff7-rotate-signer-before-migrating.md
+2026-12-17T06:50:45Z	rotate-signer-before-migrating|0x8ad51b27d0d02c14c3965c54687a567db039b4f4	r-8ad51b27-2	refuter	agree	
+2026-12-17T06:50:48Z	rotate-signer-before-migrating|0x8a9a0b6a61ba68bb48fd4ca92e13eb1ffb9f5b06	r-8a9a0b6a	refuter	agree	
+2026-12-17T06:51:12Z	rotate-signer-before-migrating|0x8ad51b27d0d02c14c3965c54687a567db039b4f4	reader-146	reader	removed	Not used on its own; its proxy runs it: an implementation holding no ETH. EIP-1967 proxy 0xc911c4b7dcd8b656d060a2f68795324c25ba9b41 runs it, under its own row. Two refuters agreed on the final text, the second a fresh single-row agent.
+2026-12-17T06:51:52Z	rotate-signer-before-migrating|0x8bb99874b59faeb0db77b7cf2e0823cc5cf1a029	r-8bb99874	refuter	unsure	rechecked-later: a recipient holds the depositor's signed link that the contract checks later and the depositor cannot revoke before the deadline except by migrating; if recipients rely on links irreversibly this is PQ-15 (rated), not a PQ-19 notice; could not be decided from chain or code
+2026-12-17T06:52:35Z	rotate-signer-before-migrating|0x8a9a0b6a61ba68bb48fd4ca92e13eb1ffb9f5b06	r-8a9a0b6a-2	refuter	agree	
+2026-12-17T06:52:51Z	rotate-signer-before-migrating|0x8a9a0b6a61ba68bb48fd4ca92e13eb1ffb9f5b06	reader-146	reader	removed	Not used on its own; no proxy runs it now: XBridge implementation code holding no ETH. Proxy 0x47ddb6a433b76117a98fbeab5320d8b67d468e31 (implementation in slot keccak256("com.proxy.implementation")) runs 0x354cca2f at the block and is reviewed under its own row of this issue. Two refuters agreed on the final text, the second a fresh single-row agent.
+2026-12-17T06:53:37Z	rotate-signer-before-migrating|0x8bb99874b59faeb0db77b7cf2e0823cc5cf1a029	r-8bb99874	refuter	agree	
+2026-12-17T06:53:53Z	rotate-signer-before-migrating|0x8bb99874b59faeb0db77b7cf2e0823cc5cf1a029	reader-146	reader	re-rated	INFORMATIONAL PQ-19 (signed-shortcut-lost): SimplePaymentLinkV3 claimDirect checks a claim signature against each deposit's own depositor (plain ecrecover, no ERC-1271); the depositor can take a deposit back without migrating (a self-named claim before the deadline, withdrawDirect after). No deposit yet. Refuter agreed on the final text after a state-override check.
+2026-12-17T06:56:29Z	rotate-signer-before-migrating|0x8c539b123424dbb7949b9f683ac466fbadfb0699	a-8c539b12	author	not-affected	not-affected
+2026-12-17T06:56:41Z	rotate-signer-before-migrating|0x8c0b0b5bdc442831e0f2dd0a94c9ac42ec6fdefb	a-8c0b0b5b	author	finding	confirmed INFORMATIONAL PQ-17 as contract-8c0b0b5b-rotate-signer-before-migrating
+2026-12-17T06:57:44Z	rotate-signer-before-migrating|0x8c539b123424dbb7949b9f683ac466fbadfb0699	r-8c539b12	refuter	agree	
+2026-12-17T06:59:05Z	rotate-signer-before-migrating|0x8c539b123424dbb7949b9f683ac466fbadfb0699	r-8c539b12-2	refuter	agree	
+2026-12-17T06:59:20Z	rotate-signer-before-migrating|0x8c0b0b5bdc442831e0f2dd0a94c9ac42ec6fdefb	r-8c0b0b5b	refuter	agree	
+2026-12-17T06:59:53Z	rotate-signer-before-migrating|0x8c539b123424dbb7949b9f683ac466fbadfb0699	reader-146	reader	removed	The signed mint is closed for good: current() equals the constant MAX_TOKEN (4478) at the block, line 88 reverts any mint of one or more tokens, and nothing can raise the cap. Two refuters agree.
+2026-12-17T07:00:32Z	rotate-signer-before-migrating|0x8c0b0b5bdc442831e0f2dd0a94c9ac42ec6fdefb	reader-146	reader	re-rated	INFORMATIONAL PQ-17: the CoW order wallet approves orders through isValidSignature only with a 65-byte ECDSA signature from authorizedSigner (no ERC-1271 fallback); the owner, an account with no code, can set another signer first. One refuter agrees.
+2026-12-17T07:03:59Z	rotate-signer-before-migrating|0x8c874963e95128c48151a53d1a39826ccc9835cc	reader-146	take		
+2026-12-17T07:03:59Z	rotate-signer-before-migrating|0x8d15103820c2c4e06d4a2b38cf16b98e6854b94c	reader-146	take		
+2026-12-17T07:03:59Z	rotate-signer-before-migrating|0x8e01426c2eadd6b31d538590bcec2b0ea6f40b4b	reader-146	take		
+2026-12-17T07:03:59Z	rotate-signer-before-migrating|0x8e4954409bec23987ad98faf84bbfaf09b106d7d	reader-146	take		
+2026-12-17T07:03:59Z	rotate-signer-before-migrating|0x8ed9a9980e4c7e87edf8da13fc2ba53802bba117	reader-146	take		
+2026-12-17T07:03:59Z	rotate-signer-before-migrating|0x8f0e636a19c1677fdf37da0e3af602f96da3352e	reader-146	take		
+2026-12-17T07:03:59Z	rotate-signer-before-migrating|0x90201cbf94a81fb145899a0c5ac606d8b0ab515f	reader-146	take		
+2026-12-17T07:03:59Z	rotate-signer-before-migrating|0x9123077acafb3d743c68418304b2a11566cc1175	reader-146	take		
+2026-12-17T07:03:59Z	rotate-signer-before-migrating|0x915f87b5a6dacf7090783a6189dc192b5378a125	reader-146	take		
+2026-12-17T07:03:59Z	rotate-signer-before-migrating|0x91a291ae183179dcc1f1254af3de2aeb48c42cee	reader-146	take		
+2026-12-17T07:14:03Z	rotate-signer-before-migrating|0x8c874963e95128c48151a53d1a39826ccc9835cc	a-8c874963	author	not-affected	not-affected
+2026-12-17T07:16:18Z	rotate-signer-before-migrating|0x8d15103820c2c4e06d4a2b38cf16b98e6854b94c	a-8d151038	author	finding	confirmed INFORMATIONAL PQ-17 as freakypass-8d151038-fixed-signer
+2026-12-17T07:16:49Z	rotate-signer-before-migrating|0x8c874963e95128c48151a53d1a39826ccc9835cc	r-8c874963	refuter	agree	
+2026-12-17T07:17:42Z	rotate-signer-before-migrating|0x8d15103820c2c4e06d4a2b38cf16b98e6854b94c	r-8d151038	refuter	agree	
+2026-12-17T07:17:54Z	rotate-signer-before-migrating|0x8d15103820c2c4e06d4a2b38cf16b98e6854b94c	reader-146	reader	re-rated	INFORMATIONAL PQ-17 (fixed-signer): the FreakyPass sale checks mint signatures with plain ECDSA (line 205) against one signer key set at deployment (line 59), which no function replaces; managers can still airdrop passes. One refuter agrees.
+2026-12-17T07:18:25Z	rotate-signer-before-migrating|0x8c874963e95128c48151a53d1a39826ccc9835cc	r-8c874963-2	refuter	agree	
+2026-12-17T07:18:37Z	rotate-signer-before-migrating|0x8c874963e95128c48151a53d1a39826ccc9835cc	reader-146	reader	removed	Not used on its own: a ShortDurationYieldCoin implementation holding no ETH, USDC or USYC, with zero supply. The USYC proxy 0x136471a34f6ef19fe571effc1ca711fdb8e49f2b ran it and now runs 0xbf0f2f3a, under its own card. Two refuters agreed on the final text, the second a fresh single-row agent.
+2026-12-17T07:18:37Z	rotate-signer-before-migrating|0x8e4954409bec23987ad98faf84bbfaf09b106d7d	a-8e495440	author	not-affected	not-affected
+2026-12-17T07:19:53Z	rotate-signer-before-migrating|0x8e01426c2eadd6b31d538590bcec2b0ea6f40b4b	a-8e01426c	author	finding	confirmed INFORMATIONAL PQ-17 as kazokugenesis-8e01426c-rotate-signer-before-migrating
+2026-12-17T07:20:18Z	rotate-signer-before-migrating|0x8e4954409bec23987ad98faf84bbfaf09b106d7d	r-8e495440	refuter	agree	
+2026-12-17T07:21:43Z	rotate-signer-before-migrating|0x8e01426c2eadd6b31d538590bcec2b0ea6f40b4b	r-8e01426c	refuter	agree	
+2026-12-17T07:21:54Z	rotate-signer-before-migrating|0x8e01426c2eadd6b31d538590bcec2b0ea6f40b4b	reader-146	reader	re-rated	INFORMATIONAL PQ-17: KazokuGenesis private mint and the public mint's higher cap accept only ECDSA signatures from the two stored signer keys (no ERC-1271); the owner, a live account with no code, can replace either key and can reopen the closed sale. One refuter agrees.
+2026-12-17T07:22:30Z	rotate-signer-before-migrating|0x8e4954409bec23987ad98faf84bbfaf09b106d7d	r-8e495440-2	refuter	agree	
+2026-12-17T07:22:41Z	rotate-signer-before-migrating|0x8e4954409bec23987ad98faf84bbfaf09b106d7d	reader-146	reader	removed	Not used on its own; its proxy runs it: a WoolBridge implementation holding no ETH or WOOL. EIP-1967 proxy 0x99a578d69de78480e621f9dd1de4efa104b8d91e runs it, under its own row. Two refuters agreed on the final text, the second a fresh single-row agent.
+2026-12-17T07:22:42Z	rotate-signer-before-migrating|0x99a578d69de78480e621f9dd1de4efa104b8d91e	reader-146	add		Added in review: the EIP-1967 proxy in use that runs implementation 0x8e495440 (its implementation slot at block 26438999), with its own signer; no card, triage entry or row
+2026-12-17T07:23:18Z	rotate-signer-before-migrating|0x8aae739ade88a50327138f94a0e2fc083aecbca9	r-8aae739a	refuter	agree	a check cannot settle it
+2026-12-17T07:24:15Z	rotate-signer-before-migrating|0x8ed9a9980e4c7e87edf8da13fc2ba53802bba117	a-8ed9a998	author	finding	confirmed INFORMATIONAL PQ-17 as verifyquest-8ed9a998-rotate-signer-before-migrating
+2026-12-17T07:24:26Z	rotate-signer-before-migrating|0x8aae739ade88a50327138f94a0e2fc083aecbca9	reader-146	author	question	a check cannot settle it
+2026-12-17T07:25:06Z	rotate-signer-before-migrating|0x8aae739ade88a50327138f94a0e2fc083aecbca9	r-8aae739a	refuter	agree	a check cannot settle it
+2026-12-17T07:25:58Z	rotate-signer-before-migrating|0x8ed9a9980e4c7e87edf8da13fc2ba53802bba117	r-8ed9a998	refuter	agree	
+2026-12-17T07:26:34Z	rotate-signer-before-migrating|0x8ed9a9980e4c7e87edf8da13fc2ba53802bba117	reader-146	reader	re-rated	INFORMATIONAL PQ-17: VerifyQuest verify checks a plain ECDSA signature against the stored verifier key (no ERC-1271); the owner, a live account with no code, can replace it with setVerifier. Dormant: the contract lacks the ceremony's role, which the ceremony's 2-of-4 Safe can grant. One refuter agrees.
+2026-12-17T07:28:04Z	rotate-signer-before-migrating|0x8aae739ade88a50327138f94a0e2fc083aecbca9	r-8aae739a-2	refuter	agree	a check cannot settle it
+2026-12-17T07:28:20Z	rotate-signer-before-migrating|0x915f87b5a6dacf7090783a6189dc192b5378a125	a-915f87b5	author	finding	confirmed INFORMATIONAL PQ-17 as metaxpayment-915f87b5-rotate-signer-before-migrating
+2026-12-17T07:28:50Z	rotate-signer-before-migrating|0x8f0e636a19c1677fdf37da0e3af602f96da3352e	a-8f0e636a	author	not-affected	not-affected
+2026-12-17T07:29:09Z	rotate-signer-before-migrating|0x90201cbf94a81fb145899a0c5ac606d8b0ab515f	a-90201cbf	author	finding	confirmed INFORMATIONAL PQ-17 as aiyokai-90201cbf-fixed-signer
+2026-12-17T07:29:32Z	rotate-signer-before-migrating|0x9123077acafb3d743c68418304b2a11566cc1175	a-9123077a	author	finding	candidate INFORMATIONAL PQ-17 as minter-9123077a-rotate-signer-before-migrating
+2026-12-17T07:31:24Z	rotate-signer-before-migrating|0x8f0e636a19c1677fdf37da0e3af602f96da3352e	r-8f0e636a	refuter	agree	
+2026-12-17T07:31:29Z	rotate-signer-before-migrating|0x915f87b5a6dacf7090783a6189dc192b5378a125	r-915f87b5	refuter	agree	
+2026-12-17T07:32:04Z	rotate-signer-before-migrating|0x9123077acafb3d743c68418304b2a11566cc1175	reader-146	author	finding	candidate INFORMATIONAL PQ-17 as minter-9123077a-rotate-signer-before-migrating
+2026-12-17T07:32:05Z	rotate-signer-before-migrating|0x90201cbf94a81fb145899a0c5ac606d8b0ab515f	r-90201cbf	refuter	disagree	what-2/action: 'owner or artist still mints for free' is false at the block: mintForFree reverts with 'ERC721: transfer to non ERC721Receiver implementer'; what-1/path-closed: every mint, paid or free, reverts at the block because _mintAndTransfer safe-mints to the artist, an EIP-7702-delegated account whose delegate has no onERC721Received; the card must state this dormancy and that the artist reopens it by changing its delegation
+2026-12-17T07:32:27Z	rotate-signer-before-migrating|0x915f87b5a6dacf7090783a6189dc192b5378a125	reader-146	reader	re-rated	INFORMATIONAL PQ-17: MetaXPayment purchases go through transfer only with a plain ECDSA signature from the stored adminVerifier (no ERC-1271); the owner, a live account with no code, can replace the key with setAdminVerifier. One refuter agrees.
+2026-12-17T07:34:10Z	rotate-signer-before-migrating|0x8f0e636a19c1677fdf37da0e3af602f96da3352e	r-8f0e636a-2	refuter	agree	
+2026-12-17T07:34:33Z	rotate-signer-before-migrating|0x8f0e636a19c1677fdf37da0e3af602f96da3352e	reader-146	reader	removed	Not affected: YieldnestDepositor checks no signature. Its ecrecover code is in the separate Safe contract in the flattened file; the deployed depositor has none of the Safe's signature selectors and calls its locker 0x8396a782cc966661cd818a4dac19c3e0aa893012 as an enabled module, which takes no signature. Two refuters agreed.
+2026-12-17T07:34:34Z	rotate-signer-before-migrating|0x90201cbf94a81fb145899a0c5ac606d8b0ab515f	reader-146	author	finding	confirmed INFORMATIONAL PQ-17 as aiyokai-90201cbf-fixed-signer
+2026-12-17T07:34:34Z	rotate-signer-before-migrating|0x9123077acafb3d743c68418304b2a11566cc1175	r-9123077a	refuter	disagree	what-1: the card presents the minter as active; no signed action has run since block 18,000,000 (nonce 139037 unchanged), so What happens should state that it is dormant while two live signers could still restart it
+2026-12-17T07:35:44Z	rotate-signer-before-migrating|0x9123077acafb3d743c68418304b2a11566cc1175	reader-146	author	finding	candidate INFORMATIONAL PQ-17 as minter-9123077a-rotate-signer-before-migrating
+2026-12-17T07:35:50Z	rotate-signer-before-migrating|0x90201cbf94a81fb145899a0c5ac606d8b0ab515f	r-90201cbf	refuter	disagree	justification: 'Paid mints fail only once the signer's account takes real code' contradicts what-2: every mint already reverts at the block; say the signature check breaks only if the signer migrates and no function replaces the key; title: 'paid mints stop if...' implies they work today; they already revert (suggest e.g. 'AI Yokai mint signer is fixed and cannot migrate to real code'); what-2 could also name the artist as who can reopen the sale
+2026-12-17T07:36:35Z	rotate-signer-before-migrating|0x90201cbf94a81fb145899a0c5ac606d8b0ab515f	reader-146	author	finding	confirmed INFORMATIONAL PQ-17 as aiyokai-90201cbf-fixed-signer
+2026-12-17T07:37:07Z	rotate-signer-before-migrating|0x91dbd747244b3b04ace5f7f8f80268840c803ed9	reader-146	take		
+2026-12-17T07:37:07Z	rotate-signer-before-migrating|0x91fe824401f705aff40b39063ccba0e0ee81f88a	reader-146	take		
+2026-12-17T07:37:07Z	rotate-signer-before-migrating|0x923da110ac4c93d7914aafcd5ca86a19b4387fa8	reader-146	take		
+2026-12-17T07:37:07Z	rotate-signer-before-migrating|0x9274b07a2daec5dbb6efa61c28e49c1bc8f79abd	reader-146	take		
+2026-12-17T07:37:07Z	rotate-signer-before-migrating|0x92b8c811b0d9c21cf338315ea82adc8784c9c93e	reader-146	take		
+2026-12-17T07:37:07Z	rotate-signer-before-migrating|0x92e85f70792b37a327e51f12e83f4436f97d4323	reader-146	take		
+2026-12-17T07:37:07Z	rotate-signer-before-migrating|0x932bee7460381a206c07cdf75a492b9e924167c5	reader-146	take		
+2026-12-17T07:37:07Z	rotate-signer-before-migrating|0x937789e0bfdf7c8671cd1d92886907c9b70a1156	reader-146	take		
+2026-12-17T07:37:07Z	rotate-signer-before-migrating|0x93c6fe7e694b072a8c1d10834d9e03ca472f62bb	reader-146	take		
+2026-12-17T07:37:07Z	rotate-signer-before-migrating|0x941da64542688928c1a81b7e5d4459f844811f9d	reader-146	take		
+2026-12-17T07:37:40Z	rotate-signer-before-migrating|0x90201cbf94a81fb145899a0c5ac606d8b0ab515f	r-90201cbf	refuter	agree	
+2026-12-17T07:38:04Z	rotate-signer-before-migrating|0x9123077acafb3d743c68418304b2a11566cc1175	r-9123077a	refuter	agree	
+2026-12-17T07:39:11Z	rotate-signer-before-migrating|0x90201cbf94a81fb145899a0c5ac606d8b0ab515f	reader-146	reader	re-rated	INFORMATIONAL PQ-17 (fixed-signer): AI Yokai paid mint checks plain ECDSA against one signer key fixed at deployment (line 45), with no setter; the sale is dormant now (every mint reverts to an EIP-7702-delegated artist lacking onERC721Received). One refuter agrees.
+2026-12-17T07:39:27Z	rotate-signer-before-migrating|0x9123077acafb3d743c68418304b2a11566cc1175	reader-146	author	finding	confirmed INFORMATIONAL PQ-17 as minter-9123077a-rotate-signer-before-migrating
+2026-12-17T07:42:09Z	rotate-signer-before-migrating|0x9123077acafb3d743c68418304b2a11566cc1175	r-9123077a	refuter	agree	
+2026-12-17T07:42:56Z	rotate-signer-before-migrating|0x91dbd747244b3b04ace5f7f8f80268840c803ed9	a-91dbd747	author	not-affected	not-affected
+2026-12-17T07:43:04Z	rotate-signer-before-migrating|0x9123077acafb3d743c68418304b2a11566cc1175	reader-146	reader	re-rated	INFORMATIONAL PQ-17: the Minter owns Wrapped UST and LUNA and mints them only when at least two stored signers sign with plain ECDSA (threshold 2, no ERC-1271); a signer that migrates to real code stops counting, and the signer set changes only with the same signatures. Dormant since 2023. One refuter agrees.
+2026-12-17T07:45:27Z	rotate-signer-before-migrating|0x91dbd747244b3b04ace5f7f8f80268840c803ed9	r-91dbd747	refuter	agree	
+2026-12-17T07:46:23Z	rotate-signer-before-migrating|0x91fe824401f705aff40b39063ccba0e0ee81f88a	a-91fe8244	author	finding	confirmed INFORMATIONAL PQ-17 as gachaengine-91fe8244-rotate-signer-before-migrating
+2026-12-17T07:46:41Z	rotate-signer-before-migrating|0x92b8c811b0d9c21cf338315ea82adc8784c9c93e	a-92b8c811	author	finding	confirmed INFORMATIONAL PQ-17 as launchfactoryv6-92b8c811-rotate-signer-before-migrating
+2026-12-17T07:46:42Z	rotate-signer-before-migrating|0x923da110ac4c93d7914aafcd5ca86a19b4387fa8	a-923da110	author	finding	confirmed INFORMATIONAL PQ-17 as mocksafe-923da110-rotate-signer-before-migrating
+2026-12-17T07:47:54Z	rotate-signer-before-migrating|0x9274b07a2daec5dbb6efa61c28e49c1bc8f79abd	a-9274b07a	author	finding	confirmed INFORMATIONAL PQ-17 as hellobridge-9274b07a-rotate-signer-before-migrating
+2026-12-17T07:47:55Z	rotate-signer-before-migrating|0x91dbd747244b3b04ace5f7f8f80268840c803ed9	r-91dbd747-2	refuter	agree	
+2026-12-17T07:48:12Z	rotate-signer-before-migrating|0x923da110ac4c93d7914aafcd5ca86a19b4387fa8	r-923da110	refuter	agree	
+2026-12-17T07:48:15Z	rotate-signer-before-migrating|0x92b8c811b0d9c21cf338315ea82adc8784c9c93e	r-92b8c811	refuter	agree	
+2026-12-17T07:48:21Z	rotate-signer-before-migrating|0x91fe824401f705aff40b39063ccba0e0ee81f88a	r-91fe8244	refuter	agree	
+2026-12-17T07:48:52Z	rotate-signer-before-migrating|0x91dbd747244b3b04ace5f7f8f80268840c803ed9	reader-146	reader	removed	Not affected: HychainNodeKey's two signed mint paths check the signer with OpenZeppelin 5.0 SignatureChecker, which routes a signer with code to ERC-1271 with the full signature (the #1030 ruling); the deployed code carries the ERC-1271 selector, and no function replaces the signing authority. Two refuters agreed.
+2026-12-17T07:48:53Z	rotate-signer-before-migrating|0x91fe824401f705aff40b39063ccba0e0ee81f88a	reader-146	reader	re-rated	INFORMATIONAL PQ-17: GachaEngine execute burns a ticket and mints a collection item only on a plain ECDSA signature from one stored signer (no ERC-1271); the signer also holds the admin role and can replace itself with setSignatureGenerator. One refuter agrees.
+2026-12-17T07:48:54Z	rotate-signer-before-migrating|0x92b8c811b0d9c21cf338315ea82adc8784c9c93e	reader-146	reader	re-rated	INFORMATIONAL PQ-17: LaunchFactoryV6 creates a token or lock only with a fee quote signed by one stored key, checked with plain ECDSA (line 62, no ERC-1271); the owner can replace the key with setConfiguration. Nothing created through it yet. One refuter agrees.
+2026-12-17T07:48:55Z	rotate-signer-before-migrating|0x923da110ac4c93d7914aafcd5ca86a19b4387fa8	reader-146	reader	re-rated	INFORMATIONAL PQ-17: MockSafe checks its one owner's signature with plain ECDSA (no ERC-1271), so if the owner's account takes real code no transaction can run; the owner can add a second owner key with addOwnerWithThreshold first. One refuter agrees.
+2026-12-17T07:50:06Z	rotate-signer-before-migrating|0x948918e6b1073a4450859c2dd2e224497f0be8e0	reader-146	take		
+2026-12-17T07:50:06Z	rotate-signer-before-migrating|0x94b18006fbad07304ab3b2ebbdf3c96ac0fa9d05	reader-146	take		
+2026-12-17T07:50:06Z	rotate-signer-before-migrating|0x962240e5c83216b3719a26b73b76099a74f53fb1	reader-146	take		
+2026-12-17T07:50:06Z	rotate-signer-before-migrating|0x96e6d18a6fb5a5331b09906512cbf9a16232a44a	reader-146	take		
+2026-12-17T07:50:06Z	rotate-signer-before-migrating|0x9717077d99971235d3f80f0013f3bc0f1fe4b00b	reader-146	take		
+2026-12-17T07:50:06Z	rotate-signer-before-migrating|0x9757654b5f292862c633b644e091cb82db8fd830	reader-146	take		
+2026-12-17T07:50:06Z	rotate-signer-before-migrating|0x97a3500083348a147f419b8a65717909762c389f	reader-146	take		
+2026-12-17T07:50:06Z	rotate-signer-before-migrating|0x97d7e9c7d082fd83985e59f0f44177b6b2643c0d	reader-146	take		
+2026-12-17T07:50:06Z	rotate-signer-before-migrating|0x97ea82ab1f721f3d1c180bfd83c92a517aeb0958	reader-146	take		
+2026-12-17T07:50:06Z	rotate-signer-before-migrating|0x9890fb5459fd2d1ea9c1e9d72759af1f36e6bf38	reader-146	take		
+2026-12-17T07:52:50Z	rotate-signer-before-migrating|0x9274b07a2daec5dbb6efa61c28e49c1bc8f79abd	r-9274b07a	refuter	agree	
+2026-12-17T07:53:13Z	rotate-signer-before-migrating|0x8a9a0b6a61ba68bb48fd4ca92e13eb1ffb9f5b06	reader-146	file	removed	findings/xbridge-8a9a0b6a-rotate-signer-before-migrating.md
+2026-12-17T07:53:13Z	rotate-signer-before-migrating|0x8ad51b27d0d02c14c3965c54687a567db039b4f4	reader-146	file	removed	findings/8ad51b27-rotate-signer-before-migrating.md
+2026-12-17T07:53:13Z	rotate-signer-before-migrating|0x8bb99874b59faeb0db77b7cf2e0823cc5cf1a029	reader-146	file	re-rated	findings/simplepaymentlinkv3-8bb99874-signed-shortcut-lost.md
+2026-12-17T07:53:13Z	rotate-signer-before-migrating|0x8c0b0b5bdc442831e0f2dd0a94c9ac42ec6fdefb	reader-146	file	re-rated	findings/contract-8c0b0b5b-rotate-signer-before-migrating.md
+2026-12-17T07:53:13Z	rotate-signer-before-migrating|0x8c539b123424dbb7949b9f683ac466fbadfb0699	reader-146	file	removed	findings/artieseason01-8c539b12-rotate-signer-before-migrating.md
+2026-12-17T07:53:13Z	rotate-signer-before-migrating|0x8c874963e95128c48151a53d1a39826ccc9835cc	reader-146	file	removed	findings/shortdurationyieldcoin-8c874963-rotate-signer-before-migrating.md
+2026-12-17T07:53:13Z	rotate-signer-before-migrating|0x8d15103820c2c4e06d4a2b38cf16b98e6854b94c	reader-146	file	re-rated	findings/freakypass-8d151038-fixed-signer.md
+2026-12-17T07:53:13Z	rotate-signer-before-migrating|0x8e01426c2eadd6b31d538590bcec2b0ea6f40b4b	reader-146	file	re-rated	findings/kazokugenesis-8e01426c-rotate-signer-before-migrating.md
+2026-12-17T07:53:13Z	rotate-signer-before-migrating|0x8e4954409bec23987ad98faf84bbfaf09b106d7d	reader-146	file	removed	findings/woolbridge-8e495440-rotate-signer-before-migrating.md
+2026-12-17T07:53:13Z	rotate-signer-before-migrating|0x8ed9a9980e4c7e87edf8da13fc2ba53802bba117	reader-146	file	re-rated	findings/verifyquest-8ed9a998-rotate-signer-before-migrating.md
+2026-12-17T07:53:13Z	rotate-signer-before-migrating|0x8f0e636a19c1677fdf37da0e3af602f96da3352e	reader-146	file	removed	
+2026-12-17T07:53:13Z	rotate-signer-before-migrating|0x90201cbf94a81fb145899a0c5ac606d8b0ab515f	reader-146	file	re-rated	findings/aiyokai-90201cbf-fixed-signer.md
+2026-12-17T07:53:13Z	rotate-signer-before-migrating|0x9123077acafb3d743c68418304b2a11566cc1175	reader-146	file	re-rated	findings/minter-9123077a-rotate-signer-before-migrating.md
+2026-12-17T07:53:13Z	rotate-signer-before-migrating|0x915f87b5a6dacf7090783a6189dc192b5378a125	reader-146	file	re-rated	findings/metaxpayment-915f87b5-rotate-signer-before-migrating.md
+2026-12-17T07:53:13Z	rotate-signer-before-migrating|0x91dbd747244b3b04ace5f7f8f80268840c803ed9	reader-146	file	removed	findings/hychainnodekey-91dbd747-rotate-signer-before-migrating.md
+2026-12-17T07:53:13Z	rotate-signer-before-migrating|0x91fe824401f705aff40b39063ccba0e0ee81f88a	reader-146	file	re-rated	findings/gachaengine-91fe8244-rotate-signer-before-migrating.md
+2026-12-17T07:53:13Z	rotate-signer-before-migrating|0x923da110ac4c93d7914aafcd5ca86a19b4387fa8	reader-146	file	re-rated	findings/mocksafe-923da110-rotate-signer-before-migrating.md
+2026-12-17T07:53:13Z	rotate-signer-before-migrating|0x92b8c811b0d9c21cf338315ea82adc8784c9c93e	reader-146	file	re-rated	findings/launchfactoryv6-92b8c811-rotate-signer-before-migrating.md
+2026-12-17T07:53:39Z	rotate-signer-before-migrating|0x9274b07a2daec5dbb6efa61c28e49c1bc8f79abd	reader-146	reader	re-rated	INFORMATIONAL PQ-17: HelloBridge claims need ECDSA signatures from two stored withdraw signers (no ERC-1271); the owner, a 2-of-3 Safe, can replace either signer. Dormant: paused, holds no HELLO or ETH, and its store now accepts a newer bridge; the Safe can unpause and set a new store. One refuter agrees.
+2026-12-17T08:10:33Z	rotate-signer-before-migrating|0x962240e5c83216b3719a26b73b76099a74f53fb1	a-962240e5	author	not-affected	not-affected
+2026-12-17T08:10:33Z	rotate-signer-before-migrating|0x9717077d99971235d3f80f0013f3bc0f1fe4b00b	a-9717077d	author	finding	confirmed INFORMATIONAL PQ-17 as sawaspotlight001-9717077d-rotate-signer-before-migrating
+2026-12-17T08:10:47Z	rotate-signer-before-migrating|0x948918e6b1073a4450859c2dd2e224497f0be8e0	a-948918e6	author	finding	confirmed INFORMATIONAL PQ-17 as discordboundtokens-948918e6-rotate-signer-before-migrating
+2026-12-17T08:10:54Z	rotate-signer-before-migrating|0x94b18006fbad07304ab3b2ebbdf3c96ac0fa9d05	a-94b18006	author	finding	candidate INFORMATIONAL PQ-17 as neighborheadznft-94b18006-rotate-signer-before-migrating
+2026-12-17T08:11:06Z	rotate-signer-before-migrating|0x96e6d18a6fb5a5331b09906512cbf9a16232a44a	a-96e6d18a	author	finding	confirmed INFORMATIONAL PQ-17 as samos-96e6d18a-rotate-signer-before-migrating
+2026-12-17T08:13:56Z	rotate-signer-before-migrating|0x9717077d99971235d3f80f0013f3bc0f1fe4b00b	r-9717077d	refuter	agree	
+2026-12-17T08:13:58Z	rotate-signer-before-migrating|0x962240e5c83216b3719a26b73b76099a74f53fb1	r-962240e5	refuter	agree	
+2026-12-17T08:14:10Z	rotate-signer-before-migrating|0x96e6d18a6fb5a5331b09906512cbf9a16232a44a	r-96e6d18a	refuter	agree	
+2026-12-17T08:14:31Z	rotate-signer-before-migrating|0x94b18006fbad07304ab3b2ebbdf3c96ac0fa9d05	r-94b18006	refuter	disagree	what-2: one token is minted (token 31), not 31; tokenCount counts from start index 30. The card should say one of 5,555 tokens is minted
+2026-12-17T08:15:17Z	rotate-signer-before-migrating|0x948918e6b1073a4450859c2dd2e224497f0be8e0	r-948918e6	refuter	disagree	project: 'open3' rests only on contractURI(), an owner-settable URL; no verified source text, ref or on-chain name identifies the team; leave contract.project empty
+2026-12-17T08:16:22Z	rotate-signer-before-migrating|0x9717077d99971235d3f80f0013f3bc0f1fe4b00b	reader-146	reader	re-rated	INFORMATIONAL PQ-17: SawaSpotlight001 allowlist mint accepts only a plain ECDSA signature from one stored signer (no ERC-1271); the owner can replace it with setSigner. Both sales closed at the block; the owner can reopen them. One refuter agrees.
+2026-12-17T08:16:31Z	rotate-signer-before-migrating|0x96e6d18a6fb5a5331b09906512cbf9a16232a44a	reader-146	reader	re-rated	INFORMATIONAL PQ-17: Samos whitelist mint accepts only a plain ECDSA signature from one stored signer (no ERC-1271); the owner can replace it with updateSignerAddress or turn the check off. Public phase at the block (whitelist closed); the owner can reopen it. One refuter agrees.
+2026-12-17T08:20:00Z	rotate-signer-before-migrating|0x91a291ae183179dcc1f1254af3de2aeb48c42cee	reader-146	reader	question	Not settled here; released unsettled.
+2026-12-17T08:20:57Z	rotate-signer-before-migrating|0x962240e5c83216b3719a26b73b76099a74f53fb1	r-962240e5-2	refuter	agree	
+2026-12-17T08:21:16Z	rotate-signer-before-migrating|0x94b18006fbad07304ab3b2ebbdf3c96ac0fa9d05	reader-146	author	finding	candidate INFORMATIONAL PQ-17 as neighborheadznft-94b18006-rotate-signer-before-migrating
+2026-12-17T08:21:16Z	rotate-signer-before-migrating|0x962240e5c83216b3719a26b73b76099a74f53fb1	reader-146	reader	removed	Not affected: Stake DAO's CurveAccumulator recovers no signature; it moves the locker's funds through a Safe module call that takes no signature, and its code has no ecrecover, permit, ERC-1271 or Safe signature selector. Not a proxy. Two refuters agreed.
+2026-12-17T08:21:36Z	rotate-signer-before-migrating|0x948918e6b1073a4450859c2dd2e224497f0be8e0	reader-146	author	finding	confirmed INFORMATIONAL PQ-17 as discordboundtokens-948918e6-rotate-signer-before-migrating
+2026-12-17T08:22:10Z	rotate-signer-before-migrating|0x948918e6b1073a4450859c2dd2e224497f0be8e0	r-948918e6	refuter	disagree	project: the regenerated refuter_input.md still shows 'project open3' backed only by contractURI(), an owner-settable URL; the edit is not in the draft judged; leave contract.project empty and drop the 'team' check
+2026-12-17T08:22:39Z	rotate-signer-before-migrating|0x94b18006fbad07304ab3b2ebbdf3c96ac0fa9d05	r-94b18006	refuter	agree	
+2026-12-17T08:23:07Z	rotate-signer-before-migrating|0x94b18006fbad07304ab3b2ebbdf3c96ac0fa9d05	reader-146	reader	re-rated	INFORMATIONAL PQ-17: NeighborHeadz public mint needs a plain ECDSA signature from a verifier key the contract stores (no ERC-1271); the admin can add a verifier with setVerifier. Open question: verifiers are a mapping with no events, so other keys cannot be listed (candidate). One refuter agrees.
+2026-12-17T08:23:32Z	rotate-signer-before-migrating|0x948918e6b1073a4450859c2dd2e224497f0be8e0	reader-146	author	finding	confirmed INFORMATIONAL PQ-17 as discordboundtokens-948918e6-rotate-signer-before-migrating
+2026-12-17T08:24:09Z	rotate-signer-before-migrating|0x948918e6b1073a4450859c2dd2e224497f0be8e0	r-948918e6	refuter	agree	
+2026-12-17T08:25:23Z	rotate-signer-before-migrating|0x948918e6b1073a4450859c2dd2e224497f0be8e0	reader-146	reader	re-rated	INFORMATIONAL PQ-17: DiscordboundTokens qualifiedMint checks one stored authorizer key with plain ECDSA (no ERC-1271); the owner can replace it with setAuthorizerAddress. Minting is off at the block; the owner can switch it on. One refuter agrees.
+2026-12-17T08:38:45Z	rotate-signer-before-migrating|0x98c1c979ef9b32d253b385ff8acc6e0295e0ff0a	reader-146	take		
+2026-12-17T08:38:45Z	rotate-signer-before-migrating|0x98e6d9a69d3046b8ac6e541bf2ee9ca46e66c0db	reader-146	take		
+2026-12-17T08:38:45Z	rotate-signer-before-migrating|0x99160afdd4a143068e1e172446376f30afebda67	reader-146	take		
+2026-12-17T08:38:45Z	rotate-signer-before-migrating|0x993ea2e2203c3e3f1c44018b270298035f2ece4d	reader-146	take		
+2026-12-17T08:38:45Z	rotate-signer-before-migrating|0x99b123d13918e30454703fad096e01d4de89c88d	reader-146	take		
+2026-12-17T08:38:45Z	rotate-signer-before-migrating|0x9a0588130ba101893729f66022261891ff342220	reader-146	take		
+2026-12-17T08:38:45Z	rotate-signer-before-migrating|0x9ade0f49c7e96d3fbab98007a45b1526dd993d5b	reader-146	take		
+2026-12-17T08:38:45Z	rotate-signer-before-migrating|0x9b0a2866f05cc131a0efc3c291d8eea82c21e874	reader-146	take		
+2026-12-17T08:38:45Z	rotate-signer-before-migrating|0x9b3febf8d47ab9c8165e61455a25566d31bdda9d	reader-146	take		
+2026-12-17T08:38:45Z	rotate-signer-before-migrating|0x9b7fbf505863af3a4a0103430a89ae46df28dde0	reader-146	take		
+2026-12-17T08:41:00Z	rotate-signer-before-migrating|0x97ea82ab1f721f3d1c180bfd83c92a517aeb0958	a-97ea82ab	author	question	question
+2026-12-17T08:41:00Z	rotate-signer-before-migrating|0x9890fb5459fd2d1ea9c1e9d72759af1f36e6bf38	a-9890fb54	author	question	a check cannot settle it
+2026-12-17T08:41:55Z	rotate-signer-before-migrating|0x9757654b5f292862c633b644e091cb82db8fd830	a-9757654b	author	finding	candidate INFORMATIONAL PQ-17 as oracleethstaking-9757654b-rotate-signer-before-migrating
+2026-12-17T08:43:04Z	rotate-signer-before-migrating|0x97a3500083348a147f419b8a65717909762c389f	a-97a35000	author	not-affected	not-affected
+2026-12-17T08:49:25Z	rotate-signer-before-migrating|0x97d7e9c7d082fd83985e59f0f44177b6b2643c0d	a-97d7e9c7	author	question	question
+2026-12-17T08:51:15Z	rotate-signer-before-migrating|0x97ea82ab1f721f3d1c180bfd83c92a517aeb0958	reader-146	author	not-affected	not-affected
+2026-12-17T08:51:57Z	rotate-signer-before-migrating|0x97a3500083348a147f419b8a65717909762c389f	r-97a35000	refuter	agree	
+2026-12-17T08:52:32Z	rotate-signer-before-migrating|0x97ea82ab1f721f3d1c180bfd83c92a517aeb0958	r-97ea82ab	refuter	agree	
+2026-12-17T08:52:36Z	rotate-signer-before-migrating|0x97d7e9c7d082fd83985e59f0f44177b6b2643c0d	reader-146	author	not-affected	not-affected
+2026-12-17T08:52:39Z	rotate-signer-before-migrating|0x98e6d9a69d3046b8ac6e541bf2ee9ca46e66c0db	a-98e6d9a6	author	not-affected	not-affected
+2026-12-17T08:52:53Z	rotate-signer-before-migrating|0x9757654b5f292862c633b644e091cb82db8fd830	r-9757654b	refuter	disagree	what-2: the oracle is dormant (last day 19,506, stored 2023-05-30, about 3.5 years before the block; day 19,507 not indexed); the card should say it has had no update for about three and a half years and that its live publisher and calculator keys could restart it
+2026-12-17T08:53:08Z	rotate-signer-before-migrating|0x99160afdd4a143068e1e172446376f30afebda67	a-99160afd	author	finding	confirmed INFORMATIONAL PQ-17 as gachaengine-99160afd-rotate-signer-before-migrating
+2026-12-17T08:53:40Z	rotate-signer-before-migrating|0x9757654b5f292862c633b644e091cb82db8fd830	reader-146	author	finding	candidate INFORMATIONAL PQ-17 as oracleethstaking-9757654b-rotate-signer-before-migrating
+2026-12-17T08:53:57Z	rotate-signer-before-migrating|0x97a3500083348a147f419b8a65717909762c389f	r-97a35000-2	refuter	agree	
+2026-12-17T08:54:00Z	rotate-signer-before-migrating|0x97ea82ab1f721f3d1c180bfd83c92a517aeb0958	r-97ea82ab-2	refuter	agree	
+2026-12-17T08:54:21Z	rotate-signer-before-migrating|0x98e6d9a69d3046b8ac6e541bf2ee9ca46e66c0db	r-98e6d9a6	refuter	agree	
+2026-12-17T08:54:57Z	rotate-signer-before-migrating|0x99160afdd4a143068e1e172446376f30afebda67	r-99160afd	refuter	agree	
+2026-12-17T08:54:58Z	rotate-signer-before-migrating|0x9757654b5f292862c633b644e091cb82db8fd830	r-9757654b	refuter	agree	
+2026-12-17T08:55:09Z	rotate-signer-before-migrating|0x97d7e9c7d082fd83985e59f0f44177b6b2643c0d	r-97d7e9c7	refuter	agree	
+2026-12-17T09:43:09Z	rotate-signer-before-migrating|0x8aae739ade88a50327138f94a0e2fc083aecbca9	reader-146	reader	question	Not settled here; released unsettled.
+2026-12-17T09:55:00Z	rotate-signer-before-migrating|0x9890fb5459fd2d1ea9c1e9d72759af1f36e6bf38	reader-146	reader	question	Not settled here; released unsettled.
+2026-12-17T10:17:29Z	rotate-signer-before-migrating|0x97a3500083348a147f419b8a65717909762c389f	reader-146	reader	removed	Not used on its own; no proxy runs it now: a retired StakeManager implementation holding no ETH, MATIC or POL. Polygon's StakeManagerProxy 0x5e3ef299 ran it and runs 0x1d9ee26f at the block, under its own cards. Two refuters agreed, the second a fresh single-row agent.
+2026-12-17T10:17:30Z	rotate-signer-before-migrating|0x97ea82ab1f721f3d1c180bfd83c92a517aeb0958	reader-146	reader	removed	Not used on its own; its proxy runs it: an implementation holding no ETH. EIP-1967 proxy 0xbfd8782e274b12de01c41151c2277308270c74f1 runs it, under its own row. Two refuters agreed, the second a fresh single-row agent.
+2026-12-17T10:17:31Z	rotate-signer-before-migrating|0xbfd8782e274b12de01c41151c2277308270c74f1	reader-146	add		Added in review: the EIP-1967 proxy in use that runs implementation 0x97ea82ab (its implementation slot at block 26438999); no card, triage entry or row
+2026-12-17T10:17:32Z	rotate-signer-before-migrating|0x99160afdd4a143068e1e172446376f30afebda67	reader-146	reader	re-rated	INFORMATIONAL PQ-17: this GachaEngine's execute burns tickets and mints items only on a plain ECDSA signature from one stored key (no ERC-1271); the key holds the admin role and can replace itself with setSignatureGenerator. One refuter agrees.
+2026-12-17T10:17:33Z	rotate-signer-before-migrating|0x9757654b5f292862c633b644e091cb82db8fd830	reader-146	reader	re-rated	INFORMATIONAL PQ-17: Alkimiya's OracleEthStaking records a day only on an ECDSA signature from a calculator-role key (no ERC-1271); the admin can grant the role to a new key. Dormant since May 2023. Open question: which contracts read it (candidate). One refuter agrees.
+2026-12-17T10:19:15Z	rotate-signer-before-migrating|0x98e6d9a69d3046b8ac6e541bf2ee9ca46e66c0db	r-98e6d9a6-2	refuter	agree	
+2026-12-17T10:19:47Z	rotate-signer-before-migrating|0x97d7e9c7d082fd83985e59f0f44177b6b2643c0d	r-97d7e9c7-2	refuter	agree	
+2026-12-17T10:34:40Z	rotate-signer-before-migrating|0x98e6d9a69d3046b8ac6e541bf2ee9ca46e66c0db	reader-146	reader	removed	Not affected: the Boost SignerValidatorV2 checks signers with Solady's isValidSignatureNow, which uses ecrecover only for a signer with no code and asks a signer with code through ERC-1271 with the full signature (the #1030 ruling). Holds no ETH. Two refuters agreed.
+2026-12-17T10:34:41Z	rotate-signer-before-migrating|0x97d7e9c7d082fd83985e59f0f44177b6b2643c0d	reader-146	reader	removed	Not used on its own; no proxy found that runs it: a Taiko ProverSet implementation holding no ETH or TAIKO. The main ProverSet proxy 0x68d30f47 runs 0xb8826b14 at the block. Two refuters agreed, the second a fresh single-row agent.
+2026-12-17T10:35:19Z	rotate-signer-before-migrating|0x9274b07a2daec5dbb6efa61c28e49c1bc8f79abd	reader-146	file	re-rated	findings/hellobridge-9274b07a-rotate-signer-before-migrating.md
+2026-12-17T10:35:19Z	rotate-signer-before-migrating|0x948918e6b1073a4450859c2dd2e224497f0be8e0	reader-146	file	re-rated	findings/discordboundtokens-948918e6-rotate-signer-before-migrating.md
+2026-12-17T10:35:19Z	rotate-signer-before-migrating|0x94b18006fbad07304ab3b2ebbdf3c96ac0fa9d05	reader-146	file	re-rated	findings/neighborheadznft-94b18006-rotate-signer-before-migrating.md
+2026-12-17T10:35:19Z	rotate-signer-before-migrating|0x962240e5c83216b3719a26b73b76099a74f53fb1	reader-146	file	removed	
+2026-12-17T10:35:19Z	rotate-signer-before-migrating|0x96e6d18a6fb5a5331b09906512cbf9a16232a44a	reader-146	file	re-rated	findings/samos-96e6d18a-rotate-signer-before-migrating.md
+2026-12-17T10:35:19Z	rotate-signer-before-migrating|0x9717077d99971235d3f80f0013f3bc0f1fe4b00b	reader-146	file	re-rated	findings/sawaspotlight001-9717077d-rotate-signer-before-migrating.md
+2026-12-17T10:35:19Z	rotate-signer-before-migrating|0x9757654b5f292862c633b644e091cb82db8fd830	reader-146	file	re-rated	findings/oracleethstaking-9757654b-rotate-signer-before-migrating.md
+2026-12-17T10:35:19Z	rotate-signer-before-migrating|0x97a3500083348a147f419b8a65717909762c389f	reader-146	file	removed	findings/stakemanager-97a35000-rotate-signer-before-migrating.md
+2026-12-17T10:35:19Z	rotate-signer-before-migrating|0x97d7e9c7d082fd83985e59f0f44177b6b2643c0d	reader-146	file	removed	findings/proverset-97d7e9c7-rotate-signer-before-migrating.md
+2026-12-17T10:35:19Z	rotate-signer-before-migrating|0x97ea82ab1f721f3d1c180bfd83c92a517aeb0958	reader-146	file	removed	findings/scientist-97ea82ab-rotate-signer-before-migrating.md
+2026-12-17T10:35:19Z	rotate-signer-before-migrating|0x98e6d9a69d3046b8ac6e541bf2ee9ca46e66c0db	reader-146	file	removed	findings/limitedsignervalidatorv2-98e6d9a6-rotate-signer-before-migrating.md
+2026-12-17T10:35:19Z	rotate-signer-before-migrating|0x99160afdd4a143068e1e172446376f30afebda67	reader-146	file	re-rated	findings/gachaengine-99160afd-rotate-signer-before-migrating.md
+2026-12-17T10:49:11Z	rotate-signer-before-migrating|0x932bee7460381a206c07cdf75a492b9e924167c5	a-932bee74	author	question	question
+2026-12-17T10:50:19Z	rotate-signer-before-migrating|0x93c6fe7e694b072a8c1d10834d9e03ca472f62bb	a-93c6fe7e	author	not-affected	not-affected
+2026-12-17T10:50:31Z	rotate-signer-before-migrating|0x937789e0bfdf7c8671cd1d92886907c9b70a1156	a-937789e0	author	finding	confirmed INFORMATIONAL PQ-17 as executor-937789e0-rotate-signer-before-migrating
+2026-12-17T10:51:39Z	rotate-signer-before-migrating|0x932bee7460381a206c07cdf75a492b9e924167c5	a-932bee74	author	not-affected	not-affected
+2026-12-17T10:51:52Z	rotate-signer-before-migrating|0xe1fe881845ce91d16628a677cff12584476955ce	reader-146	add		Added in review: proxy that ran implementation 0x932bee74 from block 15,493,170 to 15,749,206 and runs 0xd9b7e9e3 at the block; no card, triage entry or row of its own.
+2026-12-17T10:52:06Z	rotate-signer-before-migrating|0x932bee7460381a206c07cdf75a492b9e924167c5	reader-146	author	not-affected	not-affected
+2026-12-17T10:52:30Z	rotate-signer-before-migrating|0x93c6fe7e694b072a8c1d10834d9e03ca472f62bb	r-93c6fe7e	refuter	agree	
+2026-12-17T10:52:42Z	rotate-signer-before-migrating|0x937789e0bfdf7c8671cd1d92886907c9b70a1156	r-937789e0	refuter	agree	
+2026-12-17T10:53:07Z	rotate-signer-before-migrating|0x937789e0bfdf7c8671cd1d92886907c9b70a1156	reader-146	reader	re-rated	INFORMATIONAL PQ-17: this flash-loan Executor runs a plan only on a plain ECDSA signature from an allow-listed signer that also sends it (no ERC-1271); the governance Safe can add a new signer.
+2026-12-17T10:53:57Z	rotate-signer-before-migrating|0x932bee7460381a206c07cdf75a492b9e924167c5	r-932bee74	refuter	agree	
+2026-12-17T10:54:19Z	rotate-signer-before-migrating|0x9bbfbc602c2b6b2de55b9b3b9740830f3da93a67	reader-146	take		
+2026-12-17T10:54:19Z	rotate-signer-before-migrating|0x9bf2c76400ecbb22666e43ea2df1449d9690ee2c	reader-146	take		
+2026-12-17T10:54:19Z	rotate-signer-before-migrating|0x9c139ad4cae3bf96c550b3d03e48054ffd85d229	reader-146	take		
+2026-12-17T10:54:19Z	rotate-signer-before-migrating|0x9c45b486fb155bd1c107086ae042ad51ca9be3cb	reader-146	take		
+2026-12-17T10:54:19Z	rotate-signer-before-migrating|0x9cccb6a6d1f65ded19c283e2282110bc4f628869	reader-146	take		
+2026-12-17T10:54:19Z	rotate-signer-before-migrating|0x9cec614fb6bcd9c9867b12c0b6eeb4c5d7c6ef6a	reader-146	take		
+2026-12-17T10:54:19Z	rotate-signer-before-migrating|0x9d03ab84646b603b4220d5517a027c4987155722	reader-146	take		
+2026-12-17T10:54:19Z	rotate-signer-before-migrating|0x9d3e6d2cbb4c6295caa3a4f24bfeabe8f0d0140c	reader-146	take		
+2026-12-17T10:54:19Z	rotate-signer-before-migrating|0x9da1c7c7f9958dd07711d7970f8c1521b9e82879	reader-146	take		
+2026-12-17T10:54:19Z	rotate-signer-before-migrating|0x9dcc5d0d994a951226b37c88d088b5e309e71333	reader-146	take		
+2026-12-17T10:54:59Z	rotate-signer-before-migrating|0x941da64542688928c1a81b7e5d4459f844811f9d	a-941da645	author	finding	confirmed INFORMATIONAL PQ-17 as renvmsignatureverifierv1-941da645-rotate-signer-before-migrating
+2026-12-17T10:55:32Z	rotate-signer-before-migrating|0x993ea2e2203c3e3f1c44018b270298035f2ece4d	a-993ea2e2	author	finding	confirmed INFORMATIONAL PQ-17 as allimetaindoor-993ea2e2-fixed-signer
+2026-12-17T10:56:20Z	rotate-signer-before-migrating|0x93c6fe7e694b072a8c1d10834d9e03ca472f62bb	r-93c6fe7e-2	refuter	agree	
+2026-12-17T10:56:26Z	rotate-signer-before-migrating|0x932bee7460381a206c07cdf75a492b9e924167c5	r-932bee74-2	refuter	agree	
+2026-12-17T10:56:44Z	rotate-signer-before-migrating|0x93c6fe7e694b072a8c1d10834d9e03ca472f62bb	reader-146	reader	removed	Not used on its own: a Galaktic Gang implementation holding no ETH and no tokens; proxy 0xf4cd7e65 ran it and now runs 0x9bb8cfc2, under its own card. Two refuters agreed on the final text.
+2026-12-17T10:56:45Z	rotate-signer-before-migrating|0x932bee7460381a206c07cdf75a492b9e924167c5	reader-146	reader	removed	Not used on its own: an EnigmaNFT721 implementation holding no ETH and no tokens; proxy 0xe1fe8818 ran it from block 15,493,170 to 15,749,206 and now runs 0xd9b7e9e3; both have rows. Two refuters agreed on the final text.
+2026-12-17T10:57:17Z	rotate-signer-before-migrating|0x993ea2e2203c3e3f1c44018b270298035f2ece4d	r-993ea2e2	refuter	agree	
+2026-12-17T10:57:30Z	rotate-signer-before-migrating|0x993ea2e2203c3e3f1c44018b270298035f2ece4d	reader-146	reader	re-rated	INFORMATIONAL PQ-17, issue fixed-signer: AlliMetaIndoor's mint and spentmint accept only a plain ECDSA signature from ItemSigner, which the constructor sets and no function replaces; setGovernance does not change it.
+2026-12-17T10:58:39Z	rotate-signer-before-migrating|0x9a0588130ba101893729f66022261891ff342220	a-9a058813	author	question	a check cannot settle it
+2026-12-17T11:00:26Z	rotate-signer-before-migrating|0x9a0588130ba101893729f66022261891ff342220	r-9a058813	refuter	agree	a check cannot settle it
+2026-12-17T11:00:28Z	rotate-signer-before-migrating|0x9ade0f49c7e96d3fbab98007a45b1526dd993d5b	a-9ade0f49	author	question	a check cannot settle it
+2026-12-17T11:00:42Z	rotate-signer-before-migrating|0x9b0a2866f05cc131a0efc3c291d8eea82c21e874	a-9b0a2866	author	not-affected	not-affected
+2026-12-17T11:00:56Z	rotate-signer-before-migrating|0x99b123d13918e30454703fad096e01d4de89c88d	a-99b123d1	author	question	question
+2026-12-17T11:01:46Z	rotate-signer-before-migrating|0x9a0588130ba101893729f66022261891ff342220	reader-146	reader	question	Not settled here; released unsettled.
+2026-12-17T11:02:30Z	rotate-signer-before-migrating|0x9ade0f49c7e96d3fbab98007a45b1526dd993d5b	reader-146	reader	question	Not settled here; released unsettled.
+2026-12-17T11:02:43Z	rotate-signer-before-migrating|0xd926fd0e11cbec27648f32977e4cb0b5868f4a3d	reader-146	add		Added in review: proxy that runs implementation 0x9b0a2866 at the block; no card, triage entry or row of its own.
+2026-12-17T11:02:46Z	rotate-signer-before-migrating|0xeedc92da5417241b2a518d9e1756b7f1cb6b7e15	reader-146	add		Added in review: proxy that runs implementation 0x9b0a2866 at the block; no card, triage entry or row of its own.
+2026-12-17T11:02:47Z	rotate-signer-before-migrating|0xed8877f8536781d2fc40c1e0054cbeb8fd960ee4	reader-146	add		Added in review: proxy that ran implementation 0x99b123d1 from block 16,267,556 to 16,282,958 and runs 0x7d58571b at the block; no card, triage entry or row of its own.
+2026-12-17T11:03:00Z	rotate-signer-before-migrating|0x9e17cc7085ce189e305068650f01c3c0d3265c50	reader-146	take		
+2026-12-17T11:03:00Z	rotate-signer-before-migrating|0x9ebf72db09cb24c50e9268acfcfdba5169c5c600	reader-146	take		
+2026-12-17T11:03:00Z	rotate-signer-before-migrating|0x9f2e4581d47c2851ea1150ab8126b45c5939d8f5	reader-146	take		
+2026-12-17T11:03:00Z	rotate-signer-before-migrating|0x9f4a06774b30177206685840e31269ac1ef234e7	reader-146	take		
+2026-12-17T11:03:00Z	rotate-signer-before-migrating|0xa007acd766010c49eac1525996b030b472aaeaa2	reader-146	take		
+2026-12-17T11:03:00Z	rotate-signer-before-migrating|0xa0831a893da3c91b9506f4ab286bf3140811b2a1	reader-146	take		
+2026-12-17T11:03:00Z	rotate-signer-before-migrating|0xa1143e401cd2b996987008cf62957491aa428171	reader-146	take		
+2026-12-17T11:03:00Z	rotate-signer-before-migrating|0xa13a962ed48756874d2eafc24f5521a257c6823a	reader-146	take		
+2026-12-17T11:03:00Z	rotate-signer-before-migrating|0xa177794ec01087fd6d15f0649272e3b1d6cde3b0	reader-146	take		
+2026-12-17T11:03:00Z	rotate-signer-before-migrating|0xa1dee9a6765ea4cdce6f03558f8d8395e2e215ed	reader-146	take		
+2026-12-17T11:03:17Z	rotate-signer-before-migrating|0x99b123d13918e30454703fad096e01d4de89c88d	a-99b123d1	author	not-affected	not-affected
+2026-12-17T11:03:52Z	rotate-signer-before-migrating|0x9b0a2866f05cc131a0efc3c291d8eea82c21e874	r-9b0a2866	refuter	disagree	disproof: the removal says neither proxy has a row, but tools/find.py shows a review/ row for 0xd926…4a3d and for 0xeedc…7e15 (lane reader-146); the removal should name those rows. Not used on its own otherwise holds.
+2026-12-17T11:04:24Z	rotate-signer-before-migrating|0x9bbfbc602c2b6b2de55b9b3b9740830f3da93a67	a-9bbfbc60	author	not-affected	not-affected
+2026-12-17T11:05:17Z	rotate-signer-before-migrating|0x941da64542688928c1a81b7e5d4459f844811f9d	r-941da645	refuter	agree	
+2026-12-17T11:05:18Z	rotate-signer-before-migrating|0x9b7fbf505863af3a4a0103430a89ae46df28dde0	a-9b7fbf50	author	finding	candidate INFORMATIONAL PQ-17 as abstraxnpaymaster-9b7fbf50-rotate-signer-before-migrating
+2026-12-17T11:05:40Z	rotate-signer-before-migrating|0x9b3febf8d47ab9c8165e61455a25566d31bdda9d	a-9b3febf8	author	finding	confirmed INFORMATIONAL PQ-17 as tokenclaimer-9b3febf8-rotate-signer-before-migrating
+2026-12-17T11:06:02Z	rotate-signer-before-migrating|0x9b0a2866f05cc131a0efc3c291d8eea82c21e874	reader-146	author	not-affected	not-affected
+2026-12-17T11:06:03Z	rotate-signer-before-migrating|0x941da64542688928c1a81b7e5d4459f844811f9d	reader-146	reader	re-rated	INFORMATIONAL PQ-17: the RenVM signature verifier checks one stored mint authority with plain ECDSA; the owner or the mint authority itself can replace it with updateMintAuthority. Not PQ-15: the authority can already void unused approvals without migrating.
+2026-12-17T11:07:04Z	rotate-signer-before-migrating|0x9b0a2866f05cc131a0efc3c291d8eea82c21e874	r-9b0a2866	refuter	agree	
+2026-12-17T11:08:05Z	rotate-signer-before-migrating|0x9b3febf8d47ab9c8165e61455a25566d31bdda9d	r-9b3febf8	refuter	agree	
+2026-12-17T11:08:23Z	rotate-signer-before-migrating|0x9bbfbc602c2b6b2de55b9b3b9740830f3da93a67	r-9bbfbc60	refuter	agree	
+2026-12-17T11:08:24Z	rotate-signer-before-migrating|0x99b123d13918e30454703fad096e01d4de89c88d	r-99b123d1	refuter	agree	
+2026-12-17T11:10:00Z	rotate-signer-before-migrating|0x9b7fbf505863af3a4a0103430a89ae46df28dde0	r-9b7fbf50	refuter	agree	
+2026-12-17T11:10:21Z	rotate-signer-before-migrating|0x9b3febf8d47ab9c8165e61455a25566d31bdda9d	reader-146	reader	re-rated	INFORMATIONAL PQ-17: TokenClaimer pays a claim only on plain ECDSA signatures from both stored signers (no ERC-1271); the owner can replace a signer with revokeSigner and addSigner.
+2026-12-17T11:10:22Z	rotate-signer-before-migrating|0x9b7fbf505863af3a4a0103430a89ae46df28dde0	reader-146	reader	re-rated	INFORMATIONAL PQ-17: AbstraxnPaymaster checks both modes' signatures with plain ECDSA against its signer set (no ERC-1271); the admin or a manager can add or remove signers.
+2026-12-17T11:11:56Z	rotate-signer-before-migrating|0x9b0a2866f05cc131a0efc3c291d8eea82c21e874	r-9b0a2866-2	refuter	agree	
+2026-12-17T11:12:01Z	rotate-signer-before-migrating|0x99b123d13918e30454703fad096e01d4de89c88d	r-99b123d1-2	refuter	agree	
+2026-12-17T11:12:20Z	rotate-signer-before-migrating|0x9c139ad4cae3bf96c550b3d03e48054ffd85d229	a-9c139ad4	author	not-affected	not-affected
+2026-12-17T11:13:39Z	rotate-signer-before-migrating|0x9bbfbc602c2b6b2de55b9b3b9740830f3da93a67	r-9bbfbc60-2	refuter	agree	
+2026-12-17T11:13:44Z	rotate-signer-before-migrating|0x9c45b486fb155bd1c107086ae042ad51ca9be3cb	a-9c45b486	author	finding	confirmed INFORMATIONAL PQ-17 as whitelist-9c45b486-fixed-signer
+2026-12-17T11:14:39Z	rotate-signer-before-migrating|0x9bf2c76400ecbb22666e43ea2df1449d9690ee2c	a-9bf2c764	author	finding	candidate INFORMATIONAL PQ-17 as bridgeeth-9bf2c764-rotate-signer-before-migrating
+2026-12-17T11:14:59Z	rotate-signer-before-migrating|0x9b0a2866f05cc131a0efc3c291d8eea82c21e874	reader-146	reader	removed	Not used on its own: a Claim implementation holding no ETH; proxies 0xd926fd0e and 0xeedc92da run it at the block, each with its own row. Two refuters agreed on the final text.
+2026-12-17T11:15:00Z	rotate-signer-before-migrating|0x99b123d13918e30454703fad096e01d4de89c88d	reader-146	reader	removed	Not used on its own: an ExecutionNode implementation holding no ETH or WETH; proxy 0xed8877f8 ran it from block 16,267,556 to 16,282,958 and now runs 0x7d58571b; both have rows. Two refuters agreed on the final text.
+2026-12-17T11:15:01Z	rotate-signer-before-migrating|0x9bbfbc602c2b6b2de55b9b3b9740830f3da93a67	reader-146	reader	removed	Not affected: OldeusAuction checks the issuer's signatures with OpenZeppelin 4.8 SignatureChecker, which asks a signer with code through ERC-1271 with the full signature (the #1030 ruling). Two refuters agreed.
+2026-12-17T11:16:50Z	rotate-signer-before-migrating|0x9cec614fb6bcd9c9867b12c0b6eeb4c5d7c6ef6a	a-9cec614f	author	not-affected	not-affected
+2026-12-17T11:16:57Z	rotate-signer-before-migrating|0x9cccb6a6d1f65ded19c283e2282110bc4f628869	a-9cccb6a6	author	finding	confirmed INFORMATIONAL PQ-17 as nft721a-9cccb6a6-rotate-signer-before-migrating
+2026-12-17T11:17:33Z	rotate-signer-before-migrating|0x9c139ad4cae3bf96c550b3d03e48054ffd85d229	r-9c139ad4	refuter	agree	
+2026-12-17T11:18:10Z	rotate-signer-before-migrating|0x9d03ab84646b603b4220d5517a027c4987155722	a-9d03ab84	author	question	a check cannot settle it
+2026-12-17T11:18:28Z	rotate-signer-before-migrating|0x9c45b486fb155bd1c107086ae042ad51ca9be3cb	r-9c45b486	refuter	disagree	direct-path/pattern: publicMint, which needs no signature, is open at the block (roleMint 3, sale active), and whitelistMint in that stage has the same terms; the card must say why the public mint is not the same act, or file it as PQ-19 (signed path lost, direct call works); what-3: should say the public mint is open at the block, not only that the whitelist window closed in 2023
+2026-12-17T11:19:09Z	rotate-signer-before-migrating|0x9bf2c76400ecbb22666e43ea2df1449d9690ee2c	r-9bf2c764	refuter	agree	
+2026-12-17T11:19:37Z	rotate-signer-before-migrating|0x9bf2c76400ecbb22666e43ea2df1449d9690ee2c	reader-146	reader	re-rated	INFORMATIONAL PQ-17: BridgeETH's two withdrawal functions check one stored signer with plain ECDSA (no ERC-1271); a 3-of-4 Safe holding the admin role can replace it with updateAdminAddress.
+2026-12-17T11:20:40Z	rotate-signer-before-migrating|0x9d03ab84646b603b4220d5517a027c4987155722	reader-146	reader	question	Not settled here; released unsettled.
+2026-12-17T11:21:18Z	rotate-signer-before-migrating|0x9c45b486fb155bd1c107086ae042ad51ca9be3cb	a-9c45b486	author	finding	confirmed INFORMATIONAL PQ-17 as whitelist-9c45b486-fixed-signer
+2026-12-17T11:21:30Z	rotate-signer-before-migrating|0x9cccb6a6d1f65ded19c283e2282110bc4f628869	r-9cccb6a6	refuter	agree	
+2026-12-17T11:21:34Z	rotate-signer-before-migrating|0x9cec614fb6bcd9c9867b12c0b6eeb4c5d7c6ef6a	r-9cec614f	refuter	agree	
+2026-12-17T11:21:43Z	rotate-signer-before-migrating|0x9c139ad4cae3bf96c550b3d03e48054ffd85d229	r-9c139ad4-2	refuter	agree	
+2026-12-17T11:22:13Z	rotate-signer-before-migrating|0x9d3e6d2cbb4c6295caa3a4f24bfeabe8f0d0140c	a-9d3e6d2c	author	question	a check cannot settle it
+2026-12-17T11:22:34Z	rotate-signer-before-migrating|0x9c139ad4cae3bf96c550b3d03e48054ffd85d229	reader-146	reader	removed	Not affected: MurePool checks the deposit signature with OpenZeppelin 5.0 SignatureChecker, which asks a signer with code through ERC-1271 with the full signature (the #1030 ruling); createPool is checked by MureConfig, under its own card. Two refuters agreed.
+2026-12-17T11:22:35Z	rotate-signer-before-migrating|0x9cccb6a6d1f65ded19c283e2282110bc4f628869	reader-146	reader	re-rated	INFORMATIONAL PQ-17: XIA ONE's whitelist mint accepts only a plain ECDSA signature from its stored signer (no ERC-1271); the owner can set a new signer with setSigner.
+2026-12-17T11:24:08Z	rotate-signer-before-migrating|0x9dcc5d0d994a951226b37c88d088b5e309e71333	a-9dcc5d0d	author	not-affected	not-affected
+2026-12-17T11:24:29Z	rotate-signer-before-migrating|0x9d3e6d2cbb4c6295caa3a4f24bfeabe8f0d0140c	r-9d3e6d2c	refuter	unsure	a check cannot settle it
+2026-12-17T11:26:17Z	rotate-signer-before-migrating|0x9cec614fb6bcd9c9867b12c0b6eeb4c5d7c6ef6a	r-9cec614f-2	refuter	agree	
+2026-12-17T11:26:23Z	rotate-signer-before-migrating|0x9c45b486fb155bd1c107086ae042ad51ca9be3cb	r-9c45b486	refuter	agree	
+2026-12-17T11:27:06Z	rotate-signer-before-migrating|0x9e17cc7085ce189e305068650f01c3c0d3265c50	a-9e17cc70	author	not-affected	not-affected
+2026-12-17T11:27:27Z	rotate-signer-before-migrating|0x9cec614fb6bcd9c9867b12c0b6eeb4c5d7c6ef6a	reader-146	reader	removed	Not affected: the LaunchPad's buyTokens checks the signer with OpenZeppelin 5.0 SignatureChecker, which asks a signer with code through ERC-1271 with the full signature (the #1030 ruling). Two refuters agreed.
+2026-12-17T11:27:28Z	rotate-signer-before-migrating|0x9c45b486fb155bd1c107086ae042ad51ca9be3cb	reader-146	reader	re-rated	INFORMATIONAL PQ-17, issue fixed-signer: WhiteList's whitelist mint accepts only a plain ECDSA signature from a key the constructor sets and no function replaces; in stages 0-2, which the owner can set, it is the only sale.
+2026-12-17T11:28:01Z	rotate-signer-before-migrating|0x075fb7dcbee5f15d3ca57bc1c5da8961f15897d2	reader-146	add		Added in review: beacon proxy of 0xfc71ada9 that runs implementation 0x9e17cc70 at the block, with its own SIGNER_ROLE; no card, triage entry or row of its own.
+2026-12-17T11:28:04Z	rotate-signer-before-migrating|0x05dab3069edab8a2a5ebd04aba9c1d13be568e9b	reader-146	add		Added in review: beacon proxy of 0xfc71ada9 that runs implementation 0x9e17cc70 at the block, with its own SIGNER_ROLE; no card, triage entry or row of its own.
+2026-12-17T11:28:07Z	rotate-signer-before-migrating|0xa9797109402c69308eb7bf75fe92a77111a98793	reader-146	add		Added in review: beacon proxy of 0xfc71ada9 that runs implementation 0x9e17cc70 at the block, with its own SIGNER_ROLE; no card, triage entry or row of its own.
+2026-12-17T11:28:11Z	rotate-signer-before-migrating|0xeaa8864bf6e27189ba3cf3154c58a08e198cbcbb	reader-146	add		Added in review: beacon proxy of 0xfc71ada9 that runs implementation 0x9e17cc70 at the block, with its own SIGNER_ROLE; no card, triage entry or row of its own.
+2026-12-17T11:28:14Z	rotate-signer-before-migrating|0x2c1a47a015db9767ec508dd3ccba8bc95e389eec	reader-146	add		Added in review: beacon proxy of 0xfc71ada9 that runs implementation 0x9e17cc70 at the block, with its own SIGNER_ROLE; no card, triage entry or row of its own.
+2026-12-17T11:28:17Z	rotate-signer-before-migrating|0x0fdb75d306637f34640d0b1f102e32c275abec22	reader-146	add		Added in review: beacon proxy of 0xfc71ada9 that runs implementation 0x9e17cc70 at the block, with its own SIGNER_ROLE; no card, triage entry or row of its own.
+2026-12-17T11:28:20Z	rotate-signer-before-migrating|0xa749e304a0cb53dc7be644f0be0e0374e417bf56	reader-146	add		Added in review: beacon proxy of 0xfc71ada9 that runs implementation 0x9e17cc70 at the block, with its own SIGNER_ROLE; no card, triage entry or row of its own.
+2026-12-17T11:28:23Z	rotate-signer-before-migrating|0x27586bad371cb82604f69a91c8408a01229e03c7	reader-146	add		Added in review: beacon proxy of 0xfc71ada9 that runs implementation 0x9e17cc70 at the block, with its own SIGNER_ROLE; no card, triage entry or row of its own.
+2026-12-17T11:28:27Z	rotate-signer-before-migrating|0xe0de1afee61ce2483aef4313ff2900802f284df0	reader-146	add		Added in review: beacon proxy of 0xfc71ada9 that runs implementation 0x9e17cc70 at the block, with its own SIGNER_ROLE; no card, triage entry or row of its own.
+2026-12-17T11:28:30Z	rotate-signer-before-migrating|0x3a53fc192554fbf813d40fa8598c5d037f7038b6	reader-146	add		Added in review: beacon proxy of 0xfc71ada9 that runs implementation 0x9e17cc70 at the block, with its own SIGNER_ROLE; no card, triage entry or row of its own.
+2026-12-17T11:28:33Z	rotate-signer-before-migrating|0x7f472890352700f3ae0cbc3b26b46fa0dc25568e	reader-146	add		Added in review: beacon proxy of 0xfc71ada9 that runs implementation 0x9e17cc70 at the block, with its own SIGNER_ROLE; no card, triage entry or row of its own.
+2026-12-17T11:28:36Z	rotate-signer-before-migrating|0x626304e31e126337bdff3ecbb66fd03ea32be0ae	reader-146	add		Added in review: beacon proxy of 0xfc71ada9 that runs implementation 0x9e17cc70 at the block, with its own SIGNER_ROLE; no card, triage entry or row of its own.
+2026-12-17T11:28:39Z	rotate-signer-before-migrating|0xaeee412dc739f384ac9f02bfa0120114eeba1792	reader-146	add		Added in review: beacon proxy of 0xfc71ada9 that runs implementation 0x9e17cc70 at the block, with its own SIGNER_ROLE; no card, triage entry or row of its own.
+2026-12-17T11:28:40Z	rotate-signer-before-migrating|0x9e17cc7085ce189e305068650f01c3c0d3265c50	reader-146	author	not-affected	not-affected
+2026-12-17T11:28:40Z	rotate-signer-before-migrating|0xd1e1dfea781d8c70c32e4b1416bf7ef1f8c95abc	reader-146	add		Added in review: proxy that runs implementation 0x9dcc5d0d at the block, with its own owner; no card, triage entry or row of its own.
+2026-12-17T11:28:41Z	rotate-signer-before-migrating|0x9dcc5d0d994a951226b37c88d088b5e309e71333	reader-146	author	not-affected	not-affected
+2026-12-17T11:28:51Z	rotate-signer-before-migrating|0x9d3e6d2cbb4c6295caa3a4f24bfeabe8f0d0140c	reader-146	reader	question	Not settled here; released unsettled.
+2026-12-17T11:30:16Z	rotate-signer-before-migrating|0x9dcc5d0d994a951226b37c88d088b5e309e71333	r-9dcc5d0d	refuter	agree	
+2026-12-17T11:30:29Z	rotate-signer-before-migrating|0x9f2e4581d47c2851ea1150ab8126b45c5939d8f5	a-9f2e4581	author	question	a check cannot settle it
+2026-12-17T11:30:40Z	rotate-signer-before-migrating|0x9ebf72db09cb24c50e9268acfcfdba5169c5c600	a-9ebf72db	author	finding	candidate INFORMATIONAL PQ-17 as l1resolver-9ebf72db-rotate-signer-before-migrating
+2026-12-17T11:30:51Z	rotate-signer-before-migrating|0x9e17cc7085ce189e305068650f01c3c0d3265c50	r-9e17cc70	refuter	agree	
+2026-12-17T11:32:00Z	rotate-signer-before-migrating|0x9f2e4581d47c2851ea1150ab8126b45c5939d8f5	reader-146	reader	question	Not settled here; released unsettled.
+2026-12-17T11:32:19Z	rotate-signer-before-migrating|0x1bf68a9d1eaee7826b3593c20a0ca93293cb489a	reader-146	add		Live vault proxy; its current implementation is 0xc3430bc8.
+2026-12-17T11:32:44Z	rotate-signer-before-migrating|0x9dcc5d0d994a951226b37c88d088b5e309e71333	r-9dcc5d0d-2	refuter	agree	
+2026-12-17T11:33:03Z	rotate-signer-before-migrating|0x9dcc5d0d994a951226b37c88d088b5e309e71333	reader-146	reader	removed	Not used on its own: an implementation holding no ETH; proxy 0xd1e1dfea runs it at the block with its own owner and has its own row. Two refuters agreed on the final text.
+2026-12-17T11:33:20Z	rotate-signer-before-migrating|0x9e17cc7085ce189e305068650f01c3c0d3265c50	r-9e17cc70-2	refuter	agree	
+2026-12-17T11:33:25Z	rotate-signer-before-migrating|0x9ebf72db09cb24c50e9268acfcfdba5169c5c600	r-9ebf72db	refuter	agree	
+2026-12-17T11:38:11Z	rotate-signer-before-migrating|0x9e17cc7085ce189e305068650f01c3c0d3265c50	reader-146	reader	removed	Not used on its own: the implementation behind beacon 0xfc71ada9, holding no ETH; 13 Fightout beacon proxies run it, each with its own signer role and its own row. Two refuters agreed on the final text.
+2026-12-17T11:38:12Z	rotate-signer-before-migrating|0x9ebf72db09cb24c50e9268acfcfdba5169c5c600	reader-146	reader	re-rated	INFORMATIONAL PQ-17: the facet.eth L1Resolver accepts subname gateway answers only on a plain ECDSA signature from an approved signer (no ERC-1271); the owner can swap signers with addSigners and removeSigner.
+2026-12-17T11:40:26Z	rotate-signer-before-migrating|0xa1143e401cd2b996987008cf62957491aa428171	a-a1143e40	author	finding	candidate INFORMATIONAL PQ-17 as leveragetransformer-a1143e40-rotate-signer-before-migrating
+2026-12-17T11:40:42Z	rotate-signer-before-migrating|0x9f4a06774b30177206685840e31269ac1ef234e7	a-9f4a0677	author	finding	confirmed INFORMATIONAL PQ-17 as treasurehunt-9f4a0677-rotate-signer-before-migrating
+2026-12-17T11:41:22Z	rotate-signer-before-migrating|0xa007acd766010c49eac1525996b030b472aaeaa2	a-a007acd7	author	not-affected	not-affected
+2026-12-17T11:43:44Z	rotate-signer-before-migrating|0x9f4a06774b30177206685840e31269ac1ef234e7	r-9f4a0677	refuter	agree	
+2026-12-17T11:44:08Z	rotate-signer-before-migrating|0xa007acd766010c49eac1525996b030b472aaeaa2	r-a007acd7	refuter	agree	
+2026-12-17T11:48:09Z	rotate-signer-before-migrating|0xa1143e401cd2b996987008cf62957491aa428171	r-a1143e40	refuter	agree	
+2026-12-17T11:48:34Z	rotate-signer-before-migrating|0x9f4a06774b30177206685840e31269ac1ef234e7	reader-146	reader	re-rated	INFORMATIONAL PQ-17: Yuga Labs TreasureHunt adds bonus solvers only on a plain ECDSA signature from its stored bonus key (no ERC-1271); the owner can replace it with setBonusKey. Paused at the block; the owner can unpause.
+2026-12-17T11:48:35Z	rotate-signer-before-migrating|0xa1143e401cd2b996987008cf62957491aa428171	reader-146	reader	re-rated	INFORMATIONAL PQ-17: LeverageTransformer's flashLeverageMint checks approvals with plain ecrecover against its trusted signers (no ERC-1271); the live owner can replace them with setTrustedSigner.
+2026-12-17T11:50:09Z	rotate-signer-before-migrating|0xa007acd766010c49eac1525996b030b472aaeaa2	r-a007acd7-2	refuter	agree	
+2026-12-17T11:50:26Z	rotate-signer-before-migrating|0xa13a962ed48756874d2eafc24f5521a257c6823a	a-a13a962e	author	finding	confirmed INFORMATIONAL PQ-17 as mintabletoken-a13a962e-rotate-signer-before-migrating
+2026-12-17T11:50:36Z	rotate-signer-before-migrating|0xa177794ec01087fd6d15f0649272e3b1d6cde3b0	a-a177794e	author	finding	confirmed INFORMATIONAL PQ-17 as tdhtreasuryv2-a177794e-rotate-signer-before-migrating
+2026-12-17T11:50:38Z	rotate-signer-before-migrating|0xa1dee9a6765ea4cdce6f03558f8d8395e2e215ed	a-a1dee9a6	author	finding	confirmed INFORMATIONAL PQ-17 as feral-a1dee9a6-rotate-signer-before-migrating
+2026-12-17T11:53:19Z	rotate-signer-before-migrating|0xa007acd766010c49eac1525996b030b472aaeaa2	reader-146	reader	removed	Not affected: Staking's stake and unstake check the admin with OpenZeppelin 5.0 SignatureChecker, which asks an admin with code through ERC-1271 with the full signature (the #1030 ruling). Two refuters agreed.
+2026-12-17T11:54:59Z	rotate-signer-before-migrating|0xa177794ec01087fd6d15f0649272e3b1d6cde3b0	r-a177794e	refuter	agree	
+2026-12-17T11:55:45Z	rotate-signer-before-migrating|0xa177794ec01087fd6d15f0649272e3b1d6cde3b0	reader-146	reader	re-rated	INFORMATIONAL PQ-17: TDHTreasuryV2's purchase functions require a plain ECDSA signature from the oracle (no ERC-1271); the owner can replace it with setOracle.
+2026-12-17T11:56:40Z	rotate-signer-before-migrating|0xa1dee9a6765ea4cdce6f03558f8d8395e2e215ed	r-a1dee9a6	refuter	disagree	pattern: the owner can do the same act (mint to anyone) directly with mintTo, shown by an eth_call from the owner at the block; the card should be PQ-19 (signed-shortcut-lost), still INFORMATIONAL, its action may name mintTo besides setOwner
+2026-12-17T11:58:41Z	rotate-signer-before-migrating|0xa13a962ed48756874d2eafc24f5521a257c6823a	r-a13a962e	refuter	agree	
+2026-12-17T11:58:49Z	rotate-signer-before-migrating|0xa1dee9a6765ea4cdce6f03558f8d8395e2e215ed	a-a1dee9a6	author	finding	confirmed INFORMATIONAL PQ-19 as feral-a1dee9a6-signed-shortcut-lost
+2026-12-17T11:58:56Z	rotate-signer-before-migrating|0xa13a962ed48756874d2eafc24f5521a257c6823a	reader-146	reader	re-rated	INFORMATIONAL PQ-17: Unique Fans' mint accepts only a plain ECDSA signature from owner() (no ERC-1271, no unsigned mint); the owner can hand the role to a new key with transferOwnership.
+2026-12-17T11:59:35Z	rotate-signer-before-migrating|0xa1dee9a6765ea4cdce6f03558f8d8395e2e215ed	r-a1dee9a6	refuter	agree	
+2026-12-17T11:59:53Z	rotate-signer-before-migrating|0xa1dee9a6765ea4cdce6f03558f8d8395e2e215ed	reader-146	reader	re-rated	INFORMATIONAL PQ-19, issue signed-shortcut-lost: FERAL's signed mint checks owner() with plain ECDSA, but the owner can still mint to anyone by calling mintTo directly.
+2026-12-17T12:56:38Z	rotate-signer-before-migrating|0x932bee7460381a206c07cdf75a492b9e924167c5	reader-146	file	removed	findings/enigmanft721-932bee74-rotate-signer-before-migrating.md
+2026-12-17T12:56:38Z	rotate-signer-before-migrating|0x937789e0bfdf7c8671cd1d92886907c9b70a1156	reader-146	file	re-rated	findings/executor-937789e0-rotate-signer-before-migrating.md
+2026-12-17T12:56:38Z	rotate-signer-before-migrating|0x93c6fe7e694b072a8c1d10834d9e03ca472f62bb	reader-146	file	removed	findings/galakticgang-93c6fe7e-rotate-signer-before-migrating.md
+2026-12-17T12:56:38Z	rotate-signer-before-migrating|0x941da64542688928c1a81b7e5d4459f844811f9d	reader-146	file	re-rated	findings/renvmsignatureverifierv1-941da645-rotate-signer-before-migrating.md
+2026-12-17T12:56:38Z	rotate-signer-before-migrating|0x993ea2e2203c3e3f1c44018b270298035f2ece4d	reader-146	file	re-rated	findings/allimetaindoor-993ea2e2-fixed-signer.md
+2026-12-17T12:56:38Z	rotate-signer-before-migrating|0x99b123d13918e30454703fad096e01d4de89c88d	reader-146	file	removed	findings/executionnode-99b123d1-rotate-signer-before-migrating.md
+2026-12-17T12:56:38Z	rotate-signer-before-migrating|0x9b0a2866f05cc131a0efc3c291d8eea82c21e874	reader-146	file	removed	findings/claim-9b0a2866-rotate-signer-before-migrating.md
+2026-12-17T12:56:38Z	rotate-signer-before-migrating|0x9b3febf8d47ab9c8165e61455a25566d31bdda9d	reader-146	file	re-rated	findings/tokenclaimer-9b3febf8-rotate-signer-before-migrating.md
+2026-12-17T12:56:38Z	rotate-signer-before-migrating|0x9b7fbf505863af3a4a0103430a89ae46df28dde0	reader-146	file	re-rated	findings/abstraxnpaymaster-9b7fbf50-rotate-signer-before-migrating.md
+2026-12-17T12:56:38Z	rotate-signer-before-migrating|0x9bbfbc602c2b6b2de55b9b3b9740830f3da93a67	reader-146	file	removed	findings/oldeusauction-9bbfbc60-rotate-signer-before-migrating.md
+2026-12-17T12:56:38Z	rotate-signer-before-migrating|0x9bf2c76400ecbb22666e43ea2df1449d9690ee2c	reader-146	file	re-rated	findings/bridgeeth-9bf2c764-rotate-signer-before-migrating.md
+2026-12-17T12:56:38Z	rotate-signer-before-migrating|0x9c139ad4cae3bf96c550b3d03e48054ffd85d229	reader-146	file	removed	findings/murepool-9c139ad4-rotate-signer-before-migrating.md
+2026-12-17T12:56:38Z	rotate-signer-before-migrating|0x9c45b486fb155bd1c107086ae042ad51ca9be3cb	reader-146	file	re-rated	findings/whitelist-9c45b486-fixed-signer.md
+2026-12-17T12:56:38Z	rotate-signer-before-migrating|0x9cccb6a6d1f65ded19c283e2282110bc4f628869	reader-146	file	re-rated	findings/nft721a-9cccb6a6-rotate-signer-before-migrating.md
+2026-12-17T12:56:38Z	rotate-signer-before-migrating|0x9cec614fb6bcd9c9867b12c0b6eeb4c5d7c6ef6a	reader-146	file	removed	findings/launchpad-9cec614f-rotate-signer-before-migrating.md
+2026-12-17T12:56:38Z	rotate-signer-before-migrating|0x9dcc5d0d994a951226b37c88d088b5e309e71333	reader-146	file	removed	findings/managementupgradeable-9dcc5d0d-rotate-signer-before-migrating.md
+2026-12-17T12:56:38Z	rotate-signer-before-migrating|0x9e17cc7085ce189e305068650f01c3c0d3265c50	reader-146	file	removed	findings/fightout-fighter-nft-9e17cc70-rotate-signer-before-migrating.md
+2026-12-17T12:56:38Z	rotate-signer-before-migrating|0x9ebf72db09cb24c50e9268acfcfdba5169c5c600	reader-146	file	re-rated	findings/l1resolver-9ebf72db-rotate-signer-before-migrating.md
+2026-12-17T12:56:38Z	rotate-signer-before-migrating|0x9f4a06774b30177206685840e31269ac1ef234e7	reader-146	file	re-rated	findings/treasurehunt-9f4a0677-rotate-signer-before-migrating.md
+2026-12-17T12:56:38Z	rotate-signer-before-migrating|0xa007acd766010c49eac1525996b030b472aaeaa2	reader-146	file	removed	findings/staking-a007acd7-rotate-signer-before-migrating.md
+2026-12-17T12:56:38Z	rotate-signer-before-migrating|0xa1143e401cd2b996987008cf62957491aa428171	reader-146	file	re-rated	findings/leveragetransformer-a1143e40-rotate-signer-before-migrating.md
+2026-12-17T12:56:38Z	rotate-signer-before-migrating|0xa13a962ed48756874d2eafc24f5521a257c6823a	reader-146	file	re-rated	findings/mintabletoken-a13a962e-rotate-signer-before-migrating.md
+2026-12-17T12:56:38Z	rotate-signer-before-migrating|0xa177794ec01087fd6d15f0649272e3b1d6cde3b0	reader-146	file	re-rated	findings/tdhtreasuryv2-a177794e-rotate-signer-before-migrating.md
+2026-12-17T12:56:38Z	rotate-signer-before-migrating|0xa1dee9a6765ea4cdce6f03558f8d8395e2e215ed	reader-146	file	re-rated	findings/feral-a1dee9a6-signed-shortcut-lost.md
+2026-12-17T13:56:11Z	rotate-signer-before-migrating|0x05dab3069edab8a2a5ebd04aba9c1d13be568e9b	reader-146	take		
+2026-12-17T13:56:11Z	rotate-signer-before-migrating|0x075fb7dcbee5f15d3ca57bc1c5da8961f15897d2	reader-146	take		
+2026-12-17T13:56:11Z	rotate-signer-before-migrating|0x0fdb75d306637f34640d0b1f102e32c275abec22	reader-146	take		
+2026-12-17T13:56:11Z	rotate-signer-before-migrating|0x1bf68a9d1eaee7826b3593c20a0ca93293cb489a	reader-146	take		
+2026-12-17T13:56:11Z	rotate-signer-before-migrating|0x27586bad371cb82604f69a91c8408a01229e03c7	reader-146	take		
+2026-12-17T13:56:11Z	rotate-signer-before-migrating|0x2c1a47a015db9767ec508dd3ccba8bc95e389eec	reader-146	take		
+2026-12-17T13:56:11Z	rotate-signer-before-migrating|0x3a53fc192554fbf813d40fa8598c5d037f7038b6	reader-146	take		
+2026-12-17T13:56:11Z	rotate-signer-before-migrating|0x47ddb6a433b76117a98fbeab5320d8b67d468e31	reader-146	take		
+2026-12-17T13:56:11Z	rotate-signer-before-migrating|0x626304e31e126337bdff3ecbb66fd03ea32be0ae	reader-146	take		
+2026-12-17T13:56:11Z	rotate-signer-before-migrating|0x7f472890352700f3ae0cbc3b26b46fa0dc25568e	reader-146	take		
+2026-12-17T13:56:11Z	rotate-signer-before-migrating|0x99a578d69de78480e621f9dd1de4efa104b8d91e	reader-146	take		
+2026-12-17T13:56:11Z	rotate-signer-before-migrating|0xa1f42567559aba5ff0aac84cde1aaf1f9dbb888f	reader-146	take		
+2026-12-17T13:56:11Z	rotate-signer-before-migrating|0xa749e304a0cb53dc7be644f0be0e0374e417bf56	reader-146	take		
+2026-12-17T13:56:11Z	rotate-signer-before-migrating|0xa9797109402c69308eb7bf75fe92a77111a98793	reader-146	take		
+2026-12-17T13:56:11Z	rotate-signer-before-migrating|0xabc5e2d6cedbf0fa1c14d9682a802e94e41c785f	reader-146	take		
+2026-12-17T13:56:11Z	rotate-signer-before-migrating|0xaeee412dc739f384ac9f02bfa0120114eeba1792	reader-146	take		
+2026-12-17T13:56:11Z	rotate-signer-before-migrating|0xb22bf6d25ee94b445e487f3005c7c32854a7481a	reader-146	take		
+2026-12-17T13:56:11Z	rotate-signer-before-migrating|0xbfd8782e274b12de01c41151c2277308270c74f1	reader-146	take		
+2026-12-17T13:56:11Z	rotate-signer-before-migrating|0xc911c4b7dcd8b656d060a2f68795324c25ba9b41	reader-146	take		
+2026-12-17T13:56:11Z	rotate-signer-before-migrating|0xd1e1dfea781d8c70c32e4b1416bf7ef1f8c95abc	reader-146	take		
+2026-12-17T13:56:11Z	rotate-signer-before-migrating|0xd926fd0e11cbec27648f32977e4cb0b5868f4a3d	reader-146	take		
+2026-12-17T13:56:11Z	rotate-signer-before-migrating|0xdb7722f2dc692857b92fe015d17aaa1dea94210c	reader-146	take		
+2026-12-17T13:56:11Z	rotate-signer-before-migrating|0xe0de1afee61ce2483aef4313ff2900802f284df0	reader-146	take		
+2026-12-17T13:56:11Z	rotate-signer-before-migrating|0xe1bb9a98ff9a4f560bef6a6db707dfc806ebef46	reader-146	take		
+2026-12-17T13:56:11Z	rotate-signer-before-migrating|0xe1fe881845ce91d16628a677cff12584476955ce	reader-146	take		
+2026-12-17T13:56:11Z	rotate-signer-before-migrating|0xeaa8864bf6e27189ba3cf3154c58a08e198cbcbb	reader-146	take		
+2026-12-17T13:56:11Z	rotate-signer-before-migrating|0xed8877f8536781d2fc40c1e0054cbeb8fd960ee4	reader-146	take		
+2026-12-17T13:56:11Z	rotate-signer-before-migrating|0xeedc92da5417241b2a518d9e1756b7f1cb6b7e15	reader-146	take		
+2026-12-17T13:56:22Z	rotate-signer-before-migrating|0x1bf68a9d1eaee7826b3593c20a0ca93293cb489a	a-1bf68a9d	author	finding	candidate INFORMATIONAL PQ-17 as ethvault-1bf68a9d-rotate-signer-before-migrating
+2026-12-17T14:00:38Z	rotate-signer-before-migrating|0x1bf68a9d1eaee7826b3593c20a0ca93293cb489a	r-1bf68a9d	refuter	disagree	what-1: the running implementation lets the policy admin 0x09f3320e8d2dbd8913659bab28940bb4f041ead8 switch withdrawals back on (changeActivate reverts when the vault's wallet calls it); the card should say the policy admin can switch them on, and the validators' wallet can appoint the policy admin
+2026-12-17T14:01:44Z	rotate-signer-before-migrating|0x1bf68a9d1eaee7826b3593c20a0ca93293cb489a	a-1bf68a9d	author	finding	candidate INFORMATIONAL PQ-17 as ethvault-1bf68a9d-rotate-signer-before-migrating
+2026-12-17T14:02:32Z	rotate-signer-before-migrating|0x1bf68a9d1eaee7826b3593c20a0ca93293cb489a	r-1bf68a9d	refuter	agree	
+2026-12-17T14:04:00Z	rotate-signer-before-migrating|0xdb7722f2dc692857b92fe015d17aaa1dea94210c	a-db7722f2	author	finding	confirmed INFORMATIONAL PQ-17 as charginggateway-db7722f2-rotate-signer-before-migrating
+2026-12-17T14:07:01Z	rotate-signer-before-migrating|0xd926fd0e11cbec27648f32977e4cb0b5868f4a3d	a-d926fd0e	author	finding	candidate INFORMATIONAL PQ-17 as claim-d926fd0e-signer-upgrade-only
+2026-12-17T14:07:30Z	rotate-signer-before-migrating|0xabc5e2d6cedbf0fa1c14d9682a802e94e41c785f	a-abc5e2d6	author	finding	confirmed INFORMATIONAL PQ-17 as wqbridge-abc5e2d6-rotate-signer-before-migrating
+2026-12-17T14:07:55Z	rotate-signer-before-migrating|0x1bf68a9d1eaee7826b3593c20a0ca93293cb489a	reader-146	reader	re-rated	INFORMATIONAL PQ-17, a candidate: Orbit Bridge EthVault withdrawals need ECDSA signatures from 6 of 9 validators (no ERC-1271); the validators' multisig can replace any of them with replaceOwner by direct calls. Code cited from bytecode.
+2026-12-17T14:09:43Z	rotate-signer-before-migrating|0xdb7722f2dc692857b92fe015d17aaa1dea94210c	r-db7722f2	refuter	agree	
+2026-12-17T14:10:11Z	rotate-signer-before-migrating|0xd926fd0e11cbec27648f32977e4cb0b5868f4a3d	r-d926fd0e	refuter	unsure	key-state: the card never names its one signer, and whether that signer already has code (which would break payouts at activation with nobody migrating) could not be checked
+2026-12-17T14:10:27Z	rotate-signer-before-migrating|0xabc5e2d6cedbf0fa1c14d9682a802e94e41c785f	r-abc5e2d6	refuter	agree	
+2026-12-17T14:10:48Z	rotate-signer-before-migrating|0xdb7722f2dc692857b92fe015d17aaa1dea94210c	reader-146	reader	re-rated	INFORMATIONAL PQ-17: the ChargingGateway proxy checks deposits, merchant sign-ups and withdrawals against one server signer with plain ECDSA (no ERC-1271); the admin can replace it with setSigner.
+2026-12-17T14:10:49Z	rotate-signer-before-migrating|0xabc5e2d6cedbf0fa1c14d9682a802e94e41c785f	reader-146	reader	re-rated	INFORMATIONAL PQ-17: the WorkQuest bridge pays a redeem only on a plain ECDSA signature from a validator-role key (no ERC-1271); an admin can grant the role to a new key.
+2026-12-17T14:12:42Z	rotate-signer-before-migrating|0xd926fd0e11cbec27648f32977e4cb0b5868f4a3d	a-d926fd0e	author	finding	candidate INFORMATIONAL PQ-17 as claim-d926fd0e-signer-upgrade-only
+2026-12-17T14:13:51Z	rotate-signer-before-migrating|0xe1bb9a98ff9a4f560bef6a6db707dfc806ebef46	a-e1bb9a98	author	question	a check cannot settle it
+2026-12-17T14:14:30Z	rotate-signer-before-migrating|0x47ddb6a433b76117a98fbeab5320d8b67d468e31	a-47ddb6a4	author	finding	confirmed INFORMATIONAL PQ-17 as ownedupgradeabilityxbridgeproxy-47ddb6a4-rotate-signer-before-migrating
+2026-12-17T14:15:08Z	rotate-signer-before-migrating|0xeedc92da5417241b2a518d9e1756b7f1cb6b7e15	a-eedc92da	author	finding	confirmed INFORMATIONAL PQ-17 as claim-eedc92da-signer-upgrade-only
+2026-12-17T14:16:25Z	rotate-signer-before-migrating|0xe1bb9a98ff9a4f560bef6a6db707dfc806ebef46	reader-146	reader	question	Not settled here; released unsettled.
+2026-12-17T14:16:49Z	rotate-signer-before-migrating|0xd926fd0e11cbec27648f32977e4cb0b5868f4a3d	r-d926fd0e	refuter	agree	
+2026-12-17T14:18:04Z	rotate-signer-before-migrating|0x47ddb6a433b76117a98fbeab5320d8b67d468e31	r-47ddb6a4	refuter	agree	
+2026-12-17T14:18:28Z	rotate-signer-before-migrating|0xed8877f8536781d2fc40c1e0054cbeb8fd960ee4	a-ed8877f8	author	question	a check cannot settle it
+2026-12-17T14:18:32Z	rotate-signer-before-migrating|0x99a578d69de78480e621f9dd1de4efa104b8d91e	a-99a578d6	author	question	a check cannot settle it
+2026-12-17T14:20:46Z	rotate-signer-before-migrating|0xbfd8782e274b12de01c41151c2277308270c74f1	a-bfd8782e	author	question	a check cannot settle it
+2026-12-17T14:24:19Z	rotate-signer-before-migrating|0xeedc92da5417241b2a518d9e1756b7f1cb6b7e15	r-eedc92da	refuter	disagree	activity/what: the contract looks idle since the 2025-06-09 payout. The TUBES, BG18 and TUBE2 balances have not changed since block 22,663,653, the signer sent no transaction to it after that payout, and the owner sent none at all (nonce 24). The notice should state this dormancy, which the owner could end by restarting payouts, instead of 'not established'. Everything else, including signer-upgrade-only/PQ-17 INFORMATIONAL, holds.
+2026-12-17T14:24:50Z	rotate-signer-before-migrating|0xd926fd0e11cbec27648f32977e4cb0b5868f4a3d	reader-146	reader	re-rated	INFORMATIONAL PQ-17, issue signer-upgrade-only, a candidate: this Claim proxy pays out on a plain ecrecover signature from its one signer 0xeecc0ff5; addNewSigner only raises the count and nothing removes a signer, so only a ProxyAdmin upgrade can replace the key.
+2026-12-17T14:24:51Z	rotate-signer-before-migrating|0x47ddb6a433b76117a98fbeab5320d8b67d468e31	reader-146	reader	re-rated	INFORMATIONAL PQ-17: this XBridge proxy unlocks only on plain ECDSA signatures from all seven stored signers (no ERC-1271); the live owner can replace them with changeAdmin. In maintenance at the block.
+2026-12-17T14:25:50Z	rotate-signer-before-migrating|0x99a578d69de78480e621f9dd1de4efa104b8d91e	reader-146	reader	question	Not settled here; released unsettled.
+2026-12-17T14:25:50Z	rotate-signer-before-migrating|0xbfd8782e274b12de01c41151c2277308270c74f1	reader-146	reader	question	Not settled here; released unsettled.
+2026-12-17T14:25:50Z	rotate-signer-before-migrating|0xed8877f8536781d2fc40c1e0054cbeb8fd960ee4	reader-146	reader	question	Not settled here; released unsettled.
+2026-12-17T14:25:53Z	rotate-signer-before-migrating|0xeedc92da5417241b2a518d9e1756b7f1cb6b7e15	a-eedc92da	author	finding	confirmed INFORMATIONAL PQ-17 as claim-eedc92da-signer-upgrade-only
+2026-12-17T14:26:48Z	rotate-signer-before-migrating|0xeedc92da5417241b2a518d9e1756b7f1cb6b7e15	reader-146	author	finding	confirmed INFORMATIONAL PQ-17 as claim-eedc92da-signer-upgrade-only
+2026-12-17T14:27:39Z	rotate-signer-before-migrating|0xeedc92da5417241b2a518d9e1756b7f1cb6b7e15	r-eedc92da	refuter	agree	
+2026-12-17T14:28:45Z	rotate-signer-before-migrating|0xeedc92da5417241b2a518d9e1756b7f1cb6b7e15	reader-146	reader	re-rated	INFORMATIONAL PQ-17, issue signer-upgrade-only: this Claim proxy pays out on a plain ecrecover signature from its one signer 0xeecc0ff5; addNewSigner only raises the count and nothing removes a signer, so only a ProxyAdmin upgrade can replace the key. Dormant at the block.
+2026-12-17T14:29:04Z	rotate-signer-before-migrating|0x626304e31e126337bdff3ecbb66fd03ea32be0ae	a-626304e3	author	finding	candidate INFORMATIONAL PQ-17 as fightout-fighter-nft-626304e3-rotate-signer-before-migrating
+2026-12-17T14:29:13Z	rotate-signer-before-migrating|0xd1e1dfea781d8c70c32e4b1416bf7ef1f8c95abc	a-d1e1dfea	author	finding	candidate INFORMATIONAL PQ-17 as managementupgradeable-d1e1dfea-rotate-signer-before-migrating
+2026-12-17T14:29:14Z	rotate-signer-before-migrating|0x075fb7dcbee5f15d3ca57bc1c5da8961f15897d2	a-075fb7dc	author	finding	confirmed INFORMATIONAL PQ-17 as fightout-fighter-nft-075fb7dc-rotate-signer-before-migrating
+2026-12-17T14:33:36Z	rotate-signer-before-migrating|0x626304e31e126337bdff3ecbb66fd03ea32be0ae	r-626304e3	refuter	disagree	action: empty, but the fix is established; it should read 'Grant SIGNER_ROLE to a new key and revoke the old one before the signer key moves its account to code.'
+2026-12-17T14:33:58Z	rotate-signer-before-migrating|0xd1e1dfea781d8c70c32e4b1416bf7ef1f8c95abc	r-d1e1dfea	refuter	agree	
+2026-12-17T14:34:13Z	rotate-signer-before-migrating|0x075fb7dcbee5f15d3ca57bc1c5da8961f15897d2	r-075fb7dc	refuter	agree	
+2026-12-17T14:34:34Z	rotate-signer-before-migrating|0xd1e1dfea781d8c70c32e4b1416bf7ef1f8c95abc	reader-146	reader	re-rated	INFORMATIONAL PQ-17, a candidate: this proxy's isKYCPassed accepts a KYC signer only on plain ECDSA and only if it holds permission 4; the owner can grant or revoke that permission with setPermission.
+2026-12-17T14:34:35Z	rotate-signer-before-migrating|0x075fb7dcbee5f15d3ca57bc1c5da8961f15897d2	reader-146	reader	re-rated	INFORMATIONAL PQ-17: this Fightout fighter NFT beacon proxy accepts claims only on a plain ECDSA signature from a SIGNER_ROLE holder (no ERC-1271); the DEFAULT_ADMIN_ROLE holder can grant the role to a new key.
+2026-12-17T14:35:51Z	rotate-signer-before-migrating|0x626304e31e126337bdff3ecbb66fd03ea32be0ae	a-626304e3	author	finding	confirmed INFORMATIONAL PQ-17 as fightout-fighter-nft-626304e3-rotate-signer-before-migrating
+2026-12-17T14:37:25Z	rotate-signer-before-migrating|0x05dab3069edab8a2a5ebd04aba9c1d13be568e9b	a-05dab306	author	finding	confirmed INFORMATIONAL PQ-17 as fightout-fighter-nft-05dab306-rotate-signer-before-migrating
+2026-12-17T14:38:16Z	rotate-signer-before-migrating|0xa9797109402c69308eb7bf75fe92a77111a98793	a-a9797109	author	finding	confirmed INFORMATIONAL PQ-17 as fightout-fighter-nft-a9797109-rotate-signer-before-migrating
+2026-12-17T14:39:13Z	rotate-signer-before-migrating|0x626304e31e126337bdff3ecbb66fd03ea32be0ae	r-626304e3	refuter	agree	
+2026-12-17T14:39:55Z	rotate-signer-before-migrating|0x626304e31e126337bdff3ecbb66fd03ea32be0ae	reader-146	reader	re-rated	Migration notice: SIGNER_ROLE holder signs claims with ECDSA; the default admin can rotate it first. Refuter agrees after the action was filled.
+2026-12-17T14:40:41Z	rotate-signer-before-migrating|0xeaa8864bf6e27189ba3cf3154c58a08e198cbcbb	a-eaa8864b	author	finding	confirmed INFORMATIONAL PQ-17 as fightout-fighter-nft-eaa8864b-rotate-signer-before-migrating
+2026-12-17T14:40:55Z	rotate-signer-before-migrating|0x2c1a47a015db9767ec508dd3ccba8bc95e389eec	a-2c1a47a0	author	finding	confirmed INFORMATIONAL PQ-17 as fightout-fighter-nft-2c1a47a0-rotate-signer-before-migrating
+2026-12-17T14:41:25Z	rotate-signer-before-migrating|0xa9797109402c69308eb7bf75fe92a77111a98793	r-a9797109	refuter	agree	
+2026-12-17T14:44:01Z	rotate-signer-before-migrating|0x05dab3069edab8a2a5ebd04aba9c1d13be568e9b	r-05dab306	refuter	agree	
+2026-12-17T14:44:21Z	rotate-signer-before-migrating|0x05dab3069edab8a2a5ebd04aba9c1d13be568e9b	reader-146	reader	re-rated	Migration notice: SIGNER_ROLE holder signs claims with ECDSA; the default admin can rotate it first. Refuter agrees.
+2026-12-17T14:44:25Z	rotate-signer-before-migrating|0xa9797109402c69308eb7bf75fe92a77111a98793	reader-146	reader	re-rated	Migration notice: SIGNER_ROLE holder signs claims with ECDSA; the default admin can rotate it first. Refuter agrees.
+2026-12-17T14:46:32Z	rotate-signer-before-migrating|0x2c1a47a015db9767ec508dd3ccba8bc95e389eec	r-2c1a47a0	refuter	agree	
+2026-12-17T14:46:46Z	rotate-signer-before-migrating|0xa749e304a0cb53dc7be644f0be0e0374e417bf56	a-a749e304	author	finding	confirmed INFORMATIONAL PQ-17 as fightout-fighter-nft-a749e304-rotate-signer-before-migrating
+2026-12-17T14:47:02Z	rotate-signer-before-migrating|0x0fdb75d306637f34640d0b1f102e32c275abec22	a-0fdb75d3	author	finding	confirmed INFORMATIONAL PQ-17 as fightout-fighter-nft-0fdb75d3-rotate-signer-before-migrating
+2026-12-17T14:49:17Z	rotate-signer-before-migrating|0xeaa8864bf6e27189ba3cf3154c58a08e198cbcbb	r-eaa8864b	refuter	agree	
+2026-12-17T14:49:41Z	rotate-signer-before-migrating|0xeaa8864bf6e27189ba3cf3154c58a08e198cbcbb	reader-146	reader	re-rated	Migration notice: SIGNER_ROLE holder signs claims with ECDSA; the default admin can rotate it first. Refuter agrees.
+2026-12-17T14:49:44Z	rotate-signer-before-migrating|0x2c1a47a015db9767ec508dd3ccba8bc95e389eec	reader-146	reader	re-rated	Migration notice: SIGNER_ROLE holder signs claims with ECDSA; the default admin can rotate it first. Refuter agrees.
+2026-12-17T14:52:39Z	rotate-signer-before-migrating|0x27586bad371cb82604f69a91c8408a01229e03c7	a-27586bad	author	finding	confirmed INFORMATIONAL PQ-17 as fightout-fighter-nft-27586bad-rotate-signer-before-migrating
+2026-12-17T14:52:51Z	rotate-signer-before-migrating|0xe0de1afee61ce2483aef4313ff2900802f284df0	a-e0de1afe	author	finding	confirmed INFORMATIONAL PQ-17 as fightout-fighter-nft-e0de1afe-rotate-signer-before-migrating
+2026-12-17T14:53:02Z	rotate-signer-before-migrating|0xa749e304a0cb53dc7be644f0be0e0374e417bf56	r-a749e304	refuter	agree	
+2026-12-17T14:53:37Z	rotate-signer-before-migrating|0x0fdb75d306637f34640d0b1f102e32c275abec22	r-0fdb75d3	refuter	agree	
+2026-12-17T14:53:58Z	rotate-signer-before-migrating|0x0fdb75d306637f34640d0b1f102e32c275abec22	reader-146	reader	re-rated	Migration notice: SIGNER_ROLE holder signs claims with ECDSA; the default admin can rotate it first. Refuter agrees.
+2026-12-17T14:54:02Z	rotate-signer-before-migrating|0xa749e304a0cb53dc7be644f0be0e0374e417bf56	reader-146	reader	re-rated	Migration notice: SIGNER_ROLE holder signs claims with ECDSA; the default admin can rotate it first. Refuter agrees.
+2026-12-17T14:56:08Z	rotate-signer-before-migrating|0x7f472890352700f3ae0cbc3b26b46fa0dc25568e	a-7f472890	author	finding	confirmed INFORMATIONAL PQ-17 as fightout-fighter-nft-7f472890-rotate-signer-before-migrating
+2026-12-17T14:56:37Z	rotate-signer-before-migrating|0x27586bad371cb82604f69a91c8408a01229e03c7	r-27586bad	refuter	agree	
+2026-12-17T14:56:49Z	rotate-signer-before-migrating|0x3a53fc192554fbf813d40fa8598c5d037f7038b6	a-3a53fc19	author	finding	confirmed INFORMATIONAL PQ-17 as fightout-fighter-nft-3a53fc19-rotate-signer-before-migrating
+2026-12-17T14:57:24Z	rotate-signer-before-migrating|0xe0de1afee61ce2483aef4313ff2900802f284df0	r-e0de1afe	refuter	agree	
+2026-12-17T14:57:43Z	rotate-signer-before-migrating|0x27586bad371cb82604f69a91c8408a01229e03c7	reader-146	reader	re-rated	Migration notice: SIGNER_ROLE holder signs claims with ECDSA; the default admin can rotate it first. Refuter agrees.
+2026-12-17T14:57:47Z	rotate-signer-before-migrating|0xe0de1afee61ce2483aef4313ff2900802f284df0	reader-146	reader	re-rated	Migration notice: SIGNER_ROLE holder signs claims with ECDSA; the default admin can rotate it first. Refuter agrees.
+2026-12-17T14:59:55Z	rotate-signer-before-migrating|0x7f472890352700f3ae0cbc3b26b46fa0dc25568e	r-7f472890	refuter	agree	
+2026-12-17T15:00:50Z	rotate-signer-before-migrating|0x3a53fc192554fbf813d40fa8598c5d037f7038b6	r-3a53fc19	refuter	agree	
+2026-12-17T15:01:07Z	rotate-signer-before-migrating|0xaeee412dc739f384ac9f02bfa0120114eeba1792	a-aeee412d	author	finding	confirmed INFORMATIONAL PQ-17 as fightout-fighter-nft-aeee412d-rotate-signer-before-migrating
+2026-12-17T15:01:25Z	rotate-signer-before-migrating|0x3a53fc192554fbf813d40fa8598c5d037f7038b6	reader-146	reader	re-rated	Migration notice: SIGNER_ROLE holder signs claims with ECDSA; the default admin can rotate it first. Refuter agrees.
+2026-12-17T15:01:29Z	rotate-signer-before-migrating|0x7f472890352700f3ae0cbc3b26b46fa0dc25568e	reader-146	reader	re-rated	Migration notice: SIGNER_ROLE holder signs claims with ECDSA; the default admin can rotate it first. Refuter agrees.
+2026-12-17T15:05:28Z	rotate-signer-before-migrating|0xaeee412dc739f384ac9f02bfa0120114eeba1792	r-aeee412d	refuter	agree	
+2026-12-17T15:05:47Z	rotate-signer-before-migrating|0xaeee412dc739f384ac9f02bfa0120114eeba1792	reader-146	reader	re-rated	Migration notice: SIGNER_ROLE holder signs claims with ECDSA; the default admin can rotate it first. Refuter agrees.
+2026-12-17T15:07:30Z	rotate-signer-before-migrating|0x05dab3069edab8a2a5ebd04aba9c1d13be568e9b	reader-146	file	re-rated	findings/fightout-fighter-nft-05dab306-rotate-signer-before-migrating.md
+2026-12-17T15:07:30Z	rotate-signer-before-migrating|0x075fb7dcbee5f15d3ca57bc1c5da8961f15897d2	reader-146	file	re-rated	findings/fightout-fighter-nft-075fb7dc-rotate-signer-before-migrating.md
+2026-12-17T15:07:30Z	rotate-signer-before-migrating|0x0fdb75d306637f34640d0b1f102e32c275abec22	reader-146	file	re-rated	findings/fightout-fighter-nft-0fdb75d3-rotate-signer-before-migrating.md
+2026-12-17T15:07:30Z	rotate-signer-before-migrating|0x1bf68a9d1eaee7826b3593c20a0ca93293cb489a	reader-146	file	re-rated	findings/ethvault-1bf68a9d-rotate-signer-before-migrating.md
+2026-12-17T15:07:30Z	rotate-signer-before-migrating|0x27586bad371cb82604f69a91c8408a01229e03c7	reader-146	file	re-rated	findings/fightout-fighter-nft-27586bad-rotate-signer-before-migrating.md
+2026-12-17T15:07:30Z	rotate-signer-before-migrating|0x2c1a47a015db9767ec508dd3ccba8bc95e389eec	reader-146	file	re-rated	findings/fightout-fighter-nft-2c1a47a0-rotate-signer-before-migrating.md
+2026-12-17T15:07:30Z	rotate-signer-before-migrating|0x3a53fc192554fbf813d40fa8598c5d037f7038b6	reader-146	file	re-rated	findings/fightout-fighter-nft-3a53fc19-rotate-signer-before-migrating.md
+2026-12-17T15:07:30Z	rotate-signer-before-migrating|0x47ddb6a433b76117a98fbeab5320d8b67d468e31	reader-146	file	re-rated	findings/ownedupgradeabilityxbridgeproxy-47ddb6a4-rotate-signer-before-migrating.md
+2026-12-17T15:07:30Z	rotate-signer-before-migrating|0x626304e31e126337bdff3ecbb66fd03ea32be0ae	reader-146	file	re-rated	findings/fightout-fighter-nft-626304e3-rotate-signer-before-migrating.md
+2026-12-17T15:07:30Z	rotate-signer-before-migrating|0x7f472890352700f3ae0cbc3b26b46fa0dc25568e	reader-146	file	re-rated	findings/fightout-fighter-nft-7f472890-rotate-signer-before-migrating.md
+2026-12-17T15:07:30Z	rotate-signer-before-migrating|0xa749e304a0cb53dc7be644f0be0e0374e417bf56	reader-146	file	re-rated	findings/fightout-fighter-nft-a749e304-rotate-signer-before-migrating.md
+2026-12-17T15:07:30Z	rotate-signer-before-migrating|0xa9797109402c69308eb7bf75fe92a77111a98793	reader-146	file	re-rated	findings/fightout-fighter-nft-a9797109-rotate-signer-before-migrating.md
+2026-12-17T15:07:30Z	rotate-signer-before-migrating|0xabc5e2d6cedbf0fa1c14d9682a802e94e41c785f	reader-146	file	re-rated	findings/wqbridge-abc5e2d6-rotate-signer-before-migrating.md
+2026-12-17T15:07:30Z	rotate-signer-before-migrating|0xaeee412dc739f384ac9f02bfa0120114eeba1792	reader-146	file	re-rated	findings/fightout-fighter-nft-aeee412d-rotate-signer-before-migrating.md
+2026-12-17T15:07:30Z	rotate-signer-before-migrating|0xd1e1dfea781d8c70c32e4b1416bf7ef1f8c95abc	reader-146	file	re-rated	findings/managementupgradeable-d1e1dfea-rotate-signer-before-migrating.md
+2026-12-17T15:07:30Z	rotate-signer-before-migrating|0xd926fd0e11cbec27648f32977e4cb0b5868f4a3d	reader-146	file	re-rated	findings/claim-d926fd0e-signer-upgrade-only.md
+2026-12-17T15:07:30Z	rotate-signer-before-migrating|0xdb7722f2dc692857b92fe015d17aaa1dea94210c	reader-146	file	re-rated	findings/charginggateway-db7722f2-rotate-signer-before-migrating.md
+2026-12-17T15:07:30Z	rotate-signer-before-migrating|0xe0de1afee61ce2483aef4313ff2900802f284df0	reader-146	file	re-rated	findings/fightout-fighter-nft-e0de1afe-rotate-signer-before-migrating.md
+2026-12-17T15:07:30Z	rotate-signer-before-migrating|0xeaa8864bf6e27189ba3cf3154c58a08e198cbcbb	reader-146	file	re-rated	findings/fightout-fighter-nft-eaa8864b-rotate-signer-before-migrating.md
+2026-12-17T15:07:30Z	rotate-signer-before-migrating|0xeedc92da5417241b2a518d9e1756b7f1cb6b7e15	reader-146	file	re-rated	findings/claim-eedc92da-signer-upgrade-only.md

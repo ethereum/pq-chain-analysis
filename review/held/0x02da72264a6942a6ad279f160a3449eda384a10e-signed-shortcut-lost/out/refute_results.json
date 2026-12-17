@@ -1,56 +1,56 @@
 [
  {
-  "id": "proxy-slot",
-  "says": "the EIP-1967 slot points at the verified implementation the card cites",
+  "id": "impl-slot",
+  "says": "the proxy's EIP-1967 slot points at the verified implementation 0x5680d0dba7a8f8ad218d8290d9890809c308174f that the card describes",
   "status": "ok",
   "found": "0x0000000000000000000000005680d0dba7a8f8ad218d8290d9890809c308174f"
  },
  {
+  "id": "no-1271",
+  "says": "the ERC-1271 selector 1626ba7e is nowhere in the runtime code, so no code-account signer gets a second path",
+  "status": "ok",
+  "found": "0x1626ba7e absent"
+ },
+ {
+  "id": "permit-in-code",
+  "says": "the deployed code dispatches permit, so the signed path is real on the proxy",
+  "status": "ok",
+  "found": "0xd505accf present"
+ },
+ {
+  "id": "approve-in-code",
+  "says": "the deployed code dispatches approve, so the direct path is real on the proxy",
+  "status": "ok",
+  "found": "0x095ea7b3 present"
+ },
+ {
   "id": "owner-eoa",
-  "says": "the owner that can mint and pause is a plain EOA, not a contract",
+  "says": "the owner and auto owner key is a plain EOA with no code, so it can act (mint, pause, unpause)",
   "status": "ok",
   "found": "empty, 0 bytes"
  },
  {
-  "id": "supply-0",
-  "says": "no token exists at the block",
-  "status": "ok",
-  "found": "0"
- },
- {
-  "id": "not-paused",
-  "says": "the token is not paused at the block",
+  "id": "path-open",
+  "says": "the token is not paused at the block, so the permit and approve paths are open",
   "status": "ok",
   "found": "False"
  },
  {
-  "id": "bridge-0",
-  "says": "the bridge mint and burn sequence is still 0",
+  "id": "supply-zero",
+  "says": "the supply is 0 at the block, so no holder exists yet whose account could already fail",
   "status": "ok",
   "found": "0"
  },
  {
-  "id": "eth-0",
-  "says": "the proxy holds no ETH",
+  "id": "eth-zero",
+  "says": "the address holds no ETH at the block, matching the card's $0 (this address)",
   "status": "ok",
   "found": "0"
  },
  {
-  "id": "permit-src",
-  "says": "permit recovers the holder with ecrecover and requires it to equal the holder argument",
-  "status": "ok",
-  "found": "lib/openzeppelin-contracts-upgradeable/contracts/token/ERC20/extensions/draft-ERC20PermitUpgradeable.sol lines 71-72: address signer = ECDSAUpgradeable.recover(hash, v, r, s); require(signer == owner, \"ERC20Permit: invalid signature\");"
- },
- {
-  "id": "approve-src",
-  "says": "approve sets the allowance for the caller with no signature",
+  "id": "direct-approve",
+  "says": "approve sets the allowance for the calling account with no signature, the same act permit does",
   "status": "ok",
   "found": "lib/openzeppelin-contracts-upgradeable/contracts/token/ERC20/ERC20Upgradeable.sol lines 141-142: function approve(address spender, uint256 amount) public virtual override returns (bool) { address owner = _msgSender();"
- },
- {
-  "id": "no-1271",
-  "says": "the ERC-1271 isValidSignature selector is not in the runtime code",
-  "status": "ok",
-  "found": "absent in 9,617 bytes"
  }
 ]

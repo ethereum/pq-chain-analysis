@@ -283,20 +283,10 @@ reviews:
   by: ai-assisted
   verdict: confirmed
   rating: INFORMATIONAL
-  note: 're-rated: PendleWEEthsSY proxy (verified source), the copy in use of the removed implementation 0x772079c1
-    and the family''s PQ-19 permit card: the live PendleWEEthsSY proxy (SY-weETHs) carries the settled PQ-19 permit
-    notice — permit recovers with plain ECDSA and requires the signer to equal the named owner (PendleERC20PermitUpg.sol
-    51-52), so a holder whose account takes real code loses permit while direct approve (PendleERC20Upg.sol 144-148)
-    keeps working; INFORMATIONAL, impact liveness. This address''s own state at the block: not paused, permit carries
-    no modifier, pause is owner-only (owner = contract 0x2ad631f7...31e) and gates transfers only; the permit domain
-    (name SY Super Symbiotic LRT, version 1) is set once at init with no setter, changeable only by a proxy upgrade
-    through admin 0xa28c08f1...c5e64; supply 8911412962089722229 equals the weETHs backing (whose = users). The
-    removed implementation 0x772079c1 was never initialized (its own totalSupply 0, owner unset), and the runtime
-    code has no ERC-1271 path (neither 0x1626ba7e nor 0x20c13b0b). The author agent recorded the row''s take step
-    under reader-80 to make the same-day addition claimable — a mechanical step, no committed file changed. Refuters:
-    both agreed with no objections (the first on the recovery compare, the absent ERC-1271 selector, the ungated
-    approve, the pause state and the impl-slot read; the second re-checking the tryRecover path, the signer==owner
-    require, the absent fallback, the direct approve and the backing balance); reader settled from the sheet.'
+  note: 're-rated: Copy of the family card in use: its own permit state read at the block, the family''s PQ-19 permit
+    notice, per the settled family shape (a holder whose account takes real code loses permit while direct approve
+    keeps working). Refuter agreed with no objections. The card waits in held/ until the row this copy was added
+    from is on main; it files once this pull request merges.'
 - who: "reader-80"
   date: 2026-12-17
   by: ai-assisted

@@ -189,7 +189,7 @@ reviews:
   verdict: confirmed
   note: agree, no objection
 - who: reader-80, the reader who settled the row
-  date: 2026-12-16
+  date: 2026-12-17
   by: ai-assisted
   verdict: confirmed
   rating: INFORMATIONAL
@@ -198,7 +198,7 @@ reviews:
     keeps working). Refuter agreed with no objections. The card waits in held/ until the row this copy was added
     from is on main; it files once this pull request merges.'
 - who: "reader-80"
-  date: 2026-12-16
+  date: 2026-12-17
   by: ai-assisted
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: PQ-19 fits: permit recovers via ecrecover and requires signer==owner (ERC20PermitUpgradeable.sol:64-65), no ERC-1271 selector in bytecode, approve at ERC20Upgradeable.sol:143 is the direct act; supply>0 shows the path in use."
@@ -238,4 +238,4 @@ permit (lib/openzeppelin-contracts-upgradeable/contracts/token/ERC20/extensions/
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
-- 2026-12-16: reviewed again and rewritten from checks that were re-run.
+- 2026-12-17: reviewed again and rewritten from checks that were re-run.
