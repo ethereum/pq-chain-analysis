@@ -1,0 +1,57 @@
+{
+ "verdict": "finding",
+ "pattern": "PQ-19",
+ "issue": "signed-shortcut-lost",
+ "severity": "INFORMATIONAL",
+ "impact": "liveness",
+ "evidence_level": "source",
+ "title": "UKRAINE permit and signed delegation stop for accounts with real code",
+ "justification": {
+  "text": "Holders with real code lose the signed permit and delegation; direct approve and delegate remain, nothing is locked.",
+  "checks": ["permit-recover", "permit-check", "delegate-recover", "approve", "delegate"]
+ },
+ "whose": null,
+ "action": {
+  "text": "Tell holders that permit and delegateBySig fail once their account takes real code; approve and delegate by direct call still work.",
+  "checks": ["permit-recover", "permit-check", "delegate-recover", "approve", "delegate"]
+ },
+ "what": [
+  {"text": "A UKRAINE holder sets an allowance by signed permit or approve, and delegates votes by signed delegateBySig or delegate.", "checks": ["permit-recover", "permit-approve", "permit-code", "delegate-recover", "delegate-call", "delegate-code", "approve", "delegate"]},
+  {"text": "Permit and delegateBySig recover the signer with ecrecover; an account with real code loses both, approve and delegate still work, and an EIP-7702 delegation keeps them.", "checks": ["permit-recover", "permit-check", "delegate-recover", "delegate-call", "ecrecover", "approve", "delegate", "no-1271", "no-1271-legacy"]}
+ ],
+ "evidence": [
+  {"text": "[permit](https://etherscan.io/address/0x662989a9b0b5e0d794bbe2a2c090af999b7dad64#code) recovers the holder with ECDSA and requires the result to equal the owner argument.", "checks": ["permit-recover", "permit-check", "permit-code", "ecrecover"]},
+  {"text": "The [verified source](https://etherscan.io/address/0x662989a9b0b5e0d794bbe2a2c090af999b7dad64#code) shows delegateBySig recovering the signer with ECDSA; approve and delegate need no signature.", "checks": ["delegate-recover", "delegate-call", "delegate-code", "approve", "delegate", "no-1271", "no-1271-legacy"]},
+  {"text": "At the block [totalSupply](https://etherscan.io/address/0x662989a9b0b5e0d794bbe2a2c090af999b7dad64#readContract) reads 44,000,000 UKRAINE and the contract is not a proxy and has no upgrade function.", "checks": ["supply", "no-proxy", "no-upgrade"]}
+ ],
+ "facts": {},
+ "mechanism": "Ukraine (contracts/Ukraine.sol line 19) is an ERC-20 token inheriting OpenZeppelin v4.4.1 ERC20Permit and ERC20Votes (v4.5.0). permit(owner, spender, value, deadline, v, r, s) (draft-ERC20Permit.sol lines 41-60) checks the deadline, builds the EIP-712 digest from the stored domain and the owner's next nonce, recovers the signer with ECDSA.recover (line 56; ECDSA.sol line 169 calls the ecrecover precompile), requires signer == owner (line 57) and calls _approve(owner, spender, value) (line 59). delegateBySig(delegatee, nonce, expiry, v, r, s) (ERC20Votes.sol lines 133-150) checks expiry, recovers the signer with ECDSA.recover (lines 142-147), requires nonce == _useNonce(signer) (line 148) and calls _delegate(signer, delegatee) (line 149). Neither function has an ERC-1271 branch. Under EIP-8151 ecrecover returns empty output when the recovered account has real code; ECDSA.recover then reverts with 'ECDSA: invalid signature' (ECDSA.sol lines 26-27 and 169-172), so both signed paths fail for that account, while an EIP-7702 delegation still recovers. approve (ERC20.sol lines 136-140) and delegate (ERC20Votes.sol lines 126-128) act on _msgSender() with no signature. The contract is not a proxy and has no upgrade function; totalSupply at the block is 44,000,000 UKRAINE.",
+ "ruled_out": [
+  "An ERC-1271 path for holders with code: neither isValidSignature selector is in the runtime code, and permit and delegateBySig compare the recovered address directly.",
+  "A second signed path: permit and delegateBySig are the only functions of this contract that recover a signature; claim uses a Merkle proof over msg.sender and takes no signature.",
+  "A failure with nobody migrating: the ecrecover call forwards all remaining gas (no fixed amount in the bytecode), and the dossier lists no replay of a real transaction against this code.",
+  "This address alone: the EIP-1967 implementation slot is empty and the code has no upgrade function; the dossier lists no copies.",
+  "The token is live at the block: totalSupply is 44,000,000 UKRAINE and the contract holds 21,996,545 UKRAINE for airdrop claims, so holders exist and the signed paths are reachable.",
+  "A sender-gas-limits card: the dossier has no replay for this row and no transaction of this token is known to fail on its sender's gas limit."
+ ],
+ "questions": [],
+ "checks": [
+  {"id": "permit-recover", "source": "0x662989a9b0b5e0d794bbe2a2c090af999b7dad64", "file": "draft-ERC20Permit.sol", "line": 56, "has": "address signer = ECDSA.recover(hash, v, r, s);", "says": "permit recovers the signer of the EIP-712 permit with ECDSA"},
+  {"id": "permit-check", "source": "0x662989a9b0b5e0d794bbe2a2c090af999b7dad64", "file": "draft-ERC20Permit.sol", "line": 57, "has": "require(signer == owner, \"ERC20Permit: invalid signature\");", "says": "permit reverts unless the recovered address is the owner named in the call"},
+  {"id": "permit-approve", "source": "0x662989a9b0b5e0d794bbe2a2c090af999b7dad64", "file": "draft-ERC20Permit.sol", "line": 59, "has": "_approve(owner, spender, value);", "says": "permit sets the owner's allowance after the check"},
+  {"id": "permit-code", "selector": "0x662989a9b0b5e0d794bbe2a2c090af999b7dad64", "fn": "permit(address,address,uint256,uint256,uint8,bytes32,bytes32)", "says": "the deployed code dispatches permit"},
+  {"id": "delegate-recover", "source": "0x662989a9b0b5e0d794bbe2a2c090af999b7dad64", "file": "ERC20Votes.sol", "lines": [142, 147], "has": "address signer = ECDSA.recover(", "says": "delegateBySig recovers the signer of the EIP-712 delegation with ECDSA"},
+  {"id": "delegate-call", "source": "0x662989a9b0b5e0d794bbe2a2c090af999b7dad64", "file": "ERC20Votes.sol", "line": 149, "has": "_delegate(signer, delegatee);", "says": "delegateBySig delegates the recovered signer's votes"},
+  {"id": "delegate-code", "selector": "0x662989a9b0b5e0d794bbe2a2c090af999b7dad64", "fn": "delegateBySig(address,uint256,uint256,uint8,bytes32,bytes32)", "says": "the deployed code dispatches delegateBySig"},
+  {"id": "delegate", "source": "0x662989a9b0b5e0d794bbe2a2c090af999b7dad64", "file": "ERC20Votes.sol", "lines": [126, 128], "has": "_delegate(_msgSender(), delegatee);", "says": "delegate sets the caller's own delegation with no signature"},
+  {"id": "approve", "source": "0x662989a9b0b5e0d794bbe2a2c090af999b7dad64", "file": "ERC20.sol", "lines": [136, 139], "has": "address owner = _msgSender();", "says": "approve sets the caller's own allowance with no signature"},
+  {"id": "ecrecover", "source": "0x662989a9b0b5e0d794bbe2a2c090af999b7dad64", "file": "ECDSA.sol", "line": 169, "has": "address signer = ecrecover(hash, v, r, s);", "says": "the recover helper calls the ecrecover precompile"},
+  {"id": "no-1271", "selector": "0x662989a9b0b5e0d794bbe2a2c090af999b7dad64", "fn": "isValidSignature(bytes32,bytes)", "absent": true, "says": "the code has no ERC-1271 single-hash signature check"},
+  {"id": "no-1271-legacy", "selector": "0x662989a9b0b5e0d794bbe2a2c090af999b7dad64", "fn": "isValidSignature(bytes,bytes)", "absent": true, "says": "the code has no legacy ERC-1271 signature check"},
+  {"id": "supply", "call": "0x662989a9b0b5e0d794bbe2a2c090af999b7dad64", "fn": "totalSupply()(uint256)", "is": "44000000000000000000000000", "says": "the token's total supply at the block is 44,000,000 UKRAINE"},
+  {"id": "no-proxy", "storage": "0x662989a9b0b5e0d794bbe2a2c090af999b7dad64", "slot": "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc", "is": 0, "says": "the EIP-1967 implementation slot is empty, so the address is not a proxy"},
+  {"id": "no-upgrade", "selector": "0x662989a9b0b5e0d794bbe2a2c090af999b7dad64", "fn": "upgradeTo(address)", "absent": true, "says": "the code has no upgrade function"},
+  {"id": "gas", "bytecode": "0x662989a9b0b5e0d794bbe2a2c090af999b7dad64", "has": "6020604051602081039080840390855afa", "says": "the ecrecover call forwards all remaining gas, not a fixed amount"},
+  {"id": "held", "call": "0x662989a9b0b5e0d794bbe2a2c090af999b7dad64", "fn": "balanceOf(address)(uint256)", "args": ["0x662989a9b0b5e0d794bbe2a2c090af999b7dad64"], "is": "21996545000000000000000000", "says": "the contract holds 21,996,545 UKRAINE for airdrop claims at the block"}
+ ]
+}

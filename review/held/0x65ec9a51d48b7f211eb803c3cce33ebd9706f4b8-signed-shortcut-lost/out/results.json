@@ -1,0 +1,104 @@
+[
+ {
+  "id": "permit",
+  "says": "permit recovers the signer of the EIP-712 permit with ECDSA",
+  "status": "ok",
+  "found": "https://raw.githubusercontent.com/OpenZeppelin/openzeppelin-contracts/v5.0.2/contracts/token/ERC20/extensions/ERC20Permit.sol lines 61-61: address signer = ECDSA.recover(hash, v, r, s);"
+ },
+ {
+  "id": "signercheck",
+  "says": "permit reverts unless the recovered address is the owner named in the call",
+  "status": "ok",
+  "found": "https://raw.githubusercontent.com/OpenZeppelin/openzeppelin-contracts/v5.0.2/contracts/token/ERC20/extensions/ERC20Permit.sol lines 62-64: if (signer != owner) { revert ERC2612InvalidSigner(signer, owner); }"
+ },
+ {
+  "id": "ecrecover",
+  "says": "the recover helper calls the ecrecover precompile",
+  "status": "ok",
+  "found": "https://raw.githubusercontent.com/OpenZeppelin/openzeppelin-contracts/v5.0.2/contracts/utils/cryptography/ECDSA.sol lines 142-142: address signer = ecrecover(hash, v, r, s);"
+ },
+ {
+  "id": "approve",
+  "says": "approve sets the caller's own allowance with no signature",
+  "status": "ok",
+  "found": "https://raw.githubusercontent.com/OpenZeppelin/openzeppelin-contracts/v5.0.2/contracts/token/ERC20/ERC20.sol lines 132-136: function approve(address spender, uint256 value) public virtual returns (bool) { address owner = _msgSender(); _approve("
+ },
+ {
+  "id": "supply",
+  "says": "the token's supply is 0 at the block",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "paused",
+  "says": "the token is not paused at the block",
+  "status": "ok",
+  "found": "False"
+ },
+ {
+  "id": "no-1271",
+  "says": "the code has no ERC-1271 single-hash signature check",
+  "status": "ok",
+  "found": "0x1626ba7e absent"
+ },
+ {
+  "id": "no-1271-legacy",
+  "says": "the code has no legacy ERC-1271 signature check",
+  "status": "ok",
+  "found": "0x20c13b0b absent"
+ },
+ {
+  "id": "permit-code",
+  "says": "the deployed code dispatches permit",
+  "status": "ok",
+  "found": "0xd505accf present"
+ },
+ {
+  "id": "approve-code",
+  "says": "the deployed code dispatches approve",
+  "status": "ok",
+  "found": "0x095ea7b3 present"
+ },
+ {
+  "id": "gas",
+  "says": "the ecrecover call is made with GAS, forwarding all remaining gas",
+  "status": "ok",
+  "found": "present in 10,151 bytes"
+ },
+ {
+  "id": "no-proxy",
+  "says": "the EIP-1967 implementation slot is empty, so the address is not a proxy",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "no-upgrade",
+  "says": "the code has no upgrade function",
+  "status": "ok",
+  "found": "0x3659cfe6 absent"
+ },
+ {
+  "id": "roles",
+  "says": "the deployment emitted three role grants, all naming the deployer account",
+  "status": "ok",
+  "found": "3 logs in blocks 23,234,815 to 23,234,815, the last in block 23,234,815"
+ },
+ {
+  "id": "minter",
+  "says": "the account named in the deployment's grants holds the minter role at the block",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "minter-code",
+  "says": "the minter account holds no code at the block",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "minter-nonce",
+  "says": "the minter account has sent three transactions by the block",
+  "status": "ok",
+  "found": "3"
+ }
+]

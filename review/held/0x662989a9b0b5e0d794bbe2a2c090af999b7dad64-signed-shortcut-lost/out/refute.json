@@ -1,0 +1,437 @@
+{
+ "cold_read": {
+  "what_is_wrong": "A UKRAINE holder's signed permit and signed vote delegation (delegateBySig) rely on ecrecover; under EIP-8151 an account with real code loses both signed paths, while direct approve and delegate still work.",
+  "how_bad": "INFORMATIONAL migration notice: the holder loses only the gasless and relayed signed shortcuts; nothing is locked, and the same allowance and delegation stay open by direct call.",
+  "whose_money": "The holder's own token allowance and voting power; the contract holds 21,996,545 UKRAINE for airdrop claims, which no signed path moves, and no ETH or priced tokens.",
+  "what_can_the_team_do": "Tell holders to use the direct approve and delegate calls once their account has real code; the contract itself needs no change and has no upgrade function."
+ },
+ "parts": [
+  {
+   "part": "what-1",
+   "holds": true,
+   "why": "draft-ERC20Permit.sol permit and ERC20.sol approve set an allowance; ERC20Votes.sol delegateBySig and delegate set the signer's or caller's delegation; all four selectors are in the deployed dispatcher and both signed calls succeed at the block.",
+   "checks": [
+    "permit-code",
+    "delegate-code",
+    "approve",
+    "delegate",
+    "permit-live",
+    "delegate-live"
+   ]
+  },
+  {
+   "part": "what-2",
+   "holds": true,
+   "why": "permit (draft-ERC20Permit.sol 56-57) and delegateBySig (ERC20Votes.sol 142-149) recover the signer through ECDSA.recover, which calls ecrecover at ECDSA.sol 169; EIP-8151 returns no address for a recovered account with real code, so recover reverts; approve and delegate use _msgSender() with no signature, and an EIP-7702 delegation is exempt from the code check.",
+   "checks": [
+    "permit-recover",
+    "permit-check",
+    "delegate-recover",
+    "delegate-call",
+    "ecrecover",
+    "approve",
+    "delegate",
+    "no-1271",
+    "no-1271-legacy",
+    "permit-live",
+    "delegate-live",
+    "approve-live",
+    "delegate-direct-live"
+   ]
+  },
+  {
+   "part": "evidence-1",
+   "holds": true,
+   "why": "draft-ERC20Permit.sol line 56 recovers the signer with ECDSA and line 57 requires signer == owner; the recover helper calls ecrecover at ECDSA.sol line 169.",
+   "checks": [
+    "permit-recover",
+    "permit-check",
+    "ecrecover"
+   ]
+  },
+  {
+   "part": "evidence-2",
+   "holds": true,
+   "why": "ERC20Votes.sol lines 142-149 recover the signer of delegateBySig with ECDSA and delegate to it; approve (ERC20.sol 136-139) and delegate (ERC20Votes.sol 126-128) act on _msgSender() with no signature; no ERC-1271 selector is present.",
+   "checks": [
+    "delegate-recover",
+    "delegate-call",
+    "approve",
+    "delegate",
+    "no-1271",
+    "no-1271-legacy"
+   ]
+  },
+  {
+   "part": "evidence-3",
+   "holds": true,
+   "why": "totalSupply() returns 44,000,000e18 at the block; the EIP-1967 implementation slot records no implementation, the code has no DELEGATECALL opcode, and neither upgradeTo nor upgradeToAndCall selector is in the dispatcher or the verified source.",
+   "checks": [
+    "supply",
+    "no-proxy",
+    "no-upgrade",
+    "no-upgrade-2"
+   ]
+  },
+  {
+   "part": "title",
+   "holds": true,
+   "why": "It names the permit and signed delegation stopping for accounts with real code; 69 characters, no amounts, addresses or pattern codes.",
+   "checks": [
+    "permit-code",
+    "delegate-code"
+   ]
+  },
+  {
+   "part": "justification",
+   "holds": true,
+   "why": "The signed permit and delegation are lost for an account with real code, while direct approve and delegate remain and nothing is locked, which is the INFORMATIONAL migration-notice rating.",
+   "checks": [
+    "permit-recover",
+    "permit-check",
+    "delegate-recover",
+    "approve",
+    "delegate",
+    "approve-live",
+    "delegate-direct-live"
+   ]
+  },
+  {
+   "part": "severity",
+   "holds": true,
+   "why": "Pattern PQ-19 is category migration-notice, which AGENTS.md always rates INFORMATIONAL; the holder keeps the direct path and nothing is locked.",
+   "checks": [
+    "approve-live",
+    "delegate-direct-live"
+   ]
+  },
+  {
+   "part": "pattern",
+   "holds": true,
+   "why": "PQ-19: the holder loses a signed shortcut (permit, delegateBySig) only by moving its own account to real code, and can still do the same act by direct call (approve beside permit, delegate beside delegateBySig).",
+   "checks": [
+    "approve",
+    "delegate",
+    "permit-recover",
+    "delegate-recover"
+   ]
+  },
+  {
+   "part": "action",
+   "holds": true,
+   "why": "It tells the team to tell holders that permit and delegateBySig fail with real code and that direct approve and delegate still work; 131 characters, starts with a verb, and matches the source and live calls.",
+   "checks": [
+    "permit-check",
+    "delegate-recover",
+    "approve",
+    "delegate",
+    "permit-live",
+    "delegate-live",
+    "approve-live",
+    "delegate-direct-live"
+   ]
+  }
+ ],
+ "attempts": {
+  "erc1271": {
+   "result": "does-not-apply",
+   "note": "No ERC-1271 path: neither isValidSignature selector is in the dispatcher, the runtime code's only external call is a single STATICCALL to the ecrecover precompile (ECDSA.sol line 169), and the source has no code-size branch.",
+   "checks": [
+    "no-1271",
+    "no-1271-legacy",
+    "ecrecover"
+   ]
+  },
+  "unused-implementation": {
+   "result": "does-not-apply",
+   "note": "The address is the token contract itself, not an implementation behind a proxy: no proxy implementation is recorded in its EIP-1967 slot, the runtime code has no DELEGATECALL opcode, and totalSupply responds at the block; the dossier has no implementation_of and copies is 1.",
+   "checks": [
+    "no-proxy",
+    "supply"
+   ]
+  },
+  "key-state": {
+   "result": "does-not-apply",
+   "note": "The card rests on no stored key: permit compares the recovered signer with the owner argument and delegateBySig uses the recovered signer directly; both signed paths return without revert in eth_call at the block.",
+   "checks": [
+    "permit-check",
+    "delegate-call",
+    "permit-live",
+    "delegate-live"
+   ]
+  },
+  "setter": {
+   "result": "tried-holds",
+   "note": "The card names no key-replacement or upgrade function; the direct alternatives it names, approve and delegate, set the caller's own allowance and delegation, and both succeed in eth_call from a holder at the block.",
+   "checks": [
+    "approve",
+    "delegate",
+    "approve-live",
+    "delegate-direct-live"
+   ]
+  },
+  "path-closed": {
+   "result": "does-not-apply",
+   "note": "The signed paths are live at the block: a valid permit and a valid delegateBySig both return without revert in eth_call, the dispatcher carries both selectors, and the verified source has no pause, blocklist or access gate on either; the only owner-only function sets the airdrop merkle root.",
+   "checks": [
+    "permit-live",
+    "delegate-live",
+    "permit-code",
+    "delegate-code"
+   ]
+  },
+  "direct-path": {
+   "result": "tried-holds",
+   "note": "The card says approve and delegate remain; both are in the dispatcher, act on _msgSender() with no signature, and succeed in eth_call from a holder at the block.",
+   "checks": [
+    "approve",
+    "delegate",
+    "approve-live",
+    "delegate-direct-live"
+   ]
+  },
+  "rechecked-later": {
+   "result": "does-not-apply",
+   "note": "Permit and delegateBySig verify and use the signature in the same call; the contract stores no signature and has no later check: the runtime code has one external call (the ecrecover STATICCALL) and the source has no other signature check.",
+   "checks": [
+    "ecrecover",
+    "permit-recover",
+    "delegate-recover"
+   ]
+  },
+  "taken-back": {
+   "result": "does-not-apply",
+   "note": "The card is a migration notice, not a rated PQ-15 finding; no other party holds a signature that this contract checks later."
+  },
+  "wrong-code": {
+   "result": "tried-holds",
+   "note": "The runtime code at this address dispatches permit, delegateBySig, delegate and approve, contains the ecrecover call sequence, and has no proxy implementation or DELEGATECALL; its 26 dispatcher selectors all belong to the verified source's functions.",
+   "checks": [
+    "permit-code",
+    "delegate-code",
+    "gas",
+    "no-proxy"
+   ]
+  },
+  "value-whose": {
+   "result": "tried-holds",
+   "note": "The address holds no ETH (Multicall3 getEthBalance) and 21,996,545 UKRAINE, which is not in tools/tokens.json, so the card's $0 priced value is its own figure and the card makes no whose claim; copies is 1.",
+   "checks": [
+    "eth-balance",
+    "held"
+   ]
+  },
+  "children": {
+   "result": "does-not-apply",
+   "note": "The code that matters runs at this address: the verified source of Ukraine is here, it deploys no contract, and its only external call is the ecrecover precompile (ECDSA.sol line 169); claim uses the internal MerkleProof library.",
+   "checks": [
+    "ecrecover",
+    "permit-recover",
+    "delegate-recover"
+   ]
+  },
+  "gas": {
+   "result": "does-not-apply",
+   "note": "This is a migration notice, not a PQ-14 gas finding; the ecrecover call forwards all remaining gas (GAS immediately before the STATICCALL), so the higher recovery price does not break it.",
+   "checks": [
+    "gas"
+   ]
+  },
+  "breaks-by-itself": {
+   "result": "tried-holds",
+   "note": "Nothing fails under EIP-8151 with nobody migrating: the sole ecrecover call forwards all remaining gas (bytecode GAS before STATICCALL), the contract has no fixed gas amount, and the dossier has no replay showing a failure; permit and delegateBySig stop only once the signer's account has real code.",
+   "checks": [
+    "gas",
+    "permit-live",
+    "delegate-live"
+   ]
+  }
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {
+   "id": "permit-recover",
+   "source": "0x662989a9b0b5e0d794bbe2a2c090af999b7dad64",
+   "file": "draft-ERC20Permit.sol",
+   "line": 56,
+   "has": "address signer = ECDSA.recover(hash, v, r, s);",
+   "says": "permit recovers the signer with ECDSA"
+  },
+  {
+   "id": "permit-check",
+   "source": "0x662989a9b0b5e0d794bbe2a2c090af999b7dad64",
+   "file": "draft-ERC20Permit.sol",
+   "line": 57,
+   "has": "require(signer == owner, \"ERC20Permit: invalid signature\");",
+   "says": "permit requires the recovered signer to equal the owner argument"
+  },
+  {
+   "id": "permit-approve",
+   "source": "0x662989a9b0b5e0d794bbe2a2c090af999b7dad64",
+   "file": "draft-ERC20Permit.sol",
+   "line": 59,
+   "has": "_approve(owner, spender, value);",
+   "says": "permit sets the owner's allowance after the check"
+  },
+  {
+   "id": "permit-code",
+   "selector": "0x662989a9b0b5e0d794bbe2a2c090af999b7dad64",
+   "fn": "permit(address,address,uint256,uint256,uint8,bytes32,bytes32)",
+   "says": "the deployed code dispatches permit"
+  },
+  {
+   "id": "delegate-recover",
+   "source": "0x662989a9b0b5e0d794bbe2a2c090af999b7dad64",
+   "file": "ERC20Votes.sol",
+   "lines": [
+    142,
+    147
+   ],
+   "has": "address signer = ECDSA.recover(",
+   "says": "delegateBySig recovers the signer with ECDSA"
+  },
+  {
+   "id": "delegate-call",
+   "source": "0x662989a9b0b5e0d794bbe2a2c090af999b7dad64",
+   "file": "ERC20Votes.sol",
+   "line": 149,
+   "has": "_delegate(signer, delegatee);",
+   "says": "delegateBySig delegates the recovered signer's votes"
+  },
+  {
+   "id": "delegate-code",
+   "selector": "0x662989a9b0b5e0d794bbe2a2c090af999b7dad64",
+   "fn": "delegateBySig(address,uint256,uint256,uint8,bytes32,bytes32)",
+   "says": "the deployed code dispatches delegateBySig"
+  },
+  {
+   "id": "delegate",
+   "source": "0x662989a9b0b5e0d794bbe2a2c090af999b7dad64",
+   "file": "ERC20Votes.sol",
+   "lines": [
+    126,
+    128
+   ],
+   "has": "_delegate(_msgSender(), delegatee);",
+   "says": "delegate delegates the caller's own votes with no signature"
+  },
+  {
+   "id": "approve",
+   "source": "0x662989a9b0b5e0d794bbe2a2c090af999b7dad64",
+   "file": "ERC20.sol",
+   "lines": [
+    136,
+    139
+   ],
+   "has": "address owner = _msgSender();",
+   "says": "approve sets the caller's own allowance with no signature"
+  },
+  {
+   "id": "ecrecover",
+   "source": "0x662989a9b0b5e0d794bbe2a2c090af999b7dad64",
+   "file": "ECDSA.sol",
+   "line": 169,
+   "has": "address signer = ecrecover(hash, v, r, s);",
+   "says": "the recover helper calls the ecrecover precompile"
+  },
+  {
+   "id": "no-1271",
+   "selector": "0x662989a9b0b5e0d794bbe2a2c090af999b7dad64",
+   "fn": "isValidSignature(bytes32,bytes)",
+   "absent": true,
+   "says": "the code has no ERC-1271 single-hash signature check"
+  },
+  {
+   "id": "no-1271-legacy",
+   "selector": "0x662989a9b0b5e0d794bbe2a2c090af999b7dad64",
+   "fn": "isValidSignature(bytes,bytes)",
+   "absent": true,
+   "says": "the code has no legacy ERC-1271 signature check"
+  },
+  {
+   "id": "supply",
+   "call": "0x662989a9b0b5e0d794bbe2a2c090af999b7dad64",
+   "fn": "totalSupply()(uint256)",
+   "is": "44000000000000000000000000",
+   "says": "total supply at the block is 44,000,000 UKRAINE"
+  },
+  {
+   "id": "no-proxy",
+   "storage": "0x662989a9b0b5e0d794bbe2a2c090af999b7dad64",
+   "slot": "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc",
+   "is": 0,
+   "says": "no implementation is recorded in the EIP-1967 slot, so the address is not a proxy"
+  },
+  {
+   "id": "no-upgrade",
+   "selector": "0x662989a9b0b5e0d794bbe2a2c090af999b7dad64",
+   "fn": "upgradeTo(address)",
+   "absent": true,
+   "says": "the code has no upgradeTo function"
+  },
+  {
+   "id": "no-upgrade-2",
+   "selector": "0x662989a9b0b5e0d794bbe2a2c090af999b7dad64",
+   "fn": "upgradeToAndCall(address,bytes)",
+   "absent": true,
+   "says": "the code has no upgradeToAndCall function"
+  },
+  {
+   "id": "gas",
+   "bytecode": "0x662989a9b0b5e0d794bbe2a2c090af999b7dad64",
+   "has": "6020604051602081039080840390855afa",
+   "says": "the ecrecover call forwards all remaining gas (GAS before STATICCALL)"
+  },
+  {
+   "id": "held",
+   "call": "0x662989a9b0b5e0d794bbe2a2c090af999b7dad64",
+   "fn": "balanceOf(address)(uint256)",
+   "args": [
+    "0x662989a9b0b5e0d794bbe2a2c090af999b7dad64"
+   ],
+   "is": "21996545000000000000000000",
+   "says": "the contract holds 21,996,545 UKRAINE for airdrop claims at the block"
+  },
+  {
+   "id": "eth-balance",
+   "call": "0xcA11bde05977b3631167028862bE2a173976CA11",
+   "fn": "getEthBalance(address)(uint256)",
+   "args": [
+    "0x662989a9b0b5e0d794bbe2a2c090af999b7dad64"
+   ],
+   "is": "0",
+   "says": "the contract holds no ETH at the block"
+  },
+  {
+   "id": "permit-live",
+   "call": "0x662989a9b0b5e0d794bbe2a2c090af999b7dad64",
+   "data": "0xd505accf00000000000000000000000070997970c51812dc3a010c7d01b50e0d17dc79c8000000000000000000000000000000000000000000000000000000000000dead0000000000000000000000000000000000000000000000000de0b6b3a76400000000000000000000000000000000000000000000000000000000000077359400000000000000000000000000000000000000000000000000000000000000001baf6df1253e9f8d03431689ddae7a1dca6f37dff289c2fc1832341bf6421f23806a3061beef42b319c24972a779be3b4048feb13e06a34c5a6d9ef9a6ed908953",
+   "is": "0x",
+   "says": "a valid permit for a fresh signer succeeds in eth_call at the block"
+  },
+  {
+   "id": "delegate-live",
+   "call": "0x662989a9b0b5e0d794bbe2a2c090af999b7dad64",
+   "data": "0xc3cda520000000000000000000000000000000000000000000000000000000000000dead00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000077359400000000000000000000000000000000000000000000000000000000000000001b7cad6ed405f0f009656f232c95b9002555b8e990890cd38aca8b1c13e65f565c75fcb65ab64ba852f84f7798009c7c1f17fe229285e0e0f0dc7869e28ed26f7e",
+   "is": "0x",
+   "says": "a valid delegateBySig for a fresh signer succeeds in eth_call at the block"
+  },
+  {
+   "id": "approve-live",
+   "call": "0x662989a9b0b5e0d794bbe2a2c090af999b7dad64",
+   "from": "0x70997970C51812dc3A010C7d01b50e0d17dc79C8",
+   "data": "0x095ea7b3000000000000000000000000000000000000000000000000000000000000dead0000000000000000000000000000000000000000000000000000000000000001",
+   "is": "0x0000000000000000000000000000000000000000000000000000000000000001",
+   "says": "approve succeeds in eth_call from a holder at the block"
+  },
+  {
+   "id": "delegate-direct-live",
+   "call": "0x662989a9b0b5e0d794bbe2a2c090af999b7dad64",
+   "from": "0x70997970C51812dc3A010C7d01b50e0d17dc79C8",
+   "data": "0x5c19a95c000000000000000000000000000000000000000000000000000000000000dead",
+   "is": "0x",
+   "says": "delegate succeeds in eth_call from a holder at the block"
+  }
+ ]
+}

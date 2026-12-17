@@ -1,0 +1,9 @@
+{
+ "verdict": "accept",
+ "class": "",
+ "reason": "permit and delegateBySig recover with ECDSA/ecrecover and revert unless the signer matches, with no ERC-1271, beside direct approve and delegate; supply is 44,000,000 at the block.",
+ "notes": [],
+ "claims": "47dc0f28c0906a9092b3a6c23916ca36abe3481f9fa391e5b782f2fbd54bec07",
+ "model": "another model, from --prepare",
+ "at": "2026-12-17T13:41:12Z"
+}
