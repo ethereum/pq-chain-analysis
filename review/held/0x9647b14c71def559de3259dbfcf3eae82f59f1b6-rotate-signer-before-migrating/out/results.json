@@ -1,0 +1,164 @@
+[
+ {
+  "id": "name",
+  "says": "the token's name is TelePay",
+  "status": "ok",
+  "found": "TelePay"
+ },
+ {
+  "id": "symbol",
+  "says": "the token's symbol is PAY",
+  "status": "ok",
+  "found": "PAY"
+ },
+ {
+  "id": "erc20",
+  "says": "TelePay is an ERC-20 token with an Ownable owner",
+  "status": "ok",
+  "found": "TelePay.sol lines 527-527: contract TelePay is ERC20, Ownable {"
+ },
+ {
+  "id": "permit-body",
+  "says": "the signed entry point exists and any caller may submit a signature",
+  "status": "ok",
+  "found": "TelePay.sol lines 638-670: function enableTradingWithPermit(uint8 v, bytes32 r, bytes32 s) external { bytes32 domainHash = keccak256( abi.encode( k"
+ },
+ {
+  "id": "recover",
+  "says": "enableTradingWithPermit recovers the signer with ecrecover",
+  "status": "ok",
+  "found": "TelePay.sol lines 665-665: address sender = ecrecover(digest, v, r, s);"
+ },
+ {
+  "id": "require",
+  "says": "the recovered address must equal owner() or the call reverts",
+  "status": "ok",
+  "found": "TelePay.sol lines 666-666: require(sender == owner(), \"Invalid signature\");"
+ },
+ {
+  "id": "permit-flags",
+  "says": "the signed path sets tradingActive and swapEnabled to true",
+  "status": "ok",
+  "found": "TelePay.sol lines 668-669: tradingActive = true; swapEnabled = true;"
+ },
+ {
+  "id": "direct-enable",
+  "says": "enableTrading sets the same two flags and only the owner can call it",
+  "status": "ok",
+  "found": "TelePay.sol lines 633-636: function enableTrading() external onlyOwner { tradingActive = true; swapEnabled = true; }"
+ },
+ {
+  "id": "onlyowner",
+  "says": "the onlyOwner modifier requires the caller to be the owner",
+  "status": "ok",
+  "found": "TelePay.sol lines 32-35: modifier onlyOwner() { require(owner() == _msgSender(), \"Ownable: caller is not the owner\"); _; }"
+ },
+ {
+  "id": "owner",
+  "says": "owner() at the block is 0xbbf2D509df8e365858Cd683a15b8F9AD3608d8b5",
+  "status": "ok",
+  "found": "0xbbf2d509df8e365858cd683a15b8f9ad3608d8b5"
+ },
+ {
+  "id": "owner-code",
+  "says": "the owner account has no code at the block",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "owner-nonce",
+  "says": "the owner account has sent transactions",
+  "status": "ok",
+  "found": "13"
+ },
+ {
+  "id": "trading-active",
+  "says": "trading is already enabled at the block",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "swap-enabled",
+  "says": "swap is already enabled at the block",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "no-1271",
+  "says": "the runtime code holds no ERC-1271 isValidSignature selector",
+  "status": "ok",
+  "found": "absent in 21,960 bytes"
+ },
+ {
+  "id": "no-1271-legacy",
+  "says": "the runtime code holds no legacy isValidSignature selector",
+  "status": "ok",
+  "found": "absent in 21,960 bytes"
+ },
+ {
+  "id": "code-size",
+  "says": "this address holds contract code of 21,960 bytes",
+  "status": "ok",
+  "found": "contract, 21,960 bytes"
+ },
+ {
+  "id": "proxy-slot",
+  "says": "the EIP-1967 implementation slot is empty, so this address is not a proxy",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "sel-permit",
+  "says": "the runtime code has the signed enableTradingWithPermit function",
+  "status": "ok",
+  "found": "0xa90eab8c present"
+ },
+ {
+  "id": "sel-direct",
+  "says": "the runtime code has the direct enableTrading function",
+  "status": "ok",
+  "found": "0x8a8c523c present"
+ },
+ {
+  "id": "update-swap",
+  "says": "the owner can set swapEnabled false or true directly with updateSwapEnabled",
+  "status": "ok",
+  "found": "TelePay.sol lines 724-726: function updateSwapEnabled(bool enabled) external onlyOwner { swapEnabled = enabled; }"
+ },
+ {
+  "id": "direct-works",
+  "says": "enableTrading succeeds from the owner at the block",
+  "status": "ok",
+  "found": ""
+ },
+ {
+  "id": "sig-invalid",
+  "says": "a signature that does not recover to the owner reverts with Invalid signature",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted: Invalid signature', 'data': '0x08c379a00000000000000000000000000000000000000000000000000000000000000020000)"
+ },
+ {
+  "id": "eip",
+  "says": "EIP-8151 makes ecrecover return nothing for an account with real code, except an EIP-7702 delegation",
+  "status": "skip",
+  "found": "a written record, not re-run"
+ },
+ {
+  "id": "eth-balance",
+  "says": "the contract holds no ETH",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "held-self",
+  "says": "the contract holds a balance of its own unpriced PAY token",
+  "status": "ok",
+  "found": "192319999999999999999999"
+ },
+ {
+  "id": "supply",
+  "says": "the token's total supply is 1,000,000 PAY",
+  "status": "ok",
+  "found": "1000000000000000000000000"
+ }
+]
