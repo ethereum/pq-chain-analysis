@@ -279,8 +279,26 @@ sources:
   rating: LOW
   pattern: PQ-17
 reviews:
-- who: "skylenet:T-01a27b38-4910-70d0-b5e6-5c055c5838f0, DeepSeek"
+- who: r-94ad2ab3-1, the row's refuter
   date: 2026-12-16
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection
+- who: reader-129, the reader who settled the row
+  date: 2026-12-16
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 'kept: LiquidityBondLockerV3 0x94ad2ab3 (project energi-core): dormant and uninitialized at the block: Initializable
+    slot 0 zero, owner() and signer() zero, bond 1 not set (lock call reverts), 0 ETH. initialize (LiquidityBondLockerV3.sol
+    167-190) is open: sets signer and makes the caller owner via __Ownable_init (187); setSigner is owner-only.
+    lockPositionChild (203-281) requires signer != 0 (214) and _verifySignature (386-399) hashes the position, amounts,
+    address(this), nonce and msg.sender (393), recovers with ECDSA.recover (396) and requires recoveredSigner ==
+    signer (398); no ERC-1271 path (neither selector in code). No upgrade function and EIP-1967 slot empty. PQ-17
+    INFORMATIONAL dormant notice: a signer set here rotates via setSigner before its account takes real code. Same
+    shape as the confirmed liquiditybondlockerv3-a7bfbc57 card. Refuter agreed; card check accepted. No corrections.'
+- who: "reader-129"
+  date: 2026-12-17
   by: ai-assisted
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim holds from the re-run checks at block 26,438,999: the contract is uninitialized (Initializable slot 0 zero, owner and signer zero, no bond, 0 ETH) and initialize (LiquidityBondLockerV3.sol 167-190) is open, setting signer and making the caller owner; setSigner is owner-only. lockPositionChild (203-281) requires signer != 0 (214) and _verifySignature (386-399) recovers with ECDSA.recover (396) and requires recoveredSigner == signer (398); neither ERC-1271 selector is in the runtime code. No upgrade function and EIP-1967 slot empty; project energi-core backed by a team source check. Pattern PQ-17 migration notice INFORMATIONAL (dormant) fits; no other finding for this address."
@@ -322,4 +340,4 @@ initialize (contracts/LiquidityBondLockerV3.sol lines 167-190) requires nonzero 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
-- 2026-12-16: reviewed again and rewritten from checks that were re-run.
+- 2026-12-17: reviewed again and rewritten from checks that were re-run.

@@ -360,7 +360,26 @@ sources:
   rating: LOW
   pattern: PQ-17
 reviews:
-- who: "skylenet:T-01a27b38-4910-70d0-b5e6-5c055c5838f0, DeepSeek"
+- who: r-97365237-1, the row's refuter
+  date: 2026-12-17
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection
+- who: reader-129, the reader who settled the row
+  date: 2026-12-17
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 'kept: WTForks 0x97365237: matchMessage (WTForks.sol 258-271) recovers hash.toEthSignedMessageHash().recover(signature)
+    through OpenZeppelin ECDSA (102-106, 173-176) and requires the recovery to equal _Uno (flip true) or _Duece
+    (flip false) (265-268); privateBanquetMint applies privateBanquetCompliance (132; 88-97) and openKitchenMint
+    applies openKitchenCompliance (164; 50-59). setSignerAddress (244-250) is onlyOwner and writes both; owner()
+    is 0x6ac36038ead192483651c89adf0752aa938b4a89 (no code, nonce 50); non-owner call reverts, owner call succeeds.
+    At the block _Uno = 0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266 and _Duece = 0x70997970c51812dc3a010c7d01b50e0d17dc79c8,
+    both EIP-7702 delegations to 0x8a67b5020ee254ef48e3b6a04927f39baf7e408a; both sales open, supply 145, no mint
+    in 90 days, 0 ETH. No ERC-1271 selector. PQ-17 INFORMATIONAL migration notice. Refuter agreed; card check accepted.
+    No corrections.'
+- who: "reader-129"
   date: 2026-12-17
   by: ai-assisted
   verdict: confirmed

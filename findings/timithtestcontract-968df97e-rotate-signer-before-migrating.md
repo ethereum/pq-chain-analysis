@@ -237,7 +237,26 @@ sources:
   rating: LOW
   pattern: PQ-17
 reviews:
-- who: "skylenet:T-01a27b38-4910-70d0-b5e6-5c055c5838f0, DeepSeek"
+- who: r-968df97e-1, the row's refuter
+  date: 2026-12-17
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection
+- who: reader-129, the reader who settled the row
+  date: 2026-12-17
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 'kept: TimithTestContract 0x968df97e: mithWithSignature (TimithTestContract.sol 54-64) hashes abi.encodePacked(msg.sender)
+    with keccak256, wraps toEthSignedMessageHash, recovers through ECDSA.recover (ECDSA.sol 102-105, tryRecover
+    173-176: ecrecover then InvalidSignature on address(0); reverts ''ECDSA: invalid signature''), requires the
+    recovered address to equal signatureVerifier (59) and mints one token; callerIsUser requires tx.origin == msg.sender
+    (45). setSignatureVerifier (119-124) is the only writer and is onlyOwner (Ownable.sol 43); owner() is 0xb3fd6c6ca4099438559deb3c9b2b0f6805762ad9
+    (no code, nonce 342), non-owner calls revert. signatureVerifier is unset at the block (signed mint reverts today;
+    the owner can set one). No ERC-1271 selector; ecrecover forwards all gas; no fixed gas amount. PQ-17 INFORMATIONAL
+    migration notice: a verifier set here rotates via setSignatureVerifier before its account takes real code. Refuter
+    agreed; card check accepted. No corrections.'
+- who: "reader-129"
   date: 2026-12-17
   by: ai-assisted
   verdict: confirmed

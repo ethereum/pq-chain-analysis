@@ -330,7 +330,27 @@ sources:
   rating: LOW
   pattern: PQ-17
 reviews:
-- who: "skylenet:T-01a27b38-4910-70d0-b5e6-5c055c5838f0, DeepSeek"
+- who: r-97d7c4ed-1, the row's refuter
+  date: 2026-12-17
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection
+- who: reader-129, the reader who settled the row
+  date: 2026-12-17
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 'kept: OffchainResolver 0x97d7c4ed: resolve (OffChainResolver.sol 81-92) reverts OffchainLookup to urls[0]
+    with resolveWithProof as callback; resolveWithProof (97-103) calls SignatureVerifier.verify (SignatureVerifier.sol
+    25-32), which hashes the 0x1900/address(this)/expires/keccak(request)/keccak(result) tuple (13-15) and recovers
+    with ECDSA.recover (27; ecrecover with all remaining gas 142, zero recovery reverts InvalidSignature 143-145,
+    ECDSAInvalidSignature 167), then requires signers[signer] (99-101). setSigners (128-133) and removeSigner (140-143)
+    are onlyOwner (Ownable.sol 63-66); owner() is Safe 0xdcc34c0da55cef7aed38bb749ad97dac12a9936c (1.3.0, threshold
+    3, five codeless owners, nonce 14); setSigners simulated from the owner succeeds, from another address reverts.
+    Signer 0xd0e06f86f772262f957f5c89bdaff419461d2115 is listed (added in a log) and holds no code. No ERC-1271
+    selector in runtime code; standalone contract (no proxy, no initializer), configured (ENV 1 development). PQ-17
+    migration notice INFORMATIONAL fits. Refuter agreed; card check accepted.'
+- who: "reader-129"
   date: 2026-12-17
   by: ai-assisted
   verdict: confirmed

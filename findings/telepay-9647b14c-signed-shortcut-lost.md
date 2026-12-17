@@ -266,7 +266,24 @@ sources:
   rating: LOW
   pattern: PQ-17
 reviews:
-- who: "skylenet:T-01a27b38-4910-70d0-b5e6-5c055c5838f0, DeepSeek"
+- who: r-9647b14c-1, the row's refuter
+  date: 2026-12-17
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection
+- who: reader-129, the reader who settled the row
+  date: 2026-12-17
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 'moved: TelePay 0x9647b14c: enableTradingWithPermit (TelePay.sol 638-670) builds an EIP-712 digest, recovers
+    with ecrecover (665) and requires sender == owner() (666), then sets tradingActive and swapEnabled (668-669);
+    enableTrading (633-636) sets the same flags under onlyOwner (32-35), so the owner can do the same act by direct
+    call — the row moves from rotate-signer-before-migrating to signed-shortcut-lost (PQ-19, INFORMATIONAL). At
+    the block owner() is 0xbbf2d509df8e365858cd683a15b8f9ad3608d8b5 (no code, nonce 13), tradingActive and swapEnabled
+    are both true, totalSupply 1,000,000 PAY, 0 ETH. No ERC-1271 selector; ecrecover forwards all gas. Refuter agreed;
+    card check accepted.'
+- who: "reader-129"
   date: 2026-12-17
   by: ai-assisted
   verdict: confirmed

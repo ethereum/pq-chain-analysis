@@ -251,8 +251,27 @@ sources:
   rating: LOW
   pattern: PQ-17
 reviews:
-- who: "skylenet:T-01a27b38-4910-70d0-b5e6-5c055c5838f0, DeepSeek"
+- who: r-941b7f6d-1, the row's refuter
   date: 2026-12-16
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection
+- who: reader-129, the reader who settled the row
+  date: 2026-12-16
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 'kept: KYCCrowdsale (Atonomi) 0x941b7f6d: buyWithKYCData (KYCCrowdsale.sol 946-988) lets earlyParticipantWhitelist
+    callers skip the signature (953-956), otherwise requires ecrecover(hash, v, r, s) == signerAddress (967); signerAddress
+    (929) is written only by setSignerAddress (992-995), onlyOwner. owner() is 0x7bb187351421c3affda57c7a5132e304f73167c8,
+    a 5,172-byte multisig with 5 owners and required() 3, and a call from it to setSignerAddress and setEndsAt succeeds
+    at the block. At the block signerAddress is 0x8f0b56f2bee0c22d2568ef949cbc6bc1594c6278 (no code). getState()
+    is 4 (Success): endsAt 1530378000 (2018), goal reached, so buys revert; setEndsAt (541-553) can set a future
+    end time and with endsAt overridden to 2000000000 getState() returns 3 (Funding) (getTokensLeft 57805376451019493009).
+    ecrecover forwards all gas (GAS - 0x646e). PQ-17 INFORMATIONAL migration notice: the KYC signer rotates via
+    setSignerAddress before its account takes real code. Refuter agreed; card check accepted. No corrections.'
+- who: "reader-129"
+  date: 2026-12-17
   by: ai-assisted
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim holds from the re-run checks at block 26,438,999: buyWithKYCData (KYCCrowdsale.sol 946-988) lets early whitelist callers skip the check (953-956), otherwise requires ecrecover(hash, v, r, s) == signerAddress (967); signerAddress (929) is written only by setSignerAddress (992-995), onlyOwner behind owner 0x7bb18735... (a 3-of-5 multisig whose call to setSignerAddress/setEndsAt succeeds); signerAddress 0x8f0b56f2... holds no code at the block. The sale is in Success (ended 30 June 2018, goal met) so buys revert, but setEndsAt (541-553) can set a future end time and reopen (state Funding with endsAt overridden). Pattern PQ-17 migration notice INFORMATIONAL fits; no other finding for this address."
@@ -291,4 +310,4 @@ buyWithKYCData (KYCCrowdsale.sol, lines 946-988): a caller in earlyParticipantWh
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
-- 2026-12-16: reviewed again and rewritten from checks that were re-run.
+- 2026-12-17: reviewed again and rewritten from checks that were re-run.

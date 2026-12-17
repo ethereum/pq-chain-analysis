@@ -178,7 +178,24 @@ sources:
   rating: LOW
   pattern: PQ-17
 reviews:
-- who: "skylenet:T-01a27b38-4910-70d0-b5e6-5c055c5838f0, DeepSeek"
+- who: r-970fbc31-1, the row's refuter
+  date: 2026-12-17
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection
+- who: reader-129, the reader who settled the row
+  date: 2026-12-17
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 'kept: EterArt 0x970fbc31: the signed mint (EterArt.sol 315-331) hashes length, hex token id and hex price
+    with the eth_sign prefix and requires ecrecover(keccak256(...), v, r, s) == _issuer (328); _issuer is storage
+    (65), set to the deployer in the constructor (83-85); changeIssuer (212-215) requires msg.sender == _issuer
+    and writes _issuer = _to, so the issuer rotates the key. The other mint (306-310) requires msg.sender == _issuer.
+    At the block issuer() is an EOA with no code and nonce 44, totalSupply is 97, and the contract holds 0 ETH.
+    No ERC-1271 selector; ecrecover forwards all gas. PQ-17 INFORMATIONAL migration notice: the issuer rotates via
+    changeIssuer before its account takes real code. Refuter agreed; card check accepted. No corrections.'
+- who: "reader-129"
   date: 2026-12-17
   by: ai-assisted
   verdict: confirmed

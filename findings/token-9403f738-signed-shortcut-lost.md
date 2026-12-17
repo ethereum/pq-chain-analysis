@@ -384,8 +384,26 @@ sources:
   rating: LOW
   pattern: PQ-17
 reviews:
-- who: "skylenet:T-01a27b38-4910-70d0-b5e6-5c055c5838f0, DeepSeek"
+- who: r-9403f738-1, the row's refuter
   date: 2026-12-16
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection
+- who: reader-129, the reader who settled the row
+  date: 2026-12-16
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 'moved: Token 0x9403f738: openTradingWithPermit (contracts/ttt.sol 603-635) recovers with ecrecover (630),
+    requires recovery == owner() (631) and sets tradingActive and swapEnabled (633-634); no ERC-1271 selector. The
+    owner keeps direct owner-only calls for the flags (updateSwapEnabled 655-657 works from the owner; enableTrading
+    591-597 sets the same flags but reverts at the block because the contract holds 0 ETH and addLiquidityETH uses
+    balance 0) and transferOwnership (37-40) rotates the owner key, so the row moves from rotate-signer-before-migrating
+    to signed-shortcut-lost (PQ-19, INFORMATIONAL). At the block owner() is 0x4ede879ff89348407fa6d14d8d4e0abf70e969ae
+    (slot 5), an EIP-7702 delegated account (nonce 210, not real code); both flags read false; limitsInEffect false
+    so the tradingActive check in _transfer is skipped. Refuter agreed; card check accepted.'
+- who: "reader-129"
+  date: 2026-12-17
   by: ai-assisted
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim holds from the re-run checks at block 26,438,999: openTradingWithPermit (contracts/ttt.sol 603-635) recovers with ecrecover (630), requires the recovery to equal owner() (631), and sets tradingActive and swapEnabled (633-634); no ERC-1271 selector exists. enableTrading (591-597, onlyOwner) sets the same flags but reverts at the block (0 ETH, addLiquidityETH with balance 0); updateSwapEnabled (655-657, onlyOwner) sets swapEnabled directly and succeeds from the owner; transferOwnership (37-40) rotates owner(). owner() 0x4ede879f... is an EIP-7702 delegated account (nonce 210), both flags read false. Pattern PQ-19 signed-shortcut-lost INFORMATIONAL fits (the old PQ-17 root issue was wrong); no other finding for this address."
@@ -422,4 +440,4 @@ openTradingWithPermit (lines 603-635) builds a fixed EIP-712 digest (name 'Tradi
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
-- 2026-12-16: reviewed again and rewritten from checks that were re-run.
+- 2026-12-17: reviewed again and rewritten from checks that were re-run.
