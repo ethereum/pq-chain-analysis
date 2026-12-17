@@ -41,6 +41,7 @@ checks:
   says: the proxy's admin slot holds 0x1aa590d2
   for:
   - what
+  - project
 - id: admin-owner
   call: '0x1aa590d2b4d2b1e280a0895dbd178049b4f9ac4b'
   fn: owner()(address)
@@ -48,6 +49,12 @@ checks:
   says: the proxy admin is owned by 0xb5b52c63
   for:
   - notes
+  - project
+- id: team-timelock
+  ref: https://github.com/yieldnest/yieldnest-vault/blob/680d74bc22bec02b8dd653307339bd067b42e1ae/deployments/ynETHx-1.json#L4
+  says: YieldNest's own deployment file names 0xb5b52c63 as its ynETHx timelock, the owner of this proxy's admin
+  for:
+  - project
 - id: timelock-delay
   call: '0xb5b52c63067e490982874b0d0f559668bbe0c36b'
   fn: getMinDelay()(uint256)
@@ -256,6 +263,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks settle it: the proxy is paused with zero supply and assets, permit accepts a valid ECDSA signature for the holder and reverts otherwise, approve acts directly; no ERC-1271 selector."
   claims: "50efb9aba35ccc7e28d8e00d6e9efafdf364d4ca265b110d50db5f6266ad7dc1"
+- who: "casparschwa:T-01a268eb-b31c-7271-9eeb-465fa927f9f1, Claude (Anthropic)"
+  date: 2026-12-17
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: permit-accepts/wrong-holder/no-1271 calls show ECDSA-only permit live while paused; approve-allowance shows direct approve; project rests on admin-slot, admin-owner and team-timelock ref"
+  claims: "6ffe691b44ab06b2f0dc519a5e4fe3906071b80dc7ab6844971394aafb4066aa"
 related: []
 ---
 
@@ -289,3 +302,5 @@ Proxy 0xd56c14aa delegates to implementation 0x9633ff38 (unverified runtime code
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-16: reviewed again and rewritten from checks that were re-run.
+- 2026-12-17: #3323: project kept from the chain and the team's record together: this proxy's admin slot holds 0x1aa590d2 (admin-slot), whose owner is 0xb5b52c63 (admin-owner), and YieldNest's own deployment file names 0xb5b52c63 as its ynETHx timelock (team-timelock); the README ref alone named no address.
+- 2026-12-17: #3323: the 2026-12-10 set-aside does not apply: a reader added this row as the account in use for 0x9633ff38, which the fourth recipe never sets aside, and no 90-day call count is on record.
