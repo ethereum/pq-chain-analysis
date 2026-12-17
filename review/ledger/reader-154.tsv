@@ -261,3 +261,11 @@ at	key	who	step	outcome	detail
 2026-12-17T22:54:58Z	signed-shortcut-lost|0x92c74bbbaa0ce06b1c15b3d37146da65b91329bb	r-92c74bbb-2	refuter	agree	
 2026-12-17T22:55:51Z	signed-shortcut-lost|0x92c74bbbaa0ce06b1c15b3d37146da65b91329bb	reader-154	reader	removed	Not used on its own; its proxy runs it: 0xd64aa3256c89d34489d9aab046d7ed53c7192a82.
 2026-12-17T22:55:53Z	signed-shortcut-lost|0x92c74bbbaa0ce06b1c15b3d37146da65b91329bb	reader-154	file	removed	findings/spork2-92c74bbb-signed-shortcut-lost.md
+2026-12-17T22:56:07Z	signed-shortcut-lost|0x93292717b1c0150a68a748c121be8c3b72dfefb8	reader-154	take		
+2026-12-17T22:56:07Z	signed-shortcut-lost|0x93ac1e5493913817a827c48c92bded099b62b588	reader-154	take		
+2026-12-17T23:05:56Z	signed-shortcut-lost|0x93292717b1c0150a68a748c121be8c3b72dfefb8	a-93292717	author	not-affected	not-affected
+2026-12-17T23:15:00Z	signed-shortcut-lost|0x93292717b1c0150a68a748c121be8c3b72dfefb8	r-93292717	refuter	agree	
+2026-12-17T23:15:56Z	signed-shortcut-lost|0x93ac1e5493913817a827c48c92bded099b62b588	a-93ac1e54	author	not-affected	not-affected
+2026-12-17T23:24:51Z	signed-shortcut-lost|0x93292717b1c0150a68a748c121be8c3b72dfefb8	r-93292717-2	refuter	agree	disproof wording: the verified source bundle includes solmate ERC20.sol with permit/ecrecover as an imported type; the factory and its adapter do not inherit it and the runtime code has neither selector nor ecrecover, so the removal still holds.
+2026-12-17T23:25:14Z	signed-shortcut-lost|0x93292717b1c0150a68a748c121be8c3b72dfefb8	reader-154	reader	removed	No signature check in the runtime code; no live copy at the block.
+2026-12-17T23:25:15Z	signed-shortcut-lost|0x93292717b1c0150a68a748c121be8c3b72dfefb8	reader-154	file	removed	
