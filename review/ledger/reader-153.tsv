@@ -492,3 +492,12 @@ at	key	who	step	outcome	detail
 2026-12-18T00:58:32Z	signed-shortcut-lost|0x95af1ca6276cc8360d69ac3c562a0c8b88bfa6bd	reader-153	add		proxy running 0x70b563fe: Fhenix Token (FHE); the implementation row 0x70b563fe is not used on its own.
 2026-12-18T01:02:24Z	signed-shortcut-lost|0x70144b43cdb7df589df39e40c9377cfb14f41418	r-70144b43	refuter	agree	
 2026-12-18T01:03:20Z	signed-shortcut-lost|0x70144b43cdb7df589df39e40c9377cfb14f41418	reader-153	reader	kept	USDTZ (MyToken) at 0x70144b43 is a directly deployed OpenZeppelin 5.7 ERC20Permit token (not a proxy, no upgrade path): permit recovers the signer with ECDSA/ecrecover and requires it to equal the holder, with no ERC-1271 path, beside direct approve that writes the same allowance slot. A holder whose account takes real code loses permit only; approve stays and an EIP-7702 delegation keeps it. totalSupply is 0 at the block; the stored bridge can call crosschainMint and the owner can replace the bridge, so the path is live. Migration notice PQ-19 INFORMATIONAL, liveness; refuter agreed.
+2026-12-18T01:09:11Z	signed-shortcut-lost|0x70b563fe91d03c528cba60f6b0779aea1b999ac7	r-70b563fe	refuter	agree	
+2026-12-18T01:19:41Z	signed-shortcut-lost|0x70b563fe91d03c528cba60f6b0779aea1b999ac7	r-70b563fe-2	refuter	agree	
+2026-12-18T01:20:19Z	signed-shortcut-lost|0x70b563fe91d03c528cba60f6b0779aea1b999ac7	reader-153	reader	removed	Fhenix Token implementation at 0x70b563fe is not used on its own: it is the implementation behind the ERC-1967 proxy 0x95af1ca6276cc8360d69ac3c562a0c8b88bfa6bd (Fhenix Token, FHE); the proxy is added as its own row. Two refuters agree.
+2026-12-18T01:20:31Z	signed-shortcut-lost|0x6f0bb458067038f9c7992dcde2025f0eefb5ecf6	reader-153	file	kept	findings/ddfimplementationv2-6f0bb458-signed-shortcut-lost.md
+2026-12-18T01:20:31Z	signed-shortcut-lost|0x6f7aa737ffef9477541ff48d10ab3a86ddcdcf2f	reader-153	file	removed	
+2026-12-18T01:20:31Z	signed-shortcut-lost|0x6f915ce4550e4f56ccad57fa2616d0444962e9f6	reader-153	file	removed	findings/6f915ce4-signed-shortcut-lost.md
+2026-12-18T01:20:31Z	signed-shortcut-lost|0x6ffa613ed41585b1c1e517a78d140cfbd68be639	reader-153	file	removed	findings/rewardethtoken-6ffa613e-signed-shortcut-lost.md
+2026-12-18T01:20:31Z	signed-shortcut-lost|0x70144b43cdb7df589df39e40c9377cfb14f41418	reader-153	file	kept	findings/mytoken-70144b43-signed-shortcut-lost.md
+2026-12-18T01:20:31Z	signed-shortcut-lost|0x70b563fe91d03c528cba60f6b0779aea1b999ac7	reader-153	file	removed	findings/70b563fe-signed-shortcut-lost.md

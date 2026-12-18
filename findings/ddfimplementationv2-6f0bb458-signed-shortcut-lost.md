@@ -272,7 +272,33 @@ sources:
   verdict: reported
   rating: LOW
   pattern: PQ-19
-reviews: []
+reviews:
+- who: r-6f0bb458, the row's refuter
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: refuted
+  note: 'disagree: action: the token is paused at the block and transfer is whenNotPaused (lines 223-231), so a
+    holder cannot use transfer before the owner unpauses; the card should say to tell holders before unpausing (or
+    before their accounts take real code) that signed transfers stop and to use transfer directly. (the card was
+    edited after this answer)'
+- who: reader-153, the reader who settled the row (also its author)
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 'kept: DDFImplementationV2 at 0x6f0bb458: betaDelegatedTransfer recovers _from with ecrecover (reverts on
+    empty), requires a whitelisted delegate, and debits balances; transfer is the direct unsigned path; no ERC-1271
+    selector. The signed path is dormant at the block (paused true) and the owner is a live EOA (nonce 6) that can
+    unpause and set the whitelister. Not a proxy; holds 0 ETH. Migration notice PQ-19 INFORMATIONAL, liveness. Refuter
+    objection resolved: the action said to use transfer before unpausing, but transfer is whenNotPaused; the action
+    now says signed transfers stop once the account takes real code and to call transfer directly (it is paused
+    at the block).'
+- who: "reader-153"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: betaDelegatedTransfer recovers with ecrecover and reverts on empty, whitelisted delegate, no ERC-1271, beside direct transfer; paused at the block, owner can unpause."
+  claims: "acd8d871cf29333b0a79a0603ae6e7c41b11cc686a5dd4e84a7c20ab27ff12c6"
 related: []
 ---
 

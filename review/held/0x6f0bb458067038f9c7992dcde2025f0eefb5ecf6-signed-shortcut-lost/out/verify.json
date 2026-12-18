@@ -1,9 +1,0 @@
-{
- "verdict": "accept",
- "class": "",
- "reason": "betaDelegatedTransfer recovers with ecrecover and reverts on empty, whitelisted delegate, no ERC-1271, beside direct transfer; paused at the block, owner can unpause.",
- "notes": [],
- "claims": "acd8d871cf29333b0a79a0603ae6e7c41b11cc686a5dd4e84a7c20ab27ff12c6",
- "model": "another model, from --prepare",
- "at": "2026-12-18T00:25:38Z"
-}

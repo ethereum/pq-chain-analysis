@@ -192,7 +192,29 @@ sources:
   verdict: reported
   rating: LOW
   pattern: PQ-19
-reviews: []
+reviews:
+- who: r-70144b43, the row's refuter
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection
+- who: reader-153, the reader who settled the row
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 'kept: USDTZ (MyToken) at 0x70144b43 is a directly deployed OpenZeppelin 5.7 ERC20Permit token (not a proxy,
+    no upgrade path): permit recovers the signer with ECDSA/ecrecover and requires it to equal the holder, with
+    no ERC-1271 path, beside direct approve that writes the same allowance slot. A holder whose account takes real
+    code loses permit only; approve stays and an EIP-7702 delegation keeps it. totalSupply is 0 at the block; the
+    stored bridge can call crosschainMint and the owner can replace the bridge, so the path is live. Migration notice
+    PQ-19 INFORMATIONAL, liveness; refuter agreed.'
+- who: "reader-153"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: OZ ERC20Permit: permit recovers with ECDSA/ecrecover and requires it to equal the holder, no ERC-1271, beside direct approve; supply 0 at the block, bridge can mint."
+  claims: "99f1f6d49ae2085cd338c47c642641cb993eb2049926ea380ab78c8927c2bb11"
 related: []
 ---
 
