@@ -1,0 +1,158 @@
+---
+id: contract-de6be0ed-7702-own-key-only
+format: 2
+title: Account's funds lock if it takes this logic as real code
+status: candidate
+severity: INFORMATIONAL
+justification: Breaks only if this account takes this logic as real code; its holder can keep the EIP-7702 delegation
+  instead.
+category: migration-notice
+pattern: PQ-20
+study: eip-8151-impact
+as_of: 2026-12-17
+block: 26650000
+contract:
+  address: '0xde6be0ed98d9420e63821642de96c3b44bcc7e24'
+  name: null
+  project: null
+  label: null
+  code: bytecode
+  code_url: https://etherscan.io/address/0xde6be0ed98d9420e63821642de96c3b44bcc7e24#code
+  proxy_of: null
+  copies: 1
+  family: '0x22e96c0cfe22bfd7064fefd0cc53f9562dc90113d44fae063c6658d045c2a410'
+  upgradeable: null
+  admin: null
+value:
+  usd: 1
+  whose: null
+  basis: held
+activity:
+  txs_90d: null
+  last: null
+impact: funds-locked
+action: Keep the EIP-7702 delegation, or move to logic with another key, before this account takes real code.
+evidence_level: bytecode
+sources:
+- study: eip-8151-impact
+  who: skylenet:T-01a287aa-6942-7241-a001-c92f756d59b4 (DeepSeek)
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: reported
+reviews: []
+related: []
+checks:
+- id: ivs
+  bytecode: '0x8e9f05fa663339c3ea9167af9458ca88208cb8b0'
+  has: 5b5f306001600160a01b031661023d84848080601f0160208091040260200160405190810160405280939291908181526020018383808284375f9201919091525089939250506105db9050565b6001600160a01b031614610259576001600160e01b0319610262565b630b135d3f60e11b
+  says: isValidSignature returns the ERC-1271 magic value only when the recovered address equals the account's own
+    address (ADDRESS)
+  for:
+  - evidence-1
+  - justification
+  - what
+- id: vuo
+  bytecode: '0x8e9f05fa663339c3ea9167af9458ca88208cb8b0'
+  has: 5b3061035861031c610100870187610b39565b8080601f0160208091040260200160405190810160405280939291908181526020018383808284375f9201919091525088939250506105db9050565b6001600160a01b03161461036d57600161036f565b5f5b
+  says: validateUserOp returns success (0) only when the user operation's signature recovers the account's own address,
+    else 1
+  for:
+  - evidence-1
+  - justification
+  - what
+- id: guard
+  bytecode: '0x8e9f05fa663339c3ea9167af9458ca88208cb8b0'
+  has: 3330148015906103b35750336001600160a01b037f0000000000000000000000004337084d9e255ff0702461cf8895ce9e3b5ff1081614155b15
+  says: execute runs only when the caller is the account itself or the EntryPoint 0x4337084d9e255ff0702461cf8895ce9e3b5ff108
+  for:
+  - evidence-2
+  - what
+  - action
+- id: sel1271
+  selector: '0x8e9f05fa663339c3ea9167af9458ca88208cb8b0'
+  fn: isValidSignature(bytes32,bytes)
+  says: the logic answers ERC-1271
+  for:
+  - what
+- id: sel4337
+  selector: '0x8e9f05fa663339c3ea9167af9458ca88208cb8b0'
+  fn: validateUserOp((address,uint256,bytes,bytes,bytes32,uint256,bytes32,bytes,bytes),bytes32,uint256)
+  says: the logic validates ERC-4337 user operations
+  for:
+  - what
+- id: selexec
+  selector: '0x8e9f05fa663339c3ea9167af9458ca88208cb8b0'
+  fn: execute(address,uint256,bytes)
+  says: the logic has an execute function
+  for:
+  - evidence-2
+- id: selbatch
+  selector: '0x8e9f05fa663339c3ea9167af9458ca88208cb8b0'
+  fn: executeBatch((address,uint256,bytes)[])
+  says: the logic has an executeBatch function
+  for:
+  - evidence-2
+- id: deleg
+  code: '0xde6be0ed98d9420e63821642de96c3b44bcc7e24'
+  is: delegation
+  target: '0x8e9f05fa663339c3ea9167af9458ca88208cb8b0'
+  says: this account holds an EIP-7702 delegation to this logic
+  for:
+  - what
+  - justification
+  - action
+  - evidence-3
+- id: bal
+  call: '0xca11bde05977b3631167028862be2a173976ca11'
+  fn: getEthBalance(address)(uint256)
+  args:
+  - '0xde6be0ed98d9420e63821642de96c3b44bcc7e24'
+  is: '354209795863067'
+  says: the delegating account holds about 0.00035 ETH
+  for:
+  - evidence-3
+- id: eip
+  ref: https://github.com/ethereum/EIPs/blob/8194528a2ee9a4893a398a5871c470ab0ac3b09a/EIPS/eip-8151.md
+  says: ecrecover returns nothing for an account with real code; an EIP-7702 delegation still recovers
+  for:
+  - action
+  - justification
+  - what
+- id: eip3607
+  ref: https://github.com/ethereum/EIPs/blob/3e56771ce1ee7ebfcbe1dac119a6b71da89c46b6/EIPS/eip-3607.md
+  says: an account with real code cannot send transactions
+  for:
+  - what
+  - action
+- id: nonce
+  nonce: '0xde6be0ed98d9420e63821642de96c3b44bcc7e24'
+  is: 24
+  says: the account has a nonce of 24
+  for:
+  - evidence-3
+  - notes
+---
+## What happens
+
+This account delegates to unverified account logic at 0x8e9f05fa through EIP-7702, which keeps working. Its user-operation and ERC-1271 checks accept only the account's own key. As real code the account's own key recovers nothing, and it cannot send transactions, so its funds lock.
+
+## Evidence
+
+- The [logic](https://etherscan.io/address/0x8e9f05fa663339c3ea9167af9458ca88208cb8b0#code) accepts a user operation and an ERC-1271 signature only when the recovered address is the account itself.
+- Its [execute functions](https://etherscan.io/address/0x8e9f05fa663339c3ea9167af9458ca88208cb8b0#code) run only when called by the account itself or the EntryPoint.
+- The [account](https://etherscan.io/address/0xde6be0ed98d9420e63821642de96c3b44bcc7e24) delegates to this logic, has a nonce of 24 and holds 0.000354 ETH.
+
+## Reviewer notes
+
+### Mechanism
+
+The account's code is the EIP-7702 delegation to 0x8e9f05fa663339c3ea9167af9458ca88208cb8b0, unverified account logic of 3,181 bytes. Dispatcher: execute 0xb61d27f6, executeBatch 0x34fcd5be, validateUserOp 0x19822f7c, isValidSignature 0x1626ba7e, entryPoint 0xb0d691fe, token-receiver hooks. isValidSignature recovers with an OpenZeppelin-style ECDSA.recover and returns 0x1626ba7e only if the result equals ADDRESS; validateUserOp requires CALLER == EntryPoint 0x4337084d9e255ff0702461cf8895ce9e3b5ff108 and returns 0 only if the recovered address equals ADDRESS; execute and executeBatch require CALLER == ADDRESS or the EntryPoint. The recovery is a STATICCALL to precompile 1 with all remaining gas. Under EIP-8151 a delegated account still recovers; an account holding this logic as real code recovers nothing, so validateUserOp and isValidSignature fail, and EIP-3607 stops it sending.
+
+### Checks
+
+Header facts read at block 26,650,000 by tools/new_finding.py: the account's code is a 23-byte delegation to this logic; value $1 (0.000354 ETH and no priced tokens); nonce 24. The logic's bytecode and selector checks were re-run at the block. The study's delegate scan lists 1 account delegated to this logic at the block; this card is it and has no copies. Ruled out: an ERC-1271 path to another contract (the only STATICCALL is the ecrecover precompile; the recovered address is compared with ADDRESS only); a direct path (execute accepts the account itself or the EntryPoint only; the EntryPoint path needs validateUserOp, which needs the account's own ECDSA signature); a fixed gas amount (the recovery forwards all remaining gas).
+
+### History
+
+- 2026-11-19: reported by study eip-8151-impact.
+- 2026-12-18: re-filed on this delegating account from the delegate-logic card (task #3490); scaffolded at block 26,650,000.
