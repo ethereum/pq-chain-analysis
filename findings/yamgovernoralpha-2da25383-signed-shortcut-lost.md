@@ -204,9 +204,9 @@ reviews:
   date: 2026-12-17
   by: ai-assisted
   verdict: confirmed
-  note: agree, no objection
+  note: agree, no objection (the card was edited after this answer)
 - who: reader-88, the reader who settled the row
-  date: 2026-12-17
+  date: 2026-12-18
   by: ai-assisted
   verdict: confirmed
   rating: INFORMATIONAL
@@ -221,13 +221,13 @@ reviews:
     that account (public incident write-ups tie it to a ~48 WETH drain of the legacy UMA farms; the card states
     the on-chain state, not the incident). The signed path looks unused (all 50 explorer transactions are direct
     calls; log-only, stated). 0 ETH held. Author and refuter agree (15 re-run checks including the 9-field proposal
-    tuple); no correction to the draft.'
+    tuple); no correction to the draft. Re-settled for the lead''s wording fix on one ruled-out line; no claim changed.'
 - who: "reader-88"
   date: 2026-12-18
   by: ai-assisted
   verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: All claims hold: castVoteBySig is ecrecover-only (no ERC-1271 selector in the 14,792 bytes; my node read), a zero recovery reverts, castVote remains for the same act; no duplicate; proposal-45 chain verified."
-  claims: "56c0e44e824b846114de4d96cb5fa0c60ce11f79da301d56f108dcfd0136deaa"
+  note: "tools/verify_card.py, another model, from --prepare: Claims settled: source lines 598-600 and 558-561 show the ecrecover ballot beside signature-free castVote; node re-ran them at the block; no ERC-1271; proposal 45 receipt and timelock admin match; no other card for this address."
+  claims: "c0a855492086ea2c7c5845160b75441497f402833276ec562dd0119617036526"
 related: []
 ---
 
@@ -257,7 +257,7 @@ State at the block: 45 proposals exist. Proposal 45 was one action, Timelock.set
 - Ruled out: A fixed-gas finding: Solidity 0.5.15 gives the precompile all remaining gas, and the study's scan lists no constant gas amount.
 - Ruled out: The address not in use: five transactions called it in the 90 days before the block, all proposal 45's; the timelock's admin is its proposer at the block.
 - Ruled out: A signature another party rechecks later: the ballot is checked only where it is cast, so this stays a migration notice.
-- Ruled out: A stored key unset or a contract: there is none; the ballot is checked against whatever address it recovers, and there is no key to rotate.
+- Ruled out: A stored key to rotate: there is none; the ballot is checked against whatever address it recovers.
 - Ruled out: The recovery living in other code: the only ecrecover is this contract's own (line 598), on the 14,792 bytes of code the address runs (code).
 - Ruled out: A sender-gas-limit failure: no replay of this address is recorded, and proposal 45's four transactions call functions with no recovery.
 - Ruled out: What the address holds: no ETH and no priced tokens (value 0); the stake is the vote itself and the timelock executed proposals act through.
