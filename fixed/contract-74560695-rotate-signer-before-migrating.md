@@ -291,9 +291,9 @@ reviews:
   by: ai-assisted
   verdict: confirmed
   note: 'fixed: the balance is the operator''s own (the deposits checks name the owner as the only depositor), so
-    the one who acts is the one who loses: the payout has no caller check, and the owner''s account vouches for its
-    signature in the payout transaction once the submitter calls it first, the second signer''s likewise; the
-    payout is a general call, so nothing else locks'
+    the one who acts is the one who loses: any relayer may submit the payout and the owner''s signature authorizes
+    it, with the owner''s account vouching for its signature in the payout transaction once the submitter calls it
+    first, the second signer''s likewise; the payout is a general call, so nothing else locks'
 related: []
 ---
 
