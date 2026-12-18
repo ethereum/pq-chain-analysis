@@ -2,9 +2,9 @@
 id: rollup-e37a2663-signature-rechecked
 format: 2
 title: Aztec checkpoints can be voided by an attester moving to real code before proof
-status: candidate
-severity: HIGH
-justification: "Attestations are checked after the proposer relied on them; only a new rollup version the owner registers fixes it."
+status: confirmed
+severity: MEDIUM
+justification: "Attestations are checked after proposers relied on them; only proposers' own fees are lost and a new rollup fixes it."
 category: voided-by-migration
 pattern: PQ-15
 study:
@@ -114,6 +114,7 @@ checks:
   for:
   - what
   - evidence-1
+  - justification
 - id: inv-external
   source: "0xe37a2663cc9c119ba41572c40fab0bbb23a5402f"
   file: src/core/RollupCore.sol
@@ -132,6 +133,7 @@ checks:
   for:
   - notes
   - whose
+  - justification
 - id: project
   source: "0xe37a2663cc9c119ba41572c40fab0bbb23a5402f"
   file: src/core/libraries/rollup/ValidatorSelectionLib.sol
@@ -232,6 +234,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: propose stores only a hash (ProposeLib:309); anyone's invalidation prunes on one non-recovering signature (InvalidateLib:108-111,262); only the owner adds a rollup (GSE:281)"
   claims: "ac0eb799eb619ab3c8817f2701d040ac2c37e3630042f1b35e88a9d5b92d2a15"
+- who: "skylenet:T-01a27c65-fe75-7002-b991-21a8a5b6612c, DeepSeek"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The rollup stores only the attestations hash at propose and rechecks them at proof or by anyone's invalidation; under EIP-8151 an attester with code voids a checkpoint, losing only proposers' fees."
+  claims: "0a08ec36b44986836006dbb71c963e05619f86415abce31f5cd3946f518df399"
 related:
 - rollup-e37a2663-blob-kzg
 - rollup-e37a2663-committee-attestations
@@ -265,3 +273,4 @@ propose (ProposeLib) verifies the proposer's signature (line 259) and stores kec
 - 2026-12-18: scaffolded by tools/new_finding.py at block 26650000.
 - 2026-12-18: judged for discover task #3460.
 - 2026-12-18: checked by a second reader, of the Claude family like the finder; HIGH kept. A HIGH entry waits for a reader of another model family before it is confirmed.
+- 2026-12-18: another-family reading corrected the rating from HIGH to MEDIUM: only proposers' own reward and fees are lost, not user funds; confirmed.
