@@ -1,0 +1,9 @@
+{
+ "verdict": "accept",
+ "class": "",
+ "reason": "The pinned delegation, ERC-1271 dispatch and address comparison, and rejection of an empty signature support the own-key notice.",
+ "notes": [],
+ "claims": "8eb1e82ec3a4e4810e946af535a62096db153270441d8fb43aba77252787aca2",
+ "model": "another model, from --prepare",
+ "at": "2026-12-18T03:40:39Z"
+}

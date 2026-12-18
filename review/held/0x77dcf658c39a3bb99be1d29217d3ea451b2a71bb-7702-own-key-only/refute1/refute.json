@@ -1,0 +1,16 @@
+{
+"parts":[{"part":"disproof","holds":true,"why":"The embedded deployment constant and ADDRESS are stored separately at 0x75c through 0x790. The comparison at 0xd0c requires the executing account. A delegate retains recovery and any later real-code installation at the signer changes that separate account.","checks":["actual","self","domain"]}],
+"attempts":{
+"recoveries-seen":{"result":"does-not-apply","note":"The dossier has no scan, replay or signer entries. Removal rests on account identity, independent of activity."},
+"unnamed-call":{"result":"tried-holds","note":"Disassembly shows precompile one at 0xcd2. The other static calls query a caller and token balance, and there is no delegatecall.","checks":["self","caller","token"]},
+"other-contract":{"result":"tried-holds","note":"The call at 0x11d9 passes CALLER with selector 3367cca5 and 0x1829 queries balanceOf. The recovered key comparison occurs locally.","checks":["caller","token","self"]},
+"proxies":{"result":"tried-holds","note":"No implementation_of entries in the dossier. Even a delegate runs with its own ADDRESS in the comparison.","checks":["self"]},
+"disproof-read":{"result":"tried-holds","note":"At 26438999 the deployment has real code, separates the constant and ADDRESS, and requires the latter after recovery.","checks":["actual","domain","self"]},
+"reopened":{"result":"does-not-apply","note":"No pause or unset key is assumed. The executing address comes from an opcode."}},
+"checks":[
+{"id":"actual","code":"0x77dcf658c39a3bb99be1d29217d3ea451b2a71bb","is":"contract","bytes":7619,"says":"Real code exists here."},
+{"id":"self","bytecode":"0x77dcf658c39a3bb99be1d29217d3ea451b2a71bb","has":"0x60019060a0016020604051602081039080840390855afa158015610ce1573d5f5f3e3d5ffd5b5050604051601f1901519150506001600160a01b03811615801590610d0e57506001600160a01b03811630145b","says":"Precompile one result must be nonzero and equal ADDRESS."},
+{"id":"domain","bytecode":"0x77dcf658c39a3bb99be1d29217d3ea451b2a71bb","has":"0x7f00000000000000000000000077dcf658c39a3bb99be1d29217d3ea451b2a71bb1691810191909152466060820152306080820152","says":"The deployment constant and ADDRESS occupy separate memory fields."},
+{"id":"caller","bytecode":"0x77dcf658c39a3bb99be1d29217d3ea451b2a71bb","has":"0x633367cca560e01b8152336004820152","says":"The caller is encoded for the external query."},
+{"id":"token","bytecode":"0x77dcf658c39a3bb99be1d29217d3ea451b2a71bb","has":"0x6370a0823185604051602401","says":"The token query encodes balanceOf."}],
+"verdict":"agree","objections":[]}

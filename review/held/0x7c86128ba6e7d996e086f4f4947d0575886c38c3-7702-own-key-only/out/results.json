@@ -1,0 +1,32 @@
+[
+ {
+  "id": "runtime",
+  "says": "The address already has real contract code.",
+  "status": "ok",
+  "found": "contract, 5,018 bytes"
+ },
+ {
+  "id": "slot",
+  "says": "Initialization reads this version slot at offset 0x29b.",
+  "status": "ok",
+  "found": "present in 5,018 bytes"
+ },
+ {
+  "id": "init",
+  "says": "The initialization version is the maximum uint64.",
+  "status": "ok",
+  "found": "0x000000000000000000000000000000000000000000000000ffffffffffffffff"
+ },
+ {
+  "id": "nonce",
+  "says": "The contract reports zero for its own signing nonce.",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "self",
+  "says": "At 0x204 the signature validator masks the recovered address and compares it with ADDRESS.",
+  "status": "ok",
+  "found": "present in 5,018 bytes"
+ }
+]

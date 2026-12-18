@@ -1,0 +1,238 @@
+{
+  "cold_read": {
+    "what_is_wrong": "Installing the delegate as real code stops the account validating its own signatures.",
+    "how_bad": "Informational, only on migration.",
+    "whose_money": "No priced holdings shown.",
+    "what_can_the_team_do": "Keep delegation or accept another key first."
+  },
+  "checks": [
+    {
+      "id": "link",
+      "code": "0xb57eb580329a9ab9ed122997b785bc1a5f89c6cc",
+      "target": "0x411d38d27f6f2c7f3b70ff29dada64cbd7bfa9b2",
+      "says": "The account carries the delegate designation.",
+      "is": "delegation"
+    },
+    {
+      "id": "compare",
+      "bytecode": "0x411d38d27f6f2c7f3b70ff29dada64cbd7bfa9b2",
+      "has": "0x821630145b",
+      "says": "The masked recovered address must equal ADDRESS."
+    },
+    {
+      "id": "gas",
+      "bytecode": "0x411d38d27f6f2c7f3b70ff29dada64cbd7bfa9b2",
+      "has": "0x60019060a0016020604051602081039080840390855afa",
+      "says": "Recovery calls precompile one with GAS."
+    },
+    {
+      "id": "length",
+      "bytecode": "0x411d38d27f6f2c7f3b70ff29dada64cbd7bfa9b2",
+      "has": "0x5b5050815160009150600290",
+      "says": "The wrong length branch returns error two."
+    },
+    {
+      "id": "valid",
+      "bytecode": "0x411d38d27f6f2c7f3b70ff29dada64cbd7bfa9b2",
+      "has": "0x5b600061037f83836105c5565b61038a576000",
+      "says": "Validation branches on the result of the self check."
+    }
+  ],
+  "parts": [
+    {
+      "part": "what-1",
+      "holds": true,
+      "why": "The designation selects the runtime whose ERC-1271 entry jumps via 0x373 to 0x5c5 and tests ADDRESS.",
+      "checks": [
+        "link",
+        "compare",
+        "valid"
+      ]
+    },
+    {
+      "part": "what-2",
+      "holds": true,
+      "why": "The 23 byte designation remains eligible for recovery under the draft.",
+      "checks": [
+        "link",
+        "compare",
+        "valid"
+      ]
+    },
+    {
+      "part": "what-3",
+      "holds": true,
+      "why": "Real code excludes self recovery and there is no TSTORE or delegated vouch in this runtime.",
+      "checks": [
+        "link",
+        "compare",
+        "valid"
+      ]
+    },
+    {
+      "part": "evidence-1",
+      "holds": true,
+      "why": "The account runtime begins ef0100 and names the linked delegate.",
+      "checks": [
+        "link",
+        "compare",
+        "valid"
+      ]
+    },
+    {
+      "part": "evidence-2",
+      "holds": true,
+      "why": "At 0x60e ADDRESS is followed by EQ on the masked recovery.",
+      "checks": [
+        "link",
+        "compare",
+        "valid"
+      ]
+    },
+    {
+      "part": "title",
+      "holds": true,
+      "why": "The validation result at 0x37f depends on successful self recovery, unavailable with this real code.",
+      "checks": [
+        "link",
+        "compare",
+        "valid"
+      ]
+    },
+    {
+      "part": "justification",
+      "holds": true,
+      "why": "Delegation qualifies for recovery while unchanged real code has no vouch.",
+      "checks": [
+        "link",
+        "compare",
+        "valid"
+      ]
+    },
+    {
+      "part": "severity",
+      "holds": true,
+      "why": "Only the account choosing to migrate triggers this loss of validation.",
+      "checks": [
+        "link",
+        "compare",
+        "valid"
+      ]
+    },
+    {
+      "part": "pattern",
+      "holds": true,
+      "why": "Self comparison without another accepted signer matches PQ-20.",
+      "checks": [
+        "link",
+        "compare",
+        "valid"
+      ]
+    },
+    {
+      "part": "action",
+      "holds": true,
+      "why": "Keeping the existing designation preserves recovery. Changing logic before migration can remove the ADDRESS requirement.",
+      "checks": [
+        "link",
+        "compare",
+        "valid"
+      ]
+    }
+  ],
+  "attempts": {
+    "erc1271": {
+      "result": "tried-holds",
+      "note": "ERC-1271 itself requires self recovery. Other lengths return error two and there is no second signer branch.",
+      "checks": [
+        "length",
+        "valid",
+        "compare"
+      ]
+    },
+    "unused-implementation": {
+      "result": "tried-holds",
+      "note": "The row names the delegating account, separate from its runtime target.",
+      "checks": [
+        "link"
+      ]
+    },
+    "key-state": {
+      "result": "tried-holds",
+      "note": "ADDRESS in the delegate context is the delegated account, independent of key storage.",
+      "checks": [
+        "link",
+        "compare"
+      ]
+    },
+    "setter": {
+      "result": "does-not-apply",
+      "note": "The advice does not rely on any wallet setter.",
+      "checks": []
+    },
+    "path-closed": {
+      "result": "tried-holds",
+      "note": "The validation entry goes straight to recovery with no phase, pause or storage gate.",
+      "checks": [
+        "valid",
+        "gas"
+      ]
+    },
+    "direct-path": {
+      "result": "tried-holds",
+      "note": "Calling validation directly still requires the same recovered address for magic.",
+      "checks": [
+        "valid",
+        "compare"
+      ]
+    },
+    "rechecked-later": {
+      "result": "tried-holds",
+      "note": "The signer can already change delegation and thus revoke this validation logic.",
+      "checks": [
+        "link"
+      ]
+    },
+    "taken-back": {
+      "result": "does-not-apply",
+      "note": "There is no rated voucher claim.",
+      "checks": []
+    },
+    "wrong-code": {
+      "result": "tried-holds",
+      "note": "The designation names the runtime checked for ADDRESS equality.",
+      "checks": [
+        "link",
+        "compare"
+      ]
+    },
+    "value-whose": {
+      "result": "does-not-apply",
+      "note": "Dossier facts show zero ETH and zero priced tokens at this address and no ownership claim.",
+      "checks": []
+    },
+    "children": {
+      "result": "tried-holds",
+      "note": "Validation reaches precompile one directly and performs its own equality check.",
+      "checks": [
+        "gas",
+        "compare"
+      ]
+    },
+    "gas": {
+      "result": "does-not-apply",
+      "note": "This is a migration notice with no gas claim.",
+      "checks": []
+    },
+    "breaks-by-itself": {
+      "result": "tried-holds",
+      "note": "The precompile gets GAS with no fixed allowance and the delegated address remains recoverable.",
+      "checks": [
+        "gas",
+        "link"
+      ]
+    }
+  },
+  "verdict": "agree",
+  "objections": []
+}

@@ -1,0 +1,156 @@
+{
+  "parts": [
+    {
+      "part": "disproof",
+      "holds": true,
+      "why": "The deployed singleton already has code. Lines 409, 501 and 528 use the same self comparison at line 702. Delegating accounts sign for their own address and use separate state. Zero counters support the distinction but do not prove no historical calls.",
+      "checks": [
+        "runtime",
+        "self",
+        "op",
+        "erc",
+        "exec",
+        "scope",
+        "salt",
+        "sessions",
+        "store",
+        "nonce"
+      ]
+    }
+  ],
+  "attempts": {
+    "recoveries-seen": {
+      "result": "does-not-apply",
+      "note": "Dossier scan is empty for this added row. There are no recorded recoveries or replays to compare."
+    },
+    "unnamed-call": {
+      "result": "tried-holds",
+      "note": "The verified EOA check is explicit in all three routes. No delegatecall in the runtime per facts_log.",
+      "checks": [
+        "self",
+        "op",
+        "erc",
+        "exec"
+      ]
+    },
+    "other-contract": {
+      "result": "tried-holds",
+      "note": "Storage manager supplies a nonce. The local helper compares the signer before external batch execution at line 506.",
+      "checks": [
+        "scope",
+        "exec",
+        "self"
+      ]
+    },
+    "proxies": {
+      "result": "tried-holds",
+      "note": "No implementation_of records in the empty scan. Even if delegated, address(this) would identify a different account.",
+      "checks": [
+        "self",
+        "salt"
+      ]
+    },
+    "disproof-read": {
+      "result": "tried-holds",
+      "note": "At the pinned block the salt matches the address, with real code, no sessions and zero nonce for this account.",
+      "checks": [
+        "runtime",
+        "salt",
+        "sessions",
+        "store",
+        "nonce"
+      ]
+    },
+    "reopened": {
+      "result": "tried-holds",
+      "note": "Even adding a session would leave the EOA comparison bound to this executing address. It has no configurable signer.",
+      "checks": [
+        "self",
+        "erc",
+        "op"
+      ]
+    }
+  },
+  "verdict": "agree",
+  "objections": [],
+  "checks": [
+    {
+      "id": "runtime",
+      "says": "Deployed code at this address",
+      "code": "0xa0f394395bf7ed59f66ff03a94e44da2d7b3b1d5",
+      "bytes": 20803,
+      "is": "contract"
+    },
+    {
+      "id": "self",
+      "says": "The executing address is the signer",
+      "source": "0xa0f394395bf7ed59f66ff03a94e44da2d7b3b1d5",
+      "file": "src/BizPasskeySession.sol",
+      "line": 702,
+      "has": "address(this) == ECDSA.recover"
+    },
+    {
+      "id": "op",
+      "says": "User operations also use this helper for EOA signatures",
+      "source": "0xa0f394395bf7ed59f66ff03a94e44da2d7b3b1d5",
+      "file": "src/BizPasskeySession.sol",
+      "line": 409,
+      "has": "_validateEOASignature"
+    },
+    {
+      "id": "erc",
+      "says": "ERC1271 EOA branch uses the same helper",
+      "source": "0xa0f394395bf7ed59f66ff03a94e44da2d7b3b1d5",
+      "file": "src/BizPasskeySession.sol",
+      "line": 528,
+      "has": "_validateEOASignature"
+    },
+    {
+      "id": "exec",
+      "says": "Signed batch uses the same helper",
+      "source": "0xa0f394395bf7ed59f66ff03a94e44da2d7b3b1d5",
+      "file": "src/BizPasskeySession.sol",
+      "line": 501,
+      "has": "_validateEOASignature"
+    },
+    {
+      "id": "scope",
+      "says": "Execution uses the account nonce",
+      "source": "0xa0f394395bf7ed59f66ff03a94e44da2d7b3b1d5",
+      "file": "src/BizPasskeySession.sol",
+      "line": 633,
+      "has": "storageManager.getNonce(address(this))"
+    },
+    {
+      "id": "salt",
+      "says": "Salt identifies the deployment itself",
+      "call": "0xa0f394395bf7ed59f66ff03a94e44da2d7b3b1d5",
+      "fn": "singletonSalt()(bytes32)",
+      "is": "0x000000000000000000000000a0f394395bf7ed59f66ff03a94e44da2d7b3b1d5"
+    },
+    {
+      "id": "sessions",
+      "says": "No sessions on the singleton",
+      "call": "0xa0f394395bf7ed59f66ff03a94e44da2d7b3b1d5",
+      "fn": "getSessionsLength()(uint256)",
+      "is": 0
+    },
+    {
+      "id": "store",
+      "says": "Manager used by the deployment",
+      "call": "0xa0f394395bf7ed59f66ff03a94e44da2d7b3b1d5",
+      "fn": "storageManager()(address)",
+      "is": "0x7ab94dca045e68d9020538358b671313a2593f15"
+    },
+    {
+      "id": "nonce",
+      "says": "No nonce consumed here",
+      "call": "0x7ab94dca045e68d9020538358b671313a2593f15",
+      "fn": "getNonce(address)(uint256)",
+      "is": 0,
+      "args": [
+        "0xa0f394395bf7ed59f66ff03a94e44da2d7b3b1d5"
+      ]
+    }
+  ]
+}

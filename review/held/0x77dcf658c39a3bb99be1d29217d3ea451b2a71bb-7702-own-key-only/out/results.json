@@ -1,0 +1,26 @@
+[
+ {
+  "id": "runtime",
+  "says": "Real contract runtime at the reviewed address.",
+  "status": "ok",
+  "found": "contract, 7,619 bytes"
+ },
+ {
+  "id": "deployment",
+  "says": "The constant address getter returns this deployment.",
+  "status": "ok",
+  "found": "0x00000000000000000000000077dcf658c39a3bb99be1d29217d3ea451b2a71bb"
+ },
+ {
+  "id": "context",
+  "says": "The runtime stores the embedded deployment address, chain ID and executing address separately in memory.",
+  "status": "ok",
+  "found": "present in 7,619 bytes"
+ },
+ {
+  "id": "recovery",
+  "says": "The static call to precompile one forwards available gas and tests the nonzero recovered address against ADDRESS.",
+  "status": "ok",
+  "found": "present in 7,619 bytes"
+ }
+]

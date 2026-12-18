@@ -1,0 +1,26 @@
+[
+ {
+  "id": "code",
+  "says": "Runtime is a full contract.",
+  "status": "ok",
+  "found": "contract, 3,542 bytes"
+ },
+ {
+  "id": "a",
+  "says": "STATICCALL at 0x512 checks self before storage write.",
+  "status": "ok",
+  "found": "present in 3,542 bytes"
+ },
+ {
+  "id": "b",
+  "says": "STATICCALL at 0x75c checks self before storage write.",
+  "status": "ok",
+  "found": "present in 3,542 bytes"
+ },
+ {
+  "id": "slot",
+  "says": "Address index in mapping 0 is empty.",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ }
+]

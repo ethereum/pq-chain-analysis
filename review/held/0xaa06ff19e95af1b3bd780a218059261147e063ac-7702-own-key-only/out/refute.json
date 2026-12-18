@@ -1,0 +1,84 @@
+{
+  "parts": [
+    {
+      "part": "disproof",
+      "holds": true,
+      "why": "The executing account supplies ADDRESS at 0x547 and the handler compares it at 0x21b. The deployment already has real code. Migration of a separate signer is outside this row.",
+      "checks": [
+        "runtime",
+        "auth",
+        "self"
+      ]
+    }
+  ],
+  "attempts": {
+    "recoveries-seen": {
+      "result": "does-not-apply",
+      "note": "The dossier has an empty scan and no trace or replay showing a signing account at the deployment."
+    },
+    "unnamed-call": {
+      "result": "tried-holds",
+      "note": "Recovery exists at 0x9bd. The result is compared with the current execution address at 0x21b.",
+      "checks": [
+        "recover",
+        "self"
+      ]
+    },
+    "other-contract": {
+      "result": "tried-holds",
+      "note": "The ERC-1271 staticcall at 0xb69 checks the execution address supplied by authorization. The handler checks that same address.",
+      "checks": [
+        "auth",
+        "self"
+      ]
+    },
+    "proxies": {
+      "result": "tried-holds",
+      "note": "No proxy listed in scan.implementation_of. A delegate would supply its own ADDRESS.",
+      "checks": [
+        "self"
+      ]
+    },
+    "disproof-read": {
+      "result": "tried-holds",
+      "note": "Pinned code is already full contract code. nonces(address) for itself returned zero, an application counter only.",
+      "checks": [
+        "runtime",
+        "auth"
+      ]
+    },
+    "reopened": {
+      "result": "does-not-apply",
+      "note": "No closure or unset key is assumed. ADDRESS follows the execution context independently of storage."
+    }
+  },
+  "checks": [
+    {
+      "id": "runtime",
+      "code": "0xaa06ff19e95af1b3bd780a218059261147e063ac",
+      "bytes": 4658,
+      "says": "The deployment already contains full runtime code.",
+      "is": "contract"
+    },
+    {
+      "id": "self",
+      "bytecode": "0xaa06ff19e95af1b3bd780a218059261147e063ac",
+      "has": "0x82163014801561023857",
+      "says": "At 0x21b ADDRESS is compared with the masked recovery result."
+    },
+    {
+      "id": "auth",
+      "bytecode": "0xaa06ff19e95af1b3bd780a218059261147e063ac",
+      "has": "0x61058b306105508361085e56",
+      "says": "Authorization supplies ADDRESS at 0x547."
+    },
+    {
+      "id": "recover",
+      "bytecode": "0xaa06ff19e95af1b3bd780a218059261147e063ac",
+      "has": "0x60019060a0016020604051602081039080840390855afa",
+      "says": "STATICCALL at 0x9bd targets recovery with available gas."
+    }
+  ],
+  "verdict": "agree",
+  "objections": []
+}

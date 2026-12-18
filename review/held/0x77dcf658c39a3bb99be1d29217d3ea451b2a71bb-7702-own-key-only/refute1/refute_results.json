@@ -1,0 +1,32 @@
+[
+ {
+  "id": "actual",
+  "says": "Real code exists here.",
+  "status": "ok",
+  "found": "contract, 7,619 bytes"
+ },
+ {
+  "id": "self",
+  "says": "Precompile one result must be nonzero and equal ADDRESS.",
+  "status": "ok",
+  "found": "present in 7,619 bytes"
+ },
+ {
+  "id": "domain",
+  "says": "The deployment constant and ADDRESS occupy separate memory fields.",
+  "status": "ok",
+  "found": "present in 7,619 bytes"
+ },
+ {
+  "id": "caller",
+  "says": "The caller is encoded for the external query.",
+  "status": "ok",
+  "found": "present in 7,619 bytes"
+ },
+ {
+  "id": "token",
+  "says": "The token query encodes balanceOf.",
+  "status": "ok",
+  "found": "present in 7,619 bytes"
+ }
+]

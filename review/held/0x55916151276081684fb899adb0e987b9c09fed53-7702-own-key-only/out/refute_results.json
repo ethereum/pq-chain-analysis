@@ -1,0 +1,26 @@
+[
+ {
+  "id": "link",
+  "says": "Delegation matches the pinned account",
+  "status": "ok",
+  "found": "delegation, 23 bytes, delegated to 0x77f0daa0d6c527876b99b2f6a18484b563608ed3"
+ },
+ {
+  "id": "entry",
+  "says": "Selector dispatch to 0x696",
+  "status": "ok",
+  "found": "present in 2,678 bytes"
+ },
+ {
+  "id": "body",
+  "says": "Gas forwarded to recovery and ADDRESS comparison controls success",
+  "status": "ok",
+  "found": "present in 2,678 bytes"
+ },
+ {
+  "id": "test",
+  "says": "Empty signature receives rejection through the account",
+  "status": "ok",
+  "found": "0xffffffff"
+ }
+]

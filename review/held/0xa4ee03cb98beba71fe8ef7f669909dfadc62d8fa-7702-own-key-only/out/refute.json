@@ -1,0 +1,126 @@
+{
+  "parts": [
+    {
+      "part": "disproof",
+      "holds": true,
+      "why": "This address already has ordinary runtime. Recovery must match the execution context, so a delegating signer migrating to real code is a separate account. No successful batch is recorded here.",
+      "checks": [
+        "runtime",
+        "self",
+        "nonce",
+        "batch"
+      ]
+    }
+  ],
+  "attempts": {
+    "recoveries-seen": {
+      "result": "tried-holds",
+      "note": "No window, recovered signer or replay in scan. Zero nonce and checked increment exclude committed batches here, though failed attempts are possible.",
+      "checks": [
+        "nonce",
+        "getter",
+        "batch",
+        "inc"
+      ]
+    },
+    "unnamed-call": {
+      "result": "tried-holds",
+      "note": "Disassembly resolves STATICCALL at 0x602 to 1. No DELEGATECALL. The other CALL at 0x3ad executes batch data after authorization.",
+      "checks": [
+        "recover",
+        "self",
+        "batch"
+      ]
+    },
+    "other-contract": {
+      "result": "tried-holds",
+      "note": "The local comparison at 0x25a controls batch entry. No external signer registry or validator precedes it.",
+      "checks": [
+        "self",
+        "recover"
+      ]
+    },
+    "proxies": {
+      "result": "tried-holds",
+      "note": "No proxy is listed in scan. Even under delegation ADDRESS at 0x25a names the delegator and slot zero belongs to that account.",
+      "checks": [
+        "self",
+        "batch"
+      ]
+    },
+    "disproof-read": {
+      "result": "tried-holds",
+      "note": "Block 26438999 shows full runtime and zero nonce. The getter reads the slot written at 0x2c3. The direct branch compares CALLER and ADDRESS.",
+      "checks": [
+        "runtime",
+        "nonce",
+        "getter",
+        "batch",
+        "direct"
+      ]
+    },
+    "reopened": {
+      "result": "tried-holds",
+      "note": "Both authorization branches use ADDRESS directly. The only SSTORE increments the counter, so no setter can install a migrating signer here.",
+      "checks": [
+        "batch",
+        "self",
+        "direct"
+      ]
+    }
+  },
+  "checks": [
+    {
+      "code": "0xa4ee03cb98beba71fe8ef7f669909dfadc62d8fa",
+      "bytes": 2613,
+      "is": "contract",
+      "id": "runtime",
+      "says": "This deployment already has real code."
+    },
+    {
+      "call": "0xa4ee03cb98beba71fe8ef7f669909dfadc62d8fa",
+      "fn": "nonce()(uint256)",
+      "is": 0,
+      "id": "nonce",
+      "says": "The execution counter here is zero."
+    },
+    {
+      "bytecode": "0xa4ee03cb98beba71fe8ef7f669909dfadc62d8fa",
+      "has": "0x60019060a0016020604051602081039080840390855afa",
+      "id": "recover",
+      "says": "Recovery calls precompile 1 with GAS."
+    },
+    {
+      "bytecode": "0xa4ee03cb98beba71fe8ef7f669909dfadc62d8fa",
+      "has": "0x61034292505050565b90506001600160a01b038116301461029b57",
+      "id": "self",
+      "says": "The recovered signer must equal ADDRESS."
+    },
+    {
+      "bytecode": "0xa4ee03cb98beba71fe8ef7f669909dfadc62d8fa",
+      "has": "0x5b6102a588886102af565b5050505050505050565b5f8054908190806102bf83610890565b9190505550",
+      "id": "batch",
+      "says": "Success enters the batch routine which updates slot zero."
+    },
+    {
+      "bytecode": "0xa4ee03cb98beba71fe8ef7f669909dfadc62d8fa",
+      "has": "0x5b5f600182016108ad57634e487b7160e01b5f52601160045260245ffd5b506001019056",
+      "id": "inc",
+      "says": "The counter increment rejects overflow."
+    },
+    {
+      "bytecode": "0xa4ee03cb98beba71fe8ef7f669909dfadc62d8fa",
+      "has": "0x5b3330146100d157",
+      "id": "direct",
+      "says": "Direct execution requires a self-call."
+    },
+    {
+      "bytecode": "0xa4ee03cb98beba71fe8ef7f669909dfadc62d8fa",
+      "has": "0x5b34801561006e575f80fd5b506100775f548156",
+      "id": "getter",
+      "says": "The nonce getter reads slot zero."
+    }
+  ],
+  "objections": [],
+  "verdict": "agree"
+}

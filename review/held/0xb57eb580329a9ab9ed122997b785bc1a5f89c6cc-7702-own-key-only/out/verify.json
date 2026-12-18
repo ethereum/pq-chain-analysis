@@ -1,0 +1,9 @@
+{
+ "verdict": "accept",
+ "class": "",
+ "reason": "The delegation, ERC-1271 branch, recovery comparison to ADDRESS and zero result on an empty signature support the validation notice.",
+ "notes": [],
+ "claims": "866175c443460b6dd2d9e88f041666946b6390976b75967d3d51af6f0429aa09",
+ "model": "another model, from --prepare",
+ "at": "2026-12-18T03:54:15Z"
+}

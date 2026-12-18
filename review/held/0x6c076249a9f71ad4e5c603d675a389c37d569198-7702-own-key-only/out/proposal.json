@@ -1,0 +1,32 @@
+{
+ "verdict": "not-affected",
+ "disproof": {
+  "text": "This address already has 24,503 bytes of real code. At 0x3d63\u20130x3d82 the signature check calls ecrecover and rejects zero or any address other than the executing account. In a direct call that means this deployed contract, not the separate address returned by owner(). There is no migration of a signing account here. If another account delegates to this logic, ADDRESS is that account and EIP-8151 still allows recovery under delegation. Installing this logic as real code at that other account would be a separate migration.",
+  "checks": [
+   "runtime",
+   "self",
+   "owner"
+  ]
+ },
+ "questions": null,
+ "results": [
+  {
+   "id": "runtime",
+   "says": "This address already runs a full contract, not a delegation indicator.",
+   "status": "ok",
+   "found": "contract, 24,503 bytes"
+  },
+  {
+   "id": "self",
+   "says": "The 65-byte signature check calls precompile 1 with GAS and reverts on a zero result or a mismatch with ADDRESS.",
+   "status": "ok",
+   "found": "present in 24,503 bytes"
+  },
+  {
+   "id": "owner",
+   "says": "The owner is distinct from the deployed address required by the self-signature check.",
+   "status": "ok",
+   "found": "0x9ed59587af8d7e156707539b9a4a22e7b3cac1a0"
+  }
+ ]
+}

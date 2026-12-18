@@ -1,0 +1,96 @@
+{
+  "verdict": "agree",
+  "objections": [],
+  "parts": [
+    {
+      "part": "disproof",
+      "holds": true,
+      "why": "At 0x21b ADDRESS is compared with the masked recovery. This runtime already occupies the address. Delegated execution uses the separate delegator as ADDRESS.",
+      "checks": [
+        "runtime",
+        "self",
+        "init"
+      ]
+    }
+  ],
+  "attempts": {
+    "recoveries-seen": {
+      "result": "does-not-apply",
+      "note": "Scan and use are empty. The disproof does not depend on absent recoveries."
+    },
+    "unnamed-call": {
+      "result": "tried-holds",
+      "note": "The recovery at 0xac0 is expected. No DELEGATECALL in disassembly. The comparison still requires ADDRESS.",
+      "checks": [
+        "self"
+      ]
+    },
+    "other-contract": {
+      "result": "tried-holds",
+      "note": "Execution passes ADDRESS at 0x6b1 to validation. The ERC-1271 route at 0xc9c still uses the executing account whose validator checks itself.",
+      "checks": [
+        "target",
+        "self"
+      ]
+    },
+    "proxies": {
+      "result": "tried-holds",
+      "note": "No implementation_of entries in the empty scan. Delegators have a separate execution address.",
+      "checks": [
+        "self"
+      ]
+    },
+    "disproof-read": {
+      "result": "tried-holds",
+      "note": "At block 26438999 runtime is real code and initialize() returns InvalidInitialization.",
+      "checks": [
+        "runtime",
+        "init"
+      ]
+    },
+    "reopened": {
+      "result": "tried-holds",
+      "note": "Initializer at 0x29b allows version zero or version one under construction. Max uint64 excludes both. Reinitializing would not replace ADDRESS.",
+      "checks": [
+        "slot",
+        "init",
+        "self"
+      ]
+    }
+  },
+  "checks": [
+    {
+      "id": "runtime",
+      "code": "0x7c86128ba6e7d996e086f4f4947d0575886c38c3",
+      "is": "contract",
+      "bytes": 5018,
+      "says": "The address contains normal runtime code."
+    },
+    {
+      "id": "self",
+      "bytecode": "0x7c86128ba6e7d996e086f4f4947d0575886c38c3",
+      "has": "0x73ffffffffffffffffffffffffffffffffffffffff82163014801561023857",
+      "says": "Validator compares the masked result to ADDRESS."
+    },
+    {
+      "id": "target",
+      "bytecode": "0x7c86128ba6e7d996e086f4f4947d0575886c38c3",
+      "has": "0x6106f5306106ba8361096156",
+      "says": "Execution supplies ADDRESS before hashing the typed data."
+    },
+    {
+      "id": "init",
+      "call": "0x7c86128ba6e7d996e086f4f4947d0575886c38c3",
+      "fn": "initialize()",
+      "reverts_with": "0xf92ee8a9",
+      "says": "Direct initialization fails with InvalidInitialization."
+    },
+    {
+      "id": "slot",
+      "storage": "0x7c86128ba6e7d996e086f4f4947d0575886c38c3",
+      "slot": "0xf0c57e16840df040f15088dc2f81fe391c3923bec73e23a9662efc9c229c6a00",
+      "is": "0x000000000000000000000000000000000000000000000000ffffffffffffffff",
+      "says": "Initialization version has reached uint64 maximum."
+    }
+  ]
+}

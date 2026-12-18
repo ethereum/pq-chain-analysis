@@ -1,0 +1,91 @@
+{
+  "parts": [
+    {
+      "part": "disproof",
+      "holds": true,
+      "why": "The deployment already has full runtime code. At PCs 0x512 and 0x75c the results of recovery must match ADDRESS before either storage write. Delegated execution changes that address to the delegator. The zero entry corroborates the local state but is not the basis of removal.",
+      "checks": [
+        "runtime",
+        "one",
+        "two",
+        "local"
+      ]
+    }
+  ],
+  "attempts": {
+    "recoveries-seen": {
+      "result": "does-not-apply",
+      "note": "Dossier scan and use are empty, with no recorded recoveries or replay to contradict removal."
+    },
+    "unnamed-call": {
+      "result": "tried-holds",
+      "note": "Both STATICCALLs target 1 and compare to self. No DELEGATECALL in disassembly.",
+      "checks": [
+        "one",
+        "two"
+      ]
+    },
+    "other-contract": {
+      "result": "tried-holds",
+      "note": "The external calls at 0x5dc and 0x7c8 follow the local self checks. The batch CALL at 0x39e cannot change ADDRESS in either check.",
+      "checks": [
+        "runtime",
+        "one",
+        "two"
+      ]
+    },
+    "proxies": {
+      "result": "tried-holds",
+      "note": "No scan.implementation_of entries. Even a delegate would check its own address.",
+      "checks": [
+        "one"
+      ]
+    },
+    "disproof-read": {
+      "result": "tried-holds",
+      "note": "At 26438999 the 3542 bytes are contract code and the mapping key independently calculated with cast index address for slot zero reads zero.",
+      "checks": [
+        "runtime",
+        "local"
+      ]
+    },
+    "reopened": {
+      "result": "tried-holds",
+      "note": "Both writes at 0x568 and 0x7b2 follow a self check. Changing the mapping cannot replace the signer or turn this runtime into a delegation.",
+      "checks": [
+        "one",
+        "two"
+      ]
+    }
+  },
+  "verdict": "agree",
+  "objections": [],
+  "checks": [
+    {
+      "id": "runtime",
+      "code": "0x63e1197aa86985687d66bcd43c61e62fc01477e9",
+      "is": "contract",
+      "bytes": 3542,
+      "says": "The target has ordinary deployed code."
+    },
+    {
+      "id": "one",
+      "bytecode": "0x63e1197aa86985687d66bcd43c61e62fc01477e9",
+      "has": "0x9250925092505f6001858386866040515f8152602001604052604051610501949392919093845260ff9290921660208401526040830152606082015260800190565b6020604051602081039080840390855afa158015610521573d5f803e3d5ffd5b5050604051601f1901519150506001600160a01b03811630146105565760405162a624d160e31b815260040160405180910390fd5b305f908152602081905260408082208b9055",
+      "says": "Recovery must equal ADDRESS before the self-indexed write."
+    },
+    {
+      "id": "two",
+      "bytecode": "0x63e1197aa86985687d66bcd43c61e62fc01477e9",
+      "has": "0x9250925092505f6001858386866040515f815260200160405260405161074b949392919093845260ff9290921660208401526040830152606082015260800190565b6020604051602081039080840390855afa15801561076b573d5f803e3d5ffd5b5050604051601f1901519150506001600160a01b03811630146107a05760405162a624d160e31b815260040160405180910390fd5b305f908152602081905260408082208b9055",
+      "says": "Recovery must equal ADDRESS before the self-indexed write."
+    },
+    {
+      "id": "local",
+      "storage": "0x63e1197aa86985687d66bcd43c61e62fc01477e9",
+      "slot": "0xc20e1b6e49a5ad9c684ad00b16264751d73d1e8dc1b0aa63aedfa412a8acccf2",
+      "is": "0x0000000000000000000000000000000000000000000000000000000000000000",
+      "says": "The deployment's own mapping entry is zero."
+    }
+  ]
+}

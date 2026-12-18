@@ -1,0 +1,107 @@
+{
+  "parts": [
+    {
+      "part": "disproof",
+      "holds": true,
+      "why": "The deployment already has real code. The recovery check compares to ADDRESS and execution increments slot zero. A delegating signer has a separate address and counter, so its migration does not describe this deployment.",
+      "checks": [
+        "runtime",
+        "counter",
+        "self",
+        "call",
+        "store",
+        "add"
+      ]
+    }
+  ],
+  "attempts": {
+    "recoveries-seen": {
+      "result": "tried-holds",
+      "note": "No scan traces or replays in this added row. Local zero counter and the increment on execution support the distinction without excluding failed attempts.",
+      "checks": [
+        "counter",
+        "store",
+        "add"
+      ]
+    },
+    "unnamed-call": {
+      "result": "tried-holds",
+      "note": "Disassembly identifies STATICCALL at 0x7c3 as recovery. No DELEGATECALL. Its result must match execution ADDRESS.",
+      "checks": [
+        "call",
+        "self"
+      ]
+    },
+    "other-contract": {
+      "result": "tried-holds",
+      "note": "Local comparison at 0x41a gates entry to 0x46f before batch calls at 0x56e. No external signer decides the comparison.",
+      "checks": [
+        "self",
+        "store"
+      ]
+    },
+    "proxies": {
+      "result": "tried-holds",
+      "note": "No dependents listed. Even an unlisted proxy or delegate would compare against its own ADDRESS and update its own storage.",
+      "checks": [
+        "self",
+        "store"
+      ]
+    },
+    "disproof-read": {
+      "result": "tried-holds",
+      "note": "At 26438999 cast code gives the contract runtime and nonce() gives zero. A change to real code is not pending for this address.",
+      "checks": [
+        "runtime",
+        "counter"
+      ]
+    },
+    "reopened": {
+      "result": "does-not-apply",
+      "note": "No mutable closed guard asserted. ADDRESS is intrinsic to the execution context.",
+      "checks": []
+    }
+  },
+  "verdict": "agree",
+  "objections": [],
+  "checks": [
+    {
+      "id": "runtime",
+      "code": "0xaf58d07b7fd547a59089dfc8b196a356185413ab",
+      "bytes": 3062,
+      "says": "The deployment has persistent runtime code.",
+      "is": "contract"
+    },
+    {
+      "id": "counter",
+      "call": "0xaf58d07b7fd547a59089dfc8b196a356185413ab",
+      "fn": "nonce()(uint256)",
+      "says": "The local execution counter is zero.",
+      "is": 0
+    },
+    {
+      "id": "self",
+      "bytecode": "0xaf58d07b7fd547a59089dfc8b196a356185413ab",
+      "has": "0x301461045b57",
+      "says": "ADDRESS decides whether the recovered key passes."
+    },
+    {
+      "id": "call",
+      "bytecode": "0xaf58d07b7fd547a59089dfc8b196a356185413ab",
+      "has": "0x60019060a0016020604051602081039080840390855afa",
+      "says": "The GAS static call targets recovery precompile one."
+    },
+    {
+      "id": "store",
+      "bytecode": "0xaf58d07b7fd547a59089dfc8b196a356185413ab",
+      "has": "0x5b5f80549081908061047f83610a51565b90915550",
+      "says": "The execution routine stores its updated counter locally."
+    },
+    {
+      "id": "add",
+      "bytecode": "0xaf58d07b7fd547a59089dfc8b196a356185413ab",
+      "has": "0x5b5f60018201610a6e57",
+      "says": "The helper adds one with overflow handling."
+    }
+  ]
+}

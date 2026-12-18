@@ -1,0 +1,80 @@
+{
+  "parts": [
+    {
+      "part": "disproof",
+      "holds": true,
+      "why": "The deployment already has real code. Under EIP-7702 the ADDRESS comparison at 0xd0c checks the delegating account, which remains recoverable while delegated. Installing real code there changes that separate account.",
+      "checks": [
+        "runtime",
+        "context",
+        "self"
+      ]
+    }
+  ],
+  "attempts": {
+    "recoveries-seen": {
+      "result": "does-not-apply",
+      "note": "No scan, use records or replays in this added row. The removal rests on signer identity, independent of activity.",
+      "checks": []
+    },
+    "unnamed-call": {
+      "result": "tried-holds",
+      "note": "Inspected the runtime call sites. No DELEGATECALL. The recovery at 0xcd2 targets one and compares with ADDRESS at 0xd0c. Other static calls use encoded function calls.",
+      "checks": [
+        "self"
+      ]
+    },
+    "other-contract": {
+      "result": "tried-holds",
+      "note": "The local comparison returns its result directly. No external verifier supplies the signer for this self-key test.",
+      "checks": [
+        "self"
+      ]
+    },
+    "proxies": {
+      "result": "tried-holds",
+      "note": "The dossier lists no dependents or proxy leads. Even delegated use binds the recovery to the executing account, whose own migration is a separate event.",
+      "checks": [
+        "context",
+        "self"
+      ]
+    },
+    "disproof-read": {
+      "result": "tried-holds",
+      "note": "At 26438999 this is already contract code, and the check uses execution context independently of the embedded address.",
+      "checks": [
+        "runtime",
+        "context",
+        "self"
+      ]
+    },
+    "reopened": {
+      "result": "does-not-apply",
+      "note": "No closure or unset key claimed. ADDRESS is an opcode, independent of any configurable key.",
+      "checks": []
+    }
+  },
+  "checks": [
+    {
+      "id": "runtime",
+      "code": "0x77dcf658c39a3bb99be1d29217d3ea451b2a71bb",
+      "bytes": 7619,
+      "says": "This deployment already has real code.",
+      "is": "contract"
+    },
+    {
+      "id": "context",
+      "bytecode": "0x77dcf658c39a3bb99be1d29217d3ea451b2a71bb",
+      "has": "0x7f00000000000000000000000077dcf658c39a3bb99be1d29217d3ea451b2a71bb1691810191909152466060820152306080820152",
+      "says": "The fixed deployment address and ADDRESS are distinct inputs."
+    },
+    {
+      "id": "self",
+      "bytecode": "0x77dcf658c39a3bb99be1d29217d3ea451b2a71bb",
+      "has": "0x60019060a0016020604051602081039080840390855afa158015610ce1573d5f5f3e3d5ffd5b5050604051601f1901519150506001600160a01b03811615801590610d0e57506001600160a01b03811630145b9450505050505b939250505056",
+      "says": "Local recovery forwards gas to address one and returns a nonzero match with ADDRESS."
+    }
+  ],
+  "objections": [],
+  "verdict": "agree"
+}

@@ -1,0 +1,20 @@
+[
+ {
+  "id": "runtime",
+  "says": "This deployment already has real code.",
+  "status": "ok",
+  "found": "contract, 7,619 bytes"
+ },
+ {
+  "id": "context",
+  "says": "The fixed deployment address and ADDRESS are distinct inputs.",
+  "status": "ok",
+  "found": "present in 7,619 bytes"
+ },
+ {
+  "id": "self",
+  "says": "Local recovery forwards gas to address one and returns a nonzero match with ADDRESS.",
+  "status": "ok",
+  "found": "present in 7,619 bytes"
+ }
+]

@@ -1,0 +1,26 @@
+[
+ {
+  "id": "runtime",
+  "says": "The target has ordinary deployed code.",
+  "status": "ok",
+  "found": "contract, 3,542 bytes"
+ },
+ {
+  "id": "one",
+  "says": "Recovery must equal ADDRESS before the self-indexed write.",
+  "status": "ok",
+  "found": "present in 3,542 bytes"
+ },
+ {
+  "id": "two",
+  "says": "Recovery must equal ADDRESS before the self-indexed write.",
+  "status": "ok",
+  "found": "present in 3,542 bytes"
+ },
+ {
+  "id": "local",
+  "says": "The deployment's own mapping entry is zero.",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ }
+]

@@ -1,0 +1,26 @@
+[
+ {
+  "id": "runtime",
+  "says": "The deployment already contains full runtime code.",
+  "status": "ok",
+  "found": "contract, 4,658 bytes"
+ },
+ {
+  "id": "self",
+  "says": "At 0x21b ADDRESS is compared with the masked recovery result.",
+  "status": "ok",
+  "found": "present in 4,658 bytes"
+ },
+ {
+  "id": "auth",
+  "says": "Authorization supplies ADDRESS at 0x547.",
+  "status": "ok",
+  "found": "present in 4,658 bytes"
+ },
+ {
+  "id": "recover",
+  "says": "STATICCALL at 0x9bd targets recovery with available gas.",
+  "status": "ok",
+  "found": "present in 4,658 bytes"
+ }
+]

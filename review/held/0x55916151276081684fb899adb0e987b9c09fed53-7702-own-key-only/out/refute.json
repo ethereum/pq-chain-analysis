@@ -1,0 +1,256 @@
+{
+  "cold_read": {
+    "what_is_wrong": "Real code using this delegate would reject the account\u2019s own signatures.",
+    "how_bad": "Informational, conditional on migration.",
+    "whose_money": "No priced holdings shown.",
+    "what_can_the_team_do": "Keep delegating or choose logic accepting another signer."
+  },
+  "parts": [
+    {
+      "part": "what-1",
+      "holds": true,
+      "why": "Delegation and the comparison at 0x703 bind validation to the account itself.",
+      "checks": [
+        "link",
+        "entry",
+        "body"
+      ]
+    },
+    {
+      "part": "what-2",
+      "holds": true,
+      "why": "The pinned ef0100 designation is exempt from the real-code rule.",
+      "checks": [
+        "link",
+        "entry",
+        "body"
+      ]
+    },
+    {
+      "part": "what-3",
+      "holds": true,
+      "why": "The runtime has no TSTORE or delegated vouch path. Empty recovery leaves a zero word, unequal to this address.",
+      "checks": [
+        "link",
+        "entry",
+        "body"
+      ]
+    },
+    {
+      "part": "evidence-1",
+      "holds": true,
+      "why": "The 23-byte designation names the stated target.",
+      "checks": [
+        "link",
+        "entry",
+        "body"
+      ]
+    },
+    {
+      "part": "evidence-2",
+      "holds": true,
+      "why": "Only equality branches to 0x0b135d3f shifted 225 bits, encoding ERC-1271 success.",
+      "checks": [
+        "link",
+        "entry",
+        "body"
+      ]
+    },
+    {
+      "part": "title",
+      "holds": true,
+      "why": "The failure is conditional on installing the same runtime as real code.",
+      "checks": [
+        "link",
+        "entry",
+        "body"
+      ]
+    },
+    {
+      "part": "justification",
+      "holds": true,
+      "why": "ADDRESS remains the holder and the exemption ends only upon migration to real code.",
+      "checks": [
+        "link",
+        "entry",
+        "body"
+      ]
+    },
+    {
+      "part": "severity",
+      "holds": true,
+      "why": "Only the holder\u2019s migration triggers this validation failure. No funds claim.",
+      "checks": [
+        "link",
+        "entry",
+        "body"
+      ]
+    },
+    {
+      "part": "pattern",
+      "holds": true,
+      "why": "PQ-20 matches the sole ADDRESS comparison with no vouch logic.",
+      "checks": [
+        "link",
+        "entry",
+        "body"
+      ]
+    },
+    {
+      "part": "action",
+      "holds": true,
+      "why": "Keeping the designation preserves the exemption. A separate eligible signer in replacement logic avoids self-recovery.",
+      "checks": [
+        "link",
+        "entry",
+        "body"
+      ]
+    }
+  ],
+  "attempts": {
+    "erc1271": {
+      "result": "tried-holds",
+      "note": "The ERC-1271 entry itself only checks recovery against ADDRESS. No alternate branch accepts.",
+      "checks": [
+        "link",
+        "entry",
+        "body",
+        "test"
+      ]
+    },
+    "unused-implementation": {
+      "result": "tried-holds",
+      "note": "The row is a delegating account and answers the signature call itself.",
+      "checks": [
+        "link",
+        "entry",
+        "body",
+        "test"
+      ]
+    },
+    "key-state": {
+      "result": "tried-holds",
+      "note": "ADDRESS is the nonzero account with delegation, no stored owner.",
+      "checks": [
+        "link",
+        "entry",
+        "body",
+        "test"
+      ]
+    },
+    "setter": {
+      "result": "does-not-apply",
+      "note": "No setter claimed, advice concerns delegation choice.",
+      "checks": []
+    },
+    "path-closed": {
+      "result": "tried-holds",
+      "note": "The empty signature reaches rejection and 0x696 has no phase or storage guard.",
+      "checks": [
+        "link",
+        "entry",
+        "body",
+        "test"
+      ]
+    },
+    "direct-path": {
+      "result": "tried-holds",
+      "note": "The signature routine has no sender bypass even on a direct call.",
+      "checks": [
+        "link",
+        "entry",
+        "body",
+        "test"
+      ]
+    },
+    "rechecked-later": {
+      "result": "tried-holds",
+      "note": "This routine only returns a validity word, with no commitment or settlement. Delegation can already be changed before validation.",
+      "checks": [
+        "link",
+        "entry",
+        "body",
+        "test"
+      ]
+    },
+    "taken-back": {
+      "result": "does-not-apply",
+      "note": "PQ-20 notice, no rated payment commitment.",
+      "checks": []
+    },
+    "wrong-code": {
+      "result": "tried-holds",
+      "note": "The pinned designation selects the disassembled runtime and its 0x696 entry.",
+      "checks": [
+        "link",
+        "entry",
+        "body",
+        "test"
+      ]
+    },
+    "value-whose": {
+      "result": "does-not-apply",
+      "note": "No ownership claim and dossier facts show zero ETH and priced tokens for this account.",
+      "checks": []
+    },
+    "children": {
+      "result": "tried-holds",
+      "note": "Only precompile 1 is called in validation and the comparison is local.",
+      "checks": [
+        "link",
+        "entry",
+        "body",
+        "test"
+      ]
+    },
+    "gas": {
+      "result": "does-not-apply",
+      "note": "No gas finding alleged.",
+      "checks": []
+    },
+    "breaks-by-itself": {
+      "result": "tried-holds",
+      "note": "GAS at 0x6e5 supplies the call budget. No fixed amount and the designation stays exempt.",
+      "checks": [
+        "link",
+        "entry",
+        "body",
+        "test"
+      ]
+    }
+  },
+  "checks": [
+    {
+      "code": "0x55916151276081684fb899adb0e987b9c09fed53",
+      "is": "delegation",
+      "target": "0x77f0daa0d6c527876b99b2f6a18484b563608ed3",
+      "id": "link",
+      "says": "Delegation matches the pinned account"
+    },
+    {
+      "bytecode": "0x77f0daa0d6c527876b99b2f6a18484b563608ed3",
+      "has": "0x80631626ba7e146100575780636afdd85014610094578063ad5c4648146100ce575b5f80fd5b61005561005036600461073d565b6100f5565b005b348015610062575f80fd5b50610076610071366004610774565b61069656",
+      "id": "entry",
+      "says": "Selector dispatch to 0x696"
+    },
+    {
+      "bytecode": "0x77f0daa0d6c527876b99b2f6a18484b563608ed3",
+      "has": "0x5b604080515f808252602080830180855287905285840135821a938301849052853560608401819052908601356080840181905291939092849060019060a0016020604051602081039080840390855afa1580156106f5573d5f803e3d5ffd5b5050604051601f190151915050306001600160a01b038216036107265750630b135d3f60e11b935061073692505050565b506001600160e01b031993505050505b939250505056",
+      "id": "body",
+      "says": "Gas forwarded to recovery and ADDRESS comparison controls success"
+    },
+    {
+      "call": "0x55916151276081684fb899adb0e987b9c09fed53",
+      "fn": "isValidSignature(bytes32,bytes)(bytes4)",
+      "args": [
+        "0x0000000000000000000000000000000000000000000000000000000000000000",
+        "0x"
+      ],
+      "is": "0xffffffff",
+      "id": "test",
+      "says": "Empty signature receives rejection through the account"
+    }
+  ],
+  "verdict": "agree",
+  "objections": []
+}

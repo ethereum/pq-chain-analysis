@@ -1,0 +1,20 @@
+[
+ {
+  "id": "runtime",
+  "says": "The address already has real code, far longer than a 23-byte delegation.",
+  "status": "ok",
+  "found": "contract, 22,912 bytes"
+ },
+ {
+  "id": "uuid",
+  "says": "The deployed address identifies the ERC-1967 implementation slot.",
+  "status": "ok",
+  "found": "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc"
+ },
+ {
+  "id": "context",
+  "says": "The runtime compares ADDRESS to this embedded deployment address and branches on equality.",
+  "status": "ok",
+  "found": "present in 22,912 bytes"
+ }
+]

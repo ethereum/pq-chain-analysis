@@ -1,0 +1,39 @@
+{
+ "verdict": "not-affected",
+ "disproof": {
+  "text": "This deployment already has real code. Both recoveries require the executing address itself and the local self-indexed slot is zero. Under delegation the signer is the delegating account, whose migration would affect that account. This deployment itself has no delegation to lose.",
+  "checks": [
+   "runtime",
+   "first",
+   "second",
+   "state"
+  ]
+ },
+ "questions": null,
+ "results": [
+  {
+   "id": "runtime",
+   "says": "This address already has real contract code, not a delegation indicator.",
+   "status": "ok",
+   "found": "contract, 3,542 bytes"
+  },
+  {
+   "id": "first",
+   "says": "The first recovery calls precompile 1 and requires the result to equal ADDRESS before writing the self-indexed mapping at slot zero.",
+   "status": "ok",
+   "found": "present in 3,542 bytes"
+  },
+  {
+   "id": "second",
+   "says": "The second recovery calls precompile 1 and requires the result to equal ADDRESS before writing the self-indexed mapping at slot zero.",
+   "status": "ok",
+   "found": "present in 3,542 bytes"
+  },
+  {
+   "id": "state",
+   "says": "The slot for this address in mapping zero is zero.",
+   "status": "ok",
+   "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+  }
+ ]
+}

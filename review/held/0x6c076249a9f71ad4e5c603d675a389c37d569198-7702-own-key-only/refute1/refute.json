@@ -1,0 +1,80 @@
+{
+  "parts": [
+    {
+      "part": "disproof",
+      "holds": true,
+      "why": "0x3d63 through 0x3d90 reject zero and any non-self recovery. The deployed address already has real runtime and its separate owner cannot satisfy that comparison by signing as owner. PQ-20 would concern a different account installing this code.",
+      "checks": [
+        "compare",
+        "deployment",
+        "admin"
+      ]
+    }
+  ],
+  "attempts": {
+    "recoveries-seen": {
+      "result": "does-not-apply",
+      "note": "Dossier scan and use are empty, with no recorded recoveries or replays to contradict this address distinction.",
+      "checks": []
+    },
+    "unnamed-call": {
+      "result": "tried-holds",
+      "note": "Inspected runtime STATICCALL sites. The recovery at 0x3d66 has literal target 1 and the comparison is local. No DELEGATECALL opcode. Other calls cannot change ADDRESS in this check.",
+      "checks": [
+        "compare"
+      ]
+    },
+    "other-contract": {
+      "result": "tried-holds",
+      "note": "The local check compares directly after precompile 1 without an intervening external validator. An external consumer would not turn this deployment into a migrating signer.",
+      "checks": [
+        "compare"
+      ]
+    },
+    "proxies": {
+      "result": "tried-holds",
+      "note": "No proxy listed in scan or dependents. Even a delegated invocation uses the calling account as ADDRESS, a different migration subject.",
+      "checks": [
+        "compare"
+      ]
+    },
+    "disproof-read": {
+      "result": "tried-holds",
+      "note": "At 26438999 this is already a contract. ADDRESS at 0x3d7d is distinct from the owner in direct execution.",
+      "checks": [
+        "compare",
+        "deployment",
+        "admin"
+      ]
+    },
+    "reopened": {
+      "result": "does-not-apply",
+      "note": "The removal does not rest on closed or unset state. Changing owner cannot change ADDRESS.",
+      "checks": []
+    }
+  },
+  "checks": [
+    {
+      "id": "deployment",
+      "code": "0x6c076249a9f71ad4e5c603d675a389c37d569198",
+      "bytes": 24503,
+      "is": "contract",
+      "says": "Full runtime at this address at the pinned block."
+    },
+    {
+      "id": "compare",
+      "bytecode": "0x6c076249a9f71ad4e5c603d675a389c37d569198",
+      "has": "0x60015afa156109e9575f516001600160a01b03168015613d84573003613d8457565b635cd5d23360e01b5f5260045ffd",
+      "says": "Direct precompile call followed by zero and ADDRESS mismatch rejection."
+    },
+    {
+      "id": "admin",
+      "call": "0x6c076249a9f71ad4e5c603d675a389c37d569198",
+      "fn": "owner()(address)",
+      "is": "0x9ed59587af8d7e156707539b9a4a22e7b3cac1a0",
+      "says": "The reported owner differs from the required execution address."
+    }
+  ],
+  "verdict": "agree",
+  "objections": []
+}

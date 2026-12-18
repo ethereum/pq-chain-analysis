@@ -1,0 +1,26 @@
+[
+ {
+  "id": "size",
+  "says": "Already deployed real code at this address.",
+  "status": "ok",
+  "found": "contract, 22,912 bytes"
+ },
+ {
+  "id": "self",
+  "says": "ADDRESS is compared to the deployment constant before a conditional jump.",
+  "status": "ok",
+  "found": "present in 22,912 bytes"
+ },
+ {
+  "id": "delegate",
+  "says": "Runtime includes GAS followed by DELEGATECALL.",
+  "status": "ok",
+  "found": "present in 22,912 bytes"
+ },
+ {
+  "id": "slot",
+  "says": "Direct call returns the ERC-1967 implementation slot.",
+  "status": "ok",
+  "found": "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc"
+ }
+]

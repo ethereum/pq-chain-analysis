@@ -1,0 +1,32 @@
+[
+ {
+  "id": "code",
+  "says": "Full runtime at the reviewed address.",
+  "status": "ok",
+  "found": "contract, 3,062 bytes"
+ },
+ {
+  "id": "nonce",
+  "says": "Local nonce remains zero.",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "local",
+  "says": "Calls precompile one locally with available gas.",
+  "status": "ok",
+  "found": "present in 3,062 bytes"
+ },
+ {
+  "id": "identity",
+  "says": "Compares masked result with execution address.",
+  "status": "ok",
+  "found": "present in 3,062 bytes"
+ },
+ {
+  "id": "write",
+  "says": "Writes the updated counter to slot zero.",
+  "status": "ok",
+  "found": "present in 3,062 bytes"
+ }
+]

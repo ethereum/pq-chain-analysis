@@ -1,0 +1,44 @@
+[
+ {
+  "id": "runtime",
+  "says": "Full deployed code at the row address",
+  "status": "ok",
+  "found": "contract, 4,658 bytes"
+ },
+ {
+  "id": "nonce",
+  "says": "The local application nonce for this address is zero",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "auth",
+  "says": "Authorization pushes ADDRESS as signer",
+  "status": "ok",
+  "found": "present in 4,658 bytes"
+ },
+ {
+  "id": "branch",
+  "says": "Code size selects the contract branch",
+  "status": "ok",
+  "found": "present in 4,658 bytes"
+ },
+ {
+  "id": "contract",
+  "says": "ERC-1271 selector and static call",
+  "status": "ok",
+  "found": "present in 4,658 bytes"
+ },
+ {
+  "id": "recover",
+  "says": "Static call to precompile one with remaining gas",
+  "status": "ok",
+  "found": "present in 4,658 bytes"
+ },
+ {
+  "id": "self",
+  "says": "The returned address is compared to ADDRESS",
+  "status": "ok",
+  "found": "present in 4,658 bytes"
+ }
+]

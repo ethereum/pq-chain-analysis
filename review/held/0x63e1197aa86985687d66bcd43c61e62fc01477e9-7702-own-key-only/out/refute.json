@@ -1,0 +1,92 @@
+{
+  "parts": [
+    {
+      "part": "disproof",
+      "holds": true,
+      "why": "The runtime is ordinary code. Both comparisons at 0x539 and 0x783 use ADDRESS, so migration of a separate signing account concerns that account alone. The empty mapping alone would not establish this.",
+      "checks": [
+        "code",
+        "a",
+        "b",
+        "slot"
+      ]
+    }
+  ],
+  "attempts": {
+    "recoveries-seen": {
+      "result": "does-not-apply",
+      "note": "The dossier scan is empty. There are no recorded runs to contradict removal."
+    },
+    "unnamed-call": {
+      "result": "tried-holds",
+      "note": "Disassembly shows two STATICCALLs to 1, no DELEGATECALL. Ordinary CALLs at 39e, 5dc and 7c8 do not supply either recovered signer.",
+      "checks": [
+        "a",
+        "b"
+      ]
+    },
+    "other-contract": {
+      "result": "tried-holds",
+      "note": "Both branches revert locally on ADDRESS mismatch before downstream calls. External authorization cannot change which address must sign.",
+      "checks": [
+        "a",
+        "b"
+      ]
+    },
+    "proxies": {
+      "result": "tried-holds",
+      "note": "No implementation_of entries. Even a delegator running these checks must recover its own address.",
+      "checks": [
+        "a",
+        "b"
+      ]
+    },
+    "disproof-read": {
+      "result": "tried-holds",
+      "note": "Pinned runtime and slot computed by cast index address with base zero agree with the claim.",
+      "checks": [
+        "code",
+        "slot"
+      ]
+    },
+    "reopened": {
+      "result": "tried-holds",
+      "note": "Changing the stored counter cannot replace ADDRESS in either comparison or turn the deployment into a delegating account.",
+      "checks": [
+        "code",
+        "a",
+        "b"
+      ]
+    }
+  },
+  "checks": [
+    {
+      "code": "0x63e1197aa86985687d66bcd43c61e62fc01477e9",
+      "bytes": 3542,
+      "is": "contract",
+      "id": "code",
+      "says": "Runtime is a full contract."
+    },
+    {
+      "bytecode": "0x63e1197aa86985687d66bcd43c61e62fc01477e9",
+      "has": "0x6001858386866040515f8152602001604052604051610501949392919093845260ff9290921660208401526040830152606082015260800190565b6020604051602081039080840390855afa158015610521573d5f803e3d5ffd5b5050604051601f1901519150506001600160a01b03811630146105565760405162a624d160e31b815260040160405180910390fd5b305f908152602081905260408082208b9055",
+      "id": "a",
+      "says": "STATICCALL at 0x512 checks self before storage write."
+    },
+    {
+      "bytecode": "0x63e1197aa86985687d66bcd43c61e62fc01477e9",
+      "has": "0x6001858386866040515f815260200160405260405161074b949392919093845260ff9290921660208401526040830152606082015260800190565b6020604051602081039080840390855afa15801561076b573d5f803e3d5ffd5b5050604051601f1901519150506001600160a01b03811630146107a05760405162a624d160e31b815260040160405180910390fd5b305f908152602081905260408082208b9055",
+      "id": "b",
+      "says": "STATICCALL at 0x75c checks self before storage write."
+    },
+    {
+      "storage": "0x63e1197aa86985687d66bcd43c61e62fc01477e9",
+      "slot": "0xc20e1b6e49a5ad9c684ad00b16264751d73d1e8dc1b0aa63aedfa412a8acccf2",
+      "is": "0x0000000000000000000000000000000000000000000000000000000000000000",
+      "id": "slot",
+      "says": "Address index in mapping 0 is empty."
+    }
+  ],
+  "verdict": "agree",
+  "objections": []
+}

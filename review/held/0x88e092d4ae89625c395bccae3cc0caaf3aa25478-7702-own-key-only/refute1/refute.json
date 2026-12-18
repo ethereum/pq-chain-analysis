@@ -1,0 +1,16 @@
+{
+"parts":[{"part":"disproof","holds":true,"why":"The runtime is full contract code and checks ADDRESS against its own embedded address. A self-signature in a delegated context concerns that account, whose code can change independently.","checks":["full","context","uuid"]}],
+"attempts":{
+"recoveries-seen":{"result":"does-not-apply","note":"The dossier has no scan records or replays. The disproof does not rely on inactivity."},
+"unnamed-call":{"result":"tried-holds","note":"DELEGATECALL exists. Even if it performs recovery, it cannot make this deployment a delegated signing account.","checks":["delegate","full"]},
+"other-contract":{"result":"tried-holds","note":"A separate verifier would still see this address as already having real code. Any external signing account undergoing migration has a different address.","checks":["full"]},
+"proxies":{"result":"tried-holds","note":"The runtime branches on execution address. A proxy or delegated user runs under its own address and a self-check there concerns that user.","checks":["context","uuid"]},
+"disproof-read":{"result":"tried-holds","note":"At block 26438999 this is 22912 bytes of code with an ERC-1967 UUID, inconsistent with a delegation designator.","checks":["full","uuid"]},
+"reopened":{"result":"does-not-apply","note":"No claim of a closed function or unset key. Initialization or a setting cannot turn this runtime into an EIP-7702 delegation."}
+},
+"checks":[
+{"id":"full","code":"0x88e092d4ae89625c395bccae3cc0caaf3aa25478","is":"contract","bytes":22912,"says":"The deployed address already has real code."},
+{"id":"context","bytecode":"0x88e092d4ae89625c395bccae3cc0caaf3aa25478","has":"0x307f00000000000000000000000088e092d4ae89625c395bccae3cc0caaf3aa254781461218857","says":"ADDRESS is compared to the deployment address before branching."},
+{"id":"delegate","bytecode":"0x88e092d4ae89625c395bccae3cc0caaf3aa25478","has":"0x375f388383875af46110e257","says":"The runtime includes a DELEGATECALL followed by a conditional jump."},
+{"id":"uuid","call":"0x88e092d4ae89625c395bccae3cc0caaf3aa25478","fn":"proxiableUUID()(bytes32)","is":"0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc","says":"Direct calls return the ERC-1967 implementation slot."}
+],"verdict":"agree","objections":[]}

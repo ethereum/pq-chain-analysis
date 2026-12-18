@@ -1,0 +1,14 @@
+[
+ {
+  "id": "runtime",
+  "says": "The address already has full runtime code rather than an EIP-7702 designation.",
+  "status": "ok",
+  "found": "contract, 18,491 bytes"
+ },
+ {
+  "id": "self",
+  "says": "The runtime sets up precompile 1, calls it with GAS and compares the returned address with ADDRESS.",
+  "status": "ok",
+  "found": "present in 18,491 bytes"
+ }
+]

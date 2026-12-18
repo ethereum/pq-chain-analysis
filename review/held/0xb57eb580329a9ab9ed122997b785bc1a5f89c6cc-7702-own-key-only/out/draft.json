@@ -1,0 +1,168 @@
+{
+  "verdict": "finding",
+  "issue": "7702-own-key-only",
+  "pattern": "PQ-20",
+  "severity": "INFORMATIONAL",
+  "impact": "liveness",
+  "evidence_level": "bytecode",
+  "title": "This account loses signature validation if it adopts its delegate as real code",
+  "justification": {
+    "text": "Delegation keeps working. The same logic as real code cannot recover the account\u2019s own address.",
+    "checks": [
+      "account",
+      "selector",
+      "entry",
+      "result",
+      "self",
+      "sig",
+      "recover",
+      "test"
+    ]
+  },
+  "whose": null,
+  "action": {
+    "text": "Keep the delegation or switch to logic that accepts another key before adopting real code.",
+    "checks": [
+      "account",
+      "selector",
+      "entry",
+      "result",
+      "self",
+      "sig",
+      "recover",
+      "test"
+    ]
+  },
+  "what": [
+    {
+      "text": "This account delegates to a wallet that validates signatures by recovering the account\u2019s own address.",
+      "checks": [
+        "account",
+        "selector",
+        "entry",
+        "result",
+        "self",
+        "sig",
+        "recover",
+        "test"
+      ]
+    },
+    {
+      "text": "EIP-8151 still allows that check under delegation.",
+      "checks": [
+        "account",
+        "selector",
+        "entry",
+        "result",
+        "self",
+        "sig",
+        "recover",
+        "test"
+      ]
+    },
+    {
+      "text": "If the account installs the same logic as real code, its signatures fail validation.",
+      "checks": [
+        "account",
+        "selector",
+        "entry",
+        "result",
+        "self",
+        "sig",
+        "recover",
+        "test"
+      ]
+    }
+  ],
+  "evidence": [
+    {
+      "text": "[The account](https://etherscan.io/address/0xb57eb580329a9ab9ed122997b785bc1a5f89c6cc#code) delegates under EIP-7702.",
+      "checks": [
+        "account",
+        "selector",
+        "entry",
+        "result",
+        "self",
+        "sig",
+        "recover",
+        "test"
+      ]
+    },
+    {
+      "text": "[The delegate](https://etherscan.io/address/0x411d38d27f6f2c7f3b70ff29dada64cbd7bfa9b2#code) compares the recovered signer with the account address before accepting a signature.",
+      "checks": [
+        "account",
+        "selector",
+        "entry",
+        "result",
+        "self",
+        "sig",
+        "recover",
+        "test"
+      ]
+    }
+  ],
+  "mechanism": "Selector 0x1626ba7e reaches 0x373 through 0x141. The routine calls 0x5c5, which checks recovery status and compares the signer with ADDRESS at 0x60e. Under delegation that is the account. The 65-byte branch at 0x654 reaches precompile 1 at 0x7dd. Failed validation returns zero instead of the ERC-1271 magic value.",
+  "ruled_out": [
+    "The address is itself a delegation, not the implementation.",
+    "The validator does not consult another signer or write a transient vouch. Recovery uses GAS.",
+    "The impact describes signature validation alone. No asset lock is asserted."
+  ],
+  "questions": [],
+  "checks": [
+    {
+      "id": "account",
+      "code": "0xb57eb580329a9ab9ed122997b785bc1a5f89c6cc",
+      "target": "0x411d38d27f6f2c7f3b70ff29dada64cbd7bfa9b2",
+      "says": "This account delegates to the runtime checked below.",
+      "is": "delegation"
+    },
+    {
+      "id": "selector",
+      "bytecode": "0x411d38d27f6f2c7f3b70ff29dada64cbd7bfa9b2",
+      "has": "0x631626ba7e14610141",
+      "says": "The ERC-1271 selector branches to 0x141."
+    },
+    {
+      "id": "entry",
+      "bytecode": "0x411d38d27f6f2c7f3b70ff29dada64cbd7bfa9b2",
+      "has": "0x5b34801561014d57600080fd5b5061010b61015c366004610b8e565b61037356",
+      "says": "The entry calls 0x373."
+    },
+    {
+      "id": "result",
+      "bytecode": "0x411d38d27f6f2c7f3b70ff29dada64cbd7bfa9b2",
+      "has": "0x5b600061037f83836105c5565b61038a5760006103ac565b7f1626ba7e000000000000000000000000000000000000000000000000000000005b",
+      "says": "The function returns zero on failure and ERC-1271 magic on success."
+    },
+    {
+      "id": "self",
+      "bytecode": "0x411d38d27f6f2c7f3b70ff29dada64cbd7bfa9b2",
+      "has": "0x5b60008060006105d48585610654565b50909250905060008160038111156105ee576105ee610e55565b148015610610575073ffffffffffffffffffffffffffffffffffffffff821630145b",
+      "says": "Success requires error-free recovery and equality with ADDRESS."
+    },
+    {
+      "id": "sig",
+      "bytecode": "0x411d38d27f6f2c7f3b70ff29dada64cbd7bfa9b2",
+      "has": "0x5b6000806000835160410361068e5760208401516040850151606086015160001a6106808882858561075f56",
+      "says": "A 65-byte signature goes to ECDSA recovery."
+    },
+    {
+      "id": "recover",
+      "bytecode": "0x411d38d27f6f2c7f3b70ff29dada64cbd7bfa9b2",
+      "has": "0x60019060a0016020604051602081039080840390855afa1580156107ee573d6000803e3d6000fd5b50506040517fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffe0015191505073ffffffffffffffffffffffffffffffffffffffff81166108455750600092506001915082905061084f56",
+      "says": "The call forwards gas to precompile 1 and rejects a zero result."
+    },
+    {
+      "id": "test",
+      "call": "0xb57eb580329a9ab9ed122997b785bc1a5f89c6cc",
+      "fn": "isValidSignature(bytes32,bytes)(bytes4)",
+      "args": [
+        "0x0000000000000000000000000000000000000000000000000000000000000000",
+        "0x"
+      ],
+      "says": "The account rejects an empty signature.",
+      "is": "0x00000000"
+    }
+  ]
+}

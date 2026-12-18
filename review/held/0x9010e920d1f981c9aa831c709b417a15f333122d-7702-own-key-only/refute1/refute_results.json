@@ -1,0 +1,14 @@
+[
+ {
+  "id": "deployed",
+  "says": "The pinned runtime is a contract, not a delegation.",
+  "status": "ok",
+  "found": "contract, 2,377 bytes"
+ },
+ {
+  "id": "identity",
+  "says": "The validator tests its static call result against ADDRESS before returning the success constant.",
+  "status": "ok",
+  "found": "present in 2,377 bytes"
+ }
+]

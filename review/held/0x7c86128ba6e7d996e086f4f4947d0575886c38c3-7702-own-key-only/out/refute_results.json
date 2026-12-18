@@ -1,0 +1,32 @@
+[
+ {
+  "id": "runtime",
+  "says": "The address contains normal runtime code.",
+  "status": "ok",
+  "found": "contract, 5,018 bytes"
+ },
+ {
+  "id": "self",
+  "says": "Validator compares the masked result to ADDRESS.",
+  "status": "ok",
+  "found": "present in 5,018 bytes"
+ },
+ {
+  "id": "target",
+  "says": "Execution supplies ADDRESS before hashing the typed data.",
+  "status": "ok",
+  "found": "present in 5,018 bytes"
+ },
+ {
+  "id": "init",
+  "says": "Direct initialization fails with InvalidInitialization.",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted', 'data': '0xf92ee8a9'})"
+ },
+ {
+  "id": "slot",
+  "says": "Initialization version has reached uint64 maximum.",
+  "status": "ok",
+  "found": "0x000000000000000000000000000000000000000000000000ffffffffffffffff"
+ }
+]

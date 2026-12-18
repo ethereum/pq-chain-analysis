@@ -1,0 +1,50 @@
+[
+ {
+  "id": "runtime",
+  "says": "This address already has a full runtime, not a delegation indicator.",
+  "status": "ok",
+  "found": "contract, 4,537 bytes"
+ },
+ {
+  "id": "nonce",
+  "says": "The execution counter here is zero.",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "self",
+  "says": "The direct branch requires caller equal to ADDRESS and jumps to 0x2fb.",
+  "status": "ok",
+  "found": "present in 4,537 bytes"
+ },
+ {
+  "id": "recover",
+  "says": "The signature helper calls precompile 1 with GAS and loads the result.",
+  "status": "ok",
+  "found": "present in 4,537 bytes"
+ },
+ {
+  "id": "match",
+  "says": "The signature branch requires the recovered address to equal ADDRESS before jumping to 0x2fb.",
+  "status": "ok",
+  "found": "present in 4,537 bytes"
+ },
+ {
+  "id": "counter",
+  "says": "The getter reads slot zero and the common execution routine updates it.",
+  "status": "ok",
+  "found": "present in 4,537 bytes"
+ },
+ {
+  "id": "inc",
+  "says": "The counter helper increments by one.",
+  "status": "ok",
+  "found": "present in 4,537 bytes"
+ },
+ {
+  "id": "batch",
+  "says": "The batch loop calls the routine at 0x3fa containing CALL and advances the index.",
+  "status": "ok",
+  "found": "present in 4,537 bytes"
+ }
+]

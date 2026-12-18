@@ -1,0 +1,101 @@
+{
+  "parts": [
+    {
+      "part": "disproof",
+      "holds": true,
+      "why": "The domain at 0x13f2 embeds this deployed address. Both comparisons at 0xd02 and 0xf1f use ADDRESS, so a delegating signer would migrate separately. This deployment already has real code.",
+      "checks": [
+        "runtime",
+        "domain",
+        "own",
+        "second"
+      ]
+    }
+  ],
+  "attempts": {
+    "recoveries-seen": {
+      "note": "The dossier has an empty scan and no replay evidence. Removal does not depend on inactivity.",
+      "result": "does-not-apply",
+      "checks": []
+    },
+    "unnamed-call": {
+      "note": "The recovery at 0x13bf targets one. The apparent DELEGATECALL at 0x17c1 is metadata after INVALID.",
+      "result": "tried-holds",
+      "checks": [
+        "recover",
+        "metadata"
+      ]
+    },
+    "other-contract": {
+      "note": "Local self checks use execution context. Even external validation cannot make the deployment itself an account about to migrate.",
+      "result": "tried-holds",
+      "checks": [
+        "own",
+        "second",
+        "runtime"
+      ]
+    },
+    "proxies": {
+      "note": "No implementation_of entries in scan. Any delegate would supply its own ADDRESS, distinct from the embedded deployment.",
+      "result": "tried-holds",
+      "checks": [
+        "domain",
+        "own"
+      ]
+    },
+    "disproof-read": {
+      "note": "At block 26438999 the address already has 6119 bytes of contract code and the domain includes the same address.",
+      "result": "tried-holds",
+      "checks": [
+        "runtime",
+        "domain"
+      ]
+    },
+    "reopened": {
+      "note": "No closed phase or unset key is alleged. A setter cannot change the meaning of ADDRESS.",
+      "result": "does-not-apply",
+      "checks": []
+    }
+  },
+  "verdict": "agree",
+  "objections": [],
+  "checks": [
+    {
+      "id": "runtime",
+      "code": "0x5da88772f6a5f31565b899bc7c01bf2a5a83d35d",
+      "bytes": 6119,
+      "says": "The deployment has full runtime code at the review block.",
+      "is": "contract"
+    },
+    {
+      "id": "domain",
+      "bytecode": "0x5da88772f6a5f31565b899bc7c01bf2a5a83d35d",
+      "has": "0x307f0000000000000000000000005da88772f6a5f31565b899bc7c01bf2a5a83d35d6001600160a01b031614",
+      "says": "Domain logic compares ADDRESS with the embedded deployment address."
+    },
+    {
+      "id": "own",
+      "bytecode": "0x5da88772f6a5f31565b899bc7c01bf2a5a83d35d",
+      "has": "0x5b6001600160a01b03163014905081610ee156",
+      "says": "The validator compares the masked address with ADDRESS."
+    },
+    {
+      "id": "second",
+      "bytecode": "0x5da88772f6a5f31565b899bc7c01bf2a5a83d35d",
+      "has": "0x5b6001600160a01b031630141593508661034956",
+      "says": "The second comparison also uses ADDRESS."
+    },
+    {
+      "id": "recover",
+      "bytecode": "0x5da88772f6a5f31565b899bc7c01bf2a5a83d35d",
+      "has": "0x82805260015afa156105a3575f51",
+      "says": "The local recovery calls precompile one with GAS."
+    },
+    {
+      "id": "metadata",
+      "bytecode": "0x5da88772f6a5f31565b899bc7c01bf2a5a83d35d",
+      "has": "0xfea264697066735822122000faab1ac1f4913a",
+      "says": "The apparent delegatecall byte is in the IPFS metadata."
+    }
+  ]
+}

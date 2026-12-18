@@ -1,0 +1,32 @@
+{
+ "verdict": "not-affected",
+ "disproof": {
+  "text": "This address already has 22,912 bytes of real code. It returns the ERC-1967 implementation slot from proxiableUUID and distinguishes its own address from a delegated execution context. It is not a signing account that can migrate from an EIP-7702 delegation to real code. Any account running this logic by delegation would check its own address for a self-signature, so its migration is a separate question.",
+  "checks": [
+   "runtime",
+   "uuid",
+   "context"
+  ]
+ },
+ "questions": null,
+ "results": [
+  {
+   "id": "runtime",
+   "says": "The address already has real code, far longer than a 23-byte delegation.",
+   "status": "ok",
+   "found": "contract, 22,912 bytes"
+  },
+  {
+   "id": "uuid",
+   "says": "The deployed address identifies the ERC-1967 implementation slot.",
+   "status": "ok",
+   "found": "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc"
+  },
+  {
+   "id": "context",
+   "says": "The runtime compares ADDRESS to this embedded deployment address and branches on equality.",
+   "status": "ok",
+   "found": "present in 22,912 bytes"
+  }
+ ]
+}

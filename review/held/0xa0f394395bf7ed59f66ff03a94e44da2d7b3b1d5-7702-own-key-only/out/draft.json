@@ -1,0 +1,113 @@
+{
+  "verdict": "not-affected",
+  "disproof": {
+    "text": "This address is the deployed BizPasskeySession singleton. It already has real code, zero sessions and a zero signed execution nonce. Signed execution compares the recovered signer with the executing account. Under delegation that is the delegating account, whose migration would be separate from this deployment.",
+    "checks": [
+      "runtime",
+      "deploy",
+      "key",
+      "execute",
+      "counter",
+      "sessions",
+      "salt",
+      "manager",
+      "nonce",
+      "length"
+    ]
+  },
+  "checks": [
+    {
+      "id": "runtime",
+      "code": "0xa0f394395bf7ed59f66ff03a94e44da2d7b3b1d5",
+      "bytes": 20803,
+      "says": "This address already has real contract code.",
+      "is": "contract"
+    },
+    {
+      "id": "deploy",
+      "source": "0xa0f394395bf7ed59f66ff03a94e44da2d7b3b1d5",
+      "file": "src/BizPasskeySession.sol",
+      "lines": [
+        165,
+        182
+      ],
+      "has": "singletonSalt = _addressToBytes32(address(this));",
+      "says": "The constructor records the singleton address."
+    },
+    {
+      "id": "key",
+      "source": "0xa0f394395bf7ed59f66ff03a94e44da2d7b3b1d5",
+      "file": "src/BizPasskeySession.sol",
+      "lines": [
+        701,
+        703
+      ],
+      "has": "address(this) == ECDSA.recover(hash, signature)",
+      "says": "The recovered key must match the executing account."
+    },
+    {
+      "id": "execute",
+      "source": "0xa0f394395bf7ed59f66ff03a94e44da2d7b3b1d5",
+      "file": "src/BizPasskeySession.sol",
+      "lines": [
+        491,
+        508
+      ],
+      "has": "if (!_validateEOASignature(encodedMsgHash, signature))",
+      "says": "Signed execution checks the account signature before making calls."
+    },
+    {
+      "id": "counter",
+      "source": "0xa0f394395bf7ed59f66ff03a94e44da2d7b3b1d5",
+      "file": "src/BizPasskeySession.sol",
+      "lines": [
+        632,
+        635
+      ],
+      "has": "nonce = storageManager.getNonce(address(this));",
+      "says": "The execution nonce belongs to the executing address."
+    },
+    {
+      "id": "sessions",
+      "source": "0xa0f394395bf7ed59f66ff03a94e44da2d7b3b1d5",
+      "file": "src/BizPasskeySession.sol",
+      "lines": [
+        592,
+        594
+      ],
+      "has": "storageManager.getSessionsLength(address(this))",
+      "says": "The session count belongs to the executing account."
+    },
+    {
+      "id": "salt",
+      "call": "0xa0f394395bf7ed59f66ff03a94e44da2d7b3b1d5",
+      "fn": "singletonSalt()(bytes32)",
+      "is": "0x000000000000000000000000a0f394395bf7ed59f66ff03a94e44da2d7b3b1d5",
+      "says": "The deployment address matches this address."
+    },
+    {
+      "id": "manager",
+      "call": "0xa0f394395bf7ed59f66ff03a94e44da2d7b3b1d5",
+      "fn": "storageManager()(address)",
+      "is": "0x7ab94dca045e68d9020538358b671313a2593f15",
+      "says": "This is the storage manager."
+    },
+    {
+      "id": "nonce",
+      "call": "0x7ab94dca045e68d9020538358b671313a2593f15",
+      "fn": "getNonce(address)(uint256)",
+      "is": 0,
+      "says": "The singleton execution nonce is zero.",
+      "args": [
+        "0xa0f394395bf7ed59f66ff03a94e44da2d7b3b1d5"
+      ]
+    },
+    {
+      "id": "length",
+      "call": "0xa0f394395bf7ed59f66ff03a94e44da2d7b3b1d5",
+      "fn": "getSessionsLength()(uint256)",
+      "is": 0,
+      "says": "The singleton has zero sessions."
+    }
+  ]
+}

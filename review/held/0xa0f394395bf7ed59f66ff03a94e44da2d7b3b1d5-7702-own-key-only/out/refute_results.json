@@ -1,0 +1,62 @@
+[
+ {
+  "id": "runtime",
+  "says": "This address already has real contract code.",
+  "status": "ok",
+  "found": "contract, 20,803 bytes"
+ },
+ {
+  "id": "deploy",
+  "says": "The constructor records the singleton address.",
+  "status": "ok",
+  "found": "src/BizPasskeySession.sol lines 165-182: * @notice Sets immutable configuration to be used by all BizPasskeySession accounts. * * @param _circuitBreaker CircuitB"
+ },
+ {
+  "id": "key",
+  "says": "The recovered key must match the executing account.",
+  "status": "ok",
+  "found": "src/BizPasskeySession.sol lines 701-703: function _validateEOASignature(bytes32 hash, bytes calldata signature) private view returns (bool isValid) { isValid = ("
+ },
+ {
+  "id": "execute",
+  "says": "Signed execution checks the account signature before making calls.",
+  "status": "ok",
+  "found": "src/BizPasskeySession.sol lines 491-508: function executeWithSignature(Execution[] calldata executions, uint256 validityTimestamp, bytes calldata signature) exte"
+ },
+ {
+  "id": "counter",
+  "says": "The execution nonce belongs to the executing address.",
+  "status": "ok",
+  "found": "src/BizPasskeySession.sol lines 632-635: function _getAndIncrementNonce() private returns (uint256 nonce) { nonce = storageManager.getNonce(address(this)); bytes"
+ },
+ {
+  "id": "sessions",
+  "says": "The session count belongs to the executing account.",
+  "status": "ok",
+  "found": "src/BizPasskeySession.sol lines 592-594: function getSessionsLength() external view returns (uint256 sessionsLength) { sessionsLength = storageManager.getSession"
+ },
+ {
+  "id": "salt",
+  "says": "The deployment address matches this address.",
+  "status": "ok",
+  "found": "0x000000000000000000000000a0f394395bf7ed59f66ff03a94e44da2d7b3b1d5"
+ },
+ {
+  "id": "manager",
+  "says": "This is the storage manager.",
+  "status": "ok",
+  "found": "0x7ab94dca045e68d9020538358b671313a2593f15"
+ },
+ {
+  "id": "nonce",
+  "says": "The singleton execution nonce is zero.",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "length",
+  "says": "The singleton has zero sessions.",
+  "status": "ok",
+  "found": "0"
+ }
+]

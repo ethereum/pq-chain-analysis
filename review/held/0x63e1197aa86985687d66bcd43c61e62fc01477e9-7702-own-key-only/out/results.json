@@ -1,0 +1,26 @@
+[
+ {
+  "id": "runtime",
+  "says": "This address already has real contract code, not a delegation indicator.",
+  "status": "ok",
+  "found": "contract, 3,542 bytes"
+ },
+ {
+  "id": "first",
+  "says": "The first recovery calls precompile 1 and requires the result to equal ADDRESS before writing the self-indexed mapping at slot zero.",
+  "status": "ok",
+  "found": "present in 3,542 bytes"
+ },
+ {
+  "id": "second",
+  "says": "The second recovery calls precompile 1 and requires the result to equal ADDRESS before writing the self-indexed mapping at slot zero.",
+  "status": "ok",
+  "found": "present in 3,542 bytes"
+ },
+ {
+  "id": "state",
+  "says": "The slot for this address in mapping zero is zero.",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ }
+]

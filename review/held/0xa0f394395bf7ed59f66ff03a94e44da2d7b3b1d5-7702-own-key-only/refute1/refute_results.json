@@ -1,0 +1,62 @@
+[
+ {
+  "id": "runtime",
+  "says": "Deployed code at this address",
+  "status": "ok",
+  "found": "contract, 20,803 bytes"
+ },
+ {
+  "id": "self",
+  "says": "The executing address is the signer",
+  "status": "ok",
+  "found": "src/BizPasskeySession.sol lines 702-702: isValid = (address(this) == ECDSA.recover(hash, signature));"
+ },
+ {
+  "id": "op",
+  "says": "User operations also use this helper for EOA signatures",
+  "status": "ok",
+  "found": "src/BizPasskeySession.sol lines 409-409: isValid = _validateEOASignature(encodedMsgHash, userOp.signature);"
+ },
+ {
+  "id": "erc",
+  "says": "ERC1271 EOA branch uses the same helper",
+  "status": "ok",
+  "found": "src/BizPasskeySession.sol lines 528-528: isSignatureValid = _validateEOASignature(encodedMsgHash, signature);"
+ },
+ {
+  "id": "exec",
+  "says": "Signed batch uses the same helper",
+  "status": "ok",
+  "found": "src/BizPasskeySession.sol lines 501-501: if (!_validateEOASignature(encodedMsgHash, signature)) {"
+ },
+ {
+  "id": "scope",
+  "says": "Execution uses the account nonce",
+  "status": "ok",
+  "found": "src/BizPasskeySession.sol lines 633-633: nonce = storageManager.getNonce(address(this));"
+ },
+ {
+  "id": "salt",
+  "says": "Salt identifies the deployment itself",
+  "status": "ok",
+  "found": "0x000000000000000000000000a0f394395bf7ed59f66ff03a94e44da2d7b3b1d5"
+ },
+ {
+  "id": "sessions",
+  "says": "No sessions on the singleton",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "store",
+  "says": "Manager used by the deployment",
+  "status": "ok",
+  "found": "0x7ab94dca045e68d9020538358b671313a2593f15"
+ },
+ {
+  "id": "nonce",
+  "says": "No nonce consumed here",
+  "status": "ok",
+  "found": "0"
+ }
+]

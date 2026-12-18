@@ -1,0 +1,108 @@
+{
+  "verdict": "agree",
+  "objections": [],
+  "checks": [
+    {
+      "id": "code",
+      "code": "0x595acabec5d79fd32dd893a70aed610b717ae249",
+      "bytes": 4537,
+      "says": "Full runtime at this address.",
+      "is": "contract"
+    },
+    {
+      "id": "nonce",
+      "call": "0x595acabec5d79fd32dd893a70aed610b717ae249",
+      "fn": "nonce()(uint256)",
+      "is": 0,
+      "says": "No execution counted here."
+    },
+    {
+      "id": "direct",
+      "bytecode": "0x595acabec5d79fd32dd893a70aed610b717ae249",
+      "has": "0x5b3073ffffffffffffffffffffffffffffffffffffffff163373ffffffffffffffffffffffffffffffffffffffff1614610110576040517f08c379a000000000000000000000000000000000000000000000000000000000815260040161010790610a09565b60405180910390fd",
+      "says": "Caller must equal the executing address."
+    },
+    {
+      "id": "signed",
+      "bytecode": "0x595acabec5d79fd32dd893a70aed610b717ae249",
+      "has": "0x6103d0565b90503073ffffffffffffffffffffffffffffffffffffffff168173ffffffffffffffffffffffffffffffffffffffff16146102e2576040517f8baa579f00000000000000000000000000000000000000000000000000000000815260040160405180910390fd",
+      "says": "Recovered signer must equal ADDRESS."
+    },
+    {
+      "id": "store",
+      "bytecode": "0x595acabec5d79fd32dd893a70aed610b717ae249",
+      "has": "0x5b5f5481565b5f805490505f8081548092919061031190610d0c565b91905055",
+      "says": "Getter and execution counter share slot zero."
+    },
+    {
+      "id": "recover",
+      "bytecode": "0x595acabec5d79fd32dd893a70aed610b717ae249",
+      "has": "0x5b5f6001888888886040515f815260200160405260405161076f9493929190611140565b6020604051602081039080840390855afa",
+      "says": "Precompile one is called with GAS."
+    },
+    {
+      "id": "external",
+      "bytecode": "0x595acabec5d79fd32dd893a70aed610b717ae249",
+      "has": "0x1682602001358380604001906104389190610b0c565b604051610446929190610fdb565b5f6040518083038185875af1",
+      "says": "Execution sends calldata and value via CALL."
+    }
+  ],
+  "parts": [
+    {
+      "part": "disproof",
+      "holds": true,
+      "why": "The only SSTORE at 0x315 counts both execution routes. Both gates use ADDRESS, so a delegation checks the delegator. This deployment has code already and zero counted executions.",
+      "checks": [
+        "code",
+        "direct",
+        "signed",
+        "store",
+        "nonce"
+      ]
+    }
+  ],
+  "attempts": {
+    "recoveries-seen": {
+      "result": "tried-holds",
+      "note": "Scan is empty, with no recorded recovery or replay. The zero counter corroborates no completed batch here.",
+      "checks": [
+        "store",
+        "nonce"
+      ]
+    },
+    "unnamed-call": {
+      "result": "tried-holds",
+      "note": "Disassembly shows recovery at 0x780 targeting one and a batch CALL at 0x452, no DELEGATECALL.",
+      "checks": [
+        "recover",
+        "external"
+      ]
+    },
+    "other-contract": {
+      "result": "tried-holds",
+      "note": "The local comparison at 0x27e follows the recovery helper. The batch target runs only after authorization.",
+      "checks": [
+        "signed",
+        "external",
+        "recover"
+      ]
+    },
+    "proxies": {
+      "result": "tried-holds",
+      "note": "No implementation_of entries in the empty scan. Any delegate runs with its own ADDRESS.",
+      "checks": []
+    },
+    "disproof-read": {
+      "result": "tried-holds",
+      "note": "Pinned runtime is 4537 bytes and nonce returns zero at 26438999.",
+      "checks": [
+        "code",
+        "nonce"
+      ]
+    },
+    "reopened": {
+      "result": "does-not-apply",
+      "note": "No closed phase or unset signer is alleged. Both comparisons take ADDRESS directly."
+    }
+  }
+}

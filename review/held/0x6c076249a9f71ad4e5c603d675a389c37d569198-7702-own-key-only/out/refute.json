@@ -1,0 +1,80 @@
+{
+  "parts": [
+    {
+      "part": "disproof",
+      "holds": true,
+      "why": "The runtime already belongs to a contract. The check compares recovery to the executing address, so migrating the owner does not change the signer. A delegate would be a different account.",
+      "checks": [
+        "type",
+        "match",
+        "owner"
+      ]
+    }
+  ],
+  "attempts": {
+    "recoveries-seen": {
+      "note": "The dossier scan is empty. It supplies neither recovery traces nor replay evidence.",
+      "result": "does-not-apply",
+      "checks": []
+    },
+    "unnamed-call": {
+      "note": "Disassembly shows no DELEGATECALL. The identified recovery names precompile 1 at 0x3d63. A dynamic call could not turn this full runtime into a delegated signing account.",
+      "result": "tried-holds",
+      "checks": [
+        "match",
+        "type"
+      ]
+    },
+    "other-contract": {
+      "note": "The comparison at 0x3d7d is local. No external verifier supplies the required address or controls this comparison.",
+      "result": "tried-holds",
+      "checks": [
+        "match"
+      ]
+    },
+    "proxies": {
+      "result": "tried-holds",
+      "note": "No scan.implementation_of entries or dependents in this dossier. Delegating accounts execute with their own ADDRESS."
+    },
+    "disproof-read": {
+      "note": "At block 26438999 I read 24503 bytes and found ADDRESS SUB with the mismatch branch to REVERT. The owner is different.",
+      "result": "tried-holds",
+      "checks": [
+        "match",
+        "type",
+        "owner"
+      ]
+    },
+    "reopened": {
+      "note": "The removal relies on execution identity, not an unset key or reversible closure. A setter cannot change ADDRESS.",
+      "result": "tried-holds",
+      "checks": [
+        "match"
+      ]
+    }
+  },
+  "checks": [
+    {
+      "id": "type",
+      "code": "0x6c076249a9f71ad4e5c603d675a389c37d569198",
+      "is": "contract",
+      "bytes": 24503,
+      "says": "The target already has full runtime code."
+    },
+    {
+      "id": "match",
+      "bytecode": "0x6c076249a9f71ad4e5c603d675a389c37d569198",
+      "has": "0x60015afa156109e9575f516001600160a01b03168015613d84573003613d8457565b635cd5d23360e01b5f5260045f",
+      "says": "The result of precompile 1 must be nonzero and match ADDRESS, or execution reverts."
+    },
+    {
+      "id": "owner",
+      "call": "0x6c076249a9f71ad4e5c603d675a389c37d569198",
+      "fn": "owner()(address)",
+      "is": "0x9ed59587af8d7e156707539b9a4a22e7b3cac1a0",
+      "says": "The reported owner differs from the required signing address."
+    }
+  ],
+  "verdict": "agree",
+  "objections": []
+}
