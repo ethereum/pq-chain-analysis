@@ -23,6 +23,7 @@ value:
 activity:
   txs_90d: 6
 impact: funds-locked
+unfixed: no-vouch
 action: Withdraw the EntryPoint deposit and any assets with a signed operation before the signer key's account takes
   real code.
 evidence_level: executed
@@ -92,6 +93,13 @@ checks:
   says: with an EIP-7702 delegation at the signer it still goes through
   for:
   - what
+- id: validate-sel
+  bytecode: '0xdca97b9a4b89f97543ffc1ecade03a3f8555ed56'
+  has: '19822f7c'
+  says: the runtime code has the validateUserOp selector
+  for:
+  - what
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -112,12 +120,18 @@ reviews:
   rating: INFORMATIONAL
   note: 're-rated: Same mechanism as 0xa2b6f21d (constant signer, EntryPoint-only fund paths), its own constant
     and deposit. Re-rated HIGH to INFORMATIONAL, PQ-17. Refuter agreed with no objection.'
+- who: "skylenet:T-01a27c65-fe75-7002-b991-21a8a5b6612c, DeepSeek"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: validateUserOp recovery runs with the EntryPoint as caller and the signer is not the sender; the signer's code cannot run first, so unfixed no-vouch holds."
+  claims: "aaa8e5b85e7648263c9ee45aee5ba8cf44b6744d8c937421916498c163397d57"
 related: []
 ---
 
 ## What happens
 
-This ERC-4337 account accepts an operation only if it is signed by one key fixed in its code. Its fund-moving functions answer only EntryPoint, never a direct call. If the signer's account takes real code, its deposit and holdings lock; an EIP-7702 delegation keeps working.
+This ERC-4337 account accepts an operation only if a key fixed in its code signs it; fund-moving functions answer only the EntryPoint. If the signer takes real code, its deposit and holdings lock; validateUserOp runs where the signer's code cannot run first, so no vouch can be set.
 
 ## Evidence
 

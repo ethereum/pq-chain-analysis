@@ -24,6 +24,7 @@ value:
   basis: held
 activity: {}
 impact: funds-locked
+unfixed: no-vouch
 action: Before the owner key's account takes real code, upgrade this account to code that can replace its owner,
   or move its funds out.
 evidence_level: bytecode
@@ -157,6 +158,13 @@ checks:
   says: 'the account''s EntryPoint nonce is 2: it has run user operations'
   for:
   - notes
+- id: validate-sel
+  bytecode: '0xc19640f7f8c8df37df43894a38cf87c3dc97f0ec'
+  has: '3a871cdd'
+  says: the runtime code has the validateUserOp selector
+  for:
+  - what
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -186,12 +194,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: ERC-4337 account proxy to unverified 0xc19640f7 (bytecode): accepts operations only on an ECDSA signature of the stored owner 0xf36aab2b; owner written only by initialize (cannot rerun), other sett..."
   claims: "59efefca2118b6835a94b284beb98351e1247b708f738017b84e1e077c249655"
+- who: "skylenet:T-01a27c65-fe75-7002-b991-21a8a5b6612c, DeepSeek"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: validateUserOp recovery runs with the EntryPoint as caller and the signer is not the sender; the signer's code cannot run first, so unfixed no-vouch holds."
+  claims: "b0410b51ed15aa428498ee4144106e43a58c96975999a521cc4c34906b0ddbd9"
 related: []
 ---
 
 ## What happens
 
-This ERC-4337 smart account accepts a user operation only when its ECDSA signature recovers the owner address stored in the account. If the owner's account takes real code, the owner can no longer move the account's ETH or EntryPoint deposit; an EIP-7702 delegation keeps working.
+This ERC-4337 smart account accepts a user operation only when ECDSA recovers its stored owner. If the owner's account takes real code, the owner can no longer move its ETH or EntryPoint deposit; validateUserOp runs where the owner's code cannot run first, so no vouch can be set.
 
 ## Evidence
 
