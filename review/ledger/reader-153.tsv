@@ -463,3 +463,8 @@ at	key	who	step	outcome	detail
 2026-12-17T23:48:01Z	signed-shortcut-lost|0x6e7e7d1568eff10a3ebd3a26056633d8cb92cfd5	reader-153	file	kept	findings/lgartlabmarket-6e7e7d15-signed-shortcut-lost.md
 2026-12-17T23:48:01Z	signed-shortcut-lost|0x6eb05c40ec6babd4a0bd2af35a6a6fc200a8c528	reader-153	file	kept	findings/gibxtoken-6eb05c40-signed-shortcut-lost.md
 2026-12-17T23:48:01Z	signed-shortcut-lost|0x6eeaab2701772c1b363ff40fbe5436732482c4b8	reader-153	file	kept	findings/bitcoinswap-6eeaab27-signed-shortcut-lost.md
+2026-12-17T23:59:13Z	signed-shortcut-lost|0x6f0bb458067038f9c7992dcde2025f0eefb5ecf6	reader-153	take		
+2026-12-17T23:59:13Z	signed-shortcut-lost|0x6f7aa737ffef9477541ff48d10ab3a86ddcdcf2f	reader-153	take		
+2026-12-18T00:04:52Z	signed-shortcut-lost|0x6f7aa737ffef9477541ff48d10ab3a86ddcdcf2f	a-6f7aa737	author	not-affected	not-affected
+2026-12-18T00:11:30Z	signed-shortcut-lost|0x6f7aa737ffef9477541ff48d10ab3a86ddcdcf2f	r-6f7aa737	refuter	agree	disproof: the removal holds; the author's nonce check describes nonce 1 as one contract created, but a contract account's nonce starts at 1 under EIP-161, so no contract was created, and the disproof does not depend on it
+2026-12-18T00:12:59Z	signed-shortcut-lost|0x6f0bb458067038f9c7992dcde2025f0eefb5ecf6	a-6f0bb458	author	finding	confirmed INFORMATIONAL PQ-19 as ddfimplementationv2-6f0bb458-signed-shortcut-lost
