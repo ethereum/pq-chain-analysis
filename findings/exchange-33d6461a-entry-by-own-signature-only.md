@@ -1,10 +1,11 @@
 ---
 id: exchange-33d6461a-entry-by-own-signature-only
 format: 2
-title: "This exchange ETH payments stay limited to 2,300 gas"
+title: Exchange depositors on real code can no longer trade or cancel orders
 status: confirmed
 severity: INFORMATIONAL
-justification: "A vouch can authorize a signature, but it cannot raise the 2,300-gas limit on an ETH payment."
+justification: Breaks only if a depositor moves to real code; it then cannot trade, and its ETH leaves only by a
+  2,300-gas send.
 category: migration-notice
 pattern: PQ-21
 study: eip-8151-impact
@@ -25,8 +26,8 @@ value:
   basis: held
 activity: {}
 impact: funds-locked
-unfixed: no-signature
-action: "Withdraw ETH before the account takes code that needs more than 2,300 gas to receive it."
+action: Tell depositors to withdraw their ETH before moving their accounts to real code, unless that code accepts
+  a 2,300-gas send.
 evidence_level: source
 checks:
 - id: trade-maker
@@ -126,7 +127,11 @@ checks:
   line: 375
   has: if (!msg.sender.send(amount)) throw;
   says: withdraw pays ETH with send, which forwards 2,300 gas
-  for: [action, evidence-2, justification, what, notes]
+  for:
+  - action
+  - evidence-2
+  - justification
+  - what
 - id: team
   source: '0x33d6461a9dba4c234fc01bc4a2df59bf26720e66'
   file: Exchange.sol
@@ -135,10 +140,6 @@ checks:
   says: the verified source names the contract DMEX's
   for:
   - project
-- id: amended-recovery
-  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
-  says: A prior vouch covers one signature in the same transaction or frame. Recovery costs 3,000 gas warm or 5,900 cold.
-  for: [what, justification, action, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -167,18 +168,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: trade needs ECDSA of maker and taker (Exchange.sol:567,574) and cancelOrder the owner's (805,809), all onlyAdmin, no 1271; withdraw (366-379) is direct with send"
   claims: "cb765b4f1b1c2a97b5c0b52c6ccb316787d10229807172626927b4bf2c949375"
-- who: "vs77bb:bc-53198ddd-8cec-5ad0-bcf7-ec27416bd4bb, grok-4.7"
-  date: 2026-12-18
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: The published payout forwards 2,300 gas, and a vouch cannot increase it."
-  claims: "a6bc96264ccf19338e69ca58f4db19d9b86d744b0b44205b8a94cac94ebd6fe4"
 related: []
 ---
 
 ## What happens
 
-Both signatures can be vouched for. A signature can be vouched for in the same transaction, but the ETH payment still forwards only 2,300 gas. A vouch cannot add gas to it.
+The operator settles a trade here only if both the maker and the taker signed their orders with ECDSA, and cancels an order only with its owner's signature. A depositor whose account takes real code can no longer trade or cancel; it can still withdraw, but ETH by a 2,300-gas send.
 
 ## Evidence
 
@@ -189,15 +184,19 @@ Both signatures can be vouched for. A signature can be vouched for in the same t
 
 ### Mechanism
 
-Both signatures can be vouched for. withdraw pays ETH with send, which forwards 2,300 gas. Warm recovery costs 3,000 gas and cold recovery 5,900. Neither changes this payment.
+trade (from line 517) is onlyAdmin (line 522; onlyAdmin, lines 91-93, admits the owner or an admin). It hashes the maker and taker orders and returns 0 with LogError unless ecrecover of each eth-signed hash equals the maker (line 567) and the taker (line 574); batchOrderTrade (lines 750-765) only loops over trade. cancelOrder (from line 768, onlyAdmin line 799) requires ecrecover of the order hash to equal the order user (line 805) and of the cancel hash to equal the cancelling user (line 809), and the two to be the same (line 812). No function places, fills or cancels an order by the user's own call, and the code has no ERC-1271 selector. A depositor whose account takes real code (an EIP-7702 delegation still recovers) can be neither maker nor taker, and its earlier signed orders stop filling. Deposits credit msg.sender (line 327); withdraw (lines 366-379) needs no signature, debits the caller and pays ETH with msg.sender.send (line 375, 2,300-gas stipend) and tokens with transfer. The owner 0x9544...6381 is an account without code, nonce 921 at the block. The exchange holds 3.6256 ETH at the block.
 
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999.
-- A vouch must come from the signer’s own code before recovery in the same transaction or frame. Warming changes recovery from 5,900 to 3,000 gas; neither changes the ETH payment.
+- Ruled out: a direct form of trading or cancelling: trade, batchOrderTrade and cancelOrder are onlyAdmin and all compare ecrecover to the user named in the call (lines 567, 574, 805, 809); no other function moves balances between users except the futures contract hooks.
+- Ruled out: the futures contract 0x0c74f22130c985fa02e7105d6095fb782e9eb08c (fistFuturesContract, enabled at the block) can set balances and reserves through onlyFuturesContract hooks (lines 262-297); that is futures trading in another contract with its own code, not a spot trade here, and it is not read for this card.
+- Ruled out: ERC-1271 or a code-size branch: selector 1626ba7e is absent from the code and the source has no isValidSignature.
+- Ruled out: a fixed gas amount: Solidity 0.4 ecrecover forwards the remaining gas; nothing here fails with nobody migrating.
+- Ruled out: a signature rechecked later (PQ-15): orders and cancels are checked in the same call that uses them.
+- Ruled out: signed withdrawals (adminWithdraw, line 414) and the futures opt-in (line 394, direct form userAllowFuturesContract): withdrawals are the separate card exchange-33d6461a-signed-shortcut-lost and are not repeated here.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
-- 2026-12-18: Rechecked the payout against the amended EIP-8151.

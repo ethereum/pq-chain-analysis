@@ -1,10 +1,11 @@
 ---
 id: stabledex-81999aab-entry-by-own-signature-only
 format: 2
-title: "StableDEX ETH payments stay limited to 2,300 gas"
+title: StableDEX traders whose accounts take real code can no longer place orders
 status: confirmed
 severity: INFORMATIONAL
-justification: "A vouch can authorize a signature, but it cannot raise the 2,300-gas limit on an ETH payment."
+justification: Breaks only if a trader moves its account to real code; withdraw first, while the account has no
+  code.
 category: migration-notice
 pattern: PQ-21
 study: eip-8151-impact
@@ -24,8 +25,7 @@ value:
 activity:
   txs_90d: 0
 impact: funds-locked
-unfixed: no-signature
-action: "Withdraw ETH before the account takes code that needs more than 2,300 gas to receive it."
+action: Tell traders to cancel open orders and withdraw their funds before moving their accounts to real code.
 evidence_level: source
 checks:
 - id: admin-only
@@ -130,11 +130,10 @@ checks:
   line: 91
   has: msg.sender.transfer(amount_final);
   says: the ETH withdrawal pays by transfer
-  for: [action, justification, what, notes]
-- id: amended-recovery
-  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
-  says: A prior vouch covers one signature in the same transaction or frame. Recovery costs 3,000 gas warm or 5,900 cold.
-  for: [what, justification, action, notes]
+  for:
+  - action
+  - justification
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -166,18 +165,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim is backed by a check that re-ran ok at the block and the header facts match the node. The signed path recovers with ECDSA only, with no ERC-1271 path, and a direct or admin path remains (or the pattern says what remains). An author and a refuter agreed, and the reader settled it. INFORMATIONAL fits a migration notice."
   claims: "7608ed7adc5d0b0f05a30c1fcae7089a0fa19c876957ea368e5a80de51a2e199"
-- who: "vs77bb:bc-53198ddd-8cec-5ad0-bcf7-ec27416bd4bb, grok-4.7"
-  date: 2026-12-18
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: The published payout forwards 2,300 gas, and a vouch cannot increase it."
-  claims: "0507c48c3504e6505bc06355cd1dd46803b68cf5ad80ab8ddd10a9c531451a31"
 related: []
 ---
 
 ## What happens
 
-The admin can cancel an open order. A signature can be vouched for in the same transaction, but the ETH payment still forwards only 2,300 gas. A vouch cannot add gas to it.
+StableDEX credits deposits to traders, and its admin places a trader's order only with a message the trader signed with ECDSA. A trader whose account takes real code can no longer place orders, and its ETH withdrawal pays with a 2,300-gas transfer its code may refuse.
 
 ## Evidence
 
@@ -188,15 +181,17 @@ The admin can cancel an open order. A signature can be vouched for in the same t
 
 ### Mechanism
 
-The admin can cancel an open order. The ETH withdrawal pays by transfer. Warm recovery costs 3,000 gas and cold recovery 5,900. Neither changes this payment.
+makeOrder (lines 184-278) requires msg.sender == admin (line 185) and verify(message, v, r, s) == traderAddresses[1] (line 186); verify (lines 139-178) builds the personal-sign hash of the message and returns ecrecover (line 177). A new order (status 0) is stored for traderAddresses[1] and its amount is moved out of that trader's balance (lines 216-230). makeOrder is the only function that places an order. An order already open with no pair order is cancelled through the same call (lines 234-235); cancelOrder does not check that the signer is the order's owner, so the admin can cancel a migrated trader's open order with any valid signature, including its own. deposit (line 69), tokenDeposit and withdraw (lines 85-104) act for msg.sender without a signature, so a trader with real code keeps deposit and withdrawal by direct call and loses only order placement.
 
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999.
-- A vouch must come from the signer’s own code before recovery in the same transaction or frame. Warming changes recovery from 5,900 to 3,000 gas; neither changes the ETH payment.
+- Ruled out: an ERC-1271 path for traders with code: the runtime code holds no isValidSignature selector (0x1626ba7e).
+- Ruled out: funds locked in open orders: the admin, a live account without code (nonce 348 at the block), can cancel any open order through makeOrder (lines 234-235), which returns the amount to the trader's withdrawable balance.
+- Ruled out: a rated issue: the recovery is a plain ecrecover with all gas forwarded, and no other party holds a signature checked later; nothing breaks unless a trader migrates.
+- Ruled out: the old root issue (a signed shortcut beside a direct call): no function lets a trader place an order by direct call, so this is entry by one's own signature only.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-15: reviewed again and rewritten from checks that were re-run.
-- 2026-12-18: Rechecked the payout against the amended EIP-8151.

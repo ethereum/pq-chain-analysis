@@ -1,10 +1,10 @@
 ---
 id: exchange-f0fb984b-signed-shortcut-lost
 format: 2
-title: "This exchange ETH payments stay limited to 2,300 gas"
+title: Exchange users whose accounts take real code lose signed withdrawals and trades
 status: confirmed
 severity: INFORMATIONAL
-justification: "A vouch can authorize a signature, but it cannot raise the 2,300-gas limit on an ETH payment."
+justification: Breaks only for a user who moves its account to real code; the direct withdraw stays open.
 category: migration-notice
 pattern: PQ-19
 study: eip-8151-impact
@@ -25,8 +25,8 @@ value:
 activity:
   txs_90d: 0
 impact: funds-locked
-unfixed: no-signature
-action: "Withdraw ETH before the account takes code that needs more than 2,300 gas to receive it."
+action: Tell users to withdraw before moving their accounts to real code, unless the new code accepts a 2,300-gas
+  transfer.
 evidence_level: source
 checks:
 - id: adminw
@@ -74,7 +74,10 @@ checks:
   line: 217
   has: if (!msg.sender.send(amount)) throw;
   says: withdraw sends ETH with send(), which forwards 2,300 gas
-  for: [action, evidence-2, what, justification, notes]
+  for:
+  - action
+  - evidence-2
+  - what
 - id: release
   call: '0xf0fb984b464cdb7cbef0cc7222018bbba7f9e97e'
   fn: inactivityReleasePeriod()(uint256)
@@ -91,10 +94,6 @@ checks:
   says: ETH deposited is credited to the depositor
   for:
   - whose
-- id: amended-recovery
-  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
-  says: A prior vouch covers one signature in the same transaction or frame. Recovery costs 3,000 gas warm or 5,900 cold.
-  for: [what, justification, action, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -126,18 +125,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: adminWithdraw and trade require ecrecover to equal the user (Exchange.sol:228,330,337); withdraw needs no signature after 100,000 blocks and sends ETH by send (lines 213,217)"
   claims: "241be6a51bd057507f6492dbdd9ad86445d4f820db7527d607be06917b7ce504"
-- who: "vs77bb:bc-53198ddd-8cec-5ad0-bcf7-ec27416bd4bb, grok-4.7"
-  date: 2026-12-18
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: The published payout forwards 2,300 gas, and a vouch cannot increase it."
-  claims: "6d2886131d8cb1f630a546312f3d27712329f78748fa88d1c8bfd20466bde9df"
 related: []
 ---
 
 ## What happens
 
-The idle wait is 100,000 blocks. A signature can be vouched for in the same transaction, but the ETH payment still forwards only 2,300 gas. A vouch cannot add gas to it.
+This exchange's admins withdraw a user's balance or fill its orders only with the user's ECDSA signature. A user whose account takes real code can no longer sign; an EIP-7702 delegation keeps working. The user can still call withdraw, but ETH leaves by a 2,300-gas send.
 
 ## Evidence
 
@@ -148,15 +141,17 @@ The idle wait is 100,000 blocks. A signature can be vouched for in the same tran
 
 ### Mechanism
 
-The idle wait is 100,000 blocks. withdraw sends ETH with send(), which forwards 2,300 gas. Warm recovery costs 3,000 gas and cold recovery 5,900. Neither changes this payment.
+adminWithdraw (lines 224-244, onlyAdmin) hashes (this, token, amount, user, nonce) and requires ecrecover of the prefixed hash to equal user, then pays the user (ETH by user.send, line 238). trade (lines 282-465, onlyAdmin) requires maker and taker each to recover from their order hash (lines 330, 337), else logs an error and returns 0. cancelOrder (lines 485-540) requires the order owner's two signatures. withdraw (lines 212-222) pays msg.sender its own balance with no signature once inactivityReleasePeriod (100,000 blocks at the block; admins can set it up to 1,000,000) has passed since its last activity; ETH goes by msg.sender.send, 2,300 gas. No ERC-1271 path. Owner 0x9544...6381 is an EOA (nonce 921); admin 0x389d...9e81 is set.
 
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999.
-- A vouch must come from the signer’s own code before recovery in the same transaction or frame. Warming changes recovery from 5,900 to 3,000 gas; neither changes the ETH payment.
+- Ruled out: a fixed gas amount for the recovery: the scanner reads no constant gas for the precompile; no replay is listed for this code.
+- Ruled out: PQ-16 (own signature only exit): withdraw needs no signature, so the signed path is a shortcut.
+- Ruled out: an ERC-1271 path: none in adminWithdraw, trade or cancelOrder.
+- Ruled out: losing a cancel: cancelOrder needs the owner's signature, but a migrated user's signed orders no longer fill either, since trade recovers the maker and taker.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-12: reviewed again and rewritten from checks that were re-run.
-- 2026-12-18: Rechecked the payout against the amended EIP-8151.

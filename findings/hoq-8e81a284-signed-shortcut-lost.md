@@ -1,10 +1,11 @@
 ---
 id: hoq-8e81a284-signed-shortcut-lost
 format: 2
-title: "HoQ ETH payments stay limited to 2,300 gas"
+title: HoQ owner and holders that take real code lose signed calls
 status: confirmed
 severity: INFORMATIONAL
-justification: "A vouch can authorize a signature, but it cannot raise the 2,300-gas limit on an ETH payment."
+justification: Signed relayed calls stop for an account with real code; direct calls stay, but the owner's 2,300-gas
+  payout may fail.
 category: migration-notice
 pattern: PQ-19
 study: eip-8151-impact
@@ -25,8 +26,8 @@ value:
 activity:
   txs_90d: 4
 impact: funds-locked
-unfixed: no-signature
-action: "Withdraw ETH before the account takes code that needs more than 2,300 gas to receive it."
+action: Withdraw the ETH before the owner's account takes real code; tell holders signed relayed calls stop and
+  direct calls stay.
 evidence_level: source
 checks:
 - id: exec
@@ -103,7 +104,12 @@ checks:
   line: 156
   has: payable(owner()).transfer(address(this).balance - developerBalance);
   says: withdraw sends the balance to the owner with transfer, which forwards 2,300 gas
-  for: [action, evidence-2, justification, what, whose, notes]
+  for:
+  - action
+  - evidence-2
+  - justification
+  - what
+  - whose
 - id: emergency
   source: '0x8e81a2844bedfb50ed774083bc3538e23cca6a35'
   file: contracts/HoQ.sol
@@ -162,10 +168,6 @@ checks:
   for:
   - evidence-1
   - what
-- id: amended-recovery
-  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
-  says: A prior vouch covers one signature in the same transaction or frame. Recovery costs 3,000 gas warm or 5,900 cold.
-  for: [what, justification, action, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -194,18 +196,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: executeMetaTransaction ecrecover (line 99) == userAddress; direct call path via msgSender; withdraw uses transfer (HoQ 156); no 1271; all ok"
   claims: "563f7371131fce7cce392bcba1a4e89a1e76dd6f10f32459a9795209edab7843"
-- who: "vs77bb:bc-53198ddd-8cec-5ad0-bcf7-ec27416bd4bb, grok-4.7"
-  date: 2026-12-18
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: The published payout forwards 2,300 gas, and a vouch cannot increase it."
-  claims: "000dabb931c7a3c6794161fd7a28ebf23fa6ab529f905cd2a9c5a9173dcb9f1e"
 related: []
 ---
 
 ## What happens
 
-Direct calls remain open to the owner. A signature can be vouched for in the same transaction, but the ETH payment still forwards only 2,300 gas. A vouch cannot add gas to it.
+HoQ runs a call for an account that signs it with ECDSA, or that calls directly. An account that takes real code stops being recovered, so its signed calls fail; an EIP-7702 delegation keeps working. The sales ETH leaves by a 2,300-gas transfer to the owner, which new code may refuse.
 
 ## Evidence
 
@@ -217,15 +213,18 @@ Direct calls remain open to the owner. A signature can be vouched for in the sam
 
 ### Mechanism
 
-Direct calls remain open to the owner. withdraw sends the balance to the owner with transfer, which forwards 2,300 gas. Warm recovery costs 3,000 gas and cold recovery 5,900. Neither changes this payment.
+executeMetaTransaction (NativeMetaTransaction.sol, lines 33-67) rebuilds the typed hash, recovers the signer with ecrecover (line 99) and requires it to equal userAddress (lines 46-49); then HoQ calls itself with userAddress appended (line 61). ContextMixin.msgSender (lines 11-23) reads that appended address when msg.sender is HoQ itself, else uses msg.sender; HoQ._msgSender (HoQ.sol line 218) returns it, so every onlyOwner and onlyDeveloper function and every ERC721A approval and transfer follows it. A signer whose account takes real code is not recovered under EIP-8151, so its relayed calls revert; each of those functions stays open to the account's direct call (line 22). Neither isValidSignature selector is in the code. Contract state at the block: owner is an account without code (nonce 51), developer's share is 0, release mode REVEALED, 111 minted, 4 calls in the last 90 days. withdraw (HoQ.sol line 156) and emergencyWithdraw (line 168, its date long passed) pay owner() with transfer.
 
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999.
-- A vouch must come from the signer’s own code before recovery in the same transaction or frame. Warming changes recovery from 5,900 to 3,000 gas; neither changes the ETH payment.
+- Ruled out: an ERC-1271 or code-test path for signers with real code: neither selector is in the code and verify() (NativeMetaTransaction.sol lines 89-105) has no such branch.
+- Ruled out: a fixed gas amount for the recovery: ecrecover is a plain Solidity call, so no gas is set by the code.
+- Ruled out: minting through a signed call: the inner call carries no value, so the priced mints revert; mints are not what a signature opens here.
+- Ruled out: an upgrade path: the contract is not a proxy and has no upgrade function; ownership changes with transferOwnership (Ownable.sol line 62).
+- Ruled out: other copies of the code: the dossier lists none.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
-- 2026-12-18: Rechecked the payout against the amended EIP-8151.

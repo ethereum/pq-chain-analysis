@@ -1,10 +1,10 @@
 ---
 id: broker-ba3ed686-signed-shortcut-lost
 format: 2
-title: "Broker withdrawals may fail for users who move to wallet code"
+title: Switcheo Broker users with real code lose signed withdrawals
 status: confirmed
 severity: INFORMATIONAL
-justification: "The slow route skips signing but not the 2,300-gas payment that a user’s new wallet may reject."
+justification: Breaks only if a user moves its own account to real code; its ETH then leaves by a 2,300-gas transfer.
 category: migration-notice
 pattern: PQ-19
 study: eip-8151-impact
@@ -26,8 +26,8 @@ value:
 activity:
   txs_90d: 0
 impact: funds-locked
-unfixed: no-signature
-action: "Tell users to announce and complete an ETH withdrawal before migrating unless their new wallet accepts ETH with 2,300 gas."
+action: Tell users to withdraw before moving their accounts to real code, or to keep code that accepts a 2,300-gas
+  transfer.
 evidence_level: source
 checks:
 - id: ecdsa
@@ -64,7 +64,9 @@ checks:
   - 561
   has: AnnouncedWithdrawal storage announcement = announcedWithdrawals[msg.sender][_token];
   says: a user announces a withdrawal by its own call
-  for: [justification, what, action, notes]
+  for:
+  - justification
+  - what
 - id: slow
   source: '0xba3ed686cc32ffa8664628b1e96d8022e40543de'
   file: Broker.sol
@@ -73,26 +75,36 @@ checks:
   - 596
   has: _withdraw(_withdrawer, _token, _amount, etherAddr, 0);
   says: slowWithdraw pays an announced amount without a signature
-  for: [action, evidence-1, justification, what, notes]
+  for:
+  - action
+  - evidence-1
+  - justification
+  - what
 - id: ethxfer
   source: '0xba3ed686cc32ffa8664628b1e96d8022e40543de'
   file: Broker.sol
   line: 1075
   has: _withdrawer.transfer(_amount);
   says: ETH leaves only by a 2,300-gas transfer to the withdrawer
-  for: [action, evidence-2, justification, what, notes]
+  for:
+  - action
+  - evidence-2
+  - justification
+  - what
 - id: delay
   call: '0xba3ed686cc32ffa8664628b1e96d8022e40543de'
   fn: withdrawAnnounceDelay()(uint256)
   is: 1
   says: the announce delay is 1 second
-  for: [what, justification, action, notes]
+  for:
+  - what
 - id: state
   call: '0xba3ed686cc32ffa8664628b1e96d8022e40543de'
   fn: state()(uint8)
   is: 1
   says: the broker is Inactive at the block
-  for: [what, justification, action, notes]
+  for:
+  - what
 - id: opbal
   call: '0xba3ed686cc32ffa8664628b1e96d8022e40543de'
   fn: balances(address,address)(uint256)
@@ -118,7 +130,8 @@ checks:
   line: 179
   has: enum State { Active, Inactive }
   says: 1 is Inactive
-  for: [what, justification, action, notes]
+  for:
+  - what
 - id: make-active
   source: '0xba3ed686cc32ffa8664628b1e96d8022e40543de'
   file: Broker.sol
@@ -176,10 +189,6 @@ checks:
   says: 'the owner has sent transactions: live'
   for:
   - what
-- id: amended-recovery
-  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
-  says: A prior vouch covers one signature in the same transaction or frame. Recovery costs 3,000 gas warm or 5,900 cold.
-  for: [what, justification, action, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -203,18 +212,12 @@ reviews:
     to that user: funds-locked. Inactive at the block (offers and fills off); the live owner can reactivate it.
     Re-rated MEDIUM to INFORMATIONAL, PQ-19. The first refuter''s objection (state the dormancy) was applied by
     the author; a second round agreed.'
-- who: "vs77bb:bc-53198ddd-8cec-5ad0-bcf7-ec27416bd4bb, grok-4.7"
-  date: 2026-12-18
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: Broker.sol:544\u2013596 and 1075 link the unsigned slow route to transfer; state is Inactive and the delay is one second."
-  claims: "ab40233f98899beaf22f273551b7200e52a3d03d2e814d1479670594e8488da1"
 related: []
 ---
 
 ## What happens
 
-Broker is inactive. A user can announce a withdrawal and wait one second for slowWithdraw without signing. A wallet’s vouch can help with a signed withdrawal, but both routes pay ETH with 2,300 gas. A wallet that needs more cannot collect.
+Switcheo's Broker pays withdrawals users sign with ECDSA; offers and fills are off while it is Inactive, until its live owner reactivates. A user whose account takes real code can't sign; it still exits by announceWithdraw and slowWithdraw, but ETH comes by a 2,300-gas transfer its code must accept.
 
 ## Evidence
 
@@ -225,15 +228,15 @@ Broker is inactive. A user can announce a withdrawal and wait one second for slo
 
 ### Mechanism
 
-withdraw checks the recovered withdrawer (525). announceWithdraw and slowWithdraw provide the unsigned route (544–596). withdrawAnnounceDelay is one second. The shared _withdraw uses transfer for ETH (1075). State 1 is Inactive; offer entry is gated on Active and the owner can change state.
+_recoverAddress (line 1187-1195) runs ecrecover on the prefixed hash. withdraw (line 500) requires it to equal _withdrawer; makeOffer (679), fillOffer (756), fillOffers (821) and cancel (869) require the maker or filler. A user can also call announceWithdraw (544) itself and, after withdrawAnnounceDelay (1 second at the block), anyone calls slowWithdraw (574), which pays through _withdraw. _withdraw pays ETH with _withdrawer.transfer (1075) and tokens with a call to transfer. The contract is Inactive at the block (state() = 1): trading is off, and the coordinator may also emergencyWithdraw to the user, through the same transfer. The owner, an ordinary account, can set it Active again.
 
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999.
-- A vouch must come from the signer’s own code before recovery in the same transaction or frame. Warming changes recovery from 5,900 to 3,000 gas; neither changes the ETH payment.
+- Ruled out: an ERC-1271 path for users with code: _recoverAddress has none (lines 1187-1195).
+- Ruled out: a lock of tokens: token payouts forward all gas, only ETH is held back by the 2,300-gas transfer.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-01: reviewed again and rewritten from checks that were re-run.
-- 2026-12-18: Rechecked the payout against the amended EIP-8151.

@@ -1,10 +1,10 @@
 ---
 id: sportcrypt-37304b0a-entry-by-own-signature-only
 format: 2
-title: "SportCrypt traders may be unable to withdraw ETH after migration"
+title: SportCrypt makers whose accounts take real code can no longer post orders
 status: confirmed
 severity: INFORMATIONAL
-justification: "A trader who adopts code that needs more than 2,300 gas can no longer receive the withdrawal."
+justification: Breaks only if a maker moves its own account to real code; ETH leaves only by a 2,300-gas transfer.
 category: migration-notice
 pattern: PQ-21
 study: eip-8151-impact
@@ -24,8 +24,7 @@ value:
 activity:
   txs_90d: 1
 impact: funds-locked
-unfixed: no-signature
-action: "Advise traders to withdraw available ETH before adopting a wallet that needs more than 2,300 gas to receive it."
+action: Tell traders to withdraw their ETH before moving to real code, unless the new code accepts a 2,300-gas transfer.
 evidence_level: source
 checks:
 - id: sig
@@ -55,7 +54,11 @@ checks:
   line: 150
   has: msg.sender.transfer(amountToWithdraw);
   says: ETH is paid out with a 2,300-gas transfer
-  for: [action, evidence-2, justification, what, notes]
+  for:
+  - action
+  - evidence-2
+  - justification
+  - what
 - id: deposit
   source: '0x37304b0ab297f13f5520c523102797121182fb5b'
   file: SportCrypt.sol
@@ -64,10 +67,6 @@ checks:
   says: the ETH held is traders' deposits
   for:
   - whose
-- id: amended-recovery
-  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
-  says: A prior vouch covers one signature in the same transaction or frame. Recovery costs 3,000 gas warm or 5,900 cold.
-  for: [what, justification, action, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -89,18 +88,12 @@ reviews:
   note: 'moved: SportCrypt: every order must recover to its maker; makers cancel directly; ETH (21.56 ETH of traders''
     deposits) leaves only by a 2,300-gas transfer: funds-locked. Moved to entry-by-own-signature-only, PQ-21, INFORMATIONAL;
     the admin-signed final price stays on the rotate-signer card of this address. Refuter agreed.'
-- who: "vs77bb:bc-53198ddd-8cec-5ad0-bcf7-ec27416bd4bb, grok-4.7"
-  date: 2026-12-18
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: SportCrypt.sol:139\u2013152 pay the withdrawing caller with transfer; the maker check is in trade, not withdraw."
-  claims: "f4aebf7c2a1c6fae19ad92527cc7f2ad473f29e7614f5d9b95ef7cb40e8d70d3"
 related: []
 ---
 
 ## What happens
 
-SportCrypt checks the maker’s signature when a taker trades. A maker’s wallet can vouch for that signature, but withdraw pays the caller without checking one. The payment fails if the trader’s new wallet needs more than 2,300 gas to receive ETH.
+SportCrypt fills an order only if its ECDSA signature recovers to the maker named in it. A maker whose account takes real code can post no order; an EIP-7702 delegation keeps working. Deposits leave only by a 2,300-gas transfer to the trader.
 
 ## Evidence
 
@@ -111,15 +104,15 @@ SportCrypt checks the maker’s signature when a taker trades. A maker’s walle
 
 ### Mechanism
 
-trade calls validateOrderSig and stops on a failed comparison with the maker (105, 175–177). The caller’s separate withdrawal pays amountToWithdraw by transfer (139–152), not by an order.
+trade (SportCrypt.sol, lines 167-205) calls validateOrderSig (lines 104-107), which recovers the order hash and requires the order's addr; on failure trade logs ORDER_BAD_SIG and returns. No function creates an order without that signature, so a maker has no direct path. A taker trades by its own call. withdraw (lines 139-152) is a direct call that pays msg.sender with transfer, the only ETH exit.
 
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999.
-- A vouch must come from the signer’s own code before recovery in the same transaction or frame. Warming changes recovery from 5,900 to 3,000 gas; neither changes the ETH payment.
+- Ruled out: a direct order path (signed-shortcut-lost): every order goes through validateOrderSig in trade.
+- Ruled out: admin-signed final prices in claim: a separate card covers them.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-01: reviewed again and rewritten from checks that were re-run.
-- 2026-12-18: Rechecked the payout against the amended EIP-8151.

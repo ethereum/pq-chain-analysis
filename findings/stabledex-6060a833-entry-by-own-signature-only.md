@@ -1,10 +1,10 @@
 ---
 id: stabledex-6060a833-entry-by-own-signature-only
 format: 2
-title: "StableDEX ETH payments stay limited to 2,300 gas"
+title: StableDEX traders whose accounts take real code can no longer trade
 status: confirmed
 severity: INFORMATIONAL
-justification: "A vouch can authorize a signature, but it cannot raise the 2,300-gas limit on an ETH payment."
+justification: Breaks only if a trader moves its account to real code; withdrawals need no signature.
 category: migration-notice
 pattern: PQ-21
 study: eip-8151-impact
@@ -24,8 +24,8 @@ value:
 activity:
   txs_90d: 2
 impact: funds-locked
-unfixed: no-signature
-action: "Withdraw ETH before the account takes code that needs more than 2,300 gas to receive it."
+action: Tell traders to withdraw their balances before moving their accounts to real code; an EIP-7702 delegation
+  keeps working.
 evidence_level: source
 checks:
 - id: ecrecover
@@ -94,7 +94,11 @@ checks:
   - 182
   has: msg.sender.transfer(amount.sub(withdrawfee[address(0)]));
   says: withdraw takes no signature and pays ETH to the caller with transfer (2,300 gas)
-  for: [action, evidence-2, justification, what, notes]
+  for:
+  - action
+  - evidence-2
+  - justification
+  - what
 - id: withdraw-token
   source: '0x6060a8335e1f69ea6a90cd855318bd7c2d6d798d'
   file: StableDEX.sol
@@ -181,10 +185,6 @@ checks:
   says: the fee address has sent nothing since block 12,000,000
   for:
   - what
-- id: amended-recovery
-  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
-  says: A prior vouch covers one signature in the same transaction or frame. Recovery costs 3,000 gas warm or 5,900 cold.
-  for: [what, justification, action, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -213,18 +213,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: makeOrder is onlyFeeAddress and requires new orders to recover to the trader (StableDEX.sol:344,366,394); withdraw takes no signature, uses transfer (:182); fee nonce 555 since block 12,000,000"
   claims: "239313738d77faa241a607a9938bf355ad56a027d80c8505c6e493b4548613f9"
-- who: "vs77bb:bc-53198ddd-8cec-5ad0-bcf7-ec27416bd4bb, grok-4.7"
-  date: 2026-12-18
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: The published payout forwards 2,300 gas, and a vouch cannot increase it."
-  claims: "b3c8690db85a4c6ebdf55abf4f284b61f8ba20e751652a48be68fd65a966a61b"
 related: []
 ---
 
 ## What happens
 
-Only the fee address submits a new order. A signature can be vouched for in the same transaction, but the ETH payment still forwards only 2,300 gas. A vouch cannot add gas to it.
+StableDEX fills a new order only if its ECDSA signature recovers to the trader; there is no other way to trade. Its fee address, the only submitter, sent nothing after March 2021. A trader whose account takes real code cannot trade, and withdraws ETH only if that code takes a 2,300-gas transfer.
 
 ## Evidence
 
@@ -235,15 +229,18 @@ Only the fee address submits a new order. A signature can be vouched for in the 
 
 ### Mechanism
 
-Only the fee address submits a new order. withdraw takes no signature and pays ETH to the caller with transfer (2,300 gas). Warm recovery costs 3,000 gas and cold recovery 5,900. Neither changes this payment.
+makeOrder (line 344) is onlyFeeAddress (lines 108-109). For a maker or taker order not yet stored (Order[id].status == 0) it rebuilds a decimal string of order id, token, price, quantity and expiry, hashes it with the personal-sign prefix in verify (lines 228-266, plain ecrecover at line 266) and requires the result to equal tradeAddress[1] (maker, line 366) or tradeAddress[3] (taker, line 394). An order already stored with status 1 (partly filled) is filled further without a new signature. There is no function that lets a trader place or fill an order by a direct call and no ERC-1271 path. deposit, tokenDeposit and withdraw are direct calls gated by dexStatus, which is true at the block; withdraw sends ETH with transfer (2,300 gas, line 182) and tokens with token.transfer (line 190). adminProfit for ETH is 0 at the block, so the 1.50 ETH held is credited to traders. The fee address 0x8c6e...ba6a is an account without code whose nonce is 555 at block 12,000,000 and at the block: it has sent nothing since early 2021, so trading is dormant, but the key is live and the admin 0x3463...5d00 (no code) can change it with changeFeeAddress.
 
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999.
-- A vouch must come from the signer’s own code before recovery in the same transaction or frame. Warming changes recovery from 5,900 to 3,000 gas; neither changes the ETH payment.
+- Ruled out: a direct way to trade: makeOrder is the only function that moves balances between traders and it is onlyFeeAddress with a signature per new order (lines 344, 366, 394).
+- Ruled out: ERC-1271 or a code-size branch: verify returns plain ecrecover (line 266) and the result is compared with the trader address.
+- Ruled out: a fixed gas amount: ecrecover is the Solidity builtin, which forwards all gas.
+- Ruled out: a signature checked later by a party that already acted on it: each order signature is checked in the same call that fills it.
+- Ruled out: an unused address: dexStatus is true and the contract holds 1.50 ETH of trader deposits at the block; no copies are listed.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
-- 2026-12-18: Rechecked the payout against the amended EIP-8151.

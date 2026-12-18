@@ -1,10 +1,11 @@
 ---
 id: localcryptosethescrows-ede26ccc-signed-shortcut-lost
 format: 2
-title: "LocalCryptos ETH payments stay limited to 2,300 gas"
+title: LocalCryptos traders lose relayed instructions and maybe payouts on real code
 status: confirmed
 severity: INFORMATIONAL
-justification: "A vouch can authorize a signature, but it cannot raise the 2,300-gas limit on an ETH payment."
+justification: A trader with real code loses only the relayed path; every payout is a 2,300-gas transfer its code
+  may refuse.
 category: migration-notice
 pattern: PQ-19
 study: eip-8151-impact
@@ -26,8 +27,8 @@ value:
 activity:
   txs_90d: 0
 impact: funds-locked
-unfixed: no-signature
-action: "Withdraw ETH before the account takes code that needs more than 2,300 gas to receive it."
+action: Finish open trades before migrating, or keep code that accepts a 2,300-gas ETH transfer; then call release
+  or cancel directly.
 evidence_level: source
 checks:
 - id: recover
@@ -154,7 +155,10 @@ checks:
   line: 503
   has: payable(_to).transfer(_value - _totalFees);
   says: release and cancel pay out with a 2,300-gas transfer
-  for: [action, justification, what, notes]
+  for:
+  - action
+  - justification
+  - what
 - id: no-1271
   bytecode: '0xede26ccc85ae521d06b5ef2604952a421c9124b6'
   has: 1626ba7e
@@ -162,10 +166,6 @@ checks:
   says: the ERC-1271 selector is not in the code
   for:
   - what
-- id: amended-recovery
-  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
-  says: A prior vouch covers one signature in the same transaction or frame. Recovery costs 3,000 gas warm or 5,900 cold.
-  for: [what, justification, action, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -200,18 +200,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: relay (lines 432-476) acts only when ecrecover of the instruction (line 744) is the buyer or seller; release, buyerCancel, sellerCancel and the rest check msg.sender directly (218-291); payouts use transfer"
   claims: "85f7e31a75eebae84a6ae36b214b536c28a80eec3051f8635d09a93ef3cbe515"
-- who: "vs77bb:bc-53198ddd-8cec-5ad0-bcf7-ec27416bd4bb, grok-4.7"
-  date: 2026-12-18
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: The published payout forwards 2,300 gas, and a vouch cannot increase it."
-  claims: "2b361b81bff7246b6b4dfb145a8c901bc4af9740fac67ace9d417c06eb9e4b21"
 related: []
 ---
 
 ## What happens
 
-The direct trade actions remain open. A signature can be vouched for in the same transaction, but the ETH payment still forwards only 2,300 gas. A vouch cannot add gas to it.
+LocalCryptos' ETH escrow lets a buyer or seller act through a signed instruction that a relayer submits, or by calling the escrow directly. A trader with real code loses the signed path and keeps the direct calls, but every payout is a 2,300-gas transfer its code may refuse.
 
 ## Evidence
 
@@ -222,15 +216,19 @@ The direct trade actions remain open. A signature can be vouched for in the same
 
 ### Mechanism
 
-The direct trade actions remain open. release and cancel pay out with a 2,300-gas transfer. Warm recovery costs 3,000 gas and cold recovery 5,900. Neither changes this payment.
+batchRelay (lines 307-337) calls relay for each instruction. relay (lines 432-476) gets the signer from getRelayedSender, which recovers an EIP-191 prefixed hash of trade id, instruction byte and maximum gas price with ecrecover (lines 686-703, 736-745). A buyer's signature can mark the trade paid or cancel it (lines 453-461); a seller's can release, cancel or request a cancel (lines 462-473). Each of these five acts has a direct function that checks msg.sender against the buyer or seller named in the call (release 218, disableSellerCancel 236, buyerCancel 254, sellerCancel 272, sellerRequestCancel 290), with no signature. Under EIP-8151 a trader whose account has real code no longer recovers, so relayed instructions from it return false; the direct calls stay open. Payouts go by a 2,300-gas transfer (line 503), so a trader's new code must accept one to be paid. At the block the escrow holds 3.4189687 ETH and the fees withdrawable by the owner are zero; the only payable function is createEscrow, so the ETH is in trades.
 
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999.
-- A vouch must come from the signer’s own code before recovery in the same transaction or frame. Warming changes recovery from 5,900 to 3,000 gas; neither changes the ETH payment.
+- Ruled out: An ERC-1271 path for a signer with code: recoverAddress (lines 736-745) calls only ecrecover, and there is no other check.
+- Ruled out: A missing direct path: each relayed instruction has a direct function gated on msg.sender (lines 218, 236, 254, 272, 290).
+- Ruled out: A separate notice on the same contract: resolveDispute (lines 169-184) lets the arbitrator resolve only with a RESOLVE signature of the buyer or the seller, and no direct call gives that permission; a buyer that marked a trade paid and moved to real code depends on the seller signing. That is an own-signature right (own-signature-only-exit), not this card; the reader may add it as its own row.
+- Ruled out: A separate notice on the same contract: createEscrow (line 145) requires a signature of inviterAddress (0xf008e2c7a7f16ac706c2e0ebd3f015d442016420 at the block), which the owner (0x47d70d729c6efd464cc49ebb6f4ee240219ecb9e, no code) can replace with setInviterAddress; a rotate-before-migrating notice, not this card.
+- Ruled out: Nothing breaks with nobody migrating: the recovery forwards all gas (a plain ecrecover in Solidity 0.7), and the dossier lists no replays.
+- Ruled out: Disputes: resolveDispute needs a buyer's or seller's ECDSA consent with no direct form; that is the own-signature-only-exit card already filed for this address (localcryptosethescrows-ede26ccc-own-signature-only-exit), not this card.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
-- 2026-12-18: Rechecked the payout against the amended EIP-8151.

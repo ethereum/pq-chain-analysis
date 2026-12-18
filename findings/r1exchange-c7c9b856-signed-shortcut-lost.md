@@ -1,10 +1,10 @@
 ---
 id: r1exchange-c7c9b856-signed-shortcut-lost
 format: 2
-title: "R1Exchange users may lose access to ETH after migration"
+title: R1Exchange users with real code lose signed trades; ETH exits by 2,300-gas send
 status: confirmed
 severity: INFORMATIONAL
-justification: "Only a change of wallet puts ETH at risk. Both payout routes use the same 2,300-gas limit."
+justification: Breaks only for a user who moves its own account to real code.
 category: migration-notice
 pattern: PQ-19
 study: eip-8151-impact
@@ -26,8 +26,8 @@ value:
 activity:
   txs_90d: 4
 impact: funds-locked
-unfixed: no-signature
-action: "Tell users to apply for withdrawal and collect ETH before migrating unless the new wallet can receive ETH with 2,300 gas."
+action: Tell users to withdraw ETH before moving to real code, or to make sure the new code accepts a 2,300-gas
+  transfer.
 evidence_level: source
 checks:
 - id: maker
@@ -65,7 +65,10 @@ checks:
   line: 233
   has: function applyWithdraw(address token, uint256 amount, uint256 channelId) public {
   says: any user applies to withdraw by its own call
-  for: [evidence-2, what, whose, justification, action, notes]
+  for:
+  - evidence-2
+  - what
+  - whose
 - id: withdraw
   source: '0xc7c9b856d33651cc2bcd9e0099efa85f59f78302'
   file: R1Exchange.sol
@@ -74,27 +77,38 @@ checks:
   - 258
   has: safeSub(block.timestamp, latestApply[token][msg.sender][channelId]) > applyWait);
   says: withdraw pays the caller once the wait since its application has passed, with no signature
-  for: [evidence-2, justification, what, whose, action, notes]
+  for:
+  - evidence-2
+  - justification
+  - what
+  - whose
 - id: send
   source: '0xc7c9b856d33651cc2bcd9e0099efa85f59f78302'
   file: R1Exchange.sol
   line: 267
   has: require(msg.sender.send(amount));
   says: ETH leaves withdraw by send, which forwards 2,300 gas
-  for: [action, evidence-2, what, justification, notes]
+  for:
+  - action
+  - evidence-2
+  - what
 - id: adminsend
   source: '0xc7c9b856d33651cc2bcd9e0099efa85f59f78302'
   file: R1Exchange.sol
   line: 341
   has: require(param.user.send(param.amount));
   says: adminWithdraw also pays ETH by a 2,300-gas send
-  for: [action, what, justification, notes]
+  for:
+  - action
+  - what
 - id: wait
   call: '0xc7c9b856d33651cc2bcd9e0099efa85f59f78302'
   fn: applyWait()(uint256)
   is: '86400'
   says: the withdrawal wait is one day at the block
-  for: [evidence-2, what, justification, action, notes]
+  for:
+  - evidence-2
+  - what
 - id: cap
   source: '0xc7c9b856d33651cc2bcd9e0099efa85f59f78302'
   file: R1Exchange.sol
@@ -103,10 +117,6 @@ checks:
   says: the wait is capped at seven days
   for:
   - what
-- id: amended-recovery
-  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
-  says: A prior vouch covers one signature in the same transaction or frame. Recovery costs 3,000 gas warm or 5,900 cold.
-  for: [what, justification, action, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -128,18 +138,12 @@ reviews:
   note: 're-rated: R1Exchange: a user with real code loses signed trades but withdraws by its own calls; every ETH
     exit is a 2,300-gas send, so impact is funds-locked for code that refuses it. Re-rated MEDIUM to INFORMATIONAL,
     PQ-19. Refuter agreed with no objection.'
-- who: "vs77bb:bc-53198ddd-8cec-5ad0-bcf7-ec27416bd4bb, grok-4.7"
-  date: 2026-12-18
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: R1Exchange.sol:267 and 341 use send on the direct and admin paths; applyWait is 86,400 seconds."
-  claims: "d91536f91aa431e3cd2952767ab8d825bb5a66e561db3c402c80504591f8a221"
 related: []
 ---
 
 ## What happens
 
-An admin submits signed trades and withdrawals. Even if a user’s wallet vouches for a signature, both the admin payout and the user’s direct withdrawal send ETH with 2,300 gas. A wallet that needs more cannot receive either payment.
+R1Exchange settles admin-sent trades and withdrawals on users' ECDSA signatures. A user with real code loses them; EIP-7702 delegations still work. Tokens leave by direct applyWithdraw then withdraw after a 1-day wait (max 7). ETH leaves only by a 2,300-gas send; code refusing it locks the ETH.
 
 ## Evidence
 
@@ -150,15 +154,16 @@ An admin submits signed trades and withdrawals. Even if a user’s wallet vouche
 
 ### Mechanism
 
-trade checks both orders (465–466); adminWithdraw recovers the user (334) and uses send (341). The direct path is applyWithdraw then withdraw after the wait or approval. The wait is one day, capped at seven. Neither a signature nor a vouch is part of the direct payment (267).
+trade (R1Exchange.sol 412-469, onlyAdmin, notStop) recovers the maker's and the taker's order signatures with ecrecover and requires each to equal the named user (lines 465-466). adminWithdraw (312-345, onlyAdmin) requires the recovered signer to equal the user (line 334) and pays ETH by user.send (line 341). Under EIP-8151 a user whose account has real code recovers nothing, so neither path accepts it. applyWithdraw (233) and withdraw (254-273) need no signature: the caller applies, then withdraws once applyWait has passed (86,400 s at the block; changeLockTime caps it at 7 days) or an admin approves. ETH leaves withdraw by msg.sender.send (line 267), 2,300 gas; withdrawNoLimit (disabled at the block) and the admin's refund also use send. stop() is false at the block.
 
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999; 2 addresses run this code.
-- A vouch must come from the signer’s own code before recovery in the same transaction or frame. Warming changes recovery from 5,900 to 3,000 gas; neither changes the ETH payment.
+- Ruled out: an ERC-1271 path for users with code: trade and adminWithdraw compare ecrecover directly (lines 334, 465, 466).
+- Ruled out: tokens locked: withdraw pays tokens by transfer with no signature (lines 254-273).
+- Ruled out: an ETH exit with more than 2,300 gas: withdraw (267), withdrawNoLimit (280), adminWithdraw (341) and refund (550) all use send.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-01: reviewed again and rewritten from checks that were re-run.
-- 2026-12-18: Rechecked the payout against the amended EIP-8151.

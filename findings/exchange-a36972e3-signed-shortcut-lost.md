@@ -1,10 +1,11 @@
 ---
 id: exchange-a36972e3-signed-shortcut-lost
 format: 2
-title: "The Custodian ETH payments stay limited to 2,300 gas"
-status: candidate
+title: Exchange wallets lose signed withdrawals and trading if accounts take real code
+status: confirmed
 severity: INFORMATIONAL
-justification: "A vouch can authorize a signature, but it cannot raise the 2,300-gas limit on an ETH payment."
+justification: Breaks only if a wallet moves to real code; it can still exit, but its ETH leaves only by a 2,300-gas
+  send.
 category: migration-notice
 pattern: PQ-19
 study: eip-8151-impact
@@ -23,8 +24,8 @@ value:
 activity:
   txs_90d: 9
 impact: funds-locked
-unfixed: no-signature
-action: "Withdraw ETH before the account takes code that needs more than 2,300 gas to receive it."
+action: Have wallets call exitWallet and withdrawExit for each asset, ETH (asset 0x0) included, before their accounts
+  take real code.
 evidence_level: source
 checks:
 - id: recover
@@ -107,7 +108,10 @@ checks:
   bytecode: '0xe5c405c5578d84c5231d3a9a29ef4374423fa0c2'
   has: 6108fc029083906000818181858888f1
   says: 'the Custodian''s payout CALL uses gas 2300*iszero(value): a send stipend'
-  for: [action, justification, what, notes]
+  for:
+  - action
+  - justification
+  - what
 - id: cust-eth
   call: '0xca11bde05977b3631167028862be2a173976ca11'
   fn: getEthBalance(address)(uint256)
@@ -289,10 +293,6 @@ checks:
   says: Withdrawn was logged in block 13,710,800
   for:
   - evidence-3
-- id: amended-recovery
-  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
-  says: A prior vouch covers one signature in the same transaction or frame. Recovery costs 3,000 gas warm or 5,900 cold.
-  for: [what, justification, action, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -315,24 +315,12 @@ reviews:
     balances) pays ETH by a 2,300-gas send and orders have no direct path; dispatcher idle since 2022, admin live.
     LOW -> INFORMATIONAL PQ-19, funds-locked. Redone with the refuter''s impact, wording and action fixes; the same
     refuter agreed.'
-- who: "vs77bb:bc-53198ddd-8cec-5ad0-bcf7-ec27416bd4bb, grok-4.7"
-  date: 2026-12-18
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: The published payout forwards 2,300 gas, and a vouch cannot increase it."
-  claims: "d122db9344597d0328977deb35c4d03a5a7d92ccca591abc01e80a81c137858b"
-- who: "vs77bb:bc-53198ddd-8cec-5ad0-bcf7-ec27416bd4bb, grok-4.7"
-  date: 2026-12-18
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: The Custodian pays wallet ETH with a 2,300-gas send. Whose money the $2 on this address is stays open."
-  claims: "d538657b34b57b8f942da8bb0ded65fc5c099b44cdbe75391e98fe422bcf32a0"
 related: []
 ---
 
 ## What happens
 
-The wallet can exit and withdraw without a signature. A signature can be vouched for in the same transaction, but the ETH payment still forwards only 2,300 gas. A vouch cannot add gas to it.
+The Custodian holds users' balances; withdrawals and trades recover the wallet with ECDSA. A wallet with real code can no longer trade here; it can still call exitWallet and withdrawExit, but the Custodian pays ETH by a 2,300-gas send that code may refuse; an EIP-7702 delegation keeps working.
 
 ## Evidence
 
@@ -344,19 +332,19 @@ The wallet can exit and withdraw without a signature. A signature can be vouched
 
 ### Mechanism
 
-The wallet can exit and withdraw without a signature. The Custodian's payout CALL uses gas 2300*iszero(value): a send stipend. Warm recovery costs 3,000 gas and cold recovery 5,900. Neither changes this payment.
+withdraw (Exchange.sol 545-607) and executeTrade (693-737) accept only the dispatcher (line 1140). withdraw checks the wallet's signature (1022-1039) and executeTrade both orders' (982-1004), each by Signatures.isSignatureValid (line 21): ECDSA.recover (ecrecover, ECDSA.sol 64) must equal the wallet named in the struct; no code check, no ERC-1271. exitWallet (616-625) lets a wallet flag itself exited; with the propagation period 0 (slot 10) it is final at once, and withdrawExit (633-661) pays the wallet's balance of an asset through the Custodian 0xe5c405c5578d84c5231d3a9a29ef4374423fa0c2 (300.7 ETH of users' balances; loadExchange() is this address). ETH (asset 0x0) is paid by send with the 2,300-gas stipend (AssetTransfers.sol 51-55; the Custodian's 2300*iszero(value) CALL) on both withdraw and withdrawExit, and no signature-free route moves a wallet's balance. A wallet used withdrawExit on 2026-11-03. The dispatcher 0x5ca1e490ec572e23a63bf5a6946f09ad677b439b sent its last transaction in block 14,001,310 (2022-01-14); the last Withdrawn found is block 13,710,800. The live admin 0x8af97264482b59c7aa11010907710dee6d8d8c6c can set a new dispatcher (1118-1128), so the signed paths are dormant, not closed.
 
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999.
-- A vouch must come from the signer’s own code before recovery in the same transaction or frame. Warming changes recovery from 5,900 to 3,000 gas; neither changes the ETH payment.
+- Ruled out: an ERC-1271 path for wallets with code: isSignatureValid asks no account (Signatures.sol line 21).
+- Ruled out: a path closed for good: the dispatcher is silent since 2022-01-14, but the admin is live (nonce 1,351 at block 20,000,000, 1,720 at the block) and setDispatcher can install a new one.
+- Ruled out: a break with nobody migrating: the recovery gets no fixed gas (OpenZeppelin ECDSA.recover), and no replay is listed.
+- Ruled out: trading: orders need the wallet's own signature and executeTrade is dispatcher-only, so a migrated wallet can no longer trade here; there is no direct trade path. The order path may need its own entry-by-own-signature row; this card covers the shared check.
+- Ruled out: a signed order relied on later: a wallet can void its orders by invalidateOrderNonce or exitWallet without migrating (period 0), so this stays a notice.
+- Ruled out: the money: users' balances sit in the Custodian 0xe5c405c5 (300.7 ETH), not at this address; what this address holds (dust ETH and 1INCH, about 2 USD) is left with whose unset.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-06: reviewed again and rewritten from checks that were re-run.
-- 2026-12-18: Rechecked the payout against the amended EIP-8151.
-
-### Questions
-
-- Whose money is the $2 this address holds? The wallet balances named here sit on the Custodian.

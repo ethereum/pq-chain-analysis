@@ -1,10 +1,11 @@
 ---
 id: optionsexchange-91923a5f-entry-by-own-signature-only
 format: 2
-title: "OptionsExchange ETH payments stay limited to 2,300 gas"
+title: OptionsExchange refuses orders from accounts that take real code
 status: confirmed
 severity: INFORMATIONAL
-justification: "A vouch can authorize a signature, but it cannot raise the 2,300-gas limit on an ETH payment."
+justification: A maker whose account takes real code cannot have an order filled; its ETH leaves only by a 2,300-gas
+  transfer.
 category: migration-notice
 pattern: PQ-21
 study: eip-8151-impact
@@ -25,8 +26,8 @@ value:
 activity:
   txs_90d: 0
 impact: funds-locked
-unfixed: no-signature
-action: "Withdraw ETH before the account takes code that needs more than 2,300 gas to receive it."
+action: Tell makers to withdraw their ETH and tokens before moving an account to real code; a 2,300-gas transfer
+  may fail for code.
 evidence_level: source
 checks:
 - id: fill-fn
@@ -98,7 +99,11 @@ checks:
   - 116
   has: msg.sender.transfer(amount);
   says: withdrawETH pays the caller's own balance with no signature
-  for: [evidence-2, justification, what, whose, action, notes]
+  for:
+  - evidence-2
+  - justification
+  - what
+  - whose
 - id: withdraw-token
   source: '0x91923a5fe80e1246aa137e8bcc0ec94d42432ab0'
   file: OptionsExchange.sol
@@ -197,9 +202,11 @@ checks:
   for:
   - notes
 - id: delegation
-  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
-  says: Delegation still recovers. Real code needs a prior vouch in the same transaction or frame. Recovery costs 3,000 gas warm or 5,900 cold.
-  for: [action, what, justification, notes]
+  ref: https://github.com/ethereum/pq-chain-analysis/blob/f999cabf3d720fcdb0a7214ca070b458d113e423/studies/eip-8151-impact/README.md#L26-L28
+  says: EIP-8151 still recovers an account that holds an EIP-7702 delegation
+  for:
+  - action
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -234,18 +241,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, DeepSeek: OptionsExchange fillOptionOrder recovers the maker with ecrecover and requires it to equal the maker; no ERC-1271 path exists; ETH exits by a 2,300-gas transfer and tokens directly."
   claims: "fd32e48a0f09e0ee34943bf38ad83cf147d4e01387e69de807f859ba09305268"
-- who: "vs77bb:bc-53198ddd-8cec-5ad0-bcf7-ec27416bd4bb, grok-4.7"
-  date: 2026-12-18
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: The published payout forwards 2,300 gas, and a vouch cannot increase it."
-  claims: "fc7f50ec82bc38e5f68819477d57cdf91aa95e65d42130e40145f35d29994e92"
 related: []
 ---
 
 ## What happens
 
-A buyer can trade and a seller can close directly. A signature can be vouched for in the same transaction, but the ETH payment still forwards only 2,300 gas. A vouch cannot add gas to it.
+OptionsExchange fills a maker's option order when ECDSA recovers the maker in the call. A maker whose account takes real code loses this path; an EIP-7702 delegation still works. It can still fill another order, trade or close options; ETH leaves by a 2,300-gas transfer and tokens directly.
 
 ## Evidence
 
@@ -257,15 +258,21 @@ A buyer can trade and a seller can close directly. A signature can be vouched fo
 
 ### Mechanism
 
-A buyer can trade and a seller can close directly. withdrawETH pays the caller's own balance with no signature. Warm recovery costs 3,000 gas and cold recovery 5,900. Neither changes this payment.
+fillOptionOrder (OptionsExchange.sol, lines 236-257) requires getOptionState to be Available (182-209: valid, uncancelled, unfilled, unexpired), hashes the order with getOptionHash (161-179) and requires ecrecover(keccak256("\x19Ethereum Signed Message:\n32", optionHash), v, r_s[0], r_s[1]) == tokenA_tokenB_maker[2] (247). The maker becomes seller or buyer through getSeller/getBuyer (213-224), with msg.sender the other side; payForOption (227-233) moves the premium between balances and takes 1% to admin; transferUserToOption (142-146) moves the seller's token A into the option; optionTaker[optionHash] = msg.sender marks it filled (255). No ERC-1271 path exists. Under EIP-8151 ecrecover returns nothing once the maker's account has real code, so the maker cannot have an order filled, even one signed before migrating; a 7702 delegation still recovers. The maker's other actions are direct calls: cancelOptionOrder (260-273), withdrawETH/withdrawToken (111-132), tradeOption (293-312, msg.sender == buyer), closeOption (315-330, msg.sender == seller). The taker needs no signature (236-257). admin changes only admin (98-101) and receives the fee (232); fee_ratio has no setter; there is no upgrade function.
 
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999.
-- A vouch must come from the signer’s own code before recovery in the same transaction or frame. Warming changes recovery from 5,900 to 3,000 gas; neither changes the ETH payment.
+- Ruled out: A direct call that places an order as maker: fillOptionOrder (236-257) is the only function that sets optionTaker, and it requires the maker's signature (247).
+- Ruled out: An ERC-1271 path for a maker with real code: neither isValidSignature selector is in the runtime code and line 247 uses ecrecover only.
+- Ruled out: Something failing with nobody migrating: ecrecover is the built-in called with all gas, no fixed gas amount; the dossier has no replay and no transaction is cited.
+- Ruled out: A signature another party relies on and the contract checks again later: the maker's signature is checked in the same call that fills the order (247), so this is a notice, not a rated finding.
+- Ruled out: A locked balance or right: withdrawETH and withdrawToken (111-132) pay the caller's own balance directly; tradeOption and closeOption act for the buyer and seller by direct call (305, 325); cancelOptionOrder is a direct call by the maker (268).
+- Ruled out: Implementation code not used on its own: this is the deployed contract, not a proxy (EIP-1967 slot empty, no upgrade function); admin() is 0x000fb8369677b3065de5821a86bc9551d5e5eab9 and the dossier lists no copy.
+- Ruled out: A team fix on this path: the admin changes only the admin (98-101) and receives the fee (232); fee_ratio has no setter and the code has no upgrade function.
+- Ruled out: Dormant or closed: the header shows 0 transactions in 90 days and the address holds 0 ETH at the block; the code has no pause switch, so the order path stays open.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-17: reviewed again and rewritten from checks that were re-run.
-- 2026-12-18: Rechecked the payout against the amended EIP-8151.

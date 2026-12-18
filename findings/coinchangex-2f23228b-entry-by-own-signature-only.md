@@ -1,10 +1,10 @@
 ---
 id: coinchangex-2f23228b-entry-by-own-signature-only
 format: 2
-title: "Coinchangex traders may be unable to withdraw ETH after migration"
+title: Coinchangex makers whose accounts take real code can no longer post orders
 status: confirmed
 severity: INFORMATIONAL
-justification: "Only traders switching to code that rejects the 2,300-gas payment risk losing access to ETH here."
+justification: Breaks only if a trader moves its own account to real code; ETH leaves only by a 2,300-gas transfer.
 category: migration-notice
 pattern: PQ-21
 study: eip-8151-impact
@@ -25,8 +25,7 @@ value:
 activity:
   txs_90d: 6
 impact: funds-locked
-unfixed: no-signature
-action: "Tell traders to withdraw ETH before switching to a wallet that needs more than 2,300 gas to receive it."
+action: Tell traders to withdraw their ETH before moving to real code, unless the new code accepts a 2,300-gas transfer.
 evidence_level: source
 checks:
 - id: trade
@@ -45,7 +44,12 @@ checks:
   line: 231
   has: msg.sender.transfer(amount);
   says: ETH is paid out with a 2,300-gas transfer
-  for: [action, evidence-2, justification, what, whose, notes]
+  for:
+  - action
+  - evidence-2
+  - justification
+  - what
+  - whose
 - id: deposit
   source: '0x2f23228b905ceb4734eb42d9b42805296667c93b'
   file: Coinchangex.sol
@@ -54,10 +58,6 @@ checks:
   says: the ETH held is traders' deposits
   for:
   - whose
-- id: amended-recovery
-  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
-  says: A prior vouch covers one signature in the same transaction or frame. Recovery costs 3,000 gas warm or 5,900 cold.
-  for: [what, justification, action, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -79,18 +79,12 @@ reviews:
   note: 'moved: Coinchangex: trade and cancelOrder need the maker''s own ECDSA signature with no on-chain order
     path; ETH leaves only by a 2,300-gas transfer (the admin, a no-code EOA, has only setters): funds-locked. Moved
     to entry-by-own-signature-only, PQ-21, INFORMATIONAL. Refuter agreed.'
-- who: "vs77bb:bc-53198ddd-8cec-5ad0-bcf7-ec27416bd4bb, grok-4.7"
-  date: 2026-12-18
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: Coinchangex.sol:228\u2013233 transfer ETH to the caller independently of the maker signature on line 325."
-  claims: "86c87cf4b8453a1066d49eb7e7e9624f92ea7cbab0f33df2fee2ae1b4cdbdef5"
 related: []
 ---
 
 ## What happens
 
-Coinchangex checks the maker’s signature when filling an order. A wallet can vouch for that signature, but withdraw uses no signature. It sends ETH to the caller with 2,300 gas. Traders whose new wallets need more cannot collect.
+Coinchangex fills an order only if its ECDSA signature recovers to the maker named in it, and has no on-chain way to post one. A maker whose account takes real code can post no order; an EIP-7702 delegation keeps working. Deposited ETH leaves only by a 2,300-gas transfer to the trader.
 
 ## Evidence
 
@@ -101,15 +95,16 @@ Coinchangex checks the maker’s signature when filling an order. A wallet can v
 
 ### Mechanism
 
-trade checks the recovered order maker (325). The separate withdraw function debits the caller’s ETH balance and pays msg.sender by transfer (228–233). The maker’s approval cannot change the recipient or the gas forwarded.
+trade (Coinchangex.sol, lines 322-332) hashes the order and requires ecrecover of its signed-message hash to equal user; there is no order() function that stores an order, so a maker can only post by signature. cancelOrder (lines 482-487) also requires ecrecover == msg.sender, but a maker with real code has no live orders to cancel since trade rejects them. A taker trades by its own call. withdraw (lines 228-233) pays msg.sender with transfer; withdrawToken (lines 280-286) calls the token's transfer with all gas. The admin functions only set the admin, fee account and fees.
 
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999.
-- A vouch must come from the signer’s own code before recovery in the same transaction or frame. Warming changes recovery from 5,900 to 3,000 gas; neither changes the ETH payment.
+- Ruled out: a direct order path (signed-shortcut-lost): the contract has no function that posts or stores an order; trade and availableVolume accept only a recovered signature.
+- Ruled out: an admin exit for user funds: admin functions only change admin, fee account and fee rates.
+- Ruled out: an ERC-1271 path: trade has none (line 325).
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-01: reviewed again and rewritten from checks that were re-run.
-- 2026-12-18: Rechecked the payout against the amended EIP-8151.

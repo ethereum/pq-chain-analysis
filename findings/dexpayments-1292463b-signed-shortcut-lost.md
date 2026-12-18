@@ -1,10 +1,11 @@
 ---
 id: dexpayments-1292463b-signed-shortcut-lost
 format: 2
-title: "Dexpress Pay ETH payments stay limited to 2,300 gas"
+title: Dexpress Pay depositors whose accounts take real code lose signed withdrawals
 status: confirmed
 severity: INFORMATIONAL
-justification: "A vouch can authorize a signature, but it cannot raise the 2,300-gas limit on an ETH payment."
+justification: Only the signed paths stop for a depositor with real code; the direct withdrawal stays open after
+  a wait.
 category: migration-notice
 pattern: PQ-19
 study: eip-8151-impact
@@ -26,8 +27,7 @@ value:
 activity:
   txs_90d: 0
 impact: funds-locked
-unfixed: no-signature
-action: "Withdraw ETH before the account takes code that needs more than 2,300 gas to receive it."
+action: Ask depositors to withdraw before moving their accounts to real code; withdraw() needs no signature.
 evidence_level: source
 checks:
 - id: withdraw-sig
@@ -99,7 +99,8 @@ checks:
   line: 186
   has: msg.sender.transfer(amount);
   says: withdraw pays ETH with a 2,300-gas transfer
-  for: [what, justification, action, notes]
+  for:
+  - what
 - id: hard-request
   source: '0x1292463b22ed4cb340c737fbc046258fb428f27c'
   file: DexPayments.sol
@@ -252,10 +253,6 @@ checks:
   says: the other known depositor last acted at block 8,933,415 (2019-11-14)
   for:
   - what
-- id: amended-recovery
-  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
-  says: A prior vouch covers one signature in the same transaction or frame. Recovery costs 3,000 gas warm or 5,900 cold.
-  for: [what, justification, action, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -284,18 +281,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: adminWithdraw and sendPayment recover the depositor; requestHardWithdraw then withdraw is direct; lastActiveTransaction 8,932,052 and 8,933,415"
   claims: "0afdcf044ccd050fa14ec879b8f5409b41b553e52712c3941d2df1f925cdd9f9"
-- who: "vs77bb:bc-53198ddd-8cec-5ad0-bcf7-ec27416bd4bb, grok-4.7"
-  date: 2026-12-18
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: The published payout forwards 2,300 gas, and a vouch cannot increase it."
-  claims: "e771ed529676b586c50f9d6ddb64a150f577ac600f9a8944cb5149bb001e96f4"
 related: []
 ---
 
 ## What happens
 
-The caller first requests the direct withdrawal. A signature can be vouched for in the same transaction, but the ETH payment still forwards only 2,300 gas. A vouch cannot add gas to it.
+Dexpress Pay's ledger lets an admin pay out deposits or pay merchants on the depositor's ECDSA signature. Idle for years; its live owner could restart it. A depositor whose account takes real code loses both; it can withdraw alone after a wait, ETH only if its code takes a 2,300-gas transfer.
 
 ## Evidence
 
@@ -306,15 +297,18 @@ The caller first requests the direct withdrawal. A signature can be vouched for 
 
 ### Mechanism
 
-The caller first requests the direct withdrawal. withdraw pays ETH with a 2,300-gas transfer. Warm recovery costs 3,000 gas and cold recovery 5,900. Neither changes this payment.
+adminWithdraw (lines 226-254, onlyAdmin) hashes (this, token, amount, user, nonce, gasCost), requires ecrecover of the eth_sign digest to equal the user named in the call (line 240), then debits the user's ledger balance and pays it out (ETH by user.transfer). sendPayment (lines 271-302, onlyAdmin) requires the recovered address to equal the customer (line 275) and moves the customer's ledger balance to the merchant, less a fee to feeAccount. Under EIP-8151 both fail for a depositor whose account has real code; an EIP-7702 delegation still recovers. The direct path stays: requestHardWithdraw (lines 172-177) once inactivityReleasePeriod blocks have passed since the last activity, then withdraw (lines 179-192) after another period, paying ETH by msg.sender.transfer (2,300 gas) and tokens by transfer. inactivityReleasePeriod is 50,000 at the block; an admin can set it between 6,000 and 100,000 (lines 194-199). The owner, an account without code (nonce 403), is also the fee account and appoints admins (setAdmin, line 201). Dormant: the two known ledger holders were last active at blocks 8,932,052 and 8,933,415 (November 2019); the dossier shows no call in the 90 days to the block. Nothing is paused: the owner or an admin can submit signed calls again.
 
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999.
-- A vouch must come from the signer’s own code before recovery in the same transaction or frame. Warming changes recovery from 5,900 to 3,000 gas; neither changes the ETH payment.
+- Ruled out: an ERC-1271 path for depositors with code: the runtime code has no 0x1626ba7e magic and the source asks no contract.
+- Ruled out: a fixed gas amount for the recovery: the scan found no constant gas on the two ecrecover calls and the source uses the plain ecrecover builtin.
+- Ruled out: a closed signed path: the owner has no code and has sent 403 transactions, so it can still submit signed withdrawals and payments.
+- Ruled out: signature-rechecked: the signature is checked in the same call that uses it, so it is not a voucher held by another party.
+- Ruled out: a merchant payment has no direct equivalent inside the contract; nothing is locked by that, since the depositor can withdraw and pay outside it.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
-- 2026-12-18: Rechecked the payout against the amended EIP-8151.

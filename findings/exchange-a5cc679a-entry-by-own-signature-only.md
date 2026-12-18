@@ -1,10 +1,10 @@
 ---
 id: exchange-a5cc679a-entry-by-own-signature-only
 format: 2
-title: "EtherMium traders may be unable to receive ETH after migration"
+title: 'EtherMium: users whose accounts take real code can no longer trade'
 status: confirmed
 severity: INFORMATIONAL
-justification: "Waiting out the idle period cannot help a new wallet receive ETH with only 2,300 gas."
+justification: Breaks only if a user moves its own account to real code; each user is affected alone.
 category: migration-notice
 pattern: PQ-21
 study: eip-8151-impact
@@ -26,8 +26,7 @@ value:
 activity:
   txs_90d: 6
 impact: funds-locked
-unfixed: no-signature
-action: "Tell traders to allow for the idle period and withdraw ETH before adopting code that needs more than 2,300 gas to receive it."
+action: 'Users: withdraw your balances, ETH included, before moving your account to real code.'
 evidence_level: source
 checks:
 - id: trademaker
@@ -74,27 +73,35 @@ checks:
   - 222
   has: if (safeSub(block.number, lastActiveTransaction[msg.sender]) < inactivityReleasePeriod) throw;
   says: a user withdraws by direct call after the inactivity period
-  for: [action, justification, what, notes]
+  for:
+  - action
+  - justification
+  - what
 - id: period
   call: '0xa5cc679a3528956e8032df4f03756c077c1ee3f4'
   fn: inactivityReleasePeriod()(uint256)
   is: '10000'
   says: the inactivity period at the block, in blocks
-  for: [what, justification, action, notes]
+  for:
+  - what
 - id: send
   source: '0xa5cc679a3528956e8032df4f03756c077c1ee3f4'
   file: Exchange.sol
   line: 224
   has: if (!msg.sender.send(amount)) throw;
   says: withdraw pays ETH with a 2,300-gas send
-  for: [action, evidence-1, what, justification, notes]
+  for:
+  - action
+  - evidence-1
+  - what
 - id: adminsend
   source: '0xa5cc679a3528956e8032df4f03756c077c1ee3f4'
   file: Exchange.sol
   line: 245
   has: if (!user.send(amount)) throw;
   says: adminWithdraw also pays ETH with send
-  for: [what, justification, action, notes]
+  for:
+  - what
 - id: deposit
   source: '0xa5cc679a3528956e8032df4f03756c077c1ee3f4'
   file: Exchange.sol
@@ -122,10 +129,6 @@ checks:
   says: the exchange holds about 5.9 ETH of deposits
   for:
   - whose
-- id: amended-recovery
-  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
-  says: A prior vouch covers one signature in the same transaction or frame. Recovery costs 3,000 gas warm or 5,900 cold.
-  for: [what, justification, action, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -148,18 +151,12 @@ reviews:
     no direct alternative; invalidateOrdersBefore is never read by trade); tokens still leave by a direct withdraw,
     ETH only by a 2,300-gas send: funds-locked. Moved to entry-by-own-signature-only, PQ-21, INFORMATIONAL. Refuter
     agreed.'
-- who: "vs77bb:bc-53198ddd-8cec-5ad0-bcf7-ec27416bd4bb, grok-4.7"
-  date: 2026-12-18
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: Exchange.sol:224 and 245 show both payouts use send; the 10,000-block wait affects eligibility, not gas."
-  claims: "812aec68898baba5d8d09d10340a2d0cb644413be04169832258014af85a3e7f"
 related: []
 ---
 
 ## What happens
 
-An admin submits signed orders. A trader’s wallet can vouch for a signature, but that cannot change either ETH payout. Direct withdrawal after 10,000 idle blocks and admin withdrawal both send ETH with 2,300 gas. Code that needs more cannot receive it.
+EtherMium trades and cancels orders only with the ECDSA signatures of the users named. A user whose account takes real code can no longer trade; tokens still leave by direct withdraw. ETH leaves only by a 2,300-gas send, locked unless the new code accepts one.
 
 ## Evidence
 
@@ -169,15 +166,16 @@ An admin submits signed orders. A trader’s wallet can vouch for a signature, b
 
 ### Mechanism
 
-trade checks maker and taker (337, 344); cancelOrder also checks a signature (533). A direct withdraw needs no signature once inactivityReleasePeriod has passed. Both it and adminWithdraw use send for ETH (224, 245).
+trade (Exchange.sol, from line 289) is admin-only and recovers the maker's and the taker's ECDSA signatures (lines 337 and 344); cancelOrder (from line 492) is admin-only and recovers the order and cancel signatures of the user (lines 529 and 533); adminWithdraw (line 235) recovers the user named. No function lets a user place or cancel an order by calling directly. withdraw (lines 219-229) is a direct path once inactivityReleasePeriod blocks (10,000 at the block) have passed since the user's last activity; it pays tokens with transfer and ETH with msg.sender.send (line 224), as does adminWithdraw (line 245). ETH enters only through deposit, credited to the depositor; the fallback reverts.
 
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999.
-- A vouch must come from the signer’s own code before recovery in the same transaction or frame. Warming changes recovery from 5,900 to 3,000 gas; neither changes the ETH payment.
+- Ruled out: an ERC-1271 path for a user with code: every check compares the ecrecover result only.
+- Ruled out: a direct way to trade: trade and cancelOrder are onlyAdmin and need the users' signatures.
+- Ruled out: funds locked for tokens: withdraw by direct call after the inactivity period pays tokens with an ordinary transfer.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-01: reviewed again and rewritten from checks that were re-run.
-- 2026-12-18: Rechecked the payout against the amended EIP-8151.

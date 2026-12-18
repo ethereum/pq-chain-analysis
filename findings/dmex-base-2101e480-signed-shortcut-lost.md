@@ -1,10 +1,11 @@
 ---
 id: dmex-base-2101e480-signed-shortcut-lost
 format: 2
-title: "DMEX users may be unable to receive ETH after migration"
+title: Exchange users with real code lose signed withdrawals; ETH comes only by send
 status: candidate
 severity: INFORMATIONAL
-justification: "A user who adopts code that rejects a 2,300-gas payment cannot collect ETH through either route."
+justification: Breaks only for users who move to real code; tokens still leave directly, ETH only by a 2,300-gas
+  send.
 category: migration-notice
 pattern: PQ-19
 study: eip-8151-impact
@@ -25,8 +26,7 @@ value:
 activity:
   txs_90d: 2
 impact: funds-locked
-unfixed: no-signature
-action: "Tell users to call withdraw for ETH before migration unless their new wallet can receive it with 2,300 gas."
+action: Withdraw your ETH before moving your account to real code; tokens can still be withdrawn directly afterwards.
 evidence_level: source
 checks:
 - id: sig
@@ -56,14 +56,22 @@ checks:
   - 334
   has: function withdraw(address token, uint256 amount) returns (bool success) {
   says: withdraw pays the caller its own available balance with no signature
-  for: [action, evidence-1, justification, what, whose, notes]
+  for:
+  - action
+  - evidence-1
+  - justification
+  - what
+  - whose
 - id: send
   source: '0x2101e480e22c953b37b9d0fe6551c1354fe705e6'
   file: DMEX_Base.sol
   line: 331
   has: if (!msg.sender.send(amount)) throw;
   says: direct ETH withdrawals use send, a 2,300-gas transfer
-  for: [action, justification, what, notes]
+  for:
+  - action
+  - justification
+  - what
 - id: balances
   source: '0x2101e480e22c953b37b9d0fe6551c1354fe705e6'
   file: DMEX_Base.sol
@@ -95,7 +103,8 @@ checks:
   line: 383
   has: if (!user.send(safeSub(amount, feeWithdrawal))) throw;
   says: the signed withdrawal also pays ETH by a 2,300-gas send
-  for: [action, what, justification, notes]
+  for:
+  - action
 - id: destroy-started
   call: '0x2101e480e22c953b37b9d0fe6551c1354fe705e6'
   fn: destroyBlock()(uint256)
@@ -103,10 +112,6 @@ checks:
   says: the owner called destroyContract at block 18,499,505
   for:
   - notes
-- id: amended-recovery
-  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
-  says: A prior vouch covers one signature in the same transaction or frame. Recovery costs 3,000 gas warm or 5,900 cold.
-  for: [what, justification, action, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -144,18 +149,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: withdrawForUser/pTokenRedeemForUser require ecrecover==user (line 374); withdraw/pTokenRedeem move the same balance by direct call with no signature (lines 324-334)"
   claims: "7d427d4e42552e3abece94a7b578a0ea7d33657c8453578b5ca1409aea06cf03"
-- who: "vs77bb:bc-53198ddd-8cec-5ad0-bcf7-ec27416bd4bb, grok-4.7"
-  date: 2026-12-18
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: DMEX_Base.sol:324\u2013334 and 383 show send on both routes; destroyed is false. The last-use question remains open."
-  claims: "46874fb380edff57295d6df97bff669b07682f6644f520e93b5cb05bb5248b48"
 related: []
 ---
 
 ## What happens
 
-An admin can submit a signed withdrawal. A user’s wallet may vouch for the signature, but that does not add gas to the payment. Both withdrawForUser and direct withdraw send ETH with 2,300 gas. A wallet that needs more cannot receive it.
+This exchange keeps users' ETH and token balances. An admin can withdraw for a user who signed the request with ECDSA. A user whose account takes real code can no longer sign one; an EIP-7702 delegation keeps working. The user can still call withdraw; ETH then comes as a 2,300-gas transfer.
 
 ## Evidence
 
@@ -165,12 +164,15 @@ An admin can submit a signed withdrawal. A user’s wallet may vouch for the sig
 
 ### Mechanism
 
-withdrawForUser checks the user’s signature before paying the user (370–383). Direct withdraw uses the caller’s balance and send (324–334). destroyed is false even though destroyBlock is set; the timing of the last signed withdrawal remains open.
+withdrawForUser and pTokenRedeemForUser (onlyAdmin, lines 361-441) hash the request, recover the signer of its eth_sign digest with ecrecover and throw unless it equals the user named in the call, then debit that user and pay out. batchWithdrawForUser loops over withdrawForUser. withdraw (line 324) and pTokenRedeem (line 338) let a user move the same available balance with a direct call, no signature. withdraw sends ETH with send (2,300 gas). The contract holds 19.42 ETH at the block; destroyed is false.
 
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999.
-- A vouch must come from the signer’s own code before recovery in the same transaction or frame. Warming changes recovery from 5,900 to 3,000 gas; neither changes the ETH payment.
+- Ruled out: a lock of tokens: withdraw and pTokenRedeem stay open to the user by direct call, with no inactivity wait (lines 324-345); ETH from either path comes by a 2,300-gas send (lines 331 and 383).
+- Ruled out: an ERC-1271 path: none in the source.
+- Ruled out: upgradeability: no proxy, no upgrade function in the source.
+- Ruled out: a shutdown: the owner called destroyContract at block 18,499,505, which sets destroyBlock but never destroyed, so releaseFundsAfterDestroy cannot run and the exchange stays open (lines 159-163, 348-350).
 
 ### Questions
 
@@ -180,4 +182,3 @@ withdrawForUser checks the user’s signature before paying the user (370–383)
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
-- 2026-12-18: Rechecked the payout against the amended EIP-8151.

@@ -1,10 +1,10 @@
 ---
 id: joyso-04f06280-signed-shortcut-lost
 format: 2
-title: "Joyso users may be unable to receive ETH after migration"
+title: Joyso users with real code lose signed orders; ETH exits by 2,300-gas transfer
 status: confirmed
 severity: INFORMATIONAL
-justification: "The wait unlocks the balance, but new wallet code must still accept ETH with 2,300 gas."
+justification: Breaks only for a user who moves its own account to real code.
 category: migration-notice
 pattern: PQ-19
 study: eip-8151-impact
@@ -26,8 +26,8 @@ value:
 activity:
   txs_90d: 10
 impact: funds-locked
-unfixed: no-signature
-action: "Warn users to start the 30-day lock early and withdraw ETH before adopting code that needs more than 2,300 gas to receive it."
+action: Tell users to withdraw ETH before moving to real code, or to make sure the new code accepts a 2,300-gas
+  transfer.
 evidence_level: source
 checks:
 - id: verify
@@ -72,7 +72,11 @@ checks:
   - 249
   has: userLock[msg.sender] = getTime() + lockPeriod;
   says: a user locks itself by its own call
-  for: [evidence-2, justification, what, whose, action, notes]
+  for:
+  - evidence-2
+  - justification
+  - what
+  - whose
 - id: withdraw
   source: '0x04f062809b244e37e7fdc21d9409469c989c2342'
   file: Joyso.sol
@@ -81,27 +85,37 @@ checks:
   - 227
   has: require(getTime() > userLock[msg.sender] && userLock[msg.sender] != 0);
   says: withdraw pays the caller after its lock with no signature
-  for: [evidence-2, justification, what, whose, action, notes]
+  for:
+  - evidence-2
+  - justification
+  - what
+  - whose
 - id: send
   source: '0x04f062809b244e37e7fdc21d9409469c989c2342'
   file: Joyso.sol
   line: 230
   has: msg.sender.transfer(amount);
   says: ETH leaves withdraw by transfer, which forwards 2,300 gas
-  for: [action, evidence-2, what, justification, notes]
+  for:
+  - action
+  - evidence-2
+  - what
 - id: adminsend
   source: '0x04f062809b244e37e7fdc21d9409469c989c2342'
   file: Joyso.sol
   line: 370
   has: user.transfer(amount);
   says: withdrawByAdmin also pays ETH by a 2,300-gas transfer
-  for: [action, what, justification, notes]
+  for:
+  - action
+  - what
 - id: period
   call: '0x04f062809b244e37e7fdc21d9409469c989c2342'
   fn: lockPeriod()(uint256)
   is: '2592000'
   says: the lock period is 30 days at the block
-  for: [what, justification, action, notes]
+  for:
+  - what
 - id: cap
   source: '0x04f062809b244e37e7fdc21d9409469c989c2342'
   file: Joyso.sol
@@ -110,10 +124,6 @@ checks:
   says: the owner can set the lock to 1 to 30 days
   for:
   - what
-- id: amended-recovery
-  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
-  says: A prior vouch covers one signature in the same transaction or frame. Recovery costs 3,000 gas warm or 5,900 cold.
-  for: [what, justification, action, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -135,18 +145,12 @@ reviews:
   note: 're-rated: Joyso: every admin path needs the user''s signature, but the user can lockMe and withdraw after
     the 30-day lock; both ETH exits use transfer (2,300 gas), so impact is funds-locked for code that refuses it.
     Re-rated MEDIUM to INFORMATIONAL, PQ-19. Refuter agreed with no objection.'
-- who: "vs77bb:bc-53198ddd-8cec-5ad0-bcf7-ec27416bd4bb, grok-4.7"
-  date: 2026-12-18
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: Joyso.sol:230 and 370 both use transfer; lockPeriod is 2,592,000 seconds and waiting does not change the payout."
-  claims: "debbd1c5ed16778d461af263ffc3d92b02e5f35da29eb8a853dd3bf1b88fddc6"
 related: []
 ---
 
 ## What happens
 
-Joyso checks users’ signatures on admin requests. Even a wallet that vouches for a withdrawal signature must receive ETH with 2,300 gas. Calling lockMe and waiting 30 days skips the signature, but the direct payment has the same limit.
+Joyso settles admin-sent orders and withdrawals on users' ECDSA signatures. A user with real code loses them; EIP-7702 delegations still work. Tokens leave by direct lockMe then withdraw after a 30-day lock. ETH leaves only by a 2,300-gas transfer; code refusing it locks the ETH.
 
 ## Evidence
 
@@ -157,15 +161,16 @@ Joyso checks users’ signatures on admin requests. Even a wallet that vouches f
 
 ### Mechanism
 
-verify compares the recovered address with the named user (690). The admin withdrawal pays that user with transfer (370). A registered user can call lockMe and withdraw directly after lockPeriod, 2,592,000 seconds at the block. That transfer pays msg.sender (230).
+verify (Joyso.sol 689-691) requires ecrecover of the prefixed hash to equal the named user. withdrawByAdmin_Unau (328-373), matchByAdmin_TwH36, matchTokenOrderByAdmin_k44j, cancelByAdmin and migrateByAdmin_DQV (all onlyAdmin) call verify for each user. Under EIP-8151 a user whose account has real code recovers nothing, so none of these accepts it. lockMe (247-251) lets a registered user set its own lock; withdraw (225-240) then pays msg.sender once the lock time has passed, with no signature. lockPeriod is 2,592,000 s (30 days) at the block; the owner can set 1 to 30 days (changeLockPeriod, 303-306). ETH leaves withdraw by msg.sender.transfer (line 230) and withdrawByAdmin by user.transfer (line 370), each 2,300 gas.
 
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999; 2 addresses run this code.
-- A vouch must come from the signer’s own code before recovery in the same transaction or frame. Warming changes recovery from 5,900 to 3,000 gas; neither changes the ETH payment.
+- Ruled out: an ERC-1271 path for users with code: verify compares ecrecover directly (line 690).
+- Ruled out: tokens locked: withdraw pays tokens by transfer with no signature (lines 225-240).
+- Ruled out: an ETH exit with more than 2,300 gas: withdraw (230) and withdrawByAdmin_Unau (370) use transfer; migrateByAdmin_DQV needs the user's signature.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-01: reviewed again and rewritten from checks that were re-run.
-- 2026-12-18: Rechecked the payout against the amended EIP-8151.

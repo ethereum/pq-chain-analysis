@@ -1,10 +1,10 @@
 ---
 id: dexbrokerage-41a5b8aa-signed-shortcut-lost
 format: 2
-title: "DexBrokerage ETH payments stay limited to 2,300 gas"
+title: DexBrokerage depositors with real code lose signed withdrawals
 status: confirmed
 severity: INFORMATIONAL
-justification: "A vouch can authorize a signature, but it cannot raise the 2,300-gas limit on an ETH payment."
+justification: Signed withdrawals stop for a depositor with real code; its ETH exits only by a 2,300-gas transfer.
 category: migration-notice
 pattern: PQ-19
 study: eip-8151-impact
@@ -25,8 +25,7 @@ value:
 activity:
   txs_90d: 0
 impact: funds-locked
-unfixed: no-signature
-action: "Withdraw ETH before the account takes code that needs more than 2,300 gas to receive it."
+action: Tell depositors to withdraw their ETH with withdraw() before moving their accounts to real code.
 evidence_level: source
 checks:
 - id: sigwd
@@ -92,7 +91,10 @@ checks:
   line: 227
   has: msg.sender.transfer(amount);
   says: withdraw pays ETH by a 2,300-gas transfer
-  for: [action, justification, what, notes]
+  for:
+  - action
+  - justification
+  - what
 - id: admin-transfer
   source: '0x41a5b8aa081dcd69ace566061d5b6adcb92cae1c'
   file: DexBrokerage.sol
@@ -102,10 +104,6 @@ checks:
   for:
   - justification
   - what
-- id: amended-recovery
-  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
-  says: A prior vouch covers one signature in the same transaction or frame. Recovery costs 3,000 gas warm or 5,900 cold.
-  for: [what, justification, action, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -136,18 +134,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim is backed by checks that pass on the node: signed adminWithdraw beside a direct withdraw with no signature (PQ-19, migration-notice, INFORMATIONAL); funds-locked follows the rule because ETH leaves only by a 2,300-gas transfer and the other path needs the signature."
   claims: "ef40c76265fd1eead91a3d309de4d93a0cd21a00f6125d7d1c8597e6c0a9ca8f"
-- who: "vs77bb:bc-53198ddd-8cec-5ad0-bcf7-ec27416bd4bb, grok-4.7"
-  date: 2026-12-18
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: The published payout forwards 2,300 gas, and a vouch cannot increase it."
-  claims: "d975033de041943a637a4076c35531ca932701f8e7392fecfd1ff06e37c8a6be"
 related: []
 ---
 
 ## What happens
 
-The admin payout uses the same transfer. A signature can be vouched for in the same transaction, but the ETH payment still forwards only 2,300 gas. A vouch cannot add gas to it.
+DexBrokerage holds depositors' ETH and tokens; an admin can withdraw for a depositor who signed the request with ECDSA. A depositor with real code loses that path but can withdraw directly after 20,000 idle blocks; ETH leaves only by a 2,300-gas transfer, which code may refuse.
 
 ## Evidence
 
@@ -157,15 +149,16 @@ The admin payout uses the same transfer. A signature can be vouched for in the s
 
 ### Mechanism
 
-The admin payout uses the same transfer. withdraw pays ETH by a 2,300-gas transfer. Warm recovery costs 3,000 gas and cold recovery 5,900. Neither changes this payment.
+adminWithdraw (onlyAdmin) recovers the signer of a hash of the contract, token, amount, user and nonce and requires it to equal the user, then pays the user. withdraw lets the depositor take its own balance once inactivityReleasePeriod blocks (20,000 at the block) passed since its last deposit, trade or admin withdrawal. ETH goes out by transfer on both paths.
 
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999.
-- A vouch must come from the signer’s own code before recovery in the same transaction or frame. Warming changes recovery from 5,900 to 3,000 gas; neither changes the ETH payment.
+- Ruled out: an ERC-1271 path: adminWithdraw compares the ecrecover result with the user and asks nothing else (line 249).
+- Ruled out: trade (lines 300-301) needs the maker's and taker's ECDSA signatures and no direct call places an order: a separate entry-by-own-signature issue, not folded into this card.
+- Ruled out: a proxy or upgrade: the tool read no proxy and upgradeable no.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
-- 2026-12-18: Rechecked the payout against the amended EIP-8151.

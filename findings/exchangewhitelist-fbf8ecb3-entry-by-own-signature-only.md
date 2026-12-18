@@ -1,10 +1,11 @@
 ---
 id: exchangewhitelist-fbf8ecb3-entry-by-own-signature-only
 format: 2
-title: "This exchange ETH payments stay limited to 2,300 gas"
+title: ExchangeWhitelist makers lose order signing if their accounts take real code
 status: confirmed
 severity: INFORMATIONAL
-justification: "A vouch can authorize a signature, but it cannot raise the 2,300-gas limit on an ETH payment."
+justification: Only a maker that moves to real code loses order signing; its ETH then leaves only by a 2,300-gas
+  send.
 category: migration-notice
 pattern: PQ-21
 study: eip-8151-impact
@@ -24,8 +25,8 @@ value:
 activity:
   txs_90d: 0
 impact: funds-locked
-unfixed: no-signature
-action: "Withdraw ETH before the account takes code that needs more than 2,300 gas to receive it."
+action: Tell makers to withdraw before moving their accounts to real code; ETH leaves by a 2,300-gas send the new
+  code must accept.
 evidence_level: source
 checks:
 - id: ecdsa
@@ -160,11 +161,9 @@ checks:
   - 157
   has: if (!msg.sender.send(amount)) throw;
   says: withdraw pays ETH only by a 2,300-gas send to the caller
-  for: [justification, what, action, notes]
-- id: amended-recovery
-  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
-  says: A prior vouch covers one signature in the same transaction or frame. Recovery costs 3,000 gas warm or 5,900 cold.
-  for: [what, justification, action, notes]
+  for:
+  - justification
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -199,18 +198,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: trade (line 172) fills only when ecrecover equals the maker, no order() or ERC-1271 exists; withdraw (148-157) pays the caller by send; owner, fee and ETH balances read on the node"
   claims: "f2d7177646e6988afbbff4eb5798c035025e6f38d6e14a51be1fbe003f624951"
-- who: "vs77bb:bc-53198ddd-8cec-5ad0-bcf7-ec27416bd4bb, grok-4.7"
-  date: 2026-12-18
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: The published payout forwards 2,300 gas, and a vouch cannot increase it."
-  claims: "a080eb01110c8420357c178cc846a44f2b22ae998b46ecd5dcecba6f22868f60"
 related: []
 ---
 
 ## What happens
 
-A maker still has no on-chain order. A signature can be vouched for in the same transaction, but the ETH payment still forwards only 2,300 gas. A vouch cannot add gas to it.
+This idle exchange fills an order only if its maker signed it with ECDSA; no function posts one on chain, and its owner can still run it. A maker with real code can no longer offer trades; tokens leave by withdraw, but ETH only by a 2,300-gas send its new code must accept.
 
 ## Evidence
 
@@ -221,15 +214,18 @@ A maker still has no on-chain order. A signature can be vouched for in the same 
 
 ### Mechanism
 
-A maker still has no on-chain order. withdraw pays ETH only by a 2,300-gas send to the caller. Warm recovery costs 3,000 gas and cold recovery 5,900. Neither changes this payment.
+trade (lines 168-193) is open only to whitelisted callers (onlyWhitelisted, line 129). It hashes the order with the exchange's address and the maker named in the call, and requires ecrecover of the prefixed hash to equal that maker (line 172); then it moves balances between maker, taker and the fee account. There is no on-chain order book: no order() function, so a maker can only offer a trade by signing. cancelOrder (lines 210-215) also requires the caller's own signature, but an order of a maker with real code no longer passes trade either, so nothing is lost there. deposit credits the sender (line 139); withdraw (lines 148-157) pays the caller its own balance without a signature, ETH by send (2,300 gas). Whitelisters are set by the owner (setWhitelister, lines 112-114, onlyOwner); the owner at the block (storage slot 0) is an account without code that has sent 805 transactions. The fee account is the owner and holds 0.599 ETH of the 3.373 ETH the contract holds; the rest is credited to depositors.
 
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999.
-- A vouch must come from the signer’s own code before recovery in the same transaction or frame. Warming changes recovery from 5,900 to 3,000 gas; neither changes the ETH payment.
+- Ruled out: an ERC-1271 or code-size path for makers with code: trade checks only ecrecover (line 172) and the code has no isValidSignature(bytes32,bytes) selector.
+- Ruled out: a direct way to offer an order (as EtherDelta's order()): the selector of order(address,uint256,address,uint256,uint256,uint256) is absent, so the old root issue (a signed shortcut beside a direct call) does not fit; the maker's offer exists only as a signature.
+- Ruled out: a later re-check of a signature others relied on: the taker's trade checks the maker's signature in the same call that fills it.
+- Ruled out: a break with nobody migrating: the dossier lists no fixed gas amount for the recovery and no replays; Solidity 0.4 forwards all gas to the precompile.
+- Ruled out: no copies of this code are listed in the dossier.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
-- 2026-12-18: Rechecked the payout against the amended EIP-8151.
