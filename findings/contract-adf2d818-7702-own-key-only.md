@@ -2,7 +2,7 @@
 id: contract-adf2d818-7702-own-key-only
 format: 2
 title: Account's own-key-only execute logic stops working if it takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if this account takes this logic as real code; its holder can keep the EIP-7702 delegation instead.
 category: migration-notice
@@ -121,13 +121,19 @@ sources:
   date: 2026-12-18
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a268eb-b31c-7271-9eeb-465fa927f9f1, Claude (Anthropic)"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: own, own2 and msg show both execute entries revert 'invalid sig' unless the recovery equals ADDRESS, and own1271 shows the same for isValidSignature; bal reads 0 ETH"
+  claims: "2fbdb44ca3edd9563a00ab198974fee3a4a43d0e219220c92f98c9883e08e60d"
 related: []
 ---
 
 ## What happens
 
-This account delegates to execute logic whose two signed entries and ERC-1271 answer accept only a signature recovering the account itself. A delegation keeps working. As real code its key would recover nothing and it could not send transactions; it holds nothing.
+This account delegates to execute logic whose two signed entries and ERC-1271 answer accept only a signature recovering the account itself. A delegation keeps working. As real code its key would recover nothing and it could not send transactions; it holds no ETH.
 
 ## Evidence
 
@@ -139,7 +145,7 @@ This account delegates to execute logic whose two signed entries and ERC-1271 an
 
 ### Mechanism
 
-The address is an EOA whose code is the EIP-7702 indicator to 0x4ac40fa1 (unverified, 2,708 bytes) with four entries: onERC721Received, isValidSignature, execute(address,bytes,uint256,uint256,bytes) 0x7d1c2e78 and 0x80bb1d48. Both execute entries hash their arguments with CHAINID and CALLER (pc 0x022d, 0x039c) under the eth-signed prefix, recover the signer and require it to equal ADDRESS (EQ at pc 0x02a0, 0x040f), else 'invalid sig'. isValidSignature returns 0x1626ba7e only when the recovered signer equals ADDRESS (EQ at pc 0x01c8). The code has no SLOAD or SSTORE: no stored key, owner or module. As a delegation the account keeps recovering under EIP-8151; as real code ecrecover would return nothing for it and EIP-3607 would stop it sending. 5,119 accounts delegate to this logic; this card covers this account only.
+The address is an EOA whose code is the EIP-7702 indicator to 0x4ac40fa1 (unverified, 2,708 bytes) with four entries: onERC721Received, isValidSignature, execute(address,bytes,uint256,uint256,bytes) 0x7d1c2e78 and 0x80bb1d48. Neither execute entry signs its arguments: the signed message covers CALLER (pc 0x022d, 0x039c) and a deadline under the eth-signed prefix, not the target, value, data or any nonce, so one signature lets the caller it names run any call until the deadline, repeatedly. Each entry recovers the signer and requires it to equal ADDRESS (EQ at pc 0x02a0, 0x040f), else 'invalid sig', before its CALL (0x0303, 0x04de). isValidSignature returns 0x1626ba7e only when the recovered signer equals ADDRESS (EQ at pc 0x01c8). The code has no SLOAD or SSTORE: no stored key, owner or module. As a delegation the account keeps recovering under EIP-8151; as real code ecrecover would return nothing for it and EIP-3607 would stop it sending. 5,119 accounts delegate to this logic; this card covers this account only.
 
 ### Checks
 
@@ -148,7 +154,7 @@ The address is an EOA whose code is the EIP-7702 indicator to 0x4ac40fa1 (unveri
 - owner() and admin() at block 26,650,000: no answer
 - Sourcify/Blockscout/Routescan for 0xadf2d81801ee76ff729be77cb427e61cd2fa31b0: not verified
 - Sourcify/Blockscout/Routescan for 0x4ac40fa15ac358c31a9a8ed7a08e6794a9d80039: not verified
-- value at block 26,650,000: 0.00 ETH + 0 priced tokens = $0
+- value at block 26,650,000: 0.00 ETH; one multicall of balanceOf over the priced tokens returned 0 for each at the block
 - Read: the full disassembly and text constants of the delegate's runtime code at block 26,650,000.
 - Ruled out: another signer: the code keeps no storage, and each signature check compares with ADDRESS.
 - Copies: 5119 accounts delegate to 0x4ac40fa15ac358c31a9a8ed7a08e6794a9d80039 at block 26,650,000 (XATU code diffs); they share the code 0xef0100 + the delegate, and this card is the one that holds the most ETH.
@@ -157,7 +163,4 @@ The address is an EOA whose code is the EIP-7702 indicator to 0x4ac40fa1 (unveri
 
 - 2026-12-18: scaffolded by tools/new_finding.py at block 26650000.
 - 2026-12-18: drafted from the #3423 delegate scan.
-
-### Questions
-
-- No real transaction of this account has been replayed with the delegate's code placed at the account.
+- 2026-12-18: #3550: second reading from the delegate's bytecode: every value-moving path accepts only a recovery equal to the account or the account's own call, which settles the replay question as the confirmed PQ-20 cards settled it; corrections: the signed message covers the caller and a deadline, not the call; "holds nothing" now "holds no ETH"; `copies` (5119) is the finder's scan count and stays unconfirmed until its list is published.

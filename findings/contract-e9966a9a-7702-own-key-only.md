@@ -2,7 +2,7 @@
 id: contract-e9966a9a-7702-own-key-only
 format: 2
 title: PaySmartSwap account's funds lock if it moves to real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if this account takes this logic as real code; its holder can keep the EIP-7702 delegation instead.
 category: migration-notice
@@ -107,7 +107,13 @@ sources:
   date: 2026-12-18
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a268eb-b31c-7271-9eeb-465fa927f9f1, Claude (Anthropic)"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: PaySmartSwap.sol:150 requires signer == address(this) in execute, and :87 (onlySelf) gates smartSwap and transferWithFee; deleg, nonce and bal back the account facts"
+  claims: "d93c9ab6f7f1e0b38bc7273f02234a2df930bc2d6c6d2c1876b46a0b24e3fb71"
 related: []
 ---
 
@@ -125,7 +131,7 @@ This account runs PaySmartSwap through an EIP-7702 delegation, which keeps worki
 
 ### Mechanism
 
-The address is an EOA whose code is the EIP-7702 indicator to PaySmartSwap 0x04c875295ab02c078858be7012b027b8b8a3ee48 (verified). execute(data, signature, orderIndex, deadline) (lines 120-174) may be called only by a paymaster the registry authorises; it hashes the order with address(this) and chain id, recovers the EIP-191 signer and requires it to be address(this) (line 150), then self-calls data. smartSwap and transferWithFee are onlySelf (line 87), and transferWithFee also requires from == address(this) == msg.sender (lines 242-243). The registry only whitelists paymasters and routers; it adds no signer. As a delegation the account keeps recovering under EIP-8151; as real code ecrecover would return nothing for it and EIP-3607 would stop it sending, so what it holds locks. 1 account delegates to this logic; this card covers this account only.
+The address is an EOA whose code is the EIP-7702 indicator to PaySmartSwap 0x04c875295ab02c078858be7012b027b8b8a3ee48 (verified). execute(data, signature, orderIndex, deadline) (lines 120-174) may be called only by a paymaster the registry authorises; it hashes the order with address(this) and chain id, recovers the EIP-191 signer and requires it to be address(this) (line 150), then self-calls data. smartSwap and transferWithFee are onlySelf (line 87), and transferWithFee also requires from == address(this) == msg.sender (lines 242-243). The registry whitelists paymasters and routers and supplies the fee collector and the approve spender at run time; it adds no signer. As a delegation the account keeps recovering under EIP-8151; as real code ecrecover would return nothing for it and EIP-3607 would stop it sending, so what it holds locks. 1 account delegates to this logic; this card covers this account only.
 
 ### Checks
 
@@ -142,7 +148,4 @@ The address is an EOA whose code is the EIP-7702 indicator to PaySmartSwap 0x04c
 
 - 2026-12-18: scaffolded by tools/new_finding.py at block 26650000.
 - 2026-12-18: drafted from the #3423 delegate scan.
-
-### Questions
-
-- No real transaction of this account has been replayed with the delegate's code placed at the account.
+- 2026-12-18: #3550: second reading from the delegate's source: the delegate's every value-moving path accepts only a recovery equal to the account or the account's own call, which settles the replay question as the confirmed PQ-20 cards settled it.

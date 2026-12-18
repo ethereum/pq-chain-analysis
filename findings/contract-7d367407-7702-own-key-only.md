@@ -2,7 +2,7 @@
 id: contract-7d367407-7702-own-key-only
 format: 2
 title: Account's own-key-only logic locks its funds if it takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if this account takes this logic as real code; its holder can keep the EIP-7702 delegation instead.
 category: migration-notice
@@ -110,12 +110,48 @@ checks:
   says: an account with real code cannot send transactions
   for:
   - what
+- id: bal-usdt
+  call: '0xdac17f958d2ee523a2206206994597c13d831ec7'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0x7d367407348a3fd0a8b2b6f10ff116c70768efc5'
+  is: '588624'
+  says: the account holds USDT at the block
+  for:
+  - what
+  - whose
+- id: bal-usdc
+  call: '0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0x7d367407348a3fd0a8b2b6f10ff116c70768efc5'
+  is: '2082507'
+  says: the account holds USDC at the block
+  for:
+  - what
+  - whose
+- id: bal-weth
+  call: '0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0x7d367407348a3fd0a8b2b6f10ff116c70768efc5'
+  is: '599938280068616'
+  says: the account holds WETH at the block
+  for:
+  - what
+  - whose
 sources:
 - who: "parithosh:01a25a43-beea"
   date: 2026-12-18
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a268eb-b31c-7271-9eeb-465fa927f9f1, Claude (Anthropic)"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: own, self and unauth show the logic accepts only a recovery equal to ADDRESS or CALLER==ADDRESS; relayer shows the registry only gates who submits; bal-* back the holdings"
+  claims: "ba25dba48735de4b25ac24b7eaaa67b6c3dff7b1b6d213a02256888217b7970c"
 related: []
 ---
 
@@ -133,7 +169,7 @@ This account delegates to account logic that accepts only signatures recovering 
 
 ### Mechanism
 
-The address is an EOA whose code is the EIP-7702 indicator to 0x6321804f (unverified, 6,260 bytes), an ERC-7821-style account with an EIP-712 domain, nonces(uint256) and RELAYER_REGISTRY() (immutable 0xf138116b2e2028c9c6ee9bc49d13791b168f8c8f). The signature routine runs OpenZeppelin-style tryRecover (ecrecover at pc 0x154e) and, when it reports no error, returns recovered == ADDRESS (EQ at pc 0x092a); isValidSignature uses it. Direct execute requires CALLER == ADDRESS (pc 0x05c7, 0x08af), else Unauthorized (0x82b42900). The relayed entries 0x4ab13716 and 0x1e6a0c1d first call isAllowed(msg.sender) on the registry (pc 0x0a3c-0x0a81). No stored key, owner or module. As a delegation the account keeps recovering under EIP-8151; as real code ecrecover would return nothing for it and EIP-3607 would stop it sending. 1 account delegates to this logic; this card covers this account only.
+The address delegates by EIP-7702 to 0x6321804f (unverified, 6,260 bytes), an ERC-7821-style account with an EIP-712 domain, nonces(uint256) and RELAYER_REGISTRY() (immutable 0xf138116b2e2028c9c6ee9bc49d13791b168f8c8f). The signature routine runs OpenZeppelin-style tryRecover (ecrecover at pc 0x154e) and returns recovered == ADDRESS (EQ at pc 0x092a); isValidSignature uses it. execute(bytes32,bytes) (0xe9ae5c53) in its plain batch mode (pc 0x08af) and 0x4ab13716 (pc 0x05c7) require CALLER == ADDRESS, else Unauthorized (0x82b42900). The relayed paths are execute's modes 0x01000000000078210001 with byte 1 (pc 0x0a38) and byte 2 (pc 0x0ee2): each first calls isAllowed(CALLER) on the registry (pc 0x0a3c-0x0a81, 0x0ee6-0x0f2a), checks deadline and nonce, reverts 0x8baa579f (pc 0x0cf9) unless the signature recovers ADDRESS, then calls through the self-call 0x4ab13716 (pc 0x0c2f, 0x101f); the relayer's refund (pc 0x0bae) comes after that check. 0x1e6a0c1d only returns the immutable 0xc9a3e962ca42544ef18742182317c1ac1fdbd640, the required target of mode 2's first call (0x766c4f37(ADDRESS), pc 0x1482-0x14ed). Storage holds only a reentrancy slot and the nonces; no stored key, owner or module. As a delegation the account keeps recovering under EIP-8151; as real code ecrecover would return nothing for it and EIP-3607 would stop it sending. 1 account delegates to this logic; this card covers this account only.
 
 ### Checks
 
@@ -143,16 +179,12 @@ The address is an EOA whose code is the EIP-7702 indicator to 0x6321804f (unveri
 - Sourcify/Blockscout/Routescan for 0x7d367407348a3fd0a8b2b6f10ff116c70768efc5: not verified
 - Sourcify/Blockscout/Routescan for 0x6321804fdada4b6bd0f6413b1d3ea43d979e532e: not verified
 - value at block 26,650,000: 0.00 ETH + 3 priced tokens = $4
-- Read: the disassembly of the delegate's runtime code at block 26,650,000; selectors: nonces(uint256), isValidSignature, 0x1e6a0c1d, 0x4ab13716, eip712Domain(), RELAYER_REGISTRY(), supportsExecutionMode(bytes32).
+- Read: the delegate's disassembly; selectors: nonces(uint256), isValidSignature, execute(bytes32,bytes), 0x1e6a0c1d, 0x4ab13716, eip712Domain(), RELAYER_REGISTRY(), supportsExecutionMode(bytes32).
 - Ruled out: the relayer registry as a signer: it is asked only whether CALLER may relay (isAllowed(address)).
 
 ### History
 
 - 2026-12-18: scaffolded by tools/new_finding.py at block 26650000.
 - 2026-12-18: drafted from the #3423 delegate scan.
+- 2026-12-18: #3550: second reading from the delegate's bytecode: every value-moving path accepts only a recovery equal to the account or the account's own call, which settles the replay question as the confirmed PQ-20 cards settled it; corrections: the relayed entries are execute(bytes32,bytes) modes, not 0x4ab13716 and 0x1e6a0c1d; balance checks now name its three priced tokens.
 
-### Questions
-
-- No real transaction of this account has been replayed with the delegate's code placed at the account.
-- The relayed entries 0x4ab13716 and 0x1e6a0c1d were not traced end to end: that they reach the own-key comparison is the scan record's reading, not a check.
-- The three priced tokens behind the value were read by the scaffold; no check here names them or their amounts.

@@ -2,7 +2,7 @@
 id: contract-7b52f88d-7702-own-key-only
 format: 2
 title: Relayed-batch account's funds lock if it moves to real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if this account takes this logic as real code; its holder can keep the EIP-7702 delegation
   instead.
@@ -107,7 +107,13 @@ sources:
   date: 2026-12-18
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a268eb-b31c-7271-9eeb-465fa927f9f1, Claude (Anthropic)"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: relayer, recover and own show execute (0x74b506ec) runs only for the fixed relayer and a recovery equal to ADDRESS; deleg, nonce and bal back the account facts"
+  claims: "915e33441fa448499cae512c64f13ea77bbc3d2538ce34933b2b0490a377394f"
 related: []
 ---
 
@@ -143,7 +149,4 @@ The address is an EOA whose code is the EIP-7702 indicator to unverified logic 0
 
 - 2026-12-18: scaffolded by tools/new_finding.py at block 26650000.
 - 2026-12-18: drafted from the #3423 delegate scan.
-
-### Questions
-
-- No real transaction of this account has been replayed with the delegate's code placed at the account.
+- 2026-12-18: #3550: second reading from the delegate's bytecode: every value-moving path accepts only a recovery equal to the account or the account's own call, which settles the replay question as the confirmed PQ-20 cards settled it.

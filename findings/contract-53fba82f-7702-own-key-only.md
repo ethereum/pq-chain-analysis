@@ -2,7 +2,7 @@
 id: contract-53fba82f-7702-own-key-only
 format: 2
 title: Mobius69sol account's own-key logic stops working if it takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if this account takes this logic as real code; its holder can keep the EIP-7702 delegation instead.
 category: migration-notice
@@ -122,13 +122,19 @@ sources:
   date: 2026-12-18
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a268eb-b31c-7271-9eeb-465fa927f9f1, Claude (Anthropic)"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: MOBIUS69.sol:66 requires the recovered signer to equal the account, :115-129 require its code to be the delegation, and :40 limits M69 to the router; bal reads 0 ETH"
+  claims: "0204835ac7a128ccbcb04a8c0a6f0c1b562f4e240958ad2d43c3584ae83b654e"
 related: []
 ---
 
 ## What happens
 
-This account delegates to Mobius69sol. Its router runs a sponsored call on the account only with a signature recovering the account itself, and only while the account delegates to this logic. As real code nothing could run it and the account could not send transactions; it holds nothing.
+This account delegates to Mobius69sol. Its router runs a sponsored call on the account only with a signature recovering the account itself, and only while the account delegates to this logic. As real code nothing could run it and the account could not send transactions; it holds no ETH.
 
 ## Evidence
 
@@ -149,7 +155,7 @@ The address is an EOA whose code is the EIP-7702 indicator to Mobius69sol 0x8a67
 - owner() and admin() at block 26,650,000: no answer
 - Sourcify/Blockscout/Routescan for 0x53fba82fa313a1b95b1de015ae0b42600e104b5d: not verified
 - Sourcify/Blockscout/Routescan for 0x8a678dc077d7aa7b9fae76c4ecb712e3ef8d9821: verified, name Mobius69sol
-- value at block 26,650,000: 0.00 ETH + 0 priced tokens = $0
+- value at block 26,650,000: 0.00 ETH; one multicall of balanceOf over the priced tokens returned 0 for each at the block
 - Read: the verified source of the delegate (one file, 277 lines).
 - Ruled out: a signer other than the account: line 66 compares with the account argument, and lines 115-129 require that account to delegate to this logic, so the recovered key is the account's own.
 - Copies: 5 accounts delegate to 0x8a678dc077d7aa7b9fae76c4ecb712e3ef8d9821 at block 26,650,000 (XATU code diffs); they share the code 0xef0100 + the delegate, and this card is the one that holds the most ETH.
@@ -158,7 +164,4 @@ The address is an EOA whose code is the EIP-7702 indicator to Mobius69sol 0x8a67
 
 - 2026-12-18: scaffolded by tools/new_finding.py at block 26650000.
 - 2026-12-18: drafted from the #3423 delegate scan.
-
-### Questions
-
-- No real transaction of this account has been replayed with the delegate's code placed at the account.
+- 2026-12-18: #3550: second reading from the delegate's source: the delegate's every value-moving path accepts only a recovery equal to the account or the account's own call, which settles the replay question as the confirmed PQ-20 cards settled it; corrections: "holds nothing" now "holds no ETH"; `copies` (5) is the finder's scan count and stays unconfirmed until its list is published.

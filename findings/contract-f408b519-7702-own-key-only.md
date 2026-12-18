@@ -2,7 +2,7 @@
 id: contract-f408b519-7702-own-key-only
 format: 2
 title: Account's funds lock if it takes its paymaster logic as real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if this account takes this logic as real code; its holder can keep the EIP-7702 delegation instead.
 category: migration-notice
@@ -110,13 +110,19 @@ sources:
   date: 2026-12-18
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a268eb-b31c-7271-9eeb-465fa927f9f1, Claude (Anthropic)"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks own and rec show validatePaymasterUserOp approves only a recovery equal to ADDRESS; self and withdraw show withdrawal needs CALLER == ADDRESS; deleg, nonce and bal back the 0.0171 ETH."
+  claims: "c7793e23625563b11d9352b8eaa831742414eaa4e9d38e691d53d5221813ed05"
 related: []
 ---
 
 ## What happens
 
-This account runs unverified paymaster logic through an EIP-7702 delegation, which keeps working. It sponsors gas only for a signature recovering the account itself; only the account withdraws its deposit. As real code its key would recover nothing and it could not send transactions: its funds lock.
+This account runs unverified paymaster logic through an EIP-7702 delegation, which keeps working. It sponsors gas only for a signature recovering the account itself; only the account withdraws its deposit. As real code its key would recover nothing and it could not send: its funds lock.
 
 ## Evidence
 
@@ -145,7 +151,4 @@ The address is an EOA whose code is the EIP-7702 indicator to logic 0x76a47e7460
 
 - 2026-12-18: scaffolded by tools/new_finding.py at block 26650000.
 - 2026-12-18: drafted from the #3423 delegate scan.
-
-### Questions
-
-- No real transaction of this account has been replayed with the delegate's code placed at the account.
+- 2026-12-18: #3550: second reading from the delegate's bytecode: every value-moving path accepts only a recovery equal to the account or the account's own call, which settles the replay question as the confirmed PQ-20 cards settled it.

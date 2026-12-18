@@ -2,7 +2,7 @@
 id: contract-ab344b99-7702-own-key-only
 format: 2
 title: EIP7702Wallet account's funds lock if it moves to real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if this account takes this logic as real code; its holder can keep the EIP-7702 delegation instead.
 category: migration-notice
@@ -118,7 +118,13 @@ sources:
   date: 2026-12-18
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a268eb-b31c-7271-9eeb-465fa927f9f1, Claude (Anthropic)"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: sponsoredTransfer requires signer == address(this) (contracts/EIP7702Wallet.sol:85) and is the only writing function (lines 10-97); deleg, nonce 12, balance ok"
+  claims: "63674716a25f237c6a6e8cbf07bbfdedf56ed442d384fde98f1602606a5597a6"
 related: []
 ---
 
@@ -128,15 +134,15 @@ This account runs EIP7702Wallet through an EIP-7702 delegation, which keeps work
 
 ## Evidence
 
-- The [verified logic](https://etherscan.io/address/0x2d43ef8907bbe0009e85c5661d7c48b10f83799d#code) runs a sponsored transfer only when the signature recovers the account itself.
-- The [logic](https://etherscan.io/address/0x2d43ef8907bbe0009e85c5661d7c48b10f83799d#code) has no other function that writes, and no owner or stored key.
+- The [verified logic](https://sourcify.dev/#/lookup/0x2d43ef8907bbe0009e85c5661d7c48b10f83799d) runs a sponsored transfer only when the signature recovers the account itself.
+- The [logic](https://sourcify.dev/#/lookup/0x2d43ef8907bbe0009e85c5661d7c48b10f83799d) has no other function that writes, and no owner or stored key.
 - The [account](https://etherscan.io/address/0xab344b991c718e0faf4cb6e0d8dadf76fe203501) delegates to this logic, has nonce 12 and holds 0.0000009 ETH.
 
 ## Reviewer notes
 
 ### Mechanism
 
-The address is an EOA whose code is the EIP-7702 indicator to EIP7702Wallet 0x2d43ef8907bbe0009e85c5661d7c48b10f83799d (verified on Sourcify/Blockscout/Routescan, not on Etherscan). sponsoredTransfer(token, to, amount, feeToken, feeAmount, nonce, signature) (line 48) marks the nonce used, recovers the EIP-712 digest with ECDSA and requires the signer to be address(this) (lines 82-85), then moves the token and pays the fee to a fixed gas station. It is the only external function. As a delegation the account keeps recovering under EIP-8151. If it took this logic as real code, ecrecover would return nothing for it, and EIP-3607 would stop it sending: what it holds locks. 1 account delegates to this logic; this card covers this account only.
+The address is an EOA whose code is the EIP-7702 indicator to EIP7702Wallet 0x2d43ef8907bbe0009e85c5661d7c48b10f83799d (verified on Sourcify/Blockscout/Routescan, not on Etherscan). sponsoredTransfer(token, to, amount, feeToken, feeAmount, nonce, signature) (line 48) marks the nonce used, recovers the EIP-712 digest with ECDSA and requires the signer to be address(this) (lines 82-85), then moves the token and pays the fee to a fixed gas station. It is the only function that changes state; the others are views (eip712Domain, gasStationAddress). As a delegation the account keeps recovering under EIP-8151. If it took this logic as real code, ecrecover would return nothing for it, and EIP-3607 would stop it sending: what it holds locks. 1 account delegates to this logic; this card covers this account only.
 
 ### Checks
 
@@ -154,8 +160,4 @@ The address is an EOA whose code is the EIP-7702 indicator to EIP7702Wallet 0x2d
 
 - 2026-12-18: scaffolded by tools/new_finding.py at block 26650000.
 - 2026-12-18: drafted from the #3423 delegate scan.
-
-### Questions
-
-- No real transaction of this account has been replayed with the delegate's code placed at the account.
-- The delegate's source is verified on Sourcify/Blockscout/Routescan but not on Etherscan, which the Evidence links; is the Etherscan link the right one for readers?
+- 2026-12-18: #3550: second reading from the delegate's source: the delegate's every value-moving path accepts only a recovery equal to the account or the account's own call, which settles the replay question as the confirmed PQ-20 cards settled it; the Evidence now links the delegate's verified source on Sourcify.

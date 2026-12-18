@@ -2,7 +2,7 @@
 id: contract-caceafff-7702-own-key-only
 format: 2
 title: PayMaster account's funds lock if it moves to real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if this account takes this logic as real code; its holder can keep the EIP-7702 delegation instead.
 category: migration-notice
@@ -109,7 +109,13 @@ sources:
   date: 2026-12-18
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a268eb-b31c-7271-9eeb-465fa927f9f1, Claude (Anthropic)"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: own and self checks hold: paymaster.sol 2807-2823 runs batches only for msg.sender == address(this) or ECDSA.recover == address(this); no other function, owner or ERC-1271"
+  claims: "f884fd04601fb01cfd665e7d2ae7c514b95a4fc3e47a1a41b560c3f9c2107eb1"
 related: []
 ---
 
@@ -127,7 +133,7 @@ This account runs PayMaster through an EIP-7702 delegation, which keeps working.
 
 ### Mechanism
 
-The address is an EOA whose code is the EIP-7702 indicator to PayMaster 0x78f5eacad9bbece1d479d406720be97b9916915e (verified). executeWithSignature(calls, signature) (lines 2813-2824) hashes the batch with the stored nonce, recovers the signer with ECDSA over the EIP-191 message and requires it to equal address(this) (lines 2820-2821). execute(calls) (lines 2807-2810) runs only when msg.sender is the account itself. The only state is the nonce slot; there is no owner, stored key or ERC-1271 path. As a delegation the account keeps recovering under EIP-8151; as real code ecrecover would return nothing for it and EIP-3607 would stop it sending, so what it holds locks. 1 account delegates to this logic; this card covers this account only.
+The address is an EOA whose code is the EIP-7702 indicator to PayMaster 0x78f5eacad9bbece1d479d406720be97b9916915e (verified). executeWithSignature(calls, signature) (lines 2813-2823) hashes the batch with the stored nonce, recovers the signer with ECDSA over the EIP-191 message and requires it to equal address(this) (lines 2820-2821). execute(calls) (lines 2807-2810) runs only when msg.sender is the account itself. The only state is the nonce slot; there is no owner, stored key or ERC-1271 path. As a delegation the account keeps recovering under EIP-8151; as real code ecrecover would return nothing for it and EIP-3607 would stop it sending, so what it holds locks. 1 account delegates to this logic; this card covers this account only.
 
 ### Checks
 
@@ -144,7 +150,4 @@ The address is an EOA whose code is the EIP-7702 indicator to PayMaster 0x78f5ea
 
 - 2026-12-18: scaffolded by tools/new_finding.py at block 26650000.
 - 2026-12-18: drafted from the #3423 delegate scan.
-
-### Questions
-
-- No real transaction of this account has been replayed with the delegate's code placed at the account.
+- 2026-12-18: #3550: second reading from the delegate's source: the delegate's every value-moving path accepts only a recovery equal to the account or the account's own call, which settles the replay question as the confirmed PQ-20 cards settled it.

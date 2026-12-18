@@ -2,7 +2,7 @@
 id: contract-4885631c-7702-own-key-only
 format: 2
 title: 'Order-signing account''s funds lock if it takes its logic as real code'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if this account takes this logic as real code; as an EIP-7702 delegation it keeps working.
 category: migration-notice
@@ -42,12 +42,14 @@ checks:
   - what
   - evidence-3
   - justification
+  - whose
 - id: nonce
   nonce: '0x4885631c7335290adcdc4b6b95f97549f5a40edd'
   is: 507
   says: 'the account''s transaction nonce is 507: an EOA key holder has signed for it'
   for:
   - evidence-3
+  - whose
 - id: bal
   call: '0xca11bde05977b3631167028862be2a173976ca11'
   fn: getEthBalance(address)(uint256)
@@ -76,7 +78,7 @@ checks:
 - id: rec-cmp
   bytecode: '0xd04cace129fdedf9b81f1395fc1789c62f0e93ca'
   has: 5b6024356001600160a01b038116925082810361085057
-  says: after the recovery the address at calldata offset 0x24 is masked and compared with a stack value; a difference jumps to a bare revert
+  says: the address at calldata offset 0x24 must have clean upper bits, else a bare revert
   for:
   - evidence-1
   - what
@@ -115,7 +117,13 @@ sources:
   date: 2026-12-18
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a268eb-b31c-7271-9eeb-465fa927f9f1, Claude (Anthropic)"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: acct, rec and ep checks hold: orders must name ADDRESS and recover that account; cancel (0x23bf-0x23e2) takes a self call or the signature, then requires account == ADDRESS"
+  claims: "975305f272d70a15f1afd59a1e18396458ea56b78c85c2634cdb04ed465c33ab"
 related: []
 ---
 
@@ -133,7 +141,7 @@ This account runs unverified order and ERC-4337 logic through an EIP-7702 delega
 
 ### Mechanism
 
-The address is an EOA whose code is the EIP-7702 indicator to unverified logic at 0xd04cace129fdedf9b81f1395fc1789c62f0e93ca (17,723 bytes): an order and intent account with ERC-4337 validateUserOp and a relayer address held as an immutable (0x2c90211a...). Each signed entry first requires the order's account field to equal ADDRESS (offsets 0x2c8, 0x2065, 0x23ce, 0x2e4f, 0x34a9), then recovers the signature with precompile 1 (offsets 0x3d42, 0x3dd5, all gas), reverts with InvalidSignature (0x8baa579f) on a zero result, and requires the recovered key to equal that field (offsets 0x3d82, 0x3e11). validateUserOp requires CALLER to be the v0.7 EntryPoint (offset 0x2e40) and the operation's sender to be ADDRESS (offset 0x2e4f). A call from the account itself skips the signature (offset 0x23be). Storage holds per-order state, not signers. As a delegation the account keeps recovering under EIP-8151. If it took this logic as real code, ecrecover would return nothing for it and EIP-3607 would stop it sending, so what it holds would lock. 1 account delegates to this logic; this card covers this account only.
+The address is an EOA whose code is the EIP-7702 indicator to unverified logic at 0xd04cace129fdedf9b81f1395fc1789c62f0e93ca (17,723 bytes): an order and intent account with ERC-4337 validateUserOp and an immutable address 0x2c90211a... that is not a signer: an order field must equal it (offsets 0x20ae, 0x3023) and an address in a calldata blob must equal it (offset 0x3e2b); it is never compared with CALLER or a recovery. Each of the 12 state-changing entries requires the order's account field to equal ADDRESS (offsets 0x2c8, 0x2065, 0x23ce, 0x34a9), recovers the signature with precompile 1 (offsets 0x3d42, 0x3dd5, all gas), reverts with InvalidSignature (0x8baa579f) on a zero result, and requires the recovered key to equal that field (EQ at offsets 0x3d8a, 0x3e11). validateUserOp requires CALLER to be the v0.7 EntryPoint (offset 0x2e40), the operation's sender to be ADDRESS (offset 0x2e4f), the inner order's account to be ADDRESS (offsets 0x2fc9-0x2fe3) and an own-key order signature (offset 0x3065). cancel (0x0e791fae) accepts a call from the account itself instead of the signature (offset 0x23bf), and checks account == ADDRESS (offset 0x23ce) after that. The other 13 selectors are views or constants. Storage holds per-order state, not signers. As a delegation the account keeps recovering under EIP-8151. If it took this logic as real code, ecrecover would return nothing for it and EIP-3607 would stop it sending, so what it holds would lock. 1 account delegates to this logic; this card covers this account only.
 
 ### Checks
 
@@ -143,16 +151,11 @@ The address is an EOA whose code is the EIP-7702 indicator to unverified logic a
 - Sourcify/Blockscout/Routescan for 0x4885631c7335290adcdc4b6b95f97549f5a40edd: not verified
 - Sourcify/Blockscout/Routescan for 0xd04cace129fdedf9b81f1395fc1789c62f0e93ca: not verified
 - value at block 26,650,000: 0.00 ETH + 3 priced tokens = $7
-- Ruled out: another key or owner: every recovery site found compares with the order's account field, which each entry first requires to be ADDRESS; no stored signer was found.
+- Ruled out: another key or owner: every recovery site found compares with the order's account field, which each entry requires to be ADDRESS; no stored signer was found.
 - Ruled out: a fixed gas amount for the recovery: both STATICCALLs to precompile 1 forward GAS (offsets 0x3d41, 0x3dd4).
 
 ### History
 
 - 2026-12-18: scaffolded by tools/new_finding.py at block 26650000.
 - 2026-12-18: drafted from the #3423 delegate scan.
-
-### Questions
-
-- No real transaction of this account has been replayed with the delegate's code placed at the account.
-- The logic is 17,723 bytes and was not fully traced; the classification is of medium confidence, and a path that accepts another signer or the relayer alone may have been missed.
-- What the immutable relayer 0x2c90211a... may do was not traced.
+- 2026-12-18: #3550: second reading from the delegate's bytecode: every value-moving path accepts only a recovery equal to the account or the account's own call, which settles the replay question as the confirmed PQ-20 cards settled it; corrections: the `rec-cmp` check describes the upper-bits check; recovery offsets; the relayer is not a signer; `whose` added to the `deleg` and `nonce` checks.

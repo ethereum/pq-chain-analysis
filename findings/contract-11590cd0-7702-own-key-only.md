@@ -2,7 +2,7 @@
 id: contract-11590cd0-7702-own-key-only
 format: 2
 title: Executor account stops working if it takes its logic as real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if this account takes this logic as real code; as an EIP-7702 delegation it keeps working.
 category: migration-notice
@@ -42,12 +42,14 @@ checks:
   - what
   - evidence-3
   - justification
+  - whose
 - id: nonce
   nonce: '0x11590cd098a0a7868eacb75bb885d2493a3ed7de'
   is: 1
   says: 'the account''s transaction nonce is 1: an EOA key holder has signed for it'
   for:
   - evidence-3
+  - whose
 - id: bal
   call: '0xca11bde05977b3631167028862be2a173976ca11'
   fn: getEthBalance(address)(uint256)
@@ -115,7 +117,13 @@ sources:
   date: 2026-12-18
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a268eb-b31c-7271-9eeb-465fa927f9f1, Claude (Anthropic)"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: own and self1/self2 show the signed batch needs a recovery equal to ADDRESS and execute/executeBatch need CALLER==ADDRESS; deleg, nonce and bal back the account facts"
+  claims: "70948bb3efdf7428b86b52dd9532b932fbfedb61c4894527a282658d956f35b2"
 related: []
 ---
 
@@ -133,7 +141,7 @@ This account runs unverified executor logic through an EIP-7702 delegation, whic
 
 ### Mechanism
 
-The address is an EOA whose code is the EIP-7702 indicator to unverified logic at 0x2cc7ffa34948c1e021d393faec60524f174ba09e (3,456 bytes). execute (0xb61d27f6) and executeBatch (0x34fcd5be) require CALLER == ADDRESS (offsets 0x10c, 0x169, else Unauthorized()). The signed batch 0xd570ea2f hashes the calls with a nonce, recovers the signature with precompile 1 (offset 0x664, all gas) and requires the result to equal ADDRESS (offsets 0x22a-0x246, else InvalidSignature()), then stores the next nonce (offset 0x292). nonces (0x7ecebe00) and 0x9943fb6d are views. No stored key, owner or module exists. As a delegation the account keeps recovering under EIP-8151. If it took this logic as real code, ecrecover would return nothing for it and EIP-3607 would stop it sending, so what it holds would lock. 1 account delegates to this logic; this card covers this account only.
+The address is an EOA whose code is the EIP-7702 indicator to unverified logic at 0x2cc7ffa34948c1e021d393faec60524f174ba09e (3,456 bytes). execute (0xb61d27f6) and executeBatch (0x34fcd5be) require CALLER == ADDRESS (offsets 0x169 and 0x10c respectively, else Unauthorized()). The signed batch 0xd570ea2f hashes the calls with a nonce, recovers the signature with precompile 1 (offset 0x664, all gas) and requires the result to equal ADDRESS (offsets 0x22a-0x246, else InvalidSignature()), then stores the next nonce (offset 0x292). nonces (0x7ecebe00) and 0x9943fb6d are views. No stored key, owner or module exists. As a delegation the account keeps recovering under EIP-8151. If it took this logic as real code, ecrecover would return nothing for it and EIP-3607 would stop it sending, so what it holds would lock. 1 account delegates to this logic; this card covers this account only.
 
 ### Checks
 
@@ -150,7 +158,4 @@ The address is an EOA whose code is the EIP-7702 indicator to unverified logic a
 
 - 2026-12-18: scaffolded by tools/new_finding.py at block 26650000.
 - 2026-12-18: drafted from the #3423 delegate scan.
-
-### Questions
-
-- No real transaction of this account has been replayed with the delegate's code placed at the account.
+- 2026-12-18: #3550: second reading from the delegate's bytecode: every value-moving path accepts only a recovery equal to the account or the account's own call, which settles the replay question as the confirmed PQ-20 cards settled it; corrections: the caller-check offsets of execute and executeBatch; `whose` added to the `deleg` and `nonce` checks.
