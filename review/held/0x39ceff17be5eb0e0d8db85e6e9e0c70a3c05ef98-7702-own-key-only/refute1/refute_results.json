@@ -1,0 +1,26 @@
+[
+ {
+  "id": "runtime",
+  "says": "This address already has ordinary runtime code at the pinned block.",
+  "status": "ok",
+  "found": "contract, 4,502 bytes"
+ },
+ {
+  "id": "batch",
+  "says": "Signed execution compares the recovery result with the executing address and branches on mismatch.",
+  "status": "ok",
+  "found": "present in 4,502 bytes"
+ },
+ {
+  "id": "validate",
+  "says": "Validation compares the masked signer to ADDRESS.",
+  "status": "ok",
+  "found": "present in 4,502 bytes"
+ },
+ {
+  "id": "local",
+  "says": "Recovery uses the local call to precompile 1 and loads its result.",
+  "status": "ok",
+  "found": "present in 4,502 bytes"
+ }
+]

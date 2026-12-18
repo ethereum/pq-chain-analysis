@@ -1,0 +1,97 @@
+{
+ "verdict": "not-affected",
+ "disproof": {
+  "text": "This address is EIP-7702 account logic deployed as a contract, not an account that runs it. Its only signature check, isValidSignature, approves a signature only when ECDSA recovers the address the code runs at. Here that is this contract's own address, whose real code comes from a contract creation, so no key signs for it: the check refuses every signature today, as it would under EIP-8151. Its four action functions run only when the caller is this address itself, so nobody can reach them here, and it holds no ETH. Accounts that delegate to this logic by EIP-7702 run it at their own addresses, where EIP-8151 still recovers their key; each is its own row.",
+  "checks": [
+   "realcode",
+   "own",
+   "magic",
+   "sel1271",
+   "foreign",
+   "athome",
+   "gate1",
+   "gate2",
+   "gate3",
+   "gate4",
+   "gatecode",
+   "eth"
+  ]
+ },
+ "questions": [
+  "Which EIP-7702 accounts delegate to 0x0c879aac4fbcab7413074ec89e9e55de69717ce9? Listing them needs a log or index search the author cannot run; each account found is its own row under this issue."
+ ],
+ "results": [
+  {
+   "id": "realcode",
+   "says": "the address holds 6,502 bytes of real contract code, not an EIP-7702 delegation",
+   "status": "ok",
+   "found": "contract, 6,502 bytes"
+  },
+  {
+   "id": "own",
+   "says": "isValidSignature calls the ecrecover precompile and compares the recovered address, if not zero, with the address the code runs at",
+   "status": "ok",
+   "found": "present in 6,502 bytes"
+  },
+  {
+   "id": "magic",
+   "says": "only on that match does it return the ERC-1271 magic value 0x1626ba7e; otherwise 0xffffffff",
+   "status": "ok",
+   "found": "present in 6,502 bytes"
+  },
+  {
+   "id": "sel1271",
+   "says": "the code answers ERC-1271 isValidSignature",
+   "status": "ok",
+   "found": "0x1626ba7e present"
+  },
+  {
+   "id": "foreign",
+   "says": "at this address a valid signature by key 0x7e5f4552 is refused",
+   "status": "ok",
+   "found": "0xffffffff00000000000000000000000000000000000000000000000000000000"
+  },
+  {
+   "id": "athome",
+   "says": "the same signature is accepted when this code runs at the signer's own address, as an EIP-7702 delegation would run it",
+   "status": "ok",
+   "found": "0x1626ba7e00000000000000000000000000000000000000000000000000000000"
+  },
+  {
+   "id": "gate1",
+   "says": "function 0x844ef3c4 refuses any caller other than the address itself",
+   "status": "ok",
+   "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted', 'data': '0x29c3b7ee'})"
+  },
+  {
+   "id": "gate2",
+   "says": "function 0xaf388cdf refuses any caller other than the address itself",
+   "status": "ok",
+   "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted', 'data': '0x29c3b7ee'})"
+  },
+  {
+   "id": "gate3",
+   "says": "function 0xc526dd43 refuses any caller other than the address itself",
+   "status": "ok",
+   "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted', 'data': '0x29c3b7ee'})"
+  },
+  {
+   "id": "gate4",
+   "says": "function 0xf8f882c9 refuses any caller other than the address itself",
+   "status": "ok",
+   "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted', 'data': '0x29c3b7ee'})"
+  },
+  {
+   "id": "gatecode",
+   "says": "the first action function starts with a check that the caller is the address the code runs at",
+   "status": "ok",
+   "found": "present in 6,502 bytes"
+  },
+  {
+   "id": "eth",
+   "says": "the address holds no ETH",
+   "status": "ok",
+   "found": "0"
+  }
+ ]
+}

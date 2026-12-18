@@ -1,0 +1,38 @@
+[
+ {
+  "id": "runtime",
+  "says": "This address has full runtime code rather than a delegation indicator.",
+  "status": "ok",
+  "found": "contract, 1,836 bytes"
+ },
+ {
+  "id": "entry",
+  "says": "The batch starts at 0xbe with ADDRESS and reads slot zero after encoding the calls.",
+  "status": "ok",
+  "found": "present in 1,836 bytes"
+ },
+ {
+  "id": "recover",
+  "says": "The recovery routine calls precompile one.",
+  "status": "ok",
+  "found": "present in 1,836 bytes"
+ },
+ {
+  "id": "match",
+  "says": "The recovered address must equal the executing address to reach 0x1a1.",
+  "status": "ok",
+  "found": "present in 1,836 bytes"
+ },
+ {
+  "id": "increment",
+  "says": "The success branch increments slot zero before the call loop. The runtime has no counter reset.",
+  "status": "ok",
+  "found": "present in 1,836 bytes"
+ },
+ {
+  "id": "counter",
+  "says": "The implementation's own batch counter remains zero.",
+  "status": "ok",
+  "found": "0"
+ }
+]

@@ -1,0 +1,121 @@
+{
+  "parts": [
+    {
+      "part": "disproof",
+      "holds": true,
+      "why": "Each of the four entry guards skips further conditions on equality and reverts at 0x61e before the own-key check. Delegation would change the execution address.",
+      "checks": [
+        "entry0",
+        "entry1",
+        "entry2",
+        "entry3",
+        "halt"
+      ]
+    }
+  ],
+  "attempts": {
+    "recoveries-seen": {
+      "result": "does-not-apply",
+      "note": "The dossier scan is empty. No trace or replay is listed to contradict the runtime guards."
+    },
+    "unnamed-call": {
+      "result": "tried-holds",
+      "note": "Disassembly places all four recoveries at 0x66d, 0xcca, 0x131b and 0x18e7 after the guards. The delegatecall byte at 0x1ca4 is in trailing data.",
+      "checks": [
+        "entry0",
+        "entry1",
+        "entry2",
+        "entry3",
+        "halt",
+        "self"
+      ]
+    },
+    "other-contract": {
+      "result": "tried-holds",
+      "note": "The guarded routes revert before external calls. Empty calldata enters 0x1ac5 for balance forwarding without signature data.",
+      "checks": [
+        "entry0",
+        "entry1",
+        "entry2",
+        "entry3",
+        "halt",
+        "receive"
+      ]
+    },
+    "proxies": {
+      "result": "tried-holds",
+      "note": "No implementation_of entries or dependents in the dossier. Even delegated execution compares recovery with the calling account address.",
+      "checks": [
+        "self"
+      ]
+    },
+    "disproof-read": {
+      "result": "tried-holds",
+      "note": "Read the block 26438999 runtime and traced the true equality branches to the same four-byte revert.",
+      "checks": [
+        "entry0",
+        "entry1",
+        "entry2",
+        "entry3",
+        "halt"
+      ]
+    },
+    "reopened": {
+      "result": "tried-holds",
+      "note": "Storage changes cannot replace the embedded literal or alter ADDRESS in direct calls.",
+      "checks": [
+        "entry0",
+        "entry1",
+        "entry2",
+        "entry3",
+        "halt"
+      ]
+    }
+  },
+  "checks": [
+    {
+      "id": "entry0",
+      "bytecode": "0x149af9731a7e84708dc6707c9e5bcca1b7428bb0",
+      "has": "0x5b346100b9576100cb366119f1565b97959490916001600160a01b037f000000000000000000000000149af9731a7e84708dc6707c9e5bcca1b7428bb016803014801561077f575b801561076e575b61061e57",
+      "says": "The embedded address equals ADDRESS on direct execution, branching to 0x61e."
+    },
+    {
+      "id": "entry1",
+      "bytecode": "0x149af9731a7e84708dc6707c9e5bcca1b7428bb0",
+      "has": "0x5b346100b9576107d2366119f1565b97959490916001600160a01b037f000000000000000000000000149af9731a7e84708dc6707c9e5bcca1b7428bb0168030148015610dad575b8015610d9c575b61061e57",
+      "says": "The embedded address equals ADDRESS on direct execution, branching to 0x61e."
+    },
+    {
+      "id": "entry2",
+      "bytecode": "0x149af9731a7e84708dc6707c9e5bcca1b7428bb0",
+      "has": "0x5b346100b957610e0a366119f1565b97959490916001600160a01b037f000000000000000000000000149af9731a7e84708dc6707c9e5bcca1b7428bb01680301480156113fa575b80156113e9575b61061e57",
+      "says": "The embedded address equals ADDRESS on direct execution, branching to 0x61e."
+    },
+    {
+      "id": "entry3",
+      "bytecode": "0x149af9731a7e84708dc6707c9e5bcca1b7428bb0",
+      "has": "0x5b346100b95761141b366119f1565b97959490916001600160a01b037f000000000000000000000000149af9731a7e84708dc6707c9e5bcca1b7428bb01680301480156119ca575b80156119b9575b61061e57",
+      "says": "The embedded address equals ADDRESS on direct execution, branching to 0x61e."
+    },
+    {
+      "id": "halt",
+      "bytecode": "0x149af9731a7e84708dc6707c9e5bcca1b7428bb0",
+      "has": "0x5b7f82b42900000000000000000000000000000000000000000000000000000000005f5260045ffd",
+      "says": "The common branch returns the guard error by REVERT."
+    },
+    {
+      "id": "self",
+      "bytecode": "0x149af9731a7e84708dc6707c9e5bcca1b7428bb0",
+      "has": "0x60015afa1561068957306001600160a01b035f51161415",
+      "says": "Recovery targets precompile 1 and compares the result with ADDRESS."
+    },
+    {
+      "id": "receive",
+      "bytecode": "0x149af9731a7e84708dc6707c9e5bcca1b7428bb0",
+      "has": "0x7fc1cbbcdafccc94f269486b54ff2392e20776615160782071a698b470722af04b602047611b238185611bba565b604051908152a2565b5056",
+      "says": "The receive handler works with the ETH balance and emits a log."
+    }
+  ],
+  "verdict": "agree",
+  "objections": []
+}

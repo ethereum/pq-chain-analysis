@@ -1,0 +1,136 @@
+{
+  "parts": [
+    {
+      "part": "disproof",
+      "holds": true,
+      "why": "The existing runtime requires its own address at PC 0x24d and has no completed batch. PQ-20 migration would concern a separate account running this code in its own context.",
+      "checks": [
+        "runtime",
+        "zero",
+        "entry",
+        "match",
+        "recover",
+        "self",
+        "write",
+        "checked",
+        "balance"
+      ]
+    }
+  ],
+  "attempts": {
+    "recoveries-seen": {
+      "result": "tried-holds",
+      "note": "No trace or replay listed in the empty scan. The sole store advances a checked nonce and zero rules out completed batches here, though not failed calls.",
+      "checks": [
+        "match",
+        "write",
+        "checked",
+        "zero"
+      ]
+    },
+    "unnamed-call": {
+      "result": "tried-holds",
+      "note": "Disassembly shows recovery at 0x213 and a balance query at 0x4c9. No delegatecall. Both regular calls follow authentication.",
+      "checks": [
+        "recover",
+        "balance",
+        "self"
+      ]
+    },
+    "other-contract": {
+      "result": "tried-holds",
+      "note": "The batch authenticates locally before any external call apart from recovery. Later calls cannot choose its signer.",
+      "checks": [
+        "entry",
+        "recover",
+        "self",
+        "write"
+      ]
+    },
+    "proxies": {
+      "result": "tried-holds",
+      "note": "No implementation_of entries in scan. Delegated use would compare against the delegating account and update its own storage.",
+      "checks": [
+        "self",
+        "write"
+      ]
+    },
+    "disproof-read": {
+      "result": "tried-holds",
+      "note": "Direct slot zero read at 26438999 agrees with getter. ADDRESS in the comparison refers here to an existing contract.",
+      "checks": [
+        "runtime",
+        "zero",
+        "self"
+      ]
+    },
+    "reopened": {
+      "result": "tried-holds",
+      "note": "No stored signer to replace. Both selectors lack any way to change the ADDRESS comparison.",
+      "checks": [
+        "entry",
+        "self"
+      ]
+    }
+  },
+  "verdict": "agree",
+  "objections": [],
+  "checks": [
+    {
+      "id": "runtime",
+      "code": "0x3dfc60ac281b6f92e5aaeb804b80a9198d58a441",
+      "bytes": 2470,
+      "says": "This address already runs ordinary contract code.",
+      "is": "contract"
+    },
+    {
+      "id": "zero",
+      "storage": "0x3dfc60ac281b6f92e5aaeb804b80a9198d58a441",
+      "slot": "0x0000000000000000000000000000000000000000000000000000000000000000",
+      "says": "Slot zero is empty at the pinned block.",
+      "is": "0x0000000000000000000000000000000000000000000000000000000000000000"
+    },
+    {
+      "id": "entry",
+      "bytecode": "0x3dfc60ac281b6f92e5aaeb804b80a9198d58a441",
+      "has": "0x80637336f24b14610036578063a87ec6d71461005c575f80fd",
+      "says": "Only getter and batch selectors dispatch."
+    },
+    {
+      "id": "match",
+      "bytecode": "0x3dfc60ac281b6f92e5aaeb804b80a9198d58a441",
+      "has": "0x5b5f5484146100be",
+      "says": "Submitted nonce must equal slot zero."
+    },
+    {
+      "id": "recover",
+      "bytecode": "0x3dfc60ac281b6f92e5aaeb804b80a9198d58a441",
+      "has": "0x60019060a0016020604051602081039080840390855afa",
+      "says": "Gas is forwarded to recovery at one."
+    },
+    {
+      "id": "self",
+      "bytecode": "0x3dfc60ac281b6f92e5aaeb804b80a9198d58a441",
+      "has": "0x6001600160a01b0381161580159061024f57506001600160a01b03811630145b61028557",
+      "says": "Recovery must return the nonzero execution address."
+    },
+    {
+      "id": "write",
+      "bytecode": "0x3dfc60ac281b6f92e5aaeb804b80a9198d58a441",
+      "has": "0x5b610290876001610844565b5f9081555b8a81101561039d57",
+      "says": "Nonce increases before the loop."
+    },
+    {
+      "id": "checked",
+      "bytecode": "0x3dfc60ac281b6f92e5aaeb804b80a9198d58a441",
+      "has": "0x5b8082018082111561056757",
+      "says": "Addition guards against overflow."
+    },
+    {
+      "id": "balance",
+      "bytecode": "0x3dfc60ac281b6f92e5aaeb804b80a9198d58a441",
+      "has": "0x5b5f805f846001600160a01b03166370a08231",
+      "says": "The later static read is for balanceOf."
+    }
+  ]
+}

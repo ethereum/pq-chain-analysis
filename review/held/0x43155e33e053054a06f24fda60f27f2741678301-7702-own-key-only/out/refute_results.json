@@ -1,0 +1,44 @@
+[
+ {
+  "id": "deployed",
+  "says": "The target already has full code.",
+  "status": "ok",
+  "found": "contract, 18,744 bytes"
+ },
+ {
+  "id": "self",
+  "says": "The deployment returns itself as implementation.",
+  "status": "ok",
+  "found": "0x43155e33e053054a06f24fda60f27f2741678301"
+ },
+ {
+  "id": "line197",
+  "says": "The validator or execution mode performs this recovery step locally.",
+  "status": "ok",
+  "found": "SponsorableBatchExecutor.sol lines 197-197: (address signer, , ) = ECDSA.tryRecover(hash, signature);"
+ },
+ {
+  "id": "line198",
+  "says": "The validator or execution mode performs this recovery step locally.",
+  "status": "ok",
+  "found": "SponsorableBatchExecutor.sol lines 198-198: if (signer == address(this)) {"
+ },
+ {
+  "id": "line230",
+  "says": "The validator or execution mode performs this recovery step locally.",
+  "status": "ok",
+  "found": "SponsorableBatchExecutor.sol lines 230-230: address signer = ECDSA.recover(ethSignedDigest, signature);"
+ },
+ {
+  "id": "line231",
+  "says": "The validator or execution mode performs this recovery step locally.",
+  "status": "ok",
+  "found": "SponsorableBatchExecutor.sol lines 231-231: if (signer != address(this)) revert Unauthorized();"
+ },
+ {
+  "id": "line364",
+  "says": "The validator or execution mode performs this recovery step locally.",
+  "status": "ok",
+  "found": "SponsorableBatchExecutor.sol lines 364-364: if (safeDestSigner != address(this)) revert Unauthorized();"
+ }
+]

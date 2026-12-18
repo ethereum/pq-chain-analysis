@@ -1,0 +1,44 @@
+[
+ {
+  "id": "runtime",
+  "says": "The address runs ordinary contract bytecode.",
+  "status": "ok",
+  "found": "contract, 6,502 bytes"
+ },
+ {
+  "id": "match",
+  "says": "The precompile result must be nonzero and equal ADDRESS to return ERC-1271 success.",
+  "status": "ok",
+  "found": "present in 6,502 bytes"
+ },
+ {
+  "id": "balance",
+  "says": "Zero ETH here.",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "04cf",
+  "says": "CALLER must equal ADDRESS to continue at 0x04cf",
+  "status": "ok",
+  "found": "present in 6,502 bytes"
+ },
+ {
+  "id": "0904",
+  "says": "CALLER must equal ADDRESS to continue at 0x0904",
+  "status": "ok",
+  "found": "present in 6,502 bytes"
+ },
+ {
+  "id": "0994",
+  "says": "CALLER must equal ADDRESS to continue at 0x0994",
+  "status": "ok",
+  "found": "present in 6,502 bytes"
+ },
+ {
+  "id": "0b64",
+  "says": "CALLER must equal ADDRESS to continue at 0x0b64",
+  "status": "ok",
+  "found": "present in 6,502 bytes"
+ }
+]

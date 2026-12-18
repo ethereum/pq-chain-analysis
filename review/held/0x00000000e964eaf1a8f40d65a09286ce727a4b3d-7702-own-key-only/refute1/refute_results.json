@@ -1,0 +1,92 @@
+[
+ {
+  "id": "code-real",
+  "says": "the address holds 6,963 bytes of real code, not a delegation",
+  "status": "ok",
+  "found": "contract, 6,963 bytes"
+ },
+ {
+  "id": "born-empty",
+  "says": "the address had no code one block before its CREATE2 deployment",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "factory",
+  "says": "the ImmutableCreate2Factory deployed this address, so no private key exists for it",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "self-line",
+  "says": "exec runs only for a call from the address itself",
+  "status": "ok",
+  "found": "project/contracts/EIP7702.sol lines 28-28: require(msg.sender == address(this), \"Unauthorized\");"
+ },
+ {
+  "id": "own-line",
+  "says": "the signed batch needs the recovered signer to be the address itself",
+  "status": "ok",
+  "found": "project/contracts/EIP7702.sol lines 65-65: require(signer == address(this), \"Invalid signature\");"
+ },
+ {
+  "id": "recover-line",
+  "says": "the signature is recovered here by the internal OZ ECDSA library",
+  "status": "ok",
+  "found": "project/contracts/EIP7702.sol lines 63-63: address signer = hash.recover(signature);"
+ },
+ {
+  "id": "nonce-inc",
+  "says": "every signed batch raises current_nonce",
+  "status": "ok",
+  "found": "project/contracts/EIP7702.sol lines 57-57: current_nonce++;"
+ },
+ {
+  "id": "exec-call",
+  "says": "the only outward calls are the batch's own target calls",
+  "status": "ok",
+  "found": "project/contracts/EIP7702.sol lines 77-77: (bool success, bytes memory returnData) = calls[i].target.call{"
+ },
+ {
+  "id": "recover-lib",
+  "says": "the recovery is the ecrecover builtin, which forwards all gas",
+  "status": "ok",
+  "found": "npm/@openzeppelin/contracts@5.4.0/utils/cryptography/ECDSA.sol lines 148-148: address signer = ecrecover(hash, v, r, s);"
+ },
+ {
+  "id": "nonce0",
+  "says": "no signed batch was ever accepted here",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "bal0",
+  "says": "the address holds no ETH",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "no-owner",
+  "says": "owner() has no function; the fallback answers empty",
+  "status": "ok",
+  "found": "0x"
+ },
+ {
+  "id": "no-1271",
+  "says": "the ERC-1271 isValidSignature selector is not in the code",
+  "status": "ok",
+  "found": "absent in 6,963 bytes"
+ },
+ {
+  "id": "no-upgrade",
+  "says": "the code has no upgradeTo function",
+  "status": "ok",
+  "found": "0x3659cfe6 absent"
+ },
+ {
+  "id": "deployer-empty",
+  "says": "the deployer has no code at the block, so it holds no delegation to this logic",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ }
+]

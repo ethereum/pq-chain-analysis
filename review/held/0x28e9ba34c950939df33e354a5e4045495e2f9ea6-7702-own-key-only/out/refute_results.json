@@ -1,0 +1,26 @@
+[
+ {
+  "id": "runtime",
+  "says": "This address has a complete deployed runtime.",
+  "status": "ok",
+  "found": "contract, 3,297 bytes"
+ },
+ {
+  "id": "predicate",
+  "says": "The predicate masks the returned address and compares it with ADDRESS.",
+  "status": "ok",
+  "found": "present in 3,297 bytes"
+ },
+ {
+  "id": "gate",
+  "says": "The sweep branches on equality with ADDRESS.",
+  "status": "ok",
+  "found": "present in 3,297 bytes"
+ },
+ {
+  "id": "recover",
+  "says": "The helper calls precompile 1 using GAS and STATICCALL.",
+  "status": "ok",
+  "found": "present in 3,297 bytes"
+ }
+]

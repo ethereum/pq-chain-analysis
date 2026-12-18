@@ -1,0 +1,84 @@
+{
+ "verdict": "not-affected",
+ "disproof": {
+  "text": "This address is the GaslessExecutor logic itself, not an account in use. It is a deployed contract with real code (3,394 bytes), and no one holds a private key for a deployed contract's address. Its only path that moves anything, execute, runs only when the signature recovers to the address the code runs at (line 95). At this address that is the logic contract, so no signature can ever pass here: a valid signature by any other key is refused with BadSigner, and the executor nonce for this address is 0 at the block, so execute never succeeded here. It holds 0 ETH. EIP-8151 takes nothing away at this address: today no key signs as it, and under EIP-8151 a recovery of an address with real code returns nothing anyway. Accounts that run this logic through an EIP-7702 delegation keep recovering under EIP-8151; each such account in use is its own row. The study's scan at the block lists no account that delegates to it.",
+  "checks": [
+   "code",
+   "own",
+   "recover",
+   "bump",
+   "refuse",
+   "execnonce",
+   "bal"
+  ]
+ },
+ "mechanism": "execute (GaslessExecutor.sol lines 69-110) checks the executor nonce, allows only the three ERC-721 transfer selectors, builds an EIP-712 digest bound to address(this), recovers the signer with OpenZeppelin ECDSA.recover (line 94, which calls ecrecover with all gas, ECDSA.sol line 190) and reverts BadSigner unless the signer is address(this) (line 95). It then bumps nonces[address(this)] (line 98) and makes the calls with value 0. hashExecute and domainSeparator are views. There is no stored key, owner or ERC-1271 path. At the logic's own address, address(this) is the contract, which has real code and no key.",
+ "ruled_out": [
+  "a fixed gas amount to the precompile: ECDSA.recover calls ecrecover with all gas (ECDSA.sol line 190), so nothing fails here with nobody migrating.",
+  "use at this address: nonces(0x13090ffb...) is 0 at the block, so execute never succeeded here; a valid signature by key 0x7e5f...5bdf is refused with BadSigner.",
+  "copies and dependents: the dossier lists none, and the study's run table shows no proxy, direct copy or EIP-7702 account running this code at the block (a lead, not a check)."
+ ],
+ "questions": [
+  "Which accounts delegate to 0x13090ffbfae21b34a252872b147f2677353f133b by EIP-7702 at block 26,438,999? The study's scan lists none; type-4 authorization lists that name it would show any. An account that runs it and holds value is its own own-key row (a migration notice), not this address's."
+ ],
+ "checks": [
+  {
+   "id": "code",
+   "code": "0x13090ffbfae21b34a252872b147f2677353f133b",
+   "is": "contract",
+   "bytes": 3394,
+   "says": "the address holds real contract code of 3,394 bytes, not an EIP-7702 delegation"
+  },
+  {
+   "id": "own",
+   "source": "0x13090ffbfae21b34a252872b147f2677353f133b",
+   "file": "src/GaslessExecutor.sol",
+   "line": 95,
+   "has": "if (signer != address(this)) revert BadSigner(signer);",
+   "says": "execute reverts unless the recovered signer is the address the code runs at"
+  },
+  {
+   "id": "recover",
+   "source": "0x13090ffbfae21b34a252872b147f2677353f133b",
+   "file": "src/GaslessExecutor.sol",
+   "line": 94,
+   "has": "address signer = ECDSA.recover(digest, sig);",
+   "says": "execute recovers the signer of the EIP-712 digest with ECDSA"
+  },
+  {
+   "id": "bump",
+   "source": "0x13090ffbfae21b34a252872b147f2677353f133b",
+   "file": "src/GaslessExecutor.sol",
+   "line": 98,
+   "has": "nonces[address(this)] = expected + 1;",
+   "says": "a successful execute bumps the executor nonce of address(this)"
+  },
+  {
+   "id": "refuse",
+   "call": "0x13090ffbfae21b34a252872b147f2677353f133b",
+   "data": "0xf9d9252800000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000008000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000041d6ac80daa50bee050356e02e8647f80f1a4944b76f9e3580b15cf36dba671d0b6e9f3c5ebc6f98f73be036feb262cc952bdac787ad9c95472531a2f0d204e6ff1c00000000000000000000000000000000000000000000000000000000000000",
+   "reverts_with": "0x9d2e6df80000000000000000000000007e5f4552091a69125d5dfcb7b8c2659029395bdf",
+   "says": "execute with no calls, nonce 0 and a valid signature of the digest by key 0x7e5f...5bdf reverts BadSigner(0x7e5f...5bdf) at this address"
+  },
+  {
+   "id": "execnonce",
+   "call": "0x13090ffbfae21b34a252872b147f2677353f133b",
+   "fn": "nonces(address)(uint256)",
+   "args": [
+    "0x13090ffbfae21b34a252872b147f2677353f133b"
+   ],
+   "is": "0",
+   "says": "the executor nonce of this address is 0: execute never succeeded at the logic's own address"
+  },
+  {
+   "id": "bal",
+   "call": "0xca11bde05977b3631167028862be2a173976ca11",
+   "fn": "getEthBalance(address)(uint256)",
+   "args": [
+    "0x13090ffbfae21b34a252872b147f2677353f133b"
+   ],
+   "is": "0",
+   "says": "the logic address holds 0 ETH"
+  }
+ ]
+}

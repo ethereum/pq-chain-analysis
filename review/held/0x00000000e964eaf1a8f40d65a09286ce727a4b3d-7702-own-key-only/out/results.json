@@ -1,0 +1,92 @@
+[
+ {
+  "id": "code",
+  "says": "the address holds 6,963 bytes of real code, not an EIP-7702 delegation",
+  "status": "ok",
+  "found": "contract, 6,963 bytes"
+ },
+ {
+  "id": "born",
+  "says": "the code is there at block 23,462,827",
+  "status": "ok",
+  "found": "contract, 6,963 bytes"
+ },
+ {
+  "id": "empty",
+  "says": "the address had no code one block earlier",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "deploy",
+  "says": "a successful call to the ImmutableCreate2Factory (safeCreate2) in block 23,462,827 deployed it",
+  "status": "ok",
+  "found": "block 23,462,827, to 0x0000000000ffe8b47b3e2130213b802212439497, succeeded"
+ },
+ {
+  "id": "factory",
+  "says": "the CREATE2 factory records that it deployed this address, so the address has no private key",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "self",
+  "says": "exec runs only for a call from the address the code runs at",
+  "status": "ok",
+  "found": "project/contracts/EIP7702.sol lines 28-28: require(msg.sender == address(this), \"Unauthorized\");"
+ },
+ {
+  "id": "recover",
+  "says": "execWithSignature recovers the signer of the EIP-712 batch with ECDSA",
+  "status": "ok",
+  "found": "project/contracts/EIP7702.sol lines 63-63: address signer = hash.recover(signature);"
+ },
+ {
+  "id": "own",
+  "says": "the recovered signer must be the address the code runs at; no stored key or ERC-1271 path stands beside it",
+  "status": "ok",
+  "found": "project/contracts/EIP7702.sol lines 65-65: require(signer == address(this), \"Invalid signature\");"
+ },
+ {
+  "id": "out",
+  "says": "the only code that sends value or calls out is the private _executeCalls, reached only from exec and execWithSignature",
+  "status": "ok",
+  "found": "project/contracts/EIP7702.sol lines 75-79: function _executeCalls(Call[] calldata calls) private { for (uint256 i = 0; i < calls.length; i++) { (bool success, byte"
+ },
+ {
+  "id": "nonce0",
+  "says": "no signed batch has ever been accepted at this address",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "badsig",
+  "says": "an empty batch at nonce 0, correctly signed over this address's EIP-712 digest by another key (private key 1), is refused",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted: Invalid signature', 'data': '0x08c379a00000000000000000000000000000000000000000000000000000000000000020000)"
+ },
+ {
+  "id": "direct",
+  "says": "exec with an empty batch from any other caller is refused",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted: Unauthorized', 'data': '0x08c379a0000000000000000000000000000000000000000000000000000000000000002000000000)"
+ },
+ {
+  "id": "bal",
+  "says": "the address holds no ETH",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "allgas",
+  "says": "the recovery is Solidity's ecrecover, which forwards all remaining gas, not a fixed amount",
+  "status": "ok",
+  "found": "npm/@openzeppelin/contracts@5.4.0/utils/cryptography/ECDSA.sol lines 148-148: address signer = ecrecover(hash, v, r, s);"
+ },
+ {
+  "id": "deployer",
+  "says": "the deployer has no code at the block, so it does not delegate to this logic",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ }
+]

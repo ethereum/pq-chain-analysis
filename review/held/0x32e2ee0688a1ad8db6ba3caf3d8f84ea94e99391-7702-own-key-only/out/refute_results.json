@@ -1,0 +1,38 @@
+[
+ {
+  "id": "runtime",
+  "says": "This address already has full contract code.",
+  "status": "ok",
+  "found": "contract, 8,050 bytes"
+ },
+ {
+  "id": "guard",
+  "says": "False comparison reverts.",
+  "status": "ok",
+  "found": "present in 8,050 bytes"
+ },
+ {
+  "id": "first",
+  "says": "Recovery returns to the ADDRESS equality test before the guard.",
+  "status": "ok",
+  "found": "present in 8,050 bytes"
+ },
+ {
+  "id": "second",
+  "says": "The other call to the helper uses the same return point 0x1845.",
+  "status": "ok",
+  "found": "present in 8,050 bytes"
+ },
+ {
+  "id": "local",
+  "says": "The helper supplies 128 bytes to precompile one and reads the masked result.",
+  "status": "ok",
+  "found": "present in 8,050 bytes"
+ },
+ {
+  "id": "data",
+  "says": "The three apparent delegate calls occur inside trailing constants after REVERT and INVALID.",
+  "status": "ok",
+  "found": "present in 8,050 bytes"
+ }
+]

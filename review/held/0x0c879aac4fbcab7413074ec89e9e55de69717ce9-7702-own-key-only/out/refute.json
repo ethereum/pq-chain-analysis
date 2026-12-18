@@ -1,0 +1,125 @@
+{
+  "parts": [
+    {
+      "part": "disproof",
+      "holds": true,
+      "why": "The deployed logic has no account key to migrate. At 0x486 the self match selects ERC-1271 success. Only delegated execution changes the address compared, placing any migration notice on the delegating account. All actions require self calls.",
+      "checks": [
+        "runtime",
+        "match",
+        "balance",
+        "04cf",
+        "0904",
+        "0994",
+        "0b64"
+      ]
+    }
+  ],
+  "attempts": {
+    "recoveries-seen": {
+      "result": "does-not-apply",
+      "note": "The dossier scan is empty. It reports no trace or replay to contradict the removal."
+    },
+    "unnamed-call": {
+      "result": "tried-holds",
+      "note": "Decoded runtime has no DELEGATECALL. The validator calls address 1 at 0x44a. Other calls occur behind self checks.",
+      "checks": [
+        "match",
+        "04cf",
+        "0904",
+        "0994",
+        "0b64"
+      ]
+    },
+    "other-contract": {
+      "result": "tried-holds",
+      "note": "Both accepted signature lengths converge on local recovery, with no external validator before the return.",
+      "checks": [
+        "match"
+      ]
+    },
+    "proxies": {
+      "result": "tried-holds",
+      "note": "No implementation_of entries in the empty scan. A delegating account would compare against its own address.",
+      "checks": [
+        "runtime",
+        "match"
+      ]
+    },
+    "disproof-read": {
+      "result": "tried-holds",
+      "note": "At the pinned block this is ordinary code and ERC-1271 compares with ADDRESS itself. The four action entries all reject outside callers.",
+      "checks": [
+        "runtime",
+        "match",
+        "balance",
+        "04cf",
+        "0904",
+        "0994",
+        "0b64"
+      ]
+    },
+    "reopened": {
+      "result": "tried-holds",
+      "note": "No storage reads or writes in the decoded runtime. No signer setter can change the ADDRESS comparison or the four caller gates.",
+      "checks": [
+        "match",
+        "04cf",
+        "0904",
+        "0994",
+        "0b64"
+      ]
+    }
+  },
+  "checks": [
+    {
+      "id": "runtime",
+      "code": "0x0c879aac4fbcab7413074ec89e9e55de69717ce9",
+      "bytes": 6502,
+      "says": "The address runs ordinary contract bytecode.",
+      "is": "contract"
+    },
+    {
+      "id": "match",
+      "bytecode": "0x0c879aac4fbcab7413074ec89e9e55de69717ce9",
+      "has": "84905260019060a0016020604051602081039080840390855afa158015610459573d5f803e3d5ffd5b5050604051601f1901519150506001600160a01b0381161580159061048657506001600160a01b03811630145b610498576001600160e01b03196104a1565b630b135d3f60e11b5b",
+      "says": "The precompile result must be nonzero and equal ADDRESS to return ERC-1271 success."
+    },
+    {
+      "id": "balance",
+      "call": "0xcA11bde05977b3631167028862bE2a173976CA11",
+      "fn": "getEthBalance(address)(uint256)",
+      "args": [
+        "0x0c879aac4fbcab7413074ec89e9e55de69717ce9"
+      ],
+      "says": "Zero ETH here.",
+      "is": 0
+    },
+    {
+      "id": "04cf",
+      "bytecode": "0x0c879aac4fbcab7413074ec89e9e55de69717ce9",
+      "has": "5b3330146104cf576040516314e1dbf760e11b815260040160405180910390fd",
+      "says": "CALLER must equal ADDRESS to continue at 0x04cf"
+    },
+    {
+      "id": "0904",
+      "bytecode": "0x0c879aac4fbcab7413074ec89e9e55de69717ce9",
+      "has": "5b333014610904576040516314e1dbf760e11b815260040160405180910390fd",
+      "says": "CALLER must equal ADDRESS to continue at 0x0904"
+    },
+    {
+      "id": "0994",
+      "bytecode": "0x0c879aac4fbcab7413074ec89e9e55de69717ce9",
+      "has": "5b333014610994576040516314e1dbf760e11b815260040160405180910390fd",
+      "says": "CALLER must equal ADDRESS to continue at 0x0994"
+    },
+    {
+      "id": "0b64",
+      "bytecode": "0x0c879aac4fbcab7413074ec89e9e55de69717ce9",
+      "has": "5b333014610b64576040516314e1dbf760e11b815260040160405180910390fd",
+      "says": "CALLER must equal ADDRESS to continue at 0x0b64"
+    }
+  ],
+  "verdict": "agree",
+  "objections": []
+}

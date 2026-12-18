@@ -1,0 +1,11 @@
+{
+ "verdict": "accept",
+ "class": "",
+ "reason": "The delegation and unlocked guard at the pinned block, plus the recovery comparison to ADDRESS before CALL, support the account-specific migration notice.",
+ "notes": [
+  "The delegate bytecode has no TSTORE instruction."
+ ],
+ "claims": "9a0be58367b24e5f596810e5a663c9f0dd33b42274e55517c8ceeb6bd5841966",
+ "model": "another model, from --prepare",
+ "at": "2026-12-18T03:16:55Z"
+}

@@ -1,0 +1,76 @@
+{
+  "parts": [
+    {
+      "part": "disproof",
+      "holds": true,
+      "why": "ADDRESS equals the embedded literal here. The jump at 0x33 cannot enter 0xaa. In other contexts a failed self match after successful STATICCALL jumps through 0x128 to the implementation fallback at 0xbd.",
+      "checks": [
+        "runtime",
+        "probe"
+      ]
+    }
+  ],
+  "attempts": {
+    "recoveries-seen": {
+      "result": "does-not-apply",
+      "note": "The dossier has an empty scan and no trace or replay entries."
+    },
+    "unnamed-call": {
+      "result": "tried-holds",
+      "note": "DELEGATECALL and the precompile call both follow the unequal ADDRESS branch. Neither is reachable in local execution.",
+      "checks": [
+        "runtime"
+      ]
+    },
+    "other-contract": {
+      "result": "tried-holds",
+      "note": "Local privileged CALL tests only call success and stops. No signature verifier is required for that call or for the caller slot lookup.",
+      "checks": [
+        "runtime"
+      ]
+    },
+    "proxies": {
+      "result": "tried-holds",
+      "note": "No scan.implementation_of entry, copies or dependents in the dossier. A different context also has the implementation fallback.",
+      "checks": [
+        "runtime"
+      ]
+    },
+    "disproof-read": {
+      "result": "tried-holds",
+      "note": "Full runtime at 26438999 shows the fixed address split. An ordinary caller submitting 65 signature bytes also gets a revert here.",
+      "checks": [
+        "runtime",
+        "probe"
+      ]
+    },
+    "reopened": {
+      "result": "tried-holds",
+      "note": "The privileged SSTORE can change lookup results but cannot change the literal compared with ADDRESS before storage is read.",
+      "checks": [
+        "runtime"
+      ]
+    }
+  },
+  "verdict": "agree",
+  "objections": [],
+  "checks": [
+    {
+      "id": "runtime",
+      "bytecode": "0x50ccda91c57e4f2bcb54756aeb000f4cb20f3504",
+      "has": "0x3661000657005b5f3560e01c7f00000000000000000000000050ccda91c57e4f2bcb54756aeb000f4cb20f35048030036100aa575073a81dc026cc733784cddc341eb730cee024b106b6331461006657635c60da1b036100625733545f5260205ff35b5f5ffd5b80632129ccbc146100a15763b7bc1c041461007f575f5ffd5b5f8060246044358060040135918291018337816024356004355af11561006257005b60243560043555005b9081331461017357631626ba7e146100f0575b5f6004601c602093635c60da1b84525afa15610062575f808051368280378136915af43d5f803e6100ec573d5ffd5b3d5ff35b6024357f7fffffffffffffffffffffffffffffff5d576e7357a4501ddfe92f46681b20a160448201351060418260040135141661012e575b506100bd565b60246040916004355f526045810135603f5301813760205f60808160015afa1561006257305f51143d151516610164575f610128565b630b135d3f60e11b5f5260205ff35b63b7bc1c0403610062575f8060246044358060040135918291018337816024356004355af1156100625700",
+      "says": "The entire runtime separates local operations from signature and delegate handling by execution address."
+    },
+    {
+      "id": "probe",
+      "call": "0x50ccda91c57e4f2bcb54756aeb000f4cb20f3504",
+      "fn": "isValidSignature(bytes32,bytes)(bytes4)",
+      "args": [
+        "0x1111111111111111111111111111111111111111111111111111111111111111",
+        "0x010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101011b"
+      ],
+      "reverts": true,
+      "says": "The deployed contract rejects a direct ERC-1271 call with a 65-byte signature."
+    }
+  ]
+}

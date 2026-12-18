@@ -1,0 +1,116 @@
+{
+ "verdict": "not-affected",
+ "disproof": {
+  "text": "This address already has real code. All four signed entries compare the execution address with this deployment\u2019s hardcoded address. Equality sends them to the revert at 0x61e before they can recover the account\u2019s own key. Direct calls return 0x82b42900. A delegating account would execute at its own address. This deployment has no usable own-key path to lose under EIP-8151.",
+  "checks": [
+   "runtime",
+   "dispatch",
+   "reject",
+   "guarde6fc2147",
+   "recovere6fc2147",
+   "calle6fc2147",
+   "guardd1b95442",
+   "recoverd1b95442",
+   "calld1b95442",
+   "guard55a3163c",
+   "recover55a3163c",
+   "call55a3163c",
+   "guard4527596f",
+   "recover4527596f",
+   "call4527596f"
+  ]
+ },
+ "questions": null,
+ "results": [
+  {
+   "id": "runtime",
+   "says": "The deployment has full runtime code.",
+   "status": "ok",
+   "found": "contract, 7,354 bytes"
+  },
+  {
+   "id": "dispatch",
+   "says": "The dispatcher maps the four signed selectors to the guarded entries.",
+   "status": "ok",
+   "found": "present in 7,354 bytes"
+  },
+  {
+   "id": "reject",
+   "says": "The shared branch at 0x61e reverts with 0x82b42900.",
+   "status": "ok",
+   "found": "present in 7,354 bytes"
+  },
+  {
+   "id": "guarde6fc2147",
+   "says": "0xe6fc2147 jumps to 0x61e when ADDRESS equals the embedded deployment address.",
+   "status": "ok",
+   "found": "present in 7,354 bytes"
+  },
+  {
+   "id": "recovere6fc2147",
+   "says": "The later recovery for 0xe6fc2147 compares its result with ADDRESS.",
+   "status": "ok",
+   "found": "present in 7,354 bytes"
+  },
+  {
+   "id": "calle6fc2147",
+   "says": "A direct call to 0xe6fc2147 returns the guard error.",
+   "status": "ok",
+   "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted', 'data': '0x82b42900'})"
+  },
+  {
+   "id": "guardd1b95442",
+   "says": "0xd1b95442 jumps to 0x61e when ADDRESS equals the embedded deployment address.",
+   "status": "ok",
+   "found": "present in 7,354 bytes"
+  },
+  {
+   "id": "recoverd1b95442",
+   "says": "The later recovery for 0xd1b95442 compares its result with ADDRESS.",
+   "status": "ok",
+   "found": "present in 7,354 bytes"
+  },
+  {
+   "id": "calld1b95442",
+   "says": "A direct call to 0xd1b95442 returns the guard error.",
+   "status": "ok",
+   "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted', 'data': '0x82b42900'})"
+  },
+  {
+   "id": "guard55a3163c",
+   "says": "0x55a3163c jumps to 0x61e when ADDRESS equals the embedded deployment address.",
+   "status": "ok",
+   "found": "present in 7,354 bytes"
+  },
+  {
+   "id": "recover55a3163c",
+   "says": "The later recovery for 0x55a3163c compares its result with ADDRESS.",
+   "status": "ok",
+   "found": "present in 7,354 bytes"
+  },
+  {
+   "id": "call55a3163c",
+   "says": "A direct call to 0x55a3163c returns the guard error.",
+   "status": "ok",
+   "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted', 'data': '0x82b42900'})"
+  },
+  {
+   "id": "guard4527596f",
+   "says": "0x4527596f jumps to 0x61e when ADDRESS equals the embedded deployment address.",
+   "status": "ok",
+   "found": "present in 7,354 bytes"
+  },
+  {
+   "id": "recover4527596f",
+   "says": "The later recovery for 0x4527596f compares its result with ADDRESS.",
+   "status": "ok",
+   "found": "present in 7,354 bytes"
+  },
+  {
+   "id": "call4527596f",
+   "says": "A direct call to 0x4527596f returns the guard error.",
+   "status": "ok",
+   "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted', 'data': '0x82b42900'})"
+  }
+ ]
+}

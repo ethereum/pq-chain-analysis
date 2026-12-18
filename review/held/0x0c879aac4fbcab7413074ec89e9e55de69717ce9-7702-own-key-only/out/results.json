@@ -1,0 +1,74 @@
+[
+ {
+  "id": "realcode",
+  "says": "the address holds 6,502 bytes of real contract code, not an EIP-7702 delegation",
+  "status": "ok",
+  "found": "contract, 6,502 bytes"
+ },
+ {
+  "id": "own",
+  "says": "isValidSignature calls the ecrecover precompile and compares the recovered address, if not zero, with the address the code runs at",
+  "status": "ok",
+  "found": "present in 6,502 bytes"
+ },
+ {
+  "id": "magic",
+  "says": "only on that match does it return the ERC-1271 magic value 0x1626ba7e; otherwise 0xffffffff",
+  "status": "ok",
+  "found": "present in 6,502 bytes"
+ },
+ {
+  "id": "sel1271",
+  "says": "the code answers ERC-1271 isValidSignature",
+  "status": "ok",
+  "found": "0x1626ba7e present"
+ },
+ {
+  "id": "foreign",
+  "says": "at this address a valid signature by key 0x7e5f4552 is refused",
+  "status": "ok",
+  "found": "0xffffffff00000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "athome",
+  "says": "the same signature is accepted when this code runs at the signer's own address, as an EIP-7702 delegation would run it",
+  "status": "ok",
+  "found": "0x1626ba7e00000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "gate1",
+  "says": "function 0x844ef3c4 refuses any caller other than the address itself",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted', 'data': '0x29c3b7ee'})"
+ },
+ {
+  "id": "gate2",
+  "says": "function 0xaf388cdf refuses any caller other than the address itself",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted', 'data': '0x29c3b7ee'})"
+ },
+ {
+  "id": "gate3",
+  "says": "function 0xc526dd43 refuses any caller other than the address itself",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted', 'data': '0x29c3b7ee'})"
+ },
+ {
+  "id": "gate4",
+  "says": "function 0xf8f882c9 refuses any caller other than the address itself",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted', 'data': '0x29c3b7ee'})"
+ },
+ {
+  "id": "gatecode",
+  "says": "the first action function starts with a check that the caller is the address the code runs at",
+  "status": "ok",
+  "found": "present in 6,502 bytes"
+ },
+ {
+  "id": "eth",
+  "says": "the address holds no ETH",
+  "status": "ok",
+  "found": "0"
+ }
+]

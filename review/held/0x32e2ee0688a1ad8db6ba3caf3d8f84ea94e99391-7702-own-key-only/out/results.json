@@ -1,0 +1,32 @@
+[
+ {
+  "id": "runtime",
+  "says": "The row address has real runtime code at the pinned block, distinct from a delegation indicator.",
+  "status": "ok",
+  "found": "contract, 8,050 bytes"
+ },
+ {
+  "id": "recover",
+  "says": "The helper at 0x1d93 calls precompile 1 and rejects zero recovery.",
+  "status": "ok",
+  "found": "present in 8,050 bytes"
+ },
+ {
+  "id": "match",
+  "says": "The helper returns to 0x1845, where the masked signer is compared with ADDRESS and passed to the guard.",
+  "status": "ok",
+  "found": "present in 8,050 bytes"
+ },
+ {
+  "id": "second",
+  "says": "The second path also returns from recovery to the same address comparison.",
+  "status": "ok",
+  "found": "present in 8,050 bytes"
+ },
+ {
+  "id": "guard",
+  "says": "The guard at 0x17ec reverts on a failed comparison.",
+  "status": "ok",
+  "found": "present in 8,050 bytes"
+ }
+]

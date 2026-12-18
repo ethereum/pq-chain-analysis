@@ -1,0 +1,11 @@
+{
+"verdict":"not-affected",
+"disproof":{"text":"This address already holds the full implementation. Its signed batch compares the recovered signer with the executing address and increments slot zero before making calls. The counter is still zero here. No batch has succeeded at this address. An EIP-7702 account using this logic checks its own address and updates its own counter. A later migration by that account would affect it, not this implementation.","checks":["runtime","entry","recover","match","increment","counter"]},
+"checks":[
+{"id":"runtime","code":"0x223d2e4b92f18dba789fed9dc546a37b7f8ae095","is":"contract","bytes":1836,"says":"This address has full runtime code rather than a delegation indicator."},
+{"id":"entry","bytecode":"0x223d2e4b92f18dba789fed9dc546a37b7f8ae095","has":"0x5b305f6100ca86866102fe565b90505f5f54","says":"The batch starts at 0xbe with ADDRESS and reads slot zero after encoding the calls."},
+{"id":"recover","bytecode":"0x223d2e4b92f18dba789fed9dc546a37b7f8ae095","has":"0x60019060a0016020604051602081039080840390855afa","says":"The recovery routine calls precompile one."},
+{"id":"match","bytecode":"0x223d2e4b92f18dba789fed9dc546a37b7f8ae095","has":"0x6103d092505050565b9050836001600160a01b0316816001600160a01b0316146101a157","says":"The recovered address must equal the executing address to reach 0x1a1."},
+{"id":"increment","bytecode":"0x223d2e4b92f18dba789fed9dc546a37b7f8ae095","has":"0x5b5f805490806101af836105d3565b909155505f90505b","says":"The success branch increments slot zero before the call loop. The runtime has no counter reset."},
+{"id":"counter","call":"0x223d2e4b92f18dba789fed9dc546a37b7f8ae095","fn":"nonce()(uint256)","is":0,"says":"The implementation's own batch counter remains zero."}
+]}

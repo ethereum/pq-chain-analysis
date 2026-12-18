@@ -1,0 +1,44 @@
+[
+ {
+  "id": "full",
+  "says": "The row has ordinary runtime code.",
+  "status": "ok",
+  "found": "contract, 1,836 bytes"
+ },
+ {
+  "id": "zero",
+  "says": "Slot zero has no successful batches.",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "self",
+  "says": "The batch takes ADDRESS and reads slot zero.",
+  "status": "ok",
+  "found": "present in 1,836 bytes"
+ },
+ {
+  "id": "local",
+  "says": "The static call recovers through precompile one.",
+  "status": "ok",
+  "found": "present in 1,836 bytes"
+ },
+ {
+  "id": "equal",
+  "says": "Equality with the executing address guards the batch.",
+  "status": "ok",
+  "found": "present in 1,836 bytes"
+ },
+ {
+  "id": "write",
+  "says": "The only store increments the counter before calls.",
+  "status": "ok",
+  "found": "present in 1,836 bytes"
+ },
+ {
+  "id": "overflow",
+  "says": "The counter cannot wrap to zero.",
+  "status": "ok",
+  "found": "present in 1,836 bytes"
+ }
+]

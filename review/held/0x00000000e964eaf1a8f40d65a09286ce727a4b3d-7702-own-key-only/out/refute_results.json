@@ -1,0 +1,50 @@
+[
+ {
+  "id": "runtime",
+  "says": "Real code runs at this address.",
+  "status": "ok",
+  "found": "contract, 6,963 bytes"
+ },
+ {
+  "id": "origin",
+  "says": "The CREATE2 factory records this address as its deployment.",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "nonce",
+  "says": "The signed batch counter is still zero.",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "counter",
+  "says": "Every successful signed batch increments the counter.",
+  "status": "ok",
+  "found": "project/contracts/EIP7702.sol lines 57-57: current_nonce++;"
+ },
+ {
+  "id": "self",
+  "says": "Direct execution needs a self-call.",
+  "status": "ok",
+  "found": "project/contracts/EIP7702.sol lines 28-28: require(msg.sender == address(this), \"Unauthorized\");"
+ },
+ {
+  "id": "signer",
+  "says": "Only the executing address counts as signer.",
+  "status": "ok",
+  "found": "project/contracts/EIP7702.sol lines 65-65: require(signer == address(this), \"Invalid signature\");"
+ },
+ {
+  "id": "batch",
+  "says": "The variable target belongs to batch execution after authorization.",
+  "status": "ok",
+  "found": "project/contracts/EIP7702.sol lines 77-77: (bool success, bytes memory returnData) = calls[i].target.call{"
+ },
+ {
+  "id": "recover",
+  "says": "The library uses the built-in recovery without a fixed gas stipend.",
+  "status": "ok",
+  "found": "npm/@openzeppelin/contracts@5.4.0/utils/cryptography/ECDSA.sol lines 148-148: address signer = ecrecover(hash, v, r, s);"
+ }
+]

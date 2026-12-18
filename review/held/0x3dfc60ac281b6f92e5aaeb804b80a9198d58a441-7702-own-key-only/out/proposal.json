@@ -1,0 +1,60 @@
+{
+ "verdict": "not-affected",
+ "disproof": {
+  "text": "This deployment already has 2,470 bytes of real code. Its signed batch requires a nonzero signer equal to the executing address. Here that is the contract itself, not a delegating account that can migrate. The batch increments the nonce before making calls and the nonce is still zero, so no batch has completed here. An account delegating to this implementation would check its own address and keep its own nonce. Taking this logic as real code would be a separate migration decision for that account.",
+  "checks": [
+   "runtime",
+   "dispatch",
+   "nonce",
+   "recover",
+   "self",
+   "match",
+   "increment"
+  ]
+ },
+ "questions": null,
+ "results": [
+  {
+   "id": "runtime",
+   "says": "The deployed runtime is real code, not an EIP-7702 delegation.",
+   "status": "ok",
+   "found": "contract, 2,470 bytes"
+  },
+  {
+   "id": "dispatch",
+   "says": "The dispatcher exposes the slot zero getter and the batch entry.",
+   "status": "ok",
+   "found": "present in 2,470 bytes"
+  },
+  {
+   "id": "nonce",
+   "says": "The batch nonce at the deployed address remains zero.",
+   "status": "ok",
+   "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+  },
+  {
+   "id": "recover",
+   "says": "The batch calls recovery at address one with available gas.",
+   "status": "ok",
+   "found": "present in 2,470 bytes"
+  },
+  {
+   "id": "self",
+   "says": "The recovered signer must be nonzero and equal ADDRESS to reach the batch.",
+   "status": "ok",
+   "found": "present in 2,470 bytes"
+  },
+  {
+   "id": "increment",
+   "says": "The successful branch stores the incremented nonce in slot zero before the call loop.",
+   "status": "ok",
+   "found": "present in 2,470 bytes"
+  },
+  {
+   "id": "match",
+   "says": "The submitted nonce must match slot zero.",
+   "status": "ok",
+   "found": "present in 2,470 bytes"
+  }
+ ]
+}

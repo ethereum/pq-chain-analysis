@@ -1,0 +1,38 @@
+[
+ {
+  "id": "runtime",
+  "says": "This address already has 4,502 bytes of real code, distinct from an EIP-7702 delegation.",
+  "status": "ok",
+  "found": "contract, 4,502 bytes"
+ },
+ {
+  "id": "domain",
+  "says": "The SponsoredAccount domain names this deployment as the verifying contract on direct calls.",
+  "status": "ok",
+  "found": "0x0f0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000e0000000000000000000000000000000000000000000000000000000000000012000000000"
+ },
+ {
+  "id": "recover",
+  "says": "The runtime calls recovery at address 1 with available gas and checks for a zero result.",
+  "status": "ok",
+  "found": "present in 4,502 bytes"
+ },
+ {
+  "id": "batch",
+  "says": "The signed execution path rejects a recovered address different from ADDRESS.",
+  "status": "ok",
+  "found": "present in 4,502 bytes"
+ },
+ {
+  "id": "validation",
+  "says": "Signature validation also tests equality with ADDRESS.",
+  "status": "ok",
+  "found": "present in 4,502 bytes"
+ },
+ {
+  "id": "context",
+  "says": "Domain logic compares ADDRESS against this embedded deployment address.",
+  "status": "ok",
+  "found": "present in 4,502 bytes"
+ }
+]

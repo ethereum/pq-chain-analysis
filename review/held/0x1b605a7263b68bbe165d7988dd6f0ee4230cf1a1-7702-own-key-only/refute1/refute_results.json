@@ -1,0 +1,32 @@
+[
+ {
+  "id": "runtime",
+  "says": "The deployment already has contract code.",
+  "status": "ok",
+  "found": "contract, 5,018 bytes"
+ },
+ {
+  "id": "compare",
+  "says": "The result of the recovery helper is masked and compared to ADDRESS.",
+  "status": "ok",
+  "found": "present in 5,018 bytes"
+ },
+ {
+  "id": "recover",
+  "says": "The local helper calls precompile 1.",
+  "status": "ok",
+  "found": "present in 5,018 bytes"
+ },
+ {
+  "id": "nonce",
+  "says": "The other static call uses the nonce selector.",
+  "status": "ok",
+  "found": "present in 5,018 bytes"
+ },
+ {
+  "id": "guard",
+  "says": "Even a self call sets the failure flag at the embedded address.",
+  "status": "ok",
+  "found": "present in 5,018 bytes"
+ }
+]

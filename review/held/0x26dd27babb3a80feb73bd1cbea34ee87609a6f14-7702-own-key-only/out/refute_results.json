@@ -1,0 +1,32 @@
+[
+ {
+  "id": "deployed",
+  "says": "Real code runs here already.",
+  "status": "ok",
+  "found": "contract, 3,333 bytes"
+ },
+ {
+  "id": "recover",
+  "says": "STATICCALL targets 1 with GAS and the empty result reverts.",
+  "status": "ok",
+  "found": "present in 3,333 bytes"
+ },
+ {
+  "id": "gate",
+  "says": "Recovery returns to an ADDRESS comparison before batch execution.",
+  "status": "ok",
+  "found": "present in 3,333 bytes"
+ },
+ {
+  "id": "external",
+  "says": "The preceding external call sends selector 69615a4c with no signature argument.",
+  "status": "ok",
+  "found": "present in 3,333 bytes"
+ },
+ {
+  "id": "helper",
+  "says": "The helper updates storage without invoking recovery or delegating.",
+  "status": "ok",
+  "found": "present in 596 bytes"
+ }
+]

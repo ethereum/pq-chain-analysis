@@ -1,0 +1,44 @@
+[
+ {
+  "id": "entry0",
+  "says": "The embedded address equals ADDRESS on direct execution, branching to 0x61e.",
+  "status": "ok",
+  "found": "present in 7,354 bytes"
+ },
+ {
+  "id": "entry1",
+  "says": "The embedded address equals ADDRESS on direct execution, branching to 0x61e.",
+  "status": "ok",
+  "found": "present in 7,354 bytes"
+ },
+ {
+  "id": "entry2",
+  "says": "The embedded address equals ADDRESS on direct execution, branching to 0x61e.",
+  "status": "ok",
+  "found": "present in 7,354 bytes"
+ },
+ {
+  "id": "entry3",
+  "says": "The embedded address equals ADDRESS on direct execution, branching to 0x61e.",
+  "status": "ok",
+  "found": "present in 7,354 bytes"
+ },
+ {
+  "id": "halt",
+  "says": "The common branch returns the guard error by REVERT.",
+  "status": "ok",
+  "found": "present in 7,354 bytes"
+ },
+ {
+  "id": "self",
+  "says": "Recovery targets precompile 1 and compares the result with ADDRESS.",
+  "status": "ok",
+  "found": "present in 7,354 bytes"
+ },
+ {
+  "id": "receive",
+  "says": "The receive handler works with the ETH balance and emits a log.",
+  "status": "ok",
+  "found": "present in 7,354 bytes"
+ }
+]

@@ -1,0 +1,50 @@
+[
+ {
+  "id": "zero",
+  "says": "The local counter is zero.",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "runtime",
+  "says": "Full code is installed here.",
+  "status": "ok",
+  "found": "contract, 1,836 bytes"
+ },
+ {
+  "id": "self",
+  "says": "The batch saves ADDRESS and reads slot zero.",
+  "status": "ok",
+  "found": "present in 1,836 bytes"
+ },
+ {
+  "id": "one",
+  "says": "The static call targets precompile one.",
+  "status": "ok",
+  "found": "present in 1,836 bytes"
+ },
+ {
+  "id": "guard",
+  "says": "Recovery must match the saved address.",
+  "status": "ok",
+  "found": "present in 1,836 bytes"
+ },
+ {
+  "id": "write",
+  "says": "The only executable store increments the batch counter.",
+  "status": "ok",
+  "found": "present in 1,836 bytes"
+ },
+ {
+  "id": "call",
+  "says": "The loop uses ordinary CALL after the counter update.",
+  "status": "ok",
+  "found": "present in 1,836 bytes"
+ },
+ {
+  "id": "metadata",
+  "says": "The apparent delegatecall byte is inside the IPFS digest.",
+  "status": "ok",
+  "found": "present in 1,836 bytes"
+ }
+]

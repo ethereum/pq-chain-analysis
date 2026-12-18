@@ -1,0 +1,123 @@
+{
+  "parts": [
+    {
+      "part": "disproof",
+      "holds": true,
+      "why": "The full runtime checks the executing account itself. A successful local batch must advance slot zero, which remains zero. A delegating user's later migration concerns that user's account.",
+      "checks": [
+        "runtime",
+        "self",
+        "guard",
+        "write",
+        "zero"
+      ]
+    }
+  ],
+  "attempts": {
+    "recoveries-seen": {
+      "result": "tried-holds",
+      "note": "The dossier scan is empty. A failed attempt could leave no record here, but a completed batch would leave a positive counter.",
+      "checks": [
+        "write",
+        "zero"
+      ]
+    },
+    "unnamed-call": {
+      "result": "tried-holds",
+      "note": "The only executable call sites are STATICCALL at 0x48b to address one and CALL at 0x26f in the batch. The apparent DELEGATECALL at 0x70a is metadata.",
+      "checks": [
+        "one",
+        "call",
+        "metadata"
+      ]
+    },
+    "other-contract": {
+      "result": "tried-holds",
+      "note": "The batch compares its own recovery before any external batch target executes. No other verifier supplies the authorization.",
+      "checks": [
+        "guard",
+        "one",
+        "call"
+      ]
+    },
+    "proxies": {
+      "result": "tried-holds",
+      "note": "No implementation_of entry or dependents are listed. Any delegated use reads ADDRESS and storage in the delegating account's context.",
+      "checks": [
+        "self",
+        "write"
+      ]
+    },
+    "disproof-read": {
+      "result": "tried-holds",
+      "note": "At 26438999 raw slot zero matches the getter. The sole SSTORE at 0x1b2 follows a checked increment at 0x5d3 and no reset exists.",
+      "checks": [
+        "zero",
+        "write"
+      ]
+    },
+    "reopened": {
+      "result": "tried-holds",
+      "note": "No key setter or initializer changes ADDRESS. The two other selectors only return a constant and the nonce.",
+      "checks": [
+        "runtime",
+        "self",
+        "guard"
+      ]
+    }
+  },
+  "verdict": "agree",
+  "objections": [],
+  "checks": [
+    {
+      "id": "zero",
+      "storage": "0x223d2e4b92f18dba789fed9dc546a37b7f8ae095",
+      "slot": "0x0000000000000000000000000000000000000000000000000000000000000000",
+      "says": "The local counter is zero.",
+      "is": "0x0000000000000000000000000000000000000000000000000000000000000000"
+    },
+    {
+      "id": "runtime",
+      "code": "0x223d2e4b92f18dba789fed9dc546a37b7f8ae095",
+      "bytes": 1836,
+      "says": "Full code is installed here.",
+      "is": "contract"
+    },
+    {
+      "id": "self",
+      "bytecode": "0x223d2e4b92f18dba789fed9dc546a37b7f8ae095",
+      "has": "0x5b305f6100ca86866102fe565b90505f5f54",
+      "says": "The batch saves ADDRESS and reads slot zero."
+    },
+    {
+      "id": "one",
+      "bytecode": "0x223d2e4b92f18dba789fed9dc546a37b7f8ae095",
+      "has": "0x60019060a0016020604051602081039080840390855afa15",
+      "says": "The static call targets precompile one."
+    },
+    {
+      "id": "guard",
+      "bytecode": "0x223d2e4b92f18dba789fed9dc546a37b7f8ae095",
+      "has": "0x6103d092505050565b9050836001600160a01b0316816001600160a01b0316146101a157",
+      "says": "Recovery must match the saved address."
+    },
+    {
+      "id": "write",
+      "bytecode": "0x223d2e4b92f18dba789fed9dc546a37b7f8ae095",
+      "has": "0x5b5f805490806101af836105d3565b909155505f90505b",
+      "says": "The only executable store increments the batch counter."
+    },
+    {
+      "id": "call",
+      "bytecode": "0x223d2e4b92f18dba789fed9dc546a37b7f8ae095",
+      "has": "0x5f6040518083038185875af192505050",
+      "says": "The loop uses ordinary CALL after the counter update."
+    },
+    {
+      "id": "metadata",
+      "bytecode": "0x223d2e4b92f18dba789fed9dc546a37b7f8ae095",
+      "has": "0x56fea264697066735822122025103b3c3b1f1a195ef4da3a11f7159188d76dfb48f54ed4a69fe2531783798b",
+      "says": "The apparent delegatecall byte is inside the IPFS digest."
+    }
+  ]
+}

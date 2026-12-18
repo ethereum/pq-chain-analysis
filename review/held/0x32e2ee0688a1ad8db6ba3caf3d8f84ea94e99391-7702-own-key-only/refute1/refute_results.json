@@ -1,0 +1,32 @@
+[
+ {
+  "id": "runtime",
+  "says": "The deployed runtime is a contract at the pinned block.",
+  "status": "ok",
+  "found": "contract, 8,050 bytes"
+ },
+ {
+  "id": "self",
+  "says": "The first recovery returns to ADDRESS equality and branches to the guard.",
+  "status": "ok",
+  "found": "present in 8,050 bytes"
+ },
+ {
+  "id": "second",
+  "says": "The second recovery also uses the comparison at 0x1845.",
+  "status": "ok",
+  "found": "present in 8,050 bytes"
+ },
+ {
+  "id": "local",
+  "says": "The helper calls precompile one locally and tests the returned address.",
+  "status": "ok",
+  "found": "present in 8,050 bytes"
+ },
+ {
+  "id": "guard",
+  "says": "False equality causes a revert.",
+  "status": "ok",
+  "found": "present in 8,050 bytes"
+ }
+]

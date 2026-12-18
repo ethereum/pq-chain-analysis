@@ -1,0 +1,140 @@
+{
+  "parts": [
+    {
+      "part": "disproof",
+      "holds": true,
+      "why": "The deployed logic already requires its own address as signer. Its executor nonce has never advanced. Delegation changes the signing address and storage, so use elsewhere cannot establish migration impact here.",
+      "checks": [
+        "runtime",
+        "self",
+        "nonce",
+        "increment"
+      ]
+    }
+  ],
+  "attempts": {
+    "recoveries-seen": {
+      "result": "tried-holds",
+      "note": "The empty scan supplies no traces or replays. A reverted recovery is possible, but the zero monotone counter rules out completed execution here.",
+      "checks": [
+        "nonce",
+        "increment"
+      ]
+    },
+    "unnamed-call": {
+      "result": "tried-holds",
+      "note": "The verified library names the recovery precompile. The variable target call runs only after authorization. The dossier reports no DELEGATECALL.",
+      "checks": [
+        "precompile",
+        "send",
+        "self"
+      ]
+    },
+    "other-contract": {
+      "result": "tried-holds",
+      "note": "The local digest recovery and self check precede any NFT call. External targets cannot supply authorization.",
+      "checks": [
+        "local",
+        "self",
+        "send"
+      ]
+    },
+    "proxies": {
+      "result": "tried-holds",
+      "note": "No scan.implementation_of entries. The scan lacks coverage of delegates, whose address and nonce differ from the logic's.",
+      "checks": [
+        "self",
+        "increment"
+      ]
+    },
+    "disproof-read": {
+      "result": "tried-holds",
+      "note": "At 26438999 this is full runtime code with zero executor nonce and zero ETH. The self check applies independently of balances.",
+      "checks": [
+        "runtime",
+        "nonce",
+        "balance",
+        "self"
+      ]
+    },
+    "reopened": {
+      "result": "tried-holds",
+      "note": "There is no configurable signer or upgrade path. The comparison uses the execution address directly.",
+      "checks": [
+        "self",
+        "runtime"
+      ]
+    }
+  },
+  "checks": [
+    {
+      "id": "runtime",
+      "code": "0x13090ffbfae21b34a252872b147f2677353f133b",
+      "is": "contract",
+      "bytes": 3394,
+      "says": "The deployment contains full runtime code."
+    },
+    {
+      "id": "self",
+      "line": 95,
+      "has": "if (signer != address(this)) revert BadSigner(signer);",
+      "says": "Only the execution address qualifies.",
+      "file": "src/GaslessExecutor.sol",
+      "source": "0x13090ffbfae21b34a252872b147f2677353f133b"
+    },
+    {
+      "id": "local",
+      "line": 94,
+      "has": "ECDSA.recover(digest, sig)",
+      "says": "The executor recovers the digest signer.",
+      "file": "src/GaslessExecutor.sol",
+      "source": "0x13090ffbfae21b34a252872b147f2677353f133b"
+    },
+    {
+      "id": "precompile",
+      "line": 190,
+      "has": "ecrecover(hash, v, r, s)",
+      "says": "ECDSA invokes recovery directly.",
+      "file": "@openzeppelin/contracts/utils/cryptography/ECDSA.sol",
+      "source": "0x13090ffbfae21b34a252872b147f2677353f133b"
+    },
+    {
+      "id": "send",
+      "line": 102,
+      "has": "calls[i].target.call(calls[i].data)",
+      "says": "The target call follows the check.",
+      "file": "src/GaslessExecutor.sol",
+      "source": "0x13090ffbfae21b34a252872b147f2677353f133b"
+    },
+    {
+      "id": "increment",
+      "line": 98,
+      "has": "nonces[address(this)] = expected + 1;",
+      "says": "Successful batches increment the local counter.",
+      "file": "src/GaslessExecutor.sol",
+      "source": "0x13090ffbfae21b34a252872b147f2677353f133b"
+    },
+    {
+      "id": "nonce",
+      "call": "0x13090ffbfae21b34a252872b147f2677353f133b",
+      "fn": "nonces(address)(uint256)",
+      "args": [
+        "0x13090ffbfae21b34a252872b147f2677353f133b"
+      ],
+      "is": "0",
+      "says": "The executor counter remains zero."
+    },
+    {
+      "id": "balance",
+      "call": "0xca11bde05977b3631167028862be2a173976ca11",
+      "fn": "getEthBalance(address)(uint256)",
+      "args": [
+        "0x13090ffbfae21b34a252872b147f2677353f133b"
+      ],
+      "is": "0",
+      "says": "The deployment holds no ETH."
+    }
+  ],
+  "verdict": "agree",
+  "objections": []
+}

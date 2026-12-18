@@ -1,0 +1,44 @@
+[
+ {
+  "id": "code",
+  "says": "the address holds real contract code of 3,394 bytes, not an EIP-7702 delegation",
+  "status": "ok",
+  "found": "contract, 3,394 bytes"
+ },
+ {
+  "id": "own",
+  "says": "execute reverts unless the recovered signer is the address the code runs at",
+  "status": "ok",
+  "found": "src/GaslessExecutor.sol lines 95-95: if (signer != address(this)) revert BadSigner(signer);"
+ },
+ {
+  "id": "recover",
+  "says": "execute recovers the signer of the EIP-712 digest with ECDSA",
+  "status": "ok",
+  "found": "src/GaslessExecutor.sol lines 94-94: address signer = ECDSA.recover(digest, sig); // reverts on malleable/high-s or malformed sig"
+ },
+ {
+  "id": "bump",
+  "says": "a successful execute bumps the executor nonce of address(this)",
+  "status": "ok",
+  "found": "src/GaslessExecutor.sol lines 98-98: nonces[address(this)] = expected + 1;"
+ },
+ {
+  "id": "refuse",
+  "says": "execute with no calls, nonce 0 and a valid signature of the digest by key 0x7e5f...5bdf reverts BadSigner(0x7e5f...5bdf) at this address",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted', 'data': '0x9d2e6df80000000000000000000000007e5f4552091a69125d5dfcb7b8c2659029395bdf'})"
+ },
+ {
+  "id": "execnonce",
+  "says": "the executor nonce of this address is 0: execute never succeeded at the logic's own address",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "bal",
+  "says": "the logic address holds 0 ETH",
+  "status": "ok",
+  "found": "0"
+ }
+]

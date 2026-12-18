@@ -1,0 +1,13 @@
+{
+ "verdict":"not-affected",
+ "disproof":{"text":"LimitlessVolumes already has real code here. A direct execute call requires a signature from the contract address itself, and executeSelf requires a call from that same address. Both paths increment nonce on success. It is still zero, so neither has completed a batch here. An account delegating to this logic would check its own address and use its own nonce. That account's possible migration is separate from this deployment.","checks":["runtime","recover","match","signed","direct","increment","nonce"]},
+ "checks":[
+ {"id":"runtime","code":"0x2eb6d7731fb579e6feeb60f5f6cd1b5b2f28473f","is":"contract","bytes":11863,"says":"This address has real contract code."},
+ {"id":"recover","source":"0x2eb6d7731fb579e6feeb60f5f6cd1b5b2f28473f","file":"contracts/limitless.sol","line":64,"has":"address recovered = ECDSA.recover(ethSignedMessageHash, signature);","says":"execute recovers the signer."},
+ {"id":"match","source":"0x2eb6d7731fb579e6feeb60f5f6cd1b5b2f28473f","file":"contracts/limitless.sol","line":65,"has":"require(recovered == address(this),","says":"The signer must be the current execution address."},
+ {"id":"signed","source":"0x2eb6d7731fb579e6feeb60f5f6cd1b5b2f28473f","file":"contracts/limitless.sol","lines":[53,68],"has":"_executeBatch(calls);","says":"Successful execute calls run the batch."},
+ {"id":"direct","source":"0x2eb6d7731fb579e6feeb60f5f6cd1b5b2f28473f","file":"contracts/limitless.sol","lines":[76,79],"has":"require(msg.sender == address(this),","says":"executeSelf requires a self-call and runs the same batch."},
+ {"id":"increment","source":"0x2eb6d7731fb579e6feeb60f5f6cd1b5b2f28473f","file":"contracts/limitless.sol","lines":[89,93],"has":"nonce++;","says":"A completed batch increments the execution account's nonce."},
+ {"id":"nonce","call":"0x2eb6d7731fb579e6feeb60f5f6cd1b5b2f28473f","fn":"nonce()(uint256)","is":0,"says":"The batch counter at the deployment is zero."}
+ ]
+}

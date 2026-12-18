@@ -1,0 +1,20 @@
+[
+ {
+  "id": "runtime",
+  "says": "The reviewed address already has 3,333 bytes of real code.",
+  "status": "ok",
+  "found": "contract, 3,333 bytes"
+ },
+ {
+  "id": "recover",
+  "says": "The signature routine forwards available gas to ecrecover and reverts on empty output.",
+  "status": "ok",
+  "found": "present in 3,333 bytes"
+ },
+ {
+  "id": "self",
+  "says": "The routine returns to 0x2bd. The comparison requires the recovered address to equal ADDRESS before proceeding to the batch loop.",
+  "status": "ok",
+  "found": "present in 3,333 bytes"
+ }
+]

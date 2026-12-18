@@ -1,0 +1,38 @@
+[
+ {
+  "id": "deployment",
+  "says": "Direct runtime is a full deployment.",
+  "status": "ok",
+  "found": "contract, 4,502 bytes"
+ },
+ {
+  "id": "precompile",
+  "says": "Recovery uses address one and forwards gas.",
+  "status": "ok",
+  "found": "present in 4,502 bytes"
+ },
+ {
+  "id": "exec",
+  "says": "Execution branches on a mismatch with ADDRESS.",
+  "status": "ok",
+  "found": "present in 4,502 bytes"
+ },
+ {
+  "id": "sig",
+  "says": "Validation requires equality with ADDRESS.",
+  "status": "ok",
+  "found": "present in 4,502 bytes"
+ },
+ {
+  "id": "receive",
+  "says": "The receive call forwards value with empty input.",
+  "status": "ok",
+  "found": "present in 4,502 bytes"
+ },
+ {
+  "id": "batch",
+  "says": "The batch call occurs after signer authorization.",
+  "status": "ok",
+  "found": "present in 4,502 bytes"
+ }
+]

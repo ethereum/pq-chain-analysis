@@ -1,0 +1,12 @@
+{
+ "verdict": "accept",
+ "class": "",
+ "reason": "The delegation, EntryPoint gates, own-key and other-key validation results, and runtime comparison to ADDRESS support the migration notice.",
+ "notes": [
+  "Unpriced token balances remain open, so impact stays unset.",
+  "The ECDSA implementation matches OpenZeppelin behavior. Its source is unverified."
+ ],
+ "claims": "9e492116be2d84806ac92a557508b9d89418c624d56885e3731f30c376b718d8",
+ "model": "another model, from --prepare",
+ "at": "2026-12-18T03:10:56Z"
+}
