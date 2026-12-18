@@ -1,10 +1,11 @@
 ---
 id: hexlotto-51a46d6f-fixed-gas-recovery
 format: 2
-title: HEXLOTTO's fixed 3,000-gas recovery stops every prize draw for good
+title: 'HEXLOTTO: only Provable''s sender could warm its 3,000-gas check'
 status: confirmed
 severity: CRITICAL
-justification: The 3,000 gas given to the signature check is fixed in code, with no proxy or upgrade path.
+justification: Only Provable's callback sender can warm the signer for the fixed 3,000 gas; players cannot, so the check stays
+  cold.
 category: breaks-at-activation
 pattern: PQ-14
 study: eip-8151-impact
@@ -25,6 +26,8 @@ value:
 activity:
   txs_90d: 0
 impact: funds-locked
+unfixed: third-party
+action: 'Tell players not to bet: a draw pays only if Provable answers again and warms the signer; the code cannot change.'
 evidence_level: source
 checks:
 - id: gas
@@ -34,6 +37,7 @@ checks:
   has: ret := call(3000, 1, 0, size, 128, size, 32)
   says: the precompile gets a fixed 3,000 gas
   for:
+  - action
   - evidence-1
   - justification
   - what
@@ -52,6 +56,7 @@ checks:
   has: require(msg.sender == provable_cbAddress());
   says: the callback accepts only the Provable sender
   for:
+  - justification
   - what
 - id: revert
   source: '0x51a46d6f029bd7da36b16ea78baca80b2c447059'
@@ -215,12 +220,18 @@ reviews:
   rating: CRITICAL
   note: 'kept: the study lead (2026-12-01): the card now also says Provable''s two known callback senders are silent since
     early 2022 (REFUTER.md rule), backed by the sender nonce checks; nothing else changed. CRITICAL PQ-14 kept.'
+- who: "casparschwa:T-01a26d95-246f-7196-9e3e-daa632da0b73, Claude"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: call(3000,1,...) at HEXLOTTO.sol:1272; __callback requires provable_cbAddress (:2090) and reverts on a failed proof (:2099); players lose and cannot warm the signer"
+  claims: "707c9d1a5248d19071c69ba49d0a9d4dcf616af84fc1d38b78458c5a4867d61a"
 related: []
 ---
 
 ## What happens
 
-HEXLOTTO's prize callback checks its Provable proof with a 3,000-gas recovery. Under EIP-8151 every proof fails and the 42,000 HEX in its four pots stays locked. Provable's two known callback senders, silent since early 2022, are not registered today; its admin can register one.
+HEXLOTTO's draw callback gives ecrecover a fixed 3,000 gas: enough only if the signer is warm, and only Provable's callback sender, not a player, can warm it. Left cold, the proof fails and 42,000 HEX in its pots stays. Provable's known senders are silent since early 2022.
 
 ## Evidence
 
@@ -231,7 +242,7 @@ HEXLOTTO's prize callback checks its Provable proof with a 3,000-gas recovery. U
 
 ### Mechanism
 
-__callback (line 2083) requires the Provable callback sender (line 2090) and reverts when provable_randomDS_proofVerify__returnCode reports a failed proof (line 2099). The proof's signatures are recovered in verifySig (lines 1137-1142) through safer_ecrecover, whose call(3000, 1, ...) at line 1272 gives the precompile a constant 3,000 gas. Under EIP-8151 a recovery costs more than that, so the call fails, the proof never verifies and every callback reverts. Only the success branch calls pickHourlyWinner and its siblings, which transfer the pot in HEX to the winner (line 1934) and zero it (line 1939). entry (line 1809) adds players' HEX to the pots (line 1797). At block 26,438,999 the four pots sum to 4.2e12 (42,000 HEX), equal to the contract's HEX balance. The contract was last used in 2020 and waits on a callback that the oracle's known senders have not sent since January 2022.
+__callback (line 2083) requires the Provable callback sender (line 2090) and reverts when provable_randomDS_proofVerify__returnCode reports a failed proof (line 2099). The proof's signatures are recovered in verifySig (lines 1137-1142) through safer_ecrecover, whose call(3000, 1, ...) at line 1272 gives the precompile a constant 3,000 gas. Under the amended EIP-8151 a cold signer costs 5,900 gas, so unless the callback's sender warms it the call fails, the proof never verifies and every callback reverts. Only the success branch calls pickHourlyWinner and its siblings, which transfer the pot in HEX to the winner (line 1934) and zero it (line 1939). entry (line 1809) adds players' HEX to the pots (line 1797). At block 26,438,999 the four pots sum to 4.2e12 (42,000 HEX), equal to the contract's HEX balance. The contract was last used in 2020 and waits on a callback that the oracle's known senders have not sent since January 2022.
 
 ### Checks
 
@@ -239,8 +250,10 @@ __callback (line 2083) requires the Provable callback sender (line 2090) and rev
 - Ruled out: another path paying the pots: distributeToHex2 sends hex2amount (0 at the block, lines 1764-1766); owner functions only set gas amounts, ticket price and minimum pot (lines 1708-1740); the source has no ETH or HEX withdrawal other than the winner transfers.
 - Ruled out: an update path: no EIP-1967 implementation slot, verified plain contract.
 - Ruled out: the path is dormant, not closed for good: the Provable connector's admin can register a callback sender again.
+- Amended EIP-8151 (3,000 gas warm, 5,900 cold): only the transaction's sender can warm the signer, and only Provable's callback sender delivers the proof; no player can, and Provable is silent.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-01: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: re-read for the amended EIP-8151; only someone other than the loser could warm the signer.

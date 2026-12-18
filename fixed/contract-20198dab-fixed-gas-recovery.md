@@ -254,6 +254,11 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Fixed 3,072-gas recovery that reverts on failure, with no owner or upgrade path; keys live, TEL reads at 2 decimals and the old TEL is in the notes."
   claims: "fe9b463a459b647744e2efe079791e078d2d57cc26bb81411d32005dc2a4a97a"
+- who: casparschwa:T-01a26d95-246f-7196-9e3e-daa632da0b73, Claude
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: 'fixed: the wallet''s key holders, or a relayer they choose, send the signed payout (no caller check); the sender warms both recovered signer addresses with an access list, and the fixed 3,072 gas then covers the 3,000-gas warm recovery.'
 related: []
 ---
 

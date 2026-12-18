@@ -168,6 +168,11 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: executeBatch runs a vault only for the signer recovered by ECDSA.recover (CARouter.sol:112-135,165); sweepSelf and resetVault reach only sweep, which moves ETH or ERC-20 only"
   claims: "82711e84c0bf28efd16c534f10e54c111411604a159880989d1bdfa98ae7a068"
+- who: casparschwa:T-01a26d95-246f-7196-9e3e-daa632da0b73, Claude
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: 'fixed: the user sends its signed batch from its own account, whose code vouches for its signature first; sweepSelf stays open as today.'
 related: []
 ---
 

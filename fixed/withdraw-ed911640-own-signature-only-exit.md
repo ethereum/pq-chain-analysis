@@ -174,6 +174,11 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: connext: Withdraw.sol:9 reads \"@author Connext <support@connext.network>\"; all 10 checks and the header facts hold on the node"
   claims: "66ecf006beaa572514fb3aea1456ee65e7f0176a81dfe82d110eb96c0beb5370"
+- who: casparschwa:T-01a26d95-246f-7196-9e3e-daa632da0b73, Claude
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: 'fixed: the responder sends defundTransfer itself (CMCAdjudicator.sol:307), so its own wallet vouches for its signature in that transaction and it takes its fee; the transfer dispute still needs a channel dispute first, as today.'
 related: []
 ---
 

@@ -170,6 +170,11 @@ reviews:
     (timelocked or instant withdrawal), no ERC-1271, WETH blacklisted from recoverTokens, so a keeper that moves
     to real code locks its own stake. Re-rated HIGH to INFORMATIONAL, PQ-16. The PQ-15 card of this address is filed
     separately. Refuter agreed with no objection.'
+- who: casparschwa:T-01a26d95-246f-7196-9e3e-daa632da0b73, Claude
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: 'fixed: only the keeper may send executeInstantWithdrawal or initiateTimelockedWithdrawal (CoordinationPaymentChannels.sol:386, :310), so its own wallet vouches for its signature; the coordinator co-signs as today.'
 related: []
 ---
 

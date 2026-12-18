@@ -209,6 +209,11 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Fixed 3,072 gas STATICCALL to 0x01 (6001610c00fa) in 1,041-byte code, no proxy or sweep; keys hold flags 1 and 3, no code, slot 0 set at the block: path live"
   claims: "252c72022401e457f62bc251ab066256cfb2ef7bf868ba515204989f3d2ee928"
+- who: casparschwa:T-01a26d95-246f-7196-9e3e-daa632da0b73, Claude
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: 'fixed: the wallet''s key holders, or a relayer they choose, send the signed payout (no caller check); the sender warms both recovered signer addresses with an access list, and the fixed 3,072 gas then covers the 3,000-gas warm recovery.'
 related: []
 ---
 

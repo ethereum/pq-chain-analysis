@@ -1,10 +1,10 @@
 ---
 id: contract-4c1f06cd-fixed-gas-recovery
 format: 2
-title: Oraclize lottery's proof check fails for everyone once EIP-8151 is live
+title: 'This Oraclize lottery: only Provable''s sender could warm its 3,000-gas check'
 status: candidate
 severity: CRITICAL
-justification: The 3,000 gas given to the signature check is a constant in code that cannot be upgraded.
+justification: Only Provable's callback sender could warm the signer for the fixed 3,000 gas; the players who lose cannot.
 category: breaks-at-activation
 pattern: PQ-14
 study: eip-8151-impact
@@ -23,6 +23,7 @@ value:
 activity:
   txs_90d: 0
 impact: funds-locked
+unfixed: third-party
 action: Have Oraclize settle a round so winners can claim the 0.28 ETH before EIP-8151 activates, if Provable answers
   again; the code cannot change.
 evidence_level: bytecode
@@ -32,6 +33,7 @@ checks:
   has: 60208160808360006001610bb8f19250
   says: the call to the signature-recovery precompile (address 1) gets a constant 3,000 gas
   for:
+  - action
   - evidence-1
   - justification
   - what
@@ -181,12 +183,18 @@ reviews:
   rating: CRITICAL
   note: 'kept: the study lead (2026-12-01): the card now also says Provable''s two known callback senders are silent since
     early 2022 (REFUTER.md rule), backed by the sender nonce checks; nothing else changed. CRITICAL PQ-14 kept.'
+- who: "casparschwa:T-01a26d95-246f-7196-9e3e-daa632da0b73, Claude"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Decompiled lines 152 and 283 limit the callbacks to the connector's cbAddress while players' 0.28 ETH pot is at risk; all checks pass and failure is stated only for a cold signer"
+  claims: "5a703c08d361c10eccb51b63f7bf746335d99ddd9ce163bf96089060835df596"
 related: []
 ---
 
 ## What happens
 
-This lottery settles rounds in an Oraclize callback that checks a signed proof with a fixed 3,000 gas. Under EIP-8151 every proof fails and the 0.28 ETH pot stays. Provable's two known callback senders, silent since early 2022, are not registered today; its admin can register one.
+This Oraclize lottery's draw callback gives ecrecover a fixed 3,000 gas: enough only if the signer is warm, and only Provable's callback sender, not a player, can warm it. Left cold, the proof fails and the 0.28 ETH pot stays. Provable's known senders are silent since early 2022.
 
 ## Evidence
 
@@ -196,7 +204,7 @@ This lottery settles rounds in an Oraclize callback that checks a signed proof w
 
 ### Mechanism
 
-Unverified code. The bytecode holds one call to precompile 1 with a constant 3,000 gas (6001610bb8f1), the Oraclize safer_ecrecover idiom used to verify the oracle's proof. Both callback selectors (0x27dc297e, 0x38bbfa50) check msg.sender against the connector's cbAddress, verify the proof and emit 'Proof Verification Failed' on failure (decompiled lines 137-260, 269-390); only after a proof passes do they draw the numbers and move the pot. Under EIP-8151 a recovery costs up to 6,100 gas, so the call runs out of gas and every proof fails. The owner's kill (0x41c0e1b5) requires a zero balance, so it moves nothing out. No proxy slot and no upgrade function. At the block, slot 7's status byte is 0, which the callbacks require to be at least 1; selector 0x3b7104f2 (payable, no caller check in the decompiler) raises it, so the lottery is dormant, not closed.
+Unverified code. The bytecode holds one call to precompile 1 with a constant 3,000 gas (6001610bb8f1), the Oraclize safer_ecrecover idiom used to verify the oracle's proof. Both callback selectors (0x27dc297e, 0x38bbfa50) check msg.sender against the connector's cbAddress, verify the proof and emit 'Proof Verification Failed' on failure (decompiled lines 137-260, 269-390); only after a proof passes do they draw the numbers and move the pot. Under the amended EIP-8151 a recovery costs 5,900 gas while the signer is cold and 3,000 once the callback's sender warms it; left cold, the call runs out of gas and every proof fails. The owner's kill (0x41c0e1b5) requires a zero balance, so it moves nothing out. No proxy slot and no upgrade function. At the block, slot 7's status byte is 0, which the callbacks require to be at least 1; selector 0x3b7104f2 (payable, no caller check in the decompiler) raises it, so the lottery is dormant, not closed.
 
 ### Checks
 
@@ -205,6 +213,7 @@ Unverified code. The bytecode holds one call to precompile 1 with a constant 3,0
 - Ruled out: an owner path that moves the pot: kill requires a zero balance.
 - Ruled out: the fixed-signer row on this address: the proof key comparison follows this same failing call; it is covered by this card.
 - Ruled out: The draw path is dormant, not closed for good: the connector's admin can register a callback sender again.
+- Amended EIP-8151 (3,000 gas warm, 5,900 cold): only the transaction's sender can warm the signer, and only Provable's callback sender delivers the proof; no player can, and Provable is silent.
 
 ### Questions
 
@@ -214,3 +223,4 @@ Unverified code. The bytecode holds one call to precompile 1 with a constant 3,0
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-01: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: re-read for the amended EIP-8151; only someone other than the loser could warm the signer.

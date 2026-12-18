@@ -1,10 +1,11 @@
 ---
 id: luckystrike-e4dff030-fixed-gas-recovery
 format: 2
-title: LuckyStrike's fixed 3,000-gas recovery stops every jackpot draw for good
+title: 'LuckyStrike: only Provable''s sender could warm its 3,000-gas check'
 status: confirmed
 severity: CRITICAL
-justification: The 3,000 gas given to the signature check is fixed in code, with no proxy or upgrade path.
+justification: Only Provable's callback sender can warm the signer for the fixed 3,000 gas; players cannot, so the check stays
+  cold.
 category: breaks-at-activation
 pattern: PQ-14
 study: eip-8151-impact
@@ -25,6 +26,8 @@ value:
 activity:
   txs_90d: 0
 impact: funds-locked
+unfixed: third-party
+action: 'Tell players not to bet: a draw pays only if Provable answers again and warms the signer; the code cannot change.'
 evidence_level: source
 checks:
 - id: gas
@@ -34,7 +37,17 @@ checks:
   says: the precompile gets a fixed 3,000 gas
   line: 1325
   for:
+  - action
   - evidence-1
+  - justification
+  - what
+- id: cb-sender
+  source: '0xe4dff030976cb5e8606e4138a1cd57b4131f9e8b'
+  file: LuckyStrike.sol
+  line: 2028
+  has: require(msg.sender == oraclize_cbAddress());
+  says: only Provable's callback address may deliver the draw
+  for:
   - justification
   - what
 - id: ver
@@ -298,12 +311,18 @@ reviews:
   rating: CRITICAL
   note: 'kept: the study lead (2026-12-01): the card now also says Provable''s two known callback senders are silent since
     early 2022 (REFUTER.md rule), backed by the sender nonce checks; nothing else changed. CRITICAL PQ-14 kept.'
+- who: "casparschwa:T-01a26d95-246f-7196-9e3e-daa632da0b73, Claude"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Settled by gas (line 1325), cb-sender (line 2028), revert and pay, bets 0, empty pools and price (0.02 ETH ticket): future players lose; only Provable's sender could warm."
+  claims: "2b008bc15f22a1781b6458050c560518ecb9c906568bedfa48dd210a8c6992c3"
 related: []
 ---
 
 ## What happens
 
-LuckyStrike's jackpot callback checks its Oraclize proof with a 3,000-gas recovery. Under EIP-8151 every callback reverts; no bet was ever placed and the pools are empty. Provable's two known callback senders, silent since early 2022, are not registered today; its admin can register one.
+LuckyStrike's draw callback gives ecrecover a fixed 3,000 gas: enough only if the signer is warm, and only Provable's callback sender, not a player, can warm it. Left cold, the proof fails and no jackpot is drawn; the pools are empty. Provable's known senders are silent since early 2022.
 
 ## Evidence
 
@@ -314,7 +333,7 @@ LuckyStrike's jackpot callback checks its Oraclize proof with a 3,000-gas recove
 
 ### Mechanism
 
-__callback (line 2026) requires the Oraclize callback sender (line 2028), then reverts when oraclize_randomDS_proofVerify__returnCode reports a failed proof (lines 2030-2032). That check recovers the Ledger proof's signatures through verifySig, which calls safer_ecrecover: call(3000, 1, ...) at line 1325, a constant 3,000 gas. Under EIP-8151 a recovery costs up to 6,100 gas, so the call always fails, the proof never verifies and every __callback reverts; only the success branch pays sum[jackpotType] to the winner and clears the pool (lines 2060, 2079). At block 26,438,999 no bet was ever placed (betCounter 0, eventsCounter 0) and every bucket is empty; the 0.02 ETH held is one ticket price, what init required of the deployer (line 1501), and sits in no bucket. The game is not paused: anyone can still bet, and each instant game (play) moves part of the bet into the four jackpot pools (allocateSum, line 1634), which then only a callback can pay.
+__callback (line 2026) requires the Oraclize callback sender (line 2028), then reverts when oraclize_randomDS_proofVerify__returnCode reports a failed proof (lines 2030-2032). That check recovers the Ledger proof's signatures through verifySig, which calls safer_ecrecover: call(3000, 1, ...) at line 1325, a constant 3,000 gas. Under the amended EIP-8151 a recovery costs 5,900 gas while the signer is cold and 3,000 once the callback's sender warms it; left cold, the call always fails, the proof never verifies and every __callback reverts; only the success branch pays sum[jackpotType] to the winner and clears the pool (lines 2060, 2079). At block 26,438,999 no bet was ever placed (betCounter 0, eventsCounter 0) and every bucket is empty; the 0.02 ETH held is one ticket price, what init required of the deployer (line 1501), and sits in no bucket. The game is not paused: anyone can still bet, and each instant game (play) moves part of the bet into the four jackpot pools (allocateSum, line 1634), which then only a callback can pay.
 
 ### Checks
 
@@ -324,8 +343,10 @@ __callback (line 2026) requires the Oraclize callback sender (line 2028), then r
 - Ruled out: the fixed Ledger key (row fixed-signer on this address): it is checked through the same fixed-gas call, so it is covered by this card.
 - Ruled out: the copy at 0x56c66952a07e8463a9902a31a1ecf1fbd2253d2c runs an earlier version with its own card.
 - Ruled out: the path is dormant, not closed for good: the Provable connector's admin can register a callback sender again.
+- Amended EIP-8151 (3,000 gas warm, 5,900 cold): only the transaction's sender can warm the signer, and only Provable's callback sender delivers the proof; no player can, and Provable is silent.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-01: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: re-read for the amended EIP-8151; only someone other than the loser could warm the signer.

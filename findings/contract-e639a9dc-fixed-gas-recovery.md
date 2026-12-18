@@ -1,10 +1,11 @@
 ---
 id: contract-e639a9dc-fixed-gas-recovery
 format: 2
-title: This HexLotto copy's fixed 3,000-gas recovery stops its draws for good
+title: 'This HexLotto copy: only Provable''s sender could warm its 3,000-gas check'
 status: confirmed
 severity: CRITICAL
-justification: The 3,000 gas to the precompile is fixed in code, with no proxy or upgrade path.
+justification: Only Provable's callback sender can warm the signer for the fixed 3,000 gas; players cannot, so the check stays
+  cold.
 category: breaks-at-activation
 pattern: PQ-14
 study: eip-8151-impact
@@ -25,6 +26,7 @@ value:
 activity:
   txs_90d: 0
 impact: funds-locked
+unfixed: third-party
 action: Triggering finishHourly only queues an Oraclize request; it pays only if Provable answers again.
 evidence_level: bytecode
 checks:
@@ -33,6 +35,7 @@ checks:
   has: 6001610bb8f1
   says: the precompile is called with a fixed 3,000 gas, same as the verified sibling
   for:
+  - action
   - evidence-1
   - justification
   - what
@@ -222,6 +225,13 @@ checks:
   says: 'unchanged since block 14,000,000 (2022-01-13): silent since early 2022'
   for:
   - what
+- id: cb-sender
+  bytecode: '0xe639a9dc33a169b53aac079436b346be86763ea2'
+  has: f66112b1565b6001600160a01b0316336001600160a01b031614610813576000
+  says: the callback compares the caller with the cbAddress() result and stops when they differ
+  for:
+  - justification
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -248,12 +258,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Bytes 6001610bb8f1 give the proof check a literal 3,000 gas and the string Proof verification failed. is its revert, as in the verified HexLotto; no proxy or upgrade path."
   claims: "c472e0b7ce45a2c4d775eb5306efa3f4ec691a1154316b7a3b1a60eb0854e2f6"
+- who: "casparschwa:T-01a26d95-246f-7196-9e3e-daa632da0b73, Claude"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: cb-sender (0x07ee) checks CALLER against subroutine 0x12b1, the only cbAddress() call; both callback selectors jump to 0x07ee, so only Provable's sender can warm the check"
+  claims: "3d60b2b3b202bb8c17074f0b3c39042a314db8a8f943fc05b94a955943989265"
 related: []
 ---
 
 ## What happens
 
-This HexLotto variant's pot callback checks its oracle proof with a 3,000-gas recovery. Under EIP-8151 every proof fails; the hourly pot clears its minimum. Provable's two known callback senders, silent since early 2022, are not registered today; its admin can register one.
+This HexLotto copy's draw callback gives ecrecover a fixed 3,000 gas: enough only if the signer is warm, and only Provable's callback sender, not a player, can warm it. Left cold, the proof fails and the hourly pot stays. Provable's known senders are silent since early 2022.
 
 ## Evidence
 
@@ -264,7 +280,7 @@ This HexLotto variant's pot callback checks its oracle proof with a 3,000-gas re
 
 ### Mechanism
 
-Unverified code; the heimdall decompile is unclear on several selectors, so this reads the raw runtime bytes and compares them to the verified HexLotto at 0xb9b2c647 (same study, same owner). The dispatcher has the same shape minus the daily/weekly tiers plus a one-time setFounder (0x7a341bc7); hourly, monthly, yearly and three-yearly remain. The runtime holds 6001610bb8f1 (PUSH1 1, PUSH2 0x0bb8=3000, CALL) at offset 17,250, the same safer_ecrecover idiom: a fixed 3,000 gas call to the precompile inside the Oraclize randomDS proof check, reached only from the oracle's __callback. The ASCII string 'Proof verification failed.' matches the verified sibling's revert on a failed proof. Under EIP-8151 a recovery needs at least 3,200 gas, so the call fails and every callback reverts; only its success branch pays a pot to a drawn winner (same structure as the verified contract, by the matching selectors and gas constant, not read line-by-line since unverified). At block 26,438,999 the contract holds 76,350 HEX; the hourly pot (62,100 HEX, 18 tickets, minimum 3) clears its own minimum (25,500 HEX) and was last drawn in March 2020, so finishHourly only queues a fresh randomDS request toward the oracle's known senders, silent since January 2022; the draw pays out only if one answers, before EIP-8151 breaks the callback's own recovery. The monthly, yearly and three-yearly pots (9,000, 3,600, 900 HEX) are below the minimum; the owner can lower it with setMinimumPot.
+Unverified code; the heimdall decompile is unclear on several selectors, so this reads the raw runtime bytes and compares them to the verified HexLotto at 0xb9b2c647 (same study, same owner). The dispatcher has the same shape minus the daily/weekly tiers plus a one-time setFounder (0x7a341bc7); hourly, monthly, yearly and three-yearly remain. The runtime holds 6001610bb8f1 (PUSH1 1, PUSH2 0x0bb8=3000, CALL) at offset 17,250, the same safer_ecrecover idiom: a fixed 3,000 gas call to the precompile inside the Oraclize randomDS proof check, reached only from the oracle's __callback. The ASCII string 'Proof verification failed.' matches the verified sibling's revert on a failed proof. Under the amended EIP-8151 a cold signer costs 5,900 gas, so unless the callback's sender warms it the call fails and every callback reverts; only its success branch pays a pot to a drawn winner (same structure as the verified contract, by the matching selectors and gas constant, not read line-by-line since unverified). At block 26,438,999 the contract holds 76,350 HEX; the hourly pot (62,100 HEX, 18 tickets, minimum 3) clears its own minimum (25,500 HEX) and was last drawn in March 2020, so finishHourly only queues a fresh randomDS request toward the oracle's known senders, silent since January 2022; the draw pays out only if one answers, and after the amended EIP-8151 only if Provable's sender warms the signer. The monthly, yearly and three-yearly pots (9,000, 3,600, 900 HEX) are below the minimum; the owner can lower it with setMinimumPot.
 
 ### Checks
 
@@ -273,8 +289,10 @@ Unverified code; the heimdall decompile is unclear on several selectors, so this
 - Ruled out: an update path: the EIP-1967 implementation slot is empty; setGasAmounts only changes the Oraclize callback's gas limit, not the 3,000 given to the precompile.
 - Ruled out: the row's own small ETH balance (0.0039 ETH): it is oracle-fee float, not the players' HEX.
 - Ruled out: the path is dormant, not closed for good: the Provable connector's admin can register a callback sender again.
+- Amended EIP-8151 (3,000 gas warm, 5,900 cold): only the transaction's sender can warm the signer, and only Provable's callback sender delivers the proof; no player can, and Provable is silent.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-01: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: re-read for the amended EIP-8151; only someone other than the loser could warm the signer.

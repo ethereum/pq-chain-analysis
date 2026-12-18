@@ -154,6 +154,11 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: unstake and startTimelockedUnstake both recover the staker's signature (timelock-sig, unstake-sig); executeTimelockedUnstake pays only after a started timer (timer-first)"
   claims: "53f8240355628704f19ea98648a935761d4b613c1bef9e33e9b3705ad59f969a"
+- who: casparschwa:T-01a26d95-246f-7196-9e3e-daa632da0b73, Claude
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: 'fixed: only the staker may send unstake or startTimelockedUnstake (PaymentChannels.sol:804, :696), so its own wallet vouches for its signature; the stake notary co-signs as today, and its own migration is the rotate card''s.'
 related: []
 ---
 

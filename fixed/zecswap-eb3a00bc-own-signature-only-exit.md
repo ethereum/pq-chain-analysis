@@ -110,6 +110,11 @@ reviews:
   note: 're-rated: ZecSwap: shielded payouts, refund payouts and rescues release tokens only on the user''s or maker''s
     own ECDSA signature, so nothing locks until that holder takes real code. Re-rated HIGH to INFORMATIONAL, PQ-16.
     whose stays open (escrow and makers'' deposits not split without logs). Refuter agreed with no objection.'
+- who: casparschwa:T-01a26d95-246f-7196-9e3e-daa632da0b73, Claude
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: 'fixed: payout takes any sender, so the swap user (or the maker for its refunds and rescues) sends it from the signing account, whose code vouches for its own signature first.'
 related: []
 ---
 
