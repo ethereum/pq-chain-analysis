@@ -395,7 +395,7 @@ reviews:
     and make it root, backed by the refuter''s batched installModule+changeRootValidator call from the account (changeRootValidator
     alone reverts InvalidNonce). Removed the author''s logs question: answered from logs (no module installed).
     Resubmitted ACCEPTED.'
-related: []
+related: [kernel-d27ea857-rotate-signer-before-migrating]
 ---
 
 ## What happens
