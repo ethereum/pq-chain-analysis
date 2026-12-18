@@ -2,7 +2,7 @@
 id: contract-e13df91f-signer-upgrade-only
 format: 2
 title: Smart account's owner must upgrade it before moving its key to real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Works until the owner key's account takes real code; only an upgrade the owner signs can change that
   key.
@@ -206,6 +206,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: validateUserOp recovery runs with the EntryPoint as caller and the signer is not the sender; the signer's code cannot run first, so unfixed no-vouch holds."
   claims: "d0525500a09b264b63a1fd4e3c49651792f2b97517c72c9c283567847f3e52cb"
+- who: "parithosh:01a25f3a-cd7a, GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim's check re-ran ok at the block. validateUserOp (EntryPoint-only caller) recovers the owner's ECDSA signature and compares it with the stored owner; no ERC-1271 selector, execute is EntryPoint-only and the owner has no setter or direct call path, so the key is never recovered where the owner's code could have run first and no vouch can be set: unfixed no-vouch holds."
+  claims: "34e1f958679b881e798871330d66ac6bc2f4e6667c30f99bb5e63f75204e6667"
 related: []
 ---
 

@@ -2,7 +2,7 @@
 id: contract-6bc9b0b0-rotate-signer-before-migrating
 format: 2
 title: Two-owner wallet stops if an owner's account takes real code unrotated
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Nothing breaks unless an owner's account takes real code, and the owners can have that key replaced
   first.
@@ -232,6 +232,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: validateUserOp recovery runs with the EntryPoint as caller and the signer is not the sender; the signer's code cannot run first, so unfixed no-vouch holds."
   claims: "a523ec9b1c6a0a0b7b02077785734e5eca557c9897eb37f6c7f3aec7d06ec985"
+- who: "parithosh:01a25f3a-cd7a, GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim's check re-ran ok at the block. Both owners' keys are recovered only inside validateUserOp (no ERC-1271 selector in the code) and every direct path (execute, guardian functions, upgrade) takes only the EntryPoint or the factory as caller, so the keys are never recovered where their code could have run first: with the bundler as sender nobody can set a vouch, so unfixed no-vouch holds. Recovery replaces owners without new signatures but needs a guardian, none set at the block; it is a fix to take before a migration, not an owner exit."
+  claims: "0b247f356de1a8b7d7ec98f4a5451bc95bd3b67c687211ca03cced071efd53ee"
 related: []
 ---
 
