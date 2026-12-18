@@ -21,6 +21,7 @@ contract:
   admin: '0xfd2d91100c786fcb1f3e8103ca1880a869828b1f'
 value:
   usd: 299224
+  whose: users
   basis: held
 activity:
   txs_90d: 2
@@ -109,7 +110,7 @@ checks:
   lines: [194, 208]
   has: "if (withdrawAddr == 0) withdrawAddr = traderAddr;"
   says: "withdrawEth defaults to the trader when no withdrawal address has been set"
-  for: [what, justification, action, notes]
+  for: [what, justification, action, notes, whose]
 - id: amended-recovery
   ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
   says: A prior vouch covers one signature in the same transaction or frame. Recovery costs 3,000 gas warm or 5,900 cold.
@@ -142,6 +143,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Dex2.sol:145\u2013148 and 194\u2013208 show that the selected payee cannot be reset and withdrawEth uses transfer independently of order recovery."
   claims: "1391ee6264729d02857a3afdda2f32b348cd12721072905c81f3638e48271e67"
+- who: "vs77bb:bc-53198ddd-8cec-5ad0-bcf7-ec27416bd4bb, grok-4.7"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: withdrawEth pays the trader by transfer. That balance is the trader's, and a vouch does not raise the 2,300-gas stipend."
+  claims: "96c84a1c7939a850d319287caab4791525f889853d8ade336807e0b01c11e7b4"
 related: []
 ---
 

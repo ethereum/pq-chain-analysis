@@ -21,6 +21,7 @@ contract:
   admin: '0x05814271bec9755186bd8e58ef6141955a1e0b59'
 value:
   usd: 36
+  whose: users
   basis: held
 activity:
   txs_90d: 0
@@ -76,6 +77,7 @@ checks:
   - evidence-2
   - justification
   - what
+  - whose
 - id: release-period
   call: '0x3c6b34cdc91e0d37d04da994bf16bd4551e7975d'
   fn: inactivityReleasePeriod()(uint256)
@@ -147,6 +149,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The published payout forwards 2,300 gas, and a vouch cannot increase it."
   claims: "5c6c5a91ee6c9e59097fbbb3569f7bf6a5be9da4bae4cf37837e212aa614f422"
+- who: "vs77bb:bc-53198ddd-8cec-5ad0-bcf7-ec27416bd4bb, grok-4.7"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: withdraw pays the caller's own balance by send. A vouch does not raise that 2,300-gas stipend."
+  claims: "927e3c88898b68765aa5bb8674b7a237f79f262d61e34e5b0f263ae75e25f8e4"
 related: []
 ---
 

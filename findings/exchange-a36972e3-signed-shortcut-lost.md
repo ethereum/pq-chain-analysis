@@ -2,7 +2,7 @@
 id: exchange-a36972e3-signed-shortcut-lost
 format: 2
 title: "The Custodian ETH payments stay limited to 2,300 gas"
-status: confirmed
+status: candidate
 severity: INFORMATIONAL
 justification: "A vouch can authorize a signature, but it cannot raise the 2,300-gas limit on an ETH payment."
 category: migration-notice
@@ -321,6 +321,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The published payout forwards 2,300 gas, and a vouch cannot increase it."
   claims: "d122db9344597d0328977deb35c4d03a5a7d92ccca591abc01e80a81c137858b"
+- who: "vs77bb:bc-53198ddd-8cec-5ad0-bcf7-ec27416bd4bb, grok-4.7"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The Custodian pays wallet ETH with a 2,300-gas send. Whose money the $2 on this address is stays open."
+  claims: "d538657b34b57b8f942da8bb0ded65fc5c099b44cdbe75391e98fe422bcf32a0"
 related: []
 ---
 
@@ -350,3 +356,7 @@ The wallet can exit and withdraw without a signature. The Custodian's payout CAL
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-06: reviewed again and rewritten from checks that were re-run.
 - 2026-12-18: Rechecked the payout against the amended EIP-8151.
+
+### Questions
+
+- Whose money is the $2 this address holds? The wallet balances named here sit on the Custodian.

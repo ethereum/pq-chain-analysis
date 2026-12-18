@@ -20,6 +20,7 @@ contract:
   upgradeable: 'no'
 value:
   usd: 1436
+  whose: users
   basis: held
 activity:
   txs_90d: 0
@@ -89,7 +90,7 @@ checks:
   line: 1665
   has: msg.sender.transfer(value);
   says: hiddenRetrieve pays the sender with a 2,300-gas transfer
-  for: [action, evidence-2, what, justification, notes]
+  for: [action, evidence-2, what, justification, notes, whose]
 - id: retrieve-sel
   selector: '0xd8133a158d4a45e230560656fe5cd2c209ef7a72'
   fn: hiddenRetrieve(bytes32,uint256)
@@ -157,6 +158,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The published payout forwards 2,300 gas, and a vouch cannot increase it."
   claims: "a1a5a050c53bec819343185a3702a1b0b76459e5f7e16088c7fcf138ffa79a6c"
+- who: "vs77bb:bc-53198ddd-8cec-5ad0-bcf7-ec27416bd4bb, grok-4.7"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: hiddenRetrieve returns the sender's deposit by transfer. A vouch does not raise that 2,300-gas stipend."
+  claims: "2bef56c9b2e6d3ab40cf4e0609b3c1961b8b792a1caec49872902feaa8d57afd"
 related: []
 ---
 
