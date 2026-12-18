@@ -2,7 +2,7 @@
 id: transactionmanager-31efc4ae-signature-rechecked
 format: 2
 title: Connext NXTP routers go unpaid if a user's account takes real code mid-transfer
-status: candidate
+status: confirmed
 severity: CRITICAL
 justification: No update path; a router that already paid the user loses the deposit if the user's account takes
   real code.
@@ -100,6 +100,23 @@ checks:
   says: the contract holds about 0.166 ETH
   for:
   - notes
+- id: fulfill-expiry
+  source: '0x31efc4aeaa7c39e54a33fdc3c46ee2bd70ae0a09'
+  file: contracts/TransactionManager.sol
+  line: 461
+  has: require(args.txData.expiry >= block.timestamp, "#F:020");
+  says: fulfill refuses a transaction whose expiry has passed
+  for:
+  - notes
+- id: last-open-prepare
+  logs: '0x31efc4aeaa7c39e54a33fdc3c46ee2bd70ae0a09'
+  topic: '0x88fbf1dbc326c404155bad4643bd0ddadd23f0636929c66442f0433208b2c905'
+  from: 17314962
+  to: 17314962
+  has: 00000000000000000000000000000000000000000000000000000000646f59ad
+  says: the latest prepared transaction still open, at block 17,314,962, expires at timestamp 1,685,019,053 (May 2023)
+  for:
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -123,6 +140,13 @@ reviews:
     moves to real code in between voids it, anyone refunds the user after expiry, and there is no update path. PQ-15,
     CRITICAL. Dormant (no calls in the 90 days; last recovery at block 17,120,914); whether transfers are still
     open needs logs, a question on the card, so it stays a candidate. Refuter agreed with no objection.'
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  rating: CRITICAL
+  note: "tools/verify_card.py, another model, from --prepare: Source re-read at 26,438,999: sending-chain fulfill credits the router only when ECDSA.recover returns the user; the router paid on the receiving chain first; no proxy or setter. Question answered: 11 open prepared transactions all expired by May 2023 (fulfill line 461 refuses them); the issue appli"
+  claims: "5d6f2ca7d214c7bdc695bc36f6790f159fd3a6daecde8dc12afbd92508cbb977"
 related: []
 ---
 
@@ -144,13 +168,10 @@ fulfill (TransactionManager.sol 443-550): on the sending chain (490-511) only th
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999.
+- Open transactions: XATU's logs to the block show 11 prepared transactions with no Fulfilled or Cancelled log, prepared from block 13,930,195 to 17,314,962; the latest expires in May 2023, so fulfill refuses all of them at the block (line 461) and only a cancel to the user remains. Nothing the router relied on is still claimable today; the issue applies to transactions prepared from now on, which approved routers can still open.
 - Ruled out: an ERC-1271 or code-size path for a user with code: recoverSignature only calls ECDSA.recover (763-769).
 - Ruled out: a direct path for the router: the sending-chain fulfill has no branch that skips the signature (490-511).
 - Ruled out: an update path: the contract is not a proxy and its owner functions only manage routers, assets and ownership.
-
-### Questions
-
-- Are any prepared transactions still open on this contract at the block? That needs the TransactionPrepared and Fulfilled/Cancelled logs.
 
 ### History
 
