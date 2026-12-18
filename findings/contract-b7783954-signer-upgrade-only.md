@@ -24,6 +24,7 @@ value:
   basis: held
 activity: {}
 impact: funds-locked
+unfixed: no-vouch
 action: Upgrade the account to code that accepts a new owner, or move its funds out, before the owner key's account
   takes real code.
 evidence_level: bytecode
@@ -142,6 +143,13 @@ checks:
   says: the owner has no split-pay allowance to pull from
   for:
   - notes
+- id: validate-sel
+  bytecode: '0x56d3544eb3aa0b4520b2985b45f8b78317b9c747'
+  has: '3a871cdd'
+  says: the runtime code has the validateUserOp selector
+  for:
+  - what
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -171,12 +179,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: bytecode validateUserOp recovers the owner, no 1271; owner's direct execute and upgradeTo revert; owner written only by initialize"
   claims: "8a1aa2a8e4540e2dbd352067d8be2cead7f4f79a50df91814cd67a097cc24220"
+- who: "skylenet:T-01a27c65-fe75-7002-b991-21a8a5b6612c, DeepSeek"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: validateUserOp recovery runs with the EntryPoint as caller and the signer is not the sender; the signer's code cannot run first, so unfixed no-vouch holds."
+  claims: "d00e28b7521ddda945a01701e2a1f87a0d2bb24e9204fdf33f897a68f73ad8f2"
 related: []
 ---
 
 ## What happens
 
-This ERC-4337 smart account runs a user operation only when its signature recovers the stored owner key; its calls must come through the EntryPoint. If the owner's account takes real code, the owner can no longer move the account's funds; an EIP-7702 delegation keeps working.
+This ERC-4337 smart account runs calls only through the EntryPoint when ECDSA recovers its stored owner key. If the owner's account takes real code, the owner cannot move the account's funds; validateUserOp runs where the owner's code cannot run first, so no vouch can be set.
 
 ## Evidence
 

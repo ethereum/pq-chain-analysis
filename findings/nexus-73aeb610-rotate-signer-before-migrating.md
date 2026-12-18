@@ -30,6 +30,7 @@ activity:
   txs_90d:
   last:
 impact: funds-locked
+unfixed: no-vouch
 action: Have the owner sign a user operation to add another owner, or make itself answer ERC-1271, before taking real code.
 evidence_level: source
 checks:
@@ -224,12 +225,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: the owner's ECDSA signature authorises a user operation; the verified source says the suite was developed by Biconomy, backing the project"
   claims: "a64afdb372af9bbe41ec9791b3d2df585b0880194b1eb983ca3e2b31846d15ca"
+- who: "skylenet:T-01a27c65-fe75-7002-b991-21a8a5b6612c, DeepSeek"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: validateUserOp recovery runs with the EntryPoint as caller and the signer is not the sender; the signer's code cannot run first, so unfixed no-vouch holds."
+  claims: "9265c4a5f8516b43ee78e92969de356b6646f967b1e87a7126f744ffffc83c79"
 related: []
 ---
 
 ## What happens
 
-This Nexus account runs user operations through OwnableValidator, needing one owner's ECDSA signature. No module moves funds without a signature. If the owner's account takes real code without itself answering ERC-1271, its signatures stop counting and the account's funds stay locked.
+This Nexus account runs user operations through OwnableValidator, needing one owner's ECDSA signature. If the owner's account takes real code, its signatures stop counting and funds lock; validateUserOp runs where the owner's code cannot run first, so no vouch can be set.
 
 ## Evidence
 

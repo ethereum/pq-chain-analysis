@@ -25,6 +25,7 @@ value:
 activity:
   txs_90d: 2
 impact: funds-locked
+unfixed: no-vouch
 action: Upgrade the account, by an operation the owner key signs, to logic with a new owner before that key's account
   takes real code.
 evidence_level: bytecode
@@ -141,6 +142,13 @@ checks:
   says: the EntryPoint logged a user operation of this account in that block
   for:
   - evidence-2
+- id: validate-sel
+  bytecode: '0x94f55258670a0a9b2722f7d9ddf3d0eca2d8bbcc'
+  has: '3a871cdd'
+  says: the runtime code has the validateUserOp selector
+  for:
+  - what
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -170,12 +178,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All checks pass: validateUserOp compares ecrecover with the slot-1 owner, whose only write is initialize (0x1472, already run); upgradeTo is self-only via EntryPoint execute"
   claims: "1736c44d842748737ee62d0d7dbac55f8e96036157217d7a6dd81f2540082f63"
+- who: "skylenet:T-01a27c65-fe75-7002-b991-21a8a5b6612c, DeepSeek"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: validateUserOp recovery runs with the EntryPoint as caller and the signer is not the sender; the signer's code cannot run first, so unfixed no-vouch holds."
+  claims: "6556eee07e1835045360bcff9f2498f3a17b177791d7e2897dffe74fc8db332a"
 related: []
 ---
 
 ## What happens
 
-This ERC-4337 smart account accepts an operation only if its ECDSA signature recovers to the owner key set at setup. No function replaces that key; an upgrade the same key signs can. If the owner's account takes real code, its operations fail and the ETH held stays; an EIP-7702 delegation works.
+This ERC-4337 smart account accepts an operation only if ECDSA recovers the owner key set at setup; no function replaces that key. If the owner's account takes real code, operations fail and the ETH stays; validateUserOp runs where the owner's code cannot run first, so no vouch can be set.
 
 ## Evidence
 
