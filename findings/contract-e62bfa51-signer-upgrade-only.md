@@ -24,6 +24,7 @@ value:
   basis: held
 activity: {}
 impact: funds-locked
+unfixed: no-vouch
 action: Before moving the owner's account to real code, sign an operation that upgrades this account to logic that
   can replace the owner.
 evidence_level: bytecode
@@ -165,6 +166,13 @@ checks:
   says: the owner holds no split-pay allowance
   for:
   - what
+- id: validate-sel
+  bytecode: '0xc19640f7f8c8df37df43894a38cf87c3dc97f0ec'
+  has: '3a871cdd'
+  says: the runtime code has the validateUserOp selector
+  for:
+  - what
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -197,12 +205,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: ERC-4337 account proxy (unverified, bytecode): calls only for the EntryPoint on a signature recovering its one owner 0xc261...5058; owner written only from initialize; only a self-sent upgrade repl..."
   claims: "772ee22eb8b18a54e7ca5c08788beb0f82e6ea88f10d2766151f02d96ac124ec"
+- who: "skylenet:T-01a27c65-fe75-7002-b991-21a8a5b6612c, DeepSeek"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: validateUserOp recovery runs with the EntryPoint as caller and the signer is not the sender; the signer's code cannot run first, so unfixed no-vouch holds."
+  claims: "1866c832b648716bde86d9473186483576040b3d79a69eb8d3ac360956aa24f2"
 related: []
 ---
 
 ## What happens
 
-It runs calls only for the ERC-4337 EntryPoint, on a signature recovering its one stored owner. Only an upgrade the account sends itself can replace the owner. If the owner's account takes real code, the account freezes; only an address it approved for split-pay can pull its share.
+This account runs calls only for the EntryPoint on a signature recovering its one stored owner; only an upgrade the account sends itself can replace it. If the owner's account takes real code, the account freezes; validateUserOp runs where the owner's code cannot run first, so no vouch can be set.
 
 ## Evidence
 
